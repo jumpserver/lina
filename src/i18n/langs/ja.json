@@ -3401,5 +3401,31 @@
   "AppAuditOriginalDetail": "元の説明",
   "AppAuditViewRawRecord": "元の記録を表示",
   "AppAuditSourceIP": "送信元 IP",
-  "AppAuditRecordID": "ログ記録 ID"
+  "AppAuditRecordID": "ログ記録 ID",
+  "SecurityAuthLayout": {
+    "LoginProtection": "ログイン保護",
+    "LoginProtectionHelp": "CAPTCHA、追加コード、ログイン画面の MFA は同時に有効にできません",
+    "UserProtection": "ユーザーセキュリティ",
+    "UserProtectionHelp": "長期間利用していないユーザーと、通常と異なる場所からのログイン通知を管理します",
+    "MFANotEnforced": "強制しない",
+    "MFANotEnforcedHelp": "各ユーザーの個別の MFA 設定に従い、一律には強制しません",
+    "MFAAllUsersHelp": "すべてのユーザーに MFA による本人確認を必須にします",
+    "MFAAdminsOnlyHelp": "管理者のみに MFA を必須とし、他のユーザーには個別の設定を適用します",
+    "MFAScopeHelp": "MFA が必須となるユーザーの範囲を指定し、強制しない場合も各ユーザーの個別の MFA 設定を適用します",
+    "MFA": "多要素認証（MFA）",
+    "MFAHelp": "MFA を必須にするユーザーの範囲、認証方法、検証時の動作を管理します",
+    "MFAGlobalPolicy": "MFA の全体ポリシー",
+    "MFAGlobalPolicyHelp": "MFA が必須となるユーザーの範囲とログイン画面での認証を設定します",
+    "MFACommon": "MFA 共通設定",
+    "MFACommonHelp": "MFA の認証方法と検証時の動作を管理します",
+    "OTPAdvanced": "OTP の詳細設定",
+    "OTPAdvancedHelp": "認証アプリに表示する名前と検証の許容範囲を設定します",
+    "SaveHint": "注意！保存されていない変更があります。",
+    "Reset": "リセット",
+    "Save": "変更を保存",
+    "SelectMFAMethod": "MFA の方式を少なくとも1つ選択してください",
+    "LastMFAMethodHint": "MFA の方式を少なくとも1つ選択しておく必要があります。この選択は解除できません。",
+    "Seconds": "秒",
+    "IntegerRange": "{min} から {max} までの整数を入力してください。"
+  }
 }

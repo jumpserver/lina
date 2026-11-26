@@ -3195,5 +3195,31 @@
   "AppAuditOriginalDetail": "Descrição original",
   "AppAuditViewRawRecord": "Ver registro original",
   "AppAuditSourceIP": "IP de origem",
-  "AppAuditRecordID": "ID do registro"
+  "AppAuditRecordID": "ID do registro",
+  "SecurityAuthLayout": {
+    "LoginProtection": "Proteção de login",
+    "LoginProtectionHelp": "O CAPTCHA, o código adicional e a MFA na página de login não podem ser ativados ao mesmo tempo",
+    "UserProtection": "Segurança de usuários",
+    "UserProtectionHelp": "Gerencie usuários inativos e notificações de login incomum",
+    "MFANotEnforced": "Não obrigatória",
+    "MFANotEnforcedHelp": "Aplicar as configurações individuais de MFA de cada usuário, sem exigir MFA globalmente",
+    "MFAAllUsersHelp": "Todos os usuários devem verificar sua identidade com MFA",
+    "MFAAdminsOnlyHelp": "Exigir MFA apenas dos administradores; os demais usuários seguem suas configurações individuais",
+    "MFAScopeHelp": "Escolha quais usuários devem usar MFA; quando não for obrigatória, as configurações individuais de MFA de cada usuário continuarão sendo aplicadas",
+    "MFA": "Autenticação multifator (MFA)",
+    "MFAHelp": "Gerencie o escopo de aplicação da MFA, os métodos e o comportamento da verificação",
+    "MFAGlobalPolicy": "Política global de MFA",
+    "MFAGlobalPolicyHelp": "Configure quem deve usar MFA e a verificação na página de login",
+    "MFACommon": "Configurações gerais de MFA",
+    "MFACommonHelp": "Gerencie os métodos de MFA e o comportamento da verificação",
+    "OTPAdvanced": "Configurações avançadas de OTP",
+    "OTPAdvancedHelp": "Configure o nome exibido no aplicativo autenticador e a janela de verificação",
+    "SaveHint": "Atenção! Há alterações não salvas.",
+    "Reset": "Redefinir",
+    "Save": "Salvar alterações",
+    "SelectMFAMethod": "Selecione pelo menos um método de MFA",
+    "LastMFAMethodHint": "Pelo menos um método de MFA deve permanecer selecionado. Não é possível desmarcar esta opção.",
+    "Seconds": "segundos",
+    "IntegerRange": "Digite um número inteiro entre {min} e {max}."
+  }
 }

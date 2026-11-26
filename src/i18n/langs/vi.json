@@ -3197,5 +3197,31 @@
   "AppAuditOriginalDetail": "Mô tả gốc",
   "AppAuditViewRawRecord": "Xem bản ghi gốc",
   "AppAuditSourceIP": "IP nguồn",
-  "AppAuditRecordID": "ID bản ghi nhật ký"
+  "AppAuditRecordID": "ID bản ghi nhật ký",
+  "SecurityAuthLayout": {
+    "LoginProtection": "Bảo vệ đăng nhập",
+    "LoginProtectionHelp": "Không thể bật đồng thời CAPTCHA, mã bổ sung và MFA trên trang đăng nhập",
+    "UserProtection": "Bảo mật người dùng",
+    "UserProtectionHelp": "Quản lý người dùng không hoạt động và thông báo đăng nhập bất thường",
+    "MFANotEnforced": "Không bắt buộc",
+    "MFANotEnforcedHelp": "Áp dụng cài đặt MFA riêng của từng người dùng, không bắt buộc bật MFA cho tất cả người dùng",
+    "MFAAllUsersHelp": "Tất cả người dùng phải xác minh danh tính bằng MFA",
+    "MFAAdminsOnlyHelp": "Chỉ bắt buộc quản trị viên sử dụng MFA; những người dùng khác áp dụng cài đặt riêng",
+    "MFAScopeHelp": "Chọn những người dùng bắt buộc sử dụng MFA; khi không bắt buộc, cài đặt MFA riêng của từng người dùng vẫn được áp dụng",
+    "MFA": "Xác thực đa yếu tố (MFA)",
+    "MFAHelp": "Quản lý phạm vi áp dụng MFA, các phương thức và cách thức xác minh",
+    "MFAGlobalPolicy": "Chính sách MFA toàn cục",
+    "MFAGlobalPolicyHelp": "Cấu hình phạm vi người dùng bắt buộc sử dụng MFA và xác minh trên trang đăng nhập",
+    "MFACommon": "Cài đặt MFA chung",
+    "MFACommonHelp": "Quản lý các phương thức MFA và cách thức xác minh",
+    "OTPAdvanced": "Cài đặt OTP nâng cao",
+    "OTPAdvancedHelp": "Cấu hình tên hiển thị trong ứng dụng xác thực và phạm vi xác minh hợp lệ",
+    "SaveHint": "Lưu ý! Bạn có thay đổi chưa được lưu.",
+    "Reset": "Đặt lại",
+    "Save": "Lưu thay đổi",
+    "SelectMFAMethod": "Chọn ít nhất một phương thức MFA",
+    "LastMFAMethodHint": "Phải giữ ít nhất một phương thức MFA được chọn. Bạn không thể bỏ chọn tùy chọn này.",
+    "Seconds": "giây",
+    "IntegerRange": "Nhập số nguyên từ {min} đến {max}."
+  }
 }

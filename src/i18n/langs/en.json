@@ -4170,5 +4170,31 @@
   "TicketAttachmentCountError": "You can attach up to 5 files.",
   "TicketAttachmentTypeError": "Choose a JPG, PNG, PDF, Word or Excel file.",
   "TicketAttachmentSizeError": "Each file must be non-empty and no larger than 10 MB.",
-  "TicketAttachmentExpires": "Expires: {date}"
+  "TicketAttachmentExpires": "Expires: {date}",
+  "SecurityAuthLayout": {
+    "LoginProtection": "Login protection",
+    "LoginProtectionHelp": "CAPTCHA, additional code and MFA on the login page are mutually exclusive",
+    "UserProtection": "User security",
+    "UserProtectionHelp": "Manage inactive users and unusual login notifications",
+    "MFANotEnforced": "Not enforced",
+    "MFANotEnforcedHelp": "Follow each user’s individual MFA settings, without enforcing MFA globally",
+    "MFAAllUsersHelp": "All users must verify their identity with MFA",
+    "MFAAdminsOnlyHelp": "Require MFA for administrators only; other users follow their individual settings",
+    "MFAScopeHelp": "Choose who must use MFA; when not enforced, each user’s individual MFA settings still apply",
+    "MFA": "Multi-factor authentication (MFA)",
+    "MFAHelp": "Manage who must use MFA, the verification methods and verification behavior",
+    "MFAGlobalPolicy": "Global MFA policy",
+    "MFAGlobalPolicyHelp": "Configure who must use MFA and verification on the login page",
+    "MFACommon": "General MFA settings",
+    "MFACommonHelp": "Manage MFA methods and verification behavior",
+    "OTPAdvanced": "Advanced OTP settings",
+    "OTPAdvancedHelp": "Configure the name shown in authenticator apps and the verification window",
+    "SaveHint": "Attention! You have unsaved changes.",
+    "Reset": "Reset",
+    "Save": "Save changes",
+    "SelectMFAMethod": "Select at least one MFA method",
+    "LastMFAMethodHint": "At least one MFA method must remain selected. You cannot deselect this option.",
+    "Seconds": "seconds",
+    "IntegerRange": "Enter an integer from {min} to {max}."
+  }
 }

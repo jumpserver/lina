@@ -3195,5 +3195,31 @@
   "AppAuditOriginalDetail": "Descripción original",
   "AppAuditViewRawRecord": "Ver registro original",
   "AppAuditSourceIP": "IP de origen",
-  "AppAuditRecordID": "ID del registro"
+  "AppAuditRecordID": "ID del registro",
+  "SecurityAuthLayout": {
+    "LoginProtection": "Protección del inicio de sesión",
+    "LoginProtectionHelp": "El CAPTCHA, el código adicional y la MFA en la página de inicio de sesión no pueden activarse al mismo tiempo",
+    "UserProtection": "Seguridad de los usuarios",
+    "UserProtectionHelp": "Gestione los usuarios inactivos y las notificaciones de inicio de sesión inusual",
+    "MFANotEnforced": "No obligatoria",
+    "MFANotEnforcedHelp": "Aplicar la configuración MFA individual de cada usuario, sin imponer MFA de forma global",
+    "MFAAllUsersHelp": "Todos los usuarios deben verificar su identidad mediante MFA",
+    "MFAAdminsOnlyHelp": "Exigir MFA solo a los administradores; los demás usuarios siguen su configuración individual",
+    "MFAScopeHelp": "Elija qué usuarios deben usar MFA; cuando no sea obligatoria, se seguirá aplicando la configuración MFA individual de cada usuario",
+    "MFA": "Autenticación multifactor (MFA)",
+    "MFAHelp": "Gestione el ámbito de aplicación de MFA, los métodos y el comportamiento de verificación",
+    "MFAGlobalPolicy": "Política global de MFA",
+    "MFAGlobalPolicyHelp": "Configure quién debe usar MFA y la verificación en la página de inicio de sesión",
+    "MFACommon": "Configuración general de MFA",
+    "MFACommonHelp": "Gestione los métodos de MFA y el comportamiento de verificación",
+    "OTPAdvanced": "Configuración avanzada de OTP",
+    "OTPAdvancedHelp": "Configure el nombre mostrado en la aplicación de autenticación y la ventana de verificación",
+    "SaveHint": "¡Atención! Hay cambios sin guardar.",
+    "Reset": "Restablecer",
+    "Save": "Guardar cambios",
+    "SelectMFAMethod": "Seleccione al menos un método MFA",
+    "LastMFAMethodHint": "Debe mantener seleccionado al menos un método MFA. No puede desmarcar esta opción.",
+    "Seconds": "segundos",
+    "IntegerRange": "Introduzca un número entero entre {min} y {max}."
+  }
 }

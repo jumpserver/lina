@@ -3366,5 +3366,31 @@
   "AppAuditOriginalDetail": "Description d’origine",
   "AppAuditViewRawRecord": "Voir l’enregistrement d’origine",
   "AppAuditSourceIP": "IP source",
-  "AppAuditRecordID": "ID de l’enregistrement"
+  "AppAuditRecordID": "ID de l’enregistrement",
+  "SecurityAuthLayout": {
+    "LoginProtection": "Protection de la connexion",
+    "LoginProtectionHelp": "Le CAPTCHA, le code supplémentaire et la MFA sur la page de connexion ne peuvent pas être activés simultanément",
+    "UserProtection": "Sécurité des utilisateurs",
+    "UserProtectionHelp": "Gérez les utilisateurs inactifs et les notifications de connexion inhabituelle",
+    "MFANotEnforced": "Non obligatoire",
+    "MFANotEnforcedHelp": "Appliquer les paramètres MFA individuels de chaque utilisateur sans imposer la MFA à tous",
+    "MFAAllUsersHelp": "Tous les utilisateurs doivent vérifier leur identité avec la MFA",
+    "MFAAdminsOnlyHelp": "Imposer la MFA uniquement aux administrateurs ; les autres utilisateurs conservent leurs paramètres individuels",
+    "MFAScopeHelp": "Choisissez les utilisateurs pour lesquels la MFA est obligatoire ; lorsqu’elle n’est pas imposée, les paramètres MFA individuels de chaque utilisateur restent applicables",
+    "MFA": "Authentification multifacteur (MFA)",
+    "MFAHelp": "Gérez le périmètre d’application de la MFA, les méthodes et le comportement de vérification",
+    "MFAGlobalPolicy": "Politique MFA globale",
+    "MFAGlobalPolicyHelp": "Configurez les utilisateurs soumis à la MFA et la vérification sur la page de connexion",
+    "MFACommon": "Paramètres MFA généraux",
+    "MFACommonHelp": "Gérez les méthodes MFA et le comportement de vérification",
+    "OTPAdvanced": "Paramètres OTP avancés",
+    "OTPAdvancedHelp": "Configurez le nom affiché dans l’application d’authentification et la fenêtre de vérification",
+    "SaveHint": "Attention ! Vous avez des modifications non enregistrées.",
+    "Reset": "Réinitialiser",
+    "Save": "Enregistrer",
+    "SelectMFAMethod": "Sélectionnez au moins une méthode MFA",
+    "LastMFAMethodHint": "Au moins une méthode MFA doit rester sélectionnée. Vous ne pouvez pas désélectionner cette option.",
+    "Seconds": "secondes",
+    "IntegerRange": "Saisissez un entier compris entre {min} et {max}."
+  }
 }

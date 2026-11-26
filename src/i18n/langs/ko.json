@@ -3197,5 +3197,31 @@
   "AppAuditOriginalDetail": "원본 설명",
   "AppAuditViewRawRecord": "원본 기록 보기",
   "AppAuditSourceIP": "출발지 IP",
-  "AppAuditRecordID": "로그 기록 ID"
+  "AppAuditRecordID": "로그 기록 ID",
+  "SecurityAuthLayout": {
+    "LoginProtection": "로그인 보호",
+    "LoginProtectionHelp": "CAPTCHA, 추가 코드, 로그인 페이지의 MFA는 동시에 활성화할 수 없습니다",
+    "UserProtection": "사용자 보안",
+    "UserProtectionHelp": "장기간 활동하지 않은 사용자와 평소와 다른 위치에서의 로그인 알림을 관리합니다",
+    "MFANotEnforced": "강제하지 않음",
+    "MFANotEnforcedHelp": "각 사용자의 개별 MFA 설정을 적용하며 일괄적으로 사용을 강제하지 않습니다",
+    "MFAAllUsersHelp": "모든 사용자는 MFA로 본인 인증을 해야 합니다",
+    "MFAAdminsOnlyHelp": "관리자에게만 MFA 사용을 강제하며 다른 사용자는 개별 설정을 따릅니다",
+    "MFAScopeHelp": "MFA를 필수로 사용할 사용자 범위를 지정하며, 강제하지 않아도 각 사용자의 개별 MFA 설정은 계속 적용됩니다",
+    "MFA": "다단계 인증(MFA)",
+    "MFAHelp": "MFA 적용 범위, 인증 방식과 검증 동작을 관리합니다",
+    "MFAGlobalPolicy": "MFA 전역 정책",
+    "MFAGlobalPolicyHelp": "MFA 사용이 필수인 사용자 범위와 로그인 페이지의 인증을 설정합니다",
+    "MFACommon": "MFA 공통 설정",
+    "MFACommonHelp": "MFA 인증 방식과 검증 동작을 관리합니다",
+    "OTPAdvanced": "OTP 고급 설정",
+    "OTPAdvancedHelp": "인증 앱에 표시할 이름과 검증 허용 범위를 설정합니다",
+    "SaveHint": "주의! 저장되지 않은 변경 사항이 있습니다.",
+    "Reset": "초기화",
+    "Save": "변경 사항 저장",
+    "SelectMFAMethod": "MFA 방식을 하나 이상 선택하세요",
+    "LastMFAMethodHint": "MFA 방식은 하나 이상 선택된 상태로 유지해야 합니다. 이 옵션은 선택 해제할 수 없습니다.",
+    "Seconds": "초",
+    "IntegerRange": "{min}에서 {max} 사이의 정수를 입력하세요."
+  }
 }

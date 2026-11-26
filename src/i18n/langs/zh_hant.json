@@ -3722,5 +3722,31 @@
   "TicketAttachmentCountError": "最多可新增 5 個附件。",
   "TicketAttachmentTypeError": "請選擇 JPG、PNG、PDF、Word 或 Excel 檔案。",
   "TicketAttachmentSizeError": "檔案不能為空，且單個不能超過 10 MB。",
-  "TicketAttachmentExpires": "到期時間：{date}"
+  "TicketAttachmentExpires": "到期時間：{date}",
+  "SecurityAuthLayout": {
+    "LoginProtection": "登入保護",
+    "LoginProtectionHelp": "登入驗證碼、附加碼和登入頁 MFA 不能同時啟用",
+    "UserProtection": "使用者安全",
+    "UserProtectionHelp": "管理長期未使用的使用者和異地登入通知",
+    "MFANotEnforced": "不強制",
+    "MFANotEnforcedHelp": "依使用者的個人 MFA 設定執行，不統一強制啟用",
+    "MFAAllUsersHelp": "所有使用者皆須使用 MFA 驗證身分",
+    "MFAAdminsOnlyHelp": "僅管理員使用者必須使用 MFA，其他使用者依個人設定執行",
+    "MFAScopeHelp": "指定強制使用 MFA 的使用者範圍；不強制時，仍依使用者的個人 MFA 設定執行",
+    "MFA": "多因素驗證（MFA）",
+    "MFAHelp": "管理 MFA 的啟用範圍、驗證方式和驗證行為",
+    "MFAGlobalPolicy": "MFA 全域原則",
+    "MFAGlobalPolicyHelp": "設定強制使用 MFA 的使用者範圍和登入頁面驗證",
+    "MFACommon": "MFA 通用設定",
+    "MFACommonHelp": "管理 MFA 的驗證方式和驗證行為",
+    "OTPAdvanced": "OTP 進階設定",
+    "OTPAdvancedHelp": "設定驗證器顯示的名稱和驗證範圍",
+    "SaveHint": "注意！已有新的變更，尚未儲存。",
+    "Reset": "重設",
+    "Save": "儲存變更",
+    "SelectMFAMethod": "至少選擇一種 MFA 方式",
+    "LastMFAMethodHint": "至少保留一種 MFA 方式，無法取消選取",
+    "Seconds": "秒",
+    "IntegerRange": "請輸入 {min} 到 {max} 之間的整數。"
+  }
 }
