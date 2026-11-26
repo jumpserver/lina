@@ -3216,12 +3216,15 @@
     "MFACommonHelp": "Quản lý các phương thức MFA và cách thức xác minh",
     "OTPAdvanced": "Cài đặt OTP nâng cao",
     "OTPAdvancedHelp": "Cấu hình tên hiển thị trong ứng dụng xác thực và phạm vi xác minh hợp lệ",
-    "SaveHint": "Lưu ý! Bạn có thay đổi chưa được lưu.",
-    "Reset": "Đặt lại",
-    "Save": "Lưu thay đổi",
     "SelectMFAMethod": "Chọn ít nhất một phương thức MFA",
     "LastMFAMethodHint": "Phải giữ ít nhất một phương thức MFA được chọn. Bạn không thể bỏ chọn tùy chọn này.",
     "Seconds": "giây",
     "IntegerRange": "Nhập số nguyên từ {min} đến {max}."
+  },
+  "SettingsForm": {
+    "SaveHint": "Lưu ý! Bạn có thay đổi chưa được lưu.",
+    "Reset": "Đặt lại",
+    "Save": "Lưu thay đổi",
+    "MaxLength": "Không được vượt quá {max} ký tự"
   }
 }

@@ -199,12 +199,12 @@ export default {
 .mfa-warning {
   color: var(--el-color-warning);
 }
-@container auth-card (max-width: 560px) {
+@container settings-card (max-width: 560px) {
   .mfa-method-select .mfa-method-select__options.el-checkbox-group {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@container auth-card (max-width: 350px) {
+@container settings-card (max-width: 350px) {
   .mfa-method-select .mfa-method-select__options.el-checkbox-group {
     grid-template-columns: minmax(0, 1fr);
   }

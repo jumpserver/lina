@@ -3741,12 +3741,15 @@
     "MFACommonHelp": "管理 MFA 的驗證方式和驗證行為",
     "OTPAdvanced": "OTP 進階設定",
     "OTPAdvancedHelp": "設定驗證器顯示的名稱和驗證範圍",
-    "SaveHint": "注意！已有新的變更，尚未儲存。",
-    "Reset": "重設",
-    "Save": "儲存變更",
     "SelectMFAMethod": "至少選擇一種 MFA 方式",
     "LastMFAMethodHint": "至少保留一種 MFA 方式，無法取消選取",
     "Seconds": "秒",
     "IntegerRange": "請輸入 {min} 到 {max} 之間的整數。"
+  },
+  "SettingsForm": {
+    "SaveHint": "注意！已有新的變更，尚未儲存。",
+    "Reset": "重設",
+    "Save": "儲存變更",
+    "MaxLength": "不能超過 {max} 個字元"
   }
 }

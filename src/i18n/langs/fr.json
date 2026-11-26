@@ -3385,12 +3385,15 @@
     "MFACommonHelp": "Gérez les méthodes MFA et le comportement de vérification",
     "OTPAdvanced": "Paramètres OTP avancés",
     "OTPAdvancedHelp": "Configurez le nom affiché dans l’application d’authentification et la fenêtre de vérification",
-    "SaveHint": "Attention ! Vous avez des modifications non enregistrées.",
-    "Reset": "Réinitialiser",
-    "Save": "Enregistrer",
     "SelectMFAMethod": "Sélectionnez au moins une méthode MFA",
     "LastMFAMethodHint": "Au moins une méthode MFA doit rester sélectionnée. Vous ne pouvez pas désélectionner cette option.",
     "Seconds": "secondes",
     "IntegerRange": "Saisissez un entier compris entre {min} et {max}."
+  },
+  "SettingsForm": {
+    "SaveHint": "Attention ! Vous avez des modifications non enregistrées.",
+    "Reset": "Réinitialiser",
+    "Save": "Enregistrer",
+    "MaxLength": "Ne doit pas dépasser {max} caractères"
   }
 }

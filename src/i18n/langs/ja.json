@@ -3420,12 +3420,15 @@
     "MFACommonHelp": "MFA の認証方法と検証時の動作を管理します",
     "OTPAdvanced": "OTP の詳細設定",
     "OTPAdvancedHelp": "認証アプリに表示する名前と検証の許容範囲を設定します",
-    "SaveHint": "注意！保存されていない変更があります。",
-    "Reset": "リセット",
-    "Save": "変更を保存",
     "SelectMFAMethod": "MFA の方式を少なくとも1つ選択してください",
     "LastMFAMethodHint": "MFA の方式を少なくとも1つ選択しておく必要があります。この選択は解除できません。",
     "Seconds": "秒",
     "IntegerRange": "{min} から {max} までの整数を入力してください。"
+  },
+  "SettingsForm": {
+    "SaveHint": "注意！保存されていない変更があります。",
+    "Reset": "リセット",
+    "Save": "変更を保存",
+    "MaxLength": "{max} 文字以内で入力してください"
   }
 }

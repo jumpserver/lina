@@ -4189,12 +4189,15 @@
     "MFACommonHelp": "Manage MFA methods and verification behavior",
     "OTPAdvanced": "Advanced OTP settings",
     "OTPAdvancedHelp": "Configure the name shown in authenticator apps and the verification window",
-    "SaveHint": "Attention! You have unsaved changes.",
-    "Reset": "Reset",
-    "Save": "Save changes",
     "SelectMFAMethod": "Select at least one MFA method",
     "LastMFAMethodHint": "At least one MFA method must remain selected. You cannot deselect this option.",
     "Seconds": "seconds",
     "IntegerRange": "Enter an integer from {min} to {max}."
+  },
+  "SettingsForm": {
+    "SaveHint": "Attention! You have unsaved changes.",
+    "Reset": "Reset",
+    "Save": "Save changes",
+    "MaxLength": "Must not exceed {max} characters"
   }
 }

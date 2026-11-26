@@ -3214,12 +3214,15 @@
     "MFACommonHelp": "Gerencie os métodos de MFA e o comportamento da verificação",
     "OTPAdvanced": "Configurações avançadas de OTP",
     "OTPAdvancedHelp": "Configure o nome exibido no aplicativo autenticador e a janela de verificação",
-    "SaveHint": "Atenção! Há alterações não salvas.",
-    "Reset": "Redefinir",
-    "Save": "Salvar alterações",
     "SelectMFAMethod": "Selecione pelo menos um método de MFA",
     "LastMFAMethodHint": "Pelo menos um método de MFA deve permanecer selecionado. Não é possível desmarcar esta opção.",
     "Seconds": "segundos",
     "IntegerRange": "Digite um número inteiro entre {min} e {max}."
+  },
+  "SettingsForm": {
+    "SaveHint": "Atenção! Há alterações não salvas.",
+    "Reset": "Redefinir",
+    "Save": "Salvar alterações",
+    "MaxLength": "Não deve exceder {max} caracteres"
   }
 }
