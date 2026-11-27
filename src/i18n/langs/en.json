@@ -4187,7 +4187,7 @@
     "MFAGlobalPolicyHelp": "Configure who must use MFA and verification on the login page",
     "MFACommon": "General MFA settings",
     "MFACommonHelp": "Manage MFA methods and verification behavior",
-    "OTPAdvanced": "Advanced OTP settings",
+    "OTPAdvanced": "Advanced virtual MFA (OTP) settings",
     "OTPAdvancedHelp": "Configure the name shown in authenticator apps and the verification window",
     "SelectMFAMethod": "Select at least one MFA method",
     "LastMFAMethodHint": "At least one MFA method must remain selected. You cannot deselect this option.",

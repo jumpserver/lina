@@ -3212,7 +3212,7 @@
     "MFAGlobalPolicyHelp": "Configure quem deve usar MFA e a verificação na página de login",
     "MFACommon": "Configurações gerais de MFA",
     "MFACommonHelp": "Gerencie os métodos de MFA e o comportamento da verificação",
-    "OTPAdvanced": "Configurações avançadas de OTP",
+    "OTPAdvanced": "Configurações avançadas de MFA virtual (OTP)",
     "OTPAdvancedHelp": "Configure o nome exibido no aplicativo autenticador e a janela de verificação",
     "SelectMFAMethod": "Selecione pelo menos um método de MFA",
     "LastMFAMethodHint": "Pelo menos um método de MFA deve permanecer selecionado. Não é possível desmarcar esta opção.",

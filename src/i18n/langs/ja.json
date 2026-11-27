@@ -3418,7 +3418,7 @@
     "MFAGlobalPolicyHelp": "MFA が必須となるユーザーの範囲とログイン画面での認証を設定します",
     "MFACommon": "MFA 共通設定",
     "MFACommonHelp": "MFA の認証方法と検証時の動作を管理します",
-    "OTPAdvanced": "OTP の詳細設定",
+    "OTPAdvanced": "仮想 MFA（OTP）の詳細設定",
     "OTPAdvancedHelp": "認証アプリに表示する名前と検証の許容範囲を設定します",
     "SelectMFAMethod": "MFA の方式を少なくとも1つ選択してください",
     "LastMFAMethodHint": "MFA の方式を少なくとも1つ選択しておく必要があります。この選択は解除できません。",

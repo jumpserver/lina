@@ -3214,7 +3214,7 @@
     "MFAGlobalPolicyHelp": "Cấu hình phạm vi người dùng bắt buộc sử dụng MFA và xác minh trên trang đăng nhập",
     "MFACommon": "Cài đặt MFA chung",
     "MFACommonHelp": "Quản lý các phương thức MFA và cách thức xác minh",
-    "OTPAdvanced": "Cài đặt OTP nâng cao",
+    "OTPAdvanced": "Cài đặt nâng cao cho MFA ảo (OTP)",
     "OTPAdvancedHelp": "Cấu hình tên hiển thị trong ứng dụng xác thực và phạm vi xác minh hợp lệ",
     "SelectMFAMethod": "Chọn ít nhất một phương thức MFA",
     "LastMFAMethodHint": "Phải giữ ít nhất một phương thức MFA được chọn. Bạn không thể bỏ chọn tùy chọn này.",

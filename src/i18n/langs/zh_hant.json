@@ -3739,7 +3739,7 @@
     "MFAGlobalPolicyHelp": "設定強制使用 MFA 的使用者範圍和登入頁面驗證",
     "MFACommon": "MFA 通用設定",
     "MFACommonHelp": "管理 MFA 的驗證方式和驗證行為",
-    "OTPAdvanced": "OTP 進階設定",
+    "OTPAdvanced": "虛擬 MFA（OTP）進階設定",
     "OTPAdvancedHelp": "設定驗證器顯示的名稱和驗證範圍",
     "SelectMFAMethod": "至少選擇一種 MFA 方式",
     "LastMFAMethodHint": "至少保留一種 MFA 方式，無法取消選取",

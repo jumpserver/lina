@@ -4181,7 +4181,7 @@
     "MFAGlobalPolicyHelp": "配置强制使用 MFA 的用户范围和登录页验证",
     "MFACommon": "MFA 通用设置",
     "MFACommonHelp": "管理 MFA 的验证方式和校验行为",
-    "OTPAdvanced": "OTP 高级设置",
+    "OTPAdvanced": "虚拟 MFA（OTP）高级设置",
     "OTPAdvancedHelp": "配置身份验证器显示的名称和校验窗口",
     "SelectMFAMethod": "至少选择一种 MFA 方式",
     "LastMFAMethodHint": "至少保留一种 MFA 方式，无法取消选择",

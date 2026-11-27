@@ -54,7 +54,7 @@ export default {
         ],
         [
           'SecurityAuthLayout.OTPAdvanced',
-          ['OTP_VALID_WINDOW', 'OTP_ISSUER_NAME'],
+          ['OTP_ISSUER_NAME', 'OTP_VALID_WINDOW'],
           { subgroup: true, description: 'SecurityAuthLayout.OTPAdvancedHelp', compact: true }
         ],
         [
@@ -63,9 +63,9 @@ export default {
             'SECURITY_MFA_AUTH',
             'SECURITY_MFA_IN_LOGIN_PAGE',
             'SECURITY_MFA_AUTH_ENABLED_FOR_THIRD_PARTY',
-            'SECURITY_MFA_VERIFY_TTL',
             'SECURITY_MFA_BY_EMAIL',
-            'SECURITY_MFA_METHODS'
+            'SECURITY_MFA_METHODS',
+            'SECURITY_MFA_VERIFY_TTL'
           ],
           { subgroup: true, description: 'SecurityAuthLayout.MFAHelp', compact: true, column: 1 }
         ]
@@ -73,7 +73,7 @@ export default {
       columnCount: 2,
       numericFields: ['SECURITY_UNCOMMON_USERS_TTL', 'SECURITY_MFA_VERIFY_TTL', 'OTP_VALID_WINDOW'],
       unorderedFields: ['SECURITY_MFA_METHODS'],
-      dividers: ['SECURITY_MFA_AUTH_ENABLED_FOR_THIRD_PARTY', 'SECURITY_MFA_BY_EMAIL'],
+      dividers: ['SECURITY_MFA_BY_EMAIL', 'SECURITY_MFA_VERIFY_TTL'],
       afterGetRemoteMeta: (meta) => {
         const choices = meta.SECURITY_MFA_AUTH?.choices
         if (!choices) return

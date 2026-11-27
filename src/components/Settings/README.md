@@ -84,7 +84,7 @@ export default {
 - `columnCount`：`1`（默认）或 `2`。每列独立堆叠，卡片不拉伸等高。容器宽度不超过 960px 时按左列后右列顺序单列排列。
 - `fields` 顶层分组采用 `[标题 i18n key, 字段数组, 选项]`，标题 key 应唯一。`subgroup: true` 将分组渲染为卡片；`description` 为可选说明 i18n key；`column` 为 `0`（默认）或 `1`；`compact: true` 使用较紧凑的字段间距。
 - 卡片标题下方为一句说明，末尾不加标点，再接分割线；不在公共组件里自动删除标点。
-- 默认字段左 label、右控件，顶边对齐，描述占下一整行。放不下时控件换到 label 下方并左对齐，描述随后显示。文本默认使用 `--settings-control-width`（230px）；`SettingsNumberInput` 保留原有数字输入默认宽度 144px（`--settings-number-control-width`，包含单位）。个别数字字段通过 `el.width` 参数指定尺寸，例如认证安全的 OTP 次数传入 `230` 与名称等宽，不改变其他数字字段的默认规格。`width` 接受像素数字或 CSS 长度字符串，最大宽度仍不超过可用空间；避免按具体字段名添加公共 CSS。
+- 默认字段左 label、右控件，顶边对齐，描述占下一整行，使用 `word-break: normal` 和 `overflow-wrap: anywhere`，让中英文自然换行，避免全局 `keep-all` 导致中文提前断行。放不下时控件换到 label 下方并左对齐，描述随后显示。文本默认使用 `--settings-control-width`（230px）；`SettingsNumberInput` 保留原有数字输入默认宽度 144px（`--settings-number-control-width`，包含单位）。个别数字字段通过 `el.width` 参数指定尺寸，例如认证安全的 OTP 延迟有效窗口字段传入 `230` 与名称等宽，不改变其他数字字段的默认规格。`width` 接受像素数字或 CSS 长度字符串，最大宽度仍不超过可用空间；避免按具体字段名添加公共 CSS。
 - 文本字段始终显示输入框，保留既有长度限制和页面底部统一保存流程，不引入文字展示态或编辑图标切换。
 - `SettingsInput` 和 `SettingsNumberInput` 悬停时提供完整值的原生 title，密码类型不显示明文 title。`SettingsInput` 的 `maxlength` 是软限制：不截断输入或粘贴，框内显示当前数量/上限，超限只将当前数量标红。字段配置同时提供对应的 `rules` 校验，例如 `max: 16` 和本地化的 `SettingsForm.MaxLength` 消息，提交前拦截超限值；组件使用 Unicode 码点计数，与后端字符长度校验一致。校验错误框只显示 1px 红边，不叠加边框阴影。
 - `attrs.class: 'settings-row--switch'`：开关标签左侧约 50% 区域可点击，其他标签不触发控件或聚焦。

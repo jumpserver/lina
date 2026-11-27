@@ -458,6 +458,8 @@ export default {
       font-size: 12px;
       line-height: 1.6;
       color: var(--color-text-secondary);
+      // Let CJK descriptions wrap naturally instead of inheriting keep-all.
+      word-break: normal;
       overflow-wrap: anywhere;
     }
 
