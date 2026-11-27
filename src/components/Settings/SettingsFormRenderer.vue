@@ -55,6 +55,14 @@ export default {
     RenderFormItem: {
       ...RenderFormItem,
       name: 'SettingsFormItem',
+      computed: {
+        ...RenderFormItem.computed,
+        helpText() {
+          const help = this.data.helpText
+          const text = typeof help === 'function' ? help(this.itemValue, this.value) : help
+          return typeof text === 'string' ? text : ''
+        }
+      },
       methods: {
         ...RenderFormItem.methods,
         triggerValidate(id) {

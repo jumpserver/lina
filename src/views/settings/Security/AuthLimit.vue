@@ -1,87 +1,257 @@
 <template>
-  <IBox>
-    <GenericCreateUpdateForm
-      v-bind="$data"
-      :fields="fields"
-      :fields-meta="fieldsMeta"
-      :has-detail-in-msg="false"
-      :submit-method="submitMethod"
-      :url="url"
-    />
-  </IBox>
+  <SettingsForm v-bind="config" />
 </template>
 
 <script>
+import { h, ref, shallowRef } from 'vue'
 import { BlockedIPs } from '@/components'
-import IBox from '@/components/Common/IBox/index.vue'
-import GenericCreateUpdateForm from '@/layout/components/GenericCreateUpdateForm'
+import BlockedUsers from '@/components/Apps/BlockedUsers/index.vue'
+import {
+  SettingsForm,
+  SettingsNumberInput,
+  SettingsListEditor,
+  SettingsCountLink
+} from '@/components/Settings'
+import { getIPRuleKey, isValidIPRule } from '@/utils/ip'
 
 export default {
-  name: 'EmailContent',
-  components: {
-    IBox,
-    GenericCreateUpdateForm
-  },
+  name: 'AuthLimit',
+  components: { SettingsForm },
   data() {
-    return {
-      initial: {
-        SECURITY_LOGIN_IP_BLACK_LIST: []
-      },
-      visible: false,
+    // Live operational state must not enter the settings draft or PATCH payload.
+    const lockedIPCount = ref(0)
+    const lockedUserCount = ref('—')
+    const lockedUsersControl = shallowRef(null)
+    const lockedIPsControl = shallowRef(null)
+    const countSummary = (
+      messageKey,
+      count,
+      control,
+      title,
+      disabled = false,
+      openMethod = 'onOpenDialog'
+    ) =>
+      h(SettingsCountLink, {
+        messageKey,
+        count,
+        actionLabel: `${this.$t('SettingsForm.Manage')} ${title}`,
+        disabled: !control || disabled,
+        onOpen: () => control?.[openMethod]()
+      })
+    const numberField = (min, unit) => ({
+      component: SettingsNumberInput,
+      el: { min, max: 99999, unit },
+      rules: [
+        {
+          validator: (_rule, value, callback) => {
+            const number = Number(value)
+            const valid =
+              value !== '' &&
+              value != null &&
+              Number.isInteger(number) &&
+              number >= min &&
+              number <= 99999
+            callback(
+              valid
+                ? undefined
+                : new Error(this.$t('SettingsForm.IntegerRange', { min, max: 99999 }))
+            )
+          },
+          required: true,
+          trigger: 'blur'
+        }
+      ]
+    })
+    const ipLists = ['SECURITY_LOGIN_IP_WHITE_LIST', 'SECURITY_LOGIN_IP_BLACK_LIST']
+    const ipListControls = Object.fromEntries(ipLists.map((name) => [name, shallowRef(null)]))
+    const switches = [
+      'USER_LOGIN_SINGLE_MACHINE_ENABLED',
+      'ONLY_ALLOW_EXIST_USER_AUTH',
+      'ONLY_ALLOW_AUTH_FROM_SOURCE'
+    ]
+    const config = {
+      url: '/api/v1/settings/setting/?category=security_login_limit',
+      columnCount: 2,
+      dividers: ['SECURITY_LOGIN_IP_WHITE_LIST'],
       fields: [
-        [this.$t('User'), ['SECURITY_LOGIN_LIMIT_COUNT', 'SECURITY_LOGIN_LIMIT_TIME']],
         [
-          this.$t('IP'),
+          'SecurityLoginLimitLayout.UserLimits',
+          [
+            'SECURITY_LOGIN_LIMIT_COUNT',
+            'SECURITY_LOGIN_LIMIT_TIME',
+            'SECURITY_VIEW_BLOCKED_USERS'
+          ],
+          { subgroup: true, description: 'SecurityLoginLimitLayout.UserLimitsHelp' }
+        ],
+        [
+          'SecurityLoginLimitLayout.LoginRules',
+          switches,
+          { subgroup: true, description: 'SecurityLoginLimitLayout.LoginRulesHelp' }
+        ],
+        [
+          'SecurityLoginLimitLayout.IPLimits',
           [
             'SECURITY_LOGIN_IP_LIMIT_COUNT',
             'SECURITY_LOGIN_IP_LIMIT_TIME',
-            'SECURITY_LOGIN_IP_WHITE_LIST',
-            'SECURITY_LOGIN_IP_BLACK_LIST',
-            'SECURITY_VIEW_BLOCKED_IPS'
-          ]
-        ],
-        [
-          this.$t('Other'),
-          [
-            'USER_LOGIN_SINGLE_MACHINE_ENABLED',
-            'ONLY_ALLOW_EXIST_USER_AUTH',
-            'ONLY_ALLOW_AUTH_FROM_SOURCE'
-          ]
+            'SECURITY_VIEW_BLOCKED_IPS',
+            ...ipLists
+          ],
+          { subgroup: true, description: 'SecurityLoginLimitLayout.IPLimitsHelp', column: 1 }
         ]
       ],
-      successUrl: { name: 'Settings', params: { activeMenu: 'EmailContent' } },
+      numericFields: [
+        'SECURITY_LOGIN_LIMIT_COUNT',
+        'SECURITY_LOGIN_LIMIT_TIME',
+        'SECURITY_LOGIN_IP_LIMIT_COUNT',
+        'SECURITY_LOGIN_IP_LIMIT_TIME'
+      ],
+      unorderedFields: ipLists,
+      afterGetRemoteMeta: (meta) => {
+        for (const name of ipLists) {
+          Object.assign(config.fieldsMeta[name].el, {
+            title: meta[name]?.label || this.$t('IP')
+          })
+        }
+      },
       fieldsMeta: {
+        SECURITY_LOGIN_LIMIT_COUNT: {
+          ...numberField(3, this.$t('SecurityLoginLimitLayout.Attempts')),
+          label: this.$t('SecurityLoginLimitLayout.UserFailuresLimit'),
+          helpText: this.$t('SecurityLoginLimitLayout.UserFailuresHelp')
+        },
+        SECURITY_LOGIN_IP_LIMIT_COUNT: {
+          ...numberField(3, this.$t('SecurityLoginLimitLayout.Attempts')),
+          label: this.$t('SecurityLoginLimitLayout.IPFailuresLimit'),
+          helpText: this.$t('SecurityLoginLimitLayout.IPFailuresHelp')
+        },
+        SECURITY_LOGIN_LIMIT_TIME: {
+          ...numberField(5, this.$t('Minutes')),
+          label: this.$t('SecurityLoginLimitLayout.LockoutDuration'),
+          helpText: this.$t('SecurityLoginLimitLayout.UserLockoutHelp')
+        },
+        SECURITY_LOGIN_IP_LIMIT_TIME: {
+          ...numberField(5, this.$t('Minutes')),
+          label: this.$t('SecurityLoginLimitLayout.LockoutDuration'),
+          helpText: this.$t('SecurityLoginLimitLayout.IPLockoutHelp')
+        },
+        SECURITY_VIEW_BLOCKED_USERS: {
+          component: BlockedUsers,
+          persist: false,
+          label: this.$t('SecurityLoginLimitLayout.LockedUsers'),
+          helpText: '',
+          helpTextFormatter: () =>
+            countSummary(
+              'SecurityLoginLimitLayout.LockedUserSummary',
+              lockedUserCount.value,
+              lockedUsersControl.value,
+              this.$t('SecurityLoginLimitLayout.LockedUsers'),
+              lockedUsersControl.value?.rootPermissions !== null &&
+                !lockedUsersControl.value?.canView
+            ),
+          el: { ref: (control) => (lockedUsersControl.value = control) },
+          on: {
+            'count-change': ([count]) => {
+              lockedUserCount.value = count
+            }
+          },
+          attrs: { class: 'settings-row--action' }
+        },
         SECURITY_VIEW_BLOCKED_IPS: {
           component: BlockedIPs,
+          persist: false,
           label: this.$t('BlockedIPS'),
-          el: {
-            method: 'push_account_method',
-            assets: this.asset_ids,
-            nodes: this.node_ids
-          }
+          helpText: '',
+          helpTextFormatter: () =>
+            countSummary(
+              'SecurityLoginLimitLayout.BlockedIPSummary',
+              lockedIPCount.value,
+              lockedIPsControl.value,
+              this.$t('BlockedIPS')
+            ),
+          el: { ref: (control) => (lockedIPsControl.value = control) },
+          on: {
+            'count-change': ([count]) => {
+              lockedIPCount.value = count
+            }
+          },
+          attrs: { class: 'settings-row--action' }
         }
       },
       cleanFormValue(value) {
-        const ipBlackList = value.SECURITY_LOGIN_IP_BLACK_LIST
-        const ipWhiltList = value.SECURITY_LOGIN_IP_WHITE_LIST
-        if (Array.isArray(ipBlackList)) {
-          value.SECURITY_LOGIN_IP_BLACK_LIST = ipBlackList.filter(Boolean)
+        for (const name of ipLists) {
+          if (Array.isArray(value[name])) value[name] = value[name].filter(Boolean)
         }
-        if (Array.isArray(ipWhiltList)) {
-          value.SECURITY_LOGIN_IP_WHITE_LIST = ipWhiltList.filter(Boolean)
-        }
+        // Viewing or unlocking users/IPs is an action, not a persisted setting.
+        delete value.SECURITY_VIEW_BLOCKED_USERS
+        delete value.SECURITY_VIEW_BLOCKED_IPS
         return value
-      },
-      url: '/api/v1/settings/setting/?category=security_login_limit'
+      }
     }
-  },
-  methods: {
-    submitMethod() {
-      return 'patch'
-    },
-    onConfirm() {}
+    for (const [, fields] of config.fields) {
+      for (const name of fields) {
+        config.fieldsMeta[name] = {
+          helpTextAsTip: false,
+          helpTextAsPlaceholder: false,
+          ...(switches.includes(name)
+            ? { type: 'switch', attrs: { class: 'settings-row--switch' } }
+            : {}),
+          ...(ipLists.includes(name)
+            ? {
+                component: SettingsListEditor,
+                type: 'settings-list-editor',
+                helpText: '',
+                helpTextFormatter: () => {
+                  const control = ipListControls[name].value
+                  const values = control?.value
+                  const count = Array.isArray(values)
+                    ? values.filter((value) => typeof value === 'string' && value.trim()).length
+                    : '—'
+                  const key =
+                    name === 'SECURITY_LOGIN_IP_WHITE_LIST'
+                      ? 'SecurityLoginLimitLayout.IPWhitelistSummary'
+                      : 'SecurityLoginLimitLayout.IPBlacklistSummary'
+                  return countSummary(
+                    key,
+                    count,
+                    control,
+                    control?.title || this.$t('IP'),
+                    control?.isDisabled,
+                    'openEditor'
+                  )
+                },
+                el: {
+                  ref: (control) => (ipListControls[name].value = control),
+                  field: name,
+                  saveImmediately: true,
+                  description: this.$t('SecurityLoginLimitLayout.IPRuleHelp'),
+                  examples: [
+                    ['IPv4AddressExample', '192.168.10.1'],
+                    ['IPv6AddressExample', '2001:db8:2de::e13'],
+                    ['IPv4SubnetExample', '192.168.1.0/24'],
+                    ['IPv6SubnetExample', '2001:db8:1a:1110::/64'],
+                    ['IPRangeExample', '10.1.1.1-10.1.1.20'],
+                    ['AllAddressesExample', '*']
+                  ].map(([key, value]) => ({
+                    label: this.$t(`SecurityLoginLimitLayout.${key}`),
+                    value
+                  })),
+                  placeholder: this.$t('IP'),
+                  emptySearchText: this.$t('SecurityLoginLimitLayout.NoMatchingIPs'),
+                  unique: true,
+                  itemKey: getIPRuleKey,
+                  itemValidator: (value) =>
+                    Array.from(value).length <= 1024 &&
+                    !/[\u0000\uD800-\uDFFF]/u.test(value) &&
+                    isValidIPRule(value),
+                  addDisabledReason: this.$t('SecurityLoginLimitLayout.AddIPHelp')
+                }
+              }
+            : {}),
+          ...config.fieldsMeta[name]
+        }
+      }
+    }
+    return { config }
   }
 }
 </script>
-
-<style scoped></style>

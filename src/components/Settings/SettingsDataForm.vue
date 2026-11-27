@@ -1,6 +1,7 @@
 <template>
   <div
     class="settings-data-form"
+    :class="{ 'settings-data-form--pointer': pointerInteraction }"
     @mousedown.capture="preventLabelActivation"
     @click.capture="preventLabelActivation"
   >
@@ -47,6 +48,7 @@ import DataForm from '@/components/Form/DataForm/index.vue'
 import SettingsFormRenderer from './SettingsFormRenderer.vue'
 import SettingsSaveBar from './SettingsSaveBar.vue'
 import SettingsDivider from './SettingsDivider.vue'
+import { SETTINGS_EDITOR_CONTEXT } from './context'
 
 // Opt-in settings presentation over the existing flat form and validation model.
 export default {
@@ -68,14 +70,32 @@ export default {
     dividers: { type: Array, default: () => [] },
     active: { type: Boolean, default: true },
     isSubmitting: Boolean,
+    saveFields: { type: Function, default: null },
+    refreshFields: { type: Function, default: null },
     canSubmit: { type: Boolean, default: true }
+  },
+  provide() {
+    return {
+      [SETTINGS_EDITOR_CONTEXT]: {
+        saveFields: (values) => this.saveFields(values),
+        refreshFields: (names) => this.refreshFields(names),
+        isSubmitting: () => this.isSubmitting,
+        canSubmit: () => this.canSubmit,
+        register: (ownsTarget) => {
+          this.editorGuards.add(ownsTarget)
+          return () => this.editorGuards.delete(ownsTarget)
+        }
+      }
+    }
   },
   data() {
     return {
       savedValues: null,
       unsavedGuardActive: false,
       unsavedGuardsInstalled: false,
-      removeUnsavedRouteGuard: null
+      removeUnsavedRouteGuard: null,
+      editorGuards: new Set(),
+      pointerInteraction: false
     }
   },
   computed: {
@@ -113,6 +133,8 @@ export default {
     }
   },
   mounted() {
+    document.addEventListener('pointerdown', this.trackInputMethod, true)
+    document.addEventListener('keydown', this.trackInputMethod, true)
     this.activateUnsavedGuard()
   },
   activated() {
@@ -122,9 +144,40 @@ export default {
     this.deactivateUnsavedGuard()
   },
   beforeUnmount() {
+    document.removeEventListener('pointerdown', this.trackInputMethod, true)
+    document.removeEventListener('keydown', this.trackInputMethod, true)
     this.deactivateUnsavedGuard()
   },
   methods: {
+    trackInputMethod(event) {
+      // Teleported dialogs restore focus to their entry on close. Keep that
+      // focus for keyboard navigation, without a lingering ring after a click.
+      if (event.type === 'pointerdown') {
+        this.pointerInteraction = true
+      } else if (event.key !== 'Escape' && !event.altKey && !event.ctrlKey && !event.metaKey) {
+        const editingText = event.target?.closest?.(
+          'input, textarea, [role="textbox"], [contenteditable="true"], [contenteditable=""]'
+        )
+        // Typing in a pointer-opened dialog is text editing, not keyboard
+        // navigation to its entry. Preserve the entry's modality on Escape.
+        if (
+          event.key === 'Tab' ||
+          (!editingText &&
+            [
+              'Enter',
+              ' ',
+              'ArrowLeft',
+              'ArrowRight',
+              'ArrowUp',
+              'ArrowDown',
+              'Home',
+              'End'
+            ].includes(event.key))
+        ) {
+          this.pointerInteraction = false
+        }
+      }
+    },
     activateUnsavedGuard() {
       this.unsavedGuardActive = true
       this.syncUnsavedGuards()
@@ -166,6 +219,9 @@ export default {
       if (!this.active || !this.unsavedGuardActive || !this.hasUnsavedChanges) return
       const target = event.target
       if (!target?.closest) return
+      if (this.editorGuards && [...this.editorGuards].some((ownsTarget) => ownsTarget(target))) {
+        return
+      }
       // Saving can require identity verification; unlocking must also stay usable.
       if (
         (this.isSubmitting && target.closest('.user-confirm-dialog')) ||
@@ -177,14 +233,16 @@ export default {
       if (
         this.$el.contains(target) &&
         (target.closest('.settings-save-bar__buttons') ||
-          (target.closest('.el-form-item') && !target.closest('a')))
+          (target.closest('.el-form-item') && !target.closest('a, .settings-row--action')))
       ) {
         return
       }
       const action = target.closest(
         'button, a, [role="button"], [role="link"], [role="tab"], [role^="menuitem"], input[type="submit"], input[type="button"], input[type="reset"], .el-sub-menu__title'
       )
-      if (!action || action.closest('[disabled], [aria-disabled="true"], .is-disabled')) return
+      // Custom fields can forward disabled="false" to a plain div. Only native
+      // disabled controls (and explicit accessibility states) disable an action.
+      if (!action || action.closest(':disabled, [aria-disabled="true"], .is-disabled')) return
       if (event.type === 'keydown') {
         const activation = ['Enter', ' '].includes(event.key)
         const tabNavigation =
@@ -231,7 +289,10 @@ export default {
       const saved = this.normalizeComparisonValues(this.savedValues)
       return _.cloneDeep(
         Object.fromEntries(
-          Object.entries(values).filter(([name]) => !_.isEqual(current[name], saved[name]))
+          Object.entries(values).filter(
+            ([name]) =>
+              this.fieldsMeta?.[name]?.persist !== false && !_.isEqual(current[name], saved[name])
+          )
         )
       )
     },
@@ -318,7 +379,15 @@ export default {
   color: var(--color-text-primary);
 }
 
+.settings-data-form--pointer :deep(:is(.settings-count-link, .settings-manage-button):focus) {
+  outline: none;
+}
+
 .settings-data-form :deep(.form-fields.el-form) {
+  .settings-manage-button.el-button {
+    border-radius: var(--list-corner-radius, 4px);
+  }
+
   .el-form-item {
     display: flex;
     flex-direction: row;
@@ -470,6 +539,37 @@ export default {
     overflow: visible;
     overflow-wrap: anywhere;
     line-height: 1.5;
+  }
+
+  // List settings retain the existing tag editor, with the same field states.
+  .filter-field {
+    border-radius: 4px;
+    border-color: var(--el-border-color);
+    background: var(--el-fill-color-blank);
+    transition: border-color var(--el-transition-duration-fast);
+
+    &:hover {
+      border-color: var(--el-border-color-hover);
+    }
+
+    &:focus-within {
+      border-color: var(--el-color-primary);
+    }
+
+    .el-tag {
+      min-width: 0;
+      max-width: calc(100% - 10px);
+    }
+
+    .el-tag__content {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  .el-form-item.is-error .filter-field {
+    border-color: var(--el-color-danger);
   }
 
   .el-input-group__append {
