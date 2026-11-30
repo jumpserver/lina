@@ -4092,7 +4092,7 @@
   "MCPRegistrationHelp": "启用 MCP 后生效。用户只需配置 MCP 地址，即可登录 JumpServer 并授权。关闭后仅停止新客户端登记，不撤销已有授权。",
   "MCPSelfSignedCertificateHelp": "如使用自签名证书，请向管理员获取证书并导入 MCP 客户端和浏览器的信任库。",
   "MCPPublicURL": "MCP 访问地址",
-  "MCPPublicURLHelp": "启用 MCP 时必填。填写用户可访问的完整 HTTP 或 HTTPS MCP 地址，不含末尾斜线、查询参数或片段。授权地址复用基本设置中的网站地址。",
+  "MCPPublicURLHelp": "启用 MCP 时必填。通常填写 JumpServer 对外访问地址加 /koko/mcp，不含 /ui/。若 Koko 独立部署或使用自定义代理路径，请填写实际对外提供服务的 MCP 地址。地址不能包含末尾斜线、查询参数或片段。授权地址复用基本设置中的网站地址。",
   "MCPConnectionGuide": "MCP 接入方式",
   "MCPOneSentenceSetup": "一句话接入",
   "MCPAgentSetupHelp": "将下面的说明发送给当前使用的 Agent，配置当前客户端并引导你在浏览器完成授权。",
@@ -4399,5 +4399,6 @@
     "ClientLifetime": "最长登录有效期",
     "ClientIdleHelp": "0 表示关闭自动锁屏。空闲达到设定时长后锁定，切换登录用户不会重置之前用户的空闲计时。输入锁屏密码解锁，外部应用窗口不受保护。"
   },
-  "NoTitle": "无标题"
+  "NoTitle": "无标题",
+  "MCPPublicURLMissingHelp": "尚未配置 MCP 访问地址。请联系管理员，在“系统设置 → AI 助手 → Agent / MCP”中启用 MCP 并填写访问地址。通常为 JumpServer 对外访问地址加 /koko/mcp，不含 /ui/；若 Koko 独立部署或使用自定义代理路径，请使用实际对外提供服务的 MCP 地址。"
 }

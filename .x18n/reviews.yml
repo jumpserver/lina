@@ -1571,6 +1571,10 @@ sources:
   MCPOneSentenceSetup:
     fr: ffdc5c7212f9f
     vi: ffdc5c7212f9f
+  MCPPublicURLHelp:
+    zh: 1aeb0c82abf474
+  MCPPublicURLMissingHelp:
+    zh: 1cf604f1861a04
   MCPRunCLICommands:
     fr: 1b423b3904357d
     vi: 1b423b3904357d
