@@ -54,7 +54,7 @@ const columnsMeta = computed(() => ({
     formatter: DetailFormatter,
     formatterArgs: {
       can: true,
-      getTitle: ({ row }) => row.kind || row.id,
+      getTitle: ({ row }) => row.kind_display || row.kind || row.id,
       getRoute: ({ row }) => agentAuditRoute(props.kind, row.id, row.org_id || organizationId.value)
     }
   },
