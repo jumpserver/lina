@@ -3763,7 +3763,10 @@
     "RemoveListItem": "刪除此項",
     "BatchRemove": "批次移除",
     "ListValue": "值",
-    "InvalidListItem": "請輸入有效內容"
+    "InvalidListItem": "請輸入有效內容",
+    "Integer": "請輸入整數",
+    "ViewVariables": "查看變數",
+    "HideVariables": "收合變數"
   },
   "SecurityLoginLimitLayout": {
     "IPRuleHelp": "支援 IPv4 / IPv6 位址、CIDR 網段及位址範圍，使用 * 比對所有 IP 位址；每次新增一項，按 Enter 儲存後可繼續新增。",
@@ -3857,5 +3860,27 @@
     "UserExpirationHelp": "從上次修改密碼開始計算，適用於本機一般使用者；到期前 5 天內每天傳送電子郵件提醒",
     "PasswordHistoryHelp": "修改密碼時，不允許重複使用最近指定數量的歷史密碼；設為 0 時不檢查歷史密碼",
     "TokenRetentionHelp": "資產連線權杖和使用者臨時密碼對應的權杖過期後，繼續保留記錄的天數；超過該時間後每天自動清理，不改變權杖本身的有效期"
+  },
+  "SecuritySessionLayout": {
+    "VariableHelp": "在浮水印內容中使用 ${key} 引用內建變數，點擊「查看變數」可查看可用變數並複製完整預留位置",
+    "WatermarkSettings": "浮水印設定",
+    "WatermarkSettingsHelp": "設定資產工作階段和控制台的浮水印內容及外觀",
+    "Duration": "工作階段時長",
+    "DurationHelp": "設定資產工作階段的閒置中斷與最長連線時間",
+    "Collaboration": "工作階段協作",
+    "CollaborationHelp": "管理工作階段共用及資產線上工作階段資訊的可見性",
+    "Watermark": "浮水印內容",
+    "WatermarkHelp": "設定資產工作階段與主控台的浮水印內容",
+    "Appearance": "浮水印外觀",
+    "AppearanceHelp": "統一設定浮水印的顏色、字級、尺寸與旋轉角度",
+    "IdleTimeout": "最長閒置時間",
+    "SessionTimeout": "最長連線時間",
+    "EnableWatermark": "啟用浮水印",
+    "SessionContent": "資產工作階段浮水印",
+    "ConsoleContent": "主控台浮水印",
+    "FontSize": "字級",
+    "Width": "浮水印寬度",
+    "Height": "浮水印高度",
+    "Rotation": "旋轉角度"
   }
 }

@@ -1,6 +1,10 @@
 // Preserve focus restoration and keyboard outlines. Only pointer interaction
 // suppresses lingering action outlines within the opted-in settings components.
-:is(.settings-data-form.settings-data-form--pointer, .settings-dialog.settings-dialog--pointer)
+:is(
+    .settings-data-form.settings-data-form--pointer,
+    .settings-dialog.settings-dialog--pointer,
+    .settings-color-picker-panel.settings-color-picker-panel--pointer
+  )
   :is(button, a, [role='button'], [role='link']):focus {
   outline: none;
 }

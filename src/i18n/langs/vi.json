@@ -3238,7 +3238,10 @@
     "RemoveListItem": "Xóa mục này",
     "BatchRemove": "Xóa hàng loạt",
     "ListValue": "Giá trị",
-    "InvalidListItem": "Nhập giá trị hợp lệ"
+    "InvalidListItem": "Nhập giá trị hợp lệ",
+    "Integer": "Nhập số nguyên",
+    "ViewVariables": "Xem biến",
+    "HideVariables": "Ẩn biến"
   },
   "SecurityLoginLimitLayout": {
     "IPRuleHelp": "Hỗ trợ địa chỉ IPv4 / IPv6, mạng con CIDR và dải địa chỉ. Dùng * để khớp với mọi địa chỉ IP. Thêm từng mục một, nhấn Enter để lưu rồi tiếp tục thêm.",
@@ -3332,5 +3335,27 @@
     "UserExpirationHelp": "Tính từ lần đổi mật khẩu gần nhất của người dùng cục bộ. Email nhắc nhở được gửi hằng ngày trong 5 ngày cuối trước khi hết hạn.",
     "PasswordHistoryHelp": "Không cho phép sử dụng lại số lượng mật khẩu gần đây được chỉ định khi đổi mật khẩu. Đặt thành 0 để tắt kiểm tra lịch sử mật khẩu.",
     "TokenRetentionHelp": "Số ngày tiếp tục lưu giữ bản ghi sau khi mã thông báo kết nối tài sản và mã thông báo tương ứng với mật khẩu tạm thời của người dùng hết hạn; các bản ghi quá thời gian này được tự động dọn dẹp hằng ngày, không thay đổi thời hạn của chính mã thông báo"
+  },
+  "SecuritySessionLayout": {
+    "VariableHelp": "Dùng ${key} để tham chiếu các biến tích hợp trong nội dung hình mờ. Chọn “Xem biến” để xem các biến có sẵn và sao chép đầy đủ ký hiệu giữ chỗ",
+    "WatermarkSettings": "Cài đặt hình mờ",
+    "WatermarkSettingsHelp": "Cấu hình nội dung và giao diện hình mờ cho phiên tài sản và bảng điều khiển",
+    "Duration": "Thời lượng phiên",
+    "DurationHelp": "Đặt giới hạn nhàn rỗi và thời gian kết nối tối đa cho phiên tài sản",
+    "Collaboration": "Cộng tác phiên",
+    "CollaborationHelp": "Quản lý chia sẻ phiên và quyền xem thông tin phiên tài sản đang hoạt động",
+    "Watermark": "Nội dung hình mờ",
+    "WatermarkHelp": "Cấu hình nội dung hình mờ cho phiên tài sản và bảng điều khiển",
+    "Appearance": "Hình thức hình mờ",
+    "AppearanceHelp": "Đặt màu sắc, cỡ chữ, kích thước và góc xoay của hình mờ",
+    "IdleTimeout": "Thời gian nhàn rỗi tối đa",
+    "SessionTimeout": "Thời gian kết nối tối đa",
+    "EnableWatermark": "Bật hình mờ",
+    "SessionContent": "Hình mờ phiên tài sản",
+    "ConsoleContent": "Hình mờ bảng điều khiển",
+    "FontSize": "Cỡ chữ",
+    "Width": "Chiều rộng hình mờ",
+    "Height": "Chiều cao hình mờ",
+    "Rotation": "Góc xoay"
   }
 }

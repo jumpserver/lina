@@ -3236,7 +3236,10 @@
     "RemoveListItem": "Remover este item",
     "BatchRemove": "Remover selecionados",
     "ListValue": "Valor",
-    "InvalidListItem": "Insira um valor válido"
+    "InvalidListItem": "Insira um valor válido",
+    "Integer": "Digite um número inteiro",
+    "ViewVariables": "Ver variáveis",
+    "HideVariables": "Ocultar variáveis"
   },
   "SecurityLoginLimitLayout": {
     "IPRuleHelp": "Aceita endereços IPv4 / IPv6, sub-redes CIDR e intervalos de endereços. Use * para corresponder a todos os endereços IP. Adicione um item por vez e pressione Enter para salvar e continuar adicionando.",
@@ -3330,5 +3333,27 @@
     "UserExpirationHelp": "Contada a partir da última alteração de senha dos usuários locais. Um lembrete por e-mail é enviado diariamente nos 5 dias anteriores ao vencimento.",
     "PasswordHistoryHelp": "Impede a reutilização desta quantidade de senhas recentes ao alterar uma senha. Defina 0 para desativar a verificação do histórico.",
     "TokenRetentionHelp": "Número de dias de retenção dos registros após a expiração dos tokens de conexão a ativos e dos tokens associados a senhas temporárias de usuários; após esse período, os registros são removidos automaticamente na limpeza diária, sem alterar a validade dos próprios tokens"
+  },
+  "SecuritySessionLayout": {
+    "VariableHelp": "Usar ${key} para referenciar variáveis internas no conteúdo da marca d’água. Selecionar “Ver variáveis” para consultar as variáveis disponíveis e copiar os marcadores completos",
+    "WatermarkSettings": "Configurações de marca d’água",
+    "WatermarkSettingsHelp": "Configurar o conteúdo e a aparência da marca d’água para sessões de ativos e o console",
+    "Duration": "Duração das sessões",
+    "DurationHelp": "Definir limites de inatividade e conexão para sessões de ativos",
+    "Collaboration": "Colaboração em sessões",
+    "CollaborationHelp": "Gerenciar o compartilhamento e a visibilidade das sessões ativas de ativos",
+    "Watermark": "Conteúdo da marca d’água",
+    "WatermarkHelp": "Configurar o texto da marca d’água para sessões de ativos e o console",
+    "Appearance": "Aparência da marca d’água",
+    "AppearanceHelp": "Definir cor, tamanho da fonte, dimensões e rotação",
+    "IdleTimeout": "Tempo máximo de inatividade",
+    "SessionTimeout": "Tempo máximo de conexão",
+    "EnableWatermark": "Ativar marca d’água",
+    "SessionContent": "Marca d’água das sessões",
+    "ConsoleContent": "Marca d’água do console",
+    "FontSize": "Tamanho da fonte",
+    "Width": "Largura da marca d’água",
+    "Height": "Altura da marca d’água",
+    "Rotation": "Rotação"
   }
 }

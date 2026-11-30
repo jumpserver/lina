@@ -73,7 +73,7 @@
     </header>
     <div v-if="hasToolbar()" class="settings-list__divider" aria-hidden="true"><span /></div>
     <div ref="viewport" class="settings-list__viewport" @scroll="handleScroll">
-      <table class="settings-list__table">
+      <table ref="table" class="settings-list__table">
         <thead>
           <tr>
             <th v-if="selectable" class="settings-list__check" scope="col">
@@ -316,6 +316,11 @@ export default {
     paginationDisabled: Boolean,
     showSearch: { type: Boolean, default: true },
     showRefresh: { type: Boolean, default: true },
+    maxVisibleRows: {
+      type: Number,
+      default: 0,
+      validator: (value) => Number.isInteger(value) && value >= 0
+    },
     actionLabel: { type: String, default: '' },
     batchActionLabel: { type: String, default: '' },
     actionTone: {
@@ -332,7 +337,10 @@ export default {
       selectedIds: [],
       selectedItemCache: new Map(),
       highlightedIds: [],
-      highlightTimers: new Map()
+      highlightTimers: new Map(),
+      rowLimitHeight: null,
+      rowLimitObserver: null,
+      rowLimitFrame: null
     }
   },
   computed: {
@@ -407,6 +415,16 @@ export default {
     }
   },
   watch: {
+    maxVisibleRows() {
+      this.stopRowLimitObserver()
+      this.$nextTick(this.startRowLimitObserver)
+    },
+    filteredItems: {
+      flush: 'post',
+      handler() {
+        this.scheduleRowLimitMeasure()
+      }
+    },
     query(value) {
       this.$emit('search-change', value)
     },
@@ -435,13 +453,52 @@ export default {
       this.$emit('selection-change', { ids: [...this.selectedIds], items: this.selectedItems })
     }
   },
+  mounted() {
+    this.startRowLimitObserver()
+  },
+  activated() {
+    this.startRowLimitObserver()
+  },
   deactivated() {
     this.clearHighlights()
+    this.stopRowLimitObserver()
   },
   beforeUnmount() {
     this.clearHighlights()
+    this.stopRowLimitObserver()
   },
   methods: {
+    startRowLimitObserver() {
+      if (!this.maxVisibleRows || this.rowLimitObserver || !this.$refs.table) return
+      this.rowLimitObserver = new ResizeObserver(this.scheduleRowLimitMeasure)
+      this.rowLimitObserver.observe(this.$refs.table)
+      this.measureRowLimit()
+    },
+    stopRowLimitObserver() {
+      this.rowLimitObserver?.disconnect()
+      this.rowLimitObserver = null
+      if (this.rowLimitFrame !== null) cancelAnimationFrame(this.rowLimitFrame)
+      this.rowLimitFrame = null
+      this.rowLimitHeight = null
+    },
+    scheduleRowLimitMeasure() {
+      if (!this.rowLimitObserver || this.rowLimitFrame !== null) return
+      this.rowLimitFrame = requestAnimationFrame(() => {
+        this.rowLimitFrame = null
+        this.measureRowLimit()
+      })
+    },
+    measureRowLimit() {
+      const table = this.$refs.table
+      if (!table || !this.maxVisibleRows) return
+      const rows = [...table.querySelectorAll('.settings-list__row')].slice(0, this.maxVisibleRows)
+      // Measure real rows so wrapped translations and mobile stacked cells count correctly.
+      const height =
+        (table.tHead?.offsetHeight || 0) +
+        (table.querySelector('.settings-list__quick-add-row')?.offsetHeight || 0) +
+        rows.reduce((total, row) => total + row.offsetHeight, 0)
+      this.rowLimitHeight = rows.length && height > 0 ? height : null
+    },
     handleScroll(event) {
       const viewport = event.currentTarget
       if (viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight < 80) this.loadMore()
@@ -487,6 +544,7 @@ export default {
     },
     layoutStyle() {
       return {
+        '--settings-list-row-limit': this.rowLimitHeight ? `${this.rowLimitHeight}px` : undefined,
         '--settings-list-mobile-columns': `${this.selectable ? '36px ' : ''}minmax(0, 1fr)${this.hasRowActions() ? ' max-content' : ''}`,
         '--settings-list-mobile-data-column': this.selectable ? 2 : 1,
         '--settings-list-mobile-action-column': this.selectable ? 3 : 2
@@ -744,7 +802,10 @@ export default {
 .settings-list__viewport {
   flex: 1 1 auto;
   min-height: 0;
-  max-height: var(--settings-list-max-height, 404px);
+  max-height: min(
+    var(--settings-list-max-height, 404px),
+    var(--settings-list-row-limit, var(--settings-list-max-height, 404px))
+  );
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
@@ -1105,8 +1166,16 @@ export default {
   }
 
   .settings-list__viewport {
-    max-height: min(var(--settings-list-max-height, 404px), calc(38vh + 84px));
-    max-height: min(var(--settings-list-max-height, 404px), calc(38dvh + 84px));
+    max-height: min(
+      var(--settings-list-max-height, 404px),
+      var(--settings-list-row-limit, var(--settings-list-max-height, 404px)),
+      calc(38vh + 84px)
+    );
+    max-height: min(
+      var(--settings-list-max-height, 404px),
+      var(--settings-list-row-limit, var(--settings-list-max-height, 404px)),
+      calc(38dvh + 84px)
+    );
   }
 
   .settings-list__pagination {

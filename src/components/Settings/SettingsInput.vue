@@ -75,4 +75,27 @@ export default {
 .settings-input__count--exceeded {
   color: var(--el-color-danger);
 }
+
+.settings-input.el-textarea :deep(.el-textarea__inner) {
+  border: 1px solid var(--el-border-color);
+  border-radius: var(--list-corner-radius, 4px);
+  box-shadow: none;
+}
+
+.settings-input.el-textarea:not(.is-disabled) :deep(.el-textarea__inner:hover) {
+  border-color: var(--el-border-color-hover);
+}
+
+.settings-input.el-textarea:not(.is-disabled) :deep(.el-textarea__inner:focus) {
+  border-color: var(--el-color-primary);
+}
+
+.settings-input.el-textarea.is-disabled :deep(.el-textarea__inner) {
+  border-color: var(--el-disabled-border-color);
+}
+
+:global(.el-form .el-form-item.is-error .settings-input.el-textarea .el-textarea__inner) {
+  border-color: var(--el-color-danger);
+  box-shadow: none;
+}
 </style>

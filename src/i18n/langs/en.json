@@ -4211,7 +4211,10 @@
     "RemoveListItem": "Remove this item",
     "BatchRemove": "Bulk remove",
     "ListValue": "Value",
-    "InvalidListItem": "Enter a valid value"
+    "InvalidListItem": "Enter a valid value",
+    "Integer": "Enter an integer",
+    "ViewVariables": "View variables",
+    "HideVariables": "Hide variables"
   },
   "SecurityLoginLimitLayout": {
     "IPRuleHelp": "Supports IPv4 / IPv6 addresses, CIDR subnets, and address ranges. Use * to match all IP addresses. Add one item at a time and press Enter to save and continue adding.",
@@ -4305,5 +4308,27 @@
     "UserExpirationHelp": "Counted from the last password change for local users. An email reminder is sent daily during the final 5 days before expiry.",
     "PasswordHistoryHelp": "Prevent reuse of this many recent passwords when changing a password. Set to 0 to disable the history check.",
     "TokenRetentionHelp": "Number of days to retain records after asset connection tokens and tokens associated with temporary user passwords expire; records older than this period are automatically cleaned up daily, without changing the validity of the tokens themselves"
+  },
+  "SecuritySessionLayout": {
+    "VariableHelp": "Use ${key} to reference built-in variables in watermark content. Select “View variables” to browse available variables and copy complete placeholders",
+    "WatermarkSettings": "Watermark settings",
+    "WatermarkSettingsHelp": "Configure watermark content and appearance for asset sessions and the console",
+    "Duration": "Session duration",
+    "DurationHelp": "Set idle and maximum connection timeouts for asset sessions",
+    "Collaboration": "Session collaboration",
+    "CollaborationHelp": "Manage session sharing and visibility of active asset sessions",
+    "Watermark": "Watermark content",
+    "WatermarkHelp": "Configure watermark text for asset sessions and the console",
+    "Appearance": "Watermark appearance",
+    "AppearanceHelp": "Set watermark color, font size, dimensions and rotation",
+    "IdleTimeout": "Maximum idle time",
+    "SessionTimeout": "Maximum connection time",
+    "EnableWatermark": "Enable watermark",
+    "SessionContent": "Asset session watermark",
+    "ConsoleContent": "Console watermark",
+    "FontSize": "Font size",
+    "Width": "Watermark width",
+    "Height": "Watermark height",
+    "Rotation": "Rotation"
   }
 }

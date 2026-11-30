@@ -29,6 +29,7 @@ export default {
 
 <style lang="scss" scoped>
 .settings-card {
+  --settings-field-gap: 26px;
   container: settings-card / inline-size;
   min-width: 0;
   margin: 0;
@@ -67,13 +68,13 @@ export default {
 .settings-card__body {
   display: flex;
   flex-direction: column;
-  gap: 26px;
+  gap: var(--settings-field-gap);
   padding: 22px 26px 25px;
   border: 0;
 }
 
-.settings-card--compact > .settings-card__body {
-  gap: 20px;
+.settings-card--compact {
+  --settings-field-gap: 20px;
 }
 
 @container settings-card (max-width: 560px) {

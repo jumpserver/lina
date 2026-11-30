@@ -1,6 +1,6 @@
 # 系统设置组件
 
-认证安全、登录限制和密码安全页已接入 `SettingsForm`。后续配置页逐页接入，共用卡片、字段布局、保存条和草稿保存流程。不要复制已接入页面的样式，也不要改全局 `DataForm` 或普通创建／更新抽屉来实现设置页的视觉调整。
+认证安全、登录限制、密码安全和会话安全页已接入 `SettingsForm`。后续配置页逐页接入，共用卡片、字段布局、保存条和草稿保存流程。不要复制已接入页面的样式，也不要改全局 `DataForm` 或普通创建／更新抽屉来实现设置页的视觉调整。
 
 ## 修改入口
 
@@ -15,6 +15,9 @@
 | 数字输入与单位区域的统一外框及悬停、聚焦、错误状态 | `SettingsNumberInput.vue` |
 | 数字字段元数据、必填整数与范围校验 | `fields.js` 的 `createSettingsNumberField` |
 | 普通文本输入、完整值悬停提示和软字数限制 | `SettingsInput.vue` |
+| 带变量说明的多行文本、可复制变量表格 | `SettingsVariableInput.vue` |
+| 文本字段的管理按钮、弹窗编辑与确认／取消草稿 | `SettingsTextEditor.vue` |
+| 颜色选择与透明度、所属浮层的草稿保护和焦点处理 | `SettingsColorPicker.vue` |
 | 名单管理、即时增删和单字段刷新 | `SettingsListEditor.vue` |
 | 设置弹窗的统一圆角、轻阴影、标题、宽度、视口高度限制及固定头尾 | `SettingsDialog.vue` |
 | 通用动态列表、选择、搜索、行操作和批量操作 | `SettingsList.vue` |
@@ -81,7 +84,7 @@ export default {
 
 ### 布局配置
 
-- `createSettingsNumberField({ min, max, unit?, width? }, message)` 同时生成 `SettingsNumberInput`、控件参数和必填整数范围校验，统一空值、小数及越界处理。三个安全配置页均使用它；页面继续提供实际范围、翻译后的单位／错误文案，以及自己的 label 和 helpText，不把配置项名称写进共享层。
+- `createSettingsNumberField({ min?, max?, unit?, width? }, message)` 同时生成 `SettingsNumberInput`、控件参数和必填整数范围校验，统一空值、小数及越界处理。已迁移的安全配置页均使用它；页面继续提供实际范围、翻译后的单位／错误文案，以及自己的 label 和 helpText，不把配置项名称写进共享层。
 - `columnCount`：`1`（默认）或 `2`。每列独立堆叠，卡片不拉伸等高。容器宽度不超过 960px 时按左列后右列顺序单列排列。
 - `fields` 顶层分组采用 `[标题 i18n key, 字段数组, 选项]`，标题 key 应唯一。`subgroup: true` 将分组渲染为卡片；`description` 为可选说明 i18n key；`column` 为 `0`（默认）或 `1`；`compact: true` 使用较紧凑的字段间距。
 - 卡片标题下方为一句说明，末尾不加标点，再接分割线；不在公共组件里自动删除标点。
@@ -107,6 +110,7 @@ export default {
 - `fieldsMeta.FIELD.persist: false`：辅助操作字段不参与变更比较，也不进入设置 PATCH。查看类组件还应隔离表单模型与 input/change 监听，避免将弹窗开关、搜索或表格选择等事件写入配置。不要只在 `cleanFormValue` 删除辅助字段，否则仍可能产生无法保存清除的伪草稿；真实配置字段即使只读或禁用也不能自动排除。
 - “已锁定的 IP”使用 `BlockedIPList` 的轻量搜索、复选行和单项／批量解锁操作，弹窗复用 `SettingsListDialog`。渲染全部筛选结果，在 640px 及动态视口高度上限约束下由弹窗内容区连续滚动；不使用分页、每页条数选择或条数记忆。“全选筛选结果”仅作用于当前筛选结果，搜索变化仍保留已选项；选择键使用原始 IP，刷新后清除已不存在项；状态与页面配置模型隔离。
 - `dividers: ['FIELD_NAME']`：在指定字段前放置公共 `SettingsDivider`。普通字段间默认没有分割线；不要指定分组首字段，它的前置插槽用于卡片标题。
+- `dividers` 也支持 `{ field: 'FIELD_NAME', title: 'TitleKey', description: 'OptionalHelpKey' }`，用公共 `SettingsDivider` 在同一卡片内显示分组标题及可选说明。title／description 为 i18n key；标题采用低于卡片标题的 h4 层级，和下一字段保持紧凑间距。字段隐藏时其分组标题也隐藏；普通字符串分割线保持原有样式。单独使用 `SettingsDivider` 时 title／description 接收最终文本。
 - 显式设置 `fieldsMeta.FIELD.helpText: ''` 可隐藏后端字段说明，供自行展示说明的业务控件使用。其他字段继续使用原元数据。
 - `fieldsMeta.FIELD.helpText` 也接受同步函数 `(fieldValue, formValues) => string`，用于显示随页面值变化的摘要，例如名单用途和配置项数；弹窗内尚未确认的编辑不影响摘要。登录限制的 IP 名单页面在确认保存成功后更新用途和数量摘要，具体填写格式保留在弹窗内。
 - 可透传现有 `id:<字段>`（前）、`$id:<字段>`（后）、`section:<分组首字段>` 插槽。分组首字段的 `id:` 插槽覆盖整张卡片标题区，使用时自行保留必要标题语义；其他卡片继续使用默认标题区。
@@ -131,6 +135,19 @@ export default {
 - 弹窗型字段编辑器通过 context.js 的 SETTINGS_EDITOR_CONTEXT 注册所属弹窗判断函数，卸载时解除；只豁免当前表单拥有的编辑器。SettingsListEditor 已处理注册、失活关闭和模型事件隔离，其他字段有草稿时仍可操作名单且只提交该字段。独立查看／解锁继续遵守 settings-row--action。快速添加尚有内容或请求未完成时禁止遮罩／Escape 直接关闭；右上角关闭可放弃尚未提交的输入，请求进行中则所有关闭路径都阻止。
 
 `SettingsCard` 和 `SettingsSaveBar` 也可单独使用。Card 的 `title`／`description` 接收最终文本；SaveBar 接收 `dirty`／`pending`／`canSubmit`，发出 `save`／`reset`，暴露 `highlight()`／`clearFeedback()`。单独使用 SaveBar 时，由调用方管理草稿保护，并提供 `container: settings-form / inline-size` 的祖先及合适的滚动容器；完整页面优先使用 `SettingsForm`。
+
+### 会话安全接入
+
+会话安全左侧为会话时长和会话协作卡片，右侧为一张水印设置卡片。水印总开关在上方，其下直接接内容字段，不加分割线；仅在内容与外观配置之间保留一条普通分割线，不显示二级标题。保留卡片总标题及说明。保留原有许可证控制，仅有有效许可证时显示自定义水印内容及外观；Web 和客户端登录策略仍由各自页面管理。
+
+- `createSettingsNumberField` 支持省略 min 或 max，用于后端没有相应范围限制的整数字段；仍校验非空整数，页面传入 `SettingsForm.Integer` 文案。不要自行给水印尺寸或角度增加后端没有的限制。
+- `SettingsTextEditor` 接受 value、disabled、已翻译 title／description 及可选 variables，显示通用“管理”按钮，通过 SettingsDialog 编辑文本。每次打开读取当前页面草稿，确认有修改时才发出 input，取消或关闭不写回；不直接调用保存接口。弹窗有修改时禁止遮罩和 Escape 关闭，仍可通过取消或 × 放弃。页面有其他草稿时编辑器及其内联变量列表仍可正常操作，保留页面统一校验、重置及保存流程。没有变量时隐藏查看变量入口。
+- `SettingsVariableInput` 使用多行 `SettingsInput`，接受 value、disabled、label、variables（name／label／default）、已翻译 description 及 autosize（默认 2～5 行），发出 input。“查看变量／收起变量”放在内容输入框下面，与顶部说明分开，控制下方的只读 `SettingsList`，不再打开嵌套弹窗。列顺序为名称、示例值、变量，变量单元格整块区域（包括空白处）均可点击，复制完整的 `${变量名}` 占位符；保留原生按钮的键盘操作，避免重复触发。列表保留左右细边框，窄屏按相同顺序堆叠；通过 `maxVisibleRows: 4` 最多显示四条数据，超出后仅列表内部滚动。编辑弹窗最大高度 560px，且不超出可用视口，底部按钮固定。每次重新打开编辑器默认收起，展开、收起与复制不改变草稿。
+- `SettingsColorPicker` 以 value/change 接入，支持 predefine 及透明度，确认颜色只更新草稿。使用实例独立的浮层 class 注册所属关系，避免未保存保护拦截浮层按钮；失活时关闭，卸载时解除注册。指针与键盘焦点沿用 inputModality，仅影响该组件。
+- 多行文本框沿用 SettingsInput 的圆角及单层 1px 错误边框。水印变量内容和示例由页面提供，共享组件不包含水印配置名或 API。
+- 水印开关的 Vuex 更新放在 afterSave 中，仅确认该开关保存成功后执行；保存其他字段不会将缺省响应当作关闭水印。
+
+- `SettingsList.maxVisibleRows` 为可选的非负整数，默认 0 不限制行数。启用后按表头和前 N 条记录的实际高度计算滚动区上限，兼容多行内容、语言切换与窄屏堆叠，同时遵守原有视口高度上限；不分页、不隐藏数据。已有名单和弱密码列表默认行为不变。
 
 ## 后续扩展
 

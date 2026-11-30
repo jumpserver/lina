@@ -3407,7 +3407,10 @@
     "RemoveListItem": "Supprimer cet élément",
     "BatchRemove": "Retirer la sélection",
     "ListValue": "Valeur",
-    "InvalidListItem": "Saisissez une valeur valide"
+    "InvalidListItem": "Saisissez une valeur valide",
+    "Integer": "Saisissez un nombre entier",
+    "ViewVariables": "Voir les variables",
+    "HideVariables": "Masquer les variables"
   },
   "SecurityLoginLimitLayout": {
     "IPRuleHelp": "Accepte les adresses IPv4 / IPv6, les sous-réseaux CIDR et les plages d’adresses. Utilisez * pour correspondre à toutes les adresses IP. Ajoutez un élément à la fois et appuyez sur Entrée pour enregistrer et continuer.",
@@ -3501,5 +3504,27 @@
     "UserExpirationHelp": "Calculée depuis le dernier changement de mot de passe des utilisateurs locaux. Un rappel par e-mail est envoyé chaque jour pendant les 5 derniers jours avant expiration.",
     "PasswordHistoryHelp": "Empêcher la réutilisation de ce nombre de mots de passe récents lors d’un changement. Définir 0 pour désactiver la vérification de l’historique.",
     "TokenRetentionHelp": "Nombre de jours de conservation des enregistrements après l’expiration des jetons de connexion aux actifs et des jetons associés aux mots de passe temporaires des utilisateurs ; au-delà de cette durée, les enregistrements sont automatiquement supprimés lors du nettoyage quotidien, sans modifier la validité des jetons eux-mêmes"
+  },
+  "SecuritySessionLayout": {
+    "VariableHelp": "Utiliser ${key} pour référencer les variables intégrées dans le contenu du filigrane. Sélectionner « Voir les variables » pour consulter les variables disponibles et copier les espaces réservés complets",
+    "WatermarkSettings": "Paramètres du filigrane",
+    "WatermarkSettingsHelp": "Configurer le contenu et l’apparence du filigrane pour les sessions des actifs et la console",
+    "Duration": "Durée des sessions",
+    "DurationHelp": "Définir les délais d’inactivité et de connexion des sessions de ressources",
+    "Collaboration": "Collaboration en session",
+    "CollaborationHelp": "Gérer le partage des sessions et la visibilité des sessions actives des ressources",
+    "Watermark": "Contenu du filigrane",
+    "WatermarkHelp": "Configurer le texte du filigrane des sessions de ressources et de la console",
+    "Appearance": "Apparence du filigrane",
+    "AppearanceHelp": "Définir la couleur, la taille de police, les dimensions et la rotation",
+    "IdleTimeout": "Durée maximale d’inactivité",
+    "SessionTimeout": "Durée maximale de connexion",
+    "EnableWatermark": "Activer le filigrane",
+    "SessionContent": "Filigrane des sessions",
+    "ConsoleContent": "Filigrane de la console",
+    "FontSize": "Taille de police",
+    "Width": "Largeur du filigrane",
+    "Height": "Hauteur du filigrane",
+    "Rotation": "Rotation"
   }
 }

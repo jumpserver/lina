@@ -4205,7 +4205,10 @@
     "RemoveListItem": "删除此项",
     "BatchRemove": "批量移除",
     "ListValue": "值",
-    "InvalidListItem": "请输入有效的内容"
+    "InvalidListItem": "请输入有效的内容",
+    "Integer": "请输入整数",
+    "ViewVariables": "查看变量",
+    "HideVariables": "收起变量"
   },
   "SecurityLoginLimitLayout": {
     "IPRuleHelp": "支持 IPv4 / IPv6 地址、CIDR 网段及地址范围，使用 * 匹配所有 IP 地址；每次添加一项，按回车保存后可继续添加。",
@@ -4299,5 +4302,27 @@
     "UserExpirationHelp": "从上次修改密码开始计算，适用于本地普通用户；到期前 5 天内每天发送邮件提醒",
     "PasswordHistoryHelp": "修改密码时，不允许重复使用最近指定数量的历史密码；设为 0 时不检查历史密码",
     "TokenRetentionHelp": "资产连接令牌和用户临时密码对应的令牌过期后，继续保留记录的天数；超过该时间后每天自动清理，不改变令牌本身的有效期"
+  },
+  "SecuritySessionLayout": {
+    "VariableHelp": "在水印内容中使用 ${key} 引用内置变量，点击“查看变量”可查看可用变量并复制完整占位符",
+    "WatermarkSettings": "水印设置",
+    "WatermarkSettingsHelp": "配置资产会话和控制台的水印内容及外观",
+    "Duration": "会话时长",
+    "DurationHelp": "设置资产会话的空闲断开和最长连接时间",
+    "Collaboration": "会话协作",
+    "CollaborationHelp": "管理会话共享和资产在线会话信息的可见性",
+    "Watermark": "水印内容",
+    "WatermarkHelp": "配置资产会话和控制台的水印内容",
+    "Appearance": "水印外观",
+    "AppearanceHelp": "统一设置水印的颜色、字号、尺寸和旋转角度",
+    "IdleTimeout": "最大空闲时间",
+    "SessionTimeout": "最长连接时间",
+    "EnableWatermark": "启用水印",
+    "SessionContent": "资产会话水印内容",
+    "ConsoleContent": "控制台水印内容",
+    "FontSize": "字号",
+    "Width": "水印宽度",
+    "Height": "水印高度",
+    "Rotation": "旋转角度"
   }
 }

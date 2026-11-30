@@ -23,8 +23,11 @@
       @invalid="handleInvalid"
       @update:form="groupForm = $event"
     >
-      <template v-for="name in dividers" :key="name" #[`id:${name}`]>
-        <SettingsDivider />
+      <template v-for="divider in dividerDefinitions" :key="divider.field" #[`id:${divider.field}`]>
+        <SettingsDivider
+          :title="divider.title ? $t(divider.title) : ''"
+          :description="divider.description ? $t(divider.description) : ''"
+        />
       </template>
       <template v-for="(_, name) in $slots" :key="name" #[name]="scope">
         <slot :name="name" v-bind="scope || {}" />
@@ -100,6 +103,11 @@ export default {
     }
   },
   computed: {
+    dividerDefinitions() {
+      return this.dividers.map((divider) =>
+        typeof divider === 'string' ? { field: divider } : divider
+      )
+    },
     fieldGroups() {
       const options = new Map(
         (Array.isArray(this.fields) ? this.fields : [])

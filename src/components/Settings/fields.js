@@ -16,8 +16,8 @@ export function createSettingsNumberField({ min, max, ...inputProps }, message) 
             value !== '' &&
             value != null &&
             Number.isInteger(number) &&
-            number >= min &&
-            number <= max
+            (min === undefined || number >= min) &&
+            (max === undefined || number <= max)
           callback(valid ? undefined : new Error(message))
         }
       }
