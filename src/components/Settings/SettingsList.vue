@@ -1,11 +1,18 @@
 <template>
   <section
     class="settings-list"
-    :class="[$attrs.class, { 'settings-list--danger': actionTone === 'danger' }]"
+    :class="[
+      $attrs.class,
+      {
+        'settings-list--danger': actionTone === 'danger',
+        'settings-list--danger-selection': selectionTone === 'danger'
+      }
+    ]"
     :style="[$attrs.style, layoutStyle()]"
     :aria-label="$attrs['aria-label']"
     :aria-busy="busy || actionsPending"
   >
+    <p v-if="error" class="settings-list__error" role="alert">{{ error }}</p>
     <header v-if="hasToolbar()" class="settings-list__header">
       <div v-if="hasToolbarActions()" class="settings-list__controls">
         <slot
@@ -28,17 +35,28 @@
         </slot>
       </div>
       <div
-        v-if="showSearch || showRefresh || $slots['toolbar-extra']"
+        v-if="showSearch || showRefresh || $slots['toolbar-extra'] || $slots['search-actions']"
         class="settings-list__toolbar"
+        :class="{ 'settings-list__toolbar--extended': $slots['search-actions'] }"
       >
         <slot name="toolbar-extra" :query="query" :pending="busy || actionsPending" />
         <el-input
           v-if="showSearch"
           v-model="query"
+          :disabled="searchDisabled"
           clearable
           :placeholder="messages.searchPlaceholder || $t('Search')"
           :title="messages.search || $t('Search')"
           :aria-label="messages.search || $t('Search')"
+        />
+        <slot
+          name="search-actions"
+          :query="query"
+          :disabled="disabled"
+          :pending="busy || actionsPending || pendingIds.length > 0"
+          :loading="loading"
+          :action-loading="actionLoading"
+          :actions-pending="actionsPending"
         />
         <el-button
           v-if="showRefresh"
@@ -54,8 +72,7 @@
       </div>
     </header>
     <div v-if="hasToolbar()" class="settings-list__divider" aria-hidden="true"><span /></div>
-    <div class="settings-list__viewport">
-      <p v-if="error" class="settings-list__error" role="alert">{{ error }}</p>
+    <div ref="viewport" class="settings-list__viewport" @scroll="handleScroll">
       <table class="settings-list__table">
         <thead>
           <tr>
@@ -64,8 +81,11 @@
                 :model-value="allFilteredSelected"
                 :indeterminate="someFilteredSelected"
                 :disabled="loading || disabled || !selectableItems.length"
+                :aria-disabled="selectionPending || undefined"
                 :title="messages.selectAll || $t('SelectAll')"
                 :aria-label="messages.selectAll || $t('SelectAll')"
+                @click.capture="guardPendingSelection"
+                @keydown.capture="guardPendingSelection"
                 @change="selectFiltered"
               />
             </th>
@@ -110,7 +130,8 @@
                     :disabled="quickAddDisabled"
                     @click="addItem"
                   >
-                    {{ quickAddLabel || $t('Add') }}
+                    <el-icon aria-hidden="true"><Plus /></el-icon>
+                    <span>{{ quickAddLabel || $t('Add') }}</span>
                   </button>
                 </slot>
               </div>
@@ -133,7 +154,10 @@
               <el-checkbox
                 :model-value="selectedIds.includes(row.id)"
                 :disabled="loading || pendingIds.includes(row.id) || disabled || row.disabled"
+                :aria-disabled="selectionPending || undefined"
                 :aria-label="itemLabel(row.item)"
+                @click.capture="guardPendingSelection"
+                @keydown.capture="guardPendingSelection"
                 @click.stop
                 @change="toggleItem(row.id, $event)"
               />
@@ -156,6 +180,7 @@
                 :value="cellValue(row.item, column)"
                 :column="column"
                 :id="row.id"
+                :highlighted="highlightedIds.includes(row.id)"
               >
                 <span
                   :class="[
@@ -203,7 +228,31 @@
           }}
         </slot>
       </div>
+      <div v-if="hasMore && !pagination" class="settings-list__load-more">
+        <el-button :loading="loadingMore" :disabled="busy || actionsPending" @click="loadMore">
+          {{ $t('SettingsForm.LoadMore') }}
+        </el-button>
+      </div>
     </div>
+    <footer v-if="pagination" class="settings-list__pagination">
+      <span class="settings-list__pagination-divider" aria-hidden="true" />
+      <el-pagination
+        size="small"
+        :current-page="currentPage"
+        :page-size="pageSize"
+        :page-sizes="pageSizes"
+        :total="paginationTotal"
+        :pager-count="5"
+        :disabled="paginationPending"
+        layout="total, sizes, ->, prev, pager, next"
+        @update:current-page="changePage"
+        @update:page-size="changePageSize"
+      />
+      <span
+        class="settings-list__pagination-divider settings-list__pagination-divider--bottom"
+        aria-hidden="true"
+      />
+    </footer>
     <span v-if="items.length" class="settings-list__announcement" aria-live="polite">{{
       summary
     }}</span>
@@ -222,7 +271,16 @@ export default {
   name: 'SettingsList',
   inheritAttrs: false,
   components: { Icon },
-  emits: ['refresh', 'action', 'add', 'selection-change'],
+  emits: [
+    'refresh',
+    'action',
+    'add',
+    'selection-change',
+    'search-change',
+    'load-more',
+    'page-change',
+    'page-size-change'
+  ],
   props: {
     items: { type: Array, default: () => [] },
     columns: { type: Array, required: true },
@@ -233,12 +291,29 @@ export default {
     filterMethod: { type: Function, default: null },
     messages: { type: Object, default: () => ({}) },
     selectable: Boolean,
+    selectionPending: Boolean,
+    reserveSelection: Boolean,
+    selectionTone: {
+      type: String,
+      default: 'default',
+      validator: (value) => ['default', 'danger'].includes(value)
+    },
     disabled: Boolean,
     loading: Boolean,
     actionLoading: Boolean,
     actionsPending: Boolean,
     pendingIds: { type: Array, default: () => [] },
     error: { type: String, default: '' },
+    remoteSearch: Boolean,
+    searchDisabled: Boolean,
+    hasMore: Boolean,
+    loadingMore: Boolean,
+    pagination: Boolean,
+    currentPage: { type: Number, default: 1 },
+    pageSize: { type: Number, default: 100 },
+    pageSizes: { type: Array, default: () => [20, 50, 100] },
+    paginationTotal: { type: Number, default: 0 },
+    paginationDisabled: Boolean,
     showSearch: { type: Boolean, default: true },
     showRefresh: { type: Boolean, default: true },
     actionLabel: { type: String, default: '' },
@@ -252,7 +327,13 @@ export default {
     quickAddLabel: { type: String, default: '' }
   },
   data() {
-    return { query: '', selectedIds: [], highlightedIds: [], highlightTimers: new Map() }
+    return {
+      query: '',
+      selectedIds: [],
+      selectedItemCache: new Map(),
+      highlightedIds: [],
+      highlightTimers: new Map()
+    }
   },
   computed: {
     rows() {
@@ -263,6 +344,12 @@ export default {
       }))
     },
     selectedItems() {
+      if (this.reserveSelection) {
+        const visible = new Map(this.rows.map((row) => [row.id, row.item]))
+        return this.selectedIds
+          .map((id) => visible.get(id) ?? this.selectedItemCache.get(id))
+          .filter((item) => item !== undefined)
+      }
       const ids = new Set(this.selectedIds)
       return this.rows.filter((row) => ids.has(row.id)).map((row) => row.item)
     },
@@ -283,9 +370,14 @@ export default {
     busy() {
       return this.loading || this.actionLoading
     },
+    paginationPending() {
+      return (
+        this.paginationDisabled || this.busy || this.actionsPending || this.pendingIds.length > 0
+      )
+    },
     filteredItems() {
       const query = this.showSearch ? this.query.trim().toLowerCase() : ''
-      if (!query) return this.rows
+      if (!query || this.remoteSearch) return this.rows
       return this.rows.filter(({ item }) => {
         if (this.filterMethod) return this.filterMethod(item, query)
         const fields = this.searchFields.length
@@ -315,10 +407,20 @@ export default {
     }
   },
   watch: {
+    query(value) {
+      this.$emit('search-change', value)
+    },
+    currentPage() {
+      this.resetPageScroll()
+    },
+    pageSize() {
+      this.resetPageScroll()
+    },
+    reserveSelection() {
+      this.reconcileSelection()
+    },
     rows() {
-      const available = new Set(this.rows.filter((row) => !row.disabled).map(({ id }) => id))
-      const selected = this.selectedIds.filter((id) => available.has(id))
-      if (selected.length !== this.selectedIds.length) this.selectedIds = selected
+      this.reconcileSelection()
       const existing = new Set(this.rows.map(({ id }) => id))
       for (const [id, timer] of this.highlightTimers) {
         if (!existing.has(id)) {
@@ -329,6 +431,7 @@ export default {
       this.highlightedIds = this.highlightedIds.filter((id) => existing.has(id))
     },
     selectedIds() {
+      this.syncSelectionCache()
       this.$emit('selection-change', { ids: [...this.selectedIds], items: this.selectedItems })
     }
   },
@@ -339,6 +442,34 @@ export default {
     this.clearHighlights()
   },
   methods: {
+    handleScroll(event) {
+      const viewport = event.currentTarget
+      if (viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight < 80) this.loadMore()
+    },
+    loadMore() {
+      if (
+        !this.pagination &&
+        this.hasMore &&
+        !this.loadingMore &&
+        !this.busy &&
+        !this.actionsPending
+      ) {
+        this.$emit('load-more')
+      }
+    },
+    changePage(page) {
+      if (this.pagination && !this.paginationPending && page !== this.currentPage) {
+        this.$emit('page-change', page)
+      }
+    },
+    changePageSize(size) {
+      if (this.pagination && !this.paginationPending && size !== this.pageSize) {
+        this.$emit('page-size-change', size)
+      }
+    },
+    resetPageScroll() {
+      if (this.pagination && this.$refs.viewport) this.$refs.viewport.scrollTop = 0
+    },
     hasRowActions() {
       return !!(this.actionLabel || this.$slots['row-actions'])
     },
@@ -350,7 +481,8 @@ export default {
         this.hasToolbarActions() ||
         this.showSearch ||
         this.showRefresh ||
-        this.$slots['toolbar-extra']
+        this.$slots['toolbar-extra'] ||
+        this.$slots['search-actions']
       )
     },
     layoutStyle() {
@@ -403,7 +535,39 @@ export default {
       this.query = ''
     },
     clearSelection() {
-      this.selectedIds = []
+      this.setSelection([])
+    },
+    removeSelection(ids) {
+      const removed = new Set(ids)
+      const selected = this.selectedIds.filter((id) => !removed.has(id))
+      if (selected.length !== this.selectedIds.length) this.setSelection(selected)
+    },
+    syncSelectionCache(ids = this.selectedIds) {
+      if (!this.reserveSelection) {
+        this.selectedItemCache.clear()
+        return
+      }
+      const selected = new Set(ids)
+      for (const id of this.selectedItemCache.keys()) {
+        if (!selected.has(id)) this.selectedItemCache.delete(id)
+      }
+      for (const row of this.rows) {
+        if (selected.has(row.id) && !row.disabled) this.selectedItemCache.set(row.id, row.item)
+      }
+    },
+    setSelection(ids) {
+      // Cache selected items before the caller can replace the current page.
+      this.syncSelectionCache(ids)
+      this.selectedIds = ids
+    },
+    reconcileSelection() {
+      const visible = new Map(this.rows.map((row) => [row.id, row]))
+      const selected = this.selectedIds.filter((id) => {
+        const row = visible.get(id)
+        return row ? !row.disabled : this.reserveSelection
+      })
+      this.syncSelectionCache(selected)
+      if (selected.length !== this.selectedIds.length) this.selectedIds = selected
     },
     addItem() {
       if (
@@ -422,9 +586,16 @@ export default {
     handleRowClick(row, event) {
       if (!isInteractive(event.target)) this.toggleItem(row.id, !this.selectedIds.includes(row.id))
     },
+    guardPendingSelection(event) {
+      if (!this.selectionPending) return
+      if (event.type === 'keydown' && ![' ', 'Spacebar', 'Enter'].includes(event.key)) return
+      event.preventDefault()
+      event.stopPropagation()
+    },
     toggleItem(id, selected) {
       if (
         !this.selectable ||
+        this.selectionPending ||
         this.loading ||
         this.pendingIds.includes(id) ||
         this.disabled ||
@@ -435,15 +606,15 @@ export default {
       const selection = new Set(this.selectedIds)
       if (selected) selection.add(id)
       else selection.delete(id)
-      this.selectedIds = [...selection]
+      this.setSelection([...selection])
     },
     selectFiltered(selected) {
-      if (!this.selectable || this.loading || this.disabled) return
+      if (!this.selectable || this.selectionPending || this.loading || this.disabled) return
       const selection = new Set(this.selectedIds)
       this.selectableItems.forEach(({ id }) =>
         selected ? selection.add(id) : selection.delete(id)
       )
-      this.selectedIds = [...selection]
+      this.setSelection([...selection])
     },
     refresh() {
       if (!this.busy && !this.actionsPending && !this.pendingIds.length) this.$emit('refresh')
@@ -520,6 +691,8 @@ export default {
 
 .settings-list__controls {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   flex: 1 0 auto;
   min-width: 0;
 }
@@ -562,6 +735,10 @@ export default {
       color: var(--el-disabled-text-color);
     }
   }
+}
+
+.settings-list__toolbar--extended {
+  flex-basis: 298px;
 }
 
 .settings-list__viewport {
@@ -704,6 +881,10 @@ export default {
 }
 
 .settings-list__quick-add-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
   max-width: 100%;
   padding: 0;
   border: 0;
@@ -714,6 +895,12 @@ export default {
   overflow-wrap: anywhere;
   cursor: pointer;
 
+  :deep(svg) {
+    stroke: currentColor;
+    stroke-width: 32;
+    stroke-linejoin: round;
+  }
+
   &:disabled {
     color: var(--el-disabled-text-color);
     cursor: not-allowed;
@@ -722,6 +909,34 @@ export default {
   &:focus-visible {
     outline: 2px solid var(--el-color-primary);
     outline-offset: 2px;
+    border-radius: var(--list-corner-radius, 4px);
+  }
+}
+
+// Shared by quick-add and custom inline-edit slots, without owning their drafts.
+:deep(.settings-list__entry) {
+  width: 100%;
+  min-width: 0;
+
+  .el-input {
+    width: 100%;
+    min-width: 0;
+    --el-input-height: 30px;
+  }
+
+  .el-input__wrapper {
+    border: 1px solid var(--el-border-color);
+    border-radius: var(--list-corner-radius, 4px);
+    box-shadow: none;
+
+    &.is-focus {
+      border-color: var(--el-color-primary);
+    }
+  }
+
+  .is-error .el-input__wrapper {
+    border-color: var(--el-color-danger);
+    box-shadow: none;
   }
 }
 
@@ -750,6 +965,12 @@ export default {
   color: var(--el-color-danger);
   border-color: var(--el-color-danger-light-5);
   background: var(--el-color-danger-light-9);
+}
+
+.settings-list--danger-selection :deep(.el-checkbox__input:not(.is-disabled)) {
+  --el-checkbox-checked-bg-color: var(--el-color-danger);
+  --el-checkbox-checked-input-border-color: var(--el-color-danger);
+  --el-checkbox-input-border-color-hover: var(--el-color-danger);
 }
 
 .settings-list__label,
@@ -786,10 +1007,74 @@ export default {
 }
 
 .settings-list__error {
+  flex: 0 0 auto;
   margin: 0 0 12px;
   color: var(--el-color-danger);
   line-height: 1.5;
   overflow-wrap: anywhere;
+}
+
+.settings-list__load-more {
+  padding: 12px 8px;
+  text-align: center;
+}
+
+.settings-list__pagination-divider {
+  display: block;
+  margin-bottom: 12px;
+  border-top: 1px solid var(--el-border-color-lighter);
+
+  &--bottom {
+    margin-top: 12px;
+    margin-bottom: 0;
+  }
+}
+
+.settings-list__pagination {
+  flex: 0 0 auto;
+  min-width: 0;
+  padding-top: 14px;
+  overflow: hidden;
+  scrollbar-gutter: stable;
+
+  :deep(.el-pagination) {
+    --el-pagination-item-gap: 8px;
+    --el-pagination-border-radius: var(--list-corner-radius, 4px);
+    flex-wrap: wrap;
+    gap: 8px 0;
+    min-width: 0;
+    overflow: visible;
+  }
+
+  :deep(.el-pagination__rightwrapper) {
+    flex: 1 0 auto;
+    min-width: 0;
+  }
+
+  :deep(.el-pagination__total),
+  :deep(.el-pagination__sizes) {
+    max-width: 100%;
+    font-size: 12px;
+  }
+
+  :deep(.el-select__wrapper) {
+    min-height: var(--settings-list-toolbar-height);
+    border-radius: var(--list-corner-radius, 4px);
+  }
+
+  :deep(.el-pagination .btn-prev),
+  :deep(.el-pagination .btn-next),
+  :deep(.el-pager li) {
+    height: var(--settings-list-toolbar-height);
+    min-width: 26px;
+    line-height: var(--settings-list-toolbar-height);
+    border-radius: var(--list-corner-radius, 4px);
+  }
+
+  :deep(.el-pager li.is-active) {
+    background: var(--el-fill-color-light, #f5f7fa);
+    font-weight: 500;
+  }
 }
 
 .settings-list__announcement {
@@ -822,6 +1107,17 @@ export default {
   .settings-list__viewport {
     max-height: min(var(--settings-list-max-height, 404px), calc(38vh + 84px));
     max-height: min(var(--settings-list-max-height, 404px), calc(38dvh + 84px));
+  }
+
+  .settings-list__pagination {
+    :deep(.el-pagination__rightwrapper) {
+      flex-basis: 100%;
+      justify-content: flex-end;
+    }
+
+    :deep(.el-pagination__sizes) {
+      margin-left: auto;
+    }
   }
 
   .settings-list__table,
@@ -926,6 +1222,15 @@ export default {
 
   .settings-list__toolbar :deep(.settings-list__icon-button) {
     width: 44px;
+  }
+
+  .settings-list__pagination {
+    :deep(.el-pagination .btn-prev),
+    :deep(.el-pagination .btn-next),
+    :deep(.el-pager li),
+    :deep(.el-select__wrapper) {
+      min-height: 44px;
+    }
   }
 }
 

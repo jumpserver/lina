@@ -6,7 +6,7 @@
 
 <script>
 import MFAMethodSelect from './components/AuthMFAMethodSelect.vue'
-import SettingsNumberInput from '@/components/Settings/SettingsNumberInput.vue'
+import { createSettingsNumberField } from '@/components/Settings/fields'
 import SettingsInput from '@/components/Settings/SettingsInput.vue'
 import SettingsRadioGroup from '@/components/Settings/SettingsRadioGroup.vue'
 import SettingsForm from '@/components/Settings/SettingsForm.vue'
@@ -15,30 +15,11 @@ export default {
   name: 'Auth',
   components: { SettingsForm },
   data() {
-    const numberField = (min, max, options = {}) => ({
-      component: SettingsNumberInput,
-      el: { min, max, ...options },
-      rules: [
-        {
-          validator: (_rule, value, callback) => {
-            const number = Number(value)
-            const valid =
-              value !== '' &&
-              value != null &&
-              Number.isInteger(number) &&
-              number >= min &&
-              number <= max
-            callback(
-              valid
-                ? undefined
-                : new Error(this.$t('SecurityAuthLayout.IntegerRange', { min, max }))
-            )
-          },
-          required: true,
-          trigger: 'blur'
-        }
-      ]
-    })
+    const numberField = (min, max, options = {}) =>
+      createSettingsNumberField(
+        { min, max, ...options },
+        this.$t('SettingsForm.IntegerRange', { min, max })
+      )
     const config = {
       url: '/api/v1/settings/setting/?category=security_auth',
       fields: [

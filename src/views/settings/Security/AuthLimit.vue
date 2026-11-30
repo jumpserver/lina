@@ -8,7 +8,7 @@ import { BlockedIPs } from '@/components'
 import BlockedUsers from '@/components/Apps/BlockedUsers/index.vue'
 import {
   SettingsForm,
-  SettingsNumberInput,
+  createSettingsNumberField,
   SettingsListEditor,
   SettingsCountLink
 } from '@/components/Settings'
@@ -38,30 +38,11 @@ export default {
         disabled: !control || disabled,
         onOpen: () => control?.[openMethod]()
       })
-    const numberField = (min, unit) => ({
-      component: SettingsNumberInput,
-      el: { min, max: 99999, unit },
-      rules: [
-        {
-          validator: (_rule, value, callback) => {
-            const number = Number(value)
-            const valid =
-              value !== '' &&
-              value != null &&
-              Number.isInteger(number) &&
-              number >= min &&
-              number <= 99999
-            callback(
-              valid
-                ? undefined
-                : new Error(this.$t('SettingsForm.IntegerRange', { min, max: 99999 }))
-            )
-          },
-          required: true,
-          trigger: 'blur'
-        }
-      ]
-    })
+    const numberField = (min, unit) =>
+      createSettingsNumberField(
+        { min, max: 99999, unit },
+        this.$t('SettingsForm.IntegerRange', { min, max: 99999 })
+      )
     const ipLists = ['SECURITY_LOGIN_IP_WHITE_LIST', 'SECURITY_LOGIN_IP_BLACK_LIST']
     const ipListControls = Object.fromEntries(ipLists.map((name) => [name, shallowRef(null)]))
     const switches = [

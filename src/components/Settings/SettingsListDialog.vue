@@ -34,6 +34,10 @@
           @refresh="$emit('refresh')"
           @add="$emit('add')"
           @selection-change="$emit('selection-change', $event)"
+          @search-change="$emit('search-change', $event)"
+          @load-more="$emit('load-more')"
+          @page-change="$emit('page-change', $event)"
+          @page-size-change="$emit('page-size-change', $event)"
         >
           <template v-for="name in listSlotNames()" :key="name" #[name]="scope">
             <slot :name="name" v-bind="scope || {}" />
@@ -52,7 +56,17 @@ export default {
   name: 'SettingsListDialog',
   inheritAttrs: false,
   components: { SettingsDialog, SettingsList },
-  emits: ['update:visible', 'action', 'refresh', 'add', 'selection-change'],
+  emits: [
+    'update:visible',
+    'action',
+    'refresh',
+    'add',
+    'selection-change',
+    'search-change',
+    'load-more',
+    'page-change',
+    'page-size-change'
+  ],
   props: {
     ...SettingsList.props,
     items: { type: Array, default: () => [] },
@@ -107,7 +121,14 @@ export default {
       return Object.keys(this.$slots).filter(
         (name) =>
           name.startsWith('cell-') ||
-          ['row-actions', 'toolbar-actions', 'toolbar-extra', 'quick-add', 'empty'].includes(name)
+          [
+            'row-actions',
+            'toolbar-actions',
+            'toolbar-extra',
+            'search-actions',
+            'quick-add',
+            'empty'
+          ].includes(name)
       )
     },
     clearSearch() {
@@ -115,6 +136,9 @@ export default {
     },
     clearSelection() {
       this.$refs.list?.clearSelection()
+    },
+    removeSelection(ids) {
+      this.$refs.list?.removeSelection(ids)
     },
     highlightItem(id) {
       this.$refs.list?.highlightItem(id)
@@ -140,16 +164,8 @@ export default {
     var(--settings-dialog-max-height, 640px),
     calc(100dvh - 32px)
   );
-  border-radius: 8px;
-  box-shadow: var(--el-box-shadow-light);
-
   &.settings-list-dialog--empty {
     --settings-list-dialog-min-height: 260px;
-  }
-
-  > .el-dialog__header {
-    padding: 20px 56px 18px 24px !important;
-    border-bottom-color: var(--el-border-color-lighter);
   }
 
   > .el-dialog__body {
@@ -193,18 +209,10 @@ export default {
     line-height: 1.6;
     overflow-wrap: anywhere;
   }
-
-  .el-dialog__headerbtn {
-    border-radius: var(--list-corner-radius, 4px);
-  }
 }
 
 @media (max-width: 480px), (max-height: 480px) {
   .el-dialog.dialog.settings-dialog.settings-list-dialog {
-    > .el-dialog__header {
-      padding: 16px 50px 14px 18px !important;
-    }
-
     > .el-dialog__body {
       padding: 14px 18px var(--settings-list-dialog-bottom-space);
     }

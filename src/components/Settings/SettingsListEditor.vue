@@ -76,8 +76,8 @@
           </template>
         </el-alert>
       </template>
-      <template #quick-add="{ disabled, add }">
-        <div v-if="adding" class="settings-list-editor__quick-entry">
+      <template v-if="adding" #quick-add>
+        <div class="settings-list__entry">
           <SettingsInput
             ref="quickInput"
             :value="quickValue"
@@ -97,19 +97,6 @@
             {{ quickError }}
           </p>
         </div>
-        <span
-          v-else
-          class="settings-list-editor__quick-trigger"
-          role="button"
-          :tabindex="disabled ? -1 : 0"
-          :aria-disabled="disabled"
-          @click.stop="add"
-          @keydown.enter.stop.prevent="add"
-          @keydown.space.stop.prevent="add"
-        >
-          <el-icon aria-hidden="true"><Plus /></el-icon>
-          <span>{{ $t('QuickAdd') }}</span>
-        </span>
       </template>
     </SettingsListDialog>
   </div>
@@ -448,51 +435,6 @@ export default {
   .settings-list-editor__example {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
-  }
-}
-
-.settings-list-editor__quick-entry {
-  width: 100%;
-  min-width: 0;
-
-  :deep(.el-input) {
-    width: 100%;
-    --el-input-height: 30px;
-  }
-
-  :deep(.el-input__wrapper) {
-    border-radius: var(--list-corner-radius, 4px);
-  }
-
-  :deep(.is-error .el-input__wrapper) {
-    border: 1px solid var(--el-color-danger);
-    box-shadow: none;
-  }
-}
-
-.settings-list-editor__quick-trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 26px;
-  color: var(--color-text-secondary);
-  cursor: pointer;
-
-  :deep(svg) {
-    stroke: currentColor;
-    stroke-width: 32;
-    stroke-linejoin: round;
-  }
-
-  &[aria-disabled='true'] {
-    color: var(--el-text-color-disabled);
-    cursor: default;
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--color-link, #1c84c5);
-    outline-offset: 2px;
-    border-radius: var(--list-corner-radius, 4px);
   }
 }
 

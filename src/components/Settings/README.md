@@ -1,6 +1,6 @@
 # 系统设置组件
 
-认证安全和登录限制页已接入 `SettingsForm`。后续配置页逐页接入，共用卡片、字段布局、保存条和草稿保存流程。不要复制已接入页面的样式，也不要改全局 `DataForm` 或普通创建／更新抽屉来实现设置页的视觉调整。
+认证安全、登录限制和密码安全页已接入 `SettingsForm`。后续配置页逐页接入，共用卡片、字段布局、保存条和草稿保存流程。不要复制已接入页面的样式，也不要改全局 `DataForm` 或普通创建／更新抽屉来实现设置页的视觉调整。
 
 ## 修改入口
 
@@ -13,9 +13,10 @@
 | 变更提交、成功反馈和保存基线 | `SettingsForm.vue`、`SettingsDataForm.vue` |
 | 开放式纵向单选列表 | `SettingsRadioGroup.vue` |
 | 数字输入与单位区域的统一外框及悬停、聚焦、错误状态 | `SettingsNumberInput.vue` |
+| 数字字段元数据、必填整数与范围校验 | `fields.js` 的 `createSettingsNumberField` |
 | 普通文本输入、完整值悬停提示和软字数限制 | `SettingsInput.vue` |
 | 名单管理、即时增删和单字段刷新 | `SettingsListEditor.vue` |
-| 设置弹窗的统一宽度、视口高度限制及固定头尾 | `SettingsDialog.vue` |
+| 设置弹窗的统一圆角、轻阴影、标题、宽度、视口高度限制及固定头尾 | `SettingsDialog.vue` |
 | 通用动态列表、选择、搜索、行操作和批量操作 | `SettingsList.vue` |
 | 列表弹窗统一入口：标题、总数、提示、工具栏、表格与响应式外观 | `SettingsListDialog.vue` |
 | 说明文案中的可点击数量与本地化插槽 | `SettingsCountLink.vue` |
@@ -32,7 +33,7 @@
 </template>
 
 <script>
-import { SettingsForm, SettingsInput, SettingsNumberInput } from '@/components/Settings'
+import { SettingsForm, SettingsInput, createSettingsNumberField } from '@/components/Settings'
 
 export default {
   components: { SettingsForm },
@@ -61,11 +62,10 @@ export default {
             helpTextAsTip: false,
             helpTextAsPlaceholder: false
           },
-          RETENTION_DAYS: {
-            component: SettingsNumberInput,
-            el: { min: 1, max: 365, unit: this.$t('Days') }
-            // 保留页面实际的整数范围 rules；min/max 不替代校验
-          },
+          RETENTION_DAYS: createSettingsNumberField(
+            { min: 1, max: 365, unit: this.$t('Days') },
+            this.$t('SettingsForm.IntegerRange', { min: 1, max: 365 })
+          ),
           ENDPOINT: {
             component: SettingsInput,
             helpTextAsTip: false,
@@ -81,6 +81,7 @@ export default {
 
 ### 布局配置
 
+- `createSettingsNumberField({ min, max, unit?, width? }, message)` 同时生成 `SettingsNumberInput`、控件参数和必填整数范围校验，统一空值、小数及越界处理。三个安全配置页均使用它；页面继续提供实际范围、翻译后的单位／错误文案，以及自己的 label 和 helpText，不把配置项名称写进共享层。
 - `columnCount`：`1`（默认）或 `2`。每列独立堆叠，卡片不拉伸等高。容器宽度不超过 960px 时按左列后右列顺序单列排列。
 - `fields` 顶层分组采用 `[标题 i18n key, 字段数组, 选项]`，标题 key 应唯一。`subgroup: true` 将分组渲染为卡片；`description` 为可选说明 i18n key；`column` 为 `0`（默认）或 `1`；`compact: true` 使用较紧凑的字段间距。
 - 卡片标题下方为一句说明，末尾不加标点，再接分割线；不在公共组件里自动删除标点。
@@ -97,7 +98,7 @@ export default {
 - 管理入口统一标记 `settings-manage-button`，由 `SettingsDataForm` 将圆角设为 `--list-corner-radius`（默认 4px），不改全局小按钮或弹窗按钮。
 - `SettingsDialog` 内按钮统一使用 `--list-corner-radius`（默认 4px）圆角，包括取消、确认。内容区与底部使用同一个响应式左右边距变量；普通滚动弹窗的 body/footer 均保留相同 scrollbar-gutter，让确认按钮右边缘与 IP 行加号右边缘对齐。内部独立滚动的 contained 弹窗不叠加外层滚动条留白。
 - 新名单弹窗复用已锁定用户／IP的排版：SettingsListDialog 标题 17px，SettingsList 数据 13px、表头及按钮 12px。SettingsDialog 内提示框统一圆角、12px 说明文字和 20px 行高，覆盖 Element Plus 较大的默认 alert title；后续弹窗直接沿用这些共用组件。
-- 数量链接和管理入口在鼠标或触屏操作后不保留焦点外框。`SettingsDataForm` 监听输入方式（包括传送到 body 的弹窗操作），仅在指针模式隐藏这两类入口的 outline；Escape 只是关闭弹窗，搜索框等文本输入也不将鼠标打开的入口改为键盘模式；Tab 或文本区域外的键盘导航才切换。保留实际焦点、原有边框和 hover，键盘导航恢复原生 focus-visible 提示，不使用 blur 或修改弹窗焦点恢复。
+- `SettingsDataForm` 和 `SettingsDialog` 通过共享 `inputModality` 跟踪输入方式，包括传送到 body 的嵌套弹窗。鼠标或触屏操作后，范围内的按钮、链接和可点击文案不保留焦点外框；Escape 及搜索框等文本输入不切换为键盘导航。Tab 或文本区域外的键盘导航恢复原生 focus-visible 提示。保留实际焦点、正常边框和 hover，不调用 blur，不修改弹窗焦点恢复。后续设置页面及弹窗沿用通用组件即可继承此行为，不在业务按钮复制焦点补丁。
 - 数量链接的下划线在 hover 前后保持相同细线，不额外叠加或加粗。
 - 标题总数为全部已保存条目，不受搜索影响。搜索只筛选显示，`emptySearchText` 可传业务无匹配文案；单项／批量移除按稳定 ID 构造完整名单，保留被筛选隐藏的其他项。移除按钮 hover 使用主题淡红背景、红色文字及边框。`saveImmediately: true` 时每次新增／移除调用 context.saveFields，仅保存对应 field，成功才更新名单；失败保留原行及选择。默认非即时模式仍只发出 change，供其他消费者进入页面草稿。保存、刷新互斥，防止 blur 与紧随其后的点击生成相互覆盖的数组请求。
 - 说明中的数量用 `SettingsCountLink`：传入 `messageKey`、数值 `count`、`actionLabel`、`disabled`，监听 `open`。通过 `I18nT` 的 count 插槽保持各语言词序，译文不再在 `{count}` 两侧加空格；组件提供左右各 1ch 点击留白及 3ch 最小宽度，多位数字自然增长。使用蓝色下划线原生 button，因此支持键盘且不会导航或提交表单。未知数量用普通占位符，0 仍可点击。
@@ -155,12 +156,14 @@ export default {
 
 后续设置页优先直接使用 **`SettingsListDialog`**，不用再手动拼弹窗和表格。它组合 `SettingsDialog`（基础弹窗）与 `SettingsList`（可独立使用的列表）。已锁定用户、已锁定 IP、白名单及黑名单都已接入。旧 `SettingsLockDialog` / `SettingsLockList` 只保留兼容转接，不维护自己的样式。
 
+普通设置弹窗（例如弱密码导入、导出）使用 `SettingsDialog`，共用 8px 圆角、轻阴影、17px 标题和响应式头部。SettingsDialog 与 SettingsDataForm 复用 inputModality，鼠标激活后关闭弹窗（包括 Escape）不会留下按钮／链接焦点描边，Tab 和键盘导航仍显示焦点；不要再为单个入口调用 blur 或单独追踪输入方式。列表特有的总数、内部滚动、底部留白继续由 `SettingsListDialog` 管理，避免为业务弹窗复制整套外观。
+
 ### 数据与行为接口
 
 | 配置 | 含义 |
 | --- | --- |
 | `v-model:visible`、`title` | 弹窗开关和已翻译标题 |
-| `items` | 完整的业务数据数组；共享层不修改数组、不请求接口 |
+| `items` | 默认传完整的业务数据数组；远程分页时传当前页数据；共享层不修改数组、不请求接口 |
 | `rowKey` | 唯一且稳定的字段名（默认 `id`）或 `(item) => key`；不要用行下标 |
 | `columns` | `[{ key, label, width?, align?, muted?, mobileLabel? }]`；支持任意列，label 为已翻译文本 |
 | `searchFields` | 要搜索的字段名数组；默认搜索可见列，仍可搜索不显示的字段 |
@@ -168,7 +171,16 @@ export default {
 | `rowLabel(item)`、`rowDisabled(item)` | 可选的无障碍名称和永久不可操作判断；后者默认读取 `item.disabled` |
 | `total`、`showZeroTotal` | 总数默认 `items.length`，可显式提供；搜索不改变它，零默认不显示 |
 | `selectable` | 默认 false；开启后显示全选和行复选框，跨搜索保留选择 |
+| `reserveSelection` | 默认 false；显式开启后跨页保留已选 ID 和条目，缓存仅保存已选项目。表头全选／半选仍只针对当前页，批量操作及其数量包含全部跨页选择 |
+| `selectionPending` | 默认 false；后台切页／搜索期间阻止全选、行选和行点击切换，同时保留复选框原有颜色、尺寸和 Tab 焦点；不替代权限禁用 |
+| `selectionTone` | 默认 default；显式 danger 时表头全选、半选和行选中的复选框及未选中时的悬停边框为危险色，权限禁用样式保持不变；与行操作 actionTone 独立 |
 | `showSearch`、`showRefresh` | 默认 true，可分别关闭 |
+| `remoteSearch`、`searchDisabled` | 默认 false；远程模式只发出查询事件，不再对已加载项目做本地过滤；编辑草稿期间可单独禁用搜索 |
+| `hasMore`、`loadingMore` | 默认 false；未开启 pagination 时，滚动接近底部或点击“加载更多”发出加载意图，追加期间保留现有项目 |
+| `pagination` | 默认 false；显式开启才渲染标准分页页脚，不影响现有锁定用户/IP及黑白名单的连续滚动 |
+| `currentPage`、`pageSize`、`pageSizes` | 受控页码、每页数量及可选数量，默认 1 / 100 / [20, 50, 100]；共享层不切分数据 |
+| `paginationTotal` | 当前筛选条件下的匹配总数，默认 0；与标题使用的完整名单 total 独立 |
+| `paginationDisabled` | 草稿等业务状态需要阻止切页时传 true；列表读取、操作请求期间自动阻止分页 |
 | `actionLabel`、`batchActionLabel` | 默认空，不渲染对应按钮；批量操作还需要 selectable |
 | `actionTone` | `default` 或 `danger`，控制行操作的悬停样式 |
 | `disabled` | 永久权限／不可用状态，不要绑定整页请求状态 |
@@ -188,17 +200,20 @@ export default {
 - `action({ ids, items, source })`：单项 source 为 row，批量为 batch；业务验证权限并发请求，成功后局部更新传入 items，失败保持原值
 - `refresh`：由业务刷新已有数据，避免先清空数组或卸载列表
 - `add`：进入添加流程；`selection-change({ ids, items })`：通知选择变化
-- 通过 ref 调用 `clearSearch()`、`clearSelection()`、`highlightItem(id)`；后者保持一秒文字高亮再渐隐
+- `search-change(query)`、`load-more`：可选的远程搜索和增量加载意图；防抖、接口调用、分页游标、竞态控制由业务层负责
+- `page-change(page)`、`page-size-change(size)`：仅在开启分页后发出，业务查询目标页；请求过程中保留最近确认的页码、数据和选择，不通过临时禁用样式造成闪烁，并用 selectionPending 阻止勾选变化。搜索或每页数量变化以第一页为目标；仅在 GET 成功后原子更新受控参数和数据，失败时保留原页码、数据和选择以便重试。开启 reserveSelection 时切页及调整每页数量不得清空选择；查询条件变化由业务显式调用 clearSelection。分页参数更新后共享层将列表滚动位置回到顶部；页脚保留在滚动视口之外，控件使用与工具栏和表格相同的滚动条 gutter
+- 通过 ref 调用 `clearSearch()`、`clearSelection()`、`removeSelection(ids)`、`highlightItem(id)`；clearSelection 清空全部已选 ID 及缓存，removeSelection 只移除已确认删除的 ID，保留其他页的选择，highlightItem 保持一秒文字高亮再渐隐
 
 ### 扩展插槽
 
 | 插槽 | 参数／用途 |
 | --- | --- |
 | `notice` | 表格上方说明或 rounded info alert |
-| `cell-字段名` | `{ item, value, column, id }`，渲染状态、链接、标签等自定义单元格 |
+| `cell-字段名` | `{ item, value, column, id, highlighted }`，渲染状态、链接、标签等自定义单元格；高亮仍由共享 `highlightItem(id)` 计时 |
 | `row-actions` | `{ item, id, disabled, pending, runAction }`，扩展单行按钮；runAction 走统一事件及防重 |
 | `toolbar-actions` | `{ selectedIds, selectedItems, disabled, pending, runAction }`，替换左侧批量按钮 |
-| `toolbar-extra` | `{ query, pending }`，扩展右侧工具栏 |
+| `toolbar-extra` | `{ query, pending }`，在右侧工具栏的搜索框之前扩展 |
+| `search-actions` | `{ query, disabled, pending, loading, actionLoading, actionsPending }`，在搜索框之后、最右侧刷新按钮之前添加操作；使用 settings-list__icon-button 复用无边框圆角图标样式 |
 | `quick-add` | `{ disabled, add }`，提供输入和校验；输入状态由业务持有，避免请求中重建 |
 | `empty` | `{ query, loading, filtered }`，自定义无数据／无匹配内容 |
 | `body` | 兼容复杂自定义内容；覆盖整个默认列表，仅在不适合标准列表时使用 |
@@ -238,11 +253,21 @@ export default {
 </SettingsListDialog>
 ```
 
-用 `import { SettingsListDialog } from '@/components/Settings'` 导入。只读列表不传 selectable 和操作文案即可；没有数据仍显示搜索、刷新和表头。现阶段共享层处理调用方提供的完整数据，不内置远程分页、排序或虚拟列表。
+用 `import { SettingsListDialog } from '@/components/Settings'` 导入。只读列表不传 selectable 和操作文案即可；没有数据仍显示搜索、刷新和表头。共享层默认处理完整的本地数据，也允许调用方通过 `remoteSearch` 和增量加载事件提供服务端结果；不内置具体 API、分页协议、排序或虚拟列表。
+
+密码安全的弱密码库使用远程搜索和显式分页，默认每页 100 项，避免将大型字典一次性读入和渲染。通过 reserveSelection 跨页保留选择，切页或每页数量变化时保留已确认页和选择，GET 成功后再一起更新页码和数据；失败保留原页和选择。表头全选／半选只作用于当前页，批量数量和操作包含全部跨页已选项；查询条件变化时可显式清空选择，确认删除后仅 removeSelection 删除成功的 ID。标题保留完整字典总数，分页使用筛选后的匹配总数。现有锁定用户、锁定 IP 和黑白名单不启用分页，保持原有连续滚动。业务组件负责请求序号、即时新增／修改／移除、仅按选中 ID 批量移除以及独立数量更新。进入快速添加前清除远程筛选并返回第一页，确保新增项置顶且分页偏移正确。行内编辑期间保护输入，失败保留草稿；操作不进入页面设置 PATCH。
+
+导入／导出使用 `SettingsDialog`，保留 CSV／XLSX 接口、模板、权限和服务端导出限制。导入每个 HTTP 请求最多发送 5000 项，后端按 500 项分段写入 SQLite，同一请求仍为一个事务；带索引错误的 HTTP 400 表示整批均未提交，保留错误项并仅重新提交其中合规的子集，不能提前把这些项计为成功。导入显示进度，点击停止后完成当前批次再暂停，继续时只处理失败及尚未执行的项目，成功项不重复导入。
+
+重复项按后端逐项响应的 `code: unique` 识别，不匹配本地化错误文案。文件内重复及字典已有项目单独计入“重复 N 项”，不计为导入成功或失败，不进入重试队列及失败报告。停止／继续及重试时累计重复数量，重新选择文件或重新打开导入弹窗时清零；其他校验及请求失败仍保留原因供重试和下载。全部处理完且无失败项时提示“导入完成”，包括全部为重复项的情况；存在待处理或失败项时不提示完成。失败文件修改密码后可直接重新导入，保留序号和原因列；render-to-json 仅返回密码列用于后续校验和保存。
+
+完整 failedRows 保留为重试和 CSV／XLSX 报告数据，不在弹窗中展开长失败列表；结果摘要内的“导出失败项”链接直接下载，自动沿用上传文件的格式：CSV 上传生成 CSV 报告，XLSX 上传生成 XLSX 报告，识别扩展名时忽略大小写，不再弹窗选择格式。普通字典导出的格式和范围选择仍独立保留。点击后向 import-errors 发送全部失败项 `{ format, rows: [{ row, password, reason }] }`，下载对应扩展名的文件；row 为解析后条目的序号。CSV 延续现有 UTF-8 BOM 与公式／前导零文本的单引号保护，XLSX 使用文本类型保留原值。选择的导入文件名放在“选择文件”和模板链接这一行的下方，最多显示两行，title 提供完整名称。下载导入模版采用紧凑文字组“下载导入模版 (CSV / XLSX)”，格式链接与括号、分隔斜杠保持为一组，与左侧文案留小间距，整体左对齐，点击对应格式直接下载，不弹窗，格式独立于当前上传文件及普通字典导出选择。报告链接与模板链接统一使用 12px 的 `settings-dialog-link`，默认细下划线，hover 不出现背景框；失败项导出增加 `settings-dialog-link--danger` 使用红色，模板链接保持蓝色。
 
 ### 统一维护与回归
 
-外框、标题、总数、宽高、底部留白改 `SettingsListDialog.vue`；工具栏、动态列、行高、图标、选择及移动端排列改 `SettingsList.vue`；普通标量列表的连续录入、重复校验、即时单字段保存改 `SettingsListEditor.vue`。搜索框不带前置放大镜，刷新使用与通用列表相同的 `Widgets/Icon` refresh SVG。
+快速添加的默认 Plus 图标、文字、整行激活和键盘入口由 `SettingsList` 统一维护。调用方传入 `quickAddLabel`，仅在编辑状态下提供 `#quick-add` 插槽，不再复制默认入口。快速添加及行内编辑的输入容器使用 `settings-list__entry`，复用满行宽度、紧凑高度、圆角和单层错误边框；输入值、校验、Enter／blur 保存和请求防重仍由编辑器或业务组件负责。
+
+外框、标题、总数、宽高、底部留白改 `SettingsListDialog.vue`；工具栏、动态列、行高、图标、选择及移动端排列改 `SettingsList.vue`；普通标量列表的连续录入、重复校验、即时单字段保存改 `SettingsListEditor.vue`。搜索框不带前置放大镜，刷新使用与通用列表相同的 `Widgets/Icon` refresh SVG。`search-actions` 中的导入、导出等图标放在搜索和刷新之间，最右侧始终是刷新；窄屏与搜索框一起换到第二行，搜索框自适应剩余宽度。分页页脚按需出现，在分页控件上、下各放一条分割线；两条线及分页控件均使用与表格单元格相同的内容宽度和滚动条 gutter，不贯穿弹窗内边距。分页上方分割线与最后一行之间保留间距，分页下方仍保留弹窗底部留白；窄屏将总数／每页数量和翻页按钮分组换行。通用请求错误置于 notice 提示之后、工具栏之前，位于表格滚动区域外，不插在表头上方。
 
 修改共享层后检查四个现有弹窗，以及一个不含用户/IP语义的多列示例。保留：局部 pending、不闪动的入口与复选框、稳定行 ID、筛选保留选择、失败不丢草稿、Enter 连续添加／blur 收起、键盘焦点、首开门控和失活取消，以及窄屏无横向溢出。
 

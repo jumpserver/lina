@@ -2,7 +2,10 @@
   <Dialog
     v-bind="$attrs"
     class="settings-dialog"
-    :class="{ 'settings-dialog--contained': !bodyScroll }"
+    :class="{
+      'settings-dialog--contained': !bodyScroll,
+      'settings-dialog--pointer': pointerInteraction
+    }"
     :width="width"
     :max-width="width"
     :style="{ '--settings-dialog-max-height': maxHeight }"
@@ -18,10 +21,12 @@
 
 <script>
 import Dialog from '@/components/Dialog/index.vue'
+import inputModality from './inputModality'
 
 export default {
   name: 'SettingsDialog',
   inheritAttrs: false,
+  mixins: [inputModality],
   components: { Dialog },
   props: {
     width: { type: String, default: '520px' },
@@ -42,6 +47,24 @@ export default {
   max-height: min(var(--settings-dialog-max-height, 640px), calc(100vh - 32px));
   max-height: min(var(--settings-dialog-max-height, 640px), calc(100dvh - 32px));
   overflow: hidden;
+  border-radius: 8px;
+  box-shadow: var(--el-box-shadow-light);
+
+  > .el-dialog__header {
+    padding: 20px 56px 18px 24px !important;
+    border-bottom-color: var(--el-border-color-lighter);
+  }
+
+  .el-dialog__title {
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  .el-dialog__headerbtn {
+    border-radius: var(--list-corner-radius, 4px);
+  }
 
   > .el-dialog__header,
   > .el-dialog__footer {
@@ -71,6 +94,37 @@ export default {
 
   .el-button {
     border-radius: var(--list-corner-radius, 4px);
+  }
+
+  .settings-dialog-link {
+    padding: 0;
+    border: 0;
+    color: var(--color-link, var(--el-color-primary));
+    background: transparent;
+    font: inherit;
+    font-size: 12px;
+    line-height: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+    cursor: pointer;
+
+    &.settings-dialog-link--danger {
+      color: var(--el-color-danger);
+    }
+
+    &:hover,
+    &:active {
+      border: 0;
+      background: transparent;
+      text-decoration-thickness: 1px;
+    }
+
+    &:disabled,
+    &[aria-disabled='true'] {
+      color: var(--el-disabled-text-color);
+      cursor: not-allowed;
+    }
   }
 
   .el-alert {
@@ -103,6 +157,10 @@ export default {
 @media (max-width: 480px), (max-height: 480px) {
   .el-dialog.dialog.settings-dialog {
     --settings-dialog-inline-padding: 20px;
+
+    > .el-dialog__header {
+      padding: 16px 50px 14px 18px !important;
+    }
 
     > .el-dialog__body {
       padding: 16px var(--settings-dialog-inline-padding);

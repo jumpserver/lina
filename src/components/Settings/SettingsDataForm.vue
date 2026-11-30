@@ -48,12 +48,14 @@ import DataForm from '@/components/Form/DataForm/index.vue'
 import SettingsFormRenderer from './SettingsFormRenderer.vue'
 import SettingsSaveBar from './SettingsSaveBar.vue'
 import SettingsDivider from './SettingsDivider.vue'
+import inputModality from './inputModality'
 import { SETTINGS_EDITOR_CONTEXT } from './context'
 
 // Opt-in settings presentation over the existing flat form and validation model.
 export default {
   name: 'SettingsDataForm',
   extends: AutoDataForm,
+  mixins: [inputModality],
   components: {
     SettingsSaveBar,
     SettingsDivider,
@@ -94,8 +96,7 @@ export default {
       unsavedGuardActive: false,
       unsavedGuardsInstalled: false,
       removeUnsavedRouteGuard: null,
-      editorGuards: new Set(),
-      pointerInteraction: false
+      editorGuards: new Set()
     }
   },
   computed: {
@@ -133,8 +134,6 @@ export default {
     }
   },
   mounted() {
-    document.addEventListener('pointerdown', this.trackInputMethod, true)
-    document.addEventListener('keydown', this.trackInputMethod, true)
     this.activateUnsavedGuard()
   },
   activated() {
@@ -144,40 +143,9 @@ export default {
     this.deactivateUnsavedGuard()
   },
   beforeUnmount() {
-    document.removeEventListener('pointerdown', this.trackInputMethod, true)
-    document.removeEventListener('keydown', this.trackInputMethod, true)
     this.deactivateUnsavedGuard()
   },
   methods: {
-    trackInputMethod(event) {
-      // Teleported dialogs restore focus to their entry on close. Keep that
-      // focus for keyboard navigation, without a lingering ring after a click.
-      if (event.type === 'pointerdown') {
-        this.pointerInteraction = true
-      } else if (event.key !== 'Escape' && !event.altKey && !event.ctrlKey && !event.metaKey) {
-        const editingText = event.target?.closest?.(
-          'input, textarea, [role="textbox"], [contenteditable="true"], [contenteditable=""]'
-        )
-        // Typing in a pointer-opened dialog is text editing, not keyboard
-        // navigation to its entry. Preserve the entry's modality on Escape.
-        if (
-          event.key === 'Tab' ||
-          (!editingText &&
-            [
-              'Enter',
-              ' ',
-              'ArrowLeft',
-              'ArrowRight',
-              'ArrowUp',
-              'ArrowDown',
-              'Home',
-              'End'
-            ].includes(event.key))
-        ) {
-          this.pointerInteraction = false
-        }
-      }
-    },
     activateUnsavedGuard() {
       this.unsavedGuardActive = true
       this.syncUnsavedGuards()
@@ -377,10 +345,6 @@ export default {
   container: settings-form / inline-size;
   min-width: 0;
   color: var(--color-text-primary);
-}
-
-.settings-data-form--pointer :deep(:is(.settings-count-link, .settings-manage-button):focus) {
-  outline: none;
 }
 
 .settings-data-form :deep(.form-fields.el-form) {
