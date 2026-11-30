@@ -5,7 +5,7 @@ import * as Vue from 'vue'
 import { compileScript, parse } from '@vue/compiler-sfc'
 import { transformSync } from 'esbuild'
 
-async function setupAudit(t, filename) {
+async function setupAudit(t, filename, kind = 'actions') {
   const source = await readFile(
     new URL(`../src/views/audits/AgentAudit/${filename}`, import.meta.url),
     'utf8'
@@ -27,7 +27,7 @@ async function setupAudit(t, filename) {
   )(module, module.exports, (id) => dependencies[id] || {})
   const scope = Vue.effectScope()
   t.after(() => scope.stop())
-  return scope.run(() => module.exports.default.setup({ kind: 'actions' }, { expose() {} }))
+  return scope.run(() => module.exports.default.setup({ kind }, { expose() {} }))
 }
 
 test('Agent audit links and details use localized labels while retaining raw values', async (t) => {
@@ -49,4 +49,35 @@ test('Agent audit links and details use localized labels while retaining raw val
   assert.equal(values.Status, '成功')
   assert.equal(row.kind, 'execute_command')
   assert.equal(row.status, 'succeeded')
+})
+
+test('Agent sessions show captured target names and a dash when names are missing', async (t) => {
+  const list = await setupAudit(t, 'List.vue', 'sessions')
+  for (const field of ['asset_id', 'asset_address', 'account']) {
+    assert.ok(list.tableConfig.value.columnsShow.default.includes(field))
+    assert.equal(list.columnsMeta.value[field].sortable, false)
+  }
+  const detail = await setupAudit(t, 'index.vue', 'sessions')
+  const row = {
+    asset_id: 'asset-id',
+    account: 'account-id',
+    asset_name: 'Linux server',
+    asset_address: '192.0.2.2',
+    account_name: 'Administrator'
+  }
+  assert.equal(list.columnsMeta.value.asset_id.formatter(row), row.asset_name)
+  assert.equal(list.columnsMeta.value.account.formatter(row), row.account_name)
+  detail.item.value = row
+  const values = () =>
+    Object.fromEntries(detail.detailItems.value.map(({ key, value }) => [key, value]))
+  assert.equal(values().AssetName, row.asset_name)
+  assert.equal(values().Address, row.asset_address)
+  assert.equal(values().Account, row.account_name)
+  delete row.asset_name
+  delete row.account_name
+  detail.item.value = { ...row }
+  assert.equal(list.columnsMeta.value.asset_id.formatter(row), '-')
+  assert.equal(list.columnsMeta.value.account.formatter(row), '-')
+  assert.equal(values().AssetName, '-')
+  assert.equal(values().Account, '-')
 })

@@ -62,7 +62,19 @@ const columnsMeta = computed(() => ({
   status: { label: t('Status'), minWidth: '130px' },
   ...(props.kind === 'sessions'
     ? {
-        asset_id: { label: t('Asset'), minWidth: '240px' },
+        asset_id: {
+          label: t('AssetName'),
+          minWidth: '180px',
+          sortable: false,
+          formatter: (row) => row.asset_name || '-'
+        },
+        asset_address: { label: t('Address'), minWidth: '180px', sortable: false },
+        account: {
+          label: t('Account'),
+          minWidth: '140px',
+          sortable: false,
+          formatter: (row) => row.account_name || '-'
+        },
         protocol: { label: t('Protocol'), width: '100px' }
       }
     : {}),
