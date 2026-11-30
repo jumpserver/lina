@@ -14,7 +14,13 @@
         >
           {{ t('AgentSessionActions') }}
         </el-button>
-        <el-button icon="refresh" :loading="loading" @click="load()">{{ t('Refresh') }}</el-button>
+        <el-button
+          v-if="activeMenu !== 'AgentActions'"
+          icon="refresh"
+          :loading="loading"
+          @click="load()"
+          >{{ t('Refresh') }}</el-button
+        >
       </template>
       <el-alert v-if="error" :title="error" type="error" :closable="false" />
       <el-skeleton v-if="loading && !item" :rows="8" animated />
