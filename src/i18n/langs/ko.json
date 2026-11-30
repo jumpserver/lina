@@ -278,7 +278,7 @@
   "AuthSAMLCertHelpText": "증명서 키 업로드 후 저장, 그런 다음 SP 메타데이터 확인",
   "AuthSAMLKeyHelpText": "SP 인증서와 키는 IDP와 암호화 통신을 하는 데 사용됩니다.",
   "AuthSaml2UserAttrMapHelpText": "왼쪽 키는 SAML2 사용자 속성, 오른쪽 값은 인증 플랫폼 사용자 속성",
-  "AuthSecurity": "인증 보안",
+  "AuthSecurity": "로그인 보호 및 MFA",
   "AuthSettings": "인증 설정",
   "AuthUserAttrMapHelpText": "왼쪽 키는 JumpServer 사용자 속성이며, 오른쪽 값은 인증 플랫폼 사용자 속성입니다",
   "Authentication": "인증",
@@ -1935,7 +1935,7 @@
   "SessionMonitor": "모니터링",
   "SessionOffline": "과거 세션",
   "SessionOnline": "온라인 세션",
-  "SessionSecurity": "세션 보안",
+  "SessionSecurity": "자산 세션 및 워터마크",
   "SessionState": "세션 상태",
   "SessionTerminate": "세션 종료",
   "SessionTrend": "세션 추세",
@@ -3357,5 +3357,18 @@
     "Width": "워터마크 너비",
     "Height": "워터마크 높이",
     "Rotation": "회전 각도"
+  },
+  "SecurityLoginSessionLayout": {
+    "Title": "로그인 세션 및 화면 잠금",
+    "WebHelp": "Web 로그인 유효 기간, 세션 갱신 및 유휴 화면 잠금 관리",
+    "ClientHelp": "클라이언트 로그인 유효 기간, 종료 동작 및 유휴 화면 잠금 관리",
+    "PolicyHelp": "Web 유휴 잠금과 클라이언트 정책은 사용자 기본값 및 제한으로 적용됩니다. 사용자는 더 엄격하게 설정할 수 있으며, 별도 설정이 없으면 관리자 설정을 따릅니다.",
+    "BrowserClose": "페이지를 닫은 후 다시 로그인",
+    "WebLifetime": "로그인 세션 유효 기간",
+    "RenewOnRequest": "요청 시 세션 갱신",
+    "IdleLock": "유휴 시 자동 화면 잠금",
+    "ClientExit": "클라이언트 종료 후 다시 로그인",
+    "ClientLifetime": "최대 로그인 유효 기간",
+    "ClientIdleHelp": "0은 자동 잠금을 비활성화합니다. 설정한 유휴 시간이 지나면 잠깁니다. 사용자를 전환해도 이전 사용자의 유휴 시간은 초기화되지 않습니다. 화면 잠금 비밀번호로 해제하며, 외부 애플리케이션 창은 보호되지 않습니다."
   }
 }

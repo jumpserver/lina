@@ -275,7 +275,7 @@
   "AuthSAMLCertHelpText": "上傳證書金鑰後儲存, 然後查看 SP Metadata",
   "AuthSAMLKeyHelpText": "SP 證書和密鑰 是用來和 IDP 加密通訊的",
   "AuthSaml2UserAttrMapHelpText": "左側的鍵為 SAML2 使用者屬性，右側的值為認證平台使用者屬性",
-  "AuthSecurity": "認證安全",
+  "AuthSecurity": "登入保護與 MFA",
   "AuthSettings": "認證配置",
   "AuthUserAttrMapHelpText": "左側的鍵為 JumpServer 用戶屬性，右側的值為認證平台用戶屬性",
   "Authentication": "認證",
@@ -1896,7 +1896,7 @@
   "SessionMonitor": "監控",
   "SessionOffline": "歷史會話",
   "SessionOnline": "在線會話",
-  "SessionSecurity": "會話安全",
+  "SessionSecurity": "資產工作階段與浮水印",
   "SessionState": "會話狀態",
   "SessionTerminate": "終止會話",
   "SessionTrend": "會話趨勢",
@@ -3882,5 +3882,18 @@
     "Width": "浮水印寬度",
     "Height": "浮水印高度",
     "Rotation": "旋轉角度"
+  },
+  "SecurityLoginSessionLayout": {
+    "Title": "登入工作階段與鎖定畫面",
+    "WebHelp": "管理 Web 端的登入有效期、工作階段續期及閒置鎖定",
+    "ClientHelp": "管理用戶端的登入有效期、結束行為及閒置鎖定",
+    "PolicyHelp": "Web 閒置鎖定及用戶端原則作為使用者預設設定及限制；使用者可自行設定更嚴格的原則，未設定時遵循管理員設定。",
+    "BrowserClose": "關閉頁面後重新登入",
+    "WebLifetime": "登入工作階段有效期",
+    "RenewOnRequest": "依請求延長工作階段",
+    "IdleLock": "閒置時自動鎖定畫面",
+    "ClientExit": "結束用戶端後重新登入",
+    "ClientLifetime": "最長登入有效期",
+    "ClientIdleHelp": "0 表示關閉自動鎖定。閒置達到設定時間後鎖定，切換登入使用者不會重設之前使用者的閒置計時。輸入鎖定畫面密碼解鎖，外部應用程式視窗不受保護。"
   }
 }

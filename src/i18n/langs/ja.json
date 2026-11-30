@@ -279,7 +279,7 @@
   "AuthSAMLCertHelpText": "証明書キーをアップロードした後で保存し、SP Metadataを確認してください",
   "AuthSAMLKeyHelpText": "SP 証明書とキーはIDPとの暗号化通信用です",
   "AuthSaml2UserAttrMapHelpText": "左側のキーはSAML2ユーザーの属性で、右側の値は認証プラットフォームのユーザー属性です",
-  "AuthSecurity": "認証セキュリティ",
+  "AuthSecurity": "ログイン保護と MFA",
   "AuthSettings": "認証の設定",
   "AuthUserAttrMapHelpText": "左側のキーはJumpServerのユーザー属性であり、右側の値は認証プラットフォームのユーザー属性です",
   "Authentication": "認証",
@@ -1900,7 +1900,7 @@
   "SessionMonitor": "監視",
   "SessionOffline": "過去のセッション",
   "SessionOnline": "オンラインセッション",
-  "SessionSecurity": "セッションセキュリティ",
+  "SessionSecurity": "アセットセッションと透かし",
   "SessionState": "セッションステータス",
   "SessionTerminate": "セッション終了",
   "SessionTrend": "セッショントレンド",
@@ -3561,5 +3561,18 @@
     "Width": "透かしの幅",
     "Height": "透かしの高さ",
     "Rotation": "回転角度"
+  },
+  "SecurityLoginSessionLayout": {
+    "Title": "ログインセッションと画面ロック",
+    "WebHelp": "Web のログイン有効期間、セッション延長、アイドル時の画面ロックを管理",
+    "ClientHelp": "クライアントのログイン有効期間、終了時の動作、アイドル時の画面ロックを管理",
+    "PolicyHelp": "Web のアイドル時ロックとクライアントポリシーは、ユーザーの既定値および制限です。ユーザーはより厳しい設定を選択でき、未設定の場合は管理者の設定に従います。",
+    "BrowserClose": "ページを閉じた後に再ログイン",
+    "WebLifetime": "ログインセッションの有効期間",
+    "RenewOnRequest": "リクエスト時にセッションを延長",
+    "IdleLock": "アイドル時の自動画面ロック",
+    "ClientExit": "クライアント終了後に再ログイン",
+    "ClientLifetime": "ログインの最大有効期間",
+    "ClientIdleHelp": "0 は自動ロックを無効にします。指定したアイドル時間を超えるとロックします。ユーザーを切り替えても、前のユーザーのアイドル時間はリセットされません。画面ロックのパスワードで解除します。外部アプリケーションのウィンドウは保護されません。"
   }
 }

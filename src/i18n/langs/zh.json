@@ -602,7 +602,7 @@
   "AuthSAMLCertHelpText": "上传证书密钥后保存, 然后查看 SP Metadata",
   "AuthSAMLKeyHelpText": "SP 证书和密钥 是用来和 IDP 加密通信的",
   "AuthSaml2UserAttrMapHelpText": "左侧的键为 SAML2 用户属性，右侧的值为认证平台用户属性",
-  "AuthSecurity": "认证安全",
+  "AuthSecurity": "登录保护与 MFA",
   "AuthSettings": "认证配置",
   "AuthUserAttrMapHelpText": "左侧的键为 JumpServer 用户属性，右侧的值为认证平台用户属性",
   "Authentication": "认证",
@@ -2013,7 +2013,7 @@
   "SessionMonitor": "监控",
   "SessionOffline": "历史会话",
   "SessionOnline": "在线会话",
-  "SessionSecurity": "会话安全",
+  "SessionSecurity": "资产会话与水印",
   "SessionState": "会话状态",
   "SessionTerminate": "终止会话",
   "SessionTrend": "会话趋势",
@@ -4324,5 +4324,18 @@
     "Width": "水印宽度",
     "Height": "水印高度",
     "Rotation": "旋转角度"
+  },
+  "SecurityLoginSessionLayout": {
+    "Title": "登录会话与锁屏",
+    "WebHelp": "管理 Web 端的登录有效期、会话续期和空闲锁屏",
+    "ClientHelp": "管理客户端的登录有效期、退出行为和空闲锁屏",
+    "PolicyHelp": "Web 空闲锁屏及客户端策略作为用户默认设置和限制；用户可自行设置更严格的策略，未设置时跟随管理员。",
+    "BrowserClose": "关闭页面后重新登录",
+    "WebLifetime": "登录会话有效期",
+    "RenewOnRequest": "按请求续期",
+    "IdleLock": "空闲自动锁屏",
+    "ClientExit": "退出客户端后重新登录",
+    "ClientLifetime": "最长登录有效期",
+    "ClientIdleHelp": "0 表示关闭自动锁屏。空闲达到设定时长后锁定，切换登录用户不会重置之前用户的空闲计时。输入锁屏密码解锁，外部应用窗口不受保护。"
   }
 }

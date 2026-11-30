@@ -619,7 +619,7 @@
   "AuthSAMLCertHelpText": "Save after uploading the certificate key, then view sp metadata",
   "AuthSAMLKeyHelpText": "Sp certificates and keys are used for encrypted communication with idp",
   "AuthSaml2UserAttrMapHelpText": "The keys on the left are saml2 user attributes, the values on the right are authentication platform user attributes",
-  "AuthSecurity": "Auth security",
+  "AuthSecurity": "Login protection & MFA",
   "AuthSettings": "Authentication configuration",
   "AuthUserAttrMapHelpText": "The key on the left belongs to the jumpserver user properties, and the value on the right belongs to the authentication platform user properties",
   "Authentication": "Authentication",
@@ -2033,7 +2033,7 @@
   "SessionMonitor": "Monitor",
   "SessionOffline": "Historical sessions",
   "SessionOnline": "Online sessions",
-  "SessionSecurity": "Asset session",
+  "SessionSecurity": "Asset sessions & watermarks",
   "SessionState": "Session status",
   "SessionTerminate": "Session termination",
   "SessionTrend": "Session trends",
@@ -4330,5 +4330,18 @@
     "Width": "Watermark width",
     "Height": "Watermark height",
     "Rotation": "Rotation"
+  },
+  "SecurityLoginSessionLayout": {
+    "Title": "Login sessions & screen lock",
+    "WebHelp": "Manage Web login lifetime, session renewal and idle screen locking",
+    "ClientHelp": "Manage client login lifetime, exit behavior and idle screen locking",
+    "PolicyHelp": "Web idle locking and client policies provide defaults and limits. Users may choose stricter settings; otherwise they follow the administrator.",
+    "BrowserClose": "Sign in again after closing pages",
+    "WebLifetime": "Login session lifetime",
+    "RenewOnRequest": "Renew session on request",
+    "IdleLock": "Automatic idle screen lock",
+    "ClientExit": "Sign in again after exiting the client",
+    "ClientLifetime": "Maximum login lifetime",
+    "ClientIdleHelp": "0 disables automatic locking. Locks after the idle timeout. Switching users does not reset the previous user’s idle time. Enter the screen lock password to unlock. External application windows are not protected."
   }
 }

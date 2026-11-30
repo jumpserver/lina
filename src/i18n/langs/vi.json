@@ -278,7 +278,7 @@
   "AuthSAMLCertHelpText": "Lưu sau khi tải lên khóa chứng chỉ, sau đó xem SP Metadata",
   "AuthSAMLKeyHelpText": "Chứng chỉ và khóa SP được sử dụng để mã hóa giao tiếp với IDP",
   "AuthSaml2UserAttrMapHelpText": "Phía bên trái là thuộc tính người dùng SAML2, phía bên phải là thuộc tính người dùng của nền tảng xác thực.",
-  "AuthSecurity": "An ninh xác thực",
+  "AuthSecurity": "Bảo vệ đăng nhập và MFA",
   "AuthSettings": "Chứng thực cấu hình",
   "AuthUserAttrMapHelpText": "Phía bên trái là thuộc tính người dùng JumpServer, phía bên phải là thuộc tính người dùng từ nền tảng xác thực",
   "Authentication": "Xác thực",
@@ -1935,7 +1935,7 @@
   "SessionMonitor": "Giám sát",
   "SessionOffline": "Lịch sử cuộc hội thoại",
   "SessionOnline": "Cuộc trò chuyện trực tuyến",
-  "SessionSecurity": "An toàn phiên làm việc",
+  "SessionSecurity": "Phiên tài sản và hình mờ",
   "SessionState": "Trạng thái phiên làm việc",
   "SessionTerminate": "Phiên làm việc bị ngắt",
   "SessionTrend": "Xu hướng phiên",
@@ -3357,5 +3357,18 @@
     "Width": "Chiều rộng hình mờ",
     "Height": "Chiều cao hình mờ",
     "Rotation": "Góc xoay"
+  },
+  "SecurityLoginSessionLayout": {
+    "Title": "Phiên đăng nhập và khóa màn hình",
+    "WebHelp": "Quản lý thời hạn đăng nhập Web, gia hạn phiên và khóa khi không hoạt động",
+    "ClientHelp": "Quản lý thời hạn đăng nhập ứng dụng khách, hành vi thoát và khóa khi không hoạt động",
+    "PolicyHelp": "Khóa Web khi không hoạt động và chính sách ứng dụng khách xác định giá trị mặc định và giới hạn. Người dùng có thể chọn thiết lập nghiêm ngặt hơn; nếu không, sẽ theo thiết lập của quản trị viên.",
+    "BrowserClose": "Đăng nhập lại sau khi đóng các trang",
+    "WebLifetime": "Thời hạn phiên đăng nhập",
+    "RenewOnRequest": "Gia hạn phiên khi có yêu cầu",
+    "IdleLock": "Tự động khóa khi không hoạt động",
+    "ClientExit": "Đăng nhập lại sau khi thoát ứng dụng khách",
+    "ClientLifetime": "Thời hạn đăng nhập tối đa",
+    "ClientIdleHelp": "0 tắt khóa tự động. Màn hình khóa khi hết thời gian không hoạt động. Chuyển người dùng không đặt lại thời gian không hoạt động của người dùng trước. Nhập mật khẩu khóa màn hình để mở khóa. Cửa sổ ứng dụng bên ngoài không được bảo vệ."
   }
 }

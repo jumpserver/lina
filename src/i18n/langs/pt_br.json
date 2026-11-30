@@ -278,7 +278,7 @@
   "AuthSAMLCertHelpText": "Salvar após carregar a chave do certificado, então ver SP Metadata",
   "AuthSAMLKeyHelpText": "O certificado SP e a chave são usados para comunicação criptografada com o IDP",
   "AuthSaml2UserAttrMapHelpText": "A chave à esquerda é o atributo do usuário SAML2, o valor à direita é o atributo do usuário da plataforma de autenticação",
-  "AuthSecurity": "Segurança de autenticação",
+  "AuthSecurity": "Proteção de login e MFA",
   "AuthSettings": "Configuração de autenticação",
   "AuthUserAttrMapHelpText": "O botão à esquerda representa as propriedades do usuário do JumpServer, enquanto o valor à direita representa as propriedades do usuário da plataforma de autenticação",
   "Authentication": "Autenticação",
@@ -1935,7 +1935,7 @@
   "SessionMonitor": "Monitoramento",
   "SessionOffline": "Sessões históricas",
   "SessionOnline": "Sessão online",
-  "SessionSecurity": "Segurança de Conversação",
+  "SessionSecurity": "Sessões de ativos e marcas d’água",
   "SessionState": "Status da conversa",
   "SessionTerminate": "Conversação interrompida",
   "SessionTrend": "Tendência de conversas",
@@ -3355,5 +3355,18 @@
     "Width": "Largura da marca d’água",
     "Height": "Altura da marca d’água",
     "Rotation": "Rotação"
+  },
+  "SecurityLoginSessionLayout": {
+    "Title": "Sessões de login e bloqueio",
+    "WebHelp": "Gerenciar a duração do login Web, a renovação e o bloqueio por inatividade",
+    "ClientHelp": "Gerenciar a duração do login do cliente, a saída e o bloqueio por inatividade",
+    "PolicyHelp": "O bloqueio Web por inatividade e as políticas do cliente definem os padrões e limites. Os usuários podem escolher configurações mais rigorosas; caso contrário, seguem as do administrador.",
+    "BrowserClose": "Entrar novamente após fechar as páginas",
+    "WebLifetime": "Duração da sessão de login",
+    "RenewOnRequest": "Renovar a sessão a cada solicitação",
+    "IdleLock": "Bloqueio automático por inatividade",
+    "ClientExit": "Entrar novamente após sair do cliente",
+    "ClientLifetime": "Duração máxima do login",
+    "ClientIdleHelp": "0 desativa o bloqueio automático. A tela é bloqueada após o tempo de inatividade. Trocar de usuário não reinicia o tempo de inatividade do usuário anterior. Digite a senha de bloqueio para desbloquear. Janelas de aplicativos externos não são protegidas."
   }
 }

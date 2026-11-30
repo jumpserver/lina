@@ -273,7 +273,7 @@
   "AuthSAMLCertHelpText": "Enregistrez après avoir envoyé la clé de certificat, puis consultez les métadonnées SP",
   "AuthSAMLKeyHelpText": "Les certificats et clés SP sont utilisés pour la communication chiffrée avec l'IdP",
   "AuthSaml2UserAttrMapHelpText": "Les clés à gauche sont les attributs utilisateur SAML2, les valeurs à droite sont les attributs utilisateur de la plateforme d'authentification",
-  "AuthSecurity": "Sécurité de l'authentification",
+  "AuthSecurity": "Protection de connexion et MFA",
   "AuthSettings": "Configuration de l'authentification",
   "AuthUserAttrMapHelpText": "La clé à gauche appartient aux attributs utilisateur JumpServer, la valeur à droite appartient aux attributs utilisateur de la plateforme d'authentification",
   "Authentication": "Authentification",
@@ -2003,7 +2003,7 @@
   "SessionMonitor": "Surveillance",
   "SessionOffline": "Sessions historiques",
   "SessionOnline": "Sessions en ligne",
-  "SessionSecurity": "Session de l'actif",
+  "SessionSecurity": "Sessions des actifs et filigranes",
   "SessionState": "Statut de la session",
   "SessionTerminate": "Fin de session",
   "SessionTrend": "Tendances de session",
@@ -3526,5 +3526,18 @@
     "Width": "Largeur du filigrane",
     "Height": "Hauteur du filigrane",
     "Rotation": "Rotation"
+  },
+  "SecurityLoginSessionLayout": {
+    "Title": "Sessions de connexion et verrouillage",
+    "WebHelp": "Gérer la durée de connexion Web, le renouvellement et le verrouillage après inactivité",
+    "ClientHelp": "Gérer la durée de connexion du client, sa fermeture et le verrouillage après inactivité",
+    "PolicyHelp": "Le verrouillage Web après inactivité et les politiques du client définissent les valeurs par défaut et les limites. Les utilisateurs peuvent choisir des paramètres plus stricts ; sinon, ceux de l’administrateur s’appliquent.",
+    "BrowserClose": "Se reconnecter après la fermeture des pages",
+    "WebLifetime": "Durée de la session de connexion",
+    "RenewOnRequest": "Renouveler la session à chaque requête",
+    "IdleLock": "Verrouillage automatique après inactivité",
+    "ClientExit": "Se reconnecter après la fermeture du client",
+    "ClientLifetime": "Durée maximale de connexion",
+    "ClientIdleHelp": "0 désactive le verrouillage automatique. L’écran se verrouille après le délai d’inactivité. Changer d’utilisateur ne réinitialise pas le temps d’inactivité de l’utilisateur précédent. Saisissez le mot de passe de verrouillage pour déverrouiller. Les fenêtres des applications externes ne sont pas protégées."
   }
 }
