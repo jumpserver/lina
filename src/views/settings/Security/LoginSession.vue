@@ -1,8 +1,5 @@
 <template>
-  <div class="login-session-settings">
-    <el-alert :title="$t('SecurityLoginSessionLayout.PolicyHelp')" type="info" :closable="false" />
-    <SettingsForm v-bind="config" />
-  </div>
+  <SettingsForm v-bind="config" />
 </template>
 
 <script>
@@ -112,16 +109,3 @@ export default {
   }
 }
 </script>
-
-<style scoped>
-.login-session-settings {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  min-width: 0;
-}
-
-.login-session-settings > .el-alert {
-  border-radius: 8px;
-}
-</style>

@@ -1,5 +1,10 @@
 <template>
-  <TabPage v-model:active-menu="activeMenu" :submenu="submenu" keep-active-tab-visible>
+  <TabPage
+    v-model:active-menu="activeMenu"
+    :submenu="submenu"
+    :help-tip="helpMessage"
+    keep-active-tab-visible
+  >
     <keep-alive>
       <component :is="activeMenu" />
     </keep-alive>
@@ -63,6 +68,13 @@ export default {
           contentCentered: true
         }
       ]
+    }
+  },
+  computed: {
+    helpMessage() {
+      return this.activeMenu === 'LoginSession'
+        ? this.$t('SecurityLoginSessionLayout.PolicyHelp')
+        : ''
     }
   }
 }

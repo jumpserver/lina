@@ -4264,7 +4264,7 @@
     "WeakPasswords": "弱密码列表",
     "WeakPasswordsHelp": "用于本地用户密码登录和通过重置链接设置新密码时的弱密码检查，密码与列表项完全一致时要求更换；不适用于资产账号密码、外部认证密码、锁屏密码或文件加密密码",
     "TokenCleanup": "过期令牌清理",
-    "TokenCleanupHelp": "设置过期用户令牌记录的保留时间",
+    "TokenCleanupHelp": "设置过期资产连接令牌及用户临时密码令牌的记录保留时间",
     "AdminExpiration": "管理员密码有效期",
     "UserExpiration": "普通用户密码有效期",
     "PasswordHistory": "禁止重复的历史密码数",
