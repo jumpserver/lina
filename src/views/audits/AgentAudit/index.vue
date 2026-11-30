@@ -150,8 +150,8 @@ const detailItems = computed(() => {
   })
   return [
     { key: 'ID', value: data.id },
-    { key: t('Status'), value: data.status },
-    { key: t('Operation'), value: data.kind, has: !!data.kind },
+    { key: t('Status'), value: data.status_display || data.status },
+    { key: t('Operation'), value: data.kind_display || data.kind, has: !!data.kind },
     { key: t('User'), value: data.user_display || data.user_id },
     { key: t('DateCreated'), value: date(data.date_created) },
     { key: t('Asset'), value: data.asset_id },
