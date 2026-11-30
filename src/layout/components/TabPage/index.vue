@@ -3,6 +3,7 @@
     v-bind="$attrs"
     :class="{ 'has-tab-navigation': tabIndices.length > 1 }"
     :title="title"
+    :content-centered="isContentCentered"
     class="tab-page"
   >
     <div :class="{ 'has-tab-navigation': tabIndices.length > 1 }" class="tab-page-wrapper">
@@ -109,6 +110,10 @@ export default {
       type: String,
       required: true
     },
+    contentCentered: {
+      type: Boolean,
+      default: false
+    },
     helpMessage: {
       type: String,
       default: ''
@@ -156,6 +161,10 @@ export default {
     }
   },
   computed: {
+    isContentCentered() {
+      const activeTab = this.tabIndices.find((item) => item.name === this.iActiveMenu)
+      return activeTab?.contentCentered ?? this.contentCentered
+    },
     iHelpMessage() {
       return this.helpMessage || this.helpTip
     },
@@ -691,6 +700,14 @@ export default {
 
 .page-submenu :deep(.el-tabs__nav-wrap) {
   position: static;
+}
+
+.tab-page.page--content-centered:not(.drawer, .page .page)
+  > :deep(.page-content > .tab-page-wrapper > .tab-page-content) {
+  padding-inline: max(
+    var(--page-inline-padding, 20px),
+    calc((100% - var(--page-content-max-width)) / 2)
+  );
 }
 
 .fa {
