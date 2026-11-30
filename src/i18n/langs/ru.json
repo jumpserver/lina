@@ -2875,6 +2875,7 @@
   "SelectApprovers": "Выберите согласующих",
   "ConnectionDetails": "Сведения о подключении",
   "ConnectionReason": "Причина подключения",
+  "ViewFullText": "Показать полный текст",
   "ExpandReason": "Развернуть",
   "CollapseReason": "Свернуть",
   "ReviewExemptionDurationHours": "{hours} ч",
@@ -2944,7 +2945,7 @@
   "WFVersion": "Version",
   "WFMoreVersions": "More versions",
   "WFPublish": "Publish new version",
-  "WFPublished": "New version published",
+  "WFPublished": "Версия {number} опубликована. Новые заявки будут использовать эту версию.",
   "WFVersionHint": "Published versions are immutable. New requests use the enabled version; existing requests retain their original version.",
   "WFApprovers": "Approver source",
   "WFSelectApprovers": "Select approvers",
@@ -3160,6 +3161,7 @@
   "MCPEnabledHelp": "Koko синхронизирует настройки каждые 60 секунд. Отключение прекращает приём новых запросов, но завершение принятых задач и передача записей аудита продолжаются.",
   "MCPAllowRegistration": "Разрешить автоматическую регистрацию клиентов",
   "MCPRegistrationHelp": "Действует, когда MCP включён. Пользователю достаточно указать URL MCP, затем войти в JumpServer и разрешить доступ. Отключение прекращает регистрацию новых клиентов, но не отзывает существующие разрешения.",
+  "MCPSelfSignedCertificateHelp": "Если сайт использует самоподписанный сертификат, запросите его у администратора и добавьте в список доверенных сертификатов клиента MCP и браузера.",
   "MCPPublicURL": "URL доступа MCP",
   "MCPPublicURLHelp": "Обязательно при включении MCP. Укажите полный внешний URL MCP с HTTP или HTTPS без завершающей косой черты, параметров запроса и фрагмента. Адрес авторизации использует URL сайта из основных настроек.",
   "IdentityConfirm": {
@@ -3370,5 +3372,6 @@
     "ClientExit": "Повторный вход после выхода из клиента",
     "ClientLifetime": "Максимальный срок сеанса входа",
     "ClientIdleHelp": "0 отключает автоматическую блокировку. Экран блокируется по истечении периода бездействия. Смена пользователя не сбрасывает время бездействия предыдущего пользователя. Для разблокировки введите пароль блокировки экрана. Окна внешних приложений не защищены."
-  }
+  },
+  "NoTitle": "Без названия"
 }
