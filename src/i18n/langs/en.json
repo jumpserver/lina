@@ -4098,7 +4098,7 @@
   "MCPRegistrationHelp": "Takes effect when MCP is enabled. Users can configure only the MCP URL, then sign in to JumpServer and authorize access. Disabling this stops new client registration; it does not revoke existing authorizations.",
   "MCPSelfSignedCertificateHelp": "If the site uses a self-signed certificate, ask your administrator for a copy and add it to the trusted certificates in your MCP client and browser.",
   "MCPPublicURL": "MCP access URL",
-  "MCPPublicURLHelp": "Required when MCP is enabled. Enter the complete external HTTP or HTTPS MCP URL without a trailing slash, query or fragment. The authorization address uses Site URL in Basic Settings.",
+  "MCPPublicURLHelp": "Required when MCP is enabled. Usually use the public JumpServer address followed by /koko/mcp, without /ui/. If Koko is deployed separately or uses a custom proxy path, enter its actual external MCP URL. Do not include a trailing slash, query or fragment. The authorization address uses Site URL in Basic Settings.",
   "MCPConnectionGuide": "MCP connection guide",
   "MCPOneSentenceSetup": "Connect with one sentence",
   "MCPAgentSetupHelp": "Send this instruction to the agent you are using to configure its current client and guide you through browser authorization.",
@@ -4399,5 +4399,6 @@
     "ClientLifetime": "Maximum login lifetime",
     "ClientIdleHelp": "0 disables automatic locking. Locks after the idle timeout. Switching users does not reset the previous user’s idle time. Enter the screen lock password to unlock. External application windows are not protected."
   },
-  "NoTitle": "Untitled"
+  "NoTitle": "Untitled",
+  "MCPPublicURLMissingHelp": "No MCP access URL is configured. Ask an administrator to enable MCP and set its access URL in System Settings → AI Assistant → Agent / MCP. Usually use the public JumpServer address followed by /koko/mcp, without /ui/; for a separate Koko deployment or a custom proxy path, use its actual external MCP URL."
 }
