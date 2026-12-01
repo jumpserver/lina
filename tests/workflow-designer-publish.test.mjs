@@ -93,6 +93,20 @@ test('generated node labels are translated without changing the definition being
   assert.equal(vm.nodeName(node), 'Operations approval')
 })
 
+test('the node name input stays empty between deleting the last character and typing a new name', () => {
+  const template = parse(source).descriptor.template.content
+    .match(/<el-form-item :label="\$t\('WFNodeName'\)">\s*(<el-input[\s\S]*?\/>)/)[1]
+  const render = new Function('Vue', compile(template, { prefixIdentifiers: true }).code)(
+    { ...Vue, resolveComponent: () => 'el-input' }
+  )
+  const vm = mount()
+  const field = () => render(vm, []).props
+  for (const name of ['审', '', '安全复核']) {
+    field()['onUpdate:modelValue'](name)
+    assert.equal(field()['model-value'], name)
+  }
+})
+
 test('enable is primary only for an unchanged, disabled current published version', () => {
   const vm = mount()
   assert.equal(vm.enablePrimary, false)
