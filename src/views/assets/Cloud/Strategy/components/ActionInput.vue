@@ -102,11 +102,9 @@ export default {
                   this.formConfig.fieldsMeta.protocols.el.hidden = true
                 }
                 this.resourceType = val
-                if (url) {
-                  this.formConfig.fieldsMeta.value.el.ajax.url = url
-                } else {
-                  this.formConfig.fieldsMeta.attr.el.remote = false
-                }
+                // This Select2 version determines its search mode when mounted.
+                this.formConfig.fieldsMeta.value.el.key = val
+                this.formConfig.fieldsMeta.value.el.ajax.url = url
                 this.formConfig.fieldsMeta.value.el.options = options
               }
             }
@@ -119,7 +117,7 @@ export default {
               options: [],
               value: [],
               ajax: {
-                url: '/api/v1/assets/platforms/',
+                url: '',
                 transformOption: (item) => {
                   let display
                   switch (this.resourceType) {
