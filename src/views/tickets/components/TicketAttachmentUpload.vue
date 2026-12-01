@@ -51,6 +51,7 @@ import { formatFileSize } from '@/utils/common'
 import { attachmentAccept, attachmentSelectionError } from '../attachments'
 
 export default {
+  inject: { clearServerFieldError: { default: null } },
   props: {
     modelValue: { type: Array, default: () => [] },
     disabled: { type: Boolean, default: false }
@@ -69,6 +70,7 @@ export default {
     update(files) {
       this.$emit('update:modelValue', files)
       this.$emit('input', files)
+      this.clearServerFieldError?.('attachments')
     },
     addFiles(selected) {
       if (this.disabled || !selected.length) return
