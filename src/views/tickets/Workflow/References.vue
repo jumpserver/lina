@@ -6,7 +6,7 @@
     @update:visible="$emit('close')"
   >
     <el-alert v-if="reason" :title="reason" type="warning" :closable="false" show-icon />
-    <el-table v-loading="loading" :data="rows" :empty-text="error || $t('WFNoVisibleReferences')">
+    <el-table v-loading="loading" :data="rows" :empty-text="error || $t('NoData')">
       <el-table-column :label="$t('Type')" width="130">
         <template #default="{ row }">{{ $t(kinds[row.kind].label) }}</template>
       </el-table-column>
@@ -26,7 +26,9 @@
       </el-table-column>
       <el-table-column prop="org_name" :label="$t('Organization')" width="110" />
       <el-table-column :label="$t('WFHowToHandle')" min-width="220">
-        <template #default="{ row }">{{ $t(kinds[row.kind].hint) }}</template>
+        <template #default="{ row }">{{
+          $t(workflow.archived ? 'WFHistoryPreserved' : kinds[row.kind].hint)
+        }}</template>
       </el-table-column>
     </el-table>
     <el-pagination
