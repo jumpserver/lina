@@ -532,6 +532,7 @@
   "ApplicationDetail": "Информация о приложении",
   "Applicationes": "Привет, приложение",
   "ApplicationCreate": "Создать приложение",
+  "IntegrationApplicationUpdate": "Обновить приложение",
   "AuthorizationPolicy": "Политика авторизации",
   "ApplicationIntegration": "Интеграция приложений",
   "Applications": "Приложения",

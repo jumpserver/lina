@@ -195,6 +195,7 @@
   "ApplicationDetail": "アプリケーションの詳細",
   "Application": "アプリケーション",
   "ApplicationCreate": "アプリケーションを作成",
+  "IntegrationApplicationUpdate": "アプリケーションを更新",
   "AuthorizationPolicy": "認可ポリシー",
   "ApplicationIntegration": "アプリケーション連携",
   "Applications": "アプリケーション",
