@@ -2860,7 +2860,7 @@
   "ChatAIFieldUpdatedBy": "Updated by",
   "WebScriptStepsHelp": "interactive pauses for verification; success waits for the target element to become visible to confirm a successful login and must be the final step. Web Proxy supports navigation within one window; frames and popup login windows are not supported.",
   "WebAllowedSites": "Allowed sites",
-  "WebAllowedSitesHelp": "Leave empty to allow all sites. When configured, navigation is limited to the asset address and these sites. Enter full HTTP/HTTPS origins (scheme, host and port), without paths or wildcards, and press Enter. Page resources are unaffected.",
+  "WebAllowedSitesHelp": "Enter full HTTP/HTTPS origins (scheme, host and port), without paths or wildcards, and press Enter. Through the Koko proxy, the client's built-in browser can only reach the asset address, these sites and the sites in the login script; resources a page loads from other sites (such as CDNs) must also be added here or allowed with Koko's WEB_PROXY_ALLOWED_HOSTS. For the WebLite remote app, leaving it empty allows all sites, and a configured list only limits navigation, not page resources.",
   "VirtualAppImages": "Images",
   "VirtualAppUpdate": "Update virtual app",
   "OfflineImages": "Offline images",

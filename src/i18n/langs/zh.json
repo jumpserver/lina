@@ -2838,7 +2838,7 @@
   "ChatAIFieldUpdatedBy": "更新者",
   "WebScriptStepsHelp": "interactive 暂停等待人工验证；success 等待指定元素可见以确认登录成功，必须是最后一步。Web Proxy 支持同一窗口内的页面跳转，暂不支持 iframe 和独立弹窗登录。",
   "WebAllowedSites": "访问白名单",
-  "WebAllowedSitesHelp": "留空允许访问所有站点。配置后，只允许打开资产地址及白名单中的站点。输入完整 HTTP/HTTPS 站点地址（协议、主机和端口），不含路径或通配符，按回车确认；页面资源加载不受限制。",
+  "WebAllowedSitesHelp": "输入完整 HTTP/HTTPS 站点地址（协议、主机和端口），不含路径或通配符，按回车确认。客户端内置浏览器经 Koko 代理时，只能访问资产地址、白名单和登录脚本中的站点；页面从其他站点加载的资源（如 CDN）也需加入白名单，或在 Koko 中配置 WEB_PROXY_ALLOWED_HOSTS 放行。WebLite 远程应用留空时允许访问所有站点，配置后只限制页面跳转，不限制页面资源加载。",
   "PublishAllVirtualApps": "发布所有虚拟应用",
   "AppProviderHelpMessage": "虚拟应用发布机是一台 Linux SSH 主机。创建后配置 SSH 账号，在“发布机部署”中安装 Panda，再发布虚拟应用。仅在启用、在线且应用已成功发布的节点中调度。",
   "AppProviderDeployment": "发布机部署",

@@ -2397,7 +2397,7 @@
   "TerminateTaskSendPartialMsg": "세션 {total}개 중 {count}개에 종료 작업을 전송했습니다. 나머지 세션은 이미 종료되었거나 접근할 수 없을 수 있습니다. 새로고침하여 확인하세요.",
   "WebScriptStepsHelp": "interactive 단계는 검증을 위해 일시 중지하고, success 단계는 대상 요소가 표시되어 로그인 성공이 확인될 때까지 기다리며 마지막 단계여야 합니다. Web Proxy는 하나의 창 안에서의 탐색만 지원하며, 프레임과 팝업 로그인 창은 지원되지 않습니다.",
   "WebAllowedSites": "허용 사이트",
-  "WebAllowedSitesHelp": "비워 두면 모든 사이트를 허용합니다. 설정하면 자산 주소와 지정 사이트로만 이동할 수 있습니다. 경로나 와일드카드가 없는 전체 HTTP/HTTPS 출처를 입력하고 Enter를 누르세요. 페이지 리소스에는 적용되지 않습니다.",
+  "WebAllowedSitesHelp": "경로나 와일드카드가 없는 전체 HTTP/HTTPS 출처(스킴, 호스트, 포트)를 입력하고 Enter를 누르세요. 클라이언트 내장 브라우저가 Koko 프록시를 통해 접속하면 자산 주소, 지정 사이트, 로그인 스크립트의 사이트에만 접근할 수 있습니다. 페이지가 다른 사이트에서 불러오는 리소스(CDN 등)도 여기에 추가하거나 Koko의 WEB_PROXY_ALLOWED_HOSTS로 허용해야 합니다. WebLite 원격 앱에서는 비워 두면 모든 사이트를 허용하고, 설정하면 페이지 이동만 제한하며 페이지 리소스는 제한하지 않습니다.",
   "VirtualAppCreate": "가상 애플리케이션 생성",
   "AppProviderCreate": "애플리케이션 제공자 생성",
   "AppProviderUpdate": "애플리케이션 제공자 업데이트",

@@ -2397,7 +2397,7 @@
   "TerminateTaskSendPartialMsg": "Đã gửi tác vụ ngắt cho {count} trong số {total} phiên. Các phiên còn lại có thể đã kết thúc hoặc không thể truy cập. Vui lòng làm mới để kiểm tra.",
   "WebScriptStepsHelp": "interactive tạm dừng để xác minh thủ công; success chờ phần tử đích hiển thị để xác nhận đăng nhập thành công và phải là bước cuối cùng. Web Proxy hỗ trợ điều hướng trong cùng một cửa sổ; không hỗ trợ iframe và cửa sổ đăng nhập dạng popup.",
   "WebAllowedSites": "Trang web được phép",
-  "WebAllowedSitesHelp": "Để trống để cho phép mọi trang web. Khi được cấu hình, chỉ cho phép chuyển đến địa chỉ tài sản và các trang này. Nhập nguồn HTTP/HTTPS đầy đủ, không có đường dẫn hoặc ký tự đại diện, rồi nhấn Enter. Tài nguyên trang không bị hạn chế.",
+  "WebAllowedSitesHelp": "Nhập nguồn HTTP/HTTPS đầy đủ (giao thức, máy chủ và cổng), không có đường dẫn hoặc ký tự đại diện, rồi nhấn Enter. Khi đi qua proxy Koko, trình duyệt tích hợp của máy khách chỉ truy cập được địa chỉ tài sản, các trang này và các trang trong kịch bản đăng nhập; tài nguyên mà trang tải từ trang khác (như CDN) cũng phải được thêm vào đây hoặc cho phép bằng WEB_PROXY_ALLOWED_HOSTS của Koko. Với ứng dụng từ xa WebLite, để trống sẽ cho phép mọi trang, còn khi cấu hình thì chỉ giới hạn việc chuyển trang, không giới hạn tài nguyên trang.",
   "VirtualAppCreate": "Tạo ứng dụng ảo",
   "AppProviderCreate": "Tạo nhà cung cấp ứng dụng",
   "AppProviderUpdate": "Cập nhật nhà cung cấp ứng dụng",

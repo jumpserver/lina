@@ -2578,7 +2578,7 @@
   "ChatAIFieldUpdatedBy": "Mis à jour par",
   "WebScriptStepsHelp": "interactive suspend l’exécution pour vérification ; success attend que l’élément cible soit visible pour confirmer la réussite de la connexion et doit être la dernière étape. Web Proxy permet de naviguer dans une seule fenêtre ; les cadres et les fenêtres de connexion contextuelles ne sont pas pris en charge.",
   "WebAllowedSites": "Sites autorisés",
-  "WebAllowedSitesHelp": "Laissez vide pour autoriser tous les sites. Sinon, la navigation est limitée à l’adresse de l’actif et à ces sites. Saisissez des origines HTTP/HTTPS complètes (schéma, hôte et port), sans chemin ni caractère générique, puis appuyez sur Entrée. Les ressources des pages ne sont pas affectées.",
+  "WebAllowedSitesHelp": "Saisissez des origines HTTP/HTTPS complètes (schéma, hôte et port), sans chemin ni caractère générique, puis appuyez sur Entrée. Via le proxy Koko, le navigateur intégré du client ne peut accéder qu’à l’adresse de l’actif, à ces sites et aux sites du script de connexion ; les ressources qu’une page charge depuis d’autres sites (comme les CDN) doivent aussi être ajoutées ici ou autorisées avec WEB_PROXY_ALLOWED_HOSTS dans Koko. Pour l’application distante WebLite, laisser vide autorise tous les sites, et une liste configurée ne limite que la navigation, pas les ressources des pages.",
   "VirtualAppImages": "Images",
   "VirtualAppUpdate": "Modifier l’application virtuelle",
   "OfflineImages": "Images hors ligne",

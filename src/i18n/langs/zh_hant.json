@@ -2498,7 +2498,7 @@
   "ChatAIFieldUpdatedBy": "更新者",
   "WebScriptStepsHelp": "interactive 暫停等待人工驗證；success 等待指定元素可見以確認登入成功，必須是最後一步。Web Proxy 支援同一視窗內的頁面跳轉，暫不支援 iframe 和獨立彈出視窗登入。",
   "WebAllowedSites": "存取白名單",
-  "WebAllowedSitesHelp": "留空允許存取所有站點。設定後，只允許開啟資產位址及白名單中的站點。輸入完整 HTTP/HTTPS 站點位址（協定、主機和連接埠），不含路徑或萬用字元，按 Enter 確認；頁面資源載入不受限制。",
+  "WebAllowedSitesHelp": "輸入完整 HTTP/HTTPS 站點位址（協定、主機和連接埠），不含路徑或萬用字元，按 Enter 確認。用戶端內建瀏覽器經 Koko 代理時，只能存取資產位址、白名單和登入腳本中的站點；頁面從其他站點載入的資源（如 CDN）也需加入白名單，或在 Koko 中設定 WEB_PROXY_ALLOWED_HOSTS 放行。WebLite 遠端應用留空時允許存取所有站點，設定後只限制頁面跳轉，不限制頁面資源載入。",
   "PublishAllVirtualApps": "發佈所有虛擬應用",
   "AppProviderHelpMessage": "虛擬應用發布機是一台 Linux SSH 主機。建立後設定 SSH 帳號，在「發布機部署」中安裝 Panda，再發布虛擬應用。僅在啟用、在線且應用已成功發布的節點中排程。",
   "AppProviderDeployment": "發布機部署",
