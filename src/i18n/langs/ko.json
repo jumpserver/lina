@@ -3364,6 +3364,7 @@
   "ApplicationConnections": "액세스 연결",
   "ApplicationConnectionsHelp": "각 SDK 또는 PAM 에이전트 복제본에는 자체 인스턴스가 있습니다. 버전은 가져옴 / 확인됨으로 표시됩니다. 구독은 확인이 필요하지 않습니다.",
   "ApplicationCreate": "애플리케이션 생성",
+  "IntegrationApplicationUpdate": "애플리케이션 업데이트",
   "ApplicationCredential": "자격 증명 정책",
   "ApplicationCredentials": "자격 증명 정책",
   "ApplicationEventNotification": "이벤트 알림",

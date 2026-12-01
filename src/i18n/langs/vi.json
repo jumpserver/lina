@@ -3364,6 +3364,7 @@
   "ApplicationConnections": "Kết nối truy cập",
   "ApplicationConnectionsHelp": "Mỗi bản sao SDK hoặc PAM Agent có một instance riêng. Cột phiên bản hiển thị đã lấy / đã xác nhận. Chế độ đăng ký nhận không cần xác nhận.",
   "ApplicationCreate": "Tạo ứng dụng",
+  "IntegrationApplicationUpdate": "Cập nhật ứng dụng",
   "ApplicationCredential": "Chính sách thông tin xác thực",
   "ApplicationCredentials": "Các chính sách thông tin xác thực",
   "ApplicationEventNotification": "Thông báo sự kiện",

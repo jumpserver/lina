@@ -3313,6 +3313,7 @@
   "ApplicationConnections": "Conexões de acesso",
   "ApplicationConnectionsHelp": "Cada réplica de SDK ou PAM Agent tem sua própria instância. As versões exibem as revisões obtidas / confirmadas. As assinaturas não exigem confirmação.",
   "ApplicationCreate": "Criar aplicação",
+  "IntegrationApplicationUpdate": "Atualizar aplicação",
   "ApplicationCredential": "Política de credenciais",
   "ApplicationCredentials": "Políticas de credenciais",
   "ApplicationEventNotification": "Notificação de evento",

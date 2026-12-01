@@ -136,7 +136,8 @@ export default {
         {
           id: 'blockers',
           title: 'PolicyDocsBlockers',
-          content: paragraph('PolicyDocsBlockerGuide')
+          // Keep Markdown table pipes out of vue-i18n's plural message compiler.
+          content: this.$tm('PolicyDocsBlockerGuide')
         },
         {
           id: 'recovery',

@@ -3533,6 +3533,7 @@
   "ApplicationConnections": "Connexions d’accès",
   "ApplicationConnectionsHelp": "Chaque réplique du SDK ou du PAM Agent dispose de sa propre instance. Les versions indiquent les révisions récupérées / confirmées. Les abonnements ne nécessitent pas de confirmation.",
   "ApplicationCreate": "Créer une application",
+  "IntegrationApplicationUpdate": "Mettre à jour l’application",
   "ApplicationCredential": "Politique d’identifiants",
   "ApplicationCredentials": "Politiques d’identifiants",
   "ApplicationEventNotification": "Notification d’événement",

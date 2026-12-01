@@ -532,6 +532,7 @@
   "ApplicationDetail": "Application detail",
   "Applicationes": "ApplicationHello",
   "ApplicationCreate": "Create application",
+  "IntegrationApplicationUpdate": "Update application",
   "AuthorizationPolicy": "Authorization policy",
   "ApplicationIntegration": "Application integration",
   "Applications": "Applications",
