@@ -58,6 +58,7 @@ test('workflow delete handles cancellation, linked records, and successful remov
   const calls = []
   const vm = {
     $t: key => key,
+    showWorkflowError: component.methods.showWorkflowError,
     $confirm: async () => { throw new Error('cancel') },
     $axios: { delete: async () => { throw { response: { data: { detail: 'Clear the linked ACL first' } } } } },
     $alert: async message => calls.push(message),
@@ -103,4 +104,25 @@ test('workflow edit actions respect permissions and organization restrictions', 
   assert.equal(actions.canUpdate(globalLogin), false)
   assert.equal(actions.canUpdate(localLogin), false)
   assert.equal(actions.canUpdate(assetLogin), true)
+})
+
+test('archiving is available only for an unarchived flow in its managing organization', async () => {
+  const calls = []
+  const vm = {
+    $t: key => key,
+    $hasPerm: perm => perm === 'tickets.change_workflow',
+    $store: { getters: { currentOrgIsRoot: false, currentOrg: { id: 'org' } } },
+    $confirm: async () => {},
+    $axios: { post: async url => calls.push(url) },
+    $message: { success() {} },
+    archiveWorkflow: component.methods.archiveWorkflow
+  }
+  const { tableConfig } = component.data.call(vm)
+  const action = tableConfig.columnsMeta.actions.formatterArgs.extraActions.find(x => x.name === 'archive')
+  const row = { id: 'old', org_id: 'org', archived: false }
+  assert.equal(action.has({ row }), true)
+  assert.equal(action.has({ row: { ...row, archived: true } }), false)
+  assert.equal(action.has({ row: { ...row, org_id: 'other' } }), false)
+  await action.callback.call(vm, { row, reload: () => calls.push('reload') })
+  assert.deepEqual(calls, ['/api/v1/tickets/workflows/old/archive/', 'reload'])
 })
