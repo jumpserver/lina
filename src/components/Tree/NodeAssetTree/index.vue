@@ -256,10 +256,11 @@
     >
       <template #node-icon="{ data, expanded, leaf }">
         <img
-          v-if="isAsset(data) && usesPlatformAssetIcons"
+          v-if="isAsset(data) && (usesPlatformAssetIcons || data?.meta?.data?.icon_url)"
           :src="getAssetPlatformIcon(data)"
           alt=""
           class="node-asset-tree__asset-icon node-asset-tree__platform-icon"
+          @error="fallbackPlatformIcon"
         />
         <Icon
           v-else-if="isAsset(data)"
@@ -350,7 +351,7 @@ import TreeFolderIcon from '@/components/Tree/TreeFolderIcon.vue'
 import XTree from '@/components/Tree/XTree/index.vue'
 import { createXTreeSetting, X_TREE_LOAD_MODES } from '@/components/Tree/XTree/config'
 import { combineNodeAssetPagination } from './pagination'
-import { loadPlatformIcon } from '@/utils/jms/index'
+import { fallbackPlatformIcon, loadPlatformIcon } from '@/utils/jms/index'
 import {
   isNodeAssetMetricMode,
   NODE_ASSET_METRIC_MODES,
@@ -1254,6 +1255,7 @@ export default {
     },
     getAssetPlatformIcon(data) {
       const asset = data?.meta?.data || {}
+      if (asset.icon_url) return asset.icon_url
       const platform = asset.platform || data?.platform || {}
       const platformName = asset.platform_name || platform.name || data?.platform_name || ''
       const platformType =
@@ -1265,6 +1267,7 @@ export default {
         'other'
       return loadPlatformIcon(platformName, String(platformType).toLowerCase())
     },
+    fallbackPlatformIcon,
     getMetricAmountTitle(node) {
       if (this.effectiveMetricMode.startsWith('account_')) {
         if (this.isAsset(node)) {

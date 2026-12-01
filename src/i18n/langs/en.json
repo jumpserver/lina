@@ -1,4 +1,13 @@
 {
+  "PlatformIconChange": "Change icon",
+  "PlatformIconBuiltin": "Built-in icons",
+  "PlatformIconUpload": "Upload image",
+  "PlatformIconCustom": "Custom icon",
+  "PlatformIconReset": "Restore default",
+  "PlatformIconUploadHelp": "PNG, JPEG or WebP, up to 1 MB and 4 megapixels.",
+  "PlatformIcon": "Icon",
+  "PlatformIconDefault": "Use default icon",
+  "PlatformIconHelp": "Assets use the icon of their platform.",
   "ApplicationActivityLogs": "Activity logs",
   "ApplicationActivityDetail": "Activity details",
   "ApplicationActivityType": "Activity type",

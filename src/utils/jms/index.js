@@ -177,10 +177,17 @@ const platformNameIcons = new Map([
   ['OceanBase-Oracle', 'oceanbase.svg']
 ])
 
-export function loadPlatformIcon(name, type) {
+export function loadPlatformIcon(name, type, iconUrl) {
+  if (iconUrl) return iconUrl
   const filename =
     devicePlatformIcons.get(type) ||
     platformNameIcons.get(name) ||
     (type === 'oceanbase' ? 'oceanbase.svg' : `${type}.png`)
   return getAssetUrlOr(`img/icons/${filename}`, 'img/icons/other.png')
+}
+
+export function fallbackPlatformIcon(event) {
+  const image = event.target
+  const fallback = loadPlatformIcon('', 'other')
+  if (image?.getAttribute('src') !== fallback) image?.setAttribute('src', fallback)
 }

@@ -10,6 +10,7 @@
       :has-detail-in-msg="false"
       :has-reset="false"
       :initial="initial"
+      :perform-submit="performSubmit"
       :url="url"
       @submit-success="onSubmitSuccess"
     />
@@ -45,7 +46,7 @@ export default {
         }
       },
       fields: [
-        [this.$t('Basic'), ['name', 'category_type']],
+        [this.$t('Basic'), ['name', 'category_type', 'icon']],
         [
           this.$t('Config'),
           ['protocols', 'su_enabled', 'su_method', 'gateway_enabled', 'ds_enabled', 'charset']
@@ -77,6 +78,15 @@ export default {
         return values
       },
       afterGetFormValue: (obj) => {
+        const cloning = this.$attrs.action === 'clone' || this.$context.get('clone_from')
+        Object.assign(this.fieldsMeta.icon.el, {
+          category: obj.category?.value || obj.category || this.$context.get('category') || 'host',
+          platformType: obj.type?.value || obj.type || this.$context.get('type') || 'linux',
+          defaultIconUrl: cloning ? '' : obj.default_icon_url || '',
+          initialIconUrl: obj.icon_url || ''
+        })
+        if (obj.icon_file) obj.icon = obj.icon_file
+        else if (cloning && !obj.icon && obj.resolved_icon) obj.icon = obj.resolved_icon
         updateAutomationParams(this, obj)
         if (obj['category'] && obj['type']) {
           obj['category_type'] = [obj['category'].value, obj['type'].value]
@@ -88,6 +98,26 @@ export default {
           return i
         })
         return obj
+      },
+      async performSubmit({ icon, ...values }) {
+        if (icon instanceof File) {
+          values.icon_upload = await new Promise((resolve, reject) => {
+            const reader = new FileReader()
+            reader.onload = () => resolve(reader.result)
+            reader.onerror = () => reject(reader.error)
+            reader.readAsDataURL(icon)
+          })
+        } else if (!/^(?:\/|https?:\/\/)/.test(icon || '')) {
+          values.icon = icon || ''
+          values.icon_upload = null
+        }
+        try {
+          return await this.$axios[this.method](this.iUrl, values)
+        } catch (error) {
+          const errors = error.response?.data
+          if (errors?.icon_upload) errors.icon = errors.icon_upload
+          throw error
+        }
       },
       defaultOptions: {}
     }
