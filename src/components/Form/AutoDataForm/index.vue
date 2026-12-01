@@ -81,6 +81,13 @@ export default {
       default: null
     }
   },
+  provide() {
+    return {
+      clearServerFieldError: (name) => {
+        if (this.serverErrors[name]) this.setFieldError(name, '')
+      }
+    }
+  },
   data() {
     return {
       remoteMeta: {},

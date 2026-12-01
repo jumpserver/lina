@@ -14,7 +14,13 @@
         >
           {{ t('AgentSessionActions') }}
         </el-button>
-        <el-button icon="refresh" :loading="loading" @click="load()">{{ t('Refresh') }}</el-button>
+        <el-button
+          v-if="activeMenu !== 'AgentActions'"
+          icon="refresh"
+          :loading="loading"
+          @click="load()"
+          >{{ t('Refresh') }}</el-button
+        >
       </template>
       <el-alert v-if="error" :title="error" type="error" :closable="false" />
       <el-skeleton v-if="loading && !item" :rows="8" animated />
@@ -150,12 +156,13 @@ const detailItems = computed(() => {
   })
   return [
     { key: 'ID', value: data.id },
-    { key: t('Status'), value: data.status },
-    { key: t('Operation'), value: data.kind, has: !!data.kind },
+    { key: t('Status'), value: data.status_display || data.status },
+    { key: t('Operation'), value: data.kind_display || data.kind, has: !!data.kind },
     { key: t('User'), value: data.user_display || data.user_id },
     { key: t('DateCreated'), value: date(data.date_created) },
-    { key: t('Asset'), value: data.asset_id },
-    { key: t('Account'), value: data.account },
+    { key: t('AssetName'), value: data.asset_name || '-' },
+    { key: t('Address'), value: data.asset_address },
+    { key: t('Account'), value: data.account_name || '-' },
     { key: t('Protocol'), value: data.protocol },
     { key: t('MCPClientID'), value: data.client_id },
     ...(data.session_id

@@ -1,5 +1,9 @@
 <template>
-  <TabPage v-model:active-menu="config.activeMenu" :submenu="config.submenu">
+  <TabPage
+    v-model:active-menu="config.activeMenu"
+    :submenu="config.submenu"
+    :help-tip="roleHelpMessage"
+  >
     <template #title>
       <div>
         {{ Title }}
@@ -24,25 +28,26 @@ export default {
           {
             title: this.$t('SystemRole'),
             name: 'SysRoleList',
-            icon: 'fa-solid fa-globe',
             hidden: () => !this.$hasPerm('rbac.view_systemrole'),
-            component: () => import('@/views/users/Role/RoleList/SysRoleList.vue'),
-            helpTip: this.$t('SystemRoleHelpMsg')
+            component: () => import('@/views/users/Role/RoleList/SysRoleList.vue')
           },
           {
             title: this.$t('OrgRole'),
             name: 'OrgRoleList',
-            icon: 'fa-solid fa-sitemap',
             hidden: () =>
               !this.$store.getters.hasValidLicense || !this.$hasPerm('rbac.view_orgrole'),
-            component: () => import('@/views/users/Role/RoleList/OrgRoleList.vue'),
-            helpTip: this.$t('OrgRoleHelpMsg')
+            component: () => import('@/views/users/Role/RoleList/OrgRoleList.vue')
           }
         ]
       }
     }
   },
   computed: {
+    roleHelpMessage() {
+      return this.$t(
+        this.config.activeMenu === 'OrgRoleList' ? 'OrgRoleHelpMsg' : 'SystemRoleHelpMsg'
+      )
+    },
     Title() {
       return this.$t('RoleList')
     }
