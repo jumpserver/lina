@@ -17,8 +17,45 @@ async function loadComponent(name, imports = {}) {
 const picker = await loadComponent('PlatformIconSelect', { AvatarUploadField: {} })
 const form = await loadComponent('PlatformCreateUpdate', {
   GenericCreateUpdatePage: {},
-  platformFieldsMeta: () => ({})
+  platformFieldsMeta: () => ({}),
+  updateAutomationParams: () => {}
 })
+
+for (const [name, category, type, icon] of [
+  ['macOS', 'host', 'unix', 'macos'],
+  ['BSD', 'host', 'unix', 'bsd'],
+  ['Gateway', 'host', 'linux', 'gateway'],
+  ['Vmware-vSphere', 'cloud', 'private', 'vmware']
+]) {
+  test(`drawer clone of ${name} preserves its effective icon on submit`, async () => {
+    let payload
+    const vm = {
+      $attrs: {},
+      $context: { get: (key) => (key === 'action' ? 'clone' : undefined) },
+      $t: (key) => key,
+      fieldsMeta: { icon: { el: {} } },
+      method: 'post',
+      iUrl: '/platforms/?clone_from=1',
+      $axios: { post: async (url, values) => (payload = values) }
+    }
+    const formState = form.data.call(vm)
+    const value = formState.afterGetFormValue({
+      name,
+      category: { value: category },
+      type: { value: type },
+      icon: '',
+      resolved_icon: icon,
+      default_icon_url: `/static/${icon}.png`,
+      icon_url: `/static/${icon}.png`,
+      protocols: [{ name: 'ssh', port: 22 }]
+    })
+    assert.equal(value.icon, icon)
+    assert.equal(vm.fieldsMeta.icon.el.defaultIconUrl, '')
+    await formState.performSubmit.call(vm, value)
+    assert.equal(payload.icon, icon)
+    assert.equal(payload.icon_upload, null)
+  })
+}
 
 test('canceling an upload restores the previous builtin or stored image', () => {
   for (const previous of ['', 'ubuntu', '/media/img/platform-icons/previous.png']) {
