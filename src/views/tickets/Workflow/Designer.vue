@@ -193,7 +193,7 @@
               <section class="config-section">
                 <el-form-item :label="$t('WFNodeName')">
                   <el-input
-                    :model-value="nodeName(selected)"
+                    :model-value="selected.name ? nodeName(selected) : ''"
                     @update:model-value="selected.name = $event"
                     maxlength="128"
                     :placeholder="$t(nodeLabels[selected.type])"
