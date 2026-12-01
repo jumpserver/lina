@@ -1,4 +1,13 @@
 {
+  "PlatformIconChange": "更換圖示",
+  "PlatformIconBuiltin": "內建圖示",
+  "PlatformIconUpload": "上傳圖片",
+  "PlatformIconCustom": "自訂圖示",
+  "PlatformIconReset": "恢復預設",
+  "PlatformIconUploadHelp": "支援 PNG、JPEG、WebP，不超過 1MB、400 萬像素。",
+  "PlatformIcon": "圖示",
+  "PlatformIconDefault": "使用預設圖示",
+  "PlatformIconHelp": "資產統一使用所屬平台的圖示。",
   "AppNotificationEventCode": "事件代碼",
   "ApplicationActivityLogs": "活動日誌",
   "ApplicationActivityDetail": "活動詳情",

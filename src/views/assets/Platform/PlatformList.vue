@@ -41,12 +41,24 @@ export default {
       },
       tableConfig: {
         url: '/api/v1/assets/platforms/',
-        columnsExclude: ['automation'],
+        columnsExclude: [
+          'automation',
+          'icon_url',
+          'resolved_icon',
+          'default_icon_url',
+          'icon_file',
+          'icon_upload'
+        ],
         columnsShow: {
           min: ['name', 'actions'],
           default: ['name', 'assets_amount', 'category', 'type', 'actions']
         },
         columnsMeta: {
+          name: {
+            formatterArgs: {
+              getIcon: ({ row }) => row.icon_url
+            }
+          },
           assets_amount: {
             width: '160px',
             formatter: AmountFormatter,

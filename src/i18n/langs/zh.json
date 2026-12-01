@@ -1,4 +1,13 @@
 {
+  "PlatformIconChange": "更换图标",
+  "PlatformIconBuiltin": "内置图标",
+  "PlatformIconUpload": "上传图片",
+  "PlatformIconCustom": "自定义图标",
+  "PlatformIconReset": "恢复默认",
+  "PlatformIconUploadHelp": "支持 PNG、JPEG、WebP，不超过 1MB、400 万像素。",
+  "PlatformIcon": "图标",
+  "PlatformIconDefault": "使用默认图标",
+  "PlatformIconHelp": "资产统一使用所属平台的图标。",
   "ApplicationActivityLogs": "活动日志",
   "ApplicationActivityDetail": "活动详情",
   "ApplicationActivityType": "活动类型",

@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div :class="{ 'has-icon': icon }">
     <img v-if="icon" :src="icon" alt="icon" class="icon" />
     <el-link
       :class="{ clicked: linkClicked }"
@@ -209,8 +209,20 @@ export default {
 }
 
 .icon {
-  width: 28px;
-  height: 28px;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.has-icon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  .detail {
+    min-width: 0;
+  }
 }
 
 :deep(.go-back) {

@@ -16,7 +16,11 @@
         @click="handleClick(action)"
         @command="handleDropdownCallback"
       >
-        <span v-if="action.split" :style="{ cursor: action.disabled ? 'not-allowed' : 'pointer' }">
+        <span
+          v-if="action.split"
+          class="action-label"
+          :style="{ cursor: action.disabled ? 'not-allowed' : 'pointer' }"
+        >
           {{ action.title }}
         </span>
         <el-button
@@ -27,7 +31,7 @@
           class="more-action"
         >
           <Icon v-if="action.icon" :icon="action.icon" class="pre-icon" />
-          <span v-if="action.title">
+          <span v-if="action.title" class="action-label">
             {{ action.title }}<el-icon class="el-icon--right"><arrow-down /></el-icon>
           </span>
         </el-button>
@@ -93,7 +97,7 @@
         <el-tooltip :content="action.tip" :disabled="!action.tip" :show-after="500" placement="top">
           <div class="action-content">
             <Icon v-if="action.icon" :icon="action.icon" class="pre-icon" />
-            <span v-if="action.title">
+            <span v-if="action.title" class="action-label">
               {{ action.title }}
             </span>
           </div>
@@ -287,6 +291,12 @@ export default {
     line-height: 1;
   }
 
+  .action-label {
+    display: inline-flex;
+    align-items: center;
+    line-height: 1;
+  }
+
   .dropdown-item__help {
     display: inline-flex;
     align-items: center;
@@ -326,6 +336,10 @@ export default {
     padding: 8px 12px;
     font-size: 12px;
     line-height: 1.3;
+  }
+
+  :deep(.action-item.el-button.actionCreate) {
+    padding-right: 16px;
   }
 
   :deep(.action-item.el-dropdown > .el-button.more-action),

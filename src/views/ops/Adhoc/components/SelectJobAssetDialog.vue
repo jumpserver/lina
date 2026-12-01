@@ -150,7 +150,7 @@ export default {
       this.dialogVisible = false
     },
     getPlatformLogo(platform) {
-      return loadPlatformIcon(platform.name, platform.type.value)
+      return loadPlatformIcon(platform.name, platform.type.value, platform.icon_url)
     },
     onCheckboxChange(value) {
       this.selectAssets = value
