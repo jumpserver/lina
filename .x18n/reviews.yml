@@ -211,14 +211,17 @@ sources:
   AgentActions:
     fr: 1e5f03f57b6015
     pt_br: 1e5f03f57b6015
+    ru: 1e5f03f57b6015
     vi: 1e5f03f57b6015
   AgentApproval:
     fr: 1bf173ed5152b4
     pt_br: 1bf173ed5152b4
+    ru: 1bf173ed5152b4
     vi: 1bf173ed5152b4
   AgentAuditDetail:
     fr: 1348badf871f16
     pt_br: 1348badf871f16
+    ru: 1348badf871f16
     vi: 1348badf871f16
   AgentDeliveryEnvironment:
     fr: 14ef05a9023f89
@@ -247,6 +250,7 @@ sources:
   AgentEvents:
     fr: 89d7caf504ff6
     pt_br: 89d7caf504ff6
+    ru: 89d7caf504ff6
     vi: 89d7caf504ff6
   AgentInstallStep:
     fr: 8f213ffd34547
@@ -261,6 +265,7 @@ sources:
   AgentMoreEvents:
     fr: afa9cf05455cb
     pt_br: afa9cf05455cb
+    ru: afa9cf05455cb
     vi: afa9cf05455cb
   AgentOffline:
     fr: 12e4119a835f5a
@@ -289,18 +294,22 @@ sources:
   AgentRequest:
     fr: 18e8fb08e1f57f
     pt_br: 18e8fb08e1f57f
+    ru: 18e8fb08e1f57f
     vi: 18e8fb08e1f57f
   AgentSessionActions:
     fr: 110cf05c305f51
     pt_br: 110cf05c305f51
+    ru: 110cf05c305f51
     vi: 110cf05c305f51
   AgentSessions:
     fr: 148f86f3bca088
     pt_br: 148f86f3bca088
+    ru: 148f86f3bca088
     vi: 148f86f3bca088
   AgentTerminalSession:
     fr: 1593d3ee23ffb6
     pt_br: 1593d3ee23ffb6
+    ru: 1593d3ee23ffb6
     vi: 1593d3ee23ffb6
   AgentVerifyStep:
     fr: eb5a67536cd75
@@ -973,6 +982,7 @@ sources:
   Attachments:
     fr: 1f77e204cb9d72
     pt_br: 1f77e204cb9d72
+    ru: 1f77e204cb9d72
     vi: 1f77e204cb9d72
   AuditReportOverviewHelp:
     pt_br: 2e25fc18a5f41
@@ -980,6 +990,8 @@ sources:
     pt_br: 5e1f4e92ac446
   Audits:
     vi: 10e5c424584dbc
+  AuthSecurity:
+    ru: 9943914d17008
   AuthorizationPolicy:
     fr: ac008e4506e88
     pt_br: ac008e4506e88
@@ -1019,6 +1031,7 @@ sources:
     vi: 54f2e3910d34c
   BlockedIPS:
     pt_br: 67653e20ecf
+    ru: 67653e20ecf
   BlockingInstances:
     fr: 77b525b8e9428
     pt_br: 77b525b8e9428
@@ -1093,6 +1106,7 @@ sources:
   ChatAIConfiguration:
     fr: 4932881c5045a
     pt_br: 4932881c5045a
+    ru: 4932881c5045a
     vi: 4932881c5045a
   ChatAIFailureResourceTickets:
     pt_br: 1ebf9496d2772d
@@ -1305,6 +1319,7 @@ sources:
   CommandRecords:
     fr: 1ed989132a3f5f
     pt_br: 1ed989132a3f5f
+    ru: 1ed989132a3f5f
     vi: 1ed989132a3f5f
   CommandRejectedByACL:
     fr: 14f3f61e0f828a
@@ -1611,6 +1626,10 @@ sources:
   Diff:
     pt_br: 1cf2587764fb91
     vi: 1cf2587764fb91
+  DingTalk:
+    ru: 1ca010097d76c6
+  DingTalkOAuth:
+    ru: c1ec64131004f
   DisableCredentialClientConfirm:
     fr: 78d707bdfd006
     pt_br: 78d707bdfd006
@@ -2051,98 +2070,124 @@ sources:
   MCPAccessDocumentation:
     fr: 79eb2fbfd3651
     pt_br: 79eb2fbfd3651
+    ru: 79eb2fbfd3651
     vi: 79eb2fbfd3651
   MCPAgentSetupBoundary:
     fr: bc100e7ab9470
     pt_br: bc100e7ab9470
+    ru: bc100e7ab9470
     vi: bc100e7ab9470
   MCPAgentSetupHelp:
     fr: 1c2d9183e3618c
     pt_br: 1c2d9183e3618c
+    ru: 1c2d9183e3618c
     vi: 1c2d9183e3618c
   MCPAgentSetupInstructions:
     fr: 1b85d5f1df9040
     pt_br: 1b85d5f1df9040
+    ru: 1b85d5f1df9040
     vi: 1b85d5f1df9040
   MCPAgentSetupPrompt:
     fr: b50f33eae24e5
     pt_br: b50f33eae24e5
+    ru: b50f33eae24e5
     vi: b50f33eae24e5
   MCPAuthorizationActive:
     fr: 3e90f8f5d1808
     pt_br: 3e90f8f5d1808
+    ru: 3e90f8f5d1808
     vi: 3e90f8f5d1808
   MCPAuthorizationExpired:
     fr: 4b22b7be86219
     pt_br: 4b22b7be86219
+    ru: 4b22b7be86219
     vi: 4b22b7be86219
   MCPBrowserAuthorization:
     fr: 12340e920c47e3
     pt_br: 12340e920c47e3
+    ru: 12340e920c47e3
     vi: 12340e920c47e3
   MCPCodexCheckConnection:
     fr: 125eacd5adac1f
     pt_br: 125eacd5adac1f
+    ru: 125eacd5adac1f
     vi: 125eacd5adac1f
   MCPConnectionAuthorizationHelp:
     fr: 105d933817769d
     pt_br: 105d933817769d
+    ru: 105d933817769d
     vi: 105d933817769d
   MCPConnectionConfig:
     fr: f9b93d826a764
     pt_br: f9b93d826a764
+    ru: f9b93d826a764
     vi: f9b93d826a764
   MCPConnectionGuide:
     fr: 105650cff4d752
     pt_br: 105650cff4d752
+    ru: 105650cff4d752
     vi: 105650cff4d752
   MCPConnectionVerificationHelp:
     fr: 1862fb7f909464
     pt_br: 1862fb7f909464
+    ru: 1862fb7f909464
     vi: 1862fb7f909464
   MCPCopyForAgent:
     fr: 1bbcc9d3fcef58
     pt_br: 1bbcc9d3fcef58
+    ru: 1bbcc9d3fcef58
     vi: 1bbcc9d3fcef58
   MCPOneSentenceSetup:
     fr: ffdc5c7212f9f
     pt_br: ffdc5c7212f9f
+    ru: ffdc5c7212f9f
     vi: ffdc5c7212f9f
   MCPPublicURLHelp:
+    pt_br: 1aeb0c82abf474
+    ru: 1aeb0c82abf474
     zh: 1aeb0c82abf474
   MCPPublicURLMissingHelp:
+    ru: 1cf604f1861a04
     zh: 1cf604f1861a04
   MCPRunCLICommands:
     fr: 1b423b3904357d
     pt_br: 1b423b3904357d
+    ru: 1b423b3904357d
     vi: 1b423b3904357d
   MCPUserClientHelp:
     fr: 158cb64a0bafa8
     pt_br: 158cb64a0bafa8
+    ru: 158cb64a0bafa8
     vi: 158cb64a0bafa8
   MCPUserConnectionHelp:
     fr: 1ca6558251ea97
     pt_br: 1ca6558251ea97
+    ru: 1ca6558251ea97
     vi: 1ca6558251ea97
   MCPUserRegistrationRequired:
     fr: 1f98ef5c67c49
     pt_br: 1f98ef5c67c49
+    ru: 1f98ef5c67c49
     vi: 1f98ef5c67c49
   MCPUserRevokeConfirm:
     fr: 10fc142e0946ee
     pt_br: 10fc142e0946ee
+    ru: 10fc142e0946ee
     vi: 10fc142e0946ee
   MCPUserRevokeSuccess:
     fr: c62593f77397c
     pt_br: c62593f77397c
+    ru: c62593f77397c
     vi: c62593f77397c
   MCPUserUnavailable:
     fr: a4a4fbb248828
     pt_br: a4a4fbb248828
+    ru: a4a4fbb248828
     vi: a4a4fbb248828
   MCPVerifyConnection:
     fr: efa06b2e19235
     pt_br: efa06b2e19235
+    ru: efa06b2e19235
     vi: efa06b2e19235
   ManageAuthorizedAccounts:
     fr: 103cc3cebbe24
@@ -2182,6 +2227,7 @@ sources:
   MyMCPClients:
     fr: 1953f23677c321
     pt_br: 1953f23677c321
+    ru: 1953f23677c321
     vi: 1953f23677c321
   MyTickets:
     pt_br: 1018dd22e6921d
@@ -2286,115 +2332,143 @@ sources:
   OverviewAccessibleOrgs:
     fr: 1a8ab5efcf4080
     pt_br: 1a8ab5efcf4080
+    ru: 1a8ab5efcf4080
     vi: 1a8ab5efcf4080
   OverviewAccountSecurity:
     fr: 1b10339b146060
     pt_br: 1b10339b146060
+    ru: 1b10339b146060
     vi: 1b10339b146060
   OverviewAccountSessions:
     fr: 130fad0c7d1bad
     pt_br: 130fad0c7d1bad
+    ru: 130fad0c7d1bad
     vi: 130fad0c7d1bad
   OverviewActiveAccessKeys:
     fr: 1083abece806e
     pt_br: 1083abece806e
+    ru: 1083abece806e
     vi: 1083abece806e
   OverviewActivePasskeys:
     fr: 10780c050f4fa8
     pt_br: 10780c050f4fa8
+    ru: 10780c050f4fa8
     vi: 10780c050f4fa8
   OverviewActiveSSHKeys:
     fr: 10feacb45a3f32
     pt_br: 10feacb45a3f32
+    ru: 10feacb45a3f32
     vi: 10feacb45a3f32
   OverviewConnectionTokenRule:
     fr: 3f95f017b9735
     pt_br: 3f95f017b9735
+    ru: 3f95f017b9735
     vi: 3f95f017b9735
   OverviewCurrentOrg:
     fr: 552894a38f1d5
     pt_br: 552894a38f1d5
+    ru: 552894a38f1d5
     vi: 552894a38f1d5
     zh: 552894a38f1d5
   OverviewDataUnavailable:
     fr: 139bf9c36e608a
     pt_br: 139bf9c36e608a
+    ru: 139bf9c36e608a
     vi: 139bf9c36e608a
   OverviewLoadFailed:
     fr: c0a7054be270b
     pt_br: c0a7054be270b
+    ru: c0a7054be270b
     vi: c0a7054be270b
   OverviewLoginBreakdown:
     fr: "7802885e81661"
     pt_br: "7802885e81661"
+    ru: "7802885e81661"
     vi: "7802885e81661"
   OverviewMFA:
     fr: eacde75c55d26
     pt_br: eacde75c55d26
+    ru: eacde75c55d26
     vi: eacde75c55d26
   OverviewMFADisabled:
     fr: 1ffc497678d635
     pt_br: 1ffc497678d635
+    ru: 1ffc497678d635
     vi: 1ffc497678d635
   OverviewMFAEnabled:
     fr: 108e41aeb7d690
     pt_br: 108e41aeb7d690
+    ru: 108e41aeb7d690
     vi: 108e41aeb7d690
   OverviewMFASetup:
     fr: 44016f5a18c98
     pt_br: 44016f5a18c98
+    ru: 44016f5a18c98
     vi: 44016f5a18c98
   OverviewNextExpiry:
     fr: 506856a369458
     pt_br: 506856a369458
+    ru: 506856a369458
     vi: 506856a369458
   OverviewOAuth2Token:
     fr: 1106d799ff6332
     pt_br: 1106d799ff6332
+    ru: 1106d799ff6332
     vi: 1106d799ff6332
   OverviewOnlineAssetSessions:
     fr: 398890d606cf1
     pt_br: 398890d606cf1
+    ru: 398890d606cf1
     vi: 398890d606cf1
   OverviewPlatformCredentials:
     fr: 1b5efd80ef29ca
     pt_br: 1b5efd80ef29ca
+    ru: 1b5efd80ef29ca
     vi: 1b5efd80ef29ca
   OverviewReusableConnectionToken:
     fr: 170a74ee0b238b
     pt_br: 170a74ee0b238b
+    ru: 170a74ee0b238b
     vi: 170a74ee0b238b
   OverviewReuseDisabled:
     fr: 4a0080d5fde5a
     pt_br: 4a0080d5fde5a
+    ru: 4a0080d5fde5a
     vi: 4a0080d5fde5a
   OverviewReuseDisabledDetail:
     fr: 17f53b159c23b7
     pt_br: 17f53b159c23b7
+    ru: 17f53b159c23b7
     vi: 17f53b159c23b7
   OverviewSSHKey:
     fr: 1ce0a3a36e02dc
     pt_br: 1ce0a3a36e02dc
+    ru: 1ce0a3a36e02dc
     vi: 1ce0a3a36e02dc
   OverviewTemporaryPassword:
     fr: e9ee1cc7d2b87
     pt_br: e9ee1cc7d2b87
+    ru: e9ee1cc7d2b87
     vi: e9ee1cc7d2b87
   OverviewUnusedKeyRule:
     fr: 157d3ab148ca91
     pt_br: 157d3ab148ca91
+    ru: 157d3ab148ca91
     vi: 157d3ab148ca91
   OverviewUnusedKeyWarning:
     fr: 1b52c76459c11a
     pt_br: 1b52c76459c11a
+    ru: 1b52c76459c11a
     vi: 1b52c76459c11a
   OverviewValidAccessTokens:
     fr: 938f7306587db
     pt_br: 938f7306587db
+    ru: 938f7306587db
     vi: 938f7306587db
   OverviewValidTempPasswords:
     fr: 166d0af3df5802
     pt_br: 166d0af3df5802
+    ru: 166d0af3df5802
     vi: 166d0af3df5802
   Package:
     pt_br: 523be252fb799
@@ -2481,6 +2555,7 @@ sources:
     vi: 128599cda2d3d5
   PasswordSecurity:
     pt_br: 1c3d2cbb583e80
+    ru: 1c3d2cbb583e80
   Paste text character limit:
     pt_br: 17ba84251df794
     vi: 17ba84251df794
@@ -2742,6 +2817,7 @@ sources:
   PrivateToken:
     fr: d9eba258894c7
     pt_br: d9eba258894c7
+    ru: d9eba258894c7
     vi: d9eba258894c7
   PrototypeDataNotice:
     fr: 1ef8d3cfd63854
@@ -3265,7 +3341,12 @@ sources:
   SessionRecords:
     fr: 1de1ae44051701
     pt_br: 1de1ae44051701
+    ru: 1de1ae44051701
     vi: 1de1ae44051701
+  SessionSecurity:
+    ru: 14960ffc7a0cdc
+  SetDingTalk:
+    ru: 1c260e6fbbfc5e
   SkipCount:
     fr: d662470b87c08
     pt_br: d662470b87c08
@@ -3452,7 +3533,10 @@ sources:
   TerminalCommands:
     fr: d4c1fc4ccc6a9
     pt_br: d4c1fc4ccc6a9
+    ru: d4c1fc4ccc6a9
     vi: d4c1fc4ccc6a9
+  ThirdPartyMfaHelpText:
+    ru: c841c5ae074ea
   Ticket:
     vi: 19b72cba9935a9
   TicketAccountsLoadFailed:
@@ -3538,34 +3622,42 @@ sources:
   TicketAttachmentCountError:
     fr: 1cf3af74a5a44a
     pt_br: 1cf3af74a5a44a
+    ru: 1cf3af74a5a44a
     vi: 1cf3af74a5a44a
   TicketAttachmentDrop:
     fr: bf3dfa03864ec
     pt_br: bf3dfa03864ec
+    ru: bf3dfa03864ec
     vi: bf3dfa03864ec
   TicketAttachmentExpired:
     fr: 1b0fe7b41d1b86
     pt_br: 1b0fe7b41d1b86
+    ru: 1b0fe7b41d1b86
     vi: 1b0fe7b41d1b86
   TicketAttachmentExpires:
     fr: 1fc0850fd002d7
     pt_br: 1fc0850fd002d7
+    ru: 1fc0850fd002d7
     vi: 1fc0850fd002d7
   TicketAttachmentHelp:
     fr: 1c5a866b73ce9d
     pt_br: 1c5a866b73ce9d
+    ru: 1c5a866b73ce9d
     vi: 1c5a866b73ce9d
   TicketAttachmentRetention:
     fr: e4f252afe6bdc
     pt_br: e4f252afe6bdc
+    ru: e4f252afe6bdc
     vi: e4f252afe6bdc
   TicketAttachmentSizeError:
     fr: c74da0e39081f
     pt_br: c74da0e39081f
+    ru: c74da0e39081f
     vi: c74da0e39081f
   TicketAttachmentTypeError:
     fr: 7b6b40ff71d65
     pt_br: 7b6b40ff71d65
+    ru: 7b6b40ff71d65
     vi: 7b6b40ff71d65
   TicketAuthorizedUser:
     fr: 8c486e47a74a4
@@ -4385,70 +4477,87 @@ sources:
   UserCredentialAbsent:
     fr: 685c68ad7f794
     pt_br: 685c68ad7f794
+    ru: 685c68ad7f794
     vi: 685c68ad7f794
   UserCredentialCountAction:
     fr: 19f44f78b3eef0
     pt_br: 19f44f78b3eef0
+    ru: 19f44f78b3eef0
     vi: 19f44f78b3eef0
   UserCredentialEnabled:
     fr: 108e41aeb7d690
     pt_br: 108e41aeb7d690
+    ru: 108e41aeb7d690
     vi: 108e41aeb7d690
   UserCredentialEnabledStatus:
     fr: 10e7a3b3b1a7a3
     pt_br: 10e7a3b3b1a7a3
+    ru: 10e7a3b3b1a7a3
     vi: 10e7a3b3b1a7a3
   UserCredentialExists:
     fr: 14a9042644b02c
     pt_br: 14a9042644b02c
+    ru: 14a9042644b02c
     vi: 14a9042644b02c
   UserCredentialLastUsed:
     fr: 2a1b7452ee592
     pt_br: 2a1b7452ee592
+    ru: 2a1b7452ee592
     vi: 2a1b7452ee592
   UserCredentialListLoadFailed:
     fr: 117ee5666e8ace
     pt_br: 117ee5666e8ace
+    ru: 117ee5666e8ace
     vi: 117ee5666e8ace
   UserCredentialLoadFailed:
     fr: 74830186b01b6
     pt_br: 74830186b01b6
+    ru: 74830186b01b6
     vi: 74830186b01b6
   UserCredentialNameOrIdentifier:
     fr: 1b92aa21b59f2c
     pt_br: 1b92aa21b59f2c
+    ru: 1b92aa21b59f2c
     vi: 1b92aa21b59f2c
   UserCredentialNoDetails:
     fr: 1cfab49074abb5
     pt_br: 1cfab49074abb5
+    ru: 1cfab49074abb5
     vi: 1cfab49074abb5
   UserCredentialNoMatches:
     fr: 1077bffe6aec0b
     pt_br: 1077bffe6aec0b
+    ru: 1077bffe6aec0b
     vi: 1077bffe6aec0b
   UserCredentialNoUsageRecord:
     fr: 1a463855f42ab6
     pt_br: 1a463855f42ab6
+    ru: 1a463855f42ab6
     vi: 1a463855f42ab6
   UserCredentialNoUsers:
     fr: 16aebcabaab5b
     pt_br: 16aebcabaab5b
+    ru: 16aebcabaab5b
     vi: 16aebcabaab5b
   UserCredentialPresenceAction:
     fr: ace13f147d549
     pt_br: ace13f147d549
+    ru: ace13f147d549
     vi: ace13f147d549
   UserCredentialPresent:
     fr: 1deeec8814828a
     pt_br: 1deeec8814828a
+    ru: 1deeec8814828a
     vi: 1deeec8814828a
   UserCredentialUserStatus:
     fr: 1e1c94c2ab2c8c
     pt_br: 1e1c94c2ab2c8c
+    ru: 1e1c94c2ab2c8c
     vi: 1e1c94c2ab2c8c
   UserCredentials:
     fr: f58ffbbb82166
     pt_br: f58ffbbb82166
+    ru: f58ffbbb82166
     vi: f58ffbbb82166
   ValidityPeriod:
     pt_br: a14c8af28aef9
@@ -4553,6 +4662,7 @@ sources:
   WFAssetLoginRule:
     fr: c8a192f3b41e
     pt_br: c8a192f3b41e
+    ru: c8a192f3b41e
     vi: c8a192f3b41e
   WFAssetOwnerHelp:
     pt_br: 1f24bb3184ab00
@@ -4593,6 +4703,7 @@ sources:
   WFChangeLinkedRule:
     fr: e76651a30fe95
     pt_br: e76651a30fe95
+    ru: e76651a30fe95
     vi: e76651a30fe95
   WFChooseMember:
     fr: 1b25f750ea9375
@@ -4601,6 +4712,7 @@ sources:
   WFCombinedReference:
     fr: 1badd6c3053ee3
     pt_br: 1badd6c3053ee3
+    ru: 1badd6c3053ee3
     vi: 1badd6c3053ee3
   WFCompleted:
     pt_br: 9d6be5636e071
@@ -4736,10 +4848,12 @@ sources:
   WFHowToHandle:
     fr: 1e9d8e2403a9b
     pt_br: 1e9d8e2403a9b
+    ru: 1e9d8e2403a9b
     vi: 1e9d8e2403a9b
   WFKeepApprovalHistory:
     fr: 2b6b0c9b712f4
     pt_br: 2b6b0c9b712f4
+    ru: 2b6b0c9b712f4
     vi: 2b6b0c9b712f4
   WFLoadMoreMembers:
     fr: 1552f149453707
@@ -4789,6 +4903,7 @@ sources:
   WFNoVisibleReferences:
     fr: 8715322c0bebf
     pt_br: 8715322c0bebf
+    ru: 8715322c0bebf
     vi: 8715322c0bebf
   WFNodeCompleted:
     pt_br: 260a25b56e16
@@ -4884,6 +4999,7 @@ sources:
   WFReferences:
     fr: 1bad499d5f8a87
     pt_br: 1bad499d5f8a87
+    ru: 1bad499d5f8a87
     vi: 1bad499d5f8a87
   WFRemoveBlocked:
     pt_br: 6bb741ab9c561
