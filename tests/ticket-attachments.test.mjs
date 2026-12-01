@@ -71,9 +71,11 @@ test('uploader supports paste, remove and whole-selection rejection without muta
   const draft = [file()]
   const emitted = []
   const errors = []
+  const cleared = []
   const vm = {
     ...upload.data(),
     modelValue: draft,
+    clearServerFieldError: (name) => cleared.push(name),
     disabled: false,
     $t: (key) => key,
     $emit: (...args) => emitted.push(args),
@@ -90,13 +92,16 @@ test('uploader supports paste, remove and whole-selection rejection without muta
   })
   assert.equal(prevented, true)
   assert.deepEqual(emitted[0], ['update:modelValue', [draft[0], pasted]])
+  assert.deepEqual(cleared, ['attachments'])
   assert.equal(draft.length, 1)
   emitted.length = 0
   vm.addFiles([file('bad.svg')])
   assert.deepEqual(errors, ['TicketAttachmentTypeError'])
   assert.equal(emitted.length, 0)
+  assert.deepEqual(cleared, ['attachments'])
   vm.remove(0)
   assert.deepEqual(emitted[0], ['update:modelValue', []])
+  assert.deepEqual(cleared, ['attachments', 'attachments'])
   emitted.length = 0
   vm.disabled = true
   vm.addFiles([file()])

@@ -4,6 +4,7 @@
     <el-alert
       v-if="!canConnect"
       :title="$t('MCPUserUnavailable')"
+      :description="!publicURL ? $t('MCPPublicURLMissingHelp') : ''"
       type="info"
       :closable="false"
       show-icon
@@ -28,7 +29,7 @@
       {{ $t('MCPSelfSignedCertificateHelp') }}
     </p>
     <template v-if="publicURL">
-      <h5 class="client-title">{{ $t('MCPOneSentenceSetup') }}</h5>
+      <h3 class="guide-section-title">{{ $t('MCPOneSentenceSetup') }}</h3>
       <p class="guide-description">{{ $t('MCPAgentSetupHelp') }}</p>
       <div class="connection-config agent-setup">
         <div class="config-toolbar">
@@ -41,7 +42,7 @@
       </div>
       <p class="guide-description">{{ $t('MCPAgentSetupBoundary') }}</p>
     </template>
-    <h5 class="client-title">Codex</h5>
+    <h3 class="guide-section-title">Codex</h3>
     <div v-if="publicURL" class="connection-config">
       <div class="config-toolbar">
         <span>{{ $t('MCPConnectionConfig') }}</span>
@@ -57,7 +58,7 @@
       <li>{{ $t('MCPCodexCheckConnection') }}</li>
     </ol>
     <div class="connection-verification">
-      <h5>{{ $t('MCPVerifyConnection') }}</h5>
+      <h3 class="guide-section-title">{{ $t('MCPVerifyConnection') }}</h3>
       <p>{{ $t('MCPConnectionVerificationHelp') }}</p>
       <p>{{ $t('MCPConnectionAuthorizationHelp') }}</p>
     </div>
@@ -108,6 +109,11 @@ export default {
   margin-bottom: 20px;
 }
 
+.mcp-connection-guide :deep(.ibox-title h5) {
+  font-size: 18px;
+  font-weight: 600;
+}
+
 .guide-description {
   margin: 0 0 16px;
   color: var(--el-text-color-secondary);
@@ -117,8 +123,12 @@ export default {
   margin-bottom: 16px;
 }
 
-.client-title {
+.guide-section-title {
   margin: 0 0 12px;
+  color: var(--el-text-color-primary);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
 }
 
 .connection-url {
@@ -173,7 +183,7 @@ export default {
   line-height: 1.8;
 }
 
-.connection-verification h5 {
+.connection-verification .guide-section-title {
   margin: 0 0 8px;
 }
 

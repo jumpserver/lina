@@ -1,8 +1,11 @@
 import { jsCookie as Cookies } from '@/utils/storage'
 
+const sidebarOpened = Cookies.get('sidebarStatus') ? !!+Cookies.get('sidebarStatus') : true
+
 const state = {
   sidebar: {
-    opened: Cookies.get('sidebarStatus') ? !!+Cookies.get('sidebarStatus') : true,
+    opened: sidebarOpened,
+    desktopOpened: sidebarOpened,
     withoutAnimation: false
   },
   // 默认需要展开的菜单
@@ -15,18 +18,29 @@ const mutations = {
   TOGGLE_SIDEBAR: (state) => {
     state.sidebar.opened = !state.sidebar.opened
     state.sidebar.withoutAnimation = false
-    if (state.sidebar.opened) {
-      Cookies.set('sidebarStatus', 1)
-    } else {
-      Cookies.set('sidebarStatus', 0)
+    if (state.device === 'desktop') {
+      state.sidebar.desktopOpened = state.sidebar.opened
+      Cookies.set('sidebarStatus', state.sidebar.opened ? 1 : 0)
     }
   },
   CLOSE_SIDEBAR: (state, withoutAnimation) => {
-    Cookies.set('sidebarStatus', 0)
     state.sidebar.opened = false
     state.sidebar.withoutAnimation = withoutAnimation
+    if (state.device === 'desktop') {
+      state.sidebar.desktopOpened = false
+      Cookies.set('sidebarStatus', 0)
+    }
   },
   TOGGLE_DEVICE: (state, device) => {
+    if (state.device === device) return
+    if (device === 'mobile') {
+      // Narrow-screen navigation is temporary; preserve the desktop preference.
+      state.sidebar.desktopOpened = state.sidebar.opened
+      state.sidebar.opened = false
+    } else {
+      state.sidebar.opened = state.sidebar.desktopOpened
+    }
+    state.sidebar.withoutAnimation = true
     state.device = device
   },
   SET_INIT: (state, value) => {

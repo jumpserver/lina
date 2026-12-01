@@ -3,12 +3,14 @@
     v-bind="$attrs"
     :class="{ 'has-tab-navigation': tabIndices.length > 1 }"
     :title="title"
+    :content-centered="isContentCentered"
     class="tab-page"
   >
     <div :class="{ 'has-tab-navigation': tabIndices.length > 1 }" class="tab-page-wrapper">
       <div v-if="tabIndices.length > 1 || $slots.headingRightSide" class="tab-page-submenu">
         <el-tabs
           v-if="tabIndices.length > 1"
+          ref="tabs"
           v-model="iActiveMenu"
           class="page-submenu"
           @tab-click="handleTabClick"
@@ -108,6 +110,10 @@ export default {
       type: String,
       required: true
     },
+    contentCentered: {
+      type: Boolean,
+      default: false
+    },
     helpMessage: {
       type: String,
       default: ''
@@ -132,6 +138,10 @@ export default {
       type: Boolean,
       default: false
     },
+    keepActiveTabVisible: {
+      type: Boolean,
+      default: false
+    },
     clearQueryKeysOnTabChange: {
       type: Array,
       default: () => []
@@ -145,10 +155,16 @@ export default {
       toSentenceCase: toSentenceCase,
       activeTab: this.activeMenu,
       navigationActive: true,
-      ownerPath: this.$route.path
+      ownerPath: this.$route.path,
+      tabVisibilityObserver: null,
+      tabVisibilityFrame: null
     }
   },
   computed: {
+    isContentCentered() {
+      const activeTab = this.tabIndices.find((item) => item.name === this.iActiveMenu)
+      return activeTab?.contentCentered ?? this.contentCentered
+    },
     iHelpMessage() {
       return this.helpMessage || this.helpTip
     },
@@ -223,6 +239,11 @@ export default {
     },
     iActiveMenu(newValue) {
       this.syncTabToRoute(newValue)
+      this.scheduleActiveTabVisibility()
+    },
+    keepActiveTabVisible() {
+      this.stopObservingTabVisibility()
+      this.observeTabVisibility()
     },
     iHelpMessage() {
       this.helpAlertVisible = true
@@ -232,14 +253,57 @@ export default {
     this.syncActiveTab()
     this.loading = false
   },
+  mounted() {
+    this.observeTabVisibility()
+  },
   activated() {
     this.navigationActive = true
     this.syncActiveTab()
+    this.observeTabVisibility()
   },
   deactivated() {
     this.navigationActive = false
+    this.stopObservingTabVisibility()
+  },
+  beforeUnmount() {
+    this.stopObservingTabVisibility()
   },
   methods: {
+    observeTabVisibility() {
+      if (!this.keepActiveTabVisible || !this.navigationActive || this.tabVisibilityObserver) {
+        return
+      }
+      const tabs = this.$refs.tabs
+      if (!tabs) return
+      this.tabVisibilityObserver = new ResizeObserver(this.scheduleActiveTabVisibility)
+      this.tabVisibilityObserver.observe(tabs.$el)
+      const list = tabs.tabNavRef?.tabListRef
+      if (list) this.tabVisibilityObserver.observe(list)
+      this.scheduleActiveTabVisibility()
+    },
+    scheduleActiveTabVisibility() {
+      if (
+        !this.keepActiveTabVisible ||
+        !this.navigationActive ||
+        this.tabVisibilityFrame !== null
+      ) {
+        return
+      }
+      // Element Plus determines whether the navigation overflows in its own
+      // resize frame. Scroll after that update, including initial deep links.
+      this.tabVisibilityFrame = requestAnimationFrame(() => {
+        this.tabVisibilityFrame = requestAnimationFrame(() => {
+          this.tabVisibilityFrame = null
+          this.$refs.tabs?.tabNavRef?.scrollToActiveTab()
+        })
+      })
+    },
+    stopObservingTabVisibility() {
+      this.tabVisibilityObserver?.disconnect()
+      this.tabVisibilityObserver = null
+      if (this.tabVisibilityFrame !== null) cancelAnimationFrame(this.tabVisibilityFrame)
+      this.tabVisibilityFrame = null
+    },
     syncTabToRoute(tab) {
       if (!tab || !this.navigationActive || this.$route.path !== this.ownerPath) return
       if (this.isDrawerNavigation) {
@@ -636,6 +700,14 @@ export default {
 
 .page-submenu :deep(.el-tabs__nav-wrap) {
   position: static;
+}
+
+.tab-page.page--content-centered:not(.drawer, .page .page)
+  > :deep(.page-content > .tab-page-wrapper > .tab-page-content) {
+  padding-inline: max(
+    var(--page-inline-padding, 20px),
+    calc((100% - var(--page-content-max-width)) / 2)
+  );
 }
 
 .fa {
