@@ -4348,5 +4348,6 @@
     "ClientLifetime": "Duración máxima de inicio de sesión",
     "ClientIdleHelp": "0 desactiva el bloqueo automático. La pantalla se bloquea al alcanzar el tiempo de inactividad. Cambiar de usuario no reinicia el tiempo de inactividad del usuario anterior. Introduzca la contraseña de bloqueo para desbloquear. Las ventanas de aplicaciones externas no están protegidas."
   },
-  "NoTitle": "Sin título"
+  "NoTitle": "Sin título",
+  "ClickHouseSSLInsecureHelp": "Al activar esta opción, Web CLI, SSH, el área de trabajo de bases de datos y las tareas automatizadas omiten la validación del certificado y del nombre de host. Magnus sigue validando ambos para los clientes de bases de datos locales."
 }

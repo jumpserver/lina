@@ -4494,5 +4494,6 @@
     "ClientLifetime": "Durée maximale de connexion",
     "ClientIdleHelp": "0 désactive le verrouillage automatique. L’écran se verrouille après le délai d’inactivité. Changer d’utilisateur ne réinitialise pas le temps d’inactivité de l’utilisateur précédent. Saisissez le mot de passe de verrouillage pour déverrouiller. Les fenêtres des applications externes ne sont pas protégées."
   },
-  "NoTitle": "Sans titre"
+  "NoTitle": "Sans titre",
+  "ClickHouseSSLInsecureHelp": "Si cette option est activée, Web CLI, SSH, l’espace de travail de base de données et les tâches automatisées ignorent la vérification du certificat et du nom d’hôte. Magnus continue de vérifier les deux pour les clients de base de données locaux."
 }

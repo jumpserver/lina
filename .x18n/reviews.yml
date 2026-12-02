@@ -1141,6 +1141,16 @@ sources:
     fr: 1c164cf766f2b1
     pt_br: 1c164cf766f2b1
     vi: 1c164cf766f2b1
+  ClickHouseSSLInsecureHelp:
+    es: 102c55d84019c6
+    fr: 102c55d84019c6
+    ja: 102c55d84019c6
+    ko: 102c55d84019c6
+    pt_br: 102c55d84019c6
+    ru: 102c55d84019c6
+    vi: 102c55d84019c6
+    zh: 102c55d84019c6
+    zh_hant: 102c55d84019c6
   ClientAccess:
     fr: ddea1b4f1f0c
     pt_br: ddea1b4f1f0c

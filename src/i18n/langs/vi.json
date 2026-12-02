@@ -4403,5 +4403,6 @@
     "ClientLifetime": "Thời hạn đăng nhập tối đa",
     "ClientIdleHelp": "0 tắt khóa tự động. Màn hình khóa khi hết thời gian không hoạt động. Chuyển người dùng không đặt lại thời gian không hoạt động của người dùng trước. Nhập mật khẩu khóa màn hình để mở khóa. Cửa sổ ứng dụng bên ngoài không được bảo vệ."
   },
-  "NoTitle": "Không có tiêu đề"
+  "NoTitle": "Không có tiêu đề",
+  "ClickHouseSSLInsecureHelp": "Khi bật, Web CLI, SSH, không gian làm việc cơ sở dữ liệu và các tác vụ tự động sẽ bỏ qua việc xác minh chứng chỉ và tên máy chủ. Magnus vẫn xác minh cả hai khi dùng ứng dụng khách cơ sở dữ liệu cục bộ."
 }

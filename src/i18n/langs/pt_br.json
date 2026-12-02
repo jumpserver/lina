@@ -4402,5 +4402,6 @@
     "ClientLifetime": "Duração máxima do login",
     "ClientIdleHelp": "0 desativa o bloqueio automático. A tela é bloqueada após o tempo de inatividade. Trocar de usuário não reinicia o tempo de inatividade do usuário anterior. Digite a senha de bloqueio para desbloquear. Janelas de aplicativos externos não são protegidas."
   },
-  "NoTitle": "Sem título"
+  "NoTitle": "Sem título",
+  "ClickHouseSSLInsecureHelp": "Quando habilitada, esta opção faz com que a Web CLI, o SSH, o espaço de trabalho do banco de dados e as tarefas automatizadas ignorem a verificação do certificado e do nome do host. O Magnus continua verificando ambos para clientes de banco de dados locais."
 }

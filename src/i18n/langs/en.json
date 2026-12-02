@@ -4414,5 +4414,6 @@
     "ClientIdleHelp": "0 disables automatic locking. Locks after the idle timeout. Switching users does not reset the previous user’s idle time. Enter the screen lock password to unlock. External application windows are not protected."
   },
   "NoTitle": "Untitled",
-  "MCPPublicURLMissingHelp": "No MCP access URL is configured. Ask an administrator to enable MCP and set its access URL in System Settings → AI Assistant → Agent / MCP. Usually use the public JumpServer address followed by /koko/mcp, without /ui/; for a separate Koko deployment or a custom proxy path, use its actual external MCP URL."
+  "MCPPublicURLMissingHelp": "No MCP access URL is configured. Ask an administrator to enable MCP and set its access URL in System Settings → AI Assistant → Agent / MCP. Usually use the public JumpServer address followed by /koko/mcp, without /ui/; for a separate Koko deployment or a custom proxy path, use its actual external MCP URL.",
+  "ClickHouseSSLInsecureHelp": "When enabled, Web CLI, SSH, Database Workbench and automated tasks skip certificate and hostname verification. Magnus still verifies both for local database clients."
 }
