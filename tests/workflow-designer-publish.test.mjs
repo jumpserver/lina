@@ -476,13 +476,28 @@ test('a failed publish does not silently advance the expected version for an exi
     patch: async () => ({ ...vm.workflow, active_version: 'local-v3', active_version_number: 3 }),
     post: async (url, data) => {
       assert.equal(data.expected_version, 2)
-      throw { response: { status: 409 } }
+      throw { response: { status: 409, data: { detail: 'A newer version was published.' } } }
     }
   }
   await vm.publish()
   await vm.publish()
   assert.equal(vm.workflow.active_version_number, 2)
-  assert.equal(vm.error, i18n.global.t('WFConflict'))
+  assert.equal(vm.error, 'A newer version was published.')
+})
+
+test('an archived workflow reports the archive conflict before publishing a version', async () => {
+  const vm = mount({ id: 'workflow', active_version_number: 1 })
+  const detail = '流程已归档，无法修改或发布，请刷新页面查看。'
+  vm.workflow.comment = 'Unsaved comment'
+  vm.$axios = {
+    patch: async () => {
+      throw { response: { status: 409, data: { detail, code: 'workflow_conflict' } } }
+    }
+  }
+  await vm.publish()
+  assert.equal(vm.error, detail)
+  assert.equal(vm.dirty, true)
+  assert.equal(vm.workflow.active_version_number, 1)
 })
 
 test('publish errors show readable messages while preserving the unpublished definition', async () => {
