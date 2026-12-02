@@ -1189,6 +1189,7 @@
   "FileTransferNum": "Number of file transfers",
   "FileType": "File type",
   "Filename": "File name",
+  "Filter": "Filter",
   "FingerPrint": "Fingerprint",
   "Finished": "Complete",
   "FinishedTicket": "Complete ticket",
