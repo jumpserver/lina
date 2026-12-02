@@ -4470,13 +4470,8 @@
   "CasSummary": "使用 CAS 服务器单点登录",
   "MFA": "MFA",
   "Preview": "预览",
-  "Never": "永不过期",
+  "NeverExpires": "永不过期",
   "SSL": "SSL",
   "TLS": "TLS",
-  "Template": "模板",
-  "DA": "目的地址",
-  "DP": "目的端口",
-  "SA": "源地址",
-  "SP": "源端口"
-
+  "Template": "模板"
 }

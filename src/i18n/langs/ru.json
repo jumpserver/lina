@@ -4435,7 +4435,7 @@
   "TestAccountConnectionError": "Не удалось проверить подключение учётной записи",
   "SmartXCloudTower": "SmartX CloudTower",
   "Proxmox": "Proxmox",
-  "LabelInputFormatValidation": "Ошибка формата, правильный формат — name:value",
+  "LabelInputFormatValidation": "Ошибка формата тега, правильный формат — name:value",
   "ChangeSecretExecutionStatus": "Состояние выполнения смены секрета",
   "AdLdapHa": "AD/LDAP HA",
   "LdapHaSummary": "Аутентификация пользователей через отказоустойчивый сервис LDAP",
@@ -4457,13 +4457,8 @@
   "CasSummary": "Единый вход через сервер CAS",
   "MFA": "МФА",
   "Preview": "Предпросмотр",
-  "Never": "Бессрочно",
+  "NeverExpires": "Бессрочно",
   "SSL": "SSL",
   "TLS": "TLS",
-  "Template": "Шаблон",
-  "DA": "Адрес назначения",
-  "DP": "Целевой порт",
-  "SA": "Исходный адрес",
-  "SP": "Исходный порт"
-
+  "Template": "Шаблон"
 }

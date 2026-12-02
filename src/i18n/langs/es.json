@@ -4382,7 +4382,7 @@
   "TestAccountConnectionError": "Falló la prueba de conexión de la cuenta",
   "SmartXCloudTower": "SmartX CloudTower",
   "Proxmox": "Proxmox",
-  "LabelInputFormatValidation": "Error de formato, el formato correcto es name:value",
+  "LabelInputFormatValidation": "Error de formato de etiqueta, el formato correcto es name:value",
   "ChangeSecretExecutionStatus": "Estado de ejecución del cambio de contraseña",
   "AdLdapHa": "AD/LDAP HA",
   "LdapHaSummary": "Autentica usuarios con un servicio LDAP de alta disponibilidad",
@@ -4404,13 +4404,8 @@
   "CasSummary": "Inicio de sesión único con un servidor CAS",
   "MFA": "MFA",
   "Preview": "Vista previa",
-  "Never": "Sin caducidad",
+  "NeverExpires": "Sin caducidad",
   "SSL": "SSL",
   "TLS": "TLS",
-  "Template": "Plantilla",
-  "DA": "Dirección de destino",
-  "DP": "Puerto de destino",
-  "SA": "Dirección de origen",
-  "SP": "Puerto de origen"
-
+  "Template": "Plantilla"
 }

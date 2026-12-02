@@ -811,11 +811,11 @@
   "Connect": "Kết nối",
   "ConnectAssets": "Kết nối tài sản",
   "ConnectMethod": "Phương thức kết nối",
-  "ConnectMethodACLCreate": "Tạo ACL phương thức kết nối",
+  "ConnectMethodACLCreate": "Tạo kiểm soát phương thức kết nối",
   "ConnectMethodACLDetail": "Chi tiết kiểm soát phương thức kết nối",
   "ConnectMethodACLHelpMsg": "Thông qua cách kết nối để lọc, bạn có thể kiểm soát xem người dùng có thể sử dụng loại kết nối nào để đăng nhập vào tài sản. Theo các quy tắc bạn thiết lập, một số cách kết nối có thể được cho phép, trong khi những cách khác thì bị cấm (hiệu lực toàn cầu).",
   "ConnectMethodACLHelpText": "Kiểm soát phương thức kết nối theo người dùng và tài sản. Chọn tất cả tài sản sẽ giữ hành vi toàn cục hiện có; quy tắc cho tài sản được chọn có ưu tiên cao hơn. Với tài sản được chọn, số ưu tiên nhỏ hơn thắng và khi bằng nhau thì từ chối thắng.",
-  "ConnectMethodACLUpdate": "Cập nhật ACL phương thức kết nối",
+  "ConnectMethodACLUpdate": "Cập nhật kiểm soát phương thức kết nối",
   "ConnectMethodACLs": "Kiểm soát phương thức kết nối",
   "ConnectWebSocketError": "Kết nối WebSocket thất bại",
   "Connectable": "Kết nối",
@@ -4437,7 +4437,7 @@
   "TestAccountConnectionError": "Kiểm tra kết nối tài khoản thất bại",
   "SmartXCloudTower": "SmartX CloudTower",
   "Proxmox": "Proxmox",
-  "LabelInputFormatValidation": "Lỗi định dạng, định dạng đúng là name:value",
+  "LabelInputFormatValidation": "Lỗi định dạng thẻ, định dạng đúng là name:value",
   "ChangeSecretExecutionStatus": "Trạng thái thực thi đổi mật khẩu",
   "AdLdapHa": "AD/LDAP HA",
   "LdapHaSummary": "Xác thực người dùng bằng dịch vụ LDAP có tính sẵn sàng cao",
@@ -4459,13 +4459,8 @@
   "CasSummary": "Đăng nhập một lần với máy chủ CAS",
   "MFA": "MFA",
   "Preview": "Xem trước",
-  "Never": "Không hết hạn",
+  "NeverExpires": "Không hết hạn",
   "SSL": "SSL",
   "TLS": "TLS",
-  "Template": "Mẫu",
-  "DA": "Địa chỉ đích",
-  "DP": "Cổng đích",
-  "SA": "Địa chỉ nguồn",
-  "SP": "Cổng nguồn"
-
+  "Template": "Mẫu"
 }

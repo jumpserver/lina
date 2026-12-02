@@ -22,7 +22,7 @@ export default {
         },
         {
           name: 'src_ips',
-          label: this.$t('SA'),
+          label: this.$t('SourceIP'),
           el: {
             placeholder: this.$t('SourceIP')
           }
@@ -30,7 +30,7 @@ export default {
         {
           name: 'src_ports',
           component: TagInput,
-          label: this.$t('SP'),
+          label: this.$t('SourcePort'),
           el: {
             inputType: 'number',
             placeholder: this.$t('SourcePort')
@@ -38,7 +38,7 @@ export default {
         },
         {
           name: 'dest_ips',
-          label: this.$t('DA'),
+          label: this.$t('DestinationIP'),
           el: {
             placeholder: this.$t('DestinationIP')
           }
@@ -46,7 +46,7 @@ export default {
         {
           name: 'dest_ports',
           component: TagInput,
-          label: this.$t('DP'),
+          label: this.$t('DestinationPort'),
           el: {
             inputType: 'number',
             placeholder: this.$t('DestinationPort')

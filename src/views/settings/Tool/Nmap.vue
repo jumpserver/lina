@@ -18,7 +18,7 @@ export default {
       fields: [
         {
           name: 'dest_ips',
-          label: this.$t('DA'),
+          label: this.$t('DestinationIP'),
           el: {
             placeholder: this.$t('DestinationIP')
           }
@@ -26,7 +26,7 @@ export default {
         {
           name: 'dest_ports',
           component: TagInput,
-          label: this.$t('DP'),
+          label: this.$t('DestinationPort'),
           el: {
             inputType: 'number',
             placeholder: this.$t('DestinationPort')

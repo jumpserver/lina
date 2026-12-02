@@ -4388,7 +4388,7 @@
   "TestAccountConnectionError": "アカウント接続のテストに失敗しました",
   "SmartXCloudTower": "SmartX CloudTower",
   "Proxmox": "Proxmox",
-  "LabelInputFormatValidation": "形式エラーです。正しい形式は name:value です",
+  "LabelInputFormatValidation": "ラベルの形式エラーです。正しい形式は name:value です",
   "ChangeSecretExecutionStatus": "パスワード変更の実行状態",
   "AdLdapHa": "AD/LDAP HA",
   "LdapHaSummary": "高可用性 LDAP サービスでユーザーを認証します",
@@ -4410,13 +4410,8 @@
   "CasSummary": "CAS サーバーによるシングルサインオン",
   "MFA": "MFA",
   "Preview": "プレビュー",
-  "Never": "期限なし",
+  "NeverExpires": "期限なし",
   "SSL": "SSL",
   "TLS": "TLS",
-  "Template": "テンプレート",
-  "DA": "宛先アドレス",
-  "DP": "宛先ポート",
-  "SA": "送信元アドレス",
-  "SP": "送信元ポート"
-
+  "Template": "テンプレート"
 }

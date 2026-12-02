@@ -4470,13 +4470,8 @@
   "CasSummary": "Single sign-on with a CAS server",
   "MFA": "MFA",
   "Preview": "Preview",
-  "Never": "Never",
+  "NeverExpires": "Never",
   "SSL": "SSL",
   "TLS": "TLS",
-  "Template": "Template",
-  "DA": "DA",
-  "DP": "DP",
-  "SA": "SA",
-  "SP": "SP"
-
+  "Template": "Template"
 }

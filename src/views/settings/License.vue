@@ -94,7 +94,7 @@ export default {
           },
           {
             key: this.$t('Expired'),
-            value: this.$t('Never')
+            value: this.$t('NeverExpires')
           },
           {
             key: this.$t('License'),

@@ -4384,7 +4384,7 @@
   "TestAccountConnectionError": "계정 연결 테스트에 실패했습니다",
   "SmartXCloudTower": "SmartX CloudTower",
   "Proxmox": "Proxmox",
-  "LabelInputFormatValidation": "형식 오류입니다. 올바른 형식은 name:value입니다",
+  "LabelInputFormatValidation": "태그 형식 오류입니다. 올바른 형식은 name:value입니다",
   "ChangeSecretExecutionStatus": "암호 변경 실행 상태",
   "AdLdapHa": "AD/LDAP HA",
   "LdapHaSummary": "고가용성 LDAP 서비스로 사용자를 인증합니다",
@@ -4406,13 +4406,8 @@
   "CasSummary": "CAS 서버를 통한 싱글 사인온",
   "MFA": "MFA",
   "Preview": "미리보기",
-  "Never": "만료 없음",
+  "NeverExpires": "만료 없음",
   "SSL": "SSL",
   "TLS": "TLS",
-  "Template": "템플릿",
-  "DA": "목적지 주소",
-  "DP": "목적지 포트",
-  "SA": "출발지 주소",
-  "SP": "출발지 포트"
-
+  "Template": "템플릿"
 }

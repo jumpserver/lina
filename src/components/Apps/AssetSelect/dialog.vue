@@ -62,7 +62,7 @@
               </div>
               <el-empty
                 v-else
-                :description="$t('ResourceSelectEmpty', { resource: $t('Asset') })"
+                :description="$t('ResourceSelectEmpty', { resource: $t('Assets') })"
                 :image-size="48"
                 class="asset-selected-items__empty"
               />

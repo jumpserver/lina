@@ -1747,26 +1747,6 @@ sources:
     vi: 1176fdab94d297
     zh: 1176fdab94d297
     zh_hant: 1176fdab94d297
-  DA:
-    es: 81a29779b91f1
-    fr: 81a29779b91f1
-    ja: 81a29779b91f1
-    ko: 81a29779b91f1
-    pt_br: 81a29779b91f1
-    ru: 81a29779b91f1
-    vi: 81a29779b91f1
-    zh: 81a29779b91f1
-    zh_hant: 81a29779b91f1
-  DP:
-    es: 9718512e29e96
-    fr: 9718512e29e96
-    ja: 9718512e29e96
-    ko: 9718512e29e96
-    pt_br: 9718512e29e96
-    ru: 9718512e29e96
-    vi: 9718512e29e96
-    zh: 9718512e29e96
-    zh_hant: 9718512e29e96
   DatabaseSSLBackendHelp:
     fr: 7213e21d6016
     pt_br: 7213e21d6016
@@ -2340,13 +2320,13 @@ sources:
     pt_br: 1972aa36a407c4
     vi: 1972aa36a407c4
   LabelInputFormatValidation:
-    es: 1cdf57730d6639
-    fr: 1cdf57730d6639
-    ja: 1cdf57730d6639
-    ko: 1cdf57730d6639
-    pt_br: 1cdf57730d6639
-    ru: 1cdf57730d6639
-    vi: 1cdf57730d6639
+    es: 7eb9e58fe7794
+    fr: 7eb9e58fe7794
+    ja: 7eb9e58fe7794
+    ko: 7eb9e58fe7794
+    pt_br: 7eb9e58fe7794
+    ru: 7eb9e58fe7794
+    vi: 7eb9e58fe7794
     zh: 7eb9e58fe7794
     zh_hant: 1cdf57730d6639
   Lark:
@@ -2627,7 +2607,7 @@ sources:
   MyTickets:
     pt_br: 1018dd22e6921d
     vi: 1018dd22e6921d
-  Never:
+  NeverExpires:
     es: 143b1032ffbbd3
     fr: 143b1032ffbbd3
     ja: 143b1032ffbbd3
@@ -3629,16 +3609,6 @@ sources:
     vi: 18cb19f71c22ca
     zh: 18cb19f71c22ca
     zh_hant: 18cb19f71c22ca
-  SA:
-    es: f4911340dd25c
-    fr: f4911340dd25c
-    ja: f4911340dd25c
-    ko: f4911340dd25c
-    pt_br: f4911340dd25c
-    ru: f4911340dd25c
-    vi: f4911340dd25c
-    zh: f4911340dd25c
-    zh_hant: f4911340dd25c
   SAML2:
     es: 1762a4ca3502be
     fr: 1762a4ca3502be
@@ -3669,16 +3639,6 @@ sources:
     fr: 1aa273002a7171
     pt_br: 1aa273002a7171
     vi: 1aa273002a7171
-  SP:
-    es: a4d21f5c07802
-    fr: a4d21f5c07802
-    ja: a4d21f5c07802
-    ko: a4d21f5c07802
-    pt_br: a4d21f5c07802
-    ru: a4d21f5c07802
-    vi: a4d21f5c07802
-    zh: a4d21f5c07802
-    zh_hant: a4d21f5c07802
   SSHCAAddressHelp:
     pt_br: 1b5a076f4ff407
     vi: 1b5a076f4ff407
