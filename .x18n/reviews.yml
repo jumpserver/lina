@@ -2901,6 +2901,8 @@ sources:
   RepeatPassword:
     pt_br: 22ee23fd4dbdb
     vi: 22ee23fd4dbdb
+  ReportExportExcelTip:
+    zh: 114ebba6b9eaab
   RequestTickets:
     pt_br: 806fdb433c661
     vi: 806fdb433c661

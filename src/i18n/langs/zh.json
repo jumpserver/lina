@@ -4415,5 +4415,6 @@
   },
   "NoTitle": "无标题",
   "MCPPublicURLMissingHelp": "尚未配置 MCP 访问地址。请联系管理员，在“系统设置 → AI 助手 → Agent / MCP”中启用 MCP 并填写访问地址。通常为 JumpServer 对外访问地址加 /koko/mcp，不含 /ui/；若 Koko 独立部署或使用自定义代理路径，请使用实际对外提供服务的 MCP 地址。",
-  "ClickHouseSSLInsecureHelp": "开启后，Web CLI、SSH、数据库工作台和自动化任务会跳过证书和主机名校验。使用本地数据库客户端时，Magnus 仍会校验这两项。"
+  "ClickHouseSSLInsecureHelp": "开启后，Web CLI、SSH、数据库工作台和自动化任务会跳过证书和主机名校验。使用本地数据库客户端时，Magnus 仍会校验这两项。",
+  "ReportExportExcelTip": "将下载当前报告的 Excel 文件。"
 }
