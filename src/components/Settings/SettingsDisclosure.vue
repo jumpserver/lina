@@ -66,7 +66,7 @@ export default {
   padding: 0;
   border: 0;
   border-radius: var(--list-corner-radius, 4px);
-  color: #282a2d;
+  color: #242528;
   background: transparent;
   font: inherit;
   font-size: 13px;
@@ -77,7 +77,7 @@ export default {
 
 @supports (color: color-mix(in srgb, black, white)) {
   .settings-disclosure__toggle {
-    color: color-mix(in srgb, var(--color-text-primary) 82%, black);
+    color: color-mix(in srgb, var(--color-text-primary) 72%, black);
   }
 }
 

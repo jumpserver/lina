@@ -231,7 +231,7 @@ export default {
   }
 
   .settings-form-card__notice {
-    color: #000;
+    color: var(--el-text-color-regular);
     transition-duration: 0s;
   }
 }
@@ -248,7 +248,7 @@ export default {
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  color: #000;
+  color: var(--el-text-color-regular);
   font-size: 13px;
   font-weight: 400;
   line-height: 1.6;
