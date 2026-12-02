@@ -1,11 +1,17 @@
 <template>
   <el-input
     v-bind="inputAttrs"
-    class="settings-input"
+    ref="input"
+    class="settings-input jms-input-spacing"
+    :class="{ 'settings-input--inline': isInlineEdit, 'settings-input--invalid': invalid }"
     :model-value="value"
     :title="valueTitle"
+    :placeholder="$attrs.placeholder"
     @update:model-value="$emit('input', $event)"
     @change="$emit('change', $event)"
+    @focus="handleFocus"
+    @blur="handleBlur"
+    @keydown="handleKeydown"
   >
     <template v-if="hasLimit" #suffix>
       <span class="settings-input__count">
@@ -24,11 +30,28 @@ export default {
   inheritAttrs: false,
   props: {
     value: { type: [String, Number], default: '' },
+    // Opt in per field; existing pages, passwords and textareas stay unchanged.
+    inlineEdit: Boolean,
+    invalid: Boolean,
     // A soft limit: display the count without truncating typing or pasted text.
     maxlength: { type: [Number, String], default: undefined }
   },
-  emits: ['input', 'change'],
+  emits: ['input', 'change', 'focus', 'blur', 'keydown'],
+  data() {
+    return { focused: false, editStartValue: this.value }
+  },
   computed: {
+    isInlineEdit() {
+      return (
+        this.inlineEdit &&
+        ['text', 'email', 'url', 'tel'].includes(this.$attrs.type || 'text') &&
+        !this.$attrs.showPassword &&
+        !this.$attrs['show-password'] &&
+        !['readonly', 'readOnly', 'disabled'].some(
+          (key) => this.$attrs[key] != null && this.$attrs[key] !== false
+        )
+      )
+    },
     inputAttrs() {
       const attrs = { ...this.$attrs }
       // The form renderer supplies both model APIs; forward each edit only once.
@@ -55,13 +78,77 @@ export default {
     exceedsLimit() {
       return this.hasLimit && this.characterCount > Number(this.maxlength)
     }
+  },
+  methods: {
+    handleFocus(event) {
+      this.editStartValue = this.value
+      this.focused = true
+      this.$emit('focus', event)
+    },
+    handleBlur(event) {
+      this.focused = false
+      // Keep the same native input and draft while returning to its resting style.
+      if (this.isInlineEdit) event.target.scrollLeft = 0
+      this.$emit('blur', event)
+    },
+    async handleKeydown(event) {
+      this.$emit('keydown', event)
+      if (!this.isInlineEdit || event.isComposing || event.keyCode === 229) return
+      if (!['Enter', 'Escape'].includes(event.key)) return
+      event.preventDefault()
+      event.stopPropagation()
+      if (event.key === 'Escape') {
+        // Cancel this edit only, retaining any draft from earlier edits.
+        this.$emit('input', this.editStartValue)
+        await this.$nextTick()
+      }
+      this.$refs.input.blur()
+    }
   }
 }
 </script>
 
 <style scoped>
+/* Keep the native editor mounted: its width, focus, validation and draft model
+   stay stable between the quiet gray field and the focused white field. */
+.settings-input.settings-input--inline:where(:not(.is-disabled)) :deep(.el-input__wrapper) {
+  border: 1px solid var(--el-border-color);
+  background: var(--settings-control-background, var(--el-fill-color-lighter));
+  box-shadow: none;
+}
+
+.settings-input--inline :deep(.el-input__inner) {
+  text-align: start;
+  text-overflow: ellipsis;
+}
+
+.settings-input.settings-input--inline:where(:not(.is-disabled):focus-within)
+  :deep(.el-input__wrapper) {
+  border-color: var(--el-color-primary);
+  background: var(--el-fill-color-blank);
+}
+
+.settings-input--inline :deep(.el-input__wrapper) {
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+.settings-input--inline.settings-input--invalid :deep(.el-input__wrapper),
+:global(.el-form .el-form-item.is-error .settings-input--inline .el-input__wrapper) {
+  border: 1px solid var(--el-color-danger);
+  background: var(--el-fill-color-blank);
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-input--inline :deep(.el-input__wrapper) {
+    transition: none;
+  }
+}
+
 .settings-input__count {
-  display: inline-flex;
+  display: none;
   flex-shrink: 0;
   margin-inline-start: 6px;
   color: var(--color-text-secondary);
@@ -70,6 +157,10 @@ export default {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
+}
+
+.settings-input:focus-within .settings-input__count {
+  display: inline-flex;
 }
 
 .settings-input__count--exceeded {

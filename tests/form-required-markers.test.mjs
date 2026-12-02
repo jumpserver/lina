@@ -32,6 +32,7 @@ async function renderField(data, value = {}) {
     render() {
       return render(
         {
+          $slots: {},
           data: { label: 'Account', ...data },
           value,
           _show: true,
@@ -49,6 +50,7 @@ async function renderField(data, value = {}) {
           listeners: {},
           options: [],
           helpText: '',
+          hasHelpText: false,
           helpTextContent: ''
         },
         []

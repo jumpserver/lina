@@ -16,6 +16,7 @@
 <script>
 import { useId } from 'vue'
 import inputModality from './inputModality'
+import './controlStyles.scss'
 import { SETTINGS_EDITOR_CONTEXT } from './context'
 
 export default {

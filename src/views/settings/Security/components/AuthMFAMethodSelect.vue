@@ -1,7 +1,6 @@
 <template>
   <div class="help-block auth-method-help">
-    <p>{{ $t('MFASystemPolicyHelp') }}</p>
-    <p v-if="hasUnavailableSelection">{{ $t('MFAStoredInactiveHelp') }}</p>
+    <p>{{ policyDescription }}</p>
   </div>
   <div v-loading="loading" class="mfa-method-select">
     <el-checkbox-group
@@ -72,6 +71,14 @@ export default {
     }
   },
   computed: {
+    policyDescription() {
+      return [
+        this.$t('MFASystemPolicyHelp'),
+        this.hasUnavailableSelection ? this.$t('MFAStoredInactiveHelp') : ''
+      ]
+        .filter(Boolean)
+        .join(' ')
+    },
     orderedSelectionOptions() {
       const options = [...this.selectionOptions]
       const passkeyIndex = options.findIndex((item) => item.value === 'passkey')

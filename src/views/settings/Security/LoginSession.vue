@@ -65,22 +65,33 @@ export default {
         SECURITY_CLIENT_IDLE_LOCK_TIME: 15
       },
       fieldsMeta: {
-        SESSION_COOKIE_AGE: numberField(
-          'WebLifetime',
-          300,
-          31536000,
-          this.$t('SecurityAuthLayout.Seconds')
-        ),
-        SECURITY_WEB_IDLE_LOCK_TIME: numberField('IdleLock', 0, 99999, this.$t('Minutes')),
-        SECURITY_CLIENT_MAX_SESSION_TIME: numberField(
-          'ClientLifetime',
-          0,
-          99999,
-          this.$t('Minutes')
-        ),
+        SESSION_EXPIRE_AT_BROWSER_CLOSE: {
+          helpText: text('BrowserCloseSummary'),
+          helpDetails: text('BrowserCloseDetails')
+        },
+        SESSION_RENEW_ON_REQUEST: {
+          helpText: text('RenewOnRequestSummary'),
+          helpDetails: text('RenewOnRequestDetails')
+        },
+        SESSION_COOKIE_AGE: {
+          ...numberField('WebLifetime', 300, 31536000, this.$t('SecurityAuthLayout.Seconds')),
+          helpText: text('WebLifetimeSummary'),
+          helpDetails: text('WebLifetimeDetails')
+        },
+        SECURITY_WEB_IDLE_LOCK_TIME: {
+          ...numberField('IdleLock', 0, 99999, this.$t('Minutes')),
+          helpText: text('WebIdleSummary'),
+          helpDetails: text('WebIdleDetails')
+        },
+        SECURITY_CLIENT_MAX_SESSION_TIME: {
+          ...numberField('ClientLifetime', 0, 99999, this.$t('Minutes')),
+          helpText: text('ClientLifetimeSummary'),
+          helpDetails: text('ClientLifetimeDetails')
+        },
         SECURITY_CLIENT_IDLE_LOCK_TIME: {
           ...numberField('IdleLock', 0, 99999, this.$t('Minutes')),
-          helpText: text('ClientIdleHelp')
+          helpText: text('ClientIdleSummary'),
+          helpDetails: text('ClientIdleHelp')
         }
       },
       // Keep the shared save baseline and refresh the active login's lock policy

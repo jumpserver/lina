@@ -9,23 +9,19 @@
     :show-cancel="false"
     :show-confirm="false"
     :title="title"
+    :description="description"
     @update:visible="$emit('update:visible', $event)"
   >
     <template #header="{ titleId, titleClass }">
       <div :id="titleId" :class="[titleClass, 'settings-list-dialog__title']">
         <span>{{ title }}</span>
-        <span
-          v-if="resolvedTotal > 0 || showZeroTotal"
-          class="settings-list-dialog__total"
-          :title="`${$t('Total')} ${resolvedTotal}`"
-          >{{ resolvedTotal }}</span
-        >
       </div>
     </template>
+    <template v-if="$slots.help" #help>
+      <slot name="help" />
+    </template>
     <div ref="body" class="settings-list-dialog__body">
-      <slot name="notice">
-        <p v-if="description" class="settings-list-dialog__description">{{ description }}</p>
-      </slot>
+      <slot name="notice" />
       <slot name="body">
         <SettingsList
           ref="list"
@@ -44,6 +40,12 @@
           </template>
         </SettingsList>
       </slot>
+      <footer
+        v-if="!pagination && (resolvedTotal > 0 || showZeroTotal)"
+        class="settings-list-dialog__total"
+      >
+        {{ $t('Total') }} {{ resolvedTotal }}
+      </footer>
     </div>
   </SettingsDialog>
 </template>
@@ -195,18 +197,13 @@ export default {
 
   .settings-list-dialog__total {
     flex: 0 0 auto;
+    min-width: 0;
+    padding-top: 12px;
     color: var(--color-text-secondary);
     font-size: 13px;
     font-weight: 400;
+    line-height: 20px;
     font-variant-numeric: tabular-nums;
-  }
-
-  .settings-list-dialog__description {
-    flex: 0 0 auto;
-    margin: 0 0 16px;
-    color: var(--color-text-secondary);
-    font-size: 13px;
-    line-height: 1.6;
     overflow-wrap: anywhere;
   }
 }

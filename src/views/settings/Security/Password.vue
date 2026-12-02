@@ -53,12 +53,22 @@ export default {
             'SECURITY_PASSWORD_MIN_LENGTH',
             ...Object.keys(switches)
           ],
-          { subgroup: true, description: 'SecurityPasswordLayout.RulesHelp', column: 1 }
+          {
+            subgroup: true,
+            description: 'SecurityPasswordLayout.RulesHelp',
+            descriptionSummary: 'SecurityPasswordLayout.RulesSummary',
+            column: 1
+          }
         ],
         [
           'SecurityPasswordLayout.WeakPasswords',
           ['SECURITY_LEAK_PASSWORD_LIST'],
-          { subgroup: true, description: 'SecurityPasswordLayout.WeakPasswordsHelp', column: 1 }
+          {
+            subgroup: true,
+            description: 'SecurityPasswordLayout.WeakPasswordsHelp',
+            descriptionSummary: 'SecurityPasswordLayout.WeakPasswordsSummary',
+            column: 1
+          }
         ]
       ],
       numericFields: [
@@ -70,20 +80,16 @@ export default {
         'SECURITY_ADMIN_USER_PASSWORD_MIN_LENGTH'
       ],
       fieldsMeta: {
-        SECURITY_PASSWORD_EXPIRATION_TIME_ADMIN: numberField(
-          'AdminExpiration',
-          1,
-          99999,
-          this.$t('Days'),
-          'AdminExpirationHelp'
-        ),
-        SECURITY_PASSWORD_EXPIRATION_TIME: numberField(
-          'UserExpiration',
-          1,
-          99999,
-          this.$t('Days'),
-          'UserExpirationHelp'
-        ),
+        SECURITY_PASSWORD_EXPIRATION_TIME_ADMIN: {
+          ...numberField('AdminExpiration', 1, 99999, this.$t('Days')),
+          helpText: text('AdminExpirationSummary'),
+          helpDetails: text('AdminExpirationHelp')
+        },
+        SECURITY_PASSWORD_EXPIRATION_TIME: {
+          ...numberField('UserExpiration', 1, 99999, this.$t('Days')),
+          helpText: text('UserExpirationSummary'),
+          helpDetails: text('UserExpirationHelp')
+        },
         OLD_PASSWORD_HISTORY_LIMIT_COUNT: numberField(
           'PasswordHistory',
           0,
@@ -91,13 +97,11 @@ export default {
           text('Passwords'),
           'PasswordHistoryHelp'
         ),
-        SECURITY_EXPIRED_TOKEN_RECORD_KEEP_DAYS: numberField(
-          'TokenRetention',
-          1,
-          99999,
-          this.$t('Days'),
-          'TokenRetentionHelp'
-        ),
+        SECURITY_EXPIRED_TOKEN_RECORD_KEEP_DAYS: {
+          ...numberField('TokenRetention', 1, 99999, this.$t('Days')),
+          helpText: text('TokenRetentionSummary'),
+          helpDetails: text('TokenRetentionHelp')
+        },
         SECURITY_PASSWORD_MIN_LENGTH: numberField('UserMinLength', 6, 30, text('Characters')),
         SECURITY_ADMIN_USER_PASSWORD_MIN_LENGTH: numberField(
           'AdminMinLength',

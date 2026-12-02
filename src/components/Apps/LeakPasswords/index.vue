@@ -11,6 +11,7 @@
       ref="list"
       :visible="visible"
       :title="$t('LeakPasswordList')"
+      :description="$t('SecurityPasswordLayout.QuickAddHelp')"
       :total="total"
       :items="entries"
       :columns="[{ key: 'password', label: $t('Password') }]"
@@ -47,11 +48,6 @@
       @action="removeEntries($event.ids)"
       @selection-change="selectedIds = $event.ids"
     >
-      <template #notice>
-        <el-alert :closable="false" type="info" class="weak-passwords__notice">
-          {{ $t('SecurityPasswordLayout.QuickAddHelp') }}
-        </el-alert>
-      </template>
       <template #toolbar-actions="{ selectedIds: ids, runAction }">
         <el-button
           type="danger"
@@ -539,9 +535,6 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.weak-passwords__notice {
-  margin-bottom: 14px;
-}
 .weak-passwords__row-actions {
   display: flex;
   gap: 6px;
@@ -558,7 +551,7 @@ export default {
 .weak-passwords__remove:hover:not(:disabled) {
   color: var(--el-color-danger);
   border-color: var(--el-color-danger-light-5);
-  background: var(--el-color-danger-light-9);
+  background-color: var(--el-color-danger-light-9);
 }
 @media (prefers-reduced-motion: reduce) {
   .weak-passwords__value {

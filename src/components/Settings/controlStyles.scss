@@ -1,0 +1,79 @@
+// Opt in only migrated settings forms and their teleported dialogs.
+// Inputs stay quiet until focused; buttons/selects change only their surface.
+.settings-data-form,
+.el-dialog.dialog.settings-dialog,
+.settings-color-picker-panel {
+  .el-input,
+  .el-textarea {
+    --el-border-color-hover: var(--el-border-color);
+    --el-input-hover-border-color: var(--el-border-color);
+  }
+
+  .el-select {
+    --el-border-color-hover: var(--el-border-color);
+    --el-select-border-color-hover: var(--el-border-color);
+  }
+
+  .el-button {
+    --el-button-font-weight: var(--settings-action-font-weight, 600);
+    --el-button-hover-text-color: var(--el-button-text-color);
+    --el-button-hover-link-text-color: var(--el-button-text-color);
+    --el-button-hover-border-color: var(--el-button-border-color);
+    --el-button-hover-bg-color: var(--settings-control-hover-background, var(--el-fill-color));
+    --el-button-active-text-color: var(--el-button-text-color);
+    --el-button-active-color: var(--el-button-text-color);
+    --el-button-active-border-color: var(--el-button-border-color);
+    --el-button-active-bg-color: var(--el-button-hover-bg-color);
+  }
+
+  .el-button,
+  .el-button.el-button--small,
+  .dialog-footer .el-button {
+    font-weight: var(--settings-action-font-weight, 600);
+  }
+
+  .el-button.settings-reset-action {
+    font-weight: 400;
+  }
+
+  @each $type in primary, success, warning, danger, info {
+    .el-button--#{$type}:not(.is-plain):not(.is-text):not(.is-link) {
+      --el-button-hover-bg-color: var(--el-color-#{$type}-dark-2);
+    }
+
+    .el-button--#{$type}.is-plain {
+      --el-button-hover-bg-color: var(--el-color-#{$type}-light-8);
+    }
+  }
+
+  .el-button.is-link:not(.is-disabled):not(.settings-password-input__clear):not(
+      .settings-reset-action
+    ):is(:hover, :active) {
+    background-color: var(--settings-control-hover-background, var(--el-fill-color));
+  }
+
+  // A temporary background layer deepens each control's existing hover surface,
+  // including semantic buttons, without changing its text/border or focus state.
+  // Native :active removes the layer on release, even when the menu stays open.
+  .el-button:not(.is-disabled):not(.is-loading):not(.settings-password-input__clear):not(
+      .settings-reset-action
+    ):active,
+  .el-select__wrapper:not(.is-disabled):active {
+    background-image: linear-gradient(rgb(0 0 0 / 6%), rgb(0 0 0 / 6%));
+    transition-duration: 0s;
+  }
+}
+
+.el-dialog.dialog.settings-dialog .el-dialog__headerbtn {
+  &:hover {
+    background-color: var(--el-fill-color);
+  }
+
+  &:active {
+    background-image: linear-gradient(rgb(0 0 0 / 6%), rgb(0 0 0 / 6%));
+  }
+
+  &:is(:hover, :focus, :active) .el-dialog__close {
+    color: var(--el-text-color-secondary);
+  }
+}

@@ -1,5 +1,5 @@
 <template>
-  <div :class="{ 'no-title': noTitle, 'page--content-centered': contentCentered }" class="page">
+  <div :class="{ 'no-title': noTitle, 'page--content-centered': pageContentCentered }" class="page">
     <PageHeading v-if="showHeading" :help-msg="helpMessage" class="disabled-when-print page-head">
       <el-button
         :disabled="gobackDisabled"
@@ -60,9 +60,11 @@ import EnterpriseUpgradeMask from './EnterpriseUpgradeMask.vue'
 import UserConfirmDialog from '@/components/Apps/UserConfirmDialog/index.vue'
 import { toSentenceCase } from '@/utils/common/index'
 import i18n from '@/i18n/i18n'
+import pageContentLayout from '../pageContentLayout'
 
 export default {
   name: 'Page',
+  mixins: [pageContentLayout],
   components: {
     UserConfirmDialog,
     PageHeading,
@@ -70,10 +72,6 @@ export default {
     EnterpriseUpgradeMask
   },
   props: {
-    contentCentered: {
-      type: Boolean,
-      default: false
-    },
     disabled: {
       type: Boolean,
       default: false
@@ -199,7 +197,7 @@ export default {
   }
 }
 
-// Only migrated pages opt in. Headings, nested pages and drawers keep their
+// Page width is independent of card migration. Headings, nested pages and drawers keep their
 // existing geometry; TabPage applies the same limit to its own scroll area.
 .page.page--content-centered:not(.tab-page, .drawer, .page .page) > .page-content {
   padding-inline: max(

@@ -43,6 +43,7 @@ export default {
         {
           title: this.$t('Components'),
           name: 'TerminalList',
+          contentCentered: false,
           hidden: () => !this.$hasPerm('terminal.view_terminal')
         },
         {
@@ -55,6 +56,7 @@ export default {
         {
           title: this.$t('Endpoints'),
           name: 'EndpointList',
+          contentCentered: false,
           hidden: () => {
             return !this.$hasPerm('terminal.view_endpoint')
           }
@@ -62,6 +64,7 @@ export default {
         {
           title: this.$t('EndpointRules'),
           name: 'EndpointRuleList',
+          contentCentered: false,
           hidden: () => {
             return !this.$hasPerm('terminal.view_endpointrule')
           }
@@ -69,6 +72,7 @@ export default {
         {
           title: this.$t('Log'),
           name: 'ComponentLog',
+          contentCentered: false,
           hidden: () => {
             return !this.$store.getters.publicSettings['LOKI_LOG_ENABLED']
           }

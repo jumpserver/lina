@@ -44,28 +44,23 @@ export default {
       submenu: [
         {
           title: this.$t('AuthSecurity'),
-          name: 'Auth',
-          contentCentered: true
+          name: 'Auth'
         },
         {
           title: this.$t('AuthLimit'),
-          name: 'AuthLimit',
-          contentCentered: true
+          name: 'AuthLimit'
         },
         {
           title: this.$t('PasswordSecurity'),
-          name: 'Password',
-          contentCentered: true
+          name: 'Password'
         },
         {
           title: this.$t('SecurityLoginSessionLayout.Title'),
-          name: 'LoginSession',
-          contentCentered: true
+          name: 'LoginSession'
         },
         {
           title: this.$t('SessionSecurity'),
-          name: 'Session',
-          contentCentered: true
+          name: 'Session'
         }
       ]
     }

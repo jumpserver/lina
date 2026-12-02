@@ -1,9 +1,13 @@
 <template>
   <div
     class="settings-data-form"
-    :class="{ 'settings-data-form--pointer': pointerInteraction }"
-    @mousedown.capture="preventLabelActivation"
+    :class="{
+      'settings-data-form--pointer': pointerInteraction,
+      'settings-data-form--muted-controls': mutedControls
+    }"
     @click.capture="preventLabelActivation"
+    @focusout.capture="handleAutoSaveBlur"
+    @keydown.capture="handleAutoSaveKey"
   >
     <DataForm
       v-if="!loading"
@@ -15,6 +19,15 @@
       :collapsed-fields="collapsedFields"
       :field-groups="fieldGroups"
       :column-count="columnCount"
+      :column-ratio="columnRatio"
+      :first-column-max-width="firstColumnMaxWidth"
+      :first-column-offset="firstColumnOffset"
+      :dirty-fields="dirtyFieldNames"
+      :dirty-cards="dirtyCardIds"
+      :incomplete-cards="incompleteCardIds"
+      :pending-card="pendingCardId"
+      :warning-cards="warningCardIds"
+      :auto-save-errors="autoSaveErrors"
       :disabled="!canSubmit"
       :has-buttons="false"
       label-position="left"
@@ -22,6 +35,9 @@
       @submit="handleSubmit"
       @invalid="handleInvalid"
       @update:form="groupForm = $event"
+      @save-card="saveCard"
+      @reset-card="resetCard"
+      @retry-auto-save="retryAutoSave"
     >
       <template v-for="divider in dividerDefinitions" :key="divider.field" #[`id:${divider.field}`]>
         <SettingsDivider
@@ -34,7 +50,7 @@
       </template>
     </DataForm>
     <SettingsSaveBar
-      v-if="!loading"
+      v-if="!loading && showSaveBar"
       ref="saveBar"
       :dirty="hasUnsavedChanges"
       :pending="isSubmitting"
@@ -52,13 +68,15 @@ import SettingsFormRenderer from './SettingsFormRenderer.vue'
 import SettingsSaveBar from './SettingsSaveBar.vue'
 import SettingsDivider from './SettingsDivider.vue'
 import inputModality from './inputModality'
+import './controlStyles.scss'
+import saveStrategy from './saveStrategy'
 import { SETTINGS_EDITOR_CONTEXT } from './context'
 
 // Opt-in settings presentation over the existing flat form and validation model.
 export default {
   name: 'SettingsDataForm',
   extends: AutoDataForm,
-  mixins: [inputModality],
+  mixins: [inputModality, saveStrategy],
   components: {
     SettingsSaveBar,
     SettingsDivider,
@@ -69,7 +87,12 @@ export default {
     }
   },
   props: {
+    mutedControls: { type: Boolean, default: true },
     columnCount: { type: Number, default: 1, validator: (value) => [1, 2].includes(value) },
+    columnRatio: { type: Number, default: 1 },
+    firstColumnMaxWidth: { type: Number, default: 0 },
+    firstColumnOffset: { type: Number, default: 0 },
+    showSaveBar: { type: Boolean, default: false },
     numericFields: { type: Array, default: () => [] },
     unorderedFields: { type: Array, default: () => [] },
     dividers: { type: Array, default: () => [] },
@@ -77,15 +100,30 @@ export default {
     isSubmitting: Boolean,
     saveFields: { type: Function, default: null },
     refreshFields: { type: Function, default: null },
+    runFieldAction: { type: Function, default: null },
     canSubmit: { type: Boolean, default: true }
   },
   provide() {
     return {
       [SETTINGS_EDITOR_CONTEXT]: {
         saveFields: (values) => this.saveFields(values),
-        refreshFields: (names) => this.refreshFields(names),
+        refreshFields: (names, options) => this.refreshFields(names, options),
+        runFieldAction: (options) => this.runFieldAction(options),
+        validateFields: (fields) => this.validateSettingsFields(fields),
         isSubmitting: () => this.isSubmitting,
+        isAutoSaving: () => this.autoSaveRunning,
+        waitForAutoSave: () => this.waitForAutoSave(),
         canSubmit: () => this.canSubmit,
+        hasUnsavedChanges: () => this.hasUnsavedChanges,
+        getSavedValues: () => _.cloneDeep(this.savedValues || {}),
+        getValues: () => _.cloneDeep(this.groupForm || {}),
+        // Independent editors report only whether their own draft changed;
+        // their values (especially secrets) stay out of the page's save flow.
+        registerFieldDraft: (field, isDirty) => {
+          const draft = { field, isDirty }
+          this.fieldDrafts.add(draft)
+          return () => this.fieldDrafts.delete(draft)
+        },
         register: (ownsTarget) => {
           this.editorGuards.add(ownsTarget)
           return () => this.editorGuards.delete(ownsTarget)
@@ -99,7 +137,8 @@ export default {
       unsavedGuardActive: false,
       unsavedGuardsInstalled: false,
       removeUnsavedRouteGuard: null,
-      editorGuards: new Set()
+      editorGuards: new Set(),
+      fieldDrafts: new Set()
     }
   },
   computed: {
@@ -117,13 +156,39 @@ export default {
       const groups = new Map(this.groups.map((group) => [group.name, group]))
       return AutoDataForm.computed.fieldGroups.call(this).map((group) => {
         const title = groups.get(group.id).title
-        const { description = '', column = 0, compact = false } = options.get(title) || {}
-        return { ...group, title, description, column, compact }
+        const {
+          description = '',
+          descriptionSummary = '',
+          column = 0,
+          compact = false,
+          formCard = false,
+          disclosures = []
+        } = options.get(title) || {}
+        return {
+          ...group,
+          title,
+          description,
+          descriptionSummary,
+          column,
+          compact,
+          formCard,
+          disclosures
+        }
       })
     },
+    changedFieldNames() {
+      if (this.loading || this.savedValues === null || this.groupForm === null) return []
+      return Object.keys(this.getChangedValues(this.groupForm))
+    },
+    dirtyFieldNames() {
+      const names = new Set(this.changedFieldNames)
+      for (const { field, isDirty } of this.fieldDrafts) {
+        if (field && this.fieldsMeta[field]?.persist !== false && isDirty()) names.add(field)
+      }
+      return [...names].filter((name) => this.formCardFieldNames.has(name))
+    },
     hasUnsavedChanges() {
-      if (this.loading || this.savedValues === null || this.groupForm === null) return false
-      return Object.keys(this.getChangedValues(this.groupForm)).length > 0
+      return this.manualChangedFieldNames.length > 0 || this.incompleteCardIds.length > 0
     }
   },
   watch: {
@@ -168,7 +233,8 @@ export default {
       if (install === this.unsavedGuardsInstalled) return
       this.unsavedGuardsInstalled = install
       if (install) {
-        // Capture before menus/tabs mutate their local state or start navigation.
+        // Page tabs update their local model before the router can reject a
+        // transition. Other actions, including independent dialogs, stay usable.
         document.addEventListener('click', this.guardUnsavedAction, true)
         document.addEventListener('keydown', this.guardUnsavedAction, true)
         window.addEventListener('beforeunload', this.guardUnsavedUnload)
@@ -177,7 +243,7 @@ export default {
             this.active &&
             this.unsavedGuardActive &&
             this.hasUnsavedChanges &&
-            to.fullPath !== from.fullPath
+            (to.path !== from.path || !_.isEqual(to.query.tab, from.query.tab))
           ) {
             this.highlightUnsavedChanges()
             return false
@@ -195,35 +261,17 @@ export default {
       if (!this.active || !this.unsavedGuardActive || !this.hasUnsavedChanges) return
       const target = event.target
       if (!target?.closest) return
-      if (this.editorGuards && [...this.editorGuards].some((ownsTarget) => ownsTarget(target))) {
-        return
-      }
-      // Saving can require identity verification; unlocking must also stay usable.
-      if (
-        (this.isSubmitting && target.closest('.user-confirm-dialog')) ||
-        target.closest('.web-session-lock-shield[open]')
-      ) {
-        return
-      }
-      // Keep editing and the two draft-resolution actions available.
-      if (
-        this.$el.contains(target) &&
-        (target.closest('.settings-save-bar__buttons') ||
-          (target.closest('.el-form-item') && !target.closest('a, .settings-row--action')))
-      ) {
-        return
-      }
-      const action = target.closest(
-        'button, a, [role="button"], [role="link"], [role="tab"], [role^="menuitem"], input[type="submit"], input[type="button"], input[type="reset"], .el-sub-menu__title'
-      )
-      // Custom fields can forward disabled="false" to a plain div. Only native
-      // disabled controls (and explicit accessibility states) disable an action.
+      const action = target.closest('.page-submenu [role="tab"]')
+      // Only switching a containing page's tabs can discard this form. Tabs
+      // inside a dialog or field editor, and all ordinary buttons, are local.
+      if (!action?.closest('.tab-page')?.contains(this.$el)) return
       if (!action || action.closest(':disabled, [aria-disabled="true"], .is-disabled')) return
+      const tabNavigation =
+        event.type === 'keydown' &&
+        ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)
+      if (action.getAttribute('aria-selected') === 'true' && !tabNavigation) return
       if (event.type === 'keydown') {
         const activation = ['Enter', ' '].includes(event.key)
-        const tabNavigation =
-          action.getAttribute('role') === 'tab' &&
-          ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)
         if (!activation && !tabNavigation) return
       }
       event.preventDefault()
@@ -238,9 +286,11 @@ export default {
     },
     highlightUnsavedChanges() {
       this.$refs.saveBar?.highlight()
+      this.highlightFormCards()
     },
     clearUnsavedFeedback() {
       this.$refs.saveBar?.clearFeedback()
+      this.clearFormCardFeedback()
     },
     async optionUrlMetaAndGenerateColumns() {
       await AutoDataForm.methods.optionUrlMetaAndGenerateColumns.call(this)
@@ -282,8 +332,12 @@ export default {
       }
     },
     preventLabelActivation(event) {
+      // The indicator owns its tooltip focus and prevents label activation.
+      if (event.target.closest?.('.settings-field-dirty')) return
       const label = event.target.closest?.('.el-form-item__label')
-      // Switch labels use native activation; other field headings remain display-only.
+      // Cancel only the label's forwarded click. Let mousedown blur the previous
+      // editor naturally, while display-only labels never focus their own value.
+      // Switch labels keep their native activation.
       if (label && !label.closest?.('.settings-row--switch')) event.preventDefault()
     },
     resetSettings() {
@@ -335,13 +389,18 @@ export default {
       this.revealErrors(Object.keys(errors))
     },
     revealErrors(fields) {
+      this.$refs.dataForm?.elForm?.revealFields?.(fields)
       this.groups.forEach((group) => {
         if (group.fields.some((field) => fields.includes(field.id))) {
           this.collapsedGroups[group.name] = false
         }
       })
       this.$nextTick(() => {
-        this.$el.querySelector('.is-error')?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+        const error = [...this.$el.querySelectorAll('.is-error[data-setting-field]')].find(
+          (element) =>
+            fields.includes(element.dataset.settingField) && element.getClientRects().length
+        )
+        error?.scrollIntoView({ block: 'center', behavior: 'smooth' })
       })
     }
   }
@@ -353,6 +412,54 @@ export default {
   container: settings-form / inline-size;
   min-width: 0;
   color: var(--color-text-primary);
+}
+
+// Migrated settings forms share the MFA choices' neutral control surface.
+// Keep validation and disabled states under each control's own rules.
+.settings-data-form--muted-controls {
+  --settings-control-background: var(--el-fill-color-light);
+  --settings-control-hover-background: var(--el-fill-color);
+}
+
+.settings-data-form--muted-controls :deep(.el-form-item:not(.is-error)) {
+  .settings-select .el-select__wrapper:not(.is-disabled),
+  .settings-input.el-input:not(.is-disabled):not(.settings-input--invalid):not(:focus-within)
+    > .el-input__wrapper,
+  .settings-number-input__control:not(.is-disabled):not(:focus-within) > .el-input__wrapper,
+  .settings-password-input__edit:not(.is-disabled):not(:hover):not(:active) {
+    background-color: var(--settings-control-background);
+  }
+
+  .settings-select .el-select__wrapper:not(.is-disabled):hover {
+    background-color: var(--settings-control-hover-background);
+  }
+
+  .settings-input.el-input:not(.is-disabled):not(.settings-input--invalid):focus-within
+    > .el-input__wrapper,
+  .settings-number-input__control:not(.is-disabled):focus-within > .el-input__wrapper {
+    border-color: var(--el-color-primary);
+    background-color: var(--el-fill-color-blank);
+  }
+
+  .settings-select .el-select__wrapper.is-focused:not(.is-disabled) {
+    border-color: var(--el-border-color);
+  }
+}
+
+.settings-data-form--muted-controls :deep(.settings-manage-button.el-button) {
+  height: 28px;
+  padding: 6px 10px;
+  border-radius: var(--list-corner-radius, 4px);
+
+  &:not(.is-disabled) {
+    border: 1px solid var(--el-border-color);
+    color: var(--el-button-text-color);
+    background-color: var(--settings-control-background);
+  }
+
+  &:not(.is-disabled):hover {
+    background-color: var(--settings-control-hover-background);
+  }
 }
 
 .settings-data-form :deep(.form-fields.el-form) {
@@ -390,13 +497,21 @@ export default {
     line-height: 24px;
     white-space: nowrap;
 
-    > span {
+    > span:not(.settings-field-label-tag):not(.settings-field-dirty) {
       display: block;
       min-width: 0;
       overflow: hidden;
       line-height: inherit;
       text-overflow: ellipsis;
       white-space: nowrap;
+    }
+
+    > .settings-field-label-tag {
+      flex: 0 0 auto;
+      align-self: center;
+      margin-inline-start: 8px;
+      border-radius: var(--list-corner-radius, 4px);
+      font-weight: 400;
     }
   }
 
@@ -452,8 +567,8 @@ export default {
       min-width: 50%;
       cursor: pointer;
 
-      > span {
-        flex: 0 0 auto;
+      > span:not(.settings-field-label-tag):not(.settings-field-dirty) {
+        flex: 0 1 auto;
         max-width: 100%;
       }
     }
@@ -506,6 +621,21 @@ export default {
     }
   }
 
+  // One wrapped value switches every ordinary field in the same card. Keep
+  // each control's configured width and put its description below the value.
+  .settings-card[data-field-layout='stacked'],
+  .settings-form-card {
+    .el-form-item:not(.settings-row--wide):not(.settings-row--radio) {
+      .el-form-item__label {
+        flex-basis: 100%;
+      }
+
+      .el-form-item__content > .el-radio-group {
+        justify-content: flex-start;
+      }
+    }
+  }
+
   .el-radio__label,
   .el-checkbox__label {
     min-width: 0;
@@ -517,7 +647,7 @@ export default {
 
   // List settings retain the existing tag editor, with the same field states.
   .filter-field {
-    border-radius: 4px;
+    border-radius: var(--list-corner-radius, 4px);
     border-color: var(--el-border-color);
     background: var(--el-fill-color-blank);
     transition: border-color var(--el-transition-duration-fast);
@@ -551,8 +681,12 @@ export default {
     white-space: nowrap;
   }
 
-  .el-input__wrapper {
-    border-radius: 4px;
+  .el-input__wrapper,
+  .el-select,
+  .el-select__wrapper,
+  .el-textarea__inner,
+  .el-date-editor {
+    border-radius: var(--list-corner-radius, 4px);
   }
 
   .el-input-group--append > .el-input__wrapper {
@@ -561,8 +695,18 @@ export default {
   }
 
   .el-input-group__append {
-    border-start-end-radius: 4px;
-    border-end-end-radius: 4px;
+    border-start-end-radius: var(--list-corner-radius, 4px);
+    border-end-end-radius: var(--list-corner-radius, 4px);
+  }
+
+  .el-input-group--prepend > .el-input__wrapper {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+
+  .el-input-group__prepend {
+    border-start-start-radius: var(--list-corner-radius, 4px);
+    border-end-start-radius: var(--list-corner-radius, 4px);
   }
 
   // Avoid stacking Element Plus's error inset shadow over our single border.

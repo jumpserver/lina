@@ -14,7 +14,9 @@
   >
     <span class="settings-save-bar__hint" :title="iHint">{{ iHint }}</span>
     <div class="settings-save-bar__buttons">
-      <el-button link :disabled="pending" @click="$emit('reset')">{{ iResetLabel }}</el-button>
+      <el-button class="settings-reset-action" link :disabled="pending" @click="$emit('reset')">{{
+        iResetLabel
+      }}</el-button>
       <el-button
         type="primary"
         size="small"

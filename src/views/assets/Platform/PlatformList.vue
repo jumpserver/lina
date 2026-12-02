@@ -1,5 +1,6 @@
 <template>
   <TabPage
+    :content-centered="false"
     v-if="!loading"
     v-model:active-menu="tab.activeMenu"
     :help-tip="platformPageHelpMsg"

@@ -1,5 +1,10 @@
 <template>
-  <TabPage v-model:active-menu="monitorTab" :submenu="monitorTabs" :title="t('TaskMonitor')">
+  <TabPage
+    v-model:active-menu="monitorTab"
+    :submenu="monitorTabs"
+    :title="t('TaskMonitor')"
+    :content-centered="false"
+  >
     <keep-alive>
       <TaskMonitorTasks v-if="monitorTab === 'Tasks' && canMonitor && canViewLogs" />
     </keep-alive>
