@@ -39,7 +39,7 @@
           </div>
         </div>
         <div v-else>
-          <el-empty v-if="!tableData.rows || !tableData.rows.length" description="No data" />
+          <el-empty v-if="!tableData.rows || !tableData.rows.length" :description="$t('NoData')" />
           <el-table v-else :data="tableData.rows" border height="420">
             <el-table-column
               v-for="column in tableData.columns"
@@ -54,7 +54,7 @@
 
       <div v-else class="excel-preview">
         <p>{{ reportName || $t('Report') }}</p>
-        <p>将下载当前报告的 Excel 文件。</p>
+        <p>{{ $t('ReportExportExcelTip') }}</p>
       </div>
     </div>
   </Dialog>

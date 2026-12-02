@@ -439,6 +439,7 @@
   "ApplicationDetail": "Detalles de la aplicación",
   "Applicationes": "Aplicación",
   "ApplicationCreate": "Crear aplicación",
+  "IntegrationApplicationUpdate": "Actualizar aplicación",
   "AuthorizationPolicy": "Política de autorización",
   "ApplicationIntegration": "Integración de aplicaciones",
   "Applications": "Aplicaciones",
@@ -4387,6 +4388,7 @@
     "BrowserCloseDetails": "Finaliza esta sesión 10 segundos después de cerrar todas sus páginas de consola y terminal web. Actualizar o volver a abrir una página en esos 10 segundos cancela el cierre de sesión. Un cierre inesperado del navegador puede impedir que se notifique el cierre; use Cerrar sesión para finalizarla de forma fiable. Los cambios se aplican a nuevos inicios de sesión."
   },
   "NoTitle": "Sin título",
+  "ClickHouseSSLInsecureHelp": "Al activar esta opción, Web CLI, SSH, el área de trabajo de bases de datos y las tareas automatizadas omiten la validación del certificado y del nombre de host. Magnus sigue validando ambos para los clientes de bases de datos locales.",
   "EmailSettings": {
     "Notice": "Configure el servicio de correo para enviar notificaciones a usuarios, códigos de verificación y mensajes de restablecimiento de contraseña. Los correos de prueba usan la configuración actual de esta página sin guardarla.",
     "Server": "Servidor de correo",

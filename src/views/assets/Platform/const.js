@@ -4,6 +4,7 @@ import { JsonEditor } from '@/components/Form/FormFields'
 import { assetFieldsMeta } from '@/views/assets/const'
 import AutomationMethodField from './AutomationMethodField'
 import PlatformProtocolSelector from './PlatformProtocolSelector.vue'
+import PlatformIconSelect from './PlatformIconSelect.vue'
 
 const needSettingParamsFields = ['push_account', 'change_secret']
 
@@ -20,6 +21,16 @@ const automationParamsTitleKeys = {
 export const platformFieldsMeta = (vm) => {
   const assetMeta = assetFieldsMeta(vm)
   return {
+    icon: {
+      component: PlatformIconSelect,
+      label: i18n.t('PlatformIcon'),
+      helpText: i18n.t('PlatformIconHelp'),
+      initial: '',
+      el: {
+        category: vm.$context.get('category') || 'host',
+        platformType: vm.$context.get('type') || 'linux'
+      }
+    },
     automation: {
       initial: {
         ansible_config: ''

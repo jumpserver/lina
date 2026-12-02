@@ -3364,6 +3364,7 @@
   "ApplicationConnections": "Kết nối truy cập",
   "ApplicationConnectionsHelp": "Mỗi bản sao SDK hoặc PAM Agent có một instance riêng. Cột phiên bản hiển thị đã lấy / đã xác nhận. Chế độ đăng ký nhận không cần xác nhận.",
   "ApplicationCreate": "Tạo ứng dụng",
+  "IntegrationApplicationUpdate": "Cập nhật ứng dụng",
   "ApplicationCredential": "Chính sách thông tin xác thực",
   "ApplicationCredentials": "Các chính sách thông tin xác thực",
   "ApplicationEventNotification": "Thông báo sự kiện",
@@ -4442,6 +4443,7 @@
     "BrowserCloseDetails": "Khi bật, phiên đăng nhập kết thúc sau 10 giây kể từ khi đóng toàn bộ trang bảng điều khiển và Web terminal thuộc phiên đó. Tải lại hoặc mở lại trang trong vòng 10 giây sẽ hủy đăng xuất. Trình duyệt gặp sự cố có thể không gửi được thông báo đóng trang; hãy chọn Đăng xuất để kết thúc phiên một cách chắc chắn. Thay đổi áp dụng cho lần đăng nhập mới."
   },
   "NoTitle": "Không có tiêu đề",
+  "ClickHouseSSLInsecureHelp": "Khi bật, Web CLI, SSH, không gian làm việc cơ sở dữ liệu và các tác vụ tự động sẽ bỏ qua việc xác minh chứng chỉ và tên máy chủ. Magnus vẫn xác minh cả hai khi dùng ứng dụng khách cơ sở dữ liệu cục bộ.",
   "EmailSettings": {
     "Notice": "Cấu hình dịch vụ email hệ thống để gửi thông báo cho người dùng, mã xác minh và email đặt lại mật khẩu. Email thử nghiệm dùng cấu hình hiện tại trên trang này mà không lưu cấu hình.",
     "Server": "Máy chủ thư",

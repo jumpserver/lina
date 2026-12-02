@@ -3,7 +3,8 @@
     <template #headingRightSide>
       <div class="page-actions">
         <span v-if="dirty" class="draft-indicator">{{ $t('WFUnsavedChanges') }}</span>
-        <el-tag v-if="!workflow.active_version" type="info" effect="plain">{{
+        <el-tag v-if="workflow.archived" type="info" effect="plain">{{ $t('WFArchived') }}</el-tag>
+        <el-tag v-else-if="!workflow.active_version" type="info" effect="plain">{{
           $t('WFDraft')
         }}</el-tag>
         <el-tag v-else :type="workflow.enabled ? 'success' : 'info'" effect="plain">{{
@@ -192,7 +193,7 @@
               <section class="config-section">
                 <el-form-item :label="$t('WFNodeName')">
                   <el-input
-                    :model-value="nodeName(selected)"
+                    :model-value="selected.name ? nodeName(selected) : ''"
                     @update:model-value="selected.name = $event"
                     maxlength="128"
                     :placeholder="$t(nodeLabels[selected.type])"
@@ -508,6 +509,7 @@ export default {
     },
     canEdit() {
       return (
+        !this.workflow.archived &&
         !this.loginWorkflowReadOnly &&
         this.$hasPerm(this.workflow.id ? 'tickets.change_workflow' : 'tickets.add_workflow')
       )

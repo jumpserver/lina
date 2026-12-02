@@ -3533,6 +3533,7 @@
   "ApplicationConnections": "Connexions d’accès",
   "ApplicationConnectionsHelp": "Chaque réplique du SDK ou du PAM Agent dispose de sa propre instance. Les versions indiquent les révisions récupérées / confirmées. Les abonnements ne nécessitent pas de confirmation.",
   "ApplicationCreate": "Créer une application",
+  "IntegrationApplicationUpdate": "Mettre à jour l’application",
   "ApplicationCredential": "Politique d’identifiants",
   "ApplicationCredentials": "Politiques d’identifiants",
   "ApplicationEventNotification": "Notification d’événement",
@@ -4533,6 +4534,7 @@
     "BrowserCloseDetails": "Termine cette session 10 secondes après la fermeture de toutes ses pages de console et de terminal web. Actualiser ou rouvrir une page dans les 10 secondes annule la déconnexion. Un arrêt inattendu du navigateur peut empêcher le signalement de la fermeture ; utilisez Déconnexion pour terminer la session de manière fiable. Les modifications s’appliquent aux nouvelles connexions."
   },
   "NoTitle": "Sans titre",
+  "ClickHouseSSLInsecureHelp": "Si cette option est activée, Web CLI, SSH, l’espace de travail de base de données et les tâches automatisées ignorent la vérification du certificat et du nom d’hôte. Magnus continue de vérifier les deux pour les clients de base de données locaux.",
   "EmailSettings": {
     "Notice": "Configurez le service de messagerie pour les notifications aux utilisateurs, les codes de vérification et les réinitialisations de mot de passe. Les e-mails de test utilisent les paramètres actuels de cette page sans les enregistrer.",
     "Server": "Serveur de messagerie",

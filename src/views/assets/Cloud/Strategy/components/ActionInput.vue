@@ -102,11 +102,7 @@ export default {
                   this.formConfig.fieldsMeta.protocols.el.hidden = true
                 }
                 this.resourceType = val
-                if (url) {
-                  this.formConfig.fieldsMeta.value.el.ajax.url = url
-                } else {
-                  this.formConfig.fieldsMeta.attr.el.remote = false
-                }
+                this.formConfig.fieldsMeta.value.el.ajax.url = url
                 this.formConfig.fieldsMeta.value.el.options = options
               }
             }
@@ -119,7 +115,7 @@ export default {
               options: [],
               value: [],
               ajax: {
-                url: '/api/v1/assets/platforms/',
+                url: '',
                 transformOption: (item) => {
                   let display
                   switch (this.resourceType) {

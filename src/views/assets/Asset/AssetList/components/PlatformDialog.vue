@@ -134,7 +134,7 @@ export default {
       }
     },
     getPlatformLogo(platform) {
-      return loadPlatformIcon(platform.name, platform.type.value)
+      return loadPlatformIcon(platform.name, platform.type.value, platform.icon_url)
     },
     onConfirm() {
       this.$emit('update:visible', false)

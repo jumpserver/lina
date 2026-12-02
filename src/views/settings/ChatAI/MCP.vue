@@ -1,7 +1,7 @@
 <template>
   <div>
     <IBox :title="$t('AgentMCP')" class="mcp-settings">
-      <GenericCreateUpdateForm v-bind="config" ref="form" />
+      <GenericCreateUpdateForm v-bind="config" ref="form" @submit-success="submitSuccess" />
     </IBox>
   </div>
 </template>
@@ -53,6 +53,15 @@ export default {
     }
   },
   methods: {
+    submitSuccess(saved) {
+      const settings = { ...this.$store.getters.publicSettings }
+      for (const key of this.config.fields) {
+        if (Object.prototype.hasOwnProperty.call(saved, key)) {
+          settings[key] = saved[key]
+        }
+      }
+      this.$store.commit('settings/SET_PUBLIC_SETTINGS', settings)
+    },
     setMCPURLRequired(enabled) {
       this.config.fieldsMeta.MCP_PUBLIC_URL.rules[0].required = !!enabled
       this.$nextTick(() => this.$refs.form?.validateField('MCP_PUBLIC_URL', () => {}))

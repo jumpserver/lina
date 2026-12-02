@@ -321,7 +321,7 @@ export default {
         return {
           name: item.name,
           title: item.name,
-          iconSrc: loadPlatformIcon(item.name, item.type.value),
+          iconSrc: loadPlatformIcon(item.name, item.type.value, item.icon_url),
           callback: () => {
             vm.createAsset(item)
           }

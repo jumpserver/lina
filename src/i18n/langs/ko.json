@@ -3364,6 +3364,7 @@
   "ApplicationConnections": "액세스 연결",
   "ApplicationConnectionsHelp": "각 SDK 또는 PAM 에이전트 복제본에는 자체 인스턴스가 있습니다. 버전은 가져옴 / 확인됨으로 표시됩니다. 구독은 확인이 필요하지 않습니다.",
   "ApplicationCreate": "애플리케이션 생성",
+  "IntegrationApplicationUpdate": "애플리케이션 업데이트",
   "ApplicationCredential": "자격 증명 정책",
   "ApplicationCredentials": "자격 증명 정책",
   "ApplicationEventNotification": "이벤트 알림",
@@ -4389,6 +4390,7 @@
     "BrowserCloseDetails": "활성화하면 현재 로그인의 모든 콘솔 및 Web 터미널 페이지를 닫은 뒤 10초 후 로그아웃합니다. 10초 이내에 새로 고치거나 페이지를 다시 열면 로그아웃이 취소됩니다. 브라우저가 비정상 종료되면 닫힘을 알리지 못할 수 있습니다. 확실히 종료하려면 로그아웃을 클릭하세요. 변경 사항은 새 로그인에 적용됩니다."
   },
   "NoTitle": "제목 없음",
+  "ClickHouseSSLInsecureHelp": "활성화하면 Web CLI, SSH, 데이터베이스 워크벤치 및 자동화 작업에서 인증서와 호스트 이름 검증을 건너뜁니다. 로컬 데이터베이스 클라이언트에서는 Magnus가 두 항목을 계속 검증합니다.",
   "EmailSettings": {
     "Notice": "사용자 알림, 인증 코드 및 비밀번호 재설정 메일을 보낼 시스템 메일 서비스를 설정합니다. 테스트 메일은 현재 페이지의 설정을 사용하며 설정을 저장하지 않습니다.",
     "Server": "메일 서버",

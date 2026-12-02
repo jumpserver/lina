@@ -15,6 +15,7 @@
 import { GenericListPage } from '@/layout/components'
 import { DetailFormatter } from '@/components/Table/TableFormatters'
 import { getErrorResponseMsg } from '@/utils/common'
+import { ObjectLocalStorage } from '@/utils/common/objectLocalStorage'
 import WorkflowReferences from './References.vue'
 import { getTicketTypeLabel } from '../const'
 export default {
@@ -25,7 +26,7 @@ export default {
       'type',
       'org_name',
       'active_version_number',
-      'enabled',
+      'status',
       'date_updated'
     ]
     return {
@@ -49,7 +50,21 @@ export default {
               getTicketTypeLabel({ value: row.type, label: row.type_label }, this.$t)
           },
           active_version_number: { label: this.$t('WFVersion') },
-          enabled: { label: this.$t('Enabled') },
+          status: {
+            sortable: false,
+            formatterArgs: {
+              classChoices: {
+                enabled: 'text-primary',
+                disabled: 'text-danger',
+                archived: 'text-muted'
+              },
+              faChoices: {
+                enabled: 'fa-check-circle',
+                disabled: 'fa-times-circle',
+                archived: 'fa-box-archive'
+              }
+            }
+          },
           actions: {
             formatterArgs: {
               canDelete: ({ row }) =>
@@ -59,7 +74,19 @@ export default {
               onDelete: this.deleteWorkflow,
               extraActions: [
                 {
+                  name: 'archive',
+                  icon: 'fa-solid fa-box-archive',
+                  title: this.$t('WFArchive'),
+                  has: ({ row }) =>
+                    !row.archived &&
+                    this.$hasPerm('tickets.change_workflow') &&
+                    (this.$store.getters.currentOrgIsRoot ||
+                      row.org_id === this.$store.getters.currentOrg.id),
+                  callback: this.archiveWorkflow
+                },
+                {
                   name: 'references',
+                  icon: 'fa-solid fa-link',
                   title: this.$t('WFReferences'),
                   callback: ({ row }) => {
                     this.references = { workflow: row }
@@ -67,7 +94,7 @@ export default {
                 }
               ],
               canUpdate: ({ row }) => {
-                if (!this.$hasPerm('tickets.change_workflow')) return false
+                if (row.archived || !this.$hasPerm('tickets.change_workflow')) return false
                 const { currentOrgIsRoot, currentOrg } = this.$store.getters
                 return row.type === 'login_confirm'
                   ? currentOrgIsRoot && row.org_id === currentOrg.id
@@ -80,6 +107,7 @@ export default {
         }
       },
       headerActions: {
+        searchConfig: { excludeFields: ['enabled', 'archived'], singleChoiceFields: ['status'] },
         hasCreate: true,
         canCreate: this.$hasPerm('tickets.add_workflow'),
         hasImport: false,
@@ -90,7 +118,51 @@ export default {
       }
     }
   },
+  created() {
+    const storage = new ObjectLocalStorage(
+      'tableColumns',
+      `${this.$route.name}_${this.tableConfig.url}`
+    )
+    const columns = storage.get()
+    const oldStatus = (column) => column === 'enabled' || column === 'archived'
+    if (Array.isArray(columns) && columns.some(oldStatus)) {
+      storage.set([...new Set(columns.map((column) => (oldStatus(column) ? 'status' : column)))])
+    }
+  },
   methods: {
+    showWorkflowError(row, error) {
+      if (error.response?.data?.code === 'referenced_by_others') {
+        this.references = { workflow: row, reason: error.response.data.detail }
+        return
+      }
+      return this.$alert(getErrorResponseMsg(error), this.$t('Info'), { type: 'error' }).catch(
+        () => {}
+      )
+    },
+    async archiveWorkflow({ row, reload }) {
+      const confirmed = await this.$confirm(
+        this.$t('WFArchiveConfirm', { name: row.display_name || row.name }),
+        this.$t('WFArchive'),
+        { confirmButtonText: this.$t('WFArchive') }
+      ).then(
+        () => true,
+        () => false
+      )
+      if (!confirmed) return
+      try {
+        await this.$axios.post(
+          `/api/v1/tickets/workflows/${row.id}/archive/`,
+          {},
+          {
+            disableFlashErrorMsg: true
+          }
+        )
+      } catch (error) {
+        return this.showWorkflowError(row, error)
+      }
+      reload()
+      this.$message.success(this.$t('WFArchived'))
+    },
     async deleteWorkflow({ row, reload }) {
       const name = row.display_name || row.name
       const confirmed = await this.$confirm(
@@ -110,14 +182,7 @@ export default {
           disableFlashErrorMsg: true
         })
       } catch (error) {
-        if (error.response?.data?.code === 'referenced_by_others') {
-          this.references = { workflow: row, reason: error.response.data.detail }
-          return
-        }
-        await this.$alert(getErrorResponseMsg(error), this.$t('Info'), { type: 'error' }).catch(
-          () => {}
-        )
-        return
+        return this.showWorkflowError(row, error)
       }
       reload()
       this.$message.success(this.$t('DeleteSuccessMsg'))
