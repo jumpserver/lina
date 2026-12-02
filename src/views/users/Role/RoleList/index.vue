@@ -1,5 +1,6 @@
 <template>
   <TabPage
+    :content-centered="false"
     v-model:active-menu="config.activeMenu"
     :submenu="config.submenu"
     :help-tip="roleHelpMessage"

@@ -78,9 +78,11 @@ import { toSentenceCase } from '@/utils/common/index'
 import { resolveAsyncComponentCompat } from '@/utils/vue'
 import { scopedLocalStorage as localStorage } from '@/utils/storage'
 import Page from '../Page/'
+import pageContentLayout from '../pageContentLayout'
 
 export default {
   name: 'TabPage',
+  mixins: [pageContentLayout],
   components: {
     Page,
     Icon
@@ -109,10 +111,6 @@ export default {
     activeMenu: {
       type: String,
       required: true
-    },
-    contentCentered: {
-      type: Boolean,
-      default: false
     },
     helpMessage: {
       type: String,
@@ -163,7 +161,7 @@ export default {
   computed: {
     isContentCentered() {
       const activeTab = this.tabIndices.find((item) => item.name === this.iActiveMenu)
-      return activeTab?.contentCentered ?? this.contentCentered
+      return activeTab?.contentCentered ?? this.pageContentCentered
     },
     iHelpMessage() {
       return this.helpMessage || this.helpTip

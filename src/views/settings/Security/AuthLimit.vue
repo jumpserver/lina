@@ -98,22 +98,34 @@ export default {
         SECURITY_LOGIN_LIMIT_COUNT: {
           ...numberField(3, this.$t('SecurityLoginLimitLayout.Attempts')),
           label: this.$t('SecurityLoginLimitLayout.UserFailuresLimit'),
-          helpText: this.$t('SecurityLoginLimitLayout.UserFailuresHelp')
+          helpText: this.$t('SecurityLoginLimitLayout.UserFailuresSummary'),
+          helpDetails: this.$t('SecurityLoginLimitLayout.UserFailuresHelp')
         },
         SECURITY_LOGIN_IP_LIMIT_COUNT: {
           ...numberField(3, this.$t('SecurityLoginLimitLayout.Attempts')),
           label: this.$t('SecurityLoginLimitLayout.IPFailuresLimit'),
-          helpText: this.$t('SecurityLoginLimitLayout.IPFailuresHelp')
+          helpText: this.$t('SecurityLoginLimitLayout.IPFailuresSummary'),
+          helpDetails: this.$t('SecurityLoginLimitLayout.IPFailuresHelp')
         },
         SECURITY_LOGIN_LIMIT_TIME: {
           ...numberField(5, this.$t('Minutes')),
           label: this.$t('SecurityLoginLimitLayout.LockoutDuration'),
-          helpText: this.$t('SecurityLoginLimitLayout.UserLockoutHelp')
+          helpText: this.$t('SecurityLoginLimitLayout.UserLockoutSummary'),
+          helpDetails: this.$t('SecurityLoginLimitLayout.UserLockoutHelp')
         },
         SECURITY_LOGIN_IP_LIMIT_TIME: {
           ...numberField(5, this.$t('Minutes')),
           label: this.$t('SecurityLoginLimitLayout.LockoutDuration'),
-          helpText: this.$t('SecurityLoginLimitLayout.IPLockoutHelp')
+          helpText: this.$t('SecurityLoginLimitLayout.IPLockoutSummary'),
+          helpDetails: this.$t('SecurityLoginLimitLayout.IPLockoutHelp')
+        },
+        ONLY_ALLOW_EXIST_USER_AUTH: {
+          helpText: this.$t('SecurityLoginLimitLayout.ExistingUsersOnlySummary'),
+          helpDetails: this.$t('SecurityLoginLimitLayout.ExistingUsersOnlyDetails')
+        },
+        ONLY_ALLOW_AUTH_FROM_SOURCE: {
+          helpText: this.$t('SecurityLoginLimitLayout.AuthenticationSourceSummary'),
+          helpDetails: this.$t('SecurityLoginLimitLayout.AuthenticationSourceDetails')
         },
         SECURITY_VIEW_BLOCKED_USERS: {
           component: BlockedUsers,
@@ -204,6 +216,8 @@ export default {
                   ref: (control) => (ipListControls[name].value = control),
                   field: name,
                   saveImmediately: true,
+                  batchActionType: 'danger',
+                  selectionTone: 'danger',
                   description: this.$t('SecurityLoginLimitLayout.IPRuleHelp'),
                   examples: [
                     ['IPv4AddressExample', '192.168.10.1'],

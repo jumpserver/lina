@@ -25,7 +25,7 @@
         >
           <el-button
             v-if="selectable && batchActionLabel"
-            type="primary"
+            :type="batchActionType"
             :disabled="busy || pendingIds.length > 0 || disabled || !selectedIds.length"
             :loading="actionLoading"
             @click="actOnSelection"
@@ -323,6 +323,11 @@ export default {
     },
     actionLabel: { type: String, default: '' },
     batchActionLabel: { type: String, default: '' },
+    batchActionType: {
+      type: String,
+      default: 'primary',
+      validator: (value) => ['primary', 'danger'].includes(value)
+    },
     actionTone: {
       type: String,
       default: 'default',
@@ -731,7 +736,6 @@ export default {
     margin: 0;
     border-radius: var(--list-corner-radius, 4px);
     font-size: 12px;
-    font-weight: 400;
   }
 }
 
@@ -1025,7 +1029,7 @@ export default {
 .settings-list--danger .settings-list__action :deep(.el-button:not(.is-disabled):hover) {
   color: var(--el-color-danger);
   border-color: var(--el-color-danger-light-5);
-  background: var(--el-color-danger-light-9);
+  background-color: var(--el-color-danger-light-9);
 }
 
 .settings-list--danger-selection :deep(.el-checkbox__input:not(.is-disabled)) {

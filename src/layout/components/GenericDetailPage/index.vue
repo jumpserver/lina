@@ -1,5 +1,6 @@
 <template>
   <TabPage
+    :content-centered="false"
     v-model:active-menu="iActiveMenu"
     :submenu="iSubmenu"
     :title="detailTitle"

@@ -10,6 +10,7 @@
       :is-submitting="isSubmitting || isRefreshing"
       :save-fields="saveFields"
       :refresh-fields="refreshFields"
+      :run-field-action="runFieldAction"
       :method="method"
       :url="iUrl"
       @after-remote-meta="handleAfterRemoteMeta"
@@ -32,6 +33,7 @@ export default {
   extends: GenericCreateUpdateForm,
   inheritAttrs: false,
   components: { SettingsDataForm },
+  emits: ['formReady'],
   props: {
     submitMethod: { type: String, default: 'patch' },
     afterSave: { type: Function, default: null }
@@ -40,10 +42,67 @@ export default {
     return { isRefreshing: false }
   },
   methods: {
+    handleFormReady(value) {
+      GenericCreateUpdateForm.methods.handleFormReady.call(this, value)
+      this.$emit('formReady', value)
+    },
+    submit() {
+      return this.$refs.form?.dataForm?.submitForm('form')
+    },
     hasUnsavedChanges() {
       return this.$refs.form?.hasUnsavedChanges || false
     },
-    async refreshFields(names) {
+    getValues() {
+      return this.$refs.form?.dataForm?.getFormValue() || {}
+    },
+    async runFieldAction({ fields, perform }) {
+      if (!this.canSubmit) throw new Error(this.$t('NoPermission'))
+      if (this.isSubmitting || this.isRefreshing) throw new Error(this.$t('Processing'))
+      const form = this.$refs.form
+      if (!form || form.savedValues === null) throw new Error(this.$t('Loading'))
+      if (
+        !Array.isArray(fields) ||
+        !fields.length ||
+        typeof perform !== 'function' ||
+        fields.some(
+          (name) =>
+            !Object.hasOwn(form.savedValues, name) || form.fieldsMeta[name]?.persist === false
+        )
+      ) {
+        throw new Error(this.$t('SetFailed'))
+      }
+      const baseline = _.cloneDeep(form.savedValues)
+      this.isSubmitting = true
+      try {
+        // Independent commands (such as clearing a stored certificate) must not
+        // pass through the ordinary draft cleaner or submit unrelated edits.
+        const response = await perform(_.cloneDeep(baseline))
+        if (
+          !response ||
+          typeof response !== 'object' ||
+          Array.isArray(response) ||
+          fields.some((name) => !Object.hasOwn(response, name))
+        ) {
+          throw new Error(this.$t('SetFailed'))
+        }
+        const confirmed = Object.fromEntries(fields.map((name) => [name, response[name]]))
+        if (this.$refs.form === form) {
+          // Compare against the previous saved values, not the current draft:
+          // edits made before/during the command stay pending after it succeeds.
+          form.acceptSavedValues(confirmed, confirmed, baseline)
+          await this.$nextTick()
+          this.initialRenderedFormValue = _.cloneDeep(form.savedValues)
+        }
+        this.$message.success(this.$t(this.updateSuccessMsg))
+        this.$emit('submitSuccess', confirmed)
+        await this.afterSave?.(confirmed, confirmed, this)
+        return confirmed
+      } finally {
+        this.isSubmitting = false
+        this.$emit('performFinished')
+      }
+    },
+    async refreshFields(names, { preserveDrafts = false } = {}) {
       if (this.isSubmitting || this.isRefreshing) throw new Error(this.$t('Processing'))
       const form = this.$refs.form
       if (!form || form.savedValues === null) throw new Error(this.$t('Loading'))
@@ -60,14 +119,14 @@ export default {
       }
       const requested = [...new Set(names)]
       if (!requested.length) return {}
-      const current = form.dataForm.getFormValue()
+      const current = preserveDrafts ? form.savedValues : form.dataForm.getFormValue()
       const submittedDraft = _.cloneDeep(
         Object.fromEntries(requested.map((name) => [name, current[name]]))
       )
       this.isRefreshing = true
       try {
         // The request client returns the settings object, not an Axios envelope.
-        const response = await this.$axios.get(this.iUrl)
+        const response = this.afterGetFormValue(await this.$axios.get(this.iUrl))
         if (
           !response ||
           typeof response !== 'object' ||

@@ -4,6 +4,7 @@
 
 <script>
 import Layout from '@/layout'
+import { PAGE_CONTENT_CENTERED_DEFAULT } from '@/layout/components/pageContentLayout'
 import store from '@/store'
 
 export default {
@@ -11,6 +12,9 @@ export default {
   routeViewShell: true,
   components: {
     Layout
+  },
+  provide() {
+    return { [PAGE_CONTENT_CENTERED_DEFAULT]: true }
   },
   async beforeRouteEnter() {
     await store.dispatch('users/enterSettingOrg')

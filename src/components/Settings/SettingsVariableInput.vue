@@ -1,13 +1,8 @@
 <template>
   <div class="settings-variable-input">
-    <el-alert
-      v-if="description"
-      class="settings-variable-input__notice"
-      :closable="false"
-      type="info"
-    >
+    <p v-if="description" class="settings-variable-input__notice">
       {{ description }}
-    </el-alert>
+    </p>
     <SettingsInput
       :value="value"
       :disabled="disabled"
@@ -25,7 +20,7 @@
       @click="expanded = !expanded"
     >
       {{ $t(expanded ? 'SettingsForm.HideVariables' : 'SettingsForm.ViewVariables') }}
-      <el-icon :class="{ 'is-expanded': expanded }" aria-hidden="true"><ArrowDown /></el-icon>
+      <SettingsExpandIcon :expanded="expanded" />
     </button>
     <div v-if="expanded" :id="variablesId" class="settings-variable-input__variables">
       <SettingsList
@@ -42,10 +37,10 @@
             type="button"
             class="settings-variable-input__copy"
             :title="$t('ClickCopy')"
-            :aria-label="`${$t('ClickCopy')}: ${name}`"
+            :aria-label="`${$t('ClickCopy')}: ${formatVariable(name)}`"
             @click="copyVariable(name)"
           >
-            {{ name }}
+            {{ formatVariable(name) }}
           </button>
         </template>
       </SettingsList>
@@ -57,12 +52,13 @@
 import { useId } from 'vue'
 import SettingsInput from './SettingsInput.vue'
 import SettingsList from './SettingsList.vue'
+import SettingsExpandIcon from './SettingsExpandIcon.vue'
 import { copy } from '@/utils/common/index'
 
 export default {
   name: 'SettingsVariableInput',
   inheritAttrs: false,
-  components: { SettingsInput, SettingsList },
+  components: { SettingsInput, SettingsList, SettingsExpandIcon },
   props: {
     value: { type: String, default: '' },
     disabled: Boolean,
@@ -91,8 +87,11 @@ export default {
     this.expanded = false
   },
   methods: {
+    formatVariable(name) {
+      return '${' + name + '}'
+    },
     copyVariable(name) {
-      copy('${' + name + '}')
+      copy(this.formatVariable(name))
     }
   }
 }
@@ -104,7 +103,11 @@ export default {
 }
 
 .settings-variable-input__notice {
-  margin-bottom: 16px;
+  margin: 0 0 12px;
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 .settings-variable-input__help,
 .settings-variable-input__copy {
@@ -121,14 +124,13 @@ export default {
   cursor: pointer;
 }
 .settings-variable-input__help {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 4px;
+  width: fit-content;
+  max-width: 100%;
   margin-top: 6px;
-}
-
-.settings-variable-input__help .is-expanded {
-  transform: rotate(180deg);
+  margin-inline-start: auto;
 }
 
 .settings-variable-input__variables {

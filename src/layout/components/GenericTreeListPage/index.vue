@@ -1,5 +1,5 @@
 <template>
-  <Page v-bind="pageAttrs">
+  <Page :content-centered="false" v-bind="pageAttrs">
     <TreeTable v-bind="treeTableAttrs" ref="TreeTable" v-on="forwardedListeners">
       <template #table>
         <slot name="table" />

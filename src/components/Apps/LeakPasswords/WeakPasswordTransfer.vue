@@ -2,6 +2,7 @@
   <SettingsDialog
     :visible="importVisible"
     :title="$t('Import')"
+    :description="$t('SecurityPasswordLayout.ImportHelp')"
     width="520px"
     :close-on-click-modal="!busy && !rows.length"
     :close-on-press-escape="!busy && !rows.length"
@@ -11,9 +12,6 @@
     @update:visible="closeImport"
   >
     <div class="weak-password-transfer">
-      <el-alert type="info" :closable="false">{{
-        $t('SecurityPasswordLayout.ImportHelp')
-      }}</el-alert>
       <p v-if="error" class="weak-password-transfer__error" role="alert">{{ error }}</p>
       <div class="weak-password-transfer__file">
         <input
@@ -115,6 +113,7 @@
   <SettingsDialog
     :visible="exportVisible"
     :title="$t('Export')"
+    :description="$t('SecurityPasswordLayout.ExportHelp')"
     width="440px"
     :close-on-click-modal="!busy"
     :close-on-press-escape="!busy"
@@ -124,9 +123,6 @@
     @update:visible="closeExport"
   >
     <div class="weak-password-transfer">
-      <p class="weak-password-transfer__description">
-        {{ $t('SecurityPasswordLayout.ExportHelp') }}
-      </p>
       <el-form label-position="top">
         <el-form-item :label="$t('FileType')">
           <el-radio-group v-model="format" :disabled="busy"
@@ -588,9 +584,6 @@ export default {
 .weak-password-transfer__error {
   color: var(--el-color-danger);
   overflow-wrap: anywhere;
-}
-.weak-password-transfer__description {
-  color: var(--color-text-secondary);
 }
 .weak-password-transfer__ranges {
   display: flex;

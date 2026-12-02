@@ -30,7 +30,9 @@
       :error="requestError"
       :action-label="$t('Remove')"
       :batch-action-label="$t('SettingsForm.BatchRemove')"
+      :batch-action-type="batchActionType"
       action-tone="danger"
+      :selection-tone="selectionTone"
       quick-add
       :quick-add-label="$t('QuickAdd')"
       @update:visible="handleVisibleChange"
@@ -38,43 +40,35 @@
       @action="removeItems($event.ids)"
       @add="startQuickAdd"
     >
-      <template #notice>
-        <el-alert
-          v-if="description || examples.length"
-          class="settings-list-editor__help"
-          :class="{ 'is-expanded': examplesExpanded }"
-          type="info"
-          :closable="false"
-        >
-          <template #title>
+      <template v-if="description || examples.length" #help>
+        <div class="settings-list-editor__help" :class="{ 'is-expanded': examplesExpanded }">
+          <span
+            v-if="description"
+            v-sanitize="description"
+            class="settings-list-editor__help-text"
+          />
+          <button
+            v-if="examples.length"
+            type="button"
+            class="settings-list-editor__examples-toggle"
+            :aria-expanded="examplesExpanded"
+            @click="examplesExpanded = !examplesExpanded"
+          >
+            {{ $t(examplesExpanded ? 'SettingsForm.HideExamples' : 'SettingsForm.ViewExamples') }}
+            <SettingsExpandIcon :expanded="examplesExpanded" />
+          </button>
+          <span v-if="examplesExpanded" class="settings-list-editor__examples" role="list">
             <span
-              v-if="description"
-              v-sanitize="description"
-              class="settings-list-editor__help-text"
-            />
-            <button
-              v-if="examples.length"
-              type="button"
-              class="settings-list-editor__examples-toggle"
-              :aria-expanded="examplesExpanded"
-              @click="examplesExpanded = !examplesExpanded"
+              v-for="example in examples"
+              :key="example.value"
+              class="settings-list-editor__example"
+              role="listitem"
             >
-              {{ $t(examplesExpanded ? 'SettingsForm.HideExamples' : 'SettingsForm.ViewExamples') }}
-              <el-icon aria-hidden="true"><ArrowDown /></el-icon>
-            </button>
-            <span v-if="examplesExpanded" class="settings-list-editor__examples" role="list">
-              <span
-                v-for="example in examples"
-                :key="example.value"
-                class="settings-list-editor__example"
-                role="listitem"
-              >
-                <span>{{ example.label }}</span>
-                <code>{{ example.value }}</code>
-              </span>
+              <span>{{ example.label }}</span>
+              <code>{{ example.value }}</code>
             </span>
-          </template>
-        </el-alert>
+          </span>
+        </div>
       </template>
       <template v-if="adding" #quick-add>
         <div class="settings-list__entry">
@@ -105,12 +99,13 @@
 <script>
 import SettingsListDialog from './SettingsListDialog.vue'
 import SettingsInput from './SettingsInput.vue'
+import SettingsExpandIcon from './SettingsExpandIcon.vue'
 import { SETTINGS_EDITOR_CONTEXT } from './context'
 
 export default {
   name: 'SettingsListEditor',
   inheritAttrs: false,
-  components: { SettingsListDialog, SettingsInput },
+  components: { SettingsListDialog, SettingsInput, SettingsExpandIcon },
   inject: {
     settingsEditorContext: { from: SETTINGS_EDITOR_CONTEXT, default: null }
   },
@@ -124,6 +119,8 @@ export default {
     examples: { type: Array, default: () => [] },
     placeholder: { type: String, default: '' },
     emptySearchText: { type: String, default: '' },
+    batchActionType: SettingsListDialog.props.batchActionType,
+    selectionTone: SettingsListDialog.props.selectionTone,
     itemValidator: { type: Function, default: null },
     addDisabledReason: { type: String, default: '' },
     unique: Boolean,
@@ -360,21 +357,14 @@ export default {
 
 <style lang="scss" scoped>
 .settings-list-editor__help {
-  flex: 0 0 auto;
-  margin-bottom: 14px;
+  min-width: 0;
   overflow-wrap: anywhere;
 
   &.is-expanded {
-    align-items: flex-start;
     max-height: min(280px, 40vh);
     max-height: min(280px, 40dvh);
     overflow-y: auto;
     overscroll-behavior: contain;
-  }
-
-  :deep(.el-alert__content) {
-    width: 100%;
-    min-width: 0;
   }
 }
 
@@ -403,10 +393,6 @@ export default {
   &:focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 2px;
-  }
-
-  &[aria-expanded='true'] .el-icon {
-    transform: rotate(180deg);
   }
 }
 

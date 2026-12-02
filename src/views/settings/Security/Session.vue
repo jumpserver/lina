@@ -18,7 +18,7 @@ export default {
     const licensed = this.$store.getters.hasValidLicense
     const numberField = (label, min, max, unit) => ({
       ...createSettingsNumberField(
-        { min, max, unit },
+        { min, max, unit, ...(['px', '°'].includes(unit) ? { unitWidth: '2ch' } : {}) },
         min === undefined
           ? this.$t('SettingsForm.Integer')
           : this.$t('SettingsForm.IntegerRange', { min, max })
@@ -41,14 +41,16 @@ export default {
       { name: 'assetName', label: this.$t('assetName'), default: 'server-01' },
       { name: 'assetAddress', label: this.$t('assetAddress'), default: '192.168.1.1' }
     ]
-    const variableField = (label, options) => ({
+    const variableField = (field, label, options) => ({
       component: SettingsTextEditor,
       label: text(label),
       helpText: '',
       el: {
+        field,
         title: text(label),
         variables: options,
-        description: this.$tm('SecuritySessionLayout.VariableHelp')
+        description: this.$tm('SecuritySessionLayout.VariableHelp'),
+        descriptionHighlights: ['${key}', this.$t('SettingsForm.ViewVariables')]
       }
     })
     const config = {
@@ -98,8 +100,16 @@ export default {
         SECURITY_MAX_IDLE_TIME: numberField('IdleTimeout', 1, 99999, this.$t('Minutes')),
         SECURITY_MAX_SESSION_TIME: numberField('SessionTimeout', 1, 99999, this.$t('Hour')),
         SECURITY_WATERMARK_ENABLED: { label: text('EnableWatermark') },
-        SECURITY_WATERMARK_SESSION_CONTENT: variableField('SessionContent', sessionVariables),
-        SECURITY_WATERMARK_CONSOLE_CONTENT: variableField('ConsoleContent', variables),
+        SECURITY_WATERMARK_SESSION_CONTENT: variableField(
+          'SECURITY_WATERMARK_SESSION_CONTENT',
+          'SessionContent',
+          sessionVariables
+        ),
+        SECURITY_WATERMARK_CONSOLE_CONTENT: variableField(
+          'SECURITY_WATERMARK_CONSOLE_CONTENT',
+          'ConsoleContent',
+          variables
+        ),
         SECURITY_WATERMARK_FONT_SIZE: numberField('FontSize', 1, 100, 'px'),
         SECURITY_WATERMARK_WIDTH: numberField('Width', undefined, undefined, 'px'),
         SECURITY_WATERMARK_HEIGHT: numberField('Height', undefined, undefined, 'px'),
