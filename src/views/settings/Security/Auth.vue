@@ -35,7 +35,7 @@ export default {
         ],
         [
           'SecurityAuthLayout.OTPAdvanced',
-          ['OTP_ISSUER_NAME', 'OTP_VALID_WINDOW'],
+          ['OTP_VALID_WINDOW', 'OTP_ISSUER_NAME'],
           { subgroup: true, description: 'SecurityAuthLayout.OTPAdvancedHelp', compact: true }
         ],
         [
@@ -138,19 +138,29 @@ export default {
         SECURITY_MFA_AUTH_ENABLED_FOR_THIRD_PARTY: {
           helpText: this.$t('ThirdPartyMfaHelpText')
         },
-        SECURITY_UNCOMMON_USERS_TTL: numberField(30, 99999, { unit: this.$t('Days') }),
-        SECURITY_MFA_VERIFY_TTL: numberField(5, 36000, {
-          unit: this.$t('SecurityAuthLayout.Seconds')
-        }),
-        OTP_VALID_WINDOW: numberField(0, 10, { width: 230 }),
+        SECURITY_UNCOMMON_USERS_TTL: {
+          ...numberField(30, 99999, { unit: this.$t('Days') }),
+          helpText: this.$t('SecurityAuthLayout.InactiveUsersSummary'),
+          helpDetails: this.$t('SecurityAuthLayout.InactiveUsersDetails')
+        },
+        SECURITY_MFA_VERIFY_TTL: {
+          ...numberField(5, 36000, { unit: this.$t('SecurityAuthLayout.Seconds') }),
+          helpText: this.$t('SecurityAuthLayout.MFAVerificationSummary'),
+          helpDetails: this.$t('SecurityAuthLayout.MFAVerificationDetails')
+        },
+        OTP_VALID_WINDOW: {
+          ...numberField(0, 10, { unit: this.$t('SecurityAuthLayout.Windows') }),
+          helpText: this.$t('SecurityAuthLayout.OTPWindowSummary'),
+          helpDetails: this.$t('SecurityAuthLayout.OTPWindowDetails')
+        },
         OTP_ISSUER_NAME: {
           component: SettingsInput,
-          el: { maxlength: 16 },
+          el: { maxlength: 32 },
           rules: [
             {
               type: 'string',
-              max: 16,
-              message: this.$t('SettingsForm.MaxLength', { max: 16 }),
+              max: 32,
+              message: this.$t('SettingsForm.MaxLength', { max: 32 }),
               trigger: ['change', 'blur']
             }
           ]

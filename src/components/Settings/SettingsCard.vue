@@ -4,25 +4,56 @@
       <slot name="header">
         <div class="settings-card__heading">
           <h3 v-if="title">{{ title }}</h3>
-          <p v-if="description" class="settings-card__description">{{ description }}</p>
+          <SettingsFieldHelp
+            v-if="description"
+            class="settings-card__description"
+            :text="description"
+            :summary="descriptionSummary"
+          />
         </div>
       </slot>
     </header>
     <div v-show="!collapsed" class="settings-card__body">
       <slot />
     </div>
+    <footer v-if="$slots.footer" v-show="!collapsed" class="settings-card__footer">
+      <slot name="footer" />
+    </footer>
   </section>
 </template>
 
 <script>
+import { observeCardFieldLayout } from './cardFieldLayout'
+import SettingsFieldHelp from './SettingsFieldHelp.vue'
+
 export default {
   name: 'SettingsCard',
+  components: { SettingsFieldHelp },
   props: {
     title: { type: String, default: '' },
     description: { type: String, default: '' },
+    descriptionSummary: { type: String, default: '' },
     compact: Boolean,
     hidden: Boolean,
     collapsed: Boolean
+  },
+  mounted() {
+    this.observeFieldLayout()
+  },
+  activated() {
+    this.observeFieldLayout()
+  },
+  deactivated() {
+    this.stopFieldLayout?.()
+  },
+  beforeUnmount() {
+    this.stopFieldLayout?.()
+  },
+  methods: {
+    observeFieldLayout() {
+      this.stopFieldLayout?.()
+      this.stopFieldLayout = observeCardFieldLayout(this.$el)
+    }
   }
 }
 </script>
@@ -57,7 +88,7 @@ export default {
   }
 }
 
-.settings-card__description {
+.settings-card__heading > .settings-card__description {
   margin: 5px 0 0;
   color: var(--color-text-secondary);
   font-size: 12px;
@@ -73,6 +104,11 @@ export default {
   border: 0;
 }
 
+.settings-card__footer {
+  padding: 16px 26px;
+  border-top: 1px solid var(--el-border-color-light);
+}
+
 .settings-card--compact {
   --settings-field-gap: 20px;
 }
@@ -85,6 +121,10 @@ export default {
   .settings-card__body {
     padding: 20px;
   }
+
+  .settings-card__footer {
+    padding-inline: 20px;
+  }
 }
 
 @container settings-card (max-width: 350px) {
@@ -94,6 +134,10 @@ export default {
 
   .settings-card__body {
     padding: 20px 16px;
+  }
+
+  .settings-card__footer {
+    padding-inline: 16px;
   }
 }
 </style>

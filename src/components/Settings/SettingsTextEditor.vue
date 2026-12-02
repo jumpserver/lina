@@ -9,27 +9,43 @@
       {{ $t('SettingsForm.Manage') }}
     </el-button>
     <SettingsDialog
-      v-model:visible="visible"
+      :visible="visible"
       class="settings-text-editor-dialog"
       :title="title"
+      :description="description"
+      :description-highlights="descriptionHighlights"
       max-height="560px"
-      :close-on-click-modal="!hasChanges"
-      :close-on-press-escape="!hasChanges"
+      :close-on-click-modal="!hasChanges && !pending"
+      :close-on-press-escape="!hasChanges && !pending"
+      :before-close="beforeClose"
       destroy-on-close
+      @update:visible="handleVisibleChange"
       @cancel="closeEditor"
       @confirm="confirmEditor"
     >
       <div ref="body" class="settings-text-editor__body">
         <SettingsVariableInput
           :value="draft"
-          :disabled="isDisabled"
+          :disabled="isDisabled || saving"
           :label="title"
           :variables="variables"
-          :description="description"
           :autosize="{ minRows: 4, maxRows: 8 }"
-          @input="draft = $event"
+          @input="updateDraft"
         />
+        <p v-if="requestError" class="settings-text-editor__error" role="alert">
+          {{ requestError }}
+        </p>
       </div>
+      <template #footer>
+        <el-button :disabled="pending" @click="closeEditor">{{ $t('Cancel') }}</el-button>
+        <el-button
+          type="primary"
+          :loading="saving"
+          :disabled="isDisabled || pending"
+          @click="confirmEditor"
+          >{{ $t('Confirm') }}</el-button
+        >
+      </template>
     </SettingsDialog>
   </div>
 </template>
@@ -46,14 +62,24 @@ export default {
   inject: { settingsEditorContext: { from: SETTINGS_EDITOR_CONTEXT, default: null } },
   props: {
     value: { type: String, default: '' },
+    field: { type: String, required: true },
     disabled: Boolean,
     title: { type: String, default: '' },
     description: { type: String, default: '' },
+    descriptionHighlights: { type: Array, default: () => [] },
     variables: { type: Array, default: () => [] }
   },
-  emits: ['input'],
   data() {
-    return { visible: false, draft: '', initialValue: '', unregisterEditor: null }
+    return {
+      visible: false,
+      draft: '',
+      initialValue: '',
+      saving: false,
+      requestError: '',
+      requestVersion: 0,
+      unregisterEditor: null,
+      unregisterFieldDraft: null
+    }
   },
   computed: {
     isDisabled() {
@@ -61,6 +87,9 @@ export default {
     },
     hasChanges() {
       return this.draft !== this.initialValue
+    },
+    pending() {
+      return this.saving || !!this.settingsEditorContext?.isSubmitting?.()
     }
   },
   watch: {
@@ -72,28 +101,81 @@ export default {
     this.unregisterEditor = this.settingsEditorContext?.register(
       (target) => this.visible && this.$refs.body?.closest('.el-dialog')?.contains(target)
     )
+    this.unregisterFieldDraft = this.settingsEditorContext?.registerFieldDraft?.(
+      this.field,
+      () => this.visible && this.hasChanges
+    )
   },
   deactivated() {
-    this.closeEditor()
+    this.releaseDraft()
   },
   beforeUnmount() {
+    this.releaseDraft()
     this.unregisterEditor?.()
+    this.unregisterFieldDraft?.()
   },
   methods: {
     openEditor() {
-      if (this.isDisabled || this.visible) return
+      if (this.isDisabled || this.pending || this.visible) return
       this.initialValue = this.value
       this.draft = this.value
+      this.requestError = ''
       this.visible = true
     },
     closeEditor() {
-      this.visible = false
+      if (this.pending) return
+      this.releaseDraft()
     },
-    confirmEditor() {
-      if (this.isDisabled) return
-      // The page owns validation and persistence; confirming only updates its draft.
-      if (this.hasChanges) this.$emit('input', this.draft)
-      this.closeEditor()
+    handleVisibleChange(visible) {
+      if (!visible) this.closeEditor()
+    },
+    beforeClose(done) {
+      if (!this.pending) done()
+    },
+    updateDraft(value) {
+      if (this.isDisabled || this.saving) return
+      this.draft = value
+      this.requestError = ''
+    },
+    releaseDraft() {
+      this.requestVersion++
+      this.visible = false
+      this.draft = ''
+      this.initialValue = ''
+      this.requestError = ''
+      this.saving = false
+    },
+    async confirmEditor() {
+      if (this.isDisabled || this.pending || !this.visible) return
+      if (!this.hasChanges) {
+        this.closeEditor()
+        return
+      }
+      const submitted = this.draft
+      const version = ++this.requestVersion
+      this.saving = true
+      this.requestError = ''
+      try {
+        if (!this.field || !this.settingsEditorContext?.saveFields) {
+          throw new Error(this.$t('SetFailed'))
+        }
+        // Dialog drafts stay local until this independent field save succeeds.
+        // The shared context reconciles confirmed values and shows the toast.
+        await this.settingsEditorContext.saveFields({ [this.field]: submitted })
+        if (version !== this.requestVersion) return
+        this.releaseDraft()
+      } catch (error) {
+        if (version !== this.requestVersion) return
+        const data = error?.response?.data
+        const detail = data?.[this.field] || data?.non_field_errors || data?.detail
+        this.requestError = Array.isArray(detail)
+          ? detail.filter((item) => typeof item === 'string').join(' ') || this.$t('SetFailed')
+          : typeof detail === 'string'
+            ? detail
+            : this.$t('SetFailed')
+      } finally {
+        if (version === this.requestVersion) this.saving = false
+      }
     }
   }
 }
@@ -109,5 +191,13 @@ export default {
   flex-direction: column;
   gap: 16px;
   min-width: 0;
+}
+
+.settings-text-editor__error {
+  margin: 0;
+  color: var(--el-color-danger);
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 </style>

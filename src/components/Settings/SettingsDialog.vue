@@ -13,7 +13,24 @@
     @confirm="$emit('confirm')"
     @cancel="$emit('cancel')"
   >
-    <template v-for="(_, name) in $slots" :key="name" #[name]="scope">
+    <template v-if="hasHelp || $slots.header" #header="scope">
+      <div class="settings-dialog__heading">
+        <div class="settings-dialog__title-content">
+          <slot name="header" v-bind="scope">
+            <span :id="scope.titleId" :class="scope.titleClass">{{ $attrs.title }}</span>
+          </slot>
+        </div>
+        <SettingsDialogHelp
+          v-if="hasHelp"
+          :active="!!$attrs.visible"
+          :description="description"
+          :description-highlights="descriptionHighlights"
+        >
+          <template v-if="$slots.help" #default><slot name="help" /></template>
+        </SettingsDialogHelp>
+      </div>
+    </template>
+    <template v-for="name in forwardedSlots" :key="name" #[name]="scope">
       <slot :name="name" v-bind="scope || {}" />
     </template>
   </Dialog>
@@ -21,19 +38,31 @@
 
 <script>
 import Dialog from '@/components/Dialog/index.vue'
+import SettingsDialogHelp from './SettingsDialogHelp.vue'
 import inputModality from './inputModality'
+import './controlStyles.scss'
 
 export default {
   name: 'SettingsDialog',
   inheritAttrs: false,
   mixins: [inputModality],
-  components: { Dialog },
+  components: { Dialog, SettingsDialogHelp },
   props: {
     width: { type: String, default: '520px' },
     maxHeight: { type: String, default: '640px' },
-    bodyScroll: { type: Boolean, default: true }
+    bodyScroll: { type: Boolean, default: true },
+    description: { type: String, default: '' },
+    descriptionHighlights: { type: Array, default: () => [] }
   },
-  emits: ['update:visible', 'confirm', 'cancel']
+  emits: ['update:visible', 'confirm', 'cancel'],
+  computed: {
+    hasHelp() {
+      return !!(this.description || this.$slots.help)
+    },
+    forwardedSlots() {
+      return Object.keys(this.$slots).filter((name) => !['header', 'help'].includes(name))
+    }
+  }
 }
 </script>
 
@@ -59,6 +88,19 @@ export default {
     font-size: 17px;
     font-weight: 500;
     line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  .settings-dialog__heading {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .settings-dialog__title-content {
+    flex: 0 1 auto;
+    min-width: 0;
     overflow-wrap: anywhere;
   }
 

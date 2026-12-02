@@ -1,5 +1,5 @@
 <template>
-  <TabPage v-model:active-menu="activeMenu" :submenu="submenu">
+  <TabPage v-model:active-menu="activeMenu" :submenu="submenu" :help-tip="helpMessage">
     <keep-alive>
       <component :is="activeMenu" />
     </keep-alive>
@@ -21,7 +21,7 @@ export default {
       activeMenu: 'Email',
       submenu: [
         {
-          title: this.$t('Email'),
+          title: this.$t('EmailSettings.Server'),
           name: 'Email',
           hidden: !this.$hasPerm('settings.change_email')
         },
@@ -38,9 +38,15 @@ export default {
         {
           title: this.$t('MsgSubscribe'),
           name: 'Subscribe',
+          contentCentered: false,
           hidden: !this.$hasPerm('settings.change_systemmsgsubscription')
         }
       ]
+    }
+  },
+  computed: {
+    helpMessage() {
+      return this.activeMenu === 'Email' ? this.$t('EmailSettings.Notice') : ''
     }
   }
 }

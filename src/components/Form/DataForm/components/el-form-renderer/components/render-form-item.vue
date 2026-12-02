@@ -35,6 +35,7 @@
           <i class="fa fa-question-circle-o help-tip-icon" />
         </el-tooltip>
       </span>
+      <slot name="label-append" />
     </template>
     <template v-if="readonly && hasReadonlyContent">
       <div
@@ -91,7 +92,7 @@
         </el-radio>
       </template>
     </component>
-    <div v-if="helpText" :class="data.type" class="help-block">
+    <div v-if="hasHelpText" :class="data.type" class="help-block">
       <el-alert
         v-if="helpText.startsWith('!')"
         :closable="false"
@@ -101,7 +102,9 @@
       >
         <span v-sanitize="helpText.replace(/^!/, '')" />
       </el-alert>
-      <span v-else v-sanitize="helpText" />
+      <slot v-else name="help-text" :text="helpText">
+        <span v-sanitize="helpText" />
+      </slot>
     </div>
     <div v-if="data.helpTextFormatter" class="help-block">
       <RenderHelpTextSafe :render-content="data.helpTextFormatter" />
@@ -190,6 +193,9 @@ export default {
     }
   },
   computed: {
+    hasHelpText() {
+      return !!this.helpText
+    },
     helpText() {
       return typeof this.data.helpText === 'string' ? this.data.helpText : ''
     },

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { parse } from '@vue/compiler-sfc'
-import { createRenderer, h, KeepAlive, nextTick } from 'vue'
+import { createRenderer, h, KeepAlive, nextTick, unref } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { createStore } from 'vuex'
 import { redirectLegacyMCPSettings } from '../src/router/settings/legacy-mcp.js'
@@ -15,7 +15,10 @@ async function load(path, dependencies = {}) {
   const script = path.endsWith('.vue') ? parse(raw).descriptor.script.content : raw
   return new Function(
     ...Object.keys(dependencies),
-    script.replace(/^import[\s\S]*?from ['"][^'"]+['"]\s*$/gm, '').replace('export default', 'return')
+    script
+      .replace(/^import[\s\S]*?from ['"][^'"]+['"]\s*$/gm, '')
+      .replace(/^export (const|let|var|function) /gm, '$1 ')
+      .replace('export default', 'return')
   )(...Object.values(dependencies))
 }
 const routeView = new Function(
@@ -28,7 +31,12 @@ const settings = await load('router/settings/index.js', {
   i18n: { t: (value) => value }, empty: {}, store: {}, openJDMC() {}, getFirstAccessibleChildPath() {}, redirectLegacyMCPSettings
 })
 const roleRoute = settings.children.find((route) => route.path === '/settings/roles').children.find((route) => route.name === 'RoleList')
+const pageContentLayout = await load('layout/components/pageContentLayout.js', {
+  unref,
+  DRAWER_RUNTIME_CONTEXT: Symbol('drawer')
+})
 const TabPage = await load('layout/components/TabPage/index.vue', {
+  pageContentLayout,
   Icon: {}, Page: {}, TAB_NAVIGATION_CONTEXT: Symbol('tab'),
   TAB_NAVIGATION_SCOPE: { LOCAL: 'local', ROUTE: 'route', DRAWER: 'drawer' },
   toSentenceCase: (value) => value, resolveAsyncComponentCompat: (value) => value,

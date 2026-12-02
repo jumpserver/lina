@@ -20,7 +20,8 @@ export default {
       submenu: [
         {
           title: this.$t('TaskList'),
-          name: 'TaskList'
+          name: 'TaskList',
+          contentCentered: false
         },
         {
           title: this.$t('Cleaning'),

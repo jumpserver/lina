@@ -1,5 +1,5 @@
 <template>
-  <Page v-bind="pageAttrs" :class="{ drawer: drawer }">
+  <Page :content-centered="false" v-bind="pageAttrs" :class="{ drawer: drawer }">
     <IBox>
       <slot name="form-header" />
       <GenericCreateUpdateForm v-bind="$attrs" ref="createUpdateForm" />
