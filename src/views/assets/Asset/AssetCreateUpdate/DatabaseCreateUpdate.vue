@@ -27,6 +27,7 @@ export default {
         postgresql: ['client_cert', 'client_key', 'pg_ssl_mode'],
         mysql: ['client_cert', 'client_key', 'allow_invalid_cert'],
         mariadb: ['client_cert', 'client_key', 'allow_invalid_cert'],
+        clickhouse: ['client_cert', 'client_key', 'allow_invalid_cert'],
         mongodb: ['client_key', 'allow_invalid_cert']
       }
 
@@ -47,7 +48,7 @@ export default {
         },
         use_ssl: {
           label: this.$t('UseSSL'),
-          helpText: ['mysql', 'mariadb', 'postgresql'].includes(platform)
+          helpText: ['mysql', 'mariadb', 'postgresql', 'clickhouse'].includes(platform)
             ? this.$t('DatabaseSSLBackendHelp')
             : undefined,
           component: 'el-switch',
@@ -61,7 +62,10 @@ export default {
         },
         allow_invalid_cert: {
           label: this.$t('AllowInvalidCert'),
-          helpText: this.$t('DatabaseSSLInsecureHelp'),
+          helpText:
+            platform === 'clickhouse'
+              ? this.$t('ClickHouseSSLInsecureHelp')
+              : this.$t('DatabaseSSLInsecureHelp'),
           hidden: (form) => {
             return !form.use_ssl
           },

@@ -4361,5 +4361,6 @@
     "ClientLifetime": "最長登入有效期",
     "ClientIdleHelp": "0 表示關閉自動鎖定。閒置達到設定時間後鎖定，切換登入使用者不會重設之前使用者的閒置計時。輸入鎖定畫面密碼解鎖，外部應用程式視窗不受保護。"
   },
-  "NoTitle": "無標題"
+  "NoTitle": "無標題",
+  "ClickHouseSSLInsecureHelp": "啟用後，Web CLI、SSH、資料庫工作台與自動化任務會略過憑證與主機名稱驗證。使用本機資料庫用戶端時，Magnus 仍會驗證這兩項。"
 }
