@@ -4473,5 +4473,6 @@
   "NeverExpires": "永不过期",
   "SSL": "SSL",
   "TLS": "TLS",
-  "Template": "模板"
+  "Template": "模板",
+  "ReportExportExcelTip": "将下载当前报告的 Excel 文件。"
 }

@@ -4473,5 +4473,6 @@
   "NeverExpires": "Never",
   "SSL": "SSL",
   "TLS": "TLS",
-  "Template": "Template"
+  "Template": "Template",
+  "ReportExportExcelTip": "The current report will be downloaded as an Excel file."
 }
