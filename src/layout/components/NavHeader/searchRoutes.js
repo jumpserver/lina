@@ -1,0 +1,78 @@
+const MAX_ROUTE_SUGGESTIONS = 5
+
+function normalizePath(path) {
+  if (!path) return ''
+  const normalized = path.startsWith('/') ? path : `/${path}`
+  const collapsed = normalized.replace(/\/{2,}/g, '/')
+  return collapsed.length > 1 ? collapsed.replace(/\/+$/, '') : collapsed
+}
+
+function resolveRoutePath(route, parentPath) {
+  if (route.meta?.fullPath) {
+    return normalizePath(route.meta.fullPath)
+  }
+
+  const path = route.path || ''
+  if (!path) return normalizePath(parentPath)
+  if (path.startsWith('/')) return normalizePath(path)
+  return normalizePath(`${parentPath}/${path}`)
+}
+
+function isDynamicPath(path) {
+  return /(^|\/):[^/]+/.test(path)
+}
+
+function isSearchableRoute(route, path) {
+  if (!path || path === '/') return false
+  if (route.meta?.action && route.meta.action !== 'list') return false
+  if (isDynamicPath(path)) return false
+  return !route.children?.length
+}
+
+export function collectSearchRoutes(routes, parentPath = '') {
+  const suggestions = new Map()
+
+  const walk = (items, basePath) => {
+    for (const route of items || []) {
+      if (!route || route.hidden === true || route.meta?.hidden === true) continue
+
+      const path = resolveRoutePath(route, basePath)
+      if (isSearchableRoute(route, path)) {
+        const suggestion = {
+          name: route.name,
+          path,
+          title: route.meta?.title
+        }
+        const existing = suggestions.get(path)
+        if (!existing || (!existing.title && suggestion.title)) {
+          suggestions.set(path, suggestion)
+        }
+      }
+
+      if (route.children?.length) {
+        walk(route.children, path)
+      }
+    }
+  }
+
+  walk(routes, parentPath)
+  return [...suggestions.values()]
+}
+
+export function filterSearchRoutes(routes, query, limit = MAX_ROUTE_SUGGESTIONS) {
+  const keyword = String(query || '')
+    .trim()
+    .toLowerCase()
+
+  if (!keyword) return []
+
+  return (routes || [])
+    .filter((route) => {
+      return [route.title, route.name, route.path].some((value) => {
+        return String(value || '')
+          .toLowerCase()
+          .includes(keyword)
+      })
+    })
+    .slice(0, limit)
+}
