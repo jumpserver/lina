@@ -9,8 +9,10 @@
     }"
     :style="panelStyle"
   >
-    <div class="settings-form-panel__content">
-      <slot />
+    <div class="settings-form-panel__viewport">
+      <div class="settings-form-panel__content">
+        <slot />
+      </div>
     </div>
   </div>
 </template>
@@ -66,11 +68,11 @@ export default {
   margin-inline: auto;
 }
 
-.settings-form-panel--start > .settings-form-panel__content {
+.settings-form-panel--start .settings-form-panel__content {
   margin-inline: 0 auto;
 }
 
-.settings-form-panel--inset-content > .settings-form-panel__content {
+.settings-form-panel--inset-content .settings-form-panel__content {
   box-sizing: border-box;
   padding: 22px 26px 25px;
 }
@@ -84,6 +86,19 @@ export default {
   border-color: var(--el-border-color-light);
 }
 
+/* Clip extended section rules at the panel padding, independently of the
+   constrained form and its sticky footer. */
+.settings-form-panel:not(.settings-form-panel--plain, .settings-form-panel--bordered)
+  > .settings-form-panel__viewport {
+  overflow-x: clip;
+}
+
+.settings-form-panel:not(.settings-form-panel--plain, .settings-form-panel--bordered)
+  :deep(.settings-form-card) {
+  --settings-panel-divider-outset: 100vw;
+  overflow-x: visible;
+}
+
 .settings-form-panel :deep(.settings-form-card .settings-card__heading h3) {
   font-size: 18px;
 }
@@ -93,13 +108,13 @@ export default {
     padding: 12px;
   }
 
-  .settings-form-panel--inset-content > .settings-form-panel__content {
+  .settings-form-panel--inset-content .settings-form-panel__content {
     padding: 20px;
   }
 }
 
 @media (max-width: 400px) {
-  .settings-form-panel--inset-content > .settings-form-panel__content {
+  .settings-form-panel--inset-content .settings-form-panel__content {
     padding-inline: 16px;
   }
 }

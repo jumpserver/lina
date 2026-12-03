@@ -33,8 +33,9 @@ export default {
           hidden: !this.$hasPerm('settings.change_email')
         },
         {
-          title: this.$t('SMS'),
+          title: this.$t('SMSSettings.Title'),
           name: 'SMS',
+          contentCentered: false,
           hidden: !this.$hasPerm('settings.change_sms') || !this.$store.getters.hasValidLicense
         },
         {
@@ -50,6 +51,7 @@ export default {
     helpMessage() {
       const messages = {
         Email: 'EmailSettings.Notice',
+        SMS: 'SMSSettings.Notice',
         MsgTemplate: 'NotificationTemplates.Notice'
       }
       return messages[this.activeMenu] ? this.$t(messages[this.activeMenu]) : ''

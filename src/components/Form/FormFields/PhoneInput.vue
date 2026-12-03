@@ -1,6 +1,27 @@
 <template>
-  <div :class="{ 'phone-input--number-focused': numberFocused }" class="compound-field phone-input">
+  <div class="compound-field phone-input">
+    <SettingsSelect
+      v-if="searchableCode"
+      class="phone-input__code"
+      :value="selectedCountryId"
+      :options="countryOptions"
+      :aria-label="$t('SMSSettings.SearchCallingCode')"
+      :disabled="disabled"
+      :fit-content="false"
+      default-first-option
+      filterable
+      @change="selectCountry"
+    >
+      <template #label="{ open }">{{ open ? $t('Search') : rawValue.code }}</template>
+      <template #option="{ option }">
+        <span class="phone-input__country-option">
+          <span :title="option.countryName">{{ option.flag }} {{ option.countryName }}</span>
+          <span>{{ option.dialCode }}</span>
+        </span>
+      </template>
+    </SettingsSelect>
     <el-select
+      v-else
       v-model="rawValue.code"
       :disabled="disabled"
       :placeholder="$tc('Select')"
@@ -10,11 +31,11 @@
       <el-option
         v-for="country in countries"
         :key="country.name"
-        :label="country.value"
-        :value="country.value"
+        :label="country.phone_code"
+        :value="country.phone_code"
       >
-        <span class="country-name">{{ country.name }}</span>
-        <span style="float: right; font-size: 13px">{{ country.value }}</span>
+        <span class="country-name">{{ country.flag }} {{ country.name }}</span>
+        <span style="float: right; font-size: 13px">{{ country.phone_code }}</span>
       </el-option>
     </el-select>
     <el-input
@@ -23,18 +44,21 @@
       :placeholder="$tc('InputPhone')"
       class="phone-input__number jms-input-spacing"
       required
-      @blur="numberFocused = false"
-      @focus="numberFocused = true"
       @input="onInputChange"
     />
   </div>
 </template>
 
 <script>
+import SettingsSelect from '@/components/Settings/SettingsSelect.vue'
+
 export default {
   name: 'PhoneInput',
+  components: { SettingsSelect },
   emits: ['input', 'change'],
   props: {
+    structuredValue: Boolean,
+    searchableCode: Boolean,
     disabled: {
       type: Boolean,
       default: false
@@ -47,11 +71,39 @@ export default {
   data() {
     return {
       rawValue: {},
-      numberFocused: false,
-      countries: [{ name: 'China', value: '+86' }]
+      selectedCountry: '',
+      countries: [{ code: 'CN', name: 'China', phone_code: '+86' }]
     }
   },
   computed: {
+    countryOptions() {
+      const names = new Intl.DisplayNames(this.$i18n.locale.replaceAll('_', '-'), {
+        type: 'region'
+      })
+      const englishNames = new Intl.DisplayNames('en', { type: 'region' })
+      return this.countries.map(({ code, name, flag, phone_code: dialCode }) => {
+        const countryName = code ? names.of(code) : name
+        const searchTerms = new Set([countryName, name, code && englishNames.of(code), dialCode])
+        return {
+          value: code || name,
+          label: [...searchTerms].filter(Boolean).join(' '),
+          countryName,
+          flag,
+          dialCode
+        }
+      })
+    },
+    selectedCountryId() {
+      // Countries can share a calling code. Keep the user's choice while editing.
+      const matching = this.countryOptions.filter(
+        (option) => option.dialCode === this.rawValue.code
+      )
+      return (
+        matching.find((option) => option.value === this.selectedCountry)?.value ||
+        matching[0]?.value ||
+        this.rawValue.code
+      )
+    },
     fullPhone() {
       if (!this.rawValue.phone) {
         return ''
@@ -59,19 +111,28 @@ export default {
       return `${this.rawValue.code}${this.rawValue.phone}`
     }
   },
+  watch: {
+    value(value) {
+      if (this.structuredValue) this.rawValue = this.normalizeValue(value)
+    }
+  },
   created() {
     this.rawValue = this.normalizeValue(this.value)
   },
   mounted() {
     this.rawValue = this.normalizeValue(this.value)
-    this.$emit('input', this.fullPhone)
+    if (!this.structuredValue) this.$emit('input', this.fullPhone)
     this.$axios.get('/api/v1/common/countries/').then((res) => {
-      this.countries = res.map((item) => {
-        return { name: `${item.flag} ${item.name}`, value: item.phone_code }
-      })
+      this.countries = res
     })
   },
   methods: {
+    selectCountry(id) {
+      const country = this.countryOptions.find((option) => option.value === id)
+      if (!country) return
+      this.selectedCountry = id
+      this.onChange(country.dialCode)
+    },
     normalizeValue(value) {
       const defaults = { code: this.getDefaultCode(), phone: '' }
       value = value && typeof value === 'object' ? value : {}
@@ -104,65 +165,54 @@ export default {
       localStorage.setItem('prePhoneCode', countryCode)
     },
     onInputChange() {
-      this.$emit('input', this.fullPhone)
-      this.$emit('change', this.fullPhone)
+      const value = this.structuredValue ? { ...this.rawValue } : this.fullPhone
+      this.$emit('input', value)
+      this.$emit('change', value)
     }
   }
 }
 </script>
 
 <style lang="scss" scoped>
-/*
- * 边框方案见全局 .compound-field（element-form-controls.scss）。
- * PhoneInput 聚焦时只高亮当前号码段，不影响左侧区号段的外边框。
- */
-.phone-input {
-  position: relative;
+.compound-field.phone-input {
+  // Each segment draws its own frame and shares the one-pixel seam with its neighbour.
+  border-width: 0 !important;
+  overflow: hidden;
 
   > .phone-input__code.el-select,
   > .phone-input__number.el-input {
     --el-input-height: 28px;
 
-    min-height: 28px;
-    height: 28px;
-    align-self: center;
+    position: relative;
+    box-sizing: border-box;
+    height: 100%;
+    border: 1px solid var(--el-border-color);
+    overflow: hidden;
+
+    &:focus-within {
+      z-index: 1;
+      border-color: var(--el-color-primary);
+    }
+  }
+
+  > .phone-input__code.el-select {
+    border-start-start-radius: inherit;
+    border-end-start-radius: inherit;
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  > .phone-input__number.el-input {
+    margin-inline-start: -1px;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+    border-start-end-radius: inherit;
+    border-end-end-radius: inherit;
   }
 
   > .phone-input__number :deep(.el-input__wrapper) {
     min-height: 28px;
     height: 28px;
-  }
-}
-
-.phone-input--number-focused {
-  // Element Plus 内层会覆盖外容器的顶部边框，因此两个分段都在前景层明确描边。
-  overflow: visible !important;
-
-  &::before,
-  &::after {
-    content: '';
-    position: absolute;
-    top: -1px;
-    bottom: -1px;
-    box-sizing: border-box;
-    pointer-events: none;
-  }
-
-  // 号码输入段：四边及左侧分隔线均使用主色，避免顶部被内部 wrapper 遮住。
-  &::before {
-    z-index: 2;
-    right: -1px;
-    left: 84px;
-    border: 1px solid var(--el-color-primary);
-  }
-
-  // 区号段：上、左、下保持灰色，仅右侧分隔线使用主色。
-  &::after {
-    z-index: 1;
-    left: -1px;
-    width: 86px;
-    border: 1px solid var(--el-border-color);
-    border-right-color: var(--el-color-primary);
   }
 }
 
@@ -200,5 +250,24 @@ export default {
   text-overflow: ellipsis;
   white-space: nowrap;
   padding-right: 5px;
+}
+
+.phone-input__country-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: min(14rem, calc(100vw - 6rem));
+  vertical-align: top;
+
+  > :first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  > :last-child {
+    font-variant-numeric: tabular-nums;
+    color: var(--el-text-color-regular);
+  }
 }
 </style>

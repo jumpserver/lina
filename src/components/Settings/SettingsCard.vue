@@ -79,6 +79,7 @@ export default {
   container: settings-card / inline-size;
   min-width: 0;
   margin: 0;
+  padding-block-end: var(--settings-card-extra-space, 0px);
   overflow: hidden;
   border: 1px solid var(--el-border-color-light);
   border-radius: 8px;

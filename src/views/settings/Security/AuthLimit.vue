@@ -52,7 +52,6 @@ export default {
     ]
     const config = {
       url: '/api/v1/settings/setting/?category=security_login_limit',
-      columnCount: 2,
       dividers: ['SECURITY_LOGIN_IP_WHITE_LIST'],
       fields: [
         [
@@ -77,7 +76,7 @@ export default {
             'SECURITY_VIEW_BLOCKED_IPS',
             ...ipLists
           ],
-          { subgroup: true, description: 'SecurityLoginLimitLayout.IPLimitsHelp', column: 1 }
+          { subgroup: true, description: 'SecurityLoginLimitLayout.IPLimitsHelp' }
         ]
       ],
       numericFields: [

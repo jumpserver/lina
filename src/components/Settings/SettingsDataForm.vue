@@ -89,11 +89,12 @@ export default {
   },
   props: {
     mutedControls: { type: Boolean, default: true },
-    columnCount: { type: Number, default: 1, validator: (value) => [1, 2].includes(value) },
+    columnCount: { type: Number, validator: (value) => [1, 2, 3, 4].includes(value) },
     columnRatio: { type: Number, default: 1 },
     firstColumnMaxWidth: { type: Number, default: 0 },
     firstColumnOffset: { type: Number, default: 0 },
     showSaveBar: { type: Boolean, default: false },
+    submitVisibleFieldsOnly: Boolean,
     numericFields: { type: Array, default: () => [] },
     unorderedFields: { type: Array, default: () => [] },
     dividers: { type: Array, default: () => [] },
@@ -160,7 +161,8 @@ export default {
         const {
           description = '',
           descriptionSummary = '',
-          column = 0,
+          column,
+          wideColumn,
           compact = false,
           formCard = false,
           formSections = [],
@@ -172,6 +174,7 @@ export default {
           description,
           descriptionSummary,
           column,
+          wideColumn,
           compact,
           formCard,
           formSections,
@@ -318,10 +321,12 @@ export default {
       const saved = this.normalizeComparisonValues(this.savedValues)
       return _.cloneDeep(
         Object.fromEntries(
-          Object.entries(values).filter(
-            ([name]) =>
-              this.fieldsMeta?.[name]?.persist !== false && !_.isEqual(current[name], saved[name])
-          )
+          Object.entries(values).filter(([name]) => {
+            const meta = this.fieldsMeta?.[name]
+            if (meta?.persist === false || _.isEqual(current[name], saved[name])) return false
+            if (!this.submitVisibleFieldsOnly || !meta?.hidden) return true
+            return typeof meta.hidden === 'function' && !meta.hidden(this.groupForm || values)
+          })
         )
       )
     },
@@ -341,7 +346,9 @@ export default {
       // Cancel only the label's forwarded click. Let mousedown blur the previous
       // editor naturally, while display-only labels never focus their own value.
       // Switch labels keep their native activation.
-      if (label && !label.closest?.('.settings-row--switch')) event.preventDefault()
+      if (label && !label.closest?.('.settings-row--switch, .settings-row--inline-checkbox')) {
+        event.preventDefault()
+      }
     },
     resetSettings() {
       this.clearAllFieldErrors()
@@ -590,6 +597,35 @@ export default {
     }
   }
 
+  .el-form-item.settings-row--section-aligned {
+    margin-inline-start: var(--settings-section-field-indent, 150px);
+  }
+
+  .el-form-item.settings-row--inline-checkbox {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    column-gap: 8px;
+
+    .el-form-item__label {
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .el-checkbox {
+      order: -1;
+      height: 24px;
+      margin: 0;
+    }
+
+    .el-checkbox__label:empty {
+      display: none;
+    }
+
+    .el-checkbox__inner {
+      border-radius: var(--list-corner-radius, 4px) !important;
+    }
+  }
+
   // Multiple choices use a full-width block below their label and explanation.
   .settings-row--wide {
     .el-form-item__label {
@@ -628,11 +664,15 @@ export default {
     }
   }
 
+  .settings-form-card .el-form-item {
+    row-gap: 4px;
+  }
+
   // One wrapped value switches every ordinary field in the same card. Keep
   // each control's configured width and put its description below the value.
   .settings-card[data-field-layout='stacked'],
   .settings-form-card {
-    .el-form-item:not(.settings-row--wide):not(.settings-row--radio) {
+    .el-form-item:not(.settings-row--wide, .settings-row--radio, .settings-row--inline-checkbox) {
       .el-form-item__label {
         flex-basis: 100%;
       }

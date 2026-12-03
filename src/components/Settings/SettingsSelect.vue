@@ -35,10 +35,15 @@
           aria-hidden="true"
           ><Check
         /></el-icon>
-        <span>{{ option.label }}</span>
+        <slot name="option" :option="option">
+          <span>{{ option.label }}</span>
+        </slot>
       </el-option>
     </template>
     <slot v-else />
+    <template v-if="$slots.label" #label="props">
+      <slot name="label" v-bind="props" :open="open" />
+    </template>
   </el-select>
 </template>
 

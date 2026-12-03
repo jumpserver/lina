@@ -4468,7 +4468,7 @@
     "PasswordHelp": "若服务商要求使用客户端授权码或应用专用密码，请填写对应凭据",
     "Sender": "发件人地址",
     "SenderHelp": "留空时使用认证用户名作为发件人地址；若用户名不是邮箱地址，请单独填写",
-    "Encryption": "连接加密",
+    "Encryption": "加密传输",
     "Unencrypted": "不加密",
     "UnencryptedHelp": "通过普通 SMTP 连接发送邮件，不使用传输加密",
     "SSLHelp": "使用隐式 TLS，连接建立时即进行加密，再执行身份认证和邮件发送，通常使用端口 465",
@@ -4650,5 +4650,28 @@
     "Paragraph": "段落",
     "InvalidSource": "模板格式有误（第 {line} 行，第 {column} 列）：{reason}",
     "UnclosedTag": "标签 <{tag}> 未闭合"
+  },
+  "SMSSettings": {
+    "Title": "短信服务",
+    "Notice": "选择用于发送验证码的短信服务商，提交前可使用当前配置发送测试短信。",
+    "Digits": "位",
+    "CodeLength": "验证码长度",
+    "SelectProvider": "请选择短信服务商",
+    "Recipient": "测试手机号",
+    "SearchCallingCode": "搜索国家或地区名称、区号",
+    "SendTest": "发送测试短信",
+    "PhoneRequired": "请输入测试手机号",
+    "TestFailed": "测试短信发送失败",
+    "SecretHelp": "留空保留已保存的凭据",
+    "ParamsHelp": "以 JSON 键值对配置请求参数，参数值中需包含 {phones} 和 {code}",
+    "ParamsInvalid": "请输入由字符串键值对组成的 JSON 对象",
+    "CustomHTTP": "自定义 HTTP",
+    "CustomFile": "自定义文件",
+    "TestDraftChanged": "配置已变更，请再次发送测试短信",
+    "TemplateSection": "短信模板",
+    "CodeLengthHelp": "验证码长度可设为 4 至 16 位",
+    "TestSection": "短信测试",
+    "CustomFileInstructions": "在 JumpServer Core 的 {path} 中实现 {entry}。每次部署或更新脚本后，将 Core 配置项 {checksum} 设为该文件的 MD5 值，并重启 Core 服务。",
+    "Enable": "启用短信服务"
   }
 }

@@ -30,7 +30,6 @@ export default {
     }
     const config = {
       url: '/api/v1/settings/setting/?category=security_password',
-      columnCount: 2,
       fields: [
         [
           'SecurityPasswordLayout.Lifetime',
@@ -57,7 +56,7 @@ export default {
             subgroup: true,
             description: 'SecurityPasswordLayout.RulesHelp',
             descriptionSummary: 'SecurityPasswordLayout.RulesSummary',
-            column: 1
+            column: 2
           }
         ],
         [
@@ -67,7 +66,7 @@ export default {
             subgroup: true,
             description: 'SecurityPasswordLayout.WeakPasswordsHelp',
             descriptionSummary: 'SecurityPasswordLayout.WeakPasswordsSummary',
-            column: 1
+            wideColumn: 1
           }
         ]
       ],

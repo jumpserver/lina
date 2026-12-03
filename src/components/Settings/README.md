@@ -2,7 +2,7 @@
 
 登录保护与 MFA、登录限制、密码安全、登录会话与锁屏、资产会话与水印及邮箱页已接入 `SettingsForm`。后续配置页逐页接入，共用卡片、字段布局及保存策略：普通卡片自动保存，FormCard 按卡片确认保存，表单弹窗保留确认提交。不要复制已接入页面的样式，也不要改全局 `DataForm` 或普通创建／更新抽屉来实现设置页的视觉调整。
 
-系统设置的非列表配置页面默认居中限宽 1360px，与卡片改造分开处理；未改造页面仅调整整体内容宽度，卡片内部样式、校验及保存策略保持原样，仍逐页迁移。
+系统设置的非列表配置页面默认居中限宽 1360px。安全设置的五个页签通过 `TabPage` 使用全宽内容区，内部卡片的列数与宽度由 `SettingsFormRenderer` 统一计算。
 
 ## 修改入口
 
@@ -160,7 +160,7 @@ import { SettingsForm, SettingsFormPanel } from '@/components/Settings'
 </script>
 ```
 
-配合 `columnCount: 1` 和分组选项 `{ subgroup: true, formCard: true, compact: true }`；外层 `Page` 或当前 `TabPage.submenu` 项设置 `contentCentered: false`，让白色背景铺满页面内容区，内部表单由 Panel 单独限宽。多卡片配置页继续使用原来的 `SettingsForm` 布局，列表、其他 Tab 和普通创建／更新抽屉无需改动。
+分组使用 `{ subgroup: true, formCard: true, compact: true }`。外层 `Page` 或当前 `TabPage.submenu` 项设置 `contentCentered: false`，让白色背景铺满页面内容区，内部表单由 Panel 单独限宽。
 
 | 配置 | 默认值 | 用途 |
 | --- | --- | --- |
@@ -200,7 +200,7 @@ fields: [
 
 `formSections` 只在 `formCard: true` 时启用，条目包含稳定 `id`、标题翻译键、可选的一句说明翻译键，以及属于该区的平面字段名。按原始字段顺序渲染；同一区字段应连续，不要与 `disclosures` 重叠声明，若重叠则优先显示完整表单分区。未分配的字段保持原布局，不会遗漏或复制。分区不新增 el-form、不发送请求，也不修改字段的值、隐藏条件、必填规则或保存范围。
 
-共享 `SettingsFormSection` 的标题始终单独占满一行，标题下方加一条浅色横向虚线，字段排列在其下方；保留标题点击折叠与紧邻的箭头。标题不再受固定左列宽度限制，极窄屏或超长翻译自然换行。标题区到字段区间隔 20px，窄卡片为 16px。字段继续采用 label、value、描述三行，通过 `--settings-section-field-indent` 相对标题向右缩进 150px，卡片宽度不超过 740px 时缩为 24px，不超过 560px 时取消缩进；控件原有宽度保留并受可用空间约束。提交按钮使用同一缩进，在所有宽度下与字段 label 左对齐，不再保留旧标题栏的水平偏移；框体向左延伸 12px，保留按钮与边框之间的内距。
+共享 `SettingsFormSection` 的标题始终单独占满一行，标题下方加一条浅色横向虚线，字段排列在其下方；保留标题点击折叠与紧邻的箭头。标题不再受固定左列宽度限制，极窄屏或超长翻译自然换行。分区虚线从标题文字的左边缘起，字段间的虚线从字段标签的左边缘起，在白色面板内都延伸到右内边缘。标题行与虚线之间留 8px，虚线到首个字段留 14px，窄卡片为 12px。FormCard 的相邻字段间距为 20px，紧凑表单为 16px。字段继续采用 label、value、描述三行，通过 `--settings-section-field-indent` 相对标题向右缩进 150px，卡片宽度不超过 740px 时缩为 24px，不超过 560px 时取消缩进；控件原有宽度保留并受可用空间约束。提交按钮使用同一缩进，在所有宽度下与字段 label 左对齐，不再保留旧标题栏的水平偏移；框体向左延伸 12px，保留按钮与边框之间的内距。
 
 每个可见分区在标题下方显示一条浅虚线，不在标题上方重复添加分割线；所有字段均被现有业务条件隐藏时，连同分区标题、说明及分隔线一起隐藏。分区容器保持挂载，状态变化和响应式切换不会为布局重建字段或丢失草稿。邮件服务器切到 Exchange 时不显示无可见字段的加密分区；若已有证书按原规则保持可见，仍可管理并显示原有未启用状态。底部始终保留一个共享提交／重置操作区，提交在前、重置在后，按钮上方不加分割线；短表单和无变更表单静态显示，仅有真实变更且超过可视高度、底栏尚未到达自然位置时吸附底部，滚动到自然位置后恢复普通布局。未改动时按钮禁用，不隐藏操作区。
 
@@ -210,7 +210,7 @@ fields: [
 
 居中仅调整内容区域的整体宽度和留白，上限 1360px，窄屏沿用正常页面边距；卡片内部样式及保存策略不变。`SettingsForm` 仍只负责卡片、字段及保存，抽屉运行环境强制关闭居中；通用 list/create/detail 页面显式保留 `false`。不要以全局 CSS 或路由前缀推断扩散到其他视图。
 
-系统设置内列表页及混合页面中的列表 Tab 显式设置 `contentCentered: false`，使用铺满布局并保留正常页面边距，系统角色、组织角色列表同样如此；普通卡片配置 Tab 继承默认居中。使用 FormPanel 的纯表单页显式关闭外层居中，由 Panel 管理内部表单宽度与对齐。通知设置的 Email 和 MsgTemplate 两个 Tab 都显式设置 false，使顶部可关闭提示铺满可用内容区；邮件表单靠左限宽，通知模版目录取消外层白色底板，靠左并按完整可用宽度自动排列卡片，取消额外内边距，与顶部提示信息的左边缘对齐。列表组件及创建／更新抽屉内部布局保持原样。
+系统设置内列表页及混合页面中的列表 Tab 显式设置 `contentCentered: false`，使用铺满布局并保留正常页面边距，系统角色、组织角色列表同样如此。安全设置在父级 `TabPage` 设置 `:content-centered="false"`，所有页签共享完整内容宽度。使用同样卡片布局的新页签可在自己的 `submenu` 项设置 `contentCentered: false`。使用 FormPanel 的纯表单页显式关闭外层居中，由 Panel 管理内部表单宽度与对齐。通知设置的 Email 和 MsgTemplate 两个 Tab 都显式设置 false，使顶部可关闭提示铺满可用内容区；邮件表单靠左限宽，通知模版目录取消外层白色底板，靠左并按完整可用宽度自动排列卡片，取消额外内边距，与顶部提示信息的左边缘对齐。列表组件及创建／更新抽屉内部布局保持原样。
 
 继续使用现有 `fields` 和 `fieldsMeta`，无需重写字段、校验或后端 OPTIONS 元数据。下面的字段名、i18n key 和接口分类仅为示例，接入时替换为页面实际配置，并为所有支持的语言提供译文。
 
@@ -228,7 +228,6 @@ export default {
     return {
       config: {
         url: '/api/v1/settings/setting/?category=example',
-        columnCount: 2,
         fields: [
           [
             'SettingsExample.General',
@@ -238,7 +237,7 @@ export default {
           [
             'SettingsExample.Delivery',
             ['ENDPOINT'],
-            { subgroup: true, description: 'SettingsExample.DeliveryHelp', column: 1, compact: true }
+            { subgroup: true, description: 'SettingsExample.DeliveryHelp', compact: true }
           ]
         ],
         numericFields: ['RETENTION_DAYS'],
@@ -271,8 +270,7 @@ export default {
 - 表单分区默认全部展开，点击分区标题可独立折叠／展开；收起时箭头向右，展开时向下，使用原生按钮及 aria-expanded／aria-controls 支持键盘操作。字段通过 v-show 保留组件和草稿，折叠不改变同一 FormCard 的校验／提交范围。校验出错时 Renderer 会展开对应分区。每个可见分区标题下方显示一条虚线，标题上方不加线；公共 SettingsCard 忽略空的透传 header 插槽，避免无标题时仍生成空标题分割线。
 
 - 在顶层 `fields` 分组的第三项设置 `{ formCard: true }`，由 `SettingsFormRenderer` 使用 `SettingsFormCard`；未设置时仍为普通 `SettingsCard`。FormCard 字段固定为 label、value、描述三行并左对齐。页脚通过 `SettingsCard` 的 `#footer` 放在 body 外、卡片内部，始终常驻，不按变更显隐。短表单和无变更表单处于正常文档流；仅 `dirty` 且表单高度超过实际可视窗口／滚动区、底栏尚未到达自然位置时 sticky 吸附底部，保留同一 footer DOM 及占位；滚动到自然位置后保持相同宽度及水平位置，只移除悬浮边框和阴影，恢复正常文档流。使用稳定的正常流 card 底边与实际 scrollport 底边及 12px 吸附间距判断，保留小幅舍入容差，不使用已经被 sticky 移动的 footer 坐标反推状态；实际滚动容器到底时强制恢复普通布局，即使末张卡片下方留白不足 12px；无独立滚动容器时使用 document.scrollingElement，滚动末尾判断保留 1px 容差。无变更时仍持续测量，使首次真实修改后能立即按高度切换；在内容、视口和激活状态变化时更新，失活／卸载清理监听。无变更但缺必填的卡片即使被提醒也保持静态，并继续滚动到其操作区。操作区内层上内距 12px、外层下内距 12px，按钮保持 30px，常规总高度约 54px。按钮上方不增加分割线；仅 sticky 模式增加圆角边框、不透明背景与轻阴影，静态和悬浮操作区的提交按钮均对齐实际字段 label 左边缘，框体向左延伸 12px、右缘保持在表单内容区右侧。设内容内距为 I、字段缩进 S（普通卡片为 0，表单分区为 150px／24px／0）、框内距 P=12px，则左 margin 为 I + S - P、border-box 宽度为 calc(100% - 2 * I - S + P)；保留 P 左右框内距，因此两种状态下的按钮左缘都与 label 对齐。I 沿用 26px／20px／16px 响应式取值，S 仅跟随紧凑字段缩进，不恢复旧标题列宽。静态操作区维持同一宽度，提示文字靠右显示，空间不足时省略。左侧依次为提交、重置，两种状态下都位于上述操作区的内距之后；有无 `formSections` 时都对齐正文的字段 label，分区标题独占一行，操作栏仅跟随 150px／24px／0 字段缩进。静态及悬浮 footer 共享同一响应式几何范围，操作区外框与字段列对齐，按钮保留 12px 留白；未提交离页时只高亮、抖动这一范围，不扩展到整段底部。重置使用类似弹窗取消的普通带边框按钮，保持常规字重并复用 hover／按压时的背景反馈；提交沿用共享主题按钮；无真实变更、请求中或无权限时二者禁用，动作守卫同样检查权限。不再显示“已有变更，尚未提交”这类常规变更提示；普通 dirty 状态仅启用按钮，保留字段变更标记及离页保护。只有 `incomplete && noticeWarned` 时，在按钮右侧显示缺必填提示，其余状态不显示文案。窄屏按钮始终同行、不收缩，右侧提示按剩余宽度省略。动作只作用于该卡片；提交成功或重置后恢复禁用状态，无需“隐藏底栏后增加留白”的分支。离页保护继续对操作区进行警示，普通自动保存卡片不受影响。
-- 通知设置的邮件服务页通过 `SettingsFormPanel` 接入纯表单规范，使用 `columnCount: 1`、Tab 的 `contentCentered: false`、`alignment: start` 以及默认 `surface: true`、`bordered: false`。外层为铺满可用内容区的圆角白底，邮件页显式传入 `maxWidth: 1000`，使内部表单靠左限宽，小屏不超过可用区域，正常流操作区与悬浮时保持同一字段列范围；顶部可关闭提示同样铺满。tab 标题保留，内部 FormCard 不再重复显示“邮件服务”标题、整体描述及 header 分割线，仅保留基本配置、安全配置、邮件测试分区标题；其他卡片不受影响。共享 Panel 的默认 920px 上限不变，页面单独覆盖，不因此拉长输入控件。字段采用 label、控件、描述上下排列；基本配置、安全配置、邮件测试通过同一 FormCard 的 formSections 组织。连接加密、证书验证、CA 证书依次直接显示，不再折叠到高级设置；每个可见分区标题下方使用浅虚线。统一提交、重置和离页保护；操作按钮始终留在卡片底部，提交成功或重置后仅恢复禁用并按状态移除提示。普通文本框、密码及收件人通过 controlWidth 使用 440px，CA 证书编辑区域使用字段区完整可用宽度，不再独立限宽；端口和单选保持自己的尺寸。发送测试邮件按钮紧接收件人右侧并保留 10px 间距，放不下时换到下一行；测试使用当前草稿，不提交配置。Exchange 隐藏连接加密与证书验证；若已有证书或证书草稿，仍保留证书管理区并标注未启用。邮件通用设置位于消息模板页。
-- 共享布局支持 `columnRatio`（默认 1）、`firstColumnMaxWidth`（默认 0，不限宽）及 `firstColumnOffset: Number`（默认 0），由 `SettingsDataForm` 透传至 `SettingsFormRenderer`。双列时先按 `share = ratio / (ratio + 1)` 计算左列，首列期望宽度为 `calc((100% - gap) * share + offsetpx)`，若 max 大于 0 再应用该上限，其余宽度交给右列。默认两列等宽；容器宽度不超过 960px 时，所有卡片居中并与第一张可见卡片等宽，使用该卡片所在列作为统一参考：以上述公式改用继承的 `--page-content-max-width` 并保留 ratio／offset／max，最大宽度不超过可用空间。1360px 容器、20px 间距下，默认单列卡片统一限宽 670px；先收缩两侧留白，再收缩卡片。原本单列或无卡片表单不变。
+- 通知设置的邮件服务页通过 `SettingsFormPanel` 接入纯表单规范，使用 Tab 的 `contentCentered: false`、`alignment: start` 以及默认 `surface: true`、`bordered: false`。外层为铺满可用内容区的圆角白底，邮件页显式传入 `maxWidth: 1000`，使内部表单靠左限宽，小屏不超过可用区域，正常流操作区与悬浮时保持同一字段列范围；顶部可关闭提示同样铺满。tab 标题保留，内部 FormCard 不再重复显示“邮件服务”标题、整体描述及 header 分割线，仅保留基本配置、安全配置、邮件测试分区标题；其他卡片不受影响。共享 Panel 的默认 920px 上限不变，页面单独覆盖，不因此拉长输入控件。字段采用 label、控件、描述上下排列；基本配置、安全配置、邮件测试通过同一 FormCard 的 formSections 组织。连接加密、证书验证、CA 证书依次直接显示，不再折叠到高级设置；每个可见分区标题下方使用浅虚线。统一提交、重置和离页保护；操作按钮始终留在卡片底部，提交成功或重置后仅恢复禁用并按状态移除提示。普通文本框、密码及收件人通过 controlWidth 使用 440px，CA 证书编辑区域使用字段区完整可用宽度，不再独立限宽；端口和单选保持自己的尺寸。发送测试邮件按钮紧接收件人右侧并保留 10px 间距，放不下时换到下一行；测试使用当前草稿，不提交配置。Exchange 隐藏连接加密与证书验证；若已有证书或证书草稿，仍保留证书管理区并标注未启用。邮件通用设置位于消息模板页。
 - 设置页的下拉框使用 `SettingsSelect`，保留 Element Plus 的外置浮层避免被卡片裁切，通过 editor context 注册浮层归属，使未保存变更时仍能继续选择选项。字段配置保留 `type: 'select'` 和 `options`，组件不包含业务选项或 API。将同一组选项同时传入 `el.options`，每项支持 `value`、已翻译的 `label`、可选已翻译的 `description` 和 `disabled`；菜单选项 hover 仅显示背景反馈，不再显示说明 Tooltip。未传入 `el.options` 时保留原有选项插槽。选中项下方的动态 `helpText` 应直接复用这组 `description`，避免维护两份文案。
 - `SettingsSelect` 的单选下拉选项不显示单选圆圈，仅已选项前显示加粗描边的 `Check` 图标；图标和选项文字沿用字段 label 的 `--el-text-color-primary` 黑色，选项保持 `font-weight: 400`，不用主题色高亮；hover 仅增加左右各 6px 留白、8px 圆角的浅灰背景，圆角比输入框更大，不贯穿菜单边缘。鼠标展开时不自动给已选项添加背景，保留选中对勾，仅实际 hover 时显示浅灰底；键盘上下导航仍保留当前项视觉反馈。图标与文字垂直居中，整行均可选择；沿用原生 option 的点击、键盘导航、aria-selected、禁用状态，带描述的选项和原有插槽选项使用同一规则。多选下拉及普通 `SettingsRadioGroup` 保持原样。
 - `SettingsSelect` 触发框中的当前值使用 `--el-text-color-regular`（当前默认 `#606266`），比字段 label 黑色浅一档，保持 `font-weight: 600`；菜单选项仍为 label 同款黑色和常规字重。收起时按该字重下的实际文本宽度计算，并预留箭头、内边距及约一个字符空白；展开菜单独立按最长选项定宽，过长选项在视口内换行。面板外框采用 8px 圆角，不显示 popper 指向三角，与输入框间距 6px，单选触发框默认使用 12px 灰色 `DCaret` 上下实心小三角，展开／收起不旋转；显式自定义 suffix、多选、清空及加载图标保持原样；value 左对齐时面板左边缘对齐输入框，右对齐时右边缘对齐。普通卡片窄屏堆叠及 FormCard 使用左对齐；视口空间不足时可向上展开，仍保持对应边缘对齐。字段 `options` 和 `el.options` 复用同一数组，选择、翻译和字体改变时重新测量；保留卡片统一换行。初始 `v-show` 隐藏及后续显隐／尺寸变化也须通过独立 ResizeObserver 重新测量，保持当前选中文本宽度和 `max-width: 100%`；宽度未变不重复更新，activated 恢复监听，deactivated／卸载清理。多选、旧插槽及 `fitContent: false` 保持原有策略，普通文本框不受影响。
@@ -287,8 +285,9 @@ export default {
 - 邮箱加密选择在页面 API 适配层转换为 `EMAIL_USE_SSL/EMAIL_USE_TLS`，仅当选择改变时提交这两个字段。邮件服务器 FormCard 统一比较、重置同一个前端加密选择值及其他服务器配置。密码留空保留原设置，非空替换草稿随邮件服务器 FormCard 提交；证书留空也保留原设置，替换证书随所在 FormCard 保存，清除则使用独立命令。提交成功后清空相应草稿，其他字段已有及请求期间的新草稿按共享流程保留。
 
 - `createSettingsNumberField({ min?, max?, unit?, width?, unitWidth? }, message)` 同时生成 `SettingsNumberInput`、控件参数和必填整数范围校验，统一空值、小数及越界处理。已迁移的安全配置页均使用它；页面继续提供实际范围、翻译后的单位／错误文案，以及自己的 label 和 helpText，不把配置项名称写进共享层。
-- `columnCount`：`1`（默认）或 `2`。每列独立堆叠，卡片不拉伸等高。容器宽度不超过 960px 时按左列后右列顺序排列，所有卡片居中并使用第一张可见卡片所在列的统一宽度上限，不直接铺满。
-- `fields` 顶层分组采用 `[标题 i18n key, 字段数组, 选项]`，标题 key 应唯一。`subgroup: true` 将分组渲染为卡片；`description` 为可选说明 i18n key，`descriptionSummary` 为可选显式摘要 i18n key，由 Renderer／FormCard 透传至 SettingsCard；`column` 为 `0`（默认）或 `1`；`compact: true` 使用较紧凑的字段间距。
+- 普通卡片组靠左排列。内容区宽度不超过 960px 时，卡片按声明顺序单列铺满。宽屏下普通列最大宽度为 600px，三列和四列布局的末列最多 672px。三列从 1480px 开始，五张及以上卡片在 2000px 起可自动排成四列。需要指定卡片顺序时，分组选项 `column` 可指定逻辑列，`wideColumn` 将卡片追加到最大列数布局的指定列底部，列号从 0 开始。纯 FormCard 的内容宽度仍由 `SettingsFormPanel` 控制。
+- 多列时按每列所有可见卡片的自然高度与卡片间距计算总高度。最高列与最矮列相差不超过 80px 时，所有列底边对齐。超过 80px 时，在高度差不超过 80px 的列之间分组对齐。较短列所需的额外高度由该列各张卡片平均分担。如果所有列的总高度都相差超过 80px，则从上往下检查相邻列中垂直范围重叠的卡片。底边相差不超过 80px 时，只补齐同排卡片，后面的卡片按原间距下移。窗口宽度和卡片内容变化时重新计算，单列时恢复自然高度。
+- `fields` 顶层分组采用 `[标题 i18n key, 字段数组, 选项]`，标题 key 应唯一。`subgroup: true` 将分组渲染为卡片。`description` 为可选说明 i18n key，`descriptionSummary` 为可选摘要 i18n key。`compact: true` 使用较紧凑的字段间距。
 - 分组第三项可配置 `disclosures`，用 `SettingsDisclosure` 将连续字段折叠在同一卡片中，字段仍须存在于该组原字段数组、顺序不变。`id` 在组内唯一，`title` 为 i18n key，`defaultExpanded` 可选、默认 `false`；以下为通用示例，邮件服务器已取消此折叠区：
 
 ```js

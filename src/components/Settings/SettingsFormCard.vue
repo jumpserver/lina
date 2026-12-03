@@ -193,9 +193,18 @@ export default {
 
 <style lang="scss" scoped>
 .settings-form-card.settings-card {
+  --settings-field-gap: 20px;
   --settings-footer-bottom-gap: 12px;
   overflow: clip;
   transition: border-color 600ms ease-out;
+}
+
+.settings-form-card.settings-card--compact {
+  --settings-field-gap: 16px;
+}
+
+.settings-form-card :deep(> .settings-card__body) {
+  padding-block: 18px;
 }
 
 .settings-form-card :deep(.el-form-item.is-required > .el-form-item__label::before) {

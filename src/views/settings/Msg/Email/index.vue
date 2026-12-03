@@ -149,7 +149,7 @@ export default {
           label: text('Service'),
           helpText: text('ServiceHelp'),
           options: serviceOptions,
-          el: { options: serviceOptions }
+          el: { options: serviceOptions, style: { minWidth: 'min(250px, 100%)' } }
         },
         EMAIL_HOST: input('Host', 1024, {
           required: true,

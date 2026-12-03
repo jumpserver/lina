@@ -52,18 +52,24 @@ export default {
 .settings-form-section {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 14px;
   min-width: 0;
 }
 
 .settings-form-section--divided {
-  padding-top: 8px;
+  padding-top: 6px;
 }
 
 .settings-form-section__intro {
   min-width: 0;
-  padding-bottom: 12px;
-  border-bottom: 1px dashed var(--el-border-color-light);
+}
+
+.settings-form-section__intro::after {
+  display: block;
+  margin-block-start: 8px;
+  margin-inline-end: calc(0px - var(--settings-panel-divider-outset, 0px));
+  border-block-end: 1px dashed var(--el-border-color-light);
+  content: '';
 }
 
 .settings-form-section__intro h4 {
@@ -128,7 +134,7 @@ export default {
 
 @container settings-card (max-width: 740px) {
   .settings-form-section {
-    gap: 16px;
+    gap: 12px;
   }
 }
 </style>
