@@ -4,6 +4,7 @@
     class="settings-select"
     :class="{
       'settings-select--single': singleChoice,
+      'settings-select--double-caret': defaultSingleSuffix,
       'settings-select--pointer': pointerInteraction
     }"
     :style="optionWidthStyle"
@@ -42,8 +43,12 @@
 </template>
 
 <script>
+import { markRaw } from 'vue'
+import { DCaret } from '@element-plus/icons-vue'
 import inputModality from './inputModality'
 import { SETTINGS_EDITOR_CONTEXT } from './context'
+
+const singleChoiceSuffixIcon = markRaw(DCaret)
 
 export default {
   name: 'SettingsSelect',
@@ -69,6 +74,13 @@ export default {
     singleChoice() {
       return ![true, ''].includes(this.$attrs.multiple)
     },
+    defaultSingleSuffix() {
+      return (
+        this.singleChoice &&
+        this.$attrs.suffixIcon === undefined &&
+        this.$attrs['suffix-icon'] === undefined
+      )
+    },
     fitsSingleChoice() {
       return this.fitContent && this.singleChoice && !!this.options?.length
     },
@@ -89,6 +101,7 @@ export default {
       delete attrs['model-value']
       delete attrs['onUpdate:modelValue']
       delete attrs['onUpdate:model-value']
+      if (this.defaultSingleSuffix) attrs.suffixIcon = singleChoiceSuffixIcon
       if (this.fitsSingleChoice) {
         // The trigger follows its selected label; the menu measures all choices.
         delete attrs['fit-input-width']
@@ -232,12 +245,27 @@ export default {
   max-width: 100%;
 }
 
+.settings-select .el-select__wrapper {
+  /* Keep a real border so removing the pointer-focus shadow never removes
+     the frame drawn by Element Plus. */
+  border: 1px solid var(--el-border-color);
+  border-radius: var(--list-corner-radius, 4px);
+  box-shadow: none;
+}
+
 .el-popper.settings-select-options {
   border-radius: 8px;
 }
 
 .settings-select--single .el-select__placeholder {
   font-weight: 600;
+}
+
+.settings-select--double-caret .el-select__suffix > .el-select__caret:not(.el-select__clear) {
+  color: var(--el-text-color-placeholder);
+  font-size: 12px;
+  transform: none;
+  transition: none;
 }
 
 .settings-select--single

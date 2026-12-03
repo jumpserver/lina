@@ -4445,7 +4445,7 @@
   "ClickHouseSSLInsecureHelp": "Quando habilitada, esta opção faz com que a Web CLI, o SSH, o espaço de trabalho do banco de dados e as tarefas automatizadas ignorem a verificação do certificado e do nome do host. O Magnus continua verificando ambos para clientes de banco de dados locais.",
   "EmailSettings": {
     "Notice": "Configure o serviço de e-mail para enviar notificações aos usuários, códigos de verificação e mensagens de redefinição de senha. Os e-mails de teste usam as configurações atuais desta página sem salvá-las.",
-    "Server": "Servidor de e-mail",
+    "Title": "Servidor de e-mail",
     "ServerHelp": "Configure o serviço de e-mail, as credenciais, a criptografia da conexão e o remetente",
     "Service": "Tipo de serviço",
     "Host": "Endereço do servidor",

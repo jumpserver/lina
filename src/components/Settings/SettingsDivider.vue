@@ -22,7 +22,7 @@ export default {
 <style scoped>
 .settings-divider {
   flex: 0 0 auto;
-  border-top: 1px solid var(--el-border-color-light);
+  border-top: 1px dashed var(--el-border-color-light);
 }
 
 .settings-divider--titled {

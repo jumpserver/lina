@@ -1,0 +1,106 @@
+<template>
+  <div
+    class="settings-form-panel"
+    :class="{
+      'settings-form-panel--bordered': bordered,
+      'settings-form-panel--plain': !surface,
+      'settings-form-panel--inset-content': insetContent,
+      'settings-form-panel--start': alignment === 'start'
+    }"
+    :style="panelStyle"
+  >
+    <div class="settings-form-panel__content">
+      <slot />
+    </div>
+  </div>
+</template>
+
+<script>
+const cssWidth = (value) => (typeof value === 'number' ? `${value}px` : value)
+
+// Layout only. Keep SettingsForm in the caller's slot so refs, permissions,
+// field configuration and the existing card save boundary remain unchanged.
+export default {
+  name: 'SettingsFormPanel',
+  props: {
+    bordered: Boolean,
+    surface: { type: Boolean, default: true },
+    insetContent: Boolean,
+    alignment: {
+      type: String,
+      default: 'center',
+      validator: (value) => ['start', 'center'].includes(value)
+    },
+    maxWidth: { type: [Number, String], default: 920 },
+    controlWidth: { type: [Number, String], default: 350 }
+  },
+  computed: {
+    panelStyle() {
+      return {
+        '--settings-form-panel-width': cssWidth(this.maxWidth),
+        '--settings-control-width': cssWidth(this.controlWidth)
+      }
+    }
+  }
+}
+</script>
+
+<style scoped>
+.settings-form-panel {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 20px;
+  border-radius: var(--page-alert-border-radius, 4px);
+  background: var(--el-bg-color, #fff);
+}
+
+.settings-form-panel--plain {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.settings-form-panel__content {
+  width: min(100%, var(--settings-form-panel-width));
+  min-width: 0;
+  margin-inline: auto;
+}
+
+.settings-form-panel--start > .settings-form-panel__content {
+  margin-inline: 0 auto;
+}
+
+.settings-form-panel--inset-content > .settings-form-panel__content {
+  box-sizing: border-box;
+  padding: 22px 26px 25px;
+}
+
+.settings-form-panel :deep(.settings-form-card) {
+  border-radius: var(--page-alert-border-radius, 4px);
+  border-color: transparent;
+}
+
+.settings-form-panel--bordered :deep(.settings-form-card) {
+  border-color: var(--el-border-color-light);
+}
+
+.settings-form-panel :deep(.settings-form-card .settings-card__heading h3) {
+  font-size: 18px;
+}
+
+@media (max-width: 600px) {
+  .settings-form-panel:not(.settings-form-panel--plain) {
+    padding: 12px;
+  }
+
+  .settings-form-panel--inset-content > .settings-form-panel__content {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 400px) {
+  .settings-form-panel--inset-content > .settings-form-panel__content {
+    padding-inline: 16px;
+  }
+}
+</style>

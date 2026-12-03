@@ -4391,7 +4391,7 @@
   "ClickHouseSSLInsecureHelp": "Al activar esta opción, Web CLI, SSH, el área de trabajo de bases de datos y las tareas automatizadas omiten la validación del certificado y del nombre de host. Magnus sigue validando ambos para los clientes de bases de datos locales.",
   "EmailSettings": {
     "Notice": "Configure el servicio de correo para enviar notificaciones a usuarios, códigos de verificación y mensajes de restablecimiento de contraseña. Los correos de prueba usan la configuración actual de esta página sin guardarla.",
-    "Server": "Servidor de correo",
+    "Title": "Servidor de correo",
     "ServerHelp": "Configure el servicio de correo, las credenciales, el cifrado de la conexión y el remitente",
     "Service": "Tipo de servicio",
     "Host": "Dirección del servidor",

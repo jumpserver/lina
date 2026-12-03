@@ -1721,8 +1721,10 @@ sources:
     pt_br: fd9162086023c
     ru: fd9162086023c
     vi: fd9162086023c
-    zh: fd9162086023c
+    zh: a8177cf45a096
     zh_hant: fd9162086023c
+  EmailSettings.BasicSection:
+    zh: 165492fddb45dd
   EmailSettings.Body:
     es: 1f6978c79374f4
     fr: 1f6978c79374f4
@@ -1823,6 +1825,8 @@ sources:
     vi: 7f7c762c97b05
     zh: 7f7c762c97b05
     zh_hant: 7f7c762c97b05
+  EmailSettings.EncryptionSection:
+    zh: 199ba7637e9848
   EmailSettings.ExchangeHostHelp:
     es: 1d5b2dc2dcd3e4
     fr: 1d5b2dc2dcd3e4
@@ -1831,8 +1835,14 @@ sources:
     pt_br: 1d5b2dc2dcd3e4
     ru: 1d5b2dc2dcd3e4
     vi: 1d5b2dc2dcd3e4
-    zh: 1d5b2dc2dcd3e4
+    zh: 24f838d7438d4
     zh_hant: 1d5b2dc2dcd3e4
+  EmailSettings.ExchangeHostSummary:
+    zh: 9b719e05230e
+  EmailSettings.General:
+    zh: 18a4bfb46ed1ec
+  EmailSettings.GeneralHelp:
+    zh: 196039c8fd717d
   EmailSettings.Greeting:
     es: 1182315e4f782f
     fr: 1182315e4f782f
@@ -1921,8 +1931,10 @@ sources:
     pt_br: 12fde1574b4020
     ru: 12fde1574b4020
     vi: 12fde1574b4020
-    zh: 12fde1574b4020
+    zh: 146b6286e8135c
     zh_hant: 12fde1574b4020
+  EmailSettings.PasswordSummary:
+    zh: 12c0a9abcea8c7
   EmailSettings.Port:
     es: 15d130b0447b98
     fr: 15d130b0447b98
@@ -1981,8 +1993,10 @@ sources:
     pt_br: 1ef4ef32d78719
     ru: 1ef4ef32d78719
     vi: 1ef4ef32d78719
-    zh: 1ef4ef32d78719
+    zh: 98bd9b9e65752
     zh_hant: 1ef4ef32d78719
+  EmailSettings.SMTPHostSummary:
+    zh: 4b09088cf42a4
   EmailSettings.SSLHelp:
     es: 13ab63adeecc53
     fr: 13ab63adeecc53
@@ -2031,7 +2045,7 @@ sources:
     pt_br: c4b91a191ab74
     ru: c4b91a191ab74
     vi: c4b91a191ab74
-    zh: c4b91a191ab74
+    zh: 84479968cb92c
     zh_hant: c4b91a191ab74
   EmailSettings.SenderSummary:
     es: 168a3c695ae7d7
@@ -2043,16 +2057,6 @@ sources:
     vi: 168a3c695ae7d7
     zh: 168a3c695ae7d7
     zh_hant: 168a3c695ae7d7
-  EmailSettings.Server:
-    es: a441373107b5b
-    fr: a441373107b5b
-    ja: a441373107b5b
-    ko: a441373107b5b
-    pt_br: a441373107b5b
-    ru: a441373107b5b
-    vi: a441373107b5b
-    zh: a441373107b5b
-    zh_hant: a441373107b5b
   EmailSettings.ServerHelp:
     es: 19aa1a870f7065
     fr: 19aa1a870f7065
@@ -2121,7 +2125,7 @@ sources:
     pt_br: 2b92fc573c7fb
     ru: 2b92fc573c7fb
     vi: 2b92fc573c7fb
-    zh: 2b92fc573c7fb
+    zh: 6fe2e96bdcb2d
     zh_hant: 2b92fc573c7fb
   EmailSettings.SystemTrust:
     es: 10b72fa377f623
@@ -2203,6 +2207,8 @@ sources:
     vi: 1c884558bc7887
     zh: 1c884558bc7887
     zh_hant: 1c884558bc7887
+  EmailSettings.TestSection:
+    zh: bd3f805b90fe2
   EmailSettings.TestSent:
     es: 241aed0dfcf95
     fr: 241aed0dfcf95
@@ -2213,6 +2219,16 @@ sources:
     vi: 241aed0dfcf95
     zh: 241aed0dfcf95
     zh_hant: 241aed0dfcf95
+  EmailSettings.Title:
+    es: a441373107b5b
+    fr: a441373107b5b
+    ja: a441373107b5b
+    ko: a441373107b5b
+    pt_br: a441373107b5b
+    ru: a441373107b5b
+    vi: a441373107b5b
+    zh: 10e0191a94a23d
+    zh_hant: a441373107b5b
   EmailSettings.Unencrypted:
     es: 189c9b507e1231
     fr: 189c9b507e1231
@@ -2794,6 +2810,8 @@ sources:
     fr: 5c2302da6be8b
     pt_br: 5c2302da6be8b
     vi: 5c2302da6be8b
+  MsgTemplate:
+    zh: 345e9d8960056
   MyMCPClients:
     fr: 1953f23677c321
     pt_br: 1953f23677c321
@@ -2876,6 +2894,130 @@ sources:
     fr: 19ada0f3cc77f5
     pt_br: 19ada0f3cc77f5
     vi: 19ada0f3cc77f5
+  NotificationTemplates.Advanced:
+    zh: 1ed0e9e31dbc11
+  NotificationTemplates.AdvancedHelp:
+    zh: 1df50b9ca8d132
+  NotificationTemplates.AssetLoginHelp:
+    zh: 1cd61c8a782367
+  NotificationTemplates.BodyFormat:
+    zh: 1605f0a1b52339
+  NotificationTemplates.Builtin:
+    zh: a555924acc395
+  NotificationTemplates.CatalogTitle:
+    zh: 345e9d8960056
+  NotificationTemplates.Created:
+    zh: 41134f7c03219
+  NotificationTemplates.CreatedHelp:
+    zh: 13d36fda64cfbe
+  NotificationTemplates.CredentialCreatedHelp:
+    zh: c9c38b7e44c8
+  NotificationTemplates.CredentialDigestHelp:
+    zh: 7e91be6f8b93f
+  NotificationTemplates.CustomStatus:
+    zh: 6233584194dde
+  NotificationTemplates.Customized:
+    zh: 1970ff98581aaa
+  NotificationTemplates.DefaultStatus:
+    zh: e1c6eb623f9f6
+  NotificationTemplates.Description:
+    zh: 115481889e1bee
+  NotificationTemplates.DifferentCityLoginHelp:
+    zh: 1b481fa8dc7631
+  NotificationTemplates.Edit:
+    zh: 55c9000dfa479
+  NotificationTemplates.EditAndPreview:
+    zh: 12ca29ccf09544
+  NotificationTemplates.EditOnly:
+    zh: 104928e822ae7f
+  NotificationTemplates.EditorBody:
+    zh: 1c56454d2f3ba4
+  NotificationTemplates.Empty:
+    zh: 7790f7dcf29f8
+  NotificationTemplates.EventHelp:
+    zh: 9f4d5b17f20a0
+  NotificationTemplates.HTMLFormat:
+    zh: 2ec3ad22091b5
+  NotificationTemplates.LoadFailed:
+    zh: 15727f06728d2e
+  NotificationTemplates.LoginBlockedHelp:
+    zh: 17856651b70bd3
+  NotificationTemplates.MarkdownFormat:
+    zh: 1635540cd44e88
+  NotificationTemplates.NoMatches:
+    zh: 309c92e12096c
+  NotificationTemplates.Notice:
+    zh: 10dadec4efdd47
+  NotificationTemplates.OAuthBindHelp:
+    zh: 1e335703e652f3
+  NotificationTemplates.OperationFailed:
+    zh: c7d817bd7e453
+  NotificationTemplates.OtherGroup:
+    zh: 1294b6c6c552cc
+  NotificationTemplates.OtherGroupHelp:
+    zh: 9b964afabba4e
+  NotificationTemplates.PasswordChangedHelp:
+    zh: 149ac66c7013cd
+  NotificationTemplates.PasswordExpiringHelp:
+    zh: 188553e7cf36ee
+  NotificationTemplates.Preview:
+    zh: f2dd2f8e429d
+  NotificationTemplates.PreviewContent:
+    zh: 27d31657df7ac
+  NotificationTemplates.PreviewFailed:
+    zh: 10008df4d95205
+  NotificationTemplates.PreviewHelp:
+    zh: e165fa4058b0f
+  NotificationTemplates.PreviewLoading:
+    zh: 14f06388a46c18
+  NotificationTemplates.PreviewOnly:
+    zh: 94797e033c7a8
+  NotificationTemplates.PreviewPlaceholder:
+    zh: 1e2f5f4905790d
+  NotificationTemplates.PreviewSubject:
+    zh: 1178c3e4bc95ff
+  NotificationTemplates.PublicKeyUpdatedHelp:
+    zh: 17acc835a1bc07
+  NotificationTemplates.ResetMFAHelp:
+    zh: 1d65b29ee69998
+  NotificationTemplates.ResetPasswordHelp:
+    zh: 83e41ac79c5e3
+  NotificationTemplates.ResetSSHKeyHelp:
+    zh: 18c11a5babb8db
+  NotificationTemplates.ResizePreview:
+    zh: cb71a0a658d6f
+  NotificationTemplates.RestoreConfirm:
+    zh: d8c76e93c8fc1
+  NotificationTemplates.RestoreHelp:
+    zh: ba0933e8445ae
+  NotificationTemplates.SearchPlaceholder:
+    zh: 1e0bebe5f01779
+  NotificationTemplates.SecurityGroup:
+    zh: 15597ae1d0c91
+  NotificationTemplates.SecurityGroupHelp:
+    zh: 1ddd61b16e4d74
+  NotificationTemplates.SessionGroup:
+    zh: 14dd9af7d28df0
+  NotificationTemplates.SessionGroupHelp:
+    zh: 8e28d44ac1705
+  NotificationTemplates.SessionSharingHelp:
+    zh: 11a11d7394081a
+  NotificationTemplates.UnreferencedHelp:
+    zh: 7c593cdb326f1
+  NotificationTemplates.UserCreatedHelp:
+    zh: 104bc755816520
+  NotificationTemplates.UserExpiring:
+    zh: 13e90037a0a3e4
+  NotificationTemplates.UserExpiringHelp:
+    zh: 1cb7b09c796f0d
+  NotificationTemplates.UserGroup:
+    zh: 44ce4d2d33ca9
+  NotificationTemplates.UserGroupHelp:
+    zh: b3270d8f8e8ab
+  NotificationTemplates.UserLoginHelp:
+    zh: 29eb24445f237
+  NotificationTemplates.ViewMode:
+    zh: 1e672e29808bc6
   Online:
     fr: 1f2cbdd0f69b71
     pt_br: 1f2cbdd0f69b71
@@ -4946,6 +5088,36 @@ sources:
     fr: 528527349f9c9
     pt_br: 528527349f9c9
     vi: 528527349f9c9
+  TemplateEditor.Bold:
+    zh: 90f55c95d6508
+  TemplateEditor.BulletedList:
+    zh: 198a088c2be3a3
+  TemplateEditor.Code:
+    zh: 1c1c2ca0ec3385
+  TemplateEditor.Format:
+    zh: 8d736a2c323a8
+  TemplateEditor.FormatFailed:
+    zh: 1fd26853deae16
+  TemplateEditor.Formatting:
+    zh: e28603b0cb8b4
+  TemplateEditor.Heading:
+    zh: 10cd61afed961e
+  TemplateEditor.InvalidSource:
+    zh: abb252f1361d
+  TemplateEditor.Italic:
+    zh: 1ac20a5df6b4ac
+  TemplateEditor.Link:
+    zh: 1af458dc867bb7
+  TemplateEditor.LinkText:
+    zh: 13953a1bccc3c7
+  TemplateEditor.NumberedList:
+    zh: cea2930e6cd1c
+  TemplateEditor.Paragraph:
+    zh: 72b9623719609
+  TemplateEditor.Quote:
+    zh: 1d34f31b99aa89
+  TemplateEditor.UnclosedTag:
+    zh: 15ceba172a10f6
   TerminalCommands:
     fr: d4c1fc4ccc6a9
     pt_br: d4c1fc4ccc6a9

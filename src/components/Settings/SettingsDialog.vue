@@ -138,35 +138,8 @@ export default {
     border-radius: var(--list-corner-radius, 4px);
   }
 
-  .settings-dialog-link {
-    padding: 0;
-    border: 0;
-    color: var(--color-link, var(--el-color-primary));
-    background: transparent;
-    font: inherit;
-    font-size: 12px;
-    line-height: inherit;
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 2px;
-    cursor: pointer;
-
-    &.settings-dialog-link--danger {
-      color: var(--el-color-danger);
-    }
-
-    &:hover,
-    &:active {
-      border: 0;
-      background: transparent;
-      text-decoration-thickness: 1px;
-    }
-
-    &:disabled,
-    &[aria-disabled='true'] {
-      color: var(--el-disabled-text-color);
-      cursor: not-allowed;
-    }
+  .el-button.dialog-cancel-action {
+    --settings-action-font-weight: 400;
   }
 
   .el-alert {

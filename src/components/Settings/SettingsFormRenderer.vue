@@ -27,21 +27,22 @@
             <slot :name="`id:${block.group.id}`" />
           </template>
           <component
-            :is="segment.disclosure ? 'SettingsDisclosure' : 'div'"
-            v-for="segment in blockSegments(block)"
-            v-show="!segment.disclosure || segment.items.some((item) => !isHidden(item))"
-            :key="segment.id"
-            v-bind="
-              segment.disclosure
-                ? {
-                    title: $t(segment.disclosure.title),
-                    expanded: isDisclosureExpanded(segment),
-                    dirty: segment.items.some((item) => dirtyFieldIds.has(item.id))
-                  }
-                : {}
+            :is="
+              segment.formSection
+                ? 'SettingsFormSection'
+                : segment.disclosure
+                  ? 'SettingsDisclosure'
+                  : 'div'
             "
-            :class="{ 'settings-field-block': !segment.disclosure }"
-            @update:expanded="expandedDisclosures[segment.id] = $event"
+            v-for="segment in blockSegments(block)"
+            v-show="
+              (!segment.formSection && !segment.disclosure) ||
+              segment.items.some((item) => !isHidden(item))
+            "
+            :key="segment.id"
+            v-bind="segmentProps(segment)"
+            :class="{ 'settings-field-block': !segment.disclosure && !segment.formSection }"
+            @update:expanded="setSegmentExpanded(segment, $event)"
           >
             <template v-for="item in segment.items" :key="item.id">
               <slot v-if="!isHidden(item) && item.id !== block.group?.id" :name="`id:${item.id}`" />
@@ -107,6 +108,7 @@ import SettingsDisclosure from './SettingsDisclosure.vue'
 import SettingsFieldDirtyIndicator from './SettingsFieldDirtyIndicator.vue'
 import SettingsFieldHelp from './SettingsFieldHelp.vue'
 import SettingsFormCard from './SettingsFormCard.vue'
+import SettingsFormSection from './SettingsFormSection.vue'
 import SettingsStatusIcon from './SettingsStatusIcon.vue'
 
 const RenderFormItem = ElFormRenderer.components.RenderFormItem
@@ -137,6 +139,7 @@ export default {
     SettingsFieldDirtyIndicator,
     SettingsFieldHelp,
     SettingsFormCard,
+    SettingsFormSection,
     SettingsStatusIcon,
     RenderFormItem: {
       ...RenderFormItem,
@@ -172,7 +175,7 @@ export default {
   setup: ElFormRenderer.setup,
   emits: ['saveCard', 'resetCard', 'retryAutoSave'],
   data() {
-    return { expandedDisclosures: {} }
+    return { expandedDisclosures: {}, expandedFormSections: {} }
   },
   props: {
     dirtyFields: { type: Array, default: () => [] },
@@ -181,6 +184,7 @@ export default {
     warningCards: { type: Array, default: () => [] },
     pendingCard: { type: String, default: null },
     autoSaveErrors: { type: Object, default: () => ({}) },
+    dividerFields: { type: Array, default: () => [] },
     columnCount: { type: Number, default: 1 },
     columnRatio: { type: Number, default: 1 },
     firstColumnMaxWidth: { type: Number, default: 0 },
@@ -242,31 +246,86 @@ export default {
           section.fields.map((field) => [field, section])
         )
       )
+      const sectionsByField = new Map(
+        (block.group?.formCard ? block.group.formSections || [] : []).flatMap((section) =>
+          section.fields.map((field) => [field, section])
+        )
+      )
       const segments = []
       for (const item of block.items) {
-        const disclosure = byField.get(item.id)
+        const formSection = sectionsByField.get(item.id)
+        const disclosure = formSection ? undefined : byField.get(item.id)
         const previous = segments.at(-1)
-        if (previous && previous.disclosure === disclosure) {
+        if (
+          previous &&
+          previous.disclosure === disclosure &&
+          previous.formSection === formSection
+        ) {
           previous.items.push(item)
         } else {
+          const sectionId = formSection
+            ? `form-section:${formSection.id}:`
+            : disclosure
+              ? `disclosure:${disclosure.id}:`
+              : ''
           segments.push({
-            id: `${block.id}:${disclosure ? `disclosure:${disclosure.id}:` : ''}field:${item.id}`,
+            id: `${block.id}:${sectionId}field:${item.id}`,
             disclosure,
+            formSection,
             items: [item]
           })
         }
       }
+      if (sectionsByField.size) {
+        let hasVisiblePredecessor = false
+        for (const segment of segments) {
+          segment.divided = !!segment.formSection && hasVisiblePredecessor
+          if (segment.items.some((item) => !this.isHidden(item))) hasVisiblePredecessor = true
+        }
+      }
       return segments
+    },
+    segmentProps(segment) {
+      if (segment.formSection) {
+        return {
+          title: segment.formSection.title ? this.$t(segment.formSection.title) : '',
+          description: segment.formSection.description
+            ? this.$t(segment.formSection.description)
+            : '',
+          divided: segment.divided,
+          expanded: this.expandedFormSections[segment.id] ?? true
+        }
+      }
+      if (segment.disclosure) {
+        return {
+          title: this.$t(segment.disclosure.title),
+          divided: !this.hasLeadingDivider(segment),
+          expanded: this.isDisclosureExpanded(segment),
+          dirty: segment.items.some((item) => this.dirtyFieldIds.has(item.id))
+        }
+      }
+      return {}
     },
     isDisclosureExpanded(segment) {
       return this.expandedDisclosures[segment.id] ?? !!segment.disclosure?.defaultExpanded
+    },
+    setSegmentExpanded(segment, expanded) {
+      const states = segment.formSection ? this.expandedFormSections : this.expandedDisclosures
+      states[segment.id] = expanded
+    },
+    hasLeadingDivider(segment) {
+      const firstVisible = segment.items.find((item) => !this.isHidden(item))
+      return !!firstVisible && this.dividerFields.includes(firstVisible.id)
     },
     revealFields(fields) {
       const names = new Set(fields)
       for (const block of this.renderBlocks) {
         for (const segment of this.blockSegments(block)) {
-          if (segment.disclosure && segment.items.some((item) => names.has(item.id))) {
-            this.expandedDisclosures[segment.id] = true
+          if (
+            (segment.disclosure || segment.formSection) &&
+            segment.items.some((item) => names.has(item.id))
+          ) {
+            this.setSegmentExpanded(segment, true)
           }
         }
       }
@@ -308,6 +367,7 @@ export default {
         collapsed: !!group.collapsed,
         ...(group.formCard
           ? {
+              sectioned: !!group.formSections?.length,
               dirty: this.dirtyCards.includes(group.id),
               incomplete: this.incompleteCards.includes(group.id),
               pending: this.pendingCard === group.id,

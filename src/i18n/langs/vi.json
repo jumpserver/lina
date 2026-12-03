@@ -4446,7 +4446,7 @@
   "ClickHouseSSLInsecureHelp": "Khi bật, Web CLI, SSH, không gian làm việc cơ sở dữ liệu và các tác vụ tự động sẽ bỏ qua việc xác minh chứng chỉ và tên máy chủ. Magnus vẫn xác minh cả hai khi dùng ứng dụng khách cơ sở dữ liệu cục bộ.",
   "EmailSettings": {
     "Notice": "Cấu hình dịch vụ email hệ thống để gửi thông báo cho người dùng, mã xác minh và email đặt lại mật khẩu. Email thử nghiệm dùng cấu hình hiện tại trên trang này mà không lưu cấu hình.",
-    "Server": "Máy chủ thư",
+    "Title": "Máy chủ thư",
     "ServerHelp": "Cấu hình dịch vụ email, thông tin xác thực, mã hóa kết nối và người gửi",
     "Service": "Loại dịch vụ",
     "Host": "Địa chỉ máy chủ",

@@ -186,8 +186,8 @@ export default {
   min-width: 0;
 }
 .email-test__control > .email-test-input {
-  flex: 0 1 350px;
-  width: 350px;
+  flex: 0 1 var(--settings-control-width, 350px);
+  width: var(--settings-control-width, 350px);
   max-width: 100%;
   min-width: 0;
 }

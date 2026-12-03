@@ -4404,7 +4404,7 @@
   "ClickHouseSSLInsecureHelp": "啟用後，Web CLI、SSH、資料庫工作台與自動化任務會略過憑證與主機名稱驗證。使用本機資料庫用戶端時，Magnus 仍會驗證這兩項。",
   "EmailSettings": {
     "Notice": "設定系統郵件服務，用於傳送用戶通知、驗證碼與密碼重設郵件。測試郵件使用目前頁面的設定，無須先提交。",
-    "Server": "郵件伺服器",
+    "Title": "郵件伺服器",
     "ServerHelp": "設定郵件服務、認證憑證、連線加密與寄件人",
     "Service": "服務類型",
     "Host": "伺服器位址",

@@ -13,7 +13,12 @@
       </button>
       <SettingsFieldDirtyIndicator :dirty="dirty && !expanded" />
     </div>
-    <div v-show="expanded" :id="contentId" class="settings-disclosure__content">
+    <div
+      v-show="expanded"
+      :id="contentId"
+      class="settings-disclosure__content"
+      :class="{ 'settings-disclosure__content--divided': divided }"
+    >
       <slot />
     </div>
   </div>
@@ -30,7 +35,8 @@ export default {
   props: {
     title: { type: String, required: true },
     expanded: Boolean,
-    dirty: Boolean
+    dirty: Boolean,
+    divided: { type: Boolean, default: true }
   },
   emits: ['update:expanded'],
   setup() {
@@ -52,9 +58,9 @@ export default {
   gap: 12px;
 }
 
-.settings-disclosure__content {
+.settings-disclosure__content--divided {
   padding-top: var(--settings-field-gap, 20px);
-  border-top: 1px solid var(--el-border-color-light);
+  border-top: 1px dashed var(--el-border-color-light);
 }
 
 .settings-disclosure__toggle {

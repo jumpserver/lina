@@ -10,7 +10,10 @@
 | --- | --- |
 | 配置页默认居中限宽、列表覆盖及 1360px 上限 | `layout/components/pageContentLayout.js`、`Page/index.vue`、`TabPage/index.vue`，`settings/index.vue` 提供默认值 |
 | 卡片标题、描述、分割线、内边距、圆角和内容间距 | `SettingsCard.vue` |
-| 手动表单卡片、固定三行字段及按需卡片级提交／重置 | `SettingsFormCard.vue`、`SettingsDataForm.vue`、`saveStrategy.js` |
+| 分类筛选、搜索及紧凑卡片目录 | `SettingsCatalog.vue`、`SettingsCatalogCard.vue` |
+| 纯表单配置页的全宽圆角白底、内部表单对齐／限宽、标题字号和默认输入宽度 | `SettingsFormPanel.vue` |
+| 手动表单卡片、固定三行字段及常驻卡片级提交／重置 | `SettingsFormCard.vue`、`SettingsDataForm.vue`、`saveStrategy.js` |
+| 同一 FormCard 内的说明侧栏、字段分区与响应式排列 | `SettingsFormSection.vue`、`SettingsFormRenderer.vue` 的 `formSections` |
 | 显式保留的旧版底部浮条及其按钮、阴影、窄屏和警示动效 | `SettingsSaveBar.vue` |
 | 字段 label／控件／描述排列、换行、开关标签点击范围 | `SettingsDataForm.vue` 的 scoped 样式 |
 | 已改版配置按钮背景反馈、普通输入框悬停不变及作用域 | `controlStyles.scss` |
@@ -34,6 +37,9 @@
 | 颜色选择与透明度、所属浮层的草稿保护和焦点处理 | `SettingsColorPicker.vue` |
 | 名单管理、即时增删和单字段刷新 | `SettingsListEditor.vue` |
 | 设置弹窗的统一圆角、轻阴影、标题、宽度、视口高度限制及固定头尾 | `SettingsDialog.vue` |
+| 设置页右侧抽屉、响应式宽度、共享按钮与焦点行为 | `SettingsDrawer.vue` |
+| 抽屉内操作栏：内容末尾的按钮与未提交高亮／抖动 | `SettingsDrawerActions.vue` |
+| 通知模板 HTML／Markdown 编辑、模式切换、预览与变量说明 | `views/settings/Msg/MsgTemplate/TemplateEditorDrawer.vue`、`TemplateBodyEditor.vue`、`TemplatePreview.vue`、`TemplateVariables.vue` |
 | 通用动态列表、选择、搜索、行操作和批量操作 | `SettingsList.vue` |
 | 列表弹窗统一入口：标题、底部总数、提示、工具栏、表格与响应式外观 | `SettingsListDialog.vue` |
 | 说明文案中的可点击数量与本地化插槽 | `SettingsCountLink.vue` |
@@ -42,13 +48,169 @@
 
 卡片、字段及保存策略只影响已接入的配置页；系统设置内非列表配置页的整体限宽默认生效。控制台、工作台、审计台及创建／更新抽屉不因本次设置改造改变样式。
 
-## 页面接入
+## 紧凑卡片目录
+
+`SettingsCatalog` 用于配置入口目录，`SettingsCatalogCard` 用于条目标题、用途说明及管理入口。分类标题单独一行，不加分割线；下方卡片与标题左对齐且不缩进。列数根据可用宽度自动计算，不再限制最多四列：内容宽度至少 1112px 时按每张 360px 排列，较窄时按 330px 最小宽度减少列数，单张上限仍为 360px；只有极窄单列才允许小于 330px，避免横向滚动。卡片最小高度 140px，描述完整显示，必要时自然增高。`equalHeight` 默认关闭；通知模板页开启后，同目录所有卡片统一高度，不影响普通配置卡片的自然高度。
+
+通知模版页使用透明、无额外水平内距的满宽 Panel，分类标题和首卡与顶部提示左缘对齐。Panel 顶部额外增加 12px，与 TabPage 原有间隔一起拉开提示和工具栏。工具栏及其下方实线铺满页面内容宽度：邮件通用设置左对齐，搜索框右对齐；卡片网格仍按实际列数保持自身宽度。按钮默认白底、400 常规字重，保留通用悬停／按下反馈。窄屏自然换行，按钮在前、搜索在后，搜索输入和卡片实例保持稳定。共享层默认工具栏宽度仍与卡片区域一致，页面通过 `toolbarFullWidth` 显式开启贯穿；`actionsPosition` 控制操作与搜索的左右顺序。
+
+| `SettingsCatalog` 配置 | 含义 |
+| --- | --- |
+| `title`、`total` | 已翻译的目录标题及总数；`total` 可为数字或已格式化文本，默认 null 时隐藏 |
+| `categories` | `[{ id, label, count? }]`；稳定 id 为字符串或数字，label 已翻译，“全部”由页面显式提供 |
+| `grouped`、`groups` | 默认不分组；开启后传 `[{ id, label, count?, items }]`，按照数组顺序展示分类与卡片，空组自动隐藏；默认展开，标题可独立折叠 |
+| `itemKey` | 分组条目的稳定唯一键字段名或 `(item) => key`，默认 `id`，不要传行下标 |
+| `category`、`query` | 受控选中分类和搜索文本，通过 `v-model:category`、`v-model:query` 接入 |
+| `searchable`、`searchPlaceholder` | 默认开启搜索，无前置放大镜；placeholder 也作为可访问名称；关闭搜索且分类为空时隐藏工具条 |
+| `actionsPosition` | 默认 `end`：搜索在前、操作在后；`start`：操作在左、搜索在右，窄屏和键盘顺序与 DOM 顺序一致 |
+| `searchWidth` | 默认 320，可传数字像素或 CSS 长度；始终受容器宽度限制，通知模版页使用 360 |
+| `showSearchIcon`、`searchShortcut` | 默认关闭；分别启用放大镜和 `/` 聚焦快捷键，避免拦截文本输入、输入法、组合键与可见弹窗 |
+| `toolbarDivider` | 默认关闭；启用后工具栏下方显示浅色实线，跟随工具栏宽度 |
+| `toolbarFullWidth` | 默认关闭，工具栏随卡片区域限宽；开启后工具栏及其分割线铺满目录可用宽度 |
+| `empty`、`emptyText` | 页面根据已筛选结果传入空状态及对应文案 |
+| `equalHeight` | 默认 false；开启后整个目录的卡片统一高度，支持中英文换行和窄屏布局 |
+| `loading`、`loadingText` | 读取状态；已有卡片保留 DOM，不因刷新卸载 |
+| `error`、`retryLabel` | 请求错误及重试文案；提供后发出 `retry`，由页面执行请求 |
+
+非分组模式通过默认插槽放入已经筛选好的卡片；分组模式通过 `item` 插槽接收 `{ item, group }` 并渲染卡片。`heading-actions` 放置公共配置入口，位置由 `actionsPosition` 控制，窄屏自然换行。可通过 `loading`、`empty` 插槽替换提示，`error` 插槽接收 `{ error, retry }`；没有空状态文案或插槽时不预留空白区域。共享层不修改分类或搜索状态、不进行条目筛选、不发送请求，筛选、加载竞态、权限和编辑弹窗均由页面负责。
+
+目录搜索默认宽 320px，通知模版页通过 `searchWidth: 360` 加宽并启用放大镜；复用通用列表的 `SearchShortcutPlaceholder`，按 `/` 聚焦搜索。快捷键只在目录激活且可见时响应，不拦截编辑控件、输入法、组合键或可见弹窗，失活／卸载时解除监听。搜索始终受可用宽度约束；搜索与 `heading-actions` 中的按钮统一使用 32px 高度，由 `--settings-catalog-control-height` 管理。工具组内部间隔 12px，极窄时按照 `actionsPosition` 指定的顺序自然换行；调用方不要再为公共操作按钮单独设置不一致的高度。
+
+分组目录将分类标题和条目放入同一个 grid：标题始终使用独立的 auto 行，不加下方分割线；后续卡片行按可用宽度排列，不设列数上限。卡片行使用统一的弹性行轨道；`equalHeight` 因而跨所有分组生效，而非仅同一组或同一行等高。组件通过 ResizeObserver 观察容器宽度，并在下一动画帧更新列数；同一列数同时控制网格列与各组行轨道，不测量卡片高度、不重建卡片。容器隐藏时保留最后有效列数，失活／卸载取消监听及待执行帧，忽略旧回调。分类标题采用与表单分区一致的 15px、600 字重和右／下箭头；标题、数量、箭头以 8px 间隔紧邻，标题文本不使用 flex-grow 撑开，标题不再受固定窄列限制；默认展开，使用原生按钮独立折叠并提供 aria-expanded、aria-controls。折叠只收起卡片，保留实例与按 group.id 记录的状态，当前组只占标题自然高度，不留下卡片行空白。分组只有标题与数量，不额外增加整组边框或大卡片。
+
+| `SettingsCatalogCard` 配置 | 含义 |
+| --- | --- |
+| `title`、`description` | 已翻译的标题及真实用途说明，描述完整自然换行 |
+| `categoryLabel` | 可选的左下分类说明，与右上状态独立 |
+| `statusLabel`、`statusTone` | 状态标签放在标题右侧；tone 默认为 neutral 浅灰，可选 primary 浅主题色 |
+| `actionLabel` | 右下管理按钮文案；默认空则隐藏该按钮 |
+| `clickable` | 默认 false；开启后点击整卡或根焦点下按 Enter／Space 发出 manage，标题纯文本且不显示管理按钮 |
+| `headingLevel` | 默认 4，可选 4／5／6；分组标题使用 h4，因此分组卡片传 5 保持标题层级 |
+| `disabled` | 永久权限限制，保护标题、管理按钮及整卡激活，不绑定临时请求状态 |
+
+卡片 `icon` 插槽只放置装饰图标，独占左侧一列；通知模版页在插槽内按分类着色：用户为蓝色、安全为琥珀色、会话为紫色，其他保留中性灰色；图标使用同色细描边加粗，保持尺寸不变。分类配色由业务页面维护，不放入公共组件；右侧的标题和描述共用同一左对齐线，描述换行不延伸到图标下方。默认标题和右下按钮各自发出 `manage`；开启 `clickable` 后根卡片提供 button 角色、可访问名称和键盘入口，内部不再嵌套操作按钮。默认白底、浅边框、无阴影；整卡悬停增加轻微阴影并高亮主题色边框，保持白色背景；按住时收敛阴影提供反馈，松开即恢复悬停或默认状态，不移动卡片。调用方通过 `selected` 标识最近打开的卡片，关闭抽屉后仍保留主题色边框，打开另一张卡片时再切换；用 `aria-current` 表达当前项，不依赖焦点残留。Enter／Space 单次触发，忽略键盘重复按下，禁用状态不触发操作。状态标签与标题共享首行，标题自然换行，标签尽量保持完整，极窄时允许自然换行避免遮挡；没有类别和可见操作时不生成空 footer，仍保留目录等高布局。
+
+卡片复用 `SettingsCard` 外观及 `inputModality`，独立操作按钮仍沿用 `controlStyles` 的默认／悬停／按下反馈。鼠标打开后 Escape 关闭弹窗不会留下焦点边框，键盘导航仍保留焦点提示。所有文案由调用方翻译后传入，共享层不包含模板类型、业务状态含义或 API。
+
+```vue
+<SettingsCatalog
+  v-model:query="query"
+  :title="catalogTitle"
+  :total="entries.length"
+  :groups="filteredGroups"
+  :search-placeholder="searchPlaceholder"
+  :empty="filteredEntries.length === 0"
+  :empty-text="emptyText"
+  grouped
+  equal-height
+>
+  <template #item="{ item, group }">
+    <SettingsCatalogCard
+      :title="item.label"
+      :description="item.description"
+      :category-label="group.label"
+      :status-label="item.statusLabel"
+      :action-label="manageLabel"
+      :heading-level="5"
+      :disabled="!canEdit"
+      @manage="openEntry(item)"
+    />
+  </template>
+</SettingsCatalog>
+```
+
+## 通知模板编辑抽屉
+
+通知模板卡片通过 `TemplateEditorDrawer` 打开右侧 `SettingsDrawer`，取代此前左编辑、右预览的居中弹窗。共享 Drawer 默认宽度为 `min(920px, 100vw)`，支持水平拖拽，宽度边界复用普通创建抽屉的 20vw／100px 最小值和 80vw／2000px 最大值，复用 `controlStyles.scss`、圆角按钮和 `inputModality`；只有已接入的设置抽屉采用这些样式，不修改普通创建／更新抽屉。
+
+外观对齐创建角色等已有创建抽屉：抽屉主体使用 `rgb(243,243,243)` 灰底，默认内容插槽由通用 `IBox` 包裹成白色内容区域，不重复实现一套白卡片。标题为 16px，头部最小高度 56px，上下 15px、左右 20px 留白；主体和白色内容使用共享 20px 间距，窄屏左右及内容内距缩为 12px。保留抽屉主体滚动和自适应宽度。
+
+抽屉内按正文编辑、预览的顺序上下排列，默认同时展示。顶部依次提供“编辑与预览／仅编辑／仅预览”三种模式，使用 `v-show` 保留编辑器实例；切换后调用 `refresh()` 重新测量，不清除草稿、光标和撤销历史。只显示一个区域时不自动加高，保留原本或用户手动调整的高度。已选模式的文字使用主题色，hover／按住时背景保持当前选中样式。
+
+正文使用 `TemplateBodyEditor`，接入稳定的 CodeMirror 6 HTML／Markdown 语言扩展。HTML 支持语法高亮、标签与属性补全、自动闭标签；两种模式共用紧凑的圆角格式工具栏，针对当前选区写入各自格式的标题、强调、列表、链接和代码；HTML 还提供段落 P 操作，避免重复嵌套段落。两种模式的文字选区均使用清晰的半透明主题色。`value`／`input` 始终为原始源码，`htmlChange` 为该格式对应的 HTML；扩展与 EditorView 使用 `markRaw`，声明事件防止原生 input 冒泡污染草稿。
+
+`templateFormat` 负责前端格式转换，保留 Django 变量、控制标签、注释与 verbatim 内容；无属性的 div/span 包裹层和普通段落、标题正常转换；仅将复杂邮件表格、样式及不能表示为 Markdown 的局部子树按原文保留，不因一个复杂块而阻止整篇转换。完整 HTML 文档和 Outlook 条件布局保留原样。抽屉缓存两种格式的源码；未编辑中间内容时优先复用缓存，以保留 HTML 特有细节；有编辑才重新转换。每次格式切换后先对目标源码自动格式化，再一次更新格式、编辑内容和预览。转换过程中阻止冲突的编辑/提交，关闭重开时隔离旧结果，失败保留原来的源码与格式。加载、重置、恢复默认及关闭时清空缓存。源码层不清洗，只有隔离预览做安全清洗。一键格式化由用户主动触发，成功为一个可撤销编辑事务，失败保留原文；异步结果不能覆盖后续输入。提交前检查修改后的源码格式，标签缺失或嵌套错误在编辑区提示位置，Django 占位符及合法的 HTML 空元素、可省略闭标签独立处理。
+
+正文使用原生纵向调整高度；预览底部使用 pointer capture 拖动条和 requestAnimationFrame 更新高度，拖动时临时禁止 iframe 接收指针，取消或卸载时清理。快速缩小时仍持续跟随鼠标，拖动不重建 iframe、不触发预览请求，也支持键盘上下调整。两者最小 180px、最大 `max(180px, 80dvh)`，内部独立滚动；预览默认高度由 `--template-preview-height` 控制，切换显示模式不覆盖手动高度。
+
+“查看变量”放在编辑区下方右侧，展开后位于正文与预览之间；展开列表不单独限高，由抽屉内容区统一滚动。变量列按名称、示例值、变量排列，示例为固定模拟数据，变量显示和复制均使用 `{{ name }}`。数组／对象示例以可换行、缩进 JSON 展示，并给示例列更大的宽度；标量沿用普通文字。凭据活动摘要的 `items` 元信息和预览共用两条固定示例，包含类型、标识和日期，不读取真实凭据。表格仅保留一条外边框，末行底边不与外框叠加。收起时箭头向下，展开时向上；这项通知模板规则不改变水印变量列表原有的高度和占位符格式。
+
+全部内容之后依次显示提交、取消、重置、恢复默认，整体左对齐，小屏自然换行；使用普通创建页的 `size="default"`（32px）按钮，不采用列表小按钮尺寸。重置使用 `SettingsForm.Reset`，只恢复抽屉的本地已确认基线并更新预览，不请求保存或后端 reset。恢复默认继续弹窗确认并调用后端 reset。提交按钮只在草稿有变化且可提交时启用；保存或重置请求失败保留相应草稿和错误状态，未完成请求阻止关闭。
+
+实时预览防抖、取消旧请求并隔离过期响应，不因预览加载而禁止正文输入；加载或失败时保留上一份预览。`TemplatePreview` 在隔离 iframe 中清洗并展示渲染结果，预览不保存、不发送真实通知、不生成真实重置令牌。
+
+Core 列表通过 `editor_content`／`editor_format` 返回编辑源码与格式，`effective_content` 返回实际投递的 HTML，旧 `content` 字段保留兼容。打开时不写入或迁移文件；预览始终发送当前编辑框草稿转换出的 `template_content`，未修改时也一样；预览和保存的 `render_html` 使用相同转换。默认模板源码只解析本地化语句，保留运行时变量、过滤器、循环及条件，不把集合变量变成字符串后提前执行循环。提交正文时发送 `template_content + render_html + format`：原文件存有效 HTML，`.edit` 存源码，`.edit.format` 存格式。旧文件没有格式标记时按源码和有效 HTML 推断。
+
+只有“创建用户成功”模板支持 `editable_subject`，编辑框位于模式栏与正文之间，白底、统一圆角，宽度 440px 并限制在可用空间内。仅改主题时只提交 `subject`，不改正文文件；目录名称保持固定，不随主题变化。预览和实际邮件共用后端 helper，在前缀和主题之间补一个空格。默认模板和变量列表不再暴露旧 `honorific`／`content`；历史模板仍引用时按需内联保存值，复杂表达式继续通过运行时兼容上下文处理，保留原始转义规则。不引用旧值就不处理，也不再提供其单独配置入口。恢复默认只重置正文及格式，保留主题。所有写入继续使用完整消息模板的较高权限。
+
+## 纯表单配置页
+
+邮件服务器使用 `SettingsFormPanel` 作为通用外层。后续认证服务等纯表单配置页沿用该容器，不复制邮件页的 CSS：
+
+```vue
+<template>
+  <SettingsFormPanel alignment="start">
+    <SettingsForm ref="settingsForm" v-bind="config" :can-submit="canSubmit" />
+  </SettingsFormPanel>
+</template>
+
+<script>
+import { SettingsForm, SettingsFormPanel } from '@/components/Settings'
+// 在页面组件中注册两者；config 继续由页面提供字段、校验、接口和权限。
+</script>
+```
+
+配合 `columnCount: 1` 和分组选项 `{ subgroup: true, formCard: true, compact: true }`；外层 `Page` 或当前 `TabPage.submenu` 项设置 `contentCentered: false`，让白色背景铺满页面内容区，内部表单由 Panel 单独限宽。多卡片配置页继续使用原来的 `SettingsForm` 布局，列表、其他 Tab 和普通创建／更新抽屉无需改动。
+
+| 配置 | 默认值 | 用途 |
+| --- | --- | --- |
+| `maxWidth` | `920` | 内部表单最大宽度，支持像素数字或 CSS 长度字符串 |
+| `controlWidth` | `350` | 默认文本及密码输入宽度，支持像素数字或 CSS 长度字符串 |
+| `surface` | `true` | 外层满宽圆角白色底板；设为 false 时取消背景、圆角及内距，保留内部限宽和指定的对齐方式 |
+| `insetContent` | `false` | 为内部内容补充与表单正文相近的内边距，桌面为 22px 26px 25px，小屏缩至 20px／16px；卡片目录启用，已有 FormCard 的页面保持关闭，避免双重内距 |
+| `alignment` | `center` | 内部内容对齐方式：`center` 居中，`start` 靠左；邮件表单与通知模版目录显式使用 `start` |
+| `bordered` | `false` | 可选地显示内部 FormCard 的浅色边框；邮件服务保留 false，避免在白色底板内再增加独立卡片外框 |
+
+例如邮件服务使用 `<SettingsFormPanel alignment="start" :max-width="1000" :control-width="440">`，让表单在满宽白色底板内靠左排列，最大宽度 1000px，小屏随可用空间收缩；共享组件的默认 maxWidth 仍为 920px。Panel 通过 `--settings-control-width` 统一普通文本、密码和附加操作输入框的宽度；字段仍可显式覆盖，数字输入及自适应单选保持自己的尺寸。控件都限制在可用宽度内。
+
+Panel 统一全宽白色背景、与页面提示共用的 4px 圆角、20px 内边距（窄屏 12px）、无边框 FormCard 和 18px 标题。字段 label 为 14px、描述为 12px，继续由 `SettingsDataForm` 管理；标题下是浅灰实线，内部字段分组使用虚线。`SettingsFormCard` 统一卡片内常驻的提交／重置操作区及离页提醒；短表单和无变更表单静态显示，仅有真实变更且表单超过可视窗口／滚动区高度、底栏尚未到达自然位置时 sticky 吸附底部；滚动到自然位置后恢复普通布局。静态和悬浮操作区的提交按钮左缘均对齐 label 列，框体向左延伸 12px 保留内距，右缘保持在内容区右侧，宽度与水平位置不变，上方不加分割线；`SettingsForm` 继续负责加载、权限、部分提交和草稿基线。Panel 只渲染布局插槽，不代理表单方法、不创建新的滚动容器，也不引入另一套保存逻辑。
+
+### 同一 FormCard 的内容分区
+
+较长的纯表单可在原有字段分组选项内提供 `formSections`，将字段组织成多个视觉区，而不拆分草稿、校验或提交边界。邮件服务使用一个 FormCard：tab 的“邮件服务”标题保留，内部 FormCard 不重复显示同名标题及整体描述；分组标题设为空字符串并不传 description，由 SettingsCard 自动省略 header 及其分割线。基本配置、安全配置、邮件测试的分区标题保留，不显示分区描述或序号。该省略仅限邮件服务，其他卡片的标题说明及以下通用示例仍按各自配置显示。
+
+```js
+fields: [
+  [
+    'ServiceSettings.Title',
+    ['HOST', 'USERNAME', 'ENCRYPTION', 'CERTIFICATE', 'TEST_RECIPIENT'],
+    {
+      subgroup: true,
+      formCard: true,
+      compact: true,
+      formSections: [
+        { id: 'basic', title: 'ServiceSettings.Basic', description: 'ServiceSettings.BasicHelp', fields: ['HOST', 'USERNAME'] },
+        { id: 'security', title: 'ServiceSettings.Security', description: 'ServiceSettings.SecurityHelp', fields: ['ENCRYPTION', 'CERTIFICATE'] },
+        { id: 'test', title: 'ServiceSettings.Test', description: 'ServiceSettings.TestHelp', fields: ['TEST_RECIPIENT'] }
+      ]
+    }
+  ]
+]
+```
+
+`formSections` 只在 `formCard: true` 时启用，条目包含稳定 `id`、标题翻译键、可选的一句说明翻译键，以及属于该区的平面字段名。按原始字段顺序渲染；同一区字段应连续，不要与 `disclosures` 重叠声明，若重叠则优先显示完整表单分区。未分配的字段保持原布局，不会遗漏或复制。分区不新增 el-form、不发送请求，也不修改字段的值、隐藏条件、必填规则或保存范围。
+
+共享 `SettingsFormSection` 的标题始终单独占满一行，标题下方加一条浅色横向虚线，字段排列在其下方；保留标题点击折叠与紧邻的箭头。标题不再受固定左列宽度限制，极窄屏或超长翻译自然换行。标题区到字段区间隔 20px，窄卡片为 16px。字段继续采用 label、value、描述三行，通过 `--settings-section-field-indent` 相对标题向右缩进 150px，卡片宽度不超过 740px 时缩为 24px，不超过 560px 时取消缩进；控件原有宽度保留并受可用空间约束。提交按钮使用同一缩进，在所有宽度下与字段 label 左对齐，不再保留旧标题栏的水平偏移；框体向左延伸 12px，保留按钮与边框之间的内距。
+
+每个可见分区在标题下方显示一条浅虚线，不在标题上方重复添加分割线；所有字段均被现有业务条件隐藏时，连同分区标题、说明及分隔线一起隐藏。分区容器保持挂载，状态变化和响应式切换不会为布局重建字段或丢失草稿。邮件服务器切到 Exchange 时不显示无可见字段的加密分区；若已有证书按原规则保持可见，仍可管理并显示原有未启用状态。底部始终保留一个共享提交／重置操作区，提交在前、重置在后，按钮上方不加分割线；短表单和无变更表单静态显示，仅有真实变更且超过可视高度、底栏尚未到达自然位置时吸附底部，滚动到自然位置后恢复普通布局。未改动时按钮禁用，不隐藏操作区。
+
+## 普通卡片配置页接入
 
 `settings/index.vue` 通过 `PAGE_CONTENT_CENTERED_DEFAULT` 提供 `true`；`Page`／`TabPage` 共用 `layout/components/pageContentLayout.js`，`contentCentered` 未指定时继承该默认值，其他视图默认 `false`。页面显式值覆盖继承值，单个 `submenu` 项还可覆盖 TabPage；设置内新增配置页无需等待卡片改造或逐页显式开启居中。
 
 居中仅调整内容区域的整体宽度和留白，上限 1360px，窄屏沿用正常页面边距；卡片内部样式及保存策略不变。`SettingsForm` 仍只负责卡片、字段及保存，抽屉运行环境强制关闭居中；通用 list/create/detail 页面显式保留 `false`。不要以全局 CSS 或路由前缀推断扩散到其他视图。
 
-系统设置内列表页及混合页面中的列表 Tab 显式设置 `contentCentered: false`，使用铺满布局并保留正常页面边距，系统角色、组织角色列表同样如此；配置 Tab 继承默认居中。列表组件及创建／更新抽屉内部布局保持原样。
+系统设置内列表页及混合页面中的列表 Tab 显式设置 `contentCentered: false`，使用铺满布局并保留正常页面边距，系统角色、组织角色列表同样如此；普通卡片配置 Tab 继承默认居中。使用 FormPanel 的纯表单页显式关闭外层居中，由 Panel 管理内部表单宽度与对齐。通知设置的 Email 和 MsgTemplate 两个 Tab 都显式设置 false，使顶部可关闭提示铺满可用内容区；邮件表单靠左限宽，通知模版目录取消外层白色底板，靠左并按完整可用宽度自动排列卡片，取消额外内边距，与顶部提示信息的左边缘对齐。列表组件及创建／更新抽屉内部布局保持原样。
 
 继续使用现有 `fields` 和 `fieldsMeta`，无需重写字段、校验或后端 OPTIONS 元数据。下面的字段名、i18n key 和接口分类仅为示例，接入时替换为页面实际配置，并为所有支持的语言提供译文。
 
@@ -106,12 +268,14 @@ export default {
 
 ### 布局配置
 
-- 在顶层 `fields` 分组的第三项设置 `{ formCard: true }`，由 `SettingsFormRenderer` 使用 `SettingsFormCard`；未设置时仍为普通 `SettingsCard`。FormCard 字段固定为 label、value、描述三行并左对齐。页脚通过 `SettingsCard` 的可选 `#footer` 放在 body 外，分割线贯穿整张卡片。长 FormCard 有待提交变更时，自身页脚贴住实际窗口／滚动区底部，与卡片同宽并带轻阴影；滚到卡片底部后回到正常卡片底部位置，短卡保持正常流。仅在 `SettingsFormCard` 内使用 `overflow: clip` 与 `sticky; bottom: 0`，保留同一 footer DOM 及占位，不恢复全页保存条，也不改变局部提交和必填保护。通常有变更时显示页脚：左侧“注意！已有变更，尚未提交。”，右侧重置和提交（不是保存更改）；重置为常规字重纯文本、无按钮式 hover／按压背景，提交沿用共享主题按钮；窄屏提示省略，按钮始终同行。动作只作用于该卡片。若卡片未改动但缺必填值，第一次被拦截离页时也显示页脚，改用“注意！请填写必填项并提交。”；没有真实变更时重置／提交保持禁用。
-- 通知设置的邮箱页配置 `columnCount: 2`、`firstColumnOffset: 60`，复用默认 `columnRatio: 1`、`firstColumnMaxWidth: 0`：左列在均分基础上增加 60px，右列相应减少 60px，整体居中限宽仍为 1360px。此调整只改变卡片列宽，不增加文本、密码、收件人、端口或下拉控件宽度。左列为唯一的邮件服务器 FormCard，右列顶部仅普通邮件内容卡片；取消独立连接加密及发送测试卡片。`EMAIL_FROM` 常显于密码／授权码之后、高级设置之前。默认收起的“高级设置（连接加密、测试收件人）”仅包含 `EMAIL_SECURITY_PROTOCOL`、`EMAIL_CERT_VERIFY_MODE`、`EMAIL_CACERT_CONTENT`、`EMAIL_RECIPIENT`，按此顺序向下展开，仍属同一邮件服务器卡片。前三项连接配置为一组，`dividers: ['EMAIL_RECIPIENT']` 在测试收件人及发送按钮前分隔。汇总圆点仅聚合这四项，并仅折叠时显示；发件人变更不计入该圆点、也不自动展开高级区，收件人仍参与聚合及错误展开。Exchange 因收件人仍适用而保留入口，字段业务隐藏条件不变。邮件服务器统一提交、重置和未提交／必填离页保护，所有字段沿用 FormCard 固定三行布局。发送按钮使用无填充的细线纸飞机图标＋“发送测试邮件”／“Send test email”（`EmailSettings.SendTest`）；空间足够时紧接收件人输入框右侧，间距 10px；输入框与按钮放不下时，按钮移到下一行左对齐，收件人输入框与上方文本框保持 350px，最大不超过可用宽度，按钮换行后也不继续拉长；不强行压缩输入框挤在一行。后续类似输入框＋附加操作组优先自然换行；FormCard 页脚仍保持重置／提交同行、提示省略。Exchange 隐藏加密选项；若仍有已保存证书或证书草稿，保留证书管理区并标注未启用。沿用 960px 容器断点改为单列，先左后右，保留列内卡片顺序。整体宽度继承系统设置配置页的默认居中规则。
-- 共享布局支持 `columnRatio`（默认 1）、`firstColumnMaxWidth`（默认 0，不限宽）及 `firstColumnOffset: Number`（默认 0），由 `SettingsDataForm` 透传至 `SettingsFormRenderer`。双列时先按 `share = ratio / (ratio + 1)` 计算左列，首列期望宽度为 `calc((100% - gap) * share + offsetpx)`，若 max 大于 0 再应用该上限，其余宽度交给右列。默认两列等宽；容器宽度不超过 960px 时，所有卡片居中并与第一张可见卡片等宽，使用该卡片所在列作为统一参考：以上述公式改用继承的 `--page-content-max-width` 并保留 ratio／offset／max，最大宽度不超过可用空间。1360px 容器、20px 间距下，默认单列卡片统一限宽 670px，邮箱单列统一限宽 730px；邮箱桌面并排仍为 730px／610px；先收缩两侧留白，再收缩卡片。原本单列或无卡片表单不变，其他页面不继承邮箱的 60px 配置。
+- 表单分区默认全部展开，点击分区标题可独立折叠／展开；收起时箭头向右，展开时向下，使用原生按钮及 aria-expanded／aria-controls 支持键盘操作。字段通过 v-show 保留组件和草稿，折叠不改变同一 FormCard 的校验／提交范围。校验出错时 Renderer 会展开对应分区。每个可见分区标题下方显示一条虚线，标题上方不加线；公共 SettingsCard 忽略空的透传 header 插槽，避免无标题时仍生成空标题分割线。
+
+- 在顶层 `fields` 分组的第三项设置 `{ formCard: true }`，由 `SettingsFormRenderer` 使用 `SettingsFormCard`；未设置时仍为普通 `SettingsCard`。FormCard 字段固定为 label、value、描述三行并左对齐。页脚通过 `SettingsCard` 的 `#footer` 放在 body 外、卡片内部，始终常驻，不按变更显隐。短表单和无变更表单处于正常文档流；仅 `dirty` 且表单高度超过实际可视窗口／滚动区、底栏尚未到达自然位置时 sticky 吸附底部，保留同一 footer DOM 及占位；滚动到自然位置后保持相同宽度及水平位置，只移除悬浮边框和阴影，恢复正常文档流。使用稳定的正常流 card 底边与实际 scrollport 底边及 12px 吸附间距判断，保留小幅舍入容差，不使用已经被 sticky 移动的 footer 坐标反推状态；实际滚动容器到底时强制恢复普通布局，即使末张卡片下方留白不足 12px；无独立滚动容器时使用 document.scrollingElement，滚动末尾判断保留 1px 容差。无变更时仍持续测量，使首次真实修改后能立即按高度切换；在内容、视口和激活状态变化时更新，失活／卸载清理监听。无变更但缺必填的卡片即使被提醒也保持静态，并继续滚动到其操作区。操作区内层上内距 12px、外层下内距 12px，按钮保持 30px，常规总高度约 54px。按钮上方不增加分割线；仅 sticky 模式增加圆角边框、不透明背景与轻阴影，静态和悬浮操作区的提交按钮均对齐实际字段 label 左边缘，框体向左延伸 12px、右缘保持在表单内容区右侧。设内容内距为 I、字段缩进 S（普通卡片为 0，表单分区为 150px／24px／0）、框内距 P=12px，则左 margin 为 I + S - P、border-box 宽度为 calc(100% - 2 * I - S + P)；保留 P 左右框内距，因此两种状态下的按钮左缘都与 label 对齐。I 沿用 26px／20px／16px 响应式取值，S 仅跟随紧凑字段缩进，不恢复旧标题列宽。静态操作区维持同一宽度，提示文字靠右显示，空间不足时省略。左侧依次为提交、重置，两种状态下都位于上述操作区的内距之后；有无 `formSections` 时都对齐正文的字段 label，分区标题独占一行，操作栏仅跟随 150px／24px／0 字段缩进。静态及悬浮 footer 共享同一响应式几何范围，操作区外框与字段列对齐，按钮保留 12px 留白；未提交离页时只高亮、抖动这一范围，不扩展到整段底部。重置使用类似弹窗取消的普通带边框按钮，保持常规字重并复用 hover／按压时的背景反馈；提交沿用共享主题按钮；无真实变更、请求中或无权限时二者禁用，动作守卫同样检查权限。不再显示“已有变更，尚未提交”这类常规变更提示；普通 dirty 状态仅启用按钮，保留字段变更标记及离页保护。只有 `incomplete && noticeWarned` 时，在按钮右侧显示缺必填提示，其余状态不显示文案。窄屏按钮始终同行、不收缩，右侧提示按剩余宽度省略。动作只作用于该卡片；提交成功或重置后恢复禁用状态，无需“隐藏底栏后增加留白”的分支。离页保护继续对操作区进行警示，普通自动保存卡片不受影响。
+- 通知设置的邮件服务页通过 `SettingsFormPanel` 接入纯表单规范，使用 `columnCount: 1`、Tab 的 `contentCentered: false`、`alignment: start` 以及默认 `surface: true`、`bordered: false`。外层为铺满可用内容区的圆角白底，邮件页显式传入 `maxWidth: 1000`，使内部表单靠左限宽，小屏不超过可用区域，正常流操作区与悬浮时保持同一字段列范围；顶部可关闭提示同样铺满。tab 标题保留，内部 FormCard 不再重复显示“邮件服务”标题、整体描述及 header 分割线，仅保留基本配置、安全配置、邮件测试分区标题；其他卡片不受影响。共享 Panel 的默认 920px 上限不变，页面单独覆盖，不因此拉长输入控件。字段采用 label、控件、描述上下排列；基本配置、安全配置、邮件测试通过同一 FormCard 的 formSections 组织。连接加密、证书验证、CA 证书依次直接显示，不再折叠到高级设置；每个可见分区标题下方使用浅虚线。统一提交、重置和离页保护；操作按钮始终留在卡片底部，提交成功或重置后仅恢复禁用并按状态移除提示。普通文本框、密码及收件人通过 controlWidth 使用 440px，CA 证书编辑区域使用字段区完整可用宽度，不再独立限宽；端口和单选保持自己的尺寸。发送测试邮件按钮紧接收件人右侧并保留 10px 间距，放不下时换到下一行；测试使用当前草稿，不提交配置。Exchange 隐藏连接加密与证书验证；若已有证书或证书草稿，仍保留证书管理区并标注未启用。邮件通用设置位于消息模板页。
+- 共享布局支持 `columnRatio`（默认 1）、`firstColumnMaxWidth`（默认 0，不限宽）及 `firstColumnOffset: Number`（默认 0），由 `SettingsDataForm` 透传至 `SettingsFormRenderer`。双列时先按 `share = ratio / (ratio + 1)` 计算左列，首列期望宽度为 `calc((100% - gap) * share + offsetpx)`，若 max 大于 0 再应用该上限，其余宽度交给右列。默认两列等宽；容器宽度不超过 960px 时，所有卡片居中并与第一张可见卡片等宽，使用该卡片所在列作为统一参考：以上述公式改用继承的 `--page-content-max-width` 并保留 ratio／offset／max，最大宽度不超过可用空间。1360px 容器、20px 间距下，默认单列卡片统一限宽 670px；先收缩两侧留白，再收缩卡片。原本单列或无卡片表单不变。
 - 设置页的下拉框使用 `SettingsSelect`，保留 Element Plus 的外置浮层避免被卡片裁切，通过 editor context 注册浮层归属，使未保存变更时仍能继续选择选项。字段配置保留 `type: 'select'` 和 `options`，组件不包含业务选项或 API。将同一组选项同时传入 `el.options`，每项支持 `value`、已翻译的 `label`、可选已翻译的 `description` 和 `disabled`；菜单选项 hover 仅显示背景反馈，不再显示说明 Tooltip。未传入 `el.options` 时保留原有选项插槽。选中项下方的动态 `helpText` 应直接复用这组 `description`，避免维护两份文案。
 - `SettingsSelect` 的单选下拉选项不显示单选圆圈，仅已选项前显示加粗描边的 `Check` 图标；图标和选项文字沿用字段 label 的 `--el-text-color-primary` 黑色，选项保持 `font-weight: 400`，不用主题色高亮；hover 仅增加左右各 6px 留白、8px 圆角的浅灰背景，圆角比输入框更大，不贯穿菜单边缘。鼠标展开时不自动给已选项添加背景，保留选中对勾，仅实际 hover 时显示浅灰底；键盘上下导航仍保留当前项视觉反馈。图标与文字垂直居中，整行均可选择；沿用原生 option 的点击、键盘导航、aria-selected、禁用状态，带描述的选项和原有插槽选项使用同一规则。多选下拉及普通 `SettingsRadioGroup` 保持原样。
-- `SettingsSelect` 触发框中的当前值使用 `--el-text-color-regular`（当前默认 `#606266`），比字段 label 黑色浅一档，保持 `font-weight: 600`；菜单选项仍为 label 同款黑色和常规字重。收起时按该字重下的实际文本宽度计算，并预留箭头、内边距及约一个字符空白；展开菜单独立按最长选项定宽，过长选项在视口内换行。面板外框采用 8px 圆角，不显示 popper 指向三角，与输入框间距 6px，保留输入框内下拉 chevron；value 左对齐时面板左边缘对齐输入框，右对齐时右边缘对齐。普通卡片窄屏堆叠及 FormCard 使用左对齐；视口空间不足时可向上展开，仍保持对应边缘对齐。字段 `options` 和 `el.options` 复用同一数组，选择、翻译和字体改变时重新测量；保留卡片统一换行。初始 `v-show` 隐藏及后续显隐／尺寸变化也须通过独立 ResizeObserver 重新测量，保持当前选中文本宽度和 `max-width: 100%`；宽度未变不重复更新，activated 恢复监听，deactivated／卸载清理。多选、旧插槽及 `fitContent: false` 保持原有策略，普通文本框不受影响。
+- `SettingsSelect` 触发框中的当前值使用 `--el-text-color-regular`（当前默认 `#606266`），比字段 label 黑色浅一档，保持 `font-weight: 600`；菜单选项仍为 label 同款黑色和常规字重。收起时按该字重下的实际文本宽度计算，并预留箭头、内边距及约一个字符空白；展开菜单独立按最长选项定宽，过长选项在视口内换行。面板外框采用 8px 圆角，不显示 popper 指向三角，与输入框间距 6px，单选触发框默认使用 12px 灰色 `DCaret` 上下实心小三角，展开／收起不旋转；显式自定义 suffix、多选、清空及加载图标保持原样；value 左对齐时面板左边缘对齐输入框，右对齐时右边缘对齐。普通卡片窄屏堆叠及 FormCard 使用左对齐；视口空间不足时可向上展开，仍保持对应边缘对齐。字段 `options` 和 `el.options` 复用同一数组，选择、翻译和字体改变时重新测量；保留卡片统一换行。初始 `v-show` 隐藏及后续显隐／尺寸变化也须通过独立 ResizeObserver 重新测量，保持当前选中文本宽度和 `max-width: 100%`；宽度未变不重复更新，activated 恢复监听，deactivated／卸载清理。多选、旧插槽及 `fitContent: false` 保持原有策略，普通文本框不受影响。
 - 在上述选项测量宽度之外，再留约一个字符宽的空白，使下拉框略宽松。所有已接入设置页的文本框、数字框、多行文本框及下拉框统一使用 `--list-corner-radius`（默认 4px）。数字框四角保留圆角，单位在框外独立显示；其他真正的前缀／附加输入组只保留外侧圆角，内部拼接处不加圆角，不修改其他页面的全局控件。
 - `SettingsFormDialog` 组合 `SettingsDialog` 与 `SettingsForm`，通过 `formConfig` 传入字段、校验和 API，并明确传入 `saveMode: manual`，不继承普通页面的自动保存。复用局部 PATCH、错误定位及保存基线，弹窗底部统一使用全局 `Cancel`／`Confirm` 文案（取消／确认），包括邮件模板；不使用 FormCard 的重置／提交文案，内部不显示浮条、不安装页面导航拦截。有草稿时禁止遮罩或 Escape 关闭，取消及关闭图标仍可放弃；提交期间阻止关闭。不要给普通创建／更新抽屉开启这些选项。
 - `SettingsForm.submit()` 保留显式表单校验与提交接口，供确认式表单弹窗或显式手动页面使用。`SettingsDataForm.showSaveBar` 默认 false；`SettingsFormDialog` 同时设置 `active: false`，不安装页面级草稿保护。需要旧版全页统一保存时显式设置 `saveMode: manual` 与 `showSaveBar: true`，新页面不要默认恢复底部浮条。
@@ -125,23 +289,20 @@ export default {
 - `createSettingsNumberField({ min?, max?, unit?, width?, unitWidth? }, message)` 同时生成 `SettingsNumberInput`、控件参数和必填整数范围校验，统一空值、小数及越界处理。已迁移的安全配置页均使用它；页面继续提供实际范围、翻译后的单位／错误文案，以及自己的 label 和 helpText，不把配置项名称写进共享层。
 - `columnCount`：`1`（默认）或 `2`。每列独立堆叠，卡片不拉伸等高。容器宽度不超过 960px 时按左列后右列顺序排列，所有卡片居中并使用第一张可见卡片所在列的统一宽度上限，不直接铺满。
 - `fields` 顶层分组采用 `[标题 i18n key, 字段数组, 选项]`，标题 key 应唯一。`subgroup: true` 将分组渲染为卡片；`description` 为可选说明 i18n key，`descriptionSummary` 为可选显式摘要 i18n key，由 Renderer／FormCard 透传至 SettingsCard；`column` 为 `0`（默认）或 `1`；`compact: true` 使用较紧凑的字段间距。
-- 分组第三项可配置 `disclosures`，用 `SettingsDisclosure` 将连续字段折叠在同一卡片中，字段仍须存在于该组原字段数组、顺序不变。`id` 在组内唯一，`title` 为 i18n key，`defaultExpanded` 可选、默认 `false`；例如邮件服务器的组选项：
+- 分组第三项可配置 `disclosures`，用 `SettingsDisclosure` 将连续字段折叠在同一卡片中，字段仍须存在于该组原字段数组、顺序不变。`id` 在组内唯一，`title` 为 i18n key，`defaultExpanded` 可选、默认 `false`；以下为通用示例，邮件服务器已取消此折叠区：
 
 ```js
 {
   formCard: true,
   disclosures: [{
     id: 'advanced',
-    title: 'EmailSettings.AdvancedSettings',
-    fields: [
-      'EMAIL_SECURITY_PROTOCOL', 'EMAIL_CERT_VERIFY_MODE', 'EMAIL_CACERT_CONTENT',
-      'EMAIL_RECIPIENT'
-    ]
+    title: 'SettingsExample.AdvancedSettings',
+    fields: ['CONNECTION_SECURITY', 'VERIFY_CERTIFICATE', 'CA_CERTIFICATE']
   }]
 }
 ```
 
-邮件页 `SettingsDisclosure` 入口为“高级设置（连接加密、测试收件人）”／“Advanced settings (connection encryption, test recipient)”，文字含括号均为 400、不加粗，文字深于字段 label、浅于卡片标题；卡片标题最深，字段 label 保持原色，不使用主题高亮，不带下划线，仅右侧箭头加粗（12px／stroke 48），单箭头收起向右、展开向下；仅展开时，在标题下方、首个字段前显示分割线，收起时隐藏。`SettingsFormRenderer` 保存本地展开状态，`v-show` 保留控件挂载；根据分区字段是否属于 `dirtyFieldIds` 聚合 `SettingsDisclosure.dirty`，任一字段有未提交变更时，仅折叠状态在分区标题后显示同款汇总圆点；展开时隐藏标题圆点，内部字段自己的圆点保留。恢复原值、重置或提交成功后没有剩余草稿则消失。展开／收起本身不产生 dirty 或保存请求，折叠不跳过校验，也不拆分卡片的提交／重置范围；提交、测试校验、必填离页保护或后端字段错误会自动展开对应分区。保留字段本身的隐藏条件及权限约束。高级设置、字段“更多”、查看变量及查看示例统一复用 `SettingsExpandIcon`（`expanded`）：统一使用单个 ArrowRight，展开旋转 90 度向下。高级设置沿用上述常规字重文字、加粗箭头，以及介于卡片标题和字段 label 之间的深色，无下划线、仅展开显示内容顶部分割线；其他三个入口保持各自原有颜色、下划线。证书摘要的原生 details 标记已为右／下方向，无需替换；该规则仅作用于已改版设置组件。
+通用 `SettingsDisclosure` 入口使用页面提供的标题，文字为 400、不加粗，文字深于字段 label、浅于卡片标题；卡片标题最深，字段 label 保持原色，不使用主题高亮，不带下划线，仅右侧箭头加粗（12px／stroke 48），单箭头收起向右、展开向下；仅展开时，在标题下方、首个字段前显示分割线，收起时隐藏。`SettingsFormRenderer` 保存本地展开状态，`v-show` 保留控件挂载；根据分区字段是否属于 `dirtyFieldIds` 聚合 `SettingsDisclosure.dirty`，任一字段有未提交变更时，仅折叠状态在分区标题后显示同款汇总圆点；展开时隐藏标题圆点，内部字段自己的圆点保留。恢复原值、重置或提交成功后没有剩余草稿则消失。展开／收起本身不产生 dirty 或保存请求，折叠不跳过校验，也不拆分卡片的提交／重置范围；提交、测试校验、必填离页保护或后端字段错误会自动展开对应分区。保留字段本身的隐藏条件及权限约束。高级设置、字段“更多”、查看变量及查看示例统一复用 `SettingsExpandIcon`（`expanded`）：统一使用单个 ArrowRight，展开旋转 90 度向下。高级设置沿用上述常规字重文字、加粗箭头，以及介于卡片标题和字段 label 之间的深色，无下划线、仅展开显示内容顶部分割线；其他三个入口保持各自原有颜色、下划线。证书摘要的原生 details 标记已为右／下方向，无需替换；该规则仅作用于已改版设置组件。
 
 - 卡片标题下方为一句说明，末尾不加标点，再接分割线；不在公共组件里自动删除标点。描述复用 `SettingsFieldHelp`：短说明直接显示，长说明默认一句摘要，“更多／收起”沿用字段说明的样式与交互；`descriptionSummary` 可提供显式摘要，普通卡片和 FormCard 共用此规则；密码规则与弱密码卡片已提供显式摘要及“更多”，保留原说明灰色。
 - 普通 SettingsCard 的响应式换行以卡片为单位：任意普通字段的 label 和 value 放不下时，同卡片所有普通控件统一移到 label 下方左对齐，描述随后显示；空间恢复后一起回到左右布局。`SettingsCard` 通过 `cardFieldLayout.js` 测量自然布局，响应卡片宽度、翻译、条件字段和字体变化，不使用统一屏幕断点。`settings-row--wide`／`settings-row--radio` 本来就独占一行，不触发其他字段换行；相邻卡片独立判断。FormCard 则始终采用 label 独行、value 下一行、描述再下一行，不回到左右布局。保留控件宽度、DOM、焦点、选择区和草稿，观察器在失活及卸载时释放。
@@ -153,18 +314,18 @@ export default {
 - 未保存圆点只用于 FormCard 字段，不再给所有普通自动保存字段或所有手动弹窗字段显示。共用 `SettingsFieldDirtyIndicator`：6px 主题色圆点，始终预留 14px 槽位及左侧 2px 间距，避免布局跳动；clean 时隐藏、不可聚焦且从无障碍树排除，dirty 时可通过鼠标或键盘查看“此项有未保存的更改”／“This field has unsaved changes”，点击不触发字段；hover 使用 `cursor: default` 的正常箭头，不使用问号鼠标。`changedFieldNames` 沿用 `getChangedValues` 的保存基线、数字归一化、无序集合及 `persist: false` 排除规则，`dirtyFieldNames` 最终限定为 FormCard 字段。恢复原值、重置或确认保存后按剩余草稿更新，失败及请求期间的新草稿保留。仅覆盖当前平面模型与视觉分组，尚未实现嵌套字段；未改版表单和普通创建／更新抽屉不受影响。
 - 独立编辑器可通过 `SETTINGS_EDITOR_CONTEXT.registerFieldDraft(field, isDirty)` 报告只读的本地草稿布尔状态，返回注销函数供卸载时调用；只有属于 FormCard 的字段显示圆点。注册不得传值或秘密，不将独立草稿加入 `changedFieldNames`、卡片保存或页面 PATCH。该通用能力仍保留，但密码输入已改为普通表单草稿，不再使用它；密码圆点由真实字段变更产生，并随所在 FormCard 提交。`persist: false` 独立操作字段不显示圆点。
 - `SettingsStatusIcon` 统一状态图标，接收 `state: success | error | inactive | unknown` 与已本地化的 `label`，后者同时用于 tooltip 和 aria 说明。`success` 使用主题色 `CircleCheckFilled`，`error` 使用危险色 `CircleCloseFilled`，其余状态使用灰色图标。证书有效期复用此组件，密码输入不再显示配置状态图标；证书有效时使用 success，已过期或尚未生效时使用 error，不显示额外状态文案，悬停查看说明。有效期状态仍不代表证书信任校验或连接测试通过。
-- `SettingsPasswordInput` 始终显示掩码输入框，接收 value 及 disabled／label／maxlength／width／configured，configured 可为布尔值或回调。邮箱设置输入宽度为 350px，与服务器其他文本框一致、最大不超过可用宽度；不再有折叠态、编辑按钮或独立保存／取消。输入通过 input 进入父表单草稿，参与普通 FormCard 比较、未保存圆点及邮件服务器卡片的提交／重置。调用方沿用加密请求处理变更密码；留空保留已保存密码，重置恢复空草稿，提交成功后清空已提交草稿并更新已配置状态，保留请求期间较新的输入。密码无明文 title，后端不返回已保存秘密，不使用伪造星号表示已保存值。邮箱读取 EMAIL_HOST_PASSWORD_CONFIGURED 并排除于编辑模型及 PATCH。配置状态不再显示任何对勾、减号或未知图标；只有明确已配置且提供清除回调时显示右侧清除按钮，false／unknown 均不显示，通过清除按钮是否出现体现是否已配置。此设计替代此前的独立密码编辑器。
+- `SettingsPasswordInput` 始终显示掩码输入框，接收 value 及 disabled／label／maxlength／width／configured，configured 可为布尔值或回调。邮箱密码与普通服务器文本框共同继承页面 controlWidth 的 440px，最大不超过可用宽度；不再有折叠态、编辑按钮或独立保存／取消。输入通过 input 进入父表单草稿，参与普通 FormCard 比较、未保存圆点及邮件服务器卡片的提交／重置。调用方沿用加密请求处理变更密码；留空保留已保存密码，重置恢复空草稿，提交成功后清空已提交草稿并更新已配置状态，保留请求期间较新的输入。密码无明文 title，后端不返回已保存秘密，不使用伪造星号表示已保存值。邮箱读取 EMAIL_HOST_PASSWORD_CONFIGURED 并排除于编辑模型及 PATCH。配置状态不再显示任何对勾、减号或未知图标；只有明确已配置且提供清除回调时显示右侧清除按钮，false／unknown 均不显示，通过清除按钮是否出现体现是否已配置。此设计替代此前的独立密码编辑器。
 - 密码组件支持可选 `clearPassword(context)`：仅已配置且提供回调时，在输入框右侧显示灰色 Close（X）图标＋普通灰色“清除”文案，无背景、无边框。图标线条略加粗（SVG `stroke-width: 32`），图文间距 2px，hover 仅文字加下划线；仍保留原生 button 语义和键盘操作。管理及证书按钮继续使用带框样式，并遵循共享背景悬停反馈。共享 SettingsDialog 使用取消／确认，确认后立即清除，不等待 FormCard 提交；失败保留状态与错误，成功更新已确认状态，保留其他及并发产生的草稿。沿用权限和并发保护。邮箱通过 runFieldAction 调用 POST /api/v1/settings/mail/password/clear/，请求体 {}，接受 { EMAIL_HOST_PASSWORD_CONFIGURED: false }；普通密码输入空值仍表示保留，不能代替清除。业务 URL 留在调用方。
 - `SettingsInput` 和 `SettingsNumberInput` 悬停时提供完整值的原生 title，密码类型不显示明文 title。`SettingsInput` 的 `maxlength` 是软限制：不截断输入或粘贴，仅聚焦时在框内显示当前数量/上限，失焦后隐藏且不占位，超限只将当前数量标红。鼠标和键盘聚焦遵循同一规则。字段配置同时提供对应的 `rules` 校验，例如 OTP 扫描后名称前后端一致的 `max: 32` 和本地化的 `SettingsForm.MaxLength` 消息，提交前拦截超限值；组件使用 Unicode 码点计数，与后端字符长度校验一致。校验错误框只显示 1px 红边，不叠加边框阴影。
 - `attrs.class: 'settings-row--switch'`：开关标签左侧约 50% 区域可点击，保留原生开关切换；其他标签不触发控件或转发聚焦。输入框已聚焦时，点击外部（包括普通字段 label）仍须正常失焦并执行既有 blur／保存流程，不能为了阻止标签激活而锁住输入焦点。
 - `attrs.class: 'settings-row--radio'` 配合 `SettingsRadioGroup`：纵向单选选项在 label 下方；每个 option 支持 `value`、已翻译的 `label`、可选已翻译的 `description`、`disabled`。整项可点击。
-- 后续迁移的配置页有单选项时，优先采用上述开放式纵向列表，沿用全局 MFA 的样式：圆圈左侧，名称及说明右侧，无独立边框，浅灰 hover／选中反馈。具体字段按用户指定设计：邮箱连接加密使用 `SettingsSelect`，当前选项的说明通过动态 `helpText` 放在字段 label 下方。不自动替换尚未迁移页面的控件。
+- 后续迁移的配置页有单选项时，优先采用上述开放式纵向列表，沿用全局 MFA 的样式：圆圈左侧，名称及说明右侧，无独立边框，浅灰 hover／选中反馈。具体字段按用户指定设计：邮箱连接加密和证书验证使用 `SettingsRadioGroup` 的 `inline: true` 平铺模式，当前选项的说明通过动态 `helpText` 放在选项下方。平铺选项无边框，保留浅灰 hover／选中反馈；任意选项不能完整放入同一行时整组改为一列，空间恢复后重新横排。`radioGroupLayout.js` 基于实际文字、控件及间距测量，支持翻译、字体、条件显示和容器宽度变化，不重建输入节点。不自动替换尚未迁移页面的控件。
 - `attrs.class: 'settings-row--wide'`：自定义复杂控件在 label 下方占独立整行。
 - 列表字段继续使用元数据生成的 `TagInput`，可配合 `settings-row--wide` 在标签下方编辑。边框状态及长标签的窄屏适配由公共样式处理，输入内容仍在回车或失焦时加入本地草稿。
 - 名单字段指定 `component: SettingsListEditor` 和 `type: settings-list-editor`，传入 `el.title`、`el.description`、`el.placeholder`（用作列名及输入占位）。页面显示管理按钮，弹窗复用 SettingsListDialog/SettingsList：顶部为批量移除、搜索、刷新，表头为复选框、值、操作，每行提供移除。description 和示例通过标题旁的信息图标帮助展示，不再在正文顶部放 info alert。IP 黑／白名单传入 `batchActionType: danger` 与 `selectionTone: danger`，批量移除按钮及复选框选中／hover 使用危险色；锁定用户／IP 的解锁列表保持原主题色。没有底部取消／确认栏；这取代此前逐行输入框和末行加减按钮的方案。
 - `SettingsListEditor` 第一数据行的复选框列留空，值列显示无边框的 Plus 图标＋快速添加，和表头及数据左缘对齐。整行 hover 浅灰并可点击进入输入，输入自身的文本选中和光标操作不触发重复进入。失焦或 Enter 校验并提交，成功后新条目排在第一条已保存数据；空白不提交，非法值或重复值在原输入框提示，失败保留输入，Escape 取消输入。`unique`/`itemKey` 对整份名单判重，包括等价 IPv6/CIDR，但不拒绝仅重叠的规则、不改写用户拼写。
 - `SettingsDialog` 包装现有 `Dialog`，默认宽度 520px（可通过 `width` 覆盖），窄屏保留两侧边距。高度随内容增长，默认上限 640px（可通过 `maxHeight` 覆盖），同时不超过动态视口高度减去 32px；仅内容区滚动，标题与底部操作始终可见。`SettingsListEditor` 已使用它。新增设置弹窗沿用此组件，避免另设固定高度或叠加行列表滚动区；样式由专用 class 限定，不影响普通弹窗或创建／更新抽屉。
-- 管理入口统一标记 `settings-manage-button`，由 `SettingsDataForm` 将圆角设为 `--list-corner-radius`（默认 4px），不改全局小按钮或弹窗按钮。 共享 `controlStyles.scss` 仅作用于已改版 SettingsForm、SettingsDialog 及 SettingsColorPicker 弹层：普通按钮文案使用 `font-weight: 600` 与 `--el-text-color-regular`，比字段 label 黑色浅一档，卡片字段的管理、发送测试邮件等操作保持 600；证书区域的更换证书、清除、重新选择、选择证书等内部次级操作和密码清除使用 400，不加粗。实现复用 `controlStyles.scss` 的 `font-weight: var(--settings-action-font-weight, 600)`，由证书编辑器容器及密码清除按钮设置 `--settings-action-font-weight: 400`，让内部次级操作继承。重置为 `font-weight: 400` 的纯文本，无按钮式 hover／按压背景。默认／hover 保留现有配色，hover 保留原文字和边框色，仅让背景略加深，不突然高亮主题色；按钮和下拉选择仅在鼠标持续按下（`:active`）时使用比 hover 更深的背景，松开立即按鼠标位置恢复 hover／默认背景，不因 focus 或下拉展开维持按压背景，键盘焦点仍可见。实心 primary／danger 保留语义色背景与白字，hover／按压加深相应背景，禁用态不变。密码清除仍为仅文字下划线、不加 hover／按压背景的例外，危险行移除原反馈及真正的链接样式不改，不影响其他页面。同文件统一普通文本／密码／数字输入和 textarea 的 hover：边框、背景均不变，仅保留文本光标；focus 的主题边框／白底及 invalid、disabled 状态仍按原规则。单选下拉等 select 悬停仅加深背景，边框不变；点击、聚焦或展开也不显示主题色高亮边框，复用 `inputModality`，仅键盘操作显示独立 focus-visible 外轮廓，鼠标操作不高亮边框。
+- 管理入口统一标记 `settings-manage-button`，由 `SettingsDataForm` 将圆角设为 `--list-corner-radius`（默认 4px），不改全局小按钮或弹窗按钮。 共享 `controlStyles.scss` 仅作用于已改版 SettingsForm、SettingsDialog 及 SettingsColorPicker 弹层：普通按钮文案使用 `font-weight: 600` 与 `--el-text-color-regular`，比字段 label 黑色浅一档，卡片字段的管理、发送测试邮件等操作保持 600；证书区域的更换证书、清除、重新选择、选择证书等内部次级操作和密码清除使用 400，不加粗。实现复用 `controlStyles.scss` 的 `font-weight: var(--settings-action-font-weight, 600)`，由证书编辑器容器及密码清除按钮设置 `--settings-action-font-weight: 400`，让内部次级操作继承。FormCard 的重置使用类似弹窗取消的普通带边框按钮，保持 `font-weight: 400`，允许共享按钮的 hover／按压背景反馈；其他明确的纯文本重置／恢复操作保留自身样式。默认／hover 保留现有配色，hover 保留原文字和边框色，仅让背景略加深，不突然高亮主题色；按钮和下拉选择仅在鼠标持续按下（`:active`）时使用比 hover 更深的背景，松开立即按鼠标位置恢复 hover／默认背景，不因 focus 或下拉展开维持按压背景，键盘焦点仍可见。实心 primary／danger 保留语义色背景与白字，hover／按压加深相应背景，禁用态不变。密码清除仍为仅文字下划线、不加 hover／按压背景的例外，危险行移除原反馈及真正的链接样式不改，不影响其他页面。同文件统一普通文本／密码／数字输入和 textarea 的 hover：边框、背景均不变，仅保留文本光标；focus 的主题边框／白底及 invalid、disabled 状态仍按原规则。单选下拉等 select 悬停仅加深背景，边框不变；点击、聚焦或展开也不显示主题色高亮边框，复用 `inputModality`，仅键盘操作显示独立 focus-visible 外轮廓，鼠标操作不高亮边框。
 - `SettingsDialog` 内按钮统一使用 `--list-corner-radius`（默认 4px）圆角，包括取消、确认。内容区与底部使用同一个响应式左右边距变量；普通滚动弹窗的 body/footer 均保留相同 scrollbar-gutter，让确认按钮右边缘与 IP 行加号右边缘对齐。内部独立滚动的 contained 弹窗不叠加外层滚动条留白。
 - 新名单弹窗复用已锁定用户／IP的排版：SettingsListDialog 标题 17px，SettingsList 数据 13px、表头及按钮 12px。SettingsDialog 的 `description` 与富内容 `#help` 统一放入标题右侧 i 图标的帮助浮层，支持 hover、键盘与触屏访问；帮助浮层以所属弹窗宽度为上限，左右边界约束在弹窗内并保留约 16px 内距，窄屏随弹窗缩窄、内容自然换行，不从弹窗边缘溢出。水印、IP 黑白名单、弱密码及导入导出等解释性说明不再占正文顶部。校验错误、导入结果及风险确认正文仍在原位置，Tab 页提示不受影响；后续弹窗复用此约定。说明中的占位符或操作名用 `SettingsDescription`（`text`、`highlights: string[]`）安全地按字面量分段，匹配项使用浅灰背景、4px 圆角并继承文字字体，不把整段说明变成提示框；标记已提供强调，不再给文案额外包引号。`SettingsDialog.descriptionHighlights` 透传到帮助内容，富内容仍可使用 `#help`。
 - `SettingsDataForm` 和 `SettingsDialog` 通过共享 `inputModality` 跟踪输入方式，包括传送到 body 的嵌套弹窗。鼠标或触屏操作后，范围内的按钮、链接和可点击文案不保留焦点外框；Escape 及搜索框等文本输入不切换为键盘导航。Tab 或文本区域外的键盘导航恢复原生 focus-visible 提示。保留实际焦点、正常边框和 hover，不调用 blur，不修改弹窗焦点恢复。后续设置页面及弹窗沿用通用组件即可继承此行为，不在业务按钮复制焦点补丁。
@@ -175,7 +336,7 @@ export default {
 - 未提交保护只拦截离开当前页面或切换页面 tab。当前 tab 内的独立弹窗可正常打开、取消、通过 X／Escape 关闭或提交，不受旁边 FormCard 草稿影响；仍遵守弹窗自身的未提交输入、校验及 pending 关闭保护。普通按钮及 `settings-row--action` 不作为离页边界。
 - `fieldsMeta.FIELD.persist: false`：辅助操作字段不参与变更比较，也不进入设置 PATCH。查看类组件还应隔离表单模型与 input/change 监听，避免将弹窗开关、搜索或表格选择等事件写入配置。不要只在 `cleanFormValue` 删除辅助字段，否则仍可能产生无法保存清除的伪草稿；真实配置字段即使只读或禁用也不能自动排除。
 - “已锁定的 IP”使用 `BlockedIPList` 的轻量搜索、复选行和单项／批量解锁操作，弹窗复用 `SettingsListDialog`。渲染全部筛选结果，在 640px 及动态视口高度上限约束下由弹窗内容区连续滚动；不使用分页、每页条数选择或条数记忆。“全选筛选结果”仅作用于当前筛选结果，搜索变化仍保留已选项；选择键使用原始 IP，刷新后清除已不存在项；状态与页面配置模型隔离。
-- `dividers: ['FIELD_NAME']`：在指定字段前放置公共 `SettingsDivider`。普通字段间默认没有分割线；不要指定分组首字段，它的前置插槽用于卡片标题。
+- `dividers: ['FIELD_NAME']`：在指定字段前放置公共 `SettingsDivider`。卡片标题下保留实线，卡片内部的字段分组和展开区使用虚线区隔。普通字段间默认没有分割线；不要指定分组首字段，它的前置插槽用于卡片标题。
 - 分割线及字段前后插槽跟随字段的 `hidden`、`enableWhen` 和折叠状态显隐，避免条件字段隐藏后留下孤立分隔线；卡片内所有字段隐藏时，整张卡片同步隐藏。
 - `dividers` 也支持 `{ field: 'FIELD_NAME', title: 'TitleKey', description: 'OptionalHelpKey' }`，用公共 `SettingsDivider` 在同一卡片内显示分组标题及可选说明。title／description 为 i18n key；标题采用低于卡片标题的 h4 层级，和下一字段保持紧凑间距。字段隐藏时其分组标题也隐藏；普通字符串分割线保持原有样式。单独使用 `SettingsDivider` 时 title／description 接收最终文本。
 - 显式设置 `fieldsMeta.FIELD.helpText: ''` 可隐藏后端字段说明，供自行展示说明的业务控件使用。其他字段继续使用原元数据。
@@ -199,7 +360,7 @@ export default {
 - 每次保存持有独立快照；响应只确认该次提交的字段，保存期间的新编辑不会被覆盖。同一字段继续编辑也保留。重置恢复最近成功保存的值。
 - 页面的成功后副作用使用 `afterSave(response, changes, vm)` 或 `@submit-success`。它们在公共基线更新之后执行。不要沿用 Generic 的 `onSubmit`／`onPerformSuccess` 覆写保存链；`SettingsForm` 自己管理这条链以避免丢失草稿保护。
 - 自动保存失败保留字段草稿和局部错误／重试入口，FormCard 保存失败保留卡片草稿及字段错误，独立编辑器自行展示错误并保留输入。显式全页手动提交继续使用 `onPerformError`。成功提示本地化的更新成功，不重新请求整表、不重建表单或跳转路由。
-- 新页面不显示全页底部保存条。普通 SettingsCard 自动保存；FormCard 有变更时显示自身页脚，未改动但缺必填时在拦截离页后也显示，左侧提示、右侧重置／提交按钮仅作用于该卡片。FormCard 有草稿或缺少必填值时仅阻止离开当前页面或切换页面 tab，包括清除证书后基线已同步却仍缺必填证书的状态；仅检查可见、可编辑字段，`fieldsMeta.isEmpty(value, form)` 可定制空值判断，只读权限用户及普通卡片不因此受阻。统一提示所有受影响卡片并滚动到第一张：卡片边框变为 `#F46767`，整个页脚背景为 `#FFF3F3`，对应的未提交／缺必填提示在警示期间保持较浅的常规文字色 `--el-text-color-regular`（当前 #606266），整张卡片轻微抖动。保持约 1 秒后边框／背景渐渐恢复，仅该提示文字变红并持续提醒，直到卡片既无未提交变更也不缺必填值；重置到仍不完整的基线不能解除保护。首次未提醒时文案使用同一常规文字色，重复触发时暂时恢复此颜色，结束后恢复红字持续提醒；两个按钮不变色。减少动态效果时不抖动，失活／卸载清理反馈。继续允许编辑与重置／提交，视觉恢复不解除草稿保护，不显示顶部提示。显式 legacy/manual 流程仍可启用 SettingsSaveBar，沿用其可见性、稳定占位及警示行为。
+- 新页面不显示全页底部保存条。普通 SettingsCard 自动保存；FormCard 始终显示卡片内的提交／重置按钮，静态及悬浮操作区的提交按钮左缘都对齐字段 label，框体向左扩出 12px 保留内距、右侧延伸至内容区右边缘，宽度和位置不变；短表单和无变更表单静态，仅有真实变更的长表单在底栏尚未到达自然位置时吸附底部，滚动到自然位置后恢复普通布局，按钮上方不加分割线。不显示常规未提交变更文案；右侧只在 `incomplete && noticeWarned` 时显示缺必填提示；没有变更、请求中或无提交权限时按钮禁用。FormCard 有草稿或缺少必填值时仅阻止离开当前页面或切换页面 tab，包括清除证书后基线已同步却仍缺必填证书的状态；仅检查可见、可编辑字段，`fieldsMeta.isEmpty(value, form)` 可定制空值判断，只读权限用户及普通卡片不因此受阻。统一提示所有受影响卡片并滚动到第一张操作区：操作区边框变为 `#F46767`、背景变为 `#FFF3F3`，仅操作区轻微抖动，表单主体保持稳定，普通 dirty 卡片不因此出现未提交提示文案。缺必填且已被提醒时才显示缺必填提示，并在警示期间保持 `--el-text-color-regular`（当前 #606266）。等待可能出现的缺必填提示完成渲染后再开始动画。保持约 1 秒后边框／背景渐渐恢复，仅已显示的缺必填提示变红，直到必填值补全；重置到仍不完整的基线不能解除保护。重复触发时暂时恢复缺必填提示的常规文字色，结束后恢复红字提醒；两个按钮不变色。减少动态效果时不抖动，失活／卸载清理反馈。继续允许编辑与有权限的重置／提交，视觉恢复不解除草稿保护，不显示顶部警告。显式 legacy/manual 流程仍可启用 SettingsSaveBar，沿用其可见性、稳定占位及警示行为。
 - 仅显式启用的旧版浮条按实际吸附状态调整宽度：吸附在视口底部、悬浮于卡片上方时左右内缩 16px（窄容器 8px），回到正常文档流时与卡片整体等宽，短页也等宽。以正常流锚点与实际位置差判断，不按滚动末尾判断。宽度平滑过渡，高度和占位稳定，窄屏提示省略、按钮同行，尊重减少动态效果并清理监听。
 - 正常卸载及 `KeepAlive` 的失活会解除保护。若页面只通过 `v-show` 或类似方式隐藏，传入 `:active="当前页面可见"`，避免隐藏页面拦截其他操作。
 - 弹窗型字段编辑器通过 context.js 的 SETTINGS_EDITOR_CONTEXT 接入，保留注册清理、失活关闭和模型事件隔离。当前 tab 内所有独立弹窗（包括查看／解锁和名单编辑）均不受其他 FormCard 草稿影响；名单操作仍只提交所属字段。快速添加尚有内容或请求未完成时禁止遮罩／Escape 直接关闭；右上角关闭可放弃尚未提交的输入，请求进行中则所有关闭路径都阻止。
@@ -365,3 +526,21 @@ export default {
 - `SettingsForm.runFieldAction({ fields, perform })`（也通过 editor context 暴露）处理独立提交命令。`perform(savedValues)` 返回指定字段的已确认值；与页面保存／刷新互斥，失败不推进基线，成功只更新列出的字段，以原已保存基线比较当前值，保留已有与请求中草稿。统一显示更新成功，并更新重置基线。`SettingsForm.getValues()` 是读取当前表单值的公开方法；editor context 同样提供 `getValues()` 供控件读取草稿副本，并通过 `validateFields(names)` 复用 `validateSettingsFields` 进行局部校验而不提交或推进基线，调用方无需穿透内部 ref。`refreshFields(names, { preserveDrafts: true })` 经页面 `afterGetFormValue` 规范化后刷新指定基线，保留已有草稿；默认刷新行为不变。
 - 邮箱清除调用 `POST /api/v1/settings/mail/certificate/clear/`；确认后只删除已保存证书及文件名，保留当前证书验证模式，包括 `custom_ca`，不自动切换到系统信任库。清除成功只同步证书及文件名的已确认值，保留其他已有和请求期间产生的草稿；失败不推进基线。清除后的字段显示仍按现有隐藏条件判断，不额外强制展开编辑区。已有证书和未完成草稿即使暂未启用，也保留管理入口。SMTP 启用连接加密且选择自定义 CA 时必须有已保存证书或成功解析的有效替换草稿；缺少时仅在提交、发送测试或尝试离页校验后提醒，并阻止邮件服务器卡片提交及离开；不在刚切换自定义 CA 或初显时立即报错，清除仍不切换加密／验证选项。后端只在涉及连接配置的部分提交中要求补全证书，无关服务器／密码字段的部分保存仍允许。
 - 邮箱端口传入 `width: 'calc(10ch + 24px)'`（当前字体下约 98px），仅调整该字段的显示宽度；`showControls: false` 仅隐藏本字段的原生加减按钮。使用必填整数范围 1–65535，并校验 1–5 位十进制数字；不接受小数、科学计数法或超长数字。通用数字组件默认尺寸与加减按钮保持不变。
+
+邮件服务是当前纯 FormPanel 配置页：满宽圆角白底，内部表单通过 `alignment: start` 与 `maxWidth: 1000` 靠左限宽，小屏随可用空间收缩，正常流操作区与悬浮时保持同一字段列范围。tab 的邮件服务标题保留，内部 FormCard 省略重复标题及整体描述，基本配置、安全配置、邮件测试分区标题仍显示。控件仍分别使用文本／密码 440px、CA 证书使用字段区完整可用宽度，端口等数字保留紧凑尺寸。共享 Panel 默认 maxWidth 仍为 920px。通知模版目录使用 `surface: false`、`insetContent: false`、`alignment: start` 和 `maxWidth: 100%`；移除外层白色底板，内容靠左限宽、不加额外内边距，与顶部提示左边缘对齐，仅各张卡片保留白底和浅边框。分类标题独占一行且不加分割线，卡片不缩进并按容器宽度自动排列，列数不设上限，大屏单张宽 360px、最小高度 140px，保留长方形。两页的 Tab 都使用 `contentCentered: false`，顶部可关闭提示铺满可用内容区，不再与内部表单／目录共用宽度限制。Msg 不再保留目录的独立 contentWidth 映射，邮件表单仍由自己的 Panel 控制 1000px 上限。三个表单分区标题的英文为 Basic、Security、Test，按语境简洁翻译。
+
+说明拆分为 `helpText` 与 `helpDetails` 时，展开后仍会保留简述，因此详情只放补充示例、格式限制或例外规则，不重复简述。密码留空保留原值等关键操作语义应始终保留在简述中。
+
+邮件服务的 CA 证书编辑区域使用字段区完整可用宽度，不再单独设置固定或半宽限制，内部继续沿用小屏换行布局。
+
+表单分区与目录分类的箭头显隐保持一致：有鼠标悬停能力时，展开状态的向下箭头只在悬停标题或键盘聚焦时显示；已收起状态的向右箭头始终可见。通过 opacity 隐藏而不移除占位，避免标题跳动；无 hover 的触屏设备保留箭头。
+
+默认目录工具栏、网格与空态共用按当前列数计算的宽度上限；通知模版页通过 `toolbarFullWidth: true` 仅让工具栏及其分割线贯穿，网格与空态仍随卡片列限宽。列数始终测量完整可用 root，不观察被当前列数限宽的内部网格，避免首次单列后无法扩展。
+
+设置弹窗中的取消操作统一标记 `dialog-cancel-action`，由 `SettingsDialog` 提供 400 常规字重。通用 Dialog 的默认取消及设置弹窗自定义 footer 中的取消都沿用此标记；确认等其他按钮字重保持原样，样式仅作用于接入 SettingsDialog 的弹窗。
+
+通知模板显示模式按“编辑与预览、仅编辑、仅预览”排列，每次打开默认选择第一项；切换模式只控制显示区域，不自动增加初始高度。
+
+通知模板抽屉复用 `SettingsDrawerActions`：按钮放在全部表单内容的最后，左对齐并随内容滚动，不固定、不悬浮，默认没有操作栏外框和阴影。按钮间距与临时反馈参考邮件服务。有未提交修改时，遮罩、关闭图标或 Escape 保留草稿，仅调用操作栏 `highlight()` 短暂红色高亮并轻微抖动，约一秒后渐渐恢复，不显示未提交提示文案或额外弹窗。重置、保存或关闭通过 `clearFeedback()` 清理反馈，减少动态效果时不抖动。操作栏只处理布局与反馈，草稿、校验和关闭保护由调用方负责；明确取消放弃草稿关闭，未修改直接关闭，请求中禁止关闭。更改字段的 label 右侧复用 `SettingsFieldDirtyIndicator`，还原、重置或保存后清除圆点。编辑器工具栏第一个按钮左缘对齐行号列右缘，不占用行号列。
+
+凭据活动摘要的默认邮件和预览保留表格，按凭据类型、标识、创建时间、最后使用时间分列，用 `for item in items` 生成真实数据行，缺失值留空，不生成固定占位行。原有非 HTML 通知渠道的紧凑列表分支继续保留。Markdown 编辑时局部保留表格 HTML，使表格样式、动态循环及预览与邮件一致。转换器保护独立控制标签的块边界，使 HTML／Markdown 来回转换及格式化后循环范围保持；`li` 内有条件或循环时局部保留原始列表 HTML，不强行转换而改变条件作用域。

@@ -359,7 +359,7 @@ export default {
       group.fields.forEach((name) => delete errors[name])
       this.serverErrors = errors
     },
-    highlightFormCards() {
+    async highlightFormCards() {
       this.clearFormCardFeedback()
       this.warningCardIds = [...new Set([...this.dirtyCardIds, ...this.incompleteCardIds])]
       if (!this.warningCardIds.length) return
@@ -368,15 +368,19 @@ export default {
         // changing the saved baseline, including after an immediate clear.
         this.validateSettingsFields(this.incompleteFieldNames).catch(() => {})
       }
+      // An unchanged but incomplete card reveals its notice on this update.
+      const warningCards = this.warningCardIds
+      await this.$nextTick()
+      if (this.warningCardIds !== warningCards) return
       const cards = [...this.$el.querySelectorAll('.settings-form-card')].filter((element) =>
         this.warningCardIds.includes(element.dataset.cardId)
       )
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
       if (!reducedMotion) {
-        // Restart each attempt without remounting the cards or their inputs.
+        // Animate only the action bar; keep the form and its inputs still.
         this.cardWarningAnimations = cards
           .map((card) =>
-            card.animate?.(
+            card.querySelector(':scope > .settings-card__footer')?.animate?.(
               [0, -4, 4, -3, 3, 0].map((offset) => ({ transform: `translateX(${offset}px)` })),
               { duration: 360, easing: 'ease-in-out' }
             )
@@ -384,7 +388,9 @@ export default {
           .filter(Boolean)
       }
       this.cardWarningTimer = setTimeout(this.clearFormCardFeedback, 1000)
-      cards[0]?.scrollIntoView({ block: 'nearest', behavior: reducedMotion ? 'auto' : 'smooth' })
+      cards[0]
+        ?.querySelector(':scope > .settings-card__footer')
+        ?.scrollIntoView({ block: 'nearest', behavior: reducedMotion ? 'auto' : 'smooth' })
     },
     clearFormCardFeedback() {
       clearTimeout(this.cardWarningTimer)

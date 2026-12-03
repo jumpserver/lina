@@ -18,6 +18,7 @@
       :server-errors="serverErrors"
       :collapsed-fields="collapsedFields"
       :field-groups="fieldGroups"
+      :divider-fields="dividerDefinitions.map((divider) => divider.field)"
       :column-count="columnCount"
       :column-ratio="columnRatio"
       :first-column-max-width="firstColumnMaxWidth"
@@ -162,6 +163,7 @@ export default {
           column = 0,
           compact = false,
           formCard = false,
+          formSections = [],
           disclosures = []
         } = options.get(title) || {}
         return {
@@ -172,6 +174,7 @@ export default {
           column,
           compact,
           formCard,
+          formSections,
           disclosures
         }
       })
@@ -493,6 +496,7 @@ export default {
     padding: 0;
     margin: 0;
     text-align: start;
+    font-size: 14px;
     font-weight: 400;
     line-height: 24px;
     white-space: nowrap;
@@ -601,9 +605,12 @@ export default {
 
   .el-radio-group {
     display: flex;
-    flex-wrap: wrap;
     justify-content: flex-end;
     gap: 8px;
+
+    &:not(.settings-radio-group--inline) {
+      flex-wrap: wrap;
+    }
   }
 
   .settings-row--radio {
