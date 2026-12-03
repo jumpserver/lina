@@ -43,6 +43,7 @@
             :prefix-icon="searchIcon"
             class="search-panel-input jms-input-spacing"
             @input="onInput"
+            @clear="clearSearch"
             @keydown.enter.prevent="onEnter"
           />
           <button
@@ -144,6 +145,7 @@ import { Search as SearchIcon } from '@element-plus/icons-vue'
 import _ from 'lodash'
 import { markRaw } from 'vue'
 import { mapGetters } from 'vuex'
+import { collectSearchRoutes, filterSearchRoutes } from './searchRoutes'
 
 export default {
   name: 'Search',
@@ -157,7 +159,6 @@ export default {
       options: [],
       isOpen: false,
       history: [],
-      routeSuggestions: [],
       routes: [],
       iconMap: {
         Account: 'accounts',
@@ -172,6 +173,9 @@ export default {
   },
   computed: {
     ...mapGetters(['viewRoutes']),
+    routeSuggestions() {
+      return filterSearchRoutes(this.routes, this.search)
+    },
     isEmpty() {
       return !this.routeSuggestions.length && this.options.length === 0
     },
@@ -211,15 +215,20 @@ export default {
     clearSearch() {
       this.search = ''
       this.options = []
-      this.buildRouteSuggestions()
     },
     onEnter() {
-      if (this.options.length > 0) {
-        this.handleSearch(this.options[0].options[0])
+      const firstRemote = this.options[0]?.options?.[0]
+      if (firstRemote) {
+        this.handleSearch(firstRemote)
+        return
+      }
+      const firstRoute = this.routeSuggestions[0]
+      if (firstRoute) {
+        this.navigateRoute(firstRoute)
       }
     },
     debouncedQuery: _.debounce(function () {
-      this.searchQuery(this.search)
+      this.searchQuery(this.search?.trim())
     }, 300),
     async searchQuery(q) {
       if (!q) {
@@ -256,45 +265,9 @@ export default {
       this.$router.push(route.path)
       this.closePanel()
     },
-    filterRouteSuggestions(q) {
-      if (!q) {
-        this.routeSuggestions = []
-        return
-      }
-      this.routeSuggestions = this.routes
-        .filter((r) => {
-          const title = r.title || r.name || r.path
-          return (
-            title.toLowerCase().includes(q.toLowerCase()) ||
-            r.path.toLowerCase().includes(q.toLowerCase())
-          )
-        })
-        .slice(0, 5)
-    },
     buildRouteSuggestions() {
-      if (this.routes.length > 0) {
-        return
-      }
-      const allRoutes = this.viewRoutes
-      const flat = []
-      const walk = (routes, parentPath = '') => {
-        for (const r of routes) {
-          const path = parentPath + r.path
-          if (r.path && r.path !== '/' && !r.hidden) {
-            flat.push({
-              name: r.name,
-              path: path,
-              title: r.meta?.title
-            })
-          }
-
-          if (r.children && r.children.length) {
-            walk(r.children, path)
-          }
-        }
-      }
-      walk(allRoutes)
-      this.routes = flat
+      if (this.routes.length > 0) return
+      this.routes = collectSearchRoutes(this.viewRoutes)
     },
     loadHistory() {
       this.history = (this.historyStore.get('list') || []).filter((i) => i.q)
