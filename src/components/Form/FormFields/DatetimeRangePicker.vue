@@ -90,12 +90,15 @@ export default {
       }
     },
     rangeOfDays(day) {
-      let start = new Date()
-      let end = new Date()
-      start.setTime(start.getTime() - 3600 * 1000 * 24 * day)
+      const now = new Date()
+      const start = new Date(now)
+      const end = new Date(now)
       if (this.toMinMax) {
-        start = new Date(start.setHours(0, 0, 0, 0))
-        end = new Date(end.setHours(23, 59, 59, 999))
+        start.setDate(start.getDate() - day)
+        start.setHours(0, 0, 0, 0)
+        end.setHours(23, 59, 59, 999)
+      } else {
+        start.setTime(start.getTime() - 3600 * 1000 * 24 * day)
       }
       return [start, end]
     }
