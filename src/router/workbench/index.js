@@ -3,6 +3,7 @@ import i18n from '@/i18n/i18n'
 import { BASE_URL } from '@/utils/common/index'
 import empty from '@/layout/empty'
 import store from '@/store'
+import { getFirstAccessibleChildPath } from '@/utils/vue'
 
 export default {
   path: '/workbench/',
@@ -92,6 +93,7 @@ export default {
       path: '/workbench/ops',
       component: empty,
       name: 'JobCenter',
+      redirect: () => getFirstAccessibleChildPath('/workbench/ops') || '/404',
       meta: {
         title: i18n.t('JobCenter'),
         icon: 'task-center',
