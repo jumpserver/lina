@@ -119,7 +119,9 @@
             <el-button :loading="saving" :disabled="!canManage" @click="saveEdit">{{
               $t('Save')
             }}</el-button>
-            <el-button :disabled="saving" @click="cancelEdit">{{ $t('Cancel') }}</el-button>
+            <el-button class="dialog-cancel-action" :disabled="saving" @click="cancelEdit">{{
+              $t('Cancel')
+            }}</el-button>
           </template>
           <template v-else>
             <el-button :disabled="!canManage || pending" @click="startEdit(item)">{{

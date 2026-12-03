@@ -21,18 +21,21 @@ export default {
       activeMenu: 'Email',
       submenu: [
         {
-          title: this.$t('EmailSettings.Server'),
+          title: this.$t('EmailSettings.Title'),
           name: 'Email',
+          contentCentered: false,
           hidden: !this.$hasPerm('settings.change_email')
         },
         {
           title: this.$t('MsgTemplate'),
           name: 'MsgTemplate',
-          hidden: !this.$hasPerm('settings.change_email') || !this.$store.getters.hasValidLicense
+          contentCentered: false,
+          hidden: !this.$hasPerm('settings.change_email')
         },
         {
-          title: this.$t('SMS'),
+          title: this.$t('SMSSettings.Title'),
           name: 'SMS',
+          contentCentered: false,
           hidden: !this.$hasPerm('settings.change_sms') || !this.$store.getters.hasValidLicense
         },
         {
@@ -46,7 +49,12 @@ export default {
   },
   computed: {
     helpMessage() {
-      return this.activeMenu === 'Email' ? this.$t('EmailSettings.Notice') : ''
+      const messages = {
+        Email: 'EmailSettings.Notice',
+        SMS: 'SMSSettings.Notice',
+        MsgTemplate: 'NotificationTemplates.Notice'
+      }
+      return messages[this.activeMenu] ? this.$t(messages[this.activeMenu]) : ''
     }
   }
 }

@@ -22,7 +22,9 @@
       @submit-success="saved"
     />
     <template #footer>
-      <el-button :disabled="pending" @click="close">{{ $t('Cancel') }}</el-button>
+      <el-button class="dialog-cancel-action" :disabled="pending" @click="close">{{
+        $t('Cancel')
+      }}</el-button>
       <el-button
         type="primary"
         :disabled="disabled || formConfig.canSubmit === false || !formReady || !dirty"

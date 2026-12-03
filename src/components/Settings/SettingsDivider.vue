@@ -22,12 +22,21 @@ export default {
 <style scoped>
 .settings-divider {
   flex: 0 0 auto;
-  border-top: 1px solid var(--el-border-color-light);
+}
+
+.settings-divider::before {
+  display: block;
+  margin-inline-end: calc(0px - var(--settings-panel-divider-outset, 0px));
+  border-block-start: 1px dashed var(--el-border-color-light);
+  content: '';
 }
 
 .settings-divider--titled {
-  padding-top: 16px;
   margin-bottom: calc(14px - var(--settings-field-gap, 26px));
+}
+
+.settings-divider--titled::before {
+  margin-block-end: 16px;
 }
 
 .settings-divider h4 {

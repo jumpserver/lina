@@ -4,96 +4,99 @@
     ref="elForm"
     :model="value"
     class="el-form-renderer settings-form-grid"
-    :style="{ '--settings-columns': columnTemplate }"
+    :class="{ 'settings-form-grid--cards': isCardLayout }"
+    :data-columns="effectiveColumnCount"
+    :style="gridStyle"
     @submit.prevent
   >
     <div
-      v-for="column in layoutColumns"
-      :key="column.id"
-      class="settings-column"
-      :style="columnStyle(column)"
+      v-for="block in renderBlocks"
+      v-show="!block.group?.hidden"
+      :key="block.id"
+      class="settings-block"
+      :class="{ 'settings-field-block': !block.group && effectiveColumnCount === 1 }"
+      :style="cardLayout.styles.get(block.id)"
     >
-      <template v-for="block in column.blocks" :key="block.id">
-        <slot v-if="block.group" :name="`section:${block.group.id}`" />
+      <slot v-if="block.group" :name="`section:${block.group.id}`" />
+      <component
+        :is="block.group?.formCard ? 'SettingsFormCard' : block.group ? 'SettingsCard' : 'div'"
+        v-bind="cardProps(block.group)"
+        :class="{ 'settings-field-block': !block.group }"
+        :data-card-id="block.group?.id"
+        @save="$emit('saveCard', block.group.id)"
+        @reset="$emit('resetCard', block.group.id)"
+      >
+        <template v-if="block.group && $slots[`id:${block.group.id}`]" #header>
+          <slot :name="`id:${block.group.id}`" />
+        </template>
         <component
-          :is="block.group?.formCard ? 'SettingsFormCard' : block.group ? 'SettingsCard' : 'div'"
-          v-bind="cardProps(block.group)"
-          :class="{ 'settings-field-block': !block.group }"
-          :data-card-id="block.group?.id"
-          @save="$emit('saveCard', block.group.id)"
-          @reset="$emit('resetCard', block.group.id)"
+          :is="
+            segment.formSection
+              ? 'SettingsFormSection'
+              : segment.disclosure
+                ? 'SettingsDisclosure'
+                : 'div'
+          "
+          v-for="segment in blockSegments(block)"
+          v-show="
+            (!segment.formSection && !segment.disclosure) ||
+            segment.items.some((item) => !isHidden(item))
+          "
+          :key="segment.id"
+          v-bind="segmentProps(segment)"
+          :class="{ 'settings-field-block': !segment.disclosure && !segment.formSection }"
+          @update:expanded="setSegmentExpanded(segment, $event)"
         >
-          <template v-if="block.group && $slots[`id:${block.group.id}`]" #header>
-            <slot :name="`id:${block.group.id}`" />
+          <template v-for="item in segment.items" :key="item.id">
+            <slot v-if="!isHidden(item) && item.id !== block.group?.id" :name="`id:${item.id}`" />
+            <component
+              :is="item.type === GROUP ? 'render-form-group' : 'render-form-item'"
+              :collapsed="collapsedFields.includes(item.id)"
+              :data="item"
+              :data-setting-field="item.id"
+              :server-errors="serverErrors"
+              :disabled="disabled || item.disabled"
+              :item-value="value[item.id]"
+              :options="options[item.id]"
+              :readonly="readonly || item.readonly"
+              :value="value"
+              @update-value="updateValue"
+            >
+              <template #help-text="{ text }">
+                <SettingsFieldHelp
+                  v-bind="fieldHelpProps(item, text)"
+                  :collapsible="item.collapsibleHelp !== false"
+                />
+              </template>
+              <template #label-append>
+                <span v-if="fieldLabelStatus(item)" class="settings-field-label-status">
+                  <SettingsStatusIcon v-bind="fieldLabelStatus(item)" />
+                </span>
+                <SettingsFieldDirtyIndicator :dirty="dirtyFieldIds.has(item.id)" />
+                <el-tag
+                  v-if="fieldLabelTag(item)"
+                  class="settings-field-label-tag"
+                  :type="fieldLabelTag(item).type || 'info'"
+                  size="small"
+                  effect="light"
+                  >{{ fieldLabelTag(item).text }}</el-tag
+                >
+              </template>
+            </component>
+            <div
+              v-if="!isHidden(item) && autoSaveErrors[item.id]"
+              class="settings-auto-save-error"
+              role="alert"
+            >
+              <span>{{ autoSaveErrors[item.id] }}</span>
+              <el-button type="text" @click="$emit('retryAutoSave', item.id)">{{
+                $t('Retry')
+              }}</el-button>
+            </div>
+            <slot v-if="!isHidden(item)" :name="`$id:${item.id}`" />
           </template>
-          <component
-            :is="segment.disclosure ? 'SettingsDisclosure' : 'div'"
-            v-for="segment in blockSegments(block)"
-            v-show="!segment.disclosure || segment.items.some((item) => !isHidden(item))"
-            :key="segment.id"
-            v-bind="
-              segment.disclosure
-                ? {
-                    title: $t(segment.disclosure.title),
-                    expanded: isDisclosureExpanded(segment),
-                    dirty: segment.items.some((item) => dirtyFieldIds.has(item.id))
-                  }
-                : {}
-            "
-            :class="{ 'settings-field-block': !segment.disclosure }"
-            @update:expanded="expandedDisclosures[segment.id] = $event"
-          >
-            <template v-for="item in segment.items" :key="item.id">
-              <slot v-if="!isHidden(item) && item.id !== block.group?.id" :name="`id:${item.id}`" />
-              <component
-                :is="item.type === GROUP ? 'render-form-group' : 'render-form-item'"
-                :collapsed="collapsedFields.includes(item.id)"
-                :data="item"
-                :data-setting-field="item.id"
-                :server-errors="serverErrors"
-                :disabled="disabled || item.disabled"
-                :item-value="value[item.id]"
-                :options="options[item.id]"
-                :readonly="readonly || item.readonly"
-                :value="value"
-                @update-value="updateValue"
-              >
-                <template #help-text="{ text }">
-                  <SettingsFieldHelp
-                    v-bind="fieldHelpProps(item, text)"
-                    :collapsible="item.collapsibleHelp !== false"
-                  />
-                </template>
-                <template #label-append>
-                  <span v-if="fieldLabelStatus(item)" class="settings-field-label-status">
-                    <SettingsStatusIcon v-bind="fieldLabelStatus(item)" />
-                  </span>
-                  <SettingsFieldDirtyIndicator :dirty="dirtyFieldIds.has(item.id)" />
-                  <el-tag
-                    v-if="fieldLabelTag(item)"
-                    class="settings-field-label-tag"
-                    :type="fieldLabelTag(item).type || 'info'"
-                    size="small"
-                    effect="light"
-                    >{{ fieldLabelTag(item).text }}</el-tag
-                  >
-                </template>
-              </component>
-              <div
-                v-if="!isHidden(item) && autoSaveErrors[item.id]"
-                class="settings-auto-save-error"
-                role="alert"
-              >
-                <span>{{ autoSaveErrors[item.id] }}</span>
-                <el-button type="text" @click="$emit('retryAutoSave', item.id)">{{
-                  $t('Retry')
-                }}</el-button>
-              </div>
-              <slot v-if="!isHidden(item)" :name="`$id:${item.id}`" />
-            </template>
-          </component>
         </component>
-      </template>
+      </component>
     </div>
     <slot />
   </el-form>
@@ -107,7 +110,9 @@ import SettingsDisclosure from './SettingsDisclosure.vue'
 import SettingsFieldDirtyIndicator from './SettingsFieldDirtyIndicator.vue'
 import SettingsFieldHelp from './SettingsFieldHelp.vue'
 import SettingsFormCard from './SettingsFormCard.vue'
+import SettingsFormSection from './SettingsFormSection.vue'
 import SettingsStatusIcon from './SettingsStatusIcon.vue'
+import { observeCardColumnLayout } from './cardColumnLayout'
 
 const RenderFormItem = ElFormRenderer.components.RenderFormItem
 
@@ -128,6 +133,75 @@ function columnWidths(referenceWidth, { columnRatio, firstColumnMaxWidth, firstC
   return [first, `calc(${referenceWidth} - var(--settings-column-gap) - ${first})`]
 }
 
+// Rows before the last one size to their cards. A taller card in another
+// column spans the remaining rows, leaving adjacent stacks aligned at the top.
+function gridRows(count) {
+  return count > 1 ? `repeat(${count - 1}, auto) 1fr` : 'auto'
+}
+
+function cardPositions(blocks, count) {
+  if (count === 1) return { styles: new Map(), rows: 1, mediumRows: 1 }
+  const columns = Array.from({ length: count }, () => [])
+  const weights = Array(count).fill(0)
+  const lastColumn = count - 1
+  for (const block of blocks) {
+    let column = block.group?.column
+    if (!Number.isInteger(column) || column < 0 || column >= count) {
+      if (block === blocks.at(-1)) {
+        column = lastColumn
+      } else {
+        const candidates = count === 2 ? weights : weights.slice(0, lastColumn)
+        column = candidates.indexOf(Math.min(...candidates))
+      }
+    }
+    columns[column].push(block)
+    weights[column] += block.items.length
+  }
+  const styles = new Map()
+  function placeColumns(tracks, property) {
+    const rows = Math.max(1, ...tracks.map((track) => track.length))
+    tracks.forEach((track, column) => {
+      track.forEach((block, row) => {
+        const style = styles.get(block.id) || {}
+        const end = row === track.length - 1 ? rows : row + 1
+        style[property] = `${row + 1} / ${column + 1} / ${end + 1}`
+        styles.set(block.id, style)
+      })
+    })
+    return rows
+  }
+  let mediumRows = 1
+  let threeRows = 1
+  if (count >= 3) {
+    const right = columns[lastColumn]
+    const onRight = new Set(right)
+    const left = blocks.filter((block) => !onRight.has(block))
+    mediumRows = placeColumns([left, right], '--settings-medium-area')
+    if (count === 4) {
+      const tracks = [[], [], right]
+      const weights = [0, 0]
+      for (const block of left) {
+        const column = weights[0] <= weights[1] ? 0 : 1
+        tracks[column].push(block)
+        weights[column] += block.items.length
+      }
+      threeRows = placeColumns(tracks, '--settings-three-area')
+    }
+
+    // Append related cards to their requested wide column after calculating
+    // the two-column layout. The DOM keeps the declared reading order.
+    for (const block of blocks) {
+      const index = block.group?.wideColumn
+      if (!Number.isInteger(index) || !columns[index]) continue
+      const source = columns.find((column) => column.includes(block))
+      source.splice(source.indexOf(block), 1)
+      columns[index].push(block)
+    }
+  }
+  const rows = placeColumns(columns, '--settings-card-area')
+  return { styles, rows, mediumRows, threeRows }
+}
+
 export default {
   name: 'SettingsFormRenderer',
   extends: ElFormRenderer,
@@ -137,6 +211,7 @@ export default {
     SettingsFieldDirtyIndicator,
     SettingsFieldHelp,
     SettingsFormCard,
+    SettingsFormSection,
     SettingsStatusIcon,
     RenderFormItem: {
       ...RenderFormItem,
@@ -172,7 +247,16 @@ export default {
   setup: ElFormRenderer.setup,
   emits: ['saveCard', 'resetCard', 'retryAutoSave'],
   data() {
-    return { expandedDisclosures: {} }
+    return { expandedDisclosures: {}, expandedFormSections: {} }
+  },
+  mounted() {
+    this.columnLayoutObserver = observeCardColumnLayout(this.$el)
+  },
+  updated() {
+    this.columnLayoutObserver?.refresh()
+  },
+  beforeUnmount() {
+    this.columnLayoutObserver?.stop()
   },
   props: {
     dirtyFields: { type: Array, default: () => [] },
@@ -181,7 +265,8 @@ export default {
     warningCards: { type: Array, default: () => [] },
     pendingCard: { type: String, default: null },
     autoSaveErrors: { type: Object, default: () => ({}) },
-    columnCount: { type: Number, default: 1 },
+    dividerFields: { type: Array, default: () => [] },
+    columnCount: Number,
     columnRatio: { type: Number, default: 1 },
     firstColumnMaxWidth: { type: Number, default: 0 },
     firstColumnOffset: { type: Number, default: 0 }
@@ -190,10 +275,35 @@ export default {
     dirtyFieldIds() {
       return new Set(this.dirtyFields)
     },
+    visibleBlocks() {
+      return this.renderBlocks.filter((block) => !block.group?.hidden)
+    },
+    isCardLayout() {
+      return (
+        this.visibleBlocks.length > 0 &&
+        this.visibleBlocks.every((block) => block.group && !block.group.formCard)
+      )
+    },
     effectiveColumnCount() {
-      return this.columnCount === 2 ? 2 : 1
+      if (this.columnCount) return this.columnCount
+      if (!this.isCardLayout) return 1
+      return this.visibleBlocks.length >= 5 ? 4 : Math.min(3, this.visibleBlocks.length)
+    },
+    cardLayout() {
+      return cardPositions(this.visibleBlocks, this.effectiveColumnCount)
+    },
+    gridStyle() {
+      return {
+        '--settings-columns': this.columnTemplate,
+        '--settings-rows': gridRows(this.cardLayout.rows),
+        '--settings-three-rows': gridRows(this.cardLayout.threeRows),
+        '--settings-medium-rows': gridRows(this.cardLayout.mediumRows)
+      }
     },
     columnTemplate() {
+      if (this.effectiveColumnCount >= 3) {
+        return `repeat(${this.effectiveColumnCount - 1}, minmax(0, 1fr)) minmax(0, 1.12fr)`
+      }
       const ratio = Number.isFinite(this.columnRatio) && this.columnRatio > 0 ? this.columnRatio : 1
       if (this.effectiveColumnCount !== 2) return 'minmax(0, 1fr)'
       const max = this.firstColumnMaxWidth
@@ -204,69 +314,95 @@ export default {
         return `minmax(0, ${first}) minmax(0, 1fr)`
       }
       return `minmax(0, ${ratio}fr) minmax(0, 1fr)`
-    },
-    stackedColumnWidths() {
-      return this.effectiveColumnCount === 2
-        ? columnWidths('var(--page-content-max-width)', this)
-        : []
-    },
-    stackedCardWidth() {
-      const first = this.layoutColumns.find((column) =>
-        column.blocks.some((block) => block.group && !block.group.hidden)
-      )
-      return first && this.stackedColumnWidths[first.id]
-    },
-    layoutColumns() {
-      const columns = Array.from({ length: this.effectiveColumnCount }, (_, id) => ({
-        id,
-        blocks: []
-      }))
-      // Columns change presentation only; every field remains in the same model.
-      for (const block of this.renderBlocks) {
-        const index = this.effectiveColumnCount === 2 && block.group?.column === 1 ? 1 : 0
-        columns[index].blocks.push(block)
-      }
-      return columns
     }
   },
   methods: {
-    columnStyle(column) {
-      if (this.effectiveColumnCount !== 2 || !column.blocks.some((block) => block.group)) return {}
-      // Stacked cards align to the first visible card; desktop columns retain
-      // their independent ratio, offset and maximum-width calculation.
-      return { '--settings-stacked-column-width': this.stackedCardWidth }
-    },
     blockSegments(block) {
       const byField = new Map(
         (block.group?.disclosures || []).flatMap((section) =>
           section.fields.map((field) => [field, section])
         )
       )
+      const sectionsByField = new Map(
+        (block.group?.formCard ? block.group.formSections || [] : []).flatMap((section) =>
+          section.fields.map((field) => [field, section])
+        )
+      )
       const segments = []
       for (const item of block.items) {
-        const disclosure = byField.get(item.id)
+        const formSection = sectionsByField.get(item.id)
+        const disclosure = formSection ? undefined : byField.get(item.id)
         const previous = segments.at(-1)
-        if (previous && previous.disclosure === disclosure) {
+        if (
+          previous &&
+          previous.disclosure === disclosure &&
+          previous.formSection === formSection
+        ) {
           previous.items.push(item)
         } else {
+          const sectionId = formSection
+            ? `form-section:${formSection.id}:`
+            : disclosure
+              ? `disclosure:${disclosure.id}:`
+              : ''
           segments.push({
-            id: `${block.id}:${disclosure ? `disclosure:${disclosure.id}:` : ''}field:${item.id}`,
+            id: `${block.id}:${sectionId}field:${item.id}`,
             disclosure,
+            formSection,
             items: [item]
           })
         }
       }
+      if (sectionsByField.size) {
+        let hasVisiblePredecessor = false
+        for (const segment of segments) {
+          segment.divided = !!segment.formSection && hasVisiblePredecessor
+          if (segment.items.some((item) => !this.isHidden(item))) hasVisiblePredecessor = true
+        }
+      }
       return segments
+    },
+    segmentProps(segment) {
+      if (segment.formSection) {
+        return {
+          title: segment.formSection.title ? this.$t(segment.formSection.title) : '',
+          description: segment.formSection.description
+            ? this.$t(segment.formSection.description)
+            : '',
+          divided: segment.divided,
+          expanded: this.expandedFormSections[segment.id] ?? true
+        }
+      }
+      if (segment.disclosure) {
+        return {
+          title: this.$t(segment.disclosure.title),
+          divided: !this.hasLeadingDivider(segment),
+          expanded: this.isDisclosureExpanded(segment),
+          dirty: segment.items.some((item) => this.dirtyFieldIds.has(item.id))
+        }
+      }
+      return {}
     },
     isDisclosureExpanded(segment) {
       return this.expandedDisclosures[segment.id] ?? !!segment.disclosure?.defaultExpanded
+    },
+    setSegmentExpanded(segment, expanded) {
+      const states = segment.formSection ? this.expandedFormSections : this.expandedDisclosures
+      states[segment.id] = expanded
+    },
+    hasLeadingDivider(segment) {
+      const firstVisible = segment.items.find((item) => !this.isHidden(item))
+      return !!firstVisible && this.dividerFields.includes(firstVisible.id)
     },
     revealFields(fields) {
       const names = new Set(fields)
       for (const block of this.renderBlocks) {
         for (const segment of this.blockSegments(block)) {
-          if (segment.disclosure && segment.items.some((item) => names.has(item.id))) {
-            this.expandedDisclosures[segment.id] = true
+          if (
+            (segment.disclosure || segment.formSection) &&
+            segment.items.some((item) => names.has(item.id))
+          ) {
+            this.setSegmentExpanded(segment, true)
           }
         }
       }
@@ -308,6 +444,7 @@ export default {
         collapsed: !!group.collapsed,
         ...(group.formCard
           ? {
+              sectioned: !!group.formSections?.length,
               dirty: this.dirtyCards.includes(group.id),
               incomplete: this.incompleteCards.includes(group.id),
               pending: this.pendingCard === group.id,
@@ -328,17 +465,67 @@ export default {
   --settings-column-gap: 20px;
   display: grid;
   grid-template-columns: var(--settings-columns);
+  grid-template-rows: var(--settings-rows);
   align-items: start;
   gap: var(--settings-column-gap);
   padding: 0;
   margin: 0;
 }
 
-.settings-column {
+.settings-block {
+  --settings-active-area: var(--settings-card-area, auto);
+  grid-area: var(--settings-active-area);
   display: flex;
   flex-direction: column;
   gap: 20px;
   min-width: 0;
+}
+
+.settings-form-grid--cards {
+  --settings-card-max-width: 600px;
+}
+
+@container settings-form (width > 960px) {
+  .settings-form-grid.el-form-renderer.el-form.settings-form-grid--cards[data-card-stacks] {
+    grid-template-rows: auto;
+  }
+
+  .settings-form-grid.el-form-renderer[data-card-stacks] > .settings-block {
+    grid-row: 1;
+    margin-block-start: var(--settings-card-offset, 0px);
+  }
+
+  .settings-form-grid--cards[data-columns='1'] {
+    max-inline-size: var(--settings-card-max-width);
+  }
+
+  .settings-form-grid--cards:not([data-columns='1']) {
+    max-inline-size: calc(2 * var(--settings-card-max-width) + var(--settings-column-gap));
+  }
+}
+
+@container settings-form (min-width: 1480px) {
+  .settings-form-grid--cards:is([data-columns='3'], [data-columns='4']) {
+    max-inline-size: calc(3.12 * var(--settings-card-max-width) + 2 * var(--settings-column-gap));
+  }
+}
+
+@container settings-form (1480px <= width < 2000px) {
+  .settings-form-grid.el-form-renderer.el-form[data-columns='4'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.12fr);
+    grid-template-rows: var(--settings-three-rows);
+  }
+
+  .settings-form-grid[data-columns='4'] > .settings-block {
+    --settings-active-area: var(--settings-three-area);
+    grid-area: var(--settings-active-area);
+  }
+}
+
+@container settings-form (min-width: 2000px) {
+  .settings-form-grid--cards[data-columns='4'] {
+    max-inline-size: calc(4.12 * var(--settings-card-max-width) + 3 * var(--settings-column-gap));
+  }
 }
 
 .settings-field-block {
@@ -365,21 +552,31 @@ export default {
   font-size: inherit;
 }
 
+@container settings-form (960px < width < 1480px) {
+  .settings-form-grid.el-form-renderer.el-form:is([data-columns='3'], [data-columns='4']) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: var(--settings-medium-rows);
+  }
+
+  .settings-form-grid:is([data-columns='3'], [data-columns='4']) > .settings-block {
+    --settings-active-area: var(--settings-medium-area);
+  }
+}
+
 @container settings-form (max-width: 960px) {
   .settings-form-grid.el-form-renderer.el-form {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
   }
 
-  .settings-column {
-    width: 100%;
-    max-width: min(100%, var(--settings-stacked-column-width, 100%));
-    margin-inline: auto;
+  .settings-block {
+    --settings-active-area: auto;
   }
 }
 
 @container settings-form (max-width: 440px) {
   .settings-form-grid.el-form-renderer.el-form,
-  .settings-column {
+  .settings-block {
     gap: 16px;
   }
 }

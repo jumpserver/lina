@@ -1,6 +1,7 @@
 <template>
   <el-radio-group
     class="settings-radio-group"
+    :class="{ 'settings-radio-group--inline': inline }"
     :model-value="value"
     :disabled="disabled"
     @change="$emit('change', $event)"
@@ -20,15 +21,41 @@
 </template>
 
 <script>
+import { observeRadioGroupLayout } from './radioGroupLayout'
+
 export default {
   name: 'SettingsRadioGroup',
   inheritAttrs: false,
   props: {
     value: { type: [Number, String], default: undefined },
     options: { type: Array, default: () => [] },
-    disabled: Boolean
+    disabled: Boolean,
+    inline: Boolean
   },
-  emits: ['change']
+  emits: ['change'],
+  watch: {
+    inline() {
+      this.$nextTick(this.observeLayout)
+    }
+  },
+  mounted() {
+    this.observeLayout()
+  },
+  activated() {
+    this.observeLayout()
+  },
+  deactivated() {
+    this.stopLayout?.()
+  },
+  beforeUnmount() {
+    this.stopLayout?.()
+  },
+  methods: {
+    observeLayout() {
+      this.stopLayout?.()
+      this.stopLayout = this.inline ? observeRadioGroupLayout(this.$el) : null
+    }
+  }
 }
 </script>
 
@@ -112,6 +139,49 @@ export default {
     align-items: center;
     flex: 0 0 auto;
     height: 20px;
+  }
+}
+
+.settings-radio-group--inline.el-radio-group {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+
+  :deep(.el-radio.el-radio--small) {
+    flex: 0 0 auto;
+    width: auto;
+    min-height: 32px;
+    align-items: center;
+    padding: 8px 10px;
+    border-radius: var(--list-corner-radius, 4px);
+  }
+
+  &[data-radio-layout='stacked'] {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+
+    :deep(.el-radio.el-radio--small) {
+      width: 100%;
+      align-items: flex-start;
+    }
+  }
+
+  &[data-radio-layout='measuring'] {
+    flex-direction: row;
+    flex-wrap: nowrap;
+
+    :deep(.el-radio.el-radio--small) {
+      width: max-content;
+      max-width: none;
+    }
+
+    .settings-radio-group__name,
+    .settings-radio-group__description {
+      white-space: nowrap;
+    }
   }
 }
 

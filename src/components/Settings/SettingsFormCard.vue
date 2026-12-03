@@ -5,8 +5,8 @@
     :class="{
       'settings-form-card--warning': warning,
       'settings-form-card--reminded': needsAttention && noticeWarned,
-      'settings-form-card--sticky-footer': stickyFooter,
-      'settings-form-card--floating-footer': floatingFooter
+      'settings-form-card--sectioned': sectioned,
+      'settings-form-card--sticky-footer': dirty && stickyFooter
     }"
     :title="title"
     :description="description"
@@ -19,17 +19,9 @@
       <slot name="header" />
     </template>
     <slot />
-    <template v-if="dirty || (incomplete && noticeWarned)" #footer>
+    <template #footer>
       <div class="settings-form-card__footer">
-        <span class="settings-form-card__notice" :title="noticeText">{{ noticeText }}</span>
         <div class="settings-form-card__actions">
-          <el-button
-            class="settings-reset-action"
-            link
-            :disabled="!dirty || pending"
-            @click="reset"
-            >{{ $t('SettingsForm.Reset') }}</el-button
-          >
           <el-button
             type="primary"
             size="small"
@@ -38,7 +30,17 @@
             @click="save"
             >{{ $t('Submit') }}</el-button
           >
+          <el-button
+            class="settings-reset-action"
+            size="small"
+            :disabled="!dirty || !canSubmit || pending"
+            @click="reset"
+            >{{ $t('SettingsForm.Reset') }}</el-button
+          >
         </div>
+        <span v-if="showNotice" class="settings-form-card__notice" :title="noticeText">{{
+          noticeText
+        }}</span>
       </div>
     </template>
   </SettingsCard>
@@ -58,18 +60,22 @@ export default {
     incomplete: Boolean,
     pending: Boolean,
     warning: Boolean,
+    sectioned: Boolean,
     canSubmit: { type: Boolean, default: true }
   },
   emits: ['reset', 'save'],
   data() {
-    return { noticeWarned: false, stickyFooter: false, floatingFooter: false }
+    return { noticeWarned: false, stickyFooter: false }
   },
   computed: {
+    showNotice() {
+      return this.incomplete && this.noticeWarned
+    },
     needsAttention() {
       return this.dirty || this.incomplete
     },
     noticeText() {
-      return this.$t(this.incomplete ? 'SettingsForm.CardIncomplete' : 'SettingsForm.CardUnsaved')
+      return this.$t('SettingsForm.CardIncomplete')
     }
   },
   watch: {
@@ -132,13 +138,14 @@ export default {
     },
     updateFooterPosition() {
       const card = this.$el
-      const footer = card.querySelector(':scope > .settings-card__footer')
-      if (!footer || !card.getClientRects().length || this.collapsed) {
+      if (!card.getClientRects().length || this.collapsed) {
         this.stickyFooter = false
-        this.floatingFooter = false
         return
       }
       const cardRect = card.getBoundingClientRect()
+      const cardStyle = getComputedStyle(card)
+      const footerBottom = cardRect.bottom - (parseFloat(cardStyle.borderBottomWidth) || 0)
+      const bottomGap = parseFloat(cardStyle.getPropertyValue('--settings-footer-bottom-gap')) || 0
       const container = this.footerScrollContainer
       const containerRect = container?.getBoundingClientRect()
       const containerStyle = container && getComputedStyle(container)
@@ -153,13 +160,17 @@ export default {
             containerRect.top + container.clientTop + container.clientHeight - paddingBottom
           )
         : window.innerHeight
-      // Short cards retain their ordinary footer, even when further down a page.
-      this.stickyFooter = bottom > top && cardRect.height > bottom - top + 1
-      // Sticky keeps the same footer in flow, preserving card height and focus.
-      const borderBottom = parseFloat(getComputedStyle(card).borderBottomWidth) || 0
-      this.floatingFooter =
-        this.stickyFooter &&
-        cardRect.bottom - borderBottom - footer.getBoundingClientRect().bottom > 1
+      const scrollElement = container || document.scrollingElement
+      const atScrollEnd =
+        scrollElement &&
+        scrollElement.scrollHeight - scrollElement.clientHeight - scrollElement.scrollTop <= 1
+      // The card's bottom stays in normal flow even while sticky lifts its footer.
+      // Restore the ordinary footer when its natural position reaches the viewport.
+      this.stickyFooter =
+        !atScrollEnd &&
+        bottom > top &&
+        cardRect.height > bottom - top + 1 &&
+        footerBottom > bottom - bottomGap + 1
     },
     stopFooterObserver() {
       window.removeEventListener('scroll', this.scheduleFooterPosition, true)
@@ -171,7 +182,7 @@ export default {
       this.footerFrame = null
     },
     reset() {
-      if (this.dirty && !this.pending) this.$emit('reset')
+      if (this.dirty && !this.pending && this.canSubmit) this.$emit('reset')
     },
     save() {
       if (this.dirty && !this.pending && this.canSubmit) this.$emit('save')
@@ -182,19 +193,18 @@ export default {
 
 <style lang="scss" scoped>
 .settings-form-card.settings-card {
-  // Clip rounded corners without creating a scroll container that traps sticky.
+  --settings-field-gap: 20px;
+  --settings-footer-bottom-gap: 12px;
   overflow: clip;
   transition: border-color 600ms ease-out;
 }
 
-.settings-form-card--sticky-footer :deep(> .settings-card__footer) {
-  position: sticky;
-  bottom: 0;
-  z-index: 20;
+.settings-form-card.settings-card--compact {
+  --settings-field-gap: 16px;
 }
 
-.settings-form-card--floating-footer :deep(> .settings-card__footer) {
-  box-shadow: 0 -6px 18px rgb(0 0 0 / 6%);
+.settings-form-card :deep(> .settings-card__body) {
+  padding-block: 18px;
 }
 
 .settings-form-card :deep(.el-form-item.is-required > .el-form-item__label::before) {
@@ -204,10 +214,54 @@ export default {
 }
 
 .settings-form-card :deep(> .settings-card__footer) {
+  --settings-footer-content-inset: 26px;
+  --settings-footer-field-offset: 0px;
+  --settings-footer-frame-padding: 12px;
+  position: relative;
+  box-sizing: border-box;
+  width: calc(
+    100% - 2 * var(--settings-footer-content-inset) - var(--settings-footer-field-offset) +
+      var(--settings-footer-frame-padding)
+  );
+  padding-top: 0;
+  padding-bottom: 12px;
+  padding-inline: var(--settings-footer-frame-padding);
+  // Keep the first button aligned with the field label; the floating frame
+  // extends into the left gutter to retain its own inner breathing room.
+  margin-inline-start: calc(
+    var(--settings-footer-content-inset) +
+      var(--settings-footer-field-offset) - var(--settings-footer-frame-padding)
+  );
+  border: 0;
+  border-radius: 8px;
   background-color: var(--el-bg-color, #fff);
-  transition:
-    background-color 600ms ease-out,
-    border-color 600ms ease-out;
+  transition: background-color 600ms ease-out;
+}
+
+// Warning feedback shares the action area's stable bounds but fades separately
+// from the floating frame when the footer returns to normal flow.
+.settings-form-card :deep(> .settings-card__footer::after) {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-radius: inherit;
+  pointer-events: none;
+  content: '';
+  transition: border-color 600ms ease-out;
+}
+
+.settings-form-card--sectioned :deep(> .settings-card__footer) {
+  --settings-footer-field-offset: var(--settings-section-field-indent, 150px);
+}
+
+.settings-form-card--sticky-footer :deep(> .settings-card__footer) {
+  position: sticky;
+  bottom: var(--settings-footer-bottom-gap);
+  z-index: 20;
+  box-shadow:
+    inset 0 0 0 1px var(--el-border-color-light),
+    0 2px 8px rgb(0 0 0 / 5%);
 }
 
 .settings-form-card.settings-form-card--reminded {
@@ -221,12 +275,13 @@ export default {
 .settings-form-card.settings-form-card--warning {
   --settings-notice-color-delay: 0s;
 
-  border-color: #f46767;
-  transition-duration: 0s;
-
   :deep(> .settings-card__footer) {
-    border-color: #f46767;
     background-color: #fff3f3;
+    transition-duration: 0s;
+  }
+
+  :deep(> .settings-card__footer::after) {
+    border-color: #f46767;
     transition-duration: 0s;
   }
 
@@ -240,8 +295,10 @@ export default {
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
+  justify-content: flex-start;
   gap: 16px;
   min-width: 0;
+  padding-top: 12px;
 }
 
 .settings-form-card__notice {
@@ -254,6 +311,7 @@ export default {
   line-height: 1.6;
   white-space: nowrap;
   text-overflow: ellipsis;
+  text-align: end;
   transition: color 200ms ease-out var(--settings-notice-color-delay, 0s);
 }
 
@@ -262,7 +320,7 @@ export default {
   flex: 0 0 auto;
   flex-wrap: nowrap;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: 20px;
   min-width: 0;
 
@@ -271,14 +329,6 @@ export default {
     margin: 0;
     border-radius: var(--list-corner-radius, 4px);
     white-space: nowrap;
-  }
-
-  .el-button.is-link {
-    font-size: 13px;
-    line-height: 1.5;
-  }
-
-  .el-button--primary {
     height: 30px;
     min-height: 30px;
     padding: 8px 12px;
@@ -287,7 +337,29 @@ export default {
   }
 }
 
+@container settings-card (max-width: 740px) {
+  .settings-form-card--sectioned :deep(> .settings-card__body),
+  .settings-form-card--sectioned :deep(> .settings-card__footer) {
+    --settings-section-field-indent: 24px;
+  }
+}
+
+@container settings-card (max-width: 560px) {
+  .settings-form-card--sectioned :deep(> .settings-card__body),
+  .settings-form-card--sectioned :deep(> .settings-card__footer) {
+    --settings-section-field-indent: 0px;
+  }
+
+  .settings-form-card :deep(> .settings-card__footer) {
+    --settings-footer-content-inset: 20px;
+  }
+}
+
 @container settings-card (max-width: 350px) {
+  .settings-form-card :deep(> .settings-card__footer) {
+    --settings-footer-content-inset: 16px;
+  }
+
   .settings-form-card__actions {
     gap: 12px;
   }
@@ -296,6 +368,7 @@ export default {
 @media (prefers-reduced-motion: reduce) {
   .settings-form-card.settings-card,
   .settings-form-card :deep(> .settings-card__footer),
+  .settings-form-card :deep(> .settings-card__footer::after),
   .settings-form-card__notice {
     transition: none;
   }

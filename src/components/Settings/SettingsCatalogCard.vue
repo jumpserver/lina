@@ -1,0 +1,308 @@
+<template>
+  <SettingsCard
+    class="settings-catalog-card settings-data-form"
+    :class="{
+      'settings-data-form--pointer': pointerInteraction,
+      'settings-catalog-card--clickable': clickable,
+      'settings-catalog-card--selected': selected,
+      'settings-catalog-card--disabled': disabled
+    }"
+    :role="clickable ? 'button' : undefined"
+    :tabindex="clickable ? (disabled ? -1 : 0) : undefined"
+    :aria-label="clickable ? title : undefined"
+    :aria-disabled="clickable ? disabled : undefined"
+    :aria-current="selected ? 'true' : undefined"
+    @click="activateCard"
+    @keydown="handleKeydown"
+  >
+    <span v-if="$slots.icon" class="settings-catalog-card__icon" aria-hidden="true">
+      <slot name="icon" />
+    </span>
+    <div class="settings-catalog-card__content">
+      <div class="settings-catalog-card__heading">
+        <component :is="`h${headingLevel}`" class="settings-catalog-card__heading-text">
+          <span v-if="clickable" class="settings-catalog-card__title">{{ title }}</span>
+          <button
+            v-else
+            type="button"
+            class="settings-catalog-card__title"
+            :disabled="disabled"
+            @click="manage"
+          >
+            {{ title }}
+          </button>
+        </component>
+        <span
+          v-if="statusLabel"
+          class="settings-catalog-card__status"
+          :class="{ 'settings-catalog-card__status--primary': statusTone === 'primary' }"
+        >
+          {{ statusLabel }}
+        </span>
+      </div>
+      <p v-if="description" class="settings-catalog-card__description">{{ description }}</p>
+      <div
+        v-if="categoryLabel || (!clickable && actionLabel)"
+        class="settings-catalog-card__footer"
+      >
+        <span v-if="categoryLabel" class="settings-catalog-card__category">{{
+          categoryLabel
+        }}</span>
+        <el-button
+          v-if="!clickable && actionLabel"
+          class="settings-catalog-card__action"
+          :disabled="disabled"
+          :aria-label="`${actionLabel}: ${title}`"
+          @click="manage"
+        >
+          {{ actionLabel }}
+        </el-button>
+      </div>
+    </div>
+  </SettingsCard>
+</template>
+
+<script>
+import SettingsCard from './SettingsCard.vue'
+import inputModality from './inputModality'
+import './controlStyles.scss'
+
+export default {
+  name: 'SettingsCatalogCard',
+  components: { SettingsCard },
+  mixins: [inputModality],
+  props: {
+    title: { type: String, required: true },
+    description: { type: String, default: '' },
+    categoryLabel: { type: String, default: '' },
+    statusLabel: { type: String, default: '' },
+    statusTone: {
+      type: String,
+      default: 'neutral',
+      validator: (value) => ['neutral', 'primary'].includes(value)
+    },
+    actionLabel: { type: String, default: '' },
+    clickable: Boolean,
+    selected: Boolean,
+    headingLevel: {
+      type: [Number, String],
+      default: 4,
+      validator: (value) => [4, 5, 6].includes(Number(value))
+    },
+    disabled: Boolean
+  },
+  emits: ['manage'],
+  methods: {
+    activateCard(event) {
+      if (this.clickable && !event?.defaultPrevented) this.manage()
+    },
+    handleKeydown(event) {
+      if (
+        !this.clickable ||
+        event.target !== event.currentTarget ||
+        !['Enter', ' '].includes(event.key)
+      ) {
+        return
+      }
+      event.preventDefault()
+      if (!event.repeat) this.manage()
+    },
+    manage() {
+      if (!this.disabled) this.$emit('manage')
+    }
+  }
+}
+</script>
+
+<style lang="scss" scoped>
+.settings-catalog-card {
+  --settings-control-background: var(--el-fill-color-light);
+  --settings-control-hover-background: var(--el-fill-color);
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  width: 100%;
+  max-width: 360px;
+  min-height: 140px;
+  height: var(--settings-catalog-card-height, auto);
+  min-width: 0;
+  box-shadow: none;
+  transition:
+    border-color 160ms ease-out,
+    box-shadow 160ms ease-out;
+
+  :deep(> .settings-card__body) {
+    flex: 1;
+    flex-direction: row;
+    gap: 12px;
+    padding: 17px 18px 14px;
+  }
+}
+
+.settings-catalog-card--clickable {
+  cursor: pointer;
+
+  &:not(.settings-catalog-card--disabled):hover {
+    border-color: var(--el-color-primary);
+    box-shadow: 0 3px 10px rgb(0 0 0 / 8%);
+  }
+
+  &:not(.settings-catalog-card--disabled):active {
+    box-shadow: 0 1px 4px rgb(0 0 0 / 8%);
+    transition-duration: 0s;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--el-color-primary);
+    outline-offset: 2px;
+  }
+
+  &.settings-data-form--pointer:focus {
+    outline: none;
+  }
+
+  &.settings-catalog-card--disabled {
+    cursor: not-allowed;
+  }
+}
+
+.settings-catalog-card--selected:not(.settings-catalog-card--disabled) {
+  border-color: var(--el-color-primary);
+}
+
+.settings-catalog-card__content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.settings-catalog-card__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 9px;
+  min-width: 0;
+
+  .settings-catalog-card__heading-text {
+    flex: 1 1 100px;
+    min-width: 0;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+}
+
+.settings-catalog-card__icon {
+  display: inline-flex;
+  flex: 0 0 16px;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 22px;
+  color: var(--el-text-color-secondary);
+  font-size: 16px;
+
+  :deep(svg) {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.settings-catalog-card__title {
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--list-corner-radius, 4px);
+  color: var(--color-text-primary);
+  background: transparent;
+  font: inherit;
+  font-weight: 500;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+button.settings-catalog-card__title {
+  cursor: pointer;
+
+  &:not(:disabled):hover {
+    background-color: var(--settings-control-background);
+  }
+
+  &:not(:disabled):active {
+    background-color: var(--settings-control-hover-background);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--el-color-primary);
+    outline-offset: 3px;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+.settings-catalog-card__description {
+  margin: 0;
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.settings-catalog-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  margin-top: auto;
+}
+
+.settings-catalog-card__status,
+.settings-catalog-card__category {
+  min-width: 0;
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.settings-catalog-card__category {
+  color: var(--el-text-color-secondary);
+}
+
+.settings-catalog-card__status {
+  flex: 0 0 auto;
+  max-width: 100%;
+  margin-inline-start: auto;
+  padding: 2px 6px;
+  border-radius: var(--list-corner-radius, 4px);
+  color: var(--el-text-color-secondary);
+  background-color: var(--settings-control-background);
+}
+
+.settings-catalog-card__status--primary {
+  color: var(--el-color-primary);
+  background-color: var(--el-color-primary-light-9);
+}
+
+.el-button.settings-catalog-card__action {
+  --el-button-bg-color: var(--settings-control-background);
+  --el-button-text-color: var(--el-text-color-regular);
+  flex: 0 0 auto;
+  height: 28px;
+  max-width: 100%;
+  margin: 0 0 0 auto;
+  padding: 6px 10px;
+  border-radius: var(--list-corner-radius, 4px);
+  font-size: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-catalog-card {
+    transition: none;
+  }
+}
+</style>

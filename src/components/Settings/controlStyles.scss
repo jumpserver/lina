@@ -3,6 +3,25 @@
 .settings-data-form,
 .el-dialog.dialog.settings-dialog,
 .settings-color-picker-panel {
+  // Settings controls share the same radius, including controls rendered
+  // directly in a dialog/drawer rather than inside an el-form-item.
+  .el-button:not(.is-circle):not(.is-round),
+  .el-input__wrapper,
+  .el-select__wrapper,
+  .el-textarea__inner {
+    border-radius: var(--list-corner-radius, 4px);
+  }
+
+  .el-input-group--append > .el-input__wrapper {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  .el-input-group--prepend > .el-input__wrapper {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+
   .el-input,
   .el-textarea {
     --el-border-color-hover: var(--el-border-color);
@@ -12,6 +31,37 @@
   .el-select {
     --el-border-color-hover: var(--el-border-color);
     --el-select-border-color-hover: var(--el-border-color);
+  }
+
+  .settings-dialog-link {
+    padding: 0;
+    border: 0;
+    color: var(--color-link, var(--el-color-primary));
+    background: transparent;
+    font: inherit;
+    font-size: 12px;
+    line-height: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+    cursor: pointer;
+
+    &.settings-dialog-link--danger {
+      color: var(--el-color-danger);
+    }
+
+    &:hover,
+    &:active {
+      border: 0;
+      background: transparent;
+      text-decoration-thickness: 1px;
+    }
+
+    &:disabled,
+    &[aria-disabled='true'] {
+      color: var(--el-disabled-text-color);
+      cursor: not-allowed;
+    }
   }
 
   .el-button {
@@ -56,10 +106,13 @@
   // including semantic buttons, without changing its text/border or focus state.
   // Native :active removes the layer on release, even when the menu stays open.
   .el-button:not(.is-disabled):not(.is-loading):not(.settings-password-input__clear):not(
-      .settings-reset-action
+      .settings-reset-action.is-link
     ):active,
   .el-select__wrapper:not(.is-disabled):active {
-    background-image: linear-gradient(rgb(0 0 0 / 6%), rgb(0 0 0 / 6%));
+    background-image: var(
+      --settings-control-active-overlay,
+      linear-gradient(rgb(0 0 0 / 6%), rgb(0 0 0 / 6%))
+    );
     transition-duration: 0s;
   }
 }
