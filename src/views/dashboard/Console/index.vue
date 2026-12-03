@@ -22,6 +22,12 @@ export default {
     Page403,
     ConsoleReport
   },
+  beforeRouteLeave(_to, from) {
+    const org = this.$store.getters.currentOrg
+    if (org && (!org.autoEnter || !from.meta.orgIdBeforeLeave)) {
+      from.meta.orgIdBeforeLeave = org.id
+    }
+  },
   data() {
     return {}
   }
