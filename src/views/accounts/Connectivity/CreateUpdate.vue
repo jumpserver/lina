@@ -34,7 +34,7 @@ export default {
           [this.$t('Basic'), ['name', 'test_accounts']],
           [this.$t('ConnectivityTargets'), ['assets', 'nodes', 'account_match_mode', 'accounts']],
           [this.$t('Periodic'), ['is_periodic', 'interval', 'crontab']],
-          [this.$t('Other'), ['is_active', 'comment']]
+          [this.$t('Other'), ['is_active', 'recipients', 'comment']]
         ],
         fieldsMeta: {
           ...periodicMeta,
@@ -81,7 +81,17 @@ export default {
               resourceName: this.$t('Nodes')
             }
           },
-          ...getAccountMatchFields('verify-account')
+          ...getAccountMatchFields('verify-account'),
+          recipients: {
+            type: 'resourceSelect',
+            component: ResourceSelect,
+            helpText: this.$t('OnlyMailSend'),
+            el: {
+              value: [],
+              url: '/api/v1/users/users/?fields_size=mini',
+              resourceName: this.$t('Users')
+            }
+          }
         },
         createSuccessNextRoute: nextRoute,
         updateSuccessNextRoute: nextRoute,

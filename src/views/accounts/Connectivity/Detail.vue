@@ -107,6 +107,10 @@ export default {
         'last_execution_date',
         'executed_amount',
         'is_active',
+        {
+          key: this.$t('Recipient'),
+          value: this.task.recipients?.map((user) => user.name).join(', ') || '-'
+        },
         'date_created',
         'date_updated',
         'comment'
