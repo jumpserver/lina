@@ -45,6 +45,15 @@ export function getDayEnd(now) {
   return date
 }
 
+// Local calendar range for a single day `daysAgo` before `now` (0 = today, 1 = yesterday).
+export function getCalendarDayRange(daysAgo = 0, now) {
+  const base = now != null ? new Date(now) : new Date()
+  const start = new Date(base)
+  start.setDate(start.getDate() - daysAgo)
+  start.setHours(0, 0, 0, 0)
+  return [start, getDayEnd(start)]
+}
+
 // Local calendar range from `days` ago at 00:00:00.000 through today at 23:59:59.999.
 export function getRecentDateRange(days, now) {
   const base = now != null ? new Date(now) : new Date()

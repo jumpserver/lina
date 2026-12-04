@@ -18,6 +18,8 @@
 </template>
 
 <script>
+import { getCalendarDayRange } from '@/utils/common/time'
+
 export default {
   name: 'DatetimeRangePicker',
   components: {},
@@ -70,7 +72,8 @@ export default {
         ]
       },
       shortcuts: [
-        { text: this.$t('DateLast24Hours'), value: () => this.rangeOfDays(1) },
+        { text: this.$t('Today'), value: () => getCalendarDayRange(0) },
+        { text: this.$t('Yesterday'), value: () => getCalendarDayRange(1) },
         { text: this.$t('DateLastWeek'), value: () => this.rangeOfDays(7) },
         { text: this.$t('DateLastMonth'), value: () => this.rangeOfDays(30) },
         { text: this.$t('DateLast3Months'), value: () => this.rangeOfDays(90) },
