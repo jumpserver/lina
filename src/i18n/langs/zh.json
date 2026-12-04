@@ -4687,5 +4687,16 @@
     "Event": "事件",
     "DeliveryChannels": "接收方式",
     "SaveRecipientsPrompt": "是否保存对接收人列表的更改？"
-  }
+  },
+  "ChangeSecretMatchMode": "匹配方式",
+  "ChangeSecretMatchExact": "指定账号",
+  "ChangeSecretMatchInclude": "正则匹配",
+  "ChangeSecretMatchExclude": "正则排除",
+  "ChangeSecretMatchHint": "每输入一条正则按回车添加，命中任意一条即匹配。默认区分大小写，例如 ^app_ 匹配以 app_ 开头的账号。不支持环视和反向引用。",
+  "ChangeSecretMatchWarning": "所选资产和节点中，未被排除且符合条件的账号都将参与任务。",
+  "ChangeSecretMatchPreview": "预览账号",
+  "ChangeSecretMatchSummary": "共匹配 {assets} 个资产上的 {accounts} 个候选账号。执行时会重新检查匹配条件。",
+  "ChangeSecretMatchStar": "星号 * 不能单独使用。要匹配所有用户名，请输入 .*",
+  "ChangeSecretMatchLimited": "当前服务仅返回前 {count} 个账号，重启更新后的后端服务即可查看全部匹配账号。",
+  "PushMatchExisting": "正则和排除模式只推送已有账号，不会创建新账号。"
 }

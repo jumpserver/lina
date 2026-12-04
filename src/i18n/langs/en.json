@@ -4687,5 +4687,16 @@
     "Event": "Event",
     "DeliveryChannels": "Delivery channels",
     "SaveRecipientsPrompt": "Save changes to the recipient list?"
-  }
+  },
+  "ChangeSecretMatchMode": "Account matching",
+  "ChangeSecretMatchExact": "Specified accounts",
+  "ChangeSecretMatchInclude": "Match regex",
+  "ChangeSecretMatchExclude": "Exclude regex matches",
+  "ChangeSecretMatchHint": "Press Enter after each regex. A username matches if any pattern matches. Matching is case-sensitive, e.g. ^app_ for names starting with app_. Lookaround and backreferences are unsupported.",
+  "ChangeSecretMatchWarning": "All other eligible accounts on the selected assets and nodes will be included.",
+  "ChangeSecretMatchPreview": "Preview accounts",
+  "ChangeSecretMatchSummary": "Matched {accounts} candidate accounts on {assets} assets. Eligibility is checked again at execution.",
+  "ChangeSecretMatchStar": "A standalone * is invalid. Use .* to match all usernames.",
+  "ChangeSecretMatchLimited": "The server returned only the first {count} accounts. Restart the updated backend to preview all matches.",
+  "PushMatchExisting": "Regex and exclusion rules only push existing accounts. They do not create missing accounts."
 }
