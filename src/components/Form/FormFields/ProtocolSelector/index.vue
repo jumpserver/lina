@@ -279,6 +279,17 @@ export default {
           this.currentProtocol.port = 5985
         }
       }
+      if (this.currentProtocol.name === 'ldap') {
+        // StartTLS runs on the plain LDAP port and LDAPS on its own; follow the
+        // security mode while the port is still the other mode's default.
+        const security = this.currentProtocol.setting?.security
+        const port = Number(this.currentProtocol.port)
+        if (security === 'starttls' && port === 636) {
+          this.currentProtocol.port = 389
+        } else if (security === 'ldaps' && port === 389) {
+          this.currentProtocol.port = 636
+        }
+      }
     },
     handleDelete(index) {
       this.items = this.items.filter((value, i) => i !== index)
