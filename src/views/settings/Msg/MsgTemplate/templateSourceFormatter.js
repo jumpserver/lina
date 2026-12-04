@@ -1,3 +1,8 @@
+import {
+  formatBodySource,
+  loadFormatter
+} from '../../../../components/Settings/bodyEditor/formatSource.js'
+
 const templateTokens =
   /<!--[^]*?-->|{%\s*verbatim(?:\s+\w+)?\s*%}[\s\S]*?{%\s*endverbatim(?:\s+\w+)?\s*%}|{{[\s\S]*?}}|{%[\s\S]*?%}|{#[\s\S]*?#}/g
 const openingTag = /<([a-z][\w:-]*)(\s(?:[^"'<>]|"[^"]*"|'[^']*')*?)?(\/?)>/gi
@@ -37,22 +42,6 @@ const optionalEndTags = new Set([
   'td',
   'th'
 ])
-let formatterPromise
-
-function loadFormatter() {
-  if (!formatterPromise) {
-    formatterPromise = Promise.all([
-      import('prettier/standalone'),
-      import('prettier/plugins/html'),
-      import('prettier/plugins/markdown')
-    ]).catch((error) => {
-      formatterPromise = null
-      throw error
-    })
-  }
-  return formatterPromise
-}
-
 function transform(source, expression, replacer) {
   const replacements = []
   let difference = 0
@@ -227,20 +216,10 @@ export async function validateTemplateSource(source, format = 'html') {
 
 export async function formatTemplateSource(source, format = 'html') {
   const protectedSource = prepare(source, format)
-  const [prettier, htmlPlugin, markdownPlugin] = await loadFormatter()
+  const [, htmlPlugin, markdownPlugin] = await loadFormatter()
   validatePrepared(source, format, protectedSource, htmlPlugin, markdownPlugin)
   try {
-    const formatted = await prettier.format(protectedSource.text, {
-      parser: format,
-      plugins: [htmlPlugin, markdownPlugin],
-      tabWidth: 2,
-      useTabs: false,
-      htmlWhitespaceSensitivity: 'css',
-      bracketSameLine: true,
-      proseWrap: 'preserve',
-      embeddedLanguageFormatting: 'off',
-      endOfLine: 'auto'
-    })
+    const formatted = await formatBodySource(protectedSource.text, format)
     return protectedSource.restore(formatted)
   } catch (error) {
     if (error.code === 'TEMPLATE_SOURCE_INVALID') throw error

@@ -4689,5 +4689,15 @@
     "SaveRecipientsPrompt": "Save changes to the recipient list?"
   },
   "SiteInfo": "Site information",
-  "UseCurrentSite": "Use current site URL"
+  "UseCurrentSite": "Use current site URL",
+  "AnnouncementSettings": {
+    "Content": "Announcement content",
+    "Schedule": "Display period",
+    "Enable": "Enable announcement",
+    "Notice": "During the display period, an enabled announcement opens in a dialog the first time a user visits the Console, Workbench, Audits, or PAM dashboard.",
+    "Title": "Announcement",
+    "NoticeDetails": "After users confirm the announcement, it stays at the top of the dashboard as a banner. Dismissing the banner hides that version in the current browser. Saving changes to the subject, body, View more URL, or display period publishes a new version. During the display period, users who confirmed or dismissed the previous version see the updated dialog when they refresh one of these dashboards or return to JumpServer and open it.",
+    "ViewFull": "View full announcement",
+    "SubjectTitle": "{subject} ({type})"
+  }
 }

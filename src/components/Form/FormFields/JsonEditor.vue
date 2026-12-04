@@ -26,6 +26,7 @@
       :extensions="extensions"
       :style="settingsStyle ? undefined : { minHeight: '240px' }"
       class="editor"
+      @ready="observeSettingsGutter"
       @blur="handleBlur"
     />
   </div>
@@ -38,6 +39,7 @@ import { StreamLanguage } from '@codemirror/language'
 import { json } from '@codemirror/legacy-modes/mode/javascript'
 import { markRaw } from 'vue'
 import _isEqual from 'lodash/isEqual'
+import { observeGutterWidth } from '@/components/Settings/bodyEditor/gutterWidth'
 
 function stringifyValue(value) {
   if (typeof value === 'string') {
@@ -129,11 +131,16 @@ export default {
     }
   },
   beforeUnmount() {
+    this.gutterObserver?.disconnect()
     if (this.emitTimer) {
       clearTimeout(this.emitTimer)
     }
   },
   methods: {
+    observeSettingsGutter({ view }) {
+      this.gutterObserver?.disconnect()
+      if (this.settingsStyle) this.gutterObserver = observeGutterWidth(view, this.$el)
+    },
     parseEditorValue() {
       if (!this.editorValue.trim()) {
         return {}

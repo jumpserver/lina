@@ -78,7 +78,9 @@ export default {
 }
 
 .sql-query-tip__close {
+  align-self: flex-start;
   flex: 0 0 auto;
+  margin-top: 3px;
   font-size: 14px;
   color: #909399;
   cursor: pointer;

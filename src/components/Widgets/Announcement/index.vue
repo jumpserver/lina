@@ -1,27 +1,18 @@
 <template>
   <div class="announcement-root">
     <el-dialog
-      v-if="enabled && showModal"
+      v-if="enabled"
       v-model="dialogVisible"
-      :title="title"
-      :close-on-click-modal="false"
-      :close-on-press-escape="false"
+      :close-on-click-modal="modalConfirmed"
+      :close-on-press-escape="modalConfirmed"
       :show-close="false"
-      width="35%"
       class="announcement-dialog"
       center
     >
-      <div class="announcement-content">
-        <div class="content-wrapper">
-          <MarkDown :value="announcement.content" class="markdown" />
-        </div>
-        <div v-if="announcement.link" class="link-section">
-          <el-link :href="announcement.link" class="link-more" target="_blank" type="info">
-            {{ $t('ViewMore') }}
-          </el-link>
-          <i class="fa fa-external-link icon" />
-        </div>
-      </div>
+      <template #header="{ titleId, titleClass }">
+        <AnnouncementTitle :id="titleId" :class="titleClass" :subject="announcement.subject" />
+      </template>
+      <AnnouncementContent :content="announcement.content" :link="announcement.link" />
 
       <template #footer>
         <div class="dialog-footer">
@@ -32,32 +23,44 @@
       </template>
     </el-dialog>
 
-    <el-alert
-      v-if="enabled && showAlert"
-      :center="false"
-      :title="title"
-      class="announcement"
-      type="info"
-      @close="onAlertClose"
-    >
-      <MarkDown :value="announcement.content" class="markdown" />
-      <span v-if="announcement.link">
-        <el-link :href="announcement.link" class="link-more" target="_blank" type="info">
-          {{ $t('ViewMore') }}
-        </el-link>
-        <i class="fa fa-external-link icon" />
-      </span>
+    <el-alert v-if="enabled && showAlert" :closable="false" class="announcement" type="info">
+      <template #title>
+        <AnnouncementTitle :subject="announcement.subject" />
+        <button
+          type="button"
+          class="announcement-close el-alert__close-btn"
+          :aria-label="$t('Close')"
+          @click="onAlertClose"
+        >
+          <el-icon :size="14" aria-hidden="true"><Close /></el-icon>
+        </button>
+      </template>
+      <AnnouncementContent :content="announcement.content" :link="announcement.link" compact>
+        <template #actions>
+          <button
+            type="button"
+            class="announcement-full"
+            aria-haspopup="dialog"
+            @click="dialogVisible = true"
+          >
+            <i class="fa-regular fa-window-restore" aria-hidden="true" />
+            <span>{{ $t('AnnouncementSettings.ViewFull') }}</span>
+          </button>
+        </template>
+      </AnnouncementContent>
     </el-alert>
   </div>
 </template>
 
 <script>
-import MarkDown from '@/components/Widgets/MarkDown'
 import { mapGetters } from 'vuex'
+import { Close } from '@element-plus/icons-vue'
+import AnnouncementContent from './AnnouncementContent.vue'
+import AnnouncementTitle from './AnnouncementTitle.vue'
 
 export default {
   name: 'Announcement',
-  components: { MarkDown },
+  components: { AnnouncementContent, AnnouncementTitle, Close },
   data() {
     return {
       viewedKey: 'AnnouncementViewed',
@@ -86,9 +89,6 @@ export default {
         (this.announcement.content || this.announcement.subject) &&
         this.isDateValid
       )
-    },
-    title() {
-      return this.$t('Announcement') + ': ' + this.announcement.subject
     },
     isDateValid() {
       if (this.announcement.date_start === undefined || this.announcement.date_end === undefined) {
@@ -132,9 +132,10 @@ export default {
       }
     },
     onModalConfirm() {
+      this.dialogVisible = false
+      if (this.modalConfirmed) return
       localStorage.setItem(this.modalConfirmedKey, this.announcement.id)
       this.modalConfirmed = true
-      this.dialogVisible = false
 
       this.$emit('announcement-modal-confirmed', {
         id: this.announcement.id,
@@ -168,140 +169,95 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+@use './surface' as announcement;
+
 .announcement-root {
   display: contents;
 }
 
-.announcement-dialog :deep(.el-dialog) {
-  border-radius: 5px;
+:global(.el-dialog.announcement-dialog) {
+  box-sizing: border-box;
+  width: announcement.$width;
+  border: 1px solid var(--el-border-color-light);
+  --el-dialog-padding-primary: 0px;
+  --el-dialog-border-radius: 12px;
 }
 
-.announcement-dialog :deep(.el-dialog__wrapper) {
-  backdrop-filter: blur(4px);
-}
-
-@media (max-width: 768px) {
-  .announcement-dialog :deep(.el-dialog) {
-    width: 95% !important;
-    margin: 0 auto;
-  }
-
-  .announcement-content {
-    padding: 20px 25px 15px;
-
-    .content-wrapper {
-      padding: 15px;
-    }
-  }
-
-  .dialog-footer {
-    .el-button {
-      padding: 10px;
-      font-size: 14px;
-    }
-  }
-}
-
-.announcement-dialog :deep(.el-dialog__header) {
-  border-radius: 8px 8px 0 0;
-  padding: 10px 20px 10px 20px;
-
-  .el-dialog__title {
-    color: black;
-  }
-}
-
-.announcement-dialog :deep(.el-dialog__body) {
+:global(.announcement-dialog.el-dialog .el-dialog__header),
+:global(.announcement-dialog.el-dialog .el-dialog__body) {
   padding: 0;
-}
-
-.announcement-content {
-  padding: 25px 30px 20px;
-
-  .link-section {
-    margin-top: 20px;
-    padding-top: 15px;
-    border-top: 1px solid #e4e7ed;
-    text-align: center;
-  }
 }
 
 .dialog-footer {
   display: flex;
   justify-content: flex-end;
   align-items: center;
-
-  .el-button {
-    padding: 10px 20px;
-    font-size: 14px;
-  }
+  padding: 0 16px 16px;
 }
 
-.announcement :deep(.el-alert__content) {
-  width: 100%;
+.announcement.el-alert {
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: stretch;
+  max-height: 300px;
+  padding: 12px 16px;
+  border-radius: 8px;
 }
 
-.icon {
-  vertical-align: text-bottom;
-  color: var(--color-info) !important;
-  margin-left: 5px;
+.announcement :deep(.el-alert__content),
+.announcement :deep(.el-alert__description) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 
-.markdown {
-  background-color: transparent !important;
-  font-size: 14px;
-  line-height: 1.8;
-  color: #2c3e50;
+.announcement :deep(.el-alert__title) {
+  flex: none;
+  padding-inline-end: 24px;
+}
 
-  .link-more {
-    font-size: 13px;
-    color: var(--color-primary) !important;
-    text-decoration: none;
-    padding: 4px 8px;
-    border-radius: 4px;
-    background: var(--el-color-primary-light-9);
-    transition: all 0.3s;
+.announcement .announcement-title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
 
-    &:hover {
-      background: var(--color-primary);
-      color: white !important;
-    }
-  }
+.announcement .announcement-close {
+  position: absolute;
+  inset: 6px 8px auto auto;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  transform: none;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--el-text-color-secondary);
+  cursor: pointer;
+}
 
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
-    margin: 0 0 15px 0;
-    color: #303133;
-    font-weight: 600;
-    line-height: 1.4;
-  }
+.announcement-close:hover {
+  color: var(--el-text-color-primary);
+}
 
-  h1 {
-    font-size: 20px;
-  }
+.announcement-full {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-link);
+  font: inherit;
+  cursor: pointer;
+}
 
-  h2 {
-    font-size: 18px;
-  }
-
-  h3 {
-    font-size: 16px;
-  }
-
-  h4,
-  h5,
-  h6 {
-    font-size: 14px;
-  }
-
-  p {
-    margin-bottom: 16px;
-    line-height: 1.8;
-    color: #4b5563;
-  }
+.announcement-full:hover > span {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 </style>

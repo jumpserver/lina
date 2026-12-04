@@ -4689,5 +4689,15 @@
     "SaveRecipientsPrompt": "是否保存对接收人列表的更改？"
   },
   "SiteInfo": "站点信息",
-  "UseCurrentSite": "填入当前站点"
+  "UseCurrentSite": "填入当前站点",
+  "AnnouncementSettings": {
+    "Content": "公告内容",
+    "Schedule": "展示时间",
+    "Enable": "启用公告",
+    "Notice": "公告启用后，用户在展示时间内首次进入控制台、工作台、审计台或特权账号首页时，会看到公告弹窗。",
+    "Title": "公告设置",
+    "NoticeDetails": "确认后，公告保留在首页顶部。关闭顶部提示后，当前浏览器不再显示这条公告。修改主题、正文、查看更多 URL 或展示时间并保存后，即使用户之前已确认或关闭旧公告，在展示时间内刷新上述首页，或重新进入系统并访问这些首页时，也会看到更新后的公告弹窗。",
+    "ViewFull": "查看完整信息",
+    "SubjectTitle": "{subject}（{type}）"
+  }
 }

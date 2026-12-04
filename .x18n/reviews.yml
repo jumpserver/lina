@@ -338,6 +338,22 @@ sources:
     fr: 160ce0ba9c43ea
     pt_br: 160ce0ba9c43ea
     vi: 160ce0ba9c43ea
+  AnnouncementSettings.Content:
+    zh: 1c5f24003e41c5
+  AnnouncementSettings.Enable:
+    zh: 63b6709cf70e3
+  AnnouncementSettings.Notice:
+    zh: eedb42fe5320d
+  AnnouncementSettings.NoticeDetails:
+    zh: 11aac05366e76c
+  AnnouncementSettings.Schedule:
+    zh: 6d1baf38c2b89
+  AnnouncementSettings.SubjectTitle:
+    zh: 9f4de739ab355
+  AnnouncementSettings.Title:
+    zh: 11811dd04d3e20
+  AnnouncementSettings.ViewFull:
+    zh: ed8e860e5d6b4
   AppAuditActor:
     fr: 1bd0d0f18401d7
     pt_br: 1bd0d0f18401d7

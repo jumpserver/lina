@@ -39,6 +39,7 @@
 | 设置弹窗的统一圆角、轻阴影、标题、宽度、视口高度限制及固定头尾 | `SettingsDialog.vue` |
 | 设置页右侧抽屉、响应式宽度、共享按钮与焦点行为 | `SettingsDrawer.vue` |
 | 抽屉内操作栏：内容末尾的按钮与未提交高亮／抖动 | `SettingsDrawerActions.vue` |
+| 公告与通知模板共用的正文编辑器、视图切换和可调高度预览 | `SettingsBodyEditor.vue`、`SettingsEditorViewMode.vue`、`SettingsResizablePreview.vue` |
 | 通知模板 HTML／Markdown 编辑、模式切换、预览与变量说明 | `views/settings/Msg/MsgTemplate/TemplateEditorDrawer.vue`、`TemplateBodyEditor.vue`、`TemplatePreview.vue`、`TemplateVariables.vue` |
 | 通用动态列表、选择、搜索、行操作和批量操作 | `SettingsList.vue` |
 | 列表弹窗统一入口：标题、底部总数、提示、工具栏、表格与响应式外观 | `SettingsListDialog.vue` |
@@ -125,7 +126,11 @@
 
 外观对齐创建角色等已有创建抽屉：抽屉主体使用 `rgb(243,243,243)` 灰底，默认内容插槽由通用 `IBox` 包裹成白色内容区域，不重复实现一套白卡片。标题为 16px，头部最小高度 56px，上下 15px、左右 20px 留白；主体和白色内容使用共享 20px 间距，窄屏左右及内容内距缩为 12px。保留抽屉主体滚动和自适应宽度。
 
-抽屉内按正文编辑、预览的顺序上下排列，默认同时展示。顶部依次提供“编辑与预览／仅编辑／仅预览”三种模式，使用 `v-show` 保留编辑器实例；切换后调用 `refresh()` 重新测量，不清除草稿、光标和撤销历史。只显示一个区域时不自动加高，保留原本或用户手动调整的高度。已选模式的文字使用主题色，hover／按住时背景保持当前选中样式。
+通知模板抽屉与公告表单使用 `SettingsEditorViewMode` 切换视图，`v-model` 取值为 `both`、`edit` 或 `preview`。两处默认同时展示编辑与预览，各种屏宽都按编辑在上、预览在下排列。切换时用 `v-show` 保留编辑器实例，再调用 `refresh()` 更新尺寸，保留草稿、选区、撤销历史和用户调整的高度。
+
+公告使用 `SettingsBodyEditor` 的 Markdown 模式，通过 `input` 获取源码。公告预览与用户看到的公告共用展示组件，预览读取草稿中的主题、正文和更多信息链接。公告正文启用 `breaks`，单次回车显示为换行，空行分段。通知模板通过 `TemplateBodyEditor` 接入同一个编辑器，并提供模板专用的格式化规则。
+
+正文校验提示紧挨当前视图中的文本框。编辑器可见时，通过 `validationError` 在编辑框下方展示；仅预览时在预览框下方展示同一条提示，切换模式会同步更新提示位置。
 
 正文使用 `TemplateBodyEditor`，接入稳定的 CodeMirror 6 HTML／Markdown 语言扩展。HTML 支持语法高亮、标签与属性补全、自动闭标签；两种模式共用紧凑的圆角格式工具栏，针对当前选区写入各自格式的标题、强调、列表、链接和代码；HTML 还提供段落 P 操作，避免重复嵌套段落。两种模式的文字选区均使用清晰的半透明主题色。`value`／`input` 始终为原始源码，`htmlChange` 为该格式对应的 HTML；扩展与 EditorView 使用 `markRaw`，声明事件防止原生 input 冒泡污染草稿。
 
