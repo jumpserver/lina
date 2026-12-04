@@ -211,11 +211,9 @@ fields: [
 
 ## 普通卡片配置页接入
 
-`settings/index.vue` 通过 `PAGE_CONTENT_CENTERED_DEFAULT` 提供 `true`；`Page`／`TabPage` 共用 `layout/components/pageContentLayout.js`，`contentCentered` 未指定时继承该默认值，其他视图默认 `false`。页面显式值覆盖继承值，单个 `submenu` 项还可覆盖 TabPage；设置内新增配置页无需等待卡片改造或逐页显式开启居中。
+系统设置的配置页和列表页默认使用整个内容区，只保留标准页面内边距。`settings/index.vue` 将 `PAGE_CONTENT_CENTERED_DEFAULT` 设为 `false`，普通 `Page`、`TabPage` 和新增页签都继承这个默认值。
 
-居中仅调整内容区域的整体宽度和留白，上限 1360px，窄屏沿用正常页面边距；卡片内部样式及保存策略不变。`SettingsForm` 仍只负责卡片、字段及保存，抽屉运行环境强制关闭居中；通用 list/create/detail 页面显式保留 `false`。不要以全局 CSS 或路由前缀推断扩散到其他视图。
-
-系统设置内列表页及混合页面中的列表 Tab 显式设置 `contentCentered: false`，使用铺满布局并保留正常页面边距，系统角色、组织角色列表同样如此。安全设置在父级 `TabPage` 设置 `:content-centered="false"`，所有页签共享完整内容宽度。使用同样卡片布局的新页签可在自己的 `submenu` 项设置 `contentCentered: false`。使用 FormPanel 的纯表单页显式关闭外层居中，由 Panel 管理内部表单宽度与对齐。通知设置的 Email 和 MsgTemplate 两个 Tab 都显式设置 false，使顶部可关闭提示铺满可用内容区；邮件表单靠左限宽，通知模版目录取消外层白色底板，靠左并按完整可用宽度自动排列卡片，取消额外内边距，与顶部提示信息的左边缘对齐。列表组件及创建／更新抽屉内部布局保持原样。
+卡片按可用空间排列，纯表单的字段宽度和对齐由 `SettingsFormPanel` 管理。顶部提示使用页面内容区的宽度。
 
 继续使用现有 `fields` 和 `fieldsMeta`，无需重写字段、校验或后端 OPTIONS 元数据。下面的字段名、i18n key 和接口分类仅为示例，接入时替换为页面实际配置，并为所有支持的语言提供译文。
 
