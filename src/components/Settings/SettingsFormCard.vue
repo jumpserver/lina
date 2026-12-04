@@ -37,6 +37,14 @@
             @click="reset"
             >{{ $t('SettingsForm.Reset') }}</el-button
           >
+          <el-button
+            v-if="showRestoreDefaults"
+            class="settings-reset-action"
+            size="small"
+            :disabled="!canSubmit || pending"
+            @click="$emit('restoreDefaults')"
+            >{{ $t('RestoreDefault') }}</el-button
+          >
         </div>
         <span v-if="showNotice" class="settings-form-card__notice" :title="noticeText">{{
           noticeText
@@ -61,9 +69,10 @@ export default {
     pending: Boolean,
     warning: Boolean,
     sectioned: Boolean,
+    showRestoreDefaults: Boolean,
     canSubmit: { type: Boolean, default: true }
   },
-  emits: ['reset', 'save'],
+  emits: ['reset', 'save', 'restoreDefaults'],
   data() {
     return { noticeWarned: false, stickyFooter: false }
   },

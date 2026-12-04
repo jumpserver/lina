@@ -5733,6 +5733,8 @@ sources:
     vi: 996c1b63201ed
     zh: 996c1b63201ed
     zh_hant: 996c1b63201ed
+  SiteInfo:
+    zh: 1ff902608f17c9
   SkipCount:
     fr: d662470b87c08
     pt_br: d662470b87c08
@@ -7096,6 +7098,8 @@ sources:
     fr: 15f56725a43891
     pt_br: 15f56725a43891
     vi: 15f56725a43891
+  UseCurrentSite:
+    zh: 1156570cf8266c
   UserActivity:
     pt_br: 17e243319d1ab9
     vi: 17e243319d1ab9

@@ -344,21 +344,23 @@ export default {
         this.scheduleAutoSave()
       }
     },
-    resetCard(id) {
+    resetCard(id, { defaults = false } = {}) {
       if (this.isSubmitting || this.pendingCardId || !this.canSubmit) return
       const group = this.fieldGroups.find((item) => item.id === id && item.formCard)
-      if (!group) return
+      if (!group || (defaults && !group.restoreDefaults)) return
+      const source = defaults ? group.restoreDefaults : this.savedValues
+      const fields = defaults ? Object.keys(source) : group.fields
       const current = this.dataForm.getFormValue()
       const values = Object.fromEntries(
-        group.fields
+        fields
           // An initially unset field can first appear in the draft after the user edits it.
-          .filter((name) => Object.hasOwn(this.savedValues, name) || Object.hasOwn(current, name))
-          .map((name) => [name, _.cloneDeep(this.savedValues[name])])
+          .filter((name) => Object.hasOwn(source, name) || Object.hasOwn(current, name))
+          .map((name) => [name, _.cloneDeep(source[name])])
       )
       this.dataForm.elForm.updateForm(values)
-      this._getElFormInstance()?.clearValidate(group.fields)
+      this._getElFormInstance()?.clearValidate(fields)
       const errors = { ...this.serverErrors }
-      group.fields.forEach((name) => delete errors[name])
+      fields.forEach((name) => delete errors[name])
       this.serverErrors = errors
     },
     async highlightFormCards() {

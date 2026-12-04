@@ -4687,5 +4687,7 @@
     "Event": "Event",
     "DeliveryChannels": "Delivery channels",
     "SaveRecipientsPrompt": "Save changes to the recipient list?"
-  }
+  },
+  "SiteInfo": "Site information",
+  "UseCurrentSite": "Use current site URL"
 }

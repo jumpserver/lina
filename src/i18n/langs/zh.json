@@ -4687,5 +4687,7 @@
     "Event": "事件",
     "DeliveryChannels": "接收方式",
     "SaveRecipientsPrompt": "是否保存对接收人列表的更改？"
-  }
+  },
+  "SiteInfo": "站点信息",
+  "UseCurrentSite": "填入当前站点"
 }

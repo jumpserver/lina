@@ -40,6 +40,7 @@
       @update:form="groupForm = $event"
       @save-card="saveCard"
       @reset-card="resetCard"
+      @restore-card-defaults="resetCard($event, { defaults: true })"
       @retry-auto-save="retryAutoSave"
     >
       <template v-for="divider in dividerDefinitions" :key="divider.field" #[`id:${divider.field}`]>
@@ -170,8 +171,14 @@ export default {
           compact = false,
           formCard = false,
           formSections = [],
+          restoreDefaultFields = [],
           disclosures = []
         } = options.get(title) || {}
+        const hasDefaults =
+          restoreDefaultFields.length > 0 &&
+          restoreDefaultFields.every(
+            (name) => group.fields.includes(name) && this.remoteMeta[name]?.default !== undefined
+          )
         return {
           ...group,
           title,
@@ -182,6 +189,11 @@ export default {
           compact,
           formCard,
           formSections,
+          restoreDefaults: hasDefaults
+            ? Object.fromEntries(
+                restoreDefaultFields.map((name) => [name, this.remoteMeta[name].default])
+              )
+            : null,
           disclosures
         }
       })
