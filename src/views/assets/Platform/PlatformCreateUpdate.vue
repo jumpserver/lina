@@ -20,6 +20,7 @@
 <script>
 import GenericCreateUpdatePage from '@/layout/components/GenericCreateUpdatePage'
 import { platformFieldsMeta, setAutomations, updateAutomationParams } from './const'
+import { getVisiblePlatformProtocols } from '../assetProtocols'
 
 export default {
   name: 'PlatformCreateUpdate',
@@ -82,6 +83,9 @@ export default {
           this.$attrs.action === 'clone' ||
           this.$context.get('action') === 'clone' ||
           Boolean(this.$context.get('clone_from'))
+        if (cloning && obj.internal) {
+          obj.protocols = getVisiblePlatformProtocols(obj.protocols, obj.internal)
+        }
         Object.assign(this.fieldsMeta.icon.el, {
           category: obj.category?.value || obj.category || this.$context.get('category') || 'host',
           platformType: obj.type?.value || obj.type || this.$context.get('type') || 'linux',
