@@ -49,6 +49,12 @@ export default {
     submit() {
       return this.$refs.form?.dataForm?.submitForm('form')
     },
+    clearFieldErrors(names) {
+      const form = this.$refs.form
+      if (!form) return
+      form.serverErrors = _.omit(form.serverErrors, names)
+      form._getElFormInstance()?.clearValidate(names)
+    },
     hasUnsavedChanges() {
       return this.$refs.form?.hasUnsavedChanges || false
     },

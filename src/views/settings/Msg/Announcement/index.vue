@@ -57,24 +57,13 @@ export default {
     ]
     const fields = sections.flatMap((section) => section.fields)
     const requiredText = {
-      required: true,
+      required: (form) => !!form.ANNOUNCEMENT_ENABLED,
       rules: [
         {
           trigger: 'blur',
           validator: (_rule, value, done) => {
-            // A fresh installation has no content. It must still be possible to turn it off.
-            const draft = this.$refs.settingsForm.getValues()
-            const writingContent =
-              draft.ANNOUNCEMENT_ENABLED ||
-              !_.isEqual(
-                _.pick(draft, announcementFields),
-                editableAnnouncement(this.savedAnnouncement)
-              )
-            done(
-              writingContent && !value?.trim()
-                ? new Error(this.$t('FieldRequiredError'))
-                : undefined
-            )
+            const enabled = this.$refs.settingsForm?.getValues().ANNOUNCEMENT_ENABLED
+            done(enabled && !value?.trim() ? new Error(this.$t('FieldRequiredError')) : undefined)
           }
         }
       ]
@@ -84,7 +73,12 @@ export default {
         type: 'checkbox',
         label: this.$t('AnnouncementSettings.Enable'),
         attrs: { class: 'settings-row--inline-checkbox', for: this.enabledId },
-        el: { id: this.enabledId }
+        el: { id: this.enabledId },
+        on: {
+          change: ([enabled]) => {
+            if (!enabled) this.$refs.settingsForm.clearFieldErrors(['SUBJECT', 'CONTENT'])
+          }
+        }
       },
       SUBJECT: {
         ...requiredText,

@@ -105,17 +105,33 @@
   :deep(.cm-activeLineGutter) {
     background: var(--el-fill-color-lighter);
   }
+  :deep(.cm-foldGutter .cm-gutterElement) {
+    display: grid;
+    // The number stays on the first visual line even when the source line wraps.
+    grid-template-rows: 1lh;
+    place-items: center;
+  }
   :deep(.cm-foldGutter .cm-gutterElement > span) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     width: 22px;
-    height: 20px;
+    height: min(20px, 100%);
     padding: 0;
-    vertical-align: top;
     border-radius: 4px;
-    font: 600 17px / 1 var(--el-font-family);
+    font-size: 0;
     color: var(--el-text-color-regular);
+  }
+  :deep(.cm-foldGutter .cm-gutterElement > span::before) {
+    content: '';
+    width: 14px;
+    height: 14px;
+    background-color: currentColor;
+    // The same centered chevron rotates in place when the line folds.
+    clip-path: polygon(10% 32%, 16% 26%, 50% 60%, 84% 26%, 90% 32%, 50% 72%);
+  }
+  :deep(.cm-foldGutter .settings-line-folded > span::before) {
+    transform: rotate(-90deg);
   }
   :deep(.cm-foldPlaceholder) {
     display: inline-block;

@@ -210,7 +210,7 @@ export default {
       return [...names].filter((name) => this.formCardFieldNames.has(name))
     },
     hasUnsavedChanges() {
-      return this.manualChangedFieldNames.length > 0 || this.incompleteCardIds.length > 0
+      return this.manualChangedFieldNames.length > 0
     }
   },
   watch: {

@@ -69,6 +69,7 @@ import { markdown, markdownLanguage } from '@codemirror/lang-markdown'
 import { createMarkdownEdit } from './bodyEditor/markdownToolbar'
 import { createHtmlEdit } from './bodyEditor/htmlToolbar'
 import { formatBodySource } from './bodyEditor/formatSource'
+import { foldMarkers } from './bodyEditor/foldMarkers'
 import { observeGutterWidth } from './bodyEditor/gutterWidth'
 
 export default {
@@ -106,9 +107,10 @@ export default {
       // CodeMirror extensions rely on identity; Vue proxies can duplicate
       // history/gutters and must never wrap the EditorView or extensions.
       languageExtensions: markRaw({
-        html: [basicSetup, htmlLanguage, EditorView.lineWrapping],
+        html: [basicSetup, foldMarkers, htmlLanguage, EditorView.lineWrapping],
         markdown: [
           basicSetup,
+          foldMarkers,
           markdown({ base: markdownLanguage, htmlTagLanguage: htmlLanguage }),
           EditorView.lineWrapping
         ]

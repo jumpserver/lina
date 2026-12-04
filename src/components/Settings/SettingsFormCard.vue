@@ -4,9 +4,8 @@
     class="settings-form-card"
     :class="{
       'settings-form-card--warning': warning,
-      'settings-form-card--reminded': needsAttention && noticeWarned,
       'settings-form-card--sectioned': sectioned,
-      'settings-form-card--sticky-footer': dirty && stickyFooter
+      'settings-form-card--sticky-footer': (dirty || incomplete) && stickyFooter
     }"
     :title="title"
     :description="description"
@@ -46,9 +45,9 @@
             >{{ $t('RestoreDefault') }}</el-button
           >
         </div>
-        <span v-if="showNotice" class="settings-form-card__notice" :title="noticeText">{{
-          noticeText
-        }}</span>
+        <span v-if="incomplete" class="settings-form-card__notice" role="status">
+          {{ $t('SettingsForm.CardIncomplete') }}
+        </span>
       </div>
     </template>
   </SettingsCard>
@@ -74,30 +73,7 @@ export default {
   },
   emits: ['reset', 'save', 'restoreDefaults'],
   data() {
-    return { noticeWarned: false, stickyFooter: false }
-  },
-  computed: {
-    showNotice() {
-      return this.incomplete && this.noticeWarned
-    },
-    needsAttention() {
-      return this.dirty || this.incomplete
-    },
-    noticeText() {
-      return this.$t('SettingsForm.CardIncomplete')
-    }
-  },
-  watch: {
-    warning: {
-      immediate: true,
-      handler(warning) {
-        if (warning && this.needsAttention) this.noticeWarned = true
-      }
-    },
-    needsAttention(needsAttention) {
-      if (!needsAttention) this.noticeWarned = false
-      else if (this.warning) this.noticeWarned = true
-    }
+    return { stickyFooter: false }
   },
   mounted() {
     this.observeFooterPosition()
@@ -178,7 +154,7 @@ export default {
       this.stickyFooter =
         !atScrollEnd &&
         bottom > top &&
-        cardRect.height > bottom - top + 1 &&
+        cardRect.top < bottom &&
         footerBottom > bottom - bottomGap + 1
     },
     stopFooterObserver() {
@@ -279,17 +255,7 @@ export default {
     0 2px 8px rgb(0 0 0 / 5%);
 }
 
-.settings-form-card.settings-form-card--reminded {
-  --settings-notice-color-delay: 600ms;
-
-  .settings-form-card__notice {
-    color: var(--el-color-danger);
-  }
-}
-
 .settings-form-card.settings-form-card--warning {
-  --settings-notice-color-delay: 0s;
-
   :deep(> .settings-card__footer) {
     background-color: #fff3f3;
     transition-duration: 0s;
@@ -297,11 +263,6 @@ export default {
 
   :deep(> .settings-card__footer::after) {
     border-color: #f46767;
-    transition-duration: 0s;
-  }
-
-  .settings-form-card__notice {
-    color: var(--el-text-color-regular);
     transition-duration: 0s;
   }
 }
@@ -317,17 +278,11 @@ export default {
 }
 
 .settings-form-card__notice {
-  flex: 1;
   min-width: 0;
-  overflow: hidden;
-  color: var(--el-text-color-regular);
+  color: var(--el-color-danger);
   font-size: 13px;
-  font-weight: 400;
-  line-height: 1.6;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  text-align: end;
-  transition: color 200ms ease-out var(--settings-notice-color-delay, 0s);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .settings-form-card__actions {
@@ -371,8 +326,7 @@ export default {
 @media (prefers-reduced-motion: reduce) {
   .settings-form-card.settings-card,
   .settings-form-card :deep(> .settings-card__footer),
-  .settings-form-card :deep(> .settings-card__footer::after),
-  .settings-form-card__notice {
+  .settings-form-card :deep(> .settings-card__footer::after) {
     transition: none;
   }
 }

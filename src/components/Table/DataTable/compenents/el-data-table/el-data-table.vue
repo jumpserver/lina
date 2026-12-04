@@ -192,7 +192,7 @@
                   :value="paginationPageSize"
                   :options="pageSizeOptions"
                   :fit-content="false"
-                  popper-class="el-data-table__page-size-menu"
+                  popper-class="settings-page-size-options"
                   :disabled="normalizedExtraPaginationAttrs.disabled"
                   :size="normalizedExtraPaginationAttrs.size"
                   :validate-event="false"

@@ -32,6 +32,7 @@ export default {
         {
           title: this.$t('JobCenter'),
           name: 'Ops',
+          contentCentered: false,
           hidden: !this.$hasPerm('settings.change_ops')
         },
         {

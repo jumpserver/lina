@@ -20,6 +20,7 @@ export default {
       autoSaveAttempts: {},
       autoSaveErrors: {},
       pendingCardId: null,
+      failedValidationCards: new Set(),
       warningCardIds: [],
       cardWarningTimer: null,
       cardWarningAnimations: []
@@ -41,13 +42,7 @@ export default {
         .map((group) => group.id)
     },
     incompleteFieldNames() {
-      if (
-        this.saveMode !== 'auto' ||
-        !this.canSubmit ||
-        this.loading ||
-        this.savedValues === null ||
-        this.groupForm === null
-      ) {
+      if (!this.canSubmit || this.loading || this.savedValues === null || this.groupForm === null) {
         return []
       }
       const readonly = this.forwardedAttrs?.readonly ?? this.$attrs?.readonly
@@ -92,13 +87,23 @@ export default {
         .map((field) => field.id)
     },
     incompleteCardIds() {
+      if (!this.failedValidationCards.size) return []
       const incomplete = new Set(this.incompleteFieldNames)
       return this.fieldGroups
-        .filter((group) => group.formCard && group.fields.some((name) => incomplete.has(name)))
+        .filter(
+          (group) =>
+            this.failedValidationCards.has(group.id) &&
+            group.fields.some((name) => incomplete.has(name))
+        )
         .map((group) => group.id)
     }
   },
   watch: {
+    dirtyCardIds(ids) {
+      for (const id of this.failedValidationCards) {
+        if (!ids.includes(id)) this.failedValidationCards.delete(id)
+      }
+    },
     groupForm: {
       deep: true,
       handler(values, previous) {
@@ -311,7 +316,9 @@ export default {
         const comparable = this.normalizeComparisonValues(snapshot)
         try {
           await this.validateSettingsFields(group.fields)
+          this.failedValidationCards.delete(id)
         } catch {
+          this.failedValidationCards.add(id)
           return
         }
         const latest = this.normalizeComparisonValues(this.dataForm.getFormValue())
@@ -357,6 +364,7 @@ export default {
           .filter((name) => Object.hasOwn(source, name) || Object.hasOwn(current, name))
           .map((name) => [name, _.cloneDeep(source[name])])
       )
+      this.failedValidationCards.delete(id)
       this.dataForm.elForm.updateForm(values)
       this._getElFormInstance()?.clearValidate(fields)
       const errors = { ...this.serverErrors }
@@ -365,14 +373,8 @@ export default {
     },
     async highlightFormCards() {
       this.clearFormCardFeedback()
-      this.warningCardIds = [...new Set([...this.dirtyCardIds, ...this.incompleteCardIds])]
+      this.warningCardIds = [...this.dirtyCardIds]
       if (!this.warningCardIds.length) return
-      if (this.incompleteFieldNames.length) {
-        // Show the existing required-field validation without submitting or
-        // changing the saved baseline, including after an immediate clear.
-        this.validateSettingsFields(this.incompleteFieldNames).catch(() => {})
-      }
-      // An unchanged but incomplete card reveals its notice on this update.
       const warningCards = this.warningCardIds
       await this.$nextTick()
       if (this.warningCardIds !== warningCards) return

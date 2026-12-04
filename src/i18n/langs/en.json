@@ -4718,5 +4718,17 @@
     "VisibleAssetScope": "Assets visible to applicants",
     "DurationDetails": "The period starts when the form opens. Applicants can change both times before submitting. Assigned approvers can also change them if they can view the organization’s assets and accounts.",
     "RetentionDetails": "Retention starts when the ticket is submitted, regardless of its status. Changes apply to existing attachments. Deleted files cannot be recovered."
+  },
+  "JobCenterSettings": {
+    "Execution": "Job execution",
+    "ExecutionHelp": "Control access to the Job Center and choose how Ansible jobs run",
+    "Enable": "Enable Job Center",
+    "EnableHelp": "Users with the appropriate permissions can run jobs from the Job Center in the Workbench",
+    "IsolationHelp": "Run Ansible jobs in a dedicated Docker container",
+    "Restrictions": "Command restrictions",
+    "RestrictionsHelp": "Choose which commands to block in ad hoc jobs",
+    "BlocklistHelp": "Ad hoc commands are rejected if they contain a term on this list. Configured terms: {count}",
+    "EntryHelp": "Add one term at a time. Press Enter to save and add another.",
+    "InvalidEntry": "Enter a single term of up to 1,024 characters without spaces."
   }
 }

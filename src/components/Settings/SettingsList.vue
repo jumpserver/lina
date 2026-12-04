@@ -72,7 +72,12 @@
       </div>
     </header>
     <div v-if="hasToolbar()" class="settings-list__divider" aria-hidden="true"><span /></div>
-    <div ref="viewport" class="settings-list__viewport" @scroll="handleScroll">
+    <div
+      ref="viewport"
+      class="settings-list__viewport"
+      :class="{ 'settings-list__viewport--paged': pagination && paginationTotal > pageSize }"
+      @scroll="handleScroll"
+    >
       <table ref="table" class="settings-list__table">
         <thead>
           <tr>
@@ -240,14 +245,25 @@
         size="small"
         :current-page="currentPage"
         :page-size="pageSize"
-        :page-sizes="pageSizes"
         :total="paginationTotal"
         :pager-count="5"
         :disabled="paginationPending"
-        layout="total, sizes, ->, prev, pager, next"
+        layout="total, ->, slot, prev, pager, next"
         @update:current-page="changePage"
-        @update:page-size="changePageSize"
-      />
+      >
+        <span class="el-pagination__sizes">
+          <SettingsSelect
+            :value="pageSize"
+            :options="pageSizeOptions"
+            :fit-content="false"
+            popper-class="settings-page-size-options"
+            :disabled="paginationPending"
+            size="small"
+            :validate-event="false"
+            @change="changePageSize"
+          />
+        </span>
+      </el-pagination>
       <span
         class="settings-list__pagination-divider settings-list__pagination-divider--bottom"
         aria-hidden="true"
@@ -260,6 +276,8 @@
 </template>
 
 <script>
+import { useLocale } from 'element-plus'
+import SettingsSelect from './SettingsSelect.vue'
 import Icon from '@/components/Widgets/Icon/index.vue'
 
 const isInteractive = (target) =>
@@ -270,7 +288,11 @@ const isInteractive = (target) =>
 export default {
   name: 'SettingsList',
   inheritAttrs: false,
-  components: { Icon },
+  components: { Icon, SettingsSelect },
+  setup() {
+    const { t: translateElement } = useLocale()
+    return { translateElement }
+  },
   emits: [
     'refresh',
     'action',
@@ -349,6 +371,10 @@ export default {
     }
   },
   computed: {
+    pageSizeOptions() {
+      const suffix = this.translateElement('el.pagination.pagesize')
+      return this.pageSizes.map((value) => ({ value, label: value + suffix }))
+    },
     rows() {
       return this.items.map((item) => ({
         id: typeof this.rowKey === 'function' ? this.rowKey(item) : item[this.rowKey],
@@ -803,6 +829,11 @@ export default {
   flex-basis: 298px;
 }
 
+.settings-list__viewport--paged {
+  // Reserve the same scroll area on a short final page; the dialog still shrinks on short screens.
+  height: var(--settings-list-max-height, 404px);
+}
+
 .settings-list__viewport {
   flex: 1 1 auto;
   min-height: 0;
@@ -1112,7 +1143,10 @@ export default {
   }
 
   :deep(.el-pagination__rightwrapper) {
-    flex: 1 0 auto;
+    flex: 0 1 auto;
+    align-items: center;
+    justify-content: flex-end;
+    margin-inline-start: auto;
     min-width: 0;
   }
 
@@ -1122,7 +1156,25 @@ export default {
     font-size: 12px;
   }
 
-  :deep(.el-select__wrapper) {
+  :deep(.el-pagination__sizes .settings-select) {
+    --settings-select-value-weight: 400;
+    --settings-control-active-overlay: none;
+    width: 92px;
+  }
+
+  :deep(.settings-select .el-select__placeholder > span) {
+    font-size: 12px;
+  }
+
+  :deep(.settings-select .el-select__wrapper) {
+    height: var(--settings-list-toolbar-height);
+    background-color: var(--el-bg-color, #fff);
+
+    &:not(.is-disabled):hover {
+      border-color: var(--el-color-primary);
+      box-shadow: none;
+    }
+
     min-height: var(--settings-list-toolbar-height);
     border-radius: var(--list-corner-radius, 4px);
   }
@@ -1183,13 +1235,17 @@ export default {
   }
 
   .settings-list__pagination {
+    :deep(.el-pagination) {
+      --el-pagination-item-gap: 2px;
+    }
+
     :deep(.el-pagination__rightwrapper) {
       flex-basis: 100%;
       justify-content: flex-end;
     }
 
-    :deep(.el-pagination__sizes) {
-      margin-left: auto;
+    :deep(.el-pagination__sizes .el-select) {
+      width: 90px;
     }
   }
 
@@ -1277,6 +1333,18 @@ export default {
     margin-inline-end: 0.4em;
     color: var(--color-text-secondary);
     font-size: 12px;
+  }
+}
+
+@container settings-list (max-width: 335px) {
+  .settings-list__pagination :deep(.el-pager li:not(.is-active, :first-child, :last-child)) {
+    display: none;
+  }
+}
+
+@container settings-list (max-width: 260px) {
+  .settings-list__pagination :deep(.el-pager:has(li:nth-child(4)) li:not(.is-active)) {
+    display: none;
   }
 }
 

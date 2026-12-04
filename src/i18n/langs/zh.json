@@ -4718,5 +4718,17 @@
     "VisibleAssetScope": "资产可见范围",
     "DurationDetails": "从打开申请表单时起算。申请人可在提交前调整起止时间，有权查看该组织资产和账号的审批人也可调整",
     "RetentionDetails": "从提交工单时起算，与工单状态无关。修改后适用于现有附件，已删除的文件无法恢复"
+  },
+  "JobCenterSettings": {
+    "Execution": "作业执行",
+    "ExecutionHelp": "设置作业中心入口和 Ansible 作业的运行方式",
+    "Enable": "启用作业中心",
+    "EnableHelp": "开启后，有权限的用户可在工作台的「作业中心」运行作业",
+    "IsolationHelp": "在独立的 Docker 容器中运行 Ansible 作业",
+    "Restrictions": "命令限制",
+    "RestrictionsHelp": "管理快捷作业中禁止执行的命令",
+    "BlocklistHelp": "快捷命令命中黑名单时会被拒绝执行，当前配置 {count} 项",
+    "EntryHelp": "每次添加一个命令，按回车保存后可继续添加。",
+    "InvalidEntry": "请输入不含空白字符的单个命令，最多 1024 个字符。"
   }
 }

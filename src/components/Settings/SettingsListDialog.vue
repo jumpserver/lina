@@ -2,7 +2,11 @@
   <SettingsDialog
     v-bind="$attrs"
     class="settings-list-dialog"
-    :class="{ 'settings-list-dialog--empty': isEmpty }"
+    :class="{
+      'settings-list-dialog--empty': isEmpty && !retainedSearchHeight,
+      'settings-list-dialog--searching': !!retainedSearchHeight
+    }"
+    :style="retainedSearchHeight ? { height: retainedSearchHeight + 'px' } : undefined"
     :visible="dialogVisible"
     :width="width"
     :body-scroll="false"
@@ -30,7 +34,7 @@
           @refresh="$emit('refresh')"
           @add="$emit('add')"
           @selection-change="$emit('selection-change', $event)"
-          @search-change="$emit('search-change', $event)"
+          @search-change="handleSearchChange"
           @load-more="$emit('load-more')"
           @page-change="$emit('page-change', $event)"
           @page-size-change="$emit('page-size-change', $event)"
@@ -82,7 +86,7 @@ export default {
     empty: { type: Boolean, default: undefined }
   },
   data() {
-    return { hasOpened: false, active: true }
+    return { hasOpened: false, active: true, searching: false, heightBeforeSearch: 0 }
   },
   computed: {
     resolvedTotal() {
@@ -94,13 +98,27 @@ export default {
     isEmpty() {
       return this.empty ?? (!this.loading && !this.error && !this.items.length)
     },
+    retainedSearchHeight() {
+      // A remote pager can still show filtered rows while clearing the search.
+      const filteredPage =
+        this.remoteSearch &&
+        this.pagination &&
+        this.total !== undefined &&
+        this.paginationTotal !== this.total
+      return this.searching || filteredPage ? this.heightBeforeSearch : 0
+    },
     listProps() {
       return Object.fromEntries(Object.keys(SettingsList.props).map((name) => [name, this[name]]))
     }
   },
   watch: {
     visible(value) {
-      if (!value) this.hasOpened = false
+      if (value) {
+        this.searching = false
+        this.heightBeforeSearch = 0
+      } else {
+        this.hasOpened = false
+      }
     },
     dialogVisible: {
       immediate: true,
@@ -119,6 +137,14 @@ export default {
     this.$emit('update:visible', false)
   },
   methods: {
+    handleSearchChange(value) {
+      const searching = !!value.trim()
+      if (searching && !this.searching) {
+        this.heightBeforeSearch = this.getDialogElement()?.offsetHeight || 0
+      }
+      this.searching = searching
+      this.$emit('search-change', value)
+    },
     listSlotNames() {
       return Object.keys(this.$slots).filter(
         (name) =>
@@ -168,6 +194,20 @@ export default {
   );
   &.settings-list-dialog--empty {
     --settings-list-dialog-min-height: 260px;
+  }
+
+  &.settings-list-dialog--searching .settings-list__viewport:has(> .settings-list__empty) {
+    display: flex;
+    flex-direction: column;
+
+    > .settings-list__table {
+      flex: none;
+    }
+
+    > .settings-list__empty {
+      margin-block: auto;
+      padding-block: 4px;
+    }
   }
 
   > .el-dialog__body {

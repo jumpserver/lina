@@ -1,51 +1,103 @@
 <template>
-  <IBox>
-    <GenericCreateUpdateForm v-bind="config" @submit-success="submitSuccess" />
-  </IBox>
+  <SettingsForm
+    url="/api/v1/settings/setting/?category=ops"
+    :fields="fields"
+    :fields-meta="fieldsMeta"
+    :can-submit="$hasPerm('settings.change_ops')"
+    :has-detail-in-msg="false"
+    :after-get-remote-meta="setListTitle"
+    :after-save="syncPublicSettings"
+  />
 </template>
 
 <script>
-import { GenericCreateUpdateForm } from '@/layout/components'
-import { IBox } from '@/components'
+import { h, shallowRef } from 'vue'
+import { SettingsCountLink, SettingsForm, SettingsListEditor } from '@/components/Settings'
 
 export default {
-  name: 'Ops',
-  components: {
-    GenericCreateUpdateForm,
-    IBox
-  },
-  props: {
-    value: {
-      type: Boolean,
-      required: false
-    }
-  },
+  name: 'OpsSettings',
+  components: { SettingsForm },
   data() {
+    const editor = shallowRef(null)
+    const text = (key) => this.$t(`JobCenterSettings.${key}`)
+    const switchField = {
+      type: 'switch',
+      attrs: { class: 'settings-row--switch' },
+      helpTextAsTip: false,
+      helpTextAsPlaceholder: false
+    }
     return {
-      visible: false,
-      config: {
-        fields: [
-          'SECURITY_COMMAND_EXECUTION',
-          'ANSIBLE_DOCKER_ENABLED',
-          'SECURITY_COMMAND_BLACKLIST'
+      fields: [
+        [
+          'JobCenterSettings.Execution',
+          ['SECURITY_COMMAND_EXECUTION', 'ANSIBLE_DOCKER_ENABLED'],
+          { subgroup: true, description: 'JobCenterSettings.ExecutionHelp' }
         ],
-        fieldsMeta: {},
-        successUrl: { name: 'Settings', params: { activeMenu: 'Basic' } },
-        url: '/api/v1/settings/setting/?category=ops',
-        hasReset: false,
-        submitMethod() {
-          return 'patch'
+        [
+          'JobCenterSettings.Restrictions',
+          ['SECURITY_COMMAND_BLACKLIST'],
+          { subgroup: true, description: 'JobCenterSettings.RestrictionsHelp' }
+        ]
+      ],
+      fieldsMeta: {
+        SECURITY_COMMAND_EXECUTION: {
+          ...switchField,
+          label: text('Enable'),
+          helpText: text('EnableHelp')
+        },
+        ANSIBLE_DOCKER_ENABLED: { ...switchField, helpSummary: text('IsolationHelp') },
+        SECURITY_COMMAND_BLACKLIST: {
+          component: SettingsListEditor,
+          type: 'settings-list-editor',
+          attrs: { class: 'settings-row--action' },
+          helpText: '',
+          helpTextAsTip: false,
+          helpTextAsPlaceholder: false,
+          helpTextFormatter: () =>
+            h(SettingsCountLink, {
+              messageKey: 'JobCenterSettings.BlocklistHelp',
+              count: editor.value?.value?.length ?? '—',
+              actionLabel: `${this.$t('SettingsForm.Manage')} ${editor.value?.title || ''}`,
+              disabled: !editor.value || editor.value.isDisabled,
+              onOpen: () => editor.value?.openEditor()
+            }),
+          el: {
+            ref: (control) => (editor.value = control),
+            field: 'SECURITY_COMMAND_BLACKLIST',
+            title: '',
+            description: text('EntryHelp'),
+            placeholder: this.$t('Command'),
+            saveImmediately: true,
+            pagination: true,
+            unique: true,
+            batchActionType: 'danger',
+            selectionTone: 'danger',
+            itemValidator: (value) =>
+              !/[\s\u0000\uD800-\uDFFF]/u.test(value) && Array.from(value).length <= 1024,
+            addDisabledReason: text('InvalidEntry')
+          }
         }
       }
     }
   },
   methods: {
-    submitSuccess(res) {
-      this.$emit('input', !!res[this.enableField])
-      this.visible = false
+    setListTitle(meta) {
+      const list = meta.SECURITY_COMMAND_BLACKLIST
+      if (list) {
+        this.fieldsMeta.SECURITY_COMMAND_BLACKLIST.el.title = list.label
+        list.help_text = ''
+      }
+    },
+    syncPublicSettings(saved, changes) {
+      const current = this.$store.getters.publicSettings
+      const keys = Object.keys(changes).filter((name) => Object.hasOwn(current, name))
+      if (keys.length) {
+        this.$store.commit('settings/SET_PUBLIC_SETTINGS', {
+          ...current,
+          ..._.pick({ ...changes, ...saved }, keys)
+        })
+      }
     }
   }
 }
 </script>
-
-<style scoped></style>

@@ -17,7 +17,7 @@
           :disabled="disabled"
           :aria-label="$t('NotificationTemplates.EditorBody')"
           :validation-error="mode === 'preview' ? '' : fieldError"
-          aria-required="true"
+          :aria-required="!!draft.ANNOUNCEMENT_ENABLED"
           @input="updateText"
           @blur="finishEdit"
         />
@@ -105,6 +105,7 @@ export default {
       this.text = sanitizeMarkdownContent(this.text)
       this.$emit('change', this.text)
       this.$emit('blur', event)
+      this.$nextTick(() => this.formItem?.validate('blur', () => {}))
     }
   }
 }

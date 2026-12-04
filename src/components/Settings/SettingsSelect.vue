@@ -392,4 +392,10 @@ export default {
   .el-select-dropdown__item.is-hovering:not(.is-disabled):not(:hover) {
   background-color: transparent;
 }
+.settings-select-options.settings-page-size-options .el-select-dropdown__item {
+  height: 28px;
+  line-height: 28px;
+  font-size: 12px;
+  text-align: start;
+}
 </style>

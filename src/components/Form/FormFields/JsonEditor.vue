@@ -34,6 +34,7 @@
 
 <script>
 import { Codemirror } from 'vue-codemirror'
+import { foldMarkers } from '@/components/Settings/bodyEditor/foldMarkers'
 import { basicSetup, EditorView } from 'codemirror'
 import { StreamLanguage } from '@codemirror/language'
 import { json } from '@codemirror/legacy-modes/mode/javascript'
@@ -96,6 +97,7 @@ export default {
       // Proxy 包裹会导致 lineNumbers 等 gutter 无法去重而重复渲染（行号出现多列）。
       extensions: markRaw([
         basicSetup,
+        foldMarkers,
         StreamLanguage.define(json),
         ...(this.lineWrapping ? [EditorView.lineWrapping] : [])
       ])

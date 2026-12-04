@@ -462,9 +462,7 @@ export default {
               dirty: this.dirtyCards.includes(group.id),
               incomplete: this.incompleteCards.includes(group.id),
               pending: this.pendingCard === group.id,
-              warning:
-                (this.dirtyCards.includes(group.id) || this.incompleteCards.includes(group.id)) &&
-                this.warningCards.includes(group.id),
+              warning: this.dirtyCards.includes(group.id) && this.warningCards.includes(group.id),
               canSubmit: !this.disabled
             }
           : {})

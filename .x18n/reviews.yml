@@ -2664,6 +2664,26 @@ sources:
     pt_br: 2281c82cad762
     vi: 2281c82cad762
     zh: 2281c82cad762
+  JobCenterSettings.BlocklistHelp:
+    zh: cb181df1e6a35
+  JobCenterSettings.Enable:
+    zh: 17e20f40c68d54
+  JobCenterSettings.EnableHelp:
+    zh: 1068bb2fbfdaa3
+  JobCenterSettings.EntryHelp:
+    zh: 11cedd8a6976b5
+  JobCenterSettings.Execution:
+    zh: 1eba4c292c8b80
+  JobCenterSettings.ExecutionHelp:
+    zh: 2225f1c4f0918
+  JobCenterSettings.InvalidEntry:
+    zh: 1c5ff47b3dab18
+  JobCenterSettings.IsolationHelp:
+    zh: a7b0d7952aec3
+  JobCenterSettings.Restrictions:
+    zh: 11c4755223d820
+  JobCenterSettings.RestrictionsHelp:
+    zh: eeb0156e662f2
   JobsAudit:
     vi: 754233f2a1975
   JumpServerAddress:
