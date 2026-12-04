@@ -22,6 +22,9 @@
       @update:form="handleFormUpdate"
     >
       <!-- named slot 透传给 ElFormRender，保持与字段渲染顺序一致 -->
+      <template v-if="$slots['form-actions']" #form-actions="scope">
+        <slot name="form-actions" v-bind="scope" />
+      </template>
       <template v-for="group in fieldGroups" :key="`section:${group.id}`" #[`section:${group.id}`]>
         <slot :name="`section:${group.id}`" />
       </template>

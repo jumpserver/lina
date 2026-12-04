@@ -20,7 +20,10 @@
     <slot />
     <template #footer>
       <div class="settings-form-card__footer">
-        <div class="settings-form-card__actions settings-form-actions">
+        <div
+          class="settings-form-card__actions settings-form-actions"
+          :class="{ 'settings-form-card__actions--extended': $slots.actions }"
+        >
           <el-button
             type="primary"
             size="small"
@@ -44,6 +47,7 @@
             @click="$emit('restoreDefaults')"
             >{{ $t('RestoreDefault') }}</el-button
           >
+          <slot name="actions" />
         </div>
         <span v-if="incomplete" class="settings-form-card__notice" role="status">
           {{ $t('SettingsForm.CardIncomplete') }}
@@ -293,6 +297,12 @@ export default {
   justify-content: flex-start;
   gap: 20px;
   min-width: 0;
+}
+
+.settings-form-card__actions--extended {
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  row-gap: 8px;
 }
 
 @container settings-card (max-width: 740px) {

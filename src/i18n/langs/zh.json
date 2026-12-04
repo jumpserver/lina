@@ -4730,5 +4730,30 @@
     "BlocklistHelp": "快捷命令命中黑名单时会被拒绝执行，当前配置 {count} 项",
     "EntryHelp": "每次添加一个命令，按回车保存后可继续添加。",
     "InvalidEntry": "请输入不含空白字符的单个命令，最多 1024 个字符。"
+  },
+  "AccountStorageSettings": {
+    "Notice": "配置用于存储资产账号凭据的外部服务",
+    "ExternalStorage": "启用账号存储",
+    "ManagedInConfig": "在 config.txt 中设置 VAULT_ENABLED，重启 JumpServer 后生效",
+    "RecordLimit": "凭据历史版本上限",
+    "RecordHelp": "限制每个资产账号在外部存储中保留的历史凭据版本数，当前版本不计入上限",
+    "RecordDetails": "例如，设为 5 时，保留当前版本和最近 5 个历史版本。系统每天凌晨 2 点清理超出上限的旧版本；设为 999 时关闭自动清理。",
+    "Connection": "服务连接",
+    "Restore": "还原到数据库",
+    "SecretHelp": "留空时保留已保存的凭据",
+    "AddressHelp": "填写 JumpServer 可以访问的 OpenBao 服务地址",
+    "MountHelp": "填写 KV v2 密钥引擎的挂载路径",
+    "CertificateHelp": "可选，用于验证 OpenBao 服务的 PEM 格式 CA 证书或证书链",
+    "EnableSteps": "开启时，将 VAULT_ENABLED 设为 true，并用 VAULT_BACKEND 指定服务类型。重启后在本页填写连接信息，测试成功后提交。如需迁移已有凭据，点击「同步到外部存储」。",
+    "DisableSteps": "关闭前，先点击「还原到数据库」，确认任务成功后再将 VAULT_ENABLED 设为 false 并重启。直接关闭会导致仅存于外部的凭据无法读取，使用这些凭据的资产连接可能失败。",
+    "LocalRecordHelp": "限制每个资产账号在本地数据库中保留的历史凭据版本数，当前版本不计入上限",
+    "Verification": "证书校验",
+    "VerificationOn": "开启",
+    "VerificationOff": "关闭（不推荐）",
+    "Sync": "同步到外部存储",
+    "SyncConfirm": "将本地数据库中的现有凭据迁移至当前配置的外部存储。迁移成功后，JumpServer 将从外部存储读取这些凭据。确定开始同步吗？",
+    "ServiceType": "服务类型",
+    "ServiceTypeHelp": "在 config.txt 中设置 VAULT_BACKEND，重启 JumpServer 的 Web 服务和 Celery 工作进程后生效",
+    "ServiceTypeValues": "可选值：{values}"
   }
 }

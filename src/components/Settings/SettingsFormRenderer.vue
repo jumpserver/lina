@@ -34,6 +34,9 @@
         <template v-if="block.group && $slots[`id:${block.group.id}`]" #header>
           <slot :name="`id:${block.group.id}`" />
         </template>
+        <template v-if="block.group?.formCard && $slots['form-actions']" #actions>
+          <slot name="form-actions" :group="block.group" />
+        </template>
         <component
           :is="
             segment.formSection

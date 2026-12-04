@@ -4730,5 +4730,30 @@
     "BlocklistHelp": "Ad hoc commands are rejected if they contain a term on this list. Configured terms: {count}",
     "EntryHelp": "Add one term at a time. Press Enter to save and add another.",
     "InvalidEntry": "Enter a single term of up to 1,024 characters without spaces."
+  },
+  "AccountStorageSettings": {
+    "Notice": "Configure the external vault that stores asset account secrets.",
+    "ExternalStorage": "Enable account storage",
+    "ManagedInConfig": "Set VAULT_ENABLED in config.txt and restart JumpServer to apply the change",
+    "RecordLimit": "Credential history limit",
+    "RecordHelp": "Maximum number of previous credential versions to keep in the external vault for each asset account. The current version is kept separately.",
+    "RecordDetails": "For example, a limit of 5 keeps the current version and the five most recent previous versions. Cleanup runs daily at 2 a.m. Set the limit to 999 to turn off automatic cleanup.",
+    "Connection": "Provider connection",
+    "Restore": "Restore to database",
+    "SecretHelp": "Leave blank to keep the saved credential",
+    "AddressHelp": "Enter the OpenBao service URL reachable from JumpServer",
+    "MountHelp": "Enter the path where the KV v2 secrets engine is mounted",
+    "CertificateHelp": "Optional PEM certificate or chain for verifying the OpenBao server",
+    "EnableSteps": "To enable external storage, set VAULT_ENABLED to true and choose the service type with VAULT_BACKEND. After restarting, enter the connection details, test the connection and submit the form. Select Sync to external storage to migrate existing credentials.",
+    "DisableSteps": "Before disabling storage, select Restore to database and verify that the task succeeded. Then set VAULT_ENABLED to false and restart JumpServer. Credentials held only in the vault will otherwise become unavailable, and connections using them may fail.",
+    "LocalRecordHelp": "Maximum number of previous credential versions to keep in the local database for each asset account. The current version is kept separately.",
+    "Verification": "Certificate verification",
+    "VerificationOn": "On",
+    "VerificationOff": "Off (not recommended)",
+    "Sync": "Sync to external storage",
+    "SyncConfirm": "Move existing credentials from the local database to the configured external vault? After migration, JumpServer will read these credentials from the vault.",
+    "ServiceType": "Service type",
+    "ServiceTypeHelp": "Set VAULT_BACKEND in config.txt, then restart the JumpServer web service and Celery workers",
+    "ServiceTypeValues": "Supported values: {values}"
   }
 }

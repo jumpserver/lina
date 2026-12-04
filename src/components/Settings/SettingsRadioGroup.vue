@@ -27,7 +27,7 @@ export default {
   name: 'SettingsRadioGroup',
   inheritAttrs: false,
   props: {
-    value: { type: [Number, String], default: undefined },
+    value: { type: [Number, String, Boolean], default: undefined },
     options: { type: Array, default: () => [] },
     disabled: Boolean,
     inline: Boolean

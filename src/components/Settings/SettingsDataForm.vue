@@ -650,6 +650,39 @@ export default {
     .el-checkbox__inner {
       border-radius: var(--list-corner-radius, 4px) !important;
     }
+
+    &.checkbox-inline-help {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+
+      .el-form-item__content {
+        display: contents;
+      }
+
+      .el-checkbox {
+        grid-area: 1 / 1;
+      }
+
+      .el-form-item__label {
+        grid-area: 1 / 2;
+      }
+
+      .help-block {
+        grid-column: 1 / -1;
+      }
+    }
+
+    &.settings-row--status-checkbox {
+      .el-form-item__label {
+        cursor: default;
+      }
+
+      .el-checkbox {
+        --el-checkbox-disabled-checked-input-fill: var(--color-primary);
+        --el-checkbox-disabled-checked-input-border-color: var(--color-primary);
+        --el-checkbox-disabled-checked-icon-color: var(--el-color-white);
+      }
+    }
   }
 
   // Multiple choices use a full-width block below their label and explanation.

@@ -1,5 +1,9 @@
 <template>
-  <TabPage v-model:active-menu="activeMenu" :submenu="submenu">
+  <TabPage
+    v-model:active-menu="activeMenu"
+    :submenu="submenu"
+    :help-tip="activeMenu === 'Vault' ? $t('AccountStorageSettings.Notice') : ''"
+  >
     <keep-alive>
       <component :is="activeMenu" />
     </keep-alive>
