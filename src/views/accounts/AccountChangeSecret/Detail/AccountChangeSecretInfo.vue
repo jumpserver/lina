@@ -8,6 +8,7 @@
 </template>
 
 <script lang="jsx">
+import { accountLabel, accountMatchLabel } from '../accountMatch'
 import { QuickActions } from '@/components'
 import AutoDetailCard from '@/components/Cards/DetailCard/auto.vue'
 import { openTaskPage } from '@/utils/jms/index'
@@ -54,8 +55,12 @@ export default {
         'id',
         'name',
         {
+          key: this.$t('ChangeSecretMatchMode'),
+          value: accountMatchLabel(this.object.account_match_mode)
+        },
+        {
           key: this.$t('Accounts'),
-          value: this.object.accounts.join(', ')
+          value: this.object.accounts.map(accountLabel).join(', ')
         },
         {
           key: this.$t('AssetsOfNumber'),
