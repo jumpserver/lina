@@ -1,5 +1,10 @@
 export const CLICKHOUSE_HTTP_PROTOCOL = 'clickhouse_http'
 
+export const getVisiblePlatformProtocols = (protocols = [], internal) =>
+  internal
+    ? protocols.filter((p) => p.name !== 'svnc' || p.primary || p.required || p.default)
+    : protocols
+
 export const getAssetProtocolHelpKey = (protocols) => {
   if (protocols.some((p) => p.name === CLICKHOUSE_HTTP_PROTOCOL)) return 'ClickHouseAssetPortsHelp'
   const redis = protocols.find((p) => p.name === 'redis')
