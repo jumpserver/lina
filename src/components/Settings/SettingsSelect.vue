@@ -1,5 +1,6 @@
 <template>
   <el-select
+    v-combobox-required="ariaRequired"
     v-bind="selectAttrs"
     class="settings-select"
     :class="{
@@ -58,9 +59,19 @@ const singleChoiceSuffixIcon = markRaw(DCaret)
 export default {
   name: 'SettingsSelect',
   inheritAttrs: false,
+  directives: {
+    // Element Plus applies unknown attributes to its outer div, not to the focusable input.
+    comboboxRequired(el, { value, oldValue }) {
+      if (value === oldValue) return
+      const input = el.querySelector('input[role="combobox"]')
+      if (value) input?.setAttribute('aria-required', 'true')
+      else if (oldValue) input?.removeAttribute('aria-required')
+    }
+  },
   mixins: [inputModality],
   inject: { settingsEditorContext: { from: SETTINGS_EDITOR_CONTEXT, default: null } },
   props: {
+    ariaRequired: { type: Boolean, default: undefined },
     value: { type: [String, Number, Boolean, Array], default: '' },
     options: { type: Array, default: undefined },
     fitContent: { type: Boolean, default: true }

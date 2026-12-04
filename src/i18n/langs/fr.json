@@ -994,7 +994,6 @@
   "DynamicUsername": "Nom d'utilisateur dynamique",
   "EMailReport": "Envoyer par e-mail",
   "Edit": "Modifier",
-  "EditRecipient": "Modifier le destinataire",
   "EditSecret": "Modifier le secret",
   "Edition": "Version",
   "Effective": "Effectif",
@@ -1368,7 +1367,6 @@
   "MenuPermissions": "Politiques",
   "MenuUsers": "Utilisateurs",
   "Message": "Message",
-  "MessageType": "Type de message",
   "Method": "méthode",
   "MethodNotAllowed": "n'autorise pas",
   "MethodOnlyAllowed": "méthode, autorisée uniquement",
@@ -1705,7 +1703,6 @@
   "RealTimeData": "Temps réel",
   "Reason": "Raison",
   "Receiver": "Destinataire",
-  "Receivers": "Destinataire",
   "Recent (7 days)": "Récent (7 jours)",
   "RecentLogin": "Connexion récente",
   "RecentPasswordChangeFailed": "Échec récent de changement de mot de passe",
@@ -4548,7 +4545,7 @@
     "Sender": "Adresse de l’expéditeur",
     "SenderHelp": "Si ce champ est vide, le nom d’utilisateur utilisé pour l’authentification sert d’adresse d’expéditeur. Si ce nom n’est pas une adresse e-mail, indiquez une adresse ici",
     "Encryption": "Chiffrement du transport",
-    "Unencrypted": "Aucun chiffrement",
+    "Unencrypted": "Sans chiffrement (non sécurisé)",
     "UnencryptedHelp": "Envoyez les e-mails via une connexion SMTP sans chiffrement du transport",
     "SSLHelp": "Utilisez TLS implicite pour chiffrer la connexion dès son établissement, avant l’authentification et l’envoi des e-mails ; généralement sur le port 465",
     "TLSHelp": "Établissez une connexion SMTP, puis passez à TLS avec STARTTLS avant l’authentification et l’envoi des e-mails ; généralement sur le port 587",
@@ -4662,7 +4659,7 @@
     "Preview": "Aperçu du message",
     "Edit": "Revenir à l’éditeur",
     "PreviewHelp": "Affichez un aperçu de l’e-mail avec des données d’exemple, sans l’enregistrer ni l’envoyer",
-    "RestoreHelp": "Rétablissez le modèle de corps de message intégré tout en conservant l’objet enregistré",
+    "RestoreHelp": "Le contenu de cette notification sera remplacé par celui du modèle intégré.",
     "RestoreConfirm": "Rétablir le modèle de corps de message intégré ?",
     "LoadFailed": "Impossible de charger les modèles de notification. Réessayez.",
     "OperationFailed": "L’opération a échoué. Vérifiez les paramètres et réessayez.",
@@ -4711,7 +4708,11 @@
     "BodyFormat": "Format du message",
     "HTMLFormat": "HTML",
     "MarkdownFormat": "Markdown",
-    "ResizePreview": "Ajuster la hauteur de l’aperçu"
+    "ResizePreview": "Ajuster la hauteur de l’aperçu",
+    "RestoreUserCreatedConfirm": "Rétablir l’objet et le contenu par défaut ?",
+    "RestoreUserCreatedHelp": "L’objet de l’e-mail redeviendra « {subject} » et le contenu de la notification sera remplacé par celui du modèle intégré. Les changements prennent effet dès la confirmation.",
+    "SubjectPreview": "Aperçu de l’objet de l’e-mail",
+    "SubjectPrefixLocation": "Pour modifier le préfixe de l’objet des e-mails, ouvrez « {settings} » en haut de la liste des modèles."
   },
   "TemplateEditor": {
     "Formatting": "Mise en forme",
@@ -4752,5 +4753,15 @@
     "TestSection": "Test SMS",
     "CustomFileInstructions": "Dans JumpServer Core, implémentez {entry} dans {path}. À chaque déploiement ou mise à jour du script, renseignez la somme de contrôle MD5 du fichier dans le paramètre {checksum} de Core, puis redémarrez le service Core.",
     "Enable": "Activer le service SMS"
+  },
+  "SubscriptionSettings": {
+    "Notice": "Choisissez les destinataires et les canaux de notification pour chaque événement. Les notifications dans la boîte de réception sont toujours activées.",
+    "Inbox": "Boîte de réception",
+    "ManageRecipients": "Choisir les destinataires de « {message} »",
+    "Empty": "Aucune notification système à laquelle s’abonner",
+    "LoadFailed": "Impossible de charger les abonnements. Réessayez.",
+    "GroupRecipientsHelp": "Les membres des groupes abonnés continueront de recevoir cette notification.",
+    "Event": "Événement",
+    "DeliveryChannels": "Canaux de notification"
   }
 }

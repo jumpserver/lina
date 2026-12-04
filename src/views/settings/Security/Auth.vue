@@ -20,17 +20,18 @@ export default {
       )
     const config = {
       url: '/api/v1/settings/setting/?category=security_auth',
-      columnCount: 2,
+      columnCount: 3,
+      equalizeTwoColumns: true,
       fields: [
         [
           'SecurityAuthLayout.LoginProtection',
           ['SECURITY_LOGIN_CAPTCHA_ENABLED', 'SECURITY_LOGIN_CHALLENGE_ENABLED'],
-          { subgroup: true, description: 'SecurityAuthLayout.LoginProtectionHelp' }
+          { subgroup: true, description: 'SecurityAuthLayout.LoginProtectionHelp', column: 0 }
         ],
         [
           'SecurityAuthLayout.UserProtection',
           ['SECURITY_CHECK_DIFFERENT_CITY_LOGIN', 'SECURITY_UNCOMMON_USERS_TTL'],
-          { subgroup: true, description: 'SecurityAuthLayout.UserProtectionHelp', column: 0 }
+          { subgroup: true, description: 'SecurityAuthLayout.UserProtectionHelp', column: 1 }
         ],
         [
           'SecurityAuthLayout.OTPAdvanced',
@@ -52,7 +53,12 @@ export default {
             'SECURITY_MFA_METHODS',
             'SECURITY_MFA_VERIFY_TTL'
           ],
-          { subgroup: true, description: 'SecurityAuthLayout.MFAHelp', compact: true, column: 1 }
+          {
+            subgroup: true,
+            description: 'SecurityAuthLayout.MFAHelp',
+            compact: true,
+            column: 2
+          }
         ]
       ],
       numericFields: ['SECURITY_UNCOMMON_USERS_TTL', 'SECURITY_MFA_VERIFY_TTL', 'OTP_VALID_WINDOW'],

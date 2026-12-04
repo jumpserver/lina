@@ -991,7 +991,6 @@
   "DynamicUsername": "Nome de usuário dinâmico",
   "EMailReport": "Enviar e-mail",
   "Edit": "Editar",
-  "EditRecipient": "Editar receptor",
   "EditSecret": " Editar texto oculto ",
   "Edition": "Versão",
   "Effective": "Eficaz",
@@ -1358,7 +1357,6 @@
   "MenuPermissions": "Políticas",
   "MenuUsers": "Gestão de usuários",
   "Message": "Mensagens",
-  "MessageType": "Tipo de mensagem",
   "Method": "Método",
   "MethodNotAllowed": "Uso não permitido",
   "MethodOnlyAllowed": "Método, apenas permitido usar",
@@ -1687,7 +1685,6 @@
   "RealTimeData": "Dados em tempo real",
   "Reason": " Motivo ",
   "Receiver": "Destinatário",
-  "Receivers": "Receptor",
   "Recent (7 days)": " Últimos 7 dias ",
   "RecentLogin": "Login recente",
   "RecentPasswordChangeFailed": " Alteração de senha recente falhou ",
@@ -4456,7 +4453,7 @@
     "Sender": "Endereço do remetente",
     "SenderHelp": "Se o campo ficar em branco, o nome de usuário usado na autenticação será o endereço do remetente. Se esse nome não for um e-mail, informe um endereço aqui",
     "Encryption": "Criptografia de transporte",
-    "Unencrypted": "Sem criptografia",
+    "Unencrypted": "Sem criptografia (inseguro)",
     "UnencryptedHelp": "Envie e-mails por uma conexão SMTP sem criptografia de transporte",
     "SSLHelp": "Use TLS implícito para criptografar a conexão desde o início, antes da autenticação e do envio de e-mails; normalmente na porta 465",
     "TLSHelp": "Estabeleça uma conexão SMTP e atualize-a para TLS com STARTTLS antes da autenticação e do envio de e-mails; normalmente na porta 587",
@@ -4570,7 +4567,7 @@
     "Preview": "Prévia da mensagem",
     "Edit": "Voltar ao editor",
     "PreviewHelp": "Veja uma prévia do e-mail com dados de exemplo, sem salvar as alterações nem enviá-lo",
-    "RestoreHelp": "Restaure o modelo original do corpo da mensagem e mantenha o assunto salvo",
+    "RestoreHelp": "O corpo desta notificação voltará ao modelo padrão.",
     "RestoreConfirm": "Restaurar o modelo original do corpo da mensagem?",
     "LoadFailed": "Não foi possível carregar os modelos de notificação. Tente novamente.",
     "OperationFailed": "Não foi possível concluir a operação. Verifique as configurações e tente novamente.",
@@ -4619,7 +4616,11 @@
     "BodyFormat": "Formato da mensagem",
     "HTMLFormat": "HTML",
     "MarkdownFormat": "Markdown",
-    "ResizePreview": "Ajustar a altura da prévia"
+    "ResizePreview": "Ajustar a altura da prévia",
+    "RestoreUserCreatedConfirm": "Restaurar o assunto e o corpo padrão do e-mail?",
+    "RestoreUserCreatedHelp": "O assunto do e-mail voltará a ser “{subject}” e o corpo da notificação será restaurado a partir do modelo padrão. As alterações entram em vigor assim que você confirmar.",
+    "SubjectPreview": "Prévia do assunto do e-mail",
+    "SubjectPrefixLocation": "Para alterar o prefixo do assunto dos e-mails, abra “{settings}” no topo da lista de modelos."
   },
   "TemplateEditor": {
     "Formatting": "Formatação",
@@ -4660,5 +4661,15 @@
     "TestSection": "Teste de SMS",
     "CustomFileInstructions": "No JumpServer Core, implemente {entry} em {path}. Sempre que implantar ou atualizar o script, informe a soma de verificação MD5 do arquivo no parâmetro {checksum} do Core e reinicie o serviço Core.",
     "Enable": "Ativar o serviço de SMS"
+  },
+  "SubscriptionSettings": {
+    "Notice": "Escolha quem recebe as notificações de cada evento e por quais canais. As notificações na caixa de entrada estão sempre ativadas.",
+    "Inbox": "Caixa de entrada",
+    "ManageRecipients": "Selecionar destinatários de “{message}”",
+    "Empty": "Não há notificações do sistema disponíveis para assinatura",
+    "LoadFailed": "Não foi possível carregar as assinaturas. Tente novamente.",
+    "GroupRecipientsHelp": "Os membros dos grupos inscritos continuarão recebendo esta notificação.",
+    "Event": "Evento",
+    "DeliveryChannels": "Canais de notificação"
   }
 }

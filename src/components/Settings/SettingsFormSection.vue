@@ -57,7 +57,8 @@ export default {
 }
 
 .settings-form-section--divided {
-  padding-top: 6px;
+  /* The card body already supplies the gap between its children. */
+  padding-block-start: calc(var(--settings-section-heading-gap) - var(--settings-field-gap));
 }
 
 .settings-form-section__intro {

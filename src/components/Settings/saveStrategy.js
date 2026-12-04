@@ -348,9 +348,11 @@ export default {
       if (this.isSubmitting || this.pendingCardId || !this.canSubmit) return
       const group = this.fieldGroups.find((item) => item.id === id && item.formCard)
       if (!group) return
+      const current = this.dataForm.getFormValue()
       const values = Object.fromEntries(
         group.fields
-          .filter((name) => Object.hasOwn(this.savedValues, name))
+          // An initially unset field can first appear in the draft after the user edits it.
+          .filter((name) => Object.hasOwn(this.savedValues, name) || Object.hasOwn(current, name))
           .map((name) => [name, _.cloneDeep(this.savedValues[name])])
       )
       this.dataForm.elForm.updateForm(values)

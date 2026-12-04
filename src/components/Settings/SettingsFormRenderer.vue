@@ -4,7 +4,11 @@
     ref="elForm"
     :model="value"
     class="el-form-renderer settings-form-grid"
-    :class="{ 'settings-form-grid--cards': isCardLayout }"
+    :class="{
+      'settings-form-grid--cards': isCardLayout,
+      'settings-form-grid--wide-rows': isCardLayout && wideCardRows,
+      'settings-form-grid--equalize-two': isCardLayout && equalizeTwoColumns
+    }"
     :data-columns="effectiveColumnCount"
     :style="gridStyle"
     @submit.prevent
@@ -54,6 +58,7 @@
               :collapsed="collapsedFields.includes(item.id)"
               :data="item"
               :data-setting-field="item.id"
+              :class="{ 'settings-field--dirty': dirtyFieldIds.has(item.id) }"
               :server-errors="serverErrors"
               :disabled="disabled || item.disabled"
               :item-value="value[item.id]"
@@ -267,6 +272,8 @@ export default {
     autoSaveErrors: { type: Object, default: () => ({}) },
     dividerFields: { type: Array, default: () => [] },
     columnCount: Number,
+    wideCardRows: Boolean,
+    equalizeTwoColumns: Boolean,
     columnRatio: { type: Number, default: 1 },
     firstColumnMaxWidth: { type: Number, default: 0 },
     firstColumnOffset: { type: Number, default: 0 }
@@ -504,12 +511,6 @@ export default {
   }
 }
 
-@container settings-form (min-width: 1480px) {
-  .settings-form-grid--cards:is([data-columns='3'], [data-columns='4']) {
-    max-inline-size: calc(3.12 * var(--settings-card-max-width) + 2 * var(--settings-column-gap));
-  }
-}
-
 @container settings-form (1480px <= width < 2000px) {
   .settings-form-grid.el-form-renderer.el-form[data-columns='4'] {
     grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.12fr);
@@ -519,6 +520,21 @@ export default {
   .settings-form-grid[data-columns='4'] > .settings-block {
     --settings-active-area: var(--settings-three-area);
     grid-area: var(--settings-active-area);
+  }
+}
+
+@container settings-form (min-width: 1480px) {
+  .settings-form-grid--cards:is([data-columns='3'], [data-columns='4']) {
+    max-inline-size: calc(3.12 * var(--settings-card-max-width) + 2 * var(--settings-column-gap));
+  }
+
+  .settings-form-grid.el-form-renderer.el-form.settings-form-grid--wide-rows {
+    --settings-wide-rows: 1;
+    grid-template-rows: auto;
+  }
+
+  .settings-form-grid.settings-form-grid--wide-rows > .settings-block {
+    --settings-active-area: auto;
   }
 }
 

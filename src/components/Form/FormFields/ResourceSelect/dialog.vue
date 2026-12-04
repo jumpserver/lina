@@ -16,6 +16,7 @@
       <div :id="titleId" :class="[titleClass, 'resource-select-dialog__title']">
         {{ dialogTitle }}
       </div>
+      <slot name="header-extra" />
     </template>
 
     <div class="resource-select-dialog__content">
@@ -129,6 +130,14 @@ export default {
     resourceName: {
       type: String,
       default: ''
+    },
+    title: {
+      type: String,
+      default: ''
+    },
+    closeOnConfirm: {
+      type: Boolean,
+      default: true
     },
     valueKey: {
       type: String,
@@ -291,7 +300,9 @@ export default {
       return this.resourceName || ''
     },
     dialogTitle() {
-      return this.$t('ResourceSelectDialogTitle', { resource: this.displayResourceName })
+      return (
+        this.title || this.$t('ResourceSelectDialogTitle', { resource: this.displayResourceName })
+      )
     },
     selectedCount() {
       return this.draftValue.length
@@ -480,12 +491,17 @@ export default {
       return this.draftValue.map((id) => this.resourceCache.get(String(id))).filter(Boolean)
     },
     getSharedTableMetadata(url) {
-      if (this.tableMetadataRequest && this.tableMetadataRequestUrl === url) {
+      // ListTable strips data filters from OPTIONS. Keep an explicitly selected organization.
+      const oid = this.getQueryParams().oid
+      const metadataUrl = new URL(url, location.origin)
+      if (oid) metadataUrl.searchParams.set('oid', oid)
+      const requestUrl = metadataUrl.pathname + metadataUrl.search
+      if (this.tableMetadataRequest && this.tableMetadataRequestUrl === requestUrl) {
         return this.tableMetadataRequest
       }
 
-      this.tableMetadataRequestUrl = url
-      const request = this.$store.dispatch('common/getUrlMeta', { url })
+      this.tableMetadataRequestUrl = requestUrl
+      const request = this.$store.dispatch('common/getUrlMeta', { url: requestUrl })
       const sharedRequest = request.catch((error) => {
         if (this.tableMetadataRequest === sharedRequest) {
           this.tableMetadataRequest = null
@@ -914,7 +930,7 @@ export default {
       }
 
       this.$emit('confirm', [...this.draftValue], this.getSelectedResources())
-      this.$emit('update:visible', false)
+      if (this.closeOnConfirm) this.$emit('update:visible', false)
     },
     async handleCancel() {
       await this.closeNodeSearchPopovers()

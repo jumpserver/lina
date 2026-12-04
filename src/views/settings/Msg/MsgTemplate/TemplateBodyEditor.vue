@@ -293,22 +293,18 @@ export default {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
+@use '@/components/Settings/codeEditor' as editor;
+
 .template-body-editor {
-  min-width: 0;
+  @include editor.surface;
 }
+
 .template-body-editor__toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
-  padding: 5px 7px;
+  @include editor.toolbar;
   padding-inline-start: var(--template-editor-content-inset, 38px);
-  border: 1px solid var(--el-border-color);
-  border-bottom: 0;
-  border-radius: 6px 6px 0 0;
-  background: var(--el-fill-color-light);
 }
+
 .template-body-editor__tool-group {
   display: flex;
   align-items: center;
@@ -318,94 +314,20 @@ export default {
   padding-inline-start: 5px;
   border-inline-start: 1px solid var(--el-border-color-light);
 }
+
 .template-body-editor__tool {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 28px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--list-corner-radius, 4px);
-  color: var(--el-text-color-regular);
-  background: transparent;
-  font-size: 13px;
-  cursor: pointer;
-  transition: background-color 120ms ease;
+  @include editor.tool;
 }
-.template-body-editor__tool:hover:not(:disabled) {
-  background: var(--el-fill-color);
-}
-.template-body-editor__tool:active:not(:disabled) {
-  background: var(--el-fill-color-darker);
-}
-.template-body-editor__tool:focus-visible {
-  outline: 2px solid var(--el-color-primary);
-  outline-offset: 1px;
-}
-.template-body-editor__tool:disabled {
-  color: var(--el-disabled-text-color);
-  cursor: not-allowed;
-}
+
 .template-body-editor__format {
-  width: auto;
-  margin-inline-start: auto;
-  padding-inline: 8px;
-  gap: 6px;
-  font-weight: 400;
+  @include editor.format-action;
 }
+
 .template-body-editor__error {
   margin: 6px 0 0;
   color: var(--el-color-danger);
   font-size: 12px;
   line-height: 1.5;
   overflow-wrap: anywhere;
-}
-.template-body-editor :deep(.cm-editor) {
-  min-width: 0;
-  min-height: 180px;
-  max-height: max(180px, 80dvh);
-  border: 1px solid var(--el-border-color);
-  border-radius: 6px;
-  overflow: hidden;
-  resize: vertical;
-  background: var(--el-bg-color);
-  font-size: 13px;
-}
-.template-body-editor :deep(.cm-editor.cm-focused) {
-  outline: none;
-  border-color: var(--el-color-primary);
-}
-.template-body-editor :deep(.cm-editor) {
-  border-radius: 0 0 6px 6px;
-}
-.template-body-editor :deep(.cm-editor .cm-selectionBackground),
-.template-body-editor
-  :deep(.cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground) {
-  background-color: color-mix(in srgb, var(--el-color-primary) 24%, transparent);
-}
-.template-body-editor :deep(.cm-selectionMatch) {
-  background-color: color-mix(in srgb, var(--el-color-primary) 12%, transparent);
-}
-.template-body-editor :deep(.cm-scroller) {
-  overflow: auto;
-  font-family: var(--el-font-family-monospace, ui-monospace, SFMono-Regular, Menlo, monospace);
-  line-height: 1.6;
-}
-.template-body-editor :deep(.cm-content) {
-  padding: 10px 0;
-}
-.template-body-editor :deep(.cm-gutters) {
-  background: var(--el-fill-color-light);
-  color: var(--el-text-color-secondary);
-  border-right: 1px solid var(--el-border-color-light);
-}
-.template-body-editor :deep(.cm-activeLine) {
-  /* CodeMirror draws selections behind text. An opaque active-line surface
-     would cover a selection contained in the current line. */
-  background: transparent;
-}
-.template-body-editor :deep(.cm-activeLineGutter) {
-  background: var(--el-fill-color-lighter);
 }
 </style>

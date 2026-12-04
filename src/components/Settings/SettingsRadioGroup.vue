@@ -152,9 +152,9 @@ export default {
   :deep(.el-radio.el-radio--small) {
     flex: 0 0 auto;
     width: auto;
-    min-height: 32px;
+    min-height: 28px;
     align-items: center;
-    padding: 8px 10px;
+    padding: 4px 10px;
     border-radius: var(--list-corner-radius, 4px);
   }
 
@@ -189,6 +189,12 @@ export default {
   .settings-radio-group.el-radio-group :deep(.el-radio.el-radio--small) {
     min-height: 44px;
     padding-block: 11px;
+  }
+
+  .settings-radio-group--inline.el-radio-group :deep(.el-radio.el-radio--small) {
+    padding-block: 5px;
+    border-block: 6px solid transparent;
+    background-clip: padding-box;
   }
 }
 </style>

@@ -50,6 +50,7 @@
             {{ fieldErrors.subject }}
           </p>
         </div>
+        <TemplateSubjectPreview v-show="viewMode !== 'edit'" :subject="preview?.subject" />
         <section
           v-show="viewMode !== 'preview'"
           class="template-editor__fields"
@@ -134,7 +135,13 @@
 
     <SettingsDialog
       :visible="restoreVisible"
-      :title="$t('NotificationTemplates.RestoreConfirm')"
+      :title="
+        $t(
+          canEditSubject
+            ? 'NotificationTemplates.RestoreUserCreatedConfirm'
+            : 'NotificationTemplates.RestoreConfirm'
+        )
+      "
       :close-on-click-modal="!restoring"
       :close-on-press-escape="!restoring"
       :before-close="beforeCloseRestore"
@@ -142,7 +149,16 @@
       @update:visible="restoreVisible = $event"
       @cancel="restoreVisible = false"
     >
-      <p class="template-editor__notice">{{ $t('NotificationTemplates.RestoreHelp') }}</p>
+      <p class="template-editor__notice">
+        {{
+          $t(
+            canEditSubject
+              ? 'NotificationTemplates.RestoreUserCreatedHelp'
+              : 'NotificationTemplates.RestoreHelp',
+            { subject: $t('NotificationTemplates.Created') }
+          )
+        }}
+      </p>
       <p v-if="restoreError" class="template-editor__error" role="alert">{{ restoreError }}</p>
       <template #footer>
         <el-button
@@ -174,6 +190,7 @@ import {
 } from '@/components/Settings'
 import TemplateBodyEditor from './TemplateBodyEditor.vue'
 import TemplatePreview from './TemplatePreview.vue'
+import TemplateSubjectPreview from './TemplateSubjectPreview.vue'
 import TemplateVariables from './TemplateVariables.vue'
 import { USER_CREATED_TEMPLATE, templateDraft, templateChanges, errorText } from './templateState'
 import { convertTemplateFormat, renderTemplateHtml } from './templateFormat'
@@ -190,6 +207,7 @@ export default {
     SettingsSelect,
     TemplateBodyEditor,
     TemplatePreview,
+    TemplateSubjectPreview,
     TemplateVariables
   },
   props: {
@@ -556,16 +574,13 @@ export default {
         if (!metadata || metadata.content_error || typeof metadata.effective_content !== 'string') {
           throw new Error(metadata?.content_error || this.$t('NotificationTemplates.LoadFailed'))
         }
-        const original = templateDraft(metadata)
-        // Restore only the body template. Historical user-created settings stay intact.
-        this.draft.template_content = original.template_content
-        this.baseline.template_content = original.template_content
-        this.draft.format = original.format
-        this.baseline.format = original.format
+        this.draft = templateDraft(metadata)
+        this.baseline = { ...this.draft }
         this.formatSources = {}
         this.metadata = { ...this.metadata, ...metadata }
         this.restoreVisible = false
-        delete this.fieldErrors.template_content
+        this.fieldErrors = {}
+        this.requestError = ''
         this.$emit('saved', { ...metadata, template_name: this.template.template_name })
         this.$message.success(this.$t('UpdateSuccessMsg'))
       } catch (error) {

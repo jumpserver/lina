@@ -1096,7 +1096,6 @@
   "DynamicUsername": "Dynamic username",
   "EMailReport": "Send email",
   "Edit": "Edit",
-  "EditRecipient": "Edit recipient",
   "EditSecret": "Edit secret",
   "Edition": "Version",
   "Effective": "Effective",
@@ -1466,7 +1465,6 @@
   "MenuPermissions": "Policies",
   "MenuUsers": "Users",
   "Message": "Message",
-  "MessageType": "Message type",
   "Method": "method",
   "MethodNotAllowed": "does not allow",
   "MethodOnlyAllowed": "method, only allowed",
@@ -1764,7 +1762,6 @@
   "RealTimeData": "Real-time",
   "Reason": "Reason",
   "Receiver": "Receiver",
-  "Receivers": "Receiver",
   "Recent (7 days)": "Recent (7 days)",
   "RecentLogin": "Recent login",
   "RecentPasswordChangeFailed": "Recent password change failed",
@@ -4470,7 +4467,7 @@
     "Sender": "Sender address",
     "SenderHelp": "Leave blank to use the sign-in username as the sender address. If the username isn’t an email address, enter a sender address here",
     "Encryption": "Transport encryption",
-    "Unencrypted": "None",
+    "Unencrypted": "None (insecure)",
     "UnencryptedHelp": "Send email over a plain SMTP connection without transport encryption",
     "SSLHelp": "Use implicit TLS to encrypt the connection from the start, before authentication and email delivery; usually on port 465",
     "TLSHelp": "Establish an SMTP connection, then upgrade it to TLS with STARTTLS before authentication and email delivery; usually on port 587",
@@ -4584,7 +4581,7 @@
     "Preview": "Preview",
     "Edit": "Back to editing",
     "PreviewHelp": "Preview the current email with sample data without saving or sending it",
-    "RestoreHelp": "Restores the built-in message body and keeps the saved email subject",
+    "RestoreHelp": "Restore the built-in message body for this notification.",
     "RestoreConfirm": "Restore the built-in message body?",
     "LoadFailed": "Unable to load message templates. Try again",
     "OperationFailed": "Couldn’t complete the request. Check your settings and try again.",
@@ -4633,7 +4630,11 @@
     "BodyFormat": "Body format",
     "HTMLFormat": "HTML",
     "MarkdownFormat": "Markdown",
-    "ResizePreview": "Resize preview"
+    "ResizePreview": "Resize preview",
+    "RestoreUserCreatedConfirm": "Restore the default email subject and message body?",
+    "RestoreUserCreatedHelp": "The email subject will revert to “{subject}” and the message body to the built-in template. Changes take effect as soon as you confirm.",
+    "SubjectPreview": "Email subject preview",
+    "SubjectPrefixLocation": "To change the email subject prefix, open {settings} at the top of the template list."
   },
   "TemplateEditor": {
     "Formatting": "Formatting",
@@ -4674,5 +4675,15 @@
     "TestSection": "Test",
     "CustomFileInstructions": "In JumpServer Core, implement {entry} in {path}. Whenever you install or update the script, set {checksum} in the Core configuration to the file’s MD5 checksum and restart Core.",
     "Enable": "Enable SMS"
+  },
+  "SubscriptionSettings": {
+    "Notice": "Choose who to notify for each event and how to reach them. Inbox notifications are always on.",
+    "Inbox": "Inbox",
+    "ManageRecipients": "Select recipients for {message}",
+    "Empty": "No system notifications available to subscribe to",
+    "LoadFailed": "Could not load subscriptions. Try again.",
+    "GroupRecipientsHelp": "Members of subscribed user groups will continue to receive this notification.",
+    "Event": "Event",
+    "DeliveryChannels": "Delivery channels"
   }
 }

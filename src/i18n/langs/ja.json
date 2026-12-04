@@ -957,7 +957,6 @@
   "DynamicUsername": "ダイナミックユーザー名",
   "EMailReport": "メールを送信する",
   "Edit": "編集",
-  "EditRecipient": "受取人の編集",
   "EditSecret": "暗号文編集",
   "Edition": "バージョン",
   "Effective": "効果",
@@ -1325,7 +1324,6 @@
   "MenuPermissions": "管理",
   "MenuUsers": "ユーザー管理",
   "Message": "メッセージ",
-  "MessageType": "メッセージタイプ",
   "Method": "メソッド",
   "MethodNotAllowed": "使用できません",
   "MethodOnlyAllowed": "メソッドは使用のみ許可されています",
@@ -1622,7 +1620,6 @@
   "RealTimeData": "リアルタイムデータ",
   "Reason": "理由",
   "Receiver": "受信者",
-  "Receivers": "受取人",
   "Recent (7 days)": "最近7日",
   "RecentLogin": "最近のログイン",
   "RecentPasswordChangeFailed": " 最近のパスワード変更失敗 ",
@@ -4454,7 +4451,7 @@
     "Sender": "送信者アドレス",
     "SenderHelp": "空欄の場合は認証ユーザー名を送信元アドレスに使います。ユーザー名がメールアドレスでない場合は、送信元アドレスを入力してください",
     "Encryption": "通信の暗号化",
-    "Unencrypted": "暗号化なし",
+    "Unencrypted": "暗号化なし（安全ではありません）",
     "UnencryptedHelp": "通常の SMTP 接続でメールを送信し、通信を暗号化しません",
     "SSLHelp": "暗黙的 TLS を使用して接続開始時から暗号化し、その後に認証とメール送信を行います。通常はポート 465 を使用します",
     "TLSHelp": "SMTP 接続を確立した後、STARTTLS で TLS 暗号化接続に切り替えてから認証とメール送信を行います。通常はポート 587 を使用します",
@@ -4568,7 +4565,7 @@
     "Preview": "本文プレビュー",
     "Edit": "編集に戻る",
     "PreviewHelp": "設定を保存したりメールを送信したりせずに、サンプルデータでメールをプレビューできます",
-    "RestoreHelp": "この通知の本文を組み込みテンプレートに戻します。保存済みのメール件名は保持されます",
+    "RestoreHelp": "この通知の本文を組み込みテンプレートに戻します。",
     "RestoreConfirm": "本文を組み込みテンプレートに戻しますか？",
     "LoadFailed": "通知テンプレートを読み込めませんでした。もう一度お試しください",
     "OperationFailed": "操作に失敗しました。設定を確認して、もう一度お試しください",
@@ -4617,7 +4614,11 @@
     "BodyFormat": "本文の形式",
     "HTMLFormat": "HTML",
     "MarkdownFormat": "Markdown",
-    "ResizePreview": "プレビューの高さを調整"
+    "ResizePreview": "プレビューの高さを調整",
+    "RestoreUserCreatedConfirm": "メールの件名と本文を初期設定に戻しますか？",
+    "RestoreUserCreatedHelp": "メールの件名は「{subject}」に、通知本文は組み込みテンプレートに戻ります。変更は確定と同時に反映されます。",
+    "SubjectPreview": "メール件名プレビュー",
+    "SubjectPrefixLocation": "メール件名の接頭辞を変更するには、テンプレート一覧の上部にある「{settings}」を開いてください。"
   },
   "TemplateEditor": {
     "Formatting": "書式ツール",
@@ -4658,5 +4659,15 @@
     "TestSection": "SMS テスト",
     "CustomFileInstructions": "JumpServer Core の {path} に {entry} を実装してください。スクリプトを配置または更新するたびに、Core の設定項目 {checksum} にファイルの MD5 チェックサムを指定し、Core を再起動してください。",
     "Enable": "SMS を有効にする"
+  },
+  "SubscriptionSettings": {
+    "Notice": "イベントごとに通知先と通知方法を設定します。受信トレイへの通知は常に有効です。",
+    "Inbox": "受信トレイ",
+    "ManageRecipients": "「{message}」の通知先を選択",
+    "Empty": "購読できるシステム通知はありません",
+    "LoadFailed": "通知の購読設定を読み込めませんでした。もう一度お試しください。",
+    "GroupRecipientsHelp": "この通知を購読しているユーザーグループのメンバーには、引き続き通知が届きます。",
+    "Event": "イベント",
+    "DeliveryChannels": "通知方法"
   }
 }

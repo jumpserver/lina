@@ -34,7 +34,7 @@ export default {
       validator: (value) => ['start', 'center'].includes(value)
     },
     maxWidth: { type: [Number, String], default: 920 },
-    controlWidth: { type: [Number, String], default: 350 }
+    controlWidth: { type: [Number, String], default: 500 }
   },
   computed: {
     panelStyle() {
@@ -84,6 +84,15 @@ export default {
 
 .settings-form-panel--bordered :deep(.settings-form-card) {
   border-color: var(--el-border-color-light);
+}
+
+/* A leading form section supplies its own top inset inside the white panel. */
+.settings-form-panel:not(.settings-form-panel--bordered, .settings-form-panel--inset-content):has(
+    .settings-form-card--sectioned
+      > .settings-card__body:first-child
+      > .settings-form-section:first-child
+  ) {
+  padding-block-start: 0;
 }
 
 /* Clip extended section rules at the panel padding, independently of the

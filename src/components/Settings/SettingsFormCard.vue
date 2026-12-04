@@ -193,6 +193,7 @@ export default {
 
 <style lang="scss" scoped>
 .settings-form-card.settings-card {
+  --settings-section-heading-gap: 20px;
   --settings-field-gap: 20px;
   --settings-footer-bottom-gap: 12px;
   overflow: clip;
@@ -205,6 +206,11 @@ export default {
 
 .settings-form-card :deep(> .settings-card__body) {
   padding-block: 18px;
+}
+
+.settings-form-card--sectioned :deep(> .settings-card__body:first-child) {
+  /* Include the card's 1px top border in the first heading's inset. */
+  padding-block-start: calc(var(--settings-section-heading-gap) - 1px);
 }
 
 .settings-form-card :deep(.el-form-item.is-required > .el-form-item__label::before) {

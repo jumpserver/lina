@@ -1078,7 +1078,6 @@
   "DynamicUsername": "动态用户名",
   "EMailReport": "发送邮件",
   "Edit": "编辑",
-  "EditRecipient": "编辑接收人",
   "EditSecret": "编辑密文",
   "Edition": "版本",
   "Effective": "生效",
@@ -1447,7 +1446,6 @@
   "MenuPermissions": "授权管理",
   "MenuUsers": "用户管理",
   "Message": "消息",
-  "MessageType": "消息类型",
   "Method": "方法",
   "MethodNotAllowed": "不允许使用",
   "MethodOnlyAllowed": "方法，仅允许使用",
@@ -1744,7 +1742,6 @@
   "RealTimeData": "实时数据",
   "Reason": "原因",
   "Receiver": "接收人",
-  "Receivers": "接收人",
   "Recent (7 days)": "最近7天",
   "RecentLogin": "最近登录",
   "RecentPasswordChangeFailed": "最近改密失败",
@@ -4469,8 +4466,8 @@
     "PasswordHelp": "若服务商要求使用客户端授权码或应用专用密码，请填写对应凭据",
     "Sender": "发件人地址",
     "SenderHelp": "留空时使用认证用户名作为发件人地址；若用户名不是邮箱地址，请单独填写",
-    "Encryption": "加密传输",
-    "Unencrypted": "不加密",
+    "Encryption": "传输加密",
+    "Unencrypted": "不加密（不安全）",
     "UnencryptedHelp": "通过普通 SMTP 连接发送邮件，不使用传输加密",
     "SSLHelp": "使用隐式 TLS，连接建立时即进行加密，再执行身份认证和邮件发送，通常使用端口 465",
     "TLSHelp": "先建立 SMTP 连接，再通过 STARTTLS 升级为 TLS 加密连接，之后执行身份认证和邮件发送，通常使用端口 587",
@@ -4584,7 +4581,7 @@
     "Preview": "预览正文",
     "Edit": "返回编辑",
     "PreviewHelp": "使用示例数据展示当前配置的邮件效果，不保存配置或发送邮件",
-    "RestoreHelp": "恢复当前通知的内置正文模板，已保存的邮件主题保持不变",
+    "RestoreHelp": "确认后，此通知的正文将恢复为内置模板。",
     "RestoreConfirm": "恢复内置正文模板？",
     "LoadFailed": "加载消息模板失败，请重试",
     "OperationFailed": "操作失败，请检查配置后重试",
@@ -4633,7 +4630,11 @@
     "BodyFormat": "正文格式",
     "HTMLFormat": "HTML",
     "MarkdownFormat": "Markdown",
-    "ResizePreview": "调整预览高度"
+    "ResizePreview": "调整预览高度",
+    "RestoreUserCreatedConfirm": "恢复默认邮件主题和正文？",
+    "RestoreUserCreatedHelp": "邮件主题将恢复为“{subject}”，通知正文将恢复为内置模板。确认后立即生效。",
+    "SubjectPreview": "预览邮件主题",
+    "SubjectPrefixLocation": "邮件主题前缀可在模板列表顶部的“{settings}”中修改。"
   },
   "TemplateEditor": {
     "Formatting": "格式工具",
@@ -4674,5 +4675,15 @@
     "TestSection": "短信测试",
     "CustomFileInstructions": "在 JumpServer Core 的 {path} 中实现 {entry}。每次部署或更新脚本后，将 Core 配置项 {checksum} 设为该文件的 MD5 值，并重启 Core 服务。",
     "Enable": "启用短信服务"
+  },
+  "SubscriptionSettings": {
+    "Notice": "为每个事件选择接收人和接收方式。站内信始终启用。",
+    "Inbox": "站内信",
+    "ManageRecipients": "{message} · 选择接收人",
+    "Empty": "暂无可订阅的系统消息",
+    "LoadFailed": "无法加载消息订阅，请重试。",
+    "GroupRecipientsHelp": "已订阅用户组中的成员会继续收到此通知。",
+    "Event": "事件",
+    "DeliveryChannels": "接收方式"
   }
 }
