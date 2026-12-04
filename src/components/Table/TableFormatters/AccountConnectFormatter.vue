@@ -115,8 +115,8 @@ export default {
         const res = await this.$axios.get(url)
 
         // LDAP only serves automation tasks (change secret, push...) and has no connect method.
-        const hidden = ['winrm', 'ldap']
-        this.protocols = res.protocols.filter((protocol) => !hidden.includes(protocol.name)) || []
+        const hidden = new Set(['winrm', 'ldap'])
+        this.protocols = res.protocols.filter((protocol) => !hidden.has(protocol.name)) || []
       } catch (e) {
         throw new Error(`Error getting protocols: ${e}`)
       }
