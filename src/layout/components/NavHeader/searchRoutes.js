@@ -2,9 +2,14 @@ const MAX_ROUTE_SUGGESTIONS = 5
 
 function normalizePath(path) {
   if (!path) return ''
+  if (isExternalPath(path)) return path
   const normalized = path.startsWith('/') ? path : `/${path}`
   const collapsed = normalized.replace(/\/{2,}/g, '/')
   return collapsed.length > 1 ? collapsed.replace(/\/+$/, '') : collapsed
+}
+
+function isExternalPath(path) {
+  return /^https?:\/\//i.test(path)
 }
 
 function resolveRoutePath(route, parentPath) {
@@ -24,9 +29,11 @@ function isDynamicPath(path) {
 
 function isSearchableRoute(route, path) {
   if (!path || path === '/') return false
+  if (route.meta?.external) return false
+  if (isExternalPath(route.path) || isExternalPath(path)) return false
   if (route.meta?.action && route.meta.action !== 'list') return false
   if (isDynamicPath(path)) return false
-  return !route.children?.length
+  return !Array.isArray(route.children)
 }
 
 export function collectSearchRoutes(routes, parentPath = '') {

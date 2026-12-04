@@ -207,6 +207,62 @@ test('collectSearchRoutes de-duplicates equal paths and prefers a titled entry',
   ])
 })
 
+test('collectSearchRoutes skips container routes whose children were all filtered out', () => {
+  const routes = [
+    {
+      path: '/console',
+      children: [
+        {
+          path: '/console/users',
+          name: 'Users',
+          component: { routeViewShell: true },
+          children: [],
+          meta: {
+            fullPath: '/console/users',
+            title: 'Users',
+            action: 'list',
+            permissions: []
+          }
+        }
+      ]
+    }
+  ]
+
+  assert.deepEqual(collectSearchRoutes(routes), [])
+})
+
+test('collectSearchRoutes skips external links', () => {
+  const routes = [
+    {
+      path: '/workbench/',
+      children: [
+        {
+          path: 'https://example.com/luna/files',
+          name: '',
+          meta: {
+            fullPath: '/workbench/https://example.com/luna/files',
+            title: 'File Explorer',
+            action: 'list',
+            external: true
+          }
+        },
+        {
+          path: '/core/',
+          name: 'CoreLink',
+          meta: {
+            fullPath: '/core/',
+            title: 'Core Link',
+            action: 'list',
+            external: true
+          }
+        }
+      ]
+    }
+  ]
+
+  assert.deepEqual(collectSearchRoutes(routes), [])
+})
+
 test('filterSearchRoutes matches title, name, and path and applies the limit', () => {
   const routes = [
     { name: 'UserList', path: '/console/users/users', title: 'User List' },
@@ -242,12 +298,11 @@ test('Search.vue derives route suggestions from the route index and query', () =
   ])
 })
 
-test('Search.vue builds the route index and uses route suggestions on Enter', () => {
+test('Search.vue derives the route index from viewRoutes and uses route suggestions on Enter', () => {
   const viewRoutes = makeRoutes()
-  const context = { viewRoutes, routes: [] }
+  const routes = component.computed.routes.call({ viewRoutes })
 
-  component.methods.buildRouteSuggestions.call(context)
-  assert.deepEqual(context.routes, collectSearchRoutes(viewRoutes))
+  assert.deepEqual(routes, collectSearchRoutes(viewRoutes))
 
   const navigated = []
   component.methods.onEnter.call({
