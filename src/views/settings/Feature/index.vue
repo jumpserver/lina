@@ -24,8 +24,9 @@ export default {
       activeMenu: 'Ticket',
       submenu: [
         {
-          title: this.$t('Ticket'),
+          title: this.$t('TicketSettings.Title'),
           name: 'Ticket',
+          contentCentered: false,
           hidden: !this.$store.getters.hasValidLicense || !this.$hasPerm('settings.change_ticket')
         },
         {

@@ -4699,5 +4699,24 @@
     "NoticeDetails": "After users confirm the announcement, it stays at the top of the dashboard as a banner. Dismissing the banner hides that version in the current browser. Saving changes to the subject, body, View more URL, or display period publishes a new version. During the display period, users who confirmed or dismissed the previous version see the updated dialog when they refresh one of these dashboards or return to JumpServer and open it.",
     "ViewFull": "View full announcement",
     "SubjectTitle": "{subject} ({type})"
+  },
+  "TicketSettings": {
+    "Title": "Ticket settings",
+    "General": "Ticket management",
+    "GeneralHelp": "Enable ticketing, choose how approvals work, and set how long to keep attachments",
+    "Authorization": "Asset access requests",
+    "AuthorizationHelp": "Choose which assets users can request and how long access lasts by default",
+    "Enable": "Ticketing",
+    "DirectApprovalHelp": "Approvers can approve or reject a ticket from a link in the notification without signing in",
+    "Retention": "Attachment retention",
+    "Duration": "Default access duration",
+    "DurationUnit": "Time unit",
+    "EnableHelp": "When enabled, users with permission to view tickets or approval workflows can find the Tickets icon on the right side of the top navigation bar.",
+    "ScopeAllHelp": "Users can request any asset in the ticket’s organization, including assets they have never been granted access to",
+    "ScopePermittedHelp": "Includes assets covered by any permission rule assigned to the user or their groups, even if the rule is disabled, expired, or not yet in effect",
+    "ScopeValidHelp": "Only includes assets covered by an enabled rule assigned to the user or their groups that is currently within its validity period",
+    "VisibleAssetScope": "Assets visible to applicants",
+    "DurationDetails": "The period starts when the form opens. Applicants can change both times before submitting. Assigned approvers can also change them if they can view the organization’s assets and accounts.",
+    "RetentionDetails": "Retention starts when the ticket is submitted, regardless of its status. Changes apply to existing attachments. Deleted files cannot be recovered."
   }
 }

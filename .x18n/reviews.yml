@@ -6709,6 +6709,40 @@ sources:
     fr: e35191a7810ad
     pt_br: e35191a7810ad
     vi: e35191a7810ad
+  TicketSettings.Authorization:
+    zh: 1feb19dfda1264
+  TicketSettings.AuthorizationHelp:
+    zh: 266863310d611
+  TicketSettings.DirectApprovalHelp:
+    zh: 5fe24d940605a
+  TicketSettings.Duration:
+    zh: e420c5a2695d0
+  TicketSettings.DurationDetails:
+    zh: 15a47c7abf1155
+  TicketSettings.DurationUnit:
+    zh: 1e521d1e9b426a
+  TicketSettings.Enable:
+    zh: 1a17116c969093
+  TicketSettings.EnableHelp:
+    zh: 1b53a20357c14a
+  TicketSettings.General:
+    zh: 12428305ed7511
+  TicketSettings.GeneralHelp:
+    zh: 16c91dc2ca8c75
+  TicketSettings.Retention:
+    zh: 17808e385e0858
+  TicketSettings.RetentionDetails:
+    zh: 65b07dcf1456f
+  TicketSettings.ScopeAllHelp:
+    zh: b6950d4082348
+  TicketSettings.ScopePermittedHelp:
+    zh: 16d7fc55c8627d
+  TicketSettings.ScopeValidHelp:
+    zh: 186ec90efa5853
+  TicketSettings.Title:
+    zh: d3b8e8b368425
+  TicketSettings.VisibleAssetScope:
+    zh: 86d15d90879e5
   TicketSource:
     fr: 1f0a974088dcdd
     pt_br: 1f0a974088dcdd
