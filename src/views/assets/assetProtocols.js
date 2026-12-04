@@ -1,6 +1,6 @@
 export const CLICKHOUSE_HTTP_PROTOCOL = 'clickhouse_http'
 
-export const getVisiblePlatformProtocols = (protocols = [], internal) =>
+export const getVisiblePlatformProtocols = (protocols = [], internal = false) =>
   internal
     ? protocols.filter((p) => p.name !== 'svnc' || p.primary || p.required || p.default)
     : protocols
