@@ -179,7 +179,7 @@ export default [
         },
         name: 'ConnectMethodACL',
         meta: {
-          title: i18n.t('ConnectMethodList'),
+          title: i18n.t('ConnectMethodACLs'),
           licenseRequired: true,
           app: 'acls',
           disableOrgsChange: true,
@@ -196,9 +196,9 @@ export default [
               title: i18n.t('ConnectMethodACLs'),
               menuTitle: i18n.t('ConnectMethod')
             },
-            create: { title: i18n.t('ConnectMethodAclCreate') },
-            update: { title: i18n.t('ConnectMethodAclUpdate') },
-            detail: { title: i18n.t('ConnectMethodAclDetail') }
+            create: { title: i18n.t('ConnectMethodACLCreate') },
+            update: { title: i18n.t('ConnectMethodACLUpdate') },
+            detail: { title: i18n.t('ConnectMethodACLDetail') }
           }
         })
       }

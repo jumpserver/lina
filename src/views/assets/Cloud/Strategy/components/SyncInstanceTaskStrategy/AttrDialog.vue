@@ -43,7 +43,7 @@ export default {
     return {
       object: this.getObject(),
       fields: [
-        [this.$t('BasicSetting'), ['name', 'priority']],
+        [this.$t('Basic'), ['name', 'priority']],
         [this.$t('RuleSetting'), ['rule_relation', 'strategy_rules']],
         [this.$t('ActionSetting'), ['strategy_actions']]
       ],

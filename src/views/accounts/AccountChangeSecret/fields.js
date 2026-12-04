@@ -58,7 +58,7 @@ export const getChangeSecretFields = () => {
         secret_strategy === 'specific' || secret_type !== 'password'
     },
     pre_notify: {
-      label: i18n.t('Pre Recipient'),
+      label: i18n.t('PreRecipient'),
       component: Select2,
       el: {
         value: [],
@@ -71,7 +71,7 @@ export const getChangeSecretFields = () => {
       }
     },
     post_notify: {
-      label: i18n.t('Post Recipient'),
+      label: i18n.t('PostRecipient'),
       component: Select2,
       el: {
         value: [],

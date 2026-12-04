@@ -99,7 +99,7 @@ export default [
     redirect: '',
     hidden: true,
     meta: {
-      title: i18n.t('devices'),
+      title: i18n.t('Devices'),
       app: 'assets',
       resource: 'asset'
     },
@@ -178,7 +178,7 @@ export default [
     redirect: '',
     hidden: true,
     meta: {
-      title: i18n.t('gpts'),
+      title: i18n.t('GPTs'),
       app: 'assets',
       resource: 'asset'
     },
