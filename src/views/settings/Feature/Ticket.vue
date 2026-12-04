@@ -130,6 +130,8 @@ export default {
 
 <style scoped lang="scss">
 :deep(.settings-card__body:has(.ticket-duration-unit)) {
+  --settings-number-control-width: 112px;
+  container-type: inline-size;
   display: grid;
   grid-template-columns: minmax(0, 1fr) max-content;
   grid-auto-flow: row dense;
@@ -159,12 +161,16 @@ export default {
   }
 }
 
-:deep(.settings-card[data-field-layout='stacked'] .settings-card__body) {
-  .ticket-duration .settings-number-input {
-    width: 100%;
+:deep(.settings-card[data-field-layout='stacked'] .settings-card__body:has(.ticket-duration-unit)) {
+  grid-template-columns: minmax(0, var(--settings-number-control-width)) minmax(0, 1fr);
+
+  .ticket-duration {
+    // Only the number occupies the first track; its label and help use the full row.
+    width: 100cqi;
   }
 
   .ticket-duration-unit {
+    justify-self: start;
     // The adjacent number moves below its 24px label and the standard 5px row gap.
     padding-block-start: 29px;
   }
