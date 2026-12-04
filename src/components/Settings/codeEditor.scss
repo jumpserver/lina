@@ -65,7 +65,17 @@
   }
   :deep(.cm-editor.cm-focused) {
     outline: none;
-    border-color: var(--el-color-primary);
+  }
+  /* Draw around the visible editing area even when the document scrolls. */
+  :deep(.cm-editor.cm-focused:has(.cm-content[contenteditable='true']:focus)::after) {
+    content: '';
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    inset-inline-start: var(--settings-editor-gutter-width, 0px);
+    border: 1px solid var(--el-color-primary);
+    border-end-end-radius: 5px;
+    pointer-events: none;
   }
   :deep(.cm-editor .cm-selectionBackground),
   :deep(.cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground) {
@@ -94,5 +104,131 @@
   }
   :deep(.cm-activeLineGutter) {
     background: var(--el-fill-color-lighter);
+  }
+  :deep(.cm-foldGutter .cm-gutterElement) {
+    display: grid;
+    // The number stays on the first visual line even when the source line wraps.
+    grid-template-rows: 1lh;
+    place-items: center;
+  }
+  :deep(.cm-foldGutter .cm-gutterElement > span) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: min(20px, 100%);
+    padding: 0;
+    border-radius: 4px;
+    font-size: 0;
+    color: var(--el-text-color-regular);
+  }
+  :deep(.cm-foldGutter .cm-gutterElement > span::before) {
+    content: '';
+    width: 14px;
+    height: 14px;
+    background-color: currentColor;
+    // The same centered chevron rotates in place when the line folds.
+    clip-path: polygon(10% 32%, 16% 26%, 50% 60%, 84% 26%, 90% 32%, 50% 72%);
+  }
+  :deep(.cm-foldGutter .settings-line-folded > span::before) {
+    transform: rotate(-90deg);
+  }
+  :deep(.cm-foldPlaceholder) {
+    display: inline-block;
+    min-width: 26px;
+    padding: 0 4px;
+    border: 1px solid var(--el-border-color);
+    border-radius: 4px;
+    background: var(--el-fill-color-light);
+    color: var(--el-text-color-regular);
+    font-size: 15px;
+    line-height: 18px;
+    text-align: center;
+    vertical-align: middle;
+  }
+  :deep(.cm-foldGutter span:hover),
+  :deep(.cm-foldPlaceholder:hover) {
+    background: var(--el-fill-color);
+    color: var(--el-text-color-primary);
+  }
+
+  :deep(.cm-panels-bottom:has(.cm-search)) {
+    flex-shrink: 0;
+    max-height: 60%;
+    overflow-y: auto;
+    border-color: var(--el-border-color);
+    background: var(--el-fill-color-light);
+    color: var(--el-text-color-regular);
+  }
+  :deep(.cm-panel.cm-search) {
+    padding: 4px 36px 4px 10px;
+    font: 13px / 1.5 var(--el-font-family);
+
+    .cm-textfield,
+    .cm-button,
+    label {
+      box-sizing: border-box;
+      height: 24px;
+      margin: 2px 6px 2px 0;
+      font: inherit;
+      vertical-align: middle;
+    }
+    .cm-textfield,
+    .cm-button {
+      padding: 0 8px;
+      border: 1px solid var(--el-border-color);
+      border-radius: 4px;
+      background: var(--el-bg-color);
+      color: inherit;
+    }
+    .cm-textfield {
+      width: 15ch;
+      max-width: calc(100% - 6px);
+
+      &:focus {
+        border-color: var(--el-color-primary);
+        outline: none;
+        box-shadow: none;
+      }
+    }
+    .cm-button,
+    label,
+    [name='close'] {
+      display: inline-flex;
+      align-items: center;
+      cursor: pointer;
+    }
+    .cm-button,
+    [name='close'] {
+      justify-content: center;
+    }
+    label {
+      gap: 4px;
+      white-space: nowrap;
+    }
+    input[type='checkbox'] {
+      flex: none;
+      width: 15px;
+      height: 15px;
+      margin: 0;
+      accent-color: var(--el-color-primary);
+    }
+    [name='close'] {
+      top: 6px;
+      right: 4px;
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      color: inherit;
+      font-size: 20px;
+      line-height: 1;
+    }
+    button:hover {
+      background: var(--el-fill-color);
+    }
+    :is(button, input[type='checkbox']):focus-visible {
+      outline: 1px solid var(--el-color-primary);
+      outline-offset: -1px;
+    }
   }
 }

@@ -32,6 +32,8 @@
     "@codemirror/lang-markdown": "^6",
     "@codemirror/language": "^6.11.3",
     "@codemirror/legacy-modes": "^6",
+    "@codemirror/state": "^6.0.0",
+    "@codemirror/view": "^6.0.0",
     "@element-plus/icons-vue": "^2.3.2",
     "@fontsource/open-sans": "^5.2.7",
     "@fortawesome/fontawesome-free": "7.3.1",

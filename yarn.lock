@@ -5136,6 +5136,8 @@ __metadata:
     "@codemirror/lang-markdown": "npm:^6"
     "@codemirror/language": "npm:^6.11.3"
     "@codemirror/legacy-modes": "npm:^6"
+    "@codemirror/state": "npm:^6.0.0"
+    "@codemirror/view": "npm:^6.0.0"
     "@element-plus/icons-vue": "npm:^2.3.2"
     "@fontsource/open-sans": "npm:^5.2.7"
     "@fortawesome/fontawesome-free": "npm:7.3.1"

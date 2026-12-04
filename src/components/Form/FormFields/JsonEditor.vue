@@ -26,6 +26,7 @@
       :extensions="extensions"
       :style="settingsStyle ? undefined : { minHeight: '240px' }"
       class="editor"
+      @ready="observeSettingsGutter"
       @blur="handleBlur"
     />
   </div>
@@ -33,11 +34,13 @@
 
 <script>
 import { Codemirror } from 'vue-codemirror'
+import { foldMarkers } from '@/components/Settings/bodyEditor/foldMarkers'
 import { basicSetup, EditorView } from 'codemirror'
 import { StreamLanguage } from '@codemirror/language'
 import { json } from '@codemirror/legacy-modes/mode/javascript'
 import { markRaw } from 'vue'
 import _isEqual from 'lodash/isEqual'
+import { observeGutterWidth } from '@/components/Settings/bodyEditor/gutterWidth'
 
 function stringifyValue(value) {
   if (typeof value === 'string') {
@@ -94,6 +97,7 @@ export default {
       // Proxy 包裹会导致 lineNumbers 等 gutter 无法去重而重复渲染（行号出现多列）。
       extensions: markRaw([
         basicSetup,
+        foldMarkers,
         StreamLanguage.define(json),
         ...(this.lineWrapping ? [EditorView.lineWrapping] : [])
       ])
@@ -129,11 +133,16 @@ export default {
     }
   },
   beforeUnmount() {
+    this.gutterObserver?.disconnect()
     if (this.emitTimer) {
       clearTimeout(this.emitTimer)
     }
   },
   methods: {
+    observeSettingsGutter({ view }) {
+      this.gutterObserver?.disconnect()
+      if (this.settingsStyle) this.gutterObserver = observeGutterWidth(view, this.$el)
+    },
     parseEditorValue() {
       if (!this.editorValue.trim()) {
         return {}

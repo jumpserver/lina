@@ -12,7 +12,7 @@
     :model-value="value"
     :show-arrow="false"
     :offset="6"
-    :placement="menuPlacement"
+    :placement="preferStart ? 'bottom-start' : menuPlacement"
     :fallback-placements="fallbackPlacements"
     :popper-class="menuClasses"
     @pointerdown.capture="keyboardNavigating = false"
@@ -74,6 +74,7 @@ export default {
     ariaRequired: { type: Boolean, default: undefined },
     value: { type: [String, Number, Boolean, Array], default: '' },
     options: { type: Array, default: undefined },
+    preferStart: Boolean,
     popperClass: { type: String, default: '' },
     fitContent: { type: Boolean, default: true }
   },
@@ -116,6 +117,7 @@ export default {
         .join(' ')
     },
     fallbackPlacements() {
+      if (this.preferStart) return ['bottom-end', 'top-start', 'top-end']
       return [this.menuPlacement === 'bottom-end' ? 'top-end' : 'top-start']
     },
     optionWidthStyle() {
@@ -188,7 +190,7 @@ export default {
     handleVisibleChange(visible) {
       this.open = visible
       this.stopPlacementObservers()
-      if (!visible) return
+      if (!visible || this.preferStart) return
       this.updateMenuPlacement()
       const row = this.$el.closest('.el-form-item')
       const card = this.$el.closest('.settings-card')
@@ -210,7 +212,7 @@ export default {
       this.placementMutationObserver = null
     },
     updateMenuPlacement() {
-      if (!this.open || !this.$el?.isConnected) return
+      if (!this.open || this.preferStart || !this.$el?.isConnected) return
       const row = this.$el.closest('.el-form-item')
       const card = this.$el.closest('.settings-card')
       const belowLabel =
@@ -389,5 +391,11 @@ export default {
   .el-select-dropdown:not(.is-multiple)
   .el-select-dropdown__item.is-hovering:not(.is-disabled):not(:hover) {
   background-color: transparent;
+}
+.settings-select-options.settings-page-size-options .el-select-dropdown__item {
+  height: 28px;
+  line-height: 28px;
+  font-size: 12px;
+  text-align: start;
 }
 </style>

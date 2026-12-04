@@ -31,11 +31,7 @@ export default {
   },
   data() {
     return {
-      visible: false,
-      URLSite: {
-        HELP_DOCUMENT_URL: '',
-        HELP_SUPPORT_URL: ''
-      }
+      visible: false
     }
   },
   computed: {
@@ -43,21 +39,14 @@ export default {
       return this.$store.getters.hasValidLicense
     }
   },
-  created() {
-    this.initHelpURL()
-  },
   methods: {
-    initHelpURL() {
-      this.URLSite.HELP_DOCUMENT_URL = this.$store.getters.publicSettings.HELP_DOCUMENT_URL
-      this.URLSite.HELP_SUPPORT_URL = this.$store.getters.publicSettings.HELP_SUPPORT_URL
-    },
     handleCommand(command) {
       switch (command) {
         case 'download':
           window.open(addBasePath('/core/download/'), '_blank', 'noopener,noreferrer')
           break
         case 'support':
-          window.open(this.URLSite.HELP_SUPPORT_URL, '_blank')
+          window.open(this.$store.getters.publicSettings.HELP_SUPPORT_URL, '_blank')
           break
         case 'enterprise':
           window.open('https://www.jumpserver.com/#section-edition', '_blank')
@@ -66,7 +55,7 @@ export default {
           this.visible = true
           break
         default:
-          window.open(this.URLSite.HELP_DOCUMENT_URL, '_blank')
+          window.open(this.$store.getters.publicSettings.HELP_DOCUMENT_URL, '_blank')
           break
       }
     }

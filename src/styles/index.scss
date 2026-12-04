@@ -811,11 +811,34 @@ li.rmenu i.fa {
   flex-shrink: 0;
 }
 
-// 提示文字字号、换行会改变 Alert 高度，关闭按钮不能沿用 Element Plus 固定的 top。
+// Keep feedback inside forms and dialogs vertically centered.
 .el-alert .el-alert__close-btn,
 .el-alert .el-alert__close-btn.is-customed {
   top: 50%;
   transform: translateY(-50%);
+}
+
+// Pin page notices independently of the number of lines, including list tabs
+// whose first-level wrapper contains the notice and the table.
+:is(.page-head, .wrapper-content, .tab-page-content, [data-list-layout='container']) > .el-alert,
+:is(.wrapper-content, .tab-page-content) > div:not([class]) > .el-alert,
+.el-alert:is(.page-alert, .tab-page-alert, .base-list-alert) {
+  &:not(:where(.el-form, .el-dialog, .el-drawer) *):has(
+      > .el-alert__content > .el-alert__close-btn
+    ) {
+    padding-right: 40px;
+
+    > .el-alert__content {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    > .el-alert__content > .el-alert__close-btn {
+      top: 8px;
+      right: 12px;
+      transform: none;
+    }
+  }
 }
 
 .el-alert.el-alert--success.is-light {

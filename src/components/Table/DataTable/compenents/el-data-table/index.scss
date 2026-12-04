@@ -230,13 +230,6 @@ $page-size-font-size: 12px;
   margin-top: 10px;
 }
 
-:global(.el-data-table__page-size-menu .el-select-dropdown__item) {
-  height: 28px;
-  line-height: 28px;
-  font-size: $page-size-font-size;
-  text-align: start;
-}
-
 .el-data-table :deep(.el-pagination) {
   display: flex;
   align-items: center;

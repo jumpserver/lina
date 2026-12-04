@@ -404,7 +404,10 @@
   }
 }
 
-.el-dialog.dialog .dialog-footer .el-button {
+.el-dialog.dialog .dialog-footer .el-button,
+.el-dialog
+  .el-dialog__footer
+  .el-button--primary:where(:not(.is-link, .is-text, .is-plain, .is-circle, .is-round)) {
   min-height: 30px;
   padding: 8px 12px;
   font-size: 13px;
@@ -415,6 +418,26 @@
     display: inline-flex;
     align-items: center;
     line-height: 1;
+  }
+}
+
+// Solid primary actions share one presentation in both Dialog and native el-dialog footers.
+.el-dialog
+  .el-dialog__footer
+  .el-button.el-button--primary:not(.is-link, .is-text, .is-plain, .is-circle, .is-round) {
+  --el-button-hover-bg-color: var(--el-color-primary-dark-2);
+  --el-button-active-bg-color: var(--el-button-hover-bg-color);
+  --el-button-hover-border-color: var(--el-button-border-color);
+  --el-button-active-border-color: var(--el-button-border-color);
+  border-radius: var(--list-corner-radius, 4px);
+  font-weight: var(--settings-action-font-weight, 600);
+
+  &:active:not(.is-disabled, .is-loading) {
+    background-image: var(
+      --settings-control-active-overlay,
+      linear-gradient(rgb(0 0 0 / 6%), rgb(0 0 0 / 6%))
+    );
+    transition-duration: 0s;
   }
 }
 

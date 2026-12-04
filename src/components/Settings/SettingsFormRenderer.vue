@@ -29,9 +29,13 @@
         :data-card-id="block.group?.id"
         @save="$emit('saveCard', block.group.id)"
         @reset="$emit('resetCard', block.group.id)"
+        @restore-defaults="$emit('restoreCardDefaults', block.group.id)"
       >
         <template v-if="block.group && $slots[`id:${block.group.id}`]" #header>
           <slot :name="`id:${block.group.id}`" />
+        </template>
+        <template v-if="block.group?.formCard && $slots['form-actions']" #actions>
+          <slot name="form-actions" :group="block.group" />
         </template>
         <component
           :is="
@@ -74,6 +78,9 @@
                 />
               </template>
               <template #label-append>
+                <el-icon v-if="item.labelIcon" class="settings-field-label-icon" aria-hidden="true">
+                  <component :is="item.labelIcon" />
+                </el-icon>
                 <span v-if="fieldLabelStatus(item)" class="settings-field-label-status">
                   <SettingsStatusIcon v-bind="fieldLabelStatus(item)" />
                 </span>
@@ -250,7 +257,7 @@ export default {
     }
   },
   setup: ElFormRenderer.setup,
-  emits: ['saveCard', 'resetCard', 'retryAutoSave'],
+  emits: ['saveCard', 'resetCard', 'restoreCardDefaults', 'retryAutoSave'],
   data() {
     return { expandedDisclosures: {}, expandedFormSections: {} }
   },
@@ -452,12 +459,13 @@ export default {
         ...(group.formCard
           ? {
               sectioned: !!group.formSections?.length,
+              showRestoreDefaults: Object.entries(group.restoreDefaults || {}).some(
+                ([name, value]) => !_.isEqual(this.value[name], value)
+              ),
               dirty: this.dirtyCards.includes(group.id),
               incomplete: this.incompleteCards.includes(group.id),
               pending: this.pendingCard === group.id,
-              warning:
-                (this.dirtyCards.includes(group.id) || this.incompleteCards.includes(group.id)) &&
-                this.warningCards.includes(group.id),
+              warning: this.dirtyCards.includes(group.id) && this.warningCards.includes(group.id),
               canSubmit: !this.disabled
             }
           : {})
@@ -468,6 +476,13 @@ export default {
 </script>
 
 <style scoped>
+.settings-field-label-icon {
+  flex: none;
+  align-self: center;
+  margin-inline-start: 6px;
+  color: var(--el-text-color-secondary);
+}
+
 .settings-form-grid.el-form-renderer.el-form {
   --settings-column-gap: 20px;
   display: grid;
