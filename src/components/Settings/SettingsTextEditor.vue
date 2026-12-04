@@ -37,7 +37,9 @@
         </p>
       </div>
       <template #footer>
-        <el-button :disabled="pending" @click="closeEditor">{{ $t('Cancel') }}</el-button>
+        <el-button class="dialog-cancel-action" :disabled="pending" @click="closeEditor">{{
+          $t('Cancel')
+        }}</el-button>
         <el-button
           type="primary"
           :loading="saving"

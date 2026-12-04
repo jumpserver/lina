@@ -10,6 +10,7 @@ import empty from '@/layout/empty'
 import store from '@/store'
 import { hasPermission } from '@/utils/jms/permission'
 import { anyAuditReportPermission } from '@/views/reports/center/permissions'
+import { getFirstAccessibleChildPath } from '@/utils/vue'
 
 export default {
   path: '/audit/',
@@ -61,7 +62,7 @@ export default {
     {
       path: '/audit/audits',
       component: empty,
-      redirect: '',
+      redirect: () => getFirstAccessibleChildPath('/audit/audits') || '/404',
       name: 'Audits',
       meta: {
         title: i18n.t('LogsAudit'),
@@ -73,7 +74,7 @@ export default {
     {
       path: '/audit/jobs',
       component: empty,
-      redirect: '',
+      redirect: () => getFirstAccessibleChildPath('/audit/jobs') || '/404',
       name: 'AuditsJobs',
       meta: {
         title: i18n.t('JobsAudit'),
@@ -85,7 +86,7 @@ export default {
     {
       path: '/audit/tickets',
       component: empty,
-      redirect: '',
+      redirect: () => getFirstAccessibleChildPath('/audit/tickets') || '/404',
       name: 'TicketRoutes',
       meta: {
         title: i18n.t('TicketsAudit'),

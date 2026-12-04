@@ -45,9 +45,12 @@
         </p>
       </div>
       <template #footer>
-        <el-button :disabled="clearing" @click="setClearVisible(false)">{{
-          $t('Cancel')
-        }}</el-button>
+        <el-button
+          class="dialog-cancel-action"
+          :disabled="clearing"
+          @click="setClearVisible(false)"
+          >{{ $t('Cancel') }}</el-button
+        >
         <el-button
           type="danger"
           :loading="clearing"

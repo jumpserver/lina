@@ -1,23 +1,26 @@
 <template>
-  <SettingsForm
-    ref="settingsForm"
-    v-bind="config"
-    :can-submit="$hasPerm('settings.change_email')"
-  />
+  <SettingsFormPanel alignment="start" :max-width="1000" :control-width="440">
+    <SettingsForm
+      ref="settingsForm"
+      v-bind="config"
+      :can-submit="$hasPerm('settings.change_email')"
+    />
+  </SettingsFormPanel>
 </template>
 
 <script>
 import {
   SettingsForm,
+  SettingsFormPanel,
   SettingsInput,
   SettingsPasswordInput,
   SettingsSelect,
+  SettingsRadioGroup,
   SettingsCertificateInput,
   createSettingsNumberField
 } from '@/components/Settings'
 import rules from '@/components/Form/DataForm/rules'
 import { encryptPassword } from '@/utils/secure'
-import EmailTemplate from './EmailTemplate.vue'
 import EmailTest from './EmailTest.vue'
 import {
   fromEmailSettings,
@@ -30,7 +33,7 @@ import {
 
 export default {
   name: 'Email',
-  components: { SettingsForm },
+  components: { SettingsForm, SettingsFormPanel },
   data() {
     const text = (key) => this.$t(`EmailSettings.${key}`)
     const acceptPasswordStatus = (response) => {
@@ -55,7 +58,7 @@ export default {
     const input = (label, max, extra = {}) =>
       textField(this.$t, text(label), max, {
         component: SettingsInput,
-        el: { inlineEdit: true, style: { width: '350px', maxWidth: '100%' } },
+        el: { inlineEdit: true },
         ...extra
       })
     const smtpHidden = (value) => value.EMAIL_PROTOCOL !== 'smtp'
@@ -79,13 +82,11 @@ export default {
     })
     const config = {
       url: '/api/v1/settings/setting/?category=email',
-      columnCount: 2,
-      firstColumnOffset: 60,
+      columnCount: 1,
       mutedControls: true,
       hasDetailInMsg: false,
       encryptedFields: ['EMAIL_HOST_PASSWORD'],
       numericFields: ['EMAIL_PORT'],
-      dividers: ['EMAIL_RECIPIENT'],
       initial: {
         EMAIL_HOST_PASSWORD: '',
         EMAIL_CACERT_CONTENT: { content: '', filename: '', summary: null },
@@ -93,7 +94,7 @@ export default {
       },
       fields: [
         [
-          'EmailSettings.Server',
+          '',
           [
             'EMAIL_PROTOCOL',
             'EMAIL_HOST',
@@ -108,27 +109,37 @@ export default {
           ],
           {
             subgroup: true,
-            description: 'EmailSettings.ServerHelp',
             compact: true,
             formCard: true,
-            disclosures: [
+            formSections: [
               {
-                id: 'advanced',
-                title: 'EmailSettings.AdvancedSettings',
+                id: 'server-basic',
+                title: 'EmailSettings.BasicSection',
+                fields: [
+                  'EMAIL_PROTOCOL',
+                  'EMAIL_HOST',
+                  'EMAIL_PORT',
+                  'EMAIL_HOST_USER',
+                  'EMAIL_HOST_PASSWORD',
+                  'EMAIL_FROM'
+                ]
+              },
+              {
+                id: 'server-encryption',
+                title: 'EmailSettings.EncryptionSection',
                 fields: [
                   'EMAIL_SECURITY_PROTOCOL',
                   'EMAIL_CERT_VERIFY_MODE',
-                  'EMAIL_CACERT_CONTENT',
-                  'EMAIL_RECIPIENT'
+                  'EMAIL_CACERT_CONTENT'
                 ]
+              },
+              {
+                id: 'server-test',
+                title: 'EmailSettings.TestSection',
+                fields: ['EMAIL_RECIPIENT']
               }
             ]
           }
-        ],
-        [
-          'EmailSettings.Content',
-          ['CREATE_USER_MSG'],
-          { subgroup: true, description: 'EmailSettings.ContentHelp', compact: true, column: 1 }
         ]
       ],
       fieldsMeta: {
@@ -138,11 +149,13 @@ export default {
           label: text('Service'),
           helpText: text('ServiceHelp'),
           options: serviceOptions,
-          el: { options: serviceOptions }
+          el: { options: serviceOptions, style: { minWidth: 'min(250px, 100%)' } }
         },
         EMAIL_HOST: input('Host', 1024, {
           required: true,
           helpText: (_value, form) =>
+            text(form.EMAIL_PROTOCOL === 'exchange' ? 'ExchangeHostSummary' : 'SMTPHostSummary'),
+          helpDetails: (_value, form) =>
             text(form.EMAIL_PROTOCOL === 'exchange' ? 'ExchangeHostHelp' : 'SMTPHostHelp'),
           rules: [rules.Required, ...textField(this.$t, '', 1024).rules]
         }),
@@ -156,7 +169,8 @@ export default {
         EMAIL_HOST_PASSWORD: input('Password', 1024, {
           component: SettingsPasswordInput,
           trim: false,
-          helpText: text('PasswordHelp'),
+          helpText: text('PasswordSummary'),
+          helpDetails: text('PasswordHelp'),
           el: {
             field: 'EMAIL_HOST_PASSWORD',
             configured: () => this.passwordConfigured,
@@ -176,8 +190,7 @@ export default {
                   return { EMAIL_HOST_PASSWORD: '' }
                 }
               }),
-            label: text('Password'),
-            width: 350
+            label: text('Password')
           }
         }),
         EMAIL_FROM: input('Sender', 128, {
@@ -187,20 +200,23 @@ export default {
         }),
         EMAIL_SECURITY_PROTOCOL: {
           label: text('Encryption'),
-          component: SettingsSelect,
-          type: 'select',
+          component: SettingsRadioGroup,
+          type: 'radio-group',
           value: 'none',
           hidden: smtpHidden,
           options: encryptionOptions,
-          el: { options: encryptionOptions },
+          el: {
+            inline: true,
+            options: encryptionOptions.map(({ value, label }) => ({ value, label }))
+          },
           helpText: (value) =>
             encryptionOptions.find((option) => option.value === value)?.description ||
             encryptionOptions[0].description
         },
         EMAIL_CERT_VERIFY_MODE: {
           label: text('Verification'),
-          type: 'select',
-          component: SettingsSelect,
+          type: 'radio-group',
+          component: SettingsRadioGroup,
           hidden: encryptedHidden,
           helpText: (value) =>
             text(
@@ -211,7 +227,7 @@ export default {
               }[value] || 'SystemTrustHelp'
             ),
           options: verificationOptions,
-          el: { options: verificationOptions }
+          el: { inline: true, options: verificationOptions }
         },
         EMAIL_CACERT_CONTENT: {
           label: text('Certificate'),
@@ -282,14 +298,6 @@ export default {
                 { disableFlashErrorMsg: true }
               )
           }
-        },
-        CREATE_USER_MSG: {
-          label: this.$t('EmailTemplate'),
-          component: EmailTemplate,
-          type: 'email-template',
-          persist: false,
-          attrs: { class: 'settings-row--action' },
-          helpText: text('TemplateHelp')
         },
         EMAIL_RECIPIENT: {
           autoSaveTrigger: 'blur',

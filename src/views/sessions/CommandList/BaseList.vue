@@ -22,7 +22,7 @@
 import { withBaseApi } from '@/utils/env'
 import TreeTable from '@/components/Table/TreeTable/index.vue'
 import { toSafeLocalDateStr } from '@/composables/useDateTime'
-import { getDayEnd, getDaysAgo } from '@/utils/common/time'
+import { getRecentDateRange } from '@/utils/common/time'
 import { OutputExpandFormatter } from '../formatters'
 import { DetailFormatter } from '@/components/Table/TableFormatters'
 import * as queryUtil from '@/components/Table/DataTable/compenents/el-data-table/utils/query'
@@ -40,8 +40,7 @@ export default {
     }
   },
   data() {
-    const dateFrom = getDaysAgo(7).toISOString()
-    const dateTo = this.$moment(getDayEnd()).add(1, 'day').toISOString()
+    const { dateStart: dateFrom, dateEnd: dateTo } = getRecentDateRange(7)
     const initialQuery = {
       date_from: dateFrom,
       date_to: dateTo,

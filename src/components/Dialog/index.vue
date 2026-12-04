@@ -21,9 +21,12 @@
     <template v-if="shouldRenderFooter" #footer>
       <div class="dialog-footer">
         <slot name="footer">
-          <el-button v-if="showCancel && showButtons" @click="onCancel">{{
-            $t(cancelTitle)
-          }}</el-button>
+          <el-button
+            v-if="showCancel && showButtons"
+            class="dialog-cancel-action"
+            @click="onCancel"
+            >{{ $t(cancelTitle) }}</el-button
+          >
           <el-button
             v-if="showConfirm && showButtons"
             :disabled="disabledStatus"
