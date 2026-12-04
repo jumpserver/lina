@@ -1,0 +1,98 @@
+@mixin toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 7px;
+  border: 1px solid var(--el-border-color);
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+  background: var(--el-fill-color-light);
+}
+
+@mixin tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--list-corner-radius, 4px);
+  color: var(--el-text-color-regular);
+  background: transparent;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+
+  &:hover:not(:disabled) {
+    background: var(--el-fill-color);
+  }
+  &:active:not(:disabled) {
+    background: var(--el-fill-color-darker);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--el-color-primary);
+    outline-offset: 1px;
+  }
+  &:disabled {
+    color: var(--el-disabled-text-color);
+    cursor: not-allowed;
+  }
+}
+
+@mixin format-action {
+  width: auto;
+  margin-inline-start: auto;
+  padding-inline: 8px;
+  gap: 6px;
+  font-weight: 400;
+}
+
+@mixin surface {
+  min-width: 0;
+
+  :deep(.cm-editor) {
+    min-width: 0;
+    min-height: 180px;
+    max-height: max(180px, 80dvh);
+    border: 1px solid var(--el-border-color);
+    border-radius: 0 0 6px 6px;
+    overflow: hidden;
+    resize: vertical;
+    background: var(--el-bg-color);
+    font-size: 13px;
+  }
+  :deep(.cm-editor.cm-focused) {
+    outline: none;
+    border-color: var(--el-color-primary);
+  }
+  :deep(.cm-editor .cm-selectionBackground),
+  :deep(.cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground) {
+    background-color: color-mix(in srgb, var(--el-color-primary) 24%, transparent);
+  }
+  :deep(.cm-selectionMatch) {
+    background-color: color-mix(in srgb, var(--el-color-primary) 12%, transparent);
+  }
+  :deep(.cm-scroller) {
+    overflow: auto;
+    font-family: var(--el-font-family-monospace, ui-monospace, SFMono-Regular, Menlo, monospace);
+    line-height: 1.6;
+  }
+  :deep(.cm-content) {
+    padding: 10px 0;
+  }
+  :deep(.cm-gutters) {
+    background: var(--el-fill-color-light);
+    color: var(--el-text-color-secondary);
+    border-right: 1px solid var(--el-border-color-light);
+  }
+  :deep(.cm-activeLine) {
+    /* CodeMirror draws selections behind text. An opaque active-line surface
+       would cover a selection contained in the current line. */
+    background: transparent;
+  }
+  :deep(.cm-activeLineGutter) {
+    background: var(--el-fill-color-lighter);
+  }
+}

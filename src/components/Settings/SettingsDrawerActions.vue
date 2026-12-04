@@ -4,7 +4,7 @@
     class="settings-drawer-actions"
     :class="{ 'settings-drawer-actions--warning': warning }"
   >
-    <div class="settings-drawer-actions__buttons"><slot /></div>
+    <div class="settings-drawer-actions__buttons settings-form-actions"><slot /></div>
   </div>
 </template>
 
@@ -84,15 +84,9 @@ export default {
   align-items: center;
   gap: 20px;
 }
-.settings-drawer-actions__buttons :deep(> .el-button) {
-  margin: 0;
-}
 @media (max-width: 420px) {
   .settings-drawer-actions__buttons {
     gap: 8px;
-  }
-  .settings-drawer-actions__buttons :deep(> .el-button) {
-    padding-inline: 10px;
   }
 }
 </style>

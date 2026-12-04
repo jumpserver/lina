@@ -20,6 +20,8 @@
       :field-groups="fieldGroups"
       :divider-fields="dividerDefinitions.map((divider) => divider.field)"
       :column-count="columnCount"
+      :wide-card-rows="wideCardRows"
+      :equalize-two-columns="equalizeTwoColumns"
       :column-ratio="columnRatio"
       :first-column-max-width="firstColumnMaxWidth"
       :first-column-offset="firstColumnOffset"
@@ -90,6 +92,8 @@ export default {
   props: {
     mutedControls: { type: Boolean, default: true },
     columnCount: { type: Number, validator: (value) => [1, 2, 3, 4].includes(value) },
+    wideCardRows: Boolean,
+    equalizeTwoColumns: Boolean,
     columnRatio: { type: Number, default: 1 },
     firstColumnMaxWidth: { type: Number, default: 0 },
     firstColumnOffset: { type: Number, default: 0 },
@@ -429,6 +433,16 @@ export default {
 .settings-data-form--muted-controls {
   --settings-control-background: var(--el-fill-color-light);
   --settings-control-hover-background: var(--el-fill-color);
+}
+
+.settings-data-form :deep(.settings-field--dirty :is(.el-input, .el-select, .el-textarea)) {
+  --settings-control-background: var(--el-fill-color-blank);
+  --settings-control-hover-background: var(--el-fill-color-blank);
+  --el-input-bg-color: var(--el-fill-color-blank);
+}
+
+.settings-data-form :deep(.el-form-item.is-error .json-editor--settings .cm-editor) {
+  border-color: var(--el-color-danger);
 }
 
 .settings-data-form--muted-controls :deep(.el-form-item:not(.is-error)) {

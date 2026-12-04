@@ -24,10 +24,6 @@
       :class="{ 'is-resizing': resizing }"
       :style="resizedHeight === null ? undefined : { height: `${resizedHeight}px` }"
     >
-      <div class="template-preview__subject">
-        <span>{{ $t('NotificationTemplates.PreviewSubject') }}</span>
-        <p :title="preview?.subject || ''">{{ preview?.subject || '—' }}</p>
-      </div>
       <div class="template-preview__body">
         <iframe
           v-if="preview"
@@ -180,30 +176,6 @@ export default {
   gap: 5px;
   color: var(--el-text-color-secondary);
   font-size: 12px;
-}
-.template-preview__subject {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--el-border-color-light);
-  background: var(--el-fill-color-light);
-  font-size: 12px;
-  line-height: 1.6;
-}
-.template-preview__subject > span {
-  flex-shrink: 0;
-  color: var(--el-text-color-secondary);
-}
-.template-preview__subject > p {
-  min-width: 0;
-  margin: 0;
-  overflow: hidden;
-  color: var(--el-text-color-primary);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .template-preview__error {
   display: flex;

@@ -97,7 +97,7 @@
             <h4>
               <button
                 type="button"
-                class="settings-catalog__group-toggle"
+                class="settings-catalog__group-toggle settings-section-toggle"
                 :aria-expanded="layout.expanded"
                 :aria-controls="groupItemsId(layout.group)"
                 @click="toggleGroup(layout.group.id)"
@@ -403,8 +403,6 @@ export default {
 <style lang="scss" scoped>
 .settings-catalog {
   --settings-catalog-control-height: 32px;
-  --settings-control-background: var(--el-fill-color-light);
-  --settings-control-hover-background: var(--el-fill-color);
   container: settings-catalog / inline-size;
   min-width: 0;
   color: var(--color-text-primary);
@@ -593,7 +591,7 @@ export default {
   grid-template-columns: var(--settings-catalog-grid-columns);
   justify-content: start;
   align-items: start;
-  gap: var(--settings-catalog-gap);
+  gap: 20px var(--settings-catalog-gap);
 }
 
 .settings-catalog__grid--equal-height {
@@ -612,6 +610,8 @@ export default {
   min-width: 0;
   width: 100%;
   align-self: start;
+  // Keep the original 16px after a title, including when its group is collapsed.
+  margin-block-end: -4px;
 
   h4 {
     width: 100%;
@@ -639,6 +639,14 @@ export default {
   text-align: start;
   cursor: pointer;
 
+  &::before {
+    flex: 0 0 3px;
+    height: 1em;
+    border-radius: 2px;
+    background: var(--el-color-primary);
+    content: '';
+  }
+
   > span:first-child {
     flex: 0 1 auto;
     min-width: 0;
@@ -652,14 +660,6 @@ export default {
 
   .el-icon {
     font-size: 12px;
-  }
-
-  &:hover {
-    background: var(--settings-control-background);
-  }
-
-  &:active {
-    background: var(--settings-control-hover-background);
   }
 }
 

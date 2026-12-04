@@ -178,13 +178,29 @@
               currentPage: paginationCurrentPage,
               pageSize: paginationPageSize,
               background: paginationBackground,
-              layout: paginationLayout,
+              layout: effectivePaginationLayout,
               pageSizes: paginationSizes,
               total: total || 0,
               'onUpdate:current-page': handleCurrentChange,
               'onUpdate:page-size': handleSizeChange
             }"
-          />
+          >
+            <template v-if="pageSizeSelect" #default>
+              <span class="el-pagination__sizes">
+                <component
+                  :is="pageSizeSelect"
+                  :value="paginationPageSize"
+                  :options="pageSizeOptions"
+                  :fit-content="false"
+                  popper-class="el-data-table__page-size-menu"
+                  :disabled="normalizedExtraPaginationAttrs.disabled"
+                  :size="normalizedExtraPaginationAttrs.size"
+                  :validate-event="false"
+                  @change="handleSizeChange"
+                />
+              </span>
+            </template>
+          </el-pagination>
         </div>
       </div>
 
@@ -211,6 +227,7 @@
 <script>
 import { omitVueListeners, pickVueListeners } from '@/utils/vue'
 import { markRaw, toRaw } from 'vue'
+import { useLocale } from 'element-plus'
 import merge from 'deepmerge'
 import _get from 'lodash/get'
 import _isEmpty from 'lodash/isEmpty'
@@ -238,7 +255,8 @@ export default {
   },
   inheritAttrs: false,
   setup(props) {
-    return useTableContentHeight(() => props.fillHeight)
+    const { t: translateElement } = useLocale()
+    return { ...useTableContentHeight(() => props.fillHeight), translateElement }
   },
 
   props: {
@@ -550,6 +568,7 @@ export default {
       type: Array,
       default: () => [10, 20, 30, 40, 50]
     },
+    pageSizeSelect: { type: Object, default: undefined },
     paginationPagerCount: {
       type: Number,
       default: 5
@@ -903,6 +922,15 @@ export default {
         delete attrs.small
       }
       return attrs
+    },
+    effectivePaginationLayout() {
+      return this.pageSizeSelect
+        ? this.paginationLayout.replace(/\bsizes\b/, 'slot')
+        : this.paginationLayout
+    },
+    pageSizeOptions() {
+      const suffix = this.translateElement('el.pagination.pagesize')
+      return this.paginationSizes.map((value) => ({ value, label: value + suffix }))
     },
     hasSelect() {
       return this.columns.length && this.columns[0].type === 'selection'

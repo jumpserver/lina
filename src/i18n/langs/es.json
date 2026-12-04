@@ -1299,7 +1299,6 @@
   "DynamicUsername": "Nombre de usuario dinámico",
   "EMailReport": "Enviar correo electrónico.",
   "Edit": "editar",
-  "EditRecipient": "Editar receptor",
   "EditSecret": "Editar texto cifrado",
   "Edition": "Versión",
   "Effective": "Efectivo",
@@ -1667,7 +1666,6 @@
   "MenuPermissions": "Gestión de autorizaciones",
   "MenuUsers": "Gestión de usuarios",
   "Message": "mensaje",
-  "MessageType": "Tipo de mensaje",
   "Method": "Método",
   "MethodNotAllowed": "No permitido",
   "MethodOnlyAllowed": "Método, solo se permite el uso",
@@ -2015,7 +2013,6 @@
   "RealTimeData": "Datos en tiempo real",
   "Reason": "Motivo",
   "Receiver": "Receptor",
-  "Receivers": "Destinatario",
   "Recent (7 days)": "Últimos 7 días",
   "RecentLogin": "Último inicio de sesión",
   "RecentPasswordChangeFailed": "Fallo reciente al cambiar la contraseña",
@@ -4279,7 +4276,8 @@
     "CardUnsaved": "¡Atención! Hay cambios pendientes de enviar.",
     "CardIncomplete": "¡Atención! Complete los campos obligatorios y envíe los cambios.",
     "More": "Más",
-    "Less": "Menos"
+    "Less": "Menos",
+    "DiscardChanges": "Descartar cambios"
   },
   "SecurityLoginLimitLayout": {
     "IPRuleHelp": "Admite direcciones IPv4 / IPv6, subredes CIDR e intervalos de direcciones. Use * para coincidir con todas las direcciones IP. Añada un elemento a la vez y pulse Intro para guardar y seguir añadiendo.",
@@ -4448,7 +4446,7 @@
     "Sender": "Dirección del remitente",
     "SenderHelp": "Si deja este campo en blanco, se usará como remitente el nombre de usuario de autenticación. Si no es una dirección de correo, indique una aquí",
     "Encryption": "Cifrado de transporte",
-    "Unencrypted": "Sin cifrado",
+    "Unencrypted": "Sin cifrado (no seguro)",
     "UnencryptedHelp": "Envíe correo mediante una conexión SMTP sin cifrado de transporte",
     "SSLHelp": "Use TLS implícito para cifrar la conexión desde el inicio, antes de la autenticación y del envío de correo; normalmente en el puerto 465",
     "TLSHelp": "Establezca una conexión SMTP y actualícela a TLS mediante STARTTLS antes de la autenticación y del envío de correo; normalmente en el puerto 587",
@@ -4562,7 +4560,7 @@
     "Preview": "Vista previa del mensaje",
     "Edit": "Volver al editor",
     "PreviewHelp": "Vea el correo con datos de ejemplo sin guardar los cambios ni enviarlo",
-    "RestoreHelp": "Restablezca el cuerpo del mensaje a su plantilla integrada y conserve el asunto guardado",
+    "RestoreHelp": "El cuerpo de esta notificación volverá a su plantilla predeterminada.",
     "RestoreConfirm": "¿Restablecer el cuerpo del mensaje a su plantilla integrada?",
     "LoadFailed": "No se pudieron cargar las plantillas de notificación. Vuelva a intentarlo.",
     "OperationFailed": "No se pudo completar la operación. Revise la configuración y vuelva a intentarlo.",
@@ -4611,7 +4609,11 @@
     "BodyFormat": "Formato del mensaje",
     "HTMLFormat": "HTML",
     "MarkdownFormat": "Markdown",
-    "ResizePreview": "Ajustar la altura de la vista previa"
+    "ResizePreview": "Ajustar la altura de la vista previa",
+    "RestoreUserCreatedConfirm": "¿Restablecer el asunto y el cuerpo del correo?",
+    "RestoreUserCreatedHelp": "El asunto del correo volverá a ser «{subject}» y el cuerpo de la notificación volverá a su plantilla predeterminada. Los cambios se aplicarán de inmediato al confirmar.",
+    "SubjectPreview": "Vista previa del asunto del correo",
+    "SubjectPrefixLocation": "Puedes cambiar el prefijo del asunto en la sección {settings} de la parte superior de la lista de plantillas"
   },
   "TemplateEditor": {
     "Formatting": "Formato de texto",
@@ -4652,5 +4654,16 @@
     "TestSection": "Prueba de SMS",
     "CustomFileInstructions": "En JumpServer Core, implemente {entry} en {path}. Cada vez que instale o actualice el script, introduzca la suma de comprobación MD5 del archivo en el parámetro {checksum} de Core y reinicie el servicio Core.",
     "Enable": "Activar el servicio de SMS"
+  },
+  "SubscriptionSettings": {
+    "Notice": "Elige los destinatarios y los canales de cada evento. Las notificaciones de la bandeja de entrada siempre están activadas.",
+    "Inbox": "Bandeja de entrada",
+    "ManageRecipients": "Seleccionar destinatarios de «{message}»",
+    "Empty": "No hay notificaciones del sistema a las que suscribirse",
+    "LoadFailed": "No se pudieron cargar las suscripciones. Vuelve a intentarlo.",
+    "GroupRecipientsHelp": "Los miembros de los grupos suscritos seguirán recibiendo esta notificación.",
+    "Event": "Evento",
+    "DeliveryChannels": "Canales de notificación",
+    "SaveRecipientsPrompt": "¿Guardar los cambios en la lista de destinatarios?"
   }
 }

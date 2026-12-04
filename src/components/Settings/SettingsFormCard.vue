@@ -21,7 +21,7 @@
     <slot />
     <template #footer>
       <div class="settings-form-card__footer">
-        <div class="settings-form-card__actions">
+        <div class="settings-form-card__actions settings-form-actions">
           <el-button
             type="primary"
             size="small"
@@ -193,6 +193,7 @@ export default {
 
 <style lang="scss" scoped>
 .settings-form-card.settings-card {
+  --settings-section-heading-gap: 20px;
   --settings-field-gap: 20px;
   --settings-footer-bottom-gap: 12px;
   overflow: clip;
@@ -205,6 +206,11 @@ export default {
 
 .settings-form-card :deep(> .settings-card__body) {
   padding-block: 18px;
+}
+
+.settings-form-card--sectioned :deep(> .settings-card__body:first-child) {
+  /* Include the card's 1px top border in the first heading's inset. */
+  padding-block-start: calc(var(--settings-section-heading-gap) - 1px);
 }
 
 .settings-form-card :deep(.el-form-item.is-required > .el-form-item__label::before) {
@@ -323,18 +329,6 @@ export default {
   justify-content: flex-start;
   gap: 20px;
   min-width: 0;
-
-  .el-button {
-    flex-shrink: 0;
-    margin: 0;
-    border-radius: var(--list-corner-radius, 4px);
-    white-space: nowrap;
-    height: 30px;
-    min-height: 30px;
-    padding: 8px 12px;
-    font-size: 12px;
-    line-height: 1.3;
-  }
 }
 
 @container settings-card (max-width: 740px) {

@@ -991,7 +991,6 @@
   "DynamicUsername": "동적 사용자 이름",
   "EMailReport": "메일 보내기",
   "Edit": "편집",
-  "EditRecipient": "수신자 편집",
   "EditSecret": "암호 편집",
   "Edition": "버전",
   "Effective": "효력 발생",
@@ -1358,7 +1357,6 @@
   "MenuPermissions": "권한 관리",
   "MenuUsers": "사용자 관리",
   "Message": "메시지",
-  "MessageType": "메시지 유형",
   "Method": "메서드",
   "MethodNotAllowed": "사용할 수 없음",
   "MethodOnlyAllowed": "메서드, 사용만 허용",
@@ -1687,7 +1685,6 @@
   "RealTimeData": "실시간 데이터",
   "Reason": "원인",
   "Receiver": "수신자",
-  "Receivers": "수신자",
   "Recent (7 days)": "최근 7일",
   "RecentLogin": "최근 로그인",
   "RecentPasswordChangeFailed": "최근 비밀번호 변경 실패",
@@ -4281,7 +4278,8 @@
     "CardUnsaved": "주의! 제출하지 않은 변경 사항이 있습니다.",
     "CardIncomplete": "주의! 필수 항목을 입력한 후 제출하세요.",
     "More": "더 보기",
-    "Less": "접기"
+    "Less": "접기",
+    "DiscardChanges": "변경 사항 버리기"
   },
   "SecurityLoginLimitLayout": {
     "IPRuleHelp": "IPv4 / IPv6 주소, CIDR 서브넷 및 주소 범위 지원. *를 사용하여 모든 IP 주소와 일치. 한 번에 하나씩 입력하고 Enter 키로 저장한 뒤 계속 추가할 수 있습니다.",
@@ -4450,7 +4448,7 @@
     "Sender": "발신자 주소",
     "SenderHelp": "비워 두면 인증 사용자 이름을 발신자 주소로 사용합니다. 사용자 이름이 이메일 주소가 아니면 발신자 주소를 입력하세요",
     "Encryption": "전송 암호화",
-    "Unencrypted": "암호화 안 함",
+    "Unencrypted": "암호화 안 함(안전하지 않음)",
     "UnencryptedHelp": "일반 SMTP 연결로 메일을 전송하며 전송 구간을 암호화하지 않습니다",
     "SSLHelp": "암시적 TLS를 사용해 연결 시작부터 암호화한 후 인증과 메일 전송을 수행합니다. 일반적으로 포트 465를 사용합니다",
     "TLSHelp": "먼저 SMTP 연결을 설정한 뒤 STARTTLS로 TLS 암호화 연결로 전환하고, 이후 인증과 메일 전송을 수행합니다. 일반적으로 포트 587을 사용합니다",
@@ -4564,7 +4562,7 @@
     "Preview": "본문 미리보기",
     "Edit": "편집으로 돌아가기",
     "PreviewHelp": "설정을 저장하거나 메일을 보내지 않고 예시 데이터로 현재 메일을 미리 봅니다",
-    "RestoreHelp": "이 알림의 본문을 기본 제공 템플릿으로 복원합니다. 저장된 메일 제목은 유지됩니다",
+    "RestoreHelp": "이 알림의 본문을 기본 템플릿으로 되돌립니다.",
     "RestoreConfirm": "본문을 기본 제공 템플릿으로 복원할까요?",
     "LoadFailed": "알림 템플릿을 불러오지 못했습니다. 다시 시도하세요",
     "OperationFailed": "작업에 실패했습니다. 설정을 확인한 후 다시 시도하세요",
@@ -4613,7 +4611,11 @@
     "BodyFormat": "본문 형식",
     "HTMLFormat": "HTML",
     "MarkdownFormat": "Markdown",
-    "ResizePreview": "미리보기 높이 조절"
+    "ResizePreview": "미리보기 높이 조절",
+    "RestoreUserCreatedConfirm": "메일 제목과 본문을 기본값으로 되돌릴까요?",
+    "RestoreUserCreatedHelp": "메일 제목은 ‘{subject}’로, 알림 본문은 기본 템플릿으로 돌아갑니다. 확인하는 즉시 적용됩니다.",
+    "SubjectPreview": "메일 제목 미리보기",
+    "SubjectPrefixLocation": "메일 제목 접두사는 템플릿 목록 상단의 {settings}에서 변경할 수 있습니다"
   },
   "TemplateEditor": {
     "Formatting": "서식 도구",
@@ -4654,5 +4656,16 @@
     "TestSection": "SMS 테스트",
     "CustomFileInstructions": "JumpServer Core의 {path}에 {entry}를 구현하세요. 스크립트를 배포하거나 업데이트할 때마다 Core 설정의 {checksum}에 파일의 MD5 체크섬을 지정한 후 Core를 다시 시작하세요.",
     "Enable": "SMS 사용"
+  },
+  "SubscriptionSettings": {
+    "Notice": "이벤트별로 알림을 받을 사람과 알림 채널을 선택하세요. 받은편지함 알림은 항상 켜져 있습니다.",
+    "Inbox": "받은편지함",
+    "ManageRecipients": "‘{message}’ 수신자 선택",
+    "Empty": "구독할 수 있는 시스템 알림이 없습니다",
+    "LoadFailed": "구독 설정을 불러오지 못했습니다. 다시 시도하세요.",
+    "GroupRecipientsHelp": "이 알림을 구독한 사용자 그룹의 구성원은 계속 알림을 받습니다.",
+    "Event": "이벤트",
+    "DeliveryChannels": "알림 채널",
+    "SaveRecipientsPrompt": "수신자 목록의 변경 사항을 저장하시겠습니까?"
   }
 }

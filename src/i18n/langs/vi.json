@@ -991,7 +991,6 @@
   "DynamicUsername": "Tên người dùng động",
   "EMailReport": "Gửi báo cáo qua email",
   "Edit": "Chỉnh sửa",
-  "EditRecipient": "chỉnh sửa người nhận",
   "EditSecret": "Chỉnh sửa văn bản mã hóa",
   "Edition": "Phiên bản",
   "Effective": "Có hiệu lực",
@@ -1358,7 +1357,6 @@
   "MenuPermissions": "Quản lý cấp phép",
   "MenuUsers": "Quản lý người dùng",
   "Message": "Tin nhắn",
-  "MessageType": "Nâng cấp lên phiên bản doanh nghiệp để tận hưởng tính năng này",
   "Method": "Phương thức",
   "MethodNotAllowed": "Không được phép sử dụng",
   "MethodOnlyAllowed": "Phương thức, chỉ được phép sử dụng",
@@ -1687,7 +1685,6 @@
   "RealTimeData": "Dữ liệu thời gian thực",
   "Reason": "Lý do",
   "Receiver": "Người nhận",
-  "Receivers": "Người nhận",
   "Recent (7 days)": "7 ngày gần đây",
   "RecentLogin": "Đăng nhập gần đây",
   "RecentPasswordChangeFailed": "Gần đây thay đổi mật khẩu không thành công",
@@ -4288,7 +4285,8 @@
     "CardUnsaved": "Lưu ý! Có thay đổi chưa được gửi.",
     "CardIncomplete": "Lưu ý! Hãy điền các trường bắt buộc rồi gửi.",
     "More": "Xem thêm",
-    "Less": "Thu gọn"
+    "Less": "Thu gọn",
+    "DiscardChanges": "Bỏ thay đổi"
   },
   "SecurityLoginLimitLayout": {
     "IPRuleHelp": "Hỗ trợ địa chỉ IPv4 / IPv6, mạng con CIDR và dải địa chỉ. Dùng * để khớp với mọi địa chỉ IP. Thêm từng mục một, nhấn Enter để lưu rồi tiếp tục thêm.",
@@ -4457,7 +4455,7 @@
     "Sender": "Địa chỉ người gửi",
     "SenderHelp": "Nếu để trống, hệ thống sẽ dùng tên người dùng xác thực làm địa chỉ người gửi. Nếu tên này không phải là địa chỉ email, hãy nhập địa chỉ người gửi",
     "Encryption": "Mã hóa đường truyền",
-    "Unencrypted": "Không mã hóa",
+    "Unencrypted": "Không mã hóa (không an toàn)",
     "UnencryptedHelp": "Gửi email qua kết nối SMTP thông thường, không mã hóa đường truyền",
     "SSLHelp": "Dùng TLS ngầm định để mã hóa ngay khi bắt đầu kết nối, sau đó mới xác thực và gửi email; thường dùng cổng 465",
     "TLSHelp": "Thiết lập kết nối SMTP, sau đó nâng cấp sang kết nối mã hóa TLS bằng STARTTLS trước khi xác thực và gửi email; thường dùng cổng 587",
@@ -4571,7 +4569,7 @@
     "Preview": "Xem trước nội dung",
     "Edit": "Quay lại chỉnh sửa",
     "PreviewHelp": "Dùng dữ liệu mẫu để xem trước email mà không cần lưu cấu hình hoặc gửi thư",
-    "RestoreHelp": "Khôi phục mẫu nội dung tích hợp sẵn của thông báo này và giữ nguyên tiêu đề email đã lưu",
+    "RestoreHelp": "Nội dung thông báo này sẽ được khôi phục về mẫu mặc định.",
     "RestoreConfirm": "Khôi phục mẫu nội dung tích hợp sẵn?",
     "LoadFailed": "Không thể tải mẫu thông báo. Vui lòng thử lại",
     "OperationFailed": "Thao tác không thành công. Hãy kiểm tra cấu hình rồi thử lại",
@@ -4620,7 +4618,11 @@
     "BodyFormat": "Định dạng nội dung",
     "HTMLFormat": "HTML",
     "MarkdownFormat": "Markdown",
-    "ResizePreview": "Điều chỉnh chiều cao bản xem trước"
+    "ResizePreview": "Điều chỉnh chiều cao bản xem trước",
+    "RestoreUserCreatedConfirm": "Khôi phục tiêu đề và nội dung email mặc định?",
+    "RestoreUserCreatedHelp": "Tiêu đề email sẽ trở về “{subject}” và nội dung thông báo sẽ được khôi phục về mẫu mặc định. Thay đổi có hiệu lực ngay khi bạn xác nhận.",
+    "SubjectPreview": "Xem trước tiêu đề email",
+    "SubjectPrefixLocation": "Bạn có thể đổi tiền tố tiêu đề email trong mục {settings} ở đầu danh sách mẫu"
   },
   "TemplateEditor": {
     "Formatting": "Công cụ định dạng",
@@ -4661,5 +4663,16 @@
     "TestSection": "Kiểm tra SMS",
     "CustomFileInstructions": "Trong JumpServer Core, triển khai {entry} trong tệp {path}. Mỗi lần triển khai hoặc cập nhật tập lệnh, hãy đặt mục {checksum} trong cấu hình Core thành giá trị MD5 của tệp rồi khởi động lại Core.",
     "Enable": "Bật dịch vụ SMS"
+  },
+  "SubscriptionSettings": {
+    "Notice": "Chọn người nhận và kênh gửi thông báo cho từng sự kiện. Thông báo trong hộp thư luôn được bật.",
+    "Inbox": "Hộp thư",
+    "ManageRecipients": "Chọn người nhận thông báo “{message}”",
+    "Empty": "Không có thông báo hệ thống nào để đăng ký",
+    "LoadFailed": "Không tải được danh sách đăng ký. Vui lòng thử lại.",
+    "GroupRecipientsHelp": "Thành viên của các nhóm đã đăng ký vẫn sẽ nhận được thông báo này.",
+    "Event": "Sự kiện",
+    "DeliveryChannels": "Kênh nhận thông báo",
+    "SaveRecipientsPrompt": "Bạn có muốn lưu thay đổi đối với danh sách người nhận không?"
   }
 }

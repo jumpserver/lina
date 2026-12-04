@@ -1,249 +1,404 @@
 <template>
-  <IBox v-bind="$attrs">
-    <div>
-      <el-table
-        :data="tableData"
-        :span-method="spanMethod"
-        :stripe="true"
-        :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
-        default-expand-all
-        row-key="id"
-      >
-        <el-table-column :label="$tc('MessageType')" width="230">
-          <template #default="scope">
-            <span>{{ scope.row.value }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column
-          v-for="header in receiveBackends"
-          :key="header.id"
-          :label="getNameDisplay(header)"
-          width="80"
-        >
-          <template #default="scope">
-            <span v-if="!scope.row.children">
-              <el-checkbox
-                v-if="header.name !== 'site_msg'"
-                v-model="scope.row.receiveBackends[header.name]"
-                @change="onCheckReceiveBackend(scope.row)"
-              />
-              <el-checkbox v-else :disabled="true" :value="true" />
-            </span>
-          </template>
-        </el-table-column>
-        <el-table-column
-          :label="$tc('Receivers')"
-          :show-overflow-tooltip="{ hideAfter: 200, popperClass: 'subscription-receivers-popper' }"
-          :tooltip-formatter="formatReceiversTooltip"
-        >
-          <template #default="scope">
-            <span v-if="!scope.row.children && scope.row.receivers">
-              {{ scope.row.receivers.map((item) => item.name).join(', ') }}
-            </span>
-          </template>
-        </el-table-column>
-        <el-table-column :label="$tc('Actions')" width="200">
-          <template #default="scope">
-            <el-button v-if="!scope.row.children" size="small" @click="onOpenDialog(scope.row)">
-              {{ $t('EditRecipient') }}
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <SelectDialog
-        v-if="dialogVisible"
-        v-model:visible="dialogVisible"
-        :selected-users="dialogSelectedUsers"
-        :title="$tc('EditRecipient')"
-        @cancel="dialogVisible = false"
-        @submit="onDialogSelectSubmit"
-      />
+  <IBox
+    class="subscription-page settings-data-form"
+    :class="{ 'settings-data-form--pointer': pointerInteraction }"
+    :aria-busy="loading"
+  >
+    <div v-if="loading" class="subscription-state" role="status">{{ $t('Loading') }}</div>
+    <div v-else-if="loadError" class="subscription-state" role="alert">
+      <span>{{ loadError }}</span>
+      <el-button size="small" @click="load">{{ $t('Retry') }}</el-button>
     </div>
+    <div v-else-if="!categories.length" class="subscription-state" role="status">
+      {{ $t('SubscriptionSettings.Empty') }}
+    </div>
+    <template v-else>
+      <section
+        v-for="category in categories"
+        :key="category.category"
+        class="subscription-group"
+        :aria-labelledby="tableId + '-heading-' + category.category"
+      >
+        <h3 :id="tableId + '-heading-' + category.category">
+          <button
+            type="button"
+            class="subscription-group__toggle settings-section-toggle"
+            :aria-expanded="!collapsed[category.category]"
+            :aria-controls="tableId + '-' + category.category"
+            @click="collapsed[category.category] = !collapsed[category.category]"
+          >
+            {{ category.category_label }}
+            <SettingsExpandIcon :expanded="!collapsed[category.category]" />
+          </button>
+        </h3>
+        <div v-show="!collapsed[category.category]" :id="tableId + '-' + category.category">
+          <table
+            class="subscription-table"
+            :aria-labelledby="tableId + '-heading-' + category.category"
+          >
+            <colgroup>
+              <col class="subscription-table__event" />
+              <col class="subscription-table__recipients" />
+              <col />
+            </colgroup>
+            <thead>
+              <tr>
+                <th scope="col">{{ $t('SubscriptionSettings.Event') }}</th>
+                <th scope="col">{{ $t('Recipients') }}</th>
+                <th scope="col">{{ $t('SubscriptionSettings.DeliveryChannels') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="rule in category.children"
+                :key="rule.message_type"
+                class="subscription-rule"
+                :data-message-type="rule.message_type"
+              >
+                <th scope="row">{{ rule.message_type_label }}</th>
+                <td class="subscription-rule__count">
+                  <SelectDialog
+                    :title="recipientTitle(rule)"
+                    :selected-users="rule.users"
+                    :recipients="rule.receivers"
+                    :group-count="rule.groups.length"
+                    :saving="rule.savingUsers"
+                    :before-confirm="(ids) => saveRecipients(rule, ids)"
+                  >
+                    <template #trigger="{ open }">
+                      <button
+                        type="button"
+                        class="subscription-rule__count-link"
+                        :disabled="rule.savingUsers"
+                        :aria-label="recipientTitle(rule) + ' (' + rule.receivers.length + ')'"
+                        @click="open"
+                      >
+                        {{ rule.receivers.length }}
+                      </button>
+                    </template>
+                  </SelectDialog>
+                </td>
+                <td class="subscription-rule__delivery-cell">
+                  <SubscriptionChannels
+                    :channels="channels"
+                    :selected="rule.receive_backends"
+                    :saving="!!rule.channelsRequest || rule.savingUsers"
+                    :label="
+                      rule.message_type_label + ' · ' + $t('SubscriptionSettings.DeliveryChannels')
+                    "
+                    @change="saveChannels(rule, $event)"
+                  />
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </template>
   </IBox>
 </template>
 
 <script>
-import { h } from 'vue'
-import SelectDialog from './SelectDialog.vue'
+import { useId } from 'vue'
 import IBox from '@/components/Common/IBox/index.vue'
+import { SettingsExpandIcon } from '@/components/Settings'
+import inputModality from '@/components/Settings/inputModality'
+import '@/components/Settings/controlStyles.scss'
+import { normalizeResourceValue } from '@/components/Form/FormFields/resourceSelectSummary'
+import { getErrorResponseMsg } from '@/utils/common'
+import SelectDialog from './SelectDialog.vue'
+import SubscriptionChannels from './SubscriptionChannels.vue'
+
+const subscriptionsUrl = '/api/v1/notifications/system-msg-subscription/'
+
+function uniqueRecipients(receivers) {
+  // Users subscribed directly and through a group may appear more than once.
+  return [...new Map(receivers.map((person) => [person.id, person])).values()]
+}
 
 export default {
-  components: {
-    IBox,
-    SelectDialog
+  name: 'MessageSubscriptions',
+  components: { IBox, SettingsExpandIcon, SelectDialog, SubscriptionChannels },
+  mixins: [inputModality],
+  setup() {
+    return { tableId: useId() }
   },
   data() {
     return {
-      currentEditSub: {},
-      dialogVisible: false,
-      dialogSelectedUsers: [],
-      receiveBackends: [],
-      tableData: [],
-      idMessageTypeMapper: {},
-      idBackendMapper: {}
+      categories: [],
+      collapsed: {},
+      backends: [],
+      loading: false,
+      loadError: '',
+      loadVersion: 0
     }
   },
-  async mounted() {
-    await this.initBackends()
-    await this.initSubscriptions()
+  computed: {
+    channels() {
+      const channels = [{ name: 'site_msg', name_display: this.$t('SubscriptionSettings.Inbox') }]
+      if (this.backends.some(({ name }) => name === 'email')) {
+        channels.push({ name: 'email', name_display: this.$t('Email') })
+      }
+      return channels.concat(
+        this.backends.filter(({ name }) => name !== 'site_msg' && name !== 'email')
+      )
+    }
+  },
+  mounted() {
+    this.load()
+  },
+  beforeUnmount() {
+    this.loadVersion++
   },
   methods: {
-    formatReceiversTooltip({ row }) {
-      return h(
-        'div',
-        { class: 'subscription-receivers-tooltip' },
-        (row.receivers || []).map((item) => h('div', { key: item.id || item.name }, item.name))
-      )
-    },
-    onCheckReceiveBackend(sub) {
-      const backends = []
-      for (const [name, checked] of Object.entries(sub.receiveBackends)) {
-        if (checked) {
-          backends.push(name)
+    async load() {
+      const version = ++this.loadVersion
+      this.loading = true
+      this.loadError = ''
+      const options = { disableFlashErrorMsg: true }
+      try {
+        const [backends, categories] = await Promise.all([
+          this.$axios.get('/api/v1/notifications/backends/', options),
+          this.$axios.get(subscriptionsUrl, options)
+        ])
+        if (version !== this.loadVersion) return
+        this.backends = backends.filter((backend) => backend.name)
+        this.categories = categories
+          .filter((category) => category.children.length)
+          .map((category) => ({
+            ...category,
+            children: category.children.map((rule) => ({
+              ...rule,
+              receivers: uniqueRecipients(rule.receivers),
+              savingUsers: false,
+              channelsRequest: null
+            }))
+          }))
+      } catch (error) {
+        if (version === this.loadVersion) {
+          this.loadError = getErrorResponseMsg(error) || this.$t('SubscriptionSettings.LoadFailed')
         }
+      } finally {
+        if (version === this.loadVersion) this.loading = false
       }
-
-      this.$axios
-        .patch(`/api/v1/notifications/system-msg-subscription/${sub.id}/`, {
-          receive_backends: backends
-        })
-        .then(() => {
-          this.$message.success(this.$t('UpdateSuccessMsg'))
-        })
-        .catch((err) => {
-          this.$log.error(err)
-        })
     },
-    spanMethod({ row, column, rowIndex, columnIndex }) {},
-    onDialogSelectSubmit(userIds) {
-      this.dialogVisible = false
-      this.$axios
-        .patch(`/api/v1/notifications/system-msg-subscription/${this.currentEditSub.id}/`, {
-          users: userIds
-        })
-        .then((newSub) => {
-          const msgType = this.idMessageTypeMapper[newSub.message_type]
-          msgType.receivers = newSub.receivers
-          this.tableData.forEach((i) => {
-            for (const item of i.children) {
-              if (item.id === newSub.message_type) {
-                item.receivers = newSub.receivers
-                break
-              }
-            }
-          })
-        })
-        .catch(() => {
-          // debug(err)
-        })
+    recipientTitle(rule) {
+      return this.$t('SubscriptionSettings.ManageRecipients', { message: rule.message_type_label })
     },
-    getNameDisplay(header) {
-      const displayName = header['name_display']
-      if (displayName === 'Site message') {
-        return 'Inbox'
+    async saveChannels(rule, selection) {
+      if (rule.channelsRequest || rule.savingUsers) return
+      const previous = rule.receive_backends
+      const editable = new Set(this.channels.map(({ name }) => name))
+      editable.delete('site_msg')
+      // Keep implicit inbox delivery and saved channels that are currently unavailable.
+      const next = [
+        ...previous.filter((name) => !editable.has(name) || selection.includes(name)),
+        ...selection.filter((name) => editable.has(name) && !previous.includes(name))
+      ]
+      rule.receive_backends = next
+      rule.channelsRequest = this.saveRule(rule, 'receive_backends', next)
+      if (!(await rule.channelsRequest)) rule.receive_backends = previous
+      rule.channelsRequest = null
+    },
+    async saveRecipients(rule, ids) {
+      if (rule.savingUsers) return false
+      const previous = new Set(normalizeResourceValue(rule.users, 'id'))
+      if (ids.length === previous.size && ids.every((id) => previous.has(id))) {
+        return true
       }
-      return displayName
-    },
-    onOpenDialog(sub) {
-      this.currentEditSub = sub
-      this.dialogSelectedUsers = sub.receivers
-      this.dialogVisible = true
-    },
-    async initBackends() {
-      let backends = []
-      backends = await this.$axios.get('/api/v1/notifications/backends/')
-      this.receiveBackends = backends.filter((backend) => {
-        return backend.name // !== 'site_msg'
-      })
-    },
-    async initSubscriptions() {
-      const subscriptions = await this.$axios.get('/api/v1/notifications/system-msg-subscription/')
-      const subCategory = []
-
-      for (const category of subscriptions) {
-        const subItems = []
-        const item = {
-          id: category['category'],
-          value: category['category_label'],
-          children: subItems
-        }
-
-        for (const item of category['children']) {
-          const backendsChecked = {}
-          this.receiveBackends.forEach((backend) => {
-            backendsChecked[backend.name] = item['receive_backends'].indexOf(backend.name) > -1
-          })
-
-          const subItem = {
-            id: item['message_type'],
-            value: item['message_type_label'],
-            receivers: item.receivers,
-            receiveBackends: backendsChecked
-          }
-          subItems.push(subItem)
-
-          this.idMessageTypeMapper[subItem.id] = subItems
-        }
-        subCategory.push(item)
+      rule.savingUsers = true
+      // Clicking the count can dismiss a channel menu and start its PATCH on the same row.
+      try {
+        if (rule.channelsRequest) await rule.channelsRequest
+        return await this.saveRule(rule, 'users', ids)
+      } finally {
+        rule.savingUsers = false
       }
-      this.tableData = subCategory
+    },
+    async saveRule(rule, field, value) {
+      try {
+        const updated = await this.$axios.patch(
+          subscriptionsUrl + encodeURIComponent(rule.message_type) + '/',
+          { [field]: value },
+          { disableFlashErrorMsg: true }
+        )
+        rule[field] = updated[field]
+        rule.receivers = uniqueRecipients(updated.receivers)
+        this.$message.success(this.$t('UpdateSuccessMsg'))
+        return true
+      } catch (error) {
+        this.$message.error(getErrorResponseMsg(error) || this.$t('UpdateErrorMsg'))
+        return false
+      }
     }
   }
 }
 </script>
 
-<style scoped>
-.demo-table-expand {
-  font-size: 0;
+<style scoped lang="scss">
+.subscription-page {
+  min-width: 0;
+  border-radius: var(--list-corner-radius, 4px);
 }
 
-.demo-table-expand label {
-  width: 90px;
-  color: #99a9bf;
+.subscription-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 28px 12px;
+  color: var(--color-text-secondary);
 }
 
-.demo-table-expand .el-form-item {
-  margin-right: 0;
-  margin-bottom: 0;
-  width: 50%;
+.subscription-table {
+  --subscription-cell-padding: 12px;
+  --subscription-control-height: 30px;
+  --subscription-value-size: 13px;
+  --subscription-value-color: var(--color-text-primary);
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  color: var(--el-text-color-regular);
+  font-size: 13px;
+  line-height: 1.5;
+
+  th,
+  td {
+    padding: 6px var(--subscription-cell-padding);
+    border-bottom: 1px solid var(--el-border-color-lighter);
+    text-align: start;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+  }
+
+  tr > :first-child {
+    padding-inline-start: 24px;
+  }
+
+  .subscription-rule__count {
+    padding-inline: 0;
+  }
+
+  thead th {
+    padding-block: 8px;
+    border-top: 1px solid var(--el-border-color-lighter);
+    color: var(--color-text-secondary);
+    font-weight: 400;
+  }
+
+  tbody {
+    color: var(--subscription-value-color);
+    font-size: var(--subscription-value-size);
+  }
+
+  tbody th {
+    font-weight: 400;
+  }
+
+  tbody tr:hover {
+    background: var(--el-fill-color-lighter);
+  }
 }
-</style>
 
-<style>
-.subscription-receivers-popper.el-popper {
-  padding-right: 4px;
+.subscription-table__event {
+  width: calc(100% / 3);
 }
 
-.subscription-receivers-tooltip {
-  --receivers-scrollbar-thumb: rgb(255 255 255 / 36%);
-
-  max-width: min(400px, calc(100vw - 48px));
-  max-height: min(320px, 60vh);
-  padding-right: 7px;
-  overflow-y: auto;
-  overflow-wrap: anywhere;
-  white-space: normal;
-  color-scheme: dark;
-  scrollbar-width: thin;
-  scrollbar-color: var(--receivers-scrollbar-thumb) transparent;
+.subscription-table__recipients {
+  width: calc(100% * 2 / 9);
 }
 
-.subscription-receivers-tooltip:hover {
-  --receivers-scrollbar-thumb: rgb(255 255 255 / 52%);
+.subscription-group + .subscription-group {
+  margin-block-start: 24px;
 }
 
-.subscription-receivers-tooltip::-webkit-scrollbar {
-  width: 6px;
+.subscription-group h3 {
+  margin: 0 0 8px;
+  color: var(--color-text-primary);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.subscription-group__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 5px 3px 0;
+  border: 0;
+  border-radius: var(--list-corner-radius, 4px);
   background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  &::before {
+    flex: 0 0 3px;
+    height: 1em;
+    border-radius: 2px;
+    background: var(--el-color-primary);
+    content: '';
+  }
 }
 
-.subscription-receivers-tooltip::-webkit-scrollbar-track {
+@media (hover: hover) {
+  .subscription-group__toggle[aria-expanded='true']:not(:hover):not(:focus-visible) .el-icon {
+    opacity: 0;
+  }
+
+  .subscription-rule__delivery-cell:not(:hover) :deep(.el-select__caret) {
+    opacity: 0;
+  }
+
+  .subscription-page:not(.settings-data-form--pointer)
+    .subscription-rule__delivery-cell:focus-within
+    :deep(.el-select__caret) {
+    opacity: 1;
+  }
+}
+
+.subscription-rule__count-link {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 125px;
+  height: var(--subscription-control-height);
+  padding: 0 var(--subscription-cell-padding);
+  border: 0;
+  border-radius: var(--list-corner-radius, 4px);
   background: transparent;
+  color: var(--color-link, #1c84c5);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: start;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  cursor: pointer;
+
+  &:enabled:hover {
+    background: var(--el-bg-color);
+    box-shadow: inset 0 0 0 1px var(--el-border-color);
+  }
+
+  &:disabled {
+    cursor: default;
+  }
 }
 
-.subscription-receivers-tooltip::-webkit-scrollbar-thumb {
-  border-radius: 3px;
-  background: var(--receivers-scrollbar-thumb);
+@media (max-width: 600px) {
+  .subscription-page :deep(.el-card__body) {
+    padding: 12px;
+  }
+
+  .subscription-table tr > :first-child {
+    padding-inline-start: 12px;
+  }
+
+  .subscription-table {
+    --subscription-cell-padding: 5px;
+  }
 }
 </style>

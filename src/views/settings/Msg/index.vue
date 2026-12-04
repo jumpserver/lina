@@ -50,11 +50,12 @@ export default {
   computed: {
     helpMessage() {
       const messages = {
-        Email: 'EmailSettings.Notice',
-        SMS: 'SMSSettings.Notice',
-        MsgTemplate: 'NotificationTemplates.Notice'
+        Email: this.$t('EmailSettings.Notice'),
+        SMS: this.$t('SMSSettings.Notice'),
+        MsgTemplate: this.$t('NotificationTemplates.Notice'),
+        Subscribe: this.$t('SubscriptionSettings.Notice')
       }
-      return messages[this.activeMenu] ? this.$t(messages[this.activeMenu]) : ''
+      return messages[this.activeMenu] || ''
     }
   }
 }
