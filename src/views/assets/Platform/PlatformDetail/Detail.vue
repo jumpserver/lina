@@ -80,17 +80,16 @@ export default {
       ],
 
       protocolChoices: null,
+      visibleProtocols: [],
       constraints: {},
       canEdit: !this.object['internal'] && this.$hasPerm('assets.change_platform')
     }
   },
-  computed: {
-    visibleProtocols: {
-      get() {
-        return getVisiblePlatformProtocols(this.object.protocols, this.object.internal)
-      },
-      set(protocols) {
-        if (this.canEdit) this.object.protocols = protocols
+  watch: {
+    'object.protocols': {
+      immediate: true,
+      handler(protocols) {
+        this.visibleProtocols = getVisiblePlatformProtocols(protocols, this.object.internal)
       }
     }
   },
@@ -101,7 +100,7 @@ export default {
   methods: {
     updateProtocols() {
       const url = `/api/v1/assets/platforms/${this.object.id}/`
-      this.$axios.patch(url, { protocols: this.object.protocols }).then(() => {
+      this.$axios.patch(url, { protocols: this.visibleProtocols }).then(() => {
         this.$message.success(this.$tc('UpdateSuccessMsg'))
       })
     },
