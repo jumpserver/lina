@@ -2,7 +2,7 @@
   <div class="json-editor">
     <div class="json-editor-toolbar">
       <el-tooltip :content="$t('Format')" placement="top" :show-after="300">
-        <button type="button" class="format-btn" @click="formatJson">
+        <button type="button" class="format-btn" :disabled="disabled" @click="formatJson">
           <svg class="format-icon" viewBox="0 0 16 16" aria-hidden="true">
             <rect x="1" y="2.3" width="14" height="1.4" rx="0.7" />
             <rect x="4" y="6" width="11" height="1.4" rx="0.7" />
@@ -14,6 +14,7 @@
     </div>
     <codemirror
       v-model="editorValue"
+      :disabled="disabled"
       :class="{ resize: resize === 'vertical' }"
       :extensions="extensions"
       :style="editorStyle"
@@ -51,6 +52,8 @@ export default {
     codemirror: Codemirror
   },
   props: {
+    disabled: Boolean,
+    rawText: Boolean,
     value: {
       // JSON 顶层可以是任意合法值(数组/对象/字符串/数字/布尔/null),
       // 若只声明 String|Object|Array,用户输入 123/true 等回灌时会触发类型告警。
@@ -71,7 +74,7 @@ export default {
   // 透传 input 处理器。若不在 emits 里声明，Vue 会把 onInput 当作原生 DOM 监听器
   // 落到根 <div> 上,而 CodeMirror 的 contenteditable 每次按键都会冒泡原生 input 事件,
   // 于是原始事件对象被当成字段值写回(显示为 {"isTrusted":true,"_vts":...})。
-  // 声明后 Vue 将其视为组件事件(本组件从不 $emit),从而不再作为原生监听器透传。
+  // 声明后仅向表单传递显式发出的草稿或解析值。
   emits: ['change', 'input', 'update:modelValue'],
   data() {
     return {
@@ -115,7 +118,12 @@ export default {
         }
       }
     },
-    editorValue() {
+    editorValue(text) {
+      // Raw-text consumers validate the complete draft, including unfinished JSON.
+      if (this.rawText) {
+        this.$emit('input', text)
+        return
+      }
       this.queueEmit()
     }
   },
@@ -152,6 +160,7 @@ export default {
       }
     },
     handleBlur() {
+      if (this.rawText) return
       // 失焦时只校验合法性并提交,不再自动重排格式——否则用户手写的
       // "[\n]" 等换行会被 JSON.stringify 塌缩回 "[]"。需要规整时点工具栏的格式化按钮。
       if (!this.editorValue.trim()) {

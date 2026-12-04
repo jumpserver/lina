@@ -1,5 +1,3 @@
-import moment from 'moment'
-
 export function safeDate(s) {
   s = cleanDateStr(s)
   return new Date(s)
@@ -42,11 +40,21 @@ export function getDaysFuture(days, now) {
 }
 
 export function getDayEnd(now) {
-  if (!now) {
-    now = new Date()
+  const date = now != null ? new Date(now) : new Date()
+  date.setHours(23, 59, 59, 999)
+  return date
+}
+
+// Local calendar range from `days` ago at 00:00:00.000 through today at 23:59:59.999.
+export function getRecentDateRange(days, now) {
+  const base = now != null ? new Date(now) : new Date()
+  const start = new Date(base)
+  start.setDate(start.getDate() - days)
+  start.setHours(0, 0, 0, 0)
+  return {
+    dateStart: start.toISOString(),
+    dateEnd: getDayEnd(base).toISOString()
   }
-  const zoneTime = moment(now).utc().endOf('day').format('YYYY-MM-DD HH:mm:ss')
-  return moment(zoneTime).utc().toDate()
 }
 
 export function getDayFuture(days, now) {

@@ -7,6 +7,7 @@ import integrations from './integrations'
 import security from './security'
 import activity from './activity'
 import store from '@/store'
+import { getFirstAccessibleChildPath } from '@/utils/vue'
 
 export default {
   path: '/pam/',
@@ -48,6 +49,7 @@ export default {
       path: '/pam/automations',
       name: 'AccountAutomation',
       component: empty,
+      redirect: () => getFirstAccessibleChildPath('/pam/automations') || '/404',
       meta: {
         title: i18n.tc('Automation'),
         icon: 'accounts',
@@ -59,6 +61,7 @@ export default {
       path: '/pam/security',
       name: 'AccountSecurity',
       component: empty,
+      redirect: () => getFirstAccessibleChildPath('/pam/security') || '/404',
       meta: {
         title: i18n.t('Security'),
         icon: 'accounts',
@@ -70,6 +73,7 @@ export default {
       path: '/pam/integrations',
       name: 'Integrations',
       component: empty,
+      redirect: () => getFirstAccessibleChildPath('/pam/integrations') || '/404',
       meta: {
         title: i18n.t('Integration'),
         icon: 'accounts',
@@ -81,6 +85,7 @@ export default {
       path: '/pam/activity',
       name: 'AccountActivityMenu',
       component: empty,
+      redirect: () => getFirstAccessibleChildPath('/pam/activity') || '/404',
       meta: {
         title: i18n.t('Activity'),
         icon: 'accounts',

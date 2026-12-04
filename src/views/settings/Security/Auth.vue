@@ -1,7 +1,5 @@
 <template>
-  <div class="auth-security-demo">
-    <SettingsForm v-bind="config" />
-  </div>
+  <SettingsForm v-bind="config" />
 </template>
 
 <script>
@@ -22,6 +20,7 @@ export default {
       )
     const config = {
       url: '/api/v1/settings/setting/?category=security_auth',
+      columnCount: 2,
       fields: [
         [
           'SecurityAuthLayout.LoginProtection',
@@ -31,12 +30,17 @@ export default {
         [
           'SecurityAuthLayout.UserProtection',
           ['SECURITY_CHECK_DIFFERENT_CITY_LOGIN', 'SECURITY_UNCOMMON_USERS_TTL'],
-          { subgroup: true, description: 'SecurityAuthLayout.UserProtectionHelp' }
+          { subgroup: true, description: 'SecurityAuthLayout.UserProtectionHelp', column: 0 }
         ],
         [
           'SecurityAuthLayout.OTPAdvanced',
           ['OTP_VALID_WINDOW', 'OTP_ISSUER_NAME'],
-          { subgroup: true, description: 'SecurityAuthLayout.OTPAdvancedHelp', compact: true }
+          {
+            subgroup: true,
+            description: 'SecurityAuthLayout.OTPAdvancedHelp',
+            compact: true,
+            column: 0
+          }
         ],
         [
           'SecurityAuthLayout.MFA',
@@ -51,7 +55,6 @@ export default {
           { subgroup: true, description: 'SecurityAuthLayout.MFAHelp', compact: true, column: 1 }
         ]
       ],
-      columnCount: 2,
       numericFields: ['SECURITY_UNCOMMON_USERS_TTL', 'SECURITY_MFA_VERIFY_TTL', 'OTP_VALID_WINDOW'],
       unorderedFields: ['SECURITY_MFA_METHODS'],
       dividers: ['SECURITY_MFA_BY_EMAIL', 'SECURITY_MFA_VERIFY_TTL'],
@@ -191,10 +194,3 @@ export default {
   }
 }
 </script>
-
-<style scoped>
-.auth-security-demo {
-  min-width: 0;
-  min-height: 160px;
-}
-</style>

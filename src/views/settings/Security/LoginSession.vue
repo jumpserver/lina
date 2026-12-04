@@ -26,7 +26,6 @@ export default {
     const config = {
       url: '/api/v1/settings/setting/?category=security_session',
       hasDetailInMsg: false,
-      columnCount: 2,
       fields: [
         [
           'PersonalSecurity.Web',
@@ -45,7 +44,7 @@ export default {
             'SECURITY_CLIENT_MAX_SESSION_TIME',
             'SECURITY_CLIENT_IDLE_LOCK_TIME'
           ],
-          { subgroup: true, description: 'SecurityLoginSessionLayout.ClientHelp', column: 1 }
+          { subgroup: true, description: 'SecurityLoginSessionLayout.ClientHelp' }
         ]
       ],
       dividers: ['SECURITY_WEB_IDLE_LOCK_TIME', 'SECURITY_CLIENT_IDLE_LOCK_TIME'],

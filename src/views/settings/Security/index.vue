@@ -3,6 +3,7 @@
     v-model:active-menu="activeMenu"
     :submenu="submenu"
     :help-tip="helpMessage"
+    :content-centered="false"
     keep-active-tab-visible
   >
     <keep-alive>

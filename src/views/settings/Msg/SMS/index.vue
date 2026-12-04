@@ -1,98 +1,127 @@
 <template>
-  <IBox>
-    <GenericCreateUpdateForm v-bind="$data" class="form" />
-  </IBox>
+  <SettingsFormPanel alignment="start" :max-width="1000" :control-width="440">
+    <SettingsForm
+      ref="settingsForm"
+      v-bind="config"
+      :can-submit="$hasPerm('settings.change_sms')"
+    />
+  </SettingsFormPanel>
 </template>
 
 <script>
-import GenericCreateUpdateForm from '@/layout/components/GenericCreateUpdateForm/index.vue'
-import SMSAlibaba from './SMSAlibaba.vue'
-import SMSTencent from './SMSTencent.vue'
-import SMSHuawei from './SMSHuawei.vue'
-import SMSCustom from './SMSCustom.vue'
-import SMSFileCustom from './SMSFileCustom.vue'
-import CMPP2 from './CMPP2.vue'
-import { IBox } from '@/components'
+import { useId } from 'vue'
+import {
+  SettingsForm,
+  SettingsFormPanel,
+  SettingsSelect,
+  createSettingsNumberField
+} from '@/components/Settings'
+import {
+  createProviderFields,
+  createSmsTestField,
+  getProvider,
+  providerIds,
+  readDraft,
+  toPayload
+} from './providerConfig'
+
+const settingsUrl = '/api/v1/settings/setting/?category=sms'
 
 export default {
-  name: 'Auth',
-  components: {
-    GenericCreateUpdateForm,
-    IBox
+  name: 'SMS',
+  components: { SettingsForm, SettingsFormPanel },
+  setup() {
+    return { enableCheckboxId: useId() }
   },
   data() {
-    return {
-      url: '/api/v1/settings/setting/?category=sms',
-      fields: [
-        [this.$t('Basic'), ['SMS_ENABLED', 'SMS_BACKEND', 'SMS_CODE_LENGTH']],
-        [
-          this.$t('Provider'),
-          ['ALIYUN', 'QCLOUD', 'HUAWEICLOUD', 'CMPP2', 'SMSCustom', 'SMSFileCustom']
-        ]
-      ],
-      fieldsMeta: {
-        ALIYUN: {
-          label: this.$t('AlibabaCloud'),
-          component: SMSAlibaba,
-          hidden: (form) => {
-            return form['SMS_BACKEND'] !== 'alibaba'
-          }
+    const basic = ['SMS_BACKEND', 'SMS_CODE_LENGTH']
+    const fields = ['SMS_ENABLED', ...basic]
+    const sections = [{ id: 'sms-basic', title: 'Basic', fields: basic }]
+    const dividers = []
+    const initial = {}
+    const fieldsMeta = {
+      SMS_ENABLED: {
+        type: 'checkbox',
+        attrs: {
+          class: 'settings-row--inline-checkbox settings-row--section-aligned',
+          for: this.enableCheckboxId
         },
-        QCLOUD: {
-          label: this.$t('TencentCloud'),
-          component: SMSTencent,
-          hidden: (form) => {
-            return form['SMS_BACKEND'] !== 'tencent'
-          }
-        },
-        HUAWEICLOUD: {
-          label: this.$t('HuaweiCloud'),
-          component: SMSHuawei,
-          hidden: (form) => {
-            return form['SMS_BACKEND'] !== 'huawei'
-          }
-        },
-        CMPP2: {
-          label: this.$t('CMPP2'),
-          component: CMPP2,
-          hidden: (form) => {
-            return form['SMS_BACKEND'] !== 'cmpp2'
-          }
-        },
-        SMSCustom: {
-          label: this.$t('Custom'),
-          component: SMSCustom,
-          hidden: (form) => {
-            return form['SMS_BACKEND'] !== 'custom'
-          }
-        },
-        SMSFileCustom: {
-          label: this.$t('Custom'),
-          component: SMSFileCustom,
-          hidden: (form) => {
-            return form['SMS_BACKEND'] !== 'custom_file'
-          }
+        label: this.$t('SMSSettings.Enable'),
+        el: { id: this.enableCheckboxId },
+        helpText: ''
+      },
+      SMS_BACKEND: {
+        type: 'select',
+        component: SettingsSelect,
+        label: this.$t('SMSProvider'),
+        required: true,
+        rules: [
+          { required: true, trigger: 'change', message: this.$t('SMSSettings.SelectProvider') }
+        ],
+        el: {
+          options: [],
+          filterable: false,
+          clearable: false,
+          style: { minWidth: 'min(250px, 100%)' }
         }
       },
-      submitMethod() {
-        return 'patch'
+      SMS_CODE_LENGTH: {
+        ...createSettingsNumberField(
+          { min: 4, max: 16, unit: this.$t('SMSSettings.Digits'), showControls: false },
+          this.$t('SettingsForm.IntegerRange', { min: 4, max: 16 })
+        ),
+        label: this.$t('SMSSettings.CodeLength'),
+        helpText: this.$t('SMSSettings.CodeLengthHelp')
       },
-      cleanFormValue(data) {
-        // 这个页面不去提交auth这些
-        const removeFields = ['SET_UP']
-        for (const i of removeFields) {
-          delete data[i]
-        }
-        return data
+      SMS_TEST_PHONE: createSmsTestField(this.$t)
+    }
+
+    for (const id of providerIds) {
+      const provider = getProvider(id)
+      const { template, fieldsMeta: providerMeta } = createProviderFields(id, this.$t)
+      const names = Object.keys(providerMeta)
+      if (provider.secret) initial[provider.secret] = ''
+      fields.push(...names)
+      sections.push({ id, title: provider.title, fields: names })
+      Object.assign(fieldsMeta, providerMeta)
+      if (template.length) {
+        dividers.push({ field: template[0], title: 'SMSSettings.TemplateSection' })
       }
     }
-  },
-  methods: {}
+    fields.push('SMS_TEST_PHONE')
+    sections.push({ id: 'sms-test', title: 'SMSSettings.TestSection', fields: ['SMS_TEST_PHONE'] })
+    for (const field of Object.values(fieldsMeta)) {
+      field.helpTextAsTip = false
+      field.helpTextAsPlaceholder = false
+    }
+
+    const config = {
+      url: settingsUrl + '&providers=all',
+      initial,
+      hasDetailInMsg: false,
+      saveMode: 'manual',
+      submitVisibleFieldsOnly: true,
+      numericFields: ['SMS_CODE_LENGTH', 'CMPP2_PORT'],
+      fields: [
+        ['', fields, { subgroup: true, compact: true, formCard: true, formSections: sections }]
+      ],
+      fieldsMeta,
+      dividers,
+      afterGetFormValue: (data) => readDraft(data),
+      afterGetRemoteMeta: (meta) => {
+        fieldsMeta.SMS_BACKEND.el.options = (meta.SMS_BACKEND?.choices || []).map((choice) => {
+          const provider = getProvider(choice.value)
+          return provider ? { ...choice, label: this.$t(provider.title) } : choice
+        })
+      },
+      performSubmit: async (changes) => {
+        const provider = getProvider(this.$refs.settingsForm.getValues().SMS_BACKEND)
+        const payload = toPayload(changes, provider?.secret)
+        const response = await this.$axios.patch(settingsUrl, payload)
+        return readDraft(response, provider?.secret)
+      }
+    }
+    return { config }
+  }
 }
 </script>
-
-<style scoped>
-.form :deep(.form-buttons) {
-  padding-top: 30px;
-}
-</style>

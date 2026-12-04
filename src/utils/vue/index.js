@@ -169,10 +169,22 @@ function pickFirstAccessiblePath(route, parentPath, rootPath) {
 export function getFirstAccessibleChildPath(rootPath) {
   const normalizedRootPath = normalizePath(rootPath)
   const viewRoutes = store.getters?.viewRoutes || []
-  const rootRoute = viewRoutes.find((route) => {
-    const routePath = route?.meta?.fullPath || route?.path
-    return normalizePath(routePath) === normalizedRootPath
-  })
+  const findRouteByPath = (routes) => {
+    for (const route of routes) {
+      const routePath = route?.meta?.fullPath || route?.path
+      if (normalizePath(routePath) === normalizedRootPath) {
+        return route
+      }
+      if (route.children?.length) {
+        const childRoute = findRouteByPath(route.children)
+        if (childRoute) {
+          return childRoute
+        }
+      }
+    }
+    return null
+  }
+  const rootRoute = findRouteByPath(viewRoutes)
 
   if (!rootRoute?.children?.length) {
     return ''

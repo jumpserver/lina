@@ -867,8 +867,7 @@ export default {
           await this.$router.replace({ name: 'WorkflowDetail', params: { id: this.workflow.id } })
         }
       } catch (e) {
-        this.error =
-          e.response?.status === 409 ? this.$t('WFConflict') : getErrorResponseMsg(e) || e.message
+        this.error = getErrorResponseMsg(e) || e.message
       } finally {
         this.saving = false
       }

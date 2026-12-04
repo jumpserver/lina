@@ -93,7 +93,7 @@ export default {
             {
               label: this.$t('NeverLogin'),
               filter: {
-                is_first_login: true
+                is_never_login: true
               }
             }
           ]

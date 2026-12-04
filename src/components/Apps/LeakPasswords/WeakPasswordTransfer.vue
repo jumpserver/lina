@@ -95,6 +95,7 @@
     </div>
     <template #footer>
       <el-button
+        :class="{ 'dialog-cancel-action': !importing }"
         :disabled="parsing || exporting || reporting || stopRequested"
         @click="importing ? requestStop() : closeImport(false)"
         >{{ $t(importing ? 'Stop' : 'Cancel') }}</el-button
@@ -146,7 +147,9 @@
       <p v-if="error" class="weak-password-transfer__error" role="alert">{{ error }}</p>
     </div>
     <template #footer>
-      <el-button :disabled="busy" @click="closeExport(false)">{{ $t('Cancel') }}</el-button>
+      <el-button class="dialog-cancel-action" :disabled="busy" @click="closeExport(false)">{{
+        $t('Cancel')
+      }}</el-button>
       <el-button type="primary" :disabled="disabled" :loading="exporting" @click="performExport">{{
         $t('Export')
       }}</el-button>

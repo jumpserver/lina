@@ -56,7 +56,6 @@ export default {
     const config = {
       url: '/api/v1/settings/setting/?category=security_session',
       hasDetailInMsg: false,
-      columnCount: 2,
       fields: [
         [
           'SecuritySessionLayout.Duration',
@@ -84,7 +83,7 @@ export default {
                 ]
               : [])
           ],
-          { subgroup: true, description: 'SecuritySessionLayout.WatermarkSettingsHelp', column: 1 }
+          { subgroup: true, description: 'SecuritySessionLayout.WatermarkSettingsHelp' }
         ]
       ],
       dividers: licensed ? ['SECURITY_WATERMARK_COLOR'] : [],

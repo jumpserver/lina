@@ -45,7 +45,7 @@
 
 <script>
 import DatetimeRangePicker from '@/components/Form/FormFields/DatetimeRangePicker.vue'
-import { getDaysAgo, getDaysFuture } from '@/utils/common/time'
+import { getRecentDateRange } from '@/utils/common/time'
 import { debounce } from 'lodash'
 import { getLokiLog } from '@/api/component'
 import ActionsGroup from '@/components/Common/ActionsGroup'
@@ -114,10 +114,7 @@ export default {
       loading: true,
       search: '',
       isearch: '',
-      datePicker: {
-        dateStart: getDaysAgo(7).toISOString(),
-        dateEnd: getDaysFuture(1).toISOString()
-      },
+      datePicker: getRecentDateRange(7),
       lokiData: [],
       cards: all_components
     }

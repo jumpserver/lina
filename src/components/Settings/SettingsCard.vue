@@ -1,6 +1,6 @@
 <template>
   <section v-show="!hidden" class="settings-card" :class="{ 'settings-card--compact': compact }">
-    <header v-if="$slots.header || title || description" class="settings-card__header">
+    <header v-if="title || description || hasHeaderContent()" class="settings-card__header">
       <slot name="header">
         <div class="settings-card__heading">
           <h3 v-if="title">{{ title }}</h3>
@@ -23,8 +23,19 @@
 </template>
 
 <script>
+import { Comment, Fragment, Text } from 'vue'
 import { observeCardFieldLayout } from './cardFieldLayout'
 import SettingsFieldHelp from './SettingsFieldHelp.vue'
+
+const hasContent = (nodes) =>
+  Array.isArray(nodes) &&
+  nodes.some((node) => {
+    if (!node) return false
+    if (node.type === Comment) return false
+    if (node.type === Fragment) return hasContent(node.children)
+    if (node.type === Text) return !!String(node.children || '').trim()
+    return true
+  })
 
 export default {
   name: 'SettingsCard',
@@ -50,6 +61,10 @@ export default {
     this.stopFieldLayout?.()
   },
   methods: {
+    hasHeaderContent() {
+      // DataForm forwards named slots even when the caller supplies no content.
+      return hasContent(this.$slots.header?.())
+    },
     observeFieldLayout() {
       this.stopFieldLayout?.()
       this.stopFieldLayout = observeCardFieldLayout(this.$el)
@@ -64,6 +79,7 @@ export default {
   container: settings-card / inline-size;
   min-width: 0;
   margin: 0;
+  padding-block-end: var(--settings-card-extra-space, 0px);
   overflow: hidden;
   border: 1px solid var(--el-border-color-light);
   border-radius: 8px;
