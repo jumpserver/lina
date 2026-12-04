@@ -3527,15 +3527,15 @@ sources:
     zh: 1913f170738a25
     zh_hant: 1913f170738a25
   NotificationTemplates.SubjectPrefixLocation:
-    es: de56046e7d449
-    fr: de56046e7d449
-    ja: de56046e7d449
-    ko: de56046e7d449
-    pt_br: de56046e7d449
-    ru: de56046e7d449
-    vi: de56046e7d449
-    zh: de56046e7d449
-    zh_hant: de56046e7d449
+    es: 144108a445e460
+    fr: 144108a445e460
+    ja: 144108a445e460
+    ko: 144108a445e460
+    pt_br: 144108a445e460
+    ru: 144108a445e460
+    vi: 144108a445e460
+    zh: 144108a445e460
+    zh_hant: 144108a445e460
   NotificationTemplates.SubjectPreview:
     es: 89435be6efff7
     fr: 89435be6efff7
@@ -5633,6 +5633,16 @@ sources:
     vi: 15df4113d4d27f
     zh: 15df4113d4d27f
     zh_hant: 15df4113d4d27f
+  SettingsForm.DiscardChanges:
+    es: 1811a9391b5e46
+    fr: 1811a9391b5e46
+    ja: 1811a9391b5e46
+    ko: 1811a9391b5e46
+    pt_br: 1811a9391b5e46
+    ru: 1811a9391b5e46
+    vi: 1811a9391b5e46
+    zh: 1811a9391b5e46
+    zh_hant: 1811a9391b5e46
   SettingsForm.FieldUnsaved:
     es: b85b1eb64d66
     fr: b85b1eb64d66
@@ -5935,6 +5945,16 @@ sources:
     vi: 1a1ca08d2b8cbd
     zh: 1a1ca08d2b8cbd
     zh_hant: 1a1ca08d2b8cbd
+  SubscriptionSettings.SaveRecipientsPrompt:
+    es: 1b335ef2e22da
+    fr: 1b335ef2e22da
+    ja: 1b335ef2e22da
+    ko: 1b335ef2e22da
+    pt_br: 1b335ef2e22da
+    ru: 1b335ef2e22da
+    vi: 1b335ef2e22da
+    zh: 1b335ef2e22da
+    zh_hant: 1b335ef2e22da
   SuccessfulRegions:
     fr: a4ddf1756503e
     pt_br: a4ddf1756503e

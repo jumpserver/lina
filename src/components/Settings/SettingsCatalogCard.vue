@@ -16,10 +16,13 @@
     @keydown="handleKeydown"
   >
     <SettingsCard class="settings-catalog-card__surface">
-      <span v-if="$slots.icon" class="settings-catalog-card__icon" aria-hidden="true">
-        <slot name="icon" />
-      </span>
-      <div class="settings-catalog-card__content">
+      <div
+        class="settings-catalog-card__content"
+        :class="{ 'settings-catalog-card__content--with-icon': $slots.icon }"
+      >
+        <span v-if="$slots.icon" class="settings-catalog-card__icon" aria-hidden="true">
+          <slot name="icon" />
+        </span>
         <div class="settings-catalog-card__heading">
           <component :is="`h${headingLevel}`" class="settings-catalog-card__heading-text">
             <span v-if="clickable" class="settings-catalog-card__title">{{ title }}</span>
@@ -162,10 +165,22 @@ export default {
 }
 
 .settings-catalog-card--clickable {
+  --settings-catalog-card-icon-box-size: 24px;
   cursor: pointer;
 
   .settings-catalog-card__heading {
     flex-wrap: nowrap;
+    align-items: center;
+  }
+
+  .settings-catalog-card__title {
+    display: block;
+  }
+
+  .settings-catalog-card__icon {
+    align-self: center;
+    width: var(--settings-catalog-card-icon-box-size);
+    height: var(--settings-catalog-card-icon-box-size);
   }
 
   .settings-catalog-card__footer {
@@ -215,11 +230,22 @@ export default {
 }
 
 .settings-catalog-card__content {
-  display: flex;
+  display: grid;
   flex: 1;
-  flex-direction: column;
+  grid-template-columns: [content] minmax(0, 1fr);
+  grid-template-rows: max-content;
   gap: 12px;
   min-width: 0;
+}
+
+.settings-catalog-card__content--with-icon {
+  grid-template-columns: auto [content] minmax(0, 1fr);
+}
+
+.settings-catalog-card__heading,
+.settings-catalog-card__description,
+.settings-catalog-card__footer {
+  grid-column: content;
 }
 
 .settings-catalog-card__heading {
@@ -240,7 +266,7 @@ export default {
 
 .settings-catalog-card__icon {
   display: inline-flex;
-  flex: 0 0 16px;
+  align-self: start;
   align-items: center;
   justify-content: center;
   width: 16px;
@@ -301,8 +327,8 @@ button.settings-catalog-card__title {
   place-items: center;
   flex: 0 0 auto;
   box-sizing: border-box;
-  width: 24px;
-  height: 24px;
+  width: var(--settings-catalog-card-icon-box-size);
+  height: var(--settings-catalog-card-icon-box-size);
   margin-inline-start: auto;
   border: 1px solid var(--el-border-color-light);
   border-color: color-mix(in srgb, var(--el-color-primary) 35%, var(--el-bg-color, white));

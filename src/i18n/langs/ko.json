@@ -4278,7 +4278,8 @@
     "CardUnsaved": "주의! 제출하지 않은 변경 사항이 있습니다.",
     "CardIncomplete": "주의! 필수 항목을 입력한 후 제출하세요.",
     "More": "더 보기",
-    "Less": "접기"
+    "Less": "접기",
+    "DiscardChanges": "변경 사항 버리기"
   },
   "SecurityLoginLimitLayout": {
     "IPRuleHelp": "IPv4 / IPv6 주소, CIDR 서브넷 및 주소 범위 지원. *를 사용하여 모든 IP 주소와 일치. 한 번에 하나씩 입력하고 Enter 키로 저장한 뒤 계속 추가할 수 있습니다.",
@@ -4614,7 +4615,7 @@
     "RestoreUserCreatedConfirm": "메일 제목과 본문을 기본값으로 되돌릴까요?",
     "RestoreUserCreatedHelp": "메일 제목은 ‘{subject}’로, 알림 본문은 기본 템플릿으로 돌아갑니다. 확인하는 즉시 적용됩니다.",
     "SubjectPreview": "메일 제목 미리보기",
-    "SubjectPrefixLocation": "메일 제목의 접두사는 템플릿 목록 상단의 ‘{settings}’에서 변경할 수 있습니다."
+    "SubjectPrefixLocation": "메일 제목 접두사는 템플릿 목록 상단의 {settings}에서 변경할 수 있습니다"
   },
   "TemplateEditor": {
     "Formatting": "서식 도구",
@@ -4664,6 +4665,7 @@
     "LoadFailed": "구독 설정을 불러오지 못했습니다. 다시 시도하세요.",
     "GroupRecipientsHelp": "이 알림을 구독한 사용자 그룹의 구성원은 계속 알림을 받습니다.",
     "Event": "이벤트",
-    "DeliveryChannels": "알림 채널"
+    "DeliveryChannels": "알림 채널",
+    "SaveRecipientsPrompt": "수신자 목록의 변경 사항을 저장하시겠습니까?"
   }
 }

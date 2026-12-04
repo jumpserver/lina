@@ -4285,7 +4285,8 @@
     "CardUnsaved": "Lưu ý! Có thay đổi chưa được gửi.",
     "CardIncomplete": "Lưu ý! Hãy điền các trường bắt buộc rồi gửi.",
     "More": "Xem thêm",
-    "Less": "Thu gọn"
+    "Less": "Thu gọn",
+    "DiscardChanges": "Bỏ thay đổi"
   },
   "SecurityLoginLimitLayout": {
     "IPRuleHelp": "Hỗ trợ địa chỉ IPv4 / IPv6, mạng con CIDR và dải địa chỉ. Dùng * để khớp với mọi địa chỉ IP. Thêm từng mục một, nhấn Enter để lưu rồi tiếp tục thêm.",
@@ -4621,7 +4622,7 @@
     "RestoreUserCreatedConfirm": "Khôi phục tiêu đề và nội dung email mặc định?",
     "RestoreUserCreatedHelp": "Tiêu đề email sẽ trở về “{subject}” và nội dung thông báo sẽ được khôi phục về mẫu mặc định. Thay đổi có hiệu lực ngay khi bạn xác nhận.",
     "SubjectPreview": "Xem trước tiêu đề email",
-    "SubjectPrefixLocation": "Để đổi tiền tố tiêu đề email, hãy mở mục “{settings}” ở đầu danh sách mẫu."
+    "SubjectPrefixLocation": "Bạn có thể đổi tiền tố tiêu đề email trong mục {settings} ở đầu danh sách mẫu"
   },
   "TemplateEditor": {
     "Formatting": "Công cụ định dạng",
@@ -4671,6 +4672,7 @@
     "LoadFailed": "Không tải được danh sách đăng ký. Vui lòng thử lại.",
     "GroupRecipientsHelp": "Thành viên của các nhóm đã đăng ký vẫn sẽ nhận được thông báo này.",
     "Event": "Sự kiện",
-    "DeliveryChannels": "Kênh nhận thông báo"
+    "DeliveryChannels": "Kênh nhận thông báo",
+    "SaveRecipientsPrompt": "Bạn có muốn lưu thay đổi đối với danh sách người nhận không?"
   }
 }

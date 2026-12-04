@@ -20,33 +20,49 @@
           role="group"
           :aria-label="$t('NotificationTemplates.ViewMode')"
         >
-          <el-button
+          <button
             v-for="mode in viewModes"
             :key="mode.value"
+            type="button"
             class="template-editor__view-mode"
-            :class="{ 'is-selected': viewMode === mode.value }"
             :aria-pressed="viewMode === mode.value"
             @click="viewMode = mode.value"
-            >{{ mode.label }}</el-button
           >
+            {{ mode.label }}
+          </button>
         </div>
         <p v-if="requestError" class="template-editor__error" role="alert">{{ requestError }}</p>
-        <div v-if="canEditSubject" v-show="viewMode !== 'preview'" class="template-editor__subject">
+        <div
+          v-if="canEditSubject"
+          v-show="viewMode !== 'preview'"
+          class="template-editor__subject jms-form-controls"
+        >
           <div id="notification-template-subject-label" class="template-editor__subject-label">
+            <span class="template-editor__required-mark" aria-hidden="true">*</span>
             {{ $t('NotificationTemplates.PreviewSubject') }}
             <SettingsFieldDirtyIndicator :dirty="Object.hasOwn(changes, 'subject')" />
           </div>
           <SettingsInput
             class="template-editor__subject-input"
-            size="default"
+            size="small"
+            required
             :value="draft.subject"
             :disabled="pending || disabled"
             :invalid="!!fieldErrors.subject"
+            :aria-invalid="!!fieldErrors.subject"
+            :aria-describedby="
+              fieldErrors.subject ? 'notification-template-subject-error' : undefined
+            "
             :maxlength="1024"
             aria-labelledby="notification-template-subject-label"
             @input="updateField('subject', $event)"
           />
-          <p v-if="fieldErrors.subject" class="template-editor__error" role="alert">
+          <p
+            v-if="fieldErrors.subject"
+            id="notification-template-subject-error"
+            class="template-editor__error"
+            role="alert"
+          >
             {{ fieldErrors.subject }}
           </p>
         </div>
@@ -103,14 +119,14 @@
       <SettingsDrawerActions ref="actions">
         <el-button
           type="primary"
-          size="default"
+          size="small"
           :disabled="!loaded || !hasChanges || pending || disabled"
           :loading="saving"
           @click="save"
           >{{ $t('Submit') }}</el-button
         >
         <el-button
-          size="default"
+          size="small"
           class="dialog-cancel-action"
           :disabled="pending"
           @click="discardChanges"
@@ -118,14 +134,14 @@
         >
         <el-button
           class="settings-reset-action"
-          size="default"
+          size="small"
           :disabled="!loaded || !hasChanges || pending || disabled"
           @click="resetDraft"
           >{{ $t('SettingsForm.Reset') }}</el-button
         >
         <el-button
           class="settings-reset-action"
-          size="default"
+          size="small"
           :disabled="!loaded || pending || disabled"
           @click="restoreVisible = true"
           >{{ $t('RestoreDefault') }}</el-button
@@ -196,6 +212,17 @@ import { USER_CREATED_TEMPLATE, templateDraft, templateChanges, errorText } from
 import { convertTemplateFormat, renderTemplateHtml } from './templateFormat'
 import { formatTemplateSource, validateTemplateSource } from './templateSourceFormatter'
 
+function responseFieldErrors(error) {
+  const detail = error?.response?.data
+  const errors = {}
+  if (!detail || typeof detail !== 'object') return errors
+  for (const field of ['subject', 'template_content', 'render_html']) {
+    const message = errorText(detail[field], '')
+    if (message) errors[field === 'render_html' ? 'template_content' : field] = message
+  }
+  return errors
+}
+
 export default {
   name: 'TemplateEditorDrawer',
   components: {
@@ -259,6 +286,14 @@ export default {
     },
     changes() {
       return templateChanges(this.draft, this.baseline)
+    },
+    subjectValidationError() {
+      if (!this.canEditSubject || !Object.hasOwn(this.changes, 'subject')) return ''
+      if (!this.draft.subject.trim()) return this.$t('Required')
+      if (Array.from(this.draft.subject).length > 1024) {
+        return this.$t('SettingsForm.MaxLength', { max: 1024 })
+      }
+      return ''
     },
     hasChanges() {
       return this.loaded && Object.keys(this.changes).length > 0
@@ -397,12 +432,7 @@ export default {
       if (this.bodyChanged && !this.draft.template_content?.trim()) {
         errors.template_content = this.$t('Required')
       }
-      if (this.canEditSubject && Object.hasOwn(this.changes, 'subject')) {
-        if (!this.draft.subject.trim()) errors.subject = this.$t('Required')
-        else if (Array.from(this.draft.subject).length > 1024) {
-          errors.subject = this.$t('SettingsForm.MaxLength', { max: 1024 })
-        }
-      }
+      if (this.subjectValidationError) errors.subject = this.subjectValidationError
       this.fieldErrors = errors
       if (Object.keys(errors).length) this.viewMode = 'edit'
       return !Object.keys(errors).length
@@ -483,23 +513,13 @@ export default {
         this.$nextTick(() => this.$refs.bodyEditor?.revealPosition?.(error.line, error.column))
         return
       }
-      const detail = error?.response?.data
-      const fieldErrors = {}
-      if (detail && typeof detail === 'object') {
-        for (const field of ['subject', 'template_content', 'render_html']) {
-          if (Object.hasOwn(detail, field)) {
-            fieldErrors[field === 'render_html' ? 'template_content' : field] = errorText(
-              detail[field],
-              ''
-            )
-          }
-        }
+      this.fieldErrors = responseFieldErrors(error)
+      if (Object.keys(this.fieldErrors).length) {
+        this.viewMode = 'edit'
+        this.requestError = ''
+      } else {
+        this.requestError = errorText(error, this.$t('NotificationTemplates.OperationFailed'))
       }
-      this.fieldErrors = fieldErrors
-      if (Object.keys(fieldErrors).length) this.viewMode = 'edit'
-      this.requestError = Object.keys(fieldErrors).length
-        ? ''
-        : errorText(error, this.$t('NotificationTemplates.OperationFailed'))
     },
     cancelPreview() {
       clearTimeout(this.previewTimer)
@@ -513,12 +533,24 @@ export default {
       this.cancelPreview()
       if (!this.visible || !this.loaded || this.disabled || this.pending) return
       this.previewError = ''
+      if (this.subjectValidationError) {
+        this.fieldErrors.subject = this.subjectValidationError
+        return
+      }
       this.previewing = true
       this.previewTimer = setTimeout(() => this.refreshPreview(), delay)
     },
     async refreshPreview() {
       this.cancelPreview()
-      if (!this.visible || !this.loaded || this.disabled || this.pending) return
+      if (
+        !this.visible ||
+        !this.loaded ||
+        this.disabled ||
+        this.pending ||
+        this.subjectValidationError
+      ) {
+        return
+      }
       const version = this.previewVersion
       const controller = new AbortController()
       this.previewController = controller
@@ -541,7 +573,11 @@ export default {
         if (version !== this.previewVersion || !this.visible) return
         this.preview = preview
       } catch (error) {
-        if (version === this.previewVersion) {
+        if (version !== this.previewVersion || !this.visible) return
+        const fieldErrors = responseFieldErrors(error)
+        if (Object.keys(fieldErrors).length) {
+          Object.assign(this.fieldErrors, fieldErrors)
+        } else {
           this.previewError = errorText(error, this.$t('NotificationTemplates.PreviewFailed'))
         }
       } finally {
@@ -641,6 +677,7 @@ export default {
   min-width: 0;
 }
 .template-editor__workspace {
+  --template-subject-width: min(100%, 440px);
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -661,11 +698,13 @@ export default {
   line-height: 1.6;
 }
 .template-editor__subject-input {
-  width: 440px;
-  max-width: 100%;
+  width: var(--template-subject-width);
+}
+.template-editor__required-mark {
+  margin-inline-end: 4px;
+  color: var(--el-color-danger);
 }
 .template-editor__subject-input :deep(.el-input__wrapper) {
-  min-height: 32px;
   border: 1px solid var(--el-border-color);
   border-radius: var(--list-corner-radius, 4px);
   background: var(--el-bg-color);
@@ -680,32 +719,46 @@ export default {
 }
 .template-editor__toolbar {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  align-self: flex-start;
-  padding: 4px;
-  border-radius: 6px;
-  background: var(--el-fill-color-light);
+  gap: min(4%, 20px);
+  border-block-end: 1px solid var(--el-border-color-light);
 }
-.template-editor__view-mode.el-button {
-  --settings-action-font-weight: 400;
-  --el-button-text-color: var(--el-text-color-regular);
-  --el-button-border-color: transparent;
-  --el-button-bg-color: transparent;
+.template-editor__view-mode {
+  position: relative;
+  min-inline-size: 0;
+  min-block-size: 36px;
   margin: 0;
-  height: 30px;
-  padding-inline: 12px;
+  padding: 4px 2px 9px;
+  border: 0;
+  border-radius: var(--list-corner-radius, 4px);
+  color: var(--el-text-color-regular);
+  background: transparent;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  cursor: pointer;
 }
-.template-editor__view-mode.is-selected {
-  --el-button-text-color: var(--el-color-primary);
-  --el-button-bg-color: var(--el-bg-color);
-  --el-button-border-color: var(--el-border-color-light);
-  --settings-control-hover-background: var(--el-bg-color);
-  --settings-control-active-overlay: none;
+.template-editor__view-mode[aria-pressed='false']:hover {
+  color: var(--el-text-color-primary);
 }
-.template-editor__view-mode.is-selected:is(:hover, :active) {
-  background-color: var(--el-bg-color);
-  background-image: none;
+.template-editor__view-mode[aria-pressed='true'] {
+  color: var(--el-color-primary);
+  cursor: default;
+}
+.template-editor__view-mode[aria-pressed='true']::after {
+  position: absolute;
+  inset-inline: 2px;
+  inset-block-end: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  content: '';
+}
+.template-editor__view-mode:focus-visible {
+  outline: 2px solid var(--el-color-primary);
+  outline-offset: -2px;
 }
 .template-editor__section-heading {
   display: flex;
@@ -744,13 +797,5 @@ export default {
   gap: 12px;
   color: var(--el-color-danger);
   font-size: 12px;
-}
-@media (max-width: 420px) {
-  .template-editor__toolbar {
-    gap: 2px;
-  }
-  .template-editor__view-mode.el-button {
-    padding-inline: 8px;
-  }
 }
 </style>

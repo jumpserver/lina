@@ -21,7 +21,7 @@
     <slot />
     <template #footer>
       <div class="settings-form-card__footer">
-        <div class="settings-form-card__actions">
+        <div class="settings-form-card__actions settings-form-actions">
           <el-button
             type="primary"
             size="small"
@@ -329,18 +329,6 @@ export default {
   justify-content: flex-start;
   gap: 20px;
   min-width: 0;
-
-  .el-button {
-    flex-shrink: 0;
-    margin: 0;
-    border-radius: var(--list-corner-radius, 4px);
-    white-space: nowrap;
-    height: 30px;
-    min-height: 30px;
-    padding: 8px 12px;
-    font-size: 12px;
-    line-height: 1.3;
-  }
 }
 
 @container settings-card (max-width: 740px) {

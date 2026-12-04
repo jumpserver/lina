@@ -4289,7 +4289,8 @@
     "CardUnsaved": "注意！已有變更，尚未提交。",
     "CardIncomplete": "注意！請填寫必填項目並提交。",
     "More": "更多",
-    "Less": "收合"
+    "Less": "收合",
+    "DiscardChanges": "放棄變更"
   },
   "SecurityLoginLimitLayout": {
     "IPRuleHelp": "支援 IPv4 / IPv6 位址、CIDR 網段及位址範圍，使用 * 比對所有 IP 位址；每次新增一項，按 Enter 儲存後可繼續新增。",
@@ -4625,7 +4626,7 @@
     "RestoreUserCreatedConfirm": "要還原預設郵件主旨和正文嗎？",
     "RestoreUserCreatedHelp": "郵件主旨將還原為「{subject}」，通知正文也會還原為內建範本。確認後立即生效。",
     "SubjectPreview": "預覽郵件主旨",
-    "SubjectPrefixLocation": "若要修改郵件主旨前綴，請開啟範本清單頂端的「{settings}」。"
+    "SubjectPrefixLocation": "郵件主旨前綴可在範本清單頂端的{settings}中修改"
   },
   "TemplateEditor": {
     "Formatting": "格式工具",
@@ -4675,6 +4676,7 @@
     "LoadFailed": "無法載入通知訂閱，請再試一次。",
     "GroupRecipientsHelp": "已訂閱此通知的用戶組成員仍會收到通知。",
     "Event": "事件",
-    "DeliveryChannels": "接收方式"
+    "DeliveryChannels": "接收方式",
+    "SaveRecipientsPrompt": "要儲存接收人清單的變更嗎？"
   }
 }

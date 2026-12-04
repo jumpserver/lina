@@ -4284,7 +4284,8 @@
     "CardUnsaved": "Atenção! Há alterações que ainda não foram enviadas.",
     "CardIncomplete": "Atenção! Preencha os campos obrigatórios e envie as alterações.",
     "More": "Mais",
-    "Less": "Recolher"
+    "Less": "Recolher",
+    "DiscardChanges": "Descartar alterações"
   },
   "SecurityLoginLimitLayout": {
     "IPRuleHelp": "Aceita endereços IPv4 / IPv6, sub-redes CIDR e intervalos de endereços. Use * para corresponder a todos os endereços IP. Adicione um item por vez e pressione Enter para salvar e continuar adicionando.",
@@ -4620,7 +4621,7 @@
     "RestoreUserCreatedConfirm": "Restaurar o assunto e o corpo padrão do e-mail?",
     "RestoreUserCreatedHelp": "O assunto do e-mail voltará a ser “{subject}” e o corpo da notificação será restaurado a partir do modelo padrão. As alterações entram em vigor assim que você confirmar.",
     "SubjectPreview": "Prévia do assunto do e-mail",
-    "SubjectPrefixLocation": "Para alterar o prefixo do assunto dos e-mails, abra “{settings}” no topo da lista de modelos."
+    "SubjectPrefixLocation": "Altere o prefixo do assunto dos e-mails em {settings} no topo da lista de modelos"
   },
   "TemplateEditor": {
     "Formatting": "Formatação",
@@ -4670,6 +4671,7 @@
     "LoadFailed": "Não foi possível carregar as assinaturas. Tente novamente.",
     "GroupRecipientsHelp": "Os membros dos grupos inscritos continuarão recebendo esta notificação.",
     "Event": "Evento",
-    "DeliveryChannels": "Canais de notificação"
+    "DeliveryChannels": "Canais de notificação",
+    "SaveRecipientsPrompt": "Salvar as alterações na lista de destinatários?"
   }
 }

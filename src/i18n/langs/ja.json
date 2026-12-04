@@ -4282,7 +4282,8 @@
     "CardUnsaved": "注意！未送信の変更があります。",
     "CardIncomplete": "注意！必須項目を入力して送信してください。",
     "More": "詳細を表示",
-    "Less": "折りたたむ"
+    "Less": "折りたたむ",
+    "DiscardChanges": "変更を破棄"
   },
   "SecurityLoginLimitLayout": {
     "IPRuleHelp": "IPv4 / IPv6 アドレス、CIDR サブネット、アドレス範囲に対応。* で全 IP アドレスに一致。1 件ずつ追加し、Enter キーで保存すると続けて追加できます。",
@@ -4618,7 +4619,7 @@
     "RestoreUserCreatedConfirm": "メールの件名と本文を初期設定に戻しますか？",
     "RestoreUserCreatedHelp": "メールの件名は「{subject}」に、通知本文は組み込みテンプレートに戻ります。変更は確定と同時に反映されます。",
     "SubjectPreview": "メール件名プレビュー",
-    "SubjectPrefixLocation": "メール件名の接頭辞を変更するには、テンプレート一覧の上部にある「{settings}」を開いてください。"
+    "SubjectPrefixLocation": "メール件名の接頭辞はテンプレート一覧上部の{settings}で変更できます"
   },
   "TemplateEditor": {
     "Formatting": "書式ツール",
@@ -4668,6 +4669,7 @@
     "LoadFailed": "通知の購読設定を読み込めませんでした。もう一度お試しください。",
     "GroupRecipientsHelp": "この通知を購読しているユーザーグループのメンバーには、引き続き通知が届きます。",
     "Event": "イベント",
-    "DeliveryChannels": "通知方法"
+    "DeliveryChannels": "通知方法",
+    "SaveRecipientsPrompt": "通知先リストの変更を保存しますか？"
   }
 }

@@ -14,7 +14,7 @@
     :offset="6"
     :placement="menuPlacement"
     :fallback-placements="fallbackPlacements"
-    :popper-class="`${popperClass} settings-select-options${fitsSingleChoice ? ' settings-select-options--fit' : ''}${pointerInteraction && !keyboardNavigating ? ' settings-select-options--pointer' : ''}`"
+    :popper-class="menuClasses"
     @pointerdown.capture="keyboardNavigating = false"
     @keydown.capture="handleNavigationKey"
     @update:model-value="$emit('input', $event)"
@@ -74,6 +74,7 @@ export default {
     ariaRequired: { type: Boolean, default: undefined },
     value: { type: [String, Number, Boolean, Array], default: '' },
     options: { type: Array, default: undefined },
+    popperClass: { type: String, default: '' },
     fitContent: { type: Boolean, default: true }
   },
   emits: ['input', 'change'],
@@ -100,8 +101,19 @@ export default {
     fitsSingleChoice() {
       return this.fitContent && this.singleChoice && !!this.options?.length
     },
-    popperClass() {
+    menuClass() {
       return `settings-select-options-${this.$.uid}`
+    },
+    menuClasses() {
+      return [
+        this.menuClass,
+        'settings-select-options',
+        this.fitsSingleChoice && 'settings-select-options--fit',
+        this.pointerInteraction && !this.keyboardNavigating && 'settings-select-options--pointer',
+        this.popperClass
+      ]
+        .filter(Boolean)
+        .join(' ')
     },
     fallbackPlacements() {
       return [this.menuPlacement === 'bottom-end' ? 'top-end' : 'top-start']
@@ -128,7 +140,7 @@ export default {
   },
   mounted() {
     this.unregisterEditor = this.settingsEditorContext?.register(
-      (target) => this.open && !!target.closest?.(`.${this.popperClass}`)
+      (target) => this.open && !!target.closest?.(`.${this.menuClass}`)
     )
     this.observeOptionWidth()
     this.updateOptionWidth()
@@ -274,7 +286,7 @@ export default {
 }
 
 .settings-select--single .el-select__placeholder {
-  font-weight: 600;
+  font-weight: var(--settings-select-value-weight, 600);
 }
 
 .settings-select--double-caret .el-select__suffix > .el-select__caret:not(.el-select__clear) {
@@ -363,7 +375,10 @@ export default {
 
 .settings-select-options
   .el-select-dropdown:not(.is-multiple)
-  .el-select-dropdown__item.is-hovering:not(.is-disabled) {
+  .el-select-dropdown__item.is-hovering:not(.is-disabled),
+.settings-select-options--pointer
+  .el-select-dropdown:not(.is-multiple)
+  .el-select-dropdown__item:not(.is-disabled):hover {
   background-color: var(--el-fill-color-light);
 }
 
@@ -372,13 +387,7 @@ export default {
    native keyboard-navigation highlight and selected check mark. */
 .settings-select-options--pointer
   .el-select-dropdown:not(.is-multiple)
-  .el-select-dropdown__item.is-hovering:not(.is-disabled) {
+  .el-select-dropdown__item.is-hovering:not(.is-disabled):not(:hover) {
   background-color: transparent;
-}
-
-.settings-select-options--pointer
-  .el-select-dropdown:not(.is-multiple)
-  .el-select-dropdown__item:not(.is-disabled):hover {
-  background-color: var(--el-fill-color-light);
 }
 </style>

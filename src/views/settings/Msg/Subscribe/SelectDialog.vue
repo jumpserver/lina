@@ -1,68 +1,69 @@
 <template>
-  <ResourceSelectDialog
-    v-if="visible"
-    class="settings-dialog settings-dialog--contained subscription-recipient-dialog"
-    :class="{
-      'settings-dialog--pointer': pointerInteraction,
-      'subscription-recipient-dialog--compact': selectedIds.length > 0 && selectedIds.length <= 3
-    }"
-    :visible="visible"
-    :title="title || $t('SelectRecipients')"
-    :resource-name="$t('Users')"
+  <ResourceSelect
+    ref="picker"
+    :value="selectedIds"
     url="/api/v1/users/users/"
+    :resource-name="$t('Users')"
     :query-params="{ oid: 'ROOT' }"
     :columns-show="{ min: ['name'], default: ['name', 'username', 'email'] }"
     :columns-meta="{ name: { formatter: null } }"
-    :selected-resources="recipients"
-    :value="selectedIds"
-    :initial-tab="selectedIds.length ? 'selected' : 'available'"
-    :close-on-confirm="false"
-    :disabled-status="saving"
-    :show-close="!saving"
-    :close-on-press-escape="!saving"
-    @update:visible="onVisibilityChange"
-    @confirm="onConfirm"
+    :disabled="saving"
+    :dialog-props="dialogProps"
+    :before-confirm="beforeConfirm"
+    summary-count-only
   >
+    <template #trigger="{ open }">
+      <slot name="trigger" :open="open" />
+    </template>
     <template v-if="groupCount" #header-extra>
       <p class="subscription-recipient-dialog__note">
         {{ $t('SubscriptionSettings.GroupRecipientsHelp') }}
       </p>
     </template>
-  </ResourceSelectDialog>
+  </ResourceSelect>
 </template>
 
 <script>
-import ResourceSelectDialog from '@/components/Form/FormFields/ResourceSelect/dialog.vue'
+import { markRaw } from 'vue'
+import ResourceSelect from '@/components/Form/FormFields/ResourceSelect/index.vue'
 import { normalizeResourceValue } from '@/components/Form/FormFields/resourceSelectSummary'
 import inputModality from '@/components/Settings/inputModality'
+import SettingsSelect from '@/components/Settings/SettingsSelect.vue'
 import '@/components/Settings/controlStyles.scss'
 
 export default {
   name: 'SubscriptionRecipientDialog',
-  components: { ResourceSelectDialog },
+  components: { ResourceSelect },
   mixins: [inputModality],
   props: {
-    visible: { type: Boolean, default: false },
-    title: { type: String, default: '' },
+    title: { type: String, required: true },
     selectedUsers: { type: Array, default: () => [] },
     recipients: { type: Array, default: () => [] },
     groupCount: { type: Number, default: 0 },
-    saving: { type: Boolean, default: false }
+    saving: { type: Boolean, default: false },
+    beforeConfirm: { type: Function, required: true }
   },
-  emits: ['submit', 'update:visible'],
   computed: {
     selectedIds() {
       // The API's recipients include indirect group members. Only direct users are editable here.
       return normalizeResourceValue(this.selectedUsers, 'id')
+    },
+    dialogProps() {
+      return {
+        title: this.title,
+        selectedResources: this.recipients,
+        unsavedChangesMessage: this.$t('SubscriptionSettings.SaveRecipientsPrompt'),
+        pagerCount: this.$store.getters.isMobile ? 5 : 7,
+        pageSizeSelect: markRaw(SettingsSelect),
+        class: [
+          'settings-dialog settings-dialog--contained subscription-recipient-dialog',
+          { 'settings-dialog--pointer': this.pointerInteraction }
+        ]
+      }
     }
   },
-  methods: {
-    onConfirm(ids) {
-      if (!this.saving) this.$emit('submit', ids)
-    },
-    onVisibilityChange(visible) {
-      if (!this.saving) this.$emit('update:visible', visible)
-    }
+  deactivated() {
+    this.$refs.picker?.closeDialog()
   }
 }
 </script>
@@ -73,10 +74,13 @@ export default {
   border-radius: 8px;
   box-shadow: var(--el-box-shadow-light);
 
-  @media (min-width: 601px) {
-    &.subscription-recipient-dialog--compact {
-      --resource-select-dialog-max-height: min(460px, 88vh);
-    }
+  .header-action,
+  .dialog-cancel-action {
+    --settings-action-font-weight: 400;
+  }
+
+  .resourceSelectMoreActions .action-label {
+    font-weight: 300;
   }
 
   > .el-dialog__body {
@@ -85,11 +89,67 @@ export default {
     overflow: hidden;
   }
 
+  .resource-select-dialog__tab-label > :first-child {
+    font-weight: 700;
+  }
+
+  .el-table-column--selection .el-checkbox__inner {
+    border-radius: var(--list-corner-radius, 4px) !important;
+  }
+
+  td.el-table-column--selection .el-checkbox,
+  td.resource-select-action-column .table-action-btn {
+    position: static;
+
+    // The positioned table cell bounds the control's hit area.
+    &::after {
+      position: absolute;
+      inset: 0;
+      content: '';
+    }
+  }
+
   .subscription-recipient-dialog__note {
     margin: 4px 0 0;
     color: var(--el-text-color-secondary);
     font-size: 13px;
     line-height: 1.5;
+  }
+
+  .el-data-table .el-pagination.is-background {
+    --table-pagination-control-height: 26px;
+
+    .el-pagination__sizes .el-select {
+      width: 92px;
+    }
+
+    .settings-select .el-select__wrapper {
+      --settings-control-active-overlay: none;
+      background-color: var(--el-bg-color, #fff);
+
+      &:not(.is-disabled):hover {
+        border-color: var(--el-color-primary);
+        box-shadow: none;
+      }
+    }
+
+    .el-pager li,
+    .btn-prev,
+    .btn-next {
+      box-sizing: border-box;
+      flex: none;
+      width: var(--table-pagination-control-height);
+      min-width: var(--table-pagination-control-height);
+      height: var(--table-pagination-control-height);
+      border-radius: var(--list-corner-radius, 4px);
+    }
+
+    .el-pager li.number {
+      width: max-content;
+      padding-inline: 5px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
   }
 
   @media (max-width: 600px), (max-height: 560px) {
@@ -151,9 +211,39 @@ export default {
         grid-row: 2;
       }
 
-      .el-pager li {
-        min-width: 22px;
-        margin-inline: 1px;
+      .btn-prev,
+      .btn-next {
+        margin-inline: 0;
+      }
+    }
+  }
+
+  @media (max-width: 400px) {
+    .el-data-table .el-pagination {
+      grid-template-columns: minmax(0, 1fr) auto auto auto;
+      padding-inline: 0;
+
+      .el-pagination__total {
+        grid-area: 1 / 1;
+      }
+
+      .el-pagination__sizes {
+        grid-area: 1 / 2;
+      }
+
+      .btn-prev {
+        grid-area: 1 / 3;
+      }
+
+      .btn-next {
+        grid-area: 1 / 4;
+      }
+
+      .el-pager {
+        grid-area: 2 / 1 / 3 / -1;
+        flex-wrap: wrap;
+        justify-content: center;
+        max-width: 100%;
       }
     }
   }

@@ -4376,7 +4376,8 @@
     "CardUnsaved": "Attention ! Des modifications n’ont pas encore été soumises.",
     "CardIncomplete": "Attention ! Renseignez les champs obligatoires et soumettez les modifications.",
     "More": "Plus",
-    "Less": "Réduire"
+    "Less": "Réduire",
+    "DiscardChanges": "Ignorer les modifications"
   },
   "SecurityLoginLimitLayout": {
     "IPRuleHelp": "Accepte les adresses IPv4 / IPv6, les sous-réseaux CIDR et les plages d’adresses. Utilisez * pour correspondre à toutes les adresses IP. Ajoutez un élément à la fois et appuyez sur Entrée pour enregistrer et continuer.",
@@ -4712,7 +4713,7 @@
     "RestoreUserCreatedConfirm": "Rétablir l’objet et le contenu par défaut ?",
     "RestoreUserCreatedHelp": "L’objet de l’e-mail redeviendra « {subject} » et le contenu de la notification sera remplacé par celui du modèle intégré. Les changements prennent effet dès la confirmation.",
     "SubjectPreview": "Aperçu de l’objet de l’e-mail",
-    "SubjectPrefixLocation": "Pour modifier le préfixe de l’objet des e-mails, ouvrez « {settings} » en haut de la liste des modèles."
+    "SubjectPrefixLocation": "Modifiez le préfixe de l’objet des e-mails dans la rubrique {settings} en haut de la liste des modèles"
   },
   "TemplateEditor": {
     "Formatting": "Mise en forme",
@@ -4762,6 +4763,7 @@
     "LoadFailed": "Impossible de charger les abonnements. Réessayez.",
     "GroupRecipientsHelp": "Les membres des groupes abonnés continueront de recevoir cette notification.",
     "Event": "Événement",
-    "DeliveryChannels": "Canaux de notification"
+    "DeliveryChannels": "Canaux de notification",
+    "SaveRecipientsPrompt": "Enregistrer les modifications apportées à la liste des destinataires ?"
   }
 }

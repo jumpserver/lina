@@ -8,7 +8,7 @@
       <h4 v-if="title" :id="headingId">
         <button
           type="button"
-          class="settings-form-section__toggle"
+          class="settings-form-section__toggle settings-section-toggle"
           :aria-expanded="expanded"
           :aria-controls="fieldsId"
           @click="$emit('update:expanded', !expanded)"
@@ -104,14 +104,6 @@ export default {
   font: inherit;
   text-align: start;
   cursor: pointer;
-}
-
-.settings-form-section__toggle:hover {
-  background: var(--settings-control-background, var(--el-fill-color-light));
-}
-
-.settings-form-section__toggle:active {
-  background: var(--settings-control-hover-background, var(--el-fill-color));
 }
 
 .settings-form-section__toggle .el-icon {

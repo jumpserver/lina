@@ -32,12 +32,13 @@ const helpId = useId()
   font-weight: 500;
 }
 .template-subject-preview__value {
+  box-sizing: border-box;
+  width: var(--template-subject-width);
   margin: 0;
   padding: 8px 12px;
-  border: 1px solid var(--el-border-color-light);
-  border-radius: 6px;
+  border-radius: var(--list-corner-radius, 4px);
   color: var(--el-text-color-regular);
-  background: var(--el-bg-color);
+  background: var(--el-fill-color-light);
   overflow-wrap: anywhere;
 }
 .template-subject-preview__help {

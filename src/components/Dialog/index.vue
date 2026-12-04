@@ -25,8 +25,9 @@
             v-if="showCancel && showButtons"
             class="dialog-cancel-action"
             @click="onCancel"
-            >{{ $t(cancelTitle) }}</el-button
           >
+            <slot name="cancel-label">{{ $t(cancelTitle) }}</slot>
+          </el-button>
           <el-button
             v-if="showConfirm && showButtons"
             :disabled="disabledStatus"

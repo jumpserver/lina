@@ -4296,7 +4296,8 @@
     "CardUnsaved": "Attention! You have unsubmitted changes.",
     "CardIncomplete": "Attention! Complete the required fields and submit.",
     "More": "More",
-    "Less": "Less"
+    "Less": "Less",
+    "DiscardChanges": "Discard changes"
   },
   "SecurityLoginLimitLayout": {
     "IPRuleHelp": "Supports IPv4 / IPv6 addresses, CIDR subnets, and address ranges. Use * to match all IP addresses. Add one item at a time and press Enter to save and continue adding.",
@@ -4634,7 +4635,7 @@
     "RestoreUserCreatedConfirm": "Restore the default email subject and message body?",
     "RestoreUserCreatedHelp": "The email subject will revert to “{subject}” and the message body to the built-in template. Changes take effect as soon as you confirm.",
     "SubjectPreview": "Email subject preview",
-    "SubjectPrefixLocation": "To change the email subject prefix, open {settings} at the top of the template list."
+    "SubjectPrefixLocation": "Change the email subject prefix in {settings} at the top of the template list"
   },
   "TemplateEditor": {
     "Formatting": "Formatting",
@@ -4684,6 +4685,7 @@
     "LoadFailed": "Could not load subscriptions. Try again.",
     "GroupRecipientsHelp": "Members of subscribed user groups will continue to receive this notification.",
     "Event": "Event",
-    "DeliveryChannels": "Delivery channels"
+    "DeliveryChannels": "Delivery channels",
+    "SaveRecipientsPrompt": "Save changes to the recipient list?"
   }
 }

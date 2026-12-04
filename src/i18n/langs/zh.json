@@ -4296,7 +4296,8 @@
     "CardUnsaved": "注意！已有变更，尚未提交。",
     "CardIncomplete": "注意！请填写必填项并提交。",
     "More": "更多",
-    "Less": "收起"
+    "Less": "收起",
+    "DiscardChanges": "放弃更改"
   },
   "SecurityLoginLimitLayout": {
     "IPRuleHelp": "支持 IPv4 / IPv6 地址、CIDR 网段及地址范围，使用 * 匹配所有 IP 地址；每次添加一项，按回车保存后可继续添加。",
@@ -4634,7 +4635,7 @@
     "RestoreUserCreatedConfirm": "恢复默认邮件主题和正文？",
     "RestoreUserCreatedHelp": "邮件主题将恢复为“{subject}”，通知正文将恢复为内置模板。确认后立即生效。",
     "SubjectPreview": "预览邮件主题",
-    "SubjectPrefixLocation": "邮件主题前缀可在模板列表顶部的“{settings}”中修改。"
+    "SubjectPrefixLocation": "邮件主题前缀可在模板列表顶部的{settings}中修改"
   },
   "TemplateEditor": {
     "Formatting": "格式工具",
@@ -4684,6 +4685,7 @@
     "LoadFailed": "无法加载消息订阅，请重试。",
     "GroupRecipientsHelp": "已订阅用户组中的成员会继续收到此通知。",
     "Event": "事件",
-    "DeliveryChannels": "接收方式"
+    "DeliveryChannels": "接收方式",
+    "SaveRecipientsPrompt": "是否保存对接收人列表的更改？"
   }
 }

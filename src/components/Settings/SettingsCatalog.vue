@@ -97,7 +97,7 @@
             <h4>
               <button
                 type="button"
-                class="settings-catalog__group-toggle"
+                class="settings-catalog__group-toggle settings-section-toggle"
                 :aria-expanded="layout.expanded"
                 :aria-controls="groupItemsId(layout.group)"
                 @click="toggleGroup(layout.group.id)"
@@ -403,8 +403,6 @@ export default {
 <style lang="scss" scoped>
 .settings-catalog {
   --settings-catalog-control-height: 32px;
-  --settings-control-background: var(--el-fill-color-light);
-  --settings-control-hover-background: var(--el-fill-color);
   container: settings-catalog / inline-size;
   min-width: 0;
   color: var(--color-text-primary);
@@ -662,14 +660,6 @@ export default {
 
   .el-icon {
     font-size: 12px;
-  }
-
-  &:hover {
-    background: var(--settings-control-background);
-  }
-
-  &:active {
-    background: var(--settings-control-hover-background);
   }
 }
 

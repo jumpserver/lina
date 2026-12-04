@@ -22,7 +22,7 @@
         <h3 :id="tableId + '-heading-' + category.category">
           <button
             type="button"
-            class="subscription-group__toggle"
+            class="subscription-group__toggle settings-section-toggle"
             :aria-expanded="!collapsed[category.category]"
             :aria-controls="tableId + '-' + category.category"
             @click="collapsed[category.category] = !collapsed[category.category]"
@@ -57,15 +57,26 @@
               >
                 <th scope="row">{{ rule.message_type_label }}</th>
                 <td class="subscription-rule__count">
-                  <button
-                    type="button"
-                    class="subscription-rule__count-link"
-                    :disabled="rule.savingUsers"
-                    :aria-label="recipientTitle(rule) + ' (' + rule.receivers.length + ')'"
-                    @click="editing = rule"
+                  <SelectDialog
+                    :title="recipientTitle(rule)"
+                    :selected-users="rule.users"
+                    :recipients="rule.receivers"
+                    :group-count="rule.groups.length"
+                    :saving="rule.savingUsers"
+                    :before-confirm="(ids) => saveRecipients(rule, ids)"
                   >
-                    {{ rule.receivers.length }}
-                  </button>
+                    <template #trigger="{ open }">
+                      <button
+                        type="button"
+                        class="subscription-rule__count-link"
+                        :disabled="rule.savingUsers"
+                        :aria-label="recipientTitle(rule) + ' (' + rule.receivers.length + ')'"
+                        @click="open"
+                      >
+                        {{ rule.receivers.length }}
+                      </button>
+                    </template>
+                  </SelectDialog>
                 </td>
                 <td class="subscription-rule__delivery-cell">
                   <SubscriptionChannels
@@ -85,18 +96,6 @@
       </section>
     </template>
   </IBox>
-  <SelectDialog
-    v-if="editing"
-    :key="editing.message_type"
-    :visible="true"
-    :title="recipientTitle(editing)"
-    :selected-users="editing.users"
-    :recipients="editing.receivers"
-    :group-count="editing.groups.length"
-    :saving="editing.savingUsers"
-    @update:visible="closeEditor"
-    @submit="saveRecipients"
-  />
 </template>
 
 <script>
@@ -129,7 +128,6 @@ export default {
       categories: [],
       collapsed: {},
       backends: [],
-      editing: null,
       loading: false,
       loadError: '',
       loadVersion: 0
@@ -148,9 +146,6 @@ export default {
   },
   mounted() {
     this.load()
-  },
-  deactivated() {
-    this.editing = null
   },
   beforeUnmount() {
     this.loadVersion++
@@ -190,9 +185,6 @@ export default {
     recipientTitle(rule) {
       return this.$t('SubscriptionSettings.ManageRecipients', { message: rule.message_type_label })
     },
-    closeEditor(visible) {
-      if (!visible && !this.editing?.savingUsers) this.editing = null
-    },
     async saveChannels(rule, selection) {
       if (rule.channelsRequest || rule.savingUsers) return
       const previous = rule.receive_backends
@@ -208,19 +200,20 @@ export default {
       if (!(await rule.channelsRequest)) rule.receive_backends = previous
       rule.channelsRequest = null
     },
-    async saveRecipients(ids) {
-      const rule = this.editing
-      if (!rule || rule.savingUsers) return
+    async saveRecipients(rule, ids) {
+      if (rule.savingUsers) return false
       const previous = new Set(normalizeResourceValue(rule.users, 'id'))
       if (ids.length === previous.size && ids.every((id) => previous.has(id))) {
-        this.editing = null
-        return
+        return true
       }
       rule.savingUsers = true
       // Clicking the count can dismiss a channel menu and start its PATCH on the same row.
-      if (rule.channelsRequest) await rule.channelsRequest
-      if ((await this.saveRule(rule, 'users', ids)) && this.editing === rule) this.editing = null
-      rule.savingUsers = false
+      try {
+        if (rule.channelsRequest) await rule.channelsRequest
+        return await this.saveRule(rule, 'users', ids)
+      } finally {
+        rule.savingUsers = false
+      }
     },
     async saveRule(rule, field, value) {
       try {
@@ -260,7 +253,7 @@ export default {
 .subscription-table {
   --subscription-cell-padding: 12px;
   --subscription-control-height: 30px;
-  --subscription-value-size: 14px;
+  --subscription-value-size: 13px;
   --subscription-value-color: var(--color-text-primary);
   width: 100%;
   table-layout: fixed;
@@ -347,10 +340,6 @@ export default {
     background: var(--el-color-primary);
     content: '';
   }
-
-  &:hover {
-    background: var(--el-fill-color-light);
-  }
 }
 
 @media (hover: hover) {
@@ -374,6 +363,7 @@ export default {
   align-items: center;
   box-sizing: border-box;
   width: 100%;
+  max-width: 125px;
   height: var(--subscription-control-height);
   padding: 0 var(--subscription-cell-padding);
   border: 0;
