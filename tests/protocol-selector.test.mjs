@@ -83,3 +83,17 @@ test('asset protocol changes emit only names and ports through both supported ev
   assert.deepEqual(JSON.parse(JSON.stringify(model.value)), expected)
   assert.deepEqual(inputs.at(-1), expected)
 })
+
+test('ldap port follows the security mode unless it was customised', async (t) => {
+  const { selector } = await mountSelector(t)
+  const confirm = (protocol, setting) => {
+    selector.value.currentProtocol = protocol
+    selector.value.handleSettingConfirm({ setting })
+    return protocol.port
+  }
+  assert.equal(confirm({ name: 'ldap', port: 636 }, { security: 'starttls' }), 389)
+  assert.equal(confirm({ name: 'ldap', port: '636' }, { security: 'starttls' }), 389)
+  assert.equal(confirm({ name: 'ldap', port: 389 }, { security: 'ldaps' }), 636)
+  assert.equal(confirm({ name: 'ldap', port: 3269 }, { security: 'starttls' }), 3269)
+  assert.equal(confirm({ name: 'ldap', port: 636 }, { security: 'ldaps' }), 636)
+})

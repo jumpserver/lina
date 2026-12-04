@@ -16,18 +16,31 @@ import { GenericDetailPage } from '@/layout/components'
 import Password from './Password/Password.vue'
 import SSHKeyList from './SSHKey/SSHKeyList.vue'
 
+function redirectLegacySSHKeyTab(to) {
+  if (to.query.tab === 'SSHKey') {
+    return {
+      path: to.path,
+      query: { ...to.query, tab: 'SSHKeyList' },
+      hash: to.hash,
+      replace: true
+    }
+  }
+}
+
 export default {
   components: {
     GenericDetailPage,
     Password,
     SSHKeyList
   },
+  beforeRouteEnter: redirectLegacySSHKeyTab,
+  beforeRouteUpdate: redirectLegacySSHKeyTab,
   data() {
     return {
       user: this.$store.state.users.profile,
       config: {
         title: this.$t('PasswordAndSSHKey'),
-        activeMenu: this.$route.query.tab === 'SSHKeyList' ? 'SSHKeyList' : 'Password',
+        activeMenu: 'Password',
         submenu: this.getSubmenu(),
         hasRightSide: false,
         hasActivity: false,

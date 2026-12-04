@@ -9,6 +9,7 @@
 </template>
 
 <script lang="jsx">
+import { accountLabel, accountMatchLabel } from './accountMatch'
 import { GenericListTable } from '@/layout/components'
 import { DetailFormatter } from '@/components/Table/TableFormatters'
 import AmountFormatter from '@/components/Table/TableFormatters/AmountFormatter.vue'
@@ -69,7 +70,10 @@ export default {
               }
             },
             formatter: function (row) {
-              return row.accounts.join(', ')
+              const names = row.accounts.map(accountLabel).join(', ')
+              return (row.account_match_mode?.value || row.account_match_mode) === 'exact'
+                ? names
+                : `${accountMatchLabel(row.account_match_mode)} · ${names}`
             }
           },
           assets_amount: {

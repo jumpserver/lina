@@ -1405,6 +1405,18 @@ sources:
     fr: f6dabb6279674
     pt_br: f6dabb6279674
     vi: f6dabb6279674
+  ChangeSecretMatchHint:
+    zh: aa8ec2889b42c
+  ChangeSecretMatchLimited:
+    zh: 1327a329c92054
+  ChangeSecretMatchMode:
+    zh: 1586c567519e8e
+  ChangeSecretMatchStar:
+    zh: 97b0a5268626d
+  ChangeSecretMatchSummary:
+    zh: 13ed8ad4faa6e8
+  ChangeSecretMatchWarning:
+    zh: 180b2f421d46b2
   ChangeSecretTask:
     pt_br: bfef271a1e798
   ChangingSecret:
@@ -4555,6 +4567,8 @@ sources:
     fr: 1932e353d832f9
     pt_br: 1932e353d832f9
     vi: 1932e353d832f9
+  PushMatchExisting:
+    zh: f6e34f22d89d
   PythonSDK:
     fr: 60ee655a2cbc
     pt_br: 60ee655a2cbc

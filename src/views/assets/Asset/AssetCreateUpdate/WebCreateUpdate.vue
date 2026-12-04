@@ -31,7 +31,6 @@ export default {
       ],
       addFieldsMeta: {
         allowed_urls: {
-          hidden: () => !this.$hasLicense(),
           label: this.$t('WebAllowedSites'),
           helpText: this.$t('WebAllowedSitesHelp'),
           required: false,

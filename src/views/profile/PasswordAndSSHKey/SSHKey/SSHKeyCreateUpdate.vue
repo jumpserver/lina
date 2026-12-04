@@ -15,6 +15,7 @@ export default {
   components: {
     GenericCreateUpdatePage
   },
+  emits: ['submitSuccess'],
   data() {
     const vm = this
     return {
@@ -98,6 +99,7 @@ export default {
     },
     createSuccessHandle() {
       if (this.meta?.action) {
+        this.$emit('submitSuccess')
         this.$store.dispatch('common/finishDrawerActionMeta', { action: this.meta.action })
       } else {
         this.$router.push({

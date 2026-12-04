@@ -32,6 +32,9 @@ export default {
         }
       },
       url: '/api/v1/assets/platforms/',
+      // Opened from the list drawer there is no id in the route context, so the
+      // form would read the list metadata, which has no PATCH fields.
+      getUrl: () => setUrlId('/api/v1/assets/platforms/', this.object.id),
       disabled: !canEdit,
       hasReset: false,
       hasDetailInMsg: false,

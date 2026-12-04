@@ -4,6 +4,8 @@
     :close-on-click-modal="Boolean(unsavedChangesMessage) && !disabledStatus"
     :disabled-status="disabledStatus"
     :title="dialogTitle"
+    :show-confirm="!previewTable"
+    :cancel-title="previewTable ? 'Close' : 'Cancel'"
     :visible="visible"
     class="resource-select-dialog"
     max-width="880px"
@@ -20,7 +22,16 @@
       <slot name="header-extra" />
     </template>
 
-    <div class="resource-select-dialog__content">
+    <div v-if="previewTable" class="resource-select-dialog__panel resource-select-dialog__preview">
+      <ListTable
+        ref="availableTable"
+        fill-height
+        :header-actions="{ ...baseHeaderActions, hasLeftActions: false, hasLabelSearch: false }"
+        :table-config="previewTableConfig"
+        :table-metadata-provider="previewTable.metadata"
+      />
+    </div>
+    <div v-else class="resource-select-dialog__content">
       <div :aria-label="dialogTitle" class="resource-select-dialog__tabs" role="tablist">
         <button
           :aria-selected="activeTab === 'selected'"
@@ -131,6 +142,7 @@ export default {
       type: Array,
       default: () => []
     },
+    previewTable: Object,
     selectedResources: {
       type: Array,
       default: () => []
@@ -401,6 +413,19 @@ export default {
           },
           ...this.columnsMeta
         }
+      }
+    },
+    previewTableConfig() {
+      if (!this.previewTable) return null
+      return {
+        ...this.commonTableConfig,
+        name: this.tableName + 'Preview',
+        columns: this.columns,
+        columnsShow: this.columnsShow,
+        hasSelection: Boolean(this.previewTable.hasSelection),
+        persistSelection: Boolean(this.previewTable.hasSelection),
+        columnsMeta: { ...this.columnsMeta, actions: { has: false } },
+        request: this.previewTable.request
       }
     },
     availableTableConfig() {
@@ -1043,6 +1068,14 @@ export default {
   .resource-select-dialog__panel {
     box-sizing: border-box;
     padding-inline: 24px;
+  }
+
+  .resource-select-dialog__preview {
+    padding-top: 8px;
+
+    .table-action__toolbar .search.left {
+      margin-inline: auto 0;
+    }
   }
 
   .list-table {
