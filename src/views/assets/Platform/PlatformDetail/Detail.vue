@@ -6,7 +6,7 @@
       <IBox :title="$tc('Protocols')">
         <PlatformProtocolSelector
           v-if="protocolChoices"
-          v-model="object.protocols"
+          v-model="visibleProtocols"
           :choices="protocolChoices"
           :asset-type="object.type?.value || object.type"
           :readonly="!canEdit"
@@ -37,6 +37,7 @@ import AutoDetailCard from '@/components/Cards/DetailCard/auto'
 import QuickActions from '@/components/Common/QuickActions'
 import PlatformDetailUpdateDialog from './PlatformDetailUpdateDialog'
 import PlatformProtocolSelector from '../PlatformProtocolSelector.vue'
+import { getVisiblePlatformProtocols } from '../../assetProtocols'
 import TwoCol from '@/layout/components/Page/TwoColPage.vue'
 
 export default {
@@ -83,7 +84,16 @@ export default {
       canEdit: !this.object['internal'] && this.$hasPerm('assets.change_platform')
     }
   },
-  computed: {},
+  computed: {
+    visibleProtocols: {
+      get() {
+        return getVisiblePlatformProtocols(this.object.protocols, this.object.internal)
+      },
+      set(protocols) {
+        if (this.canEdit) this.object.protocols = protocols
+      }
+    }
+  },
   async mounted() {
     await this.getTypeConstraints()
     await this.setQuickActions()
@@ -100,7 +110,10 @@ export default {
       const type = this.object.type.value
       const url = `/api/v1/assets/categories/constraints/?category=${category}&type=${type}`
       const constraints = await this.$axios.get(url)
-      this.protocolChoices = constraints['protocols']
+      this.protocolChoices = getVisiblePlatformProtocols(
+        constraints.protocols,
+        this.object.internal
+      )
       this.constraints = constraints
     },
     async setQuickActions() {
