@@ -159,7 +159,6 @@ export default {
       options: [],
       isOpen: false,
       history: [],
-      routes: [],
       iconMap: {
         Account: 'accounts',
         Asset: 'assets',
@@ -173,6 +172,9 @@ export default {
   },
   computed: {
     ...mapGetters(['viewRoutes']),
+    routes() {
+      return collectSearchRoutes(this.viewRoutes)
+    },
     routeSuggestions() {
       return filterSearchRoutes(this.routes, this.search)
     },
@@ -191,7 +193,6 @@ export default {
   },
   mounted() {
     this.loadHistory()
-    this.buildRouteSuggestions()
     this.bindKeyboardShortcut()
   },
   beforeUnmount() {
@@ -200,7 +201,6 @@ export default {
   methods: {
     openPanel() {
       this.isOpen = true
-      this.buildRouteSuggestions()
       this.$nextTick(() => {
         this.$refs.panelSearchInput?.focus()
       })
@@ -264,10 +264,6 @@ export default {
     navigateRoute(route) {
       this.$router.push(route.path)
       this.closePanel()
-    },
-    buildRouteSuggestions() {
-      if (this.routes.length > 0) return
-      this.routes = collectSearchRoutes(this.viewRoutes)
     },
     loadHistory() {
       this.history = (this.historyStore.get('list') || []).filter((i) => i.q)
