@@ -114,7 +114,9 @@ export default {
         const url = this.formatterArgs.assetUrl.replace('{id}', assetId)
         const res = await this.$axios.get(url)
 
-        this.protocols = res.protocols.filter((protocol) => protocol.name !== 'winrm') || []
+        // LDAP only serves automation tasks (change secret, push...) and has no connect method.
+        const hidden = ['winrm', 'ldap']
+        this.protocols = res.protocols.filter((protocol) => !hidden.includes(protocol.name)) || []
       } catch (e) {
         throw new Error(`Error getting protocols: ${e}`)
       }
