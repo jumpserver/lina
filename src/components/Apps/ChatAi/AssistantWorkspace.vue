@@ -825,8 +825,16 @@ defineExpose({ init, focus, newConversation: handleNew })
   --ai-text: var(--color-text-primary, #292827);
   --ai-text-secondary: var(--color-text-secondary, #7c7c7c);
   --ai-border: var(--color-border, #e9ecef);
+  --ai-surface: #fff;
   --ai-surface-muted: #f7f9f8;
   --ai-surface-hover: #f1f7f5;
+  --ai-warning-surface: #fff9ef;
+  --ai-warning-surface-hover: #f9ebd3;
+  --ai-warning-border: #f0d6aa;
+  --ai-warning-text: #7c5b31;
+  --ai-warning-icon: #b8792c;
+  --ai-skeleton-from: #e9eaf0;
+  --ai-skeleton-via: #f5f6f9;
   --ai-radius-xs: 6px;
   --ai-radius-sm: 8px;
   --ai-radius-md: 10px;
@@ -839,13 +847,30 @@ defineExpose({ init, focus, newConversation: handleNew })
   min-height: 0;
   overflow: hidden;
   color: var(--ai-text);
-  background: #fff;
+  background: var(--ai-surface);
   font-family:
     -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
     'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
   font-size: 14px;
   flex-direction: column;
   user-select: text;
+}
+
+:global(html.dark .assistant-workspace) {
+  --ai-surface: var(--panel-background-color, #1d1e1f);
+  --ai-surface-muted: color-mix(in srgb, #fff 6%, var(--ai-surface));
+  --ai-surface-hover: color-mix(in srgb, #fff 9%, var(--ai-surface));
+  --ai-warning-surface: color-mix(in srgb, var(--color-warning, #f8ac59) 12%, var(--ai-surface));
+  --ai-warning-surface-hover: color-mix(
+    in srgb,
+    var(--color-warning, #f8ac59) 20%,
+    var(--ai-surface)
+  );
+  --ai-warning-border: color-mix(in srgb, var(--color-warning, #f8ac59) 32%, var(--ai-surface));
+  --ai-warning-text: var(--color-warning, #f8ac59);
+  --ai-warning-icon: var(--color-warning, #f8ac59);
+  --ai-skeleton-from: color-mix(in srgb, #fff 5%, var(--ai-surface));
+  --ai-skeleton-via: color-mix(in srgb, #fff 12%, var(--ai-surface));
 }
 
 .assistant-workspace button:focus-visible {
@@ -868,7 +893,7 @@ defineExpose({ init, focus, newConversation: handleNew })
   justify-content: space-between;
   padding: 0 12px;
   border-bottom: 1px solid var(--ai-border);
-  background: #fff;
+  background: var(--ai-surface);
 
   &__brand,
   &__actions {
@@ -977,7 +1002,7 @@ defineExpose({ init, focus, newConversation: handleNew })
   min-width: 0;
   flex: 1;
   flex-direction: column;
-  background: #fff;
+  background: var(--ai-surface);
 }
 
 .chat-scroll {
@@ -1001,10 +1026,10 @@ defineExpose({ init, focus, newConversation: handleNew })
   gap: 8px;
   margin: -2px auto 10px;
   padding: 8px 10px;
-  border: 1px solid #f0d6aa;
+  border: 1px solid var(--ai-warning-border);
   border-radius: var(--ai-radius-sm);
-  color: #7c5b31;
-  background: #fff9ef;
+  color: var(--ai-warning-text);
+  background: var(--ai-warning-surface);
   font-size: 11px;
   line-height: 1.55;
   text-align: left;
@@ -1012,7 +1037,7 @@ defineExpose({ init, focus, newConversation: handleNew })
   &__icon {
     flex: 0 0 auto;
     margin-top: 1px;
-    color: #b8792c;
+    color: var(--ai-warning-icon);
     font-size: 14px;
   }
 
@@ -1030,12 +1055,12 @@ defineExpose({ init, focus, newConversation: handleNew })
     place-items: center;
     border: 0;
     border-radius: var(--ai-radius-xs);
-    color: #967044;
+    color: var(--ai-warning-text);
     background: transparent;
     cursor: pointer;
 
     &:hover {
-      background: #f9ebd3;
+      background: var(--ai-warning-surface-hover);
     }
   }
 }
@@ -1049,7 +1074,11 @@ defineExpose({ init, focus, newConversation: handleNew })
   position: relative;
   z-index: 10;
   padding: 6px 14px 10px;
-  background: linear-gradient(180deg, rgb(255 255 255 / 72%), #fff 14px);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--ai-surface) 72%, transparent),
+    var(--ai-surface) 14px
+  );
 }
 
 .scroll-latest-button {
@@ -1064,8 +1093,8 @@ defineExpose({ init, focus, newConversation: handleNew })
   place-items: center;
   border: 1px solid var(--ai-border);
   border-radius: 50%;
-  color: #6f7687;
-  background: #fff;
+  color: var(--ai-text-secondary);
+  background: var(--ai-surface);
   box-shadow: 0 6px 18px rgb(27 45 39 / 14%);
   cursor: pointer;
   transform: translateX(50%);
@@ -1099,10 +1128,10 @@ defineExpose({ init, focus, newConversation: handleNew })
   gap: 12px;
   margin: 0 auto 7px;
   padding: 6px 9px 6px 11px;
-  border: 1px solid #f0d6aa;
+  border: 1px solid var(--ai-warning-border);
   border-radius: 11px;
-  color: #91652a;
-  background: #fff8e9;
+  color: var(--ai-warning-text);
+  background: var(--ai-warning-surface);
   font-size: 11px;
 
   span {
@@ -1113,10 +1142,10 @@ defineExpose({ init, focus, newConversation: handleNew })
 
   button {
     padding: 4px 8px;
-    border: 1px solid #ead0a2;
+    border: 1px solid var(--ai-warning-border);
     border-radius: var(--ai-radius-xs);
-    color: #966426;
-    background: #fff;
+    color: var(--ai-warning-text);
+    background: var(--ai-surface);
     cursor: pointer;
     font-size: 11px;
   }
@@ -1176,8 +1205,8 @@ defineExpose({ init, focus, newConversation: handleNew })
     padding: 9px 10px;
     border: 1px solid var(--ai-border);
     border-radius: var(--ai-radius-md);
-    color: #606266;
-    background: #fff;
+    color: var(--ai-text-secondary);
+    background: var(--ai-surface);
     cursor: pointer;
     text-align: left;
     box-shadow: 0 2px 7px rgb(34 52 46 / 4%);
@@ -1247,13 +1276,13 @@ defineExpose({ init, focus, newConversation: handleNew })
   }
 
   &.tone-info {
-    color: #299f98;
-    background: #e6f7f4;
+    color: var(--color-primary, #299f98);
+    background: var(--ai-primary-light);
   }
 
   &.tone-warning {
-    color: #bd7a27;
-    background: #fff3dc;
+    color: var(--ai-warning-text);
+    background: var(--ai-warning-surface);
   }
 }
 
@@ -1280,7 +1309,7 @@ defineExpose({ init, focus, newConversation: handleNew })
     height: 28px;
     flex: 0 0 28px;
     border-radius: 10px;
-    background: #e8e9f0;
+    background: var(--ai-skeleton-from);
   }
 
   &__lines {
@@ -1292,7 +1321,12 @@ defineExpose({ init, focus, newConversation: handleNew })
     i {
       height: 8px;
       border-radius: 8px;
-      background: linear-gradient(90deg, #e9eaf0, #f5f6f9, #e9eaf0);
+      background: linear-gradient(
+        90deg,
+        var(--ai-skeleton-from),
+        var(--ai-skeleton-via),
+        var(--ai-skeleton-from)
+      );
       background-size: 220% 100%;
       animation: skeleton 1.5s linear infinite;
 
@@ -1326,8 +1360,8 @@ defineExpose({ init, focus, newConversation: handleNew })
     margin-bottom: 13px;
     place-items: center;
     border-radius: var(--ai-radius-lg);
-    color: #bd6d2a;
-    background: #fff3e4;
+    color: var(--ai-warning-text);
+    background: var(--ai-warning-surface);
     font-size: 20px;
   }
 

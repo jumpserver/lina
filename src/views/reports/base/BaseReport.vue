@@ -737,7 +737,7 @@ export default {
   .content {
     overflow-y: hidden;
     height: auto;
-    background-color: white;
+    background-color: var(--panel-background-color, #fff);
   }
 
   .charts-zone {

@@ -645,16 +645,42 @@ onBeforeUnmount(() => baseUrlResizeObserver?.disconnect())
 
 <style lang="scss" scoped>
 .chat-ai-settings {
+  --chat-ai-card-header-start: #fff;
+  --chat-ai-card-header-end: #f4fbf8;
+  --chat-ai-card-body: #f5f7f6;
+  --chat-ai-note-bg: linear-gradient(145deg, #f2faf7 0%, #f7f9fd 100%);
+  --chat-ai-note-border: #dceae4;
+
   :deep(.el-card__header) {
     padding: 16px 20px;
-    background: linear-gradient(110deg, #fff 0%, #f4fbf8 100%);
+    background: linear-gradient(
+      110deg,
+      var(--chat-ai-card-header-start) 0%,
+      var(--chat-ai-card-header-end) 100%
+    );
   }
 
   :deep(.el-card__body) {
     display: block;
     padding: 10px 0 0 0;
-    background: #f5f7f6;
+    background: var(--chat-ai-card-body);
   }
+}
+
+:global(html.dark .chat-ai-settings) {
+  --chat-ai-card-header-start: var(--panel-background-color, #1d1e1f);
+  --chat-ai-card-header-end: color-mix(
+    in srgb,
+    var(--color-primary, #1ab394) 8%,
+    var(--panel-background-color, #1d1e1f)
+  );
+  --chat-ai-card-body: var(--panel-background-color, #1d1e1f);
+  --chat-ai-note-bg: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--color-primary, #1ab394) 10%, var(--panel-background-color, #1d1e1f)) 0%,
+    var(--panel-background-color, #1d1e1f) 100%
+  );
+  --chat-ai-note-border: var(--panel-border-color, #363637);
 }
 
 .chat-ai-settings__header {
@@ -709,8 +735,8 @@ onBeforeUnmount(() => baseUrlResizeObserver?.disconnect())
   align-items: center;
   gap: 8px;
   padding: 7px 10px;
-  background: rgb(255 255 255 / 76%);
-  border: 1px solid #e3ebe7;
+  background: color-mix(in srgb, var(--panel-background-color, #fff) 76%, transparent);
+  border: 1px solid var(--panel-border-color, #e3ebe7);
   border-radius: 999px;
 
   span {
@@ -755,8 +781,8 @@ onBeforeUnmount(() => baseUrlResizeObserver?.disconnect())
 .configuration-status,
 .capability-note,
 .form-actions {
-  background: #fff;
-  border: 1px solid #e5eae7;
+  background: var(--panel-background-color, #fff);
+  border: 1px solid var(--panel-border-color, #e5eae7);
   border-radius: 8px;
   box-shadow: 0 2px 8px rgb(31 45 39 / 3%);
 }
@@ -825,8 +851,8 @@ onBeforeUnmount(() => baseUrlResizeObserver?.disconnect())
   padding: 6px 8px 6px 10px;
   color: var(--color-text-primary);
   font-size: 12px;
-  background: #f7faf8;
-  border: 1px solid #e5eae7;
+  background: var(--el-fill-color-light, #f7faf8);
+  border: 1px solid var(--el-border-color-lighter, #e5eae7);
   border-radius: 6px;
 }
 
@@ -1054,8 +1080,8 @@ onBeforeUnmount(() => baseUrlResizeObserver?.disconnect())
 
 .capability-note {
   padding: 18px;
-  background: linear-gradient(145deg, #f2faf7 0%, #f7f9fd 100%);
-  border-color: #dceae4;
+  background: var(--chat-ai-note-bg);
+  border-color: var(--chat-ai-note-border);
 
   h3 {
     margin: 12px 0 6px;

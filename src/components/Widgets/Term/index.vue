@@ -39,6 +39,16 @@ export default {
       default: () => {}
     }
   },
+  computed: {
+    resolvedTheme() {
+      return this.$store.getters.resolvedTheme
+    }
+  },
+  watch: {
+    resolvedTheme() {
+      this.applyTheme()
+    }
+  },
   data() {
     const selectionColor = colorToRgba(getCssVar('--color-text-primary'), 0.18)
     return {
@@ -51,8 +61,8 @@ export default {
               fontSize: 13,
               rightClickSelectsWord: true,
               theme: {
-                background: '#fff',
-                foreground: '#000',
+                background: getCssVar('--panel-background-color', '#fff'),
+                foreground: getCssVar('--color-text-primary', '#000'),
                 selectionBackground: selectionColor,
                 selectionInactiveBackground: selectionColor
               }
@@ -107,11 +117,22 @@ export default {
     fitAddon.fit()
     this.xterm.scrollToBottom()
     this.xterm.onScroll(this.checkScroll)
+    this.applyTheme()
   },
   beforeUnmount() {
     this.xterm.dispose()
   },
   methods: {
+    applyTheme: function () {
+      const selectionColor = colorToRgba(getCssVar('--color-text-primary', '#000'), 0.18)
+      this.xterm.options.theme = {
+        ...this.xterm.options.theme,
+        background: getCssVar('--panel-background-color', '#fff'),
+        foreground: getCssVar('--color-text-primary', '#000'),
+        selectionBackground: selectionColor,
+        selectionInactiveBackground: selectionColor
+      }
+    },
     reset: function () {
       this.xterm.reset()
     },
@@ -129,12 +150,12 @@ export default {
 .xterm {
   overflow: auto;
   padding-left: 5px;
-  background-color: #ffffff;
+  background-color: var(--panel-background-color, #fff);
 }
 
 .actions {
   text-align: right;
-  background-color: #fff;
+  background-color: var(--panel-background-color, #fff);
   padding-right: 5px;
   padding-top: 2px;
 }

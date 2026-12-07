@@ -1310,7 +1310,7 @@ onBeforeUnmount(() => {
   box-sizing: border-box;
   border: 1px solid var(--ai-border);
   border-radius: 12px;
-  background: #fff;
+  background: var(--panel-background-color, #fff);
   box-shadow: 0 20px 56px rgb(23 43 38 / 22%);
   pointer-events: auto;
   transition:
@@ -1332,7 +1332,7 @@ onBeforeUnmount(() => {
   min-height: 0;
   overflow: hidden;
   color: var(--ai-text);
-  background: #fff;
+  background: var(--panel-background-color, #fff);
   flex-direction: column;
 
   &__header {
@@ -1346,7 +1346,7 @@ onBeforeUnmount(() => {
     gap: 12px;
     padding: 0 12px;
     border-bottom: 1px solid var(--ai-border);
-    background: #fff;
+    background: var(--panel-background-color, #fff);
     cursor: grab;
     touch-action: none;
     user-select: none;
