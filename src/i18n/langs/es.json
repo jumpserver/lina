@@ -4760,12 +4760,14 @@
     "ExecutionHelp": "Controla el acceso al centro de trabajos y el modo de ejecución de los trabajos de Ansible",
     "Enable": "Activar el centro de trabajos",
     "EnableHelp": "Los usuarios con los permisos necesarios pueden ejecutar trabajos desde el centro de trabajos del panel de trabajo",
-    "IsolationHelp": "Ejecuta los trabajos de Ansible en un contenedor Docker dedicado",
+    "IsolationHelp": "Ejecuta los trabajos de Ansible en un contenedor dedicado. La ejecución local puede requerir el modo privilegiado de Core.",
     "Restrictions": "Restricciones de comandos",
     "RestrictionsHelp": "Define qué comandos se bloquean en los trabajos ad hoc",
     "BlocklistHelp": "Un comando ad hoc se bloquea si contiene algún término de la lista. Términos configurados: {count}",
     "EntryHelp": "Añade un comando cada vez. Pulsa Intro para guardarlo y añadir otro.",
-    "InvalidEntry": "Introduce un solo comando de hasta 1024 caracteres, sin espacios en blanco."
+    "InvalidEntry": "Introduce un solo comando de hasta 1024 caracteres, sin espacios en blanco.",
+    "DisableIsolation": "¿Desactivar el aislamiento Docker de Ansible?",
+    "LocalExecutionWarning": "Ansible se ejecutará en Core. Si bwrap no puede aislar los playbooks locales, puede ser necesario definir CORE_PRIVILEGED=true en config.txt y volver a crear jms_core. Esto también amplía los privilegios del servicio web en el host. Recomendamos mantener el aislamiento."
   },
   "AccountStorageSettings": {
     "Notice": "Configura el servicio externo que almacena las credenciales de las cuentas de los activos.",

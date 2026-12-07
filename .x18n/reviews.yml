@@ -3293,6 +3293,16 @@ sources:
     vi: cb181df1e6a35
     zh: cb181df1e6a35
     zh_hant: cb181df1e6a35
+  JobCenterSettings.DisableIsolation:
+    es: 919d68c1b1266
+    fr: 919d68c1b1266
+    ja: 919d68c1b1266
+    ko: 919d68c1b1266
+    pt_br: 919d68c1b1266
+    ru: 919d68c1b1266
+    vi: 919d68c1b1266
+    zh: 919d68c1b1266
+    zh_hant: 919d68c1b1266
   JobCenterSettings.Enable:
     es: 17e20f40c68d54
     fr: 17e20f40c68d54
@@ -3354,15 +3364,25 @@ sources:
     zh: 1c5ff47b3dab18
     zh_hant: 1c5ff47b3dab18
   JobCenterSettings.IsolationHelp:
-    es: a7b0d7952aec3
-    fr: a7b0d7952aec3
-    ja: a7b0d7952aec3
-    ko: a7b0d7952aec3
-    pt_br: a7b0d7952aec3
-    ru: a7b0d7952aec3
-    vi: a7b0d7952aec3
-    zh: a7b0d7952aec3
-    zh_hant: a7b0d7952aec3
+    es: 9880aa424b35a
+    fr: 9880aa424b35a
+    ja: 9880aa424b35a
+    ko: 9880aa424b35a
+    pt_br: 9880aa424b35a
+    ru: 9880aa424b35a
+    vi: 9880aa424b35a
+    zh: 9880aa424b35a
+    zh_hant: 9880aa424b35a
+  JobCenterSettings.LocalExecutionWarning:
+    es: 63e79b0ad3e65
+    fr: 63e79b0ad3e65
+    ja: 63e79b0ad3e65
+    ko: 63e79b0ad3e65
+    pt_br: 63e79b0ad3e65
+    ru: 63e79b0ad3e65
+    vi: 63e79b0ad3e65
+    zh: 63e79b0ad3e65
+    zh_hant: 63e79b0ad3e65
   JobCenterSettings.Restrictions:
     es: 11c4755223d820
     fr: 11c4755223d820

@@ -4766,12 +4766,14 @@
     "ExecutionHelp": "Actionセンターの利用可否と Ansible ジョブの実行方法を設定します",
     "Enable": "Actionセンターを有効にする",
     "EnableHelp": "有効にすると、必要な権限を持つユーザーがワークベンチの「Actionセンター」でジョブを実行できます",
-    "IsolationHelp": "Ansible ジョブを専用の Docker コンテナで実行します",
+    "IsolationHelp": "Ansible ジョブを専用コンテナで実行します。ローカル実行には Core の特権モードが必要な場合があります。",
     "Restrictions": "コマンドの実行制限",
     "RestrictionsHelp": "ショートカットコマンドで実行を禁止するコマンドを管理します",
     "BlocklistHelp": "ショートカットコマンドにリスト内の語句が含まれている場合は実行を拒否します。登録数：{count} 件",
     "EntryHelp": "コマンドは 1 件ずつ入力します。Enter キーで保存すると、続けて入力できます。",
-    "InvalidEntry": "空白を含まないコマンドを 1 つ、1,024 文字以内で入力してください。"
+    "InvalidEntry": "空白を含まないコマンドを 1 つ、1,024 文字以内で入力してください。",
+    "DisableIsolation": "Ansible の Docker 分離を無効にしますか？",
+    "LocalExecutionWarning": "Ansible ジョブは Core 内で実行されます。bwrap で Playbook を分離できない場合、config.txt に CORE_PRIVILEGED=true を設定し、jms_core を再作成する必要があります。Web サービスのホスト権限も拡大するため、分離を有効にしておくことをお勧めします。"
   },
   "AccountStorageSettings": {
     "Notice": "資産アカウントの認証情報を保管する外部サービスを設定します",
