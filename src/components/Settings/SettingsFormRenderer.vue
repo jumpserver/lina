@@ -125,6 +125,7 @@ import SettingsFormCard from './SettingsFormCard.vue'
 import SettingsFormSection from './SettingsFormSection.vue'
 import SettingsStatusIcon from './SettingsStatusIcon.vue'
 import { observeCardColumnLayout } from './cardColumnLayout'
+import { PAGE_SIDEBAR_FIT } from '@/layout/components/pageContentLayout'
 
 const RenderFormItem = ElFormRenderer.components.RenderFormItem
 
@@ -184,7 +185,21 @@ function cardPositions(blocks, count) {
   }
   let mediumRows = 1
   let threeRows = 1
-  if (count >= 3) {
+  if (
+    count === 4 &&
+    columns.every((track) => track.length === 1 && track[0].group?.wideColumn == null)
+  ) {
+    // Reflow a single row of four cards without stacking three on the left.
+    const [first, second, third, fourth] = columns.flat()
+    mediumRows = placeColumns(
+      [
+        [first, third],
+        [second, fourth]
+      ],
+      '--settings-medium-area'
+    )
+    threeRows = placeColumns([[first], [second], [third, fourth]], '--settings-three-area')
+  } else if (count >= 3) {
     const right = columns[lastColumn]
     const onRight = new Set(right)
     const left = blocks.filter((block) => !onRight.has(block))
@@ -261,13 +276,31 @@ export default {
   data() {
     return { expandedDisclosures: {}, expandedFormSections: {} }
   },
+  inject: {
+    fitSidebarToContent: { from: PAGE_SIDEBAR_FIT, default: null }
+  },
+  watch: {
+    isCardLayout: {
+      flush: 'post',
+      handler: 'syncCardWidth'
+    }
+  },
   mounted() {
     this.columnLayoutObserver = observeCardColumnLayout(this.$el)
+    this.syncCardWidth()
+  },
+  activated() {
+    if (!this.stopCardWidth) this.syncCardWidth()
+  },
+  deactivated() {
+    this.stopCardWidth?.()
+    this.stopCardWidth = null
   },
   updated() {
     this.columnLayoutObserver?.refresh()
   },
   beforeUnmount() {
+    this.stopCardWidth?.()
     this.columnLayoutObserver?.stop()
   },
   props: {
@@ -315,8 +348,9 @@ export default {
       }
     },
     columnTemplate() {
+      const min = this.isCardLayout ? 'var(--settings-card-min-width)' : '0'
       if (this.effectiveColumnCount >= 3) {
-        return `repeat(${this.effectiveColumnCount - 1}, minmax(0, 1fr)) minmax(0, 1.12fr)`
+        return `repeat(${this.effectiveColumnCount - 1}, minmax(${min}, 1fr)) minmax(${min}, 1.12fr)`
       }
       const ratio = Number.isFinite(this.columnRatio) && this.columnRatio > 0 ? this.columnRatio : 1
       if (this.effectiveColumnCount !== 2) return 'minmax(0, 1fr)'
@@ -327,10 +361,24 @@ export default {
         const [first] = columnWidths('100%', this)
         return `minmax(0, ${first}) minmax(0, 1fr)`
       }
-      return `minmax(0, ${ratio}fr) minmax(0, 1fr)`
+      return `minmax(${min}, ${ratio}fr) minmax(${min}, 1fr)`
     }
   },
   methods: {
+    syncCardWidth() {
+      this.stopCardWidth?.()
+      this.stopCardWidth = null
+      const grid = this.$el
+      if (!this.fitSidebarToContent || !this.isCardLayout || !grid?.isConnected) return
+      if (grid.closest('.el-dialog, .el-drawer, .page.drawer')) return
+      const container = grid.closest('.settings-data-form')
+      const cardWidth = parseFloat(
+        getComputedStyle(grid).getPropertyValue('--settings-card-max-width')
+      )
+      if (container && cardWidth) {
+        this.stopCardWidth = this.fitSidebarToContent(container, cardWidth)
+      }
+    },
     blockSegments(block) {
       const byField = new Map(
         (block.group?.disclosures || []).flatMap((section) =>
@@ -453,6 +501,7 @@ export default {
         title: group.title ? this.$t(group.title) : '',
         description: group.description ? this.$t(group.description) : '',
         descriptionSummary: group.descriptionSummary ? this.$t(group.descriptionSummary) : '',
+        headerExtra: group.headerExtra,
         compact: !!group.compact,
         hidden: !!group.hidden,
         collapsed: !!group.collapsed,
@@ -505,6 +554,7 @@ export default {
 
 .settings-form-grid--cards {
   --settings-card-max-width: 600px;
+  --settings-card-min-width: min(460px, 100%);
 }
 
 @container settings-form (width > 960px) {
@@ -528,7 +578,10 @@ export default {
 
 @container settings-form (1480px <= width < 2000px) {
   .settings-form-grid.el-form-renderer.el-form[data-columns='4'] {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.12fr);
+    grid-template-columns: repeat(2, minmax(var(--settings-card-min-width, 0px), 1fr)) minmax(
+        var(--settings-card-min-width, 0px),
+        1.12fr
+      );
     grid-template-rows: var(--settings-three-rows);
   }
 
@@ -585,7 +638,7 @@ export default {
 
 @container settings-form (960px < width < 1480px) {
   .settings-form-grid.el-form-renderer.el-form:is([data-columns='3'], [data-columns='4']) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(var(--settings-card-min-width, 0px), 1fr));
     grid-template-rows: var(--settings-medium-rows);
   }
 

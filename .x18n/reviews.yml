@@ -1068,6 +1068,246 @@ sources:
     fr: 1923360762af33
     pt_br: 1923360762af33
     vi: 1923360762af33
+  AppearanceSettings.Favicon:
+    es: 185cb70e734d18
+    fr: 185cb70e734d18
+    ja: 185cb70e734d18
+    ko: 185cb70e734d18
+    pt_br: 185cb70e734d18
+    ru: 185cb70e734d18
+    vi: 185cb70e734d18
+    zh: 185cb70e734d18
+    zh_hant: 185cb70e734d18
+  AppearanceSettings.FaviconHelp:
+    es: 12ccb150cd61c4
+    fr: 12ccb150cd61c4
+    ja: 12ccb150cd61c4
+    ko: 12ccb150cd61c4
+    pt_br: 12ccb150cd61c4
+    ru: 12ccb150cd61c4
+    vi: 12ccb150cd61c4
+    zh: 12ccb150cd61c4
+    zh_hant: 12ccb150cd61c4
+  AppearanceSettings.Footer:
+    es: 1c32d05df07e29
+    fr: 1c32d05df07e29
+    ja: 1c32d05df07e29
+    ko: 1c32d05df07e29
+    pt_br: 1c32d05df07e29
+    ru: 1c32d05df07e29
+    vi: 1c32d05df07e29
+    zh: 1c32d05df07e29
+    zh_hant: 1c32d05df07e29
+  AppearanceSettings.FooterHelp:
+    es: 77f602598222a
+    fr: 77f602598222a
+    ja: 77f602598222a
+    ko: 77f602598222a
+    pt_br: 77f602598222a
+    ru: 77f602598222a
+    vi: 77f602598222a
+    zh: 77f602598222a
+    zh_hant: 77f602598222a
+  AppearanceSettings.General:
+    es: 2944e997ba8d5
+    fr: 2944e997ba8d5
+    ja: 2944e997ba8d5
+    ko: 2944e997ba8d5
+    pt_br: 2944e997ba8d5
+    ru: 2944e997ba8d5
+    vi: 2944e997ba8d5
+    zh: 2944e997ba8d5
+    zh_hant: 2944e997ba8d5
+  AppearanceSettings.GeneralHelp:
+    es: 28ff83256357f
+    fr: 28ff83256357f
+    ja: 28ff83256357f
+    ko: 28ff83256357f
+    pt_br: 28ff83256357f
+    ru: 28ff83256357f
+    vi: 28ff83256357f
+    zh: 28ff83256357f
+    zh_hant: 28ff83256357f
+  AppearanceSettings.Images:
+    es: 1117a9ada07742
+    fr: 1117a9ada07742
+    ja: 1117a9ada07742
+    ko: 1117a9ada07742
+    pt_br: 1117a9ada07742
+    ru: 1117a9ada07742
+    vi: 1117a9ada07742
+    zh: 1117a9ada07742
+    zh_hant: 1117a9ada07742
+  AppearanceSettings.ImagesHelp:
+    es: 1cf40dcf5efc20
+    fr: 1cf40dcf5efc20
+    ja: 1cf40dcf5efc20
+    ko: 1cf40dcf5efc20
+    pt_br: 1cf40dcf5efc20
+    ru: 1cf40dcf5efc20
+    vi: 1cf40dcf5efc20
+    zh: 1cf40dcf5efc20
+    zh_hant: 1cf40dcf5efc20
+  AppearanceSettings.LoginImage:
+    es: 18b2c82632e985
+    fr: 18b2c82632e985
+    ja: 18b2c82632e985
+    ko: 18b2c82632e985
+    pt_br: 18b2c82632e985
+    ru: 18b2c82632e985
+    vi: 18b2c82632e985
+    zh: 18b2c82632e985
+    zh_hant: 18b2c82632e985
+  AppearanceSettings.LoginImageHelp:
+    es: f513c89347ced
+    fr: f513c89347ced
+    ja: f513c89347ced
+    ko: f513c89347ced
+    pt_br: f513c89347ced
+    ru: f513c89347ced
+    vi: f513c89347ced
+    zh: f513c89347ced
+    zh_hant: f513c89347ced
+  AppearanceSettings.LoginImagePreview:
+    es: d4164c00dac74
+    fr: d4164c00dac74
+    ja: d4164c00dac74
+    ko: d4164c00dac74
+    pt_br: d4164c00dac74
+    ru: d4164c00dac74
+    vi: d4164c00dac74
+    zh: d4164c00dac74
+    zh_hant: d4164c00dac74
+  AppearanceSettings.Product:
+    es: 137cb60e0793db
+    fr: 137cb60e0793db
+    ja: 137cb60e0793db
+    ko: 137cb60e0793db
+    pt_br: 137cb60e0793db
+    ru: 137cb60e0793db
+    vi: 137cb60e0793db
+    zh: 137cb60e0793db
+    zh_hant: 137cb60e0793db
+  AppearanceSettings.ProductHelp:
+    es: e6dcfa4b0294f
+    fr: e6dcfa4b0294f
+    ja: e6dcfa4b0294f
+    ko: e6dcfa4b0294f
+    pt_br: e6dcfa4b0294f
+    ru: e6dcfa4b0294f
+    vi: e6dcfa4b0294f
+    zh: e6dcfa4b0294f
+    zh_hant: e6dcfa4b0294f
+  AppearanceSettings.Reset:
+    es: 17e31839432fda
+    fr: 17e31839432fda
+    ja: 17e31839432fda
+    ko: 17e31839432fda
+    pt_br: 17e31839432fda
+    ru: 17e31839432fda
+    vi: 17e31839432fda
+    zh: 17e31839432fda
+    zh_hant: 17e31839432fda
+  AppearanceSettings.ResetConfirm:
+    es: 59e4be3aac37e
+    fr: 59e4be3aac37e
+    ja: 59e4be3aac37e
+    ko: 59e4be3aac37e
+    pt_br: 59e4be3aac37e
+    ru: 59e4be3aac37e
+    vi: 59e4be3aac37e
+    zh: 59e4be3aac37e
+    zh_hant: 59e4be3aac37e
+  AppearanceSettings.ResetHelp:
+    es: 169d34d85b60bf
+    fr: 169d34d85b60bf
+    ja: 169d34d85b60bf
+    ko: 169d34d85b60bf
+    pt_br: 169d34d85b60bf
+    ru: 169d34d85b60bf
+    vi: 169d34d85b60bf
+    zh: 169d34d85b60bf
+    zh_hant: 169d34d85b60bf
+  AppearanceSettings.ResetTitle:
+    es: 13b7fcf34facd8
+    fr: 13b7fcf34facd8
+    ja: 13b7fcf34facd8
+    ko: 13b7fcf34facd8
+    pt_br: 13b7fcf34facd8
+    ru: 13b7fcf34facd8
+    vi: 13b7fcf34facd8
+    zh: 13b7fcf34facd8
+    zh_hant: 13b7fcf34facd8
+  AppearanceSettings.SmallLogo:
+    es: 10217be9043ccf
+    fr: 10217be9043ccf
+    ja: 10217be9043ccf
+    ko: 10217be9043ccf
+    pt_br: 10217be9043ccf
+    ru: 10217be9043ccf
+    vi: 10217be9043ccf
+    zh: 10217be9043ccf
+    zh_hant: 10217be9043ccf
+  AppearanceSettings.SmallLogoHelp:
+    es: 8d80941cfff01
+    fr: 8d80941cfff01
+    ja: 8d80941cfff01
+    ko: 8d80941cfff01
+    pt_br: 8d80941cfff01
+    ru: 8d80941cfff01
+    vi: 8d80941cfff01
+    zh: 8d80941cfff01
+    zh_hant: 8d80941cfff01
+  AppearanceSettings.Theme:
+    es: 15328a31907dba
+    fr: 15328a31907dba
+    ja: 15328a31907dba
+    ko: 15328a31907dba
+    pt_br: 15328a31907dba
+    ru: 15328a31907dba
+    vi: 15328a31907dba
+    zh: 15328a31907dba
+    zh_hant: 15328a31907dba
+  AppearanceSettings.ThemeHelp:
+    es: 10c2959e6ff13a
+    fr: 10c2959e6ff13a
+    ja: 10c2959e6ff13a
+    ko: 10c2959e6ff13a
+    pt_br: 10c2959e6ff13a
+    ru: 10c2959e6ff13a
+    vi: 10c2959e6ff13a
+    zh: 10c2959e6ff13a
+    zh_hant: 10c2959e6ff13a
+  AppearanceSettings.ThemePreview:
+    es: 11345210d02b54
+    fr: 11345210d02b54
+    ja: 11345210d02b54
+    ko: 11345210d02b54
+    pt_br: 11345210d02b54
+    ru: 11345210d02b54
+    vi: 11345210d02b54
+    zh: 11345210d02b54
+    zh_hant: 11345210d02b54
+  AppearanceSettings.WideLogo:
+    es: 199c889af179aa
+    fr: 199c889af179aa
+    ja: 199c889af179aa
+    ko: 199c889af179aa
+    pt_br: 199c889af179aa
+    ru: 199c889af179aa
+    vi: 199c889af179aa
+    zh: 199c889af179aa
+    zh_hant: 199c889af179aa
+  AppearanceSettings.WideLogoHelp:
+    es: 1410692749bcd7
+    fr: 1410692749bcd7
+    ja: 1410692749bcd7
+    ko: 1410692749bcd7
+    pt_br: 1410692749bcd7
+    ru: 1410692749bcd7
+    vi: 1410692749bcd7
+    zh: 1410692749bcd7
+    zh_hant: 1410692749bcd7
   AppletHostCreate:
     vi: c455395fdac02
   AppletHostDeployConfirm:
@@ -1449,6 +1689,396 @@ sources:
     fr: 1f970704b2e29d
     pt_br: 1f970704b2e29d
     vi: 1f970704b2e29d
+  CleanHelpText:
+    es: 1966302634880c
+    fr: 1966302634880c
+    ja: 1966302634880c
+    ko: 1966302634880c
+    pt_br: 1966302634880c
+    ru: 1966302634880c
+    vi: 1966302634880c
+    zh: 1966302634880c
+    zh_hant: 1966302634880c
+  Cleaning:
+    es: 142c18bec98c71
+    fr: 142c18bec98c71
+    ja: 142c18bec98c71
+    ko: 142c18bec98c71
+    pt_br: 142c18bec98c71
+    ru: 142c18bec98c71
+    vi: 142c18bec98c71
+    zh: 142c18bec98c71
+    zh_hant: 142c18bec98c71
+  CleanupSettings.Accounts:
+    es: 13e67a8804609
+    fr: 13e67a8804609
+    ja: 13e67a8804609
+    ko: 13e67a8804609
+    pt_br: 13e67a8804609
+    ru: 13e67a8804609
+    vi: 13e67a8804609
+    zh: 13e67a8804609
+    zh_hant: 13e67a8804609
+  CleanupSettings.AccountsHelp:
+    es: 288f3584ee148
+    fr: 288f3584ee148
+    ja: 288f3584ee148
+    ko: 288f3584ee148
+    pt_br: 288f3584ee148
+    ru: 288f3584ee148
+    vi: 288f3584ee148
+    zh: 288f3584ee148
+    zh_hant: 288f3584ee148
+  CleanupSettings.Activity:
+    es: 97ac5b4854bfe
+    fr: 97ac5b4854bfe
+    ja: 97ac5b4854bfe
+    ko: 97ac5b4854bfe
+    pt_br: 97ac5b4854bfe
+    ru: 97ac5b4854bfe
+    vi: 97ac5b4854bfe
+    zh: 97ac5b4854bfe
+    zh_hant: 97ac5b4854bfe
+  CleanupSettings.ActivityHelp:
+    es: 288353eeb07f1
+    fr: 288353eeb07f1
+    ja: 288353eeb07f1
+    ko: 288353eeb07f1
+    pt_br: 288353eeb07f1
+    ru: 288353eeb07f1
+    vi: 288353eeb07f1
+    zh: 94618427f559d
+    zh_hant: 288353eeb07f1
+  CleanupSettings.Applications:
+    es: 155c1e1ed6f83
+    fr: 155c1e1ed6f83
+    ja: 155c1e1ed6f83
+    ko: 155c1e1ed6f83
+    pt_br: 155c1e1ed6f83
+    ru: 155c1e1ed6f83
+    vi: 155c1e1ed6f83
+    zh: 155c1e1ed6f83
+    zh_hant: 155c1e1ed6f83
+  CleanupSettings.ApplicationsDetails:
+    es: 9ad620aab330a
+    fr: 9ad620aab330a
+    ja: 9ad620aab330a
+    ko: 9ad620aab330a
+    pt_br: 9ad620aab330a
+    ru: 9ad620aab330a
+    vi: 9ad620aab330a
+    zh: 9ad620aab330a
+    zh_hant: 9ad620aab330a
+  CleanupSettings.ApplicationsHelp:
+    es: 3be6a08f7d203
+    fr: 3be6a08f7d203
+    ja: 3be6a08f7d203
+    ko: 3be6a08f7d203
+    pt_br: 3be6a08f7d203
+    ru: 3be6a08f7d203
+    vi: 3be6a08f7d203
+    zh: 3be6a08f7d203
+    zh_hant: 3be6a08f7d203
+  CleanupSettings.Audit:
+    es: 1263206468c48d
+    fr: 1263206468c48d
+    ja: 1263206468c48d
+    ko: 1263206468c48d
+    pt_br: 1263206468c48d
+    ru: 1263206468c48d
+    vi: 1263206468c48d
+    zh: 1263206468c48d
+    zh_hant: 1263206468c48d
+  CleanupSettings.AuditHelp:
+    es: 15e28780df359
+    fr: 15e28780df359
+    ja: 15e28780df359
+    ko: 15e28780df359
+    pt_br: 15e28780df359
+    ru: 15e28780df359
+    vi: 15e28780df359
+    zh: 15e28780df359
+    zh_hant: 15e28780df359
+  CleanupSettings.CloudSync:
+    es: e24d3e1701c46
+    fr: e24d3e1701c46
+    ja: e24d3e1701c46
+    ko: e24d3e1701c46
+    pt_br: e24d3e1701c46
+    ru: e24d3e1701c46
+    vi: e24d3e1701c46
+    zh: e24d3e1701c46
+    zh_hant: e24d3e1701c46
+  CleanupSettings.CloudSyncDetails:
+    es: 4a3c806ac1c47
+    fr: 4a3c806ac1c47
+    ja: 4a3c806ac1c47
+    ko: 4a3c806ac1c47
+    pt_br: 4a3c806ac1c47
+    ru: 4a3c806ac1c47
+    vi: 4a3c806ac1c47
+    zh: 4a3c806ac1c47
+    zh_hant: 4a3c806ac1c47
+  CleanupSettings.CloudSyncHelp:
+    es: 1fcc63bebbd0fe
+    fr: 1fcc63bebbd0fe
+    ja: 1fcc63bebbd0fe
+    ko: 1fcc63bebbd0fe
+    pt_br: 1fcc63bebbd0fe
+    ru: 1fcc63bebbd0fe
+    vi: 1fcc63bebbd0fe
+    zh: 1fcc63bebbd0fe
+    zh_hant: 1fcc63bebbd0fe
+  CleanupSettings.DayUnit:
+    es: 77ff5956e1801
+    fr: 77ff5956e1801
+    ja: 77ff5956e1801
+    ko: 77ff5956e1801
+    pt_br: 77ff5956e1801
+    ru: 77ff5956e1801
+    vi: 77ff5956e1801
+    zh: 77ff5956e1801
+    zh_hant: 77ff5956e1801
+  CleanupSettings.Jobs:
+    es: 15459e8db9b691
+    fr: 15459e8db9b691
+    ja: 15459e8db9b691
+    ko: 15459e8db9b691
+    pt_br: 15459e8db9b691
+    ru: 15459e8db9b691
+    vi: 15459e8db9b691
+    zh: 15459e8db9b691
+    zh_hant: 15459e8db9b691
+  CleanupSettings.JobsHelp:
+    es: 938a3c692a3c2
+    fr: 938a3c692a3c2
+    ja: 938a3c692a3c2
+    ko: 938a3c692a3c2
+    pt_br: 938a3c692a3c2
+    ru: 938a3c692a3c2
+    vi: 938a3c692a3c2
+    zh: 84fb9e37b8aeb
+    zh_hant: 938a3c692a3c2
+  CleanupSettings.LoginLog:
+    es: e37b474fc96d7
+    fr: e37b474fc96d7
+    ja: e37b474fc96d7
+    ko: e37b474fc96d7
+    pt_br: e37b474fc96d7
+    ru: e37b474fc96d7
+    vi: e37b474fc96d7
+    zh: e37b474fc96d7
+    zh_hant: e37b474fc96d7
+  CleanupSettings.LoginLogHelp:
+    es: 157bf316bbc0ba
+    fr: 157bf316bbc0ba
+    ja: 157bf316bbc0ba
+    ko: 157bf316bbc0ba
+    pt_br: 157bf316bbc0ba
+    ru: 157bf316bbc0ba
+    vi: 157bf316bbc0ba
+    zh: 19af13ab9e8e71
+    zh_hant: 157bf316bbc0ba
+  CleanupSettings.Operations:
+    es: 7ad561f12cb9a
+    fr: 7ad561f12cb9a
+    ja: 7ad561f12cb9a
+    ko: 7ad561f12cb9a
+    pt_br: 7ad561f12cb9a
+    ru: 7ad561f12cb9a
+    vi: 7ad561f12cb9a
+    zh: c35c06a56d628
+    zh_hant: 7ad561f12cb9a
+  CleanupSettings.OperationsHelp:
+    es: 21ed5a0e78fcc
+    fr: 21ed5a0e78fcc
+    ja: 21ed5a0e78fcc
+    ko: 21ed5a0e78fcc
+    pt_br: 21ed5a0e78fcc
+    ru: 21ed5a0e78fcc
+    vi: 21ed5a0e78fcc
+    zh: 21ed5a0e78fcc
+    zh_hant: 21ed5a0e78fcc
+  CleanupSettings.PasswordChanges:
+    es: bb1fd576993b8
+    fr: bb1fd576993b8
+    ja: bb1fd576993b8
+    ko: bb1fd576993b8
+    pt_br: bb1fd576993b8
+    ru: bb1fd576993b8
+    vi: bb1fd576993b8
+    zh: bb1fd576993b8
+    zh_hant: bb1fd576993b8
+  CleanupSettings.PasswordChangesHelp:
+    es: 1ca3c00668f47
+    fr: 1ca3c00668f47
+    ja: 1ca3c00668f47
+    ko: 1ca3c00668f47
+    pt_br: 1ca3c00668f47
+    ru: 1ca3c00668f47
+    vi: 1ca3c00668f47
+    zh: 1ca3c00668f47
+    zh_hant: 1ca3c00668f47
+  CleanupSettings.SecretChanges:
+    es: 19133e273e99cc
+    fr: 19133e273e99cc
+    ja: 19133e273e99cc
+    ko: 19133e273e99cc
+    pt_br: 19133e273e99cc
+    ru: 19133e273e99cc
+    vi: 19133e273e99cc
+    zh: 19133e273e99cc
+    zh_hant: 19133e273e99cc
+  CleanupSettings.SecretChangesDetails:
+    es: 1585e20c77af5e
+    fr: 1585e20c77af5e
+    ja: 1585e20c77af5e
+    ko: 1585e20c77af5e
+    pt_br: 1585e20c77af5e
+    ru: 1585e20c77af5e
+    vi: 1585e20c77af5e
+    zh: 1585e20c77af5e
+    zh_hant: 1585e20c77af5e
+  CleanupSettings.SecretChangesHelp:
+    es: 5f8f72211cdb0
+    fr: 5f8f72211cdb0
+    ja: 5f8f72211cdb0
+    ko: 5f8f72211cdb0
+    pt_br: 5f8f72211cdb0
+    ru: 5f8f72211cdb0
+    vi: 5f8f72211cdb0
+    zh: 5f8f72211cdb0
+    zh_hant: 5f8f72211cdb0
+  CleanupSettings.SessionLogs:
+    es: d6e07506d8254
+    fr: d6e07506d8254
+    ja: d6e07506d8254
+    ko: d6e07506d8254
+    pt_br: d6e07506d8254
+    ru: d6e07506d8254
+    vi: d6e07506d8254
+    zh: d6e07506d8254
+    zh_hant: d6e07506d8254
+  CleanupSettings.SessionLogsDetails:
+    es: c78fb01b37619
+    fr: c78fb01b37619
+    ja: c78fb01b37619
+    ko: c78fb01b37619
+    pt_br: c78fb01b37619
+    ru: c78fb01b37619
+    vi: c78fb01b37619
+    zh: c78fb01b37619
+    zh_hant: c78fb01b37619
+  CleanupSettings.SessionLogsHelp:
+    es: 14fbbde19f97ee
+    fr: 14fbbde19f97ee
+    ja: 14fbbde19f97ee
+    ko: 14fbbde19f97ee
+    pt_br: 14fbbde19f97ee
+    ru: 14fbbde19f97ee
+    vi: 14fbbde19f97ee
+    zh: 14fbbde19f97ee
+    zh_hant: 14fbbde19f97ee
+  CleanupSettings.Sessions:
+    es: 54c2ea87a3d42
+    fr: 54c2ea87a3d42
+    ja: 54c2ea87a3d42
+    ko: 54c2ea87a3d42
+    pt_br: 54c2ea87a3d42
+    ru: 54c2ea87a3d42
+    vi: 54c2ea87a3d42
+    zh: 54c2ea87a3d42
+    zh_hant: 54c2ea87a3d42
+  CleanupSettings.SessionsHelp:
+    es: 8792763e4c703
+    fr: 8792763e4c703
+    ja: 8792763e4c703
+    ko: 8792763e4c703
+    pt_br: 8792763e4c703
+    ru: 8792763e4c703
+    vi: 8792763e4c703
+    zh: 8792763e4c703
+    zh_hant: 8792763e4c703
+  CleanupSettings.TaskLogs:
+    es: 1f07ffe7dd19d6
+    fr: 1f07ffe7dd19d6
+    ja: 1f07ffe7dd19d6
+    ko: 1f07ffe7dd19d6
+    pt_br: 1f07ffe7dd19d6
+    ru: 1f07ffe7dd19d6
+    vi: 1f07ffe7dd19d6
+    zh: 1f07ffe7dd19d6
+    zh_hant: 1f07ffe7dd19d6
+  CleanupSettings.TaskLogsDetails:
+    es: 477d3e6c7d795
+    fr: 477d3e6c7d795
+    ja: 477d3e6c7d795
+    ko: 477d3e6c7d795
+    pt_br: 477d3e6c7d795
+    ru: 477d3e6c7d795
+    vi: 477d3e6c7d795
+    zh: 477d3e6c7d795
+    zh_hant: 477d3e6c7d795
+  CleanupSettings.TaskLogsHelp:
+    es: 33c26ccd96c23
+    fr: 33c26ccd96c23
+    ja: 33c26ccd96c23
+    ko: 33c26ccd96c23
+    pt_br: 33c26ccd96c23
+    ru: 33c26ccd96c23
+    vi: 33c26ccd96c23
+    zh: 33c26ccd96c23
+    zh_hant: 33c26ccd96c23
+  CleanupSettings.Tasks:
+    es: 108ede72826bc4
+    fr: 108ede72826bc4
+    ja: 108ede72826bc4
+    ko: 108ede72826bc4
+    pt_br: 108ede72826bc4
+    ru: 108ede72826bc4
+    vi: 108ede72826bc4
+    zh: 108ede72826bc4
+    zh_hant: 108ede72826bc4
+  CleanupSettings.TasksHelp:
+    es: 8bd8ede0a3804
+    fr: 8bd8ede0a3804
+    ja: 8bd8ede0a3804
+    ko: 8bd8ede0a3804
+    pt_br: 8bd8ede0a3804
+    ru: 8bd8ede0a3804
+    vi: 8bd8ede0a3804
+    zh: 8bd8ede0a3804
+    zh_hant: 8bd8ede0a3804
+  CleanupSettings.Transfers:
+    es: 13584e8abddc42
+    fr: 13584e8abddc42
+    ja: 13584e8abddc42
+    ko: 13584e8abddc42
+    pt_br: 13584e8abddc42
+    ru: 13584e8abddc42
+    vi: 13584e8abddc42
+    zh: 13584e8abddc42
+    zh_hant: 13584e8abddc42
+  CleanupSettings.TransfersDetails:
+    es: c0c2d795eee3d
+    fr: c0c2d795eee3d
+    ja: c0c2d795eee3d
+    ko: c0c2d795eee3d
+    pt_br: c0c2d795eee3d
+    ru: c0c2d795eee3d
+    vi: c0c2d795eee3d
+    zh: c0c2d795eee3d
+    zh_hant: c0c2d795eee3d
+  CleanupSettings.TransfersHelp:
+    es: 1d4c325db5b151
+    fr: 1d4c325db5b151
+    ja: 1d4c325db5b151
+    ko: 1d4c325db5b151
+    pt_br: 1d4c325db5b151
+    ru: 1d4c325db5b151
+    vi: 1d4c325db5b151
+    zh: 1d4c325db5b151
+    zh_hant: 1d4c325db5b151
   ClickGetApplicationSecret:
     fr: 5f4e3865e0460
     pt_br: 5f4e3865e0460
@@ -6275,6 +6905,36 @@ sources:
     vi: bb02209cd4791
     zh: bb02209cd4791
     zh_hant: bb02209cd4791
+  SettingsImage.Change:
+    es: 1732a25dc7aafb
+    fr: 1732a25dc7aafb
+    ja: 1732a25dc7aafb
+    ko: 1732a25dc7aafb
+    pt_br: 1732a25dc7aafb
+    ru: 1732a25dc7aafb
+    vi: 1732a25dc7aafb
+    zh: 1732a25dc7aafb
+    zh_hant: 1732a25dc7aafb
+  SettingsImage.Choose:
+    es: 1cb03c6b029d1f
+    fr: 1cb03c6b029d1f
+    ja: 1cb03c6b029d1f
+    ko: 1cb03c6b029d1f
+    pt_br: 1cb03c6b029d1f
+    ru: 1cb03c6b029d1f
+    vi: 1cb03c6b029d1f
+    zh: 1cb03c6b029d1f
+    zh_hant: 1cb03c6b029d1f
+  SettingsImage.Format:
+    es: 1066c35d8a6558
+    fr: 1066c35d8a6558
+    ja: 1066c35d8a6558
+    ko: 1066c35d8a6558
+    pt_br: 1066c35d8a6558
+    ru: 1066c35d8a6558
+    vi: 1066c35d8a6558
+    zh: 1066c35d8a6558
+    zh_hant: 1066c35d8a6558
   SettingsPassword.ClearFailed:
     es: 6782373c57aa3
     fr: 6782373c57aa3
@@ -8206,6 +8866,361 @@ sources:
     fr: f7b3e01edc087
     pt_br: f7b3e01edc087
     vi: f7b3e01edc087
+  ToolSettings.Address:
+    es: 1338c062dc3c42
+    fr: 1338c062dc3c42
+    ja: 1338c062dc3c42
+    ko: 1338c062dc3c42
+    pt_br: 1338c062dc3c42
+    ru: 1338c062dc3c42
+    vi: 1338c062dc3c42
+    zh: 1338c062dc3c42
+    zh_hant: 1338c062dc3c42
+  ToolSettings.CaptureUnsupported:
+    es: 1c5d77fa661592
+    fr: 1c5d77fa661592
+    ja: 1c5d77fa661592
+    ko: 1c5d77fa661592
+    pt_br: 1c5d77fa661592
+    ru: 1c5d77fa661592
+    vi: 1c5d77fa661592
+    zh_hant: 1c5d77fa661592
+  ToolSettings.Connecting:
+    es: 36ce54b6f1b42
+    fr: 36ce54b6f1b42
+    ja: 36ce54b6f1b42
+    ko: 36ce54b6f1b42
+    pt_br: 36ce54b6f1b42
+    ru: 36ce54b6f1b42
+    vi: 36ce54b6f1b42
+    zh: 36ce54b6f1b42
+    zh_hant: 36ce54b6f1b42
+  ToolSettings.DestinationAddressHelp:
+    es: 146886504f2cd7
+    fr: 146886504f2cd7
+    ja: 146886504f2cd7
+    ko: 146886504f2cd7
+    pt_br: 146886504f2cd7
+    ru: 146886504f2cd7
+    vi: 146886504f2cd7
+    zh: 146886504f2cd7
+    zh_hant: 146886504f2cd7
+  ToolSettings.DestinationPortsHelp:
+    es: 6701f9db895e
+    fr: 6701f9db895e
+    ja: 6701f9db895e
+    ko: 6701f9db895e
+    pt_br: 6701f9db895e
+    ru: 6701f9db895e
+    vi: 6701f9db895e
+    zh: 6701f9db895e
+    zh_hant: 6701f9db895e
+  ToolSettings.Disconnected:
+    es: 1f0d56ba43c461
+    fr: 1f0d56ba43c461
+    ja: 1f0d56ba43c461
+    ko: 1f0d56ba43c461
+    pt_br: 1f0d56ba43c461
+    ru: 1f0d56ba43c461
+    vi: 1f0d56ba43c461
+    zh: 1f0d56ba43c461
+    zh_hant: 1f0d56ba43c461
+  ToolSettings.Enable:
+    es: 9b01c5124baaa
+    fr: 9b01c5124baaa
+    ja: 9b01c5124baaa
+    ko: 9b01c5124baaa
+    pt_br: 9b01c5124baaa
+    ru: 9b01c5124baaa
+    vi: 9b01c5124baaa
+    zh: 9b01c5124baaa
+    zh_hant: 9b01c5124baaa
+  ToolSettings.EnableDetails:
+    es: 1aa5887e6620c
+    fr: 1aa5887e6620c
+    ja: 1aa5887e6620c
+    ko: 1aa5887e6620c
+    pt_br: 1aa5887e6620c
+    ru: 1aa5887e6620c
+    vi: 1aa5887e6620c
+    zh: 1aa5887e6620c
+    zh_hant: 1aa5887e6620c
+  ToolSettings.EnableHelp:
+    es: 5229d2203a2ba
+    fr: 5229d2203a2ba
+    ja: 5229d2203a2ba
+    ko: 5229d2203a2ba
+    pt_br: 5229d2203a2ba
+    ru: 5229d2203a2ba
+    vi: 5229d2203a2ba
+    zh: 5229d2203a2ba
+    zh_hant: 5229d2203a2ba
+  ToolSettings.InterfaceName:
+    es: 19339ce647c1d8
+    fr: 19339ce647c1d8
+    ja: 19339ce647c1d8
+    ko: 19339ce647c1d8
+    pt_br: 19339ce647c1d8
+    ru: 19339ce647c1d8
+    vi: 19339ce647c1d8
+    zh: 19339ce647c1d8
+    zh_hant: 19339ce647c1d8
+  ToolSettings.Interfaces:
+    es: 1664dff1e2661
+    fr: 1664dff1e2661
+    ja: 1664dff1e2661
+    ko: 1664dff1e2661
+    pt_br: 1664dff1e2661
+    ru: 1664dff1e2661
+    vi: 1664dff1e2661
+    zh: 1664dff1e2661
+    zh_hant: 1664dff1e2661
+  ToolSettings.InterfacesHelp:
+    es: 114e21c03daa03
+    fr: 114e21c03daa03
+    ja: 114e21c03daa03
+    ko: 114e21c03daa03
+    pt_br: 114e21c03daa03
+    ru: 114e21c03daa03
+    vi: 114e21c03daa03
+    zh: 114e21c03daa03
+    zh_hant: 114e21c03daa03
+  ToolSettings.NetworkTools:
+    es: 7a2fd4fbd99cb
+    fr: 7a2fd4fbd99cb
+    ja: 7a2fd4fbd99cb
+    ko: 7a2fd4fbd99cb
+    pt_br: 7a2fd4fbd99cb
+    ru: 7a2fd4fbd99cb
+    vi: 7a2fd4fbd99cb
+    zh_hant: 7a2fd4fbd99cb
+  ToolSettings.Nmap:
+    es: 2a2265051a667
+    fr: 2a2265051a667
+    ja: 2a2265051a667
+    ko: 2a2265051a667
+    pt_br: 2a2265051a667
+    ru: 2a2265051a667
+    vi: 2a2265051a667
+    zh: 2a2265051a667
+    zh_hant: 2a2265051a667
+  ToolSettings.NmapHelp:
+    es: 25f353e25e376
+    fr: 25f353e25e376
+    ja: 25f353e25e376
+    ko: 25f353e25e376
+    pt_br: 25f353e25e376
+    ru: 25f353e25e376
+    vi: 25f353e25e376
+    zh: 25f353e25e376
+    zh_hant: 25f353e25e376
+  ToolSettings.Ping:
+    es: 109dff4c270933
+    fr: 109dff4c270933
+    ja: 109dff4c270933
+    ko: 109dff4c270933
+    pt_br: 109dff4c270933
+    ru: 109dff4c270933
+    vi: 109dff4c270933
+    zh: 109dff4c270933
+    zh_hant: 109dff4c270933
+  ToolSettings.PingHelp:
+    es: 56fae92cac66a
+    fr: 56fae92cac66a
+    ja: 56fae92cac66a
+    ko: 56fae92cac66a
+    pt_br: 56fae92cac66a
+    ru: 56fae92cac66a
+    vi: 56fae92cac66a
+    zh: 56fae92cac66a
+    zh_hant: 56fae92cac66a
+  ToolSettings.Port:
+    es: 95a67520b59c5
+    fr: 95a67520b59c5
+    ja: 95a67520b59c5
+    ko: 95a67520b59c5
+    pt_br: 95a67520b59c5
+    ru: 95a67520b59c5
+    vi: 95a67520b59c5
+    zh: 95a67520b59c5
+    zh_hant: 95a67520b59c5
+  ToolSettings.RawSocketDenied:
+    es: 278ab409c4508
+    fr: 278ab409c4508
+    ja: 278ab409c4508
+    ko: 278ab409c4508
+    pt_br: 278ab409c4508
+    ru: 278ab409c4508
+    vi: 278ab409c4508
+    zh_hant: 278ab409c4508
+  ToolSettings.Running:
+    es: 13d72725682618
+    fr: 13d72725682618
+    ja: 13d72725682618
+    ko: 13d72725682618
+    pt_br: 13d72725682618
+    ru: 13d72725682618
+    vi: 13d72725682618
+    zh: 13d72725682618
+    zh_hant: 13d72725682618
+  ToolSettings.ScanPortsHelp:
+    es: 33518e7a48212
+    fr: 33518e7a48212
+    ja: 33518e7a48212
+    ko: 33518e7a48212
+    pt_br: 33518e7a48212
+    ru: 33518e7a48212
+    vi: 33518e7a48212
+    zh: 33518e7a48212
+    zh_hant: 33518e7a48212
+  ToolSettings.ScanTargetHelp:
+    es: 1bcf570ad5fde4
+    fr: 1bcf570ad5fde4
+    ja: 1bcf570ad5fde4
+    ko: 1bcf570ad5fde4
+    pt_br: 1bcf570ad5fde4
+    ru: 1bcf570ad5fde4
+    vi: 1bcf570ad5fde4
+    zh: 1bcf570ad5fde4
+    zh_hant: 1bcf570ad5fde4
+  ToolSettings.SourceAddressHelp:
+    es: 1c3c6e1021b888
+    fr: 1c3c6e1021b888
+    ja: 1c3c6e1021b888
+    ko: 1c3c6e1021b888
+    pt_br: 1c3c6e1021b888
+    ru: 1c3c6e1021b888
+    vi: 1c3c6e1021b888
+    zh: 1c3c6e1021b888
+    zh_hant: 1c3c6e1021b888
+  ToolSettings.SourcePortsHelp:
+    es: 5f486b6235d9b
+    fr: 5f486b6235d9b
+    ja: 5f486b6235d9b
+    ko: 5f486b6235d9b
+    pt_br: 5f486b6235d9b
+    ru: 5f486b6235d9b
+    vi: 5f486b6235d9b
+    zh: 5f486b6235d9b
+    zh_hant: 5f486b6235d9b
+  ToolSettings.Stopped:
+    es: 19b394f7dce9a3
+    fr: 19b394f7dce9a3
+    ja: 19b394f7dce9a3
+    ko: 19b394f7dce9a3
+    pt_br: 19b394f7dce9a3
+    ru: 19b394f7dce9a3
+    vi: 19b394f7dce9a3
+    zh: 19b394f7dce9a3
+    zh_hant: 19b394f7dce9a3
+  ToolSettings.TargetHelp:
+    es: 186baaaca97bc2
+    fr: 186baaaca97bc2
+    ja: 186baaaca97bc2
+    ko: 186baaaca97bc2
+    pt_br: 186baaaca97bc2
+    ru: 186baaaca97bc2
+    vi: 186baaaca97bc2
+    zh: 186baaaca97bc2
+    zh_hant: 186baaaca97bc2
+  ToolSettings.Tcpdump:
+    es: ac1525db2bf2
+    fr: ac1525db2bf2
+    ja: ac1525db2bf2
+    ko: ac1525db2bf2
+    pt_br: ac1525db2bf2
+    ru: ac1525db2bf2
+    vi: ac1525db2bf2
+    zh: ac1525db2bf2
+    zh_hant: ac1525db2bf2
+  ToolSettings.TcpdumpHelp:
+    es: 18fe09f746a961
+    fr: 18fe09f746a961
+    ja: 18fe09f746a961
+    ko: 18fe09f746a961
+    pt_br: 18fe09f746a961
+    ru: 18fe09f746a961
+    vi: 18fe09f746a961
+    zh: 18fe09f746a961
+    zh_hant: 18fe09f746a961
+  ToolSettings.Telnet:
+    es: 161f0f7a2eb323
+    fr: 161f0f7a2eb323
+    ja: 161f0f7a2eb323
+    ko: 161f0f7a2eb323
+    pt_br: 161f0f7a2eb323
+    ru: 161f0f7a2eb323
+    vi: 161f0f7a2eb323
+    zh: 161f0f7a2eb323
+    zh_hant: 161f0f7a2eb323
+  ToolSettings.TelnetHelp:
+    es: 171458b38485a9
+    fr: 171458b38485a9
+    ja: 171458b38485a9
+    ko: 171458b38485a9
+    pt_br: 171458b38485a9
+    ru: 171458b38485a9
+    vi: 171458b38485a9
+    zh: 171458b38485a9
+    zh_hant: 171458b38485a9
+  ToolSettings.TelnetPortHelp:
+    es: 39dfc36196d71
+    fr: 39dfc36196d71
+    ja: 39dfc36196d71
+    ko: 39dfc36196d71
+    pt_br: 39dfc36196d71
+    ru: 39dfc36196d71
+    vi: 39dfc36196d71
+    zh: 39dfc36196d71
+    zh_hant: 39dfc36196d71
+  ToolSettings.TraceTargetHelp:
+    es: ba02256190b41
+    fr: ba02256190b41
+    ja: ba02256190b41
+    ko: ba02256190b41
+    pt_br: ba02256190b41
+    ru: ba02256190b41
+    vi: ba02256190b41
+    zh: ba02256190b41
+    zh_hant: ba02256190b41
+  ToolSettings.Traceroute:
+    es: 1f158738012f91
+    fr: 1f158738012f91
+    ja: 1f158738012f91
+    ko: 1f158738012f91
+    pt_br: 1f158738012f91
+    ru: 1f158738012f91
+    vi: 1f158738012f91
+    zh: 1f158738012f91
+    zh_hant: 1f158738012f91
+  ToolSettings.TracerouteHelp:
+    es: 1adacdb0a101c3
+    fr: 1adacdb0a101c3
+    ja: 1adacdb0a101c3
+    ko: 1adacdb0a101c3
+    pt_br: 1adacdb0a101c3
+    ru: 1adacdb0a101c3
+    vi: 1adacdb0a101c3
+    zh: 1adacdb0a101c3
+    zh_hant: 1adacdb0a101c3
+  ToolSettings.Use:
+    es: 10a67589721e2b
+    fr: 10a67589721e2b
+    ja: 10a67589721e2b
+    ko: 10a67589721e2b
+    pt_br: 10a67589721e2b
+    ru: 10a67589721e2b
+    vi: 10a67589721e2b
+    zh_hant: 10a67589721e2b
+  ToolSettings.UseTool:
+    es: 3397feb23b723
+    fr: 3397feb23b723
+    ja: 3397feb23b723
+    ko: 3397feb23b723
+    pt_br: 3397feb23b723
+    ru: 3397feb23b723
+    vi: 3397feb23b723
+    zh_hant: 3397feb23b723
   UnboundLocalAsset:
     fr: af124a7313c84
     pt_br: af124a7313c84

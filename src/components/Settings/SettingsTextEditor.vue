@@ -14,7 +14,8 @@
       :title="title"
       :description="description"
       :description-highlights="descriptionHighlights"
-      max-height="560px"
+      :width="markdown ? '660px' : undefined"
+      :max-height="markdown ? '640px' : '560px'"
       :close-on-click-modal="!hasChanges && !pending"
       :close-on-press-escape="!hasChanges && !pending"
       :before-close="beforeClose"
@@ -23,8 +24,23 @@
       @cancel="closeEditor"
       @confirm="confirmEditor"
     >
+      <template v-if="markdown" #header-extra>
+        <span class="settings-text-editor__format" :title="$t('NotificationTemplates.BodyFormat')">
+          {{ $t('NotificationTemplates.MarkdownFormat') }}
+        </span>
+      </template>
       <div ref="body" class="settings-text-editor__body">
+        <SettingsMarkdownEditor
+          v-if="markdown"
+          :value="draft"
+          :maxlength="maxlength"
+          :disabled="isDisabled || saving"
+          :aria-label="title"
+          :validation-error="requestError"
+          @input="updateDraft"
+        />
         <SettingsVariableInput
+          v-else
           :value="draft"
           :disabled="isDisabled || saving"
           :label="title"
@@ -32,7 +48,7 @@
           :autosize="{ minRows: 4, maxRows: 8 }"
           @input="updateDraft"
         />
-        <p v-if="requestError" class="settings-text-editor__error" role="alert">
+        <p v-if="!markdown && requestError" class="settings-text-editor__error" role="alert">
           {{ requestError }}
         </p>
       </div>
@@ -53,6 +69,7 @@
 </template>
 
 <script>
+import { defineAsyncComponent } from 'vue'
 import SettingsDialog from './SettingsDialog.vue'
 import SettingsVariableInput from './SettingsVariableInput.vue'
 import { SETTINGS_EDITOR_CONTEXT } from './context'
@@ -60,11 +77,17 @@ import { SETTINGS_EDITOR_CONTEXT } from './context'
 export default {
   name: 'SettingsTextEditor',
   inheritAttrs: false,
-  components: { SettingsDialog, SettingsVariableInput },
+  components: {
+    SettingsDialog,
+    SettingsVariableInput,
+    SettingsMarkdownEditor: defineAsyncComponent(() => import('./SettingsMarkdownEditor.vue'))
+  },
   inject: { settingsEditorContext: { from: SETTINGS_EDITOR_CONTEXT, default: null } },
   props: {
     value: { type: String, default: '' },
     field: { type: String, required: true },
+    markdown: Boolean,
+    maxlength: { type: Number, default: undefined },
     disabled: Boolean,
     title: { type: String, default: '' },
     description: { type: String, default: '' },
@@ -186,6 +209,16 @@ export default {
 <style scoped>
 .settings-text-editor {
   min-width: 0;
+}
+
+.settings-text-editor__format {
+  display: inline-block;
+  padding: 1px 7px;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: var(--list-corner-radius, 4px);
+  color: var(--el-text-color-regular);
+  font-size: 12px;
+  line-height: 16px;
 }
 
 .settings-text-editor__body {

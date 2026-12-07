@@ -7,6 +7,13 @@ import { redirectLegacyFeatureSettings } from './settings/legacy-feature'
  */
 export default [
   {
+    // The exact appearance route takes precedence when permission and license checks pass.
+    path: '/settings/:appearance(interface)',
+    name: 'InterfaceForbidden',
+    component: () => import('@/views/403'),
+    hidden: true
+  },
+  {
     // Former Feature tabs remain reachable when permission filtering removes Feature itself.
     path: '/settings/:legacyFeature(features)',
     name: 'LegacyFeatureSettings',

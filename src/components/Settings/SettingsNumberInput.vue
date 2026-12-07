@@ -7,6 +7,7 @@
       class="settings-number-input__control jms-input-spacing"
       :class="{ 'settings-number-input--without-controls': hasPresets || !showControls }"
       :model-value="value"
+      :placeholder="$attrs.placeholder"
       :title="String(value ?? '')"
       :aria-describedby="unit ? unitId : undefined"
       :disabled="disabled"

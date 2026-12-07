@@ -6,6 +6,7 @@ const state = {
   sidebar: {
     opened: sidebarOpened,
     desktopOpened: sidebarOpened,
+    compact: false,
     withoutAnimation: false
   },
   // 默认需要展开的菜单
@@ -31,14 +32,21 @@ const mutations = {
       Cookies.set('sidebarStatus', 0)
     }
   },
+  SET_SIDEBAR_COMPACT: (state, compact) => {
+    const { sidebar } = state
+    // A manual toggle wins until the layout crosses the threshold again.
+    if (sidebar.compact === compact) return
+    sidebar.compact = compact
+    if (state.device !== 'desktop') return
+    sidebar.opened = sidebar.desktopOpened && !compact
+    sidebar.withoutAnimation = true
+  },
   TOGGLE_DEVICE: (state, device) => {
     if (state.device === device) return
     if (device === 'mobile') {
-      // Narrow-screen navigation is temporary; preserve the desktop preference.
-      state.sidebar.desktopOpened = state.sidebar.opened
       state.sidebar.opened = false
     } else {
-      state.sidebar.opened = state.sidebar.desktopOpened
+      state.sidebar.opened = state.sidebar.desktopOpened && !state.sidebar.compact
     }
     state.sidebar.withoutAnimation = true
     state.device = device

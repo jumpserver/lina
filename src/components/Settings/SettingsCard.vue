@@ -2,8 +2,9 @@
   <section v-show="!hidden" class="settings-card" :class="{ 'settings-card--compact': compact }">
     <header v-if="title || description || hasHeaderContent()" class="settings-card__header">
       <slot name="header">
-        <div class="settings-card__heading">
+        <div class="settings-card__heading" :class="{ 'has-extra': headerExtra }">
           <h3 v-if="title">{{ title }}</h3>
+          <component :is="headerExtra" v-if="headerExtra" class="settings-card__extra" />
           <SettingsFieldHelp
             v-if="description"
             class="settings-card__description"
@@ -44,6 +45,7 @@ export default {
     title: { type: String, default: '' },
     description: { type: String, default: '' },
     descriptionSummary: { type: String, default: '' },
+    headerExtra: { type: [Object, Function], default: null },
     compact: Boolean,
     hidden: Boolean,
     collapsed: Boolean
@@ -107,6 +109,21 @@ export default {
     @supports (color: color-mix(in srgb, black, white)) {
       color: color-mix(in srgb, var(--color-text-primary) 65%, black);
     }
+  }
+}
+
+.settings-card__heading.has-extra {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 12px;
+
+  .settings-card__extra {
+    margin-inline-start: auto;
+  }
+
+  .settings-card__description {
+    flex-basis: 100%;
   }
 }
 

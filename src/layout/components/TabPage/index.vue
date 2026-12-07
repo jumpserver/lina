@@ -663,6 +663,11 @@ export default {
     scrollbar-gutter: auto;
     background-color: var(--page-content-background-color, #f3f3f4);
 
+    // A vertical scrollbar must not move the sidebar folding threshold.
+    &:has(:deep(.settings-form-grid--cards)) {
+      scrollbar-gutter: stable;
+    }
+
     // 子页跟随可用宽度收缩；表格等需要最小列宽的组件自己承担横向滚动。
     > :deep(*) {
       flex-shrink: 0;

@@ -1,6 +1,6 @@
 const minHeightProperty = '--settings-card-min-height'
 const offsetProperty = '--settings-card-offset'
-const columnTolerance = 80
+const columnTolerance = 100
 
 // After sorting by height, try each valid group starting at a given column.
 // Prefer pairing every column, then fewer groups, then the closest heights.
@@ -63,7 +63,6 @@ function alignOverlappingCards(tracks, gap) {
     for (let i = left; i <= right; i++) {
       const cursor = cursors[i]
       const item = cursor.items[cursor.index]
-      item.offset = cursor.top
       item.extraHeight = target - bottoms[i]
       cursor.index++
       cursor.top = target + gap
@@ -71,12 +70,10 @@ function alignOverlappingCards(tracks, gap) {
   }
 }
 
-// Offset each block by the heights and gaps in its own column. Using grid
-// rows for this would also count empty space left by taller neighboring rows.
-function positionColumns(columns, gap, equalizeTwoColumns) {
+function alignColumns(columns, gap, equalizeTwoColumns) {
   const tracks = Array.from(columns, ([column, items]) => ({
     column,
-    items: items.sort((a, b) => a.row - b.row),
+    items,
     height: items.reduce((total, item) => total + item.height, gap * (items.length - 1))
   }))
   tracks.sort((a, b) => a.height - b.height)
@@ -92,12 +89,7 @@ function positionColumns(columns, gap, equalizeTwoColumns) {
     const target = group.at(-1).height
     for (const { items, height } of group) {
       const extra = (target - height) / items.length
-      let offset = 0
-      for (const item of items) {
-        item.offset = offset
-        item.extraHeight = extra
-        offset += item.height + gap + extra
-      }
+      for (const item of items) item.extraHeight = extra
     }
   }
 }
@@ -109,9 +101,36 @@ function setLength(element, property, size = 0) {
   }
 }
 
+// On a responsive reflow, measure the collapsed content even if a preview
+// or help text is open. The card itself may still have the previous minimum.
+function measureBaseline(item) {
+  const { card, cardHeight, blockHeight } = item
+  const style = getComputedStyle(card)
+  const border = parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth)
+  item.contentHeight = Array.from(card.children).reduce(
+    (height, section) => height + section.getBoundingClientRect().height,
+    border
+  )
+  let collapsedHeight = item.contentHeight
+  for (const detail of card.querySelectorAll(
+    '.settings-field-help__details, .settings-disclosure__content'
+  )) {
+    if (detail.parentElement.closest('.settings-disclosure__content')) continue
+    const rect = detail.getBoundingClientRect()
+    if (!rect.height) continue
+    // The disclosure gap is outside the content box. Help uses inner padding.
+    collapsedHeight -= detail.classList.contains('settings-disclosure__content')
+      ? rect.bottom - detail.previousElementSibling.getBoundingClientRect().bottom
+      : rect.height
+  }
+  item.slotHeight = blockHeight - cardHeight
+  item.height = collapsedHeight + item.slotHeight
+}
+
 export function observeCardColumnLayout(grid) {
   let blocks = new Map()
-  let observed = new Set()
+  let previousItems = new Map()
+  let previousOptions
   let frame = 0
 
   function clear(block, card) {
@@ -121,74 +140,85 @@ export function observeCardColumnLayout(grid) {
 
   function measure() {
     frame = 0
-    const columns = new Map()
-    const items = new Map()
     const gridStyle = getComputedStyle(grid)
     const rowSize = gridStyle.getPropertyValue('--settings-wide-rows').trim()
       ? gridStyle.gridTemplateColumns.split(' ').length
       : 0
-    const rows = new Map()
+    const gap = parseFloat(gridStyle.rowGap)
+    const equalize = grid.classList.contains('settings-form-grid--equalize-two')
+    const tracks = new Map()
+    const items = new Map()
+    let changed = false
     for (const [block, card] of blocks) {
       const area = getComputedStyle(block).getPropertyValue('--settings-active-area')
       const [row, column] = area.split('/').map(Number)
       if (!rowSize && !column) continue
-      const cardRect = card.getBoundingClientRect()
-      if (!cardRect.height) continue
-      const style = getComputedStyle(card)
-      const border = parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth)
-      // Header, body and footer keep their intrinsic sizes even when the card
-      // has an aligned minimum height. Expanded help includes its own spacing.
-      const contentHeight = Array.from(card.children).reduce(
-        (height, section) => height + section.getBoundingClientRect().height,
-        border
-      )
-      const expandedHelpHeight = Array.from(
-        card.getElementsByClassName('settings-field-help__details')
-      ).reduce((height, detail) => height + detail.getBoundingClientRect().height, 0)
-      const collapsedCardHeight = contentHeight - expandedHelpHeight
-      const slotHeight = block.getBoundingClientRect().height - cardRect.height
-      const item = {
-        row,
-        collapsedCardHeight,
-        height: collapsedCardHeight + slotHeight,
-        expandedHelpHeight
-      }
-      const tracks = rowSize ? rows : columns
+      const { width, height: cardHeight } = card.getBoundingClientRect()
+      if (!cardHeight) continue
       const track = rowSize ? Math.floor(items.size / rowSize) : column
+      const previous = previousItems.get(block)
+      if (
+        previous?.card !== card ||
+        previous.width !== width ||
+        previous.area !== area ||
+        previous.track !== track
+      ) {
+        changed = true
+      }
+      const item = {
+        card,
+        width,
+        area,
+        track,
+        row,
+        cardHeight,
+        blockHeight: block.getBoundingClientRect().height
+      }
       items.set(block, item)
       if (!tracks.has(track)) tracks.set(track, [])
       tracks.get(track).push(item)
     }
 
-    const stacked = columns.size > 1 && grid.classList.contains('settings-form-grid--cards')
+    const stacked =
+      !rowSize && tracks.size > 1 && grid.classList.contains('settings-form-grid--cards')
+    const options = [rowSize, gap, equalize, stacked].join('/')
     if (stacked) {
-      positionColumns(
-        columns,
-        parseFloat(gridStyle.rowGap),
-        grid.classList.contains('settings-form-grid--equalize-two')
-      )
-      for (const column of columns.values()) {
-        let overflow = 0
+      for (const column of tracks.values()) column.sort((a, b) => a.row - b.row)
+    }
+
+    // Align once per layout. A change in content height must never redistribute
+    // the spare space that was assigned to other cards.
+    if (changed || items.size !== previousItems.size || previousOptions !== options) {
+      for (const item of items.values()) measureBaseline(item)
+      if (stacked) alignColumns(tracks, gap, equalize)
+      if (rowSize) {
+        for (const row of tracks.values()) {
+          const height = Math.max(...row.map((item) => item.height))
+          for (const item of row) item.extraHeight = height - item.height
+        }
+      }
+      grid.toggleAttribute('data-card-stacks', stacked)
+      for (const [block, card] of blocks) {
+        const item = items.get(block)
+        const minimum = item?.extraHeight > 0 ? item.height - item.slotHeight + item.extraHeight : 0
+        setLength(card, minHeightProperty, minimum)
+        if (item) item.blockHeight = Math.max(item.contentHeight, minimum) + item.slotHeight
+      }
+      previousOptions = options
+      previousItems = items
+    }
+
+    // Only move cards that follow a resized block in its own column.
+    if (stacked) {
+      for (const column of tracks.values()) {
+        let offset = 0
         for (const item of column) {
-          item.offset += overflow
-          overflow += Math.max(0, item.expandedHelpHeight - item.extraHeight)
+          item.offset = offset
+          offset += item.blockHeight + gap
         }
       }
     }
-    for (const row of rows.values()) {
-      const height = Math.max(...row.map((item) => item.height))
-      for (const item of row) item.extraHeight = height - item.height
-    }
-    grid.toggleAttribute('data-card-stacks', stacked)
-    for (const [block, card] of blocks) {
-      const item = items.get(block)
-      setLength(block, offsetProperty, item?.offset)
-      setLength(
-        card,
-        minHeightProperty,
-        item?.extraHeight > 0 ? item.collapsedCardHeight + item.extraHeight : 0
-      )
-    }
+    for (const block of blocks.keys()) setLength(block, offsetProperty, items.get(block)?.offset)
   }
 
   const schedule = () => {
@@ -207,18 +237,12 @@ export function observeCardColumnLayout(grid) {
       if (current.get(block) === card) continue
       clear(block, card)
     }
+    for (const block of blocks.keys()) if (!current.has(block)) observer.unobserve(block)
+    for (const block of current.keys()) if (!blocks.has(block)) observer.observe(block)
     blocks = current
-    // A section can grow inside the existing minimum without resizing the card.
-    const next = new Set([grid])
-    for (const [block, card] of blocks) {
-      next.add(block)
-      for (const section of card.children) next.add(section)
-    }
-    for (const target of observed) if (!next.has(target)) observer.unobserve(target)
-    for (const target of next) if (!observed.has(target)) observer.observe(target)
-    observed = next
     schedule()
   }
+  observer.observe(grid)
   refresh()
   return {
     refresh,

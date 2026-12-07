@@ -166,6 +166,7 @@ export default {
         const {
           description = '',
           descriptionSummary = '',
+          headerExtra,
           column,
           wideColumn,
           compact = false,
@@ -184,6 +185,7 @@ export default {
           title,
           description,
           descriptionSummary,
+          headerExtra,
           column,
           wideColumn,
           compact,
