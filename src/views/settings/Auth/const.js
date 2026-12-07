@@ -31,7 +31,7 @@ export function getAuthItems() {
     {
       name: 'LdapHA',
       logo: getAssetUrl('img/auth/ldap_logo.png'),
-      title: t('AD/LDAP HA'),
+      title: t('AdLdapHa'),
       authKey: 'AUTH_LDAP_HA',
       description: t('LdapHaSummary'),
       type: 'common'
@@ -122,7 +122,7 @@ export function getAuthItems() {
     {
       name: 'LDAP',
       logo: getAssetUrl('img/auth/ldap_logo.png'),
-      title: t('AD/LDAP'),
+      title: t('AdLdap'),
       authKey: 'AUTH_LDAP',
       type: 'common',
       description: t('LdapSummary')
