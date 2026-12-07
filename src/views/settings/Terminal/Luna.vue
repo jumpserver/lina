@@ -1,137 +1,160 @@
 <template>
-  <IBox>
-    <GenericCreateUpdateForm
-      ref="form"
-      :fields="fields"
-      :fields-meta="fieldsMeta"
-      :get-url="getUrl"
-      :has-buttons="hasButtons"
-      :has-detail-in-msg="hasDetailInMsg"
-      :submit-method="submitMethod"
-      @get-object-done="handleGetObjectDone"
-    />
-  </IBox>
+  <SettingsForm
+    url="/api/v1/settings/setting/?category=luna"
+    :fields="fields"
+    :fields-meta="fieldsMeta"
+    :numeric-fields="['LUNA_DEFAULT_CHARACTER_TERMINAL_FONT_SIZE']"
+    :unordered-fields="['LUNA_DEFAULT_RDP_CLIENT_OPTION']"
+    :dividers="['LUNA_DEFAULT_IS_BACKSPACE_AS_CTRL_H', 'LUNA_DEFAULT_RDP_CLIENT_OPTION']"
+    :can-submit="$hasPerm('settings.change_terminal')"
+    :has-detail-in-msg="false"
+    :after-get-remote-meta="setChoiceOptions"
+    :clean-form-value="cleanFormValue"
+  />
 </template>
 
 <script>
-import cloneDeep from 'lodash/cloneDeep'
-import isEqual from 'lodash/isEqual'
-import IBox from '@/components/Common/IBox'
-import { Select2 } from '@/components'
-import { GenericCreateUpdateForm } from '@/layout/components'
+import {
+  SettingsCheckboxGroup,
+  SettingsForm,
+  SettingsRadioGroup,
+  SettingsSelect,
+  createSettingsNumberField
+} from '@/components/Settings'
 import { terminalThemeOptions } from '@/utils/terminal-theme'
 
 export default {
   name: 'LunaSetting',
-  components: {
-    IBox,
-    GenericCreateUpdateForm
-  },
+  components: { SettingsForm },
   data() {
-    const fields = [
-      [this.$t('Basic'), ['LUNA_DEFAULT_IS_ASYNC_ASSET_TREE']],
-      [
-        this.$t('Graphics'),
-        [
-          'LUNA_DEFAULT_RDP_RESOLUTION',
-          'LUNA_DEFAULT_KEYBOARD_LAYOUT',
-          'LUNA_DEFAULT_RDP_CLIENT_OPTION',
-          'LUNA_DEFAULT_RDP_COLOR_QUALITY',
-          'LUNA_DEFAULT_RDP_SMART_SIZE',
-          'LUNA_DEFAULT_APPLET_CONNECTION_METHOD',
-          'LUNA_DEFAULT_FILE_NAME_CONFLICT_RESOLUTION'
-        ]
-      ],
-      [
-        this.$t('CommandLine'),
-        [
-          'LUNA_DEFAULT_CHARACTER_TERMINAL_FONT_SIZE',
-          'LUNA_DEFAULT_IS_BACKSPACE_AS_CTRL_H',
-          'LUNA_DEFAULT_IS_RIGHT_CLICK_QUICKLY_PASTE',
-          'LUNA_DEFAULT_TERMINAL_THEME_NAME'
-        ]
-      ]
-    ]
-    const fieldsMeta = {}
-    fields
-      .flatMap(([, fieldNames]) => fieldNames)
-      .forEach((fieldName) => {
-        fieldsMeta[fieldName] = {
-          on: {
-            change: ([value], updateForm) => {
-              this.queueSettingSave(fieldName, value, updateForm)
-            }
-          }
-        }
-      })
-    fieldsMeta.LUNA_DEFAULT_TERMINAL_THEME_NAME = {
-      ...fieldsMeta.LUNA_DEFAULT_TERMINAL_THEME_NAME,
-      component: Select2,
-      el: {
-        clearable: false,
-        multiple: false,
+    const text = (key) => this.$t(`WebTerminalSettings.${key}`)
+    const switchField = (key) => ({
+      type: 'switch',
+      attrs: { class: 'settings-row--switch' },
+      label: text(key),
+      helpText: text(`${key}Help`)
+    })
+    const selectField = (key, props = {}) => ({
+      type: 'select',
+      component: SettingsSelect,
+      label: text(key),
+      el: { options: [], filterable: false, clearable: false, ...props }
+    })
+    const fontSize = { min: 1, max: 9999 }
+    const fieldsMeta = {
+      LUNA_DEFAULT_APPLET_CONNECTION_METHOD: {
+        ...selectField('Applet'),
+        helpText: text('AppletHelp')
+      },
+      LUNA_DEFAULT_FILE_NAME_CONFLICT_RESOLUTION: {
+        type: 'radio-group',
+        component: SettingsRadioGroup,
+        attrs: { class: 'settings-row--radio' },
+        label: text('FileConflict'),
+        el: { options: [] }
+      },
+      LUNA_DEFAULT_TERMINAL_THEME_NAME: selectField('Theme', {
+        filterable: true,
+        style: { minWidth: 'min(100%, var(--settings-number-control-width, 144px))' },
         options: terminalThemeOptions
+      }),
+      LUNA_DEFAULT_CHARACTER_TERMINAL_FONT_SIZE: {
+        ...createSettingsNumberField(
+          {
+            ...fontSize,
+            unit: 'px',
+            presets: [10, 11, 12, 13, 14, 15, 16, 18, 20, 22, 24, 28, 32],
+            defaultOption: 14
+          },
+          this.$t('SettingsForm.IntegerRange', fontSize)
+        ),
+        label: text('FontSize')
+      },
+      LUNA_DEFAULT_IS_BACKSPACE_AS_CTRL_H: switchField('Backspace'),
+      LUNA_DEFAULT_IS_RIGHT_CLICK_QUICKLY_PASTE: switchField('QuickPaste'),
+      LUNA_DEFAULT_RDP_RESOLUTION: selectField('Resolution'),
+      LUNA_DEFAULT_RDP_COLOR_QUALITY: selectField('ColorDepth'),
+      LUNA_DEFAULT_KEYBOARD_LAYOUT: {
+        ...selectField('Keyboard', { filterable: true, defaultOption: 'en-us-qwerty' }),
+        helpText: text('KeyboardHelp')
+      },
+      LUNA_DEFAULT_RDP_SMART_SIZE: {
+        ...switchField('SmartSizing'),
+        el: { activeValue: '1', inactiveValue: '0' }
+      },
+      LUNA_DEFAULT_RDP_CLIENT_OPTION: {
+        type: 'checkbox-group',
+        component: SettingsCheckboxGroup,
+        label: text('ClientOptions'),
+        attrs: { class: 'settings-row--wide' },
+        el: { description: text('ClientOptionsHelp'), options: [] }
       }
     }
-
+    for (const field of Object.values(fieldsMeta)) {
+      field.helpTextAsTip = false
+      field.helpTextAsPlaceholder = false
+    }
     return {
-      fields,
       fieldsMeta,
-      getUrl: () => '/api/v1/settings/setting/?category=luna',
-      hasButtons: false,
-      hasDetailInMsg: false,
-      submitMethod() {
-        return 'patch'
-      },
-      savedSettingValues: {},
-      autoSaveQueues: {},
-      autoSaveVersions: {}
+      fields: [
+        [
+          'WebTerminalSettings.General',
+          ['LUNA_DEFAULT_APPLET_CONNECTION_METHOD', 'LUNA_DEFAULT_FILE_NAME_CONFLICT_RESOLUTION'],
+          { subgroup: true, description: 'WebTerminalSettings.GeneralHelp' }
+        ],
+        [
+          'WebTerminalSettings.CommandLine',
+          [
+            'LUNA_DEFAULT_TERMINAL_THEME_NAME',
+            'LUNA_DEFAULT_CHARACTER_TERMINAL_FONT_SIZE',
+            'LUNA_DEFAULT_IS_BACKSPACE_AS_CTRL_H',
+            'LUNA_DEFAULT_IS_RIGHT_CLICK_QUICKLY_PASTE'
+          ],
+          { subgroup: true, description: 'WebTerminalSettings.CommandLineHelp' }
+        ],
+        [
+          'WebTerminalSettings.Desktop',
+          [
+            'LUNA_DEFAULT_RDP_RESOLUTION',
+            'LUNA_DEFAULT_RDP_COLOR_QUALITY',
+            'LUNA_DEFAULT_KEYBOARD_LAYOUT',
+            'LUNA_DEFAULT_RDP_SMART_SIZE',
+            'LUNA_DEFAULT_RDP_CLIENT_OPTION'
+          ],
+          { subgroup: true, description: 'WebTerminalSettings.DesktopHelp', compact: true }
+        ]
+      ]
     }
   },
   methods: {
-    handleGetObjectDone(values) {
-      this.savedSettingValues = cloneDeep(values)
+    setChoiceOptions(meta) {
+      for (const [name, field] of Object.entries(this.fieldsMeta)) {
+        if (field.type === 'select' && meta[name]?.choices) field.el.options = meta[name].choices
+      }
+      const conflictDescriptions = {
+        replace: this.$t('WebTerminalSettings.ReplaceHelp'),
+        suffix: this.$t('WebTerminalSettings.SuffixHelp')
+      }
+      const clientDescriptions = {
+        full_screen: this.$t('WebTerminalSettings.FullScreenHelp'),
+        multi_screen: this.$t('WebTerminalSettings.MultiScreenHelp'),
+        drives_redirect: this.$t('WebTerminalSettings.DrivesRedirectHelp'),
+        remote_microphone: this.$t('WebTerminalSettings.RemoteMicrophoneHelp')
+      }
+      const setDescriptions = (name, descriptions) => {
+        this.fieldsMeta[name].el.options = (meta[name]?.choices || []).map((option) => ({
+          ...option,
+          description: descriptions[option.value]
+        }))
+      }
+      setDescriptions('LUNA_DEFAULT_FILE_NAME_CONFLICT_RESOLUTION', conflictDescriptions)
+      setDescriptions('LUNA_DEFAULT_RDP_CLIENT_OPTION', clientDescriptions)
     },
-    nextAutoSaveVersion(fieldName) {
-      const version = (this.autoSaveVersions[fieldName] || 0) + 1
-      this.autoSaveVersions[fieldName] = version
-      return version
-    },
-    enqueueAutoSave(fieldName, task) {
-      const previous = this.autoSaveQueues[fieldName] || Promise.resolve()
-      const current = previous.catch(() => {}).then(task)
-      this.autoSaveQueues[fieldName] = current
-      current.finally(() => {
-        if (this.autoSaveQueues[fieldName] === current) {
-          delete this.autoSaveQueues[fieldName]
-        }
-      })
-      return current
-    },
-    queueSettingSave(fieldName, value, updateForm) {
-      const nextValue = cloneDeep(value)
-      const version = this.nextAutoSaveVersion(fieldName)
-
-      return this.enqueueAutoSave(fieldName, async () => {
-        const previousValue = cloneDeep(this.savedSettingValues[fieldName])
-        if (isEqual(previousValue, nextValue)) {
-          return
-        }
-        try {
-          await this.$axios.patch(this.getUrl(), { [fieldName]: nextValue })
-          this.savedSettingValues[fieldName] = cloneDeep(nextValue)
-          if (this.autoSaveVersions[fieldName] === version) {
-            this.$message.success(this.$t('SaveSuccess'))
-          }
-        } catch (error) {
-          if (this.autoSaveVersions[fieldName] === version) {
-            updateForm?.({ [fieldName]: previousValue })
-          }
-        }
-      })
+    cleanFormValue(values) {
+      const size = values.LUNA_DEFAULT_CHARACTER_TERMINAL_FONT_SIZE
+      if (size !== undefined) values.LUNA_DEFAULT_CHARACTER_TERMINAL_FONT_SIZE = Number(size)
+      return values
     }
   }
 }
 </script>
-
-<style scoped></style>

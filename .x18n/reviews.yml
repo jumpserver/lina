@@ -6055,6 +6055,16 @@ sources:
     vi: 15df4113d4d27f
     zh: 15df4113d4d27f
     zh_hant: 15df4113d4d27f
+  SettingsForm.DefaultOption:
+    es: e1c6eb623f9f6
+    fr: e1c6eb623f9f6
+    ja: e1c6eb623f9f6
+    ko: e1c6eb623f9f6
+    pt_br: e1c6eb623f9f6
+    ru: e1c6eb623f9f6
+    vi: e1c6eb623f9f6
+    zh: e1c6eb623f9f6
+    zh_hant: e1c6eb623f9f6
   SettingsForm.DiscardChanges:
     es: 1811a9391b5e46
     fr: 1811a9391b5e46
@@ -6593,6 +6603,386 @@ sources:
     pt_br: d4c1fc4ccc6a9
     ru: d4c1fc4ccc6a9
     vi: d4c1fc4ccc6a9
+  TerminalMonitor.Connections:
+    es: bbe55f29f9ffe
+    fr: bbe55f29f9ffe
+    ja: bbe55f29f9ffe
+    ko: bbe55f29f9ffe
+    pt_br: bbe55f29f9ffe
+    ru: bbe55f29f9ffe
+    vi: bbe55f29f9ffe
+    zh: bbe55f29f9ffe
+    zh_hant: bbe55f29f9ffe
+  TerminalMonitor.Core:
+    es: e1aecedac1e63
+    fr: e1aecedac1e63
+    ja: e1aecedac1e63
+    ko: e1aecedac1e63
+    pt_br: e1aecedac1e63
+    ru: e1aecedac1e63
+    vi: e1aecedac1e63
+    zh: e1aecedac1e63
+    zh_hant: e1aecedac1e63
+  TerminalMonitor.CriticalLoad:
+    es: 444ec723ff0e9
+    fr: 444ec723ff0e9
+    ja: 444ec723ff0e9
+    ko: 444ec723ff0e9
+    pt_br: 444ec723ff0e9
+    ru: 444ec723ff0e9
+    vi: 444ec723ff0e9
+    zh: 444ec723ff0e9
+    zh_hant: 444ec723ff0e9
+  TerminalMonitor.HighLoad:
+    es: 18ec6134f4d857
+    fr: 18ec6134f4d857
+    ja: 18ec6134f4d857
+    ko: 18ec6134f4d857
+    pt_br: 18ec6134f4d857
+    ru: 18ec6134f4d857
+    vi: 18ec6134f4d857
+    zh: 18ec6134f4d857
+    zh_hant: 18ec6134f4d857
+  TerminalMonitor.Instances:
+    es: 4313ae6a4b538
+    fr: 4313ae6a4b538
+    ja: 4313ae6a4b538
+    ko: 4313ae6a4b538
+    pt_br: 4313ae6a4b538
+    ru: 4313ae6a4b538
+    vi: 4313ae6a4b538
+    zh: 4313ae6a4b538
+    zh_hant: 4313ae6a4b538
+  TerminalMonitor.Launchers:
+    es: db90f55dca1b1
+    fr: db90f55dca1b1
+    ja: db90f55dca1b1
+    ko: db90f55dca1b1
+    pt_br: db90f55dca1b1
+    ru: db90f55dca1b1
+    vi: db90f55dca1b1
+    zh: db90f55dca1b1
+    zh_hant: db90f55dca1b1
+  TerminalMonitor.Other:
+    es: 15ad56e5f22683
+    fr: 15ad56e5f22683
+    ja: 15ad56e5f22683
+    ko: 15ad56e5f22683
+    pt_br: 15ad56e5f22683
+    ru: 15ad56e5f22683
+    vi: 15ad56e5f22683
+    zh: 15ad56e5f22683
+    zh_hant: 15ad56e5f22683
+  TerminalMonitor.RefreshFailed:
+    es: 3fe06254e0bf8
+    fr: 3fe06254e0bf8
+    ja: 3fe06254e0bf8
+    ko: 3fe06254e0bf8
+    pt_br: 3fe06254e0bf8
+    ru: 3fe06254e0bf8
+    vi: 3fe06254e0bf8
+    zh: 3fe06254e0bf8
+    zh_hant: 3fe06254e0bf8
+  TerminalMonitor.Total:
+    es: f9a03c593e55b
+    fr: f9a03c593e55b
+    ja: f9a03c593e55b
+    ko: f9a03c593e55b
+    pt_br: f9a03c593e55b
+    ru: f9a03c593e55b
+    vi: f9a03c593e55b
+    zh: f9a03c593e55b
+    zh_hant: f9a03c593e55b
+  TerminalMonitor.UpdatedAt:
+    es: 1864fa03d32aef
+    fr: 1864fa03d32aef
+    ja: 1864fa03d32aef
+    ko: 1864fa03d32aef
+    pt_br: 1864fa03d32aef
+    ru: 1864fa03d32aef
+    vi: 1864fa03d32aef
+    zh: 1864fa03d32aef
+    zh_hant: 1864fa03d32aef
+  TerminalSettings.Always:
+    es: 7106807bb93eb
+    fr: 7106807bb93eb
+    ja: 7106807bb93eb
+    ko: 7106807bb93eb
+    pt_br: 7106807bb93eb
+    ru: 7106807bb93eb
+    vi: 7106807bb93eb
+    zh: 7106807bb93eb
+    zh_hant: 7106807bb93eb
+  TerminalSettings.AlwaysHelp:
+    es: 120ebcdf7c3e4c
+    fr: 120ebcdf7c3e4c
+    ja: 120ebcdf7c3e4c
+    ko: 120ebcdf7c3e4c
+    pt_br: 120ebcdf7c3e4c
+    ru: 120ebcdf7c3e4c
+    vi: 120ebcdf7c3e4c
+    zh: 120ebcdf7c3e4c
+    zh_hant: 120ebcdf7c3e4c
+  TerminalSettings.Automatic:
+    es: 10f5643bccaccd
+    fr: 10f5643bccaccd
+    ja: 10f5643bccaccd
+    ko: 10f5643bccaccd
+    pt_br: 10f5643bccaccd
+    ru: 10f5643bccaccd
+    vi: 10f5643bccaccd
+    zh: 10f5643bccaccd
+    zh_hant: 10f5643bccaccd
+  TerminalSettings.AutomaticHelp:
+    es: cde1e09cff86f
+    fr: cde1e09cff86f
+    ja: cde1e09cff86f
+    ko: cde1e09cff86f
+    pt_br: cde1e09cff86f
+    ru: cde1e09cff86f
+    vi: cde1e09cff86f
+    zh: cde1e09cff86f
+    zh_hant: cde1e09cff86f
+  TerminalSettings.Clients:
+    es: 5fadb850a3787
+    fr: 5fadb850a3787
+    ja: 5fadb850a3787
+    ko: 5fadb850a3787
+    pt_br: 5fadb850a3787
+    ru: 5fadb850a3787
+    vi: 5fadb850a3787
+    zh: 5fadb850a3787
+    zh_hant: 5fadb850a3787
+  TerminalSettings.ClientsHelp:
+    es: 12b57b47d5623b
+    fr: 12b57b47d5623b
+    ja: 12b57b47d5623b
+    ko: 12b57b47d5623b
+    pt_br: 12b57b47d5623b
+    ru: 12b57b47d5623b
+    vi: 12b57b47d5623b
+    zh: 12b57b47d5623b
+    zh_hant: 12b57b47d5623b
+  TerminalSettings.Database:
+    es: 55909d75bf2f1
+    fr: 55909d75bf2f1
+    ja: 55909d75bf2f1
+    ko: 55909d75bf2f1
+    pt_br: 55909d75bf2f1
+    ru: 55909d75bf2f1
+    vi: 55909d75bf2f1
+    zh: 55909d75bf2f1
+    zh_hant: 55909d75bf2f1
+  TerminalSettings.DatabaseHelp:
+    es: 13421f842ebf65
+    fr: 13421f842ebf65
+    ja: 13421f842ebf65
+    ko: 13421f842ebf65
+    pt_br: 13421f842ebf65
+    ru: 13421f842ebf65
+    vi: 13421f842ebf65
+    zh: 13421f842ebf65
+    zh_hant: 13421f842ebf65
+  TerminalSettings.Disabled:
+    es: 1978afeb559b67
+    fr: 1978afeb559b67
+    ja: 1978afeb559b67
+    ko: 1978afeb559b67
+    pt_br: 1978afeb559b67
+    ru: 1978afeb559b67
+    vi: 1978afeb559b67
+    zh: 1978afeb559b67
+    zh_hant: 1978afeb559b67
+  TerminalSettings.DisabledHelp:
+    es: 32301c80efcb1
+    fr: 32301c80efcb1
+    ja: 32301c80efcb1
+    ko: 32301c80efcb1
+    pt_br: 32301c80efcb1
+    ru: 32301c80efcb1
+    vi: 32301c80efcb1
+    zh: 32301c80efcb1
+    zh_hant: 32301c80efcb1
+  TerminalSettings.EndpointHelp:
+    es: cfdda63cbb6f6
+    fr: cfdda63cbb6f6
+    ja: cfdda63cbb6f6
+    ko: cfdda63cbb6f6
+    pt_br: cfdda63cbb6f6
+    ru: cfdda63cbb6f6
+    vi: cfdda63cbb6f6
+    zh: cfdda63cbb6f6
+    zh_hant: cfdda63cbb6f6
+  TerminalSettings.PageSize:
+    es: c9c90287716d2
+    fr: c9c90287716d2
+    ja: c9c90287716d2
+    ko: c9c90287716d2
+    pt_br: c9c90287716d2
+    ru: c9c90287716d2
+    vi: c9c90287716d2
+    zh: c9c90287716d2
+    zh_hant: c9c90287716d2
+  TerminalSettings.PageSizeHelp:
+    es: 61c9860b15ec5
+    fr: 61c9860b15ec5
+    ja: 61c9860b15ec5
+    ko: 61c9860b15ec5
+    pt_br: 61c9860b15ec5
+    ru: 61c9860b15ec5
+    vi: 61c9860b15ec5
+    zh: 61c9860b15ec5
+    zh_hant: 61c9860b15ec5
+  TerminalSettings.Password:
+    es: 74a7b705adb33
+    fr: 74a7b705adb33
+    ja: 74a7b705adb33
+    ko: 74a7b705adb33
+    pt_br: 74a7b705adb33
+    ru: 74a7b705adb33
+    vi: 74a7b705adb33
+    zh: 74a7b705adb33
+    zh_hant: 74a7b705adb33
+  TerminalSettings.PasswordHelp:
+    es: 1b6873a9a10da7
+    fr: 1b6873a9a10da7
+    ja: 1b6873a9a10da7
+    ko: 1b6873a9a10da7
+    pt_br: 1b6873a9a10da7
+    ru: 1b6873a9a10da7
+    vi: 1b6873a9a10da7
+    zh: 1b6873a9a10da7
+    zh_hant: 1b6873a9a10da7
+  TerminalSettings.Policy:
+    es: a846f540785e9
+    fr: a846f540785e9
+    ja: a846f540785e9
+    ko: a846f540785e9
+    pt_br: a846f540785e9
+    ru: a846f540785e9
+    vi: a846f540785e9
+    zh: a846f540785e9
+    zh_hant: a846f540785e9
+  TerminalSettings.PublicKey:
+    es: 69138c46ffa91
+    fr: 69138c46ffa91
+    ja: 69138c46ffa91
+    ko: 69138c46ffa91
+    pt_br: 69138c46ffa91
+    ru: 69138c46ffa91
+    vi: 69138c46ffa91
+    zh: 69138c46ffa91
+    zh_hant: 69138c46ffa91
+  TerminalSettings.PublicKeyDetails:
+    es: 1755aa1b373b57
+    fr: 1755aa1b373b57
+    ja: 1755aa1b373b57
+    ko: 1755aa1b373b57
+    pt_br: 1755aa1b373b57
+    ru: 1755aa1b373b57
+    vi: 1755aa1b373b57
+    zh: 1755aa1b373b57
+    zh_hant: 1755aa1b373b57
+  TerminalSettings.PublicKeyHelp:
+    es: 1be260bf9a8212
+    fr: 1be260bf9a8212
+    ja: 1be260bf9a8212
+    ko: 1be260bf9a8212
+    pt_br: 1be260bf9a8212
+    ru: 1be260bf9a8212
+    vi: 1be260bf9a8212
+    zh: 1be260bf9a8212
+    zh_hant: 1be260bf9a8212
+  TerminalSettings.RDP:
+    es: 1dcb70d260853c
+    fr: 1dcb70d260853c
+    ja: 1dcb70d260853c
+    ko: 1dcb70d260853c
+    pt_br: 1dcb70d260853c
+    ru: 1dcb70d260853c
+    vi: 1dcb70d260853c
+    zh: 1dcb70d260853c
+    zh_hant: 1dcb70d260853c
+  TerminalSettings.RDPHelp:
+    es: 921307a52a762
+    fr: 921307a52a762
+    ja: 921307a52a762
+    ko: 921307a52a762
+    pt_br: 921307a52a762
+    ru: 921307a52a762
+    vi: 921307a52a762
+    zh: 921307a52a762
+    zh_hant: 921307a52a762
+  TerminalSettings.Registration:
+    es: b9228031bedc2
+    fr: b9228031bedc2
+    ja: b9228031bedc2
+    ko: b9228031bedc2
+    pt_br: b9228031bedc2
+    ru: b9228031bedc2
+    vi: b9228031bedc2
+    zh: b9228031bedc2
+    zh_hant: b9228031bedc2
+  TerminalSettings.RegistrationHelp:
+    es: a33f77fa4c0ad
+    fr: a33f77fa4c0ad
+    ja: a33f77fa4c0ad
+    ko: a33f77fa4c0ad
+    pt_br: a33f77fa4c0ad
+    ru: a33f77fa4c0ad
+    vi: a33f77fa4c0ad
+    zh: a33f77fa4c0ad
+    zh_hant: a33f77fa4c0ad
+  TerminalSettings.SSH:
+    es: 8f3f5dfc68956
+    fr: 8f3f5dfc68956
+    ja: 8f3f5dfc68956
+    ko: 8f3f5dfc68956
+    pt_br: 8f3f5dfc68956
+    ru: 8f3f5dfc68956
+    vi: 8f3f5dfc68956
+    zh: 8f3f5dfc68956
+    zh_hant: 8f3f5dfc68956
+  TerminalSettings.SSHHelp:
+    es: 18216bd8248352
+    fr: 18216bd8248352
+    ja: 18216bd8248352
+    ko: 18216bd8248352
+    pt_br: 18216bd8248352
+    ru: 18216bd8248352
+    vi: 18216bd8248352
+    zh: 18216bd8248352
+    zh_hant: 18216bd8248352
+  TerminalSettings.Sort:
+    es: 14c0de41722945
+    fr: 14c0de41722945
+    ja: 14c0de41722945
+    ko: 14c0de41722945
+    pt_br: 14c0de41722945
+    ru: 14c0de41722945
+    vi: 14c0de41722945
+    zh: 14c0de41722945
+    zh_hant: 14c0de41722945
+  TerminalSettings.Terminal:
+    es: 7fbfda2ef5f8
+    fr: 7fbfda2ef5f8
+    ja: 7fbfda2ef5f8
+    ko: 7fbfda2ef5f8
+    pt_br: 7fbfda2ef5f8
+    ru: 7fbfda2ef5f8
+    vi: 7fbfda2ef5f8
+    zh: 7fbfda2ef5f8
+    zh_hant: 7fbfda2ef5f8
+  TerminalSettings.TerminalHelp:
+    es: d7b318c25465
+    fr: d7b318c25465
+    ja: d7b318c25465
+    ko: d7b318c25465
+    pt_br: d7b318c25465
+    ru: d7b318c25465
+    vi: d7b318c25465
+    zh: d7b318c25465
+    zh_hant: d7b318c25465
   ThirdPartyMfaHelpText:
     ru: c841c5ae074ea
   Ticket:
@@ -8454,6 +8844,296 @@ sources:
   WebScriptStepsHelp:
     pt_br: "7078167305914"
     vi: "7078167305914"
+  WebTerminalSettings.Applet:
+    es: 1e1af7a3dfbd0f
+    fr: 1e1af7a3dfbd0f
+    ja: 1e1af7a3dfbd0f
+    ko: 1e1af7a3dfbd0f
+    pt_br: 1e1af7a3dfbd0f
+    ru: 1e1af7a3dfbd0f
+    vi: 1e1af7a3dfbd0f
+    zh: 1e1af7a3dfbd0f
+    zh_hant: 1e1af7a3dfbd0f
+  WebTerminalSettings.AppletHelp:
+    es: e1ded34105a7d
+    fr: e1ded34105a7d
+    ja: e1ded34105a7d
+    ko: e1ded34105a7d
+    pt_br: e1ded34105a7d
+    ru: e1ded34105a7d
+    vi: e1ded34105a7d
+    zh: e1ded34105a7d
+    zh_hant: e1ded34105a7d
+  WebTerminalSettings.Backspace:
+    es: 4aa12250f015d
+    fr: 4aa12250f015d
+    ja: 4aa12250f015d
+    ko: 4aa12250f015d
+    pt_br: 4aa12250f015d
+    ru: 4aa12250f015d
+    vi: 4aa12250f015d
+    zh: 4aa12250f015d
+    zh_hant: 4aa12250f015d
+  WebTerminalSettings.BackspaceHelp:
+    es: 63980d915b01c
+    fr: 63980d915b01c
+    ja: 63980d915b01c
+    ko: 63980d915b01c
+    pt_br: 63980d915b01c
+    ru: 63980d915b01c
+    vi: 63980d915b01c
+    zh: 63980d915b01c
+    zh_hant: 63980d915b01c
+  WebTerminalSettings.ClientOptions:
+    es: 1c8cd8f3876d0
+    fr: 1c8cd8f3876d0
+    ja: 1c8cd8f3876d0
+    ko: 1c8cd8f3876d0
+    pt_br: 1c8cd8f3876d0
+    ru: 1c8cd8f3876d0
+    vi: 1c8cd8f3876d0
+    zh: 1c8cd8f3876d0
+    zh_hant: 1c8cd8f3876d0
+  WebTerminalSettings.ClientOptionsHelp:
+    es: 1f7f4ab2e9c225
+    fr: 1f7f4ab2e9c225
+    ja: 1f7f4ab2e9c225
+    ko: 1f7f4ab2e9c225
+    pt_br: 1f7f4ab2e9c225
+    ru: 1f7f4ab2e9c225
+    vi: 1f7f4ab2e9c225
+    zh: 1f7f4ab2e9c225
+    zh_hant: 1f7f4ab2e9c225
+  WebTerminalSettings.ColorDepth:
+    es: 1072dc767f2e6
+    fr: 1072dc767f2e6
+    ja: 1072dc767f2e6
+    ko: 1072dc767f2e6
+    pt_br: 1072dc767f2e6
+    ru: 1072dc767f2e6
+    vi: 1072dc767f2e6
+    zh: 1072dc767f2e6
+    zh_hant: 1072dc767f2e6
+  WebTerminalSettings.CommandLine:
+    es: 87625509c1818
+    fr: 87625509c1818
+    ja: 87625509c1818
+    ko: 87625509c1818
+    pt_br: 87625509c1818
+    ru: 87625509c1818
+    vi: 87625509c1818
+    zh: 87625509c1818
+    zh_hant: 87625509c1818
+  WebTerminalSettings.CommandLineHelp:
+    es: 1c41e02f878443
+    fr: 1c41e02f878443
+    ja: 1c41e02f878443
+    ko: 1c41e02f878443
+    pt_br: 1c41e02f878443
+    ru: 1c41e02f878443
+    vi: 1c41e02f878443
+    zh: 1c41e02f878443
+    zh_hant: 1c41e02f878443
+  WebTerminalSettings.Desktop:
+    es: f18a7f6cc67ec
+    fr: f18a7f6cc67ec
+    ja: f18a7f6cc67ec
+    ko: f18a7f6cc67ec
+    pt_br: f18a7f6cc67ec
+    ru: f18a7f6cc67ec
+    vi: f18a7f6cc67ec
+    zh: f18a7f6cc67ec
+    zh_hant: f18a7f6cc67ec
+  WebTerminalSettings.DesktopHelp:
+    es: 10afcd99dc1036
+    fr: 10afcd99dc1036
+    ja: 10afcd99dc1036
+    ko: 10afcd99dc1036
+    pt_br: 10afcd99dc1036
+    ru: 10afcd99dc1036
+    vi: 10afcd99dc1036
+    zh: 10afcd99dc1036
+    zh_hant: 10afcd99dc1036
+  WebTerminalSettings.DrivesRedirectHelp:
+    es: 131b630504f4c5
+    fr: 131b630504f4c5
+    ja: 131b630504f4c5
+    ko: 131b630504f4c5
+    pt_br: 131b630504f4c5
+    ru: 131b630504f4c5
+    vi: 131b630504f4c5
+    zh: 131b630504f4c5
+    zh_hant: 131b630504f4c5
+  WebTerminalSettings.FileConflict:
+    es: 1f61cdffdba36e
+    fr: 1f61cdffdba36e
+    ja: 1f61cdffdba36e
+    ko: 1f61cdffdba36e
+    pt_br: 1f61cdffdba36e
+    ru: 1f61cdffdba36e
+    vi: 1f61cdffdba36e
+    zh: 1f61cdffdba36e
+    zh_hant: 1f61cdffdba36e
+  WebTerminalSettings.FontSize:
+    es: 1b4aff8a881df8
+    fr: 1b4aff8a881df8
+    ja: 1b4aff8a881df8
+    ko: 1b4aff8a881df8
+    pt_br: 1b4aff8a881df8
+    ru: 1b4aff8a881df8
+    vi: 1b4aff8a881df8
+    zh: 1b4aff8a881df8
+    zh_hant: 1b4aff8a881df8
+  WebTerminalSettings.FullScreenHelp:
+    es: 6978fc3abea34
+    fr: 6978fc3abea34
+    ja: 6978fc3abea34
+    ko: 6978fc3abea34
+    pt_br: 6978fc3abea34
+    ru: 6978fc3abea34
+    vi: 6978fc3abea34
+    zh: 6978fc3abea34
+    zh_hant: 6978fc3abea34
+  WebTerminalSettings.General:
+    es: 2944e997ba8d5
+    fr: 2944e997ba8d5
+    ja: 2944e997ba8d5
+    ko: 2944e997ba8d5
+    pt_br: 2944e997ba8d5
+    ru: 2944e997ba8d5
+    vi: 2944e997ba8d5
+    zh: 2944e997ba8d5
+    zh_hant: 2944e997ba8d5
+  WebTerminalSettings.GeneralHelp:
+    es: 1b52b46c9c8b2f
+    fr: 1b52b46c9c8b2f
+    ja: 1b52b46c9c8b2f
+    ko: 1b52b46c9c8b2f
+    pt_br: 1b52b46c9c8b2f
+    ru: 1b52b46c9c8b2f
+    vi: 1b52b46c9c8b2f
+    zh: 1b52b46c9c8b2f
+    zh_hant: 1b52b46c9c8b2f
+  WebTerminalSettings.Keyboard:
+    es: 1b4401f369ddae
+    fr: 1b4401f369ddae
+    ja: 1b4401f369ddae
+    ko: 1b4401f369ddae
+    pt_br: 1b4401f369ddae
+    ru: 1b4401f369ddae
+    vi: 1b4401f369ddae
+    zh: 1b4401f369ddae
+    zh_hant: 1b4401f369ddae
+  WebTerminalSettings.KeyboardHelp:
+    es: dcc92331e4f6b
+    fr: dcc92331e4f6b
+    ja: dcc92331e4f6b
+    ko: dcc92331e4f6b
+    pt_br: dcc92331e4f6b
+    ru: dcc92331e4f6b
+    vi: dcc92331e4f6b
+    zh: dcc92331e4f6b
+    zh_hant: dcc92331e4f6b
+  WebTerminalSettings.MultiScreenHelp:
+    es: 1553b2340feb30
+    fr: 1553b2340feb30
+    ja: 1553b2340feb30
+    ko: 1553b2340feb30
+    pt_br: 1553b2340feb30
+    ru: 1553b2340feb30
+    vi: 1553b2340feb30
+    zh: 1553b2340feb30
+    zh_hant: 1553b2340feb30
+  WebTerminalSettings.QuickPaste:
+    es: a72391a4dc163
+    fr: a72391a4dc163
+    ja: a72391a4dc163
+    ko: a72391a4dc163
+    pt_br: a72391a4dc163
+    ru: a72391a4dc163
+    vi: a72391a4dc163
+    zh: a72391a4dc163
+    zh_hant: a72391a4dc163
+  WebTerminalSettings.QuickPasteHelp:
+    es: 1904643b80571f
+    fr: 1904643b80571f
+    ja: 1904643b80571f
+    ko: 1904643b80571f
+    pt_br: 1904643b80571f
+    ru: 1904643b80571f
+    vi: 1904643b80571f
+    zh: 1904643b80571f
+    zh_hant: 1904643b80571f
+  WebTerminalSettings.RemoteMicrophoneHelp:
+    es: 42ee19e4d29b8
+    fr: 42ee19e4d29b8
+    ja: 42ee19e4d29b8
+    ko: 42ee19e4d29b8
+    pt_br: 42ee19e4d29b8
+    ru: 42ee19e4d29b8
+    vi: 42ee19e4d29b8
+    zh: 42ee19e4d29b8
+    zh_hant: 42ee19e4d29b8
+  WebTerminalSettings.ReplaceHelp:
+    es: 212ba652b641d
+    fr: 212ba652b641d
+    ja: 212ba652b641d
+    ko: 212ba652b641d
+    pt_br: 212ba652b641d
+    ru: 212ba652b641d
+    vi: 212ba652b641d
+    zh: 212ba652b641d
+    zh_hant: 212ba652b641d
+  WebTerminalSettings.Resolution:
+    es: 1b0e9c5ae51c9c
+    fr: 1b0e9c5ae51c9c
+    ja: 1b0e9c5ae51c9c
+    ko: 1b0e9c5ae51c9c
+    pt_br: 1b0e9c5ae51c9c
+    ru: 1b0e9c5ae51c9c
+    vi: 1b0e9c5ae51c9c
+    zh: 1b0e9c5ae51c9c
+    zh_hant: 1b0e9c5ae51c9c
+  WebTerminalSettings.SmartSizing:
+    es: af2140fb6fcbc
+    fr: af2140fb6fcbc
+    ja: af2140fb6fcbc
+    ko: af2140fb6fcbc
+    pt_br: af2140fb6fcbc
+    ru: af2140fb6fcbc
+    vi: af2140fb6fcbc
+    zh: af2140fb6fcbc
+    zh_hant: af2140fb6fcbc
+  WebTerminalSettings.SmartSizingHelp:
+    es: bd0808aa77ebb
+    fr: bd0808aa77ebb
+    ja: bd0808aa77ebb
+    ko: bd0808aa77ebb
+    pt_br: bd0808aa77ebb
+    ru: bd0808aa77ebb
+    vi: bd0808aa77ebb
+    zh: bd0808aa77ebb
+    zh_hant: bd0808aa77ebb
+  WebTerminalSettings.SuffixHelp:
+    es: 4bcd6c84f8eac
+    fr: 4bcd6c84f8eac
+    ja: 4bcd6c84f8eac
+    ko: 4bcd6c84f8eac
+    pt_br: 4bcd6c84f8eac
+    ru: 4bcd6c84f8eac
+    vi: 4bcd6c84f8eac
+    zh: 4bcd6c84f8eac
+    zh_hant: 4bcd6c84f8eac
+  WebTerminalSettings.Theme:
+    es: 1eff7b253864ac
+    fr: 1eff7b253864ac
+    ja: 1eff7b253864ac
+    ko: 1eff7b253864ac
+    pt_br: 1eff7b253864ac
+    ru: 1eff7b253864ac
+    vi: 1eff7b253864ac
+    zh: 1eff7b253864ac
+    zh_hant: 1eff7b253864ac
   WebhookBodyTemplate:
     fr: 2e401cefec412
     pt_br: 2e401cefec412

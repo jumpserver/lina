@@ -140,7 +140,7 @@ export default {
   display: grid;
   box-sizing: border-box;
   width: 100%;
-  max-width: 360px;
+  max-width: var(--settings-catalog-card-max-width, 360px);
   min-height: 140px;
   height: var(--settings-catalog-card-height, auto);
   min-width: 0;

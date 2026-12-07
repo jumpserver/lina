@@ -1,61 +1,170 @@
 <template>
-  <el-row v-if="loaded" :gutter="40">
-    <el-col v-for="metric of metricsData" :key="metric.type" :lg="12" :md="24">
-      <MonitorCard :type="metric.type" :component-metric="metric" class="monitorCard" />
-    </el-col>
-  </el-row>
+  <SettingsCatalog
+    class="terminal-monitor"
+    :aria-label="$t('ComponentMonitor')"
+    :groups="groups"
+    :card-max-width="400"
+    item-key="type"
+    grouped
+    :searchable="false"
+    :loading="loading && !updatedAt"
+    :loading-text="$t('Loading')"
+    :empty="!cards.length"
+    :empty-text="$t('NoData')"
+    :error="errorMessage"
+    :retry-label="$t('Retry')"
+    @retry="refresh"
+  >
+    <template v-if="updatedAt" #heading-actions>
+      <MonitorSummary
+        :total="total"
+        :statuses="summary"
+        :updated-at="updatedAt"
+        :loading="loading"
+        @refresh="refresh"
+      />
+    </template>
+    <template #item="{ item }">
+      <MonitorCard :metric="item" />
+    </template>
+  </SettingsCatalog>
 </template>
 
 <script>
-import MonitorCard from './component/MonitorCard'
+import { SettingsCatalog } from '@/components/Settings'
+import MonitorCard from './component/MonitorCard.vue'
+import MonitorSummary from './component/MonitorSummary.vue'
+
+const componentGroups = [
+  { id: 'Core', types: { core: 'Core', celery: 'Celery' } },
+  {
+    id: 'Connections',
+    types: {
+      koko: 'KoKo',
+      lion: 'Lion',
+      magnus: 'Magnus',
+      chen: 'Chen',
+      razor: 'Razor',
+      nec: 'Nec',
+      kael: 'Kael',
+      guacamole: 'Guacamole',
+      omnidb: 'OmniDB',
+      xrdp: 'Xrdp'
+    }
+  },
+  { id: 'Launchers', types: { panda: 'Panda', tinker: 'Tinker' } },
+  { id: 'Other', types: { video_worker: 'Video Worker', facelive: 'Facelive' } }
+]
 
 export default {
   name: 'SystemMonitor',
-  components: {
-    MonitorCard
-  },
+  components: { MonitorCard, MonitorSummary, SettingsCatalog },
   data() {
     return {
-      metricsData: [],
-      loaded: false
+      metrics: [],
+      updatedAt: null,
+      loading: false,
+      failed: false
     }
   },
-  computed: {},
-  mounted() {
-    this.getMetricsData()
+  computed: {
+    statuses() {
+      return [
+        { key: 'normal', label: this.$t('NormalLoad'), color: 'var(--el-color-primary)' },
+        {
+          key: 'high',
+          label: this.$t('TerminalMonitor.HighLoad'),
+          color: 'var(--el-color-warning)'
+        },
+        {
+          key: 'critical',
+          label: this.$t('TerminalMonitor.CriticalLoad'),
+          color: 'var(--el-color-danger)'
+        },
+        { key: 'offline', label: this.$t('Offline'), color: 'var(--el-text-color-placeholder)' }
+      ]
+    },
+    cards() {
+      return this.metrics.map((metric) => {
+        const statuses = this.statuses.map((status) => {
+          const value = metric[status.key]
+          const names = Array.isArray(value) ? value : []
+          const count = typeof value === 'number' ? value : names.length
+          return { ...status, names, count }
+        })
+        return {
+          type: metric.type,
+          total: metric.total ?? statuses.reduce((sum, status) => sum + status.count, 0),
+          sessions: metric.session_active ?? 0,
+          statuses
+        }
+      })
+    },
+    groups() {
+      const remaining = new Map(this.cards.map((card) => [card.type, card]))
+      return componentGroups.map(({ id, types }) => {
+        const items = []
+        for (const [type, name] of Object.entries(types)) {
+          if (!remaining.has(type)) continue
+          items.push({ ...remaining.get(type), name })
+          remaining.delete(type)
+        }
+        // Show newly registered component types even before the UI knows their names.
+        if (id === 'Other') {
+          for (const card of remaining.values()) items.push({ ...card, name: card.type })
+        }
+        return { id, label: this.$t(`TerminalMonitor.${id}`), count: items.length, items }
+      })
+    },
+    errorMessage() {
+      if (!this.failed) return ''
+      return this.updatedAt ? this.$t('TerminalMonitor.RefreshFailed') : this.$t('LoadFailed')
+    },
+    total() {
+      return this.cards.reduce((sum, card) => sum + card.total, 0)
+    },
+    summary() {
+      return this.statuses.map((status, index) => ({
+        ...status,
+        count: this.cards.reduce((sum, card) => sum + card.statuses[index].count, 0)
+      }))
+    }
+  },
+  activated() {
+    // The tab is kept alive. Fetch a fresh snapshot on every visit, including the first.
+    this.refresh()
   },
   methods: {
-    async getMetricsData() {
-      const url = '/api/v1/terminal/components/metrics/'
-      this.$axios
-        .get(url)
-        .then((data) => {
-          this.metricsData = data
+    async refresh() {
+      if (this.loading) return
+      this.loading = true
+      try {
+        const data = await this.$axios.get('/api/v1/terminal/components/metrics/', {
+          disableFlashErrorMsg: true
         })
-        .finally(() => {
-          this.loaded = true
-        })
+        this.metrics = data ?? []
+        this.updatedAt = Date.now()
+        this.failed = false
+      } catch {
+        this.failed = true
+      } finally {
+        this.loading = false
+      }
     }
   }
 }
 </script>
 
 <style lang="scss" scoped>
-.monitorCard {
-  //margin-bottom: 20px;
-  padding: 20px 30px;
-}
-@media (min-width: 768px) {
-  .illo-desktop-header {
-    position: relative;
-    display: block !important;
-    margin-bottom: -6%;
+.terminal-monitor {
+  font-variant-numeric: tabular-nums;
+
+  :deep(.settings-catalog__heading-actions) {
+    width: 100%;
   }
-}
-img {
-  vertical-align: middle;
-  max-width: 100%;
-  height: auto;
-  border: 0;
+
+  :deep(.settings-catalog__grid) {
+    align-items: stretch;
+  }
 }
 </style>

@@ -23,6 +23,7 @@
 | 同一卡片内的可折叠字段分区 | `SettingsDisclosure.vue`、`SettingsFormRenderer.vue` |
 | 设置页展开入口的右／下方向图标 | `SettingsExpandIcon.vue` |
 | 开放式纵向单选列表 | `SettingsRadioGroup.vue` |
+| 带整体说明和逐项说明的纵向多选列表 | `SettingsCheckboxGroup.vue` |
 | 数字输入、右侧独立单位文案及输入框的悬停、聚焦、错误状态 | `SettingsNumberInput.vue` |
 | 数字字段元数据、必填整数与范围校验 | `fields.js` 的 `createSettingsNumberField` |
 | 普通文本输入、低强调灰底、完整值悬停提示和软字数限制 | `SettingsInput.vue` |
@@ -51,7 +52,7 @@
 
 ## 紧凑卡片目录
 
-`SettingsCatalog` 用于配置入口目录，`SettingsCatalogCard` 用于条目标题、用途说明及管理入口。分类标题独占一行，前置与消息订阅一致的主题色竖线。下方卡片与竖线左对齐，行间距 20px，列间距 16px。列数根据可用宽度自动计算，不再限制最多四列：内容宽度至少 1112px 时按每张 360px 排列，较窄时按 330px 最小宽度减少列数，单张上限仍为 360px；只有极窄单列才允许小于 330px，避免横向滚动。卡片最小高度 140px，描述完整显示，必要时自然增高。`equalHeight` 默认关闭；通知模板页开启后，同目录所有卡片统一高度，不影响普通配置卡片的自然高度。
+`SettingsCatalog` 用于配置入口目录，`SettingsCatalogCard` 用于条目标题、用途说明及管理入口。分类标题独占一行，前置与消息订阅一致的主题色竖线。下方卡片与竖线左对齐，行间距 20px，列间距 16px。列数根据可用宽度自动计算，不再限制最多四列：内容宽度至少 1112px 时按每张 360px 排列，较窄时按 330px 最小宽度减少列数，单张宽度默认上限为 360px；只有极窄单列才允许小于 330px，避免横向滚动。卡片最小高度 140px，描述完整显示，必要时自然增高。`equalHeight` 默认关闭；通知模板页开启后，同目录所有卡片统一高度，不影响普通配置卡片的自然高度。
 
 通知模版页使用透明、无额外水平内距的满宽 Panel，分类标题和首卡与顶部提示左缘对齐。Panel 顶部额外增加 12px，与 TabPage 原有间隔一起拉开提示和工具栏。工具栏及其下方实线铺满页面内容宽度：邮件通用设置左对齐，搜索框右对齐；卡片网格仍按实际列数保持自身宽度。按钮默认白底、400 常规字重，保留通用悬停／按下反馈。窄屏自然换行，按钮在前、搜索在后，搜索输入和卡片实例保持稳定。共享层默认工具栏宽度仍与卡片区域一致，页面通过 `toolbarFullWidth` 显式开启贯穿；`actionsPosition` 控制操作与搜索的左右顺序。
 
@@ -64,6 +65,7 @@
 | `category`、`query` | 受控选中分类和搜索文本，通过 `v-model:category`、`v-model:query` 接入 |
 | `searchable`、`searchPlaceholder` | 默认开启搜索，无前置放大镜；placeholder 也作为可访问名称；关闭搜索且分类为空时隐藏工具条 |
 | `actionsPosition` | 默认 `end`：搜索在前、操作在后；`start`：操作在左、搜索在右，窄屏和键盘顺序与 DOM 顺序一致 |
+| `cardMaxWidth` | 单张卡片的最大宽度，默认 360px。组件监控传入 400，让卡片利用每行的剩余宽度，列数计算规则不变 |
 | `searchWidth` | 默认 320，可传数字像素或 CSS 长度；始终受容器宽度限制，通知模版页使用 360 |
 | `showSearchIcon`、`searchShortcut` | 默认关闭；分别启用放大镜和 `/` 聚焦快捷键，避免拦截文本输入、输入法、组合键与可见弹窗 |
 | `toolbarDivider` | 默认关闭；启用后工具栏下方显示浅色实线，跟随工具栏宽度 |
@@ -287,7 +289,9 @@ export default {
 - `SETTINGS_EDITOR_CONTEXT` 提供 `hasUnsavedChanges()` 与 `getSavedValues()`，供独立动作读取手动未保存状态和已确认配置副本。邮箱测试收件人 `EMAIL_RECIPIENT` 是持久配置，保留邮箱格式及 128 字符上限校验，随邮件服务器 FormCard 保存；不设置 `persist: false`，也不从 PATCH 过滤。已保存地址仅用于测试邮件，不影响系统通知收件人。发送测试使用当前页面尚未提交的服务器和连接加密配置，不要求先保存：校验前截取服务相关字段白名单快照，通过 context.validateFields(names) 校验，校验完成后若页面值已变化则提示重新测试，不混用前后草稿。SMTP 使用当前主机、端口、用户名、密码、发件人、收件人及 TLS／验证模式／CA；Exchange 使用当前协议、主机（映射 service_endpoint）、用户名、密码、发件人、收件人，忽略隐藏 SMTP 选项。未输入新密码或未替换 CA 时省略相应字段，后端复用已保存材料；新密码／CA 沿用既有加密传输。后端以一次已提交配置快照叠加请求值，只创建请求局部连接，不修改全局设置、数据库配置或证书文件，失败返回安全的固定文案。保留权限、设置保存中和发送中的保护；测试 POST 不隐式 PATCH，成功也不推进基线、不清除草稿，用户仍可随后保存或重置卡片。
 - 邮箱加密选择在页面 API 适配层转换为 `EMAIL_USE_SSL/EMAIL_USE_TLS`，仅当选择改变时提交这两个字段。邮件服务器 FormCard 统一比较、重置同一个前端加密选择值及其他服务器配置。密码留空保留原设置，非空替换草稿随邮件服务器 FormCard 提交；证书留空也保留原设置，替换证书随所在 FormCard 保存，清除则使用独立命令。提交成功后清空相应草稿，其他字段已有及请求期间的新草稿按共享流程保留。
 
-- `createSettingsNumberField({ min?, max?, unit?, width?, unitWidth? }, message)` 同时生成 `SettingsNumberInput`、控件参数和必填整数范围校验，统一空值、小数及越界处理。已迁移的安全配置页均使用它；页面继续提供实际范围、翻译后的单位／错误文案，以及自己的 label 和 helpText，不把配置项名称写进共享层。
+- `createSettingsNumberField({ min?, max?, unit?, width?, unitWidth?, presets?, defaultOption? }, message)` 同时生成 `SettingsNumberInput`、控件参数和必填整数范围校验，统一空值、小数及越界处理。传入数字数组 `presets` 后，用户可从下拉列表选择常用值，也可输入范围内的其他整数。单位始终显示在输入框右侧。
+- `SettingsNumberInput` 和 `SettingsSelect` 可通过 `defaultOption` 指定内置默认值。仅在菜单中显示「默认」标记，当前值和提交值都不包含标记。
+- 使用 `SettingsCheckboxGroup` 时给字段设置 `type: 'checkbox-group'` 和 `attrs.class: 'settings-row--wide'`。`el.description` 显示在字段标题下方，`el.options` 中每项的 `description` 显示在选项名称下方。点击名称或说明均可切换选中状态。
 - 普通卡片组靠左排列。内容区宽度不超过 960px 时，卡片按声明顺序单列铺满。宽屏下普通列最大宽度为 600px，三列和四列布局的末列最多 672px。三列从 1480px 开始，五张及以上卡片在 2000px 起可自动排成四列。需要指定卡片顺序时，分组选项 `column` 可指定逻辑列，`wideColumn` 将卡片追加到最大列数布局的指定列底部，列号从 0 开始。宽屏按行排列的页面可设置 `wideCardRows: true`，内容区从 1480px 起按字段组声明顺序从左到右排列，同一行的卡片底边对齐。纯 FormCard 的内容宽度仍由 `SettingsFormPanel` 控制。
 - 多列时按每列所有可见卡片的自然高度与卡片间距计算总高度。最高列与最矮列相差不超过 80px 时，所有列底边对齐。超过 80px 时，在高度差不超过 80px 的列之间分组对齐。较短列所需的额外高度由该列各张卡片平均分担。如果所有列的总高度都相差超过 80px，则从上往下检查相邻列中垂直范围重叠的卡片。底边相差不超过 80px 时，只补齐同排卡片，后面的卡片按原间距下移。对齐以说明收起时的自然高度为准。展开字段或标题的「更多」时，详情先占用当前卡片补齐的空间，只在空间不足时增加该卡的高度。窗口宽度或字段变化时重新计算，单列时恢复自然高度。登录保护与 MFA 使用 `equalizeTwoColumns: true`，双列布局的初始底边始终对齐。
 - `fields` 顶层分组采用 `[标题 i18n key, 字段数组, 选项]`，标题 key 应唯一。`subgroup: true` 将分组渲染为卡片。`description` 为可选说明 i18n key，`descriptionSummary` 为可选摘要 i18n key。`compact: true` 使用较紧凑的字段间距。

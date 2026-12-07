@@ -149,7 +149,7 @@ import inputModality from './inputModality'
 import './controlStyles.scss'
 
 const MIN_CARD_WIDTH = 330
-const MAX_CARD_WIDTH = 360
+const PREFERRED_CARD_WIDTH = 360
 const GRID_GAP = 16
 const EDITABLE_SELECTOR =
   'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"], [role="searchbox"], [role="combobox"], [role="spinbutton"]'
@@ -173,6 +173,7 @@ export default {
     grouped: Boolean,
     groups: { type: Array, default: () => [] },
     itemKey: { type: [String, Function], default: 'id' },
+    cardMaxWidth: { type: Number, default: PREFERRED_CARD_WIDTH },
     categories: { type: Array, default: () => [] },
     category: { type: [Number, String], default: '' },
     query: { type: String, default: '' },
@@ -212,7 +213,7 @@ export default {
         '--settings-catalog-search-width':
           typeof this.searchWidth === 'number' ? `${this.searchWidth}px` : this.searchWidth,
         '--settings-catalog-content-width': this.grouped
-          ? `${this.columnCount * MAX_CARD_WIDTH + (this.columnCount - 1) * GRID_GAP}px`
+          ? `${this.columnCount * this.cardMaxWidth + (this.columnCount - 1) * GRID_GAP}px`
           : '100%'
       }
     },
@@ -254,9 +255,9 @@ export default {
     gridStyle() {
       return {
         '--settings-catalog-columns': this.columnCount,
-        '--settings-catalog-card-max-width': `${MAX_CARD_WIDTH}px`,
+        '--settings-catalog-card-max-width': `${this.cardMaxWidth}px`,
         '--settings-catalog-gap': `${GRID_GAP}px`,
-        '--settings-catalog-grid-columns': `repeat(${this.columnCount}, minmax(0, ${MAX_CARD_WIDTH}px))`,
+        '--settings-catalog-grid-columns': `repeat(${this.columnCount}, minmax(0, var(--settings-catalog-card-max-width)))`,
         ...this.groupRowTracks
       }
     }
@@ -336,9 +337,9 @@ export default {
     updateColumnCount(width) {
       // A hidden keep-alive tab must not overwrite its last measured layout.
       if (!Number.isFinite(width) || width <= 0) return
-      // Wide layouts use the preferred card width; compact layouts may shrink
-      // their cards to the minimum before dropping another column.
-      const cardWidth = width >= 3 * MAX_CARD_WIDTH + 2 * GRID_GAP ? MAX_CARD_WIDTH : MIN_CARD_WIDTH
+      // A larger cap lets cards use spare space without dropping a column.
+      const cardWidth =
+        width >= 3 * PREFERRED_CARD_WIDTH + 2 * GRID_GAP ? PREFERRED_CARD_WIDTH : MIN_CARD_WIDTH
       const columns = Math.max(1, Math.floor((width + GRID_GAP) / (cardWidth + GRID_GAP)))
       if (columns !== this.columnCount) this.columnCount = columns
     },
