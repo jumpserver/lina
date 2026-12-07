@@ -7,8 +7,9 @@
 <script>
 // eslint-disable-next-line no-unused-vars
 import * as echarts from 'echarts'
-import { mix } from '@/utils/theme/color'
+import { getCssVar, mix } from '@/utils/theme/color'
 import Echart from '@/components/Dashboard/Echart.vue'
+import { mapGetters } from 'vuex'
 
 export default {
   components: { Echart },
@@ -41,7 +42,9 @@ export default {
     return {}
   },
   computed: {
+    ...mapGetters(['resolvedTheme']),
     options() {
+      this.resolvedTheme
       const seriesList = []
       const labels = this.data.map((item) => item.label)
       const total = _.sumBy(this.data, function (i) {
@@ -75,7 +78,7 @@ export default {
           itemWidth: 10,
           itemHeight: 10,
           textStyle: {
-            color: '#000',
+            color: getCssVar('--color-text-primary'),
             lineHeight: 10
           },
           bottom: 30,

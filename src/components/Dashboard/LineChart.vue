@@ -1,18 +1,13 @@
 <template>
   <div>
-    <Echart
-      ref="echarts"
-      :options="options"
-      :autoresize="true"
-      theme="light"
-      @finished="genSnapshot"
-    />
+    <Echart ref="echarts" :options="options" :autoresize="true" @finished="genSnapshot" />
   </div>
 </template>
 
 <script>
 import { colorToRgba, getCssVar } from '@/utils/theme/color'
 import Echart from '@/components/Dashboard/Echart.vue'
+import { mapGetters } from 'vuex'
 
 export default {
   name: 'LoginMetric',
@@ -54,7 +49,10 @@ export default {
     }
   },
   computed: {
+    ...mapGetters(['resolvedTheme']),
     options() {
+      // Depend on the mode so switching themes rebuilds axis and tooltip colours.
+      this.resolvedTheme
       const primary = getCssVar('--color-primary')
       const secondary = getCssVar('--color-warning')
       const textSecondary = getCssVar('--color-text-secondary')

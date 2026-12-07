@@ -7,8 +7,9 @@
 <script>
 // eslint-disable-next-line no-unused-vars
 import * as echarts from 'echarts'
-import { mix } from '@/utils/theme/color'
+import { getCssVar, mix } from '@/utils/theme/color'
 import Echart from '@/components/Dashboard/Echart.vue'
+import { mapGetters } from 'vuex'
 
 export default {
   components: { Echart },
@@ -30,9 +31,10 @@ export default {
     return {}
   },
   computed: {
+    ...mapGetters(['resolvedTheme']),
     mixColors() {
-      const documentStyle = document.documentElement.style
-      const primary = documentStyle.getPropertyValue('--color-primary')
+      this.resolvedTheme
+      const primary = getCssVar('--color-primary')
       const colorValue = primary.replace(/#/g, '')
       const TwoLevelColor = mix(colorValue, 'ffffff', 48)
       const ThreeLevelColor = mix(colorValue, 'ffffff', 6)
@@ -44,6 +46,8 @@ export default {
     },
     options() {
       const { primary, TwoLevelColor, ThreeLevelColor } = this.mixColors
+      const textSecondary = getCssVar('--color-text-secondary')
+      const border = getCssVar('--color-border')
       return {
         grid: {
           left: '2%',
@@ -62,18 +66,18 @@ export default {
             nameLocation: 'center',
             nameGap: 35,
             nameTextStyle: {
-              color: '#8796AD',
+              color: textSecondary,
               fontSize: '16'
             },
             axisLabel: {
-              color: '#8796AD',
+              color: textSecondary,
               fontSize: '14'
             },
             data: this.datesMetrics,
             axisLine: {
               lineStyle: {
                 width: 2,
-                color: '#BBBFC4'
+                color: border
               }
             },
             axisTick: {
@@ -88,11 +92,11 @@ export default {
             nameLocation: 'middle',
             nameGap: 45,
             nameTextStyle: {
-              color: '#8796AD',
+              color: textSecondary,
               fontSize: '16'
             },
             axisLabel: {
-              color: '#8796AD',
+              color: textSecondary,
               fontSize: '14'
             },
             axisTick: {
@@ -103,7 +107,7 @@ export default {
             },
             splitLine: {
               lineStyle: {
-                color: 'rgba(160,160,160,0.3)'
+                color: border
               }
             }
           }

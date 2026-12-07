@@ -1,6 +1,10 @@
 import color from 'css-color-function'
 import formula from './formula.json'
 import defaultThemeConfig from '@/styles/default-theme'
+import { darkThemeConfig, resolveThemeColors } from './palette'
+import { mix } from './mix'
+
+export { mix }
 
 export function generateColors(themeColors) {
   const colors = {}
@@ -45,31 +49,6 @@ export function colorRgbToHex(rgb) {
   return '#' + ((1 << 24) + (Number(r) << 16) + (Number(g) << 8) + Number(b)).toString(16).slice(1)
 }
 
-export function mix(color_1, color_2, weight) {
-  function d2h(d) {
-    return d.toString(16)
-  }
-
-  function h2d(h) {
-    return parseInt(h, 16)
-  }
-
-  weight = typeof weight !== 'undefined' ? weight : 50
-  let color = '#'
-
-  for (let i = 0; i <= 5; i += 2) {
-    const v1 = h2d(color_1.substr(i, 2))
-    const v2 = h2d(color_2.substr(i, 2))
-    let val = d2h(Math.floor(v2 + (v1 - v2) * (weight / 100.0)))
-
-    while (val.length < 2) {
-      val = '0' + val
-    }
-    color += val
-  }
-  return color
-}
-
 export function getCssVar(name, fallback = '') {
   if (typeof window === 'undefined' || typeof document === 'undefined') {
     return fallback
@@ -112,29 +91,51 @@ export function colorToRgba(inputColor, alpha) {
   return fallback
 }
 
-export function setRootColors() {
+export function setRootColors(mode = 'light') {
   // Initialize Element Plus shades too, including button keyboard-focus outlines.
-  changeMenuColor(defaultThemeConfig)
+  changeMenuColor(mode === 'dark' ? darkThemeConfig : defaultThemeConfig, mode)
 }
 
-function syncElementPlusColorVars(elementStyle, colorName, currentColor) {
+function syncElementPlusColorVars(elementStyle, colorName, currentColor, isDark = false) {
   const white = 'ffffff'
   const black = '000000'
+  // Element Plus dark theme mixes light-* towards black and dark-* towards white.
+  const lightBase = isDark ? black : white
+  const darkBase = isDark ? white : black
   const elColorKey = `--el-color-${colorName}`
 
   elementStyle.setProperty(elColorKey, currentColor)
-  elementStyle.setProperty(`${elColorKey}-light-3`, mix(white, currentColor.replace(/#/g, ''), 30))
-  elementStyle.setProperty(`${elColorKey}-light-5`, mix(white, currentColor.replace(/#/g, ''), 50))
-  elementStyle.setProperty(`${elColorKey}-light-7`, mix(white, currentColor.replace(/#/g, ''), 70))
-  elementStyle.setProperty(`${elColorKey}-light-8`, mix(white, currentColor.replace(/#/g, ''), 80))
-  elementStyle.setProperty(`${elColorKey}-light-9`, mix(white, currentColor.replace(/#/g, ''), 90))
-  elementStyle.setProperty(`${elColorKey}-dark-2`, mix(black, currentColor.replace(/#/g, ''), 20))
+  elementStyle.setProperty(
+    `${elColorKey}-light-3`,
+    mix(lightBase, currentColor.replace(/#/g, ''), 30)
+  )
+  elementStyle.setProperty(
+    `${elColorKey}-light-5`,
+    mix(lightBase, currentColor.replace(/#/g, ''), 50)
+  )
+  elementStyle.setProperty(
+    `${elColorKey}-light-7`,
+    mix(lightBase, currentColor.replace(/#/g, ''), 70)
+  )
+  elementStyle.setProperty(
+    `${elColorKey}-light-8`,
+    mix(lightBase, currentColor.replace(/#/g, ''), 80)
+  )
+  elementStyle.setProperty(
+    `${elColorKey}-light-9`,
+    mix(lightBase, currentColor.replace(/#/g, ''), 90)
+  )
+  elementStyle.setProperty(
+    `${elColorKey}-dark-2`,
+    mix(darkBase, currentColor.replace(/#/g, ''), 20)
+  )
 }
 
-export function changeMenuColor(themeColors) {
+export function changeMenuColor(themeColors, mode = 'light') {
   const elementStyle = document.documentElement.style
+  const isDark = mode === 'dark'
   const colors = {
-    ...(Object.keys(themeColors).length > 0 ? themeColors : defaultThemeConfig)
+    ...resolveThemeColors(themeColors, mode)
   }
 
   const white = 'ffffff'
@@ -145,7 +146,11 @@ export function changeMenuColor(themeColors) {
   const menuActiveTextColor = colors['--menu-text-active']
   const hasCompleteMenuState = colors['--menu-hover-bg'] || colors['--menu-active-bg']
   if (!hasCompleteMenuState && menuActiveTextColor) {
-    colors['--menu-hover'] = mix(white, menuActiveTextColor.replace(/#/g, ''), 90)
+    colors['--menu-hover'] = mix(
+      isDark ? black : white,
+      menuActiveTextColor.replace(/#/g, ''),
+      isDark ? 85 : 90
+    )
   }
 
   const lights = [15, 40, 60, 90]
@@ -158,23 +163,23 @@ export function changeMenuColor(themeColors) {
 
     if (/^--color-(primary|success|info|warning|danger)$/.test(key)) {
       const colorName = key.replace('--color-', '')
-      syncElementPlusColorVars(elementStyle, colorName, currentColor)
+      syncElementPlusColorVars(elementStyle, colorName, currentColor, isDark)
     }
 
     if (colorsGenMore.includes(key)) {
       for (const [i, light] of lights.entries()) {
-        const color = mix(white, currentColor.replace(/#/g, ''), light)
+        const color = mix(isDark ? black : white, currentColor.replace(/#/g, ''), light)
         elementStyle.setProperty(key + '-light' + '-' + i, color)
       }
       for (const [i, dark] of darken.entries()) {
-        const color = mix(black, currentColor.replace(/#/g, ''), dark)
+        const color = mix(isDark ? white : black, currentColor.replace(/#/g, ''), dark)
         elementStyle.setProperty(key + '-dark' + '-' + i, color)
       }
     }
 
     if (key.includes('--color')) {
-      const lightColor = mix(white, currentColor.replace(/#/g, ''), 70)
-      const darkColor = mix(black, currentColor.replace(/#/g, ''), 70)
+      const lightColor = mix(isDark ? black : white, currentColor.replace(/#/g, ''), 70)
+      const darkColor = mix(isDark ? white : black, currentColor.replace(/#/g, ''), 70)
       elementStyle.setProperty(key + '-light', lightColor)
       elementStyle.setProperty(key + '-dark', darkColor)
     }

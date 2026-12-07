@@ -34,6 +34,7 @@ html {
   height: 100%;
   box-sizing: border-box;
   background-color: var(--page-background-color, #fff);
+  color-scheme: light dark;
 }
 
 #app {
@@ -86,7 +87,7 @@ div:focus:not(:focus-visible) {
   box-sizing: border-box;
   border: 1px solid var(--panel-border-color, var(--el-border-color));
   border-radius: var(--el-card-border-radius, 4px);
-  background-color: var(--page-background-color, #fff);
+  background-color: var(--panel-background-color, #fff);
 }
 
 .small,
@@ -767,7 +768,7 @@ li.rmenu i.fa {
 }
 
 .el-table__header thead > tr > th {
-  background-color: white;
+  background-color: var(--el-table-header-bg-color, var(--page-content-background-color, #fff));
   font-weight: 600;
 }
 

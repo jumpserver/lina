@@ -326,7 +326,7 @@ export default {
     color: var(--color-text-primary) !important;
     border: 1px solid var(--color-border);
     border-radius: 4px;
-    background-color: #fff;
+    background-color: var(--panel-background-color, #fff);
 
     &:hover {
       color: var(--color-text-primary) !important;
@@ -374,7 +374,7 @@ export default {
       min-width: 0;
       min-height: 0;
       flex-direction: column;
-      background-color: #fff;
+      background-color: var(--panel-background-color, #fff);
     }
 
     &__keys {

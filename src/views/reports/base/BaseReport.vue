@@ -568,20 +568,20 @@ export default {
 
 .title {
   min-height: 40px;
-  background-color: white;
+  background-color: var(--panel-background-color, #fff);
   display: inline-flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
   font-size: 15px;
   font-weight: 500;
-  color: #333;
+  color: var(--color-text-primary, #333);
   padding: 6px 16px;
   border-radius: 4px;
 
   .datetime {
     font-size: 12px;
-    color: #999;
+    color: var(--color-text-secondary, #999);
   }
 }
 
@@ -613,9 +613,9 @@ export default {
 
 .description {
   font-size: 14px;
-  color: #333;
+  color: var(--color-text-primary, #333);
   padding: 16px;
-  background-color: white;
+  background-color: var(--panel-background-color, #fff);
 }
 
 .export-btn {
@@ -670,14 +670,14 @@ export default {
     float: right;
 
     .export-btn.el-button--text {
-      color: #333;
+      color: var(--color-text-primary, #333);
       border: none;
       font-weight: 500;
       font-size: 13px;
       margin-left: 16px;
 
       &:hover {
-        background: rgba(0, 0, 0, 0.1);
+        background: var(--el-fill-color-light, rgba(0, 0, 0, 0.1));
       }
     }
   }
@@ -716,7 +716,7 @@ export default {
   }
 
   .title-bar {
-    background-color: white;
+    background-color: var(--panel-background-color, #fff);
     width: 100%;
   }
 }
@@ -809,7 +809,7 @@ export default {
   }
 
   :deep(.chart-container) {
-    background-color: var(--page-background-color, #fff);
+    background-color: var(--panel-background-color, #fff);
     border-radius: 4px;
     padding: 16px;
     border: 1px solid var(--panel-border-color, var(--el-border-color));
@@ -833,7 +833,7 @@ export default {
   :deep(.chart-container-title-text) {
     font-size: 14px;
     font-weight: 500;
-    color: #333;
+    color: var(--color-text-primary, #333);
     margin-bottom: 8px;
   }
 

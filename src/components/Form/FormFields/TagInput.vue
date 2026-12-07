@@ -262,15 +262,15 @@ export default {
   // 边框由当前容器承担，输入文字的水平留白统一交由内部 wrapper（11px）处理。
   padding: 0;
   box-sizing: border-box;
-  border: 1px solid #dcdee2;
+  border: 1px solid var(--el-border-color, #dcdee2);
   border-radius: 1px;
-  background-color: #fff;
+  background-color: var(--el-input-bg-color, var(--panel-background-color, #fff));
   cursor: text;
   line-height: 1.4;
   overflow: hidden;
 
   &:hover {
-    border-color: #c0c4cc;
+    border-color: var(--el-border-color-hover, #c0c4cc);
   }
 
   .filter-field__content {

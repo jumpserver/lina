@@ -96,7 +96,7 @@ export default {
     box-sizing: border-box;
     border: 1px solid var(--el-border-color);
     border-radius: 0;
-    background-color: #fff;
+    background-color: var(--el-input-bg-color, var(--panel-background-color, #fff));
     overflow: hidden;
 
     &:hover {

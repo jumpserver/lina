@@ -3,6 +3,7 @@
     <echarts
       v-if="ready"
       v-bind="chartAttrs"
+      :theme="chartTheme"
       :option="iOptions"
       autoresize
       @finished="onFinished"
@@ -12,6 +13,8 @@
 
 <script>
 import 'echarts'
+import { mapGetters } from 'vuex'
+import { ECHARTS_DARK_THEME, ECHARTS_LIGHT_THEME } from '@/utils/theme/echarts'
 
 export default {
   components: {},
@@ -31,10 +34,15 @@ export default {
     }
   },
   computed: {
+    ...mapGetters(['resolvedTheme']),
+    chartTheme() {
+      return this.resolvedTheme === 'dark' ? ECHARTS_DARK_THEME : ECHARTS_LIGHT_THEME
+    },
     chartAttrs() {
       const attrs = { ...this.$attrs }
       delete attrs.class
       delete attrs.style
+      delete attrs.theme
       return attrs
     },
     rootClass() {

@@ -50,6 +50,9 @@
       <li class="header-item active-menu">
         <Help />
       </li>
+      <li class="header-item header-icon">
+        <ThemeMode />
+      </li>
       <li v-if="!isMobile" class="header-item language">
         <Language />
       </li>
@@ -73,6 +76,7 @@ import SystemSetting from './SystemSetting'
 import Logo from '../NavLeft/Logo'
 import Language from './Language'
 import Search from './Search'
+import ThemeMode from './ThemeMode'
 
 export default {
   components: {
@@ -86,7 +90,8 @@ export default {
     SystemSetting,
     Logo,
     Language,
-    Search
+    Search,
+    ThemeMode
   },
   data() {
     return {

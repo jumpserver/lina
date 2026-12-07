@@ -114,7 +114,7 @@ export default {
 }
 
 .box {
-  background: #fff;
+  background: var(--panel-background-color, #fff);
   padding: 30px;
 
   .head {

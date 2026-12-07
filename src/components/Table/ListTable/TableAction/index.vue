@@ -1104,7 +1104,7 @@ export default {
   padding: 8px 10px;
   border: 1px solid var(--panel-border-color, var(--el-border-color));
   border-radius: var(--list-corner-radius, 4px);
-  background-color: #fff;
+  background-color: var(--panel-background-color, #fff);
 
   &__active,
   &__saved {
@@ -1278,7 +1278,7 @@ export default {
     min-height: 24px;
     padding-top: 0;
     padding-bottom: 0;
-    background-color: #fff;
+    background-color: var(--panel-background-color, #fff);
     box-shadow: 0 0 0 1px var(--el-border-color) inset !important;
   }
 }
@@ -1339,7 +1339,7 @@ export default {
       font-size: 12px;
       white-space: nowrap;
       border-bottom: 1px solid var(--el-border-color-lighter);
-      background-color: #fff;
+      background-color: var(--panel-background-color, #fff);
     }
 
     &__item {

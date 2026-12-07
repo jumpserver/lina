@@ -799,7 +799,7 @@ export default {
     padding: 0;
     border: 1px solid var(--color-border);
     border-radius: 4px;
-    background: #fff;
+    background: var(--panel-background-color, #fff);
     color: var(--color-text-primary) !important;
 
     &:hover,

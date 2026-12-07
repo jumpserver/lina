@@ -10,6 +10,8 @@ import 'echarts/lib/component/legend'
 
 import Decimal from 'decimal.js'
 import Echart from '@/components/Dashboard/Echart.vue'
+import { colorToRgba, getCssVar } from '@/utils/theme/color'
+import { mapGetters } from 'vuex'
 
 export default {
   components: { Echart },
@@ -20,7 +22,13 @@ export default {
     }
   },
   computed: {
+    ...mapGetters(['resolvedTheme']),
     options() {
+      // Depend on the mode so switching themes rebuilds the chart palette.
+      this.resolvedTheme
+      const primary = getCssVar('--color-primary')
+      const textPrimary = getCssVar('--color-text-primary')
+      const textSecondary = getCssVar('--color-text-secondary')
       const { total = 0, active = 0, title, color, colors } = this.config
       const activeDecimal = new Decimal(active)
       const totalDecimal = new Decimal(total)
@@ -44,7 +52,7 @@ export default {
           {
             text: formatTitle(this.config.chartTitle),
             textStyle: {
-              color: '#646A73',
+              color: textSecondary,
               fontSize: 12,
               lineHeight: 16,
               rich: {
@@ -65,19 +73,19 @@ export default {
             text: active,
             textStyle: {
               fontSize: 24,
-              color: '#1F2329'
+              color: textPrimary
             },
             subtext: this.$t('Proportion') + ' ' + percentage + '%',
             subtextStyle: {
               fontSize: 12,
-              color: '#646A73'
+              color: textSecondary
             }
           }
         ],
         legend: {
           show: false
         },
-        color: colors || [color, 'rgba(43, 147, 124, 0.05)'],
+        color: colors || [color || primary, colorToRgba(primary, 0.12)],
         tooltip: {
           trigger: 'item',
           formatter: '{a} <br/>{b}: {d}%'

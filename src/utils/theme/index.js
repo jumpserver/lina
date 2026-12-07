@@ -1,6 +1,8 @@
-import { changeMenuColor, generateColors, mix, setRootColors } from './color'
+import { changeMenuColor, generateColors, mix } from './color'
+import { resolveThemeColors } from './palette'
 
-export function changeElementColor(themeColors) {
+export function changeElementColor(themeColors, mode = 'light') {
+  const isDark = mode === 'dark'
   let colorsCssText = ''
   let cssText = ''
   const colors = generateColors(themeColors)
@@ -14,9 +16,13 @@ export function changeElementColor(themeColors) {
     if (['primary', 'success', 'info', 'warning', 'danger'].includes(key)) {
       // Disabled filled buttons should use a clearly lightened theme color.
       // 35% white leaves too much of the base color and looks almost enabled.
-      const disabledColor = mix('ffffff', value.replace(/#/g, ''), 50)
-      const darken = mix('000000', value.replace(/#/g, ''), 10)
-      const tooLightColor = mix('ffffff', value.replace(/#/g, ''), 90)
+      const disabledColor = mix(isDark ? '000000' : 'ffffff', value.replace(/#/g, ''), 50)
+      const hoverColor = mix(isDark ? 'ffffff' : '000000', value.replace(/#/g, ''), 10)
+      const tooLightColor = mix(
+        isDark ? '000000' : 'ffffff',
+        value.replace(/#/g, ''),
+        isDark ? 80 : 90
+      )
       // Plain and transparent variants manage their own foreground/background states.
       const filledButton = `.el-button--${key}:not(.is-plain):not(.is-text):not(.is-link):not(.is-dashed)`
       colorsCssText =
@@ -28,7 +34,7 @@ export function changeElementColor(themeColors) {
         ${filledButton}:not(.is-disabled):focus,
         ${filledButton}:not(.is-disabled):active,
         ${filledButton}:not(.is-disabled):hover {
-          background-color: ${darken}!important;
+          background-color: ${hoverColor}!important;
           border-color: var(--color-border)!important;
         }
         .el-button--${key}.is-disabled:not(.is-plain):not(.is-text):not(.is-link):not(.is-dashed),
@@ -42,7 +48,7 @@ export function changeElementColor(themeColors) {
           color: ${value}!important;
         }
         .el-link.el-link--${key}:hover {
-          color: ${darken}!important;
+          color: ${hoverColor}!important;
         }
         .el-link.el-link--${key}.is-underline:hover:after,
         .el-link.el-link--${key}:after {
@@ -68,11 +74,11 @@ export function changeElementColor(themeColors) {
   styleTag.innerText = cssText + colorsCssText
 }
 
-export function changeThemeColors(themeColors) {
+export function changeThemeColors(themeColors, mode = 'light') {
   // 主题色现在完全由 CSS 变量驱动（setRootColors / changeMenuColor 同步 --color-* 与
   // --el-color-*），不再拉取并注入 Element UI 时代的 element-extra.css——那份样式里的
   // `.el-input__inner { border }` 正是 Element Plus 下输入框「border 套 border」的根源。
-  setRootColors()
-  changeMenuColor(themeColors)
-  changeElementColor(themeColors)
+  const resolved = resolveThemeColors(themeColors, mode)
+  changeMenuColor(resolved, mode)
+  changeElementColor(resolved, mode)
 }

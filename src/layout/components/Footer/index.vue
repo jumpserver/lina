@@ -45,8 +45,8 @@ export default {
   right: 0;
   z-index: 1000;
   padding: 0 24px;
-  background: white;
-  border-top: 1px solid #e7eaec;
+  background: var(--panel-background-color);
+  border-top: 1px solid var(--color-border);
   transition: margin-left 0.3s;
   height: 48px;
   line-height: 48px;

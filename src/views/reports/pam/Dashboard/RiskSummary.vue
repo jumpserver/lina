@@ -11,8 +11,11 @@
 
 <script>
 import * as echarts from 'echarts'
+import { mapGetters } from 'vuex'
 import Title from '@/components/Dashboard/Title.vue'
 import { colorRgbToHex, getCssVar, mix } from '@/utils/theme/color'
+import { getReportChartTheme } from '@/views/reports/const'
+import { ECHARTS_DARK_THEME, ECHARTS_LIGHT_THEME } from '@/utils/theme/echarts'
 
 export default {
   components: { Title },
@@ -45,7 +48,9 @@ export default {
     }
   },
   computed: {
+    ...mapGetters(['resolvedTheme']),
     chartOption() {
+      const { textPrimary, textSecondary, border } = getReportChartTheme()
       const data = [
         {
           description: 'long_time_no_login',
@@ -138,11 +143,11 @@ export default {
           splitLine: {
             show: true,
             lineStyle: {
-              color: '#E5E6EB'
+              color: border
             }
           },
           axisLabel: {
-            color: '#646A73',
+            color: textSecondary,
             fontSize: 12
           }
         },
@@ -152,7 +157,7 @@ export default {
           axisLine: { show: false },
           axisTick: { show: false },
           axisLabel: {
-            color: '#646A73',
+            color: textSecondary,
             fontSize: 12,
             margin: 20,
             width: 90,
@@ -181,7 +186,7 @@ export default {
               valueAnimation: true,
               formatter: '{c}',
               fontSize: 12,
-              color: '#1F2329',
+              color: textPrimary,
               distance: 10
             },
             itemStyle: {
@@ -199,6 +204,13 @@ export default {
     }
   },
   watch: {
+    resolvedTheme() {
+      if (!this.chart) {
+        return
+      }
+      this.chart.dispose()
+      this.initChart()
+    },
     counter: {
       handler() {
         this.updateChart()
@@ -240,10 +252,11 @@ export default {
     getPrimaryPalette(length, primaryColor = this.getPrimaryColor()) {
       const baseHex = primaryColor.replace('#', '')
       const toneSteps = [-16, -10, -4, 0, 8, 16, 24]
+      const lightBase = this.resolvedTheme === 'dark' ? '000000' : 'ffffff'
 
       return Array.from({ length }, (_, index) => {
         const tone = toneSteps[index % toneSteps.length]
-        return tone < 0 ? mix('000000', baseHex, Math.abs(tone)) : mix('ffffff', baseHex, tone)
+        return tone < 0 ? mix('000000', baseHex, Math.abs(tone)) : mix(lightBase, baseHex, tone)
       })
     },
     async getResourcesCount() {
@@ -264,7 +277,10 @@ export default {
       })
     },
     initChart() {
-      this.chart = echarts.init(this.$refs.chartRef)
+      this.chart = echarts.init(
+        this.$refs.chartRef,
+        this.resolvedTheme === 'dark' ? ECHARTS_DARK_THEME : ECHARTS_LIGHT_THEME
+      )
       this.chart.setOption(this.chartOption)
 
       if (this.$hasPerm('accounts.view_accountrisk')) {
@@ -302,7 +318,7 @@ export default {
   width: 100%;
   height: 100%;
   padding: 1.25rem;
-  background-color: #fff;
+  background-color: var(--panel-background-color, #fff);
   overflow: hidden;
 
   .metrics-section {
@@ -317,7 +333,7 @@ export default {
 
       :deep(.summary-header) {
         .title {
-          color: #646a73;
+          color: var(--color-text-secondary, #646a73);
           font-size: 0.9rem;
           font-weight: 400;
           line-height: 1.4rem;

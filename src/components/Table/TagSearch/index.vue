@@ -1595,9 +1595,8 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-$borderColor-neutral-muted: #afb8c133;
-$bgColor-muted: #f6f8fa;
-$origin-white-color: #ffffff;
+$borderColor-neutral-muted: var(--el-border-color-lighter);
+$bgColor-muted: var(--el-fill-color-light);
 
 .filter-field {
   position: relative;
@@ -1609,7 +1608,7 @@ $origin-white-color: #ffffff;
   min-width: 0;
   min-height: 28px;
   overflow: hidden;
-  background-color: $origin-white-color;
+  background-color: var(--panel-background-color, #fff);
 
   .filter-selector {
     position: relative;

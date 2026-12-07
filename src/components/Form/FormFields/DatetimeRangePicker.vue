@@ -118,9 +118,9 @@ html:lang(pt-br) {
 
 .datepicker {
   margin-left: 10px;
-  border: 1px solid #dcdee2;
+  border: 1px solid var(--el-border-color, #dcdee2);
   border-radius: 2px;
-  background-color: #fff;
+  background-color: var(--el-input-bg-color, var(--panel-background-color, #fff));
 
   :deep(.el-range-separator),
   :deep(.el-range__icon),

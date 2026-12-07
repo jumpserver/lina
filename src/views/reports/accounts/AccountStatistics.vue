@@ -135,7 +135,7 @@ import BaseReport from '../base/BaseReport.vue'
 import SummaryCountCard from '@/components/Dashboard/SummaryCountCard.vue'
 import * as echarts from 'echarts'
 import Echart from '@/components/Dashboard/Echart.vue'
-import { getDistributionOptions, mixColors } from '@/views/reports/const'
+import { getDistributionOptions, getReportChartTheme, mixColors } from '@/views/reports/const'
 import RankTable from '@/views/reports/users/components/RankTable.vue'
 import reportPageMixin from '@/views/reports/base/reportPageMixin'
 import ReportToolbar from '@/views/reports/base/ReportToolbar.vue'
@@ -286,6 +286,7 @@ export default {
     },
     ChangeSecretOptions() {
       const { primary, TwoLevelColor, ThreeLevelColor, shadowColor } = mixColors()
+      const { textSecondary, border } = getReportChartTheme()
       return {
         title: {
           show: false
@@ -321,12 +322,12 @@ export default {
             boundaryGap: false,
             axisLine: {
               lineStyle: {
-                color: '#8F959E'
+                color: textSecondary
               }
             },
             axisLabel: {
               textStyle: {
-                color: '#8F959E'
+                color: textSecondary
               }
             },
             axisTick: {
@@ -342,12 +343,12 @@ export default {
             axisLine: {
               show: false,
               lineStyle: {
-                color: '#fff'
+                color: border
               }
             },
             axisLabel: {
               textStyle: {
-                color: '#8F959E'
+                color: textSecondary
               }
             },
             axisTick: {
@@ -356,7 +357,7 @@ export default {
             splitLine: {
               show: true,
               lineStyle: {
-                color: '#EFF0F1'
+                color: border
               }
             }
           }

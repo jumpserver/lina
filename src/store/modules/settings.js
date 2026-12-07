@@ -3,8 +3,18 @@ import { getPublicSettings } from '@/api/settings'
 import request from '@/utils/request'
 import { changeMenuColor } from '@/utils/theme/color'
 import { changeElementColor, changeThemeColors } from '@/utils/theme/index'
+import {
+  applyThemeMode,
+  getStoredThemeMode,
+  normalizeThemeMode,
+  setStoredThemeMode,
+  watchStoredThemeMode,
+  watchSystemTheme
+} from '@/utils/theme/mode'
 
 const { fixedHeader, sidebarLogo, tagsView } = defaultSettings
+
+let themeWatchersReady = false
 
 const state = {
   fixedHeader,
@@ -14,6 +24,8 @@ const state = {
   hasValidLicense: false,
   authMethods: {},
   themeColors: JSON.parse(localStorage.getItem('themeColors')) || {},
+  themeMode: getStoredThemeMode(),
+  resolvedTheme: 'light',
   vendor: ''
 }
 
@@ -46,6 +58,10 @@ const mutations = {
   },
   SET_VENDOR: (state, value) => {
     state.vendor = value
+  },
+  SET_THEME_MODE: (state, { mode, resolved }) => {
+    state.themeMode = mode
+    state.resolvedTheme = resolved
   }
 }
 
@@ -78,7 +94,7 @@ const actions = {
           const vendor = data?.INTERFACE?.vendor || ''
           commit('SET_PUBLIC_SETTINGS', data)
           commit('SET_VENDOR', vendor)
-          changeThemeColors(themeColors)
+          changeThemeColors(themeColors, state.resolvedTheme)
           resolve(response)
         })
         .catch((error) => {
@@ -91,10 +107,42 @@ const actions = {
         })
     })
   },
-  changeThemeStyle({ commit }, themeColors) {
-    changeMenuColor(themeColors)
-    changeElementColor(themeColors)
+  changeThemeStyle({ commit, state }, themeColors) {
+    const mode = state.resolvedTheme
+    changeMenuColor(themeColors, mode)
+    changeElementColor(themeColors, mode)
     commit('setTheme', themeColors)
+  },
+  initThemeMode({ dispatch, state }) {
+    dispatch('reapplyThemeMode')
+
+    if (themeWatchersReady) {
+      return
+    }
+    themeWatchersReady = true
+
+    watchSystemTheme(() => {
+      if (state.themeMode === 'auto') {
+        dispatch('reapplyThemeMode')
+      }
+    })
+    watchStoredThemeMode((mode) => {
+      if (mode) {
+        dispatch('setThemeMode', mode)
+      }
+    })
+  },
+  reapplyThemeMode({ commit, state }) {
+    const resolved = applyThemeMode(state.themeMode)
+    commit('SET_THEME_MODE', { mode: state.themeMode, resolved })
+    changeThemeColors(state.themeColors, resolved)
+  },
+  setThemeMode({ commit, state }, mode) {
+    const normalized = normalizeThemeMode(mode) || 'auto'
+    setStoredThemeMode(normalized)
+    const resolved = applyThemeMode(normalized)
+    commit('SET_THEME_MODE', { mode: normalized, resolved })
+    changeThemeColors(state.themeColors, resolved)
   },
   updateAuthItemStatus({ commit }, payload) {
     const [key, value] = payload
