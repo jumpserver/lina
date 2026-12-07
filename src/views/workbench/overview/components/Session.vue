@@ -4,6 +4,7 @@
 
 <script lang="jsx">
 import { getPreference } from '@/api/settings'
+import DisplayFormatter from '@/components/Table/TableFormatters/DisplayFormatter.vue'
 import { addBasePath, openNewWindow } from '@/utils/common/index'
 import HomeCard from './HomeCard.vue'
 export default {
@@ -46,7 +47,8 @@ export default {
             label: this.$t('Asset')
           },
           account: {
-            minWidth: 100
+            minWidth: 100,
+            formatter: DisplayFormatter
           },
           command_amount: {
             align: 'center',
