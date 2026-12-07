@@ -1,0 +1,32 @@
+name: x18n Check
+
+permissions:
+  contents: read
+
+on:
+  pull_request:
+  push:
+    branches:
+      - dev
+
+jobs:
+  check:
+    name: Run x18n check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Install dependencies
+        run: yarn install --immutable --mode=skip-build
+
+      - name: Run x18n check
+        run: yarn i18n:check
