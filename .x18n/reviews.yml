@@ -1495,17 +1495,31 @@ sources:
     vi: 16b5d516a15bce
     zh: 16b5d516a15bce
     zh_hant: 16b5d516a15bce
+  ChangeSecretMatchExact:
+    pt_br: 1089cd2d029ec8
+  ChangeSecretMatchExclude:
+    pt_br: 64a813777c0d0
   ChangeSecretMatchHint:
+    pt_br: aa8ec2889b42c
     zh: aa8ec2889b42c
+  ChangeSecretMatchInclude:
+    pt_br: b0d8e9d746120
   ChangeSecretMatchLimited:
+    pt_br: 1327a329c92054
     zh: 1327a329c92054
   ChangeSecretMatchMode:
+    pt_br: 1586c567519e8e
     zh: 1586c567519e8e
+  ChangeSecretMatchPreview:
+    pt_br: 716c76ad5da92
   ChangeSecretMatchStar:
+    pt_br: 97b0a5268626d
     zh: 97b0a5268626d
   ChangeSecretMatchSummary:
+    pt_br: 13ed8ad4faa6e8
     zh: 13ed8ad4faa6e8
   ChangeSecretMatchWarning:
+    pt_br: 180b2f421d46b2
     zh: 180b2f421d46b2
   ChangeSecretReport:
     es: 97e05e960b4ec
@@ -4780,6 +4794,24 @@ sources:
   PingParams:
     pt_br: 1a837de335623c
     vi: 1a837de335623c
+  PlatformIcon:
+    pt_br: 19ade1ea65c764
+  PlatformIconBuiltin:
+    pt_br: 103bec556f5bab
+  PlatformIconChange:
+    pt_br: 18ea75b19a7134
+  PlatformIconCustom:
+    pt_br: 1f09574ece10cb
+  PlatformIconDefault:
+    pt_br: 1394164aa92adf
+  PlatformIconHelp:
+    pt_br: 17c64d542e0f19
+  PlatformIconReset:
+    pt_br: 549055a2e3ea6
+  PlatformIconUpload:
+    pt_br: 15e65464f548e7
+  PlatformIconUploadHelp:
+    pt_br: ed36f6a550ed0
   PlatformPackage:
     pt_br: 1969c138ae4b65
     vi: 1969c138ae4b65
@@ -5063,6 +5095,7 @@ sources:
     zh: db3a80f9d4a0b
     zh_hant: db3a80f9d4a0b
   PushMatchExisting:
+    pt_br: f6e34f22d89d
     zh: f6e34f22d89d
   PythonSDK:
     fr: 60ee655a2cbc
@@ -5139,6 +5172,7 @@ sources:
     pt_br: 22ee23fd4dbdb
     vi: 22ee23fd4dbdb
   ReportExportExcelTip:
+    pt_br: 114ebba6b9eaab
     zh: 114ebba6b9eaab
   RequestTickets:
     pt_br: 806fdb433c661
@@ -8527,6 +8561,12 @@ sources:
     fr: 166f05feabfa2
     pt_br: 166f05feabfa2
     vi: 166f05feabfa2
+  WFArchive:
+    pt_br: 1dc2588a0e7ce5
+  WFArchiveConfirm:
+    pt_br: 875a90ff58be8
+  WFArchived:
+    pt_br: 15f174d7f4f524
   WFAssetLoginRule:
     fr: c8a192f3b41e
     pt_br: c8a192f3b41e
@@ -8713,6 +8753,8 @@ sources:
     fr: 72e8f28bae6b6
     pt_br: 72e8f28bae6b6
     vi: 72e8f28bae6b6
+  WFHistoryPreserved:
+    pt_br: 81fadbe4c8133
   WFHowToHandle:
     fr: 1e9d8e2403a9b
     pt_br: 1e9d8e2403a9b
