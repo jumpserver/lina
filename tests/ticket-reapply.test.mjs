@@ -290,7 +290,9 @@ test('changing a node refreshes availability before revalidating the asset error
   const { vm } = vmFor(prefill())
   const checks = []
   vm.availabilityParams = { selection: { apply_assets: 'asset-a' } }
+  vm.availabilityRequest = 0
   vm.loadResourceAvailability = async (type, org, selection) => {
+    ++vm.availabilityRequest
     vm.availabilityParams.selection = selection
     vm.resourceAvailability = { description_allowed: false }
   }
@@ -454,4 +456,80 @@ test('detail page forwards custom header actions only after a successful load, p
     assert.equal(html.includes('Reapply'), expected === 'Reapply')
     assert.equal(html.includes('Default actions'), expected === 'Default actions')
   }
+})
+
+function scopeVm(available, hasSvnc = true) {
+  const { vm } = vmFor(prefill())
+  for (const name of ['directRequest', 'svncOnly', 'showProtocolScope', 'protocolOptions']) {
+    Object.defineProperty(vm, name, { get: () => component.computed[name].call(vm) })
+  }
+  vm.$route.query = {}
+  vm.resourceAvailability = { available_protocols: available, has_svnc_asset: hasSvnc }
+  vm.validateAvailability = () => {}
+  return vm
+}
+
+test('mixed asset requires an explicit choice, ordinary assets keep their existing application', () => {
+  const vm = scopeVm(['ssh', 'svnc'])
+  const form = { ...vm.initial }
+  assert.equal(vm.showProtocolScope, true)
+  assert.deepEqual(
+    vm.protocolOptions.map((p) => p.label),
+    ['TicketSSHTerminal', 'TicketJumpVNCDesktop', 'TicketAllProtocols']
+  )
+  assert.throws(() => vm.cleanFormValue({ ...form }), /TicketSelectConnectionMethod/)
+  assert.deepEqual(vm.cleanFormValue({ ...form, apply_protocols: ['svnc'] }).apply_protocols, [
+    'svnc'
+  ])
+  assert.deepEqual(
+    vm.cleanFormValue({ ...form, apply_protocols: ['ssh', 'svnc'] }).apply_protocols,
+    ['ssh', 'svnc']
+  )
+  assert.throws(
+    () => vm.cleanFormValue({ ...form, apply_protocols: ['rdp'] }),
+    /TicketSelectConnectionMethod/
+  )
+  assert.deepEqual(vm.cleanFormValue({ ...form, apply_protocols: ['all'] }).apply_protocols, [
+    'all'
+  ])
+  const ordinary = scopeVm(['ssh'], false)
+  assert.ok(!ordinary.showProtocolScope)
+  assert.equal(Object.hasOwn(ordinary.cleanFormValue({ ...form }), 'apply_protocols'), false)
+  const onlySvnc = scopeVm(['svnc'])
+  assert.deepEqual(onlySvnc.cleanFormValue({ ...form }).apply_protocols, ['svnc'])
+})
+
+test('JumpVNC origin is pinned to the exact asset and protocol and refuses unavailable requests', async () => {
+  const vm = scopeVm(['ssh', 'svnc'])
+  vm.$route.query = { asset: 'asset-a', protocol: 'svnc', oid: 'org-a' }
+  vm.$axios.get = async (url, { params }) => {
+    if (url.includes('/suggestions/')) {
+      assert.deepEqual(params, { oid: 'org-a', id: 'asset-a' })
+      return { results: [{ id: 'asset-a', name: 'Host', address: '192.0.2.1' }] }
+    }
+    return []
+  }
+  await vm.initialize()
+  assert.equal(vm.loadError, false)
+  assert.deepEqual(vm.initial.apply_assets, ['asset-a'])
+  assert.deepEqual(vm.initial.apply_protocols, ['svnc'])
+  assert.equal(vm.fieldsMeta.apply_assets.el.disabled, true)
+  assert.deepEqual(vm.cleanFormValue({ ...vm.initial, apply_protocols: ['all'] }).apply_protocols, [
+    'svnc'
+  ])
+  vm.resourceAvailability.available_protocols = ['ssh']
+  await vm.initialize()
+  assert.equal(vm.loadError, true)
+})
+
+test('reapplying for SSH after the asset switched to SVNC requires a new explicit choice', () => {
+  const vm = scopeVm(['svnc'])
+  vm.sourceTicket = { id: 'original' }
+  vm.initial.apply_protocols = ['ssh']
+  assert.equal(vm.svncOnly, false)
+  assert.throws(() => vm.cleanFormValue({ ...vm.initial }), /TicketSelectConnectionMethod/)
+  assert.deepEqual(
+    vm.cleanFormValue({ ...vm.initial, apply_protocols: ['svnc'] }).apply_protocols,
+    ['svnc']
+  )
 })

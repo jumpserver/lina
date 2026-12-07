@@ -1,7 +1,7 @@
 <template>
   <div>
     <el-alert v-if="loadError" type="error" :closable="false" show-icon class="reapply-notice">
-      {{ $t('TicketReapplyLoadFailed') }}
+      {{ $t(directRequest ? 'TicketJumpVNCRequestUnavailable' : 'TicketReapplyLoadFailed') }}
       <el-button link type="primary" @click="initialize">{{ $t('Retry') }}</el-button>
     </el-alert>
     <GenericCreateUpdatePage
@@ -11,7 +11,7 @@
       :create-success-next-route="createSuccessNextRoute"
       :perform-submit="performSubmit"
       :can-submit="workflowReady"
-      :has-save-continue="sourceTicket || !workflowReady ? false : null"
+      :has-save-continue="sourceTicket || directRequest || !workflowReady ? false : null"
     >
       <template #form-header>
         <el-alert
@@ -103,6 +103,7 @@ export default {
         apply_expire_soon_notice_switch: false,
         apply_expire_soon_notice_minutes: null,
         apply_assets: [],
+        apply_protocols: [],
         resource_description: '',
         apply_users: store.getters.currentUser.id,
         org_id: '',
@@ -117,6 +118,7 @@ export default {
             'apply_users',
             'apply_nodes',
             'apply_assets',
+            'apply_protocols',
             'apply_accounts',
             'resource_description',
             'apply_actions'
@@ -188,7 +190,10 @@ export default {
         apply_nodes: {
           label: this.$t('Node'),
           component: Select2,
-          on: { change: ([value]) => this.resourceSelectionChanged('apply_nodes', value) },
+          on: {
+            change: ([value], updateForm) =>
+              this.resourceSelectionChanged('apply_nodes', value, updateForm)
+          },
           el: {
             value: [],
             ajax: {
@@ -220,13 +225,48 @@ export default {
               }
             }
           ],
-          on: { change: ([value]) => this.resourceSelectionChanged('apply_assets', value) },
+          on: {
+            change: ([value], updateForm) =>
+              this.resourceSelectionChanged('apply_assets', value, updateForm)
+          },
           el: {
             value: [],
             ajax: {
               url: '',
               transformOption: (item) => {
                 return { label: item.name + '(' + item.address + ')', value: item.id }
+              }
+            }
+          }
+        },
+        apply_protocols: {
+          label: this.$t('ConnectMethod'),
+          required: () => this.showProtocolScope && !this.directRequest && !this.svncOnly,
+          component: Select2,
+          hidden: (form, field) => {
+            field.el.options = this.protocolOptions
+            field.el.disabled = !!this.directRequest || this.svncOnly
+            return !this.showProtocolScope
+          },
+          el: { options: [], placeholder: this.$t('TicketSelectConnectionMethod') },
+          rules: [
+            {
+              trigger: 'change',
+              validator: (_rule, value, done) =>
+                done(
+                  this.showProtocolScope && !this.svncOnly && !value?.length
+                    ? new Error(this.$t('FieldRequiredError'))
+                    : undefined
+                )
+            }
+          ],
+          on: {
+            change: ([values], updateForm) => {
+              if (values?.includes('all') && values.length > 1) {
+                updateForm({
+                  apply_protocols:
+                    values.at(-1) === 'all' ? ['all'] : values.filter((p) => p !== 'all')
+                })
               }
             }
           }
@@ -318,6 +358,7 @@ export default {
                 attachments: [],
                 apply_nodes: [],
                 apply_assets: [],
+                apply_protocols: [],
                 apply_accounts: [],
                 apply_users: store.getters.currentUser.id
               })
@@ -357,6 +398,16 @@ export default {
       },
       cleanFormValue: (value) => {
         this.validateAvailability()
+        if (this.showProtocolScope) {
+          const scope = this.directRequest || this.svncOnly ? ['svnc'] : value.apply_protocols
+          const available = this.resourceAvailability?.available_protocols || []
+          if (!scope?.length || scope.some((p) => p !== 'all' && !available.includes(p))) {
+            throw new Error(this.$t('TicketSelectConnectionMethod'))
+          }
+          value.apply_protocols = scope
+        } else {
+          delete value.apply_protocols
+        }
         if (!this.resourceAvailability?.description_allowed) delete value.resource_description
         value.apply_actions = (value.apply_actions || []).map((item) =>
           item === this.$t('All') ? 'all' : item
@@ -382,6 +433,34 @@ export default {
     }
   },
   computed: {
+    directRequest() {
+      return this.$route.query.protocol === 'svnc'
+    },
+    svncOnly() {
+      const protocols = this.resourceAvailability?.available_protocols
+      return !this.sourceTicket && protocols?.length === 1 && protocols[0] === 'svnc'
+    },
+    showProtocolScope() {
+      return (
+        this.directRequest ||
+        this.resourceAvailability?.has_svnc_asset ||
+        (this.sourceTicket && this.initial.apply_protocols?.some((p) => p !== 'all'))
+      )
+    },
+    protocolOptions() {
+      const protocols = this.resourceAvailability?.available_protocols || []
+      const choices = this.directRequest || this.svncOnly ? ['svnc'] : [...protocols, 'all']
+      const labels = {
+        svnc: 'TicketJumpVNCDesktop',
+        ssh: 'TicketSSHTerminal',
+        rdp: 'TicketRDPDesktop',
+        all: 'TicketAllProtocols'
+      }
+      return choices.map((value) => ({
+        value,
+        label: labels[value] ? this.$t(labels[value]) : value.toUpperCase()
+      }))
+    },
     workflowReady() {
       const field = this.fieldsMeta.workflow_id.el
       return field.options.length > 0 && !field.loading && !field.failed
@@ -456,6 +535,7 @@ export default {
             ...this.initial,
             resource_description: '',
             ...data.request_data,
+            apply_protocols: data.request_data.apply_protocols || [],
             title: data.title,
             comment: data.comment,
             org_id: data.org_id,
@@ -471,13 +551,53 @@ export default {
           }))
         } else {
           this.initial.org_id = orgId
+          this.initial.apply_protocols = []
+          if (this.directRequest) {
+            const { asset, oid } = this.$route.query
+            if (!asset || !this.workbenchOrgs.some((org) => org.id === (oid || orgId))) {
+              throw new Error('Invalid asset request')
+            }
+            this.initial.org_id = oid || orgId
+            const result = await this.$axios.get('/api/v1/tickets/apply-assets/suggestions/', {
+              params: { oid: this.initial.org_id, id: asset }
+            })
+            const selected = (result.results || result).find((item) => item.id === asset)
+            if (!selected) throw new Error('Requested asset is unavailable')
+            this.initial.apply_assets = [selected.id]
+            this.initial.apply_nodes = []
+            this.initial.apply_actions = ['connect']
+            this.initial.apply_protocols = ['svnc']
+            this.fieldsMeta.apply_assets.el.options = [
+              {
+                value: selected.id,
+                label: `${selected.name} (${selected.address})`
+              }
+            ]
+          }
         }
+        this.fieldsMeta.org_id.el.disabled = this.directRequest
+        this.fieldsMeta.apply_nodes.el.disabled = this.directRequest
+        this.fieldsMeta.apply_assets.el.disabled = this.directRequest
         this.selectedOrgId = this.initial.org_id
         this.fieldsMeta.apply_assets.el.ajax.url = `/api/v1/tickets/apply-assets/suggestions/?oid=${this.selectedOrgId}`
         await this.loadResourceAvailability('apply_asset', this.selectedOrgId, {
           apply_assets: (this.initial.apply_assets || []).join(','),
           apply_nodes: (this.initial.apply_nodes || []).join(',')
         })
+        if (
+          this.directRequest &&
+          !this.resourceAvailability?.available_protocols?.includes('svnc')
+        ) {
+          throw new Error('JumpVNC is unavailable for this asset')
+        }
+        if (this.svncOnly) this.initial.apply_protocols = ['svnc']
+        else if (
+          this.sourceTicket &&
+          !this.initial.apply_protocols.length &&
+          this.resourceAvailability?.has_svnc_asset
+        ) {
+          this.initial.apply_protocols = ['all']
+        }
         const flow = await this.loadFlowOptions(this.selectedOrgId, this.initial.apply_users)
         const original = data && this.flowOptions.find((item) => item.id === data.workflow_id)
         this.initial.workflow_id = original?.id || flow?.id || ''
@@ -491,12 +611,15 @@ export default {
     hasUnsavedChanges() {
       return this.$refs.form?.hasUnsavedChanges() || false
     },
-    async resourceSelectionChanged(field, values) {
+    async resourceSelectionChanged(field, values, updateForm) {
       const selection = {
         ...this.availabilityParams.selection,
         [field]: (values || []).map((value) => value.id || value).join(',')
       }
+      const request = this.availabilityRequest + 1
       await this.loadResourceAvailability('apply_asset', this.selectedOrgId, selection)
+      if (this.availabilityRequest !== request) return
+      updateForm?.({ apply_protocols: this.svncOnly || this.directRequest ? ['svnc'] : [] })
       this.$refs.form?.$refs.createUpdateForm?.validateField('apply_assets', () => {})
     },
     async loadFlowOptions(orgId, beneficiary) {
