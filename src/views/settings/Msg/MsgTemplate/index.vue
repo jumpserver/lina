@@ -136,6 +136,9 @@ export default {
     }
   },
   computed: {
+    retainedTemplate() {
+      return this.editorVisible ? null : this.selectedTemplate
+    },
     canEditEmail() {
       return this.$hasPerm('settings.change_email')
     },
@@ -188,6 +191,19 @@ export default {
     }
   },
   watch: {
+    retainedTemplate(template, previous, onCleanup) {
+      if (!template) return
+      const dismiss = ({ target }) => {
+        if (this.$el.contains(target) && target.closest?.('.settings-catalog-card--clickable')) {
+          return
+        }
+        this.selectedTemplate = null
+      }
+      // Capture the next outside click before its target handles it. The click
+      // that closed the drawer has already passed this phase.
+      document.addEventListener('click', dismiss, true)
+      onCleanup(() => document.removeEventListener('click', dismiss, true))
+    },
     canEditEmail(allowed) {
       if (!allowed) this.generalVisible = false
     },
@@ -196,7 +212,6 @@ export default {
       // Invalidate stale reads without remounting or losing that field's draft.
       this.releaseTemplates()
       this.templates = []
-      this.selectedTemplate = null
       this.query = ''
       this.requestError = ''
       this.loaded = false
@@ -295,6 +310,7 @@ export default {
       this.requestVersion++
       this.loading = false
       this.editorVisible = false
+      this.selectedTemplate = null
     },
     release() {
       this.releaseTemplates()

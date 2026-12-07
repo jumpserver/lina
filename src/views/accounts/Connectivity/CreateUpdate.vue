@@ -4,7 +4,8 @@
 
 <script>
 import { GenericCreateUpdatePage } from '@/layout/components'
-import { NodeSelect, ResourceSelect, TagInput } from '@/components/Form/FormFields'
+import { NodeSelect, ResourceSelect } from '@/components/Form/FormFields'
+import { getAccountMatchFields } from '../AccountChangeSecret/fields'
 import { periodicMeta } from '@/components/const'
 import { connectivityMixin, getConnectivityConfig } from './config'
 
@@ -22,12 +23,18 @@ export default {
       return {
         url: config.url,
         hasDetailInMsg: false,
-        initial: { is_periodic: false, interval: 24, is_active: true, accounts: [] },
+        initial: {
+          is_periodic: false,
+          interval: 24,
+          is_active: true,
+          account_match_mode: 'exact',
+          accounts: []
+        },
         fields: [
           [this.$t('Basic'), ['name', 'test_accounts']],
-          [this.$t('ConnectivityTargets'), ['assets', 'nodes', 'accounts']],
+          [this.$t('ConnectivityTargets'), ['assets', 'nodes', 'account_match_mode', 'accounts']],
           [this.$t('Periodic'), ['is_periodic', 'interval', 'crontab']],
-          [this.$t('Other'), ['is_active', 'comment']]
+          [this.$t('Other'), ['is_active', 'recipients', 'comment']]
         ],
         fieldsMeta: {
           ...periodicMeta,
@@ -74,12 +81,16 @@ export default {
               resourceName: this.$t('Nodes')
             }
           },
-          accounts: {
-            label: this.$t('Accounts'),
-            component: TagInput,
-            rules: [{ required: false }],
-            helpText: this.$t('ConnectivityAccountsHelp'),
-            hidden: (values) => !values.test_accounts
+          ...getAccountMatchFields('verify-account'),
+          recipients: {
+            type: 'resourceSelect',
+            component: ResourceSelect,
+            helpText: this.$t('OnlyMailSend'),
+            el: {
+              value: [],
+              url: '/api/v1/users/users/?fields_size=mini',
+              resourceName: this.$t('Users')
+            }
           }
         },
         createSuccessNextRoute: nextRoute,
@@ -98,7 +109,10 @@ export default {
           const type = this.method === 'post' ? (test_accounts ? 'account' : 'asset') : config.type
           const url = this.method === 'post' ? getConnectivityConfig(type).url : this.iUrl
           if (type === 'account') payload.accounts = payload.accounts || []
-          else delete payload.accounts
+          else {
+            delete payload.accounts
+            delete payload.account_match_mode
+          }
           return this.$axios[this.method](url, payload)
         }
       }

@@ -22,7 +22,7 @@ import { TabPage } from '@/layout/components'
 import { ChoicesFormatter, ProtocolsFormatter } from '@/components/Table/TableFormatters'
 import GenericListTable from '@/components/Table/DrawerListTable/index.vue'
 import AmountFormatter from '@/components/Table/TableFormatters/AmountFormatter.vue'
-import { withClickHouseEndpoints } from '../assetProtocols'
+import { getVisiblePlatformProtocols, withClickHouseEndpoints } from '../assetProtocols'
 
 export default {
   components: {
@@ -109,11 +109,10 @@ export default {
             showFullContent: true,
             formatter: ProtocolsFormatter,
             formatterArgs: {
-              getTags: (protocols) =>
-                withClickHouseEndpoints(protocols).map(({ display_name, name, port }) => ({
-                  name: display_name || name,
-                  port
-                }))
+              getTags: (protocols, row) =>
+                withClickHouseEndpoints(getVisiblePlatformProtocols(protocols, row.internal)).map(
+                  ({ display_name, name, port }) => ({ name: display_name || name, port })
+                )
             }
           },
           base: {

@@ -20,6 +20,8 @@
       :field-groups="fieldGroups"
       :divider-fields="dividerDefinitions.map((divider) => divider.field)"
       :column-count="columnCount"
+      :wide-card-rows="wideCardRows"
+      :equalize-two-columns="equalizeTwoColumns"
       :column-ratio="columnRatio"
       :first-column-max-width="firstColumnMaxWidth"
       :first-column-offset="firstColumnOffset"
@@ -38,6 +40,7 @@
       @update:form="groupForm = $event"
       @save-card="saveCard"
       @reset-card="resetCard"
+      @restore-card-defaults="resetCard($event, { defaults: true })"
       @retry-auto-save="retryAutoSave"
     >
       <template v-for="divider in dividerDefinitions" :key="divider.field" #[`id:${divider.field}`]>
@@ -90,6 +93,8 @@ export default {
   props: {
     mutedControls: { type: Boolean, default: true },
     columnCount: { type: Number, validator: (value) => [1, 2, 3, 4].includes(value) },
+    wideCardRows: Boolean,
+    equalizeTwoColumns: Boolean,
     columnRatio: { type: Number, default: 1 },
     firstColumnMaxWidth: { type: Number, default: 0 },
     firstColumnOffset: { type: Number, default: 0 },
@@ -166,8 +171,14 @@ export default {
           compact = false,
           formCard = false,
           formSections = [],
+          restoreDefaultFields = [],
           disclosures = []
         } = options.get(title) || {}
+        const hasDefaults =
+          restoreDefaultFields.length > 0 &&
+          restoreDefaultFields.every(
+            (name) => group.fields.includes(name) && this.remoteMeta[name]?.default !== undefined
+          )
         return {
           ...group,
           title,
@@ -178,6 +189,11 @@ export default {
           compact,
           formCard,
           formSections,
+          restoreDefaults: hasDefaults
+            ? Object.fromEntries(
+                restoreDefaultFields.map((name) => [name, this.remoteMeta[name].default])
+              )
+            : null,
           disclosures
         }
       })
@@ -194,7 +210,7 @@ export default {
       return [...names].filter((name) => this.formCardFieldNames.has(name))
     },
     hasUnsavedChanges() {
-      return this.manualChangedFieldNames.length > 0 || this.incompleteCardIds.length > 0
+      return this.manualChangedFieldNames.length > 0
     }
   },
   watch: {
@@ -431,6 +447,16 @@ export default {
   --settings-control-hover-background: var(--el-fill-color);
 }
 
+.settings-data-form :deep(.settings-field--dirty :is(.el-input, .el-select, .el-textarea)) {
+  --settings-control-background: var(--el-fill-color-blank);
+  --settings-control-hover-background: var(--el-fill-color-blank);
+  --el-input-bg-color: var(--el-fill-color-blank);
+}
+
+.settings-data-form :deep(.el-form-item.is-error .json-editor--settings .cm-editor) {
+  border-color: var(--el-color-danger);
+}
+
 .settings-data-form--muted-controls :deep(.el-form-item:not(.is-error)) {
   .settings-select .el-select__wrapper:not(.is-disabled),
   .settings-input.el-input:not(.is-disabled):not(.settings-input--invalid):not(:focus-within)
@@ -623,6 +649,39 @@ export default {
 
     .el-checkbox__inner {
       border-radius: var(--list-corner-radius, 4px) !important;
+    }
+
+    &.checkbox-inline-help {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+
+      .el-form-item__content {
+        display: contents;
+      }
+
+      .el-checkbox {
+        grid-area: 1 / 1;
+      }
+
+      .el-form-item__label {
+        grid-area: 1 / 2;
+      }
+
+      .help-block {
+        grid-column: 1 / -1;
+      }
+    }
+
+    &.settings-row--status-checkbox {
+      .el-form-item__label {
+        cursor: default;
+      }
+
+      .el-checkbox {
+        --el-checkbox-disabled-checked-input-fill: var(--color-primary);
+        --el-checkbox-disabled-checked-input-border-color: var(--color-primary);
+        --el-checkbox-disabled-checked-icon-color: var(--el-color-white);
+      }
     }
   }
 

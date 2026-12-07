@@ -1,5 +1,5 @@
 <template>
-  <SettingsCard
+  <div
     class="settings-catalog-card settings-data-form"
     :class="{
       'settings-data-form--pointer': pointerInteraction,
@@ -15,51 +15,70 @@
     @click="activateCard"
     @keydown="handleKeydown"
   >
-    <span v-if="$slots.icon" class="settings-catalog-card__icon" aria-hidden="true">
-      <slot name="icon" />
-    </span>
-    <div class="settings-catalog-card__content">
-      <div class="settings-catalog-card__heading">
-        <component :is="`h${headingLevel}`" class="settings-catalog-card__heading-text">
-          <span v-if="clickable" class="settings-catalog-card__title">{{ title }}</span>
-          <button
-            v-else
-            type="button"
-            class="settings-catalog-card__title"
+    <SettingsCard class="settings-catalog-card__surface">
+      <div
+        class="settings-catalog-card__content"
+        :class="{ 'settings-catalog-card__content--with-icon': $slots.icon }"
+      >
+        <span v-if="$slots.icon" class="settings-catalog-card__icon" aria-hidden="true">
+          <slot name="icon" />
+        </span>
+        <div class="settings-catalog-card__heading">
+          <component :is="`h${headingLevel}`" class="settings-catalog-card__heading-text">
+            <span v-if="clickable" class="settings-catalog-card__title">{{ title }}</span>
+            <button
+              v-else
+              type="button"
+              class="settings-catalog-card__title"
+              :disabled="disabled"
+              @click="manage"
+            >
+              {{ title }}
+            </button>
+          </component>
+          <span
+            v-if="clickable && !disabled"
+            class="settings-catalog-card__edit"
+            aria-hidden="true"
+          >
+            <el-icon><EditPen /></el-icon>
+          </span>
+          <span
+            v-if="!clickable && statusLabel"
+            class="settings-catalog-card__status"
+            :class="{ 'settings-catalog-card__status--primary': statusTone === 'primary' }"
+          >
+            {{ statusLabel }}
+          </span>
+        </div>
+        <p v-if="description" class="settings-catalog-card__description">{{ description }}</p>
+        <div
+          v-if="categoryLabel || (clickable ? statusLabel : actionLabel)"
+          class="settings-catalog-card__footer"
+        >
+          <span v-if="categoryLabel" class="settings-catalog-card__category">{{
+            categoryLabel
+          }}</span>
+          <span
+            v-if="clickable && statusLabel"
+            class="settings-catalog-card__status"
+            :class="{ 'settings-catalog-card__status--primary': statusTone === 'primary' }"
+          >
+            {{ statusLabel }}
+          </span>
+          <el-button
+            v-if="!clickable && actionLabel"
+            class="settings-catalog-card__action"
             :disabled="disabled"
+            :aria-label="`${actionLabel}: ${title}`"
             @click="manage"
           >
-            {{ title }}
-          </button>
-        </component>
-        <span
-          v-if="statusLabel"
-          class="settings-catalog-card__status"
-          :class="{ 'settings-catalog-card__status--primary': statusTone === 'primary' }"
-        >
-          {{ statusLabel }}
-        </span>
+            {{ actionLabel }}
+          </el-button>
+        </div>
       </div>
-      <p v-if="description" class="settings-catalog-card__description">{{ description }}</p>
-      <div
-        v-if="categoryLabel || (!clickable && actionLabel)"
-        class="settings-catalog-card__footer"
-      >
-        <span v-if="categoryLabel" class="settings-catalog-card__category">{{
-          categoryLabel
-        }}</span>
-        <el-button
-          v-if="!clickable && actionLabel"
-          class="settings-catalog-card__action"
-          :disabled="disabled"
-          :aria-label="`${actionLabel}: ${title}`"
-          @click="manage"
-        >
-          {{ actionLabel }}
-        </el-button>
-      </div>
-    </div>
-  </SettingsCard>
+    </SettingsCard>
+  </div>
 </template>
 
 <script>
@@ -118,18 +137,24 @@ export default {
 .settings-catalog-card {
   --settings-control-background: var(--el-fill-color-light);
   --settings-control-hover-background: var(--el-fill-color);
-  display: flex;
+  display: grid;
   box-sizing: border-box;
-  flex-direction: column;
   width: 100%;
   max-width: 360px;
   min-height: 140px;
   height: var(--settings-catalog-card-height, auto);
   min-width: 0;
-  box-shadow: none;
+  border-radius: 8px;
+}
+
+.settings-catalog-card__surface {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
   transition:
     border-color 160ms ease-out,
-    box-shadow 160ms ease-out;
+    box-shadow 160ms ease-out,
+    transform 160ms ease-out;
 
   :deep(> .settings-card__body) {
     flex: 1;
@@ -140,14 +165,43 @@ export default {
 }
 
 .settings-catalog-card--clickable {
+  --settings-catalog-card-icon-box-size: 24px;
   cursor: pointer;
 
-  &:not(.settings-catalog-card--disabled):hover {
-    border-color: var(--el-color-primary);
-    box-shadow: 0 3px 10px rgb(0 0 0 / 8%);
+  .settings-catalog-card__heading {
+    flex-wrap: nowrap;
+    align-items: center;
   }
 
-  &:not(.settings-catalog-card--disabled):active {
+  .settings-catalog-card__title {
+    display: block;
+  }
+
+  .settings-catalog-card__icon {
+    align-self: center;
+    width: var(--settings-catalog-card-icon-box-size);
+    height: var(--settings-catalog-card-icon-box-size);
+  }
+
+  .settings-catalog-card__footer {
+    flex-wrap: wrap;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:not(.settings-catalog-card--disabled):hover {
+      .settings-catalog-card__surface {
+        border-color: var(--el-color-primary);
+        box-shadow: 0 3px 10px rgb(0 0 0 / 8%);
+        transform: translateY(-2px);
+      }
+
+      .settings-catalog-card__edit {
+        opacity: 1;
+      }
+    }
+  }
+
+  &:not(.settings-catalog-card--disabled):active .settings-catalog-card__surface {
     box-shadow: 0 1px 4px rgb(0 0 0 / 8%);
     transition-duration: 0s;
   }
@@ -155,6 +209,10 @@ export default {
   &:focus-visible {
     outline: 2px solid var(--el-color-primary);
     outline-offset: 2px;
+  }
+
+  &:not(.settings-data-form--pointer):focus-visible .settings-catalog-card__edit {
+    opacity: 1;
   }
 
   &.settings-data-form--pointer:focus {
@@ -166,16 +224,28 @@ export default {
   }
 }
 
-.settings-catalog-card--selected:not(.settings-catalog-card--disabled) {
+.settings-catalog-card--selected:not(.settings-catalog-card--disabled)
+  .settings-catalog-card__surface {
   border-color: var(--el-color-primary);
 }
 
 .settings-catalog-card__content {
-  display: flex;
+  display: grid;
   flex: 1;
-  flex-direction: column;
+  grid-template-columns: [content] minmax(0, 1fr);
+  grid-template-rows: max-content;
   gap: 12px;
   min-width: 0;
+}
+
+.settings-catalog-card__content--with-icon {
+  grid-template-columns: auto [content] minmax(0, 1fr);
+}
+
+.settings-catalog-card__heading,
+.settings-catalog-card__description,
+.settings-catalog-card__footer {
+  grid-column: content;
 }
 
 .settings-catalog-card__heading {
@@ -196,7 +266,7 @@ export default {
 
 .settings-catalog-card__icon {
   display: inline-flex;
-  flex: 0 0 16px;
+  align-self: start;
   align-items: center;
   justify-content: center;
   width: 16px;
@@ -252,6 +322,26 @@ button.settings-catalog-card__title {
   overflow-wrap: anywhere;
 }
 
+.settings-catalog-card__edit {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: var(--settings-catalog-card-icon-box-size);
+  height: var(--settings-catalog-card-icon-box-size);
+  margin-inline-start: auto;
+  border: 1px solid var(--el-border-color-light);
+  border-color: color-mix(in srgb, var(--el-color-primary) 35%, var(--el-bg-color, white));
+  border-radius: 6px;
+  color: var(--el-color-primary);
+  background: var(--el-fill-color-light);
+  background-color: color-mix(in srgb, var(--el-color-primary) 8%, var(--el-bg-color, white));
+  font-size: 14px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease-out;
+}
+
 .settings-catalog-card__footer {
   display: flex;
   align-items: center;
@@ -301,8 +391,13 @@ button.settings-catalog-card__title {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .settings-catalog-card {
+  .settings-catalog-card__surface,
+  .settings-catalog-card__edit {
     transition: none;
+  }
+  .settings-catalog-card--clickable:not(.settings-catalog-card--disabled):hover
+    .settings-catalog-card__surface {
+    transform: none;
   }
 }
 </style>

@@ -14,7 +14,7 @@ export default {
     Layout
   },
   provide() {
-    return { [PAGE_CONTENT_CENTERED_DEFAULT]: true }
+    return { [PAGE_CONTENT_CENTERED_DEFAULT]: false }
   },
   async beforeRouteEnter() {
     await store.dispatch('users/enterSettingOrg')

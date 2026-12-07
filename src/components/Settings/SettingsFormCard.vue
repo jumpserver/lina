@@ -4,9 +4,8 @@
     class="settings-form-card"
     :class="{
       'settings-form-card--warning': warning,
-      'settings-form-card--reminded': needsAttention && noticeWarned,
       'settings-form-card--sectioned': sectioned,
-      'settings-form-card--sticky-footer': dirty && stickyFooter
+      'settings-form-card--sticky-footer': (dirty || incomplete) && stickyFooter
     }"
     :title="title"
     :description="description"
@@ -21,7 +20,10 @@
     <slot />
     <template #footer>
       <div class="settings-form-card__footer">
-        <div class="settings-form-card__actions">
+        <div
+          class="settings-form-card__actions settings-form-actions"
+          :class="{ 'settings-form-card__actions--extended': $slots.actions }"
+        >
           <el-button
             type="primary"
             size="small"
@@ -37,10 +39,19 @@
             @click="reset"
             >{{ $t('SettingsForm.Reset') }}</el-button
           >
+          <el-button
+            v-if="showRestoreDefaults"
+            class="settings-reset-action"
+            size="small"
+            :disabled="!canSubmit || pending"
+            @click="$emit('restoreDefaults')"
+            >{{ $t('RestoreDefault') }}</el-button
+          >
+          <slot name="actions" />
         </div>
-        <span v-if="showNotice" class="settings-form-card__notice" :title="noticeText">{{
-          noticeText
-        }}</span>
+        <span v-if="incomplete" class="settings-form-card__notice" role="status">
+          {{ $t('SettingsForm.CardIncomplete') }}
+        </span>
       </div>
     </template>
   </SettingsCard>
@@ -61,34 +72,12 @@ export default {
     pending: Boolean,
     warning: Boolean,
     sectioned: Boolean,
+    showRestoreDefaults: Boolean,
     canSubmit: { type: Boolean, default: true }
   },
-  emits: ['reset', 'save'],
+  emits: ['reset', 'save', 'restoreDefaults'],
   data() {
-    return { noticeWarned: false, stickyFooter: false }
-  },
-  computed: {
-    showNotice() {
-      return this.incomplete && this.noticeWarned
-    },
-    needsAttention() {
-      return this.dirty || this.incomplete
-    },
-    noticeText() {
-      return this.$t('SettingsForm.CardIncomplete')
-    }
-  },
-  watch: {
-    warning: {
-      immediate: true,
-      handler(warning) {
-        if (warning && this.needsAttention) this.noticeWarned = true
-      }
-    },
-    needsAttention(needsAttention) {
-      if (!needsAttention) this.noticeWarned = false
-      else if (this.warning) this.noticeWarned = true
-    }
+    return { stickyFooter: false }
   },
   mounted() {
     this.observeFooterPosition()
@@ -169,7 +158,7 @@ export default {
       this.stickyFooter =
         !atScrollEnd &&
         bottom > top &&
-        cardRect.height > bottom - top + 1 &&
+        cardRect.top < bottom &&
         footerBottom > bottom - bottomGap + 1
     },
     stopFooterObserver() {
@@ -193,6 +182,7 @@ export default {
 
 <style lang="scss" scoped>
 .settings-form-card.settings-card {
+  --settings-section-heading-gap: 20px;
   --settings-field-gap: 20px;
   --settings-footer-bottom-gap: 12px;
   overflow: clip;
@@ -205,6 +195,11 @@ export default {
 
 .settings-form-card :deep(> .settings-card__body) {
   padding-block: 18px;
+}
+
+.settings-form-card--sectioned :deep(> .settings-card__body:first-child) {
+  /* Include the card's 1px top border in the first heading's inset. */
+  padding-block-start: calc(var(--settings-section-heading-gap) - 1px);
 }
 
 .settings-form-card :deep(.el-form-item.is-required > .el-form-item__label::before) {
@@ -264,17 +259,7 @@ export default {
     0 2px 8px rgb(0 0 0 / 5%);
 }
 
-.settings-form-card.settings-form-card--reminded {
-  --settings-notice-color-delay: 600ms;
-
-  .settings-form-card__notice {
-    color: var(--el-color-danger);
-  }
-}
-
 .settings-form-card.settings-form-card--warning {
-  --settings-notice-color-delay: 0s;
-
   :deep(> .settings-card__footer) {
     background-color: #fff3f3;
     transition-duration: 0s;
@@ -282,11 +267,6 @@ export default {
 
   :deep(> .settings-card__footer::after) {
     border-color: #f46767;
-    transition-duration: 0s;
-  }
-
-  .settings-form-card__notice {
-    color: var(--el-text-color-regular);
     transition-duration: 0s;
   }
 }
@@ -302,17 +282,11 @@ export default {
 }
 
 .settings-form-card__notice {
-  flex: 1;
   min-width: 0;
-  overflow: hidden;
-  color: var(--el-text-color-regular);
+  color: var(--el-color-danger);
   font-size: 13px;
-  font-weight: 400;
-  line-height: 1.6;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  text-align: end;
-  transition: color 200ms ease-out var(--settings-notice-color-delay, 0s);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .settings-form-card__actions {
@@ -323,18 +297,12 @@ export default {
   justify-content: flex-start;
   gap: 20px;
   min-width: 0;
+}
 
-  .el-button {
-    flex-shrink: 0;
-    margin: 0;
-    border-radius: var(--list-corner-radius, 4px);
-    white-space: nowrap;
-    height: 30px;
-    min-height: 30px;
-    padding: 8px 12px;
-    font-size: 12px;
-    line-height: 1.3;
-  }
+.settings-form-card__actions--extended {
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  row-gap: 8px;
 }
 
 @container settings-card (max-width: 740px) {
@@ -368,8 +336,7 @@ export default {
 @media (prefers-reduced-motion: reduce) {
   .settings-form-card.settings-card,
   .settings-form-card :deep(> .settings-card__footer),
-  .settings-form-card :deep(> .settings-card__footer::after),
-  .settings-form-card__notice {
+  .settings-form-card :deep(> .settings-card__footer::after) {
     transition: none;
   }
 }

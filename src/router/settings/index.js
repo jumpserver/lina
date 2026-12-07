@@ -3,7 +3,7 @@ import empty from '@/layout/empty'
 import store from '@/store'
 import { openJDMC } from '@/utils/jdmc'
 import { getFirstAccessibleChildPath } from '@/utils/vue'
-import { redirectLegacyMCPSettings } from './legacy-mcp'
+import { redirectLegacyFeatureSettings } from './legacy-feature'
 
 const Setting = () => import('@/views/settings/index')
 const globalSubmenu = () => import('@/layout/globalOrg.vue')
@@ -227,7 +227,7 @@ export default {
         title: i18n.t('Notifications'),
         icon: 'remind',
         permissions: [
-          'settings.change_email | settings.change_sms | settings.change_systemmsgsubscription'
+          'settings.change_email | settings.change_sms | settings.change_systemmsgsubscription | settings.change_announcement'
         ]
       }
     },
@@ -235,13 +235,12 @@ export default {
       path: '/settings/features',
       name: 'Feature',
       component: () => import('@/views/settings/Feature'),
-      beforeEnter: redirectLegacyMCPSettings,
+      beforeEnter: (to) => redirectLegacyFeatureSettings(to),
       meta: {
         title: i18n.t('Features'),
         icon: 'feature',
         permissions: [
-          'settings.change_ticket | settings.change_ops | settings.change_vault | ' +
-            'settings.change_virtualapp | settings.change_announcement'
+          'settings.change_ticket | settings.change_ops | settings.change_vault | settings.change_virtualapp'
         ]
       }
     },

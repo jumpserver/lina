@@ -1,8 +1,11 @@
 <template>
   <Dialog
     :before-close="handleBeforeDialogClose"
-    :close-on-click-modal="false"
+    :close-on-click-modal="Boolean(unsavedChangesMessage) && !disabledStatus"
+    :disabled-status="disabledStatus"
     :title="dialogTitle"
+    :show-confirm="!previewTable"
+    :cancel-title="previewTable ? 'Close' : 'Cancel'"
     :visible="visible"
     class="resource-select-dialog"
     max-width="880px"
@@ -16,9 +19,19 @@
       <div :id="titleId" :class="[titleClass, 'resource-select-dialog__title']">
         {{ dialogTitle }}
       </div>
+      <slot name="header-extra" />
     </template>
 
-    <div class="resource-select-dialog__content">
+    <div v-if="previewTable" class="resource-select-dialog__panel resource-select-dialog__preview">
+      <ListTable
+        ref="availableTable"
+        fill-height
+        :header-actions="{ ...baseHeaderActions, hasLeftActions: false, hasLabelSearch: false }"
+        :table-config="previewTableConfig"
+        :table-metadata-provider="previewTable.metadata"
+      />
+    </div>
+    <div v-else class="resource-select-dialog__content">
       <div :aria-label="dialogTitle" class="resource-select-dialog__tabs" role="tablist">
         <button
           :aria-selected="activeTab === 'selected'"
@@ -84,12 +97,27 @@
         />
       </div>
     </div>
+    <SettingsDialog
+      v-if="closePromptVisible"
+      :visible="true"
+      :title="$t('SettingsForm.Save')"
+      width="440px"
+      align-center
+      confirm-title="SettingsForm.Save"
+      @update:visible="closePromptVisible = $event"
+      @cancel="discardDraft"
+      @confirm="confirmDraft"
+    >
+      <template #cancel-label>{{ $t('SettingsForm.DiscardChanges') }}</template>
+      {{ unsavedChangesMessage }}
+    </SettingsDialog>
   </Dialog>
 </template>
 
 <script>
 import { createSourceIdCache } from '@/api/common'
 import Dialog from '@/components/Dialog/index.vue'
+import SettingsDialog from '@/components/Settings/SettingsDialog.vue'
 import ListTable from '@/components/Table/ListTable/index.vue'
 
 const defaultColumnsByResource = {
@@ -104,7 +132,7 @@ const genericDefaultColumns = ['name', 'value', 'address', 'username', 'actions'
 
 export default {
   name: 'ResourceSelectDialog',
-  components: { Dialog, ListTable },
+  components: { Dialog, SettingsDialog, ListTable },
   props: {
     visible: {
       type: Boolean,
@@ -114,6 +142,7 @@ export default {
       type: Array,
       default: () => []
     },
+    previewTable: Object,
     selectedResources: {
       type: Array,
       default: () => []
@@ -130,6 +159,19 @@ export default {
       type: String,
       default: ''
     },
+    title: {
+      type: String,
+      default: ''
+    },
+    closeOnConfirm: {
+      type: Boolean,
+      default: true
+    },
+    unsavedChangesMessage: {
+      type: String,
+      default: ''
+    },
+    disabledStatus: Boolean,
     valueKey: {
       type: String,
       default: 'id'
@@ -161,7 +203,12 @@ export default {
     pageSize: {
       type: Number,
       default: 10
-    }
+    },
+    pagerCount: {
+      type: Number,
+      default: 7
+    },
+    pageSizeSelect: { type: Object, default: undefined }
   },
   emits: ['cancel', 'confirm', 'update:visible'],
   data() {
@@ -176,6 +223,7 @@ export default {
     return {
       activeTab: this.initialTab,
       draftValue: [...this.value],
+      closePromptVisible: false,
       availableCount: null,
       availableChecked: [],
       selectedChecked: [],
@@ -188,8 +236,6 @@ export default {
       selectionSpmVersion: -1,
       selectionSpmPromise: null,
       selectionSpmPromiseVersion: -1,
-      availableRequestQueue: Promise.resolve(),
-      selectedRequestQueue: Promise.resolve(),
       resourceCache,
       tableMetadataRequestUrl: '',
       tableMetadataRequest: null,
@@ -291,7 +337,9 @@ export default {
       return this.resourceName || ''
     },
     dialogTitle() {
-      return this.$t('ResourceSelectDialogTitle', { resource: this.displayResourceName })
+      return (
+        this.title || this.$t('ResourceSelectDialogTitle', { resource: this.displayResourceName })
+      )
     },
     selectedCount() {
       return this.draftValue.length
@@ -338,12 +386,15 @@ export default {
         id: this.valueKey,
         savePageSize: false,
         paginationSize: this.effectivePageSize,
+        extraPaginationAttrs: { pagerCount: this.pagerCount },
+        pageSizeSelect: this.pageSizeSelect,
         paginationSizes: [...new Set([10, 15, this.effectivePageSize, 30, 50, 100])]
           .filter((size) => size <= 100)
           .sort((a, b) => a - b),
         persistSelection: false,
         saveQuery: false,
         tableAttrs: {
+          rowKey: this.valueKey,
           size: 'small'
         },
         actionsColumnPosition: 'start',
@@ -362,6 +413,19 @@ export default {
           },
           ...this.columnsMeta
         }
+      }
+    },
+    previewTableConfig() {
+      if (!this.previewTable) return null
+      return {
+        ...this.commonTableConfig,
+        name: this.tableName + 'Preview',
+        columns: this.columns,
+        columnsShow: this.columnsShow,
+        hasSelection: Boolean(this.previewTable.hasSelection),
+        persistSelection: Boolean(this.previewTable.hasSelection),
+        columnsMeta: { ...this.columnsMeta, actions: { has: false } },
+        request: this.previewTable.request
       }
     },
     availableTableConfig() {
@@ -447,9 +511,7 @@ export default {
         const pageSizeSynced = this.syncTablePageSize(tableRef)
         const columnsSynced = this.syncTableColumns(tableRef)
         const dataDirty = value === 'selected' ? this.selectedDirty : this.availableDirty
-        if (dataDirty) {
-          this.$refs[tableRef]?.reloadTable()
-        } else if (pageSizeSynced && !columnsSynced) {
+        if (dataDirty || (pageSizeSynced && !columnsSynced)) {
           this.$refs[tableRef]?.dataTable?.dataTable?.getList()
         }
         if (value === 'selected') {
@@ -480,12 +542,17 @@ export default {
       return this.draftValue.map((id) => this.resourceCache.get(String(id))).filter(Boolean)
     },
     getSharedTableMetadata(url) {
-      if (this.tableMetadataRequest && this.tableMetadataRequestUrl === url) {
+      // ListTable strips data filters from OPTIONS. Keep an explicitly selected organization.
+      const oid = this.getQueryParams().oid
+      const metadataUrl = new URL(url, location.origin)
+      if (oid) metadataUrl.searchParams.set('oid', oid)
+      const requestUrl = metadataUrl.pathname + metadataUrl.search
+      if (this.tableMetadataRequest && this.tableMetadataRequestUrl === requestUrl) {
         return this.tableMetadataRequest
       }
 
-      this.tableMetadataRequestUrl = url
-      const request = this.$store.dispatch('common/getUrlMeta', { url })
+      this.tableMetadataRequestUrl = requestUrl
+      const request = this.$store.dispatch('common/getUrlMeta', { url: requestUrl })
       const sharedRequest = request.catch((error) => {
         if (this.tableMetadataRequest === sharedRequest) {
           this.tableMetadataRequest = null
@@ -504,6 +571,7 @@ export default {
     },
     handleDialogShortcut(event) {
       if (
+        this.closePromptVisible ||
         event.defaultPrevented ||
         event.isComposing ||
         event.repeat ||
@@ -536,6 +604,7 @@ export default {
       ])
     },
     async handleBeforeDialogClose(done) {
+      if (!this.canDismiss()) return
       await this.closeNodeSearchPopovers()
       this.nodePopoversPreparedForClose = true
       done()
@@ -607,28 +676,16 @@ export default {
       const queryString = queryIndex === -1 ? '' : requestUrl.slice(queryIndex + 1)
       return {
         baseUrl,
+        signal: axiosConfig.signal,
         params: {
           ...(axiosConfig?.params || {}),
           ...Object.fromEntries(new URLSearchParams(queryString))
         }
       }
     },
-    createTablePageRequest(table, page = table.page) {
-      const request = this.parseTableRequest(this.tableUrl, table.axiosConfig)
-      const limit = table.size || this.effectivePageSize
-      const offset = Math.max((page - table.firstPage) * limit, 0)
-      return {
-        baseUrl: request.baseUrl,
-        params: {
-          ...request.params,
-          ...(table.getQuery?.() || {}),
-          limit,
-          offset
-        }
-      }
-    },
     async requestResourcePage(request, selectionParams = {}) {
       const response = await this.$axios.get(request.baseUrl, {
+        signal: request.signal,
         params: {
           ...this.getQueryParams(),
           ...request.params,
@@ -639,19 +696,16 @@ export default {
       this.cacheResources(data.results)
       return data
     },
-    requestAvailablePage(requestUrl, axiosConfig) {
-      const selectionVersion = this.selectionVersion
+    async requestAvailablePage(requestUrl, axiosConfig) {
+      const version = this.selectionVersion
+      const request = this.parseTableRequest(requestUrl, axiosConfig)
       const shouldUpdateCount = !this.hasAvailableFilters()
-      const task = this.availableRequestQueue.then(() =>
-        this.buildAvailablePage(this.parseTableRequest(requestUrl, axiosConfig))
-      )
-      this.availableRequestQueue = task.catch(() => undefined)
-      return task.then((data) => {
-        if (shouldUpdateCount && selectionVersion === this.selectionVersion) {
-          this.availableCount = data.count
-        }
-        return { data }
-      })
+      const excludeSpm = await this.getSelectionSpm()
+      const data = await this.requestResourcePage(request, { exclude_spm: excludeSpm || undefined })
+      if (shouldUpdateCount && version === this.selectionVersion && !request.signal?.aborted) {
+        this.availableCount = data.count
+      }
+      return { data }
     },
     hasAvailableFilters() {
       const query = this.$refs.availableTable?.getMergedQuery?.() || {}
@@ -663,12 +717,6 @@ export default {
           return Object.keys(value).length > 0
         }
         return value !== '' && value !== undefined && value !== null
-      })
-    },
-    async buildAvailablePage(request) {
-      const excludeSpm = await this.getSelectionSpm()
-      return this.requestResourcePage(request, {
-        exclude_spm: excludeSpm || undefined
       })
     },
     async getSelectionSpm() {
@@ -707,18 +755,13 @@ export default {
         }
       }
     },
-    async buildSelectedPage(request) {
-      if (this.draftValue.length === 0) {
-        return { results: [], count: 0 }
-      }
-      const spm = await this.getSelectionSpm()
-      return this.requestResourcePage(request, {
-        spm
-      })
-    },
     async requestSelectedPage(requestUrl, axiosConfig) {
-      const data = await this.buildSelectedPage(this.parseTableRequest(requestUrl, axiosConfig))
-      return { data }
+      if (this.draftValue.length === 0) {
+        return { data: { results: [], count: 0 } }
+      }
+      const request = this.parseTableRequest(requestUrl, axiosConfig)
+      const spm = await this.getSelectionSpm()
+      return { data: await this.requestResourcePage(request, { spm }) }
     },
     invalidateSelectionCache() {
       this.selectionVersion += 1
@@ -726,76 +769,10 @@ export default {
       this.selectionSpmVersion = -1
       this.selectionSpmPromise = null
       this.selectionSpmPromiseVersion = -1
+      this.$refs.availableTable?.dataTable?.dataTable?.clearSelection()
+      this.$refs.selectedTable?.dataTable?.dataTable?.clearSelection()
       this.availableChecked = []
       this.selectedChecked = []
-    },
-    refillAvailableTable() {
-      const table = this.$refs.availableTable?.dataTable?.dataTable
-      if (!table) {
-        return
-      }
-
-      const version = this.selectionVersion
-      const task = this.availableRequestQueue.then(() =>
-        this.loadTablePage(table, (request) => this.buildAvailablePage(request))
-      )
-      this.availableRequestQueue = task.catch(() => undefined)
-      task
-        .then(({ data, page }) => {
-          if (version !== this.selectionVersion) {
-            return
-          }
-          table.page = page
-          table.data = data.results
-          table.total = data.count
-          table.clearSelection()
-        })
-        .catch(() => undefined)
-    },
-    refillSelectedTable() {
-      const table = this.$refs.selectedTable?.dataTable?.dataTable
-      if (!table) {
-        return
-      }
-
-      if (this.selectedCount === 0) {
-        table.data = []
-        table.total = 0
-        table.page = table.firstPage
-        table.clearSelection()
-        return
-      }
-
-      const version = this.selectionVersion
-      const task = this.selectedRequestQueue.then(() =>
-        this.loadTablePage(table, (request) => this.buildSelectedPage(request))
-      )
-      this.selectedRequestQueue = task.catch(() => undefined)
-      task
-        .then(({ data, page }) => {
-          if (version !== this.selectionVersion) {
-            return
-          }
-          table.page = page
-          table.data = data.results
-          table.total = data.count
-          table.clearSelection()
-        })
-        .catch(() => undefined)
-    },
-    async loadTablePage(table, requestPage) {
-      const limit = table.size || this.effectivePageSize
-      let page = table.page
-      let data = await requestPage(this.createTablePageRequest(table, page))
-      const resultLastPage = Math.max(
-        Math.ceil(data.count / limit) + table.firstPage - 1,
-        table.firstPage
-      )
-      if (page > resultLastPage) {
-        page = resultLastPage
-        data = await requestPage(this.createTablePageRequest(table, page))
-      }
-      return { data, page }
     },
     removeRowsFromTable(refName, ids) {
       const table = this.$refs[refName]?.dataTable?.dataTable
@@ -807,7 +784,9 @@ export default {
       table.data = table.data.filter((row) => !idSet.has(row[this.valueKey]))
       const removedCount = beforeCount - table.data.length
       table.total = Math.max((table.total || 0) - removedCount, 0)
-      table.clearSelection()
+      table.page = Math.min(table.page, Math.max(table.firstPage, table.lastPageNum))
+      // Use the same request lifecycle as pagination so an older response cannot restore moved rows.
+      table.getList({ loading: false })
     },
     addResources(rows) {
       this.cacheResources(rows)
@@ -829,7 +808,6 @@ export default {
         this.availableCount = Math.max(this.availableCount - addedIds.length, 0)
       }
       this.removeRowsFromTable('availableTable', addedIds)
-      this.refillAvailableTable()
       this.selectedDirty = true
     },
     removeResources(rows) {
@@ -846,7 +824,6 @@ export default {
         this.availableCount += removedIds.size
       }
       this.removeRowsFromTable('selectedTable', [...removedIds])
-      this.refillSelectedTable()
       this.availableDirty = true
     },
     clearSelected() {
@@ -860,7 +837,8 @@ export default {
       if (table) {
         table.data = []
         table.total = 0
-        table.clearSelection()
+        table.page = table.firstPage
+        table.getList({ loading: false })
       }
       this.availableDirty = true
     },
@@ -913,10 +891,30 @@ export default {
         this.removeResources(pendingRemovals)
       }
 
-      this.$emit('confirm', [...this.draftValue], this.getSelectedResources())
-      this.$emit('update:visible', false)
+      this.confirmDraft()
     },
-    async handleCancel() {
+    confirmDraft() {
+      this.closePromptVisible = false
+      this.$emit('confirm', [...this.draftValue], this.getSelectedResources())
+      if (this.closeOnConfirm) this.$emit('update:visible', false)
+    },
+    canDismiss() {
+      if (this.disabledStatus || this.closePromptVisible) return false
+      if (
+        this.unsavedChangesMessage &&
+        (this.value.length !== this.selectedCount ||
+          this.value.some((id) => !this.selectedIdSet.has(id)))
+      ) {
+        this.closePromptVisible = true
+        return false
+      }
+      return true
+    },
+    handleCancel() {
+      if (this.canDismiss()) return this.discardDraft()
+    },
+    async discardDraft() {
+      this.closePromptVisible = false
       await this.closeNodeSearchPopovers()
       this.$emit('cancel')
       this.$emit('update:visible', false)
@@ -1070,6 +1068,14 @@ export default {
   .resource-select-dialog__panel {
     box-sizing: border-box;
     padding-inline: 24px;
+  }
+
+  .resource-select-dialog__preview {
+    padding-top: 8px;
+
+    .table-action__toolbar .search.left {
+      margin-inline: auto 0;
+    }
   }
 
   .list-table {

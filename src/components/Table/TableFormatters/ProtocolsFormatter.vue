@@ -28,7 +28,7 @@ export default {
   },
   computed: {
     tags() {
-      return this.formatterArgs.getTags?.(this.cellValue || []) ?? this.cellValue
+      return this.formatterArgs.getTags?.(this.cellValue || [], this.row) ?? this.cellValue
     }
   },
   methods: {

@@ -77,9 +77,10 @@ export default {
 .settings-card {
   --settings-field-gap: 26px;
   container: settings-card / inline-size;
+  box-sizing: border-box;
   min-width: 0;
+  min-block-size: var(--settings-card-min-height, 0px);
   margin: 0;
-  padding-block-end: var(--settings-card-extra-space, 0px);
   overflow: hidden;
   border: 1px solid var(--el-border-color-light);
   border-radius: 8px;

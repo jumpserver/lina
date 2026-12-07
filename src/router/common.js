@@ -1,5 +1,5 @@
 import i18n from '@/i18n/i18n'
-import { redirectLegacyMCPSettings } from './settings/legacy-mcp'
+import { redirectLegacyFeatureSettings } from './settings/legacy-feature'
 
 /**
  * admin and user routes
@@ -7,12 +7,11 @@ import { redirectLegacyMCPSettings } from './settings/legacy-mcp'
  */
 export default [
   {
-    // The static Feature route takes precedence when permitted. Keep old MCP
-    // links working even when that route is removed by permission filtering.
+    // Former Feature tabs remain reachable when permission filtering removes Feature itself.
     path: '/settings/:legacyFeature(features)',
-    name: 'LegacyMCPSettings',
+    name: 'LegacyFeatureSettings',
     component: () => import('@/views/403'),
-    beforeEnter: (to) => redirectLegacyMCPSettings(to) || { name: 'Forbidden', replace: true },
+    beforeEnter: (to) => redirectLegacyFeatureSettings(to) || { name: 'Forbidden', replace: true },
     hidden: true
   },
   {

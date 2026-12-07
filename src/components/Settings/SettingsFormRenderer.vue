@@ -4,7 +4,11 @@
     ref="elForm"
     :model="value"
     class="el-form-renderer settings-form-grid"
-    :class="{ 'settings-form-grid--cards': isCardLayout }"
+    :class="{
+      'settings-form-grid--cards': isCardLayout,
+      'settings-form-grid--wide-rows': isCardLayout && wideCardRows,
+      'settings-form-grid--equalize-two': isCardLayout && equalizeTwoColumns
+    }"
     :data-columns="effectiveColumnCount"
     :style="gridStyle"
     @submit.prevent
@@ -25,9 +29,13 @@
         :data-card-id="block.group?.id"
         @save="$emit('saveCard', block.group.id)"
         @reset="$emit('resetCard', block.group.id)"
+        @restore-defaults="$emit('restoreCardDefaults', block.group.id)"
       >
         <template v-if="block.group && $slots[`id:${block.group.id}`]" #header>
           <slot :name="`id:${block.group.id}`" />
+        </template>
+        <template v-if="block.group?.formCard && $slots['form-actions']" #actions>
+          <slot name="form-actions" :group="block.group" />
         </template>
         <component
           :is="
@@ -54,6 +62,7 @@
               :collapsed="collapsedFields.includes(item.id)"
               :data="item"
               :data-setting-field="item.id"
+              :class="{ 'settings-field--dirty': dirtyFieldIds.has(item.id) }"
               :server-errors="serverErrors"
               :disabled="disabled || item.disabled"
               :item-value="value[item.id]"
@@ -69,6 +78,9 @@
                 />
               </template>
               <template #label-append>
+                <el-icon v-if="item.labelIcon" class="settings-field-label-icon" aria-hidden="true">
+                  <component :is="item.labelIcon" />
+                </el-icon>
                 <span v-if="fieldLabelStatus(item)" class="settings-field-label-status">
                   <SettingsStatusIcon v-bind="fieldLabelStatus(item)" />
                 </span>
@@ -245,7 +257,7 @@ export default {
     }
   },
   setup: ElFormRenderer.setup,
-  emits: ['saveCard', 'resetCard', 'retryAutoSave'],
+  emits: ['saveCard', 'resetCard', 'restoreCardDefaults', 'retryAutoSave'],
   data() {
     return { expandedDisclosures: {}, expandedFormSections: {} }
   },
@@ -267,6 +279,8 @@ export default {
     autoSaveErrors: { type: Object, default: () => ({}) },
     dividerFields: { type: Array, default: () => [] },
     columnCount: Number,
+    wideCardRows: Boolean,
+    equalizeTwoColumns: Boolean,
     columnRatio: { type: Number, default: 1 },
     firstColumnMaxWidth: { type: Number, default: 0 },
     firstColumnOffset: { type: Number, default: 0 }
@@ -445,12 +459,13 @@ export default {
         ...(group.formCard
           ? {
               sectioned: !!group.formSections?.length,
+              showRestoreDefaults: Object.entries(group.restoreDefaults || {}).some(
+                ([name, value]) => !_.isEqual(this.value[name], value)
+              ),
               dirty: this.dirtyCards.includes(group.id),
               incomplete: this.incompleteCards.includes(group.id),
               pending: this.pendingCard === group.id,
-              warning:
-                (this.dirtyCards.includes(group.id) || this.incompleteCards.includes(group.id)) &&
-                this.warningCards.includes(group.id),
+              warning: this.dirtyCards.includes(group.id) && this.warningCards.includes(group.id),
               canSubmit: !this.disabled
             }
           : {})
@@ -461,6 +476,13 @@ export default {
 </script>
 
 <style scoped>
+.settings-field-label-icon {
+  flex: none;
+  align-self: center;
+  margin-inline-start: 6px;
+  color: var(--el-text-color-secondary);
+}
+
 .settings-form-grid.el-form-renderer.el-form {
   --settings-column-gap: 20px;
   display: grid;
@@ -504,12 +526,6 @@ export default {
   }
 }
 
-@container settings-form (min-width: 1480px) {
-  .settings-form-grid--cards:is([data-columns='3'], [data-columns='4']) {
-    max-inline-size: calc(3.12 * var(--settings-card-max-width) + 2 * var(--settings-column-gap));
-  }
-}
-
 @container settings-form (1480px <= width < 2000px) {
   .settings-form-grid.el-form-renderer.el-form[data-columns='4'] {
     grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.12fr);
@@ -519,6 +535,21 @@ export default {
   .settings-form-grid[data-columns='4'] > .settings-block {
     --settings-active-area: var(--settings-three-area);
     grid-area: var(--settings-active-area);
+  }
+}
+
+@container settings-form (min-width: 1480px) {
+  .settings-form-grid--cards:is([data-columns='3'], [data-columns='4']) {
+    max-inline-size: calc(3.12 * var(--settings-card-max-width) + 2 * var(--settings-column-gap));
+  }
+
+  .settings-form-grid.el-form-renderer.el-form.settings-form-grid--wide-rows {
+    --settings-wide-rows: 1;
+    grid-template-rows: auto;
+  }
+
+  .settings-form-grid.settings-form-grid--wide-rows > .settings-block {
+    --settings-active-area: auto;
   }
 }
 

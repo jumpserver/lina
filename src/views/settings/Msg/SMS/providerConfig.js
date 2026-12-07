@@ -134,7 +134,7 @@ export function createProviderFields(backend, t) {
       component: JsonEditor,
       trim: false,
       attrs: { class: 'settings-row--wide' },
-      el: { rawText: true, lineWrapping: true },
+      el: { rawText: true, lineWrapping: true, settingsStyle: true },
       helpText: t('SMSSettings.ParamsHelp', { phones: '{phone_numbers}', code: '{code}' }),
       rules: [
         {

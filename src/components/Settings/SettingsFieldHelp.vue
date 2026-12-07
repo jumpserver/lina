@@ -10,7 +10,10 @@
           :aria-controls="contentId"
           @click.stop="expanded = !expanded"
         >
-          <span>{{ $t(expanded ? 'SettingsForm.Less' : 'SettingsForm.More') }}</span>
+          <span class="settings-field-help__toggle-label">
+            <span :aria-hidden="expanded">{{ $t('SettingsForm.More') }}</span>
+            <span :aria-hidden="!expanded">{{ $t('SettingsForm.Less') }}</span>
+          </span>
           <SettingsExpandIcon :expanded="expanded" />
         </button>
       </div>
@@ -113,7 +116,8 @@ export default {
 }
 
 .settings-field-help__details {
-  margin-top: 6px;
+  display: flow-root;
+  padding-top: 6px;
 }
 
 .settings-field-help__toggle {
@@ -132,10 +136,19 @@ export default {
   cursor: pointer;
 }
 
-.settings-field-help__toggle > span {
+.settings-field-help__toggle-label {
+  display: inline-grid;
+}
+
+.settings-field-help__toggle-label > span {
+  grid-area: 1 / 1;
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 2px;
+}
+
+.settings-field-help__toggle-label > [aria-hidden='true'] {
+  visibility: hidden;
 }
 
 .settings-field-help__toggle .el-icon {

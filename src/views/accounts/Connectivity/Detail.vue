@@ -32,6 +32,8 @@ import { DetailFormatter } from '@/components/Table/TableFormatters'
 import { openTaskPage } from '@/utils/jms'
 import { connectivityMixin } from './config'
 
+import { accountMatchLabel } from '@/views/accounts/AccountChangeSecret/accountMatch'
+
 export default {
   name: 'ConnectivityDetail',
   components: {
@@ -83,6 +85,10 @@ export default {
         ...(this.connectivity.type === 'account'
           ? [
               {
+                key: this.$t('ChangeSecretMatchMode'),
+                value: accountMatchLabel(this.task.account_match_mode)
+              },
+              {
                 key: this.$t('Accounts'),
                 value: this.task.accounts?.join(', ') || this.$t('ConnectivityAllAccounts')
               }
@@ -101,6 +107,10 @@ export default {
         'last_execution_date',
         'executed_amount',
         'is_active',
+        {
+          key: this.$t('Recipient'),
+          value: this.task.recipients?.map((user) => user.name).join(', ') || '-'
+        },
         'date_created',
         'date_updated',
         'comment'
