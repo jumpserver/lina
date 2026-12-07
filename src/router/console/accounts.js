@@ -8,7 +8,7 @@ export default [
     component: empty,
     name: 'Account',
     meta: {
-      title: i18n.t('BaseAssetAccount'),
+      title: i18n.t('AssetAccount'),
       app: 'accounts',
       icon: 'accounts',
       permissions: ['accounts.view_account']
@@ -32,7 +32,7 @@ export default [
         path: ':id',
         component: () => import('@/views/accounts/Account/AccountDetail/index.vue'),
         name: 'AccountDetail',
-        meta: { title: i18n.t('AccountDetail') },
+        meta: { title: i18n.t('AssetAccountDetail') },
         hidden: true
       }
     ]
@@ -41,7 +41,7 @@ export default [
     path: 'virtual-accounts',
     component: empty,
     meta: {
-      title: i18n.t('VirtualAccount'),
+      title: i18n.t('VirtualAccounts'),
       app: 'accounts',
       permissions: ['accounts.view_virtualaccount']
     },

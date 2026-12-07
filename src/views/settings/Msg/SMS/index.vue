@@ -1,5 +1,5 @@
 <template>
-  <SettingsFormPanel alignment="start" :max-width="1000" :control-width="440">
+  <SettingsFormPanel alignment="start" :max-width="1000">
     <SettingsForm
       ref="settingsForm"
       v-bind="config"
@@ -34,8 +34,8 @@ export default {
     return { enableCheckboxId: useId() }
   },
   data() {
-    const basic = ['SMS_BACKEND', 'SMS_CODE_LENGTH']
-    const fields = ['SMS_ENABLED', ...basic]
+    const basic = ['SMS_ENABLED', 'SMS_BACKEND', 'SMS_CODE_LENGTH']
+    const fields = [...basic]
     const sections = [{ id: 'sms-basic', title: 'Basic', fields: basic }]
     const dividers = []
     const initial = {}
@@ -43,7 +43,7 @@ export default {
       SMS_ENABLED: {
         type: 'checkbox',
         attrs: {
-          class: 'settings-row--inline-checkbox settings-row--section-aligned',
+          class: 'settings-row--inline-checkbox',
           for: this.enableCheckboxId
         },
         label: this.$t('SMSSettings.Enable'),
@@ -59,6 +59,7 @@ export default {
           { required: true, trigger: 'change', message: this.$t('SMSSettings.SelectProvider') }
         ],
         el: {
+          ariaRequired: true,
           options: [],
           filterable: false,
           clearable: false,
@@ -125,3 +126,9 @@ export default {
   }
 }
 </script>
+
+<style scoped>
+:deep([data-setting-field='SMS_BACKEND'] > .el-form-item__label::before) {
+  display: none;
+}
+</style>

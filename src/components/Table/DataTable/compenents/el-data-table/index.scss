@@ -1,3 +1,5 @@
+$page-size-font-size: 12px;
+
 .el-data-table {
   // Keep the complete table state palette in one place so page lists,
   // drawers and dialogs render the same visual hierarchy.
@@ -239,19 +241,20 @@
   .el-pagination__total {
     margin-right: auto;
     font-size: 12px;
-    line-height: 28px;
+    line-height: var(--table-pagination-control-height, 28px);
     white-space: nowrap;
   }
 
   .el-pagination__sizes {
+    --settings-select-value-weight: 400;
     .el-select {
       width: 100px;
       font-size: 13px;
     }
 
     .el-select__wrapper {
-      min-height: 28px !important;
-      height: 28px !important;
+      min-height: var(--table-pagination-control-height, 28px) !important;
+      height: var(--table-pagination-control-height, 28px) !important;
       padding-top: 0;
       padding-bottom: 0;
       box-sizing: border-box;
@@ -260,7 +263,11 @@
     .el-select__selected-item,
     .el-select__placeholder {
       font-size: 13px;
-      line-height: 28px;
+      line-height: var(--table-pagination-control-height, 28px);
+    }
+
+    .settings-select .el-select__placeholder > span {
+      font-size: $page-size-font-size;
     }
   }
 

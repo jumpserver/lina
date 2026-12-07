@@ -142,6 +142,7 @@ export default {
       const secretTypes = []
       this.iPlatform.protocols?.forEach((p) => {
         secretTypes.push(...p['secret_types'])
+        if (p.name === 'svnc') secretTypes.push('ssh_key')
       })
       if (!this.form?.secret_type) {
         this.form.secret_type = secretTypes[0]

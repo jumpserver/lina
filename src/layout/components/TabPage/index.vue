@@ -57,7 +57,9 @@
           type="info"
           @close="helpAlertVisible = false"
         >
-          <span v-sanitize="iHelpMessage" class="announcement-main" />
+          <slot name="help-tip">
+            <span v-sanitize="iHelpMessage" class="announcement-main" />
+          </slot>
         </el-alert>
         <template v-if="!loading">
           <slot>

@@ -1,14 +1,21 @@
 <template>
-  <div class="json-editor">
+  <div class="json-editor" :class="{ 'json-editor--settings': settingsStyle }">
     <div class="json-editor-toolbar">
       <el-tooltip :content="$t('Format')" placement="top" :show-after="300">
-        <button type="button" class="format-btn" :disabled="disabled" @click="formatJson">
+        <button
+          type="button"
+          class="format-btn"
+          :aria-label="$t('Format')"
+          :disabled="disabled"
+          @click="formatJson"
+        >
           <svg class="format-icon" viewBox="0 0 16 16" aria-hidden="true">
             <rect x="1" y="2.3" width="14" height="1.4" rx="0.7" />
             <rect x="4" y="6" width="11" height="1.4" rx="0.7" />
             <rect x="4" y="9.6" width="11" height="1.4" rx="0.7" />
             <rect x="1" y="13.3" width="14" height="1.4" rx="0.7" />
           </svg>
+          <span v-if="settingsStyle">{{ $t('Format') }}</span>
         </button>
       </el-tooltip>
     </div>
@@ -17,8 +24,9 @@
       :disabled="disabled"
       :class="{ resize: resize === 'vertical' }"
       :extensions="extensions"
-      :style="editorStyle"
+      :style="settingsStyle ? undefined : { minHeight: '240px' }"
       class="editor"
+      @ready="observeSettingsGutter"
       @blur="handleBlur"
     />
   </div>
@@ -26,11 +34,13 @@
 
 <script>
 import { Codemirror } from 'vue-codemirror'
+import { foldMarkers } from '@/components/Settings/bodyEditor/foldMarkers'
 import { basicSetup, EditorView } from 'codemirror'
 import { StreamLanguage } from '@codemirror/language'
 import { json } from '@codemirror/legacy-modes/mode/javascript'
 import { markRaw } from 'vue'
 import _isEqual from 'lodash/isEqual'
+import { observeGutterWidth } from '@/components/Settings/bodyEditor/gutterWidth'
 
 function stringifyValue(value) {
   if (typeof value === 'string') {
@@ -53,6 +63,7 @@ export default {
   },
   props: {
     disabled: Boolean,
+    settingsStyle: Boolean,
     rawText: Boolean,
     value: {
       // JSON 顶层可以是任意合法值(数组/对象/字符串/数字/布尔/null),
@@ -86,16 +97,10 @@ export default {
       // Proxy 包裹会导致 lineNumbers 等 gutter 无法去重而重复渲染（行号出现多列）。
       extensions: markRaw([
         basicSetup,
+        foldMarkers,
         StreamLanguage.define(json),
         ...(this.lineWrapping ? [EditorView.lineWrapping] : [])
       ])
-    }
-  },
-  computed: {
-    editorStyle() {
-      return {
-        minHeight: '240px'
-      }
     }
   },
   watch: {
@@ -128,11 +133,16 @@ export default {
     }
   },
   beforeUnmount() {
+    this.gutterObserver?.disconnect()
     if (this.emitTimer) {
       clearTimeout(this.emitTimer)
     }
   },
   methods: {
+    observeSettingsGutter({ view }) {
+      this.gutterObserver?.disconnect()
+      if (this.settingsStyle) this.gutterObserver = observeGutterWidth(view, this.$el)
+    },
     parseEditorValue() {
       if (!this.editorValue.trim()) {
         return {}
@@ -178,7 +188,45 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.json-editor {
+@use '@/components/Settings/codeEditor' as editor;
+
+.json-editor :deep(.cm-editor) {
+  /* CodeMirror enforces flex with !important. Keep the flex layout but isolate
+     its editable caret from pointer clicks in the surrounding whitespace. */
+  display: inline-flex !important;
+  width: 100%;
+  vertical-align: top;
+}
+
+.json-editor--settings {
+  @include editor.surface;
+  width: 100%;
+
+  .json-editor-toolbar {
+    @include editor.toolbar;
+  }
+
+  .format-btn {
+    @include editor.tool;
+    @include editor.format-action;
+  }
+
+  .format-icon {
+    width: 15px;
+    height: 15px;
+    fill: currentColor;
+  }
+
+  :deep(.cm-editor) {
+    height: 180px;
+  }
+
+  .editor:not(.resize) :deep(.cm-editor) {
+    resize: none;
+  }
+}
+
+.json-editor:where(:not(.json-editor--settings)) {
   // DataForm 的 .el-form-item__content 是 flex 列且 align-items: flex-start，
   // 交叉轴不拉伸，容器需显式占满宽度，否则 CodeMirror 编辑器宽度会塌缩。
   width: 100%;
@@ -240,6 +288,7 @@ export default {
   // 边框由外层 .json-editor 统一承担，这里不再描边。
   :deep(.cm-editor) {
     height: 240px;
+    background: var(--el-bg-color);
   }
 
   :deep(.cm-focused) {

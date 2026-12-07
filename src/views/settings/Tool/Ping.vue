@@ -17,7 +17,7 @@ export default {
       fields: [
         {
           name: 'dest_ips',
-          label: this.$t('DA'),
+          label: this.$t('DestinationIP'),
           el: {
             placeholder: this.$t('DestinationIP')
           }

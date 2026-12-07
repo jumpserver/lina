@@ -20,6 +20,11 @@
       :before-close="beforeClose"
       :destroy-on-close="true"
       :items="items"
+      :pagination="pagination"
+      :current-page="currentPage"
+      :page-size="pageSize"
+      :pagination-total="filteredEntries.length"
+      :remote-search="pagination"
       :messages="messages"
       :columns="[{ key: 'label', label: placeholder || $t('SettingsForm.ListValue') }]"
       selectable
@@ -39,6 +44,9 @@
       @refresh="refreshList"
       @action="removeItems($event.ids)"
       @add="startQuickAdd"
+      @search-change="setSearch"
+      @page-change="page = $event"
+      @page-size-change="setPageSize"
     >
       <template v-if="description || examples.length" #help>
         <div class="settings-list-editor__help" :class="{ 'is-expanded': examplesExpanded }">
@@ -123,6 +131,7 @@ export default {
     selectionTone: SettingsListDialog.props.selectionTone,
     itemValidator: { type: Function, default: null },
     addDisabledReason: { type: String, default: '' },
+    pagination: Boolean,
     unique: Boolean,
     itemKey: { type: Function, default: null }
   },
@@ -133,6 +142,9 @@ export default {
       examplesExpanded: false,
       entries: [],
       nextEntryId: 0,
+      query: '',
+      page: 1,
+      pageSize: 20,
       unregisterEditor: null,
       loading: false,
       saving: false,
@@ -155,8 +167,24 @@ export default {
     hasQuickDraft() {
       return this.adding && this.quickValue !== ''
     },
+    filteredEntries() {
+      const query = this.query.trim().toLowerCase()
+      return this.pagination && query
+        ? this.entries.filter(({ value }) => value.toLowerCase().includes(query))
+        : this.entries
+    },
+    currentPage() {
+      return Math.min(
+        this.page,
+        Math.max(1, Math.ceil(this.filteredEntries.length / this.pageSize))
+      )
+    },
     items() {
-      return this.entries.map(({ id, value }) => ({ id, label: value }))
+      const offset = (this.currentPage - 1) * this.pageSize
+      const entries = this.pagination
+        ? this.filteredEntries.slice(offset, offset + this.pageSize)
+        : this.entries
+      return entries.map(({ id, value }) => ({ id, label: value }))
     },
     messages() {
       return {
@@ -179,20 +207,34 @@ export default {
     this.unregisterEditor?.()
   },
   methods: {
+    setSearch(query) {
+      if (!this.pagination) return
+      this.query = query
+      this.page = 1
+    },
+    setPageSize(size) {
+      this.pageSize = size
+      this.page = 1
+    },
     syncEntries(values) {
       if (!Array.isArray(values) || values.some((value) => typeof value !== 'string')) {
         throw new Error(this.$t('SetFailed'))
       }
-      const available = [...this.entries]
+      // Reuse row IDs on refresh, including successive occurrences of a legacy duplicate.
+      const available = new Map()
+      for (let i = this.entries.length - 1; i >= 0; i--) {
+        const entry = this.entries[i]
+        if (!available.has(entry.value)) available.set(entry.value, [])
+        available.get(entry.value).push(entry)
+      }
       this.entries = values
         .filter((value) => value.trim())
-        .map((value) => {
-          const index = available.findIndex((entry) => entry.value === value)
-          return index >= 0 ? available.splice(index, 1)[0] : { id: this.nextEntryId++, value }
-        })
+        .map((value) => available.get(value)?.pop() || { id: this.nextEntryId++, value })
+      this.page = this.currentPage
     },
     openEditor() {
       if (this.visible || this.isDisabled || this.pending) return
+      this.setSearch('')
       this.examplesExpanded = false
       this.syncEntries(this.value)
       this.adding = false
@@ -287,6 +329,7 @@ export default {
         await this.commitEntries(nextEntries)
         this.quickValue = ''
         this.quickError = ''
+        this.setSearch('')
         this.$refs.list?.clearSearch()
         await this.$nextTick()
         this.$refs.list?.highlightItem(nextEntries[0].id)
@@ -328,6 +371,7 @@ export default {
       // Only publish confirmed rows. A failed request leaves the previous list
       // and its selection intact, including items hidden by the search filter.
       this.entries = entries
+      this.page = this.currentPage
     },
     errorMessage(error) {
       const flatten = (value) => {

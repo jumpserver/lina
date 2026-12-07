@@ -17,14 +17,14 @@ export default {
       fields: [
         {
           name: 'dest_ips',
-          label: this.$t('DA'),
+          label: this.$t('DestinationIP'),
           el: {
             placeholder: this.$t('DestinationIP')
           }
         },
         {
           name: 'dest_port',
-          label: this.$t('DP'),
+          label: this.$t('DestinationPort'),
           el: {
             type: 'number',
             placeholder: this.$t('DestinationPort')

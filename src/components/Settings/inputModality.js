@@ -10,6 +10,8 @@ function trackInputMethod(event) {
     return
   }
   if (event.key === 'Escape' || event.altKey || event.ctrlKey || event.metaKey) return
+  // Arrow keys scroll the page while a disclosure button keeps its existing focus.
+  if (event.key.startsWith('Arrow') && event.target?.closest?.('.settings-section-toggle')) return
   const editingText = event.target?.closest?.(
     'input, textarea, [role="textbox"], [contenteditable="true"], [contenteditable=""]'
   )

@@ -1,3 +1,15 @@
+.settings-form-actions > .el-button.el-button--small {
+  flex-shrink: 0;
+  height: 30px;
+  min-height: 30px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--list-corner-radius, 4px);
+  font-size: 12px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
 // Opt in only migrated settings forms and their teleported dialogs.
 // Inputs stay quiet until focused; buttons/selects change only their surface.
 .settings-data-form,
