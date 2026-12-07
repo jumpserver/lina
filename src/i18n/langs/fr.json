@@ -4802,12 +4802,14 @@
     "ExecutionHelp": "Gérez l’accès au centre de tâches et le mode d’exécution des tâches Ansible",
     "Enable": "Activer le centre de tâches",
     "EnableHelp": "Les utilisateurs autorisés peuvent exécuter des tâches depuis le centre de tâches de l’espace de travail",
-    "IsolationHelp": "Exécute les tâches Ansible dans un conteneur Docker dédié",
+    "IsolationHelp": "Exécute les tâches Ansible dans un conteneur dédié. Une exécution locale peut nécessiter le mode privilégié de Core.",
     "Restrictions": "Restrictions sur les commandes",
     "RestrictionsHelp": "Choisissez les commandes à bloquer dans les tâches ponctuelles",
     "BlocklistHelp": "Toute commande ponctuelle contenant un terme de cette liste est bloquée. Nombre de termes configurés : {count}",
     "EntryHelp": "Ajoutez une commande à la fois. Appuyez sur Entrée pour l’enregistrer et en ajouter une autre.",
-    "InvalidEntry": "Saisissez une seule commande de 1 024 caractères maximum, sans espaces."
+    "InvalidEntry": "Saisissez une seule commande de 1 024 caractères maximum, sans espaces.",
+    "DisableIsolation": "Désactiver l’isolation Docker d’Ansible ?",
+    "LocalExecutionWarning": "Ansible s’exécutera dans Core. Si bwrap ne peut pas isoler les playbooks locaux, il faudra peut-être définir CORE_PRIVILEGED=true dans config.txt et recréer jms_core. Le service web aura aussi plus de droits sur l’hôte. Nous recommandons de garder l’isolation activée."
   },
   "AccountStorageSettings": {
     "Notice": "Configurez le coffre-fort externe qui conserve les identifiants des comptes des actifs.",

@@ -4735,12 +4735,14 @@
     "ExecutionHelp": "设置作业中心入口和 Ansible 作业的运行方式",
     "Enable": "启用作业中心",
     "EnableHelp": "开启后，有权限的用户可在工作台的「作业中心」运行作业",
-    "IsolationHelp": "在独立的 Docker 容器中运行 Ansible 作业",
+    "IsolationHelp": "开启后通过独立容器执行 Ansible 作业。关闭后在 Core 本地执行，部分 Playbook 可能需要特权模式。",
     "Restrictions": "命令限制",
     "RestrictionsHelp": "管理快捷作业中禁止执行的命令",
     "BlocklistHelp": "快捷命令命中黑名单时会被拒绝执行，当前配置 {count} 项",
     "EntryHelp": "每次添加一个命令，按回车保存后可继续添加。",
-    "InvalidEntry": "请输入不含空白字符的单个命令，最多 1024 个字符。"
+    "InvalidEntry": "请输入不含空白字符的单个命令，最多 1024 个字符。",
+    "DisableIsolation": "确认关闭 Ansible Docker 隔离？",
+    "LocalExecutionWarning": "关闭后，Ansible 作业将在 Core 中执行。若 bwrap 无法隔离本地 Playbook，可能需要在 config.txt 中设置 CORE_PRIVILEGED=true 并重建 jms_core 容器。这也会扩大 Web 服务对宿主机的权限，建议保持隔离开启。"
   },
   "AccountStorageSettings": {
     "Notice": "配置用于存储资产账号凭据的外部服务",

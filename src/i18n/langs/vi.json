@@ -4711,12 +4711,14 @@
     "ExecutionHelp": "Thiết lập quyền truy cập Trung tâm công việc và cách chạy công việc Ansible",
     "Enable": "Bật Trung tâm công việc",
     "EnableHelp": "Khi bật, người dùng có đủ quyền có thể vào “Trung tâm công việc” trong Bàn làm việc để chạy công việc",
-    "IsolationHelp": "Chạy các công việc Ansible trong một container Docker riêng",
+    "IsolationHelp": "Chạy tác vụ Ansible trong vùng chứa riêng. Chạy cục bộ có thể cần chế độ đặc quyền cho Core.",
     "Restrictions": "Hạn chế lệnh",
     "RestrictionsHelp": "Quản lý các lệnh bị chặn khi chạy lệnh nhanh",
     "BlocklistHelp": "Hệ thống sẽ chặn lệnh nhanh nếu lệnh chứa một mục trong danh sách. Số mục đã cấu hình: {count}",
     "EntryHelp": "Nhập từng lệnh một. Nhấn Enter để lưu và tiếp tục thêm lệnh khác.",
-    "InvalidEntry": "Nhập một lệnh duy nhất, tối đa 1.024 ký tự và không chứa ký tự trắng."
+    "InvalidEntry": "Nhập một lệnh duy nhất, tối đa 1.024 ký tự và không chứa ký tự trắng.",
+    "DisableIsolation": "Tắt cách ly Docker cho Ansible?",
+    "LocalExecutionWarning": "Ansible sẽ chạy trong Core. Nếu bwrap không thể cách ly Playbook cục bộ, bạn có thể cần đặt CORE_PRIVILEGED=true trong config.txt và tạo lại jms_core. Thao tác này cũng tăng quyền của dịch vụ web trên máy chủ. Bạn nên giữ chế độ cách ly."
   },
   "AccountStorageSettings": {
     "Notice": "Cấu hình dịch vụ lưu trữ bên ngoài dùng để bảo quản thông tin xác thực của tài khoản tài sản",

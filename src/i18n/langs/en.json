@@ -4735,12 +4735,14 @@
     "ExecutionHelp": "Control access to the Job Center and choose how Ansible jobs run",
     "Enable": "Enable Job Center",
     "EnableHelp": "Users with the appropriate permissions can run jobs from the Job Center in the Workbench",
-    "IsolationHelp": "Run Ansible jobs in a dedicated Docker container",
+    "IsolationHelp": "Run Ansible jobs in a dedicated container. Local Playbooks may require privileged mode for Core.",
     "Restrictions": "Command restrictions",
     "RestrictionsHelp": "Choose which commands to block in ad hoc jobs",
     "BlocklistHelp": "Ad hoc commands are rejected if they contain a term on this list. Configured terms: {count}",
     "EntryHelp": "Add one term at a time. Press Enter to save and add another.",
-    "InvalidEntry": "Enter a single term of up to 1,024 characters without spaces."
+    "InvalidEntry": "Enter a single term of up to 1,024 characters without spaces.",
+    "DisableIsolation": "Disable Docker isolation for Ansible?",
+    "LocalExecutionWarning": "Ansible jobs will run locally in Core. If bwrap cannot isolate Playbooks, you may need to set CORE_PRIVILEGED=true in config.txt and recreate jms_core. This also grants the web service extra host privileges. We recommend keeping isolation enabled."
   },
   "AccountStorageSettings": {
     "Notice": "Configure the external vault that stores asset account secrets.",

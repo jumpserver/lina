@@ -4715,12 +4715,14 @@
     "ExecutionHelp": "設定是否開放作業中心，以及 Ansible 作業的執行方式",
     "Enable": "啟用作業中心",
     "EnableHelp": "啟用後，具備權限的使用者可在工作檯的「作業中心」執行作業",
-    "IsolationHelp": "在獨立的 Docker 容器中執行 Ansible 作業",
+    "IsolationHelp": "開啟後透過獨立容器執行 Ansible 作業。關閉後在 Core 本機執行，部分 Playbook 可能需要特權模式。",
     "Restrictions": "命令限制",
     "RestrictionsHelp": "管理快捷作業中禁止執行的命令",
     "BlocklistHelp": "快捷命令若包含封鎖清單中的項目，系統會拒絕執行。目前已設定 {count} 項",
     "EntryHelp": "每次輸入一個命令，按 Enter 儲存後即可繼續新增。",
-    "InvalidEntry": "請輸入單一命令，長度上限為 1,024 個字元，且不可包含空白字元。"
+    "InvalidEntry": "請輸入單一命令，長度上限為 1,024 個字元，且不可包含空白字元。",
+    "DisableIsolation": "確定關閉 Ansible Docker 隔離？",
+    "LocalExecutionWarning": "關閉後，Ansible 作業將在 Core 中執行。若 bwrap 無法隔離本機 Playbook，可能需要在 config.txt 中設定 CORE_PRIVILEGED=true 並重建 jms_core 容器。這也會擴大 Web 服務對主機的權限，建議保持隔離開啟。"
   },
   "AccountStorageSettings": {
     "Notice": "設定用於存放資產帳號認證資料的外部服務",
