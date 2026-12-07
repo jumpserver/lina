@@ -1615,7 +1615,7 @@
   "PasskeyAddDisableInfo": "你的认证来源是 {source}, 不支持添加 Passkey",
   "PasskeyAlreadyRegistered": "当前设备或认证器已添加此账号的 Passkey，请使用已有 Passkey，或更换设备/认证器后重试。",
   "PasskeyCertificateError": "当前站点的 HTTPS 证书无效或不受信任，浏览器已阻止创建 Passkey。请联系管理员配置可信证书后重试。",
-  "PasskeySummary": "无密码生物识别认证",
+  "PasskeySummary": "使用设备上的通行密钥登录，无需输入密码",
   "Passphrase": "密钥密码",
   "Password": "密码",
   "PasswordAndSSHKey": "用户登录",
@@ -4978,5 +4978,39 @@
     "URLDetails": "如 Koko 独立部署或使用自定义代理路径，请填写客户端可访问的完整 HTTP 或 HTTPS 地址。地址不能包含用户名、密码、末尾斜线、查询参数或片段。授权使用「基本设置」中的站点 URL",
     "DisableBeforeClearing": "请先关闭 MCP，再清空访问地址",
     "RegistrationDetails": "仅在 MCP 启用时生效。关闭自动注册后，新客户端无法自行注册，已有授权不受影响"
+  },
+  "AuthBasicSettings": {
+    "Description": "设置默认邮箱后缀、密码找回链接和第三方登录跳转提示",
+    "EmailSuffix": "默认邮箱后缀",
+    "EmailSuffixHelp": "第三方认证未提供邮箱时，用此后缀生成用户的邮箱地址",
+    "ForgotPasswordHelp": "登录页的「忘记密码」链接指向此地址。留空时使用系统自带的密码找回页面",
+    "RedirectNotice": "登录跳转提示",
+    "RedirectNoticeHelp": "自动跳转到第三方认证页面前，显示 3 秒倒计时，用户可取消跳转",
+    "EmailSuffixDetails": "如果用户名本身是有效的邮箱地址，系统会直接使用。否则，系统会将用户名与后缀组合成邮箱地址，例如 {example}"
+  },
+  "AuthIntegrations": {
+    "NoMatches": "没有匹配的认证方式",
+    "Directory": "目录与认证服务",
+    "Collaboration": "协作平台",
+    "Device": "设备认证",
+    "Ldap": "AD/LDAP",
+    "LdapHA": "AD/LDAP HA",
+    "Saml": "SAML 2.0",
+    "UKey": "UKey",
+    "Lark": "Lark",
+    "Radius": "RADIUS",
+    "LdapHelp": "使用 AD 或 LDAP 目录中的用户名和密码登录",
+    "LdapHAHelp": "接入备用 AD 或 LDAP 目录进行身份验证",
+    "RadiusHelp": "通过 RADIUS 服务器验证身份，支持多因素认证",
+    "CasHelp": "复用已有的 CAS 登录会话，无需重复登录",
+    "OidcHelp": "通过 OpenID Connect 接入统一身份认证服务",
+    "SamlHelp": "使用身份提供方签发的 SAML 断言完成单点登录",
+    "OAuthHelp": "通过 OAuth 2.0 授权获取用户身份并登录",
+    "PlatformHelp": "允许成员通过{platform}登录",
+    "UKeyHelp": "使用 UKey 中的数字证书验证用户身份",
+    "Tab": "认证集成",
+    "Search": "搜索认证方式",
+    "NoneEnabled": "暂无已启用的认证方式",
+    "Disabled": "未启用"
   }
 }

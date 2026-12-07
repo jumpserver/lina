@@ -1887,7 +1887,7 @@
   "PasskeyAddDisableInfo": "Su fuente de autenticación es {source}, no se admite la adición de Passkey.",
   "PasskeyAlreadyRegistered": "Este dispositivo o autenticador ya tiene una clave de acceso para esta cuenta. Use la clave existente o inténtelo con otro dispositivo o autenticador.",
   "PasskeyCertificateError": "El navegador ha bloqueado la creación de la clave de acceso porque el certificado HTTPS de este sitio no es válido o no es de confianza. Pida al administrador que configure un certificado de confianza y vuelva a intentarlo.",
-  "PasskeySummary": "Autenticación biométrica sin contraseña",
+  "PasskeySummary": "Inicie sesión con la clave de acceso de su dispositivo sin introducir una contraseña",
   "Passphrase": "Contraseña de la clave",
   "Password": "Contraseña",
   "PasswordAndSSHKey": "Inicio de sesión de usuario",
@@ -4945,5 +4945,39 @@
     "URLDetails": "Si Koko se implementa por separado o usa una ruta de proxy personalizada, introduzca la URL HTTP o HTTPS completa a la que puedan acceder los clientes. No incluya credenciales, barra final, parámetros de consulta ni fragmentos. Para la autorización se utiliza la URL del sitio definida en «Configuración básica»",
     "DisableBeforeClearing": "Desactive MCP antes de borrar la URL de acceso",
     "RegistrationDetails": "Esta opción solo se aplica cuando MCP está activado. Si desactiva el registro automático, los nuevos clientes no podrán registrarse por su cuenta. Las autorizaciones existentes seguirán vigentes"
+  },
+  "AuthBasicSettings": {
+    "Description": "Configure el dominio de correo predeterminado, el enlace para restablecer la contraseña y el aviso de redirección al iniciar sesión",
+    "EmailSuffix": "Dominio de correo predeterminado",
+    "EmailSuffixHelp": "Si el proveedor de identidad no facilita una dirección de correo, se genera una con este dominio",
+    "ForgotPasswordHelp": "El enlace «¿Olvidó su contraseña?» de la página de inicio de sesión abre esta URL. Deje el campo en blanco para usar la página de restablecimiento del sistema",
+    "RedirectNotice": "Aviso de redirección al iniciar sesión",
+    "RedirectNoticeHelp": "Muestra una cuenta atrás de 3 segundos para que el usuario pueda cancelar la redirección automática al proveedor de identidad",
+    "EmailSuffixDetails": "Si el nombre de usuario ya es una dirección de correo válida, se usa tal cual. En caso contrario, se le añade el dominio para formar una dirección como {example}"
+  },
+  "AuthIntegrations": {
+    "NoMatches": "No se encontraron métodos de inicio de sesión que coincidan con la búsqueda",
+    "Directory": "Directorios y servicios de autenticación",
+    "Collaboration": "Plataformas de colaboración",
+    "Device": "Autenticación con dispositivos",
+    "Ldap": "AD/LDAP",
+    "LdapHA": "AD/LDAP HA",
+    "Saml": "SAML 2.0",
+    "UKey": "UKey",
+    "Lark": "Lark",
+    "Radius": "RADIUS",
+    "LdapHelp": "Inicie sesión con el nombre de usuario y la contraseña de Active Directory o de un directorio LDAP",
+    "LdapHAHelp": "Use un directorio secundario de AD o LDAP para autenticar a los usuarios",
+    "RadiusHelp": "Valide las credenciales con un servidor RADIUS, con la opción de usar autenticación multifactor",
+    "CasHelp": "Acceda a varias aplicaciones con una sesión de CAS ya iniciada",
+    "OidcHelp": "Permita que los usuarios inicien sesión a través de un proveedor de identidad compatible con OpenID Connect",
+    "SamlHelp": "Use las aserciones SAML del proveedor de identidad para el inicio de sesión único",
+    "OAuthHelp": "Obtenga datos de usuario de un servicio externo mediante OAuth 2.0 para iniciar sesión",
+    "PlatformHelp": "Permita que los miembros inicien sesión con {platform}",
+    "UKeyHelp": "Verifique la identidad del usuario con el certificado digital almacenado en una UKey",
+    "Tab": "Integraciones",
+    "Search": "Buscar métodos de inicio de sesión",
+    "NoneEnabled": "No hay métodos de inicio de sesión habilitados",
+    "Disabled": "Desactivado"
   }
 }

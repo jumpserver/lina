@@ -1560,7 +1560,7 @@
   "PasskeyAddDisableInfo": "Sua fonte de autenticação é {source}, a adição de Passkey não é suportada",
   "PasskeyAlreadyRegistered": "Este dispositivo ou autenticador já tem uma chave de acesso para esta conta. Use a chave existente ou tente outro dispositivo ou autenticador.",
   "PasskeyCertificateError": "O navegador bloqueou a criação da chave de acesso porque o certificado HTTPS deste site é inválido ou não confiável. Peça ao administrador para configurar um certificado confiável e tente novamente.",
-  "PasskeySummary": "Autenticação biométrica sem senha",
+  "PasskeySummary": "Entre com a chave de acesso do seu dispositivo sem precisar digitar uma senha",
   "Passphrase": "Senha da chave",
   "Password": " Senha ",
   "PasswordAndSSHKey": "Login do usuário",
@@ -4953,5 +4953,39 @@
     "URLDetails": "Se o Koko for implantado separadamente ou usar um caminho de proxy personalizado, informe a URL HTTP ou HTTPS completa que os clientes podem acessar. Não inclua credenciais, barra final, parâmetros de consulta nem fragmentos. A autorização usa a URL do site definida em “Configurações básicas”",
     "DisableBeforeClearing": "Desative o MCP antes de apagar a URL de acesso",
     "RegistrationDetails": "Esta opção só se aplica quando o MCP está ativado. Se você desativar o registro automático, os novos clientes não poderão se registrar por conta própria. As autorizações existentes continuarão válidas"
+  },
+  "AuthBasicSettings": {
+    "Description": "Configure o domínio de e-mail padrão, o link para redefinir a senha e o aviso de redirecionamento no login",
+    "EmailSuffix": "Domínio de e-mail padrão",
+    "EmailSuffixHelp": "Se o provedor de identidade não informar um endereço de e-mail, o sistema criará um com este domínio",
+    "ForgotPasswordHelp": "O link “Esqueci minha senha” na página de login abre esta URL. Deixe o campo em branco para usar a página de redefinição de senha do sistema",
+    "RedirectNotice": "Aviso de redirecionamento no login",
+    "RedirectNoticeHelp": "Exibe uma contagem regressiva de 3 segundos para que o usuário possa cancelar o redirecionamento automático para o provedor de identidade",
+    "EmailSuffixDetails": "Se o nome de usuário já for um endereço de e-mail válido, ele será usado sem alterações. Caso contrário, o domínio será acrescentado para formar um endereço como {example}"
+  },
+  "AuthIntegrations": {
+    "NoMatches": "Nenhum método de login corresponde à pesquisa",
+    "Directory": "Diretórios e serviços de autenticação",
+    "Collaboration": "Plataformas de colaboração",
+    "Device": "Autenticação por dispositivo",
+    "Ldap": "AD/LDAP",
+    "LdapHA": "AD/LDAP HA",
+    "Saml": "SAML 2.0",
+    "UKey": "UKey",
+    "Lark": "Lark",
+    "Radius": "RADIUS",
+    "LdapHelp": "Entre com o nome de usuário e a senha do Active Directory ou de um diretório LDAP",
+    "LdapHAHelp": "Use um diretório AD ou LDAP secundário para autenticar os usuários",
+    "RadiusHelp": "Valide as credenciais em um servidor RADIUS, com a opção de usar a autenticação multifator",
+    "CasHelp": "Acesse vários aplicativos com uma sessão CAS já iniciada",
+    "OidcHelp": "Permita que os usuários entrem por meio de um provedor de identidade compatível com o OpenID Connect",
+    "SamlHelp": "Use as asserções SAML do provedor de identidade para o login único",
+    "OAuthHelp": "Obtenha os dados do usuário de um serviço externo via OAuth 2.0 para fazer login",
+    "PlatformHelp": "Permita que os membros entrem com {platform}",
+    "UKeyHelp": "Verifique a identidade do usuário com um certificado digital armazenado em uma UKey",
+    "Tab": "Integrações",
+    "Search": "Pesquisar métodos de login",
+    "NoneEnabled": "Nenhum método de login está ativado",
+    "Disabled": "Desativado"
   }
 }

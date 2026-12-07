@@ -1560,7 +1560,7 @@
   "PasskeyAddDisableInfo": "인증 소스가 {source}이므로 Passkey 추가를 지원하지 않습니다",
   "PasskeyAlreadyRegistered": "이 기기 또는 인증기에는 이 계정의 패스키가 이미 등록되어 있습니다. 기존 패스키를 사용하거나 다른 기기 또는 인증기로 다시 시도하세요.",
   "PasskeyCertificateError": "이 사이트의 HTTPS 인증서가 유효하지 않거나 신뢰할 수 없어 브라우저가 패스키 생성을 차단했습니다. 관리자에게 신뢰할 수 있는 인증서를 설정하도록 요청한 후 다시 시도하세요.",
-  "PasskeySummary": "무비밀번호 생체 인증",
+  "PasskeySummary": "비밀번호를 입력하지 않고 기기의 패스키로 로그인합니다",
   "Passphrase": "키 비밀번호",
   "Password": "비밀번호",
   "PasswordAndSSHKey": "사용자 로그인",
@@ -4947,5 +4947,39 @@
     "URLDetails": "Koko를 별도로 배포했거나 사용자 지정 프록시 경로를 사용하는 경우 클라이언트에서 접근할 수 있는 전체 HTTP 또는 HTTPS URL을 입력하세요. 사용자 이름, 비밀번호, 끝의 슬래시, 쿼리 매개변수, 프래그먼트는 제외하세요. 접근 승인에는 ‘기본 설정’의 사이트 URL이 사용됩니다",
     "DisableBeforeClearing": "접근 URL을 지우려면 먼저 MCP를 비활성화하세요",
     "RegistrationDetails": "MCP가 활성화된 경우에만 적용됩니다. 자동 등록을 끄면 새 클라이언트가 직접 등록할 수 없으며 기존 승인에는 영향을 주지 않습니다"
+  },
+  "AuthBasicSettings": {
+    "Description": "기본 이메일 도메인, 비밀번호 재설정 링크, 외부 인증 페이지 이동 안내를 설정합니다",
+    "EmailSuffix": "기본 이메일 도메인",
+    "EmailSuffixHelp": "외부 인증 서비스에서 이메일 주소를 제공하지 않으면 이 도메인으로 사용자의 이메일 주소를 생성합니다",
+    "ForgotPasswordHelp": "로그인 화면의 비밀번호 찾기 링크를 클릭하면 이 URL이 열립니다. 비워 두면 기본 비밀번호 재설정 페이지가 열립니다",
+    "RedirectNotice": "로그인 시 페이지 이동 안내",
+    "RedirectNoticeHelp": "외부 인증 페이지로 자동 이동하기 전에 3초 동안 카운트다운을 표시하여 사용자가 이동을 취소할 수 있도록 합니다",
+    "EmailSuffixDetails": "사용자 이름이 유효한 이메일 주소이면 그대로 사용합니다. 그렇지 않으면 사용자 이름과 도메인을 조합해 {example} 형식의 주소를 생성합니다"
+  },
+  "AuthIntegrations": {
+    "NoMatches": "일치하는 인증 방식이 없습니다",
+    "Directory": "디렉터리 및 인증 서비스",
+    "Collaboration": "협업 플랫폼",
+    "Device": "기기 인증",
+    "Ldap": "AD/LDAP",
+    "LdapHA": "AD/LDAP HA",
+    "Saml": "SAML 2.0",
+    "UKey": "UKey",
+    "Lark": "Lark",
+    "Radius": "RADIUS",
+    "LdapHelp": "Active Directory 또는 LDAP 디렉터리의 사용자 이름과 비밀번호로 로그인합니다",
+    "LdapHAHelp": "보조 AD 또는 LDAP 디렉터리를 통해 사용자를 인증합니다",
+    "RadiusHelp": "RADIUS 서버에서 사용자 인증을 수행하며 다중 인증도 지원합니다",
+    "CasHelp": "기존 CAS 세션을 사용해 다시 로그인하지 않고 여러 애플리케이션에 접근합니다",
+    "OidcHelp": "OpenID Connect를 지원하는 인증 제공자를 통해 로그인합니다",
+    "SamlHelp": "인증 제공자가 발급한 SAML 어설션을 사용해 싱글 사인온을 구현합니다",
+    "OAuthHelp": "OAuth 2.0으로 권한을 부여받아 외부 서비스에서 사용자 정보를 가져와 로그인합니다",
+    "PlatformHelp": "구성원이 {platform} 계정으로 로그인할 수 있도록 허용합니다",
+    "UKeyHelp": "UKey에 저장된 디지털 인증서로 사용자 신원을 확인합니다",
+    "Tab": "인증 연동",
+    "Search": "인증 방식 검색",
+    "NoneEnabled": "활성화된 인증 방식이 없습니다",
+    "Disabled": "비활성화"
   }
 }

@@ -1580,7 +1580,7 @@
   "PasskeyAddDisableInfo": "Votre source d'authentification est {source}, et l'ajout d'une clé d'accès n'est pas pris en charge",
   "PasskeyAlreadyRegistered": "Cet appareil ou cet authentificateur possède déjà une clé d’accès pour ce compte. Utilisez la clé existante ou réessayez avec un autre appareil ou authentificateur.",
   "PasskeyCertificateError": "Le navigateur a bloqué la création de la clé d’accès car le certificat HTTPS de ce site est invalide ou non fiable. Demandez à l’administrateur de configurer un certificat de confiance, puis réessayez.",
-  "PasskeySummary": "Authentification biométrique sans mot de passe",
+  "PasskeySummary": "Connectez-vous avec la clé d’accès de votre appareil sans saisir de mot de passe",
   "Passphrase": "Mot de passe de la clé",
   "Password": "Mot de passe",
   "PasswordAndSSHKey": "Connexion utilisateur",
@@ -5045,5 +5045,39 @@
     "URLDetails": "Si Koko est déployé séparément ou utilise un chemin de proxy personnalisé, indiquez l’URL HTTP ou HTTPS complète accessible aux clients. N’incluez ni identifiants, ni barre oblique finale, ni paramètres de requête, ni fragment. L’autorisation utilise l’URL du site définie dans « Général »",
     "DisableBeforeClearing": "Désactivez MCP avant d’effacer l’URL d’accès",
     "RegistrationDetails": "Ce réglage ne s’applique que lorsque MCP est activé. Si vous désactivez l’inscription automatique, les nouveaux clients ne pourront plus s’inscrire eux-mêmes. Les autorisations existantes restent valides"
+  },
+  "AuthBasicSettings": {
+    "Description": "Définissez le domaine de messagerie par défaut, le lien de réinitialisation du mot de passe et l’avis de redirection à la connexion",
+    "EmailSuffix": "Domaine de messagerie par défaut",
+    "EmailSuffixHelp": "Si le fournisseur d’identité ne transmet pas d’adresse e-mail, une adresse est créée avec ce domaine",
+    "ForgotPasswordHelp": "Le lien « Mot de passe oublié ? » de la page de connexion ouvre cette URL. Laissez ce champ vide pour utiliser la page de réinitialisation intégrée",
+    "RedirectNotice": "Avis de redirection à la connexion",
+    "RedirectNoticeHelp": "Affiche un compte à rebours de 3 secondes pour permettre à l’utilisateur d’annuler la redirection automatique vers le fournisseur d’identité",
+    "EmailSuffixDetails": "Si le nom d’utilisateur est une adresse e-mail valide, il est utilisé tel quel. Sinon, le domaine y est ajouté pour former une adresse comme {example}"
+  },
+  "AuthIntegrations": {
+    "NoMatches": "Aucune méthode de connexion ne correspond à la recherche",
+    "Directory": "Annuaires et services d’authentification",
+    "Collaboration": "Plateformes collaboratives",
+    "Device": "Authentification par appareil",
+    "Ldap": "AD/LDAP",
+    "LdapHA": "AD/LDAP HA",
+    "Saml": "SAML 2.0",
+    "UKey": "UKey",
+    "Lark": "Lark",
+    "Radius": "RADIUS",
+    "LdapHelp": "Connectez-vous avec le nom d’utilisateur et le mot de passe d’Active Directory ou d’un annuaire LDAP",
+    "LdapHAHelp": "Utilisez un annuaire AD ou LDAP secondaire pour authentifier les utilisateurs",
+    "RadiusHelp": "Vérifiez les identifiants via un serveur RADIUS, avec ou sans authentification multifacteur",
+    "CasHelp": "Accédez à plusieurs applications avec une session CAS déjà ouverte",
+    "OidcHelp": "Autorisez les utilisateurs à se connecter via un fournisseur d’identité compatible avec OpenID Connect",
+    "SamlHelp": "Utilisez les assertions SAML du fournisseur d’identité pour l’authentification unique",
+    "OAuthHelp": "Récupérez les informations de l’utilisateur auprès d’un service tiers via OAuth 2.0 pour le connecter",
+    "PlatformHelp": "Autorisez les membres à se connecter avec {platform}",
+    "UKeyHelp": "Vérifiez l’identité de l’utilisateur à l’aide d’un certificat numérique stocké sur une clé UKey",
+    "Tab": "Intégrations",
+    "Search": "Rechercher un mode de connexion",
+    "NoneEnabled": "Aucune méthode de connexion n’est activée",
+    "Disabled": "Désactivé"
   }
 }

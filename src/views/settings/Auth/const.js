@@ -31,10 +31,10 @@ export function getAuthItems() {
     {
       name: 'LdapHA',
       logo: getAssetUrl('img/auth/ldap_logo.png'),
-      title: t('AD/LDAP HA'),
+      title: t('AuthIntegrations.LdapHA'),
       authKey: 'AUTH_LDAP_HA',
-      description: t('LdapHaSummary'),
-      type: 'common'
+      description: t('AuthIntegrations.LdapHAHelp'),
+      type: 'directory'
     },
     {
       name: 'OIDC',
@@ -42,15 +42,15 @@ export function getAuthItems() {
       logo: getAssetUrl('img/auth/oidc_logo.png'),
       authKey: 'AUTH_OPENID',
       type: 'SSO',
-      description: t('OidcSummary')
+      description: t('AuthIntegrations.OidcHelp')
     },
     {
       name: 'SAML2',
       logo: getAssetUrl('img/auth/saml2_logo.png'),
-      title: t('SAML2'),
+      title: t('AuthIntegrations.Saml'),
       authKey: 'AUTH_SAML2',
       type: 'SSO',
-      description: t('Saml2Summary')
+      description: t('AuthIntegrations.SamlHelp')
     },
     {
       name: 'OAuth2',
@@ -58,62 +58,57 @@ export function getAuthItems() {
       title: t('OAuth2'),
       authKey: 'AUTH_OAUTH2',
       type: 'SSO',
-      description: t('OAuth2Summary')
+      description: t('AuthIntegrations.OAuthHelp')
     },
     {
       name: 'WeCom',
       logo: getAssetUrl('img/auth/wecom_logo.png'),
       title: t('WeCom'),
       authKey: 'AUTH_WECOM',
-      type: 'IdP',
-      description: t('WeComSummary')
+      type: 'collaboration'
     },
     {
       name: 'DingTalk',
       logo: getAssetUrl('img/auth/dingtalk_logo.webp'),
       title: t('DingTalk'),
       authKey: 'AUTH_DINGTALK',
-      type: 'IdP',
-      description: t('DingTalkSummary')
+      type: 'collaboration'
     },
     {
       name: 'FeiShu',
       logo: getAssetUrl('img/auth/feishu_logo.png'),
       title: t('FeiShu'),
       authKey: 'AUTH_FEISHU',
-      type: 'IdP',
-      description: t('FeiShuSummary')
+      type: 'collaboration'
     },
     {
       name: 'Lark',
       logo: getAssetUrl('img/auth/lark_logo.png'),
-      title: t('Lark'),
+      title: t('AuthIntegrations.Lark'),
       authKey: 'AUTH_LARK',
-      type: 'IdP',
-      description: t('LarkSummary')
+      type: 'collaboration'
     },
     {
       name: 'Slack',
       logo: getAssetUrl('img/auth/slack_logo.png'),
       title: t('Slack'),
       authKey: 'AUTH_SLACK',
-      type: 'IdP',
-      description: t('SlackSummary')
+      type: 'collaboration'
     },
     {
       name: 'Radius',
       logo: getAssetUrl('img/auth/radius_logo.png'),
-      title: t('Radius'),
+      title: t('AuthIntegrations.Radius'),
       authKey: 'AUTH_RADIUS',
-      type: 'common',
-      description: t('RadiusSummary')
+      type: 'directory',
+      description: t('AuthIntegrations.RadiusHelp')
     },
     {
       name: 'UKey',
-      logo: getAssetUrl('@/assets/img/auth/ukey_logo.png'),
-      title: t('UKey'),
+      logo: getAssetUrl('img/auth/ukey_logo.png'),
+      title: t('AuthIntegrations.UKey'),
       authKey: 'AUTH_UKEY',
-      description: t('UKeySummary'),
+      description: t('AuthIntegrations.UKeyHelp'),
       type: 'device'
     }
   ]
@@ -122,17 +117,17 @@ export function getAuthItems() {
     {
       name: 'LDAP',
       logo: getAssetUrl('img/auth/ldap_logo.png'),
-      title: t('AD/LDAP'),
+      title: t('AuthIntegrations.Ldap'),
       authKey: 'AUTH_LDAP',
-      type: 'common',
-      description: t('LdapSummary')
+      type: 'directory',
+      description: t('AuthIntegrations.LdapHelp')
     },
     {
       name: 'CAS',
       logo: getAssetUrl('img/auth/cas_logo.png'),
       title: t('CAS'),
       authKey: 'AUTH_CAS',
-      description: t('CasSummary'),
+      description: t('AuthIntegrations.CasHelp'),
       type: 'SSO'
     },
     {
@@ -141,13 +136,15 @@ export function getAuthItems() {
       title: t('Passkey'),
       authKey: 'AUTH_PASSKEY',
       description: t('PasskeySummary'),
-      type: 'common'
+      type: 'device'
     }
   ]
 
   if (store.getters.hasValidLicense) {
-    // 把 AUTH_LDAP_HA 加到 authItems 中的 AUTH_LDAP 后面
     authItems.push(...xpackBackends)
   }
-  return authItems
+  return authItems.map((item) => ({
+    ...item,
+    description: item.description || t('AuthIntegrations.PlatformHelp', { platform: item.title })
+  }))
 }

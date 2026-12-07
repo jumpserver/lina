@@ -575,14 +575,6 @@ export default {
     line-height: var(--tab-page-header-height, 34px);
     background-color: var(--tab-page-navigation-background-color);
   }
-
-  .el-tabs__nav-next {
-    right: 10px;
-  }
-
-  .el-tabs__nav-prev {
-    left: 10px;
-  }
 }
 
 .tab-page {

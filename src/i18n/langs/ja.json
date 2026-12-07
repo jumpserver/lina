@@ -1493,7 +1493,7 @@
   "PasskeyAddDisableInfo": "認証ソースは {source} で、Passkeyの追加はサポートされていません",
   "PasskeyAlreadyRegistered": "このデバイスまたは認証器には、このアカウントのパスキーがすでに登録されています。既存のパスキーを使用するか、別のデバイスまたは認証器で再試行してください。",
   "PasskeyCertificateError": "このサイトの HTTPS 証明書が無効または信頼されていないため、ブラウザーがパスキーの作成をブロックしました。管理者に信頼できる証明書の設定を依頼してから、再試行してください。",
-  "PasskeySummary": "パスワード不要の生体認証",
+  "PasskeySummary": "デバイスのパスキーを使って、パスワードを入力せずにログインできます",
   "Passphrase": "キーコード",
   "Password": "パスワード",
   "PasswordAndSSHKey": "ユーザーログイン",
@@ -4951,5 +4951,39 @@
     "URLDetails": "Koko を別環境にデプロイしている場合や、独自のプロキシパスを使用している場合は、クライアントからアクセスできる完全な HTTP または HTTPS の URL を入力してください。ユーザー名、パスワード、末尾のスラッシュ、クエリパラメーター、フラグメントは含めないでください。認可には「基本設定」のサイト URL が使用されます",
     "DisableBeforeClearing": "アクセス URL を消去する前に MCP を無効にしてください",
     "RegistrationDetails": "この設定は MCP が有効な場合にのみ適用されます。自動登録を無効にすると、新しいクライアントは自動で登録できなくなります。既存の認可には影響しません"
+  },
+  "AuthBasicSettings": {
+    "Description": "既定のメールドメイン、パスワード再設定用のリンク、外部認証ページへのリダイレクト通知を設定します",
+    "EmailSuffix": "既定のメールドメイン",
+    "EmailSuffixHelp": "認証プロバイダーからメールアドレスが提供されない場合、このドメインを使ってユーザーのメールアドレスを生成します",
+    "ForgotPasswordHelp": "ログイン画面の「パスワードをお忘れの方」からこの URL に移動します。空欄の場合は、標準のパスワード再設定画面が開きます",
+    "RedirectNotice": "ログイン時のリダイレクト通知",
+    "RedirectNoticeHelp": "外部認証ページに自動で移動する前に 3 秒間のカウントダウンを表示し、ユーザーが移動をキャンセルできるようにします",
+    "EmailSuffixDetails": "ユーザー名が有効なメールアドレスであれば、そのまま使用します。それ以外の場合は、ユーザー名にドメインを付けて {example} のようなアドレスを生成します"
+  },
+  "AuthIntegrations": {
+    "NoMatches": "一致する認証方式がありません",
+    "Directory": "ディレクトリ・認証サービス",
+    "Collaboration": "コラボレーションツール",
+    "Device": "デバイス認証",
+    "Ldap": "AD/LDAP",
+    "LdapHA": "AD/LDAP HA",
+    "Saml": "SAML 2.0",
+    "UKey": "UKey",
+    "Lark": "Lark",
+    "Radius": "RADIUS",
+    "LdapHelp": "Active Directory または LDAP のユーザー名とパスワードでログインします",
+    "LdapHAHelp": "予備の AD または LDAP ディレクトリでユーザーを認証します",
+    "RadiusHelp": "RADIUS サーバーで認証します。多要素認証も利用できます",
+    "CasHelp": "既存の CAS セッションを使って、アプリケーションごとの再ログインを省略できます",
+    "OidcHelp": "OpenID Connect に対応した認証プロバイダー経由でログインします",
+    "SamlHelp": "認証プロバイダーが発行する SAML アサーションを使ってシングルサインオンを行います",
+    "OAuthHelp": "OAuth 2.0 の認可を受けて外部サービスからユーザー情報を取得し、ログインします",
+    "PlatformHelp": "メンバーが {platform} でログインできるようにします",
+    "UKeyHelp": "UKey に保存された電子証明書でユーザーを認証します",
+    "Tab": "認証連携",
+    "Search": "認証方式を検索",
+    "NoneEnabled": "有効な認証方式はありません",
+    "Disabled": "無効"
   }
 }

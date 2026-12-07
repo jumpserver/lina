@@ -1560,7 +1560,7 @@
   "PasskeyAddDisableInfo": "Nguồn xác thực của bạn là {source}, không hỗ trợ thêm Passkey",
   "PasskeyAlreadyRegistered": "Thiết bị hoặc trình xác thực này đã có khóa truy cập cho tài khoản này. Hãy dùng khóa hiện có hoặc thử lại bằng thiết bị hay trình xác thực khác.",
   "PasskeyCertificateError": "Trình duyệt đã chặn việc tạo khóa truy cập vì chứng chỉ HTTPS của trang web này không hợp lệ hoặc không đáng tin cậy. Hãy liên hệ quản trị viên để cấu hình chứng chỉ đáng tin cậy rồi thử lại.",
-  "PasskeySummary": "Xác thực sinh trắc học không cần mật khẩu",
+  "PasskeySummary": "Đăng nhập bằng khóa truy cập trên thiết bị mà không cần nhập mật khẩu",
   "Passphrase": "Mật khẩu khóa",
   "Password": "Mật khẩu",
   "PasswordAndSSHKey": "Đăng nhập người dùng",
@@ -4954,5 +4954,39 @@
     "URLDetails": "Nếu Koko được triển khai riêng hoặc sử dụng đường dẫn proxy tùy chỉnh, hãy nhập URL HTTP hoặc HTTPS đầy đủ mà ứng dụng khách có thể truy cập. Không đưa tên người dùng, mật khẩu, dấu gạch chéo ở cuối, tham số truy vấn hoặc phần định danh sau dấu # vào URL. Quá trình ủy quyền sử dụng URL trang web trong phần Cài đặt cơ bản",
     "DisableBeforeClearing": "Hãy tắt MCP trước khi xóa URL truy cập",
     "RegistrationDetails": "Cài đặt này chỉ có hiệu lực khi bật MCP. Khi tắt đăng ký tự động, ứng dụng khách mới không thể tự đăng ký. Các quyền truy cập đã cấp vẫn có hiệu lực"
+  },
+  "AuthBasicSettings": {
+    "Description": "Thiết lập tên miền email mặc định, liên kết đặt lại mật khẩu và thông báo chuyển hướng khi đăng nhập",
+    "EmailSuffix": "Tên miền email mặc định",
+    "EmailSuffixHelp": "Nếu nhà cung cấp danh tính không trả về địa chỉ email, hệ thống sẽ dùng tên miền này để tạo địa chỉ email cho người dùng",
+    "ForgotPasswordHelp": "Liên kết “Quên mật khẩu” trên trang đăng nhập sẽ mở URL này. Để trống để sử dụng trang đặt lại mật khẩu của hệ thống",
+    "RedirectNotice": "Thông báo chuyển hướng khi đăng nhập",
+    "RedirectNoticeHelp": "Hiển thị đồng hồ đếm ngược 3 giây để người dùng có thể hủy việc tự động chuyển hướng đến nhà cung cấp danh tính",
+    "EmailSuffixDetails": "Nếu tên người dùng đã là một địa chỉ email hợp lệ, hệ thống sẽ dùng nguyên địa chỉ đó. Nếu không, hệ thống sẽ ghép tên người dùng với tên miền để tạo địa chỉ email, ví dụ {example}"
+  },
+  "AuthIntegrations": {
+    "NoMatches": "Không tìm thấy phương thức đăng nhập phù hợp",
+    "Directory": "Dịch vụ thư mục và xác thực",
+    "Collaboration": "Nền tảng cộng tác",
+    "Device": "Xác thực bằng thiết bị",
+    "Ldap": "AD/LDAP",
+    "LdapHA": "AD/LDAP HA",
+    "Saml": "SAML 2.0",
+    "UKey": "UKey",
+    "Lark": "Lark",
+    "Radius": "RADIUS",
+    "LdapHelp": "Đăng nhập bằng tên người dùng và mật khẩu trong Active Directory hoặc thư mục LDAP",
+    "LdapHAHelp": "Xác thực người dùng qua thư mục AD hoặc LDAP dự phòng",
+    "RadiusHelp": "Xác minh thông tin đăng nhập qua máy chủ RADIUS, có hỗ trợ xác thực đa yếu tố",
+    "CasHelp": "Dùng phiên CAS hiện tại để đăng nhập vào các ứng dụng mà không cần xác thực lại",
+    "OidcHelp": "Cho phép người dùng đăng nhập qua nhà cung cấp danh tính hỗ trợ OpenID Connect",
+    "SamlHelp": "Sử dụng xác nhận SAML do nhà cung cấp danh tính cấp để đăng nhập một lần",
+    "OAuthHelp": "Dùng OAuth 2.0 để lấy thông tin người dùng từ dịch vụ bên thứ ba khi đăng nhập",
+    "PlatformHelp": "Cho phép thành viên đăng nhập qua {platform}",
+    "UKeyHelp": "Xác minh danh tính người dùng bằng chứng thư số lưu trên UKey",
+    "Tab": "Tích hợp xác thực",
+    "Search": "Tìm phương thức đăng nhập",
+    "NoneEnabled": "Chưa bật phương thức đăng nhập nào",
+    "Disabled": "Chưa bật"
   }
 }

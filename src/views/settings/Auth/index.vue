@@ -1,7 +1,21 @@
 <template>
-  <TabPage v-if="!loading" v-model:active-menu="activeMenu" :submenu="submenu">
-    <keep-alive>
-      <component :is="activeMenu" />
+  <TabPage
+    v-if="!loading"
+    v-model:active-menu="activeMenu"
+    :submenu="submenu"
+    keep-active-tab-visible
+  >
+    <div v-if="loadFailed" class="auth-settings-error" role="alert">
+      {{ $t('LoadFailed') }}
+      <el-button @click="loadSettings">{{ $t('Retry') }}</el-button>
+    </div>
+    <keep-alive v-else>
+      <Integration
+        v-if="activeMenu === 'Integration'"
+        :items="authMethods"
+        @open="activeMenu = $event"
+      />
+      <component :is="activeMenu" v-else :key="activeMenu" />
     </keep-alive>
   </TabPage>
 </template>
@@ -11,7 +25,7 @@ import TabPage from '@/layout/components/TabPage'
 import LdapHA from './Ldap/LdapHA.vue'
 import LDAP from './Ldap/Ldap.vue'
 import Base from './Base'
-import Basic from './Basic'
+import Basic from './Basic.vue'
 import CAS from './CAS'
 import OIDC from './OIDC'
 import Radius from './Radius'
@@ -54,45 +68,56 @@ export default {
   data() {
     return {
       loading: true,
-      activeMenu: 'Basic',
-      authMethods: []
+      loadFailed: false,
+      activeMenu: 'Basic'
     }
   },
   computed: {
     ...mapState({
       authMethodsSetting: (state) => state.settings.authMethods
     }),
+    authMethods() {
+      return getAuthItems().map((item) => ({
+        ...item,
+        enabled: !!this.authMethodsSetting[item.authKey]
+      }))
+    },
     submenu() {
       return [
+        { title: this.$t('BasicSettings'), name: 'Basic' },
         {
-          title: this.$t('Basic'),
-          name: 'Basic'
-        },
-        {
-          title: this.$t('Integration'),
+          title: this.$t('AuthIntegrations.Tab'),
           name: 'Integration'
         },
-        ...this.authMethods.map((item) => {
-          return {
-            ...item,
-            hidden: () => !this.authMethodsSetting[item.authKey]
-          }
-        })
+        ...this.authMethods.filter((item) => item.enabled)
       ]
     }
   },
   created() {
-    this.$store.dispatch('settings/getAuthMethods').then()
+    this.loadSettings()
   },
-  async mounted() {
-    this.authMethods = getAuthItems()
-    this.loading = false
+  methods: {
+    async loadSettings() {
+      // The available tabs must be known before TabPage resolves a deep link.
+      this.loading = true
+      try {
+        await this.$store.dispatch('settings/getAuthMethods')
+        this.loadFailed = false
+      } catch {
+        this.loadFailed = true
+      } finally {
+        this.loading = false
+      }
+    }
   }
 }
 </script>
 
-<style lang="scss" scoped>
-:deep(.el-tabs__item .fa) {
-  font-size: 11px;
+<style scoped>
+.auth-settings-error {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--el-color-danger);
 }
 </style>

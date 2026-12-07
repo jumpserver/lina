@@ -1634,7 +1634,7 @@
   "PasskeyAddDisableInfo": "Your authentication source is {source}, and adding a passkey is not supported",
   "PasskeyAlreadyRegistered": "This device or authenticator already has a passkey for this account. Use the existing passkey, or try another device or authenticator.",
   "PasskeyCertificateError": "The browser blocked Passkey creation because this site’s HTTPS certificate is invalid or untrusted. Contact the administrator to configure a trusted certificate, then try again.",
-  "PasskeySummary": "Passwordless biometric authentication",
+  "PasskeySummary": "Sign in with a passkey on your device without entering a password",
   "Passphrase": "Key password",
   "Password": "Password",
   "PasswordAndSSHKey": "User login",
@@ -4978,5 +4978,39 @@
     "URLDetails": "If Koko runs separately or uses a custom proxy path, enter the full HTTP or HTTPS URL that clients can reach. Omit credentials, trailing slashes, query strings and fragments. Authorization uses the site URL in Basic settings",
     "DisableBeforeClearing": "Disable MCP before clearing the access URL",
     "RegistrationDetails": "This setting applies only when MCP is enabled. Turning off automatic registration prevents new clients from registering themselves and leaves existing authorizations intact"
+  },
+  "AuthBasicSettings": {
+    "Description": "Set the default email domain, password reset link, and sign-in redirect notice",
+    "EmailSuffix": "Default email domain",
+    "EmailSuffixHelp": "Use this domain to create an email address when the identity provider doesn’t supply one",
+    "ForgotPasswordHelp": "The Forgot password link on the sign-in page opens this URL. Leave it blank to use the built-in password reset page",
+    "RedirectNotice": "Sign-in redirect notice",
+    "RedirectNoticeHelp": "Show a three-second countdown so users can cancel the automatic redirect to the identity provider",
+    "EmailSuffixDetails": "If the username is already a valid email address, it’s used as is. Otherwise, the domain is added to form an address such as {example}"
+  },
+  "AuthIntegrations": {
+    "NoMatches": "No matching sign-in methods",
+    "Directory": "Authentication servers",
+    "Collaboration": "Collaboration platforms",
+    "Device": "Device authentication",
+    "Ldap": "AD/LDAP",
+    "LdapHA": "AD/LDAP HA",
+    "Saml": "SAML 2.0",
+    "UKey": "UKey",
+    "Lark": "Lark",
+    "Radius": "RADIUS",
+    "LdapHelp": "Sign in with a username and password from Active Directory or an LDAP directory",
+    "LdapHAHelp": "Use a secondary AD or LDAP directory to authenticate users",
+    "RadiusHelp": "Verify credentials through a RADIUS server with optional multi-factor authentication",
+    "CasHelp": "Use an existing CAS session to sign in across applications",
+    "OidcHelp": "Let users sign in through an identity provider that supports OpenID Connect",
+    "SamlHelp": "Use SAML assertions from your identity provider for single sign-on",
+    "OAuthHelp": "Use OAuth 2.0 to retrieve user details from a third-party service for sign-in",
+    "PlatformHelp": "Let members sign in with {platform}",
+    "UKeyHelp": "Verify user identity with a digital certificate stored on a UKey",
+    "Tab": "Integrations",
+    "Search": "Search sign-in methods",
+    "NoneEnabled": "No sign-in methods are enabled",
+    "Disabled": "Disabled"
   }
 }

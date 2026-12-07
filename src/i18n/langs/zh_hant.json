@@ -1499,7 +1499,7 @@
   "PasskeyAddDisableInfo": "你的認證來源是 {source}, 不支持添加 Passkey",
   "PasskeyAlreadyRegistered": "目前裝置或驗證器已新增此帳號的 Passkey，請使用現有 Passkey，或更換裝置／驗證器後重試。",
   "PasskeyCertificateError": "目前網站的 HTTPS 憑證無效或不受信任，瀏覽器已封鎖建立 Passkey。請聯絡管理員設定受信任的憑證後重試。",
-  "PasskeySummary": "無密碼生物識別認證",
+  "PasskeySummary": "使用裝置上的通行金鑰登入，無需輸入密碼",
   "Passphrase": "金鑰密碼",
   "Password": "密碼",
   "PasswordAndSSHKey": "使用者登入",
@@ -4958,5 +4958,39 @@
     "URLDetails": "若 Koko 獨立部署或使用自訂代理路徑，請輸入用戶端可存取的完整 HTTP 或 HTTPS 網址。網址不可包含使用者名稱、密碼、結尾斜線、查詢參數或片段。授權時會使用「基本設定」中的網站 URL",
     "DisableBeforeClearing": "請先停用 MCP，再清空存取位址",
     "RegistrationDetails": "此設定僅在啟用 MCP 時生效。關閉自動註冊後，新的用戶端無法自行註冊，既有授權不受影響"
+  },
+  "AuthBasicSettings": {
+    "Description": "設定預設電子郵件網域、密碼重設連結及第三方登入轉址提示",
+    "EmailSuffix": "預設電子郵件網域",
+    "EmailSuffixHelp": "第三方認證服務未提供電子郵件地址時，使用此網域產生使用者的電子郵件地址",
+    "ForgotPasswordHelp": "登入頁面的「忘記密碼」連結會開啟此網址。留空則使用系統內建的密碼重設頁面",
+    "RedirectNotice": "登入轉址提示",
+    "RedirectNoticeHelp": "自動轉址至第三方認證頁面前，顯示 3 秒倒數計時，讓使用者有機會取消轉址",
+    "EmailSuffixDetails": "若使用者名稱本身是有效的電子郵件地址，系統會直接使用。否則，系統會將使用者名稱與網域組合成電子郵件地址，例如 {example}"
+  },
+  "AuthIntegrations": {
+    "NoMatches": "找不到符合條件的認證方式",
+    "Directory": "目錄與認證服務",
+    "Collaboration": "協作平台",
+    "Device": "裝置認證",
+    "Ldap": "AD/LDAP",
+    "LdapHA": "AD/LDAP HA",
+    "Saml": "SAML 2.0",
+    "UKey": "UKey",
+    "Lark": "Lark",
+    "Radius": "RADIUS",
+    "LdapHelp": "使用 Active Directory 或 LDAP 目錄中的使用者名稱與密碼登入",
+    "LdapHAHelp": "透過備用的 AD 或 LDAP 目錄驗證使用者身分",
+    "RadiusHelp": "透過 RADIUS 伺服器驗證身分，也可搭配多因素認證",
+    "CasHelp": "沿用現有的 CAS 工作階段，無需在不同應用程式中重複登入",
+    "OidcHelp": "透過支援 OpenID Connect 的身分識別提供者登入",
+    "SamlHelp": "使用身分識別提供者簽發的 SAML 斷言進行單一登入",
+    "OAuthHelp": "透過 OAuth 2.0 授權取得第三方服務的使用者資訊並登入",
+    "PlatformHelp": "允許成員透過{platform}登入",
+    "UKeyHelp": "使用儲存在 UKey 中的數位憑證驗證使用者身分",
+    "Tab": "認證整合",
+    "Search": "搜尋認證方式",
+    "NoneEnabled": "尚未啟用任何認證方式",
+    "Disabled": "未啟用"
   }
 }

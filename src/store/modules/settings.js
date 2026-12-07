@@ -96,39 +96,15 @@ const actions = {
     changeElementColor(themeColors)
     commit('setTheme', themeColors)
   },
-  updateAuthItemStatus({ commit }, payload) {
-    const [key, value] = payload
-    return new Promise((resolve, reject) => {
-      const url = '/api/v1/settings/setting/?category=auth'
-      const data = { [key]: value }
-      request
-        .patch(url, data)
-        .then((res) => {
-          commit('SET_AUTH_METHOD_STATUS', { key, value })
-          resolve(res)
-        })
-        .catch((error) => {
-          reject(error)
-        })
-    })
+  async updateAuthItemStatus({ commit }, [key, value]) {
+    const saved = await request.patch('/api/v1/settings/setting/?category=auth', { [key]: value })
+    commit('SET_AUTH_METHOD_STATUS', { key, value: saved[key] ?? value })
+    return saved
   },
-  getAuthMethods({ commit, state }) {
-    return new Promise((resolve, reject) => {
-      if (state.authMethods && Object.keys(state.authMethods).length > 0) {
-        resolve(state.authMethods)
-      } else {
-        const url = '/api/v1/settings/setting/?category=auth'
-        request
-          .get(url)
-          .then((res) => {
-            commit('SET_AUTH_METHODS', res)
-            resolve(res)
-          })
-          .catch((error) => {
-            reject(error)
-          })
-      }
-    })
+  async getAuthMethods({ commit }) {
+    const settings = await request.get('/api/v1/settings/setting/?category=auth')
+    commit('SET_AUTH_METHODS', settings)
+    return settings
   }
 }
 
