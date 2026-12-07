@@ -162,6 +162,9 @@ export default {
     clearSearch() {
       this.$refs.list?.clearSearch()
     },
+    scrollToTop() {
+      this.$refs.list?.scrollToTop()
+    },
     clearSelection() {
       this.$refs.list?.clearSelection()
     },

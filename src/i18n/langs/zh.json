@@ -4845,5 +4845,22 @@
     "Connections": "连接组件",
     "Launchers": "应用拉起组件",
     "Other": "其他组件"
+  },
+  "ComponentLogs": {
+    "Title": "组件日志",
+    "Help": "每张卡片展示一个组件的近期运行日志。点击卡片可按日期和关键词查询，或实时跟踪新日志。",
+    "All": "全部组件",
+    "Search": "搜索日志内容",
+    "Message": "日志内容",
+    "Live": "实时日志",
+    "LiveHelp": "在新窗口中实时查看符合当前组件和关键词条件的日志，不受日期范围限制",
+    "Empty": "未找到匹配的日志，请尝试更换组件、调整日期范围或修改关键词",
+    "Failed": "日志加载失败，请检查 Loki 连接后刷新重试",
+    "Connecting": "连接中…",
+    "Connected": "已连接",
+    "Disconnected": "连接已断开",
+    "DialogTitle": "{name} 运行日志",
+    "DialogHelp": "每行是组件输出的一条运行记录，最多显示 Loki 中最近 100 条匹配结果。INFO 表示常规信息，DEBUG 表示调试细节，WARN 表示警告，ERROR 表示错误。",
+    "NoPreview": "暂无可预览的日志"
   }
 }

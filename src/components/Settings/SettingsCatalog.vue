@@ -173,6 +173,7 @@ export default {
     grouped: Boolean,
     groups: { type: Array, default: () => [] },
     itemKey: { type: [String, Function], default: 'id' },
+    cardMinWidth: { type: Number, default: MIN_CARD_WIDTH },
     cardMaxWidth: { type: Number, default: PREFERRED_CARD_WIDTH },
     categories: { type: Array, default: () => [] },
     category: { type: [Number, String], default: '' },
@@ -339,7 +340,9 @@ export default {
       if (!Number.isFinite(width) || width <= 0) return
       // A larger cap lets cards use spare space without dropping a column.
       const cardWidth =
-        width >= 3 * PREFERRED_CARD_WIDTH + 2 * GRID_GAP ? PREFERRED_CARD_WIDTH : MIN_CARD_WIDTH
+        width >= 3 * PREFERRED_CARD_WIDTH + 2 * GRID_GAP
+          ? Math.max(this.cardMinWidth, PREFERRED_CARD_WIDTH)
+          : this.cardMinWidth
       const columns = Math.max(1, Math.floor((width + GRID_GAP) / (cardWidth + GRID_GAP)))
       if (columns !== this.columnCount) this.columnCount = columns
     },

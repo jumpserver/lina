@@ -327,6 +327,7 @@ export default {
     pendingIds: { type: Array, default: () => [] },
     error: { type: String, default: '' },
     remoteSearch: Boolean,
+    initialQuery: { type: String, default: '' },
     searchDisabled: Boolean,
     hasMore: Boolean,
     loadingMore: Boolean,
@@ -360,7 +361,7 @@ export default {
   },
   data() {
     return {
-      query: '',
+      query: this.initialQuery,
       selectedIds: [],
       selectedItemCache: new Map(),
       highlightedIds: [],
@@ -460,10 +461,10 @@ export default {
       this.$emit('search-change', value)
     },
     currentPage() {
-      this.resetPageScroll()
+      if (this.pagination) this.scrollToTop()
     },
     pageSize() {
-      this.resetPageScroll()
+      if (this.pagination) this.scrollToTop()
     },
     reserveSelection() {
       this.reconcileSelection()
@@ -555,8 +556,8 @@ export default {
         this.$emit('page-size-change', size)
       }
     },
-    resetPageScroll() {
-      if (this.pagination && this.$refs.viewport) this.$refs.viewport.scrollTop = 0
+    scrollToTop() {
+      if (this.$refs.viewport) this.$refs.viewport.scrollTop = 0
     },
     hasRowActions() {
       return !!(this.actionLabel || this.$slots['row-actions'])

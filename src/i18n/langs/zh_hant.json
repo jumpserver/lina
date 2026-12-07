@@ -4825,5 +4825,22 @@
     "Connections": "連線組件",
     "Launchers": "應用程式啟動組件",
     "Other": "其他組件"
+  },
+  "ComponentLogs": {
+    "Title": "組件日誌",
+    "Help": "每張卡片都會顯示一個組件最近的執行日誌。點選卡片即可依日期和關鍵字查詢，或即時追蹤最新日誌。",
+    "All": "所有組件",
+    "Search": "搜尋日誌內容",
+    "Message": "日誌內容",
+    "Live": "即時日誌",
+    "LiveHelp": "在新視窗中即時查看符合所選組件和關鍵字的日誌，不受日期範圍限制",
+    "Empty": "找不到符合條件的日誌，請嘗試選擇其他組件、調整日期範圍或變更關鍵字",
+    "Failed": "無法載入日誌，請檢查與 Loki 的連線後重新整理",
+    "Connecting": "連線中…",
+    "Connected": "已連線",
+    "Disconnected": "連線已中斷",
+    "DialogTitle": "{name} 執行日誌",
+    "DialogHelp": "每列顯示一筆日誌，最多顯示 Loki 中符合條件的最新 100 筆記錄。INFO 表示一般資訊，DEBUG 表示偵錯詳細資訊，WARN 表示警告，ERROR 表示錯誤。",
+    "NoPreview": "目前沒有可供預覽的日誌"
   }
 }

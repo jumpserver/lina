@@ -41,7 +41,9 @@
             class="settings-catalog-card__edit"
             aria-hidden="true"
           >
-            <el-icon><EditPen /></el-icon>
+            <slot name="action-icon"
+              ><el-icon><EditPen /></el-icon
+            ></slot>
           </span>
           <span
             v-if="!clickable && statusLabel"
@@ -51,7 +53,9 @@
             {{ statusLabel }}
           </span>
         </div>
-        <p v-if="description" class="settings-catalog-card__description">{{ description }}</p>
+        <slot>
+          <p v-if="description" class="settings-catalog-card__description">{{ description }}</p>
+        </slot>
         <div
           v-if="categoryLabel || (clickable ? statusLabel : actionLabel)"
           class="settings-catalog-card__footer"

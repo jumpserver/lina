@@ -4820,5 +4820,22 @@
     "Connections": "Componentes de conexão",
     "Launchers": "Inicializadores de aplicativos",
     "Other": "Outros componentes"
+  },
+  "ComponentLogs": {
+    "Title": "Logs dos componentes",
+    "Help": "Cada cartão mostra a atividade recente de um componente. Abra o cartão para pesquisar nos logs ou acompanhar novas entradas em tempo real.",
+    "All": "Todos os componentes",
+    "Search": "Pesquisar nos logs",
+    "Message": "Mensagem",
+    "Live": "Logs em tempo real",
+    "LiveHelp": "Abre os logs do componente selecionado em tempo real em uma nova janela. O filtro de pesquisa é mantido, mas o período selecionado não se aplica.",
+    "Empty": "Nenhum registro encontrado. Tente outro componente, período ou termo de pesquisa.",
+    "Failed": "Não foi possível carregar os logs. Verifique a conexão com o Loki e atualize a página.",
+    "Connecting": "Conectando…",
+    "Connected": "Conectado",
+    "Disconnected": "Desconectado",
+    "DialogTitle": "Logs de {name}",
+    "DialogHelp": "São exibidas até 100 das entradas mais recentes do Loki que atendem aos filtros, uma por linha. INFO indica atividade normal, DEBUG fornece detalhes de diagnóstico, WARN alerta para um possível problema e ERROR indica uma falha.",
+    "NoPreview": "Nenhum registro recente para exibir"
   }
 }

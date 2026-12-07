@@ -1689,6 +1689,156 @@ sources:
     fr: 227a117548f86
   CommandRules:
     fr: 9c63251b15a58
+  ComponentLogs.All:
+    es: 804f92bb70d74
+    fr: 804f92bb70d74
+    ja: 804f92bb70d74
+    ko: 804f92bb70d74
+    pt_br: 804f92bb70d74
+    ru: 804f92bb70d74
+    vi: 804f92bb70d74
+    zh: 804f92bb70d74
+    zh_hant: 804f92bb70d74
+  ComponentLogs.Connected:
+    es: 16e94ff35e9052
+    fr: 16e94ff35e9052
+    ja: 16e94ff35e9052
+    ko: 16e94ff35e9052
+    pt_br: 16e94ff35e9052
+    ru: 16e94ff35e9052
+    vi: 16e94ff35e9052
+    zh: 16e94ff35e9052
+    zh_hant: 16e94ff35e9052
+  ComponentLogs.Connecting:
+    es: 36ce54b6f1b42
+    fr: 36ce54b6f1b42
+    ja: 36ce54b6f1b42
+    ko: 36ce54b6f1b42
+    pt_br: 36ce54b6f1b42
+    ru: 36ce54b6f1b42
+    vi: 36ce54b6f1b42
+    zh: 36ce54b6f1b42
+    zh_hant: 36ce54b6f1b42
+  ComponentLogs.DialogHelp:
+    es: e94a204a3b9d4
+    fr: e94a204a3b9d4
+    ja: e94a204a3b9d4
+    ko: e94a204a3b9d4
+    pt_br: e94a204a3b9d4
+    ru: e94a204a3b9d4
+    vi: e94a204a3b9d4
+    zh: e94a204a3b9d4
+    zh_hant: e94a204a3b9d4
+  ComponentLogs.DialogTitle:
+    es: 5b463d06fdddb
+    fr: 5b463d06fdddb
+    ja: 5b463d06fdddb
+    ko: 5b463d06fdddb
+    pt_br: 5b463d06fdddb
+    ru: 5b463d06fdddb
+    vi: 5b463d06fdddb
+    zh: 5b463d06fdddb
+    zh_hant: 5b463d06fdddb
+  ComponentLogs.Disconnected:
+    es: 13943b68a3d3d4
+    fr: 13943b68a3d3d4
+    ja: 13943b68a3d3d4
+    ko: 13943b68a3d3d4
+    pt_br: 13943b68a3d3d4
+    ru: 13943b68a3d3d4
+    vi: 13943b68a3d3d4
+    zh: 13943b68a3d3d4
+    zh_hant: 13943b68a3d3d4
+  ComponentLogs.Empty:
+    es: 16c42a7a23e253
+    fr: 16c42a7a23e253
+    ja: 16c42a7a23e253
+    ko: 16c42a7a23e253
+    pt_br: 16c42a7a23e253
+    ru: 16c42a7a23e253
+    vi: 16c42a7a23e253
+    zh: 16c42a7a23e253
+    zh_hant: 16c42a7a23e253
+  ComponentLogs.Failed:
+    es: d7d757e047837
+    fr: d7d757e047837
+    ja: d7d757e047837
+    ko: d7d757e047837
+    pt_br: d7d757e047837
+    ru: d7d757e047837
+    vi: d7d757e047837
+    zh: d7d757e047837
+    zh_hant: d7d757e047837
+  ComponentLogs.Help:
+    es: 18828db984eb2c
+    fr: 18828db984eb2c
+    ja: 18828db984eb2c
+    ko: 18828db984eb2c
+    pt_br: 18828db984eb2c
+    ru: 18828db984eb2c
+    vi: 18828db984eb2c
+    zh: 18828db984eb2c
+    zh_hant: 18828db984eb2c
+  ComponentLogs.Live:
+    es: 505c3e9a6d0ce
+    fr: 505c3e9a6d0ce
+    ja: 505c3e9a6d0ce
+    ko: 505c3e9a6d0ce
+    pt_br: 505c3e9a6d0ce
+    ru: 505c3e9a6d0ce
+    vi: 505c3e9a6d0ce
+    zh: 505c3e9a6d0ce
+    zh_hant: 505c3e9a6d0ce
+  ComponentLogs.LiveHelp:
+    es: 10e2c964ab02a1
+    fr: 10e2c964ab02a1
+    ja: 10e2c964ab02a1
+    ko: 10e2c964ab02a1
+    pt_br: 10e2c964ab02a1
+    ru: 10e2c964ab02a1
+    vi: 10e2c964ab02a1
+    zh: 10e2c964ab02a1
+    zh_hant: 10e2c964ab02a1
+  ComponentLogs.Message:
+    es: 1a3d86b02918ee
+    fr: 1a3d86b02918ee
+    ja: 1a3d86b02918ee
+    ko: 1a3d86b02918ee
+    pt_br: 1a3d86b02918ee
+    ru: 1a3d86b02918ee
+    vi: 1a3d86b02918ee
+    zh: 1a3d86b02918ee
+    zh_hant: 1a3d86b02918ee
+  ComponentLogs.NoPreview:
+    es: 14e5701e13bc7f
+    fr: 14e5701e13bc7f
+    ja: 14e5701e13bc7f
+    ko: 14e5701e13bc7f
+    pt_br: 14e5701e13bc7f
+    ru: 14e5701e13bc7f
+    vi: 14e5701e13bc7f
+    zh: 14e5701e13bc7f
+    zh_hant: 14e5701e13bc7f
+  ComponentLogs.Search:
+    es: 120999e18b9eef
+    fr: 120999e18b9eef
+    ja: 120999e18b9eef
+    ko: 120999e18b9eef
+    pt_br: 120999e18b9eef
+    ru: 120999e18b9eef
+    vi: 120999e18b9eef
+    zh: 120999e18b9eef
+    zh_hant: 120999e18b9eef
+  ComponentLogs.Title:
+    es: 10644ffa70099e
+    fr: 10644ffa70099e
+    ja: 10644ffa70099e
+    ko: 10644ffa70099e
+    pt_br: 10644ffa70099e
+    ru: 10644ffa70099e
+    vi: 10644ffa70099e
+    zh: 10644ffa70099e
+    zh_hant: 10644ffa70099e
   Configuration:
     fr: 1d781ffffdc3f0
     pt_br: 1d781ffffdc3f0

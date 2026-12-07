@@ -4912,5 +4912,22 @@
     "Connections": "Composants de connexion",
     "Launchers": "Lanceurs d’applications",
     "Other": "Autres composants"
+  },
+  "ComponentLogs": {
+    "Title": "Journaux des composants",
+    "Help": "Chaque carte présente l’activité récente d’un composant. Ouvrez-la pour rechercher des entrées dans ses journaux ou suivre son activité en temps réel.",
+    "All": "Tous les composants",
+    "Search": "Rechercher dans les journaux",
+    "Message": "Message",
+    "Live": "Journaux en direct",
+    "LiveHelp": "Ouvre les journaux en direct du composant sélectionné dans une nouvelle fenêtre. Le filtre de recherche est conservé, mais la période sélectionnée ne s’applique pas.",
+    "Empty": "Aucune entrée trouvée. Essayez un autre composant, une autre période ou un autre mot-clé.",
+    "Failed": "Impossible de charger les journaux. Vérifiez la connexion à Loki, puis actualisez la vue.",
+    "Connecting": "Connexion en cours…",
+    "Connected": "Connecté",
+    "Disconnected": "Déconnecté",
+    "DialogTitle": "Journaux de {name}",
+    "DialogHelp": "Les 100 dernières entrées de Loki correspondant aux filtres sont affichées à raison d’une par ligne. INFO indique une activité normale, DEBUG fournit des détails de diagnostic, WARN signale un problème potentiel et ERROR une erreur.",
+    "NoPreview": "Aucune entrée récente à afficher"
   }
 }

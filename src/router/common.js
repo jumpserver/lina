@@ -80,7 +80,7 @@ export default [
     component: () => import('@/views/settings/Terminal/ComponentLogTail/ComponentLogTail.vue'),
     name: 'ComponentLogTail',
     meta: {
-      title: i18n.t('ComponentsLogTail')
+      title: i18n.t('ComponentLogs.Live')
     },
     hidden: true
   }

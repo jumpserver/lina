@@ -4821,5 +4821,22 @@
     "Connections": "Thành phần kết nối",
     "Launchers": "Thành phần khởi chạy ứng dụng",
     "Other": "Thành phần khác"
+  },
+  "ComponentLogs": {
+    "Title": "Nhật ký thành phần",
+    "Help": "Mỗi thẻ hiển thị nhật ký gần đây của một thành phần. Mở thẻ để tìm kiếm theo ngày và từ khóa hoặc theo dõi nhật ký mới theo thời gian thực.",
+    "All": "Tất cả thành phần",
+    "Search": "Tìm trong nội dung nhật ký",
+    "Message": "Nội dung nhật ký",
+    "Live": "Nhật ký trực tiếp",
+    "LiveHelp": "Mở cửa sổ mới để theo dõi trực tiếp nhật ký theo thành phần và từ khóa đã chọn. Khoảng ngày đã chọn không áp dụng ở đây.",
+    "Empty": "Không tìm thấy nhật ký phù hợp. Hãy thử thay đổi thành phần, khoảng ngày hoặc từ khóa.",
+    "Failed": "Không thể tải nhật ký. Hãy kiểm tra kết nối đến Loki rồi làm mới trang.",
+    "Connecting": "Đang kết nối…",
+    "Connected": "Đã kết nối",
+    "Disconnected": "Đã ngắt kết nối",
+    "DialogTitle": "Nhật ký của {name}",
+    "DialogHelp": "Hiển thị tối đa 100 bản ghi mới nhất trong Loki khớp với điều kiện tìm kiếm, mỗi dòng là một bản ghi. INFO cho biết hoạt động thông thường, DEBUG cung cấp thông tin gỡ lỗi, WARN là cảnh báo và ERROR là lỗi.",
+    "NoPreview": "Chưa có nhật ký để xem trước"
   }
 }

@@ -34,27 +34,7 @@
 import { SettingsCatalog } from '@/components/Settings'
 import MonitorCard from './component/MonitorCard.vue'
 import MonitorSummary from './component/MonitorSummary.vue'
-
-const componentGroups = [
-  { id: 'Core', types: { core: 'Core', celery: 'Celery' } },
-  {
-    id: 'Connections',
-    types: {
-      koko: 'KoKo',
-      lion: 'Lion',
-      magnus: 'Magnus',
-      chen: 'Chen',
-      razor: 'Razor',
-      nec: 'Nec',
-      kael: 'Kael',
-      guacamole: 'Guacamole',
-      omnidb: 'OmniDB',
-      xrdp: 'Xrdp'
-    }
-  },
-  { id: 'Launchers', types: { panda: 'Panda', tinker: 'Tinker' } },
-  { id: 'Other', types: { video_worker: 'Video Worker', facelive: 'Facelive' } }
-]
+import { groupComponents } from '../componentGroups'
 
 export default {
   name: 'SystemMonitor',
@@ -101,20 +81,7 @@ export default {
       })
     },
     groups() {
-      const remaining = new Map(this.cards.map((card) => [card.type, card]))
-      return componentGroups.map(({ id, types }) => {
-        const items = []
-        for (const [type, name] of Object.entries(types)) {
-          if (!remaining.has(type)) continue
-          items.push({ ...remaining.get(type), name })
-          remaining.delete(type)
-        }
-        // Show newly registered component types even before the UI knows their names.
-        if (id === 'Other') {
-          for (const card of remaining.values()) items.push({ ...card, name: card.type })
-        }
-        return { id, label: this.$t(`TerminalMonitor.${id}`), count: items.length, items }
-      })
+      return groupComponents(this.cards, this.$t)
     },
     errorMessage() {
       if (!this.failed) return ''

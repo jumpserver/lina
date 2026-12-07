@@ -4845,5 +4845,22 @@
     "Connections": "Connection components",
     "Launchers": "Application launchers",
     "Other": "Other components"
+  },
+  "ComponentLogs": {
+    "Title": "Component logs",
+    "Help": "Each card previews recent activity for one component. Open a card to search its logs or follow new entries in real time.",
+    "All": "All components",
+    "Search": "Search log messages",
+    "Message": "Log message",
+    "Live": "Live logs",
+    "LiveHelp": "Open a live stream for the selected component and keyword in a new window. The date range doesn’t apply.",
+    "Empty": "No matching logs. Try a different component, date range or keyword.",
+    "Failed": "Couldn’t load logs. Check the connection to Loki and refresh.",
+    "Connecting": "Connecting…",
+    "Connected": "Connected",
+    "Disconnected": "Disconnected",
+    "DialogTitle": "{name} logs",
+    "DialogHelp": "Shows the latest 100 matching entries from Loki. Each row is a single log entry. INFO is routine activity, DEBUG provides diagnostic details, WARN indicates a potential issue, and ERROR indicates a failure.",
+    "NoPreview": "No recent entries to preview"
   }
 }
