@@ -273,15 +273,15 @@ sources:
     zh: b2ea202d8ac4c
     zh_hant: b2ea202d8ac4c
   AccountStorageSettings.Notice:
-    es: 94e618d1c2cf6
-    fr: 94e618d1c2cf6
-    ja: 94e618d1c2cf6
-    ko: 94e618d1c2cf6
-    pt_br: 94e618d1c2cf6
-    ru: 94e618d1c2cf6
-    vi: 94e618d1c2cf6
-    zh: 94e618d1c2cf6
-    zh_hant: 94e618d1c2cf6
+    es: 198fcdd0510ce0
+    fr: 198fcdd0510ce0
+    ja: 198fcdd0510ce0
+    ko: 198fcdd0510ce0
+    pt_br: 198fcdd0510ce0
+    ru: 198fcdd0510ce0
+    vi: 198fcdd0510ce0
+    zh: 198fcdd0510ce0
+    zh_hant: 198fcdd0510ce0
   AccountStorageSettings.RecordDetails:
     es: 1da8cbf5f70b9a
     fr: 1da8cbf5f70b9a
@@ -7825,6 +7825,36 @@ sources:
     fr: 12dd4d1fa34369
     pt_br: 12dd4d1fa34369
     vi: 12dd4d1fa34369
+  VirtualAppSettings.Description:
+    es: 1bb79c0d74bb1a
+    fr: 1bb79c0d74bb1a
+    ja: 1bb79c0d74bb1a
+    ko: 1bb79c0d74bb1a
+    pt_br: 1bb79c0d74bb1a
+    ru: 1bb79c0d74bb1a
+    vi: 1bb79c0d74bb1a
+    zh: 1bb79c0d74bb1a
+    zh_hant: 1bb79c0d74bb1a
+  VirtualAppSettings.Enable:
+    es: 1c65762adc7fc9
+    fr: 1c65762adc7fc9
+    ja: 1c65762adc7fc9
+    ko: 1c65762adc7fc9
+    pt_br: 1c65762adc7fc9
+    ru: 1c65762adc7fc9
+    vi: 1c65762adc7fc9
+    zh: 1c65762adc7fc9
+    zh_hant: 1c65762adc7fc9
+  VirtualAppSettings.EnableHelp:
+    es: 1adbd90b003e82
+    fr: 1adbd90b003e82
+    ja: 1adbd90b003e82
+    ko: 1adbd90b003e82
+    pt_br: 1adbd90b003e82
+    ru: 1adbd90b003e82
+    vi: 1adbd90b003e82
+    zh: 1adbd90b003e82
+    zh_hant: 1adbd90b003e82
   WFActionExecuted:
     pt_br: 1fe48173608484
     vi: 1fe48173608484

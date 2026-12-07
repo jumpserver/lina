@@ -4810,7 +4810,7 @@
     "InvalidEntry": "Saisissez une seule commande de 1 024 caractères maximum, sans espaces."
   },
   "AccountStorageSettings": {
-    "Notice": "Configurez le coffre-fort externe qui conserve les identifiants des comptes des actifs.",
+    "Notice": "Stockez les mots de passe et les clés privées SSH des comptes d’actifs dans un coffre-fort externe. Cette option convient si vous centralisez déjà la gestion des identifiants ou si vous devez les conserver hors de la base de données de JumpServer.",
     "ExternalStorage": "Activer le stockage des comptes",
     "ManagedInConfig": "Définissez VAULT_ENABLED dans config.txt, puis redémarrez JumpServer pour appliquer la modification",
     "RecordLimit": "Limite de l’historique des identifiants",
@@ -4833,5 +4833,10 @@
     "ServiceType": "Type de service",
     "ServiceTypeHelp": "Définissez le type de service avec VAULT_BACKEND dans config.txt. Pour appliquer la modification, redémarrez le service web de JumpServer et les processus de travail Celery.",
     "ServiceTypeValues": "Valeurs possibles : {values}"
+  },
+  "VirtualAppSettings": {
+    "Description": "Les utilisateurs peuvent se connecter aux actifs via des applications exécutées sur des serveurs Linux",
+    "Enable": "Activer les applications virtuelles",
+    "EnableHelp": "Après activation, vous pouvez gérer les applications virtuelles et leurs fournisseurs dans {settings} → {applets}"
   }
 }

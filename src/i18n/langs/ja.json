@@ -4716,7 +4716,7 @@
     "InvalidEntry": "空白を含まないコマンドを 1 つ、1,024 文字以内で入力してください。"
   },
   "AccountStorageSettings": {
-    "Notice": "資産アカウントの認証情報を保管する外部サービスを設定します",
+    "Notice": "資産アカウントのパスワードや SSH 秘密鍵を外部のシークレット管理サービスに保管します。認証情報をすでに一元管理している場合や、JumpServer のデータベースとは別に保管する必要がある場合に適しています。",
     "ExternalStorage": "アカウントストレージを有効にする",
     "ManagedInConfig": "config.txt の VAULT_ENABLED を設定し、JumpServer を再起動すると反映されます",
     "RecordLimit": "認証情報の履歴保持数",
@@ -4739,5 +4739,10 @@
     "ServiceType": "サービスの種類",
     "ServiceTypeHelp": "config.txt の VAULT_BACKEND でサービスの種類を指定します。JumpServer の Web サービスと Celery ワーカーを再起動すると反映されます",
     "ServiceTypeValues": "指定できる値：{values}"
+  },
+  "VirtualAppSettings": {
+    "Description": "Linux サーバー上で動作するアプリケーションを通じて、ユーザーが資産に接続できます",
+    "Enable": "仮想アプリケーションを有効にする",
+    "EnableHelp": "有効にすると、「{settings} → {applets}」で仮想アプリケーションとそのプロバイダーを管理できます"
   }
 }

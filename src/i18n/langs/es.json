@@ -4710,7 +4710,7 @@
     "InvalidEntry": "Introduce un solo comando de hasta 1024 caracteres, sin espacios en blanco."
   },
   "AccountStorageSettings": {
-    "Notice": "Configura el servicio externo que almacena las credenciales de las cuentas de los activos.",
+    "Notice": "Guarda las contraseñas y las claves privadas SSH de las cuentas de activos en un gestor de secretos externo. Esta opción es útil si ya gestionas las credenciales de forma centralizada o necesitas almacenarlas fuera de la base de datos de JumpServer.",
     "ExternalStorage": "Activar el almacenamiento de cuentas",
     "ManagedInConfig": "Configura VAULT_ENABLED en config.txt y reinicia JumpServer para aplicar el cambio",
     "RecordLimit": "Límite del historial de credenciales",
@@ -4733,5 +4733,10 @@
     "ServiceType": "Tipo de servicio",
     "ServiceTypeHelp": "Define el tipo de servicio con VAULT_BACKEND en config.txt. Para aplicar el cambio, reinicia el servicio web de JumpServer y los procesos de trabajo de Celery.",
     "ServiceTypeValues": "Valores admitidos: {values}"
+  },
+  "VirtualAppSettings": {
+    "Description": "Permite a los usuarios conectarse a los activos mediante aplicaciones que se ejecutan en servidores Linux",
+    "Enable": "Habilitar aplicaciones virtuales",
+    "EnableHelp": "Una vez habilitadas, puedes gestionar las aplicaciones virtuales y sus proveedores en {settings} → {applets}"
   }
 }

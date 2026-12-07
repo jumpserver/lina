@@ -4712,7 +4712,7 @@
     "InvalidEntry": "공백 없이 1,024자 이내의 명령 하나를 입력하세요."
   },
   "AccountStorageSettings": {
-    "Notice": "자산 계정의 자격 증명을 보관할 외부 서비스를 설정합니다",
+    "Notice": "자산 계정의 비밀번호와 SSH 개인 키를 외부 시크릿 관리 서비스에 보관합니다. 자격 증명을 이미 중앙에서 관리하거나 JumpServer 데이터베이스와 분리해 보관해야 하는 경우에 적합합니다.",
     "ExternalStorage": "계정 저장소 사용",
     "ManagedInConfig": "config.txt에서 VAULT_ENABLED를 설정한 후 JumpServer를 다시 시작하면 적용됩니다",
     "RecordLimit": "자격 증명 이전 버전 보관 한도",
@@ -4735,5 +4735,10 @@
     "ServiceType": "서비스 유형",
     "ServiceTypeHelp": "config.txt의 VAULT_BACKEND에서 서비스 유형을 지정하세요. JumpServer 웹 서비스와 Celery 워커를 다시 시작하면 적용됩니다",
     "ServiceTypeValues": "사용 가능한 값: {values}"
+  },
+  "VirtualAppSettings": {
+    "Description": "사용자가 Linux 서버에서 실행되는 애플리케이션을 통해 자산에 연결할 수 있습니다",
+    "Enable": "가상 애플리케이션 사용",
+    "EnableHelp": "활성화하면 {settings} → {applets}에서 가상 애플리케이션과 제공자를 관리할 수 있습니다"
   }
 }

@@ -4718,7 +4718,7 @@
     "InvalidEntry": "Insira um único comando de até 1.024 caracteres, sem espaços em branco."
   },
   "AccountStorageSettings": {
-    "Notice": "Configure o cofre externo que armazena as credenciais das contas dos ativos.",
+    "Notice": "Armazene as senhas e as chaves privadas SSH das contas de ativos em um cofre de segredos externo. Use esta opção se você já gerencia as credenciais de forma centralizada ou precisa mantê-las fora do banco de dados do JumpServer.",
     "ExternalStorage": "Ativar o armazenamento de contas",
     "ManagedInConfig": "Defina VAULT_ENABLED no arquivo config.txt e reinicie o JumpServer para aplicar a alteração",
     "RecordLimit": "Limite do histórico de credenciais",
@@ -4741,5 +4741,10 @@
     "ServiceType": "Tipo de serviço",
     "ServiceTypeHelp": "Defina o tipo de serviço em VAULT_BACKEND no arquivo config.txt. Para aplicar a alteração, reinicie o serviço web do JumpServer e os workers do Celery.",
     "ServiceTypeValues": "Valores aceitos: {values}"
+  },
+  "VirtualAppSettings": {
+    "Description": "Os usuários podem se conectar aos ativos por meio de aplicativos executados em servidores Linux",
+    "Enable": "Habilitar aplicativos virtuais",
+    "EnableHelp": "Após a ativação, você pode gerenciar os aplicativos virtuais e seus provedores em {settings} → {applets}"
   }
 }

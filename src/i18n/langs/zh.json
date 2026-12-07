@@ -4743,7 +4743,7 @@
     "InvalidEntry": "请输入不含空白字符的单个命令，最多 1024 个字符。"
   },
   "AccountStorageSettings": {
-    "Notice": "配置用于存储资产账号凭据的外部服务",
+    "Notice": "将资产账号的密码、SSH 私钥等凭据交由外部密钥管理服务保管，适用于已有统一密钥管理平台或要求凭据与 JumpServer 数据库分开存放的场景",
     "ExternalStorage": "启用账号存储",
     "ManagedInConfig": "在 config.txt 中设置 VAULT_ENABLED，重启 JumpServer 后生效",
     "RecordLimit": "凭据历史版本上限",
@@ -4766,5 +4766,10 @@
     "ServiceType": "服务类型",
     "ServiceTypeHelp": "在 config.txt 中设置 VAULT_BACKEND，重启 JumpServer 的 Web 服务和 Celery 工作进程后生效",
     "ServiceTypeValues": "可选值：{values}"
+  },
+  "VirtualAppSettings": {
+    "Description": "用户可通过部署在 Linux 服务器上的虚拟应用连接资产",
+    "Enable": "启用虚拟应用",
+    "EnableHelp": "开启后，可在「{settings} → {applets}」中管理虚拟应用和应用提供者"
   }
 }

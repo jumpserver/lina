@@ -4723,7 +4723,7 @@
     "InvalidEntry": "請輸入單一命令，長度上限為 1,024 個字元，且不可包含空白字元。"
   },
   "AccountStorageSettings": {
-    "Notice": "設定用於存放資產帳號認證資料的外部服務",
+    "Notice": "將資產帳號的密碼、SSH 私密金鑰等認證資料交由外部密鑰管理服務保管，適用於已有統一密鑰管理平台，或需要將認證資料與 JumpServer 資料庫分開存放的情境",
     "ExternalStorage": "啟用帳號儲存",
     "ManagedInConfig": "在 config.txt 中設定 VAULT_ENABLED，重新啟動 JumpServer 後生效",
     "RecordLimit": "認證資料的歷史版本上限",
@@ -4746,5 +4746,10 @@
     "ServiceType": "服務類型",
     "ServiceTypeHelp": "在 config.txt 中以 VAULT_BACKEND 指定服務類型，重新啟動 JumpServer 的 Web 服務和 Celery 背景工作程序後生效",
     "ServiceTypeValues": "可用值：{values}"
+  },
+  "VirtualAppSettings": {
+    "Description": "使用者可透過在 Linux 伺服器上執行的虛擬應用連線至資產",
+    "Enable": "啟用虛擬應用",
+    "EnableHelp": "啟用後，可在「{settings} → {applets}」中管理虛擬應用和應用提供者"
   }
 }

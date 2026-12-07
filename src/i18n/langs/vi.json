@@ -4719,7 +4719,7 @@
     "InvalidEntry": "Nhập một lệnh duy nhất, tối đa 1.024 ký tự và không chứa ký tự trắng."
   },
   "AccountStorageSettings": {
-    "Notice": "Cấu hình dịch vụ lưu trữ bên ngoài dùng để bảo quản thông tin xác thực của tài khoản tài sản",
+    "Notice": "Lưu mật khẩu và khóa riêng SSH của tài khoản tài sản trong dịch vụ quản lý bí mật bên ngoài. Tùy chọn này phù hợp khi bạn đã quản lý tập trung thông tin xác thực hoặc cần lưu riêng thông tin này bên ngoài cơ sở dữ liệu JumpServer.",
     "ExternalStorage": "Bật lưu trữ tài khoản",
     "ManagedInConfig": "Đặt VAULT_ENABLED trong config.txt rồi khởi động lại JumpServer để áp dụng thay đổi",
     "RecordLimit": "Số phiên bản thông tin xác thực được lưu",
@@ -4742,5 +4742,10 @@
     "ServiceType": "Loại dịch vụ",
     "ServiceTypeHelp": "Đặt VAULT_BACKEND trong config.txt rồi khởi động lại dịch vụ web của JumpServer và các tiến trình xử lý tác vụ Celery",
     "ServiceTypeValues": "Các giá trị được hỗ trợ: {values}"
+  },
+  "VirtualAppSettings": {
+    "Description": "Người dùng có thể kết nối với tài sản qua các ứng dụng chạy trên máy chủ Linux",
+    "Enable": "Bật ứng dụng ảo",
+    "EnableHelp": "Sau khi bật, bạn có thể quản lý ứng dụng ảo và nhà cung cấp ứng dụng trong mục {settings} → {applets}"
   }
 }

@@ -4743,7 +4743,7 @@
     "InvalidEntry": "Enter a single term of up to 1,024 characters without spaces."
   },
   "AccountStorageSettings": {
-    "Notice": "Configure the external vault that stores asset account secrets.",
+    "Notice": "Store asset account passwords and SSH private keys in an external secrets manager. Use this option if you already manage credentials centrally or need to keep them separate from the JumpServer database.",
     "ExternalStorage": "Enable account storage",
     "ManagedInConfig": "Set VAULT_ENABLED in config.txt and restart JumpServer to apply the change",
     "RecordLimit": "Credential history limit",
@@ -4766,5 +4766,10 @@
     "ServiceType": "Service type",
     "ServiceTypeHelp": "Set VAULT_BACKEND in config.txt, then restart the JumpServer web service and Celery workers",
     "ServiceTypeValues": "Supported values: {values}"
+  },
+  "VirtualAppSettings": {
+    "Description": "Let users connect to assets through applications running on Linux servers",
+    "Enable": "Enable virtual applications",
+    "EnableHelp": "Once enabled, you can manage virtual applications and providers under {settings} → {applets}"
   }
 }

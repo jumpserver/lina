@@ -1,47 +1,51 @@
 <template>
-  <IBox>
-    <GenericCreateUpdateForm v-bind="config" @submit-success="submitSuccess" />
-  </IBox>
+  <SettingsForm
+    url="/api/v1/settings/setting/?category=virtualapp"
+    :fields="fields"
+    :fields-meta="fieldsMeta"
+    :can-submit="$hasPerm('settings.change_virtualapp')"
+    :has-detail-in-msg="false"
+    :after-save="syncPublicSettings"
+  />
 </template>
 
 <script>
-import { GenericCreateUpdateForm } from '@/layout/components'
-import { IBox } from '@/components'
+import { SettingsForm } from '@/components/Settings'
 
 export default {
-  name: 'VirtualApp',
-  components: {
-    GenericCreateUpdateForm,
-    IBox
-  },
-  props: {
-    value: {
-      type: Boolean,
-      required: false
-    }
-  },
+  name: 'VirtualAppSettings',
+  components: { SettingsForm },
   data() {
     return {
-      visible: false,
-      config: {
-        fields: ['VIRTUAL_APP_ENABLED'],
-        fieldsMeta: {},
-        successUrl: { name: 'Settings', params: { activeMenu: 'Basic' } },
-        url: '/api/v1/settings/setting/?category=virtualapp',
-        hasReset: false,
-        submitMethod() {
-          return 'patch'
+      fields: [
+        [
+          'VirtualApps',
+          ['VIRTUAL_APP_ENABLED'],
+          { subgroup: true, description: 'VirtualAppSettings.Description' }
+        ]
+      ],
+      fieldsMeta: {
+        VIRTUAL_APP_ENABLED: {
+          type: 'switch',
+          attrs: { class: 'settings-row--switch' },
+          label: this.$t('VirtualAppSettings.Enable'),
+          helpText: this.$t('VirtualAppSettings.EnableHelp', {
+            settings: this.$t('Settings'),
+            applets: this.$t('Applets')
+          }),
+          helpTextAsTip: false,
+          helpTextAsPlaceholder: false
         }
       }
     }
   },
   methods: {
-    submitSuccess(res) {
-      this.$emit('input', !!res[this.enableField])
-      this.visible = false
+    syncPublicSettings(saved, changes) {
+      this.$store.commit('settings/SET_PUBLIC_SETTINGS', {
+        ...this.$store.getters.publicSettings,
+        VIRTUAL_APP_ENABLED: saved?.VIRTUAL_APP_ENABLED ?? changes.VIRTUAL_APP_ENABLED
+      })
     }
   }
 }
 </script>
-
-<style scoped></style>
