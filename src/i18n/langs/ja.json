@@ -3353,12 +3353,12 @@
   "MCPClientID": "クライアント ID",
   "AgentMCP": "Agent / MCP",
   "MCPEnabled": "MCP を有効にする",
-  "MCPEnabledHelp": "Koko は設定を 60 秒ごとに同期します。無効にすると新しいリクエストの受付を停止し、受付済みタスクの終了処理と監査記録の送信は継続します。",
+  "MCPEnabledHelp": "Koko は 60 秒ごとに設定を同期します",
   "MCPAllowRegistration": "クライアントの自動登録を許可",
-  "MCPRegistrationHelp": "MCP が有効な場合に適用されます。ユーザーは MCP URL のみを設定し、JumpServer にログインしてアクセスを承認できます。無効にすると新規クライアント登録のみが停止し、既存の承認は取り消されません。",
+  "MCPRegistrationHelp": "クライアントに MCP アクセス URL を設定し、JumpServer にログインするだけでアクセスを許可できます",
   "MCPSelfSignedCertificateHelp": "自己署名証明書を使用している場合は、管理者から証明書を入手し、MCP クライアントとブラウザーの信頼済み証明書に追加してください。",
   "MCPPublicURL": "MCP アクセス URL",
-  "MCPPublicURLHelp": "MCP を有効にする場合は必須です。外部からアクセス可能な完全な HTTP または HTTPS の MCP URL を、末尾のスラッシュ、クエリ、フラグメントを含めずに入力してください。認可アドレスには基本設定のサイト URL を使用します。",
+  "MCPPublicURLHelp": "MCP を有効にするときにこの欄が空の場合は、現在のサイト URL の末尾に /koko/mcp を付けた URL が自動で入力されます",
   "IdentityConfirm": {
     "PasswordHint": "続行するにはログインパスワードを入力してください",
     "MFAHint": "続行するには MFA 認証を完了してください",
@@ -4943,5 +4943,13 @@
     "DestinationAddressHelp": "宛先の IP アドレスまたはホスト名を半角カンマで区切って入力します。空欄の場合はすべての宛先が対象になります",
     "SourcePortsHelp": "送信元ポート番号を入力するたびに Enter キーを押して追加します。空欄の場合はすべての送信元ポートが対象になります",
     "DestinationPortsHelp": "宛先ポート番号を入力するたびに Enter キーを押して追加します。空欄の場合はすべての宛先ポートが対象になります"
+  },
+  "MCPSettings": {
+    "Title": "MCP 接続",
+    "Description": "AI クライアントは、アクセスを許可したユーザーの権限の範囲内で、MCP 経由で JumpServer の資産にアクセスできます",
+    "EnabledDetails": "MCP を無効にすると、Koko は新しいリクエストの受け付けを停止します。受け付け済みのタスクは最後まで実行され、監査記録が送信されます",
+    "URLDetails": "Koko を別環境にデプロイしている場合や、独自のプロキシパスを使用している場合は、クライアントからアクセスできる完全な HTTP または HTTPS の URL を入力してください。ユーザー名、パスワード、末尾のスラッシュ、クエリパラメーター、フラグメントは含めないでください。認可には「基本設定」のサイト URL が使用されます",
+    "DisableBeforeClearing": "アクセス URL を消去する前に MCP を無効にしてください",
+    "RegistrationDetails": "この設定は MCP が有効な場合にのみ適用されます。自動登録を無効にすると、新しいクライアントは自動で登録できなくなります。既存の認可には影響しません"
   }
 }

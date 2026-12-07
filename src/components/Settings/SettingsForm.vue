@@ -61,6 +61,15 @@ export default {
     getValues() {
       return this.$refs.form?.dataForm?.getFormValue() || {}
     },
+    async waitForSavedField(name) {
+      const form = this.$refs.form
+      if (!form || !Object.hasOwn(form.savedValues || {}, name)) return false
+      // Blurring an input and clicking a dependent switch can happen in the
+      // same event loop turn. Let the queued blur save start before awaiting it.
+      if (form.autoSaveTimer !== null) await new Promise((resolve) => setTimeout(resolve, 0))
+      await form.waitForAutoSave()
+      return this.$refs.form === form && !form.changedFieldNames.includes(name)
+    },
     async runFieldAction({ fields, perform }) {
       if (!this.canSubmit) throw new Error(this.$t('NoPermission'))
       if (this.isSubmitting || this.isRefreshing) throw new Error(this.$t('Processing'))

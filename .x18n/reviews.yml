@@ -3987,23 +3987,104 @@ sources:
     pt_br: 1bbcc9d3fcef58
     ru: 1bbcc9d3fcef58
     vi: 1bbcc9d3fcef58
+  MCPEnabledHelp:
+    es: 7f825227210e7
+    fr: 7f825227210e7
+    ja: 7f825227210e7
+    ko: 7f825227210e7
+    pt_br: 7f825227210e7
+    ru: 7f825227210e7
+    vi: 7f825227210e7
+    zh: 1dc7410f6a871f
+    zh_hant: 7f825227210e7
   MCPOneSentenceSetup:
     fr: ffdc5c7212f9f
     pt_br: ffdc5c7212f9f
     ru: ffdc5c7212f9f
     vi: ffdc5c7212f9f
   MCPPublicURLHelp:
-    pt_br: 1aeb0c82abf474
-    ru: 1aeb0c82abf474
-    zh: 1aeb0c82abf474
+    es: c97d272ccb61e
+    fr: c97d272ccb61e
+    ja: c97d272ccb61e
+    ko: c97d272ccb61e
+    pt_br: c97d272ccb61e
+    ru: c97d272ccb61e
+    vi: c97d272ccb61e
+    zh: 1bb2c136098a30
+    zh_hant: c97d272ccb61e
   MCPPublicURLMissingHelp:
     ru: 1cf604f1861a04
     zh: 1cf604f1861a04
+  MCPRegistrationHelp:
+    es: 1034bc638b0a71
+    fr: 1034bc638b0a71
+    ja: 1034bc638b0a71
+    ko: 1034bc638b0a71
+    pt_br: 1034bc638b0a71
+    ru: 1034bc638b0a71
+    vi: 1034bc638b0a71
+    zh: fc012f810d4c3
+    zh_hant: 1034bc638b0a71
   MCPRunCLICommands:
     fr: 1b423b3904357d
     pt_br: 1b423b3904357d
     ru: 1b423b3904357d
     vi: 1b423b3904357d
+  MCPSettings.Description:
+    es: 70b7cf7c7a345
+    fr: 70b7cf7c7a345
+    ja: 70b7cf7c7a345
+    ko: 70b7cf7c7a345
+    pt_br: 70b7cf7c7a345
+    ru: 70b7cf7c7a345
+    vi: 70b7cf7c7a345
+    zh_hant: 70b7cf7c7a345
+  MCPSettings.DisableBeforeClearing:
+    es: 135564b2ebd80
+    fr: 135564b2ebd80
+    ja: 135564b2ebd80
+    ko: 135564b2ebd80
+    pt_br: 135564b2ebd80
+    ru: 135564b2ebd80
+    vi: 135564b2ebd80
+    zh_hant: 135564b2ebd80
+  MCPSettings.EnabledDetails:
+    es: 1d73316dd983a0
+    fr: 1d73316dd983a0
+    ja: 1d73316dd983a0
+    ko: 1d73316dd983a0
+    pt_br: 1d73316dd983a0
+    ru: 1d73316dd983a0
+    vi: 1d73316dd983a0
+    zh_hant: 1d73316dd983a0
+  MCPSettings.RegistrationDetails:
+    es: afd3c7394213d
+    fr: afd3c7394213d
+    ja: afd3c7394213d
+    ko: afd3c7394213d
+    pt_br: afd3c7394213d
+    ru: afd3c7394213d
+    vi: afd3c7394213d
+    zh_hant: afd3c7394213d
+  MCPSettings.Title:
+    es: d85b158a30fca
+    fr: d85b158a30fca
+    ja: d85b158a30fca
+    ko: d85b158a30fca
+    pt_br: d85b158a30fca
+    ru: d85b158a30fca
+    vi: d85b158a30fca
+    zh_hant: d85b158a30fca
+  MCPSettings.URLDetails:
+    es: 1f1a84a60eecab
+    fr: 1f1a84a60eecab
+    ja: 1f1a84a60eecab
+    ko: 1f1a84a60eecab
+    pt_br: 1f1a84a60eecab
+    ru: 1f1a84a60eecab
+    vi: 1f1a84a60eecab
+    zh: 1decd977ee0e64
+    zh_hant: 1f1a84a60eecab
   MCPUserClientHelp:
     fr: 158cb64a0bafa8
     pt_br: 158cb64a0bafa8

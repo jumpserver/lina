@@ -4105,12 +4105,12 @@
   "MCPClientID": "Client ID",
   "AgentMCP": "Agent / MCP",
   "MCPEnabled": "Enable MCP",
-  "MCPEnabledHelp": "Koko syncs these settings every 60 seconds. Disabling MCP stops new requests while accepted tasks finish and audit records are delivered.",
+  "MCPEnabledHelp": "Koko checks for configuration changes every 60 seconds",
   "MCPAllowRegistration": "Allow automatic client registration",
-  "MCPRegistrationHelp": "Takes effect when MCP is enabled. Users can configure only the MCP URL, then sign in to JumpServer and authorize access. Disabling this stops new client registration; it does not revoke existing authorizations.",
+  "MCPRegistrationHelp": "Users only need to configure the MCP URL in their client, then sign in to JumpServer to authorize access",
   "MCPSelfSignedCertificateHelp": "If the site uses a self-signed certificate, ask your administrator for a copy and add it to the trusted certificates in your MCP client and browser.",
   "MCPPublicURL": "MCP access URL",
-  "MCPPublicURLHelp": "Required when MCP is enabled. Usually use the public JumpServer address followed by /koko/mcp, without /ui/. If Koko is deployed separately or uses a custom proxy path, enter its actual external MCP URL. Do not include a trailing slash, query or fragment. The authorization address uses Site URL in Basic Settings.",
+  "MCPPublicURLHelp": "If this field is blank when you enable MCP, JumpServer uses the current site URL followed by /koko/mcp",
   "MCPConnectionGuide": "MCP connection guide",
   "MCPOneSentenceSetup": "Connect with one sentence",
   "MCPAgentSetupHelp": "Send this instruction to the agent you are using to configure its current client and guide you through browser authorization.",
@@ -4970,5 +4970,13 @@
     "DestinationAddressHelp": "Filter by recipient IP address or hostname. Separate entries with commas. Leave blank to include all destinations.",
     "SourcePortsHelp": "Press Enter after each source port. Leave blank to include all source ports.",
     "DestinationPortsHelp": "Press Enter after each destination port. Leave blank to include all destination ports."
+  },
+  "MCPSettings": {
+    "Title": "MCP access",
+    "Description": "Let AI clients connect to JumpServer assets through MCP using the authorizing user’s permissions",
+    "EnabledDetails": "When MCP is disabled, Koko stops accepting new requests. Tasks already accepted run to completion and their audit records are delivered",
+    "URLDetails": "If Koko runs separately or uses a custom proxy path, enter the full HTTP or HTTPS URL that clients can reach. Omit credentials, trailing slashes, query strings and fragments. Authorization uses the site URL in Basic settings",
+    "DisableBeforeClearing": "Disable MCP before clearing the access URL",
+    "RegistrationDetails": "This setting applies only when MCP is enabled. Turning off automatic registration prevents new clients from registering themselves and leaves existing authorizations intact"
   }
 }

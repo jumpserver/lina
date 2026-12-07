@@ -3153,12 +3153,12 @@
   "MCPClientID": "ID do cliente",
   "AgentMCP": "Agente / MCP",
   "MCPEnabled": "Ativar MCP",
-  "MCPEnabledHelp": "O Koko sincroniza estas configurações a cada 60 segundos. Desativar o MCP interrompe novas solicitações, enquanto as tarefas aceitas são finalizadas e os registros de auditoria são enviados.",
+  "MCPEnabledHelp": "O Koko verifica a cada 60 segundos se houve alterações na configuração",
   "MCPAllowRegistration": "Permitir registro automático de clientes",
-  "MCPRegistrationHelp": "Aplica-se quando o MCP está ativado. Os usuários configuram apenas a URL MCP e depois entram no JumpServer para autorizar o acesso. Desativar esta opção impede novos registros sem revogar autorizações existentes.",
+  "MCPRegistrationHelp": "Para autorizar o acesso, basta configurar a URL do MCP no cliente e entrar no JumpServer",
   "MCPSelfSignedCertificateHelp": "Se o site usar um certificado autoassinado, peça uma cópia ao administrador e adicione o certificado à lista de certificados confiáveis do cliente MCP e do navegador.",
   "MCPPublicURL": "URL de acesso MCP",
-  "MCPPublicURLHelp": "Obrigatório quando o MCP está ativado. Normalmente, use o endereço público do JumpServer seguido de /koko/mcp, sem /ui/. Se o Koko for implantado separadamente ou usar um caminho de proxy personalizado, informe a URL MCP externa real dele. Não inclua barra final, parâmetros de consulta ou fragmento. O endereço de autorização usa a URL do site nas configurações básicas.",
+  "MCPPublicURLHelp": "Se este campo estiver vazio ao ativar o MCP, o JumpServer o preencherá com a URL do site atual seguida de /koko/mcp",
   "MCPPublicURLMissingHelp": "Nenhuma URL de acesso ao MCP está configurada. Peça a um administrador para ativar o MCP e definir a URL de acesso em Configurações do sistema → Assistente de IA → Agent / MCP. Normalmente, use o endereço público do JumpServer seguido de /koko/mcp, sem /ui/; para uma implantação separada do Koko ou um caminho de proxy personalizado, use a URL MCP externa real dele.",
   "IdentityConfirm": {
     "PasswordHint": "Digite sua senha de login para continuar",
@@ -4945,5 +4945,13 @@
     "DestinationAddressHelp": "Filtre pelo endereço IP ou nome do host de destino. Separe as entradas por vírgulas. Deixe em branco para incluir todos os destinos.",
     "SourcePortsHelp": "Pressione Enter após cada porta de origem. Deixe em branco para incluir todas as portas de origem.",
     "DestinationPortsHelp": "Pressione Enter após cada porta de destino. Deixe em branco para incluir todas as portas de destino."
+  },
+  "MCPSettings": {
+    "Title": "Acesso via MCP",
+    "Description": "Permita que clientes de IA acessem os ativos do JumpServer via MCP com as permissões do usuário que autoriza o acesso",
+    "EnabledDetails": "Ao desativar o MCP, o Koko deixa de aceitar novas solicitações. As tarefas já aceitas são concluídas e os respectivos registros de auditoria são enviados",
+    "URLDetails": "Se o Koko for implantado separadamente ou usar um caminho de proxy personalizado, informe a URL HTTP ou HTTPS completa que os clientes podem acessar. Não inclua credenciais, barra final, parâmetros de consulta nem fragmentos. A autorização usa a URL do site definida em “Configurações básicas”",
+    "DisableBeforeClearing": "Desative o MCP antes de apagar a URL de acesso",
+    "RegistrationDetails": "Esta opção só se aplica quando o MCP está ativado. Se você desativar o registro automático, os novos clientes não poderão se registrar por conta própria. As autorizações existentes continuarão válidas"
   }
 }

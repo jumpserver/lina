@@ -3155,12 +3155,12 @@
   "MCPClientID": "ID ứng dụng khách",
   "AgentMCP": "Agent / MCP",
   "MCPEnabled": "Bật MCP",
-  "MCPEnabledHelp": "Koko đồng bộ cấu hình mỗi 60 giây. Tắt MCP sẽ dừng nhận yêu cầu mới, trong khi các tác vụ đã nhận tiếp tục hoàn tất và gửi bản ghi kiểm toán.",
+  "MCPEnabledHelp": "Koko kiểm tra thay đổi cấu hình mỗi 60 giây",
   "MCPAllowRegistration": "Cho phép tự động đăng ký ứng dụng khách",
-  "MCPRegistrationHelp": "Có hiệu lực khi MCP được bật. Người dùng chỉ cần cấu hình URL MCP, sau đó đăng nhập JumpServer và cấp quyền truy cập. Tắt tùy chọn này chỉ dừng đăng ký ứng dụng khách mới, không thu hồi quyền đã cấp.",
+  "MCPRegistrationHelp": "Người dùng chỉ cần đặt URL MCP trong ứng dụng khách, sau đó đăng nhập vào JumpServer để cấp quyền truy cập",
   "MCPSelfSignedCertificateHelp": "Nếu trang web dùng chứng chỉ tự ký, hãy xin chứng chỉ từ quản trị viên rồi thêm vào danh sách chứng chỉ tin cậy của ứng dụng khách MCP và trình duyệt.",
   "MCPPublicURL": "URL truy cập MCP",
-  "MCPPublicURLHelp": "Bắt buộc khi bật MCP. Nhập URL MCP HTTP hoặc HTTPS bên ngoài đầy đủ, không có dấu gạch chéo cuối, tham số truy vấn hoặc phần fragment. Địa chỉ ủy quyền sử dụng URL trang web trong cài đặt cơ bản.",
+  "MCPPublicURLHelp": "Nếu trường này để trống khi bật MCP, JumpServer sẽ tự động điền địa chỉ trang web hiện tại kèm đường dẫn /koko/mcp",
   "IdentityConfirm": {
     "PasswordHint": "Nhập mật khẩu đăng nhập để tiếp tục",
     "MFAHint": "Hoàn tất xác minh MFA để tiếp tục",
@@ -4946,5 +4946,13 @@
     "DestinationAddressHelp": "Nhập địa chỉ IP hoặc tên máy nhận, phân cách bằng dấu phẩy. Để trống để nhận lưu lượng đến mọi đích.",
     "SourcePortsHelp": "Nhấn Enter sau mỗi số cổng nguồn. Để trống để chọn tất cả cổng nguồn.",
     "DestinationPortsHelp": "Nhấn Enter sau mỗi số cổng đích. Để trống để chọn tất cả cổng đích."
+  },
+  "MCPSettings": {
+    "Title": "Truy cập qua MCP",
+    "Description": "Cho phép ứng dụng khách AI truy cập tài sản trong JumpServer qua MCP theo quyền của người dùng đã cấp phép",
+    "EnabledDetails": "Khi tắt MCP, Koko ngừng tiếp nhận yêu cầu mới. Các tác vụ đã được tiếp nhận vẫn chạy đến khi hoàn tất và gửi nhật ký kiểm toán",
+    "URLDetails": "Nếu Koko được triển khai riêng hoặc sử dụng đường dẫn proxy tùy chỉnh, hãy nhập URL HTTP hoặc HTTPS đầy đủ mà ứng dụng khách có thể truy cập. Không đưa tên người dùng, mật khẩu, dấu gạch chéo ở cuối, tham số truy vấn hoặc phần định danh sau dấu # vào URL. Quá trình ủy quyền sử dụng URL trang web trong phần Cài đặt cơ bản",
+    "DisableBeforeClearing": "Hãy tắt MCP trước khi xóa URL truy cập",
+    "RegistrationDetails": "Cài đặt này chỉ có hiệu lực khi bật MCP. Khi tắt đăng ký tự động, ứng dụng khách mới không thể tự đăng ký. Các quyền truy cập đã cấp vẫn có hiệu lực"
   }
 }

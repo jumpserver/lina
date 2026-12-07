@@ -3651,12 +3651,12 @@
   "MCPClientID": "用戶端 ID",
   "AgentMCP": "Agent / MCP",
   "MCPEnabled": "啟用 MCP",
-  "MCPEnabledHelp": "Koko 每 60 秒同步設定。關閉後停止接收新請求，已受理工作繼續收尾並交付稽核記錄。",
+  "MCPEnabledHelp": "Koko 每 60 秒同步一次設定",
   "MCPAllowRegistration": "允許用戶端自動註冊",
-  "MCPRegistrationHelp": "啟用 MCP 後生效。使用者只需設定 MCP 位址，即可登入 JumpServer 並授權。關閉後僅停止新用戶端登記，不撤銷既有授權。",
+  "MCPRegistrationHelp": "使用者只需在用戶端設定 MCP 存取位址，登入 JumpServer 後即可授權",
   "MCPSelfSignedCertificateHelp": "若使用自簽憑證，請向管理員取得憑證，並將其加入 MCP 用戶端和瀏覽器的信任清單。",
   "MCPPublicURL": "MCP 存取位址",
-  "MCPPublicURLHelp": "啟用 MCP 時必填。填寫使用者可存取的完整 HTTP 或 HTTPS MCP 位址，不含結尾斜線、查詢參數或片段。授權位址沿用基本設定中的網站位址。",
+  "MCPPublicURLHelp": "啟用 MCP 時，若此欄位留空，系統會自動在目前的網站 URL 後加上 /koko/mcp 並填入此欄位",
   "MCPConnectionGuide": "MCP 接入方式",
   "MCPConnectionConfig": "接入設定",
   "MCPRunCLICommands": "在安裝了用戶端的電腦上，開啟 Bash 或 Zsh 終端，執行以上命令。",
@@ -4950,5 +4950,13 @@
     "DestinationAddressHelp": "輸入目的 IP 位址或主機名稱，多筆資料請用半形逗號分隔。留空則不限目的地",
     "SourcePortsHelp": "每輸入一個來源連接埠號碼後按 Enter 新增。留空則不限來源連接埠",
     "DestinationPortsHelp": "每輸入一個目的連接埠號碼後按 Enter 新增。留空則不限目的連接埠"
+  },
+  "MCPSettings": {
+    "Title": "MCP 連線",
+    "Description": "允許 AI 用戶端透過 MCP 存取 JumpServer 資產，存取範圍取決於授權使用者的權限",
+    "EnabledDetails": "停用 MCP 後，Koko 會停止接收新的請求。已受理的工作仍會執行完畢並傳送稽核記錄",
+    "URLDetails": "若 Koko 獨立部署或使用自訂代理路徑，請輸入用戶端可存取的完整 HTTP 或 HTTPS 網址。網址不可包含使用者名稱、密碼、結尾斜線、查詢參數或片段。授權時會使用「基本設定」中的網站 URL",
+    "DisableBeforeClearing": "請先停用 MCP，再清空存取位址",
+    "RegistrationDetails": "此設定僅在啟用 MCP 時生效。關閉自動註冊後，新的用戶端無法自行註冊，既有授權不受影響"
   }
 }
