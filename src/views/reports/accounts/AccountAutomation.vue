@@ -159,6 +159,7 @@ import AccountSummary from '@/views/reports/pam/ChangeSecret/AccountSummary.vue'
 import RiskSummary from '@/views/reports/pam/Dashboard/RiskSummary.vue'
 import reportPageMixin from '@/views/reports/base/reportPageMixin'
 import ReportToolbar from '@/views/reports/base/ReportToolbar.vue'
+import { getReportChartTheme } from '@/views/reports/const'
 
 export default {
   components: {
@@ -251,6 +252,7 @@ export default {
       ]
     },
     ExecutionMetricsOptions() {
+      const { textSecondary, border } = getReportChartTheme()
       return {
         tooltip: {
           trigger: 'axis',
@@ -283,12 +285,12 @@ export default {
             boundaryGap: false,
             axisLine: {
               lineStyle: {
-                color: '#8F959E'
+                color: textSecondary
               }
             },
             axisLabel: {
               textStyle: {
-                color: '#8F959E'
+                color: textSecondary
               }
             },
             axisTick: {
@@ -304,12 +306,12 @@ export default {
             axisLine: {
               show: false,
               lineStyle: {
-                color: '#fff'
+                color: border
               }
             },
             axisLabel: {
               textStyle: {
-                color: '#8F959E'
+                color: textSecondary
               }
             },
             axisTick: {
@@ -318,7 +320,7 @@ export default {
             splitLine: {
               show: true,
               lineStyle: {
-                color: '#EFF0F1'
+                color: border
               }
             }
           }

@@ -247,7 +247,7 @@
     height: 30px;
     box-sizing: border-box;
     border: 1px solid var(--el-border-color);
-    background-color: #fff;
+    background-color: var(--el-input-bg-color, var(--panel-background-color, #fff));
     overflow: hidden;
 
     &:hover {

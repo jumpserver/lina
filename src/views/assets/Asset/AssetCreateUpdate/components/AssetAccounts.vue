@@ -266,7 +266,7 @@ export default {
 
   .el-table__header > thead > tr > th {
     padding: 6px 0;
-    background-color: #ffffff;
+    background-color: var(--el-table-header-bg-color, var(--panel-background-color, #fff));
     font-size: 13px;
     line-height: 1.5;
     border-right: none;

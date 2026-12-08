@@ -205,7 +205,7 @@ export default {
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  color: #000;
+  color: var(--settings-strong-text-color, #000);
   font-size: 13px;
   font-weight: 400;
   line-height: 1.6;

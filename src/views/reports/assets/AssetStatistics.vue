@@ -298,6 +298,7 @@ export default {
     },
     AddedAssetOptions() {
       const { primary, TwoLevelColor, ThreeLevelColor, shadowColor } = mixColors()
+      const { textSecondary, border } = getReportChartTheme()
       return {
         title: {
           show: false
@@ -333,13 +334,13 @@ export default {
             boundaryGap: false,
             axisLine: {
               lineStyle: {
-                color: '#8F959E'
+                color: textSecondary
               }
             },
             axisLabel: {
               textStyle: {
                 // 坐标轴颜色
-                color: '#8F959E'
+                color: textSecondary
               }
             },
             axisTick: {
@@ -355,12 +356,12 @@ export default {
             axisLine: {
               show: false,
               lineStyle: {
-                color: '#fff'
+                color: border
               }
             },
             axisLabel: {
               textStyle: {
-                color: '#8F959E'
+                color: textSecondary
               }
             },
             axisTick: {
@@ -369,7 +370,7 @@ export default {
             splitLine: {
               show: true,
               lineStyle: {
-                color: '#EFF0F1'
+                color: border
               }
             }
           }

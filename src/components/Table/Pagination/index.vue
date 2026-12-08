@@ -180,12 +180,12 @@ export default {
   height: 24px;
   line-height: 22px;
   box-sizing: border-box;
-  border: 1px solid #dcdfe6;
+  border: 1px solid var(--el-border-color);
   border-radius: 2px;
   font-size: 12px;
   font-weight: 400;
   /* 非当前页统一白底(覆盖 is-background 默认的浅灰填充),仅当前页保留主色填充 */
-  background-color: #fff;
+  background-color: var(--panel-background-color, #fff);
 }
 
 :deep(.el-pagination.is-background .el-pager li.is-active) {
@@ -202,15 +202,15 @@ export default {
   height: 24px;
   line-height: 22px;
   box-sizing: border-box;
-  border: 1px solid #dcdfe6;
+  border: 1px solid var(--el-border-color);
   border-radius: 2px;
-  background-color: #fff;
+  background-color: var(--panel-background-color, #fff);
   font-size: 12px;
   font-weight: 400;
 }
 
 :deep(.el-pagination.is-background .btn-prev:disabled),
 :deep(.el-pagination.is-background .btn-next:disabled) {
-  background-color: #fff;
+  background-color: var(--panel-background-color, #fff);
 }
 </style>

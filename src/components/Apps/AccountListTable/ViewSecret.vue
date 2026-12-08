@@ -232,7 +232,7 @@ export default {
 }
 
 .el-form-item {
-  border-bottom: 1px solid #ebeef5;
+  border-bottom: 1px solid var(--el-border-color-lighter, #ebeef5);
   padding: 5px 0;
   margin-bottom: 0;
 

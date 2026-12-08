@@ -233,7 +233,7 @@ export default {
   );
   border: 0;
   border-radius: 8px;
-  background-color: var(--el-bg-color, #fff);
+  background-color: var(--panel-background-color, var(--el-bg-color, #fff));
   transition: background-color 600ms ease-out;
 }
 

@@ -1083,11 +1083,19 @@ onBeforeUnmount(() => {
   --ai-border: var(--color-border, #e9ecef);
   --ai-text: var(--color-text-primary, #292827);
   --ai-text-secondary: var(--color-text-secondary, #7c7c7c);
+  --ai-surface: var(--panel-background-color, #fff);
+  --ai-launcher-highlight: rgb(255 255 255 / 95%);
+  --ai-launcher-highlight-hover: #fff;
   position: fixed;
   z-index: 2600;
   right: 0;
   bottom: 0;
   pointer-events: none;
+}
+
+:global(html.dark .chat-ai-portal) {
+  --ai-launcher-highlight: rgb(255 255 255 / 12%);
+  --ai-launcher-highlight-hover: rgb(255 255 255 / 18%);
 }
 
 .assistant-launcher-wrap {
@@ -1116,12 +1124,12 @@ onBeforeUnmount(() => {
   color: var(--ai-text);
   background: linear-gradient(
     145deg,
-    #fff 10%,
-    color-mix(in srgb, var(--ai-primary) 10%, white) 100%
+    var(--ai-surface) 10%,
+    color-mix(in srgb, var(--ai-primary) 10%, var(--ai-surface)) 100%
   );
   box-shadow:
     0 8px 18px color-mix(in srgb, var(--ai-primary) 20%, transparent),
-    inset 0 1px 0 rgb(255 255 255 / 95%),
+    inset 0 1px 0 var(--ai-launcher-highlight),
     inset 0 -2px 3px color-mix(in srgb, var(--ai-primary) 10%, transparent);
   cursor: pointer;
   isolation: isolate;
@@ -1137,7 +1145,7 @@ onBeforeUnmount(() => {
     border-color: color-mix(in srgb, var(--ai-primary) 48%, transparent);
     box-shadow:
       0 11px 24px color-mix(in srgb, var(--ai-primary) 26%, transparent),
-      inset 0 1px 0 #fff,
+      inset 0 1px 0 var(--ai-launcher-highlight-hover),
       inset 0 -2px 3px color-mix(in srgb, var(--ai-primary) 12%, transparent);
   }
 
@@ -1150,7 +1158,11 @@ onBeforeUnmount(() => {
 
   @supports not (color: color-mix(in srgb, black, white)) {
     border-color: var(--el-color-primary-light-7);
-    background: linear-gradient(145deg, #fff 10%, var(--el-color-primary-light-9) 100%);
+    background: linear-gradient(
+      145deg,
+      var(--ai-surface) 10%,
+      var(--el-color-primary-light-9) 100%
+    );
     box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12);
 
     &:hover {
@@ -1185,7 +1197,7 @@ onBeforeUnmount(() => {
     border-radius: 50%;
     opacity: 0;
     color: var(--ai-text-secondary);
-    background: rgb(255 255 255 / 96%);
+    background: color-mix(in srgb, var(--ai-surface) 96%, transparent);
     box-shadow: 0 1px 5px rgb(24 43 38 / 20%);
     cursor: pointer;
     pointer-events: none;
@@ -1252,7 +1264,7 @@ onBeforeUnmount(() => {
     border-right: 0;
     border-radius: 10px 0 0 10px;
     opacity: 0.55;
-    background: #fff;
+    background: var(--ai-surface);
     box-shadow: 0 5px 16px rgb(24 43 38 / 16%);
     justify-content: flex-start;
     transition:
@@ -1310,7 +1322,7 @@ onBeforeUnmount(() => {
   box-sizing: border-box;
   border: 1px solid var(--ai-border);
   border-radius: 12px;
-  background: #fff;
+  background: var(--panel-background-color, #fff);
   box-shadow: 0 20px 56px rgb(23 43 38 / 22%);
   pointer-events: auto;
   transition:
@@ -1332,7 +1344,7 @@ onBeforeUnmount(() => {
   min-height: 0;
   overflow: hidden;
   color: var(--ai-text);
-  background: #fff;
+  background: var(--panel-background-color, #fff);
   flex-direction: column;
 
   &__header {
@@ -1346,7 +1358,7 @@ onBeforeUnmount(() => {
     gap: 12px;
     padding: 0 12px;
     border-bottom: 1px solid var(--ai-border);
-    background: #fff;
+    background: var(--panel-background-color, #fff);
     cursor: grab;
     touch-action: none;
     user-select: none;
@@ -1431,7 +1443,7 @@ onBeforeUnmount(() => {
     min-height: 0;
     flex: 1;
     border: 0;
-    background: #fff;
+    background: var(--ai-surface, var(--panel-background-color, #fff));
   }
 
   &__frame--standalone {

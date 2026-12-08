@@ -8,7 +8,9 @@
 // eslint-disable-next-line no-unused-vars
 import * as echarts from 'echarts'
 import { mix } from '@/utils/theme/color'
+import { resolveThemeColors } from '@/utils/theme/palette'
 import Echart from '@/components/Dashboard/Echart.vue'
+import { mapGetters } from 'vuex'
 
 export default {
   components: { Echart },
@@ -41,6 +43,11 @@ export default {
     return {}
   },
   computed: {
+    ...mapGetters(['resolvedTheme']),
+    chartColors() {
+      // 图例文字颜色跟随模式与部署主题，切换后 options 需要重新计算。
+      return resolveThemeColors(this.$store.state.settings.themeColors || {}, this.resolvedTheme)
+    },
     options() {
       const seriesList = []
       const labels = this.data.map((item) => item.label)
@@ -75,7 +82,7 @@ export default {
           itemWidth: 10,
           itemHeight: 10,
           textStyle: {
-            color: '#000',
+            color: this.chartColors['--color-text-primary'],
             lineHeight: 10
           },
           bottom: 30,

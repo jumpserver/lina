@@ -1,10 +1,31 @@
 import defaultSettings from '@/settings'
 import { getPublicSettings } from '@/api/settings'
 import request from '@/utils/request'
-import { changeMenuColor } from '@/utils/theme/color'
-import { changeElementColor, changeThemeColors } from '@/utils/theme/index'
+import { changeThemeColors } from '@/utils/theme/index'
+import {
+  applyThemeMode,
+  DEFAULT_THEME_MODE,
+  getStoredThemeMode,
+  normalizeThemeMode,
+  setStoredThemeMode,
+  watchStoredThemeMode,
+  watchSystemTheme
+} from '@/utils/theme/mode'
 
 const { fixedHeader, sidebarLogo, tagsView } = defaultSettings
+
+let themeWatchersReady = false
+
+// localStorage can throw when storage is blocked, which would abort the whole
+// store module and leave the app unable to mount.
+function readStoredThemeColors() {
+  try {
+    const stored = localStorage.getItem('themeColors')
+    return stored ? JSON.parse(stored) || {} : {}
+  } catch (e) {
+    return {}
+  }
+}
 
 const state = {
   fixedHeader,
@@ -13,7 +34,9 @@ const state = {
   publicSettings: {},
   hasValidLicense: false,
   authMethods: {},
-  themeColors: JSON.parse(localStorage.getItem('themeColors')) || {},
+  themeColors: readStoredThemeColors(),
+  themeMode: getStoredThemeMode(),
+  resolvedTheme: 'light',
   vendor: ''
 }
 
@@ -42,10 +65,18 @@ const mutations = {
   },
   setTheme(state, data) {
     state.themeColors = data
-    localStorage.setItem('themeColors', JSON.stringify(data))
+    try {
+      localStorage.setItem('themeColors', JSON.stringify(data))
+    } catch (e) {
+      // Storage can be blocked; the in-memory theme still applies.
+    }
   },
   SET_VENDOR: (state, value) => {
     state.vendor = value
+  },
+  SET_THEME_MODE: (state, { mode, resolved }) => {
+    state.themeMode = mode
+    state.resolvedTheme = resolved
   }
 }
 
@@ -78,7 +109,7 @@ const actions = {
           const vendor = data?.INTERFACE?.vendor || ''
           commit('SET_PUBLIC_SETTINGS', data)
           commit('SET_VENDOR', vendor)
-          changeThemeColors(themeColors)
+          changeThemeColors(themeColors, state.resolvedTheme)
           resolve(response)
         })
         .catch((error) => {
@@ -91,10 +122,42 @@ const actions = {
         })
     })
   },
-  changeThemeStyle({ commit }, themeColors) {
-    changeMenuColor(themeColors)
-    changeElementColor(themeColors)
+  changeThemeStyle({ commit, state }, themeColors) {
+    // 预览和重置都会传不完整的色表，必须走 resolveThemeColors 才能拿到
+    // 与当前模式匹配的完整取值（深色下尤其不能回退到浅色默认值）。
+    changeThemeColors(themeColors, state.resolvedTheme)
     commit('setTheme', themeColors)
+  },
+  initThemeMode({ dispatch, state }) {
+    dispatch('reapplyThemeMode')
+
+    if (themeWatchersReady) {
+      return
+    }
+    themeWatchersReady = true
+
+    watchSystemTheme(() => {
+      if (state.themeMode === 'auto') {
+        dispatch('reapplyThemeMode')
+      }
+    })
+    watchStoredThemeMode((mode) => {
+      if (mode) {
+        dispatch('setThemeMode', mode)
+      }
+    })
+  },
+  reapplyThemeMode({ commit, state }) {
+    const resolved = applyThemeMode(state.themeMode)
+    commit('SET_THEME_MODE', { mode: state.themeMode, resolved })
+    changeThemeColors(state.themeColors, resolved)
+  },
+  setThemeMode({ commit, state }, mode) {
+    const normalized = normalizeThemeMode(mode) || DEFAULT_THEME_MODE
+    setStoredThemeMode(normalized)
+    const resolved = applyThemeMode(normalized)
+    commit('SET_THEME_MODE', { mode: normalized, resolved })
+    changeThemeColors(state.themeColors, resolved)
   },
   async updateAuthItemStatus({ commit }, [key, value]) {
     const saved = await request.patch('/api/v1/settings/setting/?category=auth', { [key]: value })

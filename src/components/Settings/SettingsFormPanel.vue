@@ -60,7 +60,7 @@ export default {
   min-width: 0;
   padding: 20px;
   border-radius: var(--page-alert-border-radius, 4px);
-  background: var(--el-bg-color, #fff);
+  background: var(--panel-background-color, var(--el-bg-color, #fff));
 }
 
 .settings-form-panel--plain {

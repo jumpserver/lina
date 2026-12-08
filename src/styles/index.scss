@@ -34,6 +34,7 @@ html {
   height: 100%;
   box-sizing: border-box;
   background-color: var(--page-background-color, #fff);
+  color-scheme: light dark;
 }
 
 #app {
@@ -86,7 +87,7 @@ div:focus:not(:focus-visible) {
   box-sizing: border-box;
   border: 1px solid var(--panel-border-color, var(--el-border-color));
   border-radius: var(--el-card-border-radius, 4px);
-  background-color: var(--page-background-color, #fff);
+  background-color: var(--panel-background-color, #fff);
 }
 
 .small,
@@ -137,8 +138,8 @@ small {
  * :not(.el-tag--dark):not(.el-tag--plain) 保证只改默认效果，深色/朴素 info tag 仍按主题走。
  */
 .el-tag--info:not(.el-tag--dark):not(.el-tag--plain) {
-  --el-tag-bg-color: #f1f1f1;
-  --el-tag-border-color: #e5e6e7;
+  --el-tag-bg-color: var(--el-fill-color-light, #f1f1f1);
+  --el-tag-border-color: var(--el-border-color-lighter, #e5e6e7);
   --el-tag-text-color: var(--color-text-primary);
   --el-tag-hover-color: var(--el-text-color-secondary);
 }
@@ -222,7 +223,7 @@ textarea {
 
 // 文字提示相关
 .el-tooltip__popper.is-light {
-  background-color: #ebeef5 !important;
+  background-color: var(--el-fill-color-light, #ebeef5) !important;
 }
 
 .el-tooltip__popper.is-dark {
@@ -336,7 +337,7 @@ input[type='file'] {
 
   th {
     padding: 8px 0;
-    border-bottom: 1px solid #e7e7e7 !important;
+    border-bottom: 1px solid var(--el-table-border-color, var(--el-border-color-lighter)) !important;
 
     .caret-wrapper {
       height: 21px;
@@ -395,7 +396,7 @@ input[type='file'] {
       white-space: nowrap;
 
       &:hover {
-        border-right: 2px solid #ebeef5;
+        border-right: 2px solid var(--el-table-border-color, var(--el-border-color-lighter));
       }
     }
 
@@ -406,7 +407,7 @@ input[type='file'] {
     }
 
     &:last-child {
-      border-right: 1px solid #ebeef5 !important;
+      border-right: 1px solid var(--el-table-border-color, var(--el-border-color-lighter)) !important;
 
       .cell {
         border-right: none;
@@ -445,7 +446,7 @@ input[type='file'] {
 
       &:last-child {
         padding: 0;
-        border-right: 1px solid #ebeef5 !important;
+        border-right: 1px solid var(--el-table-border-color, var(--el-border-color-lighter)) !important;
 
         .cell {
           vertical-align: unset;
@@ -767,7 +768,7 @@ li.rmenu i.fa {
 }
 
 .el-table__header thead > tr > th {
-  background-color: white;
+  background-color: var(--el-table-header-bg-color, var(--page-content-background-color, #fff));
   font-weight: 600;
 }
 
@@ -895,7 +896,7 @@ li.rmenu i.fa {
   min-height: 56px;
   margin-bottom: 0;
   padding: 15px 20px;
-  border-bottom: 1px solid #ebeef5;
+  border-bottom: 1px solid var(--el-border-color-lighter, #ebeef5);
   font-size: 16px;
   font-weight: 500;
   color: var(--color-text-primary);

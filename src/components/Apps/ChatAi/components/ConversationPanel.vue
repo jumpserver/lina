@@ -357,7 +357,7 @@ defineExpose({ focusSearch })
   border: 1px solid #d5e5e0;
   border-radius: var(--ai-radius-sm, 8px);
   color: var(--ai-primary-dark, #148f76);
-  background: #fff;
+  background: var(--ai-surface, #fff);
   cursor: pointer;
   font-size: 11px;
   font-weight: 650;
@@ -404,12 +404,12 @@ defineExpose({ focusSearch })
   border: 1px solid var(--ai-border, #e9ecef);
   border-radius: var(--ai-radius-sm, 8px);
   color: #8f959e;
-  background: #fff;
+  background: var(--ai-surface, #fff);
   transition: all 0.2s ease;
 
   &:focus-within {
     border-color: var(--ai-primary, #1ab394);
-    background: #fff;
+    background: var(--ai-surface, #fff);
     box-shadow: var(--ai-focus-ring, 0 0 0 3px rgb(26 179 148 / 16%));
   }
 
@@ -492,7 +492,7 @@ defineExpose({ focusSearch })
   }
 
   &:hover {
-    background: rgb(255 255 255 / 82%);
+    background: color-mix(in srgb, var(--ai-surface, #fff) 82%, transparent);
 
     .conversation-item__actions {
       opacity: 1;
@@ -545,7 +545,7 @@ defineExpose({ focusSearch })
       border-radius: 6px;
       outline: 0;
       color: var(--ai-text, #292827);
-      background: #fff;
+      background: var(--ai-surface, #fff);
       box-shadow: var(--ai-focus-ring, 0 0 0 3px rgb(26 179 148 / 16%));
       font: inherit;
       font-size: 12px;
@@ -659,7 +659,12 @@ defineExpose({ focusSearch })
     display: block;
     height: 8px;
     border-radius: 6px;
-    background: linear-gradient(90deg, #e9ebf2, #f6f7fa, #e9ebf2);
+    background: linear-gradient(
+      90deg,
+      var(--ai-skeleton-from, #e9ebf2),
+      var(--ai-skeleton-via, #f6f7fa),
+      var(--ai-skeleton-from, #e9ebf2)
+    );
     background-size: 220% 100%;
     animation: skeleton 1.5s linear infinite;
 

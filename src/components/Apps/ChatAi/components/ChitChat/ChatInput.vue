@@ -724,7 +724,7 @@ defineExpose({ focus, setValue, clear, discardDraft })
   padding: 7px 9px 6px;
   border: 1px solid #d9dfdd;
   border-radius: 14px;
-  background: #fff;
+  background: var(--ai-surface, #fff);
   box-shadow: 0 2px 10px rgb(31 49 43 / 5%);
   transition:
     border-color 0.2s ease,

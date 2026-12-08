@@ -4,6 +4,7 @@ import ElementPlus, { ElTooltip } from 'element-plus'
 import { getElementLocale } from '@/i18n/langs'
 import { getLangCode } from '@/i18n/utils'
 import 'element-plus/dist/index.css'
+import 'element-plus/theme-chalk/dark/css-vars.css'
 import '@fortawesome/fontawesome-free/css/all.min.css'
 import '@fortawesome/fontawesome-free/css/v4-shims.min.css'
 // 导入 Element Plus CSS 变量配置（需要在 Element Plus 样式之后，自定义样式之前）
@@ -11,8 +12,6 @@ import '@/styles/element-plus-vars.scss'
 // 导入默认主题配置（包含 :root CSS 变量定义）
 import '@/styles/default-theme.scss'
 import '@/styles/index.scss' // global css
-// 导入默认主题配置并初始化
-import { setRootColors } from '@/utils/theme/color'
 import App from './App.vue'
 import store from './store'
 import router from './router'
@@ -125,8 +124,8 @@ async function initApp() {
   // v-html 在模板编译阶段统一转换为 window.$xss.process(...)
   window.$xss = xss
 
-  // 初始化默认主题变量（确保在应用启动时就注入 CSS 变量）
-  setRootColors()
+  // 初始化明暗模式并注入当前模式的主题变量（initThemeMode 内部已立即应用模式）
+  await store.dispatch('settings/initThemeMode')
 
   app.mount('#app')
 }

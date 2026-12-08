@@ -1,5 +1,10 @@
 // Shared by settings cards, forms, dialogs and hand-written drawer fields.
 // Leave line height to each layout so switches and inline controls stay aligned.
+html.dark {
+  --settings-field-label-color: var(--el-text-color-primary);
+  --settings-strong-text-color: var(--el-text-color-primary);
+}
+
 :is(.settings-data-form, .settings-field-labels)
   .data-form-container
   .form-fields.el-form

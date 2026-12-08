@@ -218,7 +218,7 @@ import { Page } from '@/layout/components'
 import IBox from '@/components/Common/IBox/index.vue'
 import PeriodPicker from './PeriodPicker.vue'
 import Echart from '@/components/Dashboard/Echart.vue'
-import defaultTheme from '@/styles/default-theme'
+import { resolveThemeColors } from '@/utils/theme/palette'
 import { randomColorBySeed } from '@/utils/common/color'
 import { reportApi, reportError, defaultRange, makeConfig, reportEvidenceLink } from './api'
 import {
@@ -337,9 +337,11 @@ export default {
       return this.distributionRows.slice(start, start + this.tablePageSize).reverse()
     },
     chartTheme() {
+      const mode = this.$store.state.settings.resolvedTheme
       const theme = this.$store.state.settings.themeColors || {}
+      const resolvedTheme = resolveThemeColors(theme, mode)
       const style = window.getComputedStyle(document.documentElement)
-      const value = (key) => theme[key] || style.getPropertyValue(key).trim() || defaultTheme[key]
+      const value = (key) => resolvedTheme[key] || style.getPropertyValue(key).trim()
       return {
         primary: value('--color-primary'),
         text: value('--color-text-primary'),
