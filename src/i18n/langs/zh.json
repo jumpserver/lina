@@ -3445,7 +3445,6 @@
   "NoCloudImportCandidates": "云资产发现完成，没有需要导入的候选资产。",
   "DiscoveryFinishedWithIssues": "云资产发现已结束，部分地域或资源存在异常。",
   "AuditReportCenter": "审计报告",
-  "AuditReportOverview": "报告总览",
   "AuditReportConfigure": "配置审计报告",
   "AuditReportPreview": "预览报告",
   "AuditReportCreate": "新建报告",
@@ -5354,5 +5353,33 @@
     "Printers": "打印机重定向",
     "PrintersHelp": "允许在远程桌面中使用本地打印机",
     "ClientOptionsHelp": "选择启动本地 RDP 客户端或下载 RDP 文件时默认启用的功能"
-  }
+  },
+  "ReportMail": {
+    "Subscriptions": "报表订阅",
+    "Subscribe": "订阅",
+    "Subject": "邮件主题",
+    "Body": "邮件正文",
+    "Message": "请查收附件中的 PDF 报表。",
+    "Queued": "邮件已加入发送队列",
+    "Next": "下次发送",
+    "Last": "上次发送",
+    "Schedule": "定时发送",
+    "Now": "立即发送",
+    "Method": "发送方式",
+    "LinkHint": "定时邮件仅发送报表链接，不附带 PDF。收件人需登录并拥有相应报表权限。",
+    "Cycle": "发送周期",
+    "DailyAt": "每天 {time}",
+    "MonthlyAt": "每月 {day} 日 {time}",
+    "RecipientLimit": "最多选择 {count} 位收件人"
+  },
+  "ComprehensiveAuditReport": "综合审计报告",
+  "OperationsActivityReport": "运维活动报告",
+  "SecurityEventReport": "安全事件报告",
+  "AssetAccountOverview": "资产与账号概况",
+  "AccountOperationsReport": "账号运维报告",
+  "ComprehensiveAuditReportMenu": "综合审计",
+  "OperationsActivityReportMenu": "运维活动",
+  "SecurityEventReportMenu": "安全事件",
+  "AssetAccountOverviewMenu": "资产账号",
+  "AccountOperationsReportMenu": "账号运维"
 }
