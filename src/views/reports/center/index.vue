@@ -1,40 +1,42 @@
 <template>
-  <Page :title="pageTitle" class="audit-report-center">
+  <Page class="audit-report-center">
+    <template #title>
+      <span class="report-title">
+        {{ $route.meta.title }}
+        <el-tooltip
+          v-if="currentTheme?.description"
+          :content="currentTheme.description"
+          :show-after="500"
+          placement="top"
+          popper-class="help-tips"
+        >
+          <el-button class="help-msg-btn" :aria-label="currentTheme.description">
+            <el-icon><InfoFilled /></el-icon>
+          </el-button>
+        </el-tooltip>
+      </span>
+    </template>
+    <template #headingRightSide>
+      <el-button
+        v-if="currentTheme"
+        type="primary"
+        icon="Plus"
+        :disabled="loading"
+        @click="openEditor"
+      >
+        {{ $t('AuditReportCreate') }}
+      </el-button>
+    </template>
     <div class="report-workspace" v-loading="loading">
       <el-alert v-if="error" :title="error" type="error" :closable="false" show-icon>
         <el-button text type="primary" @click="load">{{ $t('AuditReportRetry') }}</el-button>
       </el-alert>
       <el-empty
-        v-if="!loading && !error && !themes.length"
+        v-if="!loading && !error && !currentTheme"
         :description="$t('AuditReportNoPermission')"
       />
-      <template v-if="themes.length">
+      <template v-if="currentTheme">
         <IBox>
-          <div class="report-theme-header">
-            <div class="report-theme-toolbar">
-              <el-tabs :model-value="selectedTheme" class="theme-tabs" @tab-change="chooseTheme">
-                <el-tab-pane v-for="theme in themes" :key="theme.key" :name="theme.key">
-                  <template #label
-                    ><span class="theme-tab-label"
-                      ><el-icon><component :is="themeIcons[theme.key] || 'Document'" /></el-icon
-                      >{{ theme.title }}</span
-                    ></template
-                  >
-                </el-tab-pane>
-              </el-tabs>
-              <el-button
-                class="report-create-button"
-                type="primary"
-                icon="Plus"
-                :disabled="loading || !currentTheme?.can_generate"
-                @click="openEditor(selectedTheme)"
-                >{{ $t('AuditReportCreate') }}</el-button
-              >
-            </div>
-            <p v-if="currentTheme?.description" class="theme-description">
-              {{ currentTheme.description }}
-            </p>
-          </div>
           <PeriodPicker
             v-if="selectedTheme !== 'inventory'"
             v-model="range"
@@ -229,6 +231,9 @@ import {
 export default {
   name: 'AuditReportCenter',
   components: { Page, IBox, PeriodPicker, Echart },
+  props: {
+    selectedTheme: { type: String, required: true }
+  },
   data() {
     return {
       active: true,
@@ -237,7 +242,6 @@ export default {
       dataLoading: false,
       error: '',
       dataError: '',
-      selectedTheme: 'audit',
       selectedSection: '',
       distributionKey: '',
       tablePages: {},
@@ -245,31 +249,17 @@ export default {
       range: defaultRange(),
       snapshot: null,
       requestId: 0,
-      previewId: 0,
-      themeIcons: {
-        audit: 'DocumentChecked',
-        activity: 'Monitor',
-        security: 'Lock',
-        inventory: 'Collection',
-        account: 'User'
-      }
+      previewId: 0
     }
   },
   computed: {
     organizationId() {
       return this.$store.getters.currentOrg?.id
     },
-    themes() {
-      return (this.catalog?.themes || []).filter((theme) => theme.can_generate)
-    },
-    firstTheme() {
-      return this.themes[0]
-    },
     currentTheme() {
-      return this.themes.find((theme) => theme.key === this.selectedTheme)
-    },
-    pageTitle() {
-      return this.$t('AuditReportOverview')
+      return this.catalog?.themes.find(
+        (theme) => theme.key === this.selectedTheme && theme.can_generate
+      )
     },
     visibleSections() {
       const sections = this.snapshot?.sections || []
@@ -504,20 +494,12 @@ export default {
         const catalog = await reportApi.catalog()
         if (id !== this.requestId) return
         this.catalog = catalog
-        if (!this.themes.some((theme) => theme.key === this.selectedTheme)) {
-          this.selectedTheme = this.firstTheme?.key || ''
-        }
         if (this.currentTheme) await this.loadPreview()
       } catch (error) {
         if (id === this.requestId) this.error = reportError(error, this.$t('AuditReportLoadFailed'))
       } finally {
         if (id === this.requestId) this.loading = false
       }
-    },
-    async chooseTheme(key) {
-      if (key === this.selectedTheme) return
-      this.selectedTheme = key
-      await this.loadPreview()
     },
     async loadPreview() {
       if (!this.currentTheme) return
@@ -550,8 +532,11 @@ export default {
         if (id === this.previewId) this.dataLoading = false
       }
     },
-    openEditor(theme) {
-      this.$router.push({ path: '/audit/reports/editor', query: { theme, ...this.range } })
+    openEditor() {
+      this.$router.push({
+        path: '/audit/reports/editor',
+        query: { theme: this.selectedTheme, ...this.range }
+      })
     },
     metricValue(metric) {
       if (metric.state === 'not_applicable') return this.$t('AuditReportNotApplicable')
@@ -637,6 +622,12 @@ export default {
 }
 </script>
 <style scoped lang="scss">
+.report-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 10px;
+}
 .report-workspace {
   display: flex;
   flex-direction: column;
@@ -645,70 +636,12 @@ export default {
   min-width: 0;
   color: var(--color-text-primary);
 }
-.report-theme-header {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px 20px;
-  min-width: 0;
-  margin-bottom: 12px;
-}
-.report-theme-toolbar {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  min-width: 0;
-  box-shadow: inset 0 -2px 0 var(--el-border-color-light);
-}
-.theme-tabs {
-  flex: 1 1 0;
-  min-width: 0;
-}
-.theme-tabs :deep(.el-tabs__header) {
-  margin-bottom: 0;
-}
-.theme-tabs :deep(.el-tabs__nav-wrap) {
-  margin-bottom: 0;
-}
-.theme-tabs :deep(.el-tabs__content) {
-  display: none;
-}
-.report-create-button.el-button {
-  flex: 0 0 auto;
-  height: 30px;
-  min-height: 30px;
-  margin: 0;
-  padding: 0 12px;
-  font-size: 13px;
-}
-.report-create-button :deep(.el-icon) {
-  font-size: 14px;
-}
-.theme-tab-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-}
-.theme-tab-label .el-icon {
-  font-size: 14px;
-}
 h2,
 h3 {
   color: var(--color-text-primary);
   margin: 0;
   font-size: 13px;
   font-weight: 600;
-}
-.theme-description {
-  color: var(--color-text-secondary);
-  line-height: 1.6;
-  font-size: 12px;
-}
-.theme-description {
-  grid-column: 1 / -1;
-  margin: 0;
 }
 .data-area {
   min-height: 160px;
@@ -873,25 +806,6 @@ h3 {
 @media (max-width: 1000px) {
   .chart-grid {
     grid-template-columns: 1fr;
-  }
-}
-@media (max-width: 700px) {
-  .report-theme-toolbar {
-    display: contents;
-  }
-  .report-theme-header {
-    gap: 8px;
-  }
-  .theme-tabs {
-    grid-column: 1 / -1;
-  }
-  .report-theme-header .report-create-button {
-    grid-column: 2;
-    grid-row: 2;
-  }
-  .theme-description {
-    grid-column: 1;
-    grid-row: 2;
   }
 }
 @media (max-width: 600px) {

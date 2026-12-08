@@ -1,6 +1,6 @@
 import { h, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import ProfileCardRestore from './ProfileCardRestore.vue'
+import SettingsCardRestore from '@/components/Settings/SettingsCardRestore.vue'
 
 export function useProfileCards(form, defaults) {
   const route = useRoute()
@@ -10,7 +10,7 @@ export function useProfileCards(form, defaults) {
     for (const key of [tab].flat()) targets.set(key, names[0])
     const headerExtra = restore
       ? () =>
-          h(ProfileCardRestore, {
+          h(SettingsCardRestore, {
             title,
             names,
             defaults: defaults.value,

@@ -23,8 +23,61 @@ html.dark {
   --settings-field-label-weight: 600;
 }
 
+:where(.settings-card:not(.settings-form-card)) .el-form-item {
+  &:has(
+      .el-input__inner:focus,
+      .el-textarea__inner:focus,
+      .el-select [role='combobox'][aria-expanded='true']
+    )
+    > .el-form-item__label {
+    --settings-field-label-color: var(--el-color-primary);
+  }
+
+  // Extend the native button or switch label over the gap without forwarding clicks.
+  &:has(.settings-manage-trigger:enabled),
+  &.settings-row--switch:has(> .el-form-item__content > .el-switch:not(.is-disabled)) {
+    position: relative;
+
+    .el-switch__core {
+      transition:
+        border-color var(--el-transition-duration),
+        background-color var(--el-transition-duration),
+        box-shadow 150ms ease;
+    }
+
+    &:has(.settings-manage-trigger:hover, > label[for]:hover, .el-switch:hover) {
+      > .el-form-item__label {
+        --settings-field-label-color: var(--el-color-primary);
+      }
+
+      .el-switch:not(.is-disabled) .el-switch__core {
+        --settings-switch-halo: color-mix(in srgb, var(--el-switch-off-color) 40%, transparent);
+        box-shadow: 0 0 0 3px var(--settings-switch-halo);
+      }
+
+      .el-switch.is-checked .el-switch__core {
+        --settings-switch-halo: color-mix(in srgb, var(--el-switch-on-color) 16%, transparent);
+      }
+    }
+
+    .settings-manage-trigger::after,
+    &.settings-row--switch > label[for]::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      cursor: pointer;
+    }
+
+    // Descriptions, count links and errors keep their own pointer behavior.
+    > .el-form-item__content > :is(.help-block, .el-form-item__error, .settings-disclosure) {
+      position: relative;
+    }
+  }
+}
+
 // Element Plus uses filled SVG paths, which do not inherit font weight.
-// Add a proportional stroke for icons paired with bold action text.
+// Give gears the same stroke as icons paired with bold action text.
+.settings-manage-trigger .el-icon > svg,
 .settings-manage-button > span > .el-icon:not(.is-loading):has(+ span) > svg {
   stroke: currentColor;
   stroke-width: max(0%, calc((var(--settings-action-font-weight, 600) - 400) * 0.012%));
@@ -192,6 +245,10 @@ html.dark {
 
   @container settings-card (max-width: 350px) {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .el-checkbox__inner {
+    border-radius: var(--list-corner-radius, 4px) !important;
   }
 
   .el-checkbox.el-checkbox--small {

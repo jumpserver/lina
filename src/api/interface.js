@@ -17,13 +17,6 @@ export function getInterfaceInfo() {
   })
 }
 
-export function restoreInterface() {
-  return request({
-    url: '/api/v1/xpack/interface/setting/restore/',
-    method: 'put'
-  })
-}
-
 export function importLicense(formData) {
   return request({
     url: '/api/v1/xpack/license/import',

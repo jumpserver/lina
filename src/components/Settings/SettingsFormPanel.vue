@@ -4,6 +4,7 @@
     :class="{
       'settings-form-panel--bordered': bordered,
       'settings-form-panel--plain': !surface,
+      'settings-form-panel--constrained': constrainSurface,
       'settings-form-panel--inset-content': insetContent,
       'settings-form-panel--start': alignment === 'start'
     }"
@@ -18,15 +19,21 @@
 </template>
 
 <script>
+import { SETTINGS_FORM_PANEL } from './context'
+
 const cssWidth = (value) => (typeof value === 'number' ? `${value}px` : value)
 
 // Layout only. Keep SettingsForm in the caller's slot so refs, permissions,
 // field configuration and the existing card save boundary remain unchanged.
 export default {
   name: 'SettingsFormPanel',
+  provide() {
+    return { [SETTINGS_FORM_PANEL]: true }
+  },
   props: {
     bordered: Boolean,
     surface: { type: Boolean, default: true },
+    constrainSurface: Boolean,
     insetContent: Boolean,
     alignment: {
       type: String,
@@ -62,10 +69,23 @@ export default {
   background: transparent;
 }
 
+.settings-form-panel--constrained {
+  width: min(100%, var(--settings-form-panel-width));
+  margin-inline: auto;
+}
+
+.settings-form-panel--constrained.settings-form-panel--start {
+  margin-inline: 0 auto;
+}
+
 .settings-form-panel__content {
   width: min(100%, var(--settings-form-panel-width));
   min-width: 0;
   margin-inline: auto;
+}
+
+.settings-form-panel--constrained .settings-form-panel__content {
+  width: 100%;
 }
 
 .settings-form-panel--start .settings-form-panel__content {
@@ -84,6 +104,15 @@ export default {
 
 .settings-form-panel--bordered :deep(.settings-form-card) {
   border-color: var(--el-border-color-light);
+}
+
+.settings-form-panel :deep(.settings-data-form--standard .settings-card) {
+  border-radius: var(--page-alert-border-radius, 4px);
+  border-color: transparent;
+}
+
+.settings-form-panel :deep(.settings-data-form--standard .settings-card__heading h3) {
+  font-size: 18px;
 }
 
 /* A leading form section supplies its own top inset inside the white panel. */
@@ -110,6 +139,10 @@ export default {
 
 .settings-form-panel :deep(.settings-form-card .settings-card__heading h3) {
   font-size: 18px;
+}
+
+.settings-form-panel:not(.settings-form-panel--start) :deep(.settings-form-card) {
+  --settings-panel-divider-outset: 0px;
 }
 
 @media (max-width: 600px) {

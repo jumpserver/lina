@@ -1,5 +1,5 @@
 <template>
-  <SettingsFormPanel alignment="start" :max-width="1000" :control-width="440">
+  <SettingsFormPanel alignment="start" constrain-surface :max-width="1000">
     <SettingsForm
       url="/api/v1/settings/setting/?category=basic"
       save-mode="manual"
@@ -26,17 +26,13 @@ export default {
       { id: 'navigation', title: 'NavHelp', fields: helpLinks }
     ]
     const fields = formSections.flatMap((section) => section.fields)
-    const urlInput = { type: 'url', inlineEdit: true }
-    const navigationField = {
-      labelIcon: 'Link',
-      el: { ...urlInput, style: { '--settings-control-width': '560px' } }
-    }
     const fieldsMeta = Object.fromEntries(
       fields.map((name) => [
         name,
         {
           component: SettingsInput,
-          ...(helpLinks.includes(name) ? navigationField : { el: urlInput }),
+          attrs: { class: 'settings-row--bounded' },
+          el: { type: 'url', inlineEdit: true },
           helpTextAsTip: false,
           helpTextAsPlaceholder: false
         }

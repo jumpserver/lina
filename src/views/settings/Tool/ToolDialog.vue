@@ -1,13 +1,17 @@
 <template>
   <div>
-    <el-button
-      class="settings-manage-button"
+    <SettingsManageButton
+      :target="title"
+      :icon-size="18"
       :aria-label="$t('ToolSettings.UseTool', { name: title })"
       :disabled="disabled"
       @click="visible = true"
     >
-      {{ $t('ToolSettings.Use') }}
-    </el-button>
+      <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" fill="none" stroke-width="2" />
+        <path d="M10 8.5 16 12l-6 3.5Z" stroke-width="1" />
+      </svg>
+    </SettingsManageButton>
     <SettingsDialog
       v-model:visible="visible"
       :title="title"
@@ -18,6 +22,7 @@
     >
       <div class="tool-parameters" :data-tool="tool.type">
         <SettingsForm
+          layout="custom"
           url=""
           :active="false"
           :muted-controls="false"
@@ -39,14 +44,18 @@
         <el-button v-if="runner?.running" type="danger" @click="runner.stop()">
           <i class="fa fa-stop" aria-hidden="true" />{{ $t('Stop') }}
         </el-button>
-        <el-button
-          v-else
-          type="primary"
-          :disabled="!runner || runner.validating"
-          @click="runner.start()"
-        >
-          <i class="fa fa-play" aria-hidden="true" />{{ $t('Test') }}
-        </el-button>
+        <template v-else>
+          <el-button class="dialog-cancel-action" @click="visible = false">
+            {{ $t('Cancel') }}
+          </el-button>
+          <el-button
+            type="primary"
+            :disabled="!runner || runner.validating"
+            @click="runner.start()"
+          >
+            {{ $t('Test') }}
+          </el-button>
+        </template>
       </template>
     </SettingsDialog>
   </div>
@@ -55,13 +64,14 @@
 <script>
 import { useTemplateRef } from 'vue'
 import { SettingsDialog, SettingsForm } from '@/components/Settings'
+import SettingsManageButton from '@/components/Settings/SettingsManageButton.vue'
 import { createToolFields } from './config'
 import ToolRun from './ToolRun.vue'
 
 export default {
   name: 'ToolDialog',
   inheritAttrs: false,
-  components: { SettingsDialog, SettingsForm, ToolRun },
+  components: { SettingsDialog, SettingsForm, SettingsManageButton, ToolRun },
   props: {
     tool: { type: Object, required: true },
     disabled: Boolean

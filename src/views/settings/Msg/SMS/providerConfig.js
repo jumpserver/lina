@@ -102,6 +102,7 @@ export function createProviderFields(backend, t, secrets) {
       name,
       {
         component: SettingsInput,
+        attrs: { class: 'settings-row--bounded' },
         el: { type: 'text' },
         helpTextAsTip: false,
         helpTextAsPlaceholder: false
@@ -111,6 +112,7 @@ export function createProviderFields(backend, t, secrets) {
   if (secret) {
     fieldsMeta[secret] = {
       component: SettingsPasswordInput,
+      attrs: { class: 'settings-row--bounded' },
       trim: false,
       helpText: t('SMSSettings.SecretHelp'),
       el: secrets.props(secret, t('SecretKey'))
@@ -133,7 +135,7 @@ export function createProviderFields(backend, t, secrets) {
     fieldsMeta.CUSTOM_SMS_API_PARAMS = {
       component: JsonEditor,
       trim: false,
-      attrs: { class: 'settings-row--wide' },
+      attrs: { class: 'settings-row--wide settings-row--bounded' },
       el: { rawText: true, lineWrapping: true, settingsStyle: true },
       helpText: t('SMSSettings.ParamsHelp', { phones: '{phone_numbers}', code: '{code}' }),
       rules: [
@@ -179,7 +181,7 @@ export function createSmsTestField(t) {
     component: SmsTest,
     type: 'sms-test',
     label: t('SMSSettings.Recipient'),
-    attrs: { class: 'settings-row--wide' },
+    attrs: { class: 'settings-row--bounded' },
     el: { getProvider, buildPayload: toPayload }
   }
 }

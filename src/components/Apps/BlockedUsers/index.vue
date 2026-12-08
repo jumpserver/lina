@@ -1,14 +1,11 @@
 <template>
   <div>
-    <el-button
-      class="settings-manage-button"
+    <SettingsManageButton
+      :target="$t('SecurityLoginLimitLayout.LockedUsers')"
       :aria-busy="visible && loadingUsers"
       :disabled="rootPermissions !== null && !canView"
-      :title="rootPermissions !== null && !canView ? $t('NoPermission') : undefined"
       @click="onOpenDialog"
-    >
-      {{ $t('SettingsForm.Manage') }}
-    </el-button>
+    />
     <SettingsListDialog
       v-model:visible="visible"
       :loading="loadingUsers"
@@ -40,12 +37,13 @@
 
 <script>
 import SettingsListDialog from '@/components/Settings/SettingsListDialog.vue'
+import SettingsManageButton from '@/components/Settings/SettingsManageButton.vue'
 
 export default {
   name: 'BlockedUsers',
   // Operational actions never forward model/input/change events to DataForm.
   inheritAttrs: false,
-  components: { SettingsListDialog },
+  components: { SettingsManageButton, SettingsListDialog },
   emits: ['count-change'],
   data() {
     return {

@@ -1,21 +1,10 @@
 <template>
-  <SettingsFormPanel alignment="start" :max-width="1000">
-    <SettingsForm
-      ref="settingsForm"
-      v-bind="config"
-      :can-submit="$hasPerm('settings.change_sms')"
-    />
-  </SettingsFormPanel>
+  <SettingsForm ref="settingsForm" v-bind="config" :can-submit="$hasPerm('settings.change_sms')" />
 </template>
 
 <script>
 import { useId } from 'vue'
-import {
-  SettingsForm,
-  SettingsFormPanel,
-  SettingsSelect,
-  createSettingsNumberField
-} from '@/components/Settings'
+import { SettingsForm, SettingsSelect, createSettingsNumberField } from '@/components/Settings'
 import { createSettingsSecrets } from '@/components/Settings/secrets'
 import {
   createProviderFields,
@@ -30,7 +19,7 @@ const settingsUrl = '/api/v1/settings/setting/?category=sms'
 
 export default {
   name: 'SMS',
-  components: { SettingsForm, SettingsFormPanel },
+  components: { SettingsForm },
   setup() {
     return { enableCheckboxId: useId() }
   },

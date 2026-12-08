@@ -4,8 +4,8 @@
     v-else
     class="chat-ai-settings"
     alignment="start"
+    constrain-surface
     :max-width="1000"
-    :control-width="440"
   >
     <SettingsForm
       ref="settingsForm"
@@ -92,6 +92,7 @@ const iframe = (form) => form.CHAT_AI_METHOD === 'iframe'
 const address = (key) => ({
   type: 'input',
   component: SettingsInput,
+  attrs: { class: 'settings-row--bounded' },
   label: t(key),
   labelIcon: 'Link',
   required: (form) => form.CHAT_AI_ENABLED,
@@ -144,6 +145,7 @@ const fieldsMeta = {
   },
   CHAT_AI_API_KEY: {
     component: SettingsPasswordInput,
+    attrs: { class: 'settings-row--bounded' },
     label: t('ChatAIAPIKey'),
     trim: false,
     hidden: iframe,
@@ -157,6 +159,7 @@ const fieldsMeta = {
   CHAT_AI_PROXY: {
     type: 'input',
     component: SettingsInput,
+    attrs: { class: 'settings-row--bounded' },
     label: t('ChatAIProxy'),
     hidden: iframe,
     el: {
@@ -170,6 +173,7 @@ const fieldsMeta = {
   },
   CHAT_AI_MODEL: {
     component: ChatModel,
+    attrs: { class: 'settings-row--bounded' },
     label: t('ChatAIModel'),
     hidden: iframe,
     required: (form) => form.CHAT_AI_ENABLED && !iframe(form),

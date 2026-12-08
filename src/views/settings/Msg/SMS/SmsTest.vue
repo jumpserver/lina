@@ -14,19 +14,7 @@
       :aria-label="$t('SMSSettings.SendTest')"
       @click="send"
     >
-      <svg
-        v-if="!pending"
-        class="sms-test__send-icon"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M5 3h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-6 4V5a2 2 0 0 1 2-2Z M7 8h10 M7 12h6" />
-      </svg>
+      <SendTestIcon v-if="!pending" />
       <span>{{ $t('SMSSettings.SendTest') }}</span>
     </el-button>
     <p v-if="error" class="sms-test__error" role="alert">{{ error }}</p>
@@ -37,11 +25,12 @@
 import isEqual from 'lodash/isEqual'
 import PhoneInput from '@/components/Form/FormFields/PhoneInput.vue'
 import { SETTINGS_EDITOR_CONTEXT } from '@/components/Settings/context'
+import SendTestIcon from '../SendTestIcon.vue'
 
 export default {
   name: 'SmsTest',
   inheritAttrs: false,
-  components: { PhoneInput },
+  components: { PhoneInput, SendTestIcon },
   inject: { editor: { from: SETTINGS_EDITOR_CONTEXT } },
   props: {
     value: { type: [Object, String], default: null },
@@ -145,18 +134,12 @@ export default {
   min-width: 0;
 }
 .sms-test > .phone-input {
-  width: min(275px, 100%);
+  width: min(var(--settings-control-width), 100%);
   min-width: 0;
   border-radius: var(--list-corner-radius, 4px);
 }
 .sms-test > .el-button {
   margin: 0;
-}
-.sms-test__send-icon {
-  width: 14px;
-  height: 14px;
-  flex: 0 0 14px;
-  margin-inline-end: 6px;
 }
 .sms-test__error {
   flex-basis: 100%;

@@ -42,13 +42,13 @@ export function createFields(vm) {
   const input = (extra = {}) => ({
     component: SettingsInput,
     type: 'input',
+    attrs: { class: 'settings-row--bounded' },
     el: { type: 'text', inlineEdit: true, spellcheck: 'false', autocapitalize: 'off' },
     ...extra
   })
-  const urlInput = (extra) =>
-    input({ attrs: { style: { '--settings-control-width': '560px' } }, ...extra })
   const secret = (extra = {}) => ({
     component: SettingsPasswordInput,
+    attrs: { class: 'settings-row--bounded' },
     trim: false,
     el: { placeholder: text('KeepSaved') },
     ...extra
@@ -72,7 +72,7 @@ export function createFields(vm) {
   const json = (extra = {}) => ({
     component: JsonEditor,
     trim: false,
-    attrs: { class: 'settings-row--wide' },
+    attrs: { class: 'settings-row--wide settings-row--bounded' },
     el: { rawText: true, settingsStyle: true, lineWrapping: true },
     required: true,
     rules: [
@@ -106,6 +106,7 @@ export function createFields(vm) {
   const orgs = {
     label: text('LoginOrganizations'),
     component: Select2,
+    attrs: { class: 'settings-row--bounded' },
     helpText: text('OrganizationHelp'),
     el: {
       class: 'settings-select auth-login-orgs',
@@ -221,7 +222,6 @@ export function createFields(vm) {
     checkbox,
     logout,
     input,
-    urlInput,
     secret,
     number,
     select,

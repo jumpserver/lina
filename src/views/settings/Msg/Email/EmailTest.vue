@@ -20,19 +20,7 @@
       :aria-label="$t('EmailSettings.SendTest')"
       @click="sendTest"
     >
-      <svg
-        v-if="!pending"
-        class="email-test__send-icon"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <path d="m21 3-7 18-4-7-7-4 18-7Z M10 14 21 3" />
-      </svg>
+      <SendTestIcon v-if="!pending" />
       <span>{{ $t('EmailSettings.SendTest') }}</span>
     </el-button>
   </div>
@@ -49,6 +37,7 @@ import isEqual from 'lodash/isEqual'
 import { useFormItem } from 'element-plus'
 import { SettingsInput } from '@/components/Settings'
 import { SETTINGS_EDITOR_CONTEXT } from '@/components/Settings/context'
+import SendTestIcon from '../SendTestIcon.vue'
 import { testEmailSetting } from '@/api/settings'
 import { encryptPassword } from '@/utils/secure'
 import {
@@ -62,7 +51,7 @@ import {
 export default {
   name: 'EmailTest',
   inheritAttrs: false,
-  components: { SettingsInput },
+  components: { SettingsInput, SendTestIcon },
   inject: { settingsEditorContext: { from: SETTINGS_EDITOR_CONTEXT, default: null } },
   props: { value: { type: String, default: '' }, disabled: Boolean },
   emits: ['input'],
@@ -194,11 +183,5 @@ export default {
 .email-test__control > .el-button {
   flex-shrink: 0;
   margin: 0;
-}
-.email-test__send-icon {
-  width: 14px;
-  height: 14px;
-  flex: 0 0 14px;
-  margin-inline-end: 6px;
 }
 </style>

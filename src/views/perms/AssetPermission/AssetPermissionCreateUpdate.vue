@@ -152,12 +152,7 @@ export default {
           el: {
             resource: this.$t('Protocols'),
             select2: {
-              url: '/api/v1/assets/protocols/',
-              ajax: {
-                transformOption: (item) => {
-                  return { label: item.label, value: item.value }
-                }
-              }
+              options: []
             }
           }
         },
@@ -172,7 +167,7 @@ export default {
           },
           hidden: (formValue) => {
             this.fieldsMeta.accounts.el.assets = normalizeResourceIds(formValue.assets)
-            this.fieldsMeta.accounts.el.nodes = formValue.nodes
+            this.fieldsMeta.accounts.el.nodes = normalizeResourceIds(formValue.nodes)
           }
         },
         actions: {
@@ -236,6 +231,27 @@ export default {
           value.accounts = value.accounts ? value.accounts.split(',') : []
         }
         return normalizeExpireNoticePayload(value)
+      }
+    }
+  },
+  computed: {
+    protocolScope() {
+      const { assets, nodes } = this.fieldsMeta.accounts.el
+      return JSON.stringify([assets, nodes])
+    }
+  },
+  watch: {
+    protocolScope: {
+      immediate: true,
+      async handler(scope) {
+        const [assets, nodes] = JSON.parse(scope)
+        const select = this.fieldsMeta.protocols.el.select2
+        select.options = []
+        const options = await this.$axios.post('/api/v1/assets/assets/protocol-options/', {
+          assets,
+          nodes
+        })
+        if (scope === this.protocolScope) select.options = options
       }
     }
   }

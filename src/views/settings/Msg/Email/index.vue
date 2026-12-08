@@ -1,17 +1,14 @@
 <template>
-  <SettingsFormPanel alignment="start" :max-width="1000" :control-width="440">
-    <SettingsForm
-      ref="settingsForm"
-      v-bind="config"
-      :can-submit="$hasPerm('settings.change_email')"
-    />
-  </SettingsFormPanel>
+  <SettingsForm
+    ref="settingsForm"
+    v-bind="config"
+    :can-submit="$hasPerm('settings.change_email')"
+  />
 </template>
 
 <script>
 import {
   SettingsForm,
-  SettingsFormPanel,
   SettingsInput,
   SettingsPasswordInput,
   SettingsSelect,
@@ -34,7 +31,7 @@ import {
 
 export default {
   name: 'Email',
-  components: { SettingsForm, SettingsFormPanel },
+  components: { SettingsForm },
   data() {
     const text = (key) => this.$t(`EmailSettings.${key}`)
     const acceptPasswordStatus = (response) => {
@@ -54,6 +51,7 @@ export default {
     const input = (label, max, extra = {}) =>
       textField(this.$t, text(label), max, {
         component: SettingsInput,
+        attrs: { class: 'settings-row--bounded' },
         el: { inlineEdit: true },
         ...extra
       })
@@ -286,6 +284,7 @@ export default {
           autoSaveTrigger: 'blur',
           label: text('Recipient'),
           component: EmailTest,
+          attrs: { class: 'settings-row--bounded' },
           type: 'email-test',
           helpText: '',
           rules: [rules.EmailCheck, ...textField(this.$t, '', 128).rules]
