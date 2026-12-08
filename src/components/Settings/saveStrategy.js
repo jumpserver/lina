@@ -4,6 +4,9 @@ import getEnableWhenStatus from '@/components/Form/DataForm/components/el-form-r
 
 export default {
   props: {
+    // Ordered batches for pages backed by independent endpoints. Each one
+    // advances its own saved values and keeps its own validation/retry state.
+    autoSaveGroups: { type: Array, default: () => [] },
     saveMode: {
       type: String,
       default: 'auto',
@@ -220,7 +223,11 @@ export default {
           )
         })
         if (!fields.length) return
-        this.autoSavePromise = this.commitAutomaticFields(fields)
+        const group = this.autoSaveGroups.find((names) =>
+          names.some((name) => fields.includes(name))
+        )
+        const batch = group ? fields.filter((name) => group.includes(name)) : fields
+        this.autoSavePromise = this.commitAutomaticFields(batch)
         try {
           await this.autoSavePromise
         } finally {

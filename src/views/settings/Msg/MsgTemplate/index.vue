@@ -13,15 +13,16 @@
         v-model:query="query"
         :groups="templateGroups"
         actions-position="start"
-        :search-width="360"
+        :search-width="280"
         search-shortcut
+        show-shortcut-hint
         show-search-icon
         toolbar-divider
         toolbar-full-width
         grouped
         :searchable="canManage"
         equal-height
-        :search-placeholder="$t('SearchShortcutPlaceholder')"
+        :search-placeholder="$t('NotificationTemplates.SearchPlaceholder')"
         :loading="loading"
         :loading-text="$t('Loading')"
         :error="requestError"
@@ -50,7 +51,9 @@
           <SettingsCatalogCard
             clickable
             :title="item.title"
+            field-label-title
             :description="item.description"
+            :action-label="$t('Config')"
             :heading-level="5"
             :status-label="item.statusLabel"
             :status-tone="item.customized ? 'primary' : 'neutral'"

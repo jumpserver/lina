@@ -575,14 +575,6 @@ export default {
     line-height: var(--tab-page-header-height, 34px);
     background-color: var(--tab-page-navigation-background-color);
   }
-
-  .el-tabs__nav-next {
-    right: 10px;
-  }
-
-  .el-tabs__nav-prev {
-    left: 10px;
-  }
 }
 
 .tab-page {
@@ -662,6 +654,11 @@ export default {
     overflow: auto;
     scrollbar-gutter: auto;
     background-color: var(--page-content-background-color, #f3f3f4);
+
+    // A vertical scrollbar must not move the sidebar folding threshold.
+    &:has(:deep(.settings-form-grid--cards)) {
+      scrollbar-gutter: stable;
+    }
 
     // 子页跟随可用宽度收缩；表格等需要最小列宽的组件自己承担横向滚动。
     > :deep(*) {

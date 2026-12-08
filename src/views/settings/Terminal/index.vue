@@ -1,5 +1,9 @@
 <template>
-  <TabPage v-model:active-menu="activeMenu" :submenu="submenu">
+  <TabPage
+    v-model:active-menu="activeMenu"
+    :submenu="submenu"
+    :help-message="activeMenu === 'ComponentLog' ? $t('ComponentLogs.Help') : ''"
+  >
     <keep-alive>
       <component :is="activeMenu" />
     </keep-alive>
@@ -70,11 +74,12 @@ export default {
           }
         },
         {
-          title: this.$t('Log'),
+          title: this.$t('ComponentLogs.Title'),
           name: 'ComponentLog',
           contentCentered: false,
           hidden: () => {
-            return !this.$store.getters.publicSettings['LOKI_LOG_ENABLED']
+            const { publicSettings, currentUserIsSuperAdmin } = this.$store.getters
+            return !publicSettings.LOKI_LOG_ENABLED || !currentUserIsSuperAdmin
           }
         }
       ]

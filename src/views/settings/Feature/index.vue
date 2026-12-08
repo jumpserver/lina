@@ -1,9 +1,5 @@
 <template>
-  <TabPage
-    v-model:active-menu="activeMenu"
-    :submenu="submenu"
-    :help-tip="activeMenu === 'Vault' ? $t('AccountStorageSettings.Notice') : ''"
-  >
+  <TabPage v-model:active-menu="activeMenu" :submenu="submenu" :help-tip="helpTip">
     <keep-alive>
       <component :is="activeMenu" />
     </keep-alive>
@@ -23,6 +19,13 @@ export default {
   name: 'Feature',
   components: { TabPage, Vault, Ticket, Ops, VirtualApp, SSHCA },
   beforeRouteUpdate: redirectLegacyFeatureSettings,
+  computed: {
+    helpTip() {
+      if (this.activeMenu === 'Vault') return this.$t('AccountStorageSettings.Notice')
+      if (this.activeMenu === 'SSHCA') return this.$t('SSHCAForm.Notice')
+      return ''
+    }
+  },
   data() {
     return {
       activeMenu: 'Ticket',

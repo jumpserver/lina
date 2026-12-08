@@ -2,6 +2,7 @@ import JsonEditor from '@/components/Form/FormFields/JsonEditor.vue'
 import {
   SettingsDescription,
   SettingsInput,
+  SettingsPasswordInput,
   SettingsSelect,
   createSettingsNumberField
 } from '@/components/Settings'
@@ -53,9 +54,8 @@ export function getProvider(backend) {
   return Object.hasOwn(providers, backend) ? providers[backend] : null
 }
 
-export function readDraft(response, secret) {
+export function readDraft(response) {
   const draft = { ...response }
-  if (secret) draft[secret] = ''
   if (Object.hasOwn(response, 'CUSTOM_SMS_API_PARAMS')) {
     draft.CUSTOM_SMS_API_PARAMS = JSON.stringify(response.CUSTOM_SMS_API_PARAMS, null, 2)
   }
@@ -95,7 +95,7 @@ export function toPayload(values, secret) {
   return payload
 }
 
-export function createProviderFields(backend, t) {
+export function createProviderFields(backend, t, secrets) {
   const { basic, template = [], secret } = getProvider(backend)
   const fieldsMeta = Object.fromEntries(
     [...basic, ...template].map((name) => [
@@ -110,10 +110,10 @@ export function createProviderFields(backend, t) {
   )
   if (secret) {
     fieldsMeta[secret] = {
-      component: SettingsInput,
+      component: SettingsPasswordInput,
       trim: false,
       helpText: t('SMSSettings.SecretHelp'),
-      el: { type: 'password', showPassword: true, autocomplete: 'new-password' }
+      el: secrets.props(secret, t('SecretKey'))
     }
   }
   if (backend === 'cmpp2') {

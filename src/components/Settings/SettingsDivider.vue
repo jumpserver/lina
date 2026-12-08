@@ -1,7 +1,7 @@
 <template>
   <div
     class="settings-divider"
-    :class="{ 'settings-divider--titled': title }"
+    :class="{ 'settings-divider--titled': title, 'settings-divider--divided': divided }"
     :role="title ? undefined : 'separator'"
   >
     <h4 v-if="title">{{ title }}</h4>
@@ -13,6 +13,7 @@
 export default {
   name: 'SettingsDivider',
   props: {
+    divided: { type: Boolean, default: true },
     title: { type: String, default: '' },
     description: { type: String, default: '' }
   }
@@ -24,7 +25,7 @@ export default {
   flex: 0 0 auto;
 }
 
-.settings-divider::before {
+.settings-divider--divided::before {
   display: block;
   margin-inline-end: calc(0px - var(--settings-panel-divider-outset, 0px));
   border-block-start: 1px dashed var(--el-border-color-light);

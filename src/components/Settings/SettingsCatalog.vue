@@ -41,22 +41,23 @@
           </span>
         </el-button>
       </div>
-      <div v-if="searchable || $slots['heading-actions']" class="settings-catalog__heading-tools">
+      <div
+        v-if="searchable || $slots['heading-actions']"
+        class="settings-catalog__heading-tools"
+        :class="{ 'settings-catalog__heading-tools--collapsible': searchable && collapsibleSearch }"
+      >
         <template v-for="tool in toolbarOrder" :key="tool">
-          <el-input
+          <SettingsCatalogSearch
             v-if="tool === 'search' && searchable"
-            class="settings-catalog__search"
-            :model-value="query"
-            :placeholder="searchPlaceholder"
-            :aria-label="searchPlaceholder || title"
-            :aria-keyshortcuts="searchShortcut ? '/' : undefined"
-            clearable
-            @update:model-value="$emit('update:query', $event)"
-          >
-            <template v-if="showSearchIcon" #prefix>
-              <el-icon aria-hidden="true"><Search /></el-icon>
-            </template>
-          </el-input>
+            :query="query"
+            :placeholder="searchPlaceholder || title"
+            :width="searchWidth"
+            :collapsible-search="collapsibleSearch"
+            :search-shortcut="searchShortcut"
+            :show-shortcut-hint="showShortcutHint"
+            :show-search-icon="showSearchIcon"
+            @update:query="$emit('update:query', $event)"
+          />
           <div
             v-else-if="tool === 'actions' && $slots['heading-actions']"
             class="settings-catalog__heading-actions"
@@ -87,20 +88,24 @@
       class="settings-catalog__grid"
       :class="{
         'settings-catalog__grid--equal-height': equalHeight,
-        'settings-catalog__grid--grouped': grouped
+        'settings-catalog__grid--grouped': grouped && !hideGroupHeadings
       }"
       :style="gridStyle"
     >
       <template v-if="grouped">
         <template v-for="layout in groupLayouts" :key="layout.group.id">
-          <div class="settings-catalog__group-heading" :style="groupHeadingStyle(layout)">
+          <div
+            v-if="!hideGroupHeadings"
+            class="settings-catalog__group-heading"
+            :style="groupHeadingStyle(layout)"
+          >
             <h4>
               <button
                 type="button"
                 class="settings-catalog__group-toggle settings-section-toggle"
                 :aria-expanded="layout.expanded"
                 :aria-controls="groupItemsId(layout.group)"
-                @click="toggleGroup(layout.group.id)"
+                @click="toggleGroup(layout)"
               >
                 <span>{{ layout.group.label }}</span>
                 <span
@@ -116,7 +121,7 @@
             </h4>
           </div>
           <div
-            v-show="layout.expanded"
+            v-show="hideGroupHeadings || layout.expanded"
             :id="groupItemsId(layout.group)"
             class="settings-catalog__group-items"
           >
@@ -124,7 +129,7 @@
               v-for="(item, index) in layout.group.items"
               :key="itemId(item)"
               class="settings-catalog__item"
-              :style="groupItemStyle(layout, index)"
+              :style="hideGroupHeadings ? undefined : groupItemStyle(layout, index)"
             >
               <slot name="item" :item="item" :group="layout.group" />
             </div>
@@ -146,39 +151,34 @@
 <script>
 import { useId } from 'vue'
 import inputModality from './inputModality'
+import SettingsCatalogSearch from './SettingsCatalogSearch.vue'
 import './controlStyles.scss'
 
 const MIN_CARD_WIDTH = 330
-const MAX_CARD_WIDTH = 360
+const PREFERRED_CARD_WIDTH = 360
 const GRID_GAP = 16
-const EDITABLE_SELECTOR =
-  'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"], [role="searchbox"], [role="combobox"], [role="spinbutton"]'
-
-function isVisible(element) {
-  if (!element?.isConnected || !element.getClientRects().length) return false
-  if (element.closest('[hidden], [inert], [aria-hidden="true"]')) return false
-  if (element.checkVisibility) {
-    return element.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
-  }
-  const style = getComputedStyle(element)
-  return style.visibility !== 'hidden' && style.visibility !== 'collapse'
-}
 
 export default {
   name: 'SettingsCatalog',
+  components: { SettingsCatalogSearch },
   mixins: [inputModality],
   props: {
     title: { type: String, default: '' },
     total: { type: [Number, String], default: null },
     grouped: Boolean,
+    hideGroupHeadings: Boolean,
     groups: { type: Array, default: () => [] },
     itemKey: { type: [String, Function], default: 'id' },
+    cardMinWidth: { type: Number, default: MIN_CARD_WIDTH },
+    cardMaxWidth: { type: Number, default: PREFERRED_CARD_WIDTH },
     categories: { type: Array, default: () => [] },
     category: { type: [Number, String], default: '' },
     query: { type: String, default: '' },
     searchable: { type: Boolean, default: true },
     searchPlaceholder: { type: String, default: '' },
     searchShortcut: Boolean,
+    collapsibleSearch: Boolean,
+    showShortcutHint: Boolean,
     searchWidth: { type: [Number, String], default: 320 },
     showSearchIcon: Boolean,
     toolbarDivider: Boolean,
@@ -201,7 +201,7 @@ export default {
     return { catalogId: `settings-catalog-${useId()}` }
   },
   data() {
-    return { columnCount: 1, expandedGroups: {} }
+    return { columnCount: 1, expandedGroups: {}, searchGroups: {} }
   },
   computed: {
     toolbarOrder() {
@@ -209,10 +209,8 @@ export default {
     },
     catalogStyle() {
       return {
-        '--settings-catalog-search-width':
-          typeof this.searchWidth === 'number' ? `${this.searchWidth}px` : this.searchWidth,
         '--settings-catalog-content-width': this.grouped
-          ? `${this.columnCount * MAX_CARD_WIDTH + (this.columnCount - 1) * GRID_GAP}px`
+          ? `${this.columnCount * this.cardMaxWidth + (this.columnCount - 1) * GRID_GAP}px`
           : '100%'
       }
     },
@@ -222,7 +220,9 @@ export default {
     groupLayouts() {
       let nextRow = 1
       return this.visibleGroups.map((group) => {
-        const expanded = this.expandedGroups[group.id] ?? true
+        const expanded = this.query.trim()
+          ? (this.searchGroups[group.id] ?? true)
+          : (this.expandedGroups[group.id] ?? true)
         const cardRows = Math.ceil(group.items.length / this.columnCount)
         const layout = {
           group,
@@ -236,109 +236,64 @@ export default {
       })
     },
     groupRowTracks() {
-      if (!this.grouped) return undefined
+      if (!this.grouped || this.hideGroupHeadings) return undefined
       // Keep every group in one grid so card rows share a height. The same
       // measured column count controls placement and the explicit title tracks.
       const cardTrack = this.equalHeight ? 'minmax(min-content, 1fr)' : 'auto'
       return {
         '--settings-catalog-group-rows':
-          this.visibleGroups
-            .map((group) => {
-              if (this.expandedGroups[group.id] === false) return 'auto'
-              const rows = `repeat(${Math.ceil(group.items.length / this.columnCount)}, ${cardTrack})`
-              return `auto ${rows}`
+          this.groupLayouts
+            .map(({ expanded, cardRows }) => {
+              if (!expanded) return 'auto'
+              return `auto repeat(${cardRows}, ${cardTrack})`
             })
             .join(' ') || 'none'
       }
     },
     gridStyle() {
+      // Don't reserve empty tracks when a short list fits on one row.
+      const columns = this.hideGroupHeadings
+        ? Math.min(
+            this.columnCount,
+            this.visibleGroups.reduce((n, group) => n + group.items.length, 0) || 1
+          )
+        : this.columnCount
       return {
-        '--settings-catalog-columns': this.columnCount,
-        '--settings-catalog-card-max-width': `${MAX_CARD_WIDTH}px`,
+        '--settings-catalog-columns': columns,
+        '--settings-catalog-card-max-width': `${this.cardMaxWidth}px`,
         '--settings-catalog-gap': `${GRID_GAP}px`,
-        '--settings-catalog-grid-columns': `repeat(${this.columnCount}, minmax(0, ${MAX_CARD_WIDTH}px))`,
+        '--settings-catalog-grid-columns': `repeat(${columns}, minmax(0, var(--settings-catalog-card-max-width)))`,
         ...this.groupRowTracks
       }
     }
   },
   watch: {
-    searchShortcut() {
-      this.updateSearchShortcutListener()
-    },
-    searchable() {
-      this.updateSearchShortcutListener()
+    query() {
+      // Reveal matches without losing the user's collapsed groups when search is cleared.
+      this.searchGroups = {}
     }
   },
   mounted() {
-    this.catalogActive = true
     this.observeCatalogWidth()
-    this.updateSearchShortcutListener()
   },
   activated() {
-    this.catalogActive = true
     this.observeCatalogWidth()
-    this.updateSearchShortcutListener()
   },
   deactivated() {
-    this.catalogActive = false
     this.stopCatalogObserver()
-    this.removeSearchShortcutListener()
   },
   beforeUnmount() {
-    this.catalogActive = false
     this.stopCatalogObserver()
-    this.removeSearchShortcutListener()
   },
   methods: {
-    updateSearchShortcutListener() {
-      this.removeSearchShortcutListener()
-      if (this.catalogActive && this.searchShortcut && this.searchable) {
-        document.addEventListener('keydown', this.focusSearchByShortcut)
-      }
-    },
-    removeSearchShortcutListener() {
-      document.removeEventListener('keydown', this.focusSearchByShortcut)
-    },
-    focusSearchByShortcut(event) {
-      if (
-        !this.catalogActive ||
-        !this.searchShortcut ||
-        !this.searchable ||
-        event.key !== '/' ||
-        event.defaultPrevented ||
-        event.isComposing ||
-        event.keyCode === 229 ||
-        event.repeat ||
-        event.altKey ||
-        event.ctrlKey ||
-        event.metaKey
-      ) {
-        return
-      }
-      const path = event.composedPath?.() || [event.target]
-      const editing = [...path, document.activeElement].some(
-        (element) => element?.isContentEditable || element?.closest?.(EDITABLE_SELECTOR)
-      )
-      const activeCatalog = event.target?.closest?.('.settings-catalog')
-      if (editing || (activeCatalog && activeCatalog !== this.$el) || !isVisible(this.$el)) return
-      if (
-        [...document.querySelectorAll('[role="dialog"], [role="alertdialog"], dialog[open]')].some(
-          isVisible
-        )
-      ) {
-        return
-      }
-      const input = this.$el.querySelector('.settings-catalog__search input')
-      if (!input || input.disabled || input.readOnly || !isVisible(input)) return
-      event.preventDefault()
-      input.focus()
-    },
     updateColumnCount(width) {
       // A hidden keep-alive tab must not overwrite its last measured layout.
       if (!Number.isFinite(width) || width <= 0) return
-      // Wide layouts use the preferred card width; compact layouts may shrink
-      // their cards to the minimum before dropping another column.
-      const cardWidth = width >= 3 * MAX_CARD_WIDTH + 2 * GRID_GAP ? MAX_CARD_WIDTH : MIN_CARD_WIDTH
+      // A larger cap lets cards use spare space without dropping a column.
+      const cardWidth =
+        width >= 3 * PREFERRED_CARD_WIDTH + 2 * GRID_GAP
+          ? Math.max(this.cardMinWidth, PREFERRED_CARD_WIDTH)
+          : this.cardMinWidth
       const columns = Math.max(1, Math.floor((width + GRID_GAP) / (cardWidth + GRID_GAP)))
       if (columns !== this.columnCount) this.columnCount = columns
     },
@@ -372,8 +327,9 @@ export default {
     groupItemsId(group) {
       return `${this.catalogId}-group-${encodeURIComponent(String(group.id))}`
     },
-    toggleGroup(id) {
-      this.expandedGroups[id] = !(this.expandedGroups[id] ?? true)
+    toggleGroup({ group, expanded }) {
+      const states = this.query.trim() ? this.searchGroups : this.expandedGroups
+      states[group.id] = !expanded
     },
     groupHeadingStyle(layout) {
       return {
@@ -474,6 +430,45 @@ export default {
   }
 }
 
+.settings-catalog__heading-tools--collapsible {
+  flex-wrap: nowrap;
+
+  // Base the breakpoint on the whole toolbar. Hiding the filter must not
+  // make the search field switch back to desktop mode mid-interaction.
+  @container settings-catalog (width < 560px) {
+    &:has(.settings-catalog__search-area.is-open) .settings-catalog__heading-actions {
+      display: none;
+    }
+
+    :deep(.settings-catalog__search-area:not(.is-open) .settings-catalog__search-trigger) {
+      display: inline-flex;
+    }
+
+    :deep(.settings-catalog__search-area:not(.is-open) .settings-catalog__search) {
+      display: none;
+    }
+
+    :deep(.settings-catalog__search-area.is-open .settings-catalog__search) {
+      flex: 1;
+
+      @media (prefers-reduced-motion: no-preference) {
+        animation: expand-catalog-search 160ms ease-out;
+      }
+    }
+  }
+}
+
+@keyframes expand-catalog-search {
+  from {
+    clip-path: inset(
+      0 0 0 calc(100% - var(--settings-catalog-control-height)) round var(--list-corner-radius, 4px)
+    );
+  }
+  to {
+    clip-path: inset(0 round var(--list-corner-radius, 4px));
+  }
+}
+
 .settings-catalog__heading--with-categories {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -512,7 +507,7 @@ export default {
     margin-inline-start: 0;
   }
 
-  .settings-catalog__search {
+  :deep(.settings-catalog__search) {
     margin-inline-start: auto;
   }
 }
@@ -557,19 +552,6 @@ export default {
   &.is-selected {
     --el-button-bg-color: var(--el-bg-color, #fff);
     box-shadow: 0 1px 4px rgb(0 0 0 / 7%);
-  }
-}
-
-.settings-catalog__search {
-  --el-input-height: var(--settings-catalog-control-height);
-  flex: 0 1 var(--settings-catalog-search-width);
-  width: var(--settings-catalog-search-width);
-  height: var(--settings-catalog-control-height);
-  min-width: 0;
-  max-width: 100%;
-
-  :deep(.el-input__wrapper) {
-    border-radius: var(--list-corner-radius, 4px);
   }
 }
 

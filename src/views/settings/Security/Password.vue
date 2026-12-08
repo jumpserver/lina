@@ -33,11 +33,7 @@ export default {
       fields: [
         [
           'SecurityPasswordLayout.Lifetime',
-          [
-            'SECURITY_PASSWORD_EXPIRATION_TIME_ADMIN',
-            'SECURITY_PASSWORD_EXPIRATION_TIME',
-            'OLD_PASSWORD_HISTORY_LIMIT_COUNT'
-          ],
+          ['SECURITY_PASSWORD_EXPIRATION_TIME_ADMIN', 'SECURITY_PASSWORD_EXPIRATION_TIME'],
           { subgroup: true, description: 'SecurityPasswordLayout.LifetimeHelp' }
         ],
         [
@@ -50,6 +46,7 @@ export default {
           [
             'SECURITY_ADMIN_USER_PASSWORD_MIN_LENGTH',
             'SECURITY_PASSWORD_MIN_LENGTH',
+            'OLD_PASSWORD_HISTORY_LIMIT_COUNT',
             ...Object.keys(switches)
           ],
           {

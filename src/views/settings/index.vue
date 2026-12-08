@@ -4,6 +4,7 @@
 
 <script>
 import Layout from '@/layout'
+import '@/components/Settings/controlStyles.scss'
 import { PAGE_CONTENT_CENTERED_DEFAULT } from '@/layout/components/pageContentLayout'
 import store from '@/store'
 

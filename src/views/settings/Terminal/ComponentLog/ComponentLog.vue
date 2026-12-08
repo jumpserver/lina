@@ -1,297 +1,238 @@
 <template>
-  <div>
-    <div :class="device" class="table-header clearfix">
-      <div class="search left">
-        <div class="search-input">
-          <el-input
-            v-model="search"
-            :placeholder="$tc('Search')"
-            :validate-event="false"
-            class="search-text"
-            @focus="focus = true"
-            @input="handleInput"
-          />
-        </div>
-        <div class="search-input">
-          <DatetimeRangePicker
-            v-bind="datePicker"
-            class="datepicker"
-            @date-change="handleDateChange"
-          />
-        </div>
-        <div class="search-input">
-          <ActionsGroup
-            :actions="iconActions"
-            :is-fa="true"
-            class="right-side-actions right-side-item"
-          />
-        </div>
-      </div>
-    </div>
-
-    <div v-loading="loading" class="cards">
-      <card-log
-        v-for="(card, index) in cardLogs"
-        :key="index"
-        :components="card.components"
-        :logs="card.logs"
-        :search="isearch"
-        :title="card.title"
-        class="card-log"
-      />
-    </div>
+  <div class="component-logs">
+    <SettingsCatalog
+      :query="search"
+      :groups="groups"
+      grouped
+      item-key="type"
+      :card-min-width="440"
+      :card-max-width="600"
+      :aria-label="$t('ComponentLogs.Title')"
+      :search-placeholder="$t('ComponentLogs.Search')"
+      :loading="loading && !entries.length"
+      :loading-text="$t('Loading')"
+      :empty="failed || (loading && !entries.length)"
+      :error="failed ? $t('ComponentLogs.Failed') : ''"
+      :retry-label="$t('Retry')"
+      search-shortcut
+      show-search-icon
+      equal-height
+      @update:query="searchLogs"
+      @retry="refresh"
+    >
+      <template #heading-actions>
+        <LiveLogButton :filters="filters" />
+        <DatetimeRangePicker v-bind="range" @date-change="selectDates" />
+        <el-button
+          class="component-logs__refresh"
+          :aria-label="$t('Refresh')"
+          :title="$t('Refresh')"
+          :loading="loading"
+          @click="refresh"
+        >
+          <template #icon><Icon icon="refresh" aria-hidden="true" /></template>
+        </el-button>
+      </template>
+      <template #item="{ item: card }">
+        <SettingsCatalogCard
+          class="component-logs__card"
+          :title="card.name"
+          :heading-level="5"
+          :selected="active?.type === card.type"
+          clickable
+          aria-haspopup="dialog"
+          @manage="active = card"
+        >
+          <template #action-icon
+            ><el-icon><FullScreen /></el-icon
+          ></template>
+          <div class="component-logs__preview">
+            <div v-for="entry in card.preview" :key="entry.id" class="component-logs__line">
+              <time :datetime="entry.iso" :title="entry.time">{{ entry.time.slice(11, 19) }}</time>
+              <LogMessage :text="entry.message" :keyword="appliedSearch" compact />
+            </div>
+            <span v-if="!card.preview.length" class="component-logs__empty">
+              {{ $t('ComponentLogs.NoPreview') }}
+            </span>
+          </div>
+        </SettingsCatalogCard>
+      </template>
+    </SettingsCatalog>
+    <LogDialog
+      v-if="active"
+      :name="active.name"
+      :component-type="active.type"
+      :initial-range="range"
+      :initial-search="search"
+      @close="active = null"
+    />
   </div>
 </template>
 
 <script>
 import DatetimeRangePicker from '@/components/Form/FormFields/DatetimeRangePicker.vue'
-import { getRecentDateRange } from '@/utils/common/time'
-import { debounce } from 'lodash'
-import { getLokiLog } from '@/api/component'
-import ActionsGroup from '@/components/Common/ActionsGroup'
-import store from '@/store'
-import CardLog from './CardLog.vue'
-import _ from 'lodash'
+import { SettingsCatalog, SettingsCatalogCard } from '@/components/Settings'
+import Icon from '@/components/Widgets/Icon/index.vue'
+import LiveLogButton from './LiveLogButton.vue'
+import LogDialog from './LogDialog.vue'
+import LogMessage from './LogMessage.vue'
+import { groupComponents } from '../componentGroups'
+import { useLogQuery } from './useLogQuery'
 
-const all_components = []
-const components_ce = [
-  {
-    title: 'Core',
-    components: ['core', 'jms_core']
-  },
-  {
-    title: 'Web',
-    components: ['web', 'jms_web']
-  },
-  {
-    title: 'Koko',
-    components: ['koko', 'jms_koko']
-  },
-  {
-    title: 'Lion',
-    components: ['lion', 'jms_lion']
-  },
-  {
-    title: 'Chen',
-    components: ['chen', 'jms_chen']
-  },
-  {
-    title: 'Magnus',
-    components: ['magnus']
-  }
-]
-
-const components_ee = [
-  {
-    title: 'Razor',
-    components: ['razor', 'jms_razor']
-  },
-  {
-    title: 'Xrdp',
-    components: ['xrdp', 'jms_xrdp']
-  },
-  {
-    title: 'Nec',
-    components: ['nec', 'jms_nec']
-  },
-  {
-    title: 'Facelive',
-    components: ['facelive', 'jms_facelive']
-  }
-]
-all_components.push(...components_ce)
-store.getters.hasValidLicense ? all_components.push(...components_ee) : null
+const standard = ['core', 'web', 'koko', 'lion', 'chen', 'magnus']
+const enterprise = ['razor', 'xrdp', 'nec', 'facelive']
 
 export default {
   name: 'ComponentLog',
   components: {
     DatetimeRangePicker,
-    ActionsGroup,
-    CardLog
+    Icon,
+    LiveLogButton,
+    LogDialog,
+    LogMessage,
+    SettingsCatalog,
+    SettingsCatalogCard
+  },
+  setup() {
+    return useLogQuery()
   },
   data() {
-    return {
-      loading: true,
-      search: '',
-      isearch: '',
-      datePicker: getRecentDateRange(7),
-      lokiData: [],
-      cards: all_components
-    }
+    return { active: null, discovered: new Set() }
   },
   computed: {
-    iconActions() {
-      return [
-        {
-          name: 'actionRefresh',
-          icon: 'refresh',
-          tip: this.$t('Refresh'),
-          has: true,
-          callback: this.refresh_component_logs.bind(this)
-        }
-      ]
-    },
-    device() {
-      if (this.$store.state.app.device === 'mobile') {
-        return 'mobile'
-      }
-      return ''
-    },
-    cardLogs() {
-      const cards = this.cards.map((card) => {
-        return { title: card.title, components: card.components, logs: [] }
-      })
-      this.lokiData.forEach((item) => {
-        const componentName = item.stream['component']
-        const log = item.values.map((value) => {
-          return { component: componentName, time: value[0], message: value[1] }
-        })
-
-        cards.forEach((card) => {
-          if (card.components.includes(componentName)) {
-            card.logs = card.logs.concat(log)
-          }
-        })
-      })
-      // sort cards by logs length，the card with more logs will be displayed first
-      cards.sort((a, b) => {
-        return b.logs.length - a.logs.length
-      })
-      return cards
+    groups() {
+      const licensed = this.$store.getters.hasValidLicense
+      const types = new Set([...standard, ...(licensed ? enterprise : []), ...this.discovered])
+      const cards = Array.from(types, (type) => ({
+        type,
+        preview: this.entries.filter((entry) => entry.component === type).slice(0, 5)
+      }))
+      return groupComponents(cards, this.$t)
     }
   },
-  mounted() {
-    this.refresh_component_logs()
-  },
-  methods: {
-    handleDateChange: debounce(function (value) {
-      this.datePicker = {
-        dateStart: value[0].toISOString(),
-        dateEnd: value[1].toISOString()
+  watch: {
+    entries(entries) {
+      // Keep discovered sources available when a later keyword narrows the result.
+      for (const { component } of entries) {
+        if (!enterprise.includes(component)) this.discovered.add(component)
       }
-      this.refresh_component_logs()
-    }, 500),
-    handleInput: debounce(function () {
-      this.isearch = this.search
-      this.refresh_component_logs()
-    }, 1000),
-    selectChange: debounce(function (val) {
-      this.refresh_component_logs()
-    }, 1000),
-    refresh_component_logs() {
-      const startTime = new Date(this.datePicker.dateStart)
-      const endTime = new Date(this.datePicker.dateEnd)
-      const data = {
-        start: Math.floor(startTime / 1000),
-        end: Math.floor(endTime / 1000),
-        search: this.isearch
-      }
-      this.loading = true
-      getLokiLog(data)
-        .then((response) => {
-          this.lokiData = response
-        })
-        .catch((error) => {
-          this.$message.error(error)
-        })
-        .finally(() => {
-          this.loading = false
-        })
     }
+  },
+  activated() {
+    this.refresh()
+  },
+  deactivated() {
+    this.active = null
   }
 }
 </script>
 
 <style lang="scss" scoped>
-$innerHeight: 28px;
-$headerHeight: 30px;
-
-.table-header {
-  .left-side {
-    display: block;
-    float: left;
-
-    :deep(.action-item.el-dropdown > .el-button) {
-      height: 100%;
-    }
+.component-logs {
+  :deep(.settings-catalog__heading-tools) {
+    width: 100%;
+    flex-wrap: nowrap;
+    gap: 10px;
   }
 
-  .right-side {
-    float: right;
+  :deep(.settings-catalog__heading-actions) {
+    display: contents;
   }
 
-  .search {
-    display: flex;
-    flex-direction: row;
-
-    .right-side-item.action-search {
-      height: $headerHeight;
-    }
+  :deep(.component-logs__live) {
+    order: -2;
+    margin-inline-end: auto;
   }
 
-  .search.left {
-    float: left;
-    padding: 0 !important;
+  :deep(.datepicker.el-date-editor) {
+    order: -1;
+    margin: 0;
+    border-radius: var(--list-corner-radius, 4px);
   }
 
-  .search.right {
-    float: right;
-  }
-
-  padding-bottom: 10px;
-}
-
-.search-text :deep(.el-input__inner) {
-  height: 30px;
-}
-
-.mobile .search {
-  display: inherit;
-}
-
-.mobile .search .datepicker {
-  margin-left: 0;
-}
-
-.mobile .search.right {
-  float: none;
-}
-
-.mobile .search.right .action-search {
-  width: 100%;
-}
-
-.mobile .right-side {
-  padding-top: 5px;
-}
-
-.right-side-actions.right-side-item {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding-left: 10px;
-  height: 30px;
-  line-height: 30px;
-
-  :deep(.el-button) {
+  .component-logs__refresh {
+    margin: 0;
+    padding: 0;
+    width: 32px;
+    color: var(--color-text-primary);
+    background: transparent;
     border: none;
-    padding: 5px;
-    font-size: 14px;
-    color: var(--color-icon-primary);
-    background-color: transparent;
+    border-radius: var(--list-corner-radius, 4px);
 
     &:hover {
-      background-color: rgba(0, 0, 0, 0.05);
+      background: var(--el-fill-color);
     }
-  }
-
-  :deep(.fa) {
-    height: 16px;
-    width: 16px;
   }
 }
 
-.card-log {
-  margin-bottom: 10px;
+.component-logs__card {
+  min-height: 228px;
+}
+
+.component-logs__preview {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--el-border-color-lighter);
+}
+
+.component-logs__line {
+  display: flex;
+  gap: 12px;
+
+  time {
+    flex: none;
+    font-size: 12px;
+    line-height: 20px;
+    font-variant-numeric: tabular-nums;
+    color: var(--el-text-color-secondary);
+  }
+}
+
+.component-logs__empty {
+  margin: auto;
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+}
+
+@container settings-catalog (max-width: 760px) {
+  .component-logs :deep(.settings-catalog__heading-tools) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+
+    .settings-catalog__search {
+      grid-column: 1 / 3;
+      width: 100%;
+    }
+
+    .datepicker.el-date-editor {
+      grid-column: 2 / -1;
+    }
+  }
+}
+
+@container settings-catalog (max-width: 375px) {
+  .component-logs :deep(.settings-catalog__heading-tools) {
+    gap: 8px;
+
+    .settings-catalog__search {
+      grid-column: 1;
+    }
+
+    .datepicker.el-date-editor {
+      grid-row: 1;
+      grid-column: 1 / -1;
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+    }
+
+    .component-logs__live {
+      grid-column: 2;
+      grid-row: 2;
+    }
+  }
 }
 </style>

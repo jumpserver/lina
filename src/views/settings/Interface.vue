@@ -1,289 +1,168 @@
 <template>
   <Page>
-    <IBox v-if="isDev" :title="$tc('Preview')" class="preview-box">
-      <div class="dz">
-        <el-button v-for="(value, tp) in examples" :key="tp" :type="tp" size="small">
-          {{ value }}
-        </el-button>
-      </div>
-      <div class="dz">
-        <el-button v-for="(value, tp) in examples" :key="tp" :type="tp" size="small" disabled>
-          {{ value }}
-        </el-button>
-      </div>
-      <div class="dz">
-        <el-link v-for="(value, tp) in examples" :key="tp" :type="tp" style="padding-right: 10px">
-          {{ value }}
-        </el-link>
-      </div>
-      <div class="dz">
-        <el-steps :active="1" style="width: 360px">
-          <el-step
-            v-for="(s, i) in stepStatus"
-            :key="s"
-            :title="$tc('Step') + ` ${i + 1}`"
-            :status="s"
-          />
-        </el-steps>
-      </div>
-    </IBox>
-    <IBox v-if="!loading">
-      <GenericCreateUpdateForm
-        :fields="fields"
-        :fields-meta="fieldsMeta"
-        :has-save-continue="hasSaveContinue"
-        :initial="interfaceInfo"
-        :more-buttons="moreButtons"
-        :on-submit="submitForm"
-        :submit-method="submitMethod"
-        :update-success-next-route="successUrl"
-        :url="url"
-      />
-    </IBox>
+    <SettingsForm
+      v-if="settings"
+      url="/api/v1/xpack/interface/setting/"
+      :object="settings"
+      :fields="fields"
+      :fields-meta="fieldsMeta"
+      :dividers="['restoreAppearance', 'login_image']"
+      :column-count="2"
+      :can-submit="$hasPerm('settings.change_interface')"
+      :has-detail-in-msg="false"
+      :after-get-remote-meta="setOptions"
+      :perform-submit="updateInterface"
+      :after-save="syncAppearance"
+    >
+      <template v-if="isDev" #[`$id:theme`]>
+        <ThemePreview />
+      </template>
+    </SettingsForm>
+    <el-result v-else-if="failed" icon="error" :title="$t('LoadFailed')">
+      <template #extra>
+        <el-button @click="load">{{ $t('Retry') }}</el-button>
+      </template>
+    </el-result>
   </Page>
 </template>
 
 <script>
-import { getInterfaceInfo, previewThemes, restoreInterface, updateInterface } from '@/api/interface'
-import { IBox, UploadField } from '@/components'
-import MarkDown from '@/components/Widgets/MarkDown'
+import { getInterfaceInfo, previewThemes, updateInterface } from '@/api/interface'
+import {
+  SettingsForm,
+  SettingsImageInput,
+  SettingsInput,
+  SettingsSelect,
+  SettingsTextEditor
+} from '@/components/Settings'
+import { getI18nLocale } from '@/i18n/utils'
 import { Page } from '@/layout/components'
-import GenericCreateUpdateForm from '@/layout/components/GenericCreateUpdateForm'
 import { IS_DEV } from '@/utils/env'
-import { getLangCode } from '@/i18n/utils'
+import RestoreAppearance from './Interface/RestoreAppearance.vue'
+import ThemePreview from './Interface/ThemePreview.vue'
 
 export default {
   name: 'InterfaceSettings',
-  components: {
-    IBox,
-    Page,
-    GenericCreateUpdateForm
-  },
+  components: { Page, SettingsForm, ThemePreview },
   data() {
+    const text = (key) => this.$t(`AppearanceSettings.${key}`)
+    const field = (key, component, el = {}) => ({
+      label: text(key),
+      helpText: text(`${key}Help`),
+      helpTextAsTip: false,
+      helpTextAsPlaceholder: false,
+      component,
+      el
+    })
+    const image = (name, key, options = {}) =>
+      field(key, SettingsImageInput, {
+        field: name,
+        title: text(key),
+        hint: text(`${key}Help`),
+        ...options
+      })
+    const general = ['login_title', 'theme', 'footer_content']
+    const images = ['logo_index', 'logo_logout', 'favicon', 'login_image']
     return {
-      dz: {},
-      stepStatus: ['wait', 'success', 'finish', 'process', 'error'],
-      loading: true,
-      files: {},
-      examples: {
-        primary: this.$t('Primary'),
-        info: this.$t('Info'),
-        warning: this.$t('Warning'),
-        success: this.$t('Success'),
-        danger: this.$t('Danger')
-      },
-      interfaceInfo: {},
-      hasSaveContinue: false,
-      successUrl: { name: 'Settings' },
+      settings: null,
+      failed: false,
       isDev: IS_DEV,
-      themeConfigs: [],
+      themes: [],
       fields: [
-        [this.$t('Basic'), ['login_title', 'theme']],
-        ['Logo', ['logo_index', 'logo_logout', 'favicon']],
-        [this.$t('Images'), ['login_image']],
-        [this.$t('Footer'), ['footer_content']]
+        [
+          'AppearanceSettings.General',
+          [...general, 'restoreAppearance'],
+          { subgroup: true, description: 'AppearanceSettings.GeneralHelp' }
+        ],
+        [
+          'AppearanceSettings.Images',
+          images,
+          { subgroup: true, description: 'AppearanceSettings.ImagesHelp' }
+        ]
       ],
       fieldsMeta: {
-        login_title: {},
+        login_title: field('Product', SettingsInput, {
+          type: 'text',
+          style: { '--settings-control-width': '320px' }
+        }),
         theme: {
-          on: {
-            change: ([value]) => {
-              const themeColors = this.getSelectThemeConfig(value)
-              this.$store.dispatch('settings/changeThemeStyle', themeColors)
-            }
-          }
+          ...field('Theme', SettingsSelect, { filterable: false, clearable: false }),
+          type: 'select'
         },
-        login_image: {
-          component: UploadField,
-          el: {
-            width: 492,
-            height: 472,
-            accept: 'image/jpg, image/png, image/jpeg',
-            tip: this.$t('LoginImageTip')
-          },
-          on: {
-            fileChange: ([value], updateForm) => {
-              this.files['login_image'] = value
-            }
-          }
+        footer_content: field('Footer', SettingsTextEditor, {
+          field: 'footer_content',
+          title: text('Footer'),
+          markdown: true
+        }),
+        restoreAppearance: {
+          ...field('Reset', RestoreAppearance, { fields: [...general, ...images] }),
+          persist: false
         },
-        favicon: {
-          component: UploadField,
-          el: {
-            width: 16,
-            height: 16,
-            accept: 'image/jpg, image/png, image/jpeg',
-            tip: this.$t('FaviconTip')
-          },
-          on: {
-            fileChange: ([value], updateForm) => {
-              this.files['favicon'] = value
-            }
-          }
-        },
-        logo_index: {
-          component: UploadField,
-          el: {
-            height: 40,
-            accept: 'image/jpg, image/png, image/jpeg',
-            tip: this.$t('LogoIndexTip'),
-            showBG: true
-          },
-          on: {
-            fileChange: ([value], updateForm) => {
-              this.files['logo_index'] = value
-            }
-          }
-        },
-        logo_logout: {
-          component: UploadField,
-          el: {
-            width: 82,
-            height: 82,
-            accept: 'image/jpg, image/png, image/jpeg',
-            tip: this.$t('LogoLogoutTip')
-          },
-          on: {
-            fileChange: ([value], updateForm) => {
-              this.files['logo_logout'] = value
-            }
-          }
-        },
-        footer_content: {
-          component: MarkDown,
-          el: {
-            preview: true,
-            rows: 5
-          }
-        }
-      },
-      url: '/api/v1/xpack/interface/setting/',
-      submitMethod() {
-        return 'put'
-      },
-      moreButtons: [
-        {
-          title: this.$t('RestoreButton'),
-          callback: function (value, form) {
-            this.$confirm(this.$t('RestoreDialogMessage'), this.$t('RestoreDialogTitle'), {
-              confirmButtonText: this.$t('Confirm'),
-              cancelButtonText: this.$t('Cancel'),
-              type: 'warning'
-            }).then(() => {
-              restoreInterface().then((res) => {
-                this.$message.success(res.success)
-                location.reload()
-              })
-            })
-          }.bind(this)
-        }
-      ]
+        logo_index: image('logo_index', 'WideLogo', { onBrand: true }),
+        logo_logout: image('logo_logout', 'SmallLogo'),
+        favicon: image('favicon', 'Favicon'),
+        login_image: image('login_image', 'LoginImage', { previewTitle: text('LoginImagePreview') })
+      }
     }
   },
-  async mounted() {
-    // 主题下拉选项在表单渲染前就绪：后端 OPTIONS 下发的 theme choices 未按当前语言本地化，
-    // 这里用 previewThemes 返回的 display 映射构建本地化选项，覆盖后端 choices。
-    const [data] = await Promise.all([getInterfaceInfo(), this.getPreviewThemes()])
-    this.interfaceInfo = data
-    this.loading = false
+  mounted() {
+    this.load()
   },
   methods: {
-    getPreviewThemes() {
-      return previewThemes()
-        .then((res) => {
-          this.themeConfigs = res || []
-          this.applyThemeOptions()
-        })
-        .catch(() => {})
-    },
-    applyThemeOptions() {
-      const raw = (getLangCode() || 'en').toLowerCase()
-      let key = 'en'
-      if (raw.startsWith('zh')) {
-        key = 'zh'
-      } else if (raw.startsWith('ja')) {
-        key = 'ja'
-      }
-      const options = this.themeConfigs.map((theme) => {
-        const display = theme.display || {}
-        return {
-          value: theme.name,
-          label: display[key] || display.en || display.zh || theme.name
-        }
-      })
-      if (options.length > 0 && this.fieldsMeta.theme) {
-        this.fieldsMeta.theme.options = options
+    updateInterface,
+    async load() {
+      this.failed = false
+      try {
+        const [settings, themes] = await Promise.all([
+          getInterfaceInfo(),
+          previewThemes().catch(() => [])
+        ])
+        this.themes = themes
+        this.settings = settings
+      } catch {
+        this.failed = true
       }
     },
-    getSelectThemeConfig(value) {
-      let themeConfig
-      for (const item of this.themeConfigs) {
-        if (item.name === value) {
-          themeConfig = item.colors
-          break
-        }
-      }
-      return themeConfig
+    setOptions(meta) {
+      const locale = getI18nLocale()
+      const language = locale.split('_')[0]
+      this.fieldsMeta.theme.el.defaultOption = meta.theme?.default ?? 'classic_green'
+      this.fieldsMeta.footer_content.el.maxlength = meta.footer_content?.max_length
+      this.fieldsMeta.theme.el.options = this.themes.length
+        ? this.themes.map(({ name, display = {} }) => ({
+            value: name,
+            label: display[locale] || display[language] || display.en || display.zh || name
+          }))
+        : (meta.theme?.choices || []).map(({ value, label, display_name }) => ({
+            value,
+            label: label || display_name || value
+          }))
+      const max = meta.login_title?.max_length || 1024
+      this.fieldsMeta.login_title.el.maxlength = max
+      this.fieldsMeta.login_title.rules = [
+        { max, message: this.$t('SettingsForm.MaxLength', { max }), trigger: 'blur' }
+      ]
     },
-    submitForm(values) {
-      const form = new FormData()
-      const imageKeys = ['favicon', 'login_image', 'logo_logout', 'logo_index']
-      for (const key in values) {
-        let value
-        if (imageKeys.includes(key)) {
-          value = this.files[key]
-        } else {
-          value = values[key]
-        }
-        if (value !== undefined) {
-          form.append(key, value)
-        }
+    syncAppearance(saved, changes) {
+      const current = this.$store.getters.publicSettings
+      const appearance = { ...current.INTERFACE, ...saved }
+      if (Object.hasOwn(changes, 'theme')) {
+        const theme = this.themes.find((item) => item.name === saved.theme)
+        appearance.theme_info = saved.theme_info || theme || {}
+        this.$store.dispatch(
+          'settings/changeThemeStyle',
+          theme?.colors || appearance.theme_info.colors || {}
+        )
       }
-      updateInterface(form)
-        .then((res) => {
-          this.$message.success(this.$tc('UpdateSuccessMsg'))
-        })
-        .catch((error) => {
-          this.$message.error(this.$tc('UpdateErrorMsg' + ' ' + error))
-        })
+      this.$store.commit('settings/SET_PUBLIC_SETTINGS', { ...current, INTERFACE: appearance })
+      if (Object.hasOwn(changes, 'login_title')) {
+        document.title = `${this.$t('InterfaceSettings')} - ${appearance.login_title}`
+      }
+      if (Object.hasOwn(changes, 'favicon')) {
+        const icon = document.querySelector("link[rel*='icon']")
+        if (icon) icon.href = appearance.favicon
+      }
     }
   }
 }
 </script>
-
-<style scoped>
-/*
- * 预览区与表单都置于 IBox 卡片内，页面整体保持一致的卡片化布局
- * （卡片间距由 PageContent 的 gap 统一提供）。
- * 预览的按钮/链接/单选/步骤条统一为应用标准字号 13px，并修正内边距。
- */
-.preview-box :deep(.el-card__body) {
-  gap: 4px;
-}
-
-.dz {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 0;
-}
-
-.preview-box {
-  :deep(.el-button) {
-    height: 30px;
-    padding: 8px 12px;
-    font-size: 13px;
-    font-weight: 400;
-  }
-
-  :deep(.el-link) {
-    font-size: 13px;
-  }
-
-  :deep(.el-step__title) {
-    font-size: 13px;
-    line-height: 1.4;
-  }
-}
-</style>

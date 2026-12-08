@@ -1,5 +1,5 @@
 <template>
-  <div class="settings-disclosure">
+  <div class="settings-disclosure" :class="{ 'settings-disclosure--preview': preview }">
     <div class="settings-disclosure__heading">
       <button
         type="button"
@@ -36,6 +36,7 @@ export default {
     title: { type: String, required: true },
     expanded: Boolean,
     dirty: Boolean,
+    preview: Boolean,
     divided: { type: Boolean, default: true }
   },
   emits: ['update:expanded'],
@@ -105,5 +106,22 @@ export default {
   stroke: currentColor;
   stroke-width: 48;
   stroke-linejoin: round;
+}
+
+.settings-disclosure--preview .settings-disclosure__toggle {
+  gap: 4px;
+  color: var(--color-link, var(--el-color-primary));
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.settings-disclosure--preview .settings-disclosure__toggle:hover > span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.settings-disclosure--preview .settings-disclosure__toggle .el-icon {
+  font-size: 11px;
 }
 </style>

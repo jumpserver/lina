@@ -17,6 +17,7 @@ import {
   SettingsSelect,
   SettingsRadioGroup,
   SettingsCertificateInput,
+  createCertificateVerificationField,
   createSettingsNumberField
 } from '@/components/Settings'
 import rules from '@/components/Form/DataForm/rules'
@@ -44,11 +45,6 @@ export default {
     const serviceOptions = [
       { value: 'smtp', label: 'SMTP' },
       { value: 'exchange', label: 'Microsoft Exchange Server' }
-    ]
-    const verificationOptions = [
-      { value: 'system', label: text('SystemTrust') },
-      { value: 'custom_ca', label: text('CustomCA') },
-      { value: 'none', label: text('IgnoreVerification') }
     ]
     const encryptionOptions = [
       { value: 'none', label: text('Unencrypted'), description: text('UnencryptedHelp') },
@@ -213,22 +209,9 @@ export default {
             encryptionOptions.find((option) => option.value === value)?.description ||
             encryptionOptions[0].description
         },
-        EMAIL_CERT_VERIFY_MODE: {
-          label: text('Verification'),
-          type: 'radio-group',
-          component: SettingsRadioGroup,
-          hidden: encryptedHidden,
-          helpText: (value) =>
-            text(
-              {
-                system: 'SystemTrustHelp',
-                custom_ca: 'CustomCAHelp',
-                none: 'IgnoreVerificationHelp'
-              }[value] || 'SystemTrustHelp'
-            ),
-          options: verificationOptions,
-          el: { inline: true, options: verificationOptions }
-        },
+        EMAIL_CERT_VERIFY_MODE: createCertificateVerificationField(this.$t, {
+          hidden: encryptedHidden
+        }),
         EMAIL_CACERT_CONTENT: {
           label: text('Certificate'),
           component: SettingsCertificateInput,

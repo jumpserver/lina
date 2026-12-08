@@ -1,5 +1,6 @@
 const inlineRow = '.el-form-item:not(.settings-row--wide):not(.settings-row--radio)'
-const valueControl = ':scope > :not(.help-block):not(.el-form-item__error)'
+// Disclosures below the field are intentionally full-width, even in an inline row.
+const valueControl = ':scope > :not(.help-block, .el-form-item__error, .settings-disclosure)'
 
 // Keep a card's fields in one layout, using the actual translated labels and
 // control widths rather than a viewport breakpoint or a particular input type.

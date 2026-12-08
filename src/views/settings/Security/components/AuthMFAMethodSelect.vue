@@ -4,7 +4,7 @@
   </div>
   <div v-loading="loading" class="mfa-method-select">
     <el-checkbox-group
-      class="mfa-method-select__options"
+      class="mfa-method-select__options settings-checkbox-grid"
       :model-value="selected"
       :disabled="disabled || !ready"
       :min="1"
@@ -110,78 +110,14 @@ export default {
   width: 100%;
   min-height: 32px;
 }
-.mfa-method-select .mfa-method-select__options.el-checkbox-group {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: stretch;
-  gap: 8px 12px;
+@container settings-card (width > 560px) {
+  .mfa-method-select__options {
+    --settings-checkbox-columns: 3;
+  }
 }
 .auth-method-option {
   display: flex;
   min-width: 0;
-}
-.mfa-method-select .mfa-method-select__options :deep(.el-checkbox.el-checkbox--small) {
-  --el-checkbox-font-size: 13px;
-  --el-checkbox-checked-text-color: var(--color-text-primary);
-  align-items: flex-start;
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  height: auto;
-  min-height: 36px;
-  margin: 0;
-  padding: 7px 10px;
-  border: 1px solid var(--el-border-color-light);
-  border-radius: 4px;
-  background: var(--el-bg-color);
-  white-space: normal;
-  transition:
-    background-color 150ms ease,
-    border-color 150ms ease;
-}
-.mfa-method-select
-  .mfa-method-select__options
-  :deep(.el-checkbox.el-checkbox--small:not(.is-disabled):hover) {
-  border-color: var(--el-border-color);
-  background-color: var(--el-fill-color-lighter);
-}
-.mfa-method-select
-  .mfa-method-select__options
-  :deep(.el-checkbox.el-checkbox--small.is-checked:not(.is-disabled)) {
-  border-color: var(--el-border-color);
-  background-color: var(--el-fill-color-light);
-}
-.mfa-method-select
-  .mfa-method-select__options
-  :deep(.el-checkbox.el-checkbox--small.is-checked:not(.is-disabled):hover) {
-  background-color: var(--el-fill-color);
-}
-.mfa-method-select .mfa-method-select__options :deep(.el-checkbox.el-checkbox--small.is-disabled) {
-  border-color: var(--el-border-color-light);
-  background: var(--el-fill-color-light);
-}
-.mfa-method-select
-  .mfa-method-select__options
-  :deep(.el-checkbox.el-checkbox--small .el-checkbox__input) {
-  display: inline-flex;
-  align-items: center;
-  flex: 0 0 auto;
-  height: 20px;
-  margin: 0;
-}
-.mfa-method-select
-  .mfa-method-select__options
-  :deep(.el-checkbox.el-checkbox--small .el-checkbox__label) {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 7px;
-  min-width: 0;
-  padding-inline-start: 7px;
-  line-height: 20px;
-  white-space: normal;
-  overflow: visible;
 }
 .auth-method-name {
   overflow-wrap: anywhere;
@@ -205,21 +141,5 @@ export default {
 }
 .mfa-warning {
   color: var(--el-color-warning);
-}
-@container settings-card (max-width: 560px) {
-  .mfa-method-select .mfa-method-select__options.el-checkbox-group {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@container settings-card (max-width: 350px) {
-  .mfa-method-select .mfa-method-select__options.el-checkbox-group {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-@media (pointer: coarse) {
-  .mfa-method-select .mfa-method-select__options :deep(.el-checkbox.el-checkbox--small) {
-    min-height: 44px;
-    padding-block: 10px;
-  }
 }
 </style>

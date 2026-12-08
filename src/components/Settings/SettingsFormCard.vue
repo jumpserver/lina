@@ -10,6 +10,7 @@
     :title="title"
     :description="description"
     :description-summary="descriptionSummary"
+    :header-extra="headerExtra"
     :compact="compact"
     :hidden="hidden"
     :collapsed="collapsed"

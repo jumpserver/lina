@@ -45,6 +45,7 @@
     >
       <template v-for="divider in dividerDefinitions" :key="divider.field" #[`id:${divider.field}`]>
         <SettingsDivider
+          :divided="!fieldGroups.some((group) => group.id === divider.field)"
           :title="divider.title ? $t(divider.title) : ''"
           :description="divider.description ? $t(divider.description) : ''"
         />
@@ -117,11 +118,21 @@ export default {
         refreshFields: (names, options) => this.refreshFields(names, options),
         runFieldAction: (options) => this.runFieldAction(options),
         validateFields: (fields) => this.validateSettingsFields(fields),
+        setFieldError: (field, message) => {
+          this.setFieldError(field, message)
+          if (message) this.revealErrors([field])
+        },
         isSubmitting: () => this.isSubmitting,
         isAutoSaving: () => this.autoSaveRunning,
         waitForAutoSave: () => this.waitForAutoSave(),
         canSubmit: () => this.canSubmit,
         hasUnsavedChanges: () => this.hasUnsavedChanges,
+        differsFromDefaults: (names, defaults) => {
+          if (!this.groupForm || this.savedValues === null) return false
+          const current = this.normalizeComparisonValues(this.groupForm)
+          const expected = this.normalizeComparisonValues(defaults)
+          return names.some((name) => !_.isEqual(current[name], expected[name]))
+        },
         getSavedValues: () => _.cloneDeep(this.savedValues || {}),
         getValues: () => _.cloneDeep(this.groupForm || {}),
         // Independent editors report only whether their own draft changed;
@@ -166,6 +177,7 @@ export default {
         const {
           description = '',
           descriptionSummary = '',
+          headerExtra,
           column,
           wideColumn,
           compact = false,
@@ -184,6 +196,7 @@ export default {
           title,
           description,
           descriptionSummary,
+          headerExtra,
           column,
           wideColumn,
           compact,
@@ -529,8 +542,6 @@ export default {
     padding: 0;
     margin: 0;
     text-align: start;
-    font-size: 14px;
-    font-weight: 400;
     line-height: 24px;
     white-space: nowrap;
 

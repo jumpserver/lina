@@ -4,13 +4,14 @@
     :class="{
       'settings-data-form--pointer': pointerInteraction,
       'settings-catalog-card--clickable': clickable,
+      'settings-catalog-card--lift': clickable && liftOnHover,
       'settings-catalog-card--selected': selected,
       'settings-catalog-card--disabled': disabled
     }"
-    :role="clickable ? 'button' : undefined"
-    :tabindex="clickable ? (disabled ? -1 : 0) : undefined"
-    :aria-label="clickable ? title : undefined"
-    :aria-disabled="clickable ? disabled : undefined"
+    :role="cardButton ? 'button' : undefined"
+    :tabindex="cardButton ? (disabled ? -1 : 0) : undefined"
+    :aria-label="cardButton ? title : undefined"
+    :aria-disabled="cardButton ? disabled : undefined"
     :aria-current="selected ? 'true' : undefined"
     @click="activateCard"
     @keydown="handleKeydown"
@@ -24,24 +25,34 @@
           <slot name="icon" />
         </span>
         <div class="settings-catalog-card__heading">
-          <component :is="`h${headingLevel}`" class="settings-catalog-card__heading-text">
-            <span v-if="clickable" class="settings-catalog-card__title">{{ title }}</span>
+          <component
+            :is="`h${headingLevel}`"
+            class="settings-catalog-card__heading-text"
+            :class="{ 'settings-field-label': fieldLabelTitle }"
+          >
+            <span
+              v-if="cardButton || (clickable && (disabled || actionLabel))"
+              class="settings-catalog-card__title"
+              >{{ title }}</span
+            >
             <button
               v-else
               type="button"
               class="settings-catalog-card__title"
               :disabled="disabled"
-              @click="manage"
+              @click.stop="manage"
             >
               {{ title }}
             </button>
           </component>
           <span
-            v-if="clickable && !disabled"
+            v-if="clickable && !disabled && !actionLabel"
             class="settings-catalog-card__edit"
             aria-hidden="true"
           >
-            <el-icon><EditPen /></el-icon>
+            <slot name="action-icon"
+              ><el-icon><EditPen /></el-icon
+            ></slot>
           </span>
           <span
             v-if="!clickable && statusLabel"
@@ -51,14 +62,30 @@
             {{ statusLabel }}
           </span>
         </div>
-        <p v-if="description" class="settings-catalog-card__description">{{ description }}</p>
+        <slot>
+          <p v-if="description" class="settings-catalog-card__description">{{ description }}</p>
+        </slot>
         <div
-          v-if="categoryLabel || (clickable ? statusLabel : actionLabel)"
+          v-if="
+            $slots['footer-action'] || categoryLabel || actionLabel || (clickable && statusLabel)
+          "
           class="settings-catalog-card__footer"
         >
           <span v-if="categoryLabel" class="settings-catalog-card__category">{{
             categoryLabel
           }}</span>
+          <component
+            :is="cardButton ? 'span' : 'button'"
+            v-if="clickable && actionLabel && !disabled"
+            :type="cardButton ? undefined : 'button'"
+            class="settings-catalog-card__link"
+            :aria-hidden="cardButton || undefined"
+            :aria-label="cardButton ? undefined : `${actionLabel}: ${title}`"
+            @click.stop="manage"
+          >
+            {{ actionLabel
+            }}<el-icon v-if="showActionArrow" aria-hidden="true"><ArrowRight /></el-icon>
+          </component>
           <span
             v-if="clickable && statusLabel"
             class="settings-catalog-card__status"
@@ -75,6 +102,13 @@
           >
             {{ actionLabel }}
           </el-button>
+          <div
+            v-if="$slots['footer-action']"
+            class="settings-catalog-card__footer-action"
+            @click.stop
+          >
+            <slot name="footer-action" />
+          </div>
         </div>
       </div>
     </SettingsCard>
@@ -92,6 +126,7 @@ export default {
   mixins: [inputModality],
   props: {
     title: { type: String, required: true },
+    fieldLabelTitle: Boolean,
     description: { type: String, default: '' },
     categoryLabel: { type: String, default: '' },
     statusLabel: { type: String, default: '' },
@@ -101,6 +136,8 @@ export default {
       validator: (value) => ['neutral', 'primary'].includes(value)
     },
     actionLabel: { type: String, default: '' },
+    showActionArrow: { type: Boolean, default: true },
+    liftOnHover: { type: Boolean, default: true },
     clickable: Boolean,
     selected: Boolean,
     headingLevel: {
@@ -111,6 +148,13 @@ export default {
     disabled: Boolean
   },
   emits: ['manage'],
+  computed: {
+    // Cards with a separate footer control need an independent keyboard entry
+    // for the primary action. Otherwise the whole card is a single button.
+    cardButton() {
+      return this.clickable && !this.$slots['footer-action']
+    }
+  },
   methods: {
     activateCard(event) {
       if (this.clickable && !event?.defaultPrevented) this.manage()
@@ -140,7 +184,7 @@ export default {
   display: grid;
   box-sizing: border-box;
   width: 100%;
-  max-width: 360px;
+  max-width: var(--settings-catalog-card-max-width, 360px);
   min-height: 140px;
   height: var(--settings-catalog-card-height, auto);
   min-width: 0;
@@ -175,6 +219,7 @@ export default {
 
   .settings-catalog-card__title {
     display: block;
+    background: transparent;
   }
 
   .settings-catalog-card__icon {
@@ -191,8 +236,14 @@ export default {
     &:not(.settings-catalog-card--disabled):hover {
       .settings-catalog-card__surface {
         border-color: var(--el-color-primary);
+      }
+
+      &.settings-catalog-card--lift .settings-catalog-card__surface {
         box-shadow: 0 3px 10px rgb(0 0 0 / 8%);
-        transform: translateY(-2px);
+
+        @media (prefers-reduced-motion: no-preference) {
+          transform: translateY(-2px);
+        }
       }
 
       .settings-catalog-card__edit {
@@ -201,7 +252,8 @@ export default {
     }
   }
 
-  &:not(.settings-catalog-card--disabled):active .settings-catalog-card__surface {
+  &.settings-catalog-card--lift:not(.settings-catalog-card--disabled):active
+    .settings-catalog-card__surface {
     box-shadow: 0 1px 4px rgb(0 0 0 / 8%);
     transition-duration: 0s;
   }
@@ -259,8 +311,13 @@ export default {
     flex: 1 1 100px;
     min-width: 0;
     margin: 0;
-    font-size: 14px;
     line-height: 1.55;
+
+    &:not(.settings-field-label) {
+      color: var(--color-text-primary);
+      font-size: 14px;
+      font-weight: 500;
+    }
   }
 }
 
@@ -285,10 +342,9 @@ export default {
   padding: 0;
   border: 0;
   border-radius: var(--list-corner-radius, 4px);
-  color: var(--color-text-primary);
+  color: inherit;
   background: transparent;
   font: inherit;
-  font-weight: 500;
   text-align: start;
   overflow-wrap: anywhere;
 }
@@ -351,6 +407,31 @@ button.settings-catalog-card__title {
   margin-top: auto;
 }
 
+.settings-catalog-card__footer-action {
+  display: flex;
+  margin-inline-start: auto;
+}
+
+.settings-catalog-card__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--list-corner-radius, 4px);
+  background: transparent;
+  color: var(--el-color-primary);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .settings-catalog-card:not(:hover, :focus-visible)
+    .settings-catalog-card__link:not(:focus-visible) {
+    opacity: 0;
+  }
+}
+
 .settings-catalog-card__status,
 .settings-catalog-card__category {
   min-width: 0;
@@ -394,10 +475,6 @@ button.settings-catalog-card__title {
   .settings-catalog-card__surface,
   .settings-catalog-card__edit {
     transition: none;
-  }
-  .settings-catalog-card--clickable:not(.settings-catalog-card--disabled):hover
-    .settings-catalog-card__surface {
-    transform: none;
   }
 }
 </style>

@@ -1,131 +1,120 @@
 <template>
-  <Dialog
+  <SettingsDialog
     v-bind="$attrs"
     v-model:visible="visible"
     :close-on-click-modal="false"
-    :destroy-on-close="true"
-    :show-cancel="false"
-    :show-confirm="false"
+    destroy-on-close
     :title="title"
+    :description="hint"
     class="user-confirm-dialog"
-    width="600px"
+    :width="isFaceCaptureVisible ? '600px' : '520px'"
     @close="handleDialogClose"
-    @confirm="visible = false"
   >
-    <div v-if="confirmTypeRequired === 'relogin'">
-      <el-alert :title="$t('IdentityConfirm.ReloginHint')" :closable="false" type="warning" />
-      <div class="user-confirm-dialog__relogin-actions">
-        <el-button @click="visible = false">{{ $t('Cancel') }}</el-button>
-        <el-button type="primary" @click="logout">
-          {{ $t('IdentityConfirm.GoToLogin') }}
-        </el-button>
-      </div>
-    </div>
-    <div v-else class="jms-form-controls">
-      <p class="user-confirm-dialog__hint">
-        {{ $t(showPassword ? 'IdentityConfirm.PasswordHint' : 'IdentityConfirm.MFAHint') }}
-      </p>
-      <el-row class="user-confirm-dialog__row user-confirm-dialog__row--field" :gutter="24">
-        <el-col :md="24" :sm="24" :span="24" class="add">
-          <el-select
-            v-model="subTypeSelected"
-            class="user-confirm-dialog__select"
-            @change="handleSubTypeChange"
-          >
-            <el-option
-              v-for="item of subTypeChoices"
-              :key="item.name"
-              :disabled="item.disabled"
-              :label="item.display_name"
-              :value="item.name"
-            />
-          </el-select>
-        </el-col>
-      </el-row>
-      <el-row
-        v-if="!noCodeMFA.includes(subTypeSelected)"
-        class="user-confirm-dialog__row user-confirm-dialog__row--field"
-        :gutter="24"
+    <el-alert
+      v-if="confirmTypeRequired === 'relogin'"
+      :title="$t('IdentityConfirm.ReloginHint')"
+      :closable="false"
+      type="warning"
+    />
+    <div v-else class="user-confirm-dialog__fields jms-form-controls">
+      <div
+        v-if="!showPassword"
+        class="user-confirm-dialog__field"
+        @keydown.esc.capture="handleMethodEscape"
       >
-        <el-col :md="24" :sm="24" class="user-confirm-dialog__code-row">
+        <label class="settings-field-label" :for="methodId">{{
+          $t('IdentityConfirm.Method')
+        }}</label>
+        <SettingsSelect
+          :id="methodId"
+          class="user-confirm-dialog__select"
+          :value="subTypeSelected"
+          :options="methodOptions"
+          :fit-content="false"
+          :clearable="false"
+          @input="subTypeSelected = $event"
+          @change="handleSubTypeChange"
+        />
+      </div>
+      <div v-if="!noCodeMFA.includes(subTypeSelected)" class="user-confirm-dialog__field">
+        <label class="settings-field-label" :for="secretId">
+          {{ $t(showPassword ? 'LoginPasswordSetting' : 'IdentityConfirm.Code') }}
+        </label>
+        <div class="user-confirm-dialog__code-row">
           <el-input
+            :id="secretId"
             v-model="secretValue"
-            class="user-confirm-dialog__input"
+            class="user-confirm-dialog__input jms-input-spacing"
             :placeholder="inputPlaceholder"
             :show-password="showPassword"
+            :autocomplete="showPassword ? 'current-password' : 'one-time-code'"
             @keyup.enter="handleConfirm"
           />
-          <span
+          <el-button
             v-if="subTypeSelected === 'sms' || subTypeSelected === 'email'"
-            class="user-confirm-dialog__code-action"
+            :disabled="smsBtnDisabled"
+            class="user-confirm-dialog__code-button"
+            @click="sendCode"
           >
-            <el-button
-              :disabled="smsBtnDisabled"
-              class="user-confirm-dialog__code-button"
-              type="primary"
-              @click="sendCode"
-            >
-              {{ smsBtnText }}
-            </el-button>
-          </span>
-        </el-col>
-      </el-row>
-      <el-row class="user-confirm-dialog__row user-confirm-dialog__row--face" :gutter="24">
-        <el-col>
-          <iframe v-if="passkeyVisible" :src="passkeyUrl" style="display: none" />
-          <iframe
-            v-if="isFaceCaptureVisible && subTypeSelected === 'face' && faceCaptureUrl"
-            ref="faceCaptureFrame"
-            class="user-confirm-dialog__face-frame"
-            :src="faceCaptureUrl"
-            allow="camera"
-            sandbox="allow-scripts allow-same-origin"
-          />
-        </el-col>
-      </el-row>
-      <el-row class="user-confirm-dialog__row user-confirm-dialog__row--actions" :gutter="24">
-        <el-col :md="24" :sm="24">
-          <el-button
-            v-if="!noCodeMFA.includes(subTypeSelected)"
-            class="confirm-btn"
-            type="primary"
-            @click="handleConfirm"
-          >
-            {{ $t('Confirm') }}
+            {{ smsBtnText }}
           </el-button>
-          <el-button
-            v-if="subTypeSelected === 'face'"
-            v-show="!isFaceCaptureVisible"
-            class="confirm-btn"
-            type="primary"
-            @click="handleFaceCapture"
-          >
-            {{ $tc('VerifyFace') }}
-          </el-button>
-          <el-button
-            v-if="subTypeSelected === 'passkey'"
-            :loading="passkeyVisible"
-            class="confirm-btn"
-            type="primary"
-            @click="handlePasskeyVerify"
-          >
-            {{ $tc('Next') }}
-          </el-button>
-        </el-col>
-      </el-row>
+        </div>
+      </div>
+      <iframe v-if="passkeyVisible" :src="passkeyUrl" style="display: none" />
+      <iframe
+        v-if="isFaceCaptureVisible && subTypeSelected === 'face' && faceCaptureUrl"
+        ref="faceCaptureFrame"
+        class="user-confirm-dialog__face-frame"
+        :src="faceCaptureUrl"
+        allow="camera"
+        sandbox="allow-scripts allow-same-origin"
+      />
     </div>
-  </Dialog>
+    <template #footer>
+      <el-button class="dialog-cancel-action" @click="visible = false">{{
+        $t('Cancel')
+      }}</el-button>
+      <el-button v-if="confirmTypeRequired === 'relogin'" type="primary" @click="logout">
+        {{ $t('IdentityConfirm.GoToLogin') }}
+      </el-button>
+      <el-button
+        v-else-if="subTypeSelected === 'passkey'"
+        :loading="passkeyVisible"
+        class="confirm-btn"
+        type="primary"
+        @click="handlePasskeyVerify"
+      >
+        {{ $tc('Next') }}
+      </el-button>
+      <el-button
+        v-else-if="subTypeSelected === 'face'"
+        v-show="!isFaceCaptureVisible"
+        class="confirm-btn"
+        type="primary"
+        @click="handleFaceCapture"
+      >
+        {{ $tc('VerifyFace') }}
+      </el-button>
+      <el-button v-else class="confirm-btn" type="primary" @click="handleConfirm">
+        {{ $t('Confirm') }}
+      </el-button>
+    </template>
+  </SettingsDialog>
 </template>
+
 <script>
 import { logout } from '@/utils/request'
-import Dialog from '@/components/Dialog/index.vue'
+import { useId } from 'vue'
+import SettingsDialog from '@/components/Settings/SettingsDialog.vue'
+import SettingsSelect from '@/components/Settings/SettingsSelect.vue'
 import { encryptPassword } from '@/utils/secure'
 import _ from 'lodash'
 
 export default {
   name: 'UserConfirmDialog',
-  components: {
-    Dialog
+  components: { SettingsDialog, SettingsSelect },
+  setup() {
+    return { methodId: useId(), secretId: useId() }
   },
   props: {
     url: {
@@ -140,7 +129,6 @@ export default {
   data() {
     return {
       title: this.$t('CurrentUserVerify'),
-      smsWidth: 0,
       subTypeSelected: '',
       inputPlaceholder: '',
       smsBtnText: this.$t('SendVerificationCode'),
@@ -160,7 +148,6 @@ export default {
       faceStatusRequestPending: false,
       faceCaptureGeneration: 0,
       noCodeMFA: ['face', 'passkey'],
-      sendCodeMFA: ['email', 'sms', 'otp'],
       passkeyVisible: false,
       passkeyStatusTimer: null,
       passkeyTimeout: null,
@@ -171,6 +158,17 @@ export default {
     }
   },
   computed: {
+    hint() {
+      if (this.confirmTypeRequired === 'relogin') return ''
+      return this.$t(this.showPassword ? 'IdentityConfirm.PasswordHint' : 'IdentityConfirm.MFAHint')
+    },
+    methodOptions() {
+      return this.subTypeChoices.map(({ name, display_name, disabled }) => ({
+        value: name,
+        label: display_name,
+        disabled
+      }))
+    },
     showPassword() {
       return this.confirmTypeRequired === 'password'
     }
@@ -187,6 +185,12 @@ export default {
     this.stopFaceCapture()
   },
   methods: {
+    handleMethodEscape(event) {
+      // An open select handles Escape itself. A closed select also consumes it.
+      if (event.target.getAttribute('aria-expanded') !== 'false') return
+      event.stopPropagation()
+      this.visible = false
+    },
     handleSubTypeChange(val) {
       this.confirmGeneration += 1
       if (val !== 'passkey') {
@@ -199,7 +203,7 @@ export default {
       this.inputPlaceholder = this.subTypeChoices.filter(
         (item) => item.name === val
       )[0]?.placeholder
-      this.smsWidth = val === 'sms' ? 6 : 0
+      this.secretValue = ''
     },
     performConfirm: _.debounce(function ({ response, callback, cancel }) {
       if (this.processing || this.visible) {
@@ -478,93 +482,45 @@ export default {
 }
 </script>
 
-<style lang="scss">
-.el-dialog.dialog.user-confirm-dialog {
-  .el-dialog__body {
-    padding: 22px 40px 30px !important;
-  }
-}
-
-.user-confirm-dialog__row {
-  margin: 0 !important;
-}
-
-.user-confirm-dialog__hint {
-  margin: 0 12px 20px;
-  color: var(--color-text-secondary);
-  font-size: 13px;
-  line-height: 1.6;
-}
-
-.user-confirm-dialog__relogin-actions {
+<style scoped>
+.user-confirm-dialog__fields,
+.user-confirm-dialog__field {
   display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-  margin-top: 20px;
-
-  .el-button + .el-button {
-    margin-left: 0;
-  }
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
 }
-
-.user-confirm-dialog__row--field + .user-confirm-dialog__row--field {
-  margin-top: 16px !important;
+.user-confirm-dialog__field {
+  gap: 6px;
 }
-
-.user-confirm-dialog__row--face {
-  margin-top: 16px !important;
+.user-confirm-dialog__field .settings-field-label {
+  line-height: 20px;
 }
-
-.user-confirm-dialog__row--actions {
-  margin-top: 20px !important;
-}
-
-.user-confirm-dialog__select,
-.user-confirm-dialog__input {
+.user-confirm-dialog__select {
   width: 100%;
+  --settings-select-value-weight: 400;
 }
-
+.user-confirm-dialog__code-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.user-confirm-dialog__input {
+  flex: 1 1 150px;
+  min-width: 0;
+}
+.user-confirm-dialog__code-button {
+  max-width: 100%;
+  height: auto;
+  min-height: 30px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .user-confirm-dialog__face-frame {
   display: block;
   width: 100%;
   height: 600px;
   border: 0;
-}
-
-// 验证码行:输入框自适应宽度 + 「发送验证码」按钮固定宽度,始终同一行(修复按钮掉到下一行)。
-// 用 .user-confirm-dialog 作用域提升优先级:既确保 .code-row 的 flex 生效(不被 .el-col 覆盖回 block),
-// 又覆盖 __input 的全局 width:100%,让输入框在 flex 行内自适应剩余空间。
-.user-confirm-dialog .user-confirm-dialog__code-row {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: nowrap;
-}
-
-.user-confirm-dialog .user-confirm-dialog__code-row .user-confirm-dialog__input {
-  flex: 1 1 auto;
-  width: auto;
-  min-width: 0;
-}
-
-.user-confirm-dialog__code-action {
-  display: inline-flex;
-  flex: 0 0 auto;
-}
-
-.confirm-btn {
-  width: 100%;
-  min-height: 30px;
-  padding: 8px 12px;
-  line-height: 1;
-}
-
-.user-confirm-dialog__code-button {
-  width: auto;
-  min-width: 112px;
-  min-height: 30px;
-  padding: 8px 12px;
-  line-height: 1;
-  white-space: nowrap;
 }
 </style>

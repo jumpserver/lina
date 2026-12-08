@@ -2,7 +2,7 @@
   <section
     class="settings-certificate-summary"
     :class="{ 'settings-certificate-summary--embedded': embedded }"
-    :aria-label="$t('SettingsCertificate.Summary')"
+    :aria-label="summaryTitle"
   >
     <div class="settings-certificate-summary__heading">
       <div class="settings-certificate-summary__name">
@@ -15,36 +15,52 @@
           <slot name="actions" />
         </div>
       </div>
-      <p class="settings-certificate-summary__metadata">{{ sourceDescription }}</p>
+      <p v-if="sourceDescription" class="settings-certificate-summary__metadata">
+        {{ sourceDescription }}
+      </p>
     </div>
     <p v-if="summary.invalid" class="settings-certificate-summary__invalid">
-      {{ $t('SettingsCertificate.StoredInvalid') }}
+      {{
+        $t(privateKey ? 'SettingsPrivateKey.StoredInvalid' : 'SettingsCertificate.StoredInvalid')
+      }}
+    </p>
+    <p v-if="privateKey && summary.encrypted" class="settings-certificate-summary__metadata">
+      {{ $t('SettingsPrivateKey.Encrypted') }}
+    </p>
+    <p v-if="privateKey && summary.partial" class="settings-certificate-summary__metadata">
+      {{ $t('SettingsPrivateKey.Partial') }}
     </p>
     <div
-      v-for="(certificate, index) in certificates"
+      v-for="(certificate, index) in entries"
       :key="certificate.fingerprint_sha256"
       class="settings-certificate-summary__item"
     >
-      <p v-if="certificates.length > 1" class="settings-certificate-summary__item-name">
+      <p v-if="entries.length > 1" class="settings-certificate-summary__item-name">
         {{ index + 1 }}. {{ certificate.name }}
       </p>
       <dl>
-        <dt>{{ $t('SettingsCertificate.Subject') }}</dt>
-        <dd>{{ certificate.subject }}</dd>
-        <dt>{{ $t('SettingsCertificate.Issuer') }}</dt>
-        <dd>{{ certificate.issuer }}</dd>
-        <dt>{{ $t('SettingsCertificate.Validity') }}</dt>
-        <dd class="settings-certificate-summary__validity-row">
-          <span :title="`${certificate.not_before} — ${certificate.not_after}`"
-            >{{ date(certificate.not_before) }} — {{ date(certificate.not_after) }}</span
-          >
-          <SettingsStatusIcon
-            class="settings-certificate-summary__validity"
-            :state="validity(certificate) === 'InDate' ? 'success' : 'error'"
-            :label="$t(`SettingsCertificate.${validity(certificate)}`)"
-          />
-        </dd>
-        <dt>{{ $t('SettingsCertificate.Fingerprint') }}</dt>
+        <template v-if="privateKey">
+          <dt>{{ $t('SettingsPrivateKey.Algorithm') }}</dt>
+          <dd>{{ keyAlgorithm }}</dd>
+        </template>
+        <template v-else>
+          <dt>{{ $t('SettingsCertificate.Subject') }}</dt>
+          <dd>{{ certificate.subject }}</dd>
+          <dt>{{ $t('SettingsCertificate.Issuer') }}</dt>
+          <dd>{{ certificate.issuer }}</dd>
+          <dt>{{ $t('SettingsCertificate.Validity') }}</dt>
+          <dd class="settings-certificate-summary__validity-row">
+            <span :title="`${certificate.not_before} — ${certificate.not_after}`"
+              >{{ date(certificate.not_before) }} — {{ date(certificate.not_after) }}</span
+            >
+            <SettingsStatusIcon
+              class="settings-certificate-summary__validity"
+              :state="validity(certificate) === 'InDate' ? 'success' : 'error'"
+              :label="$t(`SettingsCertificate.${validity(certificate)}`)"
+            />
+          </dd>
+        </template>
+        <dt>{{ fingerprintLabel }}</dt>
         <dd class="settings-certificate-summary__fingerprint">
           <code :title="certificate.fingerprint_sha256">{{
             shortFingerprint(certificate.fingerprint_sha256)
@@ -60,11 +76,13 @@
       <details>
         <summary>{{ $t('SettingsCertificate.MoreDetails') }}</summary>
         <dl>
-          <dt>{{ $t('SettingsCertificate.Algorithm') }}</dt>
-          <dd>{{ certificate.public_key_algorithm }}</dd>
-          <dt>{{ $t('SettingsCertificate.Serial') }}</dt>
-          <dd>{{ certificate.serial_number }}</dd>
-          <dt>{{ $t('SettingsCertificate.Fingerprint') }}</dt>
+          <template v-if="!privateKey">
+            <dt>{{ $t('SettingsCertificate.Algorithm') }}</dt>
+            <dd>{{ certificate.public_key_algorithm }}</dd>
+            <dt>{{ $t('SettingsCertificate.Serial') }}</dt>
+            <dd>{{ certificate.serial_number }}</dd>
+          </template>
+          <dt>{{ fingerprintLabel }}</dt>
           <dd>
             <code>{{ certificate.fingerprint_sha256 }}</code>
           </dd>
@@ -82,20 +100,40 @@ export default {
   props: {
     summary: { type: Object, required: true },
     status: { type: String, default: '' },
+    privateKey: Boolean,
     embedded: Boolean
   },
   computed: {
-    certificates() {
+    summaryTitle() {
+      return this.$t(this.privateKey ? 'SettingsPrivateKey.Summary' : 'SettingsCertificate.Summary')
+    },
+    fingerprintLabel() {
+      return this.$t(
+        this.privateKey ? 'SettingsPrivateKey.Fingerprint' : 'SettingsCertificate.Fingerprint'
+      )
+    },
+    keyAlgorithm() {
+      const { algorithm, key_size: size, curve } = this.summary
+      return [algorithm, size && this.$t('SettingsPrivateKey.Bits', { size }), curve]
+        .filter(Boolean)
+        .join(' · ')
+    },
+    entries() {
+      if (this.privateKey) return this.summary.fingerprint_sha256 ? [this.summary] : []
       return this.summary.certificates || []
     },
     name() {
-      return (
-        this.summary.filename ||
-        this.certificates[0]?.name ||
-        this.$t('SettingsCertificate.Summary')
-      )
+      return this.summary.filename || this.entries[0]?.name || this.summaryTitle
     },
     sourceDescription() {
+      if (this.privateKey) {
+        const { format, size_bytes: size } = this.summary
+        return format
+          ? ['PEM', format, size && (size / 1024).toFixed(1) + ' KB'].filter(Boolean).join(' · ')
+          : ''
+      }
+      const count = this.$t('SettingsCertificate.Count', { count: this.entries.length })
+      if (this.summary.filename == null) return count
       const source = this.$t(
         this.summary.filename ? 'SettingsCertificate.FileSource' : 'SettingsCertificate.PasteSource'
       )
@@ -103,7 +141,7 @@ export default {
         this.summary.filename && this.summary.size_bytes
           ? ` · ${(this.summary.size_bytes / 1024).toFixed(1)} KB`
           : ''
-      return `${source}${size} · ${this.$t('SettingsCertificate.Count', { count: this.certificates.length })}`
+      return `${source}${size} · ${count}`
     }
   },
   methods: {
