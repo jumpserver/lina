@@ -4084,7 +4084,19 @@
     "IdleHelp": "Locks after the idle timeout. Switching accounts does not reset the previous account’s idle time. Enter the lock password to unlock. External application windows are not protected.",
     "WebIdleHelp": "Locks the console and Web terminal after the specified idle time. Enter the lock password to unlock. With idle locking enabled, closing all pages also locks this login after 10 seconds. Close-page sign-out takes priority. Refreshing or reopening within 10 seconds cancels this.",
     "LifetimeHelp": "Counted from login. Sign in again when it expires; activity does not extend it.",
-    "AdminClientHelp": "Administrator settings are defaults and limits. Users may choose stricter settings; otherwise they follow the administrator."
+    "AdminClientHelp": "Administrator settings are defaults and limits. Users may choose stricter settings; otherwise they follow the administrator.",
+    "RestoreCard": "Restore defaults for {name}",
+    "TimeLimit": "Enter 1 to {minutes} minutes. Clear the field to use the administrator’s default.",
+    "NoTimeLimit": "Enter 0 for no time limit, or clear the field to use the administrator’s default.",
+    "NoLockLimit": "Enter 0 to turn off automatic locking, or clear the field to use the administrator’s default.",
+    "LockSummary": "Unlock the client, console, and web terminal with the same screen lock password.",
+    "LockDetails": "You may need to verify your identity when setting, changing, or clearing this password. Changing it keeps you signed in and applies to sessions that are already locked.",
+    "FileSummary": "Protect exported files and email attachments, including account backups and password change reports.",
+    "SetPassword": "Set password",
+    "ChangePassword": "Change password",
+    "ClearFilePassword": "Clear file encryption password",
+    "ClearFileConfirm": "You’ll need to set a new password before you can export encrypted files or receive encrypted email attachments. Keep your old password to open files encrypted with it.",
+    "FilePasswordCleared": "File encryption password cleared"
   },
   "ConnectivityTests": "Connection tests",
   "AccountConnectivity": "Account connectivity test",
@@ -4152,7 +4164,9 @@
     "PasswordHint": "Enter your login password to continue",
     "MFAHint": "Complete MFA verification to continue",
     "ReloginHint": "Sign in again to confirm your identity. Continuing will end this login, including other pages using the same login. Unsaved changes will be lost. After signing in again, return to this page and repeat the operation.",
-    "GoToLogin": "Go to sign in"
+    "GoToLogin": "Go to sign in",
+    "Method": "Verification method",
+    "Code": "Verification code"
   },
   "DeleteSelectedCloudAssetsConfirm": "Delete the local assets associated with the {count} selected resources awaiting review in account “{account}”? Cloud resources will not be deleted. This action cannot be undone.",
   "CloudSyncInvalidCredentials": "Cloud credentials are invalid or expired. Check the access key and secret.",
@@ -4357,9 +4371,9 @@
   "SecurityPasswordLayout": {
     "ImportRemaining": "{count} entries remain. Choose Continue to import them.",
     "Lifetime": "Password lifetime",
-    "LifetimeHelp": "Set password lifetimes and prevent reuse of recent passwords",
+    "LifetimeHelp": "Set how long passwords remain valid for administrators and regular users",
     "Rules": "Password rules",
-    "RulesHelp": "Used to validate password strength when creating, changing or resetting a local JumpServer user's login password, and when setting a personal screen lock password; does not apply to asset account passwords, external authentication passwords such as LDAP, or file encryption passwords",
+    "RulesHelp": "These rules apply when local login passwords are created, changed, or reset. They don’t apply to screen lock passwords, file encryption passwords, asset account passwords, or passwords managed by external providers such as LDAP.",
     "WeakPasswords": "Weak passwords",
     "WeakPasswordsHelp": "Checks for weak passwords during local user password login and when setting a new password through a reset link; an exact list match requires a different password, and the list does not apply to asset account, external authentication, screen lock or file encryption passwords",
     "TokenCleanup": "Expired token cleanup",
@@ -4404,7 +4418,7 @@
     "TokenRetentionSummary": "Set how long records are retained after asset connection and temporary user password tokens expire",
     "AdminExpirationSummary": "Set how long administrator passwords remain valid",
     "UserExpirationSummary": "Set how long user passwords remain valid",
-    "RulesSummary": "Set strength requirements for local user and screen lock passwords",
+    "RulesSummary": "Set password strength requirements and limit reuse of login passwords",
     "WeakPasswordsSummary": "Manage the weak-password list checked for local users"
   },
   "SecuritySessionLayout": {
@@ -5255,5 +5269,24 @@
     "SavedKey": "From saved settings",
     "ReloadKey": "Reload the public key using saved settings",
     "PreviewKey": "Sample public key for preview only. Do not install it on a server."
+  },
+  "ProfileLoginPassword": {
+    "Title": "Change login password",
+    "Requirements": "Use at least {length} characters, including {types}.",
+    "Uppercase": "an uppercase letter",
+    "Lowercase": "a lowercase letter",
+    "Digit": "a number",
+    "Special": "a special character"
+  },
+  "ProfilePreferences": {
+    "GeneralHelp": "Choose your display language and how to handle duplicate file names when uploading files",
+    "Graphics": "Graphical sessions",
+    "GraphicsHelp": "Choose how to open remote apps and configure the display, keyboard and devices for remote desktops",
+    "LanguageHelp": "The page reloads when you change the language.",
+    "WindowsKeys": "Windows keyboard shortcuts",
+    "WindowsKeysHelp": "Choose where shortcuts such as Alt+Tab take effect",
+    "Printers": "Printer redirection",
+    "PrintersHelp": "Use your local printers from a remote desktop",
+    "ClientOptionsHelp": "Choose which features to enable when you launch a local RDP client or download an RDP file"
   }
 }

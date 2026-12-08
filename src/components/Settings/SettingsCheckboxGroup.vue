@@ -45,6 +45,10 @@ export default {
   --settings-checkbox-columns: 1;
 }
 
+.settings-checkbox-list :deep(.el-checkbox__inner) {
+  border-radius: var(--list-corner-radius, 4px) !important;
+}
+
 .settings-checkbox-list__description {
   flex-basis: 100%;
   margin-top: 3px;

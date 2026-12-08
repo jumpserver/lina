@@ -31,7 +31,12 @@
         @reset="$emit('resetCard', block.group.id)"
         @restore-defaults="$emit('restoreCardDefaults', block.group.id)"
       >
-        <template v-if="block.group && $slots[`id:${block.group.id}`]" #header>
+        <template
+          v-if="
+            block.group && !dividerFields.includes(block.group.id) && $slots[`id:${block.group.id}`]
+          "
+          #header
+        >
           <slot :name="`id:${block.group.id}`" />
         </template>
         <template v-if="block.group?.formCard && $slots['form-actions']" #actions>
@@ -56,7 +61,12 @@
           @update:expanded="setSegmentExpanded(segment, $event)"
         >
           <template v-for="item in segment.items" :key="item.id">
-            <slot v-if="!isHidden(item) && item.id !== block.group?.id" :name="`id:${item.id}`" />
+            <slot
+              v-if="
+                !isHidden(item) && (item.id !== block.group?.id || dividerFields.includes(item.id))
+              "
+              :name="`id:${item.id}`"
+            />
             <component
               :is="item.type === GROUP ? 'render-form-group' : 'render-form-item'"
               :collapsed="collapsedFields.includes(item.id)"

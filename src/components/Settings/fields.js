@@ -27,15 +27,19 @@ export function createCertificateVerificationField(t, { modeHelp = {}, ...extra 
 
 // Keep the input bounds and form validation together. Pages supply domain
 // limits, unit labels, optional width and the translated validation message.
-export function createSettingsNumberField({ min, max, ...inputProps }, message) {
+export function createSettingsNumberField(
+  { min, max, allowEmpty = false, ...inputProps },
+  message
+) {
   return {
     component: SettingsNumberInput,
     el: { min, max, ...inputProps },
     rules: [
       {
-        required: true,
+        required: !allowEmpty,
         trigger: 'blur',
         validator: (_rule, value, callback) => {
+          if (allowEmpty && (value === '' || value == null)) return callback()
           const number = Number(value)
           const valid =
             value !== '' &&

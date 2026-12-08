@@ -3,7 +3,12 @@
     <TwoCol class="profile-cards">
       <DetailCard :items="detailCardItems" class="profile-details" />
       <template #right>
-        <QuickActions :actions="authQuickActions" :title="$tc('AuthSettings')" type="primary" />
+        <QuickActions
+          class="profile-auth-actions"
+          :actions="authQuickActions"
+          :title="$tc('AuthSettings')"
+          type="primary"
+        />
         <QuickActions
           :actions="messageSubscriptionQuickActions"
           :title="$tc('NotificationConfiguration')"
@@ -482,5 +487,9 @@ export default {
 .profile-cards :deep(.ibox > .el-card__body) {
   padding-top: 12px;
   padding-bottom: 12px;
+}
+
+.profile-auth-actions :deep(.el-button) {
+  border-radius: var(--list-corner-radius, 4px);
 }
 </style>

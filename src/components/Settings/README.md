@@ -29,6 +29,7 @@
 | 数字字段元数据、必填整数与范围校验 | `fields.js` 的 `createSettingsNumberField` |
 | 普通文本输入、低强调灰底、完整值悬停提示和软字数限制 | `SettingsInput.vue` |
 | 常驻密码输入、FormCard 草稿及独立清除 | `SettingsPasswordInput.vue` |
+| 密码字段和个人安全卡片共用的清除按钮。确认及身份验证由调用方处理 | `SettingsPasswordClearButton.vue` |
 | 可复用的状态图标与悬停／无障碍说明 | `SettingsStatusIcon.vue` |
 | 下拉选项与页面草稿保护的浮层归属 | `SettingsSelect.vue` |
 | 可粘贴或从文件读取的多行文本 | `SettingsFileInput.vue` |

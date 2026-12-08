@@ -1,83 +1,62 @@
 <template>
-  <IBox>
-    <GenericCreateUpdateForm
-      :encrypted-fields="encryptedFields"
+  <SettingsFormPanel alignment="start" :max-width="1000" :control-width="440">
+    <SettingsForm
+      ref="passwordForm"
+      :url="url"
+      :initial="emptyPasswords"
       :need-get-object-detail="false"
+      :remote-fields-meta="{}"
       :fields="fields"
       :fields-meta="fieldsMeta"
-      :initial="object"
-      :submit-method="submitMethod"
-      :update-success-next-route="updateSuccessNextRoute"
-      :url="url"
-      class="password-update"
+      :encrypted-fields="passwordFields"
+      :perform-submit="savePassword"
+      :after-save="goHome"
+      submit-method="put"
+      save-mode="manual"
     />
-  </IBox>
+  </SettingsFormPanel>
 </template>
 
-<script>
-import GenericCreateUpdateForm from '@/layout/components/GenericCreateUpdateForm/index.vue'
-import UserPassword from '@/components/Form/FormFields/UserPassword.vue'
-import { IBox } from '@/components'
-import rules from '@/components/Form/DataForm/rules'
-import { PasswordInput } from '@/components/Form/FormFields'
+<script setup>
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { SettingsForm, SettingsFormPanel } from '@/components/Settings'
+import { useProfilePasswordFields } from '@/views/profile/passwordFields'
+import request from '@/utils/request'
 
-export default {
-  name: 'Password',
-  components: {
-    GenericCreateUpdateForm,
-    IBox
-  },
-  props: {
-    object: {
-      type: Object,
-      default: null
-    }
-  },
-  data() {
-    return {
-      url: '/api/v1/users/profile/password/',
-      fields: ['old_password', 'new_password', 'new_password_again'],
-      encryptedFields: ['old_password', 'new_password', 'new_password_again'],
-      fieldsMeta: {
-        old_password: {
-          label: this.$t('OldPassword'),
-          component: PasswordInput,
-          el: { placeholder: '' }
-        },
-        new_password: {
-          label: this.$t('NewPassword'),
-          rules: [rules.RequiredChange],
-          component: UserPassword,
-          el: {
-            userIsOrgAdmin: false,
-            placeholder: ''
-          }
-        },
-        new_password_again: {
-          label: this.$t('ConfirmPassword'),
-          component: PasswordInput,
-          el: { placeholder: '' }
-        }
-      },
-      updateSuccessNextRoute: {
-        path: '/'
-      }
-    }
-  },
-  mounted() {
-    this.fieldsMeta.new_password.el.userIsOrgAdmin = this.object['is_org_admin']
-  },
-  methods: {
-    submitMethod() {
-      return 'put'
-    }
-  }
+const props = defineProps({ object: { type: Object, required: true } })
+const router = useRouter()
+const passwordForm = ref(null)
+const url = '/api/v1/users/profile/password/'
+const {
+  initial: emptyPasswords,
+  encryptedFields: passwordFields,
+  fieldsMeta
+} = useProfilePasswordFields({
+  login: true,
+  userIsOrgAdmin: props.object.is_org_admin,
+  getValues: () => passwordForm.value?.getValues()
+})
+const formSections = [
+  { id: 'password', title: 'ProfileLoginPassword.Title', fields: passwordFields }
+]
+const fields = [
+  ['', passwordFields, { subgroup: true, compact: true, formCard: true, formSections }]
+]
+async function savePassword(payload) {
+  await request.put(url, payload, { disableFlashErrorMsg: true })
+  // The API returns no password fields. Never keep submitted secrets as the reset baseline.
+  return { ...emptyPasswords }
+}
+
+function goHome() {
+  return router.push('/')
 }
 </script>
 
-<style lang="scss" scoped>
-.password-update :deep(.password-input) {
-  width: 600px;
+<style scoped>
+:deep(.password-input) {
+  width: var(--settings-control-width);
   max-width: 100%;
 }
 </style>

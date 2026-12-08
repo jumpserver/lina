@@ -5191,6 +5191,10 @@ sources:
     vi: 1d48da25f5b811
   HostnameStrategy:
     vi: 154e29b993591a
+  IdentityConfirm.Code:
+    zh: 187bcfccee010b
+  IdentityConfirm.Method:
+    zh: 1fec7b5d300553
   IdleLock.PersonalTime:
     vi: 1da2d9252a93ae
   IgnoreCase:
@@ -7308,6 +7312,24 @@ sources:
     fr: 8d7f4a5626fcb
     pt_br: 8d7f4a5626fcb
     vi: 8d7f4a5626fcb
+  PersonalSecurity.ChangePassword:
+    zh: 1ac0b3c1c14c8b
+  PersonalSecurity.FileSummary:
+    zh: 1bd857b57d121e
+  PersonalSecurity.LockDetails:
+    zh: 2539ed9e1d5bc
+  PersonalSecurity.LockSummary:
+    zh: 25da4b1b20c51
+  PersonalSecurity.NoLockLimit:
+    zh: 1c9b35ee291035
+  PersonalSecurity.NoTimeLimit:
+    zh: 1d99337d2ad59a
+  PersonalSecurity.RestoreCard:
+    zh: 170787435aa78c
+  PersonalSecurity.SetPassword:
+    zh: 827d61bd2b3b8
+  PersonalSecurity.TimeLimit:
+    zh: 1cc0f1bf539f52
   Phase:
     fr: 12051f713203f0
     pt_br: 12051f713203f0
@@ -7552,6 +7574,18 @@ sources:
     pt_br: d9eba258894c7
     ru: d9eba258894c7
     vi: d9eba258894c7
+  ProfileLoginPassword.Digit:
+    zh: 14d656ddb105a
+  ProfileLoginPassword.Lowercase:
+    zh: 126f2c1c2b075c
+  ProfileLoginPassword.Requirements:
+    zh: c4257d7210116
+  ProfileLoginPassword.Special:
+    zh: 3fd7aad42d30
+  ProfileLoginPassword.Title:
+    zh: c29f2282c724c
+  ProfileLoginPassword.Uppercase:
+    zh: c78f7867df864
   PrototypeDataNotice:
     fr: 1ef8d3cfd63854
     pt_br: 1ef8d3cfd63854
@@ -8730,6 +8764,10 @@ sources:
     vi: 17a913a513e847
     zh: 17a913a513e847
     zh_hant: 17a913a513e847
+  SecurityPasswordLayout.LifetimeHelp:
+    zh: 66bd78d27332e
+  SecurityPasswordLayout.RulesHelp:
+    zh: 1f5968de38d4c7
   SecurityPasswordLayout.RulesSummary:
     es: fa1be80c75bd5
     fr: fa1be80c75bd5
@@ -8738,7 +8776,7 @@ sources:
     pt_br: fa1be80c75bd5
     ru: fa1be80c75bd5
     vi: fa1be80c75bd5
-    zh: fa1be80c75bd5
+    zh: 1d7075ab8346dc
     zh_hant: fa1be80c75bd5
   SecurityPasswordLayout.TokenRetentionSummary:
     es: 17fa22f222e598
