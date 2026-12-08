@@ -5354,5 +5354,10 @@
     "Printers": "Printer redirection",
     "PrintersHelp": "Use your local printers from a remote desktop",
     "ClientOptionsHelp": "Choose which features to enable when you launch a local RDP client or download an RDP file"
+  },
+  "PasswordPeers": {
+    "ScanMatches": "Other accounts with the same password at scan time",
+    "Rescan": "Run the check again to view matching accounts.",
+    "NoneVisible": "No other accounts are visible."
   }
 }

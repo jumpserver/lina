@@ -5355,5 +5355,10 @@
   "TicketSSHTerminal": "Terminal SSH",
   "TicketRDPDesktop": "Área de trabalho remota RDP",
   "TicketAllProtocols": "Todos os protocolos",
-  "TicketSelectConnectionMethod": "Selecione um método de conexão para os ativos selecionados."
+  "TicketSelectConnectionMethod": "Selecione um método de conexão para os ativos selecionados.",
+  "PasswordPeers": {
+    "ScanMatches": "Outras contas com a mesma senha nesta verificação",
+    "Rescan": "Execute a verificação novamente para ver as contas.",
+    "NoneVisible": "Nenhuma outra conta visível."
+  }
 }

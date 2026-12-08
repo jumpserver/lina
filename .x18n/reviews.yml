@@ -7904,6 +7904,36 @@ sources:
     fr: 128599cda2d3d5
     pt_br: 128599cda2d3d5
     vi: 128599cda2d3d5
+  PasswordPeers.NoneVisible:
+    es: 62a444265c37b
+    fr: 62a444265c37b
+    ja: 62a444265c37b
+    ko: 62a444265c37b
+    pt_br: 62a444265c37b
+    ru: 62a444265c37b
+    vi: 62a444265c37b
+    zh: 62a444265c37b
+    zh_hant: 62a444265c37b
+  PasswordPeers.Rescan:
+    es: 1f3106141748e8
+    fr: 1f3106141748e8
+    ja: 1f3106141748e8
+    ko: 1f3106141748e8
+    pt_br: 1f3106141748e8
+    ru: 1f3106141748e8
+    vi: 1f3106141748e8
+    zh: 1f3106141748e8
+    zh_hant: 1f3106141748e8
+  PasswordPeers.ScanMatches:
+    es: cd4a379911e7
+    fr: cd4a379911e7
+    ja: cd4a379911e7
+    ko: cd4a379911e7
+    pt_br: cd4a379911e7
+    ru: cd4a379911e7
+    vi: cd4a379911e7
+    zh: cd4a379911e7
+    zh_hant: cd4a379911e7
   PasswordSecurity:
     es: 1c3d2cbb583e80
     ja: 1c3d2cbb583e80

@@ -5355,5 +5355,10 @@
   "TicketSSHTerminal": "Terminal SSH",
   "TicketRDPDesktop": "Escritorio remoto RDP",
   "TicketAllProtocols": "Todos los protocolos",
-  "TicketSelectConnectionMethod": "Seleccione un método de conexión para los activos seleccionados."
+  "TicketSelectConnectionMethod": "Seleccione un método de conexión para los activos seleccionados.",
+  "PasswordPeers": {
+    "ScanMatches": "Otras cuentas con la misma contraseña en este análisis",
+    "Rescan": "Ejecute el análisis de nuevo para ver las cuentas.",
+    "NoneVisible": "No hay otras cuentas visibles."
+  }
 }

@@ -5354,5 +5354,10 @@
   "TicketSSHTerminal": "Терминал SSH",
   "TicketRDPDesktop": "Удалённый рабочий стол RDP",
   "TicketAllProtocols": "Все протоколы",
-  "TicketSelectConnectionMethod": "Выберите способ подключения к выбранным активам."
+  "TicketSelectConnectionMethod": "Выберите способ подключения к выбранным активам.",
+  "PasswordPeers": {
+    "ScanMatches": "Другие учётные записи с тем же паролем на момент проверки",
+    "Rescan": "Повторите проверку, чтобы увидеть учётные записи.",
+    "NoneVisible": "Нет других доступных для просмотра учётных записей."
+  }
 }

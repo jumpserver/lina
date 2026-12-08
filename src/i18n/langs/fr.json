@@ -5448,5 +5448,10 @@
   "TicketSSHTerminal": "Terminal SSH",
   "TicketRDPDesktop": "Bureau à distance RDP",
   "TicketAllProtocols": "Tous les protocoles",
-  "TicketSelectConnectionMethod": "Sélectionnez une méthode de connexion pour les actifs sélectionnés."
+  "TicketSelectConnectionMethod": "Sélectionnez une méthode de connexion pour les actifs sélectionnés.",
+  "PasswordPeers": {
+    "ScanMatches": "Autres comptes utilisant le même mot de passe lors du contrôle",
+    "Rescan": "Relancez le contrôle pour afficher les comptes correspondants.",
+    "NoneVisible": "Aucun autre compte visible."
+  }
 }
