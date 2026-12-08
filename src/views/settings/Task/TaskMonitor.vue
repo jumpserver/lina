@@ -167,7 +167,7 @@
               <template #default="{ row }">{{ booleanLabel(row.acknowledged) }}</template>
             </el-table-column>
             <el-table-column
-              v-if="canViewLogs || canViewHistory || canStopTasks"
+              v-if="canViewLogs || canViewHistory || visibleTasks.some(showStopTask)"
               :label="t('Actions')"
               min-width="190"
               fixed="right"
@@ -189,7 +189,7 @@
                     >{{ t('ExecutionHistory') }}</el-link
                   >
                   <el-link
-                    v-if="canStopTasks && row.id"
+                    v-if="showStopTask(row)"
                     type="danger"
                     underline="never"
                     :disabled="!canStopTask(row)"
@@ -375,12 +375,17 @@ function openHistory(task) {
   })
 }
 
-function canStopTask(task) {
+function showStopTask(task) {
   return (
     canStopTasks.value &&
     selectedWorker.value?.status === 'online' &&
-    !stoppingTasks.value.has(task.id)
+    Boolean(task.id) &&
+    (taskState.value !== 'active' || task.can_stop === true)
   )
+}
+
+function canStopTask(task) {
+  return showStopTask(task) && !stoppingTasks.value.has(task.id)
 }
 
 async function stopTask(task) {
