@@ -131,7 +131,8 @@ export default {
           ...number(1, 999),
           label: text('RecordLimit'),
           helpText: text(this.enabled ? 'RecordHelp' : 'LocalRecordHelp'),
-          helpDetails: text('RecordDetails')
+          helpDetails: text('RecordDetails'),
+          hidden: () => !this.enabled
         }
       }
       if (this.provider) {
