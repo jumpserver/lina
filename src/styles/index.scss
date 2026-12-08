@@ -138,8 +138,8 @@ small {
  * :not(.el-tag--dark):not(.el-tag--plain) 保证只改默认效果，深色/朴素 info tag 仍按主题走。
  */
 .el-tag--info:not(.el-tag--dark):not(.el-tag--plain) {
-  --el-tag-bg-color: #f1f1f1;
-  --el-tag-border-color: #e5e6e7;
+  --el-tag-bg-color: var(--el-fill-color-light, #f1f1f1);
+  --el-tag-border-color: var(--el-border-color-lighter, #e5e6e7);
   --el-tag-text-color: var(--color-text-primary);
   --el-tag-hover-color: var(--el-text-color-secondary);
 }

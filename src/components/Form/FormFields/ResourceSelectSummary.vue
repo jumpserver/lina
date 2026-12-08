@@ -354,9 +354,9 @@ export default {
   height: 22px;
   margin: 2px 0 2px 6px;
   padding: 0 8px;
-  border: 1px solid #e5e6e7;
+  border: 1px solid var(--el-border-color-lighter, #e5e6e7);
   border-radius: 4px;
-  background: #f1f1f1;
+  background: var(--el-fill-color-light, #f1f1f1);
   color: var(--el-text-color-regular);
   line-height: 18px;
   white-space: normal;

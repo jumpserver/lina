@@ -242,8 +242,9 @@ export default {
   // 交叉轴不拉伸，容器需显式占满宽度，否则 CodeMirror 编辑器宽度会塌缩。
   width: 100%;
   // 工具栏与编辑器组合为一体：外层统一出边框，内部子元素不再各自描边。
-  border: 1px solid #e5e6e7;
+  border: 1px solid var(--el-border-color, #e5e6e7);
   border-radius: 4px;
+  background: var(--el-bg-color);
   overflow: hidden;
 
   &:focus-within {
@@ -256,8 +257,8 @@ export default {
     align-items: center;
     height: 32px;
     padding: 0 8px;
-    background-color: #f5f6f7;
-    border-bottom: 1px solid #e5e6e7;
+    background-color: var(--el-fill-color-light, #f5f6f7);
+    border-bottom: 1px solid var(--el-border-color, #e5e6e7);
 
     .format-btn {
       display: inline-flex;
@@ -270,11 +271,10 @@ export default {
       border-radius: 3px;
       background: transparent;
       cursor: pointer;
-      // 用具体色值而非 CSS 变量，避免变量未解析导致图标“透明”只在 hover 才显形。
-      color: #606266;
+      color: var(--el-text-color-regular, #606266);
 
       &:hover {
-        background-color: #e9eaec;
+        background-color: var(--el-fill-color, #e9eaec);
         color: var(--color-primary);
       }
 
@@ -300,6 +300,26 @@ export default {
   :deep(.cm-editor) {
     height: 240px;
     background: var(--el-bg-color);
+  }
+
+  :deep(.cm-gutters) {
+    background: var(--el-fill-color-light);
+    color: var(--el-text-color-secondary);
+    border-right: 1px solid var(--el-border-color-light);
+  }
+
+  :deep(.cm-activeLine) {
+    background: transparent;
+  }
+
+  :deep(.cm-activeLineGutter) {
+    background: var(--el-fill-color-lighter);
+  }
+
+  :deep(.cm-foldPlaceholder) {
+    border: 1px solid var(--el-border-color);
+    background: var(--el-fill-color-light);
+    color: var(--el-text-color-regular);
   }
 
   :deep(.cm-focused) {

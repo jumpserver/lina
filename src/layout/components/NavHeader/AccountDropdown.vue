@@ -32,6 +32,8 @@
             {{ $t('Preferences') }}
           </el-dropdown-item>
 
+          <ThemeMode />
+
           <el-dropdown-item command="lock" divided>
             <svg-icon class="icon" icon-class="lock" />
             {{ $t('ScreenLock.LockNow') }}
@@ -52,9 +54,11 @@ import { logout } from '@/utils/request'
 import { lockWebSession } from '@/composables/useWebSessionLock'
 import { mapGetters } from 'vuex'
 import { getAssetUrl } from '@/utils/assets'
+import ThemeMode from './ThemeMode.vue'
 
 export default {
   name: 'AccountDropdown',
+  components: { ThemeMode },
   data() {
     return {
       avatarUrl: getAssetUrl('img/avatar.png'),
@@ -68,6 +72,11 @@ export default {
   methods: {
     handleClick(val) {
       switch (val) {
+        case 'theme:light':
+        case 'theme:dark':
+        case 'theme:auto':
+          this.$store.dispatch('settings/setThemeMode', val.slice('theme:'.length))
+          break
         case 'ProfileIndex':
           this.$router.push({ name: 'Profile' })
           break

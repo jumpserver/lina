@@ -4,6 +4,7 @@ import request from '@/utils/request'
 import { changeThemeColors } from '@/utils/theme/index'
 import {
   applyThemeMode,
+  DEFAULT_THEME_MODE,
   getStoredThemeMode,
   normalizeThemeMode,
   setStoredThemeMode,
@@ -152,7 +153,7 @@ const actions = {
     changeThemeColors(state.themeColors, resolved)
   },
   setThemeMode({ commit, state }, mode) {
-    const normalized = normalizeThemeMode(mode) || 'auto'
+    const normalized = normalizeThemeMode(mode) || DEFAULT_THEME_MODE
     setStoredThemeMode(normalized)
     const resolved = applyThemeMode(normalized)
     commit('SET_THEME_MODE', { mode: normalized, resolved })

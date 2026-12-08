@@ -11,33 +11,30 @@
       content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
       name="viewport"
     />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
     <script>
       ;(function () {
+        // Match DEFAULT_THEME_MODE in src/utils/theme/mode.js before first paint.
+        var stored = 'light'
         try {
           var key = 'theme'
-          var stored = localStorage.getItem(key)
-          if (stored !== 'light' && stored !== 'dark' && stored !== 'auto') {
-            // Existing browsers keep the light UI; a fresh session follows the system.
-            // Keep this list in sync with LEGACY_STORAGE_KEYS in src/utils/theme/mode.js.
-            var legacyKeys = ['themeColors', 'tableConfig', 'preView', 'dashboardDays']
-            var upgraded = legacyKeys.some(function (item) {
-              return localStorage.getItem(item) !== null
-            })
-            stored = upgraded ? 'light' : 'auto'
+          var saved = localStorage.getItem(key)
+          if (saved === 'light' || saved === 'dark' || saved === 'auto') {
+            stored = saved
+          } else {
             localStorage.setItem(key, stored)
           }
-          var systemDark =
-            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-          var dark = stored === 'dark' || (stored === 'auto' && systemDark)
-          var root = document.documentElement
-          root.classList.toggle('dark', dark)
-          root.dataset.theme = dark ? 'dark' : 'light'
-          root.style.colorScheme = dark ? 'dark' : 'light'
-          document
-            .querySelector('meta[name="color-scheme"]')
-            .setAttribute('content', stored === 'auto' ? 'light dark' : stored)
         } catch (e) {}
+        var systemDark =
+          window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        var dark = stored === 'dark' || (stored === 'auto' && systemDark)
+        var root = document.documentElement
+        root.classList.toggle('dark', dark)
+        root.dataset.theme = dark ? 'dark' : 'light'
+        root.style.colorScheme = dark ? 'dark' : 'light'
+        document
+          .querySelector('meta[name="color-scheme"]')
+          .setAttribute('content', stored === 'auto' ? 'light dark' : stored)
       })()
     </script>
     <title>JumpServer</title>

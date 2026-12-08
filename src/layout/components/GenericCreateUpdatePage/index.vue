@@ -1,5 +1,9 @@
 <template>
-  <Page :content-centered="false" v-bind="pageAttrs" :class="{ drawer: drawer }">
+  <Page
+    :content-centered="false"
+    v-bind="pageAttrs"
+    :class="['create-update-page', { drawer: drawer }]"
+  >
     <IBox>
       <slot name="form-header" />
       <GenericCreateUpdateForm v-bind="$attrs" ref="createUpdateForm" />
@@ -44,6 +48,11 @@ export default {
     padding-top: 3px;
     padding-bottom: 60px;
   }
+}
+
+:global(html.dark .create-update-page .ibox) {
+  --el-card-bg-color: var(--panel-background-color);
+  --el-fill-color-blank: var(--panel-background-color);
 }
 
 .drawer :deep(.page-heading) {

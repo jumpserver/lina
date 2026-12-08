@@ -602,7 +602,14 @@ export default {
       box-shadow: 0 2px 3px -2px rgb(0 0 0 / 8%);
     }
   }
+}
 
+:global(html.dark .tab-page .tab-page-wrapper.has-tab-navigation > .tab-page-submenu) {
+  border-bottom: 1px solid var(--panel-border-color, var(--el-border-color));
+  box-shadow: none;
+}
+
+.tab-page {
   .tab-page-submenu {
     display: flex;
     align-items: stretch;

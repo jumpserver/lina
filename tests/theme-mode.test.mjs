@@ -2,10 +2,12 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { register } from 'node:module'
 import test from 'node:test'
+import { runInNewContext } from 'node:vm'
 
 register('./theme-alias-hook.mjs', import.meta.url)
 
-const { LEGACY_STORAGE_KEYS, getStoredThemeMode } = await import('../src/utils/theme/mode.js')
+const { getStoredThemeMode, setStoredThemeMode, resolveThemeMode } =
+  await import('../src/utils/theme/mode.js')
 const { darkThemeConfig, resolveThemeColors } = await import('../src/utils/theme/palette.js')
 const { mix } = await import('../src/utils/theme/mix.js')
 const { changeThemeColors } = await import('../src/utils/theme/index.js')
@@ -79,12 +81,12 @@ function withDocument(run) {
   }
 }
 
-test('a brand-new browser follows the system preference and records it', () => {
+test('a brand-new browser defaults to light and records it', () => {
   const storage = createStorage()
   const mode = withStorage(storage, getStoredThemeMode)
 
-  assert.equal(mode, 'auto')
-  assert.equal(storage.data.get('theme'), 'auto')
+  assert.equal(mode, 'light')
+  assert.equal(storage.data.get('theme'), 'light')
 })
 
 test('an upgraded deployment keeps the light interface', () => {
@@ -93,13 +95,14 @@ test('an upgraded deployment keeps the light interface', () => {
   assert.equal(withStorage(storage, getStoredThemeMode), 'light')
 })
 
-test('a stored mode always wins over the upgrade heuristic', () => {
-  const storage = createStorage({ theme: 'dark', themeColors: '{}' })
-
-  assert.equal(withStorage(storage, getStoredThemeMode), 'dark')
+test('each saved mode is preserved', () => {
+  for (const mode of ['light', 'dark', 'auto']) {
+    const storage = createStorage({ theme: mode, themeColors: '{}' })
+    assert.equal(withStorage(storage, getStoredThemeMode), mode)
+  }
 })
 
-test('blocked storage falls back to auto instead of throwing', () => {
+test('blocked storage falls back to light instead of throwing', () => {
   const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
   Object.defineProperty(globalThis, 'localStorage', {
     configurable: true,
@@ -109,7 +112,8 @@ test('blocked storage falls back to auto instead of throwing', () => {
   })
 
   try {
-    assert.equal(getStoredThemeMode(), 'auto')
+    assert.equal(getStoredThemeMode(), 'light')
+    assert.doesNotThrow(() => setStoredThemeMode('dark'))
   } finally {
     if (descriptor) {
       Object.defineProperty(globalThis, 'localStorage', descriptor)
@@ -132,14 +136,61 @@ test('storage methods that throw are handled', () => {
     }
   }
 
-  assert.equal(withStorage(blocked, getStoredThemeMode), 'auto')
+  assert.equal(withStorage(blocked, getStoredThemeMode), 'light')
 })
 
-test('index.html applies the same upgrade heuristic as the store', async () => {
-  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8')
+test('invalid modes fall back to light', () => {
+  const storage = createStorage({ theme: 'invalid' })
+  assert.equal(withStorage(storage, getStoredThemeMode), 'light')
+  assert.equal(storage.data.get('theme'), 'light')
+  assert.equal(resolveThemeMode(undefined), 'light')
+  assert.equal(resolveThemeMode('invalid'), 'light')
+})
 
-  for (const key of LEGACY_STORAGE_KEYS) {
-    assert.ok(html.includes(`'${key}'`), `index.html should check the "${key}" storage key`)
+test('first paint matches the stored choice and defaults to light even on a dark system', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8')
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1]
+
+  for (const [stored, systemDark, expectedMode, expectedDark, blocked] of [
+    [undefined, true, 'light', false],
+    ['invalid', true, 'light', false],
+    ['light', true, 'light', false],
+    ['dark', false, 'dark', true],
+    ['auto', true, 'auto', true],
+    ['auto', false, 'auto', false],
+    [undefined, true, 'light', false, true]
+  ]) {
+    const storage = blocked
+      ? {
+          getItem() {
+            throw new Error('SecurityError')
+          }
+        }
+      : createStorage(stored ? { theme: stored } : {})
+    const root = {
+      dataset: {},
+      style: {},
+      classList: {
+        toggle: (_, dark) => {
+          root.dark = dark
+        }
+      }
+    }
+    const meta = {
+      setAttribute: (_, value) => {
+        meta.content = value
+      }
+    }
+    runInNewContext(script, {
+      localStorage: storage,
+      window: { matchMedia: () => ({ matches: systemDark }) },
+      document: { documentElement: root, querySelector: () => meta }
+    })
+    assert.equal(root.dark, expectedDark)
+    assert.equal(root.dataset.theme, expectedDark ? 'dark' : 'light')
+    assert.equal(root.style.colorScheme, expectedDark ? 'dark' : 'light')
+    assert.equal(meta.content, expectedMode === 'auto' ? 'light dark' : expectedMode)
+    assert.equal(withStorage(storage, getStoredThemeMode), expectedMode)
   }
 })
 

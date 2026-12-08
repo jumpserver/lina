@@ -69,8 +69,8 @@ export default {
 
 .hr-line-dashed {
   border-top: 1px dashed var(--color-border);
-  color: var(--panel-background-color);
-  background-color: var(--panel-background-color);
+  color: transparent;
+  background-color: transparent;
   height: 1px;
   margin: 6px 0 0;
 }

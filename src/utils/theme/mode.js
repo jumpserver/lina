@@ -1,23 +1,16 @@
 export const THEME_MODE_KEY = 'theme'
 export const THEME_MODES = ['light', 'dark', 'auto']
+export const DEFAULT_THEME_MODE = 'light'
 
 const DARK_QUERY = '(prefers-color-scheme: dark)'
-
-/**
- * Keys written by older Lina builds. Used to tell an upgraded deployment apart
- * from a brand-new browser, which should follow the system preference.
- * Keep in sync with the inline script in `index.html`.
- */
-export const LEGACY_STORAGE_KEYS = ['themeColors', 'tableConfig', 'preView', 'dashboardDays']
 
 export function normalizeThemeMode(mode) {
   return THEME_MODES.includes(mode) ? mode : null
 }
 
 /**
- * Existing deployments keep the light interface after upgrading; a brand-new
- * browser has no Lina storage yet and follows the system preference.
- * The inline script in index.html applies the same rule before first paint.
+ * Default to light unless the user has saved a valid mode. Keep the first-paint
+ * script in index.html aligned so a dark system does not cause a flash.
  */
 export function getStoredThemeMode() {
   // Every localStorage access can throw (blocked storage, restricted iframe),
@@ -28,21 +21,16 @@ export function getStoredThemeMode() {
       return stored
     }
 
-    const mode = hasLegacyStorage() ? 'light' : 'auto'
-    localStorage.setItem(THEME_MODE_KEY, mode)
-    return mode
+    localStorage.setItem(THEME_MODE_KEY, DEFAULT_THEME_MODE)
+    return DEFAULT_THEME_MODE
   } catch (e) {
-    return 'auto'
+    return DEFAULT_THEME_MODE
   }
-}
-
-function hasLegacyStorage() {
-  return LEGACY_STORAGE_KEYS.some((key) => localStorage.getItem(key) !== null)
 }
 
 export function setStoredThemeMode(mode) {
   const normalized = normalizeThemeMode(mode)
-  if (!normalized || typeof localStorage === 'undefined') {
+  if (!normalized) {
     return
   }
   try {
@@ -60,7 +48,7 @@ export function getSystemPrefersDark() {
 }
 
 export function resolveThemeMode(mode) {
-  const normalized = normalizeThemeMode(mode) || 'auto'
+  const normalized = normalizeThemeMode(mode) || DEFAULT_THEME_MODE
   if (normalized === 'auto') {
     return getSystemPrefersDark() ? 'dark' : 'light'
   }
@@ -71,7 +59,7 @@ export function resolveThemeMode(mode) {
  * Apply the mode to the document and return the resolved light/dark value.
  */
 export function applyThemeMode(mode) {
-  const normalized = normalizeThemeMode(mode) || 'auto'
+  const normalized = normalizeThemeMode(mode) || DEFAULT_THEME_MODE
   const resolved = resolveThemeMode(normalized)
 
   if (typeof document !== 'undefined') {
@@ -109,7 +97,7 @@ export function watchStoredThemeMode(handler) {
     if (event.key !== THEME_MODE_KEY) {
       return
     }
-    handler(normalizeThemeMode(event.newValue))
+    handler(normalizeThemeMode(event.newValue) || DEFAULT_THEME_MODE)
   }
   window.addEventListener('storage', listener)
   return () => window.removeEventListener('storage', listener)
