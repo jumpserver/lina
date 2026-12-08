@@ -5354,5 +5354,10 @@
     "Printers": "打印机重定向",
     "PrintersHelp": "允许在远程桌面中使用本地打印机",
     "ClientOptionsHelp": "选择启动本地 RDP 客户端或下载 RDP 文件时默认启用的功能"
+  },
+  "PasswordPeers": {
+    "ScanMatches": "本次检测中密码相同的其他账号",
+    "Rescan": "重新检测后可查看",
+    "NoneVisible": "暂无可查看的其他账号"
   }
 }

@@ -5361,5 +5361,10 @@
   "TicketSSHTerminal": "SSH ターミナル",
   "TicketRDPDesktop": "RDP リモートデスクトップ",
   "TicketAllProtocols": "すべてのプロトコル",
-  "TicketSelectConnectionMethod": "選択した資産の接続方法を選んでください。"
+  "TicketSelectConnectionMethod": "選択した資産の接続方法を選んでください。",
+  "PasswordPeers": {
+    "ScanMatches": "検査時に同じパスワードを使用していた他のアカウント",
+    "Rescan": "再検査すると確認できます。",
+    "NoneVisible": "表示できる他のアカウントはありません。"
+  }
 }

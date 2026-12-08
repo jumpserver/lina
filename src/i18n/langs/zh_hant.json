@@ -5359,5 +5359,10 @@
   "TicketSSHTerminal": "SSH 終端機",
   "TicketRDPDesktop": "RDP 遠端桌面",
   "TicketAllProtocols": "所有協議",
-  "TicketSelectConnectionMethod": "請選擇本次申請的連接方式。"
+  "TicketSelectConnectionMethod": "請選擇本次申請的連接方式。",
+  "PasswordPeers": {
+    "ScanMatches": "本次檢測中密碼相同的其他帳號",
+    "Rescan": "重新檢測後即可查看",
+    "NoneVisible": "暫無可查看的其他帳號"
+  }
 }

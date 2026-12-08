@@ -7,6 +7,12 @@
       :table-config="tableConfig"
       :tree-setting="treeSetting"
     />
+    <RepeatedAccountsDrawer
+      v-if="repeatedRisk"
+      :key="repeatedRisk.id"
+      :risk="repeatedRisk"
+      @close="repeatedRisk = null"
+    />
     <BatchResolveDialog
       v-bind="batchResolveDialog"
       v-if="batchResolveDialog.visible"
@@ -21,14 +27,17 @@
 </template>
 
 <script lang="jsx">
+import { ArrowRight } from '@element-plus/icons-vue'
 import AssetTreeTable from '@/components/Apps/AssetTreeTable/index.vue'
 import RiskHandleFormatter from './RiskHandlerFormatter/index.vue'
 import BatchResolveDialog from '@/views/accounts/RiskDetect/RiskHandlerFormatter/BatchResolveDialog.vue'
 import RiskScanDialog from './RiskScanDialog.vue'
+import RepeatedAccountsDrawer from './RepeatedAccountsDrawer.vue'
 import { DetailFormatter } from '@/components/Table/TableFormatters'
 import { createNodeAssetTreeDataSource } from '@/components/Tree/NodeAssetTree/dataSource'
 export default {
   components: {
+    RepeatedAccountsDrawer,
     RiskScanDialog,
     BatchResolveDialog,
     AssetTreeTable
@@ -38,6 +47,7 @@ export default {
     return {
       gatherAccounts: [],
       scanVisible: false,
+      repeatedRisk: null,
       detectDialog: {
         visible: false,
         asset: ''
@@ -131,6 +141,25 @@ export default {
           },
           risk: {
             formatter: (row) => {
+              if (row.risk.value === 'repeated_password') {
+                return (
+                  <el-button
+                    class="repeated-risk-link"
+                    type="danger"
+                    size="small"
+                    plain
+                    aria-haspopup="dialog"
+                    onClick={() => {
+                      vm.repeatedRisk = row
+                    }}
+                  >
+                    {row.risk.label}
+                    <el-icon aria-hidden="true">
+                      <ArrowRight />
+                    </el-icon>
+                  </el-button>
+                )
+              }
               return (
                 <el-tag size="small" type="danger" effect="plain">
                   {row.risk.label}
@@ -227,3 +256,13 @@ export default {
   }
 }
 </script>
+
+<style scoped>
+:deep(.repeated-risk-link) {
+  height: 24px;
+  padding-inline: 8px;
+}
+:deep(.repeated-risk-link .el-icon) {
+  margin-inline-start: 4px;
+}
+</style>

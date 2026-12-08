@@ -5357,5 +5357,10 @@
   "TicketSSHTerminal": "Thiết bị đầu cuối SSH",
   "TicketRDPDesktop": "Máy tính từ xa RDP",
   "TicketAllProtocols": "Tất cả giao thức",
-  "TicketSelectConnectionMethod": "Chọn phương thức kết nối cho các tài sản đã chọn."
+  "TicketSelectConnectionMethod": "Chọn phương thức kết nối cho các tài sản đã chọn.",
+  "PasswordPeers": {
+    "ScanMatches": "Các tài khoản khác có cùng mật khẩu tại thời điểm kiểm tra",
+    "Rescan": "Chạy lại kiểm tra để xem các tài khoản.",
+    "NoneVisible": "Không có tài khoản nào khác mà bạn có thể xem."
+  }
 }
