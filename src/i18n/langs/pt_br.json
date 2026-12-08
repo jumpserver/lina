@@ -954,7 +954,7 @@
   "DeviceUpdate": "Atualizar Ativos - Equipamento de Rede",
   "Digit": "Números",
   "DingTalk": "DingTalk",
-  "DingTalkOAuth": "Autenticação DingDing",
+  "DingTalkOAuth": "Autenticação com DingTalk",
   "DingTalkTest": "Teste",
   "Directories": "Serviços de Diretório",
   "DirectoryServiceHelpMessage": "O serviço de Diretório (Directory Service) é uma ferramenta destinada ao armazenamento, gerenciamento e consulta centralizada das informações de recursos da rede. As implementações mais comuns incluem LDAP e Active Directory. Outros ativos que estão associados ao serviço de diretório herdarão as contas desse serviço.",
@@ -2096,7 +2096,7 @@
   "TestPortErrorMsg": "Erro de porta, por favor, insira novamente",
   "TestSelected": "Testar seleção",
   "TestSuccessMsg": "Teste bem-sucedido",
-  "ThirdPartyMfaHelpText": "As opções de login de terceiros incluem: OpenID, CAS, SAML2, OAuth2, WeChat Empresarial, Feishu, Lark, Slack e DingTalk.",
+  "ThirdPartyMfaHelpText": "As opções de login de terceiros incluem: OpenID Connect, CAS, SAML 2.0, OAuth 2.0, WeChat Empresarial, Feishu, Lark, Slack e DingTalk.",
   "ThisFieldIsRequired": "Este campo é obrigatório",
   "Thursday": "Quinta-feira",
   "Ticket": "Ordem de serviço",
@@ -3147,7 +3147,19 @@
     "IdleHelp": "Bloqueia após o tempo de inatividade. Trocar de conta não reinicia a inatividade da conta anterior. Digite a senha de bloqueio para desbloquear. Aplicativos externos não são protegidos.",
     "WebIdleHelp": "Bloqueia o console e o terminal Web após o tempo de inatividade definido. Digite a senha de bloqueio para desbloquear. Com o bloqueio por inatividade ativado, fechar todas as páginas também bloqueia esta sessão após 10 segundos. A saída ao fechar as páginas tem prioridade. Atualizar ou reabrir em até 10 segundos cancela a ação.",
     "LifetimeHelp": "Contado desde o login. Ao expirar, entre novamente; a atividade não prolonga o prazo.",
-    "AdminClientHelp": "O administrador define padrões e limites. O usuário pode adotar opções mais restritas; caso contrário, segue o administrador."
+    "AdminClientHelp": "O administrador define padrões e limites. O usuário pode adotar opções mais restritas; caso contrário, segue o administrador.",
+    "RestoreCard": "Restaurar as configurações padrão de {name}",
+    "TimeLimit": "Informe um valor entre 1 e {minutes} minutos. Deixe o campo em branco para usar o valor definido pelo administrador.",
+    "NoTimeLimit": "Informe 0 para não limitar a duração. Deixe o campo em branco para usar o valor definido pelo administrador.",
+    "NoLockLimit": "Informe 0 para desativar o bloqueio automático. Deixe o campo em branco para usar o valor definido pelo administrador.",
+    "LockSummary": "Use a mesma senha para desbloquear o cliente, o console e o terminal web.",
+    "LockDetails": "Pode ser necessário confirmar sua identidade ao definir, alterar ou remover essa senha. A alteração mantém sua sessão ativa e a nova senha também se aplica às sessões já bloqueadas.",
+    "FileSummary": "Proteja os arquivos exportados e os anexos de e-mail, como backups de contas e relatórios de alteração de senhas.",
+    "SetPassword": "Definir senha",
+    "ChangePassword": "Alterar senha",
+    "ClearFilePassword": "Remover senha de criptografia de arquivos",
+    "ClearFileConfirm": "Você precisará definir uma nova senha para voltar a exportar arquivos criptografados ou receber anexos de e-mail criptografados. Guarde a senha anterior para abrir os arquivos criptografados com ela.",
+    "FilePasswordCleared": "Senha de criptografia de arquivos removida"
   },
   "MCPClientID": "ID do cliente",
   "AgentMCP": "Agente / MCP",
@@ -3163,7 +3175,9 @@
     "PasswordHint": "Digite sua senha de login para continuar",
     "MFAHint": "Conclua a verificação MFA para continuar",
     "ReloginHint": "Entre novamente para confirmar sua identidade. Ao continuar, esta sessão será encerrada, incluindo outras páginas que a utilizam. Alterações não salvas serão perdidas. Após entrar novamente, volte a esta página e repita a operação.",
-    "GoToLogin": "Ir para o login"
+    "GoToLogin": "Ir para o login",
+    "Method": "Método de verificação",
+    "Code": "Código de verificação"
   },
   "OnlineSessionPolicy": {
     "Title": "Informações de validade",
@@ -4344,9 +4358,9 @@
   "SecurityPasswordLayout": {
     "ImportRemaining": "Restam {count} entradas. Selecione Continuar para importá-las.",
     "Lifetime": "Validade das senhas",
-    "LifetimeHelp": "Defina a validade e impeça a reutilização de senhas recentes",
+    "LifetimeHelp": "Defina separadamente a validade das senhas de administradores e usuários comuns",
     "Rules": "Regras de senha",
-    "RulesHelp": "Valida a força da senha ao criar, alterar ou redefinir a senha de login de um usuário local do JumpServer e ao definir uma senha pessoal de bloqueio de tela; não se aplica a senhas de contas de ativos, de autenticação externa como LDAP ou de criptografia de arquivos",
+    "RulesHelp": "Essas regras se aplicam à criação, alteração ou redefinição de senhas de login de usuários locais. Não se aplicam a senhas de bloqueio de tela, de criptografia de arquivos ou de contas de ativos, nem às gerenciadas por serviços externos como o LDAP.",
     "WeakPasswords": "Senhas fracas",
     "WeakPasswordsHelp": "Verifica senhas fracas no login por senha de usuários locais e ao definir uma nova senha por um link de redefinição; uma correspondência exata com a lista exige outra senha. Não se aplica a senhas de contas de ativos, de autenticação externa, de bloqueio de tela ou de criptografia de arquivos",
     "TokenCleanup": "Limpeza de tokens expirados",
@@ -4391,7 +4405,7 @@
     "TokenRetentionSummary": "Defina por quantos dias os registros são mantidos após a expiração dos tokens de conexão a ativos e de senhas temporárias de usuários",
     "AdminExpirationSummary": "Defina a validade das senhas de administradores em dias",
     "UserExpirationSummary": "Defina a validade das senhas de usuários em dias",
-    "RulesSummary": "Defina os requisitos de segurança das senhas de usuários locais e de bloqueio de tela",
+    "RulesSummary": "Defina os requisitos de segurança das senhas de login e limite a reutilização dessas senhas",
     "WeakPasswordsSummary": "Gerencie a lista de senhas fracas verificada para usuários locais"
   },
   "SecuritySessionLayout": {
@@ -5315,5 +5329,24 @@
   "ChangeSecretMatchSummary": "Foram encontradas {accounts} contas candidatas em {assets} ativos. A elegibilidade é verificada novamente durante a execução.",
   "ChangeSecretMatchStar": "Um * isolado não é válido. Use .* para corresponder a todos os nomes de usuário.",
   "ChangeSecretMatchLimited": "O servidor retornou apenas as primeiras {count} contas. Reinicie o backend atualizado para pré-visualizar todas as correspondências.",
-  "PushMatchExisting": "Regras de regex e de exclusão enviam apenas contas existentes. Elas não criam contas ausentes."
+  "PushMatchExisting": "Regras de regex e de exclusão enviam apenas contas existentes. Elas não criam contas ausentes.",
+  "ProfileLoginPassword": {
+    "Title": "Alterar senha de login",
+    "Requirements": "Use pelo menos {length} caracteres e inclua {types}.",
+    "Uppercase": "uma letra maiúscula",
+    "Lowercase": "uma letra minúscula",
+    "Digit": "um número",
+    "Special": "um caractere especial"
+  },
+  "ProfilePreferences": {
+    "GeneralHelp": "Escolha o idioma da interface e o que fazer ao enviar arquivos com o mesmo nome",
+    "Graphics": "Sessões gráficas",
+    "GraphicsHelp": "Escolha como abrir os aplicativos remotos e configure a exibição, o teclado e os dispositivos da área de trabalho remota",
+    "LanguageHelp": "A página será recarregada quando você mudar o idioma.",
+    "WindowsKeys": "Atalhos de teclado do Windows",
+    "WindowsKeysHelp": "Escolha em qual computador os atalhos como Alt+Tab serão executados",
+    "Printers": "Redirecionamento de impressoras",
+    "PrintersHelp": "Use suas impressoras locais na área de trabalho remota",
+    "ClientOptionsHelp": "Escolha os recursos ativados por padrão ao iniciar o cliente RDP local ou baixar um arquivo RDP"
+  }
 }

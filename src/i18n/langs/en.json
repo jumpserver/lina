@@ -2206,7 +2206,7 @@
   "TestPortErrorMsg": "Port error, please re-enter",
   "TestSelected": "Verify selected",
   "TestSuccessMsg": "Test succeeded",
-  "ThirdPartyMfaHelpText": "Third-party login methods include: OpenID, CAS, SAML2, OAuth2, WeCom, Lark, Slack, DingTalk",
+  "ThirdPartyMfaHelpText": "Third-party sign-in methods include OpenID Connect, CAS, SAML 2.0, OAuth 2.0, WeCom, Feishu, Lark, Slack, and DingTalk",
   "ThisFieldIsRequired": "This field is required",
   "Thursday": "Thu",
   "Ticket": "Ticket",
