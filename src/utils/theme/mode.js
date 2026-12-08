@@ -3,6 +3,13 @@ export const THEME_MODES = ['light', 'dark', 'auto']
 
 const DARK_QUERY = '(prefers-color-scheme: dark)'
 
+/**
+ * Keys written by older Lina builds. Used to tell an upgraded deployment apart
+ * from a brand-new browser, which should follow the system preference.
+ * Keep in sync with the inline script in `index.html`.
+ */
+export const LEGACY_STORAGE_KEYS = ['themeColors', 'tableConfig', 'preView', 'dashboardDays']
+
 export function normalizeThemeMode(mode) {
   return THEME_MODES.includes(mode) ? mode : null
 }
@@ -13,22 +20,24 @@ export function normalizeThemeMode(mode) {
  * The inline script in index.html applies the same rule before first paint.
  */
 export function getStoredThemeMode() {
-  if (typeof localStorage === 'undefined') {
+  // Every localStorage access can throw (blocked storage, restricted iframe),
+  // so the whole read/write stays inside one guard.
+  try {
+    const stored = normalizeThemeMode(localStorage.getItem(THEME_MODE_KEY))
+    if (stored) {
+      return stored
+    }
+
+    const mode = hasLegacyStorage() ? 'light' : 'auto'
+    localStorage.setItem(THEME_MODE_KEY, mode)
+    return mode
+  } catch (e) {
     return 'auto'
   }
+}
 
-  const stored = normalizeThemeMode(localStorage.getItem(THEME_MODE_KEY))
-  if (stored) {
-    return stored
-  }
-
-  const mode = localStorage.length > 0 ? 'light' : 'auto'
-  try {
-    localStorage.setItem(THEME_MODE_KEY, mode)
-  } catch (e) {
-    // Storage can be blocked; the current session still follows the mode.
-  }
-  return mode
+function hasLegacyStorage() {
+  return LEGACY_STORAGE_KEYS.some((key) => localStorage.getItem(key) !== null)
 }
 
 export function setStoredThemeMode(mode) {

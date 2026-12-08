@@ -19,7 +19,12 @@
           var stored = localStorage.getItem(key)
           if (stored !== 'light' && stored !== 'dark' && stored !== 'auto') {
             // Existing browsers keep the light UI; a fresh session follows the system.
-            stored = localStorage.length > 0 ? 'light' : 'auto'
+            // Keep this list in sync with LEGACY_STORAGE_KEYS in src/utils/theme/mode.js.
+            var legacyKeys = ['themeColors', 'tableConfig', 'preView', 'dashboardDays']
+            var upgraded = legacyKeys.some(function (item) {
+              return localStorage.getItem(item) !== null
+            })
+            stored = upgraded ? 'light' : 'auto'
             localStorage.setItem(key, stored)
           }
           var systemDark =

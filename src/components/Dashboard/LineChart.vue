@@ -5,7 +5,8 @@
 </template>
 
 <script>
-import { colorToRgba, getCssVar } from '@/utils/theme/color'
+import { colorToRgba } from '@/utils/theme/color'
+import { resolveThemeColors } from '@/utils/theme/palette'
 import Echart from '@/components/Dashboard/Echart.vue'
 import { mapGetters } from 'vuex'
 
@@ -50,13 +51,16 @@ export default {
   },
   computed: {
     ...mapGetters(['resolvedTheme']),
+    chartColors() {
+      // 轴、图例和提示框颜色跟随模式与部署主题，切换后 options 需要重新计算。
+      return resolveThemeColors(this.$store.state.settings.themeColors || {}, this.resolvedTheme)
+    },
     options() {
-      // Depend on the mode so switching themes rebuilds axis and tooltip colours.
-      this.resolvedTheme
-      const primary = getCssVar('--color-primary')
-      const secondary = getCssVar('--color-warning')
-      const textSecondary = getCssVar('--color-text-secondary')
-      const border = getCssVar('--color-border')
+      const colors = this.chartColors
+      const primary = colors['--color-primary']
+      const secondary = colors['--color-warning']
+      const textSecondary = colors['--color-text-secondary']
+      const border = colors['--color-border']
       return {
         title: {
           show: false
@@ -66,7 +70,7 @@ export default {
           axisPointer: {
             type: 'cross',
             label: {
-              backgroundColor: getCssVar('--color-icon-primary')
+              backgroundColor: colors['--color-icon-primary']
             }
           },
           appendToBody: true

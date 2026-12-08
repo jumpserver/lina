@@ -36,6 +36,7 @@ export const getReportChartTheme = () => {
     textPrimary: colors['--color-text-primary'],
     textSecondary: colors['--color-text-secondary'],
     border: colors['--color-border'],
+    panel: colors['--panel-background-color'],
     palette: [
       primary,
       colors['--color-success'],
@@ -48,7 +49,7 @@ export const getReportChartTheme = () => {
 }
 
 export const getDistributionOptions = (data, totalLabel) => {
-  const { palette, textPrimary, textSecondary } = getReportChartTheme()
+  const { palette, panel, textPrimary, textSecondary } = getReportChartTheme()
   const total = data.reduce((sum, item) => sum + Number(item.value || 0), 0)
   return {
     color: palette,
@@ -94,7 +95,8 @@ export const getDistributionOptions = (data, totalLabel) => {
         radius: ['54%', '72%'],
         avoidLabelOverlap: false,
         itemStyle: {
-          borderColor: '#fff',
+          // 扇区分隔线跟随卡片底色，深色主题下不能再用白色。
+          borderColor: panel,
           borderWidth: 2
         },
         label: {

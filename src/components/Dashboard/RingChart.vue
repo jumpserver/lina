@@ -10,7 +10,8 @@ import 'echarts/lib/component/legend'
 
 import Decimal from 'decimal.js'
 import Echart from '@/components/Dashboard/Echart.vue'
-import { colorToRgba, getCssVar } from '@/utils/theme/color'
+import { colorToRgba } from '@/utils/theme/color'
+import { resolveThemeColors } from '@/utils/theme/palette'
 import { mapGetters } from 'vuex'
 
 export default {
@@ -23,12 +24,15 @@ export default {
   },
   computed: {
     ...mapGetters(['resolvedTheme']),
+    chartColors() {
+      // 颜色跟随模式与部署主题，切换后 options 需要重新计算。
+      return resolveThemeColors(this.$store.state.settings.themeColors || {}, this.resolvedTheme)
+    },
     options() {
-      // Depend on the mode so switching themes rebuilds the chart palette.
-      this.resolvedTheme
-      const primary = getCssVar('--color-primary')
-      const textPrimary = getCssVar('--color-text-primary')
-      const textSecondary = getCssVar('--color-text-secondary')
+      const themeColors = this.chartColors
+      const primary = themeColors['--color-primary']
+      const textPrimary = themeColors['--color-text-primary']
+      const textSecondary = themeColors['--color-text-secondary']
       const { total = 0, active = 0, title, color, colors } = this.config
       const activeDecimal = new Decimal(active)
       const totalDecimal = new Decimal(total)

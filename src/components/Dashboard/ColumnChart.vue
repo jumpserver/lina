@@ -7,7 +7,8 @@
 <script>
 // eslint-disable-next-line no-unused-vars
 import * as echarts from 'echarts'
-import { getCssVar, mix } from '@/utils/theme/color'
+import { mix } from '@/utils/theme/color'
+import { resolveThemeColors } from '@/utils/theme/palette'
 import Echart from '@/components/Dashboard/Echart.vue'
 import { mapGetters } from 'vuex'
 
@@ -32,12 +33,17 @@ export default {
   },
   computed: {
     ...mapGetters(['resolvedTheme']),
+    chartColors() {
+      // 直接解析 store 里的主题色，随模式与部署主题一起更新，不依赖 DOM 现值。
+      return resolveThemeColors(this.$store.state.settings.themeColors || {}, this.resolvedTheme)
+    },
     mixColors() {
-      this.resolvedTheme
-      const primary = getCssVar('--color-primary')
+      const primary = this.chartColors['--color-primary']
       const colorValue = primary.replace(/#/g, '')
-      const TwoLevelColor = mix(colorValue, 'ffffff', 48)
-      const ThreeLevelColor = mix(colorValue, 'ffffff', 6)
+      // 深色卡片下必须向黑色混色，否则柱条底部会泛白。
+      const mixBase = this.resolvedTheme === 'dark' ? '000000' : 'ffffff'
+      const TwoLevelColor = mix(colorValue, mixBase, 48)
+      const ThreeLevelColor = mix(colorValue, mixBase, 6)
       return {
         primary,
         TwoLevelColor,
@@ -46,8 +52,8 @@ export default {
     },
     options() {
       const { primary, TwoLevelColor, ThreeLevelColor } = this.mixColors
-      const textSecondary = getCssVar('--color-text-secondary')
-      const border = getCssVar('--color-border')
+      const textSecondary = this.chartColors['--color-text-secondary']
+      const border = this.chartColors['--color-border']
       return {
         grid: {
           left: '2%',

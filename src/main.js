@@ -12,8 +12,6 @@ import '@/styles/element-plus-vars.scss'
 // 导入默认主题配置（包含 :root CSS 变量定义）
 import '@/styles/default-theme.scss'
 import '@/styles/index.scss' // global css
-// 导入默认主题配置并初始化
-import { applyThemeMode, getStoredThemeMode } from '@/utils/theme/mode'
 import App from './App.vue'
 import store from './store'
 import router from './router'
@@ -126,8 +124,7 @@ async function initApp() {
   // v-html 在模板编译阶段统一转换为 window.$xss.process(...)
   window.$xss = xss
 
-  // 初始化明暗模式并注入当前模式的主题变量
-  applyThemeMode(getStoredThemeMode())
+  // 初始化明暗模式并注入当前模式的主题变量（initThemeMode 内部已立即应用模式）
   await store.dispatch('settings/initThemeMode')
 
   app.mount('#app')

@@ -1,7 +1,6 @@
 import color from 'css-color-function'
 import formula from './formula.json'
 import defaultThemeConfig from '@/styles/default-theme'
-import { darkThemeConfig, resolveThemeColors } from './palette'
 import { mix } from './mix'
 
 export { mix }
@@ -91,12 +90,7 @@ export function colorToRgba(inputColor, alpha) {
   return fallback
 }
 
-export function setRootColors(mode = 'light') {
-  // Initialize Element Plus shades too, including button keyboard-focus outlines.
-  changeMenuColor(mode === 'dark' ? darkThemeConfig : defaultThemeConfig, mode)
-}
-
-function syncElementPlusColorVars(elementStyle, colorName, currentColor, isDark = false) {
+function syncElementPlusColorVars(setVar, colorName, currentColor, isDark = false) {
   const white = 'ffffff'
   const black = '000000'
   // Element Plus dark theme mixes light-* towards black and dark-* towards white.
@@ -104,38 +98,32 @@ function syncElementPlusColorVars(elementStyle, colorName, currentColor, isDark 
   const darkBase = isDark ? white : black
   const elColorKey = `--el-color-${colorName}`
 
-  elementStyle.setProperty(elColorKey, currentColor)
-  elementStyle.setProperty(
-    `${elColorKey}-light-3`,
-    mix(lightBase, currentColor.replace(/#/g, ''), 30)
-  )
-  elementStyle.setProperty(
-    `${elColorKey}-light-5`,
-    mix(lightBase, currentColor.replace(/#/g, ''), 50)
-  )
-  elementStyle.setProperty(
-    `${elColorKey}-light-7`,
-    mix(lightBase, currentColor.replace(/#/g, ''), 70)
-  )
-  elementStyle.setProperty(
-    `${elColorKey}-light-8`,
-    mix(lightBase, currentColor.replace(/#/g, ''), 80)
-  )
-  elementStyle.setProperty(
-    `${elColorKey}-light-9`,
-    mix(lightBase, currentColor.replace(/#/g, ''), 90)
-  )
-  elementStyle.setProperty(
-    `${elColorKey}-dark-2`,
-    mix(darkBase, currentColor.replace(/#/g, ''), 20)
-  )
+  setVar(elColorKey, currentColor)
+  setVar(`${elColorKey}-light-3`, mix(lightBase, currentColor.replace(/#/g, ''), 30))
+  setVar(`${elColorKey}-light-5`, mix(lightBase, currentColor.replace(/#/g, ''), 50))
+  setVar(`${elColorKey}-light-7`, mix(lightBase, currentColor.replace(/#/g, ''), 70))
+  setVar(`${elColorKey}-light-8`, mix(lightBase, currentColor.replace(/#/g, ''), 80))
+  setVar(`${elColorKey}-light-9`, mix(lightBase, currentColor.replace(/#/g, ''), 90))
+  setVar(`${elColorKey}-dark-2`, mix(darkBase, currentColor.replace(/#/g, ''), 20))
 }
 
-export function changeMenuColor(themeColors, mode = 'light') {
+// 写入 <html> inline style 的变量会跨主题一直生效。从带扩展菜单变量的浅色主题切到
+// 深色时，新色表不再包含这些 key，需要显式移除，否则浅色菜单状态会盖住暗色样式。
+let appliedMenuVarKeys = new Set()
+
+/**
+ * Apply an already resolved colour palette (see `resolveThemeColors`) to the
+ * document root. Callers must resolve once: resolving again would darken the
+ * dark banner a second time.
+ */
+export function changeMenuColor(resolvedColors, mode = 'light') {
   const elementStyle = document.documentElement.style
   const isDark = mode === 'dark'
-  const colors = {
-    ...resolveThemeColors(themeColors, mode)
+  const colors = { ...resolvedColors }
+  const nextKeys = new Set()
+  const setVar = (key, value) => {
+    elementStyle.setProperty(key, value)
+    nextKeys.add(key)
   }
 
   const white = 'ffffff'
@@ -159,29 +147,36 @@ export function changeMenuColor(themeColors, mode = 'light') {
   const colorsGenMore = ['--color-primary']
   for (const key in colors) {
     const currentColor = colors[key]
-    elementStyle.setProperty(key, currentColor)
+    setVar(key, currentColor)
 
     if (/^--color-(primary|success|info|warning|danger)$/.test(key)) {
       const colorName = key.replace('--color-', '')
-      syncElementPlusColorVars(elementStyle, colorName, currentColor, isDark)
+      syncElementPlusColorVars(setVar, colorName, currentColor, isDark)
     }
 
     if (colorsGenMore.includes(key)) {
       for (const [i, light] of lights.entries()) {
         const color = mix(isDark ? black : white, currentColor.replace(/#/g, ''), light)
-        elementStyle.setProperty(key + '-light' + '-' + i, color)
+        setVar(key + '-light' + '-' + i, color)
       }
       for (const [i, dark] of darken.entries()) {
         const color = mix(isDark ? white : black, currentColor.replace(/#/g, ''), dark)
-        elementStyle.setProperty(key + '-dark' + '-' + i, color)
+        setVar(key + '-dark' + '-' + i, color)
       }
     }
 
     if (key.includes('--color')) {
       const lightColor = mix(isDark ? black : white, currentColor.replace(/#/g, ''), 70)
       const darkColor = mix(isDark ? white : black, currentColor.replace(/#/g, ''), 70)
-      elementStyle.setProperty(key + '-light', lightColor)
-      elementStyle.setProperty(key + '-dark', darkColor)
+      setVar(key + '-light', lightColor)
+      setVar(key + '-dark', darkColor)
     }
   }
+
+  for (const key of appliedMenuVarKeys) {
+    if (!nextKeys.has(key)) {
+      elementStyle.removeProperty(key)
+    }
+  }
+  appliedMenuVarKeys = nextKeys
 }

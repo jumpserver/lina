@@ -1,8 +1,7 @@
 import defaultSettings from '@/settings'
 import { getPublicSettings } from '@/api/settings'
 import request from '@/utils/request'
-import { changeMenuColor } from '@/utils/theme/color'
-import { changeElementColor, changeThemeColors } from '@/utils/theme/index'
+import { changeThemeColors } from '@/utils/theme/index'
 import {
   applyThemeMode,
   getStoredThemeMode,
@@ -16,6 +15,17 @@ const { fixedHeader, sidebarLogo, tagsView } = defaultSettings
 
 let themeWatchersReady = false
 
+// localStorage can throw when storage is blocked, which would abort the whole
+// store module and leave the app unable to mount.
+function readStoredThemeColors() {
+  try {
+    const stored = localStorage.getItem('themeColors')
+    return stored ? JSON.parse(stored) || {} : {}
+  } catch (e) {
+    return {}
+  }
+}
+
 const state = {
   fixedHeader,
   sidebarLogo,
@@ -23,7 +33,7 @@ const state = {
   publicSettings: {},
   hasValidLicense: false,
   authMethods: {},
-  themeColors: JSON.parse(localStorage.getItem('themeColors')) || {},
+  themeColors: readStoredThemeColors(),
   themeMode: getStoredThemeMode(),
   resolvedTheme: 'light',
   vendor: ''
@@ -54,7 +64,11 @@ const mutations = {
   },
   setTheme(state, data) {
     state.themeColors = data
-    localStorage.setItem('themeColors', JSON.stringify(data))
+    try {
+      localStorage.setItem('themeColors', JSON.stringify(data))
+    } catch (e) {
+      // Storage can be blocked; the in-memory theme still applies.
+    }
   },
   SET_VENDOR: (state, value) => {
     state.vendor = value
@@ -108,9 +122,9 @@ const actions = {
     })
   },
   changeThemeStyle({ commit, state }, themeColors) {
-    const mode = state.resolvedTheme
-    changeMenuColor(themeColors, mode)
-    changeElementColor(themeColors, mode)
+    // 预览和重置都会传不完整的色表，必须走 resolveThemeColors 才能拿到
+    // 与当前模式匹配的完整取值（深色下尤其不能回退到浅色默认值）。
+    changeThemeColors(themeColors, state.resolvedTheme)
     commit('setTheme', themeColors)
   },
   initThemeMode({ dispatch, state }) {

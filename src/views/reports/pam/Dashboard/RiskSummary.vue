@@ -252,11 +252,12 @@ export default {
     getPrimaryPalette(length, primaryColor = this.getPrimaryColor()) {
       const baseHex = primaryColor.replace('#', '')
       const toneSteps = [-16, -10, -4, 0, 8, 16, 24]
-      const lightBase = this.resolvedTheme === 'dark' ? '000000' : 'ffffff'
 
       return Array.from({ length }, (_, index) => {
         const tone = toneSteps[index % toneSteps.length]
-        return tone < 0 ? mix('000000', baseHex, Math.abs(tone)) : mix(lightBase, baseHex, tone)
+        // 负阶梯向黑、正阶梯向白，两种模式下都保持同一套明暗对比，
+        // 否则深色模式里正负阶梯会双双压向黑色、色阶重复。
+        return tone < 0 ? mix('000000', baseHex, Math.abs(tone)) : mix('ffffff', baseHex, tone)
       })
     },
     async getResourcesCount() {
