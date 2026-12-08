@@ -64,7 +64,7 @@
           {{ $t('Reset') }}
         </el-button>
 
-        <el-button
+        <FormActionButton
           v-bind="button"
           v-for="button in moreButtons"
           v-show="!iHidden(button)"
@@ -74,7 +74,7 @@
           @click="handleClick(button)"
         >
           {{ button.title }}
-        </el-button>
+        </FormActionButton>
       </div>
     </ElFormRender>
   </div>
@@ -84,6 +84,7 @@
 import { randomString } from '@/utils/common/index'
 import { markRaw, toRaw } from 'vue'
 import ElFormRender from './components/el-form-renderer'
+import FormActionButton from './components/FormActionButton.vue'
 import { runWithoutUniqueCheck } from './rules'
 
 const scrollToError = (
@@ -109,6 +110,7 @@ const scrollToError = (
 
 export default {
   components: {
+    FormActionButton,
     ElFormRender: markRaw(ElFormRender)
   },
   inheritAttrs: true,

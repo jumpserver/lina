@@ -1,9 +1,9 @@
 <template>
   <div class="settings-certificate-input">
     <div class="settings-certificate-input__editor">
-      <header class="settings-certificate-input__header">
+      <header class="settings-certificate-input__header" :class="{ 'is-collapsed': !showDetails }">
         <div
-          v-if="editing"
+          v-if="editing && !privateKey"
           class="settings-certificate-input__modes"
           :class="{ 'is-unavailable': isDisabled }"
           role="group"
@@ -24,30 +24,47 @@
             >{{ $t('SettingsCertificate.Paste') }}</el-button
           >
         </div>
-        <span v-else class="settings-certificate-input__title">{{ savedTitle }}</span>
-        <div
-          v-if="headerStatus || !editing || savedSummary"
-          class="settings-certificate-input__header-end"
+        <span
+          v-else-if="editing || savedSummary?.configuredOnly"
+          class="settings-certificate-input__title"
+          >{{ savedTitle }}</span
         >
+        <button
+          v-else
+          type="button"
+          class="settings-certificate-input__title settings-certificate-input__toggle"
+          :aria-expanded="expanded"
+          :aria-controls="detailsId"
+          @click="expanded = !expanded"
+        >
+          {{ savedTitle }}
+          <SettingsExpandIcon :expanded="expanded" />
+        </button>
+        <div v-if="headerStatus || hasActions" class="settings-certificate-input__header-end">
           <span v-if="headerStatus" class="settings-certificate-input__status" role="status">{{
             headerStatus
           }}</span>
-          <div v-if="!editing || savedSummary" class="settings-certificate-input__actions">
+          <div v-if="hasActions" class="settings-certificate-input__actions">
             <el-button
               v-if="editing"
               class="settings-certificate-input__text-action"
               text
               :disabled="isDisabled"
               @click="cancelReplacement"
-              >{{ $t('SettingsCertificate.CancelReplace') }}</el-button
+              >{{
+                $t(savedSummary ? 'SettingsCertificate.CancelReplace' : 'SettingsCertificate.Clear')
+              }}</el-button
             >
             <template v-else>
               <el-button
+                v-if="!isInactive || allowInactiveReplace"
                 class="settings-certificate-input__text-action"
                 text
                 :disabled="isDisabled"
                 @click="replace"
-                >{{ $t('SettingsCertificate.Replace') }}</el-button
+                >{{
+                  $t(privateKey ? 'SettingsPrivateKey.Replace' : 'SettingsCertificate.Replace')
+                }}</el-button
               >
               <el-button
                 v-if="clearCertificate"
@@ -61,7 +78,7 @@
           </div>
         </div>
       </header>
-      <div class="settings-certificate-input__body">
+      <div v-show="showDetails" :id="detailsId" class="settings-certificate-input__body">
         <input
           v-if="editing && mode === 'upload'"
           ref="file"
@@ -78,15 +95,24 @@
           :aria-busy="reading || checking"
         >
           <p v-if="reading || checking" role="status" class="settings-certificate-input__progress">
-            {{ $t('SettingsCertificate.Checking') }}
+            {{ $t(privateKey ? 'SettingsPrivateKey.Checking' : 'SettingsCertificate.Checking') }}
           </p>
           <template v-else>
             <el-icon class="settings-certificate-input__upload-icon"><DocumentAdd /></el-icon>
             <el-button :disabled="isDisabled" @click="$refs.file.click()">{{
-              $t(value.filename ? 'SettingsCertificate.Reselect' : 'SettingsCertificate.Choose')
+              $t(
+                value.filename
+                  ? 'SettingsCertificate.Reselect'
+                  : privateKey
+                    ? 'SettingsPrivateKey.Choose'
+                    : 'SettingsCertificate.Choose'
+              )
             }}</el-button>
             <p class="settings-certificate-input__help">
-              {{ $t('SettingsCertificate.UploadHelp') }}
+              {{
+                privateKeyHelp ||
+                $t(privateKey ? 'SettingsPrivateKey.UploadHelp' : 'SettingsCertificate.UploadHelp')
+              }}
             </p>
           </template>
         </div>
@@ -98,6 +124,9 @@
           :aria-label="label"
           :aria-required="isRequired"
           type="textarea"
+          spellcheck="false"
+          autocorrect="off"
+          autocapitalize="off"
           :autosize="{ minRows: 5, maxRows: 8 }"
           placeholder="-----BEGIN CERTIFICATE-----"
           @input="setContent($event, '')"
@@ -117,13 +146,18 @@
         </p>
         <p v-if="error" role="alert" class="settings-certificate-input__error">{{ error }}</p>
         <SettingsCertificateSummary
-          v-if="shownSummary"
+          v-if="shownSummary && !shownSummary.configuredOnly"
           :class="{
             'settings-certificate-input__summary--separated':
               editing && (mode === 'paste' || !hasPreview)
           }"
           :summary="shownSummary"
-          :status="editing && !hasPreview ? $t('SettingsCertificate.Current') : ''"
+          :private-key="privateKey"
+          :status="
+            editing && !hasPreview
+              ? $t(privateKey ? 'SettingsPrivateKey.Current' : 'SettingsCertificate.Current')
+              : ''
+          "
           embedded
         >
           <template v-if="editing && mode === 'upload' && hasPreview" #actions>
@@ -137,12 +171,17 @@
           </template>
         </SettingsCertificateSummary>
       </div>
-      <footer v-if="editing || footerDescription" class="settings-certificate-input__footer">
+      <footer
+        v-if="showDetails && (editing || footerDescription)"
+        class="settings-certificate-input__footer"
+      >
         <div class="settings-certificate-input__footer-help">
           <span v-if="editing">{{
             mode === 'paste'
               ? $t('SettingsCertificate.PasteHelp')
-              : $t('SettingsCertificate.Format', { size: Math.ceil(maxBytes / 1024) })
+              : $t(privateKey ? 'SettingsPrivateKey.Format' : 'SettingsCertificate.Format', {
+                  size: Math.ceil(maxBytes / 1024)
+                })
           }}</span>
           <span v-if="footerDescription">{{ footerDescription }}</span>
         </div>
@@ -150,7 +189,7 @@
     </div>
     <SettingsDialog
       :visible="clearVisible"
-      :title="$t('SettingsCertificate.ClearTitle')"
+      :title="$t(privateKey ? 'SettingsPrivateKey.ClearTitle' : 'SettingsCertificate.ClearTitle')"
       width="440px"
       :show-close="!clearing"
       :close-on-click-modal="!clearing"
@@ -160,7 +199,9 @@
       @cancel="setClearVisible(false)"
     >
       <div ref="clearBody" class="settings-certificate-input__clear-body">
-        <p>{{ $t('SettingsCertificate.ClearHelp') }}</p>
+        <p>
+          {{ $t(privateKey ? 'SettingsPrivateKey.ClearHelp' : 'SettingsCertificate.ClearHelp') }}
+        </p>
         <p v-if="resolvedClearDescription" class="settings-certificate-input__help">
           {{ resolvedClearDescription }}
         </p>
@@ -184,37 +225,47 @@
 </template>
 <script>
 import isEqual from 'lodash/isEqual'
+import { useId } from 'vue'
 import SettingsInput from './SettingsInput.vue'
 import SettingsCertificateSummary from './SettingsCertificateSummary.vue'
 import SettingsDialog from './SettingsDialog.vue'
+import SettingsExpandIcon from './SettingsExpandIcon.vue'
 import { SETTINGS_EDITOR_CONTEXT } from './context'
 
 export default {
   name: 'SettingsCertificateInput',
   inheritAttrs: false,
-  components: { SettingsInput, SettingsCertificateSummary, SettingsDialog },
+  components: { SettingsInput, SettingsCertificateSummary, SettingsDialog, SettingsExpandIcon },
   inject: { settingsEditorContext: { from: SETTINGS_EDITOR_CONTEXT, default: null } },
   props: {
     value: { type: Object, default: () => ({ content: '', filename: '', summary: null }) },
     field: { type: String, default: '' },
     label: { type: String, default: '' },
     disabled: Boolean,
+    privateKey: Boolean,
+    allowEncryptedKey: Boolean,
+    privateKeyHelp: { type: String, default: '' },
     preview: { type: Function, required: true },
     maxBytes: { type: Number, default: 1024 * 1024 },
     accept: { type: String, default: '.pem,.crt,.cer' },
     description: { type: String, default: '' },
     savedDescription: { type: String, default: '' },
     inactive: { type: [Boolean, Function], default: false },
+    allowInactiveReplace: { type: Boolean, default: true },
     required: { type: [Boolean, Function], default: false },
     clearCertificate: { type: Function, default: null },
     clearDescription: { type: [String, Function], default: '' },
     clearConfirmText: { type: [String, Function], default: '' }
   },
   emits: ['input'],
+  setup() {
+    return { detailsId: `settings-certificate-${useId()}` }
+  },
   data() {
     return {
       mode: 'upload',
       editing: true,
+      expanded: false,
       savedSummary: null,
       reading: false,
       checking: false,
@@ -230,6 +281,9 @@ export default {
     }
   },
   computed: {
+    showDetails() {
+      return this.editing || this.expanded
+    },
     isDisabled() {
       return (
         this.disabled ||
@@ -241,13 +295,11 @@ export default {
     shownSummary() {
       return this.value.content ? this.value.summary || this.savedSummary : this.savedSummary
     },
+    hasActions() {
+      return !this.editing || !!this.savedSummary || !!this.value.filename || !!this.value.content
+    },
     hasPreview() {
-      return !!(
-        this.value.content &&
-        !this.value.invalid &&
-        !this.value.summary?.invalid &&
-        this.value.summary?.certificates?.length
-      )
+      return !!(this.value.content && !this.value.invalid && this.validSummary(this.value.summary))
     },
     isRequired() {
       return !!this.resolveProp(this.required)
@@ -256,6 +308,9 @@ export default {
       return !!this.resolveProp(this.inactive)
     },
     savedTitle() {
+      if (this.privateKey) {
+        return this.$t(this.editing ? 'SettingsPrivateKey.Upload' : 'SettingsPrivateKey.SavedTitle')
+      }
       const title = this.$t('SettingsCertificate.SavedTitle')
       if (!this.isInactive) return title
       const status = this.$t('SettingsCertificate.Inactive')
@@ -287,6 +342,7 @@ export default {
         this.cancelPending()
         this.lastEmitted = null
         if (!value.content) {
+          if (!isEqual(value.summary, this.savedSummary)) this.expanded = !!value.summary?.invalid
           this.savedSummary = value.summary || null
           this.editing = !this.savedSummary
           this.mode = 'upload'
@@ -294,7 +350,7 @@ export default {
         } else {
           this.savedSummary =
             this.settingsEditorContext?.getSavedValues()?.[this.field]?.summary || this.savedSummary
-          this.mode = value.filename ? 'upload' : 'paste'
+          this.mode = this.privateKey || value.filename ? 'upload' : 'paste'
           this.editing = true
           if (!value.summary) this.schedulePreview(value.content, value.filename || '')
         }
@@ -322,6 +378,16 @@ export default {
     this.unregisterEditor?.()
   },
   methods: {
+    validSummary(summary) {
+      if (!summary || summary.invalid) return false
+      return this.privateKey
+        ? !!(
+            summary.fingerprint_sha256 ||
+            summary.partial ||
+            (this.allowEncryptedKey && summary.encrypted)
+          )
+        : !!summary.certificates?.length
+    },
     resolveProp(value) {
       return typeof value === 'function' ? value(this.settingsEditorContext) : value
     },
@@ -412,24 +478,33 @@ export default {
         return
       }
       this.checking = true
-      this.timer = setTimeout(async () => {
-        try {
-          const summary = await this.preview(content, filename)
-          if (version !== this.version) return
-          if (!summary?.certificates?.length) throw new Error('Invalid certificate summary')
-          this.emitValue({ content, filename, summary })
-        } catch (error) {
-          if (version !== this.version) return
-          const detail = error.response?.data?.content
-          this.error = Array.isArray(detail)
-            ? detail.join(' ')
-            : typeof detail === 'string'
-              ? detail
-              : this.$t('SettingsCertificate.PreviewFailed')
-        } finally {
-          if (version === this.version) this.checking = false
-        }
-      }, 350)
+      this.timer = setTimeout(
+        async () => {
+          try {
+            const summary = await this.preview(content, filename)
+            if (version !== this.version) return
+            if (!this.validSummary(summary)) throw new Error('Invalid file summary')
+            this.emitValue({ content, filename, summary })
+          } catch (error) {
+            if (version !== this.version) return
+            const detail = error.response?.data?.content
+            this.error = Array.isArray(detail)
+              ? detail.join(' ')
+              : typeof detail === 'string'
+                ? detail
+                : this.$t(
+                    this.allowEncryptedKey
+                      ? 'SettingsPrivateKey.InvalidFile'
+                      : this.privateKey
+                        ? 'SettingsPrivateKey.PreviewFailed'
+                        : 'SettingsCertificate.PreviewFailed'
+                  )
+          } finally {
+            if (version === this.version) this.checking = false
+          }
+        },
+        this.privateKey ? 0 : 350
+      )
     },
     async readFile(event) {
       const file = event.target.files?.[0]
@@ -451,7 +526,13 @@ export default {
         const content = await file.text()
         if (version !== this.version || this.isDisabled) return
         if (!content.trim()) {
-          this.error = this.$t('SettingsCertificate.PreviewFailed')
+          this.error = this.$t(
+            this.allowEncryptedKey
+              ? 'SettingsPrivateKey.InvalidFile'
+              : this.privateKey
+                ? 'SettingsPrivateKey.PreviewFailed'
+                : 'SettingsCertificate.PreviewFailed'
+          )
           return
         }
         this.setContent(content, file.name)
@@ -485,6 +566,9 @@ export default {
   min-height: 40px;
   border-bottom: 1px solid var(--el-border-color);
   background: var(--el-fill-color-light);
+}
+.settings-certificate-input__header.is-collapsed {
+  border-bottom: 0;
 }
 .settings-certificate-input__modes {
   display: flex;
@@ -522,6 +606,20 @@ export default {
 .settings-certificate-input__title {
   padding: 10px 16px;
   font-size: 12px;
+}
+.settings-certificate-input__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: 1 1 auto;
+  align-self: stretch;
+  border: 0;
+  border-radius: var(--list-corner-radius, 4px);
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  text-align: start;
+  cursor: pointer;
 }
 .settings-certificate-input__header-end {
   display: flex;

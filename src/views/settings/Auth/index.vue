@@ -1,19 +1,23 @@
 <template>
-  <TabPage
-    v-if="!loading"
-    v-model:active-menu="activeMenu"
-    :submenu="submenu"
-    keep-active-tab-visible
-  >
-    <div v-if="loadFailed" class="auth-settings-error" role="alert">
-      {{ $t('LoadFailed') }}
-      <el-button @click="loadSettings">{{ $t('Retry') }}</el-button>
-    </div>
-    <keep-alive v-else>
+  <AuthLoadState v-if="loading || loadFailed" :failed="loadFailed" @retry="loadSettings" />
+  <TabPage v-else v-model:active-menu="activeMenu" :submenu="submenu" keep-active-tab-visible>
+    <keep-alive exclude="Ldap,AuthServiceForm">
       <Integration
         v-if="activeMenu === 'Integration'"
         :items="authMethods"
         @open="activeMenu = $event"
+      />
+      <LDAP
+        v-else-if="activeMenu === 'LDAP' || activeMenu === 'LdapHA'"
+        :key="activeMenu"
+        :category="activeMenu === 'LdapHA' ? 'ldap_ha' : 'ldap'"
+        @disabled="activeMenu = 'Integration'"
+      />
+      <AuthServiceForm
+        v-else-if="activeService"
+        :key="activeMenu"
+        :service="activeService"
+        @disabled="activeMenu = 'Integration'"
       />
       <component :is="activeMenu" v-else :key="activeMenu" />
     </keep-alive>
@@ -22,47 +26,23 @@
 
 <script>
 import TabPage from '@/layout/components/TabPage'
-import LdapHA from './Ldap/LdapHA.vue'
+import AuthLoadState from './components/AuthLoadState.vue'
 import LDAP from './Ldap/Ldap.vue'
-import Base from './Base'
+import AuthServiceForm from './services/AuthServiceForm.vue'
 import Basic from './Basic.vue'
-import CAS from './CAS'
-import OIDC from './OIDC'
-import Radius from './Radius'
-import DingTalk from './DingTalk'
-import FeiShu from './FeiShu'
-import Lark from './Lark'
-import WeCom from './WeCom'
 import SSO from './SSO'
-import SAML2 from './SAML2'
-import OAuth2 from './OAuth2'
-import Passkey from './Passkey.vue'
-import Slack from './Slack.vue'
 import { getAuthItems } from './const'
 import { mapState } from 'vuex'
 import Integration from './Integration.vue'
-import UKey from './UKey.vue'
 
 export default {
   components: {
     TabPage,
+    AuthLoadState,
     LDAP,
-    LdapHA,
-    Base,
     Basic,
-    CAS,
-    OIDC,
-    WeCom,
-    DingTalk,
-    FeiShu,
-    Lark,
-    Radius,
+    AuthServiceForm,
     SSO,
-    SAML2,
-    OAuth2,
-    Passkey,
-    Slack,
-    UKey,
     Integration
   },
   data() {
@@ -82,6 +62,9 @@ export default {
         enabled: !!this.authMethodsSetting[item.authKey]
       }))
     },
+    activeService() {
+      return this.authMethods.find((service) => service.name === this.activeMenu)
+    },
     submenu() {
       return [
         { title: this.$t('BasicSettings'), name: 'Basic' },
@@ -100,9 +83,9 @@ export default {
     async loadSettings() {
       // The available tabs must be known before TabPage resolves a deep link.
       this.loading = true
+      this.loadFailed = false
       try {
         await this.$store.dispatch('settings/getAuthMethods')
-        this.loadFailed = false
       } catch {
         this.loadFailed = true
       } finally {
@@ -112,12 +95,3 @@ export default {
   }
 }
 </script>
-
-<style scoped>
-.auth-settings-error {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--el-color-danger);
-}
-</style>

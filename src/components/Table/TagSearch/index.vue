@@ -164,12 +164,13 @@
         </button>
       </template>
     </el-input>
-    <el-tooltip
+    <component
+      :is="tableTooltip || 'el-tooltip'"
       :content="placeholder"
       :disabled="!showPlaceholderTooltip"
       :show-after="400"
       :virtual-ref="searchInputElement"
-      placement="top"
+      :placement="tableTooltip ? 'bottom-end' : 'top'"
       popper-class="tag-search-placeholder-tooltip"
       virtual-triggering
     />
@@ -182,6 +183,7 @@ const OPERATOR_MENU_FOCUS_DELAY = 320
 
 export default {
   name: 'TagSearch',
+  inject: { tableTooltip: { default: null } },
   emits: ['blur', 'conditions-change', 'interaction-change', 'request-focus', 'tag-search'],
   props: {
     config: {
@@ -204,6 +206,7 @@ export default {
       type: Object,
       default: () => ({})
     },
+    closeOnSingleChoice: Boolean,
     fieldMenuClass: {
       type: String,
       default: ''
@@ -1045,7 +1048,9 @@ export default {
       if (!node || node.level < 2) {
         return false
       }
-      const field = this.getOptionByKey(this.getCascaderRootValue(node))
+      return this.isSingleChoiceField(this.getOptionByKey(this.getCascaderRootValue(node)))
+    },
+    isSingleChoiceField(field) {
       return (
         this.isBooleanOption(field) ||
         (field?.multiple === false && ['choice', 'labeled_choice'].includes(field?.type))
@@ -1126,6 +1131,7 @@ export default {
         event.preventDefault()
         event.stopPropagation()
         this.selectSingleChoiceValue(node, option)
+        if (this.closeOnSingleChoice) this.handleSearchEscape()
         return
       }
       if (this.isMultiChoiceNode(node)) {
@@ -1157,9 +1163,11 @@ export default {
         this.filterValue = selectedPath[selectedPath.length - 1]
         this.filterOperator = this.getDefaultOperator(this.filterKey, this.filterValue)
         this.valueLabel = this.getValueLabel(this.filterKey, this.filterValue)
-        this.handleConfirm({ keepFieldMenuOpen: true })
+        keepMenuOpen =
+          !this.closeOnSingleChoice ||
+          !this.isSingleChoiceField(this.getOptionByKey(this.filterKey))
+        this.handleConfirm({ keepFieldMenuOpen: keepMenuOpen })
         this.filterKey = this.defaultFilterKey
-        keepMenuOpen = true
       }
       this.$nextTick(() => {
         if (keepMenuOpen) {

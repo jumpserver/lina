@@ -1,5 +1,4 @@
 import store from '@/store'
-import { Select2 } from '@/components/Form/FormFields'
 import i18n from '@/i18n/i18n'
 import { ObjectLocalStorage } from '@/utils/common/objectLocalStorage'
 import { getAssetUrl } from '@/utils/assets'
@@ -8,34 +7,17 @@ const t = i18n.global.t.bind(i18n.global)
 
 export const authLocalStorage = new ObjectLocalStorage('auth')
 
-export function getOrgSelect2Meta() {
-  return {
-    component: Select2,
-    el: {
-      multiple: true,
-      ajax: {
-        url: '/api/v1/orgs/orgs/',
-        transformOption: (item) => {
-          return { label: item.name, value: item.id }
-        }
-      }
-    },
-    hidden: () => {
-      return !store.getters.hasValidLicense
-    }
-  }
-}
-
 export function getAuthItems() {
+  const licensed = store.getters.hasValidLicense
+  const ldapHA = {
+    name: 'LdapHA',
+    logo: getAssetUrl('img/auth/ldap_logo.png'),
+    title: t('AuthIntegrations.LdapHA'),
+    authKey: 'AUTH_LDAP_HA',
+    description: t('AuthIntegrations.LdapHAHelp'),
+    type: 'directory'
+  }
   const xpackBackends = [
-    {
-      name: 'LdapHA',
-      logo: getAssetUrl('img/auth/ldap_logo.png'),
-      title: t('AuthIntegrations.LdapHA'),
-      authKey: 'AUTH_LDAP_HA',
-      description: t('AuthIntegrations.LdapHAHelp'),
-      type: 'directory'
-    },
     {
       name: 'OIDC',
       title: t('OIDC'),
@@ -122,6 +104,7 @@ export function getAuthItems() {
       type: 'directory',
       description: t('AuthIntegrations.LdapHelp')
     },
+    ...(licensed ? [ldapHA] : []),
     {
       name: 'CAS',
       logo: getAssetUrl('img/auth/cas_logo.png'),
@@ -140,7 +123,7 @@ export function getAuthItems() {
     }
   ]
 
-  if (store.getters.hasValidLicense) {
+  if (licensed) {
     authItems.push(...xpackBackends)
   }
   return authItems.map((item) => ({

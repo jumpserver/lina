@@ -1,17 +1,23 @@
 <template>
-  <SettingsForm
+  <AuthFormLoader
+    v-slot="loaded"
     url="/api/v1/settings/setting/?category=auth"
-    :object="initialSettings"
-    :fields="fields"
-    :fields-meta="fieldsMeta"
-    :can-submit="$hasPerm('settings.change_auth')"
-    :has-detail-in-msg="false"
-    :after-get-remote-meta="setInputLimits"
-    :after-save="syncSettings"
-  />
+    :initial="initialSettings"
+  >
+    <SettingsForm
+      v-bind="loaded"
+      :fields="fields"
+      :fields-meta="fieldsMeta"
+      :can-submit="$hasPerm('settings.change_auth')"
+      :has-detail-in-msg="false"
+      :after-get-remote-meta="setInputLimits"
+      :after-save="syncSettings"
+    />
+  </AuthFormLoader>
 </template>
 
 <script>
+import AuthFormLoader from './components/AuthFormLoader.vue'
 import { SettingsForm, SettingsInput } from '@/components/Settings'
 
 const inputNames = ['EMAIL_SUFFIX', 'FORGOT_PASSWORD_URL']
@@ -19,7 +25,7 @@ const settingNames = [...inputNames, 'LOGIN_REDIRECT_MSG_ENABLED']
 
 export default {
   name: 'AuthBasicSettings',
-  components: { SettingsForm },
+  components: { AuthFormLoader, SettingsForm },
   data() {
     const inputStyle = { '--settings-control-width': '330px' }
     const field = (key, label = this.$t(`AuthBasicSettings.${key}`)) => ({

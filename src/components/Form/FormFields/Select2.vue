@@ -412,6 +412,13 @@ export default {
     },
     async syncExternalValue(value) {
       const normalizedValue = this.normalizeValue(value)
+      // A selection echoed back by v-model already has labels in the select.
+      // The current search page may not contain earlier selections. Hydrating
+      // them again can leave all tags hidden if closing the menu resets the query.
+      if (this.multiple && this.initialized && _.isEqual(this.innerValue, normalizedValue)) {
+        this.transformed = false
+        return
+      }
       this.transformed = this.shouldHidePendingLabel(value)
       if (this.transformed) {
         await this.hydrateSelectedOptions(normalizedValue)

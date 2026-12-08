@@ -9,7 +9,7 @@
         :readonly="readonly"
         :maxlength="maxlength"
         :aria-label="label"
-        :placeholder="$t('SettingsPassword.EnterPassword')"
+        :placeholder="placeholder || $t('SettingsPassword.EnterPassword')"
         type="password"
         show-password
         autocomplete="new-password"
@@ -29,7 +29,7 @@
     </div>
     <SettingsDialog
       :visible="clearVisible"
-      :title="$t('SettingsPassword.ClearTitle')"
+      :title="clearTitle || $t('SettingsPassword.ClearTitle')"
       width="440px"
       :show-close="!clearing"
       :close-on-click-modal="!clearing"
@@ -39,7 +39,7 @@
       @cancel="setClearVisible(false)"
     >
       <div ref="clearBody" class="settings-password-input__clear-body">
-        <p>{{ $t('SettingsPassword.ClearHelp') }}</p>
+        <p>{{ clearHelp || $t('SettingsPassword.ClearHelp') }}</p>
         <p v-if="clearError" role="alert" class="settings-password-input__error">
           {{ clearError }}
         </p>
@@ -80,6 +80,10 @@ export default {
     field: { type: String, default: '' },
     configured: { type: [Boolean, Function], default: null },
     clearPassword: { type: Function, default: null },
+    clearTitle: { type: String, default: '' },
+    clearHelp: { type: String, default: '' },
+    clearFailedMessage: { type: String, default: '' },
+    placeholder: { type: String, default: '' },
     label: { type: String, default: '' },
     disabled: Boolean,
     readonly: Boolean,
@@ -186,7 +190,9 @@ export default {
         if (version !== this.requestVersion) return
         const detail = error?.response?.data?.detail
         this.clearError =
-          typeof detail === 'string' ? detail : this.$t('SettingsPassword.ClearFailed')
+          typeof detail === 'string'
+            ? detail
+            : this.clearFailedMessage || this.$t('SettingsPassword.ClearFailed')
       } finally {
         if (version === this.requestVersion) this.clearing = false
       }

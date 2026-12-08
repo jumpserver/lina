@@ -4,7 +4,8 @@
   font-size: 12px;
 }
 
-.settings-form-actions > .el-button.el-button--small {
+.settings-form-actions > .el-button.el-button--small,
+.settings-form-actions > .form-action-hint > .el-button.el-button--small {
   flex-shrink: 0;
   height: 30px;
   min-height: 30px;

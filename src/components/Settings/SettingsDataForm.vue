@@ -117,6 +117,10 @@ export default {
         refreshFields: (names, options) => this.refreshFields(names, options),
         runFieldAction: (options) => this.runFieldAction(options),
         validateFields: (fields) => this.validateSettingsFields(fields),
+        setFieldError: (field, message) => {
+          this.setFieldError(field, message)
+          if (message) this.revealErrors([field])
+        },
         isSubmitting: () => this.isSubmitting,
         isAutoSaving: () => this.autoSaveRunning,
         waitForAutoSave: () => this.waitForAutoSave(),
