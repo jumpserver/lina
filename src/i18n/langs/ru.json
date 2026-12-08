@@ -5379,5 +5379,8 @@
   "OperationsActivityReportMenu": "Активность",
   "SecurityEventReportMenu": "Безопасность",
   "AssetAccountOverviewMenu": "Активы и аккаунты",
-  "AccountOperationsReportMenu": "Учётные записи"
+  "AccountOperationsReportMenu": "Учётные записи",
+  "ColorMode": "Светлый/тёмный режим",
+  "ColorModeLight": "Светлый режим",
+  "ColorModeDark": "Тёмный режим"
 }

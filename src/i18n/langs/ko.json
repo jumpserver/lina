@@ -5382,5 +5382,8 @@
   "OperationsActivityReportMenu": "운영 활동",
   "SecurityEventReportMenu": "보안 이벤트",
   "AssetAccountOverviewMenu": "자산 및 계정",
-  "AccountOperationsReportMenu": "계정 운영"
+  "AccountOperationsReportMenu": "계정 운영",
+  "ColorMode": "라이트/다크 모드",
+  "ColorModeLight": "라이트 모드",
+  "ColorModeDark": "다크 모드"
 }

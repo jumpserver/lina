@@ -508,8 +508,10 @@ a.el-link.el-link--info.is-hover-underline:hover:after {
   }
 
   .el-dropdown-menu__item {
+    display: flex;
+    align-items: center;
     height: 32px;
-    line-height: 32px;
+    line-height: 1.5;
     padding: 0 20px;
     font-size: 12px;
   }

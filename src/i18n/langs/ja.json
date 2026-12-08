@@ -5386,5 +5386,8 @@
   "OperationsActivityReportMenu": "運用状況",
   "SecurityEventReportMenu": "セキュリティ",
   "AssetAccountOverviewMenu": "資産とアカウント",
-  "AccountOperationsReportMenu": "アカウント運用"
+  "AccountOperationsReportMenu": "アカウント運用",
+  "ColorMode": "ライト／ダークモード",
+  "ColorModeLight": "ライトモード",
+  "ColorModeDark": "ダークモード"
 }

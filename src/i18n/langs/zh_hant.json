@@ -5384,5 +5384,8 @@
   "OperationsActivityReportMenu": "運維活動",
   "SecurityEventReportMenu": "安全事件",
   "AssetAccountOverviewMenu": "資產帳號",
-  "AccountOperationsReportMenu": "帳號運維"
+  "AccountOperationsReportMenu": "帳號運維",
+  "ColorMode": "明暗模式",
+  "ColorModeLight": "明亮模式",
+  "ColorModeDark": "暗黑模式"
 }

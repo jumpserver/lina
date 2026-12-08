@@ -973,7 +973,6 @@
   "Danger": "危险",
   "DangerCommand": "危险命令",
   "DangerousCommandNum": "危险命令数",
-  "Dark": "深色",
   "Dashboard": "仪表盘",
   "DataMasking": "数据脱敏",
   "DataMaskingFieldsPatternHelpTip": "支持多个字段名，逗号分隔，支持通配符*\n 例如: \n单字段名: password 表示只脱敏 password 字段\n多个字段名: password,secret 表示脱敏 password 和 secret 字段\n通配符*: password* 表示脱敏字段名中包含 password 前缀的字段\n通配符*: .*password 表示脱敏字段名中包含 password 后缀的字段\n",
@@ -1367,7 +1366,6 @@
   "LicenseReachedAssetAmountLimit": "资产数量已经超过许可证数量限制",
   "LicenseWillBe": "许可证即将在 ",
   "LicenseWillExpire": "许可证即将过期",
-  "Light": "浅色",
   "LinkedDomains": "已关联网域",
   "ListPreference": "列表偏好",
   "LoadCAPublicKey": "获取 CA 公钥",
@@ -2189,7 +2187,6 @@
   "TestPortErrorMsg": "端口错误,请重新输入",
   "TestSelected": "测试所选",
   "TestSuccessMsg": "测试成功",
-  "Theme": "主题",
   "ThirdPartyMfaHelpText": "支持的第三方登录方式包括 OpenID Connect、CAS、SAML 2.0、OAuth 2.0、企业微信、飞书、Lark、Slack 和钉钉",
   "ThisFieldIsRequired": "请输入名称",
   "Thursday": "周四",
@@ -5383,5 +5380,8 @@
   "OperationsActivityReportMenu": "运维活动",
   "SecurityEventReportMenu": "安全事件",
   "AssetAccountOverviewMenu": "资产账号",
-  "AccountOperationsReportMenu": "账号运维"
+  "AccountOperationsReportMenu": "账号运维",
+  "ColorMode": "明暗模式",
+  "ColorModeLight": "明亮模式",
+  "ColorModeDark": "暗黑模式"
 }

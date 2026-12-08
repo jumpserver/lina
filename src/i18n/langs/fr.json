@@ -5473,5 +5473,8 @@
   "OperationsActivityReportMenu": "Activité",
   "SecurityEventReportMenu": "Sécurité",
   "AssetAccountOverviewMenu": "Actifs et comptes",
-  "AccountOperationsReportMenu": "Gestion des comptes"
+  "AccountOperationsReportMenu": "Gestion des comptes",
+  "ColorMode": "Mode clair/sombre",
+  "ColorModeLight": "Mode clair",
+  "ColorModeDark": "Mode sombre"
 }
