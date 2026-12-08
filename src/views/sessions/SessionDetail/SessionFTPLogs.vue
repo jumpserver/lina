@@ -68,7 +68,7 @@ export default {
                     return row.has_file
                   },
                   tip: ({ row }) => {
-                    return row.has_file ? this.$t('Download') : this.$t('.DownloadFTPFileTip')
+                    return row.has_file ? this.$t('Download') : this.$t('FTPFileNotStored')
                   },
                   callback: function ({ row }) {
                     // 跳转下载页面

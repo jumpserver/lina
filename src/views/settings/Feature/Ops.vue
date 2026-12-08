@@ -1,5 +1,6 @@
 <template>
   <SettingsForm
+    ref="settingsForm"
     url="/api/v1/settings/setting/?category=ops"
     :fields="fields"
     :fields-meta="fieldsMeta"
@@ -45,7 +46,11 @@ export default {
           label: text('Enable'),
           helpText: text('EnableHelp')
         },
-        ANSIBLE_DOCKER_ENABLED: { ...switchField, helpSummary: text('IsolationHelp') },
+        ANSIBLE_DOCKER_ENABLED: {
+          ...switchField,
+          helpSummary: text('IsolationHelp'),
+          el: { beforeChange: this.confirmLocalExecution }
+        },
         SECURITY_COMMAND_BLACKLIST: {
           component: SettingsListEditor,
           type: 'settings-list-editor',
@@ -81,6 +86,23 @@ export default {
     }
   },
   methods: {
+    async confirmLocalExecution() {
+      if (!this.$refs.settingsForm.getValues().ANSIBLE_DOCKER_ENABLED) return true
+      try {
+        await this.$confirm(
+          this.$t('JobCenterSettings.LocalExecutionWarning'),
+          this.$t('JobCenterSettings.DisableIsolation'),
+          {
+            type: 'warning',
+            confirmButtonText: this.$t('Confirm'),
+            cancelButtonText: this.$t('Cancel')
+          }
+        )
+        return true
+      } catch {
+        return false
+      }
+    },
     setListTitle(meta) {
       const list = meta.SECURITY_COMMAND_BLACKLIST
       if (list) {
