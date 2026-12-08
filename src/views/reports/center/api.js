@@ -3,7 +3,22 @@ import request from '@/utils/request'
 const base = '/api/v1/reports/'
 const options = { disableFlashErrorMsg: true }
 
+const subscriptions = base + 'report-subscriptions/'
+
 export const reportApi = {
+  recipientUrl: subscriptions + 'recipients/',
+  previewSchedule: (data, subscription) =>
+    request.post(subscriptions + 'preview-schedule/', data, {
+      ...options,
+      params: { subscription }
+    }),
+  updateSubscription: (id, data) =>
+    request.put(subscriptions + encodeURIComponent(id) + '/', data, options),
+  subscriptionsUrl: subscriptions,
+  subscriptionConfig: (id) =>
+    request.get(subscriptions + encodeURIComponent(id) + '/report-config/', options),
+  subscribe: (data) => request.post(subscriptions, data, options),
+  send: (data) => request.post(subscriptions + 'send/', data, options),
   catalog: async () => {
     const catalog = await request.get(`${base}audit-reports/catalog/`, options)
     return {
@@ -59,10 +74,12 @@ export function makeConfig(theme, chapters, range = defaultRange()) {
 }
 
 export function configPayload(config) {
+  return { ...reportTemplate(config), start: config.start, end: config.end }
+}
+
+export function reportTemplate(config) {
   return {
     theme: config.theme,
-    start: config.start,
-    end: config.end,
     chapters: (config.chapters || []).filter((key) => !['scope', 'assessment'].includes(key)),
     title: config.title || '',
     header: config.header || '',

@@ -200,6 +200,26 @@ sources:
   AccountCredentialNotificationsHelp:
     pt_br: 1c390fcc61f5c0
     vi: 1c390fcc61f5c0
+  AccountOperationsReport:
+    es: 1881a8d4bea2d1
+    fr: 1881a8d4bea2d1
+    ja: 1881a8d4bea2d1
+    ko: 1881a8d4bea2d1
+    pt_br: 1881a8d4bea2d1
+    ru: 1881a8d4bea2d1
+    vi: 1881a8d4bea2d1
+    zh: 1881a8d4bea2d1
+    zh_hant: 1881a8d4bea2d1
+  AccountOperationsReportMenu:
+    es: f6fa0aaaf5634
+    fr: f6fa0aaaf5634
+    ja: f6fa0aaaf5634
+    ko: f6fa0aaaf5634
+    pt_br: f6fa0aaaf5634
+    ru: f6fa0aaaf5634
+    vi: f6fa0aaaf5634
+    zh: f6fa0aaaf5634
+    zh_hant: f6fa0aaaf5634
   AccountPolicyHelpText:
     pt_br: 31514f6d418f
   AccountPushExecution:
@@ -1587,6 +1607,26 @@ sources:
     fr: 1ef11ad7dd01be
     pt_br: 1ef11ad7dd01be
     vi: 1ef11ad7dd01be
+  AssetAccountOverview:
+    es: 8b41ec9548330
+    fr: 8b41ec9548330
+    ja: 8b41ec9548330
+    ko: 8b41ec9548330
+    pt_br: 8b41ec9548330
+    ru: 8b41ec9548330
+    vi: 8b41ec9548330
+    zh: 8b41ec9548330
+    zh_hant: 8b41ec9548330
+  AssetAccountOverviewMenu:
+    es: 1912b41ebd69b8
+    fr: 1912b41ebd69b8
+    ja: 1912b41ebd69b8
+    ko: 1912b41ebd69b8
+    pt_br: 1912b41ebd69b8
+    ru: 1912b41ebd69b8
+    vi: 1912b41ebd69b8
+    zh: 1912b41ebd69b8
+    zh_hant: 1912b41ebd69b8
   AssetActivity:
     pt_br: 1833da7a04c75b
     vi: 1833da7a04c75b
@@ -4208,6 +4248,26 @@ sources:
     vi: 10644ffa70099e
     zh: 10644ffa70099e
     zh_hant: 10644ffa70099e
+  ComprehensiveAuditReport:
+    es: 171ad2432517f1
+    fr: 171ad2432517f1
+    ja: 171ad2432517f1
+    ko: 171ad2432517f1
+    pt_br: 171ad2432517f1
+    ru: 171ad2432517f1
+    vi: 171ad2432517f1
+    zh: 171ad2432517f1
+    zh_hant: 171ad2432517f1
+  ComprehensiveAuditReportMenu:
+    es: 1aed1b914e7ce8
+    fr: 1aed1b914e7ce8
+    ja: 1aed1b914e7ce8
+    ko: 1aed1b914e7ce8
+    pt_br: 1aed1b914e7ce8
+    ru: 1aed1b914e7ce8
+    vi: 1aed1b914e7ce8
+    zh: 1aed1b914e7ce8
+    zh_hant: 1aed1b914e7ce8
   Configuration:
     fr: 1d781ffffdc3f0
     pt_br: 1d781ffffdc3f0
@@ -7630,6 +7690,26 @@ sources:
   OpenTicket:
     pt_br: 1be4e7c901dd6a
     vi: 1be4e7c901dd6a
+  OperationsActivityReport:
+    es: 1ad7d8c84525fe
+    fr: 1ad7d8c84525fe
+    ja: 1ad7d8c84525fe
+    ko: 1ad7d8c84525fe
+    pt_br: 1ad7d8c84525fe
+    ru: 1ad7d8c84525fe
+    vi: 1ad7d8c84525fe
+    zh: 1ad7d8c84525fe
+    zh_hant: 1ad7d8c84525fe
+  OperationsActivityReportMenu:
+    es: 3b51520b1278b
+    fr: 3b51520b1278b
+    ja: 3b51520b1278b
+    ko: 3b51520b1278b
+    pt_br: 3b51520b1278b
+    ru: 3b51520b1278b
+    vi: 3b51520b1278b
+    zh: 3b51520b1278b
+    zh_hant: 3b51520b1278b
   Or:
     fr: 11b58ce98f31cc
     pt_br: 11b58ce98f31cc
@@ -8650,6 +8730,158 @@ sources:
     vi: 114ebba6b9eaab
     zh: 114ebba6b9eaab
     zh_hant: 114ebba6b9eaab
+  ReportMail.Body:
+    es: 16782e07fa749f
+    fr: 16782e07fa749f
+    ja: 16782e07fa749f
+    ko: 16782e07fa749f
+    pt_br: 16782e07fa749f
+    ru: 16782e07fa749f
+    vi: 16782e07fa749f
+    zh: 16782e07fa749f
+    zh_hant: 16782e07fa749f
+  ReportMail.Cycle:
+    es: 13c6e6bcba9ae5
+    fr: 13c6e6bcba9ae5
+    ja: 13c6e6bcba9ae5
+    ko: 13c6e6bcba9ae5
+    pt_br: 13c6e6bcba9ae5
+    ru: 13c6e6bcba9ae5
+    vi: 13c6e6bcba9ae5
+  ReportMail.DailyAt:
+    es: 117036d701e256
+    fr: 117036d701e256
+    ja: 117036d701e256
+    ko: 117036d701e256
+    pt_br: 117036d701e256
+    ru: 117036d701e256
+    vi: 117036d701e256
+  ReportMail.Last:
+    es: 58cb919369033
+    fr: 58cb919369033
+    ja: 58cb919369033
+    ko: 58cb919369033
+    pt_br: 58cb919369033
+    ru: 58cb919369033
+    vi: 58cb919369033
+    zh: 58cb919369033
+    zh_hant: 58cb919369033
+  ReportMail.LinkHint:
+    es: 1840278094beb5
+    fr: 1840278094beb5
+    ja: 1840278094beb5
+    ko: 1840278094beb5
+    pt_br: 1840278094beb5
+    ru: 1840278094beb5
+    vi: 1840278094beb5
+    zh: 1840278094beb5
+    zh_hant: 1840278094beb5
+  ReportMail.Message:
+    es: 1a4e49c49342ce
+    fr: 1a4e49c49342ce
+    ja: 1a4e49c49342ce
+    ko: 1a4e49c49342ce
+    pt_br: 1a4e49c49342ce
+    ru: 1a4e49c49342ce
+    vi: 1a4e49c49342ce
+    zh: 1a4e49c49342ce
+    zh_hant: 1a4e49c49342ce
+  ReportMail.Method:
+    es: 1d5890940b9a59
+    fr: 1d5890940b9a59
+    ja: 1d5890940b9a59
+    ko: 1d5890940b9a59
+    pt_br: 1d5890940b9a59
+    ru: 1d5890940b9a59
+    vi: 1d5890940b9a59
+    zh: 1d5890940b9a59
+    zh_hant: 1d5890940b9a59
+  ReportMail.MonthlyAt:
+    es: 65593f76b6493
+    fr: 65593f76b6493
+    ja: 65593f76b6493
+    ko: 65593f76b6493
+    pt_br: 65593f76b6493
+    ru: 65593f76b6493
+    vi: 65593f76b6493
+  ReportMail.Next:
+    es: 13c174d42032ac
+    fr: 13c174d42032ac
+    ja: 13c174d42032ac
+    ko: 13c174d42032ac
+    pt_br: 13c174d42032ac
+    ru: 13c174d42032ac
+    vi: 13c174d42032ac
+    zh: 13c174d42032ac
+    zh_hant: 13c174d42032ac
+  ReportMail.Now:
+    es: 1d95e97f43ad19
+    fr: 1d95e97f43ad19
+    ja: 1d95e97f43ad19
+    ko: 1d95e97f43ad19
+    pt_br: 1d95e97f43ad19
+    ru: 1d95e97f43ad19
+    vi: 1d95e97f43ad19
+    zh: 1d95e97f43ad19
+    zh_hant: 1d95e97f43ad19
+  ReportMail.Queued:
+    es: 10f5137e24e67c
+    fr: 10f5137e24e67c
+    ja: 10f5137e24e67c
+    ko: 10f5137e24e67c
+    pt_br: 10f5137e24e67c
+    ru: 10f5137e24e67c
+    vi: 10f5137e24e67c
+    zh: 10f5137e24e67c
+    zh_hant: 10f5137e24e67c
+  ReportMail.RecipientLimit:
+    es: 17cf6760b7e1af
+    fr: 17cf6760b7e1af
+    ja: 17cf6760b7e1af
+    ko: 17cf6760b7e1af
+    pt_br: 17cf6760b7e1af
+    ru: 17cf6760b7e1af
+    vi: 17cf6760b7e1af
+  ReportMail.Schedule:
+    es: 3ee53995958bc
+    fr: 3ee53995958bc
+    ja: 3ee53995958bc
+    ko: 3ee53995958bc
+    pt_br: 3ee53995958bc
+    ru: 3ee53995958bc
+    vi: 3ee53995958bc
+    zh: 3ee53995958bc
+    zh_hant: 3ee53995958bc
+  ReportMail.Subject:
+    es: 1178c3e4bc95ff
+    fr: 1178c3e4bc95ff
+    ja: 1178c3e4bc95ff
+    ko: 1178c3e4bc95ff
+    pt_br: 1178c3e4bc95ff
+    ru: 1178c3e4bc95ff
+    vi: 1178c3e4bc95ff
+    zh: 1178c3e4bc95ff
+    zh_hant: 1178c3e4bc95ff
+  ReportMail.Subscribe:
+    es: 13f75ebf2f6d54
+    fr: 13f75ebf2f6d54
+    ja: 13f75ebf2f6d54
+    ko: 13f75ebf2f6d54
+    pt_br: 13f75ebf2f6d54
+    ru: 13f75ebf2f6d54
+    vi: 13f75ebf2f6d54
+    zh: 13f75ebf2f6d54
+    zh_hant: 13f75ebf2f6d54
+  ReportMail.Subscriptions:
+    es: b1132fb64fbb
+    fr: b1132fb64fbb
+    ja: b1132fb64fbb
+    ko: b1132fb64fbb
+    pt_br: b1132fb64fbb
+    ru: b1132fb64fbb
+    vi: b1132fb64fbb
+    zh: b1132fb64fbb
+    zh_hant: b1132fb64fbb
   RequestTickets:
     pt_br: 806fdb433c661
     vi: 806fdb433c661
@@ -9603,6 +9835,26 @@ sources:
     vi: 14c0e7ca04508c
     zh: 14c0e7ca04508c
     zh_hant: 14c0e7ca04508c
+  SecurityEventReport:
+    es: 18e98f6636d9bc
+    fr: 18e98f6636d9bc
+    ja: 18e98f6636d9bc
+    ko: 18e98f6636d9bc
+    pt_br: 18e98f6636d9bc
+    ru: 18e98f6636d9bc
+    vi: 18e98f6636d9bc
+    zh: 18e98f6636d9bc
+    zh_hant: 18e98f6636d9bc
+  SecurityEventReportMenu:
+    es: b1f8b30172c3f
+    fr: b1f8b30172c3f
+    ja: b1f8b30172c3f
+    ko: b1f8b30172c3f
+    pt_br: b1f8b30172c3f
+    ru: b1f8b30172c3f
+    vi: b1f8b30172c3f
+    zh: b1f8b30172c3f
+    zh_hant: b1f8b30172c3f
   SecurityLoginLimitLayout.AuthenticationSourceDetails:
     es: cfd691124242c
     fr: cfd691124242c

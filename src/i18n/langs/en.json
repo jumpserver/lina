@@ -3451,7 +3451,6 @@
   "NoCloudImportCandidates": "Cloud asset discovery completed. There are no candidate assets to import.",
   "DiscoveryFinishedWithIssues": "Cloud asset discovery finished with some region or resource issues.",
   "AuditReportCenter": "Audit reports",
-  "AuditReportOverview": "Report overview",
   "AuditReportConfigure": "Configure audit report",
   "AuditReportPreview": "Preview report",
   "AuditReportCreate": "New report",
@@ -5354,5 +5353,33 @@
     "Printers": "Printer redirection",
     "PrintersHelp": "Use your local printers from a remote desktop",
     "ClientOptionsHelp": "Choose which features to enable when you launch a local RDP client or download an RDP file"
-  }
+  },
+  "ReportMail": {
+    "Subscriptions": "Report subscriptions",
+    "Subscribe": "Subscribe",
+    "Subject": "Email subject",
+    "Body": "Message",
+    "Message": "Please see the attached PDF report.",
+    "Queued": "Email queued",
+    "Next": "Next delivery",
+    "Last": "Last delivery",
+    "Schedule": "Scheduled email",
+    "Now": "Send now",
+    "Method": "Delivery",
+    "LinkHint": "Scheduled emails include a link instead of a PDF. Recipients must sign in and have permission to view the report.",
+    "Cycle": "Schedule",
+    "DailyAt": "Daily at {time}",
+    "MonthlyAt": "Day {day} of each month at {time}",
+    "RecipientLimit": "Select up to {count} recipients."
+  },
+  "ComprehensiveAuditReport": "Comprehensive Audit Report",
+  "OperationsActivityReport": "Operations Activity Report",
+  "SecurityEventReport": "Security Event Report",
+  "AssetAccountOverview": "Asset and Account Overview",
+  "AccountOperationsReport": "Account Operations Report",
+  "ComprehensiveAuditReportMenu": "Audit overview",
+  "OperationsActivityReportMenu": "Activity",
+  "SecurityEventReportMenu": "Security events",
+  "AssetAccountOverviewMenu": "Assets & accounts",
+  "AccountOperationsReportMenu": "Account operations"
 }
