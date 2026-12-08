@@ -49,6 +49,7 @@ export default {
 <style scoped>
 .site-url-field {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   width: 100%;
@@ -56,7 +57,8 @@ export default {
 }
 
 .site-url-field > .settings-input {
-  flex: 0 1 var(--settings-control-width);
+  flex: 0 0 var(--settings-control-width);
+  max-width: 100%;
   min-width: 0;
 }
 

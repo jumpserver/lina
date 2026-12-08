@@ -189,6 +189,10 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .el-checkbox__inner {
+    border-radius: var(--list-corner-radius, 4px) !important;
+  }
+
   .el-checkbox.el-checkbox--small {
     --el-checkbox-font-size: 13px;
     --el-checkbox-checked-text-color: var(--color-text-primary);

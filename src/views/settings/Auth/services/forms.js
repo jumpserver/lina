@@ -31,16 +31,16 @@ const forms = {
   Lark: (f) => collaboration(f, 'LARK', ['LARK_APP_ID'], ['LARK_APP_SECRET']),
   Slack: (f) =>
     collaboration(f, 'SLACK', ['SLACK_CLIENT_ID'], ['SLACK_CLIENT_SECRET', 'SLACK_BOT_TOKEN']),
-  CAS({ enable, urlInput, logout, select, text, mapping, orgs }) {
+  CAS({ enable, input, logout, select, text, mapping, orgs }) {
     return {
       sections: {
         Basic: {
           AUTH_CAS: enable,
-          CAS_SERVER_URL: urlInput({
+          CAS_SERVER_URL: input({
             label: text('ServerURL'),
             placeholder: 'https://cas.example.org/cas/'
           }),
-          CAS_ROOT_PROXIED_AS: urlInput({
+          CAS_ROOT_PROXIED_AS: input({
             label: text('ProxyURL'),
             helpText: text('ProxyHelp'),
             placeholder: window.location.origin

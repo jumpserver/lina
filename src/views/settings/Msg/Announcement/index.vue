@@ -83,6 +83,7 @@ export default {
       SUBJECT: {
         ...requiredText,
         component: SettingsInput,
+        attrs: { class: 'settings-row--bounded' },
         el: { type: 'text', inlineEdit: true }
       },
       CONTENT: {
@@ -93,6 +94,7 @@ export default {
       },
       LINK: {
         component: SettingsInput,
+        attrs: { class: 'settings-row--bounded' },
         labelIcon: 'Link',
         el: { type: 'url', inlineEdit: true }
       },

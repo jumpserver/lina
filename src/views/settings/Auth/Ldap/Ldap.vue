@@ -74,6 +74,7 @@ export default {
     }
     const input = (key, placeholder, { max = 1024, multiline = false, helpText } = {}) => ({
       component: SettingsInput,
+      attrs: { class: 'settings-row--bounded' },
       label: text(key),
       helpText: helpText || text(key + 'Help'),
       required: true,
@@ -168,6 +169,7 @@ export default {
       [key('BIND_DN')]: input('BindDN', 'cn=reader,dc=example,dc=com', { multiline: true }),
       [key('BIND_PASSWORD')]: {
         component: SettingsPasswordInput,
+        attrs: { class: 'settings-row--bounded' },
         label: text('BindPassword'),
         helpText: text('BindPasswordHelp'),
         helpDetails: text('BindPasswordDetails'),
@@ -251,7 +253,7 @@ export default {
         helpDetails: text('MappingDetails'),
         required: true,
         trim: false,
-        attrs: { class: 'settings-row--wide' },
+        attrs: { class: 'settings-row--wide settings-row--bounded' },
         el: { rawText: true, lineWrapping: true, settingsStyle: true },
         rules: [
           {
