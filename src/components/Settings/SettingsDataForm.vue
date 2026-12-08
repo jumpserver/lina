@@ -3,6 +3,7 @@
     class="settings-data-form"
     :class="{
       'settings-data-form--pointer': pointerInteraction,
+      'settings-data-form--standard': standardLayout,
       'settings-data-form--muted-controls': mutedControls
     }"
     @click.capture="preventLabelActivation"
@@ -20,6 +21,7 @@
       :field-groups="fieldGroups"
       :divider-fields="dividerDefinitions.map((divider) => divider.field)"
       :column-count="columnCount"
+      :standard-layout="standardLayout"
       :wide-card-rows="wideCardRows"
       :equalize-two-columns="equalizeTwoColumns"
       :column-ratio="columnRatio"
@@ -92,6 +94,7 @@ export default {
     }
   },
   props: {
+    standardLayout: Boolean,
     mutedControls: { type: Boolean, default: true },
     columnCount: { type: Number, validator: (value) => [1, 2, 3, 4].includes(value) },
     wideCardRows: Boolean,
@@ -182,6 +185,7 @@ export default {
           wideColumn,
           compact = false,
           formCard = false,
+          inlineLabels = false,
           formSections = [],
           restoreDefaultFields = [],
           disclosures = []
@@ -201,6 +205,7 @@ export default {
           wideColumn,
           compact,
           formCard,
+          inlineLabels,
           formSections,
           restoreDefaults: hasDefaults
             ? Object.fromEntries(
@@ -744,13 +749,53 @@ export default {
     row-gap: 4px;
   }
 
+  .settings-card--inline-labels {
+    --settings-form-label-width: 160px;
+    --settings-form-label-gap: 22px;
+
+    &:not([data-field-layout='stacked']) .el-form-item.settings-row--inline-checkbox {
+      margin-inline-start: calc(var(--settings-form-label-width) + var(--settings-form-label-gap));
+    }
+
+    .el-form-item:not(.settings-row--wide, .settings-row--radio, .settings-row--inline-checkbox) {
+      justify-content: flex-start;
+      column-gap: var(--settings-form-label-gap);
+      margin-inline-start: 0;
+
+      .el-form-item__label {
+        flex: 0 0 var(--settings-form-label-width);
+        justify-content: flex-end;
+        min-width: 0;
+        max-width: 100%;
+        line-height: 30px;
+        text-align: end;
+      }
+
+      .el-form-item__content {
+        display: flex;
+        flex: 1 1 var(--settings-field-content-min-width, var(--settings-control-width, 230px));
+        flex-direction: column;
+        align-items: flex-start;
+        min-width: 0;
+        gap: 4px;
+
+        > :not(.help-block):not(.el-form-item__error) {
+          margin-inline-start: 0;
+        }
+      }
+    }
+  }
+
   // One wrapped value switches every ordinary field in the same card. Keep
   // each control's configured width and put its description below the value.
+  .settings-card--top-labels,
   .settings-card[data-field-layout='stacked'],
-  .settings-form-card {
+  .settings-form-card:not(.settings-card--inline-labels) {
     .el-form-item:not(.settings-row--wide, .settings-row--radio, .settings-row--inline-checkbox) {
       .el-form-item__label {
         flex-basis: 100%;
+        justify-content: flex-start;
+        text-align: start;
       }
 
       .el-form-item__content > .el-radio-group {
@@ -836,6 +881,47 @@ export default {
   .el-form-item.is-error .el-input__wrapper {
     border-width: 1px;
     box-shadow: none;
+  }
+}
+
+.settings-data-form--standard {
+  --settings-control-width: 560px;
+  --settings-field-content-min-width: 320px;
+
+  :deep(.form-fields.el-form) {
+    .settings-card--top-labels {
+      .el-form-item,
+      .settings-auto-save-error {
+        margin-inline-start: min(120px, max(0px, calc((100% - 560px) / 2)));
+      }
+
+      .settings-form-section__fields {
+        .el-form-item,
+        .settings-auto-save-error {
+          margin-inline-start: 0;
+        }
+      }
+    }
+
+    .el-form-item__content > .settings-input {
+      width: min(100%, 560px) !important;
+    }
+
+    .el-form-item__content > .settings-password-input {
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .settings-password-input .settings-password-input__editor {
+      flex-wrap: nowrap;
+
+      > .settings-input {
+        flex: 0 1 560px;
+        width: min(100%, 560px);
+        min-width: 0;
+        max-width: 100%;
+      }
+    }
   }
 }
 

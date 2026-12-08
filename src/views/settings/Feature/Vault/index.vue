@@ -1,6 +1,7 @@
 <template>
   <SettingsFormPanel alignment="start" :max-width="1000">
     <SettingsForm
+      layout="custom"
       :url="settingsUrl"
       :fields="fields"
       :fields-meta="fieldsMeta"

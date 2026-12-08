@@ -1,6 +1,6 @@
 <template>
   <AuthFormLoader v-slot="loaded" :url="settingsUrl">
-    <SettingsFormPanel alignment="start" :max-width="1000" :control-width="440">
+    <SettingsFormPanel alignment="start" constrain-surface :max-width="1000" :control-width="560">
       <SettingsForm
         ref="settingsForm"
         v-bind="loaded"

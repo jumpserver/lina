@@ -1,6 +1,7 @@
 <template>
   <Page>
     <SettingsForm
+      layout="custom"
       v-if="settings"
       url="/api/v1/xpack/interface/setting/"
       :object="settings"

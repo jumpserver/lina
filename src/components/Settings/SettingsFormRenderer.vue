@@ -23,9 +23,19 @@
     >
       <slot v-if="block.group" :name="`section:${block.group.id}`" />
       <component
-        :is="block.group?.formCard ? 'SettingsFormCard' : block.group ? 'SettingsCard' : 'div'"
+        :is="
+          block.group?.formCard
+            ? 'SettingsFormCard'
+            : block.group || standardLayout
+              ? 'SettingsCard'
+              : 'div'
+        "
         v-bind="cardProps(block.group)"
-        :class="{ 'settings-field-block': !block.group }"
+        :class="{
+          'settings-field-block': !block.group && !standardLayout,
+          'settings-card--inline-labels': !!block.group?.inlineLabels,
+          'settings-card--top-labels': standardLayout && !block.group?.inlineLabels
+        }"
         :data-card-id="block.group?.id"
         @save="$emit('saveCard', block.group.id)"
         @reset="$emit('resetCard', block.group.id)"
@@ -330,6 +340,7 @@ export default {
     this.columnLayoutObserver?.stop()
   },
   props: {
+    standardLayout: Boolean,
     dirtyFields: { type: Array, default: () => [] },
     dirtyCards: { type: Array, default: () => [] },
     incompleteCards: { type: Array, default: () => [] },
@@ -353,6 +364,7 @@ export default {
     },
     isCardLayout() {
       return (
+        !this.standardLayout &&
         this.visibleBlocks.length > 0 &&
         this.visibleBlocks.every((block) => block.group && !block.group.formCard)
       )
@@ -534,6 +546,7 @@ export default {
         ...(group.formCard
           ? {
               sectioned: !!group.formSections?.length,
+              inlineLabels: !!group.inlineLabels,
               showRestoreDefaults: Object.entries(group.restoreDefaults || {}).some(
                 ([name, value]) => !_.isEqual(this.value[name], value)
               ),

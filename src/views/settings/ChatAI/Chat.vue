@@ -1,6 +1,12 @@
 <template>
   <SettingsLoadState v-if="!initial" :failed="failed" @retry="load" />
-  <SettingsFormPanel v-else class="chat-ai-settings" alignment="start" :max-width="1000">
+  <SettingsFormPanel
+    v-else
+    class="chat-ai-settings"
+    alignment="start"
+    constrain-surface
+    :max-width="1000"
+  >
     <SettingsForm
       ref="settingsForm"
       :url="CHAT_SETTINGS_URL"

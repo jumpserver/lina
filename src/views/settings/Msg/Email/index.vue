@@ -1,17 +1,14 @@
 <template>
-  <SettingsFormPanel alignment="start" :max-width="1000">
-    <SettingsForm
-      ref="settingsForm"
-      v-bind="config"
-      :can-submit="$hasPerm('settings.change_email')"
-    />
-  </SettingsFormPanel>
+  <SettingsForm
+    ref="settingsForm"
+    v-bind="config"
+    :can-submit="$hasPerm('settings.change_email')"
+  />
 </template>
 
 <script>
 import {
   SettingsForm,
-  SettingsFormPanel,
   SettingsInput,
   SettingsPasswordInput,
   SettingsSelect,
@@ -34,7 +31,7 @@ import {
 
 export default {
   name: 'Email',
-  components: { SettingsForm, SettingsFormPanel },
+  components: { SettingsForm },
   data() {
     const text = (key) => this.$t(`EmailSettings.${key}`)
     const acceptPasswordStatus = (response) => {

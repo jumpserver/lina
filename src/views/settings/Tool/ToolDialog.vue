@@ -18,6 +18,7 @@
     >
       <div class="tool-parameters" :data-tool="tool.type">
         <SettingsForm
+          layout="custom"
           url=""
           :active="false"
           :muted-controls="false"

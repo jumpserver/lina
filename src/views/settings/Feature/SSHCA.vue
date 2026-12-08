@@ -4,6 +4,7 @@
     <div class="ssh-ca-layout">
       <SettingsFormPanel alignment="start" :max-width="1000" :control-width="440">
         <SettingsForm
+          layout="custom"
           ref="settingsForm"
           :url="settingsUrl"
           :initial="initial"
