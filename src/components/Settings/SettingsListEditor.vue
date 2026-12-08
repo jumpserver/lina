@@ -1,13 +1,11 @@
 <template>
   <div class="settings-list-editor">
-    <el-button
-      class="settings-manage-button"
+    <SettingsManageButton
+      :target="title"
       :disabled="isDisabled"
       :aria-busy="visible && loading"
       @click="openEditor"
-    >
-      {{ $t('SettingsForm.Manage') }}
-    </el-button>
+    />
     <SettingsListDialog
       ref="list"
       :visible="visible"
@@ -106,6 +104,7 @@
 
 <script>
 import SettingsListDialog from './SettingsListDialog.vue'
+import SettingsManageButton from './SettingsManageButton.vue'
 import SettingsInput from './SettingsInput.vue'
 import SettingsExpandIcon from './SettingsExpandIcon.vue'
 import { SETTINGS_EDITOR_CONTEXT } from './context'
@@ -113,7 +112,7 @@ import { SETTINGS_EDITOR_CONTEXT } from './context'
 export default {
   name: 'SettingsListEditor',
   inheritAttrs: false,
-  components: { SettingsListDialog, SettingsInput, SettingsExpandIcon },
+  components: { SettingsManageButton, SettingsListDialog, SettingsInput, SettingsExpandIcon },
   inject: {
     settingsEditorContext: { from: SETTINGS_EDITOR_CONTEXT, default: null }
   },
