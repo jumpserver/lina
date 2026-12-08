@@ -5352,5 +5352,12 @@
   "WFHowToHandle": "處理方式",
   "WFKeepApprovalHistory": "系統會保留審批記錄。所有工單結案並解除與規則的關聯後，即可封存此流程。",
   "WFNoVisibleReferences": "目前的權限範圍內沒有可查看的關聯記錄。若無法刪除，請聯絡具備檢視權限的管理員。",
-  "WFReferences": "關聯記錄"
+  "WFReferences": "關聯記錄",
+  "TicketJumpVNCDesktop": "JumpVNC 遠端桌面",
+  "TicketJumpVNCWeb": "JumpVNC 遠端桌面（網頁）",
+  "TicketJumpVNCClient": "JumpVNC 遠端桌面（用戶端）",
+  "TicketSSHTerminal": "SSH 終端機",
+  "TicketRDPDesktop": "RDP 遠端桌面",
+  "TicketAllProtocols": "所有協議",
+  "TicketSelectConnectionMethod": "請選擇本次申請的連接方式。"
 }

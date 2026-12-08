@@ -41,10 +41,15 @@ export const withClickHouseEndpoints = (protocols = []) => {
   })
 }
 
-export const getAssetProtocolChoices = (platform) =>
-  withClickHouseEndpoints(platform?.protocols || []).map((item) => {
+export const getAssetProtocolChoices = (platform, keepConfiguredSvnc = false) => {
+  const protocols = getVisiblePlatformProtocols(
+    platform?.protocols || [],
+    platform?.internal && !keepConfiguredSvnc
+  )
+  return withClickHouseEndpoints(protocols).map((item) => {
     const choice = { ...item }
     delete choice.id
     if (choice.name === 'http') choice.display_name = 'http(s)'
     return choice
   })
+}

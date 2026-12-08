@@ -5441,5 +5441,12 @@
   "ChangeSecretMatchSummary": "La recherche a trouvé {accounts} comptes candidats sur {assets} actifs. Les critères seront à nouveau vérifiés lors de l’exécution.",
   "ChangeSecretMatchStar": "L’astérisque (*) ne peut pas être utilisé seul. Pour sélectionner tous les noms d’utilisateur, saisissez .*",
   "ChangeSecretMatchLimited": "Le serveur n’a renvoyé que les {count} premiers comptes. Redémarrez le service backend mis à jour pour afficher toutes les correspondances.",
-  "PushMatchExisting": "Les règles d’expression régulière et d’exclusion ne permettent d’envoyer que les comptes existants. Elles ne créent aucun compte."
+  "PushMatchExisting": "Les règles d’expression régulière et d’exclusion ne permettent d’envoyer que les comptes existants. Elles ne créent aucun compte.",
+  "TicketJumpVNCDesktop": "Bureau à distance JumpVNC",
+  "TicketJumpVNCWeb": "Bureau à distance JumpVNC (web)",
+  "TicketJumpVNCClient": "Bureau à distance JumpVNC (client)",
+  "TicketSSHTerminal": "Terminal SSH",
+  "TicketRDPDesktop": "Bureau à distance RDP",
+  "TicketAllProtocols": "Tous les protocoles",
+  "TicketSelectConnectionMethod": "Sélectionnez une méthode de connexion pour les actifs sélectionnés."
 }

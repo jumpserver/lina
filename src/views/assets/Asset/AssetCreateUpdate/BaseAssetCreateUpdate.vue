@@ -81,6 +81,7 @@ export default {
     return {
       loading: true,
       platform: {},
+      configuredSvncPlatformId: null,
       initing: false,
       initPromise: null,
       pendingInit: false,
@@ -103,6 +104,13 @@ export default {
           [this.$t('Other'), ['directory_services', 'zone', 'labels', 'is_active', 'comment']]
         ],
         fieldsMeta: {},
+        afterGetFormValue: (value) => {
+          if (getUpdateId(this) && value.protocols?.some((p) => p.name === 'svnc')) {
+            this.configuredSvncPlatformId = getRelatedId(value.platform)
+            this.setPlatformConstrains()
+          }
+          return value
+        },
         performSubmit(validValues) {
           let url = this.url
           const id = getUpdateId(this)
@@ -254,7 +262,11 @@ export default {
     },
     async setPlatformConstrains() {
       const { platform } = this
-      const protocols = getAssetProtocolChoices(platform)
+      const protocols = getAssetProtocolChoices(
+        platform,
+        this.configuredSvncPlatformId != null &&
+          String(platform.id) === String(this.configuredSvncPlatformId)
+      )
       const protocolMeta = this.iConfig.fieldsMeta.protocols
       const protocolChoices = protocolMeta.el.choices
       protocolChoices.splice(0, protocolChoices.length, ...protocols)

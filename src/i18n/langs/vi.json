@@ -5350,5 +5350,12 @@
   "ChangeSecretMatchStar": "Dấu * đứng riêng không hợp lệ. Dùng .* để khớp với tất cả tên người dùng.",
   "ChangeSecretMatchLimited": "Máy chủ chỉ trả về {count} tài khoản đầu tiên. Hãy khởi động lại dịch vụ backend đã cập nhật để xem trước tất cả kết quả phù hợp.",
   "PushMatchExisting": "Quy tắc chọn và loại trừ theo biểu thức chính quy chỉ đẩy các tài khoản hiện có. Hệ thống sẽ không tạo tài khoản còn thiếu.",
-  "MCPPublicURLMissingHelp": "Chưa cấu hình URL truy cập MCP. Hãy liên hệ quản trị viên để bật MCP và đặt URL tại Cài đặt hệ thống → Trợ lý AI → Agent / MCP. Thông thường, hãy thêm /koko/mcp vào địa chỉ công khai của JumpServer sau khi bỏ /ui/. Nếu Koko được triển khai riêng hoặc proxy dùng đường dẫn tùy chỉnh, hãy nhập URL MCP công khai thực tế."
+  "MCPPublicURLMissingHelp": "Chưa cấu hình URL truy cập MCP. Hãy liên hệ quản trị viên để bật MCP và đặt URL tại Cài đặt hệ thống → Trợ lý AI → Agent / MCP. Thông thường, hãy thêm /koko/mcp vào địa chỉ công khai của JumpServer sau khi bỏ /ui/. Nếu Koko được triển khai riêng hoặc proxy dùng đường dẫn tùy chỉnh, hãy nhập URL MCP công khai thực tế.",
+  "TicketJumpVNCDesktop": "Máy tính từ xa JumpVNC",
+  "TicketJumpVNCWeb": "Máy tính từ xa JumpVNC (web)",
+  "TicketJumpVNCClient": "Máy tính từ xa JumpVNC (ứng dụng khách)",
+  "TicketSSHTerminal": "Thiết bị đầu cuối SSH",
+  "TicketRDPDesktop": "Máy tính từ xa RDP",
+  "TicketAllProtocols": "Tất cả giao thức",
+  "TicketSelectConnectionMethod": "Chọn phương thức kết nối cho các tài sản đã chọn."
 }

@@ -5348,5 +5348,12 @@
     "Printers": "Redirecionamento de impressoras",
     "PrintersHelp": "Use suas impressoras locais na área de trabalho remota",
     "ClientOptionsHelp": "Escolha os recursos ativados por padrão ao iniciar o cliente RDP local ou baixar um arquivo RDP"
-  }
+  },
+  "TicketJumpVNCDesktop": "Área de trabalho remota JumpVNC",
+  "TicketJumpVNCWeb": "Área de trabalho remota JumpVNC (web)",
+  "TicketJumpVNCClient": "Área de trabalho remota JumpVNC (cliente)",
+  "TicketSSHTerminal": "Terminal SSH",
+  "TicketRDPDesktop": "Área de trabalho remota RDP",
+  "TicketAllProtocols": "Todos os protocolos",
+  "TicketSelectConnectionMethod": "Selecione um método de conexão para os ativos selecionados."
 }

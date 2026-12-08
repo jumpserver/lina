@@ -5354,5 +5354,12 @@
   "WFHowToHandle": "対処方法",
   "WFKeepApprovalHistory": "承認履歴は保持されます。すべてのチケットの処理が完了し、ルールとの関連付けを解除すると、このワークフローをアーカイブできます。",
   "WFNoVisibleReferences": "現在の権限で確認できる関連レコードはありません。削除できない場合は、閲覧権限を持つ管理者にお問い合わせください。",
-  "WFReferences": "関連レコード"
+  "WFReferences": "関連レコード",
+  "TicketJumpVNCDesktop": "JumpVNC リモートデスクトップ",
+  "TicketJumpVNCWeb": "JumpVNC リモートデスクトップ（Web）",
+  "TicketJumpVNCClient": "JumpVNC リモートデスクトップ（クライアント）",
+  "TicketSSHTerminal": "SSH ターミナル",
+  "TicketRDPDesktop": "RDP リモートデスクトップ",
+  "TicketAllProtocols": "すべてのプロトコル",
+  "TicketSelectConnectionMethod": "選択した資産の接続方法を選んでください。"
 }
