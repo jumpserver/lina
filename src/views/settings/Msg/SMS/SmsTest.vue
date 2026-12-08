@@ -145,7 +145,7 @@ export default {
   min-width: 0;
 }
 .sms-test > .phone-input {
-  width: min(275px, 100%);
+  width: min(var(--settings-control-width), 100%);
   min-width: 0;
   border-radius: var(--list-corner-radius, 4px);
 }

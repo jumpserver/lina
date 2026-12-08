@@ -1,5 +1,5 @@
 <template>
-  <SettingsFormPanel alignment="start" :max-width="1000" :control-width="440">
+  <SettingsFormPanel alignment="start" :max-width="1000">
     <SettingsForm
       :url="settingsUrl"
       :fields="fields"
@@ -136,10 +136,15 @@ export default {
       }
       if (this.provider) {
         for (const name of this.provider.fields) {
-          meta[name] = { component: SettingsInput, el: { type: 'text' } }
+          meta[name] = {
+            component: SettingsInput,
+            attrs: { class: 'settings-row--bounded' },
+            el: { type: 'text' }
+          }
         }
         meta[this.provider.secret] = {
           component: SettingsPasswordInput,
+          attrs: { class: 'settings-row--bounded' },
           trim: false,
           el: this.secretProps(this.$t('SecretKey')),
           helpText: text('SecretHelp')

@@ -36,7 +36,6 @@ export const federatedForms = {
       t,
       text,
       input,
-      urlInput,
       checkbox,
       secret,
       number,
@@ -118,7 +117,7 @@ export const federatedForms = {
           })
         },
         'AuthServiceForm.StandardOidc': {
-          AUTH_OPENID_PROVIDER_ENDPOINT: urlInput({
+          AUTH_OPENID_PROVIDER_ENDPOINT: input({
             hidden: hideForKeycloak,
             label: text('IssuerURL'),
             placeholder: 'https://id.example.org',
@@ -127,12 +126,12 @@ export const federatedForms = {
           ...Object.fromEntries(
             Object.entries(endpoints).map(([key, label]) => [
               key,
-              urlInput({ label: text(label), hidden: hideForKeycloak })
+              input({ label: text(label), hidden: hideForKeycloak })
             ])
           )
         },
         'AuthServiceForm.Keycloak': {
-          AUTH_OPENID_SERVER_URL: providerInput(vm, urlInput, hideForStandard, {
+          AUTH_OPENID_SERVER_URL: providerInput(vm, input, hideForStandard, {
             label: text('KeycloakServer'),
             placeholder: 'https://keycloak.example.org',
             helpText: text('KeycloakServerHelp')
@@ -226,7 +225,6 @@ export const federatedForms = {
     t,
     text,
     input,
-    urlInput,
     secret,
     radio,
     verification,
@@ -263,8 +261,8 @@ export const federatedForms = {
           AUTH_OAUTH2_SCOPE: input({ label: text('Scopes'), required: false })
         },
         'AuthServiceForm.Endpoints': {
-          AUTH_OAUTH2_PROVIDER_AUTHORIZATION_ENDPOINT: urlInput(),
-          AUTH_OAUTH2_ACCESS_TOKEN_ENDPOINT: urlInput(),
+          AUTH_OAUTH2_PROVIDER_AUTHORIZATION_ENDPOINT: input(),
+          AUTH_OAUTH2_ACCESS_TOKEN_ENDPOINT: input(),
           AUTH_OAUTH2_ACCESS_TOKEN_METHOD: radio(
             text('TokenRequest'),
             [
@@ -276,8 +274,8 @@ export const federatedForms = {
               helpText: (method) => tokenMethodHelp[method] || text('TokenRequestHelp')
             }
           ),
-          AUTH_OAUTH2_PROVIDER_USERINFO_ENDPOINT: urlInput(),
-          AUTH_OAUTH2_PROVIDER_END_SESSION_ENDPOINT: urlInput(),
+          AUTH_OAUTH2_PROVIDER_USERINFO_ENDPOINT: input(),
+          AUTH_OAUTH2_PROVIDER_END_SESSION_ENDPOINT: input(),
           AUTH_OAUTH2_LOGOUT_COMPLETELY: logout
         },
         'AuthServiceForm.Security': {
@@ -305,7 +303,6 @@ export const federatedForms = {
       enable,
       text,
       input,
-      urlInput,
       json,
       radio,
       checkbox,
@@ -347,7 +344,7 @@ export const federatedForms = {
             ],
             { on: { change: clearMetadataErrors } }
           ),
-          SAML2_IDP_METADATA_URL: providerInput(vm, urlInput, useXML, {
+          SAML2_IDP_METADATA_URL: providerInput(vm, input, useXML, {
             label: text('IdpUrl'),
             placeholder: 'https://id.example.org/metadata.xml',
             helpText: text('MetadataHelp')
@@ -368,7 +365,7 @@ export const federatedForms = {
           SAML2_IDP_METADATA_XML: providerInput(vm, input, (values) => !useXML(values), {
             label: text('IdpXML'),
             helpText: text('MetadataXMLHelp'),
-            attrs: { class: 'settings-row--wide' },
+            attrs: { class: 'settings-row--wide settings-row--bounded' },
             el: { type: 'textarea', rows: 5, resize: 'vertical', spellcheck: 'false' }
           })
         },

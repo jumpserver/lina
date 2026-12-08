@@ -696,15 +696,21 @@ export default {
     }
   }
 
-  // Multiple choices use a full-width block below their label and explanation.
+  // Align standard inputs and full-row editors to the same right edge.
+  .settings-row--bounded,
+  .settings-row--wide .settings-certificate-input {
+    --settings-control-width: 560px;
+    --settings-wide-control-width: var(--settings-control-width);
+  }
+
   .settings-row--wide {
     .el-form-item__label {
       flex-basis: 100%;
     }
 
     .el-form-item__content > :not(.help-block):not(.el-form-item__error) {
-      flex-basis: 100%;
-      width: 100%;
+      flex-basis: var(--settings-wide-control-width, 100%);
+      width: var(--settings-wide-control-width, 100%);
       margin-top: 8px;
     }
   }

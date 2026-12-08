@@ -1,5 +1,5 @@
 <template>
-  <SettingsFormPanel alignment="start" :max-width="1000" :control-width="440">
+  <SettingsFormPanel alignment="start" :max-width="1000">
     <SettingsForm
       ref="settingsForm"
       v-bind="config"
@@ -54,6 +54,7 @@ export default {
     const input = (label, max, extra = {}) =>
       textField(this.$t, text(label), max, {
         component: SettingsInput,
+        attrs: { class: 'settings-row--bounded' },
         el: { inlineEdit: true },
         ...extra
       })
@@ -286,6 +287,7 @@ export default {
           autoSaveTrigger: 'blur',
           label: text('Recipient'),
           component: EmailTest,
+          attrs: { class: 'settings-row--bounded' },
           type: 'email-test',
           helpText: '',
           rules: [rules.EmailCheck, ...textField(this.$t, '', 128).rules]
