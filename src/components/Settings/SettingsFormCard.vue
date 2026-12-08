@@ -275,13 +275,13 @@ export default {
 
 .settings-form-card.settings-card--top-labels {
   :deep(.settings-form-section__fields) {
-    margin-inline-start: min(120px, max(0px, calc((100% - 560px) / 2)));
+    margin-inline-start: max(0px, calc((100% - 560px) / 2));
   }
 
   :deep(> .settings-card__footer) {
-    --settings-footer-field-offset: min(
-      120px,
-      max(0px, calc((100% - 2 * var(--settings-footer-content-inset) - 560px) / 2))
+    --settings-footer-field-offset: max(
+      0px,
+      calc((100% - 2 * var(--settings-footer-content-inset) - 560px) / 2)
     );
   }
 }

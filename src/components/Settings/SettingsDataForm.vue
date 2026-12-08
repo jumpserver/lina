@@ -892,7 +892,7 @@ export default {
     .settings-card--top-labels {
       .el-form-item,
       .settings-auto-save-error {
-        margin-inline-start: min(120px, max(0px, calc((100% - 560px) / 2)));
+        margin-inline-start: max(0px, calc((100% - 560px) / 2));
       }
 
       .settings-form-section__fields {
