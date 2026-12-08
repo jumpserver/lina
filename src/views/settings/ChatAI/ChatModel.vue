@@ -21,7 +21,14 @@
       :disabled="disabled || editor.isSubmitting() || !endpointReady"
       @click="refresh()"
     >
-      <el-icon v-if="!loading"><Refresh /></el-icon>
+      <el-icon v-if="!loading" :size="12" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round">
+          <path
+            d="M3 10a9 9 0 0 1 15.4-4.4L21 8m0-5v5h-5M21 14a9 9 0 0 1-15.4 4.4L3 16m0 5v-5h5"
+            stroke-width="2.2"
+          />
+        </svg>
+      </el-icon>
       <span>{{ t('ChatAIRefreshModels') }}</span>
     </el-button>
   </div>
@@ -30,7 +37,6 @@
 <script setup>
 import { computed, onBeforeUnmount, onDeactivated, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Refresh } from '@element-plus/icons-vue'
 import { discoverChatAIModels } from '@/api/chatAiSettings'
 import { SettingsSelect } from '@/components/Settings'
 import { message } from '@/utils/vue/message'

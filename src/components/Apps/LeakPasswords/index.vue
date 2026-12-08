@@ -1,12 +1,11 @@
 <template>
   <div class="weak-passwords">
-    <el-button
-      class="settings-manage-button"
+    <SettingsManageButton
+      :target="$t('LeakPasswordList')"
       :disabled="!canManage"
       :aria-busy="visible && loading"
       @click="onOpenDialog"
-      >{{ $t('SettingsForm.Manage') }}</el-button
-    >
+    />
     <SettingsListDialog
       ref="list"
       :visible="visible"
@@ -153,6 +152,7 @@
 
 <script>
 import { SettingsListDialog, SettingsInput } from '@/components/Settings'
+import SettingsManageButton from '@/components/Settings/SettingsManageButton.vue'
 import { createSourceIdCache } from '@/api/common'
 import { getErrorResponseMsg } from '@/utils/common'
 import Icon from '@/components/Widgets/Icon/index.vue'
@@ -161,7 +161,13 @@ import WeakPasswordTransfer from './WeakPasswordTransfer.vue'
 export default {
   name: 'LeakPasswords',
   inheritAttrs: false,
-  components: { SettingsListDialog, SettingsInput, WeakPasswordTransfer, Icon },
+  components: {
+    SettingsManageButton,
+    SettingsListDialog,
+    SettingsInput,
+    WeakPasswordTransfer,
+    Icon
+  },
   emits: ['count-change'],
   props: { url: { type: String, default: '/api/v1/settings/leak-passwords/' } },
   data() {
