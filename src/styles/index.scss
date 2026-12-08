@@ -223,7 +223,7 @@ textarea {
 
 // 文字提示相关
 .el-tooltip__popper.is-light {
-  background-color: #ebeef5 !important;
+  background-color: var(--el-fill-color-light, #ebeef5) !important;
 }
 
 .el-tooltip__popper.is-dark {
@@ -337,7 +337,7 @@ input[type='file'] {
 
   th {
     padding: 8px 0;
-    border-bottom: 1px solid #e7e7e7 !important;
+    border-bottom: 1px solid var(--el-table-border-color, var(--el-border-color-lighter)) !important;
 
     .caret-wrapper {
       height: 21px;
@@ -396,7 +396,7 @@ input[type='file'] {
       white-space: nowrap;
 
       &:hover {
-        border-right: 2px solid #ebeef5;
+        border-right: 2px solid var(--el-table-border-color, var(--el-border-color-lighter));
       }
     }
 
@@ -407,7 +407,7 @@ input[type='file'] {
     }
 
     &:last-child {
-      border-right: 1px solid #ebeef5 !important;
+      border-right: 1px solid var(--el-table-border-color, var(--el-border-color-lighter)) !important;
 
       .cell {
         border-right: none;
@@ -446,7 +446,7 @@ input[type='file'] {
 
       &:last-child {
         padding: 0;
-        border-right: 1px solid #ebeef5 !important;
+        border-right: 1px solid var(--el-table-border-color, var(--el-border-color-lighter)) !important;
 
         .cell {
           vertical-align: unset;
@@ -896,7 +896,7 @@ li.rmenu i.fa {
   min-height: 56px;
   margin-bottom: 0;
   padding: 15px 20px;
-  border-bottom: 1px solid #ebeef5;
+  border-bottom: 1px solid var(--el-border-color-lighter, #ebeef5);
   font-size: 16px;
   font-weight: 500;
   color: var(--color-text-primary);

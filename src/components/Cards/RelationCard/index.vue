@@ -406,7 +406,7 @@ tr td {
 }
 
 tr.item td {
-  border-top: 1px dashed #ebeef5;
+  border-top: 1px dashed var(--el-border-color-lighter, #ebeef5);
 }
 
 .box-margin {
