@@ -1,6 +1,11 @@
 <template>
   <div>
-    <el-tooltip v-if="formatterArgs.hasTips" :show-after="500" effect="dark" placement="bottom">
+    <component
+      :is="tableTooltip || 'el-tooltip'"
+      v-if="formatterArgs.hasTips"
+      :show-after="500"
+      placement="bottom"
+    >
       <template #content>
         <div>
           <template v-if="tipsIsArray">
@@ -15,7 +20,7 @@
         </div>
       </template>
       <i :class="'fa ' + iconClass" />
-    </el-tooltip>
+    </component>
     <i v-else :class="'fa ' + iconClass" />
   </div>
 </template>
@@ -26,6 +31,7 @@ import BaseFormatter from './base.vue'
 export default {
   name: 'StatusFormatter',
   extends: BaseFormatter,
+  inject: { tableTooltip: { default: null } },
   props: {
     formatterArgsDefault: {
       type: Object,

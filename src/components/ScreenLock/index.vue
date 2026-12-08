@@ -97,7 +97,6 @@
                 type="password"
                 class="screen-lock-password-input"
                 autocomplete="current-password"
-                :maxlength="128"
                 :disabled="busy"
                 autofocus
               />

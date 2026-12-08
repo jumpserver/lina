@@ -44,16 +44,24 @@
         <span>{{ $t('TemplateEditor.Format') }}</span>
       </button>
     </div>
-    <Codemirror
-      :model-value="value"
-      :disabled="disabled"
-      :extensions="extensions"
-      :style="editorStyle"
-      :tab-size="2"
-      :indent-with-tab="true"
-      @update:model-value="handleInput"
-      @ready="handleReady"
-    />
+    <div class="template-body-editor__source" :class="{ 'has-count': showCount }">
+      <Codemirror
+        :model-value="value"
+        :disabled="disabled"
+        :extensions="extensions"
+        :style="editorStyle"
+        :tab-size="2"
+        :indent-with-tab="true"
+        @update:model-value="handleInput"
+        @ready="handleReady"
+      />
+      <span v-if="showCount" class="template-body-editor__count">
+        <span :class="{ 'is-over-limit': maxlength != null && characterCount > maxlength }">{{
+          characterCount
+        }}</span>
+        <span>/{{ maxlength ?? '∞' }}</span>
+      </span>
+    </div>
     <p v-if="editorError" :id="errorId" class="template-body-editor__error" role="alert">
       {{ editorError }}
     </p>
@@ -91,6 +99,8 @@ export default {
     ariaInvalid: { type: [Boolean, String], default: undefined },
     ariaRequired: { type: [Boolean, String], default: undefined },
     disabled: Boolean,
+    showCount: Boolean,
+    maxlength: { type: Number, default: undefined },
     height: { type: [String, Number], default: '' }
   },
   emits: ['input', 'focus', 'blur', 'ready'],
@@ -118,6 +128,9 @@ export default {
     }
   },
   computed: {
+    characterCount() {
+      return Array.from(this.value).length
+    },
     editorError() {
       return this.validationError || this.formatError
     },
@@ -328,6 +341,41 @@ export default {
 
 .template-body-editor__format {
   @include editor.format-action;
+}
+
+.template-body-editor__source.has-count {
+  position: relative;
+
+  // Reserve the last line so the counter never covers text or shifts it on focus.
+  :deep(.cm-editor) {
+    padding-bottom: 22px;
+    background: linear-gradient(
+      to right,
+      var(--el-fill-color-light) var(--settings-editor-gutter-width, 0px),
+      var(--el-bg-color) 0
+    );
+  }
+
+  &:has(.cm-content:focus) .template-body-editor__count {
+    display: inline-flex;
+  }
+}
+
+.template-body-editor__count {
+  position: absolute;
+  inset-inline-end: 16px;
+  bottom: 4px;
+  display: none;
+  gap: 2px;
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+
+  .is-over-limit {
+    color: var(--el-color-danger);
+  }
 }
 
 .template-body-editor__error {

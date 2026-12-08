@@ -230,7 +230,7 @@ export class FormFieldGenerator {
   }
 
   afterGenerateField(field) {
-    field.label = toSentenceCase(field.label)
+    if (!field.preserveLabelCase) field.label = toSentenceCase(field.label)
 
     if (field.placeholder) {
       field.el.placeholder = field.placeholder

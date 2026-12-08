@@ -94,14 +94,20 @@
         class="action-item"
         @click="handleClick(action, $event)"
       >
-        <el-tooltip :content="action.tip" :disabled="!action.tip" :show-after="500" placement="top">
+        <component
+          :is="tableTooltip || 'el-tooltip'"
+          :content="action.tip"
+          :disabled="!action.tip"
+          :show-after="500"
+          :placement="tableTooltip ? 'bottom-end' : 'top'"
+        >
           <div class="action-content">
             <Icon v-if="action.icon" :icon="action.icon" class="pre-icon" />
             <span v-if="action.title" class="action-label">
               {{ action.title }}
             </span>
           </div>
-        </el-tooltip>
+        </component>
       </el-button>
     </template>
   </div>
@@ -113,6 +119,7 @@ import Icon from '@/components/Widgets/Icon/index.vue'
 
 export default {
   name: 'DataActions',
+  inject: { tableTooltip: { default: null } },
   components: {
     Icon
   },

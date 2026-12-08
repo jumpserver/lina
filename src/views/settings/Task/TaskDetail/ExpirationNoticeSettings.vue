@@ -2,6 +2,7 @@
   <IBox v-if="noticeFields" class="notification-settings" title="NotificationSettings">
     <GenericCreateUpdateForm
       ref="form"
+      class="settings-field-labels"
       :after-get-form-value="normalizeFormValue"
       :clean-form-value="cleanFormValue"
       :fields="fields"

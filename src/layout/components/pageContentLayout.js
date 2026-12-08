@@ -1,6 +1,7 @@
 import { unref } from 'vue'
 import { DRAWER_RUNTIME_CONTEXT } from '@/components/Drawer/context'
 
+export const PAGE_SIDEBAR_FIT = Symbol('pageSidebarFit')
 export const PAGE_CONTENT_CENTERED_DEFAULT = Symbol('pageContentCenteredDefault')
 
 // View shells choose their default; individual pages/tabs may override it.

@@ -1,190 +1,345 @@
 <template>
-  <IBox>
-    <GenericCreateUpdateForm v-bind="$data" />
-    <ImportDialog
-      v-if="dialogLdapUserImport"
-      v-model:visible="dialogLdapUserImport"
-      :category="category"
-    />
-    <TestLoginDialog v-model:visible="dialogTest" :category="category" />
-    <SyncSettingDialog v-if="dialogSyncSetting" v-model:visible="dialogSyncSetting" />
-  </IBox>
+  <AuthFormLoader v-slot="loaded" :url="settingsUrl">
+    <SettingsFormPanel alignment="start" :max-width="1000" :control-width="440">
+      <SettingsForm
+        ref="settingsForm"
+        v-bind="loaded"
+        :fields="fields"
+        :fields-meta="fieldsMeta"
+        :can-submit="$hasPerm('settings.change_auth')"
+        :after-get-form-value="loadSettings"
+        :perform-submit="save"
+        :after-save="syncEnabled"
+        :numeric-fields="numericFields"
+        :encrypted-fields="secretFields"
+        :has-detail-in-msg="false"
+        save-mode="manual"
+        submit-visible-fields-only
+      >
+        <template #form-actions>
+          <LdapActions :config="config" :password-configured="passwordConfigured" />
+        </template>
+      </SettingsForm>
+    </SettingsFormPanel>
+  </AuthFormLoader>
 </template>
+
 <script>
-import GenericCreateUpdateForm from '@/layout/components/GenericCreateUpdateForm/index.vue'
-import ImportDialog from './ImportDialog.vue'
-import TestLoginDialog from './TestLoginDialog.vue'
-import SyncSettingDialog from './SyncSettingDialog.vue'
-import { requestLdap } from './request'
-import { IBox, UploadKey } from '@/components'
-import rules, { JsonRequired } from '@/components/Form/DataForm/rules'
-import { JsonEditor, UpdateToken } from '@/components/Form/FormFields'
+import AuthFormLoader from '../components/AuthFormLoader.vue'
+import { certificateClearAction } from '../certificate'
+import { useId } from 'vue'
+import {
+  createSettingsNumberField,
+  SettingsCertificateInput,
+  SettingsForm,
+  SettingsFormPanel,
+  SettingsInput,
+  SettingsPasswordInput,
+  SettingsRadioGroup
+} from '@/components/Settings'
+import { previewPrivateKey } from '@/components/Settings/privateKeySummary'
+import JsonEditor from '@/components/Form/FormFields/JsonEditor.vue'
+import { encryptPassword } from '@/utils/secure'
+import LdapActions from './LdapActions.vue'
+import { createLdapConfig, transportForUri, uriForTransport } from './config'
 
 export default {
   name: 'Ldap',
-  components: {
-    GenericCreateUpdateForm,
-    IBox,
-    ImportDialog,
-    TestLoginDialog,
-    SyncSettingDialog
+  components: { AuthFormLoader, SettingsForm, SettingsFormPanel, LdapActions },
+  props: {
+    category: {
+      type: String,
+      default: 'ldap',
+      validator: (value) => ['ldap', 'ldap_ha'].includes(value)
+    }
+  },
+  emits: ['disabled'],
+  setup() {
+    return { formId: useId() }
   },
   data() {
-    const category = 'ldap'
-    const isLdaps = (formValue = {}) => {
-      const serverUri = formValue.AUTH_LDAP_SERVER_URI || ''
-      return serverUri.trim().toLowerCase().startsWith('ldaps://')
+    const config = createLdapConfig(this.category)
+    const { key, prefix, sections, hasTls, secretFields, numericFields } = config
+    const clearUrl = '/api/v1/settings/' + (this.category === 'ldap_ha' ? 'ldap-ha' : 'ldap')
+    const text = (key) => this.$t('LdapSettings.' + key)
+    const checkbox = (label, helpText = '') => {
+      const id = this.formId + '-' + label
+      return {
+        type: 'checkbox',
+        label: text(label),
+        helpText,
+        attrs: { class: 'settings-row--inline-checkbox', for: id },
+        el: { id }
+      }
     }
-    return {
-      category: category,
-      url: `/api/v1/settings/setting/?category=${category}`,
-      dialogTest: false,
-      dialogLdapUserImport: false,
-      dialogSyncSetting: false,
-      encryptedFields: [
-        'AUTH_LDAP_BIND_PASSWORD',
-        'AUTH_LDAP_CACERT_CONTENT',
-        'AUTH_LDAP_CERT_CONTENT',
-        'AUTH_LDAP_KEY_CONTENT'
+    const input = (key, placeholder, { max = 1024, multiline = false, helpText } = {}) => ({
+      component: SettingsInput,
+      label: text(key),
+      helpText: helpText || text(key + 'Help'),
+      required: true,
+      el: {
+        placeholder,
+        maxlength: max,
+        spellcheck: 'false',
+        autocorrect: 'off',
+        autocapitalize: 'off',
+        ...(multiline
+          ? { type: 'textarea', rows: 3, resize: 'vertical', class: 'ldap-multiline' }
+          : { inlineEdit: true })
+      },
+      rules: [
+        {
+          required: true,
+          whitespace: true,
+          trigger: 'blur',
+          message: this.$t('FieldRequiredError')
+        },
+        { max, trigger: 'blur', message: this.$t('SettingsForm.MaxLength', { max }) }
+      ]
+    })
+    const seconds = (key, min, max) => ({
+      ...createSettingsNumberField(
+        { min, max, unit: this.$t('SecurityAuthLayout.Seconds'), showControls: false },
+        this.$t('SettingsForm.IntegerRange', { min, max })
+      ),
+      label: text(key),
+      helpText: text(key + 'Help')
+    })
+    const encryptionOptions = [
+      { value: 'none', label: this.$t('EmailSettings.Unencrypted') },
+      { value: 'ldaps', label: text('LDAPS') },
+      { value: 'starttls', label: this.$t('EmailSettings.STARTTLS') }
+    ]
+    const tlsFile = (field, label, description, privateKey = false) => ({
+      component: SettingsCertificateInput,
+      type: 'certificate',
+      label,
+      attrs: { class: 'settings-row--wide' },
+      helpText: '',
+      hidden: (values) => !hasTls(values),
+      validateOnChange: false,
+      rules: [
+        {
+          trigger: 'submit',
+          validator: (_rule, value, done) =>
+            done(
+              value?.invalid || (value?.content && (!value.summary || value.summary.invalid))
+                ? new Error(
+                    this.$t(
+                      privateKey
+                        ? 'SettingsPrivateKey.ValidRequired'
+                        : 'SettingsCertificate.ValidRequired'
+                    )
+                  )
+                : undefined
+            )
+        }
       ],
-      fields: [
-        [
-          this.$t('Basic'),
-          [
-            'AUTH_LDAP',
-            'AUTH_LDAP_SERVER_URI',
-            'AUTH_LDAP_BIND_DN',
-            'AUTH_LDAP_BIND_PASSWORD',
-            'AUTH_LDAP_START_TLS',
-            'AUTH_LDAP_CACERT_CONTENT',
-            'AUTH_LDAP_CERT_CONTENT',
-            'AUTH_LDAP_KEY_CONTENT'
-          ]
-        ],
-        [
-          this.$t('Search'),
-          ['AUTH_LDAP_SEARCH_OU', 'AUTH_LDAP_SEARCH_FILTER', 'AUTH_LDAP_USER_ATTR_MAP']
-        ],
-        [
-          this.$t('Other'),
-          [
-            'AUTH_LDAP_STRICT_SYNC',
-            'AUTH_LDAP_CONNECT_TIMEOUT',
-            'AUTH_LDAP_SEARCH_PAGED_SIZE',
-            'AUTH_LDAP_CACHE_TIMEOUT',
-            'AUTH_LDAP_ALWAYS_UPDATE_USER'
-          ]
-        ]
-      ],
-      fieldsMeta: {
-        AUTH_LDAP_BIND_DN: {
-          rules: [rules.Required]
-        },
-        AUTH_LDAP_BIND_PASSWORD: {
-          component: UpdateToken
-        },
-        AUTH_LDAP_SEARCH_OU: {
-          rules: [rules.Required]
-        },
-        AUTH_LDAP_USER_ATTR_MAP: {
-          component: JsonEditor,
-          rules: [JsonRequired]
-        },
-        AUTH_LDAP_CACERT_CONTENT: {
-          component: UploadKey,
-          helpText: this.$t('AuthLdapCACertHelpText'),
-          hidden: (formValue) => !isLdaps(formValue)
-        },
-        AUTH_LDAP_CERT_CONTENT: {
-          component: UploadKey,
-          helpText: this.$t('AuthLdapCertHelpText'),
-          hidden: (formValue) => !isLdaps(formValue)
-        },
-        AUTH_LDAP_KEY_CONTENT: {
-          component: UploadKey,
-          helpText: this.$t('AuthLdapKeyHelpText'),
-          hidden: (formValue) => !isLdaps(formValue)
+      el: {
+        field,
+        label,
+        description,
+        privateKey,
+        ...(privateKey ? { accept: '.pem,.key' } : {}),
+        clearCertificate: certificateClearAction(this, clearUrl + '/certificate/clear/', field),
+        preview: privateKey
+          ? previewPrivateKey
+          : (content, filename) =>
+              this.$axios.post(
+                '/api/v1/settings/ldap/certificate/preview/',
+                { content: encryptPassword(content), filename },
+                { disableFlashErrorMsg: true }
+              )
+      }
+    })
+    const fieldsMeta = {
+      [prefix]: checkbox(this.category === 'ldap_ha' ? 'EnableHA' : 'Enable'),
+      [key('SERVER_URI')]: {
+        ...input('Server', 'ldaps://ldap.example.com:636'),
+        helpDetails: text('ServerDetails'),
+        on: {
+          input: ([uri], updateForm) => {
+            const current = this.$refs.settingsForm.getValues()[key('TRANSPORT')]
+            const mode = transportForUri(uri, current)
+            if (mode !== current) updateForm({ [key('TRANSPORT')]: mode })
+          }
         }
       },
-      hasDetailInMsg: false,
-      moreButtons: [
-        {
-          title: this.$t('LdapConnectTest'),
-          disabled: !this.$hasPerm('settings.change_auth'),
-          loading: false,
-          callback: async function (value, form, btn) {
-            if (value['AUTH_LDAP_BIND_PASSWORD'] === undefined) {
-              value['AUTH_LDAP_BIND_PASSWORD'] = ''
-            }
-            ;[
-              'AUTH_LDAP_CACERT_CONTENT',
-              'AUTH_LDAP_CERT_CONTENT',
-              'AUTH_LDAP_KEY_CONTENT'
-            ].forEach((key) => {
-              if (value[key] === undefined) {
-                value[key] = ''
+      [key('BIND_DN')]: input('BindDN', 'cn=reader,dc=example,dc=com', { multiline: true }),
+      [key('BIND_PASSWORD')]: {
+        component: SettingsPasswordInput,
+        label: text('BindPassword'),
+        helpText: text('BindPasswordHelp'),
+        helpDetails: text('BindPasswordDetails'),
+        trim: false,
+        el: {
+          field: key('BIND_PASSWORD'),
+          label: text('BindPassword'),
+          maxlength: 1024,
+          placeholder: text('PasswordPlaceholder'),
+          configured: () => this.passwordConfigured,
+          clearHelp: text('ClearPasswordHelp'),
+          clearPassword: (context) =>
+            context.runFieldAction({
+              fields: [key('BIND_PASSWORD')],
+              perform: async () => {
+                const response = await this.$axios.post(
+                  clearUrl + '/password/clear/',
+                  {},
+                  { disableFlashErrorMsg: true }
+                )
+                if (response?.[key('BIND_PASSWORD_CONFIGURED')] !== false) {
+                  throw new Error(this.$t('SettingsPassword.ClearFailed'))
+                }
+                this.passwordConfigured = false
+                return { [key('BIND_PASSWORD')]: '' }
               }
             })
-            btn.loading = true
-            try {
-              const data = await requestLdap(this.category, {
-                msg_type: 'testing_config',
-                ...value
-              })
-              this.$message.success(data.msg)
-            } catch (error) {
-              this.$message.error(error.message)
-            } finally {
-              btn.loading = false
-            }
-          }.bind(this)
         },
-        {
-          title: this.$t('LdapLoginTest'),
-          disabled: !this.$hasPerm('settings.change_auth'),
-          callback: function (value, form) {
-            this.dialogTest = true
-          }.bind(this)
-        },
-        {
-          title: this.$t('LdapBulkImport'),
-          disabled: !this.$hasPerm('settings.change_auth'),
-          callback: function (value, form) {
-            this.dialogLdapUserImport = true
-          }.bind(this)
-        },
-        {
-          title: this.$t('SyncSetting'),
-          disabled: !this.$hasPerm('settings.change_auth'),
-          callback: function (value, form) {
-            this.dialogSyncSetting = true
-          }.bind(this)
-        }
-      ],
-      submitMethod: () => 'patch',
-      afterGetFormValue(obj) {
-        return obj
+        rules: [
+          { max: 1024, trigger: 'blur', message: this.$t('SettingsForm.MaxLength', { max: 1024 }) }
+        ]
       },
-      cleanFormValue(data) {
-        if (data['AUTH_LDAP_BIND_PASSWORD'] === '') {
-          delete data['AUTH_LDAP_BIND_PASSWORD']
+      [key('CONNECT_TIMEOUT')]: seconds('ConnectTimeout', 1, 300),
+      [key('TRANSPORT')]: {
+        component: SettingsRadioGroup,
+        type: 'radio-group',
+        label: this.$t('EmailSettings.Encryption'),
+        options: encryptionOptions,
+        // AutoDataForm extracts parenthesized hints from its own options.
+        // Keep the complete label on the inline radios, including "(insecure)".
+        el: { inline: true, options: encryptionOptions.map((option) => ({ ...option })) },
+        helpText: (value) =>
+          text({ ldaps: 'LDAPSHelp', starttls: 'StartTLSHelp' }[value] || 'PlainHelp'),
+        on: {
+          change: ([mode], updateForm) => {
+            const uri = this.$refs.settingsForm.getValues()[key('SERVER_URI')]
+            const next = uriForTransport(uri, mode)
+            if (uri !== next) updateForm({ [key('SERVER_URI')]: next })
+          }
         }
-        ;['AUTH_LDAP_CACERT_CONTENT', 'AUTH_LDAP_CERT_CONTENT', 'AUTH_LDAP_KEY_CONTENT'].forEach(
-          (key) => {
-            if (data[key] === '') {
-              delete data[key]
+      },
+      [key('CACERT_CONTENT')]: tlsFile(
+        key('CACERT_CONTENT'),
+        this.$t('CACertificate'),
+        this.$t('AuthLdapCACertHelpText')
+      ),
+      [key('CERT_CONTENT')]: tlsFile(
+        key('CERT_CONTENT'),
+        this.$t('ClientCertificate'),
+        this.$t('AuthLdapCertHelpText')
+      ),
+      [key('KEY_CONTENT')]: tlsFile(
+        key('KEY_CONTENT'),
+        text('PrivateKey'),
+        this.$t('AuthLdapKeyHelpText'),
+        true
+      ),
+      [key('SEARCH_OU')]: input('SearchBase', 'ou=People,dc=example,dc=com', {
+        max: 4096,
+        multiline: true,
+        helpText: this.$t('LdapSettings.SearchBaseHelp', { separator: '|' })
+      }),
+      [key('SEARCH_FILTER')]: {
+        ...input('Filter', '(uid=%(user)s)', { multiline: true }),
+        helpDetails: text('FilterDetails')
+      },
+      [key('USER_ATTR_MAP')]: {
+        component: JsonEditor,
+        label: text('Mapping'),
+        helpText: text('MappingHelp'),
+        helpDetails: text('MappingDetails'),
+        required: true,
+        trim: false,
+        attrs: { class: 'settings-row--wide' },
+        el: { rawText: true, lineWrapping: true, settingsStyle: true },
+        rules: [
+          {
+            required: true,
+            trigger: 'blur',
+            validator: (_rule, value, done) => {
+              if (!value?.trim()) return done(new Error(this.$t('FieldRequiredError')))
+              try {
+                const map = JSON.parse(value)
+                if (!map || typeof map !== 'object' || Array.isArray(map)) {
+                  return done(new Error(text('InvalidMapping')))
+                }
+              } catch {
+                return done(new Error(this.$t('InvalidJson')))
+              }
+              done()
             }
           }
-        )
-        return data
-      }
+        ]
+      },
+      [key('SEARCH_PAGED_SIZE')]: {
+        ...createSettingsNumberField(
+          { unit: text('Entries'), showControls: false },
+          this.$t('IntegerRequired')
+        ),
+        label: text('PageSize'),
+        helpText: text('PageSizeHelp')
+      },
+      [key('CACHE_TIMEOUT')]: {
+        ...seconds('CacheTimeout', 0, 31104000),
+        helpDetails: text('CacheTimeoutDetails')
+      },
+      [key('ALWAYS_UPDATE_USER')]: checkbox('UpdateOnLogin', text('UpdateOnLoginHelp')),
+      [key('STRICT_SYNC')]: checkbox('StrictSync', text('StrictSyncHelp'))
+    }
+    for (const meta of Object.values(fieldsMeta)) {
+      meta.helpTextAsTip = false
+      meta.helpTextAsPlaceholder = false
+    }
+    return {
+      config,
+      settingsUrl: '/api/v1/settings/setting/?category=' + this.category,
+      passwordConfigured: false,
+      secretFields,
+      numericFields,
+      fieldsMeta,
+      fields: [
+        [
+          '',
+          sections.flatMap((section) => section.fields),
+          { subgroup: true, compact: true, formCard: true, formSections: sections }
+        ]
+      ]
+    }
+  },
+  methods: {
+    loadSettings(response) {
+      this.passwordConfigured = response[this.config.key('BIND_PASSWORD_CONFIGURED')] === true
+      return this.config.readDraft(response)
+    },
+    async save(changes) {
+      const saved = await this.$axios.patch(
+        this.settingsUrl,
+        this.config.toPayload(changes, encryptPassword)
+      )
+      return this.loadSettings(saved)
+    },
+    syncEnabled(response, changes) {
+      const key = this.config.prefix
+      if (!Object.hasOwn(changes, key)) return
+      const value = response[key] ?? changes[key]
+      this.$store.commit('settings/SET_AUTH_METHOD_STATUS', { key, value })
+      if (!value) this.$emit('disabled')
     }
   }
 }
 </script>
 
 <style scoped>
-.listTable :deep(.table-action-right-side) {
-  padding-top: 0 !important;
+:deep([data-setting-field$='_BIND_PASSWORD'] .help-block) {
+  order: 1;
+}
+
+:deep(.ldap-multiline.el-textarea) {
+  width: min(100%, var(--settings-control-width));
+}
+
+:deep(.ldap-multiline.el-textarea:not(.is-disabled):not(:focus-within)) {
+  --el-input-bg-color: var(--settings-control-background, var(--el-fill-color-light));
 }
 </style>

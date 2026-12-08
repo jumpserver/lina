@@ -31,7 +31,12 @@
         @reset="$emit('resetCard', block.group.id)"
         @restore-defaults="$emit('restoreCardDefaults', block.group.id)"
       >
-        <template v-if="block.group && $slots[`id:${block.group.id}`]" #header>
+        <template
+          v-if="
+            block.group && !dividerFields.includes(block.group.id) && $slots[`id:${block.group.id}`]
+          "
+          #header
+        >
           <slot :name="`id:${block.group.id}`" />
         </template>
         <template v-if="block.group?.formCard && $slots['form-actions']" #actions>
@@ -56,7 +61,12 @@
           @update:expanded="setSegmentExpanded(segment, $event)"
         >
           <template v-for="item in segment.items" :key="item.id">
-            <slot v-if="!isHidden(item) && item.id !== block.group?.id" :name="`id:${item.id}`" />
+            <slot
+              v-if="
+                !isHidden(item) && (item.id !== block.group?.id || dividerFields.includes(item.id))
+              "
+              :name="`id:${item.id}`"
+            />
             <component
               :is="item.type === GROUP ? 'render-form-group' : 'render-form-item'"
               :collapsed="collapsedFields.includes(item.id)"
@@ -79,7 +89,23 @@
               </template>
               <template #label-append>
                 <el-icon v-if="item.labelIcon" class="settings-field-label-icon" aria-hidden="true">
-                  <component :is="item.labelIcon" />
+                  <svg
+                    v-if="item.labelIcon === 'Link'"
+                    class="settings-field-link-icon"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="M7 4.5 9.2 2.3a3.18 3.18 0 0 1 4.5 4.5l-2.3 2.3a3.18 3.18 0 0 1-4.5 0"
+                    />
+                    <path
+                      d="M9 11.5 6.8 13.7a3.18 3.18 0 0 1-4.5-4.5l2.3-2.3a3.18 3.18 0 0 1 4.5 0"
+                    />
+                  </svg>
+                  <component :is="item.labelIcon" v-else />
                 </el-icon>
                 <span v-if="fieldLabelStatus(item)" class="settings-field-label-status">
                   <SettingsStatusIcon v-bind="fieldLabelStatus(item)" />
@@ -125,6 +151,7 @@ import SettingsFormCard from './SettingsFormCard.vue'
 import SettingsFormSection from './SettingsFormSection.vue'
 import SettingsStatusIcon from './SettingsStatusIcon.vue'
 import { observeCardColumnLayout } from './cardColumnLayout'
+import { PAGE_SIDEBAR_FIT } from '@/layout/components/pageContentLayout'
 
 const RenderFormItem = ElFormRenderer.components.RenderFormItem
 
@@ -184,7 +211,21 @@ function cardPositions(blocks, count) {
   }
   let mediumRows = 1
   let threeRows = 1
-  if (count >= 3) {
+  if (
+    count === 4 &&
+    columns.every((track) => track.length === 1 && track[0].group?.wideColumn == null)
+  ) {
+    // Reflow a single row of four cards without stacking three on the left.
+    const [first, second, third, fourth] = columns.flat()
+    mediumRows = placeColumns(
+      [
+        [first, third],
+        [second, fourth]
+      ],
+      '--settings-medium-area'
+    )
+    threeRows = placeColumns([[first], [second], [third, fourth]], '--settings-three-area')
+  } else if (count >= 3) {
     const right = columns[lastColumn]
     const onRight = new Set(right)
     const left = blocks.filter((block) => !onRight.has(block))
@@ -261,13 +302,31 @@ export default {
   data() {
     return { expandedDisclosures: {}, expandedFormSections: {} }
   },
+  inject: {
+    fitSidebarToContent: { from: PAGE_SIDEBAR_FIT, default: null }
+  },
+  watch: {
+    isCardLayout: {
+      flush: 'post',
+      handler: 'syncCardWidth'
+    }
+  },
   mounted() {
     this.columnLayoutObserver = observeCardColumnLayout(this.$el)
+    this.syncCardWidth()
+  },
+  activated() {
+    if (!this.stopCardWidth) this.syncCardWidth()
+  },
+  deactivated() {
+    this.stopCardWidth?.()
+    this.stopCardWidth = null
   },
   updated() {
     this.columnLayoutObserver?.refresh()
   },
   beforeUnmount() {
+    this.stopCardWidth?.()
     this.columnLayoutObserver?.stop()
   },
   props: {
@@ -315,8 +374,9 @@ export default {
       }
     },
     columnTemplate() {
+      const min = this.isCardLayout ? 'var(--settings-card-min-width)' : '0'
       if (this.effectiveColumnCount >= 3) {
-        return `repeat(${this.effectiveColumnCount - 1}, minmax(0, 1fr)) minmax(0, 1.12fr)`
+        return `repeat(${this.effectiveColumnCount - 1}, minmax(${min}, 1fr)) minmax(${min}, 1.12fr)`
       }
       const ratio = Number.isFinite(this.columnRatio) && this.columnRatio > 0 ? this.columnRatio : 1
       if (this.effectiveColumnCount !== 2) return 'minmax(0, 1fr)'
@@ -327,10 +387,24 @@ export default {
         const [first] = columnWidths('100%', this)
         return `minmax(0, ${first}) minmax(0, 1fr)`
       }
-      return `minmax(0, ${ratio}fr) minmax(0, 1fr)`
+      return `minmax(${min}, ${ratio}fr) minmax(${min}, 1fr)`
     }
   },
   methods: {
+    syncCardWidth() {
+      this.stopCardWidth?.()
+      this.stopCardWidth = null
+      const grid = this.$el
+      if (!this.fitSidebarToContent || !this.isCardLayout || !grid?.isConnected) return
+      if (grid.closest('.el-dialog, .el-drawer, .page.drawer')) return
+      const container = grid.closest('.settings-data-form')
+      const cardWidth = parseFloat(
+        getComputedStyle(grid).getPropertyValue('--settings-card-max-width')
+      )
+      if (container && cardWidth) {
+        this.stopCardWidth = this.fitSidebarToContent(container, cardWidth)
+      }
+    },
     blockSegments(block) {
       const byField = new Map(
         (block.group?.disclosures || []).flatMap((section) =>
@@ -453,6 +527,7 @@ export default {
         title: group.title ? this.$t(group.title) : '',
         description: group.description ? this.$t(group.description) : '',
         descriptionSummary: group.descriptionSummary ? this.$t(group.descriptionSummary) : '',
+        headerExtra: group.headerExtra,
         compact: !!group.compact,
         hidden: !!group.hidden,
         collapsed: !!group.collapsed,
@@ -483,6 +558,12 @@ export default {
   color: var(--el-text-color-secondary);
 }
 
+.settings-field-link-icon {
+  color: var(--el-text-color-regular);
+  fill: none;
+  stroke-width: calc(var(--settings-field-label-weight) * 0.0032);
+}
+
 .settings-form-grid.el-form-renderer.el-form {
   --settings-column-gap: 20px;
   display: grid;
@@ -505,6 +586,7 @@ export default {
 
 .settings-form-grid--cards {
   --settings-card-max-width: 600px;
+  --settings-card-min-width: min(460px, 100%);
 }
 
 @container settings-form (width > 960px) {
@@ -528,7 +610,10 @@ export default {
 
 @container settings-form (1480px <= width < 2000px) {
   .settings-form-grid.el-form-renderer.el-form[data-columns='4'] {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.12fr);
+    grid-template-columns: repeat(2, minmax(var(--settings-card-min-width, 0px), 1fr)) minmax(
+        var(--settings-card-min-width, 0px),
+        1.12fr
+      );
     grid-template-rows: var(--settings-three-rows);
   }
 
@@ -585,7 +670,7 @@ export default {
 
 @container settings-form (960px < width < 1480px) {
   .settings-form-grid.el-form-renderer.el-form:is([data-columns='3'], [data-columns='4']) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(var(--settings-card-min-width, 0px), 1fr));
     grid-template-rows: var(--settings-medium-rows);
   }
 

@@ -1,4 +1,39 @@
-.settings-form-actions > .el-button.el-button--small {
+// Shared by settings cards, forms, dialogs and hand-written drawer fields.
+// Leave line height to each layout so switches and inline controls stay aligned.
+:is(.settings-data-form, .settings-field-labels)
+  .data-form-container
+  .form-fields.el-form
+  .el-form-item
+  .el-form-item__label,
+.settings-dialog .el-form:not(.form-fields) .el-form-item > .el-form-item__label,
+.settings-field-label {
+  --settings-field-label-weight: 500;
+  color: var(--settings-field-label-color, #1f2328);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: var(--settings-field-label-weight);
+}
+
+.settings-catalog-card__heading-text.settings-field-label {
+  --settings-field-label-weight: 600;
+}
+
+// Element Plus uses filled SVG paths, which do not inherit font weight.
+// Add a proportional stroke for icons paired with bold action text.
+.settings-manage-button > span > .el-icon:not(.is-loading):has(+ span) > svg {
+  stroke: currentColor;
+  stroke-width: max(0%, calc((var(--settings-action-font-weight, 600) - 400) * 0.012%));
+  stroke-linejoin: round;
+}
+
+.settings-select-options .settings-option-default {
+  margin-inline-start: 8px;
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+}
+
+.settings-form-actions > .el-button.el-button--small,
+.settings-form-actions > .form-action-hint > .el-button.el-button--small {
   flex-shrink: 0;
   height: 30px;
   min-height: 30px;
@@ -140,5 +175,83 @@
 
   &:is(:hover, :focus, :active) .el-dialog__close {
     color: var(--el-text-color-secondary);
+  }
+}
+
+// Opt in to the same choice tiles for plain form fields and custom groups.
+.settings-data-form .el-form-item__content .settings-checkbox-grid.el-checkbox-group {
+  display: grid;
+  grid-template-columns: repeat(var(--settings-checkbox-columns, 2), minmax(0, 1fr));
+  align-items: stretch;
+  gap: 8px 12px;
+
+  @container settings-card (max-width: 350px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .el-checkbox.el-checkbox--small {
+    --el-checkbox-font-size: 13px;
+    --el-checkbox-checked-text-color: var(--color-text-primary);
+    align-items: flex-start;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    height: auto;
+    min-height: 36px;
+    margin: 0;
+    padding: 7px 10px;
+    border: 1px solid var(--el-border-color-light);
+    border-radius: var(--list-corner-radius, 4px);
+    background: var(--el-bg-color);
+    white-space: normal;
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease;
+
+    &:not(.is-disabled):hover {
+      border-color: var(--el-border-color);
+      background-color: var(--el-fill-color-lighter);
+    }
+
+    &.is-checked:not(.is-disabled) {
+      border-color: var(--el-border-color);
+      background-color: var(--el-fill-color-light);
+
+      &:hover {
+        background-color: var(--el-fill-color);
+      }
+    }
+
+    &.is-disabled {
+      border-color: var(--el-border-color-light);
+      background: var(--el-fill-color-light);
+    }
+
+    .el-checkbox__input {
+      display: inline-flex;
+      align-items: center;
+      flex: 0 0 auto;
+      height: 20px;
+      margin: 0;
+    }
+
+    .el-checkbox__label {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0 7px;
+      min-width: 0;
+      padding-inline-start: 7px;
+      line-height: 20px;
+      white-space: normal;
+      overflow: visible;
+      overflow-wrap: anywhere;
+    }
+
+    @media (pointer: coarse) {
+      min-height: 44px;
+      padding-block: 10px;
+    }
   }
 }

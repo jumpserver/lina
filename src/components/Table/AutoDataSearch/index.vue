@@ -4,12 +4,15 @@
       v-if="shouldFold"
       :aria-label="$t('Search')"
       :aria-expanded="false"
-      :title="$t('Search')"
+      :title="tableTooltip ? undefined : $t('Search')"
       class="search-btn"
       size="small"
       @click="handleManualSearch"
     >
-      <svg-icon icon-class="search" />
+      <component :is="tableTooltip" v-if="tableTooltip" :content="$t('Search')" :show-after="300">
+        <svg-icon icon-class="search" />
+      </component>
+      <svg-icon v-else icon-class="search" />
     </el-button>
     <TagSearch
       v-bind="tagSearchAttrs()"
@@ -34,6 +37,7 @@ import i18n from '@/i18n/i18n'
 
 export default {
   name: 'AutoDataSearch',
+  inject: { tableTooltip: { default: null } },
   components: {
     TagSearch
   },

@@ -73,11 +73,19 @@
             <template #reference>
               <el-button
                 :aria-label="$t('SavedSearchConditions')"
-                :title="$t('SavedSearchConditions')"
+                :title="tableTooltip ? undefined : $t('SavedSearchConditions')"
                 class="search-history-button search-filter"
                 size="small"
               >
-                <svg-icon icon-class="history" />
+                <component
+                  :is="tableTooltip"
+                  v-if="tableTooltip"
+                  :content="$t('SavedSearchConditions')"
+                  :show-after="300"
+                >
+                  <svg-icon icon-class="history" />
+                </component>
+                <svg-icon v-else icon-class="history" />
               </el-button>
             </template>
             <div class="search-history-menu">
@@ -288,6 +296,7 @@ const SEARCH_INPUT_WIDTH = 280
 const MIN_SEARCH_INPUT_WIDTH = 180
 export default {
   name: 'TableAction',
+  inject: { tableTooltip: { default: null } },
   components: {
     LabelSearch,
     NodeSearch,

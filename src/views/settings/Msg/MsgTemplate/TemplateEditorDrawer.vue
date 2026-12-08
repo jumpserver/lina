@@ -22,7 +22,10 @@
           v-show="viewMode !== 'preview'"
           class="template-editor__subject jms-form-controls"
         >
-          <div id="notification-template-subject-label" class="template-editor__subject-label">
+          <div
+            id="notification-template-subject-label"
+            class="template-editor__subject-label settings-field-label"
+          >
             <span class="template-editor__required-mark" aria-hidden="true">*</span>
             {{ $t('NotificationTemplates.PreviewSubject') }}
             <SettingsFieldDirtyIndicator :dirty="Object.hasOwn(changes, 'subject')" />
@@ -58,7 +61,7 @@
           :aria-label="$t('NotificationTemplates.EditorBody')"
         >
           <div class="template-editor__section-heading">
-            <h3>
+            <h3 class="settings-field-label">
               {{ $t('NotificationTemplates.EditorBody') }}
               <SettingsFieldDirtyIndicator :dirty="bodyChanged" />
             </h3>
@@ -745,9 +748,6 @@ export default {
   display: flex;
   align-items: center;
   margin-bottom: 10px;
-  color: var(--el-text-color-primary);
-  font-size: 13px;
-  font-weight: 500;
   line-height: 1.6;
 }
 .template-editor__subject-input {
@@ -781,9 +781,6 @@ export default {
   display: flex;
   align-items: center;
   margin: 0;
-  color: var(--el-text-color-primary);
-  font-size: 13px;
-  font-weight: 500;
   line-height: 1.6;
 }
 .template-editor__notice {
