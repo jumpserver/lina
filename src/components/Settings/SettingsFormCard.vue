@@ -5,6 +5,8 @@
     :class="{
       'settings-form-card--warning': warning,
       'settings-form-card--sectioned': sectioned,
+      'settings-form-card--inline-labels': inlineLabels,
+      'settings-card--inline-labels': inlineLabels,
       'settings-form-card--sticky-footer': (dirty || incomplete) && stickyFooter
     }"
     :title="title"
@@ -73,6 +75,7 @@ export default {
     pending: Boolean,
     warning: Boolean,
     sectioned: Boolean,
+    inlineLabels: Boolean,
     showRestoreDefaults: Boolean,
     canSubmit: { type: Boolean, default: true }
   },
@@ -249,6 +252,38 @@ export default {
 
 .settings-form-card--sectioned :deep(> .settings-card__footer) {
   --settings-footer-field-offset: var(--settings-section-field-indent, 150px);
+}
+
+.settings-form-card--inline-labels {
+  --settings-form-label-width: 160px;
+  --settings-form-label-gap: 22px;
+
+  :deep(.settings-form-section__fields) {
+    margin-inline-start: 0;
+  }
+
+  :deep(> .settings-card__footer) {
+    --settings-footer-field-offset: calc(
+      var(--settings-form-label-width) + var(--settings-form-label-gap)
+    );
+  }
+
+  &[data-field-layout='stacked'] :deep(> .settings-card__footer) {
+    --settings-footer-field-offset: 0px;
+  }
+}
+
+.settings-form-card.settings-card--top-labels {
+  :deep(.settings-form-section__fields) {
+    margin-inline-start: max(0px, calc((100% - 560px) / 2));
+  }
+
+  :deep(> .settings-card__footer) {
+    --settings-footer-field-offset: max(
+      0px,
+      calc((100% - 2 * var(--settings-footer-content-inset) - 560px) / 2)
+    );
+  }
 }
 
 .settings-form-card--sticky-footer :deep(> .settings-card__footer) {

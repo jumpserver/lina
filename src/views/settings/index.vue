@@ -7,6 +7,7 @@ import Layout from '@/layout'
 import '@/components/Settings/controlStyles.scss'
 import { PAGE_CONTENT_CENTERED_DEFAULT } from '@/layout/components/pageContentLayout'
 import store from '@/store'
+import { SETTINGS_FORM_LAYOUT_DEFAULT } from '@/components/Settings/context'
 
 export default {
   name: 'Setting',
@@ -15,7 +16,10 @@ export default {
     Layout
   },
   provide() {
-    return { [PAGE_CONTENT_CENTERED_DEFAULT]: false }
+    return {
+      [PAGE_CONTENT_CENTERED_DEFAULT]: false,
+      [SETTINGS_FORM_LAYOUT_DEFAULT]: 'standard'
+    }
   },
   async beforeRouteEnter() {
     await store.dispatch('users/enterSettingOrg')

@@ -1,5 +1,5 @@
 <template>
-  <SettingsFormPanel alignment="start" :max-width="1000">
+  <SettingsFormPanel alignment="start" constrain-surface :max-width="1000">
     <SettingsForm
       url="/api/v1/settings/setting/?category=basic"
       save-mode="manual"
@@ -33,7 +33,6 @@ export default {
           component: SettingsInput,
           attrs: { class: 'settings-row--bounded' },
           el: { type: 'url', inlineEdit: true },
-          labelIcon: helpLinks.includes(name) ? 'Link' : undefined,
           helpTextAsTip: false,
           helpTextAsPlaceholder: false
         }

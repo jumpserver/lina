@@ -1,5 +1,6 @@
 <template>
   <SettingsForm
+    layout="custom"
     ref="settingsForm"
     url="/api/v1/settings/setting/?category=ops"
     :fields="fields"

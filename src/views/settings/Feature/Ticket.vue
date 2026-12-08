@@ -1,5 +1,6 @@
 <template>
   <SettingsForm
+    layout="custom"
     url="/api/v1/settings/setting/?category=ticket"
     :fields="fields"
     :fields-meta="fieldsMeta"

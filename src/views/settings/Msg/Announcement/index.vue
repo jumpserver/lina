@@ -1,22 +1,20 @@
 <template>
-  <SettingsFormPanel alignment="start" :max-width="1000" :control-width="440">
-    <SettingsForm
-      ref="settingsForm"
-      :url="url"
-      save-mode="manual"
-      :fields="fields"
-      :fields-meta="fieldsMeta"
-      :after-get-remote-meta="useAnnouncementMetadata"
-      :after-get-form-value="loadAnnouncement"
-      :perform-submit="saveAnnouncement"
-      :can-submit="$hasPerm('settings.change_announcement')"
-    />
-  </SettingsFormPanel>
+  <SettingsForm
+    ref="settingsForm"
+    :url="url"
+    save-mode="manual"
+    :fields="fields"
+    :fields-meta="fieldsMeta"
+    :after-get-remote-meta="useAnnouncementMetadata"
+    :after-get-form-value="loadAnnouncement"
+    :perform-submit="saveAnnouncement"
+    :can-submit="$hasPerm('settings.change_announcement')"
+  />
 </template>
 
 <script>
 import { useId } from 'vue'
-import { SettingsForm, SettingsFormPanel, SettingsInput } from '@/components/Settings'
+import { SettingsForm, SettingsInput } from '@/components/Settings'
 import AnnouncementContentEditor from './AnnouncementContentEditor.vue'
 
 const contentFields = ['SUBJECT', 'CONTENT', 'LINK']
@@ -45,7 +43,7 @@ function editableAnnouncement(announcement) {
 
 export default {
   name: 'Announcement',
-  components: { SettingsForm, SettingsFormPanel },
+  components: { SettingsForm },
   setup() {
     return { enabledId: useId() }
   },

@@ -19,6 +19,7 @@ import Password from './Password.vue'
 import AuthLimit from './AuthLimit.vue'
 import Session from './Session.vue'
 import LoginSession from './LoginSession.vue'
+import { SETTINGS_FORM_LAYOUT_DEFAULT } from '@/components/Settings/context'
 
 // Preserve bookmarks to the two former tabs, including query-only navigation
 // while this page is already mounted. Redirect before rendering either tab.
@@ -36,6 +37,9 @@ function redirectLegacyLoginSession(to) {
 
 export default {
   name: 'Index',
+  provide() {
+    return { [SETTINGS_FORM_LAYOUT_DEFAULT]: 'custom' }
+  },
   components: { TabPage, Auth, Password, AuthLimit, Session, LoginSession },
   beforeRouteEnter: redirectLegacyLoginSession,
   beforeRouteUpdate: redirectLegacyLoginSession,
