@@ -3,7 +3,12 @@
     v-bind="inputAttrs"
     ref="input"
     class="settings-input jms-input-spacing"
-    :class="{ 'settings-input--inline': isInlineEdit, 'settings-input--invalid': invalid }"
+    :class="{
+      'settings-input--inline': isInlineEdit,
+      'settings-input--invalid': invalid,
+      'settings-input--counted': hasLimit && $attrs.type === 'textarea'
+    }"
+    :style="textareaCountStyle"
     :model-value="value"
     :title="valueTitle"
     :placeholder="$attrs.placeholder"
@@ -13,7 +18,7 @@
     @blur="handleBlur"
     @keydown="handleKeydown"
   >
-    <template v-if="hasLimit" #suffix>
+    <template v-if="hasLimit && $attrs.type !== 'textarea'" #suffix>
       <span class="settings-input__count">
         <span :class="{ 'settings-input__count--exceeded': exceedsLimit }">{{
           characterCount
@@ -77,6 +82,15 @@ export default {
     },
     exceedsLimit() {
       return this.hasLimit && this.characterCount > Number(this.maxlength)
+    },
+    textareaCountStyle() {
+      // Element Plus has no suffix slot for textareas. Keep the same soft
+      // limit as single-line inputs, without truncating pasted text.
+      if (!this.focused || !this.hasLimit || this.$attrs.type !== 'textarea') return
+      return {
+        '--settings-textarea-count': `"${this.characterCount}/${Number(this.maxlength)}"`,
+        '--settings-textarea-count-color': this.exceedsLimit ? 'var(--el-color-danger)' : undefined
+      }
     }
   },
   methods: {
@@ -165,6 +179,26 @@ export default {
 
 .settings-input__count--exceeded {
   color: var(--el-color-danger);
+}
+
+.settings-input--counted :deep(.el-textarea__inner) {
+  /* Reserve the last line for the counter without resizing the editor on focus. */
+  padding-bottom: 20px;
+}
+
+.settings-input--counted:focus-within::after {
+  content: var(--settings-textarea-count, none);
+  position: absolute;
+  inset-inline-end: 17px;
+  bottom: 3px;
+  padding-inline: 3px;
+  border-radius: 3px;
+  color: var(--settings-textarea-count-color, var(--color-text-secondary));
+  background: var(--el-fill-color-blank);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  pointer-events: none;
 }
 
 .settings-input.el-textarea :deep(.el-textarea__inner) {

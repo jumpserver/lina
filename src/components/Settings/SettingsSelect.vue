@@ -39,6 +39,12 @@
         <slot name="option" :option="option">
           <span>{{ option.label }}</span>
         </slot>
+        <span
+          v-if="defaultOption !== undefined && option.value === defaultOption"
+          class="settings-option-default"
+        >
+          {{ $t('SettingsForm.DefaultOption') }}
+        </span>
       </el-option>
     </template>
     <slot v-else />
@@ -74,6 +80,7 @@ export default {
     ariaRequired: { type: Boolean, default: undefined },
     value: { type: [String, Number, Boolean, Array], default: '' },
     options: { type: Array, default: undefined },
+    defaultOption: { type: [String, Number, Boolean], default: undefined },
     preferStart: Boolean,
     popperClass: { type: String, default: '' },
     fitContent: { type: Boolean, default: true }

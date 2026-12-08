@@ -1,137 +1,78 @@
 <template>
-  <IBox>
-    <GenericCreateUpdateForm
-      ref="form"
-      :fields="fields"
-      :fields-meta="fieldsMeta"
-      :get-url="getUrl"
-      :has-buttons="hasButtons"
-      :has-detail-in-msg="hasDetailInMsg"
-      :submit-method="submitMethod"
-      @get-object-done="handleGetObjectDone"
-    />
-  </IBox>
+  <SettingsForm
+    url="/api/v1/settings/setting/?category=luna"
+    :fields="fields"
+    :fields-meta="fieldsMeta"
+    :numeric-fields="['LUNA_DEFAULT_CHARACTER_TERMINAL_FONT_SIZE']"
+    :unordered-fields="['LUNA_DEFAULT_RDP_CLIENT_OPTION']"
+    :dividers="['LUNA_DEFAULT_IS_BACKSPACE_AS_CTRL_H', 'LUNA_DEFAULT_RDP_CLIENT_OPTION']"
+    :can-submit="$hasPerm('settings.change_terminal')"
+    :has-detail-in-msg="false"
+    :after-get-remote-meta="setTerminalFields"
+    :clean-form-value="cleanFormValue"
+  />
 </template>
 
 <script>
-import cloneDeep from 'lodash/cloneDeep'
-import isEqual from 'lodash/isEqual'
-import IBox from '@/components/Common/IBox'
-import { Select2 } from '@/components'
-import { GenericCreateUpdateForm } from '@/layout/components'
-import { terminalThemeOptions } from '@/utils/terminal-theme'
+import { SettingsForm } from '@/components/Settings'
+import { createTerminalFields } from '@/components/Apps/WebTerminalSettings/fields'
+
+const prefix = 'LUNA_DEFAULT_'
 
 export default {
   name: 'LunaSetting',
-  components: {
-    IBox,
-    GenericCreateUpdateForm
-  },
+  components: { SettingsForm },
   data() {
-    const fields = [
-      [this.$t('Basic'), ['LUNA_DEFAULT_IS_ASYNC_ASSET_TREE']],
-      [
-        this.$t('Graphics'),
+    return {
+      fieldsMeta: {},
+      fields: [
         [
-          'LUNA_DEFAULT_RDP_RESOLUTION',
-          'LUNA_DEFAULT_KEYBOARD_LAYOUT',
-          'LUNA_DEFAULT_RDP_CLIENT_OPTION',
-          'LUNA_DEFAULT_RDP_COLOR_QUALITY',
-          'LUNA_DEFAULT_RDP_SMART_SIZE',
-          'LUNA_DEFAULT_APPLET_CONNECTION_METHOD',
-          'LUNA_DEFAULT_FILE_NAME_CONFLICT_RESOLUTION'
-        ]
-      ],
-      [
-        this.$t('CommandLine'),
+          'WebTerminalSettings.General',
+          ['LUNA_DEFAULT_APPLET_CONNECTION_METHOD', 'LUNA_DEFAULT_FILE_NAME_CONFLICT_RESOLUTION'],
+          { subgroup: true, description: 'WebTerminalSettings.GeneralHelp' }
+        ],
         [
-          'LUNA_DEFAULT_CHARACTER_TERMINAL_FONT_SIZE',
-          'LUNA_DEFAULT_IS_BACKSPACE_AS_CTRL_H',
-          'LUNA_DEFAULT_IS_RIGHT_CLICK_QUICKLY_PASTE',
-          'LUNA_DEFAULT_TERMINAL_THEME_NAME'
+          'WebTerminalSettings.CommandLine',
+          [
+            'LUNA_DEFAULT_TERMINAL_THEME_NAME',
+            'LUNA_DEFAULT_CHARACTER_TERMINAL_FONT_SIZE',
+            'LUNA_DEFAULT_IS_BACKSPACE_AS_CTRL_H',
+            'LUNA_DEFAULT_IS_RIGHT_CLICK_QUICKLY_PASTE'
+          ],
+          { subgroup: true, description: 'WebTerminalSettings.CommandLineHelp' }
+        ],
+        [
+          'WebTerminalSettings.Desktop',
+          [
+            'LUNA_DEFAULT_RDP_RESOLUTION',
+            'LUNA_DEFAULT_RDP_COLOR_QUALITY',
+            'LUNA_DEFAULT_KEYBOARD_LAYOUT',
+            'LUNA_DEFAULT_RDP_SMART_SIZE',
+            'LUNA_DEFAULT_RDP_CLIENT_OPTION'
+          ],
+          { subgroup: true, description: 'WebTerminalSettings.DesktopHelp', compact: true }
         ]
       ]
-    ]
-    const fieldsMeta = {}
-    fields
-      .flatMap(([, fieldNames]) => fieldNames)
-      .forEach((fieldName) => {
-        fieldsMeta[fieldName] = {
-          on: {
-            change: ([value], updateForm) => {
-              this.queueSettingSave(fieldName, value, updateForm)
-            }
-          }
-        }
-      })
-    fieldsMeta.LUNA_DEFAULT_TERMINAL_THEME_NAME = {
-      ...fieldsMeta.LUNA_DEFAULT_TERMINAL_THEME_NAME,
-      component: Select2,
-      el: {
-        clearable: false,
-        multiple: false,
-        options: terminalThemeOptions
-      }
-    }
-
-    return {
-      fields,
-      fieldsMeta,
-      getUrl: () => '/api/v1/settings/setting/?category=luna',
-      hasButtons: false,
-      hasDetailInMsg: false,
-      submitMethod() {
-        return 'patch'
-      },
-      savedSettingValues: {},
-      autoSaveQueues: {},
-      autoSaveVersions: {}
     }
   },
   methods: {
-    handleGetObjectDone(values) {
-      this.savedSettingValues = cloneDeep(values)
+    setTerminalFields(meta) {
+      const options = Object.fromEntries(
+        Object.entries(meta)
+          .filter(([name]) => name.startsWith(prefix))
+          .map(([name, field]) => [name.slice(prefix.length).toLowerCase(), field])
+      )
+      // AutoDataForm generates fields immediately after this synchronous hook.
+      const fields = createTerminalFields(this.$t, options, { system: true })
+      for (const [name, field] of Object.entries(fields)) {
+        this.fieldsMeta[prefix + name.toUpperCase()] = field
+      }
     },
-    nextAutoSaveVersion(fieldName) {
-      const version = (this.autoSaveVersions[fieldName] || 0) + 1
-      this.autoSaveVersions[fieldName] = version
-      return version
-    },
-    enqueueAutoSave(fieldName, task) {
-      const previous = this.autoSaveQueues[fieldName] || Promise.resolve()
-      const current = previous.catch(() => {}).then(task)
-      this.autoSaveQueues[fieldName] = current
-      current.finally(() => {
-        if (this.autoSaveQueues[fieldName] === current) {
-          delete this.autoSaveQueues[fieldName]
-        }
-      })
-      return current
-    },
-    queueSettingSave(fieldName, value, updateForm) {
-      const nextValue = cloneDeep(value)
-      const version = this.nextAutoSaveVersion(fieldName)
-
-      return this.enqueueAutoSave(fieldName, async () => {
-        const previousValue = cloneDeep(this.savedSettingValues[fieldName])
-        if (isEqual(previousValue, nextValue)) {
-          return
-        }
-        try {
-          await this.$axios.patch(this.getUrl(), { [fieldName]: nextValue })
-          this.savedSettingValues[fieldName] = cloneDeep(nextValue)
-          if (this.autoSaveVersions[fieldName] === version) {
-            this.$message.success(this.$t('SaveSuccess'))
-          }
-        } catch (error) {
-          if (this.autoSaveVersions[fieldName] === version) {
-            updateForm?.({ [fieldName]: previousValue })
-          }
-        }
-      })
+    cleanFormValue(values) {
+      const size = values.LUNA_DEFAULT_CHARACTER_TERMINAL_FONT_SIZE
+      if (size !== undefined) values.LUNA_DEFAULT_CHARACTER_TERMINAL_FONT_SIZE = Number(size)
+      return values
     }
   }
 }
 </script>
-
-<style scoped></style>

@@ -6,6 +6,7 @@
       :fields-meta="fieldsMeta"
       :can-submit="$hasPerm('settings.change_vault')"
       :after-get-form-value="loadDraft"
+      :after-get-remote-meta="applyMeta"
       :perform-submit="save"
       :numeric-fields="['HISTORY_ACCOUNT_CLEAN_LIMIT', 'VAULT_OPENBAO_TIMEOUT']"
       :encrypted-fields="[]"
@@ -24,14 +25,15 @@
 import { useId } from 'vue'
 import {
   createSettingsNumberField,
-  SettingsCertificateInput,
   SettingsSelect,
   SettingsForm,
   SettingsFormPanel,
   SettingsInput,
+  SettingsPasswordInput,
   SettingsRadioGroup
 } from '@/components/Settings'
-import { encryptPassword } from '@/utils/secure'
+import { createSettingsSecrets } from '@/components/Settings/secrets'
+import { openBaoCertificate } from '../openBaoCertificate'
 import VaultActions from './VaultActions.vue'
 import {
   certificateField,
@@ -49,7 +51,12 @@ export default {
     return { enabledId: useId() }
   },
   data() {
-    return { enabled: false, backend: '', settingsUrl }
+    return {
+      enabled: false,
+      backend: '',
+      settingsUrl,
+      secrets: createSettingsSecrets('vault', this.$t)
+    }
   },
   computed: {
     provider() {
@@ -132,9 +139,9 @@ export default {
           meta[name] = { component: SettingsInput, el: { type: 'text' } }
         }
         meta[this.provider.secret] = {
-          component: SettingsInput,
+          component: SettingsPasswordInput,
           trim: false,
-          el: { type: 'password', showPassword: true, autocomplete: 'new-password' },
+          el: this.secretProps(this.$t('SecretKey')),
           helpText: text('SecretHelp')
         }
         if (this.backend === 'openbao') {
@@ -152,40 +159,9 @@ export default {
             options: verification,
             el: { inline: true, options: verification }
           }
-          meta[certificateField] = {
-            component: SettingsCertificateInput,
-            type: 'certificate',
-            attrs: { class: 'settings-row--wide' },
-            label: this.$t('CACertificate'),
-            hidden: (values) => !values.VAULT_OPENBAO_VERIFY_TLS,
-            helpText: '',
-            validateOnChange: false,
-            rules: [
-              {
-                trigger: 'submit',
-                validator: (_rule, value, done) =>
-                  done(
-                    value?.invalid || (value?.content && !value.summary?.certificates?.length)
-                      ? new Error(this.$t('SettingsCertificate.ValidRequired'))
-                      : undefined
-                  )
-              }
-            ],
-            el: {
-              field: certificateField,
-              label: this.$t('CACertificate'),
-              description: text('CertificateHelp'),
-              preview: (content, filename) =>
-                this.$axios.post(
-                  '/api/v1/settings/vault/certificate/preview/',
-                  {
-                    content: encryptPassword(content),
-                    filename
-                  },
-                  { disableFlashErrorMsg: true }
-                )
-            }
-          }
+          meta[certificateField] = openBaoCertificate(this.$t, certificateField, {
+            active: (form) => form.VAULT_OPENBAO_VERIFY_TLS
+          })
         }
       }
       for (const value of Object.values(meta)) {
@@ -196,14 +172,30 @@ export default {
     }
   },
   methods: {
+    secretProps(label) {
+      return {
+        ...this.secrets.props(this.provider.secret, label),
+        clearHelp: this.$t('AccountStorageSettings.ClearCredentialHelp')
+      }
+    },
+    applyMeta(remote) {
+      const field = this.provider?.secret
+      if (field && remote[field]?.label) {
+        this.fieldsMeta[field].el = this.secretProps(remote[field].label)
+      }
+    },
+    readSettings(response) {
+      const fields = this.provider ? [this.provider.secret] : []
+      return readDraft(this.secrets.read(response, fields), this.provider)
+    },
     loadDraft(response) {
       this.enabled = response.VAULT_ENABLED
       this.backend = response.VAULT_BACKEND
-      return readDraft(response, this.provider)
+      return this.readSettings(response)
     },
     async save(changes) {
       const response = await this.$axios.patch(settingsUrl, toPayload(changes, this.provider))
-      return readDraft(response, this.provider)
+      return this.readSettings(response)
     }
   }
 }

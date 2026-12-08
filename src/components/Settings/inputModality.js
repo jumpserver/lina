@@ -4,9 +4,14 @@ import './inputModality.scss'
 const state = reactive({ pointerInteraction: false })
 let consumers = 0
 
+// Hover menus can move focus to their trigger before any pointerdown.
+export function markPointerInteraction() {
+  state.pointerInteraction = true
+}
+
 function trackInputMethod(event) {
   if (event.type === 'pointerdown') {
-    state.pointerInteraction = true
+    markPointerInteraction()
     return
   }
   if (event.key === 'Escape' || event.altKey || event.ctrlKey || event.metaKey) return

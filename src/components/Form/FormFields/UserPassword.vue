@@ -60,7 +60,7 @@ export default {
       }
       callback()
     }
-    return [{ required: false, trigger: 'change', validator: validatePassword }]
+    return [{ required: false, trigger: ['change', 'blur'], validator: validatePassword }]
   },
   computed: {
     ...mapGetters(['publicSettings']),

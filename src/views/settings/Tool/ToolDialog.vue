@@ -1,0 +1,107 @@
+<template>
+  <div>
+    <el-button
+      class="settings-manage-button"
+      :aria-label="$t('ToolSettings.UseTool', { name: title })"
+      :disabled="disabled"
+      @click="visible = true"
+    >
+      {{ $t('ToolSettings.Use') }}
+    </el-button>
+    <SettingsDialog
+      v-model:visible="visible"
+      :title="title"
+      :description="$t('ToolSettings.' + tool.name + 'Help')"
+      width="580px"
+      max-height="740px"
+      @close="runner?.stop()"
+    >
+      <div class="tool-parameters" :data-tool="tool.type">
+        <SettingsForm
+          url=""
+          :active="false"
+          :muted-controls="false"
+          :need-get-object-detail="false"
+          :remote-fields-meta="{}"
+          :fields="tool.fields"
+          :fields-meta="fieldsMeta"
+          :dividers="tool.dividers"
+          :column-count="1"
+          :can-submit="!disabled"
+          save-mode="manual"
+        >
+          <template #[actionSlot]>
+            <ToolRun v-if="visible" ref="run" :tool="tool" />
+          </template>
+        </SettingsForm>
+      </div>
+      <template #footer>
+        <el-button v-if="runner?.running" type="danger" @click="runner.stop()">
+          <i class="fa fa-stop" aria-hidden="true" />{{ $t('Stop') }}
+        </el-button>
+        <el-button
+          v-else
+          type="primary"
+          :disabled="!runner || runner.validating"
+          @click="runner.start()"
+        >
+          <i class="fa fa-play" aria-hidden="true" />{{ $t('Test') }}
+        </el-button>
+      </template>
+    </SettingsDialog>
+  </div>
+</template>
+
+<script>
+import { useTemplateRef } from 'vue'
+import { SettingsDialog, SettingsForm } from '@/components/Settings'
+import { createToolFields } from './config'
+import ToolRun from './ToolRun.vue'
+
+export default {
+  name: 'ToolDialog',
+  inheritAttrs: false,
+  components: { SettingsDialog, SettingsForm, ToolRun },
+  props: {
+    tool: { type: Object, required: true },
+    disabled: Boolean
+  },
+  setup() {
+    return { runner: useTemplateRef('run') }
+  },
+  data() {
+    return { visible: false, fieldsMeta: createToolFields(this.$t, this.tool) }
+  },
+  computed: {
+    title() {
+      return this.$t('ToolSettings.' + this.tool.name)
+    },
+    actionSlot() {
+      return '$id:' + this.tool.fields.at(-1)
+    }
+  }
+}
+</script>
+
+<style scoped lang="scss">
+.fa {
+  margin-inline-end: 6px;
+  font-size: 10px;
+}
+
+.tool-parameters {
+  container: tool-parameters / inline-size;
+  --settings-control-width: 320px;
+}
+
+.tool-parameters :deep(.el-form-item__content > .filter-field) {
+  width: var(--settings-control-width);
+}
+
+@container tool-parameters (max-width: 470px) {
+  .tool-parameters :deep(.settings-data-form) {
+    --settings-number-control-width: 100%;
+    --settings-control-width: 100%;
+  }
+}
+</style>

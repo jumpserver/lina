@@ -18,22 +18,21 @@
     :error="errorText"
   >
     <template v-if="data.label" #label>
-      <span :title="data.helpTip ? undefined : data.label">
+      <span :title="data.helpTip || data.helpTipComponent ? undefined : data.label">
         {{ data.label }}
-        <el-tooltip
+        <component
+          :is="data.helpTipComponent || 'el-tooltip'"
           v-if="data.helpTip"
           :show-after="500"
           :tabindex="-1"
-          effect="dark"
-          placement="right"
-          popper-class="help-tips"
+          :placement="data.helpTipComponent ? 'bottom-start' : 'right'"
+          :popper-class="data.helpTipComponent ? '' : 'help-tips'"
         >
           <template #content>
             <div v-sanitize="data.helpTip" class="help-tip-content" />
           </template>
-          <!-- Noncompliant -->
           <i class="fa fa-question-circle-o help-tip-icon" />
-        </el-tooltip>
+        </component>
       </span>
       <slot name="label-append" />
     </template>

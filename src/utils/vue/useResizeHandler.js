@@ -3,6 +3,7 @@ import { useStore } from 'vuex'
 import { useRouter } from 'vue-router'
 
 const WIDTH = 992 // refer to Bootstrap's responsive design
+const COMPACT_MOBILE_WIDTH = 767
 
 /**
  * useResizeHandler - 处理响应式布局的 composable
@@ -11,19 +12,43 @@ const WIDTH = 992 // refer to Bootstrap's responsive design
 export function useResizeHandler() {
   const store = useStore()
   const router = useRouter()
+  let content = null
 
   function isMobile() {
     // Use viewport width so scrollbars cannot move the responsive breakpoint.
-    return window.innerWidth <= WIDTH
+    return window.innerWidth <= (content ? COMPACT_MOBILE_WIDTH : WIDTH)
   }
 
   function resizeHandler() {
     if (!document.hidden) {
-      const mobile = isMobile()
-      const device = mobile ? 'mobile' : 'desktop'
+      // Measure as if the sidebar were expanded. Folding it frees space,
+      // but that must not immediately trigger an expansion again.
+      if (content) {
+        const { container, preferredWidth } = content
+        const gained =
+          parseFloat(getComputedStyle(container).getPropertyValue('--sidebar-space-gained')) || 0
+        const compact = container.clientWidth - gained <= preferredWidth
+        if (store.state.app.sidebar.compact !== compact) {
+          store.commit('app/SET_SIDEBAR_COMPACT', compact)
+        }
+      }
+      const device = isMobile() ? 'mobile' : 'desktop'
       if (store.state.app.device !== device) {
         store.dispatch('app/toggleDevice', device)
       }
+    }
+  }
+
+  // Keep the regular breakpoint for lists and forms that do not opt in.
+  function fitSidebarToContent(container, preferredWidth) {
+    const current = { container, preferredWidth }
+    content = current
+    resizeHandler()
+    return () => {
+      if (content !== current) return
+      content = null
+      store.commit('app/SET_SIDEBAR_COMPACT', false)
+      resizeHandler()
     }
   }
 
@@ -52,6 +77,7 @@ export function useResizeHandler() {
 
   return {
     isMobile,
+    fitSidebarToContent,
     resizeHandler
   }
 }

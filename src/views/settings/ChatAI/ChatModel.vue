@@ -1,0 +1,110 @@
+<template>
+  <div class="chat-model">
+    <SettingsSelect
+      :value="value"
+      :options="options"
+      :disabled="disabled"
+      :fit-content="false"
+      :placeholder="t('ChatAIModelPlaceholder')"
+      :aria-label="t('ChatAIModel')"
+      :aria-required="!!form.CHAT_AI_ENABLED"
+      prefer-start
+      filterable
+      allow-create
+      default-first-option
+      fit-input-width
+      @input="emit('input', $event.trim())"
+    />
+    <el-button
+      class="settings-manage-button"
+      :loading="loading"
+      :disabled="disabled || editor.isSubmitting() || !endpointReady"
+      @click="refresh()"
+    >
+      <el-icon v-if="!loading"><Refresh /></el-icon>
+      <span>{{ t('ChatAIRefreshModels') }}</span>
+    </el-button>
+  </div>
+</template>
+
+<script setup>
+import { computed, onBeforeUnmount, onDeactivated, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { Refresh } from '@element-plus/icons-vue'
+import { discoverChatAIModels } from '@/api/chatAiSettings'
+import { SettingsSelect } from '@/components/Settings'
+import { message } from '@/utils/vue/message'
+import { providerPayload, reportError, useProvider } from './provider'
+
+defineOptions({ inheritAttrs: false })
+const props = defineProps({ value: { type: String, default: '' }, disabled: Boolean })
+const emit = defineEmits(['input'])
+const { t } = useI18n()
+const { editor, form, models, endpointReady, onProviderChange } = useProvider()
+const loading = ref(false)
+let request = 0
+
+const options = computed(() => {
+  const items = (models.value || []).map(({ id, label }) => ({ value: id, label: label || id }))
+  if (props.value && !items.some((item) => item.value === props.value)) {
+    items.unshift({ value: props.value, label: props.value })
+  }
+  return items
+})
+
+function invalidate() {
+  request++
+  loading.value = false
+}
+
+onProviderChange(() => {
+  invalidate()
+  models.value = null
+})
+// Populate options without making an untouched form dirty or sending unsaved credentials automatically.
+watch(
+  () => editor.getSavedValues().CHAT_AI_METHOD,
+  (method) => {
+    if (method === 'api') refresh(true)
+  },
+  { once: true }
+)
+onBeforeUnmount(invalidate)
+onDeactivated(invalidate)
+
+async function refresh(silent = false) {
+  if (loading.value || !editor.canSubmit() || !endpointReady.value) return
+  const version = ++request
+  loading.value = true
+  try {
+    const values = silent ? editor.getSavedValues() : form.value
+    const result = await discoverChatAIModels(providerPayload(values))
+    if (version !== request) return
+    models.value = Array.isArray(result?.models) ? result.models : []
+    if (silent) return
+    if (!models.value.length) return message.warning(t('ChatAINoModelsFound'))
+    if (!props.value) emit('input', models.value[0].id)
+  } catch (error) {
+    if (version !== request || silent) return
+    const detail = reportError(editor, error, t('ChatAIRequestFailed'))
+    if (detail) message.error(detail)
+  } finally {
+    if (version === request) loading.value = false
+  }
+}
+</script>
+
+<style scoped>
+.chat-model {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  min-width: 0;
+  width: 100%;
+}
+.chat-model > .settings-select {
+  width: min(100%, var(--settings-control-width));
+  min-width: 0;
+}
+</style>

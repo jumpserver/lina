@@ -1,172 +1,166 @@
 <template>
   <div class="password-settings">
-    <el-alert
-      :title="$t(passwordType === 'lock' ? 'LockPasswordHelp' : 'FileEncryptionHelp')"
-      type="info"
-      :closable="false"
+    <span v-if="failed" role="alert">{{ $t('LoadFailed') }}</span>
+    <span v-else-if="configured === null" class="password-status">{{ $t('Loading') }}</span>
+    <span v-else class="password-status settings-field-label">
+      <SettingsStatusIcon :state="configured ? 'success' : 'inactive'" :label="statusLabel" />
+      {{ statusLabel }}
+    </span>
+    <el-button v-if="failed" class="settings-manage-button" @click="load">{{
+      $t('Retry')
+    }}</el-button>
+    <div v-else class="password-actions">
+      <SettingsPasswordClearButton
+        v-if="configured"
+        :aria-label="clearTitle"
+        :disabled="disabled || clearing"
+        @click="clearVisible = true"
+      />
+      <el-button
+        class="settings-manage-button"
+        :disabled="disabled || configured === null"
+        @click="editing = true"
+        >{{
+          $t(configured ? 'PersonalSecurity.ChangePassword' : 'PersonalSecurity.SetPassword')
+        }}</el-button
+      >
+    </div>
+    <SettingsFormDialog
+      ref="dialog"
+      v-model:visible="editing"
+      :title="title"
+      :form-config="config"
+      :disabled="disabled"
+      width="520px"
+      @saved="saved"
     />
-    <IBox>
-      <div>
-        <GenericCreateUpdateForm
-          :key="formVersion"
-          ref="passwordForm"
-          v-bind="config"
-          submit-method="patch"
-          :more-buttons="clearPasswordButtons"
-          class="password-settings-form"
-        />
-      </div>
-    </IBox>
+    <SettingsDialog
+      v-model:visible="clearVisible"
+      width="440px"
+      :title="clearTitle"
+      :show-close="!clearing"
+      :close-on-click-modal="!clearing"
+      :close-on-press-escape="!clearing"
+      @cancel="clearVisible = false"
+    >
+      {{ $t(isLock ? 'IdleLock.ClearPasswordConfirm' : 'PersonalSecurity.ClearFileConfirm') }}
+      <template #footer>
+        <el-button class="dialog-cancel-action" :disabled="clearing" @click="clearVisible = false">
+          {{ $t('Cancel') }}
+        </el-button>
+        <el-button type="danger" :disabled="disabled" :loading="clearing" @click="clearPassword">
+          {{ $t('Confirm') }}
+        </el-button>
+      </template>
+    </SettingsDialog>
   </div>
 </template>
 
-<script>
-import GenericCreateUpdateForm from '@/layout/components/GenericCreateUpdateForm'
-import { IBox } from '@/components'
-import BoolTextReadonly from '@/components/Form/FormFields/BoolTextReadonly'
-import UserPassword from '@/components/Form/FormFields/UserPassword.vue'
-import { PasswordInput } from '@/components/Form/FormFields'
+<script setup>
+import { computed, ref, onMounted } from 'vue'
+import { ElMessage } from 'element-plus'
+import { useI18n } from 'vue-i18n'
+import {
+  SettingsDialog,
+  SettingsFormDialog,
+  SettingsPasswordClearButton,
+  SettingsStatusIcon
+} from '@/components/Settings'
+import { useProfilePasswordFields } from '@/views/profile/passwordFields'
+import { refreshWebSessionLock } from '@/composables/useWebSessionLock'
+import request from '@/utils/request'
 
-export default {
-  name: 'UserPasswordSettings',
-  components: { GenericCreateUpdateForm, IBox },
-  props: {
-    passwordType: {
-      type: String,
-      default: 'lock',
-      validator: (value) => ['lock', 'file'].includes(value)
-    }
+defineOptions({ inheritAttrs: false })
+const props = defineProps({
+  passwordType: {
+    type: String,
+    required: true,
+    validator: (type) => ['lock', 'file'].includes(type)
   },
-  data() {
-    const passwordType = this.passwordType
-    const fields =
-      passwordType === 'file' ? ['secret_key', 'secret_key_again'] : ['password', 'password_again']
-    const passwordMeta = (name, confirmation = false) => ({
-      component: PasswordInput,
-      el: {
-        autocomplete: 'new-password',
-        name,
-        ...(passwordType === 'lock' ? { placeholder: '' } : {})
-      },
-      rules: confirmation
-        ? [
-            {
-              trigger: ['blur', 'change'],
-              validator: (rule, value, callback) => {
-                const form = this.$refs.passwordForm?.$refs.form?.dataForm
-                const password = form?.getFormValue()?.[fields[0]] || ''
-                callback(
-                  (value || '') === password ? undefined : new Error(this.$t('PasswordMismatch'))
-                )
-              }
-            }
-          ]
-        : []
-    })
-    const formFields =
-      passwordType === 'lock'
-        ? {
-            fields: ['has_password', ...fields],
-            fieldsMeta: {
-              has_password: { label: this.$t('Configured'), component: BoolTextReadonly },
-              password: {
-                component: UserPassword,
-                el: {
-                  userIsOrgAdmin: this.$store.state.users.profile.is_org_admin,
-                  autocomplete: 'new-password',
-                  name: 'lock-password',
-                  placeholder: ''
-                }
-              },
-              password_again: passwordMeta('lock-password-confirmation', true)
-            }
-          }
-        : {
-            fields: ['has_secret_key', ...fields],
-            fieldsMeta: {
-              has_secret_key: { label: this.$t('Configured'), component: BoolTextReadonly },
-              secret_key: passwordMeta('file-encryption-password'),
-              secret_key_again: passwordMeta('file-encryption-password-confirmation', true)
-            }
-          }
-    return {
-      formVersion: 0,
-      clearingPassword: false,
-      lockPasswordConfigured: false,
-      config: {
-        url: `/api/v1/users/profile/${passwordType === 'lock' ? 'lock-password' : 'file-encryption'}/`,
-        hasDetailInMsg: false,
-        encryptedFields: fields,
-        afterGetFormValue: (values) => {
-          this.lockPasswordConfigured = Boolean(values.has_password)
-          return values
-        },
-        ...formFields,
-        cleanFormValue: (values) =>
-          Object.fromEntries(
-            fields.filter((field) => values[field]).map((field) => [field, values[field]])
-          ),
-        onPerformSuccess: () => {
-          this.$message.success(
-            this.$t(passwordType === 'lock' ? 'IdleLock.PasswordUpdated' : 'UpdateSuccessMsg')
-          )
-          this.formVersion += 1
-        }
-      }
-    }
-  },
-  computed: {
-    clearPasswordButtons() {
-      return this.passwordType === 'lock'
-        ? [
-            {
-              title: this.$t('IdleLock.ClearPassword'),
-              type: 'danger',
-              plain: true,
-              loading: this.clearingPassword,
-              disabled: !this.lockPasswordConfigured || this.clearingPassword,
-              callback: () => this.clearLockPassword()
-            }
-          ]
-        : []
-    }
-  },
-  methods: {
-    async clearLockPassword() {
-      if (!this.lockPasswordConfigured || this.clearingPassword) return
-      this.clearingPassword = true
-      try {
-        await this.$confirm(
-          this.$t('IdleLock.ClearPasswordConfirm'),
-          this.$t('IdleLock.ClearPassword'),
-          { type: 'warning' }
-        )
-        await this.$axios.patch(this.config.url, {
-          clear: true
-        })
-        this.$message.success(this.$t('IdleLock.PasswordCleared'))
-        this.formVersion += 1
-      } catch (error) {
-        if (error !== 'cancel' && error !== 'close') {
-          this.$log.error('Failed to clear lock password', error)
-        }
-      } finally {
-        this.clearingPassword = false
-      }
-    }
+  disabled: Boolean
+})
+const { t } = useI18n()
+const isLock = props.passwordType === 'lock'
+const url = `/api/v1/users/profile/${isLock ? 'lock-password' : 'file-encryption'}/`
+const statusField = isLock ? 'has_password' : 'has_secret_key'
+const title = t(isLock ? 'ClientLockPassword' : 'FileEncryptionPassword')
+const clearTitle = t(isLock ? 'IdleLock.ClearPassword' : 'PersonalSecurity.ClearFilePassword')
+const configured = ref(null)
+const failed = ref(false)
+const editing = ref(false)
+const clearVisible = ref(false)
+const clearing = ref(false)
+const dialog = ref(null)
+const statusLabel = computed(() => t(configured.value ? 'Set' : 'NotSet'))
+const passwordFields = useProfilePasswordFields({
+  fileEncryption: !isLock,
+  getValues: () => dialog.value?.$refs.form?.getValues()
+})
+const config = {
+  ...passwordFields,
+  url,
+  fields: passwordFields.encryptedFields,
+  remoteFieldsMeta: {},
+  needGetObjectDetail: false,
+  mutedControls: false,
+  updateSuccessMsg: isLock ? 'IdleLock.PasswordUpdated' : 'UpdateSuccessMsg',
+  performSubmit: async (payload) => {
+    const result = await request.patch(url, payload, { disableFlashErrorMsg: true })
+    return { ...passwordFields.initial, [statusField]: result[statusField] }
   }
 }
+
+async function load() {
+  failed.value = false
+  try {
+    const data = await request.get(url)
+    configured.value = data[statusField]
+  } catch {
+    failed.value = true
+  }
+}
+function saved(data) {
+  configured.value = data[statusField]
+  if (isLock) void refreshWebSessionLock().catch(() => {})
+}
+async function clearPassword() {
+  if (!configured.value || clearing.value || props.disabled) return
+  clearing.value = true
+  try {
+    const result = await request.patch(url, { clear: true })
+    if (result[statusField] !== false) {
+      ElMessage.error(t('SetFailed'))
+      return
+    }
+    saved(result)
+    clearVisible.value = false
+    ElMessage.success(
+      t(isLock ? 'IdleLock.PasswordCleared' : 'PersonalSecurity.FilePasswordCleared')
+    )
+  } catch (error) {
+    // The request interceptor owns the reauthentication prompt and API errors.
+    if (!error.response && !error.templateFollowCancelled) ElMessage.error(t('SetFailed'))
+  } finally {
+    clearing.value = false
+  }
+}
+onMounted(load)
 </script>
 
-<style lang="scss" scoped>
-.password-settings {
+<style scoped>
+.password-settings,
+.password-actions,
+.password-status {
   display: flex;
-  flex-direction: column;
-  gap: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
-
-.password-settings-form :deep(.password-input) {
-  width: 600px;
-  max-width: 100%;
+.password-settings {
+  width: 100%;
+  justify-content: space-between;
+}
+.password-actions .el-button {
+  margin: 0;
 }
 </style>

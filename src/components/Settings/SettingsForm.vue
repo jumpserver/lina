@@ -55,13 +55,25 @@ export default {
       form.serverErrors = _.omit(form.serverErrors, names)
       form._getElFormInstance()?.clearValidate(names)
     },
-    hasUnsavedChanges() {
-      return this.$refs.form?.hasUnsavedChanges || false
+    hasUnsavedChanges({ includeAutomatic = false } = {}) {
+      const form = this.$refs.form
+      return includeAutomatic
+        ? Boolean(form?.changedFieldNames.length)
+        : Boolean(form?.hasUnsavedChanges)
     },
     getValues() {
       return this.$refs.form?.dataForm?.getFormValue() || {}
     },
-    async runFieldAction({ fields, perform }) {
+    async waitForSavedField(name) {
+      const form = this.$refs.form
+      if (!form || !Object.hasOwn(form.savedValues || {}, name)) return false
+      // Blurring an input and clicking a dependent switch can happen in the
+      // same event loop turn. Let the queued blur save start before awaiting it.
+      if (form.autoSaveTimer !== null) await new Promise((resolve) => setTimeout(resolve, 0))
+      await form.waitForAutoSave()
+      return this.$refs.form === form && !form.changedFieldNames.includes(name)
+    },
+    async runFieldAction({ fields, perform, replaceDraft = false, notify = true }) {
       if (!this.canSubmit) throw new Error(this.$t('NoPermission'))
       if (this.isSubmitting || this.isRefreshing) throw new Error(this.$t('Processing'))
       const form = this.$refs.form
@@ -78,6 +90,9 @@ export default {
         throw new Error(this.$t('SetFailed'))
       }
       const baseline = _.cloneDeep(form.savedValues)
+      // An explicit restore also replaces invalid or unsaved input, but never
+      // edits made after the restore started. Other commands preserve drafts.
+      const snapshot = replaceDraft ? _.cloneDeep(this.getValues()) : baseline
       this.isSubmitting = true
       try {
         // Independent commands (such as clearing a stored certificate) must not
@@ -93,13 +108,11 @@ export default {
         }
         const confirmed = Object.fromEntries(fields.map((name) => [name, response[name]]))
         if (this.$refs.form === form) {
-          // Compare against the previous saved values, not the current draft:
-          // edits made before/during the command stay pending after it succeeds.
-          form.acceptSavedValues(confirmed, confirmed, baseline)
+          form.acceptSavedValues(confirmed, confirmed, snapshot)
           await this.$nextTick()
           this.initialRenderedFormValue = _.cloneDeep(form.savedValues)
         }
-        this.$message.success(this.$t(this.updateSuccessMsg))
+        if (notify) this.$message.success(this.$t(this.updateSuccessMsg))
         this.$emit('submitSuccess', confirmed)
         await this.afterSave?.(confirmed, confirmed, this)
         return confirmed

@@ -13,7 +13,7 @@
     @confirm="$emit('confirm')"
     @cancel="$emit('cancel')"
   >
-    <template v-if="hasHelp || $slots.header" #header="scope">
+    <template v-if="hasHelp || $slots.header || $slots['header-extra']" #header="scope">
       <div class="settings-dialog__heading">
         <div class="settings-dialog__title-content">
           <slot name="header" v-bind="scope">
@@ -28,6 +28,9 @@
         >
           <template v-if="$slots.help" #default><slot name="help" /></template>
         </SettingsDialogHelp>
+        <div v-if="$slots['header-extra']" class="settings-dialog__header-extra">
+          <slot name="header-extra" />
+        </div>
       </div>
     </template>
     <template v-for="name in forwardedSlots" :key="name" #[name]="scope">
@@ -60,7 +63,9 @@ export default {
       return !!(this.description || this.$slots.help)
     },
     forwardedSlots() {
-      return Object.keys(this.$slots).filter((name) => !['header', 'help'].includes(name))
+      return Object.keys(this.$slots).filter(
+        (name) => !['header', 'header-extra', 'help'].includes(name)
+      )
     }
   }
 }
@@ -102,6 +107,11 @@ export default {
     flex: 0 1 auto;
     min-width: 0;
     overflow-wrap: anywhere;
+  }
+
+  .settings-dialog__header-extra {
+    flex: none;
+    margin-inline-start: auto;
   }
 
   .el-dialog__headerbtn {

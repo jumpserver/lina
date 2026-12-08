@@ -1,6 +1,9 @@
 <template>
   <div class="json-editor" :class="{ 'json-editor--settings': settingsStyle }">
     <div class="json-editor-toolbar">
+      <span v-if="settingsStyle" class="json-editor-format">{{
+        $t('SettingsForm.JsonFormat')
+      }}</span>
       <el-tooltip :content="$t('Format')" placement="top" :show-after="300">
         <button
           type="button"
@@ -204,6 +207,14 @@ export default {
 
   .json-editor-toolbar {
     @include editor.toolbar;
+  }
+
+  .json-editor-format {
+    padding-inline-start: 5px;
+    color: var(--el-text-color-regular);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.5;
   }
 
   .format-btn {

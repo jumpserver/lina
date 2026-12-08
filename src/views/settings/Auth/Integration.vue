@@ -1,238 +1,153 @@
 <template>
-  <div class="auth-container">
-    <IBox :title="$tc('AuthIntegration')" class="auth-box-wrapper auth-method-box">
-      <div
-        v-for="[type, items] in Object.entries(groupedAuthItems)"
-        :key="type"
-        class="auth-method-group"
-      >
-        <h4 class="auth-method-type">{{ typeMap[type] }}</h4>
-        <el-row :gutter="20">
-          <AuthMethod v-bind="item" v-for="item in items" :key="item.title" />
-        </el-row>
-      </div>
-    </IBox>
-  </div>
+  <SettingsFormPanel class="auth-integrations" :surface="false" alignment="start" max-width="100%">
+    <SettingsCatalog
+      v-model:query="query"
+      class="auth-methods"
+      :aria-label="$t('AuthIntegration')"
+      :groups="groups"
+      item-key="authKey"
+      :card-max-width="430"
+      :search-placeholder="$t('AuthIntegrations.Search')"
+      :search-width="280"
+      actions-position="start"
+      toolbar-divider
+      toolbar-full-width
+      collapsible-search
+      search-shortcut
+      show-shortcut-hint
+      show-search-icon
+      grouped
+      equal-height
+      :empty="!groups.length"
+      :empty-text="
+        status === 'enabled' && !query.trim()
+          ? $t('AuthIntegrations.NoneEnabled')
+          : $t('AuthIntegrations.NoMatches')
+      "
+    >
+      <template #heading-actions>
+        <SegmentedControl v-model="status" :aria-label="$t('Status')" :options="statusOptions">
+          <template #default="{ item }">
+            {{ item.label }}<span class="auth-methods__count">{{ item.count }}</span>
+          </template>
+        </SegmentedControl>
+      </template>
+      <template #item="{ item }">
+        <AuthMethod
+          :item="item"
+          :saving="pending.has(item.authKey)"
+          @open="$emit('open', item.name)"
+          @toggle="toggleMethod(item, $event)"
+        />
+      </template>
+    </SettingsCatalog>
+  </SettingsFormPanel>
 </template>
 
 <script>
-import IBox from '@/components/Common/IBox'
-import { mapState } from 'vuex'
+import { SettingsCatalog, SettingsFormPanel } from '@/components/Settings'
+import SegmentedControl from '@/components/Common/SegmentedControl'
 import AuthMethod from './components/AuthMethod.vue'
-import { getAuthItems } from './const'
+
+const normalize = (value) => value.normalize('NFKC').toLocaleLowerCase()
 
 export default {
+  name: 'AuthIntegration',
   components: {
-    IBox,
-    AuthMethod
+    SettingsCatalog,
+    SettingsFormPanel,
+    AuthMethod,
+    SegmentedControl
   },
+  props: {
+    items: { type: Array, required: true }
+  },
+  emits: ['open'],
   data() {
     return {
-      groupedAuthItems: {},
-      typeMap: {
-        common: this.$t('Common'),
-        SSO: this.$t('SSO'),
-        IdP: this.$t('IdP'),
-        device: this.$t('Device')
-      }
+      status: 'all',
+      query: '',
+      pending: new Set()
     }
   },
   computed: {
-    ...mapState({
-      authMethodsSetting: (state) => state.settings.authMethods
-    }),
-    // 未启用的认证方法（按类型分组）
-    disabledAuthItems() {
-      const disabled = {}
-      Object.entries(this.authItems).forEach(([type, items]) => {
-        const disabledItems = items.filter((item) => !item.enabled)
-        if (disabledItems.length > 0) {
-          disabled[type] = disabledItems
-        }
-      })
-      return disabled
+    statusOptions() {
+      const total = this.items.length
+      const enabled = this.items.filter((item) => item.enabled).length
+      return [
+        { value: 'all', label: this.$t('All'), count: total },
+        { value: 'enabled', label: this.$t('Enabled'), count: enabled },
+        { value: 'disabled', label: this.$t('AuthIntegrations.Disabled'), count: total - enabled }
+      ]
     },
-    // 已开启的认证方法（平铺列表，不分类）
-    enabledAuthMethodsList() {
-      const enabled = []
-      Object.values(this.authItems).forEach((items) => {
-        items.forEach((item) => {
-          if (item.enabled) {
-            enabled.push(item)
-          }
+    groups() {
+      const query = normalize(this.query.trim())
+      const groups = [
+        { id: 'directory', label: this.$t('AuthIntegrations.Directory') },
+        { id: 'SSO', label: this.$t('SSO') },
+        { id: 'collaboration', label: this.$t('AuthIntegrations.Collaboration') },
+        { id: 'device', label: this.$t('AuthIntegrations.Device') }
+      ]
+      return groups
+        .map(({ id, label }) => {
+          const items = this.items.filter(
+            (item) =>
+              item.type === id &&
+              (this.status === 'all' || item.enabled === (this.status === 'enabled')) &&
+              normalize([label, item.title, item.name, item.description].join(' ')).includes(query)
+          )
+          return { id, label, items, count: items.length }
         })
-      })
-      return enabled
-    },
-    // 是否有未启用的认证方法
-    hasDisabledMethods() {
-      return Object.values(this.disabledAuthItems).some((items) => items.length > 0)
-    },
-    // 是否有已开启的认证方法
-    hasEnabledMethods() {
-      return this.enabledAuthMethodsList.length > 0
+        .filter((group) => group.count)
     }
   },
-  async mounted() {
-    await this.$store.dispatch('settings/getAuthMethods')
-    await this.initAuthItems()
-  },
   methods: {
-    async initAuthItems() {
-      let authItems = await getAuthItems(this)
-      authItems = authItems.map((item) => {
-        return {
-          ...item,
-          enabled: this.authMethodsSetting[item.authKey]
-        }
-      })
-      authItems = authItems.sort((a, b) => {
-        if (a.enabled !== b.enabled) {
-          return a.enabled ? -1 : 1
-        }
-        return a.title.localeCompare(b.title)
-      })
-
-      const groupedAuthItems = authItems.reduce((acc, item) => {
-        acc[item.type] = acc[item.type] || []
-        acc[item.type].push(item)
-        return acc
-      }, {})
-      this.groupedAuthItems = {}
-      for (const type in this.typeMap) {
-        if (groupedAuthItems[type]?.length) {
-          this.groupedAuthItems[type] = groupedAuthItems[type]
-        }
+    async toggleMethod({ authKey, enabled }, value) {
+      if (
+        enabled === value ||
+        this.pending.has(authKey) ||
+        !this.$hasPerm('settings.change_auth')
+      ) {
+        return
+      }
+      this.pending.add(authKey)
+      try {
+        await this.$store.dispatch('settings/updateAuthItemStatus', [authKey, value])
+        this.$message.success(this.$t('UpdateSuccessMsg'))
+      } catch (error) {
+        // The request interceptor displays server errors. Network errors have no response.
+        if (!error.response) this.$message.error(this.$t('UpdateErrorMsg'))
+      } finally {
+        this.pending.delete(authKey)
       }
     }
   }
 }
 </script>
 
-<style lang="scss" scoped>
-.auth-method-box {
-  :deep(.el-card__body) {
-    padding-top: 10px;
-    padding-left: 30px;
-    padding-right: 30px;
+<style scoped>
+.auth-integrations {
+  padding-top: 12px;
+}
+
+.auth-methods__count {
+  margin-inline-start: 6px;
+  color: var(--el-text-color-secondary);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+@container settings-catalog (width < 400px) {
+  .auth-methods :deep(.el-segmented__item) {
+    padding-inline: 7px;
+  }
+
+  .auth-methods__count {
+    margin-inline-start: 4px;
   }
 }
 
-.auth-method-group {
-  & + .auth-method-group {
-    margin-top: 8px;
-  }
-}
-
-.auth-layout {
-  min-height: 400px;
-}
-
-.auth-column {
-  border-right: 1px solid #e6e6e6;
-  padding-right: 20px;
-
-  &:last-child {
-    border-right: none;
-    padding-right: 0;
-    padding-left: 20px;
-  }
-}
-
-.column-header {
-  margin-bottom: 20px;
-  padding-bottom: 10px;
-  border-bottom: 2px solid #f0f0f0;
-
-  h3 {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 600;
-    color: #333;
-  }
-}
-
-.auth-methods-list {
-  min-height: 300px;
-  max-height: 500px;
-  overflow-y: auto;
-  padding-right: 5px;
-
-  // 自定义滚动条样式
-  &::-webkit-scrollbar {
-    width: 6px;
-  }
-
-  &::-webkit-scrollbar-track {
-    background: #f1f1f1;
-    border-radius: 3px;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background: #c1c1c1;
-    border-radius: 3px;
-
-    &:hover {
-      background: #a8a8a8;
-    }
-  }
-}
-
-.auth-method-item {
-  margin-bottom: 10px;
-
-  :deep(.auth-item-col) {
-    width: 100%;
-    max-width: none;
-    margin: 0;
-    padding: 0;
-  }
-}
-
-h4.auth-method-type {
-  margin-bottom: 8px;
-  margin-top: 15px;
-  font-size: 13px;
-  font-weight: 500;
-  color: #666;
-  border-left: 3px solid #148f76;
-  padding-left: 12px;
-}
-
-.no-enabled-methods,
-.no-disabled-methods {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 200px;
-  color: #999;
-}
-
-.auth-container {
-  width: 100%;
-
-  .auth-box-wrapper {
-    margin-bottom: 20px;
-  }
-}
-
-// 响应式设计
-@media (max-width: 768px) {
-  .auth-layout {
-    .auth-column {
-      border-right: none;
-      border-bottom: 1px solid #e6e6e6;
-      padding-right: 0;
-      padding-left: 0;
-      padding-bottom: 20px;
-      margin-bottom: 20px;
-
-      &:last-child {
-        border-bottom: none;
-        margin-bottom: 0;
-        padding-bottom: 0;
-      }
-    }
-  }
+.auth-integrations :deep(.settings-catalog__search .el-input__inner:placeholder-shown) {
+  text-overflow: ellipsis;
 }
 </style>

@@ -66,14 +66,15 @@ function parsePrefix(value, bits) {
   return null
 }
 
-function isNetwork(value) {
+export function isValidIPNetwork(value, { strict = true } = {}) {
   const parts = value.split('/')
   if (parts.length !== 2) return false
   const address = parseAddress(parts[0])
   if (!address) return false
   const prefix = parsePrefix(parts[1], address.bits)
   if (prefix === null) return false
-  // Core calls ip_network with strict=True, so a network must have no host bits set.
+  // SSH CA accepts host bits in a CIDR. IP rules require a network address.
+  if (!strict) return true
   const hostMask = (1n << BigInt(address.bits - prefix)) - 1n
   return (address.address & hostMask) === 0n
 }
@@ -83,7 +84,7 @@ export function isValidIPRule(value) {
   if (typeof value !== 'string') return false
   const rule = value.trim()
   if (!rule) return false
-  if (rule === '*' || parseAddress(rule) || isNetwork(rule)) return true
+  if (rule === '*' || parseAddress(rule) || isValidIPNetwork(rule)) return true
   const endpoints = rule.split('-')
   // Core accepts reversed and mixed-family ranges; do not impose another policy here.
   return endpoints.length === 2 && endpoints.every((endpoint) => parseAddress(endpoint) !== null)
@@ -99,7 +100,7 @@ export function getIPRuleKey(value) {
   if (!rule || rule === '*') return rule
   const address = parseAddress(rule)
   if (address) return JSON.stringify(['address', ...addressKey(rule, address)])
-  if (isNetwork(rule)) {
+  if (isValidIPNetwork(rule)) {
     const [base, prefix] = rule.split('/')
     const network = parseAddress(base)
     return JSON.stringify([
