@@ -2,9 +2,9 @@
   <GenericTicketDetail
     :object="object"
     :special-card-items="specialCardItems"
-    :show-comment="connections.length <= 1"
+    :show-comment="!showConnectionList"
   >
-    <IBox v-if="connections.length > 1" title="ApplyInfo" class="connection-info">
+    <IBox v-if="showConnectionList" title="ApplyInfo" class="connection-info">
       <p class="connection-user">
         {{ $t('ApplyLoginUser') }}:
         {{
@@ -55,8 +55,11 @@ export default {
     connections() {
       return this.object.login_asset_connections || []
     },
+    showConnectionList() {
+      return this.connections.length > 1 || this.connections[0]?.protocol === 'svnc'
+    },
     specialCardItems() {
-      if (this.connections.length > 1) return []
+      if (this.showConnectionList) return []
       return (this.object.request_items || []).map((item) => ({
         key: item.label,
         value: item.value

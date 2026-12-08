@@ -4799,5 +4799,12 @@
     "ServiceType": "サービスの種類",
     "ServiceTypeHelp": "config.txt の VAULT_BACKEND でサービスの種類を指定します。JumpServer の Web サービスと Celery ワーカーを再起動すると反映されます",
     "ServiceTypeValues": "指定できる値：{values}"
-  }
+  },
+  "TicketJumpVNCDesktop": "JumpVNC リモートデスクトップ",
+  "TicketJumpVNCWeb": "JumpVNC リモートデスクトップ（Web）",
+  "TicketJumpVNCClient": "JumpVNC リモートデスクトップ（クライアント）",
+  "TicketSSHTerminal": "SSH ターミナル",
+  "TicketRDPDesktop": "RDP リモートデスクトップ",
+  "TicketAllProtocols": "すべてのプロトコル",
+  "TicketSelectConnectionMethod": "選択した資産の接続方法を選んでください。"
 }

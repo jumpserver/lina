@@ -4826,5 +4826,12 @@
   "ChangeSecretMatchSummary": "Foram encontradas {accounts} contas candidatas em {assets} ativos. A elegibilidade é verificada novamente durante a execução.",
   "ChangeSecretMatchStar": "Um * isolado não é válido. Use .* para corresponder a todos os nomes de usuário.",
   "ChangeSecretMatchLimited": "O servidor retornou apenas as primeiras {count} contas. Reinicie o backend atualizado para pré-visualizar todas as correspondências.",
-  "PushMatchExisting": "Regras de regex e de exclusão enviam apenas contas existentes. Elas não criam contas ausentes."
+  "PushMatchExisting": "Regras de regex e de exclusão enviam apenas contas existentes. Elas não criam contas ausentes.",
+  "TicketJumpVNCDesktop": "Área de trabalho remota JumpVNC",
+  "TicketJumpVNCWeb": "Área de trabalho remota JumpVNC (web)",
+  "TicketJumpVNCClient": "Área de trabalho remota JumpVNC (cliente)",
+  "TicketSSHTerminal": "Terminal SSH",
+  "TicketRDPDesktop": "Área de trabalho remota RDP",
+  "TicketAllProtocols": "Todos os protocolos",
+  "TicketSelectConnectionMethod": "Selecione um método de conexão para os ativos selecionados."
 }

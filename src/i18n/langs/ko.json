@@ -4795,5 +4795,12 @@
     "ServiceType": "서비스 유형",
     "ServiceTypeHelp": "config.txt의 VAULT_BACKEND에서 서비스 유형을 지정하세요. JumpServer 웹 서비스와 Celery 워커를 다시 시작하면 적용됩니다",
     "ServiceTypeValues": "사용 가능한 값: {values}"
-  }
+  },
+  "TicketJumpVNCDesktop": "JumpVNC 원격 데스크톱",
+  "TicketJumpVNCWeb": "JumpVNC 원격 데스크톱(웹)",
+  "TicketJumpVNCClient": "JumpVNC 원격 데스크톱(클라이언트)",
+  "TicketSSHTerminal": "SSH 터미널",
+  "TicketRDPDesktop": "RDP 원격 데스크톱",
+  "TicketAllProtocols": "모든 프로토콜",
+  "TicketSelectConnectionMethod": "선택한 자산의 연결 방식을 선택하세요."
 }

@@ -4802,5 +4802,12 @@
     "ServiceType": "Loại dịch vụ",
     "ServiceTypeHelp": "Đặt VAULT_BACKEND trong config.txt rồi khởi động lại dịch vụ web của JumpServer và các tiến trình xử lý tác vụ Celery",
     "ServiceTypeValues": "Các giá trị được hỗ trợ: {values}"
-  }
+  },
+  "TicketJumpVNCDesktop": "Máy tính từ xa JumpVNC",
+  "TicketJumpVNCWeb": "Máy tính từ xa JumpVNC (web)",
+  "TicketJumpVNCClient": "Máy tính từ xa JumpVNC (ứng dụng khách)",
+  "TicketSSHTerminal": "Thiết bị đầu cuối SSH",
+  "TicketRDPDesktop": "Máy tính từ xa RDP",
+  "TicketAllProtocols": "Tất cả giao thức",
+  "TicketSelectConnectionMethod": "Chọn phương thức kết nối cho các tài sản đã chọn."
 }

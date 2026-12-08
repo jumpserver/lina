@@ -4893,5 +4893,12 @@
     "ServiceType": "Type de service",
     "ServiceTypeHelp": "Définissez le type de service avec VAULT_BACKEND dans config.txt. Pour appliquer la modification, redémarrez le service web de JumpServer et les processus de travail Celery.",
     "ServiceTypeValues": "Valeurs possibles : {values}"
-  }
+  },
+  "TicketJumpVNCDesktop": "Bureau à distance JumpVNC",
+  "TicketJumpVNCWeb": "Bureau à distance JumpVNC (web)",
+  "TicketJumpVNCClient": "Bureau à distance JumpVNC (client)",
+  "TicketSSHTerminal": "Terminal SSH",
+  "TicketRDPDesktop": "Bureau à distance RDP",
+  "TicketAllProtocols": "Tous les protocoles",
+  "TicketSelectConnectionMethod": "Sélectionnez une méthode de connexion pour les actifs sélectionnés."
 }

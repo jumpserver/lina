@@ -7,6 +7,9 @@
           <span v-if="row.asset.address">({{ row.asset.address }})</span>
         </el-col>
         <el-col :sm="12">{{ $t('ApplyLoginAccount') }}: {{ row.account || '-' }}</el-col>
+        <el-col v-if="row.protocol === 'svnc'">
+          {{ $t('ConnectMethod') }}: {{ connectionMethod(row.connect_method) }}
+        </el-col>
         <el-col v-if="row.reason">
           {{ $t('ConnectionReason') }}:
           <span class="connection-reason"
@@ -43,6 +46,11 @@ export default {
     }
   },
   methods: {
+    connectionMethod(method) {
+      if (method === 'svnc_client') return this.$t('TicketJumpVNCClient')
+      if (method === 'web_gui') return this.$t('TicketJumpVNCWeb')
+      return this.$t('TicketJumpVNCDesktop')
+    },
     previewReason(reason) {
       return reason
         ? Array.from(reason.split('\n').slice(0, 3).join('\n')).slice(0, 120).join('')

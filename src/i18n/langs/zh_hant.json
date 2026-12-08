@@ -4806,5 +4806,12 @@
     "ServiceType": "服務類型",
     "ServiceTypeHelp": "在 config.txt 中以 VAULT_BACKEND 指定服務類型，重新啟動 JumpServer 的 Web 服務和 Celery 背景工作程序後生效",
     "ServiceTypeValues": "可用值：{values}"
-  }
+  },
+  "TicketJumpVNCDesktop": "JumpVNC 遠端桌面",
+  "TicketJumpVNCWeb": "JumpVNC 遠端桌面（網頁）",
+  "TicketJumpVNCClient": "JumpVNC 遠端桌面（用戶端）",
+  "TicketSSHTerminal": "SSH 終端機",
+  "TicketRDPDesktop": "RDP 遠端桌面",
+  "TicketAllProtocols": "所有協議",
+  "TicketSelectConnectionMethod": "請選擇本次申請的連接方式。"
 }

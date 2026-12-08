@@ -42,6 +42,21 @@ test('missing sessions render a dash; valid sessions retain their permission-gat
 })
 
 const toSafeLocalDateStr = (value) => (value ? `local:${value}` : '-')
+const assetLogin = await component('LoginAssetConfirm/Detail/TicketDetail.vue', {
+  GenericTicketDetail: {}, LoginAssetConnections: {}, IBox: {}
+})
+const connectionList = await component('components/LoginAssetConnections.vue', {})
+test('JumpVNC login tickets distinguish the actual connection method, including in grouped reviews', () => {
+  const showList = (...connections) => assetLogin.computed.showConnectionList.call({ connections })
+  assert.equal(showList({ protocol: 'ssh' }), false)
+  assert.equal(showList({ account: 'legacy' }), false)
+  assert.equal(showList({ protocol: 'svnc' }), true)
+  assert.equal(showList({ protocol: 'ssh' }, { protocol: 'svnc' }), true)
+  const label = (method) => connectionList.methods.connectionMethod.call({ $t: (key) => key }, method)
+  assert.equal(label('svnc_client'), 'TicketJumpVNCClient')
+  assert.equal(label('web_gui'), 'TicketJumpVNCWeb')
+  assert.equal(label(undefined), 'TicketJumpVNCDesktop')
+})
 const LoginReviewReason = await component('components/LoginReviewReason.vue', {})
 test('login reason preview keeps at most 120 code points and three text lines', () => {
   const preview = (value) => LoginReviewReason.computed.preview.call({ value })
