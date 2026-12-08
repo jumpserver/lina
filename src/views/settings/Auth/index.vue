@@ -1,5 +1,5 @@
 <template>
-  <AuthLoadState v-if="loading || loadFailed" :failed="loadFailed" @retry="loadSettings" />
+  <SettingsLoadState v-if="loading || loadFailed" :failed="loadFailed" @retry="loadSettings" />
   <TabPage v-else v-model:active-menu="activeMenu" :submenu="submenu" keep-active-tab-visible>
     <keep-alive exclude="Ldap,AuthServiceForm">
       <Integration
@@ -26,7 +26,7 @@
 
 <script>
 import TabPage from '@/layout/components/TabPage'
-import AuthLoadState from './components/AuthLoadState.vue'
+import SettingsLoadState from '@/components/Settings/SettingsLoadState.vue'
 import LDAP from './Ldap/Ldap.vue'
 import AuthServiceForm from './services/AuthServiceForm.vue'
 import Basic from './Basic.vue'
@@ -38,7 +38,7 @@ import Integration from './Integration.vue'
 export default {
   components: {
     TabPage,
-    AuthLoadState,
+    SettingsLoadState,
     LDAP,
     Basic,
     AuthServiceForm,

@@ -4569,7 +4569,9 @@
     "EnterPassword": "Enter a new password or app password",
     "ClearTitle": "Clear the saved password?",
     "ClearHelp": "This immediately clears the saved password or app password. Other unsaved changes are preserved.",
-    "ClearFailed": "Could not clear the password. Please try again."
+    "ClearFailed": "Could not clear the password. Please try again.",
+    "EnterCredential": "Enter a new credential",
+    "ClearCredentialHelp": "This immediately removes the saved credential. Your other unsaved changes will be kept."
   },
   "NotificationTemplates": {
     "Description": "Manage message content and body templates by notification type",
@@ -4767,7 +4769,8 @@
     "SyncConfirm": "Move existing credentials from the local database to the configured external vault? After migration, JumpServer will read these credentials from the vault.",
     "ServiceType": "Service type",
     "ServiceTypeHelp": "Set VAULT_BACKEND in config.txt, then restart the JumpServer web service and Celery workers",
-    "ServiceTypeValues": "Supported values: {values}"
+    "ServiceTypeValues": "Supported values: {values}",
+    "ClearCredentialHelp": "Clearing this credential may prevent JumpServer from reading or writing account credentials in external storage. Restore them to the database first or have a replacement credential ready. This takes effect immediately and keeps your other unsaved changes."
   },
   "VirtualAppSettings": {
     "Description": "Let users connect to assets through applications running on Linux servers",
@@ -5012,7 +5015,8 @@
     "Tab": "Integrations",
     "Search": "Search sign-in methods",
     "NoneEnabled": "No sign-in methods are enabled",
-    "Disabled": "Disabled"
+    "Disabled": "Disabled",
+    "ClickToEnable": "Click to enable"
   },
   "LdapSettings": {
     "Security": "Security",
@@ -5094,9 +5098,10 @@
     "Fingerprint": "Public key SHA-256",
     "Partial": "Full key details will be available after you submit the form.",
     "ClearTitle": "Clear the saved private key?",
-    "ClearHelp": "This immediately deletes the saved private key. The client certificate and unsaved changes are kept.",
+    "ClearHelp": "This immediately removes the saved private key. The associated certificate and your unsaved changes will be kept.",
     "Encrypted": "Public key details are unavailable because the private key is encrypted.",
-    "InvalidFile": "Unable to read this file. Choose a valid PEM private key."
+    "InvalidFile": "Unable to read this file. Choose a valid PEM private key.",
+    "ClearFailed": "Could not clear the private key. Please try again."
   },
   "AuthServiceForm": {
     "Enable": "Enable {service} authentication",
@@ -5220,5 +5225,35 @@
     "TokenPostJsonHelp": "Send the authorization code, client ID, and client secret as JSON in the POST request body.",
     "MetadataCustomCAHelp": "When downloading metadata, also trust the CA certificate provided below. Use this option if your identity provider uses an internal CA.",
     "MetadataIgnoreVerificationHelp": "Skip certificate and hostname checks when downloading metadata. This leaves the source of the metadata unverified."
+  },
+  "ChatAIForm": {
+    "Enable": "Enable AI assistant",
+    "APIHelp": "Connect the built-in assistant to an OpenAI-compatible model provider.",
+    "KeyHelp": "Leave blank to keep the saved key.",
+    "KeyDetails": "If you change the service URL or proxy, re-enter the API key. This prevents the saved key from being sent to a different service.",
+    "ModelHelp": "Fetch models from the provider or enter a model ID and press Enter."
+  },
+  "SSHCAForm": {
+    "Notice": "Use OpenBao to issue short-lived SSH certificates for asset accounts connecting over SSH or SFTP.",
+    "Enable": "Enable SSH certificate signing",
+    "AddressDetails": "Leave this blank to use the OpenBao address from Account Storage. Enter an address to test the connection. Testing or enabling signing may initialize the SSH secrets engine, CA, and signing role in OpenBao.",
+    "TokenPlaceholder": "Enter an OpenBao service token",
+    "Timeout": "Request timeout",
+    "TimeoutHelp": "How long to wait for OpenBao to respond, from 1 to 120 seconds",
+    "CustomCAHelp": "Verify the OpenBao server certificate and hostname using the CA you provide. Use this option if an internal CA issued the server certificate.",
+    "CertificateHelp": "Provide a PEM certificate or CA chain for the OpenBao server. Private keys are not accepted.",
+    "VerifyOff": "Skipping verification leaves the connection vulnerable to impersonation and interception.",
+    "MountHelp": "Path where the SSH secrets engine is mounted in OpenBao",
+    "RoleHelp": "OpenBao role used to sign SSH user certificates",
+    "Validity": "Certificate lifetime",
+    "ValidityHelp": "Certificates are valid for 30 to 3,600 seconds and expire no later than the asset access grant.",
+    "SourcesHelp": "Limit certificate use to specific networks. Enter comma-separated CIDRs or leave blank to allow any source.",
+    "SourcesDetails": "Use the Koko or SSH gateway egress addresses seen by the target server, such as 10.20.30.15/32, 10.20.31.0/24. If NAT is in use, enter the translated addresses instead of the end user’s IP.",
+    "TestFailed": "Connection failed. Check your OpenBao settings.",
+    "KeyHelp": "Load the key using the saved settings or test the current connection to see its key.",
+    "TestKey": "From the latest connection test",
+    "SavedKey": "From saved settings",
+    "ReloadKey": "Reload the public key using saved settings",
+    "PreviewKey": "Sample public key for preview only. Do not install it on a server."
   }
 }

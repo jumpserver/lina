@@ -445,7 +445,13 @@ export default {
         if (version !== this.clearVersion) return
         const detail = error.response?.data?.detail
         this.clearError =
-          typeof detail === 'string' ? detail : this.$t('SettingsCertificate.ClearFailed')
+          typeof detail === 'string'
+            ? detail
+            : this.$t(
+                this.privateKey
+                  ? 'SettingsPrivateKey.ClearFailed'
+                  : 'SettingsCertificate.ClearFailed'
+              )
       } finally {
         this.clearing = false
       }

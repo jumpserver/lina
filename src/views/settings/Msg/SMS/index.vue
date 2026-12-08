@@ -16,6 +16,7 @@ import {
   SettingsSelect,
   createSettingsNumberField
 } from '@/components/Settings'
+import { createSettingsSecrets } from '@/components/Settings/secrets'
 import {
   createProviderFields,
   createSmsTestField,
@@ -34,6 +35,7 @@ export default {
     return { enableCheckboxId: useId() }
   },
   data() {
+    const secrets = createSettingsSecrets('sms', this.$t)
     const basic = ['SMS_ENABLED', 'SMS_BACKEND', 'SMS_CODE_LENGTH']
     const fields = [...basic]
     const sections = [{ id: 'sms-basic', title: 'Basic', fields: basic }]
@@ -79,7 +81,7 @@ export default {
 
     for (const id of providerIds) {
       const provider = getProvider(id)
-      const { template, fieldsMeta: providerMeta } = createProviderFields(id, this.$t)
+      const { template, fieldsMeta: providerMeta } = createProviderFields(id, this.$t, secrets)
       const names = Object.keys(providerMeta)
       if (provider.secret) initial[provider.secret] = ''
       fields.push(...names)
@@ -96,6 +98,8 @@ export default {
       field.helpTextAsPlaceholder = false
     }
 
+    const secretFields = providerIds.map((id) => getProvider(id).secret).filter(Boolean)
+    const readSettings = (data) => readDraft(secrets.read(data, secretFields))
     const config = {
       url: settingsUrl + '&providers=all',
       initial,
@@ -108,8 +112,11 @@ export default {
       ],
       fieldsMeta,
       dividers,
-      afterGetFormValue: (data) => readDraft(data),
+      afterGetFormValue: readSettings,
       afterGetRemoteMeta: (meta) => {
+        for (const field of secretFields) {
+          if (meta[field]?.label) fieldsMeta[field].el = secrets.props(field, meta[field].label)
+        }
         fieldsMeta.SMS_BACKEND.el.options = (meta.SMS_BACKEND?.choices || []).map((choice) => {
           const provider = getProvider(choice.value)
           return provider ? { ...choice, label: this.$t(provider.title) } : choice
@@ -119,7 +126,7 @@ export default {
         const provider = getProvider(this.$refs.settingsForm.getValues().SMS_BACKEND)
         const payload = toPayload(changes, provider?.secret)
         const response = await this.$axios.patch(settingsUrl, payload)
-        return readDraft(response, provider?.secret)
+        return readSettings(response)
       }
     }
     return { config }

@@ -3781,7 +3781,7 @@
   "SSHCALinuxReload": "구성을 검증한 다음 OpenSSH를 다시 로드하세요:",
   "SSHCALinuxReloadDebian": "Debian / Ubuntu: systemctl reload ssh",
   "SSHCALinuxSetup": "Linux 대상 구성",
-  "SSHCALinuxSetupHint": "CA 신뢰는 각 대상 서버에서 한 번만 구성하면 됩니다.",
+  "SSHCALinuxSetupHint": "CA 신뢰는 각 대상 서버에서 한 번만 구성하면 됩니다",
   "SSHCALinuxTrustCA": "/etc/ssh/sshd_config 또는 sshd_config.d 아래 파일에 다음 줄을 추가하세요:",
   "SSHCAMountPoint": "SSH 시크릿 마운트",
   "SSHCANetworkRestriction": "네트워크 제한",
@@ -4549,7 +4549,9 @@
     "EnterPassword": "새 비밀번호 또는 앱 비밀번호 입력",
     "ClearTitle": "저장된 비밀번호를 지울까요?",
     "ClearHelp": "확인하면 저장된 비밀번호 또는 앱 비밀번호가 즉시 지워집니다. 다른 저장되지 않은 변경 사항은 유지됩니다.",
-    "ClearFailed": "비밀번호를 지우지 못했습니다. 다시 시도하세요."
+    "ClearFailed": "비밀번호를 지우지 못했습니다. 다시 시도하세요.",
+    "EnterCredential": "새 자격 증명 입력",
+    "ClearCredentialHelp": "확인하면 저장된 자격 증명이 즉시 삭제됩니다. 아직 저장하지 않은 다른 변경 사항은 유지됩니다."
   },
   "NotificationTemplates": {
     "Description": "알림 유형별로 메시지 내용과 본문 템플릿을 관리합니다",
@@ -4736,7 +4738,8 @@
     "SyncConfirm": "로컬 데이터베이스에 있는 자격 증명을 설정된 외부 저장소로 이전할까요? 이전이 완료되면 JumpServer는 해당 자격 증명을 외부 저장소에서 읽습니다.",
     "ServiceType": "서비스 유형",
     "ServiceTypeHelp": "config.txt의 VAULT_BACKEND에서 서비스 유형을 지정하세요. JumpServer 웹 서비스와 Celery 워커를 다시 시작하면 적용됩니다",
-    "ServiceTypeValues": "사용 가능한 값: {values}"
+    "ServiceTypeValues": "사용 가능한 값: {values}",
+    "ClearCredentialHelp": "이 자격 증명을 삭제하면 JumpServer가 외부 저장소에서 계정 자격 증명을 읽거나 쓰지 못할 수 있습니다. 먼저 계정 자격 증명을 데이터베이스에 복원하거나 대체 자격 증명을 준비하세요. 삭제는 확인 즉시 적용되며 아직 저장하지 않은 다른 변경 사항은 유지됩니다."
   },
   "VirtualAppSettings": {
     "Description": "사용자가 Linux 서버에서 실행되는 애플리케이션을 통해 자산에 연결할 수 있습니다",
@@ -4981,7 +4984,8 @@
     "Tab": "인증 연동",
     "Search": "인증 방식 검색",
     "NoneEnabled": "활성화된 인증 방식이 없습니다",
-    "Disabled": "비활성화"
+    "Disabled": "비활성화",
+    "ClickToEnable": "클릭하여 활성화"
   },
   "LdapSettings": {
     "Security": "보안 설정",
@@ -5063,9 +5067,10 @@
     "Fingerprint": "공개키 SHA-256 지문",
     "Partial": "양식을 제출하면 개인키의 전체 정보를 확인할 수 있습니다.",
     "ClearTitle": "저장된 개인키를 삭제하시겠습니까?",
-    "ClearHelp": "저장된 개인키가 즉시 삭제됩니다. 클라이언트 인증서와 저장하지 않은 변경 사항은 유지됩니다.",
+    "ClearHelp": "확인하면 저장된 개인 키가 즉시 삭제됩니다. 연결된 인증서와 아직 저장하지 않은 다른 변경 사항은 유지됩니다.",
     "Encrypted": "개인키가 암호화되어 있어 공개키 정보를 읽을 수 없습니다.",
-    "InvalidFile": "파일을 읽을 수 없습니다. 유효한 PEM 형식의 개인키를 선택하세요."
+    "InvalidFile": "파일을 읽을 수 없습니다. 유효한 PEM 형식의 개인키를 선택하세요.",
+    "ClearFailed": "개인 키를 삭제하지 못했습니다. 다시 시도하세요."
   },
   "AuthServiceForm": {
     "Enable": "{service} 인증 사용",
@@ -5189,5 +5194,35 @@
     "TokenPostJsonHelp": "인증 코드, 클라이언트 ID, 클라이언트 시크릿을 POST 요청 본문에 JSON 형식으로 담아 전송합니다.",
     "MetadataCustomCAHelp": "메타데이터를 다운로드할 때 시스템 신뢰 저장소 외에 아래에서 지정한 CA 인증서도 신뢰합니다. ID 공급자가 내부 CA를 사용하는 경우 이 옵션을 선택하세요.",
     "MetadataIgnoreVerificationHelp": "메타데이터를 다운로드할 때 서버 인증서와 호스트 이름 검증을 건너뜁니다. 이 경우 지정한 ID 공급자에서 받은 메타데이터인지 확인할 수 없습니다."
+  },
+  "ChatAIForm": {
+    "Enable": "AI 도우미 활성화",
+    "APIHelp": "기본 제공 AI 도우미를 OpenAI API와 호환되는 모델 서비스에 연결합니다.",
+    "KeyHelp": "비워 두면 저장된 키를 그대로 사용합니다.",
+    "KeyDetails": "서비스 URL이나 프록시를 변경한 경우 API 키를 다시 입력하세요. 저장된 키가 다른 서비스로 전송되는 것을 방지하기 위한 조치입니다.",
+    "ModelHelp": "서비스 제공업체에서 모델 목록을 가져오거나 모델 ID를 입력한 후 Enter 키를 누르세요."
+  },
+  "SSHCAForm": {
+    "Notice": "OpenBao를 통해 자산 계정에 단기 SSH 인증서를 발급합니다. 이 인증서는 SSH 및 SFTP 연결에 사용됩니다.",
+    "Enable": "SSH 인증서 발급 활성화",
+    "AddressDetails": "비워 둔 채 저장하면 ‘계정 저장’에 설정된 OpenBao 주소를 사용합니다. 연결을 테스트하려면 주소를 입력해야 합니다. 연결을 테스트하거나 인증서 발급을 활성화할 때 OpenBao의 SSH 시크릿 엔진, CA 및 서명 역할이 초기화될 수 있습니다.",
+    "TokenPlaceholder": "OpenBao 서비스 토큰 입력",
+    "Timeout": "요청 제한 시간",
+    "TimeoutHelp": "OpenBao의 응답을 기다리는 최대 시간을 1~120초로 설정합니다.",
+    "CustomCAHelp": "지정한 CA 인증서로 OpenBao 서버 인증서와 호스트 이름을 검증합니다. 내부 CA에서 서버 인증서를 발급한 경우 이 옵션을 선택하세요.",
+    "CertificateHelp": "OpenBao 서버 검증에 사용할 CA 인증서 또는 인증서 체인을 PEM 형식으로 제공하세요. 개인 키는 사용할 수 없습니다.",
+    "VerifyOff": "서버 검증을 건너뛰면 서버 사칭이나 통신 도청에 취약해질 수 있습니다.",
+    "MountHelp": "OpenBao에서 SSH 시크릿 엔진이 마운트된 경로입니다.",
+    "RoleHelp": "OpenBao에서 SSH 사용자 인증서에 서명할 때 사용할 역할을 지정합니다.",
+    "Validity": "인증서 유효 기간",
+    "ValidityHelp": "인증서 유효 기간은 30~3,600초로 설정할 수 있으며, 자산 접근 권한의 남은 유효 기간을 초과할 수 없습니다.",
+    "SourcesHelp": "인증서를 사용할 수 있는 출발지 네트워크를 CIDR 형식으로 입력하세요. 여러 개는 쉼표로 구분합니다. 비워 두면 출발지를 제한하지 않습니다.",
+    "SourcesDetails": "대상 서버에서 보이는 Koko 또는 SSH 게이트웨이의 출발지 주소를 입력하세요(예: 10.20.30.15/32, 10.20.31.0/24). NAT를 사용하는 경우 최종 사용자의 IP 주소 대신 변환된 주소를 입력하세요.",
+    "TestFailed": "연결하지 못했습니다. OpenBao 설정을 확인하세요.",
+    "KeyHelp": "저장된 설정으로 공개 키를 가져오거나 현재 설정으로 연결을 테스트하여 공개 키를 확인할 수 있습니다.",
+    "TestKey": "최근 연결 테스트에서 가져옴",
+    "SavedKey": "저장된 설정으로 가져옴",
+    "ReloadKey": "저장된 설정으로 공개 키 다시 가져오기",
+    "PreviewKey": "미리보기용 예시 공개 키입니다. 서버에 설치하지 마세요."
   }
 }

@@ -1,6 +1,10 @@
 <template>
   <IBox>
-    <GenericCreateUpdateForm v-bind="iConfig" @submit-success="submitSuccess" />
+    <GenericCreateUpdateForm
+      v-bind="iConfig"
+      class="settings-field-labels"
+      @submit-success="submitSuccess"
+    />
   </IBox>
 </template>
 

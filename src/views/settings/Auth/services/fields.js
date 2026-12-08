@@ -1,5 +1,6 @@
 import { markRaw } from 'vue'
 import {
+  createCertificateVerificationField,
   createSettingsNumberField,
   SettingsCertificateInput,
   SettingsInput,
@@ -9,6 +10,7 @@ import {
 } from '@/components/Settings'
 import JsonEditor from '@/components/Form/FormFields/JsonEditor.vue'
 import { previewPrivateKey } from '@/components/Settings/privateKeySummary'
+import { clearSettingsSecret } from '@/components/Settings/secrets'
 import { encryptPassword } from '@/utils/secure'
 import Select2 from '@/components/Form/FormFields/Select2.vue'
 import { GLOBAL_ORG_ID, SYSTEM_ORG_ID } from '@/utils/jms/org'
@@ -125,21 +127,7 @@ export function createFields(vm) {
     },
     hidden: () => !vm.$store.getters.hasValidLicense
   }
-  const verificationHelp = {
-    system: t('EmailSettings.SystemTrustHelp'),
-    custom_ca: t('EmailSettings.CustomCAHelp'),
-    none: t('EmailSettings.IgnoreVerificationHelp')
-  }
-  const verification = ({ modeHelp = verificationHelp, ...extra } = {}) =>
-    radio(
-      t('EmailSettings.Verification'),
-      [
-        { value: 'system', label: t('EmailSettings.SystemTrust') },
-        { value: 'custom_ca', label: t('EmailSettings.CustomCA') },
-        { value: 'none', label: t('EmailSettings.IgnoreVerification') }
-      ],
-      { helpText: (mode) => modeHelp[mode] || modeHelp.system, ...extra }
-    )
+  const verification = (options) => createCertificateVerificationField(t, options)
   const certificate = (
     field,
     {
@@ -201,6 +189,14 @@ export function createFields(vm) {
       ...(clearUrl ? { clearCertificate: certificateClearAction(vm, clearUrl, field) } : {}),
       ...(privateKey
         ? {
+            clearCertificate: (context) =>
+              context.runFieldAction({
+                fields: [field],
+                perform: async () => {
+                  await clearSettingsSecret(vm.form.category, field)
+                  return { [field]: { content: '', filename: '', summary: null } }
+                }
+              }),
             accept: '.pem,.key',
             privateKeyHelp: text(field === 'AUTH_UKEY_CA_KEY_CONTENT' ? 'CAKeyHelp' : 'SPKeyHelp'),
             allowEncryptedKey: field === 'AUTH_UKEY_CA_KEY_CONTENT'

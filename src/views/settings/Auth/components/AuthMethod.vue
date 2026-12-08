@@ -2,12 +2,15 @@
   <SettingsCatalogCard
     class="auth-method"
     :title="item.title"
+    field-label-title
     :description="item.description"
     :heading-level="5"
-    :action-label="$t('Config')"
+    :action-label="item.enabled ? $t('Config') : $t('AuthIntegrations.ClickToEnable')"
+    :show-action-arrow="item.enabled"
+    :lift-on-hover="item.enabled"
     clickable
-    :disabled="!item.enabled || saving || !canManage"
-    @manage="$emit('open')"
+    :disabled="saving || !canManage"
+    @manage="item.enabled ? $emit('open') : $emit('toggle', true)"
   >
     <template #icon>
       <img :src="item.logo" alt="" class="auth-method__logo" />

@@ -16,6 +16,7 @@
 | 同一 FormCard 内的说明侧栏、字段分区与响应式排列 | `SettingsFormSection.vue`、`SettingsFormRenderer.vue` 的 `formSections` |
 | 显式保留的旧版底部浮条及其按钮、阴影、窄屏和警示动效 | `SettingsSaveBar.vue` |
 | 字段 label／控件／描述排列、换行、开关标签点击范围 | `SettingsDataForm.vue` 的 scoped 样式 |
+| 表单和卡片的字段名称字体、字号、字重与颜色 | `controlStyles.scss` 文件开头统一维护。`SettingsForm` 自动应用，手写字段名称使用 `settings-field-label`，设置页内的旧版表单使用 `settings-field-labels`。认证集成和通知模板的 `SettingsCatalogCard` 通过 `field-label-title` 复用字段名称的字体、字号和颜色，标题统一使用半粗体 |
 | 已改版配置按钮背景反馈、普通输入框悬停不变及作用域 | `controlStyles.scss` |
 | 独立卡片列和响应式断点 | `SettingsFormRenderer.vue` |
 | 自动提交、按卡片保存／重置、失败重试与保存基线 | `saveStrategy.js`、`SettingsForm.vue`、`SettingsDataForm.vue` |
@@ -89,7 +90,8 @@
 | `title`、`description` | 已翻译的标题及真实用途说明，描述完整自然换行 |
 | `categoryLabel` | 可选的分类说明，默认显示在左下角，与状态标签独立 |
 | `statusLabel`、`statusTone` | 可整卡点击时状态标签放在右下角，其他卡片放在标题右侧。tone 默认为 neutral 浅灰，可选 primary 浅主题色 |
-| `actionLabel` | 普通卡片显示右下管理按钮。整卡可点击时，在左下显示带右箭头的文字入口，鼠标悬停、键盘聚焦时可见，触屏常显。 |
+| `actionLabel`、`showActionArrow` | 普通卡片显示右下管理按钮。整卡可点击时，左下角的文字入口在鼠标悬停或键盘聚焦时显示，触屏常显。默认带右箭头，直接启用等原地操作可隐藏箭头。 |
+| `liftOnHover` | 默认开启。未启用的认证方式设为 false，悬停时只高亮边框，保留操作入口，不上移或添加阴影。 |
 | `clickable` | 默认 false；开启后点击整卡或根焦点下按 Enter／Space 发出 manage，标题纯文本且不显示管理按钮 |
 | `#footer-action` | 右下角的独立操作（例如启用开关），点击不会触发整卡的 `manage`。此时标题按钮提供进入配置的键盘入口，`disabled` 只禁用主操作，插槽内的控件由调用方管理。 |
 | `headingLevel` | 默认 4，可选 4／5／6；分组标题使用 h4，因此分组卡片传 5 保持标题层级 |
@@ -184,7 +186,7 @@ import { SettingsForm, SettingsFormPanel } from '@/components/Settings'
 
 例如邮件服务使用 `<SettingsFormPanel alignment="start" :max-width="1000" :control-width="440">`，让表单在满宽白色底板内靠左排列，最大宽度 1000px，小屏随可用空间收缩；共享组件的默认 maxWidth 仍为 920px。Panel 通过 `--settings-control-width` 统一普通文本、密码和附加操作输入框的宽度；字段仍可显式覆盖，数字输入及自适应单选保持自己的尺寸。控件都限制在可用宽度内。
 
-Panel 统一全宽白色背景、与页面提示共用的 4px 圆角、20px 内边距（窄屏 12px）、无边框 FormCard 和 18px 标题。字段 label 为 14px、描述为 12px，继续由 `SettingsDataForm` 管理；标题下是浅灰实线，内部字段分组使用虚线。`SettingsFormCard` 统一卡片内常驻的提交／重置操作区及离页提醒；短表单和无变更表单静态显示，仅有真实变更且表单超过可视窗口／滚动区高度、底栏尚未到达自然位置时 sticky 吸附底部；滚动到自然位置后恢复普通布局。静态和悬浮操作区的提交按钮左缘均对齐 label 列，框体向左延伸 12px 保留内距，右缘保持在内容区右侧，宽度与水平位置不变，上方不加分割线；`SettingsForm` 继续负责加载、权限、部分提交和草稿基线。Panel 只渲染布局插槽，不代理表单方法、不创建新的滚动容器，也不引入另一套保存逻辑。
+Panel 统一全宽白色背景、与页面提示共用的 4px 圆角、20px 内边距（窄屏 12px）、无边框 FormCard 和 18px 标题。字段名称的排版由 `controlStyles.scss` 统一管理，描述为 12px；标题下是浅灰实线，内部字段分组使用虚线。`SettingsFormCard` 统一卡片内常驻的提交／重置操作区及离页提醒；短表单和无变更表单静态显示，仅有真实变更且表单超过可视窗口／滚动区高度、底栏尚未到达自然位置时 sticky 吸附底部；滚动到自然位置后恢复普通布局。静态和悬浮操作区的提交按钮左缘均对齐 label 列，框体向左延伸 12px 保留内距，右缘保持在内容区右侧，宽度与水平位置不变，上方不加分割线；`SettingsForm` 继续负责加载、权限、部分提交和草稿基线。Panel 只渲染布局插槽，不代理表单方法、不创建新的滚动容器，也不引入另一套保存逻辑。
 
 ### 同一 FormCard 的内容分区
 

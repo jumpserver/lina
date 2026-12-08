@@ -1,5 +1,5 @@
 <template>
-  <AuthLoadState v-if="!form" :failed="failed" @retry="load" />
+  <SettingsLoadState v-if="!form" :failed="failed" @retry="load" />
   <slot v-else v-bind="form" />
 </template>
 
@@ -7,7 +7,7 @@
 import { onBeforeUnmount, ref, shallowRef } from 'vue'
 import { getActionMeta } from '@/api/common'
 import request from '@/utils/request'
-import AuthLoadState from './AuthLoadState.vue'
+import SettingsLoadState from '@/components/Settings/SettingsLoadState.vue'
 
 const props = defineProps({
   url: { type: String, required: true },

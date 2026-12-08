@@ -1,3 +1,31 @@
+// Shared by settings cards, forms, dialogs and hand-written drawer fields.
+// Leave line height to each layout so switches and inline controls stay aligned.
+:is(.settings-data-form, .settings-field-labels)
+  .data-form-container
+  .form-fields.el-form
+  .el-form-item
+  .el-form-item__label,
+.settings-dialog .el-form:not(.form-fields) .el-form-item > .el-form-item__label,
+.settings-field-label {
+  --settings-field-label-weight: 500;
+  color: var(--settings-field-label-color, #1f2328);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: var(--settings-field-label-weight);
+}
+
+.settings-catalog-card__heading-text.settings-field-label {
+  --settings-field-label-weight: 600;
+}
+
+// Element Plus uses filled SVG paths, which do not inherit font weight.
+// Add a proportional stroke for icons paired with bold action text.
+.settings-manage-button > span > .el-icon:not(.is-loading):has(+ span) > svg {
+  stroke: currentColor;
+  stroke-width: max(0%, calc((var(--settings-action-font-weight, 600) - 400) * 0.012%));
+  stroke-linejoin: round;
+}
+
 .settings-select-options .settings-option-default {
   margin-inline-start: 8px;
   color: var(--el-text-color-secondary);

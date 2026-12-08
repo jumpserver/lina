@@ -107,6 +107,7 @@ export default {
   gap: 4px;
   max-width: 100%;
   vertical-align: middle;
+  color: var(--color-primary);
   text-decoration: none;
 }
 

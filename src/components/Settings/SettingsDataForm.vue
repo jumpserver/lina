@@ -535,8 +535,6 @@ export default {
     padding: 0;
     margin: 0;
     text-align: start;
-    font-size: 14px;
-    font-weight: 400;
     line-height: 24px;
     white-space: nowrap;
 

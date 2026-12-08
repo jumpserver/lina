@@ -1,17 +1,19 @@
 import request from '@/utils/request'
 
-const SETTINGS_URL = '/api/v1/settings/setting/?category=chat'
+export const CHAT_SETTINGS_URL = '/api/v1/settings/setting/?category=chat'
 
 export function getChatAISettings() {
   return request({
-    url: SETTINGS_URL,
+    disableFlashErrorMsg: true,
+    url: CHAT_SETTINGS_URL,
     method: 'get'
   })
 }
 
 export function saveChatAISettings(data) {
   return request({
-    url: SETTINGS_URL,
+    disableFlashErrorMsg: true,
+    url: CHAT_SETTINGS_URL,
     method: 'patch',
     data
   })

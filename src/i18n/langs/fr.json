@@ -1882,7 +1882,7 @@
   "SSHCALinuxReload": "Validez la configuration puis rechargez OpenSSH :",
   "SSHCALinuxReloadDebian": "Pour Debian / Ubuntu : systemctl reload ssh",
   "SSHCALinuxSetup": "Configuration de la cible Linux",
-  "SSHCALinuxSetupHint": "La confiance CA n'a besoin d'être configurée qu'une seule fois sur chaque serveur cible.",
+  "SSHCALinuxSetupHint": "Il suffit de configurer une seule fois la confiance envers l’autorité de certification sur chaque serveur cible",
   "SSHCALinuxTrustCA": "Ajoutez la ligne suivante à /etc/ssh/sshd_config ou à un fichier sous sshd_config.d :",
   "SSHCAMountPoint": "Point de montage SSH secrets",
   "SSHCANetworkRestriction": "Restriction réseau",
@@ -4647,7 +4647,9 @@
     "EnterPassword": "Saisissez un nouveau mot de passe ou mot de passe d’application",
     "ClearTitle": "Effacer le mot de passe enregistré ?",
     "ClearHelp": "Cette action efface immédiatement le mot de passe ou mot de passe d’application enregistré. Les autres modifications non enregistrées sont conservées.",
-    "ClearFailed": "Impossible d’effacer le mot de passe. Réessayez."
+    "ClearFailed": "Impossible d’effacer le mot de passe. Réessayez.",
+    "EnterCredential": "Saisissez un nouvel identifiant d’authentification",
+    "ClearCredentialHelp": "L’identifiant enregistré sera immédiatement effacé. Les autres modifications non enregistrées seront conservées."
   },
   "NotificationTemplates": {
     "Description": "Gérez le contenu des messages et leurs modèles par type de notification",
@@ -4834,7 +4836,8 @@
     "SyncConfirm": "Transférer les identifiants existants de la base de données locale vers le coffre-fort externe configuré ? Une fois la migration terminée, JumpServer lira ces identifiants depuis le coffre-fort.",
     "ServiceType": "Type de service",
     "ServiceTypeHelp": "Définissez le type de service avec VAULT_BACKEND dans config.txt. Pour appliquer la modification, redémarrez le service web de JumpServer et les processus de travail Celery.",
-    "ServiceTypeValues": "Valeurs possibles : {values}"
+    "ServiceTypeValues": "Valeurs possibles : {values}",
+    "ClearCredentialHelp": "Si vous effacez cet identifiant, JumpServer risque de ne plus pouvoir lire ni écrire les identifiants des comptes dans le coffre-fort externe. Restaurez-les d’abord dans la base de données ou préparez un identifiant de remplacement. La suppression est immédiate et les autres modifications non enregistrées sont conservées."
   },
   "VirtualAppSettings": {
     "Description": "Les utilisateurs peuvent se connecter aux actifs via des applications exécutées sur des serveurs Linux",
@@ -5079,7 +5082,8 @@
     "Tab": "Intégrations",
     "Search": "Rechercher un mode de connexion",
     "NoneEnabled": "Aucune méthode de connexion n’est activée",
-    "Disabled": "Désactivé"
+    "Disabled": "Désactivé",
+    "ClickToEnable": "Cliquez pour activer"
   },
   "LdapSettings": {
     "Security": "Sécurité",
@@ -5161,9 +5165,10 @@
     "Fingerprint": "Empreinte SHA-256 de la clé publique",
     "Partial": "Les informations complètes sur la clé seront disponibles une fois le formulaire envoyé.",
     "ClearTitle": "Supprimer la clé privée enregistrée ?",
-    "ClearHelp": "La clé privée enregistrée sera immédiatement supprimée. Le certificat du client et les modifications en attente seront conservés.",
+    "ClearHelp": "La clé privée enregistrée sera immédiatement effacée. Le certificat associé et vos modifications non enregistrées seront conservés.",
     "Encrypted": "La clé privée est chiffrée. Les informations sur la clé publique ne sont donc pas disponibles.",
-    "InvalidFile": "Impossible de lire ce fichier. Sélectionnez une clé privée valide au format PEM."
+    "InvalidFile": "Impossible de lire ce fichier. Sélectionnez une clé privée valide au format PEM.",
+    "ClearFailed": "Impossible d’effacer la clé privée. Réessayez."
   },
   "AuthServiceForm": {
     "Enable": "Activer l’authentification via {service}",
@@ -5287,5 +5292,35 @@
     "TokenPostJsonHelp": "Envoyer le code d’autorisation, l’ID et le secret du client au format JSON dans le corps de la requête POST.",
     "MetadataCustomCAHelp": "Lors du téléchargement des métadonnées, faire également confiance au certificat d’autorité fourni ci-dessous. Utilisez cette option si votre fournisseur d’identité utilise une autorité de certification interne.",
     "MetadataIgnoreVerificationHelp": "Ignorer la vérification du certificat et du nom d’hôte lors du téléchargement des métadonnées. L’origine des métadonnées ne pourra pas être confirmée."
+  },
+  "ChatAIForm": {
+    "Enable": "Activer l’assistant IA",
+    "APIHelp": "Connectez l’assistant intégré à un fournisseur de modèles compatible avec l’API OpenAI.",
+    "KeyHelp": "Laissez ce champ vide pour conserver la clé enregistrée.",
+    "KeyDetails": "Si vous modifiez l’URL du service ou le proxy, saisissez à nouveau la clé API. Cela évite d’envoyer la clé enregistrée à un autre service.",
+    "ModelHelp": "Récupérez la liste des modèles auprès du fournisseur ou saisissez l’identifiant d’un modèle et appuyez sur Entrée."
+  },
+  "SSHCAForm": {
+    "Notice": "OpenBao délivre des certificats SSH de courte durée aux comptes d’actifs pour les connexions SSH et SFTP.",
+    "Enable": "Activer la signature des certificats SSH",
+    "AddressDetails": "Laissez ce champ vide pour reprendre l’adresse OpenBao définie dans « Stockage du compte ». Pour tester la connexion, vous devez saisir une adresse. Le test ou l’activation de la signature peut initialiser le moteur de secrets SSH, l’autorité de certification et le rôle de signature dans OpenBao.",
+    "TokenPlaceholder": "Saisissez un jeton de service OpenBao",
+    "Timeout": "Délai d’expiration de la requête",
+    "TimeoutHelp": "Délai maximal d’attente d’une réponse d’OpenBao, de 1 à 120 secondes",
+    "CustomCAHelp": "Vérifiez le certificat et le nom d’hôte du serveur OpenBao à l’aide de l’autorité de certification que vous indiquez. Choisissez cette option si une autorité interne a délivré le certificat du serveur.",
+    "CertificateHelp": "Fournissez un certificat d’autorité ou une chaîne de certificats au format PEM pour vérifier le serveur OpenBao. Les clés privées ne sont pas acceptées.",
+    "VerifyOff": "Sans vérification, la connexion est exposée aux risques d’usurpation d’identité et d’interception.",
+    "MountHelp": "Chemin de montage du moteur de secrets SSH dans OpenBao",
+    "RoleHelp": "Rôle OpenBao utilisé pour signer les certificats SSH des utilisateurs",
+    "Validity": "Durée de validité du certificat",
+    "ValidityHelp": "La durée de validité est comprise entre 30 et 3 600 secondes. Le certificat expire au plus tard à la fin de l’autorisation d’accès à l’actif.",
+    "SourcesHelp": "Limitez l’utilisation du certificat à certains réseaux sources. Saisissez les plages au format CIDR, séparées par des virgules, ou laissez ce champ vide pour autoriser toutes les sources.",
+    "SourcesDetails": "Indiquez les adresses de sortie de Koko ou de la passerelle SSH telles que les voit le serveur cible, par exemple 10.20.30.15/32, 10.20.31.0/24. En cas de NAT, indiquez les adresses après traduction plutôt que l’adresse IP de l’utilisateur final.",
+    "TestFailed": "Échec de la connexion. Vérifiez les paramètres d’OpenBao.",
+    "KeyHelp": "Chargez la clé publique à partir des paramètres enregistrés ou testez la connexion actuelle pour afficher la clé correspondante.",
+    "TestKey": "Dernier test de connexion",
+    "SavedKey": "Paramètres enregistrés",
+    "ReloadKey": "Recharger la clé publique à partir des paramètres enregistrés",
+    "PreviewKey": "Clé publique d’exemple fournie uniquement pour l’aperçu. Ne l’installez pas sur un serveur."
   }
 }

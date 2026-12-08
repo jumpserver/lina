@@ -1919,7 +1919,7 @@
   "SSHCALinuxReload": "校验配置无误后重新加载 OpenSSH：",
   "SSHCALinuxReloadDebian": "Debian / Ubuntu 使用：systemctl reload ssh",
   "SSHCALinuxSetup": "Linux 目标服务器配置",
-  "SSHCALinuxSetupHint": "每台目标服务器只需要配置一次 CA 信任。",
+  "SSHCALinuxSetupHint": "每台目标服务器只需要配置一次 CA 信任",
   "SSHCALinuxTrustCA": "在 /etc/ssh/sshd_config 或 sshd_config.d 配置文件中加入：",
   "SSHCAMountPoint": "SSH 密钥引擎挂载点",
   "SSHCANetworkRestriction": "来源地址限制",
@@ -4569,7 +4569,9 @@
     "EnterPassword": "输入新的密码或授权码",
     "ClearTitle": "清除已保存的密码？",
     "ClearHelp": "确认后立即清除已保存的密码或授权码，其他未保存的修改不受影响",
-    "ClearFailed": "清除密码失败，请重试"
+    "ClearFailed": "清除密码失败，请重试",
+    "EnterCredential": "输入新凭据",
+    "ClearCredentialHelp": "确认后立即清除已保存的凭据，其他未提交的修改不受影响"
   },
   "NotificationTemplates": {
     "Description": "按通知类型管理消息内容和正文模板",
@@ -4767,7 +4769,8 @@
     "SyncConfirm": "将本地数据库中的现有凭据迁移至当前配置的外部存储。迁移成功后，JumpServer 将从外部存储读取这些凭据。确定开始同步吗？",
     "ServiceType": "服务类型",
     "ServiceTypeHelp": "在 config.txt 中设置 VAULT_BACKEND，重启 JumpServer 的 Web 服务和 Celery 工作进程后生效",
-    "ServiceTypeValues": "可选值：{values}"
+    "ServiceTypeValues": "可选值：{values}",
+    "ClearCredentialHelp": "清除后，JumpServer 可能无法读取或写入外部存储中的账号凭据。请先将凭据还原到数据库，或准备好可用的替代凭据。确认后立即生效，其他未提交的修改不受影响"
   },
   "VirtualAppSettings": {
     "Description": "用户可通过部署在 Linux 服务器上的虚拟应用连接资产",
@@ -5012,7 +5015,8 @@
     "Tab": "认证集成",
     "Search": "搜索认证方式",
     "NoneEnabled": "暂无已启用的认证方式",
-    "Disabled": "未启用"
+    "Disabled": "未启用",
+    "ClickToEnable": "点击启用"
   },
   "LdapSettings": {
     "Security": "安全配置",
@@ -5094,9 +5098,10 @@
     "Fingerprint": "公钥 SHA-256 指纹",
     "Partial": "提交后可查看完整的私钥摘要",
     "ClearTitle": "清除已保存的私钥？",
-    "ClearHelp": "确认后立即删除已保存的私钥，客户端证书和其他未提交的修改不受影响",
+    "ClearHelp": "确认后立即清除已保存的私钥，配套证书和其他未提交的修改不受影响",
     "Encrypted": "私钥已加密，无法直接读取公钥摘要",
-    "InvalidFile": "无法读取私钥，请选择有效的 PEM 私钥"
+    "InvalidFile": "无法读取私钥，请选择有效的 PEM 私钥",
+    "ClearFailed": "清除私钥失败，请重试"
   },
   "AuthServiceForm": {
     "Enable": "启用{service}认证",
@@ -5220,5 +5225,35 @@
     "TokenPostJsonHelp": "将授权码、客户端 ID 和密钥等参数以 JSON 格式放在 POST 请求体中",
     "MetadataCustomCAHelp": "下载元数据时，除系统信任库外，还信任下方提供的 CA 证书，适用于使用内部 CA 的身份提供商",
     "MetadataIgnoreVerificationHelp": "下载元数据时跳过服务器证书和主机名校验，无法确认元数据是否来自指定的身份提供商"
+  },
+  "ChatAIForm": {
+    "Enable": "启用 AI 助手",
+    "APIHelp": "通过兼容 OpenAI API 的模型服务使用内置助手",
+    "KeyHelp": "留空时保留已保存的密钥",
+    "KeyDetails": "更换服务地址或网络代理时，如已保存密钥，请重新填写，以免将原密钥发送给其他服务",
+    "ModelHelp": "从服务商获取模型，或输入模型 ID 后按回车确认"
+  },
+  "SSHCAForm": {
+    "Notice": "通过 OpenBao 为资产账号签发短期 SSH 证书，用于 SSH 和 SFTP 连接。",
+    "Enable": "启用 SSH 证书签发",
+    "AddressDetails": "保存时留空将沿用「账号存储」中的 OpenBao 地址。测试连接时需填写地址，测试和启用时可能会在 OpenBao 中初始化 SSH 密钥引擎、CA 和签发角色。",
+    "TokenPlaceholder": "输入 OpenBao 服务令牌",
+    "Timeout": "请求超时",
+    "TimeoutHelp": "等待 OpenBao 响应的最长时间，范围为 1 至 120 秒",
+    "CustomCAHelp": "使用指定的 CA 证书验证 OpenBao 服务器证书和主机名，适用于由内部 CA 签发证书的服务",
+    "CertificateHelp": "提供用于验证 OpenBao 服务器的 PEM 格式 CA 证书或证书链，不支持私钥",
+    "VerifyOff": "跳过服务器身份验证，连接可能被冒充或拦截",
+    "MountHelp": "OpenBao 中用于签发 SSH 证书的密钥引擎路径",
+    "RoleHelp": "指定 OpenBao 用于签发 SSH 用户证书的角色",
+    "Validity": "证书有效期",
+    "ValidityHelp": "每张证书的有效时长，范围为 30 至 3600 秒，实际有效期不超过资产授权剩余时间",
+    "SourcesHelp": "限制允许使用证书的来源网段，多个 CIDR 用英文逗号分隔。留空则不限制来源",
+    "SourcesDetails": "填写目标服务器实际看到的 Koko 或 SSH 网关出口地址，例如 10.20.30.15/32, 10.20.31.0/24。经过 NAT 时填写转换后的地址，避免填写终端用户的 IP。",
+    "TestFailed": "连接失败，请检查 OpenBao 配置",
+    "KeyHelp": "可从已保存的配置获取公钥，也可以测试当前连接后查看公钥。",
+    "TestKey": "来自本次连接测试",
+    "SavedKey": "来自已保存的配置",
+    "ReloadKey": "根据已保存的配置重新获取公钥",
+    "PreviewKey": "示例公钥，仅供预览，请勿部署到服务器"
   }
 }

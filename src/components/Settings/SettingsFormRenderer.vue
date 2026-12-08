@@ -79,7 +79,23 @@
               </template>
               <template #label-append>
                 <el-icon v-if="item.labelIcon" class="settings-field-label-icon" aria-hidden="true">
-                  <component :is="item.labelIcon" />
+                  <svg
+                    v-if="item.labelIcon === 'Link'"
+                    class="settings-field-link-icon"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="M7 4.5 9.2 2.3a3.18 3.18 0 0 1 4.5 4.5l-2.3 2.3a3.18 3.18 0 0 1-4.5 0"
+                    />
+                    <path
+                      d="M9 11.5 6.8 13.7a3.18 3.18 0 0 1-4.5-4.5l2.3-2.3a3.18 3.18 0 0 1 4.5 0"
+                    />
+                  </svg>
+                  <component :is="item.labelIcon" v-else />
                 </el-icon>
                 <span v-if="fieldLabelStatus(item)" class="settings-field-label-status">
                   <SettingsStatusIcon v-bind="fieldLabelStatus(item)" />
@@ -530,6 +546,12 @@ export default {
   align-self: center;
   margin-inline-start: 6px;
   color: var(--el-text-color-secondary);
+}
+
+.settings-field-link-icon {
+  color: var(--el-text-color-regular);
+  fill: none;
+  stroke-width: calc(var(--settings-field-label-weight) * 0.0032);
 }
 
 .settings-form-grid.el-form-renderer.el-form {

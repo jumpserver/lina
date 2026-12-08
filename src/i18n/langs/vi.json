@@ -3810,7 +3810,7 @@
   "SSHCALinuxReload": "Kiểm tra cấu hình rồi tải lại OpenSSH:",
   "SSHCALinuxReloadDebian": "Với Debian / Ubuntu: systemctl reload ssh",
   "SSHCALinuxSetup": "Cấu hình máy chủ đích Linux",
-  "SSHCALinuxSetupHint": "Chỉ cần cấu hình tin cậy CA một lần trên mỗi máy chủ đích.",
+  "SSHCALinuxSetupHint": "Chỉ cần cấu hình tin cậy CA một lần trên mỗi máy chủ đích",
   "SSHCALinuxTrustCA": "Thêm dòng sau vào /etc/ssh/sshd_config hoặc tệp trong sshd_config.d:",
   "SSHCAMountPoint": "Điểm gắn kết SSH secrets engine",
   "SSHCANetworkRestriction": "Giới hạn nguồn",
@@ -4556,7 +4556,9 @@
     "EnterPassword": "Nhập mật khẩu hoặc mật khẩu ứng dụng mới",
     "ClearTitle": "Xóa mật khẩu đã lưu?",
     "ClearHelp": "Xác nhận sẽ xóa ngay mật khẩu hoặc mật khẩu ứng dụng đã lưu. Các thay đổi chưa lưu khác được giữ nguyên.",
-    "ClearFailed": "Không thể xóa mật khẩu. Hãy thử lại."
+    "ClearFailed": "Không thể xóa mật khẩu. Hãy thử lại.",
+    "EnterCredential": "Nhập thông tin xác thực mới",
+    "ClearCredentialHelp": "Khi bạn xác nhận, thông tin xác thực đã lưu sẽ bị xóa ngay. Các thay đổi khác chưa lưu vẫn được giữ nguyên."
   },
   "NotificationTemplates": {
     "Description": "Quản lý nội dung tin nhắn và mẫu nội dung theo loại thông báo",
@@ -4743,7 +4745,8 @@
     "SyncConfirm": "Di chuyển thông tin xác thực hiện có từ cơ sở dữ liệu cục bộ sang kho lưu trữ bên ngoài đã cấu hình? Sau khi di chuyển, JumpServer sẽ đọc các thông tin xác thực này từ kho lưu trữ bên ngoài.",
     "ServiceType": "Loại dịch vụ",
     "ServiceTypeHelp": "Đặt VAULT_BACKEND trong config.txt rồi khởi động lại dịch vụ web của JumpServer và các tiến trình xử lý tác vụ Celery",
-    "ServiceTypeValues": "Các giá trị được hỗ trợ: {values}"
+    "ServiceTypeValues": "Các giá trị được hỗ trợ: {values}",
+    "ClearCredentialHelp": "Sau khi bạn xóa thông tin này, JumpServer có thể không đọc hoặc ghi được thông tin xác thực của tài khoản trong kho lưu trữ bên ngoài. Hãy khôi phục thông tin xác thực về cơ sở dữ liệu trước hoặc chuẩn bị sẵn thông tin xác thực thay thế để truy cập kho lưu trữ. Thao tác có hiệu lực ngay khi bạn xác nhận. Các thay đổi khác chưa lưu vẫn được giữ nguyên."
   },
   "VirtualAppSettings": {
     "Description": "Người dùng có thể kết nối với tài sản qua các ứng dụng chạy trên máy chủ Linux",
@@ -4988,7 +4991,8 @@
     "Tab": "Tích hợp xác thực",
     "Search": "Tìm phương thức đăng nhập",
     "NoneEnabled": "Chưa bật phương thức đăng nhập nào",
-    "Disabled": "Chưa bật"
+    "Disabled": "Chưa bật",
+    "ClickToEnable": "Nhấp để bật"
   },
   "LdapSettings": {
     "Security": "Bảo mật",
@@ -5070,9 +5074,10 @@
     "Fingerprint": "Dấu vân tay SHA-256 của khóa công khai",
     "Partial": "Bạn có thể xem đầy đủ thông tin khóa riêng sau khi lưu",
     "ClearTitle": "Xóa khóa riêng đã lưu?",
-    "ClearHelp": "Khi xác nhận, khóa riêng đã lưu sẽ bị xóa ngay. Chứng chỉ máy khách và các thay đổi khác chưa lưu vẫn được giữ nguyên.",
+    "ClearHelp": "Khi bạn xác nhận, khóa riêng đã lưu sẽ bị xóa ngay. Chứng chỉ tương ứng và các thay đổi khác chưa lưu vẫn được giữ nguyên.",
     "Encrypted": "Khóa riêng đã được mã hóa nên không thể đọc trực tiếp thông tin khóa công khai",
-    "InvalidFile": "Không đọc được khóa riêng. Hãy chọn khóa riêng PEM hợp lệ."
+    "InvalidFile": "Không đọc được khóa riêng. Hãy chọn khóa riêng PEM hợp lệ.",
+    "ClearFailed": "Không thể xóa khóa riêng. Hãy thử lại."
   },
   "AuthServiceForm": {
     "Enable": "Bật xác thực {service}",
@@ -5196,5 +5201,35 @@
     "TokenPostJsonHelp": "Gửi mã ủy quyền, ID và khóa bí mật của máy khách dưới dạng JSON trong nội dung yêu cầu POST.",
     "MetadataCustomCAHelp": "Khi tải siêu dữ liệu, hệ thống sẽ tin cậy thêm chứng chỉ CA bên dưới ngoài các chứng chỉ trong kho tin cậy của hệ thống. Dùng tùy chọn này nếu nhà cung cấp danh tính sử dụng CA nội bộ.",
     "MetadataIgnoreVerificationHelp": "Bỏ qua bước xác minh chứng chỉ và tên máy chủ khi tải siêu dữ liệu. Khi đó, hệ thống không thể xác nhận siêu dữ liệu đến từ đúng nhà cung cấp danh tính."
+  },
+  "ChatAIForm": {
+    "Enable": "Bật trợ lý AI",
+    "APIHelp": "Kết nối trợ lý tích hợp với nhà cung cấp mô hình tương thích với API của OpenAI.",
+    "KeyHelp": "Để trống để giữ nguyên khóa đã lưu.",
+    "KeyDetails": "Khi thay đổi URL dịch vụ hoặc máy chủ proxy, hãy nhập lại khóa API để tránh gửi khóa đã lưu đến dịch vụ khác.",
+    "ModelHelp": "Lấy danh sách mô hình từ nhà cung cấp hoặc nhập ID mô hình rồi nhấn Enter."
+  },
+  "SSHCAForm": {
+    "Notice": "Dùng OpenBao để cấp chứng chỉ SSH ngắn hạn cho tài khoản tài sản khi kết nối qua SSH hoặc SFTP.",
+    "Enable": "Bật ký chứng chỉ SSH",
+    "AddressDetails": "Nếu bạn để trống khi lưu, hệ thống sẽ dùng địa chỉ OpenBao trong mục “Lưu trữ tài khoản”. Bạn cần nhập địa chỉ để kiểm tra kết nối. Khi bạn kiểm tra kết nối hoặc bật ký chứng chỉ, hệ thống có thể khởi tạo SSH secrets engine, CA và vai trò ký trong OpenBao.",
+    "TokenPlaceholder": "Nhập mã thông báo dịch vụ OpenBao",
+    "Timeout": "Thời gian chờ yêu cầu",
+    "TimeoutHelp": "Thời gian tối đa chờ OpenBao phản hồi, từ 1 đến 120 giây",
+    "CustomCAHelp": "Dùng chứng chỉ CA bạn cung cấp để xác minh chứng chỉ và tên máy chủ OpenBao. Chọn tùy chọn này nếu chứng chỉ máy chủ do CA nội bộ cấp.",
+    "CertificateHelp": "Cung cấp chứng chỉ CA hoặc chuỗi chứng chỉ ở định dạng PEM để xác minh máy chủ OpenBao. Không chấp nhận khóa riêng.",
+    "VerifyOff": "Nếu bỏ qua bước xác minh, kẻ tấn công có thể giả mạo máy chủ hoặc chặn thu dữ liệu.",
+    "MountHelp": "Đường dẫn gắn kết SSH secrets engine trong OpenBao",
+    "RoleHelp": "Vai trò OpenBao dùng để ký chứng chỉ SSH của người dùng",
+    "Validity": "Thời hạn chứng chỉ",
+    "ValidityHelp": "Đặt thời hạn chứng chỉ từ 30 đến 3.600 giây. Chứng chỉ sẽ hết hiệu lực chậm nhất khi quyền truy cập tài sản hết hạn.",
+    "SourcesHelp": "Để giới hạn việc sử dụng chứng chỉ theo mạng nguồn, hãy nhập các dải mạng ở dạng CIDR, phân cách bằng dấu phẩy. Để trống nếu cho phép mọi nguồn.",
+    "SourcesDetails": "Nhập địa chỉ IP đầu ra của Koko hoặc cổng SSH mà máy chủ đích nhận được, ví dụ 10.20.30.15/32, 10.20.31.0/24. Nếu dùng NAT, hãy nhập địa chỉ sau khi chuyển đổi thay cho IP của người dùng cuối.",
+    "TestFailed": "Kết nối không thành công. Hãy kiểm tra cấu hình OpenBao.",
+    "KeyHelp": "Lấy khóa công khai theo cấu hình đã lưu hoặc kiểm tra kết nối với cấu hình hiện tại để xem khóa tương ứng.",
+    "TestKey": "Từ lần kiểm tra kết nối gần nhất",
+    "SavedKey": "Từ cấu hình đã lưu",
+    "ReloadKey": "Lấy lại khóa công khai theo cấu hình đã lưu",
+    "PreviewKey": "Khóa công khai mẫu chỉ dùng để xem trước. Không cài đặt khóa này trên máy chủ."
   }
 }

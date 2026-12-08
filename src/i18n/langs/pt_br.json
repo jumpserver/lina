@@ -4009,7 +4009,7 @@
   "SSHCALinuxReload": "Valide a configuração e recarregue o OpenSSH:",
   "SSHCALinuxReloadDebian": "Para Debian / Ubuntu: systemctl reload ssh",
   "SSHCALinuxSetup": "Configuração do destino Linux",
-  "SSHCALinuxSetupHint": "A confiança na CA só precisa ser configurada uma vez em cada servidor de destino.",
+  "SSHCALinuxSetupHint": "Basta configurar a confiança na CA uma vez em cada servidor de destino",
   "SSHCALinuxTrustCA": "Adicione a seguinte linha a /etc/ssh/sshd_config ou a um arquivo em sshd_config.d:",
   "SSHCAMountPoint": "Ponto de montagem de segredos SSH",
   "SSHCANetworkRestriction": "Restrição de rede",
@@ -4555,7 +4555,9 @@
     "EnterPassword": "Digite uma nova senha ou senha de aplicativo",
     "ClearTitle": "Limpar a senha salva?",
     "ClearHelp": "Isso limpa imediatamente a senha ou senha de aplicativo salva. As outras alterações não salvas são mantidas.",
-    "ClearFailed": "Não foi possível limpar a senha. Tente novamente."
+    "ClearFailed": "Não foi possível limpar a senha. Tente novamente.",
+    "EnterCredential": "Digite uma nova credencial",
+    "ClearCredentialHelp": "A credencial salva será removida imediatamente. As outras alterações não salvas serão mantidas."
   },
   "NotificationTemplates": {
     "Description": "Gerencie o conteúdo das mensagens e seus modelos por tipo de notificação",
@@ -4742,7 +4744,8 @@
     "SyncConfirm": "Deseja mover as credenciais existentes do banco de dados local para o cofre externo configurado? Após a migração, o JumpServer lerá essas credenciais diretamente do cofre.",
     "ServiceType": "Tipo de serviço",
     "ServiceTypeHelp": "Defina o tipo de serviço em VAULT_BACKEND no arquivo config.txt. Para aplicar a alteração, reinicie o serviço web do JumpServer e os workers do Celery.",
-    "ServiceTypeValues": "Valores aceitos: {values}"
+    "ServiceTypeValues": "Valores aceitos: {values}",
+    "ClearCredentialHelp": "Se você remover esta credencial, o JumpServer poderá perder o acesso de leitura e gravação às credenciais das contas no armazenamento externo. Primeiro, restaure as credenciais das contas no banco de dados ou tenha uma credencial de substituição à mão. A remoção é imediata e as outras alterações não salvas são mantidas."
   },
   "VirtualAppSettings": {
     "Description": "Os usuários podem se conectar aos ativos por meio de aplicativos executados em servidores Linux",
@@ -4987,7 +4990,8 @@
     "Tab": "Integrações",
     "Search": "Pesquisar métodos de login",
     "NoneEnabled": "Nenhum método de login está ativado",
-    "Disabled": "Desativado"
+    "Disabled": "Desativado",
+    "ClickToEnable": "Clique para ativar"
   },
   "LdapSettings": {
     "Security": "Segurança",
@@ -5069,9 +5073,10 @@
     "Fingerprint": "Impressão digital SHA-256 da chave pública",
     "Partial": "Os dados completos da chave estarão disponíveis após o envio do formulário.",
     "ClearTitle": "Apagar a chave privada salva?",
-    "ClearHelp": "A chave privada salva será excluída imediatamente. O certificado do cliente e as alterações ainda não salvas serão mantidos.",
+    "ClearHelp": "A chave privada salva será removida imediatamente. O certificado associado e as alterações não salvas serão mantidos.",
     "Encrypted": "Os dados da chave pública não estão disponíveis porque a chave privada está criptografada.",
-    "InvalidFile": "Não foi possível ler o arquivo. Selecione uma chave privada PEM válida."
+    "InvalidFile": "Não foi possível ler o arquivo. Selecione uma chave privada PEM válida.",
+    "ClearFailed": "Não foi possível remover a chave privada. Tente novamente."
   },
   "AuthServiceForm": {
     "Enable": "Habilitar autenticação via {service}",
@@ -5195,5 +5200,35 @@
     "TokenPostJsonHelp": "Enviar o código de autorização, o ID do cliente e o segredo do cliente em formato JSON no corpo da solicitação POST.",
     "MetadataCustomCAHelp": "Ao baixar os metadados, confiar também no certificado da CA informado abaixo. Use esta opção se o seu provedor de identidade usar uma CA interna.",
     "MetadataIgnoreVerificationHelp": "Ignorar a verificação do certificado e do nome de host ao baixar os metadados. Assim, não será possível confirmar a origem dos metadados."
+  },
+  "ChatAIForm": {
+    "Enable": "Ativar o assistente de IA",
+    "APIHelp": "Conecte o assistente integrado a um provedor de modelos compatível com a API da OpenAI.",
+    "KeyHelp": "Deixe em branco para manter a chave salva.",
+    "KeyDetails": "Se você alterar a URL do serviço ou o proxy, digite a chave de API novamente. Isso evita que a chave salva seja enviada a outro serviço.",
+    "ModelHelp": "Busque os modelos disponíveis no provedor ou digite o ID de um modelo e pressione Enter."
+  },
+  "SSHCAForm": {
+    "Notice": "Use o OpenBao para emitir certificados SSH de curta duração para contas de ativos que se conectam via SSH ou SFTP.",
+    "Enable": "Ativar a assinatura de certificados SSH",
+    "AddressDetails": "Deixe em branco para usar o endereço do OpenBao definido em “Armazenamento de conta”. Para testar a conexão, informe um endereço. O teste de conexão ou a ativação da assinatura pode inicializar o mecanismo de segredos SSH, a autoridade certificadora (CA) e a função de assinatura no OpenBao.",
+    "TokenPlaceholder": "Digite um token de serviço do OpenBao",
+    "Timeout": "Tempo limite da solicitação",
+    "TimeoutHelp": "Tempo máximo de espera pela resposta do OpenBao, de 1 a 120 segundos",
+    "CustomCAHelp": "Verifique o certificado e o nome do host do servidor OpenBao com a CA fornecida. Use esta opção se uma CA interna tiver emitido o certificado do servidor.",
+    "CertificateHelp": "Forneça um certificado de CA ou uma cadeia de certificados em formato PEM para verificar o servidor OpenBao. Chaves privadas não são aceitas.",
+    "VerifyOff": "Sem a verificação, a conexão fica vulnerável à falsificação de identidade e à interceptação.",
+    "MountHelp": "Caminho de montagem do mecanismo de segredos SSH no OpenBao",
+    "RoleHelp": "Função do OpenBao usada para assinar certificados SSH de usuários",
+    "Validity": "Validade do certificado",
+    "ValidityHelp": "A validade varia de 30 a 3.600 segundos. O certificado expira, no máximo, quando termina a autorização de acesso ao ativo.",
+    "SourcesHelp": "Restrinja o uso do certificado a redes de origem específicas. Informe os blocos CIDR separados por vírgulas ou deixe em branco para permitir qualquer origem.",
+    "SourcesDetails": "Informe os endereços de saída do Koko ou do gateway SSH conforme vistos pelo servidor de destino, por exemplo, 10.20.30.15/32, 10.20.31.0/24. Se houver NAT, informe os endereços após a tradução em vez do IP do usuário final.",
+    "TestFailed": "Falha na conexão. Verifique as configurações do OpenBao.",
+    "KeyHelp": "Carregue a chave pública com as configurações salvas ou teste a conexão atual para ver a chave correspondente.",
+    "TestKey": "Do último teste de conexão",
+    "SavedKey": "Das configurações salvas",
+    "ReloadKey": "Recarregar a chave pública com as configurações salvas",
+    "PreviewKey": "Chave pública de exemplo apenas para visualização. Não a instale em um servidor."
   }
 }

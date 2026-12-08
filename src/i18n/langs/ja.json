@@ -1796,7 +1796,7 @@
   "SSHCALinuxReload": "設定を検証してから OpenSSH を再読み込みします：",
   "SSHCALinuxReloadDebian": "Debian / Ubuntu の場合：systemctl reload ssh",
   "SSHCALinuxSetup": "Linux 対象サーバーの設定",
-  "SSHCALinuxSetupHint": "CA の信頼設定は各対象サーバーで一度だけ行います。",
+  "SSHCALinuxSetupHint": "CA の信頼設定は各対象サーバーで一度だけ行います",
   "SSHCALinuxTrustCA": "/etc/ssh/sshd_config または sshd_config.d 配下の設定ファイルに次の行を追加します：",
   "SSHCAMountPoint": "SSH シークレットエンジンのマウント",
   "SSHCANetworkRestriction": "接続元アドレス制限",
@@ -4553,7 +4553,9 @@
     "EnterPassword": "新しいパスワードまたはアプリパスワードを入力",
     "ClearTitle": "保存済みのパスワードを削除しますか？",
     "ClearHelp": "確認すると、保存済みのパスワードまたはアプリパスワードを直ちに削除します。他の未保存の変更は保持されます。",
-    "ClearFailed": "パスワードを削除できません。再試行してください。"
+    "ClearFailed": "パスワードを削除できません。再試行してください。",
+    "EnterCredential": "新しい認証情報を入力",
+    "ClearCredentialHelp": "確認すると、保存済みの認証情報が直ちに削除されます。他の未保存の変更は保持されます。"
   },
   "NotificationTemplates": {
     "Description": "通知の種類ごとにメッセージの内容と本文テンプレートを管理します",
@@ -4740,7 +4742,8 @@
     "SyncConfirm": "ローカルデータベースの認証情報を、設定済みの外部ストレージに移行しますか？ 移行後、JumpServer はこれらの認証情報を外部ストレージから読み取ります。",
     "ServiceType": "サービスの種類",
     "ServiceTypeHelp": "config.txt の VAULT_BACKEND でサービスの種類を指定します。JumpServer の Web サービスと Celery ワーカーを再起動すると反映されます",
-    "ServiceTypeValues": "指定できる値：{values}"
+    "ServiceTypeValues": "指定できる値：{values}",
+    "ClearCredentialHelp": "削除すると、JumpServer が外部ストレージのアカウント認証情報を読み書きできなくなる場合があります。事前に認証情報をデータベースに復元するか、代わりの認証情報を用意してください。削除は確認後すぐに反映され、他の未保存の変更は保持されます。"
   },
   "VirtualAppSettings": {
     "Description": "Linux サーバー上で動作するアプリケーションを通じて、ユーザーが資産に接続できます",
@@ -4985,7 +4988,8 @@
     "Tab": "認証連携",
     "Search": "認証方式を検索",
     "NoneEnabled": "有効な認証方式はありません",
-    "Disabled": "無効"
+    "Disabled": "無効",
+    "ClickToEnable": "クリックして有効化"
   },
   "LdapSettings": {
     "Security": "セキュリティ設定",
@@ -5067,9 +5071,10 @@
     "Fingerprint": "公開鍵の SHA-256 フィンガープリント",
     "Partial": "フォームを送信すると、秘密鍵の詳細をすべて確認できます。",
     "ClearTitle": "保存済みの秘密鍵を削除しますか？",
-    "ClearHelp": "保存済みの秘密鍵を直ちに削除します。クライアント証明書と未保存の変更は保持されます。",
+    "ClearHelp": "確認すると、保存済みの秘密鍵が直ちに削除されます。対応する証明書と他の未保存の変更は保持されます。",
     "Encrypted": "秘密鍵が暗号化されているため、公開鍵の情報を取得できません。",
-    "InvalidFile": "ファイルを読み込めません。有効な PEM 形式の秘密鍵を選択してください。"
+    "InvalidFile": "ファイルを読み込めません。有効な PEM 形式の秘密鍵を選択してください。",
+    "ClearFailed": "秘密鍵を削除できませんでした。もう一度お試しください。"
   },
   "AuthServiceForm": {
     "Enable": "{service} 認証を有効にする",
@@ -5193,5 +5198,35 @@
     "TokenPostJsonHelp": "認可コード、クライアント ID、クライアントシークレットを POST リクエストの本文に JSON 形式で含めて送信します。",
     "MetadataCustomCAHelp": "メタデータのダウンロード時に、システムの信頼ストアに加えて、下で指定した CA 証明書も信頼します。ID プロバイダーが社内 CA を使用している場合に選択してください。",
     "MetadataIgnoreVerificationHelp": "メタデータのダウンロード時にサーバー証明書とホスト名の検証をスキップします。メタデータが指定した ID プロバイダーから取得されたものかどうかを確認できなくなります。"
+  },
+  "ChatAIForm": {
+    "Enable": "AI アシスタントを有効にする",
+    "APIHelp": "組み込みのアシスタントを OpenAI API 互換のモデルサービスに接続します。",
+    "KeyHelp": "空欄のままにすると、保存済みのキーが引き続き使用されます。",
+    "KeyDetails": "サービスの URL またはプロキシを変更した場合は、API キーを再入力してください。保存済みのキーが別のサービスに送信されるのを防ぐためです。",
+    "ModelHelp": "プロバイダーからモデル一覧を取得するか、モデル ID を入力して Enter キーを押してください。"
+  },
+  "SSHCAForm": {
+    "Notice": "OpenBao で資産アカウントに短期間有効な SSH 証明書を発行し、SSH や SFTP の接続に使用します。",
+    "Enable": "SSH 証明書の発行を有効にする",
+    "AddressDetails": "空欄のまま保存すると、「アカウントストレージ」で設定した OpenBao のアドレスを使用します。接続テストにはアドレスの入力が必要です。接続テストの実行時や証明書の発行を有効にしたときに、OpenBao の SSH シークレットエンジン、CA、署名ロールが初期化される場合があります。",
+    "TokenPlaceholder": "OpenBao のサービストークンを入力",
+    "Timeout": "リクエストのタイムアウト",
+    "TimeoutHelp": "OpenBao からの応答を待つ時間を 1～120 秒で指定します。",
+    "CustomCAHelp": "指定した CA 証明書を使って、OpenBao のサーバー証明書とホスト名を検証します。社内 CA が発行した証明書を使用している場合に選択してください。",
+    "CertificateHelp": "OpenBao サーバーの検証に使う CA 証明書または証明書チェーンを PEM 形式で指定してください。秘密鍵は使用できません。",
+    "VerifyOff": "サーバーの検証を省略すると、なりすましや通信の傍受のリスクが高まります。",
+    "MountHelp": "OpenBao で SSH シークレットエンジンがマウントされているパスです。",
+    "RoleHelp": "OpenBao で SSH ユーザー証明書への署名に使用するロールを指定します。",
+    "Validity": "証明書の有効期間",
+    "ValidityHelp": "証明書の有効期間を 30～3,600 秒で指定します。実際の有効期間は、資産へのアクセス権限の残り時間を超えることはありません。",
+    "SourcesHelp": "証明書を使用できる接続元ネットワークを CIDR 形式で指定します。複数ある場合は半角カンマで区切ります。空欄の場合、接続元は制限されません。",
+    "SourcesDetails": "対象サーバーから見た Koko または SSH ゲートウェイの送信元アドレスを入力してください（例：10.20.30.15/32, 10.20.31.0/24）。NAT を使用する場合は、エンドユーザーの IP アドレスではなく、変換後のアドレスを指定します。",
+    "TestFailed": "接続できませんでした。OpenBao の設定を確認してください。",
+    "KeyHelp": "保存済みの設定で公開鍵を取得できます。現在の設定で接続をテストして公開鍵を確認することもできます。",
+    "TestKey": "直近の接続テストで取得",
+    "SavedKey": "保存済みの設定で取得",
+    "ReloadKey": "保存済みの設定で公開鍵を再取得",
+    "PreviewKey": "プレビュー用のサンプル公開鍵です。サーバーには配置しないでください。"
   }
 }

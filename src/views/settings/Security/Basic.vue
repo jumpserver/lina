@@ -1,6 +1,6 @@
 <template>
   <IBox>
-    <GenericCreateUpdateForm v-bind="config" submit-method="patch" />
+    <GenericCreateUpdateForm v-bind="config" class="settings-field-labels" submit-method="patch" />
   </IBox>
 </template>
 

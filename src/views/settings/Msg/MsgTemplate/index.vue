@@ -51,6 +51,7 @@
           <SettingsCatalogCard
             clickable
             :title="item.title"
+            field-label-title
             :description="item.description"
             :action-label="$t('Config')"
             :heading-level="5"
