@@ -991,7 +991,6 @@
   "Danger": "Danger",
   "DangerCommand": "Dangerous command",
   "DangerousCommandNum": "Total dangerous commands",
-  "Dark": "Dark",
   "Dashboard": "Dashboard",
   "DataMasking": "DataMasking",
   "DataMaskingFieldsPatternHelpTip": "Supports multiple field names separated by commas, and supports wildcard *\n For example:\nSingle field name: password — only masks the\"password\" field\nMultiple field names: password,secret — masks both\"password\" and\"secret\" fields\nWildcard : password — masks fields whose names start with\"password\"\nWildcard *: .*password — masks fields whose names end with\"password\"\n",
@@ -1386,7 +1385,6 @@
   "LicenseReachedAssetAmountLimit": "The assets has exceeded the license limit",
   "LicenseWillBe": "License expiring soon",
   "LicenseWillExpire": "The license will expire soon",
-  "Light": "Light",
   "LinkedDomains": "Linked zones",
   "ListPreference": "List preferences",
   "LoadCAPublicKey": "Load CA public key",
@@ -2209,7 +2207,6 @@
   "TestPortErrorMsg": "Port error, please re-enter",
   "TestSelected": "Verify selected",
   "TestSuccessMsg": "Test succeeded",
-  "Theme": "Theme",
   "ThirdPartyMfaHelpText": "Third-party sign-in methods include OpenID Connect, CAS, SAML 2.0, OAuth 2.0, WeCom, Feishu, Lark, Slack, and DingTalk",
   "ThisFieldIsRequired": "This field is required",
   "Thursday": "Thu",
@@ -5383,5 +5380,8 @@
   "OperationsActivityReportMenu": "Activity",
   "SecurityEventReportMenu": "Security events",
   "AssetAccountOverviewMenu": "Assets & accounts",
-  "AccountOperationsReportMenu": "Account operations"
+  "AccountOperationsReportMenu": "Account operations",
+  "ColorMode": "Light/dark mode",
+  "ColorModeLight": "Light mode",
+  "ColorModeDark": "Dark mode"
 }

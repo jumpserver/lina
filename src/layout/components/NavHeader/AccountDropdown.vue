@@ -1,11 +1,13 @@
 <template>
   <div class="header-tools header-profile">
     <el-dropdown
+      ref="accountDropdown"
       popper-class="nav-header-dropdown nav-account-dropdown"
       :show-timeout="50"
       @command="handleClick"
+      @visible-change="handleVisibleChange"
     >
-      <span class="el-dropdown-link">
+      <span ref="accountTrigger" class="el-dropdown-link">
         <el-avatar :src="avatarUrl" class="header-avatar" />
         <span v-if="!isMobile">{{ currentUser.name }}</span>
         <el-icon class="el-icon--right"><ArrowDown /></el-icon>
@@ -32,7 +34,7 @@
             {{ $t('Preferences') }}
           </el-dropdown-item>
 
-          <ThemeMode />
+          <ThemeMode ref="themeMode" @command="handleThemeCommand" />
 
           <el-dropdown-item command="lock" divided>
             <svg-icon class="icon" icon-class="lock" />
@@ -62,7 +64,8 @@ export default {
   data() {
     return {
       avatarUrl: getAssetUrl('img/avatar.png'),
-      showApiKey: false
+      showApiKey: false,
+      restoreThemeFocus: false
     }
   },
   computed: {
@@ -70,6 +73,19 @@ export default {
   },
   created() {},
   methods: {
+    handleVisibleChange(visible) {
+      if (visible) return
+      this.$refs.themeMode?.close()
+      if (this.restoreThemeFocus) {
+        this.restoreThemeFocus = false
+        this.$nextTick(() => this.$refs.accountTrigger?.focus({ preventScroll: true }))
+      }
+    },
+    handleThemeCommand(command, keyboard) {
+      this.restoreThemeFocus = keyboard
+      this.handleClick(command)
+      this.$refs.accountDropdown?.handleClose()
+    },
     handleClick(val) {
       switch (val) {
         case 'theme:light':

@@ -4003,6 +4003,36 @@ sources:
     fr: 3e3069841ec4c
     pt_br: 3e3069841ec4c
     vi: 3e3069841ec4c
+  ColorMode:
+    es: 6f154682fd984
+    fr: 6f154682fd984
+    ja: 6f154682fd984
+    ko: 6f154682fd984
+    pt_br: 6f154682fd984
+    ru: 6f154682fd984
+    vi: 6f154682fd984
+    zh: 6f154682fd984
+    zh_hant: 6f154682fd984
+  ColorModeDark:
+    es: da2e3f644fe44
+    fr: da2e3f644fe44
+    ja: da2e3f644fe44
+    ko: da2e3f644fe44
+    pt_br: da2e3f644fe44
+    ru: da2e3f644fe44
+    vi: da2e3f644fe44
+    zh: da2e3f644fe44
+    zh_hant: da2e3f644fe44
+  ColorModeLight:
+    es: b17eb7dfc935f
+    fr: b17eb7dfc935f
+    ja: b17eb7dfc935f
+    ko: b17eb7dfc935f
+    pt_br: b17eb7dfc935f
+    ru: b17eb7dfc935f
+    vi: b17eb7dfc935f
+    zh: b17eb7dfc935f
+    zh_hant: b17eb7dfc935f
   CommandFilter:
     fr: cb419be549b85
   CommandFilterACL:

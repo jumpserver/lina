@@ -5382,5 +5382,8 @@
   "OperationsActivityReportMenu": "Hoạt động",
   "SecurityEventReportMenu": "Bảo mật",
   "AssetAccountOverviewMenu": "Tài sản và tài khoản",
-  "AccountOperationsReportMenu": "Quản lý tài khoản"
+  "AccountOperationsReportMenu": "Quản lý tài khoản",
+  "ColorMode": "Chế độ sáng/tối",
+  "ColorModeLight": "Chế độ sáng",
+  "ColorModeDark": "Chế độ tối"
 }
