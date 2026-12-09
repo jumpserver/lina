@@ -9,7 +9,7 @@ import TicketRoutes from './tickets'
 import empty from '@/layout/empty'
 import store from '@/store'
 import { hasPermission } from '@/utils/jms/permission'
-import { anyAuditReportPermission } from '@/views/reports/center/permissions'
+import { auditReportPermissions, reportPermissions } from '@/views/reports/center/permissions'
 import { getFirstAccessibleChildPath } from '@/utils/vue'
 
 export default {
@@ -98,9 +98,10 @@ export default {
     {
       path: '/audit/reports',
       alwaysShow: true,
-      hidden: () => !hasPermission(anyAuditReportPermission),
+      hidden: () =>
+        !Object.keys(auditReportPermissions).some((key) => hasPermission(reportPermissions(key))),
       component: empty,
-      redirect: '/audit/reports/overview',
+      redirect: '/audit/reports/center',
       name: 'AuditsReports',
       meta: {
         title: i18n.t('AuditReportCenter'),

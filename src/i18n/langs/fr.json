@@ -5490,5 +5490,6 @@
   "AccountOperationsReportMenu": "Gestion des comptes",
   "ColorMode": "Mode clair/sombre",
   "ColorModeLight": "Mode clair",
-  "ColorModeDark": "Mode sombre"
+  "ColorModeDark": "Mode sombre",
+  "AuditReportOverviewMenu": "Vue d’ensemble des rapports"
 }

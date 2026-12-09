@@ -5401,5 +5401,6 @@
   "AccountOperationsReportMenu": "帳號運維",
   "ColorMode": "明暗模式",
   "ColorModeLight": "明亮模式",
-  "ColorModeDark": "暗黑模式"
+  "ColorModeDark": "暗黑模式",
+  "AuditReportOverviewMenu": "報告總覽"
 }

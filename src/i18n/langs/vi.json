@@ -5399,5 +5399,6 @@
   "AccountOperationsReportMenu": "Quản lý tài khoản",
   "ColorMode": "Chế độ sáng/tối",
   "ColorModeLight": "Chế độ sáng",
-  "ColorModeDark": "Chế độ tối"
+  "ColorModeDark": "Chế độ tối",
+  "AuditReportOverviewMenu": "Tổng quan báo cáo"
 }

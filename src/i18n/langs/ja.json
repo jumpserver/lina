@@ -5403,5 +5403,6 @@
   "AccountOperationsReportMenu": "アカウント運用",
   "ColorMode": "ライト／ダークモード",
   "ColorModeLight": "ライトモード",
-  "ColorModeDark": "ダークモード"
+  "ColorModeDark": "ダークモード",
+  "AuditReportOverviewMenu": "レポート概要"
 }

@@ -5397,5 +5397,6 @@
   "AccountOperationsReportMenu": "账号运维",
   "ColorMode": "明暗模式",
   "ColorModeLight": "明亮模式",
-  "ColorModeDark": "暗黑模式"
+  "ColorModeDark": "暗黑模式",
+  "AuditReportOverviewMenu": "报告总览"
 }
