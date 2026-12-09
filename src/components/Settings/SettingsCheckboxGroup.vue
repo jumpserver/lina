@@ -1,5 +1,4 @@
 <template>
-  <div v-if="description" :id="descriptionId" class="help-block">{{ description }}</div>
   <el-checkbox-group
     class="settings-checkbox-grid settings-checkbox-list"
     :model-value="value"
@@ -19,6 +18,7 @@
       </span>
     </el-checkbox>
   </el-checkbox-group>
+  <div v-if="description" :id="descriptionId" class="help-block">{{ description }}</div>
 </template>
 
 <script>

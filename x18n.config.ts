@@ -7,5 +7,9 @@ export default defineConfig({
       pattern: 'src/i18n/langs/{locale}.json'
     }
   ],
-  presets: ['vue-i18n']
+  presets: ['vue-i18n'],
+  usage: {
+    // The settings card renderer translates these description keys at runtime.
+    keysInUse: ['PersonalSecurity.FileSummary', 'PersonalSecurity.FileDetails']
+  }
 })

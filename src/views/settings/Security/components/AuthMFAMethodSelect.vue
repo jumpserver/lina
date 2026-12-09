@@ -1,7 +1,4 @@
 <template>
-  <div class="help-block auth-method-help">
-    <p>{{ policyDescription }}</p>
-  </div>
   <div v-loading="loading" class="mfa-method-select">
     <el-checkbox-group
       class="mfa-method-select__options settings-checkbox-grid"
@@ -38,6 +35,9 @@
         </span>
       </el-tooltip>
     </el-checkbox-group>
+  </div>
+  <div class="help-block auth-method-help">
+    <p>{{ policyDescription }}</p>
   </div>
   <div
     v-if="(ready && !effective.length) || (!loading && !ready)"

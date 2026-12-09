@@ -115,24 +115,35 @@
       <template #row-actions="{ item, pending }">
         <div class="weak-passwords__row-actions">
           <template v-if="editingId === item.id">
-            <el-button :loading="saving" :disabled="!canManage" @click="saveEdit">{{
+            <el-button text :loading="saving" :disabled="!canManage" @click="saveEdit">{{
               $t('Save')
             }}</el-button>
-            <el-button class="dialog-cancel-action" :disabled="saving" @click="cancelEdit">{{
+            <el-button text class="dialog-cancel-action" :disabled="saving" @click="cancelEdit">{{
               $t('Cancel')
             }}</el-button>
           </template>
           <template v-else>
-            <el-button :disabled="!canManage || pending" @click="startEdit(item)">{{
-              $t('Edit')
-            }}</el-button>
             <el-button
-              class="weak-passwords__remove"
+              class="settings-list__row-icon"
+              text
+              :title="$t('Edit')"
+              :aria-label="$t('Edit')"
+              :disabled="!canManage || pending"
+              @click="startEdit(item)"
+            >
+              <template #icon><svg-icon icon-class="pencil" /></template>
+            </el-button>
+            <el-button
+              class="settings-list__row-icon settings-list__row-icon--danger weak-passwords__remove"
+              text
+              :title="$t('Remove')"
+              :aria-label="$t('Remove')"
               :disabled="!canManage || (pending && !pendingIds.includes(item.id))"
               :loading="pendingIds.includes(item.id)"
               @click="removeEntries([item.id])"
-              >{{ $t('Remove') }}</el-button
             >
+              <template #icon><svg-icon icon-class="trash-can" /></template>
+            </el-button>
           </template>
         </div>
       </template>
@@ -555,11 +566,6 @@ export default {
 .weak-passwords__value.is-highlighted {
   color: var(--el-color-primary);
   transition: none;
-}
-.weak-passwords__remove:hover:not(:disabled) {
-  color: var(--el-color-danger);
-  border-color: var(--el-color-danger-light-5);
-  background-color: var(--el-color-danger-light-9);
 }
 @media (prefers-reduced-motion: reduce) {
   .weak-passwords__value {

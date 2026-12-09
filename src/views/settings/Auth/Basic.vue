@@ -63,7 +63,6 @@ export default {
         },
         FORGOT_PASSWORD_URL: {
           ...field('ForgotPassword', this.$t('ForgotPasswordURL')),
-          labelIcon: 'Link',
           component: SettingsInput,
           el: {
             type: 'url',

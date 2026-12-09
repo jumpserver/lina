@@ -211,12 +211,17 @@
                 <el-button
                   v-if="actionLabel"
                   size="small"
+                  :class="{ 'settings-list__row-icon': actionIcon }"
+                  :text="!!actionIcon"
+                  :title="actionIcon ? actionLabel : undefined"
                   :disabled="busy || pendingIds.includes(row.id) || disabled || row.disabled"
                   :loading="!actionLoading && pendingIds.includes(row.id)"
                   :aria-label="`${actionLabel} ${itemLabel(row.item)}`"
                   @click.stop="actOnItem(row.id)"
-                  >{{ actionLabel }}</el-button
                 >
+                  <template v-if="actionIcon" #icon><svg-icon :icon-class="actionIcon" /></template>
+                  <template v-if="!actionIcon" #default>{{ actionLabel }}</template>
+                </el-button>
               </slot>
             </td>
           </tr>
@@ -345,6 +350,7 @@ export default {
       validator: (value) => Number.isInteger(value) && value >= 0
     },
     actionLabel: { type: String, default: '' },
+    actionIcon: { type: String, default: '' },
     batchActionLabel: { type: String, default: '' },
     batchActionType: {
       type: String,
@@ -902,6 +908,10 @@ export default {
       height: 24px;
       margin: 0;
     }
+
+    :deep(.el-checkbox__inner) {
+      border-radius: var(--list-corner-radius, 4px) !important;
+    }
   }
 
   .settings-list__cell {
@@ -1058,6 +1068,18 @@ export default {
   }
 }
 
+.settings-list__action :deep(.el-button.settings-list__row-icon) {
+  aspect-ratio: 1;
+  padding: 0;
+  font-size: 13px;
+}
+
+.settings-list__action :deep(.settings-list__row-icon:enabled:hover) {
+  color: var(--el-color-primary);
+  background-color: var(--el-color-primary-light-9);
+}
+
+.settings-list__action :deep(.settings-list__row-icon--danger:enabled:hover),
 .settings-list--danger .settings-list__action :deep(.el-button:not(.is-disabled):hover) {
   color: var(--el-color-danger);
   border-color: var(--el-color-danger-light-5);

@@ -3156,6 +3156,7 @@
     "LockSummary": "Dùng chung một mật khẩu để mở khóa ứng dụng khách, bảng điều khiển và thiết bị đầu cuối web.",
     "LockDetails": "Khi đặt, đổi hoặc xóa mật khẩu, bạn có thể cần nhập mật khẩu đăng nhập, xác thực đa yếu tố hoặc đăng nhập lại. Các phiên hiện tại vẫn được duy trì sau khi đổi mật khẩu. Hãy dùng mật khẩu mới để mở khóa cả những phiên đã bị khóa trước đó.",
     "FileSummary": "Mã hóa tệp xuất và tệp đính kèm email, bao gồm bản sao lưu tài khoản và báo cáo đổi mật khẩu.",
+    "FileDetails": "Nếu chưa đặt mật khẩu, khi xuất tài khoản tài sản, bạn sẽ chỉ tải về một tệp văn bản nhắc đặt mật khẩu. Bạn vẫn nhận được email thông báo kết quả sao lưu tài khoản và đổi mật khẩu, nhưng email sẽ không có tệp kết quả đính kèm.",
     "SetPassword": "Đặt mật khẩu",
     "ChangePassword": "Đổi mật khẩu",
     "ClearFilePassword": "Xóa mật khẩu mã hóa tệp",

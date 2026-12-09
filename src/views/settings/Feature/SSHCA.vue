@@ -1,10 +1,11 @@
 <template>
   <SettingsLoadState v-if="!initial" :failed="failed" @retry="load" />
   <div v-else class="ssh-ca-page">
-    <div class="ssh-ca-layout">
-      <SettingsFormPanel alignment="start" :max-width="1000" :control-width="440">
+    <div ref="layout" class="ssh-ca-layout">
+      <SettingsFormPanel :control-width="440">
         <SettingsForm
-          layout="custom"
+          layout="standard"
+          :show-outline="false"
           ref="settingsForm"
           :url="settingsUrl"
           :initial="initial"
@@ -41,7 +42,7 @@
 </template>
 
 <script setup>
-import { markRaw, onBeforeUnmount, onDeactivated, ref, shallowRef, useId } from 'vue'
+import { markRaw, onBeforeUnmount, onDeactivated, ref, shallowRef, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
   createCertificateVerificationField,
@@ -52,6 +53,7 @@ import {
   SettingsPasswordInput
 } from '@/components/Settings'
 import SettingsLoadState from '@/components/Settings/SettingsLoadState.vue'
+import { columnTolerance } from '@/components/Settings/cardColumnLayout'
 import { createSettingsSecrets } from '@/components/Settings/secrets'
 import request from '@/utils/request'
 import { openBaoCertificate } from './openBaoCertificate'
@@ -72,6 +74,7 @@ import {
 } from './SSHCA/config'
 
 const { t } = useI18n()
+const layout = ref(null)
 const settingsForm = ref(null)
 const initial = shallowRef(null)
 const failed = ref(false)
@@ -127,7 +130,6 @@ const fieldsMeta = {
   },
   SSH_CA_OPENBAO_ADDR: {
     ...textField('SSHCAOpenBaoAddress', 'https://openbao.example.com:8200', isValidAddress),
-    labelIcon: 'Link',
     helpText: t('SSHCAAddressHelp'),
     helpDetails: t('SSHCAForm.AddressDetails')
   },
@@ -224,6 +226,35 @@ function discardTestKey() {
   if (keyResult.value?.tested) keyResult.value = null
 }
 
+watch(
+  layout,
+  (grid, _, onCleanup) => {
+    if (!grid) return
+    const [panel, guidance] = grid.children
+    function alignColumns() {
+      // Compare natural heights, even if the previous layout stretched one column.
+      grid.removeAttribute('data-aligned')
+      const left = panel.getBoundingClientRect()
+      const right = guidance.getBoundingClientRect()
+      grid.toggleAttribute(
+        'data-aligned',
+        left.height > 0 &&
+          left.top === right.top &&
+          Math.abs(left.height - right.height) < columnTolerance
+      )
+    }
+    const observer = new ResizeObserver(alignColumns)
+    observer.observe(grid)
+    // Observe content boxes so a change inside an already stretched column is seen.
+    observer.observe(panel.firstElementChild)
+    for (const card of guidance.children) {
+      for (const section of card.children) observer.observe(section)
+    }
+    onCleanup(() => observer.disconnect())
+  },
+  { flush: 'post' }
+)
+
 let keyVersion = 0
 function cancelKeyLoad() {
   keyVersion++
@@ -263,6 +294,9 @@ load()
   grid-template-columns: minmax(0, 1fr) clamp(340px, 32%, 460px);
   gap: 20px;
   align-items: start;
+}
+.ssh-ca-layout[data-aligned] {
+  align-items: stretch;
 }
 @container ssh-ca (max-width: 980px) {
   .ssh-ca-layout {

@@ -267,13 +267,15 @@ html.dark {
     text-decoration: none;
 
     &:not(.is-disabled, .is-loading) {
-      .settings-field-action__label {
-        text-decoration: underline;
-        text-underline-offset: 3px;
-      }
+      color: var(--color-text-secondary);
 
       &:hover {
         color: var(--el-color-primary);
+
+        .settings-field-action__label {
+          text-decoration: underline;
+          text-underline-offset: 3px;
+        }
       }
     }
   }
