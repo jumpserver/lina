@@ -1,79 +1,75 @@
-import en from './en.json'
-import fr from './fr.json'
-import es from './es.json'
-import ja from './ja.json'
-import ko from './ko.json'
-import pt_br from './pt_br.json'
-import ru from './ru.json'
-import vi from './vi.json'
-import zh from './zh.json'
-import zh_hant from './zh_hant.json'
-import elementEn from 'element-plus/es/locale/lang/en'
-import elementFr from 'element-plus/es/locale/lang/fr'
-import elementEs from 'element-plus/es/locale/lang/es'
-import elementJa from 'element-plus/es/locale/lang/ja'
-import elementKo from 'element-plus/es/locale/lang/ko'
-import elementPtBr from 'element-plus/es/locale/lang/pt-br'
-import elementRu from 'element-plus/es/locale/lang/ru'
-import elementVi from 'element-plus/es/locale/lang/vi'
-import elementZhCn from 'element-plus/es/locale/lang/zh-cn'
-import elementZhTw from 'element-plus/es/locale/lang/zh-tw'
-
-const elementLocaleByAppLocale = {
-  zh: elementZhCn,
-  zh_hant: elementZhTw,
-  en: elementEn,
-  fr: elementFr,
-  ja: elementJa,
-  pt_br: elementPtBr,
-  es: elementEs,
-  ru: elementRu,
-  ko: elementKo,
-  vi: elementVi
+// 语言包按需加载：入口只加载当前语言和 en 兜底，避免每次打开页面都把全部
+// 语言 JSON 打进公共 chunk。新增语言时同步补充下面的 localeLoaders。
+const localeLoaders = {
+  en: {
+    messages: () => import('./en.json'),
+    element: () => import('element-plus/es/locale/lang/en')
+  },
+  zh: {
+    messages: () => import('./zh.json'),
+    element: () => import('element-plus/es/locale/lang/zh-cn')
+  },
+  zh_hant: {
+    messages: () => import('./zh_hant.json'),
+    element: () => import('element-plus/es/locale/lang/zh-tw')
+  },
+  fr: {
+    messages: () => import('./fr.json'),
+    element: () => import('element-plus/es/locale/lang/fr')
+  },
+  ja: {
+    messages: () => import('./ja.json'),
+    element: () => import('element-plus/es/locale/lang/ja')
+  },
+  pt_br: {
+    messages: () => import('./pt_br.json'),
+    element: () => import('element-plus/es/locale/lang/pt-br')
+  },
+  es: {
+    messages: () => import('./es.json'),
+    element: () => import('element-plus/es/locale/lang/es')
+  },
+  ru: {
+    messages: () => import('./ru.json'),
+    element: () => import('element-plus/es/locale/lang/ru')
+  },
+  ko: {
+    messages: () => import('./ko.json'),
+    element: () => import('element-plus/es/locale/lang/ko')
+  },
+  vi: {
+    messages: () => import('./vi.json'),
+    element: () => import('element-plus/es/locale/lang/vi')
+  }
 }
 
-const appLocaleMessages = {
-  zh,
-  zh_hant,
-  en,
-  fr,
-  ja,
-  pt_br,
-  es,
-  ru,
-  ko,
-  vi
+function unwrapModule(module) {
+  return module && module.default ? module.default : module
 }
 
-const messages = Object.keys(elementLocaleByAppLocale).reduce((acc, appLocale) => {
-  const elementLocale = elementLocaleByAppLocale[appLocale] || {}
-  const appMessages = appLocaleMessages[appLocale] || {}
-  acc[appLocale] = { ...elementLocale, ...appMessages }
-  return acc
-}, {})
-
-// 后端下发的 cookie(django_language)语言码 → Element Plus 内置 locale 对象。
-// 供 main.js 在安装 ElementPlus 插件时按当前语言设置内置组件(messagebox/分页/
-// 空状态/日期选择器等)的文案;语言切换会整页 reload,故静态取当前语言即可。
-const elementLocaleByCookieLang = {
-  'zh-hans': elementZhCn,
-  'zh-cn': elementZhCn,
-  zh: elementZhCn,
-  'zh-hant': elementZhTw,
-  'zh-tw': elementZhTw,
-  en: elementEn,
-  fr: elementFr,
-  ja: elementJa,
-  'pt-br': elementPtBr,
-  es: elementEs,
-  ru: elementRu,
-  ko: elementKo,
-  vi: elementVi
+async function loadResource(loader) {
+  if (!loader) return null
+  try {
+    return unwrapModule(await loader())
+  } catch (e) {
+    console.error('Failed to load locale resource:', e)
+    return null
+  }
 }
 
-export function getElementLocale(cookieLang) {
-  const raw = (cookieLang || 'en').toLowerCase()
-  return elementLocaleByCookieLang[raw] || elementLocaleByCookieLang[raw.split('-')[0]] || elementEn
+export async function loadLocaleBundle(locale) {
+  const normalized = Object.prototype.hasOwnProperty.call(localeLoaders, locale) ? locale : 'en'
+  const [enMessages, activeMessages, activeElementLocale] = await Promise.all([
+    loadResource(localeLoaders.en.messages),
+    normalized === 'en' ? null : loadResource(localeLoaders[normalized].messages),
+    loadResource(localeLoaders[normalized].element)
+  ])
+  const messages = { en: enMessages || {} }
+  if (normalized !== 'en' && activeMessages) {
+    messages[normalized] = activeMessages
+  }
+  return {
+    messages,
+    elementLocale: activeElementLocale || (await loadResource(localeLoaders.en.element))
+  }
 }
-
-export default messages

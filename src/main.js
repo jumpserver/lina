@@ -1,8 +1,6 @@
 import './utils/browser-polyfills'
 import { createApp } from 'vue'
 import ElementPlus, { ElTooltip } from 'element-plus'
-import { getElementLocale } from '@/i18n/langs'
-import { getLangCode } from '@/i18n/utils'
 import 'element-plus/dist/index.css'
 import 'element-plus/theme-chalk/dark/css-vars.css'
 import '@fortawesome/fontawesome-free/css/all.min.css'
@@ -22,7 +20,7 @@ import { installSvgIcon } from '@/icons' // icon
 import { installElementPlusIcons } from '@/icons/element-plus-icons'
 import '@/guards' // permission control
 import { installDirectives } from '@/directive'
-import i18n from './i18n/i18n'
+import i18n, { elementLocale } from './i18n/i18n'
 import ChartsPlugin from '@/libs/charts'
 import createContextService from '@/libs/context'
 import { setupErrorHandler } from '@/libs/errors'
@@ -76,7 +74,7 @@ async function initApp() {
   app.use(router)
   app.use(i18n)
   app.use(ElementPlus, {
-    locale: getElementLocale(getLangCode()),
+    locale: elementLocale,
     size: 'small'
   })
   app.use(CookiePlugin)
