@@ -126,6 +126,11 @@ $page-size-font-size: 12px;
   }
 }
 
+html.dark .el-data-table__body > :deep(.el-table) {
+  // In dark cards the table's own fill shows through the horizontal scrollbar gutter.
+  --el-table-bg-color: transparent;
+}
+
 .el-data-table__surface {
   box-sizing: border-box;
   display: flex;
