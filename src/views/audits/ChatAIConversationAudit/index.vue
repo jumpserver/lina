@@ -312,10 +312,47 @@ onBeforeUnmount(() => {
   --audit-primary: var(--el-color-primary, #1ab394);
   --audit-primary-dark: var(--el-color-primary-dark-2, #148f76);
   --audit-primary-light: var(--el-color-primary-light-9, #e8f7f3);
+  --audit-primary-border: var(--el-color-primary-light-8, #d1efe8);
   --audit-border: var(--color-border, #e9ecef);
   --audit-text: var(--color-text-primary, #292827);
   --audit-text-secondary: var(--color-text-secondary, #7c7c7c);
+  --audit-text-tertiary: #78827d;
+  --audit-text-message: #303733;
+  --audit-text-meta: #8a938e;
+  --audit-text-meta-strong: #4e5a54;
+  --audit-surface: var(--panel-background-color, #fff);
+  --audit-surface-muted: #fbfcfc;
+  --audit-surface-raised: #fff;
+  --audit-surface-user: #f0faf7;
+  --audit-header-start: #f6fcfa;
+  --audit-shadow: 0 4px 18px rgb(28 50 43 / 5%);
+  --audit-shadow-raised: 0 3px 12px rgb(38 53 48 / 5%);
+  --audit-error-border: #e2c5c8;
+  --audit-error-text: #8d5d64;
+  --audit-error-title: #67484d;
+  --audit-error-surface: #fff8f8;
+  --ai-primary: var(--audit-primary);
+  --ai-primary-dark: var(--audit-primary-dark);
+  --ai-primary-light: var(--audit-primary-light);
+  --ai-primary-light-2: var(--el-color-primary-light-8, #d1efe8);
   box-sizing: border-box;
+}
+
+:global(html.dark .chat-ai-audit-page) {
+  --audit-text-tertiary: var(--color-text-secondary, #a3a6ad);
+  --audit-text-message: var(--color-text-primary, #e5eaf3);
+  --audit-text-meta: var(--el-text-color-placeholder, #8d9095);
+  --audit-text-meta-strong: var(--el-text-color-regular, #cfd3dc);
+  --audit-surface-muted: color-mix(in srgb, #fff 4%, var(--audit-surface));
+  --audit-surface-raised: color-mix(in srgb, #fff 5%, var(--audit-surface));
+  --audit-surface-user: color-mix(in srgb, var(--audit-primary) 12%, var(--audit-surface));
+  --audit-header-start: color-mix(in srgb, var(--audit-primary) 8%, var(--audit-surface));
+  --audit-shadow: 0 4px 18px rgb(0 0 0 / 26%);
+  --audit-shadow-raised: 0 3px 12px rgb(0 0 0 / 24%);
+  --audit-error-border: color-mix(in srgb, var(--el-color-danger) 38%, var(--audit-surface));
+  --audit-error-text: var(--el-color-danger-dark-2, #f78989);
+  --audit-error-title: var(--el-color-danger-dark-2, #f78989);
+  --audit-error-surface: color-mix(in srgb, var(--el-color-danger) 10%, var(--audit-surface));
 }
 
 .audit-message-panel,
@@ -323,8 +360,8 @@ onBeforeUnmount(() => {
   overflow: hidden;
   border: 1px solid var(--audit-border, #e9ecef);
   border-radius: 12px;
-  background: #fff;
-  box-shadow: 0 4px 18px rgb(28 50 43 / 5%);
+  background: var(--audit-surface);
+  box-shadow: var(--audit-shadow);
 }
 
 .audit-skeleton-card {
@@ -339,8 +376,8 @@ onBeforeUnmount(() => {
   flex: 0 0 36px;
   place-items: center;
   border-radius: 10px;
-  color: #4f6961;
-  background: #edf3f1;
+  color: var(--audit-primary-dark);
+  background: var(--audit-primary-light);
   font-size: 16px;
 }
 
@@ -351,15 +388,15 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: center;
   padding: 24px;
-  border: 1px dashed #e2c5c8;
+  border: 1px dashed var(--audit-error-border);
   border-radius: 10px;
-  color: #8d5d64;
-  background: #fff8f8;
+  color: var(--audit-error-text);
+  background: var(--audit-error-surface);
   text-align: center;
   flex-direction: column;
 
   strong {
-    color: #67484d;
+    color: var(--audit-error-title);
     font-size: 13px;
   }
 
@@ -378,10 +415,10 @@ onBeforeUnmount(() => {
   height: 36px;
   flex: 0 0 36px;
   place-items: center;
-  border: 1px solid #cceae2;
+  border: 1px solid var(--audit-primary-border);
   border-radius: 8px;
-  color: var(--audit-primary-dark, #148f76);
-  background: var(--audit-primary-light, #e8f7f3);
+  color: var(--audit-primary-dark);
+  background: var(--audit-primary-light);
   font-size: 12px;
   font-weight: 700;
 
@@ -399,7 +436,7 @@ onBeforeUnmount(() => {
   flex: 0 0 auto;
   align-items: center;
   gap: 5px;
-  color: #78827d;
+  color: var(--audit-text-tertiary);
   font-size: 11px;
 
   .el-icon {
@@ -408,8 +445,8 @@ onBeforeUnmount(() => {
     height: 18px;
     place-items: center;
     border-radius: 50%;
-    color: var(--audit-primary-dark, #148f76);
-    background: var(--audit-primary-light, #e8f7f3);
+    color: var(--audit-primary-dark);
+    background: var(--audit-primary-light);
     font-size: 10px;
   }
 }
@@ -426,8 +463,8 @@ onBeforeUnmount(() => {
     padding: 18px 20px;
     border: 1px solid var(--audit-border, #e9ecef);
     border-radius: 12px;
-    background: linear-gradient(110deg, #f6fcfa 0%, #fff 66%);
-    box-shadow: 0 4px 18px rgb(28 50 43 / 5%);
+    background: linear-gradient(110deg, var(--audit-header-start) 0%, var(--audit-surface) 66%);
+    box-shadow: var(--audit-shadow);
 
     h3 {
       margin: 0;
@@ -458,7 +495,7 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 8px;
   margin-top: 9px;
-  color: #78827d;
+  color: var(--audit-text-tertiary);
   font-size: 10px;
 }
 
@@ -474,7 +511,7 @@ onBeforeUnmount(() => {
   gap: 11px;
   padding: 0 20px;
   border-bottom: 1px solid var(--audit-border, #e9ecef);
-  background: #fbfcfc;
+  background: var(--audit-surface-muted);
 
   > div {
     display: grid;
@@ -502,7 +539,7 @@ onBeforeUnmount(() => {
   align-content: start;
   gap: 16px;
   padding: 20px;
-  background: linear-gradient(180deg, #fbfcfc 0%, #fff 130px);
+  background: linear-gradient(180deg, var(--audit-surface-muted) 0%, var(--audit-surface) 130px);
 }
 
 .audit-message {
@@ -513,16 +550,16 @@ onBeforeUnmount(() => {
   padding: 15px 17px;
   border: 1px solid var(--audit-border, #e9ecef);
   border-radius: 12px 12px 12px 4px;
-  background: #fff;
-  box-shadow: 0 3px 12px rgb(38 53 48 / 5%);
+  background: var(--audit-surface-raised);
+  box-shadow: var(--audit-shadow-raised);
 
   &.is-user {
     width: fit-content;
     max-width: min(78%, 760px);
     margin-left: auto;
-    border-color: #cceae2;
+    border-color: var(--audit-primary-border);
     border-radius: 12px 12px 4px;
-    background: #f0faf7;
+    background: var(--audit-surface-user);
   }
 }
 
@@ -531,11 +568,11 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   gap: 18px;
   margin-bottom: 8px;
-  color: #8a938e;
+  color: var(--audit-text-meta);
   font-size: 11px;
 
   strong {
-    color: #4e5a54;
+    color: var(--audit-text-meta-strong);
     font-size: 12px;
     font-weight: 600;
   }
@@ -543,7 +580,7 @@ onBeforeUnmount(() => {
 
 .audit-message__content {
   min-width: 0;
-  color: #303733;
+  color: var(--audit-text-message);
   font-size: 13px;
   line-height: 1.7;
   overflow-wrap: anywhere;
@@ -557,6 +594,39 @@ onBeforeUnmount(() => {
 
 .audit-message__content :deep(.markdown-body) {
   max-width: 100%;
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: var(--audit-text);
+    border-bottom-color: var(--audit-border);
+  }
+
+  hr {
+    background-color: var(--audit-border);
+  }
+
+  blockquote {
+    border-left-color: var(--audit-primary);
+    color: var(--audit-text-secondary);
+    background: var(--audit-primary-light);
+  }
+
+  table th,
+  table td {
+    border-color: var(--audit-border);
+  }
+
+  table th {
+    color: var(--audit-text-secondary);
+    background: var(--audit-surface-muted);
+  }
+}
+
+:global(html.dark .chat-ai-audit-page .audit-message__content .markdown-body table tr) {
+  border-top-color: var(--audit-border);
+  background-color: transparent;
 }
 
 .audit-message__content :deep(table) {
