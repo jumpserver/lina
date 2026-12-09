@@ -46,7 +46,7 @@
               </tr>
             </tbody>
           </table>
-          <div v-else style="color: #909399; font-size: 13px; padding: 12px 0; text-align: center">
+          <div v-else class="cp-empty-text">
             {{ $t('NoAvailableActions') }}
           </div>
         </IBox>
@@ -1139,7 +1139,7 @@ export default {
   border-collapse: collapse;
 
   tr {
-    border-bottom: 1px solid #f0f0f0;
+    border-bottom: 1px solid var(--panel-border-color, var(--el-border-color-lighter));
     &:last-child {
       border-bottom: none;
     }
@@ -1152,7 +1152,7 @@ export default {
   }
 
   .cp-label {
-    color: #909399;
+    color: var(--color-text-secondary);
     white-space: nowrap;
     padding-right: 12px;
   }
@@ -1163,7 +1163,7 @@ export default {
   }
 
   .cp-text {
-    color: #303133;
+    color: var(--color-text-primary);
     display: inline-block;
     max-width: 100%;
     overflow: hidden;
@@ -1190,7 +1190,7 @@ export default {
   gap: 8px;
   padding: 20px 0;
   justify-content: center;
-  color: #909399;
+  color: var(--color-text-secondary);
   font-size: 13px;
 
   .el-icon-loading {
@@ -1204,7 +1204,7 @@ export default {
   border-collapse: collapse;
 
   tr {
-    border-bottom: 1px solid #f0f0f0;
+    border-bottom: 1px solid var(--panel-border-color, var(--el-border-color-lighter));
     &:last-child {
       border-bottom: none;
     }
@@ -1220,12 +1220,12 @@ export default {
 
     .cp-action-title {
       font-size: 13px;
-      color: #303133;
+      color: var(--color-text-primary);
       line-height: 1.4;
     }
     .cp-action-hint {
       font-size: 12px;
-      color: #909399;
+      color: var(--color-text-secondary);
       margin-top: 2px;
       line-height: 1.4;
     }
@@ -1240,6 +1240,14 @@ export default {
       width: 100%;
     }
   }
+}
+
+// ── 无可用操作 ──────────────────────────────────────────────────────────────────
+.cp-empty-text {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  padding: 12px 0;
+  text-align: center;
 }
 
 // ── 操作日志（左下）──────────────────────────────────────────────────────────────
