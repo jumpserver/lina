@@ -34,19 +34,17 @@
               formatterArgs: {
                 name: account['name'],
                 secretType: secretType || '',
+                hasEdit: type !== 'personal',
                 showActionsOnHover: false
               }
             }"
             @input="onShowKeyCopyFormatterChange"
           />
         </el-form-item>
-        <el-form-item v-if="secretType === 'ssh_key'" :label="`${$tc('SshKeyFingerprint')} (MD5)`">
+        <el-form-item v-if="showFingerprints" :label="`${$tc('SshKeyFingerprint')} (MD5)`">
           <span>{{ sshKeyFingerprint }}</span>
         </el-form-item>
-        <el-form-item
-          v-if="secretType === 'ssh_key'"
-          :label="`${$tc('SshKeyFingerprint')} (SHA256)`"
-        >
+        <el-form-item v-if="showFingerprints" :label="`${$tc('SshKeyFingerprint')} (SHA256)`">
           <span>{{ sshKeyFingerprintSha256 }}</span>
         </el-form-item>
         <el-form-item :label="$tc('DateCreated')">
@@ -136,11 +134,19 @@ export default {
     ...mapGetters({
       publicSettings: 'publicSettings'
     }),
+    showFingerprints() {
+      return this.secretType === 'ssh_key' && this.type !== 'personal'
+    },
     secretTypeLabel() {
       return this.account['secret_type'].label || 'Password'
     },
     secretType() {
       return this.account['secret_type'].value
+    }
+  },
+  watch: {
+    showSecret(visible) {
+      if (!visible) this.exit()
     }
   },
   setup() {
@@ -185,6 +191,7 @@ export default {
     showSecretDialog() {
       if (this.publicSettings.SECURITY_DISABLE_VIEW_SECRET) {
         this.$message.warning(this.$tc('AccountSecretReadDisabled'))
+        this.exit()
         return
       }
       return this.$axios
