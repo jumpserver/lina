@@ -24,11 +24,16 @@ html.dark {
 }
 
 .settings-section-heading {
+  // Keep the sticky heading opaque and match the surrounding card or panel.
+  --settings-section-background: var(
+    --el-card-bg-color,
+    var(--panel-background-color, var(--el-bg-color, #fff))
+  );
   position: sticky;
   // Sticky offsets start at the scroll container's content edge.
   inset-block-start: calc(0px - var(--page-scroll-padding-top, 0px));
   z-index: 10;
-  background-color: var(--el-bg-color, #fff);
+  background-color: var(--settings-section-background);
 }
 
 .settings-section-toggle {

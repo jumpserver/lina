@@ -1,6 +1,7 @@
 <template>
   <SettingsForm
     ref="settingsForm"
+    layout="custom"
     url="/api/v1/settings/setting/?category=mcp"
     :fields="fields"
     :fields-meta="fieldsMeta"

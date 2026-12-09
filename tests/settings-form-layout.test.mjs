@@ -83,14 +83,14 @@ async function renderForm({ inherited, layout, panel = false, sectionLayout } = 
   return { html, standard: observed[0].standardLayout }
 }
 
-test('system settings automatically receive one left-aligned standard panel', async () => {
+test('system settings use one full-width panel with centered content by default', async () => {
   const { html, standard } = await renderForm({ inherited: 'standard' })
   assert.equal(standard, true)
   assert.equal((html.match(/class="settings-form-panel(?: |")/g) || []).length, 1)
-  assert.match(html, /settings-form-panel--constrained/)
-  assert.match(html, /settings-form-panel--start/)
+  assert.doesNotMatch(html, /settings-form-panel--constrained/)
+  assert.doesNotMatch(html, /settings-form-panel--start/)
   assert.match(html, /--settings-form-panel-width:1000px/)
-  assert.match(html, /--settings-control-width:560px/)
+  assert.match(html, /--settings-control-width:580px/)
 })
 
 test('an existing panel is reused without nesting another surface', async () => {

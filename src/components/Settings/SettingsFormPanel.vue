@@ -40,8 +40,8 @@ export default {
       default: 'center',
       validator: (value) => ['start', 'center'].includes(value)
     },
-    maxWidth: { type: [Number, String], default: 920 },
-    controlWidth: { type: [Number, String], default: 500 }
+    maxWidth: { type: [Number, String], default: 1000 },
+    controlWidth: { type: [Number, String], default: 580 }
   },
   computed: {
     panelStyle() {
@@ -56,17 +56,20 @@ export default {
 
 <style scoped>
 .settings-form-panel {
+  --settings-panel-padding: 20px;
+  --settings-panel-padding-top: var(--settings-panel-padding);
   box-sizing: border-box;
-  /* Follow the available tab or grid width as the sidebar folds. Only the fields are capped. */
+  /* Follow the available tab or grid width as the sidebar folds. */
   width: 100%;
   min-width: 0;
-  padding: 20px;
+  padding: var(--settings-panel-padding-top) var(--settings-panel-padding)
+    var(--settings-panel-padding);
   border-radius: var(--page-alert-border-radius, 4px);
   background: var(--panel-background-color, var(--el-bg-color, #fff));
 }
 
 .settings-form-panel--plain {
-  padding: 0;
+  --settings-panel-padding: 0px;
   border-radius: 0;
   background: transparent;
 }
@@ -80,10 +83,41 @@ export default {
   margin-inline: 0 auto;
 }
 
+.settings-form-panel__viewport {
+  container: settings-panel / inline-size;
+}
+
 .settings-form-panel__content {
   width: min(100%, var(--settings-form-panel-width));
   min-width: 0;
   margin-inline: auto;
+}
+
+@container settings-panel (width > calc(880px + 240px)) {
+  .settings-form-panel__content:has(.settings-form-outline:not([hidden])) {
+    --settings-outline-display: block;
+    width: 100%;
+  }
+
+  .settings-form-panel__content
+    :deep(.settings-data-form--standard:has(> .settings-form-outline:not([hidden]))) {
+    display: grid;
+    /* Reserve the outline first. Both flexible gutters belong to the form. */
+    grid-template-columns:
+      minmax(0, 1fr) minmax(0, var(--settings-form-panel-width)) minmax(0, 1fr)
+      240px;
+    align-items: start;
+  }
+
+  .settings-form-panel__content :deep(.settings-data-form--standard > .data-form-container),
+  .settings-form-panel__content :deep(.settings-data-form--standard > .settings-save-bar-anchor),
+  .settings-form-panel__content :deep(.settings-data-form--standard > .settings-save-bar) {
+    grid-column: 2;
+  }
+
+  .settings-form-panel__content :deep(.settings-form-outline) {
+    grid-column: 4;
+  }
 }
 
 .settings-form-panel--constrained .settings-form-panel__content {
@@ -123,7 +157,7 @@ export default {
       > .settings-card__body:first-child
       > .settings-form-section:first-child
   ) {
-  padding-block-start: 0;
+  --settings-panel-padding-top: 0px;
 }
 
 /* Clip extended section rules at the panel padding, independently of the
@@ -149,7 +183,8 @@ export default {
 
 @media (max-width: 600px) {
   .settings-form-panel:not(.settings-form-panel--plain) {
-    padding: 12px;
+    --settings-panel-padding: 12px;
+    --settings-panel-padding-top: 12px;
   }
 
   .settings-form-panel--inset-content .settings-form-panel__content {

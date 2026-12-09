@@ -1,25 +1,22 @@
 <template>
-  <SettingsFormPanel alignment="start" :max-width="1000">
-    <SettingsForm
-      layout="custom"
-      :url="settingsUrl"
-      :fields="fields"
-      :fields-meta="fieldsMeta"
-      :can-submit="$hasPerm('settings.change_vault')"
-      :after-get-form-value="loadDraft"
-      :after-get-remote-meta="applyMeta"
-      :perform-submit="save"
-      :numeric-fields="['HISTORY_ACCOUNT_CLEAN_LIMIT', 'VAULT_OPENBAO_TIMEOUT']"
-      :encrypted-fields="[]"
-      :has-detail-in-msg="false"
-      save-mode="manual"
-      submit-visible-fields-only
-    >
-      <template v-if="provider" #form-actions>
-        <VaultActions />
-      </template>
-    </SettingsForm>
-  </SettingsFormPanel>
+  <SettingsForm
+    :url="settingsUrl"
+    :fields="fields"
+    :fields-meta="fieldsMeta"
+    :can-submit="$hasPerm('settings.change_vault')"
+    :after-get-form-value="loadDraft"
+    :after-get-remote-meta="applyMeta"
+    :perform-submit="save"
+    :numeric-fields="['HISTORY_ACCOUNT_CLEAN_LIMIT', 'VAULT_OPENBAO_TIMEOUT']"
+    :encrypted-fields="[]"
+    :has-detail-in-msg="false"
+    save-mode="manual"
+    submit-visible-fields-only
+  >
+    <template v-if="provider" #form-actions>
+      <VaultActions />
+    </template>
+  </SettingsForm>
 </template>
 
 <script>
@@ -28,7 +25,6 @@ import {
   createSettingsNumberField,
   SettingsSelect,
   SettingsForm,
-  SettingsFormPanel,
   SettingsInput,
   SettingsPasswordInput,
   SettingsRadioGroup
@@ -47,7 +43,7 @@ import {
 
 export default {
   name: 'VaultSettings',
-  components: { SettingsForm, SettingsFormPanel, VaultActions },
+  components: { SettingsForm, VaultActions },
   setup() {
     return { enabledId: useId() }
   },

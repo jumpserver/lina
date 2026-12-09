@@ -4,7 +4,11 @@
     :class="{ 'settings-form-section--divided': divided }"
     :aria-labelledby="title ? headingId : undefined"
   >
-    <header class="settings-form-section__intro" :class="{ 'settings-section-heading': title }">
+    <header
+      ref="heading"
+      class="settings-form-section__intro"
+      :class="{ 'settings-section-heading': title }"
+    >
       <h4 v-if="title" :id="headingId">
         <SettingsSectionToggle
           class="settings-form-section__toggle"
@@ -25,12 +29,27 @@
 
 <script>
 import { useId } from 'vue'
+import { SETTINGS_FORM_SECTIONS } from './context'
 import SettingsSectionToggle from './SettingsSectionToggle.vue'
 
 // Visual sections share their owning FormCard's model, validation and submit.
 export default {
   name: 'SettingsFormSection',
   components: { SettingsSectionToggle },
+  inject: {
+    formSections: { from: SETTINGS_FORM_SECTIONS, default: null }
+  },
+  mounted() {
+    this.formSections?.add(this)
+  },
+  beforeUnmount() {
+    this.formSections?.delete(this)
+  },
+  methods: {
+    expand() {
+      if (!this.expanded) this.$emit('update:expanded', true)
+    }
+  },
   props: {
     title: { type: String, default: '' },
     description: { type: String, default: '' },
@@ -54,6 +73,7 @@ export default {
   flex-direction: column;
   gap: 14px;
   min-width: 0;
+  scroll-margin-block-start: 16px;
 }
 
 .settings-form-section--divided {
@@ -69,12 +89,14 @@ export default {
   margin-block-start: -6px;
 }
 
-.settings-form-section__intro::after {
-  display: block;
-  margin-block-start: 2px;
-  margin-inline-end: calc(0px - var(--settings-panel-divider-outset, 0px));
-  border-block-end: 1px dashed var(--el-border-color-light);
-  content: '';
+@media (hover: hover) {
+  .settings-form-section__intro.settings-section-heading:hover::after {
+    position: absolute;
+    inset: auto 0 0;
+    border-block-end: 1px dashed var(--el-border-color-light);
+    pointer-events: none;
+    content: '';
+  }
 }
 
 .settings-form-section__intro h4 {
@@ -94,13 +116,13 @@ export default {
   overflow-wrap: anywhere;
 }
 
-/* The clipped divider can extend beyond the field column on wide panels. */
+/* Extend the sticky heading surface in layouts with full-width section headers. */
 .settings-form-section__toggle::after {
   position: absolute;
   inset-block: 0 1px;
   inset-inline-start: 100%;
   width: var(--settings-panel-divider-outset, 0px);
-  background: var(--el-bg-color, #fff);
+  background: var(--settings-section-background);
   content: '';
 }
 
