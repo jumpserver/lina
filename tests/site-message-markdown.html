@@ -7,7 +7,7 @@
   <div id="fixture"></div>
   <script type="module">
     import { createApp, h, nextTick, ref } from 'vue'
-    import SiteMessages from '../src/layout/components/NavHeader/SiteMessages.vue'
+    import MarkdownRenderer from '../src/components/Widgets/MarkdownRenderer/index.vue'
     import xss from '../src/utils/secure'
 
     window.$xss = xss
@@ -15,7 +15,7 @@
     const results = document.querySelector('#results')
     const source = ref('')
     const app = createApp({
-      render: () => h(SiteMessages.components.MarkdownRenderer, { source: source.value, html: true })
+      render: () => h(MarkdownRenderer, { source: source.value, html: true })
     })
     app.mount(fixture)
     const passed = []
