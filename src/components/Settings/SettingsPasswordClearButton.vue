@@ -1,6 +1,8 @@
 <template>
   <el-button native-type="button" link class="settings-password-input__clear">
-    <el-icon v-if="showIcon" aria-hidden="true"><Close /></el-icon>
+    <el-icon v-if="showIcon" class="settings-field-action__icon" aria-hidden="true"
+      ><Close
+    /></el-icon>
     <span class="settings-password-input__clear-label">{{ $t('Clear') }}</span>
   </el-button>
 </template>
@@ -34,9 +36,6 @@ defineProps({ showIcon: { type: Boolean, default: true } })
   stroke: currentColor;
   stroke-width: 32;
   stroke-linejoin: round;
-}
-.settings-password-input__clear :deep(.el-icon) + .settings-password-input__clear-label {
-  margin-inline-start: 2px;
 }
 .settings-password-input__clear.el-button:not(.is-disabled):hover
   .settings-password-input__clear-label {

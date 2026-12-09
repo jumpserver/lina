@@ -130,6 +130,10 @@ html.dark {
   }
 }
 
+.el-button.is-link .settings-field-action__icon + span {
+  margin-inline-start: 2px;
+}
+
 // Element Plus uses filled SVG paths, which do not inherit font weight.
 // Give gears the same stroke as icons paired with bold action text.
 .settings-manage-trigger .el-icon > svg,

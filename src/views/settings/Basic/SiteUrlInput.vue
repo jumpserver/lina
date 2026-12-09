@@ -14,7 +14,7 @@
       :disabled="disabled"
       @click="$emit('input', currentSite)"
     >
-      <i class="fa-solid fa-globe" aria-hidden="true" />
+      <i class="fa-solid fa-globe settings-field-action__icon" aria-hidden="true" />
       <span class="settings-field-action__label">{{ $t('UseCurrentSite') }}</span>
     </el-button>
   </div>
@@ -66,9 +66,5 @@ export default {
 .site-url-field > .el-button {
   flex: none;
   margin: 0;
-}
-
-.site-url-field .fa-globe {
-  margin-inline-end: 6px;
 }
 </style>

@@ -1,6 +1,6 @@
 <template>
   <svg
-    class="send-test-icon"
+    class="send-test-icon settings-field-action__icon"
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
@@ -18,6 +18,5 @@
   width: 14px;
   height: 14px;
   flex: 0 0 14px;
-  margin-inline-end: 6px;
 }
 </style>
