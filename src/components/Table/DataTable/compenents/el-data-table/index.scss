@@ -163,6 +163,18 @@ $page-size-font-size: 12px;
   }
 }
 
+html.dark .el-data-table__surface {
+  background-color: var(--el-fill-color-blank);
+
+  > .el-data-table__body > :deep(.el-table) {
+    background-color: transparent;
+  }
+
+  :deep(.el-table__body) {
+    background-color: var(--el-table-bg-color);
+  }
+}
+
 .el-data-table--fill-height {
   --list-table-row-height: 40px;
 
