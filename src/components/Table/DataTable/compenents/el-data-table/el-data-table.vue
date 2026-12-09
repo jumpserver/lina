@@ -1681,6 +1681,7 @@ export default {
 
   .column-header-content {
     display: inline-flex;
+    vertical-align: middle;
     align-items: center;
   }
 
@@ -1731,9 +1732,12 @@ export default {
     position: relative;
   }
 
-  :deep(.column-header-content + .caret-wrapper),
-  :deep(.column-header-content + .el-table__column-filter-trigger) {
+  :deep(.column-header-content + .caret-wrapper) {
     margin-left: 5px;
+  }
+
+  :deep(.column-header-content + .el-table__column-filter-trigger) {
+    margin-inline-start: 1px;
   }
 
   @media (hover: none) and (pointer: coarse) {

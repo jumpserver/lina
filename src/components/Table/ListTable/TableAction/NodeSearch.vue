@@ -804,7 +804,7 @@ export default {
 
     &:hover,
     &:focus-visible {
-      background: rgba(0, 0, 0, 0.05);
+      background: var(--el-fill-color);
       color: var(--color-text-primary) !important;
     }
 

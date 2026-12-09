@@ -126,11 +126,6 @@ $page-size-font-size: 12px;
   }
 }
 
-html.dark .el-data-table__body > :deep(.el-table) {
-  // In dark cards the table's own fill shows through the horizontal scrollbar gutter.
-  --el-table-bg-color: transparent;
-}
-
 .el-data-table__surface {
   box-sizing: border-box;
   display: flex;
@@ -165,6 +160,18 @@ html.dark .el-data-table__body > :deep(.el-table) {
       pointer-events: none;
       z-index: calc(var(--el-table-index) + 2);
     }
+  }
+}
+
+html.dark .el-data-table__surface {
+  background-color: var(--el-fill-color-blank);
+
+  > .el-data-table__body > :deep(.el-table) {
+    background-color: transparent;
+  }
+
+  :deep(.el-table__body) {
+    background-color: var(--el-table-bg-color);
   }
 }
 
