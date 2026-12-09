@@ -8,6 +8,7 @@
 </template>
 
 <script lang="jsx">
+import { reportRecipientsDetail } from '@/views/accounts/Automation/reportRecipients'
 import { accountLabel, accountMatchLabel } from '../accountMatch'
 import { QuickActions } from '@/components'
 import AutoDetailCard from '@/components/Cards/DetailCard/auto.vue'
@@ -90,6 +91,7 @@ export default {
         },
         'date_created',
         'date_updated',
+        reportRecipientsDetail(this.object.recipients),
         'comment',
         'is_active'
       ]

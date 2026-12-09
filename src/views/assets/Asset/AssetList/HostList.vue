@@ -10,7 +10,7 @@ import { getActionMeta } from '@/api/common'
 import BaseList from './components/BaseList'
 import { ActionsFormatter } from '@/components/Table/TableFormatters'
 import GatewayDialog from '@/components/Apps/GatewayTestDialog'
-import { openTaskPage } from '@/utils/jms/index'
+import { runAssetTask } from '@/views/assets/Asset/runAssetTask'
 
 export default {
   components: {
@@ -69,11 +69,9 @@ export default {
                           this.GatewayCell = row.id
                         }
                       } else {
-                        this.$axios
-                          .post(`/api/v1/assets/assets/${row.id}/tasks/`, { action: 'test' })
-                          .then((res) => {
-                            openTaskPage(res['task'])
-                          })
+                        return runAssetTask(`/api/v1/assets/assets/${row.id}/tasks/`, {
+                          action: 'test'
+                        })
                       }
                     }
                   }

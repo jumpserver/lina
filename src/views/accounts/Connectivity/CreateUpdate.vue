@@ -3,6 +3,7 @@
 </template>
 
 <script>
+import { reportRecipientsField } from '@/views/accounts/Automation/reportRecipients'
 import { GenericCreateUpdatePage } from '@/layout/components'
 import { NodeSelect, ResourceSelect } from '@/components/Form/FormFields'
 import { getAccountMatchFields } from '../AccountChangeSecret/fields'
@@ -82,16 +83,7 @@ export default {
             }
           },
           ...getAccountMatchFields('verify-account'),
-          recipients: {
-            type: 'resourceSelect',
-            component: ResourceSelect,
-            helpText: this.$t('OnlyMailSend'),
-            el: {
-              value: [],
-              url: '/api/v1/users/users/?fields_size=mini',
-              resourceName: this.$t('Users')
-            }
-          }
+          recipients: reportRecipientsField()
         },
         createSuccessNextRoute: nextRoute,
         updateSuccessNextRoute: nextRoute,

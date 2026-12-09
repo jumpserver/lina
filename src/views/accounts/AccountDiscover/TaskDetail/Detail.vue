@@ -5,6 +5,7 @@
 </template>
 
 <script>
+import { reportRecipientsDetail } from '@/views/accounts/Automation/reportRecipients'
 import AutoDetailCard from '@/components/Cards/DetailCard/auto.vue'
 import TwoCol from '@/layout/components/Page/TwoColPage.vue'
 import { toSafeLocalDateStr } from '@/composables/useDateTime'
@@ -42,6 +43,7 @@ export default {
           key: this.$t('DateCreated'),
           value: this.object.date_created ? toSafeLocalDateStr(this.object.date_created) : '-'
         },
+        reportRecipientsDetail(this.object.recipients),
         'comment'
       ]
     }

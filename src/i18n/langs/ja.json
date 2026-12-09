@@ -5405,5 +5405,6 @@
   "ColorMode": "ライト／ダークモード",
   "ColorModeLight": "ライトモード",
   "ColorModeDark": "ダークモード",
-  "AuditReportOverviewMenu": "レポート概要"
+  "AuditReportOverviewMenu": "レポート概要",
+  "AutomationReportRecipients": "レポートの送信先"
 }

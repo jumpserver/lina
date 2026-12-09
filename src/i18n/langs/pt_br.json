@@ -5399,5 +5399,6 @@
   "ColorMode": "Modo claro/escuro",
   "ColorModeLight": "Modo claro",
   "ColorModeDark": "Modo escuro",
-  "AuditReportOverviewMenu": "Visão geral dos relatórios"
+  "AuditReportOverviewMenu": "Visão geral dos relatórios",
+  "AutomationReportRecipients": "Destinatários do relatório"
 }

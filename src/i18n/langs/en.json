@@ -5399,5 +5399,6 @@
   "ColorMode": "Light/dark mode",
   "ColorModeLight": "Light mode",
   "ColorModeDark": "Dark mode",
-  "AuditReportOverviewMenu": "Report overview"
+  "AuditReportOverviewMenu": "Report overview",
+  "AutomationReportRecipients": "Report recipients"
 }

@@ -5401,5 +5401,6 @@
   "ColorMode": "라이트/다크 모드",
   "ColorModeLight": "라이트 모드",
   "ColorModeDark": "다크 모드",
-  "AuditReportOverviewMenu": "보고서 개요"
+  "AuditReportOverviewMenu": "보고서 개요",
+  "AutomationReportRecipients": "보고서 수신자"
 }

@@ -21,7 +21,7 @@ import { QuickActions } from '@/components'
 import AutoDetailCard from '@/components/Cards/DetailCard/auto'
 import RelationCard from '@/components/Cards/RelationCard/index.vue'
 import TwoCol from '@/layout/components/Page/TwoColPage.vue'
-import { openTaskPage } from '@/utils/jms/index'
+import { runAssetTask } from '@/views/assets/Asset/runAssetTask'
 
 export default {
   name: 'Detail',
@@ -104,11 +104,9 @@ export default {
           },
           callbacks: {
             click: function () {
-              this.$axios
-                .post(`/api/v1/assets/assets/${this.object.id}/tasks/`, { action: 'refresh' })
-                .then((res) => {
-                  openTaskPage(res['task'])
-                })
+              return runAssetTask(`/api/v1/assets/assets/${this.object.id}/tasks/`, {
+                action: 'refresh'
+              })
             }.bind(this)
           }
         },
@@ -121,11 +119,9 @@ export default {
           },
           callbacks: {
             click: function () {
-              this.$axios
-                .post(`/api/v1/assets/assets/${this.object.id}/tasks/`, { action: 'test' })
-                .then((res) => {
-                  openTaskPage(res['task'])
-                })
+              return runAssetTask(`/api/v1/assets/assets/${this.object.id}/tasks/`, {
+                action: 'test'
+              })
             }.bind(this)
           }
         }

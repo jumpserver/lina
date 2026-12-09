@@ -23,6 +23,7 @@
 </template>
 
 <script>
+import { reportRecipientsDetail } from '@/views/accounts/Automation/reportRecipients'
 import { GenericDetailPage } from '@/layout/components'
 import TwoCol from '@/layout/components/Page/TwoColPage.vue'
 import AutoDetailCard from '@/components/Cards/DetailCard/auto.vue'
@@ -107,10 +108,7 @@ export default {
         'last_execution_date',
         'executed_amount',
         'is_active',
-        {
-          key: this.$t('Recipient'),
-          value: this.task.recipients?.map((user) => user.name).join(', ') || '-'
-        },
+        reportRecipientsDetail(this.task.recipients),
         'date_created',
         'date_updated',
         'comment'
