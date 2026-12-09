@@ -330,7 +330,7 @@ export default {
 
     &:hover {
       color: var(--color-text-primary) !important;
-      background-color: rgba(0, 0, 0, 0.05);
+      background-color: var(--el-fill-color);
     }
   }
 
