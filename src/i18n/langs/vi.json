@@ -5401,5 +5401,6 @@
   "ColorMode": "Chế độ sáng/tối",
   "ColorModeLight": "Chế độ sáng",
   "ColorModeDark": "Chế độ tối",
-  "AuditReportOverviewMenu": "Tổng quan báo cáo"
+  "AuditReportOverviewMenu": "Tổng quan báo cáo",
+  "AutomationReportRecipients": "Người nhận báo cáo"
 }

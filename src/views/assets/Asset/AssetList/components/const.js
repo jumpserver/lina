@@ -9,7 +9,7 @@ import {
 import HostInfoFormatter from '@/components/Table/TableFormatters/HostInfoFormatter.vue'
 import AmountFormatter from '@/components/Table/TableFormatters/AmountFormatter.vue'
 import { connectivityMeta } from '@/components/Apps/AccountListTable/const'
-import { openTaskPage } from '@/utils/jms/index'
+import { runAssetTask } from '@/views/assets/Asset/runAssetTask'
 
 export const assetQuickFilters = (vm) => [
   {
@@ -76,14 +76,12 @@ export function getDefaultConfig(vm) {
           const ids = selectedRows.map((v) => {
             return v.id
           })
-          vm.$axios
-            .post('/api/v1/assets/assets/tasks/', { action: 'test', assets: ids })
-            .then((res) => {
-              openTaskPage(res['task'])
-            })
-            .catch((err) => {
-              vm.$message.error(vm.$tc('common.bulkVerifyErrorMsg' + ' ' + err))
-            })
+          return runAssetTask('/api/v1/assets/assets/tasks/', {
+            action: 'test',
+            assets: ids
+          }).catch((err) => {
+            vm.$message.error(vm.$tc('common.bulkVerifyErrorMsg' + ' ' + err))
+          })
         }
       },
       {
@@ -269,11 +267,7 @@ export function getDefaultConfig(vm) {
                     vm.gatewayCell = row.id
                   }
                 } else {
-                  vm.$axios
-                    .post(`/api/v1/assets/assets/${row.id}/tasks/`, { action: 'test' })
-                    .then((res) => {
-                      openTaskPage(res['task'])
-                    })
+                  return runAssetTask(`/api/v1/assets/assets/${row.id}/tasks/`, { action: 'test' })
                 }
               }
             },

@@ -3124,6 +3124,16 @@ sources:
     fr: 153716974c46e
     pt_br: 153716974c46e
     vi: 153716974c46e
+  AutomationReportRecipients:
+    es: 1a94e8716f6c
+    fr: 1a94e8716f6c
+    ja: 1a94e8716f6c
+    ko: 1a94e8716f6c
+    pt_br: 1a94e8716f6c
+    ru: 1a94e8716f6c
+    vi: 1a94e8716f6c
+    zh: 1a94e8716f6c
+    zh_hant: 1a94e8716f6c
   BackToClientAccessList:
     fr: 1cc015fb4b38b1
     pt_br: 1cc015fb4b38b1

@@ -5398,5 +5398,6 @@
   "ColorMode": "Светлый/тёмный режим",
   "ColorModeLight": "Светлый режим",
   "ColorModeDark": "Тёмный режим",
-  "AuditReportOverviewMenu": "Обзор отчётов"
+  "AuditReportOverviewMenu": "Обзор отчётов",
+  "AutomationReportRecipients": "Получатели отчёта"
 }

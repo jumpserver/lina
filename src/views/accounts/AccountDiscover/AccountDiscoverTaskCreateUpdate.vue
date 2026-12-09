@@ -3,9 +3,9 @@
 </template>
 
 <script>
+import { reportRecipientsField } from '@/views/accounts/Automation/reportRecipients'
 import { periodicMeta } from '@/components/const'
 import { NodeSelect, ResourceSelect } from '@/components/Form/FormFields'
-import i18n from '@/i18n/i18n'
 import { GenericCreateUpdatePage } from '@/layout/components'
 
 export default {
@@ -17,9 +17,9 @@ export default {
     return {
       fields: [
         [this.$t('Basic'), ['name', 'nodes', 'assets']],
-        [this.$t('Config'), ['is_sync_account', 'check_risk', 'recipients']],
+        [this.$t('Config'), ['is_sync_account', 'check_risk']],
         [this.$t('Periodic'), ['is_periodic', 'crontab', 'interval']],
-        [this.$t('Other'), ['is_active', 'comment']]
+        [this.$t('Other'), ['is_active', 'recipients', 'comment']]
       ],
       url: '/api/v1/accounts/gather-account-automations/',
       hasDetailInMsg: false,
@@ -56,17 +56,7 @@ export default {
             resourceName: this.$t('Nodes')
           }
         },
-        recipients: {
-          type: 'resourceSelect',
-          component: ResourceSelect,
-          label: i18n.t('Recipient'),
-          helpText: i18n.t('OnlyMailSend'),
-          el: {
-            value: [],
-            url: '/api/v1/users/users/?fields_size=mini',
-            resourceName: this.$t('Users')
-          }
-        }
+        recipients: reportRecipientsField()
       },
       createSuccessNextRoute: { name: 'AccountDiscover' },
       updateSuccessNextRoute: { name: 'AccountDiscover' },

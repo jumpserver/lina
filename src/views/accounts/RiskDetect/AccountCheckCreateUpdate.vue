@@ -3,6 +3,7 @@
 </template>
 
 <script>
+import { reportRecipientsField } from '@/views/accounts/Automation/reportRecipients'
 import { periodicMeta } from '@/components/const'
 import { RequiredChange } from '@/components/Form/DataForm/rules'
 import { NodeSelect, ResourceSelect, Select2 } from '@/components/Form/FormFields'
@@ -26,9 +27,9 @@ export default {
       fields: [
         [this.$t('Basic'), ['name']],
         [this.$t('Asset'), ['assets', 'nodes']],
-        [this.$t('Config'), ['engines', 'recipients']],
+        [this.$t('Config'), ['engines']],
         [this.$t('Periodic'), ['is_periodic', 'interval', 'crontab']],
-        [this.$t('Other'), ['is_active', 'comment']]
+        [this.$t('Other'), ['is_active', 'recipients', 'comment']]
       ],
       fieldsMeta: {
         assets: {
@@ -65,16 +66,7 @@ export default {
             }
           }
         },
-        recipients: {
-          type: 'resourceSelect',
-          component: ResourceSelect,
-          helpText: i18n.t('OnlyMailSend'),
-          el: {
-            value: [],
-            url: '/api/v1/users/users/?fields_size=mini',
-            resourceName: this.$t('Users')
-          }
-        },
+        recipients: reportRecipientsField(),
         nodes: {
           type: 'nodeSelect',
           component: NodeSelect,

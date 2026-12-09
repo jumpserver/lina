@@ -3,6 +3,7 @@
 </template>
 
 <script>
+import { reportRecipientsField } from '@/views/accounts/Automation/reportRecipients'
 import { AutomationParams } from '@/components'
 import { NodeSelect, ResourceSelect } from '@/components/Form/FormFields'
 import { GenericCreateUpdatePage } from '@/layout/components'
@@ -101,16 +102,7 @@ export default {
             nodes: this.node_ids
           }
         },
-        recipients: {
-          type: 'resourceSelect',
-          component: ResourceSelect,
-          helpText: this.$t('OnlyMailSend'),
-          el: {
-            value: [],
-            url: '/api/v1/users/users/?fields_size=mini',
-            resourceName: this.$t('Users')
-          }
-        }
+        recipients: reportRecipientsField()
       },
       createSuccessNextRoute: { name: 'AccountChangeSecretList' },
       updateSuccessNextRoute: { name: 'AccountChangeSecretList' },

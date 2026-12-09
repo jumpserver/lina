@@ -5403,5 +5403,6 @@
   "ColorMode": "明暗模式",
   "ColorModeLight": "明亮模式",
   "ColorModeDark": "暗黑模式",
-  "AuditReportOverviewMenu": "報告總覽"
+  "AuditReportOverviewMenu": "報告總覽",
+  "AutomationReportRecipients": "報告通知人"
 }
