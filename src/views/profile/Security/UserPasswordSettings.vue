@@ -16,14 +16,14 @@
         :disabled="disabled || clearing"
         @click="clearVisible = true"
       />
-      <el-button
-        class="settings-manage-button"
-        :disabled="disabled || configured === null"
-        @click="editing = true"
-        >{{
+      <SettingsManageButton
+        :target="title"
+        :action="
           $t(configured ? 'PersonalSecurity.ChangePassword' : 'PersonalSecurity.SetPassword')
-        }}</el-button
-      >
+        "
+        :disabled="disabled || configured === null || clearing"
+        @click="editing = true"
+      />
     </div>
     <SettingsFormDialog
       ref="dialog"
@@ -66,6 +66,7 @@ import {
   SettingsPasswordClearButton,
   SettingsStatusIcon
 } from '@/components/Settings'
+import SettingsManageButton from '@/components/Settings/SettingsManageButton.vue'
 import { useProfilePasswordFields } from '@/views/profile/passwordFields'
 import { refreshWebSessionLock } from '@/composables/useWebSessionLock'
 import request from '@/utils/request'
@@ -157,10 +158,16 @@ onMounted(load)
   gap: 8px;
 }
 .password-settings {
+  position: relative;
   width: 100%;
   justify-content: space-between;
 }
-.password-actions .el-button {
-  margin: 0;
+.password-settings:has(.settings-manage-trigger:enabled:hover) .password-status {
+  --settings-field-label-color: var(--el-color-primary);
+}
+/* Keep the separate clear action above the gear's extended click target. */
+.password-actions .settings-password-input__clear {
+  position: relative;
+  z-index: 1;
 }
 </style>

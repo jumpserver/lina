@@ -8,14 +8,15 @@
       @input="updatePhone"
     />
     <el-button
-      class="settings-manage-button"
+      link
+      class="settings-field-action"
       :disabled="isDisabled || pending || !provider"
       :loading="pending"
       :aria-label="$t('SMSSettings.SendTest')"
       @click="send"
     >
       <SendTestIcon v-if="!pending" />
-      <span>{{ $t('SMSSettings.SendTest') }}</span>
+      <span class="settings-field-action__label">{{ $t('SMSSettings.SendTest') }}</span>
     </el-button>
     <p v-if="error" class="sms-test__error" role="alert">{{ error }}</p>
   </div>

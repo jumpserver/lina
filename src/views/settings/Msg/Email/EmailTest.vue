@@ -14,14 +14,15 @@
       @input="updateRecipient"
     />
     <el-button
-      class="settings-manage-button"
+      link
+      class="settings-field-action"
       :disabled="isDisabled || submitting"
       :loading="pending"
       :aria-label="$t('EmailSettings.SendTest')"
       @click="sendTest"
     >
       <SendTestIcon v-if="!pending" />
-      <span>{{ $t('EmailSettings.SendTest') }}</span>
+      <span class="settings-field-action__label">{{ $t('EmailSettings.SendTest') }}</span>
     </el-button>
   </div>
   <p class="help-block email-test__help">

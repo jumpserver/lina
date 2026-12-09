@@ -4,18 +4,16 @@
     :class="{ 'settings-form-section--divided': divided }"
     :aria-labelledby="title ? headingId : undefined"
   >
-    <header class="settings-form-section__intro">
+    <header class="settings-form-section__intro" :class="{ 'settings-section-heading': title }">
       <h4 v-if="title" :id="headingId">
-        <button
-          type="button"
-          class="settings-form-section__toggle settings-section-toggle"
-          :aria-expanded="expanded"
+        <SettingsSectionToggle
+          class="settings-form-section__toggle"
+          :expanded="expanded"
           :aria-controls="fieldsId"
-          @click="$emit('update:expanded', !expanded)"
+          @toggle="$emit('update:expanded', !expanded)"
         >
           <span>{{ title }}</span>
-          <el-icon aria-hidden="true"><ArrowDown v-if="expanded" /><ArrowRight v-else /></el-icon>
-        </button>
+        </SettingsSectionToggle>
       </h4>
       <p v-if="description">{{ description }}</p>
     </header>
@@ -27,10 +25,12 @@
 
 <script>
 import { useId } from 'vue'
+import SettingsSectionToggle from './SettingsSectionToggle.vue'
 
 // Visual sections share their owning FormCard's model, validation and submit.
 export default {
   name: 'SettingsFormSection',
+  components: { SettingsSectionToggle },
   props: {
     title: { type: String, default: '' },
     description: { type: String, default: '' },
@@ -65,9 +65,13 @@ export default {
   min-width: 0;
 }
 
+.settings-form-section__intro.settings-section-heading {
+  margin-block-start: -6px;
+}
+
 .settings-form-section__intro::after {
   display: block;
-  margin-block-start: 8px;
+  margin-block-start: 2px;
   margin-inline-end: calc(0px - var(--settings-panel-divider-outset, 0px));
   border-block-end: 1px dashed var(--el-border-color-light);
   content: '';
@@ -90,31 +94,14 @@ export default {
   overflow-wrap: anywhere;
 }
 
-.settings-form-section__toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  max-width: 100%;
-  padding: 4px;
-  margin: -4px;
-  border: 0;
-  border-radius: var(--list-corner-radius, 4px);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-}
-
-.settings-form-section__toggle .el-icon {
-  flex: 0 0 auto;
-  font-size: 12px;
-}
-
-@media (hover: hover) {
-  .settings-form-section__toggle[aria-expanded='true']:not(:hover):not(:focus-visible) .el-icon {
-    opacity: 0;
-  }
+/* The clipped divider can extend beyond the field column on wide panels. */
+.settings-form-section__toggle::after {
+  position: absolute;
+  inset-block: 0 1px;
+  inset-inline-start: 100%;
+  width: var(--settings-panel-divider-outset, 0px);
+  background: var(--el-bg-color, #fff);
+  content: '';
 }
 
 .settings-form-section__fields {

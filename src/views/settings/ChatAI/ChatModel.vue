@@ -16,7 +16,8 @@
       @input="emit('input', $event.trim())"
     />
     <el-button
-      class="settings-manage-button"
+      link
+      class="settings-field-action"
       :loading="loading"
       :disabled="disabled || editor.isSubmitting() || !endpointReady"
       @click="refresh()"
@@ -29,7 +30,7 @@
           />
         </svg>
       </el-icon>
-      <span>{{ t('ChatAIRefreshModels') }}</span>
+      <span class="settings-field-action__label">{{ t('ChatAIRefreshModels') }}</span>
     </el-button>
   </div>
 </template>

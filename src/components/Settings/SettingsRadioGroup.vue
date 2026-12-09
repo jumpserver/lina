@@ -143,6 +143,8 @@ export default {
 }
 
 .settings-radio-group--inline.el-radio-group {
+  --radio-option-radius: var(--list-corner-radius, 4px);
+
   width: 100%;
   min-width: 0;
   max-width: 100%;
@@ -155,7 +157,7 @@ export default {
     min-height: 28px;
     align-items: center;
     padding: 4px 10px;
-    border-radius: var(--list-corner-radius, 4px);
+    border-radius: var(--radio-option-radius);
   }
 
   &[data-radio-layout='stacked'] {
@@ -192,8 +194,13 @@ export default {
   }
 
   .settings-radio-group--inline.el-radio-group :deep(.el-radio.el-radio--small) {
+    --touch-inset: 6px;
+
     padding-block: 5px;
-    border-block: 6px solid transparent;
+    border-block: var(--touch-inset) solid transparent;
+    // 透明边框扩大点击区域，补回裁剪到内边距后减掉的纵向圆角。
+    border-radius: var(--radio-option-radius) /
+      calc(var(--radio-option-radius) + var(--touch-inset));
     background-clip: padding-box;
   }
 }
