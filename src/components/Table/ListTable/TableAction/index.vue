@@ -1191,11 +1191,11 @@ export default {
     color: var(--el-text-color-primary) !important;
     font-size: 10px;
     border-radius: 50%;
-    background-color: rgba(0, 0, 0, 0.08);
+    background-color: var(--el-fill-color-dark);
 
     &:hover {
-      color: #000 !important;
-      background-color: rgba(0, 0, 0, 0.16);
+      color: var(--el-text-color-primary) !important;
+      background-color: var(--el-fill-color-darker);
     }
   }
 
@@ -1261,7 +1261,7 @@ export default {
     color: var(--el-text-color-primary);
     font-size: 10px;
     border-radius: 50%;
-    background-color: rgba(0, 0, 0, 0.08);
+    background-color: var(--el-fill-color-dark);
     flex: 0 0 auto;
   }
 

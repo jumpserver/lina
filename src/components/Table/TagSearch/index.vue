@@ -1829,7 +1829,7 @@ $bgColor-muted: var(--el-fill-color-light);
 
     &:hover {
       color: var(--el-text-color-primary);
-      background-color: rgba(0, 0, 0, 0.05);
+      background-color: var(--el-fill-color);
     }
   }
 }
