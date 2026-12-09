@@ -9,13 +9,15 @@
     <el-button v-if="failed" class="settings-manage-button" @click="load">{{
       $t('Retry')
     }}</el-button>
-    <div v-else class="password-actions">
-      <SettingsPasswordClearButton
-        v-if="configured"
-        :aria-label="clearTitle"
-        :disabled="disabled || clearing"
-        @click="clearVisible = true"
-      />
+    <template v-else>
+      <Teleport v-if="configured" :to="clearButtonTarget">
+        <SettingsPasswordClearButton
+          :aria-label="clearTitle"
+          :show-icon="false"
+          :disabled="disabled || clearing"
+          @click="clearVisible = true"
+        />
+      </Teleport>
       <SettingsManageButton
         :target="title"
         :action="
@@ -24,7 +26,7 @@
         :disabled="disabled || configured === null || clearing"
         @click="editing = true"
       />
-    </div>
+    </template>
     <SettingsFormDialog
       ref="dialog"
       v-model:visible="editing"
@@ -78,7 +80,8 @@ const props = defineProps({
     required: true,
     validator: (type) => ['lock', 'file'].includes(type)
   },
-  disabled: Boolean
+  disabled: Boolean,
+  clearButtonTarget: { type: String, required: true }
 })
 const { t } = useI18n()
 const isLock = props.passwordType === 'lock'
@@ -150,7 +153,6 @@ onMounted(load)
 
 <style scoped>
 .password-settings,
-.password-actions,
 .password-status {
   display: flex;
   flex-wrap: wrap;
@@ -164,10 +166,5 @@ onMounted(load)
 }
 .password-settings:has(.settings-manage-trigger:enabled:hover) .password-status {
   --settings-field-label-color: var(--el-color-primary);
-}
-/* Keep the separate clear action above the gear's extended click target. */
-.password-actions .settings-password-input__clear {
-  position: relative;
-  z-index: 1;
 }
 </style>

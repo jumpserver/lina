@@ -80,7 +80,9 @@ html.dark {
   &:has(
       .el-input__inner:focus,
       .el-textarea__inner:focus,
-      .el-select [role='combobox'][aria-expanded='true']
+      .el-select [role='combobox'][aria-expanded='true'],
+      :is(.el-radio-group, .el-checkbox-group):hover input:enabled,
+      :is(.el-radio__original, .el-checkbox__original):focus-visible
     )
     > .el-form-item__label {
     --settings-field-label-color: var(--el-color-primary);

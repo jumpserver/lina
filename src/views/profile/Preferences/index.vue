@@ -168,16 +168,3 @@ async function load() {
 load()
 onBeforeUnmount(() => controller.abort())
 </script>
-
-<style scoped>
-:deep(
-  .settings-card
-    .el-form-item:has(
-      :is(.el-radio, .el-checkbox):not(.is-disabled):hover,
-      :is(.el-radio__original, .el-checkbox__original):focus-visible
-    )
-    > .el-form-item__label
-) {
-  --settings-field-label-color: var(--el-color-primary);
-}
-</style>
