@@ -23,10 +23,7 @@
     <slot />
     <template #footer>
       <div class="settings-form-card__footer">
-        <div
-          class="settings-form-card__actions settings-form-actions"
-          :class="{ 'settings-form-card__actions--extended': $slots.actions }"
-        >
+        <SettingsFormActions class="settings-form-card__actions">
           <el-button
             type="primary"
             size="small"
@@ -51,7 +48,7 @@
             >{{ $t('RestoreDefault') }}</el-button
           >
           <slot name="actions" />
-        </div>
+        </SettingsFormActions>
         <span v-if="incomplete" class="settings-form-card__notice" role="status">
           {{ $t('SettingsForm.CardIncomplete') }}
         </span>
@@ -62,12 +59,13 @@
 
 <script>
 import SettingsCard from './SettingsCard.vue'
+import SettingsFormActions from './SettingsFormActions.vue'
 
 // Presentation only: callers own each card's draft, validation and persistence.
 export default {
   name: 'SettingsFormCard',
   inheritAttrs: false,
-  components: { SettingsCard },
+  components: { SettingsCard, SettingsFormActions },
   props: {
     ...SettingsCard.props,
     dirty: Boolean,
@@ -322,22 +320,6 @@ export default {
   overflow-wrap: anywhere;
 }
 
-.settings-form-card__actions {
-  display: flex;
-  flex: 0 0 auto;
-  flex-wrap: nowrap;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 20px;
-  min-width: 0;
-}
-
-.settings-form-card__actions--extended {
-  flex: 0 1 auto;
-  flex-wrap: wrap;
-  row-gap: 8px;
-}
-
 @container settings-card (max-width: 740px) {
   .settings-form-card--sectioned :deep(> .settings-card__body),
   .settings-form-card--sectioned :deep(> .settings-card__footer) {
@@ -359,10 +341,6 @@ export default {
 @container settings-card (max-width: 350px) {
   .settings-form-card :deep(> .settings-card__footer) {
     --settings-footer-content-inset: 16px;
-  }
-
-  .settings-form-card__actions {
-    gap: 12px;
   }
 }
 

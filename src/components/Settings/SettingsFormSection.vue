@@ -89,14 +89,12 @@ export default {
   margin-block-start: -6px;
 }
 
-@media (hover: hover) {
-  .settings-form-section__intro.settings-section-heading:hover::after {
-    position: absolute;
-    inset: auto 0 0;
-    border-block-end: 1px dashed var(--el-border-color-light);
-    pointer-events: none;
-    content: '';
-  }
+.settings-form-section__intro.settings-section-heading::after {
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 1px dashed var(--el-border-color-light);
+  pointer-events: none;
+  content: '';
 }
 
 .settings-form-section__intro h4 {
