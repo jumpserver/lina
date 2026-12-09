@@ -6925,15 +6925,15 @@ sources:
     pt_br: 5c2302da6be8b
     vi: 5c2302da6be8b
   MsgTemplate:
-    es: 345e9d8960056
-    fr: 345e9d8960056
-    ja: 345e9d8960056
-    ko: 345e9d8960056
-    pt_br: 345e9d8960056
-    ru: 345e9d8960056
-    vi: 345e9d8960056
-    zh: 345e9d8960056
-    zh_hant: 345e9d8960056
+    es: 19eed81a380ed7
+    fr: 19eed81a380ed7
+    ja: 19eed81a380ed7
+    ko: 19eed81a380ed7
+    pt_br: 19eed81a380ed7
+    ru: 19eed81a380ed7
+    vi: 19eed81a380ed7
+    zh: 19eed81a380ed7
+    zh_hant: 19eed81a380ed7
   MyMCPClients:
     fr: 1953f23677c321
     pt_br: 1953f23677c321
@@ -7078,15 +7078,15 @@ sources:
     zh: a555924acc395
     zh_hant: a555924acc395
   NotificationTemplates.CatalogTitle:
-    es: 345e9d8960056
-    fr: 345e9d8960056
-    ja: 345e9d8960056
-    ko: 345e9d8960056
-    pt_br: 345e9d8960056
-    ru: 345e9d8960056
-    vi: 345e9d8960056
-    zh: 345e9d8960056
-    zh_hant: 345e9d8960056
+    es: 19eed81a380ed7
+    fr: 19eed81a380ed7
+    ja: 19eed81a380ed7
+    ko: 19eed81a380ed7
+    pt_br: 19eed81a380ed7
+    ru: 19eed81a380ed7
+    vi: 19eed81a380ed7
+    zh: 19eed81a380ed7
+    zh_hant: 19eed81a380ed7
   NotificationTemplates.Created:
     es: 562f930b2c5bb
     fr: 562f930b2c5bb
@@ -7218,15 +7218,15 @@ sources:
     zh: 12689d3c612d64
     zh_hant: 12689d3c612d64
   NotificationTemplates.Empty:
-    es: 7790f7dcf29f8
-    fr: 7790f7dcf29f8
-    ja: 7790f7dcf29f8
-    ko: 7790f7dcf29f8
-    pt_br: 7790f7dcf29f8
-    ru: 7790f7dcf29f8
-    vi: 7790f7dcf29f8
-    zh: 7790f7dcf29f8
-    zh_hant: 7790f7dcf29f8
+    es: 597337d60b51b
+    fr: 597337d60b51b
+    ja: 597337d60b51b
+    ko: 597337d60b51b
+    pt_br: 597337d60b51b
+    ru: 597337d60b51b
+    vi: 597337d60b51b
+    zh: 597337d60b51b
+    zh_hant: 597337d60b51b
   NotificationTemplates.EventHelp:
     es: 9f4d5b17f20a0
     fr: 9f4d5b17f20a0
@@ -11189,6 +11189,56 @@ sources:
     fr: 1f4bd478712b5a
     pt_br: 1f4bd478712b5a
     vi: 1f4bd478712b5a
+  SubscriptionSettings.AssetSessions:
+    es: 1daa441e84b049
+    fr: 1daa441e84b049
+    ja: 1daa441e84b049
+    ko: 1daa441e84b049
+    pt_br: 1daa441e84b049
+    ru: 1daa441e84b049
+    vi: 1daa441e84b049
+    zh: 1daa441e84b049
+    zh_hant: 1daa441e84b049
+  SubscriptionSettings.CommandReplayStorage:
+    es: 162d83c4125501
+    fr: 162d83c4125501
+    ja: 162d83c4125501
+    ko: 162d83c4125501
+    pt_br: 162d83c4125501
+    ru: 162d83c4125501
+    vi: 162d83c4125501
+    zh: 162d83c4125501
+    zh_hant: 162d83c4125501
+  SubscriptionSettings.ComponentHealthAlert:
+    es: 47411bb7e0695
+    fr: 47411bb7e0695
+    ja: 47411bb7e0695
+    ko: 47411bb7e0695
+    pt_br: 47411bb7e0695
+    ru: 47411bb7e0695
+    vi: 47411bb7e0695
+    zh: 47411bb7e0695
+    zh_hant: 47411bb7e0695
+  SubscriptionSettings.ComponentHealthAlertHelp:
+    es: 7bbc0c5876475
+    fr: 7bbc0c5876475
+    ja: 7bbc0c5876475
+    ko: 7bbc0c5876475
+    pt_br: 7bbc0c5876475
+    ru: 7bbc0c5876475
+    vi: 7bbc0c5876475
+    zh: 7bbc0c5876475
+    zh_hant: 7bbc0c5876475
+  SubscriptionSettings.ComponentMonitoring:
+    es: 111b5c23bd01fa
+    fr: 111b5c23bd01fa
+    ja: 111b5c23bd01fa
+    ko: 111b5c23bd01fa
+    pt_br: 111b5c23bd01fa
+    ru: 111b5c23bd01fa
+    vi: 111b5c23bd01fa
+    zh: 111b5c23bd01fa
+    zh_hant: 111b5c23bd01fa
   SubscriptionSettings.DeliveryChannels:
     es: 3e51f5107582a
     fr: 3e51f5107582a
@@ -11239,6 +11289,26 @@ sources:
     vi: fb8534f47f53f
     zh: fb8534f47f53f
     zh_hant: fb8534f47f53f
+  SubscriptionSettings.JobCommandBlocked:
+    es: 88185184f2b2c
+    fr: 88185184f2b2c
+    ja: 88185184f2b2c
+    ko: 88185184f2b2c
+    pt_br: 88185184f2b2c
+    ru: 88185184f2b2c
+    vi: 88185184f2b2c
+    zh: 88185184f2b2c
+    zh_hant: 88185184f2b2c
+  SubscriptionSettings.JobCommandBlockedHelp:
+    es: 1d906faedebdb
+    fr: 1d906faedebdb
+    ja: 1d906faedebdb
+    ko: 1d906faedebdb
+    pt_br: 1d906faedebdb
+    ru: 1d906faedebdb
+    vi: 1d906faedebdb
+    zh: 1d906faedebdb
+    zh_hant: 1d906faedebdb
   SubscriptionSettings.LoadFailed:
     es: 1b4b0dac0f415d
     fr: 1b4b0dac0f415d
@@ -11249,6 +11319,36 @@ sources:
     vi: 1b4b0dac0f415d
     zh: 1b4b0dac0f415d
     zh_hant: 1b4b0dac0f415d
+  SubscriptionSettings.LoginLockout:
+    es: 1e43a8a35172a1
+    fr: 1e43a8a35172a1
+    ja: 1e43a8a35172a1
+    ko: 1e43a8a35172a1
+    pt_br: 1e43a8a35172a1
+    ru: 1e43a8a35172a1
+    vi: 1e43a8a35172a1
+    zh: 1e43a8a35172a1
+    zh_hant: 1e43a8a35172a1
+  SubscriptionSettings.LoginLockoutHelp:
+    es: 6d0fbb54eb71a
+    fr: 6d0fbb54eb71a
+    ja: 6d0fbb54eb71a
+    ko: 6d0fbb54eb71a
+    pt_br: 6d0fbb54eb71a
+    ru: 6d0fbb54eb71a
+    vi: 6d0fbb54eb71a
+    zh: 6d0fbb54eb71a
+    zh_hant: 6d0fbb54eb71a
+  SubscriptionSettings.LoginSecurity:
+    es: 22ae3409388e
+    fr: 22ae3409388e
+    ja: 22ae3409388e
+    ko: 22ae3409388e
+    pt_br: 22ae3409388e
+    ru: 22ae3409388e
+    vi: 22ae3409388e
+    zh: 22ae3409388e
+    zh_hant: 22ae3409388e
   SubscriptionSettings.ManageRecipients:
     es: 414d5a8a33808
     fr: 414d5a8a33808
@@ -11279,6 +11379,46 @@ sources:
     vi: 1b335ef2e22da
     zh: 1b335ef2e22da
     zh_hant: 1b335ef2e22da
+  SubscriptionSettings.SessionCommandRejected:
+    es: 1166dc36fc141
+    fr: 1166dc36fc141
+    ja: 1166dc36fc141
+    ko: 1166dc36fc141
+    pt_br: 1166dc36fc141
+    ru: 1166dc36fc141
+    vi: 1166dc36fc141
+    zh: 1166dc36fc141
+    zh_hant: 1166dc36fc141
+  SubscriptionSettings.SessionCommandRejectedHelp:
+    es: 1df89654abe501
+    fr: 1df89654abe501
+    ja: 1df89654abe501
+    ko: 1df89654abe501
+    pt_br: 1df89654abe501
+    ru: 1df89654abe501
+    vi: 1df89654abe501
+    zh: 1df89654abe501
+    zh_hant: 1df89654abe501
+  SubscriptionSettings.StorageCheckFailed:
+    es: b65682210465b
+    fr: b65682210465b
+    ja: b65682210465b
+    ko: b65682210465b
+    pt_br: b65682210465b
+    ru: b65682210465b
+    vi: b65682210465b
+    zh: b65682210465b
+    zh_hant: b65682210465b
+  SubscriptionSettings.StorageCheckFailedHelp:
+    es: 19eabb8c772bce
+    fr: 19eabb8c772bce
+    ja: 19eabb8c772bce
+    ko: 19eabb8c772bce
+    pt_br: 19eabb8c772bce
+    ru: 19eabb8c772bce
+    vi: 19eabb8c772bce
+    zh: 19eabb8c772bce
+    zh_hant: 19eabb8c772bce
   SuccessfulRegions:
     fr: a4ddf1756503e
     pt_br: a4ddf1756503e

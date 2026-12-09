@@ -8,13 +8,14 @@
     />
     <el-button
       v-if="!matchesCurrentSite"
-      class="settings-manage-button"
+      link
+      class="settings-field-action"
       size="small"
       :disabled="disabled"
       @click="$emit('input', currentSite)"
     >
       <i class="fa-solid fa-globe" aria-hidden="true" />
-      <span>{{ $t('UseCurrentSite') }}</span>
+      <span class="settings-field-action__label">{{ $t('UseCurrentSite') }}</span>
     </el-button>
   </div>
 </template>

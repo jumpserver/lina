@@ -592,7 +592,7 @@ export default {
     min-height: 0;
 
     &.has-tab-navigation > .tab-page-content {
-      padding-top: 16px;
+      --page-scroll-padding-top: 16px;
     }
 
     &.has-tab-navigation > .tab-page-submenu {
@@ -651,13 +651,14 @@ export default {
   }
 
   .tab-page-content {
+    --page-scroll-padding-top: 10px;
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
     gap: var(--page-section-gap, 8px);
     min-height: 0;
     min-width: 0;
-    padding: 10px var(--page-inline-padding, 20px) 0;
+    padding: var(--page-scroll-padding-top) var(--page-inline-padding, 20px) 0;
     overflow: auto;
     scrollbar-gutter: auto;
     background-color: var(--page-content-background-color, #f3f3f4);

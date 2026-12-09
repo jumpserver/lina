@@ -57,6 +57,8 @@ export default {
 <style scoped>
 .settings-form-panel {
   box-sizing: border-box;
+  /* Follow the available tab or grid width as the sidebar folds. Only the fields are capped. */
+  width: 100%;
   min-width: 0;
   padding: 20px;
   border-radius: var(--page-alert-border-radius, 4px);

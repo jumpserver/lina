@@ -23,6 +23,54 @@ html.dark {
   --settings-field-label-weight: 600;
 }
 
+.settings-section-heading {
+  position: sticky;
+  // Sticky offsets start at the scroll container's content edge.
+  inset-block-start: calc(0px - var(--page-scroll-padding-top, 0px));
+  z-index: 10;
+  background-color: var(--el-bg-color, #fff);
+}
+
+.settings-section-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 6px 0;
+  border: 0;
+  border-radius: var(--list-corner-radius, 4px);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+
+  .el-icon {
+    flex: none;
+    font-size: 12px;
+  }
+
+  @media (hover: hover) {
+    &[aria-expanded='true']:not(:hover):not(:focus-visible) .el-icon {
+      opacity: 0;
+    }
+  }
+}
+
+.settings-section-toggle--marked {
+  &::before {
+    // WebKit omits a flex-basis-only marker when sizing an inline-flex button.
+    flex: none;
+    width: 3px;
+    height: 1em;
+    border-radius: 2px;
+    background: var(--el-color-primary);
+    content: '';
+  }
+}
+
 :where(.settings-card:not(.settings-form-card)) .el-form-item {
   &:has(
       .el-input__inner:focus,
@@ -78,7 +126,10 @@ html.dark {
 // Element Plus uses filled SVG paths, which do not inherit font weight.
 // Give gears the same stroke as icons paired with bold action text.
 .settings-manage-trigger .el-icon > svg,
-.settings-manage-button > span > .el-icon:not(.is-loading):has(+ span) > svg {
+:is(.settings-manage-button, .settings-field-action)
+  > span
+  > .el-icon:not(.is-loading):has(+ span)
+  > svg {
   stroke: currentColor;
   stroke-width: max(0%, calc((var(--settings-action-font-weight, 600) - 400) * 0.012%));
   stroke-linejoin: round;
@@ -201,18 +252,39 @@ html.dark {
     }
   }
 
-  .el-button.is-link:not(.is-disabled):not(.settings-password-input__clear):not(
-      .settings-reset-action
-    ):is(:hover, :active) {
+  // Keep the whole icon and label clickable, but underline only the label.
+  .el-button.settings-field-action.is-link {
+    height: 28px;
+    padding: 0;
+    border: 0;
+    text-decoration: none;
+
+    &:not(.is-disabled, .is-loading) {
+      .settings-field-action__label {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      &:hover {
+        color: var(--el-color-primary);
+      }
+    }
+  }
+
+  .el-button.is-link:not(.is-disabled):not(
+      .settings-password-input__clear,
+      .settings-field-action
+    ):not(.settings-reset-action):is(:hover, :active) {
     background-color: var(--settings-control-hover-background, var(--el-fill-color));
   }
 
   // A temporary background layer deepens each control's existing hover surface,
   // including semantic buttons, without changing its text/border or focus state.
   // Native :active removes the layer on release, even when the menu stays open.
-  .el-button:not(.is-disabled):not(.is-loading):not(.settings-password-input__clear):not(
-      .settings-reset-action.is-link
-    ):active,
+  .el-button:not(.is-disabled):not(.is-loading):not(
+      .settings-password-input__clear,
+      .settings-field-action
+    ):not(.settings-reset-action.is-link):active,
   .el-select__wrapper:not(.is-disabled):active {
     background-image: var(
       --settings-control-active-overlay,
