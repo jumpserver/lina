@@ -1,9 +1,13 @@
 <template>
   <el-button native-type="button" link class="settings-password-input__clear">
-    <el-icon aria-hidden="true"><Close /></el-icon>
+    <el-icon v-if="showIcon" aria-hidden="true"><Close /></el-icon>
     <span class="settings-password-input__clear-label">{{ $t('Clear') }}</span>
   </el-button>
 </template>
+
+<script setup>
+defineProps({ showIcon: { type: Boolean, default: true } })
+</script>
 
 <style scoped>
 .settings-password-input__clear.el-button {
@@ -31,7 +35,7 @@
   stroke-width: 32;
   stroke-linejoin: round;
 }
-.settings-password-input__clear.el-button .settings-password-input__clear-label {
+.settings-password-input__clear :deep(.el-icon) + .settings-password-input__clear-label {
   margin-inline-start: 2px;
 }
 .settings-password-input__clear.el-button:not(.is-disabled):hover

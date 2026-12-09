@@ -18,7 +18,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref, shallowRef } from 'vue'
+import { computed, h, onMounted, ref, shallowRef, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useProfileCards } from '../profileCards'
 import { ElMessage } from 'element-plus'
@@ -54,27 +54,31 @@ const defaults = computed(() => ({
   client_reauth_on_exit: preferences.value.client_reauth_on_exit_required
 }))
 const { card, revealLinkedCard } = useProfileCards(form, defaults)
+const lockPasswordActionsId = 'lock-password-actions-' + useId()
+const filePasswordActionsId = 'file-password-actions-' + useId()
 const fields = [
   card(['Web', 'Client'], 'SecurityLoginSessionLayout.Title', sessionFields, { restore }),
   card('LockPassword', 'PersonalSecurity.LockPassword', ['lock_password'], {
     column: 2,
     wideColumn: 1,
     description: 'PersonalSecurity.LockDetails',
-    descriptionSummary: 'PersonalSecurity.LockSummary'
+    descriptionSummary: 'PersonalSecurity.LockSummary',
+    headerExtra: () => h('span', { id: lockPasswordActionsId })
   }),
   card('FileEncryption', 'PersonalSecurity.FileEncryption', ['file_encryption'], {
-    description: 'PersonalSecurity.FileSummary'
+    description: 'PersonalSecurity.FileSummary',
+    headerExtra: () => h('span', { id: filePasswordActionsId })
   })
 ]
-const passwordAction = (passwordType) => ({
+const passwordAction = (passwordType, clearButtonTarget) => ({
   component: UserPasswordSettings,
   label: '',
   persist: false,
-  el: { passwordType }
+  el: { passwordType, clearButtonTarget }
 })
 const fieldsMeta = {
-  lock_password: passwordAction('lock'),
-  file_encryption: passwordAction('file')
+  lock_password: passwordAction('lock', '#' + lockPasswordActionsId),
+  file_encryption: passwordAction('file', '#' + filePasswordActionsId)
 }
 
 function timeField(name, label, details) {
