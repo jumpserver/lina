@@ -6,6 +6,7 @@
   >
     <SettingsForm
       v-bind="loaded"
+      layout="custom"
       :fields="fields"
       :fields-meta="fieldsMeta"
       :can-submit="$hasPerm('settings.change_auth')"

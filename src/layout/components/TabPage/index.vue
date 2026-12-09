@@ -593,6 +593,12 @@ export default {
 
     &.has-tab-navigation > .tab-page-content {
       --page-scroll-padding-top: 16px;
+
+      // Keep part of the 16px inset visible as the white form scrolls under the tabs.
+      &:has(:deep(.settings-form-panel:not(.settings-form-panel--plain))) {
+        --page-scroll-padding-top: 10px;
+        border-block-start: 6px solid var(--page-content-background-color, #f3f3f4);
+      }
     }
 
     &.has-tab-navigation > .tab-page-submenu {

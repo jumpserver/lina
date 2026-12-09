@@ -56,6 +56,7 @@
         <slot :name="name" v-bind="scope || {}" />
       </template>
     </DataForm>
+    <SettingsFormOutline v-if="standardLayout && formSections.size > 1" :sections="formSections" />
     <SettingsSaveBar
       v-if="!loading && showSaveBar"
       ref="saveBar"
@@ -69,15 +70,17 @@
 </template>
 
 <script>
+import { shallowReactive } from 'vue'
 import AutoDataForm from '@/components/Form/AutoDataForm'
 import DataForm from '@/components/Form/DataForm/index.vue'
 import SettingsFormRenderer from './SettingsFormRenderer.vue'
+import SettingsFormOutline from './SettingsFormOutline.vue'
 import SettingsSaveBar from './SettingsSaveBar.vue'
 import SettingsDivider from './SettingsDivider.vue'
 import inputModality from './inputModality'
 import './controlStyles.scss'
 import saveStrategy from './saveStrategy'
-import { SETTINGS_EDITOR_CONTEXT } from './context'
+import { SETTINGS_EDITOR_CONTEXT, SETTINGS_FORM_SECTIONS } from './context'
 
 // Opt-in settings presentation over the existing flat form and validation model.
 export default {
@@ -86,6 +89,7 @@ export default {
   mixins: [inputModality, saveStrategy],
   components: {
     SettingsSaveBar,
+    SettingsFormOutline,
     SettingsDivider,
     DataForm: {
       ...DataForm,
@@ -116,6 +120,7 @@ export default {
   },
   provide() {
     return {
+      [SETTINGS_FORM_SECTIONS]: this.standardLayout ? this.formSections : null,
       [SETTINGS_EDITOR_CONTEXT]: {
         saveFields: (values) => this.saveFields(values),
         refreshFields: (names, options) => this.refreshFields(names, options),
@@ -154,6 +159,7 @@ export default {
   },
   data() {
     return {
+      formSections: shallowReactive(new Set()),
       savedValues: null,
       unsavedGuardActive: false,
       unsavedGuardsInstalled: false,
@@ -704,7 +710,7 @@ export default {
   // Align standard inputs and full-row editors to the same right edge.
   .settings-row--bounded,
   .settings-row--wide .settings-certificate-input {
-    --settings-control-width: 560px;
+    --settings-control-width: var(--settings-standard-control-width, 560px);
     --settings-wide-control-width: var(--settings-control-width);
   }
 
@@ -885,14 +891,24 @@ export default {
 }
 
 .settings-data-form--standard {
-  --settings-control-width: 560px;
+  --settings-standard-control-width: var(--settings-control-width);
   --settings-field-content-min-width: 320px;
 
   :deep(.form-fields.el-form) {
     .settings-card--top-labels {
+      // The body already excludes its padding. The footer measures from the card edges.
+      > .settings-card__body,
+      > .settings-card__footer {
+        --settings-standard-field-indent: clamp(
+          0px,
+          (100% - 2 * var(--settings-footer-content-inset, 0px) - var(--settings-control-width)) / 2,
+          80px
+        );
+      }
+
       .el-form-item,
       .settings-auto-save-error {
-        margin-inline-start: max(0px, calc((100% - 560px) / 2));
+        margin-inline-start: var(--settings-standard-field-indent);
       }
 
       .settings-form-section__fields {
@@ -904,7 +920,7 @@ export default {
     }
 
     .el-form-item__content > .settings-input {
-      width: min(100%, 560px) !important;
+      width: min(100%, var(--settings-control-width)) !important;
     }
 
     .el-form-item__content > .settings-password-input {
@@ -916,8 +932,8 @@ export default {
       flex-wrap: nowrap;
 
       > .settings-input {
-        flex: 0 1 560px;
-        width: min(100%, 560px);
+        flex: 0 1 var(--settings-control-width);
+        width: min(100%, var(--settings-control-width));
         min-width: 0;
         max-width: 100%;
       }

@@ -1,12 +1,5 @@
 <template>
-  <component
-    :is="standardLayout && !hasFormPanel ? 'SettingsFormPanel' : 'div'"
-    v-bind="
-      standardLayout && !hasFormPanel
-        ? { alignment: 'start', constrainSurface: true, maxWidth: 1000, controlWidth: 560 }
-        : {}
-    "
-  >
+  <component :is="standardLayout && !hasFormPanel ? 'SettingsFormPanel' : 'div'">
     <SettingsDataForm
       v-if="!loading"
       v-bind="$attrs"

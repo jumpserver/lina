@@ -1,5 +1,5 @@
 <template>
-  <SettingsFormPanel alignment="start" constrain-surface :max-width="1000" :control-width="560">
+  <SettingsFormPanel>
     <GenericCreateUpdateForm
       v-bind="iConfig"
       class="settings-field-labels"

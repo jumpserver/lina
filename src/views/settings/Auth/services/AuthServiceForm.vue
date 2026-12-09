@@ -1,39 +1,37 @@
 <template>
   <AuthFormLoader v-slot="loaded" :url="form.url">
-    <SettingsFormPanel alignment="start" constrain-surface :max-width="1000" :control-width="560">
-      <SettingsForm
-        ref="settingsForm"
-        v-bind="loaded"
-        :fields="form.fields"
-        :fields-meta="form.fieldsMeta"
-        :can-submit="$hasPerm('settings.change_auth')"
-        :after-get-form-value="load"
-        :after-get-remote-meta="applyMeta"
-        :perform-submit="save"
-        :after-save="syncEnabled"
-        :numeric-fields="form.numericFields"
-        :unordered-fields="form.orgFields"
-        :encrypted-fields="form.secretFields"
-        :has-detail-in-msg="false"
-        save-mode="manual"
-        submit-visible-fields-only
-      >
-        <template v-if="form.testFields.length" #form-actions>
-          <ConnectionTest
-            :category="form.category"
-            :fields="form.testFields"
-            :secrets="form.secretFields"
-          />
-        </template>
-      </SettingsForm>
-    </SettingsFormPanel>
+    <SettingsForm
+      ref="settingsForm"
+      v-bind="loaded"
+      :fields="form.fields"
+      :fields-meta="form.fieldsMeta"
+      :can-submit="$hasPerm('settings.change_auth')"
+      :after-get-form-value="load"
+      :after-get-remote-meta="applyMeta"
+      :perform-submit="save"
+      :after-save="syncEnabled"
+      :numeric-fields="form.numericFields"
+      :unordered-fields="form.orgFields"
+      :encrypted-fields="form.secretFields"
+      :has-detail-in-msg="false"
+      save-mode="manual"
+      submit-visible-fields-only
+    >
+      <template v-if="form.testFields.length" #form-actions>
+        <ConnectionTest
+          :category="form.category"
+          :fields="form.testFields"
+          :secrets="form.secretFields"
+        />
+      </template>
+    </SettingsForm>
   </AuthFormLoader>
 </template>
 
 <script>
 import AuthFormLoader from '../components/AuthFormLoader.vue'
 import { useId } from 'vue'
-import { SettingsForm, SettingsFormPanel } from '@/components/Settings'
+import { SettingsForm } from '@/components/Settings'
 import ConnectionTest from './ConnectionTest.vue'
 import { createServiceForm } from './forms'
 import { applyRemoteMeta } from './fields'
@@ -41,7 +39,7 @@ import { readDraft, toPayload } from './values'
 
 export default {
   name: 'AuthServiceForm',
-  components: { AuthFormLoader, SettingsForm, SettingsFormPanel, ConnectionTest },
+  components: { AuthFormLoader, SettingsForm, ConnectionTest },
   props: { service: { type: Object, required: true } },
   emits: ['disabled'],
   setup() {

@@ -1,25 +1,23 @@
 <template>
-  <SettingsFormPanel alignment="start" constrain-surface :max-width="1000">
-    <SettingsForm
-      url="/api/v1/settings/setting/?category=basic"
-      save-mode="manual"
-      :fields="fields"
-      :fields-meta="fieldsMeta"
-      :can-submit="$hasPerm('settings.change_basic')"
-      :after-save="updateHelpLinks"
-    />
-  </SettingsFormPanel>
+  <SettingsForm
+    url="/api/v1/settings/setting/?category=basic"
+    save-mode="manual"
+    :fields="fields"
+    :fields-meta="fieldsMeta"
+    :can-submit="$hasPerm('settings.change_basic')"
+    :after-save="updateHelpLinks"
+  />
 </template>
 
 <script>
-import { SettingsForm, SettingsFormPanel, SettingsInput } from '@/components/Settings'
+import { SettingsForm, SettingsInput } from '@/components/Settings'
 import SiteUrlInput from './SiteUrlInput.vue'
 
 const helpLinks = ['HELP_DOCUMENT_URL', 'HELP_SUPPORT_URL']
 
 export default {
   name: 'Basic',
-  components: { SettingsForm, SettingsFormPanel },
+  components: { SettingsForm },
   data() {
     const formSections = [
       { id: 'site', title: 'SiteInfo', fields: ['SITE_URL'] },

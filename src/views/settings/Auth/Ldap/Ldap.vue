@@ -1,26 +1,24 @@
 <template>
   <AuthFormLoader v-slot="loaded" :url="settingsUrl">
-    <SettingsFormPanel alignment="start" constrain-surface :max-width="1000" :control-width="560">
-      <SettingsForm
-        ref="settingsForm"
-        v-bind="loaded"
-        :fields="fields"
-        :fields-meta="fieldsMeta"
-        :can-submit="$hasPerm('settings.change_auth')"
-        :after-get-form-value="loadSettings"
-        :perform-submit="save"
-        :after-save="syncEnabled"
-        :numeric-fields="numericFields"
-        :encrypted-fields="secretFields"
-        :has-detail-in-msg="false"
-        save-mode="manual"
-        submit-visible-fields-only
-      >
-        <template #form-actions>
-          <LdapActions :config="config" :password-configured="passwordConfigured" />
-        </template>
-      </SettingsForm>
-    </SettingsFormPanel>
+    <SettingsForm
+      ref="settingsForm"
+      v-bind="loaded"
+      :fields="fields"
+      :fields-meta="fieldsMeta"
+      :can-submit="$hasPerm('settings.change_auth')"
+      :after-get-form-value="loadSettings"
+      :perform-submit="save"
+      :after-save="syncEnabled"
+      :numeric-fields="numericFields"
+      :encrypted-fields="secretFields"
+      :has-detail-in-msg="false"
+      save-mode="manual"
+      submit-visible-fields-only
+    >
+      <template #form-actions>
+        <LdapActions :config="config" :password-configured="passwordConfigured" />
+      </template>
+    </SettingsForm>
   </AuthFormLoader>
 </template>
 
@@ -32,7 +30,6 @@ import {
   createSettingsNumberField,
   SettingsCertificateInput,
   SettingsForm,
-  SettingsFormPanel,
   SettingsInput,
   SettingsPasswordInput,
   SettingsRadioGroup
@@ -45,7 +42,7 @@ import { createLdapConfig, transportForUri, uriForTransport } from './config'
 
 export default {
   name: 'Ldap',
-  components: { AuthFormLoader, SettingsForm, SettingsFormPanel, LdapActions },
+  components: { AuthFormLoader, SettingsForm, LdapActions },
   props: {
     category: {
       type: String,

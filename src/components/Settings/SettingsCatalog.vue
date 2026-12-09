@@ -589,7 +589,7 @@ export default {
   align-self: start;
   // Keep the title baseline and 16px gap to the cards with the larger hit area.
   margin-block: -6px -10px;
-  background-color: var(--page-content-background-color, #f3f3f4);
+  --settings-section-background: var(--page-content-background-color, #f3f3f4);
 
   h4 {
     width: 100%;

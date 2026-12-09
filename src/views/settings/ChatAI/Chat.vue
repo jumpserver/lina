@@ -1,34 +1,28 @@
 <template>
   <SettingsLoadState v-if="!initial" :failed="failed" @retry="load" />
-  <SettingsFormPanel
+  <SettingsForm
     v-else
     class="chat-ai-settings"
-    alignment="start"
-    constrain-surface
-    :max-width="1000"
+    ref="settingsForm"
+    :url="CHAT_SETTINGS_URL"
+    :initial="initial"
+    :need-get-object-detail="false"
+    :remote-fields-meta="{}"
+    :fields="fields"
+    :fields-meta="fieldsMeta"
+    :can-submit="$hasPerm('settings.change_chatai')"
+    :encrypted-fields="['CHAT_AI_API_KEY']"
+    :has-detail-in-msg="false"
+    :perform-submit="save"
+    :after-save="syncPublicSettings"
+    update-success-msg="ChatAISettingsSaved"
+    save-mode="manual"
+    submit-visible-fields-only
   >
-    <SettingsForm
-      ref="settingsForm"
-      :url="CHAT_SETTINGS_URL"
-      :initial="initial"
-      :need-get-object-detail="false"
-      :remote-fields-meta="{}"
-      :fields="fields"
-      :fields-meta="fieldsMeta"
-      :can-submit="$hasPerm('settings.change_chatai')"
-      :encrypted-fields="['CHAT_AI_API_KEY']"
-      :has-detail-in-msg="false"
-      :perform-submit="save"
-      :after-save="syncPublicSettings"
-      update-success-msg="ChatAISettingsSaved"
-      save-mode="manual"
-      submit-visible-fields-only
-    >
-      <template #form-actions>
-        <ChatTest />
-      </template>
-    </SettingsForm>
-  </SettingsFormPanel>
+    <template #form-actions>
+      <ChatTest />
+    </template>
+  </SettingsForm>
 </template>
 
 <script setup>
@@ -39,7 +33,6 @@ import { useStore } from 'vuex'
 import { CHAT_SETTINGS_URL, getChatAISettings, saveChatAISettings } from '@/api/chatAiSettings'
 import {
   SettingsForm,
-  SettingsFormPanel,
   SettingsInput,
   SettingsPasswordInput,
   SettingsRadioGroup
