@@ -899,11 +899,20 @@ export default {
       // The body already excludes its padding. The footer measures from the card edges.
       > .settings-card__body,
       > .settings-card__footer {
-        --settings-standard-field-indent: clamp(
+        --settings-standard-field-indent: max(
           0px,
-          (100% - 2 * var(--settings-footer-content-inset, 0px) - var(--settings-control-width)) / 2,
-          80px
+          (100% - 2 * var(--settings-footer-content-inset, 0px) - var(--settings-control-width)) / 2
         );
+      }
+
+      // Center the heading around the same input column, with up to 80px
+      // on either side. Inline field actions can use the space beyond it.
+      .settings-form-section__intro {
+        margin-inline: max(0px, calc(var(--settings-standard-field-indent) - 80px));
+      }
+
+      .el-form-item__content > .help-block {
+        max-inline-size: min(100%, var(--settings-control-width));
       }
 
       .el-form-item,
@@ -928,15 +937,9 @@ export default {
       max-width: 100%;
     }
 
-    .settings-password-input .settings-password-input__editor {
-      flex-wrap: nowrap;
-
-      > .settings-input {
-        flex: 0 1 var(--settings-control-width);
-        width: min(100%, var(--settings-control-width));
-        min-width: 0;
-        max-width: 100%;
-      }
+    .settings-password-input__editor > .settings-input {
+      flex: none;
+      width: min(100%, var(--settings-control-width));
     }
   }
 }
