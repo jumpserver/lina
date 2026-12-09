@@ -5397,5 +5397,6 @@
   "AccountOperationsReportMenu": "Учётные записи",
   "ColorMode": "Светлый/тёмный режим",
   "ColorModeLight": "Светлый режим",
-  "ColorModeDark": "Тёмный режим"
+  "ColorModeDark": "Тёмный режим",
+  "AuditReportOverviewMenu": "Обзор отчётов"
 }

@@ -5400,5 +5400,6 @@
   "AccountOperationsReportMenu": "계정 운영",
   "ColorMode": "라이트/다크 모드",
   "ColorModeLight": "라이트 모드",
-  "ColorModeDark": "다크 모드"
+  "ColorModeDark": "다크 모드",
+  "AuditReportOverviewMenu": "보고서 개요"
 }

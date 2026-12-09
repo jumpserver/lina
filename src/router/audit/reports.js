@@ -2,8 +2,7 @@ import i18n from '@/i18n/i18n'
 import users from '../reports/users'
 import assets from '../reports/assets'
 import accounts from '../reports/accounts'
-import { hasPermission } from '@/utils/jms/permission'
-import { anyAuditReportPermission, reportPermissions } from '@/views/reports/center/permissions'
+import { anyAuditReportPermission } from '@/views/reports/center/permissions'
 
 const reportMeta = (title) => ({
   title,
@@ -13,30 +12,7 @@ const reportMeta = (title) => ({
 
 const legacyGroups = { users, assets, accounts }
 
-const reports = [
-  ['audit', i18n.t('ComprehensiveAuditReport'), i18n.t('ComprehensiveAuditReportMenu'), 'file'],
-  [
-    'activity',
-    i18n.t('OperationsActivityReport'),
-    i18n.t('OperationsActivityReportMenu'),
-    'session'
-  ],
-  ['security', i18n.t('SecurityEventReport'), i18n.t('SecurityEventReportMenu'), 'audit'],
-  ['inventory', i18n.t('AssetAccountOverview'), i18n.t('AssetAccountOverviewMenu'), 'assets'],
-  ['account', i18n.t('AccountOperationsReport'), i18n.t('AccountOperationsReportMenu'), 'accounts']
-].map(([theme, title, menuTitle, icon]) => ({
-  path: theme,
-  name: `AuditReport-${theme}`,
-  component: () => import('@/views/reports/center/index.vue'),
-  props: { selectedTheme: theme },
-  meta: { ...reportMeta(title), menuTitle, permissions: reportPermissions(theme), icon }
-}))
-
-function reportPath(theme) {
-  const available = reports.filter((route) => hasPermission(route.meta.permissions))
-  const report = available.find((route) => route.path === theme) || available[0]
-  return '/audit/reports/' + (report?.path || 'scheduled')
-}
+const center = '/audit/reports/center'
 
 // Keep saved legacy templates and bookmarks usable, inside the audit console.
 const legacy = (group, routes) =>
@@ -44,11 +20,38 @@ const legacy = (group, routes) =>
     ...route,
     path: `legacy/${group}/${route.path}`,
     hidden: true,
-    meta: { ...route.meta, activeMenu: '/audit/reports/audit' }
+    meta: { ...route.meta, activeMenu: center }
   }))
 
 export default [
-  ...reports,
+  {
+    path: 'center',
+    name: 'AuditReportCenter',
+    component: () => import('@/views/reports/center/index.vue'),
+    props: ({ query }) => ({
+      requestedTheme: typeof query.theme === 'string' ? query.theme : '',
+      requestedSection: typeof query.section === 'string' ? query.section : ''
+    }),
+    meta: {
+      ...reportMeta(i18n.t('AuditReportCenter')),
+      menuTitle: i18n.t('AuditReportOverviewMenu'),
+      icon: 'file',
+      cacheIgnoreQueryKeys: ['theme', 'section']
+    }
+  },
+  ...[
+    ['audit', i18n.t('ComprehensiveAuditReport')],
+    ['activity', i18n.t('OperationsActivityReport')],
+    ['security', i18n.t('SecurityEventReport')],
+    ['inventory', i18n.t('AssetAccountOverview')],
+    ['account', i18n.t('AccountOperationsReport')]
+  ].map(([theme, title]) => ({
+    path: theme,
+    name: `AuditReport-${theme}`,
+    hidden: true,
+    redirect: (to) => ({ path: center, query: { ...to.query, theme } }),
+    meta: { title, permissions: [] }
+  })),
   {
     path: 'scheduled',
     name: 'AuditReportScheduledDelivery',
@@ -60,9 +63,9 @@ export default [
     name: 'AuditReportOverview',
     hidden: true,
     redirect: (to) => {
-      const { tab, theme, ...query } = to.query
+      const { tab, ...query } = to.query
       return {
-        path: tab === 'ScheduledDelivery' ? '/audit/reports/scheduled' : reportPath(theme),
+        path: tab === 'ScheduledDelivery' ? '/audit/reports/scheduled' : center,
         query
       }
     },
@@ -79,10 +82,7 @@ export default [
     name: 'AuditReportEditor',
     component: () => import('@/views/reports/center/Editor.vue'),
     hidden: true,
-    beforeEnter(to) {
-      to.meta.activeMenu = reportPath(to.query.theme)
-    },
-    meta: reportMeta(i18n.t('AuditReportConfigure'))
+    meta: { ...reportMeta(i18n.t('AuditReportConfigure')), activeMenu: center }
   },
   ...legacy('users', users),
   ...legacy('assets', assets),
@@ -99,7 +99,7 @@ export default [
         'rbac.view_audit',
         legacyGroups[group].flatMap((route) => route.meta.permissions).join(' | ')
       ],
-      activeMenu: '/audit/reports/audit'
+      activeMenu: center
     }
   })),
   ...['users', 'assets', 'accounts'].map((group) => ({

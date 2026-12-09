@@ -1659,6 +1659,16 @@ sources:
     vi: 1f77e204cb9d72
   AuditReportOverviewHelp:
     pt_br: 2e25fc18a5f41
+  AuditReportOverviewMenu:
+    es: 19d5d45582032d
+    fr: 19d5d45582032d
+    ja: 19d5d45582032d
+    ko: 19d5d45582032d
+    pt_br: 19d5d45582032d
+    ru: 19d5d45582032d
+    vi: 19d5d45582032d
+    zh: 19d5d45582032d
+    zh_hant: 19d5d45582032d
   AuditReportReviewThenGenerate:
     pt_br: 5e1f4e92ac446
   Audits:
