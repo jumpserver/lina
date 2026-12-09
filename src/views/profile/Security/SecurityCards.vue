@@ -66,7 +66,8 @@ const fields = [
     headerExtra: () => h('span', { id: lockPasswordActionsId })
   }),
   card('FileEncryption', 'PersonalSecurity.FileEncryption', ['file_encryption'], {
-    description: 'PersonalSecurity.FileSummary',
+    descriptionSummary: 'PersonalSecurity.FileSummary',
+    description: 'PersonalSecurity.FileDetails',
     headerExtra: () => h('span', { id: filePasswordActionsId })
   })
 ]

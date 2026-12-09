@@ -80,6 +80,7 @@ export function createTerminalFields(t, meta, { system = false } = {}) {
       type: 'checkbox-group',
       component: SettingsCheckboxGroup,
       label: text('ClientOptions'),
+      helpText: '',
       attrs: { class: 'settings-row--wide' },
       el: {
         description: text('ClientOptionsHelp'),

@@ -4098,6 +4098,7 @@
     "LockSummary": "Unlock the client, console, and web terminal with the same screen lock password.",
     "LockDetails": "You may need to verify your identity when setting, changing, or clearing this password. Changing it keeps you signed in and applies to sessions that are already locked.",
     "FileSummary": "Protect exported files and email attachments, including account backups and password change reports.",
+    "FileDetails": "Without a password, exporting asset accounts downloads a text file asking you to set one. You’ll still receive emails about account backups and password changes, but the result files won’t be attached.",
     "SetPassword": "Set password",
     "ChangePassword": "Change password",
     "ClearFilePassword": "Clear file encryption password",

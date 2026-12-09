@@ -87,7 +87,6 @@ const address = (key) => ({
   component: SettingsInput,
   attrs: { class: 'settings-row--bounded' },
   label: t(key),
-  labelIcon: 'Link',
   required: (form) => form.CHAT_AI_ENABLED,
   el: {
     type: 'url',

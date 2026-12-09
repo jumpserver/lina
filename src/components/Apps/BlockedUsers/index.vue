@@ -28,6 +28,7 @@
       :pending-ids="pendingIds"
       :error="requestError"
       :action-label="$t('Unblock')"
+      action-icon="lock-open"
       :batch-action-label="$t('SecurityLoginLimitLayout.BatchUnlock')"
       @refresh="refreshLockedUsers()"
       @action="unlockUsers($event.ids)"

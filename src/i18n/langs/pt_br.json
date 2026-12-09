@@ -3154,6 +3154,7 @@
     "LockSummary": "Use a mesma senha para desbloquear o cliente, o console e o terminal web.",
     "LockDetails": "Pode ser necessário confirmar sua identidade ao definir, alterar ou remover essa senha. A alteração mantém sua sessão ativa e a nova senha também se aplica às sessões já bloqueadas.",
     "FileSummary": "Proteja os arquivos exportados e os anexos de e-mail, como backups de contas e relatórios de alteração de senhas.",
+    "FileDetails": "Se você não definir uma senha, a exportação de contas de ativos baixará um arquivo de texto pedindo que você defina uma. Você continuará recebendo os e-mails sobre backups de contas e alterações de senha, mas sem os arquivos de resultados em anexo.",
     "SetPassword": "Definir senha",
     "ChangePassword": "Alterar senha",
     "ClearFilePassword": "Remover senha de criptografia de arquivos",

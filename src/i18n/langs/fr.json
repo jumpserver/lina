@@ -3325,6 +3325,7 @@
     "LockSummary": "Utilisez le même mot de passe pour déverrouiller le client, la console et le terminal web.",
     "LockDetails": "Une vérification d’identité peut être nécessaire pour définir, modifier ou supprimer ce mot de passe. Sa modification ne vous déconnecte pas. Le nouveau mot de passe s’applique aussi aux sessions déjà verrouillées.",
     "FileSummary": "Protégez les fichiers exportés et les pièces jointes aux e-mails, notamment les sauvegardes de comptes et les rapports de changement de mot de passe.",
+    "FileDetails": "Si aucun mot de passe n’est défini, l’export des comptes d’actifs produit un fichier texte vous invitant à en définir un. Vous recevrez toujours les e-mails relatifs aux sauvegardes de comptes et aux changements de mot de passe, mais sans les fichiers de résultats en pièce jointe.",
     "SetPassword": "Définir un mot de passe",
     "ChangePassword": "Modifier le mot de passe",
     "ClearFilePassword": "Supprimer le mot de passe de chiffrement des fichiers",

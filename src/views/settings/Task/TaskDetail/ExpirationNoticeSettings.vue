@@ -55,13 +55,17 @@ export default {
       return {
         [this.noticeFields.first]: {
           label: this.$t('FirstNotice'),
-          helpTip: this.$t('FirstNoticeHelpText'),
+          helpText: this.$t('FirstNoticeHelpText'),
+          helpTextAsTip: false,
+          helpTextAsPlaceholder: false,
           el: { inputmode: 'numeric' },
           rules: [{ validator: this.validateFirstNotice, trigger: ['blur', 'change'] }]
         },
         [this.noticeFields.daily]: {
           label: this.$t('DailyNotice'),
-          helpTip: this.$t('DailyNoticeHelpText'),
+          helpText: this.$t('DailyNoticeHelpText'),
+          helpTextAsTip: false,
+          helpTextAsPlaceholder: false,
           el: { inputmode: 'numeric' },
           on: { input: this.validateNoticeRelation },
           rules: [{ validator: this.validateDailyNotice, trigger: ['blur', 'change'] }]

@@ -307,6 +307,10 @@ export default {
   color: var(--color-text-secondary);
 }
 
+.subscription-group {
+  --subscription-title-inset: 10px;
+}
+
 .subscription-table {
   --subscription-cell-padding: 12px;
   --subscription-control-height: 30px;
@@ -329,7 +333,7 @@ export default {
   }
 
   tr > :first-child {
-    padding-inline-start: 24px;
+    padding-inline-start: var(--subscription-title-inset);
   }
 
   .subscription-rule__count {
@@ -379,7 +383,14 @@ export default {
 }
 
 .subscription-group__toggle {
+  position: relative;
   gap: 7px;
+  padding-inline-start: var(--subscription-title-inset);
+
+  &::before {
+    position: absolute;
+    inset-inline-start: 0;
+  }
 }
 
 @media (hover: hover) {
@@ -396,12 +407,6 @@ export default {
 
 .subscription-rule__event-name {
   cursor: default;
-  text-decoration: underline dotted var(--el-text-color-placeholder);
-  text-underline-offset: 3px;
-
-  &:is(:hover, :focus-visible) {
-    text-decoration-color: currentColor;
-  }
 }
 
 .subscription-rule__count-link {
@@ -437,10 +442,6 @@ export default {
 @media (max-width: 600px) {
   .subscription-page :deep(.el-card__body) {
     padding: 12px;
-  }
-
-  .subscription-table tr > :first-child {
-    padding-inline-start: var(--subscription-cell-padding);
   }
 
   .subscription-table {

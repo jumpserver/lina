@@ -131,7 +131,6 @@ function download() {
   display: grid;
   gap: 16px;
   min-width: 0;
-  align-items: start;
   color: var(--color-text-primary);
   font-size: 13px;
   line-height: 1.65;

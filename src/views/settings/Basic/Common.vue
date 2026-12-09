@@ -39,6 +39,9 @@ export default {
     fieldsMeta.SITE_URL.component = SiteUrlInput
     fieldsMeta.SITE_URL.required = true
     fieldsMeta.SITE_URL.helpDetails = this.$t('SiteURLTip')
+    for (const name of helpLinks) {
+      fieldsMeta[name].labelIcon = 'Link'
+    }
     return {
       fields: [
         [

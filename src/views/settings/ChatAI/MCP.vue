@@ -51,7 +51,6 @@ export default {
         MCP_PUBLIC_URL: {
           ...field('MCPPublicURL', 'MCPPublicURLHelp', 'MCPSettings.URLDetails'),
           component: SettingsInput,
-          labelIcon: 'Link',
           required: (form) => !!form.MCP_ENABLED,
           el: {
             type: 'url',

@@ -56,7 +56,10 @@
         <slot :name="name" v-bind="scope || {}" />
       </template>
     </DataForm>
-    <SettingsFormOutline v-if="standardLayout && formSections.size > 1" :sections="formSections" />
+    <SettingsFormOutline
+      v-if="standardLayout && showOutline && formSections.size > 1"
+      :sections="formSections"
+    />
     <SettingsSaveBar
       v-if="!loading && showSaveBar"
       ref="saveBar"
@@ -99,6 +102,7 @@ export default {
   },
   props: {
     standardLayout: Boolean,
+    showOutline: { type: Boolean, default: true },
     mutedControls: { type: Boolean, default: true },
     columnCount: { type: Number, validator: (value) => [1, 2, 3, 4].includes(value) },
     wideCardRows: Boolean,
@@ -372,11 +376,17 @@ export default {
     },
     generateColumns() {
       AutoDataForm.methods.generateColumns.call(this)
-      // An explicit empty explanation suppresses backend help for custom widgets
-      // that render their own explanation. Other forms keep their existing behavior.
+      // Settings fields show help below the control. Custom widgets can supply
+      // an empty helpText when they already render their own instructions.
       for (const field of this.totalFields) {
         const meta = this.fieldsMeta[field.id]
-        if (meta && Object.hasOwn(meta, 'helpText')) field.helpText = meta.helpText
+        const remoteHelp = this.remoteMeta[field.id]?.help_text
+        field.helpText =
+          meta?.helpText ??
+          field.helpText ??
+          field.helpTip ??
+          (typeof remoteHelp === 'string' ? remoteHelp.replace(/^\*/, '') : '')
+        delete field.helpTip
       }
     },
     preventLabelActivation(event) {
@@ -912,7 +922,9 @@ export default {
       }
 
       .el-form-item__content > .help-block {
-        max-inline-size: min(100%, var(--settings-control-width));
+        // Reserve the whole row for help, but wrap its text at the input's right edge.
+        box-sizing: border-box;
+        padding-inline-end: max(0px, calc(100% - var(--settings-control-width)));
       }
 
       .el-form-item,

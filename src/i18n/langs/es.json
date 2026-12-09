@@ -4055,6 +4055,7 @@
     "LockSummary": "Use la misma contraseña para desbloquear el cliente, la consola y el terminal web.",
     "LockDetails": "Es posible que deba verificar su identidad al establecer, cambiar o eliminar esta contraseña. Al cambiarla, la sesión seguirá abierta y deberá usar la nueva contraseña incluso en las sesiones ya bloqueadas.",
     "FileSummary": "Proteja los archivos exportados y los adjuntos de correo, como las copias de seguridad de cuentas y los informes de cambio de contraseñas.",
+    "FileDetails": "Si no establece una contraseña, al exportar cuentas de activos se descargará un archivo de texto que le pedirá que establezca una. Seguirá recibiendo los correos sobre las copias de seguridad de cuentas y los cambios de contraseña, pero sin los archivos de resultados adjuntos.",
     "SetPassword": "Establecer contraseña",
     "ChangePassword": "Cambiar contraseña",
     "ClearFilePassword": "Eliminar la contraseña de cifrado de archivos",

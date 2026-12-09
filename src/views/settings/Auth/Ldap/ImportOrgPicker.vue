@@ -53,6 +53,7 @@
       :show-refresh="false"
       :max-visible-rows="6"
       :action-label="$t('Remove')"
+      action-icon="trash-can"
       action-tone="danger"
       @action="remove"
     />
@@ -194,12 +195,6 @@ export default {
   .settings-list__table .settings-list__action {
     min-width: 88px;
     text-align: center;
-
-    .el-button {
-      height: 26px;
-      min-height: 26px;
-      font-weight: 400;
-    }
   }
 }
 </style>

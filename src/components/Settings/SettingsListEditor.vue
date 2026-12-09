@@ -32,6 +32,7 @@
       :pending-ids="pendingIds"
       :error="requestError"
       :action-label="$t('Remove')"
+      action-icon="trash-can"
       :batch-action-label="$t('SettingsForm.BatchRemove')"
       :batch-action-type="batchActionType"
       action-tone="danger"
