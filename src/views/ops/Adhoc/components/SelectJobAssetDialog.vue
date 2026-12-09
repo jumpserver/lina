@@ -35,7 +35,9 @@
                 <img
                   v-if="group.assets.length"
                   :src="getPlatformLogo(group.assets[0])"
+                  alt=""
                   class="platform-icon"
+                  @error="fallbackPlatformIcon"
                 />
                 {{ group.platformName }} ({{ group.assets.length }})
               </span>
@@ -77,7 +79,7 @@
 <script>
 import UserAssetSelectDialog from '@/components/Apps/GrantedAssets/UserAssetSelectDialog.vue'
 import IBox from '@/components/Common/IBox/index.vue'
-import { loadPlatformIcon } from '@/utils/jms/index'
+import { fallbackPlatformIcon, loadPlatformIcon } from '@/utils/jms/index'
 
 export default {
   componentName: 'SelectJobAssetDialog',
@@ -128,6 +130,7 @@ export default {
     }
   },
   methods: {
+    fallbackPlatformIcon,
     handleClick() {
       this.dialogVisible = true
     },

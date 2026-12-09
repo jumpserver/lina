@@ -29,7 +29,11 @@
 <script>
 import AssetTreeTable from '@/components/Apps/AssetTreeTable'
 import Icon from '@/components/Widgets/Icon'
-import { AccountInfoFormatter, DetailFormatter } from '@/components/Table/TableFormatters'
+import {
+  AccountInfoFormatter,
+  DetailFormatter,
+  PlatformFormatter
+} from '@/components/Table/TableFormatters'
 import { connectivityMeta } from '@/components/Apps/AccountListTable/const'
 import {
   AUTHORIZATION_TREE_NAME,
@@ -228,6 +232,9 @@ export default {
         columnsMeta: {
           name: {
             ...this.name
+          },
+          platform: {
+            formatter: PlatformFormatter
           },
           labels: {
             formatterArgs: {

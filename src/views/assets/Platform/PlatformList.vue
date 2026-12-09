@@ -22,6 +22,7 @@ import { TabPage } from '@/layout/components'
 import { ChoicesFormatter, ProtocolsFormatter } from '@/components/Table/TableFormatters'
 import GenericListTable from '@/components/Table/DrawerListTable/index.vue'
 import AmountFormatter from '@/components/Table/TableFormatters/AmountFormatter.vue'
+import { fallbackPlatformIcon } from '@/utils/jms/index'
 import { getVisiblePlatformProtocols, withClickHouseEndpoints } from '../assetProtocols'
 
 export default {
@@ -57,7 +58,8 @@ export default {
         columnsMeta: {
           name: {
             formatterArgs: {
-              getIcon: ({ row }) => row.icon_url
+              getIcon: ({ row }) => row.icon_url,
+              onIconError: fallbackPlatformIcon
             }
           },
           assets_amount: {
