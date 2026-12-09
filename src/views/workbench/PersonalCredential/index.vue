@@ -5,10 +5,20 @@
     :resource="$t('PersonalCredential')"
     :table-config="tableConfig"
   />
+  <ViewSecret
+    v-if="viewingCredential"
+    :key="viewingCredential.id"
+    :account="viewingCredential"
+    :url="secretUrl"
+    :show-password-record="false"
+    type="personal"
+    @update:visible="viewingCredential = null"
+  />
 </template>
 
 <script>
 import { connectivityMeta } from '@/components/Apps/AccountListTable/const'
+import ViewSecret from '@/components/Apps/AccountListTable/ViewSecret.vue'
 import { ChoicesFormatter, DateFormatter } from '@/components/Table/TableFormatters'
 import { GenericListPage } from '@/layout/components'
 import { addBasePath } from '@/utils/common/index'
@@ -19,12 +29,14 @@ const personalCredentialUrl = '/api/v1/accounts/personal-asset-credentials/'
 export default {
   name: 'PersonalCredentialList',
   components: {
-    GenericListPage
+    GenericListPage,
+    ViewSecret
   },
   data() {
     return {
       createDrawer: () => import('./CreateUpdate.vue'),
       testingCredentialIds: {},
+      viewingCredential: null,
       tableConfig: {
         url: personalCredentialUrl,
         hasSelection: true,
@@ -114,6 +126,19 @@ export default {
               },
               extraActions: [
                 {
+                  name: 'view',
+                  title: this.$t('ViewSecret'),
+                  icon: 'fa-eye',
+                  type: 'primary',
+                  order: 1,
+                  can: ({ row }) =>
+                    row.has_secret &&
+                    !this.$store.getters.publicSettings.SECURITY_DISABLE_VIEW_SECRET,
+                  callback: ({ row }) => {
+                    this.viewingCredential = { ...row, name: row.asset?.name || row.username }
+                  }
+                },
+                {
                   name: 'test',
                   title: this.$t('TestConnection'),
                   icon: 'fa-solid fa-plug',
@@ -147,8 +172,16 @@ export default {
     }
   },
   computed: {
+    secretUrl() {
+      return `${personalCredentialUrl}${this.viewingCredential.id}/secret/`
+    },
     currentOrgId() {
       return this.$store.getters.currentOrg?.id || ''
+    }
+  },
+  watch: {
+    currentOrgId() {
+      this.viewingCredential = null
     }
   },
   methods: {
