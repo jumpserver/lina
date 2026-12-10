@@ -53,11 +53,8 @@ export default {
             formatter: DetailFormatter,
             formatterArgs: {
               drawer: false,
-              can: ({ row }) => !!row.creator_name && 'creator_id' in row,
-              getTitle: ({ row }) =>
-                row.creator_username
-                  ? `${row.creator_name}(${row.creator_username})`
-                  : row.creator_name || '-',
+              can: ({ row }) => 'creator_id' in row,
+              getTitle: ({ row }) => row.creator_name || this.$t('Unknown'),
               getRoute: ({ row }) => ({ name: 'UserDetail', params: { id: row.creator_id } }),
               onClick: (payload) => {
                 if (payload.row.creator_id) {
