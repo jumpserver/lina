@@ -123,7 +123,7 @@ export default {
   methods: {
     async getDefaultAssets() {
       const assetId = this.$route.query.asset_id
-      if (assetId && !this.form.name) {
+      if (assetId && !this.account?.name && !this.form.assets?.length) {
         this.form.assets = [assetId]
       }
     },
@@ -139,11 +139,9 @@ export default {
     },
     setSecretTypeOptions() {
       const choices = getSecretTypeOptions(this)
-      const secretTypes = []
-      this.iPlatform.protocols?.forEach((p) => {
-        secretTypes.push(...p['secret_types'])
-        if (p.name === 'svnc') secretTypes.push('ssh_key')
-      })
+      const secretTypes = this.iPlatform.protocols?.flatMap((p) => p.secret_types || []) || []
+      // SVNC advertises desktop passwords. The same asset also stores its SSH tunnel key.
+      if (this.iPlatform.protocols?.some((p) => p.name === 'svnc')) secretTypes.push('ssh_key')
       if (!this.form?.secret_type) {
         this.form.secret_type = secretTypes[0]
       }
