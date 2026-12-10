@@ -13727,6 +13727,16 @@ sources:
     pt_br: f58ffbbb82166
     ru: f58ffbbb82166
     vi: f58ffbbb82166
+  UserDeletedMsg:
+    es: 1a992fd795179a
+    fr: 1a992fd795179a
+    ja: 1a992fd795179a
+    ko: 1a992fd795179a
+    pt_br: 1a992fd795179a
+    ru: 1a992fd795179a
+    vi: 1a992fd795179a
+    zh: 1a992fd795179a
+    zh_hant: 1a992fd795179a
   ValidityPeriod:
     pt_br: a14c8af28aef9
     vi: a14c8af28aef9

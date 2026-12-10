@@ -5400,5 +5400,6 @@
   "ColorModeLight": "明亮模式",
   "ColorModeDark": "暗黑模式",
   "AuditReportOverviewMenu": "报告总览",
-  "AutomationReportRecipients": "报告通知人"
+  "AutomationReportRecipients": "报告通知人",
+  "UserDeletedMsg": "用户已删除"
 }

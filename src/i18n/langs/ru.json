@@ -5399,5 +5399,6 @@
   "ColorModeLight": "Светлый режим",
   "ColorModeDark": "Тёмный режим",
   "AuditReportOverviewMenu": "Обзор отчётов",
-  "AutomationReportRecipients": "Получатели отчёта"
+  "AutomationReportRecipients": "Получатели отчёта",
+  "UserDeletedMsg": "Пользователь удалён."
 }

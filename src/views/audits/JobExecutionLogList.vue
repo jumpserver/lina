@@ -60,7 +60,7 @@ export default {
                 if (payload.row.creator_id) {
                   this.$refs.ListPage.onDetail(payload)
                 } else {
-                  this.$message.error(this.$t('UserNotFoundOrDeletedMsg'))
+                  this.$message.error(this.$t('UserDeletedMsg'))
                 }
               }
             }

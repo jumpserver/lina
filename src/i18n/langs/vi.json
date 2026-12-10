@@ -5402,5 +5402,6 @@
   "ColorModeLight": "Chế độ sáng",
   "ColorModeDark": "Chế độ tối",
   "AuditReportOverviewMenu": "Tổng quan báo cáo",
-  "AutomationReportRecipients": "Người nhận báo cáo"
+  "AutomationReportRecipients": "Người nhận báo cáo",
+  "UserDeletedMsg": "Người dùng đã bị xóa."
 }
