@@ -306,7 +306,14 @@ export default {
         action.title = this.cleanValue(action, 'title')
         action.type = action.type || ''
         action.plain = true
-        action.disabled = !action.can
+        // A string `can` is a localized reason (ListTable's defaults and
+        // DataActions both use it): disable the action and show the message.
+        if (typeof action.can === 'string') {
+          action.tip = action.tip || action.can
+          action.disabled = true
+        } else {
+          action.disabled = !action.can
+        }
         return action
       })
       actions = actions.filter((action) => action.has)
