@@ -1,5 +1,4 @@
 {
-  "SvncAccountSetupHelp": "Для SVNC нужны две учётные записи на одном активе: с SSH-ключом для туннеля (по умолчанию vncuser) и с паролем для рабочего стола (например, vnc-desktop). Скопируйте учётные данные в разделе «Настройки → Доступ к JumpServer» в JumpVNC Server. Предоставьте пользователям доступ к учётной записи рабочего стола.",
   "ApplicationActivityLogs": "Журнал действий",
   "ApplicationActivityDetail": "Подробности действия",
   "ApplicationActivityType": "Тип действия",

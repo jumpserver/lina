@@ -1,5 +1,4 @@
 {
-  "SvncAccountSetupHelp": "O SVNC precisa de duas contas neste ativo. Use uma conta com chave SSH para o túnel (usuário padrão vncuser) e uma conta com senha para a área de trabalho (por exemplo, vnc-desktop). Copie as credenciais em Configurações → Acesso ao JumpServer no JumpVNC Server. Conceda aos usuários acesso à conta da área de trabalho.",
   "AppNotificationEventCode": "Código do evento",
   "ApplicationActivityLogs": "Registros de atividade",
   "ApplicationActivityDetail": "Detalhes da atividade",

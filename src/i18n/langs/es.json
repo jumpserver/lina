@@ -1,5 +1,4 @@
 {
-  "SvncAccountSetupHelp": "SVNC requiere dos cuentas en este activo. Use una cuenta con clave SSH para el túnel (usuario predeterminado vncuser) y una cuenta con contraseña para el escritorio (por ejemplo, vnc-desktop). Copie las credenciales desde Configuración → Acceso a JumpServer en JumpVNC Server. Autorice a los usuarios a usar la cuenta de escritorio.",
   "AppNotificationEventCode": "Código del evento",
   "AppNotificationReceipt": "Confirmación de la aplicación",
   "AppNotificationOptionalHelp": "Opcional. El SDK usa un callback de Python; PAM Agent llama a la URL de la aplicación. La obtención de credenciales es independiente.",

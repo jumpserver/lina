@@ -1,5 +1,4 @@
 {
-  "SvncAccountSetupHelp": "SVNC needs two accounts on this asset. Use an SSH key account for the tunnel (default username vncuser) and a password account for the desktop (e.g. vnc-desktop). Copy each credential from Settings → JumpServer access in JumpVNC Server. Grant users the desktop account.",
   "PlatformIconChange": "Change icon",
   "PlatformIconBuiltin": "Built-in icons",
   "PlatformIconUpload": "Upload image",

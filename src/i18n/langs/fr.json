@@ -1,5 +1,4 @@
 {
-  "SvncAccountSetupHelp": "SVNC nécessite deux comptes sur cet actif. Utilisez un compte à clé SSH pour le tunnel (identifiant par défaut vncuser) et un compte à mot de passe pour le bureau (par exemple vnc-desktop). Copiez les identifiants depuis Paramètres → Accès JumpServer dans JumpVNC Server. Accordez aux utilisateurs l’accès au compte de bureau.",
   "AppNotificationEventCode": "Code d’événement",
   "ApplicationActivityLogs": "Journal d’activité",
   "ApplicationActivityDetail": "Détails de l’activité",

@@ -1,5 +1,4 @@
 {
-  "SvncAccountSetupHelp": "SVNC cần hai tài khoản trên cùng tài sản. Dùng tài khoản khóa SSH cho đường hầm (tên người dùng mặc định là vncuser) và tài khoản mật khẩu cho máy tính từ xa (ví dụ vnc-desktop). Sao chép từng thông tin xác thực từ Cài đặt → Truy cập JumpServer trong JumpVNC Server. Cấp cho người dùng quyền dùng tài khoản máy tính từ xa.",
   "AppNotificationEventCode": "Mã sự kiện",
   "ApplicationActivityLogs": "Nhật ký hoạt động",
   "ApplicationActivityDetail": "Chi tiết hoạt động",

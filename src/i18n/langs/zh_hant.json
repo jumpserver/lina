@@ -1,5 +1,4 @@
 {
-  "SvncAccountSetupHelp": "SVNC 需要在同一資產上設定兩個帳號：SSH 金鑰帳號用於通道（預設 vncuser），密碼帳號用於桌面（可命名為 vnc-desktop）。在 JumpVNC Server 的「設定 → JumpServer 接入」複製對應憑證，並將桌面帳號授權給使用者。",
   "PlatformIconChange": "更換圖示",
   "PlatformIconBuiltin": "內建圖示",
   "PlatformIconUpload": "上傳圖片",

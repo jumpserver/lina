@@ -1,13 +1,6 @@
 <template>
   <div>
     <TwoCol>
-      <el-alert
-        v-if="object?.protocols?.some((protocol) => protocol.name === 'svnc')"
-        :title="$t('SvncAccountSetupHelp')"
-        :closable="false"
-        type="info"
-        show-icon
-      />
       <AccountListTable
         v-bind="$attrs"
         ref="ListTable"
