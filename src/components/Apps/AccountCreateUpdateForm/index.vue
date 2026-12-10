@@ -3,7 +3,6 @@
     v-bind="$data"
     v-if="!loading"
     ref="AutoDataForm"
-    :fields="visibleFields"
     :class="addTemplate ? '' : 'account-add'"
     :submit-btn-text="submitBtnText"
     @submit="confirm"
@@ -102,31 +101,6 @@ export default {
       hasSaveContinue: false
     }
   },
-  computed: {
-    visibleFields() {
-      if (!this.singleAccountSVNC || this.account?.name || this.addTemplate) return this.fields
-      const basic = ['name', 'username']
-      const credentials = ['ssh_key', 'password']
-      const advanced = this.fields.flatMap(([, fields]) =>
-        fields.filter((field) => !basic.includes(field) && !credentials.includes(field))
-      )
-      return [
-        [this.$t('Basic'), basic],
-        [this.$t('Credentials'), credentials],
-        [this.$t('Advanced'), advanced, { collapsed: true }]
-      ]
-    },
-    singleAccountSVNC() {
-      const protocols = this.asset?.protocols || this.iPlatform.protocols || []
-      return (
-        protocols.length === 1 &&
-        protocols[0].name === 'svnc' &&
-        this.iPlatform.protocols.some(
-          (p) => p.name === 'svnc' && p.secret_types?.includes('ssh_key')
-        )
-      )
-    }
-  },
   watch: {
     '$route.query': {
       handler(nv, ov) {
@@ -165,27 +139,9 @@ export default {
     },
     setSecretTypeOptions() {
       const choices = getSecretTypeOptions(this)
-      const secretTypes = []
-      if (this.singleAccountSVNC) {
-        this.fieldsMeta.username.helpTextAsTip = true
-        this.fieldsMeta.username.helpTextAsPlaceholder = false
-      }
-      this.iPlatform.protocols?.forEach((p) => {
-        secretTypes.push(...p['secret_types'])
-        if (p.name === 'svnc') secretTypes.push('ssh_key')
-      })
+      const secretTypes = this.iPlatform.protocols?.flatMap((p) => p.secret_types || []) || []
       if (!this.form?.secret_type) {
-        this.form.secret_type = this.singleAccountSVNC ? 'ssh_key' : secretTypes[0]
-      }
-      if (
-        this.singleAccountSVNC &&
-        !this.account?.name &&
-        !this.addTemplate &&
-        !this.form.username &&
-        !this.form.name
-      ) {
-        this.form.name = 'vncuser'
-        this.form.username = 'vncuser'
+        this.form.secret_type = secretTypes[0]
       }
       this.fieldsMeta.secret_type.options = choices.filter((item) => {
         return secretTypes.indexOf(item.value) > -1

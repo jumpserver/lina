@@ -287,7 +287,6 @@ export class FormFieldGenerator {
       title: groupTitle,
       sectionTitle: groupOptions.sectionTitle,
       subgroup: groupOptions.subgroup,
-      collapsed: groupOptions.collapsed,
       fields: _fields,
       name: _fields[0]?.id
     }
