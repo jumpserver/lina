@@ -1,6 +1,13 @@
 <template>
   <div class="asset-select">
-    <IBox title="selectedAssets" class="asset-card">
+    <SelectedAssetSidebar
+      v-if="sidebar"
+      :assets="selectAssetRows"
+      :disabled="disabled"
+      @add="handleClick"
+      @remove="removeAsset"
+    />
+    <IBox v-else title="selectedAssets" class="asset-card">
       <template #header>
         <div class="asset-card-header">
           <span class="asset-card-title"
@@ -78,14 +85,17 @@
 
 <script>
 import UserAssetSelectDialog from '@/components/Apps/GrantedAssets/UserAssetSelectDialog.vue'
+import SelectedAssetSidebar from './SelectedAssetSidebar.vue'
 import IBox from '@/components/Common/IBox/index.vue'
 import { fallbackPlatformIcon, loadPlatformIcon } from '@/utils/jms/index'
 
 export default {
   componentName: 'SelectJobAssetDialog',
-  components: { UserAssetSelectDialog, IBox },
+  components: { UserAssetSelectDialog, SelectedAssetSidebar, IBox },
   emits: ['change'],
   props: {
+    sidebar: Boolean,
+    disabled: Boolean,
     baseUrl: {
       type: String,
       default: '/api/v1/perms/users/self/assets/'
@@ -139,13 +149,9 @@ export default {
         return
       }
       this.$emit('change', valueSelected)
-      rowsAdd.forEach((item) => {
-        if (!this.selectAssetRows.find((i) => i.id === item.id)) {
-          this.selectAssetRows.push(item)
-        }
-      })
-      // 移除已经取消选择的资产
-      this.selectAssetRows = this.selectAssetRows.filter((r) => valueSelected.includes(r.id))
+      const rowsById = new Map(this.selectAssetRows.map((row) => [row.id, row]))
+      for (const row of rowsAdd) rowsById.set(row.id, row)
+      this.selectAssetRows = valueSelected.map((id) => rowsById.get(id) || { id, name: id })
       this.selectAssets = valueSelected
       this.dialogVisible = false
     },

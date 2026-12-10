@@ -1,18 +1,20 @@
 <template>
   <div style="position: relative">
-    <div v-if="showToolBar" class="actions">
-      <div v-for="(item, index) in toolbar" :key="index" style="display: inline-block">
-        <el-tooltip
-          v-if="!item.isScrollButton || showScrollButton"
-          :content="item.tip"
-          :show-after="500"
-        >
-          <el-button size="small" type="default" @click="item.callback()">
-            <svg-icon :icon-class="item.icon" />
-          </el-button>
-        </el-tooltip>
+    <Teleport v-if="showToolBar" :to="toolbarTarget || 'body'" :disabled="!toolbarTarget">
+      <div class="actions" :class="{ 'header-actions': toolbarTarget }">
+        <div v-for="(item, index) in toolbar" :key="index" style="display: inline-block">
+          <el-tooltip
+            v-if="!item.isScrollButton || showScrollButton"
+            :content="item.tip"
+            :show-after="500"
+          >
+            <el-button size="small" type="default" :aria-label="item.tip" @click="item.callback()">
+              <svg-icon :icon-class="item.icon" />
+            </el-button>
+          </el-tooltip>
+        </div>
       </div>
-    </div>
+    </Teleport>
     <div id="terminal" ref="terminal" class="xterm" />
   </div>
 </template>
@@ -28,6 +30,8 @@ import { colorToRgba, getCssVar } from '@/utils/theme/color'
 export default {
   name: 'Term',
   props: {
+    fitOnResize: Boolean,
+    toolbarTarget: HTMLElement,
     showToolBar: {
       type: [Boolean, Object],
       default: () => {
@@ -115,11 +119,16 @@ export default {
     this.xterm.loadAddon(fitAddon)
     this.xterm.open(terminalContainer)
     fitAddon.fit()
+    if (this.fitOnResize) {
+      this.resizeObserver = new ResizeObserver(() => fitAddon.fit())
+      this.resizeObserver.observe(terminalContainer)
+    }
     this.xterm.scrollToBottom()
     this.xterm.onScroll(this.checkScroll)
     this.applyTheme()
   },
   beforeUnmount() {
+    this.resizeObserver?.disconnect()
     this.xterm.dispose()
   },
   methods: {
@@ -158,6 +167,13 @@ export default {
   background-color: var(--panel-background-color, #fff);
   padding-right: 5px;
   padding-top: 2px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  padding: 0;
+  background: transparent;
 }
 
 .el-button {
