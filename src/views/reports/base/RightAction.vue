@@ -93,7 +93,6 @@ import {
   fetchReportDetailShared,
   invalidateReportDetailCache
 } from './reportUtils'
-import { exportElementToPdf } from '@/utils/common/pdf'
 
 const REPORT_ACTION_PERM_MAP = {
   UserLoginReport: {
@@ -327,6 +326,7 @@ export default {
       this.$message.success(this.$t('Export') + '...')
       try {
         await this.$nextTick()
+        const { exportElementToPdf } = await import('@/utils/common/pdf')
         await exportElementToPdf(reportContainer, {
           filename: `${this.title}.pdf`,
           ignoreElements: function (el) {
