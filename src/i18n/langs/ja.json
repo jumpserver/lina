@@ -1,4 +1,5 @@
 {
+  "SvncAccountSetupHelp": "SVNC には同じアセットに 2 つのアカウントが必要です。トンネルには SSH 鍵のアカウント（既定のユーザー名は vncuser）、デスクトップにはパスワードのアカウント（例：vnc-desktop）を使用します。JumpVNC Server の「設定 → JumpServer 接続」から各認証情報をコピーし、ユーザーにデスクトップアカウントの使用を許可してください。",
   "AppNotificationEventCode": "イベントコード",
   "ApplicationActivityLogs": "アクティビティログ",
   "ApplicationActivityDetail": "アクティビティ詳細",

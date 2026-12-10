@@ -1,4 +1,5 @@
 {
+  "SvncAccountSetupHelp": "SVNC를 사용하려면 같은 자산에 계정 두 개를 등록하세요. SSH 키 계정은 터널용(기본 사용자 이름 vncuser), 비밀번호 계정은 데스크톱용(예: vnc-desktop)입니다. JumpVNC Server의 설정 → JumpServer 연결에서 각 자격 증명을 복사하고 사용자에게 데스크톱 계정 사용 권한을 부여하세요.",
   "AppNotificationEventCode": "이벤트 코드",
   "ApplicationActivityLogs": "활동 로그",
   "ApplicationActivityDetail": "활동 상세",
