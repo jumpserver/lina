@@ -61,7 +61,7 @@ export default {
               },
               getRoute({ row }) {
                 return {
-                  name: 'AssetAccountDetail',
+                  name: 'AccountDetail',
                   params: {
                     id: row.account.id
                   }
