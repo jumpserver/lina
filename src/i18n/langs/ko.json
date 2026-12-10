@@ -5402,5 +5402,6 @@
   "ColorModeLight": "라이트 모드",
   "ColorModeDark": "다크 모드",
   "AuditReportOverviewMenu": "보고서 개요",
-  "AutomationReportRecipients": "보고서 수신자"
+  "AutomationReportRecipients": "보고서 수신자",
+  "UserDeletedMsg": "사용자가 삭제되었습니다."
 }

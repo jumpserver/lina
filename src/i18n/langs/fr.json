@@ -5493,5 +5493,6 @@
   "ColorModeLight": "Mode clair",
   "ColorModeDark": "Mode sombre",
   "AuditReportOverviewMenu": "Vue d’ensemble des rapports",
-  "AutomationReportRecipients": "Destinataires du rapport"
+  "AutomationReportRecipients": "Destinataires du rapport",
+  "UserDeletedMsg": "L’utilisateur a été supprimé."
 }
