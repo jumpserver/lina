@@ -1,17 +1,24 @@
 <template>
-  <div>
-    <GenericListPage ref="ListPage" :header-actions="headerActions" :table-config="tableConfig" />
-  </div>
+  <Page :content-centered="false">
+    <DrawerListTable
+      ref="ListPage"
+      :header-actions="headerActions"
+      :table-config="tableConfig"
+      reload-order-query=""
+    />
+  </Page>
 </template>
 
 <script lang="jsx">
-import GenericListPage from '@/layout/components/GenericListPage'
-import { ActionsFormatter } from '@/components/Table/TableFormatters'
+import Page from '@/layout/components/Page'
+import { DrawerListTable } from '@/components'
+import { ActionsFormatter, DetailFormatter } from '@/components/Table/TableFormatters'
 import { openTaskPage } from '@/utils/jms/index'
 import { stopJob } from '@/api/ops'
 export default {
   components: {
-    GenericListPage
+    Page,
+    DrawerListTable
   },
   data() {
     return {
@@ -42,6 +49,25 @@ export default {
           'actions'
         ],
         columnsMeta: {
+          creator_name: {
+            formatter: DetailFormatter,
+            formatterArgs: {
+              drawer: false,
+              can: ({ row }) => !!row.creator_name && 'creator_id' in row,
+              getTitle: ({ row }) =>
+                row.creator_username
+                  ? `${row.creator_name}(${row.creator_username})`
+                  : row.creator_name || '-',
+              getRoute: ({ row }) => ({ name: 'UserDetail', params: { id: row.creator_id } }),
+              onClick: (payload) => {
+                if (payload.row.creator_id) {
+                  this.$refs.ListPage.onDetail(payload)
+                } else {
+                  this.$message.error(this.$t('UserNotFoundOrDeletedMsg'))
+                }
+              }
+            }
+          },
           actions: {
             formatter: ActionsFormatter,
             formatterArgs: {
