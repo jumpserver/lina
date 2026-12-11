@@ -5402,5 +5402,6 @@
   "ColorModeDark": "暗黑模式",
   "AuditReportOverviewMenu": "报告总览",
   "AutomationReportRecipients": "报告通知人",
-  "UserDeletedMsg": "用户已删除"
+  "UserDeletedMsg": "用户已删除",
+  "FileTransferSummary": "{files} 个文件（{size}）→ {assets} 个资产 · {account} · {path}"
 }

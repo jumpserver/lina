@@ -187,3 +187,30 @@ test('an already completed transfer is not reported as cancelled', async () => {
   assert.equal(vm.running, false)
   assert.equal(refreshed, true)
 })
+
+test('task detail groups each asset once and keeps failure reasons', async () => {
+  const { vm } = setup({
+    getTaskDetail: async () => ({
+      status: { value: 'failed' },
+      summary: {
+        ok: ['a', 'b'],
+        skipped: ['a', 'c'],
+        failures: { b: 'copy failed' },
+        dark: { d: 'unreachable' },
+        excludes: { e: 'no account' }
+      }
+    })
+  })
+  await vm.getTaskStatus()
+  assert.equal(vm.executionInfo.status, 'failed')
+  const groups = Object.fromEntries(
+    vm.resultGroups.map((group) => [
+      group.label,
+      Object.fromEntries(group.rows.map((row) => [row.host, row.reason]))
+    ])
+  )
+  assert.deepEqual(groups.Failed, { b: 'copy failed', d: 'unreachable' })
+  assert.deepEqual(groups.Skipped, { c: '', e: 'no account' })
+  assert.deepEqual(Object.keys(groups.Success), ['a'])
+  assert.equal(vm.showLog, false)
+})

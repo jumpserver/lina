@@ -5495,5 +5495,6 @@
   "ColorModeDark": "Mode sombre",
   "AuditReportOverviewMenu": "Vue d’ensemble des rapports",
   "AutomationReportRecipients": "Destinataires du rapport",
-  "UserDeletedMsg": "L’utilisateur a été supprimé."
+  "UserDeletedMsg": "L’utilisateur a été supprimé.",
+  "FileTransferSummary": "{files} fichier(s) ({size}) → {assets} actif(s) · {account} · {path}"
 }

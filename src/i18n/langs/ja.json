@@ -5408,5 +5408,6 @@
   "ColorModeDark": "ダークモード",
   "AuditReportOverviewMenu": "レポート概要",
   "AutomationReportRecipients": "レポートの送信先",
-  "UserDeletedMsg": "ユーザーは削除されました。"
+  "UserDeletedMsg": "ユーザーは削除されました。",
+  "FileTransferSummary": "{files} 個のファイル（{size}）→ {assets} 件のアセット · {account} · {path}"
 }
