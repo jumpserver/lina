@@ -1,10 +1,13 @@
 // i18n.js
 import { createI18n } from 'vue-i18n'
 import date from './date'
-import messages from './langs'
+import { loadLocaleBundle } from './langs'
 import { getI18nLocale } from './utils'
 
 const lang = getI18nLocale()
+// 顶层 await 保证路由、组件常量等模块在求值 i18n.t() 前语言包已就绪，
+// 同时只请求当前语言和 en 兜底，不再把全部语言包打进入口 chunk。
+const { messages, elementLocale } = await loadLocaleBundle(lang)
 
 const i18n = createI18n({
   legacy: false, // Use Composition API mode
@@ -54,4 +57,5 @@ i18n.t = i18n.global.t.bind(i18n.global)
 i18n.global.tc = compatTc
 i18n.tc = compatTc.bind(i18n.global)
 
+export { elementLocale }
 export default i18n
