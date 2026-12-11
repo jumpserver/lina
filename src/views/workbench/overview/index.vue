@@ -39,8 +39,8 @@
 </template>
 
 <script>
-import { Page } from '@/layout/components'
-import { Announcement } from '@/components'
+import Page from '@/layout/components/Page'
+import Announcement from '@/components/Widgets/Announcement'
 import User from './components/User'
 import Ticket from './components/Ticket'
 import Log from './components/LoginLog'
