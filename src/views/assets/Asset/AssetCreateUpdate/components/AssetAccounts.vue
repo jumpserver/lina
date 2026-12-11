@@ -61,6 +61,7 @@
         v-model:visible="addAccountDialogVisible"
         :account="account"
         :accounts="accounts"
+        :asset="asset"
         :platform="platform"
       />
       <AccountTemplateDialog
@@ -95,6 +96,10 @@ export default {
     AccountTemplateDialog
   },
   props: {
+    asset: {
+      type: Object,
+      default: null
+    },
     accountsDrawer: {
       type: Object,
       default: null

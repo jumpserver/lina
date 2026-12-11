@@ -11,6 +11,7 @@
   >
     <AccountCreateForm
       :account="account"
+      :asset="asset"
       :encrypt-password="false"
       :label-position="'right'"
       :platform="platform"
@@ -32,6 +33,10 @@ export default {
   },
   emits: ['update:visible'],
   props: {
+    asset: {
+      type: Object,
+      default: null
+    },
     platform: {
       type: Object,
       default: () => null

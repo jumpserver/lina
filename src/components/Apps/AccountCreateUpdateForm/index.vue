@@ -139,9 +139,10 @@ export default {
     },
     setSecretTypeOptions() {
       const choices = getSecretTypeOptions(this)
-      const secretTypes = this.iPlatform.protocols?.flatMap((p) => p.secret_types || []) || []
-      // SVNC advertises desktop passwords. The same asset also stores its SSH tunnel key.
-      if (this.iPlatform.protocols?.some((p) => p.name === 'svnc')) secretTypes.push('ssh_key')
+      const enabled = this.asset?.protocols?.map((protocol) => protocol.name)
+      const secretTypes = (this.iPlatform.protocols || [])
+        .filter((protocol) => !enabled || enabled.includes(protocol.name))
+        .flatMap((protocol) => protocol.secret_types || [])
       if (!this.form?.secret_type) {
         this.form.secret_type = secretTypes[0]
       }
