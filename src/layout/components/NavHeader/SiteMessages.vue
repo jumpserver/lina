@@ -117,12 +117,16 @@
 </template>
 
 <script>
+import { defineAsyncComponent } from 'vue'
 import Dialog from '@/components/Dialog'
-import MarkdownRenderer from '@/components/Widgets/MarkdownRenderer/index.vue'
 import 'github-markdown-css/github-markdown-light.css'
 import { toSafeLocalDateStr } from '@/composables/useDateTime'
 import { getMomentLocale } from '@/i18n/moment'
 import { webSessionLockState, refreshWebSessionLock } from '@/composables/useWebSessionLock'
+
+const MarkdownRenderer = defineAsyncComponent(
+  () => import('@/components/Widgets/MarkdownRenderer/index.vue')
+)
 
 export default {
   name: 'SiteMessages',
