@@ -40,7 +40,7 @@ export default {
           title: this.$t('MsgTemplate'),
           name: 'MsgTemplate',
           contentCentered: false,
-          hidden: !this.$hasPerm('settings.change_email')
+          hidden: !this.$hasPerm('settings.change_email') || !this.$store.getters.hasValidLicense
         },
         {
           title: this.$t('SMSSettings.Title'),
