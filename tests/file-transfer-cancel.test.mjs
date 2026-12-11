@@ -210,7 +210,7 @@ test('task detail groups each asset once and keeps failure reasons', async () =>
     ])
   )
   assert.deepEqual(groups.Failed, { b: 'copy failed', d: 'unreachable' })
-  assert.deepEqual(groups.Skip, { c: '', e: 'no account' })
+  assert.deepEqual(groups.Skipped, { c: '', e: 'no account' })
   assert.deepEqual(Object.keys(groups.Success), ['a'])
   assert.equal(vm.showLog, false)
 })

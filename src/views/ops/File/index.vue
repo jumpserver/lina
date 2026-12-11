@@ -15,69 +15,71 @@
         sidebar
         @change="handleSelectAssets"
       />
-      <section class="transfer-card">
-        <h2>
-          <el-icon><Setting /></el-icon>{{ $t('Configuration') }}
-        </h2>
-        <div class="fields">
-          <div>
-            <label for="transfer-account"
-              >{{ $t('Account') }} <span class="required">*</span></label
-            >
-            <el-autocomplete
-              id="transfer-account"
-              v-model="runas"
-              :disabled="running"
-              :fetch-suggestions="runAsInput.el.query"
-              :placeholder="runAsInput.placeholder"
-            />
-          </div>
-          <div>
-            <label for="transfer-policy"
-              >{{ $t('RunasPolicy') }}
-              <el-tooltip :content="$t('RunasPolicyHelpText')" placement="top">
-                <el-icon tabindex="0" :aria-label="$t('RunasPolicyHelpText')"
-                  ><InfoFilled
-                /></el-icon>
-              </el-tooltip>
-            </label>
-            <el-select id="transfer-policy" v-model="runasPolicy" :disabled="running">
-              <el-option
-                v-for="option in runasPolicyOptions"
-                :key="option.value"
-                :label="option.label"
-                :value="option.value"
+      <div class="transfer-main">
+        <section class="transfer-card config-card">
+          <div class="fields">
+            <div>
+              <label for="transfer-account"
+                >{{ $t('Account') }} <span class="required">*</span></label
+              >
+              <el-autocomplete
+                id="transfer-account"
+                v-model="runas"
+                :disabled="running"
+                :fetch-suggestions="runAsInput.el.query"
+                :placeholder="runAsInput.placeholder"
               />
-            </el-select>
+            </div>
+            <div>
+              <label for="transfer-policy"
+                >{{ $t('RunasPolicy') }}
+                <el-tooltip :content="$t('RunasPolicyHelpText')" placement="top">
+                  <el-icon tabindex="0" :aria-label="$t('RunasPolicyHelpText')"
+                    ><InfoFilled
+                  /></el-icon>
+                </el-tooltip>
+              </label>
+              <el-select id="transfer-policy" v-model="runasPolicy" :disabled="running">
+                <el-option
+                  v-for="option in runasPolicyOptions"
+                  :key="option.value"
+                  :label="option.label"
+                  :value="option.value"
+                />
+              </el-select>
+            </div>
+            <div class="directory">
+              <label for="transfer-path">{{ $t('TicketTransferTargetDirectory') }}</label>
+              <el-input
+                id="transfer-path"
+                v-model="dstPath"
+                :disabled="running"
+                :placeholder="$t('EnterUploadPath')"
+              >
+                <template #prepend>/tmp/</template>
+              </el-input>
+            </div>
           </div>
-          <div class="directory">
-            <label for="transfer-path">{{ $t('TicketTransferTargetDirectory') }}</label>
-            <el-input
-              id="transfer-path"
-              v-model="dstPath"
-              :disabled="running"
-              :placeholder="$t('EnterUploadPath')"
-            >
-              <template #prepend>/tmp/</template>
-            </el-input>
+        </section>
+
+        <section
+          class="transfer-card file-uploader"
+          :class="{ 'has-files': uploadFileList.length }"
+        >
+          <div class="file-heading">
+            <h2>
+              {{ $t('SelectFile') }}<span class="count">{{ uploadFileList.length }}</span>
+              <span v-if="uploadFileList.length" class="total-size">{{ totalFileSizeText }}</span>
+            </h2>
+            <el-button v-if="uploadFileList.length && !running" link @click="clearAllFiles">{{
+              $t('ClearSelection')
+            }}</el-button>
           </div>
-        </div>
-      </section>
-      <section class="transfer-card file-uploader">
-        <div class="file-heading">
-          <h2>
-            <el-icon><FolderOpened /></el-icon>{{ $t('SelectFile')
-            }}<span class="count">{{ uploadFileList.length }}</span>
-          </h2>
-          <el-button v-if="uploadFileList.length && !running" link @click="clearAllFiles">{{
-            $t('ClearSelection')
-          }}</el-button>
-        </div>
-        <div class="uploader-body">
           <el-upload
             v-if="ready"
             ref="upload"
             v-model:file-list="uploadFileList"
+            class="uploader-body"
             :auto-upload="false"
             :disabled="running"
             :on-change="onFileChange"
@@ -85,19 +87,39 @@
             drag
             multiple
           >
-            <el-icon class="uploader-icon"><Upload /></el-icon>
-            <div class="el-upload__text">{{ $t('DragUploadFileInfo') }}</div>
-            <div class="uploader-limit">
-              {{ $t('UploadFileLthHelpText', { limit: sizeLimitMb }) }}
+            <div v-if="uploadFileList.length" class="dropzone-compact">
+              <el-icon><Plus /></el-icon>
+              <span>{{ $t('DragUploadFileInfo') }}</span>
+              <span class="uploader-limit">{{
+                $t('UploadFileLthHelpText', { limit: sizeLimitMb })
+              }}</span>
             </div>
+            <template v-else>
+              <el-icon class="uploader-icon"><Upload /></el-icon>
+              <div class="el-upload__text">{{ $t('DragUploadFileInfo') }}</div>
+              <div class="uploader-limit">
+                {{ $t('UploadFileLthHelpText', { limit: sizeLimitMb }) }}
+              </div>
+            </template>
             <template #file="{ file }">
-              <div class="file-row" :class="{ duplicate: file.isSame }">
+              <div class="file-row" :class="{ duplicate: file.isSame, oversize: isOversize(file) }">
                 <el-icon><Document /></el-icon
                 ><span class="filename" :title="file.name">{{ file.name }}</span>
+                <el-tag v-if="file.isSame" type="danger" size="small" disable-transitions>{{
+                  $t('DuplicateFileExists').split(/[,，]/)[0]
+                }}</el-tag>
+                <el-tag
+                  v-else-if="isOversize(file)"
+                  type="danger"
+                  size="small"
+                  disable-transitions
+                  >{{ $t('FileSizeExceedsLimit') }}</el-tag
+                >
                 <span class="file-size">{{ formatFileSize(file.size) }}</span>
                 <el-button
                   v-if="!running"
                   link
+                  class="file-remove"
                   :aria-label="$t('Remove') + ' ' + file.name"
                   @click="removeFile(file)"
                   ><el-icon><Close /></el-icon
@@ -105,21 +127,90 @@
               </div>
             </template>
           </el-upload>
-        </div>
+        </section>
 
-        <template v-if="showProgress">
-          <el-progress :percentage="progressLength" />
-          <div class="status-info">
-            <span class="left">{{ speedText }}</span>
-            <span class="right">{{ loadedSize }} / {{ totalSize }}</span>
+        <IBox
+          v-show="running || executionInfo.status || transferCancelled"
+          title="Result"
+          class="output-box"
+        >
+          <template #header>
+            <div class="output-header">
+              <strong>{{ $t('Result') }}</strong>
+              <span v-if="transferCancelled" class="status-pill">{{
+                $t('OperationCanceled')
+              }}</span>
+              <span v-else-if="running" class="status-pill is-running">{{ $t('Running') }}</span>
+              <template v-else-if="executionInfo.status">
+                <span
+                  v-for="group in resultGroups"
+                  :key="group.label"
+                  class="status-pill"
+                  :class="group.tone"
+                  >{{ $t(group.label) }} {{ group.rows.length }}</span
+                >
+                <span v-if="!resultGroups.length" class="status-pill">{{ $t(statusLabel) }}</span>
+              </template>
+              <el-button
+                v-if="hasFailure"
+                link
+                type="primary"
+                :aria-expanded="showLog"
+                @click="showLog = !showLog"
+                >{{ $t('Log') }}</el-button
+              >
+              <div v-show="showLog" :ref="setOutputToolbar" class="output-toolbar" />
+            </div>
+          </template>
+          <div v-if="!showLog" class="result-list">
+            <p v-if="resultError" class="status_danger">{{ resultError }}</p>
+            <details
+              v-for="group in resultGroups"
+              :key="group.label"
+              :open="group.label === 'Failed'"
+            >
+              <summary :class="group.tone">{{ $t(group.label) }} ({{ group.rows.length }})</summary>
+              <div v-for="row in group.rows" :key="row.host" class="result-row">
+                <strong>{{ row.host }}</strong
+                ><span v-if="row.reason">{{ row.reason }}</span>
+              </div>
+            </details>
           </div>
-        </template>
-        <div class="transfer-actions">
-          <span v-if="transferCancelled" role="status">{{ $t('OperationCanceled') }}</span>
+          <div v-show="showLog" class="output">
+            <Term
+              ref="xterm"
+              fit-on-resize
+              :toolbar-target="outputToolbar"
+              :show-tool-bar="true"
+              :xterm-config="xtermConfig"
+            />
+          </div>
+        </IBox>
+
+        <footer class="transfer-card action-bar">
+          <div v-if="showProgress" class="upload-progress" role="status">
+            <div class="status-info">
+              <span>{{ $t('Uploading') }} {{ progressLength }}%</span>
+              <span>{{ speedText }} · {{ loadedSize }} / {{ totalSize }}</span>
+            </div>
+            <el-progress :percentage="progressLength" :show-text="false" :stroke-width="6" />
+          </div>
+          <div v-else-if="running" class="action-summary" role="status">
+            {{ $t('Running') }} · {{ executionInfo.timeCost }}s
+          </div>
+          <div v-else class="action-summary">
+            <span v-if="transferCancelled" role="status">{{ $t('OperationCanceled') }}</span>
+            <span v-else-if="blockingReason" class="hint">{{ blockingReason }}</span>
+            <span v-else :title="transferSummary">{{ transferSummary }}</span>
+          </div>
           <el-button
             :type="running ? 'danger' : 'primary'"
+            size="default"
             :loading="stopping"
-            :disabled="!running && ($store.getters.currentOrgIsRoot || !$hasPerm('ops.add_job'))"
+            :disabled="
+              !running &&
+              (!!blockingReason || $store.getters.currentOrgIsRoot || !$hasPerm('ops.add_job'))
+            "
             @click="running ? stopTransfer() : execute()"
           >
             <el-icon v-if="!stopping"
@@ -127,55 +218,8 @@
             /></el-icon>
             {{ running ? $t('Stop') : $t('Transfer') }}
           </el-button>
-        </div>
-      </section>
-
-      <IBox
-        v-show="running || executionInfo.status || transferCancelled"
-        title="Result"
-        class="output-box"
-      >
-        <template #header>
-          <div class="output-header">
-            <strong>{{ $t('Result') }}</strong>
-            <span v-if="transferCancelled">{{ $t('OperationCanceled') }}</span>
-            <span v-else-if="running">{{ $t('Running') }}</span>
-            <span v-else-if="executionInfo.status">{{ $t(statusLabel) }}</span>
-            <el-button
-              v-if="hasFailure"
-              link
-              type="primary"
-              :aria-expanded="showLog"
-              @click="showLog = !showLog"
-              >{{ $t('Log') }}</el-button
-            >
-            <div v-show="showLog" :ref="setOutputToolbar" class="output-toolbar" />
-          </div>
-        </template>
-        <div v-if="!showLog" class="result-list">
-          <p v-if="resultError" class="status_danger">{{ resultError }}</p>
-          <details
-            v-for="group in resultGroups"
-            :key="group.label"
-            :open="group.label === 'Failed'"
-          >
-            <summary :class="group.tone">{{ $t(group.label) }} ({{ group.rows.length }})</summary>
-            <div v-for="row in group.rows" :key="row.host" class="result-row">
-              <strong>{{ row.host }}</strong
-              ><span v-if="row.reason">{{ row.reason }}</span>
-            </div>
-          </details>
-        </div>
-        <div v-show="showLog" class="output">
-          <Term
-            ref="xterm"
-            fit-on-resize
-            :toolbar-target="outputToolbar"
-            :show-tool-bar="true"
-            :xterm-config="xtermConfig"
-          />
-        </div>
-      </IBox>
+        </footer>
+      </div>
     </div>
   </Page>
 </template>
@@ -267,9 +311,12 @@ export default {
   computed: {
     statusLabel() {
       return (
-        { failed: 'Failed', timeout: 'Timeout', success: 'Success', running: 'Running' }[
-          this.executionInfo.status
-        ] || 'Unknown'
+        {
+          failed: 'Failed',
+          timeout: 'Timeout',
+          success: 'Success',
+          running: 'Running'
+        }[this.executionInfo.status] || 'Unknown'
       )
     },
     hasFailure() {
@@ -281,6 +328,34 @@ export default {
     },
     xterm() {
       return this.$refs.xterm.xterm
+    },
+    totalFileSize() {
+      return this.uploadFileList.reduce((sum, file) => sum + (file.size || 0), 0)
+    },
+    totalFileSizeText() {
+      return formatFileSize(this.totalFileSize)
+    },
+    targetPath() {
+      return '/tmp/' + (this.dstPath || '').replace(/^\/+/, '')
+    },
+    blockingReason() {
+      if (!this.selectHosts.length) return this.$t('RequiredAssetOrNode')
+      if (!this.uploadFileList.length) return this.$t('RequiredUploadFile').replace(/[!！]$/, '')
+      if (!this.runas) return this.$t('RequiredRunas')
+      if (this.uploadFileList.some((file) => file.isSame)) return this.$t('DuplicateFileExists')
+      if (this.uploadFileList.some((file) => this.isOversize(file))) {
+        return this.$t('FileSizeExceedsLimit')
+      }
+      return ''
+    },
+    transferSummary() {
+      return this.$t('FileTransferSummary', {
+        files: this.uploadFileList.length,
+        size: this.totalFileSizeText,
+        assets: this.selectHosts.length,
+        account: this.runas,
+        path: this.targetPath
+      })
     }
   },
   mounted() {
@@ -346,8 +421,12 @@ export default {
       for (const host of skipped.keys()) succeeded.delete(host)
       const rows = (entries) => Array.from(entries, ([host, reason]) => ({ host, reason }))
       this.resultGroups = [
-        { label: 'Failed', tone: 'status_danger', rows: rows(Object.entries(failed)) },
-        { label: 'Skip', tone: 'status_warning', rows: rows(skipped) },
+        {
+          label: 'Failed',
+          tone: 'status_danger',
+          rows: rows(Object.entries(failed))
+        },
+        { label: 'Skipped', tone: 'status_warning', rows: rows(skipped) },
         {
           label: 'Success',
           tone: 'status_success',
@@ -417,6 +496,9 @@ export default {
       for (const file of fileList) {
         file.isSame = filenameCount[file.name] > 1
       }
+    },
+    isOversize(file) {
+      return file.size / 1024 / 1024 > this.sizeLimitMb
     },
     isFileExceedsLimit(file) {
       const isGtLimit = file.size / 1024 / 1024 > this.sizeLimitMb
@@ -619,13 +701,25 @@ export default {
   gap: 16px;
   flex: 1 0 0px;
   min-height: 0;
-  grid-template-rows: auto auto minmax(145px, 1fr);
   grid-template-columns: clamp(240px, 25%, 320px) minmax(0, 1fr);
   color: var(--el-text-color-primary);
 }
-.transfer-card {
+.transfer-workspace > .target-picker {
   min-width: 0;
-  padding: 20px 24px;
+  min-height: 0;
+}
+.transfer-main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+.transfer-card {
+  flex: none;
+  min-width: 0;
+  padding: 16px 20px;
   border: 1px solid var(--panel-border-color, var(--el-border-color));
   border-radius: var(--el-border-radius-base);
   background: var(--el-bg-color);
@@ -633,63 +727,62 @@ export default {
 h2,
 .file-heading,
 .file-row,
-.transfer-actions,
-.status-info {
+.action-bar,
+.status-info,
+.dropzone-compact,
+.output-header {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 h2 {
   margin: 0;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
-}
-h2 > .el-icon,
-.uploader-icon {
-  color: var(--el-color-primary);
 }
 .file-heading,
 .status-info {
   justify-content: space-between;
 }
-.transfer-workspace > .target-picker {
-  grid-row: 1 / span 3;
-  height: auto;
-  min-width: 0;
-}
-.output-box {
-  min-width: 0;
-}
-@media (max-width: 760px) {
-  .transfer-workspace {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto auto minmax(145px, 1fr);
-  }
-  .transfer-workspace > .target-picker {
-    grid-row: auto;
-  }
-}
 .count {
-  display: inline-block;
   min-width: 22px;
   text-align: center;
-  margin-inline-start: 6px;
-  padding: 1px 5px;
-  border-radius: 12px;
+  padding: 1px 6px;
+  border-radius: 10px;
   font-size: 12px;
+  font-weight: normal;
   color: var(--el-text-color-secondary);
   background: var(--el-fill-color);
 }
-.filename {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.total-size,
+.fields label .el-icon,
+.file-size,
+.uploader-limit,
+.action-summary,
+.status-info {
+  color: var(--el-text-color-secondary);
 }
+.total-size {
+  font-size: 12px;
+  font-weight: normal;
+  font-variant-numeric: tabular-nums;
+}
+.required,
+.status_danger {
+  color: var(--el-color-danger);
+}
+.status_success {
+  color: var(--el-color-success);
+}
+.status_warning {
+  color: var(--el-color-warning);
+}
+
+/* Configuration */
 .fields {
   display: grid;
   grid-template-columns: 1fr 1fr 1.4fr;
   gap: 16px;
-  margin-top: 14px;
 }
 .fields > div {
   min-width: 0;
@@ -699,91 +792,211 @@ h2 > .el-icon,
   align-items: center;
   gap: 4px;
   margin-bottom: 6px;
+  font-size: 13px;
   font-weight: 500;
-}
-.fields label .el-icon,
-.file-size,
-.uploader-limit {
-  color: var(--el-text-color-secondary);
-}
-.required,
-.duplicate,
-.status_danger {
-  color: var(--el-color-danger);
-}
-.fields :deep(.el-input) {
-  --el-input-height: 30px;
-}
-.fields :deep(.el-select__wrapper) {
-  min-height: 30px;
-  padding-block: 0;
 }
 .fields :deep(.el-autocomplete) {
   width: 100%;
 }
+.fields :deep(.el-input) {
+  --el-input-height: 32px;
+}
+.fields :deep(.el-select__wrapper) {
+  min-height: 32px;
+}
+
+/* Files */
+.file-uploader {
+  flex: 1 1 0;
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+}
 .uploader-body {
-  margin-top: 16px;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
 }
 .uploader-body :deep(.el-upload),
 .uploader-body :deep(.el-upload-dragger) {
   width: 100%;
 }
+.uploader-body :deep(.el-upload) {
+  flex: 1 1 auto;
+  min-height: 40px;
+}
 .uploader-body :deep(.el-upload-dragger) {
-  padding: 18px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   background: var(--el-fill-color-lighter);
 }
 .uploader-icon {
-  font-size: 26px;
-  margin-bottom: 6px;
+  font-size: 28px;
+  margin-bottom: 8px;
+  color: var(--el-color-primary);
 }
 .uploader-limit {
   font-size: 12px;
   margin-top: 4px;
 }
+.has-files .uploader-body :deep(.el-upload-dragger) {
+  padding: 8px 12px;
+  background: transparent;
+}
+.dropzone-compact {
+  justify-content: center;
+  font-size: 13px;
+  color: var(--el-text-color-regular);
+
+  .el-icon {
+    color: var(--el-color-primary);
+  }
+  .uploader-limit {
+    margin: 0 0 0 4px;
+  }
+}
+.uploader-body :deep(.el-upload-list) {
+  order: -1;
+  flex: 0 1 auto;
+  min-height: 0;
+  margin: 0;
+  overflow: auto;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: var(--el-border-radius-base);
+}
 .uploader-body :deep(.el-upload-list:empty) {
   display: none;
 }
-.uploader-body :deep(.el-upload-list) {
-  max-height: 190px;
-  overflow: auto;
+.uploader-body :deep(.el-upload-list__item) {
+  margin: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--el-border-color-extra-light);
 }
 .file-row {
-  padding: 4px 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 6px 8px 6px 12px;
+  font-size: 13px;
+
+  > .el-icon {
+    flex: none;
+    color: var(--el-text-color-secondary);
+  }
+}
+.file-row.duplicate,
+.file-row.oversize {
+  background: var(--el-color-danger-light-9);
+}
+.filename {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .file-size {
   margin-inline-start: auto;
   white-space: nowrap;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
-.transfer-actions {
-  justify-content: flex-end;
-  margin-top: 16px;
+.file-remove {
+  color: var(--el-text-color-secondary);
+}
+.file-remove:hover {
+  color: var(--el-color-danger);
+}
+
+/* Action bar */
+.action-bar {
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 12px;
+}
+.action-summary,
+.upload-progress {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+}
+.action-summary > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.action-summary .hint {
+  color: var(--el-color-warning);
+}
+.status-info {
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.action-bar > .el-button {
+  flex: none;
+  min-width: 104px;
 }
 .el-button .el-icon {
   margin-inline-end: 4px;
 }
-.status_success {
-  color: var(--el-color-success);
-}
-.status_warning {
-  color: var(--el-color-warning);
-}
-@media (max-width: 900px) {
-  .fields {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .directory {
-    grid-column: 1 / -1;
-  }
-}
-@media (max-width: 600px) {
-  .transfer-card {
-    padding: 16px;
-  }
-  .fields {
-    grid-template-columns: 1fr;
-  }
-}
 
+/* Result */
+.output-box {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 180px;
+  display: flex;
+  flex-direction: column;
+
+  :deep(.el-card__body),
+  .output,
+  .output > :deep(div) {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+  .output :deep(#terminal) {
+    min-height: 0;
+    flex: 1;
+    border: dashed 1px var(--color-border);
+  }
+}
+.output-header {
+  width: 100%;
+  gap: 10px;
+
+  .output-toolbar {
+    margin-inline-start: auto;
+  }
+}
+.status-pill {
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: normal;
+  background: var(--el-fill-color);
+  color: var(--el-text-color-secondary);
+}
+.status-pill.is-running {
+  color: var(--el-color-primary);
+  background: var(--el-color-primary-light-9);
+}
+.status-pill.status_danger {
+  background: var(--el-color-danger-light-9);
+}
+.status-pill.status_success {
+  background: var(--el-color-success-light-9);
+}
+.status-pill.status_warning {
+  background: var(--el-color-warning-light-9);
+}
 .result-list {
   overflow: auto;
 }
@@ -800,44 +1013,33 @@ h2 > .el-icon,
 .result-row span {
   white-space: pre-wrap;
 }
-.output-box {
-  .output-header {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    width: 100%;
 
-    .output-toolbar {
-      margin-inline-start: auto;
-    }
-
-    .output-title {
-      font-weight: 500;
-    }
-
-    .output-summary {
-      display: inline-flex;
-      gap: 16px;
-      font-weight: normal;
-    }
+@media (max-width: 900px) {
+  .fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-
-  display: flex;
-  flex-direction: column;
-
-  :deep(.el-card__body),
-  .output,
-  .output > :deep(div) {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    min-height: 0;
+  .directory {
+    grid-column: 1 / -1;
   }
-
-  .output :deep(#terminal) {
-    min-height: 0;
-    flex: 1;
-    border: dashed 1px var(--color-border);
+}
+@media (max-width: 760px) {
+  .transfer-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .transfer-main {
+    overflow: visible;
+  }
+}
+@media (max-width: 600px) {
+  .transfer-card {
+    padding: 14px;
+  }
+  .fields {
+    grid-template-columns: 1fr;
+  }
+  .dropzone-compact .uploader-limit {
+    display: none;
   }
 }
 </style>

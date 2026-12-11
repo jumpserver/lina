@@ -5403,5 +5403,6 @@
   "ColorModeDark": "Chế độ tối",
   "AuditReportOverviewMenu": "Tổng quan báo cáo",
   "AutomationReportRecipients": "Người nhận báo cáo",
-  "UserDeletedMsg": "Người dùng đã bị xóa."
+  "UserDeletedMsg": "Người dùng đã bị xóa.",
+  "FileTransferSummary": "{files} tệp ({size}) → {assets} tài sản · {account} · {path}"
 }

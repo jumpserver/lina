@@ -5403,5 +5403,6 @@
   "ColorModeDark": "다크 모드",
   "AuditReportOverviewMenu": "보고서 개요",
   "AutomationReportRecipients": "보고서 수신자",
-  "UserDeletedMsg": "사용자가 삭제되었습니다."
+  "UserDeletedMsg": "사용자가 삭제되었습니다.",
+  "FileTransferSummary": "파일 {files}개 ({size}) → 자산 {assets}개 · {account} · {path}"
 }

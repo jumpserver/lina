@@ -5401,5 +5401,6 @@
   "ColorModeDark": "Modo escuro",
   "AuditReportOverviewMenu": "Visão geral dos relatórios",
   "AutomationReportRecipients": "Destinatários do relatório",
-  "UserDeletedMsg": "O usuário foi excluído."
+  "UserDeletedMsg": "O usuário foi excluído.",
+  "FileTransferSummary": "{files} arquivo(s) ({size}) → {assets} ativo(s) · {account} · {path}"
 }

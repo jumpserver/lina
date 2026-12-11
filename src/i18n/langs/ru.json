@@ -5400,5 +5400,6 @@
   "ColorModeDark": "Тёмный режим",
   "AuditReportOverviewMenu": "Обзор отчётов",
   "AutomationReportRecipients": "Получатели отчёта",
-  "UserDeletedMsg": "Пользователь удалён."
+  "UserDeletedMsg": "Пользователь удалён.",
+  "FileTransferSummary": "Файлов: {files} ({size}) → активов: {assets} · {account} · {path}"
 }
