@@ -7,7 +7,7 @@
       'settings-data-form--muted-controls': mutedControls
     }"
     @click.capture="preventLabelActivation"
-    @focusout.capture="handleAutoSaveBlur"
+    @focusout.capture="finishInputEdit($event.target)"
     @keydown.capture="handleAutoSaveKey"
   >
     <DataForm
@@ -126,6 +126,7 @@ export default {
     return {
       [SETTINGS_FORM_SECTIONS]: this.standardLayout ? this.formSections : null,
       [SETTINGS_EDITOR_CONTEXT]: {
+        finishInputEdit: this.finishInputEdit,
         saveFields: (values) => this.saveFields(values),
         refreshFields: (names, options) => this.refreshFields(names, options),
         runFieldAction: (options) => this.runFieldAction(options),

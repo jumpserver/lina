@@ -4306,7 +4306,13 @@
     "Less": "收合",
     "DiscardChanges": "放棄變更",
     "DefaultOption": "預設",
-    "JsonFormat": "JSON"
+    "JsonFormat": "JSON",
+    "ChangeDurationUnit": "變更「{field}」的單位？",
+    "DurationRoundedUp": "向上取整後，比原時長多 {difference}。",
+    "DurationUnitLimit": "時長須介於 {min} 與 {max} 之間。",
+    "DurationRoundedDownAtLimit": "為避免超過上限，已向下取整，比原時長少 {difference}。",
+    "DurationShorter": "比原時長少 {difference}。",
+    "DurationLonger": "比原時長多 {difference}。"
   },
   "SecurityLoginLimitLayout": {
     "IPRuleHelp": "支援 IPv4 / IPv6 位址、CIDR 網段及位址範圍，使用 * 比對所有 IP 位址；每次新增一項，按 Enter 儲存後可繼續新增。",

@@ -4302,7 +4302,13 @@
     "Less": "Thu gọn",
     "DiscardChanges": "Bỏ thay đổi",
     "DefaultOption": "Mặc định",
-    "JsonFormat": "JSON"
+    "JsonFormat": "JSON",
+    "ChangeDurationUnit": "Đổi đơn vị thời gian cho “{field}”?",
+    "DurationRoundedUp": "Làm tròn lên sẽ tăng thời lượng thêm {difference}.",
+    "DurationUnitLimit": "Thời lượng phải nằm trong khoảng từ {min} đến {max}.",
+    "DurationRoundedDownAtLimit": "Đã làm tròn xuống để không vượt quá giới hạn. Thời lượng giảm {difference}.",
+    "DurationShorter": "Thời lượng giảm {difference}.",
+    "DurationLonger": "Thời lượng tăng {difference}."
   },
   "SecurityLoginLimitLayout": {
     "IPRuleHelp": "Hỗ trợ địa chỉ IPv4 / IPv6, mạng con CIDR và dải địa chỉ. Dùng * để khớp với mọi địa chỉ IP. Thêm từng mục một, nhấn Enter để lưu rồi tiếp tục thêm.",

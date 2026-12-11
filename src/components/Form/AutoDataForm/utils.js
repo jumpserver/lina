@@ -243,7 +243,10 @@ export class FormFieldGenerator {
   generateField(name, fieldsMeta, remoteFieldsMeta) {
     let field = { id: name, prop: name, el: {}, attrs: {}, rules: [] }
     const remoteFieldMeta = remoteFieldsMeta[name] || {}
-    const fieldMeta = fieldsMeta[name] || {}
+    const config = fieldsMeta[name] || {}
+    const fieldMeta = config.resolveMeta
+      ? { ...config, ...config.resolveMeta(remoteFieldMeta) }
+      : config
     field.label = remoteFieldMeta.label
     field = this.generateFieldByType(remoteFieldMeta.type, field, fieldMeta, remoteFieldMeta)
     field = this.generateFieldByName(name, field)
