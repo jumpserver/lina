@@ -4,7 +4,7 @@
     :destroy-on-close="true"
     :show-confirm="exportType !== 'table'"
     :title="$t('Export')"
-    :visible.sync="iVisible"
+    v-model:visible="iVisible"
     top="8vh"
     width="900px"
     @cancel="handleClose"
@@ -72,6 +72,7 @@ export default {
     Dialog,
     SegmentedControl
   },
+  emits: ['update:visible'],
   props: {
     visible: {
       type: Boolean,
