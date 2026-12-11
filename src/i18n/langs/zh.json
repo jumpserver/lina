@@ -4069,6 +4069,7 @@
     "ResetDefault": "重置为默认值"
   },
   "PersonalSecurity": {
+    "PasswordLengthHint": "请输入 {min} 至 {max} 个字符",
     "Title": "安全设置",
     "Client": "客户端",
     "Web": "Web 端",

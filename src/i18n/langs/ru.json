@@ -4053,6 +4053,7 @@
     "ResetDefault": "Сбросить по умолчанию"
   },
   "PersonalSecurity": {
+    "PasswordLengthHint": "Введите от {min} до {max} символов.",
     "Title": "Настройки безопасности",
     "Client": "Клиент",
     "Web": "Веб",

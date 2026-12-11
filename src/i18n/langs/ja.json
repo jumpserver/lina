@@ -3331,6 +3331,7 @@
     "ResetDefault": "既定値に戻す"
   },
   "PersonalSecurity": {
+    "PasswordLengthHint": "{min}～{max}文字で入力してください。",
     "Title": "セキュリティ設定",
     "Client": "クライアント",
     "Web": "Web",

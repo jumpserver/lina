@@ -30,6 +30,7 @@
     <SettingsFormDialog
       ref="dialog"
       v-model:visible="editing"
+      class="profile-security-password-dialog"
       :title="title"
       :form-config="config"
       :disabled="disabled"
@@ -152,6 +153,10 @@ onMounted(load)
 </script>
 
 <style scoped>
+:global(.profile-security-password-dialog .el-form-item.is-error .help-block) {
+  display: none;
+}
+
 .password-settings,
 .password-status {
   display: flex;
