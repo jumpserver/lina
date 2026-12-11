@@ -3613,6 +3613,7 @@
     "ResetDefault": "重設為預設值"
   },
   "PersonalSecurity": {
+    "PasswordLengthHint": "請輸入 {min} 至 {max} 個字元",
     "Title": "安全設定",
     "Client": "用戶端",
     "Web": "Web 端",

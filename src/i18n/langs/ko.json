@@ -3133,6 +3133,7 @@
     "ResetDefault": "기본값으로 재설정"
   },
   "PersonalSecurity": {
+    "PasswordLengthHint": "{min}~{max}자로 입력하세요.",
     "Title": "보안 설정",
     "Client": "클라이언트",
     "Web": "웹",

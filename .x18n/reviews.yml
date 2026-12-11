@@ -8149,6 +8149,16 @@ sources:
     vi: 1d99337d2ad59a
     zh: 1d99337d2ad59a
     zh_hant: 1d99337d2ad59a
+  PersonalSecurity.PasswordLengthHint:
+    es: 135da54ea14137
+    fr: 135da54ea14137
+    ja: 135da54ea14137
+    ko: 135da54ea14137
+    pt_br: 135da54ea14137
+    ru: 135da54ea14137
+    vi: 135da54ea14137
+    zh: 135da54ea14137
+    zh_hant: 135da54ea14137
   PersonalSecurity.RestoreCard:
     es: 170787435aa78c
     fr: 170787435aa78c

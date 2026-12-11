@@ -3131,6 +3131,7 @@
     "ResetDefault": "Restaurar padrão"
   },
   "PersonalSecurity": {
+    "PasswordLengthHint": "Use de {min} a {max} caracteres.",
     "Title": "Configurações de segurança",
     "Client": "Cliente",
     "Web": "Web",

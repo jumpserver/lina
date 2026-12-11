@@ -30,9 +30,13 @@ export function useProfilePasswordFields({
   const store = useStore()
   const name = fileEncryption ? 'secret_key' : login ? 'new_password' : 'password'
   const confirm = name + '_again'
-  const max = fileEncryption ? 1024 : login ? 128 : null
-  const required = [Required]
-  if (max) required.push({ max, trigger: 'blur', message: t('SettingsForm.MaxLength', { max }) })
+  const min = 4
+  const max = 128
+  const lengthHint = t('PersonalSecurity.PasswordLengthHint', { min, max })
+  const lengthRule = login
+    ? { max, trigger: 'blur', message: t('SettingsForm.MaxLength', { max }) }
+    : { min, max, trigger: ['change', 'blur'], message: lengthHint }
+  const required = [Required, lengthRule]
   const inputAttrs = (field) => ({
     name: field,
     class: 'settings-input jms-input-spacing',
@@ -57,11 +61,8 @@ export function useProfilePasswordFields({
       store.getters.publicSettings.PASSWORD_RULE,
       admin
     )
-  } else if (!fileEncryption) {
-    const min = 4
-    const message = t('MIN_LENGTH_ERROR', [min])
-    newPassword.helpText = message
-    newPassword.rules = [Required, { min, trigger: ['blur', 'change'], message }]
+  } else {
+    newPassword.helpText = lengthHint
   }
   const fieldsMeta = {
     ...(login ? { old_password: passwordField('old_password', 'OldPassword') } : {}),
