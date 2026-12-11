@@ -1,21 +1,32 @@
 <template>
   <div>
-    <el-dropdown popper-class="nav-header-dropdown" :show-timeout="50" @command="handleCommand">
-      <span class="el-dropdown-link" style="vertical-align: baseline">
-        <svg-icon icon-class="question-mark" />
-      </span>
+    <HeaderDropdown :label="$t('Help')" @command="handleCommand">
+      <svg-icon icon-class="question-mark" />
       <template #dropdown>
-        <el-dropdown-menu>
-          <el-dropdown-item command="docs">{{ $t('Docs') }}</el-dropdown-item>
-          <el-dropdown-item command="support">{{ $t('Support') }}</el-dropdown-item>
-          <el-dropdown-item command="download">{{ $t('DownloadCenter') }}</el-dropdown-item>
-          <el-dropdown-item v-if="!hasLicence" command="enterprise">{{
-            $t('EnterpriseEdition')
-          }}</el-dropdown-item>
-          <el-dropdown-item command="about">{{ $tc('About') }}</el-dropdown-item>
+        <el-dropdown-menu class="help-menu">
+          <el-dropdown-item command="docs">
+            <svg-icon icon-class="help-book" />
+            {{ $t('Docs') }}
+          </el-dropdown-item>
+          <el-dropdown-item command="support">
+            <svg-icon icon-class="help-headset" />
+            {{ $t('Support') }}
+          </el-dropdown-item>
+          <el-dropdown-item command="download">
+            <svg-icon icon-class="help-download" />
+            {{ $t('DownloadCenter') }}
+          </el-dropdown-item>
+          <el-dropdown-item v-if="showEnterpriseEdition" command="enterprise">
+            <svg-icon icon-class="help-building" />
+            {{ $t('EnterpriseEdition') }}
+          </el-dropdown-item>
+          <el-dropdown-item command="about">
+            <svg-icon icon-class="help-info" />
+            {{ $tc('About') }}
+          </el-dropdown-item>
         </el-dropdown-menu>
       </template>
-    </el-dropdown>
+    </HeaderDropdown>
     <About v-model:visible="visible" />
   </div>
 </template>
@@ -23,11 +34,13 @@
 <script>
 import { addBasePath } from '@/utils/common/index'
 import About from './About.vue'
+import HeaderDropdown from './HeaderDropdown.vue'
 
 export default {
   name: 'Help',
   components: {
-    About
+    About,
+    HeaderDropdown
   },
   data() {
     return {
@@ -35,8 +48,11 @@ export default {
     }
   },
   computed: {
-    hasLicence() {
-      return this.$store.getters.hasValidLicense
+    showEnterpriseEdition() {
+      return (
+        !this.$store.getters.hasValidLicense ||
+        (import.meta.env.DEV && import.meta.env.VITE_PREVIEW_ENTERPRISE_MENU === 'true')
+      )
     }
   },
   methods: {
@@ -49,7 +65,7 @@ export default {
           window.open(this.$store.getters.publicSettings.HELP_SUPPORT_URL, '_blank')
           break
         case 'enterprise':
-          window.open('https://www.jumpserver.com/#section-edition', '_blank')
+          window.open('https://www.jumpserver.com/pricing', '_blank')
           break
         case 'about':
           this.visible = true
@@ -64,7 +80,10 @@ export default {
 </script>
 
 <style scoped>
-.icon {
-  color: #fff;
+.help-menu :deep(.svg-icon) {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-inline-end: 8px;
 }
 </style>
