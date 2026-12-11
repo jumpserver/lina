@@ -4299,7 +4299,13 @@
     "Less": "折りたたむ",
     "DiscardChanges": "変更を破棄",
     "DefaultOption": "デフォルト",
-    "JsonFormat": "JSON"
+    "JsonFormat": "JSON",
+    "ChangeDurationUnit": "「{field}」の時間単位を変更しますか？",
+    "DurationRoundedUp": "端数を切り上げると、元の設定より {difference} 長くなります。",
+    "DurationUnitLimit": "期間は {min} から {max} の範囲で指定してください。",
+    "DurationRoundedDownAtLimit": "上限を超えないよう切り捨てたため、元の設定より {difference} 短くなります。",
+    "DurationShorter": "元の設定より {difference} 短くなります。",
+    "DurationLonger": "元の設定より {difference} 長くなります。"
   },
   "SecurityLoginLimitLayout": {
     "IPRuleHelp": "IPv4 / IPv6 アドレス、CIDR サブネット、アドレス範囲に対応。* で全 IP アドレスに一致。1 件ずつ追加し、Enter キーで保存すると続けて追加できます。",

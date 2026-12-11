@@ -4293,7 +4293,13 @@
     "Less": "Menos",
     "DiscardChanges": "Descartar cambios",
     "DefaultOption": "Predeterminado",
-    "JsonFormat": "JSON"
+    "JsonFormat": "JSON",
+    "ChangeDurationUnit": "¿Cambiar la unidad de «{field}»?",
+    "DurationRoundedUp": "Al redondear hacia arriba, la duración aumenta en {difference}.",
+    "DurationUnitLimit": "La duración debe estar entre {min} y {max}.",
+    "DurationRoundedDownAtLimit": "Se ha redondeado hacia abajo para respetar el límite. La duración se reduce en {difference}.",
+    "DurationShorter": "La duración se reduce en {difference}.",
+    "DurationLonger": "La duración aumenta en {difference}."
   },
   "SecurityLoginLimitLayout": {
     "IPRuleHelp": "Admite direcciones IPv4 / IPv6, subredes CIDR e intervalos de direcciones. Use * para coincidir con todas las direcciones IP. Añada un elemento a la vez y pulse Intro para guardar y seguir añadiendo.",

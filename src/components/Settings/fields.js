@@ -1,3 +1,5 @@
+import SettingsDurationInput from './SettingsDurationInput.vue'
+import { getI18nLocale } from '@/i18n/utils'
 import SettingsNumberInput from './SettingsNumberInput.vue'
 import SettingsRadioGroup from './SettingsRadioGroup.vue'
 
@@ -51,5 +53,36 @@ export function createSettingsNumberField(
         }
       }
     ]
+  }
+}
+
+// Cards validate and persist the API unit even when the user edits a larger unit.
+export function createSettingsDurationField(t, { baseUnit, label, policyLimit, ...options }) {
+  return {
+    component: SettingsDurationInput,
+    autoSaveTrigger: 'blur',
+    ...(label ? { label } : {}),
+    resolveMeta({ min_value, max_value }) {
+      const min = Math.max(min_value ?? 0, policyLimit > 0 ? 1 : 0)
+      const max = policyLimit > 0 ? Math.min(policyLimit, max_value ?? Infinity) : max_value
+      const locale = getI18nLocale().replace('_', '-')
+      const formatter = new Intl.NumberFormat(locale, {
+        style: 'unit',
+        unit: baseUnit,
+        unitDisplay: locale.startsWith('zh') ? 'short' : 'long'
+      })
+      const message =
+        max == null
+          ? t('IntegerMinimumRequired', { min: formatter.format(min) })
+          : t('SettingsForm.IntegerRange', {
+              min: formatter.format(min),
+              max: formatter.format(max)
+            })
+      const { el, rules } = createSettingsNumberField(
+        { ...options, min, max: max ?? undefined },
+        message
+      )
+      return { el: { ...el, label, baseUnit }, rules }
+    }
   }
 }

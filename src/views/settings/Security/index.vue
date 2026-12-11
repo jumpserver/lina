@@ -45,8 +45,12 @@ export default {
   beforeRouteUpdate: redirectLegacyLoginSession,
   data() {
     return {
-      activeMenu: 'Auth',
+      activeMenu: 'LoginSession',
       submenu: [
+        {
+          title: this.$t('SecurityLoginSessionLayout.Title'),
+          name: 'LoginSession'
+        },
         {
           title: this.$t('AuthSecurity'),
           name: 'Auth'
@@ -58,10 +62,6 @@ export default {
         {
           title: this.$t('PasswordSecurity'),
           name: 'Password'
-        },
-        {
-          title: this.$t('SecurityLoginSessionLayout.Title'),
-          name: 'LoginSession'
         },
         {
           title: this.$t('SessionSecurity'),

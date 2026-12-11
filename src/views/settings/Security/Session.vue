@@ -7,6 +7,7 @@ import {
   SettingsForm,
   SettingsTextEditor,
   SettingsColorPicker,
+  createSettingsDurationField,
   createSettingsNumberField
 } from '@/components/Settings'
 
@@ -96,8 +97,14 @@ export default {
         'SECURITY_WATERMARK_ROTATE'
       ],
       fieldsMeta: {
-        SECURITY_MAX_IDLE_TIME: numberField('IdleTimeout', 1, 99999, this.$t('Minutes')),
-        SECURITY_MAX_SESSION_TIME: numberField('SessionTimeout', 1, 99999, this.$t('Hour')),
+        SECURITY_MAX_IDLE_TIME: createSettingsDurationField(this.$t, {
+          label: text('IdleTimeout'),
+          baseUnit: 'minute'
+        }),
+        SECURITY_MAX_SESSION_TIME: createSettingsDurationField(this.$t, {
+          label: text('SessionTimeout'),
+          baseUnit: 'hour'
+        }),
         SECURITY_WATERMARK_ENABLED: { label: text('EnableWatermark') },
         SECURITY_WATERMARK_SESSION_CONTENT: variableField(
           'SECURITY_WATERMARK_SESSION_CONTENT',

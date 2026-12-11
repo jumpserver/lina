@@ -10674,6 +10674,16 @@ sources:
     vi: 15df4113d4d27f
     zh: 15df4113d4d27f
     zh_hant: 15df4113d4d27f
+  SettingsForm.ChangeDurationUnit:
+    es: 1e033c375e373c
+    fr: 1e033c375e373c
+    ja: 1e033c375e373c
+    ko: 1e033c375e373c
+    pt_br: 1e033c375e373c
+    ru: 1e033c375e373c
+    vi: 1e033c375e373c
+    zh: 1e033c375e373c
+    zh_hant: 1e033c375e373c
   SettingsForm.DefaultOption:
     es: e1c6eb623f9f6
     fr: e1c6eb623f9f6
@@ -10694,6 +10704,56 @@ sources:
     vi: 1811a9391b5e46
     zh: 1811a9391b5e46
     zh_hant: 1811a9391b5e46
+  SettingsForm.DurationLonger:
+    es: a2a9d2c0602a
+    fr: a2a9d2c0602a
+    ja: a2a9d2c0602a
+    ko: a2a9d2c0602a
+    pt_br: a2a9d2c0602a
+    ru: a2a9d2c0602a
+    vi: a2a9d2c0602a
+    zh: a2a9d2c0602a
+    zh_hant: a2a9d2c0602a
+  SettingsForm.DurationRoundedDownAtLimit:
+    es: 10ebd5d5c06e2d
+    fr: 10ebd5d5c06e2d
+    ja: 10ebd5d5c06e2d
+    ko: 10ebd5d5c06e2d
+    pt_br: 10ebd5d5c06e2d
+    ru: 10ebd5d5c06e2d
+    vi: 10ebd5d5c06e2d
+    zh: 10ebd5d5c06e2d
+    zh_hant: 10ebd5d5c06e2d
+  SettingsForm.DurationRoundedUp:
+    es: 1819eb761db5e
+    fr: 1819eb761db5e
+    ja: 1819eb761db5e
+    ko: 1819eb761db5e
+    pt_br: 1819eb761db5e
+    ru: 1819eb761db5e
+    vi: 1819eb761db5e
+    zh: 1819eb761db5e
+    zh_hant: 1819eb761db5e
+  SettingsForm.DurationShorter:
+    es: 1c41fc247c2ccd
+    fr: 1c41fc247c2ccd
+    ja: 1c41fc247c2ccd
+    ko: 1c41fc247c2ccd
+    pt_br: 1c41fc247c2ccd
+    ru: 1c41fc247c2ccd
+    vi: 1c41fc247c2ccd
+    zh: 1c41fc247c2ccd
+    zh_hant: 1c41fc247c2ccd
+  SettingsForm.DurationUnitLimit:
+    es: 15d3ba3e9f4510
+    fr: 15d3ba3e9f4510
+    ja: 15d3ba3e9f4510
+    ko: 15d3ba3e9f4510
+    pt_br: 15d3ba3e9f4510
+    ru: 15d3ba3e9f4510
+    vi: 15d3ba3e9f4510
+    zh: 15d3ba3e9f4510
+    zh_hant: 15d3ba3e9f4510
   SettingsForm.FieldUnsaved:
     es: b85b1eb64d66
     fr: b85b1eb64d66

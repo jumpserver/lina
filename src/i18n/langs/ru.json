@@ -4299,7 +4299,13 @@
     "Less": "Свернуть",
     "DiscardChanges": "Отбросить изменения",
     "DefaultOption": "По умолчанию",
-    "JsonFormat": "JSON"
+    "JsonFormat": "JSON",
+    "ChangeDurationUnit": "Изменить единицу времени для параметра «{field}»?",
+    "DurationRoundedUp": "После округления вверх длительность увеличится на {difference}.",
+    "DurationUnitLimit": "Допустимая длительность — от {min} до {max}.",
+    "DurationRoundedDownAtLimit": "Чтобы не превысить предел, значение округлено вниз. Длительность уменьшится на {difference}.",
+    "DurationShorter": "Длительность уменьшится на {difference}.",
+    "DurationLonger": "Длительность увеличится на {difference}."
   },
   "SecurityLoginLimitLayout": {
     "IPRuleHelp": "Поддерживаются адреса IPv4 / IPv6, подсети CIDR и диапазоны адресов. Используйте * для совпадения со всеми IP-адресами. Добавляйте по одному элементу: нажмите Enter для сохранения и продолжайте ввод.",

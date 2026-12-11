@@ -10,7 +10,6 @@
     :numeric-fields="timeFields"
     :dividers="dividers"
     :need-get-object-detail="false"
-    :remote-fields-meta="{}"
     :perform-submit="save"
     :after-save="refreshPolicy"
     @form-ready="revealLinkedCard"
@@ -22,7 +21,7 @@ import { computed, h, onMounted, ref, shallowRef, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useProfileCards } from '../profileCards'
 import { ElMessage } from 'element-plus'
-import { SettingsForm, createSettingsNumberField } from '@/components/Settings'
+import { SettingsForm, createSettingsDurationField } from '@/components/Settings'
 import SettingsLoadState from '@/components/Settings/SettingsLoadState.vue'
 import { refreshWebSessionLock } from '@/composables/useWebSessionLock'
 import request from '@/utils/request'
@@ -84,15 +83,15 @@ const fieldsMeta = {
 
 function timeField(name, label, details) {
   const limit = preferences.value[name.replace('_time', '_limit')]
-  const min = limit ? 1 : 0
-  const max = limit || 99999
   const unlimited = name === 'client_max_session_time'
   return {
-    ...createSettingsNumberField(
-      { min, max, unit: t('Minutes'), allowEmpty: true, placeholder: t('IdleLock.FollowAdmin') },
-      t('SettingsForm.IntegerRange', { min, max })
-    ),
-    label: t('SecurityLoginSessionLayout.' + label),
+    ...createSettingsDurationField(t, {
+      policyLimit: limit,
+      baseUnit: 'minute',
+      label: t('SecurityLoginSessionLayout.' + label),
+      allowEmpty: true,
+      placeholder: t('IdleLock.FollowAdmin')
+    }),
     helpText: limit
       ? t('PersonalSecurity.TimeLimit', { minutes: limit })
       : t(unlimited ? 'PersonalSecurity.NoTimeLimit' : 'PersonalSecurity.NoLockLimit'),
