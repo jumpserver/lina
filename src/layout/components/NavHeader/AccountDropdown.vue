@@ -1,17 +1,15 @@
 <template>
   <div class="header-tools header-profile">
-    <el-dropdown
+    <HeaderDropdown
       ref="accountDropdown"
-      popper-class="nav-header-dropdown nav-account-dropdown"
-      :show-timeout="50"
+      :label="currentUser.name || $t('PersonalSettings')"
+      popper-class="nav-account-dropdown"
       @command="handleClick"
       @visible-change="handleVisibleChange"
     >
-      <span ref="accountTrigger" class="el-dropdown-link">
-        <el-avatar :src="avatarUrl" class="header-avatar" />
-        <span v-if="!isMobile">{{ currentUser.name }}</span>
-        <el-icon class="el-icon--right"><ArrowDown /></el-icon>
-      </span>
+      <el-avatar :src="avatarUrl" class="header-avatar" />
+      <span v-if="!isMobile">{{ currentUser.name }}</span>
+      <el-icon class="el-icon--right"><ArrowDown /></el-icon>
       <template #dropdown>
         <el-dropdown-menu>
           <el-dropdown-item command="ProfileIndex">
@@ -47,7 +45,7 @@
           </el-dropdown-item>
         </el-dropdown-menu>
       </template>
-    </el-dropdown>
+    </HeaderDropdown>
   </div>
 </template>
 
@@ -56,11 +54,12 @@ import { logout } from '@/utils/request'
 import { lockWebSession } from '@/composables/useWebSessionLock'
 import { mapGetters } from 'vuex'
 import { getAssetUrl } from '@/utils/assets'
+import HeaderDropdown from './HeaderDropdown.vue'
 import ThemeMode from './ThemeMode.vue'
 
 export default {
   name: 'AccountDropdown',
-  components: { ThemeMode },
+  components: { HeaderDropdown, ThemeMode },
   data() {
     return {
       avatarUrl: getAssetUrl('img/avatar.png'),
@@ -78,7 +77,7 @@ export default {
       this.$refs.themeMode?.close()
       if (this.restoreThemeFocus) {
         this.restoreThemeFocus = false
-        this.$nextTick(() => this.$refs.accountTrigger?.focus({ preventScroll: true }))
+        this.$nextTick(() => this.$refs.accountDropdown?.focusTrigger())
       }
     },
     handleThemeCommand(command, keyboard) {
@@ -135,23 +134,6 @@ export default {
     align-items: center;
     height: 100%;
     color: #fff;
-  }
-
-  .el-dropdown-link {
-    display: flex;
-    align-items: center;
-    height: 100%;
-    line-height: 1;
-    color: inherit;
-    outline: none !important;
-    box-shadow: none !important;
-
-    &:focus,
-    &:focus-visible,
-    &:active {
-      outline: none !important;
-      box-shadow: none !important;
-    }
   }
 }
 

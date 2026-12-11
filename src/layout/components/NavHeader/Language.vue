@@ -1,29 +1,34 @@
 <template>
-  <el-dropdown popper-class="nav-header-dropdown">
-    <span class="el-dropdown-link header-lang">
-      {{ currentLang.title }}<el-icon class="el-icon--right"><ArrowDown /></el-icon>
-    </span>
+  <HeaderDropdown :label="$t('Language')">
+    <svg-icon icon-class="language-globe" />
     <template #dropdown>
-      <el-dropdown-menu>
+      <el-dropdown-menu class="language-menu">
         <el-dropdown-item
           v-for="item of supportLanguages"
           :key="item.code"
+          class="language-option"
+          :aria-current="item.code === currentLang.code ? 'true' : undefined"
           @click="changeLangTo(item)"
         >
+          <el-icon class="language-check" aria-hidden="true">
+            <Check v-if="item.code === currentLang.code" />
+          </el-icon>
           {{ item.title }}
         </el-dropdown-item>
       </el-dropdown-menu>
     </template>
-  </el-dropdown>
+  </HeaderDropdown>
 </template>
 
 <script>
-import { getLangCode } from '@/i18n/utils'
+import { getI18nLocale, getLangCode } from '@/i18n/utils'
 import { getMomentLocale } from '@/i18n/moment'
 import store from '@/store'
+import HeaderDropdown from './HeaderDropdown.vue'
 
 export default {
   name: 'Language',
+  components: { HeaderDropdown },
   data() {
     return {
       langCookeName: 'django_language', // 后端Django需要的COOKIE KEY
@@ -44,7 +49,11 @@ export default {
     },
     currentLang() {
       const lang = getLangCode(true)
-      return this.supportedLangMapper[lang] || this.defaultLang
+      return (
+        this.supportedLangMapper[lang] ||
+        this.supportedLangMapper[getI18nLocale()] ||
+        this.defaultLang
+      )
     }
   },
   mounted() {
@@ -73,14 +82,24 @@ export default {
 </script>
 
 <style scoped>
-.header-lang {
-  color: white;
-  /* el-dropdown 触发器聚焦(点击)时浏览器/EP 会描一圈 outline，顶栏深色背景上很突兀，去掉。 */
-  outline: none;
+.language-menu :deep(.language-option) {
+  gap: 8px;
 }
 
-.header-lang:focus,
-.header-lang:focus-visible {
-  outline: none;
+.language-menu :deep(.language-option[aria-current='true']) {
+  background-color: var(--el-color-primary-light-9);
+  color: var(--el-color-primary);
+  font-weight: 600;
+}
+
+.language-menu :deep(.language-option .language-check) {
+  margin: 0;
+  font-size: 14px;
+}
+
+.language-menu :deep(.language-check svg) {
+  stroke: currentColor;
+  stroke-width: 32;
+  stroke-linejoin: round;
 }
 </style>

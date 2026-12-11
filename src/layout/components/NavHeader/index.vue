@@ -324,10 +324,21 @@ export default {
         }
       }
 
-      &:hover {
+      &:hover,
+      &:has(.header-menu-trigger:focus-visible) {
         background: rgba(0, 0, 0, 12%);
       }
     }
+  }
+}
+
+html.dark .header-item {
+  :deep(.header-menu-trigger:hover::after) {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    border-bottom: 1px solid var(--el-color-primary);
+    pointer-events: none;
   }
 }
 
