@@ -38,8 +38,8 @@
       <div v-if="hasButtons" class="form-buttons">
         <el-button
           v-if="defaultButton"
-          :disabled="!canSubmit"
-          :loading="isSubmitting"
+          :disabled="!canSubmit || submitLocked"
+          :loading="submitLocked"
           :size="submitBtnSize"
           class="form-submit-button"
           type="primary"
@@ -50,6 +50,8 @@
 
         <el-button
           v-if="defaultButton && hasSaveContinue"
+          :disabled="submitLocked"
+          :loading="submitLocked"
           class="form-secondary-button"
           @click="handleSaveContinueClick"
         >
@@ -188,7 +190,8 @@ export default {
     return {
       id: randomString(16),
       iSubmitBtnText: this.submitBtnText,
-      inDialog: false
+      inDialog: false,
+      submitting: false
     }
   },
   computed: {
@@ -200,6 +203,9 @@ export default {
     },
     mobile() {
       return this.$store.state.app.device === 'mobile'
+    },
+    submitLocked() {
+      return this.submitting || this.isSubmitting
     },
     drawer() {
       return this.$store.state.common.inDrawer
@@ -294,6 +300,10 @@ export default {
      * @param {boolean} [addContinue] - 是否继续添加
      */
     async submitForm(formName, addContinue) {
+      if (this.submitting) {
+        return
+      }
+      this.submitting = true
       const form = this.$refs[formName]
       try {
         await runWithoutUniqueCheck(() => form.validate())
@@ -303,6 +313,8 @@ export default {
         this.$emit('invalid', false)
         scrollToError(form)
         return false
+      } finally {
+        this.submitting = false
       }
     },
     // 重置表单
