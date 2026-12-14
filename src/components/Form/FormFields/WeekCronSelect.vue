@@ -44,6 +44,7 @@
   </div>
 </template>
 <script>
+import * as _ from 'lodash-es'
 const createArr = (len) => {
   return Array.from(Array(len)).map((ret, id) => id)
 }

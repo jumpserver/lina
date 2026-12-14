@@ -5,6 +5,7 @@ import { assetFieldsMeta } from '@/views/assets/const'
 import AutomationMethodField from './AutomationMethodField'
 import PlatformProtocolSelector from './PlatformProtocolSelector.vue'
 import PlatformIconSelect from './PlatformIconSelect.vue'
+import * as _ from 'lodash-es'
 
 const needSettingParamsFields = ['push_account', 'change_secret']
 

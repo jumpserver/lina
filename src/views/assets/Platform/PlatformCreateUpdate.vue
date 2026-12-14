@@ -21,6 +21,7 @@
 import GenericCreateUpdatePage from '@/layout/components/GenericCreateUpdatePage'
 import { platformFieldsMeta, setAutomations, updateAutomationParams } from './const'
 import { getVisiblePlatformProtocols } from '../assetProtocols'
+import * as _ from 'lodash-es'
 
 export default {
   name: 'PlatformCreateUpdate',

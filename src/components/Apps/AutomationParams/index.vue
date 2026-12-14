@@ -30,7 +30,7 @@ import i18n from '@/i18n/i18n'
 import { getActionMeta } from '@/api/common'
 import Dialog from '../../Dialog'
 import AutoDataForm from '../../Form/AutoDataForm'
-import _ from 'lodash'
+import * as _ from 'lodash-es'
 
 function normalizeParams(value) {
   return value && typeof value === 'object' && !Array.isArray(value) ? value : {}

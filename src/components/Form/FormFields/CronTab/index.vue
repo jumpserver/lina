@@ -20,6 +20,7 @@
 <script>
 import Crontab from './Crontab.vue'
 import Dialog from '@/components/Dialog/index.vue'
+import * as _ from 'lodash-es'
 
 export default {
   components: { Crontab, Dialog },

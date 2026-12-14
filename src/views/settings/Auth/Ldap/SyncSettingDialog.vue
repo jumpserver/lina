@@ -18,6 +18,7 @@ import { Required } from '@/components/Form/DataForm/rules'
 import Select2 from '@/components/Form/FormFields/Select2.vue'
 import { SettingsFormDialog, SettingsNumberInput } from '@/components/Settings'
 import { crontab, is_periodic } from '@/components/const'
+import * as _ from 'lodash-es'
 
 export default {
   name: 'SyncSettingDialog',

@@ -76,6 +76,7 @@
 <script>
 import BaseFormatter from './base.vue'
 import Icon from '@/components/Widgets/Icon/index.vue'
+import * as _ from 'lodash-es'
 
 // Icons default to Free Regular in the Icon component; declare Solid explicitly when needed.
 const ACTION_ICON_MAP = {

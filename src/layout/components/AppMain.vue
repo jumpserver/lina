@@ -12,6 +12,7 @@ import { defineAsyncComponent } from 'vue'
 import { mapGetters } from 'vuex'
 import RouteDrawerHost from '@/components/Drawer/RouteDrawerHost.vue'
 import CachedRouterView from '@/layout/components/CachedRouterView.vue'
+import * as _ from 'lodash-es'
 
 export default {
   name: 'AppMain',

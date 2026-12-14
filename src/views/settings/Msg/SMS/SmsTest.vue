@@ -23,7 +23,7 @@
 </template>
 
 <script>
-import isEqual from 'lodash/isEqual'
+import { isEqual } from 'lodash-es'
 import PhoneInput from '@/components/Form/FormFields/PhoneInput.vue'
 import { SETTINGS_EDITOR_CONTEXT } from '@/components/Settings/context'
 import SendTestIcon from '../SendTestIcon.vue'

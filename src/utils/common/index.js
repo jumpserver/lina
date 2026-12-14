@@ -5,7 +5,7 @@ import { getBasePath } from '@/utils/storage'
 import { toSentenceCase } from './string'
 import { ObjectLocalStorage } from './objectLocalStorage'
 import { toPlainTextMessage } from './message'
-import _ from 'lodash'
+import * as _ from 'lodash-es'
 
 export { toSentenceCase }
 

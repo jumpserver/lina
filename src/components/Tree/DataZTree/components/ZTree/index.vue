@@ -47,7 +47,7 @@ import '@ztree/ztree_v3/js/jquery.ztree.exhide.min.js'
 import '@/styles/ztree.css'
 import '@/styles/ztree_icon.scss'
 import axiosRetry from 'axios-retry'
-import _ from 'lodash'
+import * as _ from 'lodash-es'
 
 const defaultObject = {
   type: Object,

@@ -111,10 +111,10 @@
   </el-form-item>
 </template>
 <script>
-import _frompairs from 'lodash/fromPairs'
-import _get from 'lodash/get'
-import _includes from 'lodash/includes'
-import _topairs from 'lodash/toPairs'
+import { fromPairs as _frompairs } from 'lodash-es'
+import { get as _get } from 'lodash-es'
+import { includes as _includes } from 'lodash-es'
+import { toPairs as _topairs } from 'lodash-es'
 import { markRaw, toRaw, inject } from 'vue'
 import { FORM_RENDERER_KEY } from '../context'
 import getEnableWhenStatus from '../util/enable-when'

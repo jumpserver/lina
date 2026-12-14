@@ -12,6 +12,7 @@
 </template>
 
 <script>
+import * as _ from 'lodash-es'
 export default {
   name: 'FormTypeField',
   props: {

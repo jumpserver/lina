@@ -12,6 +12,7 @@ import {
 import { message } from '@/utils/vue/message'
 import { reactive } from 'vue'
 import { CLICKHOUSE_HTTP_PROTOCOL } from './assetProtocols'
+import * as _ from 'lodash-es'
 
 export const filterSelectValues = (values) => {
   if (!values) return

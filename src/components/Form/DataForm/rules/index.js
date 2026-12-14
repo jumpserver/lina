@@ -1,5 +1,6 @@
 import i18n from '@/i18n/i18n'
 import request from '@/utils/request'
+import * as _ from 'lodash-es'
 
 export const Required = {
   required: true,

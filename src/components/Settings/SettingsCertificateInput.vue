@@ -224,7 +224,7 @@
   </div>
 </template>
 <script>
-import isEqual from 'lodash/isEqual'
+import { isEqual } from 'lodash-es'
 import { useId } from 'vue'
 import SettingsInput from './SettingsInput.vue'
 import SettingsCertificateSummary from './SettingsCertificateSummary.vue'

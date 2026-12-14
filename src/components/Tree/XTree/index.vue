@@ -372,6 +372,7 @@ import {
   setShowCurrentAssetValue
 } from '@/utils/common/index'
 import { createXTreeSetting, X_TREE_LOAD_MODES, X_TREE_SEARCH_PLACEMENTS } from './config'
+import * as _ from 'lodash-es'
 
 const DEFAULT_NODE_INDENT = 14
 const DEFAULT_NODE_ROW_HEIGHT = 26

@@ -19,6 +19,7 @@ import {
   SettingsSelect,
   createSettingsNumberField
 } from '@/components/Settings'
+import * as _ from 'lodash-es'
 
 export default {
   name: 'TicketSettings',

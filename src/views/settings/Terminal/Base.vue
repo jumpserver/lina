@@ -14,6 +14,7 @@
 
 <script>
 import { SettingsForm, SettingsRadioGroup, SettingsSelect } from '@/components/Settings'
+import * as _ from 'lodash-es'
 
 export default {
   name: 'TerminalBasicSettings',

@@ -31,7 +31,6 @@ import { toPlainTextMessage } from '@/utils/common/message'
 import xss from '@/utils/secure'
 import moment, { getMomentLocale } from '@/i18n/moment'
 import DOMPurify from 'dompurify'
-import _ from 'lodash'
 import { ElMessageBox } from 'element-plus'
 
 moment.locale(getMomentLocale(i18n.global.locale.value))
@@ -107,7 +106,6 @@ async function initApp() {
   }
   app.config.globalProperties.$xss = xss
   app.config.globalProperties.$eventBus = eventBus
-  app.config.globalProperties._ = _
   app.config.globalProperties.$log = console
   // Override with i18n-bound functions after plugin install
   app.config.globalProperties.$t = identityT
@@ -116,7 +114,6 @@ async function initApp() {
   // 设置全局错误处理器
   setupErrorHandler(app)
 
-  window._ = _
   // v-html 在模板编译阶段统一转换为 window.$xss.process(...)
   window.$xss = xss
 

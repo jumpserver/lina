@@ -179,6 +179,7 @@
 </template>
 
 <script>
+import * as _ from 'lodash-es'
 const OPERATOR_MENU_FOCUS_DELAY = 320
 
 export default {
