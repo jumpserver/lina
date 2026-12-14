@@ -4,37 +4,32 @@
     :close-on-click-modal="false"
     :destroy-on-close="true"
     :title="$tc('BindResource')"
-    top="80px"
     width="768px"
     @cancel="handleCancel"
     @confirm="handleConfirm"
   >
-    <div style="padding: 0 20px 20px">
-      <el-row class="type-row jms-form-controls">
-        <label class="type-label" for="">{{ $t('ResourceType') }}: </label>
-        <el-select v-model="select2.value" class="select2" @change="handleChangeType">
-          <el-option-group v-for="group in select2.options" :key="group.label" :label="group.label">
-            <el-option
-              v-for="item in group.options"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-option-group>
-        </el-select>
-      </el-row>
-      <el-row>
-        <div class="label-zone">
-          <label class="table-label" for="">{{ $t('SelectResource') }}: </label>
-        </div>
-        <krryPaging
-          v-bind="pagingTransfer"
-          v-if="!transferLoading"
-          ref="pageTransfer"
-          class="transfer"
-        />
-      </el-row>
+    <el-row class="type-row jms-form-controls">
+      <label class="type-label" for="">{{ $t('ResourceType') }}: </label>
+      <el-select v-model="select2.value" class="select2" @change="handleChangeType">
+        <el-option-group v-for="group in select2.options" :key="group.label" :label="group.label">
+          <el-option
+            v-for="item in group.options"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
+        </el-option-group>
+      </el-select>
+    </el-row>
+    <div class="label-zone">
+      <label class="table-label" for="">{{ $t('SelectResource') }}: </label>
     </div>
+    <krryPaging
+      v-bind="pagingTransfer"
+      v-if="!transferLoading"
+      ref="pageTransfer"
+      class="transfer"
+    />
   </Dialog>
 </template>
 
@@ -150,18 +145,16 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.table {
-  margin: 20px;
-}
-
-.el-row {
-  margin: 20px 0;
+.transfer {
+  // 为弹窗标题、资源类型、穿梭框头尾和操作按钮预留空间，列表至少显示两行。
+  --transfer-body-height: clamp(116px, 100dvh - 330px, 335px);
 }
 
 // 资源类型行:label 在左,select 占满剩余宽度(右边缘与下方穿梭框对齐)
 .type-row {
   display: flex;
   align-items: center;
+  margin-bottom: 16px;
 
   .type-label {
     margin-right: 12px;
