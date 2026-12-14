@@ -65,7 +65,9 @@ const forms = {
     return {
       sections: {
         Basic: {
-          AUTH_PASSKEY: { ...enable, helpText: text('PasskeyHelp') },
+          AUTH_PASSKEY: { ...enable, helpText: text('PasskeyHelp') }
+        },
+        SiteInfo: {
           FIDO_SERVER_ID: input({
             label: text('PasskeyDomain'),
             placeholder: window.location.hostname,

@@ -78,7 +78,12 @@ export default {
         [
           '',
           sections.flatMap((s) => s.fields),
-          { subgroup: true, compact: true, formCard: true, formSections: sections }
+          {
+            subgroup: true,
+            compact: true,
+            formCard: true,
+            formSections: this.enabled ? sections : []
+          }
         ]
       ]
     },
