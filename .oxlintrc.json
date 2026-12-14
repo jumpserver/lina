@@ -6,7 +6,6 @@
     "es6": true
   },
   "globals": {
-    "_": "readonly",
     "$xss": "readonly",
     "__BUILD_TIME__": "readonly"
   },

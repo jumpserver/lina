@@ -1,4 +1,4 @@
-import _ from 'lodash'
+import * as _ from 'lodash-es'
 
 const LABEL_API = '/api/v1/labels/labels/'
 const LABEL_LIMIT = 200

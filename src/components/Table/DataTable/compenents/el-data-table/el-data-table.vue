@@ -229,9 +229,10 @@ import { omitVueListeners, pickVueListeners } from '@/utils/vue'
 import { markRaw, toRaw } from 'vue'
 import { useLocale } from 'element-plus'
 import merge from 'deepmerge'
-import _get from 'lodash/get'
-import _isEmpty from 'lodash/isEmpty'
-import _values from 'lodash/values'
+import { debounce as _debounce } from 'lodash-es'
+import { get as _get } from 'lodash-es'
+import { isEmpty as _isEmpty } from 'lodash-es'
+import { values as _values } from 'lodash-es'
 import ElDataTableColumn from './components/el-data-table-column'
 import SelfLoadingButton from './components/self-loading-button.vue'
 import TheDialog, { dialogModes } from './components/the-dialog.vue'
@@ -1123,7 +1124,7 @@ export default {
     }
   },
   created() {
-    this.debouncedGetListFromRemote = _.debounce(this.getListFromRemote, 300)
+    this.debouncedGetListFromRemote = _debounce(this.getListFromRemote, 300)
   },
   beforeUnmount() {
     this.tableContentObserver?.disconnect()

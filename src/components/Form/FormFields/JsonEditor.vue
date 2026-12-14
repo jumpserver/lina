@@ -42,7 +42,7 @@ import { basicSetup, EditorView } from 'codemirror'
 import { StreamLanguage } from '@codemirror/language'
 import { json } from '@codemirror/legacy-modes/mode/javascript'
 import { markRaw } from 'vue'
-import _isEqual from 'lodash/isEqual'
+import { isEqual as _isEqual } from 'lodash-es'
 import { observeGutterWidth } from '@/components/Settings/bodyEditor/gutterWidth'
 
 function stringifyValue(value) {

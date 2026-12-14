@@ -16,6 +16,7 @@
 import { useId } from 'vue'
 import { SettingsForm, SettingsInput } from '@/components/Settings'
 import AnnouncementContentEditor from './AnnouncementContentEditor.vue'
+import * as _ from 'lodash-es'
 
 const contentFields = ['SUBJECT', 'CONTENT', 'LINK']
 const dateFields = ['DATE_START', 'DATE_END']

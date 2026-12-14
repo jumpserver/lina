@@ -20,7 +20,7 @@
 </template>
 <script>
 import { legacyIconComponents } from '@/icons/legacy-icon-map'
-import _ from 'lodash'
+import * as _ from 'lodash-es'
 
 export default {
   name: 'DrawerPanel',

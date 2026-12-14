@@ -9,6 +9,7 @@
 
 <script>
 import { TabPage } from '@/layout/components'
+import * as _ from 'lodash-es'
 
 export default {
   name: 'Index',

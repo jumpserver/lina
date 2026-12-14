@@ -30,6 +30,7 @@ import GenericCreateUpdateForm from '@/layout/components/GenericCreateUpdateForm
 import SettingsDataForm from './SettingsDataForm.vue'
 import SettingsFormPanel from './SettingsFormPanel.vue'
 import { SETTINGS_FORM_LAYOUT_DEFAULT, SETTINGS_FORM_PANEL } from './context'
+import * as _ from 'lodash-es'
 
 export default {
   name: 'SettingsForm',

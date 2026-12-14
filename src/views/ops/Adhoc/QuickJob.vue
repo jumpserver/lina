@@ -46,7 +46,7 @@
 </template>
 
 <script>
-import _isequal from 'lodash/isEqual'
+import { isEqual as _isequal, omit as _omit } from 'lodash-es'
 import QuickJobTerm from '@/views/ops/Adhoc/components/QuickJobTerm.vue'
 import CodeEditor from '@/components/Form/FormFields/CodeEditor'
 import Page from '@/layout/components/Page'
@@ -467,8 +467,8 @@ export default {
     },
     shouldReRequest(payload) {
       if (!this.lastRequestPayload) return true
-      const current = _.omit(payload, ['args'])
-      const last = _.omit(this.lastRequestPayload, ['args'])
+      const current = _omit(payload, ['args'])
+      const last = _omit(this.lastRequestPayload, ['args'])
       return !_isequal(current, last)
     },
     execute() {

@@ -20,6 +20,7 @@
 <script>
 import AuthFormLoader from './components/AuthFormLoader.vue'
 import { SettingsForm, SettingsInput } from '@/components/Settings'
+import * as _ from 'lodash-es'
 
 const inputNames = ['EMAIL_SUFFIX', 'FORGOT_PASSWORD_URL']
 const settingNames = [...inputNames, 'LOGIN_REDIRECT_MSG_ENABLED']

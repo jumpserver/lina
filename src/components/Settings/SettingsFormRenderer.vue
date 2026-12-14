@@ -162,6 +162,7 @@ import SettingsFormSection from './SettingsFormSection.vue'
 import SettingsStatusIcon from './SettingsStatusIcon.vue'
 import { observeCardColumnLayout } from './cardColumnLayout'
 import { PAGE_SIDEBAR_FIT } from '@/layout/components/pageContentLayout'
+import * as _ from 'lodash-es'
 
 const RenderFormItem = ElFormRenderer.components.RenderFormItem
 

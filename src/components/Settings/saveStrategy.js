@@ -1,6 +1,7 @@
 // Shared persistence policy: ordinary cards save complete edits automatically;
 // FormCards and explicit confirmation dialogs keep their own submit boundary.
 import getEnableWhenStatus from '@/components/Form/DataForm/components/el-form-renderer/util/enable-when'
+import * as _ from 'lodash-es'
 
 export default {
   props: {

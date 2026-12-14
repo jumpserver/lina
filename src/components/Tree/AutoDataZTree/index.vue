@@ -36,6 +36,7 @@ import { getErrorResponseMsg, getShowCurrentAssetValue } from '@/utils/common/in
 import { omitVueListeners, pickVueListeners } from '@/utils/vue'
 import { mapGetters } from 'vuex'
 import DataZTree from '../DataZTree/index.vue'
+import * as _ from 'lodash-es'
 
 export default {
   name: 'AutoDataZTree',

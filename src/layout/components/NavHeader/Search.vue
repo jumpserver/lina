@@ -149,7 +149,7 @@
 <script>
 import Icon from '@/components/Widgets/Icon/index.vue'
 import { ObjectLocalStorage } from '@/utils/common/objectLocalStorage'
-import _ from 'lodash'
+import * as _ from 'lodash-es'
 import { mapGetters } from 'vuex'
 import { collectSearchRoutes, filterSearchRoutes } from './searchRoutes'
 

@@ -34,7 +34,7 @@ import ColumnSettingPopover from './components/ColumnSettingPopover.vue'
 import { orderActionColumn, TableColumnsGenerator } from './utils'
 import { reorderColumnsByHeader } from './column-order'
 import { getRenderedColumnWidths } from './column-width'
-import _ from 'lodash'
+import * as _ from 'lodash-es'
 import { markRaw, toRaw } from 'vue'
 
 const DEFAULT_SELECTION_COLUMN_WIDTH = 48

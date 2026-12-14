@@ -233,6 +233,7 @@ import { formatFileSize } from '@/utils/common/index'
 import store from '@/store'
 import SelectJobAssetDialog from '@/views/ops/Adhoc/components/SelectJobAssetDialog.vue'
 import ConfirmRunAssetsDialog from '@/views/ops/Adhoc/components/ConfirmRunAssetsDialog.vue'
+import * as _ from 'lodash-es'
 
 export default {
   name: 'FileTransfer',

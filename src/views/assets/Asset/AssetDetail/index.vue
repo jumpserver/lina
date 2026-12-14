@@ -23,6 +23,7 @@ import {
   publishAssetPageContext,
   clearAssetPageContext
 } from '@/components/Apps/ChatAi/utils/pageContext'
+import * as _ from 'lodash-es'
 
 export default {
   name: 'AssetListDetail',

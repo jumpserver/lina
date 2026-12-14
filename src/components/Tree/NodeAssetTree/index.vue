@@ -359,6 +359,7 @@ import {
   normalizeNodeAssetResponse,
   toNodeAssetResource
 } from './provider'
+import * as _ from 'lodash-es'
 
 const SETTINGS_CACHE_PREFIX = 'jms.node-asset-tree.settings.'
 const assetNameCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })

@@ -108,7 +108,7 @@ import { useId } from 'vue'
 import SettingsDialog from '@/components/Settings/SettingsDialog.vue'
 import SettingsSelect from '@/components/Settings/SettingsSelect.vue'
 import { encryptPassword } from '@/utils/secure'
-import _ from 'lodash'
+import * as _ from 'lodash-es'
 
 export default {
   name: 'UserConfirmDialog',

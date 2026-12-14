@@ -170,7 +170,7 @@
 </template>
 
 <script>
-import _ from 'lodash'
+import * as _ from 'lodash-es'
 import DataActions from '@/components/Common/DataActions/index.vue'
 import Dialog from '@/components/Dialog'
 import ILabel from '@/components/Widgets/ILabel'

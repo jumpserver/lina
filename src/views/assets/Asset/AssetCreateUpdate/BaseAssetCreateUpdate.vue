@@ -8,6 +8,7 @@ import { encryptPassword } from '@/utils/session-encrypt'
 import { getUpdateObjURL, setUrlParam, getSelectedAssetNodeId } from '@/utils/common/index'
 import { assetFieldsMeta, getWebAssetSettingDefaults } from '@/views/assets/const'
 import { getAssetProtocolChoices, getAssetProtocolHelpKey } from '@/views/assets/assetProtocols'
+import * as _ from 'lodash-es'
 
 const getRelatedId = (value) => value?.pk ?? value?.id ?? value?.value ?? value
 
