@@ -12,12 +12,14 @@
 </template>
 
 <script>
-import 'echarts'
 import { mapGetters } from 'vuex'
+import { VueECharts, initECharts } from '@/libs/charts'
 import { ECHARTS_DARK_THEME, ECHARTS_LIGHT_THEME } from '@/utils/theme/echarts'
 
+initECharts()
+
 export default {
-  components: {},
+  components: { echarts: VueECharts },
   inheritAttrs: false,
   props: {
     options: {

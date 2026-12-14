@@ -1,4 +1,4 @@
-import * as echarts from 'echarts'
+import { registerTheme } from 'echarts/core'
 
 export const ECHARTS_LIGHT_THEME = 'lina-light'
 export const ECHARTS_DARK_THEME = 'lina-dark'
@@ -44,5 +44,5 @@ const darkTheme = {
   }
 }
 
-echarts.registerTheme(ECHARTS_LIGHT_THEME, lightTheme)
-echarts.registerTheme(ECHARTS_DARK_THEME, darkTheme)
+registerTheme(ECHARTS_LIGHT_THEME, lightTheme)
+registerTheme(ECHARTS_DARK_THEME, darkTheme)

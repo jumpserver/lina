@@ -5,8 +5,6 @@
 </template>
 
 <script>
-// eslint-disable-next-line no-unused-vars
-import * as echarts from 'echarts'
 import { mix } from '@/utils/theme/color'
 import { resolveThemeColors } from '@/utils/theme/palette'
 import Echart from '@/components/Dashboard/Echart.vue'

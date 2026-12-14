@@ -21,7 +21,6 @@ import { installElementPlusIcons } from '@/icons/element-plus-icons'
 import '@/guards' // permission control
 import { installDirectives } from '@/directive'
 import i18n, { elementLocale } from './i18n/i18n'
-import ChartsPlugin from '@/libs/charts'
 import createContextService from '@/libs/context'
 import { setupErrorHandler } from '@/libs/errors'
 import CookiePlugin from '@/libs/cookie'
@@ -78,7 +77,6 @@ async function initApp() {
     size: 'small'
   })
   app.use(CookiePlugin)
-  app.use(ChartsPlugin)
   app.use(createContextService({ router }))
 
   // v-sanitize: 手动注册(v-sanitize npm 包用 Vue.prototype 不兼容 Vue 3)
