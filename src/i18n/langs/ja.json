@@ -1506,8 +1506,6 @@
   "PasswordRule": "パスワードルール",
   "PasswordSecurity": "パスワードセキュリティ",
   "PasswordStrategy": "暗号文生成戦略",
-  "PasswordWillExpiredPrefixMsg": "パスワードは間もなく ",
-  "PasswordWillExpiredSuffixMsg": "日後に期限切れとなりますので、早急にパスワードの変更をお願いします。",
   "Paste": "ペースト",
   "Pause": "停止",
   "PauseTaskSendSuccessMsg": "停止タスクが発行されていますので、しばらくしてから再度更新してください。",
@@ -5328,7 +5326,10 @@
     "Uppercase": "英大文字",
     "Lowercase": "英小文字",
     "Digit": "数字",
-    "Special": "記号"
+    "Special": "記号",
+    "ExpiresIn": "パスワードは{time}に有効期限が切れます（{date}）",
+    "History": "直近 {count} 回のパスワードは再利用できません。",
+    "Description": "ローカルユーザーとしてログインするときに使用するパスワードです。"
   },
   "ProfilePreferences": {
     "GeneralHelp": "表示言語と、ファイルのアップロード時に同名のファイルがある場合の処理を設定します",

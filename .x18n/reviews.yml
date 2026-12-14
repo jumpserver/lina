@@ -8535,6 +8535,16 @@ sources:
     pt_br: d9eba258894c7
     ru: d9eba258894c7
     vi: d9eba258894c7
+  ProfileLoginPassword.Description:
+    es: 531b5b0d92654
+    fr: 531b5b0d92654
+    ja: 531b5b0d92654
+    ko: 531b5b0d92654
+    pt_br: 531b5b0d92654
+    ru: 531b5b0d92654
+    vi: 531b5b0d92654
+    zh: 531b5b0d92654
+    zh_hant: 531b5b0d92654
   ProfileLoginPassword.Digit:
     es: 14d656ddb105a
     fr: 14d656ddb105a
@@ -8545,6 +8555,26 @@ sources:
     vi: 14d656ddb105a
     zh: 14d656ddb105a
     zh_hant: 14d656ddb105a
+  ProfileLoginPassword.ExpiresIn:
+    es: a15710d25448b
+    fr: a15710d25448b
+    ja: a15710d25448b
+    ko: a15710d25448b
+    pt_br: a15710d25448b
+    ru: a15710d25448b
+    vi: a15710d25448b
+    zh: a15710d25448b
+    zh_hant: a15710d25448b
+  ProfileLoginPassword.History:
+    es: 8e3535a9fdc12
+    fr: 8e3535a9fdc12
+    ja: 8e3535a9fdc12
+    ko: 8e3535a9fdc12
+    pt_br: 8e3535a9fdc12
+    ru: 8e3535a9fdc12
+    vi: 8e3535a9fdc12
+    zh: 8e3535a9fdc12
+    zh_hant: 8e3535a9fdc12
   ProfileLoginPassword.Lowercase:
     es: 126f2c1c2b075c
     fr: 126f2c1c2b075c

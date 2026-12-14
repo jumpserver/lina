@@ -1512,8 +1512,6 @@
   "PasswordRule": "密碼規則",
   "PasswordSecurity": "密碼安全",
   "PasswordStrategy": "密文生成策略",
-  "PasswordWillExpiredPrefixMsg": "密碼即將在 ",
-  "PasswordWillExpiredSuffixMsg": "天後過期，請盡快修改您的密碼。",
   "Paste": "黏貼",
   "Pause": "暫停",
   "PauseTaskSendSuccessMsg": "暫停任務已下發，請稍後刷新查看",
@@ -5335,7 +5333,10 @@
     "Uppercase": "英文大寫字母",
     "Lowercase": "英文小寫字母",
     "Digit": "數字",
-    "Special": "特殊字元"
+    "Special": "特殊字元",
+    "ExpiresIn": "密碼將在 {time}到期（{date}）",
+    "History": "新密碼不能與最近 {count} 次使用的密碼相同",
+    "Description": "用於本機使用者登入時驗證身分"
   },
   "ProfilePreferences": {
     "GeneralHelp": "設定介面語言及上傳檔案時遇到同名檔案的處理方式",

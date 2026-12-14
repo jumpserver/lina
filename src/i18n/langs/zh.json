@@ -1629,8 +1629,6 @@
   "PasswordRule": "密码规则",
   "PasswordSecurity": "密码安全",
   "PasswordStrategy": "密文生成策略",
-  "PasswordWillExpiredPrefixMsg": "密码即将在 ",
-  "PasswordWillExpiredSuffixMsg": "天 后过期，请尽快修改您的密码。",
   "Paste": "粘贴",
   "Pause": "暂停",
   "PauseTaskSendSuccessMsg": "暂停任务已下发，请稍后刷新查看",
@@ -5362,7 +5360,10 @@
     "Uppercase": "大写字母",
     "Lowercase": "小写字母",
     "Digit": "数字",
-    "Special": "特殊字符"
+    "Special": "特殊字符",
+    "ExpiresIn": "密码将在 {time}过期（{date}）",
+    "History": "新密码不能与最近 {count} 次使用的密码相同",
+    "Description": "用于本地用户登录时验证身份"
   },
   "ProfilePreferences": {
     "GeneralHelp": "设置界面语言和上传文件重名时的处理方式",
