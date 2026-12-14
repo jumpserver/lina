@@ -35,7 +35,7 @@ export default [
     meta: {
       ...reportMeta(i18n.t('AuditReportCenter')),
       menuTitle: i18n.t('AuditReportOverviewMenu'),
-      icon: 'file',
+      icon: 'nav-report',
       cacheIgnoreQueryKeys: ['theme', 'section']
     }
   },
@@ -56,7 +56,7 @@ export default [
     path: 'scheduled',
     name: 'AuditReportScheduledDelivery',
     component: () => import('@/views/reports/center/ReportSubscriptions.vue'),
-    meta: { ...reportMeta(i18n.t('ReportMail.Schedule')), icon: 'task' }
+    meta: { ...reportMeta(i18n.t('ReportMail.Schedule')), icon: 'nav-calendar' }
   },
   {
     path: 'overview',

@@ -31,7 +31,7 @@ export default {
   name: 'SystemSetting',
   meta: {
     title: i18n.t('Settings'),
-    icon: 'system-setting',
+    icon: 'nav-setting',
     view: 'settings',
     type: 'view',
     showNavSwitcher: false,
@@ -45,7 +45,7 @@ export default {
       component: () => import('@/views/settings/Basic'),
       meta: {
         title: i18n.t('BasicSettings'),
-        icon: 'basic',
+        icon: 'nav-sliders',
         disableGoBack: true,
         permissions: ['settings.change_basic']
       }
@@ -67,7 +67,7 @@ export default {
           name: 'OrganizationList',
           meta: {
             title: i18n.t('OrganizationList'),
-            icon: 'organization-set',
+            icon: 'nav-network',
             permissions: ['orgs.view_organization']
           }
         },
@@ -116,7 +116,7 @@ export default {
         app: 'rbac',
         disableOrgsChange: true,
         licenseRequired: true,
-        icon: 'role'
+        icon: 'nav-user-group'
       },
       children: [
         {
@@ -173,7 +173,7 @@ export default {
       meta: {
         permissions: ['assets.view_platform'],
         resource: 'platform',
-        icon: 'platform',
+        icon: 'nav-box',
         app: 'assets',
         disableOrgsChange: true
       },
@@ -214,7 +214,7 @@ export default {
       component: () => import('@/views/settings/ChatAI'),
       meta: {
         title: i18n.t('ChatAI'),
-        icon: 'short-message',
+        icon: 'nav-agent',
         disableGoBack: true,
         permissions: ['settings.change_chatai | settings.change_auth']
       }
@@ -225,7 +225,7 @@ export default {
       component: () => import('@/views/settings/Msg'),
       meta: {
         title: i18n.t('Notifications'),
-        icon: 'remind',
+        icon: 'nav-bell',
         permissions: [
           'settings.change_email | settings.change_sms | settings.change_systemmsgsubscription | settings.change_announcement'
         ]
@@ -238,7 +238,7 @@ export default {
       beforeEnter: (to) => redirectLegacyFeatureSettings(to),
       meta: {
         title: i18n.t('Features'),
-        icon: 'feature',
+        icon: 'nav-shapes',
         permissions: [
           'settings.change_ticket | settings.change_ops | settings.change_vault | settings.change_virtualapp'
         ]
@@ -250,7 +250,7 @@ export default {
       component: () => import('@/views/settings/Auth'),
       meta: {
         title: i18n.t('Auth'),
-        icon: 'attestation',
+        icon: 'nav-user-check',
         permissions: ['settings.change_auth']
       }
     },
@@ -272,7 +272,7 @@ export default {
           component: () => import('@/views/settings/Storage'),
           meta: {
             title: i18n.t('StorageSetting'),
-            icon: 'storage',
+            icon: 'nav-database',
             permissions: ['settings.change_terminal']
           }
         },
@@ -340,7 +340,7 @@ export default {
           component: () => import('@/views/settings/Terminal'),
           meta: {
             title: i18n.t('Terminal'),
-            icon: 'terminal-set',
+            icon: 'nav-nodes',
             permissions: ['settings.change_terminal']
           }
         },
@@ -430,7 +430,7 @@ export default {
           component: () => import('@/views/settings/Applet'),
           meta: {
             title: i18n.t('Applets'),
-            icon: 'application',
+            icon: 'nav-grid',
             permissions: ['terminal.view_applet | terminal.view_applethost']
           }
         },
@@ -575,7 +575,7 @@ export default {
       component: () => import('@/views/settings/Security'),
       meta: {
         title: i18n.t('Security'),
-        icon: 'security',
+        icon: 'nav-shield',
         permissions: ['settings.change_security']
       }
     },
@@ -585,7 +585,7 @@ export default {
       component: () => import('@/views/settings/Interface'),
       meta: {
         title: i18n.t('InterfaceSettings'),
-        icon: 'face',
+        icon: 'nav-palette',
         licenseRequired: true,
         permissions: ['settings.change_interface']
       }
@@ -596,7 +596,7 @@ export default {
       component: () => import('@/views/settings/Tool'),
       meta: {
         title: i18n.t('SystemTools'),
-        icon: 'tools',
+        icon: 'nav-tools',
         permissions: ['settings.change_systemtools']
       }
     },
@@ -608,7 +608,7 @@ export default {
       },
       meta: {
         title: i18n.t('BaseSystemTasks'),
-        icon: 'tasks',
+        icon: 'nav-tasks',
         permissions: ['settings.change_ops']
       },
       children: [
@@ -650,7 +650,7 @@ export default {
       name: 'DeviceManager',
       meta: {
         title: i18n.t('DeviceManager'),
-        icon: 'device',
+        icon: 'nav-monitor',
         permissions: ['rbac.view_jdmc'],
         externalAction: {
           type: 'jdmc',
@@ -670,7 +670,7 @@ export default {
       component: () => import('@/views/settings/License'),
       meta: {
         title: i18n.t('License'),
-        icon: 'license',
+        icon: 'nav-award',
         permissions: ['settings.change_license']
       },
       beforeEnter: (_to, from, next) => {

@@ -46,6 +46,24 @@ $single-menu-height: 38px;
     margin-right: 10px;
   }
 
+  &:is(.left-menu, .menu-main) {
+    .svg-icon {
+      flex: none;
+      width: var(--menu-icon-size, 14px) !important;
+      height: var(--menu-icon-size, 14px) !important;
+      margin-right: var(--menu-icon-gap, 8px);
+    }
+
+    html:not(.dark) & {
+      :is(.el-menu-item, .el-sub-menu):not(.is-active, :hover, :focus-within) {
+        .svg-icon,
+        .item-title::after {
+          opacity: 0.8;
+        }
+      }
+    }
+  }
+
   .submenu-item {
     .item-title {
       font-size: 12px;
@@ -71,6 +89,25 @@ $single-menu-height: 38px;
       overflow: hidden; /* 隐藏超出内容 */
       text-overflow: ellipsis; /* 超出部分显示省略号 */
       -webkit-line-clamp: 2; /* 限制显示两行 */
+    }
+  }
+
+  &.left-menu:not(.el-menu--collapse) a[target='_blank'] .el-menu-item {
+    padding-inline-end: 8px;
+
+    .item-title {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .item-title::after {
+      content: '';
+      flex: none;
+      width: 1em;
+      height: 1em;
+      background-color: currentColor;
+      mask: url('@/assets/img/menu-external-link.svg') center / contain no-repeat;
     }
   }
 

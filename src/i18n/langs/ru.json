@@ -5403,11 +5403,16 @@
   "SecurityEventReportMenu": "Безопасность",
   "AssetAccountOverviewMenu": "Активы и аккаунты",
   "AccountOperationsReportMenu": "Учётные записи",
-  "ColorMode": "Светлый/тёмный режим",
+  "ColorMode": "Тема",
   "ColorModeLight": "Светлый режим",
   "ColorModeDark": "Тёмный режим",
   "AuditReportOverviewMenu": "Обзор отчётов",
   "AutomationReportRecipients": "Получатели отчёта",
   "UserDeletedMsg": "Пользователь удалён.",
-  "FileTransferSummary": "Файлов: {files} ({size}) → активов: {assets} · {account} · {path}"
+  "FileTransferSummary": "Файлов: {files} ({size}) → активов: {assets} · {account} · {path}",
+  "LanguageMenu": "Язык",
+  "AccountMenu": {
+    "Personal": "Личное",
+    "Security": "Безопасность"
+  }
 }

@@ -8,7 +8,7 @@ export default {
   component: Layout,
   meta: {
     title: i18n.t('PersonalSettings'),
-    icon: 'personal',
+    icon: 'nav-setting',
     view: 'profile',
     type: 'view',
     showNavSwitcher: false,
@@ -22,7 +22,7 @@ export default {
       component: () => import('@/views/profile/index'),
       meta: {
         title: i18n.t('YourProfile'),
-        icon: 'attestation',
+        icon: 'nav-setting',
         permissions: []
       }
     },
@@ -30,14 +30,13 @@ export default {
       path: '/profile/password-and-ssh-key',
       component: empty,
       meta: {
-        icon: 'personal'
+        icon: 'nav-user-login'
       },
       children: [
         {
           path: '',
           component: () => import('@/views/profile/PasswordAndSSHKey/index'),
           name: 'SSHKeyList',
-          icon: 'key',
           meta: { title: i18n.t('PasswordAndSSHKey'), permissions: [] }
         },
         {
@@ -68,7 +67,7 @@ export default {
       path: '/profile/security',
       name: 'ProfileSecurity',
       component: () => import('@/views/profile/Security/index.vue'),
-      meta: { title: i18n.t('PersonalSecurity.Title'), icon: 'lock', permissions: [] }
+      meta: { title: i18n.t('PersonalSecurity.Title'), icon: 'nav-shield', permissions: [] }
     },
     {
       path: '/profile/passkeys',
@@ -76,7 +75,7 @@ export default {
       component: () => import('@/views/profile/PassKey'),
       meta: {
         title: 'Passkeys',
-        icon: 'passkey',
+        icon: 'nav-passkey',
         hidden: ({ settings }) => !settings['AUTH_PASSKEY'],
         permissions: ['authentication.view_passkey'],
         activeMenu: '/profile/passkeys'
@@ -86,7 +85,7 @@ export default {
       path: '/profile/access-keys',
       component: empty,
       meta: {
-        icon: 'key'
+        icon: 'nav-key'
       },
       redirect: '',
       children: [
@@ -94,7 +93,6 @@ export default {
           path: '',
           component: () => import('@/views/profile/AccessKey/index'),
           name: 'AccessKey',
-          icon: 'key',
           meta: { title: i18n.t('AccessKey'), permissions: ['authentication.view_accesskey'] }
         },
         {
@@ -116,7 +114,7 @@ export default {
       name: 'TempToken',
       meta: {
         title: i18n.t('TempToken'),
-        icon: 'magic',
+        icon: 'nav-clock',
         hidden: ({ settings }) => !settings['AUTH_TEMP_TOKEN'],
         permissions: ['authentication.view_temptoken'],
         activeMenu: '/profile/temp-token'
@@ -128,7 +126,7 @@ export default {
       name: 'ConnectionToken',
       meta: {
         title: i18n.t('ConnectionToken'),
-        icon: 'token',
+        icon: 'nav-connection-token',
         permissions: ['authentication.view_connectiontoken']
       }
     },
@@ -138,7 +136,7 @@ export default {
       name: 'AccessToken',
       meta: {
         title: i18n.t('AccessToken'),
-        icon: 'access-token',
+        icon: 'nav-token',
         permissions: ['oauth2_provider.view_accesstoken']
       }
     },
@@ -148,7 +146,7 @@ export default {
       component: () => import('@/views/profile/MCP/index.vue'),
       meta: {
         title: i18n.t('AgentMCP'),
-        icon: 'token',
+        icon: 'nav-agent',
         permissions: []
       }
     },
@@ -158,7 +156,7 @@ export default {
       component: () => import('@/views/profile/Preferences/index'),
       meta: {
         title: i18n.t('Preferences'),
-        icon: 'preference',
+        icon: 'nav-sliders',
         permissions: []
       }
     },

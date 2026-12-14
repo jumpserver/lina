@@ -5406,11 +5406,16 @@
   "SecurityEventReportMenu": "보안 이벤트",
   "AssetAccountOverviewMenu": "자산 및 계정",
   "AccountOperationsReportMenu": "계정 운영",
-  "ColorMode": "라이트/다크 모드",
+  "ColorMode": "테마",
   "ColorModeLight": "라이트 모드",
   "ColorModeDark": "다크 모드",
   "AuditReportOverviewMenu": "보고서 개요",
   "AutomationReportRecipients": "보고서 수신자",
   "UserDeletedMsg": "사용자가 삭제되었습니다.",
-  "FileTransferSummary": "파일 {files}개 ({size}) → 자산 {assets}개 · {account} · {path}"
+  "FileTransferSummary": "파일 {files}개 ({size}) → 자산 {assets}개 · {account} · {path}",
+  "LanguageMenu": "언어",
+  "AccountMenu": {
+    "Personal": "개인",
+    "Security": "보안"
+  }
 }

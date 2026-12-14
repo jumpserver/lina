@@ -59,7 +59,7 @@ export const constantRoutes = [
         name: 'home',
         component: () => import('@/views/workbench/overview/index'),
         meta: {
-          icon: 'dashboard',
+          icon: 'nav-home',
           title: i18n.global.t('Overview')
         },
         beforeEnter: async () => {

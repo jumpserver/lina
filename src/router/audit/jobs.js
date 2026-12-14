@@ -11,7 +11,7 @@ export default [
     },
     meta: {
       title: i18n.t('JobList'),
-      icon: 'task',
+      icon: 'nav-tasks',
       permissions: ['audits.view_joblog']
     },
     children: [
@@ -35,7 +35,7 @@ export default [
     },
     meta: {
       title: i18n.t('JobExecutionLog'),
-      icon: 'history',
+      icon: 'nav-history',
       permissions: ['audits.view_joblog']
     },
     children: [

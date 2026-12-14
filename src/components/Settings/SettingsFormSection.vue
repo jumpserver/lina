@@ -12,11 +12,12 @@
       <h4 v-if="title" :id="headingId">
         <SettingsSectionToggle
           class="settings-form-section__toggle"
+          marked
           :expanded="expanded"
           :aria-controls="fieldsId"
           @toggle="$emit('update:expanded', !expanded)"
         >
-          <span>{{ title }}</span>
+          <span ref="titleLabel" class="settings-form-section__title">{{ title }}</span>
         </SettingsSectionToggle>
       </h4>
       <p v-if="description">{{ description }}</p>
@@ -48,6 +49,16 @@ export default {
   methods: {
     expand() {
       if (!this.expanded) this.$emit('update:expanded', true)
+    },
+    highlightTitle() {
+      const highlight = {
+        backgroundColor: 'color-mix(in srgb, var(--el-color-primary) 22%, transparent)'
+      }
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      const frames = reducedMotion
+        ? [highlight, highlight]
+        : [{}, { ...highlight, offset: 0.06 }, { ...highlight, offset: 0.24 }, {}]
+      return this.$refs.titleLabel.animate(frames, { duration: 1000 })
     }
   },
   props: {
@@ -85,16 +96,13 @@ export default {
   min-width: 0;
 }
 
-.settings-form-section__intro.settings-section-heading {
-  margin-block-start: -6px;
+.settings-form-section:has(> .settings-section-heading) {
+  gap: 9px;
 }
 
-.settings-form-section__intro.settings-section-heading::after {
-  position: absolute;
-  inset: auto 0 0;
-  border-block-end: 1px dashed var(--el-border-color-light);
-  pointer-events: none;
-  content: '';
+/* Offset the toggle's top padding only at the start of the form. */
+.settings-form-section:not(.settings-form-section--divided) > .settings-section-heading {
+  margin-block-start: -6px;
 }
 
 .settings-form-section__intro h4 {
@@ -104,6 +112,13 @@ export default {
   font-weight: 600;
   line-height: 1.6;
   overflow-wrap: anywhere;
+}
+
+.settings-form-section__title {
+  min-width: 0;
+  padding: 3px 4px;
+  margin: -3px -4px;
+  border-radius: var(--list-corner-radius, 4px);
 }
 
 .settings-form-section__intro p {
@@ -117,7 +132,7 @@ export default {
 /* Extend the sticky heading surface in layouts with full-width section headers. */
 .settings-form-section__toggle::after {
   position: absolute;
-  inset-block: 0 1px;
+  inset-block: 0;
   inset-inline-start: 100%;
   width: var(--settings-panel-divider-outset, 0px);
   background: var(--settings-section-background);

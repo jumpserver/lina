@@ -8,7 +8,7 @@
       type="primary"
     >
       <el-link style="height: 100%" @click="toggleDrawer">
-        <svg-icon icon-class="remind" />
+        <svg-icon icon-class="nav-bell" />
       </el-link>
     </el-badge>
     <el-drawer
@@ -441,10 +441,6 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.el-badge :deep(.el-badge__content.is-fixed) {
-  top: 10px;
-}
-
 .msg-content {
   flex: 1 1 auto;
   min-height: 0;

@@ -5404,11 +5404,16 @@
   "SecurityEventReportMenu": "Seguridad",
   "AssetAccountOverviewMenu": "Activos y cuentas",
   "AccountOperationsReportMenu": "Gestión de cuentas",
-  "ColorMode": "Modo claro/oscuro",
+  "ColorMode": "Tema",
   "ColorModeLight": "Modo claro",
   "ColorModeDark": "Modo oscuro",
   "AuditReportOverviewMenu": "Resumen de informes",
   "AutomationReportRecipients": "Destinatarios del informe",
   "UserDeletedMsg": "El usuario ha sido eliminado.",
-  "FileTransferSummary": "{files} archivo(s) ({size}) → {assets} activo(s) · {account} · {path}"
+  "FileTransferSummary": "{files} archivo(s) ({size}) → {assets} activo(s) · {account} · {path}",
+  "LanguageMenu": "Idioma",
+  "AccountMenu": {
+    "Personal": "Personal",
+    "Security": "Seguridad"
+  }
 }

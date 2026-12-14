@@ -33,6 +33,7 @@ const links = ref(null)
 const visibleSections = shallowRef([])
 const current = ref('')
 let panel, scroller, scrollTarget, observer, frame, selection
+let titleHighlight
 
 function scrollTopEdge() {
   return scroller === document.scrollingElement
@@ -83,6 +84,8 @@ async function jumpTo(section) {
 
   selection = { section, scrollTop: scroller.scrollTop }
   current.value = section.headingId
+  titleHighlight?.cancel()
+  titleHighlight = section.highlightTitle()
 }
 
 function measure() {
@@ -105,7 +108,9 @@ function observeSections() {
 }
 
 function start() {
-  if (observer) return
+  // A form can finish loading in KeepAlive's detached tree. Wait for activation
+  // before resolving its scroll container, or we'd bind to the document.
+  if (observer || !outline.value?.isConnected) return
   panel = outline.value.closest('.settings-form-panel')
   scroller = panel.parentElement
   while (scroller && !/(auto|scroll|overlay)/.test(getComputedStyle(scroller).overflowY)) {
@@ -125,6 +130,8 @@ function stop() {
   cancelAnimationFrame(frame)
   frame = null
   selection = null
+  titleHighlight?.cancel()
+  titleHighlight = null
 }
 
 watch(() => [...props.sections], observeSections, { flush: 'post' })
@@ -135,6 +142,15 @@ onBeforeUnmount(stop)
 </script>
 
 <style scoped>
+.settings-form-outline {
+  --outline-accent: var(--el-color-primary);
+}
+
+html.dark .settings-form-outline {
+  /* Deployment accents can be as dark as the form panel. */
+  --outline-accent: color-mix(in srgb, var(--el-color-primary), var(--el-text-color-primary));
+}
+
 .settings-form-outline:not([hidden]) {
   display: var(--settings-outline-display, none);
   position: relative;
@@ -187,7 +203,7 @@ onBeforeUnmount(stop)
 
 @media (hover: hover) {
   .settings-form-outline button:hover > span {
-    background-color: var(--menu-hover-bg, var(--menu-hover));
+    background-color: color-mix(in srgb, var(--outline-accent) 10%, transparent);
   }
 }
 
@@ -203,17 +219,17 @@ onBeforeUnmount(stop)
   transform: translateY(-50%);
 }
 
-.settings-form-outline button:is(:hover, :focus-visible) {
+.settings-form-outline button:is(:hover, :focus-visible) > span {
   color: var(--el-text-color-primary);
 }
 
 .settings-form-outline button[aria-current] {
-  color: var(--el-color-primary);
+  color: var(--outline-accent);
   font-weight: 500;
 }
 
 .settings-form-outline button:focus-visible {
-  outline: 2px solid var(--el-color-primary);
+  outline: 2px solid var(--outline-accent);
   outline-offset: -2px;
 }
 </style>

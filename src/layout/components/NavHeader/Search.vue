@@ -5,14 +5,19 @@
       <el-input
         v-model="search"
         :placeholder="$t('Search')"
-        :prefix-icon="searchIcon"
         class="search-input jms-input-spacing"
         readonly
         @keydown.esc.prevent="closePanel"
         @clear="clearSearch"
       >
+        <template #prefix>
+          <svg-icon icon-class="nav-global-search" />
+        </template>
         <template #suffix>
-          <span class="search-shortcut">{{ shortcutText }}</span>
+          <span class="search-shortcut">
+            <kbd>{{ isMac ? '⌘' : 'Ctrl' }}</kbd>
+            <kbd>K</kbd>
+          </span>
         </template>
       </el-input>
     </div>
@@ -40,12 +45,15 @@
             v-model="search"
             :placeholder="$t('Search')"
             :clearable="true"
-            :prefix-icon="searchIcon"
             class="search-panel-input jms-input-spacing"
             @input="onInput"
             @clear="clearSearch"
             @keydown.enter.prevent="onEnter"
-          />
+          >
+            <template #prefix>
+              <svg-icon icon-class="nav-global-search" />
+            </template>
+          </el-input>
           <button
             class="search-dismiss"
             type="button"
@@ -125,7 +133,7 @@
                 <div class="types-title">{{ $t('SupportedTypes') }}:</div>
                 <div class="types-list">
                   <span v-for="(icon, type) in iconMap" :key="type" class="type-item">
-                    <Icon :icon="icon" class="type-icon" />
+                    <svg-icon :icon-class="icon" class="type-icon" />
                     {{ $t(type) }}
                   </span>
                 </div>
@@ -141,9 +149,7 @@
 <script>
 import Icon from '@/components/Widgets/Icon/index.vue'
 import { ObjectLocalStorage } from '@/utils/common/objectLocalStorage'
-import { Search as SearchIcon } from '@element-plus/icons-vue'
 import * as _ from 'lodash-es'
-import { markRaw } from 'vue'
 import { mapGetters } from 'vuex'
 import { collectSearchRoutes, filterSearchRoutes } from './searchRoutes'
 
@@ -160,13 +166,12 @@ export default {
       isOpen: false,
       history: [],
       iconMap: {
-        Account: 'accounts',
-        Asset: 'assets',
-        User: 'user-o',
-        UserGroup: 'user-group',
-        AssetPermission: 'permission'
+        Account: 'nav-key',
+        Asset: 'nav-monitors',
+        User: 'nav-user',
+        UserGroup: 'nav-user-group',
+        AssetPermission: 'nav-shield'
       },
-      searchIcon: markRaw(SearchIcon),
       historyStore: new ObjectLocalStorage('globalSearchHistory')
     }
   },
@@ -183,9 +188,6 @@ export default {
     },
     showHistory() {
       return this.history.length > 0 && !this.search
-    },
-    shortcutText() {
-      return this.isMac ? '⌘K' : 'Ctrl+K'
     },
     isMac() {
       return navigator.platform.toUpperCase().indexOf('MAC') >= 0
@@ -384,8 +386,7 @@ export default {
         margin-right: 8px;
       }
 
-      :deep(.el-input__icon),
-      :deep(.el-icon) {
+      :deep(.svg-icon) {
         color: #fff;
         font-size: 15px;
         line-height: 1;
@@ -399,22 +400,29 @@ export default {
     }
 
     .search-shortcut {
-      color: rgba(255, 255, 255, 0.6);
-      font-size: 11px;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      font-weight: 500;
-      letter-spacing: 0.5px;
-      padding: 2px 6px;
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 3px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      user-select: none;
-      pointer-events: none;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      height: 18px;
+      gap: 3px;
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 10px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-weight: 500;
+      user-select: none;
+      pointer-events: none;
       line-height: 1;
+
+      kbd {
+        display: grid;
+        place-items: center;
+        min-width: 16px;
+        height: 16px;
+        padding: 0 3px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 3px;
+        background: rgba(255, 255, 255, 0.1);
+        color: inherit;
+        font: inherit;
+      }
     }
   }
 }
@@ -529,7 +537,8 @@ export default {
       margin-right: 10px;
     }
 
-    .el-input__icon {
+    .el-input__icon,
+    .svg-icon {
       font-size: 17px;
       color: var(--color-primary);
     }

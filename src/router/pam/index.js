@@ -16,7 +16,7 @@ export default {
   redirect: '/pam/dashboard',
   meta: {
     title: i18n.t('PAM'),
-    icon: 'pam',
+    icon: 'nav-lock',
     view: 'pam',
     type: 'view',
     showNavSwitcher: () => {
@@ -30,7 +30,7 @@ export default {
       component: () => import('@/views/dashboard/Pam/index'),
       name: 'PamDashboard',
       meta: {
-        icon: 'dashboard',
+        icon: 'nav-dashboard',
         title: i18n.t('Dashboard'),
         permissions: []
       }
@@ -41,7 +41,7 @@ export default {
       component: () => import('@/views/accounts/PAM/index.vue'),
       meta: {
         title: i18n.t('AccountList'),
-        icon: 'accounts',
+        icon: 'nav-key',
         permissions: ['accounts.view_account']
       }
     },
@@ -52,7 +52,7 @@ export default {
       redirect: () => getFirstAccessibleChildPath('/pam/automations') || '/404',
       meta: {
         title: i18n.tc('Automation'),
-        icon: 'accounts',
+        icon: 'nav-bolt',
         permissions: []
       },
       children: automations
@@ -64,7 +64,7 @@ export default {
       redirect: () => getFirstAccessibleChildPath('/pam/security') || '/404',
       meta: {
         title: i18n.t('Security'),
-        icon: 'accounts',
+        icon: 'nav-shield',
         permissions: []
       },
       children: security
@@ -76,7 +76,7 @@ export default {
       redirect: () => getFirstAccessibleChildPath('/pam/integrations') || '/404',
       meta: {
         title: i18n.t('Integration'),
-        icon: 'accounts',
+        icon: 'nav-plug',
         permissions: []
       },
       children: integrations
@@ -88,7 +88,7 @@ export default {
       redirect: () => getFirstAccessibleChildPath('/pam/activity') || '/404',
       meta: {
         title: i18n.t('Activity'),
-        icon: 'accounts',
+        icon: 'nav-activity',
         permissions: []
       },
       children: activity

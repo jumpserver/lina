@@ -5404,11 +5404,16 @@
   "SecurityEventReportMenu": "安全事件",
   "AssetAccountOverviewMenu": "资产账号",
   "AccountOperationsReportMenu": "账号运维",
-  "ColorMode": "明暗模式",
+  "ColorMode": "主题模式",
   "ColorModeLight": "明亮模式",
   "ColorModeDark": "暗黑模式",
   "AuditReportOverviewMenu": "报告总览",
   "AutomationReportRecipients": "报告通知人",
   "UserDeletedMsg": "用户已删除",
-  "FileTransferSummary": "{files} 个文件（{size}）→ {assets} 个资产 · {account} · {path}"
+  "FileTransferSummary": "{files} 个文件（{size}）→ {assets} 个资产 · {account} · {path}",
+  "LanguageMenu": "语言设置",
+  "AccountMenu": {
+    "Personal": "个人设置",
+    "Security": "安全设置"
+  }
 }
