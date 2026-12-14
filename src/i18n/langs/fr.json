@@ -1593,8 +1593,6 @@
   "PasswordRule": "Règles de mot de passe",
   "PasswordSecurity": "Sécurité des mots de passe",
   "PasswordStrategy": "Stratégie de secret",
-  "PasswordWillExpiredPrefixMsg": "Le mot de passe expirera dans",
-  "PasswordWillExpiredSuffixMsg": "Il expirera dans quelques jours, veuillez changer votre mot de passe dès que possible.",
   "Paste": "Coller",
   "Paste text character limit": "Limite de caractères pour le collage de texte",
   "Pause": "Pause",
@@ -5422,7 +5420,10 @@
     "Uppercase": "une majuscule",
     "Lowercase": "une minuscule",
     "Digit": "un chiffre",
-    "Special": "un caractère spécial"
+    "Special": "un caractère spécial",
+    "ExpiresIn": "Votre mot de passe expire {time} ({date})",
+    "History": "Vous ne pouvez pas réutiliser votre dernier mot de passe. | Vous ne pouvez pas réutiliser vos {count} derniers mots de passe.",
+    "Description": "Ce mot de passe sert à vous connecter avec votre compte local."
   },
   "ProfilePreferences": {
     "GeneralHelp": "Choisissez la langue de l’interface et la façon de gérer les fichiers de même nom lors de l’envoi",

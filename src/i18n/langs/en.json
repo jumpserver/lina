@@ -1648,8 +1648,6 @@
   "PasswordRule": "Password rules",
   "PasswordSecurity": "Password security",
   "PasswordStrategy": "Secret strategy",
-  "PasswordWillExpiredPrefixMsg": "Password will be in",
-  "PasswordWillExpiredSuffixMsg": "It will expire in days, please change your password as soon as possible.",
   "Paste": "Paste",
   "Pause": "Pause",
   "PauseTaskSendSuccessMsg": "Task pausing issued, please refresh and check later",
@@ -5362,7 +5360,10 @@
     "Uppercase": "an uppercase letter",
     "Lowercase": "a lowercase letter",
     "Digit": "a number",
-    "Special": "a special character"
+    "Special": "a special character",
+    "ExpiresIn": "Your password expires {time} ({date})",
+    "History": "You can’t reuse your last password. | You can’t reuse your last {count} passwords.",
+    "Description": "Use this password to sign in with your local account."
   },
   "ProfilePreferences": {
     "GeneralHelp": "Choose your display language and how to handle duplicate file names when uploading files",

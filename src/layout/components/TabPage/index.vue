@@ -1,15 +1,15 @@
 <template>
   <Page
     v-bind="$attrs"
-    :class="{ 'has-tab-navigation': tabIndices.length > 1 }"
+    :class="{ 'has-tab-navigation': showTabNavigation }"
     :title="title"
     :content-centered="isContentCentered"
     class="tab-page"
   >
-    <div :class="{ 'has-tab-navigation': tabIndices.length > 1 }" class="tab-page-wrapper">
-      <div v-if="tabIndices.length > 1 || $slots.headingRightSide" class="tab-page-submenu">
+    <div :class="{ 'has-tab-navigation': showTabNavigation }" class="tab-page-wrapper">
+      <div v-if="showTabNavigation || $slots.headingRightSide" class="tab-page-submenu">
         <el-tabs
-          v-if="tabIndices.length > 1"
+          v-if="showTabNavigation"
           ref="tabs"
           v-model="iActiveMenu"
           class="page-submenu"
@@ -138,6 +138,10 @@ export default {
       type: Boolean,
       default: false
     },
+    showSingleTab: {
+      type: Boolean,
+      default: false
+    },
     keepActiveTabVisible: {
       type: Boolean,
       default: false
@@ -193,6 +197,9 @@ export default {
         this.activeTab = item
         this.$emit('update:activeMenu', item)
       }
+    },
+    showTabNavigation() {
+      return this.tabIndices.length > 1 || (this.showSingleTab && this.tabIndices.length === 1)
     },
     tabIndices() {
       const map = []

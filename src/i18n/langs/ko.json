@@ -1573,8 +1573,6 @@
   "PasswordRule": "비밀번호 규칙",
   "PasswordSecurity": "비밀번호 보안",
   "PasswordStrategy": "암호문 생성 정책",
-  "PasswordWillExpiredPrefixMsg": "비밀번호가 곧 만료됩니다",
-  "PasswordWillExpiredSuffixMsg": "일 후 만료됩니다, 비밀번호를 빠른 시일 내에 변경해 주세요.",
   "Paste": "붙여넣기",
   "Pause": "일시 중지",
   "PauseTaskSendSuccessMsg": "작업 중단이 지시되었습니다. 잠시 후 새로 고침하여 확인하세요",
@@ -5324,7 +5322,10 @@
     "Uppercase": "영문 대문자",
     "Lowercase": "영문 소문자",
     "Digit": "숫자",
-    "Special": "특수 문자"
+    "Special": "특수 문자",
+    "ExpiresIn": "비밀번호가 {time}에 만료됩니다({date})",
+    "History": "최근 사용한 비밀번호 {count}개는 다시 사용할 수 없습니다.",
+    "Description": "로컬 사용자로 로그인할 때 사용하는 비밀번호입니다."
   },
   "ProfilePreferences": {
     "GeneralHelp": "표시 언어와 파일을 업로드할 때 같은 이름의 파일을 처리하는 방법을 설정합니다",

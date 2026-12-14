@@ -1,53 +1,15 @@
 <template>
-  <el-alert v-if="expireMsg" type="error">
-    {{ expireMsg }}
+  <el-alert v-if="expired || (expiryNotice && !inCard)" type="error">
+    {{ expired ? $t('PasswordExpired') : expiryNotice }}
   </el-alert>
 </template>
 
-<script>
-import { mapGetters } from 'vuex'
+<script setup>
+import { inject } from 'vue'
+import { useStore } from 'vuex'
+import { PASSWORD_EXPIRY_IN_CARD, usePasswordExpiry } from '@/composables/usePasswordExpiry'
 
-export default {
-  name: 'PasswordExpireTip',
-  data() {
-    return {
-      loading: true,
-      securityData: {}
-    }
-  },
-  computed: {
-    ...mapGetters(['publicSettings', 'currentUser']),
-    expireMsg() {
-      // 用户来源不是Local时不显示密码过期提示
-      if (this.currentUser.source.value !== 'local') {
-        return false
-      }
-      const intervalTime = this.getIntervalDays(this.currentUser.date_password_last_updated)
-      const securityPasswordExpirationTime = this.publicSettings.SECURITY_PASSWORD_EXPIRATION_TIME
-      if (intervalTime >= securityPasswordExpirationTime) {
-        return this.$t('PasswordExpired')
-      }
-      if (securityPasswordExpirationTime - intervalTime <= 5) {
-        return (
-          this.$t('PasswordWillExpiredPrefixMsg') +
-          ' ' +
-          (securityPasswordExpirationTime - intervalTime) +
-          ' ' +
-          this.$t('PasswordWillExpiredSuffixMsg')
-        )
-      }
-      return false
-    }
-  },
-  methods: {
-    getIntervalDays(date) {
-      date = new Date(date)
-      const dateExpired = this.$moment(date, 'YYYY-MM-DD').format('YYYY-MM-DD')
-      const dateNow = this.$moment(new Date()).format('YYYY-MM-DD')
-      return this.$moment(dateNow).diff(this.$moment(dateExpired), 'days')
-    }
-  }
-}
+const store = useStore()
+const inCard = inject(PASSWORD_EXPIRY_IN_CARD, false)
+const { expired, expiryNotice } = usePasswordExpiry(() => store.getters.currentUser, 5)
 </script>
-
-<style scoped></style>

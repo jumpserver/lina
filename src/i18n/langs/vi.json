@@ -1573,8 +1573,6 @@
   "PasswordRule": "Quy tắc mật khẩu",
   "PasswordSecurity": "Bảo mật mật khẩu",
   "PasswordStrategy": "Chiến lược sinh mã hóa",
-  "PasswordWillExpiredPrefixMsg": "Mật khẩu sẽ hết hạn vào",
-  "PasswordWillExpiredSuffixMsg": "Sau bao nhiêu ngày sẽ hết hạn, vui lòng nhanh chóng thay đổi mật khẩu của bạn.",
   "Paste": "Dán",
   "Pause": "Tạm dừng",
   "PauseTaskSendSuccessMsg": "Nhiệm vụ tạm dừng đã được phát lệnh, vui lòng làm mới lại để xem sau",
@@ -5331,7 +5329,10 @@
     "Uppercase": "chữ hoa",
     "Lowercase": "chữ thường",
     "Digit": "chữ số",
-    "Special": "ký tự đặc biệt"
+    "Special": "ký tự đặc biệt",
+    "ExpiresIn": "Mật khẩu của bạn sẽ hết hạn {time} ({date})",
+    "History": "Bạn không thể sử dụng lại {count} mật khẩu gần nhất.",
+    "Description": "Dùng mật khẩu này để đăng nhập bằng tài khoản cục bộ."
   },
   "ProfilePreferences": {
     "GeneralHelp": "Chọn ngôn ngữ giao diện và cách xử lý tệp trùng tên khi tải lên",

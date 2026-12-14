@@ -1573,8 +1573,6 @@
   "PasswordRule": "Regras de senha",
   "PasswordSecurity": "Segurança de senha",
   "PasswordStrategy": "Estratégia de geração de segredo",
-  "PasswordWillExpiredPrefixMsg": "Sua senha expirará em",
-  "PasswordWillExpiredSuffixMsg": "dia(s). Altere-a o quanto antes.",
   "Paste": "Colar",
   "Pause": "Pausar",
   "PauseTaskSendSuccessMsg": " A tarefa de pausa foi emitida, por favor atualize e verifique mais tarde ",
@@ -5355,7 +5353,10 @@
     "Uppercase": "uma letra maiúscula",
     "Lowercase": "uma letra minúscula",
     "Digit": "um número",
-    "Special": "um caractere especial"
+    "Special": "um caractere especial",
+    "ExpiresIn": "Sua senha expira {time} ({date})",
+    "History": "Não é possível reutilizar a última senha. | Não é possível reutilizar as últimas {count} senhas.",
+    "Description": "Use esta senha para entrar com sua conta local."
   },
   "ProfilePreferences": {
     "GeneralHelp": "Escolha o idioma da interface e o que fazer ao enviar arquivos com o mesmo nome",

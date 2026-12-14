@@ -55,12 +55,13 @@ export function useProfilePasswordFields({
     const admin = userIsOrgAdmin ?? store.getters.currentUserIsAdmin
     newPassword.component = UserPassword
     newPassword.el = { ...inputAttrs(name), userIsOrgAdmin: admin }
-    newPassword.helpText = passwordHelp(
-      t,
-      locale.value,
-      store.getters.publicSettings.PASSWORD_RULE,
-      admin
-    )
+    const { PASSWORD_RULE, OLD_PASSWORD_HISTORY_LIMIT_COUNT: count } = store.getters.publicSettings
+    newPassword.helpText = [
+      passwordHelp(t, locale.value, PASSWORD_RULE, admin),
+      count > 0 && t('ProfileLoginPassword.History', { count })
+    ]
+      .filter(Boolean)
+      .join('<br>')
   } else {
     newPassword.helpText = lengthHint
   }

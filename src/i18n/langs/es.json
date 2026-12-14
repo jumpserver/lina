@@ -1900,8 +1900,6 @@
   "PasswordRule": "Reglas de contraseña",
   "PasswordSecurity": "Seguridad de la contraseña",
   "PasswordStrategy": "Estrategia de generación de texto cifrado",
-  "PasswordWillExpiredPrefixMsg": "La contraseña expira en",
-  "PasswordWillExpiredSuffixMsg": "Expirará en días, por favor cambie su contraseña lo antes posible.",
   "Paste": "Pegar",
   "Pause": "Pausar",
   "PauseTaskSendSuccessMsg": "La tarea de pausa ha sido enviada, por favor, actualice más tarde para verificar",
@@ -5322,7 +5320,10 @@
     "Uppercase": "una letra mayúscula",
     "Lowercase": "una letra minúscula",
     "Digit": "un dígito",
-    "Special": "un carácter especial"
+    "Special": "un carácter especial",
+    "ExpiresIn": "Tu contraseña caduca {time} ({date})",
+    "History": "No puedes reutilizar tu última contraseña. | No puedes reutilizar ninguna de tus últimas {count} contraseñas.",
+    "Description": "Usa esta contraseña para iniciar sesión con tu cuenta local."
   },
   "ProfilePreferences": {
     "GeneralHelp": "Elija el idioma de la interfaz y qué hacer al subir archivos con el mismo nombre",

@@ -10,6 +10,10 @@ export default defineConfig({
   presets: ['vue-i18n'],
   usage: {
     // The settings card renderer translates these description keys at runtime.
-    keysInUse: ['PersonalSecurity.FileSummary', 'PersonalSecurity.FileDetails']
+    keysInUse: [
+      'PersonalSecurity.FileSummary',
+      'PersonalSecurity.FileDetails',
+      'ProfileLoginPassword.Description'
+    ]
   }
 })
