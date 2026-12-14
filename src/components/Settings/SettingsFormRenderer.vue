@@ -294,15 +294,12 @@ export default {
           if (this.data.validateOnChange === false) {
             // Async editors show their own progress/errors while preparing a
             // draft. Validate the completed value when the form is submitted.
-            this.$nextTick(() => this.formRendererContext?.getElForm?.()?.clearValidate(id))
+            this.$nextTick(() =>
+              this.formRendererContext?.getElForm?.()?.clearValidate(this.itemProp || id)
+            )
             return
           }
-          if (!this.data.rules?.length || this.isBlurTrigger) return
-          this.$nextTick(() => {
-            // Invalid drafts are expected while typing. The callback keeps the
-            // field error visible without producing an unhandled rejection.
-            this.formRendererContext?.getElForm?.()?.validateField(id, () => {})
-          })
+          RenderFormItem.methods.triggerValidate.call(this, id)
         }
       }
     }
