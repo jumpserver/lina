@@ -9,7 +9,7 @@ export default [
     meta: {
       permissions: ['users.view_user'],
       expanded: true,
-      icon: 'user-o'
+      icon: 'nav-user'
     },
     children: createViewSetRoutes({
       name: 'User',
@@ -25,7 +25,7 @@ export default [
     meta: {
       resource: 'usergroup',
       permissions: ['users.view_usergroup'],
-      icon: 'user-group'
+      icon: 'nav-user-group'
     },
     children: createViewSetRoutes({
       name: 'UserGroup',

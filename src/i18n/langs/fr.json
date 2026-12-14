@@ -5497,11 +5497,16 @@
   "SecurityEventReportMenu": "Sécurité",
   "AssetAccountOverviewMenu": "Actifs et comptes",
   "AccountOperationsReportMenu": "Gestion des comptes",
-  "ColorMode": "Mode clair/sombre",
+  "ColorMode": "Thème",
   "ColorModeLight": "Mode clair",
   "ColorModeDark": "Mode sombre",
   "AuditReportOverviewMenu": "Vue d’ensemble des rapports",
   "AutomationReportRecipients": "Destinataires du rapport",
   "UserDeletedMsg": "L’utilisateur a été supprimé.",
-  "FileTransferSummary": "{files} fichier(s) ({size}) → {assets} actif(s) · {account} · {path}"
+  "FileTransferSummary": "{files} fichier(s) ({size}) → {assets} actif(s) · {account} · {path}",
+  "LanguageMenu": "Langue",
+  "AccountMenu": {
+    "Personal": "Personnel",
+    "Security": "Sécurité"
+  }
 }

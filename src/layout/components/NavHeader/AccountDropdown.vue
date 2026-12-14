@@ -2,8 +2,9 @@
   <div class="header-tools header-profile">
     <HeaderDropdown
       ref="accountDropdown"
-      :label="currentUser.name || $t('PersonalSettings')"
+      :label="currentUser.name || $t('AccountMenu.Personal')"
       popper-class="nav-account-dropdown"
+      max-height="calc(100dvh - 60px)"
       @command="handleClick"
       @visible-change="handleVisibleChange"
     >
@@ -13,34 +14,52 @@
       <template #dropdown>
         <el-dropdown-menu>
           <el-dropdown-item command="ProfileIndex">
-            <svg-icon class="icon" icon-class="nav-setting" />
-            {{ $t('PersonalSettings') }}
+            <svg-icon icon-class="nav-setting" />
+            {{ $t('AccountMenu.Personal') }}
           </el-dropdown-item>
 
           <el-dropdown-item command="PasswordAndSSHKey">
-            <svg-icon class="icon" icon-class="key" />
+            <svg-icon icon-class="nav-user-login" />
             {{ $t('PasswordAndSSHKey') }}
           </el-dropdown-item>
 
           <el-dropdown-item command="ProfileSecurity">
-            <svg-icon class="icon" icon-class="security" />
-            {{ $t('PersonalSecurity.Title') }}
+            <svg-icon icon-class="nav-shield" />
+            {{ $t('AccountMenu.Security') }}
           </el-dropdown-item>
 
           <el-dropdown-item command="Preferences">
-            <svg-icon class="icon" icon-class="preference" />
+            <svg-icon icon-class="nav-sliders" />
             {{ $t('Preferences') }}
           </el-dropdown-item>
 
-          <ThemeMode ref="themeMode" @command="handleThemeCommand" />
+          <AccountSubmenu
+            ref="languageMenu"
+            icon="language-globe"
+            :label="$t('LanguageMenu')"
+            :value="currentLanguage"
+            :options="languageOptions"
+            @open="$refs.themeMenu.close()"
+            @command="changeLanguage"
+          />
+
+          <AccountSubmenu
+            ref="themeMenu"
+            icon="nav-palette"
+            :label="$t('ColorMode')"
+            :value="themeMode"
+            :options="themeOptions"
+            @open="$refs.languageMenu.close()"
+            @command="changeTheme"
+          />
 
           <el-dropdown-item command="lock" divided>
-            <svg-icon class="icon" icon-class="lock" />
+            <svg-icon icon-class="nav-lock" />
             {{ $t('ScreenLock.LockNow') }}
           </el-dropdown-item>
 
           <el-dropdown-item command="logout">
-            <svg-icon class="icon" icon-class="logout" />
+            <svg-icon icon-class="nav-logout" />
             {{ $t('Logout') }}
           </el-dropdown-item>
         </el-dropdown-menu>
@@ -55,43 +74,65 @@ import { lockWebSession } from '@/composables/useWebSessionLock'
 import { mapGetters } from 'vuex'
 import { getAssetUrl } from '@/utils/assets'
 import HeaderDropdown from './HeaderDropdown.vue'
-import ThemeMode from './ThemeMode.vue'
+import AccountSubmenu from './AccountSubmenu.vue'
+import { getI18nLocale, getLangCode } from '@/i18n/utils'
 
 export default {
   name: 'AccountDropdown',
-  components: { HeaderDropdown, ThemeMode },
+  components: { HeaderDropdown, AccountSubmenu },
   data() {
     return {
       avatarUrl: getAssetUrl('img/avatar.png'),
       showApiKey: false,
-      restoreThemeFocus: false
+      restoreFocus: false
     }
   },
   computed: {
-    ...mapGetters(['currentUser', 'isMobile'])
+    ...mapGetters(['currentUser', 'isMobile', 'publicSettings', 'themeMode']),
+    languageOptions() {
+      return (this.publicSettings.LANGUAGES || []).map(({ code, name }) => ({
+        value: code,
+        label: name
+      }))
+    },
+    currentLanguage() {
+      const codes = this.languageOptions.map((item) => item.value)
+      return [getLangCode(true), getI18nLocale()].find((code) => codes.includes(code)) || 'en'
+    },
+    themeOptions() {
+      return [
+        { value: 'light', label: this.$t('ColorModeLight'), icon: 'nav-sun' },
+        { value: 'dark', label: this.$t('ColorModeDark'), icon: 'nav-moon' },
+        { value: 'auto', label: this.$t('FollowSystem'), icon: 'nav-monitor' }
+      ]
+    }
   },
-  created() {},
   methods: {
     handleVisibleChange(visible) {
       if (visible) return
-      this.$refs.themeMode?.close()
-      if (this.restoreThemeFocus) {
-        this.restoreThemeFocus = false
+      this.$refs.languageMenu?.close()
+      this.$refs.themeMenu?.close()
+      if (this.restoreFocus) {
+        this.restoreFocus = false
         this.$nextTick(() => this.$refs.accountDropdown?.focusTrigger())
       }
     },
-    handleThemeCommand(command, keyboard) {
-      this.restoreThemeFocus = keyboard
-      this.handleClick(command)
+    closeMenu(keyboard) {
+      this.restoreFocus = keyboard
       this.$refs.accountDropdown?.handleClose()
+    },
+    changeLanguage(code, keyboard) {
+      this.closeMenu(keyboard)
+      this.$axios.get(`/core/i18n/${code}/`).finally(() => {
+        window.location.reload()
+      })
+    },
+    changeTheme(mode, keyboard) {
+      this.$store.dispatch('settings/setThemeMode', mode)
+      this.closeMenu(keyboard)
     },
     handleClick(val) {
       switch (val) {
-        case 'theme:light':
-        case 'theme:dark':
-        case 'theme:auto':
-          this.$store.dispatch('settings/setThemeMode', val.slice('theme:'.length))
-          break
         case 'ProfileIndex':
           this.$router.push({ name: 'Profile' })
           break
@@ -145,7 +186,7 @@ export default {
   background: white;
 }
 
-.icon {
+:global(.nav-account-dropdown .svg-icon) {
   flex: 0 0 auto;
   font-size: 14px;
 }

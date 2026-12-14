@@ -14,7 +14,7 @@ export default {
     title: i18n.t('Workbench'),
     type: 'view',
     view: 'workbench',
-    icon: 'workbench',
+    icon: 'nav-monitor',
     showNavSwitcher: () => {
       return store.getters.workbenchOrgs.length > 0
     },
@@ -28,7 +28,7 @@ export default {
       name: 'MyHome',
       component: () => import('@/views/workbench/overview/index.vue'),
       meta: {
-        icon: 'overview',
+        icon: 'nav-home',
         title: i18n.t('Overview'),
         disableGoBack: true,
         permissions: []
@@ -51,7 +51,7 @@ export default {
           name: 'ConnectAssets',
           component: () => import('@/views/workbench/myassets'),
           meta: {
-            icon: 'assets',
+            icon: 'nav-monitors',
             title: i18n.t('ConnectAssets'),
             permissions: ['perms.view_myassets']
           }
@@ -62,7 +62,7 @@ export default {
           component: () => import('@/views/ops/File/index'),
           meta: {
             title: i18n.t('FileTransfer'),
-            icon: 'file-transfer',
+            icon: 'nav-transfer',
             permissions: ['rbac.view_filemanager']
           }
         },
@@ -72,7 +72,7 @@ export default {
           component: () => import('@/views/workbench/PersonalCredential'),
           meta: {
             title: i18n.t('PersonalCredentials'),
-            icon: 'password',
+            icon: 'nav-key',
             permissions: []
           }
         },
@@ -82,7 +82,7 @@ export default {
           meta: {
             title: i18n.t('FileExplorer'),
             activeMenu: '/assets',
-            icon: 'file-manager',
+            icon: 'nav-folder',
             external: true,
             permissions: ['rbac.view_filemanager']
           }
@@ -96,7 +96,7 @@ export default {
       redirect: () => getFirstAccessibleChildPath('/workbench/ops') || '/404',
       meta: {
         title: i18n.t('JobCenter'),
-        icon: 'task-center',
+        icon: 'nav-tasks',
         permissions: [],
         hidden: () => {
           return !store.getters.publicSettings['SECURITY_COMMAND_EXECUTION']
@@ -109,7 +109,7 @@ export default {
           component: () => import('@/views/ops/Adhoc/QuickJob'),
           meta: {
             title: i18n.t('QuickJob'),
-            icon: 'adhoc',
+            icon: 'nav-bolt',
             permissions: ['ops.view_job', 'ops.add_job', 'ops.add_jobexecution']
           }
         },
@@ -122,7 +122,7 @@ export default {
           },
           meta: {
             title: i18n.t('BaseJobManagement'),
-            icon: 'task',
+            icon: 'nav-tasks',
             permissions: ['ops.view_job']
           },
           children: [
@@ -176,7 +176,7 @@ export default {
           component: () => import('@/views/ops/Template'),
           meta: {
             title: i18n.t('TemplateManagement'),
-            icon: 'template',
+            icon: 'nav-template',
             permissions: ['ops.view_adhoc|ops.view_playbook']
           }
         },
@@ -186,7 +186,7 @@ export default {
           component: () => import('@/views/ops/Execution'),
           meta: {
             title: i18n.t('ExecutionHistory'),
-            icon: 'history',
+            icon: 'nav-history',
             permissions: ['ops.view_jobexecution']
           }
         },
@@ -276,7 +276,7 @@ export default {
       alwaysShow: true,
       meta: {
         title: i18n.t('MenuMore'),
-        icon: 'more',
+        icon: 'nav-grid',
         permissions: [],
         hidden: () => {
           return !store.getters.publicSettings['TOOL_USER_ENABLED']
@@ -289,7 +289,7 @@ export default {
           component: () => import('@/views/settings/Tool'),
           meta: {
             title: i18n.t('SystemTools'),
-            icon: 'tools',
+            icon: 'nav-tools',
             permissions: ['rbac.view_systemtools']
           }
         }

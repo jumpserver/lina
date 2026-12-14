@@ -13,7 +13,7 @@ export default [
     meta: {
       title: i18n.t('BaseAssetPermission'),
       resource: 'assetpermission',
-      icon: 'permission'
+      icon: 'nav-shield'
     },
     children: createViewSetRoutes({
       name: 'AssetPermission',

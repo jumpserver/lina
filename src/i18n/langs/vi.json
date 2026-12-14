@@ -5406,11 +5406,16 @@
   "SecurityEventReportMenu": "Bảo mật",
   "AssetAccountOverviewMenu": "Tài sản và tài khoản",
   "AccountOperationsReportMenu": "Quản lý tài khoản",
-  "ColorMode": "Chế độ sáng/tối",
+  "ColorMode": "Chủ đề",
   "ColorModeLight": "Chế độ sáng",
   "ColorModeDark": "Chế độ tối",
   "AuditReportOverviewMenu": "Tổng quan báo cáo",
   "AutomationReportRecipients": "Người nhận báo cáo",
   "UserDeletedMsg": "Người dùng đã bị xóa.",
-  "FileTransferSummary": "{files} tệp ({size}) → {assets} tài sản · {account} · {path}"
+  "FileTransferSummary": "{files} tệp ({size}) → {assets} tài sản · {account} · {path}",
+  "LanguageMenu": "Ngôn ngữ",
+  "AccountMenu": {
+    "Personal": "Cá nhân",
+    "Security": "Bảo mật"
+  }
 }

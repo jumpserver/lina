@@ -1,7 +1,7 @@
 <template>
   <div>
     <HeaderDropdown :label="$t('Help')" @command="handleCommand">
-      <svg-icon icon-class="question-mark" />
+      <svg-icon icon-class="nav-help" />
       <template #dropdown>
         <el-dropdown-menu class="help-menu">
           <el-dropdown-item command="docs">

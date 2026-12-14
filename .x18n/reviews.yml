@@ -200,6 +200,26 @@ sources:
   AccountCredentialNotificationsHelp:
     pt_br: 1c390fcc61f5c0
     vi: 1c390fcc61f5c0
+  AccountMenu.Personal:
+    es: 1cac04dc42ee8d
+    fr: 1cac04dc42ee8d
+    ja: 1cac04dc42ee8d
+    ko: 1cac04dc42ee8d
+    pt_br: 1cac04dc42ee8d
+    ru: 1cac04dc42ee8d
+    vi: 1cac04dc42ee8d
+    zh: 1cac04dc42ee8d
+    zh_hant: 1cac04dc42ee8d
+  AccountMenu.Security:
+    es: 164045866758d1
+    fr: 164045866758d1
+    ja: 164045866758d1
+    ko: 164045866758d1
+    pt_br: 164045866758d1
+    ru: 164045866758d1
+    vi: 164045866758d1
+    zh: 164045866758d1
+    zh_hant: 164045866758d1
   AccountOperationsReport:
     es: 1881a8d4bea2d1
     fr: 1881a8d4bea2d1
@@ -4024,15 +4044,15 @@ sources:
     pt_br: 3e3069841ec4c
     vi: 3e3069841ec4c
   ColorMode:
-    es: 6f154682fd984
-    fr: 6f154682fd984
-    ja: 6f154682fd984
-    ko: 6f154682fd984
-    pt_br: 6f154682fd984
-    ru: 6f154682fd984
-    vi: 6f154682fd984
-    zh: 6f154682fd984
-    zh_hant: 6f154682fd984
+    es: 15dd4619eda99c
+    fr: 15dd4619eda99c
+    ja: 15dd4619eda99c
+    ko: 15dd4619eda99c
+    pt_br: 15dd4619eda99c
+    ru: 15dd4619eda99c
+    vi: 15dd4619eda99c
+    zh: 15dd4619eda99c
+    zh_hant: 15dd4619eda99c
   ColorModeDark:
     es: da2e3f644fe44
     fr: da2e3f644fe44
@@ -5976,6 +5996,16 @@ sources:
     vi: 7eb9e58fe7794
     zh: 7eb9e58fe7794
     zh_hant: 1cdf57730d6639
+  LanguageMenu:
+    es: 1d12960e4fdce6
+    fr: 1d12960e4fdce6
+    ja: 1d12960e4fdce6
+    ko: 1d12960e4fdce6
+    pt_br: 1d12960e4fdce6
+    ru: 1d12960e4fdce6
+    vi: 1d12960e4fdce6
+    zh: 1d12960e4fdce6
+    zh_hant: 1d12960e4fdce6
   Lark:
     es: c683237ac8406
     fr: c683237ac8406

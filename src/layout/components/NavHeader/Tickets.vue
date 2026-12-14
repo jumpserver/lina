@@ -7,7 +7,7 @@
       type="primary"
     >
       <el-link class="el-link" target="_blank" @click="goToTickets">
-        <svg-icon icon-class="ticket" />
+        <svg-icon icon-class="nav-clipboard" />
       </el-link>
     </el-badge>
   </div>
@@ -49,10 +49,6 @@ export default {
   color: #606266 !important;
   font-size: 13px;
   font-weight: 400;
-}
-
-.el-badge :deep(.el-badge__content.is-fixed) {
-  top: 10px;
 }
 
 .icon {

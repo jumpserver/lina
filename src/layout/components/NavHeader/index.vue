@@ -50,9 +50,6 @@
       <li class="header-item active-menu">
         <Help />
       </li>
-      <li v-if="!isMobile" class="header-item language">
-        <Language />
-      </li>
       <li class="header-item header-profile">
         <AccountDropdown />
       </li>
@@ -71,7 +68,6 @@ import Tickets from './Tickets'
 import Organization from './Organization'
 import SystemSetting from './SystemSetting'
 import Logo from '../NavLeft/Logo'
-import Language from './Language'
 import Search from './Search'
 
 export default {
@@ -85,7 +81,6 @@ export default {
     SiteMessages,
     SystemSetting,
     Logo,
-    Language,
     Search
   },
   data() {
@@ -249,7 +244,15 @@ export default {
         font-size: 15px;
       }
 
+      &:not(.none-hover, :hover, :focus-within) :deep(.svg-icon) {
+        opacity: 0.88;
+      }
+
       & :deep(.el-badge) {
+        --el-badge-size: 12px;
+        --el-badge-font-size: 10px;
+        --el-badge-padding: 3px;
+
         display: flex;
         align-items: center;
         height: 100%;
@@ -267,11 +270,14 @@ export default {
           background-color: #fff;
         }
 
-        .el-badge__content {
-          top: 8px;
-          height: 15px;
-          line-height: 15px;
+        .el-badge__content.is-fixed {
+          top: 7px;
+          right: -2px;
+          min-width: var(--el-badge-size);
+          transform: translate(50%, -50%);
+          line-height: 1;
           border: none;
+          box-shadow: 0 0 0 1px var(--banner-bg);
           color: var(--color-primary);
         }
       }

@@ -14,7 +14,7 @@ export default [
     meta: {
       title: i18n.t('AccountDiscover'),
       app: 'accounts',
-      icon: 'discovery'
+      icon: 'nav-search'
       // activeMenu: '/console/accounts/automations',
     },
     children: [
@@ -110,7 +110,7 @@ export default [
       app: 'accounts',
       name: 'BaseAccountPushList',
       resource: 'pushaccountautomation',
-      icon: 'push'
+      icon: 'nav-send'
     },
     children: [
       {
@@ -185,7 +185,7 @@ export default [
     meta: {
       title: i18n.t('AccountBackup'),
       app: 'accounts',
-      icon: 'backup',
+      icon: 'nav-archive',
       resource: 'backupaccountautomation'
     },
     children: [

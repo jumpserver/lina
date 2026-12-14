@@ -383,6 +383,8 @@ $origin-color: #ffffff;
 
 <style lang="scss">
 .el-popper.is-light.el-tooltip.el-popover.view-switcher-popper {
+  --menu-icon-size: 16px;
+  --menu-icon-gap: 12px;
   --el-popper-bg-color-light: var(--menu-bg);
   --el-border-color-light: var(--menu-border, var(--panel-border-color, var(--el-border-color)));
   --el-popover-bg-color: var(--menu-bg);

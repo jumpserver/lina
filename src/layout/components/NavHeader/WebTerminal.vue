@@ -1,6 +1,6 @@
 <template>
   <el-link :href="webTerminalUrl" target="_blank">
-    <svg-icon icon-class="terminal" />
+    <svg-icon icon-class="nav-web-terminal" />
   </el-link>
 </template>
 

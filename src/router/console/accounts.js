@@ -10,7 +10,7 @@ export default [
     meta: {
       title: i18n.t('AssetAccount'),
       app: 'accounts',
-      icon: 'accounts',
+      icon: 'nav-key',
       permissions: ['accounts.view_account']
     },
     redirect: {
@@ -79,7 +79,7 @@ export default [
     meta: {
       title: i18n.t('AccountTemplate'),
       app: 'accounts',
-      icon: 'template',
+      icon: 'nav-template',
       permissions: ['accounts.view_accounttemplate']
     },
     children: createViewSetRoutes({

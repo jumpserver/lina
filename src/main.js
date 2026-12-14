@@ -30,10 +30,12 @@ import { message } from '@/utils/vue/message'
 import { toPlainTextMessage } from '@/utils/common/message'
 import xss from '@/utils/secure'
 import moment, { getMomentLocale } from '@/i18n/moment'
+import { getLangCode } from '@/i18n/utils'
 import DOMPurify from 'dompurify'
 import _ from 'lodash'
 import { ElMessageBox } from 'element-plus'
 
+document.documentElement.lang = getLangCode()
 moment.locale(getMomentLocale(i18n.global.locale.value))
 
 // 构建时间：生产环境为 Docker 构建时刻，开发环境为 dev server 启动时刻（见 vite.config.js）

@@ -15,7 +15,7 @@ export default {
   component: Layout,
   meta: {
     title: i18n.t('BaseTickets'),
-    icon: 'ticket-list',
+    icon: 'nav-ticket',
     view: 'tickets',
     type: 'view',
     showNavSwitcher: false,
@@ -30,7 +30,7 @@ export default {
       component: () => import('@/views/tickets/MyTicketList'),
       meta: {
         title: i18n.t('MyTickets'),
-        icon: 'ticket-apply',
+        icon: 'nav-send',
         showOrganization: false,
         permissions: ['tickets.view_ticket']
       }
@@ -41,7 +41,7 @@ export default {
       component: () => import('@/views/tickets/AssignedTicketList'),
       meta: {
         title: i18n.t('TicketRelatedToMe'),
-        icon: 'ticket-approval',
+        icon: 'nav-tasks',
         showOrganization: false,
         permissions: ['tickets.view_ticket']
       }
@@ -53,7 +53,7 @@ export default {
       hidden: true,
       meta: {
         title: i18n.t('Tickets'),
-        icon: 'file-text-o',
+        icon: 'nav-ticket',
         showOrganization: false
       },
       children: [
@@ -136,7 +136,7 @@ export default {
       component: empty,
       meta: {
         title: i18n.t('WFWorkflows'),
-        icon: 'ticket-flow',
+        icon: 'nav-workflow',
         permissions: ['tickets.view_workflow'],
         resource: 'workflow'
       },
