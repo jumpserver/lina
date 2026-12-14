@@ -25,9 +25,10 @@ export default {
   },
   data() {
     const secrets = createSettingsSecrets('sms', this.$t)
-    const basic = ['SMS_ENABLED', 'SMS_BACKEND', 'SMS_CODE_LENGTH']
-    const fields = [...basic]
-    const sections = [{ id: 'sms-basic', title: 'Basic', fields: basic }]
+    const sections = [
+      { id: 'sms-basic', title: 'SettingsForm.BasicSection', fields: ['SMS_ENABLED'] },
+      { id: 'sms-service', title: 'SMSSettings.Title', fields: ['SMS_BACKEND', 'SMS_CODE_LENGTH'] }
+    ]
     const dividers = []
     const initial = {}
     const fieldsMeta = {
@@ -73,15 +74,14 @@ export default {
       const { template, fieldsMeta: providerMeta } = createProviderFields(id, this.$t, secrets)
       const names = Object.keys(providerMeta)
       if (provider.secret) initial[provider.secret] = ''
-      fields.push(...names)
       sections.push({ id, title: provider.title, fields: names })
       Object.assign(fieldsMeta, providerMeta)
       if (template.length) {
         dividers.push({ field: template[0], title: 'SMSSettings.TemplateSection' })
       }
     }
-    fields.push('SMS_TEST_PHONE')
     sections.push({ id: 'sms-test', title: 'SMSSettings.TestSection', fields: ['SMS_TEST_PHONE'] })
+    const fields = sections.flatMap((section) => section.fields)
     for (const field of Object.values(fieldsMeta)) {
       field.helpTextAsTip = false
       field.helpTextAsPlaceholder = false

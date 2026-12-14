@@ -71,7 +71,7 @@ export const federatedForms = {
       vm.$refs.settingsForm.clearFieldErrors(['AUTH_OPENID_SERVER_URL', 'AUTH_OPENID_REALM_NAME'])
     return {
       sections: {
-        Basic: {
+        'SettingsForm.BasicSection': {
           AUTH_OPENID: {
             ...enable,
             helpText: '',
@@ -80,7 +80,9 @@ export const federatedForms = {
                 if (!enabled) clearKeycloakErrors()
               }
             }
-          },
+          }
+        },
+        AuthSettings: {
           AUTH_OPENID_KEYCLOAK: radio(
             text('OidcMode'),
             [
@@ -241,8 +243,8 @@ export const federatedForms = {
     }
     return {
       sections: {
-        Basic: {
-          AUTH_OAUTH2: enable,
+        'SettingsForm.BasicSection': { AUTH_OAUTH2: enable },
+        AuthSettings: {
           AUTH_OAUTH2_PROVIDER: input({
             label: text('ProviderName'),
             helpText: text('ProviderNameHelp')
@@ -324,7 +326,7 @@ export const federatedForms = {
       ])
     return {
       sections: {
-        Basic: {
+        'SettingsForm.BasicSection': {
           AUTH_SAML2: {
             ...enable,
             on: {
@@ -332,10 +334,10 @@ export const federatedForms = {
                 if (!enabled) clearMetadataErrors()
               }
             }
-          },
-          SAML2_LOGOUT_COMPLETELY: logout
+          }
         },
         'AuthServiceForm.Provider': {
+          SAML2_LOGOUT_COMPLETELY: logout,
           SAML2_IDP_METADATA_SOURCE: radio(
             text('MetadataSource'),
             [

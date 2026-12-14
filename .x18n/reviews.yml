@@ -4810,16 +4810,6 @@ sources:
     vi: a8177cf45a096
     zh: a8177cf45a096
     zh_hant: a8177cf45a096
-  EmailSettings.BasicSection:
-    es: 72a89cfbb2009
-    fr: 72a89cfbb2009
-    ja: 72a89cfbb2009
-    ko: 72a89cfbb2009
-    pt_br: 72a89cfbb2009
-    ru: 72a89cfbb2009
-    vi: 72a89cfbb2009
-    zh: 72a89cfbb2009
-    zh_hant: 72a89cfbb2009
   EmailSettings.Body:
     es: 1f6978c79374f4
     fr: 1f6978c79374f4
@@ -10714,6 +10704,16 @@ sources:
     vi: 1dbda51314d50c
     zh: 1dbda51314d50c
     zh_hant: 1dbda51314d50c
+  SettingsForm.BasicSection:
+    es: 72a89cfbb2009
+    fr: 72a89cfbb2009
+    ja: 72a89cfbb2009
+    ko: 72a89cfbb2009
+    pt_br: 72a89cfbb2009
+    ru: 72a89cfbb2009
+    vi: 72a89cfbb2009
+    zh: 72a89cfbb2009
+    zh_hant: 72a89cfbb2009
   SettingsForm.CardIncomplete:
     es: 145c5a6df949e3
     fr: 145c5a6df949e3

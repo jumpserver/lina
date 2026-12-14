@@ -56,8 +56,13 @@ let legacyEmbed = false
 const formSections = [
   {
     id: 'basic',
-    title: 'Basic',
-    fields: ['CHAT_AI_ENABLED', 'CHAT_AI_METHOD']
+    title: 'SettingsForm.BasicSection',
+    fields: ['CHAT_AI_ENABLED']
+  },
+  {
+    id: 'method',
+    title: 'ChatAIConfiguration',
+    fields: ['CHAT_AI_METHOD']
   },
   {
     id: 'iframe',

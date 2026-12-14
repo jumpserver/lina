@@ -4299,7 +4299,8 @@
     "DurationUnitLimit": "시간은 {min} 이상 {max} 이하여야 합니다.",
     "DurationRoundedDownAtLimit": "상한을 넘지 않도록 내림하여 기존보다 {difference} 짧아집니다.",
     "DurationShorter": "기존보다 {difference} 짧아집니다.",
-    "DurationLonger": "기존보다 {difference} 길어집니다."
+    "DurationLonger": "기존보다 {difference} 길어집니다.",
+    "BasicSection": "기본"
   },
   "SecurityLoginLimitLayout": {
     "IPRuleHelp": "IPv4 / IPv6 주소, CIDR 서브넷 및 주소 범위 지원. *를 사용하여 모든 IP 주소와 일치. 한 번에 하나씩 입력하고 Enter 키로 저장한 뒤 계속 추가할 수 있습니다.",
@@ -4573,7 +4574,6 @@
     "AdvancedSettings": "고급 설정",
     "General": "메일 공통 설정",
     "GeneralHelp": "발송하는 모든 메일에 공통으로 붙일 제목 접두사를 설정합니다",
-    "BasicSection": "기본",
     "EncryptionSection": "보안",
     "TestSection": "테스트",
     "PasswordSummary": "메일 서비스 인증 비밀번호를 입력하세요. 비워 두면 저장된 비밀번호를 유지합니다",

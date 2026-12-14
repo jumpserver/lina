@@ -4325,7 +4325,8 @@
     "DurationUnitLimit": "The duration must be between {min} and {max}.",
     "DurationRoundedDownAtLimit": "Rounded down to stay within the limit. This shortens the duration by {difference}.",
     "DurationShorter": "Shorter by {difference}.",
-    "DurationLonger": "Longer by {difference}."
+    "DurationLonger": "Longer by {difference}.",
+    "BasicSection": "Basic"
   },
   "SecurityLoginLimitLayout": {
     "IPRuleHelp": "Supports IPv4 / IPv6 addresses, CIDR subnets, and address ranges. Use * to match all IP addresses. Add one item at a time and press Enter to save and continue adding.",
@@ -4600,7 +4601,6 @@
     "AdvancedSettings": "Advanced settings",
     "General": "Email settings",
     "GeneralHelp": "Set a subject prefix for all outgoing email",
-    "BasicSection": "Basic",
     "EncryptionSection": "Security",
     "TestSection": "Test",
     "PasswordSummary": "Enter the mail server password, or leave blank to keep the current password",

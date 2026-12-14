@@ -4306,7 +4306,8 @@
     "DurationUnitLimit": "Thời lượng phải nằm trong khoảng từ {min} đến {max}.",
     "DurationRoundedDownAtLimit": "Đã làm tròn xuống để không vượt quá giới hạn. Thời lượng giảm {difference}.",
     "DurationShorter": "Thời lượng giảm {difference}.",
-    "DurationLonger": "Thời lượng tăng {difference}."
+    "DurationLonger": "Thời lượng tăng {difference}.",
+    "BasicSection": "Cơ bản"
   },
   "SecurityLoginLimitLayout": {
     "IPRuleHelp": "Hỗ trợ địa chỉ IPv4 / IPv6, mạng con CIDR và dải địa chỉ. Dùng * để khớp với mọi địa chỉ IP. Thêm từng mục một, nhấn Enter để lưu rồi tiếp tục thêm.",
@@ -4580,7 +4581,6 @@
     "AdvancedSettings": "Cài đặt nâng cao",
     "General": "Cài đặt email chung",
     "GeneralHelp": "Đặt tiền tố chung cho tiêu đề của các email gửi đi",
-    "BasicSection": "Cơ bản",
     "EncryptionSection": "Bảo mật",
     "TestSection": "Kiểm tra",
     "PasswordSummary": "Nhập mật khẩu xác thực của dịch vụ email. Để trống để giữ mật khẩu đã lưu",

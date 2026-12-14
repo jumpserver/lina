@@ -4325,7 +4325,8 @@
     "DurationUnitLimit": "时长须在 {min} 至 {max} 之间。",
     "DurationRoundedDownAtLimit": "为避免超过上限，已向下取整，比原时长少 {difference}。",
     "DurationShorter": "比原时长少 {difference}。",
-    "DurationLonger": "比原时长多 {difference}。"
+    "DurationLonger": "比原时长多 {difference}。",
+    "BasicSection": "基本配置"
   },
   "SecurityLoginLimitLayout": {
     "IPRuleHelp": "支持 IPv4 / IPv6 地址、CIDR 网段及地址范围，使用 * 匹配所有 IP 地址；每次添加一项，按回车保存后可继续添加。",
@@ -4600,7 +4601,6 @@
     "AdvancedSettings": "高级设置",
     "General": "邮件通用设置",
     "GeneralHelp": "设置发送邮件时使用的统一标题前缀",
-    "BasicSection": "基本配置",
     "EncryptionSection": "安全配置",
     "TestSection": "邮件测试",
     "PasswordSummary": "填写邮件服务的认证密码，留空保留已保存的密码",

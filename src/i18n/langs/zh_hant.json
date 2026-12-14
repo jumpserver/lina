@@ -4310,7 +4310,8 @@
     "DurationUnitLimit": "時長須介於 {min} 與 {max} 之間。",
     "DurationRoundedDownAtLimit": "為避免超過上限，已向下取整，比原時長少 {difference}。",
     "DurationShorter": "比原時長少 {difference}。",
-    "DurationLonger": "比原時長多 {difference}。"
+    "DurationLonger": "比原時長多 {difference}。",
+    "BasicSection": "基本設定"
   },
   "SecurityLoginLimitLayout": {
     "IPRuleHelp": "支援 IPv4 / IPv6 位址、CIDR 網段及位址範圍，使用 * 比對所有 IP 位址；每次新增一項，按 Enter 儲存後可繼續新增。",
@@ -4584,7 +4585,6 @@
     "AdvancedSettings": "進階設定",
     "General": "郵件通用設定",
     "GeneralHelp": "設定所有外寄郵件共用的主旨前綴",
-    "BasicSection": "基本設定",
     "EncryptionSection": "安全設定",
     "TestSection": "郵件測試",
     "PasswordSummary": "輸入郵件服務的認證密碼，留空可保留已儲存的密碼",

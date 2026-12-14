@@ -23,17 +23,11 @@ export function createLdapConfig(category) {
   const tlsFields = tlsFiles.map(([field]) => field)
   const secretFields = [key('BIND_PASSWORD')]
   const numericFields = ['CONNECT_TIMEOUT', 'SEARCH_PAGED_SIZE', 'CACHE_TIMEOUT'].map(key)
-  const basicFields = [
-    prefix,
-    ...['SERVER_URI', 'BIND_DN', 'BIND_PASSWORD', 'CONNECT_TIMEOUT'].map(key)
-  ]
+  const serverFields = ['SERVER_URI', 'BIND_DN', 'BIND_PASSWORD', 'CONNECT_TIMEOUT'].map(key)
   const searchFields = ['SEARCH_OU', 'SEARCH_FILTER', 'USER_ATTR_MAP'].map(key)
   const sections = [
-    {
-      id: 'ldap-basic',
-      title: 'Basic',
-      fields: basicFields
-    },
+    { id: 'ldap-basic', title: 'SettingsForm.BasicSection', fields: [prefix] },
+    { id: 'ldap-server', title: 'AuthSettings', fields: serverFields },
     {
       id: 'ldap-security',
       title: 'LdapSettings.Security',
@@ -99,7 +93,13 @@ export function createLdapConfig(category) {
 
   // Test the visible connection and user search draft, never the saved-only sync settings.
   function connectionFields(values) {
-    return [...basicFields, key('TRANSPORT'), ...(hasTls(values) ? tlsFields : []), ...searchFields]
+    return [
+      prefix,
+      ...serverFields,
+      key('TRANSPORT'),
+      ...(hasTls(values) ? tlsFields : []),
+      ...searchFields
+    ]
   }
 
   return {

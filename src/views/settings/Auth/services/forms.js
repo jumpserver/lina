@@ -13,7 +13,8 @@ function collaboration({ enable, input, secret, mapping, orgs }, provider, ids, 
   return {
     testFields: Object.keys(credentials),
     sections: {
-      Basic: { ['AUTH_' + provider]: enable, ...credentials },
+      'SettingsForm.BasicSection': { ['AUTH_' + provider]: enable },
+      AuthSettings: credentials,
       'AuthServiceForm.Users': {
         [provider + '_RENAME_ATTRIBUTES']: mapping,
         [provider + '_ORG_IDS']: orgs
@@ -34,8 +35,8 @@ const forms = {
   CAS({ enable, input, logout, select, text, mapping, orgs }) {
     return {
       sections: {
-        Basic: {
-          AUTH_CAS: enable,
+        'SettingsForm.BasicSection': { AUTH_CAS: enable },
+        AuthSettings: {
           CAS_SERVER_URL: input({
             label: text('ServerURL'),
             placeholder: 'https://cas.example.org/cas/'
@@ -64,7 +65,7 @@ const forms = {
   Passkey({ enable, input, text }) {
     return {
       sections: {
-        Basic: {
+        'SettingsForm.BasicSection': {
           AUTH_PASSKEY: { ...enable, helpText: text('PasskeyHelp') }
         },
         SiteInfo: {
@@ -86,8 +87,8 @@ const forms = {
   Radius({ t, text, enable, input, number, secret, checkbox, orgs }) {
     return {
       sections: {
-        Basic: {
-          AUTH_RADIUS: enable,
+        'SettingsForm.BasicSection': { AUTH_RADIUS: enable },
+        AuthSettings: {
           RADIUS_SERVER: input({ placeholder: 'radius.example.org' }),
           RADIUS_PORT: number(1, 65535),
           RADIUS_SECRET: secret({ label: text('SharedSecret') })
@@ -113,8 +114,8 @@ const forms = {
     const hidden = (values) => !values.AUTH_UKEY_ENROLL_ENABLED
     return {
       sections: {
-        Basic: {
-          AUTH_UKEY: enable,
+        'SettingsForm.BasicSection': { AUTH_UKEY: enable },
+        AuthSettings: {
           AUTH_UKEY_CHALLENGE_TTL: number(
             60,
             3600,

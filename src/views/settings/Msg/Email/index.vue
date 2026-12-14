@@ -108,7 +108,7 @@ export default {
             formSections: [
               {
                 id: 'server-basic',
-                title: 'EmailSettings.BasicSection',
+                title: 'SettingsForm.BasicSection',
                 fields: [
                   'EMAIL_PROTOCOL',
                   'EMAIL_HOST',

@@ -4397,7 +4397,8 @@
     "DurationUnitLimit": "La durée doit être comprise entre {min} et {max}.",
     "DurationRoundedDownAtLimit": "La durée est arrondie à l’entier inférieur pour respecter la limite. Elle diminue de {difference}.",
     "DurationShorter": "La durée diminue de {difference}.",
-    "DurationLonger": "La durée augmente de {difference}."
+    "DurationLonger": "La durée augmente de {difference}.",
+    "BasicSection": "Général"
   },
   "SecurityLoginLimitLayout": {
     "IPRuleHelp": "Accepte les adresses IPv4 / IPv6, les sous-réseaux CIDR et les plages d’adresses. Utilisez * pour correspondre à toutes les adresses IP. Ajoutez un élément à la fois et appuyez sur Entrée pour enregistrer et continuer.",
@@ -4671,7 +4672,6 @@
     "AdvancedSettings": "Paramètres avancés",
     "General": "Paramètres des e-mails",
     "GeneralHelp": "Définissez un préfixe commun pour l’objet des e-mails sortants",
-    "BasicSection": "Général",
     "EncryptionSection": "Sécurité",
     "TestSection": "Test",
     "PasswordSummary": "Saisissez le mot de passe du service de messagerie ou laissez le champ vide pour conserver le mot de passe enregistré",

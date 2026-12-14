@@ -4303,7 +4303,8 @@
     "DurationUnitLimit": "Допустимая длительность — от {min} до {max}.",
     "DurationRoundedDownAtLimit": "Чтобы не превысить предел, значение округлено вниз. Длительность уменьшится на {difference}.",
     "DurationShorter": "Длительность уменьшится на {difference}.",
-    "DurationLonger": "Длительность увеличится на {difference}."
+    "DurationLonger": "Длительность увеличится на {difference}.",
+    "BasicSection": "Основные"
   },
   "SecurityLoginLimitLayout": {
     "IPRuleHelp": "Поддерживаются адреса IPv4 / IPv6, подсети CIDR и диапазоны адресов. Используйте * для совпадения со всеми IP-адресами. Добавляйте по одному элементу: нажмите Enter для сохранения и продолжайте ввод.",
@@ -4578,7 +4579,6 @@
     "AdvancedSettings": "Дополнительные настройки",
     "General": "Настройки писем",
     "GeneralHelp": "Задайте общий префикс для тем исходящих писем",
-    "BasicSection": "Основные",
     "EncryptionSection": "Безопасность",
     "TestSection": "Проверка",
     "PasswordSummary": "Введите пароль почтовой службы или оставьте поле пустым, чтобы сохранить текущий пароль",
