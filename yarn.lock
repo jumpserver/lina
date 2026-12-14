@@ -5177,6 +5177,7 @@ __metadata:
     jsencrypt: "npm:^3.5.4"
     lint-staged: "npm:^17.0.5"
     lodash: "npm:^4.18.1"
+    lodash-es: "npm:^4.18.1"
     markdown-it: "npm:^14.3.3"
     markdown-it-link-attributes: "npm:^4.0.1"
     mitt: "npm:^3.0.1"

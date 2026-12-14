@@ -108,7 +108,7 @@
 </template>
 
 <script>
-import _ from 'lodash'
+import * as _ from 'lodash-es'
 import LabelSelector from '../../labelSelector'
 
 export default {

@@ -1,5 +1,5 @@
-import _get from 'lodash/get'
-import _has from 'lodash/has'
+import { get as _get } from 'lodash-es'
+import { has as _has } from 'lodash-es'
 
 /**
  * 处理 enableWhen

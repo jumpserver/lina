@@ -9,6 +9,7 @@ import { mix } from '@/utils/theme/color'
 import { resolveThemeColors } from '@/utils/theme/palette'
 import Echart from '@/components/Dashboard/Echart.vue'
 import { mapGetters } from 'vuex'
+import * as _ from 'lodash-es'
 
 export default {
   components: { Echart },

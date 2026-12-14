@@ -62,7 +62,7 @@ import { getRecentDateRange } from '@/utils/common/time'
 import { ObjectLocalStorage } from '@/utils/common/objectLocalStorage'
 import isFalsey from '@/components/Table/DataTable/compenents/el-data-table/utils/is-falsey'
 import i18n from '@/i18n/i18n'
-import _ from 'lodash'
+import * as _ from 'lodash-es'
 
 const LIST_TABLE_KEY = Symbol('listTable')
 const ACTIVATION_REFRESH_POLICIES = ['always', 'route-change', 'never']

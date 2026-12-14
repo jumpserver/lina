@@ -78,6 +78,7 @@ import { createSourceIdCache } from '@/api/common'
 import Select2 from '@/components/Form/FormFields/Select2.vue'
 import IBox from '@/components/Common/IBox/index.vue'
 import { mapGetters } from 'vuex'
+import * as _ from 'lodash-es'
 
 export default {
   name: 'RelationCard',

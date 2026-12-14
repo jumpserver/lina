@@ -26,6 +26,7 @@ import { getUpdateObjURL } from '@/utils/common/index'
 import { encryptPassword } from '@/utils/secure'
 import { getRuntimeActionMeta } from '@/libs/context/runtime'
 import deepmerge from 'deepmerge'
+import * as _ from 'lodash-es'
 
 export default {
   name: 'GenericCreateUpdateForm',

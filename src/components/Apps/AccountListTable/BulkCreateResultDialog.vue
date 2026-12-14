@@ -21,6 +21,7 @@
 import Dialog from '@/components/Dialog/index.vue'
 import DataTable from '@/components/Table/DataTable/index.vue'
 import { h } from 'vue'
+import * as _ from 'lodash-es'
 
 const StateFormatter = {
   name: 'BulkCreateResultStateFormatter',

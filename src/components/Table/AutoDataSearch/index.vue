@@ -34,6 +34,7 @@
 import { getFilterMeta, getSearchMeta } from '@/api/common'
 import TagSearch from '@/components/Table/TagSearch/index.vue'
 import i18n from '@/i18n/i18n'
+import * as _ from 'lodash-es'
 
 export default {
   name: 'AutoDataSearch',

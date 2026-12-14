@@ -1,5 +1,5 @@
 import { computed, onDeactivated, onScopeDispose, ref, shallowRef } from 'vue'
-import { debounce } from 'lodash'
+import { debounce } from 'lodash-es'
 import moment from 'moment'
 import { getLokiLog } from '@/api/component'
 import { getRecentDateRange } from '@/utils/common/time'

@@ -142,7 +142,7 @@
 import Icon from '@/components/Widgets/Icon/index.vue'
 import { ObjectLocalStorage } from '@/utils/common/objectLocalStorage'
 import { Search as SearchIcon } from '@element-plus/icons-vue'
-import _ from 'lodash'
+import * as _ from 'lodash-es'
 import { markRaw } from 'vue'
 import { mapGetters } from 'vuex'
 import { collectSearchRoutes, filterSearchRoutes } from './searchRoutes'

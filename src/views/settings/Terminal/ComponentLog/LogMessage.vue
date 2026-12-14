@@ -27,7 +27,7 @@
 </template>
 
 <script>
-import { escapeRegExp } from 'lodash'
+import { escapeRegExp } from 'lodash-es'
 import { copy } from '@/utils/common/index'
 
 export default {

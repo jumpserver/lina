@@ -29,7 +29,7 @@ import { IBox } from '@/components'
 import AutoDetailCard from '@/components/Cards/DetailCard/auto'
 import AutoDataZTree from '@/components/Tree/AutoDataZTree'
 import TwoCol from '@/layout/components/Page/TwoColPage.vue'
-import _ from 'lodash'
+import * as _ from 'lodash-es'
 import { auditReportPermissions } from '@/views/reports/center/permissions'
 
 export default {

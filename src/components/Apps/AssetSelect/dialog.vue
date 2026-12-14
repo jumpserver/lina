@@ -88,6 +88,7 @@
 <script>
 import AssetTreeTable from '@/components/Apps/AssetTreeTable/index.vue'
 import Dialog from '@/components/Dialog/index.vue'
+import * as _ from 'lodash-es'
 
 export default {
   componentName: 'AssetSelectDialog',

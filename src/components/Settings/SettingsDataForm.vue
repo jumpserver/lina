@@ -84,6 +84,7 @@ import inputModality from './inputModality'
 import './controlStyles.scss'
 import saveStrategy from './saveStrategy'
 import { SETTINGS_EDITOR_CONTEXT, SETTINGS_FORM_SECTIONS } from './context'
+import * as _ from 'lodash-es'
 
 // Opt-in settings presentation over the existing flat form and validation model.
 export default {

@@ -145,6 +145,7 @@ import {
   USER_TREE_ORDER_VALUES,
   USER_TREE_RESOURCE_TYPES
 } from './provider'
+import * as _ from 'lodash-es'
 
 const SETTINGS_CACHE_PREFIX = 'jms.user-tree.settings.'
 const PERMISSION_SCOPES = Object.freeze(['direct', 'effective'])

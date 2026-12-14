@@ -46,7 +46,7 @@
 </template>
 
 <script>
-import _isequal from 'lodash/isEqual'
+import { isEqual as _isequal } from 'lodash-es'
 import QuickJobTerm from '@/views/ops/Adhoc/components/QuickJobTerm.vue'
 import CodeEditor from '@/components/Form/FormFields/CodeEditor'
 import Page from '@/layout/components/Page'

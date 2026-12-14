@@ -62,7 +62,7 @@
 </template>
 
 <script>
-import isEqual from 'lodash/isEqual'
+import { isEqual } from 'lodash-es'
 import SummaryCard from '@/components/Cards/SummaryCard/index.vue'
 import { setUrlParam } from '@/utils/common/index'
 

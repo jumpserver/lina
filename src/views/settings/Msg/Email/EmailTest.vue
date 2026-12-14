@@ -34,7 +34,7 @@
 </template>
 
 <script>
-import isEqual from 'lodash/isEqual'
+import { isEqual } from 'lodash-es'
 import { useFormItem } from 'element-plus'
 import { SettingsInput } from '@/components/Settings'
 import { SETTINGS_EDITOR_CONTEXT } from '@/components/Settings/context'

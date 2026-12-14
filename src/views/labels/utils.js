@@ -1,4 +1,5 @@
 import { joinErrorMessages } from '@/utils/common'
+import * as _ from 'lodash-es'
 
 function normalizeErrorMessage(error) {
   if (Array.isArray(error) && error.every((item) => typeof item === 'string')) {

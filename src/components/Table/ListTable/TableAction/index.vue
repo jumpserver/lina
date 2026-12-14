@@ -280,7 +280,7 @@
 </template>
 
 <script>
-import _ from 'lodash'
+import * as _ from 'lodash-es'
 import LeftSide from './LeftSide.vue'
 import RightSide from './RightSide.vue'
 import AutoDataSearch from '@/components/Table/AutoDataSearch/index.vue'

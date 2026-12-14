@@ -9,6 +9,7 @@
 
 <script>
 import ZTree from './components/ZTree/index.vue'
+import * as _ from 'lodash-es'
 
 export default {
   name: 'DataZTree',
