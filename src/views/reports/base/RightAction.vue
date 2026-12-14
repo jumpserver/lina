@@ -71,7 +71,7 @@
       :report-type="name"
       :show-visibility-options="!navMode && !isCustomizeMode"
       :table-options="tableOptions"
-      :visible.sync="showCreateDialog"
+      v-model:visible="showCreateDialog"
       @created="handleCreated"
     />
     <ReportExportDialog
@@ -79,7 +79,7 @@
       :report-id="reportId"
       :report-name="title"
       :report-query="$route.query"
-      :visible.sync="showExportDialog"
+      v-model:visible="showExportDialog"
     />
   </div>
 </template>
