@@ -229,6 +229,7 @@ import { omitVueListeners, pickVueListeners } from '@/utils/vue'
 import { markRaw, toRaw } from 'vue'
 import { useLocale } from 'element-plus'
 import merge from 'deepmerge'
+import { debounce as _debounce } from 'lodash-es'
 import { get as _get } from 'lodash-es'
 import { isEmpty as _isEmpty } from 'lodash-es'
 import { values as _values } from 'lodash-es'
@@ -1123,7 +1124,7 @@ export default {
     }
   },
   created() {
-    this.debouncedGetListFromRemote = _.debounce(this.getListFromRemote, 300)
+    this.debouncedGetListFromRemote = _debounce(this.getListFromRemote, 300)
   },
   beforeUnmount() {
     this.tableContentObserver?.disconnect()
