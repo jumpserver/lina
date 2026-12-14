@@ -50,7 +50,11 @@ export default {
   },
   data() {
     const sections = [
-      { id: 'announcement-basic', title: 'Basic', fields: ['ANNOUNCEMENT_ENABLED'] },
+      {
+        id: 'announcement-basic',
+        title: 'SettingsForm.BasicSection',
+        fields: ['ANNOUNCEMENT_ENABLED']
+      },
       { id: 'announcement-content', title: 'AnnouncementSettings.Content', fields: contentFields },
       { id: 'announcement-schedule', title: 'AnnouncementSettings.Schedule', fields: dateFields }
     ]

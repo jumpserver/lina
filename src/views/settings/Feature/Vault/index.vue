@@ -61,10 +61,11 @@ export default {
     },
     fields() {
       const sections = [
+        { id: 'basic', title: 'SettingsForm.BasicSection', fields: ['VAULT_ENABLED'] },
         {
-          id: 'basic',
-          title: 'Basic',
-          fields: ['VAULT_ENABLED', 'VAULT_BACKEND', 'HISTORY_ACCOUNT_CLEAN_LIMIT']
+          id: 'storage',
+          title: 'StorageSetting',
+          fields: ['VAULT_BACKEND', 'HISTORY_ACCOUNT_CLEAN_LIMIT']
         }
       ]
       if (this.provider) {
