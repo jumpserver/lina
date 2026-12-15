@@ -72,25 +72,43 @@ test('login workflows default every new approval path to system administrators',
   )
 })
 
-test('condition branches place true left and false right without crossing', () => {
-  const definition = {
-    nodes: [
-      { id: 'start', type: 'start' },
-      { id: 'cc', type: 'cc' },
-      { id: 'end', type: 'end' },
-      { id: 'condition', type: 'condition' },
-      { id: 'false_approval', type: 'approval' },
-      { id: 'true_approval', type: 'approval' }
-    ],
-    edges: [
-      { source: 'start', target: 'cc', condition: null },
-      { source: 'cc', target: 'condition', condition: null },
-      { source: 'condition', target: 'true_approval', condition: true },
-      { source: 'condition', target: 'false_approval', condition: false },
-      { source: 'true_approval', target: 'end', condition: null },
-      { source: 'false_approval', target: 'end', condition: null }
-    ]
+function buildDefinition(nodeTypes, edgeSpecs) {
+  return {
+    nodes: Object.entries(nodeTypes).map(([id, type]) => ({ id, type })),
+    edges: edgeSpecs.map((spec) => {
+      const [source, target, branch] = spec.split(/->|:/)
+      return {
+        source,
+        target,
+        condition: branch === undefined ? null : branch === 'true'
+      }
+    })
   }
+}
+
+function assertUniquePositions(diagram, count) {
+  assert.equal(new Set(diagram.nodes.map((node) => `${node.x},${node.y}`)).size, count)
+}
+
+test('condition branches place true left and false right without crossing', () => {
+  const definition = buildDefinition(
+    {
+      start: 'start',
+      cc: 'cc',
+      end: 'end',
+      condition: 'condition',
+      false_approval: 'approval',
+      true_approval: 'approval'
+    },
+    [
+      'start->cc',
+      'cc->condition',
+      'condition->true_approval:true',
+      'condition->false_approval:false',
+      'true_approval->end',
+      'false_approval->end'
+    ]
+  )
   const diagram = buildDiagram(definition)
   const byId = new Map(diagram.nodes.map((node) => [node.id, node]))
   const trueRoute = diagram.routes.find((route) => route.condition === true)
@@ -103,31 +121,28 @@ test('condition branches place true left and false right without crossing', () =
   assert.ok(trueRoute.label.x < falseRoute.label.x)
   assert.equal(trueRoute.label.anchor, 'end')
   assert.equal(falseRoute.label.anchor, 'start')
-  assert.equal(
-    new Set(diagram.nodes.map((node) => `${node.x},${node.y}`)).size,
-    definition.nodes.length
-  )
+  assertUniquePositions(diagram, definition.nodes.length)
 })
 
 test('long branch edges route beside intermediate ranks', () => {
-  const definition = {
-    nodes: [
-      { id: 'start', type: 'start' },
-      { id: 'end', type: 'end' },
-      { id: 'second_approval', type: 'approval' },
-      { id: 'first_approval', type: 'approval' },
-      { id: 'condition', type: 'condition' },
-      { id: 'cc', type: 'cc' }
-    ],
-    edges: [
-      { source: 'start', target: 'cc', condition: null },
-      { source: 'cc', target: 'condition', condition: null },
-      { source: 'condition', target: 'first_approval', condition: true },
-      { source: 'first_approval', target: 'second_approval', condition: null },
-      { source: 'second_approval', target: 'end', condition: null },
-      { source: 'condition', target: 'end', condition: false }
+  const definition = buildDefinition(
+    {
+      start: 'start',
+      end: 'end',
+      second_approval: 'approval',
+      first_approval: 'approval',
+      condition: 'condition',
+      cc: 'cc'
+    },
+    [
+      'start->cc',
+      'cc->condition',
+      'condition->first_approval:true',
+      'first_approval->second_approval',
+      'second_approval->end',
+      'condition->end:false'
     ]
-  }
+  )
   const diagram = buildDiagram(definition)
   const byId = new Map(diagram.nodes.map((node) => [node.id, node]))
   const falseRoute = diagram.routes.find((route) => route.condition === false)
@@ -144,38 +159,35 @@ test('long branch edges route beside intermediate ranks', () => {
       assert.ok(point.x > byId.get(id).x + 200)
     }
   }
-  assert.equal(
-    new Set(diagram.nodes.map((node) => `${node.x},${node.y}`)).size,
-    definition.nodes.length
-  )
+  assertUniquePositions(diagram, definition.nodes.length)
 })
 
 test('nested conditions keep each branch ordered and layered', () => {
-  const definition = {
-    nodes: [
-      { id: 'start', type: 'start' },
-      { id: 'end', type: 'end' },
-      { id: 'inner_false', type: 'approval' },
-      { id: 'inner_condition', type: 'condition' },
-      { id: 'outer_false', type: 'approval' },
-      { id: 'outer_condition', type: 'condition' },
-      { id: 'cc', type: 'cc' },
-      { id: 'outer_true', type: 'approval' },
-      { id: 'inner_true', type: 'approval' }
-    ],
-    edges: [
-      { source: 'start', target: 'cc', condition: null },
-      { source: 'cc', target: 'outer_condition', condition: null },
-      { source: 'outer_condition', target: 'outer_true', condition: true },
-      { source: 'outer_condition', target: 'outer_false', condition: false },
-      { source: 'outer_true', target: 'inner_condition', condition: null },
-      { source: 'inner_condition', target: 'inner_true', condition: true },
-      { source: 'inner_condition', target: 'inner_false', condition: false },
-      { source: 'inner_true', target: 'end', condition: null },
-      { source: 'inner_false', target: 'end', condition: null },
-      { source: 'outer_false', target: 'end', condition: null }
+  const definition = buildDefinition(
+    {
+      start: 'start',
+      end: 'end',
+      inner_false: 'approval',
+      inner_condition: 'condition',
+      outer_false: 'approval',
+      outer_condition: 'condition',
+      cc: 'cc',
+      outer_true: 'approval',
+      inner_true: 'approval'
+    },
+    [
+      'start->cc',
+      'cc->outer_condition',
+      'outer_condition->outer_true:true',
+      'outer_condition->outer_false:false',
+      'outer_true->inner_condition',
+      'inner_condition->inner_true:true',
+      'inner_condition->inner_false:false',
+      'inner_true->end',
+      'inner_false->end',
+      'outer_false->end'
     ]
-  }
+  )
   const diagram = buildDiagram(definition)
   const byId = new Map(diagram.nodes.map((node) => [node.id, node]))
 
@@ -186,41 +198,35 @@ test('nested conditions keep each branch ordered and layered', () => {
   assert.equal(byId.get('outer_condition').rank, 2)
   assert.equal(byId.get('inner_condition').rank, 4)
   assert.equal(byId.get('end').rank, 6)
-  assert.equal(
-    new Set(diagram.nodes.map((node) => `${node.x},${node.y}`)).size,
-    definition.nodes.length
-  )
+  assertUniquePositions(diagram, definition.nodes.length)
 })
 
 test('shared downstream branches choose a crossing-free order', () => {
-  const definition = {
-    nodes: [
-      { id: 'start', type: 'start' },
-      { id: 'outer', type: 'condition' },
-      { id: 'left', type: 'approval' },
-      { id: 'right', type: 'approval' },
-      { id: 'inner', type: 'condition' },
-      { id: 'merge', type: 'approval' },
-      { id: 'end', type: 'end' }
-    ],
-    edges: [
-      { source: 'start', target: 'outer', condition: null },
-      { source: 'outer', target: 'left', condition: true },
-      { source: 'outer', target: 'right', condition: false },
-      { source: 'left', target: 'inner', condition: null },
-      { source: 'inner', target: 'merge', condition: true },
-      { source: 'inner', target: 'end', condition: false },
-      { source: 'right', target: 'merge', condition: null },
-      { source: 'merge', target: 'end', condition: null }
+  const definition = buildDefinition(
+    {
+      start: 'start',
+      outer: 'condition',
+      left: 'approval',
+      right: 'approval',
+      inner: 'condition',
+      merge: 'approval',
+      end: 'end'
+    },
+    [
+      'start->outer',
+      'outer->left:true',
+      'outer->right:false',
+      'left->inner',
+      'inner->merge:true',
+      'inner->end:false',
+      'right->merge',
+      'merge->end'
     ]
-  }
+  )
   const diagram = buildDiagram(definition)
   const byId = new Map(diagram.nodes.map((node) => [node.id, node]))
 
   assert.equal(diagram.crossings, 0)
   assert.ok(byId.get('left').x < byId.get('right').x)
-  assert.equal(
-    new Set(diagram.nodes.map((node) => `${node.x},${node.y}`)).size,
-    definition.nodes.length
-  )
+  assertUniquePositions(diagram, definition.nodes.length)
 })
