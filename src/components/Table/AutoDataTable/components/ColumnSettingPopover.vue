@@ -507,13 +507,19 @@ defineExpose({ open })
     }
   }
 
+  // Keep both checkbox columns aligned when native scrollbars take up space.
+  &__list,
+  &__footer {
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+  }
+
   &__list {
     min-height: 0;
     max-height: calc(10 * var(--column-row-height) + 6px);
     padding: 0 6px 6px;
     overflow-y: auto;
     overscroll-behavior: contain;
-    scrollbar-width: thin;
 
     // Keep the search input still when a panel opens above the button.
     .column-settings-popper[data-popper-placement^='top'] & {
@@ -530,6 +536,7 @@ defineExpose({ open })
 
   &__footer {
     justify-content: space-between;
+    overflow: hidden;
     border-top: 1px solid var(--el-border-color-lighter);
   }
 
@@ -651,6 +658,7 @@ defineExpose({ open })
 
   &__label {
     overflow: hidden;
+    line-height: 20px;
     white-space: nowrap;
     text-overflow: ellipsis;
   }
