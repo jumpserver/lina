@@ -781,7 +781,8 @@ li.rmenu i.fa {
   margin: 0 auto;
 }
 
-.el-table__header thead > tr > th {
+.el-table__header thead > tr > th,
+.el-table__body-header > tr > th {
   background-color: var(--el-table-header-bg-color, var(--page-content-background-color, #fff));
   font-weight: 600;
 }

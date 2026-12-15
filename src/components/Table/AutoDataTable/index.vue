@@ -34,7 +34,7 @@ import Sortable from 'sortablejs'
 import ColumnSettingPopover from './components/ColumnSettingPopover.vue'
 import { orderActionColumn, TableColumnsGenerator } from './utils'
 import { reorderColumnsByHeader } from './column-order'
-import { getRenderedColumnWidths, isColumnResizeEdge } from './column-width'
+import { captureColumnScroll, getRenderedColumnWidths, isColumnResizeEdge } from './column-width'
 import * as _ from 'lodash-es'
 import { markRaw, toRaw } from 'vue'
 
@@ -78,7 +78,10 @@ export default {
       iConfig: { ...this.config, columns: [] },
       autoConfig: {},
       cleanedColumnsShow: {},
-      renderPendingColumns: _.debounce(() => this.renderVisibleColumns(), 32),
+      renderPendingColumns: _.debounce(
+        () => this.renderVisibleColumns({ visibilityOnly: true }),
+        32
+      ),
       totalColumns: [],
       popoverColumns: {
         totalColumnsList: [],
@@ -293,7 +296,13 @@ export default {
         this.columnContainerWidth = containerWidth
       }
       this.fitColumnsToContainer(columns, containerWidth)
-      this.$nextTick(() => this.scheduleColumnFit())
+      // Newly shown cells can be wider than their configured widths. Measure them
+      // after Vue mounts the columns, before the browser paints a temporary layout.
+      this.$nextTick(() => {
+        if (this.isDeactivated || !this.$el?.isConnected) return
+        this.cancelColumnFit()
+        this.fitColumnsToContainer()
+      })
     },
     fitColumnsToContainer(sourceColumns = this.iConfig.columns, observedWidth = 0) {
       if (
@@ -515,9 +524,9 @@ export default {
         columns: [...this.totalColumns],
         tableAttrs: {
           fit: false,
-          // Match the fixed-width body CSS. Auto layout remeasures pinned
-          // columns during column changes and can inflate their saved widths.
-          tableLayout: 'fixed',
+          // Render the header and rows in one scrollport. Our fixed-layout CSS
+          // still sizes the table from the explicit column widths.
+          tableLayout: 'auto',
           ...this.config.tableAttrs
         }
       }
@@ -622,9 +631,10 @@ export default {
         return
       }
       this.renderPendingColumns.cancel()
-      this.renderVisibleColumns(reload)
+      this.renderVisibleColumns({ reload })
     },
-    renderVisibleColumns(reload = false) {
+    renderVisibleColumns({ reload = false, visibilityOnly = false } = {}) {
+      const restoreScroll = visibilityOnly && captureColumnScroll(this.$el)
       const showFieldNames = this.normalizeColumnNames(this.cleanedColumnsShow.show)
       const showFields = this.totalColumns.filter((obj) => {
         return showFieldNames.indexOf(obj.prop) > -1
@@ -640,6 +650,8 @@ export default {
       this.initializeStaticColumnWidths(columns)
 
       this.$nextTick(() => {
+        // Apply the offset after the newly mounted columns have been measured.
+        if (restoreScroll) this.$nextTick(restoreScroll)
         if (reload && this.$refs.dataTable) {
           this.$refs.dataTable.getList()
         }
