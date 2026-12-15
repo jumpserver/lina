@@ -105,6 +105,10 @@ export default {
           [this.$t('Other'), ['directory_services', 'zone', 'labels', 'is_active', 'comment']]
         ],
         fieldsMeta: {},
+        cleanFormValue: (values) => {
+          if (!this.supportsZone) delete values.zone
+          return values
+        },
         afterGetFormValue: (value) => {
           if (getUpdateId(this) && value.protocols?.some((p) => p.name === 'svnc')) {
             this.configuredSvncPlatformId = getRelatedId(value.platform)
@@ -173,6 +177,11 @@ export default {
       }
     }
   },
+  computed: {
+    supportsZone() {
+      return this.platform.category?.value !== 'web' && this.platform.gateway_enabled !== false
+    }
+  },
   async created() {
     await this.init()
   },
@@ -205,6 +214,7 @@ export default {
     async genConfig() {
       const { addFields, addFieldsMeta, defaultConfig } = this
       defaultConfig.fieldsMeta = assetFieldsMeta(this)
+      defaultConfig.fieldsMeta.zone.hidden = () => !this.supportsZone
       let url = this.url
       const id = getUpdateId(this)
       if (!id) {

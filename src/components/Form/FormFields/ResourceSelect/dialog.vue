@@ -210,7 +210,7 @@ export default {
     },
     pageSizeSelect: { type: Object, default: undefined }
   },
-  emits: ['cancel', 'confirm', 'update:visible'],
+  emits: ['cancel', 'confirm', 'update:visible', 'add-resource'],
   data() {
     const resourceCache = new Map()
     this.selectedResources.forEach((item) => {
@@ -798,6 +798,7 @@ export default {
           if (!this.selectedIdSet.has(id)) {
             this.draftValue.push(id)
             addedIds.push(id)
+            this.$emit('add-resource', row)
           }
         })
       if (addedIds.length === 0) {
