@@ -73,8 +73,9 @@
             <template #reference>
               <el-button
                 :aria-label="$t('SavedSearchConditions')"
+                :class="{ 'is-active': searchHistoryVisible }"
                 :title="tableTooltip ? undefined : $t('SavedSearchConditions')"
-                class="search-history-button search-filter"
+                class="search-history-button search-filter table-tool-button"
                 size="small"
               >
                 <component
@@ -83,9 +84,9 @@
                   :content="$t('SavedSearchConditions')"
                   :show-after="300"
                 >
-                  <svg-icon icon-class="history" />
+                  <svg-icon icon-class="nav-history" />
                 </component>
-                <svg-icon v-else icon-class="history" />
+                <svg-icon v-else icon-class="nav-history" />
               </el-button>
             </template>
             <div class="search-history-menu">
@@ -136,10 +137,10 @@
               :aria-pressed="quickFilterExpand"
               :class="{ 'is-active': quickFilterExpand }"
               :title="$t('Filter')"
-              class="quick-filter-toggle search-filter"
+              class="quick-filter-toggle search-filter table-tool-button"
               @click="$emit('update:quick-filter-expand', !quickFilterExpand)"
             >
-              <svg-icon icon-class="filter" />
+              <svg-icon icon-class="list-filter" />
             </el-button>
           </el-tooltip>
         </div>
@@ -943,7 +944,7 @@ export default {
   }
 
   .right-side {
-    height: 30px;
+    height: var(--table-tool-size);
     align-self: flex-start;
   }
 
@@ -952,7 +953,7 @@ export default {
     flex-direction: row;
     justify-content: flex-end;
     align-items: center;
-    gap: 2px;
+    gap: var(--data-actions-gap);
     min-width: 0;
 
     .search-filter {
@@ -960,11 +961,11 @@ export default {
     }
 
     .search-primary {
-      margin-right: 6px;
+      margin-right: 4px;
     }
 
     &.has-label-filter .search-primary {
-      margin-left: 6px;
+      margin-left: 4px;
     }
 
     // 搜索框与前后的图标按钮保持清晰间距。
@@ -972,7 +973,7 @@ export default {
       flex: 0 1 var(--table-search-input-width, 280px);
       box-sizing: border-box;
       width: var(--table-search-input-width, 280px);
-      min-height: 30px;
+      min-height: var(--table-tool-size);
       min-width: 180px;
       max-width: 280px;
       font-size: 13px;
@@ -994,45 +995,15 @@ export default {
     }
 
     .right-side-item.action-search.is-folded {
-      flex: 0 0 30px;
-      width: 30px;
-      height: 30px;
-      min-width: 30px;
-      max-width: 30px;
-      border: 0;
-      overflow: visible;
-    }
-
-    .quick-filter-toggle,
-    .search-history-button {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      box-sizing: border-box;
-      width: 30px;
-      min-width: 30px;
-      height: 30px;
-      margin: 0;
-      padding: 0;
-      color: var(--color-text-primary) !important;
+      flex: 0 0 var(--table-tool-size);
+      width: var(--table-tool-size);
+      min-width: var(--table-tool-size);
+      max-width: var(--table-tool-size);
+      height: var(--table-tool-size);
       border: 0;
-      border-radius: var(--list-corner-radius, 4px);
-      background-color: transparent;
-
-      .svg-icon {
-        width: 13px;
-        height: 13px;
-        margin: 0;
-        color: inherit !important;
-        fill: currentColor !important;
-        opacity: 1;
-      }
-
-      &:hover,
-      &.is-active {
-        color: var(--color-text-primary) !important;
-        background-color: var(--el-fill-color);
-      }
+      overflow: visible;
     }
   }
 
@@ -1050,6 +1021,10 @@ export default {
 }
 
 .table-action__toolbar {
+  --table-tool-size: 30px;
+  --table-tool-icon-size: 14px;
+  --data-actions-gap: 4px;
+
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1059,7 +1034,47 @@ export default {
   max-width: none;
   margin: 0;
   padding: 0;
-  gap: 10px 4px;
+  gap: 10px var(--data-actions-gap);
+
+  :deep(.right-side-actions .el-button),
+  :deep(.table-tool-button.el-button) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: var(--table-tool-size);
+    min-width: var(--table-tool-size);
+    height: var(--table-tool-size);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--color-text-primary) !important;
+    background-color: transparent;
+    font-size: var(--table-tool-icon-size);
+
+    .svg-icon,
+    .pre-icon,
+    .el-icon,
+    .fa {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: var(--table-tool-icon-size);
+      height: var(--table-tool-icon-size);
+      margin: 0 !important;
+      color: inherit !important;
+      font-size: inherit;
+    }
+
+    &:not(.is-disabled):is(:hover, :active, .is-active, [aria-expanded='true']) {
+      background-color: var(--el-fill-color-darker);
+
+      // 9.41% black on white produces #e7e7e7, including on gray page backgrounds.
+      html:not(.dark) & {
+        background-color: color-mix(in srgb, #000 9.41%, var(--el-bg-color));
+      }
+    }
+  }
 
   :deep(.el-button:not(.is-circle)) {
     border-radius: var(--list-corner-radius, 4px);

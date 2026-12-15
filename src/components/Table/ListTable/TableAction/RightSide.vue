@@ -18,7 +18,7 @@
           :enterable="false"
           :placement="tableTooltip ? 'bottom-end' : 'top'"
         >
-          <span class="action-content"><svg-icon icon-class="system-setting" /></span>
+          <span class="action-content"><svg-icon icon-class="list-settings" /></span>
         </component>
       </el-button>
       <ActionsGroup :actions="rightSideActions" :is-fa="true" />
@@ -121,21 +121,21 @@ export default {
       return [
         {
           name: 'actionImport',
-          icon: 'upload',
+          icon: 'list-upload',
           tip: this.$t('Import'),
           has: this.hasImport,
           callback: this.handleImportClick || this.defaultHandleImportClickFn
         },
         {
           name: 'actionExport',
-          icon: 'download',
+          icon: 'list-download',
           tip: this.$t('Export'),
           has: this.hasExport,
           callback: this.handleExportClick || this.defaultHandleExportClickFn
         },
         {
           name: 'actionRefresh',
-          icon: 'refresh',
+          icon: 'list-refresh',
           tip: this.$t('Refresh'),
           has: this.hasRefresh,
           callback: this.handleRefreshClick || this.defaultHandleRefreshClickFn
@@ -239,13 +239,12 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--data-actions-gap, 1px);
-  height: 30px;
-  line-height: 30px;
+  gap: var(--data-actions-gap);
+  height: var(--table-tool-size);
+  line-height: var(--table-tool-size);
 
   .actionSetting {
     flex: none;
-    width: 26px;
 
     &.is-pointer-opened:focus-visible {
       outline: 0;
@@ -261,17 +260,6 @@ export default {
     align-items: center;
   }
 
-  :deep(.action-item.el-button),
-  :deep(.action-item.el-dropdown > .el-button),
-  :deep(.action-item.el-dropdown .el-button-group .el-button) {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 26px;
-    height: 26px;
-    padding: 0;
-  }
-
   :deep(.action-item.el-button > span),
   :deep(.action-item.el-dropdown > .el-button > span),
   :deep(.action-item.el-dropdown .el-button-group .el-button > span) {
@@ -281,33 +269,6 @@ export default {
     width: 100%;
     height: 100%;
     line-height: 1;
-  }
-
-  :deep(.el-button) {
-    border: none;
-    padding: 5px;
-    font-size: 13px;
-    color: var(--color-text-primary) !important;
-    background-color: transparent;
-
-    &:hover,
-    &.actionSetting[aria-expanded='true'] {
-      background-color: var(--el-fill-color);
-    }
-  }
-
-  :deep(.svg-icon),
-  :deep(.pre-icon),
-  :deep(.el-icon),
-  :deep(.fa) {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 13px;
-    height: 13px;
-    margin: 0 !important;
-    font-size: 13px;
-    color: var(--color-text-primary) !important;
   }
 
   // 纯图标按钮：el-button 内部还隔着 el-tooltip__trigger 和一层 div，

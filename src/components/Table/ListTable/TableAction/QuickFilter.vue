@@ -54,7 +54,7 @@
           type="button"
           @click="toggle"
         >
-          <i aria-hidden="true" class="fa fa-angle-double-up" />
+          <i aria-hidden="true" class="fa fa-angle-double-down" />
         </button>
       </div>
     </div>
