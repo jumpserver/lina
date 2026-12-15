@@ -4,8 +4,10 @@
       <el-button
         v-if="showColumnSetting"
         :aria-label="$t('ListPreference')"
+        :class="{ 'is-pointer-opened': columnSettingsByPointer }"
         aria-haspopup="dialog"
         class="action-item actionSetting"
+        @focus="onColumnSettingsFocus"
         @click="openColumnSettings"
       >
         <component
@@ -105,6 +107,7 @@ export default {
   emits: ['importDialogClose'],
   data() {
     return {
+      columnSettingsByPointer: false,
       dialogExportVisible: false
     }
   },
@@ -180,7 +183,13 @@ export default {
         this.$eventBus.$emit('showExportDialog', { selectedRows, url, name: this.name })
       })
     },
-    openColumnSettings({ currentTarget: trigger }) {
+    onColumnSettingsFocus({ currentTarget, relatedTarget }) {
+      // Keep the opening modality only when focus returns from this popover.
+      const panel = document.getElementById(currentTarget.getAttribute('aria-controls'))
+      if (!panel?.contains(relatedTarget)) this.columnSettingsByPointer = false
+    },
+    openColumnSettings({ currentTarget: trigger, detail }) {
+      this.columnSettingsByPointer = detail > 0
       if (this.handleTableSettingClick) {
         return this.handleTableSettingClick({
           selectedRows: this.selectedRows,
@@ -237,6 +246,10 @@ export default {
   .actionSetting {
     flex: none;
     width: 26px;
+
+    &.is-pointer-opened:focus-visible {
+      outline: 0;
+    }
 
     &[aria-expanded='true'] :deep(.el-tooltip__trigger) {
       pointer-events: none;
