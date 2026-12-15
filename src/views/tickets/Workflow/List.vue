@@ -21,6 +21,7 @@ import { getTicketTypeLabel } from '../const'
 export default {
   components: { GenericListPage, WorkflowReferences },
   data() {
+    const inCurrentOrg = (row) => row.org_id === this.$store.getters.currentOrg.id
     const defaultColumns = [
       'name',
       'type',
@@ -67,10 +68,8 @@ export default {
           },
           actions: {
             formatterArgs: {
-              canDelete: ({ row }) =>
-                this.$hasPerm('tickets.delete_workflow') &&
-                (this.$store.getters.currentOrgIsRoot ||
-                  row.org_id === this.$store.getters.currentOrg.id),
+              hasClone: ({ row }) => inCurrentOrg(row),
+              canDelete: ({ row }) => inCurrentOrg(row) && this.$hasPerm('tickets.delete_workflow'),
               onDelete: this.deleteWorkflow,
               extraActions: [
                 {
@@ -78,10 +77,7 @@ export default {
                   icon: 'fa-solid fa-box-archive',
                   title: this.$t('WFArchive'),
                   has: ({ row }) =>
-                    !row.archived &&
-                    this.$hasPerm('tickets.change_workflow') &&
-                    (this.$store.getters.currentOrgIsRoot ||
-                      row.org_id === this.$store.getters.currentOrg.id),
+                    !row.archived && inCurrentOrg(row) && this.$hasPerm('tickets.change_workflow'),
                   callback: this.archiveWorkflow
                 },
                 {
@@ -93,13 +89,11 @@ export default {
                   }
                 }
               ],
-              canUpdate: ({ row }) => {
-                if (row.archived || !this.$hasPerm('tickets.change_workflow')) return false
-                const { currentOrgIsRoot, currentOrg } = this.$store.getters
-                return row.type === 'login_confirm'
-                  ? currentOrgIsRoot && row.org_id === currentOrg.id
-                  : !currentOrgIsRoot
-              },
+              canUpdate: ({ row }) =>
+                !row.archived &&
+                inCurrentOrg(row) &&
+                (row.type !== 'login_confirm' || this.$store.getters.currentOrgIsRoot) &&
+                this.$hasPerm('tickets.change_workflow'),
               onUpdate: ({ row }) =>
                 this.$router.push({ name: 'WorkflowDetail', params: { id: row.id } })
             }
