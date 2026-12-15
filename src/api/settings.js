@@ -97,6 +97,7 @@ export function getPublicSettings(isOpen) {
       method: 'get',
       adapter: 'fetch',
       withCredentials: false,
+      disableFlashErrorMsg: true,
       skipAuthFailure: true
     })
   }
