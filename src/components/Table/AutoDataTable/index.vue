@@ -6,6 +6,7 @@
         v-show="!loading"
         ref="dataTable"
         :config="iConfig"
+        @column-auto-fit="handleColumnResize"
         @column-pin-toggle="toggleColumnPin"
         @filter-change="filterChange"
         @header-dragend="handleColumnResize"
@@ -33,7 +34,7 @@ import Sortable from 'sortablejs'
 import ColumnSettingPopover from './components/ColumnSettingPopover.vue'
 import { orderActionColumn, TableColumnsGenerator } from './utils'
 import { reorderColumnsByHeader } from './column-order'
-import { getRenderedColumnWidths } from './column-width'
+import { getRenderedColumnWidths, isColumnResizeEdge } from './column-width'
 import * as _ from 'lodash-es'
 import { markRaw, toRaw } from 'vue'
 
@@ -226,7 +227,8 @@ export default {
       this.$nextTick(() => this.scheduleColumnFit())
     },
     handleColumnResize(width, previousWidth, column) {
-      if (!column.property) {
+      // Element Plus also emits dragend on a click without a resize.
+      if (!column.property || Math.abs(width - previousWidth) < 1) {
         return
       }
       this.resizedColumnWidths[column.property] = width
@@ -319,7 +321,7 @@ export default {
       const naturalColumns = sourceColumns.map((currentColumn) => {
         const col = { ...currentColumn }
         const naturalWidth = this.naturalColumnWidths[col.prop]
-        if (naturalWidth) {
+        if (naturalWidth || this.resizedColumnWidths[col.prop]) {
           const width =
             this.resizedColumnWidths[col.prop] ??
             Math.max(Number.parseFloat(naturalWidth) || 0, contentWidths[col.prop] || 0)
@@ -464,10 +466,7 @@ export default {
             const control = event.target.closest(
               '.column-pin-button, .caret-wrapper, .el-table__column-filter-trigger'
             )
-            // Leave Element Plus's column resize edge available.
-            const right = cell?.getBoundingClientRect().right
-            const nearResizeEdge = typeof event.clientX === 'number' && right - event.clientX < 8
-            return !!control || nearResizeEdge
+            return !!control || isColumnResizeEdge(event, cell)
           },
           preventOnFilter: false,
           onStart: () => {
