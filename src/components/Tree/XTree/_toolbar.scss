@@ -88,6 +88,59 @@
   }
 }
 
+@mixin search-toggle {
+  &:hover,
+  &:focus-visible,
+  &.is-active {
+    color: var(--el-color-primary);
+    background-color: color-mix(in srgb, var(--el-color-primary) 10%, transparent);
+  }
+
+  &.is-active:hover {
+    background-color: color-mix(in srgb, var(--el-color-primary) 16%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--el-color-primary);
+    outline-offset: 1px;
+  }
+
+  .close-glyph {
+    position: absolute;
+    inset: 0;
+  }
+
+  &:not(.is-active) .close-glyph,
+  &.is-active .search-glyph {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      color 150ms ease,
+      background-color 150ms ease;
+
+    .search-glyph,
+    .close-glyph {
+      transition:
+        opacity 150ms ease,
+        transform 150ms ease;
+    }
+
+    &:not(.is-active):is(:hover, :focus-visible) .search-glyph {
+      transform: scale(1.15);
+    }
+
+    &:not(.is-active) .close-glyph {
+      transform: rotate(-45deg) scale(0.6);
+    }
+
+    &.is-active .search-glyph {
+      transform: rotate(45deg) scale(0.6);
+    }
+  }
+}
+
 @mixin tool-icon {
   width: 14px;
   height: 14px;

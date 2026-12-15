@@ -10,12 +10,16 @@
     <div v-if="hasHeaderActions" class="node-asset-tree__header-actions">
       <el-button
         v-if="treeSetting.showSearch"
+        :aria-expanded="searchVisible"
         :aria-label="$t('TreeActionSearch')"
         :class="{ 'is-active': searchVisible }"
-        class="node-asset-tree__tool-button"
+        class="node-asset-tree__tool-button node-asset-tree__search-toggle"
         @click="toggleSearch"
       >
-        <el-icon class="node-asset-tree__tool-icon"><Search /></el-icon>
+        <el-icon aria-hidden="true" class="node-asset-tree__tool-icon">
+          <Search class="search-glyph" />
+          <Close class="close-glyph" />
+        </el-icon>
       </el-button>
 
       <el-dropdown
@@ -1364,6 +1368,10 @@ export default {
 
 .node-asset-tree__tool-button {
   @include treeToolbar.tool-button;
+}
+
+.node-asset-tree__search-toggle {
+  @include treeToolbar.search-toggle;
 }
 
 .node-asset-tree__tool-icon {

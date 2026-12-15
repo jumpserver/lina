@@ -34,12 +34,16 @@
       </span>
       <el-button
         v-if="hasSearchToggle"
+        :aria-expanded="searchVisible"
         :aria-label="$t('TreeActionSearch')"
         :class="{ 'is-active': searchVisible }"
-        class="x-tree__tool-button"
+        class="x-tree__tool-button x-tree__search-toggle"
         @click="toggleSearch"
       >
-        <el-icon class="x-tree__tool-icon"><Search /></el-icon>
+        <el-icon aria-hidden="true" class="x-tree__tool-icon">
+          <Search class="search-glyph" />
+          <Close class="close-glyph" />
+        </el-icon>
       </el-button>
       <el-dropdown
         v-if="hasTreeMenu"
@@ -3801,6 +3805,10 @@ export default {
 
 .x-tree__tool-button {
   @include treeToolbar.tool-button;
+}
+
+.x-tree__search-toggle {
+  @include treeToolbar.search-toggle;
 }
 
 .x-tree__tool-icon {
