@@ -4865,7 +4865,9 @@
     "PublicKeyDetails": "Si utiliza AD o LDAP, se recomienda desactivar la autenticación con clave pública. Los usuarios eliminados del directorio podrían seguir accediendo con sus claves SSH",
     "Sort": "Ordenar activos por",
     "PageSize": "Activos por página",
-    "PageSizeHelp": "Seleccione «Automático» para ajustar el número de activos por página a la altura de la ventana del terminal"
+    "PageSizeHelp": "Seleccione «Automático» para ajustar el número de activos por página a la altura de la ventana del terminal",
+    "OfflineReminderInterval": "Intervalo de avisos de desconexión",
+    "OfflineReminderHelp": "Se avisa al detectar que un componente está desconectado. Se comprueba cada 5 minutos y, si sigue desconectado una vez transcurrido el intervalo, se vuelve a avisar."
   },
   "WebTerminalSettings": {
     "General": "General",

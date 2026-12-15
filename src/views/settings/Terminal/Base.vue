@@ -4,6 +4,7 @@
     url="/api/v1/settings/setting/?category=terminal"
     :fields="fields"
     :fields-meta="fieldsMeta"
+    :numeric-fields="['TERMINAL_OFFLINE_NOTICE_INTERVAL_MINUTES']"
     :dividers="['TERMINAL_ASSET_LIST_SORT_BY']"
     :can-submit="$hasPerm('settings.change_terminal')"
     :has-detail-in-msg="false"
@@ -13,7 +14,12 @@
 </template>
 
 <script>
-import { SettingsForm, SettingsRadioGroup, SettingsSelect } from '@/components/Settings'
+import {
+  SettingsForm,
+  SettingsRadioGroup,
+  SettingsSelect,
+  createSettingsNumberField
+} from '@/components/Settings'
 import * as _ from 'lodash-es'
 
 export default {
@@ -47,6 +53,20 @@ export default {
         helpText: '',
         el: { options: [] }
       },
+      TERMINAL_OFFLINE_NOTICE_INTERVAL_MINUTES: {
+        ...createSettingsNumberField(
+          {
+            min: 5,
+            max: 10080,
+            unit: this.$t('Minutes'),
+            presets: [5, 15, 30, 60, 120, 360, 720, 1440],
+            defaultOption: 60
+          },
+          this.$t('SettingsForm.IntegerRange', { min: 5, max: 10080 })
+        ),
+        label: this.$t('TerminalSettings.OfflineReminderInterval'),
+        helpText: this.$t('TerminalSettings.OfflineReminderHelp')
+      },
       TERMINAL_KOKO_SSH_ENABLED: switchField('SSH'),
       TERMINAL_RAZOR_ENABLED: licensedClient('RDP'),
       TERMINAL_MAGNUS_ENABLED: licensedClient('Database'),
@@ -72,6 +92,11 @@ export default {
           'TerminalSettings.Registration',
           ['SECURITY_SERVICE_ACCOUNT_REGISTRATION'],
           { subgroup: true, description: 'TerminalSettings.RegistrationHelp' }
+        ],
+        [
+          'SubscriptionSettings.ComponentHealthAlert',
+          ['TERMINAL_OFFLINE_NOTICE_INTERVAL_MINUTES'],
+          { subgroup: true }
         ],
         [
           'TerminalSettings.Clients',

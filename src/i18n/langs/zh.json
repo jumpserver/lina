@@ -4905,7 +4905,9 @@
     "PublicKeyDetails": "使用 AD 或 LDAP 等外部认证服务时，建议关闭公钥认证，避免用户从目录中删除后仍能凭公钥登录",
     "Sort": "资产排序方式",
     "PageSize": "每页资产数",
-    "PageSizeHelp": "选择「自动」时，根据终端窗口高度调整每页显示的资产数量"
+    "PageSizeHelp": "选择「自动」时，根据终端窗口高度调整每页显示的资产数量",
+    "OfflineReminderInterval": "离线提醒间隔",
+    "OfflineReminderHelp": "首次检测到组件离线时立即通知。每 5 分钟检查一次，间隔期满后若组件仍离线，再次提醒。"
   },
   "WebTerminalSettings": {
     "General": "通用设置",

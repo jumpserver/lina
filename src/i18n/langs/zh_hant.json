@@ -4878,7 +4878,9 @@
     "PublicKeyDetails": "若使用 AD 或 LDAP 等外部驗證服務，建議停用公開金鑰驗證，以免使用者從目錄中移除後仍能以 SSH 金鑰登入",
     "Sort": "資產排序方式",
     "PageSize": "每頁資產數",
-    "PageSizeHelp": "選擇「自動」時，系統會依終端視窗高度調整每頁顯示的資產數量"
+    "PageSizeHelp": "選擇「自動」時，系統會依終端視窗高度調整每頁顯示的資產數量",
+    "OfflineReminderInterval": "離線提醒間隔",
+    "OfflineReminderHelp": "首次偵測到元件離線時立即通知。每 5 分鐘檢查一次，間隔期滿後若元件仍離線，再次提醒。"
   },
   "WebTerminalSettings": {
     "General": "一般設定",
