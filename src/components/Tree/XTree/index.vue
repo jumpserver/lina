@@ -37,13 +37,10 @@
         :aria-expanded="searchVisible"
         :aria-label="$t('TreeActionSearch')"
         :class="{ 'is-active': searchVisible }"
-        class="x-tree__tool-button x-tree__search-toggle"
+        class="x-tree__tool-button"
         @click="toggleSearch"
       >
-        <el-icon aria-hidden="true" class="x-tree__tool-icon">
-          <svg-icon class="search-glyph" icon-class="nav-global-search" />
-          <Close class="close-glyph" />
-        </el-icon>
+        <el-icon aria-hidden="true" class="x-tree__tool-icon"><Search /></el-icon>
       </el-button>
       <el-dropdown
         v-if="hasTreeMenu"
@@ -3805,10 +3802,6 @@ export default {
 
 .x-tree__tool-button {
   @include treeToolbar.tool-button;
-}
-
-.x-tree__search-toggle {
-  @include treeToolbar.search-toggle;
 }
 
 .x-tree__tool-icon {

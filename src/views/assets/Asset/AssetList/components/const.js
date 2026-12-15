@@ -286,7 +286,7 @@ export function getDefaultConfig(vm) {
             {
               name: 'DiscoverAccounts',
               title: vm.$t('AccountDiscover'),
-              icon: 'fa-solid fa-magnifying-glass',
+              icon: 'search',
               has: ({ row }) =>
                 !vm.$store.getters.currentOrgIsRoot &&
                 vm.$hasPerm('accounts.add_gatheraccountsexecution'),

@@ -11,7 +11,7 @@
         @clear="clearSearch"
       >
         <template #prefix>
-          <svg-icon icon-class="nav-global-search" />
+          <svg-icon icon-class="search" />
         </template>
         <template #suffix>
           <span class="search-shortcut">
@@ -51,7 +51,7 @@
             @keydown.enter.prevent="onEnter"
           >
             <template #prefix>
-              <svg-icon icon-class="nav-global-search" />
+              <svg-icon icon-class="search" />
             </template>
           </el-input>
           <button

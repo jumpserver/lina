@@ -13,13 +13,10 @@
         :aria-expanded="searchVisible"
         :aria-label="$t('TreeActionSearch')"
         :class="{ 'is-active': searchVisible }"
-        class="node-asset-tree__tool-button node-asset-tree__search-toggle"
+        class="node-asset-tree__tool-button"
         @click="toggleSearch"
       >
-        <el-icon aria-hidden="true" class="node-asset-tree__tool-icon">
-          <svg-icon class="search-glyph" icon-class="nav-global-search" />
-          <Close class="close-glyph" />
-        </el-icon>
+        <el-icon aria-hidden="true" class="node-asset-tree__tool-icon"><Search /></el-icon>
       </el-button>
 
       <el-dropdown
@@ -1368,10 +1365,6 @@ export default {
 
 .node-asset-tree__tool-button {
   @include treeToolbar.tool-button;
-}
-
-.node-asset-tree__search-toggle {
-  @include treeToolbar.search-toggle;
 }
 
 .node-asset-tree__tool-icon {

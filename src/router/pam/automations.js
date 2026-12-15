@@ -14,7 +14,7 @@ export default [
     meta: {
       title: i18n.t('AccountDiscover'),
       app: 'accounts',
-      icon: 'nav-search'
+      icon: 'search'
       // activeMenu: '/console/accounts/automations',
     },
     children: [

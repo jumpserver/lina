@@ -160,7 +160,7 @@
           @click.stop="handleConfirm"
           @mousedown.stop.prevent
         >
-          <svg-icon icon-class="nav-global-search" />
+          <svg-icon icon-class="search" />
         </button>
       </template>
     </el-input>

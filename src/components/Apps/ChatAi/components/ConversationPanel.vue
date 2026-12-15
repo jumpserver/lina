@@ -149,7 +149,7 @@
 
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue'
-import { ChatLineRound, Close, Delete, EditPen, Plus, Search } from '@element-plus/icons-vue'
+import { ChatLineRound, Close, Delete, EditPen, Plus } from '@element-plus/icons-vue'
 import { useI18n } from 'vue-i18n'
 
 const props = defineProps({

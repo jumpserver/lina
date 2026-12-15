@@ -28,7 +28,6 @@ import {
   Plus,
   Printer,
   Refresh,
-  Search,
   Setting,
   ShoppingBag,
   SuccessFilled,
@@ -37,6 +36,7 @@ import {
   Upload,
   Warning
 } from '@element-plus/icons-vue'
+import Search from './SearchIcon.vue'
 
 export const legacyIconComponents = {
   'el-icon-arrow-down': ArrowDown,
