@@ -1,5 +1,6 @@
 <template>
   <el-form-item
+    ref="formItem"
     v-bind="data.attrs"
     v-if="_show"
     v-show="!collapsed"
@@ -125,6 +126,13 @@ function isDomEvent(value) {
   return typeof Event !== 'undefined' && value instanceof Event
 }
 
+function ruleTriggersOnChange(rule) {
+  if (!rule) return false
+  const { trigger } = rule
+  if (!trigger) return true
+  return Array.isArray(trigger) ? trigger.includes('change') : trigger === 'change'
+}
+
 function validator(data) {
   if (!data) {
     throw new Error('data must be an Object.')
@@ -183,15 +191,13 @@ export default {
   },
   data() {
     return {
-      propsInner: {},
-      isBlurTrigger:
-        this.data.rules &&
-        this.data.rules.some((rule) => {
-          return rule.required && rule.trigger === 'blur'
-        })
+      propsInner: {}
     }
   },
   computed: {
+    hasChangeTrigger() {
+      return Array.isArray(this.data?.rules) && this.data.rules.some(ruleTriggersOnChange)
+    },
     hasHelpText() {
       return !!this.helpText
     },
@@ -344,7 +350,6 @@ export default {
           this.$emit('updateValue', { id, value })
           originOnChange([value, ...rest], getUpdateForm())
 
-          // FIXME: rules 的 trigger 只写了 blur，依然会在 change 的时候触发校验！
           this.triggerValidate(id)
         }
       }
@@ -425,22 +430,25 @@ export default {
       atChange(id, value)
       originInput([value, ...rest], updateForm)
 
-      // FIXME: rules 的 trigger 只写了 blur，依然会在 input 的时候触发校验！
       this.triggerValidate(id)
     },
     triggerValidate(id) {
-      if (!this.data.rules || !this.data.rules.length) return
-      if (this.isBlurTrigger) return
+      if (!this.hasChangeTrigger) return
 
       /**
        * 使用注入的 formRendererContext 获取 ElForm 实例
        * 替代原来的 $parent 链式访问
        */
       const elForm = this.formRendererContext?.getElForm?.()
-      if (!elForm) return
+      const prop = this.itemProp || id
 
       this.$nextTick(() => {
-        elForm.validateField(id)
+        const formItem = this.$refs?.formItem || elForm?.getField?.(prop)
+        if (formItem?.validate) {
+          formItem.validate('change', () => {})
+        } else {
+          elForm?.validateField?.(prop, () => {})
+        }
       })
     }
   }

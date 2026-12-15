@@ -37,6 +37,7 @@
 
 <script>
 import { Codemirror } from 'vue-codemirror'
+import { useFormItem } from 'element-plus'
 import { foldMarkers } from '@/components/Settings/bodyEditor/foldMarkers'
 import { basicSetup, EditorView } from 'codemirror'
 import { StreamLanguage } from '@codemirror/language'
@@ -90,6 +91,9 @@ export default {
   // 于是原始事件对象被当成字段值写回(显示为 {"isTrusted":true,"_vts":...})。
   // 声明后仅向表单传递显式发出的草稿或解析值。
   emits: ['change', 'input', 'update:modelValue'],
+  setup() {
+    return { formItem: useFormItem().formItem }
+  },
   data() {
     return {
       editorValue: stringifyValue(this.value),
@@ -173,7 +177,10 @@ export default {
       }
     },
     handleBlur() {
-      if (this.rawText) return
+      if (this.rawText) {
+        this.$nextTick(() => this.formItem?.validate('blur', () => {}))
+        return
+      }
       // 失焦时只校验合法性并提交,不再自动重排格式——否则用户手写的
       // "[\n]" 等换行会被 JSON.stringify 塌缩回 "[]"。需要规整时点工具栏的格式化按钮。
       if (!this.editorValue.trim()) {
