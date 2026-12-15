@@ -1386,7 +1386,7 @@
   "LicenseWillBe": "License expiring soon",
   "LicenseWillExpire": "The license will expire soon",
   "LinkedDomains": "Linked zones",
-  "ListPreference": "List preferences",
+  "ListPreference": "Column settings",
   "LoadCAPublicKey": "Load CA public key",
   "LoadFailed": "Load failed",
   "LoadTemplate": "Load template",
@@ -5417,5 +5417,15 @@
   "AccountMenu": {
     "Personal": "Personal",
     "Security": "Security"
+  },
+  "ColumnPreferences": {
+    "Search": "Search columns",
+    "NoMatches": "No matching columns",
+    "Reorder": "Drag or use ↑ and ↓ to move {name}",
+    "AlwaysVisible": "Always visible",
+    "Pinned": "Pinned",
+    "Count": "{count} of {total} visible",
+    "SelectMatches": "Select all matches",
+    "KeepOne": "Keep at least one column visible"
   }
 }

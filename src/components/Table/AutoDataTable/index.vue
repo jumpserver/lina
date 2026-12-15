@@ -16,8 +16,10 @@
     <ColumnSettingPopover
       ref="columnSettingPopover"
       :current-columns="popoverColumns.currentCols"
-      :default-columns="popoverColumns.defaultCols"
       :min-columns="popoverColumns.minCols"
+      :saved-order="popoverColumns.order"
+      :order-locked="config.columnOrder === 'configured'"
+      :pinned-columns="pinnedColumnProps"
       :total-columns-list="popoverColumns.totalColumnsList"
       :url="config.url"
       @columns-update="handlePopoverColumnsChange"
@@ -83,7 +85,7 @@ export default {
         totalColumnsList: [],
         minCols: [],
         currentCols: [],
-        defaultCols: []
+        order: []
       },
       isDeactivated: false,
       sortable: null,
@@ -107,6 +109,12 @@ export default {
       let tableName = this.config.name || this.$route.name + '_' + newURL(this.config.url).pathname
       tableName = replaceAllUUID(tableName)
       return new ObjectLocalStorage('tableColumns', tableName)
+    },
+    columnOrderStorage() {
+      // Keep tableColumns compatible with the consumers that read only visible
+      // fields. Remember hidden slots independently, under the same table key.
+      const storage = this.tableColumnsStorage
+      return storage && new ObjectLocalStorage('tableColumnOrder', storage.attr)
     },
     sourceConfig() {
       // Snapshot editable settings without cloning Vue component definitions
@@ -406,8 +414,8 @@ export default {
         columns: nextColumns
       }
     },
-    openColumnSetting() {
-      this.$refs.columnSettingPopover?.open()
+    openColumnSetting(trigger) {
+      this.$refs.columnSettingPopover?.open(trigger)
     },
     normalizeColumnNames(value, fallback = []) {
       const source = Array.isArray(value) ? value : Array.isArray(fallback) ? fallback : []
@@ -542,7 +550,6 @@ export default {
         this.meta = this.applyQueryCapabilities(actionMeta, filters, ordering)
 
         this.generateTotalColumns()
-        this.cleanColumnsShow()
         this.filterShowColumns({ reload })
         this.generatePopoverColumns()
       } catch (error) {
@@ -691,26 +698,27 @@ export default {
       this.refreshPinningAvailability()
     },
     generatePopoverColumns() {
-      this.popoverColumns.totalColumnsList = this.totalColumns.filter((obj) => {
-        if (obj.label) {
-          return { prop: obj.prop, label: obj.label }
-        }
-      })
-      this.popoverColumns.currentCols = this.normalizeColumnNames(this.cleanedColumnsShow.show)
-      this.popoverColumns.minCols = this.cleanedColumnsShow.min
-      this.popoverColumns.defaultCols = this.cleanedColumnsShow.default
-
-      this.$log.debug('Popover cols: ', this.popoverColumns)
+      const order = this.columnOrderStorage?.get()
+      this.popoverColumns = {
+        totalColumnsList: this.normalizeColumnNames(this.totalColumns),
+        currentCols: this.normalizeColumnNames(this.cleanedColumnsShow.show),
+        minCols: this.cleanedColumnsShow.min,
+        order: Array.isArray(order) ? order : []
+      }
     },
-    handlePopoverColumnsChange({ columns, url }) {
-      this.$log.debug('Columns change: ', columns)
+    handlePopoverColumnsChange({ columns, order }) {
       if (columns === null) {
         columns = this.cleanedColumnsShow.default
+        order = []
+      }
+      if (order) {
+        this.popoverColumns.order = this.normalizeColumnNames(order)
+        this.columnOrderStorage?.set(this.popoverColumns.order)
       }
       columns = this.normalizeColumnNames(columns, this.cleanedColumnsShow.default)
-      this.popoverColumns.currentCols = columns
       this.tableColumnsStorage?.set(columns)
       this.filterShowColumns()
+      this.popoverColumns.currentCols = this.normalizeColumnNames(this.cleanedColumnsShow.show)
     },
     filterChange(filters) {
       const key = Object.keys(filters)[0]

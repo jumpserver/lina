@@ -1278,7 +1278,7 @@
   "LicenseWillBe": "라이센스가 곧 만료됩니다.",
   "LicenseWillExpire": "라이선스가 곧 만료됩니다",
   "LinkedDomains": "연결된 도메인",
-  "ListPreference": "목록 선호",
+  "ListPreference": "열 설정",
   "LoadFailed": "로드 실패",
   "LoadTemplate": "템플릿에서 로드",
   "Loaded": "로드됨",
@@ -5419,5 +5419,15 @@
   "AccountMenu": {
     "Personal": "개인",
     "Security": "보안"
+  },
+  "ColumnPreferences": {
+    "Search": "열 검색",
+    "NoMatches": "일치하는 열이 없습니다",
+    "Reorder": "드래그하거나 ↑ ↓ 키를 눌러 {name} 이동",
+    "AlwaysVisible": "항상 표시",
+    "Pinned": "고정됨",
+    "Count": "전체 {total}개 중 {count}개 표시",
+    "SelectMatches": "검색 결과 전체 선택",
+    "KeepOne": "하나 이상의 열을 표시해야 합니다"
   }
 }

@@ -1375,7 +1375,7 @@
   "LicenseWillBe": "Лицензия истекает через",
   "LicenseWillExpire": "Срок действия лицензии скоро истечёт",
   "LinkedDomains": "Связанные зоны",
-  "ListPreference": "Настройка списка",
+  "ListPreference": "Настройка столбцов",
   "LoadCAPublicKey": "Загрузить открытый ключ CA",
   "LoadFailed": "Ошибка загрузки",
   "LoadTemplate": "Загрузить из шаблона",
@@ -5416,5 +5416,15 @@
   "AccountMenu": {
     "Personal": "Личное",
     "Security": "Безопасность"
+  },
+  "ColumnPreferences": {
+    "Search": "Поиск столбцов",
+    "NoMatches": "Нет подходящих столбцов",
+    "Reorder": "Перетащите «{name}» или переместите клавишами ↑ и ↓",
+    "AlwaysVisible": "Отображается всегда",
+    "Pinned": "Закреплено",
+    "Count": "Показано {count} из {total}",
+    "SelectMatches": "Выбрать все найденные",
+    "KeepOne": "Оставьте хотя бы один столбец видимым"
   }
 }

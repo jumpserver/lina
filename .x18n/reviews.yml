@@ -4073,6 +4073,86 @@ sources:
     vi: b17eb7dfc935f
     zh: b17eb7dfc935f
     zh_hant: b17eb7dfc935f
+  ColumnPreferences.AlwaysVisible:
+    es: 142f21b0bce188
+    fr: 142f21b0bce188
+    ja: 142f21b0bce188
+    ko: 142f21b0bce188
+    pt_br: 142f21b0bce188
+    ru: 142f21b0bce188
+    vi: 142f21b0bce188
+    zh: 142f21b0bce188
+    zh_hant: 142f21b0bce188
+  ColumnPreferences.Count:
+    es: 1ff5b52d3a0d5e
+    fr: 1ff5b52d3a0d5e
+    ja: 1ff5b52d3a0d5e
+    ko: 1ff5b52d3a0d5e
+    pt_br: 1ff5b52d3a0d5e
+    ru: 1ff5b52d3a0d5e
+    vi: 1ff5b52d3a0d5e
+    zh: 1ff5b52d3a0d5e
+    zh_hant: 1ff5b52d3a0d5e
+  ColumnPreferences.KeepOne:
+    es: 149943956aa248
+    fr: 149943956aa248
+    ja: 149943956aa248
+    ko: 149943956aa248
+    pt_br: 149943956aa248
+    ru: 149943956aa248
+    vi: 149943956aa248
+    zh: 149943956aa248
+    zh_hant: 149943956aa248
+  ColumnPreferences.NoMatches:
+    es: a86fd3806efc
+    fr: a86fd3806efc
+    ja: a86fd3806efc
+    ko: a86fd3806efc
+    pt_br: a86fd3806efc
+    ru: a86fd3806efc
+    vi: a86fd3806efc
+    zh: a86fd3806efc
+    zh_hant: a86fd3806efc
+  ColumnPreferences.Pinned:
+    es: 1cefe616bf68e5
+    fr: 1cefe616bf68e5
+    ja: 1cefe616bf68e5
+    ko: 1cefe616bf68e5
+    pt_br: 1cefe616bf68e5
+    ru: 1cefe616bf68e5
+    vi: 1cefe616bf68e5
+    zh: 1cefe616bf68e5
+    zh_hant: 1cefe616bf68e5
+  ColumnPreferences.Reorder:
+    es: d7b827e617e6a
+    fr: d7b827e617e6a
+    ja: d7b827e617e6a
+    ko: d7b827e617e6a
+    pt_br: d7b827e617e6a
+    ru: d7b827e617e6a
+    vi: d7b827e617e6a
+    zh: d7b827e617e6a
+    zh_hant: d7b827e617e6a
+  ColumnPreferences.Search:
+    es: 71e3e4c0de245
+    fr: 71e3e4c0de245
+    ja: 71e3e4c0de245
+    ko: 71e3e4c0de245
+    pt_br: 71e3e4c0de245
+    ru: 71e3e4c0de245
+    vi: 71e3e4c0de245
+    zh: 71e3e4c0de245
+    zh_hant: 71e3e4c0de245
+  ColumnPreferences.SelectMatches:
+    es: 58ee702ac56d0
+    fr: 58ee702ac56d0
+    ja: 58ee702ac56d0
+    ko: 58ee702ac56d0
+    pt_br: 58ee702ac56d0
+    ru: 58ee702ac56d0
+    vi: 58ee702ac56d0
+    zh: 58ee702ac56d0
+    zh_hant: 58ee702ac56d0
   CommandFilter:
     fr: cb419be549b85
   CommandFilterACL:
@@ -6699,6 +6779,16 @@ sources:
     pt_br: 4de108edacf72
     zh: 4de108edacf72
     zh_hant: 4de108edacf72
+  ListPreference:
+    es: e6af365e9b4d5
+    fr: e6af365e9b4d5
+    ja: e6af365e9b4d5
+    ko: e6af365e9b4d5
+    pt_br: e6af365e9b4d5
+    ru: e6af365e9b4d5
+    vi: e6af365e9b4d5
+    zh: e6af365e9b4d5
+    zh_hant: e6af365e9b4d5
   LoadCAPublicKey:
     pt_br: 123a78333677f8
     vi: 123a78333677f8

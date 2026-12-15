@@ -416,8 +416,8 @@ export default {
     closeNodeSearch() {
       return this.$refs.tableAction?.closeNodeSearch()
     },
-    handleTableSettingClick() {
-      this.$refs.dataTable?.openColumnSetting()
+    handleTableSettingClick({ trigger }) {
+      this.$refs.dataTable?.openColumnSetting(trigger)
     },
     handleFilterExpandChanged(expand) {
       this.filterExpand = expand

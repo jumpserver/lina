@@ -1,10 +1,26 @@
 <template>
   <div>
-    <ActionsGroup
-      :actions="rightSideActions"
-      :is-fa="true"
-      class="right-side-actions right-side-item"
-    />
+    <div class="right-side-actions right-side-item">
+      <el-button
+        v-if="showColumnSetting"
+        :aria-label="$t('ListPreference')"
+        aria-haspopup="dialog"
+        class="action-item actionSetting"
+        @click="openColumnSettings"
+      >
+        <component
+          :is="tableTooltip || 'el-tooltip'"
+          :content="$t('ListPreference')"
+          :show-after="500"
+          :hide-after="0"
+          :enterable="false"
+          :placement="tableTooltip ? 'bottom-end' : 'top'"
+        >
+          <span class="action-content"><svg-icon icon-class="columns" /></span>
+        </component>
+      </el-button>
+      <ActionsGroup :actions="rightSideActions" :is-fa="true" />
+    </div>
     <ImExportDialog
       v-bind="$attrs"
       v-if="dialogExportVisible"
@@ -27,6 +43,7 @@ const defaultTrue = { type: [Boolean, Function, String], default: true }
 
 export default {
   name: 'RightSide',
+  inject: { tableTooltip: { default: null } },
   components: {
     ActionsGroup,
     ImExportDialog
@@ -92,15 +109,13 @@ export default {
     }
   },
   computed: {
+    showColumnSetting() {
+      return typeof this.hasColumnSetting === 'function'
+        ? this.hasColumnSetting({ selectedRows: this.selectedRows, reloadTable: this.reloadTable })
+        : this.hasColumnSetting
+    },
     defaultRightSideActions() {
       return [
-        {
-          name: 'actionSetting',
-          icon: 'system-setting',
-          tip: this.$t('ListPreference'),
-          has: this.hasColumnSetting,
-          callback: this.handleTableSettingClick || this.defaultHandleTableSettingClickFn
-        },
         {
           name: 'actionImport',
           icon: 'upload',
@@ -165,10 +180,18 @@ export default {
         this.$eventBus.$emit('showExportDialog', { selectedRows, url, name: this.name })
       })
     },
-    defaultHandleTableSettingClickFn({ selectedRows }) {
+    openColumnSettings({ currentTarget: trigger }) {
+      if (this.handleTableSettingClick) {
+        return this.handleTableSettingClick({
+          selectedRows: this.selectedRows,
+          reloadTable: this.reloadTable,
+          trigger
+        })
+      }
       this.$eventBus.$emit('showColumnSettingPopover', {
         url: this.tableUrl,
-        row: selectedRows,
+        row: this.selectedRows,
+        trigger,
         name: this.name
       })
     },
@@ -207,8 +230,18 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: var(--data-actions-gap, 1px);
   height: 30px;
   line-height: 30px;
+
+  .actionSetting {
+    flex: none;
+    width: 26px;
+
+    &[aria-expanded='true'] :deep(.el-tooltip__trigger) {
+      pointer-events: none;
+    }
+  }
 
   :deep(.layout) {
     display: flex;
@@ -244,7 +277,8 @@ export default {
     color: var(--color-text-primary) !important;
     background-color: transparent;
 
-    &:hover {
+    &:hover,
+    &.actionSetting[aria-expanded='true'] {
       background-color: var(--el-fill-color);
     }
   }
