@@ -69,7 +69,7 @@
       }
 
       #loading .spinner {
-        color: var(--loading-primary, #9099a5);
+        color: #9099a5;
         animation: page-loading-spin 1s linear infinite;
       }
 
@@ -193,13 +193,6 @@
         const retry = document.getElementById('loading-retry')
         retry.textContent = label.retry
         retry.addEventListener('click', () => location.reload())
-        try {
-          const colors = JSON.parse(localStorage.getItem('themeColors'))
-          const primary = colors?.['--color-primary']
-          if (/^#[0-9a-f]{6}$/i.test(primary)) {
-            document.getElementById('loading').style.setProperty('--loading-primary', primary)
-          }
-        } catch (e) {}
       })()
     </script>
     <script type="module" src="/src/main.js"></script>

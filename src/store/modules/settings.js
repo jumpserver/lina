@@ -125,9 +125,6 @@ const actions = {
           commit('SET_PUBLIC_SETTINGS', data)
           commit('SET_VENDOR', vendor)
           changeThemeColors(themeColors, state.resolvedTheme)
-          document
-            .getElementById('loading')
-            ?.style.setProperty('--loading-primary', 'var(--color-primary)')
           resolve(response)
         })
         .catch((error) => {
