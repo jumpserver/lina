@@ -195,7 +195,7 @@ export default {
     }
   },
   mounted() {
-    this.loadHistory()
+    this.history = this.loadHistory()
     this.bindKeyboardShortcut()
   },
   beforeUnmount() {
@@ -269,12 +269,12 @@ export default {
       this.closePanel()
     },
     loadHistory() {
-      this.history = (this.historyStore.get('list') || []).filter((i) => i.q)
+      const list = this.historyStore.get('list', this.history)
+      return Array.isArray(list) ? list.filter((item) => typeof item?.q === 'string' && item.q) : []
     },
     addToHistory(q) {
       const entry = { q: q }
-      const list = this.historyStore.get('list') || []
-      const next = [entry, ...list.filter((i) => i.q !== entry.q)].slice(0, 10)
+      const next = [entry, ...this.loadHistory().filter((i) => i.q !== entry.q)].slice(0, 10)
       this.historyStore.set('list', next)
       this.history = next
     },

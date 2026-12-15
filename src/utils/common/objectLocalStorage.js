@@ -9,17 +9,13 @@ export class ObjectLocalStorage {
   }
 
   getObject() {
-    const stored = window.localStorage.getItem(this.key)
-    let value = {}
     try {
-      value = JSON.parse(stored)
-    } catch (e) {
-      console.warn('localStorage value is not a valid JSON: ', this.key)
+      const value = JSON.parse(window.localStorage.getItem(this.key))
+      return value && typeof value === 'object' && !Array.isArray(value) ? value : {}
+    } catch {
+      // Storage can be blocked or contain a malformed preference.
+      return {}
     }
-    if (!value || typeof value !== 'object') {
-      value = {}
-    }
-    return value
   }
 
   get(attr, defaults) {
@@ -43,6 +39,11 @@ export class ObjectLocalStorage {
     }
     const attrSafe = this.b64(attr)
     obj[attrSafe] = value
-    window.localStorage.setItem(this.key, JSON.stringify(obj))
+    const stored = JSON.stringify(obj)
+    try {
+      window.localStorage.setItem(this.key, stored)
+    } catch {
+      // History and table preferences are optional when storage is full or unavailable.
+    }
   }
 }

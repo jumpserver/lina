@@ -38,6 +38,14 @@
       })()
     </script>
     <title>JumpServer</title>
+    <script>
+      // The module may fail before Vue starts, for example during a rolling upgrade.
+      window.addEventListener('error', function (event) {
+        if (event.target instanceof HTMLScriptElement && event.target.type === 'module') {
+          document.documentElement.classList.add('startup-error')
+        }
+      }, true)
+    </script>
     <style>
       #loading {
         position: fixed;
@@ -62,13 +70,34 @@
 
       #loading .spinner {
         color: var(--loading-primary, #9099a5);
-        animation: page-loading-spin 1.6s linear infinite;
+        animation: page-loading-spin 1s linear infinite;
+      }
+
+      #loading .load-error,
+      .startup-error #loading .spinner,
+      .startup-error #loading .loading-message {
+        display: none;
+      }
+
+      .startup-error #loading .load-error {
+        display: grid;
+        justify-items: center;
+        gap: 16px;
+      }
+
+      #loading button {
+        padding: 8px 24px;
+        border: 1px solid currentColor;
+        border-radius: 6px;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
       }
 
       #loading .spinner-arc {
-        stroke-dasharray: 32 68;
+        stroke-dasharray: 25 75;
         stroke-linecap: round;
-        animation: page-loading-arc 1.6s ease-in-out infinite;
       }
 
       #loading .loading-dots span {
@@ -84,21 +113,6 @@
         }
       }
 
-      @keyframes page-loading-arc {
-        0% {
-          stroke-dasharray: 14 86;
-          stroke-dashoffset: 0;
-        }
-        50% {
-          stroke-dasharray: 68 32;
-          stroke-dashoffset: -20;
-        }
-        100% {
-          stroke-dasharray: 14 86;
-          stroke-dashoffset: -100;
-        }
-      }
-
       @keyframes page-loading-dot {
         0% { opacity: 0; }
         33.33% { opacity: 1; }
@@ -111,7 +125,6 @@
 
       @media (prefers-reduced-motion: reduce) {
         #loading .spinner,
-        #loading .spinner-arc,
         #loading .loading-dots span,
         #loading .loading-dots span + span {
           animation: none;
@@ -158,11 +171,15 @@
         <circle cx="22" cy="22" r="19" opacity=".15" />
         <circle class="spinner-arc" cx="22" cy="22" r="19" pathLength="100" />
       </svg>
-      <div><span id="loading-label"></span><span class="loading-dots" aria-hidden="true">.<span>.</span><span>.</span></span></div>
+      <div class="loading-message"><span id="loading-label"></span><span class="loading-dots" aria-hidden="true">.<span>.</span><span>.</span></span></div>
+      <div class="load-error">
+        <span id="loading-failed"></span>
+        <button type="button" id="loading-retry"></button>
+      </div>
     </div>
     <script>
       ;(function () {
-        // Vite embeds just this label so it is visible before the Vue bundle arrives.
+        // Keep the loading and retry UI independent of the Vue bundle.
         const labels = __PAGE_LOADING_LABELS__
         let language = navigator.language || 'en'
         try {
@@ -171,7 +188,11 @@
         } catch (e) {}
         const locale = language.toLowerCase()
         const label = labels[locale] || labels[locale.split('-')[0]] || labels.en
-        document.getElementById('loading-label').textContent = label.replace(/…$/, '')
+        document.getElementById('loading-label').textContent = label.loading.replace(/…$/, '')
+        document.getElementById('loading-failed').textContent = label.failed
+        const retry = document.getElementById('loading-retry')
+        retry.textContent = label.retry
+        retry.addEventListener('click', () => location.reload())
         try {
           const colors = JSON.parse(localStorage.getItem('themeColors'))
           const primary = colors?.['--color-primary']

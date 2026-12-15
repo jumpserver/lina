@@ -23,10 +23,43 @@ function getScopedStorageKey(key) {
 }
 
 function getRawLocalStorage() {
-  if (typeof window === 'undefined') {
+  try {
+    return typeof window === 'undefined' ? null : window.localStorage
+  } catch {
+    // Browsers can deny access to the storage object itself.
     return null
   }
-  return window.localStorage
+}
+
+// Optional UI preferences use their original keys, including in subpath deployments.
+export const preferenceStorage = {
+  get length() {
+    return getRawLocalStorage()?.length ?? 0
+  },
+  key(index) {
+    return getRawLocalStorage()?.key(index) ?? null
+  },
+  getItem(key) {
+    try {
+      return getRawLocalStorage()?.getItem(key) ?? null
+    } catch {
+      return null
+    }
+  },
+  setItem(key, value) {
+    try {
+      getRawLocalStorage()?.setItem(key, value)
+    } catch {
+      // Preferences can stay in memory when the browser quota is exhausted.
+    }
+  },
+  removeItem(key) {
+    try {
+      getRawLocalStorage()?.removeItem(key)
+    } catch {
+      // Read-only storage cannot clear a preference.
+    }
+  }
 }
 
 export const scopedLocalStorage = {
@@ -71,18 +104,10 @@ export const scopedLocalStorage = {
     return null
   },
   getItem(key) {
-    const storage = getRawLocalStorage()
-    if (!storage) {
-      return null
-    }
-    return storage.getItem(getScopedStorageKey(key))
+    return preferenceStorage.getItem(getScopedStorageKey(key))
   },
   setItem(key, value) {
-    const storage = getRawLocalStorage()
-    if (!storage) {
-      return
-    }
-    storage.setItem(getScopedStorageKey(key), value)
+    preferenceStorage.setItem(getScopedStorageKey(key), value)
   },
   removeItem(key) {
     const storage = getRawLocalStorage()

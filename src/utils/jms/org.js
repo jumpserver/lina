@@ -1,5 +1,7 @@
 import store from '@/store'
 import { getQueryFromPath } from '@/utils/common/index'
+import { getCurrentOrgLocal } from '@/utils/jms/auth'
+import { jsCookie } from '@/utils/storage'
 
 export const DEFAULT_ORG_ID = '00000000-0000-0000-0000-000000000002'
 export const SYSTEM_ORG_ID = '00000000-0000-0000-0000-000000000004'
@@ -28,7 +30,18 @@ function getPropOrg() {
 
 async function change2PropOrg() {
   const org = getPropOrg()
-  await changeOrg(org)
+  if (!org?.id) throw new Error('No available organization')
+  await changeOrg(org, false)
+  // A reload can only recover if the selection survives it.
+  const saved = getCurrentOrgLocal(store.getters.currentUser.username)
+  if ((saved?.id || jsCookie.get('X-JMS-ORG')) !== org.id) {
+    throw new Error('Organization selection could not be saved')
+  }
+  reloadAfterOrgChange()
+}
+
+function reloadAfterOrgChange() {
+  setTimeout(() => location.reload(), 500)
 }
 
 async function changeOrg(org, reload = true, vm = null) {
@@ -81,7 +94,7 @@ async function changeOrg(org, reload = true, vm = null) {
   }
   location.hash = '#' + path
   if (reload) {
-    setTimeout(() => location.reload(), 500)
+    reloadAfterOrgChange()
   }
   return true
 }

@@ -16,6 +16,7 @@ import { getRouter } from '@/router/registry'
 import { getRequestOrgId } from './requestOrg'
 import { BASE_API, LOGIN_PATH, LOGOUT_PATH } from '@/utils/env'
 import { isWebSessionLoggingOut } from '@/utils/webSessionLock'
+import { preferenceStorage as localStorage } from '@/utils/storage'
 
 // create an axios instance
 const service = axios.create({
