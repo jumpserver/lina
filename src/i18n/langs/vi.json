@@ -5430,5 +5430,6 @@
     "SelectMatches": "Chọn tất cả kết quả",
     "KeepOne": "Giữ lại ít nhất một cột hiển thị",
     "MoveToTop": "Đưa {name} lên đầu"
-  }
+  },
+  "JumpWAFConsole": "Bảng điều khiển JumpWAF"
 }

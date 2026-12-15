@@ -47,6 +47,12 @@
           <SystemSetting />
         </el-tooltip>
       </li>
+      <li
+        v-else-if="publicSettings.JUMPWAF_SSO_ENABLED && $hasPerm('rbac.view_jdmc')"
+        class="header-item header-hover"
+      >
+        <a href="#/settings/jumpwaf">{{ $t('JumpWAFConsole') }}</a>
+      </li>
       <li class="header-item active-menu">
         <Help />
       </li>

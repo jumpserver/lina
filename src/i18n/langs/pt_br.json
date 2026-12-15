@@ -5428,5 +5428,6 @@
     "SelectMatches": "Selecionar resultados",
     "KeepOne": "Mantenha pelo menos uma coluna visível",
     "MoveToTop": "Mover {name} para o topo"
-  }
+  },
+  "JumpWAFConsole": "Console do JumpWAF"
 }

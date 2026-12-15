@@ -5521,5 +5521,6 @@
     "SelectMatches": "Sélectionner les résultats",
     "KeepOne": "Gardez au moins une colonne visible",
     "MoveToTop": "Placer {name} en tête"
-  }
+  },
+  "JumpWAFConsole": "Console JumpWAF"
 }

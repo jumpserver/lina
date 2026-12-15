@@ -6066,6 +6066,16 @@ sources:
     fr: 1972aa36a407c4
     pt_br: 1972aa36a407c4
     vi: 1972aa36a407c4
+  JumpWAFConsole:
+    es: 1f73781cdd7fcc
+    fr: 1f73781cdd7fcc
+    ja: 1f73781cdd7fcc
+    ko: 1f73781cdd7fcc
+    pt_br: 1f73781cdd7fcc
+    ru: 1f73781cdd7fcc
+    vi: 1f73781cdd7fcc
+    zh: 1f73781cdd7fcc
+    zh_hant: 1f73781cdd7fcc
   LabelInputFormatValidation:
     es: 7eb9e58fe7794
     fr: 7eb9e58fe7794

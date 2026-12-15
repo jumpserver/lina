@@ -5428,5 +5428,6 @@
     "SelectMatches": "Select all matches",
     "KeepOne": "Keep at least one column visible",
     "MoveToTop": "Move {name} to the top"
-  }
+  },
+  "JumpWAFConsole": "JumpWAF console"
 }
