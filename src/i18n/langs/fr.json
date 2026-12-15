@@ -5519,6 +5519,7 @@
     "Pinned": "Épinglée",
     "Count": "{count} colonnes visibles sur {total}",
     "SelectMatches": "Sélectionner les résultats",
-    "KeepOne": "Gardez au moins une colonne visible"
+    "KeepOne": "Gardez au moins une colonne visible",
+    "MoveToTop": "Placer {name} en tête"
   }
 }

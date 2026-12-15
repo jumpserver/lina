@@ -15,13 +15,11 @@
     </div>
     <ColumnSettingPopover
       ref="columnSettingPopover"
-      :current-columns="popoverColumns.currentCols"
-      :min-columns="popoverColumns.minCols"
-      :saved-order="popoverColumns.order"
+      :preferences="popoverColumns"
       :order-locked="config.columnOrder === 'configured'"
       :pinned-columns="pinnedColumnProps"
-      :total-columns-list="popoverColumns.totalColumnsList"
       :url="config.url"
+      @close="renderPendingColumns.flush()"
       @columns-update="handlePopoverColumnsChange"
     />
   </div>
@@ -80,6 +78,7 @@ export default {
       iConfig: { ...this.config, columns: [] },
       autoConfig: {},
       cleanedColumnsShow: {},
+      renderPendingColumns: _.debounce(() => this.renderVisibleColumns(), 32),
       totalColumns: [],
       popoverColumns: {
         totalColumnsList: [],
@@ -203,6 +202,7 @@ export default {
   },
   beforeUnmount() {
     this.columnConfigVersion += 1
+    this.renderPendingColumns.cancel()
     if (this.pinningMediaQuery) {
       if (typeof this.pinningMediaQuery.removeEventListener === 'function') {
         this.pinningMediaQuery.removeEventListener('change', this.handlePinningMediaChange)
@@ -219,6 +219,7 @@ export default {
   },
   deactivated() {
     this.isDeactivated = true
+    this.renderPendingColumns.flush()
     this.cancelColumnFit()
     this.destroyColumnDraggable()
   },
@@ -522,6 +523,7 @@ export default {
       }
     },
     async optionUrlMetaAndGenCols({ reload = false } = {}) {
+      this.renderPendingColumns.cancel()
       if (!this.config.url) {
         return
       }
@@ -612,8 +614,17 @@ export default {
       }
       this.$log.debug('Cleaned columns show: ', this.cleanedColumnsShow)
     },
-    filterShowColumns({ reload = false } = {}) {
+    filterShowColumns({ reload = false, visibilityOnly = false } = {}) {
       this.cleanColumnsShow()
+      // Paint the checkboxes immediately and batch rapid toggles into one table layout.
+      if (visibilityOnly) {
+        this.renderPendingColumns()
+        return
+      }
+      this.renderPendingColumns.cancel()
+      this.renderVisibleColumns(reload)
+    },
+    renderVisibleColumns(reload = false) {
       const showFieldNames = this.normalizeColumnNames(this.cleanedColumnsShow.show)
       const showFields = this.totalColumns.filter((obj) => {
         return showFieldNames.indexOf(obj.prop) > -1
@@ -706,7 +717,7 @@ export default {
         order: Array.isArray(order) ? order : []
       }
     },
-    handlePopoverColumnsChange({ columns, order }) {
+    handlePopoverColumnsChange({ columns, order, visibilityOnly }) {
       if (columns === null) {
         columns = this.cleanedColumnsShow.default
         order = []
@@ -717,7 +728,7 @@ export default {
       }
       columns = this.normalizeColumnNames(columns, this.cleanedColumnsShow.default)
       this.tableColumnsStorage?.set(columns)
-      this.filterShowColumns()
+      this.filterShowColumns({ visibilityOnly })
       this.popoverColumns.currentCols = this.normalizeColumnNames(this.cleanedColumnsShow.show)
     },
     filterChange(filters) {

@@ -5432,6 +5432,7 @@
     "Pinned": "固定済み",
     "Count": "{total} 列中 {count} 列を表示",
     "SelectMatches": "一致する列をすべて選択",
-    "KeepOne": "少なくとも 1 列を表示してください"
+    "KeepOne": "少なくとも 1 列を表示してください",
+    "MoveToTop": "「{name}」を先頭に移動"
   }
 }

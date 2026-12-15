@@ -18,7 +18,7 @@
           :enterable="false"
           :placement="tableTooltip ? 'bottom-end' : 'top'"
         >
-          <span class="action-content"><svg-icon icon-class="columns" /></span>
+          <span class="action-content"><svg-icon icon-class="system-setting" /></span>
         </component>
       </el-button>
       <ActionsGroup :actions="rightSideActions" :is-fa="true" />

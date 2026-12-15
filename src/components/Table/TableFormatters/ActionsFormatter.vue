@@ -33,6 +33,7 @@
 
       <el-dropdown
         v-if="moreActions.length > 0"
+        :persistent="false"
         class="table-action-dropdown"
         popper-class="action-dropdown"
         trigger="click"

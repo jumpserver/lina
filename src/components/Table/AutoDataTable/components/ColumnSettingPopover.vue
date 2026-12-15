@@ -15,6 +15,7 @@
     popper-class="column-settings-popper"
     placement="bottom-end"
     role="dialog"
+    @before-leave="emit('close')"
     @after-leave="trigger = null"
   >
     <section
@@ -114,21 +115,34 @@
               <Lock />
             </el-icon>
           </el-checkbox>
+          <button
+            v-if="item.canMoveToTop"
+            type="button"
+            class="column-option__top"
+            :aria-label="$t('ColumnPreferences.MoveToTop', { name: item.label })"
+            :title="$t('ColumnPreferences.MoveToTop', { name: item.label })"
+            @click="moveToTop(item.prop, $event)"
+          >
+            <svg
+              viewBox="0 0 16 16"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 2.5h10M8 14V5.5m-4 4 4-4 4 4" />
+            </svg>
+          </button>
         </div>
         <div v-if="!matches.length" class="column-settings__empty" role="status">
           {{ $t('ColumnPreferences.NoMatches') }}
         </div>
       </div>
       <footer class="column-settings__footer">
-        <button
-          class="column-settings__reset"
-          type="button"
-          :aria-label="$t('RestoreDefault')"
-          :title="$t('RestoreDefault')"
-          @click="restoreDefault"
-        >
-          <el-icon><RefreshLeft /></el-icon>{{ $t('Reset') }}
-        </button>
         <el-checkbox
           class="column-settings__all"
           :model-value="allChecked"
@@ -138,6 +152,14 @@
         >
           {{ keyword ? $t('ColumnPreferences.SelectMatches') : $t('SelectAll') }}
         </el-checkbox>
+        <button
+          class="column-settings__reset"
+          type="button"
+          :title="$t('RestoreDefault')"
+          @click="restoreDefault"
+        >
+          {{ $t('RestoreButton') }}
+        </button>
       </footer>
     </section>
   </el-popover>
@@ -160,15 +182,12 @@ import { eventBus } from '@/utils/vue/eventbus'
 import { getPreferenceColumns, isColumnDraggable, reorderColumnsByHeader } from '../column-order'
 
 const props = defineProps({
-  totalColumnsList: { type: Array, default: () => [] },
-  currentColumns: { type: Array, default: () => [] },
-  minColumns: { type: Array, default: () => [] },
-  savedOrder: { type: Array, default: () => [] },
+  preferences: { type: Object, required: true },
   pinnedColumns: { type: Array, default: () => [] },
   orderLocked: Boolean,
   url: { type: String, default: '' }
 })
-const emit = defineEmits(['columnsUpdate'])
+const emit = defineEmits(['columnsUpdate', 'close'])
 const { t } = useI18n()
 const trigger = shallowRef(null)
 const visible = ref(false)
@@ -200,12 +219,13 @@ const popperOptions = {
   ]
 }
 
-const checked = computed(() => new Set(props.currentColumns))
+const checked = computed(() => new Set(props.preferences.currentCols))
 const columns = computed(() => {
-  const order = props.orderLocked
-    ? props.totalColumnsList
-    : getPreferenceColumns(props.totalColumnsList, props.currentColumns, props.savedOrder)
-  return order.map(({ prop, label, type, fixed, draggable }) => {
+  const { totalColumnsList, currentCols, order } = props.preferences
+  const fields = props.orderLocked
+    ? totalColumnsList
+    : getPreferenceColumns(totalColumnsList, currentCols, order)
+  return fields.map(({ prop, label, type, fixed, draggable }) => {
     const pinned = props.pinnedColumns.includes(prop)
     const matched =
       !keyword.value ||
@@ -218,12 +238,18 @@ const columns = computed(() => {
       matched,
       checked: checked.value.has(prop),
       fixed: pinned ? 'left' : fixed,
-      // Keep non-matching columns in their original slots during a filtered drag.
-      draggable: !!label && matched && !props.orderLocked && draggable !== false
+      draggable: !!label && !props.orderLocked && draggable !== false
     }
   })
 })
-const movable = computed(() => columns.value.filter(isColumnDraggable).map((col) => col.prop))
+// Dragging keeps non-matches in place. Moving to the top uses the full column order.
+const dragColumns = computed(() =>
+  keyword.value
+    ? columns.value.map((col) => (col.matched ? col : { ...col, draggable: false }))
+    : columns.value
+)
+const firstMovable = computed(() => columns.value.find(isColumnDraggable)?.prop)
+const movable = computed(() => dragColumns.value.filter(isColumnDraggable).map((col) => col.prop))
 
 // Match Element Plus's fixed groups without changing the saved unpinned order.
 function group(col) {
@@ -254,7 +280,7 @@ const matches = computed(() => {
     .filter((col) => col.matched)
     .map((col) => {
       let lock = ''
-      if (props.minColumns.includes(col.prop) || col.prop === 'actions') {
+      if (props.preferences.minCols.includes(col.prop) || col.prop === 'actions') {
         lock = t('ColumnPreferences.AlwaysVisible')
       } else if (visibleFields.value.length === 1 && visibleFields.value[0] === col) {
         lock = t('ColumnPreferences.KeepOne')
@@ -262,7 +288,8 @@ const matches = computed(() => {
       return {
         ...col,
         lock,
-        movable: movable.value.length > 1 && isColumnDraggable(col)
+        movable: movable.value.length > 1 && isColumnDraggable(col),
+        canMoveToTop: isColumnDraggable(col) && col.prop !== firstMovable.value
       }
     })
 })
@@ -271,9 +298,13 @@ const allChecked = computed(
   () => matches.value.length > 0 && matches.value.every((item) => item.checked)
 )
 
-function apply(order, selection) {
+function apply(order, selection, visibilityOnly = false) {
   const names = order.map((item) => item.prop)
-  emit('columnsUpdate', { columns: names.filter((name) => selection.has(name)), order: names })
+  emit('columnsUpdate', {
+    columns: names.filter((name) => selection.has(name)),
+    order: names,
+    visibilityOnly
+  })
 }
 
 function toggle(items, value) {
@@ -286,7 +317,7 @@ function toggle(items, value) {
   if (!value && fields.length && !fields.some((field) => selection.has(field.prop))) {
     selection.add(fields[0].prop)
   }
-  apply(columns.value, selection)
+  apply(columns.value, selection, true)
 }
 
 function restoreDefault() {
@@ -295,14 +326,27 @@ function restoreDefault() {
   emit('columnsUpdate', { columns: null })
 }
 
-function move(prop, to) {
-  const order = [...movable.value]
+function move(prop, to, source = dragColumns.value) {
+  const order = source.filter(isColumnDraggable).map((col) => col.prop)
   const from = order.indexOf(prop)
   if (from === -1 || !Number.isInteger(to) || to < 0 || to >= order.length || from === to) return
   order.splice(from, 1)
   order.splice(to, 0, prop)
-  const next = reorderColumnsByHeader(columns.value, order, prop)
-  if (next !== columns.value) apply(next, checked.value)
+  const next = reorderColumnsByHeader(source, order, prop)
+  if (next !== source) apply(next, checked.value)
+}
+
+function moveToTop(prop, event) {
+  const row = event.currentTarget.closest('.column-option')
+  move(prop, 0, columns.value)
+  nextTick(() => {
+    if (!list.value) return
+    list.value.scrollTop = 0
+    // The top button disappears after the move. Keep focus inside the popover.
+    const handle = event.detail === 0 && row.querySelector('.column-option__grip')
+    const target = handle || panel.value
+    target.focus({ preventScroll: true })
+  })
 }
 
 function moveByKey(prop, step, event) {
@@ -346,7 +390,7 @@ watch(keyword, () => {
 })
 
 function open(button) {
-  if (!button || !props.totalColumnsList.length) return
+  if (!button || !props.preferences.totalColumnsList.length) return
   if (visible.value) {
     visible.value = false
     return
@@ -419,6 +463,11 @@ defineExpose({ open })
 </style>
 
 <style lang="scss" scoped>
+$list-inset: 6px;
+$row-inset: 2px;
+$grip-width: 26px;
+$row-gap: 4px;
+
 .column-settings {
   --column-row-height: 34px;
   display: flex;
@@ -463,7 +512,6 @@ defineExpose({ open })
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
     border: 0;
     border-radius: 5px;
     padding: 0;
@@ -507,19 +555,14 @@ defineExpose({ open })
     }
   }
 
-  // Keep both checkbox columns aligned when native scrollbars take up space.
-  &__list,
-  &__footer {
-    scrollbar-gutter: stable;
-    scrollbar-width: thin;
-  }
-
   &__list {
     min-height: 0;
     max-height: calc(10 * var(--column-row-height) + 6px);
-    padding: 0 6px 6px;
+    padding: 0 $list-inset 6px;
     overflow-y: auto;
     overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
 
     // Keep the search input still when a panel opens above the button.
     .column-settings-popper[data-popper-placement^='top'] & {
@@ -536,26 +579,27 @@ defineExpose({ open })
 
   &__footer {
     justify-content: space-between;
-    overflow: hidden;
+    padding-inline-start: $list-inset + $row-inset + $grip-width + $row-gap;
     border-top: 1px solid var(--el-border-color-lighter);
   }
 
   &__reset {
+    justify-content: flex-end;
+    min-width: 65px;
     min-height: 28px;
     font-size: 12px;
-    white-space: nowrap;
-    text-align: start;
+    text-align: end;
     line-height: 1.35;
   }
 
   &__all.el-checkbox {
-    flex-direction: row-reverse;
+    height: auto;
+    min-height: 28px;
     margin: 0;
     white-space: normal;
-    text-align: end;
 
     :deep(.el-checkbox__label) {
-      padding: 0 8px 0 0;
+      padding: 0 0 0 8px;
       color: var(--el-text-color-regular);
       font-size: 12px;
       font-weight: 400;
@@ -568,14 +612,21 @@ defineExpose({ open })
 .column-option--dragging {
   :deep(.el-checkbox__inner) {
     border-radius: 3px !important;
+    transition: none;
+
+    &::after {
+      transition: none;
+    }
   }
 }
 
 .column-option {
-  display: flex;
+  display: grid;
+  grid-template-columns: $grip-width minmax(0, 1fr) 24px;
+  column-gap: $row-gap;
   align-items: center;
   height: var(--column-row-height, 34px);
-  padding: 0 8px 0 2px;
+  padding: 0 4px 0 $row-inset;
   border-radius: 6px;
   color: var(--el-text-color-regular);
 
@@ -586,19 +637,21 @@ defineExpose({ open })
 
   @media (prefers-reduced-motion: no-preference) {
     &,
-    &__grip {
+    &__grip,
+    &__top {
       transition:
         background-color 0.12s ease,
-        color 0.12s ease;
+        color 0.12s ease,
+        opacity 0.12s ease;
     }
   }
 
   &__marker,
-  &__grip {
-    flex: none;
+  &__grip,
+  &__top {
     display: inline-grid;
     place-items: center;
-    width: 26px;
+    width: $grip-width;
     height: 26px;
   }
 
@@ -611,11 +664,15 @@ defineExpose({ open })
     }
   }
 
-  &__grip {
+  &__grip,
+  &__top {
     padding: 0;
     background: transparent;
     border: 0;
     border-radius: 5px;
+  }
+
+  &__grip {
     color: var(--el-text-color-placeholder);
     cursor: grab;
     touch-action: none;
@@ -630,11 +687,31 @@ defineExpose({ open })
     }
   }
 
+  &__top {
+    width: 24px;
+    height: 24px;
+    color: var(--el-text-color-secondary);
+    cursor: pointer;
+
+    @media (hover: hover) {
+      opacity: 0;
+      pointer-events: none;
+
+      .column-option:hover &,
+      &:focus-visible {
+        opacity: 1;
+        pointer-events: auto;
+      }
+    }
+
+    &:hover,
+    &:focus-visible {
+      color: var(--el-color-primary);
+      background: var(--el-color-primary-light-9);
+    }
+  }
+
   &__check.el-checkbox {
-    flex: 1;
-    min-width: 0;
-    flex-direction: row-reverse;
-    justify-content: space-between;
     height: 100%;
     margin: 0;
     overflow: hidden;
@@ -645,7 +722,7 @@ defineExpose({ open })
       flex: 1;
       min-width: 0;
       gap: 6px;
-      padding: 0 8px 0 4px;
+      padding: 0 0 0 8px;
       font-size: 13px;
       font-weight: 400;
       color: var(--el-text-color-regular);

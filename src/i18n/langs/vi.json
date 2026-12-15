@@ -5428,6 +5428,7 @@
     "Pinned": "Đã ghim",
     "Count": "Hiển thị {count} trong tổng số {total} cột",
     "SelectMatches": "Chọn tất cả kết quả",
-    "KeepOne": "Giữ lại ít nhất một cột hiển thị"
+    "KeepOne": "Giữ lại ít nhất một cột hiển thị",
+    "MoveToTop": "Đưa {name} lên đầu"
   }
 }

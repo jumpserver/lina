@@ -1250,7 +1250,7 @@
   "LicenseWillBe": "許可證即將在 ",
   "LicenseWillExpire": "許可證即將過期",
   "LinkedDomains": "已關聯網域",
-  "ListPreference": "欄位設定",
+  "ListPreference": "列表設定",
   "LoadCAPublicKey": "取得 CA 公鑰",
   "LoadFailed": "載入失敗",
   "LoadTemplate": "從範本中載入",
@@ -5430,6 +5430,7 @@
     "Pinned": "已釘選",
     "Count": "已顯示 {count} 欄，共 {total} 欄",
     "SelectMatches": "全選相符項目",
-    "KeepOne": "至少保留一欄"
+    "KeepOne": "至少保留一欄",
+    "MoveToTop": "將「{name}」移至最上方"
   }
 }

@@ -5426,6 +5426,7 @@
     "Pinned": "Fixada",
     "Count": "{count} de {total} visíveis",
     "SelectMatches": "Selecionar resultados",
-    "KeepOne": "Mantenha pelo menos uma coluna visível"
+    "KeepOne": "Mantenha pelo menos uma coluna visível",
+    "MoveToTop": "Mover {name} para o topo"
   }
 }

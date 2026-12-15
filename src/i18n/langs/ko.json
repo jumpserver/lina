@@ -5428,6 +5428,7 @@
     "Pinned": "고정됨",
     "Count": "전체 {total}개 중 {count}개 표시",
     "SelectMatches": "검색 결과 전체 선택",
-    "KeepOne": "하나 이상의 열을 표시해야 합니다"
+    "KeepOne": "하나 이상의 열을 표시해야 합니다",
+    "MoveToTop": "‘{name}’ 열을 맨 위로 이동"
   }
 }
