@@ -1724,7 +1724,6 @@ export default {
   }
 
   :deep(th:hover) .column-pin-button {
-    right: 8px;
     visibility: visible;
     opacity: 1;
   }
