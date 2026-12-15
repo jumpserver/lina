@@ -414,15 +414,15 @@ input[type='file'] {
       white-space: nowrap;
     }
 
-    // Fade in the divider with the pin without changing the header's content width.
+    // Fade the divider with the pin without changing the header's content width.
     &:not(:first-child):not(:last-child) {
       > .cell {
         box-shadow: inset -2px 0 transparent;
+        transition: box-shadow 0.15s ease;
       }
 
       &:hover > .cell {
         box-shadow: inset -2px 0 var(--el-table-border-color, var(--el-border-color-lighter));
-        transition: box-shadow 0.15s ease;
       }
     }
   }

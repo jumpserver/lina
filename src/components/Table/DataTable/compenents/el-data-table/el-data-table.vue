@@ -1705,6 +1705,7 @@ export default {
     cursor: pointer;
     transition:
       opacity 0.15s ease,
+      visibility 0.15s ease,
       color 0.15s ease;
 
     svg {

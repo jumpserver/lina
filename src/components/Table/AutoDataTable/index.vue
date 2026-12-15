@@ -39,6 +39,7 @@ import { markRaw, toRaw } from 'vue'
 
 const DEFAULT_SELECTION_COLUMN_WIDTH = 48
 const DEFAULT_HIDDEN_COLUMN_NAMES = new Set(['id'])
+const MAX_PINNED_COLUMNS = 3
 
 function isDefaultHiddenColumn(column) {
   const name = typeof column === 'object' ? column?.prop : column
@@ -608,13 +609,18 @@ export default {
     filterShowColumns({ reload = false } = {}) {
       this.cleanColumnsShow()
       const showFieldNames = this.normalizeColumnNames(this.cleanedColumnsShow.show)
-      let showFields = this.totalColumns.filter((obj) => {
+      const showFields = this.totalColumns.filter((obj) => {
         return showFieldNames.indexOf(obj.prop) > -1
       })
-      showFields = this.orderingColumns(showFields)
+      const columns = this.orderingColumns(showFields).map((col) => ({
+        ...col,
+        pinOriginalFixed: col.fixed,
+        pinState: {}
+      }))
+      this.refreshPinningAvailability(columns)
       // Publish the final fitted columns once, keeping the previous objects
       // available for reuse instead of replacing them before fitting widths.
-      this.initializeStaticColumnWidths(this.applyPinnedColumns(showFields))
+      this.initializeStaticColumnWidths(columns)
 
       this.$nextTick(() => {
         if (reload && this.$refs.dataTable) {
@@ -645,74 +651,45 @@ export default {
         ...sorted.filter((item) => !['expand', 'index'].includes(item.type))
       ]
     },
-    applyPinnedColumns(columns) {
+    refreshPinningAvailability(columns = this.iConfig.columns) {
       const pinningDisabled = this.pinningDisabled || this.config.hasColumnPinning === false
-      const getOriginalFixed = (item) => {
-        return Object.prototype.hasOwnProperty.call(item, 'pinOriginalFixed')
-          ? item.pinOriginalFixed
-          : item.fixed
-      }
       const pinnableProps = new Set(
         columns
-          .filter((item) => {
-            const originalFixed = getOriginalFixed(item)
-            return item.prop !== 'actions' && !originalFixed
-          })
+          .filter((item) => item.prop !== 'actions' && !item.pinOriginalFixed)
           .map((item) => item.prop)
       )
-      this.pinnedColumnProps = this.pinnedColumnProps.filter((prop) => pinnableProps.has(prop))
-      if (pinningDisabled) {
-        this.pinnedColumnProps = []
-      }
+      this.pinnedColumnProps = pinningDisabled
+        ? []
+        : this.pinnedColumnProps.filter((prop) => pinnableProps.has(prop))
       const pinnedSet = new Set(this.pinnedColumnProps)
-      const pinLimitReached = this.pinnedColumnProps.length >= 3
+      const pinLimitReached = pinnedSet.size >= MAX_PINNED_COLUMNS
 
-      return columns.map((item) => {
-        const col = { ...item }
-        const originalFixed = getOriginalFixed(col)
+      // Keep the reactive state read by the header slot when only visibility changes.
+      for (const col of columns) {
         const isPinned = pinnedSet.has(col.prop)
-
-        col.pinOriginalFixed = originalFixed
-        col.fixed = isPinned ? 'left' : originalFixed
-        col.pinState = {
-          pinned: isPinned,
-          visible: !pinningDisabled && pinnableProps.has(col.prop) && (isPinned || !pinLimitReached)
-        }
-        return col
-      })
-    },
-    refreshPinningAvailability() {
-      if (!Array.isArray(this.iConfig.columns) || this.iConfig.columns.length === 0) {
-        return
+        col.fixed = isPinned ? 'left' : col.pinOriginalFixed
+        col.pinState.pinned = isPinned
+        col.pinState.visible =
+          !pinningDisabled && pinnableProps.has(col.prop) && (isPinned || !pinLimitReached)
       }
-      this.iConfig.columns = this.applyPinnedColumns(this.iConfig.columns)
     },
     toggleColumnPin(prop) {
-      const columnIndex = this.iConfig.columns.findIndex((item) => item.prop === prop)
-      const column = this.iConfig.columns[columnIndex]
-      if (columnIndex === -1 || !column.pinState?.visible) {
+      const column = this.iConfig.columns.find((item) => item.prop === prop)
+      if (!column?.pinState?.visible) {
         return
       }
 
       const pinnedIndex = this.pinnedColumnProps.indexOf(prop)
-      const isPinned = pinnedIndex !== -1
       if (pinnedIndex !== -1) {
         this.pinnedColumnProps.splice(pinnedIndex, 1)
       } else {
-        if (this.pinnedColumnProps.length >= 3) {
+        if (this.pinnedColumnProps.length >= MAX_PINNED_COLUMNS) {
           return
         }
         this.pinnedColumnProps.push(prop)
       }
 
-      this.iConfig.columns.splice(columnIndex, 1, {
-        ...column,
-        fixed: isPinned ? column.pinOriginalFixed : 'left',
-        pinState: {
-          ...column.pinState,
-          pinned: !isPinned
-        }
-      })
+      this.refreshPinningAvailability()
     },
     generatePopoverColumns() {
       this.popoverColumns.totalColumnsList = this.totalColumns.filter((obj) => {
