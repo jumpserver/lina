@@ -35,6 +35,7 @@
       modal-class="search-modal-overlay"
       body-class="search-modal-body"
       width="640px"
+      @focus.self="focusPanelInput"
       @close="closePanel"
     >
       <div class="search-modal-content">
@@ -46,7 +47,7 @@
             :placeholder="$t('Search')"
             :clearable="true"
             class="search-panel-input jms-input-spacing"
-            @input="onInput"
+            @input="debouncedQuery"
             @clear="clearSearch"
             @keydown.enter.prevent="onEnter"
           >
@@ -202,17 +203,17 @@ export default {
   },
   methods: {
     openPanel() {
+      if (this.isOpen) {
+        this.focusPanelInput()
+        return
+      }
       this.isOpen = true
-      this.$nextTick(() => {
-        this.$refs.panelSearchInput?.focus()
-      })
+    },
+    focusPanelInput() {
+      this.$refs.panelSearchInput?.focus()
     },
     closePanel() {
       this.isOpen = false
-    },
-    onInput() {
-      this.openPanel()
-      this.debouncedQuery()
     },
     clearSearch() {
       this.search = ''
@@ -279,7 +280,8 @@ export default {
     },
     applyHistory(h) {
       this.search = h.q
-      this.onInput()
+      this.focusPanelInput()
+      this.debouncedQuery()
     },
     clearHistory() {
       this.historyStore.set('list', [])
