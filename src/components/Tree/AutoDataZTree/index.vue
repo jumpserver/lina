@@ -393,10 +393,9 @@ export default {
       )
     },
     beforeDrop: function (treeId, treeNodes, targetNode, moveType, isCopy) {
-      if (this.dropConfirming || !this.canDropNodes(treeNodes, targetNode)) {
-        return false
+      if (!this.dropConfirming && this.canDropNodes(treeNodes, targetNode)) {
+        void this.confirmDrop(treeId, treeNodes, targetNode, moveType, isCopy)
       }
-      this.confirmDrop(treeId, treeNodes, targetNode, moveType, isCopy)
       return false
     },
     async confirmDrop(treeId, treeNodes, targetNode, moveType, isCopy) {
