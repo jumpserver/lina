@@ -26,8 +26,9 @@
           <LogoSymbol v-else class="screen-lock-brand-mark" />
           <span :title="productName">{{ productName }}</span>
         </div>
-        <!-- Keep the menu in the modal dialog, where it stays focusable while locked. -->
+        <!-- Remount on sign-out so a pending menu animation cannot steal focus. -->
         <el-dropdown
+          :key="state.loginRequired ? 'relogin' : 'lock'"
           trigger="click"
           placement="bottom-end"
           :teleported="false"
@@ -61,6 +62,7 @@
         </span>
       </header>
       <div class="screen-lock-content">
+        <div ref="warnings" class="screen-lock-warnings" />
         <el-card
           v-if="state.loginRequired"
           class="screen-lock-form-card screen-lock-relogin-card"
@@ -75,7 +77,7 @@
           </div>
           <el-button
             class="screen-lock-unlock-button screen-lock-relogin-button"
-            @click="goToLogin"
+            @click="$event.detail < 2 && goToLogin()"
           >
             {{ $t('ReLogin') }}
           </el-button>
@@ -141,7 +143,7 @@
             </el-button>
           </div>
           <el-form
-            v-else-if="!state.error && !unconfirmed && state.session?.has_password"
+            v-else-if="showPasswordField"
             label-position="top"
             class="screen-lock-form"
             @submit.prevent="unlock"
@@ -289,6 +291,16 @@ export default {
     unconfirmed() {
       return !this.state.session?.locked
     },
+    showPasswordField() {
+      return (
+        !this.state.loginRequired &&
+        !this.state.loggingOut &&
+        !this.state.logoutAt &&
+        !this.state.error &&
+        !this.unconfirmed &&
+        !!this.state.session?.has_password
+      )
+    },
     logoutAsText() {
       return Boolean(this.state.error || this.state.session?.has_password)
     },
@@ -314,6 +326,14 @@ export default {
     }
   },
   watch: {
+    showPasswordField(visible) {
+      if (!visible) {
+        this.password = ''
+        this.error = ''
+      } else if (!this.busy) {
+        this.focusPassword()
+      }
+    },
     password(value) {
       if (!value && this.$refs.passwordInput?.passwordVisible) {
         this.$refs.passwordInput.passwordVisible = false
@@ -340,7 +360,7 @@ export default {
     }
   },
   mounted() {
-    this.warningTarget = this.$refs.dialog
+    this.warningTarget = this.$refs.warnings
     this.syncDialog()
     startWebSessionLock().catch(() => {})
   },
@@ -352,6 +372,10 @@ export default {
     returnToLogin: returnToWebLogin,
     changeTheme(mode) {
       this.$store.dispatch('settings/setThemeMode', mode)
+    },
+    async focusPassword() {
+      await this.$nextTick()
+      if (this.$refs.dialog?.open) this.$refs.passwordInput?.focus()
     },
     async syncDialog() {
       await this.$nextTick()
@@ -390,9 +414,7 @@ export default {
       } finally {
         this.password = ''
         this.pendingAction = ''
-        await this.$nextTick()
-        const dialog = this.$refs.dialog
-        if (dialog?.open) dialog.querySelector('input')?.focus()
+        await this.focusPassword()
       }
     },
     async retry() {
@@ -405,6 +427,7 @@ export default {
         this.error = this.describeError(error)
       } finally {
         this.pendingAction = ''
+        await this.focusPassword()
       }
     },
     async exit() {

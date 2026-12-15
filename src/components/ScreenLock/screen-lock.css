@@ -107,6 +107,18 @@ html[data-theme='dark'] .screen-lock-surface {
   margin-inline: auto;
   padding-block: 24px;
 }
+.screen-lock-warnings {
+  isolation: isolate;
+}
+.screen-lock-warnings .el-notification.session-warning {
+  position: relative;
+  /* Element Plus sets the stack offset inline for floating notifications. */
+  inset: auto !important;
+  width: 100%;
+  margin-bottom: 16px;
+  border-radius: 12px;
+  transform: none;
+}
 .screen-lock-form-card.el-card {
   color: var(--screen-lock-text);
   background: var(--screen-lock-panel);

@@ -53,9 +53,17 @@ async function checkLogin({ to, from }) {
   }
 }
 
+let loadingOpenSettings = false
+
 export async function loadOpenSettings() {
-  if (!store.getters.publicSettings?.INTERFACE) {
+  if (loadingOpenSettings || store.getters.publicSettings?.INTERFACE) return
+  loadingOpenSettings = true
+  try {
     await store.dispatch('settings/getPublicSettings', true)
+  } catch (error) {
+    console.warn('Failed to load public settings', error)
+  } finally {
+    loadingOpenSettings = false
   }
 }
 
@@ -256,9 +264,8 @@ export async function startup({ to, from, next }) {
   try {
     await store.dispatch('app/init')
 
-    // Retry if the public settings were unavailable during the lock check.
-    await loadOpenSettings()
     await checkLogin({ to, from })
+    // Authenticated settings include the interface even when the public request failed.
     await store.dispatch('settings/getPublicSettings', false)
     const viewResult = await changeCurrentViewIfNeed({ to, from })
     if (viewResult && viewResult !== true) return viewResult
@@ -270,7 +277,8 @@ export async function startup({ to, from, next }) {
     if (firstLoginResult && firstLoginResult !== true) return firstLoginResult
     await store.dispatch('assets/getAssetCategories')
   } catch (e) {
-    console.error('Startup error: ', e)
+    await store.dispatch('app/reset')
+    throw e
   }
   return true
 }

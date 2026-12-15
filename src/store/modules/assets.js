@@ -11,6 +11,7 @@ const state = {
   recentPlatformIds: JSON.parse(localStorage.getItem('recentPlatforms')) || []
 }
 
+let categoryRequest = null
 let isFetchingPlatforms = false
 
 const mutations = {
@@ -43,17 +44,20 @@ const mutations = {
 }
 
 const actions = {
-  getAssetCategories({ commit, dispatch, state }) {
-    return new Promise((resolve) => {
-      if (state.assetCategories.length > 0) {
-        resolve(state)
-      }
-      apiGetCategoryTypes().then((data) => {
-        commit('SET_CATEGORIES', data)
-        commit('SET_CATEGORIES_DROPDOWN', data)
-        resolve(state)
-      })
-    })
+  getAssetCategories({ commit, state }) {
+    if (state.assetCategories.length > 0) return state
+    if (!categoryRequest) {
+      categoryRequest = apiGetCategoryTypes()
+        .then((data) => {
+          commit('SET_CATEGORIES', data)
+          commit('SET_CATEGORIES_DROPDOWN', data)
+          return state
+        })
+        .finally(() => {
+          categoryRequest = null
+        })
+    }
+    return categoryRequest
   },
   getPlatforms({ commit, dispatch, state }) {
     return new Promise((resolve, reject) => {
