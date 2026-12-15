@@ -1367,7 +1367,7 @@
   "LicenseWillBe": "许可证即将在 ",
   "LicenseWillExpire": "许可证即将过期",
   "LinkedDomains": "已关联网域",
-  "ListPreference": "列表偏好",
+  "ListPreference": "列表设置",
   "LoadCAPublicKey": "获取 CA 公钥",
   "LoadFailed": "加载失败",
   "LoadTemplate": "从模板中加载",
@@ -5417,5 +5417,16 @@
   "AccountMenu": {
     "Personal": "个人设置",
     "Security": "安全设置"
+  },
+  "ColumnPreferences": {
+    "Search": "搜索列",
+    "NoMatches": "没有匹配的列",
+    "Reorder": "拖动或按 ↑ ↓ 调整「{name}」的位置",
+    "AlwaysVisible": "始终显示",
+    "Pinned": "已钉住",
+    "Count": "已显示 {count} 列，共 {total} 列",
+    "SelectMatches": "全选匹配项",
+    "KeepOne": "至少保留一列",
+    "MoveToTop": "将「{name}」置顶"
   }
 }

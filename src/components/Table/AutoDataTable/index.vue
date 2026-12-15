@@ -15,11 +15,11 @@
     </div>
     <ColumnSettingPopover
       ref="columnSettingPopover"
-      :current-columns="popoverColumns.currentCols"
-      :default-columns="popoverColumns.defaultCols"
-      :min-columns="popoverColumns.minCols"
-      :total-columns-list="popoverColumns.totalColumnsList"
+      :preferences="popoverColumns"
+      :order-locked="config.columnOrder === 'configured'"
+      :pinned-columns="pinnedColumnProps"
       :url="config.url"
+      @close="renderPendingColumns.flush()"
       @columns-update="handlePopoverColumnsChange"
     />
   </div>
@@ -34,7 +34,7 @@ import Sortable from 'sortablejs'
 import ColumnSettingPopover from './components/ColumnSettingPopover.vue'
 import { orderActionColumn, TableColumnsGenerator } from './utils'
 import { reorderColumnsByHeader } from './column-order'
-import { getRenderedColumnWidths, isColumnResizeEdge } from './column-width'
+import { captureColumnScroll, getRenderedColumnWidths, isColumnResizeEdge } from './column-width'
 import * as _ from 'lodash-es'
 import { markRaw, toRaw } from 'vue'
 
@@ -78,12 +78,17 @@ export default {
       iConfig: { ...this.config, columns: [] },
       autoConfig: {},
       cleanedColumnsShow: {},
+      renderPendingColumns: _.debounce(
+        () => this.renderVisibleColumns({ visibilityOnly: true }),
+        32
+      ),
       totalColumns: [],
       popoverColumns: {
         totalColumnsList: [],
         minCols: [],
         currentCols: [],
-        defaultCols: []
+        defaultCols: [],
+        order: []
       },
       isDeactivated: false,
       sortable: null,
@@ -107,6 +112,12 @@ export default {
       let tableName = this.config.name || this.$route.name + '_' + newURL(this.config.url).pathname
       tableName = replaceAllUUID(tableName)
       return new ObjectLocalStorage('tableColumns', tableName)
+    },
+    columnOrderStorage() {
+      // Keep tableColumns compatible with the consumers that read only visible
+      // fields. Remember hidden slots independently, under the same table key.
+      const storage = this.tableColumnsStorage
+      return storage && new ObjectLocalStorage('tableColumnOrder', storage.attr)
     },
     sourceConfig() {
       // Snapshot editable settings without cloning Vue component definitions
@@ -195,6 +206,7 @@ export default {
   },
   beforeUnmount() {
     this.columnConfigVersion += 1
+    this.renderPendingColumns.cancel()
     if (this.pinningMediaQuery) {
       if (typeof this.pinningMediaQuery.removeEventListener === 'function') {
         this.pinningMediaQuery.removeEventListener('change', this.handlePinningMediaChange)
@@ -211,6 +223,7 @@ export default {
   },
   deactivated() {
     this.isDeactivated = true
+    this.renderPendingColumns.flush()
     this.cancelColumnFit()
     this.destroyColumnDraggable()
   },
@@ -284,7 +297,13 @@ export default {
         this.columnContainerWidth = containerWidth
       }
       this.fitColumnsToContainer(columns, containerWidth)
-      this.$nextTick(() => this.scheduleColumnFit())
+      // Newly shown cells can be wider than their configured widths. Measure them
+      // after Vue mounts the columns, before the browser paints a temporary layout.
+      this.$nextTick(() => {
+        if (this.isDeactivated || !this.$el?.isConnected) return
+        this.cancelColumnFit()
+        this.fitColumnsToContainer()
+      })
     },
     fitColumnsToContainer(sourceColumns = this.iConfig.columns, observedWidth = 0) {
       if (
@@ -406,8 +425,8 @@ export default {
         columns: nextColumns
       }
     },
-    openColumnSetting() {
-      this.$refs.columnSettingPopover?.open()
+    openColumnSetting(trigger) {
+      this.$refs.columnSettingPopover?.open(trigger)
     },
     normalizeColumnNames(value, fallback = []) {
       const source = Array.isArray(value) ? value : Array.isArray(fallback) ? fallback : []
@@ -506,14 +525,15 @@ export default {
         columns: [...this.totalColumns],
         tableAttrs: {
           fit: false,
-          // Match the fixed-width body CSS. Auto layout remeasures pinned
-          // columns during column changes and can inflate their saved widths.
-          tableLayout: 'fixed',
+          // Render the header and rows in one scrollport. Our fixed-layout CSS
+          // still sizes the table from the explicit column widths.
+          tableLayout: 'auto',
           ...this.config.tableAttrs
         }
       }
     },
     async optionUrlMetaAndGenCols({ reload = false } = {}) {
+      this.renderPendingColumns.cancel()
       if (!this.config.url) {
         return
       }
@@ -542,7 +562,6 @@ export default {
         this.meta = this.applyQueryCapabilities(actionMeta, filters, ordering)
 
         this.generateTotalColumns()
-        this.cleanColumnsShow()
         this.filterShowColumns({ reload })
         this.generatePopoverColumns()
       } catch (error) {
@@ -585,28 +604,34 @@ export default {
         (name) => !isDefaultHiddenColumn(name) && totalColumnsNames.includes(name)
       )
 
-      const configShowColumnsNames = this.tableColumnsStorage?.get()
-      let showColumnsNames = this.normalizeColumnNames(configShowColumnsNames, defaultColumnsNames)
-      if (showColumnsNames.length === 0) {
-        showColumnsNames = [...totalColumnsNames]
+      // Compare the same effective defaults that restoring the list will apply.
+      const resolveColumns = (value) => {
+        const names = this.normalizeColumnNames(value, defaultColumnsNames)
+        const visible = names.length ? names : totalColumnsNames
+        return this.normalizeColumnNames(_.union(visible, minColumnsNames))
       }
-      // 校对显示的列，是不是包含最小列
-      minColumnsNames.forEach((v, i) => {
-        if (showColumnsNames.indexOf(v) === -1) {
-          showColumnsNames.push(v)
-        }
-      })
 
+      const configShowColumnsNames = this.tableColumnsStorage?.get()
       this.cleanedColumnsShow = {
-        default: defaultColumnsNames,
-        show: showColumnsNames,
+        default: resolveColumns(defaultColumnsNames),
+        show: resolveColumns(configShowColumnsNames),
         min: minColumnsNames,
         configShow: configShowColumnsNames
       }
       this.$log.debug('Cleaned columns show: ', this.cleanedColumnsShow)
     },
-    filterShowColumns({ reload = false } = {}) {
+    filterShowColumns({ reload = false, visibilityOnly = false } = {}) {
       this.cleanColumnsShow()
+      // Paint the checkboxes immediately and batch rapid toggles into one table layout.
+      if (visibilityOnly) {
+        this.renderPendingColumns()
+        return
+      }
+      this.renderPendingColumns.cancel()
+      this.renderVisibleColumns({ reload })
+    },
+    renderVisibleColumns({ reload = false, visibilityOnly = false } = {}) {
+      const restoreScroll = visibilityOnly && captureColumnScroll(this.$el)
       const showFieldNames = this.normalizeColumnNames(this.cleanedColumnsShow.show)
       const showFields = this.totalColumns.filter((obj) => {
         return showFieldNames.indexOf(obj.prop) > -1
@@ -622,6 +647,8 @@ export default {
       this.initializeStaticColumnWidths(columns)
 
       this.$nextTick(() => {
+        // Apply the offset after the newly mounted columns have been measured.
+        if (restoreScroll) this.$nextTick(restoreScroll)
         if (reload && this.$refs.dataTable) {
           this.$refs.dataTable.getList()
         }
@@ -691,26 +718,28 @@ export default {
       this.refreshPinningAvailability()
     },
     generatePopoverColumns() {
-      this.popoverColumns.totalColumnsList = this.totalColumns.filter((obj) => {
-        if (obj.label) {
-          return { prop: obj.prop, label: obj.label }
-        }
-      })
-      this.popoverColumns.currentCols = this.normalizeColumnNames(this.cleanedColumnsShow.show)
-      this.popoverColumns.minCols = this.cleanedColumnsShow.min
-      this.popoverColumns.defaultCols = this.cleanedColumnsShow.default
-
-      this.$log.debug('Popover cols: ', this.popoverColumns)
+      const order = this.columnOrderStorage?.get()
+      this.popoverColumns = {
+        totalColumnsList: this.normalizeColumnNames(this.totalColumns),
+        currentCols: this.normalizeColumnNames(this.cleanedColumnsShow.show),
+        defaultCols: this.cleanedColumnsShow.default,
+        minCols: this.cleanedColumnsShow.min,
+        order: Array.isArray(order) ? order : []
+      }
     },
-    handlePopoverColumnsChange({ columns, url }) {
-      this.$log.debug('Columns change: ', columns)
+    handlePopoverColumnsChange({ columns, order, visibilityOnly }) {
       if (columns === null) {
         columns = this.cleanedColumnsShow.default
+        order = []
+      }
+      if (order) {
+        this.popoverColumns.order = this.normalizeColumnNames(order)
+        this.columnOrderStorage?.set(this.popoverColumns.order)
       }
       columns = this.normalizeColumnNames(columns, this.cleanedColumnsShow.default)
-      this.popoverColumns.currentCols = columns
       this.tableColumnsStorage?.set(columns)
-      this.filterShowColumns()
+      this.filterShowColumns({ visibilityOnly })
+      this.popoverColumns.currentCols = this.normalizeColumnNames(this.cleanedColumnsShow.show)
     },
     filterChange(filters) {
       const key = Object.keys(filters)[0]

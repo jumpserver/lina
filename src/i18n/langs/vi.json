@@ -1278,7 +1278,7 @@
   "LicenseWillBe": "Giấy phép sắp hết hạn",
   "LicenseWillExpire": "Giấy phép sắp hết hạn",
   "LinkedDomains": "Các miền đã liên kết",
-  "ListPreference": "Sở thích danh sách",
+  "ListPreference": "Cài đặt cột",
   "LoadFailed": "Tải thất bại",
   "LoadTemplate": "Tải từ mẫu",
   "Loaded": "Đã tải",
@@ -5419,5 +5419,16 @@
   "AccountMenu": {
     "Personal": "Cá nhân",
     "Security": "Bảo mật"
+  },
+  "ColumnPreferences": {
+    "Search": "Tìm cột",
+    "NoMatches": "Không có cột phù hợp",
+    "Reorder": "Kéo hoặc nhấn ↑ và ↓ để di chuyển {name}",
+    "AlwaysVisible": "Luôn hiển thị",
+    "Pinned": "Đã ghim",
+    "Count": "Hiển thị {count} trong tổng số {total} cột",
+    "SelectMatches": "Chọn tất cả kết quả",
+    "KeepOne": "Giữ lại ít nhất một cột hiển thị",
+    "MoveToTop": "Đưa {name} lên đầu"
   }
 }

@@ -1244,7 +1244,7 @@
   "LicenseWillBe": "ライセンスは間もなく ",
   "LicenseWillExpire": "ライセンスはまもなく期限切れです",
   "LinkedDomains": "既にリンクされたゾーン",
-  "ListPreference": "リスト設定",
+  "ListPreference": "列の設定",
   "LoadCAPublicKey": "CA 公開鍵を取得",
   "LoadFailed": "読み込みに失敗しました",
   "LoadTemplate": "テンプレートからロード",
@@ -5423,5 +5423,16 @@
   "AccountMenu": {
     "Personal": "個人",
     "Security": "セキュリティ"
+  },
+  "ColumnPreferences": {
+    "Search": "列を検索",
+    "NoMatches": "一致する列がありません",
+    "Reorder": "ドラッグまたは ↑ ↓ キーで「{name}」を移動",
+    "AlwaysVisible": "常に表示",
+    "Pinned": "固定済み",
+    "Count": "{total} 列中 {count} 列を表示",
+    "SelectMatches": "一致する列をすべて選択",
+    "KeepOne": "少なくとも 1 列を表示してください",
+    "MoveToTop": "「{name}」を先頭に移動"
   }
 }

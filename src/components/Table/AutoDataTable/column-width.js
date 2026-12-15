@@ -1,9 +1,10 @@
 const MAX_CONTENT_WIDTH = 360
-const MAX_SAMPLE_ROWS = 50
+const MAX_SAMPLE_ROWS = 15
 
 // Match the resize handle used by Element Plus and keep it out of column reordering.
 export function isColumnResizeEdge(event, header) {
   if (!header || typeof event.clientX !== 'number') return false
+  if (event.target?.closest('.last-column-resize')) return true
   const { right, width } = header.getBoundingClientRect()
   const distance = right - event.clientX
   return width > 12 && distance >= 0 && distance < 8
@@ -94,6 +95,32 @@ export function getColumnFitWidth(header, columnId, canPin) {
   return Math.ceil(width)
 }
 
+// Keep the first visible data column in place when fields to its left change.
+export function captureColumnScroll(root) {
+  const viewport = root?.querySelector('.el-table__body-wrapper .el-scrollbar__wrap')
+  if (!viewport?.scrollLeft) return
+
+  if (viewport.scrollLeft + viewport.clientWidth >= viewport.scrollWidth - 1) {
+    return () => {
+      viewport.scrollLeft = viewport.scrollWidth
+    }
+  }
+
+  let left = viewport.getBoundingClientRect().left
+  for (const header of viewport.querySelectorAll('.el-table__body-header > tr > th')) {
+    const rect = header.getBoundingClientRect()
+    if (header.classList.contains('el-table-fixed-column--left')) {
+      left = Math.max(left, rect.right)
+    } else if (rect.right > left && !header.classList.contains('el-table-fixed-column--right')) {
+      return () => {
+        if (header.isConnected) {
+          viewport.scrollLeft += header.getBoundingClientRect().left - rect.left
+        }
+      }
+    }
+  }
+}
+
 export function getRenderedColumnWidths(root, columns) {
   const table = root?.querySelector('.el-table')
   if (!table?.offsetWidth) {
@@ -102,13 +129,14 @@ export function getRenderedColumnWidths(root, columns) {
   const adaptiveColumns = new Map(
     columns.filter((col) => col.fitWidth !== false).map((col) => [col.prop, col])
   )
-  const rows = Array.from(table.querySelectorAll('.el-table__body > tbody > tr')).slice(
-    0,
-    MAX_SAMPLE_ROWS
-  )
+  // Always measure the same leading rows, regardless of page size or scroll position.
+  const body = table.querySelector('.el-table__body > tbody')
+  const rows = Array.prototype.slice.call(body?.rows || [], 0, MAX_SAMPLE_ROWS)
   const widths = {}
   const range = document.createRange()
-  for (const header of table.querySelectorAll('.el-table__header-wrapper th')) {
+  for (const header of table.querySelectorAll(
+    '.el-table__header-wrapper th, .el-table__body-header th'
+  )) {
     const prop = header.querySelector('[data-column-prop]')?.dataset.columnProp
     const col = adaptiveColumns.get(prop)
     const columnClass = Array.from(header.classList).find((name) =>

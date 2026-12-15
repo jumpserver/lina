@@ -5,7 +5,7 @@
       :aria-label="$t('Search')"
       :aria-expanded="false"
       :title="tableTooltip ? undefined : $t('Search')"
-      class="search-btn"
+      class="search-btn table-tool-button"
       size="small"
       @click="handleManualSearch"
     >
@@ -235,24 +235,5 @@ export default {
   width: 100%;
   min-width: 0;
   min-height: 28px;
-}
-
-.search-btn {
-  width: 30px;
-  min-width: 30px;
-  height: 30px;
-  padding: 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--list-corner-radius, 4px);
-  background-color: var(--panel-background-color, #fff);
-  cursor: pointer;
-
-  &:hover {
-    background-color: var(--el-fill-color-light);
-  }
-}
-
-:deep(.search-btn .svg-icon) {
-  color: var(--color-icon-primary) !important;
 }
 </style>

@@ -91,7 +91,7 @@
                 :title="col.label"
                 :prop="col.prop"
               >
-                <template #header>
+                <template #header="{ column }">
                   <span
                     class="column-header-content"
                     :class="{ 'is-column-draggable': isColumnDraggable(col) }"
@@ -154,6 +154,17 @@
                       </svg>
                     </button>
                   </span>
+                  <span
+                    v-if="
+                      tableAttrs.border &&
+                      tableAttrs.allowDragLastColumn !== false &&
+                      column.resizable
+                    "
+                    class="last-column-resize"
+                    aria-hidden="true"
+                    @pointerdown.stop="resizeLastColumn($event, column)"
+                    @click.stop
+                  />
                 </template>
 
                 <template
@@ -184,11 +195,7 @@
           </el-table>
         </div>
 
-        <div
-          v-if="hasPagination"
-          ref="paginationViewport"
-          class="el-data-table__pagination-viewport"
-        >
+        <div v-if="hasPagination" class="el-data-table__pagination-viewport">
           <el-pagination
             v-bind="{
               ...normalizedExtraPaginationAttrs,
@@ -863,7 +870,6 @@ export default {
       total: null,
       tableLoading: false,
       loadFailed: false,
-      renderedContentHeight: null,
       listRequestId: 0,
       listAbortController: null,
       // 多选项的数组
@@ -889,17 +895,15 @@ export default {
       if (!this.fillHeight) {
         return undefined
       }
-      if (this.renderedContentHeight !== null) {
-        return { '--el-data-table-content-height': `${this.renderedContentHeight}px` }
-      }
-      // Element Plus renders a 40px header plus its 1px bottom separator.
-      const headerHeight = 41
+      // Measure the header and rows separately even when they share one table.
+      const { header, body, pagination } = this.contentHeights
+      const headerHeight = this.tableAttrs.showHeader === false ? 0 : header || 41
       const rowHeight = 40
       const emptyBodyHeight = 96
       const loadingRows = this.tableLoading && !this.data.length && this.hasPagination
       const visibleRows = loadingRows ? this.size : this.data.length
-      const rowsHeight = visibleRows ? visibleRows * rowHeight : emptyBodyHeight
-      const paginationHeight = this.hasPagination ? 44 : 0
+      const rowsHeight = visibleRows ? body || visibleRows * rowHeight : emptyBodyHeight
+      const paginationHeight = this.hasPagination ? pagination || 44 : 0
       const surfaceBorderHeight = 2 // 1px top and bottom borders.
       const surfaceContentHeight =
         headerHeight + rowsHeight + paginationHeight + surfaceBorderHeight
@@ -1073,17 +1077,17 @@ export default {
     }
   },
   watch: {
+    columns() {
+      // Element Plus defers its layout. Sync the table width before it can
+      // measure pinned columns against the previous set of columns.
+      if (this.tableAttrs.tableLayout === 'auto') {
+        this.$nextTick(() => this.$refs.table?.doLayout())
+      }
+    },
     tableModeKey() {
       this.$nextTick(() => {
         this.selectStrategy.updateElTableSelection()
-        this.observeTableContent()
       })
-    },
-    fillHeight() {
-      this.$nextTick(this.observeTableContent)
-    },
-    showNoData() {
-      this.$nextTick(this.observeTableContent)
     },
     url: {
       handler(val, oldVal) {
@@ -1121,7 +1125,6 @@ export default {
     }
   },
   mounted() {
-    this.$nextTick(this.observeTableContent)
     if (this.saveQuery) {
       const query = queryUtil.get(location.href)
       if (query) {
@@ -1149,11 +1152,40 @@ export default {
     this.debouncedGetListFromRemote = _debounce(this.getListFromRemote, 300)
   },
   beforeUnmount() {
-    this.tableContentObserver?.disconnect()
     this.invalidateListRequest()
   },
   methods: {
     isColumnDraggable,
+    // Element Plus omits allowDragLastColumn on its inline header. Keep the
+    // same drag guide and dragend event for lists ending in a data column.
+    resizeLastColumn(event, column) {
+      if (event.button !== 0 || !event.isPrimary) return
+      event.preventDefault()
+      const handle = event.currentTarget
+      const table = this.$refs.table.$el
+      const guide = table.querySelector('.el-table__column-resize-proxy')
+      const rect = handle.closest('th').getBoundingClientRect()
+      const left = rect.left - table.getBoundingClientRect().left
+      const widthAt = (e) => Math.max(30, Math.round(rect.width + e.clientX - event.clientX))
+      const move = (e) => {
+        guide.style.left = `${left + widthAt(e)}px`
+      }
+      const finish = (e) => {
+        guide.style.display = 'none'
+        handle.removeEventListener('pointermove', move)
+        handle.removeEventListener('pointerup', finish)
+        handle.removeEventListener('lostpointercapture', finish)
+        if (e.type === 'pointerup') {
+          this.$emit('header-dragend', widthAt(e), rect.width, column, e)
+        }
+      }
+      handle.setPointerCapture(event.pointerId)
+      guide.style.display = ''
+      move(event)
+      handle.addEventListener('pointermove', move)
+      handle.addEventListener('pointerup', finish)
+      handle.addEventListener('lostpointercapture', finish)
+    },
     handleColumnEdgeClick(event) {
       const header = event.target.closest('th.el-table__cell')
       const table = this.$refs.table
@@ -1194,31 +1226,6 @@ export default {
       // Don't preview unpinning until the pointer returns to a newly pinned button.
       this.newlyPinnedColumn = col.pinState.pinned ? null : col.prop
       this.$emit('column-pin-toggle', col.prop)
-    },
-    observeTableContent() {
-      this.tableContentObserver?.disconnect()
-      this.renderedContentHeight = null
-      if (!this.fillHeight) return
-
-      const table = this.$refs.table?.$el
-      if (!table) return
-      const header = table.querySelector('.el-table__header')
-      const body = table.querySelector('.el-table__body')
-      const pagination = this.$refs.paginationViewport
-      const measure = () => {
-        // Measure intrinsic table content, not the constrained scroll viewport.
-        // Multiline cells and expanded rows can exceed the nominal 40px row height.
-        if (!table.isConnected || !table.getClientRects().length) return
-        const headerHeight = header?.getBoundingClientRect().height || 0
-        const bodyHeight = this.data.length ? body?.getBoundingClientRect().height || 0 : 96
-        const paginationHeight = pagination?.getBoundingClientRect().height || 0
-        this.renderedContentHeight = Math.ceil(headerHeight + bodyHeight + paginationHeight) + 2
-      }
-      this.tableContentObserver = new ResizeObserver(measure)
-      for (const element of [header, body, pagination]) {
-        if (element) this.tableContentObserver.observe(element)
-      }
-      measure()
     },
     invalidateListRequest() {
       this.debouncedGetListFromRemote?.cancel()
@@ -1752,6 +1759,28 @@ export default {
   .column-help-tip-icon {
     margin-inline-start: 4px;
     cursor: help;
+  }
+
+  .last-column-resize {
+    display: none;
+  }
+
+  :deep(.el-table__body-header th:last-child) .last-column-resize {
+    position: absolute;
+    inset: 0 0 0 auto;
+    display: block;
+    width: 8px;
+    cursor: col-resize;
+  }
+
+  :deep(.el-table--scrollable-y .el-table__body-header th:last-child) {
+    .last-column-resize {
+      right: var(--list-table-scrollbar-size);
+    }
+
+    .column-pin-button {
+      right: calc(10px + var(--list-table-scrollbar-size));
+    }
   }
 
   .column-pin-button {

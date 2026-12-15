@@ -1586,7 +1586,7 @@
   "LicenseWillBe": "La licencia expirará en",
   "LicenseWillExpire": "La licencia está por expirar",
   "LinkedDomains": "Dominios vinculados",
-  "ListPreference": "Preferencias de lista",
+  "ListPreference": "Configurar columnas",
   "LoadCAPublicKey": "Cargar clave pública de la CA",
   "LoadFailed": "Error de carga",
   "LoadTemplate": "Cargar desde plantilla",
@@ -5417,5 +5417,16 @@
   "AccountMenu": {
     "Personal": "Personal",
     "Security": "Seguridad"
+  },
+  "ColumnPreferences": {
+    "Search": "Buscar columnas",
+    "NoMatches": "No hay columnas coincidentes",
+    "Reorder": "Arrastra {name} o usa ↑ y ↓ para moverla",
+    "AlwaysVisible": "Siempre visible",
+    "Pinned": "Fijada",
+    "Count": "{count} de {total} visibles",
+    "SelectMatches": "Seleccionar coincidencias",
+    "KeepOne": "Mantén visible al menos una columna",
+    "MoveToTop": "Mover {name} al principio"
   }
 }

@@ -83,6 +83,10 @@ $page-size-font-size: 12px;
     padding-right: 20px;
   }
 
+  :deep(.el-table:not(.el-table--scrollable-y) .el-scrollbar__bar.is-vertical) {
+    pointer-events: none;
+  }
+
   :deep(.el-table .el-scrollbar__bar) {
     --el-scrollbar-bg-color: var(--list-table-scrollbar-thumb-color);
     --el-scrollbar-hover-bg-color: var(--list-table-scrollbar-thumb-hover-color);
@@ -143,6 +147,20 @@ $page-size-font-size: 12px;
       // reserved, otherwise the gutter creates false vertical overflow.
       height: 100% !important;
       min-height: 0 !important;
+    }
+
+    // The inline header shares the viewport with the empty state.
+    :deep(.el-table--layout-auto .el-scrollbar__view) {
+      display: flex !important;
+      flex-direction: column;
+    }
+
+    :deep(.el-table--layout-auto .el-table__body) {
+      flex: none;
+    }
+
+    :deep(.el-table--layout-auto .el-table__empty-block) {
+      flex: 1;
     }
 
     :deep(.el-table .el-scrollbar__bar.is-vertical) {
