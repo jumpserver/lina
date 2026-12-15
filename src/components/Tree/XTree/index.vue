@@ -41,7 +41,7 @@
         @click="toggleSearch"
       >
         <el-icon aria-hidden="true" class="x-tree__tool-icon">
-          <Search class="search-glyph" />
+          <svg-icon class="search-glyph" icon-class="nav-global-search" />
           <Close class="close-glyph" />
         </el-icon>
       </el-button>

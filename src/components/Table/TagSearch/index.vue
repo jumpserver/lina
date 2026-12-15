@@ -160,7 +160,7 @@
           @click.stop="handleConfirm"
           @mousedown.stop.prevent
         >
-          <el-icon><Search /></el-icon>
+          <svg-icon icon-class="nav-global-search" />
         </button>
       </template>
     </el-input>
@@ -1826,6 +1826,11 @@ $bgColor-muted: var(--el-fill-color-light);
 
     .el-icon {
       font-size: 12px;
+    }
+
+    .svg-icon {
+      font-size: 15px;
+      line-height: 1;
     }
 
     &:hover {
