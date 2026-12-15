@@ -960,11 +960,6 @@ export default {
       flex: 0 0 auto;
     }
 
-    .search-history-button,
-    .quick-filter-toggle {
-      --table-tool-icon-opacity: 0.8;
-    }
-
     .search-primary {
       margin-right: 4px;
     }
@@ -1074,7 +1069,7 @@ export default {
     html:not(.dark)
       &:not(:hover, :active, :focus-visible, .is-active, [aria-expanded='true'])
       .svg-icon {
-      opacity: var(--table-tool-icon-opacity, 0.9);
+      opacity: 0.9;
     }
 
     &:not(.is-disabled):is(:hover, :active, .is-active, [aria-expanded='true']) {
