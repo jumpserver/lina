@@ -46,7 +46,7 @@
             ></el-button>
           </el-tooltip>
         </div>
-        <el-form label-position="top" :disabled="!canEdit || saving" class="metadata-form">
+        <el-form label-position="top" :disabled="formDisabled" class="metadata-form">
           <div class="metadata">
             <el-form-item :label="$t('WFName')" required>
               <el-input
@@ -59,7 +59,7 @@
             <el-form-item :label="$t('WFBusinessType')">
               <el-select
                 v-model="workflow.type"
-                :disabled="!!workflow.active_version"
+                :disabled="formDisabled || !!workflow.active_version"
                 @change="changeTicketType"
               >
                 <el-option
@@ -170,7 +170,7 @@
                           v-else-if="node.type === 'start'" /><CircleCheck v-else /></el-icon
                     ></span>
                     <strong>{{ nodeName(node) }}</strong>
-                    <el-icon v-if="selected?.id === node.id" class="selected-mark"
+                    <el-icon v-if="canEdit && selected?.id === node.id" class="selected-mark"
                       ><EditPen
                     /></el-icon>
                   </span>
@@ -189,7 +189,7 @@
                 $t(nodeLabels[selected.type])
               }}</el-tag>
             </div>
-            <el-form label-position="top" :disabled="!canEdit || saving" class="inspector-form">
+            <el-form label-position="top" :disabled="formDisabled" class="inspector-form">
               <section class="config-section">
                 <el-form-item :label="$t('WFNodeName')">
                   <el-input
@@ -235,6 +235,7 @@
                     <Select2
                       :key="`${selected.id}-${selected.config.approvers.type}`"
                       v-model="selected.config.approvers.value"
+                      :disabled="formDisabled"
                       :ajax="approverAjax"
                       :placeholder="$t(`WFApproversPlaceholder_${selected.config.approvers.type}`)"
                       multiple
@@ -249,7 +250,9 @@
                       :key="selected.id"
                       v-bind="userSelectorMeta"
                       :value="selected.config.approvers.value"
-                      :allowed-types="['all', 'attrs']"
+                      :allowed-types="
+                        formDisabled ? [selected.config.approvers.value.type] : ['all', 'attrs']
+                      "
                       @input="selected.config.approvers.value = $event"
                     />
                   </el-form-item>
@@ -279,6 +282,7 @@
                 <el-form-item v-if="selected.type === 'cc'" :label="$t('CcUsers')">
                   <Select2
                     v-model="selected.config.users"
+                    :disabled="formDisabled"
                     multiple
                     :placeholder="$t('WFCCPlaceholder')"
                     url="/api/v1/users/users/?fields_size=mini&is_valid=true"
@@ -288,7 +292,7 @@
                   v-if="selected.type === 'condition'"
                   v-model="selected.config"
                   :extra-fields="pluginConditionFields"
-                  :disabled="!canEdit || saving"
+                  :disabled="formDisabled"
                 />
               </section>
               <el-collapse
@@ -507,10 +511,15 @@ export default {
         !this.loading
       )
     },
+    formDisabled() {
+      return !this.canEdit || this.saving
+    },
     canEdit() {
+      if (!this.workflow.id && this.$route?.params?.id) return false
       return (
         !this.workflow.archived &&
         !this.loginWorkflowReadOnly &&
+        (!this.workflow.id || this.workflow.org_id === this.$store.getters.currentOrg.id) &&
         this.$hasPerm(this.workflow.id ? 'tickets.change_workflow' : 'tickets.add_workflow')
       )
     },
@@ -826,20 +835,14 @@ export default {
       this.saving = true
       try {
         const metadata = this.metadata
-        const previousId = this.workflow.id
-        let expected = this.workflow.active_version_number || 0
-        if (!previousId) {
+        const expected = this.workflow.active_version_number || 0
+        if (!this.workflow.id) {
           this.workflow = await this.$axios.post('/api/v1/tickets/workflows/', metadata)
         } else {
-          const saved = await this.$axios.patch(`/api/v1/tickets/workflows/${previousId}/`, {
+          await this.$axios.patch(`/api/v1/tickets/workflows/${this.workflow.id}/`, {
             ...metadata,
             expected_version: expected
           })
-          if (saved.id !== previousId) {
-            this.workflow = saved
-            expected = saved.active_version_number || 0
-            await this.loadVersions()
-          }
         }
         const definition = JSON.parse(JSON.stringify(this.definition))
         definition.nodes.forEach((n) => {
@@ -860,10 +863,7 @@ export default {
           })
         )
         // Navigate only after publication; the detail page mounts and fetches here.
-        if (
-          this.$route.name === 'WorkflowCreate' ||
-          (this.$route.params?.id && this.$route.params.id !== this.workflow.id)
-        ) {
+        if (this.$route.name === 'WorkflowCreate') {
           await this.$router.replace({ name: 'WorkflowDetail', params: { id: this.workflow.id } })
         }
       } catch (e) {
@@ -879,12 +879,6 @@ export default {
         expected_version: this.workflow.active_version_number || 0
       })
       this.workflow.enabled = data.enabled
-      if (data.id !== this.workflow.id) {
-        this.workflow = { ...data, ...this.metadata }
-        await this.loadVersions()
-        this.selectedVersion = this.workflow.active_version
-        await this.$router.replace({ name: 'WorkflowDetail', params: { id: this.workflow.id } })
-      }
     }
   }
 }
