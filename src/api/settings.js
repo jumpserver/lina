@@ -89,14 +89,19 @@ export function importLdapUser(data) {
 }
 
 export function getPublicSettings(isOpen) {
-  let url
   if (isOpen) {
-    url = '/api/v1/settings/public/open/'
-  } else {
-    url = '/api/v1/settings/public/'
+    // A locked session cookie would cause even this public endpoint to return 423.
+    // Only the fetch adapter can omit cookies on same-origin requests.
+    return request({
+      url: '/api/v1/settings/public/open/',
+      method: 'get',
+      adapter: 'fetch',
+      withCredentials: false,
+      skipAuthFailure: true
+    })
   }
   return request({
-    url: url,
+    url: '/api/v1/settings/public/',
     method: 'get'
   })
 }

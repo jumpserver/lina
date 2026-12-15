@@ -9,8 +9,10 @@ export default defineConfig({
   ],
   presets: ['vue-i18n'],
   usage: {
-    // Settings renderers translate these description and section keys at runtime.
     keysInUse: [
+      // Embedded in index.html before Vue and its locale bundle load.
+      'PageLoading',
+      // Settings renderers translate these description and section keys at runtime.
       'PersonalSecurity.FileSummary',
       'PersonalSecurity.FileDetails',
       'ProfileLoginPassword.Description',

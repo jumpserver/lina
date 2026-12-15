@@ -4,6 +4,14 @@ export const DEFAULT_THEME_MODE = 'light'
 
 const DARK_QUERY = '(prefers-color-scheme: dark)'
 
+export function getThemeOptions(t) {
+  return [
+    { value: 'light', label: t('ColorModeLight'), icon: 'nav-sun' },
+    { value: 'dark', label: t('ColorModeDark'), icon: 'nav-moon' },
+    { value: 'auto', label: t('FollowSystem'), icon: 'nav-monitor' }
+  ]
+}
+
 export function normalizeThemeMode(mode) {
   return THEME_MODES.includes(mode) ? mode : null
 }

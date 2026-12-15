@@ -1273,7 +1273,7 @@
   "LoginMethodStatistics": "ログイン方法の統計",
   "LoginNum": "ログイン数",
   "LoginPasswordSetting": "ログインパスワード",
-  "LoginRequiredMsg": "アカウントはログアウトしました、再度ログインしてください",
+  "LoginRequiredMsg": "続行するには、再度ログインしてください。",
   "LoginSSHKeySetting": "SSH公開鍵のログイン",
   "LoginSource": "ログイン元",
   "LoginSucceeded": "ログイン成功",
@@ -5434,5 +5434,7 @@
     "SelectMatches": "一致する列をすべて選択",
     "KeepOne": "少なくとも 1 列を表示してください",
     "MoveToTop": "「{name}」を先頭に移動"
-  }
+  },
+  "FollowSystem": "システム設定に従う",
+  "PageLoading": "ページを読み込んでいます…"
 }

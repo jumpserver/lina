@@ -1396,7 +1396,7 @@
   "LoginMethodStatistics": "登录方法统计",
   "LoginNum": "登录数",
   "LoginPasswordSetting": "登录密码",
-  "LoginRequiredMsg": "账号已退出，请重新登录",
+  "LoginRequiredMsg": "请重新登录后继续操作。",
   "LoginSSHKeySetting": "登录 SSH 公钥",
   "LoginSource": "登录来源",
   "LoginSucceeded": "登录成功",
@@ -5428,5 +5428,6 @@
     "SelectMatches": "全选匹配项",
     "KeepOne": "至少保留一列",
     "MoveToTop": "将「{name}」置顶"
-  }
+  },
+  "PageLoading": "页面加载中…"
 }

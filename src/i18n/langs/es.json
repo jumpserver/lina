@@ -1615,7 +1615,7 @@
   "LoginMethodStatistics": "Estadísticas de métodos de inicio de sesión",
   "LoginNum": "Número de inicios de sesión",
   "LoginPasswordSetting": "Contraseña de inicio de sesión",
-  "LoginRequiredMsg": "La cuenta ha salido, por favor inicie sesión nuevamente",
+  "LoginRequiredMsg": "Vuelve a iniciar sesión para continuar.",
   "LoginSSHKeySetting": "Iniciar sesión con clave pública SSH",
   "LoginSource": "Origen de inicio de sesión",
   "LoginSucceeded": "inicio de sesión exitoso",
@@ -5428,5 +5428,7 @@
     "SelectMatches": "Seleccionar coincidencias",
     "KeepOne": "Mantén visible al menos una columna",
     "MoveToTop": "Mover {name} al principio"
-  }
+  },
+  "FollowSystem": "Seguir el sistema",
+  "PageLoading": "Cargando la página…"
 }

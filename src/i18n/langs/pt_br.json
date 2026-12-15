@@ -1306,7 +1306,7 @@
   "LoginMethodStatistics": "Estatísticas de Métodos de Login",
   "LoginNum": "Número de logins",
   "LoginPasswordSetting": "Senha de login",
-  "LoginRequiredMsg": "Conta desconectada, por favor, faça login novamente",
+  "LoginRequiredMsg": "Entre novamente para continuar.",
   "LoginSSHKeySetting": "Chave pública, login SSH",
   "LoginSource": "Fonte de login",
   "LoginSucceeded": "Login bem-sucedido",
@@ -5428,5 +5428,7 @@
     "SelectMatches": "Selecionar resultados",
     "KeepOne": "Mantenha pelo menos uma coluna visível",
     "MoveToTop": "Mover {name} para o topo"
-  }
+  },
+  "FollowSystem": "Seguir o sistema",
+  "PageLoading": "Carregando a página…"
 }

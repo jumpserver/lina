@@ -4,35 +4,50 @@
   --screen-lock-input-bg: var(--el-fill-color-blank);
   --screen-lock-text: var(--el-text-color-primary);
   --screen-lock-muted: var(--el-text-color-secondary);
-  --screen-lock-warning: var(--el-color-warning);
   --screen-lock-border: var(--el-border-color);
   --screen-lock-accent: var(--el-color-primary);
+  --screen-lock-accent-hover: color-mix(in srgb, var(--screen-lock-accent) 90%, black);
   --screen-lock-on-accent: var(--el-color-white);
-  --screen-lock-radius: var(--el-border-radius-base);
-  position: relative;
+  --screen-lock-control-height: 38px;
+  --screen-lock-control-radius: 5px;
   display: grid;
-  place-items: center;
-  min-height: 100svh;
-  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr auto 1fr;
+  min-height: 100%;
   box-sizing: border-box;
-  padding: 96px 24px calc(96px + 100svh / 3);
   color: var(--screen-lock-text);
   background: var(--screen-lock-bg);
 }
-.screen-lock-brand {
-  position: absolute;
-  top: 40px;
-  left: 48px;
+html[data-theme='dark'] .screen-lock-surface {
+  --screen-lock-accent-hover: color-mix(in srgb, var(--screen-lock-accent) 88%, white);
+}
+.screen-lock-topbar {
+  align-self: start;
   display: flex;
   align-items: center;
-  gap: 12px;
-  font-size: 20px;
-  font-weight: 600;
-  color: var(--screen-lock-text);
+  gap: 16px;
+  padding: 12px clamp(16px, 6vw, 72px);
+  background: var(--screen-lock-panel);
+  border-bottom: 1px solid var(--el-border-color-light);
+}
+.screen-lock-brand {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  margin-inline-end: auto;
+  gap: 8px;
+  font-size: 21px;
+  line-height: 1.4;
+}
+.screen-lock-brand span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .screen-lock-brand-mark {
-  width: 36px;
-  height: 36px;
+  width: 50px;
+  height: 50px;
+  flex: none;
   object-fit: contain;
   color: var(--screen-lock-accent);
 }
@@ -40,35 +55,71 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  position: absolute;
-  top: 48px;
-  right: 48px;
-  color: var(--screen-lock-muted);
+  flex: none;
+  color: var(--el-text-color-regular);
   font-size: 12px;
 }
 .screen-lock-security-indicator::before {
   content: '';
   width: 6px;
   height: 6px;
-  flex-shrink: 0;
   border-radius: 50%;
   background: var(--screen-lock-accent);
 }
-.screen-lock-content {
-  width: min(100%, 420px);
+.screen-lock-theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  color: var(--el-text-color-regular);
+  background: transparent;
+  font-size: 16px;
+  cursor: pointer;
 }
-.screen-lock-form-card {
+.screen-lock-theme-toggle:is(:hover, :focus-visible, [aria-expanded='true']) {
+  background: var(--el-fill-color);
+  color: var(--screen-lock-text);
+}
+.screen-lock-theme-menu .el-dropdown-menu {
+  padding: 4px;
+}
+.screen-lock-theme-menu .el-dropdown-menu__item {
+  display: flex;
+  gap: 8px;
+  min-width: 144px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 5px;
+  font-size: 13px;
+}
+.screen-lock-theme-menu .el-dropdown-menu__item[aria-current='true'] {
+  color: var(--screen-lock-accent);
+}
+.screen-lock-theme-menu .el-dropdown-menu__item .el-icon {
+  margin: 0 0 0 auto;
+}
+.screen-lock-content {
+  grid-row: 2;
+  width: min(520px, 100% - 32px);
+  margin-inline: auto;
+  padding-block: 24px;
+}
+.screen-lock-form-card.el-card {
   color: var(--screen-lock-text);
   background: var(--screen-lock-panel);
-  border: 1px solid var(--el-border-color-lighter);
-  border-radius: var(--screen-lock-radius);
-  box-shadow: none;
+  border: 0;
+  border-radius: 12px;
+  box-shadow: var(--el-box-shadow-lighter);
+  overflow-wrap: anywhere;
 }
 .screen-lock-form-card h1 {
   margin: 0;
   text-align: left;
-  font-size: 20px;
-  font-weight: 600;
+  font-size: 24px;
+  font-weight: 500;
   line-height: 1.4;
 }
 .screen-lock-description {
@@ -91,14 +142,26 @@
   flex-shrink: 0;
   color: var(--screen-lock-accent);
 }
-.screen-lock-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
 .screen-lock-header .screen-lock-description {
   margin: 8px 0 0;
   line-height: 20px;
+}
+.screen-lock-relogin-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.screen-lock-relogin-status :is(h1, p) {
+  text-align: center;
+}
+.screen-lock-relogin-status .screen-lock-relogin-icon {
+  width: 54px;
+  height: 54px;
+  margin-bottom: 6px;
+  border-radius: 50%;
+  color: var(--screen-lock-accent);
+  background: var(--el-color-primary-light-9);
 }
 .screen-lock-form {
   display: flex;
@@ -115,15 +178,14 @@
 }
 .screen-lock-label {
   margin: 0;
-  color: var(--screen-lock-muted);
   font-size: 13px;
-  font-weight: 400;
+  font-weight: 600;
   line-height: 20px;
 }
 .screen-lock-user-value {
-  margin: 4px 0 0;
+  margin: 6px 0 0;
   line-height: 20px;
-  font-weight: 500;
+  color: var(--el-text-color-regular);
 }
 .screen-lock-actions {
   display: flex;
@@ -133,21 +195,23 @@
 }
 .screen-lock-form-card .screen-lock-unlock-button {
   width: 100%;
-  height: 32px;
-  min-height: 32px;
+  height: var(--screen-lock-control-height);
+  min-height: var(--screen-lock-control-height);
   padding: 6px 12px;
   line-height: 18px;
   justify-content: center;
   border-color: transparent;
-  border-radius: 4px;
+  border-radius: var(--screen-lock-control-radius);
   background: var(--screen-lock-accent);
   color: var(--screen-lock-on-accent);
   font-size: 13px;
   font-weight: 500;
   transition: background-color 150ms;
 }
-.screen-lock-form-card .screen-lock-unlock-button:not(:disabled):hover {
-  background: var(--screen-lock-accent);
+.screen-lock-form-card .screen-lock-unlock-button:not(:disabled):is(:hover, :focus-visible) {
+  background-color: var(--screen-lock-accent-hover);
+  border-color: transparent;
+  color: var(--screen-lock-on-accent);
 }
 .screen-lock-form-card .screen-lock-unlock-button:disabled,
 .screen-lock-form-card .screen-lock-unlock-button:disabled:hover {
@@ -156,44 +220,54 @@
   color: var(--screen-lock-on-accent);
   opacity: 0.5;
 }
-.screen-lock-countdown {
-  text-align: left;
-}
-.screen-lock-countdown p {
-  color: var(--screen-lock-muted);
+.screen-lock-unset-message {
   margin: 0;
-  font-size: 13px;
+  color: var(--el-text-color-regular);
+  font-size: 14px;
+  line-height: 1.7;
 }
-@media (max-width: 600px) {
-  .screen-lock-surface {
-    padding: 88px 20px calc(88px + 100svh / 3);
+
+.screen-lock-footer {
+  grid-row: 3;
+  align-self: end;
+  width: min(520px, 100% - 32px);
+  margin-inline: auto;
+  padding-block: 8px;
+  color: var(--el-text-color-secondary);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.screen-lock-footer p {
+  margin: 0;
+}
+.screen-lock-footer a {
+  color: var(--screen-lock-accent);
+}
+.screen-lock-footer a:hover {
+  text-decoration: underline;
+}
+.screen-lock-footer img {
+  max-width: 100%;
+}
+@media (max-width: 540px), (max-height: 750px) {
+  .screen-lock-topbar {
+    gap: 10px;
+    padding: 10px 16px;
   }
   .screen-lock-brand {
-    top: 28px;
-    left: 24px;
-    font-size: 18px;
-    gap: 10px;
+    font-size: 16px;
   }
   .screen-lock-brand-mark {
-    width: 30px;
-    height: 30px;
-  }
-  .screen-lock-security-indicator {
-    top: 38px;
-    right: 24px;
+    width: 36px;
+    height: 36px;
   }
 }
 @media (max-width: 400px) {
   .screen-lock-security-indicator {
     display: none;
   }
-}
-
-.screen-lock-unset-message {
-  margin: 0;
-  color: var(--screen-lock-warning);
-  font-size: 13px;
-  line-height: 1.7;
 }
 
 .screen-lock-form-card .screen-lock-logout-button {

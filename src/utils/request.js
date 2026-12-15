@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { ref } from 'vue'
 import {
   isTemplateFollowingConflict,
   retryWithoutTemplateFollowing
@@ -26,6 +27,7 @@ const service = axios.create({
 let lockSignOutUntil = 0
 let webSessionScope
 let loggingOut = false
+export const loginRequired = ref(false)
 
 export function setWebSessionAuthState(state) {
   webSessionScope = state.session?.scope
@@ -77,7 +79,7 @@ service.interceptors.request.use(
   (config) => {
     // do something before request is sent
     // NProgress.start()
-    beforeRequestAddToken(config)
+    if (config.withCredentials !== false) beforeRequestAddToken(config)
     beforeRequestAddTimezone(config)
     beforeRequestSetLicenseErrorPolicy(config)
     return config
@@ -89,7 +91,7 @@ service.interceptors.request.use(
   }
 )
 
-function goToLogin() {
+export function goToLogin() {
   setTimeout(() => {
     window.location = LOGIN_PATH + '?next=' + window.location.pathname
   }, 200)
@@ -118,17 +120,7 @@ function ifUnauthorized({ response }) {
       goToLogin()
       return
     }
-    const title = i18n.tc('Info')
-    const msg = i18n.tc('LoginRequiredMsg')
-    MessageBox.alert(msg, title, {
-      confirmButtonText: i18n.t('ReLogin'),
-      showClose: false,
-      closeOnClickModal: false,
-      closeOnPressEscape: false,
-      type: 'warning'
-    }).then(() => {
-      goToLogin()
-    })
+    loginRequired.value = true
   }
 }
 

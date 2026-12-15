@@ -1306,7 +1306,7 @@
   "LoginMethodStatistics": "Thống kê phương pháp đăng nhập",
   "LoginNum": "Số lần đăng nhập",
   "LoginPasswordSetting": "Mật khẩu đăng nhập",
-  "LoginRequiredMsg": "Tài khoản đã thoát, vui lòng đăng nhập lại",
+  "LoginRequiredMsg": "Vui lòng đăng nhập lại để tiếp tục.",
   "LoginSSHKeySetting": "Khóa SSH để đăng nhập",
   "LoginSource": "Nguồn đăng nhập",
   "LoginSucceeded": "Đăng nhập thành công",
@@ -5430,5 +5430,7 @@
     "SelectMatches": "Chọn tất cả kết quả",
     "KeepOne": "Giữ lại ít nhất một cột hiển thị",
     "MoveToTop": "Đưa {name} lên đầu"
-  }
+  },
+  "FollowSystem": "Theo hệ thống",
+  "PageLoading": "Đang tải trang…"
 }

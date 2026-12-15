@@ -1,10 +1,12 @@
 import path from 'node:path'
+import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import autoprefixer from 'autoprefixer'
 import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import vueJsx from '@vitejs/plugin-vue-jsx'
 import { createObjectProperty, createSimpleExpression } from '@vue/compiler-core'
+import localeAliases from './src/i18n/localeAliases.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const assetsDir = 'assets'
@@ -19,6 +21,20 @@ const BUILD_TIME = new Date().toLocaleString('zh-CN', {
 
 function resolvePath(dir) {
   return path.resolve(__dirname, dir)
+}
+
+function pageLoadingLabels() {
+  const dir = resolvePath('src/i18n/langs')
+  const labels = {}
+  for (const file of readdirSync(dir)) {
+    if (!/^[a-z_]+\.json$/.test(file)) continue
+    const messages = JSON.parse(readFileSync(path.join(dir, file), 'utf8'))
+    labels[path.basename(file, '.json')] = messages.PageLoading
+  }
+  for (const [alias, locale] of Object.entries(localeAliases)) {
+    labels[alias] = labels[locale]
+  }
+  return JSON.stringify(labels).replaceAll('<', '\\u003c')
 }
 
 function normalizePublicPath(value) {
@@ -110,6 +126,12 @@ export default defineConfig(({ mode }) => {
       __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: JSON.stringify(false)
     },
     plugins: [
+      {
+        name: 'page-loading-labels',
+        transformIndexHtml(html) {
+          return html.replace('__PAGE_LOADING_LABELS__', pageLoadingLabels)
+        }
+      },
       vue({
         template: {
           compilerOptions: {
