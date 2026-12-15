@@ -135,21 +135,22 @@
                     </marker>
                   </defs>
                   <path
-                    v-for="(edge, i) in definition.edges"
-                    :key="i"
-                    :d="edgePath(edge)"
+                    v-for="route in routes"
+                    :key="route.key"
+                    :d="route.d"
                     fill="none"
                     stroke="currentColor"
                     marker-end="url(#wf-arrow)"
                   />
                   <text
-                    v-for="edge in definition.edges.filter((e) => e.condition !== null)"
-                    :key="`${edge.source}-${edge.condition}`"
-                    :x="branchLabel(edge).x"
-                    :y="branchLabel(edge).y"
+                    v-for="route in branchLabels"
+                    :key="`label-${route.key}`"
+                    :x="route.label.x"
+                    :y="route.label.y"
+                    :text-anchor="route.label.anchor"
                     class="branch-label"
                   >
-                    {{ $t(edge.condition ? 'WFTrueBranch' : 'WFFalseBranch') }}
+                    {{ $t(route.condition ? 'WFTrueBranch' : 'WFFalseBranch') }}
                   </text>
                 </svg>
                 <button
@@ -406,7 +407,7 @@ import { userJSONSelectMeta } from '@/views/users/const'
 import {
   newApproval,
   newDefinition,
-  layoutGraph,
+  buildDiagram,
   insertNode,
   removeNode,
   nodeLabels
@@ -534,21 +535,23 @@ export default {
         this.selected.config.timeout = (value ?? 0) * 60
       }
     },
+    diagram() {
+      return buildDiagram(this.definition)
+    },
     layout() {
-      const nodes = layoutGraph(this.definition)
-      const rows = new Map()
-      nodes.forEach((node) => rows.set(node.y, (rows.get(node.y) || 0) + 1))
-      const width = Math.max(480, ...[...rows.values()].map((count) => count * 250 + 80))
-      return nodes.map((node) => ({
-        ...node,
-        x: node.x - 50 + (width - (rows.get(node.y) * 250 - 50)) / 2
-      }))
+      return this.diagram.nodes
+    },
+    routes() {
+      return this.diagram.routes
+    },
+    branchLabels() {
+      return this.diagram.routes.filter((route) => route.label)
     },
     canvasWidth() {
-      return Math.max(480, ...this.layout.map((n) => n.x + 265))
+      return this.diagram.width
     },
     canvasHeight() {
-      return Math.max(500, ...this.layout.map((n) => n.y + 130))
+      return this.diagram.height
     },
     outgoing() {
       return this.definition.edges.filter((e) => e.source === this.selectedId)
@@ -671,22 +674,6 @@ export default {
     },
     selectNode(id) {
       this.selectedId = id
-    },
-    edgePath(edge) {
-      const a = this.layout.find((n) => n.id === edge.source)
-      const b = this.layout.find((n) => n.id === edge.target)
-      if (!a || !b) return ''
-      if (edge.condition === false || b.y - a.y > 140) {
-        const side = Math.max(a.x, b.x) + 230
-        const sx = a.x + (edge.condition === false ? 200 : 100)
-        const sy = a.y + (edge.condition === false ? 38 : 78)
-        return `M${sx},${sy} H${side - 10} Q${side},${sy} ${side},${sy + 10} V${b.y - 24} Q${side},${b.y - 12} ${side - 12},${b.y - 12} H${b.x + 112} Q${b.x + 100},${b.y - 12} ${b.x + 100},${b.y}`
-      }
-      return `M${a.x + 100},${a.y + 78} C${a.x + 100},${a.y + 102} ${b.x + 100},${b.y - 24} ${b.x + 100},${b.y}`
-    },
-    branchLabel(edge) {
-      const node = this.layout.find((n) => n.id === edge.source)
-      return { x: node.x + (edge.condition ? 110 : 212), y: node.y + (edge.condition ? 99 : 30) }
     },
     async loadVersions(append = false) {
       const data = await this.$axios.get(
