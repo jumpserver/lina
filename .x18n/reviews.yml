@@ -6816,6 +6816,16 @@ sources:
     fr: 3d19c54d9228c
     pt_br: 3d19c54d9228c
     vi: 3d19c54d9228c
+  LoginRequiredMsg:
+    es: 45d3ba15d6c47
+    fr: 45d3ba15d6c47
+    ja: 45d3ba15d6c47
+    ko: 45d3ba15d6c47
+    pt_br: 45d3ba15d6c47
+    ru: 45d3ba15d6c47
+    vi: 45d3ba15d6c47
+    zh: 45d3ba15d6c47
+    zh_hant: 45d3ba15d6c47
   Logout:
     ko: 1d3d877ef4243f
   LogsAudit:
@@ -8054,6 +8064,16 @@ sources:
   Package:
     pt_br: 523be252fb799
     vi: 523be252fb799
+  PageLoading:
+    es: b30bb6b7be485
+    fr: b30bb6b7be485
+    ja: b30bb6b7be485
+    ko: b30bb6b7be485
+    pt_br: b30bb6b7be485
+    ru: b30bb6b7be485
+    vi: b30bb6b7be485
+    zh: b30bb6b7be485
+    zh_hant: b30bb6b7be485
   PamChangeFailed:
     fr: e4e36c3a1318c
     pt_br: e4e36c3a1318c

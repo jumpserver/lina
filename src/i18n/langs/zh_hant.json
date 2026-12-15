@@ -1279,7 +1279,7 @@
   "LoginMethodStatistics": "登入方法統計",
   "LoginNum": "登入數",
   "LoginPasswordSetting": "登入密碼設定",
-  "LoginRequiredMsg": "帳號已退出，請重新登入",
+  "LoginRequiredMsg": "請重新登入後繼續操作。",
   "LoginSSHKeySetting": "登入 SSH 公鑰",
   "LoginSource": "登入來源",
   "LoginSucceeded": "登入成功",
@@ -5433,5 +5433,6 @@
     "KeepOne": "至少保留一欄",
     "MoveToTop": "將「{name}」移至最上方"
   },
-  "FollowSystem": "跟隨系統"
+  "FollowSystem": "跟隨系統",
+  "PageLoading": "頁面載入中…"
 }

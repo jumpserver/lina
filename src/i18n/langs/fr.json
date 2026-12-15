@@ -1317,7 +1317,7 @@
   "LoginMethodStatistics": "Statistiques de méthode de connexion",
   "LoginNum": "Total des journaux de connexion",
   "LoginPasswordSetting": "Mot de passe de connexion",
-  "LoginRequiredMsg": "Le compte a été déconnecté, veuillez vous reconnecter.",
+  "LoginRequiredMsg": "Veuillez vous reconnecter pour continuer.",
   "LoginSSHKeySetting": "Clé SSH de connexion",
   "LoginSource": "Source de connexion",
   "LoginSucceeded": "Connexion réussie",
@@ -5522,5 +5522,6 @@
     "KeepOne": "Gardez au moins une colonne visible",
     "MoveToTop": "Placer {name} en tête"
   },
-  "FollowSystem": "Suivre le système"
+  "FollowSystem": "Suivre le système",
+  "PageLoading": "Chargement de la page…"
 }

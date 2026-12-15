@@ -1415,7 +1415,7 @@
   "LoginMethodStatistics": "Login method statistics",
   "LoginNum": "Total login logs",
   "LoginPasswordSetting": "Login password",
-  "LoginRequiredMsg": "The account has logged out, please login again.",
+  "LoginRequiredMsg": "Please sign in again to continue.",
   "LoginSSHKeySetting": "Login SSH key",
   "LoginSource": "Login source",
   "LoginSucceeded": "Login successful",
@@ -5428,5 +5428,6 @@
     "SelectMatches": "Select all matches",
     "KeepOne": "Keep at least one column visible",
     "MoveToTop": "Move {name} to the top"
-  }
+  },
+  "PageLoading": "Loading page…"
 }

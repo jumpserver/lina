@@ -53,11 +53,9 @@ async function checkLogin({ to, from }) {
   }
 }
 
-async function getPublicSetting({ to, from }, isOpen) {
-  // 获取Public settings
-  const publicSettings = store.getters.publicSettings
-  if (!publicSettings || Object.keys(publicSettings).length === 0 || !isOpen) {
-    await store.dispatch('settings/getPublicSettings', isOpen)
+export async function loadOpenSettings() {
+  if (!store.getters.publicSettings?.INTERFACE) {
+    await store.dispatch('settings/getPublicSettings', true)
   }
 }
 
@@ -258,11 +256,10 @@ export async function startup({ to, from, next }) {
   try {
     await store.dispatch('app/init')
 
-    // set page title
-    // await getOpenPublicSetting({ to, from, next })
-    await getPublicSetting({ to, from }, true)
+    // Retry if the public settings were unavailable during the lock check.
+    await loadOpenSettings()
     await checkLogin({ to, from })
-    await getPublicSetting({ to, from }, false)
+    await store.dispatch('settings/getPublicSettings', false)
     const viewResult = await changeCurrentViewIfNeed({ to, from })
     if (viewResult && viewResult !== true) return viewResult
     const organizationResult = await changeCurrentOrgIfNeed({ to, from })

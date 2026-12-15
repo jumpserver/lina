@@ -73,6 +73,7 @@ import { logout } from '@/utils/request'
 import { lockWebSession } from '@/composables/useWebSessionLock'
 import { mapGetters } from 'vuex'
 import { getAssetUrl } from '@/utils/assets'
+import { getThemeOptions } from '@/utils/theme/mode'
 import HeaderDropdown from './HeaderDropdown.vue'
 import AccountSubmenu from './AccountSubmenu.vue'
 import { getI18nLocale, getLangCode } from '@/i18n/utils'
@@ -100,11 +101,7 @@ export default {
       return [getLangCode(true), getI18nLocale()].find((code) => codes.includes(code)) || 'en'
     },
     themeOptions() {
-      return [
-        { value: 'light', label: this.$t('ColorModeLight'), icon: 'nav-sun' },
-        { value: 'dark', label: this.$t('ColorModeDark'), icon: 'nav-moon' },
-        { value: 'auto', label: this.$t('FollowSystem'), icon: 'nav-monitor' }
-      ]
+      return getThemeOptions(this.$t)
     }
   },
   methods: {
