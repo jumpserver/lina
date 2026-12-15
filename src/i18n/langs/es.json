@@ -5428,5 +5428,6 @@
     "SelectMatches": "Seleccionar coincidencias",
     "KeepOne": "Mantén visible al menos una columna",
     "MoveToTop": "Mover {name} al principio"
-  }
+  },
+  "FollowSystem": "Seguir el sistema"
 }

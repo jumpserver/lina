@@ -5432,5 +5432,6 @@
     "SelectMatches": "全選相符項目",
     "KeepOne": "至少保留一欄",
     "MoveToTop": "將「{name}」移至最上方"
-  }
+  },
+  "FollowSystem": "跟隨系統"
 }

@@ -5430,5 +5430,6 @@
     "SelectMatches": "검색 결과 전체 선택",
     "KeepOne": "하나 이상의 열을 표시해야 합니다",
     "MoveToTop": "‘{name}’ 열을 맨 위로 이동"
-  }
+  },
+  "FollowSystem": "시스템 설정 따르기"
 }

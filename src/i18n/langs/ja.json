@@ -5434,5 +5434,6 @@
     "SelectMatches": "一致する列をすべて選択",
     "KeepOne": "少なくとも 1 列を表示してください",
     "MoveToTop": "「{name}」を先頭に移動"
-  }
+  },
+  "FollowSystem": "システム設定に従う"
 }
