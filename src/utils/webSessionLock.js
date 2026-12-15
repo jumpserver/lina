@@ -188,6 +188,8 @@ export function createWebSessionLock({
     state.loggingOut = false
     lifecycle++
     state.locked = true
+    // A new tab may have entered logout confirmation during its first status check.
+    state.ready = true
     state.error = error
     publish()
   }
@@ -210,8 +212,6 @@ export function createWebSessionLock({
     state.pending = false
     state.error = null
     publish()
-    // The initiating tab follows Core's logout / SSO redirects itself.
-    if (!confirm) return true
     // Keep the old page shielded until Core confirms logout; a login redirect before
     // the Cookie is cleared can otherwise log another tab straight back in.
     const deadline = Math.max(now() + 1000, marker.startedAt + LOGOUT_WAIT_MS)
@@ -220,6 +220,9 @@ export function createWebSessionLock({
         Object.assign(new Error('Logout confirmation timed out'), { name: 'TimeoutError' })
       )
     }, deadline - now())
+    // The initiating tab follows Core's logout / SSO redirects. Keep the timeout
+    // in case navigation stalls, without polling or redirecting from this tab.
+    if (!confirm) return true
     const generation = lifecycle
     const check = async () => {
       if (generation !== lifecycle || stopped || pageHidden || !state.loggingOut) return

@@ -2,13 +2,22 @@ import { getCategoryTypes as apiGetCategoryTypes } from '@/api/asset'
 import request from '@/utils/request'
 import { scopedLocalStorage as localStorage } from '@/utils/storage'
 
+function getRecentPlatforms() {
+  try {
+    const ids = JSON.parse(localStorage.getItem('recentPlatforms'))
+    return Array.isArray(ids) ? ids : []
+  } catch {
+    return []
+  }
+}
+
 const state = {
   assetCategories: [],
   assetCategoriesDropdown: [],
   assetCategoriesCascader: [],
   platforms: [],
   platformGetting: false,
-  recentPlatformIds: JSON.parse(localStorage.getItem('recentPlatforms')) || []
+  recentPlatformIds: getRecentPlatforms()
 }
 
 let categoryRequest = null

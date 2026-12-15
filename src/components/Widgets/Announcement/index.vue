@@ -54,6 +54,7 @@
 
 <script>
 import { mapGetters } from 'vuex'
+import { preferenceStorage as localStorage } from '@/utils/storage'
 import { Close } from '@element-plus/icons-vue'
 import AnnouncementContent from './AnnouncementContent.vue'
 import AnnouncementTitle from './AnnouncementTitle.vue'
@@ -73,7 +74,7 @@ export default {
   computed: {
     ...mapGetters(['publicSettings']),
     announcement() {
-      const ann = this.publicSettings.ANNOUNCEMENT
+      const ann = this.publicSettings.ANNOUNCEMENT || {}
       return {
         id: ann['ID'],
         subject: ann['SUBJECT'],

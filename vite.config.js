@@ -29,7 +29,11 @@ function pageLoadingLabels() {
   for (const file of readdirSync(dir)) {
     if (!/^[a-z_]+\.json$/.test(file)) continue
     const messages = JSON.parse(readFileSync(path.join(dir, file), 'utf8'))
-    labels[path.basename(file, '.json')] = messages.PageLoading
+    labels[path.basename(file, '.json')] = {
+      loading: messages.PageLoading,
+      failed: messages.LoadFailed,
+      retry: messages.Retry
+    }
   }
   for (const [alias, locale] of Object.entries(localeAliases)) {
     labels[alias] = labels[locale]

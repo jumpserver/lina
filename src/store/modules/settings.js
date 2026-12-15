@@ -98,7 +98,13 @@ const actions = {
             resolve(response)
             return
           }
-          const data = response || {}
+          if (!response || typeof response !== 'object' || !Object.keys(response).length) {
+            throw new Error('Empty settings response')
+          }
+          const data = { ...response }
+          if (!isOpen && !data.INTERFACE) {
+            data.INTERFACE = state.publicSettings?.INTERFACE || {}
+          }
           if (!state.publicSettings?.INTERFACE) {
             const faviconURL = data['INTERFACE']?.favicon
             let link = document.querySelector("link[rel*='icon']")

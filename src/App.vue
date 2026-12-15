@@ -6,7 +6,18 @@
       :inert="sessionBlocked || undefined"
       class="app-session-content"
     >
-      <router-view :key="isRouterAlive" />
+      <el-result
+        v-if="initialLoadFailed && !$route.matched.length"
+        icon="error"
+        :title="$t('LoadFailed')"
+        :sub-title="$t('PageLoadErrorMsg')"
+        class="startup-failure"
+      >
+        <template #extra>
+          <el-button type="primary" size="default" @click="reloadPage">{{ $t('Retry') }}</el-button>
+        </template>
+      </el-result>
+      <router-view v-else :key="isRouterAlive" />
     </div>
     <WebScreenLock />
   </div>
@@ -25,7 +36,8 @@ export default {
   data() {
     return {
       watermark: null,
-      sessionContentReady: false
+      sessionContentReady: false,
+      initialLoadFailed: false
     }
   },
   computed: {
@@ -61,7 +73,12 @@ export default {
     })
   },
   mounted() {
-    this.$router.isReady().then(this.finishInitialLoading, this.finishInitialLoading)
+    this.$router
+      .isReady()
+      .catch(() => {
+        this.initialLoadFailed = true
+      })
+      .then(this.finishInitialLoading)
   },
   watch: {
     'screenLockState.ready': {
@@ -95,6 +112,9 @@ export default {
     }
   },
   methods: {
+    reloadPage() {
+      window.location.reload()
+    },
     async finishInitialLoading() {
       await this.$nextTick()
       document.getElementById('loading')?.remove()
@@ -122,5 +142,11 @@ export default {
 <style scoped>
 .app-session-content {
   height: 100%;
+}
+.startup-failure {
+  min-height: 100%;
+}
+.startup-failure :deep(.el-result__icon svg) {
+  fill: var(--el-color-danger);
 }
 </style>
