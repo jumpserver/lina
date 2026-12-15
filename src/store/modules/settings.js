@@ -54,8 +54,8 @@ const mutations = {
       state.hasValidLicense = settings['XPACK_LICENSE_IS_VALID']
     }
   },
-  SET_SECURITY_WATERMARK_ENABLED: (state, value) => {
-    state.publicSettings['SECURITY_WATERMARK_ENABLED'] = value
+  SET_WATERMARK_SETTINGS: (state, settings) => {
+    Object.assign(state.publicSettings, settings)
   },
   SET_AUTH_METHODS: (state, methods) => {
     state.authMethods = methods

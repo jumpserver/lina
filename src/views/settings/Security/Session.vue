@@ -122,6 +122,7 @@ export default {
         SECURITY_WATERMARK_ROTATE: numberField('Rotation', undefined, undefined, '°'),
         SECURITY_WATERMARK_COLOR: {
           component: SettingsColorPicker,
+          autoSaveTrigger: 'change',
           el: {
             predefine: [
               'rgba(128, 128, 128, 0.25)',
@@ -137,12 +138,14 @@ export default {
         }
       },
       afterSave: (response, changes) => {
-        const field = 'SECURITY_WATERMARK_ENABLED'
-        if (Object.hasOwn(changes, field)) {
-          this.$store.commit(
-            'settings/SET_SECURITY_WATERMARK_ENABLED',
-            response?.[field] ?? changes[field]
-          )
+        const watermark = {}
+        for (const field of Object.keys(changes)) {
+          if (field.startsWith('SECURITY_WATERMARK_')) {
+            watermark[field] = response?.[field] ?? changes[field]
+          }
+        }
+        if (Object.keys(watermark).length) {
+          this.$store.commit('settings/SET_WATERMARK_SETTINGS', watermark)
         }
       }
     }
