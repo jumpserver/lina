@@ -109,7 +109,9 @@ export default {
         hasRightMenu: true
       },
       currentNode: '',
-      currentNodeId: ''
+      currentNodeId: '',
+      dropConfirming: false,
+      isUnmounted: false
     }
   },
   computed: {
@@ -144,6 +146,7 @@ export default {
     }
   },
   beforeUnmount() {
+    this.isUnmounted = true
     $('body').unbind('mousedown')
   },
   methods: {
@@ -345,35 +348,165 @@ export default {
         this.showRMenu('node', event.clientX, event.clientY)
       }
     },
-    beforeDrop: function (treeId, treeNodes, targetNode, moveType) {
-      const treeNodesNames = []
-      $.each(treeNodes, function (index, value) {
-        treeNodesNames.push(value.name)
-      })
-      if (!targetNode) {
+    isDescendantNode(ancestorNode, candidateNode) {
+      let current = candidateNode?.getParentNode?.()
+      while (current) {
+        if (
+          current === ancestorNode ||
+          (Boolean(current.tId) && current.tId === ancestorNode?.tId)
+        ) {
+          return true
+        }
+        current = current.getParentNode?.()
+      }
+      return false
+    },
+    canDropNodes(treeNodes, targetNode) {
+      if (!targetNode || !Array.isArray(treeNodes) || treeNodes.length === 0) {
         return false
       }
-      // TODO 修改默认确认框
-      const msg = this.$t('DropConfirmMsg', { src: treeNodesNames.join(','), dst: targetNode.name })
-      return confirm(msg)
+      if (
+        treeNodes.some(
+          (node) =>
+            node === targetNode ||
+            (Boolean(node?.tId) && node.tId === targetNode.tId) ||
+            this.isDescendantNode(node, targetNode)
+        )
+      ) {
+        return false
+      }
+      const hasCustomOnDrop = typeof this.setting?.callback?.onDrop === 'function'
+      if (hasCustomOnDrop) {
+        return true
+      }
+      const isDroppableNode = (node) =>
+        Boolean(node?.meta?.data?.id) && (!node?.meta?.type || node.meta.type === 'node')
+      const hasValidNodes =
+        Boolean(this.treeSetting?.nodeUrl) &&
+        isDroppableNode(targetNode) &&
+        treeNodes.every(isDroppableNode)
+      if (!hasValidNodes) {
+        return false
+      }
+      return !treeNodes.every(
+        (node) => Boolean(node?.parentTId) && node.parentTId === targetNode.tId
+      )
+    },
+    beforeDrop: function (treeId, treeNodes, targetNode, moveType, isCopy) {
+      if (!this.dropConfirming && this.canDropNodes(treeNodes, targetNode)) {
+        void this.confirmDrop(treeId, treeNodes, targetNode, moveType, isCopy)
+      }
+      return false
+    },
+    async confirmDrop(treeId, treeNodes, targetNode, moveType, isCopy) {
+      const treeNodesNames = treeNodes.map((node) => node.name)
+      const msg = this.$t('DropConfirmMsg', {
+        src: treeNodesNames.join(','),
+        dst: targetNode.name
+      })
+      this.dropConfirming = true
+      try {
+        try {
+          await this.$confirm(msg, this.$t('NodeMoveConfirmTitle'), {
+            type: 'info',
+            confirmButtonText: this.$t('Confirm'),
+            cancelButtonText: this.$t('Cancel')
+          })
+        } catch {
+          return
+        }
+        if (this.isUnmounted) {
+          return
+        }
+        const customOnDrop =
+          typeof this.setting?.callback?.onDrop === 'function' ? this.setting.callback.onDrop : null
+        if (customOnDrop) {
+          const resultNodes = this.moveDroppedNodes(
+            this.$refs.dataztree?.zTree,
+            treeNodes,
+            targetNode,
+            moveType || 'inner',
+            { allowReAsync: false, isCopy: Boolean(isCopy) }
+          )
+          customOnDrop(null, treeId, resultNodes, targetNode, moveType, isCopy)
+          return
+        }
+        const moved = await this.onDrop(null, treeId, treeNodes, targetNode, moveType)
+        if (!moved || this.isUnmounted) {
+          return
+        }
+        this.moveDroppedNodes(this.$refs.dataztree?.zTree, treeNodes, targetNode, 'inner', {
+          allowReAsync: true
+        })
+      } finally {
+        this.dropConfirming = false
+      }
+    },
+    moveDroppedNodes(
+      zTree,
+      treeNodes,
+      targetNode,
+      moveType = 'inner',
+      { allowReAsync = true, isCopy = false } = {}
+    ) {
+      if (!zTree) {
+        return treeNodes
+      }
+      const shouldReAsyncTarget =
+        allowReAsync &&
+        !isCopy &&
+        moveType === 'inner' &&
+        Boolean(zTree.setting?.async?.enable) &&
+        Boolean(targetNode?.isParent) &&
+        !targetNode.zAsync &&
+        !(Array.isArray(targetNode.children) && targetNode.children.length > 0) &&
+        typeof zTree.removeNode === 'function' &&
+        typeof zTree.reAsyncChildNodes === 'function'
+      if (shouldReAsyncTarget) {
+        treeNodes.forEach((node) => zTree.removeNode(node))
+        zTree.reAsyncChildNodes(targetNode, 'refresh', false)
+        return treeNodes
+      }
+      const orderedNodes = moveType === 'next' ? [...treeNodes].reverse() : treeNodes
+      let resultNodes = treeNodes
+      if (isCopy) {
+        if (typeof zTree.copyNode !== 'function') {
+          return treeNodes
+        }
+        const copied = orderedNodes.map((node) => zTree.copyNode(targetNode, node, moveType, false))
+        resultNodes = (moveType === 'next' ? copied.reverse() : copied).filter(Boolean)
+      } else {
+        if (typeof zTree.moveNode !== 'function') {
+          return treeNodes
+        }
+        orderedNodes.forEach((node) => {
+          zTree.moveNode(targetNode, node, moveType, false)
+        })
+      }
+      resultNodes.forEach((node, index) => {
+        zTree.selectNode?.(node, index > 0)
+      })
+      return resultNodes
     },
     onDrop: function (event, treeId, treeNodes, targetNode, moveType) {
-      const treeNodesIds = []
-      $.each(treeNodes, function (index, value) {
-        treeNodesIds.push(value.meta.data.id)
-      })
-      const theUrl = `${this.treeSetting.nodeUrl}${targetNode.meta.data.id}/children/add/`
-      this.$axios
+      const treeNodesIds = treeNodes.map((node) => node?.meta?.data?.id).filter(Boolean)
+      const targetNodeId = targetNode?.meta?.data?.id
+      if (!this.treeSetting?.nodeUrl || !targetNodeId || treeNodesIds.length === 0) {
+        return Promise.resolve(false)
+      }
+      const theUrl = `${this.treeSetting.nodeUrl}${targetNodeId}/children/add/`
+      return this.$axios
         .put(theUrl, {
           nodes: treeNodesIds
         })
-        .then((res) => {
+        .then(() => {
           this.$message.success(this.$tc('UpdateSuccessMsg'))
+          return true
         })
         .catch((error) => {
           this.$message.error(`${this.$tc('UpdateErrorMsg')} ${getErrorResponseMsg(error)}`)
+          return false
         })
-        .finally()
     },
     createTreeNode: function () {
       this.hideRMenu()
