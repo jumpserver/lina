@@ -1,5 +1,5 @@
 const MAX_CONTENT_WIDTH = 360
-const MAX_SAMPLE_ROWS = 50
+const MAX_SAMPLE_ROWS = 15
 
 // Match the resize handle used by Element Plus and keep it out of column reordering.
 export function isColumnResizeEdge(event, header) {
@@ -129,10 +129,9 @@ export function getRenderedColumnWidths(root, columns) {
   const adaptiveColumns = new Map(
     columns.filter((col) => col.fitWidth !== false).map((col) => [col.prop, col])
   )
-  const rows = Array.from(table.querySelectorAll('.el-table__body > tbody > tr')).slice(
-    0,
-    MAX_SAMPLE_ROWS
-  )
+  // Always measure the same leading rows, regardless of page size or scroll position.
+  const body = table.querySelector('.el-table__body > tbody')
+  const rows = Array.prototype.slice.call(body?.rows || [], 0, MAX_SAMPLE_ROWS)
   const widths = {}
   const range = document.createRange()
   for (const header of table.querySelectorAll(

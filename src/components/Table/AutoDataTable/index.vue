@@ -87,6 +87,7 @@ export default {
         totalColumnsList: [],
         minCols: [],
         currentCols: [],
+        defaultCols: [],
         order: []
       },
       isDeactivated: false,
@@ -603,21 +604,17 @@ export default {
         (name) => !isDefaultHiddenColumn(name) && totalColumnsNames.includes(name)
       )
 
-      const configShowColumnsNames = this.tableColumnsStorage?.get()
-      let showColumnsNames = this.normalizeColumnNames(configShowColumnsNames, defaultColumnsNames)
-      if (showColumnsNames.length === 0) {
-        showColumnsNames = [...totalColumnsNames]
+      // Compare the same effective defaults that restoring the list will apply.
+      const resolveColumns = (value) => {
+        const names = this.normalizeColumnNames(value, defaultColumnsNames)
+        const visible = names.length ? names : totalColumnsNames
+        return this.normalizeColumnNames(_.union(visible, minColumnsNames))
       }
-      // 校对显示的列，是不是包含最小列
-      minColumnsNames.forEach((v, i) => {
-        if (showColumnsNames.indexOf(v) === -1) {
-          showColumnsNames.push(v)
-        }
-      })
 
+      const configShowColumnsNames = this.tableColumnsStorage?.get()
       this.cleanedColumnsShow = {
-        default: defaultColumnsNames,
-        show: showColumnsNames,
+        default: resolveColumns(defaultColumnsNames),
+        show: resolveColumns(configShowColumnsNames),
         min: minColumnsNames,
         configShow: configShowColumnsNames
       }
@@ -725,6 +722,7 @@ export default {
       this.popoverColumns = {
         totalColumnsList: this.normalizeColumnNames(this.totalColumns),
         currentCols: this.normalizeColumnNames(this.cleanedColumnsShow.show),
+        defaultCols: this.cleanedColumnsShow.default,
         minCols: this.cleanedColumnsShow.min,
         order: Array.isArray(order) ? order : []
       }

@@ -153,6 +153,7 @@
           {{ keyword ? $t('ColumnPreferences.SelectMatches') : $t('SelectAll') }}
         </el-checkbox>
         <button
+          v-if="canRestore"
           class="column-settings__reset"
           type="button"
           :title="$t('RestoreDefault')"
@@ -220,12 +221,27 @@ const popperOptions = {
 }
 
 const checked = computed(() => new Set(props.preferences.currentCols))
-const columns = computed(() => {
+const orderedColumns = computed(() => {
   const { totalColumnsList, currentCols, order } = props.preferences
-  const fields = props.orderLocked
+  return props.orderLocked
     ? totalColumnsList
     : getPreferenceColumns(totalColumnsList, currentCols, order)
-  return fields.map(({ prop, label, type, fixed, draggable }) => {
+})
+const canRestore = computed(() => {
+  const { totalColumnsList, defaultCols } = props.preferences
+  const defaults = new Set(defaultCols)
+  if (orderedColumns.value.some(({ prop }) => checked.value.has(prop) !== defaults.has(prop))) {
+    return true
+  }
+  if (props.orderLocked) return false
+
+  // Saving moves actions past hidden slots. Compare the other fields before pinning or filtering.
+  const fields = (columns) => columns.filter((col) => col.prop !== 'actions')
+  const expected = fields(getPreferenceColumns(totalColumnsList, defaultCols))
+  return fields(orderedColumns.value).some((col, index) => col.prop !== expected[index].prop)
+})
+const columns = computed(() =>
+  orderedColumns.value.map(({ prop, label, type, fixed, draggable }) => {
     const pinned = props.pinnedColumns.includes(prop)
     const matched =
       !keyword.value ||
@@ -241,7 +257,7 @@ const columns = computed(() => {
       draggable: !!label && !props.orderLocked && draggable !== false
     }
   })
-})
+)
 // Dragging keeps non-matches in place. Moving to the top uses the full column order.
 const dragColumns = computed(() =>
   keyword.value
@@ -323,6 +339,7 @@ function toggle(items, value) {
 function restoreDefault() {
   query.value = ''
   list.value.scrollTop = 0
+  panel.value.focus({ preventScroll: true })
   emit('columnsUpdate', { columns: null })
 }
 
