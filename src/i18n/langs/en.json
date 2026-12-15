@@ -4905,7 +4905,9 @@
     "PublicKeyDetails": "If you use AD or LDAP, consider disabling public key authentication. Users removed from the directory may still be able to sign in with their SSH keys",
     "Sort": "Sort assets by",
     "PageSize": "Assets per page",
-    "PageSizeHelp": "Select \"Automatic\" to fit the asset list to the height of the terminal window"
+    "PageSizeHelp": "Select \"Automatic\" to fit the asset list to the height of the terminal window",
+    "OfflineReminderInterval": "Offline reminder interval",
+    "OfflineReminderHelp": "Notify when a component is first detected offline. If it stays offline, send another reminder at the first 5-minute check after the interval has elapsed."
   },
   "WebTerminalSettings": {
     "General": "General",

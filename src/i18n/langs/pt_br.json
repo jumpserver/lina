@@ -4873,7 +4873,9 @@
     "PublicKeyDetails": "Se você usa AD ou LDAP, considere desativar a autenticação por chave pública. Usuários removidos do diretório ainda podem conseguir entrar com suas chaves SSH",
     "Sort": "Ordenar ativos por",
     "PageSize": "Ativos por página",
-    "PageSizeHelp": "Selecione “Automático” para ajustar a quantidade de ativos por página à altura da janela do terminal"
+    "PageSizeHelp": "Selecione “Automático” para ajustar a quantidade de ativos por página à altura da janela do terminal",
+    "OfflineReminderInterval": "Intervalo de avisos de desconexão",
+    "OfflineReminderHelp": "O primeiro aviso é enviado assim que um componente é detectado offline. A verificação ocorre a cada 5 minutos. Após o intervalo, um novo aviso é enviado se o componente continuar offline."
   },
   "WebTerminalSettings": {
     "General": "Geral",

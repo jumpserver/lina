@@ -4965,7 +4965,9 @@
     "PublicKeyDetails": "Si vous utilisez AD ou LDAP, il est conseillé de désactiver l’authentification par clé publique. Les utilisateurs supprimés de l’annuaire pourraient encore se connecter avec leurs clés SSH",
     "Sort": "Trier les actifs par",
     "PageSize": "Actifs par page",
-    "PageSizeHelp": "Sélectionnez « Automatique » pour adapter le nombre d’actifs par page à la hauteur de la fenêtre du terminal"
+    "PageSizeHelp": "Sélectionnez « Automatique » pour adapter le nombre d’actifs par page à la hauteur de la fenêtre du terminal",
+    "OfflineReminderInterval": "Intervalle de rappel hors ligne",
+    "OfflineReminderHelp": "Une notification est envoyée dès qu’un composant est détecté hors ligne. Le contrôle a lieu toutes les 5 minutes. Si le composant est toujours hors ligne à la fin de l’intervalle, un rappel est envoyé au contrôle suivant."
   },
   "WebTerminalSettings": {
     "General": "Général",

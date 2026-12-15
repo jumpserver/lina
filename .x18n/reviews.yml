@@ -12025,6 +12025,26 @@ sources:
     vi: cfdda63cbb6f6
     zh: cfdda63cbb6f6
     zh_hant: cfdda63cbb6f6
+  TerminalSettings.OfflineReminderHelp:
+    es: 1b81517df6edda
+    fr: 1b81517df6edda
+    ja: 1b81517df6edda
+    ko: 1b81517df6edda
+    pt_br: 1b81517df6edda
+    ru: 1b81517df6edda
+    vi: 1b81517df6edda
+    zh: 1b81517df6edda
+    zh_hant: 1b81517df6edda
+  TerminalSettings.OfflineReminderInterval:
+    es: 1ac465fc08445b
+    fr: 1ac465fc08445b
+    ja: 1ac465fc08445b
+    ko: 1ac465fc08445b
+    pt_br: 1ac465fc08445b
+    ru: 1ac465fc08445b
+    vi: 1ac465fc08445b
+    zh: 1ac465fc08445b
+    zh_hant: 1ac465fc08445b
   TerminalSettings.PageSize:
     es: c9c90287716d2
     fr: c9c90287716d2

@@ -4874,7 +4874,9 @@
     "PublicKeyDetails": "Nếu dùng AD hoặc LDAP, bạn nên tắt xác thực bằng khóa công khai. Nếu không, người dùng đã bị xóa khỏi thư mục vẫn có thể đăng nhập bằng khóa SSH",
     "Sort": "Sắp xếp tài sản theo",
     "PageSize": "Số tài sản mỗi trang",
-    "PageSizeHelp": "Chọn “Tự động” để điều chỉnh số tài sản hiển thị trên mỗi trang theo chiều cao cửa sổ terminal"
+    "PageSizeHelp": "Chọn “Tự động” để điều chỉnh số tài sản hiển thị trên mỗi trang theo chiều cao cửa sổ terminal",
+    "OfflineReminderInterval": "Khoảng cách giữa các lần nhắc ngoại tuyến",
+    "OfflineReminderHelp": "Thông báo ngay khi phát hiện thành phần ngoại tuyến. Hệ thống kiểm tra 5 phút một lần và nhắc lại nếu thành phần vẫn ngoại tuyến sau khoảng thời gian đã đặt."
   },
   "WebTerminalSettings": {
     "General": "Cài đặt chung",
