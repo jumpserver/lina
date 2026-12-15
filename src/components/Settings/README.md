@@ -406,7 +406,7 @@ export default {
 - `SettingsVariableInput` 使用多行 `SettingsInput`，接受 value、disabled、label、variables（name／label／default）、已翻译 description 及 autosize（默认 2～5 行），发出 input。“查看变量／收起变量”复用 `color-link` 链接蓝色，保留 1px 细下划线；变量单元格复制链接原样保留。入口放在内容输入框下方右侧，与输入框右边缘对齐，不覆盖输入区内文字；解释性 description 由所属弹窗的标题帮助展示。入口控制下方的只读 `SettingsList`，不再打开嵌套弹窗。列顺序为名称、示例值、变量；变量列直接显示完整的 `${变量名}` 占位符，显示值、复制结果和 aria-label 一致，共用 `formatVariable(name)`，不修改变量原始 name。变量单元格整块区域（包括空白处）均可点击复制该占位符；保留原生按钮的键盘操作，避免重复触发。列表保留左右细边框，窄屏按相同顺序堆叠；通过 `maxVisibleRows: 4` 最多显示四条数据，超出后仅列表内部滚动。编辑弹窗最大高度 560px，且不超出可用视口，底部按钮固定。每次重新打开编辑器默认收起，展开、收起与复制不改变草稿。
 - `SettingsColorPicker` 以 value/change 接入，支持 predefine 及透明度；颜色确认后交给所在表单策略处理，普通卡片自动保存，FormCard 保留待该卡片提交。实例独立浮层 class 注册所属关系，失活关闭、卸载解除注册；指针和键盘焦点沿用 inputModality，仅影响本组件。
 - 多行文本框沿用 SettingsInput 的圆角及单层 1px 错误边框。水印变量内容和示例由页面提供，共享组件不包含水印配置名或 API。
-- 水印开关的 Vuex 更新放在 afterSave 中，仅确认该开关保存成功后执行；保存其他字段不会将缺省响应当作关闭水印。
+- 水印配置在 `afterSave` 中只同步本次保存成功的水印字段到 Vuex，优先使用响应值。控制台水印随开关、控制台内容和样式更新，单独保存资产会话内容不重绘控制台水印。
 
 - `SettingsList.maxVisibleRows` 为可选的非负整数，默认 0 不限制行数。启用后按表头和前 N 条记录的实际高度计算滚动区上限，兼容多行内容、语言切换与窄屏堆叠，同时遵守原有视口高度上限；不分页、不隐藏数据。已有名单和弱密码列表默认行为不变。
 

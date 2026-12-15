@@ -13,6 +13,7 @@
 </template>
 
 <script>
+import { markRaw } from 'vue'
 import { mapState, mapGetters } from 'vuex'
 import { Watermark } from 'watermark-js-plus'
 import WebScreenLock from '@/components/ScreenLock/index.vue'
@@ -29,6 +30,21 @@ export default {
   },
   computed: {
     screenLockState: () => webSessionLockState,
+    watermarkOptions() {
+      const settings = this.publicSettings
+      if (!this.currentUser?.username || !settings?.SECURITY_WATERMARK_ENABLED) return null
+      return {
+        content: this.getWaterMarkContent(),
+        width: settings.SECURITY_WATERMARK_WIDTH,
+        height: settings.SECURITY_WATERMARK_HEIGHT,
+        rotate: settings.SECURITY_WATERMARK_ROTATE,
+        fontWeight: 'normal',
+        fontSize: settings.SECURITY_WATERMARK_FONT_SIZE + 'px',
+        fontColor: settings.SECURITY_WATERMARK_COLOR,
+        contentType: 'multi-line-text',
+        lineHeight: settings.SECURITY_WATERMARK_FONT_SIZE
+      }
+    },
     sessionBlocked() {
       return !this.screenLockState.ready || this.screenLockState.locked
     },
@@ -59,21 +75,18 @@ export default {
         }
       }
     },
-    currentUser: {
-      handler(newVal) {
-        this.createWatermark()
-      }
-    },
-    'publicSettings.SECURITY_WATERMARK_ENABLED': {
-      handler(newVal) {
-        if (!newVal) {
-          return setTimeout(() => {
-            this.watermark?.destroy()
-            this.watermark = null
-          })
+    watermarkOptions: {
+      immediate: true,
+      handler(options) {
+        if (!options) {
+          this.watermark?.destroy()
+          this.watermark = null
+        } else if (this.watermark) {
+          this.watermark.changeOptions(options)
+        } else {
+          this.watermark = markRaw(new Watermark(options))
+          this.watermark.create()
         }
-
-        this.createWatermark()
       }
     }
   },
@@ -97,23 +110,6 @@ export default {
         const key = variableName.trim()
         return fields[key] !== undefined ? fields[key] : 'N/A'
       })
-    },
-
-    createWatermark() {
-      if (this.currentUser?.username && this.publicSettings?.SECURITY_WATERMARK_ENABLED) {
-        this.watermark = new Watermark({
-          content: this.getWaterMarkContent(),
-          width: this.publicSettings?.SECURITY_WATERMARK_WIDTH,
-          height: this.publicSettings?.SECURITY_WATERMARK_HEIGHT,
-          rotate: this.publicSettings?.SECURITY_WATERMARK_ROTATE,
-          fontWeight: 'normal',
-          fontSize: this.publicSettings?.SECURITY_WATERMARK_FONT_SIZE + 'px',
-          fontColor: this.publicSettings?.SECURITY_WATERMARK_COLOR,
-          contentType: 'multi-line-text',
-          lineHeight: this.publicSettings?.SECURITY_WATERMARK_FONT_SIZE
-        })
-        this.watermark.create()
-      }
     }
   }
 }
