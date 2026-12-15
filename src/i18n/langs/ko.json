@@ -1306,7 +1306,7 @@
   "LoginMethodStatistics": "로그인 방법 통계",
   "LoginNum": "로그인 수",
   "LoginPasswordSetting": "로그인 비밀번호",
-  "LoginRequiredMsg": "계정이 로그아웃되었습니다. 다시 로그인해주세요",
+  "LoginRequiredMsg": "계속하려면 다시 로그인하세요.",
   "LoginSSHKeySetting": "SSH 공개 키 로그인",
   "LoginSource": "로그인 출처",
   "LoginSucceeded": "로그인 성공",
@@ -5431,5 +5431,7 @@
     "KeepOne": "하나 이상의 열을 표시해야 합니다",
     "MoveToTop": "‘{name}’ 열을 맨 위로 이동"
   },
+  "FollowSystem": "시스템 설정 따르기",
+  "PageLoading": "페이지를 불러오는 중…",
   "JumpWAFConsole": "JumpWAF 콘솔"
 }

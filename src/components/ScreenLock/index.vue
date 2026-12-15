@@ -2,26 +2,85 @@
   <dialog
     ref="dialog"
     class="web-session-lock-shield"
-    :aria-label="$t(state.loggingOut ? 'Logout' : 'ScreenLock.Title')"
+    :aria-label="
+      $t(
+        state.loggingOut
+          ? 'Logout'
+          : state.loginRequired
+            ? 'ScreenLock.SignedOut'
+            : 'ScreenLock.Title'
+      )
+    "
     @cancel.prevent
   >
     <div v-show="!state.loggingOut" class="screen-lock-surface">
-      <div class="screen-lock-brand">
-        <img
-          v-if="customLogo && !logoFailed"
-          :src="customLogo"
-          alt="JumpServer"
-          class="screen-lock-brand-mark"
-          @error="logoFailed = true"
-        />
-        <LogoSymbol v-else class="screen-lock-brand-mark" />
-        <span>JumpServer</span>
-      </div>
-      <div v-if="!unconfirmed && !state.error" class="screen-lock-security-indicator">
-        {{ $t('ScreenLock.SecureLabel') }}
-      </div>
+      <header class="screen-lock-topbar">
+        <div class="screen-lock-brand">
+          <img
+            v-if="customLogo && !logoFailed"
+            :src="customLogo"
+            alt=""
+            class="screen-lock-brand-mark"
+            @error="logoFailed = true"
+          />
+          <LogoSymbol v-else class="screen-lock-brand-mark" />
+          <span :title="productName">{{ productName }}</span>
+        </div>
+        <!-- Keep the menu in the modal dialog, where it stays focusable while locked. -->
+        <el-dropdown
+          trigger="click"
+          placement="bottom-end"
+          :teleported="false"
+          :show-arrow="false"
+          popper-class="screen-lock-theme-menu"
+          @command="changeTheme"
+        >
+          <button type="button" class="screen-lock-theme-toggle" :aria-label="$t('ColorMode')">
+            <svg-icon :icon-class="currentTheme.icon" />
+          </button>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item
+                v-for="option in themeOptions"
+                :key="option.value"
+                :command="option.value"
+                :aria-current="option.value === currentTheme.value ? 'true' : undefined"
+              >
+                <svg-icon :icon-class="option.icon" />
+                {{ option.label }}
+                <el-icon v-if="option.value === currentTheme.value"><Check /></el-icon>
+              </el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
+        <span
+          v-if="!unconfirmed && !state.error && !state.logoutAt && !state.loginRequired"
+          class="screen-lock-security-indicator"
+        >
+          {{ $t('ScreenLock.SecureLabel') }}
+        </span>
+      </header>
       <div class="screen-lock-content">
-        <el-card class="screen-lock-form-card" shadow="never">
+        <el-card
+          v-if="state.loginRequired"
+          class="screen-lock-form-card screen-lock-relogin-card"
+          shadow="never"
+        >
+          <div class="screen-lock-relogin-status" role="status">
+            <el-icon :size="26" class="screen-lock-relogin-icon" aria-hidden="true"
+              ><Lock
+            /></el-icon>
+            <h1>{{ $t('ScreenLock.SignedOut') }}</h1>
+            <p class="screen-lock-description">{{ $t('LoginRequiredMsg') }}</p>
+          </div>
+          <el-button
+            class="screen-lock-unlock-button screen-lock-relogin-button"
+            @click="goToLogin"
+          >
+            {{ $t('ReLogin') }}
+          </el-button>
+        </el-card>
+        <el-card v-else class="screen-lock-form-card" shadow="never">
           <header class="screen-lock-header">
             <div class="screen-lock-heading" tabindex="-1">
               <el-icon :size="20" class="screen-lock-status-icon"><Lock /></el-icon>
@@ -93,8 +152,10 @@
               :error="state.error ? '' : displayedError"
             >
               <el-input
+                ref="passwordInput"
                 v-model="password"
                 type="password"
+                show-password
                 class="screen-lock-password-input"
                 autocomplete="current-password"
                 :disabled="busy"
@@ -131,7 +192,6 @@
             </el-button>
             <el-button
               :link="logoutAsText"
-              :type="logoutAsText ? undefined : 'primary'"
               :class="logoutAsText ? 'screen-lock-logout-button' : 'screen-lock-unlock-button'"
               :loading="pendingAction === 'logout'"
               :disabled="busy"
@@ -141,9 +201,17 @@
           </div>
         </el-card>
       </div>
+      <footer
+        v-if="(state.locked || state.loginRequired) && footerContent"
+        class="screen-lock-footer"
+      >
+        <VueMarkdown v-if="appearance.footer_content" :source="footerContent" breaks />
+        <template v-else>{{ footerContent }}</template>
+      </footer>
     </div>
   </dialog>
   <SessionWarnings
+    v-if="!state.loginRequired"
     :append-to="blocked ? warningTarget : null"
     :idle-remaining="state.idleRemaining"
     :expiry-remaining="state.expiryRemaining"
@@ -151,9 +219,11 @@
 </template>
 
 <script>
+import { defineAsyncComponent } from 'vue'
 import LogoSymbol from '@/layout/components/NavLeft/LogoSymbol.vue'
 import SessionWarnings from './SessionWarnings.vue'
 import { isDefaultInterfaceLogo } from '@/utils/interfaceLogo'
+import { getThemeOptions } from '@/utils/theme/mode'
 import { describeWebSessionError } from '@/utils/webSessionLock'
 import {
   webSessionLockState,
@@ -161,12 +231,17 @@ import {
   unlockWebSession,
   refreshWebSessionLock,
   logoutLockedSession,
+  goToLogin,
   returnToWebLogin
 } from '@/composables/useWebSessionLock'
 
 export default {
   name: 'WebScreenLock',
-  components: { LogoSymbol, SessionWarnings },
+  components: {
+    LogoSymbol,
+    SessionWarnings,
+    VueMarkdown: defineAsyncComponent(() => import('@/components/Widgets/VueMarkdown/index.vue'))
+  },
   data: () => ({
     warningTarget: null,
     countdownNow: Date.now(),
@@ -185,9 +260,31 @@ export default {
     busy() {
       return this.pendingAction !== ''
     },
+    appearance() {
+      return this.$store.getters.publicSettings.INTERFACE || {}
+    },
+    productName() {
+      return this.appearance.login_title || 'JumpServer'
+    },
     customLogo() {
-      const logo = this.$store.getters.publicSettings.INTERFACE?.logo_logout
+      const logo = this.appearance.logo_logout
       return isDefaultInterfaceLogo(logo) ? '' : logo.trim()
+    },
+    footerContent() {
+      if (!this.$store.getters.publicSettings.INTERFACE) return ''
+      if (this.appearance.footer_content) return this.appearance.footer_content
+      return this.$store.getters.publicSettings.XPACK_ENABLED
+        ? ''
+        : `© 2014–${new Date().getFullYear()} FIT2CLOUD`
+    },
+    themeOptions() {
+      return getThemeOptions(this.$t)
+    },
+    currentTheme() {
+      return (
+        this.themeOptions.find((option) => option.value === this.$store.getters.themeMode) ||
+        this.themeOptions[0]
+      )
     },
     unconfirmed() {
       return !this.state.session?.locked
@@ -213,10 +310,15 @@ export default {
       return Math.max(1, Math.ceil((this.state.logoutAt - this.countdownNow) / 1000))
     },
     blocked() {
-      return !this.state.ready || this.state.locked
+      return !this.state.ready || this.state.locked || this.state.loginRequired
     }
   },
   watch: {
+    password(value) {
+      if (!value && this.$refs.passwordInput?.passwordVisible) {
+        this.$refs.passwordInput.passwordVisible = false
+      }
+    },
     'state.logoutAt'(at) {
       clearInterval(this.countdownTimer)
       this.countdownNow = Date.now()
@@ -231,6 +333,10 @@ export default {
     },
     'state.ready'() {
       this.syncDialog()
+    },
+    'state.loginRequired'() {
+      this.password = ''
+      this.syncDialog()
     }
   },
   mounted() {
@@ -242,10 +348,19 @@ export default {
     clearInterval(this.countdownTimer)
   },
   methods: {
+    goToLogin,
     returnToLogin: returnToWebLogin,
+    changeTheme(mode) {
+      this.$store.dispatch('settings/setThemeMode', mode)
+    },
     async syncDialog() {
       await this.$nextTick()
       const dialog = this.$refs.dialog
+      if (this.state.loginRequired && dialog) {
+        if (!dialog.open) dialog.showModal()
+        dialog.querySelector('.screen-lock-relogin-button')?.focus({ preventScroll: true })
+        return
+      }
       if (this.state.ready && this.state.locked && dialog && !dialog.open) {
         this.error = ''
         dialog.showModal()
@@ -317,6 +432,7 @@ export default {
   inset: 0;
   width: 100vw;
   height: 100svh;
+  height: 100dvh;
   max-width: none;
   max-height: none;
   margin: 0;
@@ -339,8 +455,10 @@ export default {
 .screen-lock-form-card :deep(.el-card__body) {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  padding: 28px;
+  justify-content: center;
+  min-height: min(312px, 70vh);
+  gap: 24px;
+  padding: 32px max(16px, (100% - 386px) / 2);
 }
 .screen-lock-form .screen-lock-password-field.el-form-item {
   margin: 0;
@@ -350,9 +468,9 @@ export default {
   height: auto;
   margin: 0 0 6px;
   padding: 0;
-  color: var(--screen-lock-muted);
+  color: var(--screen-lock-text);
   font-size: 13px;
-  font-weight: 400;
+  font-weight: 600;
   line-height: 20px;
 }
 .screen-lock-password-field :deep(.el-form-item__error) {
@@ -364,15 +482,15 @@ export default {
   line-height: 20px;
 }
 .screen-lock-password-input :deep(.el-input__wrapper) {
-  height: 32px;
-  min-height: 32px;
+  height: var(--screen-lock-control-height);
+  min-height: var(--screen-lock-control-height);
   padding-inline: 12px;
-  border-radius: 4px;
+  border-radius: var(--screen-lock-control-radius);
   background: var(--screen-lock-input-bg);
   border: 1px solid var(--screen-lock-border);
   box-shadow: none;
   transition:
-    box-shadow 150ms,
+    border-color 150ms,
     background-color 150ms;
 }
 .screen-lock-password-input :deep(.el-input__wrapper:hover) {
@@ -402,17 +520,23 @@ export default {
   border-color: var(--screen-lock-accent) !important;
 }
 .screen-lock-password-input :deep(.el-input__inner) {
-  height: 30px;
+  height: 100%;
   border: 0;
   background: var(--screen-lock-input-bg);
   box-shadow: 0 0 0 1000px var(--screen-lock-input-bg) inset !important;
   -webkit-text-fill-color: var(--screen-lock-text);
   caret-color: var(--screen-lock-text);
-  font-size: 13px;
+  font-size: 14px;
 }
-@media (max-width: 600px) {
-  .screen-lock-form-card :deep(.el-card__body) {
-    padding: 28px;
-  }
+.screen-lock-password-input :deep(.el-input__password) {
+  width: 32px;
+  height: 30px;
+  margin-inline-end: -8px;
+  border-radius: 5px;
+  font-size: 17px;
+}
+.screen-lock-password-input :deep(.el-input__password:hover) {
+  color: var(--screen-lock-text);
+  background-color: var(--el-fill-color);
 }
 </style>

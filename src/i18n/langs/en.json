@@ -45,7 +45,7 @@
   "SecretResetHelpText": "Allow automatic credential rotation. Accounts following a template stop following after a successful rotation and use their own new credentials.",
   "SourceTemplate": "Source template",
   "SourceTemplateDeleted": "Template deleted",
-  "FollowSystem": "Follow system",
+  "FollowSystem": "System",
   "FollowTemplate": "Follow template",
   "FollowTemplateHelpText": "When enabled, credentials follow the template.",
   "CurrentRotationReceipts": "Current rotation event receipts",
@@ -1415,7 +1415,7 @@
   "LoginMethodStatistics": "Login method statistics",
   "LoginNum": "Total login logs",
   "LoginPasswordSetting": "Login password",
-  "LoginRequiredMsg": "The account has logged out, please login again.",
+  "LoginRequiredMsg": "Please sign in again to continue.",
   "LoginSSHKeySetting": "Login SSH key",
   "LoginSource": "Login source",
   "LoginSucceeded": "Login successful",
@@ -5407,8 +5407,8 @@
   "AssetAccountOverviewMenu": "Assets & accounts",
   "AccountOperationsReportMenu": "Account operations",
   "ColorMode": "Theme",
-  "ColorModeLight": "Light mode",
-  "ColorModeDark": "Dark mode",
+  "ColorModeLight": "Light",
+  "ColorModeDark": "Dark",
   "AuditReportOverviewMenu": "Report overview",
   "AutomationReportRecipients": "Report recipients",
   "UserDeletedMsg": "The user has been deleted.",
@@ -5429,5 +5429,6 @@
     "KeepOne": "Keep at least one column visible",
     "MoveToTop": "Move {name} to the top"
   },
+  "PageLoading": "Loading page…",
   "JumpWAFConsole": "JumpWAF console"
 }

@@ -27,6 +27,16 @@ function readStoredThemeColors() {
   }
 }
 
+// Use the last palette on first paint while the public settings request is in flight.
+function setTheme(state, colors) {
+  state.themeColors = colors
+  try {
+    localStorage.setItem('themeColors', JSON.stringify(colors))
+  } catch (e) {
+    // Storage can be blocked; the in-memory theme still applies.
+  }
+}
+
 const state = {
   fixedHeader,
   sidebarLogo,
@@ -48,7 +58,7 @@ const mutations = {
   },
   SET_PUBLIC_SETTINGS: (state, settings) => {
     state.publicSettings = settings
-    state.themeColors = settings?.INTERFACE?.theme_info?.colors || {}
+    setTheme(state, settings?.INTERFACE?.theme_info?.colors || {})
 
     if (settings['XPACK_ENABLED']) {
       state.hasValidLicense = settings['XPACK_LICENSE_IS_VALID']
@@ -63,14 +73,7 @@ const mutations = {
   SET_AUTH_METHOD_STATUS: (state, { key, value }) => {
     state.authMethods[key] = value
   },
-  setTheme(state, data) {
-    state.themeColors = data
-    try {
-      localStorage.setItem('themeColors', JSON.stringify(data))
-    } catch (e) {
-      // Storage can be blocked; the in-memory theme still applies.
-    }
-  },
+  setTheme,
   SET_VENDOR: (state, value) => {
     state.vendor = value
   },
@@ -110,6 +113,9 @@ const actions = {
           commit('SET_PUBLIC_SETTINGS', data)
           commit('SET_VENDOR', vendor)
           changeThemeColors(themeColors, state.resolvedTheme)
+          document
+            .getElementById('loading')
+            ?.style.setProperty('--loading-primary', 'var(--color-primary)')
           resolve(response)
         })
         .catch((error) => {

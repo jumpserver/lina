@@ -41,49 +41,80 @@
     <style>
       #loading {
         position: fixed;
-        top: 0;
-        left: 0;
-        width: 100vw;
-        height: 100vh;
+        inset: 0;
         display: flex;
+        flex-direction: column;
         justify-content: center;
         align-items: center;
-        background-color: rgba(255, 255, 255, 0.98);
+        gap: 14px;
+        padding: 16px;
+        text-align: center;
+        font: 500 14px/1.5 system-ui, sans-serif;
+        background: #fff;
+        color: #646a73;
         z-index: 9999;
       }
 
       html.dark #loading {
-        background-color: rgba(20, 20, 20, 0.98);
+        background: #141414;
+        color: #cfd3dc;
       }
 
       #loading .spinner {
-        width: 40px;
-        height: 40px;
-        border: 3px solid transparent;
-        border-top-color: var(--color-primary, #1ab394);
-        border-radius: 50%;
-        animation: spin 1s linear infinite;
+        color: var(--loading-primary, #9099a5);
+        animation: page-loading-spin 1.6s linear infinite;
       }
 
-      #loading .spinner::after {
-        content: '';
-        position: absolute;
-        top: -3px;
-        left: -3px;
-        width: 40px;
-        height: 40px;
-        border: 3px solid transparent;
-        border-top-color: rgba(64, 158, 255, 0.2);
-        border-radius: 50%;
-        animation: spin 2s linear infinite;
+      #loading .spinner-arc {
+        stroke-dasharray: 32 68;
+        stroke-linecap: round;
+        animation: page-loading-arc 1.6s ease-in-out infinite;
       }
 
-      @keyframes spin {
+      #loading .loading-dots span {
+        animation: page-loading-dot 1.35s step-end infinite;
+      }
+      #loading .loading-dots span + span {
+        animation-name: page-loading-last-dot;
+      }
+
+      @keyframes page-loading-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @keyframes page-loading-arc {
         0% {
-          transform: rotate(0deg);
+          stroke-dasharray: 14 86;
+          stroke-dashoffset: 0;
+        }
+        50% {
+          stroke-dasharray: 68 32;
+          stroke-dashoffset: -20;
         }
         100% {
-          transform: rotate(360deg);
+          stroke-dasharray: 14 86;
+          stroke-dashoffset: -100;
+        }
+      }
+
+      @keyframes page-loading-dot {
+        0% { opacity: 0; }
+        33.33% { opacity: 1; }
+      }
+
+      @keyframes page-loading-last-dot {
+        0% { opacity: 0; }
+        66.67% { opacity: 1; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        #loading .spinner,
+        #loading .spinner-arc,
+        #loading .loading-dots span,
+        #loading .loading-dots span + span {
+          animation: none;
         }
       }
     </style>
@@ -113,9 +144,43 @@
       }
     </script>
     <div id="app"></div>
-    <div id="loading">
-      <div class="spinner"></div>
+    <div id="loading" role="status" aria-live="polite">
+      <svg
+        class="spinner"
+        width="36"
+        height="36"
+        viewBox="0 0 44 44"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="3.5"
+        aria-hidden="true"
+      >
+        <circle cx="22" cy="22" r="19" opacity=".15" />
+        <circle class="spinner-arc" cx="22" cy="22" r="19" pathLength="100" />
+      </svg>
+      <div><span id="loading-label"></span><span class="loading-dots" aria-hidden="true">.<span>.</span><span>.</span></span></div>
     </div>
+    <script>
+      ;(function () {
+        // Vite embeds just this label so it is visible before the Vue bundle arrives.
+        const labels = __PAGE_LOADING_LABELS__
+        let language = navigator.language || 'en'
+        try {
+          const cookie = document.cookie.match(/(?:^|;\s*)django_language=([^;]+)/)
+          if (cookie) language = decodeURIComponent(cookie[1])
+        } catch (e) {}
+        const locale = language.toLowerCase()
+        const label = labels[locale] || labels[locale.split('-')[0]] || labels.en
+        document.getElementById('loading-label').textContent = label.replace(/…$/, '')
+        try {
+          const colors = JSON.parse(localStorage.getItem('themeColors'))
+          const primary = colors?.['--color-primary']
+          if (/^#[0-9a-f]{6}$/i.test(primary)) {
+            document.getElementById('loading').style.setProperty('--loading-primary', primary)
+          }
+        } catch (e) {}
+      })()
+    </script>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

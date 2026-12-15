@@ -46,7 +46,11 @@ export default {
       }
     },
     sessionBlocked() {
-      return !this.screenLockState.ready || this.screenLockState.locked
+      return (
+        !this.screenLockState.ready ||
+        this.screenLockState.locked ||
+        this.screenLockState.loginRequired
+      )
     },
     ...mapState({
       isRouterAlive: (state) => state.common.isRouterAlive

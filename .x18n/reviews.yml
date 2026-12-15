@@ -4054,25 +4054,25 @@ sources:
     zh: 15dd4619eda99c
     zh_hant: 15dd4619eda99c
   ColorModeDark:
-    es: da2e3f644fe44
-    fr: da2e3f644fe44
-    ja: da2e3f644fe44
-    ko: da2e3f644fe44
-    pt_br: da2e3f644fe44
-    ru: da2e3f644fe44
-    vi: da2e3f644fe44
-    zh: da2e3f644fe44
-    zh_hant: da2e3f644fe44
+    es: 1929be2199ee67
+    fr: 1929be2199ee67
+    ja: 1929be2199ee67
+    ko: 1929be2199ee67
+    pt_br: 1929be2199ee67
+    ru: 1929be2199ee67
+    vi: 1929be2199ee67
+    zh: 1929be2199ee67
+    zh_hant: 1929be2199ee67
   ColorModeLight:
-    es: b17eb7dfc935f
-    fr: b17eb7dfc935f
-    ja: b17eb7dfc935f
-    ko: b17eb7dfc935f
-    pt_br: b17eb7dfc935f
-    ru: b17eb7dfc935f
-    vi: b17eb7dfc935f
-    zh: b17eb7dfc935f
-    zh_hant: b17eb7dfc935f
+    es: 79e9bb282adaa
+    fr: 79e9bb282adaa
+    ja: 79e9bb282adaa
+    ko: 79e9bb282adaa
+    pt_br: 79e9bb282adaa
+    ru: 79e9bb282adaa
+    vi: 79e9bb282adaa
+    zh: 79e9bb282adaa
+    zh_hant: 79e9bb282adaa
   ColumnPreferences.AlwaysVisible:
     es: 142f21b0bce188
     fr: 142f21b0bce188
@@ -5731,6 +5731,16 @@ sources:
     fr: 819a468b9480c
     pt_br: 819a468b9480c
     vi: 819a468b9480c
+  FollowSystem:
+    es: 4daa2298c1bb5
+    fr: 4daa2298c1bb5
+    ja: 4daa2298c1bb5
+    ko: 4daa2298c1bb5
+    pt_br: 4daa2298c1bb5
+    ru: 4daa2298c1bb5
+    vi: 4daa2298c1bb5
+    zh: 4daa2298c1bb5
+    zh_hant: 4daa2298c1bb5
   ForceStopRotation:
     pt_br: 10e3e72e490f86
     vi: 10e3e72e490f86
@@ -6816,6 +6826,16 @@ sources:
     fr: 3d19c54d9228c
     pt_br: 3d19c54d9228c
     vi: 3d19c54d9228c
+  LoginRequiredMsg:
+    es: 45d3ba15d6c47
+    fr: 45d3ba15d6c47
+    ja: 45d3ba15d6c47
+    ko: 45d3ba15d6c47
+    pt_br: 45d3ba15d6c47
+    ru: 45d3ba15d6c47
+    vi: 45d3ba15d6c47
+    zh: 45d3ba15d6c47
+    zh_hant: 45d3ba15d6c47
   Logout:
     ko: 1d3d877ef4243f
   LogsAudit:
@@ -8054,6 +8074,16 @@ sources:
   Package:
     pt_br: 523be252fb799
     vi: 523be252fb799
+  PageLoading:
+    es: b30bb6b7be485
+    fr: b30bb6b7be485
+    ja: b30bb6b7be485
+    ko: b30bb6b7be485
+    pt_br: b30bb6b7be485
+    ru: b30bb6b7be485
+    vi: b30bb6b7be485
+    zh: b30bb6b7be485
+    zh_hant: b30bb6b7be485
   PamChangeFailed:
     fr: e4e36c3a1318c
     pt_br: e4e36c3a1318c

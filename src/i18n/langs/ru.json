@@ -1404,7 +1404,7 @@
   "LoginMethodStatistics": "Статистика методов входа",
   "LoginNum": "Всего журналов входа",
   "LoginPasswordSetting": "Пароль для входа",
-  "LoginRequiredMsg": "Выполнен выход из учётной записи. Пожалуйста, войдите снова.",
+  "LoginRequiredMsg": "Войдите снова, чтобы продолжить.",
   "LoginSSHKeySetting": "Вход по SSH-ключу",
   "LoginSource": "Источники входа",
   "LoginSucceeded": "Вход выполнен успешно",
@@ -5428,5 +5428,7 @@
     "KeepOne": "Оставьте хотя бы один столбец видимым",
     "MoveToTop": "Переместить «{name}» в начало"
   },
+  "FollowSystem": "Как в системе",
+  "PageLoading": "Загрузка страницы…",
   "JumpWAFConsole": "Консоль JumpWAF"
 }
