@@ -408,7 +408,7 @@ function copyTextFallback(value) {
   }
 }
 
-export const copy = _.throttle(async function (value) {
+export async function copyText(value) {
   const text = String(value ?? '')
   let copied = false
 
@@ -428,7 +428,10 @@ export const copy = _.throttle(async function (value) {
     type: copied ? 'success' : 'error',
     duration: 1000
   })
-}, 1400)
+  return copied
+}
+
+export const copy = _.throttle(copyText, 1400)
 
 export function getQueryFromPath(path) {
   const url = new URL(path, location.origin)

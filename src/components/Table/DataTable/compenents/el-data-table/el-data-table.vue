@@ -18,7 +18,13 @@
           导致跨页选择（persistSelection）被覆盖，只剩当页数据。
           选择事件统一走 selectStrategy，在内部维护全量 selected 并向外 emit。
         -->
-        <div ref="tableBody" v-loading="tableLoading" class="el-data-table__body compact-loading">
+        <div
+          ref="tableBody"
+          v-loading="tableLoading"
+          class="el-data-table__body compact-loading"
+          @click.capture="handleColumnEdgeClick"
+          @dblclick.capture="handleColumnEdgeClick"
+        >
           <el-table
             v-bind="tableAttrs"
             :key="tableModeKey"
@@ -115,11 +121,17 @@
                     <button
                       v-if="col.pinState?.visible"
                       :aria-label="$t(col.pinState.pinned ? 'UnpinColumn' : 'PinColumn')"
-                      :class="['column-pin-button', { 'is-pinned': col.pinState.pinned }]"
+                      class="column-pin-button"
+                      :class="{
+                        'is-pinned': col.pinState.pinned,
+                        'is-new-pin': newlyPinnedColumn === col.prop
+                      }"
                       :title="$t(col.pinState.pinned ? 'UnpinColumn' : 'PinColumn')"
                       type="button"
-                      @click.stop="$emit('column-pin-toggle', col.prop)"
+                      @click.stop="toggleColumnPin(col)"
                       @mousedown.stop
+                      @pointerleave="newlyPinnedColumn = null"
+                      @blur="newlyPinnedColumn = null"
                     >
                       <svg
                         aria-hidden="true"
@@ -132,8 +144,13 @@
                         stroke-linecap="round"
                         stroke-linejoin="round"
                       >
-                        <path d="M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6Z" />
-                        <path d="M12 14v7" />
+                        <g class="pin-needle">
+                          <g transform="rotate(45 12 12)">
+                            <path d="M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6Z" />
+                            <path d="M12 14v7" />
+                          </g>
+                        </g>
+                        <path class="pin-socket" d="M2 20h7" stroke-width="1.8" />
                       </svg>
                     </button>
                   </span>
@@ -242,6 +259,10 @@ import * as queryUtil from './utils/query'
 import transformSearchImmediatelyItem from './utils/search-immediately-item'
 import getSelectStrategy from './utils/select-strategy'
 import { isColumnDraggable } from '@/components/Table/AutoDataTable/column-order'
+import {
+  getColumnFitWidth,
+  isColumnResizeEdge
+} from '@/components/Table/AutoDataTable/column-width'
 import { useTableContentHeight } from './useTableContentHeight'
 
 const defaultFirstPage = 1
@@ -847,6 +868,7 @@ export default {
       listAbortController: null,
       // 多选项的数组
       selected: [],
+      newlyPinnedColumn: null,
 
       // 要修改的那一行
       row: {},
@@ -1132,6 +1154,47 @@ export default {
   },
   methods: {
     isColumnDraggable,
+    handleColumnEdgeClick(event) {
+      const header = event.target.closest('th.el-table__cell')
+      const table = this.$refs.table
+      if (
+        !isColumnResizeEdge(event, header) ||
+        header.closest('.el-table') !== table.$el ||
+        event.target.closest('button, .column-help-tip-icon, .el-table__column-filter-trigger') ||
+        (header.matches(':last-child') && this.tableAttrs.allowDragLastColumn === false)
+      ) {
+        return
+      }
+      const column = table.columns.find((item) => header.classList.contains(item.id))
+      if (
+        !column?.resizable ||
+        column.property === 'actions' ||
+        ['selection', 'expand', 'index'].includes(column.type) ||
+        !header.querySelector('.column-header-content')
+      ) {
+        return
+      }
+
+      // Neither click of a double-click on the resize edge should sort the table.
+      event.stopPropagation()
+      if (event.type !== 'dblclick') return
+
+      const previousWidth = header.getBoundingClientRect().width
+      const config = this.displayColumns.find((item) => item.prop === column.property)
+      const width = getColumnFitWidth(
+        header,
+        column.id,
+        config?.pinState && !config.pinOriginalFixed
+      )
+      column.width = width
+      table.doLayout()
+      this.$emit('column-auto-fit', width, previousWidth, column)
+    },
+    toggleColumnPin(col) {
+      // Don't preview unpinning until the pointer returns to a newly pinned button.
+      this.newlyPinnedColumn = col.pinState.pinned ? null : col.prop
+      this.$emit('column-pin-toggle', col.prop)
+    },
     observeTableContent() {
       this.tableContentObserver?.disconnect()
       this.renderedContentHeight = null
@@ -1705,11 +1768,26 @@ export default {
     cursor: pointer;
     transition:
       opacity 0.15s ease,
+      visibility 0.15s ease,
       color 0.15s ease;
 
     svg {
       vertical-align: middle;
-      transform: rotate(45deg);
+      pointer-events: none;
+    }
+
+    .pin-socket {
+      opacity: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .pin-needle {
+        transition: transform 0.15s ease;
+      }
+
+      .pin-socket {
+        transition: opacity 0.15s ease;
+      }
     }
 
     &:hover {
@@ -1720,11 +1798,20 @@ export default {
       visibility: visible;
       opacity: 1;
       color: var(--el-color-primary);
+
+      &:not(.is-new-pin):is(:hover, :focus-visible) {
+        .pin-needle {
+          transform: translate(2.5px, -2.5px);
+        }
+
+        .pin-socket {
+          opacity: 1;
+        }
+      }
     }
   }
 
   :deep(th:hover) .column-pin-button {
-    right: 8px;
     visibility: visible;
     opacity: 1;
   }

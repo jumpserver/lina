@@ -2,9 +2,12 @@
 // 模板中可直接使用：<el-icon><InfoFilled /></el-icon>，无需逐文件 import
 import * as ElementPlusIcons from '@element-plus/icons-vue'
 import { legacyIconComponents } from './legacy-icon-map'
+import Search from './SearchIcon.vue'
 
 export function installElementPlusIcons(app) {
-  for (const [name, component] of Object.entries(ElementPlusIcons)) {
+  // 让 <Search /> 和 prefix-icon="Search" 与直接引用的搜索 SVG 保持一致。
+  const icons = { ...ElementPlusIcons, Search }
+  for (const [name, component] of Object.entries(icons)) {
     app.component(name, component)
   }
 

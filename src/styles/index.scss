@@ -404,6 +404,7 @@ input[type='file'] {
 
     &:last-child {
       border-top-right-radius: 5px;
+      border-right: 1px solid var(--el-table-border-color, var(--el-border-color-lighter)) !important;
     }
 
     .cell {
@@ -411,23 +412,17 @@ input[type='file'] {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-
-      &:hover {
-        border-right: 2px solid var(--el-table-border-color, var(--el-border-color-lighter));
-      }
     }
 
-    &:first-child {
-      .cell:hover {
-        border-right: none !important;
+    // Fade the divider with the pin without changing the header's content width.
+    &:not(:first-child):not(:last-child) {
+      > .cell {
+        box-shadow: inset -2px 0 transparent;
+        transition: box-shadow 0.15s ease;
       }
-    }
 
-    &:last-child {
-      border-right: 1px solid var(--el-table-border-color, var(--el-border-color-lighter)) !important;
-
-      .cell {
-        border-right: none;
+      &:hover > .cell {
+        box-shadow: inset -2px 0 var(--el-table-border-color, var(--el-border-color-lighter));
       }
     }
   }

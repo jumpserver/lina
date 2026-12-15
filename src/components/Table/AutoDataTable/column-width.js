@@ -1,6 +1,14 @@
 const MAX_CONTENT_WIDTH = 360
 const MAX_SAMPLE_ROWS = 50
 
+// Match the resize handle used by Element Plus and keep it out of column reordering.
+export function isColumnResizeEdge(event, header) {
+  if (!header || typeof event.clientX !== 'number') return false
+  const { right, width } = header.getBoundingClientRect()
+  const distance = right - event.clientX
+  return width > 12 && distance >= 0 && distance < 8
+}
+
 function getGroupContentWidth(cell, selector) {
   const group = cell?.querySelector(selector)
   if (!group) {
@@ -23,10 +31,12 @@ function getCellContentWidth(cell, range) {
     if (!walker.currentNode.textContent.trim()) {
       continue
     }
-    // A text range measures the full text even inside an ellipsized link. Using
-    // scrollWidth or a block wrapper's width would retain the previous allocation.
+    // Sum text fragments so wrapped cells and ellipsized links can both expand
+    // without treating the current block width as a minimum.
     range.selectNodeContents(walker.currentNode)
-    width += range.getBoundingClientRect().width
+    for (const rect of range.getClientRects()) {
+      width += rect.width
+    }
   }
 
   for (const element of cell.querySelectorAll('img, svg, .fa, .el-tag')) {
@@ -45,6 +55,43 @@ function getCellContentWidth(cell, range) {
       8
   }
   return Math.ceil(width + 8)
+}
+
+export function getColumnFitWidth(header, columnId, canPin) {
+  const table = header.closest('.el-table')
+  const cell = header.querySelector('.cell')
+  let width = getGroupContentWidth(cell, '.column-header-content')
+  // Centered titles need clearance on both sides when the pin reappears.
+  if (canPin) {
+    width += header.classList.contains('is-center') ? 64 : 32
+  }
+  for (const control of cell.querySelectorAll('.caret-wrapper, .el-table__column-filter-trigger')) {
+    const style = getComputedStyle(control)
+    width +=
+      control.getBoundingClientRect().width +
+      Number.parseFloat(style.marginLeft) +
+      Number.parseFloat(style.marginRight)
+  }
+
+  // Keep the divider reachable when a pinned column contains a very long value.
+  let limit = Infinity
+  const fixed = '.el-table-fixed-column--left, .el-table-fixed-column--right'
+  if (header.matches(fixed)) {
+    limit = table.clientWidth
+    for (const sibling of header.parentElement.querySelectorAll(fixed)) {
+      if (sibling !== header) limit -= sibling.offsetWidth
+    }
+    limit = Math.max(width, limit)
+  }
+
+  // An explicit fit measures every rendered row, including fixed-width columns
+  // and values beyond the sample and width limits used for initial layout.
+  const range = document.createRange()
+  for (const bodyCell of table.querySelectorAll(`td.${columnId} > .cell`)) {
+    width = Math.max(width, getCellContentWidth(bodyCell, range))
+    if (width >= limit) return Math.ceil(limit)
+  }
+  return Math.ceil(width)
 }
 
 export function getRenderedColumnWidths(root, columns) {
