@@ -141,6 +141,9 @@
       @mousedown.stop="handleInputMouseDown"
       @mouseup.stop
     >
+      <template v-if="!showSearchAction && !filterValue" #prefix>
+        <svg-icon icon-class="search" class="search-placeholder-icon" />
+      </template>
       <template #suffix>
         <button
           v-if="showClearDraftAction"
@@ -1774,6 +1777,11 @@ $bgColor-muted: var(--el-fill-color-light);
         border: none;
       }
 
+      // 聚焦时前缀会被移除，让输入框外层接收完整的点击事件。
+      .el-input__prefix-inner {
+        pointer-events: none;
+      }
+
       .el-input__suffix {
         margin-left: 4px;
       }
@@ -1810,6 +1818,12 @@ $bgColor-muted: var(--el-fill-color-light);
     box-shadow: inset 0 -1px 0 $borderColor-neutral-muted;
   }
 
+  .search-placeholder-icon,
+  .search-submit-button .svg-icon {
+    font-size: 15px;
+    line-height: 1;
+  }
+
   .search-submit-button {
     display: inline-flex;
     align-items: center;
@@ -1826,11 +1840,6 @@ $bgColor-muted: var(--el-fill-color-light);
 
     .el-icon {
       font-size: 12px;
-    }
-
-    .svg-icon {
-      font-size: 15px;
-      line-height: 1;
     }
 
     &:hover {
