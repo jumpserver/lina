@@ -17,7 +17,7 @@
         style="padding-left: 5px"
         @click="editCell"
       >
-        <i class="fa fa-edit" />
+        <svg-icon icon-class="action-edit" />
       </a>
     </template>
   </div>
@@ -137,7 +137,7 @@ export default {
   position: relative;
   transition: all 1s;
 
-  & > i {
+  & > .svg-icon {
     position: absolute;
     top: 50%;
     transform: translateY(-50%);

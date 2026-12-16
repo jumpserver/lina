@@ -42,7 +42,7 @@
             </el-dropdown-item>
             <el-dropdown-item v-if="treeSetting.showRefresh" command="refresh">
               <span class="x-tree-tools__icon">
-                <svg-icon icon-class="refresh" />
+                <svg-icon icon-class="list-refresh" />
               </span>
               <span>{{ $t('Refresh') }}</span>
             </el-dropdown-item>

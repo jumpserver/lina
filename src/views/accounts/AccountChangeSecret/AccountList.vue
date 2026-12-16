@@ -138,7 +138,7 @@ export default {
             name: 'DeleteSelected',
             title: this.$t('DeleteSelected'),
             type: 'primary',
-            icon: 'fa-solid fa-trash-can',
+            icon: 'action-delete',
             can: ({ selectedRows }) => {
               return selectedRows.length > 0
             },

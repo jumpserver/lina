@@ -44,7 +44,7 @@ export default {
         {
           name: 'terminate',
           title: this.$t('Terminate'),
-          icon: 'fa-solid fa-stop',
+          icon: 'action-stop',
           type: 'danger',
           can: ({ row }) => vm.canTerminateSessions([row]),
           callback: ({ reload, row }) => vm.terminateSessions([row], reload)
@@ -52,7 +52,7 @@ export default {
         {
           name: 'pause',
           title: this.$t('Pause'),
-          icon: 'fa-solid fa-pause',
+          icon: 'action-pause',
           type: 'warning',
           can: canToggleLock,
           has: ({ row }) => !row['is_locked'],
@@ -71,7 +71,7 @@ export default {
         {
           name: 'resume',
           title: this.$t('Resume'),
-          icon: 'fa-solid fa-unlock',
+          icon: 'action-unlock',
           type: 'warning',
           can: canToggleLock,
           has: ({ row }) => row['is_locked'],
@@ -90,7 +90,7 @@ export default {
         {
           name: 'join',
           title: this.$t('Monitor'),
-          icon: 'fa-eye',
+          icon: 'action-view',
           type: 'primary',
           can: ({ row, cellValue }) => {
             return row['can_join'] && this.$hasPerm('terminal.monitor_session')

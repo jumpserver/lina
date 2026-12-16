@@ -12,7 +12,7 @@
       class="el-dropdown-link header-menu-trigger"
       :aria-label="label"
       @pointerenter="menuTrigger = $event.pointerType === 'mouse' ? 'hover' : 'click'"
-      @click="toggleOnMouseClick"
+      @click="handleTriggerClick"
     >
       <slot />
     </button>
@@ -40,7 +40,7 @@ function focusTrigger() {
   trigger.value.focus({ preventScroll: true })
 }
 
-function toggleOnMouseClick() {
+function handleTriggerClick() {
   // Element Plus only applies its hover delays with a single hover trigger.
   if (menuTrigger.value !== 'hover') return
   if (trigger.value.getAttribute('aria-expanded') === 'true') {

@@ -1,5 +1,5 @@
 <template>
-  <AuthFormLoader v-slot="loaded" :url="form.url">
+  <AuthFormLoader v-slot="loaded" :url="form.url" :enable-key="service.authKey">
     <SettingsForm
       ref="settingsForm"
       v-bind="loaded"

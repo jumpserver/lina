@@ -79,7 +79,7 @@ export default [
     meta: {
       title: i18n.t('AccountTemplate'),
       app: 'accounts',
-      icon: 'nav-template',
+      icon: 'nav-key-list',
       permissions: ['accounts.view_accounttemplate']
     },
     children: createViewSetRoutes({

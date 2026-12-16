@@ -158,6 +158,8 @@ export default {
       helpAlertVisible: true,
       toSentenceCase: toSentenceCase,
       activeTab: this.activeMenu,
+      // A history entry without ?tab must resolve independently of the mutable v-model.
+      defaultTab: this.activeMenu,
       navigationActive: true,
       ownerPath: this.$route.path,
       tabVisibilityObserver: null,
@@ -194,8 +196,10 @@ export default {
         return this.activeTab
       },
       set(item) {
+        if (item === this.activeTab) return
         this.activeTab = item
         this.$emit('update:activeMenu', item)
+        this.syncTabToRoute(item, { push: true })
       }
     },
     showTabNavigation() {
@@ -223,10 +227,10 @@ export default {
     }
   },
   watch: {
-    activeMenu: {
-      handler(newValue) {
-        this.activeTab = newValue
-      }
+    activeMenu(newValue) {
+      if (newValue === this.activeTab) return
+      this.activeTab = newValue
+      this.syncTabToRoute(newValue)
     },
     '$route.query.drawerTab'() {
       if (this.navigationActive && this.isDrawerNavigation) this.syncActiveTab()
@@ -245,7 +249,15 @@ export default {
       this.syncActiveTab()
     },
     iActiveMenu(newValue) {
-      this.syncTabToRoute(newValue)
+      if (
+        newValue &&
+        this.rememberActiveTab &&
+        this.shouldSyncTabState &&
+        this.navigationActive &&
+        this.$route.path === this.ownerPath
+      ) {
+        localStorage.setItem(this.activeTabStorageKey, newValue)
+      }
       this.scheduleActiveTabVisibility()
     },
     keepActiveTabVisible() {
@@ -257,6 +269,9 @@ export default {
     }
   },
   created() {
+    if (this.shouldSyncTabState && this.rememberActiveTab) {
+      this.defaultTab = localStorage.getItem(this.activeTabStorageKey) || this.activeMenu
+    }
     this.syncActiveTab()
     this.loading = false
   },
@@ -311,22 +326,22 @@ export default {
       if (this.tabVisibilityFrame !== null) cancelAnimationFrame(this.tabVisibilityFrame)
       this.tabVisibilityFrame = null
     },
-    syncTabToRoute(tab) {
+    syncTabToRoute(tab, { push = false } = {}) {
       if (!tab || !this.navigationActive || this.$route.path !== this.ownerPath) return
       if (this.isDrawerNavigation) {
         this.tabNavigationContext.setTab(tab)
         return
       }
-      if (!this.shouldSyncTabState) return
-      if (this.rememberActiveTab) localStorage.setItem(this.activeTabStorageKey, tab)
-      if (this.$route.query.tab === tab) return
+      if (!this.shouldSyncTabState || this.$route.query.tab === tab) return
       const query = { ...this.$route.query }
       for (const key of this.clearQueryKeysOnTabChange) delete query[key]
-      this.$router.replace({
+      const location = {
         path: this.$route.path,
         query: { ...query, tab },
         hash: this.$route.hash
-      })
+      }
+      if (push) this.$router.push(location)
+      else this.$router.replace(location)
     },
     handleTabClick(tab) {
       // Element Plus exposes the pane name as `paneName`. Keep `name` in the
@@ -345,11 +360,7 @@ export default {
       const preActiveTabs = this.isDrawerNavigation
         ? [this.$route.query.drawerTab, this.activeMenu]
         : this.shouldSyncTabState
-          ? [
-              this.$route.query['tab'],
-              this.rememberActiveTab ? localStorage.getItem(this.activeTabStorageKey) : undefined,
-              this.activeMenu
-            ]
+          ? [this.$route.query.tab, this.defaultTab, this.activeMenu]
           : [this.$context.get('tab', { scope: 'overlay' }), this.activeMenu]
 
       for (const preTab of preActiveTabs) {
@@ -499,13 +510,13 @@ export default {
   }
 
   .pre-icon {
-    width: 14px;
-    height: 14px;
+    width: 1em;
+    height: 1em;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    flex: 0 0 14px;
-    font-size: 14px;
+    flex: 0 0 1em;
+    font-size: var(--tab-page-icon-size, 14px);
     line-height: 1;
     vertical-align: middle;
     opacity: 0.62;
@@ -517,8 +528,8 @@ export default {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 14px;
-      height: 14px;
+      width: 100%;
+      height: 100%;
       line-height: 1;
       vertical-align: middle;
     }
@@ -611,6 +622,7 @@ export default {
     &.has-tab-navigation > .tab-page-submenu {
       position: relative;
       z-index: 1;
+      flex-shrink: 0;
       border-bottom: 0;
       box-shadow: 0 2px 3px -2px rgb(0 0 0 / 8%);
     }
@@ -618,8 +630,7 @@ export default {
 }
 
 :global(html.dark .tab-page .tab-page-wrapper.has-tab-navigation > .tab-page-submenu) {
-  border-bottom: 1px solid var(--panel-border-color, var(--el-border-color));
-  box-shadow: none;
+  box-shadow: 0 1px 0 var(--panel-border-color, var(--el-border-color));
 }
 
 .tab-page {

@@ -788,7 +788,7 @@
   "ChangeCredentials": "Change account secrets",
   "ChangeCredentialsHelpText": "The secret is the password or key used to connect to the asset. when the secret is changed, the asset will be updated with the new secret",
   "ChangeField": "Change field",
-  "ChangeOrganization": "Change organization",
+  "ChangeOrganization": "Switch organization",
   "ChangePassword": "Change secret",
   "ChangePasswordOverview": "Change password overview",
   "ChangeSecret": "Change secret",
@@ -5115,8 +5115,7 @@
     "Tab": "Integrations",
     "Search": "Search sign-in methods",
     "NoneEnabled": "No sign-in methods are enabled",
-    "Disabled": "Disabled",
-    "ClickToEnable": "Click to enable"
+    "Disabled": "Disabled"
   },
   "LdapSettings": {
     "Security": "Security",
@@ -5430,6 +5429,14 @@
     "MoveToTop": "Move {name} to the top"
   },
   "PageLoading": "Loading page…",
+  "CustomType": "Custom type",
+  "CustomPlatformSetupHint": "No custom platform is configured. Import a custom platform package under {platforms}.",
+  "PamTabs": {
+    "Accounts": "Accounts",
+    "Applications": "Applications",
+    "Documentation": "Documentation",
+    "TaskOverview": "Overview"
+  },
   "HelpMenu": "Help menu",
   "SiteUrlHelp": "The external address users open to reach this system. Links in emails and other notifications use it.",
   "HelpMenuLinkHelp": "Opened from {menu} in the top bar."

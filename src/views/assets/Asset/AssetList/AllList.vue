@@ -46,7 +46,7 @@ export default {
       category: 'all',
       treeSetting: {
         treeTitle: this.$t('AssetTree'),
-        treeIcon: 'fa-solid fa-sitemap',
+        treeIcon: 'nav-monitors',
         url: '/api/v1/assets/assets/',
         readOnly: this.$store.getters.currentOrgIsRoot,
         showMenu: true,

@@ -49,7 +49,7 @@
                 type="danger"
                 @click="removeObject(obj)"
               >
-                <i class="fa fa-minus" />
+                <svg-icon icon-class="action-remove" />
               </el-button>
             </td>
           </tr>

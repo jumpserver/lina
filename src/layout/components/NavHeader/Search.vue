@@ -350,7 +350,7 @@ export default {
         min-height: 28px;
         height: 28px;
         background-color: rgba(255, 255, 255, 0.08);
-        border-radius: 4px;
+        border-radius: var(--nav-control-radius);
         border: none;
         box-shadow: inset 0 0 0 1px transparent;
         cursor: pointer;

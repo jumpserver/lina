@@ -437,7 +437,7 @@
   "ChangeCredentials": "パスワードを変更",
   "ChangeCredentialsHelpText": "定期的にアカウントキーのパスワードを変更します。アカウントはランダムにパスワードを生成し、目的の資産に同期します。同期が成功すれば、そのアカウントのパスワードを更新します",
   "ChangeField": "フィールドの変更",
-  "ChangeOrganization": "組織の 변경",
+  "ChangeOrganization": "組織を切り替える",
   "ChangePassword": "パスワード更新",
   "ChangePasswordOverview": "パスワード変更概要",
   "ChangeSecret": "アカウントパスワード変更",
@@ -5081,8 +5081,7 @@
     "Tab": "認証連携",
     "Search": "認証方式を検索",
     "NoneEnabled": "有効な認証方式はありません",
-    "Disabled": "無効",
-    "ClickToEnable": "クリックして有効化"
+    "Disabled": "無効"
   },
   "LdapSettings": {
     "Security": "セキュリティ設定",
@@ -5437,6 +5436,14 @@
   },
   "FollowSystem": "システム設定に従う",
   "PageLoading": "ページを読み込んでいます…",
+  "CustomType": "カスタムタイプ",
+  "CustomPlatformSetupHint": "カスタムプラットフォームが未設定です。「{platforms}」でカスタムプラットフォームパッケージをインポートしてください。",
+  "PamTabs": {
+    "Accounts": "@:Accounts",
+    "Applications": "@:Applications",
+    "Documentation": "@:Documentation",
+    "TaskOverview": "@:Overview"
+  },
   "HelpMenu": "ヘルプメニュー",
   "SiteUrlHelp": "ユーザーが外部からこのシステムにアクセスするアドレスです。メールなどの通知内のリンクに使用されます。",
   "HelpMenuLinkHelp": "上部バーの「{menu}」で開くアドレスです。"

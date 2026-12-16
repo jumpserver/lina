@@ -432,7 +432,7 @@
   "ChangeCredentials": "계정 비밀번호 변경",
   "ChangeCredentialsHelpText": "계정 키 비밀번호를 정기적으로 수정합니다. 계정은 무작위로 생성된 비밀번호를 사용하며, 목표 자산에 동기화됩니다. 동기화가 성공하면 해당 계정의 비밀번호가 업데이트됩니다",
   "ChangeField": "변경 필드",
-  "ChangeOrganization": "조직 변경",
+  "ChangeOrganization": "조직 전환",
   "ChangePassword": "비밀번호 업데이트",
   "ChangePasswordOverview": "비밀번호 변경 개요",
   "ChangeSecret": "생성 또는 업데이트 성공 후, 세부 정보를 추가하십시오.",
@@ -5077,8 +5077,7 @@
     "Tab": "인증 연동",
     "Search": "인증 방식 검색",
     "NoneEnabled": "활성화된 인증 방식이 없습니다",
-    "Disabled": "비활성화",
-    "ClickToEnable": "클릭하여 활성화"
+    "Disabled": "비활성화"
   },
   "LdapSettings": {
     "Security": "보안 설정",
@@ -5433,6 +5432,14 @@
   },
   "FollowSystem": "시스템 설정 따르기",
   "PageLoading": "페이지를 불러오는 중…",
+  "CustomType": "사용자 정의 타입",
+  "CustomPlatformSetupHint": "설정된 사용자 정의 플랫폼이 없습니다. «{platforms}»에서 사용자 정의 플랫폼 패키지를 가져오세요.",
+  "PamTabs": {
+    "Accounts": "@:Accounts",
+    "Applications": "@:Applications",
+    "Documentation": "@:Documentation",
+    "TaskOverview": "@:Overview"
+  },
   "HelpMenu": "도움 메뉴",
   "SiteUrlHelp": "사용자가 외부에서 이 시스템에 접속하는 주소입니다. 이메일 등 알림의 링크에 사용됩니다.",
   "HelpMenuLinkHelp": "상단 바의 '{menu}'에서 여는 주소입니다."

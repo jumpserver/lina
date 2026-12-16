@@ -213,7 +213,7 @@ export default {
           {
             title: this.$t('CommandStorage'),
             name: 'CommandStorageTree',
-            icon: 'fa-solid fa-database',
+            icon: 'nav-database',
             treeComponent: 'XTree',
             treeSetting
           }

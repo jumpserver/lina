@@ -432,7 +432,7 @@
   "ChangeCredentials": "Đổi mật khẩu tài khoản",
   "ChangeCredentialsHelpText": "Định kỳ thay đổi mật khẩu tài khoản. Mật khẩu được tạo ngẫu nhiên và đồng bộ tới tài sản mục tiêu, nếu đồng bộ thành công, sẽ cập nhật mật khẩu của tài khoản đó.",
   "ChangeField": "Thay đổi trường",
-  "ChangeOrganization": "Thay đổi tổ chức",
+  "ChangeOrganization": "Chuyển tổ chức",
   "ChangePassword": "Cập nhật mật khẩu",
   "ChangePasswordOverview": "Tổng quan thay đổi mật khẩu",
   "ChangeSecret": "Đổi mật khẩu tài khoản",
@@ -5084,8 +5084,7 @@
     "Tab": "Tích hợp xác thực",
     "Search": "Tìm phương thức đăng nhập",
     "NoneEnabled": "Chưa bật phương thức đăng nhập nào",
-    "Disabled": "Chưa bật",
-    "ClickToEnable": "Nhấp để bật"
+    "Disabled": "Chưa bật"
   },
   "LdapSettings": {
     "Security": "Bảo mật",
@@ -5433,6 +5432,14 @@
   },
   "FollowSystem": "Theo hệ thống",
   "PageLoading": "Đang tải trang…",
+  "CustomType": "Loại tùy chỉnh",
+  "CustomPlatformSetupHint": "Chưa có nền tảng tùy chỉnh nào được cấu hình. Hãy nhập gói nền tảng tùy chỉnh trong phần “{platforms}”.",
+  "PamTabs": {
+    "Accounts": "@:Accounts",
+    "Applications": "@:Applications",
+    "Documentation": "@:Documentation",
+    "TaskOverview": "@:Overview"
+  },
   "HelpMenu": "Menu trợ giúp",
   "SiteUrlHelp": "Địa chỉ bên ngoài người dùng dùng để truy cập hệ thống. Được dùng cho liên kết trong email và các thông báo khác.",
   "HelpMenuLinkHelp": "Địa chỉ được mở từ {menu} trên thanh trên cùng."

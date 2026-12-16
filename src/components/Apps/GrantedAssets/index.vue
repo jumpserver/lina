@@ -140,7 +140,7 @@ export default {
         dataSource: authorizationTreeDataSource,
         readOnly: true,
         settingsCacheKey: `user-authorization-tree:${this.user}`,
-        treeIcon: 'fa-solid fa-sitemap',
+        treeIcon: 'nav-monitors',
         treeTitle: this.$t('AuthorizationTree'),
         callback: {
           onSelected: (event, node) => this.handleAuthorizationSelected(node)
@@ -148,7 +148,7 @@ export default {
       },
       additionalTreeViews: [
         {
-          icon: 'fa-regular fa-star',
+          icon: 'action-star',
           name: FAVORITE_TREE_NAME,
           title: this.$t('FavoriteTree'),
           treeComponent: 'NodeAssetTree',
@@ -179,7 +179,7 @@ export default {
           }
         },
         {
-          icon: 'fa-solid fa-shapes',
+          icon: 'nav-shapes',
           name: TYPE_TREE_NAME,
           title: this.$t('TypeTree'),
           treeComponent: 'XTree',
@@ -201,7 +201,7 @@ export default {
             lazyLoad: false,
             readOnly: true,
             settingsCacheKey: `user-type-tree:${this.user}`,
-            treeIcon: 'fa-solid fa-shapes',
+            treeIcon: 'nav-shapes',
             treeTitle: this.$t('TypeTree'),
             callback: {
               onSelected: (event, node) => this.handleTypeSelected(node)

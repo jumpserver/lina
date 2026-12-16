@@ -38,7 +38,7 @@ export default {
                 {
                   name: 'Revoke',
                   title: this.$t('Revoke'),
-                  icon: 'fa-trash-can',
+                  icon: 'action-delete',
                   can: ({ row }) => this.$hasPerm('oauth2_provider.delete_accesstoken'),
                   type: 'danger',
                   callback: function ({ row }) {

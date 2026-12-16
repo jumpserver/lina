@@ -86,6 +86,8 @@ sources:
     fr: 839b79101f954
     pt_br: 839b79101f954
     vi: 839b79101f954
+    zh: 839b79101f954
+    zh_hant: 839b79101f954
   AccessGuideConfigure:
     fr: f657e78c548d7
     pt_br: f657e78c548d7
@@ -146,8 +148,13 @@ sources:
   AccessWizard:
     pt_br: 4f147a618d364
     vi: 4f147a618d364
+  AccountBackupList:
+    zh: 25702ce470236
+    zh_hant: 25702ce470236
   AccountBackupTask:
     pt_br: 7e7d467d06907
+    zh: 7e7d467d06907
+    zh_hant: 7e7d467d06907
   AccountCheckCreate:
     es: 10a72c67f6470a
     fr: 10a72c67f6470a
@@ -254,6 +261,8 @@ sources:
     zh_hant: 181d88aed6c2b6
   AccountPushTask:
     pt_br: 28a3f173ac0f6
+    zh: 28a3f173ac0f6
+    zh_hant: 28a3f173ac0f6
   AccountRotation:
     fr: b7ebf601ea011
     pt_br: b7ebf601ea011
@@ -1778,16 +1787,6 @@ sources:
     vi: 4fb6bf1294f97
     zh: 4fb6bf1294f97
     zh_hant: 4fb6bf1294f97
-  AuthIntegrations.ClickToEnable:
-    es: 1f7e26e7063ea4
-    fr: 1f7e26e7063ea4
-    ja: 1f7e26e7063ea4
-    ko: 1f7e26e7063ea4
-    pt_br: 1f7e26e7063ea4
-    ru: 1f7e26e7063ea4
-    vi: 1f7e26e7063ea4
-    zh: 1f7e26e7063ea4
-    zh_hant: 1f7e26e7063ea4
   AuthIntegrations.Collaboration:
     es: e6ff484480708
     fr: e6ff484480708
@@ -3262,6 +3261,16 @@ sources:
     fr: 129c47adc30a4
     pt_br: 129c47adc30a4
     vi: 129c47adc30a4
+  ChangeOrganization:
+    es: 19b0e31ae9c42b
+    fr: 19b0e31ae9c42b
+    ja: 19b0e31ae9c42b
+    ko: 19b0e31ae9c42b
+    pt_br: 19b0e31ae9c42b
+    ru: 19b0e31ae9c42b
+    vi: 19b0e31ae9c42b
+    zh: 19b0e31ae9c42b
+    zh_hant: 19b0e31ae9c42b
   ChangeSecretExecution:
     fr: f6dabb6279674
     pt_br: f6dabb6279674
@@ -3384,6 +3393,8 @@ sources:
     zh_hant: 97e05e960b4ec
   ChangeSecretTask:
     pt_br: bfef271a1e798
+    zh: bfef271a1e798
+    zh_hant: bfef271a1e798
   ChangingSecret:
     fr: 1a5a1ca427483a
     pt_br: 1a5a1ca427483a
@@ -4687,6 +4698,26 @@ sources:
     vi: 1176fdab94d297
     zh: 1176fdab94d297
     zh_hant: 1176fdab94d297
+  CustomPlatformSetupHint:
+    es: 14511e946930b6
+    fr: 14511e946930b6
+    ja: 14511e946930b6
+    ko: 14511e946930b6
+    pt_br: 14511e946930b6
+    ru: 14511e946930b6
+    vi: 14511e946930b6
+    zh: 14511e946930b6
+    zh_hant: 14511e946930b6
+  CustomType:
+    es: a9234762bf39a
+    fr: a9234762bf39a
+    ja: a9234762bf39a
+    ko: a9234762bf39a
+    pt_br: a9234762bf39a
+    ru: a9234762bf39a
+    vi: a9234762bf39a
+    zh: a9234762bf39a
+    zh_hant: a9234762bf39a
   DatabaseSSLBackendHelp:
     fr: 7213e21d6016
     pt_br: 7213e21d6016
@@ -4823,6 +4854,8 @@ sources:
     vi: 78d707bdfd006
   DiscoverAccountTask:
     pt_br: 19a3dcf2bcfc66
+    zh: 19a3dcf2bcfc66
+    zh_hant: 19a3dcf2bcfc66
   DiscoverAndImport:
     fr: 3ab72a4a579cb
     pt_br: 3ab72a4a579cb
@@ -8172,6 +8205,46 @@ sources:
     fr: 63fc563f79d35
     pt_br: 63fc563f79d35
     vi: 63fc563f79d35
+  PamTabs.Accounts:
+    es: 16b52eea7167fe
+    fr: 16b52eea7167fe
+    ja: 16b52eea7167fe
+    ko: 16b52eea7167fe
+    pt_br: 16b52eea7167fe
+    ru: 16b52eea7167fe
+    vi: 16b52eea7167fe
+    zh: 16b52eea7167fe
+    zh_hant: 16b52eea7167fe
+  PamTabs.Applications:
+    es: 28711a5b5da05
+    fr: 28711a5b5da05
+    ja: 28711a5b5da05
+    ko: 28711a5b5da05
+    pt_br: 28711a5b5da05
+    ru: 28711a5b5da05
+    vi: 28711a5b5da05
+    zh: 28711a5b5da05
+    zh_hant: 28711a5b5da05
+  PamTabs.Documentation:
+    es: 1c0888990b80e3
+    fr: 1c0888990b80e3
+    ja: 1c0888990b80e3
+    ko: 1c0888990b80e3
+    pt_br: 1c0888990b80e3
+    ru: 1c0888990b80e3
+    vi: 1c0888990b80e3
+    zh: 1c0888990b80e3
+    zh_hant: 1c0888990b80e3
+  PamTabs.TaskOverview:
+    es: c82070b0571e0
+    fr: c82070b0571e0
+    ja: c82070b0571e0
+    ko: c82070b0571e0
+    pt_br: c82070b0571e0
+    ru: c82070b0571e0
+    vi: c82070b0571e0
+    zh: c82070b0571e0
+    zh_hant: c82070b0571e0
   Partial:
     fr: 1db0d8233637da
     pt_br: 1db0d8233637da
@@ -10450,6 +10523,9 @@ sources:
   SelectLoadFailed:
     pt_br: 1267101cfd0773
     vi: 1267101cfd0773
+  SelectProtocol:
+    zh: ed6f5b9a79865
+    zh_hant: ed6f5b9a79865
   SelectSubscribedAccounts:
     fr: dc003608aff6f
     pt_br: dc003608aff6f

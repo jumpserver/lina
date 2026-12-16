@@ -778,7 +778,7 @@
   "ChangeCredentials": "Смена пароля УЗ",
   "ChangeCredentialsHelpText": "Секрет — это пароль или ключ, используемый для подключения к активу. При изменении секрета актив будет обновлён с использованием нового секрета.",
   "ChangeField": "Изменить поле",
-  "ChangeOrganization": "Изменить организацию",
+  "ChangeOrganization": "Сменить организацию",
   "ChangePassword": "Изменить пароль",
   "ChangePasswordOverview": "Обзор изменения паролей",
   "ChangeSecret": "Изменить секрет",
@@ -5082,8 +5082,7 @@
     "Tab": "Интеграции",
     "Search": "Поиск способов входа",
     "NoneEnabled": "Нет включённых способов входа",
-    "Disabled": "Отключено",
-    "ClickToEnable": "Нажмите, чтобы включить"
+    "Disabled": "Отключено"
   },
   "LdapSettings": {
     "Security": "Безопасность",
@@ -5430,6 +5429,14 @@
   },
   "FollowSystem": "Как в системе",
   "PageLoading": "Загрузка страницы…",
+  "CustomType": "Пользовательский тип",
+  "CustomPlatformSetupHint": "Пользовательские платформы ещё не настроены. Импортируйте пакет пользовательской платформы в разделе «{platforms}».",
+  "PamTabs": {
+    "Accounts": "@:Accounts",
+    "Applications": "@:Applications",
+    "Documentation": "@:Documentation",
+    "TaskOverview": "@:Overview"
+  },
   "HelpMenu": "Меню помощи",
   "SiteUrlHelp": "Внешний адрес, по которому пользователи открывают систему. Используется в ссылках в письмах и других уведомлениях.",
   "HelpMenuLinkHelp": "Адрес, который открывает пункт «{menu}» на верхней панели."

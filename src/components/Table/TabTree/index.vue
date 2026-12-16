@@ -43,9 +43,9 @@
                   :disabled="!hasMultipleTreeViews"
                   type="button"
                 >
-                  <i
+                  <Icon
                     v-if="activeTreeItem?.icon"
-                    :class="activeTreeItem.icon"
+                    :icon="activeTreeItem.icon"
                     aria-hidden="true"
                     class="tree-view-selector__icon"
                   />
@@ -63,9 +63,9 @@
                       :command="item.name"
                       :disabled="item.disabled"
                     >
-                      <i
+                      <Icon
                         v-if="item.icon"
-                        :class="item.icon"
+                        :icon="item.icon"
                         aria-hidden="true"
                         class="tree-view-menu__icon"
                       />
@@ -103,6 +103,7 @@ import NodeAssetTree from '@/components/Tree/NodeAssetTree/index.vue'
 import TreePanel from '@/components/Tree/TreePanel/index.vue'
 import UserTree from '@/components/Tree/UserTree/index.vue'
 import XTree from '@/components/Tree/XTree/index.vue'
+import Icon from '@/components/Widgets/Icon/index.vue'
 
 const ACTIVE_TREE_TAB_KEY = 'activeTreeTab'
 const TREE_COMPONENTS = Object.freeze({ AutoDataZTree, NodeAssetTree, UserTree, XTree })
@@ -119,7 +120,7 @@ const FORWARDED_TREE_EVENTS = Object.freeze([
 
 export default {
   name: 'TabTree',
-  components: { TreePanel },
+  components: { Icon, TreePanel },
   emits: [
     'active-tree-ready',
     'children-truncated',
@@ -469,7 +470,7 @@ export default {
   width: 1em;
   margin-right: 6px;
   color: var(--el-color-primary);
-  font-size: inherit;
+  font-size: 15px;
 }
 
 .tree-view-selector__arrow {
@@ -534,12 +535,14 @@ export default {
 }
 
 .tree-view-popper .tree-view-menu__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex: none;
   width: 1em;
   margin-right: 12px;
   color: var(--el-text-color-secondary);
-  font-size: inherit;
-  text-align: center;
+  font-size: 15px;
 }
 
 .tree-view-popper .el-dropdown-menu__item.is-active .tree-view-menu__label {

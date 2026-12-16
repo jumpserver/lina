@@ -17,7 +17,7 @@ export default {
         submenu: [
           {
             name: 'application',
-            title: this.$t('Applications'),
+            title: this.$t('PamTabs.Applications'),
             hidden: !this.$hasPerm('accounts.view_integrationapplication'),
             component: () => import('@/views/accounts/Integration/ApplicationList.vue')
           },
@@ -49,7 +49,7 @@ export default {
           },
           {
             name: 'docs',
-            title: this.$t('Documentation'),
+            title: this.$t('PamTabs.Documentation'),
             hidden: !this.$hasPerm('accounts.view_integrationapplication'),
             component: () => import('@/views/accounts/Integration/SDKList.vue')
           }

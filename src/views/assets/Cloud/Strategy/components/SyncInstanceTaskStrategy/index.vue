@@ -17,6 +17,7 @@
 
 <script>
 import { h, resolveComponent } from 'vue'
+import SvgIcon from '@/components/Widgets/SvgIcon/index.vue'
 import DataTable from '@/components/Table/DataTable/index.vue'
 import Select2 from '@/components/Form/FormFields/Select2.vue'
 import { tableFormatter } from '@/views/assets/Cloud/Strategy/components/const'
@@ -63,7 +64,7 @@ export default {
               const ElButton = resolveComponent('el-button')
               return h('div', { class: 'input-button' }, [
                 h(ElButton, {
-                  icon: 'Edit',
+                  icon: () => h(SvgIcon, { iconClass: 'action-edit' }),
                   size: 'small',
                   style: { flexShrink: 0 },
                   type: 'primary',

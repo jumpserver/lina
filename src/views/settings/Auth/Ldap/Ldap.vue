@@ -1,5 +1,5 @@
 <template>
-  <AuthFormLoader v-slot="loaded" :url="settingsUrl">
+  <AuthFormLoader v-slot="loaded" :url="settingsUrl" :enable-key="config.prefix">
     <SettingsForm
       ref="settingsForm"
       v-bind="loaded"
