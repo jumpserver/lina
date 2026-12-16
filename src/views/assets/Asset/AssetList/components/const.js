@@ -65,7 +65,7 @@ export function getDefaultConfig(vm) {
         name: 'TestSelected',
         title: vm.$t('TestSelected'),
         type: 'primary',
-        icon: 'nav-activity',
+        icon: 'nav-signal',
         can: ({ selectedRows }) =>
           vm.$hasPerm('assets.test_assetconnectivity') &&
           !vm.$store.getters.currentOrgIsRoot &&

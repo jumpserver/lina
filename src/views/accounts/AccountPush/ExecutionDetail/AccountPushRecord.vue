@@ -133,7 +133,7 @@ export default {
             name: 'TestSelected',
             title: this.$t('TestSelected'),
             type: 'primary',
-            icon: 'nav-activity',
+            icon: 'nav-signal',
             tip: this.$t('PushAccountRecordsTestTip'),
             showHelp: true,
             can: ({ selectedRows }) =>

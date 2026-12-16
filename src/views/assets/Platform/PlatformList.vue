@@ -23,6 +23,7 @@ import { ChoicesFormatter, ProtocolsFormatter } from '@/components/Table/TableFo
 import GenericListTable from '@/components/Table/DrawerListTable/index.vue'
 import AmountFormatter from '@/components/Table/TableFormatters/AmountFormatter.vue'
 import { fallbackPlatformIcon } from '@/utils/jms/index'
+import { assetCategoryIcons } from '../assetCategoryIcons'
 import { getVisiblePlatformProtocols, withClickHouseEndpoints } from '../assetProtocols'
 
 export default {
@@ -227,22 +228,12 @@ export default {
       this.headerActions.moreCreates.dropdown = types
     },
     async setCategoriesTab() {
-      const categoryIcon = {
-        host: 'fa-solid fa-inbox',
-        device: 'fa-solid fa-network-wired',
-        database: 'fa-solid fa-database',
-        cloud: 'fa-solid fa-cloud',
-        web: 'fa-solid fa-globe',
-        gpt: 'fa-solid fa-comment',
-        ds: 'fa-solid fa-id-card',
-        custom: 'fa-solid fa-cube'
-      }
       const state = await this.$store.dispatch('assets/getAssetCategories')
       for (const item of state.assetCategories) {
         this.tab.submenu.push({
           name: item.value,
           title: item.label,
-          icon: categoryIcon[item.value]
+          icon: assetCategoryIcons[item.value] || 'nav-shapes'
         })
       }
     }

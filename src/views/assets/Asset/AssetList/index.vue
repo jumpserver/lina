@@ -9,6 +9,7 @@
 
 <script>
 import { TabPage } from '@/layout/components'
+import { assetCategoryIcons } from '../../assetCategoryIcons'
 import * as _ from 'lodash-es'
 
 export default {
@@ -25,52 +26,43 @@ export default {
           {
             name: 'all',
             title: this.$t('All'),
-            icon: 'fa-solid fa-bars',
             component: () => import('@/views/assets/Asset/AssetList/AllList.vue')
           },
           {
-            icon: 'fa-solid fa-inbox',
             name: 'host',
             component: () => import('@/views/assets/Asset/AssetList/HostList.vue'),
             hidden: true
           },
           {
             name: 'device',
-            icon: 'fa-solid fa-network-wired',
             hidden: true,
             component: () => import('@/views/assets/Asset/AssetList/DeviceList.vue')
           },
           {
-            icon: 'fa-solid fa-database',
             name: 'database',
             component: () => import('@/views/assets/Asset/AssetList/DatabaseList.vue')
           },
           {
-            icon: 'fa-cloud',
             name: 'cloud',
             hidden: true,
             component: () => import('@/views/assets/Asset/AssetList/CloudList.vue')
           },
           {
-            icon: 'fa-solid fa-globe',
             name: 'web',
             hidden: true,
             component: () => import('@/views/assets/Asset/AssetList/WebList.vue')
           },
           {
-            icon: 'fa-id-card',
             name: 'ds',
             hidden: true,
             component: () => import('@/views/assets/Asset/AssetList/DSList.vue')
           },
           {
-            icon: 'fa-comment',
             name: 'gpt',
             hidden: true,
             component: () => import('@/views/assets/Asset/AssetList/GPTList.vue')
           },
           {
-            icon: 'fa-solid fa-cube',
             name: 'custom',
             hidden: true,
             component: () => import('@/views/assets/Asset/AssetList/CustomList.vue')
@@ -82,6 +74,7 @@ export default {
   mounted() {
     const nameComponentMap = {}
     for (const item of this.config.submenu) {
+      item.icon = assetCategoryIcons[item.name]
       nameComponentMap[item.name] = item
     }
     this.$axios.get('/api/v1/assets/categories/').then((res) => {

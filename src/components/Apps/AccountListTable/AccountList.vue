@@ -365,7 +365,7 @@ export default {
             name: 'TestSelected',
             title: this.$t('TestSelected'),
             type: 'primary',
-            icon: 'nav-activity',
+            icon: 'nav-signal',
             can: ({ selectedRows }) => {
               return (
                 selectedRows.length > 0 &&
@@ -395,7 +395,7 @@ export default {
             name: 'BatchClearSecret',
             title: this.$t('ClearSecret'),
             type: 'primary',
-            icon: 'clean',
+            icon: 'action-erase',
             can: ({ selectedRows }) => {
               return (
                 selectedRows.length > 0 &&
