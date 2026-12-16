@@ -216,6 +216,8 @@ export default {
   }
 
   .navbar-right {
+    --nav-action-padding: 10px;
+
     display: flex;
     align-items: center;
     flex: 0 0 auto;
@@ -230,8 +232,6 @@ export default {
       flex: 0 0 auto;
       height: 100%;
       line-height: 1;
-      padding-right: 10px;
-      padding-left: 10px;
 
       > * {
         display: flex;
@@ -259,14 +259,6 @@ export default {
         height: 100%;
         vertical-align: top;
 
-        .el-link {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          height: 100%;
-          vertical-align: baseline;
-        }
-
         .el-badge__content--primary {
           background-color: #fff;
         }
@@ -284,6 +276,12 @@ export default {
       }
 
       & :deep(.el-link),
+      & :deep(.header-menu-trigger) {
+        padding-inline: var(--nav-action-padding);
+      }
+
+      & :deep(.el-link),
+      & :deep(.el-link__inner),
       & :deep(.el-dropdown),
       & :deep(.el-dropdown-link),
       & :deep(.el-tooltip__trigger),
@@ -323,10 +321,6 @@ export default {
         color: #7c7e7f;
       }
 
-      &.none-hover {
-        padding: 0;
-      }
-
       &:not(.none-hover) {
         position: relative;
         isolation: isolate;
@@ -344,7 +338,6 @@ export default {
       position: absolute;
       inset: 0 0.5px;
       z-index: -1;
-      border-radius: var(--nav-control-radius);
       background: rgba(0, 0, 0, 12%);
       pointer-events: none;
     }
@@ -358,15 +351,12 @@ export default {
     }
 
     .navbar-right {
+      --nav-action-padding: 6px;
+
       min-width: 0;
       margin-right: 4px;
 
-      .header-item {
-        padding-right: 6px;
-        padding-left: 6px;
-      }
-
-      .header-profile {
+      .header-profile :deep(.header-menu-trigger) {
         padding-right: 2px;
       }
     }

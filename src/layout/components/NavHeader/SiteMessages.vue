@@ -1,16 +1,16 @@
 <template>
   <div>
-    <el-badge
-      :hidden="unreadMsgCount === 0"
-      :max="99"
-      :value="unreadMsgCount"
-      size="small"
-      type="primary"
-    >
-      <el-link style="height: 100%" underline="never" @click="toggleDrawer">
+    <el-link underline="never" @click="toggleDrawer">
+      <el-badge
+        :hidden="unreadMsgCount === 0"
+        :max="99"
+        :value="unreadMsgCount"
+        size="small"
+        type="primary"
+      >
         <svg-icon icon-class="nav-bell" />
-      </el-link>
-    </el-badge>
+      </el-badge>
+    </el-link>
     <el-drawer
       v-model="show"
       :append-to-body="true"
