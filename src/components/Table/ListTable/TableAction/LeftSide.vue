@@ -186,30 +186,17 @@ export default {
       if (!this.hasMoreActions) {
         return
       }
-      const invariantActions = [
-        {
-          name: 'batch',
-          title: this.$t('BatchProcessing', { number: this.selectedRows.length }),
-          iconPlaceholder: false,
-          has: function ({ selectedRows }) {
-            return selectedRows.length > 0
-          },
-          class: 'more-batch-processing',
-          can: true
-        }
-      ]
-      let dropdown = _.uniqBy(
-        [...invariantActions, ...this.extraMoreActions, ...this.defaultMoreActions],
-        'name'
-      )
-      dropdown = cleanActions(dropdown, true, {
-        selectedRows: this.selectedRows,
-        reloadTable: this.reloadTable
-      })
+      const actions = _.uniqBy([...this.extraMoreActions, ...this.defaultMoreActions], 'name')
       return {
         name: 'moreActions',
         title: this.moreActionsTitle || this.$t('MoreActions'),
-        dropdown: dropdown,
+        dropdownTitle: this.hasSelectedRows
+          ? this.$t('BatchProcessing', { number: this.selectedRows.length })
+          : '',
+        dropdown: cleanActions(actions, true, {
+          selectedRows: this.selectedRows,
+          reloadTable: this.reloadTable
+        }),
         type: this.moreActionsType
       }
     },

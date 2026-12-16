@@ -38,6 +38,13 @@
 
         <template #dropdown>
           <el-dropdown-menu style="overflow: auto; max-height: 60vh">
+            <li
+              v-if="action.dropdownTitle"
+              role="presentation"
+              class="dropdown-menu-title more-batch-processing"
+            >
+              {{ action.dropdownTitle }}
+            </li>
             <template v-for="option in action.dropdown" :key="option.name">
               <div v-if="option.group" class="dropdown-menu-title">
                 {{ option.group }}
@@ -55,10 +62,7 @@
                   placement="top"
                 >
                   <div class="dropdown-item__content">
-                    <span
-                      v-if="actionsHasIcon(action.dropdown) && option.iconPlaceholder !== false"
-                      class="pre-icon"
-                    >
+                    <span v-if="actionsHasIcon(action.dropdown)" class="pre-icon">
                       <img
                         v-if="option.iconSrc"
                         :src="option.iconSrc"
@@ -349,6 +353,14 @@ export default {
     padding-right: 16px;
   }
 
+  html.dark & {
+    :deep(.el-button--primary:not(.is-plain, .is-link, .is-text, .is-dashed)) {
+      &:not(.is-disabled, .is-loading):is(:hover, :focus-visible, :active) {
+        background-color: var(--el-color-primary-light-3) !important;
+      }
+    }
+  }
+
   :deep(.action-item.el-dropdown > .el-button.more-action),
   :deep(.action-item.el-dropdown .el-button-group .el-button.more-action) {
     --el-button-hover-text-color: var(--color-primary) !important;
@@ -477,14 +489,8 @@ export default {
 // 「批量处理(选中 N 项)」是分组标题:文字在上、分割线在其下方,与下方操作项分隔。
 :global(.action-dropdown.el-dropdown__popper .more-batch-processing) {
   margin-bottom: 4px;
-  padding-bottom: 4px;
   color: var(--color-text-primary);
   cursor: default;
-  font-size: 12px;
   border-bottom: 1px solid var(--el-border-color-lighter, #e4e7ed);
-}
-
-:global(.action-dropdown.el-dropdown__popper .more-batch-processing:hover) {
-  background-color: transparent;
 }
 </style>
