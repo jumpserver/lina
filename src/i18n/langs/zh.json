@@ -4005,7 +4005,7 @@
     "ExpiredTitle": "登录已到期",
     "ExpiredDescription": "请重新登录",
     "Title": "屏幕已锁定",
-    "Description": "输入锁屏密码继续使用",
+    "Description": "屏幕已锁定，输入锁屏密码解锁后使用",
     "Password": "锁屏密码",
     "Unlock": "解锁",
     "UnlockFailed": "锁屏密码不正确，请重试。",
@@ -4032,7 +4032,8 @@
     "TooManyFailures": "锁屏密码连续错误 5 次，本次登录已注销。",
     "ReturnToLogin": "返回登录",
     "ReturningToLogin": "{seconds} 秒后返回登录页面",
-    "ReturnToLoginCountdown": "返回登录（{seconds}）"
+    "ReturnToLoginCountdown": "返回登录（{seconds}）",
+    "Home": "首页"
   },
   "WebLogin": {
     "Title": "Web 登录",

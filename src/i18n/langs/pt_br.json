@@ -3067,7 +3067,7 @@
     "ExpiredTitle": "Sessão expirada",
     "ExpiredDescription": "Faça login novamente",
     "Title": "Tela bloqueada",
-    "Description": "Digite a senha de bloqueio para continuar.",
+    "Description": "Tela bloqueada. Digite a senha de bloqueio para continuar.",
     "Password": "Senha de bloqueio de tela",
     "Unlock": "Desbloquear",
     "UnlockFailed": "Senha de bloqueio incorreta. Tente novamente.",
@@ -3094,7 +3094,8 @@
     "TooManyFailures": "Cinco senhas de bloqueio incorretas consecutivas. Esta sessão foi encerrada.",
     "ReturnToLogin": "Voltar ao login",
     "ReturningToLogin": "Voltando ao login em {seconds} segundos",
-    "ReturnToLoginCountdown": "Voltar ao login ({seconds})"
+    "ReturnToLoginCountdown": "Voltar ao login ({seconds})",
+    "Home": "Página Inicial"
   },
   "WebLogin": {
     "Title": "Login Web",

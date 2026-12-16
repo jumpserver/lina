@@ -3549,7 +3549,7 @@
     "ExpiredTitle": "登入已到期",
     "ExpiredDescription": "請重新登入",
     "Title": "螢幕已鎖定",
-    "Description": "輸入鎖屏密碼繼續使用",
+    "Description": "螢幕已鎖定，請輸入鎖定密碼以解鎖並繼續使用。",
     "Password": "鎖屏密碼",
     "Unlock": "解鎖",
     "UnlockFailed": "鎖屏密碼不正確，請重試。",
@@ -3576,7 +3576,8 @@
     "TooManyFailures": "鎖屏密碼連續錯誤 5 次，本次登入已登出。",
     "ReturnToLogin": "返回登入",
     "ReturningToLogin": "{seconds} 秒後返回登入頁面",
-    "ReturnToLoginCountdown": "返回登入（{seconds}）"
+    "ReturnToLoginCountdown": "返回登入（{seconds}）",
+    "Home": "首頁"
   },
   "WebLogin": {
     "Title": "Web 登入",

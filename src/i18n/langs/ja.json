@@ -3267,7 +3267,7 @@
     "ExpiredTitle": "ログインの有効期限が切れました",
     "ExpiredDescription": "再度ログインしてください",
     "Title": "画面はロックされています",
-    "Description": "画面ロックパスワードを入力して続行してください。",
+    "Description": "画面がロックされています。画面ロック用のパスワードを入力して解除してください。",
     "Password": "画面ロックパスワード",
     "Unlock": "ロック解除",
     "UnlockFailed": "画面ロックパスワードが正しくありません。再試行してください。",
@@ -3294,7 +3294,8 @@
     "TooManyFailures": "画面ロックパスワードを5回連続で間違えたため、ログアウトしました。",
     "ReturnToLogin": "ログインに戻る",
     "ReturningToLogin": "{seconds} 秒後にログイン画面に戻ります",
-    "ReturnToLoginCountdown": "ログインに戻る（{seconds}）"
+    "ReturnToLoginCountdown": "ログインに戻る（{seconds}）",
+    "Home": "ホームページ"
   },
   "WebLogin": {
     "Title": "Web ログイン",

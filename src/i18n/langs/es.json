@@ -3968,7 +3968,7 @@
     "ExpiredTitle": "La sesión ha caducado",
     "ExpiredDescription": "Vuelva a iniciar sesión",
     "Title": "Pantalla bloqueada",
-    "Description": "Introduce la contraseña de bloqueo para continuar.",
+    "Description": "Pantalla bloqueada. Introduce la contraseña de bloqueo para continuar.",
     "Password": "Contraseña de bloqueo",
     "Unlock": "Desbloquear",
     "UnlockFailed": "Contraseña de bloqueo incorrecta. Inténtalo de nuevo.",
@@ -3995,7 +3995,8 @@
     "TooManyFailures": "Cinco contraseñas de bloqueo incorrectas consecutivas. Se ha cerrado esta sesión.",
     "ReturnToLogin": "Volver a iniciar sesión",
     "ReturningToLogin": "Volviendo al inicio de sesión en {seconds} segundos",
-    "ReturnToLoginCountdown": "Volver a iniciar sesión ({seconds})"
+    "ReturnToLoginCountdown": "Volver a iniciar sesión ({seconds})",
+    "Home": "Inicio"
   },
   "WebLogin": {
     "Title": "Inicio de sesión Web",
