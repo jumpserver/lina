@@ -45,9 +45,9 @@
 
           <AccountSubmenu
             ref="themeMenu"
-            icon="nav-color-mode"
+            :icon="currentTheme.icon"
             :label="$t('ColorMode')"
-            :value="themeMode"
+            :value="currentTheme.value"
             :options="themeOptions"
             @open="$refs.languageMenu.close()"
             @command="changeTheme"
@@ -73,7 +73,7 @@ import { logout } from '@/utils/request'
 import { lockWebSession } from '@/composables/useWebSessionLock'
 import { mapGetters } from 'vuex'
 import { getAssetUrl } from '@/utils/assets'
-import { getThemeOptions } from '@/utils/theme/mode'
+import { getCurrentThemeOption, getThemeOptions } from '@/utils/theme/mode'
 import HeaderDropdown from './HeaderDropdown.vue'
 import AccountSubmenu from './AccountSubmenu.vue'
 import { getI18nLocale, getLangCode } from '@/i18n/utils'
@@ -102,6 +102,9 @@ export default {
     },
     themeOptions() {
       return getThemeOptions(this.$t)
+    },
+    currentTheme() {
+      return getCurrentThemeOption(this.themeOptions, this.themeMode)
     }
   },
   methods: {

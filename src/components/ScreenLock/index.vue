@@ -37,7 +37,7 @@
           @command="changeTheme"
         >
           <button type="button" class="screen-lock-theme-toggle" :aria-label="$t('ColorMode')">
-            <svg-icon icon-class="nav-color-mode" />
+            <svg-icon :icon-class="currentTheme.icon" />
           </button>
           <template #dropdown>
             <el-dropdown-menu>
@@ -225,7 +225,7 @@ import { defineAsyncComponent } from 'vue'
 import LogoSymbol from '@/layout/components/NavLeft/LogoSymbol.vue'
 import SessionWarnings from './SessionWarnings.vue'
 import { isDefaultInterfaceLogo } from '@/utils/interfaceLogo'
-import { getThemeOptions } from '@/utils/theme/mode'
+import { getCurrentThemeOption, getThemeOptions } from '@/utils/theme/mode'
 import { describeWebSessionError } from '@/utils/webSessionLock'
 import {
   webSessionLockState,
@@ -283,10 +283,7 @@ export default {
       return getThemeOptions(this.$t)
     },
     currentTheme() {
-      return (
-        this.themeOptions.find((option) => option.value === this.$store.getters.themeMode) ||
-        this.themeOptions[0]
-      )
+      return getCurrentThemeOption(this.themeOptions, this.$store.getters.themeMode)
     },
     unconfirmed() {
       return !this.state.session?.locked
