@@ -1380,7 +1380,6 @@
   "NUMBER_REQUIRED": "숫자를 포함해야 합니다",
   "Name": "이름",
   "NameTooLong32": "이름은 32자를 초과할 수 없습니다",
-  "NavHelp": "탐색 바 링크",
   "Navigation": "탐색",
   "NeedReLogin": "다시 로그인해야 합니다",
   "NeedUpdatePassword": "비밀번호 변경 필요",
@@ -5433,5 +5432,8 @@
     "MoveToTop": "‘{name}’ 열을 맨 위로 이동"
   },
   "FollowSystem": "시스템 설정 따르기",
-  "PageLoading": "페이지를 불러오는 중…"
+  "PageLoading": "페이지를 불러오는 중…",
+  "HelpMenu": "도움 메뉴",
+  "SiteUrlHelp": "사용자가 외부에서 이 시스템에 접속하는 주소입니다. 이메일 등 알림의 링크에 사용됩니다.",
+  "HelpMenuLinkHelp": "상단 바의 '{menu}'에서 여는 주소입니다."
 }

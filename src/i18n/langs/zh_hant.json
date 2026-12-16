@@ -1353,7 +1353,6 @@
   "NUMBER_REQUIRED": "須包含數字",
   "Name": "名稱",
   "NameTooLong32": "名稱不能超過32個字元",
-  "NavHelp": "導航欄連結",
   "Navigation": "導航",
   "NeedReLogin": "需要重新登入",
   "NeedUpdatePassword": "需改密",
@@ -5435,5 +5434,8 @@
     "MoveToTop": "將「{name}」移至最上方"
   },
   "FollowSystem": "跟隨系統",
-  "PageLoading": "頁面載入中…"
+  "PageLoading": "頁面載入中…",
+  "HelpMenu": "幫助選單",
+  "SiteUrlHelp": "使用者從外部存取本系統的位址，郵件等通知中的連結會使用它。",
+  "HelpMenuLinkHelp": "頂欄「{menu}」開啟的位址。"
 }

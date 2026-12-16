@@ -12,7 +12,6 @@
       <h4 v-if="title" :id="headingId">
         <SettingsSectionToggle
           class="settings-form-section__toggle"
-          marked
           :expanded="expanded"
           :aria-controls="fieldsId"
           @toggle="$emit('update:expanded', !expanded)"
@@ -88,8 +87,10 @@ export default {
 }
 
 .settings-form-section--divided {
-  /* The card body already supplies the gap between its children. */
-  padding-block-start: calc(var(--settings-section-heading-gap) - var(--settings-field-gap));
+  /* Separate sections with a rule instead of a heading marker. The card body
+     already supplies the gap above it. */
+  padding-block-start: calc(var(--settings-section-heading-gap) + 8px);
+  border-block-start: 1px solid var(--el-border-color-lighter);
 }
 
 .settings-form-section__intro {
@@ -97,7 +98,7 @@ export default {
 }
 
 .settings-form-section:has(> .settings-section-heading) {
-  gap: 9px;
+  gap: 12px;
 }
 
 /* Offset the toggle's top padding only at the start of the form. */
@@ -108,7 +109,7 @@ export default {
 .settings-form-section__intro h4 {
   margin: 0;
   color: var(--color-text-primary);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   line-height: 1.6;
   overflow-wrap: anywhere;

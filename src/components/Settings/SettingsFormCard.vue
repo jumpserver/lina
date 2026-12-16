@@ -204,8 +204,10 @@ export default {
   padding-block-start: calc(var(--settings-section-heading-gap) - 1px);
 }
 
-.settings-form-card :deep(.el-form-item.is-required > .el-form-item__label::before) {
-  margin-inline-end: 4px;
+// Attach the marker to the label text, ahead of the dirty indicator and other label extras.
+.settings-form-card
+  :deep(.el-form-item.is-required > .el-form-item__label > span:first-child::after) {
+  margin-inline-start: 4px;
   color: var(--el-color-danger);
   content: '*';
 }

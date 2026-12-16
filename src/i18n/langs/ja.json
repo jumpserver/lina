@@ -1347,7 +1347,6 @@
   "NUMBER_REQUIRED": "数字を含める必要があります",
   "Name": "名称",
   "NameTooLong32": "名称は32文字以下にしてください",
-  "NavHelp": "ナビゲーションバーリンク",
   "Navigation": "ナビゲーション",
   "NeedReLogin": "再ログインが必要",
   "NeedUpdatePassword": "パスワード変更が必要",
@@ -5437,5 +5436,8 @@
     "MoveToTop": "「{name}」を先頭に移動"
   },
   "FollowSystem": "システム設定に従う",
-  "PageLoading": "ページを読み込んでいます…"
+  "PageLoading": "ページを読み込んでいます…",
+  "HelpMenu": "ヘルプメニュー",
+  "SiteUrlHelp": "ユーザーが外部からこのシステムにアクセスするアドレスです。メールなどの通知内のリンクに使用されます。",
+  "HelpMenuLinkHelp": "上部バーの「{menu}」で開くアドレスです。"
 }

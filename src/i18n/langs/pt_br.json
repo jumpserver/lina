@@ -1380,7 +1380,6 @@
   "NUMBER_REQUIRED": "Deve conter números",
   "Name": " Nome",
   "NameTooLong32": "O nome não pode exceder 32 caracteres",
-  "NavHelp": "Link da barra de navegação",
   "Navigation": "Navegação",
   "NeedReLogin": "Necessário fazer login novamente",
   "NeedUpdatePassword": "Necessidade de alteração de senha",
@@ -5431,5 +5430,8 @@
     "MoveToTop": "Mover {name} para o topo"
   },
   "FollowSystem": "Seguir o sistema",
-  "PageLoading": "Carregando a página…"
+  "PageLoading": "Carregando a página…",
+  "HelpMenu": "Menu de ajuda",
+  "SiteUrlHelp": "Endereço externo pelo qual os usuários acessam este sistema. É usado nos links de e-mails e outras notificações.",
+  "HelpMenuLinkHelp": "Endereço aberto por {menu} na barra superior."
 }

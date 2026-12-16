@@ -1489,7 +1489,6 @@
   "NUMBER_REQUIRED": "Must contain numbers",
   "Name": "Name",
   "NameTooLong32": "Name must not exceed 32 characters",
-  "NavHelp": "Navigation",
   "Navigation": "Navigation",
   "NeedReLogin": "Need to re-login",
   "NeedUpdatePassword": "Need to update password",
@@ -5430,5 +5429,8 @@
     "KeepOne": "Keep at least one column visible",
     "MoveToTop": "Move {name} to the top"
   },
-  "PageLoading": "Loading page…"
+  "PageLoading": "Loading page…",
+  "HelpMenu": "Help menu",
+  "SiteUrlHelp": "The external address users open to reach this system. Links in emails and other notifications use it.",
+  "HelpMenuLinkHelp": "Opened from {menu} in the top bar."
 }
