@@ -37,7 +37,7 @@
           @command="changeTheme"
         >
           <button type="button" class="screen-lock-theme-toggle" :aria-label="$t('ColorMode')">
-            <svg-icon icon-class="nav-day-night" />
+            <svg-icon icon-class="nav-color-mode" />
           </button>
           <template #dropdown>
             <el-dropdown-menu>
