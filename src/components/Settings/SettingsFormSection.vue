@@ -86,19 +86,16 @@ export default {
   scroll-margin-block-start: 16px;
 }
 
-.settings-form-section--divided {
-  /* Separate sections with a rule instead of a heading marker. The card body
-     already supplies the gap above it. */
-  padding-block-start: calc(var(--settings-section-heading-gap) + 8px);
-  border-block-start: 1px solid var(--el-border-color-lighter);
-}
-
 .settings-form-section__intro {
   min-width: 0;
 }
 
 .settings-form-section:has(> .settings-section-heading) {
-  gap: 12px;
+  gap: 16px;
+}
+
+.settings-form-section--divided:has(> .settings-section-heading) {
+  margin-block-start: var(--settings-section-heading-gap, 20px);
 }
 
 /* Offset the toggle's top padding only at the start of the form. */
@@ -108,6 +105,7 @@ export default {
 
 .settings-form-section__intro h4 {
   margin: 0;
+  border-block-end: 1px solid var(--el-border-color-lighter);
   color: var(--color-text-primary);
   font-size: 16px;
   font-weight: 600;
