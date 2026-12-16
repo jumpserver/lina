@@ -7,6 +7,13 @@ const t = i18n.global.t.bind(i18n.global)
 
 export const authLocalStorage = new ObjectLocalStorage('auth')
 
+function enableLabel({ name, title }) {
+  if (name === 'LDAP') return t('LdapSettings.Enable')
+  if (name === 'LdapHA') return t('LdapSettings.EnableHA')
+  const spaced = /^zh/.test(i18n.global.locale.value) && /^[A-Za-z]/.test(title)
+  return t('AuthServiceForm.Enable', { service: spaced ? ' ' + title + ' ' : title })
+}
+
 export function getAuthItems() {
   const licensed = store.getters.hasValidLicense
   const ldapHA = {
@@ -128,6 +135,7 @@ export function getAuthItems() {
   }
   return authItems.map((item) => ({
     ...item,
+    enableLabel: enableLabel(item),
     description: item.description || t('AuthIntegrations.PlatformHelp', { platform: item.title })
   }))
 }

@@ -5237,7 +5237,7 @@
     "SyncListHelp": "Récupérer la liste à jour des utilisateurs LDAP avec les paramètres enregistrés. Aucun utilisateur ne sera importé.",
     "SyncListTimeout": "La synchronisation prend plus de temps que prévu. Actualisez la liste ultérieurement pour consulter le résultat.",
     "SyncToOrganizations": "Synchroniser avec les organisations",
-    "EnableHA": "Activer l’authentification LDAP HA"
+    "EnableHA": "Activer l’authentification AD/LDAP HA"
   },
   "SettingsPrivateKey": {
     "Summary": "Résumé de la clé privée",

@@ -42,18 +42,26 @@
           :aria-label="t('SettingsSearch.Title')"
           :placeholder="placeholder"
           autocomplete="off"
-          clearable
           class="search-panel-input jms-input-spacing"
           container-role="combobox"
           aria-autocomplete="list"
-          :aria-expanded="results.length > 0"
-          :aria-controls="results.length ? listId : undefined"
+          :aria-expanded="optionCount > 0"
+          :aria-controls="optionCount ? listId : undefined"
           :aria-activedescendant="selectedId"
-          @clear="clearQuery"
           @keydown="onKeydown"
         >
           <template #prefix><svg-icon icon-class="search" /></template>
         </el-input>
+        <button
+          v-if="query"
+          type="button"
+          class="search-clear"
+          :aria-description="t('SettingsSearch.Clear')"
+          @mousedown.prevent
+          @click="setQuery('')"
+        >
+          {{ t('Clear') }}
+        </button>
         <button
           type="button"
           class="search-dismiss"
@@ -63,7 +71,37 @@
           Esc
         </button>
       </div>
-      <div class="search-status" role="status" aria-live="polite" aria-atomic="true">
+      <div v-if="showHistory" class="settings-history">
+        <div class="section-title">
+          <span>{{ t('History') }}</span>
+          <button type="button" class="clear-history-btn" @click="clearRecentQueries">
+            {{ t('Clear') }}
+          </button>
+        </div>
+        <ul
+          :id="listId"
+          ref="list"
+          class="search-results list"
+          role="listbox"
+          :aria-label="t('History')"
+        >
+          <li
+            v-for="(text, index) in recentQueries"
+            :id="listId + '-' + index"
+            :key="index"
+            class="item"
+            role="option"
+            :aria-selected="selected === index"
+            @mousemove="selected = index"
+            @click="setQuery(text)"
+          >
+            <svg-icon icon-class="nav-history" aria-hidden="true" />
+            <span class="label">{{ text }}</span>
+            <el-icon class="go" aria-hidden="true"><TopLeft /></el-icon>
+          </li>
+        </ul>
+      </div>
+      <div v-else class="search-status" role="status" aria-live="polite" aria-atomic="true">
         <div v-if="loading" class="loading">{{ t('SettingsSearch.Loading') }}</div>
         <div v-else-if="failed" class="empty">
           {{ t('SettingsSearch.Failed') }}
@@ -85,9 +123,6 @@
         </ul>
         <div v-else-if="!results.length" class="empty">
           {{ t('SettingsSearch.NoMatches') }}
-          <button type="button" class="text-action" @click="clearQuery">
-            {{ t('SettingsSearch.Clear') }}
-          </button>
         </div>
         <div v-else class="result-count">
           {{ t('SettingsSearch.Count', { total: results.length }, results.length) }}
@@ -105,7 +140,7 @@
           <div class="section-title" aria-hidden="true">{{ group.menu.title }}</div>
           <ul class="list" role="presentation">
             <li
-              v-for="{ entry, path, reason, index } in group.items"
+              v-for="{ entry, title, path, reason, index } in group.items"
               :id="listId + '-' + index"
               :key="entry.id"
               class="item"
@@ -115,10 +150,16 @@
               @click="choose(entry, false)"
             >
               <div class="result-content">
-                <Icon :icon="group.menu.icon" class="result-icon" aria-hidden="true" />
+                <span v-if="entry.service" class="result-icon" aria-hidden="true">
+                  <img :src="entry.service.logo" width="16" height="16" alt="" />
+                </span>
+                <Icon v-else :icon="group.menu.icon" class="result-icon" aria-hidden="true" />
                 <div class="result-title">
-                  <span><Highlight :text="entry.title" /></span>
-                  <span class="result-type">{{ types[entry.type] }}</span>
+                  <span><Highlight :text="title" /></span>
+                  <span v-if="entry.service?.enabled === false" class="result-type is-inactive">
+                    {{ t('AuthIntegrations.Disabled') }}
+                  </span>
+                  <span v-else class="result-type">{{ types[entry.type] }}</span>
                 </div>
                 <div v-if="path" class="result-path"><Highlight :text="path" /></div>
                 <div v-if="reason"><Highlight :text="reason" /></div>
@@ -141,7 +182,8 @@ import inputModality from '@/components/Settings/inputModality'
 import Icon from '@/components/Widgets/Icon/index.vue'
 import { message } from '@/utils/vue/message'
 import { loadSettingsIndex } from './index.js'
-import { matchSettings } from './match.js'
+import { clearHistory, getHistory, rememberQuery } from './history.js'
+import { matchSettings, searchTerms } from './match.js'
 import { cancelSettingsNavigation, navigateToSetting } from './navigate.js'
 
 defineOptions({ mixins: [inputModality] })
@@ -156,6 +198,8 @@ const list = ref()
 const listId = useId()
 const visible = ref(false)
 const query = ref('')
+const userId = computed(() => store.getters.currentUser?.id)
+const recentQueries = shallowRef([])
 const loading = ref(false)
 const failed = ref(false)
 const entries = shallowRef([])
@@ -176,9 +220,13 @@ const groups = computed(() => {
   }))
 })
 const results = computed(() => groups.value.flatMap((group) => group.items))
-const selectedId = computed(() =>
-  results.value.length ? listId + '-' + selected.value : undefined
+const showHistory = computed(
+  () => !loading.value && !failed.value && !query.value.trim() && recentQueries.value.length > 0
 )
+const optionCount = computed(() =>
+  showHistory.value ? recentQueries.value.length : results.value.length
+)
+const selectedId = computed(() => (optionCount.value ? listId + '-' + selected.value : undefined))
 const types = computed(() => ({
   page: t('SettingsSearch.Page'),
   tab: t('SettingsSearch.Tab'),
@@ -189,10 +237,7 @@ const types = computed(() => ({
 
 // Render literal text nodes, including for searches containing HTML or regular expression syntax.
 const highlightPattern = computed(() => {
-  const words = query.value
-    .trim()
-    .split(/\s+/)
-    .sort((a, b) => b.length - a.length)
+  const words = searchTerms(query.value).sort((a, b) => b.length - a.length)
   return new RegExp('(' + words.map(escapeRegExp).join('|') + ')', 'gi')
 })
 
@@ -219,6 +264,7 @@ watch([input, locale], ([field], _, onCleanup) => {
 
 function open() {
   cancelSettingsNavigation()
+  recentQueries.value = getHistory(userId.value)
   visible.value = true
   query.value = resume?.query || ''
   load()
@@ -268,20 +314,24 @@ watch(
     if (visible.value) load()
   }
 )
-watch(
-  () => store.getters.currentUser?.id,
-  () => {
-    cancelSettingsNavigation()
-    request++
-    query.value = ''
-    pending = resume = null
-    visible.value = false
-  }
-)
+watch(userId, () => {
+  cancelSettingsNavigation()
+  request++
+  query.value = ''
+  recentQueries.value = []
+  pending = resume = null
+  visible.value = false
+})
 onBeforeUnmount(() => request++)
 
-function clearQuery() {
-  query.value = ''
+function setQuery(text) {
+  query.value = text
+  input.value?.focus()
+}
+
+function clearRecentQueries() {
+  clearHistory(userId.value)
+  recentQueries.value = []
   input.value?.focus()
 }
 
@@ -299,13 +349,15 @@ function onKeydown(event) {
   if (event.isComposing || event.keyCode === 229 || input.value?.isComposing) return
   if (!['ArrowUp', 'ArrowDown', 'Enter'].includes(event.key)) return
   event.preventDefault()
-  if (!results.value.length) return
+  if (!optionCount.value) return
   if (event.key === 'Enter') {
-    if (!event.repeat) choose(results.value[selected.value].entry, true)
+    if (event.repeat) return
+    if (showHistory.value) setQuery(recentQueries.value[selected.value])
+    else choose(results.value[selected.value].entry, true)
     return
   }
   const next = selected.value + (event.key === 'ArrowDown' ? 1 : -1)
-  selected.value = Math.max(0, Math.min(next, results.value.length - 1))
+  selected.value = Math.max(0, Math.min(next, optionCount.value - 1))
   scrollToSelection()
 }
 
@@ -329,7 +381,10 @@ async function afterClose() {
   if (store.getters.isMobile) store.dispatch('app/closeSideBar', { withoutAnimation: false })
   const previous = { id: selection.entry.id, query: selection.query }
   try {
-    const result = await navigateToSetting(selection.entry, selection.keyboard)
+    const owner = userId.value
+    const result = await navigateToSetting(selection.entry, selection.keyboard, () => {
+      if (owner === userId.value) rememberQuery(owner, selection.query)
+    })
     if (current === request && result === 'blocked') resume = previous
   } catch {
     // The metadata refresh on selection can fail too. Never navigate on stale permissions.
@@ -348,9 +403,9 @@ async function afterClose() {
   display: flex;
   align-items: center;
   gap: var(--menu-icon-gap, 8px);
-  min-height: 34px;
+  min-height: 28px;
   margin: 8px 10px 4px;
-  padding: 6px 10px;
+  padding: 4px 10px;
   border-radius: 5px;
   border: 1px solid var(--menu-border, var(--el-border-color));
   color: color-mix(in srgb, var(--menu-text) 70%, var(--menu-bg));
@@ -399,7 +454,6 @@ async function afterClose() {
     padding-inline: var(--search-inset);
 
     :deep(.el-input__inner) {
-      font-size: 13px;
       text-overflow: ellipsis;
     }
   }
@@ -467,10 +521,37 @@ async function afterClose() {
     line-height: 20px;
   }
 
-  .settings-results {
+  .settings-history {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding-block: 8px;
+
+    .clear-history-btn {
+      background: transparent;
+      border: 0;
+      font-weight: 400;
+    }
+
+    .svg-icon {
+      flex: none;
+      width: 17px;
+      font-size: 15px;
+      color: var(--color-primary);
+    }
+
+    .item[aria-selected='true'] {
+      background: var(--el-color-primary-light-9);
+    }
+  }
+
+  .search-results {
     padding-top: 0;
     overscroll-behavior: contain;
+  }
 
+  .settings-results,
+  .settings-history {
     .section-title {
       padding-inline: var(--search-inset);
     }
@@ -490,7 +571,9 @@ async function afterClose() {
         visibility: visible;
       }
     }
+  }
 
+  .settings-results {
     .result-content {
       flex: 1;
       min-width: 0;
@@ -536,6 +619,10 @@ async function afterClose() {
       border-radius: 4px;
       background: var(--el-fill-color);
       color: var(--el-text-color-regular);
+
+      &.is-inactive {
+        background: var(--el-fill-color-light);
+      }
     }
 
     :deep(mark) {

@@ -5177,7 +5177,7 @@
     "SyncListHelp": "Fetch the latest user list from LDAP using the saved settings. This does not import users.",
     "SyncListTimeout": "The sync is taking longer than expected. Refresh the list later to check the result.",
     "SyncToOrganizations": "Sync to organizations",
-    "EnableHA": "Enable LDAP HA authentication"
+    "EnableHA": "Enable AD/LDAP HA authentication"
   },
   "SettingsPrivateKey": {
     "Summary": "Private key summary",
