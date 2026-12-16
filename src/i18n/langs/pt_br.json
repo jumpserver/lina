@@ -5440,5 +5440,15 @@
   },
   "HelpMenu": "Menu de ajuda",
   "SiteUrlHelp": "Endereço externo pelo qual os usuários acessam este sistema. É usado nos links de e-mails e outras notificações.",
-  "HelpMenuLinkHelp": "Endereço aberto por {menu} na barra superior."
+  "HelpMenuLinkHelp": "Endereço aberto por {menu} na barra superior.",
+  "ChatAIAttachmentSensitive": "O nome ou o conteúdo do anexo pode conter dados confidenciais. Verifique o nome do arquivo e remova senhas ou chaves antes de enviá-lo novamente.",
+  "ChatAIAttachmentTextTooLarge": "O assistente pode analisar até 512 KiB por arquivo de texto ou código. Divida o arquivo e envie as partes separadamente.",
+  "ChatAIAttachmentInvalidEncoding": "Não foi possível ler o anexo. Salve o arquivo em UTF-8 e envie-o novamente.",
+  "ChatAIAttachmentTypeMismatch": "O conteúdo do anexo não corresponde ao tipo de arquivo. Verifique o formato e envie o arquivo novamente.",
+  "ChatAIAttachmentInvalidImage": "A imagem é inválida ou a resolução é muito alta. Escolha outra imagem ou reduza a resolução.",
+  "ChatAIAttachmentUnavailable": "O anexo não está disponível. Verifique o nome do arquivo e selecione-o novamente.",
+  "ChatAIFailureInputTooLarge": "O tamanho da mensagem ou do anexo excede o limite. Encurte a mensagem ou divida o arquivo antes de enviar.",
+  "ChatAIFailureModelContextExceeded": "A mensagem, os anexos e o histórico da conversa excedem o limite de contexto do modelo.",
+  "ChatAIFailureReduceInput": "Encurte a mensagem, envie o arquivo em partes ou inicie uma nova conversa.",
+  "ChatAIAttachmentStorageFailed": "O assistente não conseguiu salvar ou ler o anexo. Peça ao administrador para verificar o espaço de armazenamento e as permissões."
 }

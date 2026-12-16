@@ -5439,5 +5439,15 @@
   },
   "HelpMenu": "Help menu",
   "SiteUrlHelp": "The external address users open to reach this system. Links in emails and other notifications use it.",
-  "HelpMenuLinkHelp": "Opened from {menu} in the top bar."
+  "HelpMenuLinkHelp": "Opened from {menu} in the top bar.",
+  "ChatAIAttachmentSensitive": "The attachment name or contents may contain sensitive data. Check the filename and remove passwords or keys before uploading again.",
+  "ChatAIAttachmentTextTooLarge": "The assistant can read up to 512 KiB per text or code file. Split the file and send the parts separately.",
+  "ChatAIAttachmentInvalidEncoding": "The assistant cannot read this file. Save it as UTF-8 and upload it again.",
+  "ChatAIAttachmentTypeMismatch": "The attachment contents do not match its file type. Check the format and upload it again.",
+  "ChatAIAttachmentInvalidImage": "The image is invalid or its resolution is too high. Choose a different image or lower its resolution.",
+  "ChatAIAttachmentUnavailable": "The attachment is unavailable. Check the filename and select the file again.",
+  "ChatAIFailureInputTooLarge": "The message or attachment is too large. Shorten the message or split the file before sending.",
+  "ChatAIFailureModelContextExceeded": "The message, attachments and conversation history exceed the model’s context limit.",
+  "ChatAIFailureReduceInput": "Shorten the message, send smaller sections of the file or start a new conversation.",
+  "ChatAIAttachmentStorageFailed": "The assistant could not save or read the attachment. Ask an administrator to check storage space and permissions."
 }

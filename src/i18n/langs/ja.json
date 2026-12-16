@@ -5446,5 +5446,15 @@
   },
   "HelpMenu": "ヘルプメニュー",
   "SiteUrlHelp": "ユーザーが外部からこのシステムにアクセスするアドレスです。メールなどの通知内のリンクに使用されます。",
-  "HelpMenuLinkHelp": "上部バーの「{menu}」で開くアドレスです。"
+  "HelpMenuLinkHelp": "上部バーの「{menu}」で開くアドレスです。",
+  "ChatAIAttachmentSensitive": "添付ファイルの名前または内容に機密情報が含まれている可能性があります。ファイル名を確認し、パスワードや鍵などを削除してから再度アップロードしてください。",
+  "ChatAIAttachmentTextTooLarge": "テキストやコードは 1 ファイルあたり 512 KiB まで解析できます。ファイルを分割して個別に送信してください。",
+  "ChatAIAttachmentInvalidEncoding": "添付ファイルを読み取れません。UTF-8 で保存して再度アップロードしてください。",
+  "ChatAIAttachmentTypeMismatch": "添付ファイルの内容と種類が一致しません。形式を確認して再度アップロードしてください。",
+  "ChatAIAttachmentInvalidImage": "画像が無効か、解像度が高すぎます。別の画像を選択するか、解像度を下げてください。",
+  "ChatAIAttachmentUnavailable": "添付ファイルを使用できません。ファイル名を確認して再度選択してください。",
+  "ChatAIFailureInputTooLarge": "メッセージまたは添付ファイルが大きすぎます。メッセージを短くするか、ファイルを分割して送信してください。",
+  "ChatAIFailureModelContextExceeded": "メッセージ、添付ファイル、会話履歴の合計がモデルのコンテキスト上限を超えています。",
+  "ChatAIFailureReduceInput": "メッセージを短くするか、ファイルを分割して送信するか、新しい会話を開始してください。",
+  "ChatAIAttachmentStorageFailed": "AI アシスタントが添付ファイルを保存または読み取りできませんでした。ストレージの空き容量と権限の確認を管理者に依頼してください。"
 }
