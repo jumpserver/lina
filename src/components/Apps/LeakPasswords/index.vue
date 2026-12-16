@@ -131,7 +131,7 @@
               :disabled="!canManage || pending"
               @click="startEdit(item)"
             >
-              <template #icon><svg-icon icon-class="pencil" /></template>
+              <template #icon><svg-icon icon-class="action-edit" /></template>
             </el-button>
             <el-button
               class="settings-list__row-icon settings-list__row-icon--danger weak-passwords__remove"
@@ -142,7 +142,7 @@
               :loading="pendingIds.includes(item.id)"
               @click="removeEntries([item.id])"
             >
-              <template #icon><svg-icon icon-class="trash-can" /></template>
+              <template #icon><svg-icon icon-class="action-remove" /></template>
             </el-button>
           </template>
         </div>

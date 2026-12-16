@@ -32,14 +32,17 @@
           width="135"
         >
           <template #default="scope">
-            <el-button icon="Minus" size="small" type="danger" @click="removeAccount(scope.row)" />
+            <el-button size="small" type="danger" @click="removeAccount(scope.row)">
+              <template #icon><svg-icon icon-class="action-remove" /></template>
+            </el-button>
             <el-button
               :disabled="!!scope.row.template"
-              icon="Edit"
               size="small"
               type="primary"
               @click="onEditClick(scope.row)"
-            />
+            >
+              <template #icon><svg-icon icon-class="action-edit" /></template>
+            </el-button>
           </template>
         </el-table-column>
       </el-table>

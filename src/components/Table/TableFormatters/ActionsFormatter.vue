@@ -23,7 +23,7 @@
           >
             <Icon
               v-if="action.icon"
-              :icon="action.icon === 'action-edit' ? 'action-edit-filled' : action.icon"
+              :icon="action.icon"
               :style="action.iconStyle"
               class="pre-icon"
             />
