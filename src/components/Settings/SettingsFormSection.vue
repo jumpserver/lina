@@ -30,6 +30,7 @@
 <script>
 import { useId } from 'vue'
 import { SETTINGS_FORM_SECTIONS } from './context'
+import { highlightSetting } from './highlight'
 import SettingsSectionToggle from './SettingsSectionToggle.vue'
 
 // Visual sections share their owning FormCard's model, validation and submit.
@@ -50,14 +51,7 @@ export default {
       if (!this.expanded) this.$emit('update:expanded', true)
     },
     highlightTitle() {
-      const highlight = {
-        backgroundColor: 'color-mix(in srgb, var(--el-color-primary) 22%, transparent)'
-      }
-      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      const frames = reducedMotion
-        ? [highlight, highlight]
-        : [{}, { ...highlight, offset: 0.06 }, { ...highlight, offset: 0.24 }, {}]
-      return this.$refs.titleLabel.animate(frames, { duration: 1000 })
+      return highlightSetting(this.$refs.titleLabel)
     }
   },
   props: {

@@ -131,3 +131,16 @@ export function getAuthItems() {
     description: item.description || t('AuthIntegrations.PlatformHelp', { platform: item.title })
   }))
 }
+
+export function groupAuthMethods(items) {
+  return [
+    { id: 'directory', label: t('AuthIntegrations.Directory') },
+    { id: 'SSO', label: t('SSO') },
+    { id: 'collaboration', label: t('AuthIntegrations.Collaboration') },
+    { id: 'device', label: t('AuthIntegrations.Device') }
+  ].map(({ id, label }) => ({
+    id,
+    label,
+    items: items.filter((item) => item.type === id)
+  }))
+}

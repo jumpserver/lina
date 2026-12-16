@@ -10,6 +10,7 @@
   <FormActionButton
     v-for="action in dialogs"
     :key="action.name"
+    :data-setting-field="action.name === 'sync' ? config.key('SYNC') : undefined"
     class="settings-reset-action"
     size="small"
     :disabled="disabled"

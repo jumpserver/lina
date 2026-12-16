@@ -12,6 +12,7 @@
       <SettingsCatalog
         v-model:query="query"
         :groups="templateGroups"
+        :unfiltered-groups="unfilteredGroups"
         actions-position="start"
         :search-width="280"
         search-shortcut
@@ -27,7 +28,7 @@
         :loading-text="$t('Loading')"
         :error="requestError"
         :retry-label="$t('Retry')"
-        :empty="!filteredTemplates.length"
+        :empty="!templateGroups.length"
         :empty-text="
           canManage
             ? $t(
@@ -40,6 +41,7 @@
         <template #heading-actions>
           <el-button
             class="notification-templates__general-action"
+            data-setting-field="EMAIL_SUBJECT_PREFIX"
             :disabled="!canEditEmail"
             @click="generalVisible = true"
           >
@@ -108,6 +110,8 @@ import TemplateEditorDrawer from './TemplateEditorDrawer.vue'
 import {
   USER_CREATED_TEMPLATE,
   templateGroup,
+  templateTitle,
+  groupTemplates,
   templateDescriptionKey,
   errorText
 } from './templateState'
@@ -173,22 +177,20 @@ export default {
         }
       })
     },
-    filteredTemplates() {
-      const query = this.query.trim().normalize('NFKC').toLocaleLowerCase()
-      return this.templateItems.filter((item) =>
-        `${item.title} ${item.description}`.normalize('NFKC').toLocaleLowerCase().includes(query)
-      )
+    unfilteredGroups() {
+      return groupTemplates(this.templateItems, this.$t)
     },
     templateGroups() {
-      return ['User', 'Security', 'Session', 'Other']
-        .map((id) => {
-          const items = this.filteredTemplates.filter((item) => item.category === id)
-          return {
-            id,
-            label: this.$t(`NotificationTemplates.${id}Group`),
-            count: items.length,
-            items
-          }
+      const query = this.query.trim().normalize('NFKC').toLocaleLowerCase()
+      return this.unfilteredGroups
+        .map(({ id, label, items: candidates }) => {
+          const items = candidates.filter((item) =>
+            `${item.title} ${item.description}`
+              .normalize('NFKC')
+              .toLocaleLowerCase()
+              .includes(query)
+          )
+          return { id, label, count: items.length, items }
         })
         .filter((group) => group.items.length > 0)
     }
@@ -236,13 +238,11 @@ export default {
   },
   methods: {
     templateLabel(item) {
-      const labels = {
-        [USER_CREATED_TEMPLATE]: 'NotificationTemplates.Created',
-        'users/_msg_account_expire_reminder.html': 'NotificationTemplates.UserExpiring'
-      }
-      return labels[item.template_name]
-        ? this.$t(labels[item.template_name])
-        : item.label || item.subject || item.template_name
+      return templateTitle(
+        item.template_name,
+        item.label || item.subject || item.template_name,
+        this.$t
+      )
     },
     async fetchTemplates() {
       if (this.loading) return

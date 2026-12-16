@@ -5449,5 +5449,29 @@
   "ChatAIFailureInputTooLarge": "消息或附件过大。请缩短消息或拆分文件后再发送。",
   "ChatAIFailureModelContextExceeded": "消息、附件和对话历史的总长度超出了模型的上下文限制。",
   "ChatAIFailureReduceInput": "请缩短消息、分段发送文件，或开启新对话。",
-  "ChatAIAttachmentStorageFailed": "AI 助手无法保存或读取附件。请联系管理员检查存储空间和权限。"
+  "ChatAIAttachmentStorageFailed": "AI 助手无法保存或读取附件。请联系管理员检查存储空间和权限。",
+  "SettingsSearch": {
+    "Title": "搜索设置",
+    "Placeholder": "设置名称、变量名或描述",
+    "Loading": "正在加载设置项…",
+    "Failed": "设置项加载失败",
+    "Count": "找到 {total} 个结果",
+    "NoMatches": "未找到匹配的设置，试试更短的关键词或其他说法",
+    "Clear": "清空搜索",
+    "Page": "页面",
+    "Tab": "页签",
+    "Section": "分区",
+    "Card": "卡片",
+    "Field": "设置项",
+    "Unavailable": "该设置当前不可用",
+    "Blocked": "请先处理当前页面未保存的更改",
+    "NotFound": "已打开相关页面，未找到对应设置项",
+    "SmtpRequired": "选择 SMTP 后可设置端口",
+    "SmtpOnly": "仅适用于 SMTP",
+    "RestoreFilter": "恢复筛选",
+    "TwoStepVerification": "两步验证",
+    "ScopeHint": "跨菜单、标签页和设置项搜索",
+    "KeywordsHint": "用空格分隔多个关键词，缩小搜索范围",
+    "LocateHint": "选择结果后，自动跳转并高亮对应位置"
+  }
 }

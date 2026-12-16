@@ -5543,5 +5543,29 @@
   "ChatAIFailureInputTooLarge": "Le message ou la pièce jointe est trop volumineux. Raccourcissez le message ou découpez le fichier avant l’envoi.",
   "ChatAIFailureModelContextExceeded": "Le message, les pièces jointes et l’historique de la conversation dépassent la limite de contexte du modèle.",
   "ChatAIFailureReduceInput": "Raccourcissez le message, envoyez le fichier en plusieurs parties ou démarrez une nouvelle conversation.",
-  "ChatAIAttachmentStorageFailed": "L’assistant n’a pas pu enregistrer ou lire la pièce jointe. Demandez à un administrateur de vérifier l’espace de stockage et les autorisations."
+  "ChatAIAttachmentStorageFailed": "L’assistant n’a pas pu enregistrer ou lire la pièce jointe. Demandez à un administrateur de vérifier l’espace de stockage et les autorisations.",
+  "SettingsSearch": {
+    "Title": "Rechercher un paramètre",
+    "Placeholder": "Rechercher par nom de paramètre, nom de variable ou description",
+    "Loading": "Chargement des paramètres…",
+    "Failed": "Échec du chargement des paramètres",
+    "Count": "{total} résultat | {total} résultats",
+    "NoMatches": "Aucun paramètre trouvé. Essayez un mot-clé plus court ou différent.",
+    "Clear": "Effacer la recherche",
+    "Page": "Page",
+    "Tab": "Onglet",
+    "Section": "Section",
+    "Card": "Carte",
+    "Field": "Paramètre",
+    "Unavailable": "Ce paramètre est actuellement indisponible",
+    "Blocked": "Enregistrez ou annulez d’abord les modifications de cette page",
+    "NotFound": "La page correspondante est ouverte, mais le paramètre est introuvable",
+    "SmtpRequired": "Sélectionnez SMTP pour configurer le port",
+    "SmtpOnly": "Uniquement pour SMTP",
+    "RestoreFilter": "Rétablir les filtres",
+    "TwoStepVerification": "Validation en deux étapes",
+    "ScopeHint": "Recherchez dans les menus, les onglets et les paramètres",
+    "KeywordsHint": "Séparez les mots-clés par des espaces pour affiner la recherche",
+    "LocateHint": "Sélectionnez un résultat pour accéder au paramètre en surbrillance"
+  }
 }

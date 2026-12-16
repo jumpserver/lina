@@ -61,6 +61,7 @@ export default {
           attrs: {
             type: 'primary',
             label: this.$t('Import'),
+            'data-setting-field': 'ImportLicense',
             disabled: false
           },
           callbacks: {

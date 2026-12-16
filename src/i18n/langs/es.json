@@ -5450,5 +5450,29 @@
   "ChatAIFailureInputTooLarge": "El mensaje o el archivo adjunto es demasiado grande. Acorta el mensaje o divide el archivo antes de enviarlo.",
   "ChatAIFailureModelContextExceeded": "El mensaje, los archivos adjuntos y el historial de la conversación superan el límite de contexto del modelo.",
   "ChatAIFailureReduceInput": "Acorta el mensaje, envía el archivo por partes o inicia una nueva conversación.",
-  "ChatAIAttachmentStorageFailed": "El asistente no pudo guardar o leer el archivo adjunto. Pide al administrador que compruebe el espacio de almacenamiento y los permisos."
+  "ChatAIAttachmentStorageFailed": "El asistente no pudo guardar o leer el archivo adjunto. Pide al administrador que compruebe el espacio de almacenamiento y los permisos.",
+  "SettingsSearch": {
+    "Title": "Buscar ajustes",
+    "Placeholder": "Buscar por nombre del ajuste, variable o descripción",
+    "Loading": "Cargando ajustes…",
+    "Failed": "Error al cargar los ajustes",
+    "Count": "{total} resultado | {total} resultados",
+    "NoMatches": "No hay ajustes que coincidan. Prueba otra palabra clave o una más corta.",
+    "Clear": "Borrar búsqueda",
+    "Page": "Página",
+    "Tab": "Pestaña",
+    "Section": "Sección",
+    "Card": "Tarjeta",
+    "Field": "Ajuste",
+    "Unavailable": "Este ajuste no está disponible en este momento",
+    "Blocked": "Primero guarda o descarta los cambios de esta página",
+    "NotFound": "Se abrió la página relacionada, pero no se encontró el ajuste",
+    "SmtpRequired": "Selecciona SMTP para configurar el puerto",
+    "SmtpOnly": "Solo se aplica a SMTP",
+    "RestoreFilter": "Restaurar filtros",
+    "TwoStepVerification": "Verificación en dos pasos",
+    "ScopeHint": "Busca en menús, pestañas y ajustes",
+    "KeywordsHint": "Separa las palabras clave con espacios para acotar la búsqueda",
+    "LocateHint": "Selecciona un resultado para ir al ajuste resaltado"
+  }
 }

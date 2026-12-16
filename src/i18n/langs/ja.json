@@ -5456,5 +5456,29 @@
   "ChatAIFailureInputTooLarge": "メッセージまたは添付ファイルが大きすぎます。メッセージを短くするか、ファイルを分割して送信してください。",
   "ChatAIFailureModelContextExceeded": "メッセージ、添付ファイル、会話履歴の合計がモデルのコンテキスト上限を超えています。",
   "ChatAIFailureReduceInput": "メッセージを短くするか、ファイルを分割して送信するか、新しい会話を開始してください。",
-  "ChatAIAttachmentStorageFailed": "AI アシスタントが添付ファイルを保存または読み取りできませんでした。ストレージの空き容量と権限の確認を管理者に依頼してください。"
+  "ChatAIAttachmentStorageFailed": "AI アシスタントが添付ファイルを保存または読み取りできませんでした。ストレージの空き容量と権限の確認を管理者に依頼してください。",
+  "SettingsSearch": {
+    "Title": "設定を検索",
+    "Placeholder": "設定名、変数名、説明で検索",
+    "Loading": "設定項目を読み込んでいます…",
+    "Failed": "設定項目の読み込みに失敗しました",
+    "Count": "{total} 件の検索結果",
+    "NoMatches": "一致する設定がありません。短いキーワードや別の表現をお試しください。",
+    "Clear": "検索をクリア",
+    "Page": "ページ",
+    "Tab": "タブ",
+    "Section": "セクション",
+    "Card": "カード",
+    "Field": "設定項目",
+    "Unavailable": "この設定は現在利用できません",
+    "Blocked": "先にこのページの変更を保存するか破棄してください",
+    "NotFound": "関連ページを開きましたが、該当する設定項目が見つかりませんでした",
+    "SmtpRequired": "SMTP を選択するとポートを設定できます",
+    "SmtpOnly": "SMTP の場合のみ",
+    "RestoreFilter": "絞り込み条件を復元",
+    "TwoStepVerification": "2 段階認証",
+    "ScopeHint": "メニュー、タブ、設定項目を横断して検索できます",
+    "KeywordsHint": "キーワードをスペースで区切って検索範囲を絞り込めます",
+    "LocateHint": "結果を選択すると、該当箇所に移動してハイライト表示します"
+  }
 }

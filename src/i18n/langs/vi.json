@@ -5452,5 +5452,29 @@
   "ChatAIFailureInputTooLarge": "Tin nhắn hoặc tệp đính kèm quá lớn. Hãy rút ngắn tin nhắn hoặc chia nhỏ tệp trước khi gửi.",
   "ChatAIFailureModelContextExceeded": "Tổng độ dài của tin nhắn, tệp đính kèm và lịch sử trò chuyện vượt quá giới hạn ngữ cảnh của mô hình.",
   "ChatAIFailureReduceInput": "Hãy rút ngắn tin nhắn, gửi từng phần của tệp hoặc bắt đầu cuộc trò chuyện mới.",
-  "ChatAIAttachmentStorageFailed": "Trợ lý không thể lưu hoặc đọc tệp đính kèm. Vui lòng liên hệ với quản trị viên để kiểm tra dung lượng lưu trữ và quyền truy cập."
+  "ChatAIAttachmentStorageFailed": "Trợ lý không thể lưu hoặc đọc tệp đính kèm. Vui lòng liên hệ với quản trị viên để kiểm tra dung lượng lưu trữ và quyền truy cập.",
+  "SettingsSearch": {
+    "Title": "Tìm cài đặt",
+    "Placeholder": "Tìm theo tên cài đặt, tên biến hoặc mô tả",
+    "Loading": "Đang tải các mục cài đặt…",
+    "Failed": "Không thể tải các mục cài đặt",
+    "Count": "Tìm thấy {total} kết quả",
+    "NoMatches": "Không tìm thấy cài đặt phù hợp. Hãy thử từ khóa khác hoặc ngắn hơn.",
+    "Clear": "Xóa tìm kiếm",
+    "Page": "Trang",
+    "Tab": "Thẻ",
+    "Section": "Phần",
+    "Card": "Thẻ thông tin",
+    "Field": "Mục cài đặt",
+    "Unavailable": "Cài đặt này hiện không khả dụng",
+    "Blocked": "Trước tiên, hãy lưu hoặc hủy các thay đổi trên trang này",
+    "NotFound": "Đã mở trang liên quan nhưng không tìm thấy mục cài đặt",
+    "SmtpRequired": "Chọn SMTP để thiết lập cổng",
+    "SmtpOnly": "Chỉ áp dụng cho SMTP",
+    "RestoreFilter": "Khôi phục bộ lọc",
+    "TwoStepVerification": "Xác minh hai bước",
+    "ScopeHint": "Tìm trong các menu, thẻ và mục cài đặt",
+    "KeywordsHint": "Phân tách các từ khóa bằng dấu cách để thu hẹp phạm vi tìm kiếm",
+    "LocateHint": "Chọn một kết quả để chuyển đến mục cài đặt được tô sáng"
+  }
 }

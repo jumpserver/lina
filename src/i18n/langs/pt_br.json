@@ -5450,5 +5450,29 @@
   "ChatAIFailureInputTooLarge": "O tamanho da mensagem ou do anexo excede o limite. Encurte a mensagem ou divida o arquivo antes de enviar.",
   "ChatAIFailureModelContextExceeded": "A mensagem, os anexos e o histórico da conversa excedem o limite de contexto do modelo.",
   "ChatAIFailureReduceInput": "Encurte a mensagem, envie o arquivo em partes ou inicie uma nova conversa.",
-  "ChatAIAttachmentStorageFailed": "O assistente não conseguiu salvar ou ler o anexo. Peça ao administrador para verificar o espaço de armazenamento e as permissões."
+  "ChatAIAttachmentStorageFailed": "O assistente não conseguiu salvar ou ler o anexo. Peça ao administrador para verificar o espaço de armazenamento e as permissões.",
+  "SettingsSearch": {
+    "Title": "Pesquisar configurações",
+    "Placeholder": "Pesquisar por nome da configuração, variável ou descrição",
+    "Loading": "Carregando configurações…",
+    "Failed": "Falha ao carregar as configurações",
+    "Count": "{total} resultado | {total} resultados",
+    "NoMatches": "Nenhuma configuração encontrada. Tente uma palavra-chave mais curta ou diferente.",
+    "Clear": "Limpar pesquisa",
+    "Page": "Página",
+    "Tab": "Aba",
+    "Section": "Seção",
+    "Card": "Cartão",
+    "Field": "Configuração",
+    "Unavailable": "Esta configuração não está disponível no momento",
+    "Blocked": "Salve ou descarte as alterações desta página primeiro",
+    "NotFound": "A página relacionada foi aberta, mas a configuração não foi encontrada",
+    "SmtpRequired": "Selecione SMTP para configurar a porta",
+    "SmtpOnly": "Aplica-se apenas ao SMTP",
+    "RestoreFilter": "Restaurar filtros",
+    "TwoStepVerification": "Verificação em duas etapas",
+    "ScopeHint": "Pesquise em menus, abas e configurações",
+    "KeywordsHint": "Separe as palavras-chave com espaços para refinar a pesquisa",
+    "LocateHint": "Selecione um resultado para ir à configuração destacada"
+  }
 }

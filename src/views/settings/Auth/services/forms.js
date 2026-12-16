@@ -150,9 +150,13 @@ const forms = {
   }
 }
 
+export function getServiceDefinition(vm) {
+  return forms[vm.service.name](createFields(vm), vm)
+}
+
 export function createServiceForm(vm) {
   const { name } = vm.service
-  const { sections, testFields = [] } = forms[name](createFields(vm), vm)
+  const { sections, testFields = [] } = getServiceDefinition(vm)
   const fieldsMeta = Object.assign({}, ...Object.values(sections))
   for (const [key, meta] of Object.entries(fieldsMeta)) {
     meta.preserveLabelCase = true

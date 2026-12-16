@@ -17,6 +17,7 @@
         v-for="category in categories"
         :key="category.category"
         class="subscription-group"
+        @reveal-setting="collapsed[category.category] = false"
         :aria-labelledby="tableId + '-heading-' + category.category"
       >
         <h3 :id="tableId + '-heading-' + category.category" class="settings-section-heading">
@@ -115,6 +116,7 @@
 
 <script>
 import { useId } from 'vue'
+import { subscriptionCategories, subscriptionEvents } from './events'
 import IBox from '@/components/Common/IBox/index.vue'
 import SettingsSectionToggle from '@/components/Settings/SettingsSectionToggle.vue'
 import inputModality from '@/components/Settings/inputModality'
@@ -150,38 +152,10 @@ export default {
   },
   computed: {
     categoryTitles() {
-      return {
-        terminal: this.$t('SubscriptionSettings.AssetSessions'),
-        Workbench: this.$t('JobCenter'),
-        storage: this.$t('SubscriptionSettings.CommandReplayStorage'),
-        Authentication: this.$t('SubscriptionSettings.LoginSecurity'),
-        Components: this.$t('SubscriptionSettings.ComponentMonitoring')
-      }
+      return subscriptionCategories(this.$t)
     },
-    // The session and job events share the same server label but have different triggers.
     events() {
-      return {
-        CommandAlertMessage: {
-          name: this.$t('SubscriptionSettings.SessionCommandRejected'),
-          description: this.$t('SubscriptionSettings.SessionCommandRejectedHelp')
-        },
-        CommandExecutionAlert: {
-          name: this.$t('SubscriptionSettings.JobCommandBlocked'),
-          description: this.$t('SubscriptionSettings.JobCommandBlockedHelp')
-        },
-        StorageConnectivityMessage: {
-          name: this.$t('SubscriptionSettings.StorageCheckFailed'),
-          description: this.$t('SubscriptionSettings.StorageCheckFailedHelp')
-        },
-        LoginBlockedMessage: {
-          name: this.$t('SubscriptionSettings.LoginLockout'),
-          description: this.$t('SubscriptionSettings.LoginLockoutHelp')
-        },
-        ServerPerformanceMessage: {
-          name: this.$t('SubscriptionSettings.ComponentHealthAlert'),
-          description: this.$t('SubscriptionSettings.ComponentHealthAlertHelp')
-        }
-      }
+      return subscriptionEvents(this.$t)
     },
     channels() {
       const channels = [{ name: 'site_msg', name_display: this.$t('SubscriptionSettings.Inbox') }]
