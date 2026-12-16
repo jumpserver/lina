@@ -89,7 +89,7 @@ test('system settings use one full-width panel with centered content by default'
   assert.equal((html.match(/class="settings-form-panel(?: |")/g) || []).length, 1)
   assert.doesNotMatch(html, /settings-form-panel--constrained/)
   assert.doesNotMatch(html, /settings-form-panel--start/)
-  assert.match(html, /--settings-form-panel-width:1000px/)
+  assert.match(html, /--settings-form-panel-max-width:1000px/)
   assert.match(html, /--settings-control-width:580px/)
 })
 

@@ -1689,7 +1689,6 @@
   "NUMBER_REQUIRED": "Debe incluir números",
   "Name": "Nombre",
   "NameTooLong32": "El nombre no puede superar los 32 caracteres",
-  "NavHelp": "Enlaces de la barra de navegación",
   "Navigation": "navegación",
   "NeedReLogin": "Necesita volver a iniciar sesión",
   "NeedUpdatePassword": "Necesita cambiar contraseña",
@@ -5438,5 +5437,8 @@
     "Applications": "@:Applications",
     "Documentation": "@:Documentation",
     "TaskOverview": "@:Overview"
-  }
+  },
+  "HelpMenu": "Menú de ayuda",
+  "SiteUrlHelp": "Dirección externa con la que los usuarios acceden a este sistema. Se usa en los enlaces de correos y otras notificaciones.",
+  "HelpMenuLinkHelp": "Dirección que abre {menu} en la barra superior."
 }

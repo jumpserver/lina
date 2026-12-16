@@ -46,7 +46,7 @@ export default {
   computed: {
     panelStyle() {
       return {
-        '--settings-form-panel-width': cssWidth(this.maxWidth),
+        '--settings-form-panel-max-width': cssWidth(this.maxWidth),
         '--settings-control-width': cssWidth(this.controlWidth)
       }
     }
@@ -56,6 +56,7 @@ export default {
 
 <style scoped>
 .settings-form-panel {
+  --settings-form-panel-width: var(--settings-form-panel-max-width);
   --settings-panel-padding: 20px;
   --settings-panel-padding-top: var(--settings-panel-padding);
   box-sizing: border-box;
@@ -66,6 +67,16 @@ export default {
     var(--settings-panel-padding);
   border-radius: var(--page-alert-border-radius, 4px);
   background: var(--panel-background-color, var(--el-bg-color, #fff));
+}
+
+/* A standard form only needs its control, an inline action and the card
+   padding. Size the column to that so the spare width is split evenly on
+   both sides instead of collecting on the right. */
+.settings-form-panel:has(.settings-data-form--standard) {
+  --settings-form-panel-width: min(
+    var(--settings-form-panel-max-width),
+    calc(var(--settings-control-width) + 180px)
+  );
 }
 
 .settings-form-panel--plain {
@@ -97,9 +108,7 @@ export default {
   margin-inline: auto;
 }
 
-/* Keep the full 80px heading offset on both sides of the 580px control,
-   plus 26px of card padding and a 1px border per side. */
-@container settings-panel (width >= calc(580px + 2 * (80px + 27px) + 160px)) {
+@container settings-panel (width > calc(660px + 240px)) {
   .settings-form-panel__content:has(.settings-form-outline:not([hidden])) {
     --settings-outline-display: block;
     width: 100%;
@@ -108,10 +117,10 @@ export default {
   .settings-form-panel__content
     :deep(.settings-data-form--standard:has(> .settings-form-outline:not([hidden]))) {
     display: grid;
-    /* Shrink the outline before the field indent changes. */
+    /* Keep the outline next to the form and center the pair. */
     grid-template-columns:
-      minmax(0, 1fr) minmax(0, var(--settings-form-panel-width)) minmax(0, 1fr)
-      clamp(160px, calc(100% - var(--settings-control-width) - 2 * (80px + 27px)), 240px);
+      minmax(0, 1fr) minmax(0, var(--settings-form-panel-width)) 240px
+      minmax(0, 1fr);
     align-items: start;
   }
 
@@ -122,7 +131,7 @@ export default {
   }
 
   .settings-form-panel__content :deep(.settings-form-outline) {
-    grid-column: 4;
+    grid-column: 3;
   }
 }
 

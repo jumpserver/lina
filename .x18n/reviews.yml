@@ -5865,6 +5865,26 @@ sources:
     fr: 8f9c5e1b60643
     pt_br: 8f9c5e1b60643
     vi: 8f9c5e1b60643
+  HelpMenu:
+    es: 74456c54325af
+    fr: 74456c54325af
+    ja: 74456c54325af
+    ko: 74456c54325af
+    pt_br: 74456c54325af
+    ru: 74456c54325af
+    vi: 74456c54325af
+    zh: 74456c54325af
+    zh_hant: 74456c54325af
+  HelpMenuLinkHelp:
+    es: 894181f6d1768
+    fr: 894181f6d1768
+    ja: 894181f6d1768
+    ko: 894181f6d1768
+    pt_br: 894181f6d1768
+    ru: 894181f6d1768
+    vi: 894181f6d1768
+    zh: 894181f6d1768
+    zh_hant: 894181f6d1768
   Hide:
     fr: 1d044851aa3ede
     pt_br: 1d044851aa3ede
@@ -11418,6 +11438,16 @@ sources:
     vi: 1ff902608f17c9
     zh: 1ff902608f17c9
     zh_hant: 1ff902608f17c9
+  SiteUrlHelp:
+    es: fa7839b8a854
+    fr: fa7839b8a854
+    ja: fa7839b8a854
+    ko: fa7839b8a854
+    pt_br: fa7839b8a854
+    ru: fa7839b8a854
+    vi: fa7839b8a854
+    zh: fa7839b8a854
+    zh_hant: fa7839b8a854
   SkipCount:
     fr: d662470b87c08
     pt_br: d662470b87c08

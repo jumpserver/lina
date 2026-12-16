@@ -1470,7 +1470,6 @@
   "NUMBER_REQUIRED": "必须包含数字",
   "Name": "名称",
   "NameTooLong32": "名称不能超过32个字符",
-  "NavHelp": "导航栏链接",
   "Navigation": "导航",
   "NeedReLogin": "需要重新登录",
   "NeedUpdatePassword": "需改密",
@@ -5437,5 +5436,8 @@
     "Applications": "应用列表",
     "Documentation": "参考文档",
     "TaskOverview": "任务概览"
-  }
+  },
+  "HelpMenu": "帮助菜单",
+  "SiteUrlHelp": "用户从外部访问本系统的地址，邮件等通知中的链接会使用它。",
+  "HelpMenuLinkHelp": "顶栏「{menu}」打开的地址。"
 }

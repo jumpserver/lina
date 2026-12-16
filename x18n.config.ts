@@ -16,6 +16,7 @@ export default defineConfig({
       'PersonalSecurity.FileSummary',
       'PersonalSecurity.FileDetails',
       'ProfileLoginPassword.Description',
+      'HelpMenu',
       'SettingsForm.BasicSection'
     ]
   }

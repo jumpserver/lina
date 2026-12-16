@@ -1478,7 +1478,6 @@
   "NUMBER_REQUIRED": "Должен содержать цифры",
   "Name": "Имя",
   "NameTooLong32": "Имя не может превышать 32 символа",
-  "NavHelp": "Ссылки на навигационную панель",
   "Navigation": "Навигация",
   "NeedReLogin": "Необходимо войти повторно",
   "NeedUpdatePassword": "Требуется смена пароля",
@@ -5437,5 +5436,8 @@
     "Applications": "@:Applications",
     "Documentation": "@:Documentation",
     "TaskOverview": "@:Overview"
-  }
+  },
+  "HelpMenu": "Меню помощи",
+  "SiteUrlHelp": "Внешний адрес, по которому пользователи открывают систему. Используется в ссылках в письмах и других уведомлениях.",
+  "HelpMenuLinkHelp": "Адрес, который открывает пункт «{menu}» на верхней панели."
 }

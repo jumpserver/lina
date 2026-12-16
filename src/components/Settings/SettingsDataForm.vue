@@ -914,19 +914,10 @@ export default {
 
   :deep(.form-fields.el-form) {
     .settings-card--top-labels {
-      // The body already excludes its padding. The footer measures from the card edges.
+      // Headings, labels, controls and actions share the content's left edge.
       > .settings-card__body,
       > .settings-card__footer {
-        --settings-standard-field-indent: max(
-          0px,
-          (100% - 2 * var(--settings-footer-content-inset, 0px) - var(--settings-control-width)) / 2
-        );
-      }
-
-      // Center the heading around the same input column, with up to 80px
-      // on either side. Inline field actions can use the space beyond it.
-      .settings-form-section__intro {
-        margin-inline: max(0px, calc(var(--settings-standard-field-indent) - 80px));
+        --settings-standard-field-indent: 0px;
       }
 
       .el-form-item__content > .help-block {

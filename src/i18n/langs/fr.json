@@ -1390,7 +1390,6 @@
   "NUMBER_REQUIRED": "Doit contenir des chiffres",
   "Name": "Nom",
   "NameTooLong32": "Le nom ne doit pas dépasser 32 caractères",
-  "NavHelp": "Navigation",
   "Navigation": "Navigation",
   "NeedReLogin": "Reconnexion nécessaire",
   "NeedUpdatePassword": "Mise à jour du mot de passe requise",
@@ -5531,5 +5530,8 @@
     "Applications": "@:Applications",
     "Documentation": "@:Documentation",
     "TaskOverview": "@:Overview"
-  }
+  },
+  "HelpMenu": "Menu Aide",
+  "SiteUrlHelp": "Adresse externe par laquelle les utilisateurs accèdent à ce système. Elle sert aux liens des e-mails et autres notifications.",
+  "HelpMenuLinkHelp": "Adresse ouverte par {menu} dans la barre supérieure."
 }

@@ -1380,7 +1380,6 @@
   "NUMBER_REQUIRED": "Phải chứa chữ số",
   "Name": "Tên.",
   "NameTooLong32": "Tên không được vượt quá 32 ký tự",
-  "NavHelp": "Liên kết thanh điều hướng",
   "Navigation": "Điều hướng",
   "NeedReLogin": "Cần đăng nhập lại",
   "NeedUpdatePassword": "Cần thay đổi mật khẩu",
@@ -5440,5 +5439,8 @@
     "Applications": "@:Applications",
     "Documentation": "@:Documentation",
     "TaskOverview": "@:Overview"
-  }
+  },
+  "HelpMenu": "Menu trợ giúp",
+  "SiteUrlHelp": "Địa chỉ bên ngoài người dùng dùng để truy cập hệ thống. Được dùng cho liên kết trong email và các thông báo khác.",
+  "HelpMenuLinkHelp": "Địa chỉ được mở từ {menu} trên thanh trên cùng."
 }
