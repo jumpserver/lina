@@ -83,8 +83,12 @@ export default {
   margin-inline: 0 auto;
 }
 
-.settings-form-panel__viewport {
-  container: settings-panel / inline-size;
+/* Hide the outline before the sidebar folds at 992px. Keep it hidden when
+   the collapsed sidebar gives the form more space. */
+@media (min-width: 1024px) {
+  .settings-form-panel__viewport {
+    container: settings-panel / inline-size;
+  }
 }
 
 .settings-form-panel__content {
