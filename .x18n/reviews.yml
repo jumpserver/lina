@@ -1778,16 +1778,6 @@ sources:
     vi: 4fb6bf1294f97
     zh: 4fb6bf1294f97
     zh_hant: 4fb6bf1294f97
-  AuthIntegrations.ClickToEnable:
-    es: 1f7e26e7063ea4
-    fr: 1f7e26e7063ea4
-    ja: 1f7e26e7063ea4
-    ko: 1f7e26e7063ea4
-    pt_br: 1f7e26e7063ea4
-    ru: 1f7e26e7063ea4
-    vi: 1f7e26e7063ea4
-    zh: 1f7e26e7063ea4
-    zh_hant: 1f7e26e7063ea4
   AuthIntegrations.Collaboration:
     es: e6ff484480708
     fr: e6ff484480708

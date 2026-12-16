@@ -5082,8 +5082,7 @@
     "Tab": "認証連携",
     "Search": "認証方式を検索",
     "NoneEnabled": "有効な認証方式はありません",
-    "Disabled": "無効",
-    "ClickToEnable": "クリックして有効化"
+    "Disabled": "無効"
   },
   "LdapSettings": {
     "Security": "セキュリティ設定",

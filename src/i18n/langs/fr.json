@@ -5176,8 +5176,7 @@
     "Tab": "Intégrations",
     "Search": "Rechercher un mode de connexion",
     "NoneEnabled": "Aucune méthode de connexion n’est activée",
-    "Disabled": "Désactivé",
-    "ClickToEnable": "Cliquez pour activer"
+    "Disabled": "Désactivé"
   },
   "LdapSettings": {
     "Security": "Sécurité",

@@ -5078,8 +5078,7 @@
     "Tab": "인증 연동",
     "Search": "인증 방식 검색",
     "NoneEnabled": "활성화된 인증 방식이 없습니다",
-    "Disabled": "비활성화",
-    "ClickToEnable": "클릭하여 활성화"
+    "Disabled": "비활성화"
   },
   "LdapSettings": {
     "Security": "보안 설정",

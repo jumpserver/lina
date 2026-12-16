@@ -5076,8 +5076,7 @@
     "Tab": "Integraciones",
     "Search": "Buscar métodos de inicio de sesión",
     "NoneEnabled": "No hay métodos de inicio de sesión habilitados",
-    "Disabled": "Desactivado",
-    "ClickToEnable": "Haga clic para activar"
+    "Disabled": "Desactivado"
   },
   "LdapSettings": {
     "Security": "Seguridad",

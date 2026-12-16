@@ -5084,8 +5084,7 @@
     "Tab": "Integrações",
     "Search": "Pesquisar métodos de login",
     "NoneEnabled": "Nenhum método de login está ativado",
-    "Disabled": "Desativado",
-    "ClickToEnable": "Clique para ativar"
+    "Disabled": "Desativado"
   },
   "LdapSettings": {
     "Security": "Segurança",
