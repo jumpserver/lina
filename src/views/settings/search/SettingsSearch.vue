@@ -9,7 +9,7 @@
     <button
       ref="trigger"
       class="settings-search-trigger"
-      :class="{ collapsed }"
+      :class="{ collapsed, 'is-pointer': pointerInteraction }"
       type="button"
       aria-haspopup="dialog"
       :aria-label="t('SettingsSearch.Title')"
@@ -136,11 +136,13 @@ import { computed, h, nextTick, onBeforeUnmount, ref, shallowRef, useId, watch }
 import { useI18n } from 'vue-i18n'
 import { useStore } from 'vuex'
 import { escapeRegExp } from 'lodash-es'
+import inputModality from '@/components/Settings/inputModality'
 import { message } from '@/utils/vue/message'
 import { loadSettingsIndex } from './index.js'
 import { matchSettings } from './match.js'
 import { cancelSettingsNavigation, navigateToSetting } from './navigate.js'
 
+defineOptions({ mixins: [inputModality] })
 defineProps({ collapsed: Boolean })
 
 const store = useStore()
@@ -359,6 +361,10 @@ async function afterClose() {
   &:focus-visible {
     outline: 2px solid var(--menu-text-active);
   }
+
+  &.is-pointer:focus {
+    outline: none;
+  }
 }
 
 .search-modal .search-modal-content {
@@ -378,14 +384,6 @@ async function afterClose() {
     :deep(.el-input__inner) {
       font-size: 16px;
       text-overflow: ellipsis;
-    }
-
-    :deep(.el-input__inner::placeholder) {
-      font-size: 15px;
-    }
-
-    :deep(.svg-icon) {
-      font-size: 20px;
     }
   }
 
@@ -427,7 +425,7 @@ async function afterClose() {
 
     li {
       display: grid;
-      grid-template-columns: 20px minmax(0, 1fr);
+      grid-template-columns: 17px minmax(0, 1fr);
       gap: 10px;
     }
 
