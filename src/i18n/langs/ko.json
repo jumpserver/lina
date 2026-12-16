@@ -4331,7 +4331,7 @@
     "IPWhitelistSummary": "허용 목록에 포함된 IP에는 IP 잠금 및 차단 목록 제한이 적용되지 않습니다. 현재{count}개 항목이 설정되어 있습니다",
     "IPBlacklistSummary": "차단 목록에 포함된 IP의 로그인을 차단하며 허용 목록이 우선 적용됩니다. 현재{count}개 항목이 설정되어 있습니다",
     "LockedUsers": "잠긴 사용자",
-    "LockedUserSummary": "로그인 실패 한도에 도달하여 일시적으로 잠긴 사용자입니다. 현재{count}명이 잠겨 있습니다",
+    "LockedUserSummary": "로그인 또는 MFA 인증 실패 횟수가 한도에 도달해 현재 사용자{count}명이 잠겨 있습니다",
     "SearchLockedUsers": "이름 또는 사용자 이름으로 검색",
     "NoLockedUsers": "잠긴 사용자가 없습니다",
     "NoMatchingUsers": "일치하는 사용자가 없습니다",

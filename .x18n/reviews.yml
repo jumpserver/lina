@@ -10155,6 +10155,16 @@ sources:
     vi: 6479f1cb080ff
     zh: 6479f1cb080ff
     zh_hant: 6479f1cb080ff
+  SecurityLoginLimitLayout.LockedUserSummary:
+    es: a1f7f9106cba3
+    fr: a1f7f9106cba3
+    ja: a1f7f9106cba3
+    ko: a1f7f9106cba3
+    pt_br: a1f7f9106cba3
+    ru: a1f7f9106cba3
+    vi: a1f7f9106cba3
+    zh: a1f7f9106cba3
+    zh_hant: a1f7f9106cba3
   SecurityLoginLimitLayout.UserFailuresSummary:
     es: 18558140011d83
     fr: 18558140011d83

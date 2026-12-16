@@ -4429,7 +4429,7 @@
     "IPWhitelistSummary": "Les IP de la liste d’autorisation sont exemptées du verrouillage par IP et des restrictions de la liste de blocage ;{count}entrées configurées",
     "IPBlacklistSummary": "Les IP de la liste de blocage ne peuvent pas se connecter ; la liste d’autorisation est prioritaire ;{count}entrées configurées",
     "LockedUsers": "Utilisateurs verrouillés",
-    "LockedUserSummary": "Utilisateurs temporairement verrouillés après avoir atteint la limite d’échecs de connexion ;{count}actuellement verrouillés",
+    "LockedUserSummary": "Utilisateurs verrouillés après trop d’échecs de connexion ou de vérification MFA ·{count}",
     "SearchLockedUsers": "Rechercher par nom ou nom d’utilisateur",
     "NoLockedUsers": "Aucun utilisateur verrouillé",
     "NoMatchingUsers": "Aucun utilisateur correspondant",

@@ -4357,7 +4357,7 @@
     "IPWhitelistSummary": "Allowlisted IPs are exempt from IP lockouts and blocklist restrictions; configured entries:{count}",
     "IPBlacklistSummary": "Blocklisted IPs cannot log in; the allowlist takes priority;{count}entries configured",
     "LockedUsers": "Locked users",
-    "LockedUserSummary": "Users temporarily locked after reaching the login failure limit;{count}currently locked",
+    "LockedUserSummary": "Users currently locked after too many failed login or MFA attempts ·{count}",
     "SearchLockedUsers": "Search name or username",
     "NoLockedUsers": "No locked users",
     "NoMatchingUsers": "No matching users",

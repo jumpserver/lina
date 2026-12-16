@@ -4342,7 +4342,7 @@
     "IPWhitelistSummary": "白名單內的 IP 不受 IP 鎖定和黑名單限制，目前設定{count}項",
     "IPBlacklistSummary": "黑名單內的 IP 禁止登入，白名單優先，目前設定{count}項",
     "LockedUsers": "已鎖定的使用者",
-    "LockedUserSummary": "因登入失敗達到上限而暫時鎖定的使用者，目前鎖定{count}個",
+    "LockedUserSummary": "因登入或 MFA 驗證失敗次數達到上限，目前已鎖定{count}名使用者",
     "SearchLockedUsers": "搜尋姓名或使用者名稱",
     "NoLockedUsers": "暫無已鎖定的使用者",
     "NoMatchingUsers": "沒有符合的使用者",

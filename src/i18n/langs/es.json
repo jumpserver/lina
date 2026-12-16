@@ -4329,7 +4329,7 @@
     "IPWhitelistSummary": "Las IP incluidas en la lista de permitidas están exentas del bloqueo por IP y de las restricciones de la lista de bloqueadas;{count}entradas configuradas",
     "IPBlacklistSummary": "Las IP de la lista de bloqueadas no pueden iniciar sesión; la lista de permitidas tiene prioridad;{count}entradas configuradas",
     "LockedUsers": "Usuarios bloqueados",
-    "LockedUserSummary": "Usuarios bloqueados temporalmente al alcanzar el límite de fallos de inicio de sesión;{count}bloqueados actualmente",
+    "LockedUserSummary": "Usuarios bloqueados por demasiados intentos fallidos de inicio de sesión o de MFA ·{count}",
     "SearchLockedUsers": "Buscar por nombre o nombre de usuario",
     "NoLockedUsers": "No hay usuarios bloqueados",
     "NoMatchingUsers": "No hay usuarios coincidentes",

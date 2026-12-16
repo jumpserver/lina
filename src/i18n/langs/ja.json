@@ -4335,7 +4335,7 @@
     "IPWhitelistSummary": "許可リストに一致する IP には IP ロックと拒否リストの制限を適用しません。現在の設定は{count}件",
     "IPBlacklistSummary": "拒否リスト内の IP からのログインを禁止します。許可リストが優先されます。現在の設定は{count}件",
     "LockedUsers": "ロックされたユーザー",
-    "LockedUserSummary": "ログイン失敗回数の上限に達して一時的にロックされたユーザー。現在ロック中は{count}人",
+    "LockedUserSummary": "ログインまたは MFA 認証の失敗回数が上限に達し、現在{count}人のユーザーがロックされています",
     "SearchLockedUsers": "名前またはユーザー名で検索",
     "NoLockedUsers": "ロックされたユーザーはいません",
     "NoMatchingUsers": "一致するユーザーがいません",
