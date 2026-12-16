@@ -9,6 +9,7 @@
         v-for="action in actions"
         :key="action.name"
         :content="getActionTip(action)"
+        :trigger-keys="[]"
         :disabled="!getActionTip(action)"
         :show-after="500"
         placement="top"
@@ -22,7 +23,7 @@
           >
             <Icon
               v-if="action.icon"
-              :icon="action.icon"
+              :icon="action.icon === 'action-edit' ? 'action-edit-filled' : action.icon"
               :style="action.iconStyle"
               class="pre-icon"
             />
@@ -95,7 +96,7 @@ const ACTION_ICON_MAP = {
   login: 'fa-solid fa-right-to-bracket',
   execute: 'fa-solid fa-play',
   run: 'fa-solid fa-play',
-  test: 'nav-plug',
+  test: 'action-test',
   stop: 'fa-circle-stop',
   log: 'fa-solid fa-file-lines',
   logging: 'fa-solid fa-file-lines',

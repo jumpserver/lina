@@ -22,7 +22,7 @@ export default {
         activeMenu: 'AccountChangeSecretList',
         submenu: [
           {
-            title: this.$t('Overview'),
+            title: this.$t('PamTabs.TaskOverview'),
             name: 'AccountChangeDashboard',
             component: () => import('./Overview/index.vue')
           },

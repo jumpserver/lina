@@ -3,6 +3,7 @@
     <el-pagination
       v-if="hasPagination"
       v-bind="{
+        popperClass: 'list-page-size-options',
         ...normalizedExtraPaginationAttrs,
         currentPage: paginationCurrentPage,
         pageSize: paginationPageSize,

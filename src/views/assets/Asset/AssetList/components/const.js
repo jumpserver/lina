@@ -65,7 +65,7 @@ export function getDefaultConfig(vm) {
         name: 'TestSelected',
         title: vm.$t('TestSelected'),
         type: 'primary',
-        icon: 'nav-signal',
+        icon: 'action-test',
         can: ({ selectedRows }) =>
           vm.$hasPerm('assets.test_assetconnectivity') &&
           !vm.$store.getters.currentOrgIsRoot &&
@@ -251,7 +251,6 @@ export function getDefaultConfig(vm) {
             {
               name: 'Test',
               title: vm.$t('Test'),
-              icon: 'nav-signal',
               can: ({ row }) =>
                 vm.$hasPerm('assets.test_assetconnectivity') &&
                 !vm.$store.getters.currentOrgIsRoot &&
@@ -275,7 +274,7 @@ export function getDefaultConfig(vm) {
             {
               name: 'AddAccount',
               title: vm.$t('AddAccount'),
-              icon: 'nav-user-plus',
+              icon: 'nav-key-plus',
               divided: true,
               has: ({ row }) =>
                 !vm.$store.getters.currentOrgIsRoot && vm.$hasPerm('accounts.add_account'),
@@ -287,7 +286,7 @@ export function getDefaultConfig(vm) {
             {
               name: 'DiscoverAccounts',
               title: vm.$t('AccountDiscover'),
-              icon: 'nav-user-search',
+              icon: 'nav-key-search',
               has: ({ row }) =>
                 !vm.$store.getters.currentOrgIsRoot &&
                 vm.$hasPerm('accounts.add_gatheraccountsexecution'),

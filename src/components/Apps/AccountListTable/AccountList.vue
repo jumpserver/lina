@@ -365,7 +365,7 @@ export default {
             name: 'TestSelected',
             title: this.$t('TestSelected'),
             type: 'primary',
-            icon: 'nav-signal',
+            icon: 'action-test',
             can: ({ selectedRows }) => {
               return (
                 selectedRows.length > 0 &&

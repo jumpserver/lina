@@ -5526,5 +5526,11 @@
   "FollowSystem": "Suivre le système",
   "PageLoading": "Chargement de la page…",
   "CustomType": "Type personnalisé",
-  "CustomPlatformSetupHint": "Aucune plateforme personnalisée n’est configurée. Importez un paquet de plateforme personnalisée dans « {platforms} »."
+  "CustomPlatformSetupHint": "Aucune plateforme personnalisée n’est configurée. Importez un paquet de plateforme personnalisée dans « {platforms} ».",
+  "PamTabs": {
+    "Accounts": "@:Accounts",
+    "Applications": "@:Applications",
+    "Documentation": "@:Documentation",
+    "TaskOverview": "@:Overview"
+  }
 }

@@ -5439,5 +5439,11 @@
   "FollowSystem": "システム設定に従う",
   "PageLoading": "ページを読み込んでいます…",
   "CustomType": "カスタムタイプ",
-  "CustomPlatformSetupHint": "カスタムプラットフォームが未設定です。「{platforms}」でカスタムプラットフォームパッケージをインポートしてください。"
+  "CustomPlatformSetupHint": "カスタムプラットフォームが未設定です。「{platforms}」でカスタムプラットフォームパッケージをインポートしてください。",
+  "PamTabs": {
+    "Accounts": "@:Accounts",
+    "Applications": "@:Applications",
+    "Documentation": "@:Documentation",
+    "TaskOverview": "@:Overview"
+  }
 }

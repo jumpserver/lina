@@ -5432,5 +5432,11 @@
   "FollowSystem": "Как в системе",
   "PageLoading": "Загрузка страницы…",
   "CustomType": "Пользовательский тип",
-  "CustomPlatformSetupHint": "Пользовательские платформы ещё не настроены. Импортируйте пакет пользовательской платформы в разделе «{platforms}»."
+  "CustomPlatformSetupHint": "Пользовательские платформы ещё не настроены. Импортируйте пакет пользовательской платформы в разделе «{platforms}».",
+  "PamTabs": {
+    "Accounts": "@:Accounts",
+    "Applications": "@:Applications",
+    "Documentation": "@:Documentation",
+    "TaskOverview": "@:Overview"
+  }
 }

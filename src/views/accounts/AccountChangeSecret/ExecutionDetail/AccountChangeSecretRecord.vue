@@ -128,7 +128,6 @@ export default {
                 {
                   name: 'Test',
                   title: this.$t('Test'),
-                  icon: 'fa-circle-play',
                   tip: this.$t('ChangeSecretRecordTestTip'),
                   can: () =>
                     !this.$store.getters.currentOrgIsRoot &&
@@ -188,7 +187,7 @@ export default {
             name: 'TestSelected',
             title: this.$t('TestSelected'),
             type: 'primary',
-            icon: 'nav-signal',
+            icon: 'action-test',
             tip: this.$t('ChangeSecretRecordsTestTip'),
             showHelp: true,
             can: ({ selectedRows }) =>

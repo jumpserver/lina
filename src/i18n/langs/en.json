@@ -5432,5 +5432,11 @@
   },
   "PageLoading": "Loading page…",
   "CustomType": "Custom type",
-  "CustomPlatformSetupHint": "No custom platform is configured. Import a custom platform package under {platforms}."
+  "CustomPlatformSetupHint": "No custom platform is configured. Import a custom platform package under {platforms}.",
+  "PamTabs": {
+    "Accounts": "Accounts",
+    "Applications": "Applications",
+    "Documentation": "Documentation",
+    "TaskOverview": "Overview"
+  }
 }

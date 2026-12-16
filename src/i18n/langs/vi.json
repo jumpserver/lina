@@ -5435,5 +5435,11 @@
   "FollowSystem": "Theo hệ thống",
   "PageLoading": "Đang tải trang…",
   "CustomType": "Loại tùy chỉnh",
-  "CustomPlatformSetupHint": "Chưa có nền tảng tùy chỉnh nào được cấu hình. Hãy nhập gói nền tảng tùy chỉnh trong phần “{platforms}”."
+  "CustomPlatformSetupHint": "Chưa có nền tảng tùy chỉnh nào được cấu hình. Hãy nhập gói nền tảng tùy chỉnh trong phần “{platforms}”.",
+  "PamTabs": {
+    "Accounts": "@:Accounts",
+    "Applications": "@:Applications",
+    "Documentation": "@:Documentation",
+    "TaskOverview": "@:Overview"
+  }
 }

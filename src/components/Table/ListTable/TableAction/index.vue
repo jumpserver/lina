@@ -1,5 +1,5 @@
 <template>
-  <div class="table-action">
+  <div class="table-action" :class="{ 'table-action--pointer': pointerInteraction }">
     <div
       ref="toolbar"
       :class="[device, { 'has-left-actions': iHasLeftActions }]"
@@ -282,6 +282,7 @@
 
 <script>
 import * as _ from 'lodash-es'
+import inputModality from '@/components/Settings/inputModality'
 import LeftSide from './LeftSide.vue'
 import RightSide from './RightSide.vue'
 import AutoDataSearch from '@/components/Table/AutoDataSearch/index.vue'
@@ -297,6 +298,7 @@ const SEARCH_INPUT_WIDTH = 280
 const MIN_SEARCH_INPUT_WIDTH = 180
 export default {
   name: 'TableAction',
+  mixins: [inputModality],
   inject: { tableTooltip: { default: null } },
   components: {
     LabelSearch,
@@ -1082,7 +1084,10 @@ export default {
     }
   }
 
-  :deep(.el-button:not(.is-circle)) {
+  :deep(.el-button:not(.is-circle)),
+  :deep(.el-date-editor),
+  :deep(.el-select__wrapper),
+  :deep(.el-input:not(.el-input-group) > .el-input__wrapper) {
     border-radius: var(--list-corner-radius, 4px);
   }
 

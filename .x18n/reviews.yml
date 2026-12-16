@@ -86,6 +86,8 @@ sources:
     fr: 839b79101f954
     pt_br: 839b79101f954
     vi: 839b79101f954
+    zh: 839b79101f954
+    zh_hant: 839b79101f954
   AccessGuideConfigure:
     fr: f657e78c548d7
     pt_br: f657e78c548d7
@@ -146,8 +148,13 @@ sources:
   AccessWizard:
     pt_br: 4f147a618d364
     vi: 4f147a618d364
+  AccountBackupList:
+    zh: 25702ce470236
+    zh_hant: 25702ce470236
   AccountBackupTask:
     pt_br: 7e7d467d06907
+    zh: 7e7d467d06907
+    zh_hant: 7e7d467d06907
   AccountCheckCreate:
     es: 10a72c67f6470a
     fr: 10a72c67f6470a
@@ -254,6 +261,8 @@ sources:
     zh_hant: 181d88aed6c2b6
   AccountPushTask:
     pt_br: 28a3f173ac0f6
+    zh: 28a3f173ac0f6
+    zh_hant: 28a3f173ac0f6
   AccountRotation:
     fr: b7ebf601ea011
     pt_br: b7ebf601ea011
@@ -3394,6 +3403,8 @@ sources:
     zh_hant: 97e05e960b4ec
   ChangeSecretTask:
     pt_br: bfef271a1e798
+    zh: bfef271a1e798
+    zh_hant: bfef271a1e798
   ChangingSecret:
     fr: 1a5a1ca427483a
     pt_br: 1a5a1ca427483a
@@ -4853,6 +4864,8 @@ sources:
     vi: 78d707bdfd006
   DiscoverAccountTask:
     pt_br: 19a3dcf2bcfc66
+    zh: 19a3dcf2bcfc66
+    zh_hant: 19a3dcf2bcfc66
   DiscoverAndImport:
     fr: 3ab72a4a579cb
     pt_br: 3ab72a4a579cb
@@ -8182,6 +8195,46 @@ sources:
     fr: 63fc563f79d35
     pt_br: 63fc563f79d35
     vi: 63fc563f79d35
+  PamTabs.Accounts:
+    es: 16b52eea7167fe
+    fr: 16b52eea7167fe
+    ja: 16b52eea7167fe
+    ko: 16b52eea7167fe
+    pt_br: 16b52eea7167fe
+    ru: 16b52eea7167fe
+    vi: 16b52eea7167fe
+    zh: 16b52eea7167fe
+    zh_hant: 16b52eea7167fe
+  PamTabs.Applications:
+    es: 28711a5b5da05
+    fr: 28711a5b5da05
+    ja: 28711a5b5da05
+    ko: 28711a5b5da05
+    pt_br: 28711a5b5da05
+    ru: 28711a5b5da05
+    vi: 28711a5b5da05
+    zh: 28711a5b5da05
+    zh_hant: 28711a5b5da05
+  PamTabs.Documentation:
+    es: 1c0888990b80e3
+    fr: 1c0888990b80e3
+    ja: 1c0888990b80e3
+    ko: 1c0888990b80e3
+    pt_br: 1c0888990b80e3
+    ru: 1c0888990b80e3
+    vi: 1c0888990b80e3
+    zh: 1c0888990b80e3
+    zh_hant: 1c0888990b80e3
+  PamTabs.TaskOverview:
+    es: c82070b0571e0
+    fr: c82070b0571e0
+    ja: c82070b0571e0
+    ko: c82070b0571e0
+    pt_br: c82070b0571e0
+    ru: c82070b0571e0
+    vi: c82070b0571e0
+    zh: c82070b0571e0
+    zh_hant: c82070b0571e0
   Partial:
     fr: 1db0d8233637da
     pt_br: 1db0d8233637da
@@ -10460,6 +10513,9 @@ sources:
   SelectLoadFailed:
     pt_br: 1267101cfd0773
     vi: 1267101cfd0773
+  SelectProtocol:
+    zh: ed6f5b9a79865
+    zh_hant: ed6f5b9a79865
   SelectSubscribedAccounts:
     fr: dc003608aff6f
     pt_br: dc003608aff6f

@@ -1,8 +1,11 @@
 <template>
   <div :class="{ 'no-title': noTitle, 'page--content-centered': pageContentCentered }" class="page">
     <PageHeading v-if="showHeading" :help-msg="helpMessage" class="disabled-when-print page-head">
+      <span v-if="isDashboard" class="dashboard-icon" aria-hidden="true">
+        <svg-icon :icon-class="$route.meta.icon" />
+      </span>
       <el-button
-        v-if="canGoBack"
+        v-else-if="canGoBack"
         :aria-label="$t('BackToClientAccessList')"
         class="go-back"
         @click="handleGoBack"
@@ -130,8 +133,10 @@ export default {
       title = toSentenceCase(title)
       return title
     },
+    isDashboard() {
+      return /\/dashboard\/?$/.test(this.$route.path)
+    },
     canGoBack() {
-      if (/\/dashboard\/?$/.test(this.$route.path)) return false
       // History length also counts forward entries after returning to the first tab.
       return (
         window.navigation?.canGoBack ??
@@ -225,15 +230,26 @@ export default {
   gap: 6px;
 }
 
+.dashboard-icon,
 .el-button.go-back {
-  border: none;
-  border-radius: var(--list-corner-radius, 4px);
   width: 30px;
   height: 30px;
   margin-inline-end: 10px;
   padding: var(--page-heading-icon-inset);
   min-height: 30px;
   min-width: 30px;
+}
+
+.dashboard-icon {
+  display: inline-flex;
+  box-sizing: border-box;
+  font-size: 18px;
+  color: var(--el-text-color-secondary);
+}
+
+.el-button.go-back {
+  border: none;
+  border-radius: var(--list-corner-radius, 4px);
 }
 
 .go-back :deep(.el-icon) {

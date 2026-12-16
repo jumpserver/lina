@@ -5435,5 +5435,11 @@
   "FollowSystem": "시스템 설정 따르기",
   "PageLoading": "페이지를 불러오는 중…",
   "CustomType": "사용자 정의 타입",
-  "CustomPlatformSetupHint": "설정된 사용자 정의 플랫폼이 없습니다. «{platforms}»에서 사용자 정의 플랫폼 패키지를 가져오세요."
+  "CustomPlatformSetupHint": "설정된 사용자 정의 플랫폼이 없습니다. «{platforms}»에서 사용자 정의 플랫폼 패키지를 가져오세요.",
+  "PamTabs": {
+    "Accounts": "@:Accounts",
+    "Applications": "@:Applications",
+    "Documentation": "@:Documentation",
+    "TaskOverview": "@:Overview"
+  }
 }

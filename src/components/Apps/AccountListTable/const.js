@@ -140,7 +140,6 @@ export const accountOtherActions = (vm) => {
     {
       name: 'Test',
       title: vm.$t('VerifySecret'),
-      icon: 'nav-shield',
       divided: true,
       can: ({ row }) =>
         !vm.$store.getters.currentOrgIsRoot &&

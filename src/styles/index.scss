@@ -269,12 +269,16 @@ input[type='file'] {
 }
 
 .el-pagination {
-  --el-pagination-border-radius: var(--list-corner-radius, 4px);
+  --el-pagination-border-radius: var(--list-compact-radius, 3px);
   overflow: auto;
 
   .el-pagination__sizes .el-select__wrapper {
     border-radius: var(--el-pagination-border-radius);
   }
+}
+
+.list-page-size-options .el-select-dropdown__item.is-selected {
+  font-weight: 400;
 }
 
 .el-table-filter {
@@ -317,7 +321,7 @@ input[type='file'] {
 
 // table 相关通用样式
 .el-data-table .el-table {
-  border-radius: var(--el-card-border-radius, 4px) var(--el-card-border-radius, 4px) 0 0;
+  border-radius: var(--list-corner-radius, 4px) var(--list-corner-radius, 4px) 0 0;
   overflow: hidden;
 
   .el-table__inner-wrapper,
@@ -784,7 +788,13 @@ li.rmenu i.fa {
 .el-table .el-table-column--selection .el-checkbox__inner {
   display: block;
   margin: 0 auto;
-  border-radius: var(--list-corner-radius, 4px) !important;
+  border-radius: var(--list-compact-radius, 3px) !important;
+}
+
+// Esc restores focus to the opener. Keep the focus ring for keyboard navigation.
+.el-data-table--pointer :is(.table-action-trigger, .table-action-btn):focus,
+.table-action--pointer .table-action__toolbar .el-button:focus {
+  outline: none;
 }
 
 .el-table td.el-table__cell .el-button:not(.is-link, .is-text, .is-circle, .is-round) {
@@ -975,7 +985,7 @@ li.rmenu i.fa {
   }
 
   &:hover:not(.is-disabled),
-  &:focus:not(.is-disabled),
+  &:focus:not(.is-disabled, :where(.el-data-table--pointer .table-action-btn)),
   &:active:not(.is-disabled) {
     color: #fff;
     background-color: var(--color-primary);
