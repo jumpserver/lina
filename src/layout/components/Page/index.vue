@@ -2,14 +2,15 @@
   <div :class="{ 'no-title': noTitle, 'page--content-centered': pageContentCentered }" class="page">
     <PageHeading v-if="showHeading" :help-msg="helpMessage" class="disabled-when-print page-head">
       <el-button
-        :disabled="gobackDisabled"
+        v-if="canGoBack"
+        :aria-label="$t('BackToClientAccessList')"
         class="go-back"
-        icon="back"
         @click="handleGoBack"
         @mouseleave="endLongPress"
         @mouseup="endLongPress"
         @mousedown="startLongPress"
       >
+        <template #icon><svg-icon icon-class="nav-back" /></template>
       </el-button>
       <slot name="title">
         <span class="page-title-wrap">
@@ -129,11 +130,8 @@ export default {
       title = toSentenceCase(title)
       return title
     },
-    gobackDisabled() {
-      if (this.$route.path.endsWith('dashboard')) {
-        return true
-      }
-      return window.history.length <= 2
+    canGoBack() {
+      return !/\/dashboard\/?$/.test(this.$route.path) && window.history.length > 2
     },
     iHelpMessage() {
       return this.helpMessage || this.helpTip
@@ -220,13 +218,14 @@ export default {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding-left: 10px;
 }
 
-.go-back {
+.el-button.go-back {
   border: none;
+  border-radius: var(--list-corner-radius, 4px);
   width: 30px;
   height: 30px;
+  margin-inline-end: 10px;
   padding: var(--page-heading-icon-inset);
   min-height: 30px;
   min-width: 30px;
