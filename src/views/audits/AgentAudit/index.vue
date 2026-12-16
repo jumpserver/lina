@@ -7,20 +7,13 @@
       :submenu="detailTabs"
       :go-back="() => router.push(backRoute)"
     >
-      <template #headingRightSide>
-        <el-button
-          v-if="kind === 'actions' && item?.session_id && canViewSessions"
-          @click="router.push(backRoute)"
-        >
+      <template v-if="canOpenSessionActions || canRefreshAction" #headingRightSide>
+        <el-button v-if="canOpenSessionActions" @click="router.push(backRoute)">
           {{ t('AgentSessionActions') }}
         </el-button>
-        <el-button
-          v-if="activeMenu !== 'AgentActions'"
-          icon="refresh"
-          :loading="loading"
-          @click="load()"
-          >{{ t('Refresh') }}</el-button
-        >
+        <el-button v-if="canRefreshAction" icon="refresh" :loading="loading" @click="load()">
+          {{ item ? t('Refresh') : t('Retry') }}
+        </el-button>
       </template>
       <el-alert v-if="error" :title="error" type="error" :closable="false" />
       <el-skeleton v-if="loading && !item" :rows="8" animated />
@@ -126,8 +119,25 @@ const loading = ref(false)
 const error = ref('')
 const active = ref(false)
 const activeMenu = ref('Basic')
+// Keep in sync with terminal.agent_service.FINAL_STATES in Core.
+const finalActionStates = new Set([
+  'succeeded',
+  'failed',
+  'rejected',
+  'expired',
+  'cancelled',
+  'unknown'
+])
+const canRefreshAction = computed(
+  () =>
+    props.kind === 'actions' &&
+    (item.value ? !finalActionStates.has(item.value.status) : !!error.value)
+)
+const canOpenSessionActions = computed(
+  () => props.kind === 'actions' && item.value?.session_id && canViewSessions.value
+)
 const backRoute = computed(() =>
-  props.kind === 'actions' && item.value?.session_id && canViewSessions.value
+  canOpenSessionActions.value
     ? routeTo('sessions', item.value.session_id, 'AgentActions')
     : routeTo(props.kind)
 )
