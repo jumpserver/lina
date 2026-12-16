@@ -5454,5 +5454,29 @@
   "ChatAIFailureInputTooLarge": "訊息或附件過大。請縮短訊息或分割檔案後再傳送。",
   "ChatAIFailureModelContextExceeded": "訊息、附件和對話記錄的總長度超出模型的上下文限制。",
   "ChatAIFailureReduceInput": "請縮短訊息、分段傳送檔案，或開啟新對話。",
-  "ChatAIAttachmentStorageFailed": "AI 助手無法儲存或讀取附件。請聯絡管理員檢查儲存空間和權限。"
+  "ChatAIAttachmentStorageFailed": "AI 助手無法儲存或讀取附件。請聯絡管理員檢查儲存空間和權限。",
+  "SettingsSearch": {
+    "Title": "搜尋設定",
+    "Placeholder": "設定名稱、變數名稱或說明",
+    "Loading": "正在載入設定項目…",
+    "Failed": "設定項目載入失敗",
+    "Count": "找到 {total} 個結果",
+    "NoMatches": "找不到符合的設定，請試試更短的關鍵字或其他說法",
+    "Clear": "清除搜尋",
+    "Page": "頁面",
+    "Tab": "頁籤",
+    "Section": "區段",
+    "Card": "卡片",
+    "Field": "設定項目",
+    "Unavailable": "此設定目前無法使用",
+    "Blocked": "請先處理目前頁面尚未儲存的變更",
+    "NotFound": "已開啟相關頁面，但找不到對應的設定項目",
+    "SmtpRequired": "選取 SMTP 後即可設定連接埠",
+    "SmtpOnly": "僅適用於 SMTP",
+    "RestoreFilter": "還原篩選條件",
+    "TwoStepVerification": "兩步驗證",
+    "ScopeHint": "跨選單、頁籤和設定項目搜尋",
+    "KeywordsHint": "用空格分隔多個關鍵字，縮小搜尋範圍",
+    "LocateHint": "選取結果後，自動跳轉並醒目顯示對應位置"
+  }
 }

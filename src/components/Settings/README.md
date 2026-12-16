@@ -54,6 +54,14 @@
 
 有专门布局的页面显式使用 `<SettingsForm layout="custom">`，或在整个页面提供 `SETTINGS_FORM_LAYOUT_DEFAULT: 'custom'`。Agent/MCP、虚拟应用、认证基本设置与安全设置、界面设置、工单、作业中心、组件基本设置、Web 终端、定期清理和系统工具使用独立卡片布局。SSH CA 保留左侧表单和右侧卡片的专用布局。账号存储、AI 助手配置、AD/LDAP／LDAP HA 及认证服务表单、系统基本设置和通知设置中的邮件／短信／公告使用 standard。通知模板目录、消息订阅列表与模板编辑抽屉保留各自展示，SettingsFormDialog 仍使用 custom。新增普通系统配置页直接使用 SettingsForm 即可；只有新增明确的专门设计时才声明 custom。
 
+## 系统设置全局搜索
+
+侧栏入口和搜索逻辑在 `src/views/settings/search/`。打开弹窗和确认跳转时，分别调用一次 `GET /api/v1/settings/setting/search/` 获取当前用户可访问的定义。输入和排序由 `match.js` 在本地处理。索引只用变量名、翻译后的标签、说明、别名和路径，不读取表单值、草稿、密钥状态或模板正文。
+
+- 新增页签时，在 `index.js` 的 `pageTabs` 对齐实际页签名、权限及后端分类。管理列表只索引入口。
+- 在 `definitions.js` 按页面顺序列出分区和对应的表单字段。字段默认沿用后端 label 和 help_text，界面覆盖的翻译和别名可补充到字段定义中。只有界面独有的控件或合并多个变量的控件使用 `local()`，仍受页面和分类权限限制。
+- `SettingsForm` 自动提供 `data-setting-field`。由弹窗管理的配置在管理按钮上添加该属性，把内部变量作为别名。目录通过 `itemKey` 定位，`unfilteredGroups` 传入经过授权、尚未按本地搜索词或分类筛选的分组。搜索只展开、滚动和高亮，保留现有保存与草稿保护逻辑。
+
 ## 可折叠的分栏标题
 
 表单、卡片目录和消息订阅共用 `SettingsSectionToggle`。将标题与内容放在同一个分栏容器内，给标题行设置 `settings-section-heading`，通过 `expanded` 和 `toggle` 管理展开状态。用 `aria-controls` 关联内容区，带主题色竖线的标题传入 `marked`。

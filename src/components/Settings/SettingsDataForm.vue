@@ -9,6 +9,8 @@
     @click.capture="preventLabelActivation"
     @focusout.capture="finishInputEdit($event.target)"
     @keydown.capture="handleAutoSaveKey"
+    @reveal-setting="revealFields([$event.detail])"
+    @select-setting-section="$refs.outline?.selectTarget($event.detail)"
   >
     <DataForm
       v-if="!loading"
@@ -58,6 +60,7 @@
     </DataForm>
     <SettingsFormOutline
       v-if="standardLayout && showOutline && formSections.size > 1"
+      ref="outline"
       :sections="formSections"
     />
     <SettingsSaveBar
@@ -456,13 +459,18 @@ export default {
       AutoDataForm.methods.setErrors.call(this, errors)
       this.revealErrors(Object.keys(errors))
     },
-    revealErrors(fields) {
+    revealFields(fields) {
       this.$refs.dataForm?.elForm?.revealFields?.(fields)
       this.groups.forEach((group) => {
         if (group.fields.some((field) => fields.includes(field.id))) {
           this.collapsedGroups[group.name] = false
+          const section = this.groupSections[group.name]
+          if (section) this.collapsedSections[section] = false
         }
       })
+    },
+    revealErrors(fields) {
+      this.revealFields(fields)
       this.$nextTick(() => {
         const error = [...this.$el.querySelectorAll('.is-error[data-setting-field]')].find(
           (element) =>

@@ -5449,5 +5449,29 @@
   "ChatAIFailureInputTooLarge": "The message or attachment is too large. Shorten the message or split the file before sending.",
   "ChatAIFailureModelContextExceeded": "The message, attachments and conversation history exceed the model’s context limit.",
   "ChatAIFailureReduceInput": "Shorten the message, send smaller sections of the file or start a new conversation.",
-  "ChatAIAttachmentStorageFailed": "The assistant could not save or read the attachment. Ask an administrator to check storage space and permissions."
+  "ChatAIAttachmentStorageFailed": "The assistant could not save or read the attachment. Ask an administrator to check storage space and permissions.",
+  "SettingsSearch": {
+    "Title": "Search settings",
+    "Placeholder": "Search by setting name, variable name or description",
+    "Loading": "Loading settings…",
+    "Failed": "Failed to load settings",
+    "Count": "{total} result | {total} results",
+    "NoMatches": "No matching settings. Try a shorter or different keyword.",
+    "Clear": "Clear search",
+    "Page": "Page",
+    "Tab": "Tab",
+    "Section": "Section",
+    "Card": "Card",
+    "Field": "Setting",
+    "Unavailable": "This setting is currently unavailable",
+    "Blocked": "Save or discard your changes on this page first",
+    "NotFound": "Opened the related page but could not find this setting",
+    "SmtpRequired": "Select SMTP to configure the port",
+    "SmtpOnly": "Only applies to SMTP",
+    "RestoreFilter": "Restore filters",
+    "TwoStepVerification": "Two-step verification",
+    "ScopeHint": "Search across menus, tabs and settings",
+    "KeywordsHint": "Separate keywords with spaces to narrow your search",
+    "LocateHint": "Select a result to jump to the highlighted setting"
+  }
 }

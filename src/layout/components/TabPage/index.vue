@@ -49,7 +49,7 @@
         </div>
       </div>
 
-      <div class="tab-page-content">
+      <div class="tab-page-content" :data-active-tab="iActiveMenu" @reveal-tab="scrollToActiveTab">
         <el-alert
           v-if="iHelpMessage && helpAlertVisible"
           class="tab-page-alert"
@@ -316,9 +316,12 @@ export default {
       this.tabVisibilityFrame = requestAnimationFrame(() => {
         this.tabVisibilityFrame = requestAnimationFrame(() => {
           this.tabVisibilityFrame = null
-          this.$refs.tabs?.tabNavRef?.scrollToActiveTab()
+          this.scrollToActiveTab()
         })
       })
+    },
+    scrollToActiveTab() {
+      this.$refs.tabs?.tabNavRef?.scrollToActiveTab()
     },
     stopObservingTabVisibility() {
       this.tabVisibilityObserver?.disconnect()
