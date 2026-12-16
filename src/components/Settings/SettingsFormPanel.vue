@@ -93,7 +93,8 @@ export default {
   margin-inline: auto;
 }
 
-@container settings-panel (width > calc(880px + 240px)) {
+/* Reserve at least 520px for the form and 160px for the outline. */
+@container settings-panel (width >= calc(520px + 160px)) {
   .settings-form-panel__content:has(.settings-form-outline:not([hidden])) {
     --settings-outline-display: block;
     width: 100%;
@@ -102,10 +103,11 @@ export default {
   .settings-form-panel__content
     :deep(.settings-data-form--standard:has(> .settings-form-outline:not([hidden]))) {
     display: grid;
-    /* Reserve the outline first. Both flexible gutters belong to the form. */
+    /* Trim the gutters, then narrow the outline before shrinking the 580px controls.
+       The card adds 26px of padding and a 1px border on each side. */
     grid-template-columns:
       minmax(0, 1fr) minmax(0, var(--settings-form-panel-width)) minmax(0, 1fr)
-      240px;
+      clamp(160px, calc(100% - var(--settings-control-width) - 2 * 27px), 240px);
     align-items: start;
   }
 
