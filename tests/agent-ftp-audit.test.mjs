@@ -29,17 +29,25 @@ const passthrough = {
   setup:
     (_, { slots }) =>
     () =>
-      Vue.h('div', slots.default?.())
+      Vue.h('div', [slots.headingRightSide?.(), slots.default?.()])
 }
 
 async function renderAudit(
   t,
-  { permissions = [], terminalId = 'terminal-id', kind = 'sessions' } = {}
+  {
+    permissions = [],
+    terminalId = 'terminal-id',
+    kind = 'sessions',
+    tab = kind === 'sessions' ? 'FileTransfer' : 'Basic',
+    status,
+    nextOffset = null,
+    error = ''
+  } = {}
 ) {
   const files = []
   const calls = []
   const route = Vue.reactive({
-    name: 'AgentSessionDetail',
+    name: kind === 'actions' ? 'AgentActionDetail' : 'AgentSessionDetail',
     params: { id: 'agent-id' },
     query: { oid: 'audit-org' }
   })
@@ -66,8 +74,18 @@ async function renderAudit(
   const component = evaluate(script.content, (id) => dependencies[id] || passthrough).default
   const state = scope.run(() => component.setup({ kind }, { expose() {} }))
   state.active.value = true
-  state.activeMenu.value = 'FileTransfer'
-  state.item.value = { id: 'agent-id', terminal_session_id: terminalId, org_id: 'audit-org' }
+  state.activeMenu.value = tab
+  state.error.value = error
+  state.nextOffset.value = nextOffset
+  if (!error) {
+    state.item.value = {
+      id: 'agent-id',
+      terminal_session_id: terminalId,
+      org_id: 'audit-org',
+      session_id: kind === 'actions' ? 'parent-session' : null,
+      status
+    }
+  }
   const render = evaluate(template.code, () => Vue).render
   const app = Vue.createSSRApp({ props: ['kind'], setup: () => state, render }, { kind })
   for (const name of [
@@ -87,9 +105,40 @@ async function renderAudit(
 
 test('Agent FTP audit uses the bound terminal and record organization without requiring terminal audit permission', async (t) => {
   const result = await renderAudit(t, { permissions: ['audits.view_ftplog'] })
+  assert.doesNotMatch(result.html, /Refresh/)
   assert.ok(result.tabs.some((tab) => tab.name === 'FileTransfer'))
   assert.deepEqual(result.files, [{ id: 'terminal-id', org_id: 'audit-org' }])
   assert.deepEqual(result.calls, [])
+})
+
+test('Agent audit refresh is available for unfinished actions and failed detail loads', async (t) => {
+  const session = await renderAudit(t, { tab: 'Basic', status: 'ready' })
+  assert.doesNotMatch(session.html, /Refresh/)
+  const action = { kind: 'actions' }
+  const running = await renderAudit(t, { ...action, tab: 'Output', status: 'running' })
+  assert.match(running.html, /Refresh/)
+  assert.doesNotMatch(running.html, /AgentSessionActions/)
+  const future = await renderAudit(t, { ...action, status: 'future_status' })
+  assert.match(future.html, /Refresh/)
+  const failed = await renderAudit(t, { ...action, error: 'Load failed' })
+  assert.match(failed.html, /Retry/)
+})
+
+test('Finished Agent actions retain session navigation and event pagination', async (t) => {
+  const action = { kind: 'actions', permissions: ['terminal.view_agentsession'] }
+  for (const status of ['failed', 'rejected', 'expired', 'cancelled', 'unknown']) {
+    const { html } = await renderAudit(t, { ...action, status })
+    assert.doesNotMatch(html, /Refresh/, status)
+  }
+  const { html } = await renderAudit(t, {
+    ...action,
+    status: 'succeeded',
+    tab: 'Output',
+    nextOffset: 32
+  })
+  assert.doesNotMatch(html, /Refresh/)
+  assert.match(html, /AgentSessionActions/)
+  assert.match(html, /AgentMoreEvents/)
 })
 
 test('FTP permission and missing bindings prevent a broad file audit request', async (t) => {
