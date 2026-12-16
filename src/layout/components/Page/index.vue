@@ -131,7 +131,12 @@ export default {
       return title
     },
     canGoBack() {
-      return !/\/dashboard\/?$/.test(this.$route.path) && window.history.length > 2
+      if (/\/dashboard\/?$/.test(this.$route.path)) return false
+      // History length also counts forward entries after returning to the first tab.
+      return (
+        window.navigation?.canGoBack ??
+        (Boolean(window.history.state?.back) || window.history.length > 2)
+      )
     },
     iHelpMessage() {
       return this.helpMessage || this.helpTip
