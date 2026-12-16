@@ -90,6 +90,7 @@ import LogoSymbol from '@/layout/components/NavLeft/LogoSymbol.vue'
 import { getI18nLocale, getLangCode } from '@/i18n/utils'
 import { isDefaultInterfaceLogo } from '@/utils/interfaceLogo'
 import { getCurrentThemeOption, getThemeOptions } from '@/utils/theme/mode'
+import { describeWebSessionError } from '@/utils/webSessionLock'
 
 export default {
   name: 'LockHeader',
@@ -128,8 +129,25 @@ export default {
   methods: {
     async changeLanguage(code) {
       if (!this.canNavigate || code === getLangCode(true)) return
-      await this.$axios.get(`/core/i18n/${code}/`)
-      if (this.canNavigate) window.location.reload()
+      try {
+        await this.$axios.get(`/core/i18n/${code}/`, {
+          disableFlashErrorMsg: true,
+          timeout: 10000
+        })
+      } catch (error) {
+        // A native modal covers global messages attached to document.body.
+        const dialog = this.$el?.closest('dialog[open]')
+        if (!dialog || !this.canNavigate) return
+        const { key, params } = describeWebSessionError(error)
+        this.$message({
+          appendTo: dialog,
+          placement: 'bottom',
+          type: 'error',
+          message: this.$t(key, params)
+        })
+        return
+      }
+      if (this.canNavigate && this.$el?.closest('dialog[open]')) window.location.reload()
     },
     changeTheme(mode) {
       this.$store.dispatch('settings/setThemeMode', mode)
