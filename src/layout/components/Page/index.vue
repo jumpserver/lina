@@ -134,7 +134,7 @@ export default {
       return title
     },
     isDashboard() {
-      return /\/dashboard\/?$/.test(this.$route.path)
+      return this.$route.name === 'MyHome' || /\/dashboard\/?$/.test(this.$route.path)
     },
     canGoBack() {
       // History length also counts forward entries after returning to the first tab.

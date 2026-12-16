@@ -3,8 +3,10 @@
     <el-dropdown
       ref="protocolMenu"
       :disabled="!hasPerm"
+      :popper-options="protocolMenuOptions"
       :show-timeout="0"
       class="action-connect"
+      placement="left-start"
       size="small"
       trigger="hover"
       type="primary"
@@ -57,6 +59,28 @@ import { markPointerInteraction } from '@/components/Settings/inputModality'
 
 import BaseFormatter from './base.vue'
 
+function alignProtocolDivider({ state }) {
+  const { reference, popper } = state.elements
+  const cell = reference.closest?.('td')
+  const divider = popper.querySelector('[role="separator"]')
+  if (!cell || !divider) return
+
+  // Layout offsets stay stable while the dropdown scales into view.
+  let dividerOffset = popper.clientTop
+  for (let el = divider; el && el !== popper; el = el.offsetParent) {
+    dividerOffset += el.offsetTop
+  }
+  const buttonOffset = reference.getBoundingClientRect().top - cell.getBoundingClientRect().top
+  state.modifiersData.popperOffsets.y -= buttonOffset + dividerOffset
+}
+
+const protocolMenuOptions = {
+  modifiers: [
+    { name: 'alignProtocolDivider', enabled: true, phase: 'beforeMain', fn: alignProtocolDivider },
+    { name: 'flip', options: { fallbackPlacements: ['right-start'] } }
+  ]
+}
+
 export default {
   name: 'AccountConnectFormatter',
   extends: BaseFormatter,
@@ -83,7 +107,7 @@ export default {
     }
   },
   setup() {
-    return { markPointerInteraction }
+    return { markPointerInteraction, protocolMenuOptions }
   },
   data() {
     return {
@@ -156,7 +180,7 @@ export default {
 
 <style lang="scss" scoped>
 .el-dropdown-menu {
-  min-width: 132px;
+  min-width: 120px;
   padding: 6px 0;
   border-radius: 4px;
 
@@ -169,6 +193,7 @@ export default {
   }
 
   :deep(.el-dropdown-menu__item.is-disabled) {
+    cursor: default;
     font-size: 12px;
     font-weight: 400;
     color: var(--el-text-color-primary);

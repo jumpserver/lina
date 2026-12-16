@@ -32,7 +32,7 @@ export default {
       component: () => import('@/views/dashboard/Audit/index'),
       name: 'AuditDashboard',
       meta: {
-        icon: 'nav-dashboard-audit',
+        icon: 'nav-dashboard',
         title: i18n.t('Dashboard'),
         permissions: []
       }
