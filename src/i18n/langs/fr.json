@@ -5533,5 +5533,15 @@
   },
   "HelpMenu": "Menu Aide",
   "SiteUrlHelp": "Adresse externe par laquelle les utilisateurs accèdent à ce système. Elle sert aux liens des e-mails et autres notifications.",
-  "HelpMenuLinkHelp": "Adresse ouverte par {menu} dans la barre supérieure."
+  "HelpMenuLinkHelp": "Adresse ouverte par {menu} dans la barre supérieure.",
+  "ChatAIAttachmentSensitive": "Le nom ou le contenu de la pièce jointe peut contenir des données sensibles. Vérifiez le nom et supprimez les mots de passe ou clés avant de renvoyer le fichier.",
+  "ChatAIAttachmentTextTooLarge": "L’assistant peut analyser jusqu’à 512 KiB par fichier texte ou de code. Découpez le fichier et envoyez les parties séparément.",
+  "ChatAIAttachmentInvalidEncoding": "Impossible de lire la pièce jointe. Enregistrez le fichier en UTF-8 et renvoyez-le.",
+  "ChatAIAttachmentTypeMismatch": "Le contenu de la pièce jointe ne correspond pas au type de fichier. Vérifiez le format et renvoyez le fichier.",
+  "ChatAIAttachmentInvalidImage": "L’image est invalide ou sa résolution est trop élevée. Choisissez une autre image ou réduisez sa résolution.",
+  "ChatAIAttachmentUnavailable": "La pièce jointe est indisponible. Vérifiez le nom du fichier et sélectionnez-le à nouveau.",
+  "ChatAIFailureInputTooLarge": "Le message ou la pièce jointe est trop volumineux. Raccourcissez le message ou découpez le fichier avant l’envoi.",
+  "ChatAIFailureModelContextExceeded": "Le message, les pièces jointes et l’historique de la conversation dépassent la limite de contexte du modèle.",
+  "ChatAIFailureReduceInput": "Raccourcissez le message, envoyez le fichier en plusieurs parties ou démarrez une nouvelle conversation.",
+  "ChatAIAttachmentStorageFailed": "L’assistant n’a pas pu enregistrer ou lire la pièce jointe. Demandez à un administrateur de vérifier l’espace de stockage et les autorisations."
 }

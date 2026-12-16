@@ -3399,11 +3399,111 @@ sources:
     fr: 1a5a1ca427483a
     pt_br: 1a5a1ca427483a
     vi: 1a5a1ca427483a
+  ChatAIAttachmentInvalidEncoding:
+    es: 14177612eed4b
+    fr: 14177612eed4b
+    ja: 14177612eed4b
+    ko: 14177612eed4b
+    pt_br: 14177612eed4b
+    ru: 14177612eed4b
+    vi: 14177612eed4b
+    zh: 14177612eed4b
+    zh_hant: 14177612eed4b
+  ChatAIAttachmentInvalidImage:
+    es: 890a1418c93c1
+    fr: 890a1418c93c1
+    ja: 890a1418c93c1
+    ko: 890a1418c93c1
+    pt_br: 890a1418c93c1
+    ru: 890a1418c93c1
+    vi: 890a1418c93c1
+    zh: 890a1418c93c1
+    zh_hant: 890a1418c93c1
+  ChatAIAttachmentSensitive:
+    es: c6668c105814f
+    fr: c6668c105814f
+    ja: c6668c105814f
+    ko: c6668c105814f
+    pt_br: c6668c105814f
+    ru: c6668c105814f
+    vi: c6668c105814f
+    zh: c6668c105814f
+    zh_hant: c6668c105814f
+  ChatAIAttachmentStorageFailed:
+    es: 1828f1836bcd2e
+    fr: 1828f1836bcd2e
+    ja: 1828f1836bcd2e
+    ko: 1828f1836bcd2e
+    pt_br: 1828f1836bcd2e
+    ru: 1828f1836bcd2e
+    vi: 1828f1836bcd2e
+    zh: 1828f1836bcd2e
+    zh_hant: 1828f1836bcd2e
+  ChatAIAttachmentTextTooLarge:
+    es: 1329916a60a33
+    fr: 1329916a60a33
+    ja: 1329916a60a33
+    ko: 1329916a60a33
+    pt_br: 1329916a60a33
+    ru: 1329916a60a33
+    vi: 1329916a60a33
+    zh: 1329916a60a33
+    zh_hant: 1329916a60a33
+  ChatAIAttachmentTypeMismatch:
+    es: 982cadf52040e
+    fr: 982cadf52040e
+    ja: 982cadf52040e
+    ko: 982cadf52040e
+    pt_br: 982cadf52040e
+    ru: 982cadf52040e
+    vi: 982cadf52040e
+    zh: 982cadf52040e
+    zh_hant: 982cadf52040e
+  ChatAIAttachmentUnavailable:
+    es: f6faed4dde404
+    fr: f6faed4dde404
+    ja: f6faed4dde404
+    ko: f6faed4dde404
+    pt_br: f6faed4dde404
+    ru: f6faed4dde404
+    vi: f6faed4dde404
+    zh: f6faed4dde404
+    zh_hant: f6faed4dde404
   ChatAIConfiguration:
     fr: 4932881c5045a
     pt_br: 4932881c5045a
     ru: 4932881c5045a
     vi: 4932881c5045a
+  ChatAIFailureInputTooLarge:
+    es: 11c87d77b1e755
+    fr: 11c87d77b1e755
+    ja: 11c87d77b1e755
+    ko: 11c87d77b1e755
+    pt_br: 11c87d77b1e755
+    ru: 11c87d77b1e755
+    vi: 11c87d77b1e755
+    zh: 11c87d77b1e755
+    zh_hant: 11c87d77b1e755
+  ChatAIFailureModelContextExceeded:
+    es: 419d008d46507
+    fr: 419d008d46507
+    ja: 419d008d46507
+    ko: 419d008d46507
+    pt_br: 419d008d46507
+    ru: 419d008d46507
+    vi: 419d008d46507
+    zh: 419d008d46507
+    zh_hant: 419d008d46507
+  ChatAIFailureReduceInput:
+    es: 9ed0812eb901b
+    fr: 9ed0812eb901b
+    ja: 9ed0812eb901b
+    ko: 9ed0812eb901b
+    pt_br: 9ed0812eb901b
+    ru: 9ed0812eb901b
+    vi: 9ed0812eb901b
+    zh: 9ed0812eb901b
+    zh_hant: 9ed0812eb901b
   ChatAIFailureResourceTickets:
     pt_br: 1ebf9496d2772d
   ChatAIForm.APIHelp:

@@ -5444,5 +5444,15 @@
   },
   "HelpMenu": "幫助選單",
   "SiteUrlHelp": "使用者從外部存取本系統的位址，郵件等通知中的連結會使用它。",
-  "HelpMenuLinkHelp": "頂欄「{menu}」開啟的位址。"
+  "HelpMenuLinkHelp": "頂欄「{menu}」開啟的位址。",
+  "ChatAIAttachmentSensitive": "附件名稱或內容可能含有敏感資訊。請檢查檔名，移除密碼、金鑰等資訊後重新上傳。",
+  "ChatAIAttachmentTextTooLarge": "每個文字或程式碼檔案最多可解析 512 KiB。請分割檔案後分次傳送。",
+  "ChatAIAttachmentInvalidEncoding": "無法讀取附件內容。請將檔案另存為 UTF-8 編碼後重新上傳。",
+  "ChatAIAttachmentTypeMismatch": "附件內容與檔案類型不符。請檢查檔案格式後重新上傳。",
+  "ChatAIAttachmentInvalidImage": "圖片無效或解析度過高。請更換圖片或降低解析度。",
+  "ChatAIAttachmentUnavailable": "附件無法使用。請檢查檔名並重新選取檔案。",
+  "ChatAIFailureInputTooLarge": "訊息或附件過大。請縮短訊息或分割檔案後再傳送。",
+  "ChatAIFailureModelContextExceeded": "訊息、附件和對話記錄的總長度超出模型的上下文限制。",
+  "ChatAIFailureReduceInput": "請縮短訊息、分段傳送檔案，或開啟新對話。",
+  "ChatAIAttachmentStorageFailed": "AI 助手無法儲存或讀取附件。請聯絡管理員檢查儲存空間和權限。"
 }

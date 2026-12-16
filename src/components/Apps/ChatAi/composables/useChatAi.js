@@ -17,6 +17,7 @@ import {
 } from '@/api/chatAi'
 import {
   canRetryMessage,
+  chatErrorCode,
   failureFromError,
   messageFailure,
   normalizeFailure
@@ -790,16 +791,15 @@ export function useChatAi(options = {}) {
     }
   }
 
-  function markFailed(target, error, stage = 'interrupted') {
+  function markFailed(target, error) {
     if (!target) return
     target.status = 'failed'
-    target.error_code =
-      target.failure?.code || error?.code || error?.response?.data?.code || 'run_failed'
+    target.error_code = target.failure?.code || chatErrorCode(error) || 'run_failed'
     target.error = ''
     if (!target.failure || target.failure.local) {
       target.failure = normalizeFailure(
         messageFailure(
-          { ...target, failure: failureFromError(error, stage) },
+          { ...target, failure: failureFromError(error) },
           traces.value[target.id] || []
         )
       )
@@ -923,14 +923,19 @@ export function useChatAi(options = {}) {
       return true
     } catch (error) {
       if (!isAbortError(error) && !stopRequested) {
-        const target = messageById(activeStreamMessageId || temporaryAssistantId)
-        markFailed(target, error, accepted ? 'interrupted' : 'preparing')
         preserveLocalFailure = accepted
         if (accepted) {
+          markFailed(messageById(activeStreamMessageId || temporaryAssistantId), error)
           // The saved user message and its inline failure card already explain
           // the error. Keep lastError for diagnostics without a duplicate toast.
           lastError.value = error
         } else {
+          // Nothing was accepted. Keep the draft and show only the specific upload error.
+          revokeLocalAttachments([userMessage])
+          messages.value = messages.value.filter(
+            (item) => item.id !== userMessage.id && item.id !== assistantMessage.id
+          )
+          delete traces.value[assistantMessage.id]
           emitError(error, 'preparing')
         }
       }

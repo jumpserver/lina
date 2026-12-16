@@ -5440,5 +5440,15 @@
   },
   "HelpMenu": "Menú de ayuda",
   "SiteUrlHelp": "Dirección externa con la que los usuarios acceden a este sistema. Se usa en los enlaces de correos y otras notificaciones.",
-  "HelpMenuLinkHelp": "Dirección que abre {menu} en la barra superior."
+  "HelpMenuLinkHelp": "Dirección que abre {menu} en la barra superior.",
+  "ChatAIAttachmentSensitive": "El nombre o el contenido del archivo adjunto podría incluir datos sensibles. Revisa el nombre y elimina contraseñas o claves antes de volver a subirlo.",
+  "ChatAIAttachmentTextTooLarge": "El asistente puede analizar hasta 512 KiB por archivo de texto o código. Divide el archivo y envía las partes por separado.",
+  "ChatAIAttachmentInvalidEncoding": "No se puede leer el archivo adjunto. Guárdalo en UTF-8 y vuelve a subirlo.",
+  "ChatAIAttachmentTypeMismatch": "El contenido del archivo adjunto no coincide con su tipo. Revisa el formato y vuelve a subirlo.",
+  "ChatAIAttachmentInvalidImage": "La imagen no es válida o su resolución es demasiado alta. Elige otra imagen o reduce la resolución.",
+  "ChatAIAttachmentUnavailable": "El archivo adjunto no está disponible. Comprueba el nombre y vuelve a seleccionar el archivo.",
+  "ChatAIFailureInputTooLarge": "El mensaje o el archivo adjunto es demasiado grande. Acorta el mensaje o divide el archivo antes de enviarlo.",
+  "ChatAIFailureModelContextExceeded": "El mensaje, los archivos adjuntos y el historial de la conversación superan el límite de contexto del modelo.",
+  "ChatAIFailureReduceInput": "Acorta el mensaje, envía el archivo por partes o inicia una nueva conversación.",
+  "ChatAIAttachmentStorageFailed": "El asistente no pudo guardar o leer el archivo adjunto. Pide al administrador que compruebe el espacio de almacenamiento y los permisos."
 }

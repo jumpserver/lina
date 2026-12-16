@@ -5442,5 +5442,15 @@
   },
   "HelpMenu": "Menu trợ giúp",
   "SiteUrlHelp": "Địa chỉ bên ngoài người dùng dùng để truy cập hệ thống. Được dùng cho liên kết trong email và các thông báo khác.",
-  "HelpMenuLinkHelp": "Địa chỉ được mở từ {menu} trên thanh trên cùng."
+  "HelpMenuLinkHelp": "Địa chỉ được mở từ {menu} trên thanh trên cùng.",
+  "ChatAIAttachmentSensitive": "Tên hoặc nội dung tệp đính kèm có thể chứa dữ liệu nhạy cảm. Hãy kiểm tra tên tệp và xóa mật khẩu hoặc khóa trước khi tải lên lại.",
+  "ChatAIAttachmentTextTooLarge": "Trợ lý có thể phân tích tối đa 512 KiB cho mỗi tệp văn bản hoặc mã nguồn. Hãy chia nhỏ tệp và gửi riêng từng phần.",
+  "ChatAIAttachmentInvalidEncoding": "Không thể đọc tệp đính kèm. Hãy lưu tệp bằng mã hóa UTF-8 rồi tải lên lại.",
+  "ChatAIAttachmentTypeMismatch": "Nội dung tệp đính kèm không khớp với loại tệp. Hãy kiểm tra định dạng rồi tải lên lại.",
+  "ChatAIAttachmentInvalidImage": "Ảnh không hợp lệ hoặc có độ phân giải quá cao. Hãy chọn ảnh khác hoặc giảm độ phân giải.",
+  "ChatAIAttachmentUnavailable": "Không thể sử dụng tệp đính kèm. Hãy kiểm tra tên tệp và chọn lại tệp.",
+  "ChatAIFailureInputTooLarge": "Tin nhắn hoặc tệp đính kèm quá lớn. Hãy rút ngắn tin nhắn hoặc chia nhỏ tệp trước khi gửi.",
+  "ChatAIFailureModelContextExceeded": "Tổng độ dài của tin nhắn, tệp đính kèm và lịch sử trò chuyện vượt quá giới hạn ngữ cảnh của mô hình.",
+  "ChatAIFailureReduceInput": "Hãy rút ngắn tin nhắn, gửi từng phần của tệp hoặc bắt đầu cuộc trò chuyện mới.",
+  "ChatAIAttachmentStorageFailed": "Trợ lý không thể lưu hoặc đọc tệp đính kèm. Vui lòng liên hệ với quản trị viên để kiểm tra dung lượng lưu trữ và quyền truy cập."
 }
