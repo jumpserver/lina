@@ -30,7 +30,7 @@ export default {
       component: () => import('@/views/dashboard/Pam/index'),
       name: 'PamDashboard',
       meta: {
-        icon: 'nav-dashboard',
+        icon: 'nav-dashboard-pam',
         title: i18n.t('Dashboard'),
         permissions: []
       }
