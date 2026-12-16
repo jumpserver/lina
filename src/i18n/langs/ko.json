@@ -5139,7 +5139,7 @@
     "SyncListHelp": "저장된 설정을 사용해 LDAP에서 최신 사용자 목록을 조회합니다. 사용자를 가져오지는 않습니다.",
     "SyncListTimeout": "동기화가 예상보다 오래 걸리고 있습니다. 잠시 후 목록을 새로 고쳐 결과를 확인하세요.",
     "SyncToOrganizations": "동기화 대상 조직",
-    "EnableHA": "LDAP HA 인증 사용"
+    "EnableHA": "AD/LDAP HA 인증 사용"
   },
   "SettingsPrivateKey": {
     "Summary": "개인키 요약",

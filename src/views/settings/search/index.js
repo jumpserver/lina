@@ -64,9 +64,13 @@ function pageTabs(name, categories, methods) {
       add('Basic', 'BasicSettings', 'auth')
       add('Integration', 'AuthIntegrations.Tab', 'auth')
       for (const service of methods) {
-        const category = service.name === 'LdapHA' ? 'ldap_ha' : service.name.toLowerCase()
-        if (categories[category]) {
-          tabs.push({ tab: service.name, title: service.title, category, service })
+        if (service.enabled) {
+          tabs.push({
+            tab: service.name,
+            title: service.title,
+            category: service.category,
+            service
+          })
         }
       }
       break
@@ -170,10 +174,10 @@ function authCards(methods, add) {
     if (!items.length) continue
     if (grouped) add('section', label, { card: items[0].authKey })
     for (const method of items) {
-      add('card', method.title, {
+      add('card', method.enabled ? method.title : method.enableLabel, {
         card: method.authKey,
+        service: method,
         variable: method.authKey,
-        aliases: [method.name],
         section: grouped ? label : '',
         description: method.description
       })
@@ -268,14 +272,28 @@ async function tabEntries(page, item, data, methods) {
   const parent = [t('Settings'), page.menu.title]
   const entries = []
   function add(type, name, info = {}) {
+    // A form can reuse its tab heading for its first section.
+    if (type === 'section' && name === title && !info.aliases?.length && !info.description) return
     const path = [...parent]
     if (title && type !== 'tab' && path.at(-1) !== title) path.push(title)
     if (info.section && type !== 'section' && path.at(-1) !== info.section) path.push(info.section)
     const key = info.card || info.variable || info.anchorField || ''
     const id = [page.path, tab, type, key].join(':')
-    entries.push({ id, title: name, type, path, route: page.path, menu: page.menu, tab, ...info })
+    entries.push({
+      id,
+      title: name,
+      type,
+      path,
+      route: page.path,
+      menu: page.menu,
+      tab,
+      service: item.service,
+      ...info
+    })
   }
-  if (tab) add('tab', title, { aliases: tab === 'Auth' ? mfaAliases() : [] })
+  if (tab && title !== page.menu.title) {
+    add('tab', title, { aliases: tab === 'Auth' ? mfaAliases() : [] })
+  }
   if (page.name === 'License') add('field', t('ImportLicense'), { variable: 'ImportLicense' })
   else if (tab === 'Integration') authCards(methods, add)
   else if (tab === 'MsgTemplate') templateCards(data.templates, add)
@@ -315,7 +333,24 @@ export async function loadSettingsIndex() {
     ...page,
     menu: menus.get(page.name)
   }))
-  const methods = getAuthItems().filter((item) => data.categories.auth?.[item.authKey])
+  // The API returns a switch for each accessible integration, and a separate
+  // form category only when that particular method is enabled.
+  const methods = getAuthItems()
+    .filter((item) => data.categories.auth?.[item.authKey])
+    .map((item) => {
+      const category = item.name === 'LdapHA' ? 'ldap_ha' : item.name.toLowerCase()
+      return {
+        ...item,
+        category,
+        enabled: !!data.categories[category],
+        aliases: aliases(
+          item.name,
+          item.title,
+          data.categories.auth[item.authKey].label,
+          item.enableLabel
+        )
+      }
+    })
   const results = await Promise.all(
     pages.map(async (page) => {
       if (page.name === 'License' && publicSettings.JDMC_ENABLED) return []
@@ -330,6 +365,9 @@ export async function loadSettingsIndex() {
         path: [t('Settings')]
       }
       if (!tabs) return [entry]
+      // A same-name tab shares the menu result. Keep its explicit destination.
+      const sameName = tabs.find((item) => item.title === page.menu.title)
+      if (sameName) entry.tab = sameName.tab
       const groups = await Promise.all(tabs.map((tab) => tabEntries(page, tab, data, methods)))
       return [entry, ...groups.flat()]
     })

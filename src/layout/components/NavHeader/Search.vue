@@ -8,7 +8,6 @@
         class="search-input jms-input-spacing"
         readonly
         @keydown.esc.prevent="closePanel"
-        @clear="clearSearch"
       >
         <template #prefix>
           <svg-icon icon-class="search" />
@@ -45,16 +44,23 @@
             ref="panelSearchInput"
             v-model="search"
             :placeholder="$t('Search')"
-            :clearable="true"
             class="search-panel-input jms-input-spacing"
             @input="debouncedQuery"
-            @clear="clearSearch"
             @keydown.enter.prevent="onEnter"
           >
             <template #prefix>
               <svg-icon icon-class="search" />
             </template>
           </el-input>
+          <button
+            v-if="search"
+            type="button"
+            class="search-clear"
+            @mousedown.prevent
+            @click="clearSearch"
+          >
+            {{ $t('Clear') }}
+          </button>
           <button
             class="search-dismiss"
             type="button"
@@ -162,6 +168,7 @@ export default {
   data() {
     return {
       search: '',
+      searchRequest: 0,
       loading: false,
       options: [],
       isOpen: false,
@@ -216,8 +223,12 @@ export default {
       this.isOpen = false
     },
     clearSearch() {
+      // Ignore results that were already in flight when the query was cleared.
+      this.searchRequest++
       this.search = ''
       this.options = []
+      this.loading = false
+      if (this.isOpen) this.focusPanelInput()
     },
     onEnter() {
       const firstRemote = this.options[0]?.options?.[0]
@@ -234,25 +245,28 @@ export default {
       this.searchQuery(this.search?.trim())
     }, 300),
     async searchQuery(q) {
+      const request = ++this.searchRequest
       if (!q) {
         this.options = []
+        this.loading = false
         return
       }
       this.loading = true
       const url = '/api/v1/search/?q=' + q
       try {
         const res = await this.$axios.get(url)
-        let options = res || []
-        options = _.groupBy(res, 'model_label')
+        if (request !== this.searchRequest) return
+        const options = _.groupBy(res, 'model_label')
         this.options = Object.keys(options).map((key) => ({
           label: key,
           options: options[key]
         }))
       } catch (error) {
+        if (request !== this.searchRequest) return
         console.error('Search error:', error)
         this.options = []
       } finally {
-        this.loading = false
+        if (request === this.searchRequest) this.loading = false
       }
     },
     handleSearch(item) {
@@ -543,6 +557,29 @@ export default {
     .svg-icon {
       font-size: 17px;
       color: var(--color-primary);
+    }
+  }
+
+  .search-clear {
+    flex: none;
+    padding: 4px 0;
+    border: 0;
+    border-radius: 3px;
+    background: transparent;
+    color: var(--el-text-color-regular);
+    font: inherit;
+    font-size: 12px;
+    line-height: 20px;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--color-primary);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
     }
   }
 

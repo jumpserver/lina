@@ -6479,14 +6479,15 @@ sources:
     zh: 14dd8b0b2b392e
     zh_hant: 14dd8b0b2b392e
   LdapSettings.EnableHA:
-    es: 687b3dac93bac
-    fr: 687b3dac93bac
-    ja: 687b3dac93bac
-    ko: 687b3dac93bac
-    pt_br: 687b3dac93bac
-    ru: 687b3dac93bac
-    vi: 687b3dac93bac
-    zh_hant: 687b3dac93bac
+    es: 12df819a5e710a
+    fr: 12df819a5e710a
+    ja: 12df819a5e710a
+    ko: 12df819a5e710a
+    pt_br: 12df819a5e710a
+    ru: 12df819a5e710a
+    vi: 12df819a5e710a
+    zh: 12df819a5e710a
+    zh_hant: 12df819a5e710a
   LdapSettings.Entries:
     es: 1f8d04394d903a
     fr: 1f8d04394d903a

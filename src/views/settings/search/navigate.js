@@ -142,7 +142,7 @@ function contentReady(root, entry) {
 
 // Only the currently selected destination is observed. A failed load keeps the
 // same request alive through the page's existing Retry action until navigation.
-function locateWhenReady(router, entry, keyboard) {
+function locateWhenReady(router, entry, keyboard, onReady) {
   const main = document.querySelector('.app-main')
   if (!main) return
   const observer = new MutationObserver(check)
@@ -175,6 +175,7 @@ function locateWhenReady(router, entry, keyboard) {
         if (!root.isConnected) return
         pane?.dispatchEvent(new Event('reveal-tab'))
         showTarget(root, entry, keyboard)
+        onReady?.()
       })
     })
   }
@@ -193,7 +194,7 @@ export function cancelSettingsNavigation() {
   clearSettingHighlight()
 }
 
-export async function navigateToSetting(entry, keyboard) {
+export async function navigateToSetting(entry, keyboard, onReady) {
   cancelSettingsNavigation()
   const request = currentRequest
   const router = getRouter()
@@ -228,6 +229,6 @@ export async function navigateToSetting(entry, keyboard) {
     if (router.currentRoute.value.path !== target.route) return unavailable()
   }
   await nextTick()
-  if (request === currentRequest) locateWhenReady(router, target, keyboard)
+  if (request === currentRequest) locateWhenReady(router, target, keyboard, onReady)
   return 'ok'
 }

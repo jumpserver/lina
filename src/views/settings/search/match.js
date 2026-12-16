@@ -2,6 +2,13 @@ function normalize(text) {
   return text.trim().replace(/\s+/g, ' ').toLowerCase()
 }
 
+// Mixed-language labels such as "LDAP认证" are often typed without spaces.
+// Use the same boundaries when highlighting the original label.
+export function searchTerms(query) {
+  const spaced = query.replace(/\p{Script=Han}(?=[a-z\d])|[a-z\d](?=\p{Script=Han})/giu, '$& ')
+  return [...new Set(spaced.trim().split(/\s+/))]
+}
+
 // Show one short passage for all matching words. When two matches are far
 // apart, omit the intervening text rather than printing the entire help.
 function excerpt(description, terms) {
@@ -25,10 +32,13 @@ function excerpt(description, terms) {
 }
 
 function matchEntry(entry, phrase, terms) {
+  const { service } = entry
+  const methodTarget = service && (entry.type === 'tab' || entry.variable === service.authKey)
   const title = normalize(entry.title)
   const parents = entry.path.at(-1) === entry.title ? entry.path.slice(0, -1) : entry.path
   const parent = normalize(parents.join(' › '))
   const aliases = [...(entry.aliases || []), entry.variable].filter(Boolean)
+  if (methodTarget) aliases.push(...service.aliases)
   const description = entry.description || ''
   const help = normalize(description)
   const hint = normalize(entry.hint || '')
@@ -58,22 +68,81 @@ function matchEntry(entry, phrase, terms) {
   }
   // Ancestors can narrow a query but must not return all of their descendants.
   if (rank === Infinity) return null
+  // A method name repeated in its own help or variable prefix adds no detail.
+  // Keep explicit field names, more specific queries and hits in other menus.
+  if (service && !methodTarget && (!titleHits || entry.type === 'section')) {
+    const names = normalize(service.title + ' ' + service.name)
+    const labels = normalize(service.aliases.join(' '))
+    if (
+      terms.some((term) => names.includes(term)) &&
+      terms.every((term) => labels.includes(term))
+    ) {
+      return null
+    }
+  }
   if (helpTerms.length) reasons.add(excerpt(description, helpTerms))
   // Keep the Settings root searchable, but start the breadcrumb at the sidebar menu.
-  const path = parents.slice(1).join(' › ')
-  return { entry, path, rank, titleHits, reason: [...reasons].join(' · ') }
+  const path = parents.slice(1)
+  const usePath =
+    entry.type === 'tab' ||
+    entry.type === 'section' ||
+    (entry.type === 'card' && service?.enabled !== false)
+  return {
+    entry,
+    title: usePath ? [...path, entry.title].join(' › ') : entry.title,
+    path: usePath ? '' : path.join(' › '),
+    reason: [...reasons].join(' · '),
+    rank,
+    titleHits,
+    methodKey: methodTarget ? entry.route + ':' + service.authKey : '',
+    exact: rank === 0 || normalize(entry.variable || '') === phrase,
+    directMethod: !!methodTarget && rank < 4,
+    directField: !methodTarget && entry.type === 'field' && rank < 4,
+    menuHit: normalize(entry.menu?.title || '').includes(phrase)
+  }
+}
+
+function sectionKey(entry) {
+  const section = entry.type === 'section' ? entry.title : entry.section
+  return [entry.route, entry.tab, section].join(':')
 }
 
 export function matchSettings(entries, query) {
   const phrase = normalize(query)
   if (!phrase) return []
-  const terms = [...new Set(phrase.split(' '))]
+  const terms = searchTerms(phrase)
   const matches = new Map()
+  // The card, tab and enable switch are three ways into one integration.
+  // Merge only matching destinations so explicit catalog queries still work.
+  const priority = { field: 3, tab: 2, card: 1 }
   for (const entry of entries) {
-    if (matches.has(entry.id)) continue
     const match = matchEntry(entry, phrase, terms)
-    if (match) matches.set(entry.id, match)
+    if (!match) continue
+    const key = match.methodKey || entry.id
+    const previous = matches.get(key)
+    if (previous && (!match.methodKey || priority[previous.entry.type] >= priority[entry.type])) {
+      continue
+    }
+    matches.set(key, match)
   }
-  // Stable sort preserves menu, tab and field order within each tier.
-  return [...matches.values()].sort((a, b) => a.rank - b.rank || b.titleHits - a.titleHits)
+  const coveredSections = new Set()
+  for (const { entry } of matches.values()) {
+    if (entry.type !== 'section' && entry.section) coveredSections.add(sectionKey(entry))
+  }
+  // The matching child already shows its section. Keep exact section searches
+  // and sections with no matching children as direct navigation targets.
+  return [...matches.values()]
+    .filter(
+      ({ entry, exact }) =>
+        entry.type !== 'section' || exact || !coveredSections.has(sectionKey(entry))
+    )
+    .sort(
+      (a, b) =>
+        b.exact - a.exact ||
+        b.directMethod - a.directMethod ||
+        b.directField - a.directField ||
+        a.rank - b.rank ||
+        b.titleHits - a.titleHits ||
+        b.menuHit - a.menuHit
+    )
 }

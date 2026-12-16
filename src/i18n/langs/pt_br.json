@@ -5145,7 +5145,7 @@
     "SyncListHelp": "Obtém a lista atualizada de usuários do LDAP com as configurações salvas. Essa ação não importa usuários.",
     "SyncListTimeout": "A sincronização está demorando mais que o esperado. Atualize a lista mais tarde para conferir o resultado.",
     "SyncToOrganizations": "Sincronizar com organizações",
-    "EnableHA": "Habilitar autenticação via LDAP HA"
+    "EnableHA": "Habilitar autenticação via AD/LDAP HA"
   },
   "SettingsPrivateKey": {
     "Summary": "Resumo da chave privada",
