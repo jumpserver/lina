@@ -76,7 +76,7 @@
             <h1 v-else-if="unconfirmed">{{ $t('ScreenLock.Checking') }}</h1>
             <h1 v-else>{{ $t('ScreenLock.Title') }}</h1>
           </header>
-          <dl v-if="state.session" class="screen-lock-user">
+          <dl v-if="userDisplayName" class="screen-lock-user">
             <dt class="screen-lock-label">{{ $t('User') }}</dt>
             <dd class="screen-lock-user-value">
               {{ userDisplayName }}
@@ -142,9 +142,6 @@
             role="status"
           >
             {{ $t('ScreenLock.Unset') }}
-          </p>
-          <p v-else-if="!state.error" class="screen-lock-description">
-            {{ $t('ScreenLock.Checking') }}
           </p>
           <div v-if="!state.logoutAt" class="screen-lock-actions">
             <el-button
