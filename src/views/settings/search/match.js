@@ -27,8 +27,7 @@ function excerpt(description, terms) {
 function matchEntry(entry, phrase, terms) {
   const title = normalize(entry.title)
   const parents = entry.path.at(-1) === entry.title ? entry.path.slice(0, -1) : entry.path
-  const path = parents.join(' › ')
-  const parent = normalize(path)
+  const parent = normalize(parents.join(' › '))
   const aliases = [...(entry.aliases || []), entry.variable].filter(Boolean)
   const description = entry.description || ''
   const help = normalize(description)
@@ -60,6 +59,8 @@ function matchEntry(entry, phrase, terms) {
   // Ancestors can narrow a query but must not return all of their descendants.
   if (rank === Infinity) return null
   if (helpTerms.length) reasons.add(excerpt(description, helpTerms))
+  // Keep the Settings root searchable, but start the breadcrumb at the sidebar menu.
+  const path = parents.slice(1).join(' › ')
   return { entry, path, rank, titleHits, reason: [...reasons].join(' · ') }
 }
 
