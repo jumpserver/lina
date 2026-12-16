@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { runInNewContext } from 'node:vm'
 import { parse } from '@vue/compiler-sfc'
+import { transformSync } from 'esbuild'
 
 const source = await readFile(
   new URL('../src/views/settings/Task/TaskLogWindow.vue', import.meta.url),
@@ -122,6 +123,37 @@ test('blocked popups do not throw and custom log URLs remain intact', () => {
   const { open, routes } = taskOpener(null)
   assert.doesNotThrow(() => open('', 'celery', '/core/ops/custom-log/?id=123'))
   assert.equal(routes[0].query.url, '/core/ops/custom-log/?id=123')
+})
+
+test('provider history includes app publications and opens the shared task for a batch', async () => {
+  const source = await readFile(
+    new URL(
+      '../src/views/settings/Applet/AppProvider/AppProviderDetail/Deployments.vue',
+      import.meta.url
+    ),
+    'utf8'
+  )
+  const script = parse(source)
+    .descriptor.script.content.replace(/^import .*$/gm, '')
+    .replace('export default', 'const view =')
+  const { code } = transformSync(script, { loader: 'jsx' })
+  const { open, routes } = taskOpener(null)
+  const view = runInNewContext(`${code}; view`, {
+    ListTable: {},
+    QuickActions: {},
+    TwoCol: {},
+    openTaskPage: open
+  })
+  const { tableConfig } = view.data.call({ object: { id: 'provider' }, $t: (key) => key })
+  assert.equal(tableConfig.url, '/api/v1/terminal/app-provider-deployments/?provider=provider')
+  const { app_name, actions } = tableConfig.columnsMeta
+  assert.ok(tableConfig.columns.includes('app_name'))
+  assert.equal(app_name.formatter({ publication: 'p1', app_name: 'DBX' }), 'DBX')
+  assert.equal(app_name.formatter({ publication: null }), 'AppProviderDeployment')
+  const [log] = actions.formatterArgs.extraActions
+  assert.equal(log.can({ row: { task: null } }), false)
+  log.callback({ row: { id: 'deployment', task: 'batch' } })
+  assert.equal(routes[0].query.url, taskUrl('batch'))
 })
 
 test('saving a job opens only the execution log returned by that save', async () => {
