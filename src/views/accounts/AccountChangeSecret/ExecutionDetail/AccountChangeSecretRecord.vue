@@ -138,7 +138,7 @@ export default {
                 {
                   name: 'Restore',
                   title: this.$t('Resume'),
-                  icon: 'fa-solid fa-database',
+                  icon: 'action-restore',
                   tip: this.$t('ChangeSecretRecordRestoreTip'),
                   can: ({ row }) =>
                     row.verification_status !== 'pending' &&
@@ -150,7 +150,6 @@ export default {
                 {
                   name: 'Retry',
                   title: this.$t('Retry'),
-                  icon: 'fa-solid fa-rotate',
                   tip: this.$t('ChangeSecretRecordRetryTip'),
                   can: this.$hasPerm('accounts.add_changesecretexecution'),
                   type: 'primary',

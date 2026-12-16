@@ -102,7 +102,7 @@ export default {
                 {
                   name: 'Push',
                   title: this.$t('Push'),
-                  icon: 'fa-solid fa-upload',
+                  icon: 'action-upload',
                   tip: this.$t('PushAccountRecordPushTip'),
                   can: () =>
                     !this.$store.getters.currentOrgIsRoot && this.$hasPerm('accounts.push_account'),

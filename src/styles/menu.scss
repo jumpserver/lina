@@ -38,6 +38,11 @@ $single-menu-height: 38px;
   border-right: none !important;
   background-color: inherit !important;
 
+  &.left-menu {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
   .svg-icon,
   .el-icon,
   .fa {

@@ -622,6 +622,7 @@ export default {
     &.has-tab-navigation > .tab-page-submenu {
       position: relative;
       z-index: 1;
+      flex-shrink: 0;
       border-bottom: 0;
       box-shadow: 0 2px 3px -2px rgb(0 0 0 / 8%);
     }
@@ -629,9 +630,7 @@ export default {
 }
 
 :global(html.dark .tab-page .tab-page-wrapper.has-tab-navigation > .tab-page-submenu) {
-  flex-shrink: 0;
-  border-bottom: 1px solid var(--panel-border-color, var(--el-border-color));
-  box-shadow: none;
+  box-shadow: 0 1px 0 var(--panel-border-color, var(--el-border-color));
 }
 
 .tab-page {
