@@ -31,13 +31,28 @@ html[data-theme='dark'] .screen-lock-surface {
 }
 .screen-lock-brand {
   display: flex;
-  flex: none;
+  align-items: center;
+  min-width: 0;
+  gap: 8px;
 }
 .screen-lock-brand-mark {
+  flex: none;
   width: 36px;
   height: 36px;
   object-fit: contain;
   color: var(--screen-lock-accent);
+}
+.screen-lock-brand-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--el-text-color-regular);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 26px;
+}
+.screen-lock-nav {
+  flex: none;
 }
 .screen-lock-nav,
 .screen-lock-nav .screen-lock-language {
@@ -125,7 +140,7 @@ html[data-theme='dark'] .screen-lock-surface {
 }
 .screen-lock-content {
   grid-row: 3;
-  width: min(480px, 100% - 32px);
+  width: min(400px, 100% - 32px);
   margin-inline: auto;
   padding-block: 24px;
 }
@@ -207,6 +222,9 @@ html[data-theme='dark'] .screen-lock-surface {
   text-align: left;
   overflow-wrap: anywhere;
 }
+.screen-lock-form-card:has(.screen-lock-unset-message) .screen-lock-user {
+  text-align: center;
+}
 .screen-lock-label {
   margin: 0;
   font-size: 13px;
@@ -256,6 +274,7 @@ html[data-theme='dark'] .screen-lock-surface {
   color: var(--el-text-color-regular);
   font-size: 14px;
   line-height: 1.7;
+  text-align: center;
   text-wrap: balance;
 }
 
@@ -292,7 +311,11 @@ html[data-theme='dark'] .screen-lock-surface {
     height: 32px;
   }
 }
-@media (max-width: 360px) {
+@media (max-width: 540px) {
+  .screen-lock-brand-name {
+    font-size: 16px;
+    line-height: 24px;
+  }
   .screen-lock-language-toggle span {
     display: none;
   }
