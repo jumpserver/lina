@@ -45,7 +45,7 @@
 
           <AccountSubmenu
             ref="themeMenu"
-            icon="nav-palette"
+            icon="nav-day-night"
             :label="$t('ColorMode')"
             :value="themeMode"
             :options="themeOptions"
