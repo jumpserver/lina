@@ -5437,5 +5437,7 @@
     "MoveToTop": "「{name}」を先頭に移動"
   },
   "FollowSystem": "システム設定に従う",
-  "PageLoading": "ページを読み込んでいます…"
+  "PageLoading": "ページを読み込んでいます…",
+  "CustomType": "カスタムタイプ",
+  "CustomPlatformSetupHint": "カスタムプラットフォームが未設定です。「{platforms}」でカスタムプラットフォームパッケージをインポートしてください。"
 }

@@ -5524,5 +5524,7 @@
     "MoveToTop": "Placer {name} en tête"
   },
   "FollowSystem": "Suivre le système",
-  "PageLoading": "Chargement de la page…"
+  "PageLoading": "Chargement de la page…",
+  "CustomType": "Type personnalisé",
+  "CustomPlatformSetupHint": "Aucune plateforme personnalisée n’est configurée. Importez un paquet de plateforme personnalisée dans « {platforms} »."
 }

@@ -1,11 +1,11 @@
 export const assetCategoryIcons = {
   all: 'nav-grid',
-  host: 'nav-server',
-  device: 'nav-network',
-  database: 'nav-database',
-  cloud: 'nav-cloud',
+  host: 'asset-tab-host',
+  device: 'asset-tab-network',
+  database: 'asset-tab-database',
+  cloud: 'asset-tab-cloud',
   web: 'language-globe',
-  ds: 'nav-id-card',
-  gpt: 'nav-agent',
-  custom: 'nav-box'
+  ds: 'asset-tab-directory',
+  gpt: 'asset-tab-agent',
+  custom: 'asset-tab-custom'
 }

@@ -5,6 +5,7 @@
     v-model:active-menu="tab.activeMenu"
     :help-tip="platformPageHelpMsg"
     :submenu="tab.submenu"
+    style="--tab-page-icon-size: 16px"
   >
     <GenericListTable
       :key="tab.activeMenu"
@@ -37,7 +38,6 @@ export default {
       createDrawer: () => import('@/views/assets/Platform/PlatformCreateUpdate.vue'),
       detailDrawer: () => import('@/views/assets/Platform/PlatformDetail/index.vue'),
       loading: true,
-      platformPageHelpMsg: this.$t('PlatformPageHelpMsg'),
       tab: {
         submenu: [],
         activeMenu: 'host'
@@ -183,6 +183,12 @@ export default {
     }
   },
   computed: {
+    platformPageHelpMsg() {
+      if (this.tab.activeMenu === 'custom' && !this.headerActions.moreCreates.dropdown.length) {
+        return this.$t('CustomPlatformSetupHint', { platforms: this.$t('PlatformList') })
+      }
+      return this.$t('PlatformPageHelpMsg')
+    },
     url() {
       return `/api/v1/assets/platforms/?category=${this.tab.activeMenu}`
     }
@@ -234,6 +240,14 @@ export default {
           name: item.value,
           title: item.label,
           icon: assetCategoryIcons[item.value] || 'nav-shapes'
+        })
+      }
+      // The API omits custom until the first custom platform is installed.
+      if (!state.assetCategories.some((item) => item.value === 'custom')) {
+        this.tab.submenu.push({
+          name: 'custom',
+          title: this.$t('CustomType'),
+          icon: assetCategoryIcons.custom
         })
       }
     }

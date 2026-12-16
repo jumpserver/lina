@@ -4697,6 +4697,26 @@ sources:
     vi: 1176fdab94d297
     zh: 1176fdab94d297
     zh_hant: 1176fdab94d297
+  CustomPlatformSetupHint:
+    es: 14511e946930b6
+    fr: 14511e946930b6
+    ja: 14511e946930b6
+    ko: 14511e946930b6
+    pt_br: 14511e946930b6
+    ru: 14511e946930b6
+    vi: 14511e946930b6
+    zh: 14511e946930b6
+    zh_hant: 14511e946930b6
+  CustomType:
+    es: a9234762bf39a
+    fr: a9234762bf39a
+    ja: a9234762bf39a
+    ko: a9234762bf39a
+    pt_br: a9234762bf39a
+    ru: a9234762bf39a
+    vi: a9234762bf39a
+    zh: a9234762bf39a
+    zh_hant: a9234762bf39a
   DatabaseSSLBackendHelp:
     fr: 7213e21d6016
     pt_br: 7213e21d6016

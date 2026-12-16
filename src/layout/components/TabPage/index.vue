@@ -510,13 +510,13 @@ export default {
   }
 
   .pre-icon {
-    width: 14px;
-    height: 14px;
+    width: 1em;
+    height: 1em;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    flex: 0 0 14px;
-    font-size: 14px;
+    flex: 0 0 1em;
+    font-size: var(--tab-page-icon-size, 14px);
     line-height: 1;
     vertical-align: middle;
     opacity: 0.62;
@@ -528,8 +528,8 @@ export default {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 14px;
-      height: 14px;
+      width: 100%;
+      height: 100%;
       line-height: 1;
       vertical-align: middle;
     }

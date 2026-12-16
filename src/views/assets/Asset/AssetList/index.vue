@@ -3,6 +3,7 @@
     v-if="!loading"
     v-model:active-menu="config.activeMenu"
     :submenu="config.submenu"
+    style="--tab-page-icon-size: 16px"
     @tab-click="handleTabClick"
   />
 </template>
@@ -64,7 +65,7 @@ export default {
           },
           {
             name: 'custom',
-            hidden: true,
+            title: this.$t('CustomType'),
             component: () => import('@/views/assets/Asset/AssetList/CustomList.vue')
           }
         ]

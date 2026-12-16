@@ -1,5 +1,5 @@
 <template>
-  <BaseList v-bind="config" />
+  <BaseList v-bind="config" :help-message="helpMessage" />
 </template>
 
 <script>
@@ -21,9 +21,18 @@ export default {
               width: '100px'
             }
           }
-        },
-        helpMessage: this.$t('CustomHelpMessage')
+        }
       }
+    }
+  },
+  computed: {
+    helpMessage() {
+      const hasPlatform = this.$store.state.assets.platforms.some(
+        (platform) => platform.category.value === 'custom'
+      )
+      return hasPlatform
+        ? this.$t('CustomHelpMessage')
+        : this.$t('CustomPlatformSetupHint', { platforms: this.$t('PlatformList') })
     }
   }
 }

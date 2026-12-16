@@ -5430,5 +5430,7 @@
     "KeepOne": "Keep at least one column visible",
     "MoveToTop": "Move {name} to the top"
   },
-  "PageLoading": "Loading page…"
+  "PageLoading": "Loading page…",
+  "CustomType": "Custom type",
+  "CustomPlatformSetupHint": "No custom platform is configured. Import a custom platform package under {platforms}."
 }
