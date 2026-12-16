@@ -1,5 +1,6 @@
 import i18n from '@/i18n/i18n'
 import store from '@/store'
+import { toSentenceCase } from '@/utils/common/string'
 import request from '@/utils/request'
 import { hasPermission } from '@/utils/jms/permission'
 import { collectSearchRoutes } from '@/layout/components/NavHeader/searchRoutes'
@@ -264,7 +265,7 @@ function formEntries(groups, remote, add) {
 
 async function tabEntries(page, item, data, methods) {
   const { tab, title, category } = item
-  const parent = [t('Settings'), page.title]
+  const parent = [t('Settings'), page.menu.title]
   const entries = []
   function add(type, name, info = {}) {
     const path = [...parent]
@@ -272,7 +273,7 @@ async function tabEntries(page, item, data, methods) {
     if (info.section && type !== 'section' && path.at(-1) !== info.section) path.push(info.section)
     const key = info.card || info.variable || info.anchorField || ''
     const id = [page.path, tab, type, key].join(':')
-    entries.push({ id, title: name, type, path, route: page.path, tab, ...info })
+    entries.push({ id, title: name, type, path, route: page.path, menu: page.menu, tab, ...info })
   }
   if (tab) add('tab', title, { aliases: tab === 'Auth' ? mfaAliases() : [] })
   if (page.name === 'License') add('field', t('ImportLicense'), { variable: 'ImportLicense' })
@@ -298,11 +299,22 @@ export async function loadSettingsIndex() {
     !route.meta?.externalAction &&
     (!route.meta?.licenseRequired || hasValidLicense) &&
     hasPermission(route.meta?.permissions)
-  const routes = view.children.filter(allowed).map((route) => ({
-    ...route,
-    children: route.children?.filter(allowed)
+  const menus = new Map()
+  const routes = view.children.filter(allowed).map((route) => {
+    const children = route.children?.filter(allowed)
+    // Like SidebarItem, a list page can inherit its icon from its parent route.
+    for (const { name, meta } of children || [route]) {
+      menus.set(name, {
+        title: toSentenceCase(meta?.menuTitle || meta?.title),
+        icon: meta?.icon || route.meta?.icon || 'nav-setting'
+      })
+    }
+    return { ...route, children }
+  })
+  const pages = collectSearchRoutes(routes, view.path).map((page) => ({
+    ...page,
+    menu: menus.get(page.name)
   }))
-  const pages = collectSearchRoutes(routes, view.path)
   const methods = getAuthItems().filter((item) => data.categories.auth?.[item.authKey])
   const results = await Promise.all(
     pages.map(async (page) => {
@@ -313,6 +325,7 @@ export async function loadSettingsIndex() {
         id: page.path,
         type: 'page',
         title: page.title,
+        menu: page.menu,
         route: page.path,
         path: [t('Settings')]
       }

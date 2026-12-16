@@ -42,25 +42,18 @@
           :aria-label="t('SettingsSearch.Title')"
           :placeholder="placeholder"
           autocomplete="off"
+          clearable
           class="search-panel-input jms-input-spacing"
           container-role="combobox"
           aria-autocomplete="list"
           :aria-expanded="results.length > 0"
           :aria-controls="results.length ? listId : undefined"
-          :aria-activedescendant="results.length ? listId + '-' + selected : undefined"
+          :aria-activedescendant="selectedId"
+          @clear="clearQuery"
           @keydown="onKeydown"
         >
           <template #prefix><svg-icon icon-class="search" /></template>
         </el-input>
-        <button
-          v-if="query"
-          type="button"
-          class="text-action"
-          :aria-label="t('SettingsSearch.Clear')"
-          @click="clearQuery"
-        >
-          {{ t('Clear') }}
-        </button>
         <button
           type="button"
           class="search-dismiss"
@@ -96,11 +89,11 @@
             {{ t('SettingsSearch.Clear') }}
           </button>
         </div>
-        <div v-else class="section-title">
+        <div v-else class="result-count">
           {{ t('SettingsSearch.Count', { total: results.length }, results.length) }}
         </div>
       </div>
-      <ul
+      <div
         v-if="results.length"
         :id="listId"
         ref="list"
@@ -108,25 +101,33 @@
         :aria-label="t('SettingsSearch.Title')"
         class="search-results settings-results"
       >
-        <li
-          v-for="({ entry, path, reason }, index) in results"
-          :id="listId + '-' + index"
-          :key="entry.id"
-          role="option"
-          :aria-selected="selected === index"
-          @click="choose(entry, false)"
-        >
-          <div>
-            <div class="result-title">
-              <span><Highlight :text="entry.title" /></span>
-              <span class="result-type">{{ types[entry.type] }}</span>
-            </div>
-            <div><Highlight :text="path" /></div>
-            <div v-if="reason"><Highlight :text="reason" /></div>
-          </div>
-          <el-icon aria-hidden="true"><ArrowRight /></el-icon>
-        </li>
-      </ul>
+        <div v-for="group in groups" :key="group.route" role="group" :aria-label="group.menu.title">
+          <div class="section-title" aria-hidden="true">{{ group.menu.title }}</div>
+          <ul class="list" role="presentation">
+            <li
+              v-for="{ entry, path, reason, index } in group.items"
+              :id="listId + '-' + index"
+              :key="entry.id"
+              class="item"
+              role="option"
+              :aria-selected="selected === index"
+              @mousemove="selected = index"
+              @click="choose(entry, false)"
+            >
+              <div class="result-content">
+                <Icon :icon="group.menu.icon" class="result-icon" aria-hidden="true" />
+                <div class="result-title">
+                  <span><Highlight :text="entry.title" /></span>
+                  <span class="result-type">{{ types[entry.type] }}</span>
+                </div>
+                <div v-if="path" class="result-path"><Highlight :text="path" /></div>
+                <div v-if="reason"><Highlight :text="reason" /></div>
+              </div>
+              <el-icon class="go" aria-hidden="true"><ArrowRight /></el-icon>
+            </li>
+          </ul>
+        </div>
+      </div>
     </div>
   </el-dialog>
 </template>
@@ -135,8 +136,9 @@
 import { computed, h, nextTick, onBeforeUnmount, ref, shallowRef, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useStore } from 'vuex'
-import { escapeRegExp } from 'lodash-es'
+import { escapeRegExp, groupBy } from 'lodash-es'
 import inputModality from '@/components/Settings/inputModality'
+import Icon from '@/components/Widgets/Icon/index.vue'
 import { message } from '@/utils/vue/message'
 import { loadSettingsIndex } from './index.js'
 import { matchSettings } from './match.js'
@@ -162,7 +164,21 @@ let request = 0
 let pending = null
 let resume = null
 
-const results = computed(() => matchSettings(entries.value, query.value))
+// Keep the best match first and use the displayed order for keyboard navigation.
+const groups = computed(() => {
+  const matches = matchSettings(entries.value, query.value)
+  const byMenu = groupBy(matches, ({ entry }) => entry.route)
+  let index = 0
+  return Object.entries(byMenu).map(([route, items]) => ({
+    route,
+    menu: items[0].entry.menu,
+    items: items.map((item) => ({ ...item, index: index++ }))
+  }))
+})
+const results = computed(() => groups.value.flatMap((group) => group.items))
+const selectedId = computed(() =>
+  results.value.length ? listId + '-' + selected.value : undefined
+)
 const types = computed(() => ({
   page: t('SettingsSearch.Page'),
   tab: t('SettingsSearch.Tab'),
@@ -275,7 +291,8 @@ watch(query, () => {
 })
 
 function scrollToSelection() {
-  list.value?.children[selected.value]?.scrollIntoView({ block: 'nearest' })
+  if (!selectedId.value) return
+  document.getElementById(selectedId.value)?.scrollIntoView({ block: 'nearest' })
 }
 
 function onKeydown(event) {
@@ -356,7 +373,6 @@ async function afterClose() {
 
   &:hover {
     color: var(--menu-text-active);
-    border-color: currentColor;
   }
 
   &:focus-visible {
@@ -444,43 +460,59 @@ async function afterClose() {
     line-height: 20px;
   }
 
-  .section-title {
-    padding: 10px var(--search-inset) 8px;
+  .result-count {
+    padding: 10px var(--search-inset) 4px;
+    color: var(--el-text-color-secondary);
+    font-size: 12px;
     line-height: 20px;
   }
 
   .settings-results {
-    margin: 0;
-    padding: 0 10px 10px;
-    list-style: none;
+    padding-top: 0;
     overscroll-behavior: contain;
 
-    li {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px calc(var(--search-inset) - 10px);
+    .section-title {
+      padding-inline: var(--search-inset);
+    }
+
+    .item {
+      padding-inline: calc(var(--search-inset) - 10px);
+
+      &:first-child {
+        scroll-margin-top: 32px;
+      }
+
+      .go {
+        visibility: hidden;
+      }
+
+      &[aria-selected='true'] .go {
+        visibility: visible;
+      }
+    }
+
+    .result-content {
+      flex: 1;
+      min-width: 0;
+      display: grid;
+      grid-template-columns: 17px minmax(0, 1fr);
+      gap: 2px 10px;
       font-size: 12px;
       line-height: 1.6;
       color: var(--el-text-color-regular);
       overflow-wrap: anywhere;
-      cursor: pointer;
 
-      + li {
-        margin-top: 4px;
+      > div {
+        grid-column: 2;
       }
+    }
 
-      > .el-icon {
-        flex: none;
-        visibility: hidden;
-        font-size: 14px;
-      }
-
-      &[aria-selected='true'] > .el-icon,
-      &:hover > .el-icon {
-        visibility: visible;
-      }
+    .result-icon {
+      display: grid;
+      place-items: center;
+      height: 1lh;
+      font-size: 14px;
+      color: var(--color-primary);
     }
 
     .result-title {
@@ -488,14 +520,19 @@ async function afterClose() {
       flex-wrap: wrap;
       align-items: center;
       gap: 2px 8px;
-      margin-bottom: 4px;
       font-size: 14px;
+      font-weight: 500;
       color: var(--el-text-color-primary);
+    }
+
+    .result-path {
+      color: var(--el-text-color-secondary);
     }
 
     .result-type {
       padding: 0 5px;
       font-size: 11px;
+      font-weight: 400;
       border-radius: 4px;
       background: var(--el-fill-color);
       color: var(--el-text-color-regular);
