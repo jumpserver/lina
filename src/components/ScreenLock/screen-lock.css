@@ -101,6 +101,10 @@ html[data-theme='dark'] .screen-lock-surface {
   outline: 2px solid var(--screen-lock-accent);
   outline-offset: 2px;
 }
+.screen-lock-menu.el-popper {
+  border-radius: 8px;
+  overflow: hidden;
+}
 .screen-lock-menu .el-dropdown-menu {
   padding: 4px;
 }
@@ -252,6 +256,7 @@ html[data-theme='dark'] .screen-lock-surface {
   color: var(--el-text-color-regular);
   font-size: 14px;
   line-height: 1.7;
+  text-wrap: balance;
 }
 
 .screen-lock-footer {

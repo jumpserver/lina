@@ -422,6 +422,12 @@ export default {
   gap: 24px;
   padding: 32px max(16px, (100% - 386px) / 2);
 }
+.screen-lock-form-card:has(.screen-lock-form, .screen-lock-unset-message) :deep(.el-card__body) {
+  min-height: 434px;
+}
+.screen-lock-form-card:has(.screen-lock-unset-message) :deep(.el-card__body) {
+  justify-content: space-between;
+}
 .screen-lock-form .screen-lock-password-field.el-form-item {
   margin: 0;
 }
