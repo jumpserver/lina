@@ -181,7 +181,6 @@ export default {
   line-height: 22px;
   box-sizing: border-box;
   border: 1px solid var(--el-border-color);
-  border-radius: 2px;
   font-size: 12px;
   font-weight: 400;
   /* 非当前页统一白底(覆盖 is-background 默认的浅灰填充),仅当前页保留主色填充 */
@@ -203,7 +202,6 @@ export default {
   line-height: 22px;
   box-sizing: border-box;
   border: 1px solid var(--el-border-color);
-  border-radius: 2px;
   background-color: var(--panel-background-color, #fff);
   font-size: 12px;
   font-weight: 400;

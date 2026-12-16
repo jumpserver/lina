@@ -269,7 +269,12 @@ input[type='file'] {
 }
 
 .el-pagination {
+  --el-pagination-border-radius: var(--list-corner-radius, 4px);
   overflow: auto;
+
+  .el-pagination__sizes .el-select__wrapper {
+    border-radius: var(--el-pagination-border-radius);
+  }
 }
 
 .el-table-filter {
@@ -704,7 +709,7 @@ li.rmenu i.fa {
 }
 
 .el-pagination.is-background .el-select .el-input .el-input__inner {
-  border-radius: 2px;
+  border-radius: var(--el-pagination-border-radius);
   height: 28px;
 }
 
@@ -779,6 +784,11 @@ li.rmenu i.fa {
 .el-table .el-table-column--selection .el-checkbox__inner {
   display: block;
   margin: 0 auto;
+  border-radius: var(--list-corner-radius, 4px) !important;
+}
+
+.el-table td.el-table__cell .el-button:not(.is-link, .is-text, .is-circle, .is-round) {
+  border-radius: var(--list-corner-radius, 4px);
 }
 
 .el-table__header thead > tr > th,

@@ -1153,6 +1153,9 @@ export default {
   },
   beforeUnmount() {
     this.invalidateListRequest()
+    // Element Plus 2.14 can queue several fixed-column measurements but cancels
+    // only the last timer. Drop the pending widths before the header is detached.
+    this.$refs.table?.$refs.tableHeaderRef?.saveIndexSelection?.clear()
   },
   methods: {
     isColumnDraggable,
