@@ -118,7 +118,7 @@
         >
           <div>
             <div class="result-title">
-              <strong><Highlight :text="entry.title" /></strong>
+              <span><Highlight :text="entry.title" /></span>
               <span class="result-type">{{ types[entry.type] }}</span>
             </div>
             <div><Highlight :text="path" /></div>
@@ -336,7 +336,7 @@ async function afterClose() {
   padding: 6px 10px;
   border-radius: 5px;
   border: 1px solid var(--menu-border, var(--el-border-color));
-  color: var(--menu-text);
+  color: color-mix(in srgb, var(--menu-text) 70%, var(--menu-bg));
   background: transparent;
   text-align: start;
   font-size: 12px;
@@ -355,8 +355,8 @@ async function afterClose() {
   }
 
   &:hover {
-    background: var(--menu-hover-bg, var(--menu-hover));
     color: var(--menu-text-active);
+    border-color: currentColor;
   }
 
   &:focus-visible {
@@ -433,7 +433,7 @@ async function afterClose() {
     .svg-icon {
       justify-self: center;
       margin-top: 3px;
-      color: var(--el-text-color-secondary);
+      color: var(--color-primary);
       font-size: 16px;
     }
   }
@@ -504,7 +504,7 @@ async function afterClose() {
     :deep(mark) {
       background: transparent;
       color: color-mix(in srgb, var(--el-color-primary) 75%, var(--el-text-color-primary));
-      font-weight: 600;
+      font-weight: 500;
     }
   }
 }
