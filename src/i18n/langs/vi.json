@@ -3069,7 +3069,7 @@
     "ExpiredTitle": "Phiên đăng nhập đã hết hạn",
     "ExpiredDescription": "Vui lòng đăng nhập lại",
     "Title": "Màn hình đã khóa",
-    "Description": "Nhập mật khẩu khóa màn hình để tiếp tục.",
+    "Description": "Màn hình đã bị khóa. Nhập mật khẩu khóa màn hình để tiếp tục.",
     "Password": "Mật khẩu khóa màn hình",
     "Unlock": "Mở khóa",
     "UnlockFailed": "Mật khẩu khóa màn hình không đúng. Vui lòng thử lại.",
@@ -3096,7 +3096,8 @@
     "TooManyFailures": "Sai mật khẩu khóa màn hình 5 lần liên tiếp. Phiên đăng nhập này đã kết thúc.",
     "ReturnToLogin": "Quay lại đăng nhập",
     "ReturningToLogin": "Quay lại đăng nhập sau {seconds} giây",
-    "ReturnToLoginCountdown": "Quay lại đăng nhập ({seconds})"
+    "ReturnToLoginCountdown": "Quay lại đăng nhập ({seconds})",
+    "Home": "Trang chủ"
   },
   "WebLogin": {
     "Title": "Đăng nhập Web",

@@ -8,8 +8,12 @@ export function getThemeOptions(t) {
   return [
     { value: 'light', label: t('ColorModeLight'), icon: 'nav-sun' },
     { value: 'dark', label: t('ColorModeDark'), icon: 'nav-moon' },
-    { value: 'auto', label: t('FollowSystem'), icon: 'nav-monitor' }
+    { value: 'auto', label: t('FollowSystem'), icon: 'nav-color-mode' }
   ]
+}
+
+export function getCurrentThemeOption(options, mode) {
+  return options.find((option) => option.value === mode) || options[0]
 }
 
 export function normalizeThemeMode(mode) {

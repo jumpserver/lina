@@ -3069,7 +3069,7 @@
     "ExpiredTitle": "로그인이 만료되었습니다",
     "ExpiredDescription": "다시 로그인해 주세요",
     "Title": "화면이 잠겼습니다",
-    "Description": "화면 잠금 비밀번호를 입력하여 계속하세요.",
+    "Description": "화면이 잠겼습니다. 계속하려면 화면 잠금 비밀번호를 입력하세요.",
     "Password": "화면 잠금 비밀번호",
     "Unlock": "잠금 해제",
     "UnlockFailed": "화면 잠금 비밀번호가 올바르지 않습니다. 다시 시도하세요.",
@@ -3096,7 +3096,8 @@
     "TooManyFailures": "잠금 비밀번호를 5회 연속 잘못 입력하여 로그아웃되었습니다.",
     "ReturnToLogin": "로그인으로 돌아가기",
     "ReturningToLogin": "{seconds}초 후 로그인 화면으로 돌아갑니다",
-    "ReturnToLoginCountdown": "로그인으로 돌아가기 ({seconds})"
+    "ReturnToLoginCountdown": "로그인으로 돌아가기 ({seconds})",
+    "Home": "홈페이지"
   },
   "WebLogin": {
     "Title": "Web 로그인",

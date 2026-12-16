@@ -3238,7 +3238,7 @@
     "ExpiredTitle": "Session expirée",
     "ExpiredDescription": "Veuillez vous reconnecter",
     "Title": "Écran verrouillé",
-    "Description": "Saisissez votre mot de passe de verrouillage pour continuer.",
+    "Description": "Écran verrouillé. Saisissez votre mot de passe de verrouillage pour continuer.",
     "Password": "Mot de passe de verrouillage",
     "Unlock": "Déverrouiller",
     "UnlockFailed": "Mot de passe de verrouillage incorrect. Réessayez.",
@@ -3265,7 +3265,8 @@
     "TooManyFailures": "Cinq mots de passe de verrouillage incorrects consécutifs. Cette session a été fermée.",
     "ReturnToLogin": "Retour à la connexion",
     "ReturningToLogin": "Retour à la connexion dans {seconds} secondes",
-    "ReturnToLoginCountdown": "Retour à la connexion ({seconds})"
+    "ReturnToLoginCountdown": "Retour à la connexion ({seconds})",
+    "Home": "Page d'accueil"
   },
   "WebLogin": {
     "Title": "Connexion Web",

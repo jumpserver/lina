@@ -9933,6 +9933,26 @@ sources:
     fr: 1609d6190181f6
     pt_br: 1609d6190181f6
     vi: 1609d6190181f6
+  ScreenLock.Description:
+    es: 3c1cf1ceb230
+    fr: 3c1cf1ceb230
+    ja: 3c1cf1ceb230
+    ko: 3c1cf1ceb230
+    pt_br: 3c1cf1ceb230
+    ru: 3c1cf1ceb230
+    vi: 3c1cf1ceb230
+    zh: 3c1cf1ceb230
+    zh_hant: 3c1cf1ceb230
+  ScreenLock.Home:
+    es: 19f469237f6919
+    fr: 19f469237f6919
+    ja: 19f469237f6919
+    ko: 19f469237f6919
+    pt_br: 19f469237f6919
+    ru: 19f469237f6919
+    vi: 19f469237f6919
+    zh: 19f469237f6919
+    zh_hant: 19f469237f6919
   ScreenLock.LockNow:
     es: 154879706776d2
     fr: 154879706776d2

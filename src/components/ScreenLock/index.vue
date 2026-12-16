@@ -14,53 +14,13 @@
     @cancel.prevent
   >
     <div v-show="!state.loggingOut" class="screen-lock-surface">
-      <header class="screen-lock-topbar">
-        <div class="screen-lock-brand">
-          <img
-            v-if="customLogo && !logoFailed"
-            :src="customLogo"
-            alt=""
-            class="screen-lock-brand-mark"
-            @error="logoFailed = true"
-          />
-          <LogoSymbol v-else class="screen-lock-brand-mark" />
-          <span :title="productName">{{ productName }}</span>
-        </div>
-        <!-- Remount on sign-out so a pending menu animation cannot steal focus. -->
-        <el-dropdown
-          :key="state.loginRequired ? 'relogin' : 'lock'"
-          trigger="click"
-          placement="bottom-end"
-          :teleported="false"
-          :show-arrow="false"
-          popper-class="screen-lock-theme-menu"
-          @command="changeTheme"
-        >
-          <button type="button" class="screen-lock-theme-toggle" :aria-label="$t('ColorMode')">
-            <svg-icon :icon-class="currentTheme.icon" />
-          </button>
-          <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item
-                v-for="option in themeOptions"
-                :key="option.value"
-                :command="option.value"
-                :aria-current="option.value === currentTheme.value ? 'true' : undefined"
-              >
-                <svg-icon :icon-class="option.icon" />
-                {{ option.label }}
-                <el-icon v-if="option.value === currentTheme.value"><Check /></el-icon>
-              </el-dropdown-item>
-            </el-dropdown-menu>
-          </template>
-        </el-dropdown>
-        <span
-          v-if="!unconfirmed && !state.error && !state.logoutAt && !state.loginRequired"
-          class="screen-lock-security-indicator"
-        >
-          {{ $t('ScreenLock.SecureLabel') }}
-        </span>
-      </header>
+      <!-- Keep navigation from interrupting an unconfirmed lock or a pending logout. -->
+      <LockHeader
+        :key="state.loginRequired ? 'relogin' : 'lock'"
+        :can-navigate="
+          state.loginRequired || (!unconfirmed && !state.error && !state.logoutAt && !busy)
+        "
+      />
       <div class="screen-lock-content">
         <div ref="warnings" class="screen-lock-warnings" />
         <el-card
@@ -83,34 +43,38 @@
           </el-button>
         </el-card>
         <el-card v-else class="screen-lock-form-card" shadow="never">
-          <header class="screen-lock-header">
-            <div class="screen-lock-heading" tabindex="-1">
-              <el-icon :size="20" class="screen-lock-status-icon"><Lock /></el-icon>
-              <h1>
-                {{
-                  $t(
-                    state.logoutAt
-                      ? 'ScreenLock.SignedOut'
-                      : state.error
-                        ? 'ScreenLock.CheckFailed'
-                        : unconfirmed
-                          ? 'ScreenLock.Checking'
-                          : 'ScreenLock.Title'
-                  )
-                }}
-              </h1>
-            </div>
-            <p
-              v-if="
-                !state.logoutAt &&
-                !state.error &&
-                !unconfirmed &&
-                state.session?.has_password !== false
-              "
-              class="screen-lock-description"
+          <header class="screen-lock-heading" tabindex="-1">
+            <svg
+              class="screen-lock-status-icon"
+              width="44"
+              height="44"
+              viewBox="0 0 44 44"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3"
+              stroke-linecap="round"
+              aria-hidden="true"
             >
+              <path d="M12 17v-4a10 10 0 0 1 20 0v4" />
+              <rect
+                x="6"
+                y="17"
+                width="32"
+                height="24"
+                rx="7"
+                fill="currentColor"
+                fill-opacity=".1"
+              />
+              <circle cx="22" cy="27" r="3.25" fill="currentColor" stroke="none" />
+              <path d="M22 29v4" />
+            </svg>
+            <h1 v-if="showPasswordField" class="screen-lock-description">
               {{ $t('ScreenLock.Description') }}
-            </p>
+            </h1>
+            <h1 v-else-if="state.logoutAt">{{ $t('ScreenLock.SignedOut') }}</h1>
+            <h1 v-else-if="state.error">{{ $t('ScreenLock.CheckFailed') }}</h1>
+            <h1 v-else-if="unconfirmed">{{ $t('ScreenLock.Checking') }}</h1>
+            <h1 v-else>{{ $t('ScreenLock.Title') }}</h1>
           </header>
           <dl v-if="state.session" class="screen-lock-user">
             <dt class="screen-lock-label">{{ $t('User') }}</dt>
@@ -222,10 +186,8 @@
 
 <script>
 import { defineAsyncComponent } from 'vue'
-import LogoSymbol from '@/layout/components/NavLeft/LogoSymbol.vue'
+import LockHeader from './LockHeader.vue'
 import SessionWarnings from './SessionWarnings.vue'
-import { isDefaultInterfaceLogo } from '@/utils/interfaceLogo'
-import { getThemeOptions } from '@/utils/theme/mode'
 import { describeWebSessionError } from '@/utils/webSessionLock'
 import {
   webSessionLockState,
@@ -240,7 +202,7 @@ import {
 export default {
   name: 'WebScreenLock',
   components: {
-    LogoSymbol,
+    LockHeader,
     SessionWarnings,
     VueMarkdown: defineAsyncComponent(() => import('@/components/Widgets/VueMarkdown/index.vue'))
   },
@@ -248,7 +210,6 @@ export default {
     warningTarget: null,
     countdownNow: Date.now(),
     countdownTimer: null,
-    logoFailed: false,
     password: '',
     error: '',
     pendingAction: ''
@@ -265,28 +226,12 @@ export default {
     appearance() {
       return this.$store.getters.publicSettings.INTERFACE || {}
     },
-    productName() {
-      return this.appearance.login_title || 'JumpServer'
-    },
-    customLogo() {
-      const logo = this.appearance.logo_logout
-      return isDefaultInterfaceLogo(logo) ? '' : logo.trim()
-    },
     footerContent() {
       if (!this.$store.getters.publicSettings.INTERFACE) return ''
       if (this.appearance.footer_content) return this.appearance.footer_content
       return this.$store.getters.publicSettings.XPACK_ENABLED
         ? ''
         : `© 2014–${new Date().getFullYear()} FIT2CLOUD`
-    },
-    themeOptions() {
-      return getThemeOptions(this.$t)
-    },
-    currentTheme() {
-      return (
-        this.themeOptions.find((option) => option.value === this.$store.getters.themeMode) ||
-        this.themeOptions[0]
-      )
     },
     unconfirmed() {
       return !this.state.session?.locked
@@ -370,9 +315,6 @@ export default {
   methods: {
     goToLogin,
     returnToLogin: returnToWebLogin,
-    changeTheme(mode) {
-      this.$store.dispatch('settings/setThemeMode', mode)
-    },
     async focusPassword() {
       await this.$nextTick()
       if (this.$refs.dialog?.open) this.$refs.passwordInput?.focus()
@@ -479,7 +421,7 @@ export default {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: min(312px, 70vh);
+  min-height: min(280px, 70vh);
   gap: 24px;
   padding: 32px max(16px, (100% - 386px) / 2);
 }

@@ -4011,7 +4011,7 @@
     "ExpiredTitle": "Login expired",
     "ExpiredDescription": "Please log in again",
     "Title": "Screen locked",
-    "Description": "Enter your screen lock password to continue.",
+    "Description": "Screen locked. Enter your screen lock password to continue.",
     "Password": "Screen lock password",
     "Unlock": "Unlock",
     "UnlockFailed": "Incorrect screen lock password. Please try again.",
@@ -4038,7 +4038,8 @@
     "TooManyFailures": "Five consecutive incorrect screen lock passwords. This sign-in has been ended.",
     "ReturnToLogin": "Back to sign in",
     "ReturningToLogin": "Returning to sign-in in {seconds} seconds",
-    "ReturnToLoginCountdown": "Back to sign in ({seconds})"
+    "ReturnToLoginCountdown": "Back to sign in ({seconds})",
+    "Home": "Home"
   },
   "WebLogin": {
     "Title": "Web sign-in",
