@@ -128,7 +128,6 @@ export default {
                 {
                   name: 'view',
                   title: this.$t('ViewSecret'),
-                  icon: 'fa-eye',
                   type: 'primary',
                   order: 1,
                   can: ({ row }) =>
@@ -149,7 +148,6 @@ export default {
                 {
                   name: 'connect',
                   title: this.$t('Connect'),
-                  icon: 'fa-desktop',
                   type: 'primary',
                   order: 6,
                   can: ({ row }) => this.canConnectCredential(row),

@@ -132,7 +132,7 @@ export default {
         ...commonTreeSetting,
         dataSource: authorizationTreeDataSource,
         settingsCacheKey: `${this.settingsCacheKey}:authorization-tree`,
-        treeIcon: 'fa-solid fa-sitemap',
+        treeIcon: 'nav-monitors',
         treeTitle: this.$t('AuthorizationTree'),
         callback: {
           onSelected: (event, node) => this.handleAuthorizationSelected(node)
@@ -140,7 +140,7 @@ export default {
       },
       additionalTreeViews: [
         {
-          icon: 'fa-regular fa-star',
+          icon: 'action-star',
           name: FAVORITE_TREE_NAME,
           title: this.$t('FavoriteTree'),
           treeComponent: 'NodeAssetTree',
@@ -153,7 +153,7 @@ export default {
                 ? this.$t('FavoriteTreeRoot')
                 : node?.name || node?.meta?.data?.value || '',
             settingsCacheKey: `${this.settingsCacheKey}:favorite-tree`,
-            treeIcon: 'fa-regular fa-star',
+            treeIcon: 'action-star',
             treeTitle: this.$t('FavoriteTree'),
             callback: {
               onSelected: (event, node) => this.handleFavoriteSelected(node)
@@ -161,7 +161,7 @@ export default {
           }
         },
         {
-          icon: 'fa-solid fa-shapes',
+          icon: 'nav-shapes',
           name: TYPE_TREE_NAME,
           title: this.$t('TypeTree'),
           treeComponent: 'XTree',
@@ -177,7 +177,7 @@ export default {
             expandRootInGlobalOrg: true,
             lazyLoad: false,
             settingsCacheKey: `${this.settingsCacheKey}:type-tree`,
-            treeIcon: 'fa-solid fa-shapes',
+            treeIcon: 'nav-shapes',
             treeTitle: this.$t('TypeTree'),
             callback: {
               onSelected: (event, node) => this.handleTypeSelected(node)

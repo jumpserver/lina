@@ -53,6 +53,7 @@ export default {
       treeSetting: {
         treeComponent: 'NodeAssetTree',
         treeTitle: this.$t('AssetTree'),
+        treeIcon: 'nav-key',
         assetIconMode: 'platform',
         showMenu: false,
         showAssets: true,

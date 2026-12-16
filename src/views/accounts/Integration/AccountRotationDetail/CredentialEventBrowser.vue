@@ -733,7 +733,6 @@ export default {
                 {
                   name: 'detail',
                   title: this.$t('Details'),
-                  icon: 'fa-eye',
                   callback: ({ row }) => this.openCycle(row.id)
                 }
               ]

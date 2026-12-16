@@ -132,7 +132,7 @@ export default {
         {
           title: this.$t('UserTree'),
           name: 'UserTree',
-          icon: 'fa-regular fa-user',
+          icon: 'nav-user-group',
           treeComponent: 'UserTree',
           treeSetting: {
             showCollapse: true,

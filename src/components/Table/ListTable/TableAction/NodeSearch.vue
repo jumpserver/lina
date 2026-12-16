@@ -236,14 +236,14 @@ export default {
         {
           name: 'asset',
           title: this.$t('NodeTree'),
-          icon: 'fa-solid fa-diagram-project',
+          icon: 'nav-network',
           treeComponent: 'XTree',
           treeSetting: this.treeSettings.asset
         },
         {
           name: 'type',
           title: this.$t('TypeTree'),
-          icon: 'fa-solid fa-shapes',
+          icon: 'nav-shapes',
           treeComponent: 'XTree',
           treeSetting: this.treeSettings.type
         }

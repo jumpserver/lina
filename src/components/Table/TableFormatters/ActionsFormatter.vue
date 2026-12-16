@@ -23,7 +23,8 @@
           >
             <Icon
               v-if="action.icon"
-              :icon="action.icon"
+              :icon="action.icon === 'action-edit' ? 'action-edit-filled' : action.icon"
+              :class="{ 'is-play': action.icon === 'action-play' }"
               :style="action.iconStyle"
               class="pre-icon"
             />
@@ -62,7 +63,7 @@
                     placement="right"
                   >
                     <span class="dropdown-item__help" @click.stop>
-                      <Icon icon="fa-question-circle-o" />
+                      <Icon icon="nav-help" />
                     </span>
                   </el-tooltip>
                 </div>
@@ -83,59 +84,60 @@ import * as _ from 'lodash-es'
 const ACTION_ICON_MAP = {
   update: 'action-edit',
   edit: 'action-edit',
-  view: 'fa-eye',
-  detail: 'fa-eye',
+  view: 'action-view',
+  detail: 'action-view',
   delete: 'action-delete',
   remove: 'action-remove',
-  add: 'fa-solid fa-plus',
-  create: 'fa-solid fa-plus',
+  add: 'action-add',
+  create: 'action-add',
   clone: 'action-clone',
   duplicate: 'action-clone',
   copy: 'action-copy',
-  connect: 'fa-solid fa-desktop',
-  login: 'fa-solid fa-right-to-bracket',
-  execute: 'fa-solid fa-play',
-  run: 'fa-solid fa-play',
+  connect: 'action-connect',
+  login: 'nav-user-login',
+  execute: 'action-play',
+  run: 'action-play',
   test: 'action-test',
-  stop: 'fa-circle-stop',
-  log: 'fa-solid fa-file-lines',
-  logging: 'fa-solid fa-file-lines',
-  output: 'fa-solid fa-file-lines',
-  report: 'fa-solid fa-chart-column',
-  record: 'fa-eye',
-  retry: 'fa-solid fa-rotate',
-  refresh: 'fa-solid fa-rotate',
-  sync: 'fa-solid fa-rotate',
-  download: 'fa-solid fa-download',
-  upload: 'fa-solid fa-upload',
+  stop: 'action-stop-circle',
+  log: 'nav-log',
+  logging: 'action-output',
+  showlog: 'action-output',
+  output: 'action-output',
+  report: 'nav-report',
+  record: 'action-view',
+  retry: 'action-retry',
+  refresh: 'action-retry',
+  sync: 'action-retry',
+  download: 'action-download',
+  upload: 'action-upload',
   enable: 'action-activate',
   disable: 'action-disable',
   active: 'action-activate',
   inactive: 'action-disable',
-  reject: 'fa-solid fa-ban',
-  accept: 'fa-solid fa-check',
-  approve: 'fa-solid fa-check',
-  revoke: 'fa-solid fa-xmark',
-  cancel: 'fa-solid fa-xmark',
-  close: 'fa-solid fa-xmark',
-  reset: 'fa-solid fa-rotate',
+  reject: 'action-disable',
+  accept: 'action-activate',
+  approve: 'action-activate',
+  revoke: 'action-close',
+  cancel: 'action-close',
+  close: 'action-close',
+  reset: 'action-retry',
   clear: 'action-erase',
-  unlock: 'fa-solid fa-unlock',
-  bind: 'fa-solid fa-link',
-  select: 'fa-solid fa-check',
-  ignore: 'fa-solid fa-forward',
-  expire: 'fa-solid fa-clock',
-  expired: 'fa-solid fa-clock',
+  unlock: 'action-unlock',
+  bind: 'nav-link',
+  select: 'action-activate',
+  ignore: 'action-skip',
+  expire: 'nav-clock',
+  expired: 'nav-clock',
   invite: 'fa-solid fa-user-plus',
-  user: 'fa-user',
-  account: 'fa-user',
+  user: 'nav-user',
+  account: 'nav-key',
   password: 'nav-key',
   secret: 'nav-key',
-  permission: 'fa-solid fa-lock',
-  asset: 'fa-solid fa-desktop',
+  permission: 'nav-lock',
+  asset: 'action-connect',
   info: 'fa-solid fa-circle-info',
   detail_info: 'fa-solid fa-circle-info',
-  more: 'el-icon-more'
+  more: 'action-more'
 }
 
 const defaultPerformDelete = function ({ row, col }) {
@@ -535,7 +537,7 @@ export default {
     }
   }
 
-  :deep(.table-action-btn.is-disabled:hover .fa-play) {
+  :deep(.table-action-btn.is-disabled:hover .is-play) {
     color: var(--el-color-primary-light-3) !important;
   }
 

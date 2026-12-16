@@ -9,6 +9,7 @@
         @error="logoFailed = true"
       />
       <LogoSymbol v-else class="screen-lock-brand-mark" />
+      <span class="screen-lock-brand-name" :title="productName">{{ productName }}</span>
     </a>
     <nav class="screen-lock-nav" :aria-label="$t('ScreenLock.SecureLabel')">
       <a class="screen-lock-home" :href="homeUrl">{{ $t('ScreenLock.Home') }}</a>
@@ -102,6 +103,9 @@ export default {
   computed: {
     homeUrl() {
       return this.canNavigate ? '/' : undefined
+    },
+    productName() {
+      return this.$store.getters.publicSettings.INTERFACE?.login_title?.trim() || 'JumpServer'
     },
     customLogo() {
       const logo = this.$store.getters.publicSettings.INTERFACE?.logo_logout

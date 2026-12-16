@@ -166,8 +166,8 @@ export default {
             icon:
               this.treeSetting?.treeIcon ||
               (this.treeSetting?.treeComponent === 'NodeAssetTree'
-                ? 'fa-solid fa-desktop'
-                : 'fa-regular fa-folder'),
+                ? 'nav-monitors'
+                : 'nav-network'),
             treeComponent: this.treeSetting?.treeComponent || 'XTree',
             treeSetting: createXTreeSetting({
               showAssets,
@@ -211,7 +211,7 @@ export default {
           },
           {
             title: this.$t('TypeTree'),
-            icon: 'fa-regular fa-rectangle-list',
+            icon: 'nav-shapes',
             name: 'BuiltinTree',
             treeComponent: 'XTree',
             treeSetting: createXTreeSetting({
@@ -375,7 +375,7 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.asset-tree-table.tree-table-content > :deep(.left) {
-  border: 0;
+html:not(.dark) .asset-tree-table.tree-table-content > :deep(.left) {
+  border-color: transparent;
 }
 </style>

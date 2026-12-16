@@ -74,7 +74,7 @@ export default {
               extraActions: [
                 {
                   name: 'archive',
-                  icon: 'fa-solid fa-box-archive',
+                  icon: 'nav-archive',
                   title: this.$t('WFArchive'),
                   has: ({ row }) =>
                     !row.archived && inCurrentOrg(row) && this.$hasPerm('tickets.change_workflow'),
@@ -82,7 +82,7 @@ export default {
                 },
                 {
                   name: 'references',
-                  icon: 'fa-solid fa-link',
+                  icon: 'nav-link',
                   title: this.$t('WFReferences'),
                   callback: ({ row }) => {
                     this.references = { workflow: row }

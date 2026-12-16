@@ -451,7 +451,6 @@ export default {
                 {
                   name: 'add',
                   title: this.$t('Add'),
-                  icon: 'fa-solid fa-plus',
                   showTip: false,
                   can: ({ row }) => this.canSelect(row),
                   callback: ({ row }) => this.addResources([row])

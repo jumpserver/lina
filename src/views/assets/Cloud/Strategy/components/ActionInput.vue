@@ -12,6 +12,7 @@
 import { Required } from '@/components/Form/DataForm/rules'
 import { AttrInput, Select2 } from '@/components/Form/FormFields'
 import ProtocolSelector from '@/components/Form/FormFields/ProtocolSelector'
+import SvgIcon from '@/components/Widgets/SvgIcon/index.vue'
 import { resourceTypeOptions, tableFormatter } from './const'
 export default {
   name: 'ActionInput',
@@ -199,7 +200,7 @@ export default {
               return (
                 <div class="input-button">
                   <el-button
-                    icon="Minus"
+                    icon={() => <SvgIcon iconClass="action-delete" />}
                     size="small"
                     style={{ flexShrink: 0 }}
                     type="danger"

@@ -418,9 +418,14 @@ export default {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: min(280px, 70vh);
   gap: 24px;
-  padding: 32px max(16px, (100% - 386px) / 2);
+  padding: 32px max(20px, (100% - 320px) / 2);
+}
+.screen-lock-form-card:has(.screen-lock-form, .screen-lock-unset-message) :deep(.el-card__body) {
+  min-height: clamp(434px, 100dvh - 144px, 480px);
+}
+.screen-lock-form-card:has(.screen-lock-unset-message) :deep(.el-card__body) {
+  justify-content: space-between;
 }
 .screen-lock-form .screen-lock-password-field.el-form-item {
   margin: 0;
@@ -481,13 +486,14 @@ export default {
   :deep(.screen-lock-password-input.el-input > .el-input__wrapper.is-focus) {
   border-color: var(--screen-lock-accent) !important;
 }
-.screen-lock-password-input :deep(.el-input__inner) {
+.screen-lock-password-field :deep(.screen-lock-password-input.el-input .el-input__inner) {
   height: 100%;
   border: 0;
   background: var(--screen-lock-input-bg);
   box-shadow: 0 0 0 1000px var(--screen-lock-input-bg) inset !important;
-  -webkit-text-fill-color: var(--screen-lock-text);
-  caret-color: var(--screen-lock-text);
+  color: var(--el-text-color-regular);
+  -webkit-text-fill-color: currentColor;
+  caret-color: currentColor;
   font-size: 14px;
 }
 .screen-lock-password-input :deep(.el-input__password) {

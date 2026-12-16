@@ -80,7 +80,6 @@ export default {
           extraActions: [
             {
               name: 'connect',
-              icon: 'fa-desktop',
               type: 'primary',
               can: ({ row }) => row.is_active,
               callback: ({ row }) => {
@@ -99,7 +98,7 @@ export default {
               name: 'favor',
               type: 'info',
               icon: ({ row }) => {
-                return this.checkFavorite(row.id) ? 'fa-star' : 'fa-star-o'
+                return this.checkFavorite(row.id) ? 'action-star-filled' : 'action-star'
               },
               callback: ({ row }) => this.openFavoriteDialog(row)
             }

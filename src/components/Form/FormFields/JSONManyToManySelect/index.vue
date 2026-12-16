@@ -108,7 +108,7 @@ const AttrActionFormatter = {
     const ElButton = resolveComponent('el-button')
     return h('div', { class: 'input-button' }, [
       h(ElButton, {
-        icon: () => h(SvgIcon, { iconClass: 'action-edit' }),
+        icon: () => h(SvgIcon, { iconClass: 'action-edit-filled' }),
         size: 'small',
         plain: true,
         style: { flexShrink: 0 },
@@ -116,7 +116,7 @@ const AttrActionFormatter = {
         onClick: () => this.trigger('onEdit')
       }),
       h(ElButton, {
-        icon: 'Minus',
+        icon: () => h(SvgIcon, { iconClass: 'action-delete' }),
         size: 'small',
         plain: true,
         style: { flexShrink: 0 },

@@ -131,7 +131,7 @@
               :disabled="!canManage || pending"
               @click="startEdit(item)"
             >
-              <template #icon><svg-icon icon-class="action-edit" /></template>
+              <template #icon><svg-icon icon-class="action-edit-filled" /></template>
             </el-button>
             <el-button
               class="settings-list__row-icon settings-list__row-icon--danger weak-passwords__remove"

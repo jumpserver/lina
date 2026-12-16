@@ -37,6 +37,13 @@ html {
   color-scheme: light dark;
 }
 
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+}
+
 #app {
   min-height: 100%;
   height: 100%;
