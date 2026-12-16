@@ -92,6 +92,9 @@ export async function loadPreferences(signal) {
 
   return {
     initial,
+    // The initial form is already flat. Terminal refreshes read Luna's nested response.
+    getUrl: () => url('luna'),
+    afterGetFormValue: (values) => values.command_line ?? values,
     fieldDefaults,
     remoteFieldsMeta,
     sources,
