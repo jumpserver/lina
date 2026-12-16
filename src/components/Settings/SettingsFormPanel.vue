@@ -97,8 +97,9 @@ export default {
   margin-inline: auto;
 }
 
-/* Reserve at least 520px for the form and 160px for the outline. */
-@container settings-panel (width >= calc(520px + 160px)) {
+/* Keep the full 80px heading offset on both sides of the 580px control,
+   plus 26px of card padding and a 1px border per side. */
+@container settings-panel (width >= calc(580px + 2 * (80px + 27px) + 160px)) {
   .settings-form-panel__content:has(.settings-form-outline:not([hidden])) {
     --settings-outline-display: block;
     width: 100%;
@@ -107,11 +108,10 @@ export default {
   .settings-form-panel__content
     :deep(.settings-data-form--standard:has(> .settings-form-outline:not([hidden]))) {
     display: grid;
-    /* Trim the gutters, then narrow the outline before shrinking the 580px controls.
-       The card adds 26px of padding and a 1px border on each side. */
+    /* Shrink the outline before the field indent changes. */
     grid-template-columns:
       minmax(0, 1fr) minmax(0, var(--settings-form-panel-width)) minmax(0, 1fr)
-      clamp(160px, calc(100% - var(--settings-control-width) - 2 * 27px), 240px);
+      clamp(160px, calc(100% - var(--settings-control-width) - 2 * (80px + 27px)), 240px);
     align-items: start;
   }
 
