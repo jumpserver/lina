@@ -6,7 +6,7 @@
       size="small"
       type="primary"
     >
-      <el-link class="el-link" target="_blank" @click="goToTickets">
+      <el-link class="el-link" target="_blank" underline="never" @click="goToTickets">
         <svg-icon icon-class="nav-clipboard" />
       </el-link>
     </el-badge>

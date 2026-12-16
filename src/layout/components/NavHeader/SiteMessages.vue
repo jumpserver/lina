@@ -7,7 +7,7 @@
       size="small"
       type="primary"
     >
-      <el-link style="height: 100%" @click="toggleDrawer">
+      <el-link style="height: 100%" underline="never" @click="toggleDrawer">
         <svg-icon icon-class="nav-bell" />
       </el-link>
     </el-badge>

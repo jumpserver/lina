@@ -1,5 +1,5 @@
 <template>
-  <el-link @click="goto()">
+  <el-link underline="never" @click="goto()">
     <svg-icon icon-class="nav-setting" />
   </el-link>
 </template>

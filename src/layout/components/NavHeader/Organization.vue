@@ -198,7 +198,7 @@ $height: 28px;
     display: inline-flex;
     height: $height;
     padding: 0 12px;
-    border-radius: 2px;
+    border-radius: var(--nav-control-radius, 2px);
     border: none;
     background: rgba(255, 255, 255, 0.08);
     box-shadow: none;
