@@ -42,10 +42,12 @@
           <Tickets />
         </el-tooltip>
       </li>
-      <li v-if="$hasPerm('settings.view_setting')" class="header-item header-icon">
-        <el-tooltip :content="$tc('SystemSetting')" :show-after="500" effect="dark">
-          <SystemSetting />
-        </el-tooltip>
+      <li
+        v-if="$hasPerm('settings.view_setting')"
+        class="header-item header-icon"
+        @pointerenter="markPointerInteraction"
+      >
+        <SystemSetting />
       </li>
       <li class="header-item active-menu" @pointerenter="markPointerInteraction">
         <Help />
