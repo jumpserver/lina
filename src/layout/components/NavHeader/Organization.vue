@@ -27,9 +27,7 @@
         :selected="item.id === currentOrg.id"
         :value="item.id"
       >
-        <span v-if="item.icon" style="font-size: 15px; margin-right: 5px">
-          <svg-icon :icon-class="item.icon" />
-        </span>
+        <svg-icon v-if="item.icon" class="org-action-icon" :icon-class="item.icon" />
         <span>{{ item.name }}</span>
       </el-option>
     </el-option-group>
@@ -78,13 +76,13 @@ export default {
         options: [
           {
             id: 'create',
-            icon: 'create',
+            icon: 'nav-building-plus',
             disabled: !this.$hasPerm('orgs.add_organization'),
             name: this.$t('OrganizationCreate')
           },
           {
             id: 'list',
-            icon: 'list',
+            icon: 'nav-network',
             disabled: !this.$hasPerm('orgs.view_organization'),
             name: this.$t('OrganizationManage')
           }
@@ -187,6 +185,11 @@ export default {
 @use '@/styles/variables' as *;
 
 $height: 28px;
+
+.org-action-icon {
+  font-size: 16px;
+  margin-inline-end: 8px;
+}
 
 .org-select {
   display: flex;

@@ -129,12 +129,17 @@ export default {
 
 .navbar {
   --nav-control-radius: 4px;
+  --nav-hover-bg: rgba(0, 0, 0, 12%);
 
   position: relative;
   display: flex;
   align-items: center;
   min-height: $headerHeight;
   background-color: var(--banner-bg);
+
+  html.dark & {
+    --nav-hover-bg: rgba(255, 255, 255, 14%);
+  }
 
   ul {
     margin: 0;
@@ -184,7 +189,7 @@ export default {
         width: 200px;
 
         &:hover {
-          background: rgba(0, 0, 0, 12%);
+          background: var(--nav-hover-bg);
         }
       }
 
@@ -338,7 +343,7 @@ export default {
       position: absolute;
       inset: 0 0.5px;
       z-index: -1;
-      background: rgba(0, 0, 0, 12%);
+      background: var(--nav-hover-bg);
       pointer-events: none;
     }
   }

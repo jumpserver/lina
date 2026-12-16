@@ -788,7 +788,7 @@
   "ChangeCredentials": "Change account secrets",
   "ChangeCredentialsHelpText": "The secret is the password or key used to connect to the asset. when the secret is changed, the asset will be updated with the new secret",
   "ChangeField": "Change field",
-  "ChangeOrganization": "Change organization",
+  "ChangeOrganization": "Switch organization",
   "ChangePassword": "Change secret",
   "ChangePasswordOverview": "Change password overview",
   "ChangeSecret": "Change secret",

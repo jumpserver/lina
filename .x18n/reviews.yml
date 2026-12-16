@@ -3262,6 +3262,16 @@ sources:
     fr: 129c47adc30a4
     pt_br: 129c47adc30a4
     vi: 129c47adc30a4
+  ChangeOrganization:
+    es: 19b0e31ae9c42b
+    fr: 19b0e31ae9c42b
+    ja: 19b0e31ae9c42b
+    ko: 19b0e31ae9c42b
+    pt_br: 19b0e31ae9c42b
+    ru: 19b0e31ae9c42b
+    vi: 19b0e31ae9c42b
+    zh: 19b0e31ae9c42b
+    zh_hant: 19b0e31ae9c42b
   ChangeSecretExecution:
     fr: f6dabb6279674
     pt_br: f6dabb6279674

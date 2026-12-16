@@ -437,7 +437,7 @@
   "ChangeCredentials": "パスワードを変更",
   "ChangeCredentialsHelpText": "定期的にアカウントキーのパスワードを変更します。アカウントはランダムにパスワードを生成し、目的の資産に同期します。同期が成功すれば、そのアカウントのパスワードを更新します",
   "ChangeField": "フィールドの変更",
-  "ChangeOrganization": "組織の 변경",
+  "ChangeOrganization": "組織を切り替える",
   "ChangePassword": "パスワード更新",
   "ChangePasswordOverview": "パスワード変更概要",
   "ChangeSecret": "アカウントパスワード変更",

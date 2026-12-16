@@ -733,7 +733,7 @@
   "ChangeCredentials": "Cambiar contraseña de cuenta",
   "ChangeCredentialsHelpText": "Modificar de forma programada la contraseña de la cuenta. La cuenta genera una contraseña aleatoria y la sincroniza con el activo objetivo. Si la sincronización es exitosa, actualiza la contraseña de esa cuenta",
   "ChangeField": "Campo de cambio",
-  "ChangeOrganization": "Cambiar organización",
+  "ChangeOrganization": "Cambiar de organización",
   "ChangePassword": "Actualizar contraseña",
   "ChangePasswordOverview": "Resumen de cambio de contraseña",
   "ChangeSecret": "Cambiar contraseña de cuenta",

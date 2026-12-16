@@ -442,7 +442,7 @@
   "ChangeCredentials": "帳號改密",
   "ChangeCredentialsHelpText": "定時修改帳號密鑰密碼。帳號隨機生成密碼，並同步到目標資產，如果同步成功，更新該帳號的密碼",
   "ChangeField": "變更欄位",
-  "ChangeOrganization": "更改組織",
+  "ChangeOrganization": "切換組織",
   "ChangePassword": "更改密碼",
   "ChangePasswordOverview": "改密概覽",
   "ChangeSecret": "帳號改密",

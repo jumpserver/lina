@@ -778,7 +778,7 @@
   "ChangeCredentials": "Смена пароля УЗ",
   "ChangeCredentialsHelpText": "Секрет — это пароль или ключ, используемый для подключения к активу. При изменении секрета актив будет обновлён с использованием нового секрета.",
   "ChangeField": "Изменить поле",
-  "ChangeOrganization": "Изменить организацию",
+  "ChangeOrganization": "Сменить организацию",
   "ChangePassword": "Изменить пароль",
   "ChangePasswordOverview": "Обзор изменения паролей",
   "ChangeSecret": "Изменить секрет",

@@ -432,7 +432,7 @@
   "ChangeCredentials": "Đổi mật khẩu tài khoản",
   "ChangeCredentialsHelpText": "Định kỳ thay đổi mật khẩu tài khoản. Mật khẩu được tạo ngẫu nhiên và đồng bộ tới tài sản mục tiêu, nếu đồng bộ thành công, sẽ cập nhật mật khẩu của tài khoản đó.",
   "ChangeField": "Thay đổi trường",
-  "ChangeOrganization": "Thay đổi tổ chức",
+  "ChangeOrganization": "Chuyển tổ chức",
   "ChangePassword": "Cập nhật mật khẩu",
   "ChangePasswordOverview": "Tổng quan thay đổi mật khẩu",
   "ChangeSecret": "Đổi mật khẩu tài khoản",

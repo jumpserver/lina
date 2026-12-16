@@ -769,7 +769,7 @@
   "ChangeCredentials": "账号改密",
   "ChangeCredentialsHelpText": "定时修改账号密钥密码。账号随机生成密码，并同步到目标资产，如果同步成功，更新该账号的密码",
   "ChangeField": "变更字段",
-  "ChangeOrganization": "更改组织",
+  "ChangeOrganization": "切换组织",
   "ChangePassword": "更新密码",
   "ChangePasswordOverview": "改密概览",
   "ChangeSecret": "账号改密",

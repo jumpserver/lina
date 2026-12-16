@@ -432,7 +432,7 @@
   "ChangeCredentials": "계정 비밀번호 변경",
   "ChangeCredentialsHelpText": "계정 키 비밀번호를 정기적으로 수정합니다. 계정은 무작위로 생성된 비밀번호를 사용하며, 목표 자산에 동기화됩니다. 동기화가 성공하면 해당 계정의 비밀번호가 업데이트됩니다",
   "ChangeField": "변경 필드",
-  "ChangeOrganization": "조직 변경",
+  "ChangeOrganization": "조직 전환",
   "ChangePassword": "비밀번호 업데이트",
   "ChangePasswordOverview": "비밀번호 변경 개요",
   "ChangeSecret": "생성 또는 업데이트 성공 후, 세부 정보를 추가하십시오.",
