@@ -141,7 +141,7 @@ html[data-theme='dark'] .screen-lock-surface {
   color: var(--screen-lock-text);
   background: var(--screen-lock-panel);
   border: 0;
-  border-radius: 14px;
+  border-radius: 8px;
   box-shadow: 0 4px 16px rgb(15 23 42 / 8%);
   overflow-wrap: anywhere;
 }
