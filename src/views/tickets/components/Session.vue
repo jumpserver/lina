@@ -92,6 +92,7 @@
 import IBox from '@/components/Common/IBox'
 import Drawer from '@/components/Drawer/index.vue'
 import { IsSupportPauseSessionType } from '@/utils/jms/index'
+import { getSessionMonitorUrl } from '@/utils/sessionMonitor'
 
 export default {
   components: { IBox, Drawer },
@@ -174,10 +175,9 @@ export default {
       }
     },
     onMonitor() {
-      const query = new URLSearchParams({ ticket_id: this.object.id, oid: this.session.org_id })
-      const joinUrl = `/luna/monitor/${this.session.id}?${query}`
+      const query = { ticket_id: this.object.id, oid: this.session.org_id }
       window.open(
-        joinUrl,
+        getSessionMonitorUrl(this.session.id, query),
         '_blank',
         'height=600, width=850, top=400, left=400, toolbar=no, menubar=no, scrollbars=no, location=no, status=no'
       )
