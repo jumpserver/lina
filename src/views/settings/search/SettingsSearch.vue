@@ -351,6 +351,7 @@ async function afterClose() {
   &.collapsed {
     justify-content: center;
     padding-inline: 0;
+    border: 0;
   }
 
   &:hover {
@@ -382,7 +383,7 @@ async function afterClose() {
     padding-inline: var(--search-inset);
 
     :deep(.el-input__inner) {
-      font-size: 16px;
+      font-size: 13px;
       text-overflow: ellipsis;
     }
   }
