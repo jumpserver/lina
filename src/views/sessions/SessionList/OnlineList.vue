@@ -12,6 +12,7 @@
 import BaseList from './BaseList'
 import { terminateSession, toggleLockSession } from '@/api/sessions'
 import { IsSupportPauseSessionType } from '@/utils/jms/index'
+import { getSessionMonitorUrl } from '@/utils/sessionMonitor'
 
 export default {
   name: 'OnlineList',
@@ -94,10 +95,9 @@ export default {
           can: ({ row, cellValue }) => {
             return row['can_join'] && this.$hasPerm('terminal.monitor_session')
           },
-          callback: function ({ row, tableData }) {
-            const monitorUrl = '/luna/monitor/' + row.id
+          callback: function ({ row }) {
             window.open(
-              monitorUrl,
+              getSessionMonitorUrl(row.id),
               '_blank',
               'height=600, width=850, top=400, left=400, toolbar=no, menubar=no, scrollbars=no, location=no, status=no'
             )
