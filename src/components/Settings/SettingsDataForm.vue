@@ -103,6 +103,7 @@ export default {
   },
   props: {
     standardLayout: Boolean,
+    initialDraft: { type: Object, default: null },
     showOutline: { type: Boolean, default: true },
     mutedControls: { type: Boolean, default: true },
     columnCount: { type: Number, validator: (value) => [1, 2, 3, 4].includes(value) },
@@ -346,7 +347,12 @@ export default {
     },
     async optionUrlMetaAndGenerateColumns() {
       await AutoDataForm.methods.optionUrlMetaAndGenerateColumns.call(this)
-      if (this.dataForm) this.savedValues = _.cloneDeep(this.dataForm.getFormValue())
+      if (!this.dataForm) return
+      this.savedValues = _.cloneDeep(this.dataForm.getFormValue())
+      // Seed a manual edit after recording the server values so Reset restores them.
+      if (this.initialDraft && this.canSubmit && this.saveMode === 'manual') {
+        this.dataForm.elForm.updateForm(this.initialDraft)
+      }
     },
     normalizeComparisonValues(values) {
       const normalized = { ...values }

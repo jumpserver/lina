@@ -5116,8 +5116,7 @@
     "Tab": "Integrations",
     "Search": "Search sign-in methods",
     "NoneEnabled": "No sign-in methods are enabled",
-    "Disabled": "Disabled",
-    "ClickToEnable": "Click to enable"
+    "Disabled": "Disabled"
   },
   "LdapSettings": {
     "Security": "Security",

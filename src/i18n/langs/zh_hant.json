@@ -5089,8 +5089,7 @@
     "Tab": "認證整合",
     "Search": "搜尋認證方式",
     "NoneEnabled": "尚未啟用任何認證方式",
-    "Disabled": "未啟用",
-    "ClickToEnable": "點選以啟用"
+    "Disabled": "未啟用"
   },
   "LdapSettings": {
     "Security": "安全設定",

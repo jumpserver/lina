@@ -100,7 +100,7 @@
 | `categoryLabel` | 可选的分类说明，默认显示在左下角，与状态标签独立 |
 | `statusLabel`、`statusTone` | 可整卡点击时状态标签放在右下角，其他卡片放在标题右侧。tone 默认为 neutral 浅灰，可选 primary 浅主题色 |
 | `actionLabel`、`showActionArrow` | 普通卡片显示右下管理按钮。整卡可点击时，左下角的文字入口在鼠标悬停或键盘聚焦时显示，触屏常显。默认带右箭头，直接启用等原地操作可隐藏箭头。 |
-| `liftOnHover` | 默认开启。未启用的认证方式设为 false，悬停时只高亮边框，保留操作入口，不上移或添加阴影。 |
+| `liftOnHover` | 默认开启。认证集成和通知模板均在悬停时轻微上移并显示配置入口。 |
 | `clickable` | 默认 false；开启后点击整卡或根焦点下按 Enter／Space 发出 manage，标题纯文本且不显示管理按钮 |
 | `#footer-action` | 右下角的独立操作（例如启用开关），点击不会触发整卡的 `manage`。此时标题按钮提供进入配置的键盘入口，`disabled` 只禁用主操作，插槽内的控件由调用方管理。 |
 | `headingLevel` | 默认 4，可选 4／5／6；分组标题使用 h4，因此分组卡片传 5 保持标题层级 |
@@ -136,6 +136,8 @@
   </template>
 </SettingsCatalog>
 ```
+
+认证集成中，当每个可见分类都只有一张卡片时，目录通过 `hideGroupHeadings` 合并排列，随可用宽度自动换行。点击未启用的卡片或其开关时，临时显示对应配置标签页。`AuthFormLoader` 将启用项作为 `initialDraft` 传入手动提交的 `SettingsForm`，在记录服务端原值后预选。重置会恢复原值，提交成功后才更新目录和常驻标签页。已启用的卡片保留独立的关闭开关。
 
 ## 通知模板编辑抽屉
 

@@ -238,7 +238,7 @@ export function applyRemoteMeta(fields, remote, t) {
   for (const [name, meta] of Object.entries(fields)) {
     const info = remote[name]
     if (!info) {
-      if (meta.remoteOnly) meta.hidden = true
+      if (meta.remoteOnly) meta.hidden = () => true
       continue
     }
     if (meta.selectFromChoices && info.choices?.length) {

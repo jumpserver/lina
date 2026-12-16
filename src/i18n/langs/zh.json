@@ -5116,8 +5116,7 @@
     "Tab": "认证集成",
     "Search": "搜索认证方式",
     "NoneEnabled": "暂无已启用的认证方式",
-    "Disabled": "未启用",
-    "ClickToEnable": "点击启用"
+    "Disabled": "未启用"
   },
   "LdapSettings": {
     "Security": "安全配置",
