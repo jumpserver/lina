@@ -141,7 +141,6 @@ export default {
                 {
                   name: 'test',
                   title: this.$t('TestConnection'),
-                  icon: 'fa-solid fa-plug',
                   type: 'primary',
                   order: 5,
                   can: ({ row }) => this.canTestCredential(row),

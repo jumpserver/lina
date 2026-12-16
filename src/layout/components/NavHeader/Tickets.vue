@@ -1,15 +1,15 @@
 <template>
   <div>
-    <el-badge
-      :hidden="assignedTicketCount === 0"
-      :value="assignedTicketCount"
-      size="small"
-      type="primary"
-    >
-      <el-link class="el-link" target="_blank" @click="goToTickets">
+    <el-link target="_blank" underline="never" @click="goToTickets">
+      <el-badge
+        :hidden="assignedTicketCount === 0"
+        :value="assignedTicketCount"
+        size="small"
+        type="primary"
+      >
         <svg-icon icon-class="nav-clipboard" />
-      </el-link>
-    </el-badge>
+      </el-badge>
+    </el-link>
   </div>
 </template>
 

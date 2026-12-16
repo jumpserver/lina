@@ -788,7 +788,7 @@
   "ChangeCredentials": "Change account secrets",
   "ChangeCredentialsHelpText": "The secret is the password or key used to connect to the asset. when the secret is changed, the asset will be updated with the new secret",
   "ChangeField": "Change field",
-  "ChangeOrganization": "Change organization",
+  "ChangeOrganization": "Switch organization",
   "ChangePassword": "Change secret",
   "ChangePasswordOverview": "Change password overview",
   "ChangeSecret": "Change secret",
@@ -5430,5 +5430,13 @@
     "KeepOne": "Keep at least one column visible",
     "MoveToTop": "Move {name} to the top"
   },
-  "PageLoading": "Loading page…"
+  "PageLoading": "Loading page…",
+  "CustomType": "Custom type",
+  "CustomPlatformSetupHint": "No custom platform is configured. Import a custom platform package under {platforms}.",
+  "PamTabs": {
+    "Accounts": "Accounts",
+    "Applications": "Applications",
+    "Documentation": "Documentation",
+    "TaskOverview": "Overview"
+  }
 }

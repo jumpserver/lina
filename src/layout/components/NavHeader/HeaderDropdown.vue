@@ -2,7 +2,7 @@
   <el-dropdown
     ref="dropdown"
     :popper-class="['nav-header-dropdown', 'header-menu-popper', popperClass]"
-    :trigger="menuTrigger"
+    :trigger="triggerAction ? 'hover' : menuTrigger"
     :show-timeout="50"
     :hide-timeout="150"
   >
@@ -12,7 +12,7 @@
       class="el-dropdown-link header-menu-trigger"
       :aria-label="label"
       @pointerenter="menuTrigger = $event.pointerType === 'mouse' ? 'hover' : 'click'"
-      @click="toggleOnMouseClick"
+      @click="handleTriggerClick"
     >
       <slot />
     </button>
@@ -23,9 +23,10 @@
 <script setup>
 import { ref } from 'vue'
 
-defineProps({
+const props = defineProps({
   label: { type: String, required: true },
-  popperClass: { type: String, default: '' }
+  popperClass: { type: String, default: '' },
+  triggerAction: { type: Function, default: null }
 })
 
 const dropdown = ref(null)
@@ -40,7 +41,12 @@ function focusTrigger() {
   trigger.value.focus({ preventScroll: true })
 }
 
-function toggleOnMouseClick() {
+function handleTriggerClick() {
+  if (props.triggerAction) {
+    handleClose()
+    props.triggerAction()
+    return
+  }
   // Element Plus only applies its hover delays with a single hover trigger.
   if (menuTrigger.value !== 'hover') return
   if (trigger.value.getAttribute('aria-expanded') === 'true') {

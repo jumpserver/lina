@@ -9,6 +9,7 @@
         v-for="action in actions"
         :key="action.name"
         :content="getActionTip(action)"
+        :trigger-keys="[]"
         :disabled="!getActionTip(action)"
         :show-after="500"
         placement="top"
@@ -79,24 +80,23 @@ import BaseFormatter from './base.vue'
 import Icon from '@/components/Widgets/Icon/index.vue'
 import * as _ from 'lodash-es'
 
-// Icons default to Free Regular in the Icon component; declare Solid explicitly when needed.
 const ACTION_ICON_MAP = {
-  update: 'fa-pen-to-square',
-  edit: 'fa-pen-to-square',
+  update: 'action-edit',
+  edit: 'action-edit',
   view: 'fa-eye',
   detail: 'fa-eye',
-  delete: 'fa-trash-can',
-  remove: 'fa-square-minus',
+  delete: 'action-delete',
+  remove: 'action-remove',
   add: 'fa-solid fa-plus',
   create: 'fa-solid fa-plus',
-  clone: 'fa-regular fa-clone',
-  duplicate: 'fa-regular fa-clone',
-  copy: 'fa-copy',
+  clone: 'action-clone',
+  duplicate: 'action-clone',
+  copy: 'action-copy',
   connect: 'fa-solid fa-desktop',
   login: 'fa-solid fa-right-to-bracket',
   execute: 'fa-solid fa-play',
   run: 'fa-solid fa-play',
-  test: 'fa-solid fa-plug',
+  test: 'action-test',
   stop: 'fa-circle-stop',
   log: 'fa-solid fa-file-lines',
   logging: 'fa-solid fa-file-lines',
@@ -108,10 +108,10 @@ const ACTION_ICON_MAP = {
   sync: 'fa-solid fa-rotate',
   download: 'fa-solid fa-download',
   upload: 'fa-solid fa-upload',
-  enable: 'fa-circle-check',
-  disable: 'fa-solid fa-ban',
-  active: 'fa-circle-check',
-  inactive: 'fa-solid fa-ban',
+  enable: 'action-activate',
+  disable: 'action-disable',
+  active: 'action-activate',
+  inactive: 'action-disable',
   reject: 'fa-solid fa-ban',
   accept: 'fa-solid fa-check',
   approve: 'fa-solid fa-check',
@@ -119,7 +119,7 @@ const ACTION_ICON_MAP = {
   cancel: 'fa-solid fa-xmark',
   close: 'fa-solid fa-xmark',
   reset: 'fa-solid fa-rotate',
-  clear: 'fa-solid fa-eraser',
+  clear: 'action-erase',
   unlock: 'fa-solid fa-unlock',
   bind: 'fa-solid fa-link',
   select: 'fa-solid fa-check',
@@ -129,8 +129,8 @@ const ACTION_ICON_MAP = {
   invite: 'fa-solid fa-user-plus',
   user: 'fa-user',
   account: 'fa-user',
-  password: 'fa-solid fa-key',
-  secret: 'fa-solid fa-key',
+  password: 'nav-key',
+  secret: 'nav-key',
   permission: 'fa-solid fa-lock',
   asset: 'fa-solid fa-desktop',
   info: 'fa-solid fa-circle-info',
@@ -523,6 +523,11 @@ export default {
       justify-content: center;
       width: 14px;
       height: 14px;
+
+      > .svg-icon {
+        width: 100%;
+        height: 100%;
+      }
     }
 
     &.el-button--danger.is-plain.is-disabled {

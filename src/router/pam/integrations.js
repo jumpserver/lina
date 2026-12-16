@@ -12,7 +12,7 @@ export default [
     meta: {
       app: 'accounts',
       name: 'Service',
-      icon: 'nav-plug',
+      icon: 'nav-plugin',
       resource: 'integrationapplication'
     },
     children: [

@@ -16,7 +16,7 @@
               <span style="width: 100%; padding: 0 15px; display: flex; align-items: center">
                 <span class="text-overflow">{{ isRouteMeta.title || '' }}</span>
                 <span class="icon-zone">
-                  <svg-icon class="icon" icon-class="switch" />
+                  <svg-icon class="icon" icon-class="nav-switch" />
                 </span>
               </span>
             </template>

@@ -432,7 +432,7 @@
   "ChangeCredentials": "Mudança de Senha da Conta",
   "ChangeCredentialsHelpText": "Alterar senha da chave da conta por temporizador. Geração aleatória de senhas de contas e sincronização com ativos alvo, se a sincronização for bem-sucedida, atualize a senha da conta",
   "ChangeField": "Campo alterado",
-  "ChangeOrganization": "Alterar Organização",
+  "ChangeOrganization": "Trocar de organização",
   "ChangePassword": "Atualizar senha",
   "ChangePasswordOverview": "Visão geral da alteração de senha",
   "ChangeSecret": "Alteração de senha da conta",
@@ -5431,5 +5431,13 @@
     "MoveToTop": "Mover {name} para o topo"
   },
   "FollowSystem": "Seguir o sistema",
-  "PageLoading": "Carregando a página…"
+  "PageLoading": "Carregando a página…",
+  "CustomType": "Tipo personalizado",
+  "CustomPlatformSetupHint": "Nenhuma plataforma personalizada foi configurada. Importe um pacote de plataforma personalizada em “{platforms}”.",
+  "PamTabs": {
+    "Accounts": "@:Accounts",
+    "Applications": "@:Applications",
+    "Documentation": "@:Documentation",
+    "TaskOverview": "@:Overview"
+  }
 }

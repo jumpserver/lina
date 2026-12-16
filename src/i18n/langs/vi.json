@@ -432,7 +432,7 @@
   "ChangeCredentials": "Đổi mật khẩu tài khoản",
   "ChangeCredentialsHelpText": "Định kỳ thay đổi mật khẩu tài khoản. Mật khẩu được tạo ngẫu nhiên và đồng bộ tới tài sản mục tiêu, nếu đồng bộ thành công, sẽ cập nhật mật khẩu của tài khoản đó.",
   "ChangeField": "Thay đổi trường",
-  "ChangeOrganization": "Thay đổi tổ chức",
+  "ChangeOrganization": "Chuyển tổ chức",
   "ChangePassword": "Cập nhật mật khẩu",
   "ChangePasswordOverview": "Tổng quan thay đổi mật khẩu",
   "ChangeSecret": "Đổi mật khẩu tài khoản",
@@ -5433,5 +5433,13 @@
     "MoveToTop": "Đưa {name} lên đầu"
   },
   "FollowSystem": "Theo hệ thống",
-  "PageLoading": "Đang tải trang…"
+  "PageLoading": "Đang tải trang…",
+  "CustomType": "Loại tùy chỉnh",
+  "CustomPlatformSetupHint": "Chưa có nền tảng tùy chỉnh nào được cấu hình. Hãy nhập gói nền tảng tùy chỉnh trong phần “{platforms}”.",
+  "PamTabs": {
+    "Accounts": "@:Accounts",
+    "Applications": "@:Applications",
+    "Documentation": "@:Documentation",
+    "TaskOverview": "@:Overview"
+  }
 }

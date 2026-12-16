@@ -1,5 +1,5 @@
 <template>
-  <el-link :href="webTerminalUrl" target="_blank">
+  <el-link :href="webTerminalUrl" target="_blank" underline="never">
     <svg-icon icon-class="nav-web-terminal" />
   </el-link>
 </template>

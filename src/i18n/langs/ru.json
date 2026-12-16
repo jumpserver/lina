@@ -778,7 +778,7 @@
   "ChangeCredentials": "Смена пароля УЗ",
   "ChangeCredentialsHelpText": "Секрет — это пароль или ключ, используемый для подключения к активу. При изменении секрета актив будет обновлён с использованием нового секрета.",
   "ChangeField": "Изменить поле",
-  "ChangeOrganization": "Изменить организацию",
+  "ChangeOrganization": "Сменить организацию",
   "ChangePassword": "Изменить пароль",
   "ChangePasswordOverview": "Обзор изменения паролей",
   "ChangeSecret": "Изменить секрет",
@@ -5430,5 +5430,13 @@
     "MoveToTop": "Переместить «{name}» в начало"
   },
   "FollowSystem": "Как в системе",
-  "PageLoading": "Загрузка страницы…"
+  "PageLoading": "Загрузка страницы…",
+  "CustomType": "Пользовательский тип",
+  "CustomPlatformSetupHint": "Пользовательские платформы ещё не настроены. Импортируйте пакет пользовательской платформы в разделе «{platforms}».",
+  "PamTabs": {
+    "Accounts": "@:Accounts",
+    "Applications": "@:Applications",
+    "Documentation": "@:Documentation",
+    "TaskOverview": "@:Overview"
+  }
 }

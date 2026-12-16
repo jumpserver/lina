@@ -485,8 +485,6 @@ export default {
                 {
                   name: 'remove',
                   title: this.$t('Remove'),
-                  icon: 'fa-solid fa-minus',
-                  iconStyle: { transform: 'scaleX(0.78) scaleY(1.25)' },
                   showTip: false,
                   hoverType: 'danger',
                   callback: ({ row }) => this.removeResources([row])

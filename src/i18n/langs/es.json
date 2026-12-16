@@ -733,7 +733,7 @@
   "ChangeCredentials": "Cambiar contraseña de cuenta",
   "ChangeCredentialsHelpText": "Modificar de forma programada la contraseña de la cuenta. La cuenta genera una contraseña aleatoria y la sincroniza con el activo objetivo. Si la sincronización es exitosa, actualiza la contraseña de esa cuenta",
   "ChangeField": "Campo de cambio",
-  "ChangeOrganization": "Cambiar organización",
+  "ChangeOrganization": "Cambiar de organización",
   "ChangePassword": "Actualizar contraseña",
   "ChangePasswordOverview": "Resumen de cambio de contraseña",
   "ChangeSecret": "Cambiar contraseña de cuenta",
@@ -5431,5 +5431,13 @@
     "MoveToTop": "Mover {name} al principio"
   },
   "FollowSystem": "Seguir el sistema",
-  "PageLoading": "Cargando la página…"
+  "PageLoading": "Cargando la página…",
+  "CustomType": "Tipo personalizado",
+  "CustomPlatformSetupHint": "No hay plataformas personalizadas configuradas. Importe un paquete de plataforma personalizada en «{platforms}».",
+  "PamTabs": {
+    "Accounts": "@:Accounts",
+    "Applications": "@:Applications",
+    "Documentation": "@:Documentation",
+    "TaskOverview": "@:Overview"
+  }
 }

@@ -110,6 +110,7 @@
             :page-sizes="[15, 30, 50, 100]"
             :total="filteredWorkers.length"
             layout="total, sizes, prev, pager, next"
+            popper-class="list-page-size-options"
             background
           />
           <p class="monitor-hint">{{ t('TaskMonitorWorkerHelp') }}</p>

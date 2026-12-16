@@ -142,7 +142,7 @@ export default {
           {
             name: 'BatchDisable',
             title: this.$t('DisableSelected'),
-            icon: 'fa-solid fa-ban',
+            icon: 'action-disable',
             can: ({ selectedRows }) =>
               selectedRows.length > 0 && this.$hasPerm('accounts.change_pushaccountautomation'),
             callback: ({ selectedRows, reloadTable }) =>
@@ -151,7 +151,7 @@ export default {
           {
             name: 'BatchActivate',
             title: this.$t('ActivateSelected'),
-            icon: 'fa-circle-check',
+            icon: 'action-activate',
             can: ({ selectedRows }) =>
               selectedRows.length > 0 && this.$hasPerm('accounts.change_pushaccountautomation'),
             callback: ({ selectedRows, reloadTable }) =>
