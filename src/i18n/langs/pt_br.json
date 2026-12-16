@@ -4337,7 +4337,7 @@
     "IPWhitelistSummary": "Os IPs da lista de permissões estão isentos de bloqueios por IP e das restrições da lista de bloqueios;{count}entradas configuradas",
     "IPBlacklistSummary": "Os IPs da lista de bloqueios não podem fazer login; a lista de permissões tem prioridade;{count}entradas configuradas",
     "LockedUsers": "Usuários bloqueados",
-    "LockedUserSummary": "Usuários bloqueados temporariamente após atingir o limite de falhas de login;{count}bloqueados atualmente",
+    "LockedUserSummary": "Usuários bloqueados por excesso de tentativas de login ou de MFA sem sucesso ·{count}",
     "SearchLockedUsers": "Pesquisar por nome ou nome de usuário",
     "NoLockedUsers": "Nenhum usuário bloqueado",
     "NoMatchingUsers": "Nenhum usuário correspondente",

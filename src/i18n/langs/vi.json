@@ -4338,7 +4338,7 @@
     "IPWhitelistSummary": "Các IP trong danh sách cho phép không bị khóa theo IP hoặc hạn chế bởi danh sách chặn; hiện có{count}mục được cấu hình",
     "IPBlacklistSummary": "Các IP trong danh sách chặn không được đăng nhập; danh sách cho phép được ưu tiên; hiện có{count}mục được cấu hình",
     "LockedUsers": "Người dùng bị khóa",
-    "LockedUserSummary": "Người dùng tạm thời bị khóa do đạt giới hạn đăng nhập thất bại; hiện có{count}người dùng bị khóa",
+    "LockedUserSummary": "Hiện có{count}người dùng bị khóa do đăng nhập hoặc xác thực MFA thất bại quá nhiều lần",
     "SearchLockedUsers": "Tìm theo tên hoặc tên người dùng",
     "NoLockedUsers": "Không có người dùng bị khóa",
     "NoMatchingUsers": "Không có người dùng phù hợp",

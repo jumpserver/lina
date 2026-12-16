@@ -4357,7 +4357,7 @@
     "IPWhitelistSummary": "白名单内的 IP 不受 IP 锁定和黑名单限制，当前配置{count}项",
     "IPBlacklistSummary": "黑名单内的 IP 禁止登录，白名单优先，当前配置{count}项",
     "LockedUsers": "已锁定的用户",
-    "LockedUserSummary": "因登录失败达到上限而暂时锁定的用户，当前锁定{count}个",
+    "LockedUserSummary": "因登录或 MFA 验证失败次数达到上限，当前已锁定{count}名用户",
     "SearchLockedUsers": "搜索姓名或用户名",
     "NoLockedUsers": "暂无已锁定用户",
     "NoMatchingUsers": "没有匹配的用户",
