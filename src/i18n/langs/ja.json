@@ -4303,7 +4303,11 @@
     "DurationRoundedDownAtLimit": "上限を超えないよう切り捨てたため、元の設定より {difference} 短くなります。",
     "DurationShorter": "元の設定より {difference} 短くなります。",
     "DurationLonger": "元の設定より {difference} 長くなります。",
-    "BasicSection": "基本"
+    "BasicSection": "基本",
+    "Unsaved": "未保存の変更があります",
+    "LeaveMessage": "このまま移動すると、保存していない変更は失われます。",
+    "ContinueEditing": "編集を続ける",
+    "DiscardAndLeave": "変更を破棄して移動"
   },
   "SecurityLoginLimitLayout": {
     "IPRuleHelp": "IPv4 / IPv6 アドレス、CIDR サブネット、アドレス範囲に対応。* で全 IP アドレスに一致。1 件ずつ追加し、Enter キーで保存すると続けて追加できます。",
@@ -5471,7 +5475,6 @@
     "Card": "カード",
     "Field": "設定項目",
     "Unavailable": "この設定は現在利用できません",
-    "Blocked": "先にこのページの変更を保存するか破棄してください",
     "NotFound": "関連ページを開きましたが、該当する設定項目が見つかりませんでした",
     "SmtpRequired": "SMTP を選択するとポートを設定できます",
     "RestoreFilter": "絞り込み条件を復元",

@@ -4310,7 +4310,11 @@
     "DurationRoundedDownAtLimit": "為避免超過上限，已向下取整，比原時長少 {difference}。",
     "DurationShorter": "比原時長少 {difference}。",
     "DurationLonger": "比原時長多 {difference}。",
-    "BasicSection": "基本設定"
+    "BasicSection": "基本設定",
+    "Unsaved": "有未儲存的變更",
+    "LeaveMessage": "離開後，未提交的變更將會遺失。",
+    "ContinueEditing": "繼續編輯",
+    "DiscardAndLeave": "放棄並離開"
   },
   "SecurityLoginLimitLayout": {
     "IPRuleHelp": "支援 IPv4 / IPv6 位址、CIDR 網段及位址範圍，使用 * 比對所有 IP 位址；每次新增一項，按 Enter 儲存後可繼續新增。",
@@ -5469,7 +5473,6 @@
     "Card": "卡片",
     "Field": "設定項目",
     "Unavailable": "此設定目前無法使用",
-    "Blocked": "請先處理目前頁面尚未儲存的變更",
     "NotFound": "已開啟相關頁面，但找不到對應的設定項目",
     "SmtpRequired": "選取 SMTP 後即可設定連接埠",
     "RestoreFilter": "還原篩選條件",

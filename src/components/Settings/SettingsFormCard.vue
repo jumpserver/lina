@@ -37,7 +37,7 @@
             size="small"
             :disabled="!dirty || !canSubmit || pending"
             @click="reset"
-            >{{ $t('SettingsForm.Reset') }}</el-button
+            >{{ $t('Cancel') }}</el-button
           >
           <el-button
             v-if="showRestoreDefaults"

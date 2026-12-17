@@ -170,7 +170,7 @@ html.dark .settings-form-outline {
 .settings-form-outline::before {
   position: absolute;
   inset-block: calc(0px - var(--settings-panel-padding-top))
-    calc(0px - var(--settings-panel-padding));
+    calc(0px - var(--settings-panel-padding-block));
   inset-inline-start: 1px;
   width: 1px;
   background: var(--el-border-color-light);

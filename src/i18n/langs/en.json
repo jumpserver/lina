@@ -4325,7 +4325,11 @@
     "DurationRoundedDownAtLimit": "Rounded down to stay within the limit. This shortens the duration by {difference}.",
     "DurationShorter": "Shorter by {difference}.",
     "DurationLonger": "Longer by {difference}.",
-    "BasicSection": "Basic"
+    "BasicSection": "Basic",
+    "Unsaved": "Unsaved changes",
+    "LeaveMessage": "Leaving will discard your unsaved changes.",
+    "ContinueEditing": "Keep editing",
+    "DiscardAndLeave": "Discard and leave"
   },
   "SecurityLoginLimitLayout": {
     "IPRuleHelp": "Supports IPv4 / IPv6 addresses, CIDR subnets, and address ranges. Use * to match all IP addresses. Add one item at a time and press Enter to save and continue adding.",
@@ -5464,7 +5468,6 @@
     "Card": "Card",
     "Field": "Setting",
     "Unavailable": "This setting is currently unavailable",
-    "Blocked": "Save or discard your changes on this page first",
     "NotFound": "Opened the related page but could not find this setting",
     "SmtpRequired": "Select SMTP to configure the port",
     "RestoreFilter": "Restore filters",

@@ -4325,7 +4325,11 @@
     "DurationRoundedDownAtLimit": "为避免超过上限，已向下取整，比原时长少 {difference}。",
     "DurationShorter": "比原时长少 {difference}。",
     "DurationLonger": "比原时长多 {difference}。",
-    "BasicSection": "基本配置"
+    "BasicSection": "基本配置",
+    "Unsaved": "有未保存的更改",
+    "LeaveMessage": "离开后，未提交的修改将会丢失。",
+    "ContinueEditing": "继续编辑",
+    "DiscardAndLeave": "放弃并离开"
   },
   "SecurityLoginLimitLayout": {
     "IPRuleHelp": "支持 IPv4 / IPv6 地址、CIDR 网段及地址范围，使用 * 匹配所有 IP 地址；每次添加一项，按回车保存后可继续添加。",
@@ -5464,7 +5468,6 @@
     "Card": "卡片",
     "Field": "设置项",
     "Unavailable": "该设置当前不可用",
-    "Blocked": "请先处理当前页面未保存的更改",
     "NotFound": "已打开相关页面，未找到对应设置项",
     "SmtpRequired": "选择 SMTP 后可设置端口",
     "RestoreFilter": "恢复筛选",

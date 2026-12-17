@@ -11213,6 +11213,16 @@ sources:
     vi: 1e033c375e373c
     zh: 1e033c375e373c
     zh_hant: 1e033c375e373c
+  SettingsForm.ContinueEditing:
+    es: 17fe9866e086c
+    fr: 17fe9866e086c
+    ja: 17fe9866e086c
+    ko: 17fe9866e086c
+    pt_br: 17fe9866e086c
+    ru: 17fe9866e086c
+    vi: 17fe9866e086c
+    zh: 17fe9866e086c
+    zh_hant: 17fe9866e086c
   SettingsForm.DefaultOption:
     es: e1c6eb623f9f6
     fr: e1c6eb623f9f6
@@ -11223,6 +11233,16 @@ sources:
     vi: e1c6eb623f9f6
     zh: e1c6eb623f9f6
     zh_hant: e1c6eb623f9f6
+  SettingsForm.DiscardAndLeave:
+    es: 112795ca32f4f0
+    fr: 112795ca32f4f0
+    ja: 112795ca32f4f0
+    ko: 112795ca32f4f0
+    pt_br: 112795ca32f4f0
+    ru: 112795ca32f4f0
+    vi: 112795ca32f4f0
+    zh: 112795ca32f4f0
+    zh_hant: 112795ca32f4f0
   SettingsForm.DiscardChanges:
     es: 1811a9391b5e46
     fr: 1811a9391b5e46
@@ -11323,6 +11343,16 @@ sources:
     vi: 6594527ab880b
     zh: 6594527ab880b
     zh_hant: 6594527ab880b
+  SettingsForm.LeaveMessage:
+    es: 9808fd4ac3498
+    fr: 9808fd4ac3498
+    ja: 9808fd4ac3498
+    ko: 9808fd4ac3498
+    pt_br: 9808fd4ac3498
+    ru: 9808fd4ac3498
+    vi: 9808fd4ac3498
+    zh: 9808fd4ac3498
+    zh_hant: 9808fd4ac3498
   SettingsForm.Less:
     es: 19ebbc1e1a1ff5
     fr: 19ebbc1e1a1ff5
@@ -11343,6 +11373,16 @@ sources:
     vi: bb02209cd4791
     zh: bb02209cd4791
     zh_hant: bb02209cd4791
+  SettingsForm.Unsaved:
+    es: 8a06f3d0ca715
+    fr: 8a06f3d0ca715
+    ja: 8a06f3d0ca715
+    ko: 8a06f3d0ca715
+    pt_br: 8a06f3d0ca715
+    ru: 8a06f3d0ca715
+    vi: 8a06f3d0ca715
+    zh: 8a06f3d0ca715
+    zh_hant: 8a06f3d0ca715
   SettingsImage.Change:
     es: 1732a25dc7aafb
     fr: 1732a25dc7aafb
@@ -11641,16 +11681,6 @@ sources:
     vi: 112d0eca6269e8
     zh: 112d0eca6269e8
     zh_hant: 112d0eca6269e8
-  SettingsSearch.Blocked:
-    es: 9da74064bde1c
-    fr: 9da74064bde1c
-    ja: 9da74064bde1c
-    ko: 9da74064bde1c
-    pt_br: 9da74064bde1c
-    ru: 9da74064bde1c
-    vi: 9da74064bde1c
-    zh: 9da74064bde1c
-    zh_hant: 9da74064bde1c
   SettingsSearch.Card:
     es: 5e638da57ecf2
     fr: 5e638da57ecf2
