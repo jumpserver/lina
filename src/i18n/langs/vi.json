@@ -5476,7 +5476,8 @@
     "ScopeHint": "Tìm trong các menu, thẻ và mục cài đặt",
     "KeywordsHint": "Phân tách các từ khóa bằng dấu cách để thu hẹp phạm vi tìm kiếm",
     "LocateHint": "Chọn một kết quả để chuyển đến mục cài đặt được tô sáng",
-    "ShortcutHint": "Nhấn {shortcut} để mở tìm kiếm cài đặt",
     "SmsProviderRequired": "Chỉ có thể cấu hình khi chọn {provider} làm nhà cung cấp SMS"
-  }
+  },
+  "GlobalSearchScope": "Toàn cục",
+  "RecentSearches": "Tìm kiếm gần đây"
 }

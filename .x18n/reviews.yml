@@ -5964,6 +5964,16 @@ sources:
   GlobalExpireNoticePolicy:
     pt_br: 94ece41d4b4d2
     vi: 94ece41d4b4d2
+  GlobalSearchScope:
+    es: 1a3e14f5e1590b
+    fr: 1a3e14f5e1590b
+    ja: 1a3e14f5e1590b
+    ko: 1a3e14f5e1590b
+    pt_br: 1a3e14f5e1590b
+    ru: 1a3e14f5e1590b
+    vi: 1a3e14f5e1590b
+    zh: 1a3e14f5e1590b
+    zh_hant: 1a3e14f5e1590b
   GoChangeSecret:
     fr: c39d36637bcb6
     pt_br: c39d36637bcb6
@@ -9114,6 +9124,16 @@ sources:
     fr: 199e83053cc92c
     pt_br: 199e83053cc92c
     vi: 199e83053cc92c
+  RecentSearches:
+    es: 145bd1991a55b1
+    fr: 145bd1991a55b1
+    ja: 145bd1991a55b1
+    ko: 145bd1991a55b1
+    pt_br: 145bd1991a55b1
+    ru: 145bd1991a55b1
+    vi: 145bd1991a55b1
+    zh: 145bd1991a55b1
+    zh_hant: 145bd1991a55b1
   RedisClusterAssetProtocolHelp:
     fr: 7099007802a9d
     pt_br: 7099007802a9d
@@ -11699,16 +11719,6 @@ sources:
     vi: 1cbe6d21f0903d
     zh: 1cbe6d21f0903d
     zh_hant: 1cbe6d21f0903d
-  SettingsSearch.ShortcutHint:
-    es: 1e868f24310c1c
-    fr: 1e868f24310c1c
-    ja: 1e868f24310c1c
-    ko: 1e868f24310c1c
-    pt_br: 1e868f24310c1c
-    ru: 1e868f24310c1c
-    vi: 1e868f24310c1c
-    zh: 1e868f24310c1c
-    zh_hant: 1e868f24310c1c
   SettingsSearch.SmsProviderRequired:
     es: 1cec5fd2a0694c
     fr: 1cec5fd2a0694c

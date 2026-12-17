@@ -5480,7 +5480,8 @@
     "ScopeHint": "メニュー、タブ、設定項目を横断して検索できます",
     "KeywordsHint": "キーワードをスペースで区切って検索範囲を絞り込めます",
     "LocateHint": "結果を選択すると、該当箇所に移動してハイライト表示します",
-    "ShortcutHint": "{shortcut} を押して設定検索を開く",
     "SmsProviderRequired": "SMS プロバイダーに {provider} を選択した場合のみ設定できます"
-  }
+  },
+  "GlobalSearchScope": "グローバル",
+  "RecentSearches": "最近の検索"
 }

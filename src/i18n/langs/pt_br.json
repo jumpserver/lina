@@ -5474,7 +5474,8 @@
     "ScopeHint": "Pesquise em menus, abas e configurações",
     "KeywordsHint": "Separe as palavras-chave com espaços para refinar a pesquisa",
     "LocateHint": "Selecione um resultado para ir à configuração destacada",
-    "ShortcutHint": "Pressione {shortcut} para abrir a pesquisa de configurações",
     "SmsProviderRequired": "Disponível apenas quando {provider} é o provedor de SMS selecionado"
-  }
+  },
+  "GlobalSearchScope": "Global",
+  "RecentSearches": "Pesquisas recentes"
 }

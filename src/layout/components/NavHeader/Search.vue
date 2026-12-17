@@ -37,6 +37,7 @@
       body-class="search-modal-body"
       width="640px"
       @focus.self="focusPanelInput"
+      @keydown.tab.exact.capture="onScopeTab"
       @close="closePanel"
       @closed="afterClose"
     >
@@ -45,7 +46,7 @@
           :model-value="scope"
           :aria-label="$t('Search')"
           :options="[
-            { value: 'all', label: $t('All') },
+            { value: 'all', label: $t('GlobalSearchScope') },
             { value: 'settings', label: $t('Settings') }
           ]"
           @update:model-value="switchScope"
@@ -89,8 +90,16 @@
             ref="panelSearchInput"
             v-model="search"
             :placeholder="$t('Search')"
+            :aria-label="$t('GlobalSearchScope')"
+            container-role="combobox"
+            aria-autocomplete="list"
+            :aria-expanded="resultOptions.length > 0"
+            :aria-controls="resultOptions.length ? resultListId : undefined"
+            :aria-activedescendant="selectedResult?.id"
             class="search-panel-input jms-input-spacing"
             @input="queueSearch"
+            @keydown.down.exact="moveSelection($event, 1)"
+            @keydown.up.exact="moveSelection($event, -1)"
             @keydown.enter="onEnter"
           >
             <template #prefix>
@@ -101,104 +110,99 @@
             v-if="search"
             type="button"
             class="search-clear"
+            :aria-label="$t('Clear')"
             @mousedown.prevent
             @click="clearSearch"
           >
-            {{ $t('Clear') }}
+            <el-icon aria-hidden="true"><CircleClose /></el-icon>
           </button>
         </div>
 
-        <!-- 搜索结果内容 -->
-        <div class="search-results">
-          <div
-            v-if="(loading || settings.loading) && !resultGroups.length && search.trim()"
-            class="section loading"
-          >
+        <div v-if="!search.trim()" class="search-start">
+          <component
+            :is="RecentSearches"
+            v-if="history.length"
+            :list-id="resultListId"
+            :items="history.map((item) => item.q)"
+            :selected="selectedResult?.index ?? -1"
+            @update:selected="selectedId = resultOptions[$event]?.id"
+            @choose="applyHistory"
+            @clear="clearHistory"
+          />
+          <div class="section placeholder">
+            <div class="placeholder-content">
+              <div class="supported-types">
+                <div class="types-title">{{ $t('SupportedTypes') }}</div>
+                <div class="types-list">
+                  <span v-for="(icon, type) in iconMap" :key="type" class="type-item">
+                    <svg-icon :icon-class="icon" class="type-icon" />
+                    {{ $t(type) }}
+                  </span>
+                  <span v-if="canSearchSettings" class="type-item">
+                    <svg-icon icon-class="nav-setting" class="type-icon" />
+                    {{ $t('Settings') }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div
+          v-else
+          :id="resultListId"
+          ref="resultList"
+          class="search-results"
+          role="listbox"
+          :aria-label="$t('GlobalSearchScope')"
+          @mousemove="selectedId = undefined"
+        >
+          <div v-if="(loading || settings.loading) && !resultGroups.length" class="section loading">
             {{ $t('Loading') }}...
           </div>
-
-          <template v-if="showHistory">
-            <div class="section-title">
-              <span>{{ $t('History') }}</span>
-              <el-link class="clear-history-btn" @click="clearHistory">
-                {{ $t('Clear') }}
-              </el-link>
-            </div>
-            <ul class="list">
-              <li
-                v-for="(item, index) in history"
-                :key="'h-' + index"
-                class="item"
-                @click="applyHistory(item)"
-              >
-                <el-icon class="icon"><Timer /></el-icon>
-                <span class="label">{{ item.q }}</span>
-                <el-icon class="go"><ArrowRight /></el-icon>
-              </li>
-            </ul>
-          </template>
 
           <div v-for="group in resultGroups" :key="group.key" class="section">
             <div class="section-title">
               <span>{{ group.label }}</span>
               <el-link
                 v-if="group.kind === 'settings' && settings.matches.length > group.items.length"
-                class="clear-history-btn"
+                class="search-more"
                 @click="switchScope('settings')"
               >
                 {{ $t('More') }} ({{ settings.matches.length }}) <el-icon><ArrowRight /></el-icon>
               </el-link>
             </div>
-            <ul class="list">
-              <li v-for="item in group.items" :key="item.id">
+            <ul class="list" role="group" :aria-label="group.label">
+              <li v-for="item in group.items" :key="item.id" role="presentation">
                 <button
+                  :id="resultId(group.kind, item)"
                   type="button"
                   class="item"
+                  role="option"
+                  tabindex="-1"
+                  :aria-selected="selectedResult?.item === item"
                   @click="selectResult(group.kind, item, $event.detail === 0)"
                 >
-                  <el-icon v-if="group.kind === 'route'" class="icon"
-                    ><LocationInformation
-                  /></el-icon>
-                  <Icon v-else :icon="item.icon" class="icon" />
-                  <span v-if="group.kind === 'settings'" class="setting-text">
-                    <span class="label">{{ item.title }}</span>
-                    <span v-if="item.path" class="setting-path">{{ item.path }}</span>
+                  <Icon :icon="item.icon" class="icon" aria-hidden="true" />
+                  <span class="label">{{ item.title }}</span>
+                  <span
+                    v-if="item.path"
+                    :class="group.kind === 'settings' ? 'setting-path' : 'sub'"
+                  >
+                    {{ item.path }}
                   </span>
-                  <template v-else>
-                    <span class="label">{{ item.title }}</span>
-                    <span class="sub">{{ item.path }}</span>
-                  </template>
                 </button>
               </li>
             </ul>
           </div>
-          <div v-if="canSearchSettings && settings.failed && search.trim()" class="section empty">
+          <div v-if="canSearchSettings && settings.failed" class="section empty">
             {{ $t('SettingsSearch.Failed') }}
             <el-link @click="settings.load">{{ $t('Retry') }}</el-link>
           </div>
           <div
-            v-else-if="search.trim() && !loading && !settings.loading && !resultGroups.length"
+            v-else-if="!loading && !settings.loading && !resultGroups.length"
             class="section empty"
           >
             {{ $t('NoData') }}
-          </div>
-
-          <div v-if="!search && history.length === 0" class="section placeholder">
-            <div class="placeholder-content">
-              <div class="supported-types">
-                <div class="types-title">{{ $t('SupportedTypes') }}:</div>
-                <div class="types-list">
-                  <span v-if="canSearchSettings" class="type-item">
-                    <svg-icon icon-class="nav-setting" class="type-icon" />
-                    {{ $t('Settings') }}
-                  </span>
-                  <span v-for="(icon, type) in iconMap" :key="type" class="type-item">
-                    <svg-icon :icon-class="icon" class="type-icon" />
-                    {{ $t(type) }}
-                  </span>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </div>
@@ -207,8 +211,11 @@
 </template>
 
 <script>
+import { useId } from 'vue'
 import SettingsSearch from '@/views/settings/search/SettingsSearch.vue'
+import { RECENT_SEARCH_LIMIT } from '@/views/settings/search/history'
 import { useSettingsSearch } from '@/views/settings/search/useSettingsSearch'
+import RecentSearches from './RecentSearches.vue'
 import { searchGroups } from './searchGroups'
 import SegmentedControl from '@/components/Common/SegmentedControl'
 import { canUseSearchShortcut, isVisible } from '@/components/Settings/searchShortcut'
@@ -230,7 +237,7 @@ export default {
     canSearchAll: Boolean
   },
   setup(props) {
-    return useSettingsSearch(props)
+    return { ...useSettingsSearch(props), RecentSearches, resultListId: useId() }
   },
   data() {
     return {
@@ -238,6 +245,7 @@ export default {
         if (!this.settingsScope && this.canSearchAll) void this.searchQuery(this.search.trim())
       }, 300),
       searchRequest: 0,
+      selectedId: undefined,
       focusRestored: false,
       loading: false,
       options: [],
@@ -288,14 +296,33 @@ export default {
         this.$t
       )
     },
-    showHistory() {
-      return this.history.length > 0 && !this.search
+    resultOptions() {
+      if (!this.search.trim()) {
+        return this.history.map((item, index) => ({
+          kind: 'history',
+          item,
+          index,
+          id: `${this.resultListId}-${index}`
+        }))
+      }
+      return this.resultGroups.flatMap(({ kind, items }) =>
+        items.map((item) => ({ kind, item, id: this.resultId(kind, item) }))
+      )
+    },
+    selectedResult() {
+      return this.selectedId && this.resultOptions.find((option) => option.id === this.selectedId)
     },
     isMac() {
       return navigator.platform.toUpperCase().indexOf('MAC') >= 0
     }
   },
   watch: {
+    selectedResult: {
+      flush: 'post',
+      handler(result) {
+        if (result) document.getElementById(result.id)?.scrollIntoView({ block: 'nearest' })
+      }
+    },
     canSearchSettings() {
       this.clearSearch()
     },
@@ -321,6 +348,13 @@ export default {
       this.scope = scope
       this.isOpen = true
     },
+    onScopeTab(event) {
+      if (!this.isOpen || !this.showScope || event.isComposing || event.keyCode === 229) return
+      // Handle Tab before the dialog's focus trap cycles to another control.
+      event.preventDefault()
+      event.stopPropagation()
+      if (!event.repeat) this.switchScope(this.settingsScope ? 'all' : 'settings')
+    },
     switchScope(scope) {
       if (scope === this.scope || !this.canSearchAll || !this.canSearchSettings) return
       this.scope = scope
@@ -333,18 +367,20 @@ export default {
       else this.$refs.panelSearchInput?.focus()
     },
     closePanel() {
+      // Element Plus restores focus on Escape before the leave transition ends.
+      this.focusRestored = true
       this.isOpen = false
       this.resetRemoteResults()
     },
     afterClose() {
       this.search = ''
-      // Return keyboard focus without drawing a ring until the next Tab visit.
-      this.focusRestored = true
       this.$refs.trigger?.focus({ preventScroll: true })
       void this.settings.afterClose()
     },
     resetRemoteResults() {
       this.debouncedQuery.cancel()
+      this.selectedId = undefined
+      if (this.$refs?.resultList) this.$refs.resultList.scrollTop = 0
       this.searchRequest++
       this.options = []
       this.loading = false
@@ -361,14 +397,33 @@ export default {
         this.debouncedQuery()
       }
     },
+    resultId(kind, item) {
+      // Resource responses can insert rows above an already selected menu or setting.
+      return `${this.resultListId}-${kind}-${encodeURIComponent(item.id)}`
+    },
+    moveSelection(event, step) {
+      if (event.isComposing || event.keyCode === 229 || this.$refs.panelSearchInput?.isComposing) {
+        return
+      }
+      const options = this.resultOptions
+      if (!options.length) return
+      event.preventDefault()
+      const next = options.indexOf(this.selectedResult) + step
+      this.selectedId = options[Math.max(0, Math.min(next, options.length - 1))].id
+    },
     onEnter(event) {
       if (event.isComposing || event.keyCode === 229 || event.repeat) return
       event.preventDefault()
+      if (this.selectedResult) {
+        const { kind, item } = this.selectedResult
+        return this.selectResult(kind, item, true)
+      }
       const first = this.resultGroups[0]
       if (first) this.selectResult(first.kind, first.items[0], true)
     },
     selectResult(kind, item, keyboard) {
-      if (kind === 'settings') this.settings.choose(item.source, keyboard)
+      if (kind === 'history') this.applyHistory(item.q)
+      else if (kind === 'settings') this.settings.choose(item.source, keyboard)
       else if (kind === 'route') this.navigateRoute(item.source)
       else this.handleSearch(item.source)
     },
@@ -418,22 +473,30 @@ export default {
     },
     loadHistory() {
       const list = this.historyStore.get('list', this.history)
-      return Array.isArray(list) ? list.filter((item) => typeof item?.q === 'string' && item.q) : []
+      if (!Array.isArray(list)) return []
+      return list
+        .filter((item) => typeof item?.q === 'string' && item.q)
+        .slice(0, RECENT_SEARCH_LIMIT)
     },
     addToHistory(q) {
       const entry = { q: q }
-      const next = [entry, ...this.loadHistory().filter((i) => i.q !== entry.q)].slice(0, 10)
+      const next = [entry, ...this.loadHistory().filter((i) => i.q !== entry.q)].slice(
+        0,
+        RECENT_SEARCH_LIMIT
+      )
       this.historyStore.set('list', next)
       this.history = next
     },
-    applyHistory(h) {
-      this.search = h.q
+    applyHistory(query) {
+      this.search = query
       this.focusPanelInput()
       this.queueSearch()
     },
     clearHistory() {
       this.historyStore.set('list', [])
+      this.selectedId = undefined
       this.history = []
+      this.focusPanelInput()
     },
     bindKeyboardShortcut() {
       document.addEventListener('keydown', this.handleKeyboardShortcut)
@@ -601,14 +664,32 @@ export default {
 }
 
 .search-modal {
+  --search-inset: clamp(16px, 4vw, 24px);
+  --search-hover-bg: var(--el-color-primary-light-9);
+
+  html.dark & {
+    --search-hover-bg: var(--el-color-primary-light-7);
+  }
+
   .search-modal-body {
     position: relative;
   }
 
   .search-scope {
     display: flex;
-    padding: 14px 20px 0;
+    padding: 12px var(--search-inset) 2px;
     padding-inline-end: 60px;
+
+    .segmented-control {
+      --el-segmented-item-selected-color: var(--el-color-primary);
+      --el-segmented-item-hover-color: var(--el-segmented-color);
+
+      font-size: 13px;
+
+      .el-segmented__item {
+        font-weight: 400;
+      }
+    }
 
     & ~ .search-modal-content {
       --scope-height: 46px;
@@ -629,7 +710,7 @@ export default {
     gap: 12px;
     flex: 0 0 auto;
     min-height: 56px;
-    padding: 0 18px;
+    padding-inline: var(--search-inset) 16px;
     border-bottom: 1px solid var(--panel-border-color, var(--el-border-color));
   }
 
@@ -652,12 +733,13 @@ export default {
     .el-input__inner {
       height: 54px;
       text-overflow: ellipsis;
-      font-size: 15px;
+      font-size: 14px;
       color: var(--color-text-primary);
       border: 0;
       box-shadow: none;
 
       &::placeholder {
+        font-size: inherit;
         color: var(--el-text-color-placeholder);
       }
     }
@@ -668,47 +750,14 @@ export default {
 
     .el-input__icon,
     .svg-icon {
-      font-size: 17px;
-      color: var(--color-primary);
+      width: 17px;
+      font-size: 16px;
+      color: var(--el-text-color-placeholder);
     }
   }
 
-  .search-clear {
-    flex: none;
-    padding: 4px 0;
-    border: 0;
-    border-radius: 3px;
-    background: transparent;
-    color: var(--el-text-color-regular);
-    font: inherit;
-    font-size: 12px;
-    line-height: 20px;
-    cursor: pointer;
-
-    &:hover,
-    &:focus-visible {
-      color: var(--color-primary);
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--color-primary);
-      outline-offset: 2px;
-    }
-  }
-
-  // Without the scope selector the close button shares the input row.
-  .search-dismiss:first-child {
-    inset-block-start: 12px;
-
-    & ~ .search-modal-content .search-input-wrapper {
-      padding-inline-end: 60px;
-    }
-  }
-
+  .search-clear,
   .search-dismiss {
-    position: absolute;
-    inset-block-start: 14px;
-    inset-inline-end: 16px;
     display: grid;
     place-items: center;
     width: 32px;
@@ -718,13 +767,7 @@ export default {
     border-radius: var(--list-corner-radius, 4px);
     background: transparent;
     color: var(--el-text-color-secondary);
-    font-size: 18px;
     cursor: pointer;
-
-    &:hover {
-      background: var(--el-fill-color-light);
-      color: var(--el-text-color-regular);
-    }
 
     &:focus-visible {
       outline: 2px solid var(--color-primary);
@@ -732,12 +775,49 @@ export default {
     }
   }
 
+  .search-clear {
+    flex: none;
+    font-size: 16px;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--el-color-danger);
+    }
+  }
+
+  // Without the scope selector the close button shares the input row.
+  .search-dismiss:first-child ~ .search-modal-content .search-input-wrapper {
+    padding-inline-end: 60px;
+  }
+
+  .search-dismiss {
+    position: absolute;
+    inset-block-start: 12px;
+    inset-inline-end: 16px;
+    font-size: 18px;
+
+    &:hover {
+      background: var(--el-fill-color-light);
+      color: var(--el-text-color-regular);
+    }
+  }
+
+  .search-start,
   .search-results {
     min-height: 0;
     overflow-y: auto;
-    padding: 8px 0 12px;
+    overscroll-behavior: contain;
     scrollbar-color: var(--el-border-color-darker) transparent;
     scrollbar-width: thin;
+  }
+
+  .search-results {
+    padding: 8px 0 12px;
+
+    &:not(:has([aria-selected='true'])) .item:hover,
+    .item[aria-selected='true'] {
+      background: var(--search-hover-bg);
+    }
   }
 
   .section-title {
@@ -750,7 +830,7 @@ export default {
     font-size: 12px;
     font-weight: 600;
 
-    .clear-history-btn {
+    .search-more {
       padding: 2px 0;
       color: var(--el-text-color-secondary);
       font-size: 12px;
@@ -787,10 +867,6 @@ export default {
         text-align: start;
       }
 
-      &:hover {
-        background: var(--el-color-primary-light-9);
-      }
-
       &:focus-visible {
         outline: 2px solid var(--color-primary);
         outline-offset: -2px;
@@ -800,11 +876,7 @@ export default {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        flex: 0 0 26px;
-        width: 26px;
-        height: 26px;
-        border-radius: 4px;
-        background: var(--el-fill-color-light);
+        flex: 0 0 17px;
         color: var(--color-primary);
         font-size: 14px;
       }
@@ -819,13 +891,14 @@ export default {
         white-space: nowrap;
       }
 
-      .setting-text {
+      &:has(.setting-path) {
         display: grid;
-        gap: 3px;
-        min-width: 0;
+        grid-template-columns: 17px minmax(0, 1fr);
+        row-gap: 3px;
       }
 
       .setting-path {
+        grid-column: 2;
         color: var(--el-text-color-secondary);
         font-size: 12px;
         overflow-wrap: anywhere;
@@ -859,7 +932,7 @@ export default {
   }
 
   .section.placeholder {
-    padding: 18px 20px 20px;
+    padding: 18px var(--search-inset) 20px;
 
     .supported-types {
       display: flex;
@@ -876,23 +949,21 @@ export default {
     .types-list {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 12px 24px;
     }
 
     .type-item {
       display: inline-flex;
       align-items: center;
-      padding: 6px 9px;
-      border: 1px solid var(--panel-border-color, var(--el-border-color));
-      border-radius: 4px;
-      background: var(--el-fill-color-light);
+      gap: 6px;
       color: var(--el-text-color-regular);
-      font-size: 12px;
+      font-size: 13px;
+      line-height: 22px;
 
       .type-icon {
-        margin-right: 6px;
-        color: var(--color-primary);
-        font-size: 14px;
+        flex: none;
+        color: var(--el-color-primary);
+        font-size: 17px;
       }
     }
   }

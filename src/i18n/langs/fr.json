@@ -5567,7 +5567,8 @@
     "ScopeHint": "Recherchez dans les menus, les onglets et les paramètres",
     "KeywordsHint": "Séparez les mots-clés par des espaces pour affiner la recherche",
     "LocateHint": "Sélectionnez un résultat pour accéder au paramètre en surbrillance",
-    "ShortcutHint": "Appuyez sur {shortcut} pour ouvrir la recherche de paramètres",
     "SmsProviderRequired": "Disponible uniquement si {provider} est sélectionné comme fournisseur de SMS"
-  }
+  },
+  "GlobalSearchScope": "Globale",
+  "RecentSearches": "Recherches récentes"
 }

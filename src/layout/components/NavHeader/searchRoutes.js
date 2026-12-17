@@ -39,7 +39,7 @@ function isSearchableRoute(route, path) {
 export function collectSearchRoutes(routes, parentPath = '') {
   const suggestions = new Map()
 
-  const walk = (items, basePath) => {
+  const walk = (items, basePath, parentIcon) => {
     for (const route of items || []) {
       if (!route || route.hidden === true || route.meta?.hidden === true) continue
 
@@ -50,6 +50,9 @@ export function collectSearchRoutes(routes, parentPath = '') {
           path,
           title: route.meta?.title
         }
+        // Match SidebarItem when a list page uses its parent menu's icon.
+        const icon = route.meta?.icon || parentIcon
+        if (icon) suggestion.icon = icon
         const existing = suggestions.get(path)
         if (!existing || (!existing.title && suggestion.title)) {
           suggestions.set(path, suggestion)
@@ -57,7 +60,7 @@ export function collectSearchRoutes(routes, parentPath = '') {
       }
 
       if (route.children?.length) {
-        walk(route.children, path)
+        walk(route.children, path, route.meta?.icon)
       }
     }
   }

@@ -5478,7 +5478,8 @@
     "ScopeHint": "跨選單、頁籤和設定項目搜尋",
     "KeywordsHint": "用空格分隔多個關鍵字，縮小搜尋範圍",
     "LocateHint": "選取結果後，自動跳轉並醒目顯示對應位置",
-    "ShortcutHint": "按 {shortcut} 快速開啟設定搜尋",
     "SmsProviderRequired": "僅當簡訊服務商為 {provider} 時才能設定"
-  }
+  },
+  "GlobalSearchScope": "全域搜尋",
+  "RecentSearches": "最近搜尋"
 }

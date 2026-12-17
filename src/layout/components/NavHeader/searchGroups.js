@@ -21,6 +21,7 @@ export function searchGroups(options, routes, matches, icons, t) {
         id: source.path,
         title: source.title || source.name || source.path,
         path: source.path,
+        icon: source.icon || 'el-icon-location-outline',
         source
       }))
     })

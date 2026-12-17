@@ -5473,7 +5473,8 @@
     "ScopeHint": "跨菜单、标签页和设置项搜索",
     "KeywordsHint": "用空格分隔多个关键词，缩小搜索范围",
     "LocateHint": "选择结果后，自动跳转并高亮对应位置",
-    "ShortcutHint": "按 {shortcut} 快速打开设置搜索",
     "SmsProviderRequired": "仅在短信服务商为 {provider} 时可配置"
-  }
+  },
+  "GlobalSearchScope": "全局搜索",
+  "RecentSearches": "最近搜索"
 }
