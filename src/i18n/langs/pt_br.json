@@ -2005,7 +2005,6 @@
   "Support": "Suporte",
   "SupportedProtocol": "Protocolos suportados",
   "SupportedProtocolHelpText": "Configure os protocolos suportados pelos ativos, clicar no botão de configurações permite a personalização, como diretórios SFTP, domínios RDP AD, etc.",
-  "SupportedTypes": "Tipos suportados",
   "Sync": "Sincronizar",
   "SyncAction": "Ação de sincronização",
   "SyncDelete": "Sincronizar e excluir",
@@ -5474,7 +5473,18 @@
     "ScopeHint": "Pesquise em menus, abas e configurações",
     "KeywordsHint": "Separe as palavras-chave com espaços para refinar a pesquisa",
     "LocateHint": "Selecione um resultado para ir à configuração destacada",
-    "ShortcutHint": "Pressione {shortcut} para abrir a pesquisa de configurações",
     "SmsProviderRequired": "Disponível apenas quando {provider} é o provedor de SMS selecionado"
+  },
+  "GlobalSearchScope": "Global",
+  "RecentSearches": "Pesquisas recentes",
+  "GlobalSearch": {
+    "AccountHint": "Nome da conta ou nome de usuário",
+    "AssetHint": "Nome ou endereço do ativo",
+    "UserHint": "Nome completo ou nome de usuário",
+    "UserGroupHint": "Nome do grupo ou observação",
+    "AssetPermissionHint": "Nome da regra de autorização ou observação",
+    "SettingsHint": "Nome da configuração, nome da variável ou descrição",
+    "SwitchScopeHint": "Pressione {key} para alterar o escopo da pesquisa",
+    "SearchableResources": "Recursos pesquisáveis"
   }
 }

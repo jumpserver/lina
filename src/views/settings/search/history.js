@@ -1,6 +1,6 @@
 import { ObjectLocalStorage } from '@/utils/common/objectLocalStorage'
 
-const limit = 10
+export const RECENT_SEARCH_LIMIT = 20
 
 function storageKey(userId) {
   return `settingsSearchHistory:${userId}`
@@ -12,7 +12,9 @@ export function getHistory(userId) {
   const storage = new ObjectLocalStorage(storageKey(userId))
   const values = storage.get('list', [])
   if (!Array.isArray(values)) return []
-  return values.filter((value) => typeof value === 'string' && value.trim()).slice(0, limit)
+  return values
+    .filter((value) => typeof value === 'string' && value.trim())
+    .slice(0, RECENT_SEARCH_LIMIT)
 }
 
 export function rememberQuery(userId, query) {
@@ -21,7 +23,7 @@ export function rememberQuery(userId, query) {
   const key = text.toLowerCase()
   const previous = getHistory(userId).filter((value) => value.toLowerCase() !== key)
   const storage = new ObjectLocalStorage(storageKey(userId))
-  storage.set('list', [text, ...previous].slice(0, limit))
+  storage.set('list', [text, ...previous].slice(0, RECENT_SEARCH_LIMIT))
 }
 
 export function clearHistory(userId) {

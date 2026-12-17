@@ -16,86 +16,53 @@
         @keydown="onKeydown"
       >
         <template #prefix><svg-icon icon-class="search" /></template>
+        <template #suffix>
+          <button
+            v-if="query"
+            type="button"
+            class="search-clear"
+            :aria-label="t('Clear')"
+            :aria-description="t('SettingsSearch.Clear')"
+            @mousedown.prevent
+            @click="setQuery('')"
+          >
+            <el-icon aria-hidden="true"><CircleCloseFilled /></el-icon>
+          </button>
+        </template>
       </el-input>
-      <button
-        v-if="query"
-        type="button"
-        class="search-clear"
-        :aria-description="t('SettingsSearch.Clear')"
-        @mousedown.prevent
-        @click="setQuery('')"
-      >
-        {{ t('Clear') }}
-      </button>
     </div>
-    <div v-if="showHistory" class="settings-history">
-      <div class="section-title">
-        <span>{{ t('History') }}</span>
-        <button type="button" class="clear-history-btn" @click="clearRecentQueries">
-          {{ t('Clear') }}
-        </button>
-      </div>
-      <ul
-        :id="listId"
-        ref="list"
-        class="search-results list"
-        role="listbox"
-        :aria-label="t('History')"
-      >
-        <li
-          v-for="(text, index) in recentQueries"
-          :id="listId + '-' + index"
-          :key="index"
-          class="item"
-          role="option"
-          :aria-selected="selected === index"
-          @mousemove="selected = index"
-          @click="setQuery(text)"
-        >
-          <svg-icon icon-class="nav-history" aria-hidden="true" />
-          <span class="label">{{ text }}</span>
-          <el-icon class="go" aria-hidden="true"><TopLeft /></el-icon>
-        </li>
-      </ul>
-    </div>
-    <div
-      v-else-if="!results.length"
-      class="search-status"
-      role="status"
-      aria-live="polite"
-      aria-atomic="true"
-    >
-      <div v-if="loading" class="loading">{{ t('SettingsSearch.Loading') }}</div>
-      <div v-else-if="failed" class="empty">
-        {{ t('SettingsSearch.Failed') }}
-        <button type="button" class="text-action" @click="emit('retry')">{{ t('Retry') }}</button>
-      </div>
-      <ul v-else-if="!query.trim()" class="search-help">
-        <li>
-          <svg-icon icon-class="nav-grid" aria-hidden="true" />
-          <span>{{ t('SettingsSearch.ScopeHint') }}</span>
-        </li>
-        <li>
-          <svg-icon icon-class="list-filter" aria-hidden="true" />
-          <span>{{ t('SettingsSearch.KeywordsHint') }}</span>
-        </li>
-        <li>
-          <svg-icon icon-class="nav-map-pin" aria-hidden="true" />
-          <span>{{ t('SettingsSearch.LocateHint') }}</span>
-        </li>
-        <li>
-          <svg-icon icon-class="nav-bolt" aria-hidden="true" />
-          <i18n-t keypath="SettingsSearch.ShortcutHint" tag="span" scope="global">
-            <template #shortcut>
-              <span class="search-shortcut">
-                <kbd>{{ isMac ? '⌘' : 'Ctrl' }}</kbd> + <kbd>/</kbd>
-              </span>
-            </template>
-          </i18n-t>
-        </li>
-      </ul>
-      <div v-else class="empty">
-        {{ t('SettingsSearch.NoMatches') }}
+    <div v-if="!results.length" class="search-start">
+      <RecentSearches
+        v-if="showHistory"
+        v-model:selected="selected"
+        :items="recentQueries"
+        :list-id="listId"
+        @choose="setQuery"
+        @clear="clearRecentQueries"
+      />
+      <div class="search-status" role="status" aria-live="polite" aria-atomic="true">
+        <div v-if="loading" class="loading">{{ t('SettingsSearch.Loading') }}</div>
+        <div v-else-if="failed" class="empty">
+          {{ t('SettingsSearch.Failed') }}
+          <button type="button" class="text-action" @click="emit('retry')">{{ t('Retry') }}</button>
+        </div>
+        <ul v-else-if="!query.trim()" class="search-help">
+          <li>
+            <svg-icon icon-class="nav-grid" aria-hidden="true" />
+            <span>{{ t('SettingsSearch.ScopeHint') }}</span>
+          </li>
+          <li>
+            <svg-icon icon-class="list-filter" aria-hidden="true" />
+            <span>{{ t('SettingsSearch.KeywordsHint') }}</span>
+          </li>
+          <li>
+            <svg-icon icon-class="nav-map-pin" aria-hidden="true" />
+            <span>{{ t('SettingsSearch.LocateHint') }}</span>
+          </li>
+        </ul>
+        <div v-else class="empty">
+          {{ t('SettingsSearch.NoMatches') }}
+        </div>
       </div>
     </div>
     <div
@@ -152,6 +119,7 @@ import { useI18n } from 'vue-i18n'
 import { useStore } from 'vuex'
 import { escapeRegExp, groupBy } from 'lodash-es'
 import Icon from '@/components/Widgets/Icon/index.vue'
+import RecentSearches from '@/layout/components/NavHeader/RecentSearches.vue'
 import { clearHistory, getHistory } from './history.js'
 import { searchTerms } from './match.js'
 
@@ -167,7 +135,6 @@ const query = defineModel('query', { type: String, required: true })
 defineExpose({ focus: () => input.value?.focus() })
 
 const store = useStore()
-const isMac = /mac/i.test(navigator.platform)
 const { t, locale } = useI18n()
 const input = ref()
 const placeholder = ref(t('SettingsSearch.Placeholder'))
@@ -237,7 +204,10 @@ watch([input, locale], ([field], _, onCleanup) => {
 watch(
   () => props.visible,
   (visible) => {
-    if (visible) recentQueries.value = getHistory(userId.value)
+    if (visible) {
+      selected.value = -1
+      recentQueries.value = getHistory(userId.value)
+    }
   },
   { immediate: true }
 )
@@ -246,7 +216,7 @@ watch(
   (items) => {
     selected.value = props.restoreId
       ? items.findIndex(({ entry }) => entry.id === props.restoreId)
-      : initialSelection()
+      : -1
     nextTick(scrollToSelection)
   },
   { immediate: true }
@@ -263,13 +233,8 @@ function clearRecentQueries() {
   input.value?.focus()
 }
 
-function initialSelection() {
-  // Keep history ready for recall. New results start before the first row.
-  return query.value.trim() ? -1 : 0
-}
-
 watch(query, () => {
-  selected.value = initialSelection()
+  selected.value = -1
   if (list.value) list.value.scrollTop = 0
 })
 
@@ -285,14 +250,16 @@ function onKeydown(event) {
   if (!optionCount.value) return
   if (event.key === 'Enter') {
     if (event.repeat) return
-    const index = Math.max(0, selected.value)
-    if (showHistory.value) setQuery(recentQueries.value[index])
-    else emit('choose', results.value[index].entry, true)
+    if (showHistory.value) {
+      if (selected.value >= 0) setQuery(recentQueries.value[selected.value])
+    } else {
+      emit('choose', results.value[Math.max(0, selected.value)].entry, true)
+    }
     return
   }
   const next = selected.value + (event.key === 'ArrowDown' ? 1 : -1)
   selected.value = Math.max(0, Math.min(next, optionCount.value - 1))
-  scrollToSelection()
+  nextTick(scrollToSelection)
 }
 </script>
 
@@ -305,13 +272,8 @@ function onKeydown(event) {
 }
 
 .search-modal .search-modal-content {
-  --search-inset: clamp(16px, 4vw, 24px);
-
-  // Leave room for the shared overlay padding and both dialog borders.
-  max-height: min(600px, calc(100dvh - clamp(24px, 12vh, 96px) - 26px - var(--scope-height, 0px)));
-
-  @media (max-width: 600px) {
-    max-height: calc(100dvh - 34px - var(--scope-height, 0px));
+  @media (min-width: 601px) {
+    max-height: 600px;
   }
 
   .text-action {
@@ -332,10 +294,6 @@ function onKeydown(event) {
 
   .text-action:hover {
     text-decoration: underline;
-  }
-
-  .search-status:has(.search-help) {
-    overflow-y: auto;
   }
 
   .search-help {
@@ -362,26 +320,6 @@ function onKeydown(event) {
       color: var(--color-primary);
       font-size: 16px;
     }
-
-    .search-shortcut {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      // Match the full line box so the keycaps share the text and icon center.
-      height: 1lh;
-      vertical-align: top;
-      font-size: 12px;
-
-      kbd {
-        min-width: 18px;
-        padding-inline: 4px;
-        border: 1px solid var(--el-border-color-lighter);
-        border-radius: 4px;
-        background: var(--el-fill-color-light);
-        font: 500 11px/16px var(--el-font-family);
-        text-align: center;
-      }
-    }
   }
 
   .loading,
@@ -390,32 +328,7 @@ function onKeydown(event) {
     line-height: 20px;
   }
 
-  .settings-history {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    padding-block: 8px;
-
-    .clear-history-btn {
-      background: transparent;
-      border: 0;
-      font-weight: 400;
-    }
-
-    .svg-icon {
-      flex: none;
-      width: 17px;
-      font-size: 15px;
-      color: var(--color-primary);
-    }
-  }
-
-  .search-results {
-    overscroll-behavior: contain;
-  }
-
-  .settings-results,
-  .settings-history {
+  .settings-results {
     .section-title {
       padding-inline: var(--search-inset);
     }
@@ -423,28 +336,9 @@ function onKeydown(event) {
     .item {
       padding-inline: calc(var(--search-inset) - 10px);
 
-      &[aria-selected='true'] {
-        background: var(--el-color-primary-light-9);
-      }
-
       &:first-child {
         scroll-margin-top: 32px;
       }
-
-      .go {
-        visibility: hidden;
-      }
-
-      &[aria-selected='true'] .go {
-        visibility: visible;
-      }
-    }
-  }
-
-  .settings-results {
-    // A stationary pointer should not highlight a second row during keyboard navigation.
-    .item[aria-selected='false']:hover {
-      background: transparent;
     }
 
     .result-content {

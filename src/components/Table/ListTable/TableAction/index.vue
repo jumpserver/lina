@@ -555,6 +555,9 @@ export default {
       const gapWidth = (element, children) =>
         (parseFloat(getComputedStyle(element).columnGap) || 0) * Math.max(0, children.length - 1)
       const toolbarChildren = visibleChildren(toolbar)
+      this.iHasLeftActions = toolbarChildren.some(
+        (child) => child.classList.contains('left-side') && child.offsetWidth > 0
+      )
       const searchChildren = visibleChildren(search)
       const reservedWidth =
         toolbarChildren
@@ -941,7 +944,7 @@ export default {
 
     :deep(.action-item.el-dropdown > .el-button),
     :deep(.action-item.el-button) {
-      min-height: 30px;
+      min-height: var(--table-tool-size);
     }
   }
 
@@ -960,6 +963,18 @@ export default {
 
     .search-filter {
       flex: 0 0 auto;
+    }
+
+    // 全局日期范围固定为 32px，列表内跟随工具栏高度。
+    :deep(.datepicker.el-date-editor) {
+      height: var(--table-tool-size) !important;
+      min-height: var(--table-tool-size) !important;
+      max-height: var(--table-tool-size) !important;
+
+      :is(.el-range-input, .el-range-separator, .el-range__icon, .el-range__close-icon) {
+        height: calc(var(--table-tool-size) - 2px);
+        line-height: calc(var(--table-tool-size) - 2px);
+      }
     }
 
     .search-primary {
@@ -1010,10 +1025,26 @@ export default {
   }
 
   .search.left {
-    justify-content: flex-start;
-    margin-right: auto;
+    order: 0;
+    flex-grow: 1;
     margin-left: 0;
     padding: 0 !important;
+
+    // 搜索和日期排在弹性占位之前，筛选图标紧邻右侧工具按钮。
+    &::before {
+      content: '';
+      flex-grow: 1;
+    }
+
+    .search-primary {
+      order: -2;
+      margin-left: 0;
+    }
+
+    :deep(.datepicker) {
+      order: -1;
+      margin-left: 0;
+    }
   }
 
   .search.right {

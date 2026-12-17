@@ -2116,7 +2116,6 @@
   "Support": "Support",
   "SupportedProtocol": "Protocols",
   "SupportedProtocolHelpText": "Set supported protocols for the asset, you can modify the custom configurations, such as sftp directory, rdp ad domain, etc., by clicking on the set button",
-  "SupportedTypes": "Supported types",
   "Sync": "Sync",
   "SyncAction": "Synchronized action",
   "SyncDelete": "Sync delete",
@@ -5473,7 +5472,18 @@
     "ScopeHint": "Search across menus, tabs and settings",
     "KeywordsHint": "Separate keywords with spaces to narrow your search",
     "LocateHint": "Select a result to jump to the highlighted setting",
-    "ShortcutHint": "Press {shortcut} to open settings search",
     "SmsProviderRequired": "Only available when {provider} is selected as the SMS provider"
+  },
+  "GlobalSearchScope": "Global",
+  "RecentSearches": "Recent searches",
+  "GlobalSearch": {
+    "AccountHint": "Account name or username",
+    "AssetHint": "Asset name or address",
+    "UserHint": "Full name or username",
+    "UserGroupHint": "Group name or description",
+    "AssetPermissionHint": "Authorization rule name or description",
+    "SettingsHint": "Setting name, variable name or description",
+    "SwitchScopeHint": "Press {key} to switch search scope",
+    "SearchableResources": "Searchable resources"
   }
 }

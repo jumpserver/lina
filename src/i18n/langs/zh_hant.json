@@ -1976,7 +1976,6 @@
   "Support": "支援",
   "SupportedProtocol": "支援的協議",
   "SupportedProtocolHelpText": "設定資產支援的協議，點擊設定按鈕可以為協議修改自訂配置，如 SFTP 目錄，RDP AD 域等",
-  "SupportedTypes": "支援的類型",
   "Sync": "同步",
   "SyncAction": "同步動作",
   "SyncDelete": "同步刪除",
@@ -5478,7 +5477,18 @@
     "ScopeHint": "跨選單、頁籤和設定項目搜尋",
     "KeywordsHint": "用空格分隔多個關鍵字，縮小搜尋範圍",
     "LocateHint": "選取結果後，自動跳轉並醒目顯示對應位置",
-    "ShortcutHint": "按 {shortcut} 快速開啟設定搜尋",
     "SmsProviderRequired": "僅當簡訊服務商為 {provider} 時才能設定"
+  },
+  "GlobalSearchScope": "全域搜尋",
+  "RecentSearches": "最近搜尋",
+  "GlobalSearch": {
+    "AccountHint": "帳號名稱或使用者名稱",
+    "AssetHint": "資產名稱或位址",
+    "UserHint": "姓名或使用者名稱",
+    "UserGroupHint": "群組名稱或備註",
+    "AssetPermissionHint": "授權規則名稱或備註",
+    "SettingsHint": "設定名稱、變數名稱或說明",
+    "SwitchScopeHint": "按 {key} 鍵切換搜尋範圍",
+    "SearchableResources": "搜尋資源"
   }
 }

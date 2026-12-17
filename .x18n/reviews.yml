@@ -1682,6 +1682,8 @@ sources:
     fr: c7cb1aeddeb08
     pt_br: c7cb1aeddeb08
     vi: c7cb1aeddeb08
+  AssetPermission:
+    vi: c801d6fc1dd5f
   AssetSelectSelectedCount:
     pt_br: e885d99d81be3
     vi: e885d99d81be3
@@ -5964,6 +5966,96 @@ sources:
   GlobalExpireNoticePolicy:
     pt_br: 94ece41d4b4d2
     vi: 94ece41d4b4d2
+  GlobalSearch.AccountHint:
+    es: 64f31cf662472
+    fr: 64f31cf662472
+    ja: 64f31cf662472
+    ko: 64f31cf662472
+    pt_br: 64f31cf662472
+    ru: 64f31cf662472
+    vi: 64f31cf662472
+    zh: 64f31cf662472
+    zh_hant: 64f31cf662472
+  GlobalSearch.AssetHint:
+    es: 191fcca0e3081f
+    fr: 191fcca0e3081f
+    ja: 191fcca0e3081f
+    ko: 191fcca0e3081f
+    pt_br: 191fcca0e3081f
+    ru: 191fcca0e3081f
+    vi: 191fcca0e3081f
+    zh: 191fcca0e3081f
+    zh_hant: 191fcca0e3081f
+  GlobalSearch.AssetPermissionHint:
+    es: bc321e0c66bd3
+    fr: bc321e0c66bd3
+    ja: bc321e0c66bd3
+    ko: bc321e0c66bd3
+    pt_br: bc321e0c66bd3
+    ru: bc321e0c66bd3
+    vi: bc321e0c66bd3
+    zh: bc321e0c66bd3
+    zh_hant: bc321e0c66bd3
+  GlobalSearch.SearchableResources:
+    es: 1bc65a893bc098
+    fr: 1bc65a893bc098
+    ja: 1bc65a893bc098
+    ko: 1bc65a893bc098
+    pt_br: 1bc65a893bc098
+    ru: 1bc65a893bc098
+    vi: 1bc65a893bc098
+    zh: 1bc65a893bc098
+    zh_hant: 1bc65a893bc098
+  GlobalSearch.SettingsHint:
+    es: eaec95816f8a9
+    fr: eaec95816f8a9
+    ja: eaec95816f8a9
+    ko: eaec95816f8a9
+    pt_br: eaec95816f8a9
+    ru: eaec95816f8a9
+    vi: eaec95816f8a9
+    zh: eaec95816f8a9
+    zh_hant: eaec95816f8a9
+  GlobalSearch.SwitchScopeHint:
+    es: aaab8342cf0df
+    fr: aaab8342cf0df
+    ja: aaab8342cf0df
+    ko: aaab8342cf0df
+    pt_br: aaab8342cf0df
+    ru: aaab8342cf0df
+    vi: aaab8342cf0df
+    zh: aaab8342cf0df
+    zh_hant: aaab8342cf0df
+  GlobalSearch.UserGroupHint:
+    es: 107e7de13f1d5
+    fr: 107e7de13f1d5
+    ja: 107e7de13f1d5
+    ko: 107e7de13f1d5
+    pt_br: 107e7de13f1d5
+    ru: 107e7de13f1d5
+    vi: 107e7de13f1d5
+    zh: 107e7de13f1d5
+    zh_hant: 107e7de13f1d5
+  GlobalSearch.UserHint:
+    es: 67aedb5a3d699
+    fr: 67aedb5a3d699
+    ja: 67aedb5a3d699
+    ko: 67aedb5a3d699
+    pt_br: 67aedb5a3d699
+    ru: 67aedb5a3d699
+    vi: 67aedb5a3d699
+    zh: 67aedb5a3d699
+    zh_hant: 67aedb5a3d699
+  GlobalSearchScope:
+    es: 1a3e14f5e1590b
+    fr: 1a3e14f5e1590b
+    ja: 1a3e14f5e1590b
+    ko: 1a3e14f5e1590b
+    pt_br: 1a3e14f5e1590b
+    ru: 1a3e14f5e1590b
+    vi: 1a3e14f5e1590b
+    zh: 1a3e14f5e1590b
+    zh_hant: 1a3e14f5e1590b
   GoChangeSecret:
     fr: c39d36637bcb6
     pt_br: c39d36637bcb6
@@ -9114,6 +9206,16 @@ sources:
     fr: 199e83053cc92c
     pt_br: 199e83053cc92c
     vi: 199e83053cc92c
+  RecentSearches:
+    es: 145bd1991a55b1
+    fr: 145bd1991a55b1
+    ja: 145bd1991a55b1
+    ko: 145bd1991a55b1
+    pt_br: 145bd1991a55b1
+    ru: 145bd1991a55b1
+    vi: 145bd1991a55b1
+    zh: 145bd1991a55b1
+    zh_hant: 145bd1991a55b1
   RedisClusterAssetProtocolHelp:
     fr: 7099007802a9d
     pt_br: 7099007802a9d
@@ -11699,16 +11801,6 @@ sources:
     vi: 1cbe6d21f0903d
     zh: 1cbe6d21f0903d
     zh_hant: 1cbe6d21f0903d
-  SettingsSearch.ShortcutHint:
-    es: 1e868f24310c1c
-    fr: 1e868f24310c1c
-    ja: 1e868f24310c1c
-    ko: 1e868f24310c1c
-    pt_br: 1e868f24310c1c
-    ru: 1e868f24310c1c
-    vi: 1e868f24310c1c
-    zh: 1e868f24310c1c
-    zh_hant: 1e868f24310c1c
   SettingsSearch.SmsProviderRequired:
     es: 1cec5fd2a0694c
     fr: 1cec5fd2a0694c

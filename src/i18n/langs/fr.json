@@ -2073,7 +2073,6 @@
   "Support": "Support",
   "SupportedProtocol": "Protocoles",
   "SupportedProtocolHelpText": "Définir les protocoles pris en charge pour l'actif, vous pouvez modifier les configurations personnalisées, telles que le répertoire SFTP, le domaine AD RDP, etc., en cliquant sur le bouton de configuration",
-  "SupportedTypes": "Types pris en charge",
   "Sync": "Synchroniser",
   "SyncAction": "Action synchronisée",
   "SyncDelete": "Synchroniser la suppression",
@@ -5567,7 +5566,18 @@
     "ScopeHint": "Recherchez dans les menus, les onglets et les paramètres",
     "KeywordsHint": "Séparez les mots-clés par des espaces pour affiner la recherche",
     "LocateHint": "Sélectionnez un résultat pour accéder au paramètre en surbrillance",
-    "ShortcutHint": "Appuyez sur {shortcut} pour ouvrir la recherche de paramètres",
     "SmsProviderRequired": "Disponible uniquement si {provider} est sélectionné comme fournisseur de SMS"
+  },
+  "GlobalSearchScope": "Globale",
+  "RecentSearches": "Recherches récentes",
+  "GlobalSearch": {
+    "AccountHint": "Nom du compte ou identifiant",
+    "AssetHint": "Nom ou adresse de l’actif",
+    "UserHint": "Nom complet ou identifiant",
+    "UserGroupHint": "Nom du groupe ou description",
+    "AssetPermissionHint": "Nom de la règle d’autorisation ou description",
+    "SettingsHint": "Nom du paramètre, nom de variable ou description",
+    "SwitchScopeHint": "Appuyez sur {key} pour changer le périmètre de recherche",
+    "SearchableResources": "Ressources à rechercher"
   }
 }

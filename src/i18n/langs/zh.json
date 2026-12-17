@@ -2096,7 +2096,6 @@
   "Support": "支持",
   "SupportedProtocol": "支持的协议",
   "SupportedProtocolHelpText": "设置资产支持的协议，点击设置按钮可以为协议修改自定义配置，如 SFTP 目录，RDP AD 域等",
-  "SupportedTypes": "支持的类型",
   "Sync": "同步",
   "SyncAction": "同步动作",
   "SyncDelete": "同步删除",
@@ -5473,7 +5472,18 @@
     "ScopeHint": "跨菜单、标签页和设置项搜索",
     "KeywordsHint": "用空格分隔多个关键词，缩小搜索范围",
     "LocateHint": "选择结果后，自动跳转并高亮对应位置",
-    "ShortcutHint": "按 {shortcut} 快速打开设置搜索",
     "SmsProviderRequired": "仅在短信服务商为 {provider} 时可配置"
+  },
+  "GlobalSearchScope": "全局搜索",
+  "RecentSearches": "最近搜索",
+  "GlobalSearch": {
+    "AccountHint": "账号名称或用户名",
+    "AssetHint": "资产名称或地址",
+    "UserHint": "姓名或用户名",
+    "UserGroupHint": "组名或备注",
+    "AssetPermissionHint": "授权规则名称或备注",
+    "SettingsHint": "设置名称、变量名或描述",
+    "SwitchScopeHint": "按 {key} 键切换搜索范围",
+    "SearchableResources": "搜索资源"
   }
 }

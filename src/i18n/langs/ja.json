@@ -1971,7 +1971,6 @@
   "Support": "サポート",
   "SupportedProtocol": "サポートされているプロトコル",
   "SupportedProtocolHelpText": "資産がサポートするプロトコルを設定します。設定ボタンをクリックして、プロトコルのカスタム設定を変更することができます。例えば、SFTPディレクトリやRDP ADドメインなど",
-  "SupportedTypes": "サポートされているタイプ",
   "Sync": "同期する",
   "SyncAction": "同期アクション",
   "SyncDelete": "同期削除",
@@ -5480,7 +5479,18 @@
     "ScopeHint": "メニュー、タブ、設定項目を横断して検索できます",
     "KeywordsHint": "キーワードをスペースで区切って検索範囲を絞り込めます",
     "LocateHint": "結果を選択すると、該当箇所に移動してハイライト表示します",
-    "ShortcutHint": "{shortcut} を押して設定検索を開く",
     "SmsProviderRequired": "SMS プロバイダーに {provider} を選択した場合のみ設定できます"
+  },
+  "GlobalSearchScope": "グローバル",
+  "RecentSearches": "最近の検索",
+  "GlobalSearch": {
+    "AccountHint": "アカウント名またはユーザー名",
+    "AssetHint": "資産名またはアドレス",
+    "UserHint": "氏名またはユーザー名",
+    "UserGroupHint": "グループ名または備考",
+    "AssetPermissionHint": "権限ルール名または備考",
+    "SettingsHint": "設定名、変数名、説明",
+    "SwitchScopeHint": "{key} キーで検索範囲を切り替えます",
+    "SearchableResources": "検索対象のリソース"
   }
 }
