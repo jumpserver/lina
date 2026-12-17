@@ -57,14 +57,13 @@ export default {
 <style scoped>
 .settings-form-panel {
   --settings-form-panel-width: var(--settings-form-panel-max-width);
-  --settings-panel-padding: 20px;
-  --settings-panel-padding-top: var(--settings-panel-padding);
+  --settings-panel-padding-block: 30px;
+  --settings-panel-padding-top: var(--settings-panel-padding-block);
   box-sizing: border-box;
   /* Follow the available tab or grid width as the sidebar folds. */
   width: 100%;
   min-width: 0;
-  padding: var(--settings-panel-padding-top) var(--settings-panel-padding)
-    var(--settings-panel-padding);
+  padding: var(--settings-panel-padding-top) 20px var(--settings-panel-padding-block);
   border-radius: var(--page-alert-border-radius, 4px);
   background: var(--panel-background-color, var(--el-bg-color, #fff));
 }
@@ -80,7 +79,8 @@ export default {
 }
 
 .settings-form-panel--plain {
-  --settings-panel-padding: 0px;
+  --settings-panel-padding-block: 0px;
+  padding-inline: 0;
   border-radius: 0;
   background: transparent;
 }
@@ -166,13 +166,17 @@ export default {
   font-size: 18px;
 }
 
-/* A leading form section supplies its own top inset inside the white panel. */
-.settings-form-panel:not(.settings-form-panel--bordered, .settings-form-panel--inset-content):has(
+/* A leading form section already supplies 20px of the top inset. */
+.settings-form-panel:not(
+    .settings-form-panel--plain,
+    .settings-form-panel--bordered,
+    .settings-form-panel--inset-content
+  ):has(
     .settings-form-card--sectioned
       > .settings-card__body:first-child
       > .settings-form-section:first-child
   ) {
-  --settings-panel-padding-top: 0px;
+  --settings-panel-padding-top: 10px;
 }
 
 /* Clip extended section rules at the panel padding, independently of the
@@ -198,8 +202,8 @@ export default {
 
 @media (max-width: 600px) {
   .settings-form-panel:not(.settings-form-panel--plain) {
-    --settings-panel-padding: 12px;
-    --settings-panel-padding-top: 12px;
+    --settings-panel-padding-block: 22px;
+    padding-inline: 12px;
   }
 
   .settings-form-panel--inset-content .settings-form-panel__content {
