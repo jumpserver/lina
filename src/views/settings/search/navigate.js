@@ -3,7 +3,6 @@ import { isNavigationFailure, NavigationFailureType } from 'vue-router'
 import { clearSettingHighlight, highlightSetting } from '@/components/Settings/highlight'
 import i18n from '@/i18n/i18n'
 import { message } from '@/utils/vue/message'
-import { loadSettingsIndex } from './index'
 
 let currentRequest = 0
 let cancelLocation
@@ -209,6 +208,7 @@ export async function navigateToSetting(router, entry, keyboard, onReady) {
   cancelSettingsNavigation()
   const request = currentRequest
   const from = router.currentRoute.value
+  const { loadSettingsIndex } = await import('./index')
   const index = await loadSettingsIndex().catch((error) => {
     // Losing the whole settings view is the same as losing one destination.
     if (error?.response?.status === 403) return []

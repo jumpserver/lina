@@ -9,11 +9,7 @@
       <NavHeader />
     </div>
     <div :class="{ hasTagsView: needTagsView }" class="main-container">
-      <NavLeft class="sidebar-container disabled-when-print">
-        <template #before-menu="props">
-          <slot name="before-menu" v-bind="props" />
-        </template>
-      </NavLeft>
+      <NavLeft class="sidebar-container disabled-when-print" />
       <app-main />
     </div>
   </div>
