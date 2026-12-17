@@ -206,6 +206,7 @@ import {
   watch
 } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
 import { useStore } from 'vuex'
 import { escapeRegExp, groupBy } from 'lodash-es'
 import inputModality from '@/components/Settings/inputModality'
@@ -221,6 +222,7 @@ defineOptions({ mixins: [inputModality] })
 defineProps({ collapsed: Boolean })
 
 const store = useStore()
+const router = useRouter()
 const isMac = /mac/i.test(navigator.platform)
 const { t, locale } = useI18n()
 const isChinese = computed(() => locale.value.startsWith('zh'))
@@ -443,7 +445,7 @@ async function afterClose() {
   const previous = { id: selection.entry.id, query: selection.query }
   try {
     const owner = userId.value
-    const result = await navigateToSetting(selection.entry, selection.keyboard, () => {
+    const result = await navigateToSetting(router, selection.entry, selection.keyboard, () => {
       if (owner === userId.value) rememberQuery(owner, selection.query)
     })
     if (current === request && result === 'blocked') resume = previous
@@ -459,6 +461,13 @@ async function afterClose() {
 </script>
 
 <style lang="scss" scoped>
+// Widen the focus ring without moving the text or surrounding controls.
+:global(.app-main .settings-search-focus:focus) {
+  padding-inline: 8px;
+  margin-inline: -8px;
+  border-radius: var(--list-corner-radius, 4px);
+}
+
 .settings-search-trigger {
   flex: none;
   display: flex;
@@ -682,8 +691,12 @@ async function afterClose() {
       align-items: center;
       gap: 2px 8px;
       font-size: 14px;
-      font-weight: 500;
+      font-weight: 400;
       color: var(--el-text-color-primary);
+
+      :deep(mark) {
+        font-weight: inherit;
+      }
     }
 
     .result-path,

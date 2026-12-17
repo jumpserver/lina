@@ -2,7 +2,6 @@ import { nextTick } from 'vue'
 import { isNavigationFailure, NavigationFailureType } from 'vue-router'
 import { clearSettingHighlight, highlightSetting } from '@/components/Settings/highlight'
 import i18n from '@/i18n/i18n'
-import { getRouter } from '@/router/registry'
 import { message } from '@/utils/vue/message'
 import { loadSettingsIndex } from './index'
 
@@ -109,6 +108,7 @@ function showTarget(root, entry, keyboard) {
       ?.dispatchEvent(new CustomEvent('select-setting-section', { detail: target }))
   }
   if (!target) return
+  let inlineOutset = 4
   if (keyboard) {
     // Preserve the existing tab order of management buttons and tab headers.
     if (target.tabIndex < 0 && !target.hasAttribute('tabindex')) {
@@ -116,8 +116,16 @@ function showTarget(root, entry, keyboard) {
       target.addEventListener('blur', () => target.removeAttribute('tabindex'), { once: true })
     }
     target.focus({ preventScroll: true })
+    // The native focus ring follows the label box, not the highlight shadow.
+    if (!atTop && target.matches('span, h3, h4, .settings-catalog-card__title')) {
+      target.classList.add('settings-search-focus')
+      target.addEventListener('blur', () => target.classList.remove('settings-search-focus'), {
+        once: true
+      })
+      inlineOutset = 0
+    }
   }
-  highlightSetting(target, { hold: 1200, inlineOutset: 4 })
+  highlightSetting(target, { hold: 1200, inlineOutset })
 }
 
 function contentReady(root, entry) {
@@ -197,10 +205,9 @@ export function cancelSettingsNavigation() {
   clearSettingHighlight()
 }
 
-export async function navigateToSetting(entry, keyboard, onReady) {
+export async function navigateToSetting(router, entry, keyboard, onReady) {
   cancelSettingsNavigation()
   const request = currentRequest
-  const router = getRouter()
   const from = router.currentRoute.value
   const index = await loadSettingsIndex().catch((error) => {
     // Losing the whole settings view is the same as losing one destination.
