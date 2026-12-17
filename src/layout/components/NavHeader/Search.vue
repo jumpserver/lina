@@ -1,39 +1,25 @@
 <template>
   <span ref="root" class="global-search">
     <!-- 搜索触发按钮 -->
-    <div
+    <button
       ref="trigger"
+      type="button"
       class="search-trigger"
       :class="{ 'focus-restored': focusRestored }"
-      role="button"
-      tabindex="0"
       aria-haspopup="dialog"
       :aria-label="triggerLabel"
       :aria-keyshortcuts="shortcuts"
       :aria-expanded="isOpen"
       @blur="focusRestored = false"
       @click="openPanel()"
-      @keydown.enter.prevent="openPanel()"
-      @keydown.space.prevent="openPanel()"
     >
-      <el-input
-        :placeholder="triggerLabel"
-        tabindex="-1"
-        aria-hidden="true"
-        class="search-input jms-input-spacing"
-        readonly
-      >
-        <template #prefix>
-          <svg-icon icon-class="search" />
-        </template>
-        <template #suffix>
-          <span class="search-shortcut">
-            <kbd>{{ isMac ? '⌘' : 'Ctrl' }}</kbd>
-            <kbd>K</kbd>
-          </span>
-        </template>
-      </el-input>
-    </div>
+      <svg-icon icon-class="search" aria-hidden="true" />
+      <span class="search-trigger-label">{{ triggerLabel }}</span>
+      <span class="search-shortcut" aria-hidden="true">
+        <kbd>{{ isMac ? '⌘' : 'Ctrl' }}</kbd>
+        <kbd>K</kbd>
+      </span>
+    </button>
 
     <!-- 搜索模态框 -->
     <el-dialog
@@ -164,28 +150,25 @@
               </el-link>
             </div>
             <ul class="list">
-              <li
-                v-for="item in group.items"
-                :key="item.id"
-                class="item"
-                role="button"
-                tabindex="0"
-                @keydown.enter.prevent="selectResult(group.kind, item, true)"
-                @keydown.space.prevent="selectResult(group.kind, item, true)"
-                @click="selectResult(group.kind, item, false)"
-              >
-                <el-icon v-if="group.kind === 'route'" class="icon"
-                  ><LocationInformation
-                /></el-icon>
-                <Icon v-else :icon="item.icon" class="icon" />
-                <span v-if="group.kind === 'settings'" class="setting-text">
-                  <span class="label">{{ item.title }}</span>
-                  <span v-if="item.path" class="setting-path">{{ item.path }}</span>
-                </span>
-                <template v-else>
-                  <span class="label">{{ item.title }}</span>
-                  <span class="sub">{{ item.path }}</span>
-                </template>
+              <li v-for="item in group.items" :key="item.id">
+                <button
+                  type="button"
+                  class="item"
+                  @click="selectResult(group.kind, item, $event.detail === 0)"
+                >
+                  <el-icon v-if="group.kind === 'route'" class="icon"
+                    ><LocationInformation
+                  /></el-icon>
+                  <Icon v-else :icon="item.icon" class="icon" />
+                  <span v-if="group.kind === 'settings'" class="setting-text">
+                    <span class="label">{{ item.title }}</span>
+                    <span v-if="item.path" class="setting-path">{{ item.path }}</span>
+                  </span>
+                  <template v-else>
+                    <span class="label">{{ item.title }}</span>
+                    <span class="sub">{{ item.path }}</span>
+                  </template>
+                </button>
               </li>
             </ul>
           </div>
@@ -252,7 +235,7 @@ export default {
   data() {
     return {
       debouncedQuery: _.debounce(() => {
-        if (!this.settingsScope && this.canSearchAll) this.searchQuery(this.search.trim())
+        if (!this.settingsScope && this.canSearchAll) void this.searchQuery(this.search.trim())
       }, 300),
       searchRequest: 0,
       focusRestored: false,
@@ -342,7 +325,7 @@ export default {
       if (scope === this.scope || !this.canSearchAll || !this.canSearchSettings) return
       this.scope = scope
       this.resetRemoteResults()
-      if (!this.settingsScope) this.searchQuery(this.search.trim())
+      if (!this.settingsScope) void this.searchQuery(this.search.trim())
       this.$nextTick(this.focusPanelInput)
     },
     focusPanelInput() {
@@ -358,7 +341,7 @@ export default {
       // Return keyboard focus without drawing a ring until the next Tab visit.
       this.focusRestored = true
       this.$refs.trigger?.focus({ preventScroll: true })
-      this.settings.afterClose()
+      void this.settings.afterClose()
     },
     resetRemoteResults() {
       this.debouncedQuery.cancel()
@@ -494,10 +477,20 @@ export default {
   .search-trigger {
     display: flex;
     align-items: center;
+    gap: 8px;
     width: 100%;
     height: 28px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--nav-control-radius);
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    font: inherit;
+    font-size: 12px;
     line-height: 1;
+    text-align: start;
     cursor: pointer;
+    transition: background-color 0.2s ease;
 
     &.focus-restored:focus {
       outline: 0;
@@ -506,71 +499,26 @@ export default {
     &:focus-visible {
       outline: 2px solid #fff;
       outline-offset: 2px;
-      border-radius: var(--nav-control-radius);
-    }
-
-    .search-input {
-      --jms-input-padding-block: 0;
-      --jms-input-padding-inline: 12px;
-
-      width: 100%;
-      height: 28px;
-      pointer-events: none;
-
-      :deep(.el-input__wrapper) {
-        min-height: 28px;
-        height: 28px;
-        background-color: rgba(255, 255, 255, 0.08);
-        border-radius: var(--nav-control-radius);
-        border: none;
-        box-shadow: inset 0 0 0 1px transparent;
-        cursor: pointer;
-        transition: background-color 0.2s ease;
-      }
-
-      :deep(.el-input__inner) {
-        height: 100%;
-        line-height: 1;
-        background: transparent;
-        border: unset;
-        cursor: pointer;
-        text-overflow: ellipsis;
-
-        &::placeholder {
-          color: #fff;
-          opacity: 0.7;
-        }
-      }
-
-      :deep(.el-input__prefix),
-      :deep(.el-input__suffix),
-      :deep(.el-input__suffix-inner) {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        height: 100%;
-      }
-
-      :deep(.el-input__prefix-inner) {
-        display: flex;
-        align-items: center;
-      }
-
-      :deep(.el-input__prefix-inner > :last-child) {
-        margin-right: 8px;
-      }
-
-      :deep(.svg-icon) {
-        color: #fff;
-        font-size: 15px;
-        line-height: 1;
-      }
     }
 
     &:hover {
-      .search-input :deep(.el-input__wrapper) {
-        background-color: rgba(255, 255, 255, 0.14);
-      }
+      background-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .svg-icon {
+      flex: none;
+      color: #fff;
+      font-size: 15px;
+      line-height: 1;
+    }
+
+    .search-trigger-label {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      opacity: 0.7;
     }
 
     .search-shortcut {
@@ -607,21 +555,13 @@ export default {
     min-width: 36px;
     margin-right: 0;
 
-    .search-trigger .search-input {
-      --jms-input-padding-inline: 10px;
+    .search-trigger {
+      justify-content: center;
+      padding: 0 10px;
 
-      :deep(.el-input__inner),
-      :deep(.el-input__suffix) {
+      .search-trigger-label,
+      .search-shortcut {
         display: none;
-      }
-
-      :deep(.el-input__prefix) {
-        position: static;
-        width: 100%;
-      }
-
-      :deep(.el-input__prefix-inner > :last-child) {
-        margin-right: 0;
       }
     }
   }
@@ -837,8 +777,23 @@ export default {
       cursor: pointer;
       transition: background-color 0.15s ease;
 
+      &:where(button) {
+        box-sizing: border-box;
+        width: calc(100% - 20px);
+        border: 0;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        text-align: start;
+      }
+
       &:hover {
         background: var(--el-color-primary-light-9);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--color-primary);
+        outline-offset: -2px;
       }
 
       .icon {

@@ -62,7 +62,7 @@ export function useSettingsSearch(props) {
   }
 
   watch(needed, (enabled) => {
-    if (enabled && !entries.value && !loading.value && !failed.value) load()
+    if (enabled && !entries.value && !loading.value && !failed.value) void load()
   })
   watch(isOpen, (open) => {
     if (!open) {
@@ -88,7 +88,7 @@ export function useSettingsSearch(props) {
     ],
     () => {
       reset()
-      if (needed.value) load()
+      if (needed.value) void load()
     }
   )
   watch(userId, () => {
