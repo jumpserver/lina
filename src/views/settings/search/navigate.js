@@ -2,7 +2,6 @@ import { nextTick } from 'vue'
 import { isNavigationFailure, NavigationFailureType } from 'vue-router'
 import { clearSettingHighlight, highlightSetting } from '@/components/Settings/highlight'
 import i18n from '@/i18n/i18n'
-import { getRouter } from '@/router/registry'
 import { message } from '@/utils/vue/message'
 import { loadSettingsIndex } from './index'
 
@@ -206,10 +205,9 @@ export function cancelSettingsNavigation() {
   clearSettingHighlight()
 }
 
-export async function navigateToSetting(entry, keyboard, onReady) {
+export async function navigateToSetting(router, entry, keyboard, onReady) {
   cancelSettingsNavigation()
   const request = currentRequest
-  const router = getRouter()
   const from = router.currentRoute.value
   const index = await loadSettingsIndex().catch((error) => {
     // Losing the whole settings view is the same as losing one destination.
