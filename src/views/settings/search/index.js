@@ -229,6 +229,8 @@ function formEntries(groups, remote, add) {
       ([variable, meta]) => remote[variable] || meta?.local
     )
     if (!visible.length) continue
+    // A provider section is conditional only when all of its fields are.
+    const condition = visible[0][1]?.condition
     const help =
       key === 'PersonalSecurity.Web' || key === 'PersonalSecurity.Client'
         ? key.replace('PersonalSecurity.', 'SecurityLoginSessionLayout.') + 'Help'
@@ -236,16 +238,23 @@ function formEntries(groups, remote, add) {
     add('section', section, {
       section,
       anchorField: visible[0][0],
+      condition:
+        condition && visible.every(([, meta]) => meta?.condition === condition)
+          ? condition
+          : undefined,
       aliases: key === 'SecurityAuthLayout.MFA' ? mfaAliases() : [],
       description: te(help) ? t(help) : ''
     })
     for (const [variable, meta = {}] of visible) {
       const field = remote[variable]
-      const related = (meta.aliases || []).map((alias) => remote[alias]).filter(Boolean)
+      // Some controls represent several settings, e.g. EMAIL_USE_SSL and EMAIL_USE_TLS.
+      const variableAliases = (meta.aliases || []).filter((alias) => remote[alias])
+      const related = variableAliases.map((alias) => remote[alias])
       const title = meta.label || field?.label
       if (!title) continue
       add('field', title, {
         variable,
+        variableAliases,
         section,
         aliases: aliases(
           meta.aliases,
@@ -261,7 +270,7 @@ function formEntries(groups, remote, add) {
           field?.help_text,
           ...related.map((source) => source.help_text)
         ),
-        hint: meta.hint
+        condition: meta.condition
       })
     }
   }

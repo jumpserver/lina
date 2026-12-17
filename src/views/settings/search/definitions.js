@@ -195,7 +195,11 @@ function email() {
         'SMTPHostHelp',
         'ExchangeHostHelp'
       ),
-      EMAIL_PORT: { ...field('Port'), aliases: ['SMTP'], hint: t('SettingsSearch.SmtpOnly') },
+      EMAIL_PORT: {
+        ...field('Port'),
+        aliases: ['SMTP'],
+        condition: t('SettingsSearch.SmtpRequired')
+      },
       EMAIL_HOST_USER: field('Username'),
       EMAIL_HOST_PASSWORD: field('Password'),
       EMAIL_FROM: field('Sender')
@@ -311,10 +315,11 @@ async function sms() {
   }
   for (const id of providerIds) {
     const { title, basic, template = [], secret } = getProvider(id)
+    const condition = t('SettingsSearch.SmsProviderRequired', { provider: t(title) })
     groups[title] = Object.fromEntries(
       [...basic, ...template].map((name) => [
         name,
-        name === secret ? { helpText: t('SMSSettings.SecretHelp') } : {}
+        { condition, helpText: name === secret ? t('SMSSettings.SecretHelp') : undefined }
       ])
     )
   }

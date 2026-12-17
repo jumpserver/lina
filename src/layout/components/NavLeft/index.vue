@@ -25,7 +25,7 @@
         </span>
       </div>
     </div>
-    <SettingsSearch v-if="isRouteMeta.view === 'settings'" :collapsed="isCollapse" />
+    <slot name="before-menu" :collapsed="isCollapse" />
     <el-scrollbar class="menu-wrap">
       <el-menu
         active-text-color="var(--menu-text-active)"
@@ -72,7 +72,6 @@
 </template>
 
 <script>
-import { defineAsyncComponent } from 'vue'
 import { mapGetters } from 'vuex'
 import SidebarItem from './SidebarItem'
 import ViewSwitcher from '../NavHeader/ViewSwitcher'
@@ -80,9 +79,6 @@ import Organization from '../NavHeader/Organization'
 
 export default {
   components: {
-    SettingsSearch: defineAsyncComponent(
-      () => import('@/views/settings/search/SettingsSearch.vue')
-    ),
     SidebarItem,
     ViewSwitcher,
     Organization

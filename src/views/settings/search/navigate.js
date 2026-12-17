@@ -78,17 +78,12 @@ function findTarget(root, entry) {
         field.querySelector('.el-form-item__label > span, .subscription-rule__event-name') || field
       )
     }
-    // Hidden fields have no form item. Point to the controlling choice without
-    // reading or modifying either the saved configuration or the live draft.
-    if (entry.variable === 'EMAIL_PORT') {
-      const service = fieldElement(root, 'EMAIL_PROTOCOL')?.querySelector(
-        '.el-form-item__label > span'
-      )
-      if (visible(service)) {
-        message.info(i18n.t('SettingsSearch.SmtpRequired'))
-        return service
-      }
-    }
+  }
+  // A provider-specific target can be absent from the active form. Reuse
+  // the search hint without selecting another control or changing the draft.
+  if (entry.condition) {
+    message.info(entry.condition)
+    return null
   }
   message.warning(i18n.t('SettingsSearch.NotFound'))
   return sectionHeading(root, entry)
@@ -122,7 +117,7 @@ function showTarget(root, entry, keyboard) {
     }
     target.focus({ preventScroll: true })
   }
-  highlightSetting(target, { hold: 1200 })
+  highlightSetting(target, { hold: 1200, inlineOutset: 4 })
 }
 
 function contentReady(root, entry) {
@@ -150,21 +145,29 @@ function locateWhenReady(router, entry, keyboard, onReady) {
     if (!failure) cancel()
   })
   let frame
+  let tabTimer
   function cancel() {
     unwatch()
     observer.disconnect()
     cancelAnimationFrame(frame)
+    clearTimeout(tabTimer)
     cancelLocation = null
   }
   function check() {
     const pane = activePane()
-    const root = pane || (!entry.tab && main.querySelector('.wrapper-content'))
-    if (!root) return
-    if (entry.tab && pane.dataset.activeTab !== entry.tab) {
-      cancel()
-      unavailable()
+    // The route can change before the tab binding catches up. Give the
+    // observer a chance to see the requested tab before reporting a mismatch.
+    if (entry.tab && pane && pane.dataset.activeTab !== entry.tab) {
+      tabTimer ??= setTimeout(() => {
+        cancel()
+        unavailable()
+      }, 1500)
       return
     }
+    clearTimeout(tabTimer)
+    tabTimer = undefined
+    const root = pane || (!entry.tab && main.querySelector('.wrapper-content'))
+    if (!root) return
     if (!contentReady(root, entry)) return
     observer.disconnect()
     reveal(root, entry)

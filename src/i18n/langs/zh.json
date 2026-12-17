@@ -4811,7 +4811,8 @@
     "Title": "公告设置",
     "NoticeDetails": "确认后，公告保留在首页顶部。关闭顶部提示后，当前浏览器不再显示这条公告。修改主题、正文、查看更多 URL 或展示时间并保存后，即使用户之前已确认或关闭旧公告，在展示时间内刷新上述首页，或重新进入系统并访问这些首页时，也会看到更新后的公告弹窗。",
     "ViewFull": "查看完整信息",
-    "SubjectTitle": "{subject}（{type}）"
+    "SubjectTitle": "{subject}（{type}）",
+    "Acknowledge": "已知晓"
   },
   "TicketSettings": {
     "Title": "工单设置",
@@ -5467,11 +5468,12 @@
     "Blocked": "请先处理当前页面未保存的更改",
     "NotFound": "已打开相关页面，未找到对应设置项",
     "SmtpRequired": "选择 SMTP 后可设置端口",
-    "SmtpOnly": "仅适用于 SMTP",
     "RestoreFilter": "恢复筛选",
     "TwoStepVerification": "两步验证",
     "ScopeHint": "跨菜单、标签页和设置项搜索",
     "KeywordsHint": "用空格分隔多个关键词，缩小搜索范围",
-    "LocateHint": "选择结果后，自动跳转并高亮对应位置"
+    "LocateHint": "选择结果后，自动跳转并高亮对应位置",
+    "ShortcutHint": "按 {shortcut} 快速打开设置搜索",
+    "SmsProviderRequired": "仅在短信服务商为 {provider} 时可配置"
   }
 }

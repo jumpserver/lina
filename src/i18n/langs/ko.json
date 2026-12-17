@@ -4773,7 +4773,8 @@
     "Title": "공지사항 설정",
     "NoticeDetails": "공지 창을 확인한 뒤에도 홈 화면 상단에 배너가 남습니다. 배너를 닫으면 해당 브라우저에서는 같은 버전의 공지가 다시 표시되지 않습니다. 제목, 본문, ‘더 보기’ URL 또는 표시 기간을 변경해 저장하면 새 버전이 게시됩니다. 이전 공지를 확인하거나 닫은 사용자도 표시 기간 중 해당 홈 화면을 새로 고치거나 JumpServer에 다시 접속해 홈 화면을 열면 새 공지를 볼 수 있습니다.",
     "ViewFull": "공지 전문 보기",
-    "SubjectTitle": "{subject} ({type})"
+    "SubjectTitle": "{subject} ({type})",
+    "Acknowledge": "확인했습니다"
   },
   "TicketSettings": {
     "Title": "티켓 설정",
@@ -5470,11 +5471,12 @@
     "Blocked": "먼저 이 페이지의 변경 사항을 저장하거나 취소하세요",
     "NotFound": "관련 페이지를 열었지만 해당 설정 항목을 찾지 못했습니다",
     "SmtpRequired": "SMTP를 선택하면 포트를 설정할 수 있습니다",
-    "SmtpOnly": "SMTP에만 적용",
     "RestoreFilter": "필터 복원",
     "TwoStepVerification": "2단계 인증",
     "ScopeHint": "메뉴, 탭, 설정 항목을 한 번에 검색할 수 있습니다",
     "KeywordsHint": "여러 키워드를 공백으로 구분하여 검색 범위를 좁힐 수 있습니다",
-    "LocateHint": "결과를 선택하면 해당 위치로 이동하고 항목이 강조 표시됩니다"
+    "LocateHint": "결과를 선택하면 해당 위치로 이동하고 항목이 강조 표시됩니다",
+    "ShortcutHint": "{shortcut} 키를 눌러 설정 검색 열기",
+    "SmsProviderRequired": "SMS 서비스 공급자로 {provider} 선택 시에만 설정할 수 있습니다"
   }
 }

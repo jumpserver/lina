@@ -687,6 +687,16 @@ sources:
     fr: 160ce0ba9c43ea
     pt_br: 160ce0ba9c43ea
     vi: 160ce0ba9c43ea
+  AnnouncementSettings.Acknowledge:
+    es: c891a9f1df676
+    fr: c891a9f1df676
+    ja: c891a9f1df676
+    ko: c891a9f1df676
+    pt_br: c891a9f1df676
+    ru: c891a9f1df676
+    vi: c891a9f1df676
+    zh: c891a9f1df676
+    zh_hant: c891a9f1df676
   AnnouncementSettings.Content:
     es: 1c5f24003e41c5
     fr: 1c5f24003e41c5
@@ -11689,16 +11699,26 @@ sources:
     vi: 1cbe6d21f0903d
     zh: 1cbe6d21f0903d
     zh_hant: 1cbe6d21f0903d
-  SettingsSearch.SmtpOnly:
-    es: eb0ab9d55edd9
-    fr: eb0ab9d55edd9
-    ja: eb0ab9d55edd9
-    ko: eb0ab9d55edd9
-    pt_br: eb0ab9d55edd9
-    ru: eb0ab9d55edd9
-    vi: eb0ab9d55edd9
-    zh: eb0ab9d55edd9
-    zh_hant: eb0ab9d55edd9
+  SettingsSearch.ShortcutHint:
+    es: 1e868f24310c1c
+    fr: 1e868f24310c1c
+    ja: 1e868f24310c1c
+    ko: 1e868f24310c1c
+    pt_br: 1e868f24310c1c
+    ru: 1e868f24310c1c
+    vi: 1e868f24310c1c
+    zh: 1e868f24310c1c
+    zh_hant: 1e868f24310c1c
+  SettingsSearch.SmsProviderRequired:
+    es: 1cec5fd2a0694c
+    fr: 1cec5fd2a0694c
+    ja: 1cec5fd2a0694c
+    ko: 1cec5fd2a0694c
+    pt_br: 1cec5fd2a0694c
+    ru: 1cec5fd2a0694c
+    vi: 1cec5fd2a0694c
+    zh: 1cec5fd2a0694c
+    zh_hant: 1cec5fd2a0694c
   SettingsSearch.SmtpRequired:
     es: 11dc5b939d512c
     fr: 11dc5b939d512c

@@ -36,16 +36,17 @@ function matchEntry(entry, phrase, terms) {
   const methodTarget = service && (entry.type === 'tab' || entry.variable === service.authKey)
   const title = normalize(entry.title)
   const parents = entry.path.at(-1) === entry.title ? entry.path.slice(0, -1) : entry.path
-  const parent = normalize(parents.join(' › '))
+  const pathParts = parents.map(normalize)
+  const serviceName = service && !methodTarget ? normalize(service.name) : ''
   const aliases = [...(entry.aliases || []), entry.variable].filter(Boolean)
   if (methodTarget) aliases.push(...service.aliases)
   const description = entry.description || ''
   const help = normalize(description)
-  const hint = normalize(entry.hint || '')
-  const reasons = new Set(entry.hint ? [entry.hint] : [])
+  const reasons = new Set()
   const helpTerms = []
   let rank = Infinity
   let titleHits = 0
+  let variableHit = false
 
   for (const term of terms) {
     if (title.includes(term)) {
@@ -53,13 +54,22 @@ function matchEntry(entry, phrase, terms) {
       rank = Math.min(rank, title === phrase ? 0 : title.startsWith(term) ? 1 : 2)
       continue
     }
-    const inPath = parent.includes(term)
-    const needsReason = !inPath && !hint.includes(term)
+    const inPath = pathParts.some((part) => part.includes(term))
+    // A localized service tab can also be addressed by its original name.
+    if (!inPath && serviceName === term) {
+      reasons.add(service.name)
+      continue
+    }
+    // A full path segment or a qualifier only narrows the search. Don't
+    // count its repetition in every field's variable prefix or help.
+    if (entry.type === 'field' && inPath && (terms.length > 1 || pathParts.includes(term))) continue
+    const needsReason = !inPath || entry.type === 'field'
     const alias = aliases.find((text) => normalize(text).includes(term))
     if (alias) {
+      if (alias === entry.variable || entry.variableAliases?.includes(alias)) variableHit = true
       rank = Math.min(rank, 3)
-      if (needsReason) reasons.add(alias)
-    } else if (hint.includes(term) || help.includes(term)) {
+      if (needsReason && !entry.condition?.includes(alias)) reasons.add(alias)
+    } else if (help.includes(term)) {
       rank = Math.min(rank, 4)
       if (needsReason) helpTerms.push(term)
     } else if (!inPath) {
@@ -81,9 +91,11 @@ function matchEntry(entry, phrase, terms) {
     }
   }
   if (helpTerms.length) reasons.add(excerpt(description, helpTerms))
-  // Keep the Settings root searchable, but start the breadcrumb at the sidebar menu.
+  // Labels and setting keys identify a field directly. A match only in help
+  // or a display alias needs the full breadcrumb to explain its context.
   const path = parents.slice(1)
   const usePath =
+    (entry.type === 'field' && !titleHits && !variableHit) ||
     entry.type === 'tab' ||
     entry.type === 'section' ||
     (entry.type === 'card' && service?.enabled !== false)

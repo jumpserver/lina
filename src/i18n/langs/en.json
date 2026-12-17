@@ -4811,7 +4811,8 @@
     "Title": "Announcement",
     "NoticeDetails": "After users confirm the announcement, it stays at the top of the dashboard as a banner. Dismissing the banner hides that version in the current browser. Saving changes to the subject, body, View more URL, or display period publishes a new version. During the display period, users who confirmed or dismissed the previous version see the updated dialog when they refresh one of these dashboards or return to JumpServer and open it.",
     "ViewFull": "View full announcement",
-    "SubjectTitle": "{subject} ({type})"
+    "SubjectTitle": "{subject} ({type})",
+    "Acknowledge": "Got it"
   },
   "TicketSettings": {
     "Title": "Ticket settings",
@@ -5467,11 +5468,12 @@
     "Blocked": "Save or discard your changes on this page first",
     "NotFound": "Opened the related page but could not find this setting",
     "SmtpRequired": "Select SMTP to configure the port",
-    "SmtpOnly": "Only applies to SMTP",
     "RestoreFilter": "Restore filters",
     "TwoStepVerification": "Two-step verification",
     "ScopeHint": "Search across menus, tabs and settings",
     "KeywordsHint": "Separate keywords with spaces to narrow your search",
-    "LocateHint": "Select a result to jump to the highlighted setting"
+    "LocateHint": "Select a result to jump to the highlighted setting",
+    "ShortcutHint": "Press {shortcut} to open settings search",
+    "SmsProviderRequired": "Only available when {provider} is selected as the SMS provider"
   }
 }

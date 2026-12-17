@@ -4871,7 +4871,8 @@
     "Title": "Paramètres des annonces",
     "NoticeDetails": "Une fois l’annonce confirmée, elle reste affichée dans un bandeau en haut de la page d’accueil. Fermer ce bandeau masque cette version dans le navigateur utilisé. Toute modification enregistrée de l’objet, du contenu, de l’URL « Voir plus » ou de la période d’affichage publie une nouvelle version. Pendant cette période, l’annonce mise à jour s’ouvre à nouveau lorsque l’utilisateur actualise l’une de ces pages ou y accède après son retour dans JumpServer.",
     "ViewFull": "Voir l’annonce complète",
-    "SubjectTitle": "{subject} ({type})"
+    "SubjectTitle": "{subject} ({type})",
+    "Acknowledge": "Compris"
   },
   "TicketSettings": {
     "Title": "Paramètres des tickets",
@@ -5561,11 +5562,12 @@
     "Blocked": "Enregistrez ou annulez d’abord les modifications de cette page",
     "NotFound": "La page correspondante est ouverte, mais le paramètre est introuvable",
     "SmtpRequired": "Sélectionnez SMTP pour configurer le port",
-    "SmtpOnly": "Uniquement pour SMTP",
     "RestoreFilter": "Rétablir les filtres",
     "TwoStepVerification": "Validation en deux étapes",
     "ScopeHint": "Recherchez dans les menus, les onglets et les paramètres",
     "KeywordsHint": "Séparez les mots-clés par des espaces pour affiner la recherche",
-    "LocateHint": "Sélectionnez un résultat pour accéder au paramètre en surbrillance"
+    "LocateHint": "Sélectionnez un résultat pour accéder au paramètre en surbrillance",
+    "ShortcutHint": "Appuyez sur {shortcut} pour ouvrir la recherche de paramètres",
+    "SmsProviderRequired": "Disponible uniquement si {provider} est sélectionné comme fournisseur de SMS"
   }
 }

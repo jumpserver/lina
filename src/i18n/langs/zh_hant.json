@@ -4784,7 +4784,8 @@
     "Title": "公告設定",
     "NoticeDetails": "確認後，公告會保留在首頁頂端。關閉頂端的公告後，目前的瀏覽器便不會再顯示該版本。變更主旨、內文、「查看更多」的網址或顯示期間並儲存後，即會發布新版公告。即使使用者已確認或關閉舊版公告，在顯示期間內重新整理上述首頁，或再次進入 JumpServer 並開啟這些首頁時，仍會看到新版公告視窗。",
     "ViewFull": "查看完整公告",
-    "SubjectTitle": "{subject}（{type}）"
+    "SubjectTitle": "{subject}（{type}）",
+    "Acknowledge": "已知曉"
   },
   "TicketSettings": {
     "Title": "工單設定",
@@ -5472,11 +5473,12 @@
     "Blocked": "請先處理目前頁面尚未儲存的變更",
     "NotFound": "已開啟相關頁面，但找不到對應的設定項目",
     "SmtpRequired": "選取 SMTP 後即可設定連接埠",
-    "SmtpOnly": "僅適用於 SMTP",
     "RestoreFilter": "還原篩選條件",
     "TwoStepVerification": "兩步驗證",
     "ScopeHint": "跨選單、頁籤和設定項目搜尋",
     "KeywordsHint": "用空格分隔多個關鍵字，縮小搜尋範圍",
-    "LocateHint": "選取結果後，自動跳轉並醒目顯示對應位置"
+    "LocateHint": "選取結果後，自動跳轉並醒目顯示對應位置",
+    "ShortcutHint": "按 {shortcut} 快速開啟設定搜尋",
+    "SmsProviderRequired": "僅當簡訊服務商為 {provider} 時才能設定"
   }
 }

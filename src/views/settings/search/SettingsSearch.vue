@@ -13,11 +13,14 @@
       type="button"
       aria-haspopup="dialog"
       :aria-label="t('SettingsSearch.Title')"
+      :aria-keyshortcuts="isMac ? 'Meta+/' : 'Control+/'"
       :aria-expanded="visible"
       @click="open"
     >
       <svg-icon icon-class="search" aria-hidden="true" />
-      <span v-if="!collapsed">{{ t('SettingsSearch.Title') }}</span>
+      <span v-if="!collapsed" class="text-overflow">
+        {{ isChinese ? t('SettingsSearch.Title') : t('Search') }}
+      </span>
     </button>
   </el-tooltip>
   <el-dialog
@@ -40,7 +43,7 @@
           ref="input"
           v-model="query"
           :aria-label="t('SettingsSearch.Title')"
-          :placeholder="placeholder"
+          :placeholder="isChinese ? placeholder : t('Search')"
           autocomplete="off"
           class="search-panel-input jms-input-spacing"
           container-role="combobox"
@@ -101,7 +104,13 @@
           </li>
         </ul>
       </div>
-      <div v-else class="search-status" role="status" aria-live="polite" aria-atomic="true">
+      <div
+        v-else-if="!results.length"
+        class="search-status"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      >
         <div v-if="loading" class="loading">{{ t('SettingsSearch.Loading') }}</div>
         <div v-else-if="failed" class="empty">
           {{ t('SettingsSearch.Failed') }}
@@ -120,20 +129,28 @@
             <svg-icon icon-class="nav-map-pin" aria-hidden="true" />
             <span>{{ t('SettingsSearch.LocateHint') }}</span>
           </li>
+          <li>
+            <svg-icon icon-class="nav-bolt" aria-hidden="true" />
+            <i18n-t keypath="SettingsSearch.ShortcutHint" tag="span" scope="global">
+              <template #shortcut>
+                <span class="search-shortcut">
+                  <kbd>{{ isMac ? '⌘' : 'Ctrl' }}</kbd> + <kbd>/</kbd>
+                </span>
+              </template>
+            </i18n-t>
+          </li>
         </ul>
-        <div v-else-if="!results.length" class="empty">
+        <div v-else class="empty">
           {{ t('SettingsSearch.NoMatches') }}
-        </div>
-        <div v-else class="result-count">
-          {{ t('SettingsSearch.Count', { total: results.length }, results.length) }}
         </div>
       </div>
       <div
-        v-if="results.length"
+        v-else
         :id="listId"
         ref="list"
         role="listbox"
         :aria-label="t('SettingsSearch.Title')"
+        :aria-description="t('SettingsSearch.Count', { total: results.length }, results.length)"
         class="search-results settings-results"
       >
         <div v-for="group in groups" :key="group.route" role="group" :aria-label="group.menu.title">
@@ -163,6 +180,9 @@
                 </div>
                 <div v-if="path" class="result-path"><Highlight :text="path" /></div>
                 <div v-if="reason"><Highlight :text="reason" /></div>
+                <div v-if="entry.condition" class="result-condition">
+                  <Highlight :text="entry.condition" />
+                </div>
               </div>
               <el-icon class="go" aria-hidden="true"><ArrowRight /></el-icon>
             </li>
@@ -174,11 +194,22 @@
 </template>
 
 <script setup>
-import { computed, h, nextTick, onBeforeUnmount, ref, shallowRef, useId, watch } from 'vue'
+import {
+  computed,
+  h,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  shallowRef,
+  useId,
+  watch
+} from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useStore } from 'vuex'
 import { escapeRegExp, groupBy } from 'lodash-es'
 import inputModality from '@/components/Settings/inputModality'
+import { canUseSearchShortcut, isVisible } from '@/components/Settings/searchShortcut'
 import Icon from '@/components/Widgets/Icon/index.vue'
 import { message } from '@/utils/vue/message'
 import { loadSettingsIndex } from './index.js'
@@ -190,7 +221,9 @@ defineOptions({ mixins: [inputModality] })
 defineProps({ collapsed: Boolean })
 
 const store = useStore()
+const isMac = /mac/i.test(navigator.platform)
 const { t, locale } = useI18n()
+const isChinese = computed(() => locale.value.startsWith('zh'))
 const trigger = ref()
 const input = ref()
 const placeholder = ref(t('SettingsSearch.Placeholder'))
@@ -203,7 +236,7 @@ const recentQueries = shallowRef([])
 const loading = ref(false)
 const failed = ref(false)
 const entries = shallowRef([])
-const selected = ref(0)
+const selected = ref(-1)
 let request = 0
 let pending = null
 let resume = null
@@ -226,7 +259,11 @@ const showHistory = computed(
 const optionCount = computed(() =>
   showHistory.value ? recentQueries.value.length : results.value.length
 )
-const selectedId = computed(() => (optionCount.value ? listId + '-' + selected.value : undefined))
+const selectedId = computed(() =>
+  selected.value >= 0 && selected.value < optionCount.value
+    ? listId + '-' + selected.value
+    : undefined
+)
 const types = computed(() => ({
   page: t('SettingsSearch.Page'),
   tab: t('SettingsSearch.Tab'),
@@ -248,7 +285,7 @@ function Highlight({ text }) {
 // Focused inputs clip long placeholders mid-word. Prefer the full hint whenever it fits.
 watch([input, locale], ([field], _, onCleanup) => {
   const element = field?.input
-  if (!element) return
+  if (!element || !isChinese.value) return
   const context = document.createElement('canvas').getContext('2d')
   if (!context) return
   const observer = new ResizeObserver(([{ contentRect }]) => {
@@ -261,6 +298,23 @@ watch([input, locale], ([field], _, onCleanup) => {
   observer.observe(element)
   onCleanup(() => observer.disconnect())
 })
+
+function onSearchShortcut(event) {
+  const modifier = isMac ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey
+  if (
+    !modifier ||
+    event.altKey ||
+    event.shiftKey ||
+    (event.key !== '/' && event.key !== '／') ||
+    visible.value ||
+    !canUseSearchShortcut(event) ||
+    !isVisible(trigger.value)
+  ) {
+    return
+  }
+  event.preventDefault()
+  open()
+}
 
 function open() {
   cancelSettingsNavigation()
@@ -282,11 +336,8 @@ async function load() {
     entries.value = index
     selected.value =
       resume && resume.query === query.value
-        ? Math.max(
-            0,
-            results.value.findIndex(({ entry }) => entry.id === resume.id)
-          )
-        : 0
+        ? results.value.findIndex(({ entry }) => entry.id === resume.id)
+        : initialSelection()
     resume = null
     nextTick(scrollToSelection)
   } catch (error) {
@@ -322,7 +373,11 @@ watch(userId, () => {
   pending = resume = null
   visible.value = false
 })
-onBeforeUnmount(() => request++)
+onMounted(() => document.addEventListener('keydown', onSearchShortcut))
+onBeforeUnmount(() => {
+  request++
+  document.removeEventListener('keydown', onSearchShortcut)
+})
 
 function setQuery(text) {
   query.value = text
@@ -335,8 +390,13 @@ function clearRecentQueries() {
   input.value?.focus()
 }
 
+function initialSelection() {
+  // Keep history ready for recall. New results start before the first row.
+  return query.value.trim() ? -1 : 0
+}
+
 watch(query, () => {
-  selected.value = 0
+  selected.value = initialSelection()
   if (list.value) list.value.scrollTop = 0
 })
 
@@ -352,8 +412,9 @@ function onKeydown(event) {
   if (!optionCount.value) return
   if (event.key === 'Enter') {
     if (event.repeat) return
-    if (showHistory.value) setQuery(recentQueries.value[selected.value])
-    else choose(results.value[selected.value].entry, true)
+    const index = Math.max(0, selected.value)
+    if (showHistory.value) setQuery(recentQueries.value[index])
+    else choose(results.value[index].entry, true)
     return
   }
   const next = selected.value + (event.key === 'ArrowDown' ? 1 : -1)
@@ -408,7 +469,7 @@ async function afterClose() {
   padding: 4px 10px;
   border-radius: 5px;
   border: 1px solid var(--menu-border, var(--el-border-color));
-  color: color-mix(in srgb, var(--menu-text) 70%, var(--menu-bg));
+  color: color-mix(in srgb, var(--menu-text) 55%, var(--menu-bg));
   background: transparent;
   text-align: start;
   font-size: 12px;
@@ -506,18 +567,31 @@ async function afterClose() {
       color: var(--color-primary);
       font-size: 16px;
     }
+
+    .search-shortcut {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      // Match the full line box so the keycaps share the text and icon center.
+      height: 1lh;
+      vertical-align: top;
+      font-size: 12px;
+
+      kbd {
+        min-width: 18px;
+        padding-inline: 4px;
+        border: 1px solid var(--el-border-color-lighter);
+        border-radius: 4px;
+        background: var(--el-fill-color-light);
+        font: 500 11px/16px var(--el-font-family);
+        text-align: center;
+      }
+    }
   }
 
   .loading,
   .empty {
     padding: 32px var(--search-inset);
-    line-height: 20px;
-  }
-
-  .result-count {
-    padding: 10px var(--search-inset) 4px;
-    color: var(--el-text-color-secondary);
-    font-size: 12px;
     line-height: 20px;
   }
 
@@ -539,14 +613,9 @@ async function afterClose() {
       font-size: 15px;
       color: var(--color-primary);
     }
-
-    .item[aria-selected='true'] {
-      background: var(--el-color-primary-light-9);
-    }
   }
 
   .search-results {
-    padding-top: 0;
     overscroll-behavior: contain;
   }
 
@@ -558,6 +627,10 @@ async function afterClose() {
 
     .item {
       padding-inline: calc(var(--search-inset) - 10px);
+
+      &[aria-selected='true'] {
+        background: var(--el-color-primary-light-9);
+      }
 
       &:first-child {
         scroll-margin-top: 32px;
@@ -574,6 +647,11 @@ async function afterClose() {
   }
 
   .settings-results {
+    // A stationary pointer should not highlight a second row during keyboard navigation.
+    .item[aria-selected='false']:hover {
+      background: transparent;
+    }
+
     .result-content {
       flex: 1;
       min-width: 0;
@@ -608,7 +686,8 @@ async function afterClose() {
       color: var(--el-text-color-primary);
     }
 
-    .result-path {
+    .result-path,
+    .result-condition {
       color: var(--el-text-color-secondary);
     }
 
