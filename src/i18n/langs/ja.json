@@ -4777,7 +4777,8 @@
     "Title": "お知らせ設定",
     "NoticeDetails": "確認後も、お知らせはホーム画面上部に表示されます。上部のお知らせを閉じると、そのブラウザーでは同じ版が再表示されなくなります。件名、本文、「もっと見る」の URL、表示期間のいずれかを変更して保存すると、新しい版が公開されます。以前の版を確認したり閉じたりしたユーザーにも、表示期間中に対象のホーム画面を再読み込みするか、JumpServer に再びアクセスしてその画面を開くと、更新後のお知らせが表示されます。",
     "ViewFull": "お知らせの全文を表示",
-    "SubjectTitle": "{subject}（{type}）"
+    "SubjectTitle": "{subject}（{type}）",
+    "Acknowledge": "確認しました"
   },
   "TicketSettings": {
     "Title": "チケット設定",
@@ -5474,11 +5475,12 @@
     "Blocked": "先にこのページの変更を保存するか破棄してください",
     "NotFound": "関連ページを開きましたが、該当する設定項目が見つかりませんでした",
     "SmtpRequired": "SMTP を選択するとポートを設定できます",
-    "SmtpOnly": "SMTP の場合のみ",
     "RestoreFilter": "絞り込み条件を復元",
     "TwoStepVerification": "2 段階認証",
     "ScopeHint": "メニュー、タブ、設定項目を横断して検索できます",
     "KeywordsHint": "キーワードをスペースで区切って検索範囲を絞り込めます",
-    "LocateHint": "結果を選択すると、該当箇所に移動してハイライト表示します"
+    "LocateHint": "結果を選択すると、該当箇所に移動してハイライト表示します",
+    "ShortcutHint": "{shortcut} を押して設定検索を開く",
+    "SmsProviderRequired": "SMS プロバイダーに {provider} を選択した場合のみ設定できます"
   }
 }

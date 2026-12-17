@@ -17,7 +17,7 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button type="primary" @click="onModalConfirm">
-            {{ $t('Confirm') }}
+            {{ $t('AnnouncementSettings.Acknowledge') }}
           </el-button>
         </div>
       </template>
@@ -181,7 +181,7 @@ export default {
   width: announcement.$width;
   border: 1px solid var(--el-border-color-light);
   --el-dialog-padding-primary: 0px;
-  --el-dialog-border-radius: 12px;
+  --el-dialog-border-radius: 0.3em;
 }
 
 :global(.announcement-dialog.el-dialog .el-dialog__header),

@@ -1,5 +1,9 @@
 <template>
-  <Layout />
+  <Layout>
+    <template #before-menu="{ collapsed }">
+      <SettingsSearch :collapsed="collapsed" />
+    </template>
+  </Layout>
 </template>
 
 <script>
@@ -8,12 +12,14 @@ import '@/components/Settings/controlStyles.scss'
 import { PAGE_CONTENT_CENTERED_DEFAULT } from '@/layout/components/pageContentLayout'
 import store from '@/store'
 import { SETTINGS_FORM_LAYOUT_DEFAULT } from '@/components/Settings/context'
+import SettingsSearch from './search/SettingsSearch.vue'
 
 export default {
   name: 'Setting',
   routeViewShell: true,
   components: {
-    Layout
+    Layout,
+    SettingsSearch
   },
   provide() {
     return {

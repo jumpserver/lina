@@ -4771,7 +4771,8 @@
     "Title": "Configuración de anuncios",
     "NoticeDetails": "Al confirmar el anuncio, queda visible en la parte superior de la página. Si el usuario cierra esa franja, el navegador deja de mostrar esa versión. Al guardar cambios en el asunto, el contenido, la URL de «Ver más» o el período de visualización, se publica una nueva versión. Mientras esté vigente, el anuncio actualizado volverá a abrirse al recargar una de esas páginas o al volver a visitarla tras entrar de nuevo en JumpServer.",
     "ViewFull": "Ver el anuncio completo",
-    "SubjectTitle": "{subject} ({type})"
+    "SubjectTitle": "{subject} ({type})",
+    "Acknowledge": "Entendido"
   },
   "TicketSettings": {
     "Title": "Configuración de tickets",
@@ -5468,11 +5469,12 @@
     "Blocked": "Primero guarda o descarta los cambios de esta página",
     "NotFound": "Se abrió la página relacionada, pero no se encontró el ajuste",
     "SmtpRequired": "Selecciona SMTP para configurar el puerto",
-    "SmtpOnly": "Solo se aplica a SMTP",
     "RestoreFilter": "Restaurar filtros",
     "TwoStepVerification": "Verificación en dos pasos",
     "ScopeHint": "Busca en menús, pestañas y ajustes",
     "KeywordsHint": "Separa las palabras clave con espacios para acotar la búsqueda",
-    "LocateHint": "Selecciona un resultado para ir al ajuste resaltado"
+    "LocateHint": "Selecciona un resultado para ir al ajuste resaltado",
+    "ShortcutHint": "Pulsa {shortcut} para abrir la búsqueda de ajustes",
+    "SmsProviderRequired": "Solo se puede configurar si se selecciona {provider} como proveedor de SMS"
   }
 }

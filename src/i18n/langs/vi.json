@@ -4780,7 +4780,8 @@
     "Title": "Cài đặt thông báo",
     "NoticeDetails": "Sau khi người dùng xác nhận, thông báo vẫn hiển thị ở đầu trang chủ. Nếu người dùng đóng thông báo ở đầu trang, trình duyệt đó sẽ không hiển thị lại phiên bản này. Khi lưu thay đổi đối với tiêu đề, nội dung, URL “Xem thêm” hoặc thời gian hiển thị, hệ thống sẽ phát hành phiên bản mới. Trong thời gian hiển thị, cả những người đã xác nhận hoặc đóng phiên bản cũ cũng sẽ thấy hộp thoại mới khi tải lại một trong các trang chủ này hoặc khi quay lại JumpServer và mở trang.",
     "ViewFull": "Xem toàn bộ thông báo",
-    "SubjectTitle": "{subject} ({type})"
+    "SubjectTitle": "{subject} ({type})",
+    "Acknowledge": "Đã hiểu"
   },
   "TicketSettings": {
     "Title": "Cài đặt phiếu yêu cầu",
@@ -5470,11 +5471,12 @@
     "Blocked": "Trước tiên, hãy lưu hoặc hủy các thay đổi trên trang này",
     "NotFound": "Đã mở trang liên quan nhưng không tìm thấy mục cài đặt",
     "SmtpRequired": "Chọn SMTP để thiết lập cổng",
-    "SmtpOnly": "Chỉ áp dụng cho SMTP",
     "RestoreFilter": "Khôi phục bộ lọc",
     "TwoStepVerification": "Xác minh hai bước",
     "ScopeHint": "Tìm trong các menu, thẻ và mục cài đặt",
     "KeywordsHint": "Phân tách các từ khóa bằng dấu cách để thu hẹp phạm vi tìm kiếm",
-    "LocateHint": "Chọn một kết quả để chuyển đến mục cài đặt được tô sáng"
+    "LocateHint": "Chọn một kết quả để chuyển đến mục cài đặt được tô sáng",
+    "ShortcutHint": "Nhấn {shortcut} để mở tìm kiếm cài đặt",
+    "SmsProviderRequired": "Chỉ có thể cấu hình khi chọn {provider} làm nhà cung cấp SMS"
   }
 }
