@@ -1,6 +1,7 @@
 // Only describe controls displayed in settings. The API can contain additional
 // serializer fields (e.g. upload metadata) with no corresponding UI target.
 import i18n from '@/i18n/i18n'
+import store from '@/store'
 import { createLdapConfig } from '../Auth/Ldap/config'
 import { formSections as sshSections } from '../Feature/SSHCA/config'
 import { getProvider, providerOptions } from '../Feature/Vault/config'
@@ -273,10 +274,15 @@ function ldap(category, remote) {
 
 function vault(remote) {
   const field = fieldText('AccountStorageSettings')
+  const basic = {
+    VAULT_ENABLED: field('ExternalStorage', 'ManagedInConfig', 'EnableSteps', 'DisableSteps')
+  }
+  // With external storage off, the status checkbox sits directly on the tab.
+  if (store.getters.publicSettings.VAULT_ENABLED === false) {
+    return { AccountStorage: basic }
+  }
   const groups = {
-    'SettingsForm.BasicSection': {
-      VAULT_ENABLED: field('ExternalStorage', 'ManagedInConfig', 'EnableSteps', 'DisableSteps')
-    },
+    'SettingsForm.BasicSection': basic,
     StorageSetting: {
       VAULT_BACKEND: field('ServiceType'),
       HISTORY_ACCOUNT_CLEAN_LIMIT: field(

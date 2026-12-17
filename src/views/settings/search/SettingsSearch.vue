@@ -459,6 +459,13 @@ async function afterClose() {
 </script>
 
 <style lang="scss" scoped>
+// Widen the focus ring without moving the text or surrounding controls.
+:global(.app-main .settings-search-focus:focus) {
+  padding-inline: 8px;
+  margin-inline: -8px;
+  border-radius: var(--list-corner-radius, 4px);
+}
+
 .settings-search-trigger {
   flex: none;
   display: flex;
@@ -682,8 +689,12 @@ async function afterClose() {
       align-items: center;
       gap: 2px 8px;
       font-size: 14px;
-      font-weight: 500;
+      font-weight: 400;
       color: var(--el-text-color-primary);
+
+      :deep(mark) {
+        font-weight: inherit;
+      }
     }
 
     .result-path,

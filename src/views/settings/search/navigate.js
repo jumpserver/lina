@@ -109,6 +109,7 @@ function showTarget(root, entry, keyboard) {
       ?.dispatchEvent(new CustomEvent('select-setting-section', { detail: target }))
   }
   if (!target) return
+  let inlineOutset = 4
   if (keyboard) {
     // Preserve the existing tab order of management buttons and tab headers.
     if (target.tabIndex < 0 && !target.hasAttribute('tabindex')) {
@@ -116,8 +117,16 @@ function showTarget(root, entry, keyboard) {
       target.addEventListener('blur', () => target.removeAttribute('tabindex'), { once: true })
     }
     target.focus({ preventScroll: true })
+    // The native focus ring follows the label box, not the highlight shadow.
+    if (!atTop && target.matches('span, h3, h4, .settings-catalog-card__title')) {
+      target.classList.add('settings-search-focus')
+      target.addEventListener('blur', () => target.classList.remove('settings-search-focus'), {
+        once: true
+      })
+      inlineOutset = 0
+    }
   }
-  highlightSetting(target, { hold: 1200, inlineOutset: 4 })
+  highlightSetting(target, { hold: 1200, inlineOutset })
 }
 
 function contentReady(root, entry) {
