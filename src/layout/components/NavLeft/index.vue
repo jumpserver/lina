@@ -27,6 +27,7 @@
     </div>
     <el-scrollbar class="menu-wrap">
       <el-menu
+        ref="menu"
         active-text-color="var(--menu-text-active)"
         background-color="var(--menu-bg)"
         :collapse="isCollapse"
@@ -127,7 +128,15 @@ export default {
       return this.currentViewRoute.meta || {}
     }
   },
-  mounted() {},
+  mounted() {
+    // The menu selects the clicked item before a route guard can cancel it.
+    this.removeMenuGuard = this.$router.afterEach((_to, _from, failure) => {
+      if (failure) this.$refs.menu?.updateActiveIndex(this.activeMenu)
+    })
+  },
+  beforeUnmount() {
+    this.removeMenuGuard?.()
+  },
   methods: {
     toggleSideBar() {
       this.$store.dispatch('app/toggleSideBar')

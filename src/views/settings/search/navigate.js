@@ -218,8 +218,8 @@ export async function navigateToSetting(router, entry, keyboard, onReady) {
   const target = index.find((item) => item.id === entry.id)
   if (!target) return unavailable()
 
-  // The initial/remembered tab may be active without ?tab. In that case even a
-  // query-only navigation would trip the draft guard and add unwanted history.
+  // The initial/remembered tab may be active without ?tab. Avoid adding a
+  // history entry when only revealing a field on the current tab.
   const samePage = from.path === target.route
   if (!samePage || (target.tab && target.tab !== activePane()?.dataset.activeTab)) {
     const query = samePage ? { ...from.query } : {}
@@ -231,9 +231,7 @@ export async function navigateToSetting(router, entry, keyboard, onReady) {
     ) {
       return 'ok'
     }
-    // SettingsDataForm's existing route guard highlights the dirty card or save bar.
     if (isNavigationFailure(failure, NavigationFailureType.aborted)) {
-      message.warning(i18n.t('SettingsSearch.Blocked'))
       return 'blocked'
     }
     if (router.currentRoute.value.path !== target.route) return unavailable()

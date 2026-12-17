@@ -13,6 +13,7 @@
           ref="tabs"
           v-model="iActiveMenu"
           class="page-submenu"
+          :before-leave="beforeTabLeave"
           @tab-click="handleTabClick"
         >
           <template v-for="item in tabIndices" :key="item.name">
@@ -90,6 +91,7 @@ export default {
     Icon
   },
   inject: {
+    settingsLeaveGuard: { default: null },
     tabNavigationContext: {
       from: TAB_NAVIGATION_CONTEXT,
       default: () => ({ scope: TAB_NAVIGATION_SCOPE.ROUTE })
@@ -97,6 +99,7 @@ export default {
   },
   provide() {
     return {
+      willChangePageTab: (query) => this.getPropActiveTab(query) !== this.activeTab,
       // Only the outer TabPage owns drawerTab; tabs nested inside its content
       // keep their own local state.
       [TAB_NAVIGATION_CONTEXT]:
@@ -329,6 +332,19 @@ export default {
       if (this.tabVisibilityFrame !== null) cancelAnimationFrame(this.tabVisibilityFrame)
       this.tabVisibilityFrame = null
     },
+    beforeTabLeave(tab) {
+      // When there are edits, only update the selected tab after the router
+      // accepts the move. This also covers keyboard navigation.
+      if (
+        tab !== this.activeTab &&
+        this.shouldSyncTabState &&
+        this.settingsLeaveGuard?.hasChanges()
+      ) {
+        this.syncTabToRoute(tab, { push: true })
+        return false
+      }
+      return true
+    },
     syncTabToRoute(tab, { push = false } = {}) {
       if (!tab || !this.navigationActive || this.$route.path !== this.ownerPath) return
       if (this.isDrawerNavigation) {
@@ -357,13 +373,13 @@ export default {
     resolveComponent(component) {
       return resolveAsyncComponentCompat(component)
     },
-    getPropActiveTab() {
+    getPropActiveTab(query = this.$route.query) {
       let activeTab = ''
 
       const preActiveTabs = this.isDrawerNavigation
         ? [this.$route.query.drawerTab, this.activeMenu]
         : this.shouldSyncTabState
-          ? [this.$route.query.tab, this.defaultTab, this.activeMenu]
+          ? [query.tab, this.defaultTab, this.activeMenu]
           : [this.$context.get('tab', { scope: 'overlay' }), this.activeMenu]
 
       for (const preTab of preActiveTabs) {

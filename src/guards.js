@@ -75,7 +75,8 @@ function setPageTitle() {
   }
 }
 
-router.afterEach(async (to, from) => {
+router.afterEach(async (to, from, failure) => {
+  if (failure) return
   // finish progress bar
   await setPageTitle()
   await generateViewRoutesIfChange({ to, from })

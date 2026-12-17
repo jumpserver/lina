@@ -89,7 +89,7 @@ export default {
 }
 
 .settings-form-section--divided:has(> .settings-section-heading) {
-  margin-block-start: var(--settings-section-heading-gap, 20px);
+  margin-block-start: 8px;
 }
 
 /* Offset the toggle's top padding only at the start of the form. */

@@ -4306,7 +4306,11 @@
     "DurationRoundedDownAtLimit": "Đã làm tròn xuống để không vượt quá giới hạn. Thời lượng giảm {difference}.",
     "DurationShorter": "Thời lượng giảm {difference}.",
     "DurationLonger": "Thời lượng tăng {difference}.",
-    "BasicSection": "Cơ bản"
+    "BasicSection": "Cơ bản",
+    "Unsaved": "Thay đổi chưa lưu",
+    "LeaveMessage": "Nếu rời đi, bạn sẽ mất các thay đổi chưa lưu.",
+    "ContinueEditing": "Tiếp tục chỉnh sửa",
+    "DiscardAndLeave": "Bỏ thay đổi và rời đi"
   },
   "SecurityLoginLimitLayout": {
     "IPRuleHelp": "Hỗ trợ địa chỉ IPv4 / IPv6, mạng con CIDR và dải địa chỉ. Dùng * để khớp với mọi địa chỉ IP. Thêm từng mục một, nhấn Enter để lưu rồi tiếp tục thêm.",
@@ -5467,7 +5471,6 @@
     "Card": "Thẻ thông tin",
     "Field": "Mục cài đặt",
     "Unavailable": "Cài đặt này hiện không khả dụng",
-    "Blocked": "Trước tiên, hãy lưu hoặc hủy các thay đổi trên trang này",
     "NotFound": "Đã mở trang liên quan nhưng không tìm thấy mục cài đặt",
     "SmtpRequired": "Chọn SMTP để thiết lập cổng",
     "RestoreFilter": "Khôi phục bộ lọc",

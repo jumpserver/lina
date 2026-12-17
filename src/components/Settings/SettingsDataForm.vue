@@ -67,6 +67,7 @@
       v-if="!loading && showSaveBar"
       ref="saveBar"
       :dirty="hasUnsavedChanges"
+      :reset-label="$t('Cancel')"
       :pending="isSubmitting"
       :can-submit="canSubmit"
       @reset="resetSettings"
@@ -103,6 +104,10 @@ export default {
       name: 'SettingsDataFormFields',
       components: { ...DataForm.components, ElFormRender: SettingsFormRenderer }
     }
+  },
+  inject: {
+    settingsLeaveGuard: { default: null },
+    willChangePageTab: { default: null }
   },
   props: {
     standardLayout: Boolean,
@@ -289,11 +294,19 @@ export default {
       if (install === this.unsavedGuardsInstalled) return
       this.unsavedGuardsInstalled = install
       if (install) {
+        window.addEventListener('beforeunload', this.guardUnsavedUnload)
+        if (this.settingsLeaveGuard) {
+          this.removeUnsavedRouteGuard = this.settingsLeaveGuard.register({
+            changesTab: this.willChangePageTab || (() => true),
+            locate: this.highlightUnsavedChanges,
+            discard: this.discardChanges
+          })
+          return
+        }
         // Page tabs update their local model before the router can reject a
         // transition. Other actions, including independent dialogs, stay usable.
         document.addEventListener('click', this.guardUnsavedAction, true)
         document.addEventListener('keydown', this.guardUnsavedAction, true)
-        window.addEventListener('beforeunload', this.guardUnsavedUnload)
         this.removeUnsavedRouteGuard = this.$router?.beforeEach((to, from) => {
           if (
             this.active &&
@@ -336,13 +349,13 @@ export default {
     },
     guardUnsavedUnload(event) {
       if (!this.active || !this.unsavedGuardActive || !this.hasUnsavedChanges) return
-      this.highlightUnsavedChanges()
+      if (!this.settingsLeaveGuard) this.highlightUnsavedChanges()
       event.preventDefault()
       event.returnValue = ''
     },
     highlightUnsavedChanges() {
       this.$refs.saveBar?.highlight()
-      this.highlightFormCards()
+      this.highlightFormCards({ shake: !this.settingsLeaveGuard })
     },
     clearUnsavedFeedback() {
       this.$refs.saveBar?.clearFeedback()
@@ -352,7 +365,7 @@ export default {
       await AutoDataForm.methods.optionUrlMetaAndGenerateColumns.call(this)
       if (!this.dataForm) return
       this.savedValues = _.cloneDeep(this.dataForm.getFormValue())
-      // Seed a manual edit after recording the server values so Reset restores them.
+      // Seed a manual edit after recording the server values so Cancel restores them.
       if (this.initialDraft && this.canSubmit && this.saveMode === 'manual') {
         this.dataForm.elForm.updateForm(this.initialDraft)
       }
@@ -409,6 +422,14 @@ export default {
       // Switch labels keep their native activation.
       if (label && !label.closest?.('.settings-row--switch, .settings-row--inline-checkbox')) {
         event.preventDefault()
+      }
+    },
+    discardChanges() {
+      if (this.saveMode === 'manual') {
+        this.failedValidationCards.clear()
+        this.resetSettings()
+      } else {
+        for (const id of this.dirtyCardIds) this.resetCard(id)
       }
     },
     resetSettings() {

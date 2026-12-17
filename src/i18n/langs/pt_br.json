@@ -4305,7 +4305,11 @@
     "DurationRoundedDownAtLimit": "O valor foi arredondado para baixo para respeitar o limite. A duração diminui em {difference}.",
     "DurationShorter": "A duração diminui em {difference}.",
     "DurationLonger": "A duração aumenta em {difference}.",
-    "BasicSection": "Geral"
+    "BasicSection": "Geral",
+    "Unsaved": "Alterações não salvas",
+    "LeaveMessage": "Se você sair, as alterações não salvas serão perdidas.",
+    "ContinueEditing": "Continuar editando",
+    "DiscardAndLeave": "Descartar e sair"
   },
   "SecurityLoginLimitLayout": {
     "IPRuleHelp": "Aceita endereços IPv4 / IPv6, sub-redes CIDR e intervalos de endereços. Use * para corresponder a todos os endereços IP. Adicione um item por vez e pressione Enter para salvar e continuar adicionando.",
@@ -5465,7 +5469,6 @@
     "Card": "Cartão",
     "Field": "Configuração",
     "Unavailable": "Esta configuração não está disponível no momento",
-    "Blocked": "Salve ou descarte as alterações desta página primeiro",
     "NotFound": "A página relacionada foi aberta, mas a configuração não foi encontrada",
     "SmtpRequired": "Selecione SMTP para configurar a porta",
     "RestoreFilter": "Restaurar filtros",
