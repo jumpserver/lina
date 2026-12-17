@@ -141,6 +141,9 @@
       @mousedown.stop="handleInputMouseDown"
       @mouseup.stop
     >
+      <template v-if="!showSearchAction && !filterValue" #prefix>
+        <svg-icon icon-class="search" class="search-placeholder-icon" />
+      </template>
       <template #suffix>
         <button
           v-if="showClearDraftAction"
@@ -160,16 +163,17 @@
           @click.stop="handleConfirm"
           @mousedown.stop.prevent
         >
-          <el-icon><Search /></el-icon>
+          <svg-icon icon-class="search" />
         </button>
       </template>
     </el-input>
-    <el-tooltip
+    <component
+      :is="tableTooltip || 'el-tooltip'"
       :content="placeholder"
       :disabled="!showPlaceholderTooltip"
       :show-after="400"
       :virtual-ref="searchInputElement"
-      placement="top"
+      :placement="tableTooltip ? 'bottom-end' : 'top'"
       popper-class="tag-search-placeholder-tooltip"
       virtual-triggering
     />
@@ -178,10 +182,12 @@
 </template>
 
 <script>
+import * as _ from 'lodash-es'
 const OPERATOR_MENU_FOCUS_DELAY = 320
 
 export default {
   name: 'TagSearch',
+  inject: { tableTooltip: { default: null } },
   emits: ['blur', 'conditions-change', 'interaction-change', 'request-focus', 'tag-search'],
   props: {
     config: {
@@ -204,6 +210,7 @@ export default {
       type: Object,
       default: () => ({})
     },
+    closeOnSingleChoice: Boolean,
     fieldMenuClass: {
       type: String,
       default: ''
@@ -1047,7 +1054,9 @@ export default {
       if (!node || node.level < 2) {
         return false
       }
-      const field = this.getOptionByKey(this.getCascaderRootValue(node))
+      return this.isSingleChoiceField(this.getOptionByKey(this.getCascaderRootValue(node)))
+    },
+    isSingleChoiceField(field) {
       return (
         this.isBooleanOption(field) ||
         (field?.multiple === false && ['choice', 'labeled_choice'].includes(field?.type))
@@ -1128,6 +1137,7 @@ export default {
         event.preventDefault()
         event.stopPropagation()
         this.selectSingleChoiceValue(node, option)
+        if (this.closeOnSingleChoice) this.handleSearchEscape()
         return
       }
       if (this.isMultiChoiceNode(node)) {
@@ -1159,9 +1169,11 @@ export default {
         this.filterValue = selectedPath[selectedPath.length - 1]
         this.filterOperator = this.getDefaultOperator(this.filterKey, this.filterValue)
         this.valueLabel = this.getValueLabel(this.filterKey, this.filterValue)
-        this.handleConfirm({ keepFieldMenuOpen: true })
+        keepMenuOpen =
+          !this.closeOnSingleChoice ||
+          !this.isSingleChoiceField(this.getOptionByKey(this.filterKey))
+        this.handleConfirm({ keepFieldMenuOpen: keepMenuOpen })
         this.filterKey = this.defaultFilterKey
-        keepMenuOpen = true
       }
       this.$nextTick(() => {
         if (keepMenuOpen) {
@@ -1597,9 +1609,8 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-$borderColor-neutral-muted: #afb8c133;
-$bgColor-muted: #f6f8fa;
-$origin-white-color: #ffffff;
+$borderColor-neutral-muted: var(--el-border-color-lighter);
+$bgColor-muted: var(--el-fill-color-light);
 
 .filter-field {
   position: relative;
@@ -1611,7 +1622,7 @@ $origin-white-color: #ffffff;
   min-width: 0;
   min-height: 28px;
   overflow: hidden;
-  background-color: $origin-white-color;
+  background-color: var(--panel-background-color, #fff);
 
   .filter-selector {
     position: relative;
@@ -1768,6 +1779,11 @@ $origin-white-color: #ffffff;
         border: none;
       }
 
+      // 聚焦时前缀会被移除，让输入框外层接收完整的点击事件。
+      .el-input__prefix-inner {
+        pointer-events: none;
+      }
+
       .el-input__suffix {
         margin-left: 4px;
       }
@@ -1804,6 +1820,12 @@ $origin-white-color: #ffffff;
     box-shadow: inset 0 -1px 0 $borderColor-neutral-muted;
   }
 
+  .search-placeholder-icon,
+  .search-submit-button .svg-icon {
+    font-size: 15px;
+    line-height: 1;
+  }
+
   .search-submit-button {
     display: inline-flex;
     align-items: center;
@@ -1824,7 +1846,7 @@ $origin-white-color: #ffffff;
 
     &:hover {
       color: var(--el-text-color-primary);
-      background-color: rgba(0, 0, 0, 0.05);
+      background-color: var(--el-fill-color);
     }
   }
 }

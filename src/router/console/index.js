@@ -2,6 +2,7 @@ import Layout from '@/layout/index'
 import i18n from '@/i18n/i18n'
 import empty from '@/layout/empty'
 import store from '@/store'
+import { getFirstAccessibleChildPath } from '@/utils/vue'
 
 import UsersMenu from './users'
 import AssetsMenu from './assets'
@@ -16,7 +17,7 @@ export default {
   redirect: '/console/dashboard',
   meta: {
     title: i18n.t('Console'),
-    icon: 'console',
+    icon: 'nav-console',
     view: 'console',
     type: 'view',
     showNavSwitcher: () => {
@@ -31,7 +32,7 @@ export default {
       component: () => import('@/views/dashboard/Console/index.vue'),
       name: 'AdminDashboard',
       meta: {
-        icon: 'dashboard',
+        icon: 'nav-dashboard',
         title: i18n.t('Dashboard'),
         permissions: []
       }
@@ -40,9 +41,10 @@ export default {
       path: '/console/users',
       component: empty,
       name: 'Users',
+      redirect: () => getFirstAccessibleChildPath('/console/users') || '/404',
       meta: {
         title: i18n.t('MenuUsers'),
-        icon: 'users'
+        icon: 'nav-user-group'
       },
       children: UsersMenu
     },
@@ -50,9 +52,10 @@ export default {
       path: '/console/assets',
       component: empty,
       name: 'Assets',
+      redirect: () => getFirstAccessibleChildPath('/console/assets') || '/404',
       meta: {
         title: i18n.t('MenuAssets'),
-        icon: 'assets'
+        icon: 'nav-server'
       },
       children: AssetsMenu
     },
@@ -60,9 +63,10 @@ export default {
       path: '/console/accounts',
       component: empty,
       name: 'Accounts',
+      redirect: () => getFirstAccessibleChildPath('/console/accounts') || '/404',
       meta: {
         title: i18n.t('MenuAccounts'),
-        icon: 'key'
+        icon: 'nav-key'
       },
       children: AccountMenus
     },
@@ -70,9 +74,10 @@ export default {
       path: '/console/perms',
       component: empty,
       name: 'Perms',
+      redirect: () => getFirstAccessibleChildPath('/console/perms') || '/404',
       meta: {
         title: i18n.t('MenuPermissions'),
-        icon: 'permission',
+        icon: 'nav-shield',
         resource: 'assetpermission',
         permissions: []
       },
@@ -82,9 +87,10 @@ export default {
       path: '/console/more',
       component: empty,
       name: 'ConsoleMore',
+      redirect: () => getFirstAccessibleChildPath('/console/more') || '/404',
       meta: {
         title: i18n.t('MenuMore'),
-        icon: 'more'
+        icon: 'nav-tag'
       },
       children: LabelMenus
     }

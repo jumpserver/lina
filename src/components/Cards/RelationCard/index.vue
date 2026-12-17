@@ -49,7 +49,7 @@
                 type="danger"
                 @click="removeObject(obj)"
               >
-                <i class="fa fa-minus" />
+                <svg-icon icon-class="action-remove" />
               </el-button>
             </td>
           </tr>
@@ -75,9 +75,10 @@
 
 <script>
 import { createSourceIdCache } from '@/api/common'
-import { Select2 } from '@/components/Form/FormFields'
+import Select2 from '@/components/Form/FormFields/Select2.vue'
 import IBox from '@/components/Common/IBox/index.vue'
 import { mapGetters } from 'vuex'
+import * as _ from 'lodash-es'
 
 export default {
   name: 'RelationCard',
@@ -406,7 +407,7 @@ tr td {
 }
 
 tr.item td {
-  border-top: 1px dashed #ebeef5;
+  border-top: 1px dashed var(--el-border-color-lighter, #ebeef5);
 }
 
 .box-margin {

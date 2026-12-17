@@ -1,5 +1,5 @@
 <template>
-  <div class="table-action">
+  <div class="table-action" :class="{ 'table-action--pointer': pointerInteraction }">
     <div
       ref="toolbar"
       :class="[device, { 'has-left-actions': iHasLeftActions }]"
@@ -73,11 +73,20 @@
             <template #reference>
               <el-button
                 :aria-label="$t('SavedSearchConditions')"
-                :title="$t('SavedSearchConditions')"
-                class="search-history-button search-filter"
+                :class="{ 'is-active': searchHistoryVisible }"
+                :title="tableTooltip ? undefined : $t('SavedSearchConditions')"
+                class="search-history-button search-filter table-tool-button"
                 size="small"
               >
-                <svg-icon icon-class="history" />
+                <component
+                  :is="tableTooltip"
+                  v-if="tableTooltip"
+                  :content="$t('SavedSearchConditions')"
+                  :show-after="300"
+                >
+                  <svg-icon icon-class="nav-history" />
+                </component>
+                <svg-icon v-else icon-class="nav-history" />
               </el-button>
             </template>
             <div class="search-history-menu">
@@ -128,10 +137,10 @@
               :aria-pressed="quickFilterExpand"
               :class="{ 'is-active': quickFilterExpand }"
               :title="$t('Filter')"
-              class="quick-filter-toggle search-filter"
+              class="quick-filter-toggle search-filter table-tool-button"
               @click="$emit('update:quick-filter-expand', !quickFilterExpand)"
             >
-              <svg-icon icon-class="filter" />
+              <svg-icon icon-class="list-filter" />
             </el-button>
           </el-tooltip>
         </div>
@@ -272,12 +281,13 @@
 </template>
 
 <script>
-import _ from 'lodash'
+import * as _ from 'lodash-es'
+import inputModality from '@/components/Settings/inputModality'
 import LeftSide from './LeftSide.vue'
 import RightSide from './RightSide.vue'
 import AutoDataSearch from '@/components/Table/AutoDataSearch/index.vue'
 import DatetimeRangePicker from '@/components/Form/FormFields/DatetimeRangePicker.vue'
-import { getDaysAgo, getDaysFuture } from '@/utils/common/time'
+import { getRecentDateRange } from '@/utils/common/time'
 import LabelSearch from '@/components/Table/ListTable/TableAction/LabelSearch.vue'
 import NodeSearch from '@/components/Table/ListTable/TableAction/NodeSearch.vue'
 import { ObjectLocalStorage } from '@/utils/common/objectLocalStorage'
@@ -288,6 +298,8 @@ const SEARCH_INPUT_WIDTH = 280
 const MIN_SEARCH_INPUT_WIDTH = 180
 export default {
   name: 'TableAction',
+  mixins: [inputModality],
+  inject: { tableTooltip: { default: null } },
   components: {
     LabelSearch,
     NodeSearch,
@@ -319,10 +331,7 @@ export default {
     },
     datePicker: {
       type: Object,
-      default: () => ({
-        dateStart: getDaysAgo(7).toISOString(),
-        dateEnd: getDaysFuture(1).toISOString()
-      })
+      default: () => getRecentDateRange(7)
     },
     searchConfig: {
       type: Object,
@@ -546,6 +555,9 @@ export default {
       const gapWidth = (element, children) =>
         (parseFloat(getComputedStyle(element).columnGap) || 0) * Math.max(0, children.length - 1)
       const toolbarChildren = visibleChildren(toolbar)
+      this.iHasLeftActions = toolbarChildren.some(
+        (child) => child.classList.contains('left-side') && child.offsetWidth > 0
+      )
       const searchChildren = visibleChildren(search)
       const reservedWidth =
         toolbarChildren
@@ -932,12 +944,12 @@ export default {
 
     :deep(.action-item.el-dropdown > .el-button),
     :deep(.action-item.el-button) {
-      min-height: 30px;
+      min-height: var(--table-tool-size);
     }
   }
 
   .right-side {
-    height: 30px;
+    height: var(--table-tool-size);
     align-self: flex-start;
   }
 
@@ -946,19 +958,31 @@ export default {
     flex-direction: row;
     justify-content: flex-end;
     align-items: center;
-    gap: 2px;
+    gap: var(--data-actions-gap);
     min-width: 0;
 
     .search-filter {
       flex: 0 0 auto;
     }
 
+    // 全局日期范围固定为 32px，列表内跟随工具栏高度。
+    :deep(.datepicker.el-date-editor) {
+      height: var(--table-tool-size) !important;
+      min-height: var(--table-tool-size) !important;
+      max-height: var(--table-tool-size) !important;
+
+      :is(.el-range-input, .el-range-separator, .el-range__icon, .el-range__close-icon) {
+        height: calc(var(--table-tool-size) - 2px);
+        line-height: calc(var(--table-tool-size) - 2px);
+      }
+    }
+
     .search-primary {
-      margin-right: 6px;
+      margin-right: 4px;
     }
 
     &.has-label-filter .search-primary {
-      margin-left: 6px;
+      margin-left: 4px;
     }
 
     // 搜索框与前后的图标按钮保持清晰间距。
@@ -966,7 +990,7 @@ export default {
       flex: 0 1 var(--table-search-input-width, 280px);
       box-sizing: border-box;
       width: var(--table-search-input-width, 280px);
-      min-height: 30px;
+      min-height: var(--table-tool-size);
       min-width: 180px;
       max-width: 280px;
       font-size: 13px;
@@ -988,53 +1012,39 @@ export default {
     }
 
     .right-side-item.action-search.is-folded {
-      flex: 0 0 30px;
-      width: 30px;
-      height: 30px;
-      min-width: 30px;
-      max-width: 30px;
-      border: 0;
-      overflow: visible;
-    }
-
-    .quick-filter-toggle,
-    .search-history-button {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      box-sizing: border-box;
-      width: 30px;
-      min-width: 30px;
-      height: 30px;
-      margin: 0;
-      padding: 0;
-      color: var(--color-text-primary) !important;
+      flex: 0 0 var(--table-tool-size);
+      width: var(--table-tool-size);
+      min-width: var(--table-tool-size);
+      max-width: var(--table-tool-size);
+      height: var(--table-tool-size);
       border: 0;
-      border-radius: var(--list-corner-radius, 4px);
-      background-color: transparent;
-
-      .svg-icon {
-        width: 13px;
-        height: 13px;
-        margin: 0;
-        color: inherit !important;
-        fill: currentColor !important;
-        opacity: 1;
-      }
-
-      &:hover,
-      &.is-active {
-        color: var(--color-text-primary) !important;
-        background-color: rgba(0, 0, 0, 0.05);
-      }
+      overflow: visible;
     }
   }
 
   .search.left {
-    justify-content: flex-start;
-    margin-right: auto;
+    order: 0;
+    flex-grow: 1;
     margin-left: 0;
     padding: 0 !important;
+
+    // 搜索和日期排在弹性占位之前，筛选图标紧邻右侧工具按钮。
+    &::before {
+      content: '';
+      flex-grow: 1;
+    }
+
+    .search-primary {
+      order: -2;
+      margin-left: 0;
+    }
+
+    :deep(.datepicker) {
+      order: -1;
+      margin-left: 0;
+    }
   }
 
   .search.right {
@@ -1044,6 +1054,10 @@ export default {
 }
 
 .table-action__toolbar {
+  --table-tool-size: 30px;
+  --table-tool-icon-size: 14px;
+  --data-actions-gap: 4px;
+
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1053,9 +1067,58 @@ export default {
   max-width: none;
   margin: 0;
   padding: 0;
-  gap: 10px 4px;
+  gap: 10px var(--data-actions-gap);
 
-  :deep(.el-button:not(.is-circle)) {
+  :deep(.right-side-actions .el-button),
+  :deep(.table-tool-button.el-button) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: var(--table-tool-size);
+    min-width: var(--table-tool-size);
+    height: var(--table-tool-size);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--color-text-primary) !important;
+    background-color: transparent;
+    font-size: var(--table-tool-icon-size);
+
+    .svg-icon,
+    .pre-icon,
+    .el-icon,
+    .fa {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: var(--table-tool-icon-size);
+      height: var(--table-tool-icon-size);
+      margin: 0 !important;
+      color: inherit !important;
+      font-size: inherit;
+    }
+
+    html:not(.dark)
+      &:not(:hover, :active, :focus-visible, .is-active, [aria-expanded='true'])
+      .svg-icon {
+      opacity: 0.9;
+    }
+
+    &:not(.is-disabled):is(:hover, :active, .is-active, [aria-expanded='true']) {
+      background-color: var(--el-fill-color-darker);
+
+      // 9.41% black on white produces #e7e7e7, including on gray page backgrounds.
+      html:not(.dark) & {
+        background-color: color-mix(in srgb, #000 9.41%, var(--el-bg-color));
+      }
+    }
+  }
+
+  :deep(.el-button:not(.is-circle)),
+  :deep(.el-date-editor),
+  :deep(.el-select__wrapper),
+  :deep(.el-input:not(.el-input-group) > .el-input__wrapper) {
     border-radius: var(--list-corner-radius, 4px);
   }
 
@@ -1107,7 +1170,7 @@ export default {
   padding: 8px 10px;
   border: 1px solid var(--panel-border-color, var(--el-border-color));
   border-radius: var(--list-corner-radius, 4px);
-  background-color: #fff;
+  background-color: var(--panel-background-color, #fff);
 
   &__active,
   &__saved {
@@ -1185,11 +1248,11 @@ export default {
     color: var(--el-text-color-primary) !important;
     font-size: 10px;
     border-radius: 50%;
-    background-color: rgba(0, 0, 0, 0.08);
+    background-color: var(--el-fill-color-dark);
 
     &:hover {
-      color: #000 !important;
-      background-color: rgba(0, 0, 0, 0.16);
+      color: var(--el-text-color-primary) !important;
+      background-color: var(--el-fill-color-darker);
     }
   }
 
@@ -1255,7 +1318,7 @@ export default {
     color: var(--el-text-color-primary);
     font-size: 10px;
     border-radius: 50%;
-    background-color: rgba(0, 0, 0, 0.08);
+    background-color: var(--el-fill-color-dark);
     flex: 0 0 auto;
   }
 
@@ -1281,7 +1344,7 @@ export default {
     min-height: 24px;
     padding-top: 0;
     padding-bottom: 0;
-    background-color: #fff;
+    background-color: var(--panel-background-color, #fff);
     box-shadow: 0 0 0 1px var(--el-border-color) inset !important;
   }
 }
@@ -1342,7 +1405,7 @@ export default {
       font-size: 12px;
       white-space: nowrap;
       border-bottom: 1px solid var(--el-border-color-lighter);
-      background-color: #fff;
+      background-color: var(--panel-background-color, #fff);
     }
 
     &__item {

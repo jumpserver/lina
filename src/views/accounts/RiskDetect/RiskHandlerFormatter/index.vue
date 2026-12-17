@@ -69,6 +69,7 @@ import BaseFormatter from '@/components/Table/TableFormatters/base.vue'
 import { sleep } from '@/utils/common/time'
 import ReviewDraw from '@/views/accounts/RiskDetect/RiskHandlerFormatter/ReviewDrawer.vue'
 import { riskActions } from './const'
+import * as _ from 'lodash-es'
 
 export default {
   name: 'RiskSummaryFormatter',

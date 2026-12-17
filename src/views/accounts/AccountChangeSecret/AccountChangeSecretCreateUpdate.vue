@@ -3,10 +3,11 @@
 </template>
 
 <script>
+import { reportRecipientsField } from '@/views/accounts/Automation/reportRecipients'
 import { AutomationParams } from '@/components'
 import { NodeSelect, ResourceSelect } from '@/components/Form/FormFields'
 import { GenericCreateUpdatePage } from '@/layout/components'
-import { getChangeSecretFields } from '@/views/accounts/AccountChangeSecret/fields'
+import { getChangeSecretFields } from './fields'
 import { choiceValue, getApplicationCredential } from '@/api/applicationCredential'
 
 export default {
@@ -15,6 +16,7 @@ export default {
     GenericCreateUpdatePage
   },
   data() {
+    const fields = getChangeSecretFields()
     return {
       ready: false,
       pamRotation: null,
@@ -27,6 +29,7 @@ export default {
           length: 36
         },
         interval: 24,
+        account_match_mode: 'exact',
         accounts: [],
         secret_type: 'password',
         secret_strategy: 'specific',
@@ -36,7 +39,7 @@ export default {
       encryptedFields: ['secret'],
       fields: [
         [this.$t('Basic'), ['name']],
-        [this.$t('Asset'), ['accounts', 'assets', 'nodes']],
+        [this.$t('Asset'), ['account_match_mode', 'accounts', 'assets', 'nodes']],
         [
           this.$t('SecretKeyStrategy'),
           [
@@ -54,7 +57,7 @@ export default {
         [this.$t('Other'), ['check_conn_after_change', 'is_active', 'recipients', 'comment']]
       ],
       fieldsMeta: {
-        ...getChangeSecretFields(),
+        ...fields,
         assets: {
           type: 'resourceSelect',
           component: ResourceSelect,
@@ -99,16 +102,7 @@ export default {
             nodes: this.node_ids
           }
         },
-        recipients: {
-          type: 'resourceSelect',
-          component: ResourceSelect,
-          helpText: this.$t('OnlyMailSend'),
-          el: {
-            value: [],
-            url: '/api/v1/users/users/?fields_size=mini',
-            resourceName: this.$t('Users')
-          }
-        }
+        recipients: reportRecipientsField()
       },
       createSuccessNextRoute: { name: 'AccountChangeSecretList' },
       updateSuccessNextRoute: { name: 'AccountChangeSecretList' },
@@ -182,6 +176,7 @@ export default {
       if (!this.pamRotation) return
       for (const name of [
         'assets',
+        'account_match_mode',
         'accounts',
         'nodes',
         'secret_type',

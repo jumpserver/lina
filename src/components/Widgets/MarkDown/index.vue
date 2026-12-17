@@ -10,23 +10,38 @@
         <el-input v-model="iValue" autosize :rows="rows" type="textarea" @change="onChange" />
       </el-col>
       <el-col v-show="isShow" :span="span">
-        <VueMarkdown class="result-html" :source="sanitizedValue" :html="false" :show="true" />
+        <VueMarkdown
+          class="result-html"
+          :source="sanitizedValue"
+          :html="false"
+          :breaks="breaks"
+          :preserve-indent="preserveIndent"
+        />
       </el-col>
     </el-row>
-    <VueMarkdown v-else class="source" :html="html" :source="sanitizedValue" />
+    <VueMarkdown
+      v-else
+      class="source"
+      :html="html"
+      :source="sanitizedValue"
+      :breaks="breaks"
+      :preserve-indent="preserveIndent"
+    />
   </div>
 </template>
 
 <script>
 import 'github-markdown-css/github-markdown-light.css'
-import DOMPurify from 'dompurify'
 import VueMarkdown from '@/components/Widgets/VueMarkdown/index.vue'
+import { sanitizeMarkdownContent } from './sanitize'
 
 export default {
   components: {
     VueMarkdown
   },
   props: {
+    breaks: Boolean,
+    preserveIndent: Boolean,
     value: {
       type: String,
       default: ''
@@ -66,6 +81,7 @@ export default {
     }
   },
   mounted() {
+    if (!this.preview) return
     this.$nextTick(() => {
       this.resizeObserver = new ResizeObserver((entries) => {
         const height = entries[0].target.offsetHeight
@@ -73,47 +89,17 @@ export default {
           this.height = height
         }
       })
-      const el = document.querySelector('.result-html')
+      const el = this.$el.querySelector('.result-html')
       if (el) {
         this.resizeObserver.observe(el)
       }
     })
   },
   beforeUnmount() {
-    const el = document.querySelector('.result-html')
-    if (el) {
-      this.resizeObserver.unobserve(el)
-    }
-    this.resizeObserver = null
+    this.resizeObserver?.disconnect()
   },
   methods: {
-    sanitizeContent(content) {
-      if (!content) return ''
-
-      return DOMPurify.sanitize(content, {
-        ALLOWED_TAGS: [
-          'p',
-          'h1',
-          'h2',
-          'h3',
-          'h4',
-          'h5',
-          'h6',
-          'ul',
-          'ol',
-          'li',
-          'strong',
-          'em',
-          'code',
-          'pre',
-          'blockquote',
-          'a'
-        ],
-        ADD_ATTR: ['target'],
-        FORBID_TAGS: ['script', 'style', 'iframe', 'frame', 'object', 'embed'],
-        FORBID_ATTR: ['onerror', 'onload', 'onclick', 'onmouseover']
-      })
-    },
+    sanitizeContent: sanitizeMarkdownContent,
     onChange() {
       const sanitizedValue = this.sanitizeContent(this.iValue)
       this.iValue = sanitizedValue

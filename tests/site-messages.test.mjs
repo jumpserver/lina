@@ -32,13 +32,13 @@ class FakeWebSocket {
 }
 
 const component = new Function(
+  'defineAsyncComponent',
   'Dialog',
-  'MarkdownRenderer',
   'toSafeLocalDateStr',
   'WebSocket',
   'document',
   descriptor.script.content.replace(/^import .*$/gm, '').replace('export default', 'return')
-)({}, {}, String, FakeWebSocket, {
+)((loader) => loader, {}, String, FakeWebSocket, {
   location: { protocol: 'https:', hostname: 'jumpserver.example', port: '' }
 })
 

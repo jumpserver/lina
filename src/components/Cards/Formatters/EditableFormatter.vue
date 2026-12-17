@@ -43,7 +43,7 @@
 </template>
 
 <script>
-import { cloneDeep } from 'lodash'
+import { cloneDeep } from 'lodash-es'
 import { getErrorResponseMsg } from '@/utils/common'
 import ItemValue from '../DetailCard/ItemValue.vue'
 

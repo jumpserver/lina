@@ -1,0 +1,404 @@
+// Shared by settings cards, forms, dialogs and hand-written drawer fields.
+// Leave line height to each layout so switches and inline controls stay aligned.
+html.dark {
+  --settings-field-label-color: var(--el-text-color-primary);
+  --settings-strong-text-color: var(--el-text-color-primary);
+}
+
+:is(.settings-data-form, .settings-field-labels)
+  .data-form-container
+  .form-fields.el-form
+  .el-form-item
+  .el-form-item__label,
+.settings-dialog .el-form:not(.form-fields) .el-form-item > .el-form-item__label,
+.settings-field-label {
+  --settings-field-label-weight: 500;
+  color: var(--settings-field-label-color, #1f2328);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: var(--settings-field-label-weight);
+}
+
+.settings-catalog-card__heading-text.settings-field-label {
+  --settings-field-label-weight: 600;
+}
+
+.settings-section-heading {
+  // Keep the sticky heading opaque and match the surrounding card or panel.
+  --settings-section-background: var(
+    --el-card-bg-color,
+    var(--panel-background-color, var(--el-bg-color, #fff))
+  );
+  position: sticky;
+  // Sticky offsets start at the scroll container's content edge.
+  inset-block-start: calc(0px - var(--page-scroll-padding-top, 0px));
+  z-index: 10;
+  background-color: var(--settings-section-background);
+}
+
+.settings-section-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 6px 0;
+  border: 0;
+  border-radius: var(--list-corner-radius, 4px);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+
+  .el-icon {
+    flex: none;
+    font-size: 12px;
+  }
+
+  @media (hover: hover) {
+    &[aria-expanded='true']:not(:hover):not(:focus-visible) .el-icon {
+      opacity: 0;
+    }
+  }
+}
+
+.settings-section-toggle--marked {
+  &::before {
+    // WebKit omits a flex-basis-only marker when sizing an inline-flex button.
+    flex: none;
+    width: 3px;
+    height: 1em;
+    border-radius: 2px;
+    background: var(--el-color-primary);
+    content: '';
+  }
+}
+
+:where(.settings-card:not(.settings-form-card)) .el-form-item {
+  &:has(
+      .el-input__inner:focus,
+      .el-textarea__inner:focus,
+      .el-select [role='combobox'][aria-expanded='true'],
+      :is(.el-radio-group, .el-checkbox-group):hover input:enabled,
+      :is(.el-radio__original, .el-checkbox__original):focus-visible
+    )
+    > .el-form-item__label {
+    --settings-field-label-color: var(--el-color-primary);
+  }
+
+  // Extend the native button or switch label over the gap without forwarding clicks.
+  &:has(.settings-manage-trigger:enabled),
+  &.settings-row--switch:has(> .el-form-item__content > .el-switch:not(.is-disabled)) {
+    position: relative;
+
+    .el-switch__core {
+      transition:
+        border-color var(--el-transition-duration),
+        background-color var(--el-transition-duration),
+        box-shadow 150ms ease;
+    }
+
+    &:has(.settings-manage-trigger:hover, > label[for]:hover, .el-switch:hover) {
+      > .el-form-item__label {
+        --settings-field-label-color: var(--el-color-primary);
+      }
+
+      .el-switch:not(.is-disabled) .el-switch__core {
+        --settings-switch-halo: color-mix(in srgb, var(--el-switch-off-color) 40%, transparent);
+        box-shadow: 0 0 0 3px var(--settings-switch-halo);
+      }
+
+      .el-switch.is-checked .el-switch__core {
+        --settings-switch-halo: color-mix(in srgb, var(--el-switch-on-color) 16%, transparent);
+      }
+    }
+
+    .settings-manage-trigger::after,
+    &.settings-row--switch > label[for]::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      cursor: pointer;
+    }
+
+    // Descriptions, count links and errors keep their own pointer behavior.
+    > .el-form-item__content > :is(.help-block, .el-form-item__error, .settings-disclosure) {
+      position: relative;
+    }
+  }
+}
+
+.el-button.is-link .settings-field-action__icon + span {
+  margin-inline-start: 2px;
+}
+
+// Element Plus uses filled SVG paths, which do not inherit font weight.
+// Give gears the same stroke as icons paired with bold action text.
+.settings-manage-trigger .el-icon > svg,
+:is(.settings-manage-button, .settings-field-action)
+  > span
+  > .el-icon:not(.is-loading):has(+ span)
+  > svg {
+  stroke: currentColor;
+  stroke-width: max(0%, calc((var(--settings-action-font-weight, 600) - 400) * 0.012%));
+  stroke-linejoin: round;
+}
+
+.settings-select-options .settings-option-default {
+  margin-inline-start: 8px;
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+}
+
+.settings-form-actions > .el-button.el-button--small,
+.settings-form-actions > .form-action-hint > .el-button.el-button--small {
+  flex-shrink: 0;
+  height: 30px;
+  min-height: 30px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--list-corner-radius, 4px);
+  font-size: 12px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+// Opt in only migrated settings forms and their teleported dialogs.
+// Inputs stay quiet until focused; buttons/selects change only their surface.
+.settings-data-form,
+.el-dialog.dialog.settings-dialog,
+.settings-color-picker-panel {
+  // Settings controls share the same radius, including controls rendered
+  // directly in a dialog/drawer rather than inside an el-form-item.
+  .el-button:not(.is-circle):not(.is-round),
+  .el-input__wrapper,
+  .el-select__wrapper,
+  .el-textarea__inner {
+    border-radius: var(--list-corner-radius, 4px);
+  }
+
+  .el-input-group--append > .el-input__wrapper {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  .el-input-group--prepend > .el-input__wrapper {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+
+  .el-input,
+  .el-textarea {
+    --el-border-color-hover: var(--el-border-color);
+    --el-input-hover-border-color: var(--el-border-color);
+  }
+
+  .el-select {
+    --el-border-color-hover: var(--el-border-color);
+    --el-select-border-color-hover: var(--el-border-color);
+  }
+
+  .settings-dialog-link {
+    padding: 0;
+    border: 0;
+    color: var(--color-link, var(--el-color-primary));
+    background: transparent;
+    font: inherit;
+    font-size: 12px;
+    line-height: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+    cursor: pointer;
+
+    &.settings-dialog-link--danger {
+      color: var(--el-color-danger);
+    }
+
+    &:hover,
+    &:active {
+      border: 0;
+      background: transparent;
+      text-decoration-thickness: 1px;
+    }
+
+    &:disabled,
+    &[aria-disabled='true'] {
+      color: var(--el-disabled-text-color);
+      cursor: not-allowed;
+    }
+  }
+
+  .el-button {
+    --el-button-font-weight: var(--settings-action-font-weight, 600);
+    --el-button-hover-text-color: var(--el-button-text-color);
+    --el-button-hover-link-text-color: var(--el-button-text-color);
+    --el-button-hover-border-color: var(--el-button-border-color);
+    --el-button-hover-bg-color: var(--settings-control-hover-background, var(--el-fill-color));
+    --el-button-active-text-color: var(--el-button-text-color);
+    --el-button-active-color: var(--el-button-text-color);
+    --el-button-active-border-color: var(--el-button-border-color);
+    --el-button-active-bg-color: var(--el-button-hover-bg-color);
+  }
+
+  .el-button,
+  .el-button.el-button--small,
+  .dialog-footer .el-button {
+    font-weight: var(--settings-action-font-weight, 600);
+  }
+
+  .el-button.settings-reset-action {
+    font-weight: 400;
+  }
+
+  @each $type in primary, success, warning, danger, info {
+    .el-button--#{$type}:not(.is-plain):not(.is-text):not(.is-link) {
+      --el-button-hover-bg-color: var(--el-color-#{$type}-dark-2);
+    }
+
+    .el-button--#{$type}.is-plain {
+      --el-button-hover-bg-color: var(--el-color-#{$type}-light-8);
+    }
+  }
+
+  // Keep the whole icon and label clickable, but underline only the label.
+  .el-button.settings-field-action.is-link {
+    height: 28px;
+    padding: 0;
+    border: 0;
+    text-decoration: none;
+
+    &:not(.is-disabled, .is-loading) {
+      color: var(--color-text-secondary);
+
+      &:hover {
+        color: var(--el-color-primary);
+
+        .settings-field-action__label {
+          text-decoration: underline;
+          text-underline-offset: 3px;
+        }
+      }
+    }
+  }
+
+  .el-button.is-link:not(.is-disabled):not(
+      .settings-password-input__clear,
+      .settings-field-action
+    ):not(.settings-reset-action):is(:hover, :active) {
+    background-color: var(--settings-control-hover-background, var(--el-fill-color));
+  }
+
+  // A temporary background layer deepens each control's existing hover surface,
+  // including semantic buttons, without changing its text/border or focus state.
+  // Native :active removes the layer on release, even when the menu stays open.
+  .el-button:not(.is-disabled):not(.is-loading):not(
+      .settings-password-input__clear,
+      .settings-field-action
+    ):not(.settings-reset-action.is-link):active,
+  .el-select__wrapper:not(.is-disabled):active {
+    background-image: var(
+      --settings-control-active-overlay,
+      linear-gradient(rgb(0 0 0 / 6%), rgb(0 0 0 / 6%))
+    );
+    transition-duration: 0s;
+  }
+}
+
+.el-dialog.dialog.settings-dialog .el-dialog__headerbtn {
+  &:hover {
+    background-color: var(--el-fill-color);
+  }
+
+  &:active {
+    background-image: linear-gradient(rgb(0 0 0 / 6%), rgb(0 0 0 / 6%));
+  }
+
+  &:is(:hover, :focus, :active) .el-dialog__close {
+    color: var(--el-text-color-secondary);
+  }
+}
+
+// Opt in to the same choice tiles for plain form fields and custom groups.
+.settings-data-form .el-form-item__content .settings-checkbox-grid.el-checkbox-group {
+  display: grid;
+  grid-template-columns: repeat(var(--settings-checkbox-columns, 2), minmax(0, 1fr));
+  align-items: stretch;
+  gap: 8px 12px;
+
+  @container settings-card (max-width: 350px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .el-checkbox__inner {
+    border-radius: var(--list-corner-radius, 4px) !important;
+  }
+
+  .el-checkbox.el-checkbox--small {
+    --el-checkbox-font-size: 13px;
+    --el-checkbox-checked-text-color: var(--color-text-primary);
+    align-items: flex-start;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    height: auto;
+    min-height: 36px;
+    margin: 0;
+    padding: 7px 10px;
+    border: 1px solid var(--el-border-color-light);
+    border-radius: var(--list-corner-radius, 4px);
+    background: var(--el-bg-color);
+    white-space: normal;
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease;
+
+    &:not(.is-disabled):hover {
+      border-color: var(--el-border-color);
+      background-color: var(--el-fill-color-lighter);
+    }
+
+    &.is-checked:not(.is-disabled) {
+      border-color: var(--el-border-color);
+      background-color: var(--el-fill-color-light);
+
+      &:hover {
+        background-color: var(--el-fill-color);
+      }
+    }
+
+    &.is-disabled {
+      border-color: var(--el-border-color-light);
+      background: var(--el-fill-color-light);
+    }
+
+    .el-checkbox__input {
+      display: inline-flex;
+      align-items: center;
+      flex: 0 0 auto;
+      height: 20px;
+      margin: 0;
+    }
+
+    .el-checkbox__label {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0 7px;
+      min-width: 0;
+      padding-inline-start: 7px;
+      line-height: 20px;
+      white-space: normal;
+      overflow: visible;
+      overflow-wrap: anywhere;
+    }
+
+    @media (pointer: coarse) {
+      min-height: 44px;
+      padding-block: 10px;
+    }
+  }
+}

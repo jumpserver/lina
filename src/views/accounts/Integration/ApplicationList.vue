@@ -106,7 +106,6 @@ export default {
                 {
                   name: 'copy-account-info',
                   title: vm.$t('CopyApplicationAccountInfo'),
-                  icon: 'fa-regular fa-copy',
                   has: vm.$hasPerm('accounts.change_integrationapplication'),
                   callback: async ({ row }) => {
                     const app = await vm.$axios.get(

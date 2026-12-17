@@ -17,12 +17,12 @@
         <el-button
           ref="triggerButton"
           :aria-label="buttonTitle"
-          :class="{ 'is-active': selectedNode !== null }"
+          :class="{ 'is-active': popoverVisible || selectedNode !== null }"
           :title="buttonTitle"
-          class="node-search__button"
+          class="node-search__button table-tool-button"
           size="small"
         >
-          <svg-icon icon-class="tree" />
+          <svg-icon icon-class="nav-network" />
           <span v-if="selectedNode" class="node-search__indicator" />
         </el-button>
       </template>
@@ -236,14 +236,14 @@ export default {
         {
           name: 'asset',
           title: this.$t('NodeTree'),
-          icon: 'fa-solid fa-diagram-project',
+          icon: 'nav-network',
           treeComponent: 'XTree',
           treeSetting: this.treeSettings.asset
         },
         {
           name: 'type',
           title: this.$t('TypeTree'),
-          icon: 'fa-solid fa-shapes',
+          icon: 'nav-shapes',
           treeComponent: 'XTree',
           treeSetting: this.treeSettings.type
         }
@@ -789,39 +789,12 @@ export default {
 
   &__button.el-button {
     position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 30px;
-    min-width: 30px;
-    height: 30px;
-    margin: 0;
-    padding: 0;
-    border: 1px solid var(--color-border);
-    border-radius: 4px;
-    background: #fff;
-    color: var(--color-text-primary) !important;
-
-    &:hover,
-    &:focus-visible {
-      background: rgba(0, 0, 0, 0.05);
-      color: var(--color-text-primary) !important;
-    }
-
-    .svg-icon {
-      width: 12px;
-      height: 12px;
-      margin: 0;
-      color: inherit !important;
-      fill: currentColor !important;
-      opacity: 0.72;
-    }
   }
 
   &__indicator {
     position: absolute;
-    top: 4px;
-    right: 4px;
+    top: 2px;
+    right: 2px;
     width: 5px;
     height: 5px;
     border: 1px solid #fff;

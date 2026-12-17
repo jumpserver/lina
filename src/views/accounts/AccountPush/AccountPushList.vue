@@ -13,6 +13,8 @@ import { ActionsFormatter, DetailFormatter } from '@/components/Table/TableForma
 import AmountFormatter from '@/components/Table/TableFormatters/AmountFormatter.vue'
 import { openTaskPage } from '@/utils/jms/index'
 import { GenericListTable } from '@/layout/components'
+import { accountMatchLabel } from '@/views/accounts/AccountChangeSecret/accountMatch'
+
 export default {
   name: 'AccountPushList',
   components: {
@@ -59,7 +61,9 @@ export default {
           },
           accounts: {
             formatter: function (row) {
-              return <span> {row.accounts.join(', ')} </span>
+              const names = row.accounts.join(', ')
+              const mode = row.account_match_mode?.value || row.account_match_mode || 'exact'
+              return mode === 'exact' ? names : `${accountMatchLabel(mode)} · ${names}`
             }
           },
           secret_strategy: {
@@ -138,7 +142,7 @@ export default {
           {
             name: 'BatchDisable',
             title: this.$t('DisableSelected'),
-            icon: 'fa-solid fa-ban',
+            icon: 'action-disable',
             can: ({ selectedRows }) =>
               selectedRows.length > 0 && this.$hasPerm('accounts.change_pushaccountautomation'),
             callback: ({ selectedRows, reloadTable }) =>
@@ -147,7 +151,7 @@ export default {
           {
             name: 'BatchActivate',
             title: this.$t('ActivateSelected'),
-            icon: 'fa-circle-check',
+            icon: 'action-activate',
             can: ({ selectedRows }) =>
               selectedRows.length > 0 && this.$hasPerm('accounts.change_pushaccountautomation'),
             callback: ({ selectedRows, reloadTable }) =>

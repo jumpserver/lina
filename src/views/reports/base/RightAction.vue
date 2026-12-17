@@ -71,7 +71,7 @@
       :report-type="name"
       :show-visibility-options="!navMode && !isCustomizeMode"
       :table-options="tableOptions"
-      :visible.sync="showCreateDialog"
+      v-model:visible="showCreateDialog"
       @created="handleCreated"
     />
     <ReportExportDialog
@@ -79,7 +79,7 @@
       :report-id="reportId"
       :report-name="title"
       :report-query="$route.query"
-      :visible.sync="showExportDialog"
+      v-model:visible="showExportDialog"
     />
   </div>
 </template>
@@ -93,7 +93,6 @@ import {
   fetchReportDetailShared,
   invalidateReportDetailCache
 } from './reportUtils'
-import { exportElementToPdf } from '@/utils/common/pdf'
 
 const REPORT_ACTION_PERM_MAP = {
   UserLoginReport: {
@@ -327,6 +326,7 @@ export default {
       this.$message.success(this.$t('Export') + '...')
       try {
         await this.$nextTick()
+        const { exportElementToPdf } = await import('@/utils/common/pdf')
         await exportElementToPdf(reportContainer, {
           filename: `${this.title}.pdf`,
           ignoreElements: function (el) {

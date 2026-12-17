@@ -60,11 +60,11 @@ export default {
 .card {
   width: 100%;
   padding: 20px;
-  background-color: #fff;
+  background-color: var(--panel-background-color);
 
   .card-content {
     padding-bottom: 16px;
-    border-bottom: 1px solid #eff0f1;
+    border-bottom: 1px solid var(--color-border);
 
     .title,
     .num {

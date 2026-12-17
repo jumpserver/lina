@@ -1,51 +1,78 @@
 <template>
-  <IBox>
-    <GenericCreateUpdateForm
-      v-bind="$data"
-      :create-success-next-route="successUrl"
-      :has-detail-in-msg="false"
-      :submit-method="submitMethod"
-      :update-success-next-route="successUrl"
-    />
-  </IBox>
+  <SettingsForm
+    url="/api/v1/settings/setting/?category=basic"
+    save-mode="manual"
+    :fields="fields"
+    :fields-meta="fieldsMeta"
+    :can-submit="$hasPerm('settings.change_basic')"
+    :after-save="updateHelpLinks"
+  />
 </template>
 
 <script>
-import { IBox } from '@/components'
-import rules from '@/components/Form/DataForm/rules'
-import GenericCreateUpdateForm from '@/layout/components/GenericCreateUpdateForm/index.vue'
+import { SettingsForm, SettingsInput } from '@/components/Settings'
+import SiteUrlInput from './SiteUrlInput.vue'
+
+const helpLinks = ['HELP_DOCUMENT_URL', 'HELP_SUPPORT_URL']
+// Top bar Help menu items opened by each link.
+const helpMenuItems = { HELP_DOCUMENT_URL: 'Docs', HELP_SUPPORT_URL: 'Support' }
 
 export default {
   name: 'Basic',
-  components: {
-    GenericCreateUpdateForm,
-    IBox
-  },
+  components: { SettingsForm },
   data() {
+    const formSections = [
+      { id: 'site', title: 'SiteInfo', fields: ['SITE_URL'] },
+      { id: 'navigation', title: 'HelpMenu', fields: helpLinks }
+    ]
+    const fields = formSections.flatMap((section) => section.fields)
+    const fieldsMeta = Object.fromEntries(
+      fields.map((name) => [
+        name,
+        {
+          component: SettingsInput,
+          attrs: { class: 'settings-row--bounded' },
+          el: { type: 'url', inlineEdit: true },
+          helpTextAsTip: false,
+          helpTextAsPlaceholder: false
+        }
+      ])
+    )
+    fieldsMeta.SITE_URL.component = SiteUrlInput
+    fieldsMeta.SITE_URL.required = true
+    fieldsMeta.SITE_URL.helpText = this.$t('SiteUrlHelp')
+    fieldsMeta.SITE_URL.helpDetails = this.$t('SiteURLTip')
+    for (const name of helpLinks) {
+      const menu = `${this.$t('Help')} → ${this.$t(helpMenuItems[name])}`
+      fieldsMeta[name].helpText = this.$t('HelpMenuLinkHelp', { menu })
+    }
     return {
       fields: [
-        [this.$t('Basic'), ['SITE_URL']], // 'USER_GUIDE_URL',]
-        [this.$t('Navigation'), ['HELP_DOCUMENT_URL', 'HELP_SUPPORT_URL']]
+        [
+          '',
+          fields,
+          {
+            subgroup: true,
+            compact: true,
+            formCard: true,
+            formSections,
+            restoreDefaultFields: helpLinks
+          }
+        ]
       ],
-      fieldsMeta: {
-        SITE_URL: {
-          rules: [rules.Required],
-          helpText: this.$t('SiteURLTip')
-        }
-      },
-      successUrl: { name: 'Basic' },
-      url: '/api/v1/settings/setting/?category=basic'
+      fieldsMeta
     }
   },
   methods: {
-    submitMethod() {
-      return 'patch'
-    },
-    noValidLicense() {
-      return !this.$store.getters.hasValidLicense
+    updateHelpLinks(saved, changes) {
+      const updated = helpLinks.filter((field) => Object.hasOwn(changes, field))
+      if (!updated.length) return
+      const settings = { ...this.$store.getters.publicSettings }
+      for (const field of updated) {
+        settings[field] = Object.hasOwn(saved || {}, field) ? saved[field] : changes[field]
+      }
+      this.$store.commit('settings/SET_PUBLIC_SETTINGS', settings)
     }
   }
 }
 </script>
-
-<style scoped></style>

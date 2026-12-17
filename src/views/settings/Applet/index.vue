@@ -1,5 +1,5 @@
 <template>
-  <TabPage v-model:active-menu="activeMenu" :submenu="submenu">
+  <TabPage v-model:active-menu="activeMenu" :submenu="submenu" :content-centered="false">
     <keep-alive>
       <component :is="activeMenu" />
     </keep-alive>

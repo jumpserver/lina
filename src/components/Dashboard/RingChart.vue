@@ -10,6 +10,9 @@ import 'echarts/lib/component/legend'
 
 import Decimal from 'decimal.js'
 import Echart from '@/components/Dashboard/Echart.vue'
+import { colorToRgba } from '@/utils/theme/color'
+import { resolveThemeColors } from '@/utils/theme/palette'
+import { mapGetters } from 'vuex'
 
 export default {
   components: { Echart },
@@ -20,7 +23,16 @@ export default {
     }
   },
   computed: {
+    ...mapGetters(['resolvedTheme']),
+    chartColors() {
+      // 颜色跟随模式与部署主题，切换后 options 需要重新计算。
+      return resolveThemeColors(this.$store.state.settings.themeColors || {}, this.resolvedTheme)
+    },
     options() {
+      const themeColors = this.chartColors
+      const primary = themeColors['--color-primary']
+      const textPrimary = themeColors['--color-text-primary']
+      const textSecondary = themeColors['--color-text-secondary']
       const { total = 0, active = 0, title, color, colors } = this.config
       const activeDecimal = new Decimal(active)
       const totalDecimal = new Decimal(total)
@@ -44,7 +56,7 @@ export default {
           {
             text: formatTitle(this.config.chartTitle),
             textStyle: {
-              color: '#646A73',
+              color: textSecondary,
               fontSize: 12,
               lineHeight: 16,
               rich: {
@@ -65,19 +77,19 @@ export default {
             text: active,
             textStyle: {
               fontSize: 24,
-              color: '#1F2329'
+              color: textPrimary
             },
             subtext: this.$t('Proportion') + ' ' + percentage + '%',
             subtextStyle: {
               fontSize: 12,
-              color: '#646A73'
+              color: textSecondary
             }
           }
         ],
         legend: {
           show: false
         },
-        color: colors || [color, 'rgba(43, 147, 124, 0.05)'],
+        color: colors || [color || primary, colorToRgba(primary, 0.12)],
         tooltip: {
           trigger: 'item',
           formatter: '{a} <br/>{b}: {d}%'

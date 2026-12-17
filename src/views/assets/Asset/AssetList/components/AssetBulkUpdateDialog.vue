@@ -38,6 +38,16 @@ export default {
   data() {
     const meta = assetFieldsMeta(this)
     const exclude = ['device', 'cloud', 'web']
+    const zoneDisabledIds = new Set()
+    const rememberAsset = (row) => {
+      if (
+        exclude.includes(row.category?.value ?? row.category) ||
+        row.auto_config?.gateway_enabled === false
+      ) {
+        zoneDisabledIds.add(row.id)
+      }
+    }
+    this.selectedRows.forEach(rememberAsset)
     const platformQuery = this.category === 'all' ? '' : this.category
     return {
       tips: this.$t('AssetBulkUpdateTips'),
@@ -45,6 +55,7 @@ export default {
         label: this.$t('Asset'),
         url: '/api/v1/assets/assets/?fields_size=mini',
         resourceName: this.$t('Assets'),
+        dialogProps: { onAddResource: rememberAsset },
         queryParams: this.category === 'all' ? {} : { category: this.category },
         nodeFilter: {
           treeUrl: '/api/v1/assets/nodes/children/tree/?asset_amount=0&all=all',
@@ -55,7 +66,7 @@ export default {
       formSetting: {
         url: '/api/v1/assets/assets/',
         hasSaveContinue: false,
-        fields: ['platform', 'nodes', 'zone', 'labels', 'is_active', 'comment'],
+        fields: ['platform', 'nodes', 'owner', 'zone', 'labels', 'is_active', 'comment'],
         fieldsMeta: {
           platform: {
             el: {
@@ -75,10 +86,16 @@ export default {
             ...meta.nodes,
             label: this.$t('Node')
           },
+          owner: {
+            ...meta.owner,
+            // Bulk fields start checked. Only send an owner when a user is selected.
+            outputFormat: (value) => value || undefined
+          },
           zone: {
             ...meta.zone,
             label: this.$tc('Zone'),
-            disabled: exclude.includes(this.category)
+            disabled: exclude.includes(this.category),
+            disabledForTargets: (ids) => ids.some((id) => zoneDisabledIds.has(id))
           },
           labels: {
             ...meta.labels,

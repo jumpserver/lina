@@ -430,8 +430,6 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-$origin-color: #ffffff;
-
 .tree-table-content {
   display: flex;
   flex-wrap: nowrap;
@@ -447,9 +445,9 @@ $origin-color: #ffffff;
     flex: none;
     min-width: 0;
     border: 1px solid var(--panel-border-color, var(--el-border-color));
-    border-radius: var(--el-card-border-radius, 4px);
+    border-radius: var(--list-corner-radius, 4px);
     overflow: hidden;
-    background: $origin-color;
+    background: var(--panel-background-color, #fff);
     color: var(--color-border);
     transition: border-color 0.15s ease;
 

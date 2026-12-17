@@ -79,6 +79,8 @@
   }
 
   .hideSidebar {
+    --sidebar-space-gained: #{$sideBarWidth - $sideBarCollapsedWidth};
+
     .sidebar-container {
       width: $sideBarCollapsedWidth !important;
       flex-basis: $sideBarCollapsedWidth;
@@ -116,6 +118,8 @@
 
   // mobile responsive
   .mobile {
+    --sidebar-space-gained: #{$sideBarWidth};
+
     .main-container {
       overflow: hidden;
     }

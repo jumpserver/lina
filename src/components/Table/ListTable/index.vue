@@ -58,11 +58,11 @@ import TableAction from './TableAction/index.vue'
 import AutoDataTable from '../AutoDataTable/index.vue'
 import QuickFilter from './TableAction/QuickFilter.vue'
 import { useListTableViewport } from './useListTableViewport'
-import { getDayEnd, getDaysAgo } from '@/utils/common/time'
+import { getRecentDateRange } from '@/utils/common/time'
 import { ObjectLocalStorage } from '@/utils/common/objectLocalStorage'
 import isFalsey from '@/components/Table/DataTable/compenents/el-data-table/utils/is-falsey'
 import i18n from '@/i18n/i18n'
-import _ from 'lodash'
+import * as _ from 'lodash-es'
 
 const LIST_TABLE_KEY = Symbol('listTable')
 const ACTIVATION_REFRESH_POLICIES = ['always', 'route-change', 'never']
@@ -143,10 +143,11 @@ export default {
     }
     if (this.headerActions.hasDatePicker) {
       const datePicker = this.headerActions.datePicker || {}
+      const dateRange = getRecentDateRange(7)
       extraQuery = {
         ...extraQuery,
-        date_from: datePicker.dateStart || getDaysAgo(7).toISOString(),
-        date_to: datePicker.dateEnd || this.$moment(getDayEnd()).add(1, 'day').toISOString()
+        date_from: datePicker.dateStart || dateRange.dateStart,
+        date_to: datePicker.dateEnd || dateRange.dateEnd
       }
       this.headerActions.datePicker = Object.assign(
         {
@@ -415,8 +416,8 @@ export default {
     closeNodeSearch() {
       return this.$refs.tableAction?.closeNodeSearch()
     },
-    handleTableSettingClick() {
-      this.$refs.dataTable?.openColumnSetting()
+    handleTableSettingClick({ trigger }) {
+      this.$refs.dataTable?.openColumnSetting(trigger)
     },
     handleFilterExpandChanged(expand) {
       this.filterExpand = expand
@@ -537,12 +538,9 @@ export default {
         dateTo = attrs[1].toISOString()
       } catch (e) {
         this.$log.error('Handle date change error: ', attrs)
-        dateFrom = new Date()
-        dateFrom.setDate(dateFrom.getDate() - 5)
-        dateFrom = dateFrom.toISOString()
-        dateTo = new Date()
-        dateTo.setDate(dateTo.getDate() + 1)
-        dateTo = dateTo.toISOString()
+        const dateRange = getRecentDateRange(7)
+        dateFrom = dateRange.dateStart
+        dateTo = dateRange.dateEnd
       }
       this.extraQuery['date_from'] = dateFrom
       this.extraQuery['date_to'] = dateTo
@@ -573,6 +571,7 @@ export default {
 <style lang="scss" scoped>
 .list-table {
   --list-corner-radius: 4px;
+  --list-compact-radius: 3px;
 
   display: flex;
   flex-direction: column;
@@ -584,6 +583,8 @@ export default {
   min-width: 0;
 
   > :deep(.ibox) {
+    --el-card-border-radius: var(--list-corner-radius);
+
     // Element Plus transitions all card properties by default, including the
     // flex sizing applied when a list fills its page. Never animate that layout.
     transition: none;

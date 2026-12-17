@@ -1,15 +1,15 @@
 <template>
   <div>
-    <el-badge
-      :hidden="assignedTicketCount === 0"
-      :value="assignedTicketCount"
-      size="small"
-      type="primary"
-    >
-      <el-link class="el-link" target="_blank" @click="goToTickets">
-        <svg-icon icon-class="ticket" />
-      </el-link>
-    </el-badge>
+    <el-link target="_blank" underline="never" @click="goToTickets">
+      <el-badge
+        :hidden="assignedTicketCount === 0"
+        :value="assignedTicketCount"
+        size="small"
+        type="primary"
+      >
+        <svg-icon icon-class="nav-clipboard" />
+      </el-badge>
+    </el-link>
   </div>
 </template>
 
@@ -49,10 +49,6 @@ export default {
   color: #606266 !important;
   font-size: 13px;
   font-weight: 400;
-}
-
-.el-badge :deep(.el-badge__content.is-fixed) {
-  top: 10px;
 }
 
 .icon {

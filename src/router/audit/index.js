@@ -9,7 +9,8 @@ import TicketRoutes from './tickets'
 import empty from '@/layout/empty'
 import store from '@/store'
 import { hasPermission } from '@/utils/jms/permission'
-import { anyAuditReportPermission } from '@/views/reports/center/permissions'
+import { auditReportPermissions, reportPermissions } from '@/views/reports/center/permissions'
+import { getFirstAccessibleChildPath } from '@/utils/vue'
 
 export default {
   path: '/audit/',
@@ -18,7 +19,7 @@ export default {
   redirect: '/audit/dashboard',
   meta: {
     title: i18n.t('Audits'),
-    icon: 'audit',
+    icon: 'nav-audit',
     showNavSwitcher: () => {
       return store.getters.auditOrgs.length > 0
     },
@@ -31,9 +32,19 @@ export default {
       component: () => import('@/views/dashboard/Audit/index'),
       name: 'AuditDashboard',
       meta: {
-        icon: 'dashboard',
+        icon: 'nav-dashboard',
         title: i18n.t('Dashboard'),
         permissions: []
+      }
+    },
+    {
+      path: '/audit/user-credentials',
+      component: () => import('@/views/audits/UserCredential/index.vue'),
+      name: 'UserCredentials',
+      meta: {
+        icon: 'nav-key',
+        title: i18n.t('UserCredentials'),
+        permissions: ['rbac.view_usercredential']
       }
     },
     {
@@ -43,7 +54,7 @@ export default {
       redirect: '/audit/sessions/sessions',
       meta: {
         title: i18n.t('SessionsAudit'),
-        icon: 'session',
+        icon: 'nav-link',
         permissions: []
       },
       children: SessionRoutes
@@ -51,11 +62,11 @@ export default {
     {
       path: '/audit/audits',
       component: empty,
-      redirect: '',
+      redirect: () => getFirstAccessibleChildPath('/audit/audits') || '/404',
       name: 'Audits',
       meta: {
         title: i18n.t('LogsAudit'),
-        icon: 'log',
+        icon: 'nav-log',
         permissions: []
       },
       children: LogRoutes
@@ -63,11 +74,11 @@ export default {
     {
       path: '/audit/jobs',
       component: empty,
-      redirect: '',
+      redirect: () => getFirstAccessibleChildPath('/audit/jobs') || '/404',
       name: 'AuditsJobs',
       meta: {
         title: i18n.t('JobsAudit'),
-        icon: 'job',
+        icon: 'nav-tasks',
         permissions: ['audits.view_joblog']
       },
       children: JobRoutes
@@ -75,11 +86,11 @@ export default {
     {
       path: '/audit/tickets',
       component: empty,
-      redirect: '',
+      redirect: () => getFirstAccessibleChildPath('/audit/tickets') || '/404',
       name: 'TicketRoutes',
       meta: {
         title: i18n.t('TicketsAudit'),
-        icon: 'job',
+        icon: 'nav-ticket',
         permissions: ['audits.view_ticketaudit']
       },
       children: TicketRoutes
@@ -87,13 +98,14 @@ export default {
     {
       path: '/audit/reports',
       alwaysShow: true,
-      hidden: () => !hasPermission(anyAuditReportPermission),
+      hidden: () =>
+        !Object.keys(auditReportPermissions).some((key) => hasPermission(reportPermissions(key))),
       component: empty,
-      redirect: '/audit/reports/overview',
+      redirect: '/audit/reports/center',
       name: 'AuditsReports',
       meta: {
         title: i18n.t('AuditReportCenter'),
-        icon: 'file',
+        icon: 'nav-report',
         permissions: ['rbac.view_audit'],
         licenseRequired: true
       },

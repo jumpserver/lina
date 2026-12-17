@@ -18,7 +18,13 @@
           导致跨页选择（persistSelection）被覆盖，只剩当页数据。
           选择事件统一走 selectStrategy，在内部维护全量 selected 并向外 emit。
         -->
-        <div ref="tableBody" v-loading="tableLoading" class="el-data-table__body compact-loading">
+        <div
+          ref="tableBody"
+          v-loading="tableLoading"
+          class="el-data-table__body compact-loading"
+          @click.capture="handleColumnEdgeClick"
+          @dblclick.capture="handleColumnEdgeClick"
+        >
           <el-table
             v-bind="tableAttrs"
             :key="tableModeKey"
@@ -85,7 +91,7 @@
                 :title="col.label"
                 :prop="col.prop"
               >
-                <template #header>
+                <template #header="{ column }">
                   <span
                     class="column-header-content"
                     :class="{ 'is-column-draggable': isColumnDraggable(col) }"
@@ -115,11 +121,17 @@
                     <button
                       v-if="col.pinState?.visible"
                       :aria-label="$t(col.pinState.pinned ? 'UnpinColumn' : 'PinColumn')"
-                      :class="['column-pin-button', { 'is-pinned': col.pinState.pinned }]"
+                      class="column-pin-button"
+                      :class="{
+                        'is-pinned': col.pinState.pinned,
+                        'is-new-pin': newlyPinnedColumn === col.prop
+                      }"
                       :title="$t(col.pinState.pinned ? 'UnpinColumn' : 'PinColumn')"
                       type="button"
-                      @click.stop="$emit('column-pin-toggle', col.prop)"
+                      @click.stop="toggleColumnPin(col)"
                       @mousedown.stop
+                      @pointerleave="newlyPinnedColumn = null"
+                      @blur="newlyPinnedColumn = null"
                     >
                       <svg
                         aria-hidden="true"
@@ -132,11 +144,27 @@
                         stroke-linecap="round"
                         stroke-linejoin="round"
                       >
-                        <path d="M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6Z" />
-                        <path d="M12 14v7" />
+                        <g class="pin-needle">
+                          <g transform="rotate(45 12 12)">
+                            <path d="M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6Z" />
+                            <path d="M12 14v7" />
+                          </g>
+                        </g>
+                        <path class="pin-socket" d="M2 20h7" stroke-width="1.8" />
                       </svg>
                     </button>
                   </span>
+                  <span
+                    v-if="
+                      tableAttrs.border &&
+                      tableAttrs.allowDragLastColumn !== false &&
+                      column.resizable
+                    "
+                    class="last-column-resize"
+                    aria-hidden="true"
+                    @pointerdown.stop="resizeLastColumn($event, column)"
+                    @click.stop
+                  />
                 </template>
 
                 <template
@@ -157,28 +185,47 @@
                 </template>
               </el-table-column>
             </template>
+            <template v-if="loadFailed && loadErrorMessage" #empty>
+              <span role="alert">{{ loadErrorMessage }}</span>
+              <el-button link type="primary" :disabled="tableLoading" @click="getList()">{{
+                $t('Retry')
+              }}</el-button>
+            </template>
             <slot />
           </el-table>
         </div>
 
-        <div
-          v-if="hasPagination"
-          ref="paginationViewport"
-          class="el-data-table__pagination-viewport"
-        >
+        <div v-if="hasPagination" class="el-data-table__pagination-viewport">
           <el-pagination
             v-bind="{
+              popperClass: 'list-page-size-options',
               ...normalizedExtraPaginationAttrs,
               currentPage: paginationCurrentPage,
               pageSize: paginationPageSize,
               background: paginationBackground,
-              layout: paginationLayout,
+              layout: effectivePaginationLayout,
               pageSizes: paginationSizes,
               total: total || 0,
               'onUpdate:current-page': handleCurrentChange,
               'onUpdate:page-size': handleSizeChange
             }"
-          />
+          >
+            <template v-if="pageSizeSelect" #default>
+              <span class="el-pagination__sizes">
+                <component
+                  :is="pageSizeSelect"
+                  :value="paginationPageSize"
+                  :options="pageSizeOptions"
+                  :fit-content="false"
+                  popper-class="settings-page-size-options"
+                  :disabled="normalizedExtraPaginationAttrs.disabled"
+                  :size="normalizedExtraPaginationAttrs.size"
+                  :validate-event="false"
+                  @change="handleSizeChange"
+                />
+              </span>
+            </template>
+          </el-pagination>
         </div>
       </div>
 
@@ -205,10 +252,12 @@
 <script>
 import { omitVueListeners, pickVueListeners } from '@/utils/vue'
 import { markRaw, toRaw } from 'vue'
+import { useLocale } from 'element-plus'
 import merge from 'deepmerge'
-import _get from 'lodash/get'
-import _isEmpty from 'lodash/isEmpty'
-import _values from 'lodash/values'
+import { debounce as _debounce } from 'lodash-es'
+import { get as _get } from 'lodash-es'
+import { isEmpty as _isEmpty } from 'lodash-es'
+import { values as _values } from 'lodash-es'
 import ElDataTableColumn from './components/el-data-table-column'
 import SelfLoadingButton from './components/self-loading-button.vue'
 import TheDialog, { dialogModes } from './components/the-dialog.vue'
@@ -217,7 +266,12 @@ import isFalsey from './utils/is-falsey'
 import * as queryUtil from './utils/query'
 import transformSearchImmediatelyItem from './utils/search-immediately-item'
 import getSelectStrategy from './utils/select-strategy'
+import inputModality from '@/components/Settings/inputModality'
 import { isColumnDraggable } from '@/components/Table/AutoDataTable/column-order'
+import {
+  getColumnFitWidth,
+  isColumnResizeEdge
+} from '@/components/Table/AutoDataTable/column-width'
 import { useTableContentHeight } from './useTableContentHeight'
 
 const defaultFirstPage = 1
@@ -225,6 +279,7 @@ const noPaginationDataPath = 'payload'
 
 export default {
   name: 'ElDataTable',
+  mixins: [inputModality],
   components: {
     SelfLoadingButton,
     TheDialog,
@@ -232,7 +287,8 @@ export default {
   },
   inheritAttrs: false,
   setup(props) {
-    return useTableContentHeight(() => props.fillHeight)
+    const { t: translateElement } = useLocale()
+    return { ...useTableContentHeight(() => props.fillHeight), translateElement }
   },
 
   props: {
@@ -243,6 +299,7 @@ export default {
       type: String,
       default: ''
     },
+    loadErrorMessage: String,
     request: {
       type: Function,
       default: null
@@ -543,6 +600,7 @@ export default {
       type: Array,
       default: () => [10, 20, 30, 40, 50]
     },
+    pageSizeSelect: { type: Object, default: undefined },
     paginationPagerCount: {
       type: Number,
       default: 5
@@ -814,11 +872,12 @@ export default {
       // https://github.com/ElemeFE/element/issues/1153
       total: null,
       tableLoading: false,
-      renderedContentHeight: null,
+      loadFailed: false,
       listRequestId: 0,
       listAbortController: null,
       // 多选项的数组
       selected: [],
+      newlyPinnedColumn: null,
 
       // 要修改的那一行
       row: {},
@@ -839,17 +898,15 @@ export default {
       if (!this.fillHeight) {
         return undefined
       }
-      if (this.renderedContentHeight !== null) {
-        return { '--el-data-table-content-height': `${this.renderedContentHeight}px` }
-      }
-      // Element Plus renders a 40px header plus its 1px bottom separator.
-      const headerHeight = 41
+      // Measure the header and rows separately even when they share one table.
+      const { header, body, pagination } = this.contentHeights
+      const headerHeight = this.tableAttrs.showHeader === false ? 0 : header || 41
       const rowHeight = 40
       const emptyBodyHeight = 96
       const loadingRows = this.tableLoading && !this.data.length && this.hasPagination
       const visibleRows = loadingRows ? this.size : this.data.length
-      const rowsHeight = visibleRows ? visibleRows * rowHeight : emptyBodyHeight
-      const paginationHeight = this.hasPagination ? 44 : 0
+      const rowsHeight = visibleRows ? body || visibleRows * rowHeight : emptyBodyHeight
+      const paginationHeight = this.hasPagination ? pagination || 44 : 0
       const surfaceBorderHeight = 2 // 1px top and bottom borders.
       const surfaceContentHeight =
         headerHeight + rowsHeight + paginationHeight + surfaceBorderHeight
@@ -895,6 +952,15 @@ export default {
         delete attrs.small
       }
       return attrs
+    },
+    effectivePaginationLayout() {
+      return this.pageSizeSelect
+        ? this.paginationLayout.replace(/\bsizes\b/, 'slot')
+        : this.paginationLayout
+    },
+    pageSizeOptions() {
+      const suffix = this.translateElement('el.pagination.pagesize')
+      return this.paginationSizes.map((value) => ({ value, label: value + suffix }))
     },
     hasSelect() {
       return this.columns.length && this.columns[0].type === 'selection'
@@ -960,7 +1026,14 @@ export default {
       return attrs
     },
     rootClass() {
-      return ['el-data-table', { 'el-data-table--fill-height': this.fillHeight }, this.$attrs.class]
+      return [
+        'el-data-table',
+        {
+          'el-data-table--fill-height': this.fillHeight,
+          'el-data-table--pointer': this.pointerInteraction
+        },
+        this.$attrs.class
+      ]
     },
     rootStyle() {
       return this.$attrs.style
@@ -1014,17 +1087,17 @@ export default {
     }
   },
   watch: {
+    columns() {
+      // Element Plus defers its layout. Sync the table width before it can
+      // measure pinned columns against the previous set of columns.
+      if (this.tableAttrs.tableLayout === 'auto') {
+        this.$nextTick(() => this.$refs.table?.doLayout())
+      }
+    },
     tableModeKey() {
       this.$nextTick(() => {
         this.selectStrategy.updateElTableSelection()
-        this.observeTableContent()
       })
-    },
-    fillHeight() {
-      this.$nextTick(this.observeTableContent)
-    },
-    showNoData() {
-      this.$nextTick(this.observeTableContent)
     },
     url: {
       handler(val, oldVal) {
@@ -1062,7 +1135,6 @@ export default {
     }
   },
   mounted() {
-    this.$nextTick(this.observeTableContent)
     if (this.saveQuery) {
       const query = queryUtil.get(location.href)
       if (query) {
@@ -1087,38 +1159,86 @@ export default {
     }
   },
   created() {
-    this.debouncedGetListFromRemote = _.debounce(this.getListFromRemote, 300)
+    this.debouncedGetListFromRemote = _debounce(this.getListFromRemote, 300)
   },
   beforeUnmount() {
-    this.tableContentObserver?.disconnect()
     this.invalidateListRequest()
+    // Element Plus 2.14 can queue several fixed-column measurements but cancels
+    // only the last timer. Drop the pending widths before the header is detached.
+    this.$refs.table?.$refs.tableHeaderRef?.saveIndexSelection?.clear()
   },
   methods: {
     isColumnDraggable,
-    observeTableContent() {
-      this.tableContentObserver?.disconnect()
-      this.renderedContentHeight = null
-      if (!this.fillHeight) return
+    // Element Plus omits allowDragLastColumn on its inline header. Keep the
+    // same drag guide and dragend event for lists ending in a data column.
+    resizeLastColumn(event, column) {
+      if (event.button !== 0 || !event.isPrimary) return
+      event.preventDefault()
+      const handle = event.currentTarget
+      const table = this.$refs.table.$el
+      const guide = table.querySelector('.el-table__column-resize-proxy')
+      const rect = handle.closest('th').getBoundingClientRect()
+      const left = rect.left - table.getBoundingClientRect().left
+      const widthAt = (e) => Math.max(30, Math.round(rect.width + e.clientX - event.clientX))
+      const move = (e) => {
+        guide.style.left = `${left + widthAt(e)}px`
+      }
+      const finish = (e) => {
+        guide.style.display = 'none'
+        handle.removeEventListener('pointermove', move)
+        handle.removeEventListener('pointerup', finish)
+        handle.removeEventListener('lostpointercapture', finish)
+        if (e.type === 'pointerup') {
+          this.$emit('header-dragend', widthAt(e), rect.width, column, e)
+        }
+      }
+      handle.setPointerCapture(event.pointerId)
+      guide.style.display = ''
+      move(event)
+      handle.addEventListener('pointermove', move)
+      handle.addEventListener('pointerup', finish)
+      handle.addEventListener('lostpointercapture', finish)
+    },
+    handleColumnEdgeClick(event) {
+      const header = event.target.closest('th.el-table__cell')
+      const table = this.$refs.table
+      if (
+        !isColumnResizeEdge(event, header) ||
+        header.closest('.el-table') !== table.$el ||
+        event.target.closest('button, .column-help-tip-icon, .el-table__column-filter-trigger') ||
+        (header.matches(':last-child') && this.tableAttrs.allowDragLastColumn === false)
+      ) {
+        return
+      }
+      const column = table.columns.find((item) => header.classList.contains(item.id))
+      if (
+        !column?.resizable ||
+        column.property === 'actions' ||
+        ['selection', 'expand', 'index'].includes(column.type) ||
+        !header.querySelector('.column-header-content')
+      ) {
+        return
+      }
 
-      const table = this.$refs.table?.$el
-      if (!table) return
-      const header = table.querySelector('.el-table__header')
-      const body = table.querySelector('.el-table__body')
-      const pagination = this.$refs.paginationViewport
-      const measure = () => {
-        // Measure intrinsic table content, not the constrained scroll viewport.
-        // Multiline cells and expanded rows can exceed the nominal 40px row height.
-        if (!table.isConnected || !table.getClientRects().length) return
-        const headerHeight = header?.getBoundingClientRect().height || 0
-        const bodyHeight = this.data.length ? body?.getBoundingClientRect().height || 0 : 96
-        const paginationHeight = pagination?.getBoundingClientRect().height || 0
-        this.renderedContentHeight = Math.ceil(headerHeight + bodyHeight + paginationHeight) + 2
-      }
-      this.tableContentObserver = new ResizeObserver(measure)
-      for (const element of [header, body, pagination]) {
-        if (element) this.tableContentObserver.observe(element)
-      }
-      measure()
+      // Neither click of a double-click on the resize edge should sort the table.
+      event.stopPropagation()
+      if (event.type !== 'dblclick') return
+
+      const previousWidth = header.getBoundingClientRect().width
+      const config = this.displayColumns.find((item) => item.prop === column.property)
+      const width = getColumnFitWidth(
+        header,
+        column.id,
+        config?.pinState && !config.pinOriginalFixed
+      )
+      column.width = width
+      table.doLayout()
+      this.$emit('column-auto-fit', width, previousWidth, column)
+    },
+    toggleColumnPin(col) {
+      // Don't preview unpinning until the pointer returns to a newly pinned button.
+      this.newlyPinnedColumn = col.pinState.pinned ? null : col.prop
+      this.$emit('column-pin-toggle', col.prop)
     },
     invalidateListRequest() {
       this.debouncedGetListFromRemote?.cancel()
@@ -1311,6 +1431,7 @@ export default {
             this.total = _get(resp, this.totalPath) || 0
           }
 
+          this.loadFailed = false
           this.data = data
 
           // 树形结构逻辑
@@ -1345,6 +1466,10 @@ export default {
           if (signal.aborted) {
             this.tableLoading = false
             return
+          }
+          if (this.loadErrorMessage) {
+            this.loadFailed = true
+            this.data = []
           }
           this.total = 0
           this.tableLoading = false
@@ -1640,12 +1765,35 @@ export default {
 
   .column-header-content {
     display: inline-flex;
+    vertical-align: middle;
     align-items: center;
   }
 
   .column-help-tip-icon {
     margin-inline-start: 4px;
     cursor: help;
+  }
+
+  .last-column-resize {
+    display: none;
+  }
+
+  :deep(.el-table__body-header th:last-child) .last-column-resize {
+    position: absolute;
+    inset: 0 0 0 auto;
+    display: block;
+    width: 8px;
+    cursor: col-resize;
+  }
+
+  :deep(.el-table--scrollable-y .el-table__body-header th:last-child) {
+    .last-column-resize {
+      right: var(--list-table-scrollbar-size);
+    }
+
+    .column-pin-button {
+      right: calc(10px + var(--list-table-scrollbar-size));
+    }
   }
 
   .column-pin-button {
@@ -1662,11 +1810,26 @@ export default {
     cursor: pointer;
     transition:
       opacity 0.15s ease,
+      visibility 0.15s ease,
       color 0.15s ease;
 
     svg {
       vertical-align: middle;
-      transform: rotate(45deg);
+      pointer-events: none;
+    }
+
+    .pin-socket {
+      opacity: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .pin-needle {
+        transition: transform 0.15s ease;
+      }
+
+      .pin-socket {
+        transition: opacity 0.15s ease;
+      }
     }
 
     &:hover {
@@ -1677,11 +1840,20 @@ export default {
       visibility: visible;
       opacity: 1;
       color: var(--el-color-primary);
+
+      &:not(.is-new-pin):is(:hover, :focus-visible) {
+        .pin-needle {
+          transform: translate(2.5px, -2.5px);
+        }
+
+        .pin-socket {
+          opacity: 1;
+        }
+      }
     }
   }
 
   :deep(th:hover) .column-pin-button {
-    right: 8px;
     visibility: visible;
     opacity: 1;
   }
@@ -1690,9 +1862,12 @@ export default {
     position: relative;
   }
 
-  :deep(.column-header-content + .caret-wrapper),
-  :deep(.column-header-content + .el-table__column-filter-trigger) {
+  :deep(.column-header-content + .caret-wrapper) {
     margin-left: 5px;
+  }
+
+  :deep(.column-header-content + .el-table__column-filter-trigger) {
+    margin-inline-start: 1px;
   }
 
   @media (hover: none) and (pointer: coarse) {

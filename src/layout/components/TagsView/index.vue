@@ -234,9 +234,9 @@ export default {
       cursor: pointer;
       height: 26px;
       line-height: 26px;
-      border: 1px solid #d8dce5;
-      color: #495060;
-      background: #fff;
+      border: 1px solid var(--panel-border-color, #d8dce5);
+      color: var(--color-text-primary, #495060);
+      background: var(--panel-background-color, #fff);
       padding: 0 8px;
       font-size: 12px;
       margin-left: 5px;
@@ -265,7 +265,7 @@ export default {
   }
   .contextmenu {
     margin: 0;
-    background: #fff;
+    background: var(--panel-background-color, #fff);
     z-index: 3000;
     position: absolute;
     list-style-type: none;
@@ -273,14 +273,14 @@ export default {
     border-radius: 4px;
     font-size: 12px;
     font-weight: 400;
-    color: #333;
+    color: var(--color-text-primary, #333);
     box-shadow: 2px 2px 3px 0 rgba(0, 0, 0, 0.3);
     li {
       margin: 0;
       padding: 7px 16px;
       cursor: pointer;
       &:hover {
-        background: #eee;
+        background: var(--el-fill-color-light, #eee);
       }
     }
   }
@@ -303,7 +303,7 @@ export default {
         vertical-align: -3px;
       }
       &:hover {
-        background-color: #b4bccc;
+        background-color: var(--el-fill-color-darker, #b4bccc);
         color: #fff;
       }
     }

@@ -1,6 +1,6 @@
 <template>
-  <div>
-    <img v-if="icon" :src="icon" alt="icon" class="icon" />
+  <div :class="{ 'has-icon': icon }">
+    <img v-if="icon" :src="icon" alt="icon" class="icon" @error="formatterArgs.onIconError" />
     <el-link
       :class="{ clicked: linkClicked }"
       :disabled="disabled"
@@ -151,7 +151,8 @@ export default {
         return
       }
 
-      let detailRoute = { replace: true }
+      // 不要用 replace 打开详情：那会把列表从历史记录里替换掉，返回键就到不了列表
+      let detailRoute = {}
       if (typeof route === 'string') {
         detailRoute.name = route
         detailRoute.params = { id: this.row.id }
@@ -208,8 +209,20 @@ export default {
 }
 
 .icon {
-  width: 28px;
-  height: 28px;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.has-icon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  .detail {
+    min-width: 0;
+  }
 }
 
 :deep(.go-back) {

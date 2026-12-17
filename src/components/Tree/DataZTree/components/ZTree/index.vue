@@ -11,7 +11,7 @@
           @input="treeSearchHandle"
         >
           <template #prefix>
-            <i class="fa fa-search fixed-tree-search__prefix" />
+            <svg-icon class="fixed-tree-search__prefix" icon-class="search" />
           </template>
           <template #suffix>
             <el-icon style="font-size: 12px; cursor: pointer" @click="onClose"><Close /></el-icon>
@@ -47,7 +47,7 @@ import '@ztree/ztree_v3/js/jquery.ztree.exhide.min.js'
 import '@/styles/ztree.css'
 import '@/styles/ztree_icon.scss'
 import axiosRetry from 'axios-retry'
-import _ from 'lodash'
+import * as _ from 'lodash-es'
 
 const defaultObject = {
   type: Object,
@@ -185,7 +185,9 @@ export default {
       const { showSearch, showRefresh } = this.treeSetting
       const searchIcon = `
         <a class="tree-action-btn" id="search-btn" onclick="onSearch()">
-          <i class="fa fa-search tree-banner-icon"></i>
+          <svg aria-hidden="true" class="tree-banner-icon" width="14" height="14">
+            <use href="#icon-search"></use>
+          </svg>
         </a>`
       const refreshIcon = `
         <a id="tree-refresh" class="tree-action-btn" onclick="refresh()">
@@ -563,10 +565,6 @@ div.rMenu li {
 
   .fa {
     width: 13px !important;
-  }
-
-  .fa-search {
-    padding-top: 1px;
   }
 }
 

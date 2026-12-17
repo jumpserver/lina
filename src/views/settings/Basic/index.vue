@@ -19,12 +19,11 @@ export default {
       submenu: [
         {
           title: this.$t('Basic'),
-          name: 'Basic'
+          name: 'Basic',
+          contentCentered: false
         }
       ]
     }
   }
 }
 </script>
-
-<style lang="scss" scoped></style>

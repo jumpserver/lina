@@ -1,46 +1,68 @@
 <template>
-  <Page :title="pageTitle" class="audit-report-center">
+  <Page class="audit-report-center">
+    <template #headingRightSide>
+      <el-button
+        v-if="currentTheme"
+        type="primary"
+        icon="Plus"
+        :aria-label="[$t('AuditReportCreate'), currentTheme.label].join(' · ')"
+        :disabled="loading"
+        @click="openEditor"
+      >
+        {{ $t('AuditReportCreate') }}
+      </el-button>
+    </template>
     <div class="report-workspace" v-loading="loading">
       <el-alert v-if="error" :title="error" type="error" :closable="false" show-icon>
         <el-button text type="primary" @click="load">{{ $t('AuditReportRetry') }}</el-button>
       </el-alert>
       <el-empty
-        v-if="!loading && !error && !themes.length"
+        v-if="!loading && !error && !currentTheme"
         :description="$t('AuditReportNoPermission')"
       />
-      <template v-if="themes.length">
-        <IBox>
-          <div class="report-theme-header">
-            <div class="report-theme-toolbar">
-              <el-tabs :model-value="selectedTheme" class="theme-tabs" @tab-change="chooseTheme">
-                <el-tab-pane v-for="theme in themes" :key="theme.key" :name="theme.key">
-                  <template #label
-                    ><span class="theme-tab-label"
-                      ><el-icon><component :is="themeIcons[theme.key] || 'Document'" /></el-icon
-                      >{{ theme.title }}</span
-                    ></template
-                  >
-                </el-tab-pane>
-              </el-tabs>
-              <el-button
-                class="report-create-button"
-                type="primary"
-                icon="Plus"
-                :disabled="loading || !currentTheme?.can_generate"
-                @click="openEditor(selectedTheme)"
-                >{{ $t('AuditReportCreate') }}</el-button
+      <template v-if="currentTheme">
+        <IBox :body-style="{ paddingTop: '0' }">
+          <el-tabs
+            class="section-tabs"
+            :model-value="selectedTheme"
+            @update:model-value="openTheme"
+          >
+            <el-tab-pane v-for="tab in themes" :key="tab.key" :name="tab.key">
+              <template #label>
+                <span class="section-label">
+                  <el-icon><component :is="sectionIcons[tab.key] || 'Document'" /></el-icon>
+                  {{ tab.title }}
+                </span>
+              </template>
+            </el-tab-pane>
+          </el-tabs>
+          <div class="report-toolbar">
+            <PeriodPicker
+              v-show="selectedTheme !== 'inventory'"
+              v-model="range"
+              :disabled="dataLoading"
+              @change="loadPreview"
+            />
+            <el-radio-group
+              v-if="extraChapters.length"
+              class="chapter-links"
+              :model-value="selectedSection"
+              :aria-label="$t('AuditReportContent')"
+              @change="openChapter"
+            >
+              <el-radio-button :value="primarySection">{{ $t('Overview') }}</el-radio-button>
+              <el-radio-button
+                v-for="chapter in extraChapters"
+                :key="chapter.key"
+                :value="chapter.key"
               >
-            </div>
-            <p v-if="currentTheme?.description" class="theme-description">
-              {{ currentTheme.description }}
-            </p>
+                {{ chapter.title }}
+              </el-radio-button>
+            </el-radio-group>
           </div>
-          <PeriodPicker
-            v-if="selectedTheme !== 'inventory'"
-            v-model="range"
-            :disabled="dataLoading"
-            @change="loadPreview"
-          />
+          <p v-if="currentTheme.description" class="theme-description">
+            {{ currentTheme.description }}
+          </p>
           <div class="data-area" v-loading="dataLoading">
             <el-alert v-if="dataError" :title="dataError" type="error" :closable="false" show-icon>
               <el-button text type="primary" @click="loadPreview">{{
@@ -48,149 +70,173 @@
               }}</el-button>
             </el-alert>
             <template v-else-if="snapshot">
-              <el-tabs v-if="visibleSections.length" v-model="selectedSection" class="section-tabs">
-                <el-tab-pane
-                  v-for="section in visibleSections"
-                  :key="section.key"
-                  :label="section.title"
-                  :name="section.key"
+              <template v-if="section">
+                <div v-if="section.metrics?.length" class="metric-grid">
+                  <div v-for="metric in section.metrics" :key="metric.key" class="metric-card">
+                    <div class="metric-label">
+                      <span>{{ metric.label }}</span>
+                    </div>
+                    <div
+                      class="metric-value"
+                      :class="{ 'metric-value-status': metric.value == null }"
+                    >
+                      <span>{{ metricValue(metric) }}</span>
+                      <small v-if="metric.unit && metric.value != null">{{ metric.unit }}</small>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  v-if="trendTable || distributionTables.length"
+                  class="chart-grid"
+                  :class="{ 'single-chart': !trendTable || !distributionTables.length }"
                 >
-                  <div v-if="section.metrics?.length" class="metric-grid">
-                    <div v-for="metric in section.metrics" :key="metric.key" class="metric-card">
-                      <div class="metric-label">
-                        <span>{{ metric.label }}</span>
+                  <div v-if="trendTable" class="report-chart">
+                    <div class="chart-heading">
+                      <h3>{{ trendTable.title }}</h3>
+                    </div>
+                    <div class="trend-summary">
+                      <div>
+                        <span>{{ $t('AuditReportTrendTotal') }}</span
+                        ><strong>{{ formatValue(trendSummary.total) }}</strong>
                       </div>
-                      <div
-                        class="metric-value"
-                        :class="{ 'metric-value-status': metric.value == null }"
-                      >
-                        <span>{{ metricValue(metric) }}</span>
-                        <small v-if="metric.unit && metric.value != null">{{ metric.unit }}</small>
+                      <div>
+                        <span>{{ $t('AuditReportTrendActivePeriods') }}</span
+                        ><strong>{{ trendSummary.active }} / {{ trendSummary.periods }}</strong>
+                      </div>
+                      <div>
+                        <span>{{ $t('AuditReportTrendPeak') }}</span>
+                        <div class="trend-peak-value">
+                          <strong>{{ formatValue(trendSummary.peak) }}</strong>
+                          <small v-if="trendSummary.peakDates">{{ trendSummary.peakDates }}</small>
+                        </div>
                       </div>
                     </div>
+                    <Echart :options="trendOptions" :autoresize="true" />
                   </div>
-                  <div
-                    v-if="
-                      section.key === selectedSection && (trendTable || distributionTables.length)
-                    "
-                    class="chart-grid"
-                    :class="{ 'single-chart': !trendTable || !distributionTables.length }"
-                  >
-                    <div v-if="trendTable" class="report-chart">
-                      <div class="chart-heading">
-                        <h3>{{ trendTable.title }}</h3>
-                      </div>
-                      <div class="trend-summary">
-                        <div>
-                          <span>{{ $t('AuditReportTrendTotal') }}</span
-                          ><strong>{{ formatValue(trendSummary.total) }}</strong>
-                        </div>
-                        <div>
-                          <span>{{ $t('AuditReportTrendActivePeriods') }}</span
-                          ><strong>{{ trendSummary.active }} / {{ trendSummary.periods }}</strong>
-                        </div>
-                        <div>
-                          <span>{{ $t('AuditReportTrendPeak') }}</span>
-                          <div class="trend-peak-value">
-                            <strong>{{ formatValue(trendSummary.peak) }}</strong>
-                            <small v-if="trendSummary.peakDates">{{
-                              trendSummary.peakDates
-                            }}</small>
-                          </div>
-                        </div>
-                      </div>
-                      <Echart :options="trendOptions" :autoresize="true" />
+                  <div v-if="distributionTables.length" class="report-chart">
+                    <div class="chart-heading jms-form-controls">
+                      <h3>{{ distributionTable?.title }}</h3>
+                      <el-select
+                        v-model="distributionKey"
+                        :aria-label="$t('AuditReportAnalysisDimension')"
+                        ><el-option
+                          v-for="table in distributionTables"
+                          :key="table.key"
+                          :label="table.title"
+                          :value="table.key"
+                      /></el-select>
                     </div>
-                    <div v-if="distributionTables.length" class="report-chart">
-                      <div class="chart-heading jms-form-controls">
-                        <h3>{{ distributionTable?.title }}</h3>
-                        <el-select
-                          v-model="distributionKey"
-                          :aria-label="$t('AuditReportAnalysisDimension')"
-                          ><el-option
-                            v-for="table in distributionTables"
-                            :key="table.key"
-                            :label="table.title"
-                            :value="table.key"
-                        /></el-select>
-                      </div>
-                      <Echart
-                        :key="distributionTable.key"
-                        :options="distributionOptions"
-                        :autoresize="true"
-                        :update-options="{ notMerge: true }"
-                      />
-                      <el-pagination
-                        v-if="distributionRows.length > tablePageSize"
-                        class="report-pagination"
-                        size="small"
-                        layout="total, prev, pager, next, jumper"
-                        :pager-count="5"
-                        :total="distributionRows.length"
-                        :page-size="tablePageSize"
-                        :current-page="tablePage(distributionTable)"
-                        @current-change="(page) => setTablePage(distributionTable, page)"
-                      />
-                    </div>
-                  </div>
-                  <div
-                    v-for="table in detailTables(section)"
-                    :key="table.key"
-                    class="table-section el-data-table"
-                  >
-                    <h3>{{ table.title }}</h3>
-                    <el-table :data="tablePageRows(table)" border>
-                      <el-table-column
-                        v-for="column in table.columns"
-                        :key="column.key"
-                        :prop="column.key"
-                        :label="column.label"
-                        :min-width="columnWidth(column.key)"
-                        :align="isCountColumn(column.key) ? 'right' : 'left'"
-                        :show-overflow-tooltip="!wrapColumn(column.key)"
-                      >
-                        <template #default="{ row }">
-                          <el-link
-                            v-if="evidenceLink(row[column.key])"
-                            :href="evidenceLink(row[column.key])"
-                            :class="{ 'action-guidance': wrapColumn(column.key) }"
-                            type="primary"
-                            underline="hover"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            >{{ cellValue(row[column.key]) }}</el-link
-                          >
-                          <span v-else :class="{ 'action-guidance': wrapColumn(column.key) }">{{
-                            cellValue(row[column.key])
-                          }}</span>
-                        </template>
-                      </el-table-column>
-                    </el-table>
+                    <Echart
+                      :key="distributionTable.key"
+                      :options="distributionOptions"
+                      :autoresize="true"
+                      :update-options="{ notMerge: true }"
+                    />
                     <el-pagination
-                      v-if="tableRows(table).length > tablePageSize"
+                      v-if="distributionRows.length > tablePageSize"
                       class="report-pagination"
                       size="small"
                       layout="total, prev, pager, next, jumper"
                       :pager-count="5"
-                      :total="tableRows(table).length"
+                      :total="distributionRows.length"
                       :page-size="tablePageSize"
-                      :current-page="tablePage(table)"
-                      @current-change="(page) => setTablePage(table, page)"
+                      :current-page="tablePage(distributionTable)"
+                      @current-change="(page) => setTablePage(distributionTable, page)"
                     />
-                    <p v-if="table.truncated" class="table-note">
-                      {{
-                        $t('AuditReportSampleHint', {
-                          shown: table.rows?.length || 0,
-                          total: formatValue(table.total)
-                        })
-                      }}
-                    </p>
                   </div>
-                  <p v-if="emptySectionKey(section)" class="empty-result">
-                    {{ $t(emptySectionKey(section)) }}
+                </div>
+                <div v-if="summaries.length" class="topic-grid">
+                  <section v-for="topic in summaries" :key="topic.key" class="topic-summary">
+                    <div class="topic-heading">
+                      <h3>{{ topic.title }}</h3>
+                      <button
+                        type="button"
+                        class="topic-details"
+                        :aria-label="topic.title + ' · ' + $t('Details')"
+                        @click="openTopic(topic.key)"
+                      >
+                        <span>{{ $t('Details') }}</span>
+                        <el-icon aria-hidden="true"><ArrowRight /></el-icon>
+                      </button>
+                    </div>
+                    <dl>
+                      <div v-for="metric in topic.metrics" :key="metric.key">
+                        <dt>{{ metric.label }}</dt>
+                        <dd>
+                          {{ metricValue(metric)
+                          }}<small v-if="metric.value != null">{{ metric.unit }}</small>
+                        </dd>
+                      </div>
+                    </dl>
+                  </section>
+                </div>
+                <div
+                  v-for="table in detailTables(section)"
+                  :key="table.key"
+                  class="table-section el-data-table"
+                >
+                  <h3>{{ table.title }}</h3>
+                  <el-table :data="tablePageRows(table)" border>
+                    <el-table-column
+                      v-for="column in table.columns"
+                      :key="column.key"
+                      :prop="column.key"
+                      :label="column.label"
+                      :min-width="columnWidth(column.key)"
+                      :align="isCountColumn(column.key) ? 'right' : 'left'"
+                      :show-overflow-tooltip="!wrapColumn(column.key)"
+                    >
+                      <template #default="{ row }">
+                        <el-link
+                          v-if="evidenceLink(row[column.key])"
+                          :href="evidenceLink(row[column.key])"
+                          :class="{ 'action-guidance': wrapColumn(column.key) }"
+                          type="primary"
+                          underline="hover"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          >{{ cellValue(row[column.key]) }}</el-link
+                        >
+                        <span v-else :class="{ 'action-guidance': wrapColumn(column.key) }">{{
+                          cellValue(row[column.key])
+                        }}</span>
+                      </template>
+                    </el-table-column>
+                  </el-table>
+                  <el-pagination
+                    v-if="tableRows(table).length > tablePageSize"
+                    class="report-pagination"
+                    size="small"
+                    layout="total, prev, pager, next, jumper"
+                    :pager-count="5"
+                    :total="tableRows(table).length"
+                    :page-size="tablePageSize"
+                    :current-page="tablePage(table)"
+                    @current-change="(page) => setTablePage(table, page)"
+                  />
+                  <p v-if="table.truncated" class="table-note">
+                    {{
+                      $t('AuditReportSampleHint', {
+                        shown: table.rows?.length || 0,
+                        total: formatValue(table.total)
+                      })
+                    }}
                   </p>
-                </el-tab-pane>
-              </el-tabs>
+                </div>
+                <el-empty
+                  v-if="
+                    !section.metrics?.length &&
+                    !detailTables(section).length &&
+                    !trendTable &&
+                    !distributionTables.length &&
+                    !emptySectionKey(section)
+                  "
+                  :description="$t('AuditReportDataUnavailable')"
+                />
+                <p v-if="emptySectionKey(section)" class="empty-result">
+                  {{ $t(emptySectionKey(section)) }}
+                </p>
+              </template>
               <el-empty v-else :description="$t('AuditReportDataUnavailable')" />
               <IBox
                 v-if="snapshot.conclusions?.length"
@@ -216,7 +262,7 @@ import { Page } from '@/layout/components'
 import IBox from '@/components/Common/IBox/index.vue'
 import PeriodPicker from './PeriodPicker.vue'
 import Echart from '@/components/Dashboard/Echart.vue'
-import defaultTheme from '@/styles/default-theme'
+import { resolveThemeColors } from '@/utils/theme/palette'
 import { randomColorBySeed } from '@/utils/common/color'
 import { reportApi, reportError, defaultRange, makeConfig, reportEvidenceLink } from './api'
 import {
@@ -229,30 +275,32 @@ import {
 export default {
   name: 'AuditReportCenter',
   components: { Page, IBox, PeriodPicker, Echart },
+  props: {
+    requestedTheme: { type: String, default: '' },
+    requestedSection: { type: String, default: '' }
+  },
   data() {
     return {
       active: true,
+      sectionIcons: {
+        audit: 'DocumentChecked',
+        activity: 'Monitor',
+        security: 'Lock',
+        inventory: 'Collection',
+        account: 'User'
+      },
       catalog: null,
       loading: false,
       dataLoading: false,
       error: '',
       dataError: '',
-      selectedTheme: 'audit',
-      selectedSection: '',
       distributionKey: '',
       tablePages: {},
       tablePageSize: 10,
       range: defaultRange(),
       snapshot: null,
       requestId: 0,
-      previewId: 0,
-      themeIcons: {
-        audit: 'DocumentChecked',
-        activity: 'Monitor',
-        security: 'Lock',
-        inventory: 'Collection',
-        account: 'User'
-      }
+      previewId: 0
     }
   },
   computed: {
@@ -260,39 +308,93 @@ export default {
       return this.$store.getters.currentOrg?.id
     },
     themes() {
-      return (this.catalog?.themes || []).filter((theme) => theme.can_generate)
-    },
-    firstTheme() {
-      return this.themes[0]
+      const labels = {
+        audit: this.$t('ComprehensiveAuditReportMenu'),
+        activity: this.$t('OperationsActivityReportMenu'),
+        security: this.$t('SecurityEventReportMenu'),
+        inventory: this.$t('AssetAccountOverviewMenu'),
+        account: this.$t('AccountOperationsReportMenu')
+      }
+      return (this.catalog?.themes || [])
+        .filter((theme) => theme.can_generate)
+        .map((theme) => ({ ...theme, label: labels[theme.key] || theme.title }))
     },
     currentTheme() {
-      return this.themes.find((theme) => theme.key === this.selectedTheme)
-    },
-    pageTitle() {
-      return this.$t('AuditReportOverview')
-    },
-    visibleSections() {
-      const sections = this.snapshot?.sections || []
-      const overviewHasCharts = sections.some((section) =>
-        (section.tables || []).some(this.hasChartData)
+      const key = this.requestedSection || 'overview'
+      return (
+        this.themes.find((theme) => theme.key === key) ||
+        this.themes.find(
+          (theme) => theme.key === this.requestedTheme && theme.chapters.includes(key)
+        ) ||
+        this.themes.find((theme) => theme.key === 'audit') ||
+        this.themes.find((theme) => theme.chapters.includes(key)) ||
+        this.themes[0]
       )
-      return sections.filter((section) => {
-        if (['scope', 'conclusion', 'assessment'].includes(section.key)) return false
-        return (
-          section.metrics?.length ||
-          this.detailTables(section).length ||
-          this.emptySectionKey(section) ||
-          (section.key === 'overview'
-            ? overviewHasCharts
-            : (section.tables || []).some(this.hasChartData))
-        )
-      })
+    },
+    primarySection() {
+      return this.selectedTheme === 'audit' ? 'overview' : this.selectedTheme
+    },
+    extraChapters() {
+      // Keep chapters accessible even when their standalone theme is not permitted.
+      return (this.catalog?.chapters || []).filter(
+        ({ key }) =>
+          this.currentTheme?.chapters.includes(key) &&
+          !['overview', 'conclusion'].includes(key) &&
+          !this.themes.some((theme) => theme.key === key)
+      )
+    },
+    selectedSection() {
+      return this.extraChapters.some((item) => item.key === this.requestedSection)
+        ? this.requestedSection
+        : this.primarySection
+    },
+    isTopicView() {
+      return this.selectedTheme !== 'audit' && this.selectedSection === this.selectedTheme
+    },
+    section() {
+      const sections = this.snapshot?.sections || []
+      const selected = sections.find((item) => item.key === this.selectedSection)
+      if (!selected || this.selectedTheme === 'audit') return selected
+      if (!this.isTopicView && this.selectedSection !== 'overview') return selected
+
+      // Preserve the topic's order and values when adding overview metrics and tables.
+      const overview = sections.find((item) => item.key === 'overview')
+      const topic = sections.find((item) => item.key === this.selectedTheme)
+      if (!overview || !topic) return selected
+      const merge = (primary = [], extra = []) => {
+        const items = new Map(primary.map((item) => [item.key, item]))
+        for (const item of extra) {
+          if (!items.has(item.key)) items.set(item.key, item)
+        }
+        return [...items.values()]
+      }
+      return {
+        ...selected,
+        metrics: merge(topic.metrics, overview.metrics),
+        tables: merge(topic.tables, overview.tables)
+      }
+    },
+    selectedTheme() {
+      return this.currentTheme?.key
+    },
+    summaries() {
+      if (this.selectedTheme !== 'audit' || this.selectedSection !== 'overview') return []
+      return (this.snapshot?.sections || []).filter(
+        (item) =>
+          ['activity', 'security', 'inventory', 'account'].includes(item.key) &&
+          item.metrics?.length
+      )
     },
     allTables() {
       const sections = (this.snapshot?.sections || []).filter(
-        (section) => this.selectedSection === 'overview' || section.key === this.selectedSection
+        (section) =>
+          this.selectedSection === 'overview' ||
+          this.isTopicView ||
+          section.key === this.selectedSection
       )
       const tables = sections.flatMap((section) => section.tables || [])
+      // Prefer the active chapter when the same table also appears in a summary.
+      if (this.isTopicView) tables.push(...(this.section?.tables || []))
       return Array.from(new Map(tables.map((table) => [table.key, table])).values())
     },
     trendTable() {
@@ -302,9 +404,8 @@ export default {
       return this.trendTable ? reportTrend(this.trendTable) : null
     },
     tableRowsByKey() {
-      const tables = (this.snapshot?.sections || []).flatMap((section) => section.tables || [])
       return new Map(
-        tables.map((table) => [
+        this.allTables.map((table) => [
           table.key,
           this.isDistributionTable(table)
             ? [...(table.rows || [])].sort((a, b) => Number(b.count) - Number(a.count))
@@ -347,9 +448,11 @@ export default {
       return this.distributionRows.slice(start, start + this.tablePageSize).reverse()
     },
     chartTheme() {
+      const mode = this.$store.state.settings.resolvedTheme
       const theme = this.$store.state.settings.themeColors || {}
+      const resolvedTheme = resolveThemeColors(theme, mode)
       const style = window.getComputedStyle(document.documentElement)
-      const value = (key) => theme[key] || style.getPropertyValue(key).trim() || defaultTheme[key]
+      const value = (key) => resolvedTheme[key] || style.getPropertyValue(key).trim()
       return {
         primary: value('--color-primary'),
         text: value('--color-text-primary'),
@@ -457,6 +560,11 @@ export default {
     }
   },
   watch: {
+    selectedTheme(theme, previous) {
+      if (!this.active || !theme || !previous) return
+      this.distributionKey = ''
+      this.loadPreview()
+    },
     selectedSection() {
       if (
         this.snapshot &&
@@ -467,8 +575,6 @@ export default {
     },
     organizationId() {
       if (!this.active) return
-      this.catalog = null
-      this.snapshot = null
       this.load()
     }
   },
@@ -497,25 +603,18 @@ export default {
       this.error = ''
       this.dataError = ''
       this.loading = true
+      this.catalog = null
       this.snapshot = null
       try {
         const catalog = await reportApi.catalog()
         if (id !== this.requestId) return
         this.catalog = catalog
-        if (!this.themes.some((theme) => theme.key === this.selectedTheme)) {
-          this.selectedTheme = this.firstTheme?.key || ''
-        }
-        if (this.currentTheme) await this.loadPreview()
+        if (this.currentTheme) this.loadPreview()
       } catch (error) {
         if (id === this.requestId) this.error = reportError(error, this.$t('AuditReportLoadFailed'))
       } finally {
         if (id === this.requestId) this.loading = false
       }
-    },
-    async chooseTheme(key) {
-      if (key === this.selectedTheme) return
-      this.selectedTheme = key
-      await this.loadPreview()
     },
     async loadPreview() {
       if (!this.currentTheme) return
@@ -530,11 +629,6 @@ export default {
         )
         if (id !== this.previewId) return
         this.snapshot = data
-        this.selectedSection = this.visibleSections.some(
-          (section) => section.key === this.selectedSection
-        )
-          ? this.selectedSection
-          : this.visibleSections[0]?.key || ''
         this.distributionKey = this.distributionTables.some(
           (table) => table.key === this.distributionKey
         )
@@ -548,8 +642,34 @@ export default {
         if (id === this.previewId) this.dataLoading = false
       }
     },
-    openEditor(theme) {
-      this.$router.push({ path: '/audit/reports/editor', query: { theme, ...this.range } })
+    openTheme(theme) {
+      if (!this.themes.some((item) => item.key === theme)) return
+      this.$router.push({
+        name: 'AuditReportCenter',
+        query: { ...this.$route.query, theme, section: undefined }
+      })
+    },
+    openChapter(section) {
+      if (
+        section !== this.primarySection &&
+        !this.extraChapters.some((item) => item.key === section)
+      ) {
+        return
+      }
+      this.$router.push({
+        name: 'AuditReportCenter',
+        query: { ...this.$route.query, theme: this.selectedTheme, section }
+      })
+    },
+    openTopic(key) {
+      if (this.themes.some((item) => item.key === key)) this.openTheme(key)
+      else this.openChapter(key)
+    },
+    openEditor() {
+      this.$router.push({
+        path: '/audit/reports/editor',
+        query: { theme: this.selectedTheme, ...this.range }
+      })
     },
     metricValue(metric) {
       if (metric.state === 'not_applicable') return this.$t('AuditReportNotApplicable')
@@ -558,14 +678,6 @@ export default {
         : this.formatValue(metric.value)
     },
     emptySectionKey: reportEmptySectionKey,
-    hasChartData(table) {
-      return (
-        reportTrend(table)?.total > 0 ||
-        (table.rows?.length &&
-          table.columns?.some((column) => column.key === 'name') &&
-          table.columns?.some((column) => column.key === 'count'))
-      )
-    },
     isDistributionTable(table) {
       return (
         table?.columns?.some((column) => column.key === 'name') &&
@@ -643,55 +755,6 @@ export default {
   min-width: 0;
   color: var(--color-text-primary);
 }
-.report-theme-header {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px 20px;
-  min-width: 0;
-  margin-bottom: 12px;
-}
-.report-theme-toolbar {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  min-width: 0;
-  box-shadow: inset 0 -2px 0 var(--el-border-color-light);
-}
-.theme-tabs {
-  flex: 1 1 0;
-  min-width: 0;
-}
-.theme-tabs :deep(.el-tabs__header) {
-  margin-bottom: 0;
-}
-.theme-tabs :deep(.el-tabs__nav-wrap) {
-  margin-bottom: 0;
-}
-.theme-tabs :deep(.el-tabs__content) {
-  display: none;
-}
-.report-create-button.el-button {
-  flex: 0 0 auto;
-  height: 30px;
-  min-height: 30px;
-  margin: 0;
-  padding: 0 12px;
-  font-size: 13px;
-}
-.report-create-button :deep(.el-icon) {
-  font-size: 14px;
-}
-.theme-tab-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-}
-.theme-tab-label .el-icon {
-  font-size: 14px;
-}
 h2,
 h3 {
   color: var(--color-text-primary);
@@ -699,24 +762,121 @@ h3 {
   font-size: 13px;
   font-weight: 600;
 }
-.theme-description {
-  color: var(--color-text-secondary);
-  line-height: 1.6;
-  font-size: 12px;
-}
-.theme-description {
-  grid-column: 1 / -1;
-  margin: 0;
-}
 .data-area {
   min-height: 160px;
-  padding-top: 8px;
+  padding-top: 16px;
 }
-.section-tabs {
-  margin-top: 0;
+.section-tabs :deep(.el-tabs__header) {
+  margin-bottom: 8px;
+}
+.section-tabs :deep(.el-tabs__content) {
+  display: none;
+}
+.section-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.section-label .el-icon {
+  font-size: 14px;
+}
+.report-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  .report-period {
+    flex: 1 1 480px;
+    min-width: 0;
+  }
+  .chapter-links {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+}
+.theme-description {
+  margin: 8px 0 0;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  line-height: 1.6;
 }
 .section-tabs :deep(.el-tabs__item) {
   font-size: 13px;
+}
+.topic-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  h3 {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+.topic-details {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: auto;
+  margin-inline-end: -6px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: var(--list-corner-radius, 4px);
+  background: transparent;
+  color: var(--el-color-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  cursor: pointer;
+
+  .el-icon {
+    font-size: 14px;
+  }
+  &:hover {
+    background: var(--el-color-primary-light-9);
+  }
+  &:active {
+    background: var(--el-color-primary-light-8);
+  }
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+}
+.topic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.topic-summary {
+  border: 1px solid var(--color-border);
+  border-radius: var(--list-corner-radius, 4px);
+  padding: 12px 16px;
+  dl {
+    margin: 12px 0 0;
+    font-size: 13px;
+  }
+  dl > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  dt {
+    color: var(--color-text-secondary);
+  }
+  dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+  }
+  small {
+    margin-left: 4px;
+  }
 }
 .metric-grid {
   display: grid;
@@ -871,25 +1031,6 @@ h3 {
 @media (max-width: 1000px) {
   .chart-grid {
     grid-template-columns: 1fr;
-  }
-}
-@media (max-width: 700px) {
-  .report-theme-toolbar {
-    display: contents;
-  }
-  .report-theme-header {
-    gap: 8px;
-  }
-  .theme-tabs {
-    grid-column: 1 / -1;
-  }
-  .report-theme-header .report-create-button {
-    grid-column: 2;
-    grid-row: 2;
-  }
-  .theme-description {
-    grid-column: 1;
-    grid-row: 2;
   }
 }
 @media (max-width: 600px) {

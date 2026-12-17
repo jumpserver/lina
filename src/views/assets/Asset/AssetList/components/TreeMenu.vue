@@ -94,7 +94,7 @@
 </template>
 
 <script>
-import { openTaskPage } from '@/utils/jms/index'
+import { runAssetTask } from '@/views/assets/Asset/runAssetTask'
 import NodeAssetsUpdateDialog from './NodeAssetsUpdateDialog'
 import Dialog from '@/components/Dialog'
 
@@ -146,14 +146,11 @@ export default {
       if (!currentNode) {
         return
       }
-      this.$axios
-        .post(`/api/v1/assets/nodes/${currentNode.meta.data.id}/tasks/`, { action: 'refresh' })
-        .then((res) => {
-          openTaskPage(res['task'])
-        })
-        .catch((error) => {
-          this.$message.error(this.$tc('UpdateErrorMsg' + ' ' + error))
-        })
+      return runAssetTask(`/api/v1/assets/nodes/${currentNode.meta.data.id}/tasks/`, {
+        action: 'refresh'
+      }).catch((error) => {
+        this.$message.error(this.$tc('UpdateErrorMsg' + ' ' + error))
+      })
     },
     rMenuTestNodeAssetConnectivity() {
       this.hideMenu()
@@ -161,14 +158,11 @@ export default {
       if (!currentNode) {
         return
       }
-      this.$axios
-        .post(`/api/v1/assets/nodes/${currentNode.meta.data.id}/tasks/`, { action: 'test' })
-        .then((res) => {
-          openTaskPage(res['task'])
-        })
-        .catch((error) => {
-          this.$message.error(this.$tc('UpdateErrorMsg' + ' ' + error))
-        })
+      return runAssetTask(`/api/v1/assets/nodes/${currentNode.meta.data.id}/tasks/`, {
+        action: 'test'
+      }).catch((error) => {
+        this.$message.error(this.$tc('UpdateErrorMsg' + ' ' + error))
+      })
     },
     async rMenuShowNodeInfo() {
       const currentNode = this.getSelectedNodes()[0]

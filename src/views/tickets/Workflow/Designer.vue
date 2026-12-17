@@ -3,7 +3,8 @@
     <template #headingRightSide>
       <div class="page-actions">
         <span v-if="dirty" class="draft-indicator">{{ $t('WFUnsavedChanges') }}</span>
-        <el-tag v-if="!workflow.active_version" type="info" effect="plain">{{
+        <el-tag v-if="workflow.archived" type="info" effect="plain">{{ $t('WFArchived') }}</el-tag>
+        <el-tag v-else-if="!workflow.active_version" type="info" effect="plain">{{
           $t('WFDraft')
         }}</el-tag>
         <el-tag v-else :type="workflow.enabled ? 'success' : 'info'" effect="plain">{{
@@ -45,7 +46,7 @@
             ></el-button>
           </el-tooltip>
         </div>
-        <el-form label-position="top" :disabled="!canEdit || saving" class="metadata-form">
+        <el-form label-position="top" :disabled="formDisabled" class="metadata-form">
           <div class="metadata">
             <el-form-item :label="$t('WFName')" required>
               <el-input
@@ -58,7 +59,7 @@
             <el-form-item :label="$t('WFBusinessType')">
               <el-select
                 v-model="workflow.type"
-                :disabled="!!workflow.active_version"
+                :disabled="formDisabled || !!workflow.active_version"
                 @change="changeTicketType"
               >
                 <el-option
@@ -134,21 +135,22 @@
                     </marker>
                   </defs>
                   <path
-                    v-for="(edge, i) in definition.edges"
-                    :key="i"
-                    :d="edgePath(edge)"
+                    v-for="route in routes"
+                    :key="route.key"
+                    :d="route.d"
                     fill="none"
                     stroke="currentColor"
                     marker-end="url(#wf-arrow)"
                   />
                   <text
-                    v-for="edge in definition.edges.filter((e) => e.condition !== null)"
-                    :key="`${edge.source}-${edge.condition}`"
-                    :x="branchLabel(edge).x"
-                    :y="branchLabel(edge).y"
+                    v-for="route in branchLabels"
+                    :key="`label-${route.key}`"
+                    :x="route.label.x"
+                    :y="route.label.y"
+                    :text-anchor="route.label.anchor"
                     class="branch-label"
                   >
-                    {{ $t(edge.condition ? 'WFTrueBranch' : 'WFFalseBranch') }}
+                    {{ $t(route.condition ? 'WFTrueBranch' : 'WFFalseBranch') }}
                   </text>
                 </svg>
                 <button
@@ -169,7 +171,7 @@
                           v-else-if="node.type === 'start'" /><CircleCheck v-else /></el-icon
                     ></span>
                     <strong>{{ nodeName(node) }}</strong>
-                    <el-icon v-if="selected?.id === node.id" class="selected-mark"
+                    <el-icon v-if="canEdit && selected?.id === node.id" class="selected-mark"
                       ><EditPen
                     /></el-icon>
                   </span>
@@ -188,11 +190,11 @@
                 $t(nodeLabels[selected.type])
               }}</el-tag>
             </div>
-            <el-form label-position="top" :disabled="!canEdit || saving" class="inspector-form">
+            <el-form label-position="top" :disabled="formDisabled" class="inspector-form">
               <section class="config-section">
                 <el-form-item :label="$t('WFNodeName')">
                   <el-input
-                    :model-value="nodeName(selected)"
+                    :model-value="selected.name ? nodeName(selected) : ''"
                     @update:model-value="selected.name = $event"
                     maxlength="128"
                     :placeholder="$t(nodeLabels[selected.type])"
@@ -234,6 +236,7 @@
                     <Select2
                       :key="`${selected.id}-${selected.config.approvers.type}`"
                       v-model="selected.config.approvers.value"
+                      :disabled="formDisabled"
                       :ajax="approverAjax"
                       :placeholder="$t(`WFApproversPlaceholder_${selected.config.approvers.type}`)"
                       multiple
@@ -248,7 +251,9 @@
                       :key="selected.id"
                       v-bind="userSelectorMeta"
                       :value="selected.config.approvers.value"
-                      :allowed-types="['all', 'attrs']"
+                      :allowed-types="
+                        formDisabled ? [selected.config.approvers.value.type] : ['all', 'attrs']
+                      "
                       @input="selected.config.approvers.value = $event"
                     />
                   </el-form-item>
@@ -278,6 +283,7 @@
                 <el-form-item v-if="selected.type === 'cc'" :label="$t('CcUsers')">
                   <Select2
                     v-model="selected.config.users"
+                    :disabled="formDisabled"
                     multiple
                     :placeholder="$t('WFCCPlaceholder')"
                     url="/api/v1/users/users/?fields_size=mini&is_valid=true"
@@ -287,7 +293,7 @@
                   v-if="selected.type === 'condition'"
                   v-model="selected.config"
                   :extra-fields="pluginConditionFields"
-                  :disabled="!canEdit || saving"
+                  :disabled="formDisabled"
                 />
               </section>
               <el-collapse
@@ -401,7 +407,7 @@ import { userJSONSelectMeta } from '@/views/users/const'
 import {
   newApproval,
   newDefinition,
-  layoutGraph,
+  buildDiagram,
   insertNode,
   removeNode,
   nodeLabels
@@ -506,9 +512,15 @@ export default {
         !this.loading
       )
     },
+    formDisabled() {
+      return !this.canEdit || this.saving
+    },
     canEdit() {
+      if (!this.workflow.id && this.$route?.params?.id) return false
       return (
+        !this.workflow.archived &&
         !this.loginWorkflowReadOnly &&
+        (!this.workflow.id || this.workflow.org_id === this.$store.getters.currentOrg.id) &&
         this.$hasPerm(this.workflow.id ? 'tickets.change_workflow' : 'tickets.add_workflow')
       )
     },
@@ -523,21 +535,23 @@ export default {
         this.selected.config.timeout = (value ?? 0) * 60
       }
     },
+    diagram() {
+      return buildDiagram(this.definition)
+    },
     layout() {
-      const nodes = layoutGraph(this.definition)
-      const rows = new Map()
-      nodes.forEach((node) => rows.set(node.y, (rows.get(node.y) || 0) + 1))
-      const width = Math.max(480, ...[...rows.values()].map((count) => count * 250 + 80))
-      return nodes.map((node) => ({
-        ...node,
-        x: node.x - 50 + (width - (rows.get(node.y) * 250 - 50)) / 2
-      }))
+      return this.diagram.nodes
+    },
+    routes() {
+      return this.diagram.routes
+    },
+    branchLabels() {
+      return this.diagram.routes.filter((route) => route.label)
     },
     canvasWidth() {
-      return Math.max(480, ...this.layout.map((n) => n.x + 265))
+      return this.diagram.width
     },
     canvasHeight() {
-      return Math.max(500, ...this.layout.map((n) => n.y + 130))
+      return this.diagram.height
     },
     outgoing() {
       return this.definition.edges.filter((e) => e.source === this.selectedId)
@@ -660,22 +674,6 @@ export default {
     },
     selectNode(id) {
       this.selectedId = id
-    },
-    edgePath(edge) {
-      const a = this.layout.find((n) => n.id === edge.source)
-      const b = this.layout.find((n) => n.id === edge.target)
-      if (!a || !b) return ''
-      if (edge.condition === false || b.y - a.y > 140) {
-        const side = Math.max(a.x, b.x) + 230
-        const sx = a.x + (edge.condition === false ? 200 : 100)
-        const sy = a.y + (edge.condition === false ? 38 : 78)
-        return `M${sx},${sy} H${side - 10} Q${side},${sy} ${side},${sy + 10} V${b.y - 24} Q${side},${b.y - 12} ${side - 12},${b.y - 12} H${b.x + 112} Q${b.x + 100},${b.y - 12} ${b.x + 100},${b.y}`
-      }
-      return `M${a.x + 100},${a.y + 78} C${a.x + 100},${a.y + 102} ${b.x + 100},${b.y - 24} ${b.x + 100},${b.y}`
-    },
-    branchLabel(edge) {
-      const node = this.layout.find((n) => n.id === edge.source)
-      return { x: node.x + (edge.condition ? 110 : 212), y: node.y + (edge.condition ? 99 : 30) }
     },
     async loadVersions(append = false) {
       const data = await this.$axios.get(
@@ -824,20 +822,14 @@ export default {
       this.saving = true
       try {
         const metadata = this.metadata
-        const previousId = this.workflow.id
-        let expected = this.workflow.active_version_number || 0
-        if (!previousId) {
+        const expected = this.workflow.active_version_number || 0
+        if (!this.workflow.id) {
           this.workflow = await this.$axios.post('/api/v1/tickets/workflows/', metadata)
         } else {
-          const saved = await this.$axios.patch(`/api/v1/tickets/workflows/${previousId}/`, {
+          await this.$axios.patch(`/api/v1/tickets/workflows/${this.workflow.id}/`, {
             ...metadata,
             expected_version: expected
           })
-          if (saved.id !== previousId) {
-            this.workflow = saved
-            expected = saved.active_version_number || 0
-            await this.loadVersions()
-          }
         }
         const definition = JSON.parse(JSON.stringify(this.definition))
         definition.nodes.forEach((n) => {
@@ -858,15 +850,11 @@ export default {
           })
         )
         // Navigate only after publication; the detail page mounts and fetches here.
-        if (
-          this.$route.name === 'WorkflowCreate' ||
-          (this.$route.params?.id && this.$route.params.id !== this.workflow.id)
-        ) {
+        if (this.$route.name === 'WorkflowCreate') {
           await this.$router.replace({ name: 'WorkflowDetail', params: { id: this.workflow.id } })
         }
       } catch (e) {
-        this.error =
-          e.response?.status === 409 ? this.$t('WFConflict') : getErrorResponseMsg(e) || e.message
+        this.error = getErrorResponseMsg(e) || e.message
       } finally {
         this.saving = false
       }
@@ -878,12 +866,6 @@ export default {
         expected_version: this.workflow.active_version_number || 0
       })
       this.workflow.enabled = data.enabled
-      if (data.id !== this.workflow.id) {
-        this.workflow = { ...data, ...this.metadata }
-        await this.loadVersions()
-        this.selectedVersion = this.workflow.active_version
-        await this.$router.replace({ name: 'WorkflowDetail', params: { id: this.workflow.id } })
-      }
     }
   }
 }

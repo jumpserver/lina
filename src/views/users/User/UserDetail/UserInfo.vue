@@ -18,6 +18,7 @@ import { QuickActions } from '@/components'
 import AutoDetailCard from '@/components/Cards/DetailCard/auto'
 import RelationCard from '@/components/Cards/RelationCard'
 import TwoCol from '@/layout/components/Page/TwoColPage.vue'
+import { getErrorResponseMsg } from '@/utils/common'
 export default {
   name: 'UserInfo',
   components: {
@@ -34,6 +35,10 @@ export default {
   },
   data() {
     const vm = this
+    const canManageUser =
+      this.$hasPerm('users.change_user') &&
+      (this.$store.getters.currentUserIsSuperAdmin || this.object.is_superuser === false)
+    const isSelf = this.object.id === this.$store.getters.currentUser?.id
     return {
       quickActions: [
         {
@@ -41,25 +46,31 @@ export default {
           type: 'switch',
           attrs: {
             model: this.object.is_active,
-            disabled: !vm.$hasPerm('users.change_user')
+            disabled: !canManageUser || isSelf,
+            loading: false
           },
           callbacks: {
-            change: function (v, item) {
+            async change(active, item) {
               const url = `/api/v1/users/users/${vm.object.id}/`
-              const data = {
-                is_active: v
+              item.attrs.loading = true
+              try {
+                const updated = await vm.$axios.patch(
+                  url,
+                  { is_active: active },
+                  { disableFlashErrorMsg: true }
+                )
+                if (updated?.is_active !== active) {
+                  item.attrs.model = !active
+                  vm.$message.error(vm.$t('UpdateErrorMsg'))
+                  return
+                }
+                vm.$message.success(vm.$t('UpdateSuccessMsg'))
+              } catch (error) {
+                item.attrs.model = !active
+                vm.$message.error(getErrorResponseMsg(error) || vm.$t('UpdateErrorMsg'))
+              } finally {
+                item.attrs.loading = false
               }
-              vm.$axios
-                .patch(url, data)
-                .catch(() => {
-                  item.attrs.model = !v
-                })
-                .then((res) => {
-                  vm.$message.success(vm.$t('UpdateSuccessMsg'))
-                })
-                .catch((err) => {
-                  vm.$message.error(vm.$t('UpdateErrorMsg' + ' ' + err))
-                })
             }
           }
         },
@@ -67,7 +78,7 @@ export default {
           title: this.$t('ResetPassword'),
           attrs: {
             type: 'primary',
-            disabled: this.object.source.value !== 'local' || !vm.$hasPerm('users.change_user'),
+            disabled: this.object.source.value !== 'local' || !canManageUser,
             label: this.$t('Send')
           },
           callbacks: {
@@ -99,9 +110,7 @@ export default {
           title: this.$t('ResetSSHKey'),
           attrs: {
             type: 'primary',
-            disabled:
-              !this.$store.state.users.profile.can_public_key_auth ||
-              !vm.$hasPerm('users.change_user'),
+            disabled: !this.$store.state.users.profile.can_public_key_auth || !canManageUser,
             label: this.$t('Send')
           },
           callbacks: {

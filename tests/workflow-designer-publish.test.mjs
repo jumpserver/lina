@@ -55,16 +55,18 @@ const messages = Object.fromEntries(
 )
 const i18n = createI18n({ legacy: false, locale: 'zh', messages })
 
+const root = '00000000-0000-0000-0000-000000000000'
+
 function mount(workflow = {}) {
   const vm = {
     ...component.data(),
     $t: i18n.global.t,
     $hasPerm: () => true,
-    $store: { getters: { currentOrgIsRoot: true } },
+    $store: { getters: { currentOrgIsRoot: true, currentOrg: { id: root } } },
     $nextTick: async () => {},
     $refs: {}
   }
-  vm.workflow = { ...vm.workflow, name: 'Approval', ...workflow }
+  vm.workflow = { ...vm.workflow, name: 'Approval', org_id: workflow.id ? root : undefined, ...workflow }
   for (const [key, method] of Object.entries(component.methods)) vm[key] = method.bind(vm)
   for (const [key, computed] of Object.entries(component.computed)) {
     Object.defineProperty(vm, key, {
@@ -91,6 +93,20 @@ test('generated node labels are translated without changing the definition being
   assert.equal(node.name, 'Approval 1')
   node.name = 'Operations approval'
   assert.equal(vm.nodeName(node), 'Operations approval')
+})
+
+test('the node name input stays empty between deleting the last character and typing a new name', () => {
+  const template = parse(source).descriptor.template.content
+    .match(/<el-form-item :label="\$t\('WFNodeName'\)">\s*(<el-input[\s\S]*?\/>)/)[1]
+  const render = new Function('Vue', compile(template, { prefixIdentifiers: true }).code)(
+    { ...Vue, resolveComponent: () => 'el-input' }
+  )
+  const vm = mount()
+  const field = () => render(vm, []).props
+  for (const name of ['审', '', '安全复核']) {
+    field()['onUpdate:modelValue'](name)
+    assert.equal(field()['model-value'], name)
+  }
 })
 
 test('enable is primary only for an unchanged, disabled current published version', () => {
@@ -331,7 +347,7 @@ test('approver guidance names the node and selected source in each language', ()
   }
 })
 
-test('the approver field is red when first mounted after jumping from another node', async () => {
+test('the approver field shows validation errors and respects the form disabled state', async () => {
   const template = parse(source).descriptor.template.content.match(
     /<el-form-item\s+v-if="resourceResolver"[\s\S]*?<\/el-form-item>/
   )[0]
@@ -344,13 +360,15 @@ test('the approver field is red when first mounted after jumping from another no
   approval.config.approvers = { type: 'user', value: [] }
   vm.selectedId = 'start'
   await vm.publish()
-  for (const corrected of [false, true]) {
+  for (const [corrected, disabled] of [[false, false], [true, false], [true, true]]) {
+    vm.saving = disabled
     if (corrected) approval.config.approvers.value = ['27338af8-fcef-46ec-893a-d84171fb13e0']
     const app = Vue.createSSRApp({
       render,
       components: { ElFormItem, Select2: { render: () => Vue.h('input') } },
       setup: () => ({
         resourceResolver: vm.resourceResolver,
+        formDisabled: vm.formDisabled,
         selected: vm.selected,
         approverValidationNode: vm.approverValidationNode,
         approverError: vm.approverError,
@@ -360,100 +378,65 @@ test('the approver field is red when first mounted after jumping from another no
     app.config.globalProperties.$t = vm.$t
     app.provide(ID_INJECTION_KEY, { prefix: 1, current: 0 })
     const html = await renderToString(app)
+    assert.equal(/<input[^>]*\sdisabled\b/.test(html), disabled)
     assert.equal(html.includes('is-error'), !corrected)
     assert.ok(html.includes('is-required'))
   }
 })
 
-test('publishing an inherited workflow uses the local copy and its version, including after a failed publish', async () => {
-  const vm = mount({
-    id: 'global',
-    active_version: 'global-v4',
-    active_version_number: 4,
-    enabled: true
-  })
-  vm.$route = { name: 'WorkflowDetail', params: { id: 'global' } }
-  const routes = []
-  const calls = []
-  vm.$router = { replace: async (route) => routes.push(route) }
-  vm.$message = { success: () => {} }
-  let fail = true
-  vm.$axios = {
-    patch: async (url, data) => {
-      calls.push({ url, data })
-      return {
-        ...vm.workflow,
-        ...data,
-        id: 'local',
-        active_version: 'local-v1',
-        active_version_number: 1
-      }
-    },
-    get: async (url) => {
-      assert.equal(url, '/api/v1/tickets/workflows/local/versions/')
-      return { results: [{ id: 'local-v1', number: 1 }], next: null }
-    },
-    post: async (url, data) => {
-      calls.push({ url, data })
-      assert.equal(url, '/api/v1/tickets/workflows/local/publish/')
-      assert.equal(data.expected_version, 1)
-      if (fail) throw new Error('Temporary failure')
-      return { id: 'local-v2', number: 2 }
-    }
-  }
-  await vm.publish()
-  assert.ok(vm.error.includes('Temporary failure'))
-  assert.equal(vm.workflow.id, 'local')
-  assert.equal(routes.length, 0)
-  fail = false
-  await vm.publish()
-  assert.equal(vm.error, '')
-  assert.equal(calls[0].url, '/api/v1/tickets/workflows/global/')
-  assert.equal(calls[0].data.expected_version, 4)
-  assert.equal(calls[2].url, '/api/v1/tickets/workflows/local/')
-  assert.equal(calls[2].data.expected_version, 1)
-  assert.deepEqual(
-    vm.versions.map(({ id }) => id),
-    ['local-v2', 'local-v1']
-  )
-  assert.deepEqual(routes, [{ name: 'WorkflowDetail', params: { id: 'local' } }])
+test('workflow details stay read-only until the owning organization is loaded', () => {
+  const vm = mount()
+  vm.$route = { params: { id: 'global' } }
+  assert.equal(vm.canEdit, false)
+  assert.equal(vm.formDisabled, true)
+  vm.workflow = { ...vm.workflow, id: 'global', org_id: root }
+  assert.equal(vm.canEdit, true)
+  assert.equal(vm.formDisabled, false)
 })
 
-test('disabling an inherited workflow switches to the local copy without losing unsaved metadata', async () => {
+test('a workflow outside the current organization cannot be published or toggled', async () => {
+  const vm = mount({ id: 'global', type: 'command_confirm', active_version: 'v4', enabled: true })
+  const getters = vm.$store.getters
+  getters.currentOrgIsRoot = false
+  getters.currentOrg.id = 'org'
+  const calls = []
+  vm.$axios = {
+    patch: async () => calls.push('patch'),
+    post: async () => calls.push('post')
+  }
+  assert.equal(vm.canEdit, false)
+  assert.equal(vm.formDisabled, true)
+  await vm.publish()
+  await vm.toggleEnabled()
+  assert.deepEqual(calls, [])
+  assert.equal(vm.workflow.enabled, true)
+  getters.currentOrgIsRoot = true
+  getters.currentOrg.id = root
+  assert.equal(vm.canEdit, true)
+  vm.workflow.org_id = 'org'
+  assert.equal(vm.canEdit, false)
+})
+
+test('toggling an owned workflow preserves unsaved metadata and the selected version', async () => {
   const vm = mount({
-    id: 'global',
-    active_version: 'global-v4',
-    active_version_number: 4,
-    enabled: true
+    id: 'local', org_id: 'org', active_version: 'v4', active_version_number: 4, enabled: true
   })
+  vm.$store.getters.currentOrgIsRoot = false
+  vm.$store.getters.currentOrg.id = 'org'
   vm.workflow.comment = 'Unsaved comment'
-  const routes = []
-  vm.$router = { replace: async (route) => routes.push(route) }
+  vm.selectedVersion = 'v4'
   vm.$axios = {
     patch: async (url, data) => {
-      assert.equal(url, '/api/v1/tickets/workflows/global/')
+      assert.equal(url, '/api/v1/tickets/workflows/local/')
       assert.deepEqual(data, { enabled: false, expected_version: 4 })
-      return {
-        ...vm.workflow,
-        comment: 'Saved comment',
-        id: 'local',
-        enabled: false,
-        active_version: 'local-v1',
-        active_version_number: 1
-      }
-    },
-    get: async (url) => {
-      assert.equal(url, '/api/v1/tickets/workflows/local/versions/')
-      return { results: [{ id: 'local-v1', number: 1 }], next: null }
+      return { ...vm.workflow, comment: 'Saved comment', enabled: false }
     }
   }
   await vm.toggleEnabled()
-  assert.equal(vm.workflow.id, 'local')
   assert.equal(vm.workflow.enabled, false)
   assert.equal(vm.workflow.comment, 'Unsaved comment')
-  assert.equal(vm.selectedVersion, 'local-v1')
+  assert.equal(vm.selectedVersion, 'v4')
   assert.equal(vm.dirty, true)
-  assert.deepEqual(routes, [{ name: 'WorkflowDetail', params: { id: 'local' } }])
 })
 
 test('a failed publish does not silently advance the expected version for an existing workflow', async () => {
@@ -462,13 +445,28 @@ test('a failed publish does not silently advance the expected version for an exi
     patch: async () => ({ ...vm.workflow, active_version: 'local-v3', active_version_number: 3 }),
     post: async (url, data) => {
       assert.equal(data.expected_version, 2)
-      throw { response: { status: 409 } }
+      throw { response: { status: 409, data: { detail: 'A newer version was published.' } } }
     }
   }
   await vm.publish()
   await vm.publish()
   assert.equal(vm.workflow.active_version_number, 2)
-  assert.equal(vm.error, i18n.global.t('WFConflict'))
+  assert.equal(vm.error, 'A newer version was published.')
+})
+
+test('an archived workflow reports the archive conflict before publishing a version', async () => {
+  const vm = mount({ id: 'workflow', active_version_number: 1 })
+  const detail = '流程已归档，无法修改或发布，请刷新页面查看。'
+  vm.workflow.comment = 'Unsaved comment'
+  vm.$axios = {
+    patch: async () => {
+      throw { response: { status: 409, data: { detail, code: 'workflow_conflict' } } }
+    }
+  }
+  await vm.publish()
+  assert.equal(vm.error, detail)
+  assert.equal(vm.dirty, true)
+  assert.equal(vm.workflow.active_version_number, 1)
 })
 
 test('publish errors show readable messages while preserving the unpublished definition', async () => {
@@ -673,7 +671,7 @@ test('login confirmation hides asset owners and replaces that source when switch
   approval.config.timeout = 600
   vm.workflow.type = 'login_confirm'
   vm.changeTicketType('login_confirm')
-  assert.deepEqual(vm.resolvers, ['user', 'user_group', 'role', 'user_selector', 'org_admin'])
+  assert.deepEqual(vm.resolvers, ['user', 'user_group', 'role', 'user_selector', 'org_admin', 'acl_reviewers'])
   assert.deepEqual(approval.config.approvers, { type: 'role', value: ['00000000-0000-0000-0000-000000000001'] })
   assert.equal(approval.config.strategy, 'all')
   assert.equal(approval.config.timeout, 600)
@@ -701,7 +699,6 @@ test('an existing login asset-owner node stays visible and cannot be republished
 
 
 test('ordinary organizations cannot create or copy login workflows while asset login stays editable', async () => {
-  const root = '00000000-0000-0000-0000-000000000000'
   const vm = mount()
   vm.ticketTypes = [{ type: 'apply_asset' }, { type: 'login_confirm' }, { type: 'login_asset_confirm' }]
   vm.$store.getters.currentOrgIsRoot = false
@@ -723,6 +720,7 @@ test('ordinary organizations cannot create or copy login workflows while asset l
   vm.$store.getters.currentOrgIsRoot = true
   assert.equal(vm.canEdit, false)
   vm.$store.getters.currentOrgIsRoot = false
+  vm.$store.getters.currentOrg.id = 'historical-org'
   vm.workflow.type = 'login_asset_confirm'
   assert.equal(vm.canEdit, true)
 })

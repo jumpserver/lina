@@ -1,5 +1,10 @@
 export const CLICKHOUSE_HTTP_PROTOCOL = 'clickhouse_http'
 
+export const getVisiblePlatformProtocols = (protocols = [], internal = false) =>
+  internal
+    ? protocols.filter((p) => p.name !== 'svnc' || p.primary || p.required || p.default)
+    : protocols
+
 export const getAssetProtocolHelpKey = (protocols) => {
   if (protocols.some((p) => p.name === CLICKHOUSE_HTTP_PROTOCOL)) return 'ClickHouseAssetPortsHelp'
   const redis = protocols.find((p) => p.name === 'redis')
@@ -36,10 +41,15 @@ export const withClickHouseEndpoints = (protocols = []) => {
   })
 }
 
-export const getAssetProtocolChoices = (platform) =>
-  withClickHouseEndpoints(platform?.protocols || []).map((item) => {
+export const getAssetProtocolChoices = (platform, keepConfiguredSvnc = false) => {
+  const protocols = getVisiblePlatformProtocols(
+    platform?.protocols || [],
+    platform?.internal && !keepConfiguredSvnc
+  )
+  return withClickHouseEndpoints(protocols).map((item) => {
     const choice = { ...item }
     delete choice.id
     if (choice.name === 'http') choice.display_name = 'http(s)'
     return choice
   })
+}

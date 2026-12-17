@@ -2,6 +2,7 @@ import { constantRoutes } from '@/router'
 import store from '@/store'
 import { getAssetUrlOr } from '@/utils/assets'
 import { getRouter } from '@/router/registry'
+import { preferenceStorage as localStorage } from '@/utils/storage'
 import { checkPermission, getResourceNameByPath, hasPermission } from './permission'
 
 export { checkPermission, getResourceNameByPath, hasPermission } from './permission'
@@ -155,9 +156,10 @@ export function toM2MInstanceJsonParams(instanceAppModel, instanceId) {
   return ['attr_rules_instance', encodeURIComponent(btoa(String.fromCharCode(...data)))]
 }
 
-export function IsSupportPauseSessionType(terminalType) {
-  const supportedType = ['koko', 'lion', 'chen', 'kael']
-  return supportedType.includes(terminalType)
+export function IsSupportPauseSessionType(terminalType, sessionType) {
+  if (sessionType === 'db_workbench') return terminalType === 'koko'
+  const supportedType = ['koko', 'lion', 'chen', 'kael', 'magnus', 'razor']
+  return sessionType === 'normal' && supportedType.includes(terminalType)
 }
 
 const devicePlatformIcons = new Map([
@@ -176,10 +178,17 @@ const platformNameIcons = new Map([
   ['OceanBase-Oracle', 'oceanbase.svg']
 ])
 
-export function loadPlatformIcon(name, type) {
+export function loadPlatformIcon(name, type, iconUrl) {
+  if (iconUrl) return iconUrl
   const filename =
     devicePlatformIcons.get(type) ||
     platformNameIcons.get(name) ||
     (type === 'oceanbase' ? 'oceanbase.svg' : `${type}.png`)
   return getAssetUrlOr(`img/icons/${filename}`, 'img/icons/other.png')
+}
+
+export function fallbackPlatformIcon(event) {
+  const image = event.target
+  const fallback = loadPlatformIcon('', 'other')
+  if (image?.getAttribute('src') !== fallback) image?.setAttribute('src', fallback)
 }

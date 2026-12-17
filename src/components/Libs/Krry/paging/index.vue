@@ -1,7 +1,7 @@
 <template>
   <div class="krry-main">
     <el-row :gutter="10">
-      <el-col :md="11" :sm="24">
+      <el-col :span="11">
         <krry-box
           ref="noSelect"
           :async="async"
@@ -25,7 +25,7 @@
           @clear-input="clearQueryInp('left')"
         />
       </el-col>
-      <el-col :md="2" :sm="24" class="buttons">
+      <el-col :span="2" class="buttons">
         <div class="opera">
           <svg-icon v-if="transferOnCheck" class="arrow" icon-class="arrow" />
           <template v-else>
@@ -47,7 +47,7 @@
           </template>
         </div>
       </el-col>
-      <el-col :md="11" :sm="24">
+      <el-col :span="11">
         <krry-box
           ref="hasSelect"
           :data-show-list="checkedData"
@@ -385,7 +385,8 @@ export default {
 
 <style lang="scss" scoped>
 .krry-main {
-  min-width: 600px;
+  width: 100%;
+  container-type: inline-size;
 }
 
 .inner-center {
@@ -401,17 +402,12 @@ export default {
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 415px;
+  height: 100%;
 
   .arrow {
     width: 1.25em;
     height: 1.25em;
     color: #888888;
-  }
-
-  @media screen and (max-width: 992px) {
-    margin: 8px 8px;
-    text-align: start;
   }
 
   .el-button.is-circle {
@@ -423,6 +419,25 @@ export default {
 
   .el-transfer__button {
     padding: 5px;
+  }
+}
+
+@container (max-width: 460px) {
+  .el-row {
+    --transfer-body-height: clamp(116px, 50dvh - 220px, 335px);
+  }
+
+  .el-col {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+
+  .opera {
+    height: 32px;
+
+    .arrow {
+      transform: rotate(90deg);
+    }
   }
 }
 </style>

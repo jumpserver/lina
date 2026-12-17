@@ -206,7 +206,7 @@ export const ACCOUNT_PROVIDER_ATTRS_MAP = {
   },
   [smartx]: {
     name: smartx,
-    title: i18n.t('SmartX CloudTower'),
+    title: i18n.t('SmartXCloudTower'),
     attrs: ['username', 'password', 'api_endpoint'],
     image: getAssetUrl('img/cloud/smartx.svg')
   },

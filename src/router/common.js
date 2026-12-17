@@ -1,10 +1,26 @@
 import i18n from '@/i18n/i18n'
+import { redirectLegacyFeatureSettings } from './settings/legacy-feature'
 
 /**
  * admin and user routes
  * the routes that need to be dynamically loaded based on admin or user roles
  */
 export default [
+  {
+    // The exact appearance route takes precedence when permission and license checks pass.
+    path: '/settings/:appearance(interface)',
+    name: 'InterfaceForbidden',
+    component: () => import('@/views/403'),
+    hidden: true
+  },
+  {
+    // Former Feature tabs remain reachable when permission filtering removes Feature itself.
+    path: '/settings/:legacyFeature(features)',
+    name: 'LegacyFeatureSettings',
+    component: () => import('@/views/403'),
+    beforeEnter: (to) => redirectLegacyFeatureSettings(to) || { name: 'Forbidden', replace: true },
+    hidden: true
+  },
   {
     path: '/ops/task/logs/',
     component: () => import('@/views/settings/Task/TaskLogWindow.vue'),
@@ -71,7 +87,7 @@ export default [
     component: () => import('@/views/settings/Terminal/ComponentLogTail/ComponentLogTail.vue'),
     name: 'ComponentLogTail',
     meta: {
-      title: i18n.t('ComponentsLogTail')
+      title: i18n.t('ComponentLogs.Live')
     },
     hidden: true
   }

@@ -1,41 +1,57 @@
 <template>
-  <Dialog
+  <SettingsDialog
     v-bind="$attrs"
+    width="440px"
     :destroy-on-close="true"
     :disabled-status="testLdapLoginStatus"
     :show-cancel="false"
     :title="$tc('TestLdapLoginTitle')"
+    :description="$t('LdapSettings.LoginTestHelp')"
     @confirm="testUserLoginClick()"
   >
-    <el-form :model="userLoginForm" label-position="right" label-width="17%">
+    <el-form
+      :model="userLoginForm"
+      autocomplete="off"
+      label-position="top"
+      @submit.prevent="testUserLoginClick"
+      @keydown.enter="handleEnter"
+    >
       <el-form-item :label="$tc('Username')">
         <el-input
           v-model="userLoginForm.username"
           :placeholder="$tc('UsernamePlaceholder')"
+          name="ldap-test-account"
           autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+          data-1p-ignore
+          data-lpignore="true"
         />
       </el-form-item>
       <el-form-item :label="$tc('Password')">
         <el-input
           v-model="userLoginForm.password"
           :placeholder="$tc('PasswordPlaceholder')"
-          autocomplete="off"
+          name="ldap-test-secret"
+          autocomplete="new-password"
+          data-1p-ignore
+          data-lpignore="true"
           type="password"
+          show-password
         />
       </el-form-item>
     </el-form>
-  </Dialog>
+  </SettingsDialog>
 </template>
 
 <script>
-import Dialog from '@/components/Dialog/index.vue'
+import { SettingsDialog } from '@/components/Settings'
 import { requestLdap } from './request'
 
 export default {
   name: 'TestLoginDialog',
-  components: {
-    Dialog
-  },
+  inheritAttrs: false,
+  components: { SettingsDialog },
   props: {
     category: {
       type: String,
@@ -52,6 +68,11 @@ export default {
     }
   },
   methods: {
+    handleEnter(event) {
+      if (event.isComposing || event.keyCode === 229) return
+      event.preventDefault()
+      if (!event.repeat) this.testUserLoginClick()
+    },
     async testUserLoginClick() {
       if (this.testLdapLoginStatus) return
       if (!this.$hasPerm('settings.change_auth')) {
@@ -74,5 +95,3 @@ export default {
   }
 }
 </script>
-
-<style scoped></style>

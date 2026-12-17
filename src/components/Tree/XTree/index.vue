@@ -34,12 +34,13 @@
       </span>
       <el-button
         v-if="hasSearchToggle"
+        :aria-expanded="searchVisible"
         :aria-label="$t('TreeActionSearch')"
         :class="{ 'is-active': searchVisible }"
         class="x-tree__tool-button"
         @click="toggleSearch"
       >
-        <el-icon class="x-tree__tool-icon"><Search /></el-icon>
+        <el-icon aria-hidden="true" class="x-tree__tool-icon"><Search /></el-icon>
       </el-button>
       <el-dropdown
         v-if="hasTreeMenu"
@@ -68,7 +69,7 @@
               <span>{{ $t('TreeActionCollapse') }}</span>
             </el-dropdown-item>
             <el-dropdown-item v-if="treeSetting.showRefresh" command="refresh">
-              <span class="x-tree-tools__icon"><svg-icon icon-class="refresh" /></span>
+              <span class="x-tree-tools__icon"><svg-icon icon-class="list-refresh" /></span>
               <span>{{ $t('Refresh') }}</span>
             </el-dropdown-item>
             <template v-if="treeSetting.showAssetScope">
@@ -372,6 +373,7 @@ import {
   setShowCurrentAssetValue
 } from '@/utils/common/index'
 import { createXTreeSetting, X_TREE_LOAD_MODES, X_TREE_SEARCH_PLACEMENTS } from './config'
+import * as _ from 'lodash-es'
 
 const DEFAULT_NODE_INDENT = 14
 const DEFAULT_NODE_ROW_HEIGHT = 26
@@ -4241,8 +4243,8 @@ export default {
 
 .x-tree-tools__icon > .el-icon,
 .x-tree-tools__icon > .svg-icon {
-  width: 13px;
-  height: 13px;
+  width: 14px;
+  height: 14px;
   margin: 0;
   color: inherit;
 }

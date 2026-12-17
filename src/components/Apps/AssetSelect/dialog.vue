@@ -62,7 +62,7 @@
               </div>
               <el-empty
                 v-else
-                :description="$t('ResourceSelectEmpty')"
+                :description="$t('ResourceSelectEmpty', { resource: $t('Assets') })"
                 :image-size="48"
                 class="asset-selected-items__empty"
               />
@@ -88,6 +88,7 @@
 <script>
 import AssetTreeTable from '@/components/Apps/AssetTreeTable/index.vue'
 import Dialog from '@/components/Dialog/index.vue'
+import * as _ from 'lodash-es'
 
 export default {
   componentName: 'AssetSelectDialog',

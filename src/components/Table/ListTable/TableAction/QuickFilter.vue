@@ -54,7 +54,7 @@
           type="button"
           @click="toggle"
         >
-          <i aria-hidden="true" class="fa fa-angle-double-up" />
+          <i aria-hidden="true" class="fa fa-angle-double-down" />
         </button>
       </div>
     </div>
@@ -62,7 +62,7 @@
 </template>
 
 <script>
-import isEqual from 'lodash/isEqual'
+import { isEqual } from 'lodash-es'
 import SummaryCard from '@/components/Cards/SummaryCard/index.vue'
 import { setUrlParam } from '@/utils/common/index'
 
@@ -251,7 +251,7 @@ export default {
   justify-content: center;
   border: 1px solid var(--panel-border-color, var(--el-border-color));
   border-radius: 4px;
-  background-color: #fff;
+  background-color: var(--panel-background-color, #fff);
   box-shadow: none;
 
   &.shrink {
@@ -310,7 +310,7 @@ export default {
       .item {
         display: inline-block;
         margin-right: 8px;
-        color: #303133;
+        color: var(--color-text-primary);
         font-size: 12px;
         cursor: pointer;
         padding: 0;

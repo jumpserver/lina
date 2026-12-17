@@ -1,15 +1,19 @@
 <template>
-  <div :class="{ 'no-title': noTitle }" class="page">
+  <div :class="{ 'no-title': noTitle, 'page--content-centered': pageContentCentered }" class="page">
     <PageHeading v-if="showHeading" :help-msg="helpMessage" class="disabled-when-print page-head">
+      <span v-if="isDashboard" class="dashboard-icon" aria-hidden="true">
+        <svg-icon :icon-class="$route.meta.icon" />
+      </span>
       <el-button
-        :disabled="gobackDisabled"
+        v-else-if="canGoBack"
+        :aria-label="$t('BackToClientAccessList')"
         class="go-back"
-        icon="back"
         @click="handleGoBack"
         @mouseleave="endLongPress"
         @mouseup="endLongPress"
         @mousedown="startLongPress"
       >
+        <template #icon><svg-icon icon-class="nav-back" /></template>
       </el-button>
       <slot name="title">
         <span class="page-title-wrap">
@@ -60,9 +64,11 @@ import EnterpriseUpgradeMask from './EnterpriseUpgradeMask.vue'
 import UserConfirmDialog from '@/components/Apps/UserConfirmDialog/index.vue'
 import { toSentenceCase } from '@/utils/common/index'
 import i18n from '@/i18n/i18n'
+import pageContentLayout from '../pageContentLayout'
 
 export default {
   name: 'Page',
+  mixins: [pageContentLayout],
   components: {
     UserConfirmDialog,
     PageHeading,
@@ -127,11 +133,15 @@ export default {
       title = toSentenceCase(title)
       return title
     },
-    gobackDisabled() {
-      if (this.$route.path.endsWith('dashboard')) {
-        return true
-      }
-      return window.history.length <= 2
+    isDashboard() {
+      return this.$route.name === 'MyHome' || /\/dashboard\/?$/.test(this.$route.path)
+    },
+    canGoBack() {
+      // History length also counts forward entries after returning to the first tab.
+      return (
+        window.navigation?.canGoBack ??
+        (Boolean(window.history.state?.back) || window.history.length > 2)
+      )
     },
     iHelpMessage() {
       return this.helpMessage || this.helpTip
@@ -163,6 +173,7 @@ export default {
 <style lang="scss" scoped>
 .page {
   --page-heading-icon-inset: 6px;
+  --page-content-max-width: 1360px;
 
   height: 100%;
   min-height: 0;
@@ -194,6 +205,15 @@ export default {
   }
 }
 
+// Page width is independent of card migration. Headings, nested pages and drawers keep their
+// existing geometry; TabPage applies the same limit to its own scroll area.
+.page.page--content-centered:not(.tab-page, .drawer, .page .page) > .page-content {
+  padding-inline: max(
+    var(--page-inline-padding, 20px),
+    calc((100% - var(--page-content-max-width)) / 2)
+  );
+}
+
 .page.drawer {
   height: auto;
   min-height: 100%;
@@ -208,16 +228,28 @@ export default {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding-left: 10px;
 }
 
-.go-back {
-  border: none;
+.dashboard-icon,
+.el-button.go-back {
   width: 30px;
   height: 30px;
+  margin-inline-end: 10px;
   padding: var(--page-heading-icon-inset);
   min-height: 30px;
   min-width: 30px;
+}
+
+.dashboard-icon {
+  display: inline-flex;
+  box-sizing: border-box;
+  font-size: 18px;
+  color: var(--el-text-color-secondary);
+}
+
+.el-button.go-back {
+  border: none;
+  border-radius: var(--list-corner-radius, 4px);
 }
 
 .go-back :deep(.el-icon) {

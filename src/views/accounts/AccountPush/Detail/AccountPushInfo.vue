@@ -12,6 +12,8 @@ import { QuickActions } from '@/components'
 import AutoDetailCard from '@/components/Cards/DetailCard/auto.vue'
 import { openTaskPage } from '@/utils/jms/index'
 import TwoCol from '@/layout/components/Page/TwoColPage.vue'
+import { accountMatchLabel } from '@/views/accounts/AccountChangeSecret/accountMatch'
+
 export default {
   name: 'AccountPushInfo',
   components: {
@@ -53,6 +55,10 @@ export default {
       detailFields: [
         'id',
         'name',
+        {
+          key: this.$t('ChangeSecretMatchMode'),
+          value: accountMatchLabel(this.object.account_match_mode)
+        },
         {
           key: this.$t('Accounts'),
           value: this.object.accounts.join(', ')

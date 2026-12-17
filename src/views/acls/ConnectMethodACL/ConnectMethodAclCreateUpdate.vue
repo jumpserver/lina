@@ -8,6 +8,9 @@ import { ResourceSelect, Select2 } from '@/components/Form/FormFields'
 import GenericCreateUpdatePage from '@/layout/components/GenericCreateUpdatePage'
 import { assetJSONSelectMeta } from '@/views/assets/const'
 import { userJSONSelectMeta } from '@/views/users/const'
+import { toM2MJsonParams } from '@/utils/jms'
+
+const methodOptionsUrl = '/api/v1/terminal/components/connect-methods/?flat=1&os=all&acl_options=1'
 
 export default {
   name: 'ACLCreateUpdate',
@@ -30,8 +33,26 @@ export default {
         users: userJSONSelectMeta(this, true),
         connect_methods: {
           component: Select2,
+          hidden: (form, field) => {
+            if (!field) return false
+            const scope = form.assets
+            let url = methodOptionsUrl
+            if (
+              (scope?.type === 'ids' && scope.ids?.length) ||
+              (scope?.type === 'attrs' && scope.attrs?.length)
+            ) {
+              url += '&' + toM2MJsonParams(scope).join('=')
+            }
+            if (
+              form.connect_methods?.some((method) => (method.value ?? method) === 'svnc_client')
+            ) {
+              url += '&selected=svnc_client'
+            }
+            field.el.url = url
+            return false
+          },
           el: {
-            url: '/api/v1/terminal/components/connect-methods/?flat=1&limit=10&os=all',
+            url: methodOptionsUrl,
             ajax: {
               processResults: (data) => {
                 return {

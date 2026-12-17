@@ -1,23 +1,35 @@
 <template>
-  <div class="json-editor">
+  <div class="json-editor" :class="{ 'json-editor--settings': settingsStyle }">
     <div class="json-editor-toolbar">
+      <span v-if="settingsStyle" class="json-editor-format">{{
+        $t('SettingsForm.JsonFormat')
+      }}</span>
       <el-tooltip :content="$t('Format')" placement="top" :show-after="300">
-        <button type="button" class="format-btn" @click="formatJson">
+        <button
+          type="button"
+          class="format-btn"
+          :aria-label="$t('Format')"
+          :disabled="disabled"
+          @click="formatJson"
+        >
           <svg class="format-icon" viewBox="0 0 16 16" aria-hidden="true">
             <rect x="1" y="2.3" width="14" height="1.4" rx="0.7" />
             <rect x="4" y="6" width="11" height="1.4" rx="0.7" />
             <rect x="4" y="9.6" width="11" height="1.4" rx="0.7" />
             <rect x="1" y="13.3" width="14" height="1.4" rx="0.7" />
           </svg>
+          <span v-if="settingsStyle">{{ $t('Format') }}</span>
         </button>
       </el-tooltip>
     </div>
     <codemirror
       v-model="editorValue"
+      :disabled="disabled"
       :class="{ resize: resize === 'vertical' }"
       :extensions="extensions"
-      :style="editorStyle"
+      :style="settingsStyle ? undefined : { minHeight: '240px' }"
       class="editor"
+      @ready="observeSettingsGutter"
       @blur="handleBlur"
     />
   </div>
@@ -25,11 +37,14 @@
 
 <script>
 import { Codemirror } from 'vue-codemirror'
+import { useFormItem } from 'element-plus'
+import { foldMarkers } from '@/components/Settings/bodyEditor/foldMarkers'
 import { basicSetup, EditorView } from 'codemirror'
 import { StreamLanguage } from '@codemirror/language'
 import { json } from '@codemirror/legacy-modes/mode/javascript'
 import { markRaw } from 'vue'
-import _isEqual from 'lodash/isEqual'
+import { isEqual as _isEqual } from 'lodash-es'
+import { observeGutterWidth } from '@/components/Settings/bodyEditor/gutterWidth'
 
 function stringifyValue(value) {
   if (typeof value === 'string') {
@@ -51,6 +66,9 @@ export default {
     codemirror: Codemirror
   },
   props: {
+    disabled: Boolean,
+    settingsStyle: Boolean,
+    rawText: Boolean,
     value: {
       // JSON 顶层可以是任意合法值(数组/对象/字符串/数字/布尔/null),
       // 若只声明 String|Object|Array,用户输入 123/true 等回灌时会触发类型告警。
@@ -71,8 +89,11 @@ export default {
   // 透传 input 处理器。若不在 emits 里声明，Vue 会把 onInput 当作原生 DOM 监听器
   // 落到根 <div> 上,而 CodeMirror 的 contenteditable 每次按键都会冒泡原生 input 事件,
   // 于是原始事件对象被当成字段值写回(显示为 {"isTrusted":true,"_vts":...})。
-  // 声明后 Vue 将其视为组件事件(本组件从不 $emit),从而不再作为原生监听器透传。
+  // 声明后仅向表单传递显式发出的草稿或解析值。
   emits: ['change', 'input', 'update:modelValue'],
+  setup() {
+    return { formItem: useFormItem().formItem }
+  },
   data() {
     return {
       editorValue: stringifyValue(this.value),
@@ -83,16 +104,10 @@ export default {
       // Proxy 包裹会导致 lineNumbers 等 gutter 无法去重而重复渲染（行号出现多列）。
       extensions: markRaw([
         basicSetup,
+        foldMarkers,
         StreamLanguage.define(json),
         ...(this.lineWrapping ? [EditorView.lineWrapping] : [])
       ])
-    }
-  },
-  computed: {
-    editorStyle() {
-      return {
-        minHeight: '240px'
-      }
     }
   },
   watch: {
@@ -115,16 +130,26 @@ export default {
         }
       }
     },
-    editorValue() {
+    editorValue(text) {
+      // Raw-text consumers validate the complete draft, including unfinished JSON.
+      if (this.rawText) {
+        this.$emit('input', text)
+        return
+      }
       this.queueEmit()
     }
   },
   beforeUnmount() {
+    this.gutterObserver?.disconnect()
     if (this.emitTimer) {
       clearTimeout(this.emitTimer)
     }
   },
   methods: {
+    observeSettingsGutter({ view }) {
+      this.gutterObserver?.disconnect()
+      if (this.settingsStyle) this.gutterObserver = observeGutterWidth(view, this.$el)
+    },
     parseEditorValue() {
       if (!this.editorValue.trim()) {
         return {}
@@ -152,6 +177,10 @@ export default {
       }
     },
     handleBlur() {
+      if (this.rawText) {
+        this.$nextTick(() => this.formItem?.validate('blur', () => {}))
+        return
+      }
       // 失焦时只校验合法性并提交,不再自动重排格式——否则用户手写的
       // "[\n]" 等换行会被 JSON.stringify 塌缩回 "[]"。需要规整时点工具栏的格式化按钮。
       if (!this.editorValue.trim()) {
@@ -169,13 +198,60 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.json-editor {
+@use '@/components/Settings/codeEditor' as editor;
+
+.json-editor :deep(.cm-editor) {
+  /* CodeMirror enforces flex with !important. Keep the flex layout but isolate
+     its editable caret from pointer clicks in the surrounding whitespace. */
+  display: inline-flex !important;
+  width: 100%;
+  vertical-align: top;
+}
+
+.json-editor--settings {
+  @include editor.surface;
+  width: 100%;
+
+  .json-editor-toolbar {
+    @include editor.toolbar;
+  }
+
+  .json-editor-format {
+    padding-inline-start: 5px;
+    color: var(--el-text-color-regular);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+
+  .format-btn {
+    @include editor.tool;
+    @include editor.format-action;
+  }
+
+  .format-icon {
+    width: 15px;
+    height: 15px;
+    fill: currentColor;
+  }
+
+  :deep(.cm-editor) {
+    height: 180px;
+  }
+
+  .editor:not(.resize) :deep(.cm-editor) {
+    resize: none;
+  }
+}
+
+.json-editor:where(:not(.json-editor--settings)) {
   // DataForm 的 .el-form-item__content 是 flex 列且 align-items: flex-start，
   // 交叉轴不拉伸，容器需显式占满宽度，否则 CodeMirror 编辑器宽度会塌缩。
   width: 100%;
   // 工具栏与编辑器组合为一体：外层统一出边框，内部子元素不再各自描边。
-  border: 1px solid #e5e6e7;
+  border: 1px solid var(--el-border-color, #e5e6e7);
   border-radius: 4px;
+  background: var(--el-bg-color);
   overflow: hidden;
 
   &:focus-within {
@@ -188,8 +264,8 @@ export default {
     align-items: center;
     height: 32px;
     padding: 0 8px;
-    background-color: #f5f6f7;
-    border-bottom: 1px solid #e5e6e7;
+    background-color: var(--el-fill-color-light, #f5f6f7);
+    border-bottom: 1px solid var(--el-border-color, #e5e6e7);
 
     .format-btn {
       display: inline-flex;
@@ -202,11 +278,10 @@ export default {
       border-radius: 3px;
       background: transparent;
       cursor: pointer;
-      // 用具体色值而非 CSS 变量，避免变量未解析导致图标“透明”只在 hover 才显形。
-      color: #606266;
+      color: var(--el-text-color-regular, #606266);
 
       &:hover {
-        background-color: #e9eaec;
+        background-color: var(--el-fill-color, #e9eaec);
         color: var(--color-primary);
       }
 
@@ -231,6 +306,27 @@ export default {
   // 边框由外层 .json-editor 统一承担，这里不再描边。
   :deep(.cm-editor) {
     height: 240px;
+    background: var(--el-bg-color);
+  }
+
+  :deep(.cm-gutters) {
+    background: var(--el-fill-color-light);
+    color: var(--el-text-color-secondary);
+    border-right: 1px solid var(--el-border-color-light);
+  }
+
+  :deep(.cm-activeLine) {
+    background: transparent;
+  }
+
+  :deep(.cm-activeLineGutter) {
+    background: var(--el-fill-color-lighter);
+  }
+
+  :deep(.cm-foldPlaceholder) {
+    border: 1px solid var(--el-border-color);
+    background: var(--el-fill-color-light);
+    color: var(--el-text-color-regular);
   }
 
   :deep(.cm-focused) {

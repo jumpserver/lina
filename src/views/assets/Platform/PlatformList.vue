@@ -1,9 +1,11 @@
 <template>
   <TabPage
+    :content-centered="false"
     v-if="!loading"
     v-model:active-menu="tab.activeMenu"
     :help-tip="platformPageHelpMsg"
     :submenu="tab.submenu"
+    style="--tab-page-icon-size: 16px"
   >
     <GenericListTable
       :key="tab.activeMenu"
@@ -21,7 +23,9 @@ import { TabPage } from '@/layout/components'
 import { ChoicesFormatter, ProtocolsFormatter } from '@/components/Table/TableFormatters'
 import GenericListTable from '@/components/Table/DrawerListTable/index.vue'
 import AmountFormatter from '@/components/Table/TableFormatters/AmountFormatter.vue'
-import { withClickHouseEndpoints } from '../assetProtocols'
+import { fallbackPlatformIcon } from '@/utils/jms/index'
+import { assetCategoryIcons } from '../assetCategoryIcons'
+import { getVisiblePlatformProtocols, withClickHouseEndpoints } from '../assetProtocols'
 
 export default {
   components: {
@@ -34,19 +38,31 @@ export default {
       createDrawer: () => import('@/views/assets/Platform/PlatformCreateUpdate.vue'),
       detailDrawer: () => import('@/views/assets/Platform/PlatformDetail/index.vue'),
       loading: true,
-      platformPageHelpMsg: this.$t('PlatformPageHelpMsg'),
       tab: {
         submenu: [],
         activeMenu: 'host'
       },
       tableConfig: {
         url: '/api/v1/assets/platforms/',
-        columnsExclude: ['automation'],
+        columnsExclude: [
+          'automation',
+          'icon_url',
+          'resolved_icon',
+          'default_icon_url',
+          'icon_file',
+          'icon_upload'
+        ],
         columnsShow: {
           min: ['name', 'actions'],
           default: ['name', 'assets_amount', 'category', 'type', 'actions']
         },
         columnsMeta: {
+          name: {
+            formatterArgs: {
+              getIcon: ({ row }) => row.icon_url,
+              onIconError: fallbackPlatformIcon
+            }
+          },
           assets_amount: {
             width: '160px',
             formatter: AmountFormatter,
@@ -96,11 +112,10 @@ export default {
             showFullContent: true,
             formatter: ProtocolsFormatter,
             formatterArgs: {
-              getTags: (protocols) =>
-                withClickHouseEndpoints(protocols).map(({ display_name, name, port }) => ({
-                  name: display_name || name,
-                  port
-                }))
+              getTags: (protocols, row) =>
+                withClickHouseEndpoints(getVisiblePlatformProtocols(protocols, row.internal)).map(
+                  ({ display_name, name, port }) => ({ name: display_name || name, port })
+                )
             }
           },
           base: {
@@ -168,6 +183,12 @@ export default {
     }
   },
   computed: {
+    platformPageHelpMsg() {
+      if (this.tab.activeMenu === 'custom' && !this.headerActions.moreCreates.dropdown.length) {
+        return this.$t('CustomPlatformSetupHint', { platforms: this.$t('PlatformList') })
+      }
+      return this.$t('PlatformPageHelpMsg')
+    },
     url() {
       return `/api/v1/assets/platforms/?category=${this.tab.activeMenu}`
     }
@@ -213,22 +234,20 @@ export default {
       this.headerActions.moreCreates.dropdown = types
     },
     async setCategoriesTab() {
-      const categoryIcon = {
-        host: 'fa-solid fa-inbox',
-        device: 'fa-solid fa-network-wired',
-        database: 'fa-solid fa-database',
-        cloud: 'fa-solid fa-cloud',
-        web: 'fa-solid fa-globe',
-        gpt: 'fa-solid fa-comment',
-        ds: 'fa-solid fa-id-card',
-        custom: 'fa-solid fa-cube'
-      }
       const state = await this.$store.dispatch('assets/getAssetCategories')
       for (const item of state.assetCategories) {
         this.tab.submenu.push({
           name: item.value,
           title: item.label,
-          icon: categoryIcon[item.value]
+          icon: assetCategoryIcons[item.value] || 'nav-shapes'
+        })
+      }
+      // The API omits custom until the first custom platform is installed.
+      if (!state.assetCategories.some((item) => item.value === 'custom')) {
+        this.tab.submenu.push({
+          name: 'custom',
+          title: this.$t('CustomType'),
+          icon: assetCategoryIcons.custom
         })
       }
     }

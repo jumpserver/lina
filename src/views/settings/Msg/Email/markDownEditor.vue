@@ -4,7 +4,8 @@
       v-model="localValue"
       :left-toolbar="leftToolbar"
       :right-toolbar="rightToolbar"
-      height="400px"
+      :mode="mode"
+      :height="height"
     />
   </div>
 </template>
@@ -34,17 +35,24 @@ function renderHtml(source) {
 export default {
   name: 'RichEditor',
   components: { VueMarkdownEditor },
+  // Keep textarea DOM input events from falling through as component values.
+  emits: ['input', 'htmlChange'],
   props: {
     value: {
       type: String,
       default: ''
-    }
+    },
+    mode: { type: String, default: 'editable' },
+    height: { type: String, default: '400px' },
+    leftToolbar: {
+      type: String,
+      default: 'undo redo clear | h bold italic strikethrough quote | ul ol hr | link code'
+    },
+    rightToolbar: { type: String, default: 'preview sync-scroll fullscreen' }
   },
   data() {
     return {
-      localValue: this.value,
-      leftToolbar: 'undo redo clear | h bold italic strikethrough quote | ul ol hr | link code',
-      rightToolbar: 'preview sync-scroll fullscreen'
+      localValue: this.value
     }
   },
   computed: {

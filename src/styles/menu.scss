@@ -38,6 +38,11 @@ $single-menu-height: 38px;
   border-right: none !important;
   background-color: inherit !important;
 
+  &.left-menu {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
   .svg-icon,
   .el-icon,
   .fa {
@@ -46,10 +51,33 @@ $single-menu-height: 38px;
     margin-right: 10px;
   }
 
+  &:is(.left-menu, .menu-main) {
+    .svg-icon {
+      flex: none;
+      width: var(--menu-icon-size, 14px) !important;
+      height: var(--menu-icon-size, 14px) !important;
+      margin-right: var(--menu-icon-gap, 8px);
+    }
+
+    html:not(.dark) & {
+      :is(.el-menu-item, .el-sub-menu):not(.is-active, :hover, :focus-within) {
+        .svg-icon,
+        .item-title::after {
+          opacity: 0.8;
+        }
+      }
+    }
+  }
+
   .submenu-item {
     .item-title {
       font-size: 12px;
       width: 150px;
+
+      html.dark & {
+        transform: translateY(1px);
+      }
+
       // 用主题感知的 --menu-text（Deep black 等深色主题会覆盖为浅色），而非固定的
       // --color-text-primary，否则深色菜单底 + 深色文字会导致文字不可见。
       color: var(--menu-text);
@@ -66,6 +94,25 @@ $single-menu-height: 38px;
       overflow: hidden; /* 隐藏超出内容 */
       text-overflow: ellipsis; /* 超出部分显示省略号 */
       -webkit-line-clamp: 2; /* 限制显示两行 */
+    }
+  }
+
+  &.left-menu:not(.el-menu--collapse) a[target='_blank'] .el-menu-item {
+    padding-inline-end: 8px;
+
+    .item-title {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .item-title::after {
+      content: '';
+      flex: none;
+      width: 1em;
+      height: 1em;
+      background-color: currentColor;
+      mask: url('@/assets/img/menu-external-link.svg') center / contain no-repeat;
     }
   }
 
@@ -101,6 +148,7 @@ $single-menu-height: 38px;
     display: flex;
     align-items: center;
     height: $single-menu-height;
+    line-height: $single-menu-height;
     color: var(--menu-text);
     letter-spacing: 0.02em;
     font-size: 12px;

@@ -1,5 +1,9 @@
 <template>
-  <TabPage v-model:active-menu="activeMenu" :submenu="submenu">
+  <TabPage
+    v-model:active-menu="activeMenu"
+    :submenu="submenu"
+    :help-message="activeMenu === 'ComponentLog' ? $t('ComponentLogs.Help') : ''"
+  >
     <keep-alive>
       <component :is="activeMenu" />
     </keep-alive>
@@ -43,6 +47,7 @@ export default {
         {
           title: this.$t('Components'),
           name: 'TerminalList',
+          contentCentered: false,
           hidden: () => !this.$hasPerm('terminal.view_terminal')
         },
         {
@@ -55,6 +60,7 @@ export default {
         {
           title: this.$t('Endpoints'),
           name: 'EndpointList',
+          contentCentered: false,
           hidden: () => {
             return !this.$hasPerm('terminal.view_endpoint')
           }
@@ -62,15 +68,18 @@ export default {
         {
           title: this.$t('EndpointRules'),
           name: 'EndpointRuleList',
+          contentCentered: false,
           hidden: () => {
             return !this.$hasPerm('terminal.view_endpointrule')
           }
         },
         {
-          title: this.$t('Log'),
+          title: this.$t('ComponentLogs.Title'),
           name: 'ComponentLog',
+          contentCentered: false,
           hidden: () => {
-            return !this.$store.getters.publicSettings['LOKI_LOG_ENABLED']
+            const { publicSettings, currentUserIsSuperAdmin } = this.$store.getters
+            return !publicSettings.LOKI_LOG_ENABLED || !currentUserIsSuperAdmin
           }
         }
       ]

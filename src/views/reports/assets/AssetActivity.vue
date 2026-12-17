@@ -168,7 +168,7 @@ import UserAssetActivity from '@/views/reports/console/UserAssetActivity.vue'
 import * as echarts from 'echarts'
 import Echart from '@/components/Dashboard/Echart.vue'
 import { colorToRgba } from '@/utils/theme/color'
-import { getDistributionOptions, mixColors } from '@/views/reports/const'
+import { getDistributionOptions, getReportChartTheme, mixColors } from '@/views/reports/const'
 import reportPageMixin from '@/views/reports/base/reportPageMixin'
 import ReportToolbar from '@/views/reports/base/ReportToolbar.vue'
 
@@ -281,6 +281,7 @@ export default {
     },
     loginTrendOptions() {
       const { primary } = mixColors()
+      const { textSecondary, border } = getReportChartTheme()
       return {
         title: {
           show: false
@@ -316,12 +317,12 @@ export default {
             boundaryGap: false,
             axisLine: {
               lineStyle: {
-                color: '#8F959E'
+                color: textSecondary
               }
             },
             axisLabel: {
               textStyle: {
-                color: '#8F959E'
+                color: textSecondary
               }
             },
             axisTick: {
@@ -337,12 +338,12 @@ export default {
             axisLine: {
               show: false,
               lineStyle: {
-                color: '#fff'
+                color: border
               }
             },
             axisLabel: {
               textStyle: {
-                color: '#8F959E'
+                color: textSecondary
               }
             },
             axisTick: {
@@ -351,7 +352,7 @@ export default {
             splitLine: {
               show: true,
               lineStyle: {
-                color: '#EFF0F1'
+                color: border
               }
             }
           }

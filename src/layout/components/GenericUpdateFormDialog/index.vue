@@ -44,7 +44,7 @@
               <el-checkbox
                 v-for="field in orderedFieldsMeta"
                 :key="field.name"
-                :disabled="field.meta.disabled"
+                :disabled="field.disabled"
                 :value="field.name"
               >
                 {{ field.meta.label || field.name }}
@@ -153,9 +153,7 @@ export default {
       )
     },
     selectableFieldNames() {
-      return this.orderedFieldsMeta
-        .filter((field) => !field.meta.disabled)
-        .map((field) => field.name)
+      return this.orderedFieldsMeta.filter((field) => !field.disabled).map((field) => field.name)
     },
     areAllFieldsSelected() {
       return (
@@ -199,10 +197,17 @@ export default {
       appendFields(this.iFormSetting.fields || [])
       Object.keys(fieldsMeta).forEach(appendField)
 
-      return orderedNames.map((name) => ({ name, meta: fieldsMeta[name] }))
+      return orderedNames.map((name) => {
+        const meta = fieldsMeta[name]
+        const disabled = meta.disabled || meta.disabledForTargets?.(this.targetResourceIds)
+        return { name, meta, disabled }
+      })
     }
   },
   watch: {
+    selectableFieldNames(names) {
+      this.checkedFields = this.checkedFields.filter((name) => names.includes(name))
+    },
     visible: {
       immediate: true,
       handler(visible, oldVisible) {
@@ -220,10 +225,6 @@ export default {
       this.targetResourceValue = this.hasTargetResourceSelector
         ? this.selectedRows.map((row) => ({ ...row }))
         : []
-      this.checkedFields = Object.entries(sourceFieldsMeta)
-        .filter(([, meta]) => !meta.disabled)
-        .map(([name]) => name)
-
       for (const [name, meta] of Object.entries(sourceFieldsMeta)) {
         fieldsMeta[name] = {
           ...meta,
@@ -236,6 +237,7 @@ export default {
         ...this.formSetting,
         fieldsMeta
       }
+      this.checkedFields = [...this.selectableFieldNames]
     },
     handleAfterRemoteMeta(meta) {
       for (const [name, fieldMeta] of Object.entries(this.iFormSetting.fieldsMeta)) {

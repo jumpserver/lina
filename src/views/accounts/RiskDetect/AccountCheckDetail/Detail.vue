@@ -8,6 +8,7 @@
 </template>
 
 <script>
+import { reportRecipientsDetail } from '@/views/accounts/Automation/reportRecipients'
 import { QuickActions } from '@/components'
 import AutoDetailCard from '@/components/Cards/DetailCard/auto.vue'
 import { openTaskPage } from '@/utils/jms/index'
@@ -49,7 +50,14 @@ export default {
         }
       ],
       url: `/api/v1/accounts/check-account-automations/${this.object.id}`,
-      detailFields: ['id', 'name', 'date_created', 'date_updated', 'comment']
+      detailFields: [
+        'id',
+        'name',
+        'date_created',
+        'date_updated',
+        reportRecipientsDetail(this.object.recipients),
+        'comment'
+      ]
     }
   }
 }

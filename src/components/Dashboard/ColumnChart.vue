@@ -8,7 +8,9 @@
 // eslint-disable-next-line no-unused-vars
 import * as echarts from 'echarts'
 import { mix } from '@/utils/theme/color'
+import { resolveThemeColors } from '@/utils/theme/palette'
 import Echart from '@/components/Dashboard/Echart.vue'
+import { mapGetters } from 'vuex'
 
 export default {
   components: { Echart },
@@ -30,12 +32,18 @@ export default {
     return {}
   },
   computed: {
+    ...mapGetters(['resolvedTheme']),
+    chartColors() {
+      // 直接解析 store 里的主题色，随模式与部署主题一起更新，不依赖 DOM 现值。
+      return resolveThemeColors(this.$store.state.settings.themeColors || {}, this.resolvedTheme)
+    },
     mixColors() {
-      const documentStyle = document.documentElement.style
-      const primary = documentStyle.getPropertyValue('--color-primary')
+      const primary = this.chartColors['--color-primary']
       const colorValue = primary.replace(/#/g, '')
-      const TwoLevelColor = mix(colorValue, 'ffffff', 48)
-      const ThreeLevelColor = mix(colorValue, 'ffffff', 6)
+      // 深色卡片下必须向黑色混色，否则柱条底部会泛白。
+      const mixBase = this.resolvedTheme === 'dark' ? '000000' : 'ffffff'
+      const TwoLevelColor = mix(colorValue, mixBase, 48)
+      const ThreeLevelColor = mix(colorValue, mixBase, 6)
       return {
         primary,
         TwoLevelColor,
@@ -44,6 +52,8 @@ export default {
     },
     options() {
       const { primary, TwoLevelColor, ThreeLevelColor } = this.mixColors
+      const textSecondary = this.chartColors['--color-text-secondary']
+      const border = this.chartColors['--color-border']
       return {
         grid: {
           left: '2%',
@@ -62,18 +72,18 @@ export default {
             nameLocation: 'center',
             nameGap: 35,
             nameTextStyle: {
-              color: '#8796AD',
+              color: textSecondary,
               fontSize: '16'
             },
             axisLabel: {
-              color: '#8796AD',
+              color: textSecondary,
               fontSize: '14'
             },
             data: this.datesMetrics,
             axisLine: {
               lineStyle: {
                 width: 2,
-                color: '#BBBFC4'
+                color: border
               }
             },
             axisTick: {
@@ -88,11 +98,11 @@ export default {
             nameLocation: 'middle',
             nameGap: 45,
             nameTextStyle: {
-              color: '#8796AD',
+              color: textSecondary,
               fontSize: '16'
             },
             axisLabel: {
-              color: '#8796AD',
+              color: textSecondary,
               fontSize: '14'
             },
             axisTick: {
@@ -103,7 +113,7 @@ export default {
             },
             splitLine: {
               lineStyle: {
-                color: 'rgba(160,160,160,0.3)'
+                color: border
               }
             }
           }

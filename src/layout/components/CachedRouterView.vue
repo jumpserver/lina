@@ -30,6 +30,10 @@ export default {
   methods: {
     getRouteCacheKey(route) {
       const currentOrg = this.$store.getters.currentOrg
+      // The settings guards can switch organizations while the outgoing page is still visible.
+      if (currentOrg?.autoEnter && route.meta?.orgIdBeforeLeave) {
+        return getRouteCacheKey(route, route.meta.orgIdBeforeLeave)
+      }
       // Some pages temporarily switch to the global org themselves. Keep the
       // same page instance during that switch, while still separating caches
       // when the user selects a different organization.

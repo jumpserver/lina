@@ -128,7 +128,6 @@ export default {
                 {
                   name: 'Test',
                   title: this.$t('Test'),
-                  icon: 'fa-circle-play',
                   tip: this.$t('ChangeSecretRecordTestTip'),
                   can: () =>
                     !this.$store.getters.currentOrgIsRoot &&
@@ -139,7 +138,7 @@ export default {
                 {
                   name: 'Restore',
                   title: this.$t('Resume'),
-                  icon: 'fa-solid fa-database',
+                  icon: 'action-restore',
                   tip: this.$t('ChangeSecretRecordRestoreTip'),
                   can: ({ row }) =>
                     row.verification_status !== 'pending' &&
@@ -151,7 +150,6 @@ export default {
                 {
                   name: 'Retry',
                   title: this.$t('Retry'),
-                  icon: 'fa-solid fa-rotate',
                   tip: this.$t('ChangeSecretRecordRetryTip'),
                   can: this.$hasPerm('accounts.add_changesecretexecution'),
                   type: 'primary',
@@ -188,7 +186,7 @@ export default {
             name: 'TestSelected',
             title: this.$t('TestSelected'),
             type: 'primary',
-            icon: 'fa-circle-play',
+            icon: 'action-test',
             tip: this.$t('ChangeSecretRecordsTestTip'),
             showHelp: true,
             can: ({ selectedRows }) =>

@@ -1,5 +1,5 @@
 <template>
-  <Page v-bind="pageAttrs">
+  <Page :content-centered="false" v-bind="pageAttrs">
     <slot name="tableBefore" />
     <DrawerListTable
       v-bind="$attrs"

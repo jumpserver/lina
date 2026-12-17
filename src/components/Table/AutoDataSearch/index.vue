@@ -4,12 +4,15 @@
       v-if="shouldFold"
       :aria-label="$t('Search')"
       :aria-expanded="false"
-      :title="$t('Search')"
-      class="search-btn"
+      :title="tableTooltip ? undefined : $t('Search')"
+      class="search-btn table-tool-button"
       size="small"
       @click="handleManualSearch"
     >
-      <svg-icon icon-class="search" />
+      <component :is="tableTooltip" v-if="tableTooltip" :content="$t('Search')" :show-after="300">
+        <svg-icon icon-class="search" />
+      </component>
+      <svg-icon v-else icon-class="search" />
     </el-button>
     <TagSearch
       v-bind="tagSearchAttrs()"
@@ -31,9 +34,11 @@
 import { getFilterMeta, getSearchMeta } from '@/api/common'
 import TagSearch from '@/components/Table/TagSearch/index.vue'
 import i18n from '@/i18n/i18n'
+import * as _ from 'lodash-es'
 
 export default {
   name: 'AutoDataSearch',
+  inject: { tableTooltip: { default: null } },
   components: {
     TagSearch
   },
@@ -230,24 +235,5 @@ export default {
   width: 100%;
   min-width: 0;
   min-height: 28px;
-}
-
-.search-btn {
-  width: 30px;
-  min-width: 30px;
-  height: 30px;
-  padding: 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--list-corner-radius, 4px);
-  background-color: #fff;
-  cursor: pointer;
-
-  &:hover {
-    background-color: var(--el-fill-color-light);
-  }
-}
-
-:deep(.search-btn .svg-icon) {
-  color: var(--color-icon-primary) !important;
 }
 </style>

@@ -8,6 +8,7 @@ import { encryptPassword } from '@/utils/session-encrypt'
 import { getUpdateObjURL, setUrlParam, getSelectedAssetNodeId } from '@/utils/common/index'
 import { assetFieldsMeta, getWebAssetSettingDefaults } from '@/views/assets/const'
 import { getAssetProtocolChoices, getAssetProtocolHelpKey } from '@/views/assets/assetProtocols'
+import * as _ from 'lodash-es'
 
 const getRelatedId = (value) => value?.pk ?? value?.id ?? value?.value ?? value
 
@@ -81,6 +82,7 @@ export default {
     return {
       loading: true,
       platform: {},
+      configuredSvncPlatformId: null,
       initing: false,
       initPromise: null,
       pendingInit: false,
@@ -103,6 +105,17 @@ export default {
           [this.$t('Other'), ['directory_services', 'zone', 'labels', 'is_active', 'comment']]
         ],
         fieldsMeta: {},
+        cleanFormValue: (values) => {
+          if (!this.supportsZone) delete values.zone
+          return values
+        },
+        afterGetFormValue: (value) => {
+          if (getUpdateId(this) && value.protocols?.some((p) => p.name === 'svnc')) {
+            this.configuredSvncPlatformId = getRelatedId(value.platform)
+            this.setPlatformConstrains()
+          }
+          return value
+        },
         performSubmit(validValues) {
           let url = this.url
           const id = getUpdateId(this)
@@ -164,6 +177,11 @@ export default {
       }
     }
   },
+  computed: {
+    supportsZone() {
+      return this.platform.category?.value !== 'web' && this.platform.gateway_enabled !== false
+    }
+  },
   async created() {
     await this.init()
   },
@@ -196,6 +214,7 @@ export default {
     async genConfig() {
       const { addFields, addFieldsMeta, defaultConfig } = this
       defaultConfig.fieldsMeta = assetFieldsMeta(this)
+      defaultConfig.fieldsMeta.zone.hidden = () => !this.supportsZone
       let url = this.url
       const id = getUpdateId(this)
       if (!id) {
@@ -254,7 +273,11 @@ export default {
     },
     async setPlatformConstrains() {
       const { platform } = this
-      const protocols = getAssetProtocolChoices(platform)
+      const protocols = getAssetProtocolChoices(
+        platform,
+        this.configuredSvncPlatformId != null &&
+          String(platform.id) === String(this.configuredSvncPlatformId)
+      )
       const protocolMeta = this.iConfig.fieldsMeta.protocols
       const protocolChoices = protocolMeta.el.choices
       protocolChoices.splice(0, protocolChoices.length, ...protocols)

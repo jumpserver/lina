@@ -11,7 +11,7 @@ export default [
     },
     meta: {
       title: i18n.t('BaseLoginLog'),
-      icon: 'login',
+      icon: 'nav-user-login',
       permissions: ['audits.view_userloginlog']
     },
     children: [
@@ -43,7 +43,7 @@ export default [
     meta: {
       title: i18n.t('UserPasswordChangeLog'),
       menuTitle: i18n.t('PasswordChangeLog'),
-      icon: 'password',
+      icon: 'nav-lock-clock',
       permissions: ['audits.view_passwordchangelog']
     }
   },
@@ -56,7 +56,7 @@ export default [
     component: empty,
     meta: {
       title: i18n.t('BaseOperateLog'),
-      icon: 'operate-log',
+      icon: 'nav-log',
       permissions: ['audits.view_operatelog']
     },
     children: [
@@ -88,7 +88,7 @@ export default [
     meta: {
       title: i18n.t('ChatAIConversationAudit'),
       menuTitle: i18n.t('ChatAI'),
-      icon: 'short-message',
+      icon: 'nav-agent',
       permissions: ['chat_ai.view_auditconversation']
     }
   },

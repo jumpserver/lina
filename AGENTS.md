@@ -1,76 +1,74 @@
 # AGENTS.md
 
-This file provides guidance to Codex (Codex.ai/code) when working with code in this repository.
+Guidance for AI coding agents working in **Lina**, the Vue 3 + Element Plus web frontend for **JumpServer** (bastion/PAM platform).
 
-## What this is
+## Overview & Toolchain
 
-Lina is the web frontend for **JumpServer** (a bastion/PAM platform). It is a Vue 3 + Element Plus SPA that talks to the JumpServer API server. It cannot run standalone — a JumpServer API backend must be reachable (set `VITE_CORE_HOST` in `.env.development`).
-
-- Node `>=24 <25`, yarn `>=4` (`packageManager: yarn@4.13.0`, Berry with `nodeLinker: node-modules`). Enable via `corepack enable`.
-- Build tool is **Vite (rolldown-based)**; lin/format use **oxlint / oxfmt** (not eslint/prettier).
+- SPA talking to a live JumpServer API backend (`VITE_CORE_HOST` in `.env.development`); cannot run standalone.
+- Runtime: Node `>=24 <25`, Yarn 4 (`yarn@4.13.0` Berry, `nodeLinker: node-modules`; enable via `corepack enable`).
+- Build/lint: **Vite** (rolldown-based), **oxlint** and **oxfmt** (not eslint/prettier).
+- Path alias: `@` → `src/`. Client env vars must be prefixed `VITE_`. Dev proxy rules live in `vite.config.js` (`/api/`, `/core/`, `/ws/`, `/static/`, `/media/`, `/private-media/`, `/facelive/` → `VITE_CORE_HOST`; `/koko/`, `/luna/`, `/kael/`, `/guacamole/`, `/chen/` → companion services; `base` defaults to `/ui/`).
 
 ## Commands
 
 ```bash
-yarn serve            # dev server on :9528 (alias of `yarn dev`)
-yarn build:prod       # production build (use this, not bare `yarn build`)
+yarn serve            # dev server on :9528 (alias: yarn dev)
+yarn build:prod       # production build — use this to verify builds, not bare `yarn build`
 yarn preview          # preview built output on :9526
+yarn test             # Node built-in test runner (`node --test tests/*.test.mjs`)
 yarn lint             # oxlint over src + vite.config.js
 yarn fix              # lint:fix + oxfmt --write (run before committing)
 yarn fmt:check        # formatting check only
+yarn i18n:check       # x18n check (required by CI on every PR)
 ```
 
-There is **no unit-test framework** in this repo — do not assume `yarn test`. Verify changes with `yarn lint` and `yarn build:prod`.
+Verify code changes with `yarn test`, `yarn lint`, `yarn i18n:check` (when touching copy), and `yarn build:prod`.
 
-i18n tooling (translations live in `src/i18n/langs/*.json`):
+## Architecture
+
+- **Bootstrap (`src/main.js`)**: Registers Vuex `store`, `router`, `vue-i18n`, Element Plus (`size: 'small'`), global directives (`v-sanitize` backed by DOMPurify), SVG + Element Plus icons, `$axios` (`src/utils/request.js`), `$t`/`$tc`, and permission helpers. `vite.config.js` wraps `v-html` with `window.$xss.process`.
+- **Multi-org request layer (`src/utils/request.js`)**: Single axios instance injecting `X-CSRFToken`, `X-JMS-ORG` (current org id from route/store), and `X-TZ`. Most API calls are org-scoped.
+- **Permission-driven routing (`src/router/`, `src/guards.js`)**: `constantRoutes` are always present; `viewRoutes` (`console`, `pam`, `audit`, `workbench`, `tickets`, `settings`, `profile`, `reports`) are lazily generated in `guards.js` via `store.dispatch('permission/generateViewRoutes')`. Check permissions at render time with `this.$hasPerm(...)` or helpers from `@/composables/usePermission` (`$hasApiActionPerm`, `$hasCurrentResAction`, `$hasLicense`, `$isRootOrg`).
+- **Layout shell (`src/layout/index.vue`)**: `.app-wrapper` is a full-viewport flex column (`height: 100dvh; overflow: hidden`) where `.fixed-header` reserves `$headerHeight` via `flex: 0 0 $headerHeight`. Keep `.main-container` free of extra `margin-top`/`top` offsets to avoid layout gaps. `src/views/settings/index.vue` composes `<Layout />` and provides settings-scoped layout defaults (`PAGE_CONTENT_CENTERED_DEFAULT`, `SETTINGS_FORM_LAYOUT_DEFAULT`).
+- **`Generic*` page orchestrators (`src/layout/components/Generic*`)**: Assemble CRUD views from `GenericListPage`, `GenericCreateUpdateForm`, `GenericDetailPage`, `GenericTreeListPage`, `GenericListDrawerPage`, etc., rather than hand-building page chrome. `Page` → `PageContent` (`.wrapper-content`) and `TabPage` (`.tab-page-content`) are the scroll containers.
+- **Config-driven forms & tables**:
+  - `src/components/Form/DataForm` + `AutoDataForm` render forms from JS config (`fields`, `fieldsMeta`, `el` props) and backend `OPTIONS` metadata; nested objects use `NestedField`; custom widgets live in `src/components/Form/FormFields`.
+  - `src/components/Table/ListTable` (+ `AutoDataTable`, `DataTable`) render tables from config; cell renderers live in `src/components/Table/TableFormatters`.
+- **Styling**:
+  - Cards use `IBox` (`src/components/Common/IBox`, wraps `el-card`) with padding inside `el-card__body`/`__header`.
+  - Reach Element Plus internals in scoped styles with `:deep()`. Components that teleport to `<body>` (`el-drawer`, popovers, dropdowns) require non-scoped styles or `*-class` props (e.g. `header-class`/`body-class`/`modal-class`).
+  - Element Plus icons are registered globally as PascalCase (`src/icons/element-plus-icons.js`) — use `<el-icon><Close /></el-icon>` directly without per-file imports.
+- **State (`src/store/modules`)**: `users`, `app`, `permission`, `settings`, `table`, `tagsView`, `common`, `assets`.
+
+## i18n
+
+Managed by **x18n** (`x18n.config.ts`; locale files in `src/i18n/langs/{locale}.json`). `en` is `sourceLocale` and runtime `fallbackLocale`; `zh`, `zh_hant`, `ja`, `ko`, `es`, `fr`, `pt_br`, `ru`, `vi` are translations.
 
 ```bash
-yarn vue-i18n-report      # list missing/unused keys
-yarn diff-i18n            # python diff en vs ja/zh_Hant
-yarn apply-i18n           # python apply across locales
+yarn i18n:check           # missing keys, stale/missing translations, placeholder mismatches, unused keys
+yarn exec x18n status     # per-locale coverage
+yarn exec x18n <command>  # keys | get | usages | search | set | rename | delete | format | review | ui
 ```
 
-## Dev environment / proxying
-
-`vite.config.js` proxies API/WS traffic to the backend during dev. `base` is `VITE_PUBLIC_PATH` (default `/ui/`). Key proxy prefixes → targets:
-
-- `/api/`, `/core/`, `/static/`, `/media/` → `VITE_CORE_HOST` (the JumpServer API)
-- `/ws/` → `VITE_CORE_HOST` (websockets)
-- `/koko/` → `VITE_KOKO_HOST` (terminal service), `/luna/`, `/guacamole/`, `/facelive/`, `/chen/` → other JumpServer services
-
-`@` is aliased to `src/`. Env vars must be prefixed `VITE_`.
-
-## Architecture (the parts that span files)
-
-**Bootstrap** (`src/main.js`): registers Vuex `store`, `router`, `vue-i18n`, Element Plus (default `size: 'small'`), global directives, SVG + Element-Plus icons, and exposes `this.$axios` (the configured `src/utils/request.js` client). `$t`/`$tc` are wired as global properties.
-
-**Request layer** (`src/utils/request.js`): single axios instance with `baseURL = BASE_API`. Request interceptor injects `X-CSRFToken` (from cookie), `X-JMS-ORG` (current org id), and `X-TZ`. JumpServer is **multi-org** — most API calls are scoped to the active organization via that header, managed in `store/modules/users` + `store/modules/app`.
-
-**Permission-driven routing** (`src/router/`, `src/guards.js`, `src/utils/jms/index.js`):
-
-- `constantRoutes` are always present; `viewRoutes` (console / pam / audit / workbench / tickets / settings / profile / reports) are gated by backend permissions.
-- `router.beforeEach` in `guards.js` lazily generates the routes/menu for the current "view" via `store.dispatch('permission/generateViewRoutes')` after the user profile loads.
-- Use `this.$hasPerm(perm)` (global) or the `v-perm` directive (`src/directive/permission`) — render-time permission checks, **not** DOM-removal directives.
-
-**Layout system** (`src/layout/`): the single top-level `Layout` (`layout/index.vue`) renders the fixed navbar (`NavHeader`), side menu (`NavLeft`), and `AppMain` (the `<router-view>` host). The fixed navbar's space is reserved once via `app-wrapper { padding-top: $headerHeight }` (`$headerHeight` in `styles/variables.scss`) — do **not** re-offset `.main-container` with `margin-top`/`top`, that double-counts and was the source of layout gaps. Note: `settings/index.vue` uses `extends: Layout` (a quirk of the settings route).
-
-**`Generic*` page orchestrators** (`src/layout/components/Generic*`): the building blocks every CRUD view composes. `GenericListPage` = `Page` + `GenericListTable`; plus `GenericCreateUpdateForm`, `GenericDetailPage`, `GenericTreeListPage`, `GenericListDrawerPage`, etc. New resource views are almost always assembled from these rather than hand-built. Inside them, `Page` → `PageContent` (`.wrapper-content`) and `TabPage` (`.tab-page-content`) are the scroll containers.
-
-**Config-driven forms & tables** (the highest-leverage abstraction to understand):
-
-- `src/components/Form/DataForm` + `AutoDataForm` render forms from a JS config (`fields`, `fieldsMeta`, `el` props per field) rather than hand-written templates. `AutoDataForm` can derive fields from the API's OPTIONS metadata; nested objects render via `NestedField`. `DataForm/index.vue` owns the canonical form styling (label widths via CSS vars `--label-width`/`--form-column-gap`, 30px control height, input border resets). Custom field widgets live in `src/components/Form/FormFields`.
-- `src/components/Table/ListTable` (+ `AutoDataTable`, `DataTable`) render tables from config; cell renderers are in `Table/TableFormatters`.
-
-**Styling conventions** (enforced inconsistently across the app — match the canonical sources):
-
-- Cards: base component is `IBox` (`components/Common/IBox`, wraps `el-card`). All padding lives in `el-card__body`/`__header` (20px, body is `display:flex; flex-direction:column`); the outer card sets none.
-- Scoped styles reach Element Plus internals via `:deep()`. Several Element Plus components (`el-drawer`, dropdowns) **teleport to `<body>`**, so their internals must be styled in a **non-scoped** `<style>` block or via the component's `*-class` props (e.g. drawer `header-class`/`body-class`/`modal-class`), not scoped `:deep()`.
-- Element Plus icons are globally registered (`src/icons/element-plus-icons.js`) as PascalCase — use `<el-icon><Close /></el-icon>` directly, no per-file import.
-
-**State** (`src/store/modules`): `users` (profile, current org, perms), `app` (device/sidebar, org switching), `permission` (generated routes/menu), `settings`, `table`, `tagsView`, `common`, `assets`, `chat`.
+- Route every user-visible string (templates, toasts, confirms, table columns, form labels/placeholders/help, route titles, empty states) through `$t`/`$tc`.
+- Ship keys and translations for **every locale** in the same commit via `x18n` (`set`, `rename`, `delete`) — avoid hand-editing JSON or copying English strings as placeholders.
+- New meaning → new PascalCase key (namespaced when a screen adds several, e.g. `ScreenLock.IdleWarningTitle`). Use named interpolations (`{seconds}`, `{total}`) matching across all locales, and translate headings concisely and naturally per locale.
+- `$tc` (`src/i18n/i18n.js`) keeps Vue 2 numeric choice semantics (`one | many`); write both pipe forms explicitly for counts.
+- `yarn i18n:check` must pass with zero errors and no new warnings on touched keys/files.
 
 ## Conventions
 
-- Reply and write UI text in the user's language; user-facing strings go through i18n (`$t`/`$tc`), with keys in `src/i18n/langs`.
-- This is a Vue 3 migration branch (`v5_vue3`) off Element UI → Element Plus. Watch for Vue-3-specific gotchas the codebase has already hit: prop `default()` factories are **not** bound to the instance (`this` is undefined — import singletons like `@/store` directly); `el-link` `underline` takes `'always'|'hover'|'never'`, not boolean.
-- Run `yarn fix` (lint:fix + fmt) before committing. Commit messages in this repo use Conventional-Commit prefixes (`fix:`, `feat:`, `perf:`, `style:`).
+- **Terminology**: Keep JumpServer concepts distinct across UI copy and translations — **用户 / user** refers to people using the platform; **账号 / account** refers to asset accounts.
+- **Vue 3 / Element Plus gotchas**:
+  - Prop `default()` factories are not bound to the component instance (`this` is `undefined`) — import singletons like `@/store` directly.
+  - `el-link` `underline` takes `'always' | 'hover' | 'never'`, not a boolean.
+- **Formatting & commits**: Run `yarn fix` before committing. Use Conventional Commit prefixes (`fix:`, `feat:`, `perf:`, `style:`, `chore:`, `refactor:`).
+
+## Subsystem Guides
+
+Read the relevant guide before changing these subsystems — do not rely on guesswork or duplicate their styling/logic into page views:
+
+- **System Settings UI (`src/components/Settings/`, `src/views/settings/`)** — Read [`src/components/Settings/README.md`](src/components/Settings/README.md) before editing or migrating any settings page, card, form, dialog, list editor, catalog, or notification template editor. Keep shared settings styles scoped to opt-in `Settings*` components, leaving global `DataForm` and unrelated drawers untouched.
+- **Detail drawers & direct links** — Read [`docs/drawer-navigation.md`](docs/drawer-navigation.md) when touching detail drawer opening, drawer tab/edit navigation, or shareable detail URLs.
+- **Asset/node trees & pagination** — Read [`docs/tree-loading.md`](docs/tree-loading.md) when changing node/mixed trees, virtual scrolling, or tree/list request cancellation.
+- **User authorization tree** — Read [`docs/user-authorization-tree.md`](docs/user-authorization-tree.md) when working on user authorization tree behavior or performance.

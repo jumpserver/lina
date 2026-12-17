@@ -65,7 +65,7 @@ export default {
   min-height: 28px;
   padding: 4px 12px;
   box-sizing: border-box;
-  background-color: #f3f3f4;
+  background-color: var(--page-content-background-color, #f3f3f4);
 }
 
 .sql-query-tip__tags {
@@ -78,9 +78,11 @@ export default {
 }
 
 .sql-query-tip__close {
+  align-self: flex-start;
   flex: 0 0 auto;
+  margin-top: 3px;
   font-size: 14px;
-  color: #909399;
+  color: var(--color-text-secondary, #909399);
   cursor: pointer;
 
   &:hover {

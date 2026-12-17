@@ -16,6 +16,8 @@
 </template>
 
 <script>
+import { provide } from 'vue'
+import { PAGE_SIDEBAR_FIT } from './components/pageContentLayout'
 import AppMain from './components/AppMain.vue'
 import NavHeader from './components/NavHeader/index.vue'
 import NavLeft from './components/NavLeft/index.vue'
@@ -30,7 +32,8 @@ export default {
     AppMain
   },
   setup() {
-    useResizeHandler()
+    const { fitSidebarToContent } = useResizeHandler()
+    provide(PAGE_SIDEBAR_FIT, fitSidebarToContent)
   },
   computed: {
     sidebar() {

@@ -67,6 +67,8 @@ import {
 import { getTicketFlowLabel } from '@/views/tickets/const'
 import { mapGetters, mapState } from 'vuex'
 import resourceAvailability from '../plugins/resourceAvailability'
+import TicketAttachmentUpload from '../components/TicketAttachmentUpload.vue'
+import { ticketSubmitData } from '../attachments'
 
 export default {
   mixins: [resourceAvailability],
@@ -93,6 +95,7 @@ export default {
       flowBeneficiary: '',
       selectedOrgId: '',
       initial: {
+        attachments: [],
         ips_or_not: true,
         apply_date_expired: date_expired,
         apply_date_start: date_start,
@@ -100,6 +103,7 @@ export default {
         apply_expire_soon_notice_switch: false,
         apply_expire_soon_notice_minutes: null,
         apply_assets: [],
+        apply_protocols: [],
         resource_description: '',
         apply_users: store.getters.currentUser.id,
         org_id: '',
@@ -114,6 +118,7 @@ export default {
             'apply_users',
             'apply_nodes',
             'apply_assets',
+            'apply_protocols',
             'apply_accounts',
             'resource_description',
             'apply_actions'
@@ -129,9 +134,10 @@ export default {
             'apply_expire_soon_notice_minutes'
           ]
         ],
-        [this.$t('Other'), ['comment']]
+        [this.$t('Other'), ['comment', 'attachments']]
       ],
       fieldsMeta: {
+        attachments: { label: this.$t('Attachments'), component: TicketAttachmentUpload },
         resource_description: {
           label: this.$t('TicketResourceDescription'),
           helpText: this.$t('TicketResourceDescriptionHelp'),
@@ -184,7 +190,10 @@ export default {
         apply_nodes: {
           label: this.$t('Node'),
           component: Select2,
-          on: { change: ([value]) => this.resourceSelectionChanged('apply_nodes', value) },
+          on: {
+            change: ([value], updateForm) =>
+              this.resourceSelectionChanged('apply_nodes', value, updateForm)
+          },
           el: {
             value: [],
             ajax: {
@@ -216,13 +225,50 @@ export default {
               }
             }
           ],
-          on: { change: ([value]) => this.resourceSelectionChanged('apply_assets', value) },
+          on: {
+            change: ([value], updateForm) =>
+              this.resourceSelectionChanged('apply_assets', value, updateForm)
+          },
           el: {
             value: [],
             ajax: {
               url: '',
               transformOption: (item) => {
                 return { label: item.name + '(' + item.address + ')', value: item.id }
+              }
+            }
+          }
+        },
+        apply_protocols: {
+          label: this.$t('ConnectMethod'),
+          required: () => this.showProtocolScope && !this.svncOnly,
+          component: Select2,
+          hidden: (form, field) => {
+            if (field) {
+              field.el.options = this.protocolOptions
+              field.el.disabled = this.svncOnly
+            }
+            return !this.showProtocolScope
+          },
+          el: { options: [], placeholder: this.$t('TicketSelectConnectionMethod') },
+          rules: [
+            {
+              trigger: 'change',
+              validator: (_rule, value, done) =>
+                done(
+                  this.showProtocolScope && !this.svncOnly && !value?.length
+                    ? new Error(this.$t('FieldRequiredError'))
+                    : undefined
+                )
+            }
+          ],
+          on: {
+            change: ([values], updateForm) => {
+              if (values?.includes('all') && values.length > 1) {
+                updateForm({
+                  apply_protocols:
+                    values.at(-1) === 'all' ? ['all'] : values.filter((p) => p !== 'all')
+                })
               }
             }
           }
@@ -311,8 +357,10 @@ export default {
               this.loadResourceAvailability('apply_asset', event)
               updateForm({
                 workflow_id: '',
+                attachments: [],
                 apply_nodes: [],
                 apply_assets: [],
+                apply_protocols: [],
                 apply_accounts: [],
                 apply_users: store.getters.currentUser.id
               })
@@ -352,6 +400,16 @@ export default {
       },
       cleanFormValue: (value) => {
         this.validateAvailability()
+        if (this.showProtocolScope) {
+          const scope = this.svncOnly ? ['svnc'] : value.apply_protocols
+          const available = this.resourceAvailability?.available_protocols || []
+          if (!scope?.length || scope.some((p) => p !== 'all' && !available.includes(p))) {
+            throw new Error(this.$t('TicketSelectConnectionMethod'))
+          }
+          value.apply_protocols = scope
+        } else {
+          delete value.apply_protocols
+        }
         if (!this.resourceAvailability?.description_allowed) delete value.resource_description
         value.apply_actions = (value.apply_actions || []).map((item) =>
           item === this.$t('All') ? 'all' : item
@@ -377,6 +435,30 @@ export default {
     }
   },
   computed: {
+    svncOnly() {
+      const protocols = this.resourceAvailability?.available_protocols
+      return !this.sourceTicket && protocols?.length === 1 && protocols[0] === 'svnc'
+    },
+    showProtocolScope() {
+      return (
+        this.resourceAvailability?.has_svnc_asset ||
+        (this.sourceTicket && this.initial.apply_protocols?.some((p) => p !== 'all'))
+      )
+    },
+    protocolOptions() {
+      const protocols = this.resourceAvailability?.available_protocols || []
+      const choices = this.svncOnly ? ['svnc'] : [...protocols, 'all']
+      const labels = {
+        svnc: this.$t('TicketJumpVNCDesktop'),
+        ssh: this.$t('TicketSSHTerminal'),
+        rdp: this.$t('TicketRDPDesktop'),
+        all: this.$t('TicketAllProtocols')
+      }
+      return choices.map((value) => ({
+        value,
+        label: labels[value] || value.toUpperCase()
+      }))
+    },
     workflowReady() {
       const field = this.fieldsMeta.workflow_id.el
       return field.options.length > 0 && !field.loading && !field.failed
@@ -451,6 +533,7 @@ export default {
             ...this.initial,
             resource_description: '',
             ...data.request_data,
+            apply_protocols: data.request_data.apply_protocols || [],
             title: data.title,
             comment: data.comment,
             org_id: data.org_id,
@@ -466,6 +549,7 @@ export default {
           }))
         } else {
           this.initial.org_id = orgId
+          this.initial.apply_protocols = []
         }
         this.selectedOrgId = this.initial.org_id
         this.fieldsMeta.apply_assets.el.ajax.url = `/api/v1/tickets/apply-assets/suggestions/?oid=${this.selectedOrgId}`
@@ -473,6 +557,7 @@ export default {
           apply_assets: (this.initial.apply_assets || []).join(','),
           apply_nodes: (this.initial.apply_nodes || []).join(',')
         })
+        if (this.svncOnly) this.initial.apply_protocols = ['svnc']
         const flow = await this.loadFlowOptions(this.selectedOrgId, this.initial.apply_users)
         const original = data && this.flowOptions.find((item) => item.id === data.workflow_id)
         this.initial.workflow_id = original?.id || flow?.id || ''
@@ -486,12 +571,15 @@ export default {
     hasUnsavedChanges() {
       return this.$refs.form?.hasUnsavedChanges() || false
     },
-    async resourceSelectionChanged(field, values) {
+    async resourceSelectionChanged(field, values, updateForm) {
       const selection = {
         ...this.availabilityParams.selection,
         [field]: (values || []).map((value) => value.id || value).join(',')
       }
+      const request = this.availabilityRequest + 1
       await this.loadResourceAvailability('apply_asset', this.selectedOrgId, selection)
+      if (this.availabilityRequest !== request) return
+      updateForm?.({ apply_protocols: this.svncOnly ? ['svnc'] : [] })
       this.$refs.form?.$refs.createUpdateForm?.validateField('apply_assets', () => {})
     },
     async loadFlowOptions(orgId, beneficiary) {
@@ -536,15 +624,21 @@ export default {
         )
       )
       return this.$axios
-        .post('/api/v1/tickets/tickets/open/', {
-          type: 'apply_asset',
-          title,
-          org_id,
-          workflow_id,
-          comment,
-          request_data,
-          ...(this.sourceTicket ? { source_ticket_id: this.sourceTicket.id } : {})
-        })
+        .post(
+          '/api/v1/tickets/tickets/open/',
+          ticketSubmitData(
+            {
+              type: 'apply_asset',
+              title,
+              org_id,
+              workflow_id,
+              comment,
+              request_data,
+              ...(this.sourceTicket ? { source_ticket_id: this.sourceTicket.id } : {})
+            },
+            validValues.attachments
+          )
+        )
         .then((ticket) => {
           this.submitted = true
           return ticket

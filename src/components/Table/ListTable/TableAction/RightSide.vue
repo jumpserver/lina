@@ -1,10 +1,28 @@
 <template>
   <div>
-    <ActionsGroup
-      :actions="rightSideActions"
-      :is-fa="true"
-      class="right-side-actions right-side-item"
-    />
+    <div class="right-side-actions right-side-item">
+      <el-button
+        v-if="showColumnSetting"
+        :aria-label="$t('ListPreference')"
+        :class="{ 'is-pointer-opened': columnSettingsByPointer }"
+        aria-haspopup="dialog"
+        class="action-item actionSetting"
+        @focus="onColumnSettingsFocus"
+        @click="openColumnSettings"
+      >
+        <component
+          :is="tableTooltip || 'el-tooltip'"
+          :content="$t('ListPreference')"
+          :show-after="500"
+          :hide-after="0"
+          :enterable="false"
+          :placement="tableTooltip ? 'bottom-end' : 'top'"
+        >
+          <span class="action-content"><svg-icon icon-class="list-settings" /></span>
+        </component>
+      </el-button>
+      <ActionsGroup :actions="rightSideActions" :is-fa="true" />
+    </div>
     <ImExportDialog
       v-bind="$attrs"
       v-if="dialogExportVisible"
@@ -27,6 +45,7 @@ const defaultTrue = { type: [Boolean, Function, String], default: true }
 
 export default {
   name: 'RightSide',
+  inject: { tableTooltip: { default: null } },
   components: {
     ActionsGroup,
     ImExportDialog
@@ -88,36 +107,35 @@ export default {
   emits: ['importDialogClose'],
   data() {
     return {
+      columnSettingsByPointer: false,
       dialogExportVisible: false
     }
   },
   computed: {
+    showColumnSetting() {
+      return typeof this.hasColumnSetting === 'function'
+        ? this.hasColumnSetting({ selectedRows: this.selectedRows, reloadTable: this.reloadTable })
+        : this.hasColumnSetting
+    },
     defaultRightSideActions() {
       return [
         {
-          name: 'actionSetting',
-          icon: 'system-setting',
-          tip: this.$t('ListPreference'),
-          has: this.hasColumnSetting,
-          callback: this.handleTableSettingClick || this.defaultHandleTableSettingClickFn
-        },
-        {
           name: 'actionImport',
-          icon: 'upload',
+          icon: 'list-upload',
           tip: this.$t('Import'),
           has: this.hasImport,
           callback: this.handleImportClick || this.defaultHandleImportClickFn
         },
         {
           name: 'actionExport',
-          icon: 'download',
+          icon: 'list-download',
           tip: this.$t('Export'),
           has: this.hasExport,
           callback: this.handleExportClick || this.defaultHandleExportClickFn
         },
         {
           name: 'actionRefresh',
-          icon: 'refresh',
+          icon: 'list-refresh',
           tip: this.$t('Refresh'),
           has: this.hasRefresh,
           callback: this.handleRefreshClick || this.defaultHandleRefreshClickFn
@@ -165,10 +183,24 @@ export default {
         this.$eventBus.$emit('showExportDialog', { selectedRows, url, name: this.name })
       })
     },
-    defaultHandleTableSettingClickFn({ selectedRows }) {
+    onColumnSettingsFocus({ currentTarget, relatedTarget }) {
+      // Keep the opening modality only when focus returns from this popover.
+      const panel = document.getElementById(currentTarget.getAttribute('aria-controls'))
+      if (!panel?.contains(relatedTarget)) this.columnSettingsByPointer = false
+    },
+    openColumnSettings({ currentTarget: trigger, detail }) {
+      this.columnSettingsByPointer = detail > 0
+      if (this.handleTableSettingClick) {
+        return this.handleTableSettingClick({
+          selectedRows: this.selectedRows,
+          reloadTable: this.reloadTable,
+          trigger
+        })
+      }
       this.$eventBus.$emit('showColumnSettingPopover', {
         url: this.tableUrl,
-        row: selectedRows,
+        row: this.selectedRows,
+        trigger,
         name: this.name
       })
     },
@@ -207,23 +239,25 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 30px;
-  line-height: 30px;
+  gap: var(--data-actions-gap);
+  height: var(--table-tool-size);
+  line-height: var(--table-tool-size);
+
+  .actionSetting {
+    flex: none;
+
+    &.is-pointer-opened:focus-visible {
+      outline: 0;
+    }
+
+    &[aria-expanded='true'] :deep(.el-tooltip__trigger) {
+      pointer-events: none;
+    }
+  }
 
   :deep(.layout) {
     display: flex;
     align-items: center;
-  }
-
-  :deep(.action-item.el-button),
-  :deep(.action-item.el-dropdown > .el-button),
-  :deep(.action-item.el-dropdown .el-button-group .el-button) {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 26px;
-    height: 26px;
-    padding: 0;
   }
 
   :deep(.action-item.el-button > span),
@@ -235,32 +269,6 @@ export default {
     width: 100%;
     height: 100%;
     line-height: 1;
-  }
-
-  :deep(.el-button) {
-    border: none;
-    padding: 5px;
-    font-size: 13px;
-    color: var(--color-text-primary) !important;
-    background-color: transparent;
-
-    &:hover {
-      background-color: rgba(0, 0, 0, 0.05);
-    }
-  }
-
-  :deep(.svg-icon),
-  :deep(.pre-icon),
-  :deep(.el-icon),
-  :deep(.fa) {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 13px;
-    height: 13px;
-    margin: 0 !important;
-    font-size: 13px;
-    color: var(--color-text-primary) !important;
   }
 
   // 纯图标按钮：el-button 内部还隔着 el-tooltip__trigger 和一层 div，

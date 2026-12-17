@@ -1,9 +1,8 @@
 import './utils/browser-polyfills'
 import { createApp } from 'vue'
 import ElementPlus, { ElTooltip } from 'element-plus'
-import { getElementLocale } from '@/i18n/langs'
-import { getLangCode } from '@/i18n/utils'
 import 'element-plus/dist/index.css'
+import 'element-plus/theme-chalk/dark/css-vars.css'
 import '@fortawesome/fontawesome-free/css/all.min.css'
 import '@fortawesome/fontawesome-free/css/v4-shims.min.css'
 // 导入 Element Plus CSS 变量配置（需要在 Element Plus 样式之后，自定义样式之前）
@@ -11,8 +10,6 @@ import '@/styles/element-plus-vars.scss'
 // 导入默认主题配置（包含 :root CSS 变量定义）
 import '@/styles/default-theme.scss'
 import '@/styles/index.scss' // global css
-// 导入默认主题配置并初始化
-import { setRootColors } from '@/utils/theme/color'
 import App from './App.vue'
 import store from './store'
 import router from './router'
@@ -23,8 +20,7 @@ import { installSvgIcon } from '@/icons' // icon
 import { installElementPlusIcons } from '@/icons/element-plus-icons'
 import '@/guards' // permission control
 import { installDirectives } from '@/directive'
-import i18n from './i18n/i18n'
-import ChartsPlugin from '@/libs/charts'
+import i18n, { elementLocale } from './i18n/i18n'
 import createContextService from '@/libs/context'
 import { setupErrorHandler } from '@/libs/errors'
 import CookiePlugin from '@/libs/cookie'
@@ -34,10 +30,11 @@ import { message } from '@/utils/vue/message'
 import { toPlainTextMessage } from '@/utils/common/message'
 import xss from '@/utils/secure'
 import moment, { getMomentLocale } from '@/i18n/moment'
+import { getLangCode } from '@/i18n/utils'
 import DOMPurify from 'dompurify'
-import _ from 'lodash'
 import { ElMessageBox } from 'element-plus'
 
+document.documentElement.lang = getLangCode()
 moment.locale(getMomentLocale(i18n.global.locale.value))
 
 // 构建时间：生产环境为 Docker 构建时刻，开发环境为 dev server 启动时刻（见 vite.config.js）
@@ -77,11 +74,10 @@ async function initApp() {
   app.use(router)
   app.use(i18n)
   app.use(ElementPlus, {
-    locale: getElementLocale(getLangCode()),
+    locale: elementLocale,
     size: 'small'
   })
   app.use(CookiePlugin)
-  app.use(ChartsPlugin)
   app.use(createContextService({ router }))
 
   // v-sanitize: 手动注册(v-sanitize npm 包用 Vue.prototype 不兼容 Vue 3)
@@ -112,7 +108,6 @@ async function initApp() {
   }
   app.config.globalProperties.$xss = xss
   app.config.globalProperties.$eventBus = eventBus
-  app.config.globalProperties._ = _
   app.config.globalProperties.$log = console
   // Override with i18n-bound functions after plugin install
   app.config.globalProperties.$t = identityT
@@ -121,14 +116,16 @@ async function initApp() {
   // 设置全局错误处理器
   setupErrorHandler(app)
 
-  window._ = _
   // v-html 在模板编译阶段统一转换为 window.$xss.process(...)
   window.$xss = xss
 
-  // 初始化默认主题变量（确保在应用启动时就注入 CSS 变量）
-  setRootColors()
+  // 初始化明暗模式并注入当前模式的主题变量（initThemeMode 内部已立即应用模式）
+  await store.dispatch('settings/initThemeMode')
 
   app.mount('#app')
 }
 
-initApp().then()
+initApp().catch((error) => {
+  console.error('Application initialization failed', error)
+  document.documentElement.classList.add('startup-error')
+})

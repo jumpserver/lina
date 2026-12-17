@@ -1,16 +1,16 @@
 <template>
   <div>
-    <el-badge
-      :hidden="unreadMsgCount === 0"
-      :max="99"
-      :value="unreadMsgCount"
-      size="small"
-      type="primary"
-    >
-      <el-link style="height: 100%" @click="toggleDrawer">
-        <svg-icon icon-class="remind" />
-      </el-link>
-    </el-badge>
+    <el-link underline="never" @click="toggleDrawer">
+      <el-badge
+        :hidden="unreadMsgCount === 0"
+        :max="99"
+        :value="unreadMsgCount"
+        size="small"
+        type="primary"
+      >
+        <svg-icon icon-class="nav-bell" />
+      </el-badge>
+    </el-link>
     <el-drawer
       v-model="show"
       :append-to-body="true"
@@ -117,12 +117,16 @@
 </template>
 
 <script>
+import { defineAsyncComponent } from 'vue'
 import Dialog from '@/components/Dialog'
-import MarkdownRenderer from '@/components/Widgets/MarkdownRenderer/index.vue'
 import 'github-markdown-css/github-markdown-light.css'
 import { toSafeLocalDateStr } from '@/composables/useDateTime'
 import { getMomentLocale } from '@/i18n/moment'
 import { webSessionLockState, refreshWebSessionLock } from '@/composables/useWebSessionLock'
+
+const MarkdownRenderer = defineAsyncComponent(
+  () => import('@/components/Widgets/MarkdownRenderer/index.vue')
+)
 
 export default {
   name: 'SiteMessages',
@@ -437,10 +441,6 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.el-badge :deep(.el-badge__content.is-fixed) {
-  top: 10px;
-}
-
 .msg-content {
   flex: 1 1 auto;
   min-height: 0;

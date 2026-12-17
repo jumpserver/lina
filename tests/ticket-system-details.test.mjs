@@ -42,8 +42,35 @@ test('missing sessions render a dash; valid sessions retain their permission-gat
 })
 
 const toSafeLocalDateStr = (value) => (value ? `local:${value}` : '-')
+const assetLogin = await component('LoginAssetConfirm/Detail/TicketDetail.vue', {
+  GenericTicketDetail: {}, LoginAssetConnections: {}, IBox: {}
+})
+const connectionList = await component('components/LoginAssetConnections.vue', {})
+test('JumpVNC login tickets distinguish the actual connection method, including in grouped reviews', () => {
+  const showList = (...connections) => assetLogin.computed.showConnectionList.call({ connections })
+  assert.equal(showList({ protocol: 'ssh' }), false)
+  assert.equal(showList({ account: 'legacy' }), false)
+  assert.equal(showList({ protocol: 'svnc' }), true)
+  assert.equal(showList({ protocol: 'ssh' }, { protocol: 'svnc' }), true)
+  const label = (method) => connectionList.methods.connectionMethod.call({ $t: (key) => key }, method)
+  assert.equal(label('svnc_client'), 'TicketJumpVNCClient')
+  assert.equal(label('web_gui'), 'TicketJumpVNCWeb')
+  assert.equal(label(undefined), 'TicketJumpVNCDesktop')
+})
+const LoginReviewReason = await component('components/LoginReviewReason.vue', {})
+test('login reason preview keeps at most 120 code points and three text lines', () => {
+  const preview = (value) => LoginReviewReason.computed.preview.call({ value })
+  const limit = '🙂'.repeat(120)
+  assert.equal(preview(limit), limit)
+  assert.equal(preview(limit + '末'), limit)
+  assert.equal(preview(limit + '…'), limit)
+  assert.equal(preview('一\n二\n三'), '一\n二\n三')
+  assert.equal(preview('一\n二\n三\n四'), '一\n二\n三')
+})
+
 const login = await component('LoginConfirm/Detail/TicketDetail.vue', {
   GenericTicketDetail: {},
+  LoginReviewReason,
   toSafeLocalDateStr
 })
 const assigned = await component('AssignedTicketList.vue', {
@@ -51,6 +78,7 @@ const assigned = await component('AssignedTicketList.vue', {
   Dialog: {},
   BaseTicketList: {},
   LoginAssetConnections: {},
+  LoginReviewReason,
   mapGetters: () => ({}),
   toSafeLocalDateStr
 })
@@ -67,6 +95,24 @@ test('login details and batch approval format login dates and preserve the other
     for (const items of [detail, batch]) {
       assert.equal(items[0].value, '10.0.0.5')
       assert.equal(items[1].value, toSafeLocalDateStr(value))
+    }
+  }
+})
+
+test('login detail and batch approval preserve optional reasons as plain multiline text', () => {
+  for (const reason of ['-', '排查告警\n<script>alert(1)</script>', 'x'.repeat(4096)]) {
+    const ticket = {
+      type: { value: 'login_confirm' },
+      request_items: [{ name: 'reason', label: '申请原因', value: reason }]
+    }
+    const detail = login.computed.specialCardItems.call({ object: ticket })
+    const batch = assigned.methods.getDetailFields.call({ $t: (key) => key }, ticket).slice(1)
+    for (const [field] of [detail, batch]) {
+      assert.equal(field.key, '申请原因')
+      assert.equal(field.value, reason)
+      const preview = field.formatter({}, field.value)
+      assert.equal(preview.type, LoginReviewReason)
+      assert.equal(preview.props.value, reason)
     }
   }
 })

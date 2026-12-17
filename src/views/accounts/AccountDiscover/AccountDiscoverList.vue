@@ -80,7 +80,7 @@ export default {
         menu: [
           {
             id: 'discover',
-            icon: 'discovery',
+            icon: 'search',
             name: this.$t('DiscoverAccounts'),
             callback: (node) => {
               this.discoveryDialog.asset = node.meta.data.resource_id

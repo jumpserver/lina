@@ -63,6 +63,7 @@ import {
   publishAssetPageContext,
   clearAssetPageContext
 } from '@/components/Apps/ChatAi/utils/pageContext'
+import * as _ from 'lodash-es'
 
 export default {
   components: {
@@ -124,20 +125,7 @@ export default {
     const vm = this
     const defaultConfig = getDefaultConfig(vm)
 
-    const recentPlatforms = [
-      {
-        name: 'linux',
-        title: 'Linux',
-        iconSrc: loadPlatformIcon('Linux', 'linux'),
-        callback: () => {}
-      },
-      {
-        name: 'windows',
-        title: 'Windows',
-        iconSrc: loadPlatformIcon('Windows', 'windows'),
-        callback: () => {}
-      }
-    ]
+    const recentPlatforms = []
     const createAction = {
       name: 'create',
       title: this.$t('Create'),
@@ -321,7 +309,7 @@ export default {
         return {
           name: item.name,
           title: item.name,
-          iconSrc: loadPlatformIcon(item.name, item.type.value),
+          iconSrc: loadPlatformIcon(item.name, item.type.value, item.icon_url),
           callback: () => {
             vm.createAsset(item)
           }

@@ -45,6 +45,7 @@
 import { createSourceIdCache } from '@/api/common'
 import UserAssetSelectDialog from '@/components/Apps/GrantedAssets/UserAssetSelectDialog.vue'
 import AssetSelectDialog from './dialog.vue'
+import * as _ from 'lodash-es'
 
 function normalizeAssetValue(value) {
   if (!Array.isArray(value)) {

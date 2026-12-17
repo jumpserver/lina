@@ -1,8 +1,16 @@
 <template>
   <div>
-    <GenericListPage :header-actions="headerActions" :table-config="tableConfig" />
+    <GenericListPage
+      :content-centered="false"
+      :header-actions="headerActions"
+      :table-config="tableConfig"
+    />
     <Dialog v-model:visible="visible" :show-buttons="false" :title="$tc('General')">
-      <GenericCreateUpdateForm v-bind="form" @submit-success="visible = false" />
+      <GenericCreateUpdateForm
+        v-bind="form"
+        class="settings-field-labels"
+        @submit-success="visible = false"
+      />
     </Dialog>
   </div>
 </template>

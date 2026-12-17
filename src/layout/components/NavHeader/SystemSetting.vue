@@ -1,25 +1,20 @@
 <template>
-  <el-link @click="goto()">
-    <svg-icon icon-class="nav-setting" />
-  </el-link>
+  <el-tooltip :content="$t('SystemSetting')" :show-after="500" effect="dark">
+    <el-link underline="never" :aria-label="$t('SystemSetting')" @click="goToSettings">
+      <svg-icon icon-class="nav-setting" />
+    </el-link>
+  </el-tooltip>
 </template>
 
-<script>
+<script setup>
+import { useRoute, useRouter } from 'vue-router'
 import { getFirstAccessibleChildPath } from '@/utils/vue'
 
-export default {
-  name: 'WebTerminal',
-  computed: {},
-  methods: {
-    goto() {
-      const path = getFirstAccessibleChildPath('/settings') || '/settings/basic'
-      if (this.$route.path === path) {
-        return
-      }
-      this.$router.push(path)
-    }
-  }
+const route = useRoute()
+const router = useRouter()
+
+function goToSettings() {
+  const path = getFirstAccessibleChildPath('/settings') || '/settings/basic'
+  if (route.path !== path) router.push(path)
 }
 </script>
-
-<style scoped></style>

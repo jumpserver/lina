@@ -16,12 +16,13 @@
       <template #reference>
         <el-button
           :aria-label="$t('LabelFilterTitle')"
+          :class="{ 'is-active': popoverVisible || labelValue.length > 0 }"
           :title="$t('LabelFilterTitle')"
-          class="label-button"
+          class="label-button table-tool-button"
           size="small"
           @click="preparePopoverBoundary"
         >
-          <svg-icon icon-class="tag" />
+          <svg-icon icon-class="nav-tag" />
         </el-button>
       </template>
 
@@ -108,7 +109,7 @@
 </template>
 
 <script>
-import _ from 'lodash'
+import * as _ from 'lodash-es'
 import LabelSelector from '../../labelSelector'
 
 export default {
@@ -313,35 +314,6 @@ export default {
 .label-search {
   display: inline-flex;
   align-items: center;
-
-  :deep(.el-button.label-button) {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 30px;
-    min-width: 30px;
-    height: 30px;
-    margin: 0;
-    padding: 0;
-    color: var(--color-text-primary) !important;
-    border: 1px solid var(--color-border);
-    border-radius: 4px;
-    background-color: #fff;
-
-    &:hover {
-      color: var(--color-text-primary) !important;
-      background-color: rgba(0, 0, 0, 0.05);
-    }
-  }
-
-  :deep(.label-button .svg-icon) {
-    width: 12px;
-    height: 12px;
-    margin: 0;
-    color: inherit !important;
-    fill: currentColor !important;
-    opacity: 0.72;
-  }
 }
 </style>
 
@@ -374,7 +346,7 @@ export default {
       min-width: 0;
       min-height: 0;
       flex-direction: column;
-      background-color: #fff;
+      background-color: var(--panel-background-color, #fff);
     }
 
     &__keys {

@@ -12,6 +12,7 @@
 import BaseList from './BaseList'
 import { terminateSession, toggleLockSession } from '@/api/sessions'
 import { IsSupportPauseSessionType } from '@/utils/jms/index'
+import { getSessionMonitorUrl } from '@/utils/sessionMonitor'
 
 export default {
   name: 'OnlineList',
@@ -20,8 +21,12 @@ export default {
   },
   data() {
     const vm = this
+    const canToggleLock = ({ row }) =>
+      !row.is_finished &&
+      IsSupportPauseSessionType(row.terminal.type, row.type.value) &&
+      vm.$hasPerm('terminal.terminate_session')
     return {
-      url: '/api/v1/terminal/sessions/?is_finished=0',
+      url: '/api/v1/terminal/sessions/?is_finished=0&category=user',
       isTerminating: false,
       reloadTimer: null,
       extraMoreActions: [
@@ -39,7 +44,7 @@ export default {
         {
           name: 'terminate',
           title: this.$t('Terminate'),
-          icon: 'fa-solid fa-stop',
+          icon: 'action-stop',
           type: 'danger',
           can: ({ row }) => vm.canTerminateSessions([row]),
           callback: ({ reload, row }) => vm.terminateSessions([row], reload)
@@ -47,14 +52,9 @@ export default {
         {
           name: 'pause',
           title: this.$t('Pause'),
-          icon: 'fa-solid fa-pause',
+          icon: 'action-pause',
           type: 'warning',
-          can: ({ row }) => {
-            const terminalType = row['terminal']['type']
-            const isNormalSession = row['type']['value'] === 'normal'
-            const supportedType = IsSupportPauseSessionType(terminalType) && isNormalSession
-            return supportedType && vm.$hasPerm('terminal.terminate_session')
-          },
+          can: canToggleLock,
           has: ({ row }) => !row['is_locked'],
           callback: function ({ reload, row }) {
             const data = {
@@ -71,14 +71,9 @@ export default {
         {
           name: 'resume',
           title: this.$t('Resume'),
-          icon: 'fa-solid fa-unlock',
+          icon: 'action-unlock',
           type: 'warning',
-          can: ({ row }) => {
-            const terminalType = row['terminal']['type']
-            const isNormalSession = row['type']['value'] === 'normal'
-            const supportedType = IsSupportPauseSessionType(terminalType) && isNormalSession
-            return supportedType && vm.$hasPerm('terminal.terminate_session')
-          },
+          can: canToggleLock,
           has: ({ row }) => row['is_locked'],
           callback: function ({ reload, row }) {
             const data = {
@@ -95,21 +90,14 @@ export default {
         {
           name: 'join',
           title: this.$t('Monitor'),
-          icon: 'fa-eye',
+          icon: 'action-view',
           type: 'primary',
           can: ({ row, cellValue }) => {
             return row['can_join'] && this.$hasPerm('terminal.monitor_session')
           },
-          tip: ({ row }) => {
-            if (row.login_from === 'RT') {
-              return this.$t('RazorNotSupport')
-            }
-            return ''
-          },
-          callback: function ({ row, tableData }) {
-            const monitorUrl = '/luna/monitor/' + row.id
+          callback: function ({ row }) {
             window.open(
-              monitorUrl,
+              getSessionMonitorUrl(row.id),
               '_blank',
               'height=600, width=850, top=400, left=400, toolbar=no, menubar=no, scrollbars=no, location=no, status=no'
             )

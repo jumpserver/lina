@@ -165,7 +165,7 @@ export default {
   display: flex;
   flex-direction: column;
   height: 100%;
-  background: #fff;
+  background: var(--panel-background-color, #fff);
   border-radius: 4px;
 
   .header {

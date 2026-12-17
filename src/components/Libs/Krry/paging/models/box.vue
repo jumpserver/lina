@@ -34,7 +34,6 @@
       <el-checkbox-group
         v-if="districtListMock.length > 0"
         v-model="checkedData"
-        :class="{ expand: !filterable }"
         @change="handleCheckedChange"
       >
         <el-checkbox
@@ -275,7 +274,7 @@ export default {
 
 <style lang="scss" scoped>
 .district-panel {
-  width: 298px;
+  width: 100%;
   display: inline-block;
   box-sizing: border-box;
   vertical-align: middle;
@@ -309,7 +308,9 @@ export default {
   }
 
   .el-transfer-panel__body {
-    height: 335px;
+    display: flex;
+    flex-direction: column;
+    height: var(--transfer-body-height, 335px);
 
     .el-transfer-panel__filter {
       // 该 div 同时带了 EP 的 .el-input 类(inline-flex + width:100%),会把 input 与图标当作
@@ -392,12 +393,9 @@ export default {
   }
 
   .el-checkbox-group {
-    height: 295px;
+    flex: 1;
+    min-height: 0;
     overflow: auto;
-
-    &.expand {
-      height: 290px;
-    }
 
     .el-transfer-panel__item {
       display: block;

@@ -12,6 +12,7 @@ import {
 import { message } from '@/utils/vue/message'
 import { reactive } from 'vue'
 import { CLICKHOUSE_HTTP_PROTOCOL } from './assetProtocols'
+import * as _ from 'lodash-es'
 
 export const filterSelectValues = (values) => {
   if (!values) return
@@ -111,7 +112,7 @@ export const assetFieldsMeta = (vm, category, type) => {
   // reactive so ProtocolSelector's deep instance watcher can derive ports marked
   // with port_from_addr while the user edits the address.
   const asset = reactive({ address: 'https://example:8443' })
-  let selectedProtocols = []
+  const selectedProtocols = reactive([])
   let refreshSequence = 0
   const updatePlatform = _.debounce(async ([event], updateForm) => {
     // Select2 emits the selected id in Vue 3, while older form controls emitted
@@ -158,9 +159,11 @@ export const assetFieldsMeta = (vm, category, type) => {
       helpText: i18n.t('AssetProtocolHelpText'),
       on: {
         input: ([value]) => {
-          selectedProtocols = Array.isArray(value)
-            ? value.map(({ name, port }) => ({ name, port }))
-            : []
+          selectedProtocols.splice(
+            0,
+            selectedProtocols.length,
+            ...value.map(({ name, port }) => ({ name, port }))
+          )
           const protocolSecretTypes = platformProtocols.reduce((pre, cur) => {
             pre[cur.name] = cur['secret_types']
             return pre
@@ -218,6 +221,7 @@ export const assetFieldsMeta = (vm, category, type) => {
     accounts: {
       component: AssetAccounts,
       el: {
+        asset: { protocols: selectedProtocols },
         platform: {},
         default: []
       }

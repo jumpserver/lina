@@ -17,7 +17,7 @@
     >
       <el-menu-item v-for="view of views" :key="view.name" :index="view.name">
         <span class="outline" />
-        <Icon :icon="view.meta.icon" class="icons" />
+        <svg-icon :icon-class="view.meta.icon" />
         <span class="icons-title">{{ view.meta.title }}</span>
       </el-menu-item>
     </el-menu>
@@ -26,16 +26,12 @@
 
 <script>
 import { mapGetters } from 'vuex'
-import Icon from '@/components/Widgets/Icon'
 import store from '@/store'
 import { scopedLocalStorage as localStorage } from '@/utils/storage'
 import { getFirstAccessibleChildPath } from '@/utils/vue'
 
 export default {
   name: 'ViewSwitcher',
-  components: {
-    Icon
-  },
   props: {
     showTitle: {
       type: Boolean,
@@ -224,14 +220,6 @@ export default {
   font-size: 14px;
   vertical-align: unset;
   color: #606266 !important;
-}
-
-.icons {
-  vertical-align: middle !important;
-  font-size: 14px;
-  text-align: center;
-  color: inherit;
-  margin-right: 10px;
 }
 
 .icons-title {

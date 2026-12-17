@@ -20,6 +20,8 @@ export default {
     }
     return {
       currentVersion: null,
+      credentialProtocolChoices: [],
+      selectedAssetId: null,
       secretInputContext,
       config: {
         url: '/api/v1/accounts/personal-asset-credentials/',
@@ -38,6 +40,10 @@ export default {
           },
           asset: {
             component: Select2,
+            on: {
+              input: ([value], updateForm) => this.loadAssetProtocols(value, updateForm),
+              change: ([value], updateForm) => this.loadAssetProtocols(value, updateForm)
+            },
             el: {
               multiple: false,
               ajax: {
@@ -48,6 +54,11 @@ export default {
                 })
               }
             }
+          },
+          protocol: {
+            type: 'select',
+            options: [],
+            el: {}
           },
           secret_type: {
             on: {
@@ -88,6 +99,17 @@ export default {
         hasDetailInMsg: false,
         hasSaveContinue: false,
         submitMethod: (form) => (form.action === 'update' ? 'patch' : 'post'),
+        afterGetRemoteMeta(meta) {
+          vm.credentialProtocolChoices = meta.protocol?.choices || []
+          const options = vm.config.fieldsMeta.protocol.options
+          options.splice(
+            0,
+            options.length,
+            ...vm.credentialProtocolChoices.filter(
+              (p) => p.value !== 'svnc' || vm.currentVersion !== null
+            )
+          )
+        },
         afterGetFormValue(value) {
           vm.currentVersion = value.version ?? null
           secretInputContext.secretType =
@@ -137,6 +159,24 @@ export default {
     }
   },
   methods: {
+    async loadAssetProtocols(asset, updateForm) {
+      const assetId = asset?.id ?? asset?.value ?? asset ?? null
+      if (this.currentVersion !== null || this.selectedAssetId === assetId) return
+      this.selectedAssetId = assetId
+      const options = this.config.fieldsMeta.protocol.options
+      options.splice(0)
+      updateForm?.({ protocol: '' })
+      let choices = this.credentialProtocolChoices.filter((p) => p.value !== 'svnc')
+      if (assetId) {
+        const detail = await this.$axios.get(`/api/v1/perms/users/self/assets/${assetId}/`)
+        if (this.selectedAssetId !== assetId) return
+        const names = new Set(detail.permed_protocols.map((p) => p.name))
+        choices = this.credentialProtocolChoices.filter((p) => names.has(p.value))
+      }
+      options.splice(0, options.length, ...choices)
+      const preferred = choices.find((p) => p.value === 'ssh') || choices[0]
+      updateForm?.({ protocol: preferred?.value || '' })
+    },
     async beforeDrawerClose() {
       const isUpdate = this.currentVersion !== null
       const hasUnsavedChanges = this.$refs.createUpdatePage?.hasUnsavedChanges()

@@ -12,7 +12,7 @@ export default [
     },
     meta: {
       title: i18n.t('Tags'),
-      icon: 'tag',
+      icon: 'nav-tag',
       app: 'labels'
     },
     children: createViewSetRoutes({

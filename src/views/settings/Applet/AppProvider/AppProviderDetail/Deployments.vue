@@ -1,5 +1,5 @@
 <template>
-  <TwoCol>
+  <TwoCol :left="18" :right="6">
     <div>
       <el-alert :title="$t('AppProviderDeployHelp')" type="info" :closable="false" />
       <el-alert
@@ -47,16 +47,30 @@ export default {
       },
       tableConfig: {
         hasSelection: false,
-        url: `/api/v1/terminal/app-provider-deployments/?provider=${this.object.id}&publication__isnull=true`,
-        columns: ['id', 'date_created', 'date_start', 'date_finished', 'status', 'actions'],
+        url: `/api/v1/terminal/app-provider-deployments/?provider=${this.object.id}`,
+        columns: [
+          'id',
+          'app_name',
+          'status',
+          'date_created',
+          'date_start',
+          'date_finished',
+          'actions'
+        ],
         columnsMeta: {
           id: {
             type: 'index',
             label: 'ID',
             sortable: 'custom'
           },
+          app_name: {
+            label: this.$t('Target'),
+            formatter: (row) =>
+              row.app_name || this.$t(row.publication ? 'VirtualApp' : 'AppProviderDeployment')
+          },
           status: {
             label: this.$t('Status'),
+            width: '90px',
             formatter: (row) => {
               const typeMapper = {
                 pending: 'warning',
@@ -76,7 +90,11 @@ export default {
               )
             }
           },
+          date_created: { minWidth: '150px' },
+          date_start: { minWidth: '150px' },
+          date_finished: { minWidth: '150px' },
           actions: {
+            width: '76px',
             formatterArgs: {
               hasClone: false,
               hasDelete: false,

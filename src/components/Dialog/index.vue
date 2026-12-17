@@ -21,9 +21,13 @@
     <template v-if="shouldRenderFooter" #footer>
       <div class="dialog-footer">
         <slot name="footer">
-          <el-button v-if="showCancel && showButtons" @click="onCancel">{{
-            $t(cancelTitle)
-          }}</el-button>
+          <el-button
+            v-if="showCancel && showButtons"
+            class="dialog-cancel-action"
+            @click="onCancel"
+          >
+            <slot name="cancel-label">{{ $t(cancelTitle) }}</slot>
+          </el-button>
           <el-button
             v-if="showConfirm && showButtons"
             :disabled="disabledStatus"
@@ -170,7 +174,7 @@ export default {
     position: relative;
     box-sizing: border-box;
     padding: 15px 22px !important;
-    border-bottom: 1px solid #dee2e6;
+    border-bottom: 1px solid var(--el-border-color-lighter, #dee2e6);
   }
 
   .el-dialog__title {
@@ -211,7 +215,7 @@ export default {
     align-items: center;
     justify-content: flex-end;
     gap: 12px;
-    border-top: 1px solid #dee2e6;
+    border-top: 1px solid var(--el-border-color-lighter, #dee2e6);
     padding: 16px 25px !important;
   }
 }

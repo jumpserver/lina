@@ -39,6 +39,7 @@ export default {
               multiple: true,
               url: '/api/v1/assets/protocols/',
               ajax: {
+                filterOption: (item) => item.value !== 'svnc',
                 transformOption: (item) => ({ label: item.label, value: item.value })
               }
             }

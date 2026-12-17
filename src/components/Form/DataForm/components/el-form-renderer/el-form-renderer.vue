@@ -28,9 +28,9 @@
   </el-form>
 </template>
 <script>
-import _clonedeep from 'lodash/cloneDeep'
-import _isequal from 'lodash/isEqual'
-import _set from 'lodash/set'
+import { cloneDeep as _clonedeep } from 'lodash-es'
+import { isEqual as _isequal } from 'lodash-es'
+import { set as _set } from 'lodash-es'
 import { markRaw, provide } from 'vue'
 import { FORM_RENDERER_KEY } from './context'
 import RenderFormGroup from './components/render-form-group.vue'

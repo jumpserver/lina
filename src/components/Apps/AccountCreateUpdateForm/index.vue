@@ -123,7 +123,7 @@ export default {
   methods: {
     async getDefaultAssets() {
       const assetId = this.$route.query.asset_id
-      if (assetId && !this.form.name) {
+      if (assetId && !this.account?.name && !this.form.assets?.length) {
         this.form.assets = [assetId]
       }
     },
@@ -139,10 +139,10 @@ export default {
     },
     setSecretTypeOptions() {
       const choices = getSecretTypeOptions(this)
-      const secretTypes = []
-      this.iPlatform.protocols?.forEach((p) => {
-        secretTypes.push(...p['secret_types'])
-      })
+      const enabled = this.asset?.protocols?.map((protocol) => protocol.name)
+      const secretTypes = (this.iPlatform.protocols || [])
+        .filter((protocol) => !enabled || enabled.includes(protocol.name))
+        .flatMap((protocol) => protocol.secret_types || [])
       if (!this.form?.secret_type) {
         this.form.secret_type = secretTypes[0]
       }

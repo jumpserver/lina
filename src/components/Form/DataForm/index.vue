@@ -22,6 +22,9 @@
       @update:form="handleFormUpdate"
     >
       <!-- named slot 透传给 ElFormRender，保持与字段渲染顺序一致 -->
+      <template v-if="$slots['form-actions']" #form-actions="scope">
+        <slot name="form-actions" v-bind="scope" />
+      </template>
       <template v-for="group in fieldGroups" :key="`section:${group.id}`" #[`section:${group.id}`]>
         <slot :name="`section:${group.id}`" />
       </template>
@@ -35,8 +38,8 @@
       <div v-if="hasButtons" class="form-buttons">
         <el-button
           v-if="defaultButton"
-          :disabled="!canSubmit"
-          :loading="isSubmitting"
+          :disabled="!canSubmit || submitLocked"
+          :loading="submitLocked"
           :size="submitBtnSize"
           class="form-submit-button"
           type="primary"
@@ -47,6 +50,8 @@
 
         <el-button
           v-if="defaultButton && hasSaveContinue"
+          :disabled="submitLocked"
+          :loading="submitLocked"
           class="form-secondary-button"
           @click="handleSaveContinueClick"
         >
@@ -61,7 +66,7 @@
           {{ $t('Reset') }}
         </el-button>
 
-        <el-button
+        <FormActionButton
           v-bind="button"
           v-for="button in moreButtons"
           v-show="!iHidden(button)"
@@ -71,7 +76,7 @@
           @click="handleClick(button)"
         >
           {{ button.title }}
-        </el-button>
+        </FormActionButton>
       </div>
     </ElFormRender>
   </div>
@@ -81,6 +86,7 @@
 import { randomString } from '@/utils/common/index'
 import { markRaw, toRaw } from 'vue'
 import ElFormRender from './components/el-form-renderer'
+import FormActionButton from './components/FormActionButton.vue'
 import { runWithoutUniqueCheck } from './rules'
 
 const scrollToError = (
@@ -106,6 +112,7 @@ const scrollToError = (
 
 export default {
   components: {
+    FormActionButton,
     ElFormRender: markRaw(ElFormRender)
   },
   inheritAttrs: true,
@@ -183,7 +190,8 @@ export default {
     return {
       id: randomString(16),
       iSubmitBtnText: this.submitBtnText,
-      inDialog: false
+      inDialog: false,
+      submitting: false
     }
   },
   computed: {
@@ -195,6 +203,9 @@ export default {
     },
     mobile() {
       return this.$store.state.app.device === 'mobile'
+    },
+    submitLocked() {
+      return this.submitting || this.isSubmitting
     },
     drawer() {
       return this.$store.state.common.inDrawer
@@ -289,6 +300,10 @@ export default {
      * @param {boolean} [addContinue] - 是否继续添加
      */
     async submitForm(formName, addContinue) {
+      if (this.submitting) {
+        return
+      }
+      this.submitting = true
       const form = this.$refs[formName]
       try {
         await runWithoutUniqueCheck(() => form.validate())
@@ -298,6 +313,8 @@ export default {
         this.$emit('invalid', false)
         scrollToError(form)
         return false
+      } finally {
+        this.submitting = false
       }
     },
     // 重置表单

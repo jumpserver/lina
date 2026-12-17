@@ -18,6 +18,8 @@
 </template>
 
 <script>
+import { getCalendarDayRange } from '@/utils/common/time'
+
 export default {
   name: 'DatetimeRangePicker',
   components: {},
@@ -70,7 +72,8 @@ export default {
         ]
       },
       shortcuts: [
-        { text: this.$t('DateLast24Hours'), value: () => this.rangeOfDays(1) },
+        { text: this.$t('Today'), value: () => getCalendarDayRange(0) },
+        { text: this.$t('Yesterday'), value: () => getCalendarDayRange(1) },
         { text: this.$t('DateLastWeek'), value: () => this.rangeOfDays(7) },
         { text: this.$t('DateLastMonth'), value: () => this.rangeOfDays(30) },
         { text: this.$t('DateLast3Months'), value: () => this.rangeOfDays(90) },
@@ -90,12 +93,15 @@ export default {
       }
     },
     rangeOfDays(day) {
-      let start = new Date()
-      let end = new Date()
-      start.setTime(start.getTime() - 3600 * 1000 * 24 * day)
+      const now = new Date()
+      const start = new Date(now)
+      const end = new Date(now)
       if (this.toMinMax) {
-        start = new Date(start.setHours(0, 0, 0, 0))
-        end = new Date(end.setHours(23, 59, 59, 999))
+        start.setDate(start.getDate() - day)
+        start.setHours(0, 0, 0, 0)
+        end.setHours(23, 59, 59, 999)
+      } else {
+        start.setTime(start.getTime() - 3600 * 1000 * 24 * day)
       }
       return [start, end]
     }
@@ -112,9 +118,9 @@ html:lang(pt-br) {
 
 .datepicker {
   margin-left: 10px;
-  border: 1px solid #dcdee2;
+  border: 1px solid var(--el-border-color, #dcdee2);
   border-radius: 2px;
-  background-color: #fff;
+  background-color: var(--el-input-bg-color, var(--panel-background-color, #fff));
 
   :deep(.el-range-separator),
   :deep(.el-range__icon),

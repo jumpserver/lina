@@ -17,6 +17,7 @@ async function load(path, dependencies = {}) {
     ...Object.keys(dependencies),
     script
       .replace(/^import[\s\S]*?from ['"][^'"]+['"]\s*$/gm, '')
+      .replace(/^export (const|let|var|function) /gm, '$1 ')
       .replace('export default', 'return')
   )(...Object.values(dependencies))
 }
@@ -66,7 +67,12 @@ Drawer.render = function () {
     ? h(this.component, { ...this.componentProps, key: this.componentKey })
     : null
 }
+const pageContentLayout = await load('layout/components/pageContentLayout.js', {
+  unref,
+  DRAWER_RUNTIME_CONTEXT
+})
 const TabPage = await load('layout/components/TabPage/index.vue', {
+  pageContentLayout,
   Icon: {},
   Page: {},
   TAB_NAVIGATION_CONTEXT,

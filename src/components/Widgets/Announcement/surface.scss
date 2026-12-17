@@ -1,0 +1,3 @@
+// Keep the published dialog and its inline preview on the same reading measure.
+// The viewport gutter leaves room for the settings form's padding on phones.
+$width: min(100%, calc(100vw - 80px), clamp(480px, 50vw, 680px));

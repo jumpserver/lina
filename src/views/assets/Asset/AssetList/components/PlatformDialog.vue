@@ -59,6 +59,7 @@
 </template>
 <script>
 import { loadPlatformIcon } from '@/utils/jms/index'
+import * as _ from 'lodash-es'
 
 export default {
   name: 'PlatformDrawer',
@@ -134,7 +135,7 @@ export default {
       }
     },
     getPlatformLogo(platform) {
-      return loadPlatformIcon(platform.name, platform.type.value)
+      return loadPlatformIcon(platform.name, platform.type.value, platform.icon_url)
     },
     onConfirm() {
       this.$emit('update:visible', false)

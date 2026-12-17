@@ -9,6 +9,7 @@
 </template>
 
 <script lang="jsx">
+import { accountLabel, accountMatchLabel } from './accountMatch'
 import { GenericListTable } from '@/layout/components'
 import { DetailFormatter } from '@/components/Table/TableFormatters'
 import AmountFormatter from '@/components/Table/TableFormatters/AmountFormatter.vue'
@@ -69,7 +70,10 @@ export default {
               }
             },
             formatter: function (row) {
-              return row.accounts.join(', ')
+              const names = row.accounts.map(accountLabel).join(', ')
+              return (row.account_match_mode?.value || row.account_match_mode) === 'exact'
+                ? names
+                : `${accountMatchLabel(row.account_match_mode)} · ${names}`
             }
           },
           assets_amount: {
@@ -148,7 +152,7 @@ export default {
           {
             name: 'BatchDisable',
             title: this.$t('DisableSelected'),
-            icon: 'fa-solid fa-ban',
+            icon: 'action-disable',
             can: ({ selectedRows }) =>
               selectedRows.length > 0 && this.$hasPerm('accounts.change_changesecretautomation'),
             callback: ({ selectedRows, reloadTable }) =>
@@ -157,7 +161,7 @@ export default {
           {
             name: 'BatchActivate',
             title: this.$t('ActivateSelected'),
-            icon: 'fa-circle-check',
+            icon: 'action-activate',
             can: ({ selectedRows }) =>
               selectedRows.length > 0 && this.$hasPerm('accounts.change_changesecretautomation'),
             callback: ({ selectedRows, reloadTable }) =>

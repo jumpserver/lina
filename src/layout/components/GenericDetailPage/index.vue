@@ -1,5 +1,6 @@
 <template>
   <TabPage
+    :content-centered="false"
     v-model:active-menu="iActiveMenu"
     :submenu="iSubmenu"
     :title="detailTitle"
@@ -36,6 +37,7 @@ import ActionsGroup from '@/components/Common/ActionsGroup'
 import { getRuntimeActionMeta, getRuntimeRoute } from '@/libs/context/runtime'
 import { mapGetters } from 'vuex'
 import pagePresentation from '../pagePresentation'
+import * as _ from 'lodash-es'
 
 export default {
   name: 'GenericDetailPage',

@@ -14,7 +14,7 @@ export default [
       title: i18n.t('BaseAssetList'),
       app: 'assets',
       resource: 'asset',
-      icon: 'assets'
+      icon: 'nav-monitors'
     },
     children: [
       {
@@ -99,7 +99,7 @@ export default [
     redirect: '',
     hidden: true,
     meta: {
-      title: i18n.t('devices'),
+      title: i18n.t('Devices'),
       app: 'assets',
       resource: 'asset'
     },
@@ -178,7 +178,7 @@ export default [
     redirect: '',
     hidden: true,
     meta: {
-      title: i18n.t('gpts'),
+      title: i18n.t('GPTs'),
       app: 'assets',
       resource: 'asset'
     },
@@ -230,7 +230,7 @@ export default [
     redirect: '',
     meta: {
       resource: 'zone',
-      icon: 'zone',
+      icon: 'nav-map-pin',
       permissions: ['assets.view_zone']
     },
     children: createViewSetRoutes({

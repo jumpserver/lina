@@ -86,12 +86,9 @@ export default {
       }
     },
     async getMetricData() {
-      setTimeout(() => {
-        const url = `/api/v1/index/?dates_metrics=1&days=${this.days}`
-        this.$axios.get(url).then((data) => {
-          this.applyMetrics(data)
-        })
-      }, 500)
+      const url = `/api/v1/index/?dates_metrics=1&days=${this.days}`
+      const data = await this.$axios.get(url)
+      this.applyMetrics(data)
     }
   }
 }
@@ -101,7 +98,7 @@ export default {
 .box {
   margin-top: 16px;
   padding: 20px;
-  background: #fff;
+  background: var(--panel-background-color, #fff);
 
   &.embedded {
     margin-top: 0;

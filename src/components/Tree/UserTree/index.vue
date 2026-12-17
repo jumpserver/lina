@@ -41,7 +41,7 @@
             </el-dropdown-item>
             <el-dropdown-item v-if="treeSetting.showRefresh" command="refresh">
               <span class="x-tree-tools__icon">
-                <svg-icon icon-class="refresh" />
+                <svg-icon icon-class="list-refresh" />
               </span>
               <span>{{ $t('Refresh') }}</span>
             </el-dropdown-item>
@@ -145,6 +145,7 @@ import {
   USER_TREE_ORDER_VALUES,
   USER_TREE_RESOURCE_TYPES
 } from './provider'
+import * as _ from 'lodash-es'
 
 const SETTINGS_CACHE_PREFIX = 'jms.user-tree.settings.'
 const PERMISSION_SCOPES = Object.freeze(['direct', 'effective'])

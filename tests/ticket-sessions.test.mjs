@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { compileFunction } from 'node:vm'
 import { readFile } from 'node:fs/promises'
 import { parse } from '@vue/compiler-sfc'
+import { getSessionMonitorUrl } from '../src/utils/sessionMonitor.js'
 
 const source = await readFile(
   new URL('../src/views/tickets/components/Session.vue', import.meta.url),
@@ -11,11 +12,12 @@ const source = await readFile(
 const code = parse(source)
   .descriptor.script.content.replace(/^import .*$/gm, '')
   .replace('export default', 'return')
-const panel = compileFunction(code, ['IBox', 'Drawer', 'IsSupportPauseSessionType'])(
-  {},
-  {},
-  (type) => type === 'koko'
-)
+const panel = compileFunction(code, [
+  'IBox',
+  'Drawer',
+  'IsSupportPauseSessionType',
+  'getSessionMonitorUrl'
+])({}, {}, (type) => type === 'koko', getSessionMonitorUrl)
 
 test('session selection is stable after a refresh and controls target the selected session and organization', async (t) => {
   const sessions = [
@@ -40,7 +42,7 @@ test('session selection is stable after a refresh and controls target the select
   )
   const open = t.mock.fn()
   const previous = globalThis.window
-  globalThis.window = { open }
+  globalThis.window = { open, location: new URL('https://example.test/ui/') }
   t.after(() => {
     if (previous === undefined) delete globalThis.window
     else globalThis.window = previous

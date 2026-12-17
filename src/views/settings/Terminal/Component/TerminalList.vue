@@ -166,6 +166,7 @@ export default {
         }
       },
       headerActions: {
+        searchConfig: { getUrlQuery: true },
         hasCreate: false,
         hasUpload: false,
         hasExport: false,

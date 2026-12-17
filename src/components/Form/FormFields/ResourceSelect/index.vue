@@ -1,22 +1,24 @@
 <template>
   <div :class="rootClass" :style="$attrs.style">
-    <ResourceSelectSummary
-      :count-text="summaryCountText"
-      :disabled="isDisabled"
-      :has-more="summaryHasMore"
-      :items="selectedSummaryItems"
-      :selected-count="selectedValue.length"
-      :count-only="summaryCountOnly"
-      :text="placeholder || summaryText"
-      @clear="clearSummaryResources"
-      @click="openDialog(selectedValue.length > 0 ? 'selected' : 'available')"
-      @load-more="loadNextSummaryBatch"
-      @remove="removeSummaryResource"
-    />
+    <slot name="trigger" :open="openFromSummary">
+      <ResourceSelectSummary
+        :count-text="summaryCountText"
+        :disabled="isDisabled"
+        :has-more="summaryHasMore"
+        :items="selectedSummaryItems"
+        :selected-count="selectedValue.length"
+        :count-only="summaryCountOnly"
+        :text="placeholder || summaryText"
+        @clear="clearSummaryResources"
+        @click="openFromSummary"
+        @load-more="loadNextSummaryBatch"
+        @remove="removeSummaryResource"
+      />
+    </slot>
 
     <ResourceSelectDialog
       v-if="dialogVisible"
-      v-model:visible="dialogVisible"
+      :visible="dialogVisible"
       :page-size="pageSize"
       :initial-tab="initialTab"
       :node-filter="nodeFilter"
@@ -30,9 +32,16 @@
       :url="resourceUrl"
       :value="selectedValue"
       :value-key="valueKey"
+      v-bind="dialogBindings"
+      :close-on-confirm="false"
+      @update:visible="!$event && handleCancel()"
       @cancel="handleCancel"
       @confirm="handleConfirm"
-    />
+    >
+      <template v-if="$slots['header-extra']" #header-extra>
+        <slot name="header-extra" />
+      </template>
+    </ResourceSelectDialog>
   </div>
 </template>
 
@@ -103,6 +112,11 @@ export default {
       type: Number,
       default: 10
     },
+    dialogProps: {
+      type: Object,
+      default: () => ({})
+    },
+    beforeConfirm: Function,
     disabled: {
       type: [Boolean, Function],
       default: false
@@ -112,6 +126,7 @@ export default {
   data() {
     return {
       dialogVisible: false,
+      confirming: false,
       initialTab: 'available',
       selectedValue: normalizeResourceValue(
         this.modelValue !== undefined ? this.modelValue : this.value,
@@ -129,6 +144,11 @@ export default {
     resourceUrl() {
       return this.url || this.ajax?.url || ''
     },
+    dialogBindings() {
+      return this.confirming
+        ? { ...this.dialogProps, disabledStatus: true, showClose: false, closeOnPressEscape: false }
+        : this.dialogProps
+    },
     rootClass() {
       return ['resource-select', this.$attrs.class]
     }
@@ -142,18 +162,33 @@ export default {
     }
   },
   methods: {
+    openFromSummary() {
+      this.openDialog(this.selectedValue.length ? 'selected' : 'available')
+    },
     openDialog(tab = 'available') {
       if (!this.isDisabled && this.resourceUrl) {
         this.initialTab = tab
         this.dialogVisible = true
       }
     },
-    handleConfirm(value, resources) {
+    async handleConfirm(value, resources) {
+      if (this.confirming) return
+      if (this.beforeConfirm) {
+        this.confirming = true
+        try {
+          if ((await this.beforeConfirm(value, resources)) === false) return
+        } finally {
+          this.confirming = false
+        }
+      }
       this.cacheSummaryResources(resources)
       this.updateSelectedValue(value)
-      this.dialogVisible = false
+      this.closeDialog()
     },
     handleCancel() {
+      if (!this.confirming) this.closeDialog()
+    },
+    closeDialog() {
       this.dialogVisible = false
     },
     getSelectedValue() {

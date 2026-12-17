@@ -1,14 +1,16 @@
 <template>
   <Page
     v-bind="$attrs"
-    :class="{ 'has-tab-navigation': tabIndices.length > 1 }"
+    :class="{ 'has-tab-navigation': showTabNavigation }"
     :title="title"
+    :content-centered="isContentCentered"
     class="tab-page"
   >
-    <div :class="{ 'has-tab-navigation': tabIndices.length > 1 }" class="tab-page-wrapper">
-      <div v-if="tabIndices.length > 1 || $slots.headingRightSide" class="tab-page-submenu">
+    <div :class="{ 'has-tab-navigation': showTabNavigation }" class="tab-page-wrapper">
+      <div v-if="showTabNavigation || $slots.headingRightSide" class="tab-page-submenu">
         <el-tabs
-          v-if="tabIndices.length > 1"
+          v-if="showTabNavigation"
+          ref="tabs"
           v-model="iActiveMenu"
           class="page-submenu"
           @tab-click="handleTabClick"
@@ -47,7 +49,7 @@
         </div>
       </div>
 
-      <div class="tab-page-content">
+      <div class="tab-page-content" :data-active-tab="iActiveMenu" @reveal-tab="scrollToActiveTab">
         <el-alert
           v-if="iHelpMessage && helpAlertVisible"
           class="tab-page-alert"
@@ -55,7 +57,9 @@
           type="info"
           @close="helpAlertVisible = false"
         >
-          <span v-sanitize="iHelpMessage" class="announcement-main" />
+          <slot name="help-tip">
+            <span v-sanitize="iHelpMessage" class="announcement-main" />
+          </slot>
         </el-alert>
         <template v-if="!loading">
           <slot>
@@ -76,9 +80,11 @@ import { toSentenceCase } from '@/utils/common/index'
 import { resolveAsyncComponentCompat } from '@/utils/vue'
 import { scopedLocalStorage as localStorage } from '@/utils/storage'
 import Page from '../Page/'
+import pageContentLayout from '../pageContentLayout'
 
 export default {
   name: 'TabPage',
+  mixins: [pageContentLayout],
   components: {
     Page,
     Icon
@@ -132,6 +138,14 @@ export default {
       type: Boolean,
       default: false
     },
+    showSingleTab: {
+      type: Boolean,
+      default: false
+    },
+    keepActiveTabVisible: {
+      type: Boolean,
+      default: false
+    },
     clearQueryKeysOnTabChange: {
       type: Array,
       default: () => []
@@ -144,11 +158,19 @@ export default {
       helpAlertVisible: true,
       toSentenceCase: toSentenceCase,
       activeTab: this.activeMenu,
+      // A history entry without ?tab must resolve independently of the mutable v-model.
+      defaultTab: this.activeMenu,
       navigationActive: true,
-      ownerPath: this.$route.path
+      ownerPath: this.$route.path,
+      tabVisibilityObserver: null,
+      tabVisibilityFrame: null
     }
   },
   computed: {
+    isContentCentered() {
+      const activeTab = this.tabIndices.find((item) => item.name === this.iActiveMenu)
+      return activeTab?.contentCentered ?? this.pageContentCentered
+    },
     iHelpMessage() {
       return this.helpMessage || this.helpTip
     },
@@ -174,9 +196,14 @@ export default {
         return this.activeTab
       },
       set(item) {
+        if (item === this.activeTab) return
         this.activeTab = item
         this.$emit('update:activeMenu', item)
+        this.syncTabToRoute(item, { push: true })
       }
+    },
+    showTabNavigation() {
+      return this.tabIndices.length > 1 || (this.showSingleTab && this.tabIndices.length === 1)
     },
     tabIndices() {
       const map = []
@@ -200,10 +227,10 @@ export default {
     }
   },
   watch: {
-    activeMenu: {
-      handler(newValue) {
-        this.activeTab = newValue
-      }
+    activeMenu(newValue) {
+      if (newValue === this.activeTab) return
+      this.activeTab = newValue
+      this.syncTabToRoute(newValue)
     },
     '$route.query.drawerTab'() {
       if (this.navigationActive && this.isDrawerNavigation) this.syncActiveTab()
@@ -222,40 +249,102 @@ export default {
       this.syncActiveTab()
     },
     iActiveMenu(newValue) {
-      this.syncTabToRoute(newValue)
+      if (
+        newValue &&
+        this.rememberActiveTab &&
+        this.shouldSyncTabState &&
+        this.navigationActive &&
+        this.$route.path === this.ownerPath
+      ) {
+        localStorage.setItem(this.activeTabStorageKey, newValue)
+      }
+      this.scheduleActiveTabVisibility()
+    },
+    keepActiveTabVisible() {
+      this.stopObservingTabVisibility()
+      this.observeTabVisibility()
     },
     iHelpMessage() {
       this.helpAlertVisible = true
     }
   },
   created() {
+    if (this.shouldSyncTabState && this.rememberActiveTab) {
+      this.defaultTab = localStorage.getItem(this.activeTabStorageKey) || this.activeMenu
+    }
     this.syncActiveTab()
     this.loading = false
+  },
+  mounted() {
+    this.observeTabVisibility()
   },
   activated() {
     this.navigationActive = true
     this.syncActiveTab()
+    this.observeTabVisibility()
   },
   deactivated() {
     this.navigationActive = false
+    this.stopObservingTabVisibility()
+  },
+  beforeUnmount() {
+    this.stopObservingTabVisibility()
   },
   methods: {
-    syncTabToRoute(tab) {
+    observeTabVisibility() {
+      if (!this.keepActiveTabVisible || !this.navigationActive || this.tabVisibilityObserver) {
+        return
+      }
+      const tabs = this.$refs.tabs
+      if (!tabs) return
+      this.tabVisibilityObserver = new ResizeObserver(this.scheduleActiveTabVisibility)
+      this.tabVisibilityObserver.observe(tabs.$el)
+      const list = tabs.tabNavRef?.tabListRef
+      if (list) this.tabVisibilityObserver.observe(list)
+      this.scheduleActiveTabVisibility()
+    },
+    scheduleActiveTabVisibility() {
+      if (
+        !this.keepActiveTabVisible ||
+        !this.navigationActive ||
+        this.tabVisibilityFrame !== null
+      ) {
+        return
+      }
+      // Element Plus determines whether the navigation overflows in its own
+      // resize frame. Scroll after that update, including initial deep links.
+      this.tabVisibilityFrame = requestAnimationFrame(() => {
+        this.tabVisibilityFrame = requestAnimationFrame(() => {
+          this.tabVisibilityFrame = null
+          this.scrollToActiveTab()
+        })
+      })
+    },
+    scrollToActiveTab() {
+      this.$refs.tabs?.tabNavRef?.scrollToActiveTab()
+    },
+    stopObservingTabVisibility() {
+      this.tabVisibilityObserver?.disconnect()
+      this.tabVisibilityObserver = null
+      if (this.tabVisibilityFrame !== null) cancelAnimationFrame(this.tabVisibilityFrame)
+      this.tabVisibilityFrame = null
+    },
+    syncTabToRoute(tab, { push = false } = {}) {
       if (!tab || !this.navigationActive || this.$route.path !== this.ownerPath) return
       if (this.isDrawerNavigation) {
         this.tabNavigationContext.setTab(tab)
         return
       }
-      if (!this.shouldSyncTabState) return
-      if (this.rememberActiveTab) localStorage.setItem(this.activeTabStorageKey, tab)
-      if (this.$route.query.tab === tab) return
+      if (!this.shouldSyncTabState || this.$route.query.tab === tab) return
       const query = { ...this.$route.query }
       for (const key of this.clearQueryKeysOnTabChange) delete query[key]
-      this.$router.replace({
+      const location = {
         path: this.$route.path,
         query: { ...query, tab },
         hash: this.$route.hash
-      })
+      }
+      if (push) this.$router.push(location)
+      else this.$router.replace(location)
     },
     handleTabClick(tab) {
       // Element Plus exposes the pane name as `paneName`. Keep `name` in the
@@ -274,11 +363,7 @@ export default {
       const preActiveTabs = this.isDrawerNavigation
         ? [this.$route.query.drawerTab, this.activeMenu]
         : this.shouldSyncTabState
-          ? [
-              this.$route.query['tab'],
-              this.rememberActiveTab ? localStorage.getItem(this.activeTabStorageKey) : undefined,
-              this.activeMenu
-            ]
+          ? [this.$route.query.tab, this.defaultTab, this.activeMenu]
           : [this.$context.get('tab', { scope: 'overlay' }), this.activeMenu]
 
       for (const preTab of preActiveTabs) {
@@ -428,13 +513,13 @@ export default {
   }
 
   .pre-icon {
-    width: 14px;
-    height: 14px;
+    width: 1em;
+    height: 1em;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    flex: 0 0 14px;
-    font-size: 14px;
+    flex: 0 0 1em;
+    font-size: var(--tab-page-icon-size, 14px);
     line-height: 1;
     vertical-align: middle;
     opacity: 0.62;
@@ -446,8 +531,8 @@ export default {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 14px;
-      height: 14px;
+      width: 100%;
+      height: 100%;
       line-height: 1;
       vertical-align: middle;
     }
@@ -511,14 +596,6 @@ export default {
     line-height: var(--tab-page-header-height, 34px);
     background-color: var(--tab-page-navigation-background-color);
   }
-
-  .el-tabs__nav-next {
-    right: 10px;
-  }
-
-  .el-tabs__nav-prev {
-    left: 10px;
-  }
 }
 
 .tab-page {
@@ -536,17 +613,30 @@ export default {
     min-height: 0;
 
     &.has-tab-navigation > .tab-page-content {
-      padding-top: 16px;
+      --page-scroll-padding-top: 16px;
+
+      // Keep part of the 16px inset visible as the white form scrolls under the tabs.
+      &:has(:deep(.settings-form-panel:not(.settings-form-panel--plain))) {
+        --page-scroll-padding-top: 10px;
+        border-block-start: 6px solid var(--page-content-background-color, #f3f3f4);
+      }
     }
 
     &.has-tab-navigation > .tab-page-submenu {
       position: relative;
       z-index: 1;
+      flex-shrink: 0;
       border-bottom: 0;
       box-shadow: 0 2px 3px -2px rgb(0 0 0 / 8%);
     }
   }
+}
 
+:global(html.dark .tab-page .tab-page-wrapper.has-tab-navigation > .tab-page-submenu) {
+  box-shadow: 0 1px 0 var(--panel-border-color, var(--el-border-color));
+}
+
+.tab-page {
   .tab-page-submenu {
     display: flex;
     align-items: stretch;
@@ -588,16 +678,22 @@ export default {
   }
 
   .tab-page-content {
+    --page-scroll-padding-top: 10px;
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
     gap: var(--page-section-gap, 8px);
     min-height: 0;
     min-width: 0;
-    padding: 10px var(--page-inline-padding, 20px) 0;
+    padding: var(--page-scroll-padding-top) var(--page-inline-padding, 20px) 0;
     overflow: auto;
     scrollbar-gutter: auto;
     background-color: var(--page-content-background-color, #f3f3f4);
+
+    // A vertical scrollbar must not move the sidebar folding threshold.
+    &:has(:deep(.settings-form-grid--cards)) {
+      scrollbar-gutter: stable;
+    }
 
     // 子页跟随可用宽度收缩；表格等需要最小列宽的组件自己承担横向滚动。
     > :deep(*) {
@@ -636,6 +732,14 @@ export default {
 
 .page-submenu :deep(.el-tabs__nav-wrap) {
   position: static;
+}
+
+.tab-page.page--content-centered:not(.drawer, .page .page)
+  > :deep(.page-content > .tab-page-wrapper > .tab-page-content) {
+  padding-inline: max(
+    var(--page-inline-padding, 20px),
+    calc((100% - var(--page-content-max-width)) / 2)
+  );
 }
 
 .fa {

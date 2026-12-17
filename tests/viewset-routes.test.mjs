@@ -229,7 +229,7 @@ test('ACL viewsets keep every direct URL and their navigation exceptions', async
     ['app', 'resource'].map((key) => getAction('login-acls', 'Detail').meta[key]),
     ['acls', 'loginacl']
   )
-  assert.equal(getAction('connect-method-acls', 'Create').meta.title, 'ConnectMethodAclCreate')
+  assert.equal(getAction('connect-method-acls', 'Create').meta.title, 'ConnectMethodACLCreate')
 })
 
 test('generated user actions retain the permission checks of explicit routes', async () => {

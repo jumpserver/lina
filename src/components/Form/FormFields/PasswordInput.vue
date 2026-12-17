@@ -131,6 +131,10 @@ export default {
   },
   watch: {
     value(value) {
+      // A form reset must not leave the next password visible.
+      if (!value && this.lastEmittedValue && this.$refs.passwordInput?.passwordVisible) {
+        this.$refs.passwordInput.passwordVisible = false
+      }
       this.lastEmittedValue = value
     }
   },

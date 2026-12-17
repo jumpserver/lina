@@ -1,17 +1,21 @@
 <template>
-  <IBox>
-    <GenericCreateUpdateForm v-bind="iConfig" @submit-success="submitSuccess" />
-  </IBox>
+  <SettingsFormPanel>
+    <GenericCreateUpdateForm
+      v-bind="iConfig"
+      class="settings-field-labels"
+      @submit-success="submitSuccess"
+    />
+  </SettingsFormPanel>
 </template>
 
 <script>
-import IBox from '@/components/Common/IBox'
+import { SettingsFormPanel } from '@/components/Settings'
 import { GenericCreateUpdateForm } from '@/layout/components'
 
 export default {
   name: 'Base',
   components: {
-    IBox,
+    SettingsFormPanel,
     GenericCreateUpdateForm
   },
   props: {

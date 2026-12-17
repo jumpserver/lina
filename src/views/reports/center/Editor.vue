@@ -13,6 +13,14 @@
         <el-button
           class="editor-action-button"
           size="default"
+          :disabled="busy || !canPreview"
+          @click="openMail"
+        >
+          {{ $t('EMailReport') }}
+        </el-button>
+        <el-button
+          class="editor-action-button"
+          size="default"
           type="primary"
           :loading="exporting"
           :disabled="busy || !snapshot || !canPreview"
@@ -21,6 +29,15 @@
         >
       </div>
     </template>
+    <ReportMail
+      v-if="active && catalog && currentTheme"
+      :key="reportContextKey"
+      ref="mail"
+      :config="form"
+      :default-title="autoTitle"
+      :theme-title="currentTheme.title"
+      :make-pdf="makePdf"
+    />
     <div class="editor-workspace" v-loading="loading">
       <el-alert v-if="error" :title="error" type="error" :closable="false" show-icon>
         <el-button v-if="!catalog" text type="primary" @click="load">{{
@@ -209,12 +226,13 @@ import Sortable from 'sortablejs'
 import { Page } from '@/layout/components'
 import IBox from '@/components/Common/IBox/index.vue'
 import PeriodPicker from './PeriodPicker.vue'
+import ReportMail from './ReportMail.vue'
 import ReportDocument from './ReportDocument.vue'
 import { reportApi, reportError, makeConfig, configPayload, defaultRange } from './api'
 
 export default {
   name: 'AuditReportEditor',
-  components: { Page, IBox, PeriodPicker, ReportDocument },
+  components: { Page, IBox, PeriodPicker, ReportDocument, ReportMail },
   data() {
     return {
       active: true,
@@ -240,8 +258,15 @@ export default {
       return this.$store.getters.currentOrg?.id
     },
     reportContextKey() {
-      const { theme = '', start = '', end = '' } = this.$route.query
-      return JSON.stringify([this.organizationId, this.$route.path, theme, start, end])
+      const { theme = '', start = '', end = '', subscription = '' } = this.$route.query
+      return JSON.stringify([
+        this.organizationId,
+        this.$route.path,
+        theme,
+        start,
+        end,
+        subscription
+      ])
     },
     themes() {
       return this.catalog?.themes || []
@@ -351,7 +376,10 @@ export default {
       this.chapterOrder = []
       this.autoTitle = ''
       try {
-        const catalog = await reportApi.catalog()
+        const [catalog, template] = await Promise.all([
+          reportApi.catalog(),
+          query.subscription ? reportApi.subscriptionConfig(query.subscription) : null
+        ])
         if (id !== this.requestId || contextKey !== this.reportContextKey || !this.active) return
         this.catalog = catalog
         const range =
@@ -359,6 +387,20 @@ export default {
           /^\d{4}-\d{2}-\d{2}$/.test(query.end || '')
             ? { start: query.start, end: query.end }
             : defaultRange()
+        if (template) {
+          if (
+            template.theme !== query.theme ||
+            !this.themes.some((item) => item.key === template.theme && item.can_generate)
+          ) {
+            this.error = this.$t('AuditReportNoPermission')
+            return
+          }
+          this.form = { ...template, ...range }
+          this.refreshAutoTitle()
+          this.buildChapterOrder()
+          await this.refreshPreview()
+          return
+        }
         const theme =
           this.themes.find((item) => item.key === query.theme && item.can_generate) ||
           this.themes.find((item) => item.can_generate)
@@ -515,6 +557,14 @@ export default {
         if (id === this.requestId) this.previewLoading = false
       }
     },
+    async openMail() {
+      if (!this.previewFresh && !(await this.refreshPreview())) return
+      this.$refs.mail?.open()
+    },
+    async makePdf() {
+      if (!this.previewFresh) throw new Error(this.$t('AuditReportRefreshPreview'))
+      return this.$refs.document.exportPdf({ output: 'blob' })
+    },
     async exportPdf() {
       if (this.busy || !this.snapshot || !this.canPreview) return
       this.exporting = true
@@ -559,6 +609,7 @@ export default {
 }
 .editor-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }

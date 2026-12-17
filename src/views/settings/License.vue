@@ -61,6 +61,7 @@ export default {
           attrs: {
             type: 'primary',
             label: this.$t('Import'),
+            'data-setting-field': 'ImportLicense',
             disabled: false
           },
           callbacks: {
@@ -94,7 +95,7 @@ export default {
           },
           {
             key: this.$t('Expired'),
-            value: this.$t('Never')
+            value: this.$t('NeverExpires')
           },
           {
             key: this.$t('License'),

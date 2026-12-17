@@ -44,6 +44,7 @@ import { FormFieldGenerator } from '@/components/Form/AutoDataForm/utils'
 import { UniqueCheck } from '@/components/Form/DataForm/rules'
 import FormGroupHeader from '@/components/Form/FormGroupHeader/index.vue'
 import DataForm from '../DataForm/index.vue'
+import * as _ from 'lodash-es'
 
 export default {
   name: 'AutoDataForm',
@@ -79,6 +80,13 @@ export default {
     remoteFieldsMeta: {
       type: Object,
       default: null
+    }
+  },
+  provide() {
+    return {
+      clearServerFieldError: (name) => {
+        if (this.serverErrors[name]) this.setFieldError(name, '')
+      }
     }
   },
   data() {

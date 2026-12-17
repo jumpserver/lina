@@ -16,16 +16,9 @@
         <Organization :disabled="orgsDisabled" class="organization" />
       </li>
     </ul>
-    <ul class="navbar-right">
-      <li
-        v-if="
-          $hasPerm(
-            'users.view_user | users.view_usergroup | assets.view_asset | accounts.view_account | perms.view_assetpermission'
-          )
-        "
-        class="header-item header-icon none-hover"
-      >
-        <Search @search-open="handleSearchOpen" />
+    <ul class="navbar-right" :class="{ 'is-pointer': pointerInteraction }">
+      <li v-if="canSearchAll || canSearchSettings" class="header-item header-icon none-hover">
+        <Search :can-search-settings="canSearchSettings" :can-search-all="canSearchAll" />
       </li>
       <li class="header-item header-icon">
         <el-tooltip :content="$tc('SiteMessageList')" :show-after="500" effect="dark">
@@ -42,18 +35,17 @@
           <Tickets />
         </el-tooltip>
       </li>
-      <li v-if="$hasPerm('settings.view_setting')" class="header-item header-icon">
-        <el-tooltip :content="$tc('SystemSetting')" :show-after="500" effect="dark">
-          <SystemSetting />
-        </el-tooltip>
+      <li
+        v-if="canSearchSettings"
+        class="header-item header-icon"
+        @pointerenter="markPointerInteraction"
+      >
+        <SystemSetting />
       </li>
-      <li class="header-item active-menu">
+      <li class="header-item active-menu" @pointerenter="markPointerInteraction">
         <Help />
       </li>
-      <li v-if="!isMobile" class="header-item language">
-        <Language />
-      </li>
-      <li class="header-item header-profile">
+      <li class="header-item header-profile" @pointerenter="markPointerInteraction">
         <AccountDropdown />
       </li>
     </ul>
@@ -62,6 +54,7 @@
 
 <script>
 import { mapGetters } from 'vuex'
+import inputModality, { markPointerInteraction } from '@/components/Settings/inputModality'
 import Hamburger from '@/components/Widgets/Hamburger'
 import AccountDropdown from './AccountDropdown'
 import SiteMessages from './SiteMessages'
@@ -71,7 +64,6 @@ import Tickets from './Tickets'
 import Organization from './Organization'
 import SystemSetting from './SystemSetting'
 import Logo from '../NavLeft/Logo'
-import Language from './Language'
 import Search from './Search'
 
 export default {
@@ -85,16 +77,19 @@ export default {
     SiteMessages,
     SystemSetting,
     Logo,
-    Language,
     Search
   },
-  data() {
-    return {
-      searchOpen: false
-    }
-  },
+  mixins: [inputModality],
   computed: {
     ...mapGetters(['sidebar', 'publicSettings', 'currentOrgRoles', 'currentViewRoute', 'isMobile']),
+    canSearchSettings() {
+      return this.$hasPerm('settings.view_setting')
+    },
+    canSearchAll() {
+      return this.$hasPerm(
+        'users.view_user | users.view_usergroup | assets.view_asset | accounts.view_account | perms.view_assetpermission'
+      )
+    },
     ticketsEnabled() {
       return (
         this.publicSettings['TICKETS_ENABLED'] &&
@@ -113,11 +108,9 @@ export default {
     }
   },
   methods: {
+    markPointerInteraction,
     toggleSideBar() {
       this.$store.dispatch('app/toggleSideBar')
-    },
-    handleSearchOpen(val) {
-      // this.searchOpen = val
     }
   }
 }
@@ -130,11 +123,18 @@ export default {
 }
 
 .navbar {
+  --nav-control-radius: 4px;
+  --nav-hover-bg: rgba(0, 0, 0, 12%);
+
   position: relative;
   display: flex;
   align-items: center;
   min-height: $headerHeight;
   background-color: var(--banner-bg);
+
+  html.dark & {
+    --nav-hover-bg: rgba(255, 255, 255, 14%);
+  }
 
   ul {
     margin: 0;
@@ -184,7 +184,7 @@ export default {
         width: 200px;
 
         &:hover {
-          background: rgba(0, 0, 0, 12%);
+          background: var(--nav-hover-bg);
         }
       }
 
@@ -216,6 +216,8 @@ export default {
   }
 
   .navbar-right {
+    --nav-action-padding: 10px;
+
     display: flex;
     align-items: center;
     flex: 0 0 auto;
@@ -230,8 +232,6 @@ export default {
       flex: 0 0 auto;
       height: 100%;
       line-height: 1;
-      padding-right: 10px;
-      padding-left: 10px;
 
       > * {
         display: flex;
@@ -250,33 +250,38 @@ export default {
       }
 
       & :deep(.el-badge) {
+        --el-badge-size: 12px;
+        --el-badge-font-size: 10px;
+        --el-badge-padding: 3px;
+
         display: flex;
         align-items: center;
         height: 100%;
         vertical-align: top;
 
-        .el-link {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          height: 100%;
-          vertical-align: baseline;
-        }
-
         .el-badge__content--primary {
           background-color: #fff;
         }
 
-        .el-badge__content {
-          top: 8px;
-          height: 15px;
-          line-height: 15px;
+        .el-badge__content.is-fixed {
+          top: 7px;
+          right: -2px;
+          min-width: var(--el-badge-size);
+          transform: translate(50%, -50%);
+          line-height: 1;
           border: none;
+          box-shadow: 0 0 0 1px var(--banner-bg);
           color: var(--color-primary);
         }
       }
 
       & :deep(.el-link),
+      & :deep(.header-menu-trigger) {
+        padding-inline: var(--nav-action-padding);
+      }
+
+      & :deep(.el-link),
+      & :deep(.el-link__inner),
       & :deep(.el-dropdown),
       & :deep(.el-dropdown-link),
       & :deep(.el-tooltip__trigger),
@@ -316,17 +321,25 @@ export default {
         color: #7c7e7f;
       }
 
-      &.none-hover {
-        padding: 0;
-
-        &:hover {
-          background: none;
-        }
+      &:not(.none-hover) {
+        position: relative;
+        isolation: isolate;
       }
+    }
 
-      &:hover {
-        background: rgba(0, 0, 0, 12%);
-      }
+    .header-item:not(.none-hover, :hover, :focus-within) :deep(.svg-icon),
+    &.is-pointer .header-item:not(.none-hover, :hover) :deep(.svg-icon) {
+      opacity: 0.88;
+    }
+
+    .header-item:not(.none-hover):hover::before,
+    &:not(.is-pointer) .header-item:has(.header-menu-trigger:focus-visible)::before {
+      content: '';
+      position: absolute;
+      inset: 0 0.5px;
+      z-index: -1;
+      background: var(--nav-hover-bg);
+      pointer-events: none;
     }
   }
 }
@@ -338,15 +351,12 @@ export default {
     }
 
     .navbar-right {
+      --nav-action-padding: 6px;
+
       min-width: 0;
       margin-right: 4px;
 
-      .header-item {
-        padding-right: 6px;
-        padding-left: 6px;
-      }
-
-      .header-profile {
+      .header-profile :deep(.header-menu-trigger) {
         padding-right: 2px;
       }
     }

@@ -6,7 +6,7 @@
       <IBox :title="$tc('Protocols')">
         <PlatformProtocolSelector
           v-if="protocolChoices"
-          v-model="object.protocols"
+          v-model="visibleProtocols"
           :choices="protocolChoices"
           :asset-type="object.type?.value || object.type"
           :readonly="!canEdit"
@@ -37,6 +37,7 @@ import AutoDetailCard from '@/components/Cards/DetailCard/auto'
 import QuickActions from '@/components/Common/QuickActions'
 import PlatformDetailUpdateDialog from './PlatformDetailUpdateDialog'
 import PlatformProtocolSelector from '../PlatformProtocolSelector.vue'
+import { getVisiblePlatformProtocols } from '../../assetProtocols'
 import TwoCol from '@/layout/components/Page/TwoColPage.vue'
 
 export default {
@@ -79,11 +80,19 @@ export default {
       ],
 
       protocolChoices: null,
+      visibleProtocols: [],
       constraints: {},
       canEdit: !this.object['internal'] && this.$hasPerm('assets.change_platform')
     }
   },
-  computed: {},
+  watch: {
+    'object.protocols': {
+      immediate: true,
+      handler(protocols) {
+        this.visibleProtocols = getVisiblePlatformProtocols(protocols, this.object.internal)
+      }
+    }
+  },
   async mounted() {
     await this.getTypeConstraints()
     await this.setQuickActions()
@@ -91,7 +100,7 @@ export default {
   methods: {
     updateProtocols() {
       const url = `/api/v1/assets/platforms/${this.object.id}/`
-      this.$axios.patch(url, { protocols: this.object.protocols }).then(() => {
+      this.$axios.patch(url, { protocols: this.visibleProtocols }).then(() => {
         this.$message.success(this.$tc('UpdateSuccessMsg'))
       })
     },
@@ -100,7 +109,10 @@ export default {
       const type = this.object.type.value
       const url = `/api/v1/assets/categories/constraints/?category=${category}&type=${type}`
       const constraints = await this.$axios.get(url)
-      this.protocolChoices = constraints['protocols']
+      this.protocolChoices = getVisiblePlatformProtocols(
+        constraints.protocols,
+        this.object.internal
+      )
       this.constraints = constraints
     },
     async setQuickActions() {

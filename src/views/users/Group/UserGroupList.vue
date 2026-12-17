@@ -29,6 +29,7 @@ export default {
         },
         columnsMeta: {
           users_amount: {
+            label: this.$t('Users'),
             formatter: AmountFormatter,
             width: 100,
             formatterArgs: {

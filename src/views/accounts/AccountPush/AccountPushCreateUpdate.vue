@@ -5,7 +5,7 @@
 <script>
 import { AutomationParams } from '@/components'
 import { periodicMeta } from '@/components/const'
-import { NodeSelect, ResourceSelect, TagInput } from '@/components/Form/FormFields'
+import { NodeSelect, ResourceSelect } from '@/components/Form/FormFields'
 import { GenericCreateUpdatePage } from '@/layout/components'
 import { getChangeSecretFields } from '@/views/accounts/AccountChangeSecret/fields'
 import AccountPushPasswordRule from './AccountPushPasswordRule.vue'
@@ -16,13 +16,15 @@ export default {
     GenericCreateUpdatePage
   },
   data() {
-    const changeSecretFields = getChangeSecretFields()
+    const changeSecretFields = getChangeSecretFields('push-account')
 
     return {
       nodeIds: [],
       assetIds: [],
       isAssetType: '',
       initial: {
+        account_match_mode: 'exact',
+        accounts: [],
         is_periodic: false,
         password_rules: {
           length: 36
@@ -39,6 +41,7 @@ export default {
         [
           this.$t('Account'),
           [
+            'account_match_mode',
             'accounts',
             'secret_strategy',
             'secret_type',
@@ -107,10 +110,6 @@ export default {
           el: {
             readonly: true
           }
-        },
-        accounts: {
-          component: TagInput,
-          helpText: this.$t('PushAccountHelpText')
         },
         params: {
           component: AutomationParams,

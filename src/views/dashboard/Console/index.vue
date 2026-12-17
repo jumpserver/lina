@@ -9,8 +9,8 @@
 </template>
 
 <script>
-import { Announcement } from '@/components'
-import { Page } from '@/layout/components'
+import Announcement from '@/components/Widgets/Announcement'
+import Page from '@/layout/components/Page'
 import Page403 from '@/views/403'
 import ConsoleReport from '@/views/reports/console/index.vue'
 
@@ -21,6 +21,12 @@ export default {
     Announcement,
     Page403,
     ConsoleReport
+  },
+  beforeRouteLeave(_to, from) {
+    const org = this.$store.getters.currentOrg
+    if (org && (!org.autoEnter || !from.meta.orgIdBeforeLeave)) {
+      from.meta.orgIdBeforeLeave = org.id
+    }
   },
   data() {
     return {}

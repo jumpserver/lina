@@ -1,5 +1,5 @@
-import _frompairs from 'lodash/fromPairs'
-import _isplainobject from 'lodash/isPlainObject'
+import { fromPairs as _frompairs } from 'lodash-es'
+import { isPlainObject as _isplainobject } from 'lodash-es'
 
 export function noop() {}
 

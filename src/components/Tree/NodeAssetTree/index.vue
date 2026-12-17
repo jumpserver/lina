@@ -10,12 +10,13 @@
     <div v-if="hasHeaderActions" class="node-asset-tree__header-actions">
       <el-button
         v-if="treeSetting.showSearch"
+        :aria-expanded="searchVisible"
         :aria-label="$t('TreeActionSearch')"
         :class="{ 'is-active': searchVisible }"
         class="node-asset-tree__tool-button"
         @click="toggleSearch"
       >
-        <el-icon class="node-asset-tree__tool-icon"><Search /></el-icon>
+        <el-icon aria-hidden="true" class="node-asset-tree__tool-icon"><Search /></el-icon>
       </el-button>
 
       <el-dropdown
@@ -41,7 +42,7 @@
             </el-dropdown-item>
             <el-dropdown-item v-if="treeSetting.showRefresh" command="refresh">
               <span class="x-tree-tools__icon">
-                <svg-icon icon-class="refresh" />
+                <svg-icon icon-class="list-refresh" />
               </span>
               <span>{{ $t('Refresh') }}</span>
             </el-dropdown-item>
@@ -256,10 +257,11 @@
     >
       <template #node-icon="{ data, expanded, leaf }">
         <img
-          v-if="isAsset(data) && usesPlatformAssetIcons"
+          v-if="isAsset(data) && (usesPlatformAssetIcons || data?.meta?.data?.icon_url)"
           :src="getAssetPlatformIcon(data)"
           alt=""
           class="node-asset-tree__asset-icon node-asset-tree__platform-icon"
+          @error="fallbackPlatformIcon"
         />
         <Icon
           v-else-if="isAsset(data)"
@@ -350,7 +352,7 @@ import TreeFolderIcon from '@/components/Tree/TreeFolderIcon.vue'
 import XTree from '@/components/Tree/XTree/index.vue'
 import { createXTreeSetting, X_TREE_LOAD_MODES } from '@/components/Tree/XTree/config'
 import { combineNodeAssetPagination } from './pagination'
-import { loadPlatformIcon } from '@/utils/jms/index'
+import { fallbackPlatformIcon, loadPlatformIcon } from '@/utils/jms/index'
 import {
   isNodeAssetMetricMode,
   NODE_ASSET_METRIC_MODES,
@@ -358,6 +360,7 @@ import {
   normalizeNodeAssetResponse,
   toNodeAssetResource
 } from './provider'
+import * as _ from 'lodash-es'
 
 const SETTINGS_CACHE_PREFIX = 'jms.node-asset-tree.settings.'
 const assetNameCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })
@@ -1254,6 +1257,7 @@ export default {
     },
     getAssetPlatformIcon(data) {
       const asset = data?.meta?.data || {}
+      if (asset.icon_url) return asset.icon_url
       const platform = asset.platform || data?.platform || {}
       const platformName = asset.platform_name || platform.name || data?.platform_name || ''
       const platformType =
@@ -1265,6 +1269,7 @@ export default {
         'other'
       return loadPlatformIcon(platformName, String(platformType).toLowerCase())
     },
+    fallbackPlatformIcon,
     getMetricAmountTitle(node) {
       if (this.effectiveMetricMode.startsWith('account_')) {
         if (this.isAsset(node)) {

@@ -1,5 +1,10 @@
 <template>
-  <TabPage v-model:active-menu="monitorTab" :submenu="monitorTabs" :title="t('TaskMonitor')">
+  <TabPage
+    v-model:active-menu="monitorTab"
+    :submenu="monitorTabs"
+    :title="t('TaskMonitor')"
+    :content-centered="false"
+  >
     <keep-alive>
       <TaskMonitorTasks v-if="monitorTab === 'Tasks' && canMonitor && canViewLogs" />
     </keep-alive>
@@ -105,6 +110,7 @@
             :page-sizes="[15, 30, 50, 100]"
             :total="filteredWorkers.length"
             layout="total, sizes, prev, pager, next"
+            popper-class="list-page-size-options"
             background
           />
           <p class="monitor-hint">{{ t('TaskMonitorWorkerHelp') }}</p>
@@ -162,7 +168,7 @@
               <template #default="{ row }">{{ booleanLabel(row.acknowledged) }}</template>
             </el-table-column>
             <el-table-column
-              v-if="canViewLogs || canViewHistory || canStopTasks"
+              v-if="canViewLogs || canViewHistory || visibleTasks.some(showStopTask)"
               :label="t('Actions')"
               min-width="190"
               fixed="right"
@@ -184,11 +190,10 @@
                     >{{ t('ExecutionHistory') }}</el-link
                   >
                   <el-link
-                    v-if="canStopTasks && row.id && row.routing_key === 'celery'"
+                    v-if="showStopTask(row)"
                     type="danger"
                     underline="never"
                     :disabled="!canStopTask(row)"
-                    :title="stopTaskHint(row)"
                     @click="stopTask(row)"
                     >{{ t(taskState === 'active' ? 'Stop' : 'TaskMonitorRevoke') }}</el-link
                   >
@@ -371,25 +376,24 @@ function openHistory(task) {
   })
 }
 
-function canStopTask(task) {
+function showStopTask(task) {
   return (
+    canStopTasks.value &&
     selectedWorker.value?.status === 'online' &&
-    !stoppingTasks.value.has(task.id) &&
-    (taskState.value !== 'active' || selectedWorker.value?.pool === 'prefork')
+    Boolean(task.id) &&
+    (taskState.value !== 'active' || task.can_stop === true)
   )
 }
 
-function stopTaskHint(task) {
-  if (taskState.value === 'active' && selectedWorker.value?.pool !== 'prefork') {
-    return t('TaskMonitorStopUnsupportedPool')
-  }
-  return ''
+function canStopTask(task) {
+  return showStopTask(task) && !stoppingTasks.value.has(task.id)
 }
 
 async function stopTask(task) {
   if (!canStopTask(task)) return
   const worker = selectedWorkerName.value
   const mode = taskState.value === 'active' ? 'running' : 'waiting'
+  stoppingTasks.value.add(task.id)
   try {
     await ElMessageBox.confirm(
       t(mode === 'running' ? 'TaskMonitorStopConfirm' : 'TaskMonitorRevokeConfirm', {
@@ -399,9 +403,9 @@ async function stopTask(task) {
       { type: 'warning', confirmButtonText: t('Confirm'), cancelButtonText: t('Cancel') }
     )
   } catch {
+    stoppingTasks.value.delete(task.id)
     return
   }
-  stoppingTasks.value = new Set([...stoppingTasks.value, task.id])
   try {
     const result = await request.post(
       '/api/v1/ops/celery/monitor/stop/',
@@ -412,9 +416,11 @@ async function stopTask(task) {
       },
       { timeout: 15000, disableFlashErrorMsg: true, 'axios-retry': { retries: 0 } }
     )
-    ElMessage.success(
-      t(result.status === 'revoked' ? 'TaskMonitorRevoked' : 'TaskMonitorStopRequested')
-    )
+    if (result.status === 'revoked') {
+      ElMessage.success(t('TaskMonitorRevoked'))
+    } else {
+      ElMessage.info(t('TaskMonitorStopRequested'))
+    }
     await loadSnapshot()
   } catch (error) {
     const keys = {
@@ -428,9 +434,7 @@ async function stopTask(task) {
     ElMessage.error(t(keys[error.response?.data?.status] || 'TaskMonitorStopUnavailable'))
     await loadSnapshot()
   } finally {
-    const next = new Set(stoppingTasks.value)
-    next.delete(task.id)
-    stoppingTasks.value = next
+    stoppingTasks.value.delete(task.id)
   }
 }
 

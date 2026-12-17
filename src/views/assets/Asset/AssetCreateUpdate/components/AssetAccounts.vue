@@ -32,14 +32,17 @@
           width="135"
         >
           <template #default="scope">
-            <el-button icon="Minus" size="small" type="danger" @click="removeAccount(scope.row)" />
+            <el-button size="small" type="danger" @click="removeAccount(scope.row)">
+              <template #icon><svg-icon icon-class="action-remove" /></template>
+            </el-button>
             <el-button
               :disabled="!!scope.row.template"
-              icon="Edit"
               size="small"
               type="primary"
               @click="onEditClick(scope.row)"
-            />
+            >
+              <template #icon><svg-icon icon-class="action-edit-filled" /></template>
+            </el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -61,6 +64,7 @@
         v-model:visible="addAccountDialogVisible"
         :account="account"
         :accounts="accounts"
+        :asset="asset"
         :platform="platform"
       />
       <AccountTemplateDialog
@@ -95,6 +99,10 @@ export default {
     AccountTemplateDialog
   },
   props: {
+    asset: {
+      type: Object,
+      default: null
+    },
     accountsDrawer: {
       type: Object,
       default: null
@@ -266,7 +274,7 @@ export default {
 
   .el-table__header > thead > tr > th {
     padding: 6px 0;
-    background-color: #ffffff;
+    background-color: var(--el-table-header-bg-color, var(--panel-background-color, #fff));
     font-size: 13px;
     line-height: 1.5;
     border-right: none;

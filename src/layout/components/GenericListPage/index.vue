@@ -1,5 +1,5 @@
 <template>
-  <Page v-bind="$attrs">
+  <Page :content-centered="false" v-bind="$attrs">
     <GenericListTable v-bind="$attrs" ref="ListTable" />
   </Page>
 </template>

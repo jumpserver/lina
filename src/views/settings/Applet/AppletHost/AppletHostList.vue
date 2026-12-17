@@ -16,7 +16,7 @@
 <script>
 import { DrawerListTable } from '@/components'
 import { ProtocolsFormatter } from '@/components/Table/TableFormatters'
-import { openTaskPage } from '@/utils/jms/index'
+import { runAssetTask } from '@/views/assets/Asset/runAssetTask'
 import TinkerVersion from './TinkerVersion.vue'
 
 export default {
@@ -88,11 +88,9 @@ export default {
                   title: this.$t('Test'),
                   can: this.$hasPerm('assets.test_assetconnectivity'),
                   callback: ({ row }) => {
-                    this.$axios
-                      .post(`/api/v1/assets/assets/${row.id}/tasks/`, { action: 'refresh' })
-                      .then((res) => {
-                        openTaskPage(res['task'])
-                      })
+                    return runAssetTask(`/api/v1/assets/assets/${row.id}/tasks/`, {
+                      action: 'test'
+                    })
                   }
                 }
               ]

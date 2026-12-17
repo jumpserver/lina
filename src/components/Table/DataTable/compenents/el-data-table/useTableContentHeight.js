@@ -4,6 +4,7 @@ export function useTableContentHeight(isEnabled) {
   const tableSurface = ref(null)
   const contentHeights = ref({ header: 0, body: 0, pagination: 0 })
   let observer
+  let resizeFrame
   let observedElements = []
 
   function measure() {
@@ -27,25 +28,33 @@ export function useTableContentHeight(isEnabled) {
     // Observe intrinsic content, never the constrained viewport: measuring the
     // viewport would preserve clipped rows and feed layout changes back into itself.
     const elements = [
-      surface?.querySelector('.el-table__header-wrapper .el-table__header'),
-      surface?.querySelector('.el-table__body-wrapper .el-table__body'),
-      surface?.querySelector('.el-pagination')
+      surface?.querySelector('.el-table__header, .el-table__body-header'),
+      surface?.querySelector('.el-table__body > tbody'),
+      surface?.querySelector('.el-data-table__pagination-viewport')
     ]
     if (elements.some((element, index) => element !== observedElements[index])) {
       observer?.disconnect()
       observedElements = elements
-      if (typeof ResizeObserver !== 'undefined') {
-        observer ||= new ResizeObserver(measure)
+      if (surface && typeof ResizeObserver !== 'undefined') {
+        // Resizing the surface during observer delivery would resize the
+        // Element Plus scrollbar in the same cycle. Vue updates measure below.
+        observer ||= new ResizeObserver(() => {
+          cancelAnimationFrame(resizeFrame)
+          resizeFrame = requestAnimationFrame(measure)
+        })
         elements.forEach((element) => element && observer.observe(element))
       }
     }
-    measure()
+    if (surface) measure()
   }
 
   onMounted(refresh)
   // Rebind after Element Plus replaces its table when columns/mode change.
   onUpdated(refresh)
-  onBeforeUnmount(() => observer?.disconnect())
+  onBeforeUnmount(() => {
+    observer?.disconnect()
+    cancelAnimationFrame(resizeFrame)
+  })
 
   return { tableSurface, contentHeights }
 }

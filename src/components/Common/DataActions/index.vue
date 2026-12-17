@@ -16,7 +16,11 @@
         @click="handleClick(action)"
         @command="handleDropdownCallback"
       >
-        <span v-if="action.split" :style="{ cursor: action.disabled ? 'not-allowed' : 'pointer' }">
+        <span
+          v-if="action.split"
+          class="action-label"
+          :style="{ cursor: action.disabled ? 'not-allowed' : 'pointer' }"
+        >
           {{ action.title }}
         </span>
         <el-button
@@ -27,13 +31,20 @@
           class="more-action"
         >
           <Icon v-if="action.icon" :icon="action.icon" class="pre-icon" />
-          <span v-if="action.title">
+          <span v-if="action.title" class="action-label">
             {{ action.title }}<el-icon class="el-icon--right"><arrow-down /></el-icon>
           </span>
         </el-button>
 
         <template #dropdown>
           <el-dropdown-menu style="overflow: auto; max-height: 60vh">
+            <li
+              v-if="action.dropdownTitle"
+              role="presentation"
+              class="dropdown-menu-title more-batch-processing"
+            >
+              {{ action.dropdownTitle }}
+            </li>
             <template v-for="option in action.dropdown" :key="option.name">
               <div v-if="option.group" class="dropdown-menu-title">
                 {{ option.group }}
@@ -51,10 +62,7 @@
                   placement="top"
                 >
                   <div class="dropdown-item__content">
-                    <span
-                      v-if="actionsHasIcon(action.dropdown) && option.iconPlaceholder !== false"
-                      class="pre-icon"
-                    >
+                    <span v-if="actionsHasIcon(action.dropdown)" class="pre-icon">
                       <img
                         v-if="option.iconSrc"
                         :src="option.iconSrc"
@@ -90,14 +98,20 @@
         class="action-item"
         @click="handleClick(action, $event)"
       >
-        <el-tooltip :content="action.tip" :disabled="!action.tip" :show-after="500" placement="top">
+        <component
+          :is="tableTooltip || 'el-tooltip'"
+          :content="action.tip"
+          :disabled="!action.tip"
+          :show-after="500"
+          :placement="tableTooltip ? 'bottom-end' : 'top'"
+        >
           <div class="action-content">
             <Icon v-if="action.icon" :icon="action.icon" class="pre-icon" />
-            <span v-if="action.title">
+            <span v-if="action.title" class="action-label">
               {{ action.title }}
             </span>
           </div>
-        </el-tooltip>
+        </component>
       </el-button>
     </template>
   </div>
@@ -109,6 +123,7 @@ import Icon from '@/components/Widgets/Icon/index.vue'
 
 export default {
   name: 'DataActions',
+  inject: { tableTooltip: { default: null } },
   components: {
     Icon
   },
@@ -287,6 +302,12 @@ export default {
     line-height: 1;
   }
 
+  .action-label {
+    display: inline-flex;
+    align-items: center;
+    line-height: 1;
+  }
+
   .dropdown-item__help {
     display: inline-flex;
     align-items: center;
@@ -328,13 +349,25 @@ export default {
     line-height: 1.3;
   }
 
+  :deep(.action-item.el-button.actionCreate) {
+    padding-right: 16px;
+  }
+
+  html.dark & {
+    :deep(.el-button--primary:not(.is-plain, .is-link, .is-text, .is-dashed)) {
+      &:not(.is-disabled, .is-loading):is(:hover, :focus-visible, :active) {
+        background-color: var(--el-color-primary-light-3) !important;
+      }
+    }
+  }
+
   :deep(.action-item.el-dropdown > .el-button.more-action),
   :deep(.action-item.el-dropdown .el-button-group .el-button.more-action) {
     --el-button-hover-text-color: var(--color-primary) !important;
     --el-button-hover-bg-color: var(--color-primary-light-3, #e8f7f4) !important;
     --el-button-hover-border-color: var(--color-primary-light, #bae8df) !important;
     --el-button-active-text-color: var(--color-primary) !important;
-    --el-button-active-bg-color: var(--color-primary-light-10, #e8f7f4) !important;
+    --el-button-active-bg-color: var(--color-primary-light-3, #e8f7f4) !important;
     --el-button-active-border-color: var(--color-primary-light, #bae8df) !important;
   }
 
@@ -345,7 +378,7 @@ export default {
     --el-button-hover-bg-color: var(--color-primary-light-3, #e8f7f4);
     --el-button-hover-border-color: var(--color-primary-light, #bae8df);
     --el-button-active-text-color: var(--color-primary);
-    --el-button-active-bg-color: var(--color-primary-light-10, #e8f7f4);
+    --el-button-active-bg-color: var(--color-primary-light-3, #e8f7f4);
     --el-button-active-border-color: var(--color-primary-light, #bae8df);
 
     &:hover,
@@ -445,7 +478,7 @@ export default {
   padding: 0 20px;
   font-size: 12px;
   color: var(--color-text-secondary, #909399);
-  border-top: 1px solid #e4e7ed;
+  border-top: 1px solid var(--el-border-color-lighter, #e4e7ed);
 }
 
 :global(.action-dropdown.el-dropdown__popper .dropdown-menu-title:first-child) {
@@ -456,14 +489,8 @@ export default {
 // 「批量处理(选中 N 项)」是分组标题:文字在上、分割线在其下方,与下方操作项分隔。
 :global(.action-dropdown.el-dropdown__popper .more-batch-processing) {
   margin-bottom: 4px;
-  padding-bottom: 4px;
   color: var(--color-text-primary);
   cursor: default;
-  font-size: 12px;
-  border-bottom: 1px solid #e4e7ed;
-}
-
-:global(.action-dropdown.el-dropdown__popper .more-batch-processing:hover) {
-  background-color: transparent;
+  border-bottom: 1px solid var(--el-border-color-lighter, #e4e7ed);
 }
 </style>
