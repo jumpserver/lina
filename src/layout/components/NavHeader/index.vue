@@ -17,15 +17,8 @@
       </li>
     </ul>
     <ul class="navbar-right" :class="{ 'is-pointer': pointerInteraction }">
-      <li
-        v-if="
-          $hasPerm(
-            'users.view_user | users.view_usergroup | assets.view_asset | accounts.view_account | perms.view_assetpermission'
-          )
-        "
-        class="header-item header-icon none-hover"
-      >
-        <Search @search-open="handleSearchOpen" />
+      <li v-if="canSearchAll || canSearchSettings" class="header-item header-icon none-hover">
+        <Search :can-search-settings="canSearchSettings" :can-search-all="canSearchAll" />
       </li>
       <li class="header-item header-icon">
         <el-tooltip :content="$tc('SiteMessageList')" :show-after="500" effect="dark">
@@ -43,7 +36,7 @@
         </el-tooltip>
       </li>
       <li
-        v-if="$hasPerm('settings.view_setting')"
+        v-if="canSearchSettings"
         class="header-item header-icon"
         @pointerenter="markPointerInteraction"
       >
@@ -87,13 +80,16 @@ export default {
     Search
   },
   mixins: [inputModality],
-  data() {
-    return {
-      searchOpen: false
-    }
-  },
   computed: {
     ...mapGetters(['sidebar', 'publicSettings', 'currentOrgRoles', 'currentViewRoute', 'isMobile']),
+    canSearchSettings() {
+      return this.$hasPerm('settings.view_setting')
+    },
+    canSearchAll() {
+      return this.$hasPerm(
+        'users.view_user | users.view_usergroup | assets.view_asset | accounts.view_account | perms.view_assetpermission'
+      )
+    },
     ticketsEnabled() {
       return (
         this.publicSettings['TICKETS_ENABLED'] &&
@@ -115,9 +111,6 @@ export default {
     markPointerInteraction,
     toggleSideBar() {
       this.$store.dispatch('app/toggleSideBar')
-    },
-    handleSearchOpen(val) {
-      // this.searchOpen = val
     }
   }
 }

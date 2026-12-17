@@ -2,6 +2,7 @@ import i18n from '@/i18n/i18n'
 import store from '@/store'
 import { toSentenceCase } from '@/utils/common/string'
 import request from '@/utils/request'
+import { SYSTEM_ORG_ID } from '@/utils/jms/org'
 import { hasPermission } from '@/utils/jms/permission'
 import { collectSearchRoutes } from '@/layout/components/NavHeader/searchRoutes'
 import { getAuthItems, groupAuthMethods } from '../Auth/const'
@@ -315,12 +316,19 @@ async function tabEntries(page, item, data, methods) {
 }
 
 export async function loadSettingsIndex() {
-  const data = await request.get('/api/v1/settings/setting/search/', { disableFlashErrorMsg: true })
+  // Search from any workspace without changing the organization of other requests.
+  const view = store.getters.viewRoutes.find((route) => route.meta?.view === 'settings')
+  if (!view || !hasPermission(view.meta.permissions)) return []
+  const data = await request.get('/api/v1/settings/setting/search/', {
+    headers: { 'X-JMS-ORG': SYSTEM_ORG_ID },
+    disableFlashErrorMsg: true
+  })
   if (!data?.categories || !Array.isArray(data.templates)) {
     throw new Error('Invalid settings metadata')
   }
-  const { currentViewRoute: view, publicSettings, hasValidLicense } = store.getters
-  if (view?.meta?.view !== 'settings' || !hasPermission(view.meta.permissions)) return []
+  // The organization or permissions may have changed while the request was in flight.
+  if (!store.getters.viewRoutes.includes(view) || !hasPermission(view.meta.permissions)) return []
+  const { publicSettings, hasValidLicense } = store.getters
   const allowed = (route) =>
     !route.hidden &&
     !route.meta?.externalAction &&

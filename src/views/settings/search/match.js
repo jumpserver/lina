@@ -99,6 +99,9 @@ function matchEntry(entry, phrase, terms) {
     entry.type === 'tab' ||
     entry.type === 'section' ||
     (entry.type === 'card' && service?.enabled !== false)
+  const exactVariable =
+    normalize(entry.variable || '') === phrase ||
+    !!entry.variableAliases?.some((name) => normalize(name) === phrase)
   return {
     entry,
     title: usePath ? [...path, entry.title].join(' › ') : entry.title,
@@ -107,7 +110,8 @@ function matchEntry(entry, phrase, terms) {
     rank,
     titleHits,
     methodKey: methodTarget ? entry.route + ':' + service.authKey : '',
-    exact: rank === 0 || normalize(entry.variable || '') === phrase,
+    exact: rank === 0 || exactVariable,
+    exactVariable,
     directMethod: !!methodTarget && rank < 4,
     directField: !methodTarget && entry.type === 'field' && rank < 4,
     menuHit: normalize(entry.menu?.title || '').includes(phrase)
@@ -150,6 +154,7 @@ export function matchSettings(entries, query) {
     )
     .sort(
       (a, b) =>
+        b.exactVariable - a.exactVariable ||
         b.exact - a.exact ||
         b.directMethod - a.directMethod ||
         b.directField - a.directField ||

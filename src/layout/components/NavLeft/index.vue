@@ -25,7 +25,6 @@
         </span>
       </div>
     </div>
-    <slot name="before-menu" :collapsed="isCollapse" />
     <el-scrollbar class="menu-wrap">
       <el-menu
         active-text-color="var(--menu-text-active)"
