@@ -1,13 +1,27 @@
 <template>
   <span ref="root" class="global-search">
     <!-- 搜索触发按钮 -->
-    <div class="search-trigger" @click="openPanel">
+    <div
+      ref="trigger"
+      class="search-trigger"
+      :class="{ 'focus-restored': focusRestored }"
+      role="button"
+      tabindex="0"
+      aria-haspopup="dialog"
+      :aria-label="triggerLabel"
+      :aria-keyshortcuts="shortcuts"
+      :aria-expanded="isOpen"
+      @blur="focusRestored = false"
+      @click="openPanel()"
+      @keydown.enter.prevent="openPanel()"
+      @keydown.space.prevent="openPanel()"
+    >
       <el-input
-        v-model="search"
-        :placeholder="$t('Search')"
+        :placeholder="triggerLabel"
+        tabindex="-1"
+        aria-hidden="true"
         class="search-input jms-input-spacing"
         readonly
-        @keydown.esc.prevent="closePanel"
       >
         <template #prefix>
           <svg-icon icon-class="search" />
@@ -28,16 +42,61 @@
       :close-on-press-escape="true"
       :append-to-body="true"
       :show-close="false"
-      :aria-label="$t('Search')"
+      :title="settingsScope ? $t('SettingsSearch.Title') : $t('Search')"
       class="search-modal"
       header-class="search-modal-header"
-      modal-class="search-modal-overlay"
+      :modal-class="
+        canSearchSettings ? 'search-modal-overlay settings-search-overlay' : 'search-modal-overlay'
+      "
       body-class="search-modal-body"
       width="640px"
       @focus.self="focusPanelInput"
       @close="closePanel"
+      @closed="afterClose"
     >
-      <div class="search-modal-content">
+      <div v-if="showScope" class="search-scope">
+        <SegmentedControl
+          :model-value="scope"
+          :aria-label="$t('Search')"
+          :options="[
+            { value: 'all', label: $t('All') },
+            { value: 'settings', label: $t('Settings') }
+          ]"
+          @update:model-value="switchScope"
+        />
+      </div>
+      <el-tooltip
+        :content="`${$t('Close')} (Esc)`"
+        placement="top"
+        :fallback-placements="showScope ? ['left'] : ['bottom']"
+        :disabled="!isOpen"
+        :show-after="500"
+        :hide-after="0"
+        :trigger-keys="[]"
+      >
+        <button
+          class="search-dismiss"
+          type="button"
+          :aria-label="$t('Close')"
+          aria-keyshortcuts="Escape"
+          @click="closePanel"
+        >
+          <el-icon aria-hidden="true"><Close /></el-icon>
+        </button>
+      </el-tooltip>
+      <SettingsSearch
+        v-if="settingsScope"
+        ref="settingsPanel"
+        v-model:query="search"
+        :visible="isOpen"
+        :loading="settings.loading"
+        :failed="settings.failed"
+        :matches="settings.matches"
+        :restore-id="settings.restoreId"
+        @choose="settings.choose"
+        @retry="settings.load"
+      />
+      <div v-else class="search-modal-content">
         <!-- 搜索框 -->
         <div class="search-input-wrapper">
           <el-input
@@ -45,8 +104,8 @@
             v-model="search"
             :placeholder="$t('Search')"
             class="search-panel-input jms-input-spacing"
-            @input="debouncedQuery"
-            @keydown.enter.prevent="onEnter"
+            @input="queueSearch"
+            @keydown.enter="onEnter"
           >
             <template #prefix>
               <svg-icon icon-class="search" />
@@ -61,19 +120,16 @@
           >
             {{ $t('Clear') }}
           </button>
-          <button
-            class="search-dismiss"
-            type="button"
-            :aria-label="$t('Close')"
-            @click="closePanel"
-          >
-            Esc
-          </button>
         </div>
 
         <!-- 搜索结果内容 -->
         <div class="search-results">
-          <div v-if="loading" class="section loading">{{ $t('Loading') }}...</div>
+          <div
+            v-if="(loading || settings.loading) && !resultGroups.length && search.trim()"
+            class="section loading"
+          >
+            {{ $t('Loading') }}...
+          </div>
 
           <template v-if="showHistory">
             <div class="section-title">
@@ -96,41 +152,51 @@
             </ul>
           </template>
 
-          <template v-if="routeSuggestions.length">
-            <div class="section-title">{{ $t('Routes') }}</div>
+          <div v-for="group in resultGroups" :key="group.key" class="section">
+            <div class="section-title">
+              <span>{{ group.label }}</span>
+              <el-link
+                v-if="group.kind === 'settings' && settings.matches.length > group.items.length"
+                class="clear-history-btn"
+                @click="switchScope('settings')"
+              >
+                {{ $t('More') }} ({{ settings.matches.length }}) <el-icon><ArrowRight /></el-icon>
+              </el-link>
+            </div>
             <ul class="list">
               <li
-                v-for="route in routeSuggestions"
-                :key="'r-' + route.name + route.path"
+                v-for="item in group.items"
+                :key="item.id"
                 class="item"
-                @click="navigateRoute(route)"
+                role="button"
+                tabindex="0"
+                @keydown.enter.prevent="selectResult(group.kind, item, true)"
+                @keydown.space.prevent="selectResult(group.kind, item, true)"
+                @click="selectResult(group.kind, item, false)"
               >
-                <el-icon class="icon"><LocationInformation /></el-icon>
-                <span class="label">{{ route.title || route.name || route.path }}</span>
-                <span class="sub">{{ route.path }}</span>
+                <el-icon v-if="group.kind === 'route'" class="icon"
+                  ><LocationInformation
+                /></el-icon>
+                <Icon v-else :icon="item.icon" class="icon" />
+                <span v-if="group.kind === 'settings'" class="setting-text">
+                  <span class="label">{{ item.title }}</span>
+                  <span v-if="item.path" class="setting-path">{{ item.path }}</span>
+                </span>
+                <template v-else>
+                  <span class="label">{{ item.title }}</span>
+                  <span class="sub">{{ item.path }}</span>
+                </template>
               </li>
             </ul>
-          </template>
-
-          <template v-if="options.length">
-            <div v-for="group in options" :key="'g-' + group.label" class="section">
-              <div class="section-title">{{ group.label }}</div>
-              <ul class="list">
-                <li
-                  v-for="item in group.options"
-                  :key="item.value"
-                  class="item"
-                  @click="handleSearch(item)"
-                >
-                  <Icon :icon="iconMap[item.model] || 'el-icon-document'" class="icon" />
-                  <span class="label">{{ item.name }}</span>
-                  <span class="sub">{{ item.content }}</span>
-                </li>
-              </ul>
-            </div>
-          </template>
-
-          <div v-if="search && !loading && isEmpty" class="section empty">
+          </div>
+          <div v-if="canSearchSettings && settings.failed && search.trim()" class="section empty">
+            {{ $t('SettingsSearch.Failed') }}
+            <el-link @click="settings.load">{{ $t('Retry') }}</el-link>
+          </div>
+          <div
+            v-else-if="search.trim() && !loading && !settings.loading && !resultGroups.length"
+            class="section empty"
+          >
             {{ $t('NoData') }}
           </div>
 
@@ -139,6 +205,10 @@
               <div class="supported-types">
                 <div class="types-title">{{ $t('SupportedTypes') }}:</div>
                 <div class="types-list">
+                  <span v-if="canSearchSettings" class="type-item">
+                    <svg-icon icon-class="nav-setting" class="type-icon" />
+                    {{ $t('Settings') }}
+                  </span>
                   <span v-for="(icon, type) in iconMap" :key="type" class="type-item">
                     <svg-icon :icon-class="icon" class="type-icon" />
                     {{ $t(type) }}
@@ -154,6 +224,11 @@
 </template>
 
 <script>
+import SettingsSearch from '@/views/settings/search/SettingsSearch.vue'
+import { useSettingsSearch } from '@/views/settings/search/useSettingsSearch'
+import { searchGroups } from './searchGroups'
+import SegmentedControl from '@/components/Common/SegmentedControl'
+import { canUseSearchShortcut, isVisible } from '@/components/Settings/searchShortcut'
 import Icon from '@/components/Widgets/Icon/index.vue'
 import { ObjectLocalStorage } from '@/utils/common/objectLocalStorage'
 import * as _ from 'lodash-es'
@@ -163,15 +238,26 @@ import { collectSearchRoutes, filterSearchRoutes } from './searchRoutes'
 export default {
   name: 'Search',
   components: {
-    Icon
+    Icon,
+    SettingsSearch,
+    SegmentedControl
+  },
+  props: {
+    canSearchSettings: Boolean,
+    canSearchAll: Boolean
+  },
+  setup(props) {
+    return useSettingsSearch(props)
   },
   data() {
     return {
-      search: '',
+      debouncedQuery: _.debounce(() => {
+        if (!this.settingsScope && this.canSearchAll) this.searchQuery(this.search.trim())
+      }, 300),
       searchRequest: 0,
+      focusRestored: false,
       loading: false,
       options: [],
-      isOpen: false,
       history: [],
       iconMap: {
         Account: 'nav-key',
@@ -184,15 +270,40 @@ export default {
     }
   },
   computed: {
-    ...mapGetters(['viewRoutes']),
+    ...mapGetters(['viewRoutes', 'currentViewRoute', 'currentOrg', 'preOrg']),
+    showScope() {
+      return this.canSearchSettings && this.canSearchAll
+    },
+    defaultScope() {
+      return this.canSearchSettings &&
+        (!this.canSearchAll || this.currentViewRoute?.meta?.view === 'settings')
+        ? 'settings'
+        : 'all'
+    },
+    triggerLabel() {
+      return this.defaultScope === 'settings' ? this.$t('SettingsSearch.Title') : this.$t('Search')
+    },
+    shortcuts() {
+      const modifier = this.isMac ? 'Meta' : 'Control'
+      return this.canSearchSettings ? `${modifier}+K ${modifier}+/` : `${modifier}+K`
+    },
     routes() {
-      return collectSearchRoutes(this.viewRoutes)
+      const views = this.canSearchSettings
+        ? this.viewRoutes
+        : this.viewRoutes.filter((route) => route.meta?.view !== 'settings')
+      return collectSearchRoutes(views)
     },
     routeSuggestions() {
       return filterSearchRoutes(this.routes, this.search)
     },
-    isEmpty() {
-      return !this.routeSuggestions.length && this.options.length === 0
+    resultGroups() {
+      return searchGroups(
+        this.options,
+        this.routeSuggestions,
+        this.settings.matches,
+        this.iconMap,
+        this.$t
+      )
     },
     showHistory() {
       return this.history.length > 0 && !this.search
@@ -201,49 +312,83 @@ export default {
       return navigator.platform.toUpperCase().indexOf('MAC') >= 0
     }
   },
+  watch: {
+    canSearchSettings() {
+      this.clearSearch()
+    },
+    canSearchAll(allowed) {
+      this.resetRemoteResults()
+      this.history = allowed ? this.loadHistory() : []
+    }
+  },
   mounted() {
-    this.history = this.loadHistory()
+    if (this.canSearchAll) this.history = this.loadHistory()
     this.bindKeyboardShortcut()
   },
   beforeUnmount() {
+    this.debouncedQuery.cancel()
     this.unbindKeyboardShortcut()
   },
   methods: {
-    openPanel() {
+    openPanel(scope = this.defaultScope) {
       if (this.isOpen) {
         this.focusPanelInput()
         return
       }
+      this.scope = scope
       this.isOpen = true
     },
+    switchScope(scope) {
+      if (scope === this.scope || !this.canSearchAll || !this.canSearchSettings) return
+      this.scope = scope
+      this.resetRemoteResults()
+      if (!this.settingsScope) this.searchQuery(this.search.trim())
+      this.$nextTick(this.focusPanelInput)
+    },
     focusPanelInput() {
-      this.$refs.panelSearchInput?.focus()
+      if (this.settingsScope) this.$refs.settingsPanel?.focus()
+      else this.$refs.panelSearchInput?.focus()
     },
     closePanel() {
       this.isOpen = false
+      this.resetRemoteResults()
     },
-    clearSearch() {
-      // Ignore results that were already in flight when the query was cleared.
-      this.searchRequest++
+    afterClose() {
       this.search = ''
+      // Return keyboard focus without drawing a ring until the next Tab visit.
+      this.focusRestored = true
+      this.$refs.trigger?.focus({ preventScroll: true })
+      this.settings.afterClose()
+    },
+    resetRemoteResults() {
+      this.debouncedQuery.cancel()
+      this.searchRequest++
       this.options = []
       this.loading = false
+    },
+    clearSearch() {
+      this.resetRemoteResults()
+      this.search = ''
       if (this.isOpen) this.focusPanelInput()
     },
-    onEnter() {
-      const firstRemote = this.options[0]?.options?.[0]
-      if (firstRemote) {
-        this.handleSearch(firstRemote)
-        return
-      }
-      const firstRoute = this.routeSuggestions[0]
-      if (firstRoute) {
-        this.navigateRoute(firstRoute)
+    queueSearch() {
+      this.resetRemoteResults()
+      if (this.search.trim()) {
+        this.loading = true
+        this.debouncedQuery()
       }
     },
-    debouncedQuery: _.debounce(function () {
-      this.searchQuery(this.search?.trim())
-    }, 300),
+    onEnter(event) {
+      if (event.isComposing || event.keyCode === 229 || event.repeat) return
+      event.preventDefault()
+      const first = this.resultGroups[0]
+      if (first) this.selectResult(first.kind, first.items[0], true)
+    },
+    selectResult(kind, item, keyboard) {
+      if (kind === 'settings') this.settings.choose(item.source, keyboard)
+      else if (kind === 'route') this.navigateRoute(item.source)
+      else this.handleSearch(item.source)
+    },
     async searchQuery(q) {
       const request = ++this.searchRequest
       if (!q) {
@@ -252,9 +397,15 @@ export default {
         return
       }
       this.loading = true
-      const url = '/api/v1/search/?q=' + q
+      const url = '/api/v1/search/?q=' + encodeURIComponent(q)
       try {
-        const res = await this.$axios.get(url)
+        // Settings temporarily activates the system organization. Search resources
+        // in the organization the user will return to when leaving settings.
+        const orgId = this.currentOrg?.is_system && this.preOrg?.id
+        const res = await this.$axios.get(
+          url,
+          orgId ? { headers: { 'X-JMS-ORG': orgId } } : undefined
+        )
         if (request !== this.searchRequest) return
         const options = _.groupBy(res, 'model_label')
         this.options = Object.keys(options).map((key) => ({
@@ -295,7 +446,7 @@ export default {
     applyHistory(h) {
       this.search = h.q
       this.focusPanelInput()
-      this.debouncedQuery()
+      this.queueSearch()
     },
     clearHistory() {
       this.historyStore.set('list', [])
@@ -308,26 +459,22 @@ export default {
       document.removeEventListener('keydown', this.handleKeyboardShortcut)
     },
     handleKeyboardShortcut(event) {
-      // 检查是否按下了正确的快捷键
-      const isCorrectKey = event.key === 'k' || event.key === 'K'
-      const isCorrectModifier = this.isMac ? event.metaKey : event.ctrlKey
-
-      if (isCorrectKey && isCorrectModifier) {
-        // 阻止默认行为
-        event.preventDefault()
-
-        // 如果当前有输入框聚焦，不触发搜索
-        const activeElement = document.activeElement
-        const isInputFocused =
-          activeElement &&
-          (activeElement.tagName === 'INPUT' ||
-            activeElement.tagName === 'TEXTAREA' ||
-            activeElement.contentEditable === 'true')
-
-        if (!isInputFocused) {
-          this.openPanel()
-        }
+      const modifier = this.isMac
+        ? event.metaKey && !event.ctrlKey
+        : event.ctrlKey && !event.metaKey
+      const settingsKey = this.canSearchSettings && ['/', '／'].includes(event.key)
+      if (
+        !modifier ||
+        event.altKey ||
+        event.shiftKey ||
+        (!settingsKey && event.key.toLowerCase() !== 'k') ||
+        !canUseSearchShortcut(event) ||
+        !isVisible(this.$refs.trigger)
+      ) {
+        return
       }
+      event.preventDefault()
+      this.openPanel(settingsKey ? 'settings' : this.defaultScope)
     }
   }
 }
@@ -351,6 +498,16 @@ export default {
     height: 28px;
     line-height: 1;
     cursor: pointer;
+
+    &.focus-restored:focus {
+      outline: 0;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 2px;
+      border-radius: var(--nav-control-radius);
+    }
 
     .search-input {
       --jms-input-padding-block: 0;
@@ -377,6 +534,7 @@ export default {
         background: transparent;
         border: unset;
         cursor: pointer;
+        text-overflow: ellipsis;
 
         &::placeholder {
           color: #fff;
@@ -503,11 +661,25 @@ export default {
 }
 
 .search-modal {
+  .search-modal-body {
+    position: relative;
+  }
+
+  .search-scope {
+    display: flex;
+    padding: 14px 20px 0;
+    padding-inline-end: 60px;
+
+    & ~ .search-modal-content {
+      --scope-height: 46px;
+    }
+  }
+
   .search-modal-content {
     display: flex;
     flex-direction: column;
     max-height: min(560px, calc(100vh - 160px));
-    max-height: min(560px, calc(100dvh - 160px));
+    max-height: min(560px, calc(100dvh - 160px - var(--scope-height, 0px)));
     background: var(--el-bg-color, #fff);
   }
 
@@ -539,6 +711,7 @@ export default {
 
     .el-input__inner {
       height: 54px;
+      text-overflow: ellipsis;
       font-size: 15px;
       color: var(--color-text-primary);
       border: 0;
@@ -583,21 +756,34 @@ export default {
     }
   }
 
+  // Without the scope selector the close button shares the input row.
+  .search-dismiss:first-child {
+    inset-block-start: 12px;
+
+    & ~ .search-modal-content .search-input-wrapper {
+      padding-inline-end: 60px;
+    }
+  }
+
   .search-dismiss {
-    flex: 0 0 auto;
-    padding: 3px 6px;
-    border: 1px solid var(--el-border-color);
-    border-radius: 4px;
-    background: var(--el-fill-color-light);
+    position: absolute;
+    inset-block-start: 14px;
+    inset-inline-end: 16px;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--list-corner-radius, 4px);
+    background: transparent;
     color: var(--el-text-color-secondary);
-    font: inherit;
-    font-size: 11px;
-    line-height: 1.2;
+    font-size: 18px;
     cursor: pointer;
 
     &:hover {
-      color: var(--color-primary);
-      border-color: var(--color-primary);
+      background: var(--el-fill-color-light);
+      color: var(--el-text-color-regular);
     }
 
     &:focus-visible {
@@ -678,6 +864,18 @@ export default {
         white-space: nowrap;
       }
 
+      .setting-text {
+        display: grid;
+        gap: 3px;
+        min-width: 0;
+      }
+
+      .setting-path {
+        color: var(--el-text-color-secondary);
+        font-size: 12px;
+        overflow-wrap: anywhere;
+      }
+
       .sub {
         flex: 0 1 38%;
         min-width: 0;
@@ -752,7 +950,7 @@ export default {
 
   .search-modal .search-modal-content {
     max-height: calc(100vh - 32px);
-    max-height: calc(100dvh - 32px);
+    max-height: calc(100dvh - 32px - var(--scope-height, 0px));
   }
 
   .search-modal .list .item .sub {
