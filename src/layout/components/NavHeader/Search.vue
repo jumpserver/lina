@@ -105,17 +105,19 @@
             <template #prefix>
               <svg-icon icon-class="search" />
             </template>
+            <template #suffix>
+              <button
+                v-if="search"
+                type="button"
+                class="search-clear"
+                :aria-label="$t('Clear')"
+                @mousedown.prevent
+                @click="clearSearch"
+              >
+                <el-icon aria-hidden="true"><CircleCloseFilled /></el-icon>
+              </button>
+            </template>
           </el-input>
-          <button
-            v-if="search"
-            type="button"
-            class="search-clear"
-            :aria-label="$t('Clear')"
-            @mousedown.prevent
-            @click="clearSearch"
-          >
-            <el-icon aria-hidden="true"><CircleClose /></el-icon>
-          </button>
         </div>
 
         <div v-if="!search.trim()" class="search-start">
@@ -129,29 +131,24 @@
             @choose="applyHistory"
             @clear="clearHistory"
           />
-          <div class="section placeholder">
-            <div class="placeholder-content">
-              <div class="supported-types">
-                <div class="types-title">{{ $t('SupportedTypes') }}</div>
-                <div class="types-list">
-                  <span v-for="(icon, type) in iconMap" :key="type" class="type-item">
-                    <svg-icon :icon-class="icon" class="type-icon" />
-                    {{ $t(type) }}
-                  </span>
-                  <span v-if="canSearchSettings" class="type-item">
-                    <svg-icon icon-class="nav-setting" class="type-icon" />
-                    {{ $t('Settings') }}
-                  </span>
-                </div>
+          <div class="supported-types">
+            <div class="types-title">{{ $t('GlobalSearch.SearchableResources') }}</div>
+            <dl class="types-list">
+              <div v-for="({ label, hint }, type) in supportedTypes" :key="type" class="type-item">
+                <dt>
+                  <svg-icon :icon-class="iconMap[type]" class="type-icon" aria-hidden="true" />
+                  {{ label }}
+                </dt>
+                <dd>{{ hint }}</dd>
               </div>
-            </div>
+            </dl>
           </div>
         </div>
         <div
           v-else
           :id="resultListId"
           ref="resultList"
-          class="search-results"
+          class="search-results global-results"
           role="listbox"
           :aria-label="$t('GlobalSearchScope')"
           @mousemove="selectedId = undefined"
@@ -166,9 +163,13 @@
               <el-link
                 v-if="group.kind === 'settings' && settings.matches.length > group.items.length"
                 class="search-more"
+                underline="never"
                 @click="switchScope('settings')"
               >
-                {{ $t('More') }} ({{ settings.matches.length }}) <el-icon><ArrowRight /></el-icon>
+                <span class="search-more-label"
+                  >{{ $t('More') }} ({{ settings.matches.length }})</span
+                >
+                <el-icon><ArrowRight /></el-icon>
               </el-link>
             </div>
             <ul class="list" role="group" :aria-label="group.label">
@@ -190,6 +191,7 @@
                   >
                     {{ item.path }}
                   </span>
+                  <el-icon class="go" aria-hidden="true"><ArrowRight /></el-icon>
                 </button>
               </li>
             </ul>
@@ -206,6 +208,15 @@
           </div>
         </div>
       </div>
+      <i18n-t
+        v-if="showScope && !search"
+        keypath="GlobalSearch.SwitchScopeHint"
+        tag="footer"
+        class="search-scope-hint"
+        scope="global"
+      >
+        <template #key><kbd>Tab</kbd></template>
+      </i18n-t>
     </el-dialog>
   </span>
 </template>
@@ -255,7 +266,8 @@ export default {
         Asset: 'nav-monitors',
         User: 'nav-user',
         UserGroup: 'nav-user-group',
-        AssetPermission: 'nav-shield'
+        AssetPermission: 'nav-shield',
+        Settings: 'nav-setting'
       },
       historyStore: new ObjectLocalStorage('globalSearchHistory')
     }
@@ -264,6 +276,25 @@ export default {
     ...mapGetters(['viewRoutes', 'currentViewRoute', 'currentOrg', 'preOrg']),
     showScope() {
       return this.canSearchSettings && this.canSearchAll
+    },
+    supportedTypes() {
+      const types = {
+        User: { label: this.$t('UserFilterLabel'), hint: this.$t('GlobalSearch.UserHint') },
+        UserGroup: { label: this.$t('UserGroup'), hint: this.$t('GlobalSearch.UserGroupHint') },
+        Asset: { label: this.$t('AssetFilterLabel'), hint: this.$t('GlobalSearch.AssetHint') },
+        Account: {
+          label: this.$t('AccountFilterLabel'),
+          hint: this.$t('GlobalSearch.AccountHint')
+        },
+        AssetPermission: {
+          label: this.$t('AssetPermission'),
+          hint: this.$t('GlobalSearch.AssetPermissionHint')
+        }
+      }
+      if (this.canSearchSettings) {
+        types.Settings = { label: this.$t('Settings'), hint: this.$t('GlobalSearch.SettingsHint') }
+      }
+      return types
     },
     defaultScope() {
       return this.canSearchSettings &&
@@ -635,7 +666,10 @@ export default {
 .el-overlay-dialog .search-modal.el-dialog {
   --el-dialog-padding-primary: 0;
 
+  display: flex;
+  flex-direction: column;
   max-width: 100%;
+  max-height: 100%;
   margin: 0 auto;
   border: 1px solid var(--panel-border-color, var(--el-border-color));
   border-radius: 8px;
@@ -643,7 +677,7 @@ export default {
     0 18px 48px rgba(31, 41, 51, 0.18),
     0 4px 12px rgba(31, 41, 51, 0.08);
   overflow: hidden;
-  background: var(--el-bg-color, #fff);
+  background: var(--search-bg);
 }
 
 .search-modal-overlay {
@@ -664,79 +698,86 @@ export default {
 }
 
 .search-modal {
-  --search-inset: clamp(16px, 4vw, 24px);
+  --search-bg: var(--el-color-white, #fff);
+  --search-field-inset: clamp(12px, 3vw, 16px);
+  --search-inset: calc(var(--search-field-inset) + 8px);
   --search-hover-bg: var(--el-color-primary-light-9);
 
   html.dark & {
+    --search-bg: var(--el-bg-color);
     --search-hover-bg: var(--el-color-primary-light-7);
   }
 
   .search-modal-body {
     position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
   }
 
   .search-scope {
     display: flex;
-    padding: 12px var(--search-inset) 2px;
+    flex: none;
+    padding: 12px var(--search-field-inset) 2px;
     padding-inline-end: 60px;
 
     .segmented-control {
-      --el-segmented-item-selected-color: var(--el-color-primary);
       --el-segmented-item-hover-color: var(--el-segmented-color);
-
-      font-size: 13px;
 
       .el-segmented__item {
         font-weight: 400;
       }
     }
+  }
 
-    & ~ .search-modal-content {
-      --scope-height: 46px;
+  .search-scope-hint {
+    flex: none;
+    padding: 10px var(--search-inset);
+    border-top: 1px solid var(--panel-border-color, var(--el-border-color));
+    color: var(--el-text-color-secondary);
+    font-size: 12px;
+    line-height: 20px;
+
+    kbd {
+      display: inline-block;
+      padding: 0 4px;
+      border: 1px solid var(--el-border-color);
+      border-radius: 3px;
+      background: var(--el-fill-color-light);
+      color: var(--el-text-color-regular);
+      font: inherit;
+      font-size: 11px;
+      line-height: 14px;
     }
   }
 
   .search-modal-content {
     display: flex;
     flex-direction: column;
-    max-height: min(560px, calc(100vh - 160px));
-    max-height: min(560px, calc(100dvh - 160px - var(--scope-height, 0px)));
-    background: var(--el-bg-color, #fff);
+    min-height: 0;
+    max-height: 560px;
   }
 
   .search-input-wrapper {
     display: flex;
-    align-items: center;
-    gap: 12px;
-    flex: 0 0 auto;
-    min-height: 56px;
-    padding-inline: var(--search-inset) 16px;
-    border-bottom: 1px solid var(--panel-border-color, var(--el-border-color));
+    flex: none;
+    padding: 12px var(--search-field-inset) 4px;
   }
 
   .search-panel-input {
-    --jms-input-padding-block: 0;
-    --jms-input-padding-inline: 0;
+    --el-input-height: 32px;
+    --el-input-border-radius: var(--list-corner-radius, 4px);
+    --el-input-bg-color: var(--search-bg);
+    --jms-input-padding-inline: 8px;
 
-    flex: 1;
-    min-width: 0;
-
-    .el-input__wrapper {
-      min-height: 54px;
-      padding: 0;
-      border: 0;
-      border-radius: 0;
-      box-shadow: none;
-      background: transparent;
+    &:has(.search-clear) {
+      --jms-input-padding-inline-end: 0;
     }
 
     .el-input__inner {
-      height: 54px;
       text-overflow: ellipsis;
       font-size: 14px;
       color: var(--color-text-primary);
-      border: 0;
-      box-shadow: none;
 
       &::placeholder {
         font-size: inherit;
@@ -777,6 +818,7 @@ export default {
 
   .search-clear {
     flex: none;
+    height: var(--el-input-inner-height);
     font-size: 16px;
 
     &:hover,
@@ -793,7 +835,7 @@ export default {
   .search-dismiss {
     position: absolute;
     inset-block-start: 12px;
-    inset-inline-end: 16px;
+    inset-inline-end: var(--search-field-inset);
     font-size: 18px;
 
     &:hover {
@@ -814,9 +856,14 @@ export default {
   .search-results {
     padding: 8px 0 12px;
 
-    &:not(:has([aria-selected='true'])) .item:hover,
+    // Settings tracks pointer selection itself. Keep keyboard selection on a single row.
+    &.global-results:not(:has([aria-selected='true'])) .item:hover,
     .item[aria-selected='true'] {
       background: var(--search-hover-bg);
+
+      .go {
+        visibility: visible;
+      }
     }
   }
 
@@ -837,6 +884,11 @@ export default {
 
       &:hover {
         color: var(--color-primary);
+
+        .search-more-label {
+          text-decoration: underline;
+          text-underline-offset: 2px;
+        }
       }
     }
   }
@@ -853,6 +905,7 @@ export default {
       min-height: 42px;
       margin: 2px 10px;
       padding: 6px 10px;
+      padding-inline-end: calc(var(--search-inset) - 10px);
       border-radius: 5px;
       cursor: pointer;
       transition: background-color 0.15s ease;
@@ -893,8 +946,13 @@ export default {
 
       &:has(.setting-path) {
         display: grid;
-        grid-template-columns: 17px minmax(0, 1fr);
+        grid-template-columns: 17px minmax(0, 1fr) auto;
         row-gap: 3px;
+
+        .go {
+          grid-column: 3;
+          grid-row: 1 / span 2;
+        }
       }
 
       .setting-path {
@@ -917,6 +975,7 @@ export default {
 
       .go {
         flex: 0 0 auto;
+        visibility: hidden;
         color: var(--el-text-color-placeholder);
         font-size: 13px;
       }
@@ -931,14 +990,10 @@ export default {
     text-align: center;
   }
 
-  .section.placeholder {
+  .supported-types {
+    display: grid;
+    gap: 14px;
     padding: 18px var(--search-inset) 20px;
-
-    .supported-types {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
 
     .types-title {
       color: var(--el-text-color-secondary);
@@ -947,18 +1002,30 @@ export default {
     }
 
     .types-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px 24px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px clamp(8px, 3vw, 24px);
+      margin: 0;
     }
 
     .type-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      color: var(--el-text-color-regular);
-      font-size: 13px;
-      line-height: 22px;
+      overflow-wrap: anywhere;
+
+      dt {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--el-text-color-regular);
+        font-size: 13px;
+        line-height: 20px;
+      }
+
+      dd {
+        margin: 2px 0 0 23px;
+        color: var(--el-text-color-secondary);
+        font-size: 12px;
+        line-height: 18px;
+      }
 
       .type-icon {
         flex: none;
@@ -975,8 +1042,7 @@ export default {
   }
 
   .search-modal .search-modal-content {
-    max-height: calc(100vh - 32px);
-    max-height: calc(100dvh - 32px - var(--scope-height, 0px));
+    max-height: none;
   }
 
   .search-modal .list .item .sub {

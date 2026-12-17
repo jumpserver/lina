@@ -2005,7 +2005,6 @@
   "Support": "지원",
   "SupportedProtocol": "지원하는 프로토콜",
   "SupportedProtocolHelpText": "자산 지원 프로토콜을 설정하십시오. 설정 버튼을 클릭하면 SFTP 디렉토리, RDP AD 도메인 등과 같은 프로토콜에 대한 사용자 정의 구성을 수정할 수 있습니다.",
-  "SupportedTypes": "지원되는 유형",
   "Sync": "동기화",
   "SyncAction": "동기화 행동",
   "SyncDelete": "동기화 삭제",
@@ -5479,5 +5478,15 @@
     "SmsProviderRequired": "SMS 서비스 공급자로 {provider} 선택 시에만 설정할 수 있습니다"
   },
   "GlobalSearchScope": "전역",
-  "RecentSearches": "최근 검색"
+  "RecentSearches": "최근 검색",
+  "GlobalSearch": {
+    "AccountHint": "계정 이름 또는 사용자 이름",
+    "AssetHint": "자산 이름 또는 주소",
+    "UserHint": "성명 또는 사용자 이름",
+    "UserGroupHint": "그룹 이름 또는 비고",
+    "AssetPermissionHint": "권한 부여 규칙 이름 또는 비고",
+    "SettingsHint": "설정 이름, 변수명 또는 설명",
+    "SwitchScopeHint": "{key} 키를 눌러 검색 범위를 전환합니다",
+    "SearchableResources": "검색 가능한 리소스"
+  }
 }

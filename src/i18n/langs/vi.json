@@ -231,7 +231,7 @@
   "AssetManagement": "Quản lý tài sản",
   "AssetName": "Tên tài sản",
   "AssetOverview": "Tổng quan về tài sản",
-  "AssetPermission": "Thêm thành công",
+  "AssetPermission": "Phân quyền tài sản",
   "AssetPermissionCreate": "Tạo quy tắc phân quyền tài sản",
   "AssetPermissionDetail": "Chi tiết phân quyền tài sản",
   "AssetPermissionHelpMsg": "Cài đặt tham số thay đổi mật khẩu, hiện tại chỉ có hiệu lực đối với các tài sản loại máy chủ.",
@@ -2005,7 +2005,6 @@
   "Support": "Hỗ trợ",
   "SupportedProtocol": "Giao thức hỗ trợ",
   "SupportedProtocolHelpText": "Cài đặt giao thức hỗ trợ tài sản, nhấp vào nút cài đặt để có thể chỉnh sửa cấu hình tùy chỉnh cho giao thức, như thư mục SFTP, miền RDP AD, v.v.",
-  "SupportedTypes": "Các loại hỗ trợ",
   "Sync": "Đồng bộ",
   "SyncAction": "Hành động đồng bộ",
   "SyncDelete": "Đồng bộ xóa",
@@ -5479,5 +5478,15 @@
     "SmsProviderRequired": "Chỉ có thể cấu hình khi chọn {provider} làm nhà cung cấp SMS"
   },
   "GlobalSearchScope": "Toàn cục",
-  "RecentSearches": "Tìm kiếm gần đây"
+  "RecentSearches": "Tìm kiếm gần đây",
+  "GlobalSearch": {
+    "AccountHint": "Tên tài khoản hoặc tên đăng nhập",
+    "AssetHint": "Tên hoặc địa chỉ tài sản",
+    "UserHint": "Họ tên hoặc tên đăng nhập",
+    "UserGroupHint": "Tên nhóm hoặc ghi chú",
+    "AssetPermissionHint": "Tên quy tắc cấp quyền hoặc ghi chú",
+    "SettingsHint": "Tên cài đặt, tên biến hoặc mô tả",
+    "SwitchScopeHint": "Nhấn {key} để đổi phạm vi tìm kiếm",
+    "SearchableResources": "Tài nguyên có thể tìm kiếm"
+  }
 }

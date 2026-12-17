@@ -16,18 +16,20 @@
         @keydown="onKeydown"
       >
         <template #prefix><svg-icon icon-class="search" /></template>
+        <template #suffix>
+          <button
+            v-if="query"
+            type="button"
+            class="search-clear"
+            :aria-label="t('Clear')"
+            :aria-description="t('SettingsSearch.Clear')"
+            @mousedown.prevent
+            @click="setQuery('')"
+          >
+            <el-icon aria-hidden="true"><CircleCloseFilled /></el-icon>
+          </button>
+        </template>
       </el-input>
-      <button
-        v-if="query"
-        type="button"
-        class="search-clear"
-        :aria-label="t('Clear')"
-        :aria-description="t('SettingsSearch.Clear')"
-        @mousedown.prevent
-        @click="setQuery('')"
-      >
-        <el-icon aria-hidden="true"><CircleClose /></el-icon>
-      </button>
     </div>
     <div v-if="!results.length" class="search-start">
       <RecentSearches
@@ -270,11 +272,8 @@ function onKeydown(event) {
 }
 
 .search-modal .search-modal-content {
-  // Leave room for the shared overlay padding and both dialog borders.
-  max-height: min(600px, calc(100dvh - clamp(24px, 12vh, 96px) - 26px - var(--scope-height, 0px)));
-
-  @media (max-width: 600px) {
-    max-height: calc(100dvh - 34px - var(--scope-height, 0px));
+  @media (min-width: 601px) {
+    max-height: 600px;
   }
 
   .text-action {
@@ -340,19 +339,6 @@ function onKeydown(event) {
       &:first-child {
         scroll-margin-top: 32px;
       }
-
-      .go {
-        visibility: hidden;
-      }
-
-      &[aria-selected='true'] .go {
-        visibility: visible;
-      }
-    }
-
-    // A stationary pointer should not highlight a second row during keyboard navigation.
-    .item[aria-selected='false']:hover {
-      background: transparent;
     }
 
     .result-content {

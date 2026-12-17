@@ -107,8 +107,7 @@ onBeforeUnmount(() => observer?.disconnect())
 
 <style lang="scss" scoped>
 .search-history {
-  margin-inline: var(--search-inset);
-  padding: 8px 0 18px;
+  padding: 8px var(--search-inset) 18px;
   border-bottom: 1px solid var(--panel-border-color, var(--el-border-color));
 
   .section-title {
