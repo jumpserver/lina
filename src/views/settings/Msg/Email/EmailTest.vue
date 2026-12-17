@@ -22,7 +22,7 @@
       @click="sendTest"
     >
       <SendTestIcon v-if="!pending" />
-      <span class="settings-field-action__label">{{ $t('EmailSettings.SendTest') }}</span>
+      <span class="settings-field-action__label">{{ $t('Send') }}</span>
     </el-button>
   </div>
   <p class="help-block email-test__help">
