@@ -99,12 +99,20 @@ export default {
 
 .settings-form-section__intro h4 {
   margin: 0;
-  border-block-end: 1px solid var(--el-border-color-lighter);
   color: var(--color-text-primary);
   font-size: 16px;
   font-weight: 600;
   line-height: 1.6;
   overflow-wrap: anywhere;
+}
+
+.settings-form-section__intro h4::after {
+  display: block;
+  width: min(100%, var(--settings-control-width, 100%));
+  height: 1px;
+  background-color: var(--panel-border-color, var(--el-border-color-lighter));
+  opacity: 0.55;
+  content: '';
 }
 
 .settings-form-section__title {
