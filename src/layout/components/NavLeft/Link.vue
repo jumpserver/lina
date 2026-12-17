@@ -23,9 +23,11 @@ export default {
       return this.settingsLeaveGuard && !isExternal(this.to) ? 'router-link' : 'a'
     },
     attrs() {
-      if (this.tag === 'router-link') return { to: this.to }
       if (isExternal(this.to)) {
         return { href: this.to, target: '_blank', rel: 'noopener' }
+      }
+      if (this.settingsLeaveGuard) {
+        return { to: this.to }
       }
       return { href: `#${this.to}` }
     }
