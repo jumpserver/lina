@@ -217,7 +217,7 @@
   "ApprovalLevel": "審批級別",
   "ApprovalProcess": "審批流程",
   "ApprovalSelected": "批次審批",
-  "Approved": "已同意",
+  "Approved": "已通過",
   "ApproverNumbers": "審批人數量",
   "ApsaraStack": "阿里雲專有雲",
   "Asset": "資產",
@@ -3167,9 +3167,9 @@
   "TicketBatchApprovalTitle": "批次審批（{count} 張工單）",
   "TicketBatchResultTitle": "批次審批結果（{count} 張工單）",
   "TicketBatchProgress": "已處理 {done}/{total} 張",
-  "TicketBatchApproved": "已同意 {count} 張工單",
+  "TicketBatchApproved": "已通過 {count} 張工單",
   "TicketBatchRejected": "已拒絕 {count} 張工單",
-  "TicketBatchApproveSummary": "已同意 {count} 張，需處理 {remaining} 張",
+  "TicketBatchApproveSummary": "已通過 {count} 張，需處理 {remaining} 張",
   "TicketBatchRejectSummary": "已拒絕 {count} 張，需處理 {remaining} 張",
   "TicketBatchUnfinished": "未完成",
   "TicketBatchPartial": "部分完成",
@@ -5493,5 +5493,18 @@
     "SettingsHint": "設定名稱、變數名稱或說明",
     "SwitchScopeHint": "按 {key} 鍵切換搜尋範圍",
     "SearchableResources": "搜尋資源"
+  },
+  "TicketConnection": {
+    "Section": "工單審批卡片",
+    "Status": "連線狀態",
+    "Incomplete": "設定不完整",
+    "Connected": "已連線",
+    "Connecting": "連線中…",
+    "Reconnecting": "重新連線中…",
+    "AuthError": "驗證失敗",
+    "WeComHelp": "使用長連線模式的智慧機器人。只有點擊卡片按鈕時才能更新原卡。",
+    "FeishuHelp": "在應用程式中選擇長連線接收回呼，訂閱 card.action.trigger，並開通取得使用者 ID 權限。",
+    "SlackHelp": "啟用 Socket Mode 和 Interactivity，為應用程式權杖授予 connections:write 權限。",
+    "DingTalkHelp": "啟用 Stream 模式。發布卡片範本時，將按鈕參數 decision 分別綁定到 approve 和 reject，僅在 state 為 pending 時顯示按鈕。"
   }
 }

@@ -5488,5 +5488,18 @@
     "SettingsHint": "Setting name, variable name or description",
     "SwitchScopeHint": "Press {key} to switch search scope",
     "SearchableResources": "Searchable resources"
+  },
+  "TicketConnection": {
+    "Section": "Ticket approval cards",
+    "Status": "Connection status",
+    "Incomplete": "Missing credentials or template",
+    "Connected": "Connected",
+    "Connecting": "Connecting…",
+    "Reconnecting": "Reconnecting…",
+    "AuthError": "Authentication failed",
+    "WeComHelp": "Use a smart bot in persistent connection mode. Only a button click can refresh the original card.",
+    "FeishuHelp": "Select persistent connections for callbacks, subscribe to card.action.trigger and grant access to user IDs.",
+    "SlackHelp": "Enable Socket Mode and Interactivity. Grant connections:write to the app-level token.",
+    "DingTalkHelp": "Enable Stream mode. In the published template, bind decision to approve or reject and show buttons only for pending."
   }
 }

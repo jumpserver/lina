@@ -1,11 +1,26 @@
 import { markRaw } from 'vue'
 import JsonEditor from '@/components/Form/FormFields/JsonEditor.vue'
 import { SettingsNumberInput, SettingsPasswordInput } from '@/components/Settings'
+import TicketConnection from './TicketConnection.vue'
 import UKeyCertificateAlgorithm from './UKeyCertificateAlgorithm.vue'
 import { createFields } from './fields'
 import { federatedForms } from './federation'
 
-function collaboration({ enable, input, secret, mapping, orgs }, provider, ids, keys) {
+function collaboration({ enable, checkbox, input, secret, mapping, orgs, t }, provider, ids, keys) {
+  const approval = provider + '_TICKET_APPROVAL'
+  const hidden = (values) => !values[approval]
+  const connectionFields = {
+    WECOM: { WECOM_BOT_ID: input({ hidden }), WECOM_BOT_SECRET: secret({ hidden }) },
+    SLACK: { SLACK_APP_TOKEN: secret({ hidden }) },
+    DINGTALK: { DINGTALK_CARD_TEMPLATE_ID: input({ hidden }) }
+  }
+  const help = {
+    WECOM: t('TicketConnection.WeComHelp'),
+    FEISHU: t('TicketConnection.FeishuHelp'),
+    LARK: t('TicketConnection.FeishuHelp'),
+    SLACK: t('TicketConnection.SlackHelp'),
+    DINGTALK: t('TicketConnection.DingTalkHelp')
+  }
   const credentials = {
     ...Object.fromEntries(ids.map((name) => [name, input({ required: true })])),
     ...Object.fromEntries(keys.map((name) => [name, secret()]))
@@ -15,6 +30,17 @@ function collaboration({ enable, input, secret, mapping, orgs }, provider, ids, 
     sections: {
       'SettingsForm.BasicSection': { ['AUTH_' + provider]: enable },
       AuthSettings: credentials,
+      'TicketConnection.Section': {
+        [approval]: checkbox({ helpText: help[provider] }),
+        ...connectionFields[provider],
+        TICKET_CONNECTION: {
+          hidden,
+          persist: false,
+          component: TicketConnection,
+          label: t('TicketConnection.Status'),
+          el: {}
+        }
+      },
       'AuthServiceForm.Users': {
         [provider + '_RENAME_ATTRIBUTES']: mapping,
         [provider + '_ORG_IDS']: orgs
@@ -175,6 +201,13 @@ export function createServiceForm(vm) {
         clearFailedMessage: vm.$t('AuthServiceForm.ClearCredentialFailed'),
         clearPassword: (context) => vm.clearSecret(key, context)
       })
+    }
+    if (key === 'TICKET_CONNECTION') {
+      meta.el.getStatus = () => vm.connectionStatus
+      meta.el.refresh = async () => {
+        const saved = await vm.$axios.get(vm.form.url, { disableFlashErrorMsg: true })
+        return saved.TICKET_CONNECTION
+      }
     }
     if (meta.component) markRaw(meta.component)
   }

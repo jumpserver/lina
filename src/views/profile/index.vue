@@ -10,7 +10,7 @@
           type="primary"
         />
         <QuickActions
-          :actions="messageSubscriptionQuickActions"
+          :actions="notificationActions"
           :title="$tc('NotificationConfiguration')"
           fa="fa-info-circle"
           style="margin-top: 15px"
@@ -302,6 +302,29 @@ export default {
     }
   },
   computed: {
+    notificationActions() {
+      return this.messageSubscriptionQuickActions.map((action) => {
+        const channel = action.attrs.name
+        if (
+          !['wecom', 'dingtalk', 'feishu', 'lark', 'slack'].includes(channel) ||
+          this.isBind(channel) ||
+          this.$store.getters.publicSettings.PRIVACY_MODE
+        ) {
+          return action
+        }
+        return {
+          ...action,
+          type: 'button',
+          attrs: { label: this.$t('Bind') },
+          callbacks: {
+            click: () => {
+              this.currentEdit = channel
+              this.verifyDone()
+            }
+          }
+        }
+      })
+    },
     detailCardItems() {
       return [
         {

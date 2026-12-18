@@ -5491,5 +5491,18 @@
     "SettingsHint": "설정 이름, 변수명 또는 설명",
     "SwitchScopeHint": "{key} 키를 눌러 검색 범위를 전환합니다",
     "SearchableResources": "검색 가능한 리소스"
+  },
+  "TicketConnection": {
+    "Section": "티켓 승인 카드",
+    "Status": "연결 상태",
+    "Incomplete": "설정 미완료",
+    "Connected": "연결됨",
+    "Connecting": "연결 중…",
+    "Reconnecting": "다시 연결 중…",
+    "AuthError": "인증 실패",
+    "WeComHelp": "지속 연결 모드의 스마트 봇을 사용하세요. 버튼을 클릭할 때만 원본 카드가 업데이트됩니다.",
+    "FeishuHelp": "콜백에 지속 연결을 선택하고 card.action.trigger를 구독한 후 사용자 ID 조회 권한을 부여하세요.",
+    "SlackHelp": "Socket Mode와 Interactivity를 활성화하고 앱 토큰에 connections:write 권한을 부여하세요.",
+    "DingTalkHelp": "Stream 모드를 켜고 게시된 템플릿의 decision을 approve 또는 reject에 연결하여 pending일 때만 버튼을 표시하세요."
   }
 }

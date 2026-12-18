@@ -46,10 +46,11 @@ export default {
     return { formId: useId() }
   },
   data() {
-    return { form: createServiceForm(this), configuredSecrets: {} }
+    return { form: createServiceForm(this), configuredSecrets: {}, connectionStatus: null }
   },
   methods: {
     load(response) {
+      this.connectionStatus = response.TICKET_CONNECTION || null
       for (const field of this.form.secretFields) {
         const flag = field + '_CONFIGURED'
         if (Object.hasOwn(response, flag)) this.configuredSecrets[field] = response[flag] === true
@@ -69,6 +70,10 @@ export default {
             throw new Error(this.$t('AuthServiceForm.ClearCredentialFailed'))
           }
           this.configuredSecrets[field] = false
+          if (this.form.fieldsMeta.TICKET_CONNECTION) {
+            const saved = await this.$axios.get(this.form.url)
+            this.connectionStatus = saved.TICKET_CONNECTION
+          }
           return { [field]: '' }
         }
       })
