@@ -5496,5 +5496,28 @@
     "SwitchScopeHint": "{key} キーで検索範囲を切り替えます",
     "SearchableResources": "検索対象のリソース"
   },
-  "JumpGateConsole": "JumpGate コンソール"
+  "JumpGateConsole": "JumpGate コンソール",
+  "AssetSummary": {
+    "Reachable": "接続可能",
+    "VerifiedBySession": "セッションで確認 {time}",
+    "CheckedAt": "{time}に確認",
+    "NotChecked": "未確認",
+    "CheckResult": "最終確認",
+    "ConnectivityTip": "最終確認より新しい成功セッションがあれば接続可能とみなします。失敗したセッションは状態を変更しません。"
+  },
+  "DetailHeading": {
+    "LastLogin": "最終ログイン {time}",
+    "NeverLoggedIn": "ログイン履歴なし",
+    "UserCount": "ユーザー {count} 人",
+    "Expired": "期限切れ",
+    "UserGroupCount": "ユーザーグループ {count} 件",
+    "AssetCount": "資産 {count} 件",
+    "NodeCount": "ノード {count} 件",
+    "NotStarted": "未開始",
+    "ValidUntil": "{date} まで有効",
+    "StartsOn": "{date} から有効",
+    "Builtin": "組み込み",
+    "GatewayCount": "ゲートウェイ {count} 件",
+    "Priority": "優先度 {priority}"
+  }
 }

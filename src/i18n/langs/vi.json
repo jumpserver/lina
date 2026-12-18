@@ -5492,5 +5492,28 @@
     "SwitchScopeHint": "Nhấn {key} để đổi phạm vi tìm kiếm",
     "SearchableResources": "Tài nguyên có thể tìm kiếm"
   },
-  "JumpGateConsole": "Bảng điều khiển JumpGate"
+  "JumpGateConsole": "Bảng điều khiển JumpGate",
+  "AssetSummary": {
+    "Reachable": "Có thể kết nối",
+    "VerifiedBySession": "xác minh qua phiên {time}",
+    "CheckedAt": "kiểm tra {time}",
+    "NotChecked": "Chưa kiểm tra",
+    "CheckResult": "Lần kiểm tra gần nhất",
+    "ConnectivityTip": "Phiên thành công gần hơn lần kiểm tra cuối được coi là có thể kết nối. Phiên thất bại không thay đổi trạng thái."
+  },
+  "DetailHeading": {
+    "LastLogin": "Đăng nhập lần cuối {time}",
+    "NeverLoggedIn": "Chưa từng đăng nhập",
+    "UserCount": "{count} người dùng",
+    "Expired": "Đã hết hạn",
+    "UserGroupCount": "{count} nhóm người dùng",
+    "AssetCount": "{count} tài sản",
+    "NodeCount": "{count} nút",
+    "NotStarted": "Chưa hiệu lực",
+    "ValidUntil": "Hiệu lực đến {date}",
+    "StartsOn": "Bắt đầu từ {date}",
+    "Builtin": "Tích hợp sẵn",
+    "GatewayCount": "{count} cổng kết nối",
+    "Priority": "Ưu tiên {priority}"
+  }
 }

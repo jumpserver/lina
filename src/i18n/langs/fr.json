@@ -5583,5 +5583,28 @@
     "SwitchScopeHint": "Appuyez sur {key} pour changer le périmètre de recherche",
     "SearchableResources": "Ressources à rechercher"
   },
-  "JumpGateConsole": "Console JumpGate"
+  "JumpGateConsole": "Console JumpGate",
+  "AssetSummary": {
+    "Reachable": "Accessible",
+    "VerifiedBySession": "vérifié par session {time}",
+    "CheckedAt": "vérifié {time}",
+    "NotChecked": "Non vérifié",
+    "CheckResult": "Dernière vérification",
+    "ConnectivityTip": "Une session réussie plus récente que la dernière vérification compte comme accessible. Les sessions échouées ne modifient pas l'état."
+  },
+  "DetailHeading": {
+    "LastLogin": "Dernière connexion {time}",
+    "NeverLoggedIn": "Jamais connecté",
+    "UserCount": "Utilisateurs : {count}",
+    "Expired": "Expiré",
+    "UserGroupCount": "Groupes : {count}",
+    "AssetCount": "Actifs : {count}",
+    "NodeCount": "Nœuds : {count}",
+    "NotStarted": "Pas encore actif",
+    "ValidUntil": "Valide jusqu'au {date}",
+    "StartsOn": "Commence le {date}",
+    "Builtin": "Intégré",
+    "GatewayCount": "Passerelles : {count}",
+    "Priority": "Priorité {priority}"
+  }
 }

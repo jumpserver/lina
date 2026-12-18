@@ -3,6 +3,7 @@
     v-bind="config"
     v-model:active-menu="activeMenu"
     v-model:object="user"
+    :heading="heading"
     :submenu="submenu"
     show-single-tab
   >
@@ -14,6 +15,7 @@
 </template>
 
 <script>
+import { buildUserHeading } from '@/views/users/User/UserDetail/heading'
 import { computed } from 'vue'
 import { PASSWORD_EXPIRY_IN_CARD } from '@/composables/usePasswordExpiry'
 import { GenericDetailPage } from '@/layout/components'
@@ -57,6 +59,9 @@ export default {
     }
   },
   computed: {
+    heading() {
+      return buildUserHeading(this, this.user)
+    },
     submenu() {
       return [
         {

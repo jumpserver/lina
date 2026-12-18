@@ -5515,5 +5515,28 @@
     "SwitchScopeHint": "Press {key} to switch search scope",
     "SearchableResources": "Searchable resources"
   },
-  "JumpGateConsole": "JumpGate console"
+  "JumpGateConsole": "JumpGate console",
+  "AssetSummary": {
+    "Reachable": "Reachable",
+    "VerifiedBySession": "verified by session {time}",
+    "CheckedAt": "checked {time}",
+    "NotChecked": "Not checked",
+    "CheckResult": "Last check",
+    "ConnectivityTip": "A successful session newer than the last check counts as reachable. Failed sessions do not change the status."
+  },
+  "DetailHeading": {
+    "LastLogin": "Last login {time}",
+    "NeverLoggedIn": "Never logged in",
+    "UserCount": "Users: {count}",
+    "Expired": "Expired",
+    "UserGroupCount": "Groups: {count}",
+    "AssetCount": "Assets: {count}",
+    "NodeCount": "Nodes: {count}",
+    "NotStarted": "Not started",
+    "ValidUntil": "Valid until {date}",
+    "StartsOn": "Starts {date}",
+    "Builtin": "Built-in",
+    "GatewayCount": "Gateways: {count}",
+    "Priority": "Priority {priority}"
+  }
 }

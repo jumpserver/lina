@@ -3,6 +3,7 @@
     v-bind="config"
     v-model:active-menu="config.activeMenu"
     v-model:object="instance"
+    :heading="heading"
   >
     <keep-alive>
       <component :is="config.activeMenu" :object="instance" />
@@ -12,6 +13,7 @@
 
 <script>
 import { GenericDetailPage } from '@/layout/components'
+import { buildAclHeading } from '@/views/acls/heading'
 import Detail from './Detail.vue'
 
 export default {
@@ -33,6 +35,11 @@ export default {
         ],
         hasRightSide: false
       }
+    }
+  },
+  computed: {
+    heading() {
+      return buildAclHeading(this, this.instance)
     }
   }
 }

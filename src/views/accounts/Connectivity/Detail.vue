@@ -2,6 +2,7 @@
   <GenericDetailPage
     :key="connectivity.type"
     v-model:object="task"
+    :heading="heading"
     v-model:active-menu="activeMenu"
     :url="connectivity.url"
     :actions="actions"
@@ -23,6 +24,7 @@
 </template>
 
 <script>
+import { buildAutomationHeading } from '@/views/accounts/heading'
 import { reportRecipientsDetail } from '@/views/accounts/Automation/reportRecipients'
 import { GenericDetailPage } from '@/layout/components'
 import TwoCol from '@/layout/components/Page/TwoColPage.vue'
@@ -60,6 +62,9 @@ export default {
     }
   },
   computed: {
+    heading() {
+      return buildAutomationHeading(this, this.task)
+    },
     detailUrl() {
       return `${this.connectivity.url}${this.task.id}/`
     },

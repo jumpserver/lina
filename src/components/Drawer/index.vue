@@ -5,7 +5,7 @@
     :model-value="visible"
     :append-to-body="true"
     :before-close="handleClose"
-    :class="['drawer', { 'drawer__no-footer': !hasFooter }]"
+    :class="['drawer', { 'drawer__no-footer': !hasFooter, 'drawer--custom-header': headerOwner }]"
     :modal="modal"
     :resizable="resizable"
     :size="drawerSize"
@@ -16,6 +16,12 @@
     @resize-end="handleResizeEnd"
     @update:model-value="handleUpdateModelValue"
   >
+    <template #header="{ titleId, titleClass }">
+      <span v-show="!headerOwner" :id="titleId" :class="titleClass" role="heading" aria-level="2">
+        {{ title }}
+      </span>
+      <div v-show="headerOwner" :id="headerTargetId" class="drawer__header-target" />
+    </template>
     <div class="drawer__content">
       <slot name="default">
         <component
@@ -36,7 +42,12 @@
 import { computed } from 'vue'
 import { getStoredDrawerWidth, useDrawerResize } from '@/composables/useDrawerResize'
 import { resolveAsyncComponentCompat } from '@/utils/vue'
-import { DRAWER_RUNTIME_CONTEXT, TAB_NAVIGATION_CONTEXT, TAB_NAVIGATION_SCOPE } from './context'
+import {
+  DRAWER_HEADER_CONTEXT,
+  DRAWER_RUNTIME_CONTEXT,
+  TAB_NAVIGATION_CONTEXT,
+  TAB_NAVIGATION_SCOPE
+} from './context'
 
 export default {
   provide() {
@@ -46,7 +57,17 @@ export default {
       ),
       [TAB_NAVIGATION_CONTEXT]: computed(
         () => this.tabNavigation || { scope: TAB_NAVIGATION_SCOPE.LOCAL }
-      )
+      ),
+      [DRAWER_HEADER_CONTEXT]: {
+        targetId: this.headerTargetId,
+        title: computed(() => this.title),
+        claim: (owner) => {
+          this.headerOwner = owner
+        },
+        release: (owner) => {
+          if (this.headerOwner === owner) this.headerOwner = null
+        }
+      }
     }
   },
   props: {
@@ -94,6 +115,8 @@ export default {
   data() {
     return {
       drawerSize: this.size,
+      headerTargetId: `drawer-header-${this.$.uid}`,
+      headerOwner: null,
       drawerResize: useDrawerResize(),
       loading: false,
       formLabelWidth: '80px'
@@ -154,6 +177,16 @@ export default {
 
   .el-drawer__close-btn {
     flex-shrink: 0;
+  }
+
+  .drawer__header-target {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  // A page-provided header (icon, name, meta, actions) is taller than the plain title.
+  &.drawer--custom-header .el-drawer__header {
+    padding-block: 10px;
   }
 
   .el-drawer__body {

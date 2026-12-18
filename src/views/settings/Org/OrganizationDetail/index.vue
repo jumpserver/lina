@@ -3,6 +3,7 @@
     v-bind="config"
     v-model:active-menu="config.activeMenu"
     v-model:object="Organization"
+    :heading="heading"
   >
     <keep-alive>
       <component :is="config.activeMenu" :object="Organization" />
@@ -11,6 +12,7 @@
 </template>
 
 <script>
+import { buildOrganizationHeading } from '@/views/settings/heading'
 import { GenericDetailPage, TabPage } from '@/layout/components'
 import OrganizationDetail from './OrganizationDetail'
 
@@ -23,6 +25,11 @@ export default {
     GenericDetailPage,
     OrganizationDetail,
     TabPage
+  },
+  computed: {
+    heading() {
+      return buildOrganizationHeading(this, this.Organization)
+    }
   },
   data() {
     return {

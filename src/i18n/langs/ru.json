@@ -5489,5 +5489,28 @@
     "SwitchScopeHint": "Нажмите {key}, чтобы сменить область поиска",
     "SearchableResources": "Ресурсы для поиска"
   },
-  "JumpGateConsole": "Консоль JumpGate"
+  "JumpGateConsole": "Консоль JumpGate",
+  "AssetSummary": {
+    "Reachable": "Доступен",
+    "VerifiedBySession": "подтверждено сеансом {time}",
+    "CheckedAt": "проверено {time}",
+    "NotChecked": "Не проверено",
+    "CheckResult": "Последняя проверка",
+    "ConnectivityTip": "Успешный сеанс после последней проверки считается подтверждением доступности. Неудачные сеансы не меняют статус."
+  },
+  "DetailHeading": {
+    "LastLogin": "Последний вход {time}",
+    "NeverLoggedIn": "Ни разу не входил",
+    "UserCount": "Пользователей: {count}",
+    "Expired": "Срок истёк",
+    "UserGroupCount": "Группы: {count}",
+    "AssetCount": "Активы: {count}",
+    "NodeCount": "Узлы: {count}",
+    "NotStarted": "Не начато",
+    "ValidUntil": "Действует до {date}",
+    "StartsOn": "Начинается {date}",
+    "Builtin": "Встроенный",
+    "GatewayCount": "Шлюзы: {count}",
+    "Priority": "Приоритет {priority}"
+  }
 }

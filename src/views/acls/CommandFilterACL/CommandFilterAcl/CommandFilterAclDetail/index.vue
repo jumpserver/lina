@@ -3,6 +3,7 @@
     v-bind="config"
     v-model:active-menu="config.activeMenu"
     v-model:object="CommandFilterACL"
+    :heading="heading"
   >
     <keep-alive>
       <component
@@ -16,6 +17,7 @@
 
 <script>
 import { GenericDetailPage, TabPage } from '@/layout/components'
+import { buildAclHeading } from '@/views/acls/heading'
 import UserJsonTab from '@/components/Apps/ManyJsonTabs/UserJsonTab.vue'
 import AssetJsonTab from '@/components/Apps/ManyJsonTabs/AssetJsonTab.vue'
 import Detail from './Detail.vue'
@@ -50,6 +52,11 @@ export default {
         ],
         actions: {}
       }
+    }
+  },
+  computed: {
+    heading() {
+      return buildAclHeading(this, this.CommandFilterACL)
     }
   }
 }

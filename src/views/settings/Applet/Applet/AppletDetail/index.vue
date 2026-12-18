@@ -3,6 +3,7 @@
     v-bind="config"
     v-model:active-menu="config.activeMenu"
     v-model:object="applet"
+    :heading="heading"
   >
     <keep-alive>
       <component :is="config.activeMenu" :object="applet" />
@@ -11,6 +12,7 @@
 </template>
 
 <script>
+import { buildAppletHeading } from '@/views/settings/heading'
 import { GenericDetailPage, TabPage } from '@/layout/components'
 import AppletHosts from './AppletHosts'
 import Detail from './Detail'
@@ -23,10 +25,16 @@ export default {
     Detail,
     AppletHosts
   },
+  computed: {
+    heading() {
+      return buildAppletHeading(this, this.applet)
+    }
+  },
   data() {
     return {
       applet: {},
       config: {
+        getTitle: (row) => row.display_name || row.name,
         url: '/api/v1/terminal/applets',
         activeMenu: 'Detail',
         submenu: [

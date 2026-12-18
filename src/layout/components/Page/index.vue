@@ -84,6 +84,12 @@ export default {
       type: String,
       default: ''
     },
+    // Object names (asset names, hostnames, usernames) are identifiers and
+    // must render verbatim instead of being sentence-cased like menu titles.
+    keepTitleCase: {
+      type: Boolean,
+      default: false
+    },
     helpMessage: {
       type: String,
       default: ''
@@ -126,7 +132,9 @@ export default {
       if (!title) {
         title = i18n.global.t('NoTitle')
       }
-      title = toSentenceCase(title)
+      if (!(this.keepTitleCase && this.title)) {
+        title = toSentenceCase(title)
+      }
       return title
     },
     isDashboard() {

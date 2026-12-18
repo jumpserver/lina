@@ -4,13 +4,15 @@
     class="ticket-detail-page"
     v-model:active-menu="config.activeMenu"
     v-model:object="ticket"
-    :title="ticket.title || $t('TicketDetail')"
+    :heading="heading"
+    :get-title="(row) => row.title || $t('TicketDetail')"
   >
     <component :is="config.activeMenu" :object="ticket" />
   </GenericDetailPage>
 </template>
 
 <script>
+import { buildTicketHeading } from '@/views/tickets/heading'
 import { GenericDetailPage, TabPage } from '@/layout/components'
 import TicketDetail from './TicketDetail'
 import TicketActivity from '../../components/TicketActivity'
@@ -21,6 +23,11 @@ export default {
     TicketDetail,
     TicketActivity,
     TabPage
+  },
+  computed: {
+    heading() {
+      return buildTicketHeading(this, this.ticket)
+    }
   },
   data() {
     return {
