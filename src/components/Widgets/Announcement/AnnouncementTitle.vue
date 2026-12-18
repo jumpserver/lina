@@ -31,4 +31,8 @@ const titleSubject = computed(() => props.subject?.trim())
   line-height: var(--el-font-line-height-primary);
   text-align: center;
 }
+
+html.dark .announcement-title {
+  color: var(--el-text-color-primary);
+}
 </style>

@@ -205,6 +205,21 @@ export default {
   border-radius: 8px;
 }
 
+html.dark .announcement.el-alert {
+  background-color: var(--panel-background-color);
+  border-color: var(--panel-border-color);
+  color: var(--el-text-color-regular);
+
+  :deep(.el-alert__description) {
+    color: inherit;
+  }
+
+  .announcement-close:is(:hover, :focus-visible) {
+    background-color: var(--el-fill-color);
+    color: var(--el-text-color-primary);
+  }
+}
+
 .announcement :deep(.el-alert__content),
 .announcement :deep(.el-alert__description) {
   display: flex;

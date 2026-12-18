@@ -116,7 +116,7 @@ watch(() => props.content, measurePreview, { flush: 'post' })
 onBeforeUnmount(() => observer?.disconnect())
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .announcement-content {
   padding: 25px 30px 20px;
   overflow-wrap: anywhere;
@@ -125,7 +125,7 @@ onBeforeUnmount(() => observer?.disconnect())
 .link-section {
   margin-top: 20px;
   padding-top: 15px;
-  border-top: 1px solid #e4e7ed;
+  border-top: 1px solid var(--el-border-color-light);
   text-align: center;
 }
 
@@ -147,9 +147,50 @@ onBeforeUnmount(() => observer?.disconnect())
 
 .markdown {
   background-color: transparent;
-  color: #2c3e50;
+  color-scheme: inherit;
+  color: var(--el-text-color-regular);
   font-size: 14px;
   line-height: 1.8;
+}
+
+// The shared Markdown renderer sets a light theme and a fixed color on every descendant.
+html.dark .markdown :deep(.source) {
+  &,
+  * {
+    color: inherit;
+  }
+
+  a {
+    color: var(--color-link);
+  }
+
+  blockquote,
+  h6 {
+    color: var(--el-text-color-secondary);
+  }
+
+  h1,
+  h2,
+  blockquote,
+  tr,
+  th,
+  td {
+    border-color: var(--el-border-color);
+  }
+
+  hr {
+    background-color: var(--el-border-color);
+  }
+
+  tr {
+    background-color: transparent;
+  }
+
+  pre,
+  th,
+  tr:nth-child(2n) {
+    background-color: var(--el-fill-color-light);
+  }
 }
 
 @media (max-width: 768px) {
