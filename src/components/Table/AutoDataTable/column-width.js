@@ -166,3 +166,30 @@ export function getRenderedColumnWidths(root, columns) {
   }
   return widths
 }
+
+// A long value may use spare space, but should not push other columns under the
+// pinned actions. Only reclaim the part above each text column's configured minimum.
+export function fitTextColumnWidths(columns, minimums, resized, availableWidth) {
+  const widths = columns.map((column) => Number.parseFloat(column.width) || 0)
+  const overflow = widths.reduce((sum, width) => sum + width, 0) - availableWidth
+  if (overflow <= 0) return widths
+
+  const room = columns.map((col, index) => {
+    const min = Number.parseFloat(minimums[col.prop])
+    if (!min || col.fixed || col.fitWidth === false || resized[col.prop] || !col.shrinkToFit) {
+      return 0
+    }
+    return Math.max(0, widths[index] - min)
+  })
+  const total = room.reduce((sum, width) => sum + width, 0)
+  if (!total) return widths
+
+  // Round cumulative shares to avoid a one-pixel scrollbar on odd container widths.
+  const ratio = Math.min(1, overflow / total)
+  let used = 0
+  return widths.map((width, index) => {
+    const before = Math.round(used * ratio)
+    used += room[index]
+    return width - (Math.round(used * ratio) - before)
+  })
+}

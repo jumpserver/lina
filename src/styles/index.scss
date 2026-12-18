@@ -597,7 +597,7 @@ a.el-link.el-link--info.is-hover-underline:hover:after {
 .el-button--small.is-round {
   font-weight: 400;
   padding: 8px 12px;
-  border-radius: 2px;
+  border-radius: 4px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -613,9 +613,9 @@ a.el-link.el-link--info.is-hover-underline:hover:after {
 
 .el-button.el-button--small,
 .el-button--small.is-round {
-  font-size: 0.7rem;
+  font-size: 12px;
   font-weight: 400;
-  border-radius: 2px;
+  border-radius: 4px;
 }
 
 .el-cascader__dropdown .el-cascader-panel .el-cascader-menu {

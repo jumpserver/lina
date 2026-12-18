@@ -649,6 +649,7 @@ test('a custom page back action works with short history while dashboards remain
     PageContent: {},
     EnterpriseUpgradeMask: {},
     UserConfirmDialog: {},
+    isSubPageRoute: () => true,
     window: { history }
   })
   const vm = { $route: { path: '/tickets/tickets/create' }, goBack: Page.props.goBack.default }

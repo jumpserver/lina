@@ -86,6 +86,7 @@ import FileTree from '@/components/Table/TreeTable/components/FileTree.vue'
 import AutoDataZTree from '@/components/Tree/AutoDataZTree/index.vue'
 import { setUrlParam } from '@/utils/common/index'
 import { omitVueListeners, pickVueListeners } from '@/utils/vue'
+import { scopedLocalStorage } from '@/utils/storage'
 import TabTree from '../TabTree/index.vue'
 
 const DEFAULT_TREE_WIDTH_RATIO = 0.236
@@ -96,6 +97,8 @@ const TREE_FIT_MIN_WIDTH = 180
 const TREE_CONTENT_HORIZONTAL_PADDING = 20
 const TREE_CONTENT_COMFORT_GAP = 16
 const TREE_HEADER_GAP = 8
+// Below this viewport width the tree starts collapsed so the table keeps its key columns.
+const TREE_AUTO_COLLAPSE_WIDTH = 1366
 
 function buildInitialTableConfig(tableConfig, routeQuery = {}) {
   const config = { ...tableConfig }
@@ -142,6 +145,11 @@ export default {
     mountTree: {
       type: Boolean,
       default: true
+    },
+    // Start collapsed on narrow viewports and remember the user's toggle per page.
+    rememberTreeState: {
+      type: Boolean,
+      default: false
     },
     // 默认引用的Tree组件
     component: {
@@ -194,7 +202,7 @@ export default {
       // it from mounted() caused AutoDataSearch and AutoDataTable to initialise
       // once with the base URL and once again with empty asset/node parameters.
       iTableConfig: buildInitialTableConfig(this.tableConfig, this.$route.query),
-      iShowTree: this.showTree,
+      iShowTree: this.getInitialTreeVisible(),
       componentTreeKey: 0,
       leftWidth: null,
       resizing: false,
@@ -366,8 +374,27 @@ export default {
       }
       this.$emit('tree-init-finish', tree)
     },
+    getTreeStateKey() {
+      return `treeTable:showTree:${this.$route?.name || this.$route?.path || ''}`
+    },
+    getInitialTreeVisible() {
+      if (!this.showTree) {
+        return false
+      }
+      if (!this.rememberTreeState) {
+        return true
+      }
+      const stored = scopedLocalStorage.getItem(this.getTreeStateKey())
+      if (stored === '1' || stored === '0') {
+        return stored === '1'
+      }
+      return window.innerWidth >= TREE_AUTO_COLLAPSE_WIDTH
+    },
     toggleTree() {
       this.iShowTree = !this.iShowTree
+      if (this.rememberTreeState) {
+        scopedLocalStorage.setItem(this.getTreeStateKey(), this.iShowTree ? '1' : '0')
+      }
     },
     handleUrlChange(url) {
       if (!url || url === this.iTableConfig.url) {

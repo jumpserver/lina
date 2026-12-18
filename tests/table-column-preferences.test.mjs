@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { parse } from '@vue/compiler-sfc'
 import { computed, reactive } from 'vue'
+import { fitTextColumnWidths } from '../src/components/Table/AutoDataTable/column-width.js'
 
 const read = (path) => readFile(new URL(`../src/${path}`, import.meta.url), 'utf8')
 const storageSource = await read('utils/common/objectLocalStorage.js')
@@ -32,7 +33,7 @@ const script = parse(await read('components/Table/AutoDataTable/index.vue')).des
   .content
 const component = new Function(
   ...Object.keys(globals),
-  script.replace(/^import .*$/gm, '').replace('export default', 'return')
+  script.replace(/^import [\s\S]*? from '[^']+'$/gm, '').replace('export default', 'return')
 )(...Object.values(globals))
 
 function setup(t) {
@@ -122,4 +123,26 @@ test('explicit table names continue using their existing saved preferences', (t)
   vm.save(['username'])
   assert.deepEqual(storage('asset-picker').get(), ['name', 'address'])
   assert.deepEqual(storage('account-picker').get(), ['username'])
+})
+
+test('long text shares the available width without shrinking controls, pinned or resized columns', () => {
+  const columns = [
+    { prop: 'name', width: '301px', shrinkToFit: true },
+    { prop: 'address', width: '283px', shrinkToFit: true },
+    { prop: 'date', width: '190px' },
+    { prop: 'user', width: '176px', shrinkToFit: true },
+    { prop: 'status', width: '100px', fitWidth: false, shrinkToFit: true },
+    { prop: 'actions', width: '110px', fixed: 'right', shrinkToFit: true }
+  ]
+  const min = { name: '160px', address: 200, date: 140, user: 100, status: 80, actions: 90 }
+  const fit = (width) => fitTextColumnWidths(columns, min, { user: 176 }, width)
+  assert.deepEqual(fit(1200), [301, 283, 190, 176, 100, 110])
+  const fitted = fit(991)
+  assert.equal(
+    fitted.reduce((sum, width) => sum + width, 0),
+    991
+  )
+  assert.ok(fitted[0] > 160 && fitted[0] < 301 && fitted[1] > 200 && fitted[1] < 283)
+  assert.deepEqual(fitted.slice(2), [190, 176, 100, 110])
+  assert.deepEqual(fit(800), [160, 200, 190, 176, 100, 110])
 })

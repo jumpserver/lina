@@ -63,6 +63,7 @@ import PageContent from './PageContent'
 import EnterpriseUpgradeMask from './EnterpriseUpgradeMask.vue'
 import UserConfirmDialog from '@/components/Apps/UserConfirmDialog/index.vue'
 import { toSentenceCase } from '@/utils/common/index'
+import { isSubPageRoute } from '@/utils/vue'
 import i18n from '@/i18n/i18n'
 import pageContentLayout from '../pageContentLayout'
 
@@ -142,6 +143,11 @@ export default {
     },
     canGoBack() {
       if (this.goBack) return true
+      // Sidebar menu pages are navigation roots; only their sub-pages
+      // (detail, create, update…) offer a way back.
+      if (isSubPageRoute(this.$route.name) === false) {
+        return false
+      }
       // History length also counts forward entries after returning to the first tab.
       return (
         window.navigation?.canGoBack ??

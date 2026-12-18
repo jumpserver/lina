@@ -483,6 +483,11 @@ export class TableColumnsGenerator {
       col.fitWidth = false
     }
 
+    // Link and plain-text cells already support overflow. Keep custom controls at
+    // their measured width unless their column explicitly opts in.
+    col.shrinkToFit ??=
+      !col.showFullContent &&
+      (col.formatter === DetailFormatter || col.formatter === PlainTextFormatter)
     const isCompactColumn =
       col.prop === 'actions' || col.type === 'selection' || isExpandColumn || isIndexColumn
     col.isCustomRender =

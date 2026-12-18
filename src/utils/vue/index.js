@@ -198,3 +198,35 @@ export function getFirstAccessibleChildPath(rootPath) {
   }
   return ''
 }
+
+function isRouteHidden(route) {
+  return typeof route.hidden === 'function' ? Boolean(route.hidden()) : Boolean(route.hidden)
+}
+
+/**
+ * Whether the named route is a sub-page (detail, create, update…) of the
+ * current view rather than an entry shown in the sidebar menu.
+ *
+ * Returns `null` when the route is not part of the current view tree, so
+ * callers can fall back to their previous behaviour.
+ */
+export function isSubPageRoute(routeName) {
+  const root = store.getters?.currentViewRoute
+  if (!routeName || !root) {
+    return null
+  }
+  const find = (route, ancestorHidden) => {
+    const hidden = ancestorHidden || isRouteHidden(route)
+    if (route.name === routeName) {
+      return hidden
+    }
+    for (const child of route.children || []) {
+      const result = find(child, hidden)
+      if (result !== null) {
+        return result
+      }
+    }
+    return null
+  }
+  return find(root, false)
+}

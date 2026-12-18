@@ -1,13 +1,18 @@
 <template>
   <Page
     v-bind="$attrs"
-    :class="{ 'has-tab-navigation': showTabNavigation }"
+    :class="{ 'has-tab-navigation': showTabNavigation, 'has-inline-heading': inlineHeading }"
     :title="title"
     :content-centered="isContentCentered"
     class="tab-page"
   >
+    <!-- Menu pages put their tabs on the title row to keep the table higher on screen. -->
+    <template v-if="inlineHeading" #title>
+      <span class="page-title-wrap tab-page-inline-title">{{ inlineTitle }}</span>
+      <div :id="inlineTabsTargetId" class="tab-page-inline-tabs" />
+    </template>
     <!-- Detail actions sit beside the heading only when there is no tab bar. -->
-    <template v-if="$slots.heading" #title>
+    <template v-else-if="$slots.heading" #title>
       <slot name="heading" />
     </template>
     <template v-if="!showTabNavigation && $slots.headingActions" #headingRightSide>
@@ -18,43 +23,54 @@
       <div v-if="$slots.summary" class="tab-page-summary">
         <slot name="summary" />
       </div>
-      <div v-if="showTabNavigation || $slots.headingRightSide" class="tab-page-submenu">
-        <el-tabs
+      <div
+        v-if="showTabNavigation || $slots.headingRightSide"
+        v-show="!inlineHeading"
+        class="tab-page-submenu"
+      >
+        <Teleport
           v-if="showTabNavigation"
-          ref="tabs"
-          v-model="iActiveMenu"
-          class="page-submenu"
-          :before-leave="beforeTabLeave"
-          @tab-click="handleTabClick"
+          :to="`#${inlineTabsTargetId}`"
+          :disabled="!inlineHeading"
+          defer
         >
-          <template v-for="item in tabIndices" :key="item.name">
-            <el-tab-pane :disabled="item.disabled" :name="item.name">
-              <template #label>
-                <div class="tab-page-submenu-item-wrapper">
-                  <Icon v-if="item.icon" :icon="item.icon" class="pre-icon" />
-                  {{ toSentenceCase(item.title) }}
-                  <slot :tab="item.name" name="badge" />
-                  <el-tooltip
-                    v-if="item.helpTip"
-                    :show-after="500"
-                    effect="dark"
-                    placement="bottom"
-                    popper-class="help-tips"
-                  >
-                    <template #content>
-                      <div v-sanitize="item.helpTip" class="page-help-content" />
-                    </template>
-                    <span>
-                      <el-button class="help-msg-btn">
-                        <el-icon><InfoFilled /></el-icon>
-                      </el-button>
-                    </span>
-                  </el-tooltip>
-                </div>
-              </template>
-            </el-tab-pane>
-          </template>
-        </el-tabs>
+          <el-tabs
+            v-if="showTabNavigation"
+            ref="tabs"
+            v-model="iActiveMenu"
+            class="page-submenu"
+            :before-leave="beforeTabLeave"
+            @tab-click="handleTabClick"
+          >
+            <template v-for="item in tabIndices" :key="item.name">
+              <el-tab-pane :disabled="item.disabled" :name="item.name">
+                <template #label>
+                  <div class="tab-page-submenu-item-wrapper">
+                    <Icon v-if="item.icon" :icon="item.icon" class="pre-icon" />
+                    {{ toSentenceCase(item.title) }}
+                    <slot :tab="item.name" name="badge" />
+                    <el-tooltip
+                      v-if="item.helpTip"
+                      :show-after="500"
+                      effect="dark"
+                      placement="bottom"
+                      popper-class="help-tips"
+                    >
+                      <template #content>
+                        <div v-sanitize="item.helpTip" class="page-help-content" />
+                      </template>
+                      <span>
+                        <el-button class="help-msg-btn">
+                          <el-icon><InfoFilled /></el-icon>
+                        </el-button>
+                      </span>
+                    </el-tooltip>
+                  </div>
+                </template>
+              </el-tab-pane>
+            </template>
+          </el-tabs>
+        </Teleport>
 
         <div v-if="$slots.headingRightSide || $slots.headingActions" class="tab-page-submenu-right">
           <slot name="headingRightSide">
@@ -91,7 +107,7 @@
 import Icon from '@/components/Widgets/Icon'
 import { TAB_NAVIGATION_CONTEXT, TAB_NAVIGATION_SCOPE } from '@/components/Drawer/context'
 import { toSentenceCase } from '@/utils/common/index'
-import { resolveAsyncComponentCompat } from '@/utils/vue'
+import { isSubPageRoute, resolveAsyncComponentCompat } from '@/utils/vue'
 import { scopedLocalStorage as localStorage } from '@/utils/storage'
 import Page from '../Page/'
 import pageContentLayout from '../pageContentLayout'
@@ -105,6 +121,8 @@ export default {
   },
   inject: {
     settingsLeaveGuard: { default: null },
+    // Only the outermost TabPage owns the page heading.
+    tabPageHeadingOwned: { default: false },
     tabNavigationContext: {
       from: TAB_NAVIGATION_CONTEXT,
       default: () => ({ scope: TAB_NAVIGATION_SCOPE.ROUTE })
@@ -112,6 +130,7 @@ export default {
   },
   provide() {
     return {
+      tabPageHeadingOwned: true,
       willChangePageTab: (query) => this.getPropActiveTab(query) !== this.activeTab,
       // Only the outer TabPage owns drawerTab; tabs nested inside its content
       // keep their own local state.
@@ -178,6 +197,9 @@ export default {
       defaultTab: this.activeMenu,
       navigationActive: true,
       ownerPath: this.$route.path,
+      // Cached pages keep reacting while a sub-page is open; layout must follow the owning route.
+      ownerRouteName: this.$route.name,
+      ownerRouteTitle: this.$route.meta?.title || '',
       tabVisibilityObserver: null,
       tabVisibilityFrame: null
     }
@@ -217,6 +239,24 @@ export default {
         this.$emit('update:activeMenu', item)
         this.syncTabToRoute(item, { push: true })
       }
+    },
+    inlineHeading() {
+      return (
+        this.showTabNavigation &&
+        !this.$slots.heading &&
+        !this.$slots.headingRightSide &&
+        !this.tabPageHeadingOwned &&
+        !this.$attrs.hideHeading &&
+        !this.$attrs['hide-heading'] &&
+        this.effectiveNavigationScope === TAB_NAVIGATION_SCOPE.ROUTE &&
+        isSubPageRoute(this.ownerRouteName) === false
+      )
+    },
+    inlineTitle() {
+      return toSentenceCase(this.title || this.ownerRouteTitle)
+    },
+    inlineTabsTargetId() {
+      return `tab-page-inline-tabs-${this.$.uid}`
     },
     showTabNavigation() {
       return this.tabIndices.length > 1 || (this.showSingleTab && this.tabIndices.length === 1)
@@ -630,6 +670,64 @@ export default {
 .tab-page {
   --tab-page-header-height: 40px;
 
+  // Match the plain page heading (50px + bottom border); `.has-tab-navigation` alone would shrink it.
+  &.has-tab-navigation.has-inline-heading > :deep(.page-head .page-heading) {
+    height: 50px;
+    align-items: stretch;
+    border-bottom: 1px solid var(--panel-border-color, var(--el-border-color));
+
+    .el-row,
+    .page-heading-left {
+      height: 100%;
+    }
+
+    .page-heading-left {
+      flex: 1 1 auto;
+      max-width: 100%;
+      align-items: stretch;
+      gap: 0;
+    }
+
+    .page-heading-right {
+      display: none;
+    }
+  }
+
+  // The title says where you are and always shows in full; the tabs scroll when space runs out.
+  :deep(.tab-page-inline-title) {
+    display: flex;
+    align-items: center;
+    flex: none;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  :deep(.tab-page-inline-tabs) {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: flex-end;
+
+    // A fixed divider makes the varying start of the tabs read as intentional.
+    &::before {
+      content: '';
+      flex: none;
+      align-self: center;
+      width: 1px;
+      height: 18px;
+      margin: 0 20px;
+      background-color: var(--el-border-color);
+    }
+  }
+
+  :deep(.tab-page-inline-tabs .page-submenu) {
+    // Fill the heading so tab labels share the title's baseline and the active bar meets the border.
+    --tab-page-header-height: 49px;
+    --tab-page-inline-padding: 0px;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
   &.has-tab-navigation > :deep(.page-head .page-heading) {
     height: 44px;
     border-bottom: 0;
@@ -640,6 +738,11 @@ export default {
     min-width: 0;
     padding: 2px var(--page-inline-padding, 20px) 10px;
     background-color: var(--page-background-color, #fff);
+  }
+
+  // An inline heading reads as a plain page heading, so use the plain page content inset too.
+  &.has-inline-heading .tab-page-wrapper.has-tab-navigation > .tab-page-content {
+    --page-scroll-padding-top: var(--page-content-top-padding, 12px);
   }
 
   .tab-page-wrapper {

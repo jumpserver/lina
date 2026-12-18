@@ -34,7 +34,12 @@ import Sortable from 'sortablejs'
 import ColumnSettingPopover from './components/ColumnSettingPopover.vue'
 import { orderActionColumn, TableColumnsGenerator } from './utils'
 import { reorderColumnsByHeader } from './column-order'
-import { captureColumnScroll, getRenderedColumnWidths, isColumnResizeEdge } from './column-width'
+import {
+  captureColumnScroll,
+  fitTextColumnWidths,
+  getRenderedColumnWidths,
+  isColumnResizeEdge
+} from './column-width'
 import * as _ from 'lodash-es'
 import { markRaw, toRaw } from 'vue'
 
@@ -349,7 +354,12 @@ export default {
         }
         return col
       })
-      const pixelWidths = naturalColumns.map((col) => Number.parseFloat(col.width) || 0)
+      const pixelWidths = fitTextColumnWidths(
+        naturalColumns,
+        this.naturalColumnWidths,
+        this.resizedColumnWidths,
+        availableWidth
+      )
       const naturalTotalWidth = pixelWidths.reduce((total, width) => total + width, 0)
       if (!naturalTotalWidth) {
         return

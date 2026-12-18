@@ -8,6 +8,7 @@
     :tree-tab-config="visibleTreeTabConfig"
     :tree-initial-max-width="treeInitialMaxWidth"
     :tree-width="treeWidth"
+    remember-tree-state
     class="asset-tree-table"
   >
     <template v-if="$slots.table" #table>

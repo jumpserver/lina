@@ -19,8 +19,9 @@
             <el-button
               :disabled="iDisabled"
               :loading="submitLoading"
-              :type="type"
+              plain
               size="small"
+              type="primary"
               @click="addObjects"
             >
               {{ $t('Add') }}
@@ -46,7 +47,6 @@
                 :title="$t('Remove')"
                 class="relation-remove-button"
                 size="small"
-                type="danger"
                 @click="removeObject(obj)"
               >
                 <svg-icon icon-class="action-remove" />
@@ -56,13 +56,7 @@
         </template>
         <tr v-if="params.hasMore && showHasMore" class="item">
           <td colspan="2">
-            <el-button
-              :disabled="iDisabled"
-              :type="type"
-              size="small"
-              style="width: 100%"
-              @click="loadMore"
-            >
+            <el-button :disabled="iDisabled" size="small" style="width: 100%" @click="loadMore">
               <i class="fa fa-arrow-down" />
               {{ $t('More') }}
             </el-button>
@@ -433,8 +427,19 @@ tr.item td {
   padding: 0;
 }
 
-.the-box :deep(.el-button--primary),
-.the-box :deep(.el-button--danger) {
+.the-box :deep(.el-button--primary:not(.is-plain)) {
   color: #fff;
+}
+
+// Removing is a secondary action: stay neutral until the pointer reaches it.
+.the-box :deep(.el-button.relation-remove-button:not(.is-disabled)) {
+  color: var(--color-icon-primary);
+
+  &:hover,
+  &:focus-visible {
+    color: var(--el-color-danger);
+    border-color: var(--el-color-danger-light-5);
+    background-color: var(--el-color-danger-light-9);
+  }
 }
 </style>

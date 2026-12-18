@@ -147,8 +147,30 @@
       </slot>
     </div>
 
-    <div v-if="activeSearchConditions.length" class="condition-bar">
-      <div v-if="activeSearchConditions.length" class="condition-bar__active">
+    <div v-if="activeSearchConditions.length || activeQuickFilters.length" class="condition-bar">
+      <div
+        v-if="activeSearchConditions.length || activeQuickFilters.length"
+        class="condition-bar__active"
+      >
+        <el-tag
+          v-for="option in activeQuickFilters"
+          :key="`quick-${option.category}-${option.label}`"
+          class="condition-chip condition-chip--quick"
+          closable
+          disable-transitions
+          effect="plain"
+          @close="$emit('remove-quick-filter', option)"
+        >
+          <span class="condition-chip__text">
+            <span
+              v-if="option.category && option.category !== 'summary'"
+              class="condition-chip__key"
+            >
+              {{ option.category }}:
+            </span>
+            <span class="condition-chip__value">{{ option.label }}</span>
+          </span>
+        </el-tag>
         <el-tag
           v-for="condition in activeSearchConditions"
           :key="condition.id"
@@ -241,10 +263,16 @@
             </span>
           </span>
         </el-tag>
-        <button class="condition-bar__action" type="button" @click="clearAllSearchConditions">
+        <button
+          v-if="activeSearchConditions.length"
+          class="condition-bar__action"
+          type="button"
+          @click="clearAllSearchConditions"
+        >
           {{ $t('SearchConditionsClear') }}
         </button>
         <el-popover
+          v-if="activeSearchConditions.length"
           v-model:visible="presetSaveVisible"
           :width="320"
           placement="bottom-start"
@@ -308,8 +336,13 @@ export default {
     AutoDataSearch,
     DatetimeRangePicker
   },
-  emits: ['update:quick-filter-expand', 'done'],
+  emits: ['update:quick-filter-expand', 'done', 'remove-quick-filter'],
   props: {
+    // Quick filters applied while their panel is collapsed.
+    activeQuickFilters: {
+      type: Array,
+      default: () => []
+    },
     handleTableSettingClick: {
       type: Function,
       default: null

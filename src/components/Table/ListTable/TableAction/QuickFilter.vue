@@ -96,6 +96,7 @@ export default {
       reCount: false
     }
   },
+  emits: ['update:expand', 'filter', 'active-change'],
   computed: {
     isExpand: {
       set(val) {
@@ -107,6 +108,17 @@ export default {
     }
   },
   watch: {
+    // Let the toolbar show active filters while this panel is collapsed.
+    activeFilters: {
+      deep: true,
+      immediate: true,
+      handler(filters) {
+        this.$emit(
+          'active-change',
+          filters.filter((option) => option.active)
+        )
+      }
+    },
     filters: {
       deep: true,
       handler() {
