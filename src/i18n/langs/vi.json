@@ -484,7 +484,7 @@
   "ChatAIAPIKeySavedHint": "Khóa chỉ được lưu trong JumpServer. Để trống để giữ nguyên khóa đã lưu.",
   "ChatAIProxy": "Proxy mạng (tùy chọn)",
   "ChatAIProxyPlaceholder": "Ví dụ: http://127.0.0.1:7890",
-  "ChatAIProxyHint": "Chỉ được backend JumpServer sử dụng khi liên hệ với nhà cung cấp mô hình.",
+  "ChatAIProxyHint": "Nhập URL proxy HTTP hoặc HTTPS gồm tên máy chủ và cổng nếu cần. Không thêm thông tin đăng nhập, đường dẫn, tham số truy vấn hoặc đoạn phân mảnh.",
   "ChatAIModel": "Mô hình",
   "ChatAIModelPlaceholder": "Tìm kiếm hoặc nhập ID mô hình",
   "ChatAIRefreshModels": "Khám phá mô hình",
@@ -5303,7 +5303,13 @@
     "APIHelp": "Kết nối trợ lý tích hợp với nhà cung cấp mô hình tương thích với API của OpenAI.",
     "KeyHelp": "Để trống để giữ nguyên khóa đã lưu.",
     "KeyDetails": "Khi thay đổi URL dịch vụ hoặc máy chủ proxy, hãy nhập lại khóa API để tránh gửi khóa đã lưu đến dịch vụ khác.",
-    "ModelHelp": "Lấy danh sách mô hình từ nhà cung cấp hoặc nhập ID mô hình rồi nhấn Enter."
+    "ModelHelp": "Lấy danh sách mô hình từ nhà cung cấp hoặc nhập ID mô hình rồi nhấn Enter.",
+    "APIType": "API của mô hình",
+    "APITypeHelp": "Chế độ tự động thử Responses trước và chuyển sang Chat Completions nếu nhà cung cấp không hỗ trợ Responses.",
+    "Responses": "API Responses",
+    "ChatCompletions": "API Chat Completions",
+    "IgnoreCertHelp": "Nếu bỏ qua xác minh TLS, hệ thống sẽ không thể xác thực máy chủ và có thể làm lộ khóa API cũng như nội dung cuộc trò chuyện.",
+    "ProxyInvalid": "Nhập URL proxy HTTP hoặc HTTPS hợp lệ."
   },
   "SSHCAForm": {
     "Notice": "Dùng OpenBao để cấp chứng chỉ SSH ngắn hạn cho tài khoản tài sản khi kết nối qua SSH hoặc SFTP.",

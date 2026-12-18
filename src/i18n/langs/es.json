@@ -785,7 +785,7 @@
   "ChatAIAPIKeySavedHint": "La clave solo se almacena en JumpServer. Déjala vacía para conservar la clave guardada.",
   "ChatAIProxy": "Proxy de red (opcional)",
   "ChatAIProxyPlaceholder": "Por ejemplo: http://127.0.0.1:7890",
-  "ChatAIProxyHint": "Solo lo usa el backend de JumpServer al contactar con el proveedor del modelo.",
+  "ChatAIProxyHint": "Indique la URL del proxy HTTP o HTTPS con el host y, si lo desea, el puerto. Omita las credenciales, la ruta, los parámetros de consulta y los fragmentos.",
   "ChatAIModel": "Modelo",
   "ChatAIModelPlaceholder": "Busca o introduce un ID de modelo",
   "ChatAIRefreshModels": "Descubrir modelos",
@@ -5294,7 +5294,13 @@
     "APIHelp": "Conecte el asistente integrado a un proveedor de modelos compatible con la API de OpenAI.",
     "KeyHelp": "Deje este campo en blanco para conservar la clave guardada.",
     "KeyDetails": "Si cambia la URL del servicio o el proxy, vuelva a introducir la clave de API. Así evitará que la clave guardada se envíe a otro servicio.",
-    "ModelHelp": "Obtenga los modelos disponibles del proveedor o escriba el ID de un modelo y pulse Intro."
+    "ModelHelp": "Obtenga los modelos disponibles del proveedor o escriba el ID de un modelo y pulse Intro.",
+    "APIType": "API del modelo",
+    "APITypeHelp": "El modo automático intenta usar Responses primero y cambia a Chat Completions si el proveedor no admite Responses.",
+    "Responses": "API de Responses",
+    "ChatCompletions": "API de Chat Completions",
+    "IgnoreCertHelp": "Omitir la verificación TLS impide autenticar al servidor y puede exponer la clave de API y las conversaciones.",
+    "ProxyInvalid": "Introduzca una URL de proxy HTTP o HTTPS válida."
   },
   "SSHCAForm": {
     "Notice": "Use OpenBao para emitir certificados SSH de corta duración para las cuentas de activos que se conectan por SSH o SFTP.",
