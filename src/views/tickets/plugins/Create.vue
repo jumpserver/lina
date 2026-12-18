@@ -1,10 +1,10 @@
 <template>
   <div v-loading="loading">
     <el-alert v-if="loadError" type="error" :closable="false" show-icon>
-      {{ $t('TicketReapplyLoadFailed') }}
-      <el-button link type="primary" @click="configure">{{ $t('Retry') }}</el-button>
+      {{ $t($route.query.form_id ? 'TicketFormLoadFailed' : 'TicketReapplyLoadFailed') }}
+      <el-button link type="primary" @click="initialize">{{ $t('Retry') }}</el-button>
     </el-alert>
-    <component :is="plugin.form" v-if="plugin.form" ref="form" />
+    <component :is="plugin.form" v-if="!loading && !loadError && plugin.form" ref="form" />
     <el-alert
       v-else-if="selectedPlugin?.custom_form"
       :title="$t('TicketUnsupportedForm')"
@@ -15,7 +15,12 @@
       v-else-if="formReady"
       :key="selectedType"
       ref="form"
-      :title="$t('TicketApplyTitle', { type: typeLabel(selectedPlugin) })"
+      :go-back="goBackFromTicket"
+      :title="
+        editingTemplate
+          ? $t('TicketEditTemplate')
+          : $t('TicketApplyTitle', { type: typeLabel(selectedPlugin) })
+      "
       :initial="initial"
       :fields="fields"
       :fields-meta="fieldsMeta"
@@ -24,10 +29,16 @@
       :create-success-next-route="{ name: 'MyTicketList' }"
       :has-detail-in-msg="false"
       :has-save-continue="false"
-      :can-submit="workflowReady"
+      :default-button="!editingTemplate"
+      :submit-btn-text="$t('TicketSubmitApplication')"
+      :can-submit="workflowReady && !savingKind && !submitted"
+      :more-buttons="ticketFormButtons"
       url="/api/v1/tickets/tickets/open/"
     >
       <template #form-header>
+        <el-alert v-if="invalidWorkflow" type="warning" :closable="false" show-icon>
+          {{ $t('TicketFormInvalidWorkflow') }}
+        </el-alert>
         <el-alert v-if="prefillWarnings" type="warning" :closable="false" show-icon>
           {{ $t('TicketReapplyInvalidResources') }}
         </el-alert>
@@ -35,6 +46,16 @@
           {{ $t('TicketApprovalOnlyHint') }}
         </p>
         <p v-else-if="plugin.summary" class="ticket-form-notice">{{ $t(plugin.summary) }}</p>
+      </template>
+      <template v-if="newTemplateName !== null" #form-actions="{ getValues }">
+        <TicketTemplateBar
+          :initial-name="newTemplateName"
+          :saving="savingKind === 'template'"
+          :uploading="transferUploading"
+          :has-files="hasTicketFiles(getValues())"
+          @cancel="newTemplateName = null"
+          @save="saveNewTemplate($event, getValues)"
+        />
       </template>
     </GenericCreateUpdatePage>
     <el-alert v-if="availabilityFailed" type="error" :closable="false">
@@ -47,6 +68,7 @@
 </template>
 
 <script>
+import TicketTemplateBar from '../components/TicketTemplateBar.vue'
 import { mapGetters, mapState } from 'vuex'
 import { GenericCreateUpdatePage } from '@/layout/components'
 import Select2 from '@/components/Form/FormFields/Select2'
@@ -57,14 +79,14 @@ import { getTicketTypeLabel } from '../const'
 import { buildRequestPayload } from './form'
 import { toSafeLocalDateStr } from '@/composables/useDateTime'
 import resourceAvailability from './resourceAvailability'
+import savedForm from './savedForm'
 import TicketTransferFiles from '../components/TicketTransferFiles.vue'
 import TicketWorkflowSelect from '../components/TicketWorkflowSelect.vue'
 import TicketAttachmentUpload from '../components/TicketAttachmentUpload.vue'
-import { ticketSubmitData } from '../attachments'
 
 export default {
-  mixins: [resourceAvailability],
-  components: { GenericCreateUpdatePage },
+  mixins: [resourceAvailability, savedForm],
+  components: { GenericCreateUpdatePage, TicketTemplateBar },
   data() {
     return {
       loading: true,
@@ -72,13 +94,13 @@ export default {
       loadError: false,
       sourceTicket: null,
       prefillWarnings: false,
+      invalidWorkflow: false,
       plugins: [],
       selectedType: 'apply_asset',
       flowRequest: 0,
       selectedOrgId: '',
       accountStates: {},
       transferDirection: 'upload',
-      transferUploading: false,
       fields: [],
       fieldsMeta: {},
       initial: {}
@@ -101,20 +123,43 @@ export default {
       return this.plugins.find((plugin) => plugin.type === this.selectedType)
     }
   },
-  async mounted() {
-    try {
-      const plugins = await this.$axios.get('/api/v1/tickets/ticket-types/')
-      this.plugins = plugins.filter((plugin) => plugin.self_service)
-      const requested = this.$route.query.type
-      this.selectedType = this.plugins.some((plugin) => plugin.type === requested)
-        ? requested
-        : (this.plugins.find((plugin) => plugin.type === 'apply_asset') || this.plugins[0])?.type
-      await this.configure()
-    } finally {
-      this.loading = false
-    }
+  mounted() {
+    this.initialize()
+  },
+  activated() {
+    if (this.submitted) this.initialize()
   },
   methods: {
+    async initialize() {
+      this.loading = true
+      this.formReady = false
+      this.loadError = false
+      this.submitted = false
+      const route = this.$route
+      try {
+        const plugins = await this.$axios.get('/api/v1/tickets/ticket-types/')
+        if (route !== this.$route) {
+          this.submitted = true
+          return
+        }
+        this.plugins = plugins.filter((plugin) => plugin.self_service)
+        const requested = this.plugins.find((plugin) => plugin.type === route.query.type)
+        if (route.query.form_id && !requested) {
+          this.loadError = true
+          return
+        }
+        this.selectedType = (
+          requested ||
+          this.plugins.find((plugin) => plugin.type === 'apply_asset') ||
+          this.plugins[0]
+        )?.type
+        await this.configure()
+      } catch {
+        this.loadError = true
+      } finally {
+        this.loading = false
+      }
+    },
     typeLabel(plugin) {
       if (!plugin) return ''
       return getTicketTypeLabel({ value: plugin.type, label: plugin.label }, this.$t)
@@ -124,6 +169,7 @@ export default {
       this.loadError = false
       this.sourceTicket = null
       this.prefillWarnings = false
+      this.invalidWorkflow = false
       ++this.flowRequest
       this.accountStates = {}
       this.transferDirection = 'upload'
@@ -134,20 +180,18 @@ export default {
         this.organizations[0]?.id ||
         ''
       let prefill = null
-      if (this.$route?.query.source_ticket) {
-        try {
-          prefill = await this.$axios.get(
-            `/api/v1/tickets/tickets/${encodeURIComponent(this.$route.query.source_ticket)}/actions/reapply/`,
-            { params: { oid: this.$route.query.oid || orgId } }
-          )
+      try {
+        prefill = await this.getTicketPrefill(this.selectedType, orgId)
+        if (prefill) {
           if (prefill.type !== this.selectedType) throw new Error('Ticket type mismatch')
           orgId = prefill.org_id
-          this.sourceTicket = prefill.source_ticket
-          this.prefillWarnings = Boolean(prefill.warnings?.length)
-        } catch {
-          this.loadError = true
-          return
+          this.sourceTicket = prefill.source_ticket || null
+          this.invalidWorkflow = Boolean(prefill.warnings?.includes('workflow'))
+          this.prefillWarnings = Boolean(prefill.warnings?.some((field) => field !== 'workflow'))
         }
+      } catch {
+        this.loadError = true
+        return
       }
       this.selectedOrgId = orgId
       this.initial = { title: '', org_id: orgId, workflow_id: '', comment: '', attachments: [] }
@@ -159,11 +203,14 @@ export default {
           required: true,
           el: {
             multiple: false,
+            disabled: this.lockOrganization,
             options: this.organizations.map((org) => ({ value: org.id, label: org.name }))
           },
           on: {
             change: async ([value], updateForm) => {
               this.selectedOrgId = value
+              this.invalidWorkflow = false
+              this.prefillWarnings = false
               this.transferDirection = 'upload'
               this.transferUploading = false
               if (this.fieldsMeta.param_files) this.fieldsMeta.param_files.el.uploadedFiles = []
@@ -186,13 +233,17 @@ export default {
           on: {
             retry: async (_, updateForm) => {
               const flow = await this.loadFlows(this.selectedOrgId)
-              if (flow !== undefined) updateForm({ workflow_id: flow?.id || '' })
+              if (flow !== undefined) updateForm({ workflow_id: this.selectWorkflow(flow) })
             }
           },
           el: { options: [], disabled: true, loading: false, failed: false }
         },
         comment: { label: this.$t('Comment'), type: 'input', el: { type: 'textarea', rows: 3 } },
-        attachments: { label: this.$t('Attachments'), component: TicketAttachmentUpload }
+        attachments: {
+          label: this.$t('Attachments'),
+          component: TicketAttachmentUpload,
+          hidden: () => this.editingTemplate
+        }
       }
       for (const field of this.selectedPlugin.fields) {
         const name = `param_${field.name}`
@@ -351,7 +402,7 @@ export default {
           }
           if (field.name === 'files') {
             meta.component = TicketTransferFiles
-            meta.helpText = ''
+            meta.helpText = this.editingTemplate ? this.$t('TicketTemplateFilesExcluded') : ''
             meta.el = { orgId: this.selectedOrgId, uploadedFiles: [] }
             meta.on = {
               'files-change': ([files]) => {
@@ -388,21 +439,23 @@ export default {
         [this.$t('ApplyInfo'), this.selectedPlugin.fields.map((field) => `param_${field.name}`)],
         [this.$t('Other'), ['comment', 'attachments']]
       ]
+      this.configureTemplateName()
       const flow = await this.loadFlows(orgId)
       if (flow === undefined) return
-      this.initial.workflow_id = flow?.id || ''
+      this.initial.workflow_id = this.selectWorkflow(flow, prefill)
       if (prefill) {
         Object.assign(this.initial, { title: prefill.title, comment: prefill.comment })
         if (
-          this.fieldsMeta.workflow_id.el.options.some(
-            (option) => option.value === prefill.workflow_id
-          )
+          this.savedForm &&
+          prefill.workflow_id &&
+          !this.initial.workflow_id &&
+          !this.fieldsMeta.workflow_id.el.failed
         ) {
-          this.initial.workflow_id = prefill.workflow_id
+          this.invalidWorkflow = true
         }
         for (const field of this.selectedPlugin.fields) {
           const value = prefill.request_data[field.name]
-          if (value === undefined || field.name === 'files') continue
+          if (value == null || ['files', 'attachments'].includes(field.name)) continue
           const name = `param_${field.name}`
           this.initial[name] = field.type === 'list' && !field.resource ? value.join('\n') : value
           if (prefill.resources?.[field.name]) {
@@ -417,6 +470,12 @@ export default {
             (option) => option.value
           )
           const values = this.initial[`param_${field.name}`]
+          if (
+            this.savedForm &&
+            [values].flat().some((value) => value && !options.includes(value))
+          ) {
+            this.prefillWarnings = true
+          }
           this.initial[`param_${field.name}`] = Array.isArray(values)
             ? values.filter((value) => options.includes(value))
             : options.includes(values)
@@ -539,36 +598,37 @@ export default {
     cleanFormValue(value) {
       if (this.transferUploading) throw new Error(this.$t('TicketTransferWaitUpload'))
       if (this.selectedPlugin.resource_adjustment) this.validateAvailability()
-      const payload = buildRequestPayload(this.selectedPlugin, value)
+      const payload = this.buildTicketPayload(value)
       if (this.sourceTicket) payload.source_ticket_id = this.sourceTicket.id
+      return { ...payload, attachments: value.attachments || [] }
+    },
+    buildTicketPayload(value) {
+      const payload = buildRequestPayload(this.selectedPlugin, value)
       if (this.selectedType === 'file_transfer') {
         const inactive =
           payload.request_data.direction === 'upload' ? ['paths'] : ['files', 'target_directory']
         for (const field of inactive) delete payload.request_data[field]
       }
-      if (!this.resourceAvailability?.description_allowed) {
+      if (this.resourceAvailability?.description_allowed === false) {
         delete payload.request_data.resource_description
       }
-      return { ...payload, attachments: value.attachments || [] }
+      return payload
     },
-    performSubmit(value) {
-      const { attachments, ...payload } = value
-      return this.$axios
-        .post('/api/v1/tickets/tickets/open/', ticketSubmitData(payload, attachments))
-        .catch((error) => {
-          const data = error.response?.data
-          if (
-            data?.request_data &&
-            typeof data.request_data === 'object' &&
-            !Array.isArray(data.request_data)
-          ) {
-            for (const [field, errors] of Object.entries(data.request_data)) {
-              data[`param_${field}`] = errors
-            }
-            delete data.request_data
+    performSubmit({ attachments, ...payload }) {
+      return this.submitTicket(payload, attachments).catch((error) => {
+        const data = error.response?.data
+        if (
+          data?.request_data &&
+          typeof data.request_data === 'object' &&
+          !Array.isArray(data.request_data)
+        ) {
+          for (const [field, errors] of Object.entries(data.request_data)) {
+            data[`param_${field}`] = errors
           }
-          throw error
-        })
+          delete data.request_data
+        }
+        throw error
+      })
     },
     hasUnsavedChanges() {
       return this.$refs.form?.hasUnsavedChanges?.() || false

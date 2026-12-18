@@ -1,7 +1,7 @@
-import { ticketSubmitData } from '../src/views/tickets/attachments.js'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
+import savedForm from '../src/views/tickets/plugins/savedForm.js'
 import { parse } from '@vue/compiler-sfc'
 import * as Vue from 'vue'
 import { compile } from '@vue/compiler-dom'
@@ -19,12 +19,13 @@ const dependencies = {
   Select2: {},
   TicketWorkflowSelect: {},
   TicketAttachmentUpload: {},
-  ticketSubmitData,
+  TicketTemplateBar: {},
   GenericCreateUpdatePage: {},
   AccountFormatter: {},
   ExpireNoticePolicy: {},
   ExpireSoonNoticeMinutes: {},
   resourceAvailability: {},
+  savedForm,
   mapGetters: () => ({}),
   mapState: () => ({}),
   getTicketFlowLabel: (flow) => flow.name,
@@ -61,7 +62,7 @@ function vmFor(prefill, flows = [{ id: 'flow-new', name: 'Current workflow' }]) 
     $axios: {
       async get(url, options) {
         calls.push({ url, options })
-        if (url.includes('/actions/')) {
+        if (url.includes('/actions/') || url.includes('/ticket-forms/')) {
           if (prefill instanceof Error) throw prefill
           return structuredClone(prefill)
         }
@@ -73,8 +74,13 @@ function vmFor(prefill, flows = [{ id: 'flow-new', name: 'Current workflow' }]) 
       }
     }
   }
-  Object.assign(vm, component.data.call(vm))
-  for (const [name, method] of Object.entries(component.methods)) vm[name] = method.bind(vm)
+  Object.assign(vm, savedForm.data(), component.data.call(vm))
+  for (const [name, method] of Object.entries({ ...savedForm.methods, ...component.methods })) {
+    vm[name] = method.bind(vm)
+  }
+  for (const [key, getter] of Object.entries(savedForm.computed)) {
+    Object.defineProperty(vm, key, { get: getter.bind(vm) })
+  }
   return { vm, calls }
 }
 function prefill() {
@@ -458,8 +464,8 @@ test('detail page forwards custom header actions only after a successful load, p
   }
 })
 
-function scopeVm(available, hasSvnc = true) {
-  const { vm } = vmFor(prefill())
+function scopeVm(available, hasSvnc = true, form = prefill()) {
+  const { vm } = vmFor(form)
   for (const name of ['svncOnly', 'showProtocolScope', 'protocolOptions']) {
     Object.defineProperty(vm, name, { get: () => component.computed[name].call(vm) })
   }
@@ -509,4 +515,170 @@ test('reapplying for SSH after the asset switched to SVNC requires a new explici
     vm.cleanFormValue({ ...vm.initial, apply_protocols: ['svnc'] }).apply_protocols,
     ['svnc']
   )
+})
+
+function savedAssetForm(kind, fields = {}) {
+  return {
+    ...prefill(),
+    id: 'saved-asset',
+    kind,
+    name: kind === 'template' ? 'Production' : '',
+    type: 'apply_asset',
+    date_updated: '2026-12-17T18:00:00.123456Z',
+    ...fields
+  }
+}
+
+test('asset forms preserve a saved protocol, but still check availability before submission', async () => {
+  for (const kind of ['template', 'draft']) {
+    const form = savedAssetForm(kind, { source_ticket: null })
+    form.request_data.apply_protocols = ['ssh']
+    const vm = scopeVm(['svnc'], true, form)
+    vm.$route.query = { form_id: form.id, oid: form.org_id }
+    await vm.initialize()
+    assert.deepEqual(vm.initial.apply_protocols, ['ssh'])
+    assert.deepEqual(vm.buildTicketPayload(vm.initial).request_data.apply_protocols, ['ssh'])
+    assert.throws(() => vm.cleanFormValue({ ...vm.initial }), /TicketSelectConnectionMethod/)
+    vm.resourceAvailability = { available_protocols: ['ssh'], has_svnc_asset: false }
+    assert.deepEqual(vm.cleanFormValue({ ...vm.initial }).apply_protocols, ['ssh'])
+  }
+})
+
+test('saving an unfinished asset request neither submits nor requires an available workflow', async () => {
+  const { vm, calls } = vmFor(null, [])
+  vm.$route.query = {}
+  vm.$router = { push: (route) => calls.push({ route }) }
+  vm.$message = { success() {} }
+  await vm.initialize()
+  assert.equal(component.computed.workflowReady.call(vm), false)
+  const values = { ...vm.initial, apply_actions: ['All'], apply_assets: ['asset-a'] }
+  await vm.ticketFormButtons[0].callback(values)
+  const writes = calls.filter((call) => call.payload)
+  assert.equal(writes.length, 1)
+  assert.equal(writes[0].url, '/api/v1/tickets/ticket-forms/')
+  const payload = writes[0].payload
+  assert.equal(payload.title, '')
+  assert.equal(payload.workflow_id, null)
+  assert.equal(payload.kind, 'draft')
+  assert.equal('apply_protocols' in payload.request_data, false)
+  assert.deepEqual(payload.request_data.apply_actions, ['all'])
+  assert.deepEqual(payload.request_data.apply_users, ['user'])
+  assert.equal(values.apply_users, 'user')
+  assert.deepEqual(calls.at(-1).route, { name: 'MyTicketList' })
+})
+
+test('invalid saved resources cannot silently fall back to the applicant, all actions or the sole workflow', async () => {
+  const form = savedAssetForm('draft', {
+    request_data: { apply_users: [], apply_assets: [] },
+    workflow_id: null,
+    warnings: { workflow: true, beneficiary: true, dates: true },
+    users: [],
+    assets: []
+  })
+  const { vm } = vmFor(form)
+  vm.$route.query = { form_id: form.id, oid: form.org_id }
+  await vm.initialize()
+  assert.equal(vm.fieldsMeta.org_id.el.disabled, true)
+  assert.equal(vm.initial.apply_users, '')
+  assert.equal(vm.initial.workflow_id, '')
+  assert.deepEqual(vm.initial.apply_actions, [])
+  assert.equal(vm.fieldsMeta.workflow_id.el.disabled, false)
+  assert.deepEqual(component.computed.warningMessages.call(vm), [
+    'TicketFormInvalidWorkflow',
+    'TicketReapplyBeneficiary',
+    'TicketFormInvalidDates'
+  ])
+  const validateDate = vm.fieldsMeta.apply_date_expired.rules.find(
+    (rule) => rule.validator
+  ).validator
+  validateDate(null, '2000-01-01T00:00:00Z', (error) =>
+    assert.equal(error.message, 'TicketFormExpired')
+  )
+  validateDate(null, new Date(Date.now() + 86400000), (error) => assert.equal(error, undefined))
+})
+
+test('draft submission retains the source, checks its version and can be retried after an error', async () => {
+  const form = savedAssetForm('draft')
+  const { vm, calls } = vmFor(form, [{ id: form.workflow_id, name: 'Original' }])
+  vm.$route.query = { form_id: form.id, oid: form.org_id }
+  await vm.initialize()
+  const values = { ...vm.initial, apply_users: ['beneficiary'] }
+  const post = vm.$axios.post
+  vm.$axios.post = async () => {
+    throw new Error('conflict')
+  }
+  await assert.rejects(vm.performSubmit(values), /conflict/)
+  assert.equal(vm.submitted, false)
+  vm.$axios.post = post
+  await vm.performSubmit(values)
+  const { payload, url } = calls.at(-1)
+  assert.equal(url, '/api/v1/tickets/tickets/open/')
+  assert.equal(payload.draft_id, form.id)
+  assert.equal(payload.draft_updated_at, form.date_updated)
+  assert.equal(payload.source_ticket_id, form.source_ticket.id)
+  assert.equal(payload.workflow_id, form.workflow_id)
+  assert.deepEqual(payload.request_data.apply_assets, ['asset-a'])
+  await assert.rejects(vm.performSubmit(values))
+  assert.equal(calls.filter((call) => call.payload).length, 1)
+})
+
+test('an asset draft with a new attachment submits its version and file together', async () => {
+  const form = savedAssetForm('draft')
+  const { vm, calls } = vmFor(form)
+  vm.$route.query = { form_id: form.id, oid: form.org_id }
+  await vm.initialize()
+  assert.deepEqual(vm.initial.attachments, [])
+  const values = { ...vm.initial, attachments: [new File(['proof'], 'proof.pdf')] }
+  assert.equal(vm.hasTicketFiles(values), true)
+  assert.equal('attachments' in vm.buildTicketPayload(values), false)
+  await vm.performSubmit(values)
+  const { payload } = calls.at(-1)
+  assert.equal(payload.get('draft_id'), form.id)
+  assert.equal(payload.get('draft_updated_at'), form.date_updated)
+  assert.equal(payload.get('source_ticket_id'), form.source_ticket.id)
+  assert.equal(payload.get('attachments').name, 'proof.pdf')
+  assert.deepEqual(JSON.parse(payload.get('request_data')).apply_assets, ['asset-a'])
+})
+
+test('ticket back uses the prior app route or replaces a direct entry without discarding edits', async () => {
+  const { vm, calls } = vmFor(null)
+  const state = { back: '/tickets/my-tickets' }
+  vm.$router = {
+    options: { history: { state } },
+    back: () => calls.push('back'),
+    replace: (route) => calls.push({ replace: route })
+  }
+  vm.savedForm = { kind: 'draft' }
+  vm.$refs = { form: { hasUnsavedChanges: () => true } }
+  await vm.goBackFromTicket()
+  state.back = null
+  await vm.goBackFromTicket()
+  assert.deepEqual(calls, ['back', { replace: { name: 'MyTicketList' } }])
+  savedForm.deactivated.call(vm)
+  assert.equal(vm.submitted, false)
+})
+
+test('returning to a cached form refreshes its data and a new application starts clean', async () => {
+  const form = savedAssetForm('template', { source_ticket: null })
+  const { vm } = vmFor(form)
+  vm.$route.query = { form_id: form.id, edit_template: '1', oid: form.org_id }
+  vm.$refs = {}
+  await vm.initialize()
+  assert.equal(vm.editingTemplate, true)
+  assert.equal(vm.initial.template_name, form.name)
+  assert.equal(vm.fields[0][1][0], 'template_name')
+  assert.equal(vm.initial.apply_users, 'beneficiary')
+  savedForm.deactivated.call(vm)
+  assert.equal(vm.submitted, true)
+  vm.$route.query = {}
+  await vm.initialize()
+  assert.equal(vm.initial.apply_users, 'user')
+  assert.deepEqual(vm.initial.apply_assets, [])
+  assert.equal(vm.fieldsMeta.org_id.el.disabled, false)
+  assert.equal(vm.initial.title, undefined)
+  assert.equal(vm.initial.template_name, undefined)
+  assert.equal(vm.fields[0][1].includes('template_name'), false)
+  assert.equal(vm.editingTemplate, false)
+  assert.equal(vm.savedForm, null)
+  assert.equal(vm.submitted, false)
 })

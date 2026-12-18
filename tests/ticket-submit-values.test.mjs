@@ -13,8 +13,8 @@ const helpersSource = await readFile(
 const { normalizeExpireNoticePayload } = await import(
   `data:text/javascript;base64,${Buffer.from(helpersSource).toString('base64')}`
 )
-const body = source.match(/cleanFormValue: \(value\) => \{([\s\S]*?)\n      \},/)[1]
-const clean = new Function('normalizeExpireNoticePayload', 'value', body).bind(
+const body = source.match(/cleanFormValue: \(value, saving = false\) => \{([\s\S]*?)\n      \},/)[1]
+const clean = new Function('normalizeExpireNoticePayload', 'value', 'saving = false', body).bind(
   { $t: (key) => (key === 'All' ? '全部' : key), validateAvailability() {} },
   normalizeExpireNoticePayload
 )

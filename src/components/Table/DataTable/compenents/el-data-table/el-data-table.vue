@@ -1654,8 +1654,7 @@ export default {
      * 判断是否返回上一页
      * @public
      */
-    correctPage() {
-      let deleteCount = 1
+    correctPage(deleteCount = 1) {
       if (this.hasSelect) {
         deleteCount = this.selected.length
         this.clearSelection()

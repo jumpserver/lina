@@ -6,7 +6,11 @@
   >
     <IBox>
       <slot name="form-header" />
-      <GenericCreateUpdateForm v-bind="$attrs" ref="createUpdateForm" />
+      <GenericCreateUpdateForm v-bind="$attrs" ref="createUpdateForm">
+        <template v-if="$slots['form-actions']" #form-actions="actions">
+          <slot name="form-actions" v-bind="actions" />
+        </template>
+      </GenericCreateUpdateForm>
     </IBox>
   </Page>
 </template>
