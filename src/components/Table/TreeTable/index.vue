@@ -6,23 +6,28 @@
     class="tree-table-content"
   >
     <Teleport
-      v-if="mountTree && !treeVisible"
+      v-if="mountTree && (!treeVisible || (narrowView && toolbarTarget))"
       :to="toolbarTarget || 'body'"
       :disabled="!toolbarTarget"
     >
       <el-tooltip
-        :content="$t('TreeSidebarExpand')"
+        ref="toggleTip"
+        :content="treeVisible ? $t('TreeSidebarCollapse') : $t('TreeSidebarExpand')"
+        :disabled="!canHover"
+        :enterable="false"
+        :hide-after="0"
         :trigger-keys="[]"
         :show-after="450"
         placement="bottom-start"
       >
-        <span class="tree-toggle-host">
+        <span class="tree-toggle-host" :class="{ 'is-expanded': treeVisible }">
           <TreeSidebarToggle
-            ref="expandButton"
+            ref="sidebarToggle"
+            :expanded="treeVisible"
             class="tree-toggle"
             :class="{ 'is-shortcut-focus': expandShortcutFocus }"
             @blur="expandShortcutFocus = false"
-            @click.stop="expandTree"
+            @click.stop="toggleSidebar"
           />
         </span>
       </el-tooltip>
@@ -199,13 +204,16 @@ export default {
     }
   },
   data() {
+    const narrowView = window.matchMedia(TREE_NARROW_VIEW).matches
     return {
       // The table must receive its final URL before its children mount. Updating
       // it from mounted() caused AutoDataSearch and AutoDataTable to initialise
       // once with the base URL and once again with empty asset/node parameters.
       iTableConfig: buildInitialTableConfig(this.tableConfig, this.$route.query),
       iShowTree: this.showTree,
-      autoCollapsed: window.matchMedia(TREE_NARROW_VIEW).matches,
+      canHover: window.matchMedia('(hover: hover)').matches,
+      narrowView,
+      autoCollapsed: narrowView,
       expandShortcutFocus: false,
       toolbarTarget: null,
       leftWidth: null,
@@ -281,6 +289,7 @@ export default {
     handleTreeBreakpoint(event) {
       // The main navigation folds at 992px. Crossing the narrower breakpoint
       // changes only the automatic state, preserving the user's own choice.
+      this.narrowView = event.matches
       this.autoCollapsed = event.matches
     },
     getConfiguredTreeWidth(containerWidth) {
@@ -438,12 +447,17 @@ export default {
       }
       this.$emit('tree-init-finish', tree)
     },
+    toggleSidebar(event) {
+      this.$refs.toggleTip?.onClose()
+      if (this.treeVisible) this.collapseTreeSidebar(event)
+      else this.expandTree(event)
+    },
     collapseTreeSidebar(event) {
       // C sends a keydown. Enter and Space on the button send a click with detail 0.
       this.expandShortcutFocus = event?.type === 'keydown' || event?.detail === 0
       this.iShowTree = false
       if (this.expandShortcutFocus) {
-        this.$nextTick(() => this.$refs.expandButton?.$el.focus({ preventScroll: true }))
+        this.$nextTick(() => this.$refs.sidebarToggle?.$el.focus({ preventScroll: true }))
       }
     },
     expandTree(event) {
@@ -596,6 +610,11 @@ export default {
   order: -1;
   align-self: flex-start;
   margin-inline-end: 4px;
+}
+
+// Tree views can switch between a settings menu and a dedicated header button.
+.tree-table-content:has(> .left .tree-collapse-trigger) .tree-toggle-host.is-expanded {
+  display: none;
 }
 
 .right {

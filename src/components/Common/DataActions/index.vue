@@ -12,7 +12,7 @@
         :type="action.type"
         :trigger="action.trigger || 'click'"
         class="action-item"
-        placement="bottom-start"
+        :placement="action.placement || 'bottom-start'"
         @click="handleClick(action)"
         @command="handleDropdownCallback"
       >
@@ -27,6 +27,7 @@
         <el-button
           v-bind="{ ...cleanButtonAction(action), icon: '' }"
           v-else
+          :aria-label="action.ariaLabel"
           :class="action.name"
           :size="size"
           class="more-action"
@@ -105,6 +106,7 @@
       <el-button
         v-bind="{ ...cleanButtonAction(action), icon: '' }"
         v-else
+        :aria-label="action.ariaLabel"
         :class="[action.name, { grouped: action.grouped }]"
         :size="size"
         class="action-item"

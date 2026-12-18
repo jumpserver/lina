@@ -3,6 +3,7 @@ import { onBeforeUnmount, onMounted, onUpdated, ref } from 'vue'
 export function useTableContentHeight(isEnabled) {
   const tableSurface = ref(null)
   const contentHeights = ref({ header: 0, body: 0, pagination: 0 })
+  const paginationWidth = ref(0)
   let observer
   let resizeFrame
   let observedElements = []
@@ -13,6 +14,7 @@ export function useTableContentHeight(isEnabled) {
     )
     // Keep the last measurement while a cached tab is hidden.
     if (!header && !body && !pagination) return
+    paginationWidth.value = observedElements[2]?.clientWidth || 0
     const previous = contentHeights.value
     if (
       header !== previous.header ||
@@ -56,5 +58,5 @@ export function useTableContentHeight(isEnabled) {
     cancelAnimationFrame(resizeFrame)
   })
 
-  return { tableSurface, contentHeights }
+  return { tableSurface, contentHeights, paginationWidth }
 }

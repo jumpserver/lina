@@ -177,7 +177,7 @@
       popper-class="tag-search-placeholder-tooltip"
       virtual-triggering
     />
-    <span v-if="!showSearchAction" class="keydown-focus">/</span>
+    <span v-if="showShortcut && !showSearchAction" class="keydown-focus">/</span>
   </div>
 </template>
 
@@ -211,6 +211,10 @@ export default {
       default: () => ({})
     },
     closeOnSingleChoice: Boolean,
+    showShortcut: {
+      type: Boolean,
+      default: true
+    },
     fieldMenuClass: {
       type: String,
       default: ''
@@ -495,7 +499,7 @@ export default {
     },
     placeholder() {
       if (!this.focus) {
-        return this.$t('SearchShortcutPlaceholder')
+        return this.showShortcut ? this.$t('SearchShortcutPlaceholder') : this.$t('Search')
       }
       const operator = this.hasSelectedField ? this.filterOperator : 'icontains_any'
       return this.getOperatorDescription(operator)
@@ -1828,7 +1832,7 @@ $bgColor-muted: var(--el-fill-color-light);
     min-width: 48px;
   }
 
-  &:not(.is-input-focus):not(.has-search-action) .search-input {
+  &:has(.keydown-focus):not(.is-input-focus) .search-input {
     :deep(.el-input__wrapper) {
       padding-right: 32px;
     }
