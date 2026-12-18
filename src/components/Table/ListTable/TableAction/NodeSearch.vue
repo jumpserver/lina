@@ -412,6 +412,7 @@ export default {
           treeType === 'type'
             ? createTypeTreeMetricsLoader(this.$axios, this.typeTreeUrl, countResource)
             : undefined,
+        assetIconMode: treeType === 'type' ? 'type' : undefined,
         amountTypes: treeType === 'asset' ? this.treeAmountTypes : ['category', 'type', 'platform'],
         countResource,
         getNodeAmountTitle:

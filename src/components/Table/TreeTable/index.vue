@@ -364,7 +364,14 @@ export default {
         '.x-tree__node-label, .node_name, .el-tree-node__label'
       )
       for (const label of labels) {
-        clipped = Math.max(clipped, label.scrollWidth - label.clientWidth)
+        let overflow = label.scrollWidth - label.clientWidth
+        // Name and address may both be clipped in a narrow asset row.
+        if (label.matches('.is-asset .x-tree__node-label')) {
+          for (const part of label.children) {
+            overflow += part.scrollWidth - part.clientWidth
+          }
+        }
+        clipped = Math.max(clipped, overflow)
       }
       const extra = viewport.scrollWidth - viewport.clientWidth + clipped
       if (extra <= 0) return

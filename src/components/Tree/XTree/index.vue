@@ -3,6 +3,7 @@
     :class="{ 'is-search-visible': isPanelSearchVisible || isHeaderSearch }"
     :style="{
       '--x-tree-row-height': `${nodeRowHeight}px`,
+      '--tree-scrollbar-size': `${scrollbarSize}px`,
       '--x-tree-content-width': treeContentWidth ? `${treeContentWidth}px` : '100%'
     }"
     class="x-tree"
@@ -153,16 +154,22 @@
                 @click.stop="handleNodeLabelClick($event, data)"
               >
                 <span class="x-tree__node-label">
-                  <template v-if="highlightPattern">
-                    <template
-                      v-for="(part, i) in String(getNodeLabel(data) ?? '').split(highlightPattern)"
-                      :key="i"
-                    >
-                      <mark v-if="i % 2">{{ part }}</mark>
-                      <template v-else>{{ part }}</template>
+                  <span
+                    v-for="(text, index) in getNodeLabelParts(data)"
+                    :key="index"
+                    :class="{ 'x-tree__node-address': index === 1 }"
+                  >
+                    <template v-if="highlightPattern">
+                      <template
+                        v-for="(part, i) in String(text ?? '').split(highlightPattern)"
+                        :key="i"
+                      >
+                        <mark v-if="i % 2">{{ part }}</mark>
+                        <template v-else>{{ part }}</template>
+                      </template>
                     </template>
-                  </template>
-                  <template v-else>{{ getNodeLabel(data) }}</template>
+                    <template v-else>{{ text }}</template>
+                  </span>
                 </span>
                 <span
                   v-if="hasNodeAmount(data)"
@@ -269,6 +276,10 @@ import * as _ from 'lodash-es'
 
 const DEFAULT_NODE_INDENT = 10
 const DEFAULT_NODE_ROW_HEIGHT = 28
+const TREE_SCROLLBAR_SIZE = 6
+const TREE_SCROLLBAR_GAP = 3
+// Space for the leading blank and one ellipsis in the 12px monospace label.
+const MIN_ADDRESS_PREVIEW_WIDTH = 15
 
 function getContextMenuPosition(event, menu, showArrow) {
   const padding = 8
@@ -373,6 +384,7 @@ export default {
   ],
   setup({ setting, showToolbar }) {
     return {
+      scrollbarSize: TREE_SCROLLBAR_SIZE,
       treeMenuProps,
       treeRowProps,
       ...useTreeSearchVisibility(setting),
@@ -959,17 +971,24 @@ export default {
       if (!scrollElement || !viewport) {
         return
       }
-      let nextWidth = Math.max(0, scrollElement.clientWidth)
-      // Some platforms reserve space for a vertical scrollbar inside the tree.
-      viewport.style.setProperty(
-        '--x-tree-scrollbar-width',
-        `${scrollElement.offsetWidth - nextWidth}px`
-      )
+      // The viewport extends into the right padding. Overlay scrollbars don't
+      // reduce clientWidth, so reserve their track as well as a gap after the row.
+      const nativeWidth = scrollElement.offsetWidth - scrollElement.clientWidth
+      const scrolling = scrollElement.scrollHeight > scrollElement.clientHeight
+      const inset =
+        Math.max(nativeWidth, TREE_SCROLLBAR_SIZE) + (scrolling ? TREE_SCROLLBAR_GAP : 0)
+      let nextWidth = Math.max(0, scrollElement.offsetWidth - inset)
+      viewport.style.setProperty('--x-tree-scrollbar-width', `${inset - TREE_SCROLLBAR_SIZE}px`)
       // Measure from the viewport width so collapsed branches and shorter labels
       // can shrink a previously wide tree. CSS preserves each row's minimum content.
       viewport.style.setProperty('--x-tree-content-width', `${nextWidth}px`)
       viewport.querySelectorAll('.el-tree-node__content').forEach((row) => {
         nextWidth = Math.max(nextWidth, row.getBoundingClientRect().width)
+      })
+      const addresses = viewport.querySelectorAll('.x-tree__node-address')
+      const widths = Array.from(addresses, (address) => address.getBoundingClientRect().width)
+      addresses.forEach((address, i) => {
+        address.classList.toggle('is-too-narrow', widths[i] < MIN_ADDRESS_PREVIEW_WIDTH)
       })
       viewport.style.removeProperty('--x-tree-content-width')
       nextWidth = Math.ceil(nextWidth)
@@ -998,11 +1017,14 @@ export default {
     getRawNodeLabel(node) {
       return node?.name || node?.meta?.data?.value || ''
     },
-    getNodeLabel(node) {
+    getNodeLabelParts(node) {
       if (typeof this.treeSetting.getNodeLabel === 'function') {
-        return this.treeSetting.getNodeLabel(node)
+        return [this.treeSetting.getNodeLabel(node)]
       }
-      return this.getRawNodeLabel(node)
+      return this.treeSetting.getNodeLabelParts?.(node) || [this.getRawNodeLabel(node)]
+    },
+    getNodeLabel(node) {
+      return this.getNodeLabelParts(node).join('')
     },
     getNodeTitle(node) {
       const label = this.getNodeLabel(node)
@@ -3848,7 +3870,6 @@ export default {
 }
 
 .x-tree__body {
-  --tree-scrollbar-size: 6px;
   --x-tree-row-padding-right: 10px;
   container-type: inline-size;
 
@@ -3863,7 +3884,7 @@ export default {
 }
 
 .x-tree__viewport {
-  width: 100%;
+  width: calc(100% + var(--tree-scrollbar-size));
   height: 100%;
   min-width: 0;
   min-height: 0;
@@ -4082,7 +4103,29 @@ export default {
   cursor: pointer;
 }
 
-// Keep the chevron in place until the first children arrive.
+// Use the same arrow hit area for both renderers while children load.
+.x-tree__body
+  :deep(.el-tree-node__content:has(.x-tree__node[aria-busy='true']) > .el-tree-node__expand-icon) {
+  > svg {
+    visibility: hidden;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background-color: currentColor;
+    mask: url('@/assets/img/tree-node-loading.svg') center / contain no-repeat;
+    animation: tree-ring-rotate 0.8s steps(8) infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+}
+
+// Suppress Element Plus' extra spinner next to the node icon.
 .x-tree__body :deep(.el-tree-node__loading-icon) {
   display: none;
 }
@@ -4142,10 +4185,11 @@ export default {
 }
 
 .x-tree__node-label {
-  // Truncate the name first so the adjacent count stays readable.
+  // Grow past the minimum reading width, but keep the count next to short labels.
+  flex: 1 1 auto;
+  min-width: 0;
   width: var(--x-tree-label-min-width);
   max-width: max-content;
-  flex: 0 1 content;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -4164,10 +4208,27 @@ export default {
 }
 
 .x-tree__node.is-asset .x-tree__node-label {
+  display: flex;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 12px;
   font-variant-ligatures: none;
   letter-spacing: 0.01em;
+
+  > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  // Allocate the name first, then let the address fill the remaining space.
+  .x-tree__node-address {
+    flex: 1 1 0;
+    white-space: pre;
+
+    &.is-too-narrow {
+      visibility: hidden;
+    }
+  }
 }
 
 .x-tree__node-amount {

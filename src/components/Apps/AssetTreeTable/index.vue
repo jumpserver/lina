@@ -226,6 +226,7 @@ export default {
                 this.typeUrl,
                 this.treeSetting.countResource || 'asset'
               ),
+              assetIconMode: 'type',
               amountTypes: ['category', 'type', 'platform'],
               countResource: this.treeSetting.countResource || 'asset',
               showCountToggle: this.treeSetting.showCountToggle,
@@ -395,5 +396,9 @@ export default {
 <style lang="scss" scoped>
 html:not(.dark) .asset-tree-table.tree-table-content > :deep(.left) {
   border-color: transparent;
+}
+
+html.dark .asset-tree-table.tree-table-content > :deep(.left .x-tree__body) {
+  background-color: var(--el-bg-color-overlay);
 }
 </style>
