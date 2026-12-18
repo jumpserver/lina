@@ -271,6 +271,12 @@ sources:
     fr: 1e1edd31f0957d
     pt_br: 1e1edd31f0957d
     vi: 1e1edd31f0957d
+  AccountScopeDirectHelp:
+    zh: 139adc8d332f33
+    zh_hant: 139adc8d332f33
+  AccountScopeWithDescendantsHelp:
+    zh: 1e811c20b1efde
+    zh_hant: 1e811c20b1efde
   AccountStorageSettings.AddressHelp:
     es: 78c8916b6b01c
     fr: 78c8916b6b01c
@@ -1684,9 +1690,59 @@ sources:
     vi: c7cb1aeddeb08
   AssetPermission:
     vi: c801d6fc1dd5f
+  AssetScopeDirectHelp:
+    es: cf0d34da8ec22
+    fr: cf0d34da8ec22
+    ja: cf0d34da8ec22
+    ko: cf0d34da8ec22
+    pt_br: cf0d34da8ec22
+    ru: cf0d34da8ec22
+    vi: cf0d34da8ec22
+    zh: cf0d34da8ec22
+    zh_hant: cf0d34da8ec22
+  AssetScopeListHelp:
+    es: c27b970d62f29
+    fr: c27b970d62f29
+    ja: c27b970d62f29
+    ko: c27b970d62f29
+    pt_br: c27b970d62f29
+    ru: c27b970d62f29
+    vi: c27b970d62f29
+    zh: c27b970d62f29
+    zh_hant: c27b970d62f29
+  AssetScopeWithDescendants:
+    es: 17e058dffbd4a3
+    fr: 17e058dffbd4a3
+    ja: 17e058dffbd4a3
+    ko: 17e058dffbd4a3
+    pt_br: 17e058dffbd4a3
+    ru: 17e058dffbd4a3
+    vi: 17e058dffbd4a3
+    zh: 17e058dffbd4a3
+    zh_hant: 17e058dffbd4a3
+  AssetScopeWithDescendantsHelp:
+    es: 132094d4341bbc
+    fr: 132094d4341bbc
+    ja: 132094d4341bbc
+    ko: 132094d4341bbc
+    pt_br: 132094d4341bbc
+    ru: 132094d4341bbc
+    vi: 132094d4341bbc
+    zh: 132094d4341bbc
+    zh_hant: 132094d4341bbc
   AssetSelectSelectedCount:
     pt_br: e885d99d81be3
     vi: e885d99d81be3
+  AssetTree:
+    es: 2820d73f45274
+    fr: 2820d73f45274
+    ja: 2820d73f45274
+    ko: 2820d73f45274
+    pt_br: 2820d73f45274
+    ru: 2820d73f45274
+    vi: 2820d73f45274
+    zh: 2820d73f45274
+    zh_hant: 2820d73f45274
   AssetType:
     fr: dbd9e88a3ee97
     pt_br: dbd9e88a3ee97
@@ -3143,6 +3199,16 @@ sources:
     fr: ac008e4506e88
     pt_br: ac008e4506e88
     vi: ac008e4506e88
+  AuthorizationTree:
+    es: 1fc39d97bac37b
+    fr: 1fc39d97bac37b
+    ja: 1fc39d97bac37b
+    ko: 1fc39d97bac37b
+    pt_br: 1fc39d97bac37b
+    ru: 1fc39d97bac37b
+    vi: 1fc39d97bac37b
+    zh: 1fc39d97bac37b
+    zh_hant: 1fc39d97bac37b
   AuthorizedAccess:
     fr: 95d2a915929c8
     pt_br: 95d2a915929c8
@@ -5837,6 +5903,16 @@ sources:
     vi: 1216714988e3dd
     zh: 1216714988e3dd
     zh_hant: 1216714988e3dd
+  FavoriteTree:
+    es: 15c042994ff7d9
+    fr: 15c042994ff7d9
+    ja: 15c042994ff7d9
+    ko: 15c042994ff7d9
+    pt_br: 15c042994ff7d9
+    ru: 15c042994ff7d9
+    vi: 15c042994ff7d9
+    zh: 15c042994ff7d9
+    zh_hant: 15c042994ff7d9
   FeiShu:
     ko: 3438810bd4ace
     vi: 3438810bd4ace
@@ -7449,6 +7525,32 @@ sources:
   NodeAssetActionRemove:
     pt_br: 19e1cc668d1fd1
     vi: 19e1cc668d1fd1
+  NodeAssetTree:
+    es: a38e7328537e2
+    fr: a38e7328537e2
+    ja: a38e7328537e2
+    ko: a38e7328537e2
+    pt_br: a38e7328537e2
+    ru: a38e7328537e2
+    vi: a38e7328537e2
+    zh: a38e7328537e2
+    zh_hant: a38e7328537e2
+  NodeAssetTreePermissionScopeDirect:
+    zh: 6640fb1bba1c9
+    zh_hant: 6640fb1bba1c9
+  NodeAssetTreePermissionScopeEffective:
+    zh: 82756d3ff5ec9
+    zh_hant: 82756d3ff5ec9
+  NodeTree:
+    es: 1b82c453dd590f
+    fr: 1b82c453dd590f
+    ja: 1b82c453dd590f
+    ko: 1b82c453dd590f
+    pt_br: 1b82c453dd590f
+    ru: 1b82c453dd590f
+    vi: 1b82c453dd590f
+    zh: 1b82c453dd590f
+    zh_hant: 1b82c453dd590f
   NotExecuted:
     fr: 19ada0f3cc77f5
     pt_br: 19ada0f3cc77f5
@@ -12966,6 +13068,16 @@ sources:
     zh_hant: 1bfdc97d42b904
   TestLdapLoginTitle:
     zh: 73259ab9848bd
+  TestNodeAssetConnectivity:
+    es: a7157fc905682
+    fr: a7157fc905682
+    ja: a7157fc905682
+    ko: a7157fc905682
+    pt_br: a7157fc905682
+    ru: a7157fc905682
+    vi: a7157fc905682
+    zh: a7157fc905682
+    zh_hant: a7157fc905682
   ThirdPartyMfaHelpText:
     es: 1c0640ad393a01
     fr: 1c0640ad393a01
@@ -14465,6 +14577,126 @@ sources:
     ru: 3397feb23b723
     vi: 3397feb23b723
     zh_hant: 3397feb23b723
+  TreeAccountScope:
+    es: 1a2f8c164b022a
+    fr: 1a2f8c164b022a
+    ja: 1a2f8c164b022a
+    ko: 1a2f8c164b022a
+    pt_br: 1a2f8c164b022a
+    ru: 1a2f8c164b022a
+    vi: 1a2f8c164b022a
+    zh: 1a2f8c164b022a
+    zh_hant: 1a2f8c164b022a
+  TreeActionCollapseAll:
+    es: 98077e7a5f8e1
+    fr: 98077e7a5f8e1
+    ja: 98077e7a5f8e1
+    ko: 98077e7a5f8e1
+    pt_br: 98077e7a5f8e1
+    ru: 98077e7a5f8e1
+    vi: 98077e7a5f8e1
+    zh: 98077e7a5f8e1
+    zh_hant: 98077e7a5f8e1
+  TreeActionExpandRoot:
+    es: 122846d9f8df7d
+    fr: 122846d9f8df7d
+    ja: 122846d9f8df7d
+    ko: 122846d9f8df7d
+    pt_br: 122846d9f8df7d
+    ru: 122846d9f8df7d
+    vi: 122846d9f8df7d
+    zh: 122846d9f8df7d
+    zh_hant: 122846d9f8df7d
+  TreeActionRefreshNode:
+    es: 1487c193ea4e0
+    fr: 1487c193ea4e0
+    ja: 1487c193ea4e0
+    ko: 1487c193ea4e0
+    pt_br: 1487c193ea4e0
+    ru: 1487c193ea4e0
+    vi: 1487c193ea4e0
+    zh: 1487c193ea4e0
+    zh_hant: 1487c193ea4e0
+  TreePermissionListHelp:
+    es: 14dc1b5ad00811
+    fr: 14dc1b5ad00811
+    ja: 14dc1b5ad00811
+    ko: 14dc1b5ad00811
+    pt_br: 14dc1b5ad00811
+    ru: 14dc1b5ad00811
+    vi: 14dc1b5ad00811
+    zh: 14dc1b5ad00811
+    zh_hant: 14dc1b5ad00811
+  TreeScopeAllPermissions:
+    es: 7a1c1a26d2f01
+    fr: 7a1c1a26d2f01
+    ja: 7a1c1a26d2f01
+    ko: 7a1c1a26d2f01
+    pt_br: 7a1c1a26d2f01
+    ru: 7a1c1a26d2f01
+    vi: 7a1c1a26d2f01
+    zh: 7a1c1a26d2f01
+    zh_hant: 7a1c1a26d2f01
+  TreeScopeCountListHelp:
+    es: 8f5449cd1b848
+    fr: 8f5449cd1b848
+    ja: 8f5449cd1b848
+    ko: 8f5449cd1b848
+    pt_br: 8f5449cd1b848
+    ru: 8f5449cd1b848
+    vi: 8f5449cd1b848
+    zh: 8f5449cd1b848
+    zh_hant: 8f5449cd1b848
+  TreeScopeDirect:
+    es: 1b89655fc8413a
+    fr: 1b89655fc8413a
+    ja: 1b89655fc8413a
+    ko: 1b89655fc8413a
+    pt_br: 1b89655fc8413a
+    ru: 1b89655fc8413a
+    vi: 1b89655fc8413a
+    zh: 1b89655fc8413a
+    zh_hant: 1b89655fc8413a
+  TreeScopeWithGroups:
+    es: 7c16763a3c4c0
+    fr: 7c16763a3c4c0
+    ja: 7c16763a3c4c0
+    ko: 7c16763a3c4c0
+    pt_br: 7c16763a3c4c0
+    ru: 7c16763a3c4c0
+    vi: 7c16763a3c4c0
+    zh: 7c16763a3c4c0
+    zh_hant: 7c16763a3c4c0
+  TreeSidebarCollapse:
+    es: 10e428b0cc6864
+    fr: 10e428b0cc6864
+    ja: 10e428b0cc6864
+    ko: 10e428b0cc6864
+    pt_br: 10e428b0cc6864
+    ru: 10e428b0cc6864
+    vi: 10e428b0cc6864
+    zh: 10e428b0cc6864
+    zh_hant: 10e428b0cc6864
+  TreeSidebarExpand:
+    es: dc0ba15c80aef
+    fr: dc0ba15c80aef
+    ja: dc0ba15c80aef
+    ko: dc0ba15c80aef
+    pt_br: dc0ba15c80aef
+    ru: dc0ba15c80aef
+    vi: dc0ba15c80aef
+    zh: dc0ba15c80aef
+    zh_hant: dc0ba15c80aef
+  TypeTree:
+    es: 6cc78fa04a24b
+    fr: 6cc78fa04a24b
+    ja: 6cc78fa04a24b
+    ko: 6cc78fa04a24b
+    pt_br: 6cc78fa04a24b
+    ru: 6cc78fa04a24b
+    vi: 6cc78fa04a24b
+    zh: 6cc78fa04a24b
+    zh_hant: 6cc78fa04a24b
   UKey:
     es: 8bcf7cb09a506
     fr: 8bcf7cb09a506
@@ -14626,6 +14858,22 @@ sources:
     vi: 1a992fd795179a
     zh: 1a992fd795179a
     zh_hant: 1a992fd795179a
+  UserTree:
+    es: 1584022ad340f3
+    fr: 1584022ad340f3
+    ja: 1584022ad340f3
+    ko: 1584022ad340f3
+    pt_br: 1584022ad340f3
+    ru: 1584022ad340f3
+    vi: 1584022ad340f3
+    zh: 1584022ad340f3
+    zh_hant: 1584022ad340f3
+  UserTreePermissionScopeDirect:
+    zh: 18e2858a813cc0
+    zh_hant: 18e2858a813cc0
+  UserTreePermissionScopeEffective:
+    zh: 5dd345b47ba0c
+    zh_hant: 5dd345b47ba0c
   ValidityPeriod:
     pt_br: a14c8af28aef9
     vi: a14c8af28aef9

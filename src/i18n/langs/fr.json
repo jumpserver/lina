@@ -244,9 +244,9 @@
   "AssetReport": "Rapport d'actif",
   "AssetScope": "Portée des actifs",
   "AssetScopeDirect": "Nœud actuel uniquement",
-  "AssetScopeDirectHelp": "Afficher uniquement les actifs directement liés au nœud actuel ; le nombre de nœuds utilise la même portée directe",
-  "AssetScopeWithDescendants": "Inclure les descendants",
-  "AssetScopeWithDescendantsHelp": "Afficher les actifs du nœud actuel et de tous les descendants ; le nombre de nœuds est dédupliqué dans la même portée",
+  "AssetScopeDirectHelp": "Le nombre à côté du nœud inclut uniquement les actifs qui lui sont directement liés.",
+  "AssetScopeWithDescendants": "Inclure les nœuds enfants",
+  "AssetScopeWithDescendantsHelp": "Le nombre à côté du nœud inclut ses actifs et ceux de tous ses descendants, sans doublons.",
   "AssetSelectSelectedCount": "{count} actifs sélectionnés",
   "AssetStatisticsReport": "Rapport statistique des actifs",
   "AssetTree": "Arborescence des actifs",
@@ -5583,5 +5583,17 @@
     "SwitchScopeHint": "Appuyez sur {key} pour changer le périmètre de recherche",
     "SearchableResources": "Ressources à rechercher"
   },
-  "JumpGateConsole": "Console JumpGate"
+  "JumpGateConsole": "Console JumpGate",
+  "TreeScopeDirect": "Directes seules",
+  "TreeScopeAllPermissions": "Directes et héritées",
+  "TreeSidebarCollapse": "Réduire l’arborescence de gauche",
+  "TreeSidebarExpand": "Développer l’arborescence de gauche",
+  "TreeActionCollapseAll": "Tout replier",
+  "TreeActionRefreshNode": "Actualiser le nœud",
+  "AssetScopeListHelp": "Cliquez sur le nœud pour voir ces actifs dans la liste de droite.",
+  "TreeScopeWithGroups": "Inclure les droits des groupes",
+  "TreeAccountScope": "Nombre de comptes",
+  "TreeScopeCountListHelp": "Ce choix détermine les nombres affichés sur les nœuds et le contenu de la liste de droite.",
+  "TreePermissionListHelp": "Le nombre entre parenthèses indique le nombre de règles d’autorisation des actifs. Sélectionnez un élément pour afficher ces règles dans la liste de droite.",
+  "TreeActionExpandRoot": "Développer le nœud racine"
 }

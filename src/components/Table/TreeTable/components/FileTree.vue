@@ -1,12 +1,20 @@
 <template>
   <div>
-    <el-tree :data="data" :props="defaultProps" @node-click="handleNodeClick" />
+    <TreePanel
+      component="el-tree"
+      :show-header="false"
+      :data="data"
+      :props="defaultProps"
+      @node-click="handleNodeClick"
+    />
   </div>
 </template>
 
 <script>
+import TreePanel from '@/components/Tree/TreePanel/index.vue'
 export default {
   name: 'FileTree',
+  components: { TreePanel },
   data() {
     return {
       data: [

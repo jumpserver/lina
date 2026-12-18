@@ -1,96 +1,99 @@
-@mixin header-actions {
-  position: absolute;
-  z-index: 4;
-  top: 6px;
-  right: 10px;
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 1px;
-}
-
-@mixin search-row {
-  flex: none;
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--panel-border-color, var(--el-border-color));
-  background-color: var(--el-bg-color, #fff);
-}
-
 @mixin search-transition($name) {
   .#{$name}-enter-active {
-    will-change: opacity, transform;
     transition:
       opacity 0.11s ease-out,
-      transform 0.11s cubic-bezier(0.22, 1, 0.36, 1);
+      transform 0.11s ease-out;
+
+    :deep(.tree-search-key) {
+      display: none;
+    }
   }
 
   .#{$name}-enter-from {
     opacity: 0;
-    transform: translate3d(0, -4px, 0);
+    transform: translateY(-4px);
+  }
+
+  .#{$name}-leave-active {
+    display: none;
   }
 }
 
 @mixin search-control {
   box-sizing: border-box;
-  height: 26px;
   min-width: 0;
-  overflow: hidden;
-  font-size: 12px;
-  border: 1px solid var(--color-border);
-  border-radius: 4px;
-  outline: none;
-  background-color: var(--el-bg-color, #fff);
-  box-shadow: none;
-  transition: none;
-
-  &:hover,
-  &:focus,
-  &:focus-visible,
-  &:focus-within {
-    border-color: var(--color-border) !important;
-    outline: none;
-    box-shadow: none !important;
-  }
-}
-
-@mixin tool-button {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  min-width: 24px;
-  width: 24px;
-  height: 24px;
-  padding: 4px;
-  border: none !important;
-  border-radius: 8px;
-  color: var(--color-text-primary);
-  background-color: transparent;
-
-  &:focus,
-  &:focus-visible {
-    border: none !important;
-    outline: none;
-    box-shadow: none !important;
-    color: var(--color-text-primary);
-    background-color: transparent;
-  }
+  height: var(--tree-search-height);
+  border: 1px solid var(--el-border-color);
+  border-radius: var(--list-corner-radius, 4px);
+  background: var(--el-bg-color);
+  transition: border-color 0.12s;
 
   &:hover {
-    border: none !important;
-    box-shadow: none !important;
-    color: var(--color-text-primary);
-    background-color: rgba(0, 0, 0, 0.05);
+    border-color: var(--el-border-color-hover);
+  }
+  &:focus-within {
+    border-color: var(--el-color-primary);
+
+    .tree-search-key {
+      display: none;
+    }
   }
 
-  &.is-active {
-    background-color: rgba(0, 0, 0, 0.05);
+  .tree-search-key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 15px;
+    height: 16px;
+    padding: 0 3px;
+    border: 1px solid var(--el-border-color-lighter);
+    border-radius: var(--list-corner-radius, 4px);
+    background: transparent;
+    color: var(--tree-chevron-color);
+    font: 400 10px/1 var(--tree-font-family);
+    pointer-events: none;
+  }
+
+  :deep(.el-input__wrapper) {
+    height: calc(var(--tree-search-height) - 2px);
+    padding: 0 8px;
+    border: 0;
+    border-radius: inherit;
+    background-color: transparent;
+    box-shadow: none !important;
+  }
+
+  :deep(.el-input__inner) {
+    height: calc(var(--tree-search-height) - 2px);
+    line-height: calc(var(--tree-search-height) - 2px);
+    font-size: 12px;
+    text-overflow: ellipsis;
+  }
+
+  :deep(.el-input__inner::placeholder) {
+    font-size: inherit;
   }
 }
 
-@mixin tool-icon {
-  width: 14px;
-  height: 14px;
-  margin: 0;
-  font-size: 14px;
+// A faint track remains visible under the rotating, tapered arc.
+@mixin loading-ring($size, $thickness) {
+  width: $size;
+  height: $size;
+  border: 0;
+  border-radius: 50%;
+  background: conic-gradient(transparent 25%, currentColor 100%);
+  background-color: color-mix(in srgb, currentColor 20%, transparent);
+  mask: radial-gradient(
+    closest-side,
+    transparent calc(100% - $thickness - 0.35px),
+    #000 calc(100% - $thickness + 0.35px),
+    #000 calc(100% - 0.5px),
+    transparent 100%
+  );
+  animation: tree-ring-rotate 0.85s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation-play-state: paused;
+  }
 }

@@ -299,7 +299,10 @@ const MIN_SEARCH_INPUT_WIDTH = 180
 export default {
   name: 'TableAction',
   mixins: [inputModality],
-  inject: { tableTooltip: { default: null } },
+  inject: {
+    tableTooltip: { default: null },
+    registerTreeToolbar: { default: null }
+  },
   components: {
     LabelSearch,
     NodeSearch,
@@ -489,6 +492,7 @@ export default {
     }
   },
   mounted() {
+    this.unregisterTreeToolbar = this.registerTreeToolbar?.(this.$refs.toolbar)
     this.updateSearchLayout()
     if (typeof ResizeObserver !== 'undefined') {
       this.toolbarResizeObserver = new ResizeObserver(this.scheduleSearchLayout)
@@ -499,6 +503,7 @@ export default {
     }
   },
   beforeUnmount() {
+    this.unregisterTreeToolbar?.()
     this.toolbarResizeObserver?.disconnect()
     cancelAnimationFrame(this.toolbarResizeFrame)
   },
@@ -1055,7 +1060,6 @@ export default {
 
 .table-action__toolbar {
   --table-tool-size: 30px;
-  --table-tool-icon-size: 14px;
   --data-actions-gap: 4px;
 
   display: flex;

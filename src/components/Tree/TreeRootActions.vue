@@ -1,0 +1,163 @@
+<template>
+  <span
+    v-if="showToggle || showRefresh"
+    class="x-tree__root-actions"
+    title=""
+    @click.stop
+    @pointerdown.stop
+    @mousedown.stop
+    @dblclick.stop
+    @keydown.enter.stop
+    @keydown.space.stop
+    @dragstart.stop.prevent
+  >
+    <el-tooltip
+      v-if="showToggle"
+      :content="toggleLabel"
+      :show-after="350"
+      :trigger-keys="[]"
+      :enterable="false"
+      placement="top"
+    >
+      <button
+        :aria-label="toggleLabel"
+        :disabled="loading"
+        type="button"
+        @click="$emit('command', expanded ? 'collapse' : 'expand-root')"
+      >
+        <svg-icon :icon-class="expanded ? 'tree-collapse-all' : 'tree-expand-all'" />
+      </button>
+    </el-tooltip>
+    <el-tooltip
+      v-if="showRefresh"
+      :content="$t('TreeActionRefreshNode')"
+      :show-after="350"
+      :trigger-keys="[]"
+      :enterable="false"
+      placement="top"
+    >
+      <button
+        :aria-label="$t('TreeActionRefreshNode')"
+        :disabled="loading"
+        type="button"
+        @click="$emit('command', 'refresh')"
+      >
+        <svg-icon icon-class="list-refresh" />
+      </button>
+    </el-tooltip>
+  </span>
+</template>
+
+<script>
+export default {
+  props: {
+    hasBranches: Boolean,
+    expanded: Boolean,
+    showRefresh: Boolean,
+    loading: Boolean
+  },
+  emits: ['command'],
+  computed: {
+    showToggle() {
+      return this.hasBranches && (this.expanded || !this.$store.getters.currentOrgIsRoot)
+    },
+    toggleLabel() {
+      return this.expanded ? this.$t('TreeActionCollapseAll') : this.$t('TreeActionExpandRoot')
+    }
+  }
+}
+</script>
+
+<style lang="scss" scoped>
+.x-tree__root-actions {
+  // Center the compact refresh button under the last toolbar button.
+  --action-size: 22px;
+  --action-inset: calc(
+    var(--x-tree-toolbar-padding-inline, 8px) - var(--x-tree-body-inline-padding, 6px) +
+      (var(--tree-tool-size) - var(--action-size)) / 2 - var(--x-tree-scrollbar-width, 0px)
+  );
+  position: sticky;
+  right: var(--action-inset);
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin-left: 4px;
+  margin-right: calc(var(--action-inset) - var(--x-tree-row-padding-right, 0px));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+
+  :is(.x-tree__body, .z-tree__body) & {
+    --refresh-stroke-width: 2.2;
+  }
+
+  // Limit mouse activation to the scrolling node area, excluding the header and search.
+  :is(.x-tree__body, .z-tree__body):hover &,
+  .is-keyboard-hover &,
+  &:has(:focus-visible),
+  .x-tree__header-actions & {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  @media (hover: none) {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: var(--action-size);
+    height: var(--action-size);
+    padding: 0;
+    // Inset the hover surface without shrinking the click target.
+    border: 2px solid transparent;
+    border-radius: 6px;
+    color: var(--tree-muted-color);
+    background: transparent;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: var(--tree-hover-bg) padding-box;
+      color: var(--el-text-color-primary);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--el-color-primary);
+      outline-offset: -2px;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+  }
+
+  .svg-icon {
+    width: 10px;
+    height: 10px;
+    margin: 0;
+  }
+
+  .x-tree__header-actions & {
+    position: static;
+    gap: 2px;
+    margin: 0 4px 0 0;
+
+    button {
+      width: var(--tree-tool-size);
+      height: var(--tree-tool-size);
+      border: 0;
+      border-radius: var(--list-corner-radius, 4px);
+    }
+
+    .svg-icon {
+      width: var(--table-tool-icon-size);
+      height: var(--table-tool-icon-size);
+    }
+  }
+}
+</style>

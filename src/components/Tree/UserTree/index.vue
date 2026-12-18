@@ -7,124 +7,71 @@
     }"
     class="user-tree"
   >
-    <div v-if="hasHeaderActions" class="user-tree__header-actions">
-      <el-button
-        v-if="treeSetting.showSearch"
-        :aria-label="$t('TreeActionSearch')"
-        :class="{ 'is-active': searchVisible }"
-        class="user-tree__tool-button"
-        @click="toggleSearch"
-      >
-        <el-icon class="user-tree__tool-icon"><Search /></el-icon>
-      </el-button>
-
-      <el-dropdown
-        v-if="hasToolsMenu"
-        ref="toolsDropdown"
-        :hide-timeout="200"
-        placement="bottom-start"
-        popper-class="x-tree-tools-popper user-tree-tools-popper"
-        :show-timeout="80"
-        trigger="hover"
-        @command="handleToolCommand"
-      >
-        <el-button :aria-label="$t('TreeActions')" class="user-tree__tool-button">
-          <el-icon class="user-tree__tool-icon"><MoreFilled /></el-icon>
-        </el-button>
-        <template #dropdown>
-          <el-dropdown-menu class="x-tree-tools__menu">
-            <el-dropdown-item v-if="treeSetting.showCollapse" command="collapse">
-              <span class="x-tree-tools__icon">
-                <svg-icon icon-class="tree-collapse-all" />
-              </span>
-              <span>{{ $t('TreeActionCollapse') }}</span>
-            </el-dropdown-item>
-            <el-dropdown-item v-if="treeSetting.showRefresh" command="refresh">
-              <span class="x-tree-tools__icon">
-                <svg-icon icon-class="list-refresh" />
-              </span>
-              <span>{{ $t('Refresh') }}</span>
-            </el-dropdown-item>
-
-            <template v-if="treeSetting.showPermissionScope">
-              <li v-if="hasToolOperations" class="x-tree-tools__divider" />
-              <li class="x-tree-settings__title">{{ $t('PermissionScope') }}</li>
-              <li class="x-tree-settings__radio-list" @click.capture="closeToolsDropdown">
-                <el-radio-group
-                  :model-value="permissionScope"
-                  @change="handlePermissionScopeChange"
-                >
-                  <el-radio
-                    v-for="option in permissionScopeOptions"
-                    :key="option.value"
-                    :value="option.value"
-                    class="x-tree-settings__radio"
-                  >
-                    {{ option.label }}
-                  </el-radio>
-                </el-radio-group>
-              </li>
-            </template>
-
-            <template v-if="treeSetting.showUserOrder">
-              <li
-                v-if="hasToolOperations || treeSetting.showPermissionScope"
-                class="x-tree-tools__divider"
-              />
-              <li class="x-tree-settings__title">{{ $t('UserTreeSort') }}</li>
-              <li class="x-tree-settings__radio-list" @click.capture="closeToolsDropdown">
-                <el-radio-group :model-value="userOrder" @change="handleUserOrderChange">
-                  <el-radio
-                    v-for="option in userOrderOptions"
-                    :key="option.value"
-                    :value="option.value"
-                    class="x-tree-settings__radio"
-                  >
-                    {{ option.label }}
-                  </el-radio>
-                </el-radio-group>
-              </li>
-            </template>
-          </el-dropdown-menu>
-        </template>
-      </el-dropdown>
-    </div>
-
-    <transition
-      :duration="{ enter: 110, leave: 0 }"
-      name="x-tree-search"
-      @after-enter="focusSearchInput"
+    <TreeToolbar
+      v-if="hasHeaderActions || $slots['tree-header']"
+      ref="toolsDropdown"
+      :show-search="treeSetting.showSearch"
+      :search-visible="searchVisible"
+      :show-menu="hasToolsMenu"
+      menu-class="user-tree-tools-popper"
+      @toggle-search="toggleSearch"
+      @focus-search="focusSearchInput"
     >
-      <div v-if="treeSetting.showSearch && searchVisible" class="user-tree__search-row">
+      <template v-if="$slots['tree-header']" #header><slot name="tree-header" /></template>
+      <TreeSettingsGroup
+        v-if="treeSetting.showPermissionScope"
+        v-model:enabled="showRuleCounts"
+        :title="$t('NodeAssetTreeMetricPermission')"
+        :aria-label="$t('PermissionScope')"
+        :model-value="permissionScope"
+        :options="permissionScopeOptions"
+        :toggle-hint="$t('TreePermissionListHelp')"
+        @change="setPermissionScope"
+      />
+      <TreeSettingsGroup
+        v-if="treeSetting.showUserOrder"
+        :title="$t('UserTreeSort')"
+        :model-value="userOrder"
+        :options="userOrderOptions"
+        @change="setUserOrder"
+      />
+      <template #panel-search>
         <el-input
           ref="searchInput"
+          aria-keyshortcuts="T"
           v-model="searchKeyword"
           :placeholder="$t('UserTreeSearchPlaceholder')"
           class="user-tree__search-control"
           clearable
           @input="handleSearchInput"
           @keydown.enter.prevent="handleSearchEnter"
+          @keydown.esc.stop.prevent="toggleSearch"
         >
           <template #prefix>
             <el-icon><Search /></el-icon>
           </template>
+          <template #suffix>
+            <kbd v-if="!searchKeyword" class="tree-search-key" aria-hidden="true">T</kbd>
+          </template>
         </el-input>
-      </div>
-    </transition>
+      </template>
+    </TreeToolbar>
 
     <XTree
       ref="tree"
       :setting="xTreeSetting"
+      :show-toolbar="false"
+      @refresh="refresh"
       @tree-init-finish="$emit('tree-init-finish', $event)"
       @url-change="$emit('url-change', $event)"
     >
       <template #node-icon="{ data, expanded, leaf }">
-        <Icon
-          v-if="getResourceType(data) === 'user'"
-          icon="fa-regular fa-user"
+        <svg-icon
+          v-if="data.meta?.type === 'user_group' || data.meta?.type === 'user'"
+          :icon-class="data.meta.type === 'user_group' ? 'nav-user-group' : 'nav-user'"
           class="user-tree__resource-icon"
         />
-        <TreeFolderIcon v-else :expanded="expanded" :leaf="leaf" class="user-tree__resource-icon" />
+        <TreeFolderIcon v-else :expanded="expanded" :leaf="leaf" />
       </template>
       <template #rMenu="slotProps">
         <slot name="rMenu" v-bind="slotProps" />
@@ -134,8 +81,10 @@
 </template>
 
 <script>
-import Icon from '@/components/Widgets/Icon'
 import TreeFolderIcon from '@/components/Tree/TreeFolderIcon.vue'
+import TreeSettingsGroup from '@/components/Tree/TreeSettingsGroup.vue'
+import TreeToolbar from '@/components/Tree/TreeToolbar.vue'
+import { useTreeSearchVisibility } from '@/components/Tree/searchPreference'
 import XTree from '@/components/Tree/XTree/index.vue'
 import { createXTreeSetting, X_TREE_LOAD_MODES } from '@/components/Tree/XTree/config'
 import {
@@ -248,7 +197,7 @@ function markSearchChildrenProjections(response) {
  */
 export default {
   name: 'UserTree',
-  components: { Icon, TreeFolderIcon, XTree },
+  components: { TreeFolderIcon, TreeSettingsGroup, TreeToolbar, XTree },
   props: {
     dataSource: {
       type: Object,
@@ -271,6 +220,9 @@ export default {
     'tree-init-finish',
     'url-change'
   ],
+  setup({ setting }) {
+    return useTreeSearchVisibility(setting)
+  },
   data() {
     const cached = readCachedSettings(this.setting)
     const configuredScope = PERMISSION_SCOPES.includes(this.setting.defaultPermissionScope)
@@ -285,10 +237,10 @@ export default {
     const userOrder = isUserTreeOrder(cached.userOrder) ? cached.userOrder : configuredOrder
     return {
       permissionScope,
+      showRuleCounts: cached.showRuleCounts !== false,
       searchFocusFrame: null,
       searchKeyword: '',
       searchState: { active: false, truncated: false },
-      searchVisible: false,
       userOrder
     }
   },
@@ -317,25 +269,29 @@ export default {
     },
     permissionScopeOptions() {
       return [
-        { label: this.$t('UserTreePermissionScopeEffective'), value: 'effective' },
-        { label: this.$t('UserTreePermissionScopeDirect'), value: 'direct' }
+        {
+          icon: 'nav-user-group',
+          label: this.$t('TreeScopeWithGroups'),
+          help: this.$t('UserTreePermissionScopeEffective'),
+          value: 'effective'
+        },
+        {
+          icon: 'nav-user-check',
+          label: this.$t('TreeScopeDirect'),
+          help: this.$t('UserTreePermissionScopeDirect'),
+          value: 'direct'
+        }
       ]
     },
     userOrderOptions() {
       return USER_TREE_ORDER_VALUES.map((value) => ({
+        icon: value === 'username' ? 'nav-user-login' : 'nav-user',
         label: this.$t(value === 'username' ? 'Username' : 'Name'),
         value
       }))
     },
-    hasToolOperations() {
-      return this.treeSetting.showCollapse || this.treeSetting.showRefresh
-    },
     hasToolsMenu() {
-      return (
-        this.hasToolOperations ||
-        this.treeSetting.showPermissionScope ||
-        this.treeSetting.showUserOrder
-      )
+      return this.treeSetting.showPermissionScope || this.treeSetting.showUserOrder
     },
     hasHeaderActions() {
       return this.treeSetting.showSearch || this.hasToolsMenu
@@ -360,6 +316,7 @@ export default {
         ...this.treeSetting,
         amountPredicate: this.shouldHandleAmount,
         amountTypes: METRIC_RESOURCE_TYPES,
+        amountsEnabled: this.showRuleCounts,
         childrenPagination: true,
         callback: {
           ...this.treeSetting.callback,
@@ -399,12 +356,13 @@ export default {
         showAssetScope: false,
         // Regular ElTree is required because TreeV2 does not provide a lazy-load hook.
         showAssets: true,
-        showCollapse: false,
-        showRefresh: false,
         showSearch: false,
         virtualizeSearch: false
       }
     }
+  },
+  watch: {
+    showRuleCounts: 'persistSettings'
   },
   created() {
     this.debouncedSearch = _.debounce(this.searchNow, 250)
@@ -530,7 +488,7 @@ export default {
       })
     },
     toggleSearch() {
-      this.searchVisible = !this.searchVisible
+      this.toggleSearchVisibility()
       if (this.searchVisible) {
         return
       }
@@ -565,17 +523,6 @@ export default {
       this.$emit('select', resource, context)
       this.$emit('selected', resource, context)
     },
-    handleToolCommand(command) {
-      if (command === 'collapse') {
-        this.collapseTreeStepwise()
-      } else if (command === 'refresh') {
-        this.refresh()
-      }
-    },
-    handlePermissionScopeChange(value) {
-      this.setPermissionScope(value)
-      this.closeToolsDropdown()
-    },
     setPermissionScope(value) {
       if (!PERMISSION_SCOPES.includes(value) || value === this.permissionScope) {
         return
@@ -596,10 +543,6 @@ export default {
         this.handleSelected(null, current)
       }
     },
-    handleUserOrderChange(value) {
-      this.setUserOrder(value)
-      this.closeToolsDropdown()
-    },
     async setUserOrder(value) {
       if (!isUserTreeOrder(value) || value === this.userOrder) {
         return
@@ -618,11 +561,9 @@ export default {
     persistSettings() {
       writeCachedSettings(this.treeSetting, {
         permissionScope: this.permissionScope,
+        showRuleCounts: this.showRuleCounts,
         userOrder: this.userOrder
       })
-    },
-    closeToolsDropdown() {
-      this.$nextTick(() => this.$refs.toolsDropdown?.handleClose?.())
     },
     getResourceType(data) {
       return toUserTreeResource(data).type
@@ -667,8 +608,8 @@ export default {
       this.searchState = { active: false, truncated: false }
       await this.$refs.tree?.refresh?.()
     },
-    collapseTreeStepwise() {
-      return this.$refs.tree?.collapseTreeStepwise?.()
+    collapseAll() {
+      return this.$refs.tree?.collapseAll?.()
     },
     reloadVisibleMetrics(options = { fresh: true, resetNormal: true }) {
       return this.$refs.tree?.reloadVisibleNodeAmounts?.(options)
@@ -772,62 +713,17 @@ export default {
   min-height: var(--user-tree-min-height, 360px);
 }
 
-.user-tree__header-actions {
-  @include treeToolbar.header-actions;
-}
-
-.user-tree__tool-button {
-  @include treeToolbar.tool-button;
-}
-
-.user-tree__tool-icon {
-  @include treeToolbar.tool-icon;
-}
-
-.user-tree__search-row {
-  @include treeToolbar.search-row;
-
-  display: block;
-}
-
-@include treeToolbar.search-transition('x-tree-search');
-
 .user-tree__search-control {
   @include treeToolbar.search-control;
 
   width: 100%;
 }
 
-.user-tree__search-control :deep(.el-input__wrapper),
-.user-tree__search-control :deep(.el-input__wrapper:hover),
-.user-tree__search-control :deep(.el-input__wrapper.is-focus) {
-  width: 100%;
-  min-height: 24px;
-  height: 24px;
-  padding-block: 0;
-  border: 0 !important;
-  outline: none !important;
-  background-color: transparent;
-  box-shadow: none !important;
-}
-
-.user-tree__search-control :deep(.el-input__inner) {
-  height: 24px;
-  line-height: 24px;
-  font-size: 12px;
-}
-
 .user-tree__resource-icon {
   flex: none;
-  width: 14px;
-  margin-right: 4px;
-  color: var(--el-text-color-secondary);
-  font-size: 12px;
-  text-align: center;
-}
-
-.user-tree :deep(.x-tree__header-actions) {
-  display: none;
+  width: var(--x-tree-icon-size, 14px);
+  height: var(--x-tree-icon-size, 14px);
+  color: var(--el-color-primary);
 }
 
 .user-tree :deep(.x-tree) {

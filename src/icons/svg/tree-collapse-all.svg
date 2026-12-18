@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-  <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-    <rect x="2" y="6.2" width="11.8" height="11.8" rx="2.4" />
-    <path d="M6.2 6.2V4.4A2.4 2.4 0 0 1 8.6 2h7A2.4 2.4 0 0 1 18 4.4v7a2.4 2.4 0 0 1-2.4 2.4h-1.8M5.4 12.1h5" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="3.5,1.5 8,5.5 12.5,1.5" />
+    <polyline points="3.5,14.5 8,10.5 12.5,14.5" />
   </g>
 </svg>

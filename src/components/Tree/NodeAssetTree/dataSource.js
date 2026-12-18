@@ -8,7 +8,14 @@ export function createNodeAssetTreeDataSource(request, { metrics } = {}) {
   return createXTreeDataSource(request, {
     root: {
       url: NODE_TREE_URL,
-      params: (payload) => getNodeAssetPageParams(payload)
+      params: (payload) => getNodeAssetPageParams(payload),
+      transform: (response, { assetsOnly }) => {
+        // Global org returns all its roots. A regular org also returns a page
+        // of child nodes, whose cursor does not apply to the flat asset list.
+        if (!assetsOnly) return response
+        const rows = Array.isArray(response) ? response : response.results
+        return rows.filter((item) => !item.pId)
+      }
     },
     children: {
       url: NODE_TREE_URL,

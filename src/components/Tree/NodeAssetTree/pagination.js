@@ -5,21 +5,29 @@ export function getNodeAssetPageParams({
   nodeLimit = 100,
   assetsLimit = 100,
   assetOrder = 'name',
+  assetsOnly = false,
   includeAssetCount = false,
   includeAssets = true,
   next = null
 } = {}) {
-  const includeNodes = next?.phase !== 'assets'
+  // Fetch the organization roots first. Only pass all=all under a root,
+  // since on the initial request it would include every descendant node.
+  const subtreeAssets = assetsOnly && Boolean(parentKey)
+  const includeNodes = !subtreeAssets && next?.phase !== 'assets'
   const loadAssets = includeAssets && !includeNodes
   return {
     ...(parentKey ? { parent_key: parentKey } : {}),
     ...(includeAssetCount === null ? {} : { include_asset_count: includeAssetCount }),
     ...(includeNodes
-      ? { node_page_size: nodeLimit, ...(next?.nodeCursor ? { node_cursor: next.nodeCursor } : {}) }
+      ? {
+          node_page_size: assetsOnly ? 1 : nodeLimit,
+          ...(next?.nodeCursor ? { node_cursor: next.nodeCursor } : {})
+        }
       : { include_nodes: false }),
     ...(loadAssets
       ? {
           include_assets: true,
+          ...(subtreeAssets ? { all: 'all' } : {}),
           asset_page_size: assetsLimit,
           ...(next?.assetOffset ? { asset_offset: next.assetOffset } : {}),
           ...(assetOrder !== 'name' ? { asset_order_by: assetOrder } : {})

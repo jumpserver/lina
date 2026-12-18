@@ -1,59 +1,55 @@
 <template>
   <div>
-    <li id="m_show_node_info" class="rmenu" tabindex="-1" @click="rMenuShowNodeInfo">
-      <i class="fa fa-info-circle" /> {{ $t('ShowNodeInfo') }}
-    </li>
-    <li class="divider" />
-    <li
-      id="m_add_asset_to_node"
-      v-if="$hasPerm('assets.change_assetnodes')"
-      class="rmenu"
-      tabindex="-1"
-      @click="rMenuAddAssetToNode"
-    >
-      <i class="fa fa-clone" /> {{ $t('AddAssetToNode') }}
-    </li>
-    <li
-      id="m_move_asset_to_node"
-      v-if="$hasPerm('assets.change_assetnodes')"
-      class="rmenu"
-      tabindex="-1"
-      @click="rMenuMoveAssetToNode"
-    >
-      <i class="fa fa-scissors" /> {{ $t('MoveAssetToNode') }}
-    </li>
-    <li
-      id="m_remove_asset_from_node"
-      v-if="$hasPerm('assets.change_assetnodes')"
-      class="rmenu"
-      tabindex="-1"
-      @click="rMenuRemoveAssetFromNode"
-    >
-      <i class="fa fa-minus-square-o" /> {{ $t('RemoveAssetFromNode') }}
-    </li>
-    <li v-if="$hasPerm('assets.change_assetnodes')" class="divider" />
-    <li
-      id="m_update_node_asset_hardware_info"
-      v-if="$hasPerm('assets.refresh_assethardwareinfo')"
-      class="rmenu tree-menu__external-item"
-      tabindex="-1"
-      @click="rMenuUpdateNodeAssetHardwareInfo"
-    >
-      <i class="fa fa-refresh" />
-      <span class="tree-menu__label">{{ $t('UpdateNodeAssetHardwareInfo') }}</span>
-      <i class="fa fa-external-link tree-menu__external-icon" />
-    </li>
-    <li
-      id="m_test_node_asset_connectivity"
-      v-if="$hasPerm('assets.test_assetconnectivity')"
-      class="rmenu tree-menu__external-item"
-      tabindex="-1"
-      @click="rMenuTestNodeAssetConnectivity"
-    >
-      <i class="fa fa-link" />
-      <span class="tree-menu__label">{{ $t('TestNodeAssetConnectivity') }}</span>
-      <i class="fa fa-external-link tree-menu__external-icon" />
-    </li>
+    <TreeContextMenuItem
+      id="m_show_node_info"
+      icon="help-info"
+      :label="$t('ShowNodeInfo')"
+      @click="rMenuShowNodeInfo"
+    />
+    <template v-if="$hasPerm('assets.change_assetnodes')">
+      <div class="x-tree-tools__divider" role="separator" />
+      <TreeContextMenuItem
+        id="m_add_asset_to_node"
+        icon="tree-asset-add"
+        :label="$t('AddAssetToNode')"
+        @click="openAssetDialog('add')"
+      />
+      <TreeContextMenuItem
+        id="m_move_asset_to_node"
+        icon="tree-asset-move"
+        :label="$t('MoveAssetToNode')"
+        @click="openAssetDialog('move')"
+      />
+      <TreeContextMenuItem
+        id="m_remove_asset_from_node"
+        icon="tree-asset-remove"
+        :label="$t('RemoveAssetFromNode')"
+        :disabled="!assets.hasDirect"
+        danger
+        @click="openAssetDialog('remove')"
+      />
+    </template>
+    <template v-if="canRefreshHardware || canTestConnectivity">
+      <div class="x-tree-tools__divider" role="separator" />
+      <TreeContextMenuItem
+        v-if="canRefreshHardware"
+        id="m_update_node_asset_hardware_info"
+        icon="nav-server"
+        :label="$t('UpdateNodeAssetHardwareInfo')"
+        :disabled="!assets.hasAny"
+        external
+        @click="runNodeTask('refresh')"
+      />
+      <TreeContextMenuItem
+        v-if="canTestConnectivity"
+        id="m_test_node_asset_connectivity"
+        icon="nav-plug"
+        :label="$t('TestNodeAssetConnectivity')"
+        :disabled="!assets.hasAny"
+        external
+        @click="runNodeTask('test')"
+      />
+    </template>
     <NodeAssetsUpdateDialog
       v-bind="nodeAssetsUpdateDialog"
       v-if="nodeAssetsUpdateDialog.visible"
@@ -94,6 +90,7 @@
 </template>
 
 <script>
+import TreeContextMenuItem from '@/components/Tree/TreeContextMenuItem.vue'
 import { runAssetTask } from '@/views/assets/Asset/runAssetTask'
 import NodeAssetsUpdateDialog from './NodeAssetsUpdateDialog'
 import Dialog from '@/components/Dialog'
@@ -101,15 +98,14 @@ import Dialog from '@/components/Dialog'
 export default {
   name: 'TreeMenu',
   components: {
+    TreeContextMenuItem,
     NodeAssetsUpdateDialog,
     Dialog
   },
   props: {
-    tree: {
-      type: Object,
-      require: true,
-      default: () => ({})
-    }
+    node: { type: Object, default: null },
+    assets: { type: Object, required: true },
+    tree: { type: Object, default: null }
   },
   data() {
     return {
@@ -124,48 +120,29 @@ export default {
       }
     }
   },
+  computed: {
+    canRefreshHardware() {
+      return this.$hasPerm('assets.refresh_assethardwareinfo')
+    },
+    canTestConnectivity() {
+      return this.$hasPerm('assets.test_assetconnectivity')
+    }
+  },
   methods: {
-    rMenuAddAssetToNode() {
-      this.nodeAssetsUpdateDialog.visible = true
-      this.nodeAssetsUpdateDialog.action = 'add'
-      this.nodeAssetsUpdateDialog.selectNode = this.getSelectedNodes()[0]
+    openAssetDialog(action) {
+      if (!this.node || (action === 'remove' && !this.assets.hasDirect)) return
+      this.nodeAssetsUpdateDialog = { visible: true, action, selectNode: this.node }
     },
-    rMenuMoveAssetToNode() {
-      this.nodeAssetsUpdateDialog.visible = true
-      this.nodeAssetsUpdateDialog.action = 'move'
-      this.nodeAssetsUpdateDialog.selectNode = this.getSelectedNodes()[0]
-    },
-    rMenuRemoveAssetFromNode() {
-      this.nodeAssetsUpdateDialog.visible = true
-      this.nodeAssetsUpdateDialog.action = 'remove'
-      this.nodeAssetsUpdateDialog.selectNode = this.getSelectedNodes()[0]
-    },
-    rMenuUpdateNodeAssetHardwareInfo() {
+    runNodeTask(action) {
+      const id = this.node?.meta?.data?.id
+      if (!id || !this.assets.hasAny) return
       this.hideMenu()
-      const currentNode = this.getSelectedNodes()[0]
-      if (!currentNode) {
-        return
-      }
-      return runAssetTask(`/api/v1/assets/nodes/${currentNode.meta.data.id}/tasks/`, {
-        action: 'refresh'
-      }).catch((error) => {
-        this.$message.error(this.$tc('UpdateErrorMsg' + ' ' + error))
-      })
-    },
-    rMenuTestNodeAssetConnectivity() {
-      this.hideMenu()
-      const currentNode = this.getSelectedNodes()[0]
-      if (!currentNode) {
-        return
-      }
-      return runAssetTask(`/api/v1/assets/nodes/${currentNode.meta.data.id}/tasks/`, {
-        action: 'test'
-      }).catch((error) => {
-        this.$message.error(this.$tc('UpdateErrorMsg' + ' ' + error))
+      return runAssetTask(`/api/v1/assets/nodes/${id}/tasks/`, { action }).catch((error) => {
+        this.$message.error(this.$tc('UpdateErrorMsg') + ' ' + error)
       })
     },
     async rMenuShowNodeInfo() {
-      const currentNode = this.getSelectedNodes()[0]
+      const currentNode = this.node
       if (!currentNode) return
 
       this.hideMenu()
@@ -183,43 +160,13 @@ export default {
       }
     },
     hideMenu() {
-      this.tree.hideRMenu()
-    },
-    getSelectedNodes() {
-      return this.tree.getSelectedNodes()
+      this.tree?.hideRMenu()
     }
   }
 }
 </script>
 
 <style lang="scss">
-.x-tree-context-menu {
-  .rmenu > i.fa:not(.tree-menu__external-icon) {
-    width: 16px;
-  }
-
-  .tree-menu__label {
-    flex: 0 1 auto;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .rmenu > .tree-menu__external-icon {
-    display: inline-flex;
-    width: 9px;
-    visibility: hidden;
-    color: var(--el-text-color-placeholder);
-    font-size: 9px;
-    line-height: 1;
-  }
-
-  .tree-menu__external-item:hover > .tree-menu__external-icon,
-  .tree-menu__external-item:focus-visible > .tree-menu__external-icon {
-    visibility: visible;
-  }
-}
-
 .node-info-dialog.dialog {
   border-radius: 8px;
 
