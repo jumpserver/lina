@@ -34,7 +34,7 @@ import profileRoutes from './profile'
 import pamViewRoutes from './pam'
 import reportsViewRoutes from './reports'
 import { getPropView } from '@/utils/jms/index'
-import { openJumpWAF } from '@/utils/jumpwaf'
+import { hasJumpGate, openJumpGate } from '@/utils/jumpgate'
 import store from '@/store'
 import { setResetRouterHandler, setRouter } from './registry'
 
@@ -75,15 +75,16 @@ export const constantRoutes = [
     ]
   },
   {
-    path: '/settings/jumpwaf',
-    name: 'JumpWAFConsole',
+    path: '/settings/jumpgate',
+    alias: '/settings/jumpwaf',
+    name: 'JumpGateConsole',
     hidden: true,
     beforeEnter: async (_to, from) => {
       const { publicSettings, currentOrgPerms } = store.getters
-      if (!publicSettings?.JUMPWAF_SSO_ENABLED || !currentOrgPerms?.includes('rbac.view_jdmc')) {
+      if (!hasJumpGate(publicSettings) || !currentOrgPerms?.includes('rbac.view_jdmc')) {
         return '/403'
       }
-      const opened = await openJumpWAF(Boolean(from.name))
+      const opened = await openJumpGate(Boolean(from.name), publicSettings)
       return !opened && !from.name ? '/' : false
     }
   },

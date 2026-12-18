@@ -1,6 +1,7 @@
 import i18n from '@/i18n/i18n'
 import empty from '@/layout/empty'
 import store from '@/store'
+import { hasJumpGate } from '@/utils/jumpgate'
 import { openJDMC } from '@/utils/jdmc'
 import { getFirstAccessibleChildPath } from '@/utils/vue'
 import { redirectLegacyFeatureSettings } from './legacy-feature'
@@ -646,14 +647,15 @@ export default {
       ]
     },
     {
-      path: '/settings/waf-console',
-      name: 'JumpWAFSettings',
-      redirect: '/settings/jumpwaf',
+      path: '/settings/gateway-console',
+      alias: '/settings/waf-console',
+      name: 'JumpGateSettings',
+      redirect: '/settings/jumpgate',
       meta: {
-        title: i18n.t('JumpWAFConsole'),
+        title: i18n.t('JumpGateConsole'),
         icon: 'nav-monitor',
         permissions: ['rbac.view_jdmc'],
-        hidden: ({ settings }) => !settings.JUMPWAF_SSO_ENABLED
+        hidden: ({ settings }) => !hasJumpGate(settings)
       }
     },
     {

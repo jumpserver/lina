@@ -5515,5 +5515,5 @@
     "SwitchScopeHint": "Press {key} to switch search scope",
     "SearchableResources": "Searchable resources"
   },
-  "JumpWAFConsole": "JumpWAF console"
+  "JumpGateConsole": "JumpGate console"
 }

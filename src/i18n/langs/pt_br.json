@@ -5490,5 +5490,5 @@
     "SwitchScopeHint": "Pressione {key} para alterar o escopo da pesquisa",
     "SearchableResources": "Recursos pesquisáveis"
   },
-  "JumpWAFConsole": "Console do JumpWAF"
+  "JumpGateConsole": "Console do JumpGate"
 }

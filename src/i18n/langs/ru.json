@@ -5489,5 +5489,5 @@
     "SwitchScopeHint": "Нажмите {key}, чтобы сменить область поиска",
     "SearchableResources": "Ресурсы для поиска"
   },
-  "JumpWAFConsole": "Консоль JumpWAF"
+  "JumpGateConsole": "Консоль JumpGate"
 }
