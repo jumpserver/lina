@@ -60,6 +60,7 @@ export default {
         showMenu: true,
         contextMenuArrow: true,
         showAssetScope: true,
+        showCountToggle: false,
         showDefaultMenu: true,
         disableUpdate: isOrgRootNode,
         disableDelete: (node) => isOrgRootNode(node) || this.menuAssets.hasAny !== false,
@@ -94,7 +95,7 @@ export default {
         hasDirect: known && (direct || leaf || amount === 0) ? amount > 0 : undefined,
         hasAny: known && (!direct || leaf || amount > 0) ? amount > 0 : undefined
       }
-      // Hidden badges have no cached count. Resolve only this menu's availability.
+      // Counts may still be loading or cover a different scope.
       const hasAssets = async (includeDescendants) => {
         const payload = nodeAssetMetricsPayload([node.meta.data.id], { includeDescendants })
         const { results } = await this.$axios.post(NODE_TREE_METRICS_URL, payload, { signal })

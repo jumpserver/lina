@@ -101,6 +101,7 @@ export default {
     const commonTreeSetting = {
       childrenPagination: true,
       countResource: 'asset',
+      showCountToggle: false,
       defaultMetricMode: 'asset_all',
       fillHeight: true,
       hasRightMenu: false,

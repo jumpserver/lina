@@ -69,8 +69,11 @@ Bind `v-model:enabled` on `TreeSettingsGroup` to make its title a switch.
 Omit `options` when only a switch is needed. Use `toggleHint` for help
 that applies to the entire switch row. Asset and account counts default
 to visible. `TabTree` remembers the switch per user, page and tree view.
-Standalone pickers can supply a `countPreferenceKey`. Permission trees
-store their switches with their existing settings.
+Standalone pickers can supply a `countPreferenceKey`. Set `showCountToggle: false`
+to keep counts visible regardless of saved preferences. This leaves scope
+choices available when `showAssetScope` is enabled. The asset list and
+granted asset views use this setting. Permission trees store their switches
+with their existing settings.
 
 When `amountsEnabled` is false, XTree hides counts and stops requesting
 metrics. Counts embedded in type names remain available in memory.
@@ -89,17 +92,18 @@ node has visible children. Counts follow the name, with room for node actions.
 
 For search below the title, set `showSearch: true`. The search button toggles
 the input and Escape closes it. Press T outside an editable field to open
-or focus the active tree's search. The key hint is visible while the input
-is empty and unfocused. `TabTree` remembers search visibility in browser
+or focus the active tree's search. Hovering the search button shows the
+T shortcut in its tooltip. `TabTree` remembers search visibility in browser
 storage per user, page, `searchPreferenceScope` and tree view. Standalone
 trees can supply a `searchPreferenceKey`. Only visibility is persisted.
 Restoring an open field leaves focus in place. Scrolling down adds a subtle
 shadow beneath the header or search field. The divider beneath an open
 search field appears only while the tree is scrolled down.
 
-Hovering the node area reveals `TreeRootActions` on the first root row.
+Hovering the node area reveals Refresh on the first root row, aligned with
+Settings. Hovering that row also reveals the collapse or expand button.
 The header and search field are outside this area. Keyboard navigation
-reveals the actions on the focused row. Refresh aligns with Settings.
+reveals the actions on the focused row.
 Collapse all closes every branch. In a single organization the same button
 then opens only the root, leaving deeper branches closed. The global
 organization has no shortcut to reopen roots. Touch devices show available

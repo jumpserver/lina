@@ -106,10 +106,8 @@
             <template #prefix>
               <el-icon><Search /></el-icon>
             </template>
-            <template #suffix>
-              <kbd v-if="!searchKeyword" class="tree-search-key" aria-hidden="true">T</kbd>
+            <template v-if="!treeSetting.showDisplayContent" #suffix>
               <el-dropdown
-                v-if="!treeSetting.showDisplayContent"
                 v-bind="treeDropdownProps"
                 ref="searchSettingsDropdown"
                 :hide-on-click="false"
@@ -616,7 +614,11 @@ export default {
       return this.treeSetting.showAssetOrder && this.displayMode !== 'nodes'
     },
     hasAssetCountSetting() {
-      return this.treeSetting.countResource === 'asset' && !this.treeSetting.showPermissionScope
+      return (
+        this.showCountToggle &&
+        this.treeSetting.countResource === 'asset' &&
+        !this.treeSetting.showPermissionScope
+      )
     },
     hasToolsMenu() {
       return (

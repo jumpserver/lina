@@ -33,9 +33,6 @@
           <template #prefix>
             <el-icon><Search /></el-icon>
           </template>
-          <template #suffix>
-            <kbd v-if="!searchValue" class="tree-search-key" aria-hidden="true">T</kbd>
-          </template>
         </el-input>
       </template>
       <template v-if="$slots['toolbar-prepend']" #prepend>
@@ -47,9 +44,10 @@
       </template>
       <TreeSettingsGroup
         v-if="hasCountSetting"
-        v-model:enabled="countsVisible"
         v-bind="scopeMenu"
+        :enabled="showCountToggle ? countsVisible : undefined"
         :model-value="assetScope"
+        @update:enabled="countsVisible = $event"
         @change="handleAssetScopeChange"
       />
       <slot :close="closeToolsDropdown" name="tools-menu" />
@@ -66,9 +64,6 @@
         >
           <template #prefix>
             <el-icon><Search /></el-icon>
-          </template>
-          <template #suffix>
-            <kbd v-if="!searchValue" class="tree-search-key" aria-hidden="true">T</kbd>
           </template>
         </el-input>
       </template>
@@ -581,8 +576,9 @@ export default {
     hasCountSetting() {
       const { countResource, countUrl, showAssetScope, amountInLabel } = this.treeSetting
       if (countResource === 'none') return false
+      if (showAssetScope) return true
+      if (!this.showCountToggle) return false
       return Boolean(
-        showAssetScope ||
         countUrl ||
         (['asset', 'account'].includes(countResource) && (this.hasAmountSource || amountInLabel))
       )

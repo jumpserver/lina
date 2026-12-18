@@ -50,9 +50,6 @@
           <template #prefix>
             <el-icon><Search /></el-icon>
           </template>
-          <template #suffix>
-            <kbd v-if="!searchKeyword" class="tree-search-key" aria-hidden="true">T</kbd>
-          </template>
         </el-input>
       </template>
     </TreeToolbar>

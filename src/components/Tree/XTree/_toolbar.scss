@@ -3,10 +3,6 @@
     transition:
       opacity 0.11s ease-out,
       transform 0.11s ease-out;
-
-    :deep(.tree-search-key) {
-      display: none;
-    }
   }
 
   .#{$name}-enter-from {
@@ -33,26 +29,6 @@
   }
   &:focus-within {
     border-color: var(--el-color-primary);
-
-    .tree-search-key {
-      display: none;
-    }
-  }
-
-  .tree-search-key {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    box-sizing: border-box;
-    min-width: 15px;
-    height: 16px;
-    padding: 0 3px;
-    border: 1px solid var(--el-border-color-lighter);
-    border-radius: var(--list-corner-radius, 4px);
-    background: transparent;
-    color: var(--tree-chevron-color);
-    font: 400 10px/1 var(--tree-font-family);
-    pointer-events: none;
   }
 
   :deep(.el-input__wrapper) {

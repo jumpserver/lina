@@ -44,11 +44,7 @@
           class="z-tree__search"
           @input="treeSearchHandle"
           @keydown.esc.stop.prevent="toggleSearch"
-        >
-          <template #suffix>
-            <kbd v-if="!treeSearchValue" class="tree-search-key" aria-hidden="true">T</kbd>
-          </template>
-        </el-input>
+        />
       </template>
     </TreeToolbar>
     <div

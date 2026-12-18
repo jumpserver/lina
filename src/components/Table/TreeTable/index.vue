@@ -17,37 +17,13 @@
         placement="bottom-start"
       >
         <span class="tree-toggle-host">
-          <button
+          <TreeSidebarToggle
             ref="expandButton"
-            aria-expanded="false"
-            :aria-label="$t('TreeSidebarExpand')"
             class="tree-toggle"
             :class="{ 'is-shortcut-focus': expandShortcutFocus }"
-            type="button"
             @blur="expandShortcutFocus = false"
             @click.stop="expandTree"
-          >
-            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <rect
-                x="1.25"
-                y="1.25"
-                width="13.5"
-                height="13.5"
-                rx="1.75"
-                stroke="currentColor"
-                stroke-width="1.5"
-              />
-              <path d="M6 2v12" stroke="currentColor" stroke-width="1.5" />
-              <path
-                d="M9 5.25 11.5 8 9 10.75"
-                class="tree-toggle__arrow"
-                stroke="currentColor"
-                stroke-width="1.4"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
-          </button>
+          />
         </span>
       </el-tooltip>
     </Teleport>
@@ -109,6 +85,7 @@ import IBox from '@/components/Common/IBox/index.vue'
 import Dialog from '@/components/Dialog/index.vue'
 import ListTable from '@/components/Table/DrawerListTable/index.vue'
 import FileTree from '@/components/Table/TreeTable/components/FileTree.vue'
+import TreeSidebarToggle from '@/components/Tree/TreeSidebarToggle.vue'
 import AutoDataZTree from '@/components/Tree/AutoDataZTree/index.vue'
 import { setUrlParam } from '@/utils/common/index'
 import { omitVueListeners, pickVueListeners } from '@/utils/vue'
@@ -146,6 +123,7 @@ export default {
   components: {
     ListTable,
     AutoDataZTree,
+    TreeSidebarToggle,
     FileTree,
     TabTree,
     IBox,
@@ -458,7 +436,7 @@ export default {
       this.expandShortcutFocus = event?.type === 'keydown' || event?.detail === 0
       this.iShowTree = false
       if (this.expandShortcutFocus) {
-        this.$nextTick(() => this.$refs.expandButton?.focus({ preventScroll: true }))
+        this.$nextTick(() => this.$refs.expandButton?.$el.focus({ preventScroll: true }))
       }
     },
     expandTree(event) {
@@ -606,57 +584,11 @@ export default {
 }
 
 .tree-toggle-host {
-  --tree-tool-size: var(--table-tool-size, 28px);
   display: inline-flex;
   flex: none;
   order: -1;
   align-self: flex-start;
   margin-inline-end: 4px;
-}
-
-.tree-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  width: var(--tree-tool-size);
-  height: var(--tree-tool-size);
-  padding: 0;
-  border: 0;
-  border-radius: 5px;
-  color: var(--tree-muted-color, var(--el-text-color-regular));
-  background: transparent;
-  cursor: pointer;
-  transition: background-color 0.15s;
-
-  > svg {
-    width: var(--table-tool-icon-size);
-    height: var(--table-tool-icon-size);
-  }
-
-  &__arrow {
-    opacity: 0;
-    transition: opacity 0.12s;
-  }
-
-  &:hover,
-  &:focus-visible:not(.is-shortcut-focus) {
-    color: var(--el-text-color-primary);
-    background: var(--tree-hover-bg);
-
-    .tree-toggle__arrow {
-      opacity: 1;
-    }
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--el-color-primary);
-  }
-
-  &.is-shortcut-focus:focus {
-    outline: none;
-    background: var(--tree-hover-bg);
-  }
 }
 
 .right {

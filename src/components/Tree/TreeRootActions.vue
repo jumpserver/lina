@@ -20,6 +20,7 @@
       placement="top"
     >
       <button
+        class="x-tree__root-toggle"
         :aria-label="toggleLabel"
         :disabled="loading"
         type="button"
@@ -105,6 +106,17 @@ export default {
     pointer-events: auto;
   }
 
+  @media (hover: hover) {
+    // A zTree li also contains its descendants. Match only the row's own controls.
+    .el-tree-node__content:not(:hover, .is-keyboard-hover) &,
+    .ztree li:not(:has(> :is(a, span):hover)) > & {
+      .x-tree__root-toggle:not(:focus-visible) {
+        opacity: 0;
+        pointer-events: none;
+      }
+    }
+  }
+
   button {
     display: inline-flex;
     align-items: center;
@@ -119,6 +131,7 @@ export default {
     color: var(--tree-muted-color);
     background: transparent;
     cursor: pointer;
+    transition: opacity 0.12s ease;
 
     &:hover:not(:disabled) {
       background: var(--tree-hover-bg) padding-box;

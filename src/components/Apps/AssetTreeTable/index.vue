@@ -228,6 +228,7 @@ export default {
               ),
               amountTypes: ['category', 'type', 'platform'],
               countResource: this.treeSetting.countResource || 'asset',
+              showCountToggle: this.treeSetting.showCountToggle,
               showAssets: false,
               showSearch: this.treeSetting.showSearch !== false,
               searchPreferenceScope: this.treeSetting.searchPreferenceScope,
