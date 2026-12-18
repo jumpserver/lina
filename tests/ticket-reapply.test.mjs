@@ -440,6 +440,8 @@ test('detail page forwards custom header actions only after a successful load, p
         iSubmenu: [],
         detailTitle: 'Ticket',
         drawer: true,
+        actionsSlot: 'headingRightSide',
+        inDrawerHeader: false,
         handleTabClick: () => {},
         loading,
         loadError,

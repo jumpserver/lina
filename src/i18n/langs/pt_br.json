@@ -5489,5 +5489,28 @@
     "SettingsHint": "Nome da configuração, nome da variável ou descrição",
     "SwitchScopeHint": "Pressione {key} para alterar o escopo da pesquisa",
     "SearchableResources": "Recursos pesquisáveis"
+  },
+  "AssetSummary": {
+    "Reachable": "Acessível",
+    "VerifiedBySession": "verificado por sessão {time}",
+    "CheckedAt": "verificado {time}",
+    "NotChecked": "Não verificado",
+    "CheckResult": "Última verificação",
+    "ConnectivityTip": "Uma sessão bem-sucedida mais recente que a última verificação conta como acessível. Sessões com falha não alteram o status."
+  },
+  "DetailHeading": {
+    "LastLogin": "Último login {time}",
+    "NeverLoggedIn": "Nunca fez login",
+    "UserCount": "Usuários: {count}",
+    "Expired": "Expirado",
+    "UserGroupCount": "Grupos: {count}",
+    "AssetCount": "Ativos: {count}",
+    "NodeCount": "Nós: {count}",
+    "NotStarted": "Não iniciado",
+    "ValidUntil": "Válido até {date}",
+    "StartsOn": "Começa em {date}",
+    "Builtin": "Integrado",
+    "GatewayCount": "Gateways: {count}",
+    "Priority": "Prioridade {priority}"
   }
 }

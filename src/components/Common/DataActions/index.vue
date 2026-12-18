@@ -27,6 +27,7 @@
           v-bind="{ ...cleanButtonAction(action), icon: '' }"
           v-else
           :class="action.name"
+          :aria-label="action.ariaLabel"
           :size="size"
           class="more-action"
         >
@@ -89,6 +90,26 @@
           </el-dropdown-menu>
         </template>
       </el-dropdown>
+
+      <el-tooltip
+        v-else-if="action.iconOnly && action.icon"
+        :content="action.tip || action.title"
+        :trigger="['hover', 'focus']"
+        :trigger-keys="[]"
+        :show-after="300"
+        placement="top"
+      >
+        <el-button
+          v-bind="cleanButtonAction(action)"
+          :aria-label="action.title"
+          :class="action.name"
+          :size="size"
+          class="action-item is-icon-only"
+          @click="handleClick(action, $event)"
+        >
+          <Icon :icon="action.icon" class="pre-icon" />
+        </el-button>
+      </el-tooltip>
 
       <el-button
         v-bind="{ ...cleanButtonAction(action), icon: '' }"

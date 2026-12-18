@@ -6,7 +6,18 @@
     :content-centered="isContentCentered"
     class="tab-page"
   >
+    <!-- Detail actions sit beside the heading only when there is no tab bar. -->
+    <template v-if="$slots.heading" #title>
+      <slot name="heading" />
+    </template>
+    <template v-if="!showTabNavigation && $slots.headingActions" #headingRightSide>
+      <slot name="headingActions" />
+    </template>
     <div :class="{ 'has-tab-navigation': showTabNavigation }" class="tab-page-wrapper">
+      <!-- Object identity and status, shown above the tabs so every tab keeps the same context. -->
+      <div v-if="$slots.summary" class="tab-page-summary">
+        <slot name="summary" />
+      </div>
       <div v-if="showTabNavigation || $slots.headingRightSide" class="tab-page-submenu">
         <el-tabs
           v-if="showTabNavigation"
@@ -45,8 +56,10 @@
           </template>
         </el-tabs>
 
-        <div v-if="$slots.headingRightSide" class="tab-page-submenu-right">
-          <slot name="headingRightSide" />
+        <div v-if="$slots.headingRightSide || $slots.headingActions" class="tab-page-submenu-right">
+          <slot name="headingRightSide">
+            <slot name="headingActions" />
+          </slot>
         </div>
       </div>
 
@@ -63,7 +76,7 @@
           </slot>
         </el-alert>
         <template v-if="!loading">
-          <slot>
+          <slot :showTabNavigation="showTabNavigation">
             <keep-alive v-if="computeActiveComponent">
               <component :is="computeActiveComponent" />
             </keep-alive>
@@ -622,6 +635,13 @@ export default {
     border-bottom: 0;
   }
 
+  .tab-page-summary {
+    flex: none;
+    min-width: 0;
+    padding: 2px var(--page-inline-padding, 20px) 10px;
+    background-color: var(--page-background-color, #fff);
+  }
+
   .tab-page-wrapper {
     height: 100%;
     display: flex;
@@ -675,6 +695,10 @@ export default {
     margin-left: 12px;
     padding-right: var(--page-inline-padding, 20px);
     flex-shrink: 0;
+  }
+
+  .tab-page-submenu-right:only-child {
+    margin-left: auto;
   }
 
   .tab-page-submenu-right :deep(.el-button) {

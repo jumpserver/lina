@@ -187,6 +187,16 @@ export function loadPlatformIcon(name, type, iconUrl) {
   return getAssetUrlOr(`img/icons/${filename}`, 'img/icons/other.png')
 }
 
+// Detail headers use the menu icon when the platform has no specific image.
+export function platformHeadingIcon(object) {
+  const src = loadPlatformIcon(
+    object.platform?.name || object.name,
+    object.type?.value,
+    object.icon_url
+  )
+  return src && src !== loadPlatformIcon('', 'other') ? { src } : null
+}
+
 export function fallbackPlatformIcon(event) {
   const image = event.target
   const fallback = loadPlatformIcon('', 'other')

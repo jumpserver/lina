@@ -1,5 +1,10 @@
 <template>
-  <GenericDetailPage v-bind="config" v-model:active-menu="config.activeMenu" v-model:object="group">
+  <GenericDetailPage
+    v-bind="config"
+    v-model:active-menu="config.activeMenu"
+    v-model:object="group"
+    :heading="heading"
+  >
     <keep-alive>
       <component :is="config.activeMenu" :object="group" />
     </keep-alive>
@@ -10,6 +15,7 @@
 import { GenericDetailPage } from '@/layout/components'
 import GroupInfo from './GroupInfo'
 import GroupUser from './GroupUser'
+import { compactMeta } from '@/layout/components/GenericDetailPage/heading'
 
 export default {
   components: {
@@ -33,6 +39,18 @@ export default {
             name: 'GroupUser'
           }
         ]
+      }
+    }
+  },
+  computed: {
+    heading() {
+      if (!this.group?.id) return null
+      const count = (this.group.users || []).length
+      return {
+        meta: compactMeta([
+          { key: 'users', text: this.$t('DetailHeading.UserCount', { count }) },
+          { key: 'comment', text: this.group.comment, title: this.group.comment }
+        ])
       }
     }
   },

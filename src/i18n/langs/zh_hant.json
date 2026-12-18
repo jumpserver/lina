@@ -5493,5 +5493,28 @@
     "SettingsHint": "設定名稱、變數名稱或說明",
     "SwitchScopeHint": "按 {key} 鍵切換搜尋範圍",
     "SearchableResources": "搜尋資源"
+  },
+  "AssetSummary": {
+    "Reachable": "可連線",
+    "VerifiedBySession": "會話驗證 {time}",
+    "CheckedAt": "檢測於 {time}",
+    "NotChecked": "未檢測",
+    "CheckResult": "最近檢測",
+    "ConnectivityTip": "最近一次成功會話晚於檢測時間時，視為可連線；失敗的會話不會改變狀態。"
+  },
+  "DetailHeading": {
+    "LastLogin": "上次登入 {time}",
+    "NeverLoggedIn": "從未登入",
+    "UserCount": "{count} 個使用者",
+    "Expired": "已過期",
+    "UserGroupCount": "{count} 個使用者組",
+    "AssetCount": "{count} 個資產",
+    "NodeCount": "{count} 個節點",
+    "NotStarted": "未生效",
+    "ValidUntil": "有效期至 {date}",
+    "StartsOn": "{date} 起生效",
+    "Builtin": "內建",
+    "GatewayCount": "{count} 個閘道",
+    "Priority": "優先級 {priority}"
   }
 }

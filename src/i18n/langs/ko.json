@@ -5491,5 +5491,28 @@
     "SettingsHint": "설정 이름, 변수명 또는 설명",
     "SwitchScopeHint": "{key} 키를 눌러 검색 범위를 전환합니다",
     "SearchableResources": "검색 가능한 리소스"
+  },
+  "AssetSummary": {
+    "Reachable": "연결 가능",
+    "VerifiedBySession": "세션으로 확인 {time}",
+    "CheckedAt": "{time} 확인",
+    "NotChecked": "확인 안 됨",
+    "CheckResult": "최근 확인",
+    "ConnectivityTip": "최근 확인 이후 성공한 세션이 있으면 연결 가능으로 표시합니다. 실패한 세션은 상태를 바꾸지 않습니다."
+  },
+  "DetailHeading": {
+    "LastLogin": "마지막 로그인 {time}",
+    "NeverLoggedIn": "로그인 기록 없음",
+    "UserCount": "사용자 {count}명",
+    "Expired": "만료됨",
+    "UserGroupCount": "사용자 그룹 {count}개",
+    "AssetCount": "자산 {count}개",
+    "NodeCount": "노드 {count}개",
+    "NotStarted": "시작 전",
+    "ValidUntil": "{date}까지 유효",
+    "StartsOn": "{date}부터 유효",
+    "Builtin": "기본 제공",
+    "GatewayCount": "게이트웨이 {count}개",
+    "Priority": "우선순위 {priority}"
   }
 }

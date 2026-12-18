@@ -5488,5 +5488,28 @@
     "SettingsHint": "设置名称、变量名或描述",
     "SwitchScopeHint": "按 {key} 键切换搜索范围",
     "SearchableResources": "搜索资源"
+  },
+  "AssetSummary": {
+    "Reachable": "可连接",
+    "VerifiedBySession": "会话验证 {time}",
+    "CheckedAt": "检测于 {time}",
+    "NotChecked": "未检测",
+    "CheckResult": "最近检测",
+    "ConnectivityTip": "最近一次成功会话晚于检测时间时，视为可连接；失败的会话不会改变状态。"
+  },
+  "DetailHeading": {
+    "LastLogin": "上次登录 {time}",
+    "NeverLoggedIn": "从未登录",
+    "UserCount": "{count} 个用户",
+    "Expired": "已过期",
+    "UserGroupCount": "{count} 个用户组",
+    "AssetCount": "{count} 个资产",
+    "NodeCount": "{count} 个节点",
+    "NotStarted": "未生效",
+    "ValidUntil": "有效期至 {date}",
+    "StartsOn": "{date} 起生效",
+    "Builtin": "内置",
+    "GatewayCount": "{count} 个网关",
+    "Priority": "优先级 {priority}"
   }
 }

@@ -4,6 +4,7 @@
       v-bind="config"
       v-model:active-menu="config.activeMenu"
       v-model:object="account"
+      :heading="heading"
     >
       <keep-alive>
         <component :is="config.activeMenu" :object="account" />
@@ -24,6 +25,7 @@
 import Detail from './Detail.vue'
 import { GenericDetailPage, TabPage } from '@/layout/components'
 import AccountCreateUpdate from '@/components/Apps/AccountListTable/AccountCreateUpdate.vue'
+import { buildAccountHeading } from './heading'
 
 export default {
   components: {
@@ -56,6 +58,11 @@ export default {
           }
         }
       }
+    }
+  },
+  computed: {
+    heading() {
+      return buildAccountHeading(this, this.account)
     }
   },
   methods: {

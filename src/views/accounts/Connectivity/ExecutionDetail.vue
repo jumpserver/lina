@@ -3,18 +3,15 @@
     ref="detailPage"
     :key="connectivity.type"
     v-model:object="execution"
+    :heading="heading"
     v-model:active-menu="activeMenu"
     :url="connectivity.executionUrl"
     :submenu="submenu"
     :actions="{ hasUpdate: false, hasDelete: false }"
+    :extra-actions="executionActions"
     :has-activity="false"
-    :get-title="(object) => object.snapshot?.name || object.id || $t('ExecutionDetail')"
+    :get-title="automationExecutionTitle"
   >
-    <template #headingRightSide>
-      <el-button @click="$refs.detailPage.loadObject()">{{ $t('Refresh') }}</el-button>
-      <el-button @click="openLog">{{ $t('Log') }}</el-button>
-      <el-button type="primary" @click="reportVisible = true">{{ $t('Report') }}</el-button>
-    </template>
     <RecordList v-if="execution.id && activeMenu === 'records'" :execution-id="execution.id" />
     <template v-else-if="execution.id">
       <AutoDetailCard
@@ -72,6 +69,7 @@
 </template>
 
 <script>
+import { automationExecutionTitle, buildAutomationExecutionHeading } from '@/views/accounts/heading'
 import { GenericDetailPage } from '@/layout/components'
 import AutoDetailCard from '@/components/Cards/DetailCard/auto.vue'
 import IBox from '@/components/Common/IBox'
@@ -88,6 +86,27 @@ export default {
     return { execution: {}, activeMenu: 'basic', reportVisible: false, page: 1, pageSize: 20 }
   },
   computed: {
+    heading() {
+      return buildAutomationExecutionHeading(this, this.execution)
+    },
+    executionActions() {
+      return [
+        {
+          name: 'report',
+          title: this.$t('Report'),
+          type: 'primary',
+          callback: () => {
+            this.reportVisible = true
+          }
+        },
+        {
+          name: 'refresh',
+          title: this.$t('Refresh'),
+          callback: () => this.$refs.detailPage.loadObject()
+        },
+        { name: 'log', title: this.$t('Log'), callback: this.openLog }
+      ]
+    },
     submenu() {
       return [
         { name: 'basic', title: this.$t('BasicInfo') },
@@ -122,6 +141,7 @@ export default {
     }
   },
   methods: {
+    automationExecutionTitle,
     openLog() {
       openTaskPage(this.execution.id)
     }

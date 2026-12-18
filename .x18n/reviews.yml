@@ -1687,6 +1687,66 @@ sources:
   AssetSelectSelectedCount:
     pt_br: e885d99d81be3
     vi: e885d99d81be3
+  AssetSummary.CheckResult:
+    es: 8249f27404ccd
+    fr: 8249f27404ccd
+    ja: 8249f27404ccd
+    ko: 8249f27404ccd
+    pt_br: 8249f27404ccd
+    ru: 8249f27404ccd
+    vi: 8249f27404ccd
+    zh: 8249f27404ccd
+    zh_hant: 8249f27404ccd
+  AssetSummary.CheckedAt:
+    es: e91d65091b33
+    fr: e91d65091b33
+    ja: e91d65091b33
+    ko: e91d65091b33
+    pt_br: e91d65091b33
+    ru: e91d65091b33
+    vi: e91d65091b33
+    zh: e91d65091b33
+    zh_hant: e91d65091b33
+  AssetSummary.ConnectivityTip:
+    es: 1a5887b5d0a42f
+    fr: 1a5887b5d0a42f
+    ja: 1a5887b5d0a42f
+    ko: 1a5887b5d0a42f
+    pt_br: 1a5887b5d0a42f
+    ru: 1a5887b5d0a42f
+    vi: 1a5887b5d0a42f
+    zh: 1a5887b5d0a42f
+    zh_hant: 1a5887b5d0a42f
+  AssetSummary.NotChecked:
+    es: 1de729dfb93886
+    fr: 1de729dfb93886
+    ja: 1de729dfb93886
+    ko: 1de729dfb93886
+    pt_br: 1de729dfb93886
+    ru: 1de729dfb93886
+    vi: 1de729dfb93886
+    zh: 1de729dfb93886
+    zh_hant: 1de729dfb93886
+  AssetSummary.Reachable:
+    es: 170332e49a7a7b
+    fr: 170332e49a7a7b
+    ja: 170332e49a7a7b
+    ko: 170332e49a7a7b
+    pt_br: 170332e49a7a7b
+    ru: 170332e49a7a7b
+    vi: 170332e49a7a7b
+    zh: 170332e49a7a7b
+    zh_hant: 170332e49a7a7b
+  AssetSummary.VerifiedBySession:
+    es: d8f4b5b599d28
+    fr: d8f4b5b599d28
+    ja: d8f4b5b599d28
+    ko: d8f4b5b599d28
+    pt_br: d8f4b5b599d28
+    ru: d8f4b5b599d28
+    vi: d8f4b5b599d28
+    zh: d8f4b5b599d28
+    zh_hant: d8f4b5b599d28
   AssetType:
     fr: dbd9e88a3ee97
     pt_br: dbd9e88a3ee97
@@ -4919,6 +4979,136 @@ sources:
   DestinationPort:
     ja: 1bf565c57d16cc
     ko: 1bf565c57d16cc
+  DetailHeading.AssetCount:
+    es: 17bf5fc8eb0fa3
+    fr: 17bf5fc8eb0fa3
+    ja: 17bf5fc8eb0fa3
+    ko: 17bf5fc8eb0fa3
+    pt_br: 17bf5fc8eb0fa3
+    ru: 17bf5fc8eb0fa3
+    vi: 17bf5fc8eb0fa3
+    zh: 17bf5fc8eb0fa3
+    zh_hant: 17bf5fc8eb0fa3
+  DetailHeading.Builtin:
+    es: 1104b68aa54b6
+    fr: 1104b68aa54b6
+    ja: 1104b68aa54b6
+    ko: 1104b68aa54b6
+    pt_br: 1104b68aa54b6
+    ru: 1104b68aa54b6
+    vi: 1104b68aa54b6
+    zh: 1104b68aa54b6
+    zh_hant: 1104b68aa54b6
+  DetailHeading.Expired:
+    es: 1b0fe7b41d1b86
+    fr: 1b0fe7b41d1b86
+    ja: 1b0fe7b41d1b86
+    ko: 1b0fe7b41d1b86
+    pt_br: 1b0fe7b41d1b86
+    ru: 1b0fe7b41d1b86
+    vi: 1b0fe7b41d1b86
+    zh: 1b0fe7b41d1b86
+    zh_hant: 1b0fe7b41d1b86
+  DetailHeading.GatewayCount:
+    es: e53b7a28649bb
+    fr: e53b7a28649bb
+    ja: e53b7a28649bb
+    ko: e53b7a28649bb
+    pt_br: e53b7a28649bb
+    ru: e53b7a28649bb
+    vi: e53b7a28649bb
+    zh: e53b7a28649bb
+    zh_hant: e53b7a28649bb
+  DetailHeading.LastLogin:
+    es: 6af9577add44f
+    fr: 6af9577add44f
+    ja: 6af9577add44f
+    ko: 6af9577add44f
+    pt_br: 6af9577add44f
+    ru: 6af9577add44f
+    vi: 6af9577add44f
+    zh: 6af9577add44f
+    zh_hant: 6af9577add44f
+  DetailHeading.NeverLoggedIn:
+    es: 9dcb46c1bff10
+    fr: 9dcb46c1bff10
+    ja: 9dcb46c1bff10
+    ko: 9dcb46c1bff10
+    pt_br: 9dcb46c1bff10
+    ru: 9dcb46c1bff10
+    vi: 9dcb46c1bff10
+    zh: 9dcb46c1bff10
+    zh_hant: 9dcb46c1bff10
+  DetailHeading.NodeCount:
+    es: 1511e718657c65
+    fr: 1511e718657c65
+    ja: 1511e718657c65
+    ko: 1511e718657c65
+    pt_br: 1511e718657c65
+    ru: 1511e718657c65
+    vi: 1511e718657c65
+    zh: 1511e718657c65
+    zh_hant: 1511e718657c65
+  DetailHeading.NotStarted:
+    es: a88520a2a601a
+    fr: a88520a2a601a
+    ja: a88520a2a601a
+    ko: a88520a2a601a
+    pt_br: a88520a2a601a
+    ru: a88520a2a601a
+    vi: a88520a2a601a
+    zh: a88520a2a601a
+    zh_hant: a88520a2a601a
+  DetailHeading.Priority:
+    es: 1e516982c4dcef
+    fr: 1e516982c4dcef
+    ja: 1e516982c4dcef
+    ko: 1e516982c4dcef
+    pt_br: 1e516982c4dcef
+    ru: 1e516982c4dcef
+    vi: 1e516982c4dcef
+    zh: 1e516982c4dcef
+    zh_hant: 1e516982c4dcef
+  DetailHeading.StartsOn:
+    es: 17924e88d0f5fc
+    fr: 17924e88d0f5fc
+    ja: 17924e88d0f5fc
+    ko: 17924e88d0f5fc
+    pt_br: 17924e88d0f5fc
+    ru: 17924e88d0f5fc
+    vi: 17924e88d0f5fc
+    zh: 17924e88d0f5fc
+    zh_hant: 17924e88d0f5fc
+  DetailHeading.UserCount:
+    es: 31cfa814732b1
+    fr: 31cfa814732b1
+    ja: 31cfa814732b1
+    ko: 31cfa814732b1
+    pt_br: 31cfa814732b1
+    ru: 31cfa814732b1
+    vi: 31cfa814732b1
+    zh: 31cfa814732b1
+    zh_hant: 31cfa814732b1
+  DetailHeading.UserGroupCount:
+    es: 1a2cd88cb74ce8
+    fr: 1a2cd88cb74ce8
+    ja: 1a2cd88cb74ce8
+    ko: 1a2cd88cb74ce8
+    pt_br: 1a2cd88cb74ce8
+    ru: 1a2cd88cb74ce8
+    vi: 1a2cd88cb74ce8
+    zh: 1a2cd88cb74ce8
+    zh_hant: 1a2cd88cb74ce8
+  DetailHeading.ValidUntil:
+    es: 1e83e2599269f6
+    fr: 1e83e2599269f6
+    ja: 1e83e2599269f6
+    ko: 1e83e2599269f6
+    pt_br: 1e83e2599269f6
+    ru: 1e83e2599269f6
+    vi: 1e83e2599269f6
+    zh: 1e83e2599269f6
+    zh_hant: 1e83e2599269f6
   Details:
     pt_br: 1861d6aaa148cb
     vi: 1861d6aaa148cb
