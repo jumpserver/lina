@@ -17,6 +17,7 @@ import DataTable from '@/components/Table/DataTable/index.vue'
 export default {
   name: 'AttrInput',
   components: { DataTable, GenericCreateUpdateForm },
+  emits: ['submit'],
   props: {
     formConfig: {
       type: Object,

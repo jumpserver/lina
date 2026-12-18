@@ -368,6 +368,16 @@ export default {
     this.enableWS()
     this.initData()
   },
+  beforeUnmount() {
+    // 离开页面时关闭日志 WebSocket 并停止计时，避免回调访问已销毁的 xterm
+    clearInterval(this.executionInfo.cancel)
+    if (this.ws) {
+      this.ws.onmessage = null
+      this.ws.onerror = null
+      this.ws.close()
+      this.ws = null
+    }
+  },
   methods: {
     async initData() {
       this.recoverStatus()
