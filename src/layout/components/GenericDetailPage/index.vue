@@ -218,8 +218,6 @@ export default {
         {
           name: 'delete',
           title: this.$t('Delete'),
-          type: 'danger',
-          plain: true,
           icon: 'el-icon-delete',
           can: this.validActions.canDelete,
           has: this.validActions.hasDelete,
@@ -585,11 +583,19 @@ export default {
     padding: 0;
     font-size: 15px;
   }
+
+  :deep(.el-button.delete:not(.is-disabled):is(:hover, :focus-visible)) {
+    --el-button-outline-color: var(--el-color-danger-light-5);
+    color: var(--el-color-danger);
+    border-color: var(--el-color-danger-light-5);
+    background-color: var(--el-color-danger-light-9);
+  }
 }
 </style>
 
 <style lang="scss">
-.action-dropdown .el-dropdown-menu__item.detail-delete-action:not(.is-disabled) {
-  color: var(--el-color-danger);
+.action-dropdown .el-dropdown-menu__item.detail-delete-action {
+  --el-dropdown-menuItem-hover-color: var(--el-color-danger);
+  --el-dropdown-menuItem-hover-fill: var(--el-color-danger-light-9);
 }
 </style>

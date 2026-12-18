@@ -640,7 +640,7 @@ test('URL extras cannot override the detail identity or runtime action', async (
   f.app.unmount()
 })
 
-test('detail and form pages use their entry context for presentation on first render', async () => {
+async function loadDetailPage() {
   const runtime = await import(
     `data:text/javascript;base64,${Buffer.from(await source('libs/context/runtime.js')).toString('base64')}`
   )
@@ -664,6 +664,58 @@ test('detail and form pages use their entry context for presentation on first re
     pagePresentation,
     _: lodash
   })
+  return { DetailPage, pagePresentation }
+}
+
+test('asset drawers expose edit and delete using asset permissions even over another resource', async () => {
+  const { DetailPage } = await loadDetailPage()
+  let detail
+  DetailPage.render = function () {
+    detail = this
+    return null
+  }
+  const path = 'views/assets/Asset/AssetDetail/index.vue'
+  const AssetDetail = await load(path, {
+    GenericDetailPage: DetailPage, TabPage, Detail: {}, Account: {}, PermUserList: {},
+    AssetSession: {}, AssetCommand: {}, _: lodash, buildAssetHeading: () => null,
+    publishAssetPageContext() {}, clearAssetPageContext() {}
+  })
+  const { code } = compile(parse(await source(path)).descriptor.template.content, {
+    mode: 'function', prefixIdentifiers: true
+  })
+  AssetDetail.render = new Function('Vue', code)(Vue)
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: '/accounts', name: 'AccountList', component: {} }]
+  })
+  await router.push('/accounts')
+  const app = renderer().createApp(Drawer, {
+    visible: true, component: AssetDetail,
+    componentProps: { drawerContext: { isDrawer: true, action: 'detail', id: 'A' } }
+  })
+  const permissions = new Set(['assets.change_asset', 'assets.delete_asset'])
+  app.use(createStore({ getters: { inDrawer: () => true, currentOrgIsRoot: () => false } }))
+  app.use(router)
+  app.use(createContextService({ router }))
+  Object.assign(app.config.globalProperties, {
+    $t: (key) => key,
+    $hasCurrentResAction: () => false,
+    $hasPerm: (perm) => permissions.has(perm),
+    $axios: { get: async () => ({ id: 'A', name: 'web-01' }) }
+  })
+  app.mount({ children: [] })
+  await flush()
+  assert.equal(detail.inDrawerHeader, true)
+  assert.equal(detail.hasRightSide, true)
+  const actions = () => detail.primaryActions.map((a) => [a.name, a.iconOnly, lodash.result(a, 'can')])
+  assert.deepEqual(actions(), [['update', true, true], ['delete', true, true]])
+  permissions.delete('assets.delete_asset')
+  assert.deepEqual(actions(), [['update', true, true], ['delete', true, false]])
+  app.unmount()
+})
+
+test('detail and form pages use their entry context for presentation on first render', async () => {
+  const { DetailPage, pagePresentation } = await loadDetailPage()
   const FormPage = await load('layout/components/GenericCreateUpdatePage/index.vue', {
     IBox: {},
     Page: {},

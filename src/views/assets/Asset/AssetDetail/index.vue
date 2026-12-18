@@ -4,6 +4,7 @@
     v-model:active-menu="config.activeMenu"
     v-model:object="asset"
     :heading="heading"
+    has-right-side
   >
     <keep-alive v-if="config.activeMenu">
       <component :is="config.activeMenu" :exclude="'Account'" :object="asset" />
@@ -68,8 +69,11 @@ export default {
             hidden: () => !this.$hasPerm('terminal.view_command')
           }
         ],
-        hasRightSide: true,
         actions: {
+          // Local drawers can open over a page for a different resource.
+          canUpdate: () =>
+            !this.$store.getters.currentOrgIsRoot && this.$hasPerm('assets.change_asset'),
+          canDelete: () => this.$hasPerm('assets.delete_asset'),
           updateRoute: () => {
             const category = this.asset.category.value || 'host'
             const routerName = _.capitalize(category) + 'Update'

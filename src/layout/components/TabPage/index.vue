@@ -683,6 +683,16 @@ export default {
     overflow: visible;
   }
 
+  // Reserve the action column even when long tab labels overflow a narrow drawer.
+  .tab-page-wrapper.has-tab-navigation > .tab-page-submenu:has(> .tab-page-submenu-right) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+
+    > .page-submenu {
+      overflow: hidden;
+    }
+  }
+
   .tab-page-submenu .page-submenu {
     flex: 1 1 auto;
     min-width: 0;
