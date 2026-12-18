@@ -88,6 +88,18 @@
             <template v-if="$slots['node-icon']" #node-icon="slotProps">
               <slot name="node-icon" v-bind="slotProps" />
             </template>
+            <template
+              v-else-if="activeTreeSetting.assetIconMode === 'type'"
+              #node-icon="{ data, node }"
+            >
+              <AssetTypeIcon
+                :data="data"
+                :parent-type="node.parent?.data?.meta?._type"
+                :platform="
+                  data.meta?.type === 'platform' ? platformsById.get(String(data.id)) : undefined
+                "
+              />
+            </template>
             <template v-if="$slots['node-actions']" #node-actions="slotProps">
               <slot name="node-actions" v-bind="slotProps" />
             </template>
@@ -104,6 +116,7 @@
 </template>
 
 <script>
+import AssetTypeIcon from '@/components/Tree/AssetTypeIcon.vue'
 import AutoDataZTree from '@/components/Tree/AutoDataZTree/index.vue'
 import { getTreeCountPreferenceKey } from '@/components/Tree/countPreference'
 import { treeDropdownProps, treeMenuProps } from '@/components/Tree/dropdown'
@@ -128,7 +141,7 @@ const FORWARDED_TREE_EVENTS = Object.freeze([
 
 export default {
   name: 'TabTree',
-  components: { Icon, TreePanel },
+  components: { AssetTypeIcon, Icon, TreePanel },
   emits: [
     'active-tree-ready',
     'children-truncated',
@@ -183,6 +196,10 @@ export default {
     }
   },
   computed: {
+    platformsById() {
+      const platforms = this.$store.state.assets?.platforms || []
+      return new Map(platforms.map((platform) => [String(platform.id), platform]))
+    },
     iActiveMenu: {
       get() {
         return this.activeMenu

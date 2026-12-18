@@ -179,12 +179,9 @@
       @url-change="$emit('url-change', $event)"
     >
       <template #node-icon="{ data, expanded, leaf }">
-        <img
+        <TreePlatformIcon
           v-if="isAsset(data) && (usesPlatformAssetIcons || data?.meta?.data?.icon_url)"
           :src="getAssetPlatformIcon(data)"
-          alt=""
-          class="node-asset-tree__asset-icon node-asset-tree__platform-icon"
-          @error="fallbackPlatformIcon"
         />
         <Icon
           v-else-if="isAsset(data)"
@@ -232,6 +229,7 @@
 <script>
 import Icon from '@/components/Widgets/Icon'
 import TreeFolderIcon from '@/components/Tree/TreeFolderIcon.vue'
+import TreePlatformIcon from '@/components/Tree/TreePlatformIcon.vue'
 import { useTreeCountVisibility } from '@/components/Tree/countPreference'
 import { treeDropdownProps, treeMenuProps } from '@/components/Tree/dropdown'
 import NodeOptions from './NodeOptions.vue'
@@ -241,7 +239,7 @@ import { useTreeSearchVisibility } from '@/components/Tree/searchPreference'
 import XTree from '@/components/Tree/XTree/index.vue'
 import { createXTreeSetting, X_TREE_LOAD_MODES } from '@/components/Tree/XTree/config'
 import { combineNodeAssetPagination } from './pagination'
-import { fallbackPlatformIcon, loadPlatformIcon } from '@/utils/jms/index'
+import { loadPlatformIcon } from '@/utils/jms/index'
 import {
   isNodeAssetMetricMode,
   NODE_ASSET_METRIC_MODES,
@@ -342,7 +340,15 @@ function responseWithResults(response, results) {
  */
 export default {
   name: 'NodeAssetTree',
-  components: { Icon, NodeOptions, TreeFolderIcon, TreeSettingsGroup, TreeToolbar, XTree },
+  components: {
+    Icon,
+    NodeOptions,
+    TreeFolderIcon,
+    TreePlatformIcon,
+    TreeSettingsGroup,
+    TreeToolbar,
+    XTree
+  },
   props: {
     dataSource: {
       type: Object,
@@ -703,7 +709,7 @@ export default {
           const id = item?.id ?? item?.node_id ?? item?.resource_id
           return `${item?.type || 'node'}:${id}`
         },
-        getNodeLabel: this.treeSetting.getNodeLabel || this.getResourceLabel,
+        getNodeLabelParts: this.getResourceLabelParts,
         getChildrenViewOptions: this.getNodeViewOptions,
         getNodeKey: (node) => node?.meta?.data?.tree_id ?? node?.id,
         getNodeAmountTitle: this.getMetricAmountTitle,
@@ -1212,12 +1218,15 @@ export default {
       return data?.meta?.type === 'asset'
     },
     getResourceLabel(data) {
+      return this.getResourceLabelParts(data).join('')
+    },
+    getResourceLabelParts(data) {
       if (!this.isAsset(data)) {
-        return data?.name || data?.meta?.data?.value || ''
+        return [data?.name || data?.meta?.data?.value || '']
       }
       const name = data?.meta?.data?.name || data?.name || ''
       const address = data?.address || data?.meta?.data?.address || ''
-      return name && address ? `${name} (${address})` : name || address
+      return name && address ? [name, ` (${address})`] : [name || address]
     },
     shouldHandleAmount(data) {
       return this.activeAmountTypes.includes(data?.meta?.type)
@@ -1245,7 +1254,6 @@ export default {
         'other'
       return loadPlatformIcon(platformName, String(platformType).toLowerCase())
     },
-    fallbackPlatformIcon,
     getMetricAmountTitle(node) {
       if (this.effectiveMetricMode.startsWith('account_')) {
         if (this.isAsset(node)) {
@@ -1389,11 +1397,6 @@ export default {
   color: var(--el-text-color-secondary);
   font-size: var(--x-tree-icon-size, 14px);
   text-align: center;
-}
-
-.node-asset-tree__platform-icon {
-  display: inline-block;
-  object-fit: contain;
 }
 
 .node-asset-tree__node-tools {

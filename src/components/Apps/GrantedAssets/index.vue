@@ -187,6 +187,7 @@ export default {
             amountPredicate: (node) =>
               String(node?.id) === 'ROOT' ||
               ['category', 'type', 'platform'].includes(node?.meta?.type),
+            assetIconMode: 'type',
             amountTypes: ['category', 'type', 'platform'],
             childrenPagination: false,
             dataSource: typeTreeDataSource,
