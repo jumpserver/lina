@@ -620,7 +620,7 @@
   "ChatAIPrivateContext": "Les conversations sont isolées par organisation et visibles uniquement par vous et les super administrateurs",
   "ChatAIProvider": "Protocole du modèle",
   "ChatAIProxy": "Proxy réseau (facultatif)",
-  "ChatAIProxyHint": "Utilisé uniquement par le backend JumpServer lors du contact avec le fournisseur de modèle.",
+  "ChatAIProxyHint": "Indiquez l’URL du proxy HTTP ou HTTPS avec l’hôte et, si nécessaire, le port. Omettez les identifiants, le chemin, les paramètres de requête et les fragments.",
   "ChatAIProxyPlaceholder": "Par exemple : http://127.0.0.1:7890",
   "ChatAIQueued": "En file d'attente",
   "ChatAIReadiness": "VÉRIFICATION DE PRÉPARATION",
@@ -5394,7 +5394,13 @@
     "APIHelp": "Connectez l’assistant intégré à un fournisseur de modèles compatible avec l’API OpenAI.",
     "KeyHelp": "Laissez ce champ vide pour conserver la clé enregistrée.",
     "KeyDetails": "Si vous modifiez l’URL du service ou le proxy, saisissez à nouveau la clé API. Cela évite d’envoyer la clé enregistrée à un autre service.",
-    "ModelHelp": "Récupérez la liste des modèles auprès du fournisseur ou saisissez l’identifiant d’un modèle et appuyez sur Entrée."
+    "ModelHelp": "Récupérez la liste des modèles auprès du fournisseur ou saisissez l’identifiant d’un modèle et appuyez sur Entrée.",
+    "APIType": "API du modèle",
+    "APITypeHelp": "Le mode automatique essaie d’abord Responses, puis passe à Chat Completions si le fournisseur ne prend pas en charge Responses.",
+    "Responses": "API Responses",
+    "ChatCompletions": "API Chat Completions",
+    "IgnoreCertHelp": "Sans vérification TLS, l’identité du serveur ne peut pas être confirmée. La clé API et les conversations risquent d’être exposées.",
+    "ProxyInvalid": "Saisissez une URL de proxy HTTP ou HTTPS valide."
   },
   "SSHCAForm": {
     "Notice": "OpenBao délivre des certificats SSH de courte durée aux comptes d’actifs pour les connexions SSH et SFTP.",

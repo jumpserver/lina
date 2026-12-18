@@ -2570,7 +2570,7 @@
   "ChatAIAPIKeySavedHint": "The key is stored only by JumpServer. Leave it blank to keep the saved key.",
   "ChatAIProxy": "Network proxy (optional)",
   "ChatAIProxyPlaceholder": "For example: http://127.0.0.1:7890",
-  "ChatAIProxyHint": "Used only by the JumpServer backend when contacting the model provider.",
+  "ChatAIProxyHint": "Use an HTTP or HTTPS proxy URL with a host and optional port. Omit credentials, paths, query parameters and fragments.",
   "ChatAIModel": "Model",
   "ChatAIModelPlaceholder": "Search or enter a model ID",
   "ChatAIRefreshModels": "Discover models",
@@ -5360,7 +5360,13 @@
     "APIHelp": "Connect the built-in assistant to an OpenAI-compatible model provider.",
     "KeyHelp": "Leave blank to keep the saved key.",
     "KeyDetails": "If you change the service URL or proxy, re-enter the API key. This prevents the saved key from being sent to a different service.",
-    "ModelHelp": "Fetch models from the provider or enter a model ID and press Enter."
+    "ModelHelp": "Fetch models from the provider or enter a model ID and press Enter.",
+    "APIType": "Model API",
+    "APITypeHelp": "Automatic mode tries Responses first and switches to Chat Completions if the provider does not support Responses.",
+    "Responses": "Responses API",
+    "ChatCompletions": "Chat Completions API",
+    "IgnoreCertHelp": "Skipping TLS verification prevents server authentication and can expose the API key and conversation data.",
+    "ProxyInvalid": "Enter a valid HTTP or HTTPS proxy URL."
   },
   "SSHCAForm": {
     "Notice": "Use OpenBao to issue short-lived SSH certificates for asset accounts connecting over SSH or SFTP.",

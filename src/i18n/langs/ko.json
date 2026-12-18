@@ -484,7 +484,7 @@
   "ChatAIAPIKeySavedHint": "키는 JumpServer에만 저장됩니다. 저장된 키를 유지하려면 비워 두세요.",
   "ChatAIProxy": "네트워크 프록시(선택 사항)",
   "ChatAIProxyPlaceholder": "예: http://127.0.0.1:7890",
-  "ChatAIProxyHint": "JumpServer 백엔드가 모델 제공자에 연결할 때만 사용됩니다.",
+  "ChatAIProxyHint": "HTTP 또는 HTTPS 프록시 URL에 호스트와 필요한 경우 포트를 입력하세요. 인증 정보, 경로, 쿼리 매개변수 및 프래그먼트는 제외하세요.",
   "ChatAIModel": "모델",
   "ChatAIModelPlaceholder": "모델 ID 검색 또는 입력",
   "ChatAIRefreshModels": "모델 검색",
@@ -5296,7 +5296,13 @@
     "APIHelp": "기본 제공 AI 도우미를 OpenAI API와 호환되는 모델 서비스에 연결합니다.",
     "KeyHelp": "비워 두면 저장된 키를 그대로 사용합니다.",
     "KeyDetails": "서비스 URL이나 프록시를 변경한 경우 API 키를 다시 입력하세요. 저장된 키가 다른 서비스로 전송되는 것을 방지하기 위한 조치입니다.",
-    "ModelHelp": "서비스 제공업체에서 모델 목록을 가져오거나 모델 ID를 입력한 후 Enter 키를 누르세요."
+    "ModelHelp": "서비스 제공업체에서 모델 목록을 가져오거나 모델 ID를 입력한 후 Enter 키를 누르세요.",
+    "APIType": "모델 API",
+    "APITypeHelp": "자동 감지 모드는 Responses를 먼저 시도하고 공급자가 지원하지 않으면 Chat Completions로 전환합니다.",
+    "Responses": "Responses 방식",
+    "ChatCompletions": "Chat Completions 방식",
+    "IgnoreCertHelp": "TLS 인증서 검증을 건너뛰면 서버의 신원을 확인할 수 없어 API 키와 대화 내용이 노출될 수 있습니다.",
+    "ProxyInvalid": "유효한 HTTP 또는 HTTPS 프록시 URL을 입력하세요."
   },
   "SSHCAForm": {
     "Notice": "OpenBao를 통해 자산 계정에 단기 SSH 인증서를 발급합니다. 이 인증서는 SSH 및 SFTP 연결에 사용됩니다.",

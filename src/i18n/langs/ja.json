@@ -489,7 +489,7 @@
   "ChatAIAPIKeySavedHint": "キーは JumpServer 内にのみ保存されます。保存済みのキーを維持する場合は空欄にしてください。",
   "ChatAIProxy": "ネットワークプロキシ（任意）",
   "ChatAIProxyPlaceholder": "例：http://127.0.0.1:7890",
-  "ChatAIProxyHint": "モデルプロバイダーへの接続時に JumpServer バックエンドのみが使用します。",
+  "ChatAIProxyHint": "HTTP または HTTPS プロキシの URL にホストと必要に応じてポートを指定します。認証情報、パス、クエリパラメーター、フラグメントは含めないでください。",
   "ChatAIModel": "モデル",
   "ChatAIModelPlaceholder": "モデル ID を検索または入力",
   "ChatAIRefreshModels": "モデルを検出",
@@ -5300,7 +5300,13 @@
     "APIHelp": "組み込みのアシスタントを OpenAI API 互換のモデルサービスに接続します。",
     "KeyHelp": "空欄のままにすると、保存済みのキーが引き続き使用されます。",
     "KeyDetails": "サービスの URL またはプロキシを変更した場合は、API キーを再入力してください。保存済みのキーが別のサービスに送信されるのを防ぐためです。",
-    "ModelHelp": "プロバイダーからモデル一覧を取得するか、モデル ID を入力して Enter キーを押してください。"
+    "ModelHelp": "プロバイダーからモデル一覧を取得するか、モデル ID を入力して Enter キーを押してください。",
+    "APIType": "モデル API",
+    "APITypeHelp": "自動検出では最初に Responses を試し、プロバイダーが対応していない場合は Chat Completions に切り替えます。",
+    "Responses": "Responses 形式",
+    "ChatCompletions": "Chat Completions 形式",
+    "IgnoreCertHelp": "TLS 証明書の検証を省略すると、サーバーの身元を確認できず、API キーや会話の内容が漏洩するおそれがあります。",
+    "ProxyInvalid": "有効な HTTP または HTTPS プロキシの URL を入力してください。"
   },
   "SSHCAForm": {
     "Notice": "OpenBao で資産アカウントに短期間有効な SSH 証明書を発行し、SSH や SFTP の接続に使用します。",

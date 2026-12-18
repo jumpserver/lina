@@ -2548,7 +2548,7 @@
   "ChatAIAPIKeySavedHint": "密钥只在 JumpServer 后端保存；留空不会覆盖已经保存的密钥。",
   "ChatAIProxy": "网络代理（可选）",
   "ChatAIProxyPlaceholder": "例如：http://127.0.0.1:7890",
-  "ChatAIProxyHint": "仅由 JumpServer 后端访问模型服务时使用。",
+  "ChatAIProxyHint": "填写 HTTP 或 HTTPS 代理地址，可指定端口。请勿包含账号密码、路径、查询参数或片段。",
   "ChatAIModel": "模型",
   "ChatAIModelPlaceholder": "搜索或输入模型 ID",
   "ChatAIRefreshModels": "获取模型",
@@ -5360,7 +5360,13 @@
     "APIHelp": "通过兼容 OpenAI API 的模型服务使用内置助手",
     "KeyHelp": "留空时保留已保存的密钥",
     "KeyDetails": "更换服务地址或网络代理时，如已保存密钥，请重新填写，以免将原密钥发送给其他服务",
-    "ModelHelp": "从服务商获取模型，或输入模型 ID 后按回车确认"
+    "ModelHelp": "从服务商获取模型，或输入模型 ID 后按回车确认",
+    "APIType": "模型 API 协议",
+    "APITypeHelp": "自动识别时优先使用 Responses。若服务商不支持，则切换到 Chat Completions。",
+    "Responses": "Responses 接口",
+    "ChatCompletions": "Chat Completions 接口",
+    "IgnoreCertHelp": "跳过 TLS 证书校验后，无法确认服务器身份，可能导致 API 密钥和会话内容泄露。",
+    "ProxyInvalid": "请输入有效的 HTTP 或 HTTPS 代理地址。"
   },
   "SSHCAForm": {
     "Notice": "通过 OpenBao 为资产账号签发短期 SSH 证书，用于 SSH 和 SFTP 连接。",

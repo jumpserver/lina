@@ -3594,6 +3594,36 @@ sources:
     vi: cc3fbda22ff30
     zh: cc3fbda22ff30
     zh_hant: cc3fbda22ff30
+  ChatAIForm.APIType:
+    es: 10c9cb746db61d
+    fr: 10c9cb746db61d
+    ja: 10c9cb746db61d
+    ko: 10c9cb746db61d
+    pt_br: 10c9cb746db61d
+    ru: 10c9cb746db61d
+    vi: 10c9cb746db61d
+    zh: 10c9cb746db61d
+    zh_hant: 10c9cb746db61d
+  ChatAIForm.APITypeHelp:
+    es: a9790c5c93c79
+    fr: a9790c5c93c79
+    ja: a9790c5c93c79
+    ko: a9790c5c93c79
+    pt_br: a9790c5c93c79
+    ru: a9790c5c93c79
+    vi: a9790c5c93c79
+    zh: a9790c5c93c79
+    zh_hant: a9790c5c93c79
+  ChatAIForm.ChatCompletions:
+    es: 1390d93ea42216
+    fr: 1390d93ea42216
+    ja: 1390d93ea42216
+    ko: 1390d93ea42216
+    pt_br: 1390d93ea42216
+    ru: 1390d93ea42216
+    vi: 1390d93ea42216
+    zh: 1390d93ea42216
+    zh_hant: 1390d93ea42216
   ChatAIForm.Enable:
     es: 187aeacf7d8112
     fr: 187aeacf7d8112
@@ -3604,6 +3634,16 @@ sources:
     vi: 187aeacf7d8112
     zh: 187aeacf7d8112
     zh_hant: 187aeacf7d8112
+  ChatAIForm.IgnoreCertHelp:
+    es: a65422e4efd87
+    fr: a65422e4efd87
+    ja: a65422e4efd87
+    ko: a65422e4efd87
+    pt_br: a65422e4efd87
+    ru: a65422e4efd87
+    vi: a65422e4efd87
+    zh: a65422e4efd87
+    zh_hant: a65422e4efd87
   ChatAIForm.KeyDetails:
     es: 1559ddf2999d8e
     fr: 1559ddf2999d8e
@@ -3634,10 +3674,40 @@ sources:
     vi: 1a719a9ebf88be
     zh: 1a719a9ebf88be
     zh_hant: 1a719a9ebf88be
+  ChatAIForm.ProxyInvalid:
+    es: a29f42f4fcc55
+    fr: a29f42f4fcc55
+    ja: a29f42f4fcc55
+    ko: a29f42f4fcc55
+    pt_br: a29f42f4fcc55
+    ru: a29f42f4fcc55
+    vi: a29f42f4fcc55
+    zh: a29f42f4fcc55
+    zh_hant: a29f42f4fcc55
+  ChatAIForm.Responses:
+    es: 33e027f2c9f05
+    fr: 33e027f2c9f05
+    ja: 33e027f2c9f05
+    ko: 33e027f2c9f05
+    pt_br: 33e027f2c9f05
+    ru: 33e027f2c9f05
+    vi: 33e027f2c9f05
+    zh: 33e027f2c9f05
+    zh_hant: 33e027f2c9f05
   ChatAIOperationResourceJobs:
     pt_br: d57f54f9d49a2
   ChatAIOperationResourceTickets:
     pt_br: 1ebf9496d2772d
+  ChatAIProxyHint:
+    es: 15f25d790620c5
+    fr: 15f25d790620c5
+    ja: 15f25d790620c5
+    ko: 15f25d790620c5
+    pt_br: 15f25d790620c5
+    ru: 15f25d790620c5
+    vi: 15f25d790620c5
+    zh: 15f25d790620c5
+    zh_hant: 15f25d790620c5
   CheckRotationPreparation:
     pt_br: 9d88337c7665b
     vi: 9d88337c7665b
