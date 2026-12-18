@@ -6327,20 +6327,20 @@ sources:
     zh_hant: eeb0156e662f2
   JobsAudit:
     vi: 754233f2a1975
+  JumpGateConsole:
+    es: 1d13ba83ddf8ec
+    fr: 1d13ba83ddf8ec
+    ja: 1f73781cdd7fcc
+    ko: 1d13ba83ddf8ec
+    pt_br: 1d13ba83ddf8ec
+    ru: 1f73781cdd7fcc
+    vi: 1d13ba83ddf8ec
+    zh: 1f73781cdd7fcc
+    zh_hant: 1d13ba83ddf8ec
   JumpServerAddress:
     fr: 1972aa36a407c4
     pt_br: 1972aa36a407c4
     vi: 1972aa36a407c4
-  JumpWAFConsole:
-    es: 1f73781cdd7fcc
-    fr: 1f73781cdd7fcc
-    ja: 1f73781cdd7fcc
-    ko: 1f73781cdd7fcc
-    pt_br: 1f73781cdd7fcc
-    ru: 1f73781cdd7fcc
-    vi: 1f73781cdd7fcc
-    zh: 1f73781cdd7fcc
-    zh_hant: 1f73781cdd7fcc
   LabelInputFormatValidation:
     es: 7eb9e58fe7794
     fr: 7eb9e58fe7794

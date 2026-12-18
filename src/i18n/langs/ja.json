@@ -5496,5 +5496,5 @@
     "SwitchScopeHint": "{key} キーで検索範囲を切り替えます",
     "SearchableResources": "検索対象のリソース"
   },
-  "JumpWAFConsole": "JumpWAF コンソール"
+  "JumpGateConsole": "JumpGate コンソール"
 }

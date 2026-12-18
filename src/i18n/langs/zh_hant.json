@@ -5494,5 +5494,5 @@
     "SwitchScopeHint": "按 {key} 鍵切換搜尋範圍",
     "SearchableResources": "搜尋資源"
   },
-  "JumpWAFConsole": "JumpWAF 主控台"
+  "JumpGateConsole": "JumpGate 主控台"
 }

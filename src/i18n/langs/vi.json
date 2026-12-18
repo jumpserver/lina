@@ -5492,5 +5492,5 @@
     "SwitchScopeHint": "Nhấn {key} để đổi phạm vi tìm kiếm",
     "SearchableResources": "Tài nguyên có thể tìm kiếm"
   },
-  "JumpWAFConsole": "Bảng điều khiển JumpWAF"
+  "JumpGateConsole": "Bảng điều khiển JumpGate"
 }
