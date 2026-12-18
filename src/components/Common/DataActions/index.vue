@@ -18,10 +18,11 @@
       >
         <span
           v-if="action.split"
-          class="action-label"
+          class="action-content"
           :style="{ cursor: action.disabled ? 'not-allowed' : 'pointer' }"
         >
-          {{ action.title }}
+          <Icon v-if="action.icon" :icon="action.icon" class="pre-icon" />
+          <span class="action-label">{{ action.title }}</span>
         </span>
         <el-button
           v-bind="{ ...cleanButtonAction(action), icon: '' }"
@@ -54,12 +55,20 @@
                 :command="[option, action]"
                 :title="option.tip"
                 class="dropdown-item"
+                @mouseenter="option.showOverflowTooltip && checkLabelOverflow($event, option)"
               >
                 <el-tooltip
-                  :content="option.tip"
-                  :disabled="!option.tip || option.showHelp"
+                  :content="option.showOverflowTooltip ? option.title : option.tip"
+                  :disabled="
+                    option.showHelp ||
+                    (option.showOverflowTooltip ? overflowLabel !== option.name : !option.tip)
+                  "
+                  :popper-class="option.showOverflowTooltip ? 'dropdown-label-tooltip' : ''"
                   :show-after="500"
-                  placement="top"
+                  :placement="option.showOverflowTooltip ? 'right' : 'top'"
+                  :fallback-placements="
+                    option.showOverflowTooltip ? ['left', 'top', 'bottom'] : undefined
+                  "
                 >
                   <div class="dropdown-item__content">
                     <span v-if="actionsHasIcon(action.dropdown)" class="pre-icon">
@@ -72,6 +81,9 @@
                       <Icon v-else-if="option.icon" :icon="option.icon" />
                     </span>
                     <span class="dropdown-item__label">{{ option.title }}</span>
+                    <span v-if="option.suffix" class="dropdown-item__suffix">{{
+                      option.suffix
+                    }}</span>
                     <el-tooltip
                       v-if="option.showHelp && option.tip"
                       :content="option.tip"
@@ -145,12 +157,19 @@ export default {
       default: () => []
     }
   },
+  data() {
+    return { overflowLabel: null }
+  },
   computed: {
     iActions() {
       return this.cleanActions(this.actions)
     }
   },
   methods: {
+    checkLabelOverflow(event, option) {
+      const label = event.currentTarget.querySelector('.dropdown-item__label')
+      this.overflowLabel = label && label.scrollWidth > label.clientWidth ? option.name : null
+    },
     actionsHasIcon(actions) {
       return actions.some((action) => action.icon || action.iconSrc)
     },
@@ -257,6 +276,11 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+:global(.dropdown-label-tooltip) {
+  max-width: min(380px, calc(100vw - 32px));
+  overflow-wrap: anywhere;
+}
+
 .dropdown-item__icon {
   width: 100%;
   height: 100%;

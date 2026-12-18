@@ -34,6 +34,9 @@
           @toggle="toggleGroup(group)"
         />
       </template>
+      <template v-if="$slots['form-actions']" #form-actions="actions">
+        <slot name="form-actions" v-bind="actions" />
+      </template>
     </DataForm>
   </div>
 </template>

@@ -1,15 +1,26 @@
 <template>
   <el-drawer
     class="ticket-type-drawer"
-    :model-value="visible"
-    :title="$t('TicketSelectType')"
-    size="700px"
+    :model-value="true"
+    :title="$t(drafts ? 'TicketDrafts' : 'RequestTickets')"
+    size="min(720px, 100vw)"
     body-class="ticket-type-drawer__body"
-    @update:model-value="$emit('update:visible', $event)"
+    @closed="$emit('close')"
   >
     <div v-loading="loading" class="ticket-type-content">
+      <el-tabs v-if="!drafts" v-model="tab">
+        <el-tab-pane name="types" :label="$t('TicketType')" />
+        <el-tab-pane name="template" :label="$t('TicketMyTemplates')" />
+      </el-tabs>
       <el-alert v-if="error" :title="error" type="error" show-icon :closable="false" />
-      <el-row v-if="plugins.length" :gutter="20">
+      <TicketFormList
+        v-else-if="!loading && (drafts || tab === 'template')"
+        :kind="drafts ? 'draft' : 'template'"
+        :plugins="plugins"
+        @select="(form, edit) => $emit('select-form', form, edit)"
+        @deleted="drafts && $emit('draft-deleted')"
+      />
+      <el-row v-else-if="plugins.length" :gutter="20">
         <el-col v-for="(plugin, index) in plugins" :key="plugin.type" :xs="24" :sm="12" :md="8">
           <el-card
             class="ticket-type-item"
@@ -33,6 +44,7 @@
 
 <script>
 import { getTicketTypeLabel } from '../const'
+import TicketFormList from './TicketFormList.vue'
 
 const icons = {
   apply_asset: 'assets',
@@ -44,12 +56,14 @@ const icons = {
 
 export default {
   name: 'TicketTypeDrawer',
+  components: { TicketFormList },
   props: {
-    visible: { type: Boolean, default: false }
+    drafts: { type: Boolean, default: false }
   },
-  emits: ['update:visible', 'select-type'],
+  emits: ['close', 'select-type', 'select-form', 'draft-deleted'],
   data() {
     return {
+      tab: 'types',
       loading: true,
       error: '',
       plugins: [],
@@ -78,6 +92,12 @@ export default {
 </script>
 
 <style lang="scss">
+.el-drawer.ticket-type-drawer .el-drawer__header {
+  margin-bottom: 0;
+  padding: 15px 20px;
+  border-bottom: 1px solid var(--el-border-color-lighter);
+}
+
 .el-drawer.ticket-type-drawer .el-drawer__body.ticket-type-drawer__body {
   padding: 0;
   overflow-y: auto;
@@ -87,7 +107,7 @@ export default {
 <style lang="scss" scoped>
 .ticket-type-content {
   min-height: 140px;
-  padding: 20px 30px;
+  padding: 12px 20px 20px;
 }
 .ticket-type-content :deep(.el-col) {
   display: flex;

@@ -15,7 +15,11 @@
       @after-remote-meta="handleAfterRemoteMeta"
       @form-ready="handleFormReady"
       @submit="handleSubmit"
-    />
+    >
+      <template v-if="$slots['form-actions']" #form-actions="actions">
+        <slot name="form-actions" v-bind="actions" />
+      </template>
+    </AutoDataForm>
   </div>
 </template>
 <script>

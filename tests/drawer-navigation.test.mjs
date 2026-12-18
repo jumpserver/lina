@@ -632,6 +632,34 @@ test('URL extras cannot override the detail identity or runtime action', async (
   f.app.unmount()
 })
 
+test('a custom page back action works with short history while dashboards remain disabled', async () => {
+  const calls = []
+  const history = { length: 2, back: () => calls.push('history') }
+  const Page = await load('layout/components/Page/index.vue', {
+    pageContentLayout,
+    PageHeading: {},
+    PageContent: {},
+    EnterpriseUpgradeMask: {},
+    UserConfirmDialog: {},
+    window: { history }
+  })
+  const vm = { $route: { path: '/tickets/tickets/create' }, goBack: Page.props.goBack.default }
+  const canGoBack = () => Page.computed.canGoBack.call(vm)
+  assert.equal(canGoBack(), false)
+  history.length = 3
+  assert.equal(canGoBack(), true)
+  Page.methods.handleGoBack.call(vm)
+  vm.goBack = () => calls.push('custom')
+  for (const length of [1, 2]) {
+    history.length = length
+    assert.equal(canGoBack(), true)
+    Page.methods.handleGoBack.call(vm)
+  }
+  assert.deepEqual(calls, ['history', 'custom', 'custom'])
+  vm.$route.path = '/console/dashboard'
+  assert.equal(Page.computed.isDashboard.call(vm), true)
+})
+
 test('detail and form pages use their entry context for presentation on first render', async () => {
   const runtime = await import(
     `data:text/javascript;base64,${Buffer.from(await source('libs/context/runtime.js')).toString('base64')}`
