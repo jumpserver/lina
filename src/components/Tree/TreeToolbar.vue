@@ -605,6 +605,10 @@ defineExpose({
   .x-tree-tools__shortcut {
     color: var(--tree-chevron-color);
     font: 400 10px/1 var(--tree-font-family);
+
+    @media screen and (max-width: 767px), (hover: none) and (pointer: coarse) {
+      display: none;
+    }
   }
 
   .x-tree-tools__check {

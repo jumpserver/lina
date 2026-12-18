@@ -945,6 +945,12 @@ export default {
     },
     normalizedExtraPaginationAttrs() {
       const attrs = { ...(this.extraPaginationAttrs || {}) }
+      // Seven numbers and two ellipses take more room as page numbers grow.
+      // Use Element Plus's shorter range before the pager would wrap.
+      const pageCount = Math.ceil(this.total / this.paginationPageSize)
+      if (this.paginationWidth && this.paginationWidth < (pageCount >= 100 ? 400 : 302)) {
+        attrs.pagerCount ??= this.paginationPagerCount
+      }
       if ('small' in attrs) {
         if (attrs.small && !attrs.size) {
           attrs.size = 'small'

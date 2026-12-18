@@ -161,14 +161,100 @@
   }
 }
 
+// A wide table scrolls inside its body. Keep both pagination arrows reachable
+// even when the tree or a phone leaves little space for the list.
+.page :is(.tree-table-content, .base-list)[data-list-layout='container'] {
+  .list-table[data-list-layout='container'] .el-data-table__pagination-viewport {
+    container: list-pagination / inline-size;
+  }
+
+  @container list-pagination (max-width: 767px) {
+    .el-pagination.is-background {
+      --size-select-width: 92px;
+
+      // Fill the bottom row from Next backwards. Only move the size selector
+      // up beside the total when it won't fit beside the actual page numbers.
+      flex-flow: row-reverse wrap-reverse;
+      gap: 8px 2px;
+      padding: 0 8px 10px;
+
+      .el-pagination__total {
+        flex: 1 0 auto;
+        min-width: 0;
+        justify-content: flex-start;
+
+        @media (max-width: 767px) {
+          flex-basis: calc(100% - var(--size-select-width) - 2px);
+        }
+      }
+
+      .el-pagination__sizes {
+        order: -1;
+        margin: 0;
+
+        .el-select {
+          width: var(--size-select-width);
+        }
+      }
+
+      .btn-prev {
+        order: -2;
+      }
+
+      .btn-next {
+        order: -4;
+      }
+
+      .btn-prev,
+      .btn-next {
+        margin: 0;
+      }
+
+      .el-pager {
+        order: -3;
+        flex: 1 0 max-content;
+        // Reserve both 24px arrows and their gaps on the same line.
+        max-width: calc(100% - 52px);
+        justify-content: space-evenly;
+        flex-wrap: wrap;
+        row-gap: 4px;
+
+        li {
+          flex: 1 0 auto;
+          max-width: 50px;
+          padding-inline: 0;
+        }
+      }
+    }
+  }
+
+  @container list-pagination (max-width: 301px) {
+    .el-pagination.is-background .el-pager li {
+      min-width: 20px;
+      font-size: 11px;
+    }
+  }
+
+  // Below a 280px phone width keep the endpoints, current page and jump controls.
+  @container list-pagination (max-width: 261px) {
+    .el-pager:has(.more) .number:not(:first-child, :last-child, .is-active) {
+      display: none;
+    }
+  }
+}
+
 // When the viewport cannot hold both the page heading and the first rows,
 // let the page scroll instead of shrinking the tree and table bodies to zero.
 @media screen and (max-height: 520px) {
-  .page [data-list-layout='viewport']:has(.tree-table-content[data-list-layout='container']) {
+  .page
+    [data-list-layout='viewport']:has(
+      :is(.tree-table-content, .base-list)[data-list-layout='container']
+    ) {
     overflow-y: auto;
   }
 
-  .page [data-list-layout='container']:not(.el-row):not(.el-col).tree-table-content {
+  .page
+    [data-list-layout='container']:not(.el-row):not(.el-col):is(.tree-table-content, .base-list) {
     min-height: 280px;
   }
 }
@@ -179,9 +265,23 @@
   .page [data-list-layout='container']:not(.el-row):not(.el-col).tree-table-content {
     flex-direction: column;
 
+    > .left {
+      flex-basis: clamp(248px, 35svh, 336px);
+    }
+
     > .right {
-      flex: 1 0 310px;
+      flex: 1 0 auto;
       width: 100%;
+
+      .list-table[data-list-layout='container'] > .table-content {
+        flex-basis: 220px;
+      }
+    }
+
+    // The separator only mounts when the tree is open. Reserve rows separately
+    // from the toolbar and filters, letting the two panels scroll together.
+    > .tree-resizer + .right .list-table[data-list-layout='container'] > .table-content {
+      flex-basis: clamp(340px, 45svh, 500px);
     }
   }
 }

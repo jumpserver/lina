@@ -48,7 +48,7 @@ defineProps({ expanded: Boolean })
   transition: background-color 0.15s;
 
   // Keep the center aligned with the refresh icon in the root row.
-  &[aria-expanded='true'] {
+  &.tree-collapse-trigger {
     margin-inline: calc((var(--tree-tool-size) - var(--toggle-size)) / 2);
   }
 
@@ -62,13 +62,24 @@ defineProps({ expanded: Boolean })
     transition: opacity 0.12s;
   }
 
+  &.tree-toggle,
   &:hover,
   &:focus-visible:not(.is-shortcut-focus) {
     color: var(--el-text-color-primary);
     background: var(--tree-hover-bg);
+  }
 
-    .tree-toggle__arrow {
-      opacity: 1;
+  &:hover .tree-toggle__arrow,
+  &[aria-expanded='true']:focus-visible .tree-toggle__arrow {
+    opacity: 1;
+  }
+
+  &.tree-toggle {
+    border-radius: var(--list-corner-radius, 4px);
+
+    &:hover,
+    &:active {
+      background: rgba(129, 139, 152, 0.17);
     }
   }
 
@@ -78,7 +89,6 @@ defineProps({ expanded: Boolean })
 
   &.is-shortcut-focus:focus {
     outline: none;
-    background: var(--tree-hover-bg);
   }
 }
 </style>

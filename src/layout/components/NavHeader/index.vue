@@ -360,7 +360,7 @@ export default {
     }
 
     .navbar-right {
-      --nav-action-padding: 6px;
+      --nav-action-padding: min(6px, 2vw);
 
       min-width: 0;
       margin-right: 4px;
