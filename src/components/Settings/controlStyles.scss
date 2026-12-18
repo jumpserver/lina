@@ -158,9 +158,9 @@ html.dark {
   height: 30px;
   min-height: 30px;
   margin: 0;
-  padding: 8px 12px;
+  padding: 8px var(--settings-action-padding-inline, 12px);
   border-radius: var(--list-corner-radius, 4px);
-  font-size: 12px;
+  font-size: var(--settings-action-font-size, 12px);
   line-height: 1.3;
   white-space: nowrap;
 }

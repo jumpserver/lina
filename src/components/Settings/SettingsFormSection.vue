@@ -12,7 +12,6 @@
       <h4 v-if="title" :id="headingId">
         <SettingsSectionToggle
           class="settings-form-section__toggle"
-          marked
           :expanded="expanded"
           :aria-controls="fieldsId"
           @toggle="$emit('update:expanded', !expanded)"
@@ -31,6 +30,7 @@
 <script>
 import { useId } from 'vue'
 import { SETTINGS_FORM_SECTIONS } from './context'
+import { highlightSetting } from './highlight'
 import SettingsSectionToggle from './SettingsSectionToggle.vue'
 
 // Visual sections share their owning FormCard's model, validation and submit.
@@ -51,14 +51,7 @@ export default {
       if (!this.expanded) this.$emit('update:expanded', true)
     },
     highlightTitle() {
-      const highlight = {
-        backgroundColor: 'color-mix(in srgb, var(--el-color-primary) 22%, transparent)'
-      }
-      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      const frames = reducedMotion
-        ? [highlight, highlight]
-        : [{}, { ...highlight, offset: 0.06 }, { ...highlight, offset: 0.24 }, {}]
-      return this.$refs.titleLabel.animate(frames, { duration: 1000 })
+      return highlightSetting(this.$refs.titleLabel)
     }
   },
   props: {
@@ -87,17 +80,16 @@ export default {
   scroll-margin-block-start: 16px;
 }
 
-.settings-form-section--divided {
-  /* The card body already supplies the gap between its children. */
-  padding-block-start: calc(var(--settings-section-heading-gap) - var(--settings-field-gap));
-}
-
 .settings-form-section__intro {
   min-width: 0;
 }
 
 .settings-form-section:has(> .settings-section-heading) {
-  gap: 9px;
+  gap: 16px;
+}
+
+.settings-form-section--divided:has(> .settings-section-heading) {
+  margin-block-start: 8px;
 }
 
 /* Offset the toggle's top padding only at the start of the form. */
@@ -108,10 +100,19 @@ export default {
 .settings-form-section__intro h4 {
   margin: 0;
   color: var(--color-text-primary);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   line-height: 1.6;
   overflow-wrap: anywhere;
+}
+
+.settings-form-section__intro h4::after {
+  display: block;
+  width: min(100%, var(--settings-control-width, 100%));
+  height: 1px;
+  background-color: var(--panel-border-color, var(--el-border-color-lighter));
+  opacity: 0.55;
+  content: '';
 }
 
 .settings-form-section__title {

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { parse } from '@vue/compiler-sfc'
+import { getSessionMonitorUrl } from '../src/utils/sessionMonitor.js'
 
 const utilsSource = await readFile(new URL('../src/utils/jms/index.js', import.meta.url), 'utf8')
 const IsSupportPauseSessionType = new Function(
@@ -15,9 +16,10 @@ async function loadComponent(path, dependencies) {
   const source = await readFile(new URL(`../src/${path}`, import.meta.url), 'utf8')
   const { descriptor } = parse(source)
   return new Function(
+    'getSessionMonitorUrl',
     ...Object.keys(dependencies),
     descriptor.script.content.replace(/^import .*$/gm, '').replace('export default', 'return')
-  )(...Object.values(dependencies))
+  )(getSessionMonitorUrl, ...Object.values(dependencies))
 }
 
 const online = await loadComponent('views/sessions/SessionList/OnlineList.vue', {
@@ -33,6 +35,42 @@ const ticket = await loadComponent('views/tickets/components/Session.vue', {
   IBox: {},
   Drawer: {},
   IsSupportPauseSessionType
+})
+
+test('session monitors keep the deployment prefix across the list, detail and ticket views', (t) => {
+  const previous = globalThis.window
+  const open = t.mock.fn()
+  globalThis.window = { open }
+  t.after(() => {
+    if (previous === undefined) delete globalThis.window
+    else globalThis.window = previous
+  })
+
+  const session = { id: 'live', type: { value: 'normal' }, can_join: true, org_id: 'org' }
+  const context = { session, $t: (key) => key, $hasPerm: () => true }
+  const join = online.data.call(context).extraActions.find((action) => action.name === 'join')
+  const monitor = detail.computed.onlineSessionActions
+    .call(context)
+    .find((action) => action.title === 'SessionMonitor')
+
+  for (const [path, configured, prefix] of [
+    ['/ui/', undefined, ''],
+    ['/site/test/ui/', undefined, '/site/test'],
+    ['/site/test/ui', undefined, '/site/test'],
+    ['/site/test/ui/', '/site/test/', '/site/test'],
+    ['/ui/', '/configured', '/configured']
+  ]) {
+    window.location = new URL(path + '?source=list#/audit/sessions', 'https://example.test:19444')
+    window.__BASE_PATH__ = configured
+    open.mock.resetCalls()
+    join.callback({ row: session })
+    monitor.callbacks.click()
+    ticket.methods.onMonitor.call({ session, object: { id: 'ticket' } })
+
+    const expected = window.location.origin + prefix + '/luna/monitor/live'
+    const urls = open.mock.calls.map(({ arguments: [url] }) => new URL(url, window.location).href)
+    assert.deepEqual(urls, [expected, expected, expected + '?ticket_id=ticket&oid=org'])
+  }
 })
 
 test('Razor RDP sessions support pause and resume with the existing control permission', () => {

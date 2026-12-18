@@ -10,7 +10,7 @@ export default [
       name: 'AccountChangeSecretList'
     },
     meta: {
-      icon: 'nav-lock-reset',
+      icon: 'nav-key-reset',
       app: 'accounts'
     },
     children: [

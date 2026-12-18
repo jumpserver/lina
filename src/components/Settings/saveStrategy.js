@@ -381,7 +381,7 @@ export default {
       fields.forEach((name) => delete errors[name])
       this.serverErrors = errors
     },
-    async highlightFormCards() {
+    async highlightFormCards({ shake = true } = {}) {
       this.clearFormCardFeedback()
       this.warningCardIds = [...this.dirtyCardIds]
       if (!this.warningCardIds.length) return
@@ -392,7 +392,7 @@ export default {
         this.warningCardIds.includes(element.dataset.cardId)
       )
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      if (!reducedMotion) {
+      if (shake && !reducedMotion) {
         // Animate only the action bar; keep the form and its inputs still.
         this.cardWarningAnimations = cards
           .map((card) =>

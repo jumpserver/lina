@@ -8,6 +8,7 @@ import orgUtil from '@/utils/jms/org'
 import orgs from '@/api/orgs'
 import { getPropView, isViewHasOrgs } from '@/utils/jms/index'
 import { LOGIN_PATH } from '@/utils/env'
+import { jsCookie, preferenceStorage as localStorage } from '@/utils/storage'
 
 const whiteList = ['/login', LOGIN_PATH] // no redirect whitelist
 const autoEnterOrgs = [
@@ -24,17 +25,21 @@ async function beforeGoToLogin() {
   // remove currentOrg: System org item
   for (let i = 0; i < localStorage.length; i++) {
     const key = localStorage.key(i)
-    if (!key.startsWith('currentOrg:')) {
+    if (!key?.startsWith('currentOrg:')) {
       continue
     }
     let value = localStorage.getItem(key)
-    value = JSON.parse(value)
-    if (!value.is_system) {
+    try {
+      value = JSON.parse(value)
+    } catch {
+      continue
+    }
+    if (!value?.is_system) {
       continue
     }
     localStorage.removeItem(key)
   }
-  if (store.getters.currentOrg.autoEnter) {
+  if (store.getters.currentOrg?.autoEnter) {
     await store.dispatch('users/setCurrentOrg', store.getters.preOrg)
   }
 }
@@ -53,20 +58,18 @@ async function checkLogin({ to, from }) {
   }
 }
 
-export async function loadOpenSettings() {
-  if (!store.getters.publicSettings?.INTERFACE) {
-    await store.dispatch('settings/getPublicSettings', true)
-  }
-}
+let loadingOpenSettings = false
 
-async function refreshCurrentOrg() {
-  return orgs.getCurrentOrg().then((org) => {
-    // Root 就不刷新本地的了, 会影响 autoEnter
-    if (autoEnterOrgs.indexOf(org.id) !== -1) {
-      return
-    }
-    store.dispatch('users/setCurrentOrg', org)
-  })
+export async function loadOpenSettings() {
+  if (loadingOpenSettings || store.getters.publicSettings?.INTERFACE) return
+  loadingOpenSettings = true
+  try {
+    await store.dispatch('settings/getPublicSettings', true)
+  } catch (error) {
+    console.warn('Failed to load public settings', error)
+  } finally {
+    loadingOpenSettings = false
+  }
 }
 
 async function changeCurrentOrgIfNeed({ to, from }) {
@@ -77,19 +80,21 @@ async function changeCurrentOrgIfNeed({ to, from }) {
     console.debug('No using orgs, return: ', usingOrgs)
     return
   }
-  await refreshCurrentOrg()
-  const currentOrg = store.getters.currentOrg
-  if (!currentOrg || typeof currentOrg !== 'object') {
-    console.error('Current org is null or not a object: ', currentOrg)
-    await orgUtil.change2PropOrg()
-  }
+  const org = await orgs.getCurrentOrg()
+  if (!org?.id) throw new Error('Missing current organization')
+  const storedOrg = store.getters.currentOrg
+  // If local storage is unavailable, only restore a cookie selection from this user's list.
+  const savedId = storedOrg?.id || jsCookie.get('X-JMS-ORG')
+  const previousOrg = storedOrg?.id ? storedOrg : usingOrgs.find((item) => item.id === savedId)
+  // Root and system views keep the locally selected organization and autoEnter timestamp.
+  const currentOrg = autoEnterOrgs.includes(org.id) ? previousOrg : org
   const globalOrgPath = [
     '/console/perms/acls/login-acls',
     '/console/users/roles',
     '/console/perms/acls/connect-method-acls',
     '/settings'
   ]
-  if (autoEnterOrgs.indexOf(currentOrg.id) !== -1 && currentOrg.autoEnter) {
+  if (autoEnterOrgs.includes(currentOrg?.id) && currentOrg.autoEnter) {
     const delta = new Date().getTime() - currentOrg.autoEnter
     const notNeedChange = globalOrgPath.find((path) => to.path.indexOf(path) === 0)
     if (!notNeedChange && delta > 3000) {
@@ -97,9 +102,16 @@ async function changeCurrentOrgIfNeed({ to, from }) {
     }
     return
   }
-  if (!orgUtil.hasCurrentOrgPermission()) {
-    console.error('Not has current org permission: ', currentOrg)
-    await orgUtil.change2PropOrg()
+  if (!currentOrg?.id || !usingOrgs.some((item) => item.id === currentOrg.id)) {
+    // changeOrg resets startup and reloads the page. Do not keep switching if the
+    // server still reports an unavailable org after we selected a valid one.
+    if (usingOrgs.some((item) => item.id === previousOrg?.id)) {
+      throw new Error('Current organization is unavailable')
+    }
+    return orgUtil.change2PropOrg()
+  }
+  if (currentOrg !== storedOrg) {
+    await store.dispatch('users/setCurrentOrg', currentOrg)
   }
 }
 
@@ -192,7 +204,7 @@ export async function checkUserFirstLogin({ to, from, next }) {
   } else {
     const nextRoute = localStorage.getItem('next')
     if (nextRoute) {
-      localStorage.setItem('next', '')
+      localStorage.removeItem('next')
       return nextRoute.replace('#', '')
     }
   }
@@ -258,9 +270,8 @@ export async function startup({ to, from, next }) {
   try {
     await store.dispatch('app/init')
 
-    // Retry if the public settings were unavailable during the lock check.
-    await loadOpenSettings()
     await checkLogin({ to, from })
+    // Authenticated settings include the interface even when the public request failed.
     await store.dispatch('settings/getPublicSettings', false)
     const viewResult = await changeCurrentViewIfNeed({ to, from })
     if (viewResult && viewResult !== true) return viewResult
@@ -272,7 +283,8 @@ export async function startup({ to, from, next }) {
     if (firstLoginResult && firstLoginResult !== true) return firstLoginResult
     await store.dispatch('assets/getAssetCategories')
   } catch (e) {
-    console.error('Startup error: ', e)
+    await store.dispatch('app/reset')
+    throw e
   }
   return true
 }

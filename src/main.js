@@ -125,4 +125,7 @@ async function initApp() {
   app.mount('#app')
 }
 
-initApp().then()
+initApp().catch((error) => {
+  console.error('Application initialization failed', error)
+  document.documentElement.classList.add('startup-error')
+})

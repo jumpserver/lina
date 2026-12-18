@@ -17,7 +17,7 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button type="primary" @click="onModalConfirm">
-            {{ $t('Confirm') }}
+            {{ $t('AnnouncementSettings.Acknowledge') }}
           </el-button>
         </div>
       </template>
@@ -54,6 +54,7 @@
 
 <script>
 import { mapGetters } from 'vuex'
+import { preferenceStorage as localStorage } from '@/utils/storage'
 import { Close } from '@element-plus/icons-vue'
 import AnnouncementContent from './AnnouncementContent.vue'
 import AnnouncementTitle from './AnnouncementTitle.vue'
@@ -73,7 +74,7 @@ export default {
   computed: {
     ...mapGetters(['publicSettings']),
     announcement() {
-      const ann = this.publicSettings.ANNOUNCEMENT
+      const ann = this.publicSettings.ANNOUNCEMENT || {}
       return {
         id: ann['ID'],
         subject: ann['SUBJECT'],
@@ -180,7 +181,7 @@ export default {
   width: announcement.$width;
   border: 1px solid var(--el-border-color-light);
   --el-dialog-padding-primary: 0px;
-  --el-dialog-border-radius: 12px;
+  --el-dialog-border-radius: 0.3em;
 }
 
 :global(.announcement-dialog.el-dialog .el-dialog__header),

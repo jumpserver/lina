@@ -2,6 +2,7 @@ import { constantRoutes } from '@/router'
 import store from '@/store'
 import { getAssetUrlOr } from '@/utils/assets'
 import { getRouter } from '@/router/registry'
+import { preferenceStorage as localStorage } from '@/utils/storage'
 import { checkPermission, getResourceNameByPath, hasPermission } from './permission'
 
 export { checkPermission, getResourceNameByPath, hasPermission } from './permission'

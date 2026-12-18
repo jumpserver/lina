@@ -65,7 +65,7 @@ export function getDefaultConfig(vm) {
         name: 'TestSelected',
         title: vm.$t('TestSelected'),
         type: 'primary',
-        icon: 'verify',
+        icon: 'action-test',
         can: ({ selectedRows }) =>
           vm.$hasPerm('assets.test_assetconnectivity') &&
           !vm.$store.getters.currentOrgIsRoot &&
@@ -88,7 +88,7 @@ export function getDefaultConfig(vm) {
         name: 'DeactiveSelected',
         title: vm.$t('DisableSelected'),
         type: 'primary',
-        icon: 'disable',
+        icon: 'action-disable',
         can: ({ selectedRows }) => {
           return selectedRows.length > 0 && vm.$hasPerm('assets.change_asset')
         },
@@ -111,7 +111,7 @@ export function getDefaultConfig(vm) {
         name: 'ActiveSelected',
         title: vm.$t('ActivateSelected'),
         type: 'primary',
-        icon: 'activate',
+        icon: 'action-activate',
         can: ({ selectedRows }) => {
           return selectedRows.length > 0 && vm.$hasPerm('assets.change_asset')
         },
@@ -133,7 +133,7 @@ export function getDefaultConfig(vm) {
       {
         name: 'actionUpdateSelected',
         title: vm.$t('UpdateSelected'),
-        icon: 'batch-update',
+        icon: 'action-edit',
         can: ({ selectedRows }) => {
           return (
             selectedRows.length > 0 &&
@@ -274,7 +274,7 @@ export function getDefaultConfig(vm) {
             {
               name: 'AddAccount',
               title: vm.$t('AddAccount'),
-              icon: 'access-token',
+              icon: 'nav-key-plus',
               divided: true,
               has: ({ row }) =>
                 !vm.$store.getters.currentOrgIsRoot && vm.$hasPerm('accounts.add_account'),
@@ -286,7 +286,7 @@ export function getDefaultConfig(vm) {
             {
               name: 'DiscoverAccounts',
               title: vm.$t('AccountDiscover'),
-              icon: 'search',
+              icon: 'nav-key-search',
               has: ({ row }) =>
                 !vm.$store.getters.currentOrgIsRoot &&
                 vm.$hasPerm('accounts.add_gatheraccountsexecution'),

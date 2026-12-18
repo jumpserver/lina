@@ -1,7 +1,7 @@
 import { getRuntimeRoute } from '@/libs/context/runtime'
 import i18n from '@/i18n/i18n'
 import { message } from '@/utils/vue/message'
-import { getBasePath } from '@/utils/storage'
+import { getBasePath, preferenceStorage } from '@/utils/storage'
 import { toSentenceCase } from './string'
 import { ObjectLocalStorage } from './objectLocalStorage'
 import { toPlainTextMessage } from './message'
@@ -512,8 +512,7 @@ export function openNewWindow(url) {
 }
 
 export function getShowCurrentAssetValue(cookie, defaultValue = '0') {
-  const stored =
-    typeof window !== 'undefined' ? window.localStorage.getItem('show_current_asset') : null
+  const stored = preferenceStorage.getItem('show_current_asset')
   if (stored === '0' || stored === '1') {
     return stored
   }
@@ -524,9 +523,7 @@ export function getShowCurrentAssetValue(cookie, defaultValue = '0') {
 }
 
 export function setShowCurrentAssetValue(cookie, value) {
-  if (typeof window !== 'undefined') {
-    window.localStorage.setItem('show_current_asset', String(value))
-  }
+  preferenceStorage.setItem('show_current_asset', String(value))
   if (cookie && typeof cookie.set === 'function') {
     cookie.set('show_current_asset', value, 1)
   }

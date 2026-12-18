@@ -53,7 +53,7 @@
       :show-refresh="false"
       :max-visible-rows="6"
       :action-label="$t('Remove')"
-      action-icon="trash-can"
+      action-icon="action-remove"
       action-tone="danger"
       @action="remove"
     />

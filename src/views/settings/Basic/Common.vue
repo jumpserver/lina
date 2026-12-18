@@ -14,6 +14,8 @@ import { SettingsForm, SettingsInput } from '@/components/Settings'
 import SiteUrlInput from './SiteUrlInput.vue'
 
 const helpLinks = ['HELP_DOCUMENT_URL', 'HELP_SUPPORT_URL']
+// Top bar Help menu items opened by each link.
+const helpMenuItems = { HELP_DOCUMENT_URL: 'Docs', HELP_SUPPORT_URL: 'Support' }
 
 export default {
   name: 'Basic',
@@ -21,7 +23,7 @@ export default {
   data() {
     const formSections = [
       { id: 'site', title: 'SiteInfo', fields: ['SITE_URL'] },
-      { id: 'navigation', title: 'NavHelp', fields: helpLinks }
+      { id: 'navigation', title: 'HelpMenu', fields: helpLinks }
     ]
     const fields = formSections.flatMap((section) => section.fields)
     const fieldsMeta = Object.fromEntries(
@@ -38,9 +40,11 @@ export default {
     )
     fieldsMeta.SITE_URL.component = SiteUrlInput
     fieldsMeta.SITE_URL.required = true
+    fieldsMeta.SITE_URL.helpText = this.$t('SiteUrlHelp')
     fieldsMeta.SITE_URL.helpDetails = this.$t('SiteURLTip')
     for (const name of helpLinks) {
-      fieldsMeta[name].labelIcon = 'Link'
+      const menu = `${this.$t('Help')} → ${this.$t(helpMenuItems[name])}`
+      fieldsMeta[name].helpText = this.$t('HelpMenuLinkHelp', { menu })
     }
     return {
       fields: [

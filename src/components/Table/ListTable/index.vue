@@ -571,6 +571,7 @@ export default {
 <style lang="scss" scoped>
 .list-table {
   --list-corner-radius: 4px;
+  --list-compact-radius: 3px;
 
   display: flex;
   flex-direction: column;
@@ -582,6 +583,8 @@ export default {
   min-width: 0;
 
   > :deep(.ibox) {
+    --el-card-border-radius: var(--list-corner-radius);
+
     // Element Plus transitions all card properties by default, including the
     // flex sizing applied when a list fills its page. Never animate that layout.
     transition: none;

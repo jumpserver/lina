@@ -3,13 +3,18 @@ export const THEME_MODES = ['light', 'dark', 'auto']
 export const DEFAULT_THEME_MODE = 'light'
 
 const DARK_QUERY = '(prefers-color-scheme: dark)'
+let themeFrame
 
 export function getThemeOptions(t) {
   return [
     { value: 'light', label: t('ColorModeLight'), icon: 'nav-sun' },
     { value: 'dark', label: t('ColorModeDark'), icon: 'nav-moon' },
-    { value: 'auto', label: t('FollowSystem'), icon: 'nav-monitor' }
+    { value: 'auto', label: t('FollowSystem'), icon: 'nav-color-mode' }
   ]
+}
+
+export function getCurrentThemeOption(options, mode) {
+  return options.find((option) => option.value === mode) || options[0]
 }
 
 export function normalizeThemeMode(mode) {
@@ -72,6 +77,14 @@ export function applyThemeMode(mode) {
 
   if (typeof document !== 'undefined') {
     const root = document.documentElement
+    if (root.dataset.theme && root.dataset.theme !== resolved) {
+      // Paint the new palette once before restoring component hover transitions.
+      cancelAnimationFrame(themeFrame)
+      root.classList.add('theme-switching')
+      themeFrame = requestAnimationFrame(() => {
+        themeFrame = requestAnimationFrame(() => root.classList.remove('theme-switching'))
+      })
+    }
     root.classList.toggle('dark', resolved === 'dark')
     root.dataset.theme = resolved
     root.style.colorScheme = resolved

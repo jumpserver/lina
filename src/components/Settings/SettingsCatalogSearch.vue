@@ -46,18 +46,7 @@
 </template>
 
 <script>
-const EDITABLE_SELECTOR =
-  'input:not([type="radio"]), textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"], [role="searchbox"], [role="combobox"], [role="spinbutton"]'
-
-function isVisible(element) {
-  if (!element?.isConnected || !element.getClientRects().length) return false
-  if (element.closest('[hidden], [inert], [aria-hidden="true"]')) return false
-  if (element.checkVisibility) {
-    return element.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
-  }
-  const style = getComputedStyle(element)
-  return style.visibility !== 'hidden' && style.visibility !== 'collapse'
-}
+import { canUseSearchShortcut, isVisible } from './searchShortcut'
 
 export default {
   name: 'SettingsCatalogSearch',
@@ -112,31 +101,16 @@ export default {
       if (
         !this.searchShortcut ||
         event.key !== '/' ||
-        event.defaultPrevented ||
-        event.isComposing ||
-        event.keyCode === 229 ||
-        event.repeat ||
         event.altKey ||
         event.ctrlKey ||
-        event.metaKey
+        event.metaKey ||
+        !canUseSearchShortcut(event)
       ) {
         return
       }
-      const path = event.composedPath?.() || [event.target]
-      const editing = [...path, document.activeElement].some(
-        (element) => element?.isContentEditable || element?.closest?.(EDITABLE_SELECTOR)
-      )
-      if (editing) return
       const activeCatalog = event.target?.closest?.('.settings-catalog')
       const owner = this.$el.closest('.settings-catalog, .settings-form-section')
       if (activeCatalog && !owner?.contains(activeCatalog)) return
-      if (
-        [...document.querySelectorAll('[role="dialog"], [role="alertdialog"], dialog[open]')].some(
-          isVisible
-        )
-      ) {
-        return
-      }
       if (this.collapsibleSearch && isVisible(this.$refs.trigger)) {
         event.preventDefault()
         this.openCompactSearch()

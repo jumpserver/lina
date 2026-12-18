@@ -82,11 +82,19 @@ async function jumpTo(section) {
     scroller.scrollTop += element.getBoundingClientRect().top - viewportTop - inset
   }
 
-  selection = { section, scrollTop: scroller.scrollTop }
-  current.value = section.headingId
-  titleHighlight?.cancel()
+  selectTarget(element)
   titleHighlight = section.highlightTitle()
 }
+
+function selectTarget(element) {
+  titleHighlight?.cancel()
+  const section = [...props.sections].find((item) => item.$el.contains(element))
+  if (!section || !observer) return
+  selection = { section, scrollTop: scroller.scrollTop }
+  current.value = section.headingId
+}
+
+defineExpose({ selectTarget })
 
 function measure() {
   // v-show hides conditional sections without unmounting them. A collapsed
@@ -162,7 +170,7 @@ html.dark .settings-form-outline {
 .settings-form-outline::before {
   position: absolute;
   inset-block: calc(0px - var(--settings-panel-padding-top))
-    calc(0px - var(--settings-panel-padding));
+    calc(0px - var(--settings-panel-padding-block));
   inset-inline-start: 1px;
   width: 1px;
   background: var(--el-border-color-light);

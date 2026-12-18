@@ -75,7 +75,7 @@ export default {
                 {
                   title: this.$t('View'),
                   name: 'logging',
-                  icon: 'fa-eye',
+                  icon: 'action-view',
                   can: true,
                   type: 'primary',
                   callback: ({ row }) => {

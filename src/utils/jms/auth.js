@@ -1,5 +1,6 @@
 import { VueCookieNext as VueCookie } from 'vue-cookie-next'
 import request from '@/utils/request'
+import { preferenceStorage as localStorage } from '@/utils/storage'
 
 const CURRENT_ORG_KEY = 'currentOrg'
 const CURRENT_ROLE_KEY = 'currentRole'

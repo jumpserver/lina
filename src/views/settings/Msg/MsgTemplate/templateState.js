@@ -74,3 +74,19 @@ export function templateGroup(name) {
   if (name.startsWith('terminal/')) return 'Session'
   return 'Other'
 }
+
+export function templateTitle(name, label, t) {
+  if (name === USER_CREATED_TEMPLATE) return t('NotificationTemplates.Created')
+  if (name === 'users/_msg_account_expire_reminder.html') {
+    return t('NotificationTemplates.UserExpiring')
+  }
+  return label
+}
+
+export function groupTemplates(items, t) {
+  return ['User', 'Security', 'Session', 'Other'].map((id) => ({
+    id,
+    label: t(`NotificationTemplates.${id}Group`),
+    items: items.filter((item) => item.category === id)
+  }))
+}

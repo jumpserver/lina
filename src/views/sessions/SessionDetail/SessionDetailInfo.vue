@@ -11,6 +11,7 @@
 import DetailCard from '@/components/Cards/DetailCard/index'
 import { QuickActions } from '@/components'
 import { terminateSession } from '@/api/sessions'
+import { getSessionMonitorUrl } from '@/utils/sessionMonitor'
 import { toSafeLocalDateStr } from '@/composables/useDateTime'
 import TwoCol from '@/layout/components/Page/TwoColPage.vue'
 
@@ -68,10 +69,8 @@ export default {
           },
           callbacks: {
             click: function () {
-              // 跳转到luna页面
-              const joinUrl = '/luna/monitor/' + vm.session.id
               window.open(
-                joinUrl,
+                getSessionMonitorUrl(vm.session.id),
                 'height=600, width=800, top=400, left=400, toolbar=no, menubar=no, scrollbars=no, location=no, status=no'
               )
             }

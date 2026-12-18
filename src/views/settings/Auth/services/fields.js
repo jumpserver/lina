@@ -33,12 +33,7 @@ export function createFields(vm) {
     ...extra
   })
   const logout = checkbox({ label: text('Logout'), helpText: text('LogoutHelp', { service }) })
-  const enable = checkbox({
-    label: text('Enable', {
-      service:
-        /^zh/.test(vm.$i18n.locale) && /^[A-Za-z]/.test(service) ? ' ' + service + ' ' : service
-    })
-  })
+  const enable = checkbox({ label: vm.service.enableLabel })
   const input = (extra = {}) => ({
     component: SettingsInput,
     type: 'input',
@@ -238,7 +233,7 @@ export function applyRemoteMeta(fields, remote, t) {
   for (const [name, meta] of Object.entries(fields)) {
     const info = remote[name]
     if (!info) {
-      if (meta.remoteOnly) meta.hidden = true
+      if (meta.remoteOnly) meta.hidden = () => true
       continue
     }
     if (meta.selectFromChoices && info.choices?.length) {

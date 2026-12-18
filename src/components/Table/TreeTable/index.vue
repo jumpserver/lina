@@ -445,7 +445,7 @@ export default {
     flex: none;
     min-width: 0;
     border: 1px solid var(--panel-border-color, var(--el-border-color));
-    border-radius: var(--el-card-border-radius, 4px);
+    border-radius: var(--list-corner-radius, 4px);
     overflow: hidden;
     background: var(--panel-background-color, #fff);
     color: var(--color-border);

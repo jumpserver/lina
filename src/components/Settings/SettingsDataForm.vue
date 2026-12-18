@@ -9,6 +9,8 @@
     @click.capture="preventLabelActivation"
     @focusout.capture="finishInputEdit($event.target)"
     @keydown.capture="handleAutoSaveKey"
+    @reveal-setting="revealFields([$event.detail])"
+    @select-setting-section="$refs.outline?.selectTarget($event.detail)"
   >
     <DataForm
       v-if="!loading"
@@ -58,12 +60,14 @@
     </DataForm>
     <SettingsFormOutline
       v-if="standardLayout && showOutline && formSections.size > 1"
+      ref="outline"
       :sections="formSections"
     />
     <SettingsSaveBar
       v-if="!loading && showSaveBar"
       ref="saveBar"
       :dirty="hasUnsavedChanges"
+      :reset-label="$t('Cancel')"
       :pending="isSubmitting"
       :can-submit="canSubmit"
       @reset="resetSettings"
@@ -101,8 +105,13 @@ export default {
       components: { ...DataForm.components, ElFormRender: SettingsFormRenderer }
     }
   },
+  inject: {
+    settingsLeaveGuard: { default: null },
+    willChangePageTab: { default: null }
+  },
   props: {
     standardLayout: Boolean,
+    initialDraft: { type: Object, default: null },
     showOutline: { type: Boolean, default: true },
     mutedControls: { type: Boolean, default: true },
     columnCount: { type: Number, validator: (value) => [1, 2, 3, 4].includes(value) },
@@ -285,11 +294,19 @@ export default {
       if (install === this.unsavedGuardsInstalled) return
       this.unsavedGuardsInstalled = install
       if (install) {
+        window.addEventListener('beforeunload', this.guardUnsavedUnload)
+        if (this.settingsLeaveGuard) {
+          this.removeUnsavedRouteGuard = this.settingsLeaveGuard.register({
+            changesTab: this.willChangePageTab || (() => true),
+            locate: this.highlightUnsavedChanges,
+            discard: this.discardChanges
+          })
+          return
+        }
         // Page tabs update their local model before the router can reject a
         // transition. Other actions, including independent dialogs, stay usable.
         document.addEventListener('click', this.guardUnsavedAction, true)
         document.addEventListener('keydown', this.guardUnsavedAction, true)
-        window.addEventListener('beforeunload', this.guardUnsavedUnload)
         this.removeUnsavedRouteGuard = this.$router?.beforeEach((to, from) => {
           if (
             this.active &&
@@ -332,13 +349,13 @@ export default {
     },
     guardUnsavedUnload(event) {
       if (!this.active || !this.unsavedGuardActive || !this.hasUnsavedChanges) return
-      this.highlightUnsavedChanges()
+      if (!this.settingsLeaveGuard) this.highlightUnsavedChanges()
       event.preventDefault()
       event.returnValue = ''
     },
     highlightUnsavedChanges() {
       this.$refs.saveBar?.highlight()
-      this.highlightFormCards()
+      this.highlightFormCards({ shake: !this.settingsLeaveGuard })
     },
     clearUnsavedFeedback() {
       this.$refs.saveBar?.clearFeedback()
@@ -346,7 +363,12 @@ export default {
     },
     async optionUrlMetaAndGenerateColumns() {
       await AutoDataForm.methods.optionUrlMetaAndGenerateColumns.call(this)
-      if (this.dataForm) this.savedValues = _.cloneDeep(this.dataForm.getFormValue())
+      if (!this.dataForm) return
+      this.savedValues = _.cloneDeep(this.dataForm.getFormValue())
+      // Seed a manual edit after recording the server values so Cancel restores them.
+      if (this.initialDraft && this.canSubmit && this.saveMode === 'manual') {
+        this.dataForm.elForm.updateForm(this.initialDraft)
+      }
     },
     normalizeComparisonValues(values) {
       const normalized = { ...values }
@@ -402,6 +424,14 @@ export default {
         event.preventDefault()
       }
     },
+    discardChanges() {
+      if (this.saveMode === 'manual') {
+        this.failedValidationCards.clear()
+        this.resetSettings()
+      } else {
+        for (const id of this.dirtyCardIds) this.resetCard(id)
+      }
+    },
     resetSettings() {
       this.clearAllFieldErrors()
       this.dataForm.resetForm()
@@ -450,13 +480,18 @@ export default {
       AutoDataForm.methods.setErrors.call(this, errors)
       this.revealErrors(Object.keys(errors))
     },
-    revealErrors(fields) {
+    revealFields(fields) {
       this.$refs.dataForm?.elForm?.revealFields?.(fields)
       this.groups.forEach((group) => {
         if (group.fields.some((field) => fields.includes(field.id))) {
           this.collapsedGroups[group.name] = false
+          const section = this.groupSections[group.name]
+          if (section) this.collapsedSections[section] = false
         }
       })
+    },
+    revealErrors(fields) {
+      this.revealFields(fields)
       this.$nextTick(() => {
         const error = [...this.$el.querySelectorAll('.is-error[data-setting-field]')].find(
           (element) =>
@@ -908,19 +943,10 @@ export default {
 
   :deep(.form-fields.el-form) {
     .settings-card--top-labels {
-      // The body already excludes its padding. The footer measures from the card edges.
+      // Headings, labels, controls and actions share the content's left edge.
       > .settings-card__body,
       > .settings-card__footer {
-        --settings-standard-field-indent: max(
-          0px,
-          (100% - 2 * var(--settings-footer-content-inset, 0px) - var(--settings-control-width)) / 2
-        );
-      }
-
-      // Center the heading around the same input column, with up to 80px
-      // on either side. Inline field actions can use the space beyond it.
-      .settings-form-section__intro {
-        margin-inline: max(0px, calc(var(--settings-standard-field-indent) - 80px));
+        --settings-standard-field-indent: 0px;
       }
 
       .el-form-item__content > .help-block {

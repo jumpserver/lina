@@ -124,7 +124,7 @@ export default {
 </script>
 
 <style scoped>
-:deep([data-setting-field='SMS_BACKEND'] > .el-form-item__label::before) {
+:deep([data-setting-field='SMS_BACKEND'] > .el-form-item__label > span:first-child::after) {
   display: none;
 }
 </style>

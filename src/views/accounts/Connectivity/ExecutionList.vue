@@ -128,7 +128,6 @@ export default {
                   name: 'log',
                   type: 'primary',
                   title: this.$t('Log'),
-                  icon: 'fa-terminal',
                   can: ({ row }) => this.$hasPerm(configForRow(row).viewExecutionPermission),
                   callback: ({ row }) => openTaskPage(row.id)
                 },

@@ -231,7 +231,7 @@
   "AssetManagement": "Quản lý tài sản",
   "AssetName": "Tên tài sản",
   "AssetOverview": "Tổng quan về tài sản",
-  "AssetPermission": "Thêm thành công",
+  "AssetPermission": "Phân quyền tài sản",
   "AssetPermissionCreate": "Tạo quy tắc phân quyền tài sản",
   "AssetPermissionDetail": "Chi tiết phân quyền tài sản",
   "AssetPermissionHelpMsg": "Cài đặt tham số thay đổi mật khẩu, hiện tại chỉ có hiệu lực đối với các tài sản loại máy chủ.",
@@ -432,7 +432,7 @@
   "ChangeCredentials": "Đổi mật khẩu tài khoản",
   "ChangeCredentialsHelpText": "Định kỳ thay đổi mật khẩu tài khoản. Mật khẩu được tạo ngẫu nhiên và đồng bộ tới tài sản mục tiêu, nếu đồng bộ thành công, sẽ cập nhật mật khẩu của tài khoản đó.",
   "ChangeField": "Thay đổi trường",
-  "ChangeOrganization": "Thay đổi tổ chức",
+  "ChangeOrganization": "Chuyển tổ chức",
   "ChangePassword": "Cập nhật mật khẩu",
   "ChangePasswordOverview": "Tổng quan thay đổi mật khẩu",
   "ChangeSecret": "Đổi mật khẩu tài khoản",
@@ -1380,7 +1380,6 @@
   "NUMBER_REQUIRED": "Phải chứa chữ số",
   "Name": "Tên.",
   "NameTooLong32": "Tên không được vượt quá 32 ký tự",
-  "NavHelp": "Liên kết thanh điều hướng",
   "Navigation": "Điều hướng",
   "NeedReLogin": "Cần đăng nhập lại",
   "NeedUpdatePassword": "Cần thay đổi mật khẩu",
@@ -2006,7 +2005,6 @@
   "Support": "Hỗ trợ",
   "SupportedProtocol": "Giao thức hỗ trợ",
   "SupportedProtocolHelpText": "Cài đặt giao thức hỗ trợ tài sản, nhấp vào nút cài đặt để có thể chỉnh sửa cấu hình tùy chỉnh cho giao thức, như thư mục SFTP, miền RDP AD, v.v.",
-  "SupportedTypes": "Các loại hỗ trợ",
   "Sync": "Đồng bộ",
   "SyncAction": "Hành động đồng bộ",
   "SyncDelete": "Đồng bộ xóa",
@@ -3069,7 +3067,7 @@
     "ExpiredTitle": "Phiên đăng nhập đã hết hạn",
     "ExpiredDescription": "Vui lòng đăng nhập lại",
     "Title": "Màn hình đã khóa",
-    "Description": "Nhập mật khẩu khóa màn hình để tiếp tục.",
+    "Description": "Màn hình đã bị khóa. Nhập mật khẩu khóa màn hình để tiếp tục.",
     "Password": "Mật khẩu khóa màn hình",
     "Unlock": "Mở khóa",
     "UnlockFailed": "Mật khẩu khóa màn hình không đúng. Vui lòng thử lại.",
@@ -3096,7 +3094,8 @@
     "TooManyFailures": "Sai mật khẩu khóa màn hình 5 lần liên tiếp. Phiên đăng nhập này đã kết thúc.",
     "ReturnToLogin": "Quay lại đăng nhập",
     "ReturningToLogin": "Quay lại đăng nhập sau {seconds} giây",
-    "ReturnToLoginCountdown": "Quay lại đăng nhập ({seconds})"
+    "ReturnToLoginCountdown": "Quay lại đăng nhập ({seconds})",
+    "Home": "Trang chủ"
   },
   "WebLogin": {
     "Title": "Đăng nhập Web",
@@ -4307,7 +4306,11 @@
     "DurationRoundedDownAtLimit": "Đã làm tròn xuống để không vượt quá giới hạn. Thời lượng giảm {difference}.",
     "DurationShorter": "Thời lượng giảm {difference}.",
     "DurationLonger": "Thời lượng tăng {difference}.",
-    "BasicSection": "Cơ bản"
+    "BasicSection": "Cơ bản",
+    "Unsaved": "Thay đổi chưa lưu",
+    "LeaveMessage": "Nếu rời đi, bạn sẽ mất các thay đổi chưa lưu.",
+    "ContinueEditing": "Tiếp tục chỉnh sửa",
+    "DiscardAndLeave": "Bỏ thay đổi và rời đi"
   },
   "SecurityLoginLimitLayout": {
     "IPRuleHelp": "Hỗ trợ địa chỉ IPv4 / IPv6, mạng con CIDR và dải địa chỉ. Dùng * để khớp với mọi địa chỉ IP. Thêm từng mục một, nhấn Enter để lưu rồi tiếp tục thêm.",
@@ -4338,7 +4341,7 @@
     "IPWhitelistSummary": "Các IP trong danh sách cho phép không bị khóa theo IP hoặc hạn chế bởi danh sách chặn; hiện có{count}mục được cấu hình",
     "IPBlacklistSummary": "Các IP trong danh sách chặn không được đăng nhập; danh sách cho phép được ưu tiên; hiện có{count}mục được cấu hình",
     "LockedUsers": "Người dùng bị khóa",
-    "LockedUserSummary": "Người dùng tạm thời bị khóa do đạt giới hạn đăng nhập thất bại; hiện có{count}người dùng bị khóa",
+    "LockedUserSummary": "Hiện có{count}người dùng bị khóa do đăng nhập hoặc xác thực MFA thất bại quá nhiều lần",
     "SearchLockedUsers": "Tìm theo tên hoặc tên người dùng",
     "NoLockedUsers": "Không có người dùng bị khóa",
     "NoMatchingUsers": "Không có người dùng phù hợp",
@@ -4780,7 +4783,8 @@
     "Title": "Cài đặt thông báo",
     "NoticeDetails": "Sau khi người dùng xác nhận, thông báo vẫn hiển thị ở đầu trang chủ. Nếu người dùng đóng thông báo ở đầu trang, trình duyệt đó sẽ không hiển thị lại phiên bản này. Khi lưu thay đổi đối với tiêu đề, nội dung, URL “Xem thêm” hoặc thời gian hiển thị, hệ thống sẽ phát hành phiên bản mới. Trong thời gian hiển thị, cả những người đã xác nhận hoặc đóng phiên bản cũ cũng sẽ thấy hộp thoại mới khi tải lại một trong các trang chủ này hoặc khi quay lại JumpServer và mở trang.",
     "ViewFull": "Xem toàn bộ thông báo",
-    "SubjectTitle": "{subject} ({type})"
+    "SubjectTitle": "{subject} ({type})",
+    "Acknowledge": "Đã hiểu"
   },
   "TicketSettings": {
     "Title": "Cài đặt phiếu yêu cầu",
@@ -5084,8 +5088,7 @@
     "Tab": "Tích hợp xác thực",
     "Search": "Tìm phương thức đăng nhập",
     "NoneEnabled": "Chưa bật phương thức đăng nhập nào",
-    "Disabled": "Chưa bật",
-    "ClickToEnable": "Nhấp để bật"
+    "Disabled": "Chưa bật"
   },
   "LdapSettings": {
     "Security": "Bảo mật",
@@ -5147,7 +5150,7 @@
     "SyncListHelp": "Lấy danh sách người dùng mới nhất từ LDAP theo cấu hình đã lưu mà không nhập người dùng vào hệ thống",
     "SyncListTimeout": "Đồng bộ mất nhiều thời gian hơn dự kiến. Hãy làm mới danh sách sau để xem kết quả.",
     "SyncToOrganizations": "Đồng bộ vào tổ chức",
-    "EnableHA": "Bật xác thực LDAP HA"
+    "EnableHA": "Bật xác thực AD/LDAP HA"
   },
   "SettingsPrivateKey": {
     "Summary": "Thông tin khóa riêng",
@@ -5433,5 +5436,61 @@
   },
   "FollowSystem": "Theo hệ thống",
   "PageLoading": "Đang tải trang…",
+  "CustomType": "Loại tùy chỉnh",
+  "CustomPlatformSetupHint": "Chưa có nền tảng tùy chỉnh nào được cấu hình. Hãy nhập gói nền tảng tùy chỉnh trong phần “{platforms}”.",
+  "PamTabs": {
+    "Accounts": "@:Accounts",
+    "Applications": "@:Applications",
+    "Documentation": "@:Documentation",
+    "TaskOverview": "@:Overview"
+  },
+  "HelpMenu": "Menu trợ giúp",
+  "SiteUrlHelp": "Địa chỉ bên ngoài người dùng dùng để truy cập hệ thống. Được dùng cho liên kết trong email và các thông báo khác.",
+  "HelpMenuLinkHelp": "Địa chỉ được mở từ {menu} trên thanh trên cùng.",
+  "ChatAIAttachmentSensitive": "Tên hoặc nội dung tệp đính kèm có thể chứa dữ liệu nhạy cảm. Hãy kiểm tra tên tệp và xóa mật khẩu hoặc khóa trước khi tải lên lại.",
+  "ChatAIAttachmentTextTooLarge": "Trợ lý có thể phân tích tối đa 512 KiB cho mỗi tệp văn bản hoặc mã nguồn. Hãy chia nhỏ tệp và gửi riêng từng phần.",
+  "ChatAIAttachmentInvalidEncoding": "Không thể đọc tệp đính kèm. Hãy lưu tệp bằng mã hóa UTF-8 rồi tải lên lại.",
+  "ChatAIAttachmentTypeMismatch": "Nội dung tệp đính kèm không khớp với loại tệp. Hãy kiểm tra định dạng rồi tải lên lại.",
+  "ChatAIAttachmentInvalidImage": "Ảnh không hợp lệ hoặc có độ phân giải quá cao. Hãy chọn ảnh khác hoặc giảm độ phân giải.",
+  "ChatAIAttachmentUnavailable": "Không thể sử dụng tệp đính kèm. Hãy kiểm tra tên tệp và chọn lại tệp.",
+  "ChatAIFailureInputTooLarge": "Tin nhắn hoặc tệp đính kèm quá lớn. Hãy rút ngắn tin nhắn hoặc chia nhỏ tệp trước khi gửi.",
+  "ChatAIFailureModelContextExceeded": "Tổng độ dài của tin nhắn, tệp đính kèm và lịch sử trò chuyện vượt quá giới hạn ngữ cảnh của mô hình.",
+  "ChatAIFailureReduceInput": "Hãy rút ngắn tin nhắn, gửi từng phần của tệp hoặc bắt đầu cuộc trò chuyện mới.",
+  "ChatAIAttachmentStorageFailed": "Trợ lý không thể lưu hoặc đọc tệp đính kèm. Vui lòng liên hệ với quản trị viên để kiểm tra dung lượng lưu trữ và quyền truy cập.",
+  "SettingsSearch": {
+    "Title": "Tìm cài đặt",
+    "Placeholder": "Tìm theo tên cài đặt, tên biến hoặc mô tả",
+    "Loading": "Đang tải các mục cài đặt…",
+    "Failed": "Không thể tải các mục cài đặt",
+    "Count": "Tìm thấy {total} kết quả",
+    "NoMatches": "Không tìm thấy cài đặt phù hợp. Hãy thử từ khóa khác hoặc ngắn hơn.",
+    "Clear": "Xóa tìm kiếm",
+    "Page": "Trang",
+    "Tab": "Thẻ",
+    "Section": "Phần",
+    "Card": "Thẻ thông tin",
+    "Field": "Mục cài đặt",
+    "Unavailable": "Cài đặt này hiện không khả dụng",
+    "NotFound": "Đã mở trang liên quan nhưng không tìm thấy mục cài đặt",
+    "SmtpRequired": "Chọn SMTP để thiết lập cổng",
+    "RestoreFilter": "Khôi phục bộ lọc",
+    "TwoStepVerification": "Xác minh hai bước",
+    "ScopeHint": "Tìm trong các menu, thẻ và mục cài đặt",
+    "KeywordsHint": "Phân tách các từ khóa bằng dấu cách để thu hẹp phạm vi tìm kiếm",
+    "LocateHint": "Chọn một kết quả để chuyển đến mục cài đặt được tô sáng",
+    "SmsProviderRequired": "Chỉ có thể cấu hình khi chọn {provider} làm nhà cung cấp SMS"
+  },
+  "GlobalSearchScope": "Toàn cục",
+  "RecentSearches": "Tìm kiếm gần đây",
+  "GlobalSearch": {
+    "AccountHint": "Tên tài khoản hoặc tên đăng nhập",
+    "AssetHint": "Tên hoặc địa chỉ tài sản",
+    "UserHint": "Họ tên hoặc tên đăng nhập",
+    "UserGroupHint": "Tên nhóm hoặc ghi chú",
+    "AssetPermissionHint": "Tên quy tắc cấp quyền hoặc ghi chú",
+    "SettingsHint": "Tên cài đặt, tên biến hoặc mô tả",
+    "SwitchScopeHint": "Nhấn {key} để đổi phạm vi tìm kiếm",
+    "SearchableResources": "Tài nguyên có thể tìm kiếm"
+  },
   "JumpWAFConsole": "Bảng điều khiển JumpWAF"
 }

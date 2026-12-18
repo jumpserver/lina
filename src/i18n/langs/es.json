@@ -733,7 +733,7 @@
   "ChangeCredentials": "Cambiar contraseña de cuenta",
   "ChangeCredentialsHelpText": "Modificar de forma programada la contraseña de la cuenta. La cuenta genera una contraseña aleatoria y la sincroniza con el activo objetivo. Si la sincronización es exitosa, actualiza la contraseña de esa cuenta",
   "ChangeField": "Campo de cambio",
-  "ChangeOrganization": "Cambiar organización",
+  "ChangeOrganization": "Cambiar de organización",
   "ChangePassword": "Actualizar contraseña",
   "ChangePasswordOverview": "Resumen de cambio de contraseña",
   "ChangeSecret": "Cambiar contraseña de cuenta",
@@ -1689,7 +1689,6 @@
   "NUMBER_REQUIRED": "Debe incluir números",
   "Name": "Nombre",
   "NameTooLong32": "El nombre no puede superar los 32 caracteres",
-  "NavHelp": "Enlaces de la barra de navegación",
   "Navigation": "navegación",
   "NeedReLogin": "Necesita volver a iniciar sesión",
   "NeedUpdatePassword": "Necesita cambiar contraseña",
@@ -2367,7 +2366,6 @@
   "Support": "Apoyo",
   "SupportedProtocol": "Protocolos soportados",
   "SupportedProtocolHelpText": "Establezca los protocolos compatibles con los activos; al hacer clic en el botón de configuración, podrá modificar la configuración personalizada del protocolo, como el directorio SFTP, el dominio RDP AD, entre otros",
-  "SupportedTypes": "Tipos soportados",
   "Sync": "Sincronizar",
   "SyncAction": "Sincronizar Acción",
   "SyncDelete": "Sincronizar eliminación",
@@ -3968,7 +3966,7 @@
     "ExpiredTitle": "La sesión ha caducado",
     "ExpiredDescription": "Vuelva a iniciar sesión",
     "Title": "Pantalla bloqueada",
-    "Description": "Introduce la contraseña de bloqueo para continuar.",
+    "Description": "Pantalla bloqueada. Introduce la contraseña de bloqueo para continuar.",
     "Password": "Contraseña de bloqueo",
     "Unlock": "Desbloquear",
     "UnlockFailed": "Contraseña de bloqueo incorrecta. Inténtalo de nuevo.",
@@ -3995,7 +3993,8 @@
     "TooManyFailures": "Cinco contraseñas de bloqueo incorrectas consecutivas. Se ha cerrado esta sesión.",
     "ReturnToLogin": "Volver a iniciar sesión",
     "ReturningToLogin": "Volviendo al inicio de sesión en {seconds} segundos",
-    "ReturnToLoginCountdown": "Volver a iniciar sesión ({seconds})"
+    "ReturnToLoginCountdown": "Volver a iniciar sesión ({seconds})",
+    "Home": "Inicio"
   },
   "WebLogin": {
     "Title": "Inicio de sesión Web",
@@ -4298,7 +4297,11 @@
     "DurationRoundedDownAtLimit": "Se ha redondeado hacia abajo para respetar el límite. La duración se reduce en {difference}.",
     "DurationShorter": "La duración se reduce en {difference}.",
     "DurationLonger": "La duración aumenta en {difference}.",
-    "BasicSection": "General"
+    "BasicSection": "General",
+    "Unsaved": "Cambios sin guardar",
+    "LeaveMessage": "Si sales, se perderán los cambios sin guardar.",
+    "ContinueEditing": "Seguir editando",
+    "DiscardAndLeave": "Descartar y salir"
   },
   "SecurityLoginLimitLayout": {
     "IPRuleHelp": "Admite direcciones IPv4 / IPv6, subredes CIDR e intervalos de direcciones. Use * para coincidir con todas las direcciones IP. Añada un elemento a la vez y pulse Intro para guardar y seguir añadiendo.",
@@ -4329,7 +4332,7 @@
     "IPWhitelistSummary": "Las IP incluidas en la lista de permitidas están exentas del bloqueo por IP y de las restricciones de la lista de bloqueadas;{count}entradas configuradas",
     "IPBlacklistSummary": "Las IP de la lista de bloqueadas no pueden iniciar sesión; la lista de permitidas tiene prioridad;{count}entradas configuradas",
     "LockedUsers": "Usuarios bloqueados",
-    "LockedUserSummary": "Usuarios bloqueados temporalmente al alcanzar el límite de fallos de inicio de sesión;{count}bloqueados actualmente",
+    "LockedUserSummary": "Usuarios bloqueados por demasiados intentos fallidos de inicio de sesión o de MFA ·{count}",
     "SearchLockedUsers": "Buscar por nombre o nombre de usuario",
     "NoLockedUsers": "No hay usuarios bloqueados",
     "NoMatchingUsers": "No hay usuarios coincidentes",
@@ -4771,7 +4774,8 @@
     "Title": "Configuración de anuncios",
     "NoticeDetails": "Al confirmar el anuncio, queda visible en la parte superior de la página. Si el usuario cierra esa franja, el navegador deja de mostrar esa versión. Al guardar cambios en el asunto, el contenido, la URL de «Ver más» o el período de visualización, se publica una nueva versión. Mientras esté vigente, el anuncio actualizado volverá a abrirse al recargar una de esas páginas o al volver a visitarla tras entrar de nuevo en JumpServer.",
     "ViewFull": "Ver el anuncio completo",
-    "SubjectTitle": "{subject} ({type})"
+    "SubjectTitle": "{subject} ({type})",
+    "Acknowledge": "Entendido"
   },
   "TicketSettings": {
     "Title": "Configuración de tickets",
@@ -5075,8 +5079,7 @@
     "Tab": "Integraciones",
     "Search": "Buscar métodos de inicio de sesión",
     "NoneEnabled": "No hay métodos de inicio de sesión habilitados",
-    "Disabled": "Desactivado",
-    "ClickToEnable": "Haga clic para activar"
+    "Disabled": "Desactivado"
   },
   "LdapSettings": {
     "Security": "Seguridad",
@@ -5138,7 +5141,7 @@
     "SyncListHelp": "Obtiene la lista actualizada de usuarios de LDAP con la configuración guardada. Esta acción no importa usuarios.",
     "SyncListTimeout": "La sincronización está tardando más de lo previsto. Actualice la lista más tarde para ver el resultado.",
     "SyncToOrganizations": "Sincronizar con organizaciones",
-    "EnableHA": "Habilitar la autenticación con LDAP HA"
+    "EnableHA": "Habilitar la autenticación con AD/LDAP HA"
   },
   "SettingsPrivateKey": {
     "Summary": "Resumen de la clave privada",
@@ -5431,5 +5434,61 @@
   },
   "FollowSystem": "Seguir el sistema",
   "PageLoading": "Cargando la página…",
+  "CustomType": "Tipo personalizado",
+  "CustomPlatformSetupHint": "No hay plataformas personalizadas configuradas. Importe un paquete de plataforma personalizada en «{platforms}».",
+  "PamTabs": {
+    "Accounts": "@:Accounts",
+    "Applications": "@:Applications",
+    "Documentation": "@:Documentation",
+    "TaskOverview": "@:Overview"
+  },
+  "HelpMenu": "Menú de ayuda",
+  "SiteUrlHelp": "Dirección externa con la que los usuarios acceden a este sistema. Se usa en los enlaces de correos y otras notificaciones.",
+  "HelpMenuLinkHelp": "Dirección que abre {menu} en la barra superior.",
+  "ChatAIAttachmentSensitive": "El nombre o el contenido del archivo adjunto podría incluir datos sensibles. Revisa el nombre y elimina contraseñas o claves antes de volver a subirlo.",
+  "ChatAIAttachmentTextTooLarge": "El asistente puede analizar hasta 512 KiB por archivo de texto o código. Divide el archivo y envía las partes por separado.",
+  "ChatAIAttachmentInvalidEncoding": "No se puede leer el archivo adjunto. Guárdalo en UTF-8 y vuelve a subirlo.",
+  "ChatAIAttachmentTypeMismatch": "El contenido del archivo adjunto no coincide con su tipo. Revisa el formato y vuelve a subirlo.",
+  "ChatAIAttachmentInvalidImage": "La imagen no es válida o su resolución es demasiado alta. Elige otra imagen o reduce la resolución.",
+  "ChatAIAttachmentUnavailable": "El archivo adjunto no está disponible. Comprueba el nombre y vuelve a seleccionar el archivo.",
+  "ChatAIFailureInputTooLarge": "El mensaje o el archivo adjunto es demasiado grande. Acorta el mensaje o divide el archivo antes de enviarlo.",
+  "ChatAIFailureModelContextExceeded": "El mensaje, los archivos adjuntos y el historial de la conversación superan el límite de contexto del modelo.",
+  "ChatAIFailureReduceInput": "Acorta el mensaje, envía el archivo por partes o inicia una nueva conversación.",
+  "ChatAIAttachmentStorageFailed": "El asistente no pudo guardar o leer el archivo adjunto. Pide al administrador que compruebe el espacio de almacenamiento y los permisos.",
+  "SettingsSearch": {
+    "Title": "Buscar ajustes",
+    "Placeholder": "Buscar por nombre del ajuste, variable o descripción",
+    "Loading": "Cargando ajustes…",
+    "Failed": "Error al cargar los ajustes",
+    "Count": "{total} resultado | {total} resultados",
+    "NoMatches": "No hay ajustes que coincidan. Prueba otra palabra clave o una más corta.",
+    "Clear": "Borrar búsqueda",
+    "Page": "Página",
+    "Tab": "Pestaña",
+    "Section": "Sección",
+    "Card": "Tarjeta",
+    "Field": "Ajuste",
+    "Unavailable": "Este ajuste no está disponible en este momento",
+    "NotFound": "Se abrió la página relacionada, pero no se encontró el ajuste",
+    "SmtpRequired": "Selecciona SMTP para configurar el puerto",
+    "RestoreFilter": "Restaurar filtros",
+    "TwoStepVerification": "Verificación en dos pasos",
+    "ScopeHint": "Busca en menús, pestañas y ajustes",
+    "KeywordsHint": "Separa las palabras clave con espacios para acotar la búsqueda",
+    "LocateHint": "Selecciona un resultado para ir al ajuste resaltado",
+    "SmsProviderRequired": "Solo se puede configurar si se selecciona {provider} como proveedor de SMS"
+  },
+  "GlobalSearchScope": "Global",
+  "RecentSearches": "Búsquedas recientes",
+  "GlobalSearch": {
+    "AccountHint": "Nombre de la cuenta o nombre de usuario",
+    "AssetHint": "Nombre o dirección del activo",
+    "UserHint": "Nombre completo o nombre de usuario",
+    "UserGroupHint": "Nombre del grupo o nota",
+    "AssetPermissionHint": "Nombre de la regla de autorización o nota",
+    "SettingsHint": "Nombre del ajuste, nombre de variable o descripción",
+    "SwitchScopeHint": "Pulsa {key} para cambiar el ámbito de búsqueda",
+    "SearchableResources": "Recursos que puedes buscar"
+  },
   "JumpWAFConsole": "Consola de JumpWAF"
 }

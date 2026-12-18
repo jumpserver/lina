@@ -14,53 +14,15 @@
     @cancel.prevent
   >
     <div v-show="!state.loggingOut" class="screen-lock-surface">
-      <header class="screen-lock-topbar">
-        <div class="screen-lock-brand">
-          <img
-            v-if="customLogo && !logoFailed"
-            :src="customLogo"
-            alt=""
-            class="screen-lock-brand-mark"
-            @error="logoFailed = true"
-          />
-          <LogoSymbol v-else class="screen-lock-brand-mark" />
-          <span :title="productName">{{ productName }}</span>
-        </div>
-        <!-- Keep the menu in the modal dialog, where it stays focusable while locked. -->
-        <el-dropdown
-          trigger="click"
-          placement="bottom-end"
-          :teleported="false"
-          :show-arrow="false"
-          popper-class="screen-lock-theme-menu"
-          @command="changeTheme"
-        >
-          <button type="button" class="screen-lock-theme-toggle" :aria-label="$t('ColorMode')">
-            <svg-icon :icon-class="currentTheme.icon" />
-          </button>
-          <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item
-                v-for="option in themeOptions"
-                :key="option.value"
-                :command="option.value"
-                :aria-current="option.value === currentTheme.value ? 'true' : undefined"
-              >
-                <svg-icon :icon-class="option.icon" />
-                {{ option.label }}
-                <el-icon v-if="option.value === currentTheme.value"><Check /></el-icon>
-              </el-dropdown-item>
-            </el-dropdown-menu>
-          </template>
-        </el-dropdown>
-        <span
-          v-if="!unconfirmed && !state.error && !state.logoutAt && !state.loginRequired"
-          class="screen-lock-security-indicator"
-        >
-          {{ $t('ScreenLock.SecureLabel') }}
-        </span>
-      </header>
+      <!-- Keep navigation from interrupting an unconfirmed lock or a pending logout. -->
+      <LockHeader
+        :key="state.loginRequired ? 'relogin' : 'lock'"
+        :can-navigate="
+          state.loginRequired || (!unconfirmed && !state.error && !state.logoutAt && !busy)
+        "
+      />
       <div class="screen-lock-content">
+        <div ref="warnings" class="screen-lock-warnings" />
         <el-card
           v-if="state.loginRequired"
           class="screen-lock-form-card screen-lock-relogin-card"
@@ -75,42 +37,46 @@
           </div>
           <el-button
             class="screen-lock-unlock-button screen-lock-relogin-button"
-            @click="goToLogin"
+            @click="$event.detail < 2 && goToLogin()"
           >
             {{ $t('ReLogin') }}
           </el-button>
         </el-card>
         <el-card v-else class="screen-lock-form-card" shadow="never">
-          <header class="screen-lock-header">
-            <div class="screen-lock-heading" tabindex="-1">
-              <el-icon :size="20" class="screen-lock-status-icon"><Lock /></el-icon>
-              <h1>
-                {{
-                  $t(
-                    state.logoutAt
-                      ? 'ScreenLock.SignedOut'
-                      : state.error
-                        ? 'ScreenLock.CheckFailed'
-                        : unconfirmed
-                          ? 'ScreenLock.Checking'
-                          : 'ScreenLock.Title'
-                  )
-                }}
-              </h1>
-            </div>
-            <p
-              v-if="
-                !state.logoutAt &&
-                !state.error &&
-                !unconfirmed &&
-                state.session?.has_password !== false
-              "
-              class="screen-lock-description"
+          <header class="screen-lock-heading" tabindex="-1">
+            <svg
+              class="screen-lock-status-icon"
+              width="44"
+              height="44"
+              viewBox="0 0 44 44"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3"
+              stroke-linecap="round"
+              aria-hidden="true"
             >
+              <path d="M12 17v-4a10 10 0 0 1 20 0v4" />
+              <rect
+                x="6"
+                y="17"
+                width="32"
+                height="24"
+                rx="7"
+                fill="currentColor"
+                fill-opacity=".1"
+              />
+              <circle cx="22" cy="27" r="3.25" fill="currentColor" stroke="none" />
+              <path d="M22 29v4" />
+            </svg>
+            <h1 v-if="showPasswordField" class="screen-lock-description">
               {{ $t('ScreenLock.Description') }}
-            </p>
+            </h1>
+            <h1 v-else-if="state.logoutAt">{{ $t('ScreenLock.SignedOut') }}</h1>
+            <h1 v-else-if="state.error">{{ $t('ScreenLock.CheckFailed') }}</h1>
+            <h1 v-else-if="unconfirmed">{{ $t('ScreenLock.Checking') }}</h1>
+            <h1 v-else>{{ $t('ScreenLock.Title') }}</h1>
           </header>
-          <dl v-if="state.session" class="screen-lock-user">
+          <dl v-if="userDisplayName" class="screen-lock-user">
             <dt class="screen-lock-label">{{ $t('User') }}</dt>
             <dd class="screen-lock-user-value">
               {{ userDisplayName }}
@@ -141,7 +107,7 @@
             </el-button>
           </div>
           <el-form
-            v-else-if="!state.error && !unconfirmed && state.session?.has_password"
+            v-else-if="showPasswordField"
             label-position="top"
             class="screen-lock-form"
             @submit.prevent="unlock"
@@ -176,9 +142,6 @@
             role="status"
           >
             {{ $t('ScreenLock.Unset') }}
-          </p>
-          <p v-else-if="!state.error" class="screen-lock-description">
-            {{ $t('ScreenLock.Checking') }}
           </p>
           <div v-if="!state.logoutAt" class="screen-lock-actions">
             <el-button
@@ -220,10 +183,8 @@
 
 <script>
 import { defineAsyncComponent } from 'vue'
-import LogoSymbol from '@/layout/components/NavLeft/LogoSymbol.vue'
+import LockHeader from './LockHeader.vue'
 import SessionWarnings from './SessionWarnings.vue'
-import { isDefaultInterfaceLogo } from '@/utils/interfaceLogo'
-import { getThemeOptions } from '@/utils/theme/mode'
 import { describeWebSessionError } from '@/utils/webSessionLock'
 import {
   webSessionLockState,
@@ -238,7 +199,7 @@ import {
 export default {
   name: 'WebScreenLock',
   components: {
-    LogoSymbol,
+    LockHeader,
     SessionWarnings,
     VueMarkdown: defineAsyncComponent(() => import('@/components/Widgets/VueMarkdown/index.vue'))
   },
@@ -246,7 +207,6 @@ export default {
     warningTarget: null,
     countdownNow: Date.now(),
     countdownTimer: null,
-    logoFailed: false,
     password: '',
     error: '',
     pendingAction: ''
@@ -263,13 +223,6 @@ export default {
     appearance() {
       return this.$store.getters.publicSettings.INTERFACE || {}
     },
-    productName() {
-      return this.appearance.login_title || 'JumpServer'
-    },
-    customLogo() {
-      const logo = this.appearance.logo_logout
-      return isDefaultInterfaceLogo(logo) ? '' : logo.trim()
-    },
     footerContent() {
       if (!this.$store.getters.publicSettings.INTERFACE) return ''
       if (this.appearance.footer_content) return this.appearance.footer_content
@@ -277,17 +230,18 @@ export default {
         ? ''
         : `© 2014–${new Date().getFullYear()} FIT2CLOUD`
     },
-    themeOptions() {
-      return getThemeOptions(this.$t)
-    },
-    currentTheme() {
-      return (
-        this.themeOptions.find((option) => option.value === this.$store.getters.themeMode) ||
-        this.themeOptions[0]
-      )
-    },
     unconfirmed() {
       return !this.state.session?.locked
+    },
+    showPasswordField() {
+      return (
+        !this.state.loginRequired &&
+        !this.state.loggingOut &&
+        !this.state.logoutAt &&
+        !this.state.error &&
+        !this.unconfirmed &&
+        !!this.state.session?.has_password
+      )
     },
     logoutAsText() {
       return Boolean(this.state.error || this.state.session?.has_password)
@@ -314,6 +268,14 @@ export default {
     }
   },
   watch: {
+    showPasswordField(visible) {
+      if (!visible) {
+        this.password = ''
+        this.error = ''
+      } else if (!this.busy) {
+        this.focusPassword()
+      }
+    },
     password(value) {
       if (!value && this.$refs.passwordInput?.passwordVisible) {
         this.$refs.passwordInput.passwordVisible = false
@@ -340,7 +302,7 @@ export default {
     }
   },
   mounted() {
-    this.warningTarget = this.$refs.dialog
+    this.warningTarget = this.$refs.warnings
     this.syncDialog()
     startWebSessionLock().catch(() => {})
   },
@@ -350,8 +312,9 @@ export default {
   methods: {
     goToLogin,
     returnToLogin: returnToWebLogin,
-    changeTheme(mode) {
-      this.$store.dispatch('settings/setThemeMode', mode)
+    async focusPassword() {
+      await this.$nextTick()
+      if (this.$refs.dialog?.open) this.$refs.passwordInput?.focus()
     },
     async syncDialog() {
       await this.$nextTick()
@@ -390,9 +353,7 @@ export default {
       } finally {
         this.password = ''
         this.pendingAction = ''
-        await this.$nextTick()
-        const dialog = this.$refs.dialog
-        if (dialog?.open) dialog.querySelector('input')?.focus()
+        await this.focusPassword()
       }
     },
     async retry() {
@@ -405,6 +366,7 @@ export default {
         this.error = this.describeError(error)
       } finally {
         this.pendingAction = ''
+        await this.focusPassword()
       }
     },
     async exit() {
@@ -456,9 +418,14 @@ export default {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: min(312px, 70vh);
   gap: 24px;
-  padding: 32px max(16px, (100% - 386px) / 2);
+  padding: 32px max(20px, (100% - 320px) / 2);
+}
+.screen-lock-form-card:has(.screen-lock-form, .screen-lock-unset-message) :deep(.el-card__body) {
+  min-height: clamp(434px, 100dvh - 144px, 480px);
+}
+.screen-lock-form-card:has(.screen-lock-unset-message) :deep(.el-card__body) {
+  justify-content: space-between;
 }
 .screen-lock-form .screen-lock-password-field.el-form-item {
   margin: 0;
@@ -519,13 +486,14 @@ export default {
   :deep(.screen-lock-password-input.el-input > .el-input__wrapper.is-focus) {
   border-color: var(--screen-lock-accent) !important;
 }
-.screen-lock-password-input :deep(.el-input__inner) {
+.screen-lock-password-field :deep(.screen-lock-password-input.el-input .el-input__inner) {
   height: 100%;
   border: 0;
   background: var(--screen-lock-input-bg);
   box-shadow: 0 0 0 1000px var(--screen-lock-input-bg) inset !important;
-  -webkit-text-fill-color: var(--screen-lock-text);
-  caret-color: var(--screen-lock-text);
+  color: var(--el-text-color-regular);
+  -webkit-text-fill-color: currentColor;
+  caret-color: currentColor;
   font-size: 14px;
 }
 .screen-lock-password-input :deep(.el-input__password) {

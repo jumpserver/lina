@@ -69,7 +69,7 @@
               <span>{{ $t('TreeActionCollapse') }}</span>
             </el-dropdown-item>
             <el-dropdown-item v-if="treeSetting.showRefresh" command="refresh">
-              <span class="x-tree-tools__icon"><svg-icon icon-class="refresh" /></span>
+              <span class="x-tree-tools__icon"><svg-icon icon-class="list-refresh" /></span>
               <span>{{ $t('Refresh') }}</span>
             </el-dropdown-item>
             <template v-if="treeSetting.showAssetScope">
@@ -4243,8 +4243,8 @@ export default {
 
 .x-tree-tools__icon > .el-icon,
 .x-tree-tools__icon > .svg-icon {
-  width: 13px;
-  height: 13px;
+  width: 14px;
+  height: 14px;
   margin: 0;
   color: inherit;
 }

@@ -75,7 +75,6 @@ export default {
               extraActions: [
                 {
                   name: 'connect',
-                  icon: 'fa-desktop',
                   type: 'primary',
                   callback: ({ row }) => {
                     const params = new URLSearchParams({

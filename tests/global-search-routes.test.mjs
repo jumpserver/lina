@@ -2,13 +2,16 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 
-const helperSource = await readFile(
-  new URL('../src/layout/components/NavHeader/searchRoutes.js', import.meta.url),
-  'utf8'
+async function importHelper(path) {
+  const source = await readFile(new URL(path, import.meta.url), 'utf8')
+  return import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`)
+}
+
+const { collectSearchRoutes, filterSearchRoutes } = await importHelper(
+  '../src/layout/components/NavHeader/searchRoutes.js'
 )
-const { collectSearchRoutes, filterSearchRoutes } = await import(
-  `data:text/javascript;base64,${Buffer.from(helperSource).toString('base64')}`
-)
+const { searchGroups } = await importHelper('../src/layout/components/NavHeader/searchGroups.js')
+const { matchSettings } = await importHelper('../src/views/settings/search/match.js')
 
 const searchSource = await readFile(
   new URL('../src/layout/components/NavHeader/Search.vue', import.meta.url),
@@ -20,9 +23,12 @@ assert.ok(scriptSource)
 const component = new Function(
   'Icon',
   'ObjectLocalStorage',
-  'SearchIcon',
+  'SegmentedControl',
+  'SettingsSearch',
+  'searchGroups',
   '_',
-  'markRaw',
+  'canUseSearchShortcut',
+  'isVisible',
   'mapGetters',
   'collectSearchRoutes',
   'filterSearchRoutes',
@@ -34,8 +40,11 @@ const component = new Function(
     set() {}
   },
   {},
-  { debounce: (fn) => fn },
-  (value) => value,
+  {},
+  searchGroups,
+  { debounce: (fn) => fn, groupBy: () => ({}) },
+  () => true,
+  () => true,
   () => ({}),
   collectSearchRoutes,
   filterSearchRoutes
@@ -305,22 +314,28 @@ test('Search.vue derives the route index from viewRoutes and uses route suggesti
   assert.deepEqual(routes, collectSearchRoutes(viewRoutes))
 
   const navigated = []
-  component.methods.onEnter.call({
-    options: [],
-    routeSuggestions: [{ path: '/console/users/users' }],
-    handleSearch() {
-      assert.fail('remote result should not be used')
+  component.methods.onEnter.call(
+    {
+      resultGroups: searchGroups([], routes, [], {}, (key) => key),
+      selectResult: component.methods.selectResult,
+      handleSearch() {
+        assert.fail('remote result should not be used')
+      },
+      navigateRoute(route) {
+        navigated.push(route.path)
+      }
     },
-    navigateRoute(route) {
-      navigated.push(route.path)
-    }
-  })
+    { preventDefault() {} }
+  )
   assert.deepEqual(navigated, ['/console/users/users'])
 })
 
 test('Search.vue clears the query and remote results', () => {
   const context = {
     search: 'user',
+    resetRemoteResults: component.methods.resetRemoteResults,
+    debouncedQuery: { cancel() {} },
+    searchRequest: 0,
     options: [{ label: 'User', options: [] }]
   }
 
@@ -328,4 +343,181 @@ test('Search.vue clears the query and remote results', () => {
 
   assert.equal(context.search, '')
   assert.deepEqual(context.options, [])
+})
+
+function searchContext(view, canSearchSettings = true, canSearchAll = true) {
+  const context = {
+    ...component.methods,
+    currentViewRoute: { meta: { view } },
+    canSearchSettings,
+    canSearchAll,
+    $t: (key) => key,
+    $refs: {},
+    $nextTick() {},
+    debouncedQuery: { cancel() {} },
+    searchRequest: 0,
+    get defaultScope() {
+      return component.computed.defaultScope.call(this)
+    },
+    get settingsScope() {
+      return this.scope === 'settings'
+    }
+  }
+  return context
+}
+
+test('closing clears search for every permission set and restores trigger focus', () => {
+  for (const [view, settings, resources] of [
+    ['console', false, true],
+    ['console', true, true],
+    ['settings', true, false]
+  ]) {
+    const context = searchContext(view, settings, resources)
+    let focused = false
+    context.$refs.trigger = {
+      focus() {
+        focused = true
+      }
+    }
+    context.settings = { afterClose() {} }
+    context.openPanel()
+    context.search = 'LDAP'
+    context.options = [{ label: 'User', options: [{ name: 'LDAP User' }] }]
+    context.loading = true
+    context.closePanel()
+    context.afterClose()
+    assert.ok(focused && context.focusRestored)
+    assert.equal(context.loading, false)
+    assert.deepEqual(context.options, [])
+    assert.equal(context.searchRequest, 1)
+    context.openPanel()
+    assert.equal(context.search, '')
+  }
+})
+
+test('header label and scope follow the workspace and permissions', () => {
+  for (const [view, settings, resources, expected] of [
+    ['console', true, true, 'all'],
+    ['audit', true, true, 'all'],
+    ['settings', true, true, 'settings'],
+    ['console', false, true, 'all'],
+    ['console', true, false, 'settings']
+  ]) {
+    const context = searchContext(view, settings, resources)
+    context.openPanel()
+    assert.equal(context.scope, expected)
+    assert.equal(
+      component.computed.triggerLabel.call(context),
+      expected === 'settings' ? 'SettingsSearch.Title' : 'Search'
+    )
+  }
+})
+
+test('switching preserves the query and only the all scope queries resources', () => {
+  const context = searchContext('settings')
+  const calls = []
+  context.searchQuery = (query) => calls.push(query)
+  context.openPanel()
+  context.search = 'LDAP'
+  context.switchScope('all')
+  context.switchScope('settings')
+  assert.deepEqual(calls, ['LDAP'])
+  assert.equal(context.search, 'LDAP')
+  context.canSearchAll = false
+  context.switchScope('all')
+  assert.equal(context.scope, 'settings')
+  assert.deepEqual(calls, ['LDAP'])
+})
+
+test('Ctrl+/ opens settings from the console only with permission', () => {
+  for (const allowed of [false, true]) {
+    const context = searchContext('console', allowed)
+    context.handleKeyboardShortcut({ ctrlKey: true, key: '/', preventDefault() {} })
+    assert.equal(!!context.isOpen, allowed)
+    if (allowed) assert.equal(context.scope, 'settings')
+  }
+})
+
+const resources = [{ label: 'Assets', options: [{ model: 'Asset', id: '1', name: 'LDAP' }] }]
+const fields = Array.from({ length: 5 }, (_, i) => ({
+  id: String(i),
+  title: 'LDAP ' + i,
+  type: 'field',
+  variable: 'AUTH_LDAP_' + i,
+  menu: { title: 'Auth', icon: 'nav-key' },
+  path: ['System settings', 'Auth']
+}))
+
+test('all groups authorized settings after resources and menus, without duplicate pages', () => {
+  const route = { title: 'LDAP', path: '/settings/auth' }
+  const page = {
+    ...fields[0],
+    id: 'page',
+    route: route.path,
+    type: 'page',
+    title: 'LDAP',
+    variable: undefined
+  }
+  const matches = matchSettings([page, ...fields], 'LDAP')
+  const groups = searchGroups(resources, [route], matches, {}, (key) => key)
+  assert.deepEqual(
+    groups.map((group) => group.kind),
+    ['resource', 'route', 'settings']
+  )
+  assert.equal(groups[2].items.length, 3)
+  assert.equal(
+    groups[2].items.some((item) => item.source === page),
+    false
+  )
+  assert.equal(matches.length, 6)
+  assert.deepEqual(
+    searchGroups(resources, [], [], {}, (key) => key).map((group) => group.kind),
+    ['resource']
+  )
+})
+
+test('exact variable searches prefer the setting for both rendering and Enter', () => {
+  const matches = matchSettings(fields, 'auth_ldap_3')
+  const context = searchContext('console')
+  context.resultGroups = searchGroups(resources, [], matches, {}, (key) => key)
+  assert.equal(context.resultGroups[0].kind, 'settings')
+  const chosen = []
+  context.settings = { choose: (entry, keyboard) => chosen.push([entry.id, keyboard]) }
+  context.onEnter({ isComposing: true })
+  assert.deepEqual(chosen, [])
+  context.onEnter({ preventDefault() {} })
+  assert.deepEqual(chosen, [['3', true]])
+})
+
+test('resource searches from settings use the previous organization without changing it', async () => {
+  const context = searchContext('settings')
+  const calls = []
+  context.currentOrg = { is_system: true, id: 'system' }
+  context.preOrg = { id: 'work' }
+  context.$axios = {
+    get: async (...args) => {
+      calls.push(args)
+      return []
+    }
+  }
+  await context.searchQuery('A&B')
+  assert.deepEqual(calls, [['/api/v1/search/?q=A%26B', { headers: { 'X-JMS-ORG': 'work' } }]])
+  assert.equal(context.currentOrg.id, 'system')
+})
+
+test('revoking settings access hides settings menus even before the route list refreshes', () => {
+  const viewRoutes = [
+    ...makeRoutes(),
+    {
+      path: '/settings',
+      meta: { view: 'settings' },
+      children: [{ name: 'Basic', path: 'basic', meta: { title: 'Basic settings' } }]
+    }
+  ]
+  const hasSettings = (canSearchSettings) =>
+    component.computed.routes
+      .call({ viewRoutes, canSearchSettings })
+      .some((route) => route.name === 'Basic')
+  assert.equal(hasSettings(true), true)
+  assert.equal(hasSettings(false), false)
 })

@@ -1390,7 +1390,6 @@
   "NUMBER_REQUIRED": "Doit contenir des chiffres",
   "Name": "Nom",
   "NameTooLong32": "Le nom ne doit pas dépasser 32 caractères",
-  "NavHelp": "Navigation",
   "Navigation": "Navigation",
   "NeedReLogin": "Reconnexion nécessaire",
   "NeedUpdatePassword": "Mise à jour du mot de passe requise",
@@ -2074,7 +2073,6 @@
   "Support": "Support",
   "SupportedProtocol": "Protocoles",
   "SupportedProtocolHelpText": "Définir les protocoles pris en charge pour l'actif, vous pouvez modifier les configurations personnalisées, telles que le répertoire SFTP, le domaine AD RDP, etc., en cliquant sur le bouton de configuration",
-  "SupportedTypes": "Types pris en charge",
   "Sync": "Synchroniser",
   "SyncAction": "Action synchronisée",
   "SyncDelete": "Synchroniser la suppression",
@@ -3238,7 +3236,7 @@
     "ExpiredTitle": "Session expirée",
     "ExpiredDescription": "Veuillez vous reconnecter",
     "Title": "Écran verrouillé",
-    "Description": "Saisissez votre mot de passe de verrouillage pour continuer.",
+    "Description": "Écran verrouillé. Saisissez votre mot de passe de verrouillage pour continuer.",
     "Password": "Mot de passe de verrouillage",
     "Unlock": "Déverrouiller",
     "UnlockFailed": "Mot de passe de verrouillage incorrect. Réessayez.",
@@ -3265,7 +3263,8 @@
     "TooManyFailures": "Cinq mots de passe de verrouillage incorrects consécutifs. Cette session a été fermée.",
     "ReturnToLogin": "Retour à la connexion",
     "ReturningToLogin": "Retour à la connexion dans {seconds} secondes",
-    "ReturnToLoginCountdown": "Retour à la connexion ({seconds})"
+    "ReturnToLoginCountdown": "Retour à la connexion ({seconds})",
+    "Home": "Page d'accueil"
   },
   "WebLogin": {
     "Title": "Connexion Web",
@@ -4398,7 +4397,11 @@
     "DurationRoundedDownAtLimit": "La durée est arrondie à l’entier inférieur pour respecter la limite. Elle diminue de {difference}.",
     "DurationShorter": "La durée diminue de {difference}.",
     "DurationLonger": "La durée augmente de {difference}.",
-    "BasicSection": "Général"
+    "BasicSection": "Général",
+    "Unsaved": "Modifications non enregistrées",
+    "LeaveMessage": "Si vous quittez cette page, vos modifications non enregistrées seront perdues.",
+    "ContinueEditing": "Continuer à modifier",
+    "DiscardAndLeave": "Ignorer et quitter"
   },
   "SecurityLoginLimitLayout": {
     "IPRuleHelp": "Accepte les adresses IPv4 / IPv6, les sous-réseaux CIDR et les plages d’adresses. Utilisez * pour correspondre à toutes les adresses IP. Ajoutez un élément à la fois et appuyez sur Entrée pour enregistrer et continuer.",
@@ -4429,7 +4432,7 @@
     "IPWhitelistSummary": "Les IP de la liste d’autorisation sont exemptées du verrouillage par IP et des restrictions de la liste de blocage ;{count}entrées configurées",
     "IPBlacklistSummary": "Les IP de la liste de blocage ne peuvent pas se connecter ; la liste d’autorisation est prioritaire ;{count}entrées configurées",
     "LockedUsers": "Utilisateurs verrouillés",
-    "LockedUserSummary": "Utilisateurs temporairement verrouillés après avoir atteint la limite d’échecs de connexion ;{count}actuellement verrouillés",
+    "LockedUserSummary": "Utilisateurs verrouillés après trop d’échecs de connexion ou de vérification MFA ·{count}",
     "SearchLockedUsers": "Rechercher par nom ou nom d’utilisateur",
     "NoLockedUsers": "Aucun utilisateur verrouillé",
     "NoMatchingUsers": "Aucun utilisateur correspondant",
@@ -4871,7 +4874,8 @@
     "Title": "Paramètres des annonces",
     "NoticeDetails": "Une fois l’annonce confirmée, elle reste affichée dans un bandeau en haut de la page d’accueil. Fermer ce bandeau masque cette version dans le navigateur utilisé. Toute modification enregistrée de l’objet, du contenu, de l’URL « Voir plus » ou de la période d’affichage publie une nouvelle version. Pendant cette période, l’annonce mise à jour s’ouvre à nouveau lorsque l’utilisateur actualise l’une de ces pages ou y accède après son retour dans JumpServer.",
     "ViewFull": "Voir l’annonce complète",
-    "SubjectTitle": "{subject} ({type})"
+    "SubjectTitle": "{subject} ({type})",
+    "Acknowledge": "Compris"
   },
   "TicketSettings": {
     "Title": "Paramètres des tickets",
@@ -5175,8 +5179,7 @@
     "Tab": "Intégrations",
     "Search": "Rechercher un mode de connexion",
     "NoneEnabled": "Aucune méthode de connexion n’est activée",
-    "Disabled": "Désactivé",
-    "ClickToEnable": "Cliquez pour activer"
+    "Disabled": "Désactivé"
   },
   "LdapSettings": {
     "Security": "Sécurité",
@@ -5238,7 +5241,7 @@
     "SyncListHelp": "Récupérer la liste à jour des utilisateurs LDAP avec les paramètres enregistrés. Aucun utilisateur ne sera importé.",
     "SyncListTimeout": "La synchronisation prend plus de temps que prévu. Actualisez la liste ultérieurement pour consulter le résultat.",
     "SyncToOrganizations": "Synchroniser avec les organisations",
-    "EnableHA": "Activer l’authentification LDAP HA"
+    "EnableHA": "Activer l’authentification AD/LDAP HA"
   },
   "SettingsPrivateKey": {
     "Summary": "Résumé de la clé privée",
@@ -5524,5 +5527,61 @@
   },
   "FollowSystem": "Suivre le système",
   "PageLoading": "Chargement de la page…",
+  "CustomType": "Type personnalisé",
+  "CustomPlatformSetupHint": "Aucune plateforme personnalisée n’est configurée. Importez un paquet de plateforme personnalisée dans « {platforms} ».",
+  "PamTabs": {
+    "Accounts": "@:Accounts",
+    "Applications": "@:Applications",
+    "Documentation": "@:Documentation",
+    "TaskOverview": "@:Overview"
+  },
+  "HelpMenu": "Menu Aide",
+  "SiteUrlHelp": "Adresse externe par laquelle les utilisateurs accèdent à ce système. Elle sert aux liens des e-mails et autres notifications.",
+  "HelpMenuLinkHelp": "Adresse ouverte par {menu} dans la barre supérieure.",
+  "ChatAIAttachmentSensitive": "Le nom ou le contenu de la pièce jointe peut contenir des données sensibles. Vérifiez le nom et supprimez les mots de passe ou clés avant de renvoyer le fichier.",
+  "ChatAIAttachmentTextTooLarge": "L’assistant peut analyser jusqu’à 512 KiB par fichier texte ou de code. Découpez le fichier et envoyez les parties séparément.",
+  "ChatAIAttachmentInvalidEncoding": "Impossible de lire la pièce jointe. Enregistrez le fichier en UTF-8 et renvoyez-le.",
+  "ChatAIAttachmentTypeMismatch": "Le contenu de la pièce jointe ne correspond pas au type de fichier. Vérifiez le format et renvoyez le fichier.",
+  "ChatAIAttachmentInvalidImage": "L’image est invalide ou sa résolution est trop élevée. Choisissez une autre image ou réduisez sa résolution.",
+  "ChatAIAttachmentUnavailable": "La pièce jointe est indisponible. Vérifiez le nom du fichier et sélectionnez-le à nouveau.",
+  "ChatAIFailureInputTooLarge": "Le message ou la pièce jointe est trop volumineux. Raccourcissez le message ou découpez le fichier avant l’envoi.",
+  "ChatAIFailureModelContextExceeded": "Le message, les pièces jointes et l’historique de la conversation dépassent la limite de contexte du modèle.",
+  "ChatAIFailureReduceInput": "Raccourcissez le message, envoyez le fichier en plusieurs parties ou démarrez une nouvelle conversation.",
+  "ChatAIAttachmentStorageFailed": "L’assistant n’a pas pu enregistrer ou lire la pièce jointe. Demandez à un administrateur de vérifier l’espace de stockage et les autorisations.",
+  "SettingsSearch": {
+    "Title": "Rechercher un paramètre",
+    "Placeholder": "Rechercher par nom de paramètre, nom de variable ou description",
+    "Loading": "Chargement des paramètres…",
+    "Failed": "Échec du chargement des paramètres",
+    "Count": "{total} résultat | {total} résultats",
+    "NoMatches": "Aucun paramètre trouvé. Essayez un mot-clé plus court ou différent.",
+    "Clear": "Effacer la recherche",
+    "Page": "Page",
+    "Tab": "Onglet",
+    "Section": "Section",
+    "Card": "Carte",
+    "Field": "Paramètre",
+    "Unavailable": "Ce paramètre est actuellement indisponible",
+    "NotFound": "La page correspondante est ouverte, mais le paramètre est introuvable",
+    "SmtpRequired": "Sélectionnez SMTP pour configurer le port",
+    "RestoreFilter": "Rétablir les filtres",
+    "TwoStepVerification": "Validation en deux étapes",
+    "ScopeHint": "Recherchez dans les menus, les onglets et les paramètres",
+    "KeywordsHint": "Séparez les mots-clés par des espaces pour affiner la recherche",
+    "LocateHint": "Sélectionnez un résultat pour accéder au paramètre en surbrillance",
+    "SmsProviderRequired": "Disponible uniquement si {provider} est sélectionné comme fournisseur de SMS"
+  },
+  "GlobalSearchScope": "Globale",
+  "RecentSearches": "Recherches récentes",
+  "GlobalSearch": {
+    "AccountHint": "Nom du compte ou identifiant",
+    "AssetHint": "Nom ou adresse de l’actif",
+    "UserHint": "Nom complet ou identifiant",
+    "UserGroupHint": "Nom du groupe ou description",
+    "AssetPermissionHint": "Nom de la règle d’autorisation ou description",
+    "SettingsHint": "Nom du paramètre, nom de variable ou description",
+    "SwitchScopeHint": "Appuyez sur {key} pour changer le périmètre de recherche",
+    "SearchableResources": "Ressources à rechercher"
+  },
   "JumpWAFConsole": "Console JumpWAF"
 }

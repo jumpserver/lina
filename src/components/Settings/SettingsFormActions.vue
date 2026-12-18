@@ -115,6 +115,8 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .settings-action-strip {
+  --settings-action-padding-inline: 16px;
+  --settings-action-font-size: 13px;
   position: relative;
   display: flex;
   align-items: center;
@@ -126,7 +128,7 @@ onBeforeUnmount(() => {
 .settings-action-strip__items {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 16px;
   flex: none;
   width: max-content;
 }

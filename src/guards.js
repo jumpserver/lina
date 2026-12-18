@@ -26,11 +26,9 @@ router.beforeEach(async (to, from) => {
   // start progress bar
   // NProgress.start()
   try {
-    // The lock screen needs public branding while account data must wait for unlock.
-    await Promise.all([
-      waitForWebSessionUnlock(),
-      loadOpenSettings().catch((error) => console.warn('Failed to load public settings', error))
-    ])
+    // Public branding may load while locked, but must not delay an unlocked session.
+    void loadOpenSettings()
+    await waitForWebSessionUnlock()
     // 仅在真正切换页面(path/name 变化)时清理抽屉 meta 并关闭抽屉。
     // 同路由的 query/hash 变化(如抽屉详情内 TabPage 点 tab 触发的 $router.replace({query:{tab}}))
     // 不应被视为离开页面,否则会误关抽屉。
@@ -67,17 +65,18 @@ function generateViewRoutesIfChange({ to, from }) {
 
 function setPageTitle() {
   const currentRoute = router.currentRoute?.value || router.currentRoute
-  const loginTitle = store.getters.publicSettings['INTERFACE']['login_title']
+  const loginTitle = store.getters.publicSettings?.INTERFACE?.login_title
   const rawTitle = currentRoute?.meta?.title
   // meta.title 是在路由模块加载时用 i18n.t(...) 求值的，那时后端多语言尚未拉取，
   // 值会被冻结成英文 key；这里在运行时（翻译已就绪后）再翻译一次，保证 tab 标题被正确翻译。
   const routeTitle = rawTitle ? toSentenceCase(i18n.global.t(rawTitle)) : ''
   if (routeTitle) {
-    document.title = routeTitle + ' - ' + loginTitle
+    document.title = loginTitle ? routeTitle + ' - ' + loginTitle : routeTitle
   }
 }
 
-router.afterEach(async (to, from) => {
+router.afterEach(async (to, from, failure) => {
+  if (failure) return
   // finish progress bar
   await setPageTitle()
   await generateViewRoutesIfChange({ to, from })

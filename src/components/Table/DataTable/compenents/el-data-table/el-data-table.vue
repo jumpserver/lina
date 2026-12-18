@@ -198,6 +198,7 @@
         <div v-if="hasPagination" class="el-data-table__pagination-viewport">
           <el-pagination
             v-bind="{
+              popperClass: 'list-page-size-options',
               ...normalizedExtraPaginationAttrs,
               currentPage: paginationCurrentPage,
               pageSize: paginationPageSize,
@@ -265,6 +266,7 @@ import isFalsey from './utils/is-falsey'
 import * as queryUtil from './utils/query'
 import transformSearchImmediatelyItem from './utils/search-immediately-item'
 import getSelectStrategy from './utils/select-strategy'
+import inputModality from '@/components/Settings/inputModality'
 import { isColumnDraggable } from '@/components/Table/AutoDataTable/column-order'
 import {
   getColumnFitWidth,
@@ -277,6 +279,7 @@ const noPaginationDataPath = 'payload'
 
 export default {
   name: 'ElDataTable',
+  mixins: [inputModality],
   components: {
     SelfLoadingButton,
     TheDialog,
@@ -1023,7 +1026,14 @@ export default {
       return attrs
     },
     rootClass() {
-      return ['el-data-table', { 'el-data-table--fill-height': this.fillHeight }, this.$attrs.class]
+      return [
+        'el-data-table',
+        {
+          'el-data-table--fill-height': this.fillHeight,
+          'el-data-table--pointer': this.pointerInteraction
+        },
+        this.$attrs.class
+      ]
     },
     rootStyle() {
       return this.$attrs.style
@@ -1153,6 +1163,9 @@ export default {
   },
   beforeUnmount() {
     this.invalidateListRequest()
+    // Element Plus 2.14 can queue several fixed-column measurements but cancels
+    // only the last timer. Drop the pending widths before the header is detached.
+    this.$refs.table?.$refs.tableHeaderRef?.saveIndexSelection?.clear()
   },
   methods: {
     isColumnDraggable,

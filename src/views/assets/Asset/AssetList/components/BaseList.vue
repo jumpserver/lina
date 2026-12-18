@@ -125,20 +125,7 @@ export default {
     const vm = this
     const defaultConfig = getDefaultConfig(vm)
 
-    const recentPlatforms = [
-      {
-        name: 'linux',
-        title: 'Linux',
-        iconSrc: loadPlatformIcon('Linux', 'linux'),
-        callback: () => {}
-      },
-      {
-        name: 'windows',
-        title: 'Windows',
-        iconSrc: loadPlatformIcon('Windows', 'windows'),
-        callback: () => {}
-      }
-    ]
+    const recentPlatforms = []
     const createAction = {
       name: 'create',
       title: this.$t('Create'),

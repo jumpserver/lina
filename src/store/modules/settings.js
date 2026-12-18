@@ -15,6 +15,7 @@ import {
 const { fixedHeader, sidebarLogo, tagsView } = defaultSettings
 
 let themeWatchersReady = false
+let trustedDomainAlertShown = false
 
 // localStorage can throw when storage is blocked, which would abort the whole
 // store module and leave the app unable to mount.
@@ -92,8 +93,19 @@ const actions = {
     return new Promise((resolve, reject) => {
       getPublicSettings(isOpen)
         .then((response) => {
-          const data = response || {}
-          if (isOpen) {
+          // A slower anonymous response must not replace the authenticated settings.
+          if (isOpen && state.publicSettings?.INTERFACE) {
+            resolve(response)
+            return
+          }
+          if (!response || typeof response !== 'object' || !Object.keys(response).length) {
+            throw new Error('Empty settings response')
+          }
+          const data = { ...response }
+          if (!isOpen && !data.INTERFACE) {
+            data.INTERFACE = state.publicSettings?.INTERFACE || {}
+          }
+          if (!state.publicSettings?.INTERFACE) {
             const faviconURL = data['INTERFACE']?.favicon
             let link = document.querySelector("link[rel*='icon']")
             if (!link) {
@@ -113,13 +125,11 @@ const actions = {
           commit('SET_PUBLIC_SETTINGS', data)
           commit('SET_VENDOR', vendor)
           changeThemeColors(themeColors, state.resolvedTheme)
-          document
-            .getElementById('loading')
-            ?.style.setProperty('--loading-primary', 'var(--color-primary)')
           resolve(response)
         })
         .catch((error) => {
-          if (error.response && error.response.status === 400) {
+          if (error.response?.status === 400 && !trustedDomainAlertShown) {
+            trustedDomainAlertShown = true
             alert(
               '自 v3.6 版本开始，要求配置可信任域名或主机，否则无法正常使用, 查看: https://github.com/jumpserver/jumpserver/releases/tag/v3.6.0'
             )

@@ -788,7 +788,7 @@
   "ChangeCredentials": "Change account secrets",
   "ChangeCredentialsHelpText": "The secret is the password or key used to connect to the asset. when the secret is changed, the asset will be updated with the new secret",
   "ChangeField": "Change field",
-  "ChangeOrganization": "Change organization",
+  "ChangeOrganization": "Switch organization",
   "ChangePassword": "Change secret",
   "ChangePasswordOverview": "Change password overview",
   "ChangeSecret": "Change secret",
@@ -1489,7 +1489,6 @@
   "NUMBER_REQUIRED": "Must contain numbers",
   "Name": "Name",
   "NameTooLong32": "Name must not exceed 32 characters",
-  "NavHelp": "Navigation",
   "Navigation": "Navigation",
   "NeedReLogin": "Need to re-login",
   "NeedUpdatePassword": "Need to update password",
@@ -2117,7 +2116,6 @@
   "Support": "Support",
   "SupportedProtocol": "Protocols",
   "SupportedProtocolHelpText": "Set supported protocols for the asset, you can modify the custom configurations, such as sftp directory, rdp ad domain, etc., by clicking on the set button",
-  "SupportedTypes": "Supported types",
   "Sync": "Sync",
   "SyncAction": "Synchronized action",
   "SyncDelete": "Sync delete",
@@ -4011,7 +4009,7 @@
     "ExpiredTitle": "Login expired",
     "ExpiredDescription": "Please log in again",
     "Title": "Screen locked",
-    "Description": "Enter your screen lock password to continue.",
+    "Description": "Screen locked. Enter your screen lock password to continue.",
     "Password": "Screen lock password",
     "Unlock": "Unlock",
     "UnlockFailed": "Incorrect screen lock password. Please try again.",
@@ -4038,7 +4036,8 @@
     "TooManyFailures": "Five consecutive incorrect screen lock passwords. This sign-in has been ended.",
     "ReturnToLogin": "Back to sign in",
     "ReturningToLogin": "Returning to sign-in in {seconds} seconds",
-    "ReturnToLoginCountdown": "Back to sign in ({seconds})"
+    "ReturnToLoginCountdown": "Back to sign in ({seconds})",
+    "Home": "Home"
   },
   "WebLogin": {
     "Title": "Web sign-in",
@@ -4326,7 +4325,11 @@
     "DurationRoundedDownAtLimit": "Rounded down to stay within the limit. This shortens the duration by {difference}.",
     "DurationShorter": "Shorter by {difference}.",
     "DurationLonger": "Longer by {difference}.",
-    "BasicSection": "Basic"
+    "BasicSection": "Basic",
+    "Unsaved": "Unsaved changes",
+    "LeaveMessage": "Leaving will discard your unsaved changes.",
+    "ContinueEditing": "Keep editing",
+    "DiscardAndLeave": "Discard and leave"
   },
   "SecurityLoginLimitLayout": {
     "IPRuleHelp": "Supports IPv4 / IPv6 addresses, CIDR subnets, and address ranges. Use * to match all IP addresses. Add one item at a time and press Enter to save and continue adding.",
@@ -4357,7 +4360,7 @@
     "IPWhitelistSummary": "Allowlisted IPs are exempt from IP lockouts and blocklist restrictions; configured entries:{count}",
     "IPBlacklistSummary": "Blocklisted IPs cannot log in; the allowlist takes priority;{count}entries configured",
     "LockedUsers": "Locked users",
-    "LockedUserSummary": "Users temporarily locked after reaching the login failure limit;{count}currently locked",
+    "LockedUserSummary": "Users currently locked after too many failed login or MFA attempts ·{count}",
     "SearchLockedUsers": "Search name or username",
     "NoLockedUsers": "No locked users",
     "NoMatchingUsers": "No matching users",
@@ -4811,7 +4814,8 @@
     "Title": "Announcement",
     "NoticeDetails": "After users confirm the announcement, it stays at the top of the dashboard as a banner. Dismissing the banner hides that version in the current browser. Saving changes to the subject, body, View more URL, or display period publishes a new version. During the display period, users who confirmed or dismissed the previous version see the updated dialog when they refresh one of these dashboards or return to JumpServer and open it.",
     "ViewFull": "View full announcement",
-    "SubjectTitle": "{subject} ({type})"
+    "SubjectTitle": "{subject} ({type})",
+    "Acknowledge": "Got it"
   },
   "TicketSettings": {
     "Title": "Ticket settings",
@@ -5115,8 +5119,7 @@
     "Tab": "Integrations",
     "Search": "Search sign-in methods",
     "NoneEnabled": "No sign-in methods are enabled",
-    "Disabled": "Disabled",
-    "ClickToEnable": "Click to enable"
+    "Disabled": "Disabled"
   },
   "LdapSettings": {
     "Security": "Security",
@@ -5178,7 +5181,7 @@
     "SyncListHelp": "Fetch the latest user list from LDAP using the saved settings. This does not import users.",
     "SyncListTimeout": "The sync is taking longer than expected. Refresh the list later to check the result.",
     "SyncToOrganizations": "Sync to organizations",
-    "EnableHA": "Enable LDAP HA authentication"
+    "EnableHA": "Enable AD/LDAP HA authentication"
   },
   "SettingsPrivateKey": {
     "Summary": "Private key summary",
@@ -5430,5 +5433,61 @@
     "MoveToTop": "Move {name} to the top"
   },
   "PageLoading": "Loading page…",
+  "CustomType": "Custom type",
+  "CustomPlatformSetupHint": "No custom platform is configured. Import a custom platform package under {platforms}.",
+  "PamTabs": {
+    "Accounts": "Accounts",
+    "Applications": "Applications",
+    "Documentation": "Documentation",
+    "TaskOverview": "Overview"
+  },
+  "HelpMenu": "Help menu",
+  "SiteUrlHelp": "The external address users open to reach this system. Links in emails and other notifications use it.",
+  "HelpMenuLinkHelp": "Opened from {menu} in the top bar.",
+  "ChatAIAttachmentSensitive": "The attachment name or contents may contain sensitive data. Check the filename and remove passwords or keys before uploading again.",
+  "ChatAIAttachmentTextTooLarge": "The assistant can read up to 512 KiB per text or code file. Split the file and send the parts separately.",
+  "ChatAIAttachmentInvalidEncoding": "The assistant cannot read this file. Save it as UTF-8 and upload it again.",
+  "ChatAIAttachmentTypeMismatch": "The attachment contents do not match its file type. Check the format and upload it again.",
+  "ChatAIAttachmentInvalidImage": "The image is invalid or its resolution is too high. Choose a different image or lower its resolution.",
+  "ChatAIAttachmentUnavailable": "The attachment is unavailable. Check the filename and select the file again.",
+  "ChatAIFailureInputTooLarge": "The message or attachment is too large. Shorten the message or split the file before sending.",
+  "ChatAIFailureModelContextExceeded": "The message, attachments and conversation history exceed the model’s context limit.",
+  "ChatAIFailureReduceInput": "Shorten the message, send smaller sections of the file or start a new conversation.",
+  "ChatAIAttachmentStorageFailed": "The assistant could not save or read the attachment. Ask an administrator to check storage space and permissions.",
+  "SettingsSearch": {
+    "Title": "Search settings",
+    "Placeholder": "Search by setting name, variable name or description",
+    "Loading": "Loading settings…",
+    "Failed": "Failed to load settings",
+    "Count": "{total} result | {total} results",
+    "NoMatches": "No matching settings. Try a shorter or different keyword.",
+    "Clear": "Clear search",
+    "Page": "Page",
+    "Tab": "Tab",
+    "Section": "Section",
+    "Card": "Card",
+    "Field": "Setting",
+    "Unavailable": "This setting is currently unavailable",
+    "NotFound": "Opened the related page but could not find this setting",
+    "SmtpRequired": "Select SMTP to configure the port",
+    "RestoreFilter": "Restore filters",
+    "TwoStepVerification": "Two-step verification",
+    "ScopeHint": "Search across menus, tabs and settings",
+    "KeywordsHint": "Separate keywords with spaces to narrow your search",
+    "LocateHint": "Select a result to jump to the highlighted setting",
+    "SmsProviderRequired": "Only available when {provider} is selected as the SMS provider"
+  },
+  "GlobalSearchScope": "Global",
+  "RecentSearches": "Recent searches",
+  "GlobalSearch": {
+    "AccountHint": "Account name or username",
+    "AssetHint": "Asset name or address",
+    "UserHint": "Full name or username",
+    "UserGroupHint": "Group name or description",
+    "AssetPermissionHint": "Authorization rule name or description",
+    "SettingsHint": "Setting name, variable name or description",
+    "SwitchScopeHint": "Press {key} to switch search scope",
+    "SearchableResources": "Searchable resources"
+  },
   "JumpWAFConsole": "JumpWAF console"
 }

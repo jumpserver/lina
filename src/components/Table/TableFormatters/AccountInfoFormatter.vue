@@ -1,9 +1,17 @@
 <template>
-  <el-popover :title="title" placement="left" trigger="click" width="300" @show="getAsyncItems">
-    <div v-if="!loading" class="detail-content">
-      <div v-if="accountData.length === 0" class="empty-item">
-        <span>{{ $t('NoAccountFound') }}</span>
-      </div>
+  <el-popover
+    :title="title"
+    placement="left"
+    trigger="click"
+    popper-class="account-info-popover"
+    :width="300"
+    @before-enter="getAsyncItems"
+  >
+    <div v-if="loading" class="account-status" role="status" :aria-label="$t('Loading')">
+      <el-icon class="is-loading"><Loading /></el-icon>
+    </div>
+    <div v-else-if="!accountData.length" class="account-status">{{ $t('NoAccountFound') }}</div>
+    <div v-else class="detail-content">
       <div v-for="account of accountData" :key="account.id" class="detail-item">
         <span>{{ getDisplay(account) }}</span>
       </div>
@@ -21,7 +29,7 @@
 import BaseFormatter from './base.vue'
 
 export default {
-  name: 'SwitchFormatter',
+  name: 'AccountInfoFormatter',
   extends: BaseFormatter,
   data() {
     return {
@@ -44,11 +52,12 @@ export default {
       } else if (name === username) {
         return username
       } else {
-        return `${name}(${username})`
+        return `${name} (${username})`
       }
     },
     async getAsyncItems() {
       this.loading = true
+      this.accountData = []
       const userId = this.$route.params.id || 'self'
       const url = `/api/v1/perms/users/${userId}/assets/${this.row.id}/`
       this.$axios
@@ -66,19 +75,20 @@ export default {
 
 <style lang="scss" scoped>
 .detail-content {
+  display: grid;
+  gap: 8px;
   max-height: 150px;
   overflow-y: auto;
-  min-width: 300px;
+  overflow-wrap: anywhere;
+  line-height: 20px;
 }
 
-.detail-item {
-  border-bottom: 1px solid var(--el-border-color-lighter, #ebeef5);
-  padding: 5px 0;
-  margin-bottom: 0;
-
-  &:hover {
-    background-color: var(--el-fill-color-light, #f5f7fa);
-  }
+.account-status {
+  color: var(--el-text-color-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 20px;
 }
 
 .account-link {
@@ -92,5 +102,16 @@ export default {
     align-items: center;
     gap: 4px;
   }
+}
+</style>
+
+<style>
+.account-info-popover .el-popover__title {
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--el-border-color-lighter);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
 }
 </style>

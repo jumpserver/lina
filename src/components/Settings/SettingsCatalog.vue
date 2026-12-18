@@ -5,6 +5,7 @@
     :style="catalogStyle"
     :aria-label="title || undefined"
     :aria-busy="loading"
+    @reveal-setting="revealItem($event.detail)"
   >
     <header
       v-if="title || total !== null || $slots['heading-actions'] || categories.length || searchable"
@@ -67,6 +68,15 @@
         </template>
       </div>
     </header>
+    <el-button
+      v-if="revealedId"
+      class="settings-catalog__restore"
+      link
+      type="primary"
+      @click="revealedId = null"
+    >
+      {{ $t('SettingsSearch.RestoreFilter') }}
+    </el-button>
     <div
       v-if="error"
       class="settings-catalog__message settings-catalog__message--error"
@@ -84,7 +94,7 @@
       </slot>
     </div>
     <div
-      v-if="!empty"
+      v-if="!empty || revealedId"
       class="settings-catalog__grid"
       :class="{
         'settings-catalog__grid--equal-height': equalHeight,
@@ -129,6 +139,7 @@
             <div
               v-for="item in layout.group.items"
               :key="itemId(item)"
+              :data-setting-card="itemId(item)"
               class="settings-catalog__item"
             >
               <slot name="item" :item="item" :group="layout.group" />
@@ -169,6 +180,7 @@ export default {
     grouped: Boolean,
     hideGroupHeadings: Boolean,
     groups: { type: Array, default: () => [] },
+    unfilteredGroups: { type: Array, default: () => [] },
     itemKey: { type: [String, Function], default: 'id' },
     cardMinWidth: { type: Number, default: MIN_CARD_WIDTH },
     cardMaxWidth: { type: Number, default: PREFERRED_CARD_WIDTH },
@@ -202,7 +214,7 @@ export default {
     return { catalogId: `settings-catalog-${useId()}` }
   },
   data() {
-    return { columnCount: 1, expandedGroups: {}, searchGroups: {} }
+    return { columnCount: 1, expandedGroups: {}, searchGroups: {}, revealedId: null }
   },
   computed: {
     toolbarOrder() {
@@ -216,6 +228,15 @@ export default {
       }
     },
     visibleGroups() {
+      if (this.revealedId) {
+        return this.unfilteredGroups
+          .map((group) => ({
+            ...group,
+            items: group.items.filter((item) => this.itemId(item) === this.revealedId),
+            count: 1
+          }))
+          .filter((group) => group.items.length)
+      }
       return this.groups.filter((group) => Array.isArray(group.items) && group.items.length)
     },
     groupLayouts() {
@@ -260,6 +281,9 @@ export default {
     }
   },
   watch: {
+    groups() {
+      this.revealedId = null
+    },
     query() {
       // Reveal matches without losing the user's collapsed groups when search is cleared.
       this.searchGroups = {}
@@ -278,6 +302,16 @@ export default {
     this.stopCatalogObserver()
   },
   methods: {
+    revealItem(id) {
+      // Reveal a filtered-out card without overwriting the local query or status.
+      const contains = (group) => group.items.some((item) => this.itemId(item) === id)
+      const match = this.groups.find(contains)
+      const group = match || this.unfilteredGroups.find(contains)
+      this.revealedId = !match && group ? id : null
+      if (!group) return
+      const states = this.query.trim() ? this.searchGroups : this.expandedGroups
+      states[group.id] = true
+    },
     updateColumnCount(width) {
       // A hidden keep-alive tab must not overwrite its last measured layout.
       if (!Number.isFinite(width) || width <= 0) return
@@ -342,6 +376,11 @@ export default {
   container: settings-catalog / inline-size;
   min-width: 0;
   color: var(--color-text-primary);
+}
+
+.settings-catalog__restore {
+  min-height: var(--settings-catalog-control-height);
+  margin-block: -12px 8px;
 }
 
 .settings-catalog__heading,
