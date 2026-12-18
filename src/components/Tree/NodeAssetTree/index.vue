@@ -7,160 +7,84 @@
     }"
     class="node-asset-tree"
   >
-    <div v-if="hasHeaderActions" class="node-asset-tree__header-actions">
-      <el-button
-        v-if="treeSetting.showSearch"
-        :aria-expanded="searchVisible"
-        :aria-label="$t('TreeActionSearch')"
-        :class="{ 'is-active': searchVisible }"
-        class="node-asset-tree__tool-button"
-        @click="toggleSearch"
-      >
-        <el-icon aria-hidden="true" class="node-asset-tree__tool-icon"><Search /></el-icon>
-      </el-button>
-
-      <el-dropdown
-        v-if="hasToolsMenu"
-        ref="toolsDropdown"
-        :hide-timeout="280"
-        placement="bottom-start"
-        popper-class="x-tree-tools-popper node-asset-tree-tools-popper"
-        :show-timeout="80"
-        trigger="hover"
-        @command="handleToolCommand"
-      >
-        <el-button :aria-label="$t('TreeActions')" class="node-asset-tree__tool-button">
-          <el-icon class="node-asset-tree__tool-icon"><MoreFilled /></el-icon>
-        </el-button>
-        <template #dropdown>
-          <el-dropdown-menu class="x-tree-tools__menu">
-            <el-dropdown-item v-if="treeSetting.showCollapse" command="collapse">
-              <span class="x-tree-tools__icon">
-                <svg-icon icon-class="tree-collapse-all" />
-              </span>
-              <span>{{ $t('TreeActionCollapse') }}</span>
-            </el-dropdown-item>
-            <el-dropdown-item v-if="treeSetting.showRefresh" command="refresh">
-              <span class="x-tree-tools__icon">
-                <svg-icon icon-class="list-refresh" />
-              </span>
-              <span>{{ $t('Refresh') }}</span>
-            </el-dropdown-item>
-
-            <template v-if="treeSetting.showMetrics">
-              <li v-if="hasToolOperations" class="x-tree-tools__divider" />
-              <li class="x-tree-settings__title">
-                {{ $t('NodeAssetTreeMetric') }}
-              </li>
-              <li
-                v-for="group in metricGroups"
-                :key="group.value"
-                :class="{
-                  'is-open': activeMetricSubmenu === group.value,
-                  'is-selected': group.options.some((option) => option.value === metricMode)
-                }"
-                class="x-tree-tools__submenu"
-                @mouseenter="openMetricSubmenu(group.value)"
-                @mouseleave="scheduleMetricSubmenuClose"
-              >
-                <button
-                  :aria-label="group.label"
-                  aria-haspopup="menu"
-                  class="x-tree-tools__submenu-trigger"
-                  type="button"
-                  @click="openMetricSubmenu(group.value)"
-                  @focus="openMetricSubmenu(group.value)"
-                >
-                  <span>{{ group.label }}</span>
-                  <el-icon class="x-tree-tools__submenu-arrow"><ArrowRight /></el-icon>
-                </button>
-                <div
-                  class="x-tree-tools__submenu-panel"
-                  @mouseenter="openMetricSubmenu(group.value)"
-                  @mouseleave="scheduleMetricSubmenuClose"
-                >
-                  <div class="x-tree-settings__radio-list" @click.capture="closeToolsDropdown">
-                    <el-radio-group :model-value="metricMode" @change="handleMetricModeChange">
-                      <el-radio
-                        v-for="option in group.options"
-                        :key="option.value"
-                        :value="option.value"
-                        class="x-tree-settings__radio"
-                      >
-                        {{ option.label }}
-                      </el-radio>
-                    </el-radio-group>
-                  </div>
-                </div>
-              </li>
-            </template>
-
-            <template v-if="treeSetting.showPermissionScope">
-              <li class="x-tree-tools__divider" />
-              <li class="x-tree-settings__title">
-                {{ $t('PermissionScope') }}
-              </li>
-              <li class="x-tree-settings__radio-list" @click.capture="closeToolsDropdown">
-                <el-radio-group
-                  :model-value="permissionScope"
-                  @change="handlePermissionScopeChange"
-                >
-                  <el-radio
-                    v-for="option in permissionOptions"
-                    :key="option.scopeValue"
-                    :value="option.scopeValue"
-                    class="x-tree-settings__radio"
-                  >
-                    {{ option.label }}
-                  </el-radio>
-                </el-radio-group>
-              </li>
-            </template>
-
-            <template v-if="treeSetting.showAccountScope">
-              <li v-if="hasToolOperations" class="x-tree-tools__divider" />
-              <li class="x-tree-settings__title">{{ $t('AccountScope') }}</li>
-              <li class="x-tree-settings__radio-list" @click.capture="closeToolsDropdown">
-                <el-radio-group :model-value="metricMode" @change="handleMetricModeChange">
-                  <el-radio class="x-tree-settings__radio" value="account_all">
-                    {{ $t('AssetScopeWithDescendants') }}
-                  </el-radio>
-                  <el-radio class="x-tree-settings__radio" value="account_direct">
-                    {{ $t('AssetScopeDirect') }}
-                  </el-radio>
-                </el-radio-group>
-              </li>
-            </template>
-
-            <template v-if="treeSetting.showAssetOrder">
-              <li class="x-tree-tools__divider" />
-              <li class="x-tree-settings__title">
-                {{ $t('NodeAssetTreeAssetOrder') }}
-              </li>
-              <li class="x-tree-settings__radio-list" @click.capture="closeToolsDropdown">
-                <el-radio-group :model-value="assetOrder" @change="handleAssetOrderChange">
-                  <el-radio
-                    v-for="option in assetOrderOptions"
-                    :key="option.value"
-                    :value="option.value"
-                    class="x-tree-settings__radio"
-                  >
-                    {{ option.label }}
-                  </el-radio>
-                </el-radio-group>
-              </li>
-            </template>
-          </el-dropdown-menu>
-        </template>
-      </el-dropdown>
-    </div>
-
-    <transition
-      :duration="{ enter: 110, leave: 0 }"
-      name="x-tree-search"
-      @after-enter="focusSearchInput"
+    <TreeToolbar
+      v-if="hasHeaderActions || $slots['tree-header']"
+      :show-search="treeSetting.showSearch"
+      :search-visible="searchVisible"
+      :show-menu="hasToolsMenu"
+      menu-class="node-asset-tree-tools-popper"
+      @toggle-search="toggleSearch"
+      @focus-search="focusSearchInput"
     >
-      <div v-if="treeSetting.showSearch && searchVisible" class="node-asset-tree__search-row">
+      <template v-if="$slots['tree-header']" #header><slot name="tree-header" /></template>
+      <TreeSettingsGroup
+        v-if="treeSetting.showDisplayContent"
+        :title="$t('NodeAssetTreeDisplayContent')"
+        :model-value="displayMode"
+        :options="nodeDisplayOptions"
+        @change="handleDisplayModeChange"
+      />
+      <template v-if="treeSetting.showMetrics">
+        <TreeSettingsGroup
+          v-for="group in metricGroups"
+          :key="group.value"
+          :title="group.label"
+          :aria-label="$t('NodeAssetTreeMetric') + ' ' + group.label"
+          :model-value="metricMode"
+          :options="group.options"
+          @change="setMetricMode"
+        />
+      </template>
+      <TreeSettingsGroup
+        v-if="treeSetting.showPermissionScope"
+        v-model:enabled="showRuleCounts"
+        :title="$t('NodeAssetTreeMetricPermission')"
+        :aria-label="$t('PermissionScope')"
+        :model-value="permissionScope"
+        :options="permissionScopeOptions"
+        :toggle-hint="$t('TreePermissionListHelp')"
+        @change="setPermissionScope"
+      />
+      <TreeSettingsGroup
+        v-if="treeSetting.showAccountScope"
+        v-model:enabled="countsVisible"
+        :title="$t('TreeAccountScope')"
+        :aria-label="$t('AccountScope')"
+        :model-value="metricMode"
+        :options="accountScopeOptions"
+        :list-hint="$t('TreeScopeCountListHelp')"
+        @change="setMetricMode"
+      />
+      <TreeSettingsGroup
+        v-else-if="hasAssetCountSetting"
+        v-model:enabled="countsVisible"
+        :title="$t('NodeAssetTreeMetricAsset')"
+      />
+      <TreeSettingsGroup
+        v-if="showAssetOrder"
+        :title="$t('NodeAssetTreeAssetOrder')"
+        :model-value="assetOrder"
+        :options="assetOrderOptions"
+        @change="handleAssetOrderChange"
+      />
+      <template v-if="showRootOptions">
+        <li class="x-tree-tools__divider" />
+        <li class="node-asset-tree__root-options">
+          <NodeOptions
+            :groups="nodeOptionGroups(actionRoot)"
+            :label="getResourceLabel(actionRoot)"
+            placement="right-start"
+            @command="handleNodeToolCommand($event, actionRoot)"
+          >
+            <button type="button" class="el-dropdown-menu__item">
+              <span class="x-tree-tools__icon"><svg-icon icon-class="nav-sliders" /></span>
+              <span>{{ $t('NodeAssetTreeNodeSettings') }}</span>
+              <el-icon class="x-tree-tools__arrow"><ArrowRight /></el-icon>
+            </button>
+          </NodeOptions>
+        </li>
+      </template>
+      <template #panel-search>
         <el-tooltip
           :content="searchPlaceholder"
           :disabled="!showSearchPlaceholderTooltip"
@@ -169,89 +93,88 @@
         >
           <el-input
             ref="searchInput"
+            aria-keyshortcuts="T"
             v-model="searchKeyword"
-            :placeholder="searchPlaceholder"
+            :aria-label="searchPlaceholder"
+            :placeholder="visibleSearchPlaceholder"
             class="node-asset-tree__search-control node-asset-tree__search-input"
             clearable
             @input="handleSearchInput"
             @keydown.enter.prevent="handleSearchEnter"
+            @keydown.esc.stop.prevent="toggleSearch"
           >
             <template #prefix>
               <el-icon><Search /></el-icon>
             </template>
-            <template #suffix>
-              <el-popover
-                ref="searchSettingsPopover"
-                :width="268"
-                placement="bottom-start"
-                popper-class="node-asset-tree-search-settings-popper"
-                trigger="click"
+            <template v-if="!treeSetting.showDisplayContent" #suffix>
+              <el-dropdown
+                v-bind="treeDropdownProps"
+                ref="searchSettingsDropdown"
+                :hide-on-click="false"
+                placement="bottom-end"
+                popper-class="x-tree-tools-popper node-asset-tree-search-settings-popper"
+                @command="handleSearchSetting"
               >
-                <template #reference>
-                  <button
-                    :aria-label="$t('NodeAssetTreeSearchAdvanced')"
-                    :class="{ 'is-filtered': hasCustomSearchSettings }"
-                    class="node-asset-tree__search-settings-trigger"
-                    type="button"
-                    @click.stop
-                    @pointerdown.stop
-                  >
-                    <el-icon><Operation /></el-icon>
-                  </button>
-                </template>
-
-                <div class="node-asset-tree-search-settings">
-                  <section class="node-asset-tree-search-settings__section">
-                    <div class="node-asset-tree-search-settings__title">
-                      {{ $t('NodeAssetTreeSearchTarget') }}
-                    </div>
-                    <el-radio-group
-                      :model-value="searchTarget"
-                      class="node-asset-tree-search-settings__radios"
-                      @change="handleSearchTargetChange"
+                <button
+                  :aria-label="$t('NodeAssetTreeSearchAdvanced')"
+                  :class="{ 'is-filtered': searchTarget !== 'all' }"
+                  class="node-asset-tree__search-settings-trigger"
+                  type="button"
+                  @click.stop
+                  @pointerdown.stop
+                >
+                  <el-icon><Operation /></el-icon>
+                </button>
+                <template #dropdown>
+                  <el-dropdown-menu v-bind="treeMenuProps" class="x-tree-tools__menu">
+                    <li class="x-tree-settings__title">{{ $t('NodeAssetTreeSearchTarget') }}</li>
+                    <el-dropdown-item
+                      v-for="option in searchTargetOptions"
+                      :key="option.value"
+                      :class="{ 'is-selected': searchTarget === option.value }"
+                      :command="option.value"
                     >
-                      <div
-                        v-for="option in searchTargetOptions"
-                        :key="option.value"
-                        class="node-asset-tree-search-settings__target-option"
+                      <span class="x-tree-tools__icon"><svg-icon :icon-class="option.icon" /></span>
+                      <span>{{ option.label }}</span>
+                      <svg-icon
+                        v-if="searchTarget === option.value"
+                        class="x-tree-tools__check"
+                        icon-class="tree-check"
+                      />
+                    </el-dropdown-item>
+                    <template v-if="searchTarget === 'asset'">
+                      <li class="x-tree-tools__divider" />
+                      <el-dropdown-item
+                        :class="{ 'is-selected': searchIncludeParents }"
+                        command="include-parents"
                       >
-                        <el-radio :value="option.value">
-                          {{ option.label }}
-                        </el-radio>
-                        <el-icon
-                          v-if="option.value === 'asset'"
-                          class="node-asset-tree-search-settings__submenu-arrow"
-                        >
-                          <ArrowRight />
-                        </el-icon>
-
-                        <div
-                          v-if="option.value === 'asset' && searchTarget === 'asset'"
-                          class="node-asset-tree-search-settings__asset-submenu"
-                          @click.stop
-                        >
-                          <el-checkbox
-                            :model-value="searchIncludeParents"
-                            class="node-asset-tree-search-settings__asset-option"
-                            @change="handleSearchIncludeParentsChange"
-                          >
-                            {{ $t('NodeAssetTreeSearchIncludeParents') }}
-                          </el-checkbox>
-                        </div>
-                      </div>
-                    </el-radio-group>
-                  </section>
-                </div>
-              </el-popover>
+                        <span class="x-tree-tools__icon"
+                          ><svg-icon icon-class="nav-network"
+                        /></span>
+                        <span>{{ $t('NodeAssetTreeSearchIncludeParents') }}</span>
+                        <svg-icon
+                          v-if="searchIncludeParents"
+                          class="x-tree-tools__check"
+                          icon-class="tree-check"
+                        />
+                      </el-dropdown-item>
+                    </template>
+                  </el-dropdown-menu>
+                </template>
+              </el-dropdown>
             </template>
           </el-input>
         </el-tooltip>
-      </div>
-    </transition>
+      </template>
+    </TreeToolbar>
 
     <XTree
+      :key="treeViewKey"
       ref="tree"
       :setting="xTreeSetting"
+      :show-toolbar="false"
+      @action-root-change="actionRoot = $event"
+      @refresh="refresh"
       @tree-init-finish="handleTreeInitFinish"
       @url-change="$emit('url-change', $event)"
     >
@@ -268,32 +191,25 @@
           :icon="getAssetIcon(data)"
           class="node-asset-tree__asset-icon"
         />
-        <TreeFolderIcon
-          v-else
-          :leaf="leaf"
-          :expanded="expanded"
-          class="node-asset-tree__node-icon"
-        />
+        <TreeFolderIcon v-else :leaf="leaf" :expanded="expanded" />
       </template>
       <template #node-actions="{ data, expanded }">
         <span
           v-if="
-            treeSetting.showNodeActions !== false &&
-            expanded &&
+            showNodeOptions &&
+            data.id !== actionRoot?.id &&
+            (expanded || hasNodeOverrides(data)) &&
             !isAsset(data) &&
             !searchState.active
           "
+          :class="{ 'is-filtered': hasNodeOverrides(data) }"
           class="node-asset-tree__node-tools"
           @click.stop
           @pointerdown.stop
         >
-          <el-dropdown
-            :hide-on-click="true"
-            :hide-timeout="180"
-            placement="bottom-start"
-            popper-class="x-tree-tools-popper node-asset-tree-node-tools-popper"
-            :show-timeout="80"
-            trigger="hover"
+          <NodeOptions
+            :groups="nodeOptionGroups(data)"
+            :label="getResourceLabel(data)"
             @command="handleNodeToolCommand($event, data)"
           >
             <button
@@ -303,40 +219,7 @@
             >
               <el-icon><MoreFilled /></el-icon>
             </button>
-            <template #dropdown>
-              <el-dropdown-menu class="node-asset-tree-node-tools__menu">
-                <li class="x-tree-settings__title">
-                  {{ $t('NodeAssetTreeDisplayContent') }}
-                </li>
-                <el-dropdown-item
-                  v-for="option in nodeDisplayOptions"
-                  :key="option.value"
-                  :class="{
-                    'is-selected': getNodeSetting(data, 'display', 'both') === option.value
-                  }"
-                  :command="{ field: 'display', value: option.value }"
-                >
-                  <span class="node-asset-tree-node-tools__radio" />
-                  <span>{{ option.label }}</span>
-                </el-dropdown-item>
-                <li class="x-tree-tools__divider" />
-                <li class="x-tree-settings__title">
-                  {{ $t('NodeAssetTreeAssetOrder') }}
-                </li>
-                <el-dropdown-item
-                  v-for="option in assetOrderOptions"
-                  :key="option.value"
-                  :class="{
-                    'is-selected': getNodeSetting(data, 'assetOrder', assetOrder) === option.value
-                  }"
-                  :command="{ field: 'assetOrder', value: option.value }"
-                >
-                  <span class="node-asset-tree-node-tools__radio" />
-                  <span>{{ option.label }}</span>
-                </el-dropdown-item>
-              </el-dropdown-menu>
-            </template>
-          </el-dropdown>
+          </NodeOptions>
         </span>
       </template>
       <template #rMenu="slotProps">
@@ -349,6 +232,12 @@
 <script>
 import Icon from '@/components/Widgets/Icon'
 import TreeFolderIcon from '@/components/Tree/TreeFolderIcon.vue'
+import { useTreeCountVisibility } from '@/components/Tree/countPreference'
+import { treeDropdownProps, treeMenuProps } from '@/components/Tree/dropdown'
+import NodeOptions from './NodeOptions.vue'
+import TreeSettingsGroup from '@/components/Tree/TreeSettingsGroup.vue'
+import TreeToolbar from '@/components/Tree/TreeToolbar.vue'
+import { useTreeSearchVisibility } from '@/components/Tree/searchPreference'
 import XTree from '@/components/Tree/XTree/index.vue'
 import { createXTreeSetting, X_TREE_LOAD_MODES } from '@/components/Tree/XTree/config'
 import { combineNodeAssetPagination } from './pagination'
@@ -366,7 +255,8 @@ const SETTINGS_CACHE_PREFIX = 'jms.node-asset-tree.settings.'
 const assetNameCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })
 const MAX_SEARCH_RESULTS = 100
 const ASSET_ORDER_VALUES = Object.freeze(['name', 'address'])
-const NODE_DISPLAY_VALUES = Object.freeze(['both', 'nodes', 'assets'])
+const DISPLAY_SEARCH_TARGETS = Object.freeze({ both: 'all', nodes: 'node', assets: 'asset' })
+const NODE_DISPLAY_VALUES = Object.keys(DISPLAY_SEARCH_TARGETS)
 const ASSET_ICON_MAP = Object.freeze({
   database: 'fa-database',
   device: 'fa-network-wired',
@@ -444,7 +334,7 @@ function responseWithResults(response, results) {
  * expose `resourceId` separately so callers never send that composite ID to an
  * API. `selected(resource, context)` and `select(resource, context)` include
  * the active metric, permission scope and search context. Public ref methods
- * include `refresh()`, `collapseTreeStepwise()`,
+ * include `refresh()`, `collapseAll()`,
  * `reloadVisibleMetrics({ fresh, resetNormal })`, `setMetricMode(mode)`,
  * `invalidateNormalMetrics()`, `setPermissionScope(scope)`, `selectNode(node)`
  * and the tree/snapshot getters.
@@ -452,7 +342,7 @@ function responseWithResults(response, results) {
  */
 export default {
   name: 'NodeAssetTree',
-  components: { Icon, TreeFolderIcon, XTree },
+  components: { Icon, NodeOptions, TreeFolderIcon, TreeSettingsGroup, TreeToolbar, XTree },
   props: {
     dataSource: {
       type: Object,
@@ -468,11 +358,20 @@ export default {
     'children-truncated',
     'permission-scope-change',
     'search-state-change',
+    'selection-clear',
     'select',
     'selected',
     'tree-init-finish',
     'url-change'
   ],
+  setup({ setting }) {
+    return {
+      treeDropdownProps,
+      treeMenuProps,
+      ...useTreeSearchVisibility(setting),
+      ...useTreeCountVisibility(setting)
+    }
+  },
   data() {
     const cachedSettings = readCachedSettings(this.setting)
     const allowedMetricModes = getAllowedMetricModes(this.setting)
@@ -515,21 +414,25 @@ export default {
       defaultPermissionScope = 'effective'
     }
     return {
-      activeMetricSubmenu: null,
       assetOrder: defaultAssetOrder,
       childTruncations: [],
-      metricSubmenuCloseTimer: null,
+      displayMode:
+        this.setting.showDisplayContent && NODE_DISPLAY_VALUES.includes(cachedSettings.displayMode)
+          ? cachedSettings.displayMode
+          : 'both',
       metricMode: defaultMode,
       nodeSettings: new Map(),
       permissionScope: defaultPermissionScope,
+      showRuleCounts:
+        this.setting.showPermissionScope === false || cachedSettings.showRuleCounts !== false,
+      actionRoot: null,
       searchFocusFrame: null,
       searchIncludeParents: defaultSearchIncludeParents,
       searchKeyword: '',
       searchPlaceholderOverflow: false,
       searchPlaceholderResizeObserver: null,
       searchState: { active: false, truncated: false },
-      searchTarget: defaultTarget,
-      searchVisible: false
+      customSearchTarget: defaultTarget
     }
   },
   computed: {
@@ -592,27 +495,47 @@ export default {
         '--node-asset-tree-min-height': toCssSize(this.treeSetting.minHeight, '360px')
       }
     },
-    permissionOptions() {
+    permissionScopeOptions() {
       return [
         {
-          label: this.$t('NodeAssetTreePermissionScopeEffective'),
-          metricValue: 'permission_effective',
-          scopeValue: 'effective'
+          icon: 'tree-shield-inherited',
+          label: this.$t('TreeScopeAllPermissions'),
+          help: this.$t('NodeAssetTreePermissionScopeEffective'),
+          value: 'effective'
         },
         {
-          label: this.$t('NodeAssetTreePermissionScopeDirect'),
-          metricValue: 'permission_direct',
-          scopeValue: 'direct'
+          icon: 'nav-shield',
+          label: this.$t('TreeScopeDirect'),
+          help: this.$t('NodeAssetTreePermissionScopeDirect'),
+          value: 'direct'
+        }
+      ]
+    },
+    accountScopeOptions() {
+      return [
+        {
+          icon: 'nav-network',
+          label: this.$t('AssetScopeWithDescendants'),
+          help: this.$t('AccountScopeWithDescendantsHelp'),
+          value: 'account_all'
+        },
+        {
+          icon: 'nav-folder',
+          label: this.$t('AssetScopeDirect'),
+          help: this.$t('AccountScopeDirectHelp'),
+          value: 'account_direct'
         }
       ]
     },
     assetOrderOptions() {
       return [
         {
+          icon: 'nav-tag',
           label: this.$t('NodeAssetTreeAssetOrderName'),
           value: 'name'
         },
         {
+          icon: 'nav-link',
           label: this.$t('NodeAssetTreeAssetOrderAddress'),
           value: 'address'
         }
@@ -621,14 +544,17 @@ export default {
     nodeDisplayOptions() {
       return [
         {
+          icon: 'nav-grid',
           label: this.$t('NodeAssetTreeDisplayBoth'),
           value: 'both'
         },
         {
+          icon: 'nav-folder',
           label: this.$t('NodeAssetTreeDisplayNodes'),
           value: 'nodes'
         },
         {
+          icon: 'nav-monitor',
           label: this.$t('NodeAssetTreeDisplayAssets'),
           value: 'assets'
         }
@@ -641,10 +567,13 @@ export default {
           label: this.$t('NodeAssetTreeMetricAsset'),
           options: [
             {
-              label: this.$t('NodeAssetTreeMetricAssetAll'),
+              icon: 'nav-network',
+              label: this.$t('AssetScopeWithDescendants'),
+              help: this.$t('NodeAssetTreeMetricAssetAll'),
               value: 'asset_all'
             },
             {
+              icon: 'nav-folder',
               label: this.$t('NodeAssetTreeMetricAssetDirect'),
               value: 'asset_direct'
             }
@@ -653,9 +582,9 @@ export default {
         },
         {
           label: this.$t('NodeAssetTreeMetricPermission'),
-          options: this.permissionOptions.map((option) => ({
-            label: option.label,
-            value: option.metricValue
+          options: this.permissionScopeOptions.map((option) => ({
+            ...option,
+            value: `permission_${option.value}`
           })),
           value: 'permission'
         }
@@ -666,20 +595,49 @@ export default {
         }))
         .filter((group) => group.options.length)
     },
-    hasToolOperations() {
-      return this.treeSetting.showCollapse || this.treeSetting.showRefresh
+    showNodeOptions() {
+      return !this.treeSetting.showDisplayContent && this.treeSetting.showNodeActions !== false
+    },
+    treeViewKey() {
+      // A different hierarchy or server-side sort must start with fresh page cursors.
+      return this.treeSetting.showDisplayContent
+        ? `${this.displayMode}:${this.assetOrder}`
+        : 'default'
+    },
+    showRootOptions() {
+      return this.actionRoot && this.showNodeOptions && !this.searchState.active
+    },
+    includeAssets() {
+      return this.treeSetting.showAssets !== false && this.displayMode !== 'nodes'
+    },
+    showAssetOrder() {
+      return this.treeSetting.showAssetOrder && this.displayMode !== 'nodes'
+    },
+    hasAssetCountSetting() {
+      return (
+        this.showCountToggle &&
+        this.treeSetting.countResource === 'asset' &&
+        !this.treeSetting.showPermissionScope
+      )
     },
     hasToolsMenu() {
       return (
-        this.hasToolOperations ||
+        this.showRootOptions ||
         this.treeSetting.showMetrics ||
         this.treeSetting.showPermissionScope ||
         this.treeSetting.showAccountScope ||
-        this.treeSetting.showAssetOrder
+        this.hasAssetCountSetting ||
+        this.treeSetting.showDisplayContent ||
+        this.showAssetOrder
       )
     },
     hasHeaderActions() {
       return this.treeSetting.showSearch || this.hasToolsMenu
+    },
+    searchTarget() {
+      return this.treeSetting.showDisplayContent
+        ? DISPLAY_SEARCH_TARGETS[this.displayMode]
+        : this.customSearchTarget
     },
     searchPlaceholder() {
       const keyMap = {
@@ -691,15 +649,14 @@ export default {
     },
     searchTargetOptions() {
       return [
-        { label: this.$t('NodeAssetTreeSearchAll'), value: 'all' },
-        { label: this.$t('NodeAssetTreeSearchNodes'), value: 'node' },
-        { label: this.$t('NodeAssetTreeSearchAssets'), value: 'asset' }
+        { icon: 'nav-grid', label: this.$t('NodeAssetTreeSearchAll'), value: 'all' },
+        { icon: 'nav-folder', label: this.$t('NodeAssetTreeSearchNodes'), value: 'node' },
+        { icon: 'nav-monitor', label: this.$t('NodeAssetTreeSearchAssets'), value: 'asset' }
       ]
     },
-    hasCustomSearchSettings() {
-      return (
-        this.searchTarget !== 'all' || (this.searchTarget === 'asset' && !this.searchIncludeParents)
-      )
+    visibleSearchPlaceholder() {
+      if (!this.searchPlaceholderOverflow) return this.searchPlaceholder
+      return this.searchTargetOptions.find((option) => option.value === this.searchTarget).label
     },
     showSearchPlaceholderTooltip() {
       return !this.searchKeyword && this.searchPlaceholderOverflow
@@ -710,7 +667,9 @@ export default {
         Number(this.treeSetting.searchLimit) || MAX_SEARCH_RESULTS
       )
       return {
-        includeParents: this.searchTarget === 'asset' ? this.searchIncludeParents : true,
+        includeParents:
+          this.searchTarget !== 'asset' ||
+          (!this.treeSetting.showDisplayContent && this.searchIncludeParents),
         limit: Math.min(configuredLimit, MAX_SEARCH_RESULTS),
         target: this.searchTarget
       }
@@ -723,6 +682,9 @@ export default {
         ...this.treeSetting,
         amountPredicate: this.shouldHandleAmount,
         amountTypes: this.activeAmountTypes,
+        amountsEnabled: this.treeSetting.showPermissionScope
+          ? this.showRuleCounts
+          : this.countsVisible,
         countUrl: this.treeSetting.countResource === 'none' ? '' : this.treeSetting.countUrl,
         callback: {
           ...this.treeSetting.callback,
@@ -756,9 +718,7 @@ export default {
         readOnly: this.treeSetting.readOnly !== false,
         search: this.search,
         showAssetScope: false,
-        showAssets: this.treeSetting.showAssets !== false,
-        showCollapse: false,
-        showRefresh: false,
+        showAssets: this.includeAssets,
         showSearch: false,
         virtualThreshold: this.treeSetting.virtualThreshold || 800,
         // Element Plus' virtual tree has no lazy-load hook. Search results can
@@ -772,7 +732,11 @@ export default {
   created() {
     this.debouncedSearch = _.debounce(this.searchNow, 250)
   },
+  mounted() {
+    if (this.searchVisible) this.observeSearchPlaceholder()
+  },
   watch: {
+    showRuleCounts: 'persistSettings',
     searchPlaceholder() {
       this.$nextTick(this.updateSearchPlaceholderOverflow)
     }
@@ -780,7 +744,6 @@ export default {
   beforeUnmount() {
     this.debouncedSearch?.cancel()
     this.searchPlaceholderResizeObserver?.disconnect()
-    clearTimeout(this.metricSubmenuCloseTimer)
     window.cancelAnimationFrame(this.searchFocusFrame)
   },
   methods: {
@@ -808,6 +771,7 @@ export default {
       this.childTruncations = []
       const response = await this.provider.root({
         ...payload,
+        assetsOnly: this.displayMode === 'assets',
         assetOrder: this.assetOrder,
         assetsLimit: this.assetLoadLimit,
         nodeLimit: this.nodeLoadLimit
@@ -815,7 +779,7 @@ export default {
       const normalized = normalizeNodeAssetResponse(
         this.withMetricValues(
           combineNodeAssetPagination(response, {
-            includeAssets: this.treeSetting.showAssets !== false
+            includeAssets: this.includeAssets
           }),
           this.metricMode
         )
@@ -832,10 +796,10 @@ export default {
         return []
       }
       const includeAssets =
-        this.treeSetting.showAssets !== false &&
-        !(this.searchState.active && this.searchState.target === 'node')
+        this.includeAssets && !(this.searchState.active && this.searchState.target === 'node')
       const response = await this.provider.children({
         assetOrder: this.getNodeSetting(parent, 'assetOrder', this.assetOrder),
+        assetsOnly: this.displayMode === 'assets',
         assetsLimit: this.assetLoadLimit,
         includeAssets,
         level,
@@ -856,7 +820,16 @@ export default {
         ...payload,
         limit: Math.min(Number(payload.limit) || 1000, 1000)
       })
-      return normalizeNodeAssetResponse(this.withMetricValues(response, this.metricMode))
+      const normalized = normalizeNodeAssetResponse(
+        this.withMetricValues(response, this.metricMode)
+      )
+      if (this.treeSetting.showDisplayContent && payload.target !== 'node') {
+        return responseWithResults(
+          normalized,
+          this.sortNodeChildren(responseResults(normalized), this.assetOrder)
+        )
+      }
+      return normalized
     },
     async loadMetrics(nodeIds, { fresh, nodes, signal }) {
       if (typeof this.provider.metrics !== 'function') {
@@ -926,19 +899,14 @@ export default {
       this.debouncedSearch.cancel()
       return this.searchNow()
     },
-    handleSearchTargetChange(value) {
-      if (!NODE_ASSET_SEARCH_TARGETS.includes(value) || value === this.searchTarget) {
+    handleSearchSetting(value) {
+      if (value === 'include-parents') {
+        this.searchIncludeParents = !this.searchIncludeParents
+      } else if (NODE_ASSET_SEARCH_TARGETS.includes(value) && value !== this.searchTarget) {
+        this.customSearchTarget = value
+      } else {
         return
       }
-      this.searchTarget = value
-      this.handleSearchOptionChange()
-    },
-    handleSearchIncludeParentsChange(value) {
-      const includeParents = Boolean(value)
-      if (includeParents === this.searchIncludeParents) {
-        return
-      }
-      this.searchIncludeParents = includeParents
       this.handleSearchOptionChange()
     },
     handleSearchOptionChange() {
@@ -953,12 +921,12 @@ export default {
       await this.$refs.tree?.searchTree(keyword, this.currentSearchContext)
     },
     toggleSearch() {
-      this.searchVisible = !this.searchVisible
+      this.toggleSearchVisibility()
       if (!this.searchVisible) {
         this.searchPlaceholderResizeObserver?.disconnect()
         this.searchPlaceholderResizeObserver = null
         this.searchPlaceholderOverflow = false
-        this.$refs.searchSettingsPopover?.hide?.()
+        this.$refs.searchSettingsDropdown?.handleClose()
         this.searchKeyword = ''
         this.debouncedSearch.cancel()
         this.searchNow()
@@ -1037,10 +1005,6 @@ export default {
       this.$emit('select', resource, context)
       this.$emit('selected', resource, context)
     },
-    handleMetricModeChange(value) {
-      this.setMetricMode(value)
-      this.closeToolsDropdown()
-    },
     setMetricMode(value) {
       if (!getAllowedMetricModes(this.treeSetting).includes(value)) {
         return
@@ -1078,10 +1042,6 @@ export default {
         }
       }
     },
-    handlePermissionScopeChange(value) {
-      this.setPermissionScope(value)
-      this.closeToolsDropdown()
-    },
     setPermissionScope(value) {
       if (value !== 'direct' && value !== 'effective') {
         return
@@ -1109,43 +1069,65 @@ export default {
         this.handleSelected(null, current)
       }
     },
-    handleToolCommand(command) {
-      if (command === 'collapse') {
-        this.collapseTreeStepwise()
-      } else if (command === 'refresh') {
-        this.refresh()
-      }
-    },
-    openMetricSubmenu(value) {
-      clearTimeout(this.metricSubmenuCloseTimer)
-      this.metricSubmenuCloseTimer = null
-      this.activeMetricSubmenu = value
-    },
-    scheduleMetricSubmenuClose() {
-      clearTimeout(this.metricSubmenuCloseTimer)
-      this.metricSubmenuCloseTimer = setTimeout(() => {
-        this.metricSubmenuCloseTimer = null
-        this.activeMetricSubmenu = null
-      }, 260)
-    },
     persistSettings() {
       writeCachedSettings(this.treeSetting, {
         assetOrder: this.assetOrder,
         metricMode: this.metricMode,
         permissionScope: this.permissionScope,
-        searchIncludeParents: this.searchIncludeParents,
-        searchTarget: this.searchTarget
+        ...(this.treeSetting.showPermissionScope && { showRuleCounts: this.showRuleCounts }),
+        ...(this.treeSetting.showDisplayContent
+          ? { displayMode: this.displayMode }
+          : { searchIncludeParents: this.searchIncludeParents, searchTarget: this.searchTarget })
       })
+    },
+    handleDisplayModeChange(value) {
+      if (!NODE_DISPLAY_VALUES.includes(value) || value === this.displayMode) return
+      this.displayMode = value
+      this.persistSettings()
+      return this.restartTreeView('display')
+    },
+    async restartTreeView(reason) {
+      this.debouncedSearch.cancel()
+      // A search-only match may still filter the list after XTree has restored
+      // the normal branches and dropped the corresponding selection.
+      const previous = this.$refs.tree?.clearSelection()
+      this.treeSetting.callback?.onSelectionClear?.(previous, { reason })
+      this.$emit('selection-clear', previous, { reason })
+      this.actionRoot = null
+      this.searchState = { active: false, truncated: false }
+      await this.$nextTick()
+      if (this.searchKeyword.trim()) await this.searchNow()
     },
     async handleAssetOrderChange(value) {
       if (!ASSET_ORDER_VALUES.includes(value) || value === this.assetOrder) {
-        this.closeToolsDropdown()
         return
       }
       this.assetOrder = value
       this.persistSettings()
+      if (this.treeSetting.showDisplayContent) return this.restartTreeView('sort')
       await this.applyLoadedNodeSettings()
-      this.closeToolsDropdown()
+    },
+    nodeOptionGroups(node) {
+      return [
+        {
+          title: this.$t('NodeAssetTreeDisplayContent'),
+          field: 'display',
+          value: this.getNodeSetting(node, 'display', 'both'),
+          options: this.nodeDisplayOptions
+        },
+        {
+          title: this.$t('NodeAssetTreeAssetOrder'),
+          field: 'assetOrder',
+          value: this.getNodeSetting(node, 'assetOrder', this.assetOrder),
+          options: this.assetOrderOptions
+        }
+      ]
+    },
+    hasNodeOverrides(node) {
+      return (
+        this.getNodeSetting(node, 'display', 'both') !== 'both' ||
+        this.getNodeSetting(node, 'assetOrder', this.assetOrder) !== this.assetOrder
+      )
     },
     getNodeSetting(node, field, fallback) {
       const value = this.nodeSettings.get(String(node?.id ?? ''))?.[field]
@@ -1226,12 +1208,6 @@ export default {
       }
       await this.$refs.tree?.finalizeNodeChildrenViews?.()
     },
-    closeToolsDropdown() {
-      clearTimeout(this.metricSubmenuCloseTimer)
-      this.metricSubmenuCloseTimer = null
-      this.activeMetricSubmenu = null
-      this.$nextTick(() => this.$refs.toolsDropdown?.handleClose?.())
-    },
     isAsset(data) {
       return data?.meta?.type === 'asset'
     },
@@ -1309,8 +1285,8 @@ export default {
       this.searchState = { active: false, truncated: false }
       await this.$refs.tree?.refresh?.()
     },
-    collapseTreeStepwise() {
-      return this.$refs.tree?.collapseTreeStepwise?.()
+    collapseAll() {
+      return this.$refs.tree?.collapseAll?.()
     },
     reloadVisibleMetrics(options = { fresh: true, resetNormal: true }) {
       return this.$refs.tree?.reloadVisibleNodeAmounts?.(options)
@@ -1359,118 +1335,68 @@ export default {
   min-height: var(--node-asset-tree-min-height, 360px);
 }
 
-.node-asset-tree__header-actions {
-  @include treeToolbar.header-actions;
-}
-
-.node-asset-tree__tool-button {
-  @include treeToolbar.tool-button;
-}
-
-.node-asset-tree__tool-icon {
-  @include treeToolbar.tool-icon;
-}
-
-.node-asset-tree__search-row {
-  @include treeToolbar.search-row;
-
-  display: block;
-}
-
-@include treeToolbar.search-transition('x-tree-search');
-
 .node-asset-tree__search-control {
   @include treeToolbar.search-control;
-}
 
-.node-asset-tree__search-input {
   width: 100%;
-}
-
-.node-asset-tree__search-control :deep(.el-input__wrapper),
-.node-asset-tree__search-control :deep(.el-input__wrapper:hover),
-.node-asset-tree__search-control :deep(.el-input__wrapper.is-focus),
-.node-asset-tree__search-control :deep(.el-select__wrapper),
-.node-asset-tree__search-control :deep(.el-select__wrapper:hover),
-.node-asset-tree__search-control :deep(.el-select__wrapper.is-focused) {
-  width: 100%;
-  min-height: 24px;
-  height: 24px;
-  padding-block: 0;
-  border: 0 !important;
-  outline: none !important;
-  background-color: transparent;
-  box-shadow: none !important;
-}
-
-.node-asset-tree__search-control :deep(.el-input__inner) {
-  height: 24px;
-  line-height: 24px;
-  font-size: 12px;
 }
 
 .node-asset-tree__search-input :deep(.el-input__suffix-inner) {
   min-width: 0;
+  gap: 4px;
 }
 
-.node-asset-tree__search-settings-trigger {
-  position: relative;
+.node-asset-tree__search-settings-trigger,
+.node-asset-tree__node-tools-trigger {
   display: inline-flex;
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   padding: 0;
   border: 0;
   border-radius: 4px;
-  outline: none;
   color: var(--el-text-color-secondary);
   background: transparent;
   cursor: pointer;
 
-  &:hover,
-  &:focus-visible,
-  &[aria-expanded='true'] {
+  .el-icon {
+    font-size: 14px;
+  }
+
+  &:hover {
     color: var(--el-text-color-primary);
     background: var(--el-fill-color-light);
   }
 
-  &.is-filtered::after {
-    position: absolute;
-    top: 3px;
-    right: 3px;
-    width: 4px;
-    height: 4px;
-    border-radius: 50%;
-    background: var(--el-color-primary);
-    content: '';
+  &:focus-visible {
+    outline: 2px solid var(--el-color-primary);
+    outline-offset: -2px;
+  }
+
+  &[aria-expanded='true'],
+  &.is-filtered {
+    color: var(--el-color-primary);
+    background: var(--el-color-primary-light-9);
   }
 }
 
-.node-asset-tree__asset-icon,
-.node-asset-tree__node-icon {
-  flex: none;
-  width: 14px;
-  height: 14px;
-  text-align: center;
-}
-
 .node-asset-tree__asset-icon {
+  flex: none;
+  width: var(--x-tree-icon-size, 14px);
+  height: var(--x-tree-icon-size, 14px);
   color: var(--el-text-color-secondary);
-  font-size: 14px;
+  font-size: var(--x-tree-icon-size, 14px);
+  text-align: center;
 }
 
 .node-asset-tree__platform-icon {
   display: inline-block;
-  height: 14px;
   object-fit: contain;
 }
 
 .node-asset-tree__node-tools {
-  position: sticky;
-  right: 4px;
-  z-index: 2;
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -1479,55 +1405,39 @@ export default {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.12s ease;
-}
 
-.node-asset-tree__node-tools-trigger {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 24px;
-  padding: 0;
-  border: 0 !important;
-  border-radius: 4px;
-  outline: none;
-  color: var(--el-text-color-secondary);
-  background: transparent;
-  box-shadow: none !important;
-  cursor: pointer;
-
-  .el-icon {
-    font-size: 12px;
-  }
-
-  &:hover,
-  &:focus-visible,
-  &[aria-expanded='true'] {
-    color: var(--el-text-color-primary);
-    border: 0 !important;
-    background: transparent;
-    box-shadow: none !important;
+  &.is-filtered .node-asset-tree__node-tools-trigger {
+    color: var(--el-color-primary);
   }
 }
 
-.node-asset-tree :deep(.el-tree-node__content:hover) .node-asset-tree__node-tools,
-.node-asset-tree__node-tools:has(.node-asset-tree__node-tools-trigger[aria-expanded='true']) {
+.node-asset-tree :deep(.el-tree-node__content.is-keyboard-hover) .node-asset-tree__node-tools,
+.node-asset-tree
+  :deep(.x-tree__viewport:not(.is-keyboard) .el-tree-node__content:hover)
+  .node-asset-tree__node-tools,
+.node-asset-tree__node-tools:is(.is-filtered, :focus-within, :has([aria-expanded='true'])) {
   opacity: 1;
   pointer-events: auto;
 }
 
-.node-asset-tree :deep(.el-tree-node__content:hover) .node-asset-tree__node-tools {
-  background: transparent;
-}
-
-.node-asset-tree
-  :deep(.el-tree-node.is-current > .el-tree-node__content:hover)
+@media (hover: none) {
   .node-asset-tree__node-tools {
-  background: transparent;
+    opacity: 1;
+    pointer-events: auto;
+  }
 }
 
-.node-asset-tree :deep(.x-tree__header-actions) {
-  display: none;
+.node-asset-tree__root-options {
+  list-style: none;
+
+  :deep(.el-dropdown) {
+    width: 100%;
+  }
+
+  button {
+    border: 0;
+    background: transparent;
+  }
 }
 
 .node-asset-tree :deep(.el-tree-node.is-expanded > .el-tree-node__children) {
@@ -1542,158 +1452,5 @@ export default {
 
 .node-asset-tree.is-search-visible :deep(.x-tree__body) {
   border-top: 0;
-}
-</style>
-
-<style lang="scss">
-.node-asset-tree-node-tools-popper {
-  min-width: 210px;
-}
-
-.node-asset-tree-node-tools-popper .node-asset-tree-node-tools__menu {
-  padding: 0;
-}
-
-.node-asset-tree-search-settings-popper.el-popover {
-  padding: 8px 0;
-  border-color: var(--el-border-color-lighter);
-  border-radius: 8px;
-  box-shadow: var(--el-box-shadow-light);
-}
-
-.node-asset-tree-search-settings__section {
-  padding: 5px 14px 8px;
-}
-
-.node-asset-tree-search-settings__title {
-  margin-bottom: 7px;
-  color: var(--el-text-color-secondary);
-  font-size: 12px;
-  line-height: 20px;
-}
-
-.node-asset-tree-search-settings__radios {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 1px;
-  width: 100%;
-}
-
-.node-asset-tree-search-settings__target-option {
-  position: relative;
-  width: 100%;
-}
-
-.node-asset-tree-search-settings__target-option .el-radio {
-  align-items: flex-start;
-  width: 100%;
-  min-height: 30px;
-  height: auto;
-  margin-right: 0;
-  padding: 6px 4px;
-  border-radius: 4px;
-  color: var(--el-text-color-regular);
-}
-
-.node-asset-tree-search-settings__target-option .el-radio:hover {
-  background: var(--el-fill-color-light);
-}
-
-.node-asset-tree-search-settings__target-option .el-radio__input {
-  margin-top: 2px;
-}
-
-.node-asset-tree-search-settings__target-option .el-radio__label {
-  min-width: 0;
-  padding-left: 9px;
-  padding-right: 22px;
-  overflow-wrap: anywhere;
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 18px;
-}
-
-.node-asset-tree-search-settings__submenu-arrow {
-  position: absolute;
-  top: 50%;
-  right: 7px;
-  color: var(--el-text-color-secondary);
-  font-size: 12px;
-  pointer-events: none;
-  transform: translateY(-50%);
-}
-
-.node-asset-tree-search-settings__asset-submenu {
-  position: absolute;
-  top: 0;
-  left: calc(100% + 20px);
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  width: max-content;
-  min-width: 166px;
-  min-height: 38px;
-  padding: 4px 8px;
-  border: 1px solid var(--el-border-color-lighter);
-  border-radius: 8px;
-  box-sizing: border-box;
-  background: var(--el-bg-color-overlay);
-  box-shadow: var(--el-box-shadow-light);
-}
-
-.node-asset-tree-search-settings__asset-option {
-  width: 100%;
-  height: 30px;
-  margin: 0;
-  padding: 0 6px;
-  color: var(--el-text-color-regular);
-}
-
-.node-asset-tree-search-settings__asset-option .el-checkbox__label {
-  padding-left: 9px;
-  font-size: 13px;
-  font-weight: 400;
-}
-
-.node-asset-tree-node-tools-popper .el-dropdown-menu__item {
-  min-height: 32px;
-  padding: 0 10px;
-}
-
-.node-asset-tree-node-tools-popper .el-dropdown-menu__item.is-selected {
-  color: var(--el-color-primary);
-}
-
-.node-asset-tree-node-tools__radio {
-  position: relative;
-  flex: none;
-  width: 14px;
-  height: 14px;
-  margin-right: 10px;
-  box-sizing: border-box;
-  border: 1px solid var(--el-border-color);
-  border-radius: 50%;
-  background: var(--el-bg-color-overlay, #fff);
-}
-
-.node-asset-tree-node-tools-popper
-  .el-dropdown-menu__item.is-selected
-  .node-asset-tree-node-tools__radio {
-  border-color: var(--el-color-primary);
-  background: var(--el-color-primary);
-}
-
-.node-asset-tree-node-tools-popper
-  .el-dropdown-menu__item.is-selected
-  .node-asset-tree-node-tools__radio::after {
-  position: absolute;
-  top: 4px;
-  left: 4px;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: #fff;
-  content: '';
 }
 </style>

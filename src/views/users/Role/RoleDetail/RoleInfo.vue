@@ -2,30 +2,24 @@
   <TwoCol>
     <AutoDetailCard :fields="detailFields" :object="object" :url="url" />
     <template #right>
-      <IBox :title="$tc('Permissions')">
-        <div style="height: 10%">
+      <AutoDataZTree v-if="!loading" ref="tree" :setting="setting" bordered>
+        <template #toolbar-prepend>
           <el-button
+            class="permission-tree-update"
             :disabled="isDisabled"
             size="small"
-            style="float: right; width: 100%"
             type="primary"
             @click="updatePermissions"
           >
             {{ $t('Update') }}
           </el-button>
-        </div>
-        <div class="tree-zone">
-          <div class="perm-tree">
-            <AutoDataZTree v-if="!loading" ref="tree" :setting="setting" />
-          </div>
-        </div>
-      </IBox>
+        </template>
+      </AutoDataZTree>
     </template>
   </TwoCol>
 </template>
 
 <script>
-import { IBox } from '@/components'
 import AutoDetailCard from '@/components/Cards/DetailCard/auto'
 import AutoDataZTree from '@/components/Tree/AutoDataZTree'
 import TwoCol from '@/layout/components/Page/TwoColPage.vue'
@@ -37,8 +31,7 @@ export default {
   components: {
     TwoCol,
     AutoDataZTree,
-    AutoDetailCard,
-    IBox
+    AutoDetailCard
   },
   props: {
     object: {
@@ -52,6 +45,10 @@ export default {
       loading: true,
       isDisabled: true,
       setting: {
+        customTreeHeaderName: this.$tc('Permissions'),
+        treeIcon: 'Lock',
+        actionsInHeader: true,
+        showCollapse: true,
         showAssets: false,
         showMenu: false,
         showRefresh: true,
@@ -335,20 +332,8 @@ export default {
 }
 </script>
 
-<style lang="scss" scoped>
-.perm-tree {
-  :deep(.ztree) {
-    background: white !important;
-
-    .checkbox_false_disable,
-    .checkbox_true_disable {
-      cursor: not-allowed !important;
-    }
-
-    .checkbox_true_disable:before,
-    .checkbox_false_disable:before {
-      color: #aaaaaa !important;
-    }
-  }
+<style scoped>
+.permission-tree-update.el-button {
+  border-radius: 4px;
 }
 </style>

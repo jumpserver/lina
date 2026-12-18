@@ -6,23 +6,24 @@
     class="data-z-tree"
     v-on="forwardedListeners"
   >
+    <template v-if="$slots['toolbar-prepend']" #toolbar-prepend>
+      <slot name="toolbar-prepend" />
+    </template>
     <template #rMenu>
-      <div v-if="menu && menu.length > 0">
-        <span v-for="item in menu" :key="item.id">
-          <li
-            v-if="hasMenuItem(item)"
-            :id="item.id"
-            :key="item.id"
-            :class="{ disabled: checkDisabled(item) }"
-            class="rmenu"
-            tabindex="-1"
-            @click="onMenuItemClick(item)"
-          >
-            <Icon :icon="item.icon" class="icon" /> {{ item.name }}
-          </li>
-          <li v-if="item.divided" class="divider" />
-        </span>
-      </div>
+      <template v-for="item in menu" :key="item.id">
+        <li
+          v-if="hasMenuItem(item)"
+          :id="item.id"
+          :class="{ 'is-disabled': checkDisabled(item) }"
+          class="rmenu el-dropdown-menu__item"
+          role="menuitem"
+          :tabindex="checkDisabled(item) ? -1 : 0"
+          @click="onMenuItemClick(item)"
+        >
+          <Icon :icon="item.icon" class="x-tree-tools__icon" /> {{ item.name }}
+        </li>
+        <li v-if="item.divided" class="x-tree-tools__divider" />
+      </template>
       <slot name="rMenu" />
     </template>
   </DataZTree>
@@ -147,7 +148,10 @@ export default {
   },
   beforeUnmount() {
     this.isUnmounted = true
-    $('body').unbind('mousedown')
+    this.hideRMenu()
+  },
+  deactivated() {
+    if (this.$refs.dataztree) this.hideRMenu()
   },
   methods: {
     checkDisabled(item) {
@@ -174,6 +178,7 @@ export default {
       return has
     },
     onMenuItemClick(item) {
+      if (this.checkDisabled(item)) return
       item.callback(this.currentNode)
       this.hideRMenu()
     },
@@ -216,6 +221,7 @@ export default {
     hideRMenu: function () {
       if (this.rMenu) this.rMenu.css({ visibility: 'hidden' })
       $('body').unbind('mousedown', this.onBodyMouseDown)
+      $('body').unbind('keydown', this.onBodyKeyDown)
     },
     // Request URL: http://localhost/api/v1/assets/assets/?node_id=ID&show_current_asset=null&draw=2&limit=15&offset=0&_=1587022917769
     onSelected: function (event, treeNode) {
@@ -286,15 +292,19 @@ export default {
           this.refreshTree()
         })
     },
-    onBodyMouseDown: function (event) {
-      const rMenuID = this.$refs.dataztree.$refs.ztree.iRMenuID
-      if (!(event.target.id === 'rMenu' || $(event.target).parents(`#${rMenuID}`).length > 0)) {
-        this.rMenu.css({ visibility: 'hidden' })
+    onBodyMouseDown(event) {
+      if (!this.rMenu?.[0]?.contains(event.target)) this.hideRMenu()
+    },
+    onBodyKeyDown(event) {
+      if (event.key === 'Escape') this.hideRMenu()
+      if (['Enter', ' '].includes(event.key) && this.rMenu[0].contains(event.target)) {
+        event.preventDefault()
+        event.target.click()
       }
     },
-    showRMenu: function (type, x, y) {
-      const rMenuID = this.$refs.dataztree.$refs.ztree.iRMenuID
-      const menu = document.querySelector(`#${rMenuID} ul`)
+    showRMenu(type, x, y) {
+      this.hideRMenu()
+      const menu = this.rMenu.find('ul')[0]
       const viewportGap = 8
 
       this.rMenu.css({ top: 0, left: 0, visibility: 'hidden' })
@@ -316,7 +326,9 @@ export default {
         left: `${Math.max(left, viewportGap)}px`,
         visibility: 'visible'
       })
+      menu.querySelector('[role="menuitem"]:not(.is-disabled)')?.focus({ preventScroll: true })
       $('body').bind('mousedown', this.onBodyMouseDown)
+      $('body').bind('keydown', this.onBodyKeyDown)
     },
     onRightClick: function (event, treeId, treeNode) {
       let showMenu = this.setting.showMenu
@@ -554,40 +566,3 @@ export default {
   }
 }
 </script>
-
-<style scoped>
-.rmenu {
-  font-size: 12px;
-  padding: 0 16px;
-  position: relative;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: #606266;
-  height: 24px;
-  line-height: 24px;
-  box-sizing: border-box;
-  cursor: pointer;
-}
-
-.rmenu > a:hover,
-.dropdown-menu > a:focus {
-  color: #262626;
-  text-decoration: none;
-  background-color: #f5f5f5;
-}
-
-.rmenu:hover {
-  background-color: #f5f7fa;
-}
-
-.icon {
-  width: 15px;
-  display: inline-block;
-}
-
-.data-z-tree :deep(.icon) {
-  width: 20px;
-  margin-right: 0;
-}
-</style>

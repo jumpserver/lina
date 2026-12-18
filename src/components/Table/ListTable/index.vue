@@ -570,7 +570,6 @@ export default {
 
 <style lang="scss" scoped>
 .list-table {
-  --list-corner-radius: 4px;
   --list-compact-radius: 3px;
 
   display: flex;

@@ -2,20 +2,38 @@
   <div
     v-bind="rootAttrs"
     ref="treeTableContent"
-    :class="{ 'is-resizing': resizing }"
+    :class="{ 'is-resizing': resizing, 'has-tree-list': component === 'TabTree' }"
     class="tree-table-content"
   >
-    <div v-show="mountTree && iShowTree" ref="treePanel" :style="leftStyle" class="left">
-      <span v-if="component === 'AutoDataZTree'" class="title">
-        {{ title }}
-      </span>
+    <Teleport
+      v-if="mountTree && !treeVisible"
+      :to="toolbarTarget || 'body'"
+      :disabled="!toolbarTarget"
+    >
+      <el-tooltip
+        :content="$t('TreeSidebarExpand')"
+        :trigger-keys="[]"
+        :show-after="450"
+        placement="bottom-start"
+      >
+        <span class="tree-toggle-host">
+          <TreeSidebarToggle
+            ref="expandButton"
+            class="tree-toggle"
+            :class="{ 'is-shortcut-focus': expandShortcutFocus }"
+            @blur="expandShortcutFocus = false"
+            @click.stop="expandTree"
+          />
+        </span>
+      </el-tooltip>
+    </Teleport>
+    <div v-show="mountTree && treeVisible" ref="treePanel" :style="leftStyle" class="left">
       <component
         v-if="mountTree"
         v-bind="treeTabConfig"
         :is="component"
-        :key="componentTreeKey"
         ref="AutoDataZTree"
-        :setting="treeSetting"
+        :setting="resolvedTreeSetting"
         class="auto-data-ztree"
         @tree-init-finish="handleTreeInitFinish"
         @url-change="handleUrlChange"
@@ -27,35 +45,19 @@
       </component>
     </div>
     <div
-      v-if="mountTree"
-      ref="treeResizer"
-      :class="{ 'is-collapsed': !iShowTree }"
+      v-if="mountTree && treeVisible"
       class="tree-resizer"
       role="separator"
+      aria-orientation="vertical"
+      :aria-valuenow="leftWidth"
       tabindex="0"
+      @keydown.enter.prevent="expandTreeToFit"
       @keydown.left.prevent="resizeByKeyboard(-16)"
       @keydown.right.prevent="resizeByKeyboard(16)"
     >
-      <span
-        v-if="iShowTree"
-        class="tree-resize-handle"
-        @dblclick="fitTreeWidth"
-        @pointerdown="startResize"
-      />
-      <button
-        :aria-expanded="iShowTree"
-        class="tree-toggle"
-        type="button"
-        @click.stop="toggleTree"
-        @pointerdown.stop
-      >
-        <el-icon class="tree-toggle__icon" aria-hidden="true">
-          <ArrowLeftBold v-if="iShowTree" />
-          <ArrowRightBold v-else />
-        </el-icon>
-      </button>
+      <span class="tree-resize-handle" @dblclick="expandTreeToFit" @pointerdown="startResize" />
     </div>
-    <div class="right">
+    <div ref="tableColumn" class="right">
       <div class="transition-box">
         <slot name="table">
           <ListTable
@@ -83,11 +85,13 @@ import IBox from '@/components/Common/IBox/index.vue'
 import Dialog from '@/components/Dialog/index.vue'
 import ListTable from '@/components/Table/DrawerListTable/index.vue'
 import FileTree from '@/components/Table/TreeTable/components/FileTree.vue'
+import TreeSidebarToggle from '@/components/Tree/TreeSidebarToggle.vue'
 import AutoDataZTree from '@/components/Tree/AutoDataZTree/index.vue'
 import { setUrlParam } from '@/utils/common/index'
 import { omitVueListeners, pickVueListeners } from '@/utils/vue'
 import TabTree from '../TabTree/index.vue'
 
+const TREE_NARROW_VIEW = '(max-width: 767px)'
 const DEFAULT_TREE_WIDTH_RATIO = 0.236
 const DEFAULT_TREE_MIN_WIDTH = 240
 const TREE_MAX_WIDTH = 620
@@ -119,6 +123,7 @@ export default {
   components: {
     ListTable,
     AutoDataZTree,
+    TreeSidebarToggle,
     FileTree,
     TabTree,
     IBox,
@@ -181,11 +186,16 @@ export default {
       default: () => ({})
     },
     title: {
-      // eslint-disable-next-line vue/require-prop-type-constructor
       type: String,
-      default() {
-        return 'AssetTree'
-      }
+      default: ''
+    }
+  },
+  provide() {
+    return {
+      registerTreeToolbar: this.registerTreeToolbar,
+      // Trees in the right column or its dialogs don't control this sidebar.
+      getTreeSidebarAction: (toolbar) =>
+        this.$refs.treePanel?.contains(toolbar) ? this.collapseTreeSidebar : null
     }
   },
   data() {
@@ -195,7 +205,9 @@ export default {
       // once with the base URL and once again with empty asset/node parameters.
       iTableConfig: buildInitialTableConfig(this.tableConfig, this.$route.query),
       iShowTree: this.showTree,
-      componentTreeKey: 0,
+      autoCollapsed: window.matchMedia(TREE_NARROW_VIEW).matches,
+      expandShortcutFocus: false,
+      toolbarTarget: null,
       leftWidth: null,
       resizing: false,
       resizeStartX: 0,
@@ -204,6 +216,19 @@ export default {
     }
   },
   computed: {
+    resolvedTreeSetting() {
+      if (
+        this.component === 'AutoDataZTree' &&
+        this.title &&
+        !this.treeSetting?.customTreeHeaderName
+      ) {
+        return { ...this.treeSetting, customTreeHeaderName: this.title }
+      }
+      return this.treeSetting
+    },
+    treeVisible() {
+      return this.iShowTree && !this.autoCollapsed
+    },
     leftStyle() {
       return {
         width: this.leftWidth === null ? this.treeWidth : `${this.leftWidth}px`
@@ -217,15 +242,10 @@ export default {
     }
   },
   watch: {
-    treeConfig: {
-      handler(val) {},
-      deep: true
-    },
-    iShowTree(val, oldVal) {
-      if (val && oldVal === false && this.treeTabConfig.treeComponent !== 'XTree') {
-        this.$nextTick(() => {
-          this.forceRerenderTree()
-        })
+    treeVisible(visible) {
+      if (!visible) {
+        this.stopResize()
+        this.hideRMenu()
       }
     },
     showTree(val) {
@@ -233,17 +253,36 @@ export default {
     }
   },
   mounted() {
-    this.$nextTick(() => {
-      this.initializeTreeWidth()
-    })
+    this.treeMedia = window.matchMedia(TREE_NARROW_VIEW)
+    this.treeMedia.addEventListener('change', this.handleTreeBreakpoint)
+    this.$nextTick(this.initializeTreeWidth)
   },
   beforeUnmount() {
+    this.treeMedia.removeEventListener('change', this.handleTreeBreakpoint)
     this.stopResize()
     if (this.treeFitFrame !== null) {
       window.cancelAnimationFrame(this.treeFitFrame)
     }
   },
   methods: {
+    registerTreeToolbar(toolbar) {
+      // A list passed through the table slot can mount after the tree.
+      if (
+        !this.$refs.tableColumn?.contains(toolbar) ||
+        toolbar.closest('.tree-table-content') !== this.$refs.treeTableContent
+      ) {
+        return
+      }
+      this.toolbarTarget = toolbar
+      return () => {
+        if (this.toolbarTarget === toolbar) this.toolbarTarget = null
+      }
+    },
+    handleTreeBreakpoint(event) {
+      // The main navigation folds at 992px. Crossing the narrower breakpoint
+      // changes only the automatic state, preserving the user's own choice.
+      this.autoCollapsed = event.matches
+    },
     getConfiguredTreeWidth(containerWidth) {
       const configuredWidth = String(this.treeWidth).trim()
       const parsedWidth = Number.parseFloat(configuredWidth)
@@ -273,7 +312,7 @@ export default {
       return Math.round(Math.min(Math.max(width, minWidth), maxWidth))
     },
     startResize(event) {
-      if (!this.iShowTree || event.button !== 0) {
+      if (!this.treeVisible || event.button !== 0) {
         return
       }
       this.resizing = true
@@ -281,6 +320,7 @@ export default {
       this.resizeStartWidth = this.leftWidth || this.$refs.treePanel?.offsetWidth || 0
       document.addEventListener('pointermove', this.handleResize)
       document.addEventListener('pointerup', this.stopResize)
+      document.addEventListener('pointercancel', this.stopResize)
       document.body.style.cursor = 'col-resize'
       document.body.style.userSelect = 'none'
     },
@@ -299,17 +339,45 @@ export default {
       this.resizing = false
       document.removeEventListener('pointermove', this.handleResize)
       document.removeEventListener('pointerup', this.stopResize)
+      document.removeEventListener('pointercancel', this.stopResize)
       document.body.style.cursor = ''
       document.body.style.userSelect = ''
     },
     resizeByKeyboard(offset) {
-      if (!this.iShowTree) {
-        this.iShowTree = true
-        return
-      }
       this.leftWidth = this.clampTreeWidth((this.leftWidth || 0) + offset)
     },
-    fitTreeWidth() {
+    getTreeScrollElement() {
+      const panel = this.$refs.treePanel
+      return (
+        panel?.querySelector('.el-tree-virtual-list') ||
+        panel?.querySelector('.x-tree__viewport, .ztree, .tree-panel__tree.el-tree')
+      )
+    },
+    expandTreeToFit() {
+      const viewport = this.getTreeScrollElement()
+      if (!viewport?.clientWidth) return
+
+      // Rows share the width of the scrollable area. Ellipsized text overflows
+      // its own label, so it isn't included in the viewport's scrollWidth.
+      let clipped = 0
+      const labels = viewport.querySelectorAll(
+        '.x-tree__node-label, .node_name, .el-tree-node__label'
+      )
+      for (const label of labels) {
+        clipped = Math.max(clipped, label.scrollWidth - label.clientWidth)
+      }
+      const extra = viewport.scrollWidth - viewport.clientWidth + clipped
+      if (extra <= 0) return
+
+      const width = this.$refs.treePanel.offsetWidth
+      const target = this.clampTreeWidth(width + extra + TREE_CONTENT_COMFORT_GAP)
+      if (target <= width) return
+      this.leftWidth = target
+      this.$nextTick(() => {
+        viewport.scrollLeft = 0
+      })
+    },
+    fitInitialTreeWidth() {
       const containerWidth = this.$refs.treeTableContent?.clientWidth || 0
       const treePanel = this.$refs.treePanel
       const treeBody = treePanel?.querySelector('.x-tree__body')
@@ -321,8 +389,7 @@ export default {
         return
       }
 
-      const scrollElement =
-        treeBody.querySelector('.el-tree-virtual-list, .x-tree__viewport') || treeBody
+      const scrollElement = this.getTreeScrollElement() || treeBody
       const bodyRect = scrollElement.getBoundingClientRect()
       const scrollLeft = scrollElement.scrollLeft || 0
       const contentElements = treeBody.querySelectorAll('.x-tree__node-amount, .x-tree__node-label')
@@ -336,9 +403,7 @@ export default {
       })
 
       const treeViewSelector = treePanel.querySelector('.tree-view-selector')
-      const headerActions = treePanel.querySelector(
-        '.node-asset-tree__header-actions, .x-tree__header-actions'
-      )
+      const headerActions = treePanel.querySelector('.x-tree__header-actions')
       const headerWidth =
         (treeViewSelector?.scrollWidth || 0) + (headerActions?.offsetWidth || 0) + TREE_HEADER_GAP
       const minimumFitWidth = Math.max(this.treeMinWidth, TREE_FIT_MIN_WIDTH, headerWidth)
@@ -360,14 +425,30 @@ export default {
           }
           this.treeFitFrame = window.requestAnimationFrame(() => {
             this.treeFitFrame = null
-            this.fitTreeWidth()
+            this.fitInitialTreeWidth()
           })
         })
       }
       this.$emit('tree-init-finish', tree)
     },
-    toggleTree() {
-      this.iShowTree = !this.iShowTree
+    collapseTreeSidebar(event) {
+      // C sends a keydown. Enter and Space on the button send a click with detail 0.
+      this.expandShortcutFocus = event?.type === 'keydown' || event?.detail === 0
+      this.iShowTree = false
+      if (this.expandShortcutFocus) {
+        this.$nextTick(() => this.$refs.expandButton?.$el.focus({ preventScroll: true }))
+      }
+    },
+    expandTree(event) {
+      this.iShowTree = true
+      this.autoCollapsed = false
+      if (event.detail === 0) {
+        this.$nextTick(() => {
+          this.$refs.treePanel
+            ?.querySelector('.tree-settings-trigger, .tree-collapse-trigger')
+            ?.focus({ preventScroll: true })
+        })
+      }
     },
     handleUrlChange(url) {
       if (!url || url === this.iTableConfig.url) {
@@ -378,9 +459,6 @@ export default {
         url
       }
       this.$emit('urlChange', url)
-    },
-    forceRerenderTree() {
-      this.componentTreeKey += 1
     },
     hideRMenu() {
       return this.$refs.AutoDataZTree?.hideRMenu?.()
@@ -431,6 +509,7 @@ export default {
 
 <style lang="scss" scoped>
 .tree-table-content {
+  position: relative;
   display: flex;
   flex-wrap: nowrap;
   align-items: stretch;
@@ -440,10 +519,16 @@ export default {
     cursor: col-resize;
   }
 
+  // Match one toolbar row and the gap above the list, even when filters expand.
+  &.has-tree-list {
+    --tree-table-header-height: calc(30px + var(--list-toolbar-gap, 8px));
+  }
+
   .left {
     box-sizing: border-box;
     flex: none;
     min-width: 0;
+    max-width: max(min(240px, 40%), calc(100% - 480px));
     border: 1px solid var(--panel-border-color, var(--el-border-color));
     border-radius: var(--list-corner-radius, 4px);
     overflow: hidden;
@@ -451,22 +536,9 @@ export default {
     color: var(--color-border);
     transition: border-color 0.15s ease;
 
-    // title 部分
-    .title {
-      display: flex;
-      align-items: center;
-      height: 36px;
-      padding: 0 20px;
-      width: 100%;
-      border-bottom: solid 2px var(--color-primary);
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--color-text-primary);
-
-      &:hover {
-        cursor: pointer;
-        color: var(--color-primary);
-      }
+    :deep(.tree-view-selector__icon),
+    :deep(.z-tree__title > .el-icon) {
+      display: none;
     }
 
     .auto-data-ztree {
@@ -475,26 +547,7 @@ export default {
 
       &.tree-tab {
         overflow: hidden;
-
-        :deep(.tree-view-header) {
-          height: var(--tree-table-header-height, 36px);
-        }
       }
-    }
-
-    // tree 部分
-    .data-z-tree {
-      //margin-left: -20px;
-      //width: calc(100% + 20px);
-
-      .treebox {
-        padding-left: 10px;
-        padding-bottom: 10px;
-      }
-    }
-
-    :deep(.tab-text) {
-      font-size: 13px;
     }
   }
 }
@@ -503,105 +556,39 @@ export default {
   position: relative;
   z-index: 5;
   flex: 0 0 14px;
-  width: 14px;
-  background: transparent;
-
-  &::before {
-    position: absolute;
-    z-index: 0;
-    top: 0;
-    bottom: 0;
-    left: -1px;
-    width: 1px;
-    background: transparent;
-    pointer-events: none;
-    content: '';
-    transition: background-color 0.15s ease;
-  }
-
-  &.is-collapsed {
-    flex-basis: 0;
-    width: 0;
-    cursor: default;
-
-    &::before {
-      display: none;
-    }
-
-    .tree-toggle {
-      border-left-color: var(--panel-border-color, var(--el-border-color));
-      transform: translate(-20px, -50%);
-    }
-  }
 }
 
 .tree-resize-handle {
   position: absolute;
-  z-index: 1;
-  top: 0;
-  bottom: 0;
-  left: -6px;
+  inset: 0 auto 0 -6px;
   width: 11px;
+  touch-action: none;
   cursor: col-resize;
-}
-
-.tree-table-content:has(.tree-resizer:not(.is-collapsed):hover) .left,
-.tree-table-content.is-resizing .left {
-  border-right-color: var(--el-color-primary);
-}
-
-.tree-resizer:not(.is-collapsed):hover::before,
-.tree-table-content.is-resizing .tree-resizer::before {
-  background: var(--el-color-primary);
-}
-
-.el-tree {
-  background-color: inherit !important;
-}
-
-.tree-toggle {
-  position: absolute;
-  top: 40%;
-  left: 0;
-  transform: translateY(-50%);
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  width: 14px;
-  height: 34px;
-  padding: 0;
-  border: 1px solid var(--panel-border-color, var(--el-border-color));
-  border-left-color: transparent;
-  border-radius: 0 6px 6px 0;
-  color: var(--el-text-color-secondary);
-  background: var(--el-bg-color);
-  cursor: pointer;
-  opacity: 0;
-  transition:
-    opacity 0.15s ease,
-    background-color 0.15s ease;
 
   &::before {
     position: absolute;
-    inset: -10px -3px;
+    inset: 0 4px;
     content: '';
-  }
-
-  .tree-toggle__icon {
-    font-size: 11px;
-  }
-
-  &:hover {
-    background: var(--el-fill-color-light, #f5f7fa);
+    border-radius: 3px;
+    transition: background-color 0.15s;
   }
 }
 
-.tree-table-content:hover .tree-toggle,
-.tree-toggle:focus-visible,
-.tree-resizer.is-collapsed .tree-toggle {
-  opacity: 1;
+.tree-resize-handle:hover::before {
+  background: var(--el-border-color-darker);
+}
+
+.tree-table-content.is-resizing .tree-resize-handle::before,
+.tree-resizer:focus-visible .tree-resize-handle::before {
+  background: var(--el-color-primary);
+}
+
+.tree-toggle-host {
+  display: inline-flex;
+  flex: none;
+  order: -1;
+  align-self: flex-start;
+  margin-inline-end: 4px;
 }
 
 .right {
@@ -624,34 +611,19 @@ export default {
 @media screen and (max-width: 767px) {
   .tree-table-content {
     flex-direction: column;
+    row-gap: 8px;
+    overflow-y: auto;
   }
 
   .tree-table-content .left {
-    position: static;
+    // A dialog tree is absolutely positioned and cannot size its parent.
+    flex: 0 0 clamp(134px, 34%, 240px);
+    max-width: none;
     width: 100% !important;
-    min-height: 120px;
-    max-height: 240px;
   }
 
-  .tree-resizer,
-  .tree-resizer.is-collapsed {
-    position: static;
-    flex: 0 0 0;
-    width: 100%;
-    height: 0 !important;
-  }
-
-  .tree-resize-handle {
+  .tree-resizer {
     display: none;
-  }
-
-  .tree-toggle,
-  .tree-resizer.is-collapsed .tree-toggle {
-    top: 0;
-    right: 10px;
-    left: auto;
-    transform: translateY(-50%) rotate(90deg);
-    opacity: 1;
   }
 
   .right,

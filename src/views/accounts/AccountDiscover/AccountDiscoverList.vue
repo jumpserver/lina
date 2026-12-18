@@ -33,7 +33,7 @@ import DeleteDialog from '@/views/accounts/AccountDiscover/DeleteDialog.vue'
 import { gatherAccountHeaderActions, gatherAccountTableConfig } from '@/views/accounts/const'
 import AccountDiscoverDialog from '@/views/assets/Asset/AssetList/components/AccountDiscoverDialog.vue'
 import RemoveAccount from '@/components/Apps/AccountListTable/RemoveAccount.vue'
-import { createNodeAssetTreeDataSource } from '@/components/Tree/NodeAssetTree/dataSource'
+import { createNodeAssetListSetting } from '@/components/Apps/AssetTreeTable/nodeAssetTree'
 
 export default {
   components: {
@@ -54,29 +54,10 @@ export default {
         visible: false
       },
       gatherAccounts: [],
-      treeSetting: {
-        treeComponent: 'NodeAssetTree',
-        treeTitle: this.$t('AssetTree'),
-        assetIconMode: 'platform',
-        countResource: 'none',
-        showMetrics: false,
-        showPermissionScope: false,
-        childrenPagination: true,
-        dataSource: createNodeAssetTreeDataSource(this.$axios),
-        settingsCacheKey: 'account-discovery',
-        readOnly: false,
-        edit: { drag: { isMove: false } },
-        showDefaultMenu: false,
-        showMenu: (node) => {
-          return node.meta.type === 'asset'
-        },
-        showRefresh: true,
-        showSearch: true,
-        showAssets: true,
-        notShowBuiltinTree: true,
-        selectSyncToRoute: false,
+      treeSetting: createNodeAssetListSetting(this, {
         url: '/api/v1/accounts/gathered-accounts/',
-        nodeUrl: '/api/v1/assets/nodes/',
+        settingsCacheKey: 'account-discovery',
+        countResource: 'none',
         menu: [
           {
             id: 'discover',
@@ -88,7 +69,7 @@ export default {
             }
           }
         ]
-      },
+      }),
       quickSummary: [
         {
           title: this.$t('DateLastWeek'),

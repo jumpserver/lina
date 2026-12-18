@@ -1,7 +1,8 @@
 # XTree contract
 
-`XTree` is the only base tree renderer. New pages must configure or compose it
-instead of introducing another tree implementation.
+Use `TreePanel` for tree surfaces in pages, forms and dialogs. Its default
+renderer is `XTree`. Both the regular and virtualized Element Plus trees use
+the same node slot.
 
 ## Loading
 
@@ -38,23 +39,94 @@ scope, ordering, or search target, to every data-source call.
 
 ## Composition
 
-Business-specific components may provide settings and the `toolbar-prepend`,
-`tools-menu`, `node-icon`, `node-actions`, and `rMenu` slots. They must render
-`XTree` for the actual tree. `TreePanel` only supplies the shared title, border,
-sizing, and surface layout; it does not own data loading or node behavior.
+Configure `XTree` with settings and the `toolbar-prepend`, `tools-menu`,
+`node-icon`, `node-actions` and `rMenu` slots. The `TreePanel` header slot
+provides the title or view switcher for `TreeToolbar`. Domain wrappers such
+as `UserTree` and `NodeAssetTree` use this toolbar for custom controls and
+delegate loading and row rendering to `XTree`.
+
+Use `TreeContextMenuItem` in the `rMenu` slot for additional node actions.
+Set `contextMenuArrow` to point the menu at the row that opened it.
+`disableUpdate` and `disableDelete` take a node predicate. When availability
+depends on counts, `prepareMenu({ node, amount, scope, leaf }, signal)` runs
+on opening and when the displayed count changes. The signal aborts pending
+work when the menu closes or its target changes.
+
+Use `TreeSettingsGroup` for a single choice in the settings menu. Each option
+has a value, short label and icon. Optional help stays visible while the
+pointer is over the option or its tooltip. Use `listHint` when the choice
+also affects the adjacent list. Selecting a new value emits `change` and
+keeps the menu open for further adjustments. If collapsing the sidebar is
+the only action, `TreeToolbar` shows it directly in the header. Otherwise
+it appears in the settings menu. Press C to collapse the sidebar. The
+expand button appears before the first table action.
+
+Use Up and Down to preview a menu item or tree row with its hover style.
+Enter or Space activates it. Left and Right collapse and expand tree rows.
+Dropdown menus ignore these two keys.
+
+Bind `v-model:enabled` on `TreeSettingsGroup` to make its title a switch.
+Omit `options` when only a switch is needed. Use `toggleHint` for help
+that applies to the entire switch row. Asset and account counts default
+to visible. `TabTree` remembers the switch per user, page and tree view.
+Standalone pickers can supply a `countPreferenceKey`. Set `showCountToggle: false`
+to keep counts visible regardless of saved preferences. This leaves scope
+choices available when `showAssetScope` is enabled. The asset list and
+granted asset views use this setting. Permission trees store their switches
+with their existing settings.
+
+When `amountsEnabled` is false, XTree hides counts and stops requesting
+metrics. Counts embedded in type names remain available in memory.
+The selected scope still filters the list. Restoring counts uses that
+scope without rebuilding the tree. Use `countResource: 'none'` on trees
+without a count metric.
+
+For a form that needs native checkbox propagation, use
+`<TreePanel component="el-tree" :show-header="false" />` with Element Plus
+tree props and events. The role permission and playbook editors use the
+default slot of `TreePanel` for the zTree adapter and share `TreeToolbar`.
+
+A virtual node can be expanded while its first child request is pending.
+Use the `expanded` slot prop for the folder icon. It becomes true when the
+node has visible children. Counts follow the name, with room for node actions.
+
+For search below the title, set `showSearch: true`. The search button toggles
+the input and Escape closes it. Press T outside an editable field to open
+or focus the active tree's search. Hovering the search button shows the
+T shortcut in its tooltip. `TabTree` remembers search visibility in browser
+storage per user, page, `searchPreferenceScope` and tree view. Standalone
+trees can supply a `searchPreferenceKey`. Only visibility is persisted.
+Restoring an open field leaves focus in place. Scrolling down adds a subtle
+shadow beneath the header or search field. The divider beneath an open
+search field appears only while the tree is scrolled down.
+
+Hovering the node area reveals Refresh on the first root row, aligned with
+Settings. Hovering that row also reveals the collapse or expand button.
+The header and search field are outside this area. Keyboard navigation
+reveals the actions on the focused row.
+Collapse all closes every branch. In a single organization the same button
+then opens only the root, leaving deeper branches closed. The global
+organization has no shortcut to reopen roots. Touch devices show available
+actions without hover. Press C to hide the left sidebar, including while its
+settings menu is open. Both C and T leave text input and shortcuts with
+modifier keys alone.
+XTree handles expansion and collapse. Domain wrappers with
+`:show-toolbar="false"` handle its `refresh` event to reset their own state.
+The role permission editor sets `actionsInHeader: true` on the zTree
+adapter to place the same controls beside its Update button.
 
 Set `showSearch: true` with `searchPlacement: X_TREE_SEARCH_PLACEMENTS.HEADER`
 to keep the search input visible in XTree's own in-flow toolbar. When composing
 it with `TreePanel`, set `showHeader: false` so only that toolbar is rendered.
 The default `X_TREE_SEARCH_PLACEMENTS.PANEL` keeps the search action in the
-external tree header and opens the input above the tree body.
+shared tree header and opens the input above the tree body.
 
 Use `initialExpandedKeys` (an array or a function returning an array) to define
 the initial expansion for a business tree. `TreePanel` also proxies XTree's
 shared selection and expansion methods: `selectNode`, `clearSelection`,
-`getExpandedKeys`, `setExpandedKeys`, `expandAll`, `collapseAll`,
-`collapseStepwise`, and `expandToNode`. `collapseStepwise` first keeps root-level
-branches expanded and collapses fully on the next call. It also proxies
+`getExpandedKeys`, `setExpandedKeys`, `expandAll`, `collapseAll`, and
+`expandToNode`. A single collapse action closes all branches, leaving only
+root nodes visible. The panel also proxies
 `showOnlyNodes(nodeIds, options)` and `restoreAllNodes()` so a composition can
 configure a temporary visible scope without replacing the shared renderer.
 Configure `countUrl`, `loadNodeAmounts`, or `dataSource.metrics` to load counts
@@ -71,7 +143,19 @@ NodeAssetTree pages each expanded parent's direct child nodes first, then its
 direct assets. Empty pages advance to the next cursor or phase without marking
 the parent complete while more children remain.
 
-Counts share one hover tooltip per tree. Use `getNodeAmountTitle(node, amount)`
-to describe a custom metric. For type-tree APIs that append counts to names,
+Use `createNodeAssetListSetting` from `Apps/AssetTreeTable/nodeAssetTree`
+for account, discovery, risk and asset permission lists. This preset enables
+`showDisplayContent` on the shared `NodeAssetTree` and keeps preference keys,
+metrics, filters and asset commands specific to each page. Changing the mode
+or order clears selection and its list filters before reloading the tree.
+The saved `displayMode` chooses both types, nodes only,
+or assets only. It also sets the search target and replaces the per-node and
+advanced search controls. In assets-only mode the node data source returns
+organization roots, then pages each root's subtree assets with `all=all`.
+Search omits ancestors. Other pages keep their own node and search controls.
+
+Node counts have no hover tooltip by default. A tree that opts in with
+`showAmountTooltip: true` can use `getNodeAmountTitle(node, amount)` to
+describe a custom metric. For type-tree APIs that append counts to names,
 set `amountInLabel: true`, include `category`, `type`, and `platform` in
 `amountTypes`, and set `countResource` to `asset` or `account`.

@@ -1,3 +1,8 @@
+:root {
+  --list-corner-radius: 4px;
+  --table-tool-icon-size: 14px;
+}
+
 // Only active page lists opt in. Forms, detail cards and embedded/dialog lists
 // keep their existing scrolling. A page list is content-sized up to the space
 // above the sidebar footer; overflow then stays inside the table body.
@@ -156,20 +161,26 @@
   }
 }
 
+// When the viewport cannot hold both the page heading and the first rows,
+// let the page scroll instead of shrinking the tree and table bodies to zero.
+@media screen and (max-height: 520px) {
+  .page [data-list-layout='viewport']:has(.tree-table-content[data-list-layout='container']) {
+    overflow-y: auto;
+  }
+
+  .page [data-list-layout='container']:not(.el-row):not(.el-col).tree-table-content {
+    min-height: 280px;
+  }
+}
+
 // 手机窄屏下将树放到表格上方，各自保留独立的可用区域。
 // 表格仍只在自身内部横向滚动，不会把整页撑宽。
 @media screen and (max-width: 767px) {
-  .page [data-list-layout='container'].tree-table-content {
+  .page [data-list-layout='container']:not(.el-row):not(.el-col).tree-table-content {
     flex-direction: column;
 
-    > .left {
-      flex: 0 1 min(34%, 240px);
-      width: 100% !important;
-      max-height: 240px;
-    }
-
     > .right {
-      flex: 1 1 0%;
+      flex: 1 0 310px;
       width: 100%;
     }
   }

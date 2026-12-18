@@ -1637,6 +1637,8 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+@use '@/styles/mixin';
+
 $borderColor-neutral-muted: var(--el-border-color-lighter);
 $bgColor-muted: var(--el-fill-color-light);
 
@@ -1833,19 +1835,14 @@ $bgColor-muted: var(--el-fill-color-light);
   }
 
   .keydown-focus {
+    @include mixin.search-shortcut;
+
     position: absolute;
     right: 0;
     bottom: 5px;
     display: inline-block;
     margin-right: 10px;
     padding: 3px 5px;
-    color: var(--color-text-primary);
-    font-size: 11px;
-    line-height: 10px;
-    border: solid 1px $borderColor-neutral-muted;
-    border-radius: 6px;
-    background-color: $bgColor-muted;
-    box-shadow: inset 0 -1px 0 $borderColor-neutral-muted;
   }
 
   .search-placeholder-icon,
