@@ -5488,5 +5488,6 @@
     "SettingsHint": "Название настройки, имя переменной или описание",
     "SwitchScopeHint": "Нажмите {key}, чтобы сменить область поиска",
     "SearchableResources": "Ресурсы для поиска"
-  }
+  },
+  "JumpWAFConsole": "Консоль JumpWAF"
 }

@@ -5491,5 +5491,6 @@
     "SettingsHint": "설정 이름, 변수명 또는 설명",
     "SwitchScopeHint": "{key} 키를 눌러 검색 범위를 전환합니다",
     "SearchableResources": "검색 가능한 리소스"
-  }
+  },
+  "JumpWAFConsole": "JumpWAF 콘솔"
 }

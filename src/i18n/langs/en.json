@@ -5514,5 +5514,6 @@
     "SettingsHint": "Setting name, variable name or description",
     "SwitchScopeHint": "Press {key} to switch search scope",
     "SearchableResources": "Searchable resources"
-  }
+  },
+  "JumpWAFConsole": "JumpWAF console"
 }

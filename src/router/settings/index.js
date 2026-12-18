@@ -646,6 +646,17 @@ export default {
       ]
     },
     {
+      path: '/settings/waf-console',
+      name: 'JumpWAFSettings',
+      redirect: '/settings/jumpwaf',
+      meta: {
+        title: i18n.t('JumpWAFConsole'),
+        icon: 'nav-monitor',
+        permissions: ['rbac.view_jdmc'],
+        hidden: ({ settings }) => !settings.JUMPWAF_SSO_ENABLED
+      }
+    },
+    {
       path: '/settings/jdmc',
       name: 'DeviceManager',
       meta: {

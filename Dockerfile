@@ -1,4 +1,4 @@
-FROM jumpserver/lina-base:20260824_094611 AS stage-build
+FROM jumpserver/lina-base:20261218_084546 AS stage-build
 
 ARG VERSION
 ENV VERSION=$VERSION

@@ -42,6 +42,13 @@
       >
         <SystemSetting />
       </li>
+      <li
+        v-else-if="publicSettings.JUMPWAF_SSO_ENABLED && $hasPerm('rbac.view_jdmc')"
+        class="header-item header-hover"
+        @pointerenter="markPointerInteraction"
+      >
+        <a href="#/settings/jumpwaf">{{ $t('JumpWAFConsole') }}</a>
+      </li>
       <li class="header-item active-menu" @pointerenter="markPointerInteraction">
         <Help />
       </li>

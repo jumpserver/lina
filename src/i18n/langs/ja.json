@@ -5495,5 +5495,6 @@
     "SettingsHint": "設定名、変数名、説明",
     "SwitchScopeHint": "{key} キーで検索範囲を切り替えます",
     "SearchableResources": "検索対象のリソース"
-  }
+  },
+  "JumpWAFConsole": "JumpWAF コンソール"
 }

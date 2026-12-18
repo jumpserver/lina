@@ -5514,5 +5514,6 @@
     "SettingsHint": "设置名称、变量名或描述",
     "SwitchScopeHint": "按 {key} 键切换搜索范围",
     "SearchableResources": "搜索资源"
-  }
+  },
+  "JumpWAFConsole": "JumpWAF 控制台"
 }

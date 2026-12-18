@@ -5582,5 +5582,6 @@
     "SettingsHint": "Nom du paramètre, nom de variable ou description",
     "SwitchScopeHint": "Appuyez sur {key} pour changer le périmètre de recherche",
     "SearchableResources": "Ressources à rechercher"
-  }
+  },
+  "JumpWAFConsole": "Console JumpWAF"
 }

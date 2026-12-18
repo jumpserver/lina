@@ -5489,5 +5489,6 @@
     "SettingsHint": "Nome da configuração, nome da variável ou descrição",
     "SwitchScopeHint": "Pressione {key} para alterar o escopo da pesquisa",
     "SearchableResources": "Recursos pesquisáveis"
-  }
+  },
+  "JumpWAFConsole": "Console do JumpWAF"
 }

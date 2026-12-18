@@ -34,6 +34,7 @@ import profileRoutes from './profile'
 import pamViewRoutes from './pam'
 import reportsViewRoutes from './reports'
 import { getPropView } from '@/utils/jms/index'
+import { openJumpWAF } from '@/utils/jumpwaf'
 import store from '@/store'
 import { setResetRouterHandler, setRouter } from './registry'
 
@@ -72,6 +73,19 @@ export const constantRoutes = [
         }
       }
     ]
+  },
+  {
+    path: '/settings/jumpwaf',
+    name: 'JumpWAFConsole',
+    hidden: true,
+    beforeEnter: async (_to, from) => {
+      const { publicSettings, currentOrgPerms } = store.getters
+      if (!publicSettings?.JUMPWAF_SSO_ENABLED || !currentOrgPerms?.includes('rbac.view_jdmc')) {
+        return '/403'
+      }
+      const opened = await openJumpWAF(Boolean(from.name))
+      return !opened && !from.name ? '/' : false
+    }
   },
   {
     path: '/403',
