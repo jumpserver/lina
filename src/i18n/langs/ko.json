@@ -5492,6 +5492,7 @@
     "SwitchScopeHint": "{key} 키를 눌러 검색 범위를 전환합니다",
     "SearchableResources": "검색 가능한 리소스"
   },
+  "JumpGateConsole": "JumpGate 콘솔",
   "AssetSummary": {
     "Reachable": "연결 가능",
     "VerifiedBySession": "세션으로 확인 {time}",

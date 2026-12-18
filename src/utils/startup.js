@@ -215,6 +215,8 @@ export async function changeCurrentViewIfNeed({ to, from }) {
   let viewName = to.path.split('/')[1]
   if (viewName === 'settings') {
     const perms = store.getters.currentOrgPerms || []
+    // The console has an independent permission. Its route checks the EE flag and role.
+    if (['/settings/jumpgate', '/settings/jumpwaf'].includes(to.path)) return true
     const hasSettingsPerm = perms.includes('settings.view_setting')
 
     if (!hasSettingsPerm) {

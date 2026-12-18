@@ -5490,6 +5490,7 @@
     "SwitchScopeHint": "Pulsa {key} para cambiar el ámbito de búsqueda",
     "SearchableResources": "Recursos que puedes buscar"
   },
+  "JumpGateConsole": "Consola de JumpGate",
   "AssetSummary": {
     "Reachable": "Accesible",
     "VerifiedBySession": "verificado por sesión {time}",

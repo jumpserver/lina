@@ -116,17 +116,19 @@ test('removing a selected option removes its hidden query but keeps independent 
 })
 
 test('type choices load from the plugin registry and retain fallback choices on errors', async () => {
+  const events = []
+  const types = [
+    { type: 'file_transfer', label: 'File transfer', self_service: true },
+    { type: 'new_plugin', label: 'New plugin' }
+  ]
   const vm = {
+    $emit: (...args) => events.push(args),
     ticketTypes: [],
     $t: (key) => key,
-    $axios: {
-      get: async () => [
-        { type: 'file_transfer', label: 'File transfer' },
-        { type: 'new_plugin', label: 'New plugin' }
-      ]
-    }
+    $axios: { get: async () => types }
   }
   await base.methods.loadTypes.call(vm)
+  assert.deepEqual(events, [['types-loaded', types]])
   assert.deepEqual(
     vm.ticketTypes.map((type) => type.filter.type),
     ['file_transfer', 'new_plugin']

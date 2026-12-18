@@ -42,6 +42,13 @@
       >
         <SystemSetting />
       </li>
+      <li
+        v-else-if="hasJumpGate(publicSettings) && $hasPerm('rbac.view_jdmc')"
+        class="header-item header-hover"
+        @pointerenter="markPointerInteraction"
+      >
+        <a href="#/settings/jumpgate">{{ $t('JumpGateConsole') }}</a>
+      </li>
       <li class="header-item active-menu" @pointerenter="markPointerInteraction">
         <Help />
       </li>
@@ -53,6 +60,7 @@
 </template>
 
 <script>
+import { hasJumpGate } from '@/utils/jumpgate'
 import { mapGetters } from 'vuex'
 import inputModality, { markPointerInteraction } from '@/components/Settings/inputModality'
 import Hamburger from '@/components/Widgets/Hamburger'
@@ -108,6 +116,7 @@ export default {
     }
   },
   methods: {
+    hasJumpGate,
     markPointerInteraction,
     toggleSideBar() {
       this.$store.dispatch('app/toggleSideBar')

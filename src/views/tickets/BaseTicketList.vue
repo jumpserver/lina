@@ -36,6 +36,7 @@ export default {
   components: {
     GenericListPage
   },
+  emits: ['types-loaded'],
   props: {
     pendingOnly: { type: Boolean, default: false },
     url: {
@@ -226,6 +227,7 @@ export default {
     async loadTypes() {
       try {
         const types = await this.$axios.get('/api/v1/tickets/ticket-types/')
+        this.$emit('types-loaded', types)
         this.ticketTypes = types.map((type) => ({
           label: getTicketTypeLabel({ value: type.type, label: type.label }, this.$t),
           filter: { type: type.type }

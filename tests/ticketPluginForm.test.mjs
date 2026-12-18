@@ -1,8 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { compileFunction } from 'node:vm'
 import { getTicketPlugin, configurePluginField } from '../src/views/tickets/plugins/registry.js'
 import { reactive, toRaw } from 'vue'
 import resourceAvailability from '../src/views/tickets/plugins/resourceAvailability.js'
+import savedForm from '../src/views/tickets/plugins/savedForm.js'
 import { buildRequestPayload } from '../src/views/tickets/plugins/form.js'
 
 test('direct entry falls back to an available organization before current organization is set', async () => {
@@ -148,10 +150,12 @@ async function createAccountForm(get) {
     'buildRequestPayload',
     'toSafeLocalDateStr',
     'resourceAvailability',
+    'savedForm',
     'BasicTree',
     'TicketTransferFiles',
     'TicketWorkflowSelect',
     'TicketAttachmentUpload',
+    'TicketTemplateBar',
     script
   )(
     () => ({}),
@@ -167,6 +171,8 @@ async function createAccountForm(get) {
     buildRequestPayload,
     (value) => `local:${value}`,
     resourceAvailability,
+    savedForm,
+    {},
     {},
     {},
     {},
@@ -174,6 +180,7 @@ async function createAccountForm(get) {
   )
   const vm = reactive({
     ...resourceAvailability.data(),
+    ...savedForm.data(),
     ...component.data(),
     $t: (key) => key,
     $axios: { get },
@@ -183,12 +190,14 @@ async function createAccountForm(get) {
   Object.assign(
     vm,
     Object.fromEntries(
-      Object.entries({ ...resourceAvailability.methods, ...component.methods }).map(
-        ([key, method]) => [key, method.bind(vm)]
-      )
+      Object.entries({
+        ...resourceAvailability.methods,
+        ...savedForm.methods,
+        ...component.methods
+      }).map(([key, method]) => [key, method.bind(vm)])
     )
   )
-  for (const [key, getter] of Object.entries(component.computed)) {
+  for (const [key, getter] of Object.entries({ ...savedForm.computed, ...component.computed })) {
     Object.defineProperty(vm, key, { get: getter.bind(vm) })
   }
   vm.selectedType = 'change_secret'
@@ -650,4 +659,280 @@ test('resource-adjustable forms mark resources only when the existing validator 
       assert.equal(error, undefined)
     }
   }
+})
+
+test('saving a file transfer excludes uploaded files and attachments after confirmation only', async () => {
+  const vm = await createAccountForm(async () => [])
+  vm.plugins.push({
+    type: 'file_transfer',
+    fields: [
+      { name: 'direction', type: 'choice', choices: [{ value: 'upload' }, { value: 'download' }] },
+      { name: 'files', type: 'list' },
+      { name: 'target_directory', type: 'string' },
+      { name: 'attachments', type: 'list' }
+    ]
+  })
+  vm.selectedType = 'file_transfer'
+  await vm.configure()
+  const calls = []
+  const values = {
+    ...vm.initial,
+    param_files: ['temp-id'],
+    param_attachments: ['attachment-id'],
+    attachments: [new File(['proof'], 'proof.pdf')],
+    param_target_directory: '/opt'
+  }
+  vm.$confirm = async () => {
+    throw new Error('cancel')
+  }
+  vm.$axios.post = async (url, payload) => calls.push({ url, payload })
+  vm.$router = { push: (route) => calls.push({ route }) }
+  vm.$message = { success() {} }
+  await vm.saveTicketForm('draft', values)
+  assert.equal(calls.length, 0)
+  assert.equal(vm.savingKind, '')
+  vm.$confirm = async () => 'confirm'
+  await vm.saveTicketForm('draft', values)
+  assert.deepEqual(calls[0].payload.request_data, { direction: 'upload', target_directory: '/opt' })
+  assert.equal('attachments' in calls[0].payload, false)
+  assert.equal(values.attachments[0].name, 'proof.pdf')
+  assert.deepEqual(values.param_files, ['temp-id'])
+  assert.deepEqual(values.param_attachments, ['attachment-id'])
+})
+
+test('templates open as editable new requests and only explicit template editing updates the original', async () => {
+  const vm = await createAccountForm(async () => [])
+  const template = {
+    id: 'template-id',
+    kind: 'template',
+    name: 'Stored name',
+    date_updated: '2026-12-18T10:00:00.321456Z',
+    type: 'change_secret',
+    title: 'Request title',
+    org_id: 'org-1',
+    workflow_id: null,
+    request_data: { asset: 'server', accounts: ['admin'] },
+    warnings: ['workflow']
+  }
+  const calls = []
+  vm.$route = { query: { form_id: template.id, oid: template.org_id } }
+  vm.$axios.get = async (url) =>
+    url.includes('/ticket-forms/')
+      ? template
+      : url.includes('/workflows/')
+        ? [{ id: 'different', name: 'Different' }]
+        : ['admin']
+  vm.$axios.post = async (url, payload) => calls.push({ url, payload })
+  vm.$axios.put = async (url, payload) => calls.push({ url, payload })
+  vm.$router = { push: (route) => calls.push({ route }) }
+  vm.$message = { success() {} }
+  await vm.configure()
+  assert.equal(vm.fieldsMeta.org_id.el.disabled, false)
+  assert.equal(vm.initial.workflow_id, '')
+  assert.equal(vm.fieldsMeta.workflow_id.el.disabled, false)
+  assert.equal(vm.invalidWorkflow, true)
+  assert.equal(vm.prefillWarnings, false)
+  assert.deepEqual(vm.initial.param_accounts, ['admin'])
+  await vm.saveTicketForm('template', vm.initial)
+  assert.equal(calls.length, 0)
+  assert.equal(vm.newTemplateName, 'Request title')
+  await assert.rejects(vm.submitTicket({}), /Ticket submission unavailable/)
+  assert.equal(vm.fields[0][1].includes('template_name'), false)
+  await vm.saveNewTemplate('new name', () => vm.initial)
+  assert.equal(vm.newTemplateName, null)
+  assert.equal(calls.length, 1)
+  assert.equal(calls[0].url, '/api/v1/tickets/ticket-forms/')
+  assert.equal(calls[0].payload.name, 'new name')
+  assert.equal(vm.submitted, false)
+  await vm.performSubmit(vm.cleanFormValue({ ...vm.initial, workflow_id: 'different' }))
+  assert.equal(calls[1].url, '/api/v1/tickets/tickets/open/')
+  assert.equal('draft_id' in calls[1].payload, false)
+  vm.$route.query.edit_template = '1'
+  await vm.configure()
+  assert.equal(vm.fieldsMeta.org_id.el.disabled, true)
+  assert.equal(vm.fieldsMeta.attachments.hidden(), true)
+  assert.deepEqual(
+    vm.ticketFormButtons.map((button) => button.title),
+    ['TicketSaveTemplate', 'Cancel']
+  )
+  await assert.rejects(vm.performSubmit(vm.cleanFormValue(vm.initial)))
+  assert.equal(vm.fields[0][1][0], 'template_name')
+  assert.equal(vm.initial.template_name, 'Stored name')
+  assert.equal(vm.initial.title, 'Request title')
+  const checked = []
+  const form = {
+    validateField: async (prop) => {
+      checked.push(prop)
+      return false
+    },
+    scrollToField: (prop) => checked.push(prop)
+  }
+  await vm.ticketFormButtons[0].callback({ ...vm.initial, template_name: '   ' }, form)
+  assert.deepEqual(checked, ['template_name', 'template_name'])
+  assert.equal(calls.length, 2)
+  form.validateField = async (prop) => prop === 'template_name'
+  await vm.ticketFormButtons[0].callback({ ...vm.initial, template_name: ' new name ' }, form)
+  assert.equal(vm.newTemplateName, null)
+  assert.equal(calls[2].payload.title, 'Request title')
+  assert.equal('template_name' in calls[2].payload.request_data, false)
+  assert.equal(calls[2].url, '/api/v1/tickets/ticket-forms/template-id/')
+  assert.equal(calls[2].payload.date_updated, template.date_updated)
+  assert.equal(calls[2].payload.name, 'new name')
+  assert.deepEqual(calls[3].route, { name: 'MyTicketList' })
+})
+
+test('a saved draft can be updated without a workflow and saved separately as an independent template', async () => {
+  const vm = await createAccountForm(async () => [])
+  const draft = {
+    id: 'draft-id',
+    kind: 'draft',
+    type: 'change_secret',
+    title: 'Request title',
+    org_id: 'org-1',
+    date_updated: '2026-12-18T10:00:00.321456Z',
+    request_data: {},
+    source_ticket: { id: 'old-ticket' },
+    warnings: ['asset', 'accounts']
+  }
+  const calls = []
+  vm.$route = { query: { form_id: draft.id } }
+  vm.$axios.get = async (url) => (url.includes('/ticket-forms/') ? draft : [])
+  vm.$axios.post = async (url, payload) => calls.push({ url, payload })
+  vm.$axios.put = async (url, payload) => calls.push({ url, payload })
+  vm.$router = { push: (route) => calls.push({ route }) }
+  vm.$message = { success() {} }
+  vm.plugins[0].resource_adjustment = true
+  await vm.configure()
+  assert.equal(vm.fieldsMeta.org_id.el.disabled, true)
+  assert.equal(vm.workflowReady, false)
+  assert.equal(vm.prefillWarnings, true)
+  assert.equal(vm.invalidWorkflow, false)
+  vm.availabilityFailed = true
+  assert.throws(() => vm.cleanFormValue(vm.initial), /TicketResourceLoadFailed/)
+  await vm.saveTicketForm('template', vm.initial)
+  assert.equal(calls.length, 0)
+  await vm.saveNewTemplate('Independent', () => vm.initial)
+  assert.equal(calls.length, 1)
+  assert.equal(calls[0].url, '/api/v1/tickets/ticket-forms/')
+  assert.equal('source_ticket_id' in calls[0].payload, false)
+  assert.equal('date_updated' in calls[0].payload, false)
+  await vm.saveTicketForm('draft', vm.initial)
+  assert.equal(calls[1].url, '/api/v1/tickets/ticket-forms/draft-id/')
+  assert.equal(calls[1].payload.date_updated, draft.date_updated)
+  assert.equal(calls[1].payload.source_ticket_id, 'old-ticket')
+  assert.deepEqual(calls[2].route, { name: 'MyTicketList' })
+  vm.$route.query.edit_template = '1'
+  await vm.configure()
+  assert.equal(vm.formReady, false)
+  assert.equal(vm.loadError, true)
+})
+
+test('inline template naming saves current values, omits uploads and prevents duplicate requests', async () => {
+  const vm = await createAccountForm(async () => [])
+  await vm.configure()
+  const calls = []
+  vm.$message = { success() {} }
+  vm.$axios.post = async (url, payload) => calls.push({ url, payload })
+  const values = { ...vm.initial, title: '', param_files: ['tmp'] }
+  const getValues = () => values
+  await vm.ticketFormButtons[1].callback(values)
+  assert.equal(vm.newTemplateName, '')
+  assert.equal(vm.hasTicketFiles(values), true)
+  await vm.saveNewTemplate('  ', getValues)
+  await vm.saveNewTemplate('x'.repeat(257), getValues)
+  assert.equal(calls.length, 0)
+  vm.newTemplateName = null
+  await vm.saveNewTemplate('cancelled', getValues)
+  assert.equal(calls.length, 0)
+  values.title = 'Daily'
+  await vm.ticketFormButtons[1].callback(values)
+  assert.equal(vm.newTemplateName, 'Daily')
+  Object.assign(values, { title: 'Revised', comment: 'current', workflow_id: 'flow-2' })
+  await Promise.all([
+    vm.saveNewTemplate(' My template ', getValues),
+    vm.saveNewTemplate('Duplicate', getValues)
+  ])
+  assert.equal(calls.length, 1)
+  assert.equal(calls[0].payload.name, 'My template')
+  assert.equal(calls[0].payload.title, 'Revised')
+  assert.equal(calls[0].payload.comment, 'current')
+  assert.equal(calls[0].payload.workflow_id, 'flow-2')
+  assert.equal('files' in calls[0].payload.request_data, false)
+  assert.equal('template_name' in calls[0].payload.request_data, false)
+  assert.deepEqual(values.param_files, ['tmp'])
+  assert.equal(vm.newTemplateName, null)
+  assert.equal(vm.submitted, false)
+})
+
+test('plugin templates omit attachments while final submission sends them with the draft version', async () => {
+  const vm = await createAccountForm(async () => [])
+  await vm.configure()
+  const calls = []
+  vm.$message = { success() {} }
+  vm.$axios.post = async (_, payload) => calls.push(payload)
+  vm.savedForm = { id: 'draft', kind: 'draft', date_updated: '2026-12-18T10:00:00.123456Z' }
+  const values = { ...vm.initial, title: 'Daily', attachments: [new File(['proof'], 'proof.pdf')] }
+  await vm.saveTicketForm('template', values)
+  await vm.saveNewTemplate('Daily', () => values)
+  assert.equal('attachments' in calls[0], false)
+  await vm.performSubmit(vm.cleanFormValue(values))
+  assert.equal(calls[1].get('draft_id'), vm.savedForm.id)
+  assert.equal(calls[1].get('draft_updated_at'), vm.savedForm.date_updated)
+  assert.equal(calls[1].get('attachments').name, 'proof.pdf')
+})
+
+test('failed template creation leaves the inline editor available for retry', async () => {
+  const vm = await createAccountForm(async () => [])
+  await vm.configure()
+  vm.$axios.post = async () => {
+    throw { response: { status: 400 } }
+  }
+  vm.$message = { success() {} }
+  const values = { ...vm.initial, title: 'Initial' }
+  await vm.saveTicketForm('template', values)
+  await vm.saveNewTemplate('Edited', () => values)
+  assert.equal(vm.newTemplateName, 'Initial')
+  assert.equal(vm.savingKind, '')
+  vm.$axios.post = async () => ({})
+  await vm.saveNewTemplate('Edited', () => values)
+  assert.equal(vm.newTemplateName, null)
+  assert.equal(vm.submitted, false)
+})
+
+test('template naming ignores IME confirmation and handles Enter and Escape locally', async () => {
+  const { readFile } = await import('node:fs/promises')
+  const { parse } = await import('@vue/compiler-sfc')
+  const source = await readFile(
+    new URL('../src/views/tickets/components/TicketTemplateBar.vue', import.meta.url),
+    'utf8'
+  )
+  const script = parse(source).descriptor.script.content
+  const bar = compileFunction(script.replace('export default', 'return'))()
+  const emitted = []
+  const vm = {
+    ...bar.methods,
+    ...bar.data.call({ initialName: '  Daily checks  ' }),
+    get canSave() {
+      return bar.computed.canSave.call(this)
+    },
+    $emit: (...args) => emitted.push(args)
+  }
+  const composing = { isComposing: true }
+  vm.onEnter(composing)
+  vm.cancel(composing)
+  assert.deepEqual(emitted, [])
+  let prevented = false
+  const enter = {
+    preventDefault: () => {
+      prevented = true
+    }
+  }
+  vm.onEnter(enter)
+  assert.equal(prevented, true)
+  vm.saving = true
+  vm.onEnter(enter)
+  vm.cancel({})
+  vm.saving = false
+  vm.cancel({})
+  assert.deepEqual(emitted, [['save', 'Daily checks'], ['cancel']])
 })

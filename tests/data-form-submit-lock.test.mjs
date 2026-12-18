@@ -57,7 +57,7 @@ function countEvents(emitted, name) {
 }
 
 const buttonsTemplate = descriptor.template.content.match(
-  /<div v-if="hasButtons" class="form-buttons">[\s\S]*?<\/div>/
+  /<slot\b[^>]*name="form-actions"[\s\S]*?<\/div>/
 )[0]
 // oxlint-disable-next-line no-new-func
 const render = new Function(
@@ -65,7 +65,7 @@ const render = new Function(
   compile(buttonsTemplate, { mode: 'function', prefixIdentifiers: true }).code
 )(Vue)
 
-async function renderForm({ submitting = false, isSubmitting = false } = {}) {
+async function renderForm({ submitting = false, isSubmitting = false, actions } = {}) {
   const formComponent = {
     ...component,
     data() {
@@ -78,14 +78,18 @@ async function renderForm({ submitting = false, isSubmitting = false } = {}) {
   }
   const app = Vue.createSSRApp({
     render: () =>
-      Vue.h(formComponent, {
-        canSubmit: true,
-        hasReset: false,
-        hasSaveContinue: true,
-        isSubmitting,
-        submitBtnText: 'Submit',
-        fields: []
-      })
+      Vue.h(
+        formComponent,
+        {
+          canSubmit: true,
+          hasReset: false,
+          hasSaveContinue: true,
+          isSubmitting,
+          submitBtnText: 'Submit',
+          fields: []
+        },
+        actions && { 'form-actions': actions }
+      )
   })
   app.component('el-button', ElButton)
   app.config.globalProperties.$t = (key) => key
@@ -125,6 +129,17 @@ test('validate 失败后释放提交锁，修正后可以再次提交', async ()
 
   assert.equal(countEvents(emitted, 'submit'), 1)
   assert.equal(vm.submitting, false, '重试成功后必须释放提交锁')
+})
+
+test('自定义操作替换默认按钮并能读取当前表单值', async () => {
+  const buttons = await renderForm({
+    actions: ({ getValues }) => {
+      assert.equal(typeof getValues, 'function')
+      return Vue.h('button', { class: 'save-template' })
+    }
+  })
+  assert.equal(buttons.length, 1)
+  assert.match(buttons[0], /save-template/)
 })
 
 test('提交锁生效时，主提交与保存并继续按钮同时显示 loading 并禁用', async () => {

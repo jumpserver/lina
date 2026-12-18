@@ -108,11 +108,7 @@ export default {
     },
     goBack: {
       type: Function,
-      default: function (obj) {
-        if (window.history.length > 1) {
-          window.history.back()
-        }
-      }
+      default: null
     }
   },
   data() {
@@ -145,6 +141,7 @@ export default {
       return this.$route.name === 'MyHome' || /\/dashboard\/?$/.test(this.$route.path)
     },
     canGoBack() {
+      if (this.goBack) return true
       // History length also counts forward entries after returning to the first tab.
       return (
         window.navigation?.canGoBack ??
@@ -162,7 +159,8 @@ export default {
   },
   methods: {
     handleGoBack() {
-      this.goBack.bind(this)()
+      if (this.goBack) return this.goBack()
+      if (window.history.length > 1) window.history.back()
     },
     startLongPress() {
       this.longPressTimer = setTimeout(() => {

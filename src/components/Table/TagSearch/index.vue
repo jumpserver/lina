@@ -214,6 +214,10 @@ export default {
     fieldMenuClass: {
       type: String,
       default: ''
+    },
+    alignFieldMenuRight: {
+      type: Boolean,
+      default: false
     }
   },
   data() {
@@ -245,6 +249,32 @@ export default {
   },
   computed: {
     fieldMenuPopperOptions() {
+      // The cascader is anchored to the field selector at the start of the input.
+      if (this.alignFieldMenuRight) {
+        return {
+          modifiers: [
+            {
+              name: 'offset',
+              options: {
+                offset: ({ popper }) => {
+                  const input = this.$el.parentElement
+                  return [input.offsetWidth - input.clientLeft - popper.width, 12]
+                }
+              },
+              // The toolbar may wrap after Popper handles the window resize.
+              effect: ({ instance }) => {
+                if (typeof ResizeObserver === 'undefined') return
+                const observer = new ResizeObserver(() => instance.update())
+                observer.observe(this.$el)
+                const toolbar = this.$el.closest('.table-action__toolbar')
+                if (toolbar) observer.observe(toolbar)
+                return () => observer.disconnect()
+              }
+            },
+            { name: 'preventOverflow', options: { tether: false, padding: 8 } }
+          ]
+        }
+      }
       return {
         modifiers: [
           {
