@@ -5582,5 +5582,18 @@
     "SettingsHint": "Nom du paramètre, nom de variable ou description",
     "SwitchScopeHint": "Appuyez sur {key} pour changer le périmètre de recherche",
     "SearchableResources": "Ressources à rechercher"
+  },
+  "TicketConnection": {
+    "Section": "Cartes d’approbation des tickets",
+    "Status": "État de la connexion",
+    "Incomplete": "Configuration incomplète",
+    "Connected": "Connecté",
+    "Connecting": "Connexion…",
+    "Reconnecting": "Reconnexion…",
+    "AuthError": "Échec de l’authentification",
+    "WeComHelp": "Utilisez un bot intelligent en connexion persistante. Seul un clic sur un bouton actualise la carte.",
+    "FeishuHelp": "Activez les rappels par connexion persistante, abonnez-vous à card.action.trigger et autorisez la lecture des ID utilisateur.",
+    "SlackHelp": "Activez Socket Mode et Interactivity et accordez connections:write au jeton d’application.",
+    "DingTalkHelp": "Activez Stream. Dans le modèle publié, liez decision à approve ou reject et affichez les boutons uniquement pour pending."
   }
 }
