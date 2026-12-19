@@ -19,6 +19,9 @@
 
 <script>
 export default {
+  // DataForm 会给自定义字段绑定 input/change 监听；若落到根元素上，
+  // 内部输入框冒泡的原生事件会被当作字段值写入表单。
+  inheritAttrs: false,
   props: {
     accept: {
       type: String,
@@ -37,6 +40,7 @@ export default {
       default: ''
     }
   },
+  emits: ['input'],
   data() {
     return {
       fileName: ''

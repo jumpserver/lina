@@ -39,6 +39,7 @@
     <ImExportDialog
       v-bind="$attrs"
       v-if="dialogExportVisible"
+      ref="imExportDialog"
       :export-options="iExportOptions"
       :import-options="iImportOptions"
       :selected-rows="selectedRows"
@@ -219,10 +220,9 @@ export default {
   },
   methods: {
     defaultHandleExportClickFn({ selectedRows }) {
-      const url = this.iExportOptions.url
       this.dialogExportVisible = true
       this.$nextTick(() => {
-        this.$eventBus.$emit('showExportDialog', { selectedRows, url, name: this.name })
+        this.$refs.imExportDialog?.openExport(selectedRows)
       })
     },
     onColumnSettingsFocus({ currentTarget, relatedTarget }) {
@@ -249,7 +249,7 @@ export default {
     defaultHandleImportClickFn() {
       this.dialogExportVisible = true
       this.$nextTick(() => {
-        this.$eventBus.$emit('showImportDialog')
+        this.$refs.imExportDialog?.openImport()
       })
     },
     defaultHandleRefreshClickFn() {

@@ -32,6 +32,9 @@
 import { randomString } from '@/utils/common/index'
 
 export default {
+  // DataForm 会给自定义字段绑定 input/change 监听；若落到根元素上，
+  // 内部输入框冒泡的原生事件会被当作字段值写入表单。
+  inheritAttrs: false,
   props: {
     value: {
       type: String,
@@ -60,10 +63,17 @@ export default {
       default: false
     }
   },
+  emits: ['input'],
   data() {
     return {
       isShow: this.showInput,
       curValue: this.value
+    }
+  },
+  watch: {
+    // 输入时同步到表单（v-model.trim 已去除首尾空格），无需等到失焦
+    curValue(val) {
+      this.$emit('input', val)
     }
   },
   created() {
@@ -72,12 +82,11 @@ export default {
     }
   },
   methods: {
-    onChange(e) {
+    onChange() {
       this.$emit('input', this.curValue)
     },
     randomPassword() {
       this.curValue = randomString(24, true)
-      this.$emit('input', this.curValue)
     }
   }
 }
