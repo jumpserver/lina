@@ -322,7 +322,10 @@ $origin-color: #ffffff;
       width: 20px;
       height: 20px;
       font-size: 20px;
-      opacity: 0.72;
+
+      html:not(.dark) & {
+        opacity: 0.72;
+      }
     }
 
     &:hover {

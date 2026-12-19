@@ -81,13 +81,16 @@
               <el-button
                 :aria-label="$t('SavedSearchConditions')"
                 :class="{ 'is-active': searchHistoryVisible }"
-                :title="tableTooltip ? undefined : $t('SavedSearchConditions')"
+                :title="
+                  tableTooltip || $hideButtonTooltips ? undefined : $t('SavedSearchConditions')
+                "
                 class="search-history-button search-filter table-tool-button"
                 size="small"
               >
                 <component
                   :is="tableTooltip"
                   v-if="tableTooltip"
+                  :disabled="$hideButtonTooltips"
                   :content="$t('SavedSearchConditions')"
                   :show-after="300"
                 >
@@ -103,6 +106,7 @@
               <el-tooltip
                 v-for="preset in savedSearchPresets"
                 :key="preset.id"
+                :disabled="$hideButtonTooltips"
                 :content="getSearchPresetDisplayTitle(preset)"
                 :show-after="300"
                 placement="top-start"
@@ -136,6 +140,7 @@
           />
           <el-tooltip
             v-if="hasQuickFilter && !hasSearchRow"
+            :disabled="$hideButtonTooltips"
             :content="$t('Filter')"
             :show-after="300"
             placement="top"
@@ -143,7 +148,8 @@
             <el-button
               :aria-pressed="quickFilterExpand"
               :class="{ 'is-active': quickFilterExpand }"
-              :title="$t('Filter')"
+              :aria-label="$t('Filter')"
+              :title="$hideButtonTooltips ? undefined : $t('Filter')"
               class="quick-filter-toggle search-filter table-tool-button"
               @click="$emit('update:quick-filter-expand', !quickFilterExpand)"
             >

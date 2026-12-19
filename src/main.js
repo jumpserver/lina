@@ -1,5 +1,5 @@
 import './utils/browser-polyfills'
-import { createApp } from 'vue'
+import { createApp, ref } from 'vue'
 import ElementPlus, { ElTooltip } from 'element-plus'
 import 'element-plus/dist/index.css'
 import 'element-plus/theme-chalk/dark/css-vars.css'
@@ -45,6 +45,20 @@ console.log(
   'background:#1f2d3d;color:#67c23a;padding:4px 8px;border-radius:0 4px 4px 0;font-weight:bold',
   'background:transparent'
 )
+
+function installButtonTooltips(app) {
+  // Touch browsers synthesize mouseenter before click. Track the actual
+  // pointer so a tablet with a mouse can switch input methods at runtime.
+  const canHover = ref(window.matchMedia('(hover: hover)').matches)
+  const trackPointer = (event) => {
+    canHover.value = event.pointerType === 'mouse'
+  }
+  document.addEventListener('pointerover', trackPointer, true)
+  app.onUnmount(() => document.removeEventListener('pointerover', trackPointer, true))
+  Object.defineProperty(app.config.globalProperties, '$hideButtonTooltips', {
+    get: () => store.getters.isMobile || !canHover.value
+  })
+}
 
 async function initApp() {
   // 统一 Tooltip 默认显示延迟，复制配置以免影响共享该 prop 的其他组件。
@@ -93,6 +107,7 @@ async function initApp() {
   })
 
   installDirectives(app)
+  installButtonTooltips(app)
   installSvgIcon(app)
   installElementPlusIcons(app)
 

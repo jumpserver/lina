@@ -13,7 +13,7 @@
       <el-tooltip
         ref="toggleTip"
         :content="treeVisible ? $t('TreeSidebarCollapse') : $t('TreeSidebarExpand')"
-        :disabled="!canHover"
+        :disabled="$hideButtonTooltips"
         :enterable="false"
         :hide-after="0"
         :trigger-keys="[]"
@@ -211,7 +211,6 @@ export default {
       // once with the base URL and once again with empty asset/node parameters.
       iTableConfig: buildInitialTableConfig(this.tableConfig, this.$route.query),
       iShowTree: this.showTree,
-      canHover: window.matchMedia('(hover: hover)').matches,
       narrowView,
       autoCollapsed: narrowView,
       expandShortcutFocus: false,

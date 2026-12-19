@@ -15,7 +15,7 @@
           <span class="col">ID:</span>
           <span class="value">{{ keyInfo.id }}</span>
           <div class="row-actions">
-            <el-tooltip :content="$t('Copy')" placement="top">
+            <el-tooltip :disabled="$hideButtonTooltips" :content="$t('Copy')" placement="top">
               <el-button
                 :aria-label="$t('Copy')"
                 class="icon-button"
@@ -31,7 +31,12 @@
           <span class="col">Secret:</span>
           <span class="value">{{ !maskSecret || revealed ? keyInfo.secret : maskedSecret }}</span>
           <div class="row-actions">
-            <el-tooltip v-if="maskSecret" :content="$t(revealed ? 'Hide' : 'Show')" placement="top">
+            <el-tooltip
+              v-if="maskSecret"
+              :disabled="$hideButtonTooltips"
+              :content="$t(revealed ? 'Hide' : 'Show')"
+              placement="top"
+            >
               <el-button
                 :aria-label="$t(revealed ? 'Hide' : 'Show')"
                 class="icon-button"
@@ -44,7 +49,7 @@
                 </el-icon>
               </el-button>
             </el-tooltip>
-            <el-tooltip :content="$t('Copy')" placement="top">
+            <el-tooltip :disabled="$hideButtonTooltips" :content="$t('Copy')" placement="top">
               <el-button
                 :aria-label="$t('Copy')"
                 class="icon-button"

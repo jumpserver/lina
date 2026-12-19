@@ -13,6 +13,7 @@
   >
     <el-tooltip
       v-if="showToggle"
+      :disabled="$hideButtonTooltips"
       :content="toggleLabel"
       :show-after="350"
       :trigger-keys="[]"
@@ -31,6 +32,7 @@
     </el-tooltip>
     <el-tooltip
       v-if="showRefresh"
+      :disabled="$hideButtonTooltips"
       :content="$t('TreeActionRefreshNode')"
       :show-after="350"
       :trigger-keys="[]"

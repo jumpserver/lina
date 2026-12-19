@@ -161,84 +161,64 @@
   }
 }
 
-// A wide table scrolls inside its body. Keep both pagination arrows reachable
-// even when the tree or a phone leaves little space for the list.
-.page :is(.tree-table-content, .base-list)[data-list-layout='container'] {
-  .list-table[data-list-layout='container'] .el-data-table__pagination-viewport {
-    container: list-pagination / inline-size;
-  }
+// Only page lists opt in. Measure the space left after the sidebar and tree.
+.page .list-table[data-list-layout='container'] .el-data-table__pagination-viewport,
+.page .list-pagination-viewport {
+  container: list-pagination / inline-size;
 
   @container list-pagination (max-width: 767px) {
-    .el-pagination.is-background {
-      --size-select-width: 92px;
-
-      // Fill the bottom row from Next backwards. Only move the size selector
-      // up beside the total when it won't fit beside the actual page numbers.
-      flex-flow: row-reverse wrap-reverse;
-      gap: 8px 2px;
+    > .el-pagination.is-background {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto auto;
+      gap: 6px 2px;
       padding: 0 8px 10px;
 
       .el-pagination__total {
-        flex: 1 0 auto;
-        min-width: 0;
-        justify-content: flex-start;
-
-        @media (max-width: 767px) {
-          flex-basis: calc(100% - var(--size-select-width) - 2px);
-        }
+        grid-column: 1 / -1;
+        justify-self: start;
+        line-height: 18px;
       }
 
       .el-pagination__sizes {
-        order: -1;
+        justify-self: start;
         margin: 0;
 
         .el-select {
-          width: var(--size-select-width);
+          width: 92px;
         }
-      }
-
-      .btn-prev {
-        order: -2;
-      }
-
-      .btn-next {
-        order: -4;
       }
 
       .btn-prev,
-      .btn-next {
+      .btn-next,
+      .el-pager li {
+        min-width: 24px;
         margin: 0;
+        padding-inline: 2px;
+        font-size: 12px;
       }
 
       .el-pager {
-        order: -3;
-        flex: 1 0 max-content;
-        // Reserve both 24px arrows and their gaps on the same line.
-        max-width: calc(100% - 52px);
-        justify-content: space-evenly;
-        flex-wrap: wrap;
-        row-gap: 4px;
-
-        li {
-          flex: 1 0 auto;
-          max-width: 50px;
-          padding-inline: 0;
-        }
+        gap: 2px;
+        font-variant-numeric: tabular-nums;
       }
-    }
-  }
 
-  @container list-pagination (max-width: 301px) {
-    .el-pagination.is-background .el-pager li {
-      min-width: 20px;
-      font-size: 11px;
-    }
-  }
-
-  // Below a 280px phone width keep the endpoints, current page and jump controls.
-  @container list-pagination (max-width: 261px) {
-    .el-pager:has(.more) .number:not(:first-child, :last-child, .is-active) {
-      display: none;
+      // Only remove numbers at the edges of the visible range.
+      &.trim-page-end .el-pager .number:has(+ .btn-quicknext),
+      &.trim-page-start .el-pager .btn-quickprev + .number,
+      &.compact-page-range
+        .el-pager
+        .number:not(
+          :first-child,
+          :last-child,
+          .is-active,
+          .is-active:first-child + *,
+          :has(+ .is-active:last-child)
+        ),
+      &.nearby-pages .el-pager li:not(.is-active, .is-active + .number, .number:has(+ .is-active)),
+      &.hide-previous .el-pager .number:has(+ .is-active),
+      &.hide-next .el-pager .is-active + .number {
+        display: none;
+      }
     }
   }
 }

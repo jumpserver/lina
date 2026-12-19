@@ -12,6 +12,7 @@
       >
         <component
           :is="tableTooltip || 'el-tooltip'"
+          :disabled="$hideButtonTooltips"
           :content="$t('ListPreference')"
           :show-after="500"
           :hide-after="0"
