@@ -38,6 +38,7 @@
           ref="dataTable"
           :config="iTableConfig"
           :fill-height="resolvedFillHeight"
+          :max-visible-rows="viewportFillHeight ? 50 : undefined"
           :filter-table="filter"
           :get-table-metadata="getTableMetadata"
           @loaded="handleTableLoaded"
@@ -95,7 +96,7 @@ export default {
     provide(LIST_TABLE_KEY, listTableContext)
     const { listRoot, fillHeight: viewportFillHeight } = useListTableViewport()
     const resolvedFillHeight = computed(() => props.fillHeight || viewportFillHeight.value)
-    return { listTableContext, listRoot, resolvedFillHeight }
+    return { listTableContext, listRoot, resolvedFillHeight, viewportFillHeight }
   },
   props: {
     // Embedded lists can opt into the same fixed-header/body-scroll layout as pages.
@@ -570,8 +571,6 @@ export default {
 
 <style lang="scss" scoped>
 .list-table {
-  --list-compact-radius: 3px;
-
   display: flex;
   flex-direction: column;
   gap: 8px;

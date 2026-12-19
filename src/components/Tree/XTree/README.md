@@ -47,6 +47,8 @@ delegate loading and row rendering to `XTree`.
 
 Use `TreeContextMenuItem` in the `rMenu` slot for additional node actions.
 Set `contextMenuArrow` to point the menu at the row that opened it.
+Set `showTouchMenu` to show a menu button on the selected row on touch
+devices and phones. It uses the same actions and permissions as right-click.
 `disableUpdate` and `disableDelete` take a node predicate. When availability
 depends on counts, `prepareMenu({ node, amount, scope, leaf }, signal)` runs
 on opening and when the displayed count changes. The signal aborts pending

@@ -1,16 +1,20 @@
 :root {
   --list-corner-radius: 4px;
+  --list-compact-radius: 3px;
+  --table-pagination-control-height: 26px;
+  --table-pagination-select-height: 28px;
+  --table-pagination-font-size: 12px;
   --table-tool-icon-size: 14px;
 }
 
 // Only active page lists opt in. Forms, detail cards and embedded/dialog lists
 // keep their existing scrolling. A page list is content-sized up to the space
-// above the sidebar footer; overflow then stays inside the table body.
+// inside the viewport. Only the table body scrolls when its rows overflow.
 .page .page-content.wrapper-content[data-list-layout='viewport'],
 .page.tab-page .tab-page-content[data-list-layout='viewport'] {
   overflow: hidden;
   scrollbar-gutter: auto;
-  padding-bottom: var(--list-viewport-bottom-offset, 44px);
+  padding-bottom: max(var(--page-section-gap, 8px), env(safe-area-inset-bottom, 0px));
   background-color: var(--page-content-background-color, #f3f3f4);
 }
 
@@ -161,27 +165,119 @@
   }
 }
 
+// Data tables, card lists and standalone monitor tables share the same controls.
+.el-data-table__pagination-viewport > .el-pagination,
+.list-pagination-viewport > .el-pagination {
+  display: flex;
+  align-items: center;
+  width: 100%;
+
+  .el-pagination__total {
+    margin-right: auto;
+    font-size: var(--table-pagination-font-size);
+    line-height: var(--table-pagination-control-height);
+    white-space: nowrap;
+  }
+
+  .el-pagination__sizes {
+    --settings-select-value-weight: 400;
+
+    .el-select {
+      width: 100px;
+      font-size: var(--table-pagination-font-size);
+    }
+
+    .el-select__wrapper {
+      min-height: var(--table-pagination-select-height) !important;
+      height: var(--table-pagination-select-height) !important;
+      padding-top: 0;
+      padding-bottom: 0;
+      box-sizing: border-box;
+    }
+
+    .el-select__selected-item,
+    .el-select__placeholder {
+      font-size: var(--table-pagination-font-size);
+      line-height: var(--table-pagination-select-height);
+    }
+
+    .el-select__placeholder > span {
+      font-size: var(--table-pagination-font-size);
+    }
+  }
+
+  &.is-background .el-pager li,
+  &.is-background .btn-prev,
+  &.is-background .btn-next {
+    margin: 0 5px;
+    padding: 0 2px;
+    min-width: 24px;
+    height: var(--table-pagination-control-height);
+    line-height: calc(var(--table-pagination-control-height) - 2px);
+    box-sizing: border-box;
+    border: 1px solid var(--el-border-color);
+    font-size: var(--table-pagination-font-size);
+    font-weight: 400;
+    // 非当前页统一白底(覆盖 is-background 默认的浅灰填充)
+    background-color: var(--panel-background-color, #fff);
+  }
+
+  &.is-background .el-pager li {
+    margin: 0 1px;
+  }
+
+  &.is-background .el-pager li.is-active {
+    // 仅当前页保留主色填充
+    background-color: var(--el-color-primary);
+    border-color: var(--el-color-primary);
+    color: #fff;
+  }
+
+  &.is-background .btn-prev:disabled,
+  &.is-background .btn-next:disabled {
+    background-color: var(--panel-background-color, #fff);
+  }
+}
+
 // Only page lists opt in. Measure the space left after the sidebar and tree.
 .page .list-table[data-list-layout='container'] .el-data-table__pagination-viewport,
 .page .list-pagination-viewport {
   container: list-pagination / inline-size;
 
+  // Element Plus only accepts odd pager counts. Trim next to a jump button
+  // to show the first five pages and the final page (or the reverse).
+  > .el-pagination.is-background {
+    &.trim-page-end .el-pager .number:has(+ .btn-quicknext),
+    &.trim-page-start .el-pager .btn-quickprev + .number {
+      display: none;
+    }
+  }
+
   @container list-pagination (max-width: 767px) {
     > .el-pagination.is-background {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) auto auto auto;
-      gap: 6px 2px;
+      grid-template-columns: minmax(0, 1fr) auto auto auto auto;
+      gap: 4px 2px;
       padding: 0 8px 10px;
 
+      &.is-stacked {
+        grid-template-columns: minmax(0, 1fr) auto auto auto;
+        padding-bottom: 8px;
+
+        .el-pagination__total {
+          grid-column: 1 / -1;
+          line-height: 18px;
+        }
+      }
+
       .el-pagination__total {
-        grid-column: 1 / -1;
         justify-self: start;
-        line-height: 18px;
+        width: max-content;
       }
 
       .el-pagination__sizes {
         justify-self: start;
-        margin: 0;
+        margin: 0 4px 0 0;
 
         .el-select {
           width: 92px;
@@ -203,8 +299,6 @@
       }
 
       // Only remove numbers at the edges of the visible range.
-      &.trim-page-end .el-pager .number:has(+ .btn-quicknext),
-      &.trim-page-start .el-pager .btn-quickprev + .number,
       &.compact-page-range
         .el-pager
         .number:not(
@@ -214,6 +308,8 @@
           .is-active:first-child + *,
           :has(+ .is-active:last-child)
         ),
+      &.first-three .el-pager li:nth-child(n + 4),
+      &.last-three .el-pager li:nth-last-child(n + 4),
       &.nearby-pages .el-pager li:not(.is-active, .is-active + .number, .number:has(+ .is-active)),
       &.hide-previous .el-pager .number:has(+ .is-active),
       &.hide-next .el-pager .is-active + .number {
@@ -242,6 +338,16 @@
 // 手机窄屏下将树放到表格上方，各自保留独立的可用区域。
 // 表格仍只在自身内部横向滚动，不会把整页撑宽。
 @media screen and (max-width: 767px) {
+  // Leave room for the header, three rows and a two-line pager even when
+  // expanded filters and the toolbar take up most of a short phone screen.
+  .page .list-table[data-list-layout='container'] {
+    overflow-y: auto;
+
+    > .table-content {
+      flex: 1 0 236px;
+    }
+  }
+
   .page [data-list-layout='container']:not(.el-row):not(.el-col).tree-table-content {
     flex-direction: column;
 
@@ -252,10 +358,6 @@
     > .right {
       flex: 1 0 auto;
       width: 100%;
-
-      .list-table[data-list-layout='container'] > .table-content {
-        flex-basis: 220px;
-      }
     }
 
     // The separator only mounts when the tree is open. Reserve rows separately

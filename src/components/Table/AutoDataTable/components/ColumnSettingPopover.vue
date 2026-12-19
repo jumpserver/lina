@@ -628,7 +628,6 @@ $row-gap: 4px;
 .column-settings,
 .column-option--dragging {
   :deep(.el-checkbox__inner) {
-    border-radius: 3px !important;
     transition: none;
 
     &::after {
