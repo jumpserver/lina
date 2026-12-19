@@ -565,7 +565,7 @@ export default {
           width: 14px;
           height: 14px;
           border: 1px solid var(--el-border-color);
-          border-radius: 3px;
+          border-radius: var(--list-compact-radius);
           background: var(--el-bg-color);
         }
 

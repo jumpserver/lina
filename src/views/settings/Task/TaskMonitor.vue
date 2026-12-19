@@ -212,7 +212,8 @@
             <el-pagination
               v-model:current-page="taskPage"
               v-model:page-size="taskPageSize"
-              v-bind="taskPager"
+              v-bind="taskPagerAttrs(taskPage, taskPageSize, tasks.length)"
+              :layout="pagerLayout"
               class="monitor-pagination"
               :page-sizes="pageSizes"
               :total="tasks.length"
@@ -309,12 +310,6 @@ const tasks = computed(() =>
 const visibleTasks = computed(() =>
   tasks.value.slice((taskPage.value - 1) * taskPageSize.value, taskPage.value * taskPageSize.value)
 )
-const taskPager = computed(() => {
-  const attrs = taskPagerAttrs(taskPage.value, taskPageSize.value, tasks.value.length)
-  // Keep the original desktop layout unless a mobile selection needs to be changed back.
-  const showSizes = attrs.pagerCount || taskPageSize.value !== pageSizes[0]
-  return { ...attrs, layout: showSizes ? pagerLayout : 'total, prev, pager, next' }
-})
 const taskEmptyText = computed(() =>
   typeof selectedWorker.value?.[`${taskState.value}_count`] === 'number'
     ? t('TaskMonitorNoTaskData')

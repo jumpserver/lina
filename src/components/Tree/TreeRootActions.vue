@@ -1,7 +1,8 @@
 <template>
   <span
-    v-if="showToggle || showRefresh"
+    v-if="showToggle || showRefresh || showMenu"
     class="x-tree__root-actions"
+    :class="{ 'is-menu-only': !showToggle && !showRefresh }"
     title=""
     @click.stop
     @pointerdown.stop
@@ -48,6 +49,18 @@
         <svg-icon icon-class="list-refresh" />
       </button>
     </el-tooltip>
+    <button
+      v-if="showMenu"
+      class="x-tree__node-menu-trigger"
+      type="button"
+      :aria-label="$t('MoreActions')"
+      aria-haspopup="menu"
+      :aria-expanded="menuVisible"
+      @click="$emit('menu-click', $event)"
+      @contextmenu.stop.prevent
+    >
+      <svg-icon icon-class="action-more" />
+    </button>
   </span>
 </template>
 
@@ -57,9 +70,11 @@ export default {
     hasBranches: Boolean,
     expanded: Boolean,
     showRefresh: Boolean,
+    showMenu: Boolean,
+    menuVisible: Boolean,
     loading: Boolean
   },
-  emits: ['command'],
+  emits: ['command', 'menu-click'],
   computed: {
     showToggle() {
       return this.hasBranches && (this.expanded || !this.$store.getters.currentOrgIsRoot)
@@ -155,6 +170,38 @@ export default {
     width: 10px;
     height: 10px;
     margin: 0;
+  }
+
+  &.is-menu-only,
+  .x-tree__node-menu-trigger {
+    display: none;
+  }
+
+  @media (any-pointer: coarse), (hover: none), (max-width: 767px) {
+    &:has(.x-tree__node-menu-trigger) {
+      display: flex;
+      opacity: 1;
+      pointer-events: auto;
+      background: var(--tree-active-bg);
+    }
+
+    .x-tree__node-menu-trigger {
+      position: relative;
+      display: inline-flex;
+      color: var(--tree-active-color);
+
+      // Match the refresh icon visually while accepting taps across the row height.
+      &::after {
+        content: '';
+        position: absolute;
+        width: var(--action-size);
+        height: var(--x-tree-row-height);
+      }
+
+      .svg-icon {
+        transform: rotate(90deg);
+      }
+    }
   }
 
   .x-tree__header-actions & {

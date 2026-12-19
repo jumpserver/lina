@@ -1988,7 +1988,7 @@ a {
     width: 14px;
     height: 14px;
     border: 1px solid var(--el-border-color);
-    border-radius: 3px;
+    border-radius: var(--list-compact-radius);
     background-color: var(--el-bg-color);
     flex: 0 0 14px;
 

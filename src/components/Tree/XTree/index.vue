@@ -182,12 +182,18 @@
                 </span>
               </span>
               <TreeRootActions
-                v-if="data.id === actionRoot?.id && editingKey !== String(data.id)"
-                :has-branches="expandableRoots.length > 0"
+                v-if="
+                  (data.id === actionRoot?.id || data.id === touchMenuNodeId) &&
+                  editingKey !== String(data.id)
+                "
+                :has-branches="data.id === actionRoot?.id && expandableRoots.length > 0"
                 :expanded="hasExpandedRoot"
-                :show-refresh="treeSetting.showRefresh"
+                :show-refresh="data.id === actionRoot?.id && treeSetting.showRefresh"
+                :show-menu="data.id === touchMenuNodeId"
+                :menu-visible="menuVisible"
                 :loading="loading"
                 @command="handleTreeToolCommand"
+                @menu-click="toggleNodeMenu($event, data)"
               />
               <slot
                 :data="data"
@@ -232,7 +238,7 @@
         :aria-label="$t('TreeActions')"
         tabindex="-1"
         @contextmenu.prevent
-        @mousedown.stop
+        @pointerdown.stop
         @click="handleContextMenuClick"
         @keydown.tab="hideRMenu"
       >
@@ -281,26 +287,27 @@ const TREE_SCROLLBAR_GAP = 3
 // Space for the leading blank and one ellipsis in the 12px monospace label.
 const MIN_ADDRESS_PREVIEW_WIDTH = 15
 
-function getContextMenuPosition(event, menu, showArrow) {
+function getContextMenuPosition(anchor, menu, showArrow) {
   const padding = 8
   const width = menu.offsetWidth
   const height = menu.offsetHeight
   const right = window.innerWidth - padding
   const bottom = window.innerHeight - padding
   const clamp = (value, limit) => Math.max(padding, Math.min(value, limit))
-  const { clientX, clientY } = event
+  const { clientX, clientY, triggerHeight } = anchor
   if (!showArrow) {
     return { x: clamp(clientX + 4, right - width), y: clamp(clientY + 4, bottom - height) }
   }
 
-  const row = event.target?.closest?.('.el-tree-node__content')
+  const row = anchor.target?.closest?.('.el-tree-node__content')
   const rect = row?.getBoundingClientRect()
   const onRow = rect && clientY >= rect.top && clientY <= rect.bottom
   const center = onRow ? rect.top + rect.height / 2 : clientY
   // Leave 25px to the tip of the 10px square rotated 45 degrees.
   const horizontalGap = 25 + 10 / Math.SQRT2
   const fitsRight = clientX + horizontalGap + width <= right
-  if (fitsRight || clientX - horizontalGap - width >= padding) {
+  // On phones keep the selected label visible to the left of the button.
+  if (fitsRight || (!triggerHeight && clientX - horizontalGap - width >= padding)) {
     // Align the first item with the row, moving only the arrow near the bottom.
     const y = clamp(center - 19, bottom - height)
     return {
@@ -312,7 +319,7 @@ function getContextMenuPosition(event, menu, showArrow) {
   }
 
   // A narrow panel may leave room only above or below the pointer.
-  const gap = 12
+  const gap = triggerHeight ? triggerHeight / 2 + 10 : 12
   const below = center < window.innerHeight / 2
   const maxHeight = (below ? bottom - center : center - padding) - gap
   const x = clamp(clientX - width / 2, right - width)
@@ -567,6 +574,10 @@ export default {
     },
     actionRoot() {
       return this.treeData[0]
+    },
+    touchMenuNodeId() {
+      const node = this.currentNode
+      return this.treeSetting.showTouchMenu && node && this.shouldShowMenu(node) ? node.id : null
     },
     expandableRoots() {
       if (!this.treeSetting.showCollapse) return []
@@ -849,7 +860,8 @@ export default {
       }
       this.runtimeEffectsActive = true
       const generation = ++this.runtimeEffectsGeneration
-      document.addEventListener('mousedown', this.hideRMenu)
+      document.addEventListener('pointerdown', this.hideRMenu)
+      window.addEventListener('resize', this.hideRMenu)
       document.addEventListener('keydown', this.handleDocumentKeydown, true)
       document.addEventListener('scroll', this.handleContextMenuScroll, true)
       document.addEventListener('scroll', this.handleDocumentAmountScroll, true)
@@ -865,7 +877,8 @@ export default {
       this.runtimeEffectsActive = false
       this.runtimeEffectsGeneration += 1
       this.hideRMenu()
-      document.removeEventListener('mousedown', this.hideRMenu)
+      document.removeEventListener('pointerdown', this.hideRMenu)
+      window.removeEventListener('resize', this.hideRMenu)
       document.removeEventListener('keydown', this.handleDocumentKeydown, true)
       document.removeEventListener('scroll', this.handleContextMenuScroll, true)
       document.removeEventListener('scroll', this.handleDocumentAmountScroll, true)
@@ -3019,6 +3032,21 @@ export default {
     },
     handleNodeContextMenu(event, data) {
       event.preventDefault()
+      this.openNodeMenu(data, event)
+    },
+    toggleNodeMenu(event, data) {
+      if (this.menuVisible) {
+        this.hideRMenu()
+        return
+      }
+      const rect = event.currentTarget.getBoundingClientRect()
+      this.openNodeMenu(data, {
+        triggerHeight: rect.height,
+        clientX: rect.left + rect.width / 2,
+        clientY: rect.top + rect.height / 2
+      })
+    },
+    openNodeMenu(data, anchor) {
       if (!this.shouldShowMenu(data)) {
         this.hideRMenu()
         return
@@ -3026,12 +3054,12 @@ export default {
       this.currentNode = data
       this.$refs.tree?.setCurrentKey(data.id)
       this.menuVisible = true
-      this.menuPosition = { x: event.clientX, y: event.clientY }
+      this.menuPosition = { x: anchor.clientX, y: anchor.clientY }
       this.$nextTick(() => {
         const menu = this.$refs.contextMenu
         if (!menu || !this.menuVisible) return
         menu.scrollTop = 0
-        this.menuPosition = getContextMenuPosition(event, menu, this.treeSetting.contextMenuArrow)
+        this.menuPosition = getContextMenuPosition(anchor, menu, this.treeSetting.contextMenuArrow)
         menu.focus({ preventScroll: true })
       })
     },
@@ -4163,6 +4191,17 @@ export default {
   cursor: pointer;
 }
 
+@media (any-pointer: coarse), (hover: none), (max-width: 767px) {
+  // Leave room for the count and all three actions on narrow root rows.
+  .x-tree__node:has(.x-tree__node-menu-trigger) .x-tree__node-label {
+    width: 3em;
+  }
+
+  .x-tree-context-menu.x-tree-tools-popper :deep(.x-tree-context-menu__item) {
+    min-height: clamp(28px, 5vh, 36px);
+  }
+}
+
 .x-tree__node-icon {
   display: inline-flex;
   flex: none;
@@ -4198,6 +4237,12 @@ export default {
 @container (max-width: 245px) {
   .x-tree__node-label {
     width: 6em;
+  }
+
+  // WebKit otherwise reserves the full label width for a short, non-wrapping
+  // folder name, pushing its count and actions past the edge of the tree.
+  .x-tree__node:not(.is-asset) .x-tree__node-label {
+    max-width: min-content;
   }
 }
 

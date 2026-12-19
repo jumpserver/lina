@@ -89,7 +89,6 @@ export default {
   --page-content-bottom-padding: 22px;
   --page-section-gap: 8px;
   --sidebar-footer-height: 44px;
-  --list-viewport-bottom-offset: var(--sidebar-footer-height);
 
   &.mobile.openSidebar {
     position: fixed;
@@ -125,7 +124,6 @@ export default {
     --page-inline-padding: 12px;
     --page-content-top-padding: 10px;
     --page-content-bottom-padding: 14px;
-    --list-viewport-bottom-offset: var(--page-section-gap);
   }
 }
 

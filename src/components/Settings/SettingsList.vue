@@ -908,10 +908,6 @@ export default {
       height: 24px;
       margin: 0;
     }
-
-    :deep(.el-checkbox__inner) {
-      border-radius: var(--list-corner-radius, 4px) !important;
-    }
   }
 
   .settings-list__cell {

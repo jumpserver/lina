@@ -4,6 +4,7 @@ export function useTableContentHeight(isEnabled) {
   const tableSurface = ref(null)
   const contentHeights = ref({ header: 0, body: 0, pagination: 0 })
   const paginationWidth = ref(0)
+  const paginationTotalWidth = ref(0)
   let observer
   let resizeFrame
   let observedElements = []
@@ -15,6 +16,7 @@ export function useTableContentHeight(isEnabled) {
     // Keep the last measurement while a cached tab is hidden.
     if (!header && !body && !pagination) return
     paginationWidth.value = observedElements[2]?.clientWidth || 0
+    paginationTotalWidth.value = observedElements[3]?.offsetWidth || 0
     const previous = contentHeights.value
     if (
       header !== previous.header ||
@@ -32,7 +34,8 @@ export function useTableContentHeight(isEnabled) {
     const elements = [
       surface?.querySelector('.el-table__header, .el-table__body-header'),
       surface?.querySelector('.el-table__body > tbody'),
-      surface?.querySelector('.el-data-table__pagination-viewport')
+      surface?.querySelector('.el-data-table__pagination-viewport'),
+      surface?.querySelector('.el-data-table__pagination-viewport .el-pagination__total')
     ]
     if (elements.some((element, index) => element !== observedElements[index])) {
       observer?.disconnect()
@@ -58,5 +61,5 @@ export function useTableContentHeight(isEnabled) {
     cancelAnimationFrame(resizeFrame)
   })
 
-  return { tableSurface, contentHeights, paginationWidth }
+  return { tableSurface, contentHeights, paginationWidth, paginationTotalWidth }
 }

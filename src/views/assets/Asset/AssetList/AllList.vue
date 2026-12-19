@@ -58,6 +58,7 @@ export default {
         url: '/api/v1/assets/assets/',
         readOnly: this.$store.getters.currentOrgIsRoot,
         showMenu: true,
+        showTouchMenu: true,
         contextMenuArrow: true,
         showAssetScope: true,
         showCountToggle: false,
