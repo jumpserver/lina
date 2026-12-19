@@ -6,7 +6,7 @@
       </div>
       <LineChart v-bind="chartConfig" />
     </div>
-    <SummaryCountCard :config="chartTitleConfig" :items="summaryItems" class="margin-top-10" />
+    <SummaryCountCard :config="chartTitleConfig" :items="summaryItems" class="job-summary" />
   </div>
 </template>
 
@@ -111,11 +111,22 @@ export default {
 <style lang="scss" scoped>
 .chart-container {
   padding: 0 !important;
+  border: 0 !important;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.box,
+.job-summary {
+  border: 1px solid var(--panel-border-color, var(--el-border-color));
+  border-radius: 4px;
 }
 
 .box {
+  flex: 1;
   background: var(--panel-background-color, #fff);
-  padding: 30px;
+  padding: 20px;
 
   .head {
     display: flex;

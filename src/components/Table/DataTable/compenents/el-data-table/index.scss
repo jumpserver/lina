@@ -227,6 +227,7 @@ html.dark .el-data-table__surface {
   > .el-data-table__surface > .el-data-table__pagination-viewport {
     flex: none;
     min-width: 0;
+    container-type: inline-size;
     overflow-x: auto;
     overflow-y: auto;
     scrollbar-gutter: stable;
@@ -339,5 +340,27 @@ html.dark .el-data-table__surface {
   &.is-background .btn-prev:disabled,
   &.is-background .btn-next:disabled {
     background-color: var(--panel-background-color, #fff);
+  }
+}
+
+// Keep the pager together when the table shares its width with a tree or drawer.
+@container (max-width: 480px) {
+  .el-data-table :deep(.el-pagination) {
+    padding: 0 10px 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+
+    &:has(.el-pager li:nth-child(4)) {
+      &::before {
+        content: '';
+        order: 1;
+        flex-basis: 100%;
+        height: 8px;
+      }
+
+      > :is(.btn-prev, .el-pager, .btn-next, .el-pagination__jump) {
+        order: 2;
+      }
+    }
   }
 }

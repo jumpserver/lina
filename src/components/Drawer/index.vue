@@ -5,9 +5,17 @@
     :model-value="visible"
     :append-to-body="true"
     :before-close="handleClose"
-    :class="['drawer', { 'drawer__no-footer': !hasFooter, 'drawer--custom-header': headerOwner }]"
+    :class="[
+      'drawer',
+      {
+        'drawer__no-footer': !hasFooter,
+        'drawer--custom-header': headerOwner,
+        'drawer--detail': isDetail,
+        'drawer--expanded': expanded
+      }
+    ]"
     :modal="modal"
-    :resizable="resizable"
+    :resizable="resizable && !expanded"
     :size="drawerSize"
     :title="title"
     custom-class="drawer"
@@ -21,6 +29,18 @@
         {{ title }}
       </span>
       <div v-show="headerOwner" :id="headerTargetId" class="drawer__header-target" />
+      <button
+        v-if="isDetail && resizable"
+        class="drawer__expand"
+        type="button"
+        :title="expandLabel"
+        :aria-label="expandLabel"
+        @click="expanded = !expanded"
+      >
+        <el-icon aria-hidden="true"
+          ><ScaleToOriginal v-if="expanded" /><FullScreen v-else
+        /></el-icon>
+      </button>
     </template>
     <div class="drawer__content">
       <slot name="default">
@@ -48,6 +68,15 @@ import {
   TAB_NAVIGATION_CONTEXT,
   TAB_NAVIGATION_SCOPE
 } from './context'
+
+// A deliberately small form width should never be inherited by a table of related objects.
+const detailSizing = {
+  storageKey: 'detailDrawerWidth',
+  minWidth: 480,
+  maxWidthRatio: 0.96,
+  defaultSize: 'min(90vw, 1280px)',
+  largeScreenDefaultSize: 'min(90vw, 1280px)'
+}
 
 export default {
   provide() {
@@ -79,9 +108,7 @@ export default {
     },
     size: {
       type: [String, Number],
-      default: () => {
-        return getStoredDrawerWidth()
-      }
+      default: null
     },
     resizable: {
       type: Boolean,
@@ -114,15 +141,28 @@ export default {
   },
   data() {
     return {
-      drawerSize: this.size,
+      expanded: false,
+      formSize: this.size ?? getStoredDrawerWidth(),
+      detailSize: this.size ?? getStoredDrawerWidth(detailSizing),
       headerTargetId: `drawer-header-${this.$.uid}`,
       headerOwner: null,
       drawerResize: useDrawerResize(),
+      detailResize: useDrawerResize(detailSizing),
       loading: false,
       formLabelWidth: '80px'
     }
   },
   computed: {
+    isDetail() {
+      return this.componentProps?.drawerContext?.action === 'detail'
+    },
+    drawerSize() {
+      if (this.expanded) return '100%'
+      return this.isDetail ? this.detailSize : this.formSize
+    },
+    expandLabel() {
+      return this.expanded ? this.$t('RestoreDrawerWidth') : this.$t('ExpandDrawer')
+    },
     resolvedComponent() {
       if (!this.component) return null
       return resolveAsyncComponentCompat(this.component)
@@ -130,7 +170,14 @@ export default {
   },
   watch: {
     size(val) {
-      this.drawerSize = val
+      this.formSize = val ?? getStoredDrawerWidth()
+      this.detailSize = val ?? getStoredDrawerWidth(detailSizing)
+    },
+    isDetail() {
+      this.expanded = false
+    },
+    visible(open) {
+      if (open) this.expanded = false
     }
   },
   methods: {
@@ -138,7 +185,8 @@ export default {
       this.$emit('update:visible', val)
     },
     handleResizeEnd(_event, size) {
-      this.drawerSize = this.drawerResize.persistDrawerWidth(size)
+      if (this.isDetail) this.detailSize = this.detailResize.persistDrawerWidth(size)
+      else this.formSize = this.drawerResize.persistDrawerWidth(size)
     },
     async handleClose(done) {
       const dynamicComponent = this.$refs.dynamicComponent
@@ -160,6 +208,45 @@ export default {
 .el-drawer.drawer.rtl {
   min-width: max(100px, 20vw);
   max-width: min(2000px, 80vw);
+
+  &.drawer--detail {
+    min-width: min(480px, 100vw);
+    max-width: min(2000px, 96vw);
+
+    &.drawer--expanded {
+      max-width: 100%;
+      border-radius: 0;
+    }
+
+    @media (max-width: 768px) {
+      min-width: 100%;
+      max-width: 100%;
+
+      .drawer__expand,
+      .el-drawer__dragger {
+        display: none;
+      }
+    }
+  }
+
+  @media (max-width: 600px) {
+    // A remembered desktop width must not squeeze a form into a phone-sized column.
+    min-width: 100%;
+    max-width: 100%;
+    --page-inline-padding: 12px;
+    --page-content-top-padding: 10px;
+    --page-content-bottom-padding: 12px;
+    --page-section-gap: 8px;
+
+    .el-drawer__header {
+      padding-inline: var(--page-inline-padding);
+    }
+
+    .form-fields.el-form {
+      margin-right: 0;
+      padding-right: 0;
+    }
+  }
 }
 
 /*
@@ -173,6 +260,30 @@ export default {
     min-width: 0;
     overflow-wrap: anywhere;
     line-height: 1.5;
+  }
+
+  .drawer__expand {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    margin-inline: 8px 2px;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--el-text-color-regular);
+    font-size: 16px;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--el-fill-color-light);
+      color: var(--el-color-primary);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--el-color-primary);
+    }
   }
 
   .el-drawer__close-btn {
@@ -293,7 +404,7 @@ export default {
   }
 
   :deep(.page.tab-page) {
-    --tab-page-inline-padding: 30px;
+    --tab-page-inline-padding: var(--page-inline-padding, 30px);
 
     height: 100%;
     min-height: 0;
@@ -323,7 +434,7 @@ export default {
     flex-direction: column;
     gap: 8px;
     min-height: 0;
-    padding: 10px 30px 22px;
+    padding: 10px var(--page-inline-padding, 30px) var(--page-content-bottom-padding, 22px);
     box-sizing: border-box;
     overflow: auto;
     overscroll-behavior: contain;

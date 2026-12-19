@@ -113,7 +113,7 @@
       >
         <el-button
           v-bind="cleanButtonAction(action)"
-          :aria-label="action.title"
+          :aria-label="action.ariaLabel || action.title || action.tip"
           :class="action.name"
           :size="size"
           class="action-item is-icon-only"
@@ -126,6 +126,7 @@
       <el-button
         v-bind="{ ...cleanButtonAction(action), icon: '' }"
         v-else
+        :aria-label="action.ariaLabel || action.title || action.tip"
         :class="[action.name, { grouped: action.grouped }]"
         :size="size"
         class="action-item"

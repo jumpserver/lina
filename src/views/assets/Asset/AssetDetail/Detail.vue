@@ -10,14 +10,12 @@
         v-if="$hasPerm('assets.change_asset')"
         v-bind="nodeRelationConfig"
         ref="NodeRelation"
-        style="margin-top: 15px"
         type="info"
       />
       <RelationCard
         v-if="$hasPerm('assets.change_asset')"
         v-bind="labelConfig"
         ref="LabelRelation"
-        style="margin-top: 15px"
         type="warning"
       />
     </template>

@@ -1,8 +1,10 @@
 <template>
-  <div>
-    <div v-loading="loading">
-      <GenericListPage :header-actions="headerActions" :table-config="tableConfig" />
-    </div>
+  <div class="operate-log">
+    <GenericListPage
+      v-loading="loading"
+      :header-actions="headerActions"
+      :table-config="tableConfig"
+    />
     <DiffDetail ref="DetailDialog" :title="$tc('OperateLog')" />
   </div>
 </template>
@@ -107,4 +109,8 @@ export default {
 }
 </script>
 
-<style></style>
+<style scoped>
+.operate-log {
+  height: 100%;
+}
+</style>

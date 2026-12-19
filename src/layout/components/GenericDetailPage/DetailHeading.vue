@@ -217,6 +217,18 @@ export default {
   }
 }
 
+@media (max-width: 600px) {
+  .detail-heading:not(.is-compact) .detail-heading__meta {
+    // Keep identifiers readable instead of shrinking each item to an ellipsis.
+    overflow-x: auto;
+    scrollbar-width: thin;
+
+    > span {
+      flex: none;
+    }
+  }
+}
+
 .detail-heading.is-compact {
   gap: 10px;
 

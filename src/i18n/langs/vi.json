@@ -5478,7 +5478,8 @@
     "ScopeHint": "Tìm trong các menu, thẻ và mục cài đặt",
     "KeywordsHint": "Phân tách các từ khóa bằng dấu cách để thu hẹp phạm vi tìm kiếm",
     "LocateHint": "Chọn một kết quả để chuyển đến mục cài đặt được tô sáng",
-    "SmsProviderRequired": "Chỉ có thể cấu hình khi chọn {provider} làm nhà cung cấp SMS"
+    "SmsProviderRequired": "Chỉ có thể cấu hình khi chọn {provider} làm nhà cung cấp SMS",
+    "PagesOnly": "Hiện chỉ có thể tìm kiếm cài đặt hệ thống theo tên trang."
   },
   "GlobalSearchScope": "Toàn cục",
   "RecentSearches": "Tìm kiếm gần đây",
@@ -5515,5 +5516,9 @@
     "Builtin": "Tích hợp sẵn",
     "GatewayCount": "{count} cổng kết nối",
     "Priority": "Ưu tiên {priority}"
-  }
+  },
+  "SiteMessageReconnecting": "Thông báo theo thời gian thực đã mất kết nối. Đang tự động kết nối lại…",
+  "ExpandDrawer": "Mở rộng toàn màn hình",
+  "RestoreDrawerWidth": "Khôi phục chiều rộng ngăn",
+  "TableTools": "Công cụ bảng"
 }

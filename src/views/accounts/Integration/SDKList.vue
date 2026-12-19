@@ -1,41 +1,46 @@
 <template>
   <IBox :title="$t('SDKCenter')" class="sdk-docs-shell">
     <template #header>
-      <div class="documentation-toolbar">
-        <h5>{{ $t('SDKCenter') }}</h5>
-        <div class="documentation-controls">
-          <el-select
-            v-if="documentationTab === 'sdk'"
-            :model-value="sdkLanguage"
-            :aria-label="$t('SDKProgrammingLanguage')"
-            class="sdk-language-select"
-            @change="selectSDKLanguage"
-          >
-            <el-option
-              v-for="language in sdkLanguages"
-              :key="language.value"
-              :label="language.label"
-              :value="language.value"
-            />
-          </el-select>
-          <SegmentedControl
-            :model-value="documentationTab"
-            :options="documentationOptions"
-            :aria-label="$t('SDKCenter')"
-            @update:model-value="selectDocumentation"
+      <div class="documentation-controls">
+        <SegmentedControl
+          :model-value="documentationTab"
+          :options="documentationOptions"
+          :aria-label="$t('SDKCenter')"
+          @update:model-value="selectDocumentation"
+        />
+        <el-select
+          :model-value="documentationTab"
+          :aria-label="$t('SDKCenter')"
+          class="documentation-picker"
+          @change="selectDocumentation"
+        >
+          <el-option v-for="option in documentationOptions" :key="option.value" v-bind="option" />
+        </el-select>
+        <el-select
+          v-if="documentationTab === 'sdk'"
+          :model-value="sdkLanguage"
+          :aria-label="$t('SDKProgrammingLanguage')"
+          class="sdk-language-select"
+          @change="selectSDKLanguage"
+        >
+          <el-option
+            v-for="language in sdkLanguages"
+            :key="language.value"
+            :label="language.label"
+            :value="language.value"
           />
-          <el-button
-            :disabled="documentationLoading || documentationError || !activeDocument"
-            :loading="exportLoading"
-            @click="exportPdf"
-          >
-            {{ $t('ExportAsPDF') }}
-          </el-button>
-        </div>
+        </el-select>
+        <el-button
+          :disabled="documentationLoading || documentationError || !activeDocument"
+          :loading="exportLoading"
+          @click="exportPdf"
+        >
+          {{ $t('ExportAsPDF') }}
+        </el-button>
       </div>
     </template>
 
-    <main ref="docsMain" class="sdk-docs-main">
+    <main ref="docsMain" class="sdk-docs-main" @scroll.passive="queueHeadingUpdate">
       <el-skeleton v-if="documentationLoading" :rows="8" animated />
 
       <div v-else-if="documentationError" class="documentation-state" role="alert">
@@ -50,8 +55,8 @@
 
       <template v-else>
         <header class="documentation-header">
-          <h1>{{ $t(documentationTitle) }}</h1>
-          <p>{{ $t(documentationDescription) }}</p>
+          <h1>{{ documentationTitle }}</h1>
+          <p>{{ documentationDescription }}</p>
           <div class="documentation-meta">
             <template v-if="documentationTab === 'agent'">
               <el-tag effect="plain" size="small">Linux / macOS / Windows</el-tag>
@@ -68,24 +73,22 @@
               </el-tag>
             </template>
           </div>
-          <div class="documentation-links">
-            <template v-if="documentationTab === 'overview'">
-              <el-button @click="selectDocumentation('agent')">{{ $t('AgentAccess') }}</el-button>
-              <el-button @click="selectDocumentation('socket')">{{
-                $t('SocketAPIAccess')
-              }}</el-button>
-              <el-button @click="selectDocumentation('sdk')">{{ $t('SDKAccess') }}</el-button>
-            </template>
+          <nav class="documentation-links">
             <router-link
               :to="{ name: 'IntegrationApplicationList', query: { tab: 'rotations' } }"
               >{{ $t('IntegrationDocsRotationLink') }}</router-link
             >
-          </div>
+          </nav>
         </header>
 
         <el-empty v-if="!activeDocument" :description="$t('SDKDocumentationEmpty')" />
         <div v-else class="documentation-layout" :class="{ 'has-outline': headings.length }">
-          <nav v-if="headings.length" class="documentation-jump" :aria-label="$t('OnThisPage')">
+          <nav
+            v-if="headings.length"
+            ref="jump"
+            class="documentation-jump"
+            :aria-label="$t('OnThisPage')"
+          >
             <span>{{ $t('OnThisPage') }}</span>
             <el-select
               :model-value="activeHeading"
@@ -100,7 +103,7 @@
               />
             </el-select>
           </nav>
-          <article class="documentation-content">
+          <article ref="content" class="documentation-content">
             <MarkdownRenderer
               :source="activeDocument"
               collect-headings
@@ -110,7 +113,7 @@
             />
           </article>
 
-          <aside v-if="headings.length" class="documentation-outline">
+          <aside v-if="headings.length" ref="outline" class="documentation-outline">
             <nav :aria-label="$t('OnThisPage')">
               <h3>{{ $t('OnThisPage') }}</h3>
               <button
@@ -121,6 +124,7 @@
                   `outline-link--level-${heading.level}`,
                   { active: activeHeading === heading.id }
                 ]"
+                :aria-current="activeHeading === heading.id ? 'location' : undefined"
                 type="button"
                 @click="scrollToHeading(heading.id)"
               >
@@ -142,11 +146,11 @@ import { printDocumentation } from './documentationPrint'
 
 const sdkLanguageValues = ['python', 'go', 'java', 'node']
 const documentationTitles = {
-  overview: 'IntegrationDocsOverview',
-  agent: 'AgentAccess',
-  socket: 'SocketAPIAccess',
-  sdk: 'SDKAccess',
-  protocol: 'IntegrationDocsProtocol'
+  overview: (t) => t('IntegrationDocsOverview'),
+  agent: (t) => t('AgentAccess'),
+  socket: (t) => t('SocketAPIAccess'),
+  sdk: (t) => t('SDKAccess'),
+  protocol: (t) => t('IntegrationDocsProtocol')
 }
 const documentationTabs = Object.keys(documentationTitles)
 
@@ -171,6 +175,8 @@ export default {
           : 'overview',
       credentialPolicies: true,
       headingObserver: null,
+      headingFrame: null,
+      pinnedHeading: '',
       headings: [],
       readme: '',
       sdkLanguage: sdkLanguageValues.includes(this.$route.query.sdk_language)
@@ -192,18 +198,18 @@ export default {
     documentationOptions() {
       return documentationTabs.map((value) => ({
         value,
-        label: this.$t(documentationTitles[value])
+        label: documentationTitles[value](this.$t)
       }))
     },
     documentationTitle() {
-      return documentationTitles[this.documentationTab]
+      return documentationTitles[this.documentationTab](this.$t)
     },
     documentationDescription() {
-      if (this.documentationTab === 'agent') return 'AgentDescription'
-      if (this.documentationTab === 'socket') return 'SocketAPIDescription'
-      if (this.documentationTab === 'overview') return 'IntegrationDocsOverviewDescription'
-      if (this.documentationTab === 'protocol') return 'IntegrationDocsProtocolDescription'
-      return this.credentialPolicies ? 'SDKDescription' : 'CurlDescription'
+      if (this.documentationTab === 'agent') return this.$t('AgentDescription')
+      if (this.documentationTab === 'socket') return this.$t('SocketAPIDescription')
+      if (this.documentationTab === 'overview') return this.$t('IntegrationDocsOverviewDescription')
+      if (this.documentationTab === 'protocol') return this.$t('IntegrationDocsProtocolDescription')
+      return this.credentialPolicies ? this.$t('SDKDescription') : this.$t('CurlDescription')
     },
     activeDocument() {
       const marker = `${this.documentationTab}-doc`
@@ -265,7 +271,7 @@ export default {
           ? this.$t('AgentAccess')
           : this.documentationTab === 'sdk'
             ? `${this.sdkLanguages.find(({ value }) => value === this.sdkLanguage)?.label || this.sdkLanguage} SDK`
-            : this.$t(this.documentationTitle)
+            : this.documentationTitle
       try {
         await this.$nextTick()
         await printDocumentation(this.$refs.docsMain, {
@@ -366,41 +372,72 @@ export default {
     disconnectHeadingObserver() {
       this.headingObserver?.disconnect()
       this.headingObserver = null
+      if (this.headingFrame !== null) cancelAnimationFrame(this.headingFrame)
+      this.headingFrame = null
+      this.pinnedHeading = ''
     },
     observeHeadings() {
       this.disconnectHeadingObserver()
-      const container = this.$refs.docsMain
-      if (!container || !this.headings.length || !window.IntersectionObserver) return
-
-      this.headingObserver = new IntersectionObserver(
-        (entries) => {
-          const [heading] = entries
-            .filter((entry) => entry.isIntersecting)
-            .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
-          if (heading) this.activeHeading = heading.target.id
-        },
-        {
-          root: container,
-          rootMargin: '-16px 0px -70% 0px'
-        }
-      )
-      this.headings.forEach(({ id }) => {
-        const heading = document.getElementById(id)
-        if (heading) this.headingObserver.observe(heading)
+      const { docsMain, content } = this.$refs
+      if (!docsMain || !content || !this.headings.length) return
+      this.headingObserver = new ResizeObserver(this.queueHeadingUpdate)
+      this.headingObserver.observe(docsMain)
+      this.headingObserver.observe(content)
+      this.queueHeadingUpdate()
+    },
+    queueHeadingUpdate() {
+      if (this.headingFrame !== null || !this.headings.length) return
+      this.headingFrame = requestAnimationFrame(() => {
+        this.headingFrame = null
+        this.updateActiveHeading()
       })
     },
+    headingAnchor() {
+      return (
+        this.$refs.docsMain.getBoundingClientRect().top + (this.$refs.jump?.offsetHeight || 0) + 16
+      )
+    },
+    updateActiveHeading() {
+      const { docsMain, content } = this.$refs
+      if (!docsMain?.clientHeight || !content || !this.headings.length) return
+      const max = docsMain.scrollHeight - docsMain.clientHeight
+      // Several short sections can share the same final scroll position.
+      if (max > 0 && docsMain.scrollTop >= max - 1) {
+        this.activeHeading = this.pinnedHeading || this.headings.at(-1).id
+      } else if (max > 0) {
+        this.pinnedHeading = ''
+        const anchor = this.headingAnchor()
+        let current = this.headings[0].id
+        for (const heading of content.querySelectorAll('h2[id], h3[id]')) {
+          if (heading.getBoundingClientRect().top > anchor + 1) break
+          current = heading.id
+        }
+        this.activeHeading = current
+      }
+      this.$nextTick(this.revealHeading)
+    },
+    revealHeading() {
+      const outline = this.$refs.outline
+      const link = outline?.querySelector('.outline-link.active')
+      if (!link?.offsetHeight) return
+      if (this.activeHeading === this.headings[0]?.id) {
+        outline.scrollTop = 0
+        return
+      }
+      const item = link.getBoundingClientRect()
+      const bounds = outline.getBoundingClientRect()
+      if (item.top < bounds.top) outline.scrollTop += item.top - bounds.top
+      if (item.bottom > bounds.bottom) outline.scrollTop += item.bottom - bounds.bottom
+    },
     scrollToHeading(id) {
-      const target = document.getElementById(id)
-      const container = this.$refs.docsMain
-      if (!target || !container) return
-      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      const top =
-        container.scrollTop +
-        target.getBoundingClientRect().top -
-        container.getBoundingClientRect().top -
-        16
-      container.scrollTo({ top, behavior: reducedMotion ? 'auto' : 'smooth' })
+      const { docsMain, content } = this.$refs
+      const target = content?.querySelector('#' + CSS.escape(id))
+      if (!target || !docsMain) return
+      const top = docsMain.scrollTop + target.getBoundingClientRect().top - this.headingAnchor()
+      this.pinnedHeading = top >= docsMain.scrollHeight - docsMain.clientHeight - 1 ? id : ''
+      docsMain.scrollTop = top
       this.activeHeading = id
+      this.$nextTick(this.revealHeading)
     }
   }
 }
@@ -429,25 +466,19 @@ export default {
   overflow: hidden;
 }
 
-.documentation-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.documentation-toolbar h5 {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 500;
-}
-
 .documentation-controls {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 8px 12px;
+}
+
+.documentation-controls .el-button {
+  margin-left: auto;
+}
+
+.documentation-picker {
+  display: none;
 }
 
 .sdk-language-select {
@@ -455,6 +486,7 @@ export default {
 }
 
 .sdk-docs-main {
+  container-type: size;
   height: 100%;
   min-width: 0;
   min-height: 0;
@@ -493,13 +525,24 @@ export default {
   margin-top: 12px;
 }
 
+.documentation-meta:empty {
+  display: none;
+}
+
 .documentation-links {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 16px;
+  margin-top: 12px;
   font-size: 12px;
+}
+
+.documentation-links a {
+  color: var(--el-color-primary);
+  color: color-mix(in srgb, var(--el-color-primary) 65%, var(--el-text-color-primary));
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.documentation-links a:hover {
+  color: var(--el-color-primary-dark-2);
 }
 
 .documentation-state {
@@ -545,8 +588,13 @@ export default {
 .documentation-jump {
   display: none;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 12px;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  gap: 12px;
+  padding: 8px 0;
+  background: var(--panel-background-color, var(--el-bg-color));
+  border-bottom: 1px solid var(--el-border-color-lighter);
   font-size: 12px;
   color: var(--el-text-color-secondary);
 }
@@ -564,7 +612,7 @@ export default {
   align-self: start;
   grid-column: 2;
   grid-row: 1;
-  max-height: 70vh;
+  max-height: 100cqh;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -753,6 +801,13 @@ export default {
 @container (max-width: 1000px) {
   .documentation-layout.has-outline {
     grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .documentation-header {
+    margin-bottom: 0;
+    border-bottom: 0;
+    padding-bottom: 8px;
   }
 
   .documentation-jump {
@@ -761,6 +816,52 @@ export default {
 
   .documentation-outline {
     display: none;
+  }
+}
+
+@container (max-width: 860px) {
+  .documentation-controls .segmented-control {
+    display: none;
+  }
+
+  .documentation-picker {
+    display: inline-block;
+    flex: 1 1 136px;
+    min-width: 0;
+    max-width: 320px;
+  }
+
+  .sdk-language-select {
+    width: 96px;
+  }
+}
+
+@container (max-width: 560px) {
+  .sdk-docs-shell :deep(> .el-card__header),
+  .sdk-docs-shell :deep(> .el-card__body) {
+    padding: 12px;
+  }
+
+  .sdk-docs-shell :deep(> .el-card__body) {
+    padding-bottom: 32px;
+  }
+
+  .documentation-controls {
+    gap: 8px;
+  }
+
+  .documentation-controls:has(.sdk-language-select) .documentation-picker {
+    flex-basis: 90px;
+  }
+
+  .documentation-controls :deep(.el-select__wrapper),
+  .documentation-controls .el-button,
+  .documentation-jump :deep(.el-select__wrapper) {
+    min-height: 32px;
+  }
+
+  .documentation-jump .el-select {
+    flex-basis: 0;
   }
 }
 </style>

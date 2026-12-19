@@ -1,6 +1,6 @@
 <template>
   <div>
-    <el-row :gutter="16">
+    <el-row :gutter="16" class="dashboard-counts">
       <el-col :lg="12" :sm="12">
         <DataCard :config="userConfig" class="dashboard-panel" />
       </el-col>
@@ -105,8 +105,7 @@ export default {
 </script>
 
 <style scoped>
-.left,
-.right {
-  display: inline-block;
+.dashboard-counts {
+  row-gap: 16px;
 }
 </style>

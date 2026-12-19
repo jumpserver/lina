@@ -19,8 +19,8 @@ export function searchGroups(options, routes, matches, icons, t) {
       label: t('Routes'),
       items: routes.map((source) => ({
         id: source.path,
-        title: source.title || source.name || source.path,
-        path: source.path,
+        title: source.menuTitle || source.title || source.name || source.path,
+        path: source.breadcrumb || source.path,
         icon: source.icon || 'el-icon-location-outline',
         source
       }))

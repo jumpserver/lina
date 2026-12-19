@@ -5478,7 +5478,8 @@
     "ScopeHint": "메뉴, 탭, 설정 항목을 한 번에 검색할 수 있습니다",
     "KeywordsHint": "여러 키워드를 공백으로 구분하여 검색 범위를 좁힐 수 있습니다",
     "LocateHint": "결과를 선택하면 해당 위치로 이동하고 항목이 강조 표시됩니다",
-    "SmsProviderRequired": "SMS 서비스 공급자로 {provider} 선택 시에만 설정할 수 있습니다"
+    "SmsProviderRequired": "SMS 서비스 공급자로 {provider} 선택 시에만 설정할 수 있습니다",
+    "PagesOnly": "현재 시스템 설정은 페이지 이름으로만 검색할 수 있습니다."
   },
   "GlobalSearchScope": "전역",
   "RecentSearches": "최근 검색",
@@ -5515,5 +5516,9 @@
     "Builtin": "기본 제공",
     "GatewayCount": "게이트웨이 {count}개",
     "Priority": "우선순위 {priority}"
-  }
+  },
+  "SiteMessageReconnecting": "실시간 알림 연결이 끊어졌습니다. 자동으로 다시 연결하는 중입니다…",
+  "ExpandDrawer": "전체 화면으로 확대",
+  "RestoreDrawerWidth": "패널 너비 복원",
+  "TableTools": "표 도구"
 }

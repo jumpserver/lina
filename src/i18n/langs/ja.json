@@ -5482,7 +5482,8 @@
     "ScopeHint": "メニュー、タブ、設定項目を横断して検索できます",
     "KeywordsHint": "キーワードをスペースで区切って検索範囲を絞り込めます",
     "LocateHint": "結果を選択すると、該当箇所に移動してハイライト表示します",
-    "SmsProviderRequired": "SMS プロバイダーに {provider} を選択した場合のみ設定できます"
+    "SmsProviderRequired": "SMS プロバイダーに {provider} を選択した場合のみ設定できます",
+    "PagesOnly": "現在、システム設定はページ名でのみ検索できます。"
   },
   "GlobalSearchScope": "グローバル",
   "RecentSearches": "最近の検索",
@@ -5519,5 +5520,9 @@
     "Builtin": "組み込み",
     "GatewayCount": "ゲートウェイ {count} 件",
     "Priority": "優先度 {priority}"
-  }
+  },
+  "SiteMessageReconnecting": "リアルタイム通知が切断されました。自動で再接続しています…",
+  "ExpandDrawer": "全画面に拡大",
+  "RestoreDrawerWidth": "パネルの幅を元に戻す",
+  "TableTools": "テーブルツール"
 }

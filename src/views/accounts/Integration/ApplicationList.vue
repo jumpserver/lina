@@ -98,7 +98,7 @@ export default {
           },
           secret: {
             label: vm.$t('ApplicationSecret'),
-            width: '120px',
+            width: '144px',
             formatter: CopyableFormatter,
             formatterArgs: {
               shadow: true,

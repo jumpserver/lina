@@ -576,10 +576,10 @@
   .el-date-editor.el-date-editor--daterange,
   .el-date-editor.el-range-editor
 ) {
-  width: 243px !important;
-  min-width: 243px !important;
-  max-width: 243px !important;
-  flex: 0 0 243px !important;
+  width: var(--date-range-width, 243px) !important;
+  min-width: var(--date-range-width, 243px) !important;
+  max-width: var(--date-range-width, 243px) !important;
+  flex: 0 0 var(--date-range-width, 243px) !important;
   display: inline-flex !important;
   align-items: center;
   align-self: flex-start;

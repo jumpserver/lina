@@ -3,6 +3,7 @@
     v-bind="$attrs"
     :class="{ 'has-tab-navigation': showTabNavigation, 'has-inline-heading': inlineHeading }"
     :title="title"
+    :disabled="disabled"
     :content-centered="isContentCentered"
     class="tab-page"
   >
@@ -141,6 +142,7 @@ export default {
     }
   },
   props: {
+    disabled: Boolean,
     submenu: {
       type: Array,
       default: () => []
@@ -199,6 +201,7 @@ export default {
       ownerPath: this.$route.path,
       // Cached pages keep reacting while a sub-page is open; layout must follow the owning route.
       ownerRouteName: this.$route.name,
+      ownerView: this.$route.meta?.view,
       ownerRouteTitle: this.$route.meta?.title || '',
       tabVisibilityObserver: null,
       tabVisibilityFrame: null
@@ -249,8 +252,11 @@ export default {
         !this.$attrs.hideHeading &&
         !this.$attrs['hide-heading'] &&
         this.effectiveNavigationScope === TAB_NAVIGATION_SCOPE.ROUTE &&
-        isSubPageRoute(this.ownerRouteName) === false
+        isSubPageRoute(this.ownerRouteName, this.ownerView) === false
       )
+    },
+    trackActiveTab() {
+      return this.inlineHeading || this.keepActiveTabVisible
     },
     inlineTitle() {
       return toSentenceCase(this.title || this.ownerRouteTitle)
@@ -259,6 +265,7 @@ export default {
       return `tab-page-inline-tabs-${this.$.uid}`
     },
     showTabNavigation() {
+      if (this.disabled) return false
       return this.tabIndices.length > 1 || (this.showSingleTab && this.tabIndices.length === 1)
     },
     tabIndices() {
@@ -316,7 +323,7 @@ export default {
       }
       this.scheduleActiveTabVisibility()
     },
-    keepActiveTabVisible() {
+    trackActiveTab() {
       this.stopObservingTabVisibility()
       this.observeTabVisibility()
     },
@@ -344,11 +351,14 @@ export default {
     this.stopObservingTabVisibility()
   },
   beforeUnmount() {
+    this.navigationActive = false
     this.stopObservingTabVisibility()
   },
   methods: {
-    observeTabVisibility() {
-      if (!this.keepActiveTabVisible || !this.navigationActive || this.tabVisibilityObserver) {
+    async observeTabVisibility() {
+      // Deferred Teleport mounts the menu tabs after the parent's mounted hook.
+      await this.$nextTick()
+      if (!this.trackActiveTab || !this.navigationActive || this.tabVisibilityObserver) {
         return
       }
       const tabs = this.$refs.tabs
@@ -361,7 +371,8 @@ export default {
     },
     scheduleActiveTabVisibility() {
       if (
-        !this.keepActiveTabVisible ||
+        !this.trackActiveTab ||
+        !this.$refs.tabs ||
         !this.navigationActive ||
         this.tabVisibilityFrame !== null
       ) {
@@ -541,10 +552,10 @@ export default {
   align-items: center;
   height: var(--tab-page-header-height, 34px);
   margin-top: 0;
-  padding: 0 24px;
+  padding: 0 var(--tab-page-item-padding, 18px);
   font-size: 14px;
-  font-weight: 500;
-  color: var(--el-text-color-primary, #303133);
+  font-weight: 400;
+  color: var(--el-text-color-regular);
   background-color: var(--tab-page-navigation-background-color);
   border: 0;
   border-radius: 0;
@@ -555,6 +566,7 @@ export default {
 
   &.is-active {
     z-index: 2;
+    font-weight: 600;
     color: var(--el-text-color-primary, #303133);
     background-color: var(--tab-page-navigation-background-color);
     border: 0;
@@ -567,11 +579,9 @@ export default {
     }
   }
 
-  &.is-active:focus,
-  &.is-active:focus:active,
-  &.is-active:focus-visible {
-    outline: none;
-    border: 0;
+  &:focus-visible {
+    outline: 2px solid var(--el-color-primary);
+    outline-offset: -3px;
     box-shadow: none;
   }
 
@@ -715,7 +725,7 @@ export default {
       align-self: center;
       width: 1px;
       height: 18px;
-      margin: 0 20px;
+      margin: 0 var(--tab-page-divider-gap, 18px);
       background-color: var(--el-border-color);
     }
   }
@@ -738,6 +748,38 @@ export default {
     min-width: 0;
     padding: 2px var(--page-inline-padding, 20px) 10px;
     background-color: var(--page-background-color, #fff);
+  }
+
+  @media (max-width: 1200px) {
+    --tab-page-item-padding: 10px;
+    --tab-page-divider-gap: 12px;
+  }
+
+  @media (max-width: 560px) {
+    // Give the scroll arrows and long translated tabs the full width.
+    &.has-tab-navigation.has-inline-heading > :deep(.page-head .page-heading) {
+      height: auto;
+
+      .page-heading-left {
+        display: block;
+        padding-top: 10px;
+        line-height: 22px;
+        white-space: normal;
+      }
+    }
+
+    :deep(.tab-page-inline-title) {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    :deep(.tab-page-inline-tabs)::before {
+      display: none;
+    }
+
+    :deep(.tab-page-inline-tabs .page-submenu) {
+      --tab-page-header-height: 40px;
+    }
   }
 
   // An inline heading reads as a plain page heading, so use the plain page content inset too.

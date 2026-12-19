@@ -204,24 +204,26 @@ function isRouteHidden(route) {
 }
 
 /**
- * Whether the named route is a sub-page (detail, create, update…) of the
- * current view rather than an entry shown in the sidebar menu.
- *
- * Returns `null` when the route is not part of the current view tree, so
- * callers can fall back to their previous behaviour.
+ * Look up the owning view directly. During a view switch the sidebar can still
+ * point to the previous view when the new heading first renders.
+ * Unknown routes keep the caller's history-based fallback.
  */
-export function isSubPageRoute(routeName) {
-  const root = store.getters?.currentViewRoute
+export function isSubPageRoute(routeName, view) {
+  const root = view
+    ? store.getters?.viewRoutes?.find((item) => item.meta?.view === view)
+    : store.getters?.currentViewRoute
   if (!routeName || !root) {
     return null
   }
-  const find = (route, ancestorHidden) => {
-    const hidden = ancestorHidden || isRouteHidden(route)
+  const find = (route, ancestorHidden, parent) => {
+    // A visible item's default redirect can hide its own duplicate menu entry.
+    const defaultChild = route.name && route.path === '' && parent?.redirect?.name === route.name
+    const hidden = ancestorHidden || (!defaultChild && isRouteHidden(route))
     if (route.name === routeName) {
       return hidden
     }
     for (const child of route.children || []) {
-      const result = find(child, hidden)
+      const result = find(child, hidden, route)
       if (result !== null) {
         return result
       }

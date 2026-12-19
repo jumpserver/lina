@@ -1,9 +1,9 @@
 <template>
-  <TwoCol>
+  <TwoCol relations>
     <ListTable ref="ListTable" :header-actions="headerActions" :table-config="tableConfig" />
     <template #right>
       <AssetRelationCard v-bind="assetRelationConfig" type="primary" />
-      <RelationCard v-bind="nodeRelationConfig" style="margin-top: 15px" type="info" />
+      <RelationCard v-bind="nodeRelationConfig" type="info" />
     </template>
   </TwoCol>
 </template>

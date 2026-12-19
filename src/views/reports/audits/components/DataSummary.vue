@@ -1,5 +1,5 @@
 <template>
-  <el-row>
+  <el-row class="audit-counts">
     <el-col :span="12">
       <DataCard :config="logConfig">
         <div class="custom">
@@ -122,4 +122,25 @@ export default {
 }
 </script>
 
-<style scoped></style>
+<style scoped>
+.custom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 40px;
+}
+
+.custom .svg-icon {
+  font-size: 18px;
+  color: var(--color-icon-primary);
+}
+
+@media (max-width: 600px) {
+  .audit-counts > .el-col {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+}
+</style>

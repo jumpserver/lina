@@ -127,4 +127,9 @@ export default {
 }
 </script>
 
-<style scoped></style>
+<style scoped>
+.chart-container.full-width {
+  padding: 0 !important;
+  overflow: hidden;
+}
+</style>

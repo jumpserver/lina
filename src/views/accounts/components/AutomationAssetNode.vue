@@ -1,5 +1,5 @@
 <template>
-  <TwoCol>
+  <TwoCol relations>
     <DrawerListTable
       v-if="tableConfig"
       :key="tableKey"
@@ -12,7 +12,6 @@
         v-if="nodeRelationConfig"
         ref="nodeRelationCard"
         v-bind="nodeRelationConfig"
-        style="margin-top: 15px"
         type="info"
       >
         <tr v-for="node of nodeOptions" :key="node.value" class="item">

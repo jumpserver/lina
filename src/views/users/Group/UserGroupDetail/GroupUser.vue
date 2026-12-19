@@ -1,6 +1,6 @@
 <template>
   <div>
-    <TwoCol>
+    <TwoCol relations>
       <GenericListTable
         ref="listTable"
         :header-actions="headerActions"
@@ -10,7 +10,6 @@
         <RelationCard v-bind="relationConfig" :key="relationKey" @add-success="addSuccess" />
       </template>
     </TwoCol>
-    <TwoCol />
   </div>
 </template>
 

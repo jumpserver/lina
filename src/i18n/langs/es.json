@@ -5476,7 +5476,8 @@
     "ScopeHint": "Busca en menús, pestañas y ajustes",
     "KeywordsHint": "Separa las palabras clave con espacios para acotar la búsqueda",
     "LocateHint": "Selecciona un resultado para ir al ajuste resaltado",
-    "SmsProviderRequired": "Solo se puede configurar si se selecciona {provider} como proveedor de SMS"
+    "SmsProviderRequired": "Solo se puede configurar si se selecciona {provider} como proveedor de SMS",
+    "PagesOnly": "Por ahora, los ajustes del sistema solo se pueden buscar por nombre de página."
   },
   "GlobalSearchScope": "Global",
   "RecentSearches": "Búsquedas recientes",
@@ -5513,5 +5514,9 @@
     "Builtin": "Integrado",
     "GatewayCount": "Puertas de enlace: {count}",
     "Priority": "Prioridad {priority}"
-  }
+  },
+  "SiteMessageReconnecting": "Se interrumpieron las notificaciones en tiempo real. Reconectando automáticamente…",
+  "ExpandDrawer": "Ampliar a pantalla completa",
+  "RestoreDrawerWidth": "Restaurar el ancho del panel",
+  "TableTools": "Herramientas de tabla"
 }

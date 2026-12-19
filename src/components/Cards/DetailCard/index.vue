@@ -148,8 +148,9 @@ export default {
       line-height: 1.5;
       font-weight: 400;
       width: 33%;
-      min-width: 120px;
-      padding: 5px 0;
+      min-width: min(120px, 35%);
+      padding: 5px 8px 5px 0;
+      overflow-wrap: anywhere;
 
       span {
         display: inline-block;
@@ -161,7 +162,9 @@ export default {
       color: var(--color-text-primary);
       font-size: 13px;
       line-height: 1.5;
-      width: calc(100% - 120px);
+      flex: 1 1 0;
+      min-width: 0;
+      overflow-wrap: anywhere;
       padding: 5px 0;
     }
 

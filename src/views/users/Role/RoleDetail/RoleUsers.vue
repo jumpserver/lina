@@ -1,5 +1,5 @@
 <template>
-  <TwoCol>
+  <TwoCol relations>
     <ListTable ref="ListTable" :header-actions="headerActions" :table-config="tableConfig" />
     <template #right>
       <RelationCard v-bind="relationConfig" v-if="!loading" ref="userRelation" />

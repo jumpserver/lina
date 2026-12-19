@@ -1,6 +1,6 @@
 <template>
-  <tr>
-    <td>
+  <div class="quick-action">
+    <div class="quick-action__label">
       {{ getActionTitle(action) }}
       <el-tooltip
         v-if="action.attrs.showTip"
@@ -10,21 +10,23 @@
       >
         <i class="fa fa-question-circle-o" />
       </el-tooltip>
-    </td>
-    <td>
-      <span>
-        <component
-          v-bind="action.attrs"
-          :is="iType"
-          v-model="action.attrs.model"
-          :title="label"
-          v-on="callbacks"
-        >
-          {{ label }}
-        </component>
-      </span>
-    </td>
-  </tr>
+    </div>
+    <div class="quick-action__control">
+      <component
+        v-bind="action.attrs"
+        :is="iType"
+        v-model="action.attrs.model"
+        :title="label"
+        :aria-label="
+          action.attrs.ariaLabel || [getActionTitle(action), label].filter(Boolean).join(' · ')
+        "
+        :plain="action.attrs.plain ?? (iType === 'el-button' && action.attrs.type === 'primary')"
+        v-on="callbacks"
+      >
+        {{ label }}
+      </component>
+    </div>
+  </div>
 </template>
 
 <script>
@@ -97,3 +99,46 @@ export default {
   }
 }
 </script>
+
+<style lang="scss" scoped>
+.quick-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 38px;
+  gap: 12px;
+  padding-block: 5px;
+  line-height: 1.45;
+  font-size: 13px;
+  color: var(--el-text-color-regular);
+
+  + .quick-action {
+    border-top: 1px solid var(--el-border-color-lighter);
+  }
+
+  &__label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__control {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex: none;
+    max-width: 58%;
+
+    :deep(.el-button) {
+      min-width: 60px;
+      max-width: 100%;
+      padding: 4px 10px;
+      min-height: 26px;
+      height: auto;
+      font-size: 12px;
+      line-height: 1.4;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
+}
+</style>

@@ -44,11 +44,13 @@
       />
       <button
         :aria-expanded="iShowTree"
+        :aria-label="treeLabel"
         class="tree-toggle"
         type="button"
         @click.stop="toggleTree"
         @pointerdown.stop
       >
+        <span v-if="!iShowTree" class="tree-toggle__label">{{ treeLabel }}</span>
         <el-icon class="tree-toggle__icon" aria-hidden="true">
           <ArrowLeftBold v-if="iShowTree" />
           <ArrowRightBold v-else />
@@ -202,7 +204,8 @@ export default {
       // it from mounted() caused AutoDataSearch and AutoDataTable to initialise
       // once with the base URL and once again with empty asset/node parameters.
       iTableConfig: buildInitialTableConfig(this.tableConfig, this.$route.query),
-      iShowTree: this.getInitialTreeVisible(),
+      treeStateKey: `treeTable:showTree:${this.$route?.name || this.$route?.path || ''}`,
+      iShowTree: this.showTree,
       componentTreeKey: 0,
       leftWidth: null,
       resizing: false,
@@ -212,6 +215,10 @@ export default {
     }
   },
   computed: {
+    treeLabel() {
+      const { submenu, activeMenu } = this.treeTabConfig
+      return submenu?.find((item) => item.name === activeMenu)?.title || this.$t('TreeActions')
+    },
     leftStyle() {
       return {
         width: this.leftWidth === null ? this.treeWidth : `${this.leftWidth}px`
@@ -240,12 +247,20 @@ export default {
       this.iShowTree = val
     }
   },
+  created() {
+    this.syncTreeVisibility()
+  },
   mounted() {
+    if (this.rememberTreeState) {
+      this.treeBreakpoint = window.matchMedia(`(min-width: ${TREE_AUTO_COLLAPSE_WIDTH}px)`)
+      this.treeBreakpoint.addEventListener('change', this.syncTreeVisibility)
+    }
     this.$nextTick(() => {
       this.initializeTreeWidth()
     })
   },
   beforeUnmount() {
+    this.treeBreakpoint?.removeEventListener('change', this.syncTreeVisibility)
     this.stopResize()
     if (this.treeFitFrame !== null) {
       window.cancelAnimationFrame(this.treeFitFrame)
@@ -374,8 +389,8 @@ export default {
       }
       this.$emit('tree-init-finish', tree)
     },
-    getTreeStateKey() {
-      return `treeTable:showTree:${this.$route?.name || this.$route?.path || ''}`
+    syncTreeVisibility() {
+      this.iShowTree = this.getInitialTreeVisible()
     },
     getInitialTreeVisible() {
       if (!this.showTree) {
@@ -384,7 +399,7 @@ export default {
       if (!this.rememberTreeState) {
         return true
       }
-      const stored = scopedLocalStorage.getItem(this.getTreeStateKey())
+      const stored = scopedLocalStorage.getItem(this.treeStateKey)
       if (stored === '1' || stored === '0') {
         return stored === '1'
       }
@@ -393,7 +408,7 @@ export default {
     toggleTree() {
       this.iShowTree = !this.iShowTree
       if (this.rememberTreeState) {
-        scopedLocalStorage.setItem(this.getTreeStateKey(), this.iShowTree ? '1' : '0')
+        scopedLocalStorage.setItem(this.treeStateKey, this.iShowTree ? '1' : '0')
       }
     },
     handleUrlChange(url) {
@@ -616,6 +631,10 @@ export default {
     content: '';
   }
 
+  .tree-toggle__label {
+    display: none;
+  }
+
   .tree-toggle__icon {
     font-size: 11px;
   }
@@ -662,10 +681,14 @@ export default {
 
   .tree-resizer,
   .tree-resizer.is-collapsed {
-    position: static;
-    flex: 0 0 0;
+    flex: none;
     width: 100%;
-    height: 0 !important;
+    height: 24px;
+    margin-bottom: var(--page-section-gap, 8px);
+
+    &.is-collapsed {
+      height: 30px;
+    }
   }
 
   .tree-resize-handle {
@@ -675,10 +698,28 @@ export default {
   .tree-toggle,
   .tree-resizer.is-collapsed .tree-toggle {
     top: 0;
-    right: 10px;
-    left: auto;
-    transform: translateY(-50%) rotate(90deg);
+    left: 0;
+    width: 100%;
+    height: 100%;
+    gap: 6px;
+    border: 1px solid var(--panel-border-color, var(--el-border-color));
+    border-radius: var(--list-corner-radius, 4px);
+    transform: none;
     opacity: 1;
+
+    &::before {
+      display: none;
+    }
+
+    .tree-toggle__label {
+      display: block;
+      font-size: 12px;
+      color: var(--el-text-color-regular);
+    }
+
+    .tree-toggle__icon {
+      transform: rotate(90deg);
+    }
   }
 
   .right,

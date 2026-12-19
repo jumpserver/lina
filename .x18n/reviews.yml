@@ -5988,6 +5988,16 @@ sources:
     fr: 1f61545719f69b
     pt_br: 1f61545719f69b
     vi: 1f61545719f69b
+  ExpandDrawer:
+    es: 12cc90c96a2b13
+    fr: 12cc90c96a2b13
+    ja: 12cc90c96a2b13
+    ko: 12cc90c96a2b13
+    pt_br: 12cc90c96a2b13
+    ru: 12cc90c96a2b13
+    vi: 12cc90c96a2b13
+    zh: 12cc90c96a2b13
+    zh_hant: 12cc90c96a2b13
   ExpireNotice:
     pt_br: 1b96e9e7c5cfe7
     vi: 1b96e9e7c5cfe7
@@ -9655,6 +9665,16 @@ sources:
     fr: 9be580cfad2ed
     pt_br: 9be580cfad2ed
     vi: 9be580cfad2ed
+  RestoreDrawerWidth:
+    es: 53c7dff54f7ee
+    fr: 53c7dff54f7ee
+    ja: 53c7dff54f7ee
+    ko: 53c7dff54f7ee
+    pt_br: 53c7dff54f7ee
+    ru: 53c7dff54f7ee
+    vi: 53c7dff54f7ee
+    zh: 53c7dff54f7ee
+    zh_hant: 53c7dff54f7ee
   ReviewExemptionDuration:
     fr: 1c4b021c7d4865
     pt_br: 1c4b021c7d4865
@@ -11991,6 +12011,16 @@ sources:
     vi: 1662f2f1a15925
     zh: 1662f2f1a15925
     zh_hant: 1662f2f1a15925
+  SettingsSearch.PagesOnly:
+    es: 17abc8e73b87cc
+    fr: 17abc8e73b87cc
+    ja: 17abc8e73b87cc
+    ko: 17abc8e73b87cc
+    pt_br: 17abc8e73b87cc
+    ru: 17abc8e73b87cc
+    vi: 17abc8e73b87cc
+    zh: 17abc8e73b87cc
+    zh_hant: 17abc8e73b87cc
   SettingsSearch.Placeholder:
     es: f3eb87c7c0204
     fr: f3eb87c7c0204
@@ -12101,6 +12131,16 @@ sources:
     vi: 1ff902608f17c9
     zh: 1ff902608f17c9
     zh_hant: 1ff902608f17c9
+  SiteMessageReconnecting:
+    es: 102edc55a062fd
+    fr: 102edc55a062fd
+    ja: 102edc55a062fd
+    ko: 102edc55a062fd
+    pt_br: 102edc55a062fd
+    ru: 102edc55a062fd
+    vi: 102edc55a062fd
+    zh: 102edc55a062fd
+    zh_hant: 102edc55a062fd
   SiteUrlHelp:
     es: fa7839b8a854
     fr: fa7839b8a854
@@ -12579,6 +12619,16 @@ sources:
     vi: 10acac971f8585
     zh: 10acac971f8585
     zh_hant: 10acac971f8585
+  TableTools:
+    es: 3ec27bbe0fc9
+    fr: 3ec27bbe0fc9
+    ja: 3ec27bbe0fc9
+    ko: 3ec27bbe0fc9
+    pt_br: 3ec27bbe0fc9
+    ru: 3ec27bbe0fc9
+    vi: 3ec27bbe0fc9
+    zh: 3ec27bbe0fc9
+    zh_hant: 3ec27bbe0fc9
   Template:
     es: 1dc199a57ec998
     fr: 1dc199a57ec998

@@ -216,12 +216,6 @@ export default {
         }
       },
       detailFields: [
-        {
-          key: '',
-          formatter: () => {
-            return <img src={this.object.avatar_url} alt="" height="50" />
-          }
-        },
         'id',
         'name',
         'username',

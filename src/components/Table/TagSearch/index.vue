@@ -128,6 +128,8 @@
       class="search-input jms-input-spacing"
       :class="selectorOptions.length > 0 ? '' : 'no-options'"
       :placeholder="placeholder"
+      :aria-label="$t('Search')"
+      aria-keyshortcuts="/"
       :validate-event="false"
       @blur="handleBlur"
       @click.stop
@@ -183,6 +185,7 @@
 
 <script>
 import * as _ from 'lodash-es'
+import { isVisible } from '@/components/Settings/searchShortcut'
 const OPERATOR_MENU_FOCUS_DELAY = 320
 
 export default {
@@ -1568,26 +1571,40 @@ export default {
       this.fieldMenuValue = null
     },
     handleKeyUp(event) {
-      // 如果当前有输入框聚焦，不触发搜索
-      const activeElement = event.target
-      const isInputFocused =
-        activeElement &&
-        (activeElement.tagName === 'INPUT' ||
-          activeElement.tagName === 'TEXTAREA' ||
-          activeElement.contentEditable === 'true')
-      if (isInputFocused) return
-
-      // 当目标对象为一个 length 为 0 的伪数组时表明此时是在全局情况下调用
-      // 若存在遮罩层等组件在调用时，其 length 将会为 1
-      if (event.target.classList.length === 0 && event.key === '/') {
-        const search = this.$el?.closest('.auto-data-search') || this.$el
-        if (!search?.getClientRects().length) {
-          return
-        }
-        this.$emit('request-focus')
-        this.$refs.SearchInput.focus()
-        this.isFocus = true
+      if (
+        event.key !== '/' ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.altKey ||
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.keyCode === 229
+      ) {
+        return
       }
+      if (
+        event.target?.closest?.(
+          'input, textarea, select, [contenteditable="true"], [role="textbox"], [role="combobox"]'
+        )
+      ) {
+        return
+      }
+      const search = this.$el?.closest('.auto-data-search') || this.$el
+      if (!isVisible(search)) return
+
+      // A background table and its detail drawer can both be mounted. Only the
+      // foreground table may claim the shortcut, even if it is currently folded.
+      const dialogs = [
+        ...document.querySelectorAll('[role="dialog"], [role="alertdialog"], dialog[open]')
+      ].filter(isVisible)
+      const scope = dialogs.at(-1) || document
+      if (!scope.contains(search)) return
+      const owner = event.target?.closest?.('.table-action') || scope
+      const first = [...owner.querySelectorAll('.auto-data-search')].find(isVisible)
+      if (first && first !== search) return
+      this.$emit('request-focus')
+      this.$refs.SearchInput.focus()
+      this.isFocus = true
     },
     handleDocumentKeyDown(event) {
       if (!this.cascaderVisible || event.key !== 'Escape') {

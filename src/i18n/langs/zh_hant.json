@@ -5480,7 +5480,8 @@
     "ScopeHint": "跨選單、頁籤和設定項目搜尋",
     "KeywordsHint": "用空格分隔多個關鍵字，縮小搜尋範圍",
     "LocateHint": "選取結果後，自動跳轉並醒目顯示對應位置",
-    "SmsProviderRequired": "僅當簡訊服務商為 {provider} 時才能設定"
+    "SmsProviderRequired": "僅當簡訊服務商為 {provider} 時才能設定",
+    "PagesOnly": "目前只能依頁面名稱搜尋系統設定。"
   },
   "GlobalSearchScope": "全域搜尋",
   "RecentSearches": "最近搜尋",
@@ -5517,5 +5518,9 @@
     "Builtin": "內建",
     "GatewayCount": "{count} 個閘道",
     "Priority": "優先級 {priority}"
-  }
+  },
+  "SiteMessageReconnecting": "站內信即時推播已中斷，正在自動重新連線…",
+  "ExpandDrawer": "展開至全螢幕",
+  "RestoreDrawerWidth": "還原抽屜寬度",
+  "TableTools": "表格工具"
 }

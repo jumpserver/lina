@@ -21,9 +21,7 @@
         <Search :can-search-settings="canSearchSettings" :can-search-all="canSearchAll" />
       </li>
       <li class="header-item header-icon">
-        <el-tooltip :content="$tc('SiteMessageList')" :show-after="500" effect="dark">
-          <SiteMessages />
-        </el-tooltip>
+        <SiteMessages />
       </li>
       <li v-if="$hasPerm(['rbac.view_webterminal'])" class="header-item header-icon">
         <el-tooltip :content="$tc('WebTerminal')" :show-after="500" effect="dark">
@@ -160,17 +158,20 @@ export default {
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 25px;
-    line-height: 25px;
+    height: 32px;
+    line-height: 32px;
     margin: 0 8px;
     padding: 1px 8px !important;
     border-radius: 5px;
-    border-color: $color-primary;
-    background-color: white;
-    color: var(--text-primary);
+    border: 0;
+    background-color: var(--nav-hover-bg);
+    color: #fff;
     cursor: pointer;
-    transition: 0.2s;
-    opacity: 0.7;
+
+    &:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 1px;
+    }
   }
 
   .navbar-left {

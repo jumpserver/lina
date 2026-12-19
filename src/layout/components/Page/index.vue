@@ -41,17 +41,20 @@
       </template>
     </PageHeading>
     <PageContent :class="{ disabled: disabled }" class="page-content">
+      <!-- Unavailable pages must not mount tables or leave controls behind the notice. -->
       <EnterpriseUpgradeMask v-if="disabled" />
-      <el-alert
-        v-if="iHelpMessage && helpAlertVisible"
-        class="page-alert"
-        :closable="true"
-        :type="helpAlertType"
-        @close="helpAlertVisible = false"
-      >
-        <span v-sanitize="iHelpMessage" class="announcement-main" />
-      </el-alert>
-      <slot />
+      <template v-else>
+        <el-alert
+          v-if="iHelpMessage && helpAlertVisible"
+          class="page-alert"
+          :closable="true"
+          :type="helpAlertType"
+          @close="helpAlertVisible = false"
+        >
+          <span v-sanitize="iHelpMessage" class="announcement-main" />
+        </el-alert>
+        <slot />
+      </template>
     </PageContent>
     <UserConfirmDialog />
   </div>
@@ -145,7 +148,7 @@ export default {
       if (this.goBack) return true
       // Sidebar menu pages are navigation roots; only their sub-pages
       // (detail, create, update…) offer a way back.
-      if (isSubPageRoute(this.$route.name) === false) {
+      if (isSubPageRoute(this.$route.name, this.$route.meta?.view) === false) {
         return false
       }
       // History length also counts forward entries after returning to the first tab.
@@ -299,7 +302,11 @@ export default {
   }
 }
 
-.page-content.disabled {
-  position: relative;
+.page-content.disabled > .content-disabled-mask {
+  position: static;
+  flex: 1;
+  background: transparent;
+  backdrop-filter: none;
+  z-index: auto;
 }
 </style>

@@ -5501,7 +5501,8 @@
     "ScopeHint": "Search across menus, tabs and settings",
     "KeywordsHint": "Separate keywords with spaces to narrow your search",
     "LocateHint": "Select a result to jump to the highlighted setting",
-    "SmsProviderRequired": "Only available when {provider} is selected as the SMS provider"
+    "SmsProviderRequired": "Only available when {provider} is selected as the SMS provider",
+    "PagesOnly": "Settings search is limited to page names."
   },
   "GlobalSearchScope": "Global",
   "RecentSearches": "Recent searches",
@@ -5538,5 +5539,9 @@
     "Builtin": "Built-in",
     "GatewayCount": "Gateways: {count}",
     "Priority": "Priority {priority}"
-  }
+  },
+  "SiteMessageReconnecting": "Live notifications disconnected. Reconnecting automatically…",
+  "ExpandDrawer": "Expand drawer",
+  "RestoreDrawerWidth": "Restore drawer width",
+  "TableTools": "Table tools"
 }

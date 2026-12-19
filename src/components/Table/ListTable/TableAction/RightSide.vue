@@ -51,6 +51,7 @@ export default {
     ImExportDialog
   },
   props: {
+    compact: Boolean,
     tableUrl: {
       type: String,
       default: ''
@@ -148,7 +149,24 @@ export default {
         selectedRows: this.selectedRows,
         reloadTable: this.reloadTable
       }
-      return cleanActions(actions, true, params)
+      const available = cleanActions(actions, true, params)
+      if (!this.compact) return available
+      // Keep settings and refresh directly accessible. Reuse permission-aware callbacks
+      // from the desktop actions, including the current selection and custom handlers.
+      const tools = available
+        .slice(0, 2)
+        .filter((item) => (typeof item.has === 'function' ? item.has() : item.has))
+      if (tools.length < 2) return available
+      return [
+        {
+          name: 'tableTools',
+          icon: 'action-more',
+          ariaLabel: this.$t('TableTools'),
+          popperClass: 'table-action-dropdown',
+          dropdown: tools.map((item) => ({ ...item, title: item.tip, tip: '' }))
+        },
+        ...available.slice(2)
+      ]
     },
     hasSelectedRows() {
       return this.selectedRows.length > 0

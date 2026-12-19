@@ -934,3 +934,41 @@ test('detail pages and named drawers reuse the selected menu or default list ico
   }
   assert.equal(detailMenuIcon(router, { name: 'UnavailableDetail' }, '1'), '')
 })
+
+test('unavailable pages render the upgrade notice without mounting their data views', async () => {
+  const file = await source('layout/components/Page/index.vue')
+  const { code } = compile(parse(file).descriptor.template.content, {
+    mode: 'function',
+    prefixIdentifiers: true
+  })
+  const Page = {
+    props: ['disabled'],
+    render: new Function('Vue', code)(Vue),
+    setup: () => ({
+      noTitle: false, pageContentCentered: false, showHeading: false, iHelpMessage: ''
+    }),
+    components: {
+      PageContent: (_, { slots }) => h('main', slots.default()),
+      EnterpriseUpgradeMask: () => h('aside', 'Upgrade'),
+      UserConfirmDialog: () => null,
+      PageHeading: () => null
+    }
+  }
+  for (const disabled of [true, false]) {
+    let renders = 0
+    const app = Vue.createSSRApp({
+      render: () => h(Page, { disabled }, () => {
+        renders++
+        return h('table')
+      })
+    })
+    for (const name of ['ElButton', 'ElTooltip', 'ElIcon', 'InfoFilled', 'ElAlert', 'SvgIcon']) {
+      app.component(name, () => null)
+    }
+    app.directive('sanitize', {})
+    const html = await renderToString(app)
+    assert.equal(html.includes('Upgrade'), disabled)
+    assert.equal(renders, disabled ? 0 : 1)
+    assert.equal(TabPage.computed.showTabNavigation.call({ disabled, tabIndices: [{}, {}] }), !disabled)
+  }
+})
