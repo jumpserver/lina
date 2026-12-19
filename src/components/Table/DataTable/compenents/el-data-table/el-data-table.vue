@@ -266,6 +266,7 @@ import isFalsey from './utils/is-falsey'
 import * as queryUtil from './utils/query'
 import transformSearchImmediatelyItem from './utils/search-immediately-item'
 import getSelectStrategy from './utils/select-strategy'
+import { fitPager } from '@/components/Table/Pagination/useListPager'
 import inputModality from '@/components/Settings/inputModality'
 import { isColumnDraggable } from '@/components/Table/AutoDataTable/column-order'
 import {
@@ -945,11 +946,13 @@ export default {
     },
     normalizedExtraPaginationAttrs() {
       const attrs = { ...(this.extraPaginationAttrs || {}) }
-      // Seven numbers and two ellipses take more room as page numbers grow.
-      // Use Element Plus's shorter range before the pager would wrap.
-      const pageCount = Math.ceil(this.total / this.paginationPageSize)
-      if (this.paginationWidth && this.paginationWidth < (pageCount >= 100 ? 400 : 302)) {
-        attrs.pagerCount ??= this.paginationPagerCount
+      if (!attrs.pagerCount && this.paginationWidth) {
+        const pages = Math.ceil(this.total / this.paginationPageSize)
+        const pager = fitPager(this.paginationWidth, this.paginationCurrentPage, pages)
+        if (pager.pagerCount) {
+          attrs.pagerCount = Math.max(this.paginationPagerCount, pager.pagerCount)
+          attrs.class = [attrs.class, pager.class]
+        }
       }
       if ('small' in attrs) {
         if (attrs.small && !attrs.size) {

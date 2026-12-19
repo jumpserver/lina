@@ -18,7 +18,7 @@
           ref="triggerButton"
           :aria-label="buttonTitle"
           :class="{ 'is-active': popoverVisible || selectedNode !== null }"
-          :title="buttonTitle"
+          :title="$hideButtonTooltips ? undefined : buttonTitle"
           class="node-search__button table-tool-button"
           size="small"
           @keydown.up="navigateOpenTree"
@@ -66,7 +66,7 @@
 
     <el-tooltip
       :content="buttonTitle"
-      :disabled="popoverVisible || !triggerElement"
+      :disabled="$hideButtonTooltips || popoverVisible || !triggerElement"
       :show-after="200"
       :virtual-ref="triggerElement"
       placement="top"

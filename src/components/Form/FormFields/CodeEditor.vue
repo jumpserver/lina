@@ -9,9 +9,10 @@
             :prop="item.name"
           >
             <template v-if="item.type === 'button' && !item.isVisible">
-              <el-tooltip :disabled="!item.tip" :content="item.tip">
+              <el-tooltip :disabled="$hideButtonTooltips || !item.tip" :content="item.tip">
                 <el-button
                   :type="item.el && item.el.type"
+                  :aria-label="item.tip || item.name"
                   class="start-stop-btn"
                   :disabled="item.disabled"
                   size="small"
@@ -105,7 +106,7 @@
             </template>
 
             <template v-if="item.type === 'switch'">
-              <el-tooltip :disabled="!item.tip" :content="item.tip">
+              <el-tooltip :disabled="$hideButtonTooltips || !item.tip" :content="item.tip">
                 <el-switch
                   v-model="formModel[item.name]"
                   :active-text="item.name"
@@ -121,20 +122,32 @@
           :class="!isFold ? 'sepcial-icon' : ''"
           class="fold"
         >
-          <el-tooltip :content="$tc('MoreActions')" :show-after="500" placement="top">
+          <el-tooltip
+            :disabled="$hideButtonTooltips"
+            :content="$tc('MoreActions')"
+            :show-after="500"
+            placement="top"
+          >
             <i
               :class="[isFold ? 'fa-angle-double-right' : 'fa-angle-double-down']"
               class="fa"
+              role="button"
+              tabindex="0"
+              :aria-label="$tc('MoreActions')"
+              :aria-expanded="!isFold"
               @click="onChangeFold"
+              @keydown.enter.prevent="onChangeFold"
+              @keydown.space.prevent="onChangeFold"
             />
           </el-tooltip>
         </div>
       </div>
       <div class="right-side">
         <div v-for="(item, index) in toolbar.right" :key="index">
-          <el-tooltip :content="item.tip" :show-after="500">
+          <el-tooltip :disabled="$hideButtonTooltips" :content="item.tip" :show-after="500">
             <el-button
               v-if="item.type === 'button'"
+              :aria-label="item.tip || item.name"
               :disabled="item.disabled"
               size="small"
               type="default"

@@ -1,6 +1,6 @@
 <template>
   <div>
-    <el-link underline="never" @click="toggleDrawer">
+    <el-link underline="never" :aria-label="$tc('SiteMessageList')" @click="toggleDrawer">
       <el-badge
         :hidden="unreadMsgCount === 0"
         :max="99"

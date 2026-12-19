@@ -1,5 +1,10 @@
 <template>
-  <el-tooltip :content="$t('SystemSetting')" :show-after="500" effect="dark">
+  <el-tooltip
+    :disabled="$hideButtonTooltips"
+    :content="$t('SystemSetting')"
+    :show-after="500"
+    effect="dark"
+  >
     <el-link underline="never" :aria-label="$t('SystemSetting')" @click="goToSettings">
       <svg-icon icon-class="nav-setting" />
     </el-link>

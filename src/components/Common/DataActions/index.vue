@@ -54,7 +54,7 @@
               <el-dropdown-item
                 v-bind="{ ...option, icon: '', iconSrc: undefined }"
                 :command="[option, action]"
-                :title="option.tip"
+                :title="$hideButtonTooltips ? undefined : option.tip"
                 class="dropdown-item"
                 @mouseenter="option.showOverflowTooltip && checkLabelOverflow($event, option)"
               >
@@ -62,6 +62,7 @@
                   :content="option.showOverflowTooltip ? option.title : option.tip"
                   :disabled="
                     option.showHelp ||
+                    ($hideButtonTooltips && !option.showOverflowTooltip) ||
                     (option.showOverflowTooltip ? overflowLabel !== option.name : !option.tip)
                   "
                   :popper-class="option.showOverflowTooltip ? 'dropdown-label-tooltip' : ''"
@@ -115,7 +116,7 @@
         <component
           :is="tableTooltip || 'el-tooltip'"
           :content="action.tip"
-          :disabled="!action.tip"
+          :disabled="$hideButtonTooltips || !action.tip"
           :show-after="500"
           :placement="tableTooltip ? 'bottom-end' : 'top'"
         >

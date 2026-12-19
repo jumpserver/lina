@@ -57,7 +57,7 @@
         :content="`${$t('Close')} (Esc)`"
         placement="top"
         :fallback-placements="showScope ? ['left'] : ['bottom']"
-        :disabled="!isOpen"
+        :disabled="$hideButtonTooltips || !isOpen"
         :show-after="500"
         :hide-after="0"
         :trigger-keys="[]"

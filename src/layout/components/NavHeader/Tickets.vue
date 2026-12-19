@@ -1,6 +1,6 @@
 <template>
   <div>
-    <el-link target="_blank" underline="never" @click="goToTickets">
+    <el-link target="_blank" underline="never" :aria-label="$tc('Ticket')" @click="goToTickets">
       <el-badge
         :hidden="assignedTicketCount === 0"
         :value="assignedTicketCount"

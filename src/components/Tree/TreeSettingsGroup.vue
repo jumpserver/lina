@@ -4,7 +4,7 @@
     v-if="enabled !== undefined"
     v-bind="tooltipProps"
     :content="toggleHint"
-    :disabled="!toggleHint"
+    :disabled="$hideButtonTooltips || !toggleHint"
   >
     <li class="x-tree-settings__toggle" @click.stop>
       <el-switch
@@ -29,7 +29,7 @@
         v-for="option in options"
         :key="option.value"
         v-bind="tooltipProps"
-        :disabled="!option.help"
+        :disabled="$hideButtonTooltips || !option.help"
       >
         <template #content>
           <div>{{ option.help }}</div>

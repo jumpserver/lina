@@ -1,7 +1,7 @@
 <template>
   <el-tooltip
     :content="$t('ComponentLogs.LiveHelp')"
-    :disabled="!canHover"
+    :disabled="$hideButtonTooltips"
     :show-after="400"
     placement="top"
   >
@@ -21,9 +21,6 @@ export default {
   components: { Icon },
   props: {
     filters: { type: Object, required: true }
-  },
-  data() {
-    return { canHover: window.matchMedia('(hover: hover)').matches }
   },
   methods: {
     openLive() {

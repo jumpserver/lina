@@ -1,9 +1,10 @@
 <template>
-  <div class="el-page">
+  <div ref="paginationViewport" class="el-page list-pagination-viewport">
     <el-pagination
       v-if="hasPagination"
       v-bind="{
         popperClass: 'list-page-size-options',
+        ...pagerAttrs(paginationCurrentPage, paginationPageSize, total),
         ...normalizedExtraPaginationAttrs,
         currentPage: paginationCurrentPage,
         pageSize: paginationPageSize,
@@ -19,11 +20,13 @@
 </template>
 
 <script>
+import { useListPager } from './useListPager'
+
 const defaultFirstPage = 1
 
 export default {
   name: 'Pagination',
-  components: {},
+  setup: useListPager,
   props: {
     hasPagination: {
       type: Boolean,

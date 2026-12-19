@@ -13,7 +13,12 @@
     <slot name="search" />
     <div class="x-tree__header-actions">
       <slot name="prepend" />
-      <el-tooltip v-if="showSearch" ref="searchTip" v-bind="toolTipProps">
+      <el-tooltip
+        v-if="showSearch"
+        ref="searchTip"
+        v-bind="toolTipProps"
+        :disabled="$hideButtonTooltips"
+      >
         <template #content>
           <span class="tree-search-tip">
             {{ $t('TreeActionSearch') }}
@@ -41,7 +46,7 @@
         ref="settingsTip"
         v-bind="toolTipProps"
         :content="$t('TreeSettings')"
-        :disabled="menuOpen"
+        :disabled="$hideButtonTooltips || menuOpen"
       >
         <span class="tree-tool-host">
           <el-dropdown
@@ -90,8 +95,10 @@
       </el-tooltip>
       <el-tooltip
         v-else-if="collapseSidebar"
+        ref="collapseTip"
+        v-bind="toolTipProps"
         :content="$t('TreeSidebarCollapse')"
-        :trigger-keys="[]"
+        :disabled="$hideButtonTooltips"
         :show-after="450"
         placement="bottom-end"
       >
@@ -100,7 +107,7 @@
             v-if="!showSearch && !$slots.prepend"
             expanded
             class="tree-collapse-trigger"
-            @click="collapseSidebar"
+            @click="handleCollapse"
           />
           <el-button
             v-else
@@ -108,7 +115,7 @@
             aria-expanded="true"
             aria-keyshortcuts="C"
             class="x-tree__tool-button tree-collapse-trigger"
-            @click="collapseSidebar"
+            @click="handleCollapse"
           >
             <svg-icon class="x-tree__tool-icon" icon-class="tree-sidebar-collapse" />
           </el-button>
@@ -161,6 +168,7 @@ const collapseSidebar = computed(() => getTreeSidebarAction?.(toolbar.value))
 const searchButton = ref(null)
 const searchTip = ref(null)
 const settingsTip = ref(null)
+const collapseTip = ref(null)
 const searchFocusReturned = ref(false)
 const dropdown = ref(null)
 const menuOpen = ref(false)
@@ -175,6 +183,12 @@ function updateMenuHeight() {
     : Math.max(anchor.top, window.innerHeight - anchor.bottom)
   // Leave room for the popper gap, border and viewport edge.
   menuMaxHeight.value = Math.max(32, Math.floor(available) - 14)
+}
+
+function handleCollapse(event) {
+  // The tree is hidden with v-show, so its tooltip can outlive the trigger.
+  collapseTip.value?.onClose()
+  collapseSidebar.value(event)
 }
 
 function handleMenuTrigger() {

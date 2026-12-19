@@ -21,17 +21,32 @@
         <Search :can-search-settings="canSearchSettings" :can-search-all="canSearchAll" />
       </li>
       <li class="header-item header-icon">
-        <el-tooltip :content="$tc('SiteMessageList')" :show-after="500" effect="dark">
+        <el-tooltip
+          :disabled="$hideButtonTooltips"
+          :content="$tc('SiteMessageList')"
+          :show-after="500"
+          effect="dark"
+        >
           <SiteMessages />
         </el-tooltip>
       </li>
       <li v-if="$hasPerm(['rbac.view_webterminal'])" class="header-item header-icon">
-        <el-tooltip :content="$tc('WebTerminal')" :show-after="500" effect="dark">
-          <WebTerminal />
+        <el-tooltip
+          :disabled="$hideButtonTooltips"
+          :content="$tc('WebTerminal')"
+          :show-after="500"
+          effect="dark"
+        >
+          <WebTerminal :aria-label="$tc('WebTerminal')" />
         </el-tooltip>
       </li>
       <li v-if="ticketsEnabled" class="header-item header-hover">
-        <el-tooltip :content="$tc('Ticket')" :show-after="500" effect="dark">
+        <el-tooltip
+          :disabled="$hideButtonTooltips"
+          :content="$tc('Ticket')"
+          :show-after="500"
+          effect="dark"
+        >
           <Tickets />
         </el-tooltip>
       </li>
@@ -44,7 +59,7 @@
       </li>
       <li
         v-else-if="hasJumpGate(publicSettings) && $hasPerm('rbac.view_jdmc')"
-        class="header-item header-hover"
+        class="header-item header-hover header-jumpgate"
         @pointerenter="markPointerInteraction"
       >
         <a href="#/settings/jumpgate">{{ $t('JumpGateConsole') }}</a>
@@ -171,6 +186,20 @@ export default {
     cursor: pointer;
     transition: 0.2s;
     opacity: 0.7;
+
+    html.dark & {
+      background-color: rgba(255, 255, 255, 0.08);
+      opacity: 1;
+
+      :deep(.hamburger) {
+        color: #fff;
+      }
+
+      &:hover,
+      &:active {
+        background-color: var(--nav-hover-bg);
+      }
+    }
   }
 
   .navbar-left {
@@ -360,10 +389,25 @@ export default {
     }
 
     .navbar-right {
-      --nav-action-padding: min(6px, 2vw);
+      --nav-action-padding: clamp(4px, 10vw - 20px, 10px);
 
+      flex-shrink: 1;
       min-width: 0;
       margin-right: 4px;
+
+      // Let the text link yield space before shrinking the touch targets.
+      .header-jumpgate {
+        flex-shrink: 1;
+        min-width: 0;
+
+        > a {
+          display: block;
+          overflow: hidden;
+          line-height: $headerHeight;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+      }
 
       .header-profile :deep(.header-menu-trigger) {
         padding-right: 2px;
