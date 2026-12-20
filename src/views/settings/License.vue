@@ -1,45 +1,54 @@
 <template>
   <Page v-bind="$attrs">
     <SettingsFormPanel v-if="!loading" class="license-page" :max-width="760">
-      <SettingsCard
-        :title="$t('License')"
-        :description="publicSettings.XPACK_ENABLED ? $t('ImportLicenseTip') : ''"
-      >
-        <dl class="license-details">
-          <div v-for="item in detailItems" :key="item.key" class="license-details__row">
-            <dt class="settings-field-label">{{ item.key }}</dt>
-            <dd>
-              <a v-if="item.href" :href="item.href" target="_blank" rel="noopener noreferrer">{{
-                item.value
-              }}</a>
-              <template v-else>{{ item.value || '-' }}</template>
-            </dd>
-          </div>
-        </dl>
-        <template #footer>
-          <div class="license-actions settings-form-actions">
-            <el-tooltip
-              :disabled="publicSettings.XPACK_ENABLED"
-              :content="$t('UpgradeEnterpriseEditionHelpText')"
-              placement="top"
-            >
-              <span class="license-actions__wrapper form-action-hint">
-                <el-button
-                  type="primary"
-                  data-setting-field="ImportLicense"
-                  :disabled="!publicSettings.XPACK_ENABLED"
-                  @click="importAction"
-                >
-                  <el-icon><Upload /></el-icon><span>{{ $t('ImportLicense') }}</span>
-                </el-button>
-              </span>
-            </el-tooltip>
-            <el-button class="settings-manage-button" @click="consultAction">
-              <el-icon><ChatDotRound /></el-icon><span>{{ $t('TechnologyConsult') }}</span>
-            </el-button>
-          </div>
-        </template>
-      </SettingsCard>
+      <!-- One surface: the page heading already names the page, so lead with the edition. -->
+      <header class="license-summary">
+        <span class="license-summary__mark" aria-hidden="true">
+          <el-icon><Medal /></el-icon>
+        </span>
+        <div class="license-summary__text">
+          <h2 class="license-summary__title">{{ summary.title }}</h2>
+          <p class="license-summary__meta">{{ summary.meta }}</p>
+          <p v-if="summary.tip" class="license-summary__tip">{{ summary.tip }}</p>
+        </div>
+        <div class="license-summary__actions settings-form-actions">
+          <el-tooltip
+            :disabled="publicSettings.XPACK_ENABLED"
+            :content="$t('UpgradeEnterpriseEditionHelpText')"
+            placement="top"
+          >
+            <span class="license-summary__action-hint form-action-hint">
+              <el-button
+                type="primary"
+                data-setting-field="ImportLicense"
+                :disabled="!publicSettings.XPACK_ENABLED"
+                @click="importAction"
+              >
+                <el-icon><Upload /></el-icon><span>{{ $t('ImportLicense') }}</span>
+              </el-button>
+            </span>
+          </el-tooltip>
+          <el-button class="settings-manage-button" @click="consultAction">
+            <el-icon><ChatDotRound /></el-icon><span>{{ $t('TechnologyConsult') }}</span>
+          </el-button>
+        </div>
+      </header>
+      <dl class="license-facts">
+        <div
+          v-for="item in detailItems"
+          :key="item.key"
+          class="license-facts__item"
+          :class="{ 'license-facts__item--wide': item.wide }"
+        >
+          <dt>{{ item.key }}</dt>
+          <dd>
+            <a v-if="item.href" :href="item.href" target="_blank" rel="noopener noreferrer">{{
+              item.value
+            }}</a>
+            <template v-else>{{ item.value || '-' }}</template>
+          </dd>
+        </div>
+      </dl>
     </SettingsFormPanel>
     <SettingsDialog
       v-model:visible="dialogLicenseImport"
@@ -94,13 +103,13 @@
 <script>
 import { mapGetters } from 'vuex'
 import Page from '@/layout/components/Page'
-import { SettingsCard, SettingsDialog, SettingsFormPanel } from '@/components/Settings'
+import { SettingsDialog, SettingsFormPanel } from '@/components/Settings'
 import '@/components/Settings/controlStyles.scss'
 import { importLicense } from '@/api/settings'
 
 export default {
   name: 'License',
-  components: { Page, SettingsCard, SettingsDialog, SettingsFormPanel },
+  components: { Page, SettingsDialog, SettingsFormPanel },
   props: {
     object: {
       type: Object,
@@ -118,11 +127,24 @@ export default {
   },
   computed: {
     ...mapGetters(['publicSettings', 'hasValidLicense']),
+    summary() {
+      if (!this.hasValidLicense) {
+        return {
+          title: this.$t('CommunityEdition'),
+          meta: this.$t('NeverExpires'),
+          tip: this.publicSettings.XPACK_ENABLED ? this.$t('ImportLicenseTip') : ''
+        }
+      }
+      const license = this.licenseData || {}
+      return {
+        title: license.edition || this.$t('EnterpriseEdition'),
+        meta: `${this.$t('DateExpired')} ${license.date_expired || '-'}`,
+        tip: ''
+      }
+    },
     detailItems() {
       if (!this.hasValidLicense) {
         return [
-          { key: this.$t('Version'), value: this.$t('CommunityEdition') },
-          { key: this.$t('Expired'), value: this.$t('NeverExpires') },
           { key: this.$t('License'), value: 'GPLv3' },
           {
             key: 'GitHub',
@@ -135,13 +157,11 @@ export default {
       return [
         { key: this.$t('SerialNumber'), value: license.serial_no },
         { key: this.$t('Corporation'), value: license.corporation },
-        { key: this.$t('Expired'), value: license.date_expired },
         {
           key: this.$t('AssetsOfNumber'),
           value: license.asset_count == null ? '' : String(license.asset_count)
         },
-        { key: this.$t('Edition'), value: license.edition },
-        { key: this.$t('Comment'), value: license.remark }
+        { key: this.$t('Comment'), value: license.remark, wide: true }
       ]
     }
   },
@@ -197,48 +217,57 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.license-details {
-  display: grid;
-  grid-template-columns: minmax(96px, max-content) minmax(0, 1fr);
-  gap: 16px 32px;
+.license-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--el-border-color-lighter);
+}
+
+.license-summary__mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: var(--el-color-primary);
+  background: var(--el-color-primary-light-9);
+  font-size: 24px;
+}
+
+.license-summary__text {
+  flex: 1 1 220px;
+  min-width: 0;
+
+  p {
+    margin: 4px 0 0;
+    line-height: 1.5;
+  }
+}
+
+.license-summary__title {
   margin: 0;
+  color: var(--color-text-primary);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
-.license-details__row {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: subgrid;
-  align-items: baseline;
-
-  dt,
-  dd {
-    margin: 0;
-    line-height: 1.6;
-    overflow-wrap: anywhere;
-  }
-
-  dd {
-    color: var(--color-text-primary);
-    font-variant-numeric: tabular-nums;
-  }
-
-  a {
-    color: var(--el-color-primary);
-  }
+.license-summary__meta {
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
 }
 
-@container settings-card (max-width: 420px) {
-  .license-details__row {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 4px;
-  }
-
-  .license-details {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.license-summary__tip {
+  color: var(--el-color-warning);
 }
 
-.license-actions {
+.license-summary__actions {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
@@ -252,8 +281,45 @@ export default {
   }
 }
 
-.license-actions__wrapper {
+.license-summary__action-hint {
   display: inline-flex;
+}
+
+.license-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px 32px;
+  margin: 24px 0 0;
+}
+
+.license-facts__item--wide {
+  grid-column: 1 / -1;
+}
+
+.license-facts__item {
+  min-width: 0;
+
+  dt,
+  dd {
+    margin: 0;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  dt {
+    color: var(--color-text-secondary);
+    font-size: 13px;
+  }
+
+  dd {
+    margin-top: 2px;
+    color: var(--color-text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  a {
+    color: var(--el-color-primary);
+  }
 }
 
 .license-file {
