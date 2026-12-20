@@ -21,15 +21,17 @@ export default {
         const themeColor = documentStyle.getPropertyValue('--color-primary')
         const colorValue = themeColor.replace(/#/g, '')
         const subCOlor = mix(colorValue, 'ffffff', 40)
+        // Opaque tints keep the light-mode look of a 50% overlay on white, but
+        // stay visible on dark cards where a translucent color sinks into them.
         return [
           themeColor,
           subCOlor,
           '#F3B44B',
-          'rgba(243, 180, 75, 0.5)',
+          '#F9DAA5',
           '#535C65',
-          'rgba(83, 92, 101, 0.5)',
+          '#A9ADB2',
           '#29448A',
-          'rgba(41, 68, 138, 0.5)'
+          '#94A2C5'
         ]
       }
     },

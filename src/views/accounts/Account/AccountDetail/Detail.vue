@@ -258,7 +258,7 @@ export default {
             return <span>{value?.name}</span>
           },
           su_from: (item, value) => {
-            return <span>{value?.name ? value?.name + `(${value?.username})` : ''}</span>
+            return <span>{value?.name ? value?.name + `(${value?.username})` : '-'}</span>
           }
         }
       }
