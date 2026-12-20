@@ -20,7 +20,8 @@
         :aria-label="
           action.attrs.ariaLabel || [getActionTitle(action), label].filter(Boolean).join(' · ')
         "
-        :plain="action.attrs.plain ?? (iType === 'el-button' && action.attrs.type === 'primary')"
+        :type="controlType"
+        :plain="controlPlain"
         v-on="callbacks"
       >
         {{ label }}
@@ -77,6 +78,20 @@ export default {
           return 'el-button'
       }
     },
+    // Quick-update rows sit in a dense column, so a primary button only gets the tinted
+    // fill when the action opts in with `emphasis`; other primary actions stay neutral.
+    isMutedPrimary() {
+      const { type, emphasis } = this.action.attrs
+      return this.iType === 'el-button' && type === 'primary' && !emphasis
+    },
+    controlType() {
+      return this.isMutedPrimary ? 'default' : this.action.attrs.type
+    },
+    controlPlain() {
+      const { type, plain } = this.action.attrs
+      if (this.isMutedPrimary) return false
+      return plain ?? (this.iType === 'el-button' && type === 'primary')
+    },
     label() {
       return this.action.attrs ? this.action.attrs.label : ''
     },
@@ -129,10 +144,9 @@ export default {
     max-width: 58%;
 
     :deep(.el-button) {
-      min-width: 60px;
       max-width: 100%;
-      padding: 4px 10px;
-      min-height: 26px;
+      padding: 2px 8px;
+      min-height: 24px;
       height: auto;
       font-size: 12px;
       line-height: 1.4;

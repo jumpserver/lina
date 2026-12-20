@@ -4,14 +4,15 @@
       <AutoDetailCard v-bind="detail" :fields="detailFields" :object="object" />
       <template #right>
         <QuickActions :actions="quickActions" type="primary" />
-        <IBox
+        <ActionPanel
           v-if="object.secret_type?.value === 'password' && $hasPerm('tickets.view_ticket')"
+          icon="nav-ticket"
           title="TicketViewSecret"
         >
           <el-button type="primary" @click="requestSecretVisible = true">{{
             $t('OpenTicket')
           }}</el-button>
-        </IBox>
+        </ActionPanel>
         <ViewSecret
           v-if="showViewSecretDialog"
           v-model:visible="showViewSecretDialog"
@@ -42,7 +43,7 @@
 <script lang="jsx">
 import AutoDetailCard from '@/components/Cards/DetailCard/auto.vue'
 import QuickActions from '@/components/Common/QuickActions/index.vue'
-import IBox from '@/components/Common/IBox'
+import ActionPanel from '@/components/Cards/ActionPanel.vue'
 import ViewSecret from '@/components/Apps/AccountListTable/ViewSecret.vue'
 import AccountSecretTicketRequest from './AccountSecretTicketRequest.vue'
 import { openTaskPage } from '@/utils/jms/index'
@@ -56,7 +57,7 @@ export default {
     TwoCol,
     AutoDetailCard,
     QuickActions,
-    IBox,
+    ActionPanel,
     AssetDetail,
     AutomationParamsForm,
     ViewSecret,

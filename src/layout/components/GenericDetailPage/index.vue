@@ -59,6 +59,13 @@
         <el-result v-if="loadError" icon="warning" :title="loadError" />
         <slot v-else />
       </template>
+      <!-- Cover only the content area; the page or drawer around it stays usable. -->
+      <div
+        v-else
+        v-loading="true"
+        class="generic-detail-page__loading"
+        element-loading-background="transparent"
+      />
     </template>
   </TabPage>
 </template>
@@ -495,6 +502,11 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+.generic-detail-page__loading {
+  flex: 1 1 auto;
+  min-height: 240px;
+}
+
 // Standalone detail pages show actions beside the name when there are no tabs.
 .generic-detail-page.tab-page.has-object-heading > :deep(.page-head .page-heading) {
   height: auto;

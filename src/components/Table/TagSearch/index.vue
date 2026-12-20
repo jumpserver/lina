@@ -171,7 +171,7 @@
     </el-input>
     <component
       :is="tableTooltip || 'el-tooltip'"
-      :content="placeholder"
+      :content="focus ? placeholder : $t('SearchShortcutPlaceholder')"
       :disabled="!showPlaceholderTooltip"
       :show-after="400"
       :virtual-ref="searchInputElement"
@@ -498,7 +498,7 @@ export default {
     },
     placeholder() {
       if (!this.focus) {
-        return this.$t('SearchShortcutPlaceholder')
+        return this.$t('Search')
       }
       const operator = this.hasSelectedField ? this.filterOperator : 'icontains_any'
       return this.getOperatorDescription(operator)
@@ -1863,6 +1863,16 @@ $bgColor-muted: var(--el-fill-color-light);
     border-radius: 6px;
     background-color: $bgColor-muted;
     box-shadow: inset 0 -1px 0 $borderColor-neutral-muted;
+  }
+
+  @media (pointer: coarse) {
+    .keydown-focus {
+      display: none;
+    }
+
+    &:not(.is-input-focus):not(.has-search-action) .search-input :deep(.el-input__wrapper) {
+      padding-right: 8px;
+    }
   }
 
   .search-placeholder-icon,

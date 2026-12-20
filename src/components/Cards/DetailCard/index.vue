@@ -147,7 +147,8 @@ export default {
       font-size: 12px;
       line-height: 1.5;
       font-weight: 400;
-      width: 33%;
+      width: min(33%, 164px);
+      height: auto;
       min-width: min(120px, 35%);
       padding: 5px 8px 5px 0;
       overflow-wrap: anywhere;

@@ -1670,6 +1670,16 @@ sources:
     pt_br: 1833da7a04c75b
     vi: 1833da7a04c75b
     zh: 1833da7a04c75b
+  AssetAndNode:
+    es: 193591143ef0b6
+    fr: 193591143ef0b6
+    ja: 193591143ef0b6
+    ko: 193591143ef0b6
+    pt_br: 193591143ef0b6
+    ru: 193591143ef0b6
+    vi: 193591143ef0b6
+    zh: 193591143ef0b6
+    zh_hant: 193591143ef0b6
   AssetConnectivityCreate:
     fr: 4b9d806a8a4b5
     pt_br: 4b9d806a8a4b5
@@ -14866,6 +14876,16 @@ sources:
     vi: 1a992fd795179a
     zh: 1a992fd795179a
     zh_hant: 1a992fd795179a
+  UsersAndUserGroups:
+    es: 19ea2b216df68e
+    fr: 19ea2b216df68e
+    ja: 19ea2b216df68e
+    ko: 19ea2b216df68e
+    pt_br: 19ea2b216df68e
+    ru: 19ea2b216df68e
+    vi: 19ea2b216df68e
+    zh: 19ea2b216df68e
+    zh_hant: 19ea2b216df68e
   ValidityPeriod:
     pt_br: a14c8af28aef9
     vi: a14c8af28aef9

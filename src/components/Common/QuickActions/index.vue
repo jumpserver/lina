@@ -1,5 +1,5 @@
 <template>
-  <ActionPanel v-if="visibleActions.length" :title="title" class="quick-actions">
+  <ActionPanel v-if="visibleActions.length" :icon="icon" :title="title" class="quick-actions">
     <ActionItem
       v-for="action in visibleActions"
       :key="action.key || action.title"
@@ -25,6 +25,7 @@ export default {
     }
   },
   props: {
+    icon: { type: String, default: 'nav-bolt' },
     fa: {
       type: String,
       default: ''

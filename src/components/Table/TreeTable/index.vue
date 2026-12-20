@@ -5,56 +5,62 @@
     :class="{ 'is-resizing': resizing }"
     class="tree-table-content"
   >
-    <div v-show="mountTree && iShowTree" ref="treePanel" :style="leftStyle" class="left">
-      <span v-if="component === 'AutoDataZTree'" class="title">
-        {{ title }}
-      </span>
-      <component
-        v-if="mountTree"
-        v-bind="treeTabConfig"
-        :is="component"
-        :key="componentTreeKey"
-        ref="AutoDataZTree"
-        :setting="treeSetting"
-        class="auto-data-ztree"
-        @tree-init-finish="handleTreeInitFinish"
-        @url-change="handleUrlChange"
-        v-on="forwardedListeners"
-      >
-        <template #rMenu="slotProps">
-          <slot name="rMenu" v-bind="slotProps" />
-        </template>
-      </component>
-    </div>
-    <div
+    <!-- Collapsed or short of room, the tree becomes a rail. Clicking it docks the tree when
+         there is room beside the table, and opens it over the table otherwise. -->
+    <EdgePanel
       v-if="mountTree"
+      :floating="floatingTree || !iShowTree"
+      :expand-inline="!floatingTree"
+      :label="treeLabel"
+      :icon="activeTree?.icon || 'nav-nodes'"
+      @expand="toggleTree"
+    >
+      <div
+        v-show="floatingTree || iShowTree"
+        ref="treePanel"
+        :style="leftStyle"
+        class="left tree-table__panel"
+      >
+        <span v-if="component === 'AutoDataZTree'" class="title">
+          {{ title }}
+        </span>
+        <component
+          v-bind="treeTabConfig"
+          :is="component"
+          :key="componentTreeKey"
+          ref="AutoDataZTree"
+          :setting="treeSetting"
+          class="auto-data-ztree"
+          @tree-init-finish="handleTreeInitFinish"
+          @url-change="handleUrlChange"
+          v-on="forwardedListeners"
+        >
+          <template #rMenu="slotProps">
+            <slot name="rMenu" v-bind="slotProps" />
+          </template>
+        </component>
+      </div>
+    </EdgePanel>
+    <div
+      v-if="mountTree && !floatingTree && iShowTree"
       ref="treeResizer"
-      :class="{ 'is-collapsed': !iShowTree }"
       class="tree-resizer"
       role="separator"
       tabindex="0"
       @keydown.left.prevent="resizeByKeyboard(-16)"
       @keydown.right.prevent="resizeByKeyboard(16)"
     >
-      <span
-        v-if="iShowTree"
-        class="tree-resize-handle"
-        @dblclick="fitTreeWidth"
-        @pointerdown="startResize"
-      />
+      <span class="tree-resize-handle" @dblclick="fitTreeWidth" @pointerdown="startResize" />
       <button
-        :aria-expanded="iShowTree"
+        ref="treeToggle"
+        :aria-expanded="true"
         :aria-label="treeLabel"
         class="tree-toggle"
         type="button"
         @click.stop="toggleTree"
         @pointerdown.stop
       >
-        <span v-if="!iShowTree" class="tree-toggle__label">{{ treeLabel }}</span>
-        <el-icon class="tree-toggle__icon" aria-hidden="true">
-          <ArrowLeftBold v-if="iShowTree" />
-          <ArrowRightBold v-else />
-        </el-icon>
+        <el-icon class="tree-toggle__icon" aria-hidden="true"><ArrowLeftBold /></el-icon>
       </button>
     </div>
     <div class="right">
@@ -81,6 +87,9 @@
 </template>
 
 <script>
+import { useTemplateRef } from 'vue'
+import EdgePanel from '@/components/Common/EdgePanel.vue'
+import { useContainerWidth } from '@/composables/useContainerWidth'
 import IBox from '@/components/Common/IBox/index.vue'
 import Dialog from '@/components/Dialog/index.vue'
 import ListTable from '@/components/Table/DrawerListTable/index.vue'
@@ -99,8 +108,9 @@ const TREE_FIT_MIN_WIDTH = 180
 const TREE_CONTENT_HORIZONTAL_PADDING = 20
 const TREE_CONTENT_COMFORT_GAP = 16
 const TREE_HEADER_GAP = 8
-// Below this viewport width the tree starts collapsed so the table keeps its key columns.
-const TREE_AUTO_COLLAPSE_WIDTH = 1366
+// Leave space for the main columns, their toolbar and the tree splitter.
+const TABLE_PREFERRED_WIDTH = 520
+const SPLITTER_WIDTH = 14
 
 function buildInitialTableConfig(tableConfig, routeQuery = {}) {
   const config = { ...tableConfig }
@@ -121,7 +131,12 @@ function buildInitialTableConfig(tableConfig, routeQuery = {}) {
 
 export default {
   name: 'TreeTable',
+  setup() {
+    const containerWidth = useContainerWidth(useTemplateRef('treeTableContent'))
+    return { containerWidth }
+  },
   components: {
+    EdgePanel,
     ListTable,
     AutoDataZTree,
     FileTree,
@@ -148,7 +163,7 @@ export default {
       type: Boolean,
       default: true
     },
-    // Start collapsed on narrow viewports and remember the user's toggle per page.
+    // Only explicit desktop toggles affect the stored preference.
     rememberTreeState: {
       type: Boolean,
       default: false
@@ -215,11 +230,18 @@ export default {
     }
   },
   computed: {
-    treeLabel() {
+    activeTree() {
       const { submenu, activeMenu } = this.treeTabConfig
-      return submenu?.find((item) => item.name === activeMenu)?.title || this.$t('TreeActions')
+      return submenu?.find((item) => item.name === activeMenu)
+    },
+    treeLabel() {
+      return this.activeTree?.title || this.$t('TreeActions')
+    },
+    floatingTree() {
+      return this.containerWidth < this.treeMinWidth + SPLITTER_WIDTH + TABLE_PREFERRED_WIDTH
     },
     leftStyle() {
+      if (this.floatingTree) return { width: '100%', height: '100%' }
       return {
         width: this.leftWidth === null ? this.treeWidth : `${this.leftWidth}px`
       }
@@ -232,9 +254,9 @@ export default {
     }
   },
   watch: {
-    treeConfig: {
-      handler(val) {},
-      deep: true
+    floatingTree(floating) {
+      if (floating) this.stopResize()
+      else if (this.leftWidth === null) this.initializeTreeWidth()
     },
     iShowTree(val, oldVal) {
       if (val && oldVal === false && this.treeTabConfig.treeComponent !== 'XTree') {
@@ -248,19 +270,14 @@ export default {
     }
   },
   created() {
-    this.syncTreeVisibility()
+    this.iShowTree = this.getInitialTreeVisible()
   },
   mounted() {
-    if (this.rememberTreeState) {
-      this.treeBreakpoint = window.matchMedia(`(min-width: ${TREE_AUTO_COLLAPSE_WIDTH}px)`)
-      this.treeBreakpoint.addEventListener('change', this.syncTreeVisibility)
-    }
     this.$nextTick(() => {
       this.initializeTreeWidth()
     })
   },
   beforeUnmount() {
-    this.treeBreakpoint?.removeEventListener('change', this.syncTreeVisibility)
     this.stopResize()
     if (this.treeFitFrame !== null) {
       window.cancelAnimationFrame(this.treeFitFrame)
@@ -276,6 +293,7 @@ export default {
       return Number.isFinite(width) ? width : containerWidth * DEFAULT_TREE_WIDTH_RATIO
     },
     initializeTreeWidth() {
+      if (this.floatingTree) return
       const containerWidth = this.$refs.treeTableContent?.clientWidth || 0
       if (!containerWidth) {
         return
@@ -333,6 +351,7 @@ export default {
       this.leftWidth = this.clampTreeWidth((this.leftWidth || 0) + offset)
     },
     fitTreeWidth() {
+      if (this.floatingTree) return
       const containerWidth = this.$refs.treeTableContent?.clientWidth || 0
       const treePanel = this.$refs.treePanel
       const treeBody = treePanel?.querySelector('.x-tree__body')
@@ -389,9 +408,6 @@ export default {
       }
       this.$emit('tree-init-finish', tree)
     },
-    syncTreeVisibility() {
-      this.iShowTree = this.getInitialTreeVisible()
-    },
     getInitialTreeVisible() {
       if (!this.showTree) {
         return false
@@ -403,13 +419,20 @@ export default {
       if (stored === '1' || stored === '0') {
         return stored === '1'
       }
-      return window.innerWidth >= TREE_AUTO_COLLAPSE_WIDTH
+      return true
     },
     toggleTree() {
       this.iShowTree = !this.iShowTree
       if (this.rememberTreeState) {
         scopedLocalStorage.setItem(this.treeStateKey, this.iShowTree ? '1' : '0')
       }
+      // The control that was clicked goes away; keep focus on the one that replaces it.
+      this.$nextTick(() => {
+        const next = this.iShowTree
+          ? this.$refs.treeToggle
+          : this.$refs.treeTableContent?.querySelector('.edge-panel__toggle')
+        next?.focus({ preventScroll: true })
+      })
     },
     handleUrlChange(url) {
       if (!url || url === this.iTableConfig.url) {
@@ -473,6 +496,9 @@ export default {
 
 <style lang="scss" scoped>
 .tree-table-content {
+  position: relative;
+  container-type: inline-size;
+  --tree-edge-offset: calc(-1 * var(--page-inline-padding, 20px));
   display: flex;
   flex-wrap: nowrap;
   align-items: stretch;
@@ -560,21 +586,6 @@ export default {
     content: '';
     transition: background-color 0.15s ease;
   }
-
-  &.is-collapsed {
-    flex-basis: 0;
-    width: 0;
-    cursor: default;
-
-    &::before {
-      display: none;
-    }
-
-    .tree-toggle {
-      border-left-color: var(--panel-border-color, var(--el-border-color));
-      transform: translate(-20px, -50%);
-    }
-  }
 }
 
 .tree-resize-handle {
@@ -587,12 +598,12 @@ export default {
   cursor: col-resize;
 }
 
-.tree-table-content:has(.tree-resizer:not(.is-collapsed):hover) .left,
+.tree-table-content:has(.tree-resizer:hover) .left,
 .tree-table-content.is-resizing .left {
   border-right-color: var(--el-color-primary);
 }
 
-.tree-resizer:not(.is-collapsed):hover::before,
+.tree-resizer:hover::before,
 .tree-table-content.is-resizing .tree-resizer::before {
   background: var(--el-color-primary);
 }
@@ -603,16 +614,15 @@ export default {
 
 .tree-toggle {
   position: absolute;
-  top: 40%;
+  top: 0;
   left: 0;
-  transform: translateY(-50%);
   z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
   width: 14px;
-  height: 34px;
+  height: 32px;
   padding: 0;
   border: 1px solid var(--panel-border-color, var(--el-border-color));
   border-left-color: transparent;
@@ -627,12 +637,8 @@ export default {
 
   &::before {
     position: absolute;
-    inset: -10px -3px;
+    inset: 0 0 -6px -3px;
     content: '';
-  }
-
-  .tree-toggle__label {
-    display: none;
   }
 
   .tree-toggle__icon {
@@ -645,8 +651,7 @@ export default {
 }
 
 .tree-table-content:hover .tree-toggle,
-.tree-toggle:focus-visible,
-.tree-resizer.is-collapsed .tree-toggle {
+.tree-toggle:focus-visible {
   opacity: 1;
 }
 
@@ -667,65 +672,14 @@ export default {
   border-radius: 2px;
 }
 
-@media screen and (max-width: 767px) {
-  .tree-table-content {
-    flex-direction: column;
-  }
+.edge-panel.is-floating .tree-table__panel {
+  display: flex;
+  flex-direction: column;
+  border: 0;
 
-  .tree-table-content .left {
-    position: static;
-    width: 100% !important;
-    min-height: 120px;
-    max-height: 240px;
-  }
-
-  .tree-resizer,
-  .tree-resizer.is-collapsed {
-    flex: none;
-    width: 100%;
-    height: 24px;
-    margin-bottom: var(--page-section-gap, 8px);
-
-    &.is-collapsed {
-      height: 30px;
-    }
-  }
-
-  .tree-resize-handle {
-    display: none;
-  }
-
-  .tree-toggle,
-  .tree-resizer.is-collapsed .tree-toggle {
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    gap: 6px;
-    border: 1px solid var(--panel-border-color, var(--el-border-color));
-    border-radius: var(--list-corner-radius, 4px);
-    transform: none;
-    opacity: 1;
-
-    &::before {
-      display: none;
-    }
-
-    .tree-toggle__label {
-      display: block;
-      font-size: 12px;
-      color: var(--el-text-color-regular);
-    }
-
-    .tree-toggle__icon {
-      transform: rotate(90deg);
-    }
-  }
-
-  .right,
-  .transition-box {
+  .auto-data-ztree {
+    flex: 1 1 0;
     min-height: 0;
-    width: 100%;
   }
 }
 </style>

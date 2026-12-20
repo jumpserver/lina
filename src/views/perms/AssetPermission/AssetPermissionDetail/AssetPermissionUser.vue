@@ -84,7 +84,7 @@ export default {
         hasImport: false
       },
       userRelationConfig: {
-        icon: 'fa-user',
+        icon: 'nav-user',
         title: this.$t('AddUserToThisPermission'),
         objectsAjax: {
           url: '/api/v1/users/users/?fields_size=mini&order=name',
@@ -114,7 +114,7 @@ export default {
         }
       },
       groupRelationConfig: {
-        icon: 'fa-group',
+        icon: 'nav-user-group',
         title: this.$t('AddUserGroupToThisPermission'),
         objectsAjax: {
           url: '/api/v1/users/groups/'

@@ -86,7 +86,7 @@ export default {
         hasMoreActions: false
       },
       assetRelationConfig: {
-        icon: 'fa-edit',
+        icon: 'nav-server',
         title: this.$t('AddAsset'),
         disabled: this.$store.getters.currentOrgIsRoot,
         canSelect: (row, index) => {
@@ -106,7 +106,7 @@ export default {
         }
       },
       nodeRelationConfig: {
-        icon: 'fa-edit',
+        icon: 'nav-nodes',
         title: this.$t('AddNode'),
         objectsAjax: {
           url: `/api/v1/assets/nodes/`,

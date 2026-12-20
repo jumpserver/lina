@@ -5,9 +5,8 @@
     :visible="visible"
     :title="dialogTitle"
     :class="['asset-dialog', { 'asset-dialog--danger-selection': dangerSelection }]"
-    max-width="1000px"
     top="3vh"
-    width="72vw"
+    width="1000px"
     @cancel="handleCancel"
     @close="handleClose"
     @confirm="handleConfirm"
@@ -28,8 +27,8 @@
       :tree-setting="iTreeSetting"
       :tree-url-query="treeUrlQuery"
       :tree-url="`${baseNodeUrl}children/tree/`"
-      :tree-min-width="280"
-      tree-width="300px"
+      :tree-min-width="240"
+      tree-width="280px"
       :url="baseUrl"
       class="tree-table"
       @active-tree-ready="handleTreeViewChange"
@@ -452,6 +451,7 @@ export default {
   }
 
   .tree-table {
+    --tree-edge-offset: 0px;
     flex: 1 1 0;
     display: flex;
     align-items: stretch;
@@ -465,7 +465,7 @@ export default {
   }
 
   // ---------- 左:资产树 / 类型树 侧栏 ----------
-  .tree-table > .left {
+  .tree-table .tree-table__panel {
     position: relative;
     align-self: stretch;
     height: auto;
@@ -631,18 +631,29 @@ export default {
   }
 
   // 折叠后将展开按钮留在内容区内，避免被弹窗的 overflow 裁掉。
-  .tree-table .tree-resizer.is-collapsed {
-    .tree-toggle {
-      transform: translate(0, -50%);
+  @media (min-width: 768px) {
+    .tree-table .tree-resizer.is-collapsed {
+      + .right .transition-box {
+        padding-left: 20px;
+      }
+    }
+  }
+
+  // Keep the edge toggle clear of the selection column in the modal.
+  @media (max-width: 767px) {
+    .el-dialog__body > div {
+      padding: 8px;
     }
 
-    + .right .transition-box {
-      padding-left: 20px;
+    .tree-table {
+      overflow: visible;
+      --tree-edge-offset: -8px;
     }
   }
 }
 
 .asset-selected-items-popper.el-popper {
+  max-width: calc(100vw - 24px);
   padding: 0;
   overflow: hidden;
   border-color: var(--el-border-color-light);

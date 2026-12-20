@@ -2,7 +2,7 @@
   <TwoCol>
     <AutoDetailCard :fields="detailFields" :object="object" :url="url" />
     <template #right>
-      <IBox :title="$tc('Permissions')">
+      <ActionPanel icon="nav-shield" :title="$tc('Permissions')">
         <div style="height: 10%">
           <el-button
             :disabled="isDisabled"
@@ -19,13 +19,13 @@
             <AutoDataZTree v-if="!loading" ref="tree" :setting="setting" />
           </div>
         </div>
-      </IBox>
+      </ActionPanel>
     </template>
   </TwoCol>
 </template>
 
 <script>
-import { IBox } from '@/components'
+import ActionPanel from '@/components/Cards/ActionPanel.vue'
 import AutoDetailCard from '@/components/Cards/DetailCard/auto'
 import AutoDataZTree from '@/components/Tree/AutoDataZTree'
 import TwoCol from '@/layout/components/Page/TwoColPage.vue'
@@ -38,7 +38,7 @@ export default {
     TwoCol,
     AutoDataZTree,
     AutoDetailCard,
-    IBox
+    ActionPanel
   },
   props: {
     object: {

@@ -344,6 +344,19 @@ html.dark .el-data-table__surface {
 }
 
 // Keep the pager together when the table shares its width with a tree or drawer.
+@mixin wrap-pager {
+  &::before {
+    content: '';
+    order: 1;
+    flex-basis: 100%;
+    height: 8px;
+  }
+
+  > :is(.btn-prev, .el-pager, .btn-next, .el-pagination__jump) {
+    order: 2;
+  }
+}
+
 @container (max-width: 480px) {
   .el-data-table :deep(.el-pagination) {
     padding: 0 10px 10px;
@@ -351,16 +364,13 @@ html.dark .el-data-table__surface {
     justify-content: center;
 
     &:has(.el-pager li:nth-child(4)) {
-      &::before {
-        content: '';
-        order: 1;
-        flex-basis: 100%;
-        height: 8px;
-      }
-
-      > :is(.btn-prev, .el-pager, .btn-next, .el-pagination__jump) {
-        order: 2;
-      }
+      @include wrap-pager;
     }
+  }
+}
+
+@container (max-width: 320px) {
+  .el-data-table :deep(.el-pagination) {
+    @include wrap-pager;
   }
 }

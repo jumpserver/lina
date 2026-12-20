@@ -1,15 +1,21 @@
 <template>
-  <ActionPanel :title="title" :type="type" class="relation-panel asset-relation-box the-box">
+  <ActionPanel
+    :icon="icon"
+    :pending="selection.length"
+    :title="title"
+    :type="type"
+    class="relation-panel asset-relation-box the-box"
+  >
     <div class="relation-editor">
       <AssetSelect
         ref="assetSelect"
         :can-select="canSelect"
-        :disabled="disabled || submitLoading"
+        :disabled="isDisabled || submitLoading"
         @change="selection = $event"
       />
       <el-button
         :aria-label="[$t('Add'), title].join(' · ')"
-        :disabled="!!disabled || !selection.length"
+        :disabled="isDisabled || !selection.length"
         :loading="submitLoading"
         plain
         type="primary"
@@ -37,7 +43,7 @@ export default {
     },
     icon: {
       type: String,
-      default: ''
+      default: 'nav-server'
     },
     type: {
       type: String,
@@ -69,9 +75,14 @@ export default {
   data() {
     return { selection: [], submitLoading: false }
   },
+  computed: {
+    isDisabled() {
+      return typeof this.disabled === 'function' ? this.disabled() : this.disabled
+    }
+  },
   methods: {
     async addObjects() {
-      if (this.submitLoading || this.disabled) return
+      if (this.submitLoading || this.isDisabled) return
       const objects = this.$refs.assetSelect.getSelectedValue()
       if (!objects.length) return
       this.submitLoading = true

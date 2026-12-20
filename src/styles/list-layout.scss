@@ -49,24 +49,15 @@ body:has(.chat-ai-portal.is-default-position) .app-main {
     margin-bottom: 0;
   }
 
+  // TwoCol's narrow relation layout places its rail beside the open panel and the table.
+  &.relation-layout.is-rail {
+    display: grid !important;
+  }
+
   &.tree-table-content {
     flex-direction: row;
 
-    @media (max-width: 767px) {
-      flex-direction: column;
-
-      > .left {
-        flex: 0 1 min(30%, 210px);
-        width: 100% !important;
-      }
-
-      > .right {
-        flex: 1 1 auto;
-        min-height: 0;
-      }
-    }
-
-    > .left {
+    .tree-table__panel {
       display: flex;
       flex-direction: column;
       min-height: 0;
@@ -107,6 +98,43 @@ body:has(.chat-ai-portal.is-default-position) .app-main {
   flex-direction: column;
   min-height: 0;
   min-width: 0;
+}
+
+// Keep a folded tree beside both the page notice and its list. The toggle
+// sets the first column's width, and the notice can wrap or be dismissed.
+@supports (grid-template-rows: subgrid) {
+  .page
+    [data-list-layout='viewport']:has(
+      > :is(.page-alert, .tab-page-alert)
+        + .tree-table-content
+        > :is(.edge-panel.is-floating, .tree-resizer.is-collapsed)
+    ) {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / auto minmax(0, 1fr);
+    column-gap: 0;
+    container-type: inline-size;
+
+    > :is(.page-alert, .tab-page-alert) {
+      grid-area: 1 / 2;
+      z-index: 1;
+    }
+
+    > .tree-table-content {
+      display: grid !important;
+      grid-area: 1 / 1 / -1 / -1;
+      grid-template: subgrid / subgrid;
+      container-type: normal;
+
+      > .edge-panel,
+      > .tree-resizer.is-collapsed {
+        grid-area: 1 / 1 / -1;
+      }
+
+      > .right {
+        grid-area: 2 / 2;
+      }
+    }
+  }
 }
 
 .page .list-table--fill-height {

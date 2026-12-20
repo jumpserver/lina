@@ -78,6 +78,7 @@ export default {
           title: this.$t('ResetPassword'),
           attrs: {
             type: 'primary',
+            emphasis: true,
             disabled: this.object.source.value !== 'local' || !canManageUser,
             label: this.$t('Send')
           },
@@ -258,7 +259,7 @@ export default {
         'comment'
       ],
       relationConfig: {
-        icon: 'fa-user',
+        icon: 'nav-user-group',
         title: this.$t('UserGroups'),
         objectsAjax: {
           url: '/api/v1/users/groups/?fields_size=mini&order=name'

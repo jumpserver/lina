@@ -125,16 +125,19 @@
             placement="top"
           >
             <el-button
-              :aria-label="$t('Filter')"
+              :aria-label="quickFilterLabel"
               :aria-expanded="quickFilterExpand"
               :aria-pressed="quickFilterExpand"
               :class="{ 'is-active': quickFilterExpand }"
-              :title="$t('Filter')"
+              :title="quickFilterLabel"
               class="quick-filter-toggle search-filter table-tool-button"
               @click="$emit('update:quick-filter-expand', !quickFilterExpand)"
             >
               <svg-icon icon-class="list-filter" />
               <span class="filter-label">{{ $t('Filter') }}</span>
+              <span v-if="quickFilterCount" class="filter-count" aria-hidden="true">
+                {{ quickFilterCount }}
+              </span>
             </el-button>
           </el-tooltip>
         </div>
@@ -354,6 +357,11 @@ export default {
       type: Boolean,
       default: true
     },
+    // Number of quick filters applied, whether or not their panel is open.
+    quickFilterCount: {
+      type: Number,
+      default: 0
+    },
     hasLeftActions: defaultTrue,
     hasSearch: defaultTrue,
     hasRightActions: defaultTrue,
@@ -437,6 +445,10 @@ export default {
     }
   },
   computed: {
+    quickFilterLabel() {
+      const label = this.$t('Filter')
+      return this.quickFilterCount ? `${label} (${this.quickFilterCount})` : label
+    },
     hasSelectedRows() {
       return this.selectedRows.length > 0
     },
@@ -1117,6 +1129,28 @@ export default {
     display: none;
   }
 
+  // Icon-only button: the count sits on the icon's corner.
+  .quick-filter-toggle {
+    position: relative;
+  }
+
+  .filter-count {
+    position: absolute;
+    top: 1px;
+    right: 0;
+    min-width: 14px;
+    height: 14px;
+    padding: 0 3px;
+    box-sizing: border-box;
+    color: var(--el-color-white);
+    background: var(--el-color-primary);
+    border-radius: 7px;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 14px;
+    text-align: center;
+  }
+
   &:not(.is-compact) {
     .right-side:has(.right-side-actions .el-button) {
       position: relative;
@@ -1134,6 +1168,7 @@ export default {
   &.is-compact {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
+    container: compact-tools / inline-size;
 
     .left-side {
       grid-area: 1 / 1;
@@ -1180,6 +1215,13 @@ export default {
     }
   }
 
+  @container compact-tools (width < 360px) {
+    .left-side {
+      --data-actions-gap: 4px;
+      --data-actions-padding-x: 5px;
+    }
+  }
+
   :deep(.right-side-actions .el-button),
   :deep(.table-tool-button.el-button) {
     display: inline-flex;
@@ -1188,6 +1230,7 @@ export default {
     box-sizing: border-box;
     width: var(--table-tool-size);
     min-width: var(--table-tool-size);
+    min-height: var(--table-tool-size);
     height: var(--table-tool-size);
     margin: 0;
     padding: 0;
@@ -1238,6 +1281,19 @@ export default {
     .filter-label {
       display: inline;
       margin-left: 5px;
+    }
+
+    // With the label shown, the count follows it in line.
+    .filter-count {
+      position: static;
+      min-width: 16px;
+      height: 16px;
+      margin-left: 5px;
+      padding: 0 4px;
+      color: var(--el-color-primary);
+      background: var(--el-color-primary-light-9);
+      border-radius: 8px;
+      line-height: 16px;
     }
   }
 

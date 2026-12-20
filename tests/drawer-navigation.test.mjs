@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
-import { parse } from '@vue/compiler-sfc'
+import { compileScript, parse } from '@vue/compiler-sfc'
 import { compile } from '@vue/compiler-dom'
 import { renderToString } from '@vue/server-renderer'
 import * as Vue from 'vue'
@@ -705,12 +705,21 @@ test('asset drawers expose edit and delete using asset permissions even over ano
   }
   const path = 'views/assets/Asset/AssetDetail/index.vue'
   const AssetDetail = await load(path, {
-    GenericDetailPage: DetailPage, TabPage, Detail: {}, Account: {}, PermUserList: {},
-    AssetSession: {}, AssetCommand: {}, _: lodash, buildAssetHeading: () => null,
-    publishAssetPageContext() {}, clearAssetPageContext() {}
+    GenericDetailPage: DetailPage,
+    TabPage,
+    Detail: {},
+    Account: {},
+    PermUserList: {},
+    AssetSession: {},
+    AssetCommand: {},
+    _: lodash,
+    buildAssetHeading: () => null,
+    publishAssetPageContext() {},
+    clearAssetPageContext() {}
   })
   const { code } = compile(parse(await source(path)).descriptor.template.content, {
-    mode: 'function', prefixIdentifiers: true
+    mode: 'function',
+    prefixIdentifiers: true
   })
   AssetDetail.render = new Function('Vue', code)(Vue)
   const router = createRouter({
@@ -719,7 +728,8 @@ test('asset drawers expose edit and delete using asset permissions even over ano
   })
   await router.push('/accounts')
   const app = renderer().createApp(Drawer, {
-    visible: true, component: AssetDetail,
+    visible: true,
+    component: AssetDetail,
     componentProps: { drawerContext: { isDrawer: true, action: 'detail', id: 'A' } }
   })
   const permissions = new Set(['assets.change_asset', 'assets.delete_asset'])
@@ -736,10 +746,17 @@ test('asset drawers expose edit and delete using asset permissions even over ano
   await flush()
   assert.equal(detail.inDrawerHeader, true)
   assert.equal(detail.hasRightSide, true)
-  const actions = () => detail.primaryActions.map((a) => [a.name, a.iconOnly, lodash.result(a, 'can')])
-  assert.deepEqual(actions(), [['update', true, true], ['delete', true, true]])
+  const actions = () =>
+    detail.primaryActions.map((a) => [a.name, a.iconOnly, lodash.result(a, 'can')])
+  assert.deepEqual(actions(), [
+    ['update', true, true],
+    ['delete', true, true]
+  ])
   permissions.delete('assets.delete_asset')
-  assert.deepEqual(actions(), [['update', true, true], ['delete', true, false]])
+  assert.deepEqual(actions(), [
+    ['update', true, true],
+    ['delete', true, false]
+  ])
   app.unmount()
 })
 
@@ -821,7 +838,10 @@ test('detail and form pages use their entry context for presentation on first re
   assert.equal(overlay.$refs.form.pageAttrs.hideHeading, true)
   assert.deepEqual(
     vm.$refs.detail.primaryActions.map((a) => [a.name, a.iconOnly]),
-    [['update', true], ['delete', true]]
+    [
+      ['update', true],
+      ['delete', true]
+    ]
   )
   assert.deepEqual(vm.$refs.detail.secondaryActions, [])
   assert.equal(vm.$refs.detail.actionsSlot, 'headingActions')
@@ -874,17 +894,39 @@ test('detail actions appear once, beside visible tabs or in the page or drawer h
           ActionsGroup: () => h('button', 'Edit')
         },
         setup: () => ({
-          drawer, inDrawerHeader: drawer, drawerHeader: { targetId: 'drawer-heading' },
-          detailTitle: 'Object', title: '', headingTitle: 'Object', drawerHeadingTitle: 'Object',
-          loadedHeading: {}, iActiveMenu: 'basic', handleTabClick() {},
+          drawer,
+          inDrawerHeader: drawer,
+          drawerHeader: { targetId: 'drawer-heading' },
+          detailTitle: 'Object',
+          title: '',
+          headingTitle: 'Object',
+          drawerHeadingTitle: 'Object',
+          loadedHeading: {},
+          iActiveMenu: 'basic',
+          handleTabClick() {},
           iSubmenu: [{ name: 'basic' }, { name: 'activity', hidden: () => !hasTabs }],
-          loading: false, loadError: '', hasRightSide: true, hasPageActions: true,
-          actionsSlot: 'headingActions', primaryActions: [], secondaryActions: [], moreActionBtn: {}
+          loading: false,
+          loadError: '',
+          hasRightSide: true,
+          hasPageActions: true,
+          actionsSlot: 'headingActions',
+          primaryActions: [],
+          secondaryActions: [],
+          moreActionBtn: {}
         })
       }
       const app = Vue.createSSRApp(detail)
       app.config.globalProperties.$route = { path: '/objects/A', query: {} }
-      for (const name of ['ElTabs', 'ElTabPane', 'ElTooltip', 'ElButton', 'ElIcon', 'InfoFilled', 'ElAlert', 'ElResult']) {
+      for (const name of [
+        'ElTabs',
+        'ElTabPane',
+        'ElTooltip',
+        'ElButton',
+        'ElIcon',
+        'InfoFilled',
+        'ElAlert',
+        'ElResult'
+      ]) {
         app.component(name, () => h('div'))
       }
       app.directive('sanitize', {})
@@ -945,7 +987,10 @@ test('unavailable pages render the upgrade notice without mounting their data vi
     props: ['disabled'],
     render: new Function('Vue', code)(Vue),
     setup: () => ({
-      noTitle: false, pageContentCentered: false, showHeading: false, iHelpMessage: ''
+      noTitle: false,
+      pageContentCentered: false,
+      showHeading: false,
+      iHelpMessage: ''
     }),
     components: {
       PageContent: (_, { slots }) => h('main', slots.default()),
@@ -957,10 +1002,11 @@ test('unavailable pages render the upgrade notice without mounting their data vi
   for (const disabled of [true, false]) {
     let renders = 0
     const app = Vue.createSSRApp({
-      render: () => h(Page, { disabled }, () => {
-        renders++
-        return h('table')
-      })
+      render: () =>
+        h(Page, { disabled }, () => {
+          renders++
+          return h('table')
+        })
     })
     for (const name of ['ElButton', 'ElTooltip', 'ElIcon', 'InfoFilled', 'ElAlert', 'SvgIcon']) {
       app.component(name, () => null)
@@ -969,6 +1015,197 @@ test('unavailable pages render the upgrade notice without mounting their data vi
     const html = await renderToString(app)
     assert.equal(html.includes('Upgrade'), disabled)
     assert.equal(renders, disabled ? 0 : 1)
-    assert.equal(TabPage.computed.showTabNavigation.call({ disabled, tabIndices: [{}, {}] }), !disabled)
+    assert.equal(
+      TabPage.computed.showTabNavigation.call({ disabled, tabIndices: [{}, {}] }),
+      !disabled
+    )
   }
+})
+
+test('relation panels keep pending choices on failure and ignore repeated submissions', async () => {
+  const card = await load('components/Cards/RelationCard/index.vue', {
+    Select2: {},
+    ActionPanel: {},
+    mapGetters
+  })
+  let requests = 0
+  let request = Promise.withResolvers()
+  const view = {
+    ...card.methods,
+    select2: { value: ['group-1'] },
+    $refs: { select2: { clearSelected() {} } },
+    disabled: () => false,
+    get iDisabled() {
+      return card.computed.iDisabled.call(this)
+    },
+    performAdd() {
+      requests++
+      return request.promise
+    },
+    onAddSuccess() {}
+  }
+  const count = () => card.computed.selectionCount.call(view)
+  const first = view.addObjects()
+  await view.addObjects()
+  assert.equal(requests, 1)
+  request.reject(new Error('failed'))
+  await assert.rejects(first, /failed/)
+  assert.equal(count(), 1)
+  assert.equal(view.submitLoading, false)
+
+  request = Promise.withResolvers()
+  request.resolve()
+  await view.addObjects()
+  assert.equal(requests, 2)
+  assert.equal(count(), 0)
+  await view.addObjects()
+  assert.equal(requests, 2)
+})
+
+test('asset selection passes relation limits through to the picker dialog', async () => {
+  const path = 'components/Apps/AssetSelect/index.vue'
+  const canSelect = (row) => row.id !== 'linked'
+  const dialog = {
+    props: ['canSelect'],
+    render() {
+      assert.equal(this.canSelect({ id: 'linked' }), false)
+      assert.equal(this.canSelect({ id: 'new' }), true)
+      return h('aside', 'picker')
+    }
+  }
+  const picker = await load(path, {
+    AssetSelectDialog: dialog,
+    UserAssetSelectDialog: dialog,
+    _: lodash
+  })
+  const { code } = compile(parse(await source(path)).descriptor.template.content, {
+    mode: 'function',
+    prefixIdentifiers: true
+  })
+  picker.render = new Function('Vue', code)(Vue)
+  picker.created = function () {
+    this.openDialog()
+  }
+  const app = Vue.createSSRApp(picker, { canSelect })
+  app.config.globalProperties.$t = (key) => key
+  for (const name of ['ElTag', 'ElIcon', 'Search']) app.component(name, () => null)
+  assert.match(await renderToString(app), /picker/)
+})
+
+test('the tree rail opens only on click and docks when there is room', async (t) => {
+  const doc = new EventTarget()
+  const { descriptor } = parse(await source('components/Common/EdgePanel.vue'))
+  const script = compileScript(descriptor, { id: 'edge-panel' }).content
+  const panel = new Function(
+    'Vue',
+    'document',
+    script.replace(/import (.*) from 'vue'/, 'const $1 = Vue').replace('export default', 'return')
+  )(Vue, doc)
+  const expandInline = Vue.ref(true)
+  const expanded = []
+  let tree
+  const component = {
+    props: panel.props,
+    setup(props, context) {
+      tree = panel.setup(props, context)
+      return () => null
+    }
+  }
+  const app = renderer().createApp({
+    setup() {
+      return () =>
+        h(component, {
+          icon: 'tree',
+          label: 'tree',
+          floating: true,
+          expandInline: expandInline.value,
+          onExpand: () => expanded.push(true)
+        })
+    }
+  })
+  app.mount({ children: [] })
+  t.after(() => app.unmount())
+  const inside = { closest: () => null }
+  tree.root.value = { contains: (target) => target === inside }
+  tree.surface.value = { querySelector: () => null }
+
+  tree.toggle()
+  assert.deepEqual(expanded, [true])
+  assert.equal(tree.open.value, false)
+
+  expandInline.value = false
+  await nextTick()
+  tree.toggle()
+  await nextTick()
+  assert.equal(tree.open.value, true)
+  // Picking nodes keeps the tree open; a click elsewhere closes it.
+  const pointerdown = (target) => {
+    const event = new Event('pointerdown')
+    Object.defineProperty(event, 'target', { value: target })
+    doc.dispatchEvent(event)
+  }
+  pointerdown(inside)
+  assert.equal(tree.open.value, true)
+  pointerdown({ closest: () => null })
+  assert.equal(tree.open.value, false)
+
+  tree.toggle()
+  await nextTick()
+  expandInline.value = true
+  await nextTick()
+  assert.equal(tree.open.value, false)
+  assert.deepEqual(expanded, [true])
+})
+
+test('narrow detail pages fold panels into a rail that opens one at a time', async () => {
+  const width = Vue.ref(1000)
+  const TwoCol = await load('layout/components/Page/TwoColPage.vue', {
+    ...Vue,
+    useContainerWidth: () => width,
+    DetailPanelRail: {}
+  })
+  let layout
+  let view
+  const app = renderer().createApp({
+    setup() {
+      view = TwoCol.setup()
+      return () =>
+        h({
+          setup() {
+            layout = Vue.inject('detailPanels')
+            return () => null
+          }
+        })
+    }
+  })
+  app.mount({ children: [] })
+  const quick = { id: 'quick' }
+  const groups = { id: 'groups' }
+  layout.add(quick)
+  assert.equal(view.rail.value, false)
+  width.value = 600
+  assert.equal(layout.narrow.value, true)
+  assert.equal(view.rail.value, true, 'a lone quick actions panel folds into the rail too')
+  layout.add(groups)
+  assert.equal(view.rail.value, true)
+  assert.deepEqual(
+    view.tabs.value.map((panel) => panel.id),
+    ['quick', 'groups']
+  )
+  assert.equal(layout.active.value, null, 'the rail starts folded')
+  view.toggle('groups')
+  assert.equal(layout.active.value, 'groups')
+  view.toggle('quick')
+  assert.equal(layout.active.value, 'quick', 'opening a panel folds the other')
+  view.toggle('quick')
+  assert.equal(layout.active.value, null)
+  view.toggle('groups')
+  layout.remove(quick)
+  assert.equal(view.rail.value, true, 'a lone editor keeps its rail')
+  layout.remove(groups)
+  assert.equal(layout.active.value, null)
+  layout.add(groups)
+  width.value = 1000
+  assert.equal(view.rail.value, false)
+  app.unmount()
 })

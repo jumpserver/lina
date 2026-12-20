@@ -1,23 +1,41 @@
 <template>
-  <div v-if="relations" class="relation-layout">
-    <div class="relation-layout__tools"><slot name="right" /></div>
-    <slot />
+  <div
+    v-if="relations"
+    ref="container"
+    class="relation-layout"
+    :class="{ 'is-narrow': narrow, 'is-rail': rail }"
+  >
+    <div class="relation-layout__tools">
+      <DetailPanelRail v-if="rail" :active="active" :panels="tabs" @toggle="toggle" />
+      <slot name="right" />
+    </div>
+    <div class="relation-layout__main">
+      <slot />
+    </div>
   </div>
   <el-row
     v-else
-    :gutter="gutter"
+    ref="container"
+    :gutter="$slots.right ? 0 : gutter"
     :class="{
       'detail-columns': $slots.right,
+      'is-narrow': narrow && $slots.right,
+      'is-rail': rail && $slots.right,
       'detail-columns--standard': left === 14 && right === 10
     }"
   >
     <template v-if="$slots.right">
       <!-- 默认插槽内容 -->
-      <el-col class="detail-columns__main" :md="left" :sm="24">
+      <el-col class="detail-columns__main" :span="left">
         <slot />
       </el-col>
       <!-- 右侧插槽 -->
-      <el-col class="detail-columns__side" :md="right" :sm="24">
+      <el-col
+        class="detail-columns__side"
+        :span="right"
+        :style="{ paddingLeft: narrow ? 0 : gutter + 'px' }"
+      >
+        <DetailPanelRail v-if="rail" :active="active" :panels="tabs" @toggle="toggle" />
         <slot name="right" />
       </el-col>
     </template>
@@ -31,8 +49,46 @@
 </template>
 
 <script>
+import { computed, nextTick, provide, ref, shallowReactive } from 'vue'
+import { useContainerWidth } from '@/composables/useContainerWidth'
+import DetailPanelRail from './DetailPanelRail.vue'
+
+// At 800px the standard layout has 500px for the record and 300px for its tools.
+const DETAIL_PANELS_MIN_WIDTH = 800
+
 export default {
   name: 'TwoCol',
+  components: { DetailPanelRail },
+  setup() {
+    const container = ref()
+    const width = useContainerWidth(container)
+    const narrow = computed(() => width.value < DETAIL_PANELS_MIN_WIDTH)
+    // ActionPanels register here. Short of room, they fold into a rail on the right edge.
+    // A click opens one panel above the record and pushes it down: beside it, the record
+    // or table would be squeezed below a readable width.
+    const panels = shallowReactive(new Set())
+    const tabs = computed(() => [...panels])
+    const rail = computed(() => narrow.value && panels.size > 0)
+    const active = ref(null)
+    const toggle = async (id) => {
+      active.value = active.value === id ? null : id
+      if (!active.value) return
+      // The sticky rail may be clicked far down the record; bring the panel into view.
+      await nextTick()
+      globalThis.document?.getElementById(id)?.scrollIntoView({ block: 'nearest' })
+    }
+    provide('detailPanels', {
+      narrow,
+      rail,
+      active,
+      add: (entry) => panels.add(entry),
+      remove(entry) {
+        panels.delete(entry)
+        if (active.value === entry.id) active.value = null
+      }
+    })
+    return { container, narrow, tabs, rail, active, toggle }
+  },
   props: {
     relations: Boolean,
     gutter: {
@@ -56,12 +112,14 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.detail-columns {
-  container: detail-columns / inline-size;
+.detail-columns,
+.relation-layout {
+  container-type: inline-size;
 }
 
 .detail-columns__main,
-.detail-columns__side {
+.detail-columns__side,
+.relation-layout__main {
   min-width: 0;
 }
 
@@ -69,45 +127,92 @@ export default {
   display: none;
 }
 
+.detail-columns__main :deep(.ibox) {
+  margin-bottom: 10px;
+}
+
 // Keep the reading column useful even if a wide desktop has a narrow drawer.
-@container detail-columns (min-width: 760px) {
-  .detail-columns--standard .detail-columns__main,
+.detail-columns:not(.is-narrow) {
+  .detail-columns__side:not(:empty) {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  &.detail-columns--standard .detail-columns__main,
   .detail-columns__main:has(+ .detail-columns__side:empty) {
     flex: 1 1 0;
     max-width: 100%;
   }
 
-  .detail-columns--standard .detail-columns__side {
+  &.detail-columns--standard .detail-columns__side {
     flex: 0 0 clamp(300px, 33%, 380px);
     max-width: none;
   }
-}
-
-@container detail-columns (width < 760px) {
-  .detail-columns__main,
-  .detail-columns__side {
-    flex: 0 0 100%;
-    max-width: 100%;
-  }
-
-  .detail-columns__side:has(.action-panel) {
-    order: -1;
-  }
-}
-
-.relation-layout {
-  container: relation-layout / inline-size;
-  min-width: 0;
 }
 
 .relation-layout__tools {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
   align-items: start;
+  min-width: 0;
   gap: 10px;
 
   &:not(:empty) {
     margin-bottom: 12px;
+  }
+}
+
+.is-narrow {
+  > .detail-columns__main,
+  > .relation-layout__main {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  // Side content without panels stacks below the record.
+  &:not(.is-rail) {
+    > .detail-columns__main,
+    > .detail-columns__side {
+      flex: 0 0 100%;
+    }
+
+    > .detail-columns__side {
+      max-width: 100%;
+    }
+  }
+}
+
+// The rail keeps the right edge. The open panel sits above the record or table and
+// pushes it down, so both keep the full width left of the rail.
+.is-rail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  // In a viewport-height list the table row takes the remaining height and scrolls inside.
+  grid-template-rows: auto minmax(0, 1fr);
+  column-gap: 8px;
+
+  > .detail-columns__main,
+  > .relation-layout__main {
+    grid-area: 2 / 1;
+    max-width: 100%;
+  }
+
+  > .detail-columns__side,
+  > .relation-layout__tools {
+    display: contents;
+  }
+
+  > .detail-columns__side > :deep(*),
+  > .relation-layout__tools > :deep(*) {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+
+  > .detail-columns__side > .detail-panel-rail,
+  > .relation-layout__tools > .detail-panel-rail {
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: start;
   }
 }
 </style>

@@ -1,8 +1,10 @@
 <template>
   <ActionPanel
+    :icon="icon"
     :title="title"
     :type="type"
-    :count="showHasObjects && !params.hasMore && iHasObjects.length ? iHasObjects.length : null"
+    :count="objectCount"
+    :pending="selectionCount"
     class="relation-panel the-box"
   >
     <div class="relation-editor">
@@ -15,7 +17,7 @@
         show-select-all
       />
       <el-button
-        :disabled="iDisabled || !hasSelection"
+        :disabled="iDisabled || !selectionCount"
         :loading="submitLoading"
         :aria-label="[$t('Add'), title].join(' · ')"
         plain
@@ -38,9 +40,11 @@
           :aria-label="[$t('Remove'), obj.label].join(' · ')"
           class="relation-remove-button"
           size="small"
+          type="danger"
+          plain
           @click="removeObject(obj)"
         >
-          <svg-icon icon-class="action-remove" />
+          <svg-icon icon-class="action-minus" />
         </el-button>
       </li>
     </ul>
@@ -76,7 +80,7 @@ export default {
     },
     icon: {
       type: String,
-      default: ''
+      default: 'nav-link'
     },
     type: {
       type: String,
@@ -222,13 +226,18 @@ export default {
     hasObjectLeftLength() {
       return this.totalHasObjectsLength - this.iHasObjects.length
     },
-    hasSelection() {
+    objectCount() {
+      if (!this.showHasObjects || this.params.hasMore) return null
+      return this.iHasObjects.length || null
+    },
+    selectionCount() {
       const value = this.select2.value
-      return Array.isArray(value) ? value.length > 0 : value != null && value !== ''
+      if (Array.isArray(value)) return value.length
+      return value != null && value !== '' ? 1 : 0
     },
     iDisabled() {
       if (this.disabled !== null) {
-        return this.disabled
+        return typeof this.disabled === 'function' ? this.disabled() : this.disabled
       }
       return this.currentOrgIsRoot
     }
@@ -422,17 +431,9 @@ export default {
 
 .relation-item .relation-remove-button {
   flex: none;
-  width: 28px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   padding: 0;
-  border-color: transparent;
-  background: transparent;
-  color: var(--el-text-color-secondary);
-
-  &:is(:hover, :focus-visible):not(.is-disabled) {
-    color: var(--el-color-danger);
-    background-color: var(--el-color-danger-light-9);
-  }
 }
 
 .relation-more {

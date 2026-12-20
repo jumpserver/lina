@@ -15,12 +15,16 @@
       />
       <template #right>
         <QuickActions :actions="quickEditActions" type="primary" />
-        <QuickActions :actions="quickExecuteActions" :title="$t('Sync')" type="primary" />
+        <QuickActions
+          icon="list-refresh"
+          :actions="quickExecuteActions"
+          :title="$t('Sync')"
+          type="primary"
+        />
         <RelationCard
           v-if="$hasPerm('xpack.change_strategy')"
           v-bind="strategyRelationConfig"
           ref="StrategyRelation"
-          style="margin-top: 15px"
           type="info"
         />
       </template>
@@ -178,6 +182,7 @@ export default {
         }
       ],
       strategyRelationConfig: {
+        icon: 'nav-sliders',
         title: this.$t('Strategy'),
         objectsAjax: {
           url: `/api/v1/xpack/cloud/strategies/?category=${this.object.category}`,

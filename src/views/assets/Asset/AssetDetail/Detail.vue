@@ -113,7 +113,7 @@ export default {
         }
       ],
       nodeRelationConfig: {
-        icon: 'fa-info',
+        icon: 'nav-nodes',
         title: this.$t('Node'),
         objectsAjax: {
           url: '/api/v1/assets/nodes/',
@@ -148,7 +148,7 @@ export default {
         }
       },
       labelConfig: {
-        icon: 'fa-info',
+        icon: 'nav-tag',
         title: this.$t('Tags'),
         allowCreate: true,
         objectsAjax: {

@@ -30,7 +30,7 @@ export default {
       loading: true,
       relationConfig: {
         disabled: !this.$hasPerm(`rbac.add_${this.object.scope.value}rolebinding`),
-        icon: 'fa-user',
+        icon: 'nav-user',
         title: this.$t('Members'),
         objectsAjax: {
           url: `/api/v1/users/users/?fields_size=mini&order=name${this.object.scope.value === 'system' ? '&oid=root' : ''}`,

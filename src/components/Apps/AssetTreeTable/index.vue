@@ -376,7 +376,7 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-html:not(.dark) .asset-tree-table.tree-table-content > :deep(.left) {
+html:not(.dark) .asset-tree-table.tree-table-content :deep(.tree-table__panel) {
   border-color: transparent;
 }
 </style>

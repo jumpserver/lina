@@ -16,6 +16,7 @@
       v-model:quick-filter-expand="filterExpand"
       ref="tableAction"
       :active-quick-filters="filterExpand ? [] : activeQuickFilters"
+      :quick-filter-count="activeQuickFilters.length"
       :class="{ 'filter-expand': filterExpand }"
       :date-pick="handleDateChange"
       :has-quick-filter="iHasQuickFilter"

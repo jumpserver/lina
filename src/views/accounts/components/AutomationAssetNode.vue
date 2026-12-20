@@ -94,7 +94,7 @@ export default {
         hasMoreActions: false
       },
       assetRelationConfig: {
-        icon: 'fa-edit',
+        icon: 'nav-server',
         title: this.$t('AddAsset'),
         disabled: this.$store.getters.currentOrgIsRoot,
         canSelect: (row) => !this.assetIds.includes(row.id),
@@ -114,7 +114,7 @@ export default {
   methods: {
     createNodeRelationConfig() {
       return {
-        icon: 'fa-edit',
+        icon: 'nav-nodes',
         title: this.$t('AddNode'),
         disabled: this.$store.getters.currentOrgIsRoot,
         hasObjectsId: this.nodeIds,
