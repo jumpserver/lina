@@ -146,3 +146,26 @@ test('long text shares the available width without shrinking controls, pinned or
   assert.deepEqual(fitted.slice(2), [190, 176, 100, 110])
   assert.deepEqual(fit(800), [160, 200, 190, 176, 100, 110])
 })
+
+test('overflowing columns shrink to their header and content floors before scrolling', () => {
+  const columns = [
+    { prop: 'user', width: '180px' },
+    { prop: 'type', width: '180px' },
+    { prop: 'pinned', width: '200px', fixed: 'left' },
+    { prop: 'status', width: '120px', fitWidth: false },
+    { prop: 'actions', width: '110px', fixed: 'right' }
+  ]
+  const floors = { user: 120, type: 90, pinned: 80, status: 60, actions: 60 }
+  const fit = (width) => fitTextColumnWidths(columns, {}, {}, width, floors)
+  assert.deepEqual(fit(1000), [180, 180, 200, 120, 110])
+  const fitted = fit(700)
+  assert.equal(
+    fitted.reduce((sum, width) => sum + width, 0),
+    700
+  )
+  assert.deepEqual(fitted.slice(2), [200, 120, 110])
+  assert.deepEqual(fit(500), [120, 90, 200, 120, 110])
+  assert.deepEqual(fitTextColumnWidths(columns, {}, { user: 180 }, 500, floors).slice(0, 2), [
+    180, 90
+  ])
+})

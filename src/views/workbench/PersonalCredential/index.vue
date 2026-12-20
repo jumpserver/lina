@@ -64,7 +64,6 @@ export default {
             'connectivity',
             'has_secret',
             'is_active',
-            'date_updated',
             'actions'
           ]
         },

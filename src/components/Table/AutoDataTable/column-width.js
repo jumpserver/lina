@@ -169,27 +169,43 @@ export function getRenderedColumnWidths(root, columns) {
 
 // A long value may use spare space, but should not push other columns under the
 // pinned actions. Only reclaim the part above each text column's configured minimum.
-export function fitTextColumnWidths(columns, minimums, resized, availableWidth) {
-  const widths = columns.map((column) => Number.parseFloat(column.width) || 0)
-  const overflow = widths.reduce((sum, width) => sum + width, 0) - availableWidth
-  if (overflow <= 0) return widths
+export function fitTextColumnWidths(columns, minimums, resized, availableWidth, floors = {}) {
+  let widths = columns.map((column) => Number.parseFloat(column.width) || 0)
+  const shrink = (room) => {
+    const overflow = widths.reduce((sum, width) => sum + width, 0) - availableWidth
+    const total = room.reduce((sum, width) => sum + width, 0)
+    if (overflow <= 0 || !total) return widths
+    // Round cumulative shares to avoid a one-pixel scrollbar on odd container widths.
+    const ratio = Math.min(1, overflow / total)
+    let used = 0
+    return widths.map((width, index) => {
+      const before = Math.round(used * ratio)
+      used += room[index]
+      return width - (Math.round(used * ratio) - before)
+    })
+  }
+  const canShrink = (col) => !col.fixed && col.fitWidth !== false && !resized[col.prop]
 
-  const room = columns.map((col, index) => {
-    const min = Number.parseFloat(minimums[col.prop])
-    if (!min || col.fixed || col.fitWidth === false || resized[col.prop] || !col.shrinkToFit) {
-      return 0
-    }
-    return Math.max(0, widths[index] - min)
-  })
-  const total = room.reduce((sum, width) => sum + width, 0)
-  if (!total) return widths
+  widths = shrink(
+    columns.map((col, index) => {
+      const min = Number.parseFloat(minimums[col.prop])
+      if (!min || !canShrink(col) || !col.shrinkToFit) {
+        return 0
+      }
+      return Math.max(0, widths[index] - min)
+    })
+  )
 
-  // Round cumulative shares to avoid a one-pixel scrollbar on odd container widths.
-  const ratio = Math.min(1, overflow / total)
-  let used = 0
-  return widths.map((width, index) => {
-    const before = Math.round(used * ratio)
-    used += room[index]
-    return width - (Math.round(used * ratio) - before)
-  })
+  // Default minimums are generous type estimates (for example 180px for any
+  // custom cell). When they still overflow, let every flexible column give back
+  // the space its header and rendered values do not use before scrolling.
+  return shrink(
+    columns.map((col, index) => {
+      const floor = Number.parseFloat(floors[col.prop])
+      if (!floor || !canShrink(col)) {
+        return 0
+      }
+      return Math.max(0, widths[index] - floor)
+    })
+  )
 }

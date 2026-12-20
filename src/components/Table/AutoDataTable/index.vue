@@ -32,7 +32,7 @@ import { newURL, replaceAllUUID } from '@/utils/common/index'
 import { ObjectLocalStorage } from '@/utils/common/objectLocalStorage'
 import Sortable from 'sortablejs'
 import ColumnSettingPopover from './components/ColumnSettingPopover.vue'
-import { orderActionColumn, TableColumnsGenerator } from './utils'
+import { getColumnHeaderFloorWidth, orderActionColumn, TableColumnsGenerator } from './utils'
 import { CELL_SELECTOR, markClippedCells, updateCellOverflow } from './cell-overflow'
 import { reorderColumnsByHeader } from './column-order'
 import {
@@ -374,11 +374,19 @@ export default {
         }
         return col
       })
+      // Before scrolling, a column may shrink to its header and rendered values.
+      const floors = Object.fromEntries(
+        naturalColumns.map((col) => [
+          col.prop,
+          Math.max(getColumnHeaderFloorWidth(col), contentWidths[col.prop] || 0)
+        ])
+      )
       const pixelWidths = fitTextColumnWidths(
         naturalColumns,
         this.naturalColumnWidths,
         this.resizedColumnWidths,
-        availableWidth
+        availableWidth,
+        floors
       )
       const naturalTotalWidth = pixelWidths.reduce((total, width) => total + width, 0)
       if (!naturalTotalWidth) {

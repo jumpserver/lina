@@ -74,6 +74,24 @@ $page-size-font-size: 12px;
     padding-bottom: var(--list-table-scrollbar-space);
   }
 
+  // Without a selection column the first value would sit 8px from the table
+  // border. Start it on the same 16px edge as the selection checkboxes.
+  :deep(
+    tr
+      > .el-table__cell:first-child:not(.el-table-column--selection):not(.el-table__expand-column)
+      > .cell
+  ) {
+    padding-left: 16px;
+  }
+
+  // Embedded tables (cards, drawers, dialogs) size to their rows. Without a
+  // horizontal scroll the reserved track only shows as an empty strip under the
+  // last row, so give it back until the columns actually overflow.
+  &:not(.el-data-table--fill-height)
+    :deep(.el-table.is-scrolling-none .el-table__body-wrapper > .el-scrollbar) {
+    padding-bottom: 0;
+  }
+
   :deep(.el-table__body-wrapper .el-scrollbar__wrap) {
     // Keep row separators full-width; only the thumb covers them as it moves.
     scrollbar-gutter: auto;
@@ -166,7 +184,12 @@ $page-size-font-size: 12px;
     :deep(.el-table .el-scrollbar__bar.is-vertical) {
       display: none;
     }
+  }
 
+  // Separate the empty state from the pagination bar. Without pagination the
+  // reserved horizontal gutter reads as the empty block's bottom padding, so a
+  // line above it would only draw a stray band at the foot of the card.
+  &.is-empty.is-paginated {
     :deep(.el-table__body-wrapper > .el-scrollbar::after) {
       content: '';
       position: absolute;
