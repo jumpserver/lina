@@ -783,6 +783,9 @@ sources:
   AnonymousAccountTip:
     zh: 665435f9ae2be
     zh_hant: 665435f9ae2be
+  ApiKeyList:
+    zh: 23fb95459c232
+    zh_hant: 23fb95459c232
   AppAuditActor:
     fr: 1bd0d0f18401d7
     pt_br: 1bd0d0f18401d7
@@ -16136,6 +16139,8 @@ sources:
     fr: 6ba167ba29aff
     pt_br: 6ba167ba29aff
     vi: 6ba167ba29aff
+    zh: 6ba167ba29aff
+    zh_hant: 6ba167ba29aff
   ZoneCIDRFilterPlaceholder:
     fr: 12cd7d09371f6
     pt_br: 12cd7d09371f6

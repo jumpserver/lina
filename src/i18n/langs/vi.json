@@ -594,7 +594,6 @@
   "ChatAIExpand": "Mở rộng không gian làm việc",
   "ChatAICompress": "Thu gọn không gian làm việc",
   "ChatAIConversationAudit": "Kiểm tra cuộc trò chuyện AI",
-  "ChatAIAuditSecurityTitle": "Đã bật kiểm tra bảo mật",
   "ChatAIConversationAuditNotice": "Kiểm tra bảo mật hạn chế: việc mở cuộc trò chuyện được ghi vào nhật ký thao tác. Tin nhắn chỉ có thể đọc và các giá trị nhạy cảm được che đi.",
   "ChatAIAuditConversationList": "Bản ghi cuộc trò chuyện",
   "ChatAIAuditMessageCount": "{count} tin nhắn",

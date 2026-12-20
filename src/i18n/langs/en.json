@@ -2715,7 +2715,6 @@
   "ChatAIFieldOrganization": "Organization",
   "ChatAIFieldPlatform": "Platform",
   "ChatAIConversationAudit": "AI conversation audit",
-  "ChatAIAuditSecurityTitle": "Security auditing enabled",
   "ChatAIConversationAuditNotice": "Restricted security audit: opening a conversation is recorded in the operation log. Messages are read-only and sensitive values are redacted.",
   "ChatAIAuditConversationList": "Conversation records",
   "ChatAIAuditMessageCount": "{count} messages",

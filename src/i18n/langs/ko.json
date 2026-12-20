@@ -594,7 +594,6 @@
   "ChatAIExpand": "작업 영역 확장",
   "ChatAICompress": "작업 영역 축소",
   "ChatAIConversationAudit": "AI 대화 감사",
-  "ChatAIAuditSecurityTitle": "보안 감사 활성화됨",
   "ChatAIConversationAuditNotice": "제한된 보안 감사: 대화를 열면 작업 로그에 기록됩니다. 메시지는 읽기 전용이며 민감한 값은 마스킹됩니다.",
   "ChatAIAuditConversationList": "대화 기록",
   "ChatAIAuditMessageCount": "메시지 {count}개",

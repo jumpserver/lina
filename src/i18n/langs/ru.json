@@ -2704,7 +2704,6 @@
   "ChatAIFieldOrganization": "Организация",
   "ChatAIFieldPlatform": "Платформа",
   "ChatAIConversationAudit": "Аудит диалогов с ИИ",
-  "ChatAIAuditSecurityTitle": "Аудит безопасности включён",
   "ChatAIConversationAuditNotice": "Ограниченный аудит безопасности: открытие диалога записывается в журнал операций. Сообщения доступны только для чтения, а конфиденциальные значения скрываются.",
   "ChatAIAuditConversationList": "Записи диалогов",
   "ChatAIAuditMessageCount": "Сообщений: {count}",

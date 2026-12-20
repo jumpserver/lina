@@ -895,7 +895,6 @@
   "ChatAIExpand": "Ampliar espacio de trabajo",
   "ChatAICompress": "Reducir espacio de trabajo",
   "ChatAIConversationAudit": "Auditoría de conversaciones de IA",
-  "ChatAIAuditSecurityTitle": "Auditoría de seguridad habilitada",
   "ChatAIConversationAuditNotice": "Auditoría de seguridad restringida: abrir una conversación se registra en el registro de operaciones. Los mensajes son de solo lectura y los valores confidenciales se ocultan.",
   "ChatAIAuditConversationList": "Registros de conversaciones",
   "ChatAIAuditMessageCount": "{count} mensajes",
