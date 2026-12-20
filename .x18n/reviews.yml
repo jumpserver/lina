@@ -207,6 +207,9 @@ sources:
   AccountCredentialNotificationsHelp:
     pt_br: 1c390fcc61f5c0
     vi: 1c390fcc61f5c0
+  AccountExportTips:
+    zh: 9ac5069034551
+    zh_hant: 9ac5069034551
   AccountMenu.Personal:
     es: 1cac04dc42ee8d
     fr: 1cac04dc42ee8d
@@ -777,6 +780,9 @@ sources:
     vi: ed8e860e5d6b4
     zh: ed8e860e5d6b4
     zh_hant: ed8e860e5d6b4
+  AnonymousAccountTip:
+    zh: 665435f9ae2be
+    zh_hant: 665435f9ae2be
   AppAuditActor:
     fr: 1bd0d0f18401d7
     pt_br: 1bd0d0f18401d7
@@ -3329,6 +3335,8 @@ sources:
   CcUsersViewAll:
     pt_br: 1b72dd7d379eab
     vi: 1b72dd7d379eab
+  CeleryTaskLog:
+    zh_hant: 1201074c09d43d
   CertificateKey:
     vi: 1c5a15d5cad32b
   ChangeAndVerifySecret:
@@ -4838,6 +4846,9 @@ sources:
     fr: 39d8a3d0e751f
     pt_br: 39d8a3d0e751f
     vi: 39d8a3d0e751f
+  CronExpression:
+    zh: 7ef8b6c272f9c
+    zh_hant: 7ef8b6c272f9c
   CurlDescription:
     pt_br: e27dea50acad6
     vi: e27dea50acad6
@@ -6115,6 +6126,8 @@ sources:
     fr: 18ce4dd9df0b49
     pt_br: 18ce4dd9df0b49
     vi: 18ce4dd9df0b49
+  GCP:
+    zh_hant: 2903c170d4de3
   GPTs:
     es: 7d0d159dfa2b7
     fr: 7d0d159dfa2b7
@@ -6315,6 +6328,9 @@ sources:
     zh_hant: 2184944d28780
   HostnameStrategy:
     vi: 154e29b993591a
+  IPNetworkSegment:
+    zh: 1eb71599caafd7
+    zh_hant: 1eb71599caafd7
   IdentityConfirm.Code:
     es: 187bcfccee010b
     fr: 187bcfccee010b
@@ -6337,6 +6353,9 @@ sources:
     zh_hant: 1fec7b5d300553
   IdleLock.PersonalTime:
     vi: 1da2d9252a93ae
+  IdpMetadataHelpText:
+    zh: 9493680ef7367
+    zh_hant: 9493680ef7367
   IgnoreCase:
     fr: 4f0efaefd1644
   Ignored:
@@ -6400,6 +6419,8 @@ sources:
     vi: 1ab70e00731089
   InstanceNamePartIp:
     vi: 1fcc230dd5fbd1
+    zh: 1fcc230dd5fbd1
+    zh_hant: 1fcc230dd5fbd1
   InstancePlatformName:
     vi: 1f99440fd19215
   IntegrationDocsOverviewDescription:
@@ -7302,6 +7323,9 @@ sources:
     vi: 45d3ba15d6c47
     zh: 45d3ba15d6c47
     zh_hant: 45d3ba15d6c47
+  LoginTitleTip:
+    zh: 193202516b97d6
+    zh_hant: 193202516b97d6
   Logout:
     ko: 1d3d877ef4243f
   LogsAudit:
@@ -7525,6 +7549,9 @@ sources:
     vi: 9be744d6a6ab4
     zh: 9be744d6a6ab4
     zh_hant: 9be744d6a6ab4
+  MFAErrorMsg:
+    zh: 16d26368e8c669
+    zh_hant: 16d26368e8c669
   ManageAuthorizedAccounts:
     fr: 103cc3cebbe24
     pt_br: 103cc3cebbe24
@@ -7635,6 +7662,16 @@ sources:
     fr: 18389b28d3c856
     pt_br: 18389b28d3c856
     vi: 18389b28d3c856
+  NoRiskyAccounts:
+    es: 1938c6eb6cca9f
+    fr: 1938c6eb6cca9f
+    ja: 1938c6eb6cca9f
+    ko: 1938c6eb6cca9f
+    pt_br: 1938c6eb6cca9f
+    ru: 1938c6eb6cca9f
+    vi: 1938c6eb6cca9f
+    zh: 1938c6eb6cca9f
+    zh_hant: 1938c6eb6cca9f
   NoTitle:
     es: 12f61439b5650d
     fr: 12f61439b5650d
@@ -8333,6 +8370,8 @@ sources:
     vi: 4da2864e45498
     zh: 4da2864e45498
     zh_hant: 4da2864e45498
+  OfflineSelected:
+    zh_hant: 15185a2675a6cf
   OidcSummary:
     es: 1e9906d1143164
     fr: 1e9906d1143164
@@ -8380,6 +8419,9 @@ sources:
     fr: 11b58ce98f31cc
     pt_br: 11b58ce98f31cc
     vi: 11b58ce98f31cc
+  OracleDBNameHelpText:
+    zh: 234b14cd34c6b
+    zh_hant: 234b14cd34c6b
   OrgAuditor:
     vi: 1807d5c949e50e
   OrganizationID:
@@ -8728,6 +8770,8 @@ sources:
     fr: 8d7f4a5626fcb
     pt_br: 8d7f4a5626fcb
     vi: 8d7f4a5626fcb
+  PermAction:
+    zh_hant: 17d89a081a646a
   PersonalSecurity.ChangePassword:
     es: 1ac0b3c1c14c8b
     fr: 1ac0b3c1c14c8b
@@ -8940,6 +8984,15 @@ sources:
   PlatformPackage:
     pt_br: 1969c138ae4b65
     vi: 1969c138ae4b65
+  PlaybookDetail:
+    zh: d1d86839832df
+    zh_hant: d1d86839832df
+  PlaybookManage:
+    zh: 1b8cf1cf9bd8af
+    zh_hant: 1b8cf1cf9bd8af
+  PlaybookUpdate:
+    zh: 1c2f2b764b4a8d
+    zh_hant: 1c2f2b764b4a8d
   Please enter a reason:
     pt_br: cb9a4c8087e1
     vi: cb9a4c8087e1
@@ -9436,6 +9489,9 @@ sources:
     vi: 145bd1991a55b1
     zh: 145bd1991a55b1
     zh_hant: 145bd1991a55b1
+  RecipientHelpText:
+    zh: 1e90bf24840c28
+    zh_hant: 1e90bf24840c28
   RedisClusterAssetProtocolHelp:
     fr: 7099007802a9d
     pt_br: 7099007802a9d
@@ -9671,6 +9727,21 @@ sources:
     fr: 189a45b8533280
     pt_br: 189a45b8533280
     vi: 189a45b8533280
+  ResetMFA:
+    zh: 1c74117e213b45
+    zh_hant: 1c74117e213b45
+  ResetMFAdSuccessMsg:
+    zh: 1a705f6d928de8
+    zh_hant: 1a705f6d928de8
+  ResetPublicKeyAndDownload:
+    zh: 4379bd3d1478
+    zh_hant: 4379bd3d1478
+  ResetSSHKey:
+    zh: 13d2b335d1361e
+    zh_hant: 13d2b335d1361e
+  ResetSSHKeyWarningMsg:
+    zh: 18d19cecd23063
+    zh_hant: 18d19cecd23063
   Restart:
     fr: 9be580cfad2ed
     pt_br: 9be580cfad2ed
@@ -10441,6 +10512,9 @@ sources:
   SSHCertificate:
     pt_br: 37803eac324a2
     vi: 37803eac324a2
+  SSHKey:
+    zh: e9a6cac43711c
+    zh_hant: e9a6cac43711c
   SSL:
     es: 19a9e37624de9c
     fr: 19a9e37624de9c
@@ -10980,6 +11054,9 @@ sources:
     fr: 1ac9ea5470c850
     pt_br: 1ac9ea5470c850
     vi: 1ac9ea5470c850
+  SessionID:
+    zh: e5013e0b89f67
+    zh_hant: e5013e0b89f67
   SessionRecords:
     fr: 1de1ae44051701
     pt_br: 1de1ae44051701
@@ -10990,6 +11067,7 @@ sources:
   SetDingTalk:
     ko: 1c260e6fbbfc5e
     ru: 1c260e6fbbfc5e
+    zh_hant: 1c260e6fbbfc5e
   SetFeiShu:
     ja: 8cc92087bd584
     ko: 8cc92087bd584
@@ -12314,6 +12392,8 @@ sources:
     fr: 19233a0293ec13
     pt_br: 19233a0293ec13
     vi: 19233a0293ec13
+  SubscriptionID:
+    zh_hant: f327509db7b4a
   SubscriptionScope:
     fr: 1f4bd478712b5a
     pt_br: 1f4bd478712b5a
@@ -13214,6 +13294,9 @@ sources:
     vi: 1bfdc97d42b904
     zh: 1bfdc97d42b904
     zh_hant: 1bfdc97d42b904
+  TestGatewayHelpMessage:
+    zh: b7a88d0ecdc7e
+    zh_hant: b7a88d0ecdc7e
   TestLdapLoginTitle:
     zh: 73259ab9848bd
   ThirdPartyMfaHelpText:
@@ -14715,6 +14798,8 @@ sources:
     ru: 3397feb23b723
     vi: 3397feb23b723
     zh_hant: 3397feb23b723
+  UCloud:
+    zh_hant: 7c1ca8feaeeb2
   UKey:
     es: 8bcf7cb09a506
     fr: 8bcf7cb09a506
@@ -14754,6 +14839,9 @@ sources:
   UnpinColumn:
     pt_br: 57f3e67a60e95
     vi: 57f3e67a60e95
+  UpdateSSHKey:
+    zh: 166f88704d0c4
+    zh_hant: 166f88704d0c4
   UpdatedCount:
     fr: 1ce442d39d0db3
     pt_br: 1ce442d39d0db3
@@ -15617,6 +15705,9 @@ sources:
   WebScriptStepsHelp:
     pt_br: "7078167305914"
     vi: "7078167305914"
+  WebTerminal:
+    zh: 3451a6ea98cab
+    zh_hant: 3451a6ea98cab
   WebTerminalSettings.Applet:
     es: 1e1af7a3dfbd0f
     fr: 1e1af7a3dfbd0f
@@ -16072,3 +16163,6 @@ sources:
   requiredHasUserNameMapped:
     pt_br: 50433c9d8fca8
     vi: 50433c9d8fca8
+  userId:
+    zh: 147923efc87140
+    zh_hant: 147923efc87140

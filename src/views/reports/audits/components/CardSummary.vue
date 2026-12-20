@@ -114,14 +114,17 @@ export default {
   },
   methods: {
     async getData() {
-      this.data = await this.$axios.get(`/api/v1/index/?days=${this.days}
-        &total_count_user_login_logs=1
-        &total_count_operate_logs=1
-        &total_count_change_password_logs=1
-        &total_count_online_sessions=1
-        &total_count_history_sessions=1
-        &total_count_ftp_logs=1
-      `)
+      this.data = await this.$axios.get('/api/v1/index/', {
+        params: {
+          days: this.days,
+          total_count_user_login_logs: 1,
+          total_count_operate_logs: 1,
+          total_count_change_password_logs: 1,
+          total_count_online_sessions: 1,
+          total_count_history_sessions: 1,
+          total_count_ftp_logs: 1
+        }
+      })
     }
   }
 }

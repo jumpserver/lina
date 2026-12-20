@@ -5,6 +5,7 @@
       :header-actions="headerActions"
       :create-drawer="createDrawer"
       :detail-drawer="detailDrawer"
+      :resource="$t('Job')"
       :table-config="tableConfig"
     />
     <JobRunDialog

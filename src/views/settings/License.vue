@@ -102,7 +102,7 @@ export default {
             value: 'GPLv3'
           },
           {
-            key: 'Github',
+            key: 'GitHub',
             formatter: () => {
               return (
                 <a href="https://github.com/jumpserver/jumpserver" target="_blank">

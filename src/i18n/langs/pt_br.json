@@ -5518,5 +5518,6 @@
   "SiteMessageReconnecting": "As notificações em tempo real foram interrompidas. Reconectando automaticamente…",
   "ExpandDrawer": "Expandir para tela cheia",
   "RestoreDrawerWidth": "Restaurar a largura do painel",
-  "TableTools": "Ferramentas da tabela"
+  "TableTools": "Ferramentas da tabela",
+  "NoRiskyAccounts": "Nenhuma conta de risco encontrada"
 }

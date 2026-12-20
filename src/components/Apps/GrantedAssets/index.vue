@@ -231,9 +231,14 @@ export default {
         },
         columnsMeta: {
           name: {
+            minWidth: '140px',
             ...this.name
           },
+          address: {
+            minWidth: '160px'
+          },
           platform: {
+            minWidth: '120px',
             formatter: PlatformFormatter
           },
           labels: {

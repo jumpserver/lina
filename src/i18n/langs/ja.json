@@ -5524,5 +5524,6 @@
   "SiteMessageReconnecting": "リアルタイム通知が切断されました。自動で再接続しています…",
   "ExpandDrawer": "全画面に拡大",
   "RestoreDrawerWidth": "パネルの幅を元に戻す",
-  "TableTools": "テーブルツール"
+  "TableTools": "テーブルツール",
+  "NoRiskyAccounts": "リスクのあるアカウントはありません"
 }

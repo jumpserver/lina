@@ -18,10 +18,10 @@
         </div>
         <div class="add">
           <span class="add-num">
-            {{ $tc('WeekAdd') }}：
-            <span :class="{ increase: config.weekAdd > 0 }" style="font-size: 14px">
-              {{ config.weekAdd }}
-            </span>
+            <span>{{ $tc('WeekAdd') }}</span>
+            <span :class="{ increase: config.weekAdd > 0 }" class="add-num__value">{{
+              config.weekAdd
+            }}</span>
           </span>
           <span class="add-icon">
             <svg-icon v-if="config.icon" :icon-class="config.icon" class="font" />
@@ -97,6 +97,17 @@ export default {
     .add {
       display: flex;
       justify-content: space-between;
+    }
+
+    // The label and the count sit side by side, so no locale needs a colon.
+    .add-num {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .add-num__value {
+      font-size: 14px;
     }
   }
 

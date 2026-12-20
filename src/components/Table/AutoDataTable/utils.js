@@ -511,7 +511,9 @@ export class TableColumnsGenerator {
   }
 
   addOrderingIfNeed(col) {
-    if (col.prop) {
+    // `actions` is the row action column; a backend field of the same name (e.g.
+    // permission actions) must not make it sortable.
+    if (col.prop && col.prop !== 'actions') {
       const column = this.meta[col.prop] || {}
       if (column.order) {
         col.sortable = 'custom'

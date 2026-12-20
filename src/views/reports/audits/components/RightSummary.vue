@@ -89,12 +89,15 @@ export default {
   },
   methods: {
     async getData() {
-      const data = await this.$axios.get(`/api/v1/index/?days=${this.days}
-        &total_count_job_logs=1
-        &total_count_job_logs_running=1
-        &total_count_job_logs_failed=1
-        &session_dates_metrics=1
-      `)
+      const data = await this.$axios.get('/api/v1/index/', {
+        params: {
+          days: this.days,
+          total_count_job_logs: 1,
+          total_count_job_logs_running: 1,
+          total_count_job_logs_failed: 1,
+          session_dates_metrics: 1
+        }
+      })
       const totalCountSession = data.dates_metrics_total_count_session
       this.chartConfig.datesMetrics = data.dates_metrics_date
       this.data.total_count_job_logs = data?.total_count_job_logs

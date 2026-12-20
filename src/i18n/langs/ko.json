@@ -5520,5 +5520,6 @@
   "SiteMessageReconnecting": "실시간 알림 연결이 끊어졌습니다. 자동으로 다시 연결하는 중입니다…",
   "ExpandDrawer": "전체 화면으로 확대",
   "RestoreDrawerWidth": "패널 너비 복원",
-  "TableTools": "표 도구"
+  "TableTools": "표 도구",
+  "NoRiskyAccounts": "위험 계정이 없습니다"
 }

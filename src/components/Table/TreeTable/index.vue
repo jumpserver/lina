@@ -73,7 +73,6 @@
             :quick-filters="quickFilters"
             :quick-summary="quickSummary"
             :table-config="iTableConfig"
-            :create-drawer="createDrawer"
             v-on="forwardedListeners"
           >
             <template v-if="$slots['search-after']" #search-after>

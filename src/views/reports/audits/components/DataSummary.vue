@@ -72,12 +72,15 @@ export default {
   },
   methods: {
     async getData() {
-      const data = await this.$axios.get(`/api/v1/index/?days=${this.days}
-          &total_count_user_login_logs=1
-          &total_count_user_login_success_logs=1
-          &total_count_commands=1
-          &total_count_commands_danger=1
-        `)
+      const data = await this.$axios.get('/api/v1/index/', {
+        params: {
+          days: this.days,
+          total_count_user_login_logs: 1,
+          total_count_user_login_success_logs: 1,
+          total_count_commands: 1,
+          total_count_commands_danger: 1
+        }
+      })
       const userLoginSuccessCountDecimal = data.total_count_user_login_success_logs
         ? new Decimal(data.total_count_user_login_success_logs)
         : new Decimal(0)

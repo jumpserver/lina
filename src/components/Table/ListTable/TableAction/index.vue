@@ -1004,6 +1004,7 @@ export default {
     max-width: 100%;
 
     :deep(.action-item.el-dropdown > .el-button),
+    :deep(.action-item.el-dropdown > .el-button-group > .el-button),
     :deep(.action-item.el-button) {
       min-height: var(--table-tool-size);
     }

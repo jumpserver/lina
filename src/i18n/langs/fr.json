@@ -5611,5 +5611,6 @@
   "SiteMessageReconnecting": "Les notifications en temps réel sont interrompues. Reconnexion automatique en cours…",
   "ExpandDrawer": "Afficher en plein écran",
   "RestoreDrawerWidth": "Rétablir la largeur du panneau",
-  "TableTools": "Outils du tableau"
+  "TableTools": "Outils du tableau",
+  "NoRiskyAccounts": "Aucun compte à risque"
 }

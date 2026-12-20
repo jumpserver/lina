@@ -48,18 +48,19 @@ export default {
 </script>
 
 <style scoped>
+/* The input and its action share the settings column instead of overhanging it. */
 .site-url-field {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   width: 100%;
+  max-width: var(--settings-control-width);
   min-width: 0;
 }
 
 .site-url-field > .settings-input {
-  flex: 0 0 var(--settings-control-width);
-  max-width: 100%;
+  flex: 1 1 240px;
   min-width: 0;
 }
 

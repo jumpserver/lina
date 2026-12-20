@@ -5543,5 +5543,6 @@
   "SiteMessageReconnecting": "Live notifications disconnected. Reconnecting automatically…",
   "ExpandDrawer": "Expand drawer",
   "RestoreDrawerWidth": "Restore drawer width",
-  "TableTools": "Table tools"
+  "TableTools": "Table tools",
+  "NoRiskyAccounts": "No risky accounts found"
 }

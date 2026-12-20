@@ -5520,5 +5520,6 @@
   "SiteMessageReconnecting": "Thông báo theo thời gian thực đã mất kết nối. Đang tự động kết nối lại…",
   "ExpandDrawer": "Mở rộng toàn màn hình",
   "RestoreDrawerWidth": "Khôi phục chiều rộng ngăn",
-  "TableTools": "Công cụ bảng"
+  "TableTools": "Công cụ bảng",
+  "NoRiskyAccounts": "Không có tài khoản rủi ro"
 }

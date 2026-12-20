@@ -195,9 +195,10 @@ export default {
       detailFormatters: {
         phone: () => {
           const phoneObj = vm.object.phone
+          if (!phoneObj?.phone) return <div>-</div>
           return (
             <div>
-              {phoneObj?.code} {phoneObj?.phone}
+              {phoneObj.code} {phoneObj.phone}
             </div>
           )
         },
