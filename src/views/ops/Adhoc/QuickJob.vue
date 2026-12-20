@@ -624,7 +624,7 @@ export default {
         height: 100%;
 
         & :deep(.xterm) {
-          height: calc(100% - 8px);
+          height: 100%;
           overflow-y: hidden;
         }
       }

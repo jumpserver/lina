@@ -126,6 +126,11 @@ export default {
 </script>
 
 <style scoped>
+/* DataCard already pads its content like the other dashboard boxes. */
+.audit-counts.chart-container {
+  padding: 0;
+}
+
 .custom {
   display: flex;
   align-items: center;

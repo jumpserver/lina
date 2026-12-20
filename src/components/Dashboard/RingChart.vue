@@ -28,6 +28,15 @@ export default {
       // 颜色跟随模式与部署主题，切换后 options 需要重新计算。
       return resolveThemeColors(this.$store.state.settings.themeColors || {}, this.resolvedTheme)
     },
+    chartData() {
+      const data = this.config.data || []
+      // minAngle keeps tiny shares visible, but a zero share must not draw a sliver.
+      if (!data.some((item) => Number(item?.value ?? item) > 0)) return data
+      return data.map((item) => {
+        if (Number(item?.value ?? item) !== 0) return item
+        return item && typeof item === 'object' ? { ...item, value: '-' } : '-'
+      })
+    },
     options() {
       const themeColors = this.chartColors
       const primary = themeColors['--color-primary']
@@ -113,7 +122,7 @@ export default {
               show: false
             },
             startAngle: 180,
-            data: this.config.data
+            data: this.chartData
           }
         ]
       }

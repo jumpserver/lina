@@ -18,8 +18,9 @@
       <slot name="title">
         <span class="page-title-wrap">
           {{ iTitle }}
+          <!-- The open alert already shows the intro; keep the icon for after it is dismissed. -->
           <el-tooltip
-            v-if="helpTip"
+            v-if="helpTip && !helpAlertVisible"
             :show-after="500"
             effect="dark"
             placement="top"

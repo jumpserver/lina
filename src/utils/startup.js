@@ -189,6 +189,10 @@ async function regenerateMissingRoute({ to, from }) {
   if (['404', 'NotFound'].includes(resolvedRoute?.name)) {
     return true
   }
+  // A path outside every accessible view has no catch-all route and would render blank.
+  if (!resolvedRoute.matched.length) {
+    return { name: '404', replace: true }
+  }
   return pageRoutesResult
 }
 
@@ -256,7 +260,7 @@ export async function changeCurrentViewIfNeed({ to, from }) {
 export async function startup({ to, from, next }) {
   // if (store.getters.inited) { return true }
   if (store.getters.inited) {
-    if (['404', 'NotFound'].includes(to?.name)) {
+    if (['404', 'NotFound'].includes(to?.name) || !to.matched.length) {
       return regenerateMissingRoute({ to, from })
     }
     // 页面初始化后也需要检测
@@ -278,6 +282,9 @@ export async function startup({ to, from, next }) {
     const organizationResult = await changeCurrentOrgIfNeed({ to, from })
     if (organizationResult && organizationResult !== true) return organizationResult
     const pageRoutesResult = await generatePageRoutes({ to, from })
+    if (!router.resolve({ path: to.path }).matched.length) {
+      return { name: '404', replace: true }
+    }
     if (pageRoutesResult && pageRoutesResult !== true) return pageRoutesResult
     const firstLoginResult = await checkUserFirstLogin({ to, from })
     if (firstLoginResult && firstLoginResult !== true) return firstLoginResult
