@@ -15,7 +15,7 @@ const component = new Function(
   'TagInput',
   'WeekCronSelect',
   'GenericCreateUpdatePage',
-  'InputWithUnit',
+  'DurationInput',
   'assetJSONSelectMeta',
   'AccountFormatter',
   'userJSONSelectMeta',
