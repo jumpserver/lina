@@ -64,13 +64,9 @@ $single-menu-height: 38px;
 
     .el-menu-item.is-active .item-title {
       font-weight: 600;
-      // Keep custom palettes authoritative. The default accent alone is faint on mint.
-      @supports (color: color-mix(in srgb, black, white)) {
-        color: var(
-          --menu-active-text,
-          color-mix(in srgb, var(--menu-text-active) 60%, var(--menu-text))
-        );
-      }
+      // The tint, indicator and weight mark the current page. Keep the theme's text
+      // colour unless the palette defines its own active text.
+      color: var(--menu-active-text, var(--menu-text));
     }
   }
 
