@@ -1,7 +1,7 @@
 <template>
   <div class="el-page">
     <el-pagination
-      v-if="hasPagination"
+      v-if="hasPagination && total > 0"
       v-bind="{
         popperClass: 'list-page-size-options',
         ...normalizedExtraPaginationAttrs,

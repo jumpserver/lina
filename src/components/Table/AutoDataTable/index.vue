@@ -1,5 +1,5 @@
 <template>
-  <div class="auto-data-table">
+  <div class="auto-data-table" @scroll.capture.passive="handleCellScroll">
     <div v-loading="loading" class="auto-data-table__content compact-loading">
       <DataTable
         v-bind="$attrs"
@@ -33,6 +33,7 @@ import { ObjectLocalStorage } from '@/utils/common/objectLocalStorage'
 import Sortable from 'sortablejs'
 import ColumnSettingPopover from './components/ColumnSettingPopover.vue'
 import { orderActionColumn, TableColumnsGenerator } from './utils'
+import { CELL_SELECTOR, markClippedCells, updateCellOverflow } from './cell-overflow'
 import { reorderColumnsByHeader } from './column-order'
 import {
   captureColumnScroll,
@@ -99,6 +100,7 @@ export default {
       sortable: null,
       columnResizeObserver: null,
       columnResizeFrame: null,
+      cellOverflowFrame: null,
       columnContainerWidth: 0,
       pinningMediaQuery: null,
       pinningDisabled: typeof window !== 'undefined' ? window.innerWidth < 992 : false,
@@ -221,10 +223,12 @@ export default {
     }
     this.columnResizeObserver?.disconnect()
     this.cancelColumnFit()
+    cancelAnimationFrame(this.cellOverflowFrame)
     this.destroyColumnDraggable()
   },
   updated() {
     this.$nextTick(() => this.setColumnDraggable())
+    this.scheduleCellOverflowMarks()
   },
   deactivated() {
     this.isDeactivated = true
@@ -242,7 +246,23 @@ export default {
   methods: {
     handleLoaded(payload) {
       this.$emit('loaded', payload)
-      this.$nextTick(() => this.scheduleColumnFit())
+      this.$nextTick(() => {
+        this.scheduleColumnFit()
+        this.scheduleCellOverflowMarks()
+      })
+    },
+    scheduleCellOverflowMarks() {
+      // Column fitting renders new widths a frame later, so measure after it.
+      cancelAnimationFrame(this.cellOverflowFrame)
+      this.cellOverflowFrame = requestAnimationFrame(() => {
+        this.cellOverflowFrame = requestAnimationFrame(() => {
+          this.cellOverflowFrame = null
+          if (!this.isDeactivated && this.$el?.isConnected) markClippedCells(this.$el)
+        })
+      })
+    },
+    handleCellScroll(event) {
+      if (event.target?.matches?.(CELL_SELECTOR)) updateCellOverflow(event.target)
     },
     handleColumnResize(width, previousWidth, column) {
       // Element Plus also emits dragend on a click without a resize.
@@ -812,6 +832,13 @@ export default {
 
   :deep(.el-table__body td.el-table__cell .cell::-webkit-scrollbar) {
     display: none;
+  }
+
+  // The hidden scrollbar gives no sign of a cut-off value. Fade its trailing edge
+  // until the value is scrolled to the end (`cell-overflow.js` sets the classes).
+  :deep(.el-table__body td.el-table__cell .cell.is-clipped:not(.is-scrolled-end)) {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
   }
 
   :deep(.el-table__body td.el-table__cell .cell *) {

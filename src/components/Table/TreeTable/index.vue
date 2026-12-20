@@ -110,6 +110,9 @@ const TREE_HEADER_GAP = 8
 // Leave space for the main columns, their toolbar and the tree splitter.
 const TABLE_PREFERRED_WIDTH = 520
 const SPLITTER_WIDTH = 14
+// Below this content width a docked tree hides most list columns. Start with the rail
+// unless the user has chosen otherwise.
+const TREE_AUTO_COLLAPSE_WIDTH = 1100
 
 function buildInitialTableConfig(tableConfig, routeQuery = {}) {
   const config = { ...tableConfig }
@@ -272,6 +275,7 @@ export default {
     this.iShowTree = this.getInitialTreeVisible()
   },
   mounted() {
+    this.collapseTreeWhenNarrow()
     this.$nextTick(() => {
       this.initializeTreeWidth()
     })
@@ -407,18 +411,25 @@ export default {
       }
       this.$emit('tree-init-finish', tree)
     },
-    getInitialTreeVisible() {
-      if (!this.showTree) {
-        return false
-      }
+    getStoredTreeVisible() {
       if (!this.rememberTreeState) {
-        return true
+        return null
       }
       const stored = scopedLocalStorage.getItem(this.treeStateKey)
-      if (stored === '1' || stored === '0') {
-        return stored === '1'
+      return stored === '1' || stored === '0' ? stored === '1' : null
+    },
+    getInitialTreeVisible() {
+      return this.showTree && this.getStoredTreeVisible() !== false
+    },
+    collapseTreeWhenNarrow() {
+      // Runs before the first paint, so a narrow page never flashes the docked tree.
+      if (!this.iShowTree || this.getStoredTreeVisible() !== null) {
+        return
       }
-      return true
+      const width = this.$refs.treeTableContent?.clientWidth || 0
+      if (width && width < TREE_AUTO_COLLAPSE_WIDTH) {
+        this.iShowTree = false
+      }
     },
     toggleTree() {
       this.iShowTree = !this.iShowTree
