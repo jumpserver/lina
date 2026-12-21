@@ -1,5 +1,5 @@
 <template>
-  <div :class="classObj" class="app-wrapper">
+  <div :class="classObj" class="app-wrapper" @keydown.esc="closeMobileMenu">
     <div
       v-if="device === 'mobile' && sidebar.opened"
       class="drawer-bg"
@@ -9,8 +9,11 @@
       <NavHeader />
     </div>
     <div :class="{ hasTagsView: needTagsView }" class="main-container">
-      <NavLeft class="sidebar-container disabled-when-print" />
-      <app-main />
+      <NavLeft
+        :inert="device === 'mobile' && !sidebar.opened"
+        class="sidebar-container disabled-when-print"
+      />
+      <app-main :inert="device === 'mobile' && sidebar.opened" />
     </div>
   </div>
 </template>
@@ -59,7 +62,18 @@ export default {
       }
     }
   },
+  watch: {
+    'sidebar.opened'(opened) {
+      if (this.device !== 'mobile' || !opened) return
+      this.$nextTick(() => this.$el.querySelector('.switch-view')?.focus({ preventScroll: true }))
+    }
+  },
   methods: {
+    closeMobileMenu(event) {
+      if (event.defaultPrevented || this.device !== 'mobile' || !this.sidebar.opened) return
+      this.handleClickOutside()
+      this.$el.querySelector('.hamburger-container')?.focus()
+    },
     handleClickOutside() {
       this.$store.dispatch('app/closeSideBar', { withoutAnimation: false })
     }

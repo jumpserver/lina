@@ -9,7 +9,7 @@
         ref="tableSurface"
         :class="[
           'el-data-table__surface',
-          { 'is-paginated': hasPagination, 'is-empty': !tableLoading && data.length === 0 }
+          { 'is-paginated': showPagination, 'is-empty': !tableLoading && data.length === 0 }
         ]"
         :style="tableSurfaceStyle"
       >
@@ -195,7 +195,7 @@
           </el-table>
         </div>
 
-        <div v-if="hasPagination" class="el-data-table__pagination-viewport">
+        <div v-if="showPagination" class="el-data-table__pagination-viewport">
           <el-pagination
             v-bind="{
               popperClass: 'list-page-size-options',
@@ -899,6 +899,12 @@ export default {
     selectedRowIds() {
       return new Set(this.selected.map((row) => row[this.id]))
     },
+    showPagination() {
+      // An empty result has nothing to page through. Keep the bar while the first
+      // page loads so the table height does not jump before the total arrives.
+      if (!this.hasPagination) return false
+      return this.total > 0 || (this.total == null && this.tableLoading)
+    },
     tableSurfaceStyle() {
       if (!this.fillHeight) {
         return undefined
@@ -908,13 +914,13 @@ export default {
       const headerHeight = this.tableAttrs.showHeader === false ? 0 : header || 41
       const rowHeight = 40
       const emptyBodyHeight = 96
-      const loadingRows = this.tableLoading && !this.data.length && this.hasPagination
+      const loadingRows = this.tableLoading && !this.data.length && this.showPagination
       const visibleRows = loadingRows ? this.size : this.data.length
       // Cap only the scrollable body. The page size and footer stay independent.
       const rowsHeight = visibleRows
         ? Math.min(body || visibleRows * rowHeight, this.maxVisibleRows * rowHeight)
         : emptyBodyHeight
-      const paginationHeight = this.hasPagination ? pagination || 44 : 0
+      const paginationHeight = this.showPagination ? pagination || 44 : 0
       const surfaceBorderHeight = 2 // 1px top and bottom borders.
       const surfaceContentHeight =
         headerHeight + rowsHeight + paginationHeight + surfaceBorderHeight

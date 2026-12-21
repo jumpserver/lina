@@ -101,6 +101,29 @@ export function getColumnHeaderWidth(col) {
   return Math.ceil(getTextDisplayWidth(col.label) + 100)
 }
 
+// The narrowest width that still fits a header's title, sort/filter controls
+// and the pin that appears on hover. Unlike the preferred width above, it has
+// no spare room and is only used when columns must shrink to avoid scrolling.
+export function getColumnHeaderFloorWidth(col) {
+  if (!col?.label) {
+    return 0
+  }
+  const cellHorizontalPadding = 24
+  const sortWidth = col.sortable ? 24 : 0
+  const filterWidth = col.filters?.length ? 18 : 0
+  const helpTipWidth = col.helpTip ? 18 : 0
+  const pinWidth = 32
+  return Math.ceil(
+    getTextDisplayWidth(col.label) +
+      cellHorizontalPadding +
+      sortWidth +
+      filterWidth +
+      helpTipWidth +
+      pinWidth +
+      8
+  )
+}
+
 export function getBooleanColumnWidth(col) {
   const cellHorizontalPadding = 29
   const filterWidth = col?.filters?.length ? 18 : 0
@@ -133,10 +156,9 @@ export function isAmountColumn(col) {
 }
 
 export function getAmountColumnWidth(col) {
-  return Math.min(
-    compactColumnWidth.max,
-    Math.max(compactColumnWidth.min, getColumnHeaderWidth(col))
-  )
+  // Counts are short numbers, so the header decides the width. Use the tight
+  // header width instead of the generous text estimate meant for free text.
+  return Math.min(compactColumnWidth.max, Math.max(100, getColumnHeaderFloorWidth(col)))
 }
 
 export class TableColumnsGenerator {
@@ -353,21 +375,12 @@ export class TableColumnsGenerator {
     if (!col.formatter) {
       col.formatter = (row, column, cellValue) => {
         let value = getDisplayValue(cellValue)
-        let padding = '0'
-        const excludes = [undefined, null, '']
-        if (excludes.indexOf(value) !== -1) {
-          padding = '6px'
+        // Keep the empty placeholder on the column's text edge, like the
+        // dedicated formatters, so it lines up with the header and values.
+        if ([undefined, null, ''].includes(value)) {
           value = '-'
         }
-        return h(
-          'span',
-          {
-            style: {
-              marginLeft: padding
-            }
-          },
-          [value]
-        )
+        return h('span', [value])
       }
     }
     return col
@@ -483,6 +496,11 @@ export class TableColumnsGenerator {
       col.fitWidth = false
     }
 
+    // Link and plain-text cells already support overflow. Keep custom controls at
+    // their measured width unless their column explicitly opts in.
+    col.shrinkToFit ??=
+      !col.showFullContent &&
+      (col.formatter === DetailFormatter || col.formatter === PlainTextFormatter)
     const isCompactColumn =
       col.prop === 'actions' || col.type === 'selection' || isExpandColumn || isIndexColumn
     col.isCustomRender =
@@ -506,7 +524,9 @@ export class TableColumnsGenerator {
   }
 
   addOrderingIfNeed(col) {
-    if (col.prop) {
+    // `actions` is the row action column; a backend field of the same name (e.g.
+    // permission actions) must not make it sortable.
+    if (col.prop && col.prop !== 'actions') {
       const column = this.meta[col.prop] || {}
       if (column.order) {
         col.sortable = 'custom'

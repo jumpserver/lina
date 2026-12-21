@@ -1,48 +1,115 @@
 <template>
   <Page v-bind="$attrs">
-    <div v-if="!loading">
-      <el-alert v-if="publicSettings.XPACK_ENABLED" type="info">
-        {{ $t('ImportLicenseTip') }}
-      </el-alert>
-      <TwoCol>
-        <DetailCard :items="detailItems" :title="cardTitle" />
-        <template #right>
-          <QuickActions :actions="quickActions" type="primary" />
-        </template>
-      </TwoCol>
-      <Dialog
-        v-model:visible="dialogLicenseImport"
-        :title="$tc('ImportLicense')"
-        top="20vh"
-        width="600px"
-        @cancel="dialogLicenseImport = false"
-        @confirm="importLicense"
-      >
-        <div style="padding-bottom: 10px">
-          {{ $t('LicenseFile') }}
+    <SettingsFormPanel v-if="!loading" class="license-page" :max-width="760">
+      <!-- One surface: the page heading already names the page, so lead with the edition. -->
+      <header class="license-summary">
+        <span class="license-summary__mark" aria-hidden="true">
+          <el-icon><Medal /></el-icon>
+        </span>
+        <div class="license-summary__text">
+          <h2 class="license-summary__title">{{ summary.title }}</h2>
+          <p class="license-summary__meta">{{ summary.meta }}</p>
+          <p v-if="summary.tip" class="license-summary__tip">{{ summary.tip }}</p>
         </div>
-        <input type="file" @change="fileChange" />
-      </Dialog>
-    </div>
+        <div class="license-summary__actions settings-form-actions">
+          <el-tooltip
+            :disabled="publicSettings.XPACK_ENABLED"
+            :content="$t('UpgradeEnterpriseEditionHelpText')"
+            placement="top"
+          >
+            <span class="license-summary__action-hint form-action-hint">
+              <el-button
+                type="primary"
+                data-setting-field="ImportLicense"
+                :disabled="!publicSettings.XPACK_ENABLED"
+                @click="importAction"
+              >
+                <el-icon><Upload /></el-icon><span>{{ $t('ImportLicense') }}</span>
+              </el-button>
+            </span>
+          </el-tooltip>
+          <el-button class="settings-manage-button" @click="consultAction">
+            <el-icon><ChatDotRound /></el-icon><span>{{ $t('TechnologyConsult') }}</span>
+          </el-button>
+        </div>
+      </header>
+      <dl class="license-facts">
+        <div
+          v-for="item in detailItems"
+          :key="item.key"
+          class="license-facts__item"
+          :class="{ 'license-facts__item--wide': item.wide }"
+        >
+          <dt>{{ item.key }}</dt>
+          <dd>
+            <a v-if="item.href" :href="item.href" target="_blank" rel="noopener noreferrer">{{
+              item.value
+            }}</a>
+            <template v-else>{{ item.value || '-' }}</template>
+          </dd>
+        </div>
+      </dl>
+    </SettingsFormPanel>
+    <SettingsDialog
+      v-model:visible="dialogLicenseImport"
+      :title="$t('ImportLicense')"
+      width="480px"
+      :close-on-click-modal="!importing"
+      :close-on-press-escape="!importing"
+      :show-close="!importing"
+      @cancel="closeImport"
+      @confirm="importLicense"
+    >
+      <div class="license-file">
+        <span id="license-file-label" class="settings-field-label">{{ $t('LicenseFile') }}</span>
+        <div class="license-file__picker">
+          <input
+            ref="file"
+            type="file"
+            hidden
+            aria-labelledby="license-file-label"
+            @change="fileChange"
+          />
+          <el-button
+            class="settings-manage-button"
+            :disabled="importing"
+            aria-describedby="license-file-label"
+            @click="$refs.file.click()"
+          >
+            <el-icon><Document /></el-icon><span>{{ $t('SelectFile') }}</span>
+          </el-button>
+          <span class="license-file__name" :title="licenseFile?.name">{{
+            licenseFile?.name || ''
+          }}</span>
+        </div>
+      </div>
+      <template #footer>
+        <el-button class="dialog-cancel-action" :disabled="importing" @click="closeImport">
+          {{ $t('Cancel') }}
+        </el-button>
+        <el-button
+          type="primary"
+          :loading="importing"
+          :disabled="!licenseFile"
+          @click="importLicense"
+        >
+          {{ $t('Confirm') }}
+        </el-button>
+      </template>
+    </SettingsDialog>
   </Page>
 </template>
 
-<script lang="jsx">
-import Page from '@/layout/components/Page'
-import { Dialog, QuickActions } from '@/components'
-import DetailCard from '@/components/Cards/DetailCard/index'
-import { importLicense } from '@/api/settings'
+<script>
 import { mapGetters } from 'vuex'
-import TwoCol from '@/layout/components/Page/TwoColPage.vue'
+import Page from '@/layout/components/Page'
+import { SettingsDialog, SettingsFormPanel } from '@/components/Settings'
+import '@/components/Settings/controlStyles.scss'
+import { importLicense } from '@/api/settings'
+
 export default {
   name: 'License',
-  components: {
-    TwoCol,
-    Page,
-    DetailCard,
-    QuickActions,
-    Dialog
-  },
+  components: { Page, SettingsDialog, SettingsFormPanel },
   props: {
     object: {
       type: Object,
@@ -52,97 +119,53 @@ export default {
   data() {
     return {
       loading: true,
+      importing: false,
       dialogLicenseImport: false,
       licenseData: {},
-      licenseFile: {},
-      quickActions: [
-        {
-          title: this.$t('ImportLicense'),
-          attrs: {
-            type: 'primary',
-            label: this.$t('Import'),
-            'data-setting-field': 'ImportLicense',
-            disabled: false
-          },
-          callbacks: {
-            click: this.importAction
-          }
-        },
-        {
-          title: this.$t('TechnologyConsult'),
-          attrs: {
-            type: 'primary',
-            label: this.$t('Consult')
-          },
-          callbacks: {
-            click: this.consultAction
-          }
-        }
-      ]
+      licenseFile: null
     }
   },
   computed: {
     ...mapGetters(['publicSettings', 'hasValidLicense']),
-    cardTitle() {
-      return ''
+    summary() {
+      if (!this.hasValidLicense) {
+        return {
+          title: this.$t('CommunityEdition'),
+          meta: this.$t('NeverExpires'),
+          tip: this.publicSettings.XPACK_ENABLED ? this.$t('ImportLicenseTip') : ''
+        }
+      }
+      const license = this.licenseData || {}
+      return {
+        title: license.edition || this.$t('EnterpriseEdition'),
+        meta: `${this.$t('DateExpired')} ${license.date_expired || '-'}`,
+        tip: ''
+      }
     },
     detailItems() {
       if (!this.hasValidLicense) {
         return [
+          { key: this.$t('License'), value: 'GPLv3' },
           {
-            key: this.$t('Version'),
-            value: this.$t('CommunityEdition')
-          },
-          {
-            key: this.$t('Expired'),
-            value: this.$t('NeverExpires')
-          },
-          {
-            key: this.$t('License'),
-            value: 'GPLv3'
-          },
-          {
-            key: 'Github',
-            formatter: () => {
-              return (
-                <a href="https://github.com/jumpserver/jumpserver" target="_blank">
-                  {' JumpServer '}
-                </a>
-              )
-            }
+            key: 'GitHub',
+            value: 'jumpserver/jumpserver',
+            href: 'https://github.com/jumpserver/jumpserver'
           }
         ]
       }
+      const license = this.licenseData || {}
       return [
-        {
-          key: this.$t('SerialNumber'),
-          value: this.licenseData?.serial_no || ''
-        },
-        {
-          key: this.$t('Corporation'),
-          value: this.licenseData.corporation
-        },
-        {
-          key: this.$t('Expired'),
-          value: this.licenseData.date_expired
-        },
+        { key: this.$t('SerialNumber'), value: license.serial_no },
+        { key: this.$t('Corporation'), value: license.corporation },
         {
           key: this.$t('AssetsOfNumber'),
-          value: this.licenseData.asset_count !== null ? this.licenseData.asset_count + '' : ''
+          value: license.asset_count == null ? '' : String(license.asset_count)
         },
-        {
-          key: this.$t('Edition'),
-          value: this.licenseData.edition
-        },
-        {
-          key: this.$t('Comment'),
-          value: this.licenseData?.remark || ''
-        }
+        { key: this.$t('Comment'), value: license.remark, wide: true }
       ]
     }
   },
   mounted() {
-    this.quickActions[0].attrs.disabled = !this.publicSettings.XPACK_ENABLED
     if (this.publicSettings.XPACK_ENABLED) {
       this.$axios
         .get('/api/v1/xpack/license/detail')
@@ -157,33 +180,174 @@ export default {
     }
   },
   methods: {
-    importAction: function () {
+    importAction() {
+      this.licenseFile = null
+      if (this.$refs.file) this.$refs.file.value = ''
       this.dialogLicenseImport = true
     },
-    consultAction: function () {
-      const url = 'https://www.lxware.hk/pages/about'
-      window.open(url, '_blank')
+    closeImport() {
+      if (!this.importing) this.dialogLicenseImport = false
+    },
+    consultAction() {
+      window.open('https://www.lxware.hk/pages/about', '_blank', 'noopener')
     },
     importLicense() {
-      if (this.licenseFile['file'] === undefined) {
-        return
-      }
+      if (!this.licenseFile || this.importing) return
       const formData = new FormData()
-      formData.append('file', this.licenseFile['file'])
-      importLicense(formData).then((res) => {
-        if (res.status) {
-          this.$message.success(res.msg)
-          setTimeout(() => location.reload(), 500)
-        } else {
-          this.$message.error(res.msg)
-        }
-      })
+      formData.append('file', this.licenseFile)
+      this.importing = true
+      importLicense(formData)
+        .then((res) => {
+          if (res.status) {
+            this.$message.success(res.msg)
+            setTimeout(() => location.reload(), 500)
+          } else {
+            this.$message.error(res.msg)
+          }
+        })
+        .finally(() => {
+          this.importing = false
+        })
     },
     fileChange(e) {
-      this.licenseFile['file'] = e.target.files[0]
+      this.licenseFile = e.target.files[0] || null
     }
   }
 }
 </script>
 
-<style scoped></style>
+<style lang="scss" scoped>
+.license-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--el-border-color-lighter);
+}
+
+.license-summary__mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: var(--el-color-primary);
+  background: var(--el-color-primary-light-9);
+  font-size: 24px;
+}
+
+.license-summary__text {
+  flex: 1 1 220px;
+  min-width: 0;
+
+  p {
+    margin: 4px 0 0;
+    line-height: 1.5;
+  }
+}
+
+.license-summary__title {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.license-summary__meta {
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.license-summary__tip {
+  color: var(--el-color-warning);
+}
+
+.license-summary__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  .el-button + .el-button {
+    margin-left: 0;
+  }
+
+  .el-button .el-icon + span {
+    margin-left: 6px;
+  }
+}
+
+.license-summary__action-hint {
+  display: inline-flex;
+}
+
+.license-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px 32px;
+  margin: 24px 0 0;
+}
+
+.license-facts__item--wide {
+  grid-column: 1 / -1;
+}
+
+.license-facts__item {
+  min-width: 0;
+
+  dt,
+  dd {
+    margin: 0;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  dt {
+    color: var(--color-text-secondary);
+    font-size: 13px;
+  }
+
+  dd {
+    margin-top: 2px;
+    color: var(--color-text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  a {
+    color: var(--el-color-primary);
+  }
+}
+
+.license-file {
+  display: grid;
+  gap: 8px;
+}
+
+.license-file__picker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.license-file__name {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.license-file__picker .el-button {
+  flex: none;
+  height: 30px;
+}
+
+.license-file__picker .el-icon + span {
+  margin-left: 6px;
+}
+</style>

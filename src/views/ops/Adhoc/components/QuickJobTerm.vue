@@ -208,18 +208,23 @@ export default {
 <style scoped lang="scss">
 .term-wrapper {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 
+  // Match the IBox header of the selected-assets card beside it.
   .term-header {
     display: flex;
+    flex: none;
     align-items: center;
-    height: 45px;
-    padding: 0 10px 0 15px;
-    background-color: var(--color-disabled-background);
+    min-height: 38px;
+    padding: 4px 10px 4px 20px;
+    border-bottom: 1px solid var(--panel-border-color, var(--el-border-color));
+    background-color: var(--panel-background-color);
 
     .header-text {
-      font-size: 16px;
       font-weight: 500;
-      letter-spacing: 1px;
+      color: var(--color-text-primary);
     }
 
     .header-status {
@@ -278,7 +283,10 @@ export default {
     }
   }
 
+  // The fit addon sizes rows from this box, so it must end inside the card.
   .xterm {
+    flex: 1 1 auto;
+    min-height: 0;
     overflow: auto;
     padding: 10px 0 0 20px;
     background-color: #fff;

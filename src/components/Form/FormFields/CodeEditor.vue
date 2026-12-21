@@ -7,6 +7,7 @@
             v-if="!(item.type === 'button' && item.isVisible)"
             :label="item.type === 'button' ? '' : item.name"
             :prop="item.name"
+            :class="{ 'toolbar-field': item.type !== 'button' }"
           >
             <template v-if="item.type === 'button' && !item.isVisible">
               <el-tooltip :disabled="$hideButtonTooltips || !item.tip" :content="item.tip">
@@ -117,28 +118,21 @@
             </template>
           </el-form-item>
         </template>
-        <div
-          v-if="Object.prototype.hasOwnProperty.call(toolbar, 'fold')"
-          :class="!isFold ? 'sepcial-icon' : ''"
-          class="fold"
-        >
+        <div v-if="Object.prototype.hasOwnProperty.call(toolbar, 'fold')" class="fold">
           <el-tooltip
             :disabled="$hideButtonTooltips"
             :content="$tc('MoreActions')"
             :show-after="500"
             placement="top"
           >
-            <i
-              :class="[isFold ? 'fa-angle-double-right' : 'fa-angle-double-down']"
-              class="fa"
-              role="button"
-              tabindex="0"
-              :aria-label="$tc('MoreActions')"
+            <el-button
+              text
               :aria-expanded="!isFold"
+              :aria-label="$tc('MoreActions')"
               @click="onChangeFold"
-              @keydown.enter.prevent="onChangeFold"
-              @keydown.space.prevent="onChangeFold"
-            />
+            >
+              <el-icon><ArrowDown v-if="isFold" /><ArrowUp v-else /></el-icon>
+            </el-button>
           </el-tooltip>
         </div>
       </div>
@@ -319,10 +313,14 @@ export default {
     flex-wrap: wrap;
     align-items: flex-end;
     margin-bottom: 16px;
+    gap: 8px;
 
     .form-content {
       display: flex;
-      flex: 12;
+      flex: 1 1 auto;
+      flex-wrap: wrap;
+      min-width: 0;
+      gap: 12px 8px;
       align-items: flex-end;
 
       .el-form-item {
@@ -330,7 +328,18 @@ export default {
         flex-direction: column;
         justify-content: flex-end;
         margin-bottom: 0;
-        margin-right: 5px;
+        margin-right: 0;
+        min-width: 0;
+
+        &.toolbar-field {
+          flex: 1 1 130px;
+          max-width: 220px;
+        }
+
+        .inline-input {
+          width: 100%;
+          min-width: 0;
+        }
 
         // input 框与 label 相关样式
         :deep(.el-form-item__label) {
@@ -367,7 +376,7 @@ export default {
         }
 
         :deep(.el-form-item__content .inline-input .el-input__inner) {
-          min-width: 130px;
+          min-width: 0;
           height: 28px;
           line-height: 28px;
         }
@@ -382,7 +391,7 @@ export default {
 
         // 账号策略 / 模块 / 超时:标准 el-select(30px、原生下拉),替换旧的灰色假按钮
         :deep(.el-form-item__content .toolbar-select) {
-          width: 130px;
+          width: 100%;
 
           .el-select__wrapper {
             min-height: 30px;
@@ -403,25 +412,19 @@ export default {
         justify-content: center;
         // 撑到与控件等高(30px),底部对齐后图标即与右侧 select/输入框竖直居中对齐
         height: 30px;
-        margin-left: 15px;
 
-        &.sepcial-icon {
-          margin-top: 5px;
-          margin-left: 0 !important;
-        }
-
-        i {
-          font-weight: bold;
-          font-size: 15px;
-          cursor: pointer;
+        .el-button {
+          width: 30px;
+          height: 30px;
+          padding: 0;
         }
       }
     }
 
     .right-side {
       display: flex;
-      flex: 1;
-      width: 90px;
+      flex: none;
+      margin-left: auto;
 
       .el-button {
         border: none;

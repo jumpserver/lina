@@ -1,7 +1,12 @@
 <template>
-  <div style="padding: 0 20px" @click="toggleClick">
+  <button
+    type="button"
+    :aria-expanded="isActive"
+    :aria-label="$t(isActive ? 'CollapseSidebar' : 'ExpandSidebar')"
+    @click="toggleClick"
+  >
     <svg-icon :class="{ 'is-active': isActive }" class="hamburger" icon-class="arrow-to-left" />
-  </div>
+  </button>
 </template>
 
 <script>
@@ -22,13 +27,11 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-@use '@/styles/variables' as *;
-
 .hamburger {
   display: inline-block;
   vertical-align: middle;
   font-size: 13px;
-  color: $menuText;
+  color: inherit;
 }
 
 .hamburger.is-active {

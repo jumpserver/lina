@@ -4,6 +4,7 @@
     <el-link
       :class="{ clicked: linkClicked }"
       :disabled="disabled"
+      :title="iTitle"
       :type="col.type || 'info'"
       underline="never"
       class="detail"

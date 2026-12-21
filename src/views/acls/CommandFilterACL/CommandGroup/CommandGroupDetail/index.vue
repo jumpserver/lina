@@ -3,7 +3,7 @@
     v-bind="config"
     v-model:active-menu="config.activeMenu"
     v-model:object="CommandGroup"
-    :title="'null'"
+    :heading="heading"
   >
     <keep-alive>
       <component :is="config.activeMenu" :object="CommandGroup" />
@@ -13,6 +13,7 @@
 
 <script>
 import { GenericDetailPage, TabPage } from '@/layout/components'
+import { buildCommandGroupHeading } from '@/views/acls/heading'
 import Detail from './Detail.vue'
 
 export default {
@@ -34,6 +35,11 @@ export default {
           }
         ]
       }
+    }
+  },
+  computed: {
+    heading() {
+      return buildCommandGroupHeading(this, this.CommandGroup)
     }
   }
 }

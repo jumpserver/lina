@@ -65,6 +65,9 @@ export default {
     ImExportDialog
   },
   props: {
+    // Narrow toolbars fold settings and refresh into one menu.
+    compact: Boolean,
+    // Phone-sized tree and asset lists keep Refresh and move the rest into More.
     compactActions: {
       type: Array,
       default: null
@@ -167,7 +170,25 @@ export default {
         selectedRows: this.selectedRows,
         reloadTable: this.reloadTable
       }
-      return cleanActions(actions, true, params)
+      const available = cleanActions(actions, true, params)
+      // The phone layout builds its own More menu from the plain actions.
+      if (!this.compact || this.compactActions) return available
+      // Keep settings and refresh directly accessible. Reuse permission-aware callbacks
+      // from the desktop actions, including the current selection and custom handlers.
+      const tools = available
+        .slice(0, 2)
+        .filter((item) => (typeof item.has === 'function' ? item.has() : item.has))
+      if (tools.length < 2) return available
+      return [
+        {
+          name: 'tableTools',
+          icon: 'action-more',
+          ariaLabel: this.$t('TableTools'),
+          popperClass: 'table-action-dropdown',
+          dropdown: tools.map((item) => ({ ...item, title: item.tip, tip: '' }))
+        },
+        ...available.slice(2)
+      ]
     },
     toolbarActions() {
       return this.compactActions

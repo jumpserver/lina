@@ -49,6 +49,9 @@ export default {
           }
         },
         legend: {
+          type: 'scroll',
+          bottom: 10,
+          right: '2%',
           icon: 'rect',
           itemWidth: 10,
           itemHeight: 10,
@@ -65,7 +68,8 @@ export default {
             name: this.$t('TaskSummary'),
             type: 'pie',
             minAngle: 5,
-            top: '10%',
+            top: 0,
+            bottom: 32,
             radius: ['45%', '60%'],
             label: {
               show: false

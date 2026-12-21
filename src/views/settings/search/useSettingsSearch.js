@@ -20,6 +20,7 @@ export function useSettingsSearch(props) {
   )
   const loading = ref(false)
   const failed = ref(false)
+  const pagesOnly = ref(false)
   const entries = shallowRef(null)
   const restoreId = ref()
   const matches = computed(() => matchSettings(entries.value || [], search.value))
@@ -35,7 +36,7 @@ export function useSettingsSearch(props) {
   function reset() {
     request++
     entries.value = null
-    loading.value = failed.value = false
+    loading.value = failed.value = pagesOnly.value = false
   }
 
   async function load() {
@@ -47,9 +48,14 @@ export function useSettingsSearch(props) {
       const { loadSettingsIndex } = await import('./index')
       if (request !== current) return
       const index = await loadSettingsIndex()
-      if (request === current) entries.value = index
+      if (request !== current) return
+      entries.value = index
+      pagesOnly.value = false
     } catch (error) {
       if (request !== current) return
+      // Older servers lack the index. A denial or network failure is not a missing endpoint.
+      pagesOnly.value = error?.response?.status === 404
+      if (pagesOnly.value) return
       if (error?.response?.status === 403 && settingsScope.value) {
         isOpen.value = false
         message.warning(t('SettingsSearch.Unavailable'))
@@ -62,7 +68,9 @@ export function useSettingsSearch(props) {
   }
 
   watch(needed, (enabled) => {
-    if (enabled && !entries.value && !loading.value && !failed.value) void load()
+    if (enabled && !entries.value && !loading.value && !failed.value && !pagesOnly.value) {
+      void load()
+    }
   })
   watch(isOpen, (open) => {
     if (!open) {
@@ -131,6 +139,15 @@ export function useSettingsSearch(props) {
     }
   }
 
-  const settings = reactive({ matches, loading, failed, restoreId, load, choose, afterClose })
+  const settings = reactive({
+    matches,
+    loading,
+    failed,
+    pagesOnly,
+    restoreId,
+    load,
+    choose,
+    afterClose
+  })
   return { isOpen, search, scope, settingsScope, settings }
 }

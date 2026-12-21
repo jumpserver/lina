@@ -7,7 +7,7 @@ import rules from '@/components/Form/DataForm/rules'
 import Select2 from '@/components/Form/FormFields/Select2'
 import { ResourceSelect, TagInput, WeekCronSelect } from '@/components/Form/FormFields'
 import GenericCreateUpdatePage from '@/layout/components/GenericCreateUpdatePage'
-import InputWithUnit from '@/components/Form/FormFields/InputWithUnit.vue'
+import DurationInput from '@/components/Form/FormFields/DurationInput.vue'
 import { assetJSONSelectMeta } from '@/views/assets/const'
 import AccountFormatter from '@/views/perms/AssetPermission/components/AccountFormatter.vue'
 import { userJSONSelectMeta } from '@/views/users/const'
@@ -124,16 +124,13 @@ export default {
           ])
         ),
         review_duration: {
-          component: InputWithUnit,
+          component: DurationInput,
           helpTextAsTip: true,
           helpTextAsPlaceholder: false,
           hidden: (formValue) => formValue.action !== 'accept' || !formValue.review_enabled,
           el: {
-            unit: 'hour',
-            type: 'number',
-            min: 0,
-            max: 2147483647,
-            step: 1,
+            baseUnit: 'hour',
+            label: this.$t('ReviewExemptionDuration'),
             style: { width: '240px', maxWidth: '100%' }
           },
           rules: [

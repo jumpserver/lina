@@ -22,6 +22,7 @@ function documentationView(query = {}) {
   const view = {
     ...component.data.call({ $route: route }),
     $route: route,
+    $t: (key) => key,
     $router: {
       replace: ({ query }) => {
         route.query = query
@@ -178,7 +179,6 @@ test('leaving a different SDK for shared reference ignores its late response', a
   assert.equal(view.activeDocument, 'overview')
 })
 
-
 test('Socket access has an independent shareable guide and reuses the common locale document', async () => {
   const { view, requests } = documentationView({ documentation: 'socket' })
   const initial = view.loadDocumentation()
@@ -193,4 +193,39 @@ test('Socket access has an independent shareable guide and reuses the common loc
   assert.equal(requests.length, 1)
   view.readme = '<!-- agent-doc:start -->agent<!-- agent-doc:end -->'
   assert.equal(view.activeDocument, '')
+})
+
+test('chapter tracking uses the sticky selector offset and respects clamped final chapters', () => {
+  const { view } = documentationView()
+  const docsMain = {
+    scrollTop: 0,
+    scrollHeight: 1200,
+    clientHeight: 400,
+    getBoundingClientRect: () => ({ top: 200 })
+  }
+  const headings = [100, 500, 900, 1100].map((top, index) => ({
+    id: 'chapter-' + index,
+    getBoundingClientRect: () => ({ top: 200 + top - docsMain.scrollTop })
+  }))
+  view.$refs = {
+    docsMain,
+    jump: { offsetHeight: 40 },
+    content: { querySelectorAll: () => headings }
+  }
+  view.headings = headings
+  docsMain.scrollTop = 444
+  view.updateActiveHeading()
+  assert.equal(view.activeHeading, 'chapter-1')
+  docsMain.scrollTop = 800
+  view.updateActiveHeading()
+  assert.equal(view.activeHeading, 'chapter-3')
+  view.pinnedHeading = 'chapter-2'
+  view.updateActiveHeading()
+  assert.equal(view.activeHeading, 'chapter-2')
+  docsMain.scrollTop = 420
+  view.updateActiveHeading()
+  assert.equal(view.activeHeading, 'chapter-0')
+  docsMain.scrollTop = 800
+  view.updateActiveHeading()
+  assert.equal(view.activeHeading, 'chapter-3')
 })

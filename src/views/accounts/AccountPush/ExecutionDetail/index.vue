@@ -3,6 +3,7 @@
     v-bind="config"
     v-model:active-menu="config.activeMenu"
     v-model:object="execution"
+    :heading="heading"
   >
     <keep-alive>
       <component :is="config.activeMenu" :object="execution" />
@@ -11,6 +12,7 @@
 </template>
 
 <script>
+import { buildAutomationExecutionHeading, automationExecutionTitle } from '@/views/accounts/heading'
 import { GenericDetailPage } from '@/layout/components'
 import AccountPushExecutionInfo from './AccountPushExecutionInfo.vue'
 
@@ -18,6 +20,11 @@ export default {
   components: {
     GenericDetailPage,
     AccountPushExecutionInfo
+  },
+  computed: {
+    heading() {
+      return buildAutomationExecutionHeading(this, this.execution)
+    }
   },
   data() {
     return {
@@ -36,13 +43,8 @@ export default {
             hidden: () => !this.$hasPerm('accounts.view_pushaccountexecution')
           }
         ],
-        getTitle: this.getExecutionTitle
+        getTitle: automationExecutionTitle
       }
-    }
-  },
-  methods: {
-    getExecutionTitle() {
-      return `${this.$route.meta.title}: ${this.execution.id}`
     }
   }
 }

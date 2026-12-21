@@ -1,9 +1,9 @@
 <template>
-  <TwoCol>
+  <TwoCol relations>
     <ListTable ref="ListTable" :header-actions="headerActions" :table-config="tableConfig" />
     <template #right>
       <AssetRelationCard v-bind="assetRelationConfig" type="primary" />
-      <RelationCard v-bind="nodeRelationConfig" style="margin-top: 15px" type="info" />
+      <RelationCard v-bind="nodeRelationConfig" type="info" />
     </template>
   </TwoCol>
 </template>
@@ -87,7 +87,7 @@ export default {
         hasImport: false
       },
       assetRelationConfig: {
-        icon: 'fa-edit',
+        icon: 'nav-server',
         title: this.$t('AddAssetToThisPermission'),
         hasObjectsId: assets.map((i) => i.id),
         disabled: this.$store.getters.currentOrgIsRoot,
@@ -117,7 +117,7 @@ export default {
         }
       },
       nodeRelationConfig: {
-        icon: 'fa-edit',
+        icon: 'nav-nodes',
         title: this.$t('AddNodeToThisPermission'),
         objectsAjax: {
           url: '/api/v1/assets/nodes/',

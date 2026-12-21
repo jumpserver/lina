@@ -6,7 +6,7 @@
       </div>
       <LineChart v-bind="chartConfig" />
     </div>
-    <SummaryCountCard :config="chartTitleConfig" :items="summaryItems" class="margin-top-10" />
+    <SummaryCountCard :config="chartTitleConfig" :items="summaryItems" class="job-summary" />
   </div>
 </template>
 
@@ -89,12 +89,15 @@ export default {
   },
   methods: {
     async getData() {
-      const data = await this.$axios.get(`/api/v1/index/?days=${this.days}
-        &total_count_job_logs=1
-        &total_count_job_logs_running=1
-        &total_count_job_logs_failed=1
-        &session_dates_metrics=1
-      `)
+      const data = await this.$axios.get('/api/v1/index/', {
+        params: {
+          days: this.days,
+          total_count_job_logs: 1,
+          total_count_job_logs_running: 1,
+          total_count_job_logs_failed: 1,
+          session_dates_metrics: 1
+        }
+      })
       const totalCountSession = data.dates_metrics_total_count_session
       this.chartConfig.datesMetrics = data.dates_metrics_date
       this.data.total_count_job_logs = data?.total_count_job_logs
@@ -111,11 +114,22 @@ export default {
 <style lang="scss" scoped>
 .chart-container {
   padding: 0 !important;
+  border: 0 !important;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.box,
+.job-summary {
+  border: 1px solid var(--panel-border-color, var(--el-border-color));
+  border-radius: 4px;
 }
 
 .box {
+  flex: 1;
   background: var(--panel-background-color, #fff);
-  padding: 30px;
+  padding: 20px;
 
   .head {
     display: flex;

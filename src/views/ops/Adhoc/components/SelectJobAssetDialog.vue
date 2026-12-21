@@ -23,8 +23,10 @@
         class="empty-assets"
         role="button"
         tabindex="0"
-        aria-label="Select assets"
+        :aria-label="$t('pleaseSelectAssets')"
         @click="handleClick()"
+        @keydown.enter.prevent="handleClick()"
+        @keydown.space.prevent="handleClick()"
       >
         <el-icon class="icon"><Plus /></el-icon>
         <span class="title">{{ $t('pleaseSelectAssets') }}</span>
@@ -299,7 +301,7 @@ export default {
 .empty-assets {
   border: 2px dashed var(--color-input-border);
   border-radius: 6px;
-  padding: 56px 16px;
+  padding: 12px 16px;
   text-align: center;
   cursor: pointer;
   transition:
@@ -314,9 +316,9 @@ export default {
   height: 100%;
 
   .icon {
-    font-size: 42px;
+    font-size: 36px;
     line-height: 1;
-    margin-bottom: 14px;
+    margin-bottom: 6px;
     color: var(--color-disabled);
     transition: color 0.2s;
   }

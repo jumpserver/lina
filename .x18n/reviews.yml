@@ -207,6 +207,9 @@ sources:
   AccountCredentialNotificationsHelp:
     pt_br: 1c390fcc61f5c0
     vi: 1c390fcc61f5c0
+  AccountExportTips:
+    zh: 9ac5069034551
+    zh_hant: 9ac5069034551
   AccountMenu.Personal:
     es: 1cac04dc42ee8d
     fr: 1cac04dc42ee8d
@@ -783,6 +786,12 @@ sources:
     vi: ed8e860e5d6b4
     zh: ed8e860e5d6b4
     zh_hant: ed8e860e5d6b4
+  AnonymousAccountTip:
+    zh: 665435f9ae2be
+    zh_hant: 665435f9ae2be
+  ApiKeyList:
+    zh: 23fb95459c232
+    zh_hant: 23fb95459c232
   AppAuditActor:
     fr: 1bd0d0f18401d7
     pt_br: 1bd0d0f18401d7
@@ -1676,6 +1685,16 @@ sources:
     pt_br: 1833da7a04c75b
     vi: 1833da7a04c75b
     zh: 1833da7a04c75b
+  AssetAndNode:
+    es: 193591143ef0b6
+    fr: 193591143ef0b6
+    ja: 193591143ef0b6
+    ko: 193591143ef0b6
+    pt_br: 193591143ef0b6
+    ru: 193591143ef0b6
+    vi: 193591143ef0b6
+    zh: 193591143ef0b6
+    zh_hant: 193591143ef0b6
   AssetConnectivityCreate:
     fr: 4b9d806a8a4b5
     pt_br: 4b9d806a8a4b5
@@ -1733,6 +1752,66 @@ sources:
   AssetSelectSelectedCount:
     pt_br: e885d99d81be3
     vi: e885d99d81be3
+  AssetSummary.CheckResult:
+    es: 8249f27404ccd
+    fr: 8249f27404ccd
+    ja: 8249f27404ccd
+    ko: 8249f27404ccd
+    pt_br: 8249f27404ccd
+    ru: 8249f27404ccd
+    vi: 8249f27404ccd
+    zh: 8249f27404ccd
+    zh_hant: 8249f27404ccd
+  AssetSummary.CheckedAt:
+    es: e91d65091b33
+    fr: e91d65091b33
+    ja: e91d65091b33
+    ko: e91d65091b33
+    pt_br: e91d65091b33
+    ru: e91d65091b33
+    vi: e91d65091b33
+    zh: e91d65091b33
+    zh_hant: e91d65091b33
+  AssetSummary.ConnectivityTip:
+    es: 1a5887b5d0a42f
+    fr: 1a5887b5d0a42f
+    ja: 1a5887b5d0a42f
+    ko: 1a5887b5d0a42f
+    pt_br: 1a5887b5d0a42f
+    ru: 1a5887b5d0a42f
+    vi: 1a5887b5d0a42f
+    zh: 1a5887b5d0a42f
+    zh_hant: 1a5887b5d0a42f
+  AssetSummary.NotChecked:
+    es: 1de729dfb93886
+    fr: 1de729dfb93886
+    ja: 1de729dfb93886
+    ko: 1de729dfb93886
+    pt_br: 1de729dfb93886
+    ru: 1de729dfb93886
+    vi: 1de729dfb93886
+    zh: 1de729dfb93886
+    zh_hant: 1de729dfb93886
+  AssetSummary.Reachable:
+    es: 170332e49a7a7b
+    fr: 170332e49a7a7b
+    ja: 170332e49a7a7b
+    ko: 170332e49a7a7b
+    pt_br: 170332e49a7a7b
+    ru: 170332e49a7a7b
+    vi: 170332e49a7a7b
+    zh: 170332e49a7a7b
+    zh_hant: 170332e49a7a7b
+  AssetSummary.VerifiedBySession:
+    es: d8f4b5b599d28
+    fr: d8f4b5b599d28
+    ja: d8f4b5b599d28
+    ko: d8f4b5b599d28
+    pt_br: d8f4b5b599d28
+    ru: d8f4b5b599d28
+    vi: d8f4b5b599d28
+    zh: d8f4b5b599d28
+    zh_hant: d8f4b5b599d28
   AssetTree:
     es: 2820d73f45274
     fr: 2820d73f45274
@@ -3325,6 +3404,8 @@ sources:
   CcUsersViewAll:
     pt_br: 1b72dd7d379eab
     vi: 1b72dd7d379eab
+  CeleryTaskLog:
+    zh_hant: 1201074c09d43d
   CertificateKey:
     vi: 1c5a15d5cad32b
   ChangeAndVerifySecret:
@@ -4904,6 +4985,9 @@ sources:
     fr: 39d8a3d0e751f
     pt_br: 39d8a3d0e751f
     vi: 39d8a3d0e751f
+  CronExpression:
+    zh: 7ef8b6c272f9c
+    zh_hant: 7ef8b6c272f9c
   CurlDescription:
     pt_br: e27dea50acad6
     vi: e27dea50acad6
@@ -5055,6 +5139,136 @@ sources:
   DestinationPort:
     ja: 1bf565c57d16cc
     ko: 1bf565c57d16cc
+  DetailHeading.AssetCount:
+    es: 17bf5fc8eb0fa3
+    fr: 17bf5fc8eb0fa3
+    ja: 17bf5fc8eb0fa3
+    ko: 17bf5fc8eb0fa3
+    pt_br: 17bf5fc8eb0fa3
+    ru: 17bf5fc8eb0fa3
+    vi: 17bf5fc8eb0fa3
+    zh: 17bf5fc8eb0fa3
+    zh_hant: 17bf5fc8eb0fa3
+  DetailHeading.Builtin:
+    es: 1104b68aa54b6
+    fr: 1104b68aa54b6
+    ja: 1104b68aa54b6
+    ko: 1104b68aa54b6
+    pt_br: 1104b68aa54b6
+    ru: 1104b68aa54b6
+    vi: 1104b68aa54b6
+    zh: 1104b68aa54b6
+    zh_hant: 1104b68aa54b6
+  DetailHeading.Expired:
+    es: 1b0fe7b41d1b86
+    fr: 1b0fe7b41d1b86
+    ja: 1b0fe7b41d1b86
+    ko: 1b0fe7b41d1b86
+    pt_br: 1b0fe7b41d1b86
+    ru: 1b0fe7b41d1b86
+    vi: 1b0fe7b41d1b86
+    zh: 1b0fe7b41d1b86
+    zh_hant: 1b0fe7b41d1b86
+  DetailHeading.GatewayCount:
+    es: e53b7a28649bb
+    fr: e53b7a28649bb
+    ja: e53b7a28649bb
+    ko: e53b7a28649bb
+    pt_br: e53b7a28649bb
+    ru: e53b7a28649bb
+    vi: e53b7a28649bb
+    zh: e53b7a28649bb
+    zh_hant: e53b7a28649bb
+  DetailHeading.LastLogin:
+    es: 6af9577add44f
+    fr: 6af9577add44f
+    ja: 6af9577add44f
+    ko: 6af9577add44f
+    pt_br: 6af9577add44f
+    ru: 6af9577add44f
+    vi: 6af9577add44f
+    zh: 6af9577add44f
+    zh_hant: 6af9577add44f
+  DetailHeading.NeverLoggedIn:
+    es: 9dcb46c1bff10
+    fr: 9dcb46c1bff10
+    ja: 9dcb46c1bff10
+    ko: 9dcb46c1bff10
+    pt_br: 9dcb46c1bff10
+    ru: 9dcb46c1bff10
+    vi: 9dcb46c1bff10
+    zh: 9dcb46c1bff10
+    zh_hant: 9dcb46c1bff10
+  DetailHeading.NodeCount:
+    es: 1511e718657c65
+    fr: 1511e718657c65
+    ja: 1511e718657c65
+    ko: 1511e718657c65
+    pt_br: 1511e718657c65
+    ru: 1511e718657c65
+    vi: 1511e718657c65
+    zh: 1511e718657c65
+    zh_hant: 1511e718657c65
+  DetailHeading.NotStarted:
+    es: a88520a2a601a
+    fr: a88520a2a601a
+    ja: a88520a2a601a
+    ko: a88520a2a601a
+    pt_br: a88520a2a601a
+    ru: a88520a2a601a
+    vi: a88520a2a601a
+    zh: a88520a2a601a
+    zh_hant: a88520a2a601a
+  DetailHeading.Priority:
+    es: 1e516982c4dcef
+    fr: 1e516982c4dcef
+    ja: 1e516982c4dcef
+    ko: 1e516982c4dcef
+    pt_br: 1e516982c4dcef
+    ru: 1e516982c4dcef
+    vi: 1e516982c4dcef
+    zh: 1e516982c4dcef
+    zh_hant: 1e516982c4dcef
+  DetailHeading.StartsOn:
+    es: 17924e88d0f5fc
+    fr: 17924e88d0f5fc
+    ja: 17924e88d0f5fc
+    ko: 17924e88d0f5fc
+    pt_br: 17924e88d0f5fc
+    ru: 17924e88d0f5fc
+    vi: 17924e88d0f5fc
+    zh: 17924e88d0f5fc
+    zh_hant: 17924e88d0f5fc
+  DetailHeading.UserCount:
+    es: 31cfa814732b1
+    fr: 31cfa814732b1
+    ja: 31cfa814732b1
+    ko: 31cfa814732b1
+    pt_br: 31cfa814732b1
+    ru: 31cfa814732b1
+    vi: 31cfa814732b1
+    zh: 31cfa814732b1
+    zh_hant: 31cfa814732b1
+  DetailHeading.UserGroupCount:
+    es: 1a2cd88cb74ce8
+    fr: 1a2cd88cb74ce8
+    ja: 1a2cd88cb74ce8
+    ko: 1a2cd88cb74ce8
+    pt_br: 1a2cd88cb74ce8
+    ru: 1a2cd88cb74ce8
+    vi: 1a2cd88cb74ce8
+    zh: 1a2cd88cb74ce8
+    zh_hant: 1a2cd88cb74ce8
+  DetailHeading.ValidUntil:
+    es: 1e83e2599269f6
+    fr: 1e83e2599269f6
+    ja: 1e83e2599269f6
+    ko: 1e83e2599269f6
+    pt_br: 1e83e2599269f6
+    ru: 1e83e2599269f6
+    vi: 1e83e2599269f6
+    zh: 1e83e2599269f6
+    zh_hant: 1e83e2599269f6
   Details:
     pt_br: 1861d6aaa148cb
     vi: 1861d6aaa148cb
@@ -5934,6 +6148,16 @@ sources:
     fr: 1f61545719f69b
     pt_br: 1f61545719f69b
     vi: 1f61545719f69b
+  ExpandDrawer:
+    es: 12cc90c96a2b13
+    fr: 12cc90c96a2b13
+    ja: 12cc90c96a2b13
+    ko: 12cc90c96a2b13
+    pt_br: 12cc90c96a2b13
+    ru: 12cc90c96a2b13
+    vi: 12cc90c96a2b13
+    zh: 12cc90c96a2b13
+    zh_hant: 12cc90c96a2b13
   ExpireNotice:
     pt_br: 1b96e9e7c5cfe7
     vi: 1b96e9e7c5cfe7
@@ -6051,6 +6275,8 @@ sources:
     fr: 18ce4dd9df0b49
     pt_br: 18ce4dd9df0b49
     vi: 18ce4dd9df0b49
+  GCP:
+    zh_hant: 2903c170d4de3
   GPTs:
     es: 7d0d159dfa2b7
     fr: 7d0d159dfa2b7
@@ -6251,6 +6477,9 @@ sources:
     zh_hant: 2184944d28780
   HostnameStrategy:
     vi: 154e29b993591a
+  IPNetworkSegment:
+    zh: 1eb71599caafd7
+    zh_hant: 1eb71599caafd7
   IdentityConfirm.Code:
     es: 187bcfccee010b
     fr: 187bcfccee010b
@@ -6273,6 +6502,9 @@ sources:
     zh_hant: 1fec7b5d300553
   IdleLock.PersonalTime:
     vi: 1da2d9252a93ae
+  IdpMetadataHelpText:
+    zh: 9493680ef7367
+    zh_hant: 9493680ef7367
   IgnoreCase:
     fr: 4f0efaefd1644
   Ignored:
@@ -6336,6 +6568,8 @@ sources:
     vi: 1ab70e00731089
   InstanceNamePartIp:
     vi: 1fcc230dd5fbd1
+    zh: 1fcc230dd5fbd1
+    zh_hant: 1fcc230dd5fbd1
   InstancePlatformName:
     vi: 1f99440fd19215
   IntegrationDocsOverviewDescription:
@@ -7238,6 +7472,9 @@ sources:
     vi: 45d3ba15d6c47
     zh: 45d3ba15d6c47
     zh_hant: 45d3ba15d6c47
+  LoginTitleTip:
+    zh: 193202516b97d6
+    zh_hant: 193202516b97d6
   Logout:
     ko: 1d3d877ef4243f
   LogsAudit:
@@ -7461,6 +7698,9 @@ sources:
     vi: 9be744d6a6ab4
     zh: 9be744d6a6ab4
     zh_hant: 9be744d6a6ab4
+  MFAErrorMsg:
+    zh: 16d26368e8c669
+    zh_hant: 16d26368e8c669
   ManageAuthorizedAccounts:
     fr: 103cc3cebbe24
     pt_br: 103cc3cebbe24
@@ -7571,6 +7811,16 @@ sources:
     fr: 18389b28d3c856
     pt_br: 18389b28d3c856
     vi: 18389b28d3c856
+  NoRiskyAccounts:
+    es: 1938c6eb6cca9f
+    fr: 1938c6eb6cca9f
+    ja: 1938c6eb6cca9f
+    ko: 1938c6eb6cca9f
+    pt_br: 1938c6eb6cca9f
+    ru: 1938c6eb6cca9f
+    vi: 1938c6eb6cca9f
+    zh: 1938c6eb6cca9f
+    zh_hant: 1938c6eb6cca9f
   NoTitle:
     es: 12f61439b5650d
     fr: 12f61439b5650d
@@ -8295,6 +8545,8 @@ sources:
     vi: 4da2864e45498
     zh: 4da2864e45498
     zh_hant: 4da2864e45498
+  OfflineSelected:
+    zh_hant: 15185a2675a6cf
   OidcSummary:
     es: 1e9906d1143164
     fr: 1e9906d1143164
@@ -8342,6 +8594,9 @@ sources:
     fr: 11b58ce98f31cc
     pt_br: 11b58ce98f31cc
     vi: 11b58ce98f31cc
+  OracleDBNameHelpText:
+    zh: 234b14cd34c6b
+    zh_hant: 234b14cd34c6b
   OrgAuditor:
     vi: 1807d5c949e50e
   OrganizationID:
@@ -8690,6 +8945,8 @@ sources:
     fr: 8d7f4a5626fcb
     pt_br: 8d7f4a5626fcb
     vi: 8d7f4a5626fcb
+  PermAction:
+    zh_hant: 17d89a081a646a
   PersonalSecurity.ChangePassword:
     es: 1ac0b3c1c14c8b
     fr: 1ac0b3c1c14c8b
@@ -8902,6 +9159,15 @@ sources:
   PlatformPackage:
     pt_br: 1969c138ae4b65
     vi: 1969c138ae4b65
+  PlaybookDetail:
+    zh: d1d86839832df
+    zh_hant: d1d86839832df
+  PlaybookManage:
+    zh: 1b8cf1cf9bd8af
+    zh_hant: 1b8cf1cf9bd8af
+  PlaybookUpdate:
+    zh: 1c2f2b764b4a8d
+    zh_hant: 1c2f2b764b4a8d
   Please enter a reason:
     pt_br: cb9a4c8087e1
     vi: cb9a4c8087e1
@@ -9398,6 +9664,9 @@ sources:
     vi: 145bd1991a55b1
     zh: 145bd1991a55b1
     zh_hant: 145bd1991a55b1
+  RecipientHelpText:
+    zh: 1e90bf24840c28
+    zh_hant: 1e90bf24840c28
   RedisClusterAssetProtocolHelp:
     fr: 7099007802a9d
     pt_br: 7099007802a9d
@@ -9633,10 +9902,35 @@ sources:
     fr: 189a45b8533280
     pt_br: 189a45b8533280
     vi: 189a45b8533280
+  ResetMFA:
+    zh: 1c74117e213b45
+    zh_hant: 1c74117e213b45
+  ResetMFAdSuccessMsg:
+    zh: 1a705f6d928de8
+    zh_hant: 1a705f6d928de8
+  ResetPublicKeyAndDownload:
+    zh: 4379bd3d1478
+    zh_hant: 4379bd3d1478
+  ResetSSHKey:
+    zh: 13d2b335d1361e
+    zh_hant: 13d2b335d1361e
+  ResetSSHKeyWarningMsg:
+    zh: 18d19cecd23063
+    zh_hant: 18d19cecd23063
   Restart:
     fr: 9be580cfad2ed
     pt_br: 9be580cfad2ed
     vi: 9be580cfad2ed
+  RestoreDrawerWidth:
+    es: 53c7dff54f7ee
+    fr: 53c7dff54f7ee
+    ja: 53c7dff54f7ee
+    ko: 53c7dff54f7ee
+    pt_br: 53c7dff54f7ee
+    ru: 53c7dff54f7ee
+    vi: 53c7dff54f7ee
+    zh: 53c7dff54f7ee
+    zh_hant: 53c7dff54f7ee
   ReviewExemptionDuration:
     fr: 1c4b021c7d4865
     pt_br: 1c4b021c7d4865
@@ -10393,6 +10687,9 @@ sources:
   SSHCertificate:
     pt_br: 37803eac324a2
     vi: 37803eac324a2
+  SSHKey:
+    zh: e9a6cac43711c
+    zh_hant: e9a6cac43711c
   SSL:
     es: 19a9e37624de9c
     fr: 19a9e37624de9c
@@ -10932,6 +11229,9 @@ sources:
     fr: 1ac9ea5470c850
     pt_br: 1ac9ea5470c850
     vi: 1ac9ea5470c850
+  SessionID:
+    zh: e5013e0b89f67
+    zh_hant: e5013e0b89f67
   SessionRecords:
     fr: 1de1ae44051701
     pt_br: 1de1ae44051701
@@ -10942,6 +11242,7 @@ sources:
   SetDingTalk:
     ko: 1c260e6fbbfc5e
     ru: 1c260e6fbbfc5e
+    zh_hant: 1c260e6fbbfc5e
   SetFeiShu:
     ja: 8cc92087bd584
     ko: 8cc92087bd584
@@ -11973,6 +12274,16 @@ sources:
     vi: 1662f2f1a15925
     zh: 1662f2f1a15925
     zh_hant: 1662f2f1a15925
+  SettingsSearch.PagesOnly:
+    es: 17abc8e73b87cc
+    fr: 17abc8e73b87cc
+    ja: 17abc8e73b87cc
+    ko: 17abc8e73b87cc
+    pt_br: 17abc8e73b87cc
+    ru: 17abc8e73b87cc
+    vi: 17abc8e73b87cc
+    zh: 17abc8e73b87cc
+    zh_hant: 17abc8e73b87cc
   SettingsSearch.Placeholder:
     es: f3eb87c7c0204
     fr: f3eb87c7c0204
@@ -12083,6 +12394,16 @@ sources:
     vi: 1ff902608f17c9
     zh: 1ff902608f17c9
     zh_hant: 1ff902608f17c9
+  SiteMessageReconnecting:
+    es: 102edc55a062fd
+    fr: 102edc55a062fd
+    ja: 102edc55a062fd
+    ko: 102edc55a062fd
+    pt_br: 102edc55a062fd
+    ru: 102edc55a062fd
+    vi: 102edc55a062fd
+    zh: 102edc55a062fd
+    zh_hant: 102edc55a062fd
   SiteUrlHelp:
     es: fa7839b8a854
     fr: fa7839b8a854
@@ -12246,6 +12567,8 @@ sources:
     fr: 19233a0293ec13
     pt_br: 19233a0293ec13
     vi: 19233a0293ec13
+  SubscriptionID:
+    zh_hant: f327509db7b4a
   SubscriptionScope:
     fr: 1f4bd478712b5a
     pt_br: 1f4bd478712b5a
@@ -12561,6 +12884,16 @@ sources:
     vi: 10acac971f8585
     zh: 10acac971f8585
     zh_hant: 10acac971f8585
+  TableTools:
+    es: 3ec27bbe0fc9
+    fr: 3ec27bbe0fc9
+    ja: 3ec27bbe0fc9
+    ko: 3ec27bbe0fc9
+    pt_br: 3ec27bbe0fc9
+    ru: 3ec27bbe0fc9
+    vi: 3ec27bbe0fc9
+    zh: 3ec27bbe0fc9
+    zh_hant: 3ec27bbe0fc9
   Template:
     es: 1dc199a57ec998
     fr: 1dc199a57ec998
@@ -13136,6 +13469,9 @@ sources:
     vi: 1bfdc97d42b904
     zh: 1bfdc97d42b904
     zh_hant: 1bfdc97d42b904
+  TestGatewayHelpMessage:
+    zh: b7a88d0ecdc7e
+    zh_hant: b7a88d0ecdc7e
   TestLdapLoginTitle:
     zh: 73259ab9848bd
   TestNodeAssetConnectivity:
@@ -14647,6 +14983,8 @@ sources:
     ru: 3397feb23b723
     vi: 3397feb23b723
     zh_hant: 3397feb23b723
+  UCloud:
+    zh_hant: 7c1ca8feaeeb2
   TreeAccountScope:
     es: 1a2f8c164b022a
     fr: 1a2f8c164b022a
@@ -14806,6 +15144,9 @@ sources:
   UnpinColumn:
     pt_br: 57f3e67a60e95
     vi: 57f3e67a60e95
+  UpdateSSHKey:
+    zh: 166f88704d0c4
+    zh_hant: 166f88704d0c4
   UpdatedCount:
     fr: 1ce442d39d0db3
     pt_br: 1ce442d39d0db3
@@ -14928,6 +15269,16 @@ sources:
     vi: 1a992fd795179a
     zh: 1a992fd795179a
     zh_hant: 1a992fd795179a
+  UsersAndUserGroups:
+    es: 19ea2b216df68e
+    fr: 19ea2b216df68e
+    ja: 19ea2b216df68e
+    ko: 19ea2b216df68e
+    pt_br: 19ea2b216df68e
+    ru: 19ea2b216df68e
+    vi: 19ea2b216df68e
+    zh: 19ea2b216df68e
+    zh_hant: 19ea2b216df68e
   UserTree:
     es: 1584022ad340f3
     fr: 1584022ad340f3
@@ -15675,6 +16026,9 @@ sources:
   WebScriptStepsHelp:
     pt_br: "7078167305914"
     vi: "7078167305914"
+  WebTerminal:
+    zh: 3451a6ea98cab
+    zh_hant: 3451a6ea98cab
   WebTerminalSettings.Applet:
     es: 1e1af7a3dfbd0f
     fr: 1e1af7a3dfbd0f
@@ -16103,6 +16457,8 @@ sources:
     fr: 6ba167ba29aff
     pt_br: 6ba167ba29aff
     vi: 6ba167ba29aff
+    zh: 6ba167ba29aff
+    zh_hant: 6ba167ba29aff
   ZoneCIDRFilterPlaceholder:
     fr: 12cd7d09371f6
     pt_br: 12cd7d09371f6
@@ -16130,3 +16486,6 @@ sources:
   requiredHasUserNameMapped:
     pt_br: 50433c9d8fca8
     vi: 50433c9d8fca8
+  userId:
+    zh: 147923efc87140
+    zh_hant: 147923efc87140

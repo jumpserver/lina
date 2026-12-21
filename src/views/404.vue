@@ -3,7 +3,7 @@
     <div class="error-404-text">
       <h1 class="error-404-title">{{ $t('AjaxError404') }}</h1>
       <p class="error-404-subtitle">{{ $t('CannotAccess') }}</p>
-      <router-link class="el-button el-button--success error-button" :to="{ name: 'home' }">
+      <router-link class="el-button el-button--primary error-button" :to="{ name: 'home' }">
         {{ $t('GoHomePage') }}
       </router-link>
     </div>

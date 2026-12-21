@@ -9,7 +9,6 @@
         v-if="$hasPerm('assets.view_label')"
         v-bind="labelConfig"
         ref="LabelRelation"
-        style="margin-top: 15px"
         type="warning"
       />
     </template>
@@ -41,7 +40,7 @@ export default {
     const vm = this
     return {
       labelConfig: {
-        icon: 'fa-info',
+        icon: 'nav-tag',
         title: this.$t('Tags'),
         allowCreate: true,
         objectsAjax: {

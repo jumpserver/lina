@@ -2,6 +2,13 @@
   <div :class="rootClass" :style="rootStyle">
     <div
       class="asset-select__trigger"
+      role="button"
+      aria-haspopup="dialog"
+      :tabindex="isDisabled ? -1 : 0"
+      :aria-label="displayValue || inputPlaceholder"
+      :aria-disabled="isDisabled"
+      @keydown.enter.self.prevent="openDialog"
+      @keydown.space.self.prevent="openDialog"
       :class="{ 'is-disabled': isDisabled, 'is-empty': selectedRows.length === 0 }"
       :title="displayValue"
       @click="openDialog"
@@ -31,6 +38,7 @@
       v-model:visible="dialogVisible"
       :base-node-url="baseNodeUrl"
       :base-url="baseUrl"
+      :can-select="canSelect"
       :page-size="defaultPageSize"
       :tree-setting="treeSetting"
       :tree-url-query="treeUrlQuery"
@@ -88,6 +96,7 @@ export default {
       type: String,
       default: '/api/v1/assets/assets/'
     },
+    canSelect: Function,
     defaultPageSize: {
       type: Number,
       default: 10
@@ -284,6 +293,11 @@ export default {
   border-radius: var(--el-border-radius-base, 4px);
   background-color: var(--el-fill-color-blank, #fff);
   cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--el-color-primary);
+    outline-offset: 1px;
+  }
 
   &:hover {
     border-color: var(--el-border-color-hover);

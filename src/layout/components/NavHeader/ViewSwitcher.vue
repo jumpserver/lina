@@ -1,27 +1,41 @@
 <template>
-  <el-tooltip
-    v-model:visible="iShowTip"
-    :content="tipText"
-    :manual="true"
-    :show-after="500"
-    class="item"
-    effect="dark"
-    placement="bottom-start"
+  <el-dropdown
+    ref="dropdown"
+    class="nav-title"
+    :trigger="isMobile ? 'click' : 'hover'"
+    :placement="isMobile ? 'bottom-start' : 'right-start'"
+    :show-timeout="180"
+    :hide-timeout="160"
+    max-height="calc(100dvh - 150px)"
+    popper-class="view-switcher-popper"
+    @command="handleSelectView"
+    @visible-change="visible = $event"
   >
-    <el-menu
-      :class="mode"
-      :default-active="currentViewRoute.name"
-      :mode="mode"
-      class="menu-main"
-      @select="handleSelectView"
+    <button
+      class="switch-view"
+      type="button"
+      aria-haspopup="menu"
+      :aria-expanded="visible"
+      :aria-label="[title, $t('ChangeViewHelpText')].join(' · ')"
+      @click="openOnDesktop"
     >
-      <el-menu-item v-for="view of views" :key="view.name" :index="view.name">
-        <span class="outline" />
-        <svg-icon :icon-class="view.meta.icon" />
-        <span class="icons-title">{{ view.meta.title }}</span>
-      </el-menu-item>
-    </el-menu>
-  </el-tooltip>
+      <span v-if="sidebar.opened || isMobile" class="text-overflow">{{ title }}</span>
+      <svg-icon class="view-icon" icon-class="nav-switch" aria-hidden="true" />
+    </button>
+    <template #dropdown>
+      <el-dropdown-menu class="view-menu">
+        <el-dropdown-item
+          v-for="view of views"
+          :key="view.name"
+          :command="view"
+          :aria-current="view.name === currentViewRoute.name ? 'true' : undefined"
+        >
+          <svg-icon class="view-icon" :icon-class="view.meta.icon" aria-hidden="true" />
+          <span>{{ view.meta.title }}</span>
+        </el-dropdown-item>
+      </el-dropdown-menu>
+    </template>
+  </el-dropdown>
 </template>
 
 <script>
@@ -32,24 +46,14 @@ import { getFirstAccessibleChildPath } from '@/utils/vue'
 
 export default {
   name: 'ViewSwitcher',
-  props: {
-    showTitle: {
-      type: Boolean,
-      default: false
-    },
-    mode: {
-      type: String,
-      default: 'horizontal'
-    }
-  },
   data() {
-    return {
-      tipText: this.$t('ChangeViewHelpText'),
-      showTip: true
-    }
+    return { visible: false }
   },
   computed: {
-    ...mapGetters(['currentViewRoute', 'viewRoutes']),
+    ...mapGetters(['currentViewRoute', 'viewRoutes', 'isMobile', 'sidebar']),
+    title() {
+      return this.currentViewRoute.meta?.title || ''
+    },
     views() {
       return this.viewRoutes.filter((item) => {
         let show = item.meta?.showNavSwitcher
@@ -58,49 +62,20 @@ export default {
         }
         return show
       })
-    },
-    viewsMapper() {
-      const mapper = {}
-      for (const view of this.views) {
-        mapper[view.name] = view
-      }
-      return mapper
-    },
-    currentView() {
-      return this.viewsMapper[this.currentViewRoute.name]
-    },
-    tipHasRead: {
-      set(val) {
-        localStorage.setItem('viewSwitcherTip', val)
-      },
-      get() {
-        return localStorage.getItem('viewSwitcherTip')
-      }
-    },
-    iShowTip: {
-      get() {
-        if (this.mode !== 'horizontal') {
-          return false
-        }
-        if (this.views.length < 1) {
-          return false
-        }
-        if (this.tipHasRead) {
-          return false
-        }
-        return this.showTip
-      },
-      set(val) {
-        this.showTip = val
-      }
     }
   },
-  created() {
-    if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile/i.test(navigator.userAgent)) {
-      this.showTip = false
+  watch: {
+    isMobile() {
+      this.$refs.dropdown?.handleClose()
+    },
+    'sidebar.opened'() {
+      this.$refs.dropdown?.handleClose()
     }
   },
   methods: {
+    openOnDesktop() {
+      if (!this.isMobile && !this.visible) this.$refs.dropdown.handleOpen()
+    },
     getViewTarget(viewRoute) {
       if (!viewRoute || typeof viewRoute !== 'object') {
         return '/'
@@ -118,118 +93,99 @@ export default {
       const firstChildPath = getFirstAccessibleChildPath(rootPath)
       return firstChildPath || rootPath || '/'
     },
-    async handleSelectView(key, keyPath) {
-      const viewRoute = this.viewsMapper[key]
+    async handleSelectView(viewRoute) {
       const routeTarget = this.getViewTarget(viewRoute)
-      localStorage.setItem('preView', key)
+      localStorage.setItem('preView', viewRoute.name)
       // Next 之前要重置 init 状态，否则这些路由守卫就不走了
       await store.dispatch('app/reset')
-      if (!this.tipHasRead) {
-        this.tipHasRead = '1'
-        this.iShowTip = false
-      }
       await this.$router.push(routeTarget)
-      this.$emit('view-change', routeTarget)
     }
   }
 }
 </script>
 
 <style lang="scss" scoped>
-.menu-main.el-menu {
-  min-width: 180px;
-  padding: 6px;
+.nav-title {
+  display: flex;
+  width: 100%;
+  height: 50px;
+  border-bottom: 1px solid var(--menu-border, var(--panel-border-color, var(--el-border-color)));
+}
+
+.switch-view {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+  padding: 0 20px;
+  border: 0;
+  background: var(--menu-bg);
   color: var(--menu-text);
-  background-color: var(--menu-bg) !important;
-  box-shadow: none;
-  letter-spacing: 0.05em;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
 
-  &.vertical {
-    width: max-content;
+  &:not(:has(.text-overflow)) {
+    justify-content: center;
+    padding: 0;
   }
 
-  :deep(.el-sub-menu .el-sub-menu__title) {
-    height: 38px;
-    line-height: 32px;
-    border-bottom: none;
+  .text-overflow {
+    flex: 1;
+    min-width: 0;
   }
 
-  &.el-menu--horizontal {
-    border-bottom: none;
+  &:hover,
+  &[aria-expanded='true'] {
+    background: var(--menu-hover);
   }
 
-  & :deep(.el-sub-menu__icon-arrow) {
+  &:focus-visible {
+    outline: 2px solid var(--menu-text-active);
+    outline-offset: -3px;
+  }
+}
+
+.view-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.view-menu {
+  min-width: min(194px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+  padding: 6px;
+  background: var(--menu-bg);
+
+  :deep(.el-dropdown-menu__item) {
+    min-height: 38px;
+    padding: 6px 12px;
+    gap: 12px;
+    border-radius: 4px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    color: var(--menu-text);
     font-size: 13px;
-    color: var(--menu-text);
-  }
 
-  .el-menu-item {
-    height: 38px;
-    line-height: 28px;
-    padding: 6px 14px;
-    color: var(--menu-text);
-
-    &:hover {
-      color: var(--menu-text-active);
-      background-color: var(--menu-hover-bg, var(--menu-hover));
+    &:hover,
+    &:focus {
+      background: var(--menu-hover);
     }
 
-    &.is-active {
+    &:focus-visible {
+      outline: 2px solid var(--menu-text-active);
+      outline-offset: -2px;
+    }
+
+    &[aria-current] {
+      font-weight: 600;
       color: var(--menu-active-text, var(--menu-text-active));
-      background-color: var(--menu-active-bg, var(--menu-hover));
+      background: var(--menu-active-bg, var(--menu-hover));
     }
-  }
-
-  &.vertical .el-menu-item {
-    width: auto;
-    min-width: 200px;
-    padding: 6px 14px;
-    justify-content: flex-start;
-  }
-}
-
-.el-menu--horizontal .el-menu .el-menu-item {
-  display: inline-block !important;
-  padding: 10px 10px;
-  text-align: center;
-  height: 70px;
-
-  &:hover {
-    color: inherit;
-
-    i {
-      color: inherit;
-    }
-  }
-
-  &:first-child {
-    margin-left: 16px;
-  }
-
-  &:last-child {
-    margin-right: 16px;
-  }
-}
-
-.el-sub-menu.is-opened {
-  background-color: transparent;
-}
-
-.title-label {
-  padding-left: 12px;
-  font-size: 14px;
-  vertical-align: unset;
-  color: #606266 !important;
-}
-
-.icons-title {
-  display: inline-block;
-  font-size: 13px;
-  white-space: nowrap;
-  color: inherit;
-
-  .menu-main.mobile-view-switch :deep(.el-sub-menu__icon-arrow) {
-    right: 10px;
   }
 }
 </style>

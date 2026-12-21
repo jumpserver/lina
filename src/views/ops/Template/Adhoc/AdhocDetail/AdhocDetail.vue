@@ -2,22 +2,22 @@
   <TwoCol>
     <AutoDetailCard :excludes="excludes" :object="object" :url="url" />
     <template #right>
-      <IBox :title="$tc('Variable')">
+      <ActionPanel icon="nav-sliders" :title="$tc('Variable')">
         <Variable v-model="object.variable" :disable-edit="disableEdit" @input="updateVariable" />
-      </IBox>
+      </ActionPanel>
     </template>
   </TwoCol>
 </template>
 
 <script>
-import { IBox } from '@/components'
+import ActionPanel from '@/components/Cards/ActionPanel.vue'
 import AutoDetailCard from '@/components/Cards/DetailCard/auto'
 import TwoCol from '@/layout/components/Page/TwoColPage.vue'
 import Variable from '@/views/ops/Template/components/Variable'
 
 export default {
   components: {
-    IBox,
+    ActionPanel,
     Variable,
     TwoCol,
     AutoDetailCard

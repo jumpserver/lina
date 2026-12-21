@@ -117,6 +117,8 @@ export default {
         yAxis: [
           {
             type: 'value',
+            // Counts are whole numbers; avoid 0.2 / 0.4 ticks on small or empty data.
+            minInterval: 1,
             name: '',
             axisLine: {
               show: false,

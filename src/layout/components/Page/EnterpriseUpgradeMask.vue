@@ -1,9 +1,9 @@
 <template>
   <div class="content-disabled-mask">
-    <IBox class="upgrade-card" shadow="always">
+    <IBox class="upgrade-card" shadow="never">
       <div class="disabled-content">
         <div class="lock-icon">
-          <el-icon><Unlock /></el-icon>
+          <el-icon><Lock /></el-icon>
         </div>
         <div class="disabled-text">
           {{ $t('UpgradeEnterpriseEditionHelpText') }}
@@ -20,7 +20,7 @@
 import IBox from '@/components/Common/IBox/index.vue'
 
 function handleUpgrade() {
-  window.open('https://www.jumpserver.com/pricing', '_blank')
+  window.open('https://www.jumpserver.com/pricing', '_blank', 'noopener,noreferrer')
 }
 </script>
 
@@ -28,17 +28,19 @@ function handleUpgrade() {
 .content-disabled-mask {
   position: absolute;
   inset: 0;
-  background: rgba(255, 255, 255, 0.2);
+  background: color-mix(in srgb, var(--el-bg-color) 28%, transparent);
   backdrop-filter: blur(2px);
   display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1000;
+  padding: 16px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  // Cover fixed columns in previews, below the global navigation and assistant.
+  z-index: 100;
 
   .upgrade-card {
-    width: min(500px, calc(100% - 32px));
-    position: absolute;
-    top: 30%;
+    width: min(420px, 100%);
+    margin: auto;
+    flex: none;
   }
 
   .disabled-content {
@@ -52,24 +54,27 @@ function handleUpgrade() {
     display: flex;
     justify-content: center;
     align-items: center;
-    margin: 10px auto;
+    margin: 4px auto;
 
     i {
-      font-size: 40px;
-      color: #909399;
+      font-size: 32px;
+      color: var(--el-text-color-secondary);
     }
   }
 
   .disabled-text {
     font-size: 14px;
     line-height: 1.6;
-    margin-bottom: 20px;
-    padding: 10px;
+    margin: 8px 0 16px;
+    color: var(--el-text-color-regular);
   }
 
   .upgrade-btn {
     min-width: 140px;
-    margin: 10px auto;
+    white-space: normal;
+    height: auto;
+    min-height: 32px;
+    line-height: 1.4;
   }
 }
 </style>

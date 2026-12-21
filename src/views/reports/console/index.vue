@@ -8,7 +8,7 @@
     :disable-charts-padding="true"
     name="ConsoleDashboard"
   >
-    <el-row :gutter="16">
+    <el-row :gutter="16" class="dashboard-summary">
       <el-col :lg="12" :sm="24">
         <RealTimeSummary class="dashboard-panel" />
         <UserAssetActivity class="dashboard-panel" />
@@ -63,4 +63,8 @@ export default {
 }
 </script>
 
-<style lang="scss" scoped></style>
+<style scoped>
+.dashboard-summary {
+  row-gap: 16px;
+}
+</style>

@@ -4252,12 +4252,11 @@ export default {
   background: var(--el-color-warning-light-7);
 }
 
+// Asset labels keep the tree's font (monospace mixes poorly with folder names and CJK
+// text); tabular digits still line up the addresses.
 .x-tree__node.is-asset .x-tree__node-label {
   display: flex;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 12px;
-  font-variant-ligatures: none;
-  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
 
   > span {
     min-width: 0;
