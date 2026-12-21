@@ -123,9 +123,7 @@ onBeforeUnmount(() => observer?.disconnect())
 }
 
 .link-section {
-  margin-top: 20px;
-  padding-top: 15px;
-  border-top: 1px solid var(--el-border-color-light);
+  margin-top: 16px;
   text-align: center;
 }
 
@@ -228,8 +226,6 @@ html.dark .markdown :deep(.source) {
   align-items: baseline;
   gap: 4px 16px;
   margin: 6px 0 0;
-  padding: 0;
-  border: 0;
   text-align: start;
 }
 </style>

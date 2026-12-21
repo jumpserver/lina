@@ -5,7 +5,6 @@
       v-model="dialogVisible"
       :close-on-click-modal="modalConfirmed"
       :close-on-press-escape="modalConfirmed"
-      :show-close="false"
       class="announcement-dialog"
       center
     >
@@ -15,11 +14,9 @@
       <AnnouncementContent :content="announcement.content" :link="announcement.link" />
 
       <template #footer>
-        <div class="dialog-footer">
-          <el-button type="primary" @click="onModalConfirm">
-            {{ $t('AnnouncementSettings.Acknowledge') }}
-          </el-button>
-        </div>
+        <el-button type="primary" @click="onModalConfirm">
+          {{ $t('AnnouncementSettings.Acknowledge') }}
+        </el-button>
       </template>
     </el-dialog>
 
@@ -66,6 +63,7 @@ export default {
     return {
       viewedKey: 'AnnouncementViewed',
       modalConfirmedKey: 'AnnouncementModalConfirmed',
+      pageActive: true,
       dialogVisible: false,
       modalConfirmed: false,
       alertViewed: false
@@ -76,7 +74,7 @@ export default {
     announcement() {
       const ann = this.publicSettings.ANNOUNCEMENT || {}
       return {
-        id: ann['ID'],
+        id: ann['ID'] ?? '',
         subject: ann['SUBJECT'],
         content: ann['CONTENT'],
         link: ann['LINK'],
@@ -85,13 +83,8 @@ export default {
       }
     },
     enabled() {
-      return (
-        this.publicSettings.ANNOUNCEMENT_ENABLED &&
-        (this.announcement.content || this.announcement.subject) &&
-        this.isDateValid
-      )
-    },
-    isDateValid() {
+      if (!this.pageActive || !this.publicSettings.ANNOUNCEMENT_ENABLED) return false
+      if (!this.announcement.content && !this.announcement.subject) return false
       if (this.announcement.date_start === undefined || this.announcement.date_end === undefined) {
         return true
       }
@@ -100,38 +93,31 @@ export default {
       const end = new Date(this.announcement.date_end)
       return now >= start && now <= end
     },
-    showModal() {
-      return !this.modalConfirmed
+    activeAnnouncementId() {
+      return this.enabled ? this.announcement.id : null
     },
     showAlert() {
       return this.modalConfirmed && !this.alertViewed
     }
   },
   watch: {
-    enabled: {
-      handler(val) {
-        if (val) {
-          this.initializeState()
-          this.checkAndShowDialog()
-        }
-      },
-      immediate: true
+    activeAnnouncementId: {
+      immediate: true,
+      handler(id) {
+        this.modalConfirmed = id !== null && this.isModalConfirmed()
+        this.alertViewed = id !== null && this.isAlertViewed()
+        this.dialogVisible = id !== null && !this.modalConfirmed
+      }
     }
   },
-  mounted() {
-    this.initializeState()
-    this.checkAndShowDialog()
+  // A cached dashboard starts a new visit even when the announcement hasn't changed.
+  activated() {
+    this.pageActive = true
+  },
+  deactivated() {
+    this.pageActive = false
   },
   methods: {
-    initializeState() {
-      this.modalConfirmed = this.isModalConfirmed()
-      this.alertViewed = this.isAlertViewed()
-    },
-    checkAndShowDialog() {
-      if (this.enabled && this.showModal) {
-        this.dialogVisible = true
-      }
-    },
     onModalConfirm() {
       this.dialogVisible = false
       if (this.modalConfirmed) return
@@ -188,11 +174,13 @@ export default {
   padding: 0;
 }
 
-.dialog-footer {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  padding: 0 16px 16px;
+:global(.announcement-dialog .announcement-title.el-dialog__title) {
+  padding-inline: 48px;
+}
+
+:global(.announcement-dialog.el-dialog .el-dialog__footer) {
+  padding: 12px 16px;
+  border-top: 1px solid var(--el-border-color-light);
 }
 
 .announcement.el-alert {

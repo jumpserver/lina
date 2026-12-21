@@ -6,9 +6,9 @@
         device,
         {
           'has-left-actions': iHasLeftActions,
-          'is-compact': narrowToolbar,
+          'is-compact': toolbarMode === 'narrow',
           'compact-tools': compactTools,
-          'has-search-row': compactTools && hasSearch
+          'has-search-row': toolbarMode === 'stacked' && hasSearch
         }
       ]"
       :style="{ '--table-search-input-width': `${searchInputWidth}px` }"
@@ -163,7 +163,8 @@
         <RightSide
           v-bind="$attrs"
           v-if="hasRightActions"
-          :compact="narrowToolbar"
+          ref="rightTools"
+          :compact="toolbarMode === 'grouped' || toolbarMode === 'narrow'"
           :compact-actions="compactActions"
           :handle-table-setting-click="handleTableSettingClick"
           :selected-rows="selectedRows"
@@ -436,9 +437,11 @@ export default {
   data() {
     return {
       keyword: '',
-      narrowToolbar: false,
+      toolbarMode: 'full',
+      toolbarToolsKey: '',
+      fullToolsWidth: 0,
+      groupedToolsWidth: 0,
       foldSearch: false,
-      compactTools: false,
       searchInputWidth: SEARCH_INPUT_WIDTH,
       toolbarResizeObserver: null,
       toolbarResizeFrame: null,
@@ -469,6 +472,9 @@ export default {
     }
   },
   computed: {
+    compactTools() {
+      return this.toolbarMode === 'compact' || this.toolbarMode === 'stacked'
+    },
     quickFilterLabel() {
       const label = this.$t('Filter')
       return this.quickFilterCount ? `${label} (${this.quickFilterCount})` : label
@@ -653,15 +659,53 @@ export default {
         this.updateSearchLayout()
       })
     },
+    fitToolbarTools(space, toolsWidth) {
+      // Permissions, filters and saved searches can change while hidden in More.
+      const right = this.$refs.rightTools
+      const key = [
+        this.hasNodeSearch,
+        this.hasLabelSearch,
+        this.hasQuickFilter && this.quickFilterLabel,
+        this.savedSearchPresets.length > 0,
+        right.showColumnSetting,
+        ...right.availableActions.map((item) => item.name)
+      ].join('|')
+      if (key !== this.toolbarToolsKey) {
+        this.toolbarToolsKey = key
+        if (this.toolbarMode !== 'full') return 'full'
+      }
+      // Measure each set of tools while visible. Keep the wider measurements so
+      // hiding buttons never immediately makes them appear to fit again.
+      if (this.toolbarMode === 'full') {
+        this.fullToolsWidth = toolsWidth
+        this.groupedToolsWidth = 0
+      } else if (this.toolbarMode === 'grouped') {
+        this.groupedToolsWidth = toolsWidth
+      }
+      if (space >= this.fullToolsWidth) return 'full'
+      if (space >= this.groupedToolsWidth) return 'grouped'
+      return this.compactTools && space < toolsWidth ? 'stacked' : 'compact'
+    },
     updateSearchLayout() {
-      // Phone lists keep Refresh and More even without a search field.
-      this.compactTools = this.hasRightActions && this.toolbarMedia.matches
       const toolbar = this.$refs.toolbar
       const search = this.$refs.search
       const input = this.$refs.autoDataSearch?.$el
       if (!toolbar?.isConnected || !toolbar.clientWidth || !search) return
-      // Other narrow toolbars use the two-column layout and group import/export.
-      this.narrowToolbar = !this.compactTools && toolbar.clientWidth < 660
+      // Date ranges and custom search slots have their own wrapping rules.
+      const fitTools =
+        input &&
+        this.hasRightActions &&
+        !this.hasDatePicker &&
+        !this.$slots['search-before'] &&
+        !this.$slots['search-after']
+      if (!fitTools) {
+        this.toolbarMode =
+          this.hasRightActions && this.toolbarMedia.matches
+            ? 'stacked'
+            : toolbar.clientWidth < 660
+              ? 'narrow'
+              : 'full'
+      }
       const visibleChildren = (element) =>
         Array.from(element.children).filter((child) => child.getClientRects().length > 0)
       const horizontalMargin = (element) => {
@@ -671,38 +715,41 @@ export default {
       const outerWidth = (element) =>
         Math.max(element.getBoundingClientRect().width, element.scrollWidth) +
         horizontalMargin(element)
-      const gapWidth = (element, children) =>
-        (parseFloat(getComputedStyle(element).columnGap) || 0) * Math.max(0, children.length - 1)
       const toolbarChildren = visibleChildren(toolbar)
       this.iHasLeftActions = toolbarChildren.some(
         (child) => child.classList.contains('left-side') && child.offsetWidth > 0
       )
       // Compact toolbars give search its own flexible track instead of folding it to an icon.
-      if (!input || this.compactTools || this.narrowToolbar) {
+      if (!input || (!fitTools && this.toolbarMode !== 'full')) {
         this.foldSearch = false
         return
       }
       const searchChildren = visibleChildren(search)
-      const reservedWidth =
-        // Toolbar groups are spaced with gap and auto margins. The latter consume
-        // leftover space and must not count against a currently folded input.
+      // The stacked grid has no column gap. Always budget for the single row
+      // so expanding the window can restore it at the exact same width.
+      const gap = parseFloat(getComputedStyle(toolbar).getPropertyValue('--data-actions-gap')) || 0
+      const searchGap = parseFloat(getComputedStyle(search).columnGap) || 0
+      const right = toolbarChildren.find((child) => child.classList.contains('right-side'))
+      const fixedWidth =
         toolbarChildren
-          .filter((child) => child !== search)
-          .reduce((sum, child) => sum + child.getBoundingClientRect().width, 0) +
+          .filter((child) => child !== search && child !== right)
+          .reduce((sum, child) => sum + outerWidth(child), 0) +
+        gap * (toolbarChildren.length - 1) +
+        // The left-aligned search also has a flexible ::before spacer.
+        (search.classList.contains('left') ? searchGap : 0)
+      const toolsWidth =
+        (right?.getBoundingClientRect().width || 0) +
         searchChildren
           .filter((child) => child !== input)
           .reduce((sum, child) => sum + outerWidth(child), 0) +
-        gapWidth(toolbar, toolbarChildren) +
-        gapWidth(search, searchChildren) +
-        // The left-aligned search also has a flexible ::before spacer.
-        (search.classList.contains('left')
-          ? parseFloat(getComputedStyle(search).columnGap) || 0
-          : 0) +
+        searchGap * (searchChildren.length - 1) +
         horizontalMargin(input)
-      // Measure the space around the input, not its current (possibly folded)
-      // width. This keeps the decision stable on either side of the threshold.
-      const availableWidth = Math.floor(toolbar.clientWidth - reservedWidth)
-      this.foldSearch = availableWidth < MIN_SEARCH_INPUT_WIDTH
+      const remaining = toolbar.getBoundingClientRect().width - fixedWidth
+      const availableWidth = Math.floor(remaining - toolsWidth)
+      if (fitTools) {
+        this.toolbarMode = this.fitToolbarTools(remaining - MIN_SEARCH_INPUT_WIDTH, toolsWidth)
+      }
+      this.foldSearch = !fitTools && availableWidth < MIN_SEARCH_INPUT_WIDTH
       this.searchInputWidth = Math.max(
         MIN_SEARCH_INPUT_WIDTH,
         Math.min(SEARCH_INPUT_WIDTH, availableWidth)
@@ -1440,6 +1487,10 @@ export default {
 }
 
 .table-action__toolbar.compact-tools {
+  .search-primary {
+    margin-right: 0;
+  }
+
   :deep(.el-button) {
     transition-property: background-color, border-color, color;
   }
@@ -1470,7 +1521,7 @@ export default {
 
   :deep(.tree-toggle-host) {
     grid-area: tree;
-    margin-inline-end: 6px;
+    margin-inline-end: var(--data-actions-gap);
   }
 
   .left-side {

@@ -66,9 +66,9 @@ export default {
     ImExportDialog
   },
   props: {
-    // Narrow toolbars fold settings and refresh into one menu.
+    // Group import and export before moving other tools into More.
     compact: Boolean,
-    // Phone-sized tree and asset lists keep Refresh and move the rest into More.
+    // The most compact layout keeps Refresh and moves the rest into More.
     compactActions: {
       type: Array,
       default: null
@@ -165,28 +165,32 @@ export default {
         }
       ]
     },
-    rightSideActions() {
+    availableActions() {
       const actions = [...this.defaultRightSideActions, ...this.extraRightSideActions]
       const params = {
         selectedRows: this.selectedRows,
         reloadTable: this.reloadTable
       }
-      const available = cleanActions(actions, true, params)
-      // The phone layout builds its own More menu from the plain actions.
+      return cleanActions(actions, true, params).filter((item) => {
+        if (typeof item.has === 'function') item.has = item.has()
+        return item.has
+      })
+    },
+    rightSideActions() {
+      const available = this.availableActions
       if (!this.compact || this.compactActions) return available
       // Keep settings and refresh directly accessible. Reuse permission-aware callbacks
       // from the desktop actions, including the current selection and custom handlers.
-      const tools = available
-        .slice(0, 2)
-        .filter((item) => (typeof item.has === 'function' ? item.has() : item.has))
-      if (tools.length < 2) return available
+      if (available[0]?.name !== 'actionImport' || available[1]?.name !== 'actionExport') {
+        return available
+      }
       return [
         {
           name: 'tableTools',
           icon: 'action-more',
           ariaLabel: this.$t('TableTools'),
           popperClass: 'table-action-dropdown',
-          dropdown: tools.map((item) => ({ ...item, title: item.tip, tip: '' }))
+          dropdown: available.slice(0, 2).map((item) => ({ ...item, title: item.tip, tip: '' }))
         },
         ...available.slice(2)
       ]
