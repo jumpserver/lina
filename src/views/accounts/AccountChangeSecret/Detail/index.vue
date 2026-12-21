@@ -1,5 +1,10 @@
 <template>
-  <GenericDetailPage v-bind="config" v-model:active-menu="config.activeMenu" v-model:object="plan">
+  <GenericDetailPage
+    v-bind="config"
+    v-model:active-menu="config.activeMenu"
+    v-model:object="plan"
+    :heading="heading"
+  >
     <keep-alive>
       <component :is="config.activeMenu" :object="plan" />
     </keep-alive>
@@ -7,6 +12,7 @@
 </template>
 
 <script>
+import { buildAutomationHeading } from '@/views/accounts/heading'
 import { GenericDetailPage } from '@/layout/components'
 import AccountChangeSecretExecutionList from '@/views/accounts/AccountChangeSecret/Executions/AccountChangeSecretExecutionList.vue'
 import AccountChangeSecretAsset from './AccountChangeSecretAsset/index.vue'
@@ -18,6 +24,11 @@ export default {
     AccountChangeSecretInfo,
     AccountChangeSecretAsset,
     AccountChangeSecretExecutionList
+  },
+  computed: {
+    heading() {
+      return buildAutomationHeading(this, this.plan)
+    }
   },
   data() {
     return {

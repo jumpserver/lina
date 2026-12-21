@@ -1,5 +1,10 @@
 <template>
-  <GenericDetailPage v-bind="config" v-model:active-menu="config.activeMenu" v-model:object="host">
+  <GenericDetailPage
+    v-bind="config"
+    v-model:active-menu="config.activeMenu"
+    v-model:object="host"
+    :heading="heading"
+  >
     <keep-alive>
       <component :is="config.activeMenu" :object="host" />
     </keep-alive>
@@ -7,6 +12,7 @@
 </template>
 
 <script>
+import { buildAssetHeading } from '@/views/assets/Asset/AssetDetail/heading'
 import { GenericDetailPage, TabPage } from '@/layout/components'
 import Accounts from './Accounts'
 import Applets from './Applets'
@@ -22,6 +28,11 @@ export default {
     Detail,
     Accounts,
     Developments
+  },
+  computed: {
+    heading() {
+      return buildAssetHeading(this, this.host)
+    }
   },
   data() {
     return {

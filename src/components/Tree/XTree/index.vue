@@ -356,7 +356,7 @@ const DEFAULT_NODE_INDENT = 16
 const DEFAULT_NODE_ROW_HEIGHT = 28
 const TREE_SCROLLBAR_SIZE = 6
 const TREE_SCROLLBAR_GAP = 3
-// Space for the leading blank and one ellipsis in the 12px monospace label.
+// Space for the leading blank and one ellipsis in the asset address.
 const MIN_ADDRESS_PREVIEW_WIDTH = 15
 
 function canReceiveNode(tree, data) {
@@ -4474,12 +4474,11 @@ export default {
   background: var(--el-color-warning-light-7);
 }
 
+// Asset labels keep the tree's font (monospace mixes poorly with folder names and CJK
+// text); tabular digits still line up the addresses.
 .x-tree__node.is-asset .x-tree__node-label {
   display: flex;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 12px;
-  font-variant-ligatures: none;
-  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
 
   > span {
     min-width: 0;

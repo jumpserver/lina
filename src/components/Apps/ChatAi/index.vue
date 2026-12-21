@@ -26,6 +26,7 @@
           {
             'is-open': panelOpen,
             'is-launcher-dragging': launcherDragging,
+            'is-default-position': !Number.isFinite(launcherY),
             'is-expanded': expanded,
             'is-window-moving': panelMoving,
             'is-window-resizing': panelResizing,
@@ -1098,12 +1099,26 @@ onBeforeUnmount(() => {
   --ai-launcher-highlight-hover: rgb(255 255 255 / 18%);
 }
 
+// A closed launcher belongs to the background page, behind modal drawers and dialogs.
+.chat-ai-portal:not(.is-open, .is-launcher-dragging) {
+  z-index: 990;
+}
+
+// Keep the default launcher clear of pagination and documentation.
+:global(
+  body:has(.app-main :is([data-list-layout='viewport'], .sdk-docs-shell))
+    .chat-ai-portal.is-default-position
+) {
+  --list-launcher-size: 34px;
+  --list-launcher-top: calc(100dvh - 39px - env(safe-area-inset-bottom, 0px));
+}
+
 .assistant-launcher-wrap {
   position: fixed;
-  top: var(--launcher-top);
+  top: var(--list-launcher-top, var(--launcher-top));
   right: max(12px, env(safe-area-inset-right, 0px));
-  width: 43px;
-  height: 43px;
+  width: var(--list-launcher-size, 43px);
+  height: var(--list-launcher-size, 43px);
   pointer-events: auto;
 
   &:hover .assistant-launcher__hide,
@@ -1116,8 +1131,8 @@ onBeforeUnmount(() => {
 
 .assistant-launcher {
   display: grid;
-  width: 43px;
-  height: 43px;
+  width: 100%;
+  height: 100%;
   padding: 0;
   border: 1px solid color-mix(in srgb, var(--ai-primary) 24%, transparent);
   border-radius: 16px;
@@ -1238,11 +1253,11 @@ onBeforeUnmount(() => {
 .assistant-launcher-restore {
   position: fixed;
   z-index: 1;
-  top: calc(var(--launcher-top) - 1px);
+  top: var(--list-launcher-top, var(--launcher-top));
   right: 0;
   display: block;
-  width: 43px;
-  height: 43px;
+  width: var(--list-launcher-size, 43px);
+  height: var(--list-launcher-size, 43px);
   padding: 0;
   border: 0;
   background: transparent;
@@ -1255,7 +1270,7 @@ onBeforeUnmount(() => {
     right: 0;
     display: flex;
     width: 16px;
-    height: 43px;
+    height: 100%;
     align-items: center;
     overflow: hidden;
     box-sizing: border-box;
@@ -1592,8 +1607,8 @@ onBeforeUnmount(() => {
 
 @media (max-width: 620px) {
   .assistant-launcher {
-    width: 43px;
-    height: 43px;
+    width: var(--list-launcher-size, 43px);
+    height: var(--list-launcher-size, 43px);
 
     .assistant-launcher__mark {
       --mark-size: 30px;

@@ -1,11 +1,5 @@
 <template>
-  <div>
-    <el-row :gutter="16">
-      <el-col :lg="24">
-        <SummaryChart :config="accountConfig" class="dashboard-panel" />
-      </el-col>
-    </el-row>
-  </div>
+  <SummaryChart :config="accountConfig" class="dashboard-panel" />
 </template>
 
 <script>

@@ -155,7 +155,9 @@ export function flashErrorMsg({ response, error }) {
     response.config.disableLicenseErrorMsg &&
     response.status === 403 &&
     response.data?.code === 'license_required'
-  if (!response.config.disableFlashErrorMsg && !hideLicenseError) {
+  // Forms that show 400 errors beside their fields opt out of the global toast for them.
+  const shownInline = response.status === 400 && response.config.handleBadRequestInline
+  if (!response.config.disableFlashErrorMsg && !hideLicenseError && !shownInline) {
     const responseErrorMsg = getErrorResponseMsg(error)
     let msg = responseErrorMsg || error.message
 

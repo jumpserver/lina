@@ -705,6 +705,13 @@ export default {
     width: 100%;
     padding: 2px 0;
     background-color: transparent;
+
+    // Embedded dashboards already have a page gutter and responsive columns.
+    :deep(.chart-container),
+    :deep(.chart-container.full-width) {
+      min-width: 0;
+      max-width: 100%;
+    }
   }
 }
 

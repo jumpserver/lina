@@ -3,6 +3,7 @@
     v-bind="config"
     v-model:active-menu="config.activeMenu"
     v-model:object="TaskDetail"
+    :heading="heading"
   >
     <keep-alive>
       <component :is="config.activeMenu" :object="TaskDetail" />
@@ -12,6 +13,7 @@
 
 <script>
 import { GenericDetailPage, TabPage } from '@/layout/components'
+import { buildZoneHeading } from './heading'
 import Detail from './Detail.vue'
 import GatewayList from './GatewayList.vue'
 import AssetList from './AssetList.vue'
@@ -48,6 +50,11 @@ export default {
         ],
         hasRightSide: true
       }
+    }
+  },
+  computed: {
+    heading() {
+      return buildZoneHeading(this, this.TaskDetail)
     }
   }
 }

@@ -2,6 +2,7 @@ import {
   ActionsFormatter,
   ArrayFormatter,
   ChoicesFormatter,
+  DateFormatter,
   DetailFormatter,
   PlatformFormatter,
   ProtocolsFormatter
@@ -162,13 +163,14 @@ export function getDefaultConfig(vm) {
     columnsExclude: ['spec_info', 'auto_config'],
     columnsShow: {
       min: ['name', 'address', 'actions'],
+      // Connectivity sits next to the name so it stays visible on narrow screens.
       default: vm.defaultColumns || [
         'name',
-        'address',
-        'accounts_amount',
-        'platform',
-        'date_last_login',
         'connectivity',
+        'address',
+        'platform',
+        'accounts_amount',
+        'date_last_login',
         'actions'
       ]
     },
@@ -180,15 +182,21 @@ export function getDefaultConfig(vm) {
         formatterArgs: {
           route: 'AssetDetail'
         },
+        minWidth: '160px',
         sortable: true
       },
       platform: {
-        width: '160px',
+        width: '150px',
         sortable: true,
         formatter: PlatformFormatter
       },
+      // Relative time ("2 months ago", exact time on hover) keeps the default columns within
+      // a 1280px screen without horizontal scrolling.
       date_last_login: {
-        label: vm.$t('LastLoginTime')
+        label: vm.$t('LastLoginTime'),
+        formatter: DateFormatter,
+        formatterArgs: { relative: true },
+        width: '140px'
       },
       protocols: {
         showFullContent: true,
@@ -198,7 +206,9 @@ export function getDefaultConfig(vm) {
         formatter: ArrayFormatter
       },
       address: {
-        minWidth: '200px'
+        minWidth: '200px',
+        shrinkToFit: true,
+        showOverflowTooltip: true
       },
       gathered_info: {
         label: vm.$t('HardwareInfo'),
@@ -217,7 +227,7 @@ export function getDefaultConfig(vm) {
       accounts_amount: {
         label: vm.$t('Accounts'),
         formatter: AmountFormatter,
-        width: '100px',
+        width: '80px',
         formatterArgs: {
           async: true,
           getItem(item) {
@@ -236,7 +246,7 @@ export function getDefaultConfig(vm) {
           }
         }
       },
-      connectivity: connectivityMeta,
+      connectivity: { ...connectivityMeta, width: '110px' },
       actions: {
         formatter: ActionsFormatter,
         formatterArgs: {

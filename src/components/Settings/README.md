@@ -324,6 +324,7 @@ export default {
 - 邮箱加密选择在页面 API 适配层转换为 `EMAIL_USE_SSL/EMAIL_USE_TLS`，仅当选择改变时提交这两个字段。邮件服务器 FormCard 统一比较、重置同一个前端加密选择值及其他服务器配置。密码留空保留原设置，非空替换草稿随邮件服务器 FormCard 提交；证书留空也保留原设置，替换证书随所在 FormCard 保存，清除则使用独立命令。提交成功后清空相应草稿，其他字段已有及请求期间的新草稿按共享流程保留。
 
 - `createSettingsNumberField({ min?, max?, unit?, width?, unitWidth?, presets?, defaultOption? }, message)` 同时生成 `SettingsNumberInput`、控件参数和必填整数范围校验，统一空值、小数及越界处理。传入数字数组 `presets` 后，用户可从下拉列表选择常用值，也可输入范围内的其他整数。单位始终显示在输入框右侧。
+- 可换算成更大单位的时长字段使用 `createSettingsDurationField(t, { baseUnit, label?, policyLimit? })`，生成 `SettingsDurationInput`：输入框加单位下拉，按后端 `min_value`／`max_value` 只列出范围内可用的秒、分钟、小时、天；加载时显示能整除的最大单位，保存的仍是 API 单位的整数。换成无法整除的单位时，弹窗确认取整后的值。登录会话与锁屏、登录限制、会话时长、MFA 校验有效期、组件设置的离线提醒间隔和 LDAP 的 DN 缓存时长使用它；LDAP 同步设置弹窗的同步间隔直接用 `SettingsDurationInput`（`baseUnit: 'hour'`）。只有一个合理单位的字段（如以天计的保留期、几秒到几分钟的连接超时）继续用 `createSettingsNumberField`。设置页之外的普通表单使用 `@/components/Form/FormFields/DurationInput.vue`，通过 `baseUnit` 指定 API 单位。
 - `SettingsNumberInput` 和 `SettingsSelect` 可通过 `defaultOption` 指定内置默认值。仅在菜单中显示「默认」标记，当前值和提交值都不包含标记。
 - 使用 `SettingsCheckboxGroup` 时给字段设置 `type: 'checkbox-group'` 和 `attrs.class: 'settings-row--wide'`。`el.description` 显示在整组选项下方，`el.options` 中每项的 `description` 显示在选项名称下方。点击名称或说明均可切换选中状态。
 - 普通卡片组靠左排列。内容区宽度不超过 960px 时，卡片按声明顺序单列铺满。宽屏下普通列最大宽度为 600px，三列和四列布局的末列最多 672px。三列从 1480px 开始，五张及以上卡片在 2000px 起可自动排成四列。需要指定卡片顺序时，分组选项 `column` 可指定逻辑列，`wideColumn` 将卡片追加到最大列数布局的指定列底部，列号从 0 开始。宽屏按行排列的页面可设置 `wideCardRows: true`，内容区从 1480px 起按字段组声明顺序从左到右排列，同一行的卡片底边对齐。纯 FormCard 的内容宽度仍由 `SettingsFormPanel` 控制。

@@ -15,7 +15,7 @@ const component = new Function(
   'TagInput',
   'WeekCronSelect',
   'GenericCreateUpdatePage',
-  'InputWithUnit',
+  'DurationInput',
   'assetJSONSelectMeta',
   'AccountFormatter',
   'userJSONSelectMeta',
@@ -34,7 +34,10 @@ const component = new Function(
 )
 
 test('review fields are visible only for accepting rules with approval enabled', () => {
-  const config = component.data.call({ $t: (key) => key, $store: { getters: { currentOrg: { id: 'org-id' } } } })
+  const config = component.data.call({
+    $t: (key) => key,
+    $store: { getters: { currentOrg: { id: 'org-id' } } }
+  })
   assert.equal(config.initial.review_enabled, false)
   assert.equal(config.initial.review_duration, 0)
 
@@ -51,7 +54,10 @@ test('review fields are visible only for accepting rules with approval enabled',
 })
 
 test('review duration accepts zero and whole hours within the supported range', () => {
-  const config = component.data.call({ $t: (key) => key, $store: { getters: { currentOrg: { id: 'org-id' } } } })
+  const config = component.data.call({
+    $t: (key) => key,
+    $store: { getters: { currentOrg: { id: 'org-id' } } }
+  })
   const field = config.fieldsMeta.review_duration
   for (const [value, valid] of [
     [0, true],
@@ -74,7 +80,10 @@ test('review duration accepts zero and whole hours within the supported range', 
 })
 
 test('submission preserves approval configuration when approval is disabled or action is rejected', () => {
-  const config = component.data.call({ $t: (key) => key, $store: { getters: { currentOrg: { id: 'org-id' } } } })
+  const config = component.data.call({
+    $t: (key) => key,
+    $store: { getters: { currentOrg: { id: 'org-id' } } }
+  })
   for (const action of ['accept', 'reject']) {
     for (const review_enabled of [true, false]) {
       const form = {
@@ -93,7 +102,10 @@ test('submission preserves approval configuration when approval is disabled or a
 })
 
 test('submission normalizes an unset review duration to zero without changing the approval flag', () => {
-  const config = component.data.call({ $t: (key) => key, $store: { getters: { currentOrg: { id: 'org-id' } } } })
+  const config = component.data.call({
+    $t: (key) => key,
+    $store: { getters: { currentOrg: { id: 'org-id' } } }
+  })
   for (const review_duration of [undefined, null, '', 0]) {
     const result = config.cleanFormValue({
       action: 'accept',
@@ -108,12 +120,21 @@ test('submission normalizes an unset review duration to zero without changing th
   }
 })
 
- test('workflow selection replaces fixed reviewers and is preserved when controls are disabled', () => {
-  const config = component.data.call({ $t: (key) => key, $store: { getters: { currentOrg: { id: 'org-id' } } } })
-  const form = { action: 'accept', review_enabled: true, approval_mode: 'workflow', workflow: 'workflow-id', rules: { ip_group: ['*'] } }
+test('workflow selection replaces fixed reviewers and is preserved when controls are disabled', () => {
+  const config = component.data.call({
+    $t: (key) => key,
+    $store: { getters: { currentOrg: { id: 'org-id' } } }
+  })
+  const form = {
+    action: 'accept',
+    review_enabled: true,
+    approval_mode: 'workflow',
+    workflow: 'workflow-id',
+    rules: { ip_group: ['*'] }
+  }
   assert.equal(config.fieldsMeta.workflow.hidden(form), false)
   assert.equal(config.fieldsMeta.reviewers.hidden(form), true)
   assert.equal(config.fieldsMeta.review_duration.hidden(form), false)
   assert.equal(config.fieldsMeta.workflow.hidden({ ...form, review_enabled: false }), true)
   assert.equal(config.cleanFormValue({ ...form, action: 'reject' }).workflow, 'workflow-id')
- })
+})

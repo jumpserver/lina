@@ -4,27 +4,68 @@
     v-model:active-menu="iActiveMenu"
     :submenu="iSubmenu"
     :title="detailTitle"
+    :keep-title-case="!title"
     :hide-heading="drawer"
-    class="generic-detail-page"
+    :class="['generic-detail-page', { 'has-object-heading': !drawer }]"
     @tab-click="handleTabClick"
   >
+    <template v-if="!drawer" #heading>
+      <DetailHeading :title="headingTitle" v-bind="loadedHeading" />
+    </template>
     <template
       v-if="!loading && !loadError && ($slots.headingRightSide || (hasRightSide && hasPageActions))"
-      #headingRightSide
+      #[actionsSlot]
     >
       <slot name="headingRightSide">
         <ActionsGroup
           v-if="hasRightSide"
-          :actions="pageActions"
+          :actions="primaryActions"
+          :more-actions="secondaryActions"
+          :more-action-btn="moreActionBtn"
           size="small"
           class="header-buttons"
         />
       </slot>
     </template>
-    <!-- Keep slot roots directly under TabPage so its section spacing reaches tab content. -->
-    <template v-if="!loading">
-      <el-result v-if="loadError" icon="warning" :title="loadError" />
-      <slot v-else />
+    <template v-if="drawer && !inDrawerHeader && hasHeadingDetails" #summary>
+      <DetailHeading compact v-bind="loadedHeading" />
+    </template>
+    <template #default="{ showTabNavigation }">
+      <!-- Without a tab bar, keep drawer actions next to the object name. -->
+      <Teleport v-if="inDrawerHeader" defer :to="`#${drawerHeader.targetId}`">
+        <div class="detail-drawer-heading">
+          <DetailHeading :title="drawerHeadingTitle" v-bind="loadedHeading" />
+          <div
+            v-if="
+              !showTabNavigation && ($slots.headingRightSide || (hasRightSide && hasPageActions))
+            "
+            class="detail-drawer-heading__actions"
+          >
+            <slot name="headingRightSide">
+              <ActionsGroup
+                v-if="hasRightSide"
+                :actions="primaryActions"
+                :more-actions="secondaryActions"
+                :more-action-btn="moreActionBtn"
+                size="small"
+                class="header-buttons"
+              />
+            </slot>
+          </div>
+        </div>
+      </Teleport>
+      <!-- Keep slot roots directly under TabPage so its section spacing reaches tab content. -->
+      <template v-if="!loading">
+        <el-result v-if="loadError" icon="warning" :title="loadError" />
+        <slot v-else />
+      </template>
+      <!-- Cover only the content area; the page or drawer around it stays usable. -->
+      <div
+        v-else
+        v-loading="true"
+        class="generic-detail-page__loading"
+        element-loading-background="transparent"
+      />
     </template>
   </TabPage>
 </template>
@@ -34,7 +75,12 @@ import TabPage from '../TabPage'
 import { flashErrorMsg } from '@/utils/request'
 import { getApiPath } from '@/utils/common/index'
 import ActionsGroup from '@/components/Common/ActionsGroup'
+import DetailHeading from './DetailHeading.vue'
+import { detailMenuIcon } from './menuIcon'
+import { toSentenceCase } from '@/utils/common/index'
 import { getRuntimeActionMeta, getRuntimeRoute } from '@/libs/context/runtime'
+import { DRAWER_HEADER_CONTEXT } from '@/components/Drawer/context'
+import { unref } from 'vue'
 import { mapGetters } from 'vuex'
 import pagePresentation from '../pagePresentation'
 import * as _ from 'lodash-es'
@@ -43,9 +89,16 @@ export default {
   name: 'GenericDetailPage',
   components: {
     TabPage,
-    ActionsGroup
+    ActionsGroup,
+    DetailHeading
   },
   mixins: [pagePresentation],
+  inject: {
+    drawerHeader: {
+      from: DRAWER_HEADER_CONTEXT,
+      default: null
+    }
+  },
   props: {
     url: {
       type: String,
@@ -63,6 +116,11 @@ export default {
     title: {
       type: String,
       default: ''
+    },
+    // Optional object heading details: { icon, badges, meta }. See ./heading.js.
+    heading: {
+      type: Object,
+      default: null
     },
     notFoundMessage: {
       type: String,
@@ -83,6 +141,10 @@ export default {
     hasRightSide: {
       type: Boolean,
       default: true
+    },
+    extraActions: {
+      type: Array,
+      default: () => []
     },
     actions: {
       type: Object, // 查看defaultActions设置
@@ -163,19 +225,82 @@ export default {
         {
           name: 'delete',
           title: this.$t('Delete'),
-          type: 'danger',
-          plain: true,
           icon: 'el-icon-delete',
           can: this.validActions.canDelete,
           has: this.validActions.hasDelete,
           callback: this.validActions.deleteCallback.bind(this)
-        }
+        },
+        ...this.extraActions
       ]
     },
-    hasPageActions() {
-      return this.pageActions.some((action) =>
+    // Claim the drawer's header once the object is loaded; until then it shows the drawer title.
+    inDrawerHeader() {
+      return Boolean(
+        this.drawer && this.drawerHeader && !this.loading && !this.loadError && this.hasLoadedObject
+      )
+    },
+    // A record without a name can still have a useful title from its drawer.
+    drawerHeadingTitle() {
+      if (this.detailTitle) return this.headingTitle
+      return unref(this.drawerHeader?.title) || this.headingTitle
+    },
+    // Without a drawer header to claim, actions stay beside the tabs.
+    actionsSlot() {
+      return this.drawer && !this.inDrawerHeader ? 'headingRightSide' : 'headingActions'
+    },
+    visiblePageActions() {
+      return this.pageActions.filter((action) =>
         typeof action.has === 'function' ? action.has(action) : (action.has ?? true)
       )
+    },
+    // Show up to two controls. For three or more actions, keep the first and group the rest.
+    primaryActions() {
+      const actions = this.visiblePageActions
+      return (actions.length <= 2 ? actions : actions.slice(0, 1)).map((action) =>
+        ['update', 'delete'].includes(action.name) ? { ...action, iconOnly: true } : action
+      )
+    },
+    secondaryActions() {
+      const actions = this.visiblePageActions
+      if (actions.length <= 2) return []
+      return actions.slice(1).map((action) => ({
+        ...action,
+        plain: false,
+        class: action.name === 'delete' ? 'detail-delete-action' : action.class
+      }))
+    },
+    moreActionBtn() {
+      return {
+        type: '',
+        plain: false,
+        title: '',
+        name: 'detailMoreActions',
+        ariaLabel: this.$t('MoreActions')
+      }
+    },
+    headingTitle() {
+      if (this.title) return toSentenceCase(this.title)
+      return this.detailTitle || toSentenceCase(this.$route.meta?.title || '')
+    },
+    menuIcon() {
+      return detailMenuIcon(
+        this.$router,
+        getRuntimeRoute(this),
+        this.object?.id || this.$context?.get('id')
+      )
+    },
+    loadedHeading() {
+      if (this.loading || this.loadError || !this.hasLoadedObject) return {}
+      const heading = this.heading || {}
+      if (!this.menuIcon) return heading
+      return { ...heading, icon: { name: this.menuIcon, ...heading.icon } }
+    },
+    hasHeadingDetails() {
+      const heading = this.loadedHeading
+      return Boolean(heading.icon || heading.badges?.length || heading.meta?.length)
+    },
+    hasPageActions() {
+      return this.visiblePageActions.length > 0
     },
     detailTitle() {
       return this.title || this.getTitle(this.object)
@@ -200,8 +325,19 @@ export default {
       return [...this.submenu, activity]
     }
   },
+  watch: {
+    inDrawerHeader: {
+      immediate: true,
+      handler(value) {
+        if (!this.drawerHeader) return
+        if (value) this.drawerHeader.claim(this.$.uid)
+        else this.drawerHeader.release(this.$.uid)
+      }
+    }
+  },
   beforeUnmount() {
     this.detailDisposed = true
+    this.drawerHeader?.release(this.$.uid)
   },
   async created() {
     await this.loadObject()
@@ -366,6 +502,67 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+.generic-detail-page__loading {
+  flex: 1 1 auto;
+  min-height: 240px;
+}
+
+// Standalone detail pages show actions beside the name when there are no tabs.
+.generic-detail-page.tab-page.has-object-heading > :deep(.page-head .page-heading) {
+  height: auto;
+  min-height: 56px;
+  padding: 8px 0;
+  box-sizing: border-box;
+
+  .el-row {
+    align-items: center;
+    flex-wrap: nowrap;
+  }
+
+  .page-heading-left {
+    flex: 1 1 auto;
+    max-width: none;
+    min-width: 0;
+  }
+
+  .page-heading-right {
+    flex: none;
+    max-width: none;
+    align-items: center;
+    margin-left: 16px;
+  }
+}
+
+// With no tabs, center the actions and close button alongside the full heading.
+.detail-drawer-heading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  margin-right: 12px;
+
+  > .detail-heading {
+    flex: 1 1 auto;
+  }
+}
+
+.detail-drawer-heading__actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+
+  &:empty {
+    display: none;
+  }
+
+  &::after {
+    content: '';
+    height: 16px;
+    margin-left: 12px;
+    border-right: 1px solid var(--el-border-color);
+  }
+}
+
 .header-buttons {
   --data-actions-gap: 8px;
 
@@ -389,5 +586,28 @@ export default {
   :deep(.action-content .pre-icon + span) {
     margin-left: 0;
   }
+
+  :deep(.el-button.action-item.is-icon-only),
+  :deep(.el-button.more-action) {
+    width: 28px;
+    min-width: 28px;
+    height: 24px;
+    padding: 0;
+    font-size: 15px;
+  }
+
+  :deep(.el-button.delete:not(.is-disabled):is(:hover, :focus-visible)) {
+    --el-button-outline-color: var(--el-color-danger-light-5);
+    color: var(--el-color-danger);
+    border-color: var(--el-color-danger-light-5);
+    background-color: var(--el-color-danger-light-9);
+  }
+}
+</style>
+
+<style lang="scss">
+.action-dropdown .el-dropdown-menu__item.detail-delete-action {
+  --el-dropdown-menuItem-hover-color: var(--el-color-danger);
+  --el-dropdown-menuItem-hover-fill: var(--el-color-danger-light-9);
 }
 </style>

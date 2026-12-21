@@ -116,6 +116,7 @@ export default {
             name: this.$t('Create'),
             title: this.$t('Create'),
             type: 'primary',
+            icon: 'plus',
             can: () => this.$hasPerm('authentication.add_accesskey'),
             callback: function () {
               this.$axios.post(ajaxUrl).then((res) => {

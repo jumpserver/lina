@@ -1,16 +1,31 @@
 <template>
   <div>
-    <el-link underline="never" :aria-label="$tc('SiteMessageList')" @click="toggleDrawer">
-      <el-badge
-        :hidden="unreadMsgCount === 0"
-        :max="99"
-        :value="unreadMsgCount"
-        size="small"
-        type="primary"
+    <el-tooltip
+      :content="messageLabel"
+      :disabled="show || $hideButtonTooltips"
+      :show-after="400"
+      :trigger-keys="[]"
+    >
+      <button
+        class="header-menu-trigger message-trigger"
+        type="button"
+        :aria-label="messageLabel"
+        :aria-expanded="show"
+        aria-haspopup="dialog"
+        @click="toggleDrawer"
       >
-        <svg-icon icon-class="nav-bell" />
-      </el-badge>
-    </el-link>
+        <el-badge
+          :hidden="unreadMsgCount === 0"
+          :max="99"
+          :value="unreadMsgCount"
+          size="small"
+          type="primary"
+        >
+          <svg-icon icon-class="nav-bell" />
+          <span v-if="reconnecting" class="message-disconnected" aria-hidden="true">!</span>
+        </el-badge>
+      </button>
+    </el-tooltip>
     <el-drawer
       v-model="show"
       :append-to-body="true"
@@ -29,18 +44,29 @@
       <template #header="{ close }">
         <span class="msg-header-title">{{ $t('SiteMessage') }}</span>
         <div class="msg-header-right">
-          <span
+          <button
+            type="button"
             v-if="unreadMsgCount !== 0"
             class="msg-list-all-read-btn"
             @click.stop="oneClickRead(messages)"
           >
             {{ $t('AllClickRead') }}
-          </span>
-          <el-icon class="msg-header-close" :title="$t('Close')" @click="close">
-            <Close />
-          </el-icon>
+          </button>
+          <button
+            type="button"
+            class="msg-header-close"
+            :aria-label="$t('Close')"
+            :title="$t('Close')"
+            @click="close"
+          >
+            <el-icon><Close /></el-icon>
+          </button>
         </div>
       </template>
+      <div v-if="reconnecting" class="message-connection-status" role="status">
+        <span>{{ $t('SiteMessageReconnecting') }}</span>
+        <el-button text :loading="loading" @click="getMessages(1)">{{ $t('Refresh') }}</el-button>
+      </div>
       <div ref="messageList" v-loading="loading" class="msg-content" :aria-busy="loading">
         <div v-if="loadFailed" class="msg-empty" role="alert">
           <span>{{ $t('LoadFailed') }}</span>
@@ -52,22 +78,22 @@
             :key="msg.id"
             class="msg-item"
             :class="{ 'is-read': msg['has_read'] }"
-            @click="showMsgDetail(msg)"
-            @mouseleave="hoverMsgId = ''"
-            @mouseover="hoverMsgId = msg.id"
           >
             <div class="msg-item__head">
               <span v-if="!msg['has_read']" class="msg-item__dot" />
-              <span class="msg-item__subject">{{ msg.content.subject }}</span>
+              <button type="button" class="msg-item__subject" @click="showMsgDetail(msg)">
+                {{ msg.content.subject }}
+              </button>
               <span class="msg-item__meta">
-                <a
-                  v-if="hoverMsgId === msg.id && !msg['has_read']"
+                <button
+                  type="button"
+                  v-if="!msg['has_read']"
                   class="msg-item__read"
                   @click.stop="markAsRead([msg])"
                 >
                   {{ $t('MarkAsRead') }}
-                </a>
-                <template v-else>{{ formatDate(msg.date_created) }}</template>
+                </button>
+                <span>{{ formatDate(msg.date_created) }}</span>
               </span>
             </div>
             <div class="msg-item__preview">{{ stripMarkdown(msg.content.message) }}</div>
@@ -143,7 +169,6 @@ export default {
       loading: false,
       loadFailed: false,
       messageRequestId: 0,
-      hoverMsgId: '',
       msgDetailVisible: false,
       currentMsg: null,
       unreadMsgCount: 0,
@@ -158,6 +183,15 @@ export default {
     }
   },
   computed: {
+    reconnecting() {
+      return this.siteMsgRetryCount >= 3
+    },
+    messageLabel() {
+      const parts = [this.$t('SiteMessageList')]
+      if (this.unreadMsgCount) parts.push(this.unreadMsgCount)
+      if (this.reconnecting) parts.push(this.$t('SiteMessageReconnecting'))
+      return parts.join(' · ')
+    },
     webSessionUsable() {
       return (
         webSessionLockState.ready &&
@@ -428,7 +462,7 @@ export default {
         this.siteMsgSocket = null
         if (this.siteMsgDisposed || !this.webSessionUsable) return
         if (event.code === 1008) void refreshWebSessionLock().catch(() => {})
-        if (++this.siteMsgRetryCount === 3) this.$message.error(this.$tc('ConnectWebSocketError'))
+        this.siteMsgRetryCount++
         this.siteMsgReconnectTimer = setTimeout(() => {
           this.siteMsgReconnectTimer = null
           this.enablePullMsgCount()
@@ -441,6 +475,54 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+.message-trigger,
+.msg-header-right button,
+.msg-item button {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: start;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.message-trigger:focus-visible {
+  outline: 2px solid white;
+  outline-offset: -3px;
+}
+
+.message-disconnected {
+  position: absolute;
+  bottom: 6px;
+  left: -4px;
+  border-radius: 50%;
+  width: 11px;
+  height: 11px;
+  background: #ffd58a;
+  box-shadow: 0 0 0 1px var(--banner-bg);
+  color: #553408;
+  font-size: 10px;
+  line-height: 11px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.message-connection-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 16px 8px 20px;
+  background: var(--el-color-warning-light-9);
+  color: var(--el-text-color-regular);
+  font-size: 12px;
+  line-height: 1.6;
+
+  .el-button {
+    flex: none;
+  }
+}
+
 .msg-content {
   flex: 1 1 auto;
   min-height: 0;
@@ -463,6 +545,7 @@ export default {
 
 // 通知列表项：未读圆点 + 标题 + 时间/悬停操作 + 纯文本预览
 .msg-item {
+  position: relative;
   padding: 12px 24px;
   cursor: pointer;
   border-bottom: 1px solid var(--el-border-color-lighter, #ebeef5);
@@ -472,7 +555,8 @@ export default {
     border-bottom: none;
   }
 
-  &:hover {
+  &:hover,
+  &:focus-within {
     background-color: var(--el-fill-color-light, #f5f7fa);
   }
 }
@@ -503,6 +587,13 @@ export default {
   color: var(--color-text-primary, #1f2329);
 }
 
+// Stretch the subject button over the row, leaving the read action independent.
+.msg-item__subject::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
 .msg-item__meta {
   flex: 0 0 auto;
   font-size: 12px;
@@ -511,11 +602,22 @@ export default {
 }
 
 .msg-item__read {
+  position: relative;
+  display: none;
+  font-size: inherit;
   color: var(--color-primary);
   cursor: pointer;
 
   &:hover {
     text-decoration: underline;
+  }
+}
+
+.msg-item:is(:hover, :focus-within) .msg-item__read {
+  display: inline-block;
+
+  + span {
+    display: none;
   }
 }
 
@@ -679,8 +781,9 @@ export default {
   flex: 0 0 auto;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   min-height: 56px;
-  border-bottom: solid 1px rgb(231, 234, 239);
+  border-bottom: 1px solid var(--el-border-color-lighter);
   margin-bottom: 0;
   padding: 10px 20px;
   box-sizing: border-box;
@@ -701,8 +804,8 @@ export default {
     display: inline-flex;
     align-items: center;
     font-size: 12px;
-    line-height: 1;
-    color: #72767b;
+    line-height: 1.4;
+    color: var(--el-text-color-regular);
     cursor: pointer;
 
     &:hover {
@@ -714,10 +817,11 @@ export default {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 16px;
-    height: 16px;
+    flex: none;
+    width: 32px;
+    height: 32px;
     font-size: 16px;
-    color: #909399 !important;
+    color: var(--el-text-color-secondary);
     cursor: pointer;
 
     svg {

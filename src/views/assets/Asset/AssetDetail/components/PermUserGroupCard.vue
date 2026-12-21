@@ -1,59 +1,56 @@
 <template>
-  <div>
-    <IBox v-bind="$attrs" :fa="icon" :title="title" :type="type">
-      <table class="card-table">
-        <div v-cloak v-if="iObjects.length > 0">
-          <tr v-for="obj of iObjects" :key="obj.value" class="item">
-            <td class="name-cell">
-              <el-tooltip
-                :content="obj.label"
-                :show-after="500"
-                effect="dark"
-                placement="left"
-                style="margin: 4px"
-              >
-                <el-link class="detail" @click="goDetail(obj)">
-                  {{ obj.label }}
-                </el-link>
-              </el-tooltip>
-            </td>
-            <td class="action-cell">
-              <el-button size="small" type="primary" @click="buttonClickCallback(obj)">
-                {{ buttonTitle }}
-              </el-button>
-            </td>
-          </tr>
-        </div>
-        <div v-cloak v-else style="text-align: center">
-          {{ $t('NoData') }}
-        </div>
-      </table>
-    </IBox>
-    <Drawer
-      v-model:visible="drawerVisible"
-      :component="detailDrawer"
-      :component-props="detailDrawerProps"
-      :has-footer="false"
-      :title="title"
-    />
-  </div>
+  <ActionPanel v-bind="$attrs" icon="nav-user-group" :title="title" :type="type">
+    <table class="card-table">
+      <tbody v-if="iObjects.length">
+        <tr v-for="obj of iObjects" :key="obj.value" class="item">
+          <td class="name-cell">
+            <el-tooltip
+              :content="obj.label"
+              :show-after="500"
+              effect="dark"
+              placement="left"
+              style="margin: 4px"
+            >
+              <el-link class="detail" @click="goDetail(obj)">
+                {{ obj.label }}
+              </el-link>
+            </el-tooltip>
+          </td>
+          <td class="action-cell">
+            <el-button size="small" type="primary" @click="buttonClickCallback(obj)">
+              {{ buttonTitle }}
+            </el-button>
+          </td>
+        </tr>
+      </tbody>
+      <tbody v-else>
+        <tr>
+          <td colspan="2" style="text-align: center">{{ $t('NoData') }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </ActionPanel>
+  <Drawer
+    v-model:visible="drawerVisible"
+    :component="detailDrawer"
+    :component-props="detailDrawerProps"
+    :has-footer="false"
+    :title="title"
+  />
 </template>
 
 <script>
-import IBox from '@/components/Common/IBox'
+import ActionPanel from '@/components/Cards/ActionPanel.vue'
 import Drawer from '@/components/Drawer/index.vue'
 
 export default {
   name: 'PermUserGroupCard',
+  inheritAttrs: false,
   components: {
-    IBox,
+    ActionPanel,
     Drawer
   },
   props: {
-    icon: {
-      type: String,
-      default: ''
-    },
     title: {
       type: String,
       required: true
@@ -127,10 +124,6 @@ export default {
 .card-table {
   width: 100%;
   table-layout: fixed;
-}
-
-[v-cloak] {
-  display: none !important;
 }
 
 b,

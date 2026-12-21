@@ -4,6 +4,7 @@ const RESOURCE_I18N_KEYS = {
   'accounts.tasks.push_account.push_accounts_to_assets_task': 'PushAccountsToAssets',
   'accounts.tasks.verify_account.verify_accounts_connectivity_task': 'VerifyAssetAccount',
   'celery task execution': 'CeleryTaskExecution',
+  'user settings': 'PersonalSettings',
   chat_ai_api_key: 'ChatAIAPIKey',
   chat_ai_api_type: 'ChatAIForm.APIType',
   chat_ai_base_url: 'ChatAIBaseURL',
@@ -24,6 +25,14 @@ export function translateOperateLogText(value) {
   const mapped = RESOURCE_I18N_KEYS[trimmed.toLowerCase()]
   if (mapped) {
     return i18n.t(mapped)
+  }
+  // "[User settings] Language": translate the bracketed scope, keep the setting name.
+  const scoped = trimmed.match(/^\[([^\]]+)\]\s*(.*)$/)
+  if (scoped) {
+    const scopeKey = RESOURCE_I18N_KEYS[scoped[1].toLowerCase()]
+    if (scopeKey) {
+      return scoped[2] ? `[${i18n.t(scopeKey)}] ${scoped[2]}` : `[${i18n.t(scopeKey)}]`
+    }
   }
   const sep = trimmed.indexOf(': ')
   if (sep > 0) {

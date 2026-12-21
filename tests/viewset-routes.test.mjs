@@ -261,3 +261,30 @@ test('generated user actions retain the permission checks of explicit routes', a
     [['users.view_user'], ['users.add_user'], ['users.change_user'], ['users.view_user']]
   )
 })
+
+test('menu headings follow the incoming view, including hidden default list redirects', async () => {
+  const source = await readFile(new URL('../src/utils/vue/index.js', import.meta.url), 'utf8')
+  const consoleView = {
+    meta: { view: 'console' },
+    children: await loadConsoleRoutes('acls')
+  }
+  const auditView = {
+    meta: { view: 'audit' },
+    children: [{ name: 'SessionList', path: 'sessions' }]
+  }
+  const getters = { currentViewRoute: auditView, viewRoutes: [consoleView, auditView] }
+  const isSubPageRoute = new Function(
+    'store',
+    source.replace(/^import .*$/gm, '').replaceAll('export function', 'function') +
+      '\nreturn isSubPageRoute'
+  )({ getters })
+
+  assert.equal(isSubPageRoute('CommandFilterACLList', 'console'), false)
+  assert.equal(isSubPageRoute('CommandFilterACLCreate', 'console'), true)
+  assert.equal(isSubPageRoute('CommandFilterACLDetail', 'console'), true)
+  assert.equal(isSubPageRoute('SessionList', 'audit'), false)
+  assert.equal(isSubPageRoute('SessionList', 'console'), null)
+  assert.equal(isSubPageRoute('Unknown', 'console'), null)
+  consoleView.hidden = true
+  assert.equal(isSubPageRoute('CommandFilterACLList', 'console'), true)
+})

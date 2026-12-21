@@ -308,7 +308,7 @@ export default {
           const url = this.url
           const msg = this.$t(this.updateSuccessMsg)
           this.$axios
-            .patch(url, validValues)
+            .patch(url, validValues, this.submitRequestConfig())
             .then((res) => {
               vm.$emit('update')
               this.$message.success(msg)
@@ -317,18 +317,8 @@ export default {
             .catch((error) => {
               if (error.templateFollowCancelled) return
               vm.$emit('submitError', error)
-              const response = error.response
-              const data = response.data
-              // 不要逐个设置字段的 attrs.error 或改动 fields 引用。
-              // 这样会触发表单 content 重建，导致用户已输入的内容被覆盖/清空，
-              // 且可能出现只能显示一个字段错误的现象。
-              // 这里改为使用 AutoDataForm 暴露的 setErrors(errors) 覆盖式设置：
-              // - 直接同步到 UI 的 el-form-item.validateMessage
-              // - 支持同时显示多个字段错误
-              // - 不修改 fields/attrs 引用，避免输入丢失
-              if (response.status === 400 && data && typeof data === 'object') {
-                this.$refs.form.setErrors(data)
-              }
+              // Marks the fields and shows the remaining errors at the top of the form.
+              this.onPerformError(error, this.method, this)
             })
         }
       }

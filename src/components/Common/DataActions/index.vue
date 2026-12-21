@@ -104,10 +104,31 @@
         </template>
       </el-dropdown>
 
+      <el-tooltip
+        v-else-if="action.iconOnly && action.icon"
+        :disabled="$hideButtonTooltips"
+        :content="action.tip || action.title"
+        :trigger="['hover', 'focus']"
+        :trigger-keys="[]"
+        :show-after="300"
+        placement="top"
+      >
+        <el-button
+          v-bind="cleanButtonAction(action)"
+          :aria-label="action.ariaLabel || action.title || action.tip"
+          :class="action.name"
+          :size="size"
+          class="action-item is-icon-only"
+          @click="handleClick(action, $event)"
+        >
+          <Icon :icon="action.icon" class="pre-icon" />
+        </el-button>
+      </el-tooltip>
+
       <el-button
         v-bind="{ ...cleanButtonAction(action), icon: '' }"
         v-else
-        :aria-label="action.ariaLabel"
+        :aria-label="action.ariaLabel || action.title || action.tip"
         :class="[action.name, { grouped: action.grouped }]"
         :size="size"
         class="action-item"
@@ -371,13 +392,13 @@ export default {
   :deep(.action-item.el-dropdown > .el-button),
   :deep(.action-item.el-dropdown .el-button-group .el-button) {
     min-height: 30px;
-    padding: 8px 12px;
+    padding: 8px var(--data-actions-padding-x, 12px);
     font-size: 12px;
     line-height: 1.3;
   }
 
   :deep(.action-item.el-button.actionCreate) {
-    padding-right: 16px;
+    padding-right: var(--data-actions-padding-x, 16px);
   }
 
   html.dark & {

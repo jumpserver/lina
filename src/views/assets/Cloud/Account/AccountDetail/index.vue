@@ -3,6 +3,7 @@
     v-bind="config"
     v-model:active-menu="config.activeMenu"
     v-model:object="Account"
+    :heading="heading"
   >
     <keep-alive>
       <component :is="config.activeMenu" :object="Account" />
@@ -11,6 +12,7 @@
 </template>
 
 <script>
+import { buildCloudAccountHeading } from '@/views/assets/Cloud/heading'
 import { GenericDetailPage, TabPage } from '@/layout/components'
 import TaskSyncAssetList from './TaskSyncAssetList'
 import TaskHistoryList from './TaskHistoryList'
@@ -25,6 +27,11 @@ export default {
     PendingReleaseBindingList,
     AccountDetail,
     TabPage
+  },
+  computed: {
+    heading() {
+      return buildCloudAccountHeading(this, this.Account)
+    }
   },
   data() {
     return {

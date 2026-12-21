@@ -5,9 +5,8 @@
     :visible="visible"
     :title="dialogTitle"
     :class="['asset-dialog', { 'asset-dialog--danger-selection': dangerSelection }]"
-    max-width="1000px"
     top="3vh"
-    width="72vw"
+    width="1000px"
     @cancel="handleCancel"
     @close="handleClose"
     @confirm="handleConfirm"
@@ -28,8 +27,8 @@
       :tree-setting="iTreeSetting"
       :tree-url-query="treeUrlQuery"
       :tree-url="`${baseNodeUrl}children/tree/`"
-      :tree-min-width="280"
-      tree-width="300px"
+      :tree-min-width="240"
+      tree-width="280px"
       :url="baseUrl"
       class="tree-table"
       @active-tree-ready="handleTreeViewChange"
@@ -616,6 +615,7 @@ export default {
 }
 
 .asset-selected-items-popper.el-popper {
+  max-width: calc(100vw - 24px);
   padding: 0;
   overflow: hidden;
   border-color: var(--el-border-color-light);

@@ -3,6 +3,7 @@
     v-bind="config"
     v-model:active-menu="config.activeMenu"
     v-model:object="Account"
+    :heading="heading"
   >
     <keep-alive>
       <component :is="config.activeMenu" :object="Account" />
@@ -11,6 +12,7 @@
 </template>
 
 <script>
+import { buildStrategyHeading } from '@/views/assets/Cloud/heading'
 import { GenericDetailPage, TabPage } from '@/layout/components'
 import StrategyDetail from './StrategyDetail'
 
@@ -19,6 +21,11 @@ export default {
     GenericDetailPage,
     StrategyDetail,
     TabPage
+  },
+  computed: {
+    heading() {
+      return buildStrategyHeading(this, this.Account)
+    }
   },
   data() {
     return {

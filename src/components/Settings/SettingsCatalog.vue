@@ -31,6 +31,7 @@
           class="settings-catalog__category"
           :class="{ 'is-selected': item.id === category }"
           :aria-pressed="item.id === category"
+          :aria-label="item.count == null ? undefined : `${item.label} (${item.count})`"
           @click="selectCategory(item.id)"
         >
           {{ item.label }}

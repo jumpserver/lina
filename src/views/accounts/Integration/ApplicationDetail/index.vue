@@ -4,6 +4,7 @@
     :has-activity="false"
     v-model:active-menu="config.activeMenu"
     v-model:object="object"
+    :heading="heading"
   >
     <keep-alive>
       <component :is="config.activeMenu" :object="object" />
@@ -12,6 +13,7 @@
 </template>
 
 <script>
+import { buildApplicationHeading } from '@/views/accounts/heading'
 import { GenericDetailPage } from '@/layout/components'
 import IntegrationApplicationAccount from '../components/AccountList.vue'
 import IntegrationApplicationInfo from './ServiceInfo.vue'
@@ -31,6 +33,11 @@ export default {
     ApplicationConnections,
     ApplicationEventProcessing,
     ApplicationEventLog
+  },
+  computed: {
+    heading() {
+      return buildApplicationHeading(this, this.object)
+    }
   },
   data() {
     return {

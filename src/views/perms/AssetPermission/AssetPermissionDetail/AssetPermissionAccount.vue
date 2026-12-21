@@ -13,7 +13,12 @@
       :url="url"
     />
     <template #right>
-      <IBox :title="$tc('Account')" class="permission-account-box" type="primary">
+      <ActionPanel
+        icon="nav-key"
+        :title="$tc('Account')"
+        class="permission-account-box"
+        type="primary"
+      >
         <AccountFormatter
           :assets="assetIds"
           :nodes="nodeIds"
@@ -22,13 +27,14 @@
           class="checkbox-accounts"
           @change="updateAccount"
         />
-      </IBox>
+      </ActionPanel>
     </template>
   </TwoCol>
 </template>
 
 <script>
-import { AccountListTable, IBox } from '@/components'
+import { AccountListTable } from '@/components'
+import ActionPanel from '@/components/Cards/ActionPanel.vue'
 import AccountFormatter from '@/views/perms/AssetPermission/components/AccountFormatter.vue'
 import TwoCol from '@/layout/components/Page/TwoColPage.vue'
 
@@ -36,7 +42,7 @@ export default {
   name: 'AssetPermissionAccount',
   components: {
     TwoCol,
-    IBox,
+    ActionPanel,
     AccountFormatter,
     AccountListTable
   },

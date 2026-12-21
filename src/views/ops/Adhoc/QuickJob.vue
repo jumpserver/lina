@@ -591,7 +591,7 @@ export default {
   display: flex;
   flex: 1;
   min-height: 0;
-  gap: 20px;
+  gap: 16px;
 
   .select-assets {
     flex: 0 0 24%;
@@ -603,12 +603,12 @@ export default {
     flex: 1;
     flex-direction: column;
     min-width: 0;
-    gap: 20px;
+    gap: 16px;
 
     // 编辑器区套一层白色面板，避免直接露出内容区灰底（AppMain #f3f3f4）
     :deep(.code-editor) {
       padding: 14px 16px;
-      background: #fff;
+      background: var(--panel-background-color);
       border: 1px solid var(--color-border);
       border-radius: 4px;
     }
@@ -624,10 +624,34 @@ export default {
         height: 100%;
 
         & :deep(.xterm) {
-          height: calc(100% - 8px);
+          height: 100%;
           overflow-y: hidden;
         }
       }
+    }
+  }
+}
+
+@media (max-width: 767px) {
+  .job-container {
+    flex: none;
+    flex-direction: column;
+    gap: 12px;
+
+    .select-assets {
+      flex: none;
+      min-width: 0;
+      height: 170px;
+    }
+
+    .transition-box {
+      flex: none;
+      gap: 12px;
+    }
+
+    .xterm-container {
+      flex: none;
+      height: 280px;
     }
   }
 }

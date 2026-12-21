@@ -1,39 +1,32 @@
 <template>
-  <span class="date">{{ dateValue }}</span>
+  <span class="date" :title="relative && cellValue ? fullValue : undefined">{{ dateValue }}</span>
 </template>
 
 <script>
 import BaseFormatter from './base.vue'
+import moment from 'moment'
 import { toSafeLocalDateStr } from '@/composables/useDateTime'
+import { getMomentLocale } from '@/i18n/moment'
+import { safeDate } from '@/utils/common/time'
 
 export default {
   name: 'DateFormatter',
   extends: BaseFormatter,
-  data() {
-    // let value
-    // if (this.cellValue) {
-    //   value = toSafeLocalDateStr(this.cellValue)
-    // } else {
-    //   value = '-'
-    // }
-    // const locale = this.$i18n.locale
-    // const value = dt.toLocaleString(locale, { hourCycle: 'h23' })
-    // debug(this.$i18n.locale)
-    // return {
-    //   value: value
-    // }
-    // return {
-    //   value: `${year}-${month}-${date} ${hour}:${minutes}:${seconds}`
-    // }
-    return {}
-  },
   computed: {
+    // `formatterArgs: { relative: true }` shows "2 months ago" with the exact time on hover,
+    // for columns where recency matters more than the timestamp (e.g. last login).
+    relative() {
+      return Boolean(this.col?.formatterArgs?.relative)
+    },
+    fullValue() {
+      return toSafeLocalDateStr(this.cellValue)
+    },
     dateValue() {
-      if (this.cellValue) {
-        return toSafeLocalDateStr(this.cellValue)
-      } else {
-        return '-'
-      }
+      if (!this.cellValue) return '-'
+      if (!this.relative) return this.fullValue
+      const time = safeDate(this.cellValue).getTime()
+      if (Number.isNaN(time)) return this.fullValue
+      return moment(time).locale(getMomentLocale(this.$i18n.locale)).fromNow()
     }
   }
 }

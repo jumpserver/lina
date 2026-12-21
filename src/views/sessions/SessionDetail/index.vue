@@ -3,6 +3,7 @@
     v-bind="config"
     v-model:active-menu="config.activeMenu"
     v-model:object="sessionData"
+    :heading="heading"
   >
     <keep-alive>
       <component :is="config.activeMenu" :object="sessionData" />
@@ -11,6 +12,7 @@
 </template>
 
 <script>
+import { buildSessionHeading } from '@/views/sessions/SessionDetail/heading'
 import { GenericDetailPage } from '@/layout/components'
 import SessionCommands from './SessionCommands'
 import SessionDetailInfo from './SessionDetailInfo'
@@ -25,6 +27,11 @@ export default {
     SessionDetailInfo,
     SessionJoinRecords,
     SessionFTPLogs
+  },
+  computed: {
+    heading() {
+      return buildSessionHeading(this, this.sessionData)
+    }
   },
   data() {
     return {
@@ -53,9 +60,7 @@ export default {
             hidden: () => !this.$hasPerm('audits.view_ftplog')
           }
         ],
-        getObjectName: (obj) => {
-          return obj.id
-        },
+        getTitle: (row) => row.asset || row.id,
         hasActivity: true,
         hasRightSide: false
       }

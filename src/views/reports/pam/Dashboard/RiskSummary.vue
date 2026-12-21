@@ -5,6 +5,9 @@
     </div>
     <div class="metrics-section">
       <div ref="chartRef" class="the-chart" />
+      <div v-if="noRisk" class="the-chart__empty">
+        <span>{{ $t('NoRiskyAccounts') }}</span>
+      </div>
     </div>
   </div>
 </template>
@@ -49,6 +52,11 @@ export default {
   },
   computed: {
     ...mapGetters(['resolvedTheme']),
+    // Counters start as '.' while loading; only a loaded all-zero result is "no risk".
+    noRisk() {
+      const values = Object.values(this.counter)
+      return values.every((value) => typeof value === 'number' && value === 0)
+    },
     chartOption() {
       const { textPrimary, textSecondary, border } = getReportChartTheme()
       const data = [
@@ -323,6 +331,7 @@ export default {
   overflow: hidden;
 
   .metrics-section {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     row-gap: 1.25rem;
@@ -362,5 +371,23 @@ export default {
 .the-chart {
   width: 100%;
   height: 16rem;
+}
+
+// With every count at zero the bars are empty, so say so over the faint grid.
+.the-chart__empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--el-text-color-secondary);
+  font-size: 13px;
+  pointer-events: none;
+
+  span {
+    padding: 4px 12px;
+    border-radius: 4px;
+    background: var(--panel-background-color, #fff);
+  }
 }
 </style>

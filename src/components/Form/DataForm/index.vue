@@ -612,7 +612,7 @@ export default {
     :deep(.el-form-item) {
       flex-direction: column;
       align-items: stretch;
-      gap: 8px;
+      gap: 4px;
     }
 
     :deep(.el-form-item .el-form-item__label-wrap) {
@@ -623,6 +623,9 @@ export default {
     :deep(.el-form-item .el-form-item__label) {
       width: 100% !important;
       justify-content: flex-start;
+      min-height: 20px;
+      line-height: 20px;
+      margin-bottom: 0;
       text-align: left;
     }
 
