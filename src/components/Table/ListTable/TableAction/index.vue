@@ -136,10 +136,11 @@
             class="datepicker search-filter"
             @date-change="handleDateChange"
           />
+          <!-- Wide toolbars show the label, so the tooltip only serves the icon-only button. -->
           <el-tooltip
             v-if="hasQuickFilter && !compactTools"
-            :disabled="$hideButtonTooltips"
-            :content="$t('Filter')"
+            :disabled="$hideButtonTooltips || !narrowToolbar"
+            :content="quickFilterLabel"
             :show-after="300"
             placement="top"
           >
@@ -148,7 +149,6 @@
               :aria-expanded="quickFilterExpand"
               :aria-pressed="quickFilterExpand"
               :class="{ 'is-active': quickFilterExpand }"
-              :title="$hideButtonTooltips ? undefined : quickFilterLabel"
               class="quick-filter-toggle search-filter table-tool-button"
               @click="$emit('update:quick-filter-expand', !quickFilterExpand)"
             >
@@ -1183,7 +1183,6 @@ export default {
 
 .table-action__toolbar {
   --table-tool-size: 32px;
-  --table-tool-icon-size: 16px;
   --data-actions-gap: 4px;
 
   display: flex;
@@ -1223,7 +1222,9 @@ export default {
     text-align: center;
   }
 
-  &:not(.is-compact, .compact-tools) {
+  // Separate the filter buttons from the table tools. A search input or the empty
+  // spacer before the tools already reads as a boundary, so skip it there.
+  &:not(.is-compact, .compact-tools):has(> .search .table-tool-button) {
     .right-side:has(.right-side-actions .el-button) {
       position: relative;
       padding-left: 13px;
@@ -1284,6 +1285,28 @@ export default {
 
     &.has-left-actions .search {
       grid-area: 2 / 1 / auto / -1;
+    }
+
+    // A teleported tree toggle gets its own leading column instead of wrapping to a new row.
+    &:has(> .tree-toggle-host) {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+
+      :deep(.tree-toggle-host) {
+        grid-area: 1 / 1;
+      }
+
+      .left-side,
+      .search {
+        grid-area: 1 / 2;
+      }
+
+      .right-side {
+        grid-area: 1 / 3;
+      }
+
+      &.has-left-actions .search {
+        grid-area: 2 / 1 / auto / -1;
+      }
     }
   }
 
@@ -1436,8 +1459,13 @@ export default {
 
   // Only visible actions and tree controls need space above the search row.
   &.has-left-actions .left-side,
-  :deep(.tree-toggle-host) {
+  &.has-left-actions :deep(.tree-toggle-host) {
     margin-bottom: 8px;
+  }
+
+  // Without creation tools the toggle joins the search row.
+  &:not(.has-left-actions) {
+    grid-template-areas: 'tree search tools';
   }
 
   :deep(.tree-toggle-host) {
