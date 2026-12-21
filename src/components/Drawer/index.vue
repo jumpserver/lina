@@ -337,6 +337,13 @@ export default {
   }
 
   // tab 详情页：整条链定高，滚动落在 .tab-page-content 上
+  // 详情组件可能用一个 <div> 包住 TabPage 和附带的弹窗（如 AccountDetail），
+  // 该 wrapper 须传递高度，否则 tab 页被内容撑高，滚动条退回 .drawer__content 并覆盖 tabs。
+  .drawer__content > :has(> .page.tab-page) {
+    height: 100%;
+    min-height: 0;
+  }
+
   .page.tab-page {
     height: 100%;
     min-height: 0;

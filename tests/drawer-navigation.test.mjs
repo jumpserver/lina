@@ -1168,7 +1168,7 @@ test('narrow detail pages fold panels into a rail that opens one at a time', asy
   let view
   const app = renderer().createApp({
     setup() {
-      view = TwoCol.setup()
+      view = TwoCol.setup({ relations: false })
       return () =>
         h({
           setup() {
@@ -1207,5 +1207,41 @@ test('narrow detail pages fold panels into a rail that opens one at a time', asy
   layout.add(groups)
   width.value = 1000
   assert.equal(view.rail.value, false)
+  app.unmount()
+})
+
+test('relation tabs keep their editors beside the table down to 680px', async () => {
+  const width = Vue.ref(800)
+  const TwoCol = await load('layout/components/Page/TwoColPage.vue', {
+    ...Vue,
+    useContainerWidth: () => width,
+    DetailPanelRail: {}
+  })
+  let layout
+  let view
+  const app = renderer().createApp({
+    setup() {
+      view = TwoCol.setup({ relations: true })
+      return () =>
+        h({
+          setup() {
+            layout = Vue.inject('detailPanels')
+            return () => null
+          }
+        })
+    }
+  })
+  app.mount({ children: [] })
+  layout.add({ id: 'members' })
+  for (const [w, side] of [
+    [800, true],
+    [680, true],
+    [679, false],
+    [600, false]
+  ]) {
+    width.value = w
+    assert.equal(view.side.value, side, `side layout at ${w}px`)
+    assert.equal(view.rail.value, !side, `rail at ${w}px`)
+  }
   app.unmount()
 })

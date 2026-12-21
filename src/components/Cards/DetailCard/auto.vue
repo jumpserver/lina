@@ -18,13 +18,6 @@ import { toSafeLocalDateStr } from '@/composables/useDateTime'
 import { h, markRaw } from 'vue'
 import LabelsDetailFormatter from '../Formatters/LabelsDetailFormatter.vue'
 import DetailCard from './index.vue'
-import IdentifierValue from './IdentifierValue.vue'
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-
-function isIdentifier(name, value) {
-  return typeof value === 'string' && (name === 'id' || UUID.test(value))
-}
 
 export default {
   name: 'AutoDetailCard',
@@ -110,9 +103,6 @@ export default {
         formatter[name] = function (item, val) {
           if (val === '-') {
             return h('span', '-')
-          }
-          if (isIdentifier(name, val)) {
-            return h(IdentifierValue, { value: val })
           }
           return h(
             'span',

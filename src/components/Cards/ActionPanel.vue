@@ -142,20 +142,4 @@ const hidden = computed(() => railed.value && layout.active.value !== id)
     line-height: 18px;
   }
 }
-
-// Between the rail and side widths, member and authorization tabs keep the table full
-// width below editors laid out as single rows.
-.relation-layout:not(.is-narrow):not(.is-side) .relation-layout__tools .action-panel {
-  display: grid;
-  grid-template-columns: fit-content(36%) minmax(0, 1fr);
-  align-items: start;
-
-  :deep(> .el-card__header) {
-    padding: 12px 0 12px 16px;
-    min-height: 56px;
-    display: flex;
-    align-items: center;
-    border-bottom: 0;
-  }
-}
 </style>

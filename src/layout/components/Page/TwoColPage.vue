@@ -21,7 +21,8 @@
       'detail-columns': $slots.right,
       'is-narrow': narrow && $slots.right,
       'is-rail': rail && $slots.right,
-      'detail-columns--standard': left === 14 && right === 10
+      'detail-columns--standard': left === 14 && right === 10,
+      'detail-columns--single': !$slots.right && single === 24
     }"
   >
     <template v-if="$slots.right">
@@ -54,10 +55,11 @@ import { useContainerWidth } from '@/composables/useContainerWidth'
 import DetailPanelRail from './DetailPanelRail.vue'
 
 // At 800px the standard layout has 500px for the record and 300px for its tools.
+// Below that the tools fold into a rail.
 const DETAIL_PANELS_MIN_WIDTH = 800
-// Relation tabs hold a table, which needs more room than a record before the
-// editors move beside it. Between the two widths they sit above the table.
-const RELATION_SIDE_MIN_WIDTH = 960
+// Relation tables have two or three short columns. At 680px a 368px table still keeps
+// its search bar and pagination on one line beside the 300px editors.
+const RELATION_SIDE_MIN_WIDTH = 680
 
 export default {
   name: 'TwoCol',
@@ -65,8 +67,10 @@ export default {
   setup(props) {
     const container = ref()
     const width = useContainerWidth(container)
-    const narrow = computed(() => width.value < DETAIL_PANELS_MIN_WIDTH)
-    const side = computed(() => props.relations && width.value >= RELATION_SIDE_MIN_WIDTH)
+    const narrow = computed(
+      () => width.value < (props.relations ? RELATION_SIDE_MIN_WIDTH : DETAIL_PANELS_MIN_WIDTH)
+    )
+    const side = computed(() => props.relations && !narrow.value)
     // ActionPanels register here. Short of room, they fold into a rail on the right edge.
     // A click opens one panel above the record and pushes it down: beside it, the record
     // or table would be squeezed below a readable width.
@@ -131,6 +135,11 @@ export default {
   display: none;
 }
 
+// A lone record, timeline or editor card reads no better past 800px. Lists keep the full width.
+.detail-columns--single > .el-col:not(:has(.el-table)) {
+  max-width: 800px;
+}
+
 .detail-columns__main :deep(.ibox) {
   margin-bottom: 10px;
 }
@@ -167,7 +176,7 @@ export default {
   }
 }
 
-// Wide relation tabs keep the table on the left and stack the editors on the right.
+// Relation tabs with room for both keep the table on the left and stack the editors on the right.
 // In a viewport-height list the table keeps the row height and scrolls inside;
 // a long editor column scrolls on its own.
 .relation-layout.is-side {
