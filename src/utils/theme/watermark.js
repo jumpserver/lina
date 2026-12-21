@@ -8,7 +8,7 @@ const LIGHT_SURFACE = '#ffffff'
 
 function parseColor(input) {
   const value = String(input || '').trim()
-  const hex = value.match(/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i)
+  const hex = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(value)
   if (hex) {
     let digits = hex[1]
     if (digits.length <= 4) {
@@ -22,7 +22,7 @@ function parseColor(input) {
     return { rgb: channels, alpha }
   }
 
-  const fn = value.match(/^rgba?\(([^)]+)\)$/i)
+  const fn = /^rgba?\(([^)]+)\)$/i.exec(value)
   if (fn) {
     const parts = fn[1].split(/[\s,/]+/).filter(Boolean)
     if (parts.length < 3) {
@@ -93,7 +93,7 @@ export function adaptWatermarkColor(color, mode = 'light', globalAlpha = WATERMA
   // Glyphs darker than the panel only read as a faint shadow, so flip them to
   // the light side before matching contrast.
   const darkerThanSurface =
-    contrastRatio(toHex(rgb), '#000000') < contrastRatio(darkSurface, '#000000')
+    contrastRatio(toHex(rgb), '#000000') <= contrastRatio(darkSurface, '#000000')
   const channels = darkerThanSurface ? rgb.map((c) => 255 - c) : rgb
   const painted = alphaForContrast(channels, darkSurface, target) ?? 1
 

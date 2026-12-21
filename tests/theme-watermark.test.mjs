@@ -60,6 +60,9 @@ test('a dark configured colour is inverted instead of disappearing', () => {
   const adapted = adaptWatermarkColor('rgba(0, 0, 0, 0.15)', 'dark')
   assert.match(adapted, /^rgba\(255, 255, 255, /)
   assert.ok(visibility(adapted, panel) > 1.05)
+
+  const sameAsPanel = adaptWatermarkColor(panel, 'dark')
+  assert.ok(visibility(sameAsPanel, panel) > 1.05)
 })
 
 test('unknown colour formats pass through untouched', () => {
