@@ -345,7 +345,7 @@ $submenu-indicator-width: 3px;
     .level1-menu {
       height: $single-menu-height;
       line-height: $single-menu-height;
-      display: inline-block;
+      display: block;
 
       .el-tooltip {
         width: $sideBarCollapsedWidth !important;
@@ -375,6 +375,10 @@ $submenu-indicator-width: 3px;
       }
     }
 
+    > :first-child .group-title > .el-divider--horizontal {
+      display: none;
+    }
+
     .group-title {
       .nest-menu .level1-menu.el-sub-menu.is-active > .el-sub-menu__title {
         @include active-menu-item;
@@ -384,8 +388,13 @@ $submenu-indicator-width: 3px;
         display: none;
       }
 
-      .el-divider.el-divider--horizontal {
-        margin: 12px 0 !important;
+      > .el-divider--horizontal {
+        width: 26px;
+        height: 1px;
+        margin: 3px auto;
+        border: 0;
+        background-color: var(--menu-text);
+        opacity: 0.16;
       }
 
       .level1-menu {
