@@ -5004,10 +5004,10 @@
     "PasswordChanges": "User password changes",
     "Activity": "Resource activity",
     "Sessions": "Sessions and files",
-    "SessionsHelp": "Expired asset session data and file transfer logs are removed daily at 02:00",
+    "SessionsHelp": "Expired asset session data, AI conversation audit logs and file transfer logs are removed daily at 02:00",
     "SessionLogs": "Asset session history",
-    "SessionLogsHelp": "Session details, commands and local recordings from connections to servers, databases and other assets through JumpServer",
-    "SessionLogsDetails": "Retention starts when a session begins, when a command runs or when a local recording was last modified. Recordings in external object storage are unaffected",
+    "SessionLogsHelp": "Asset session records, commands, local recordings and AI conversation audit logs in Core",
+    "SessionLogsDetails": "The first scheduled cleanup after upgrade applies the current retention period to existing AI conversation audit logs in Core. Core deletes the entire audit record and all messages, including recent replies, only if the conversation was created before the retention cutoff. Kael keeps the chat history. Retention starts when a session begins, when a command runs or when a local recording was last modified. Recordings in external object storage are unaffected",
     "Transfers": "File transfer logs",
     "TransfersHelp": "File operations on assets, including uploads, downloads, renames and deletions",
     "Tasks": "Tasks and jobs",
@@ -5520,7 +5520,7 @@
     "SwitchScopeHint": "Press {key} to switch search scope",
     "SearchableResources": "Searchable resources"
   },
-  "JumpGateConsole": "JumpGate console",
+  "GatewaySettings": "Gateway settings",
   "AssetSummary": {
     "Reachable": "Reachable",
     "VerifiedBySession": "verified by session {time}",

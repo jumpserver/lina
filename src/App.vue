@@ -28,6 +28,7 @@ import { markRaw } from 'vue'
 import { mapState, mapGetters } from 'vuex'
 import { Watermark } from 'watermark-js-plus'
 import WebScreenLock from '@/components/ScreenLock/index.vue'
+import { adaptWatermarkColor, WATERMARK_GLOBAL_ALPHA } from '@/utils/theme/watermark'
 import { webSessionLockState } from '@/composables/useWebSessionLock'
 
 export default {
@@ -52,7 +53,8 @@ export default {
         rotate: settings.SECURITY_WATERMARK_ROTATE,
         fontWeight: 'normal',
         fontSize: settings.SECURITY_WATERMARK_FONT_SIZE + 'px',
-        fontColor: settings.SECURITY_WATERMARK_COLOR,
+        fontColor: adaptWatermarkColor(settings.SECURITY_WATERMARK_COLOR, this.resolvedTheme),
+        globalAlpha: WATERMARK_GLOBAL_ALPHA,
         contentType: 'multi-line-text',
         lineHeight: settings.SECURITY_WATERMARK_FONT_SIZE
       }
@@ -69,7 +71,8 @@ export default {
     }),
     ...mapGetters({
       currentUser: 'currentUser',
-      publicSettings: 'publicSettings'
+      publicSettings: 'publicSettings',
+      resolvedTheme: 'resolvedTheme'
     })
   },
   mounted() {

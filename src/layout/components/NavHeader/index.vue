@@ -55,7 +55,7 @@
         class="header-item header-hover header-jumpgate"
         @pointerenter="markPointerInteraction"
       >
-        <a href="#/settings/jumpgate">{{ $t('JumpGateConsole') }}</a>
+        <a href="#/settings/jumpgate">{{ $t('GatewaySettings') }}</a>
       </li>
       <li class="header-item active-menu" @pointerenter="markPointerInteraction">
         <Help />
