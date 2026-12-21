@@ -51,6 +51,7 @@
 
 <script>
 import { mapGetters } from 'vuex'
+import CryptoJS from 'crypto-js'
 import { preferenceStorage as localStorage } from '@/utils/storage'
 import { Close } from '@element-plus/icons-vue'
 import AnnouncementContent from './AnnouncementContent.vue'
@@ -61,8 +62,6 @@ export default {
   components: { AnnouncementContent, AnnouncementTitle, Close },
   data() {
     return {
-      viewedKey: 'AnnouncementViewed',
-      modalConfirmedKey: 'AnnouncementModalConfirmed',
       pageActive: true,
       dialogVisible: false,
       modalConfirmed: false,
@@ -70,7 +69,13 @@ export default {
     }
   },
   computed: {
-    ...mapGetters(['publicSettings']),
+    ...mapGetters(['publicSettings', 'currentUser']),
+    viewedKey() {
+      return `AnnouncementViewed:${this.currentUser.id}`
+    },
+    modalConfirmedKey() {
+      return `AnnouncementModalConfirmed:${this.currentUser.id}`
+    },
     announcement() {
       const ann = this.publicSettings.ANNOUNCEMENT || {}
       return {
@@ -83,7 +88,9 @@ export default {
       }
     },
     enabled() {
-      if (!this.pageActive || !this.publicSettings.ANNOUNCEMENT_ENABLED) return false
+      if (!this.pageActive || !this.currentUser.id || !this.publicSettings.ANNOUNCEMENT_ENABLED) {
+        return false
+      }
       if (!this.announcement.content && !this.announcement.subject) return false
       if (this.announcement.date_start === undefined || this.announcement.date_end === undefined) {
         return true
@@ -93,20 +100,24 @@ export default {
       const end = new Date(this.announcement.date_end)
       return now >= start && now <= end
     },
-    activeAnnouncementId() {
-      return this.enabled ? this.announcement.id : null
+    announcementVersion() {
+      // Older configured announcements may lack a publication ID. Store only a digest.
+      return this.announcement.id || CryptoJS.SHA256(JSON.stringify(this.announcement)).toString()
+    },
+    activeAnnouncementKey() {
+      return this.enabled ? `${this.currentUser.id}:${this.announcementVersion}` : null
     },
     showAlert() {
       return this.modalConfirmed && !this.alertViewed
     }
   },
   watch: {
-    activeAnnouncementId: {
+    activeAnnouncementKey: {
       immediate: true,
-      handler(id) {
-        this.modalConfirmed = id !== null && this.isModalConfirmed()
-        this.alertViewed = id !== null && this.isAlertViewed()
-        this.dialogVisible = id !== null && !this.modalConfirmed
+      handler(key) {
+        this.modalConfirmed = key !== null && this.isModalConfirmed()
+        this.alertViewed = key !== null && this.isAlertViewed()
+        this.dialogVisible = key !== null && !this.modalConfirmed
       }
     }
   },
@@ -121,7 +132,7 @@ export default {
     onModalConfirm() {
       this.dialogVisible = false
       if (this.modalConfirmed) return
-      localStorage.setItem(this.modalConfirmedKey, this.announcement.id)
+      localStorage.setItem(this.modalConfirmedKey, this.announcementVersion)
       this.modalConfirmed = true
 
       this.$emit('announcement-modal-confirmed', {
@@ -131,7 +142,7 @@ export default {
       })
     },
     onAlertClose() {
-      localStorage.setItem(this.viewedKey, this.announcement.id)
+      localStorage.setItem(this.viewedKey, this.announcementVersion)
       this.alertViewed = true
 
       this.$emit('announcement-read', {
@@ -142,11 +153,11 @@ export default {
     },
     isModalConfirmed() {
       const confirmedId = localStorage.getItem(this.modalConfirmedKey)
-      return confirmedId === this.announcement.id
+      return confirmedId === this.announcementVersion
     },
     isAlertViewed() {
       const viewedId = localStorage.getItem(this.viewedKey)
-      return viewedId === this.announcement.id
+      return viewedId === this.announcementVersion
     },
     isViewed() {
       return this.isAlertViewed()

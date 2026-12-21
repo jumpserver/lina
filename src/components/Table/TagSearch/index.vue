@@ -1715,14 +1715,9 @@ $bgColor-muted: var(--el-fill-color-light);
     justify-content: flex-start;
     width: auto;
     min-width: 0;
-    max-width: none;
+    // Keep the operator and input usable even when a field name is very long.
+    max-width: max(24px, 100% - 150px);
     padding-left: 10px;
-    flex: 0 0 auto;
-
-    .filter-selector__label {
-      overflow: visible;
-      text-overflow: clip;
-    }
   }
 
   .operator-selector {
@@ -1853,6 +1848,27 @@ $bgColor-muted: var(--el-fill-color-light);
 
   &.has-selected-field .search-input {
     min-width: 48px;
+  }
+
+  @container list-search (width < 190px) {
+    &.has-selected-field > .filter-selector:not(.operator-selector) {
+      max-width: max(18px, 100% - 105px);
+      padding-left: 4px;
+    }
+
+    .operator-selector {
+      padding-left: 3px;
+
+      &__symbol {
+        min-width: 18px;
+        padding-inline: 2px;
+      }
+    }
+
+    .search-input {
+      --jms-input-padding-inline: 3px;
+      --jms-input-padding-inline-start: 4px;
+    }
   }
 
   &:has(.keydown-focus):not(.is-input-focus) .search-input {

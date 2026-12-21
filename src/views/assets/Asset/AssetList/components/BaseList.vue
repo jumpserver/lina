@@ -130,7 +130,7 @@ export default {
       name: 'create',
       title: this.$t('Create'),
       type: 'primary',
-      icon: '',
+      compactIcon: 'plus',
       split: true,
       has: this.headerActions.hasCreate,
       can: !this.$store.getters.currentOrgIsRoot,
@@ -225,7 +225,8 @@ export default {
       clearAssetPageContext(this)
       const tab = iNew.query.tab
       const oldTab = old.query.tab
-      if (tab !== oldTab && tab !== 'all') {
+      // Adding an empty node_id changes the page cache key and loses keyboard focus.
+      if (tab !== oldTab && tab !== 'all' && iNew.query.node_id) {
         iNew.query.node_id = ''
         this.$router.push(iNew)
       }

@@ -1,6 +1,6 @@
 <template>
   <el-select
-    :disabled="disabled"
+    :disabled="$route.meta?.disableOrgsChange === true"
     :model-value="currentOrgId"
     :placeholder="$tc('Select')"
     :suffix-icon="TreeChevron"
@@ -71,10 +71,6 @@ export default {
       default: () => {
         return true
       }
-    },
-    disabled: {
-      type: Boolean,
-      default: false
     }
   },
   setup() {

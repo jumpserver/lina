@@ -13,7 +13,7 @@
         </div>
       </li>
       <li v-if="orgsShow" class="left-item organization-item">
-        <Organization :disabled="orgsDisabled" class="organization" />
+        <Organization class="organization" />
       </li>
     </ul>
     <ul class="navbar-right" :class="{ 'is-pointer': pointerInteraction }">
@@ -116,9 +116,6 @@ export default {
     showLogo() {
       return this.$store.state.settings.sidebarLogo
     },
-    orgsDisabled() {
-      return this.$route.meta?.disableOrgsChange === true
-    },
     orgsShow() {
       return this.$route.meta?.showOrganization !== false && this.$hasLicense()
     }
@@ -185,12 +182,20 @@ export default {
   }
 
   .navbar-left {
+    $logo-width: 200px;
+    $org-min-width: 180px;
+    $gap: 16px;
+
     display: flex;
     align-items: stretch;
     flex: 1 1 auto;
-    gap: 16px;
-    min-width: 0;
+    gap: $gap;
+    margin-right: 8px;
     height: $headerHeight;
+
+    &:has(.organization-item) {
+      min-width: $logo-width + $gap + $org-min-width;
+    }
 
     .left-item {
       display: flex;
@@ -201,7 +206,7 @@ export default {
         display: flex;
         align-items: center;
         height: 100%;
-        width: 200px;
+        width: $logo-width;
 
         &:hover {
           background: var(--nav-hover-bg);
@@ -209,13 +214,14 @@ export default {
       }
 
       &.organization-item {
+        flex-shrink: 1;
         min-width: 0;
       }
 
       .organization {
         display: flex;
         align-items: center;
-        min-width: 180px;
+        min-width: $org-min-width;
         max-width: min(360px, 28vw);
         height: 100%;
       }
@@ -235,12 +241,20 @@ export default {
     }
   }
 
+  // A compact sidebar can hide the account name before the header switches to mobile.
+  @media screen and (min-width: 993px) {
+    .hamburger-container ~ .navbar-right {
+      flex-shrink: 0;
+    }
+  }
+
   .navbar-right {
     --nav-action-padding: 10px;
 
     display: flex;
     align-items: center;
-    flex: 0 0 auto;
+    flex: 0 1 auto;
+    min-width: 0;
     margin-left: auto;
     margin-right: 10px;
     height: $headerHeight;
@@ -252,6 +266,18 @@ export default {
       flex: 0 0 auto;
       height: 100%;
       line-height: 1;
+
+      // A long account name can yield space without covering the organization selector.
+      &.header-profile {
+        flex-shrink: 1;
+        min-width: 0;
+
+        > *,
+        :deep(.el-dropdown),
+        :deep(.header-menu-trigger) {
+          min-width: 0;
+        }
+      }
 
       > * {
         display: flex;
@@ -364,7 +390,8 @@ export default {
   }
 }
 
-@media screen and (max-width: 1006px) {
+// The sidebar takes over the organization selector at the same breakpoint.
+@media screen and (max-width: 992px) {
   .navbar {
     .navbar-left {
       display: none;
@@ -373,8 +400,6 @@ export default {
     .navbar-right {
       --nav-action-padding: clamp(4px, 10vw - 20px, 10px);
 
-      flex-shrink: 1;
-      min-width: 0;
       margin-right: 4px;
 
       // Let the text link yield space before shrinking the touch targets.
