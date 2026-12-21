@@ -254,7 +254,8 @@ $single-menu-height: 38px;
               &::before {
                 left: 25px;
                 z-index: 2;
-                width: 2px;
+                // Same width as the guide line, so the active item just recolours it.
+                width: 1px;
               }
             }
           }
