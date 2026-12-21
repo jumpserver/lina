@@ -472,7 +472,7 @@ defineExpose({ open })
   max-width: calc(100vw - 16px);
   padding: 0;
   border: 1px solid var(--el-border-color-lighter);
-  border-radius: 10px;
+  border-radius: var(--dialog-corner-radius, 4px);
   box-shadow: var(--el-box-shadow-light);
   overflow: hidden;
   text-align: start;

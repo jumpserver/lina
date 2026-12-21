@@ -1400,14 +1400,12 @@ export default {
 }
 
 .node-asset-tree__node-tools {
-  display: inline-flex;
+  display: none;
   flex: none;
   align-items: center;
+  margin-left: var(--tree-row-action-gap);
   width: 22px;
   height: 100%;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.12s ease;
 
   &.is-filtered .node-asset-tree__node-tools-trigger {
     color: var(--el-color-primary);
@@ -1419,14 +1417,12 @@ export default {
   :deep(.x-tree__viewport:not(.is-keyboard) .el-tree-node__content:hover)
   .node-asset-tree__node-tools,
 .node-asset-tree__node-tools:is(.is-filtered, :focus-within, :has([aria-expanded='true'])) {
-  opacity: 1;
-  pointer-events: auto;
+  display: inline-flex;
 }
 
 @media (hover: none) {
   .node-asset-tree__node-tools {
-    opacity: 1;
-    pointer-events: auto;
+    display: inline-flex;
   }
 }
 

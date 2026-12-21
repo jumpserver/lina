@@ -58,13 +58,16 @@ export default {
         url: '/api/v1/assets/assets/',
         readOnly: this.$store.getters.currentOrgIsRoot,
         showMenu: true,
-        showTouchMenu: true,
+        showMenuButton: true,
+        showDragHandle: true,
+        disableMove: isOrgRootNode,
         contextMenuArrow: true,
         showAssetScope: true,
         showCountToggle: false,
         showDefaultMenu: true,
         disableUpdate: isOrgRootNode,
         disableDelete: (node) => isOrgRootNode(node) || this.menuAssets.hasAny !== false,
+        checkingDelete: (node) => !isOrgRootNode(node) && this.menuAssets.checkingTotal,
         prepareMenu: this.prepareNodeMenu,
         selectSyncToRoute: false,
         menu: []
@@ -96,6 +99,7 @@ export default {
         hasDirect: known && (direct || leaf || amount === 0) ? amount > 0 : undefined,
         hasAny: known && (!direct || leaf || amount > 0) ? amount > 0 : undefined
       }
+      const assets = this.menuAssets
       // Counts may still be loading or cover a different scope.
       const hasAssets = async (includeDescendants) => {
         const payload = nodeAssetMetricsPayload([node.meta.data.id], { includeDescendants })
@@ -104,18 +108,22 @@ export default {
         if (!signal.aborted && Number.isFinite(count)) return count > 0
       }
       try {
-        if (this.menuAssets.hasAny === undefined) {
+        if (assets.hasAny === undefined) {
+          assets.checkingTotal = true
           const any = await hasAssets(true)
           if (any === undefined) return
-          this.menuAssets.hasAny = any
-          if (leaf || !any) this.menuAssets.hasDirect = any
+          assets.hasAny = any
+          assets.checkingTotal = false
+          if (leaf || !any) assets.hasDirect = any
         }
-        if (this.menuAssets.hasDirect === undefined && this.$hasPerm('assets.change_assetnodes')) {
+        if (assets.hasDirect === undefined && this.$hasPerm('assets.change_assetnodes')) {
           const directAssets = await hasAssets(false)
-          if (directAssets !== undefined) this.menuAssets.hasDirect = directAssets
+          if (directAssets !== undefined) assets.hasDirect = directAssets
         }
       } catch {
         // An interrupted or failed lookup must never enable deletion.
+      } finally {
+        assets.checkingTotal = false
       }
     },
     handleTreeUrlChange(url) {

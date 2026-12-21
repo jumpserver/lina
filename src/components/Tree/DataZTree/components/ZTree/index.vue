@@ -53,6 +53,7 @@
       class="z-tree__body compact-loading"
     >
       <ul
+        v-bind="labelScroll"
         :id="iZTreeID"
         ref="tree"
         class="ztree"
@@ -78,6 +79,7 @@ import '@/styles/ztree_icon.scss'
 import TreePanel from '@/components/Tree/TreePanel/index.vue'
 import TreeRootActions from '@/components/Tree/TreeRootActions.vue'
 import TreeToolbar from '@/components/Tree/TreeToolbar.vue'
+import { useTreeLabelScroll } from '@/components/Tree/labelScroll'
 import { useTreeSearchVisibility } from '@/components/Tree/searchPreference'
 import axiosRetry from 'axios-retry'
 import { debounce } from 'lodash-es'
@@ -94,7 +96,10 @@ export default {
   },
   emits: ['tree-init-finish'],
   setup({ setting }) {
-    return useTreeSearchVisibility(setting)
+    return {
+      labelScroll: useTreeLabelScroll('.ztree li', ':scope > a .node_name'),
+      ...useTreeSearchVisibility(setting)
+    }
   },
   data() {
     return {
@@ -413,10 +418,10 @@ export default {
   scrollbar-width: thin;
   scrollbar-color: var(--el-border-color) transparent;
 
-  // The plugin renders the toggle, optional checkbox, label and child list as siblings.
+  // Keep the optional checkbox before the toggle so the chevron and folder stay together.
   :deep(li) {
     display: grid;
-    grid-template-columns: 24px auto minmax(0, 1fr) auto;
+    grid-template-columns: auto 24px minmax(0, 1fr) auto;
     align-items: center;
     font: inherit;
     line-height: var(--tree-row-height, 28px);
@@ -424,16 +429,14 @@ export default {
     > .x-tree__root-actions {
       grid-column: 4;
       grid-row: 1;
+      // Keep the row hovered in the space above and below the buttons.
+      align-self: stretch;
     }
 
     > ul {
       grid-column: 1 / -1;
-      padding-left: var(--tree-indent, 10px);
+      padding-left: var(--tree-indent, 16px);
       font: inherit;
-    }
-
-    > span.switch + a {
-      padding-left: 4.5px;
     }
 
     > a {
@@ -442,7 +445,7 @@ export default {
       grid-column: 3;
       gap: 7px;
       height: var(--tree-row-height, 28px);
-      padding: 0 8px 0 5px;
+      padding: 0 8px 0 calc(var(--x-tree-icon-gap) - var(--x-tree-toggle-padding));
       border: 0;
       box-shadow: none;
       background: transparent;
@@ -463,7 +466,7 @@ export default {
         height: 24px;
         padding: 0 5px;
         border: 1px solid var(--el-color-primary);
-        border-radius: 4px;
+        border-radius: var(--list-corner-radius, 4px);
         outline: none;
         background: var(--el-bg-color);
         color: var(--el-text-color-primary);
@@ -524,12 +527,14 @@ export default {
 
       &.ico_open::before,
       &.ico_close::before {
+        -webkit-font-smoothing: antialiased;
         transform: translateY(1px);
       }
 
       &.switch {
+        grid-area: 1 / 2;
         justify-self: end;
-        width: 19px;
+        width: calc(var(--x-tree-toggle-icon-size) + 2 * var(--x-tree-toggle-padding));
         color: var(--tree-chevron-color);
 
         &[class*='_docu'] {
@@ -539,24 +544,23 @@ export default {
         &[class*='_close']::before,
         &[class*='_open']::before {
           content: '';
-          width: 6px;
-          height: 6px;
-          box-sizing: border-box;
-          border: solid currentColor;
-          border-width: 0 1.5px 1.5px 0;
-          border-radius: 1px;
-          transform: rotate(-45deg);
+          width: var(--x-tree-toggle-icon-size);
+          height: var(--x-tree-toggle-icon-size);
+          background: currentColor;
+          mask: url('@/icons/svg/tree-chevron.svg') center / contain no-repeat;
+          transform: translateX(var(--tree-chevron-offset));
           transition: transform 0.15s ease-out;
         }
 
         &[class*='_open']::before {
-          transform: translateY(-1.75px) rotate(45deg);
+          transform: rotate(90deg);
         }
       }
 
       &.chk[class*='checkbox_'] {
         position: relative;
-        margin-right: 5px;
+        grid-area: 1 / 1;
+        margin-left: 4px;
         cursor: pointer;
 
         &::before {

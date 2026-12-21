@@ -174,7 +174,7 @@ export default {
 <style lang="scss" scoped>
 .tree-panel {
   --tree-row-height: 28px;
-  --tree-indent: 10px;
+  --tree-indent: 16px;
   width: 100%;
   position: relative;
   display: flex;

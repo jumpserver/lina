@@ -242,10 +242,14 @@ export default {
           `${setting.settingsCacheKey || scope}.${this.activeTreeName}`
         )
       }
+      const user = this.$store.getters.currentUser?.id || 'anonymous'
+      const page = this.$route.name || this.$route.path
+      const key = `${user}.${page}.${scope}.${this.activeTreeName}`
       if (setting.showSearch !== false && !setting.searchPreferenceKey) {
-        const user = this.$store.getters.currentUser?.id || 'anonymous'
-        const page = this.$route.name || this.$route.path
-        panel.searchPreferenceKey = `jms.tree.search.${user}.${page}.${scope}.${this.activeTreeName}`
+        panel.searchPreferenceKey = `jms.tree.search.${key}`
+      }
+      if (setting.showMenuButton || setting.showDragHandle) {
+        panel.nodeActionsPreferenceKey = `jms.tree.node-actions.${key}`
       }
       return panel
     },

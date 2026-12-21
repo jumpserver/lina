@@ -71,7 +71,6 @@ export default {
 <style lang="scss">
 .el-dialog.dialog.subscription-recipient-dialog {
   overflow: hidden;
-  border-radius: 8px;
   box-shadow: var(--el-box-shadow-light);
 
   .header-action,

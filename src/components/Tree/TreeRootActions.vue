@@ -2,7 +2,6 @@
   <span
     v-if="showToggle || showRefresh || showMenu"
     class="x-tree__root-actions"
-    :class="{ 'is-menu-only': !showToggle && !showRefresh }"
     title=""
     @click.stop
     @pointerdown.stop
@@ -13,13 +12,28 @@
     @dragstart.stop.prevent
   >
     <el-tooltip
+      v-if="showMenu"
+      v-bind="tooltipProps"
+      :disabled="$hideButtonTooltips || menuVisible"
+      :content="$t('MoreActions')"
+    >
+      <button
+        class="x-tree__node-menu-trigger"
+        type="button"
+        :aria-label="$t('MoreActions')"
+        aria-haspopup="menu"
+        :aria-expanded="menuVisible"
+        @mousedown.left.prevent
+        @click="$emit('menu-click', $event)"
+      >
+        <svg-icon icon-class="action-more" />
+      </button>
+    </el-tooltip>
+    <el-tooltip
       v-if="showToggle"
       :disabled="$hideButtonTooltips"
       :content="toggleLabel"
-      :show-after="350"
-      :trigger-keys="[]"
-      :enterable="false"
-      placement="top"
+      v-bind="tooltipProps"
     >
       <button
         class="x-tree__root-toggle"
@@ -35,12 +49,10 @@
       v-if="showRefresh"
       :disabled="$hideButtonTooltips"
       :content="$t('TreeActionRefreshNode')"
-      :show-after="350"
-      :trigger-keys="[]"
-      :enterable="false"
-      placement="top"
+      v-bind="tooltipProps"
     >
       <button
+        class="x-tree__root-refresh"
         :aria-label="$t('TreeActionRefreshNode')"
         :disabled="loading"
         type="button"
@@ -49,22 +61,19 @@
         <svg-icon icon-class="list-refresh" />
       </button>
     </el-tooltip>
-    <button
-      v-if="showMenu"
-      class="x-tree__node-menu-trigger"
-      type="button"
-      :aria-label="$t('MoreActions')"
-      aria-haspopup="menu"
-      :aria-expanded="menuVisible"
-      @click="$emit('menu-click', $event)"
-      @contextmenu.stop.prevent
-    >
-      <svg-icon icon-class="action-more" />
-    </button>
   </span>
 </template>
 
 <script>
+const tooltipProps = {
+  showAfter: 350,
+  hideAfter: 0,
+  triggerKeys: [],
+  enterable: false,
+  persistent: false,
+  placement: 'top'
+}
+
 export default {
   props: {
     hasBranches: Boolean,
@@ -75,6 +84,9 @@ export default {
     loading: Boolean
   },
   emits: ['command', 'menu-click'],
+  setup() {
+    return { tooltipProps }
+  },
   computed: {
     showToggle() {
       return this.hasBranches && (this.expanded || !this.$store.getters.currentOrgIsRoot)
@@ -88,7 +100,7 @@ export default {
 
 <style lang="scss" scoped>
 .x-tree__root-actions {
-  // Center the compact refresh button under the last toolbar button.
+  // Align the last row action with the last toolbar button.
   --action-size: 22px;
   --action-inset: calc(
     var(--x-tree-toolbar-padding-inline, 8px) - var(--x-tree-body-inline-padding, 6px) +
@@ -96,41 +108,50 @@ export default {
   );
   position: sticky;
   right: var(--action-inset);
-  display: flex;
+  display: var(--row-action-display, none);
   flex: none;
   align-items: center;
-  margin-left: 4px;
+  padding-left: var(--tree-row-action-gap);
   margin-right: calc(var(--action-inset) - var(--x-tree-row-padding-right, 0px));
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.12s ease;
+
+  // When the tree has to scroll horizontally, keep the actions clear of the count.
+  .x-tree__node & {
+    position: static;
+  }
 
   :is(.x-tree__body, .z-tree__body) & {
     --refresh-stroke-width: 2.2;
   }
 
-  // Limit mouse activation to the scrolling node area, excluding the header and search.
-  :is(.x-tree__body, .z-tree__body):hover &,
-  .is-keyboard-hover &,
-  &:has(:focus-visible),
-  .x-tree__header-actions & {
-    opacity: 1;
-    pointer-events: auto;
+  // Only Refresh belongs to the whole node area. Other actions need their own row.
+  :is(.x-tree__body, .z-tree__body):hover &:has(.x-tree__root-refresh) {
+    display: inline-flex;
   }
 
-  @media (hover: none) {
-    opacity: 1;
-    pointer-events: auto;
+  .x-tree__root-toggle,
+  .x-tree__node-menu-trigger {
+    display: var(--row-action-display, none);
+  }
+
+  .is-keyboard-hover &,
+  .z-tree__body:focus-within:not(:has(:focus:not(:focus-visible))) &,
+  &:has(:focus-visible, [aria-expanded='true']),
+  .x-tree__header-actions & {
+    --row-action-display: inline-flex;
   }
 
   @media (hover: hover) {
     // A zTree li also contains its descendants. Match only the row's own controls.
-    .el-tree-node__content:not(:hover, .is-keyboard-hover) &,
-    .ztree li:not(:has(> :is(a, span):hover)) > & {
-      .x-tree__root-toggle:not(:focus-visible) {
-        opacity: 0;
-        pointer-events: none;
-      }
+    .x-tree__viewport:not(.is-keyboard) .el-tree-node__content:hover &,
+    .ztree li:has(> :is(a, span):hover) > & {
+      --row-action-display: inline-flex;
+    }
+  }
+
+  @media (hover: none) {
+    &:has(.x-tree__root-refresh, .x-tree__root-toggle),
+    .x-tree__root-toggle {
+      display: inline-flex;
     }
   }
 
@@ -148,7 +169,6 @@ export default {
     color: var(--tree-muted-color);
     background: transparent;
     cursor: pointer;
-    transition: opacity 0.12s ease;
 
     &:hover:not(:disabled) {
       background: var(--tree-hover-bg) padding-box;
@@ -172,40 +192,35 @@ export default {
     margin: 0;
   }
 
-  &.is-menu-only,
-  .x-tree__node-menu-trigger {
-    display: none;
+  .x-tree__node-menu-trigger .svg-icon {
+    width: 12px;
+    height: 12px;
+    transform: rotate(90deg);
   }
 
   @media (any-pointer: coarse), (hover: none), (max-width: 767px) {
-    &:has(.x-tree__node-menu-trigger) {
-      display: flex;
-      opacity: 1;
-      pointer-events: auto;
+    .el-tree-node.is-current > .el-tree-node__content &:has(.x-tree__node-menu-trigger) {
+      --row-action-display: inline-flex;
       background: var(--tree-active-bg);
-    }
 
-    .x-tree__node-menu-trigger {
-      position: relative;
-      display: inline-flex;
-      color: var(--tree-active-color);
+      .x-tree__node-menu-trigger {
+        position: relative;
+        color: var(--tree-active-color);
 
-      // Match the refresh icon visually while accepting taps across the row height.
-      &::after {
-        content: '';
-        position: absolute;
-        width: var(--action-size);
-        height: var(--x-tree-row-height);
-      }
-
-      .svg-icon {
-        transform: rotate(90deg);
+        // Match the refresh icon visually while accepting taps across the row height.
+        &::after {
+          content: '';
+          position: absolute;
+          width: var(--action-size);
+          height: var(--x-tree-row-height);
+        }
       }
     }
   }
 
   .x-tree__header-actions & {
     position: static;
+    padding-left: 0;
     gap: 2px;
     margin: 0 4px 0 0;
 

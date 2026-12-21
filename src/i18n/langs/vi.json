@@ -1722,7 +1722,7 @@
   "RemoveSuccessMsg": "Xóa thành công",
   "RemoveWarningMsg": "Bạn có chắc chắn muốn xóa",
   "Rename": "Đổi tên",
-  "RenameNode": "Đổi tên nút",
+  "EditNode": "Chỉnh sửa nút",
   "Reopen": "Mở lại",
   "RepeatedPassword": "Mật khẩu trùng lặp",
   "ReplaceNodeAssetsAdminUserWithThis": "Thay thế quản trị viên của tài sản",
@@ -5510,5 +5510,8 @@
   "TreeAccountScope": "Số lượng tài khoản",
   "TreeScopeCountListHelp": "Phạm vi này áp dụng cho số lượng ở mỗi nút và danh sách bên phải.",
   "TreePermissionListHelp": "Số trong ngoặc là số lượng quy tắc cấp quyền tài sản. Chọn một mục để xem các quy tắc tương ứng trong danh sách bên phải.",
-  "TreeActionExpandRoot": "Mở rộng nút gốc"
+  "TreeActionExpandRoot": "Mở rộng nút gốc",
+  "TreeNodeActionButtons": "Nút thao tác trên nút cây",
+  "TreeNodeActionButtonsHelp": "Hiện tay nắm kéo và nút thao tác khác. Khi ẩn, bạn vẫn có thể kéo tên nút cây để di chuyển hoặc nhấp chuột phải vào nút cây để mở menu.",
+  "NodeMoveConfirmHint": "Di chuyển nút {path}?"
 }

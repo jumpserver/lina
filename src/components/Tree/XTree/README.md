@@ -47,8 +47,18 @@ delegate loading and row rendering to `XTree`.
 
 Use `TreeContextMenuItem` in the `rMenu` slot for additional node actions.
 Set `contextMenuArrow` to point the menu at the row that opened it.
-Set `showTouchMenu` to show a menu button on the selected row on touch
-devices and phones. It uses the same actions and permissions as right-click.
+Set `showMenuButton` to reveal the row's menu button on hover or keyboard
+focus. Touch devices and phones keep it visible on the selected row.
+It uses the same actions and permissions as right-click. Hovering alone
+does not select a row or load menu data.
+Enable `showDragHandle` to reveal a grip for movable nodes. When either button
+is configured, the settings menu lets users hide both. They start visible.
+`TabTree` remembers the choice per user, page and tree view. Right-click and
+dragging anywhere on a movable row still work with the buttons hidden.
+Dragging an expanded node folds it in place and shows its visible
+branch in the preview. A node cannot move into itself, a descendant or its
+current parent. Use `disableMove(node)` for protected sources such as organization
+roots. They can still receive nodes.
 `disableUpdate` and `disableDelete` take a node predicate. When availability
 depends on counts, `prepareMenu({ node, amount, scope, leaf }, signal)` runs
 on opening and when the displayed count changes. The signal aborts pending
@@ -60,7 +70,7 @@ pointer is over the option or its tooltip. Use `listHint` when the choice
 also affects the adjacent list. Selecting a new value emits `change` and
 keeps the menu open for further adjustments. If collapsing the sidebar is
 the only action, `TreeToolbar` shows it directly in the header. Otherwise
-it appears in the settings menu. Press C to collapse the sidebar. The
+it appears in the settings menu. Press C to toggle the sidebar. The
 expand button appears before the first table action.
 
 Use Up and Down to preview a menu item or tree row with its hover style.
@@ -90,12 +100,15 @@ default slot of `TreePanel` for the zTree adapter and share `TreeToolbar`.
 
 A virtual node can be expanded while its first child request is pending.
 Use the `expanded` slot prop for the folder icon. It becomes true when the
-node has visible children. Counts follow the name, with room for node actions.
+node has visible children. Counts follow the name. Hidden actions take no
+space. Visible actions leave at least 25px after the count or name.
+On hover, long names scroll to the end and slow to a stop. Clicking the row
+preserves progress. Leaving it or starting a drag restores the beginning.
 
 For search below the title, set `showSearch: true`. The search button toggles
 the input and Escape closes it. Press T outside an editable field to open
-or focus the active tree's search. Hovering the search button shows the
-T shortcut in its tooltip. `TabTree` remembers search visibility in browser
+or focus the active tree's search. The empty node search field shows a
+T keycap on desktop. `TabTree` remembers search visibility in browser
 storage per user, page, `searchPreferenceScope` and tree view. Standalone
 trees can supply a `searchPreferenceKey`. Only visibility is persisted.
 Restoring an open field leaves focus in place. Scrolling down adds a subtle
@@ -103,15 +116,16 @@ shadow beneath the header or search field. The divider beneath an open
 search field appears only while the tree is scrolled down.
 
 Hovering the node area reveals Refresh on the first root row, aligned with
-Settings. Hovering that row also reveals the collapse or expand button.
+Settings. On that row, More appears to the left of Collapse or Expand and
+Refresh. On other rows, More sits at the right edge.
 The header and search field are outside this area. Keyboard navigation
 reveals the actions on the focused row.
 Collapse all closes every branch. In a single organization the same button
 then opens only the root, leaving deeper branches closed. The global
 organization has no shortcut to reopen roots. Touch devices show available
 actions without hover. Press C to hide the left sidebar, including while its
-settings menu is open. Both C and T leave text input and shortcuts with
-modifier keys alone.
+settings menu is open. Press C again to restore it. Both C and T leave
+text input and shortcuts with modifier keys alone.
 XTree handles expansion and collapse. Domain wrappers with
 `:show-toolbar="false"` handle its `refresh` event to reset their own state.
 The role permission editor sets `actionsInHeader: true` on the zTree

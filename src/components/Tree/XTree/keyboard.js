@@ -20,7 +20,11 @@ export const treeRowProps = {
     const row = target.closest('.el-tree-node').firstElementChild
     if (target.matches(':focus-visible') || !row.matches(':hover')) showHover(viewport, row)
   },
-  onFocusout: clearHover,
+  onFocusout(event) {
+    // Keep row actions visible while Tab moves focus from the label to an action.
+    if (event.relatedTarget?.closest?.('.is-keyboard-hover')) return
+    clearHover(event)
+  },
   onPointerdown: clearHover,
   onPointermove: clearHover
 }

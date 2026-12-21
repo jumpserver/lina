@@ -58,13 +58,13 @@ export default {
         {
           id: 'm_create',
           name: this.$t('CreateNode'),
-          icon: 'fa-square-plus',
+          icon: 'tree-folder-add',
           callback: this.createTreeNode,
           has: () => this.setting.showCreate
         },
         {
           id: 'm_edit',
-          name: this.$t('RenameNode'),
+          name: this.$t('EditNode'),
           icon: 'fa-pen-to-square',
           callback: this.editTreeNode,
           has: () => this.setting.showUpdate
@@ -420,6 +420,7 @@ export default {
       try {
         try {
           await this.$confirm(msg, this.$t('NodeMoveConfirmTitle'), {
+            customClass: 'tree-move-confirm',
             type: 'info',
             confirmButtonText: this.$t('Confirm'),
             cancelButtonText: this.$t('Cancel')

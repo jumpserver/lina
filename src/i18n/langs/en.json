@@ -1801,7 +1801,7 @@
   "RemoveRotatingCredentialWarning": "Removing rotating credentials ({names}) immediately revokes access and excludes their instances from the current rotation. Enter a reason to continue.",
   "RemoveWarningMsg": "Are you sure you want to remove",
   "Rename": "Rename",
-  "RenameNode": "Rename node",
+  "EditNode": "Edit node",
   "Reopen": "Reopen",
   "RepeatedPassword": "Repeated password",
   "ReplaceNodeAssetsAdminUserWithThis": "Replace asset admin",
@@ -5533,5 +5533,8 @@
   "TreeAccountScope": "Account count",
   "TreeScopeCountListHelp": "This scope applies to node counts and the list on the right.",
   "TreePermissionListHelp": "The number in parentheses counts asset permission rules. Select an item to see those rules in the list on the right.",
-  "TreeActionExpandRoot": "Expand root"
+  "TreeActionExpandRoot": "Expand root",
+  "TreeNodeActionButtons": "Node action buttons",
+  "TreeNodeActionButtonsHelp": "Shows the drag handle and More actions button. When hidden, you can still drag a node by its name or right-click it to open the menu.",
+  "NodeMoveConfirmHint": "Move node {path}?"
 }

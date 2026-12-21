@@ -2,7 +2,14 @@
   <div class="table-action" :class="{ 'table-action--pointer': pointerInteraction }">
     <div
       ref="toolbar"
-      :class="[device, { 'has-left-actions': iHasLeftActions, 'has-search-row': hasSearchRow }]"
+      :class="[
+        device,
+        {
+          'has-left-actions': iHasLeftActions,
+          'compact-tools': compactTools,
+          'has-search-row': compactTools && hasSearch
+        }
+      ]"
       :style="{ '--table-search-input-width': `${searchInputWidth}px` }"
       class="table-header table-action__toolbar"
     >
@@ -45,7 +52,7 @@
             v-bind="labelSearchConfig"
             v-if="hasLabelSearch"
             ref="labelSearch"
-            :menu-anchor="hasSearchRow ? $refs.toolbar : null"
+            :menu-anchor="compactTools ? $refs.toolbar : null"
             class="search-filter"
             @label-search="handleLabelSearch"
             @show-label-search="handleLabelSearchShowChange"
@@ -55,7 +62,7 @@
             v-if="hasSearch"
             ref="autoDataSearch"
             :fold="foldSearch"
-            :show-shortcut="!hasSearchRow"
+            :show-shortcut="!compactTools"
             :get-table-metadata="getTableMetadata"
             class="right-side-item action-search search-primary"
             @conditions-change="handleTagConditionsChange"
@@ -65,19 +72,19 @@
           <slot name="search-after" />
           <el-popover
             v-if="savedSearchPresets.length"
-            :key="hasSearchRow"
+            :key="compactTools"
             v-model:visible="searchHistoryVisible"
-            :fallback-placements="hasSearchRow ? ['top-end'] : ['bottom-end']"
+            :fallback-placements="compactTools ? ['top-end'] : ['bottom-end']"
             :popper-options="searchHistoryPopperOptions"
             :show-arrow="false"
             placement="bottom-end"
             popper-class="search-history-popper"
-            :trigger="hasSearchRow ? [] : 'click'"
-            :trigger-keys="hasSearchRow ? [] : undefined"
-            :virtual-triggering="hasSearchRow"
-            :virtual-ref="hasSearchRow ? $refs.toolbar : null"
+            :trigger="compactTools ? [] : 'click'"
+            :trigger-keys="compactTools ? [] : undefined"
+            :virtual-triggering="compactTools"
+            :virtual-ref="compactTools ? $refs.toolbar : null"
           >
-            <template v-if="!hasSearchRow" #reference>
+            <template v-if="!compactTools" #reference>
               <el-button
                 :aria-label="$t('SavedSearchConditions')"
                 :class="{ 'is-active': searchHistoryVisible }"
@@ -139,7 +146,7 @@
             @date-change="handleDateChange"
           />
           <el-tooltip
-            v-if="hasQuickFilter && !hasSearchRow"
+            v-if="hasQuickFilter && !compactTools"
             :disabled="$hideButtonTooltips"
             :content="$t('Filter')"
             :show-after="300"
@@ -386,7 +393,7 @@ export default {
     return {
       keyword: '',
       foldSearch: false,
-      hasSearchRow: false,
+      compactTools: false,
       searchInputWidth: SEARCH_INPUT_WIDTH,
       toolbarResizeObserver: null,
       toolbarResizeFrame: null,
@@ -473,7 +480,7 @@ export default {
       ]
     },
     compactActions() {
-      if (!this.hasSearchRow) return null
+      if (!this.compactTools) return null
       const actions = []
       if (this.hasQuickFilter) {
         actions.push({
@@ -505,7 +512,7 @@ export default {
       return actions
     },
     searchHistoryPopperOptions() {
-      if (this.hasSearchRow) {
+      if (this.compactTools) {
         return {
           modifiers: [
             { name: 'preventOverflow', options: { padding: 8, altAxis: true, tether: false } }
@@ -546,6 +553,8 @@ export default {
   },
   mounted() {
     this.unregisterTreeToolbar = this.registerTreeToolbar?.(this.$refs.toolbar)
+    this.toolbarMedia = window.matchMedia('(max-width: 767px)')
+    this.toolbarMedia.addEventListener('change', this.scheduleSearchLayout)
     this.updateSearchLayout()
     if (typeof ResizeObserver !== 'undefined') {
       this.toolbarResizeObserver = new ResizeObserver(this.scheduleSearchLayout)
@@ -557,6 +566,7 @@ export default {
   },
   beforeUnmount() {
     this.unregisterTreeToolbar?.()
+    this.toolbarMedia.removeEventListener('change', this.scheduleSearchLayout)
     this.toolbarResizeObserver?.disconnect()
     cancelAnimationFrame(this.toolbarResizeFrame)
   },
@@ -595,6 +605,8 @@ export default {
       })
     },
     updateSearchLayout() {
+      // Tool grouping also applies to lists without a search field.
+      this.compactTools = this.hasRightActions && this.toolbarMedia.matches
       const toolbar = this.$refs.toolbar
       const search = this.$refs.search
       const input = this.$refs.autoDataSearch?.$el
@@ -616,15 +628,7 @@ export default {
       this.iHasLeftActions = toolbarChildren.some(
         (child) => child.classList.contains('left-side') && child.offsetWidth > 0
       )
-      // On phone-sized asset and tree pages only Refresh and More share the
-      // search row. Let the field fill that row even when creation tools wrap.
-      this.hasSearchRow =
-        this.hasRightActions &&
-        !this.hasDatePicker &&
-        !this.hasNodeSearch &&
-        window.matchMedia('(max-width: 767px)').matches &&
-        !!toolbar.closest(':is(.tree-table-content, .base-list)[data-list-layout="container"]')
-      if (this.hasSearchRow) {
+      if (this.compactTools) {
         this.foldSearch = false
         return
       }
@@ -1231,18 +1235,30 @@ export default {
   order: 3;
 }
 
-.table-action__toolbar.has-search-row {
+.table-action__toolbar.compact-tools {
   --table-tool-size: 32px;
 
+  :deep(.el-button) {
+    transition-property: background-color, border-color, color;
+  }
+
+  .label-search {
+    display: none;
+  }
+}
+
+.table-action__toolbar.has-search-row {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-areas:
     'tree actions actions'
     'search search tools';
-  gap: 8px 0;
+  gap: 0;
 
-  :deep(.el-button) {
-    transition-property: background-color, border-color, color;
+  // Only visible actions and tree controls need space above the search row.
+  &.has-left-actions .left-side,
+  :deep(.tree-toggle-host) {
+    margin-bottom: 8px;
   }
 
   :deep(.tree-toggle-host) {
@@ -1252,6 +1268,7 @@ export default {
 
   .left-side {
     grid-area: actions;
+    justify-self: start;
     min-width: 0;
     flex-wrap: wrap;
 
@@ -1273,10 +1290,16 @@ export default {
 
   .search {
     grid-area: search;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    row-gap: 8px;
     margin: 0 var(--data-actions-gap) 0 0;
 
-    .label-search {
-      display: none;
+    :deep(.datepicker.el-date-editor) {
+      order: 0;
+      margin-left: 0;
+      min-width: 0 !important;
+      flex-shrink: 1 !important;
     }
 
     &::before {
@@ -1285,7 +1308,7 @@ export default {
 
     .right-side-item.action-search {
       order: -1;
-      flex: 1;
+      flex: 1 1 180px;
       min-width: 0;
       max-width: none;
       margin: 0;

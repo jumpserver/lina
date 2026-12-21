@@ -135,7 +135,9 @@
           :title="copied ? t('ChatAICopied') : t('Copy')"
           @click="copyMessage"
         >
-          <el-icon><Check v-if="copied" /><CopyDocument v-else /></el-icon>
+          <el-icon
+            ><svg-icon v-if="copied" icon-class="tree-check" /><CopyDocument v-else
+          /></el-icon>
         </button>
         <button
           v-if="
@@ -187,7 +189,6 @@ import { computed, onBeforeUnmount, ref } from 'vue'
 import {
   ArrowLeft,
   ArrowRight,
-  Check,
   CopyDocument,
   Document,
   EditPen,
@@ -198,7 +199,7 @@ import {
 import { useI18n } from 'vue-i18n'
 
 import { fetchChatAIArtifact } from '@/api/chatAi'
-import { copy } from '@/utils/common/index'
+import { copyText } from '@/utils/common/index'
 import { message as flashMessage } from '@/utils/vue/message'
 import ApprovalCard from './ApprovalCard.vue'
 import AuthenticatedImage from './AuthenticatedImage.vue'
@@ -294,11 +295,10 @@ function formatTime(value) {
   ).format(date)
 }
 
-function copyMessage() {
-  copy(props.message.content)
-  copied.value = true
+async function copyMessage() {
   if (copyTimer) window.clearTimeout(copyTimer)
-  copyTimer = window.setTimeout(() => (copied.value = false), 1200)
+  copied.value = await copyText(props.message.content)
+  if (copied.value) copyTimer = window.setTimeout(() => (copied.value = false), 2000)
 }
 
 onBeforeUnmount(() => {

@@ -1722,7 +1722,7 @@
   "RemoveSuccessMsg": "Remoção bem-sucedida",
   "RemoveWarningMsg": "Tem certeza de que quer remover?",
   "Rename": "Renomear",
-  "RenameNode": "Renomear nó",
+  "EditNode": "Editar nó",
   "Reopen": "Reabrir",
   "RepeatedPassword": "Senha duplicada",
   "ReplaceNodeAssetsAdminUserWithThis": "Substituir o administrador do ativo",
@@ -5508,5 +5508,8 @@
   "TreeAccountScope": "Número de contas",
   "TreeScopeCountListHelp": "Este escopo se aplica às contagens dos nós e à lista à direita.",
   "TreePermissionListHelp": "O número entre parênteses indica a quantidade de regras de permissão de ativos. Selecione um item para ver essas regras na lista à direita.",
-  "TreeActionExpandRoot": "Expandir nó raiz"
+  "TreeActionExpandRoot": "Expandir nó raiz",
+  "TreeNodeActionButtons": "Botões do nó",
+  "TreeNodeActionButtonsHelp": "Exibe a alça para arrastar e o botão de mais ações. Mesmo com os botões ocultos, você pode arrastar o nó pelo nome ou clicar nele com o botão direito para abrir o menu.",
+  "NodeMoveConfirmHint": "Mover o nó {path}?"
 }

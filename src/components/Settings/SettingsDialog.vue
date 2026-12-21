@@ -81,7 +81,6 @@ export default {
   max-height: min(var(--settings-dialog-max-height, 640px), calc(100vh - 32px));
   max-height: min(var(--settings-dialog-max-height, 640px), calc(100dvh - 32px));
   overflow: hidden;
-  border-radius: 8px;
   box-shadow: var(--el-box-shadow-light);
 
   > .el-dialog__header {
