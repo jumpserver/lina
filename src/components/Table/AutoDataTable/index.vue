@@ -241,6 +241,7 @@ export default {
     this.$nextTick(() => {
       this.setColumnDraggable()
       this.scheduleColumnFit()
+      this.scheduleCellOverflowMarks()
     })
   },
   methods: {
@@ -824,18 +825,20 @@ export default {
     white-space: nowrap;
   }
 
-  // All body cells remain on one line. Overflow belongs to the cell itself so
-  // mouse wheels with Shift, trackpads and touch gestures can reveal the full
-  // value without changing the row height.
-  :deep(.el-table__body td.el-table__cell .cell) {
+  // Keep fitting values out of the scroll chain. Only cells measured as
+  // clipped need their own horizontal scrollport inside the scrolling table.
+  :deep(.el-table__body td.el-table__cell > .cell) {
     max-width: 100%;
-    overflow-x: auto !important;
-    overflow-y: hidden !important;
+    overflow: clip !important;
     line-height: 1.5;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
     text-overflow: clip !important;
     white-space: nowrap !important;
+  }
+
+  :deep(.el-table__body td.el-table__cell > .cell.is-clipped) {
+    overflow: auto hidden !important;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
   }
 
   :deep(.el-table__body td.el-table__cell .cell::-webkit-scrollbar) {

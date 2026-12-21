@@ -4779,7 +4779,7 @@
     "Enable": "Bật thông báo",
     "Notice": "Khi thông báo được bật, trong thời gian hiển thị, người dùng sẽ thấy hộp thoại thông báo ở lần đầu mở trang chủ của một trong các mục Bảng điều khiển, Bàn làm việc, Kiểm toán hoặc Tài khoản đặc quyền.",
     "Title": "Cài đặt thông báo",
-    "NoticeDetails": "Sau khi người dùng xác nhận, thông báo vẫn hiển thị ở đầu trang chủ. Nếu người dùng đóng thông báo ở đầu trang, trình duyệt đó sẽ không hiển thị lại phiên bản này. Khi lưu thay đổi đối với tiêu đề, nội dung, URL “Xem thêm” hoặc thời gian hiển thị, hệ thống sẽ phát hành phiên bản mới. Trong thời gian hiển thị, cả những người đã xác nhận hoặc đóng phiên bản cũ cũng sẽ thấy hộp thoại mới khi tải lại một trong các trang chủ này hoặc khi quay lại JumpServer và mở trang.",
+    "NoticeDetails": "Nhấp vào dấu × ở góc trên bên phải chỉ đóng hộp thoại lần này. Hộp thoại sẽ mở lại vào lần truy cập trang chủ tiếp theo. Khi người dùng nhấp vào “Đã hiểu”, thông báo vẫn hiển thị dưới dạng biểu ngữ ở đầu trang chủ. Nếu người dùng đóng thông báo ở đầu trang, trình duyệt đó sẽ không hiển thị lại phiên bản này. Khi lưu thay đổi đối với tiêu đề, nội dung, URL “Xem thêm” hoặc thời gian hiển thị, hệ thống sẽ phát hành phiên bản mới. Trong thời gian hiển thị, cả những người đã xác nhận hoặc đóng phiên bản cũ cũng sẽ thấy hộp thoại mới khi tải lại một trong các trang chủ này hoặc khi quay lại JumpServer và mở trang.",
     "ViewFull": "Xem toàn bộ thông báo",
     "SubjectTitle": "{subject} ({type})",
     "Acknowledge": "Đã hiểu"
@@ -5540,5 +5540,7 @@
   "TreeActionExpandRoot": "Mở rộng nút gốc",
   "TreeNodeActionButtons": "Nút thao tác trên nút cây",
   "TreeNodeActionButtonsHelp": "Hiện tay nắm kéo và nút thao tác khác. Khi ẩn, bạn vẫn có thể kéo tên nút cây để di chuyển hoặc nhấp chuột phải vào nút cây để mở menu.",
-  "NodeMoveConfirmHint": "Di chuyển nút {path}?"
+  "NodeMoveConfirmHint": "Di chuyển nút {path}?",
+  "TreeNodeDragHint": "Kéo sang nút khác để thay đổi nút cha",
+  "TreeNodeMoveTarget": "Di chuyển vào nút “{name}”"
 }

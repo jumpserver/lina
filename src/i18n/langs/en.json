@@ -4836,7 +4836,7 @@
     "Enable": "Enable announcement",
     "Notice": "During the display period, an enabled announcement opens in a dialog the first time a user visits the Console, Workbench, Audits, or PAM dashboard.",
     "Title": "Announcement",
-    "NoticeDetails": "After users confirm the announcement, it stays at the top of the dashboard as a banner. Dismissing the banner hides that version in the current browser. Saving changes to the subject, body, View more URL, or display period publishes a new version. During the display period, users who confirmed or dismissed the previous version see the updated dialog when they refresh one of these dashboards or return to JumpServer and open it.",
+    "NoticeDetails": "Clicking × in the upper-right corner closes the dialog for now. It reopens the next time the user visits a dashboard. Clicking “Got it” keeps the announcement in a banner at the top of the dashboard. Dismissing the banner hides that version in the current browser. Saving changes to the subject, body, View more URL, or display period publishes a new version. During the display period, users who confirmed or dismissed the previous version see the updated dialog when they refresh one of these dashboards or return to JumpServer and open it.",
     "ViewFull": "View full announcement",
     "SubjectTitle": "{subject} ({type})",
     "Acknowledge": "Got it"
@@ -5563,5 +5563,7 @@
   "TreeActionExpandRoot": "Expand root",
   "TreeNodeActionButtons": "Node action buttons",
   "TreeNodeActionButtonsHelp": "Shows the drag handle and More actions button. When hidden, you can still drag a node by its name or right-click it to open the menu.",
-  "NodeMoveConfirmHint": "Move node {path}?"
+  "NodeMoveConfirmHint": "Move node {path}?",
+  "TreeNodeDragHint": "Drag onto another node to change the parent",
+  "TreeNodeMoveTarget": "Move under “{name}”"
 }

@@ -3,6 +3,7 @@
     :disabled="disabled"
     :model-value="currentOrgId"
     :placeholder="$tc('Select')"
+    :suffix-icon="TreeChevron"
     class="org-select"
     :style="{ '--org-select-width': selectWidth }"
     filterable
@@ -24,11 +25,21 @@
         :key="item.id"
         :disabled="item.disabled"
         :label="item.name"
-        :selected="item.id === currentOrg.id"
         :value="item.id"
       >
-        <svg-icon v-if="item.icon" class="org-action-icon" :icon-class="item.icon" />
-        <span>{{ item.name }}</span>
+        <svg-icon class="org-option-icon" :icon-class="item.icon || orgIcon(item)" />
+        <span class="text-overflow">{{ item.name }}</span>
+        <svg-icon
+          v-if="item.id === 'create' || (item.id === 'list' && !item.disabled)"
+          class="org-action-arrow"
+          icon-class="nav-arrow-up-right"
+          aria-hidden="true"
+        />
+        <svg-icon
+          v-else-if="item.id === currentOrgId"
+          class="org-option-check"
+          icon-class="tree-check"
+        />
       </el-option>
     </el-option-group>
   </el-select>
@@ -36,7 +47,22 @@
 
 <script>
 import { mapGetters } from 'vuex'
+import TreeChevron from '@/components/Tree/TreeChevron.vue'
 import orgUtil from '@/utils/jms/org'
+
+const orgIcons = {
+  global: 'language-globe',
+  default: 'tree-layers',
+  system: 'list-settings',
+  regular: 'nav-buildings'
+}
+
+function orgType(org) {
+  if (org.is_root || org.id === orgUtil.GLOBAL_ORG_ID) return 'global'
+  if (org.is_default || org.id === orgUtil.DEFAULT_ORG_ID) return 'default'
+  if (org.is_system || org.id === orgUtil.SYSTEM_ORG_ID) return 'system'
+  return 'regular'
+}
 
 export default {
   props: {
@@ -50,6 +76,9 @@ export default {
       type: Boolean,
       default: false
     }
+  },
+  setup() {
+    return { TreeChevron }
   },
   data() {
     return {
@@ -72,7 +101,7 @@ export default {
     },
     orgActionsGroup() {
       const orgActions = {
-        label: this.$t('OrganizationList'),
+        label: '',
         options: [
           {
             id: 'create',
@@ -93,9 +122,13 @@ export default {
       return hasPerms && isConsole ? orgActions : {}
     },
     orgChoicesGroup() {
+      const groups = { global: [], system: [], default: [], regular: [] }
+      for (const org of this.usingOrgs) {
+        groups[orgType(org)].push(org)
+      }
       return {
         label: this.$t('ChangeOrganization'),
-        options: this.usingOrgs
+        options: [...groups.global, ...groups.system, ...groups.default, ...groups.regular]
       }
     },
     orgGroups() {
@@ -120,6 +153,9 @@ export default {
     this.updateWidth()
   },
   methods: {
+    orgIcon(org) {
+      return orgIcons[orgType(org)]
+    },
     updateWidth() {
       this.$nextTick(() => {
         // 创建临时元素来测量文本宽度
@@ -182,13 +218,23 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-@use '@/styles/variables' as *;
+@use '@/styles/mixin';
 
 $height: 28px;
 
-.org-action-icon {
+.org-option-check,
+.org-action-arrow {
+  flex: none;
   font-size: 16px;
-  margin-inline-end: 8px;
+}
+
+.org-action-arrow {
+  visibility: hidden;
+  opacity: 0.65;
+
+  .el-select-dropdown__item:hover & {
+    visibility: visible;
+  }
 }
 
 .org-select {
@@ -254,6 +300,12 @@ $height: 28px;
   :deep(.svg-icon) {
     color: #fff !important;
   }
+
+  :deep(.el-select__caret > svg) {
+    width: 8px;
+    height: 8px;
+    transform: rotate(90deg);
+  }
 }
 
 .el-select-dropdown.switch-org {
@@ -262,23 +314,47 @@ $height: 28px;
   max-width: 400px;
 
   .option-group {
-    padding-right: 8px;
-    padding-left: 8px;
-    margin-top: 8px;
     max-width: 400px;
 
+    // Element Plus uses v-show to hide groups with no matching options.
+    &:not([style*='display: none']) + .option-group::before {
+      content: '';
+      display: block;
+      height: 1px;
+      margin: 6px 12px 0;
+      background: var(--panel-border-color);
+    }
+
     :deep(.el-select-group__title) {
-      color: var(--color-icon-primary);
-      padding-left: 10px;
-      font-size: 13px;
-      line-height: 30px;
+      padding: 8px 18px 4px;
+      color: var(--el-text-color-primary) !important;
+      opacity: 0.73;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 18px;
+      letter-spacing: 0.03em;
+
+      &:empty {
+        display: none;
+      }
     }
 
     :deep(.el-select-dropdown__item) {
-      padding: 0 15px;
-      line-height: 30px;
-      height: 30px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 18px;
+      height: 36px;
       font-size: 12px;
+
+      &.is-hovering:not(.is-disabled, .is-selected) {
+        @include mixin.sidebar-row-background;
+      }
+
+      &.is-selected {
+        @include mixin.sidebar-row-active;
+        font-weight: 400;
+      }
     }
   }
 }

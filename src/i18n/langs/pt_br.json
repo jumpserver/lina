@@ -4778,7 +4778,7 @@
     "Enable": "Ativar anúncio",
     "Notice": "Quando o anúncio está ativo, ele aparece em uma janela na primeira vez que o usuário acessa, durante o período de exibição, a página inicial do console, da estação de trabalho, de auditoria ou de contas privilegiadas.",
     "Title": "Configurações de anúncios",
-    "NoticeDetails": "Após a confirmação, o anúncio permanece em uma faixa no topo da página inicial. Ao fechar a faixa, o usuário oculta essa versão no navegador atual. Salvar alterações no assunto, no conteúdo, na URL de “Ver mais” ou no período de exibição publica uma nova versão. Durante esse período, o anúncio atualizado volta a aparecer ao recarregar uma dessas páginas ou ao acessá-la novamente depois de retornar ao JumpServer.",
+    "NoticeDetails": "Clicar no × no canto superior direito fecha a janela apenas desta vez. Ela volta a aparecer no próximo acesso à página inicial. Ao clicar em “Entendi”, o usuário mantém o anúncio em uma faixa no topo da página inicial. Ao fechar a faixa, o usuário oculta essa versão no navegador atual. Salvar alterações no assunto, no conteúdo, na URL de “Ver mais” ou no período de exibição publica uma nova versão. Durante esse período, o anúncio atualizado volta a aparecer ao recarregar uma dessas páginas ou ao acessá-la novamente depois de retornar ao JumpServer.",
     "ViewFull": "Ver anúncio completo",
     "SubjectTitle": "{subject} ({type})",
     "Acknowledge": "Entendi"
@@ -5538,5 +5538,7 @@
   "TreeActionExpandRoot": "Expandir nó raiz",
   "TreeNodeActionButtons": "Botões do nó",
   "TreeNodeActionButtonsHelp": "Exibe a alça para arrastar e o botão de mais ações. Mesmo com os botões ocultos, você pode arrastar o nó pelo nome ou clicar nele com o botão direito para abrir o menu.",
-  "NodeMoveConfirmHint": "Mover o nó {path}?"
+  "NodeMoveConfirmHint": "Mover o nó {path}?",
+  "TreeNodeDragHint": "Arraste sobre outro nó para alterar o nó pai",
+  "TreeNodeMoveTarget": "Mover para dentro de “{name}”"
 }

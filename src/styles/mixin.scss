@@ -12,6 +12,66 @@
   height: 100%;
 }
 
+$sidebar-row-inset: 2px;
+
+// Keep the full row clickable while insetting its rounded background.
+@mixin sidebar-row-background($color: var(--sidebar-hover-bg)) {
+  position: relative;
+  isolation: isolate;
+  background-color: transparent;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset-block: $sidebar-row-inset;
+    left: var(--sidebar-row-start, 6px);
+    right: var(--sidebar-row-end, 6px);
+    box-sizing: border-box;
+    z-index: -1;
+    border-radius: var(--list-corner-radius, 4px);
+    background-color: $color;
+    pointer-events: none;
+  }
+}
+
+@mixin sidebar-row-active {
+  @include sidebar-row-background(var(--menu-active-bg, var(--menu-hover)));
+
+  color: var(--menu-active-text, var(--menu-text-active));
+  overflow: hidden;
+}
+
+@mixin search-input-action($color: var(--el-text-color-secondary)) {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: var(--list-corner-radius, 4px);
+  background: transparent;
+  color: $color;
+  cursor: pointer;
+
+  .el-icon {
+    font-size: 15px;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--el-text-color-primary);
+    background-color: var(--el-fill-color);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
 @mixin search-shortcut($font-size: 11px) {
   color: var(--color-text-primary);
   font-size: $font-size;

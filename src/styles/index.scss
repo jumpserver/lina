@@ -318,13 +318,33 @@ input[type='file'] {
 }
 
 .el-select-dropdown.switch-org {
-  width: 220px;
+  width: 240px;
+
+  .el-select-dropdown__wrap {
+    // Allow space for management actions, built-in organizations and at least three more.
+    max-height: min(360px, calc(100dvh - 100px));
+  }
+
+  .el-scrollbar__bar.is-vertical {
+    width: 3px;
+
+    // Keep the original 6px drag target.
+    .el-scrollbar__thumb::before {
+      content: '';
+      position: absolute;
+      inset: 0 -1px 0 -2px;
+    }
+  }
 }
 
 @media screen and (max-width: 992px) {
+  .el-popper.switch-org {
+    min-width: min(204px, calc(100vw - 24px));
+  }
+
   .el-select-dropdown.switch-org {
-    left: 0 !important;
-    width: 350px;
+    width: auto;
+    max-width: min(350px, calc(100vw - 24px));
   }
 }
 
@@ -554,6 +574,8 @@ a.el-link.el-link--info.is-hover-underline:hover:after {
 }
 
 .el-dropdown__popper:is(.nav-header-dropdown, .action-dropdown) {
+  --dropdown-item-font-size: 12px;
+
   .el-dropdown-menu {
     padding: 8px 0;
     border-radius: 4px;
@@ -565,8 +587,14 @@ a.el-link.el-link--info.is-hover-underline:hover:after {
     height: 32px;
     line-height: 1.5;
     padding: 0 20px;
-    font-size: 12px;
+    font-size: var(--dropdown-item-font-size);
   }
+}
+
+.nav-account-dropdown .svg-icon,
+.switch-org .org-option-icon {
+  flex: 0 0 auto;
+  font-size: 14px;
 }
 
 .nav-account-dropdown.el-dropdown__popper .el-dropdown-menu__item,

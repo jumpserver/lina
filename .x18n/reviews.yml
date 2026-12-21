@@ -737,15 +737,15 @@ sources:
     zh: eedb42fe5320d
     zh_hant: eedb42fe5320d
   AnnouncementSettings.NoticeDetails:
-    es: 11aac05366e76c
-    fr: 11aac05366e76c
-    ja: 11aac05366e76c
-    ko: 11aac05366e76c
-    pt_br: 11aac05366e76c
-    ru: 11aac05366e76c
-    vi: 11aac05366e76c
-    zh: 11aac05366e76c
-    zh_hant: 11aac05366e76c
+    es: 29ce9b3685044
+    fr: 29ce9b3685044
+    ja: 29ce9b3685044
+    ko: 29ce9b3685044
+    pt_br: 29ce9b3685044
+    ru: 29ce9b3685044
+    vi: 29ce9b3685044
+    zh: 29ce9b3685044
+    zh_hant: 29ce9b3685044
   AnnouncementSettings.Schedule:
     es: 6d1baf38c2b89
     fr: 6d1baf38c2b89
@@ -8623,6 +8623,8 @@ sources:
     fr: 1c2972eda5c66c
     pt_br: 1c2972eda5c66c
     vi: 1c2972eda5c66c
+  OrganizationManage:
+    zh: 1db8dfcc740272
   OverviewAccessibleOrgs:
     fr: 1a8ab5efcf4080
     pt_br: 1a8ab5efcf4080
@@ -15065,6 +15067,26 @@ sources:
     vi: 3d51fb6f73173
     zh: 3d51fb6f73173
     zh_hant: 3d51fb6f73173
+  TreeNodeDragHint:
+    es: d06b670613e8a
+    fr: d06b670613e8a
+    ja: d06b670613e8a
+    ko: d06b670613e8a
+    pt_br: d06b670613e8a
+    ru: d06b670613e8a
+    vi: d06b670613e8a
+    zh: d06b670613e8a
+    zh_hant: d06b670613e8a
+  TreeNodeMoveTarget:
+    es: 1aae6029d50ec4
+    fr: 1aae6029d50ec4
+    ja: 1aae6029d50ec4
+    ko: 1aae6029d50ec4
+    pt_br: 1aae6029d50ec4
+    ru: 1aae6029d50ec4
+    vi: 1aae6029d50ec4
+    zh: 1aae6029d50ec4
+    zh_hant: 1aae6029d50ec4
   TreePermissionListHelp:
     es: 14dc1b5ad00811
     fr: 14dc1b5ad00811

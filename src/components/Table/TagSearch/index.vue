@@ -148,17 +148,17 @@
       </template>
       <template #suffix>
         <button
-          v-if="showClearDraftAction"
+          v-if="hasSearchValue || hasSelectedField"
           :aria-label="$t('Clear')"
           class="search-submit-button clear-draft-button"
           type="button"
           @click.stop="handleClearSearchDraft"
           @mousedown.stop.prevent
         >
-          <el-icon><Close /></el-icon>
+          <el-icon aria-hidden="true"><CircleCloseFilled /></el-icon>
         </button>
         <button
-          v-else-if="showSearchAction"
+          v-if="showSearchAction && !showClearDraftAction"
           :aria-label="$t('Search')"
           class="search-submit-button"
           type="button"
@@ -1301,8 +1301,14 @@ export default {
       this.$nextTick(() => this.focusSearchInput())
     },
     handleClearSearchDraft() {
+      if (this.showClearDraftAction) {
+        this.filterValue = ''
+        this.clearSelectedField()
+        return
+      }
       this.filterValue = ''
-      this.clearSelectedField()
+      this.valueLabel = ''
+      this.focusSearch()
     },
     clearFieldMenuSelection() {
       this.fieldMenuValue = null
@@ -1876,34 +1882,22 @@ $bgColor-muted: var(--el-fill-color-light);
     }
   }
 
-  .search-placeholder-icon,
-  .search-submit-button .svg-icon {
+  .search-placeholder-icon {
     font-size: 15px;
     line-height: 1;
   }
 
   .search-submit-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 20px;
-    height: 24px;
-    margin: 0;
-    padding: 0;
-    color: var(--el-text-color-regular);
-    border: 0;
-    border-radius: 3px;
-    background-color: transparent;
-    cursor: pointer;
+    @include mixin.search-input-action(var(--el-text-color-regular));
 
-    .el-icon {
-      font-size: 12px;
+    .svg-icon {
+      font-size: 14px;
+      line-height: 1;
     }
+  }
 
-    &:hover {
-      color: var(--el-text-color-primary);
-      background-color: var(--el-fill-color);
-    }
+  .clear-draft-button {
+    color: var(--el-text-color-secondary);
   }
 }
 

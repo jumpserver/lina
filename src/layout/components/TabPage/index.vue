@@ -35,18 +35,30 @@
           :disabled="!inlineHeading"
           defer
         >
-          <div
-            v-if="showTabNavigation"
-            ref="tabNav"
-            :class="{ 'has-overflow': hasOverflow }"
-            class="page-submenu"
-          >
+          <div v-if="showTabNavigation" ref="tabNav" class="page-submenu">
+            <button
+              v-if="hasOverflow"
+              class="tab-page-arrow"
+              type="button"
+              :aria-label="$t('PagePrev')"
+              :disabled="atTabStart"
+              @click="scrollTabs(-1)"
+            >
+              <el-icon><svg-icon icon-class="tree-chevron" class="tab-page-arrow__left" /></el-icon>
+            </button>
             <el-tabs
               ref="tabs"
               v-model="iActiveMenu"
               class="tab-page-tabs"
+              :class="{ 'has-overflow': hasOverflow, 'has-more': showTabMore }"
+              :style="tabFadeStyle"
               :before-leave="beforeTabLeave"
               @tab-click="handleTabClick"
+              @scroll.capture.passive="onTabScroll"
+              @wheel.capture.passive="cancelTabAnimation"
+              @touchstart.passive="startTabTouch"
+              @touchend.passive="endTabTouch"
+              @touchcancel.passive="endTabTouch"
             >
               <template v-for="item in tabIndices" :key="item.name">
                 <el-tab-pane :disabled="item.disabled" :name="item.name">
@@ -60,10 +72,10 @@
                         :show-after="500"
                         effect="dark"
                         placement="bottom"
-                        popper-class="help-tips"
+                        popper-class="tab-page-help-tip"
                       >
                         <template #content>
-                          <div v-sanitize="item.helpTip" class="page-help-content" />
+                          <div v-sanitize="item.helpTip" />
                         </template>
                         <span>
                           <el-button class="help-msg-btn">
@@ -76,11 +88,11 @@
                 </el-tab-pane>
               </template>
             </el-tabs>
-            <!-- Replaces the forward arrow: lists the tabs scrolled out of view. Picking one
-                 scrolls the bar until it shows; the back arrow stays for scrolling back. -->
             <el-dropdown
               v-if="hasOverflow"
+              ref="tabMore"
               class="tab-page-more"
+              :class="{ 'is-hidden': !showTabMore }"
               placement="bottom-end"
               popper-class="tab-page-more-menu"
               size="default"
@@ -113,6 +125,16 @@
                 </el-dropdown-menu>
               </template>
             </el-dropdown>
+            <button
+              v-if="hasOverflow"
+              class="tab-page-arrow"
+              type="button"
+              :aria-label="$t('PageNext')"
+              :disabled="atTabEnd"
+              @click="scrollTabs(1)"
+            >
+              <el-icon><svg-icon icon-class="tree-chevron" /></el-icon>
+            </button>
           </div>
         </Teleport>
 
@@ -159,6 +181,8 @@ import { isSubPageRoute, resolveAsyncComponentCompat } from '@/utils/vue'
 import { scopedLocalStorage as localStorage } from '@/utils/storage'
 import Page from '../Page/'
 import pageContentLayout from '../pageContentLayout'
+
+const TAB_FADE_WIDTH = 28
 
 export default {
   name: 'TabPage',
@@ -246,9 +270,14 @@ export default {
       ownerRouteName: this.$route.name,
       ownerView: this.$route.meta?.view,
       ownerRouteTitle: this.$route.meta?.title || '',
-      // Whether the tabs overflow the bar, and the tabs scrolled out of view.
       hasOverflow: false,
       hiddenNames: [],
+      atTabStart: true,
+      atTabEnd: false,
+      tabScrolling: false,
+      tabTouching: false,
+      tabScrollTimer: null,
+      tabAnimationFrame: null,
       tabOverflowObserver: null,
       tabOverflowFrame: null
     }
@@ -310,6 +339,16 @@ export default {
     showTabNavigation() {
       if (this.disabled) return false
       return this.tabIndices.length > 1 || (this.showSingleTab && this.tabIndices.length === 1)
+    },
+    showTabMore() {
+      return this.hasOverflow && !this.atTabEnd && !this.tabScrolling
+    },
+    tabFadeStyle() {
+      if (!this.hasOverflow) return
+      return {
+        '--tab-fade-left': this.atTabStart ? '0px' : `${TAB_FADE_WIDTH}px`,
+        '--tab-fade-right': this.atTabEnd ? '0px' : `${TAB_FADE_WIDTH}px`
+      }
     },
     tabIndices() {
       const map = []
@@ -419,42 +458,114 @@ export default {
     },
     scheduleTabOverflow() {
       if (!this.navigationActive || !this.$refs.tabNav || this.tabOverflowFrame !== null) return
-      // Element Plus decides whether the bar scrolls in its own resize frame. Measure after it.
       this.tabOverflowFrame = requestAnimationFrame(() => {
-        this.tabOverflowFrame = requestAnimationFrame(() => {
-          this.tabOverflowFrame = null
-          this.updateTabOverflow()
-        })
+        this.tabOverflowFrame = null
+        this.updateTabOverflow()
       })
     },
-    getTabScrollElements() {
-      const tabs = this.$refs.tabs
-      const list = tabs?.tabNavRef?.tabListRef
-      const viewport = list?.parentElement
-      return list && viewport ? { tabs, list, viewport } : null
+    getTabViewport() {
+      return this.$refs.tabs?.$el.querySelector('.el-tabs__nav-wrap')
     },
     updateTabOverflow() {
-      const elements = this.getTabScrollElements()
-      if (!elements || !this.showTabNavigation) return
-      const { tabs, list, viewport } = elements
-      // Showing the trigger only narrows the bar, so this cannot flip back and forth.
-      this.hasOverflow = list.offsetWidth > viewport.clientWidth + 1
-      // A narrower bar can push the active tab out of view.
-      tabs.tabNavRef.scrollToActiveTab()
+      const { tabNav, tabs } = this.$refs
+      const list = tabs?.tabNavRef?.tabListRef
+      const viewport = this.getTabViewport()
+      if (!this.navigationActive || !tabNav || !list || !viewport) return
+      const width = list.getBoundingClientRect().width
+      if (!width) return
+      const overflow = width > tabNav.getBoundingClientRect().width
+      if (overflow !== this.hasOverflow) {
+        this.hasOverflow = overflow
+        if (overflow) this.$nextTick(this.updateTabOverflow)
+        return
+      }
+      if (!overflow) return
+
+      // Reveal a selected tab without snapping the strip after a manual swipe.
+      this.cancelTabAnimation()
+      this.updateTabEdges(viewport)
+      const active = list.querySelector('.el-tabs__item.is-active')
+      if (!active) return
+      const { left, right } = this.visibleTabBounds(viewport)
+      const rect = active.getBoundingClientRect()
+      if (rect.left < left) viewport.scrollLeft += rect.left - left
+      else if (rect.right > right) viewport.scrollLeft += rect.right - right
+    },
+    visibleTabBounds(viewport) {
+      const { left, right } = viewport.getBoundingClientRect()
+      // Keep the selected label clear of both fades and the More button at rest.
+      return {
+        left: this.atTabStart ? left : left + TAB_FADE_WIDTH,
+        right: this.atTabEnd ? right : right - this.$refs.tabMore.$el.offsetWidth - TAB_FADE_WIDTH
+      }
     },
     updateHiddenTabs() {
-      const elements = this.getTabScrollElements()
-      if (!elements) return
-      const { left, right } = elements.viewport.getBoundingClientRect()
-      this.hiddenNames = [...elements.list.querySelectorAll('.el-tabs__item')]
+      const viewport = this.getTabViewport()
+      if (!viewport) return
+      const { left, right } = this.visibleTabBounds(viewport)
+      this.hiddenNames = [...viewport.querySelectorAll('[role="tab"]')]
         .filter((item) => {
-          const rect = item.getBoundingClientRect()
+          // A tab is still readable when only its padding falls inside a fade.
+          const rect = item.querySelector('.tab-page-submenu-item-wrapper').getBoundingClientRect()
           return rect.left < left - 1 || rect.right > right + 1
         })
         .map((item) => item.id.replace(/^tab-/, ''))
     },
+    updateTabEdges(viewport) {
+      this.atTabStart = viewport.scrollLeft <= 1
+      this.atTabEnd = viewport.scrollLeft + viewport.clientWidth >= viewport.scrollWidth - 1
+    },
+    scrollTabs(direction) {
+      const viewport = this.getTabViewport()
+      if (!viewport) return
+      this.cancelTabAnimation()
+      const start = viewport.scrollLeft
+      const distance = Math.min(96, viewport.clientWidth * 0.65)
+      const max = viewport.scrollWidth - viewport.clientWidth
+      const target = Math.max(0, Math.min(max, start + direction * distance))
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        viewport.scrollLeft = target
+        return
+      }
+      // Only animate arrow clicks. Touch and trackpad scrolling stay native.
+      const started = performance.now()
+      const slide = (time) => {
+        const t = Math.min(1, Math.max(0, (time - started) / 300))
+        viewport.scrollLeft = start + (target - start) * t * t * (3 - 2 * t)
+        this.tabAnimationFrame = t < 1 ? requestAnimationFrame(slide) : null
+      }
+      this.tabAnimationFrame = requestAnimationFrame(slide)
+    },
+    cancelTabAnimation() {
+      if (this.tabAnimationFrame !== null) cancelAnimationFrame(this.tabAnimationFrame)
+      this.tabAnimationFrame = null
+    },
+    startTabTouch() {
+      this.cancelTabAnimation()
+      this.tabTouching = true
+      clearTimeout(this.tabScrollTimer)
+    },
+    endTabTouch() {
+      this.tabTouching = false
+      if (this.tabScrolling) this.scheduleTabScrollEnd()
+    },
+    onTabScroll({ target }) {
+      if (!this.hasOverflow || !target.classList.contains('el-tabs__nav-wrap')) return
+      this.updateTabEdges(target)
+      this.tabScrolling = true
+      if (!this.tabTouching) this.scheduleTabScrollEnd()
+    },
+    scheduleTabScrollEnd() {
+      clearTimeout(this.tabScrollTimer)
+      this.tabScrollTimer = setTimeout(() => {
+        this.tabScrolling = false
+      }, 120)
+    },
     selectOverflowTab(name) {
-      if (name === this.activeTab) return
+      if (name === this.activeTab) {
+        this.scheduleTabOverflow()
+        return
+      }
       this.$emit('tab-click', { name, paneName: name })
       const routed =
         this.shouldSyncTabState &&
@@ -467,6 +578,10 @@ export default {
       else this.iActiveMenu = name
     },
     stopObservingTabOverflow() {
+      this.cancelTabAnimation()
+      clearTimeout(this.tabScrollTimer)
+      this.tabTouching = false
+      this.tabScrolling = false
       this.tabOverflowObserver?.disconnect()
       this.tabOverflowObserver = null
       if (this.tabOverflowFrame !== null) cancelAnimationFrame(this.tabOverflowFrame)
@@ -555,6 +670,9 @@ export default {
 .page-submenu {
   --el-tabs-header-height: var(--tab-page-header-height, 34px);
   --tab-page-navigation-background-color: var(--page-background-color, #fff);
+  --tab-more-width: 36px;
+  --tab-press-size: 26px;
+  --tab-label-inset: var(--page-heading-icon-inset, 6px);
   // Inactive labels sit between regular and primary text so they stay easy to read
   // while the bold active tab still stands out.
   --tab-page-item-color: color-mix(
@@ -563,62 +681,71 @@ export default {
     var(--el-text-color-primary, #303133)
   );
 
+  @supports not (color: color-mix(in srgb, black, white)) {
+    --tab-page-item-color: var(--el-text-color-regular);
+  }
+
   display: flex;
   flex: 0 0 auto;
   align-items: stretch;
   min-width: 0;
+  margin-inline: var(--tab-page-inline-padding, var(--page-inline-padding, 20px));
   background-color: var(--tab-page-navigation-background-color);
 
+  @media (hover: hover) and (pointer: fine) {
+    --tab-label-inset: min(10px, var(--tab-page-item-padding, 18px));
+  }
+
   > .tab-page-tabs {
-    flex: 1 1 auto;
+    flex: 1 1 0;
     min-width: 0;
-  }
 
-  // The "more" trigger takes the place of the trailing inset.
-  &.has-overflow :deep(.el-tabs__header) {
-    padding-right: 0;
-  }
-
-  // Element Plus' back arrow scrolls the tabs; the "more" menu replaces its forward arrow.
-  :deep(.el-tabs__nav-wrap.is-scrollable) {
-    padding-right: 0;
-  }
-
-  :deep(.el-tabs__nav-next) {
-    display: none;
-  }
-
-  :deep(.el-tabs__nav-prev) {
-    top: 0;
-    z-index: 4;
-    width: 20px;
-    height: var(--tab-page-header-height, 34px);
-    line-height: var(--tab-page-header-height, 34px);
-    color: var(--tab-page-item-color);
-    text-align: left;
-    background-color: var(--tab-page-navigation-background-color);
-
-    &:hover:not(.is-disabled) {
-      color: var(--el-text-color-primary, #303133);
+    &.has-overflow {
+      mask-image: linear-gradient(
+        to right,
+        transparent,
+        #000 var(--tab-fade-left),
+        #000 calc(100% - var(--tab-fade-right)),
+        transparent
+      );
+      mask-repeat: no-repeat;
     }
 
-    &.is-disabled {
-      color: var(--el-text-color-disabled);
-      cursor: default;
+    &.has-more {
+      mask-size: calc(100% - var(--tab-more-width)) 100%;
     }
+  }
+
+  // Keep Element Plus at the list's intrinsic width. Its parent handles native
+  // horizontal scrolling, including momentum on iOS and trackpad input.
+  :deep(.el-tabs__nav-scroll) {
+    flex: none;
+    overflow: visible;
   }
 }
 
+// Overlay More so hiding it never moves either arrow or resizes the scrollport.
+.tab-page-more {
+  margin-inline-start: calc(-1 * var(--tab-more-width));
+  position: relative;
+  z-index: 1;
+
+  &.is-hidden {
+    visibility: hidden;
+  }
+}
+
+.tab-page-arrow,
 .tab-page-more {
   flex: none;
-  margin-right: var(--tab-page-inline-padding, var(--page-inline-padding, 20px));
 }
 
+.tab-page-arrow,
 .tab-page-more__trigger {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
+  width: var(--tab-more-width);
   height: var(--tab-page-header-height, 34px);
   padding: 0;
   color: var(--tab-page-item-color);
@@ -628,15 +755,58 @@ export default {
   cursor: pointer;
   font: inherit;
   font-size: 16px;
+  transition: color 120ms ease;
+  -webkit-tap-highlight-color: transparent;
 
-  &:hover,
-  &[aria-expanded='true'] {
-    color: var(--el-text-color-primary, #303133);
+  // Keep the full-height touch target, but confine feedback to the icon.
+  .el-icon {
+    width: var(--tab-press-size);
+    height: var(--tab-press-size);
+    border-radius: var(--list-corner-radius, 4px);
+    pointer-events: none;
+    transition: background-color 120ms ease;
+  }
+
+  &:active:not(:disabled) .el-icon {
+    background-color: var(--el-fill-color-light);
+    transition-duration: 0s;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) {
+      color: var(--el-text-color-primary, #303133);
+
+      .el-icon {
+        background-color: var(--el-fill-color-light);
+      }
+    }
   }
 
   &:focus-visible {
     outline: 2px solid var(--el-color-primary);
     outline-offset: -3px;
+  }
+}
+
+.tab-page-more__trigger[aria-expanded='true'] {
+  color: var(--el-text-color-primary, #303133);
+}
+
+.tab-page-arrow {
+  width: 28px;
+  font-size: 8px;
+
+  .svg-icon {
+    fill: none;
+  }
+
+  .tab-page-arrow__left {
+    transform: scaleX(-1);
+  }
+
+  &:disabled {
+    color: var(--el-text-color-disabled);
+    cursor: default;
   }
 }
 
@@ -646,7 +816,7 @@ export default {
   height: var(--tab-page-header-height, 34px);
   min-height: var(--tab-page-header-height, 34px);
   margin: 0;
-  padding: 0 var(--tab-page-inline-padding, var(--page-inline-padding, 20px));
+  padding: 0;
   box-sizing: border-box;
   background-color: var(--tab-page-navigation-background-color);
   border: 0;
@@ -663,9 +833,14 @@ export default {
 .page-submenu :deep(.el-tabs__nav-wrap.is-top) {
   position: relative;
   flex: 1 1 auto;
+  min-width: 0;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
   margin: 0;
   border: 0;
 
+  &::-webkit-scrollbar,
   &::after {
     display: none;
   }
@@ -714,15 +889,13 @@ export default {
   border: 0;
   border-radius: 0;
   user-select: none;
-  transition:
-    color 120ms ease,
-    background-color 120ms ease;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 120ms ease;
 
   &.is-active {
     z-index: 2;
     font-weight: 600;
     color: var(--el-text-color-primary, #303133);
-    background-color: var(--tab-page-navigation-background-color);
     border: 0;
     border-radius: 4px 4px 0 0;
     box-shadow: none;
@@ -745,7 +918,6 @@ export default {
   &:not(.is-active, .is-disabled):hover {
     color: var(--el-text-color-primary, #303133);
     -webkit-text-stroke: 0.4px currentColor;
-    background-color: var(--tab-page-navigation-background-color);
     cursor: pointer;
 
     .pre-icon {
@@ -793,7 +965,7 @@ export default {
 }
 
 .page-submenu :deep(.el-tabs__nav > .el-tabs__active-bar + .el-tabs__item) {
-  padding-left: var(--page-heading-icon-inset, 6px);
+  padding-left: var(--tab-label-inset);
 }
 
 .page-submenu :deep(.tab-page-submenu-item-wrapper) {
@@ -855,7 +1027,7 @@ export default {
     }
   }
 
-  // The title says where you are and always shows in full; the tabs scroll when space runs out.
+  // Keep the title fixed while the tabs scroll beside it.
   :deep(.tab-page-inline-title) {
     display: flex;
     align-items: center;
@@ -870,14 +1042,15 @@ export default {
     display: flex;
     align-items: flex-end;
 
-    // A fixed divider makes the varying start of the tabs read as intentional.
-    &::before {
+    // The Teleport target can be empty before the tab labels mount.
+    &:has(.el-tabs__item + .el-tabs__item)::before {
       content: '';
       flex: none;
       align-self: center;
       width: 1px;
-      height: 18px;
+      height: 15px;
       margin: 0 var(--tab-page-divider-gap, 18px);
+      border-radius: 1px;
       background-color: var(--el-border-color);
     }
   }
@@ -888,6 +1061,11 @@ export default {
     --tab-page-inline-padding: 0px;
     flex: 1 1 auto;
     min-width: 0;
+
+    // Account for the arrow's own padding without changing the overflow threshold.
+    > .tab-page-arrow:first-child {
+      margin-inline-start: -6px;
+    }
   }
 
   &.has-tab-navigation > :deep(.page-head .page-heading) {
@@ -908,29 +1086,19 @@ export default {
   }
 
   @media (max-width: 560px) {
-    // Give long translated tabs the full width.
-    &.has-tab-navigation.has-inline-heading > :deep(.page-head .page-heading) {
-      height: auto;
+    --tab-page-divider-gap: 8px;
 
-      .page-heading-left {
-        display: block;
-        padding-top: 10px;
-        line-height: 22px;
-        white-space: normal;
-      }
-    }
-
+    // Long translations must leave room for the tab strip and both arrows.
     :deep(.tab-page-inline-title) {
-      white-space: normal;
-      overflow-wrap: anywhere;
+      display: block;
+      align-self: center;
+      max-width: 33%;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    :deep(.tab-page-inline-tabs)::before {
-      display: none;
-    }
-
-    :deep(.tab-page-inline-tabs .page-submenu) {
-      --tab-page-header-height: 40px;
+    :deep(.tab-page-inline-tabs) {
+      --tab-page-item-padding: 8px;
     }
   }
 
@@ -1095,7 +1263,15 @@ export default {
 </style>
 
 <style lang="scss">
-// The dropdown teleports to <body>. Match the tab labels rather than the compact global menu size.
+.tab-page-help-tip {
+  max-width: min(500px, calc(100vw - 24px));
+
+  a {
+    color: var(--color-link);
+  }
+}
+
+// The dropdown teleports to <body>. Keep touch targets roomy on touchscreens.
 .tab-page-more-menu {
   .el-dropdown-menu {
     min-width: 180px;
@@ -1130,11 +1306,26 @@ export default {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    flex: 0 0 14px;
-    width: 14px;
-    height: 14px;
+    flex: none;
+    width: 1em;
+    height: 1em;
     font-size: 14px;
     opacity: 0.62;
+
+    i {
+      margin-right: 0;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .el-dropdown-menu {
+      min-width: 160px;
+    }
+
+    .el-dropdown-menu__item {
+      min-height: 34px;
+      font-size: 13px;
+    }
   }
 }
 </style>

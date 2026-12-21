@@ -4870,7 +4870,7 @@
     "Enable": "Activer l’annonce",
     "Notice": "Une fois l’annonce activée, elle s’ouvre dans une fenêtre lors de la première visite, pendant la période d’affichage, de la page d’accueil de la console, de l’espace de travail, des audits ou des comptes privilégiés.",
     "Title": "Paramètres des annonces",
-    "NoticeDetails": "Une fois l’annonce confirmée, elle reste affichée dans un bandeau en haut de la page d’accueil. Fermer ce bandeau masque cette version dans le navigateur utilisé. Toute modification enregistrée de l’objet, du contenu, de l’URL « Voir plus » ou de la période d’affichage publie une nouvelle version. Pendant cette période, l’annonce mise à jour s’ouvre à nouveau lorsque l’utilisateur actualise l’une de ces pages ou y accède après son retour dans JumpServer.",
+    "NoticeDetails": "Un clic sur la croix × en haut à droite ferme la fenêtre pour cette fois. Elle se rouvre à la prochaine visite de la page d’accueil. Si l’utilisateur clique sur « Compris », l’annonce reste affichée dans un bandeau en haut de la page d’accueil. Fermer ce bandeau masque cette version dans le navigateur utilisé. Toute modification enregistrée de l’objet, du contenu, de l’URL « Voir plus » ou de la période d’affichage publie une nouvelle version. Pendant cette période, l’annonce mise à jour s’ouvre à nouveau lorsque l’utilisateur actualise l’une de ces pages ou y accède après son retour dans JumpServer.",
     "ViewFull": "Voir l’annonce complète",
     "SubjectTitle": "{subject} ({type})",
     "Acknowledge": "Compris"
@@ -5631,5 +5631,7 @@
   "TreeActionExpandRoot": "Développer le nœud racine",
   "TreeNodeActionButtons": "Boutons du nœud",
   "TreeNodeActionButtonsHelp": "Affiche la poignée de déplacement et le bouton d’actions supplémentaires. Même si vous les masquez, vous pouvez faire glisser le nom du nœud ou ouvrir le menu par un clic droit sur le nœud.",
-  "NodeMoveConfirmHint": "Déplacer le nœud {path} ?"
+  "NodeMoveConfirmHint": "Déplacer le nœud {path} ?",
+  "TreeNodeDragHint": "Faites glisser le nœud sur un autre pour changer de parent",
+  "TreeNodeMoveTarget": "Déplacer sous « {name} »"
 }

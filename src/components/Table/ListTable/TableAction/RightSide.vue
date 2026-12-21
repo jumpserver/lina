@@ -2,7 +2,7 @@
   <div>
     <div class="right-side-actions right-side-item">
       <el-button
-        v-if="showColumnSetting && !compactActions"
+        v-if="showColumnSetting && !overflowTools.includes('actionSetting')"
         :aria-label="$t('ListPreference')"
         :class="{ 'is-pointer-opened': columnSettingsByPointer }"
         aria-haspopup="dialog"
@@ -23,6 +23,7 @@
         </component>
       </el-button>
       <ActionsGroup
+        v-if="toolbarActions.length || menuActions.length"
         :actions="toolbarActions"
         :more-actions="menuActions"
         :more-action-btn="{
@@ -66,12 +67,15 @@ export default {
     ImExportDialog
   },
   props: {
-    // Narrow toolbars fold settings and refresh into one menu.
+    // Date ranges and custom search slots retain their compact layout.
     compact: Boolean,
-    // Phone-sized tree and asset lists keep Refresh and move the rest into More.
-    compactActions: {
+    overflowTools: {
       type: Array,
-      default: null
+      default: () => []
+    },
+    menuFilters: {
+      type: Array,
+      default: () => []
     },
     tableUrl: {
       type: String,
@@ -157,7 +161,7 @@ export default {
         },
         {
           name: 'actionRefresh',
-          icon: 'list-refresh',
+          icon: 'list-toolbar-refresh',
           ariaLabel: this.$t('Refresh'),
           tip: this.$t('Refresh'),
           has: this.hasRefresh,
@@ -165,41 +169,42 @@ export default {
         }
       ]
     },
-    rightSideActions() {
+    availableActions() {
       const actions = [...this.defaultRightSideActions, ...this.extraRightSideActions]
       const params = {
         selectedRows: this.selectedRows,
         reloadTable: this.reloadTable
       }
-      const available = cleanActions(actions, true, params)
-      // The phone layout builds its own More menu from the plain actions.
-      if (!this.compact || this.compactActions) return available
+      return cleanActions(actions, true, params).filter((item) => {
+        if (typeof item.has === 'function') item.has = item.has()
+        return item.has
+      })
+    },
+    rightSideActions() {
+      const available = this.availableActions
+      if (!this.compact) return available
       // Keep settings and refresh directly accessible. Reuse permission-aware callbacks
       // from the desktop actions, including the current selection and custom handlers.
-      const tools = available
-        .slice(0, 2)
-        .filter((item) => (typeof item.has === 'function' ? item.has() : item.has))
-      if (tools.length < 2) return available
+      if (available[0]?.name !== 'actionImport' || available[1]?.name !== 'actionExport') {
+        return available
+      }
       return [
         {
           name: 'tableTools',
           icon: 'action-more',
           ariaLabel: this.$t('TableTools'),
           popperClass: 'table-action-dropdown',
-          dropdown: tools.map((item) => ({ ...item, title: item.tip, tip: '' }))
+          dropdown: available.slice(0, 2).map((item) => ({ ...item, title: item.tip, tip: '' }))
         },
         ...available.slice(2)
       ]
     },
     toolbarActions() {
-      return this.compactActions
-        ? this.rightSideActions.filter((action) => action.name === 'actionRefresh')
-        : this.rightSideActions
+      return this.rightSideActions.filter((action) => !this.overflowTools.includes(action.name))
     },
     menuActions() {
-      if (!this.compactActions) return []
-      const actions = [...this.compactActions]
-      if (this.showColumnSetting) {
+      const actions = [...this.menuFilters]
+      if (this.showColumnSetting && this.overflowTools.includes('actionSetting')) {
         actions.push({
           name: 'actionSetting',
           title: this.$t('ListPreference'),
@@ -209,7 +214,7 @@ export default {
         })
       }
       for (const action of this.rightSideActions) {
-        if (action.name !== 'actionRefresh') {
+        if (this.overflowTools.includes(action.name)) {
           actions.push({ ...action, title: action.title || action.tip, tip: '' })
         }
       }
@@ -369,16 +374,11 @@ export default {
 </style>
 
 <style lang="scss">
-.list-tools-menu.el-dropdown__popper.action-dropdown {
-  .el-dropdown-menu__item {
-    height: 36px;
-    font-size: 13px;
-    padding-inline: 14px;
-  }
+.list-tools-menu.el-dropdown__popper.action-dropdown .el-dropdown-menu__item {
+  padding-inline: 14px;
 
-  .dropdown-item__suffix {
-    margin-left: auto;
-    color: var(--el-color-primary);
+  @media (pointer: coarse) {
+    height: 36px;
   }
 }
 </style>

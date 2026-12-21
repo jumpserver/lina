@@ -390,10 +390,6 @@ export default {
           white-space: nowrap;
         }
       }
-
-      .header-profile :deep(.header-menu-trigger) {
-        padding-right: 2px;
-      }
     }
   }
 }
