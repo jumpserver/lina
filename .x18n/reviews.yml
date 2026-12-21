@@ -6297,6 +6297,16 @@ sources:
     vi: 7d0d159dfa2b7
     zh: 7d0d159dfa2b7
     zh_hant: 7d0d159dfa2b7
+  GatewaySettings:
+    es: 116910cbd21ac8
+    fr: 116910cbd21ac8
+    ja: 116910cbd21ac8
+    ko: 116910cbd21ac8
+    pt_br: 116910cbd21ac8
+    ru: 116910cbd21ac8
+    vi: 116910cbd21ac8
+    zh: 116910cbd21ac8
+    zh_hant: 116910cbd21ac8
   GatherAccountsParams:
     pt_br: 7391816a6ac76
     vi: 7391816a6ac76
@@ -6717,16 +6727,6 @@ sources:
     zh_hant: eeb0156e662f2
   JobsAudit:
     vi: 754233f2a1975
-  JumpGateConsole:
-    es: 1d13ba83ddf8ec
-    fr: 1d13ba83ddf8ec
-    ja: 1f73781cdd7fcc
-    ko: 1d13ba83ddf8ec
-    pt_br: 1d13ba83ddf8ec
-    ru: 1f73781cdd7fcc
-    vi: 1d13ba83ddf8ec
-    zh: 1f73781cdd7fcc
-    zh_hant: 1d13ba83ddf8ec
   JumpServerAddress:
     fr: 1972aa36a407c4
     pt_br: 1972aa36a407c4

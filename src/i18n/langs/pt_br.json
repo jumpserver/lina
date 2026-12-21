@@ -5495,7 +5495,7 @@
     "SwitchScopeHint": "Pressione {key} para alterar o escopo da pesquisa",
     "SearchableResources": "Recursos pesquisáveis"
   },
-  "JumpGateConsole": "Console do JumpGate",
+  "GatewaySettings": "Configurações do gateway",
   "AssetSummary": {
     "Reachable": "Acessível",
     "VerifiedBySession": "verificado por sessão {time}",

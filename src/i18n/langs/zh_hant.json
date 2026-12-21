@@ -5499,7 +5499,7 @@
     "SwitchScopeHint": "按 {key} 鍵切換搜尋範圍",
     "SearchableResources": "搜尋資源"
   },
-  "JumpGateConsole": "JumpGate 主控台",
+  "GatewaySettings": "網關設定",
   "AssetSummary": {
     "Reachable": "可連線",
     "VerifiedBySession": "會話驗證 {time}",
