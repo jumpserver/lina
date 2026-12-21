@@ -1,23 +1,39 @@
 <template>
-  <div class="detail-panel-rail">
-    <button
+  <div class="detail-panel-rail" :class="{ 'is-icon-only': !verticalLabels }">
+    <el-tooltip
       v-for="panel in panels"
       :key="panel.id"
-      type="button"
-      class="detail-panel-rail__toggle"
-      :aria-controls="panel.id"
-      :aria-expanded="active === panel.id"
-      :aria-label="$t(panel.title)"
-      @click="$emit('toggle', panel.id)"
+      :content="$t(panel.title)"
+      :disabled="verticalLabels || $hideButtonTooltips"
+      :show-after="200"
+      placement="left"
     >
-      <svg-icon :icon-class="panel.icon" aria-hidden="true" />
-      <span class="detail-panel-rail__label" aria-hidden="true">{{ $t(panel.title) }}</span>
-      <span v-if="panel.pending" class="detail-panel-rail__pending">+{{ panel.pending }}</span>
-    </button>
+      <button
+        type="button"
+        class="detail-panel-rail__toggle"
+        :aria-controls="panel.id"
+        :aria-expanded="active === panel.id"
+        :aria-label="$t(panel.title)"
+        @click="$emit('toggle', panel.id)"
+      >
+        <svg-icon :icon-class="panel.icon" aria-hidden="true" />
+        <span v-if="verticalLabels" class="detail-panel-rail__label" aria-hidden="true">
+          {{ $t(panel.title) }}
+        </span>
+        <span v-if="panel.pending" class="detail-panel-rail__pending">+{{ panel.pending }}</span>
+      </button>
+    </el-tooltip>
   </div>
 </template>
 
 <script setup>
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { hasVerticalRailLabels } from './railLabels'
+
+const { locale } = useI18n()
+const verticalLabels = computed(() => hasVerticalRailLabels(locale.value))
+
 defineProps({
   panels: { type: Array, required: true },
   active: { type: String, default: null }
@@ -75,6 +91,11 @@ defineEmits(['toggle'])
     outline: 2px solid var(--el-color-primary);
     outline-offset: -2px;
   }
+}
+
+// Icon-only toggles are square, so the rail reads as a toolbar rather than a column of tabs.
+.detail-panel-rail.is-icon-only .detail-panel-rail__toggle {
+  padding: 8px 0;
 }
 
 .detail-panel-rail__label {
