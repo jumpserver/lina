@@ -50,6 +50,8 @@
         v-else
         ref="subMenu"
         :index="resolvePath(item.path)"
+        :expand-close-icon="TreeChevron"
+        :expand-open-icon="TreeChevron"
         class="el-submenu-sidebar submenu-item level1-menu"
         tabindex="0"
         :aria-label="getItemTitle(item)"
@@ -84,6 +86,7 @@
 
 <script>
 import path from 'path-browserify'
+import TreeChevron from '@/components/Tree/TreeChevron.vue'
 import { isExternal } from '@/utils/secure'
 import Item from './Item'
 import AppLink from './Link'
@@ -118,6 +121,7 @@ export default {
     const subMenu = ref(null)
     useFixIOSBug(subMenu)
     return {
+      TreeChevron,
       subMenu
     }
   },

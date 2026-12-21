@@ -734,6 +734,8 @@ export default {
 </style>
 
 <style lang="scss">
+@use '@/styles/mixin';
+
 .el-overlay-dialog .search-modal.el-dialog {
   --el-dialog-padding-primary: 0;
   --search-viewport-height: 100vh;
@@ -870,7 +872,7 @@ export default {
     --jms-input-padding-inline: 8px;
 
     &:has(.search-clear) {
-      --jms-input-padding-inline-end: 0;
+      --jms-input-padding-inline-end: 5px;
     }
 
     .el-input__inner {
@@ -896,7 +898,10 @@ export default {
     }
   }
 
-  .search-clear,
+  .search-clear {
+    @include mixin.search-input-action;
+  }
+
   .search-dismiss {
     display: grid;
     place-items: center;
@@ -912,17 +917,6 @@ export default {
     &:focus-visible {
       outline: 2px solid var(--color-primary);
       outline-offset: 2px;
-    }
-  }
-
-  .search-clear {
-    flex: none;
-    height: var(--el-input-inner-height);
-    font-size: 16px;
-
-    &:hover,
-    &:focus-visible {
-      color: var(--el-color-danger);
     }
   }
 

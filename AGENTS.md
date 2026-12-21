@@ -35,6 +35,8 @@ Verify code changes with `yarn test`, `yarn lint`, `yarn i18n:check` (when touch
   - `src/components/Form/DataForm` + `AutoDataForm` render forms from JS config (`fields`, `fieldsMeta`, `el` props) and backend `OPTIONS` metadata; nested objects use `NestedField`; custom widgets live in `src/components/Form/FormFields`.
   - `src/components/Table/ListTable` (+ `AutoDataTable`, `DataTable`) render tables from config; cell renderers live in `src/components/Table/TableFormatters`.
 - **Styling**:
+  - **Lina corner radius** defaults to `4px` for controls and surfaces with a border or background. This includes inputs, buttons, icon hover and pressed backgrounds, cards, panels, dialogs, popovers, select controls and dropdown menus. Prefer `var(--list-corner-radius, 4px)` for the default.
+  - Adjust the radius locally when a specific toolbar, button or display area needs a different shape. For example, connected buttons can share rounded outer corners and keep their inner edges square.
   - Cards use `IBox` (`src/components/Common/IBox`, wraps `el-card`) with padding inside `el-card__body`/`__header`.
   - Reach Element Plus internals in scoped styles with `:deep()`. Components that teleport to `<body>` (`el-drawer`, popovers, dropdowns) require non-scoped styles or `*-class` props (e.g. `header-class`/`body-class`/`modal-class`).
   - Element Plus icons are registered globally as PascalCase (`src/icons/element-plus-icons.js`) — use `<el-icon><Close /></el-icon>` directly without per-file imports.

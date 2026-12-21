@@ -1,32 +1,30 @@
 @use './variables' as *;
+@use './mixin';
 
 $icon-width: 1.1em;
 $single-menu-height: 38px;
+$submenu-indicator-width: 3px;
 
-@mixin only_active {
-  position: relative;
-  color: var(--menu-active-text, var(--menu-text-active));
-  background: var(--menu-active-bg, var(--menu-hover));
-  overflow: hidden;
+:root {
+  --menu-icon-size: 14px;
+  --sidebar-hover-bg: rgb(128 128 128 / 12%);
+}
+
+@mixin active-menu-item {
+  @include mixin.sidebar-row-active;
 
   &::before {
     content: '';
     position: absolute;
-    top: 0;
-    left: 0;
-    bottom: 0;
+    inset-block: 0;
+    margin-block: auto;
+    left: var(--sidebar-indicator-left);
     display: var(--menu-active-indicator-display, block);
-    width: var(--menu-active-indicator-width, 3px);
-    border-radius: 0 2px 2px 0;
+    width: var(--sidebar-indicator-width);
+    height: 30px;
+    border-radius: var(--list-corner-radius, 4px);
     background-color: var(--menu-active-indicator, var(--menu-text-active));
-  }
-}
-
-@mixin collapse-active {
-  background-color: var(--menu-active-bg, var(--menu-hover));
-
-  &:before {
-    width: 0;
+    pointer-events: none;
   }
 }
 
@@ -35,8 +33,23 @@ $single-menu-height: 38px;
 }
 
 .el-menu {
+  --sidebar-indicator-left: 5px;
+  --sidebar-row-end: 6px;
   border-right: none !important;
   background-color: inherit !important;
+
+  .el-menu-item,
+  .el-sub-menu__title {
+    --sidebar-indicator-width: var(--menu-active-indicator-width, 4px);
+    --sidebar-row-start: calc(var(--sidebar-indicator-left) + var(--sidebar-indicator-width) + 3px);
+  }
+
+  html.dark & {
+    --menu-active-bg: color-mix(in srgb, var(--menu-text-active) 22%, var(--menu-bg));
+    @supports not (color: color-mix(in srgb, black, white)) {
+      --menu-active-bg: #28453f;
+    }
+  }
 
   // The visual focus target is the whole row, including its icon and padding.
   a:has(> .submenu-item):focus-visible,
@@ -51,22 +64,24 @@ $single-menu-height: 38px;
   }
 
   &.left-menu {
-    --menu-icon-size: 15px;
-    --menu-icon-gap: 9px;
+    --menu-icon-gap: 10px;
     -webkit-user-select: none;
     user-select: none;
     padding-block: 6px 10px;
 
+    &.el-menu--collapse {
+      --menu-active-indicator-display: none;
+      --menu-active-text: var(--menu-text);
+
+      .el-menu-item,
+      .el-sub-menu__title {
+        --sidebar-row-start: var(--sidebar-row-end);
+      }
+    }
+
     .submenu-item .item-title {
       font-size: 12px;
       line-height: 1.35;
-    }
-
-    .el-menu-item.is-active .item-title {
-      font-weight: 600;
-      // The tint, indicator and weight mark the current page. Keep the theme's text
-      // colour unless the palette defines its own active text.
-      color: var(--menu-active-text, var(--menu-text));
     }
   }
 
@@ -85,14 +100,13 @@ $single-menu-height: 38px;
       height: var(--menu-icon-size, 14px) !important;
       margin-right: var(--menu-icon-gap, 8px);
     }
+  }
 
-    html:not(.dark) & {
-      :is(.el-menu-item, .el-sub-menu):not(.is-active, :hover, :focus-within) {
-        .svg-icon,
-        .item-title::after {
-          opacity: 0.8;
-        }
-      }
+  html:not(.dark) & .submenu-item:not(.is-active),
+  html:not(.dark) &.left-menu.el-menu--collapse .submenu-item {
+    .svg-icon,
+    .item-title::after {
+      opacity: 0.8;
     }
   }
 
@@ -104,13 +118,6 @@ $single-menu-height: 38px;
       html.dark & {
         transform: translateY(1px);
       }
-
-      // 用主题感知的 --menu-text（Deep black 等深色主题会覆盖为浅色），而非固定的
-      // --color-text-primary，否则深色菜单底 + 深色文字会导致文字不可见。
-      color: var(--menu-text);
-      //overflow: hidden;
-      //white-space: nowrap;
-      //text-overflow: ellipsis;
 
       word-wrap: break-word;
       word-break: break-word;
@@ -148,6 +155,10 @@ $single-menu-height: 38px;
     line-height: $single-menu-height;
   }
 
+  &.el-menu--popup .el-menu-item {
+    --menu-active-indicator-width: #{$submenu-indicator-width};
+  }
+
   .el-sub-menu__title {
     display: flex;
     align-items: center;
@@ -164,10 +175,11 @@ $single-menu-height: 38px;
       color: var(--menu-text-active);
       background: var(--menu-hover-bg, var(--menu-hover));
     }
+  }
 
-    &:hover {
-      background-color: var(--menu-hover-bg, var(--menu-hover)) !important;
-    }
+  .el-menu-item:not(.is-active):hover,
+  .el-sub-menu__title:hover {
+    @include mixin.sidebar-row-background;
   }
 
   // 通用 item 样式
@@ -191,16 +203,8 @@ $single-menu-height: 38px;
       background: var(--menu-hover-bg, var(--menu-hover));
     }
 
-    &:hover {
-      background-color: var(--menu-hover-bg, var(--menu-hover));
-    }
-
     &.is-active {
-      @include only_active;
-
-      span {
-        color: var(--menu-active-text, var(--menu-text-active));
-      }
+      @include active-menu-item;
     }
   }
 
@@ -211,10 +215,10 @@ $single-menu-height: 38px;
       display: block;
       padding: 12px 16px 3px 20px;
       font-size: 11px;
-      font-weight: 500;
+      font-weight: 600;
       line-height: 18px;
       letter-spacing: 0.03em;
-      opacity: 0.68;
+      opacity: 0.75;
     }
 
     .nest-menu {
@@ -225,14 +229,37 @@ $single-menu-height: 38px;
       .level1-menu {
         > .el-sub-menu__title > .el-sub-menu__icon-arrow {
           right: 12px;
+          inset-block: 0;
+          margin-block: auto;
+          color: inherit;
+          opacity: 0.62;
+
+          > svg {
+            width: 7px;
+            height: 7px;
+            fill: none;
+            transform: rotate(90deg);
+            transition: transform var(--el-transition-duration);
+          }
         }
 
-        &.el-sub-menu.is-opened {
-          border-top: solid 1px
-            var(--menu-border, var(--panel-border-color, var(--el-border-color)));
-          background-color: var(--menu-is-open-bg, var(--menu-bg));
+        &.el-sub-menu {
+          &.is-opened {
+            background-color: var(--menu-is-open-bg, var(--menu-bg));
 
+            > .el-sub-menu__title > .el-sub-menu__icon-arrow > svg {
+              transform: rotate(-90deg);
+            }
+          }
+
+          // Element Plus removes .is-opened before the collapse animation finishes.
           > .el-menu--inline {
+            $guide-width: 1px;
+            $indicator-offset: ($guide-width - $submenu-indicator-width) * 0.5;
+
+            --sidebar-indicator-left: calc(
+              var(--el-menu-base-level-padding) + (var(--menu-icon-size) - #{$guide-width}) / 2
+            );
             position: relative;
 
             &::before {
@@ -240,9 +267,9 @@ $single-menu-height: 38px;
               position: absolute;
               top: 0;
               bottom: 0;
-              left: 25px;
+              left: var(--sidebar-indicator-left);
               z-index: 1;
-              width: 1px;
+              width: $guide-width;
               background-color: color-mix(in srgb, var(--menu-text) 25%, transparent);
               @supports not (color: color-mix(in srgb, black, white)) {
                 background-color: var(--menu-border, var(--el-border-color));
@@ -250,11 +277,21 @@ $single-menu-height: 38px;
               pointer-events: none;
             }
 
-            .nest-menu .el-menu-item.is-active {
-              &::before {
-                left: 25px;
+            .nest-menu .el-menu-item {
+              --menu-active-indicator-width: #{$submenu-indicator-width};
+
+              // Shift both backgrounds with the indicator while keeping the right edge fixed.
+              &::after {
+                right: calc(var(--sidebar-row-end) + #{$indicator-offset});
+                transform: translateX($indicator-offset);
+              }
+
+              &.is-active {
                 z-index: 2;
-                width: 2px;
+
+                &::before {
+                  transform: translateX($indicator-offset);
+                }
               }
             }
           }
@@ -323,10 +360,6 @@ $single-menu-height: 38px;
       width: $sideBarCollapsedWidth;
       padding: 0;
 
-      &::before {
-        left: 4px;
-      }
-
       .svg-icon,
       .el-icon,
       .fa {
@@ -344,7 +377,7 @@ $single-menu-height: 38px;
 
     .group-title {
       .nest-menu .level1-menu.el-sub-menu.is-active > .el-sub-menu__title {
-        @include only_active;
+        @include active-menu-item;
       }
 
       & > span {

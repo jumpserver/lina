@@ -1,34 +1,35 @@
 <template>
   <span class="node-search">
+    <!-- Keep the observed button mounted when the menu becomes the popover anchor. -->
+    <el-button
+      ref="triggerButton"
+      :aria-label="buttonTitle"
+      :class="{ 'is-active': popoverVisible || selectedNode !== null }"
+      :title="$hideButtonTooltips ? undefined : buttonTitle"
+      class="node-search__button table-tool-button"
+      size="small"
+      @keydown.up="navigateOpenTree"
+      @keydown.down="navigateOpenTree"
+    >
+      <svg-icon icon-class="nav-network" />
+      <span v-if="selectedNode" class="node-search__indicator" />
+    </el-button>
     <el-popover
       v-model:visible="popoverVisible"
+      virtual-triggering
+      :virtual-ref="menuAnchor || triggerElement"
       :hide-after="0"
       :popper-options="popoverOptions"
       :popper-style="popoverStyle"
       :popper-class="popoverClass"
       :width="width"
       placement="bottom-start"
-      trigger="click"
+      :trigger="menuAnchor ? [] : 'click'"
+      :trigger-keys="menuAnchor ? [] : undefined"
       transition="node-search-popover"
       @after-enter="handlePopoverAfterEnter"
       @after-leave="handlePopoverAfterLeave"
     >
-      <template #reference>
-        <el-button
-          ref="triggerButton"
-          :aria-label="buttonTitle"
-          :class="{ 'is-active': popoverVisible || selectedNode !== null }"
-          :title="$hideButtonTooltips ? undefined : buttonTitle"
-          class="node-search__button table-tool-button"
-          size="small"
-          @keydown.up="navigateOpenTree"
-          @keydown.down="navigateOpenTree"
-        >
-          <svg-icon icon-class="nav-network" />
-          <span v-if="selectedNode" class="node-search__indicator" />
-        </el-button>
-      </template>
-
       <div class="node-search-panel" @click.stop @mousedown.stop @pointerdown.stop>
         <div class="node-search-panel__header">
           <span :title="selectedNodeLabel" class="node-search-panel__title">
@@ -98,6 +99,10 @@ export default {
   name: 'NodeSearch',
   components: { NodeSearchTreeMenu, TabTree },
   props: {
+    menuAnchor: {
+      type: HTMLElement,
+      default: null
+    },
     treeUrl: {
       type: String,
       required: true

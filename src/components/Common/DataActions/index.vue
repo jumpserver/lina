@@ -52,7 +52,7 @@
                 {{ option.group }}
               </div>
               <el-dropdown-item
-                v-bind="{ ...option, icon: '', iconSrc: undefined }"
+                v-bind="{ ...option, icon: '', iconSrc: undefined, checked: undefined }"
                 :command="[option, action]"
                 :title="$hideButtonTooltips ? undefined : option.tip"
                 class="dropdown-item"
@@ -86,6 +86,12 @@
                     <span v-if="option.suffix" class="dropdown-item__suffix">{{
                       option.suffix
                     }}</span>
+                    <svg-icon
+                      v-if="typeof option.checked === 'boolean'"
+                      class="dropdown-item__check"
+                      :class="{ 'is-checked': option.checked }"
+                      icon-class="tree-check"
+                    />
                     <el-tooltip
                       v-if="option.showHelp && option.tip"
                       :content="option.tip"
@@ -311,6 +317,18 @@ export default {
   object-fit: contain;
 }
 
+.dropdown-item__check {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-left: auto;
+  color: var(--el-color-primary);
+
+  &:not(.is-checked) {
+    visibility: hidden;
+  }
+}
+
 // 通用
 .layout {
   display: inline-flex;
@@ -409,34 +427,34 @@ export default {
     }
   }
 
-  :deep(.action-item.el-dropdown > .el-button.more-action),
-  :deep(.action-item.el-dropdown .el-button-group .el-button.more-action) {
-    --el-button-hover-text-color: var(--color-primary) !important;
-    --el-button-hover-bg-color: var(--color-primary-light-3, #e8f7f4) !important;
-    --el-button-hover-border-color: var(--color-primary-light, #bae8df) !important;
-    --el-button-active-text-color: var(--color-primary) !important;
-    --el-button-active-bg-color: var(--color-primary-light-3, #e8f7f4) !important;
-    --el-button-active-border-color: var(--color-primary-light, #bae8df) !important;
-  }
+  // Element Plus omits the type class for ordinary buttons.
+  :deep(
+    .el-button:not(
+      .el-button--primary,
+      .el-button--danger,
+      .el-button--warning,
+      .el-button--success,
+      .el-button--info,
+      .is-link,
+      .is-text
+    )
+  ) {
+    --el-button-hover-text-color: var(--el-text-color-regular);
+    --el-button-hover-bg-color: var(--el-fill-color-darker);
+    --el-button-hover-border-color: var(--el-border-color);
+    --el-button-active-text-color: var(--el-button-hover-text-color);
+    --el-button-active-bg-color: var(--el-button-hover-bg-color);
+    --el-button-active-border-color: var(--el-button-hover-border-color);
 
-  :deep(.action-item.el-button.el-button--default),
-  :deep(.action-item.el-dropdown > .el-button.el-button--default),
-  :deep(.action-item.el-dropdown .el-button-group .el-button.el-button--default) {
-    --el-button-hover-text-color: var(--color-primary);
-    --el-button-hover-bg-color: var(--color-primary-light-3, #e8f7f4);
-    --el-button-hover-border-color: var(--color-primary-light, #bae8df);
-    --el-button-active-text-color: var(--color-primary);
-    --el-button-active-bg-color: var(--color-primary-light-3, #e8f7f4);
-    --el-button-active-border-color: var(--color-primary-light, #bae8df);
+    &:not(.is-disabled, .is-loading):is(:hover, :focus-visible, :active, [aria-expanded='true']) {
+      color: var(--el-button-hover-text-color);
+      background-color: var(--el-button-hover-bg-color);
+      border-color: var(--el-button-hover-border-color);
 
-    &:hover,
-    &:focus,
-    &:active {
-      color: var(--color-primary);
-      background-color: var(--color-primary-light-3, #e8f7f4) !important;
-      border-color: var(--color-primary-light, #bae8df) !important;
-      box-shadow: none !important;
-      outline: none;
+      .el-icon,
+      .pre-icon {
+        color: inherit;
+      }
     }
   }
 
@@ -452,31 +470,6 @@ export default {
       box-shadow: none !important;
       outline: none;
     }
-  }
-
-  :deep(.action-item.el-button.el-button--default :is(.pre-icon, .el-icon)),
-  :deep(.action-item.el-dropdown > .el-button.el-button--default :is(.pre-icon, .el-icon)),
-  :deep(
-    .action-item.el-dropdown .el-button-group .el-button.el-button--default :is(.pre-icon, .el-icon)
-  ) {
-    color: var(--color-icon-primary);
-  }
-
-  :deep(
-    .action-item.el-button.el-button--default:is(:hover, :focus, :active) :is(.pre-icon, .el-icon)
-  ),
-  :deep(
-    .action-item.el-dropdown
-      > .el-button.el-button--default:is(:hover, :focus, :active)
-      :is(.pre-icon, .el-icon)
-  ),
-  :deep(
-    .action-item.el-dropdown
-      .el-button-group
-      .el-button.el-button--default:is(:hover, :focus, :active)
-      :is(.pre-icon, .el-icon)
-  ) {
-    color: var(--color-primary);
   }
 
   :deep(.action-item.el-button.el-button--primary.is-plain :is(.pre-icon, .el-icon)),

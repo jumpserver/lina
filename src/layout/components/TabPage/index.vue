@@ -72,10 +72,10 @@
                         :show-after="500"
                         effect="dark"
                         placement="bottom"
-                        popper-class="help-tips"
+                        popper-class="tab-page-help-tip"
                       >
                         <template #content>
-                          <div v-sanitize="item.helpTip" class="page-help-content" />
+                          <div v-sanitize="item.helpTip" />
                         </template>
                         <span>
                           <el-button class="help-msg-btn">
@@ -671,6 +671,8 @@ export default {
   --el-tabs-header-height: var(--tab-page-header-height, 34px);
   --tab-page-navigation-background-color: var(--page-background-color, #fff);
   --tab-more-width: 36px;
+  --tab-press-size: 26px;
+  --tab-label-inset: var(--page-heading-icon-inset, 6px);
 
   display: flex;
   flex: 0 0 auto;
@@ -678,6 +680,10 @@ export default {
   min-width: 0;
   margin-inline: var(--tab-page-inline-padding, var(--page-inline-padding, 20px));
   background-color: var(--tab-page-navigation-background-color);
+
+  @media (hover: hover) and (pointer: fine) {
+    --tab-label-inset: min(10px, var(--tab-page-item-padding, 18px));
+  }
 
   > .tab-page-tabs {
     flex: 1 1 0;
@@ -743,9 +749,9 @@ export default {
 
   // Keep the full-height touch target, but confine feedback to the icon.
   .el-icon {
-    width: 26px;
-    height: 26px;
-    border-radius: 4px;
+    width: var(--tab-press-size);
+    height: var(--tab-press-size);
+    border-radius: var(--list-corner-radius, 4px);
     pointer-events: none;
     transition: background-color 120ms ease;
   }
@@ -872,9 +878,21 @@ export default {
   border: 0;
   border-radius: 0;
   user-select: none;
+  -webkit-tap-highlight-color: transparent;
   transition:
     color 120ms ease,
     background-color 120ms ease;
+
+  &:active:not(.is-disabled) .tab-page-submenu-item-wrapper::before {
+    background-color: var(--el-fill-color-light);
+    transition-duration: 0s;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(.is-disabled) .tab-page-submenu-item-wrapper::before {
+      background-color: var(--el-fill-color-light);
+    }
+  }
 
   &.is-active {
     z-index: 2;
@@ -943,16 +961,38 @@ export default {
 }
 
 .page-submenu :deep(.el-tabs__nav > .el-tabs__active-bar + .el-tabs__item) {
-  padding-left: var(--page-heading-icon-inset, 6px);
+  padding-left: var(--tab-label-inset);
 }
 
 .page-submenu :deep(.tab-page-submenu-item-wrapper) {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   height: 100%;
   padding: 0;
   line-height: 1;
+
+  // Keep hover padding out of the label width used for overflow detection.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 calc(-1 * var(--tab-label-inset));
+    z-index: -1;
+    height: 30px;
+    max-height: calc(100% - 4px);
+    margin-block: auto;
+    border-radius: var(--list-corner-radius, 4px);
+    pointer-events: none;
+    transition: background-color 120ms ease;
+
+    @media (hover: hover) and (pointer: fine) {
+      // Bias the centered background down half a pixel to align with the text.
+      top: 1px;
+      height: 34px;
+    }
+  }
 }
 
 .page-submenu :deep(.el-tabs__item .el-tooltip__trigger),
@@ -1020,8 +1060,8 @@ export default {
     display: flex;
     align-items: flex-end;
 
-    // A fixed divider makes the varying start of the tabs read as intentional.
-    &::before {
+    // The Teleport target can be empty before the tab labels mount.
+    &:has(.el-tabs__item + .el-tabs__item)::before {
       content: '';
       flex: none;
       align-self: center;
@@ -1241,6 +1281,14 @@ export default {
 </style>
 
 <style lang="scss">
+.tab-page-help-tip {
+  max-width: min(500px, calc(100vw - 24px));
+
+  a {
+    color: var(--color-link);
+  }
+}
+
 // The dropdown teleports to <body>. Keep touch targets roomy on touchscreens.
 .tab-page-more-menu {
   .el-dropdown-menu {

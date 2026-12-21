@@ -54,6 +54,7 @@ export default {
       default: () => {}
     },
     hasMoreActions: defaultTrue,
+    iconOnlyMore: Boolean,
     tableUrl: {
       type: String,
       default: ''
@@ -187,9 +188,12 @@ export default {
         return
       }
       const actions = _.uniqBy([...this.extraMoreActions, ...this.defaultMoreActions], 'name')
+      const title = this.moreActionsTitle || this.$t('MoreActions')
       return {
         name: 'moreActions',
-        title: this.moreActionsTitle || this.$t('MoreActions'),
+        title: this.iconOnlyMore ? '' : title,
+        icon: this.iconOnlyMore ? 'action-more' : '',
+        ariaLabel: title,
         dropdownTitle: this.hasSelectedRows
           ? this.$t('BatchProcessing', { number: this.selectedRows.length })
           : '',

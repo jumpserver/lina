@@ -218,6 +218,7 @@ export default {
       iTableConfig: buildInitialTableConfig(this.tableConfig, this.$route.query),
       iShowTree: this.showTree,
       narrowView,
+      compactTree: false,
       autoCollapsed: narrowView,
       expandShortcutFocus: false,
       toolbarTarget: null,
@@ -278,7 +279,7 @@ export default {
     }
   },
   methods: {
-    registerTreeToolbar(toolbar) {
+    registerTreeToolbar(toolbar, onTreeToggle) {
       // A list passed through the table slot can mount after the tree.
       if (
         !this.$refs.tableColumn?.contains(toolbar) ||
@@ -287,15 +288,37 @@ export default {
         return
       }
       this.toolbarTarget = toolbar
-      return () => {
-        if (this.toolbarTarget === toolbar) this.toolbarTarget = null
+      this.onToolbarTreeToggle = onTreeToggle
+      return {
+        container: this.$refs.treeTableContent,
+        expandedWidth: () => {
+          if (!this.mountTree || !this.showTree || !this.leftWidth) return 0
+          // Keep the expanded width while hidden. Moving the menu in the middle
+          // of a drag would pull the splitter out from under the pointer.
+          const width = this.resizing ? this.resizeStartWidth : this.leftWidth
+          const style = getComputedStyle(this.$refs.treeTableContent)
+          return width + parseFloat(style.getPropertyValue('--tree-resizer-width'))
+        },
+        fit: (compact) => {
+          if (this.compactTree === compact) return false
+          this.compactTree = compact
+          // A manual reopen or drag wins until the next breakpoint crossing.
+          if (this.narrowView || this.resizing) return false
+          const visible = this.treeVisible
+          this.autoCollapsed = compact
+          return visible !== this.treeVisible
+        },
+        release: () => {
+          if (this.toolbarTarget !== toolbar) return
+          this.toolbarTarget = null
+          this.onToolbarTreeToggle = null
+        }
       }
     },
     handleTreeBreakpoint(event) {
-      // The main navigation folds at 992px. Crossing the narrower breakpoint
-      // changes only the automatic state, preserving the user's own choice.
+      // The phone layout can also show the tree above the table on request.
       this.narrowView = event.matches
-      this.autoCollapsed = event.matches
+      this.autoCollapsed = event.matches || this.compactTree
     },
     getConfiguredTreeWidth(containerWidth) {
       const configuredWidth = String(this.treeWidth).trim()
@@ -456,6 +479,7 @@ export default {
       this.$refs.toggleTip?.onClose()
       if (this.treeVisible) this.collapseTreeSidebar(event)
       else this.expandTree(event)
+      this.onToolbarTreeToggle?.()
     },
     collapseTreeSidebar(event) {
       // C sends a keydown. Enter and Space on the button send a click with detail 0.
@@ -535,6 +559,8 @@ export default {
 
 <style lang="scss" scoped>
 .tree-table-content {
+  --tree-resizer-width: 14px;
+
   position: relative;
   display: flex;
   flex-wrap: nowrap;
@@ -581,7 +607,7 @@ export default {
 .tree-resizer {
   position: relative;
   z-index: 5;
-  flex: 0 0 14px;
+  flex: 0 0 var(--tree-resizer-width);
 }
 
 .tree-resize-handle {

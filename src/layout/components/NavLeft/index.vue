@@ -16,7 +16,6 @@
         :default-active="activeMenu"
         :default-openeds="defaultOpensMenu"
         text-color="var(--menu-text)"
-        :text-weigth="600"
         :unique-opened="false"
         class="left-menu"
         mode="vertical"
@@ -133,9 +132,6 @@ export default {
 }
 </script>
 <style lang="scss" scoped>
-$mobileHeight: 40px;
-$origin-color: #ffffff;
-
 .left-side-wrapper {
   .nav-header {
     display: flex;
@@ -147,33 +143,42 @@ $origin-color: #ffffff;
     .active-mobile {
       width: 100%;
       display: none;
+      padding: 0 8px;
+      background: var(--menu-bg);
 
       :deep(.organization) {
-        height: $mobileHeight;
+        --nav-control-radius: var(--list-corner-radius, 4px);
+        height: 40px;
         width: 100%;
-        padding: 0 15px;
-        background: var(--color-primary-dark-1);
-        color: $origin-color;
 
         .el-select__wrapper {
           width: 100%;
+          background: var(--el-fill-color);
+
+          &.is-hovering,
+          &.is-focused {
+            background: var(--el-fill-color-dark);
+          }
         }
 
-        .el-input--prefix {
-          display: flex;
-          align-items: center;
-          height: 40px;
-          line-height: 40px;
+        .el-select__placeholder,
+        .el-select__input {
+          color: var(--menu-text);
         }
 
-        .svg-icon {
-          color: $origin-color !important;
+        .el-select__placeholder.is-transparent {
+          opacity: 0.75;
+        }
+
+        .el-select__prefix .svg-icon {
           margin-right: 0 !important;
+          color: var(--menu-text-active) !important;
         }
-      }
 
-      & :deep(.title-label) {
-        color: $origin-color !important;
+        .el-select__caret {
+          color: var(--menu-text) !important;
+          opacity: 0.7;
+        }
       }
     }
   }
@@ -202,9 +207,7 @@ $origin-color: #ffffff;
     color: var(--menu-text);
     font-size: 13px;
     cursor: pointer;
-    transition:
-      background-color 0.12s,
-      color 0.12s;
+    transition: background-color 0.12s;
 
     .sidebar-collapse-icon {
       flex: 0 0 auto;
@@ -218,8 +221,7 @@ $origin-color: #ffffff;
     }
 
     &:hover {
-      background-color: var(--menu-hover);
-      color: var(--menu-text-active);
+      background-color: var(--sidebar-hover-bg);
     }
 
     &:active {

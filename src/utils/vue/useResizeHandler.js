@@ -14,20 +14,26 @@ export function useResizeHandler() {
   const router = useRouter()
   let content = null
 
+  // Ignore the space freed by the menu itself when deciding to restore it.
+  function expandedContentWidth() {
+    const { container } = content
+    const gained =
+      parseFloat(getComputedStyle(container).getPropertyValue('--sidebar-space-gained')) || 0
+    return container.clientWidth - gained
+  }
+
   function isMobile() {
     // Use viewport width so scrollbars cannot move the responsive breakpoint.
+    if (content?.list) {
+      return window.innerWidth <= WIDTH || expandedContentWidth() <= content.preferredWidth
+    }
     return window.innerWidth <= (content ? COMPACT_MOBILE_WIDTH : WIDTH)
   }
 
   function resizeHandler() {
     if (!document.hidden) {
-      // Measure as if the sidebar were expanded. Folding it frees space,
-      // but that must not immediately trigger an expansion again.
-      if (content) {
-        const { container, preferredWidth } = content
-        const gained =
-          parseFloat(getComputedStyle(container).getPropertyValue('--sidebar-space-gained')) || 0
-        const compact = container.clientWidth - gained <= preferredWidth
+      if (content && !content.list) {
+        const compact = expandedContentWidth() <= content.preferredWidth
         if (store.state.app.sidebar.compact !== compact) {
           store.commit('app/SET_SIDEBAR_COMPACT', compact)
         }
@@ -40,8 +46,8 @@ export function useResizeHandler() {
   }
 
   // Keep the regular breakpoint for lists and forms that do not opt in.
-  function fitSidebarToContent(container, preferredWidth) {
-    const current = { container, preferredWidth }
+  function fitSidebarToContent(container, preferredWidth, { list = false } = {}) {
+    const current = { container, preferredWidth, list }
     content = current
     resizeHandler()
     return () => {

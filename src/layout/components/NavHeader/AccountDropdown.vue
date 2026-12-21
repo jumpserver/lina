@@ -2,18 +2,25 @@
   <div class="header-tools header-profile">
     <HeaderDropdown
       ref="accountDropdown"
-      :label="currentUser.name || $t('AccountMenu.Personal')"
+      :label="currentUser.name || currentUser.username || $t('AccountMenu.Personal')"
       popper-class="nav-account-dropdown"
       max-height="calc(100dvh - 60px)"
       @command="handleClick"
       @visible-change="handleVisibleChange"
     >
       <el-avatar :src="avatarUrl" class="header-avatar" />
-      <span v-if="!isMobile">{{ currentUser.name }}</span>
-      <el-icon class="el-icon--right"><ArrowDown /></el-icon>
+      <span v-if="showHeaderName">{{ currentUser.name }}</span>
+      <svg-icon class="account-chevron" icon-class="tree-chevron" aria-hidden="true" />
       <template #dropdown>
         <el-dropdown-menu>
-          <el-dropdown-item command="ProfileIndex">
+          <li v-if="!showHeaderName" role="presentation" class="account-summary">
+            <el-avatar :size="32" :src="avatarUrl" class="account-summary__avatar" />
+            <div class="account-summary__identity">
+              <strong>{{ currentUser.name || currentUser.username }}</strong>
+              <span v-if="currentUser.name">{{ currentUser.username }}</span>
+            </div>
+          </li>
+          <el-dropdown-item command="ProfileIndex" :divided="!showHeaderName">
             <svg-icon icon-class="nav-setting" />
             {{ $t('AccountMenu.Personal') }}
           </el-dropdown-item>
@@ -90,6 +97,9 @@ export default {
   },
   computed: {
     ...mapGetters(['currentUser', 'isMobile', 'publicSettings', 'themeMode']),
+    showHeaderName() {
+      return !this.isMobile && !!this.currentUser.name
+    },
     languageOptions() {
       return (this.publicSettings.LANGUAGES || []).map(({ code, name }) => ({
         value: code,
@@ -176,6 +186,18 @@ export default {
     height: 100%;
     color: #fff;
   }
+
+  .account-chevron {
+    width: 8px;
+    height: 8px;
+    margin-left: 8px;
+    fill: none;
+    transform: rotate(90deg);
+  }
+
+  .header-avatar + .account-chevron {
+    margin-left: 5px;
+  }
 }
 
 .header-avatar {
@@ -186,8 +208,67 @@ export default {
   background: white;
 }
 
-:global(.nav-account-dropdown .svg-icon) {
-  flex: 0 0 auto;
-  font-size: 14px;
+.account-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  min-width: min(192px, 100vw - 32px);
+  max-width: min(260px, 100vw - 32px);
+  padding: 4px 20px;
+
+  &__avatar {
+    flex: none;
+    background: white;
+  }
+
+  &__identity {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    color: var(--el-text-color-secondary);
+    font-size: var(--dropdown-item-font-size);
+    font-weight: 400;
+    line-height: 16px;
+
+    strong,
+    span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    strong {
+      color: var(--el-text-color-primary);
+      font-size: calc(1em + 1px);
+      font-weight: 600;
+      line-height: 18px;
+    }
+  }
+}
+</style>
+
+<style lang="scss">
+// Inset the background while keeping the full row clickable, including the path to submenus.
+.nav-account-dropdown .el-dropdown-menu__item {
+  --el-dropdown-menuItem-hover-fill: transparent;
+  --el-dropdown-menuItem-hover-color: var(--el-text-color-regular);
+
+  position: relative;
+  isolation: isolate;
+
+  &.is-active {
+    --el-dropdown-menuItem-hover-color: var(--color-primary);
+  }
+
+  &:not(.is-disabled):is(:hover, :focus)::before {
+    content: '';
+    position: absolute;
+    inset: 0 6px;
+    z-index: -1;
+    border-radius: var(--list-corner-radius, 4px);
+    background: var(--el-fill-color);
+    pointer-events: none;
+  }
 }
 </style>

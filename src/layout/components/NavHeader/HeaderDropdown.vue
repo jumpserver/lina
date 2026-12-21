@@ -41,11 +41,8 @@ function focusTrigger() {
 }
 
 function handleTriggerClick() {
-  // Element Plus only applies its hover delays with a single hover trigger.
-  if (menuTrigger.value !== 'hover') return
-  if (trigger.value.getAttribute('aria-expanded') === 'true') {
-    handleClose()
-  } else {
+  // Mouse clicks only open the menu. Element Plus handles tap-to-toggle on touchscreens.
+  if (menuTrigger.value === 'hover' && trigger.value.getAttribute('aria-expanded') !== 'true') {
     dropdown.value.handleOpen()
   }
 }

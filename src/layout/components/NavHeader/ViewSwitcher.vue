@@ -4,6 +4,7 @@
     class="nav-title"
     :trigger="isMobile ? 'click' : 'hover'"
     :placement="isMobile ? 'bottom-start' : 'right-start'"
+    :popper-options="popperOptions"
     :show-timeout="180"
     :hide-timeout="160"
     max-height="calc(100dvh - 150px)"
@@ -13,10 +14,12 @@
   >
     <button
       class="switch-view"
+      :class="{ 'is-pointer': pointerInteraction }"
       type="button"
       aria-haspopup="menu"
       :aria-expanded="visible"
       :aria-label="[title, $t('ChangeViewHelpText')].join(' · ')"
+      @pointerenter="markPointerInteraction"
       @click="openOnDesktop"
     >
       <span v-if="sidebar.opened || isMobile" class="text-overflow">{{ title }}</span>
@@ -30,6 +33,7 @@
           :command="view"
           :aria-current="view.name === currentViewRoute.name ? 'true' : undefined"
         >
+          <svg-icon class="view-check" icon-class="tree-check" aria-hidden="true" />
           <svg-icon class="view-icon" :icon-class="view.meta.icon" aria-hidden="true" />
           <span>{{ view.meta.title }}</span>
         </el-dropdown-item>
@@ -40,14 +44,28 @@
 
 <script>
 import { mapGetters } from 'vuex'
+import inputModality, { markPointerInteraction } from '@/components/Settings/inputModality'
 import store from '@/store'
 import { scopedLocalStorage as localStorage } from '@/utils/storage'
 import { getFirstAccessibleChildPath } from '@/utils/vue'
 
 export default {
   name: 'ViewSwitcher',
+  mixins: [inputModality],
   data() {
-    return { visible: false }
+    return {
+      visible: false,
+      popperOptions: {
+        modifiers: [
+          {
+            name: 'offset',
+            options: {
+              offset: ({ placement }) => (placement === 'right-start' ? [15, 8] : [0, 12])
+            }
+          }
+        ]
+      }
+    }
   },
   computed: {
     ...mapGetters(['currentViewRoute', 'viewRoutes', 'isMobile', 'sidebar']),
@@ -73,6 +91,7 @@ export default {
     }
   },
   methods: {
+    markPointerInteraction,
     openOnDesktop() {
       if (!this.isMobile && !this.visible) this.$refs.dropdown.handleOpen()
     },
@@ -105,6 +124,8 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+@use '@/styles/mixin';
+
 .nav-title {
   display: flex;
   width: 100%;
@@ -120,6 +141,7 @@ export default {
   gap: 12px;
   padding: 0 20px;
   border: 0;
+  outline: 0;
   background: var(--menu-bg);
   color: var(--menu-text);
   font: inherit;
@@ -138,18 +160,15 @@ export default {
     min-width: 0;
   }
 
-  &:hover,
-  &[aria-expanded='true'] {
-    background: var(--menu-hover);
-  }
-
-  &:focus-visible {
+  &:not(.is-pointer):focus-visible {
     outline: 2px solid var(--menu-text-active);
     outline-offset: -3px;
   }
 }
 
-.view-icon {
+.switch-view .view-icon,
+.view-menu .view-icon,
+.view-menu .view-check {
   flex: none;
   width: 16px;
   height: 16px;
@@ -158,13 +177,18 @@ export default {
 .view-menu {
   min-width: min(194px, calc(100vw - 24px));
   max-width: calc(100vw - 24px);
-  padding: 6px;
+  padding: 8px 0;
   background: var(--menu-bg);
 
+  .view-icon {
+    margin-inline: 8px 12px;
+  }
+
   :deep(.el-dropdown-menu__item) {
-    min-height: 38px;
-    padding: 6px 12px;
-    gap: 12px;
+    --el-dropdown-menuItem-hover-color: var(--menu-text);
+
+    min-height: 36px;
+    padding: 6px 16px 6px 12px;
     border-radius: 4px;
     white-space: normal;
     overflow-wrap: anywhere;
@@ -173,18 +197,20 @@ export default {
 
     &:hover,
     &:focus {
-      background: var(--menu-hover);
+      @include mixin.sidebar-row-background;
     }
 
-    &:focus-visible {
+    &:focus-visible:not(:hover) {
       outline: 2px solid var(--menu-text-active);
       outline-offset: -2px;
     }
 
+    &:not([aria-current]) .view-check {
+      visibility: hidden;
+    }
+
     &[aria-current] {
-      font-weight: 600;
-      color: var(--menu-active-text, var(--menu-text-active));
-      background: var(--menu-active-bg, var(--menu-hover));
+      @include mixin.sidebar-row-active;
     }
   }
 }
