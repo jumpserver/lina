@@ -5379,6 +5379,16 @@ sources:
     fr: 1f5d71c9529e65
     pt_br: 1f5d71c9529e65
     vi: 1f5d71c9529e65
+  EditNode:
+    es: 1960582cf31727
+    fr: 1960582cf31727
+    ja: 1960582cf31727
+    ko: 1960582cf31727
+    pt_br: 1960582cf31727
+    ru: 1960582cf31727
+    vi: 1960582cf31727
+    zh: 1960582cf31727
+    zh_hant: 1960582cf31727
   EditRotationConfiguration:
     fr: 19bb38531ad1e7
     pt_br: 19bb38531ad1e7
@@ -7861,6 +7871,16 @@ sources:
   NodeAssetTreePermissionScopeEffective:
     zh: 82756d3ff5ec9
     zh_hant: 82756d3ff5ec9
+  NodeMoveConfirmHint:
+    es: df749bd9dd2b6
+    fr: df749bd9dd2b6
+    ja: df749bd9dd2b6
+    ko: df749bd9dd2b6
+    pt_br: df749bd9dd2b6
+    ru: df749bd9dd2b6
+    vi: df749bd9dd2b6
+    zh: df749bd9dd2b6
+    zh_hant: df749bd9dd2b6
   NodeTree:
     es: 1b82c453dd590f
     fr: 1b82c453dd590f
@@ -15025,6 +15045,26 @@ sources:
     vi: 1487c193ea4e0
     zh: 1487c193ea4e0
     zh_hant: 1487c193ea4e0
+  TreeNodeActionButtons:
+    es: 10181a8712b981
+    fr: 10181a8712b981
+    ja: 10181a8712b981
+    ko: 10181a8712b981
+    pt_br: 10181a8712b981
+    ru: 10181a8712b981
+    vi: 10181a8712b981
+    zh: 10181a8712b981
+    zh_hant: 10181a8712b981
+  TreeNodeActionButtonsHelp:
+    es: 3d51fb6f73173
+    fr: 3d51fb6f73173
+    ja: 3d51fb6f73173
+    ko: 3d51fb6f73173
+    pt_br: 3d51fb6f73173
+    ru: 3d51fb6f73173
+    vi: 3d51fb6f73173
+    zh: 3d51fb6f73173
+    zh_hant: 3d51fb6f73173
   TreePermissionListHelp:
     es: 14dc1b5ad00811
     fr: 14dc1b5ad00811

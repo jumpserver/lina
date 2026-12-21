@@ -13,90 +13,71 @@
     <slot name="search" />
     <div class="x-tree__header-actions">
       <slot name="prepend" />
-      <el-tooltip
+      <el-button
         v-if="showSearch"
-        ref="searchTip"
-        v-bind="toolTipProps"
-        :disabled="$hideButtonTooltips"
+        ref="searchButton"
+        aria-keyshortcuts="T"
+        :aria-expanded="searchVisible"
+        :aria-label="$t('TreeActionSearch')"
+        :title="$hideButtonTooltips ? '' : $t('TreeActionSearch')"
+        :class="{ 'is-search-open': searchVisible, 'is-focus-returned': searchFocusReturned }"
+        class="x-tree__tool-button"
+        @mousedown.prevent
+        @blur="searchFocusReturned = false"
+        @click="toggleSearch"
       >
-        <template #content>
-          <span class="tree-search-tip">
-            {{ $t('TreeActionSearch') }}
-            <kbd aria-hidden="true">T</kbd>
-          </span>
-        </template>
-        <span class="tree-tool-host">
-          <el-button
-            ref="searchButton"
-            aria-keyshortcuts="T"
-            :aria-expanded="searchVisible"
-            :aria-label="$t('TreeActionSearch')"
-            :class="{ 'is-search-open': searchVisible, 'is-focus-returned': searchFocusReturned }"
-            class="x-tree__tool-button"
-            @mousedown.prevent
-            @blur="searchFocusReturned = false"
-            @click="toggleSearch"
-          >
-            <el-icon class="x-tree__tool-icon"><Search /></el-icon>
-          </el-button>
-        </span>
-      </el-tooltip>
-      <el-tooltip
+        <el-icon class="x-tree__tool-icon"><Search /></el-icon>
+      </el-button>
+      <el-dropdown
         v-if="showMenu"
-        ref="settingsTip"
-        v-bind="toolTipProps"
-        :content="$t('TreeSettings')"
-        :disabled="$hideButtonTooltips || menuOpen"
+        v-bind="treeDropdownProps"
+        ref="dropdown"
+        :persistent="false"
+        :max-height="menuMaxHeight"
+        :placement="placement"
+        :popper-class="['x-tree-tools-popper', menuClass].join(' ')"
+        :teleported="teleported"
+        @command="handleCommand"
+        @visible-change="handleMenuVisibility"
       >
-        <span class="tree-tool-host">
-          <el-dropdown
-            v-bind="treeDropdownProps"
-            ref="dropdown"
-            :persistent="false"
-            :max-height="menuMaxHeight"
-            :placement="placement"
-            :popper-class="['x-tree-tools-popper', menuClass].join(' ')"
-            :teleported="teleported"
-            @command="handleCommand"
-            @visible-change="handleMenuVisibility"
+        <el-button
+          :aria-label="$t('TreeSettings')"
+          :title="$hideButtonTooltips || menuOpen ? '' : $t('TreeSettings')"
+          :class="{ 'is-active': menuOpen }"
+          class="x-tree__tool-button tree-settings-trigger"
+          @click="handleMenuTrigger"
+          @keydown.enter.space.down="handleMenuTrigger"
+          @keydown.esc="handleMenuEscape"
+        >
+          <svg-icon class="x-tree__tool-icon" icon-class="list-settings" />
+        </el-button>
+        <template #dropdown>
+          <el-dropdown-menu
+            v-bind="treeMenuProps"
+            class="x-tree-tools__menu"
+            :aria-label="$t('TreeActions')"
+            @focus.self="!pointerInteraction && focusCheckedOption($event)"
           >
-            <el-button
-              :aria-label="$t('TreeSettings')"
-              :class="{ 'is-active': menuOpen }"
-              class="x-tree__tool-button tree-settings-trigger"
-              @click="handleMenuTrigger"
-              @keydown.enter.space.down="handleMenuTrigger"
-              @keydown.esc="handleMenuEscape"
-            >
-              <svg-icon class="x-tree__tool-icon" icon-class="list-settings" />
-            </el-button>
-            <template #dropdown>
-              <el-dropdown-menu
-                v-bind="treeMenuProps"
-                class="x-tree-tools__menu"
-                :aria-label="$t('TreeActions')"
-                @focus.self="!pointerInteraction && focusCheckedOption($event)"
-              >
-                <slot />
-                <template v-if="collapseSidebar">
-                  <li class="x-tree-tools__divider" role="separator" />
-                  <el-dropdown-item command="collapse-sidebar" aria-keyshortcuts="C">
-                    <span class="x-tree-tools__icon"
-                      ><svg-icon icon-class="tree-sidebar-collapse"
-                    /></span>
-                    <span>{{ $t('TreeSidebarCollapse') }}</span>
-                    <kbd class="x-tree-tools__shortcut" aria-hidden="true">C</kbd>
-                  </el-dropdown-item>
-                </template>
-              </el-dropdown-menu>
+            <slot />
+            <template v-if="sidebar">
+              <li class="x-tree-tools__divider" role="separator" />
+              <el-dropdown-item command="collapse-sidebar" aria-keyshortcuts="C">
+                <span class="x-tree-tools__icon"
+                  ><svg-icon icon-class="tree-sidebar-collapse"
+                /></span>
+                <span>{{ $t('TreeSidebarCollapse') }}</span>
+                <kbd class="x-tree-tools__shortcut" aria-hidden="true">C</kbd>
+              </el-dropdown-item>
             </template>
-          </el-dropdown>
-        </span>
-      </el-tooltip>
+          </el-dropdown-menu>
+        </template>
+      </el-dropdown>
       <el-tooltip
-        v-else-if="collapseSidebar"
+        v-else-if="sidebar"
         ref="collapseTip"
-        v-bind="toolTipProps"
+        :hide-after="0"
+        :enterable="false"
+        :trigger-keys="[]"
         :content="$t('TreeSidebarCollapse')"
         :disabled="$hideButtonTooltips"
         :show-after="450"
@@ -155,19 +136,10 @@ const props = defineProps({
 const emit = defineEmits(['toggle-search', 'focus-search', 'command'])
 const slots = useSlots()
 
-const toolTipProps = {
-  placement: 'top',
-  showAfter: 400,
-  hideAfter: 0,
-  enterable: false,
-  triggerKeys: []
-}
 const toolbar = ref(null)
 const getTreeSidebarAction = inject('getTreeSidebarAction', null)
-const collapseSidebar = computed(() => getTreeSidebarAction?.(toolbar.value))
+const sidebar = computed(() => getTreeSidebarAction?.(toolbar.value))
 const searchButton = ref(null)
-const searchTip = ref(null)
-const settingsTip = ref(null)
 const collapseTip = ref(null)
 const searchFocusReturned = ref(false)
 const dropdown = ref(null)
@@ -188,11 +160,10 @@ function updateMenuHeight() {
 function handleCollapse(event) {
   // The tree is hidden with v-show, so its tooltip can outlive the trigger.
   collapseTip.value?.onClose()
-  collapseSidebar.value(event)
+  sidebar.value.toggle(event)
 }
 
 function handleMenuTrigger() {
-  settingsTip.value?.onClose()
   // Element Plus schedules the menu after the trigger event. Escape can arrive first.
   menuOpening = !menuOpen.value
 }
@@ -222,23 +193,23 @@ function focusSearchButton() {
 }
 
 function toggleSearch() {
-  searchTip.value?.onClose()
   emit('toggle-search')
 }
 
 function handleTreeShortcut(event) {
   const key = event.key?.toLowerCase()
-  const collapse = key === 'c' && collapseSidebar.value
+  const toggle = key === 'c' && sidebar.value
+  const owner = toggle ? sidebar.value.getTrigger() : toolbar.value
   const search = key === 't' && (props.showSearch || slots.search) && !menuOpen.value
   if (
-    (!collapse && !search) ||
+    (!toggle && !search) ||
     event.ctrlKey ||
     event.metaKey ||
     event.altKey ||
     event.shiftKey ||
     (!menuOpen.value && event.target?.closest?.('[role="menu"], [role="listbox"]')) ||
-    !isVisible(toolbar.value) ||
-    !canUseSearchShortcut(event, { owner: toolbar.value, popover: '.node-search-popper' })
+    !isVisible(owner) ||
+    !canUseSearchShortcut(event, { owner, popover: '.node-search-popper' })
   ) {
     return
   }
@@ -247,13 +218,12 @@ function handleTreeShortcut(event) {
   if (panel && !panel.contains(toolbar.value)) return
 
   event.preventDefault()
-  if (collapse) {
+  if (toggle) {
     if (menuOpen.value) dropdown.value?.handleClose()
-    collapse(event)
+    sidebar.value.toggle(event)
     return
   }
   if (props.searchVisible || slots.search) {
-    searchTip.value?.onClose()
     emit('focus-search')
   } else {
     toggleSearch()
@@ -268,7 +238,7 @@ onBeforeUnmount(() => {
 
 function handleCommand(command, item, event) {
   if (command === 'collapse-sidebar') {
-    collapseSidebar.value?.(event)
+    sidebar.value?.toggle(event)
     return
   }
   emit('command', command)
@@ -355,24 +325,6 @@ defineExpose({
   background: var(--el-bg-color);
 }
 
-.tree-search-tip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-
-  kbd {
-    display: inline-grid;
-    place-items: center;
-    width: 16px;
-    height: 16px;
-    border-radius: 4px;
-    background: color-mix(in srgb, currentColor 18%, transparent);
-    font: inherit;
-    font-size: 11px;
-    line-height: 1;
-  }
-}
-
 @include treeToolbar.search-transition('x-tree-search');
 
 .x-tree__header-actions {
@@ -428,6 +380,24 @@ defineExpose({
 <style lang="scss">
 @use './XTree/toolbar' as treeToolbar;
 
+kbd.x-tree-tools__shortcut {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 1px solid var(--el-border-color);
+  border-radius: var(--list-corner-radius, 4px);
+  background: var(--el-fill-color-light);
+  color: var(--tree-muted-color);
+  font: 500 10px/1 var(--tree-font-family);
+
+  @media screen and (max-width: 767px), (hover: none) and (pointer: coarse) {
+    display: none;
+  }
+}
+
 @keyframes tree-ring-rotate {
   to {
     transform: rotate(360deg);
@@ -447,6 +417,17 @@ defineExpose({
       color: var(--el-text-color-regular);
     }
   }
+}
+
+.tree-panel,
+.x-tree {
+  --x-tree-icon-size: 14px;
+  --x-tree-toggle-icon-size: 8px;
+  --x-tree-toggle-padding: 5px;
+  --x-tree-icon-gap: 10px;
+  --tree-row-action-gap: 25px;
+  // Align the narrower right-facing tip with the edge of the down chevron.
+  --tree-chevron-offset: 1.625px;
 }
 
 .tree-panel,
@@ -479,6 +460,9 @@ defineExpose({
       var(--el-text-color-primary)
     );
     --tree-active-bg: color-mix(in srgb, var(--el-color-primary) 11%, var(--el-bg-color));
+    html.dark & {
+      --tree-active-bg: color-mix(in srgb, var(--tree-active-color) 26%, var(--el-bg-color));
+    }
   }
 }
 
@@ -564,7 +548,10 @@ defineExpose({
         }
       }
     }
-    &.is-disabled {
+    &.is-disabled[aria-busy='true'] {
+      cursor: progress;
+    }
+    &.is-disabled:not([aria-busy='true']) {
       cursor: not-allowed;
       color: var(--el-text-color-disabled);
     }
@@ -582,7 +569,6 @@ defineExpose({
 
   .x-tree-tools__icon,
   .x-tree-tools__arrow,
-  .x-tree-tools__shortcut,
   .x-tree-tools__check {
     display: inline-flex;
     flex: none;
@@ -606,7 +592,7 @@ defineExpose({
     color: var(--tree-muted-color);
   }
 
-  .is-disabled .x-tree-tools__icon {
+  .is-disabled:not([aria-busy='true']) .x-tree-tools__icon {
     color: inherit;
   }
 
@@ -616,17 +602,16 @@ defineExpose({
     margin-left: auto;
   }
 
-  .x-tree-tools__shortcut {
-    color: var(--tree-chevron-color);
-    font: 400 10px/1 var(--tree-font-family);
-
-    @media screen and (max-width: 767px), (hover: none) and (pointer: coarse) {
-      display: none;
-    }
-  }
-
   .x-tree-tools__check {
     color: var(--el-color-primary);
+  }
+
+  // Center the 16px check and keycap in the same column as the 22px switch.
+  .x-tree-tools__menu:has(.x-tree-settings__toggle) {
+    .x-tree-tools__shortcut,
+    .x-tree-tools__check {
+      margin-right: 3px;
+    }
   }
 
   .x-tree-tools__divider {
@@ -658,6 +643,17 @@ defineExpose({
   .x-tree-settings__toggle .el-switch {
     --el-switch-off-color: var(--tree-chevron-color);
     justify-content: space-between;
+
+    &:has(.x-tree-tools__icon) {
+      color: var(--tree-text-color);
+      font: 400 var(--tree-font-size)/1.5 var(--tree-font-family);
+
+      .el-switch__label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+    }
 
     // Keep the whole menu row clickable around the compact switch.
     .el-switch__core {

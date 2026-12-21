@@ -1655,7 +1655,7 @@
   "RemoveSuccessMsg": "削除成功",
   "RemoveWarningMsg": "削除してもよろしいですか",
   "Rename": "名前変更",
-  "RenameNode": "ノードの名前を変更",
+  "EditNode": "ノードを編集",
   "Reopen": "再オープン",
   "RepeatedPassword": "重複するパスワード",
   "ReplaceNodeAssetsAdminUserWithThis": "アセットの管理者を交換する",
@@ -5541,5 +5541,8 @@
   "TreeAccountScope": "アカウント数",
   "TreeScopeCountListHelp": "ノードの件数と右側の一覧にこの範囲が適用されます。",
   "TreePermissionListHelp": "括弧内の数字は資産の権限ルールの件数です。項目を選択すると、右側の一覧に該当するルールが表示されます。",
-  "TreeActionExpandRoot": "ルートノードを展開"
+  "TreeActionExpandRoot": "ルートノードを展開",
+  "TreeNodeActionButtons": "ノード操作ボタン",
+  "TreeNodeActionButtonsHelp": "ドラッグハンドルと「その他の操作」ボタンを表示します。非表示にしても、ノード名をドラッグして移動したり、ノードを右クリックしてメニューを開いたりできます。",
+  "NodeMoveConfirmHint": "ノードを {path} のように移動しますか？"
 }

@@ -34,6 +34,9 @@
           <template #prefix>
             <el-icon><Search /></el-icon>
           </template>
+          <template v-if="!searchValue" #suffix>
+            <kbd class="x-tree-tools__shortcut" aria-hidden="true">T</kbd>
+          </template>
         </el-input>
       </template>
       <template v-if="$slots['toolbar-prepend']" #prepend>
@@ -52,6 +55,13 @@
         @change="handleAssetScopeChange"
       />
       <slot :close="closeToolsDropdown" name="tools-menu" />
+      <TreeSettingsGroup
+        v-if="hasNodeActionSetting"
+        v-model:enabled="nodeActionsVisible"
+        :title="$t('TreeNodeActionButtons')"
+        toggle-icon="tree-node-actions"
+        :toggle-hint="$t('TreeNodeActionButtonsHelp')"
+      />
       <template #panel-search>
         <el-input
           ref="searchInput"
@@ -66,6 +76,9 @@
           <template #prefix>
             <el-icon><Search /></el-icon>
           </template>
+          <template v-if="!searchValue" #suffix>
+            <kbd class="x-tree-tools__shortcut" aria-hidden="true">T</kbd>
+          </template>
         </el-input>
       </template>
     </TreeToolbar>
@@ -75,6 +88,7 @@
       ref="treeBody"
       :class="{
         'is-empty': !loading && treeData.length === 0,
+        'is-dragging': !!dragPreview,
         'is-scrolled': treeScrolled,
         'is-virtual': useVirtualTree
       }"
@@ -86,6 +100,11 @@
         v-bind="treeRowProps"
         ref="treeViewport"
         class="x-tree__viewport"
+        @dragstart="handleVirtualDragStart"
+        @dragend="virtualDraggingNode && handleVirtualDragEnd()"
+        @dragenter.capture="handleVirtualDragOver"
+        @dragover.capture="handleVirtualDragOver"
+        @dragleave="handleVirtualDragLeave"
         @keydown.capture="handleTreeKeydown"
       >
         <component
@@ -106,18 +125,24 @@
         >
           <template #default="{ node, data }">
             <span
-              :draggable="useVirtualTree ? canDragData(data) : undefined"
+              v-draggable-row="useVirtualTree ? canDragData(data) : undefined"
               :title="getNodeTitle(data)"
               :aria-busy="isNodeLoading(data)"
               :class="{
                 'is-asset': isAssetNode(data),
                 'is-disabled': isNodeDisabled(data),
+                'is-drag-source': dragPreview?.sourceId === data.id,
                 'is-operation-target': isOperationTarget(data),
                 'is-virtual-drop-target': useVirtualTree && isVirtualDropTarget(data)
               }"
               class="x-tree__node"
-              v-on="useVirtualTree ? virtualDragListeners(data, node) : {}"
             >
+              <span
+                v-if="showDragHandle(data)"
+                class="x-tree__node-grip"
+                aria-hidden="true"
+                @click.stop
+              />
               <button
                 :aria-label="getNodeLabel(data)"
                 class="x-tree__node-toggle"
@@ -183,14 +208,13 @@
               </span>
               <TreeRootActions
                 v-if="
-                  (data.id === actionRoot?.id || data.id === touchMenuNodeId) &&
-                  editingKey !== String(data.id)
+                  (data.id === actionRoot?.id || showMenuButton) && editingKey !== String(data.id)
                 "
                 :has-branches="data.id === actionRoot?.id && expandableRoots.length > 0"
                 :expanded="hasExpandedRoot"
                 :show-refresh="data.id === actionRoot?.id && treeSetting.showRefresh"
-                :show-menu="data.id === touchMenuNodeId"
-                :menu-visible="menuVisible"
+                :show-menu="showMenuButton && shouldShowMenu(data)"
+                :menu-visible="menuVisible && currentNode?.id === data.id"
                 :loading="loading"
                 @command="handleTreeToolCommand"
                 @menu-click="toggleNodeMenu($event, data)"
@@ -210,6 +234,47 @@
           :description="$t('Empty')"
           :image-size="56"
         />
+      </div>
+    </div>
+
+    <!-- WebKit needs a rendered drag image to suppress its snapshot of the scrolling label. -->
+    <span v-if="canMove" ref="dragImage" aria-hidden="true" class="x-tree__drag-image" />
+    <div
+      v-if="dragPreview"
+      ref="dragPreviewPanel"
+      class="x-tree-drag-preview"
+      aria-hidden="true"
+      inert
+      :style="{ width: dragPreview.width + 'px' }"
+    >
+      <div
+        v-for="({ node, depth, expanded }, index) in dragPreview.rows"
+        :key="node.id"
+        class="x-tree-drag-preview__row"
+        :class="{ 'is-current': node.id === currentNode?.id }"
+        :style="{ paddingLeft: dragPreview.indent + depth * nodeIndent + 'px' }"
+      >
+        <el-icon
+          class="x-tree-drag-preview__arrow"
+          :class="{ expanded, 'is-leaf': isLeafNode(node) }"
+        >
+          <component :is="treeExpandIcon" />
+        </el-icon>
+        <span class="x-tree__node">
+          <span v-if="index === 0 && showDragHandle(node)" class="x-tree__node-grip" />
+          <span class="x-tree__node-toggle">
+            <slot :data="node" :expanded="expanded" :leaf="isLeafNode(node)" name="node-icon">
+              <TreeFolderIcon :leaf="isLeafNode(node)" :expanded="expanded" />
+            </slot>
+          </span>
+          <span class="x-tree__node-select">
+            <span class="x-tree__node-label">{{ getNodeLabel(node) }}</span>
+            <span v-if="hasNodeAmount(node)" class="x-tree__node-amount"
+              >({{ getNodeAmount(node) }})</span
+            >
+          </span>
+          <TreeRootActions v-if="index === 0 && showMenuButton && shouldShowMenu(node)" show-menu />
+        </span>
       </div>
     </div>
 
@@ -249,6 +314,7 @@
             :label="item.name"
             :danger="item.danger"
             :disabled="checkDisabled(item)"
+            :aria-busy="item.pending?.(currentNode)"
             @click="handleMenuItemClick(item)"
           />
           <div v-if="item.divided" class="x-tree-tools__divider" role="separator" />
@@ -260,12 +326,18 @@
 </template>
 
 <script>
+import { h } from 'vue'
 import TreeContextMenuItem from '@/components/Tree/TreeContextMenuItem.vue'
 import TreeFolderIcon from '@/components/Tree/TreeFolderIcon.vue'
+import TreeMoveMessage from '@/components/Tree/TreeMoveMessage.vue'
 import TreeRootActions from '@/components/Tree/TreeRootActions.vue'
 import TreeSettingsGroup from '@/components/Tree/TreeSettingsGroup.vue'
 import TreeToolbar from '@/components/Tree/TreeToolbar.vue'
-import { useTreeCountVisibility } from '@/components/Tree/countPreference'
+import {
+  useTreeCountVisibility,
+  useTreeVisibilityPreference
+} from '@/components/Tree/countPreference'
+import { useTreeLabelScroll } from '@/components/Tree/labelScroll'
 import { treeMenuProps } from '@/components/Tree/dropdown'
 import { useTreeSearchVisibility } from '@/components/Tree/searchPreference'
 import { nodeAssetMetricsPayload } from '@/components/Tree/metrics'
@@ -280,12 +352,24 @@ import { createXTreeSetting, X_TREE_LOAD_MODES, X_TREE_SEARCH_PLACEMENTS } from 
 import { navigateTree, treeRowProps, updateVirtualRows } from './keyboard'
 import * as _ from 'lodash-es'
 
-const DEFAULT_NODE_INDENT = 10
+const DEFAULT_NODE_INDENT = 16
 const DEFAULT_NODE_ROW_HEIGHT = 28
 const TREE_SCROLLBAR_SIZE = 6
 const TREE_SCROLLBAR_GAP = 3
-// Space for the leading blank and one ellipsis in the 12px monospace label.
+// Space for the leading blank and one ellipsis in the asset address.
 const MIN_ADDRESS_PREVIEW_WIDTH = 15
+
+function canReceiveNode(tree, data) {
+  return tree.canMove && data?.meta?.type === 'node' && data.id !== '-12'
+}
+
+function canDragNode(tree, data) {
+  return (
+    canReceiveNode(tree, data) &&
+    tree.editingKey !== String(data.id) &&
+    !tree.treeSetting.disableMove?.(data)
+  )
+}
 
 function getContextMenuPosition(anchor, menu, showArrow) {
   const padding = 8
@@ -303,15 +387,17 @@ function getContextMenuPosition(anchor, menu, showArrow) {
   const rect = row?.getBoundingClientRect()
   const onRow = rect && clientY >= rect.top && clientY <= rect.bottom
   const center = onRow ? rect.top + rect.height / 2 : clientY
-  // Leave 25px to the tip of the 10px square rotated 45 degrees.
-  const horizontalGap = 25 + 10 / Math.SQRT2
-  const fitsRight = clientX + horizontalGap + width <= right
+  // The arrow points just past More, even if other buttons follow it on the root.
+  const arrowWidth = 10 / Math.SQRT2
+  const horizontalGap = 25 + arrowWidth
+  const rightX = triggerHeight ? anchor.triggerRight + 4 + arrowWidth : clientX + horizontalGap
+  const fitsRight = rightX + width <= right
   // On phones keep the selected label visible to the left of the button.
   if (fitsRight || (!triggerHeight && clientX - horizontalGap - width >= padding)) {
     // Align the first item with the row, moving only the arrow near the bottom.
     const y = clamp(center - 19, bottom - height)
     return {
-      x: fitsRight ? clientX + horizontalGap : clientX - horizontalGap - width,
+      x: fitsRight ? rightX : clientX - horizontalGap - width,
       y,
       arrow: fitsRight ? 'left' : 'right',
       offset: _.clamp(center - y, 12, height - 12)
@@ -359,6 +445,14 @@ function setAssetScopeValue(cookie, setting, value) {
 
 export default {
   name: 'XTree',
+  directives: {
+    // TreeV2 renders indentation and the chevron outside the scoped slot.
+    draggableRow(el, { value, oldValue }) {
+      if (value === undefined || value === oldValue) return
+      const row = el.closest('.el-tree-node__content')
+      if (row) row.draggable = value
+    }
+  },
   components: {
     TreeFolderIcon,
     get TreeContextMenuItem() {
@@ -393,8 +487,15 @@ export default {
     return {
       scrollbarSize: TREE_SCROLLBAR_SIZE,
       treeMenuProps,
-      treeRowProps,
+      treeRowProps: {
+        ...treeRowProps,
+        ...useTreeLabelScroll(
+          '.el-tree-node__content',
+          '.x-tree__node:not(.is-asset) .x-tree__node-label, .is-asset .x-tree__node-label > span:first-child'
+        )
+      },
       ...useTreeSearchVisibility(setting),
+      nodeActionsVisible: useTreeVisibilityPreference(setting.nodeActionsPreferenceKey),
       ...useTreeCountVisibility(showToolbar ? setting : {})
     }
   },
@@ -417,6 +518,7 @@ export default {
       localFilterMode: false,
       localFilterNodeIds: new Set(),
       menuVisible: false,
+      menuKeyboardTrigger: null,
       menuPosition: { x: 0, y: 0 },
       editingKey: '',
       editValue: '',
@@ -456,7 +558,7 @@ export default {
       treeContentWidthFrame: null,
       virtualDraggingNode: null,
       virtualDropTargetId: '',
-      dragPreviewElement: null,
+      dragPreview: null,
       dragSourceAncestorNodes: [],
       dragSourcePlacement: null,
       treeProps: {
@@ -575,10 +677,6 @@ export default {
     actionRoot() {
       return this.treeData[0]
     },
-    touchMenuNodeId() {
-      const node = this.currentNode
-      return this.treeSetting.showTouchMenu && node && this.shouldShowMenu(node) ? node.id : null
-    },
     expandableRoots() {
       if (!this.treeSetting.showCollapse) return []
       return this.treeData.filter(
@@ -635,8 +733,15 @@ export default {
         ]
       }
     },
+    hasNodeActionSetting() {
+      const { readOnly, showMenuButton, showDragHandle } = this.treeSetting
+      return !readOnly && (showMenuButton || showDragHandle)
+    },
+    showMenuButton() {
+      return this.nodeActionsVisible && this.treeSetting.showMenuButton
+    },
     hasTreeMenu() {
-      return this.hasCountSetting || Boolean(this.$slots['tools-menu'])
+      return this.hasCountSetting || this.hasNodeActionSetting || Boolean(this.$slots['tools-menu'])
     },
     hasTreeTools() {
       return (
@@ -657,7 +762,7 @@ export default {
         },
         {
           id: 'm_edit',
-          name: this.$t('RenameNode'),
+          name: this.$t('EditNode'),
           icon: 'action-edit',
           disabled: this.treeSetting.disableUpdate,
           callback: this.startRename,
@@ -672,6 +777,7 @@ export default {
           icon: 'action-delete',
           danger: true,
           disabled: this.treeSetting.disableDelete,
+          pending: this.treeSetting.checkingDelete,
           callback: this.removeTreeNode,
           has: (node) =>
             typeof this.treeSetting.showDelete === 'function'
@@ -698,6 +804,7 @@ export default {
       return (
         !this.treeSetting.readOnly &&
         !this.searchMode &&
+        this.treeSetting.showUpdate !== false &&
         this.treeSetting.edit?.drag?.isMove !== false
       )
     },
@@ -831,7 +938,6 @@ export default {
     this.structureAbortController?.abort()
     this.childrenAbortControllers.forEach((controller) => controller.abort())
     this.childrenAbortControllers.clear()
-    this.removeDragPreview()
   },
   methods: {
     getDataSourcePayload(operation, payload = {}) {
@@ -873,6 +979,7 @@ export default {
       })
     },
     teardownRuntimeEffects({ preserveAmountRefresh = false } = {}) {
+      this.removeDragPreview()
       this.hideNodeAmountTooltip()
       this.runtimeEffectsActive = false
       this.runtimeEffectsGeneration += 1
@@ -1041,9 +1148,11 @@ export default {
     },
     getNodeTitle(node) {
       const label = this.getNodeLabel(node)
-      if (!this.treeSetting.amountsEnabled) return label
-      const amount = this.getNodeAmount(node)
+      const amount = this.treeSetting.amountsEnabled ? this.getNodeAmount(node) : null
       return Number.isFinite(amount) ? `${label} (${amount})` : label
+    },
+    showDragHandle(node) {
+      return this.nodeActionsVisible && this.treeSetting.showDragHandle && this.canDragData(node)
     },
     isAssetNode(node) {
       return node?.meta?.type === 'asset'
@@ -1501,11 +1610,11 @@ export default {
       }
       return rows
     },
-    collectExpandedTreeRowEntries() {
+    collectExpandedTreeRowEntries(roots = this.treeData) {
       const entries = []
       const stack = []
-      for (let index = this.treeData.length - 1; index >= 0; index -= 1) {
-        stack.push({ depth: 0, node: this.treeData[index] })
+      for (let index = roots.length - 1; index >= 0; index -= 1) {
+        stack.push({ depth: 0, node: roots[index] })
       }
       while (stack.length) {
         const entry = stack.pop()
@@ -2470,6 +2579,7 @@ export default {
       }
     },
     async loadVirtualNodeChildren(data) {
+      if (data?._childrenLoading) return data._childrenLoading
       const reloadProjectedChildren = Boolean(
         this.isNodeChildrenProjection(data) && data?._reloadProjectedChildren
       )
@@ -2478,16 +2588,22 @@ export default {
       if (
         !this.isLazyLoad ||
         data?._isLeaf ||
-        data?._childrenLoading ||
         ((data?.children?.length || data?._childrenPagination?.hasMore) && !reloadProjectedChildren)
       ) {
         return
       }
+      data._childrenLoading = this.fetchVirtualNodeChildren(data)
+      try {
+        await data._childrenLoading
+      } finally {
+        data._childrenLoading = false
+      }
+    },
+    async fetchVirtualNodeChildren(data) {
       const requestKey = String(data.id)
       this.childrenAbortControllers.get(requestKey)?.abort()
       const controller = new AbortController()
       this.childrenAbortControllers.set(requestKey, controller)
-      data._childrenLoading = true
       try {
         const { children: normalizedChildren, response } =
           await this.requestFirstPopulatedNodeChildren(data, {
@@ -2514,7 +2630,6 @@ export default {
           this.$log?.warn?.('Load tree node children failed', error)
         }
       } finally {
-        data._childrenLoading = false
         if (this.childrenAbortControllers.get(requestKey) === controller) {
           this.childrenAbortControllers.delete(requestKey)
         }
@@ -3035,12 +3150,14 @@ export default {
       this.openNodeMenu(data, event)
     },
     toggleNodeMenu(event, data) {
-      if (this.menuVisible) {
+      if (this.menuVisible && this.currentNode?.id === data.id) {
         this.hideRMenu()
         return
       }
       const rect = event.currentTarget.getBoundingClientRect()
       this.openNodeMenu(data, {
+        keyboardTrigger: event.detail === 0 ? event.currentTarget : null,
+        triggerRight: rect.right,
         triggerHeight: rect.height,
         clientX: rect.left + rect.width / 2,
         clientY: rect.top + rect.height / 2
@@ -3054,6 +3171,7 @@ export default {
       this.currentNode = data
       this.$refs.tree?.setCurrentKey(data.id)
       this.menuVisible = true
+      this.menuKeyboardTrigger = anchor.keyboardTrigger
       this.menuPosition = { x: anchor.clientX, y: anchor.clientY }
       this.$nextTick(() => {
         const menu = this.$refs.contextMenu
@@ -3065,6 +3183,7 @@ export default {
     },
     hideRMenu() {
       this.menuVisible = false
+      this.menuKeyboardTrigger = null
     },
     handleContextMenuScroll(event) {
       if (this.menuVisible && !this.$refs.contextMenu?.contains(event.target)) {
@@ -3084,6 +3203,7 @@ export default {
       }
       event.preventDefault()
       event.stopPropagation()
+      this.menuKeyboardTrigger?.focus({ preventScroll: true })
       this.hideRMenu()
     },
     handleContextMenuClick(event) {
@@ -3110,13 +3230,13 @@ export default {
     },
     async ensureExpanded(data) {
       const node = this.$refs.tree?.getNode(data.id)
-      if (!node || node.expanded) {
-        return
-      }
+      if (!node) return
       if (this.useVirtualTree) {
-        this.$refs.tree?.expandNode(node)
-        return
+        if (!node.expanded) this.$refs.tree.expandNode(node)
+        // The first child page replaces parent.children. Wait before inserting the new row.
+        return data._childrenLoading
       }
+      if (node.expanded) return
       await new Promise((resolve) => {
         const timer = window.setTimeout(resolve, 1200)
         node.expand(() => {
@@ -3285,28 +3405,25 @@ export default {
       this.$message.success(this.$tc('DeleteSuccessMsg'))
     },
     allowDrag(node) {
-      return this.canMove && node.data?.meta?.type === 'node' && node.data.id !== '-12'
+      return canDragNode(this, node.data)
     },
     canDragData(data) {
-      return this.canMove && data?.meta?.type === 'node' && data.id !== '-12'
+      return canDragNode(this, data)
     },
-    virtualDragListeners(data, node) {
-      return {
-        dragstart: (event) => {
-          event.stopPropagation()
-          this.handleVirtualDragStart(event, data, node)
-        },
-        dragend: this.handleVirtualDragEnd,
-        dragenter: (event) => this.handleVirtualDragOver(event, data),
-        dragover: (event) => this.handleVirtualDragOver(event, data),
-        dragleave: (event) => this.handleVirtualDragLeave(event, data)
-      }
+    getVirtualRowNode(event) {
+      const key = event.target.closest('.el-tree-node')?.dataset.key
+      const tree = this.$refs.tree
+      return key && (tree.getNode(key) ?? tree.getNode(Number(key)))
     },
-    handleVirtualDragStart(event, data, node) {
-      if (!this.canDragData(data)) {
+    handleVirtualDragStart(event) {
+      if (!this.useVirtualTree || !event.target.matches('.el-tree-node__content')) return
+      event.stopPropagation()
+      const node = this.getVirtualRowNode(event)
+      if (!node || !this.canDragData(node.data)) {
         event.preventDefault()
         return
       }
+      const { data } = node
       this.virtualDraggingNode = data
       this.virtualDropTargetId = ''
       this.dragSourceAncestorNodes = this.collectAncestorNodeData(node)
@@ -3321,14 +3438,6 @@ export default {
       this.dragSourceAncestorNodes = []
       this.dragSourcePlacement = null
       this.removeDragPreview()
-    },
-    canUseVirtualDropTarget(data) {
-      return Boolean(
-        this.virtualDraggingNode &&
-        this.canDragData(data) &&
-        String(this.virtualDraggingNode.id) !== String(data.id) &&
-        !this.isTreeNodeDescendant(this.virtualDraggingNode, data)
-      )
     },
     isVirtualDropTarget(data) {
       return Boolean(
@@ -3347,20 +3456,27 @@ export default {
       }
       return this.getNodeAmountKey(data) === String(operationNodeId)
     },
-    handleVirtualDragOver(event, data) {
-      if (!this.canUseVirtualDropTarget(data)) {
+    handleVirtualDragOver(event) {
+      if (!this.virtualDraggingNode) return
+      // TreeV2 accepts dragover across the whole row, including the indent and chevron
+      // outside the node slot. Reject invalid destinations before its handler runs.
+      const node = this.getVirtualRowNode(event)
+      if (!node || !this.allowDrop({ data: this.virtualDraggingNode }, node, 'inner')) {
+        event.stopPropagation()
+        if (event.dataTransfer) event.dataTransfer.dropEffect = 'none'
+        this.virtualDropTargetId = ''
         return
       }
       event.preventDefault()
       if (event.dataTransfer) {
         event.dataTransfer.dropEffect = 'move'
       }
-      if (String(this.virtualDropTargetId) !== String(data.id)) {
-        this.virtualDropTargetId = data.id
+      if (String(this.virtualDropTargetId) !== String(node.data.id)) {
+        this.virtualDropTargetId = node.data.id
       }
     },
-    handleVirtualDragLeave(event, data) {
-      if (this.isVirtualDropTarget(data) && !event.currentTarget.contains(event.relatedTarget)) {
+    handleVirtualDragLeave(event) {
+      if (this.virtualDraggingNode && !event.currentTarget.contains(event.relatedTarget)) {
         this.virtualDropTargetId = ''
       }
     },
@@ -3377,7 +3493,7 @@ export default {
       this.setDragPreview(event, node.data)
     },
     handleNodeDragEnd(draggingNode, dropNode, type) {
-      this.removeDragPreview()
+      this.removeDragPreview(!dropNode || type === 'none')
       if (!dropNode || type === 'none') {
         this.dragSourceAncestorNodes = []
         this.dragSourcePlacement = null
@@ -3395,28 +3511,85 @@ export default {
       return ancestors
     },
     setDragPreview(event, data) {
-      if (!event.dataTransfer) {
-        return
+      const row = event.target
+        .closest('.el-tree-node')
+        ?.querySelector(':scope > .el-tree-node__content')
+      if (!row || !event.dataTransfer) return
+
+      event.dataTransfer.setDragImage(this.$refs.dragImage, 0, 0)
+      this.hideNodeAmountTooltip()
+      const rect = row.getBoundingClientRect()
+      const grip = row.querySelector('.x-tree__node-grip')?.getBoundingClientRect()
+      const entries = this.collectExpandedTreeRowEntries([data])
+      const limit = Math.ceil(window.innerHeight / this.nodeRowHeight)
+      this.dragPreview = {
+        sourceId: data.id,
+        width: rect.width,
+        indent: parseFloat(row.style.paddingLeft) || 0,
+        // Anchor the pointer to the grip even when the drag started on the name.
+        offsetX: grip?.width ? grip.left - rect.left + grip.width / 2 : event.clientX - rect.left,
+        offsetY: rect.height / 2,
+        rows: entries.slice(0, limit).map(({ node, depth }) => ({
+          node,
+          depth,
+          expanded: this.expandedNodeIds.has(String(node.id))
+        }))
       }
-      this.removeDragPreview()
-      const preview = document.createElement('div')
-      preview.className = 'x-tree-drag-preview'
-      const icon = event.currentTarget?.querySelector('.x-tree__node-icon svg')?.cloneNode(true)
-      if (icon) {
-        icon.classList.add('x-tree-drag-preview__icon')
-        preview.appendChild(icon)
-      }
-      const label = document.createElement('span')
-      label.className = 'x-tree-drag-preview__label'
-      label.textContent = this.getNodeLabel(data)
-      preview.appendChild(label)
-      document.body.appendChild(preview)
-      event.dataTransfer.setDragImage(preview, 12, preview.offsetHeight + 8)
-      this.dragPreviewElement = preview
+      document.addEventListener('dragover', this.positionDragPreview, true)
+      // A virtual row can be recycled before its own dragend arrives.
+      document.addEventListener('drop', this.finishDragPreview, true)
+      document.addEventListener('dragend', this.finishDragPreview, true)
+      this.$nextTick(() => this.positionDragPreview(event))
+
+      // Fold only the renderer after native dragstart. Keep the user's expansion state intact.
+      if (!this.dragPreview.rows[0].expanded) return
+      const preview = this.dragPreview
+      requestAnimationFrame(() => {
+        if (this.dragPreview !== preview) return
+        if (this.useVirtualTree) {
+          const branch = new Set(entries.map(({ node }) => String(node.id)))
+          this.$refs.tree?.setExpandedKeys(
+            [...this.expandedNodeIds].filter((id) => !branch.has(id))
+          )
+        } else {
+          this.$refs.tree?.getNode(data.id)?.collapse()
+        }
+      })
     },
-    removeDragPreview() {
-      this.dragPreviewElement?.remove()
-      this.dragPreviewElement = null
+    positionDragPreview({ clientX, clientY }) {
+      const panel = this.$refs.dragPreviewPanel
+      if (!panel || !this.dragPreview) return
+      const { offsetX, offsetY } = this.dragPreview
+      panel.style.transform = `translate3d(${clientX - offsetX}px, ${clientY - offsetY}px, 0)`
+    },
+    finishDragPreview(event) {
+      if (
+        event.type === 'drop' &&
+        this.dragSourcePlacement &&
+        this.$refs.treeViewport?.contains(event.target)
+      ) {
+        this.dragSourcePlacement.dropKey = event.target.closest('.el-tree-node')?.dataset.key
+      }
+      // Let the row's drop handler read the source and destination first.
+      const preview = this.dragPreview
+      requestAnimationFrame(() => {
+        if (preview && this.dragPreview === preview) this.handleVirtualDragEnd()
+      })
+    },
+    removeDragPreview(restore = true) {
+      if (!this.dragPreview) return
+      document.removeEventListener('dragover', this.positionDragPreview, true)
+      document.removeEventListener('drop', this.finishDragPreview, true)
+      document.removeEventListener('dragend', this.finishDragPreview, true)
+      const { sourceId, rows } = this.dragPreview
+      this.dragPreview = null
+      this.virtualDropTargetId = ''
+      if (!restore || !rows[0].expanded) return
+      if (this.useVirtualTree) {
+        this.$refs.tree?.setExpandedKeys([...this.expandedNodeIds])
+      } else {
+        this.$refs.tree?.getNode(sourceId)?.expand()
+      }
     },
     restoreDraggedNode(data) {
       if (this.useVirtualTree || !this.dragSourcePlacement) {
@@ -3432,6 +3605,10 @@ export default {
       } else {
         tree?.append(data, parentData)
       }
+      this.restoreMovedBranchState(data)
+    },
+    restoreMovedBranchState(data) {
+      const tree = this.$refs.tree
       this.$nextTick(() => {
         if (String(this.currentNode?.id) === String(data.id)) {
           tree?.setCurrentKey(data.id)
@@ -3449,14 +3626,15 @@ export default {
       })
     },
     async requestDropConfirmation(draggingNode, dropNode) {
-      const message = this.$t('NodeMoveConfirmMessage', {
+      const message = h(TreeMoveMessage, {
         src: this.getNodeLabel(draggingNode.data),
         dst: this.getNodeLabel(dropNode.data)
       })
       try {
-        await this.$alert(message, this.$t('NodeMoveConfirmTitle'), {
-          type: 'info',
-          showCancelButton: true,
+        await this.$confirm(message, this.$t('NodeMoveConfirmTitle'), {
+          customClass: 'tree-move-confirm',
+          closeOnClickModal: false,
+          closeOnPressEscape: true,
           confirmButtonText: this.$t('Confirm'),
           cancelButtonText: this.$t('Cancel')
         })
@@ -3466,32 +3644,15 @@ export default {
       }
     },
     handleVirtualNodeDrop(data, node) {
-      this.virtualDropTargetId = ''
-      if (
-        !this.virtualDraggingNode ||
-        !this.canDragData(data) ||
-        this.virtualDraggingNode.id === data.id ||
-        this.isTreeNodeDescendant(this.virtualDraggingNode, data)
-      ) {
+      if (!this.virtualDraggingNode) return
+      if (!this.isVirtualDropTarget(data)) {
+        this.handleVirtualDragEnd()
         return
       }
       const draggingNode = { data: this.virtualDraggingNode }
       this.virtualDraggingNode = null
+      this.removeDragPreview()
       this.handleNodeDrop(draggingNode, node, 'inner')
-    },
-    isTreeNodeDescendant(parent, target) {
-      const targetId = String(target.id)
-      const stack = [...(parent.children || [])]
-      while (stack.length) {
-        const node = stack.pop()
-        if (String(node.id) === targetId) {
-          return true
-        }
-        if (node.children?.length) {
-          stack.push(...node.children)
-        }
-      }
-      return false
     },
     moveVirtualTreeNode(node, target, sourceAncestors) {
       const sourceParent = sourceAncestors[0]
@@ -3544,17 +3705,32 @@ export default {
       }
     },
     allowDrop(draggingNode, dropNode, type) {
-      return (
-        this.canMove &&
-        type === 'inner' &&
-        dropNode.data?.meta?.type === 'node' &&
-        draggingNode.data.id !== dropNode.data.id
-      )
+      if (
+        type !== 'inner' ||
+        !canDragNode(this, draggingNode.data) ||
+        !canReceiveNode(this, dropNode.data)
+      ) {
+        return false
+      }
+      // The regular tree reparents the node before emitting node-drop.
+      const parent = this.dragSourceAncestorNodes[0] ?? draggingNode.parent?.data
+      const parentKey = parent?.id ?? this.getParentKey(draggingNode.data)
+      if (parentKey != null && String(parentKey) === String(dropNode.data.id)) return false
+
+      // Walk the destination path instead of scanning the whole branch on every dragover.
+      for (let target = dropNode; target; target = target.parent) {
+        if (String(target.data?.id) === String(draggingNode.data.id)) return false
+      }
+      return true
     },
     async handleNodeDrop(draggingNode, dropNode, type) {
       const sourceAncestors = [...this.dragSourceAncestorNodes]
       const sourcePlacement = this.dragSourcePlacement
-      if (type !== 'inner') {
+      // Element Plus can emit node-drop for its last hover even on Escape or a release outside.
+      if (
+        (sourcePlacement && sourcePlacement.dropKey !== String(dropNode.data.id)) ||
+        !this.allowDrop(draggingNode, dropNode, type)
+      ) {
         this.dragSourceAncestorNodes = []
         this.restoreDraggedNode(draggingNode.data)
         this.dragSourcePlacement = null
@@ -3585,6 +3761,7 @@ export default {
           this.moveVirtualTreeNode(draggingNode.data, dropNode.data, sourceAncestors)
         } else {
           this.syncMovedNodeLeafStates(dropNode, sourcePlacement)
+          this.restoreMovedBranchState(draggingNode.data)
         }
         this.refreshNodeAmounts([...sourceAncestors, ...targetAncestors])
         this.$message.success(this.$tc('UpdateSuccessMsg'))
@@ -3871,11 +4048,18 @@ export default {
 
 .x-tree {
   --x-tree-font-size: var(--tree-font-size);
-  --x-tree-icon-size: 14px;
-  --x-tree-toggle-icon-size: 8px;
-  --x-tree-toggle-padding: 5px;
-  --x-tree-icon-gap: 10px;
   --x-tree-label-min-width: calc(var(--x-tree-font-size) * 8);
+  --tree-drag-tint: var(--el-color-primary);
+  --tree-drag-source: 15%;
+  --tree-drag-preview: 21%;
+  --tree-drag-target: 30%;
+
+  html.dark & {
+    --tree-drag-tint: var(--tree-active-color);
+    --tree-drag-source: 21%;
+    --tree-drag-preview: 29%;
+    --tree-drag-target: 38%;
+  }
 
   display: flex;
   flex-direction: column;
@@ -3897,8 +4081,12 @@ export default {
   min-width: 80px;
 }
 
-.x-tree__body {
+.x-tree__body,
+.x-tree-drag-preview {
   --x-tree-row-padding-right: 10px;
+}
+
+.x-tree__body {
   container-type: inline-size;
 
   box-sizing: border-box;
@@ -4045,9 +4233,13 @@ export default {
   border-radius: var(--list-corner-radius, 4px);
   padding-right: var(--x-tree-row-padding-right);
   user-select: none;
-  transition:
-    color 0.15s ease,
-    background-color 0.15s ease;
+  // Paint the row and its hover-only actions in the same frame.
+  transition: none;
+}
+
+.x-tree:has(> .x-tree-menu-anchor[data-arrow='left'])
+  :deep(.x-tree__node-menu-trigger[aria-expanded='true'] ~ button) {
+  visibility: hidden;
 }
 
 .x-tree__viewport:not(.is-keyboard) :deep(.el-tree-node__content:hover),
@@ -4071,29 +4263,21 @@ export default {
   color: var(--el-color-warning-dark-2);
 }
 
-.x-tree__body :deep(.el-tree-node.is-drop-inner > .el-tree-node__content) {
-  color: var(--el-color-primary);
-  background: var(--el-color-primary-light-9);
-  box-shadow: inset 0 0 0 1px var(--el-color-primary);
+.x-tree__body.is-dragging :deep(.el-tree-node__content:has(.is-drag-source)) {
+  --row-action-display: inline-flex;
+  --x-tree-count-color: currentColor;
+  color: var(--tree-active-color);
+  background: color-mix(in srgb, var(--tree-drag-tint) var(--tree-drag-source), var(--el-bg-color));
 }
 
-.x-tree__body.is-virtual :deep(.el-tree-node__content:has(.x-tree__node.is-virtual-drop-target)) {
-  color: var(--el-color-primary);
-  background: var(--el-color-primary-light-9);
-  box-shadow: inset 0 0 0 1px var(--el-color-primary);
+.x-tree__body.is-dragging :deep(.el-tree-node.is-drop-inner > .el-tree-node__content),
+.x-tree__body.is-dragging :deep(.el-tree-node__content:has(.is-virtual-drop-target)) {
+  --x-tree-count-color: currentColor;
+  color: var(--tree-active-color);
+  background: color-mix(in srgb, var(--tree-drag-tint) var(--tree-drag-target), var(--el-bg-color));
 }
 
-.x-tree__body :deep(.el-tree-node.is-drop-inner > .el-tree-node__content) .x-tree__node-icon,
-.x-tree__body :deep(.el-tree-node.is-drop-inner > .el-tree-node__content) .x-tree__node-label,
-.x-tree__body.is-virtual
-  :deep(.el-tree-node__content:has(.x-tree__node.is-virtual-drop-target))
-  .x-tree__node-icon,
-.x-tree__body.is-virtual
-  :deep(.el-tree-node__content:has(.x-tree__node.is-virtual-drop-target))
-  .x-tree__node-label {
-  color: var(--el-color-primary);
-}
-
+.x-tree-drag-preview__arrow,
 .x-tree__body :deep(.el-tree-node__expand-icon) {
   box-sizing: content-box;
   display: inline-flex;
@@ -4107,16 +4291,13 @@ export default {
   padding: var(--x-tree-toggle-padding);
   color: var(--tree-chevron-color);
   font-size: var(--x-tree-toggle-icon-size);
-  transition:
-    transform 0.15s ease-out,
-    color 0.15s;
+  transition: transform 0.15s ease-out;
 
-  // Align the narrower right-facing tip with the edge of the down chevron.
-  path {
+  use {
     transition: transform 0.15s ease-out;
   }
-  &:not(.expanded) path {
-    transform: translateX(1.625px);
+  &:not(.expanded) use {
+    transform: translateX(var(--tree-chevron-offset));
   }
 }
 
@@ -4175,6 +4356,47 @@ export default {
   opacity: 0.45;
 }
 
+.x-tree__node-grip {
+  display: none;
+  position: absolute;
+  // Anchor to the full row so nesting only shifts the chevron and label.
+  left: 0;
+  top: 0;
+  width: 14px;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  color: var(--tree-chevron-color);
+  cursor: move;
+
+  &::before {
+    content: '';
+    width: 2px;
+    height: 2px;
+    box-shadow:
+      -2px -4px,
+      2px -4px,
+      -2px 0,
+      2px 0,
+      -2px 4px,
+      2px 4px;
+  }
+}
+
+.x-tree__node.is-drag-source .x-tree__node-grip,
+.x-tree-drag-preview .x-tree__node-grip {
+  display: flex;
+}
+
+@media (hover: hover) {
+  .x-tree__body:not(.is-dragging)
+    .x-tree__viewport:not(.is-keyboard)
+    :deep(.el-tree-node__content:hover)
+    .x-tree__node-grip {
+    display: flex;
+  }
+}
+
 .x-tree__node-toggle {
   display: inline-flex;
   flex: none;
@@ -4191,12 +4413,12 @@ export default {
   cursor: pointer;
 }
 
-@media (any-pointer: coarse), (hover: none), (max-width: 767px) {
-  // Leave room for the count and all three actions on narrow root rows.
-  .x-tree__node:has(.x-tree__node-menu-trigger) .x-tree__node-label {
-    width: 3em;
-  }
+// Keep at least one character when actions appear, even in a deeply indented row.
+.x-tree__node:has(.x-tree__root-actions, .node-asset-tree__node-tools) .x-tree__node-label {
+  width: 1em;
+}
 
+@media (any-pointer: coarse), (hover: none), (max-width: 767px) {
   .x-tree-context-menu.x-tree-tools-popper :deep(.x-tree-context-menu__item) {
     min-height: clamp(28px, 5vh, 36px);
   }
@@ -4288,6 +4510,10 @@ export default {
   width: 0;
   min-width: var(--x-tree-label-min-width);
   user-select: text;
+
+  :deep(.el-input__wrapper) {
+    border-radius: var(--list-corner-radius, 4px);
+  }
 }
 
 .x-tree__rename :deep(.el-input__inner) {
@@ -4301,46 +4527,69 @@ export default {
 .x-tree__body.is-empty :deep(.el-tree__empty-block) {
   display: none;
 }
+
+.x-tree__drag-image {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+  background: rgba(0, 0, 0, 0.01);
+}
+
+.x-tree-drag-preview {
+  --row-action-display: inline-flex;
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 4000;
+  pointer-events: none;
+  max-height: 100vh;
+  overflow: hidden;
+  border-radius: var(--list-corner-radius, 4px);
+  background: var(--el-bg-color-overlay);
+  box-shadow: var(--el-box-shadow);
+}
+
+.x-tree-drag-preview__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: var(--x-tree-row-height);
+  padding-right: var(--x-tree-row-padding-right);
+
+  &.is-current,
+  &:first-child {
+    --x-tree-count-color: currentColor;
+    color: var(--tree-active-color);
+  }
+
+  &:first-child {
+    background: color-mix(
+      in srgb,
+      var(--tree-drag-tint) var(--tree-drag-preview),
+      var(--el-bg-color)
+    );
+  }
+
+  .x-tree__node,
+  .x-tree__node-select {
+    min-width: 0;
+  }
+}
+
+.x-tree-drag-preview__arrow {
+  &.is-leaf {
+    visibility: hidden;
+  }
+  &.expanded {
+    transform: rotate(90deg);
+  }
+}
 </style>
 
 <style lang="scss">
-.x-tree-drag-preview {
-  position: fixed;
-  top: -1000px;
-  left: -1000px;
-  z-index: 4000;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  max-width: 200px;
-  box-sizing: border-box;
-  padding: 5px 10px;
-  border: 1px solid var(--el-color-primary-light-5);
-  border-radius: 5px;
-  color: var(--el-color-primary);
-  background: var(--el-bg-color-overlay, #fff);
-  box-shadow: var(--el-box-shadow-light);
-  font-size: 12px;
-  line-height: 18px;
-  pointer-events: none;
-  white-space: nowrap;
-}
-
-.x-tree-drag-preview__icon {
-  flex: none;
-  width: 14px;
-  height: 14px;
-  color: var(--el-color-primary);
-  fill: currentColor;
-}
-
-.x-tree-drag-preview__label {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .x-tree-menu-anchor {
   position: fixed;
   z-index: 3000;

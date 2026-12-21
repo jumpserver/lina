@@ -1,7 +1,10 @@
 <template>
-  <div ref="paginationViewport" class="el-page list-pagination-viewport">
+  <div
+    v-if="hasPagination && total > 0"
+    ref="paginationViewport"
+    class="el-page list-pagination-viewport"
+  >
     <el-pagination
-      v-if="hasPagination && total > 0"
       v-bind="{
         popperClass: 'list-page-size-options',
         ...pagerAttrs(paginationCurrentPage, paginationPageSize, total),

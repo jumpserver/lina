@@ -81,7 +81,6 @@ export default {
 <style lang="scss">
 .ticket-user-list-dialog {
   max-width: calc(100vw - 32px);
-  border-radius: 6px;
 
   .el-dialog__header {
     margin-right: 0;

@@ -162,7 +162,6 @@ export default {
 .el-dialog.dialog {
   --el-dialog-padding-primary: 0;
   padding: 0 !important;
-  border-radius: 0.3em;
   max-width: min(calc(100vw - 32px), var(--dialog-max-width));
   min-width: min(var(--dialog-min-width, 0px), calc(100vw - 32px));
 

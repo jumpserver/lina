@@ -199,8 +199,14 @@ export default {
     return {
       registerTreeToolbar: this.registerTreeToolbar,
       // Trees in the right column or its dialogs don't control this sidebar.
-      getTreeSidebarAction: (toolbar) =>
-        this.$refs.treePanel?.contains(toolbar) ? this.collapseTreeSidebar : null
+      getTreeSidebarAction: (toolbar) => {
+        if (!this.$refs.treePanel?.contains(toolbar)) return null
+        return {
+          toggle: this.toggleSidebar,
+          // The toolbar stays mounted behind v-show when the sidebar is collapsed.
+          getTrigger: () => (this.treeVisible ? toolbar : this.$refs.sidebarToggle?.$el)
+        }
+      }
     }
   },
   data() {

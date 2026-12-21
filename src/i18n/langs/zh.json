@@ -1780,7 +1780,7 @@
   "RemoveRotatingCredentialWarning": "移除轮换中的凭据（{names}）会立即撤销访问，并将相关实例移出本轮轮换。请输入原因后继续。",
   "RemoveWarningMsg": "你确定要移除",
   "Rename": "重命名",
-  "RenameNode": "重命名节点",
+  "EditNode": "编辑节点",
   "Reopen": "重新打开",
   "RepeatedPassword": "重复密码",
   "ReplaceNodeAssetsAdminUserWithThis": "替换资产的管理员",
@@ -5560,5 +5560,8 @@
   "TreeAccountScope": "账号数量",
   "TreeScopeCountListHelp": "节点后的数量和右侧列表都按此范围显示。",
   "TreePermissionListHelp": "括号内是资产授权规则的数量，点击可在右侧列表查看。",
-  "TreeActionExpandRoot": "展开根节点"
+  "TreeActionExpandRoot": "展开根节点",
+  "TreeNodeActionButtons": "节点操作按钮",
+  "TreeNodeActionButtonsHelp": "显示拖拽手柄和“更多操作”按钮。无论开启还是关闭，都可右击节点打开菜单，或直接拖拽节点名称调整层级。",
+  "NodeMoveConfirmHint": "确认移动 {path} 吗？"
 }

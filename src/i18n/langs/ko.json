@@ -1720,7 +1720,7 @@
   "RemoveSuccessMsg": "서비스 계정 키",
   "RemoveWarningMsg": "정말로 제거하시겠습니까?",
   "Rename": "이름 변경",
-  "RenameNode": "노드 이름 변경",
+  "EditNode": "노드 편집",
   "Reopen": "다시 열기",
   "RepeatedPassword": "비밀번호 반복",
   "ReplaceNodeAssetsAdminUserWithThis": "자산의 관리자 교체",
@@ -5537,5 +5537,8 @@
   "TreeAccountScope": "계정 수",
   "TreeScopeCountListHelp": "노드별 개수와 오른쪽 목록에 이 범위가 적용됩니다.",
   "TreePermissionListHelp": "괄호 안의 숫자는 자산 권한 규칙 수입니다. 항목을 선택하면 오른쪽 목록에 해당 규칙이 표시됩니다.",
-  "TreeActionExpandRoot": "루트 노드 펼치기"
+  "TreeActionExpandRoot": "루트 노드 펼치기",
+  "TreeNodeActionButtons": "노드 작업 버튼",
+  "TreeNodeActionButtonsHelp": "드래그 핸들과 추가 작업 버튼을 표시합니다. 숨겨도 노드 이름을 드래그해 이동하거나 노드를 마우스 오른쪽 버튼으로 클릭해 메뉴를 열 수 있습니다.",
+  "NodeMoveConfirmHint": "노드를 {path} 방향으로 이동할까요?"
 }

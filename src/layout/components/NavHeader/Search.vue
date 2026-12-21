@@ -754,7 +754,6 @@ export default {
   );
   margin: calc(var(--search-viewport-top, 0px) + var(--search-gap-top)) auto 0;
   border: 1px solid var(--panel-border-color, var(--el-border-color));
-  border-radius: 8px;
   box-shadow:
     0 18px 48px rgba(31, 41, 51, 0.18),
     0 4px 12px rgba(31, 41, 51, 0.08);

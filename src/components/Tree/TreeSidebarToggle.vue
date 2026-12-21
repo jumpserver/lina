@@ -3,7 +3,7 @@
     type="button"
     class="tree-sidebar-toggle"
     :aria-expanded="expanded"
-    :aria-keyshortcuts="expanded ? 'C' : undefined"
+    aria-keyshortcuts="C"
     :aria-label="expanded ? $t('TreeSidebarCollapse') : $t('TreeSidebarExpand')"
   >
     <svg

@@ -305,7 +305,7 @@ export default {
   min-width: 0;
   max-width: calc(100vw - 32px);
   padding: 14px 16px;
-  border-radius: 6px;
+  border-radius: var(--dialog-corner-radius, 4px);
   color: var(--el-text-color-regular);
   font-size: 12px;
   line-height: 1.6;

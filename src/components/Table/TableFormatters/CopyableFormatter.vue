@@ -76,7 +76,7 @@ export default {
     >
       <el-icon>
         <Transition name="copy-icon" mode="out-in">
-          <Check v-if="copied" />
+          <svg-icon v-if="copied" icon-class="tree-check" />
           <CopyDocument v-else />
         </Transition>
       </el-icon>

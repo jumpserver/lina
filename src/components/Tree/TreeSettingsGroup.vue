@@ -15,7 +15,14 @@
         @change="$emit('update:enabled', $event)"
         @keydown.enter.stop
         @keydown.space.stop
-      />
+      >
+        <template v-if="toggleIcon" #inactive>
+          <span class="x-tree-tools__icon" aria-hidden="true">
+            <svg-icon :icon-class="toggleIcon" />
+          </span>
+          <span>{{ title }}</span>
+        </template>
+      </el-switch>
     </li>
   </el-tooltip>
   <li v-else class="x-tree-settings__title">{{ title }}</li>
@@ -49,6 +56,7 @@
 defineProps({
   title: { type: String, required: true },
   enabled: { type: Boolean, default: undefined },
+  toggleIcon: { type: String, default: '' },
   toggleHint: { type: String, default: '' },
   ariaLabel: { type: String, default: '' },
   modelValue: String,

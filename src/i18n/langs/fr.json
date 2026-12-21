@@ -1739,7 +1739,7 @@
   "RemoveSuccessMsg": "Retrait réussi",
   "RemoveWarningMsg": "Voulez-vous vraiment retirer",
   "Rename": "Renommer",
-  "RenameNode": "Renommer le nœud",
+  "EditNode": "Modifier le nœud",
   "Reopen": "Rouvrir",
   "RepeatPassword": "Répéter le mot de passe",
   "RepeatedPassword": "Mot de passe répété",
@@ -5628,5 +5628,8 @@
   "TreeAccountScope": "Nombre de comptes",
   "TreeScopeCountListHelp": "Ce choix détermine les nombres affichés sur les nœuds et le contenu de la liste de droite.",
   "TreePermissionListHelp": "Le nombre entre parenthèses indique le nombre de règles d’autorisation des actifs. Sélectionnez un élément pour afficher ces règles dans la liste de droite.",
-  "TreeActionExpandRoot": "Développer le nœud racine"
+  "TreeActionExpandRoot": "Développer le nœud racine",
+  "TreeNodeActionButtons": "Boutons du nœud",
+  "TreeNodeActionButtonsHelp": "Affiche la poignée de déplacement et le bouton d’actions supplémentaires. Même si vous les masquez, vous pouvez faire glisser le nom du nœud ou ouvrir le menu par un clic droit sur le nœud.",
+  "NodeMoveConfirmHint": "Déplacer le nœud {path} ?"
 }

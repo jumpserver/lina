@@ -1660,7 +1660,7 @@
   "RemoveSuccessMsg": "移除成功",
   "RemoveWarningMsg": "你確定要移除",
   "Rename": "重新命名",
-  "RenameNode": "重新命名節點",
+  "EditNode": "編輯節點",
   "Reopen": "重新打開",
   "RepeatedPassword": "重複密碼",
   "ReplaceNodeAssetsAdminUserWithThis": "替換資產的管理員",
@@ -5539,5 +5539,8 @@
   "TreeAccountScope": "帳號數量",
   "TreeScopeCountListHelp": "節點後的數量與右側清單均依此範圍顯示。",
   "TreePermissionListHelp": "括號內是資產授權規則的數量，點選後可在右側清單查看。",
-  "TreeActionExpandRoot": "展開根節點"
+  "TreeActionExpandRoot": "展開根節點",
+  "TreeNodeActionButtons": "節點操作按鈕",
+  "TreeNodeActionButtonsHelp": "顯示拖曳控點和「更多操作」按鈕。無論開啟或關閉，都可在節點上按右鍵開啟選單，或拖曳節點名稱調整層級。",
+  "NodeMoveConfirmHint": "確認移動 {path} 嗎？"
 }

@@ -2049,7 +2049,7 @@
   "RemoveRotatingCredentialWarning": "Quitar las credenciales en rotación ({names}) revoca el acceso de inmediato y excluye sus instancias de la rotación actual. Introduzca un motivo para continuar.",
   "RemoveWarningMsg": "¿Está seguro de que desea eliminar?",
   "Rename": "Cambiar nombre",
-  "RenameNode": "Renombrar nodo",
+  "EditNode": "Editar nodo",
   "Reopen": "Reabrir",
   "RepeatedPassword": "Repetir Contraseña",
   "ReplaceNodeAssetsAdminUserWithThis": "Administrador de activos de reemplazo",
@@ -5535,5 +5535,8 @@
   "TreeAccountScope": "Número de cuentas",
   "TreeScopeCountListHelp": "Este alcance se aplica a las cifras de los nodos y a la lista de la derecha.",
   "TreePermissionListHelp": "El número entre paréntesis indica cuántas reglas de permisos de activos hay. Selecciona un elemento para verlas en la lista de la derecha.",
-  "TreeActionExpandRoot": "Expandir nodo raíz"
+  "TreeActionExpandRoot": "Expandir nodo raíz",
+  "TreeNodeActionButtons": "Botones del nodo",
+  "TreeNodeActionButtonsHelp": "Muestra el control para arrastrar y el botón de más acciones. Si los ocultas, puedes seguir arrastrando el nombre del nodo o hacer clic derecho en el nodo para abrir el menú.",
+  "NodeMoveConfirmHint": "¿Mover el nodo {path}?"
 }

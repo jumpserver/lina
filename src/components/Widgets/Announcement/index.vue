@@ -181,7 +181,6 @@ export default {
   width: announcement.$width;
   border: 1px solid var(--el-border-color-light);
   --el-dialog-padding-primary: 0px;
-  --el-dialog-border-radius: 0.3em;
 }
 
 :global(.announcement-dialog.el-dialog .el-dialog__header),

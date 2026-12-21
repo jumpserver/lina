@@ -7,12 +7,16 @@ export function getTreeCountPreferenceKey(vm, scope) {
   return `jms.tree.counts.${user}.${page}.${scope}`
 }
 
+export function useTreeVisibilityPreference(key) {
+  const visible = ref(!key || scopedLocalStorage.getItem(key) !== '0')
+  if (key) {
+    watch(visible, (enabled) => scopedLocalStorage.setItem(key, enabled ? '1' : '0'))
+  }
+  return visible
+}
+
 export function useTreeCountVisibility({ countPreferenceKey, showCountToggle = true }) {
   // A tree with fixed counts must ignore a previously saved "off" preference.
-  const key = showCountToggle && countPreferenceKey
-  const countsVisible = ref(!key || scopedLocalStorage.getItem(key) !== '0')
-  if (key) {
-    watch(countsVisible, (visible) => scopedLocalStorage.setItem(key, visible ? '1' : '0'))
-  }
+  const countsVisible = useTreeVisibilityPreference(showCountToggle && countPreferenceKey)
   return { countsVisible, showCountToggle }
 }

@@ -1336,7 +1336,7 @@ onBeforeUnmount(() => {
   overflow: hidden;
   box-sizing: border-box;
   border: 1px solid var(--ai-border);
-  border-radius: 12px;
+  border-radius: var(--dialog-corner-radius, 4px);
   background: var(--panel-background-color, #fff);
   box-shadow: 0 20px 56px rgb(23 43 38 / 22%);
   pointer-events: auto;
