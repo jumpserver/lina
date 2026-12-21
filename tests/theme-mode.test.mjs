@@ -8,7 +8,8 @@ register('./theme-alias-hook.mjs', import.meta.url)
 
 const { getStoredThemeMode, setStoredThemeMode, resolveThemeMode } =
   await import('../src/utils/theme/mode.js')
-const { darkThemeConfig, resolveThemeColors } = await import('../src/utils/theme/palette.js')
+const { darkThemeConfig, resolveThemeColors, ensureContrast, contrastRatio, DARK_BRAND_MIN_CONTRAST } =
+  await import('../src/utils/theme/palette.js')
 const { mix } = await import('../src/utils/theme/mix.js')
 const { changeThemeColors } = await import('../src/utils/theme/index.js')
 
@@ -204,19 +205,75 @@ test('light mode keeps every deployment colour', () => {
   assert.equal(resolved['--page-background-color'], '#fafafa')
 })
 
-test('dark mode keeps brand colours and darkens a custom banner once', () => {
+test('dark mode keeps readable brand colours and darkens a custom banner once', () => {
   const resolved = resolveThemeColors(
     {
-      '--color-primary': '#148f76',
+      '--color-primary': '#1ab394',
       '--page-background-color': '#fafafa',
       '--banner-bg': '#148f76'
     },
     'dark'
   )
 
-  assert.equal(resolved['--color-primary'], '#148f76')
+  assert.equal(resolved['--color-primary'], '#1ab394')
+  assert.equal(resolved['--menu-text-active'], '#1ab394')
   assert.equal(resolved['--page-background-color'], darkThemeConfig['--page-background-color'])
   assert.equal(resolved['--banner-bg'], mix('000000', '148f76', 55))
+})
+
+// Accents from the built-in themes in core (xpack/plugins/interface/themes).
+// Several are tuned for white surfaces and vanish on the dark panel (#18512).
+const builtInThemeAccents = {
+  deep_black: { '--color-primary': '#364152', '--color-link': '#364151' },
+  tech_blue: {
+    '--color-primary': '#174779',
+    '--color-link': '#174776',
+    '--color-success': '#146dca',
+    '--color-danger': '#dc3545'
+  },
+  noble_purple: {
+    '--color-primary': '#783787',
+    '--color-link': '#783786',
+    '--color-info': '#783787'
+  },
+  chinese_red: {
+    '--color-primary': '#e1251b',
+    '--color-link': '#e1251b',
+    '--color-danger': '#122b58'
+  },
+  classic_green: { '--color-primary': '#1ab394', '--color-link': '#1c84c6' }
+}
+
+test('dark mode lifts every built-in theme accent to readable text contrast', () => {
+  const panel = darkThemeConfig['--panel-background-color']
+  for (const [name, colors] of Object.entries(builtInThemeAccents)) {
+    const resolved = resolveThemeColors(colors, 'dark')
+    for (const key of [...Object.keys(colors), '--menu-text-active']) {
+      const ratio = contrastRatio(resolved[key], panel)
+      assert.ok(
+        ratio >= DARK_BRAND_MIN_CONTRAST,
+        `${name} ${key} ${resolved[key]} has contrast ${ratio.toFixed(2)}`
+      )
+    }
+    assert.equal(resolved['--menu-text-active'], resolved['--color-primary'])
+  }
+})
+
+test('light mode leaves built-in theme accents untouched', () => {
+  const resolved = resolveThemeColors(builtInThemeAccents.deep_black, 'light')
+  assert.equal(resolved['--color-primary'], '#364152')
+  assert.equal(resolved['--color-link'], '#364151')
+})
+
+test('ensureContrast keeps the hue and only lightens as far as needed', () => {
+  const panel = darkThemeConfig['--panel-background-color']
+  const lifted = ensureContrast('#174779', panel)
+  const [r, g, b] = [1, 3, 5].map((i) => Number.parseInt(lifted.slice(i, i + 2), 16))
+
+  assert.ok(b > g && g > r, `${lifted} should stay blue`)
+  assert.ok(contrastRatio(lifted, panel) < DARK_BRAND_MIN_CONTRAST + 0.2)
+  assert.equal(ensureContrast('#1ab394', panel), '#1ab394')
+  assert.equal(ensureContrast('rgb(0, 0, 0)', panel), 'rgb(0, 0, 0)')
 })
 
 test('applying the theme resolves the palette exactly once', () => {
