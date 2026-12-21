@@ -6,10 +6,15 @@
       @click="handleClickOutside"
     />
     <div :class="{ 'fixed-header': fixedHeader }" class="disabled-when-print">
-      <NavHeader />
+      <NavHeader
+        :organization-enabled="showOrganization"
+        :show-organization="showOrganization && organizationPlacement === 'header'"
+        @organization-placement="organizationPlacement = $event"
+      />
     </div>
     <div :class="{ hasTagsView: needTagsView }" class="main-container">
       <NavLeft
+        :show-organization="showOrganization && organizationPlacement === 'sidebar'"
         :inert="device === 'mobile' && !sidebar.opened"
         class="sidebar-container disabled-when-print"
       />
@@ -19,8 +24,6 @@
 </template>
 
 <script>
-import { provide } from 'vue'
-import { PAGE_SIDEBAR_FIT } from './components/pageContentLayout'
 import AppMain from './components/AppMain.vue'
 import NavHeader from './components/NavHeader/index.vue'
 import NavLeft from './components/NavLeft/index.vue'
@@ -35,10 +38,15 @@ export default {
     AppMain
   },
   setup() {
-    const { fitSidebarToContent } = useResizeHandler()
-    provide(PAGE_SIDEBAR_FIT, fitSidebarToContent)
+    useResizeHandler()
+  },
+  data() {
+    return { organizationPlacement: null }
   },
   computed: {
+    showOrganization() {
+      return this.$route.meta?.showOrganization !== false && this.$hasLicense()
+    },
     sidebar() {
       return this.$store.state.app.sidebar
     },

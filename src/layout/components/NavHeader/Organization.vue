@@ -1,17 +1,34 @@
 <template>
   <el-select
+    ref="select"
+    :aria-label="$t('ChangeOrganization')"
     :disabled="$route.meta?.disableOrgsChange === true"
+    :filterable="!isCollapse"
     :model-value="currentOrgId"
     :placeholder="$tc('Select')"
     :suffix-icon="TreeChevron"
     class="org-select"
     :style="{ '--org-select-width': selectWidth }"
-    filterable
     popper-class="switch-org"
     @change="changeOrg"
+    @visible-change="handleVisibility"
   >
     <template #prefix>
       <svg-icon icon-class="organization" />
+    </template>
+    <template v-if="isCollapse" #header>
+      <el-input
+        ref="search"
+        v-model="query"
+        :aria-label="$t('Search')"
+        :placeholder="$t('Search')"
+        clearable
+        @keydown="handleSearchKeydown"
+      >
+        <template #prefix>
+          <el-icon><Search /></el-icon>
+        </template>
+      </el-input>
     </template>
 
     <el-option-group
@@ -66,19 +83,14 @@ function orgType(org) {
 
 export default {
   props: {
-    isCollapse: {
-      type: Boolean,
-      default: () => {
-        return true
-      }
-    }
+    isCollapse: Boolean
   },
   setup() {
     return { TreeChevron }
   },
   data() {
     return {
-      orgOption: [],
+      query: '',
       selectWidth: 'auto'
     }
   },
@@ -115,12 +127,17 @@ export default {
       }
       const hasPerms = this.$hasPerm('orgs.view_organization | orgs.add_organization')
       const isConsole = ['console'].includes(this.currentViewRoute.name)
-      return hasPerms && isConsole ? orgActions : {}
+      return hasPerms && isConsole ? orgActions : null
     },
     orgChoicesGroup() {
       const groups = { global: [], system: [], default: [], regular: [] }
       for (const org of this.usingOrgs) {
-        groups[orgType(org)].push(org)
+        const type = orgType(org)
+        if (type === 'regular' && org.id === this.currentOrgId) {
+          groups.regular.unshift(org)
+        } else {
+          groups[type].push(org)
+        }
       }
       return {
         label: this.$t('ChangeOrganization'),
@@ -128,19 +145,26 @@ export default {
       }
     },
     orgGroups() {
-      return [this.orgActionsGroup, this.orgChoicesGroup]
+      const groups = [this.orgActionsGroup, this.orgChoicesGroup].filter(Boolean)
+      const query = this.query.trim().toLowerCase()
+      if (!query) return groups
+      return groups
+        .map(({ label, options }) => ({
+          label,
+          options: options.filter((item) => item.name.toLowerCase().includes(query))
+        }))
+        .filter((group) => group.options.length)
     },
     currentOrgId() {
-      const usingOrgIds = this.usingOrgs.map((o) => o.id)
-      let currentOrgId = this.currentOrg?.id
-      const find = usingOrgIds.indexOf(currentOrgId) > -1
-      if (!find) {
-        currentOrgId = null
-      }
-      return currentOrgId
+      const id = this.currentOrg?.id
+      return this.usingOrgs.some((org) => org.id === id) ? id : null
     }
   },
   watch: {
+    query() {
+      // A filtered list may be shorter than the previous keyboard selection.
+      this.$refs.select.states.hoveringIndex = -1
+    },
     currentOrgDisplayName() {
       this.updateWidth()
     }
@@ -149,6 +173,25 @@ export default {
     this.updateWidth()
   },
   methods: {
+    handleVisibility(open) {
+      if (!this.isCollapse) return
+      if (!open) {
+        this.query = ''
+      } else if (!this.$hideButtonTooltips) {
+        this.$nextTick(() => this.$refs.search?.focus())
+      }
+    },
+    handleSearchKeydown(event) {
+      if (event.isComposing) return
+      if (event.key === 'Escape' && this.query) {
+        event.stopPropagation()
+        this.query = ''
+      } else if (event.key === 'Tab') {
+        this.$refs.select.blur()
+      } else if (['ArrowDown', 'ArrowUp', 'Enter', 'Escape'].includes(event.key)) {
+        this.$refs.select.handleKeydown(event)
+      }
+    },
     orgIcon(org) {
       return orgIcons[orgType(org)]
     },

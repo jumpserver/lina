@@ -633,11 +633,10 @@ export default {
   position: relative;
   display: flex;
   align-items: center;
-  width: 220px;
+  width: var(--search-width);
   height: 40px;
   padding: 5px 0;
-  min-width: 220px;
-  margin-right: 5px;
+  margin-right: var(--search-margin);
 
   .search-trigger {
     display: flex;
@@ -712,12 +711,9 @@ export default {
       }
     }
   }
-}
 
-@media screen and (max-width: 992px) {
-  .global-search {
-    width: 36px;
-    min-width: 36px;
+  &.is-compact {
+    width: var(--search-icon-width);
     margin-right: 0;
 
     .search-trigger {

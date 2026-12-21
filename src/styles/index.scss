@@ -325,8 +325,20 @@ input[type='file'] {
     max-height: min(360px, calc(100dvh - 100px));
   }
 
+  &:has(.el-select-dropdown__header) .el-select-dropdown__wrap {
+    max-height: min(360px, calc(100dvh - 144px));
+  }
+
   .el-scrollbar__bar.is-vertical {
     width: 3px;
+
+    // Element Plus shows the bar on mousemove. On touch, the thumb's height
+    // already tracks overflow, including when filtering leaves only a few rows.
+    @media (any-pointer: coarse), (hover: none) {
+      display: block !important;
+      --el-scrollbar-opacity: 0.65;
+      --el-scrollbar-hover-opacity: 0.8;
+    }
 
     // Keep the original 6px drag target.
     .el-scrollbar__thumb::before {

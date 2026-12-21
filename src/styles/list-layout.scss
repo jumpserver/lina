@@ -349,7 +349,7 @@ body:has(.chat-ai-portal.is-default-position) .app-main {
 
 // 手机窄屏下将树放到表格上方，各自保留独立的可用区域。
 // 表格仍只在自身内部横向滚动，不会把整页撑宽。
-@media screen and (max-width: 767px) {
+@media screen and (max-width: 719px) {
   // Leave room for the header, three rows and a two-line pager even when
   // expanded filters and the toolbar take up most of a short phone screen.
   .page .list-table[data-list-layout='container'] {

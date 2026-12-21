@@ -95,6 +95,46 @@
     scrollbar-gutter: auto;
   }
 
+  // Fade once at the viewport edge, leaving pinned columns and both scrollbars intact.
+  :deep(
+    .el-table:is(.is-scrolling-middle, .is-scrolling-right)
+      > .el-table__inner-wrapper
+      > .el-table__body-wrapper
+      > .el-scrollbar
+      > .el-scrollbar__wrap:not(:has(.el-table-fixed-column--left))
+  ) {
+    mask-image: linear-gradient(to right, transparent, #000 20px);
+  }
+
+  // Keep Element Plus's sizing, dragging and fallback. On supporting browsers
+  // the compositor can move each thumb independently of the table's fixed cells.
+  @supports (timeline-scope: --table-y) and (animation-timeline: --table-y) and (width: 1cqw) {
+    :deep(.el-table__body-wrapper > .el-scrollbar) {
+      timeline-scope: --table-x, --table-y;
+
+      > .el-scrollbar__wrap {
+        scroll-timeline:
+          --table-x x,
+          --table-y y;
+      }
+
+      > .el-scrollbar__bar {
+        container-type: size;
+        contain: strict;
+      }
+
+      > .is-vertical .el-scrollbar__thumb {
+        animation: table-scroll-y linear both;
+        animation-timeline: --table-y;
+      }
+
+      > .is-horizontal .el-scrollbar__thumb {
+        animation: table-scroll-x linear both;
+        animation-timeline: --table-x;
+      }
+    }
+  }
+
   :deep(.el-table--scrollable-y tr > .el-table__cell:last-child > .cell) {
     padding-right: 20px;
   }
@@ -143,6 +183,25 @@
       border-radius: 8px;
       cursor: default;
     }
+  }
+}
+
+// Each thumb travels the length of its track minus its own size.
+@keyframes table-scroll-y {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(calc(100cqh - 100%));
+  }
+}
+
+@keyframes table-scroll-x {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(100cqw - 100%));
   }
 }
 

@@ -9,7 +9,7 @@
       @visible-change="handleVisibleChange"
     >
       <el-avatar :src="avatarUrl" class="header-avatar" />
-      <span v-if="showHeaderName" class="text-overflow" :title="currentUser.name">{{
+      <span v-if="showHeaderName" class="account-name text-overflow" :title="currentUser.name">{{
         currentUser.name
       }}</span>
       <svg-icon class="account-chevron" icon-class="tree-chevron" aria-hidden="true" />
@@ -181,6 +181,10 @@ export default {
   display: flex;
   align-items: center;
   height: 100%;
+
+  .account-name {
+    max-width: var(--account-name-limit);
+  }
 
   .el-dropdown {
     display: flex;

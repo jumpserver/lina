@@ -96,7 +96,8 @@ import { setUrlParam } from '@/utils/common/index'
 import { omitVueListeners, pickVueListeners } from '@/utils/vue'
 import TabTree from '../TabTree/index.vue'
 
-const TREE_NARROW_VIEW = '(max-width: 767px)'
+// Portrait tablets keep the tree beside the list with the navigation icons visible.
+const TREE_NARROW_VIEW = '(max-width: 719px)'
 const DEFAULT_TREE_WIDTH_RATIO = 0.236
 const DEFAULT_TREE_MIN_WIDTH = 240
 const TREE_MAX_WIDTH = 620
@@ -198,6 +199,8 @@ export default {
   provide() {
     return {
       registerTreeToolbar: this.registerTreeToolbar,
+      // The right-hand list may be supplied through the table slot.
+      isTreeTableUrl: (url) => url === this.iTableConfig.url,
       // Trees in the right column or its dialogs don't control this sidebar.
       getTreeSidebarAction: (toolbar) => {
         if (!this.$refs.treePanel?.contains(toolbar)) return null
@@ -665,7 +668,7 @@ export default {
   border-radius: 2px;
 }
 
-@media screen and (max-width: 767px) {
+@media screen and (max-width: 719px) {
   .tree-table-content {
     flex-direction: column;
     row-gap: 8px;
