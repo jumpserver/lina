@@ -14,24 +14,22 @@
             role="group"
             :aria-label="category.label"
           >
-            <div>
-              <h5>{{ category.label }}</h5>
-              <div class="filter-options">
-                <button
-                  v-for="option in category.options"
-                  :key="option.label"
-                  :class="option.active ? 'active' : ''"
-                  class="item"
-                  type="button"
-                  :aria-pressed="option.active"
-                  @click="handleFilterClick(option)"
-                >
-                  {{ option.label }}
-                  <span v-if="option.hasCount">
-                    <span>({{ option.count }})</span>
-                  </span>
-                </button>
-              </div>
+            <h5>{{ category.label }}</h5>
+            <div class="filter-options">
+              <button
+                v-for="option in category.options"
+                :key="option.label"
+                :class="option.active ? 'active' : ''"
+                class="item"
+                type="button"
+                :aria-pressed="option.active"
+                @click="handleFilterClick(option)"
+              >
+                {{ option.label }}
+                <span v-if="option.hasCount && option.count != null" class="item-count">
+                  {{ option.count }}
+                </span>
+              </button>
             </div>
           </div>
         </div>
@@ -46,7 +44,17 @@
           </span>
         </div>
       </div>
-      <div class="expand-bar-wrap">
+      <div class="quick-filter-actions">
+        <!-- Keep the slot reserved so selecting the first filter does not reflow the options. -->
+        <button
+          :class="{ 'is-hidden': !activeFilters.length }"
+          :disabled="!activeFilters.length"
+          class="clear-filters"
+          type="button"
+          @click="clearFilters"
+        >
+          {{ $t('Clear') }}
+        </button>
         <button
           :aria-label="$t('TreeActionCollapse')"
           :title="$t('TreeActionCollapse')"
@@ -227,6 +235,12 @@ export default {
     toggle() {
       this.isExpand = !this.isExpand
     },
+    clearFilters() {
+      for (const item of this.activeFilters) item.active = false
+      this.activeFilters = []
+      this.filtered = {}
+      this.$emit('filter', this.filtered)
+    },
     handleFilterClick(option) {
       if (!option.active) {
         this.activeFilters = this.activeFilters.filter((item) => {
@@ -256,23 +270,19 @@ export default {
 <style lang="scss" scoped>
 .quick-filter {
   display: flex;
+  gap: 12px;
   box-sizing: border-box;
   width: 100%;
-  padding: 10px 12px;
+  padding: 14px 12px 14px 16px;
   container: filter-panel / inline-size;
-  margin-bottom: 0;
-  justify-content: center;
   border: 1px solid var(--panel-border-color, var(--el-border-color));
-  border-radius: 4px;
+  border-radius: var(--list-corner-radius, 4px);
   background-color: var(--panel-background-color, #fff);
-  box-shadow: none;
 
   &.shrink {
     background: inherit;
     padding: 0;
-    margin-bottom: 0;
     border: 0;
-    box-shadow: none;
   }
 
   .quick-filter-wrap {
@@ -302,112 +312,142 @@ export default {
         }
       }
     }
+  }
+}
 
-    .quick-filter-zone {
-      display: grid;
-      gap: 4px;
-      grid-template-columns: minmax(0, 1fr);
+.quick-filter-zone {
+  // Categories flow side by side, each with its heading above a run of text options.
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 48px;
 
-      .item-zone > div {
-        display: grid;
-        grid-template-columns: clamp(78px, 14%, 132px) minmax(0, 1fr);
-        align-items: start;
-        gap: 6px;
-      }
+  .item-zone {
+    min-width: 0;
+  }
 
-      h5 {
-        margin: 0;
-        padding: 5px 0;
-        color: var(--el-text-color-regular);
-        font-size: 12px;
-        font-weight: 500;
-        line-height: 18px;
-        overflow-wrap: anywhere;
-      }
+  h5 {
+    margin: 0 0 6px;
+    color: var(--el-text-color-primary);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 18px;
+  }
 
-      .filter-options {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 2px 4px;
-      }
+  .filter-options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 4px;
+  }
 
-      .item {
-        min-height: 28px;
-        max-width: 100%;
-        padding: 4px 8px;
-        color: var(--el-text-color-primary);
-        background: transparent;
-        border: 0;
-        border-radius: var(--list-corner-radius, 4px);
-        font: inherit;
-        font-size: 12px;
-        line-height: 18px;
-        overflow-wrap: anywhere;
-        cursor: pointer;
+  .item {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    max-width: 100%;
+    padding: 0;
+    color: var(--el-text-color-regular);
+    background: transparent;
+    border: 0;
+    font: inherit;
+    font-size: 12px;
+    line-height: 20px;
+    overflow-wrap: anywhere;
+    cursor: pointer;
 
-        &:hover {
-          background: var(--el-fill-color-light);
-        }
+    &:not(:last-child)::after {
+      content: '';
+      flex: none;
+      width: 1px;
+      height: 10px;
+      margin: 0 9px 0 6px;
+      background-color: var(--el-border-color);
+    }
 
-        &:focus-visible {
-          outline: 2px solid var(--el-color-primary);
-          outline-offset: -2px;
-        }
+    &:hover {
+      color: var(--el-color-primary);
+    }
 
-        &.active {
-          color: color-mix(in srgb, var(--el-color-primary) 60%, var(--el-text-color-primary));
-          background: var(--el-color-primary-light-9);
-          font-weight: 600;
-          box-shadow: inset 0 0 0 1px var(--el-color-primary-light-5);
-        }
-      }
+    &:focus-visible {
+      outline: 2px solid var(--el-color-primary);
+      outline-offset: 2px;
+      border-radius: 2px;
+    }
 
-      @container filter-panel (width < 480px) {
-        .item-zone > div {
-          grid-template-columns: 58px minmax(0, 1fr);
-          gap: 0;
-        }
+    // Some themes make the primary color close to body text, so selection also
+    // uses weight and an underline instead of relying on color alone.
+    &.active {
+      color: var(--el-color-primary);
+      font-weight: 600;
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 4px;
+    }
 
-        .item {
-          padding-inline: 5px;
-        }
-      }
+    .item-count {
+      color: var(--el-text-color-placeholder);
+      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+    }
+
+    &.active .item-count {
+      color: inherit;
     }
   }
 }
 
-.expand-bar-wrap {
+.quick-filter-actions {
   display: flex;
-  flex: 0 0 30px;
+  flex: none;
   align-items: center;
-  justify-content: flex-end;
-  align-self: flex-start;
+  align-self: center;
+  gap: 4px;
+
+  button {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--el-color-primary);
+      outline-offset: 1px;
+    }
+  }
+
+  .clear-filters {
+    height: 26px;
+    padding: 0 6px;
+    color: var(--el-color-primary);
+    border-radius: var(--list-corner-radius, 4px);
+    font-size: 12px;
+
+    &:hover {
+      background: var(--el-color-primary-light-9);
+    }
+
+    &.is-hidden {
+      visibility: hidden;
+    }
+  }
 
   .expand-bar {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 30px;
-    height: 30px;
-    padding: 0;
-    color: var(--color-text-secondary);
-    border: 0;
+    width: 26px;
+    height: 26px;
+    color: var(--el-text-color-secondary);
     border-radius: var(--list-corner-radius, 4px);
-    background: transparent;
-    cursor: pointer;
 
-    &:hover,
-    &:focus-visible {
-      color: var(--color-primary);
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--color-primary);
-      outline-offset: 2px;
+    &:hover {
+      color: var(--el-text-color-primary);
+      background: var(--el-fill-color-light);
     }
 
     i {
-      font-size: 12px;
+      font-size: 14px;
     }
   }
 }
