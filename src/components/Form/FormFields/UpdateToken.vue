@@ -12,7 +12,6 @@
       autocomplete="new-password"
       class="update-token__input jms-input-spacing"
       show-password
-      @change="onChange"
     >
       <template #append>
         <button
@@ -71,7 +70,7 @@ export default {
     }
   },
   watch: {
-    // 输入时同步到表单（v-model.trim 已去除首尾空格），无需等到失焦
+    // 唯一的通知入口：输入和随机生成都只改 curValue，失焦不再重复通知
     curValue(val) {
       this.$emit('input', val)
     }
@@ -82,9 +81,6 @@ export default {
     }
   },
   methods: {
-    onChange() {
-      this.$emit('input', this.curValue)
-    },
     randomPassword() {
       this.curValue = randomString(24, true)
     }
