@@ -54,6 +54,7 @@
               :style="tabFadeStyle"
               :before-leave="beforeTabLeave"
               @tab-click="handleTabClick"
+              @keydown.left.right.up.down.exact.prevent
               @scroll.capture.passive="onTabScroll"
               @wheel.capture.passive="cancelTabAnimation"
               @touchstart.passive="startTabTouch"
@@ -274,6 +275,7 @@ export default {
       hiddenNames: [],
       atTabStart: true,
       atTabEnd: false,
+      tabFadeWidth: TAB_FADE_WIDTH,
       tabScrolling: false,
       tabTouching: false,
       tabScrollTimer: null,
@@ -346,8 +348,8 @@ export default {
     tabFadeStyle() {
       if (!this.hasOverflow) return
       return {
-        '--tab-fade-left': this.atTabStart ? '0px' : `${TAB_FADE_WIDTH}px`,
-        '--tab-fade-right': this.atTabEnd ? '0px' : `${TAB_FADE_WIDTH}px`
+        '--tab-fade-left': this.atTabStart ? '0px' : `${this.tabFadeWidth}px`,
+        '--tab-fade-right': this.atTabEnd ? '0px' : `${this.tabFadeWidth}px`
       }
     },
     tabIndices() {
@@ -410,6 +412,10 @@ export default {
     },
     tabIndices() {
       this.scheduleTabOverflow()
+    },
+    showTabMore(visible) {
+      // The dropdown is teleported and stays open even when its trigger is hidden.
+      if (!visible) this.$refs.tabMore?.handleClose()
     },
     showTabNavigation(visible) {
       this.stopObservingTabOverflow()
@@ -486,8 +492,11 @@ export default {
       this.updateTabEdges(viewport)
       const active = list.querySelector('.el-tabs__item.is-active')
       if (!active) return
-      const { left, right } = this.visibleTabBounds(viewport)
+      // On narrow screens the selected tab and More take priority over the edge fades.
       const rect = active.getBoundingClientRect()
+      const spare = viewport.clientWidth - this.$refs.tabMore.$el.offsetWidth - rect.width
+      this.tabFadeWidth = Math.max(0, Math.min(TAB_FADE_WIDTH, Math.floor(spare / 2)))
+      const { left, right } = this.visibleTabBounds(viewport)
       if (rect.left < left) viewport.scrollLeft += rect.left - left
       else if (rect.right > right) viewport.scrollLeft += rect.right - right
     },
@@ -495,8 +504,10 @@ export default {
       const { left, right } = viewport.getBoundingClientRect()
       // Keep the selected label clear of both fades and the More button at rest.
       return {
-        left: this.atTabStart ? left : left + TAB_FADE_WIDTH,
-        right: this.atTabEnd ? right : right - this.$refs.tabMore.$el.offsetWidth - TAB_FADE_WIDTH
+        left: this.atTabStart ? left : left + this.tabFadeWidth,
+        right: this.atTabEnd
+          ? right
+          : right - this.$refs.tabMore.$el.offsetWidth - this.tabFadeWidth
       }
     },
     updateHiddenTabs() {

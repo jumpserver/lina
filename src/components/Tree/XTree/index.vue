@@ -101,7 +101,6 @@
         ref="treeViewport"
         class="x-tree__viewport"
         @dragstart="handleVirtualDragStart"
-        @dragend="virtualDraggingNode && handleVirtualDragEnd()"
         @dragenter.capture="handleDragOver"
         @dragover.capture="handleDragOver"
         @dragleave="handleDragLeave"
@@ -989,7 +988,7 @@ export default {
       })
     },
     teardownRuntimeEffects({ preserveAmountRefresh = false } = {}) {
-      this.removeDragPreview()
+      if (this.dragPreview) this.handleVirtualDragEnd()
       this.hideNodeAmountTooltip()
       this.runtimeEffectsActive = false
       this.runtimeEffectsGeneration += 1
@@ -3549,6 +3548,7 @@ export default {
       const limit = Math.ceil(window.innerHeight / this.nodeRowHeight)
       this.dragPreview = {
         sourceId: data.id,
+        sourceElement: event.target,
         width: rect.width,
         indent: parseFloat(row.style.paddingLeft) || 0,
         // Anchor the pointer to the grip even when the drag started on the name.
@@ -3563,9 +3563,9 @@ export default {
       // Crossing a row can emit dragenter before the next dragover.
       document.addEventListener('dragenter', this.positionDragPreview, true)
       document.addEventListener('dragover', this.positionDragPreview, true)
-      // A virtual row can be recycled before its own dragend arrives.
       document.addEventListener('drop', this.finishDragPreview, true)
-      document.addEventListener('dragend', this.finishDragPreview, true)
+      // After a virtual row scrolls out of the DOM its dragend cannot reach the viewport.
+      event.target.addEventListener('dragend', this.finishDragPreview, true)
       this.$nextTick(() => this.positionDragPreview(event))
 
       // Fold only the renderer after native dragstart. Keep the user's expansion state intact.
@@ -3591,6 +3591,7 @@ export default {
       panel.style.transform = `translate3d(${clientX - offsetX}px, ${clientY - offsetY}px, 0)`
     },
     finishDragPreview(event) {
+      if (event.type === 'dragend' && event.target !== this.dragPreview?.sourceElement) return
       if (
         event.type === 'drop' &&
         this.dragSourcePlacement &&
@@ -3609,8 +3610,8 @@ export default {
       document.removeEventListener('dragenter', this.positionDragPreview, true)
       document.removeEventListener('dragover', this.positionDragPreview, true)
       document.removeEventListener('drop', this.finishDragPreview, true)
-      document.removeEventListener('dragend', this.finishDragPreview, true)
-      const { sourceId, rows } = this.dragPreview
+      const { sourceElement, sourceId, rows } = this.dragPreview
+      sourceElement.removeEventListener('dragend', this.finishDragPreview, true)
       this.setDropTarget(null)
       this.dragPreview = null
       if (!restore || !rows[0].expanded) return

@@ -22,6 +22,7 @@
           :style="{ cursor: action.disabled ? 'not-allowed' : 'pointer' }"
         >
           <Icon v-if="action.icon" :icon="action.icon" class="pre-icon" />
+          <Icon v-else-if="action.compactIcon" :icon="action.compactIcon" class="compact-icon" />
           <span class="action-label">{{ action.title }}</span>
         </span>
         <el-button
@@ -372,6 +373,23 @@ export default {
     display: inline-flex;
     align-items: center;
     line-height: 1;
+  }
+
+  .compact-icon {
+    display: none;
+  }
+
+  @container list-toolbar (width < 360px) {
+    .compact-icon {
+      display: inline-flex;
+      font-size: 14px;
+    }
+
+    // Retain the split button's accessible name when only the icon fits.
+    .compact-icon + .action-label {
+      position: absolute;
+      clip-path: inset(50%);
+    }
   }
 
   .dropdown-item__help {

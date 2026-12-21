@@ -20,7 +20,7 @@
           v-bind="$attrs"
           v-if="hasLeftActions"
           :key="leftSideRenderKey"
-          :icon-only-more="iconOnlyMore"
+          :compact-actions="compactActions"
           :on-create="onCreate"
           :selected-rows="selectedRows"
           :table-url="tableUrl"
@@ -453,7 +453,7 @@ export default {
       toolbarToolsKey: '',
       fullToolsWidth: 0,
       compactTools: false,
-      iconOnlyMore: false,
+      compactActions: false,
       overflowTools: [],
       toolbarResizeObserver: null,
       toolbarResizeFrame: null,
@@ -789,7 +789,8 @@ export default {
 
       // Date ranges and custom search slots have their own wrapping rules.
       const fitTools = input && rightTools && !search.classList.contains('has-extra-filters')
-      this.iconOnlyMore = !!fitTools && !this.phoneMedia.matches && width < 370
+      // Leave room for the field, operator and both search buttons on a single row.
+      this.compactActions = !!fitTools && !this.phoneMedia.matches && width < 500
       const searchWidth = parseFloat(style.getPropertyValue('--table-search-width'))
       const refreshWidth = hasRefresh ? toolSize + gap : 0
       const compactWidth = refreshWidth + (secondary.length ? toolSize + gap : 0)
@@ -1380,7 +1381,11 @@ export default {
     overflow-x: clip;
     overflow-clip-margin: 2px;
 
-    .search .action-search,
+    .search .action-search {
+      container: list-search / inline-size;
+      min-width: 0;
+    }
+
     .search :deep(.search-input) {
       min-width: 0;
     }
