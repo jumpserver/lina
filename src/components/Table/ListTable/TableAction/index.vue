@@ -1098,7 +1098,7 @@ export default {
       flex: 0 0 auto;
     }
 
-    // 全局日期范围固定为 32px，列表内跟随工具栏高度。
+    // 全局日期范围固定为 32px，列表内跟随工具栏高度（30px）。
     :deep(.datepicker.el-date-editor) {
       height: var(--table-tool-size) !important;
       min-height: var(--table-tool-size) !important;
@@ -1182,7 +1182,7 @@ export default {
 }
 
 .table-action__toolbar {
-  --table-tool-size: 32px;
+  --table-tool-size: 30px;
   --data-actions-gap: 4px;
 
   display: flex;

@@ -555,6 +555,13 @@ export default {
 .page-submenu {
   --el-tabs-header-height: var(--tab-page-header-height, 34px);
   --tab-page-navigation-background-color: var(--page-background-color, #fff);
+  // Inactive labels sit between regular and primary text so they stay easy to read
+  // while the bold active tab still stands out.
+  --tab-page-item-color: color-mix(
+    in srgb,
+    var(--el-text-color-regular) 55%,
+    var(--el-text-color-primary, #303133)
+  );
 
   display: flex;
   flex: 0 0 auto;
@@ -587,7 +594,7 @@ export default {
     width: 20px;
     height: var(--tab-page-header-height, 34px);
     line-height: var(--tab-page-header-height, 34px);
-    color: var(--el-text-color-regular);
+    color: var(--tab-page-item-color);
     text-align: left;
     background-color: var(--tab-page-navigation-background-color);
 
@@ -614,7 +621,7 @@ export default {
   width: 36px;
   height: var(--tab-page-header-height, 34px);
   padding: 0;
-  color: var(--el-text-color-regular);
+  color: var(--tab-page-item-color);
   background: transparent;
   border: 0;
   border-radius: 4px;
@@ -702,7 +709,7 @@ export default {
   padding: 0 var(--tab-page-item-padding, 18px);
   font-size: 14px;
   font-weight: 400;
-  color: var(--el-text-color-regular);
+  color: var(--tab-page-item-color);
   background-color: var(--tab-page-navigation-background-color);
   border: 0;
   border-radius: 0;
@@ -721,7 +728,8 @@ export default {
     box-shadow: none;
 
     .pre-icon {
-      color: var(--el-text-color-primary, #303133);
+      // Match the left menu: the current tab tints its icon like the active bar.
+      color: var(--el-color-primary);
       opacity: 1;
     }
   }
@@ -732,10 +740,17 @@ export default {
     box-shadow: none;
   }
 
+  // Hover darkens and emboldens the label. A stroke stands in for font-weight so the
+  // tab width stays fixed and the active bar of a later tab does not drift.
   &:not(.is-active, .is-disabled):hover {
     color: var(--el-text-color-primary, #303133);
+    -webkit-text-stroke: 0.4px currentColor;
     background-color: var(--tab-page-navigation-background-color);
     cursor: pointer;
+
+    .pre-icon {
+      opacity: 1;
+    }
   }
 
   .pre-icon {
@@ -748,7 +763,7 @@ export default {
     font-size: var(--tab-page-icon-size, 14px);
     line-height: 1;
     vertical-align: middle;
-    opacity: 0.62;
+    opacity: 0.75;
 
     > .fa,
     > .el-icon,
