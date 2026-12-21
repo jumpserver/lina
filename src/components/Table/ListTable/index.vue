@@ -1,15 +1,5 @@
 <template>
   <div ref="listRoot" class="list-table" :class="{ 'list-table--fill-height': resolvedFillHeight }">
-    <QuickFilter
-      v-if="iHasQuickFilter"
-      ref="quickFilter"
-      v-model:expand="filterExpand"
-      :filters="quickFilters"
-      :summary="quickSummary"
-      :table-url="tableUrl"
-      @active-change="activeQuickFilters = $event"
-      @filter="filter"
-    />
     <TableAction
       v-bind="iHeaderActions"
       v-if="hasActions"
@@ -35,6 +25,17 @@
         <slot name="search-after" />
       </template>
     </TableAction>
+    <!-- Open the filters below the toolbar, next to the toggle that reveals them. -->
+    <QuickFilter
+      v-if="iHasQuickFilter"
+      ref="quickFilter"
+      v-model:expand="filterExpand"
+      :filters="quickFilters"
+      :summary="quickSummary"
+      :table-url="tableUrl"
+      @active-change="activeQuickFilters = $event"
+      @filter="filter"
+    />
     <div v-loading="!actionInit" class="table-content compact-loading">
       <IBox>
         <AutoDataTable

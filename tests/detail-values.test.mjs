@@ -38,3 +38,13 @@ test('detail ids and uuid values copy on click like every other plain value', as
   assert.deepEqual(copied, ['short-id', uuid, 'web-01'])
   assert.deepEqual(formatters.id({}, '-'), { type: 'span', props: '-', children: undefined })
 })
+
+test('detail panel rail keeps vertical titles only for CJK locales', async () => {
+  const { hasVerticalRailLabels } = await import('../src/layout/components/Page/railLabels.js')
+  for (const locale of ['zh', 'zh_hant', 'zh-Hant', 'ja', 'ko']) {
+    assert.equal(hasVerticalRailLabels(locale), true, locale)
+  }
+  for (const locale of ['en', 'es', 'fr', 'pt_br', 'ru', 'vi', '', undefined]) {
+    assert.equal(hasVerticalRailLabels(locale), false, String(locale))
+  }
+})

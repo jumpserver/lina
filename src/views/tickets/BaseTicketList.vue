@@ -242,23 +242,3 @@ export default {
   }
 }
 </script>
-
-<style scoped lang="scss">
-.ticket-list-page :deep(.quick-filter .quick-filter-wrap .quick-filter-zone .item) {
-  min-height: 26px;
-  margin-right: 6px;
-  padding: 2px 6px;
-  border-radius: 3px;
-  line-height: 22px;
-
-  &::after {
-    display: none;
-  }
-
-  &.active {
-    color: var(--el-color-primary);
-    background-color: var(--el-color-primary-light-9);
-    text-decoration: none;
-  }
-}
-</style>
