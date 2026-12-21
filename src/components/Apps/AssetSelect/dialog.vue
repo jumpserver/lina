@@ -256,6 +256,7 @@ export default {
         showCollapse: true,
         showAssetScope: true,
         assetScopeStorageKey: 'asset_select_dialog_show_current_asset',
+        searchPreferenceScope: 'asset-select',
         ...this.treeSetting,
         initialData: this.initialTreeData,
         initialAmounts: this.initialTreeAmounts,
@@ -451,7 +452,6 @@ export default {
   }
 
   .tree-table {
-    --tree-edge-offset: 0px;
     flex: 1 1 0;
     display: flex;
     align-items: stretch;
@@ -461,11 +461,12 @@ export default {
   }
 
   .tree-table.tree-table-content {
+    --list-toolbar-gap: 6px;
     flex: 1 1 0;
   }
 
   // ---------- 左:资产树 / 类型树 侧栏 ----------
-  .tree-table .tree-table__panel {
+  .tree-table > .left {
     position: relative;
     align-self: stretch;
     height: auto;
@@ -489,48 +490,6 @@ export default {
     .x-tree {
       height: 100% !important;
       min-height: 0 !important;
-    }
-
-    // 树视图选择器作为侧栏头部，保留右侧工具按钮空间。
-    .tree-view-header {
-      flex: 0 0 auto;
-      height: 36px;
-      padding-left: 16px;
-      min-width: 0;
-      overflow: hidden;
-
-      &.has-tree-actions {
-        padding-right: 42px;
-      }
-    }
-
-    .tree-view-selector {
-      overflow: hidden;
-    }
-
-    .x-tree__header-actions {
-      right: 6px;
-      gap: 0;
-    }
-
-    .x-tree__tool-button {
-      width: 28px;
-      min-width: 28px;
-      height: 28px;
-      padding: 4px;
-    }
-
-    // 树体:填满头部下方并独立滚动
-    .data-z-tree {
-      flex: 1 1 auto;
-      min-height: 0;
-      padding: 8px 12px;
-      overflow: hidden;
-    }
-
-    .ztree,
-    .treebox {
-      height: auto !important;
     }
   }
 
@@ -565,7 +524,7 @@ export default {
       flex: 1 1 auto;
       height: 100%;
       min-height: 0;
-      gap: 6px;
+      gap: var(--list-toolbar-gap);
     }
 
     .table-content {
@@ -630,24 +589,27 @@ export default {
     }
   }
 
-  // 折叠后将展开按钮留在内容区内，避免被弹窗的 overflow 裁掉。
-  @media (min-width: 768px) {
-    .tree-table .tree-resizer.is-collapsed {
-      + .right .transition-box {
-        padding-left: 20px;
-      }
+  @media screen and (max-height: 360px) {
+    .el-dialog__body > div {
+      overflow-y: auto;
+    }
+    .tree-table.tree-table-content {
+      min-height: 210px;
     }
   }
 
-  // Keep the edge toggle clear of the selection column in the modal.
-  @media (max-width: 767px) {
-    .el-dialog__body > div {
-      padding: 8px;
+  @media screen and (max-width: 767px) {
+    .tree-table {
+      overflow-y: auto;
     }
 
-    .tree-table {
-      overflow: visible;
-      --tree-edge-offset: -8px;
+    .tree-table > .right {
+      height: auto;
+      flex: 1 0 208px;
+
+      .transition-box {
+        padding-left: 0;
+      }
     }
   }
 }

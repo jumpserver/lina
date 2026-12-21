@@ -12,7 +12,7 @@
         :type="action.type"
         :trigger="action.trigger || 'click'"
         class="action-item"
-        placement="bottom-start"
+        :placement="action.placement || 'bottom-start'"
         @click="handleClick(action)"
         @command="handleDropdownCallback"
       >
@@ -27,8 +27,8 @@
         <el-button
           v-bind="{ ...cleanButtonAction(action), icon: '' }"
           v-else
-          :class="action.name"
           :aria-label="action.ariaLabel"
+          :class="action.name"
           :size="size"
           class="more-action"
         >
@@ -54,7 +54,7 @@
               <el-dropdown-item
                 v-bind="{ ...option, icon: '', iconSrc: undefined }"
                 :command="[option, action]"
-                :title="option.tip"
+                :title="$hideButtonTooltips ? undefined : option.tip"
                 class="dropdown-item"
                 @mouseenter="option.showOverflowTooltip && checkLabelOverflow($event, option)"
               >
@@ -62,6 +62,7 @@
                   :content="option.showOverflowTooltip ? option.title : option.tip"
                   :disabled="
                     option.showHelp ||
+                    ($hideButtonTooltips && !option.showOverflowTooltip) ||
                     (option.showOverflowTooltip ? overflowLabel !== option.name : !option.tip)
                   "
                   :popper-class="option.showOverflowTooltip ? 'dropdown-label-tooltip' : ''"
@@ -105,6 +106,7 @@
 
       <el-tooltip
         v-else-if="action.iconOnly && action.icon"
+        :disabled="$hideButtonTooltips"
         :content="action.tip || action.title"
         :trigger="['hover', 'focus']"
         :trigger-keys="[]"
@@ -135,7 +137,7 @@
         <component
           :is="tableTooltip || 'el-tooltip'"
           :content="action.tip"
-          :disabled="!action.tip"
+          :disabled="$hideButtonTooltips || !action.tip"
           :show-after="500"
           :placement="tableTooltip ? 'bottom-end' : 'top'"
         >

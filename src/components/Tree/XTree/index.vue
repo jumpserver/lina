@@ -1,124 +1,33 @@
 <template>
   <div
-    :class="{ 'is-search-visible': isPanelSearchVisible }"
+    :class="{ 'is-search-visible': isPanelSearchVisible || isHeaderSearch }"
     :style="{
       '--x-tree-row-height': `${nodeRowHeight}px`,
+      '--tree-scrollbar-size': `${scrollbarSize}px`,
       '--x-tree-content-width': treeContentWidth ? `${treeContentWidth}px` : '100%'
     }"
     class="x-tree"
   >
-    <div
-      v-if="hasTreeTools"
-      :class="{ 'has-header-search': isHeaderSearch }"
-      class="x-tree__header-actions"
+    <TreeToolbar
+      v-if="showToolbar && (hasTreeTools || $slots['tree-header'])"
+      ref="toolsDropdown"
+      :show-search="hasSearchToggle"
+      :search-visible="searchVisible"
+      :show-menu="hasTreeMenu"
+      :menu-class="treeSetting.showAssetScope ? 'x-tree-scope-menu' : ''"
+      :placement="treeSetting.toolsPlacement"
+      :teleported="treeSetting.toolsTeleported"
+      @toggle-search="toggleSearch"
+      @focus-search="focusSearchInput"
     >
-      <el-input
-        v-if="isHeaderSearch"
-        ref="searchInput"
-        v-model="searchValue"
-        :placeholder="$t('NodeFilterSearch')"
-        class="x-tree__search x-tree__header-search"
-        clearable
-        @input="handleSearchInput"
-      >
-        <template #prefix>
-          <el-icon><Search /></el-icon>
-        </template>
-      </el-input>
-      <span v-if="$slots['toolbar-prepend']" class="x-tree__toolbar-prepend">
-        <slot
-          :collapse-disabled="loading || treeData.length === 0"
-          :loading="loading"
-          name="toolbar-prepend"
-        />
-      </span>
-      <el-button
-        v-if="hasSearchToggle"
-        :aria-expanded="searchVisible"
-        :aria-label="$t('TreeActionSearch')"
-        :class="{ 'is-active': searchVisible }"
-        class="x-tree__tool-button"
-        @click="toggleSearch"
-      >
-        <el-icon aria-hidden="true" class="x-tree__tool-icon"><Search /></el-icon>
-      </el-button>
-      <el-dropdown
-        v-if="hasTreeMenu"
-        ref="toolsDropdown"
-        :hide-timeout="160"
-        :placement="treeSetting.toolsPlacement"
-        popper-class="x-tree-tools-popper"
-        :show-timeout="80"
-        :teleported="treeSetting.toolsTeleported"
-        trigger="hover"
-        @command="handleTreeToolCommand"
-      >
-        <el-button :aria-label="$t('TreeActions')" class="x-tree__tool-button">
-          <el-icon class="x-tree__tool-icon"><MoreFilled /></el-icon>
-        </el-button>
-        <template #dropdown>
-          <el-dropdown-menu class="x-tree-tools__menu">
-            <el-dropdown-item
-              v-if="treeSetting.showCollapse"
-              :disabled="loading || treeData.length === 0"
-              command="collapse"
-            >
-              <span class="x-tree-tools__icon">
-                <svg-icon icon-class="tree-collapse-all" />
-              </span>
-              <span>{{ $t('TreeActionCollapse') }}</span>
-            </el-dropdown-item>
-            <el-dropdown-item v-if="treeSetting.showRefresh" command="refresh">
-              <span class="x-tree-tools__icon"><svg-icon icon-class="list-refresh" /></span>
-              <span>{{ $t('Refresh') }}</span>
-            </el-dropdown-item>
-            <template v-if="treeSetting.showAssetScope">
-              <li v-if="hasTreeMenuOperations" class="x-tree-tools__divider" />
-              <li class="x-tree-settings__title">{{ $t(`${countScopePrefix}Scope`) }}</li>
-              <li class="x-tree-settings__radio-list" @click.capture="closeToolsDropdown">
-                <el-radio-group :model-value="assetScope" @change="handleAssetScopeChange">
-                  <el-tooltip
-                    :content="$t(`${countScopePrefix}ScopeWithDescendantsHelp`)"
-                    :persistent="false"
-                    :show-after="400"
-                    placement="right"
-                    :teleported="false"
-                  >
-                    <el-radio class="x-tree-settings__radio" value="0">
-                      {{ $t('AssetScopeWithDescendants') }}
-                    </el-radio>
-                  </el-tooltip>
-                  <el-tooltip
-                    :content="$t(`${countScopePrefix}ScopeDirectHelp`)"
-                    :persistent="false"
-                    :show-after="400"
-                    placement="right"
-                    :teleported="false"
-                  >
-                    <el-radio class="x-tree-settings__radio" value="1">
-                      {{ $t('AssetScopeDirect') }}
-                    </el-radio>
-                  </el-tooltip>
-                </el-radio-group>
-              </li>
-            </template>
-            <slot :close="closeToolsDropdown" name="tools-menu" />
-          </el-dropdown-menu>
-        </template>
-      </el-dropdown>
-    </div>
-
-    <transition
-      :duration="{ enter: 110, leave: 0 }"
-      name="x-tree-search"
-      @after-enter="focusSearchInput"
-    >
-      <div v-if="isPanelSearchVisible" class="x-tree__search-row">
+      <template v-if="$slots['tree-header']" #header><slot name="tree-header" /></template>
+      <template v-if="isHeaderSearch" #search>
         <el-input
           ref="searchInput"
+          aria-keyshortcuts="T"
           v-model="searchValue"
           :placeholder="$t('NodeFilterSearch')"
-          class="x-tree__search"
+          class="x-tree__search x-tree__header-search"
           clearable
           @input="handleSearchInput"
         >
@@ -126,58 +35,88 @@
             <el-icon><Search /></el-icon>
           </template>
         </el-input>
-      </div>
-    </transition>
+      </template>
+      <template v-if="$slots['toolbar-prepend']" #prepend>
+        <slot
+          :collapse-disabled="loading || treeData.length === 0"
+          :loading="loading"
+          name="toolbar-prepend"
+        />
+      </template>
+      <TreeSettingsGroup
+        v-if="hasCountSetting"
+        v-bind="scopeMenu"
+        :enabled="showCountToggle ? countsVisible : undefined"
+        :model-value="assetScope"
+        @update:enabled="countsVisible = $event"
+        @change="handleAssetScopeChange"
+      />
+      <slot :close="closeToolsDropdown" name="tools-menu" />
+      <template #panel-search>
+        <el-input
+          ref="searchInput"
+          aria-keyshortcuts="T"
+          v-model="searchValue"
+          :placeholder="$t('NodeFilterSearch')"
+          class="x-tree__search"
+          clearable
+          @keydown.esc.stop.prevent="toggleSearch"
+          @input="handleSearchInput"
+        >
+          <template #prefix>
+            <el-icon><Search /></el-icon>
+          </template>
+        </el-input>
+      </template>
+    </TreeToolbar>
 
     <div
       v-loading="loading"
       ref="treeBody"
       :class="{
         'is-empty': !loading && treeData.length === 0,
+        'is-scrolled': treeScrolled,
         'is-virtual': useVirtualTree
       }"
       class="x-tree__body compact-loading"
       @scroll.capture.passive="handleTreeAmountScroll"
       @wheel.capture.passive="handleTreeWheelCapture"
     >
-      <div ref="treeViewport" class="x-tree__viewport">
-        <el-tree-v2
-          v-if="useVirtualTree"
+      <div
+        v-bind="treeRowProps"
+        ref="treeViewport"
+        class="x-tree__viewport"
+        @keydown.capture="handleTreeKeydown"
+      >
+        <component
+          :is="useVirtualTree ? 'el-tree-v2' : 'el-tree'"
           :key="treeKey"
           ref="tree"
+          v-bind="rendererProps"
           :data="treeData"
-          :default-expanded-keys="initialExpandedKeys"
           empty-text=""
-          :expand-on-click-node="false"
-          :filter-method="filterNode"
-          :height="virtualTreeHeight"
+          :expand-on-click-node="!useVirtualTree"
           :icon="treeExpandIcon"
           :indent="nodeIndent"
-          :item-size="nodeRowHeight"
-          :props="virtualTreeProps"
           highlight-current
           @node-click="handleNodeRowClick"
           @node-contextmenu="handleNodeContextMenu"
           @node-collapse="handleNodeCollapse"
-          @node-drop="handleVirtualNodeDrop"
           @node-expand="handleNodeExpand"
         >
           <template #default="{ node, data }">
             <span
-              :draggable="canDragData(data)"
+              :draggable="useVirtualTree ? canDragData(data) : undefined"
               :title="getNodeTitle(data)"
+              :aria-busy="isNodeLoading(data)"
               :class="{
                 'is-asset': isAssetNode(data),
                 'is-disabled': isNodeDisabled(data),
                 'is-operation-target': isOperationTarget(data),
-                'is-virtual-drop-target': isVirtualDropTarget(data)
+                'is-virtual-drop-target': useVirtualTree && isVirtualDropTarget(data)
               }"
               class="x-tree__node"
-              @dragend="handleVirtualDragEnd"
-              @dragenter="handleVirtualDragOver($event, data)"
-              @dragleave="handleVirtualDragLeave($event, data)"
-              @dragover="handleVirtualDragOver($event, data)"
-              @dragstart.stop="handleVirtualDragStart($event, data, node)"
+              v-on="useVirtualTree ? virtualDragListeners(data, node) : {}"
             >
               <button
                 :aria-label="getNodeLabel(data)"
@@ -187,96 +126,15 @@
               >
                 <slot
                   :data="data"
-                  :expanded="node.expanded"
+                  :expanded="node.expanded && !node.isLeaf"
                   :leaf="isLeafNode(data)"
                   :node="node"
                   name="node-icon"
                 >
-                  <TreeFolderIcon :leaf="isLeafNode(data)" :expanded="node.expanded" />
-                </slot>
-              </button>
-              <el-input
-                v-if="editingKey === String(data.id)"
-                ref="renameInput"
-                v-model="editValue"
-                class="x-tree__rename"
-                size="small"
-                @blur="finishRename(data)"
-                @click.stop
-                @keydown.enter.prevent="$event.target.blur()"
-                @keydown.esc.prevent="cancelRename"
-              />
-              <span
-                v-else
-                class="x-tree__node-select"
-                @click.stop="handleNodeLabelClick($event, data)"
-              >
-                <span class="x-tree__node-label">{{ getNodeLabel(data) }}</span>
-                <span
-                  v-if="hasNodeAmount(data)"
-                  class="x-tree__node-amount"
-                  title=""
-                  @mouseenter="showNodeAmountTooltip($event, data)"
-                  @mouseleave="hideNodeAmountTooltip"
-                >
-                  ({{ getNodeAmount(data) }})
-                </span>
-              </span>
-              <slot :data="data" :expanded="node.expanded" :node="node" name="node-actions" />
-            </span>
-          </template>
-        </el-tree-v2>
-
-        <el-tree
-          v-else
-          :key="treeKey"
-          ref="tree"
-          :allow-drag="allowDrag"
-          :allow-drop="allowDrop"
-          :data="treeData"
-          :draggable="canMove"
-          empty-text=""
-          :expand-on-click-node="true"
-          :filter-node-method="filterNode"
-          :icon="treeExpandIcon"
-          :indent="nodeIndent"
-          :lazy="isLazyLoad"
-          :load="isLazyLoad ? loadNode : undefined"
-          :props="treeProps"
-          highlight-current
-          node-key="id"
-          @node-click="handleNodeRowClick"
-          @node-contextmenu="handleNodeContextMenu"
-          @node-collapse="handleNodeCollapse"
-          @node-drag-end="handleNodeDragEnd"
-          @node-drag-start="handleNodeDragStart"
-          @node-drop="handleNodeDrop"
-          @node-expand="handleNodeExpand"
-        >
-          <template #default="{ node, data }">
-            <span
-              :class="{
-                'is-asset': isAssetNode(data),
-                'is-disabled': isNodeDisabled(data),
-                'is-operation-target': isOperationTarget(data)
-              }"
-              class="x-tree__node"
-              :title="getNodeTitle(data)"
-            >
-              <button
-                :aria-label="getNodeLabel(data)"
-                class="x-tree__node-toggle"
-                type="button"
-                @click.stop="handleNodeLabelClick($event, data)"
-              >
-                <slot
-                  :data="data"
-                  :expanded="node.expanded"
-                  :leaf="isLeafNode(data)"
-                  :node="node"
-                  name="node-icon"
-                >
-                  <TreeFolderIcon :leaf="isLeafNode(data)" :expanded="node.expanded" />
+                  <TreeFolderIcon
+                    :leaf="isLeafNode(data)"
+                    :expanded="node.expanded && !node.isLeaf"
+                  />
                 </slot>
               </button>
               <el-input
@@ -296,7 +154,22 @@
                 @click.stop="handleNodeLabelClick($event, data)"
               >
                 <span class="x-tree__node-label">
-                  {{ getNodeLabel(data) }}
+                  <span
+                    v-for="(text, index) in getNodeLabelParts(data)"
+                    :key="index"
+                    :class="{ 'x-tree__node-address': index === 1 }"
+                  >
+                    <template v-if="highlightPattern">
+                      <template
+                        v-for="(part, i) in String(text ?? '').split(highlightPattern)"
+                        :key="i"
+                      >
+                        <mark v-if="i % 2">{{ part }}</mark>
+                        <template v-else>{{ part }}</template>
+                      </template>
+                    </template>
+                    <template v-else>{{ text }}</template>
+                  </span>
                 </span>
                 <span
                   v-if="hasNodeAmount(data)"
@@ -308,10 +181,29 @@
                   ({{ getNodeAmount(data) }})
                 </span>
               </span>
-              <slot :data="data" :expanded="node.expanded" :node="node" name="node-actions" />
+              <TreeRootActions
+                v-if="
+                  (data.id === actionRoot?.id || data.id === touchMenuNodeId) &&
+                  editingKey !== String(data.id)
+                "
+                :has-branches="data.id === actionRoot?.id && expandableRoots.length > 0"
+                :expanded="hasExpandedRoot"
+                :show-refresh="data.id === actionRoot?.id && treeSetting.showRefresh"
+                :show-menu="data.id === touchMenuNodeId"
+                :menu-visible="menuVisible"
+                :loading="loading"
+                @command="handleTreeToolCommand"
+                @menu-click="toggleNodeMenu($event, data)"
+              />
+              <slot
+                :data="data"
+                :expanded="node.expanded && !node.isLeaf"
+                :node="node"
+                name="node-actions"
+              />
             </span>
           </template>
-        </el-tree>
+        </component>
 
         <el-empty
           v-if="!loading && treeData.length === 0"
@@ -334,49 +226,111 @@
 
     <div
       v-show="menuVisible"
-      ref="contextMenu"
+      class="x-tree-menu-anchor"
+      :data-arrow="menuPosition.arrow"
       :style="menuStyle"
-      class="x-tree-context-menu"
-      @contextmenu.prevent
-      @mousedown.stop
     >
-      <ul class="x-tree-context-menu__list" @click="handleContextMenuClick">
+      <div
+        v-bind="treeMenuProps"
+        ref="contextMenu"
+        class="x-tree-context-menu x-tree-tools-popper"
+        role="menu"
+        :aria-label="$t('TreeActions')"
+        tabindex="-1"
+        @contextmenu.prevent
+        @pointerdown.stop
+        @click="handleContextMenuClick"
+        @keydown.tab="hideRMenu"
+      >
         <template v-for="item in menu" :key="item.id">
-          <li
-            v-if="hasMenuItem(item)"
+          <TreeContextMenuItem
             :id="item.id"
-            :class="{ disabled: checkDisabled(item) }"
-            class="rmenu x-tree-context-menu__item"
-            tabindex="-1"
+            :icon="item.icon"
+            :label="item.name"
+            :danger="item.danger"
+            :disabled="checkDisabled(item)"
             @click="handleMenuItemClick(item)"
-          >
-            <Icon :icon="item.icon" class="x-tree-context-menu__icon" />
-            {{ item.name }}
-          </li>
-          <li v-if="item.divided" class="divider x-tree-context-menu__divider" />
+          />
+          <div v-if="item.divided" class="x-tree-tools__divider" role="separator" />
         </template>
         <slot :close="hideRMenu" :data="currentNode" name="rMenu" />
-      </ul>
+      </div>
     </div>
   </div>
 </template>
 
 <script>
+import TreeContextMenuItem from '@/components/Tree/TreeContextMenuItem.vue'
+import TreeFolderIcon from '@/components/Tree/TreeFolderIcon.vue'
+import TreeRootActions from '@/components/Tree/TreeRootActions.vue'
+import TreeSettingsGroup from '@/components/Tree/TreeSettingsGroup.vue'
+import TreeToolbar from '@/components/Tree/TreeToolbar.vue'
+import { useTreeCountVisibility } from '@/components/Tree/countPreference'
+import { treeMenuProps } from '@/components/Tree/dropdown'
+import { useTreeSearchVisibility } from '@/components/Tree/searchPreference'
 import { nodeAssetMetricsPayload } from '@/components/Tree/metrics'
 import axiosRetry from 'axios-retry'
-import Icon from '@/components/Widgets/Icon'
-import TreeFolderIcon from '@/components/Tree/TreeFolderIcon.vue'
-import { ArrowRight } from '@element-plus/icons-vue'
+import TreeChevron from '@/components/Tree/TreeChevron.vue'
 import {
   getErrorResponseMsg,
   getShowCurrentAssetValue,
   setShowCurrentAssetValue
 } from '@/utils/common/index'
 import { createXTreeSetting, X_TREE_LOAD_MODES, X_TREE_SEARCH_PLACEMENTS } from './config'
+import { navigateTree, treeRowProps, updateVirtualRows } from './keyboard'
 import * as _ from 'lodash-es'
 
-const DEFAULT_NODE_INDENT = 14
-const DEFAULT_NODE_ROW_HEIGHT = 26
+const DEFAULT_NODE_INDENT = 10
+const DEFAULT_NODE_ROW_HEIGHT = 28
+const TREE_SCROLLBAR_SIZE = 6
+const TREE_SCROLLBAR_GAP = 3
+// Space for the leading blank and one ellipsis in the 12px monospace label.
+const MIN_ADDRESS_PREVIEW_WIDTH = 15
+
+function getContextMenuPosition(anchor, menu, showArrow) {
+  const padding = 8
+  const width = menu.offsetWidth
+  const height = menu.offsetHeight
+  const right = window.innerWidth - padding
+  const bottom = window.innerHeight - padding
+  const clamp = (value, limit) => Math.max(padding, Math.min(value, limit))
+  const { clientX, clientY, triggerHeight } = anchor
+  if (!showArrow) {
+    return { x: clamp(clientX + 4, right - width), y: clamp(clientY + 4, bottom - height) }
+  }
+
+  const row = anchor.target?.closest?.('.el-tree-node__content')
+  const rect = row?.getBoundingClientRect()
+  const onRow = rect && clientY >= rect.top && clientY <= rect.bottom
+  const center = onRow ? rect.top + rect.height / 2 : clientY
+  // Leave 25px to the tip of the 10px square rotated 45 degrees.
+  const horizontalGap = 25 + 10 / Math.SQRT2
+  const fitsRight = clientX + horizontalGap + width <= right
+  // On phones keep the selected label visible to the left of the button.
+  if (fitsRight || (!triggerHeight && clientX - horizontalGap - width >= padding)) {
+    // Align the first item with the row, moving only the arrow near the bottom.
+    const y = clamp(center - 19, bottom - height)
+    return {
+      x: fitsRight ? clientX + horizontalGap : clientX - horizontalGap - width,
+      y,
+      arrow: fitsRight ? 'left' : 'right',
+      offset: _.clamp(center - y, 12, height - 12)
+    }
+  }
+
+  // A narrow panel may leave room only above or below the pointer.
+  const gap = triggerHeight ? triggerHeight / 2 + 10 : 12
+  const below = center < window.innerHeight / 2
+  const maxHeight = (below ? bottom - center : center - padding) - gap
+  const x = clamp(clientX - width / 2, right - width)
+  return {
+    x,
+    y: below ? center + gap : center - gap - Math.min(height, maxHeight),
+    arrow: below ? 'top' : 'bottom',
+    offset: _.clamp(clientX - x, 12, width - 12),
+    maxHeight
+  }
+}
 
 function appendUrlParam(url, key, value) {
   const separator = url.includes('?') ? '&' : '?'
@@ -405,14 +359,45 @@ function setAssetScopeValue(cookie, setting, value) {
 
 export default {
   name: 'XTree',
-  components: { Icon, TreeFolderIcon },
+  components: {
+    TreeFolderIcon,
+    get TreeContextMenuItem() {
+      return TreeContextMenuItem
+    },
+    get TreeRootActions() {
+      return TreeRootActions
+    },
+    get TreeSettingsGroup() {
+      return TreeSettingsGroup
+    },
+    get TreeToolbar() {
+      return TreeToolbar
+    }
+  },
   props: {
+    showToolbar: { type: Boolean, default: true },
     setting: {
       type: Object,
       default: () => ({})
     }
   },
-  emits: ['search-state-change', 'selected', 'tree-init-finish', 'url-change'],
+  emits: [
+    'action-root-change',
+    'refresh',
+    'search-state-change',
+    'selected',
+    'tree-init-finish',
+    'url-change'
+  ],
+  setup({ setting, showToolbar }) {
+    return {
+      scrollbarSize: TREE_SCROLLBAR_SIZE,
+      treeMenuProps,
+      treeRowProps,
+      ...useTreeSearchVisibility(setting),
+      ...useTreeCountVisibility(showToolbar ? setting : {})
+    }
+  },
   data() {
     return {
       treeData: [],
@@ -423,8 +408,9 @@ export default {
       structureLoading: false,
       searchLoading: false,
       treeKey: 0,
+      treeScrolled: false,
       searchValue: '',
-      searchVisible: false,
+      resultKeyword: '',
       searchFocusFrame: null,
       assetScope: getAssetScopeValue(this.$cookie, this.setting),
       searchMode: false,
@@ -516,7 +502,9 @@ export default {
             showCollapse: false,
             showRefresh: false,
             showAssetScope: false,
-            toolsPlacement: 'bottom-start',
+            amountsEnabled: true,
+            showAmountTooltip: false,
+            toolsPlacement: 'bottom-end',
             toolsTeleported: true,
             showAssets: false,
             hasRightMenu: true,
@@ -551,6 +539,7 @@ export default {
       if (Array.isArray(this.setting.amountTypes)) {
         merged.amountTypes = [...this.setting.amountTypes]
       }
+      if (this.showToolbar && !this.countsVisible) merged.amountsEnabled = false
       return merged
     },
     isLazyLoad() {
@@ -564,7 +553,12 @@ export default {
       return Number.isFinite(indent) ? Math.max(0, indent) : DEFAULT_NODE_INDENT
     },
     treeExpandIcon() {
-      return ArrowRight
+      return TreeChevron
+    },
+    highlightPattern() {
+      return this.searchMode && this.resultKeyword
+        ? new RegExp(`(${_.escapeRegExp(this.resultKeyword)})`, 'iu')
+        : null
     },
     isHeaderSearch() {
       return (
@@ -578,18 +572,71 @@ export default {
     isPanelSearchVisible() {
       return this.hasSearchToggle && this.searchVisible
     },
-    hasTreeMenuOperations() {
-      return this.treeSetting.showCollapse || this.treeSetting.showRefresh
+    actionRoot() {
+      return this.treeData[0]
     },
-    countScopePrefix() {
-      return this.treeSetting.countResource === 'account' ? 'Account' : 'Asset'
+    touchMenuNodeId() {
+      const node = this.currentNode
+      return this.treeSetting.showTouchMenu && node && this.shouldShowMenu(node) ? node.id : null
+    },
+    expandableRoots() {
+      if (!this.treeSetting.showCollapse) return []
+      return this.treeData.filter(
+        (root) => !this.isLeafNode(root) && (this.isLazyLoad || root.children?.length)
+      )
+    },
+    hasExpandedRoot() {
+      // A different top-level branch can be open while the first one is closed.
+      return this.expandableRoots.some((root) => this.expandedNodeIds.has(String(root.id)))
+    },
+    hasAmountSource() {
+      return Boolean(
+        this.treeSetting.countUrl ||
+        typeof this.treeSetting.loadNodeAmounts === 'function' ||
+        typeof this.treeSetting.dataSource?.metrics === 'function'
+      )
+    },
+    hasCountSetting() {
+      const { countResource, countUrl, showAssetScope, amountInLabel } = this.treeSetting
+      if (countResource === 'none') return false
+      if (showAssetScope) return true
+      if (!this.showCountToggle) return false
+      return Boolean(
+        countUrl ||
+        (['asset', 'account'].includes(countResource) && (this.hasAmountSource || amountInLabel))
+      )
+    },
+    scopeMenu() {
+      const isAccount = this.treeSetting.countResource === 'account'
+      const title = isAccount ? this.$t('TreeAccountScope') : this.$t('NodeAssetTreeMetricAsset')
+      if (!this.treeSetting.showAssetScope) return { title }
+      return {
+        title,
+        ariaLabel: isAccount ? this.$t('AccountScope') : this.$t('AssetScope'),
+        listHint:
+          !isAccount && this.treeSetting.showAssetScopeListHint
+            ? this.$t('AssetScopeListHelp')
+            : '',
+        options: [
+          {
+            value: '0',
+            icon: 'nav-network',
+            label: this.$t('AssetScopeWithDescendants'),
+            help: isAccount
+              ? this.$t('AccountScopeWithDescendantsHelp')
+              : this.$t('AssetScopeWithDescendantsHelp')
+          },
+          {
+            value: '1',
+            icon: 'nav-folder',
+            label: this.$t('AssetScopeDirect'),
+            help: isAccount ? this.$t('AccountScopeDirectHelp') : this.$t('AssetScopeDirectHelp')
+          }
+        ]
+      }
     },
     hasTreeMenu() {
-      return (
-        this.hasTreeMenuOperations ||
-        this.treeSetting.showAssetScope ||
-        Boolean(this.$slots['tools-menu'])
-      )
+      return this.hasCountSetting || Boolean(this.$slots['tools-menu'])
     },
     hasTreeTools() {
       return (
@@ -601,7 +648,7 @@ export default {
         {
           id: 'm_create',
           name: this.$t('CreateNode'),
-          icon: 'fa-plus-square-o',
+          icon: 'tree-folder-add',
           callback: this.createTreeNode,
           has: (node) =>
             typeof this.treeSetting.showCreate === 'function'
@@ -611,7 +658,8 @@ export default {
         {
           id: 'm_edit',
           name: this.$t('RenameNode'),
-          icon: 'fa-pencil-square-o',
+          icon: 'action-edit',
+          disabled: this.treeSetting.disableUpdate,
           callback: this.startRename,
           has: (node) =>
             typeof this.treeSetting.showUpdate === 'function'
@@ -621,7 +669,9 @@ export default {
         {
           id: 'm_del',
           name: this.$t('DeleteNode'),
-          icon: 'fa-minus-square',
+          icon: 'action-delete',
+          danger: true,
+          disabled: this.treeSetting.disableDelete,
           callback: this.removeTreeNode,
           has: (node) =>
             typeof this.treeSetting.showDelete === 'function'
@@ -632,7 +682,17 @@ export default {
     },
     menu() {
       const items = this.treeSetting.showDefaultMenu ? [...this.defaultMenu] : []
-      return items.concat(this.treeSetting.menu || [])
+      return items.concat(this.treeSetting.menu || []).filter(this.hasMenuItem)
+    },
+    menuTarget() {
+      const node = this.currentNode
+      if (!this.menuVisible || !node || !this.treeSetting.prepareMenu) return null
+      return {
+        node,
+        amount: this.getNodeAmount(node),
+        scope: this.assetScope,
+        leaf: !this.searchMode && this.isLeafNode(node)
+      }
     },
     canMove() {
       return (
@@ -649,6 +709,33 @@ export default {
         ((!this.searchMode && this.treeSetting.childrenPagination) ||
           this.treeNodeCount >= this.treeSetting.virtualThreshold)
       )
+    },
+    // Element Plus exposes different loading and drag APIs for the two renderers.
+    // Both use the same node slot so actions, labels and counts stay in sync.
+    rendererProps() {
+      if (this.useVirtualTree) {
+        return {
+          defaultExpandedKeys: this.initialExpandedKeys,
+          filterMethod: this.filterNode,
+          height: this.virtualTreeHeight,
+          itemSize: this.nodeRowHeight,
+          props: this.virtualTreeProps,
+          onNodeDrop: this.handleVirtualNodeDrop
+        }
+      }
+      return {
+        nodeKey: 'id',
+        props: this.treeProps,
+        lazy: this.isLazyLoad,
+        load: this.isLazyLoad ? this.loadNode : undefined,
+        filterNodeMethod: this.filterNode,
+        draggable: this.canMove,
+        allowDrag: this.allowDrag,
+        allowDrop: this.allowDrop,
+        onNodeDragStart: this.handleNodeDragStart,
+        onNodeDragEnd: this.handleNodeDragEnd,
+        onNodeDrop: this.handleNodeDrop
+      }
     },
     initialExpandedKeys(_vm, previous) {
       // TreeV2 resets expansion whenever this prop gets a new array. Metric
@@ -691,9 +778,12 @@ export default {
       return stableKeys(keys)
     },
     menuStyle() {
+      const { x, y, offset, maxHeight } = this.menuPosition
       return {
-        left: `${this.menuPosition.x}px`,
-        top: `${this.menuPosition.y}px`
+        left: `${x}px`,
+        top: `${y}px`,
+        '--menu-arrow-offset': offset == null ? undefined : `${offset}px`,
+        '--menu-max-height': maxHeight == null ? undefined : `${maxHeight}px`
       }
     }
   },
@@ -701,7 +791,25 @@ export default {
     this.debouncedSearch = _.debounce(this.searchTree, 200)
   },
   watch: {
+    'treeSetting.amountsEnabled'() {
+      // Inline type counts arrive with the tree. Keep them for the next toggle.
+      if (!this.hasAmountSource) return
+      // Reset both caches so clearing a search cannot restore stale counts.
+      this.reloadVisibleNodeAmounts({ resetNormal: true })
+    },
+    menuTarget(target, previous, onCleanup) {
+      if (!target) return
+      const controller = new AbortController()
+      onCleanup(() => controller.abort())
+      return this.treeSetting.prepareMenu(target, controller.signal)
+    },
+    actionRoot(root) {
+      this.$emit('action-root-change', root)
+    },
     treeKey() {
+      this.$nextTick(() => {
+        this.treeScrolled = this.getTreeAmountScrollElement()?.scrollTop > 0
+      })
       this.hideNodeAmountTooltip()
       this.scheduleTreeContentWidth()
     }
@@ -752,9 +860,10 @@ export default {
       }
       this.runtimeEffectsActive = true
       const generation = ++this.runtimeEffectsGeneration
-      document.addEventListener('mousedown', this.hideRMenu)
-      document.addEventListener('keydown', this.handleContextMenuKeydown, true)
-      document.addEventListener('scroll', this.hideRMenu, true)
+      document.addEventListener('pointerdown', this.hideRMenu)
+      window.addEventListener('resize', this.hideRMenu)
+      document.addEventListener('keydown', this.handleDocumentKeydown, true)
+      document.addEventListener('scroll', this.handleContextMenuScroll, true)
       document.addEventListener('scroll', this.handleDocumentAmountScroll, true)
       this.setupTreeResizeObserver(generation)
       this.$nextTick(() => {
@@ -768,9 +877,10 @@ export default {
       this.runtimeEffectsActive = false
       this.runtimeEffectsGeneration += 1
       this.hideRMenu()
-      document.removeEventListener('mousedown', this.hideRMenu)
-      document.removeEventListener('keydown', this.handleContextMenuKeydown, true)
-      document.removeEventListener('scroll', this.hideRMenu, true)
+      document.removeEventListener('pointerdown', this.hideRMenu)
+      window.removeEventListener('resize', this.hideRMenu)
+      document.removeEventListener('keydown', this.handleDocumentKeydown, true)
+      document.removeEventListener('scroll', this.handleContextMenuScroll, true)
       document.removeEventListener('scroll', this.handleDocumentAmountScroll, true)
       this.treeResizeObserver?.disconnect()
       this.treeResizeObserver = null
@@ -874,12 +984,24 @@ export default {
       if (!scrollElement || !viewport) {
         return
       }
-      let nextWidth = Math.max(0, scrollElement.clientWidth)
+      // The viewport extends into the right padding. Overlay scrollbars don't
+      // reduce clientWidth, so reserve their track as well as a gap after the row.
+      const nativeWidth = scrollElement.offsetWidth - scrollElement.clientWidth
+      const scrolling = scrollElement.scrollHeight > scrollElement.clientHeight
+      const inset =
+        Math.max(nativeWidth, TREE_SCROLLBAR_SIZE) + (scrolling ? TREE_SCROLLBAR_GAP : 0)
+      let nextWidth = Math.max(0, scrollElement.offsetWidth - inset)
+      viewport.style.setProperty('--x-tree-scrollbar-width', `${inset - TREE_SCROLLBAR_SIZE}px`)
       // Measure from the viewport width so collapsed branches and shorter labels
       // can shrink a previously wide tree. CSS preserves each row's minimum content.
       viewport.style.setProperty('--x-tree-content-width', `${nextWidth}px`)
       viewport.querySelectorAll('.el-tree-node__content').forEach((row) => {
         nextWidth = Math.max(nextWidth, row.getBoundingClientRect().width)
+      })
+      const addresses = viewport.querySelectorAll('.x-tree__node-address')
+      const widths = Array.from(addresses, (address) => address.getBoundingClientRect().width)
+      addresses.forEach((address, i) => {
+        address.classList.toggle('is-too-narrow', widths[i] < MIN_ADDRESS_PREVIEW_WIDTH)
       })
       viewport.style.removeProperty('--x-tree-content-width')
       nextWidth = Math.ceil(nextWidth)
@@ -908,14 +1030,18 @@ export default {
     getRawNodeLabel(node) {
       return node?.name || node?.meta?.data?.value || ''
     },
-    getNodeLabel(node) {
+    getNodeLabelParts(node) {
       if (typeof this.treeSetting.getNodeLabel === 'function') {
-        return this.treeSetting.getNodeLabel(node)
+        return [this.treeSetting.getNodeLabel(node)]
       }
-      return this.getRawNodeLabel(node)
+      return this.treeSetting.getNodeLabelParts?.(node) || [this.getRawNodeLabel(node)]
+    },
+    getNodeLabel(node) {
+      return this.getNodeLabelParts(node).join('')
     },
     getNodeTitle(node) {
       const label = this.getNodeLabel(node)
+      if (!this.treeSetting.amountsEnabled) return label
       const amount = this.getNodeAmount(node)
       return Number.isFinite(amount) ? `${label} (${amount})` : label
     },
@@ -962,6 +1088,13 @@ export default {
     hideNodeAmountTooltip() {
       this.amountTooltipReference = null
       this.amountTooltipNode = null
+    },
+    isNodeLoading(data) {
+      // Virtual rows with no loaded children can keep their previous slot props.
+      if (this.useVirtualTree && !this.expandedNodeIds.has(String(data.id))) return false
+      return Boolean(
+        data._childrenLoading || (!data.children?.length && data._childrenPagination?.loading)
+      )
     },
     isLeafNode(node) {
       if (typeof this.treeSetting.isLeaf === 'function') {
@@ -1017,6 +1150,9 @@ export default {
       return key ? this.nodeAmounts.get(key) : undefined
     },
     shouldHandleNodeAmount(node) {
+      return this.treeSetting.amountsEnabled && this.matchesAmountType(node)
+    },
+    matchesAmountType(node) {
       const predicate = this.treeSetting.amountPredicate || this.treeSetting.showAmount
       if (typeof predicate === 'function') {
         return Boolean(predicate(node))
@@ -1068,7 +1204,7 @@ export default {
       const stack = [...nodes]
       while (stack.length) {
         const node = stack.pop()
-        if (this.shouldHandleNodeAmount(node)) {
+        if (this.matchesAmountType(node)) {
           const amount = node.assets_amount ?? node.meta?.data?.assets_amount
           const key = this.getNodeAmountKey(node)
           if (key && Number.isFinite(amount)) {
@@ -1297,11 +1433,7 @@ export default {
       this.clearNormalNodeAmounts()
     },
     hasNodeAmountLoader() {
-      return Boolean(
-        this.treeSetting.countUrl ||
-        typeof this.treeSetting.loadNodeAmounts === 'function' ||
-        typeof this.treeSetting.dataSource?.metrics === 'function'
-      )
+      return this.treeSetting.amountsEnabled && this.hasAmountSource
     },
     reloadVisibleNodeAmounts(options = {}) {
       const normalizedOptions = typeof options === 'boolean' ? { fresh: options } : options || {}
@@ -1443,6 +1575,17 @@ export default {
         this.loadNextNodeChildrenPage(candidate.node)
       }
     },
+    collapseEmptyVirtualBranch(data) {
+      // TreeV2 expands before its request resolves. Release this key so a
+      // failed first load can be retried with one click.
+      if (
+        this.useVirtualTree &&
+        !data.children?.length &&
+        this.expandedNodeIds.delete(String(data.id))
+      ) {
+        this.$refs.tree?.setExpandedKeys([...this.expandedNodeIds])
+      }
+    },
     async loadNextNodeChildrenPage(parent) {
       const pagination = parent?._childrenPagination
       if (
@@ -1481,6 +1624,10 @@ export default {
           if (nextPagination) {
             nextPagination.hasMore = false
           }
+          if (!loadedChildren.length) {
+            parent._isLeaf = true
+            this.collapseEmptyVirtualBranch(parent)
+          }
           return
         }
         const children = [...loadedChildren, ...appended]
@@ -1490,6 +1637,7 @@ export default {
         this.scheduleProgressiveAmountLoading()
       } catch (error) {
         if (error?.code !== 'ERR_CANCELED' && error?.name !== 'AbortError') {
+          if (!controller.signal.aborted) this.collapseEmptyVirtualBranch(parent)
           this.$log?.warn?.('Load next tree node page failed', error)
         }
       } finally {
@@ -1746,6 +1894,9 @@ export default {
       })
     },
     handleTreeAmountScroll(event) {
+      if (event.target === this.getTreeAmountScrollElement()) {
+        this.treeScrolled = event.target.scrollTop > 0
+      }
       this.hideNodeAmountTooltip()
       this.scheduleProgressiveAmountLoading(event.target)
     },
@@ -2347,7 +2498,8 @@ export default {
         }
         const children = this.storeLoadedNodeChildren(data, response, normalizedChildren)
         this.registerLoadedNodeChildren(children)
-        this.$refs.tree?.setData(this.treeData)
+        if (data._isLeaf) this.expandedNodeIds.delete(requestKey)
+        updateVirtualRows(this)
         await this.$nextTick()
         this.$refs.tree?.setExpandedKeys([...this.expandedNodeIds])
         if (this.expandedNodeIds.has(String(data.id))) {
@@ -2358,6 +2510,7 @@ export default {
         this.scheduleProgressiveAmountLoading()
       } catch (error) {
         if (error?.code !== 'ERR_CANCELED' && error?.name !== 'AbortError') {
+          if (!controller.signal.aborted) this.collapseEmptyVirtualBranch(data)
           this.$log?.warn?.('Load tree node children failed', error)
         }
       } finally {
@@ -2418,55 +2571,6 @@ export default {
         stack.push(...(node.children || []), ...sourceChildren)
       }
     },
-    async collapseTreeStepwise() {
-      const tree = this.$refs.tree
-      if (!tree || this.treeData.length === 0) {
-        return
-      }
-      if (this.expandedNodeIds.size === 0) {
-        return
-      }
-
-      const firstLevelKeys = this.treeData
-        .filter((node) => !this.isLeafNode(node))
-        .map((node) => String(node.id))
-      const firstLevelKeySet = new Set(firstLevelKeys)
-      const isFirstLevelState =
-        this.expandedNodeIds.size === firstLevelKeySet.size &&
-        [...this.expandedNodeIds].every((key) => firstLevelKeySet.has(String(key)))
-      const nextExpandedKeys = isFirstLevelState ? [] : firstLevelKeys
-
-      this.suppressExpandAmountLoading = true
-      try {
-        this.expandedNodeIds = new Set(nextExpandedKeys)
-        if (this.useVirtualTree) {
-          tree.setExpandedKeys(nextExpandedKeys)
-        } else {
-          const renderedNodes = []
-          const stack = [...(tree.store?.root?.childNodes || [])]
-          while (stack.length) {
-            const node = stack.pop()
-            renderedNodes.push(node)
-            if (node.childNodes?.length) {
-              stack.push(...node.childNodes)
-            }
-          }
-          renderedNodes.reverse().forEach((node) => node.collapse())
-          if (nextExpandedKeys.length) {
-            const nextExpandedKeySet = new Set(nextExpandedKeys)
-            tree.store?.root?.childNodes.forEach((node) => {
-              if (nextExpandedKeySet.has(String(node.data.id))) {
-                node.expand()
-              }
-            })
-          }
-        }
-        await this.$nextTick()
-      } finally {
-        this.suppressExpandAmountLoading = false
-      }
-      this.rebuildProgressiveAmountWindow()
-    },
     filterNode(query, node) {
       return this.getNodeLabel(node).toLocaleLowerCase().includes(query.toLocaleLowerCase())
     },
@@ -2474,24 +2578,23 @@ export default {
       this.debouncedSearch(value.trim())
     },
     handleTreeToolCommand(command) {
-      if (command === 'collapse') {
-        this.collapseTreeStepwise()
-      } else if (command === 'refresh') {
-        this.refresh()
+      if (command === 'collapse') return this.collapseAll()
+      if (command === 'expand-root') return this.expandRoot()
+      if (command === 'refresh') {
+        return this.showToolbar ? this.refresh() : this.$emit('refresh')
       }
     },
     closeToolsDropdown() {
       this.$nextTick(() => this.$refs.toolsDropdown?.handleClose?.())
     },
     toggleSearch() {
-      this.searchVisible = !this.searchVisible
+      this.toggleSearchVisibility()
       if (!this.searchVisible) {
         this.searchValue = ''
         this.debouncedSearch.cancel()
-        this.searchTree('')
-        return
+        // Closing an unused search field must preserve manually expanded branches.
+        if (this.searchMode || this.searchLoading) this.searchTree('')
       }
-      this.focusSearchInput()
     },
     focusSearchInput() {
       const generation = this.runtimeEffectsGeneration
@@ -2642,6 +2745,7 @@ export default {
 
       this.localFilterMode = true
       this.localFilterNodeIds = includedIds
+      this.resultKeyword = query
       this.searchMode = true
       this.treeData = filtered.roots
       this.treeNodeCount = filtered.count
@@ -2666,7 +2770,6 @@ export default {
       this.localFilterMode = false
       this.localFilterNodeIds.clear()
       this.searchValue = ''
-      this.searchVisible = false
       this.debouncedSearch.cancel()
       return this.searchTree('')
     },
@@ -2793,6 +2896,7 @@ export default {
         this.normalNodeAmounts = new Map(this.nodeAmounts)
         this.normalExpandedNodeIds = new Set(this.expandedNodeIds)
       }
+      this.resultKeyword = keyword
       this.searchMode = true
       this.treeData = filtered.roots
       this.treeNodeCount = filtered.count
@@ -2828,7 +2932,6 @@ export default {
     },
     handleAssetScopeChange(value) {
       const nextValue = String(value)
-      this.closeToolsDropdown()
       if (nextValue === this.assetScope) {
         return
       }
@@ -2839,6 +2942,9 @@ export default {
       if (this.currentNode) {
         this.handleNodeLabelClick(null, this.currentNode)
       }
+    },
+    handleTreeKeydown(event) {
+      return navigateTree(event, this)
     },
     handleNodeRowClick(data, node, ...args) {
       if (this.isLeafNode(data)) {
@@ -2926,6 +3032,21 @@ export default {
     },
     handleNodeContextMenu(event, data) {
       event.preventDefault()
+      this.openNodeMenu(data, event)
+    },
+    toggleNodeMenu(event, data) {
+      if (this.menuVisible) {
+        this.hideRMenu()
+        return
+      }
+      const rect = event.currentTarget.getBoundingClientRect()
+      this.openNodeMenu(data, {
+        triggerHeight: rect.height,
+        clientX: rect.left + rect.width / 2,
+        clientY: rect.top + rect.height / 2
+      })
+    },
+    openNodeMenu(data, anchor) {
       if (!this.shouldShowMenu(data)) {
         this.hideRMenu()
         return
@@ -2933,23 +3054,31 @@ export default {
       this.currentNode = data
       this.$refs.tree?.setCurrentKey(data.id)
       this.menuVisible = true
-      this.menuPosition = { x: event.clientX, y: event.clientY }
+      this.menuPosition = { x: anchor.clientX, y: anchor.clientY }
       this.$nextTick(() => {
         const menu = this.$refs.contextMenu
-        if (!menu) {
-          return
-        }
-        const padding = 8
-        this.menuPosition = {
-          x: Math.min(event.clientX, window.innerWidth - menu.offsetWidth - padding),
-          y: Math.min(event.clientY, window.innerHeight - menu.offsetHeight - padding)
-        }
+        if (!menu || !this.menuVisible) return
+        menu.scrollTop = 0
+        this.menuPosition = getContextMenuPosition(anchor, menu, this.treeSetting.contextMenuArrow)
+        menu.focus({ preventScroll: true })
       })
     },
     hideRMenu() {
       this.menuVisible = false
     },
-    handleContextMenuKeydown(event) {
+    handleContextMenuScroll(event) {
+      if (this.menuVisible && !this.$refs.contextMenu?.contains(event.target)) {
+        this.hideRMenu()
+      }
+    },
+    handleDocumentKeydown(event) {
+      if (
+        !this.menuVisible &&
+        event.target === document.body &&
+        this.$refs.treeViewport?.matches(':hover')
+      ) {
+        return this.handleTreeKeydown(event)
+      }
       if (!this.menuVisible || event.key !== 'Escape') {
         return
       }
@@ -3160,6 +3289,18 @@ export default {
     },
     canDragData(data) {
       return this.canMove && data?.meta?.type === 'node' && data.id !== '-12'
+    },
+    virtualDragListeners(data, node) {
+      return {
+        dragstart: (event) => {
+          event.stopPropagation()
+          this.handleVirtualDragStart(event, data, node)
+        },
+        dragend: this.handleVirtualDragEnd,
+        dragenter: (event) => this.handleVirtualDragOver(event, data),
+        dragover: (event) => this.handleVirtualDragOver(event, data),
+        dragleave: (event) => this.handleVirtualDragLeave(event, data)
+      }
     },
     handleVirtualDragStart(event, data, node) {
       if (!this.canDragData(data)) {
@@ -3508,7 +3649,7 @@ export default {
 
       if (this.useVirtualTree) {
         parent.children = visible
-        this.$refs.tree?.setData(this.treeData)
+        updateVirtualRows(this)
       } else if (this.$refs.tree?.getNode?.(parent.id) && this.$refs.tree?.updateKeyChildren) {
         // Element Plus removes the current child nodes before appending the
         // replacement list. That removal mutates parent.children in place, so
@@ -3680,6 +3821,18 @@ export default {
       }
       this.rebuildProgressiveAmountWindow()
     },
+    async expandRoot() {
+      // Granted assets can put the ungrouped folder before the organization root.
+      const roots = this.expandableRoots
+      const root =
+        roots.find((item) => item.meta?.data?.is_root) ||
+        roots.find((item) => item.open) ||
+        roots[0]
+      if (!root) return
+      await this.setExpandedKeys([root.id])
+      // TreeV2 does not emit node-expand for programmatic expansion.
+      if (this.useVirtualTree && !this.searchMode) await this.loadVirtualNodeChildren(root)
+    },
     expandAll() {
       const keys = []
       const stack = [...this.treeData]
@@ -3696,9 +3849,6 @@ export default {
     },
     collapseAll() {
       return this.setExpandedKeys([])
-    },
-    collapseStepwise() {
-      return this.collapseTreeStepwise()
     },
     expandToNode(id) {
       const path = this.getNodePath(id)
@@ -3720,10 +3870,11 @@ export default {
 @use './toolbar' as treeToolbar;
 
 .x-tree {
-  --x-tree-body-inline-padding: 0;
-  --x-tree-font-size: 12px;
+  --x-tree-font-size: var(--tree-font-size);
   --x-tree-icon-size: 14px;
-  --x-tree-toggle-icon-size: 10px;
+  --x-tree-toggle-icon-size: 8px;
+  --x-tree-toggle-padding: 5px;
+  --x-tree-icon-gap: 10px;
   --x-tree-label-min-width: calc(var(--x-tree-font-size) * 8);
 
   display: flex;
@@ -3733,95 +3884,35 @@ export default {
   height: calc(100vh - 204px);
   min-height: 360px;
   background: var(--el-bg-color, #fff);
-  color: var(--el-text-color-primary);
-  font-size: var(--x-tree-font-size);
+  color: var(--tree-text-color);
+  font: 400 var(--x-tree-font-size)/1.5 var(--tree-font-family);
 }
-
-.x-tree__header-actions {
-  @include treeToolbar.header-actions;
-
-  &.has-header-search {
-    position: static;
-    z-index: auto;
-    box-sizing: border-box;
-    width: 100%;
-    height: var(--x-tree-toolbar-height, 40px);
-    min-width: 0;
-    padding: var(--x-tree-toolbar-padding-block, 5px) var(--x-tree-toolbar-padding-inline, 8px);
-  }
-}
-
-.x-tree__toolbar-prepend {
-  display: contents;
-
-  :deep(.x-tree__tool-button) {
-    @include treeToolbar.tool-button;
-
-    margin: 0;
-  }
-
-  :deep(.x-tree__tool-icon) {
-    @include treeToolbar.tool-icon;
-  }
-}
-
-.x-tree__search-row {
-  @include treeToolbar.search-row;
-}
-
-@include treeToolbar.search-transition('x-tree-search');
 
 .x-tree__search {
   @include treeToolbar.search-control;
-
   flex: 1;
-
-  :deep(.el-input__wrapper),
-  :deep(.el-input__wrapper:hover),
-  :deep(.el-input__wrapper.is-focus) {
-    width: 100%;
-    height: 24px;
-    padding-block: 0;
-    border: 0 !important;
-    outline: none !important;
-    background-color: transparent;
-    box-shadow: none !important;
-  }
-
-  :deep(.el-input__inner) {
-    height: 24px;
-    line-height: 24px;
-    font-size: 12px;
-  }
 }
 
 .x-tree__header-search {
   min-width: 80px;
-  margin-right: 7px;
-}
-
-.x-tree__tool-button {
-  @include treeToolbar.tool-button;
-}
-
-.x-tree__tool-icon {
-  @include treeToolbar.tool-icon;
 }
 
 .x-tree__body {
-  --tree-scrollbar-size: 6px;
+  --x-tree-row-padding-right: 10px;
+  container-type: inline-size;
 
   box-sizing: border-box;
   flex: 1;
   min-height: 0;
   overflow: hidden;
-  padding-right: var(--x-tree-body-inline-padding, 0);
-  padding-left: var(--x-tree-body-padding-left, var(--x-tree-body-inline-padding, 0));
+  padding-block: 8px;
+  padding-right: var(--x-tree-body-inline-padding, 6px);
+  padding-left: var(--x-tree-body-padding-left, var(--x-tree-body-inline-padding, 6px));
   border-top: var(--x-tree-body-border-top, 0);
 }
 
 .x-tree__viewport {
-  width: 100%;
+  width: calc(100% + var(--tree-scrollbar-size));
   height: 100%;
   min-width: 0;
   min-height: 0;
@@ -3937,44 +4028,38 @@ export default {
 }
 
 .x-tree__body :deep(.el-tree) {
+  --el-tree-node-hover-bg-color: transparent;
   min-width: 100%;
   background: transparent;
-  color: var(--el-text-color-primary);
-  font-size: var(--x-tree-font-size);
+  color: var(--tree-text-color);
+  font: 400 var(--x-tree-font-size)/1.5 var(--tree-font-family);
 }
 
 .x-tree__body :deep(.el-tree-node__content) {
+  position: relative;
+  box-sizing: border-box;
   width: var(--x-tree-content-width, 100%);
   min-width: min-content;
   height: var(--x-tree-row-height);
   margin: 0;
-  border-radius: 0;
-  padding-right: 4px;
+  border-radius: var(--list-corner-radius, 4px);
+  padding-right: var(--x-tree-row-padding-right);
   user-select: none;
   transition:
     color 0.15s ease,
     background-color 0.15s ease;
 }
 
-.x-tree__body :deep(.el-tree-node__content:hover) {
-  background: var(--el-fill-color-light);
-  background: color-mix(in srgb, var(--el-text-color-primary) 8%, transparent);
-  @supports not (color: color-mix(in srgb, black, white)) {
-    background: var(--el-fill-color-light);
-  }
+.x-tree__viewport:not(.is-keyboard) :deep(.el-tree-node__content:hover),
+.x-tree__viewport :deep(.el-tree-node__content.is-keyboard-hover),
+.x-tree__viewport :deep(.el-tree-node__content:has([aria-haspopup='menu'][aria-expanded='true'])) {
+  background: var(--tree-hover-bg);
 }
 
 .x-tree__body :deep(.el-tree-node.is-current > .el-tree-node__content) {
-  color: var(--el-text-color-primary);
-  background: var(--el-color-primary-light-9);
-}
-
-.x-tree__body :deep(.el-tree-node:focus-visible > .el-tree-node__content) {
-  box-shadow: inset 0 0 0 2px var(--el-border-color);
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--el-text-color-primary) 24%, transparent);
-  @supports not (color: color-mix(in srgb, black, white)) {
-    box-shadow: inset 0 0 0 2px var(--el-border-color);
-  }
+  color: var(--tree-active-color, var(--el-color-primary-dark-2));
+  background: var(--tree-active-bg, var(--el-color-primary-light-9));
+  --x-tree-count-color: currentColor;
 }
 
 .x-tree__body
@@ -3987,17 +4072,15 @@ export default {
 }
 
 .x-tree__body :deep(.el-tree-node.is-drop-inner > .el-tree-node__content) {
-  position: relative;
   color: var(--el-color-primary);
   background: var(--el-color-primary-light-9);
   box-shadow: inset 0 0 0 1px var(--el-color-primary);
 }
 
 .x-tree__body.is-virtual :deep(.el-tree-node__content:has(.x-tree__node.is-virtual-drop-target)) {
-  position: relative;
   color: var(--el-color-primary);
   background: var(--el-color-primary-light-9);
-  box-shadow: inset 0 0 0 1px var(--el-color-primary-light-5);
+  box-shadow: inset 0 0 0 1px var(--el-color-primary);
 }
 
 .x-tree__body :deep(.el-tree-node.is-drop-inner > .el-tree-node__content) .x-tree__node-icon,
@@ -4012,17 +4095,29 @@ export default {
 }
 
 .x-tree__body :deep(.el-tree-node__expand-icon) {
-  box-sizing: border-box;
+  box-sizing: content-box;
   display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
-  width: var(--x-tree-icon-size);
-  height: var(--x-tree-icon-size);
-  margin-left: 10px;
-  padding: 0;
-  color: var(--el-text-color-secondary);
+  width: 1em;
+  height: 1em;
+  margin-left: 4px;
+  border-radius: 4px;
+  padding: var(--x-tree-toggle-padding);
+  color: var(--tree-chevron-color);
   font-size: var(--x-tree-toggle-icon-size);
-  transition: transform 0.2s ease-out;
+  transition:
+    transform 0.15s ease-out,
+    color 0.15s;
+
+  // Align the narrower right-facing tip with the edge of the down chevron.
+  path {
+    transition: transform 0.15s ease-out;
+  }
+  &:not(.expanded) path {
+    transform: translateX(1.625px);
+  }
 }
 
 .x-tree__body.is-virtual
@@ -4032,8 +4127,35 @@ export default {
       > .el-tree-node__expand-icon.is-leaf
   ) {
   visibility: visible;
-  color: var(--el-text-color-secondary);
+  color: var(--tree-chevron-color);
   cursor: pointer;
+}
+
+// Use the same arrow hit area for both renderers while children load.
+.x-tree__body
+  :deep(.el-tree-node__content:has(.x-tree__node[aria-busy='true']) > .el-tree-node__expand-icon) {
+  > svg {
+    visibility: hidden;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background-color: currentColor;
+    mask: url('@/assets/img/tree-node-loading.svg') center / contain no-repeat;
+    animation: tree-ring-rotate 0.8s steps(8) infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+}
+
+// Suppress Element Plus' extra spinner next to the node icon.
+.x-tree__body :deep(.el-tree-node__loading-icon) {
+  display: none;
 }
 
 .x-tree__body :deep(.el-collapse-transition-enter-active),
@@ -4060,12 +4182,24 @@ export default {
   justify-content: center;
   width: var(--x-tree-icon-size);
   height: var(--x-tree-icon-size);
-  margin: 0 0 0 4px;
+  margin: 0 0 0 calc(var(--x-tree-icon-gap) - var(--x-tree-toggle-padding));
   padding: 0;
   border: 0;
+  outline: none;
   color: inherit;
   background: transparent;
   cursor: pointer;
+}
+
+@media (any-pointer: coarse), (hover: none), (max-width: 767px) {
+  // Leave room for the count and all three actions on narrow root rows.
+  .x-tree__node:has(.x-tree__node-menu-trigger) .x-tree__node-label {
+    width: 3em;
+  }
+
+  .x-tree-context-menu.x-tree-tools-popper :deep(.x-tree-context-menu__item) {
+    min-height: clamp(28px, 5vh, 36px);
+  }
 }
 
 .x-tree__node-icon {
@@ -4085,35 +4219,67 @@ export default {
   align-items: center;
   align-self: stretch;
   min-width: min-content;
-  padding-left: 4px;
+  padding-left: 7px;
   cursor: pointer;
 }
 
 .x-tree__node-label {
-  // Long names truncate before indentation forces horizontal scrolling.
+  // Grow past the minimum reading width, but keep the count next to short labels.
+  flex: 1 1 auto;
+  min-width: 0;
   width: var(--x-tree-label-min-width);
   max-width: max-content;
-  flex: 0 1 content;
   overflow: hidden;
-  color: var(--el-text-color-primary);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.x-tree__body :deep(.el-tree-node.is-current > .el-tree-node__content) .x-tree__node-label {
-  color: var(--el-text-color-primary);
+@container (max-width: 245px) {
+  .x-tree__node-label {
+    width: 6em;
+  }
+
+  // WebKit otherwise reserves the full label width for a short, non-wrapping
+  // folder name, pushing its count and actions past the edge of the tree.
+  .x-tree__node:not(.is-asset) .x-tree__node-label {
+    max-width: min-content;
+  }
+}
+
+.x-tree__node-label mark {
+  border-radius: 2px;
+  color: inherit;
+  background: var(--el-color-warning-light-7);
 }
 
 // Asset labels keep the tree's font (monospace mixes poorly with folder names and CJK
 // text); tabular digits still line up the addresses.
 .x-tree__node.is-asset .x-tree__node-label {
+  display: flex;
   font-variant-numeric: tabular-nums;
+
+  > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  // Allocate the name first, then let the address fill the remaining space.
+  .x-tree__node-address {
+    flex: 1 1 0;
+    white-space: pre;
+
+    &.is-too-narrow {
+      visibility: hidden;
+    }
+  }
 }
 
 .x-tree__node-amount {
   flex: none;
   margin-left: 4px;
-  color: inherit;
+  color: var(--x-tree-count-color, var(--tree-muted-color));
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -4175,298 +4341,50 @@ export default {
   white-space: nowrap;
 }
 
-.x-tree-tools-popper {
-  width: max-content;
-  min-width: 200px;
-  box-sizing: border-box;
-  padding: 6px !important;
-  border: 1px solid var(--el-border-color-lighter) !important;
-  border-radius: 8px !important;
-  background: var(--el-bg-color-overlay, #fff) !important;
-  box-shadow: var(--el-box-shadow-light) !important;
-}
-
-// Dropdown items reclaim focus while the hover popper is leaving. Closing the
-// tools menu immediately keeps focus on controls opened by a menu command.
-.x-tree-tools-popper.el-zoom-in-top-leave-active {
-  transition-duration: 0s !important;
-}
-
-.x-tree-tools-popper .x-tree-tools__menu {
-  position: relative;
-  padding: 0;
-}
-
-.node-asset-tree-tools-popper .el-scrollbar,
-.node-asset-tree-tools-popper .el-scrollbar__wrap {
-  overflow: visible !important;
-}
-
-.x-tree-tools-popper .el-dropdown-menu__item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  box-sizing: border-box;
-  height: 32px;
-  margin: 0;
-  padding: 0 10px;
-  border-radius: 5px;
-  color: var(--el-text-color-regular);
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 32px;
-}
-
-.x-tree-tools-popper .el-dropdown-menu__item:not(.is-disabled):hover,
-.x-tree-tools-popper .el-dropdown-menu__item:not(.is-disabled):focus,
-.x-tree-tools-popper .el-dropdown-menu__item.is-active {
-  color: var(--el-color-primary);
-  background: var(--el-color-primary-light-9);
-}
-
-.x-tree-tools-popper .el-dropdown-menu__item.is-disabled {
-  color: var(--el-text-color-disabled);
-  background: transparent;
-}
-
-.x-tree-tools__icon {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  margin: 0;
-  color: var(--el-text-color-secondary);
-  font-size: 13px;
-}
-
-.x-tree-tools__icon > .el-icon,
-.x-tree-tools__icon > .svg-icon {
-  width: 14px;
-  height: 14px;
-  margin: 0;
-  color: inherit;
-}
-
-.x-tree-tools-popper .el-dropdown-menu__item:not(.is-disabled):hover .x-tree-tools__icon,
-.x-tree-tools-popper .el-dropdown-menu__item.is-active .x-tree-tools__icon {
-  color: var(--el-color-primary);
-}
-
-.x-tree-tools__divider {
-  height: 1px;
-  margin: 5px 4px;
-  background: var(--el-border-color-lighter);
-  list-style: none;
-}
-
-.x-tree-tools__submenu {
-  position: relative;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.x-tree-tools__submenu-trigger {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  height: 32px;
-  box-sizing: border-box;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 5px;
-  outline: none;
-  color: var(--el-text-color-regular);
-  font-size: 13px;
-  font-weight: 400;
-  text-align: left;
-  background: transparent;
-  cursor: pointer;
-}
-
-.x-tree-tools__submenu:hover > .x-tree-tools__submenu-trigger,
-.x-tree-tools__submenu:focus-within > .x-tree-tools__submenu-trigger,
-.x-tree-tools__submenu.is-open > .x-tree-tools__submenu-trigger {
-  color: var(--el-color-primary);
-  background: var(--el-color-primary-light-9);
-}
-
-.x-tree-tools__submenu.is-selected > .x-tree-tools__submenu-trigger {
-  color: var(--el-color-primary);
-}
-
-.x-tree-tools__submenu-arrow {
-  flex: none;
-  margin-left: auto;
-  color: var(--el-text-color-secondary);
-  font-size: 12px;
-}
-
-.x-tree-tools__submenu:hover > .x-tree-tools__submenu-trigger .x-tree-tools__submenu-arrow,
-.x-tree-tools__submenu:focus-within > .x-tree-tools__submenu-trigger .x-tree-tools__submenu-arrow,
-.x-tree-tools__submenu.is-open > .x-tree-tools__submenu-trigger .x-tree-tools__submenu-arrow {
-  color: var(--el-color-primary);
-}
-
-.x-tree-tools__submenu-panel {
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  left: calc(100% + 12px);
-  display: none;
-  min-width: 210px;
-  max-height: min(420px, calc(100vh - 16px));
-  overflow: auto;
-  box-sizing: border-box;
-  padding: 6px;
-  border: 1px solid var(--el-border-color-lighter);
-  border-radius: 8px;
-  background: var(--el-bg-color-overlay, #fff);
-  box-shadow: var(--el-box-shadow-light);
-}
-
-.x-tree-tools__submenu:hover > .x-tree-tools__submenu-panel,
-.x-tree-tools__submenu:focus-within > .x-tree-tools__submenu-panel,
-.x-tree-tools__submenu.is-open > .x-tree-tools__submenu-panel {
-  display: block;
-}
-
-.x-tree-settings__title {
-  box-sizing: border-box;
-  padding: 5px 10px 6px;
-  color: var(--el-text-color-secondary);
-  font-size: 12px;
-  line-height: 18px;
-  list-style: none;
-}
-
-.x-tree-settings__radio-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.x-tree-settings__radio-list .el-radio-group {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  width: 100%;
-}
-
-.x-tree-tools-popper .x-tree-settings__radio {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  box-sizing: border-box;
-  width: 100%;
-  height: 32px;
-  margin: 0;
-  padding: 0 10px;
-  overflow: hidden;
-  border-radius: 5px;
-  color: var(--el-text-color-regular);
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 32px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.x-tree-tools-popper .x-tree-settings__radio:hover,
-.x-tree-tools-popper .x-tree-settings__radio:focus-visible {
-  outline: none;
-  color: var(--el-color-primary);
-  background: var(--el-color-primary-light-9);
-}
-
-.x-tree-tools-popper .x-tree-settings__radio .el-radio__label {
-  padding-left: 8px;
-  color: inherit;
-  font-size: 13px;
-  font-weight: inherit;
-}
-
-.x-tree-context-menu {
+.x-tree-menu-anchor {
   position: fixed;
   z-index: 3000;
   width: max-content;
-  min-width: 200px;
-  max-height: min(420px, calc(100vh - 16px));
+
+  // Keep the pointer outside the scrolling part of the menu.
+  &[data-arrow]::after {
+    content: '';
+    position: absolute;
+    left: var(--menu-arrow-x, var(--menu-arrow-offset));
+    top: var(--menu-arrow-y, var(--menu-arrow-offset));
+    box-sizing: border-box;
+    width: 10px;
+    height: 10px;
+    background: var(--el-bg-color-overlay);
+    border-top: 1px solid var(--el-border-color-light);
+    border-left: 1px solid var(--el-border-color-light);
+    clip-path: polygon(0 0, 100% 0, 100% 20%, 20% 100%, 0 100%);
+    transform: translate(-50%, -50%) rotate(var(--menu-arrow-angle));
+    pointer-events: none;
+  }
+  &[data-arrow='left'] {
+    --menu-arrow-x: 0%;
+    --menu-arrow-angle: -45deg;
+  }
+  &[data-arrow='right'] {
+    --menu-arrow-x: 100%;
+    --menu-arrow-angle: 135deg;
+  }
+  &[data-arrow='top'] {
+    --menu-arrow-y: 0%;
+    --menu-arrow-angle: 45deg;
+  }
+  &[data-arrow='bottom'] {
+    --menu-arrow-y: 100%;
+    --menu-arrow-angle: 225deg;
+  }
+}
+
+.x-tree-context-menu {
+  max-height: min(var(--menu-max-height, 420px), 420px, calc(100vh - 16px));
   overflow: auto;
-  box-sizing: border-box;
-  padding: 6px;
-  border: 1px solid var(--el-border-color-lighter);
-  border-radius: 8px;
-  background: var(--el-bg-color-overlay, #fff);
-  box-shadow: var(--el-box-shadow-light);
-}
-
-.x-tree-context-menu__list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.x-tree-context-menu .rmenu,
-.x-tree-context-menu__item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  box-sizing: border-box;
-  height: 32px;
-  margin: 0;
-  padding: 0 10px;
-  overflow: hidden;
-  border-radius: 5px;
-  color: var(--el-text-color-regular);
-  font-size: 13px;
-  line-height: 32px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.x-tree-context-menu .rmenu:hover,
-.x-tree-context-menu__item:hover,
-.x-tree-context-menu .rmenu:focus-visible,
-.x-tree-context-menu__item:focus-visible {
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
   outline: none;
-  color: var(--el-color-primary);
-  background: var(--el-color-primary-light-9);
-}
-
-.x-tree-context-menu .rmenu.disabled,
-.x-tree-context-menu__item.disabled {
-  color: var(--el-text-color-disabled);
-  background: transparent;
-  cursor: not-allowed;
-}
-
-.x-tree-context-menu__icon,
-.x-tree-context-menu .rmenu > i {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  margin: 0 !important;
-  color: var(--el-text-color-secondary);
-  text-align: center;
-}
-
-.x-tree-context-menu .rmenu:hover > i,
-.x-tree-context-menu__item:hover .x-tree-context-menu__icon {
-  color: var(--el-color-primary);
-}
-
-.x-tree-context-menu .divider,
-.x-tree-context-menu__divider {
-  height: 1px;
-  margin: 5px 4px;
-  background: var(--el-border-color-lighter);
-  list-style: none;
 }
 </style>

@@ -266,6 +266,7 @@ import isFalsey from './utils/is-falsey'
 import * as queryUtil from './utils/query'
 import transformSearchImmediatelyItem from './utils/search-immediately-item'
 import getSelectStrategy from './utils/select-strategy'
+import { fitPager } from '@/components/Table/Pagination/useListPager'
 import inputModality from '@/components/Settings/inputModality'
 import { isColumnDraggable } from '@/components/Table/AutoDataTable/column-order'
 import {
@@ -661,6 +662,10 @@ export default {
       type: Boolean,
       default: false
     },
+    maxVisibleRows: {
+      type: Number,
+      default: Infinity
+    },
     /**
      * element table 属性设置, 详情配置参考element-ui官网
      * @link https://element.eleme.cn/2.4/#/zh-CN/component/table#table-attributes
@@ -911,7 +916,10 @@ export default {
       const emptyBodyHeight = 96
       const loadingRows = this.tableLoading && !this.data.length && this.showPagination
       const visibleRows = loadingRows ? this.size : this.data.length
-      const rowsHeight = visibleRows ? body || visibleRows * rowHeight : emptyBodyHeight
+      // Cap only the scrollable body. The page size and footer stay independent.
+      const rowsHeight = visibleRows
+        ? Math.min(body || visibleRows * rowHeight, this.maxVisibleRows * rowHeight)
+        : emptyBodyHeight
       const paginationHeight = this.showPagination ? pagination || 44 : 0
       const surfaceBorderHeight = 2 // 1px top and bottom borders.
       const surfaceContentHeight =
@@ -951,6 +959,19 @@ export default {
     },
     normalizedExtraPaginationAttrs() {
       const attrs = { ...(this.extraPaginationAttrs || {}) }
+      if (!attrs.pagerCount && this.paginationWidth) {
+        const pages = Math.ceil(this.total / this.paginationPageSize)
+        const pager = fitPager(
+          this.paginationWidth,
+          this.paginationCurrentPage,
+          pages,
+          this.paginationTotalWidth
+        )
+        if (pager.pagerCount) {
+          attrs.pagerCount = Math.max(this.paginationPagerCount, pager.pagerCount)
+        }
+        if (pager.class) attrs.class = [attrs.class, pager.class]
+      }
       if ('small' in attrs) {
         if (attrs.small && !attrs.size) {
           attrs.size = 'small'

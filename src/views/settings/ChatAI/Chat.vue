@@ -35,13 +35,14 @@ import {
   SettingsForm,
   SettingsInput,
   SettingsPasswordInput,
-  SettingsRadioGroup
+  SettingsRadioGroup,
+  SettingsSelect
 } from '@/components/Settings'
 import SettingsLoadState from '@/components/Settings/SettingsLoadState.vue'
 import { createSettingsSecrets } from '@/components/Settings/secrets'
 import ChatModel from './ChatModel.vue'
 import ChatTest from './ChatTest.vue'
-import { isValidURL, provideChatProvider } from './provider'
+import { isValidURL, modelAPIOptions, provideChatProvider } from './provider'
 
 const { t } = useI18n()
 const { models, onKeyCleared } = provideChatProvider()
@@ -49,6 +50,7 @@ const secrets = createSettingsSecrets('chat', t, onKeyCleared)
 const store = useStore()
 const settingsForm = ref(null)
 const enableCheckboxId = useId()
+const ignoreCertId = useId()
 const initial = shallowRef(null)
 const failed = ref(false)
 let legacyEmbed = false
@@ -72,7 +74,14 @@ const formSections = [
   {
     id: 'provider',
     title: 'ChatAIConnectionSection',
-    fields: ['CHAT_AI_BASE_URL', 'CHAT_AI_API_KEY', 'CHAT_AI_PROXY', 'CHAT_AI_MODEL']
+    fields: [
+      'CHAT_AI_BASE_URL',
+      'CHAT_AI_API_TYPE',
+      'CHAT_AI_API_KEY',
+      'CHAT_AI_PROXY',
+      'CHAT_AI_IGNORE_VERIFY_CERTS',
+      'CHAT_AI_MODEL'
+    ]
   }
 ]
 const fields = [
@@ -86,21 +95,23 @@ const methods = [
   { value: 'api', label: t('ChatAIBuiltInMethod') },
   { value: 'iframe', label: t('ChatAIIframeMethod') }
 ]
+const apiTypes = [{ value: 'auto', label: t('AutoDetect') }, ...modelAPIOptions(t)]
 const iframe = (form) => form.CHAT_AI_METHOD === 'iframe'
-const address = (key) => ({
+const address = (kind, label, placeholder, helpText, invalid) => ({
   type: 'input',
   component: SettingsInput,
   attrs: { class: 'settings-row--bounded' },
-  label: t(key),
-  required: (form) => form.CHAT_AI_ENABLED,
+  label,
+  helpText,
+  hidden: kind === 'iframe' ? (form) => !iframe(form) : iframe,
+  required: (form) => kind !== 'proxy' && form.CHAT_AI_ENABLED,
   el: {
     type: 'url',
     inlineEdit: true,
     autocomplete: 'off',
     spellcheck: false,
-    placeholder: t(key + 'Placeholder')
+    placeholder
   },
-  helpText: t(key + 'Hint'),
   rules: [
     {
       trigger: 'blur',
@@ -108,8 +119,10 @@ const address = (key) => ({
         const enabled = settingsForm.value?.getValues().CHAT_AI_ENABLED
         // An unchanged legacy endpoint must not prevent disabling the assistant.
         if (!enabled && value === initial.value?.[rule.field]) return done()
-        if (!value?.trim()) return done(enabled ? new Error(t('FieldRequiredError')) : undefined)
-        done(isValidURL(value) ? undefined : new Error(t(key + 'Invalid')))
+        if (!value?.trim() && kind !== 'proxy') {
+          return done(enabled ? new Error(t('FieldRequiredError')) : undefined)
+        }
+        done(isValidURL(value, kind) ? undefined : new Error(invalid))
       }
     }
   ]
@@ -132,13 +145,28 @@ const fieldsMeta = {
       t(value === 'iframe' ? 'ChatAIIframeConnectionDescription' : 'ChatAIForm.APIHelp'),
     helpDetails: (value) => t(value === 'iframe' ? 'ChatAIIframeSecurity' : 'ChatAICapabilityHint')
   },
-  CHAT_AI_EMBED_URL: {
-    ...address('ChatAIIframeURL'),
-    hidden: (form) => !iframe(form)
-  },
-  CHAT_AI_BASE_URL: {
-    ...address('ChatAIBaseURL'),
-    hidden: iframe
+  CHAT_AI_EMBED_URL: address(
+    'iframe',
+    t('ChatAIIframeURL'),
+    t('ChatAIIframeURLPlaceholder'),
+    t('ChatAIIframeURLHint'),
+    t('ChatAIIframeURLInvalid')
+  ),
+  CHAT_AI_BASE_URL: address(
+    'model',
+    t('ChatAIBaseURL'),
+    t('ChatAIBaseURLPlaceholder'),
+    t('ChatAIBaseURLHint'),
+    t('ChatAIBaseURLInvalid')
+  ),
+  CHAT_AI_API_TYPE: {
+    type: 'select',
+    component: SettingsSelect,
+    label: t('ChatAIForm.APIType'),
+    hidden: iframe,
+    options: apiTypes,
+    el: { options: apiTypes, defaultOption: 'auto' },
+    helpText: t('ChatAIForm.APITypeHelp')
   },
   CHAT_AI_API_KEY: {
     component: SettingsPasswordInput,
@@ -153,20 +181,20 @@ const fieldsMeta = {
     helpText: t('ChatAIForm.KeyHelp'),
     helpDetails: t('ChatAIForm.KeyDetails')
   },
-  CHAT_AI_PROXY: {
-    type: 'input',
-    component: SettingsInput,
-    attrs: { class: 'settings-row--bounded' },
-    label: t('ChatAIProxy'),
+  CHAT_AI_PROXY: address(
+    'proxy',
+    t('ChatAIProxy'),
+    t('ChatAIProxyPlaceholder'),
+    t('ChatAIProxyHint'),
+    t('ChatAIForm.ProxyInvalid')
+  ),
+  CHAT_AI_IGNORE_VERIFY_CERTS: {
+    type: 'checkbox',
+    attrs: { class: 'settings-row--inline-checkbox', for: ignoreCertId },
+    el: { id: ignoreCertId },
     hidden: iframe,
-    el: {
-      type: 'text',
-      inlineEdit: true,
-      autocomplete: 'off',
-      spellcheck: false,
-      placeholder: t('ChatAIProxyPlaceholder')
-    },
-    helpText: t('ChatAIProxyHint')
+    label: t('AllowInvalidCert'),
+    helpText: t('ChatAIForm.IgnoreCertHelp')
   },
   CHAT_AI_MODEL: {
     component: ChatModel,
@@ -201,6 +229,7 @@ for (const meta of Object.values(fieldsMeta)) {
       settingsForm.value?.clearFieldErrors([
         id,
         'CHAT_AI_BASE_URL',
+        'CHAT_AI_PROXY',
         'CHAT_AI_EMBED_URL',
         'CHAT_AI_MODEL'
       ])
@@ -222,14 +251,17 @@ async function load() {
   try {
     const config = secrets.read(await getChatAISettings(), ['CHAT_AI_API_KEY'])
     const method = config.CHAT_AI_METHOD?.value ?? config.CHAT_AI_METHOD
+    const apiType = config.CHAT_AI_API_TYPE?.value ?? config.CHAT_AI_API_TYPE
     legacyEmbed = method === 'embed'
     initial.value = {
       CHAT_AI_ENABLED: !!config.CHAT_AI_ENABLED,
       CHAT_AI_METHOD: ['embed', 'iframe'].includes(method) ? 'iframe' : 'api',
       CHAT_AI_EMBED_URL: config.CHAT_AI_EMBED_URL || '',
       CHAT_AI_BASE_URL: config.CHAT_AI_BASE_URL || '',
+      CHAT_AI_API_TYPE: apiTypes.some(({ value }) => value === apiType) ? apiType : 'auto',
       CHAT_AI_API_KEY: '',
       CHAT_AI_PROXY: config.CHAT_AI_PROXY || '',
+      CHAT_AI_IGNORE_VERIFY_CERTS: config.CHAT_AI_IGNORE_VERIFY_CERTS === true,
       CHAT_AI_MODEL: config.CHAT_AI_MODEL || ''
     }
   } catch {

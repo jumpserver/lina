@@ -16,7 +16,7 @@
             :component="activeTreeComponent"
             :fill-height="treePanelFillHeight"
             :header-actions="isModernTree"
-            :setting="activeTreeSetting"
+            :setting="panelSetting"
             :show-header="tabIndices.length > 0"
             @tree-init-finish="$emit('tree-init-finish', $event)"
             @url-change="handleUrlChange"
@@ -24,13 +24,11 @@
           >
             <template #header>
               <el-dropdown
+                v-bind="treeDropdownProps"
                 :disabled="!hasMultipleTreeViews"
-                :hide-timeout="160"
                 placement="bottom-start"
-                popper-class="tree-view-popper"
-                :show-timeout="80"
+                popper-class="x-tree-tools-popper tree-view-popper"
                 :teleported="viewMenuTeleported"
-                trigger="hover"
                 @command="handleTreeViewChange"
                 @visible-change="treeViewDropdownVisible = $event"
               >
@@ -39,6 +37,7 @@
                     'is-open': treeViewDropdownVisible,
                     'is-static': !hasMultipleTreeViews
                   }"
+                  :title="activeTreeItem?.title"
                   class="tree-view-selector"
                   :disabled="!hasMultipleTreeViews"
                   type="button"
@@ -50,12 +49,14 @@
                     class="tree-view-selector__icon"
                   />
                   <span class="tree-view-selector__label">{{ activeTreeItem?.title }}</span>
-                  <el-icon v-if="hasMultipleTreeViews" class="tree-view-selector__arrow">
-                    <ArrowDown />
-                  </el-icon>
+                  <span
+                    v-if="hasMultipleTreeViews"
+                    class="tree-view-selector__arrow"
+                    aria-hidden="true"
+                  />
                 </button>
                 <template #dropdown>
-                  <el-dropdown-menu class="tree-view-menu">
+                  <el-dropdown-menu v-bind="treeMenuProps" class="tree-view-menu">
                     <el-dropdown-item
                       v-for="item in tabIndices"
                       :key="item.name"
@@ -67,10 +68,15 @@
                         v-if="item.icon"
                         :icon="item.icon"
                         aria-hidden="true"
-                        class="tree-view-menu__icon"
+                        class="x-tree-tools__icon"
                       />
                       <span class="tree-view-menu__label">{{ item.title }}</span>
                       <slot :tab="item.name" name="badge" />
+                      <svg-icon
+                        v-if="item.name === iActiveMenu"
+                        class="x-tree-tools__check"
+                        icon-class="tree-check"
+                      />
                     </el-dropdown-item>
                   </el-dropdown-menu>
                 </template>
@@ -81,6 +87,18 @@
             </template>
             <template v-if="$slots['node-icon']" #node-icon="slotProps">
               <slot name="node-icon" v-bind="slotProps" />
+            </template>
+            <template
+              v-else-if="activeTreeSetting.assetIconMode === 'type'"
+              #node-icon="{ data, node }"
+            >
+              <AssetTypeIcon
+                :data="data"
+                :parent-type="node.parent?.data?.meta?._type"
+                :platform="
+                  data.meta?.type === 'platform' ? platformsById.get(String(data.id)) : undefined
+                "
+              />
             </template>
             <template v-if="$slots['node-actions']" #node-actions="slotProps">
               <slot name="node-actions" v-bind="slotProps" />
@@ -98,7 +116,10 @@
 </template>
 
 <script>
+import AssetTypeIcon from '@/components/Tree/AssetTypeIcon.vue'
 import AutoDataZTree from '@/components/Tree/AutoDataZTree/index.vue'
+import { getTreeCountPreferenceKey } from '@/components/Tree/countPreference'
+import { treeDropdownProps, treeMenuProps } from '@/components/Tree/dropdown'
 import NodeAssetTree from '@/components/Tree/NodeAssetTree/index.vue'
 import TreePanel from '@/components/Tree/TreePanel/index.vue'
 import UserTree from '@/components/Tree/UserTree/index.vue'
@@ -120,7 +141,7 @@ const FORWARDED_TREE_EVENTS = Object.freeze([
 
 export default {
   name: 'TabTree',
-  components: { Icon, TreePanel },
+  components: { AssetTypeIcon, Icon, TreePanel },
   emits: [
     'active-tree-ready',
     'children-truncated',
@@ -164,6 +185,8 @@ export default {
   },
   data() {
     return {
+      treeDropdownProps,
+      treeMenuProps,
       flag: false,
       componentKey: 1,
       activeTreeName: '',
@@ -173,6 +196,10 @@ export default {
     }
   },
   computed: {
+    platformsById() {
+      const platforms = this.$store.state.assets?.platforms || []
+      return new Map(platforms.map((platform) => [String(platform.id), platform]))
+    },
     iActiveMenu: {
       get() {
         return this.activeMenu
@@ -204,6 +231,23 @@ export default {
     },
     isDomainTree() {
       return ['NodeAssetTree', 'UserTree'].includes(this.activeTreeComponentName)
+    },
+    panelSetting() {
+      const setting = this.activeTreeSetting
+      const scope = setting.searchPreferenceScope || 'list'
+      const panel = {
+        ...setting,
+        countPreferenceKey: getTreeCountPreferenceKey(
+          this,
+          `${setting.settingsCacheKey || scope}.${this.activeTreeName}`
+        )
+      }
+      if (setting.showSearch !== false && !setting.searchPreferenceKey) {
+        const user = this.$store.getters.currentUser?.id || 'anonymous'
+        const page = this.$route.name || this.$route.path
+        panel.searchPreferenceKey = `jms.tree.search.${user}.${page}.${scope}.${this.activeTreeName}`
+      }
+      return panel
     },
     treePanelFillHeight() {
       return this.fillHeight || (this.isModernTree && this.activeTreeSetting.fillHeight !== false)
@@ -283,9 +327,6 @@ export default {
     },
     collapseAll() {
       return this.$refs.AutoDataZTree?.collapseAll?.()
-    },
-    collapseStepwise() {
-      return this.$refs.AutoDataZTree?.collapseStepwise?.()
     },
     expandToNode(id) {
       return this.$refs.AutoDataZTree?.expandToNode?.(id)
@@ -428,25 +469,27 @@ export default {
 .tree-view-selector {
   display: inline-flex;
   align-items: center;
-  max-width: 100%;
-  height: 36px;
+  gap: 4px;
   min-width: 0;
-  padding: 0 10px;
+  max-width: 100%;
+  height: 30px;
+  padding: 0 8px;
   border: 0;
-  border-radius: 0;
-  color: var(--el-text-color-primary);
-  font-size: var(--el-font-size-base);
+  border-radius: var(--list-corner-radius, 4px);
+  color: var(--tree-text-color);
+  font: 400 var(--tree-title-size)/1.5 var(--tree-font-family);
   background: transparent;
   cursor: pointer;
-  transition:
-    color 0.15s ease,
-    background-color 0.15s ease;
+  transition: background-color 0.15s;
 
   &:not(.is-static):hover,
-  &:not(.is-static):focus-visible {
-    outline: none;
-    color: var(--el-text-color-primary);
-    background: transparent;
+  &.is-open {
+    background: var(--tree-hover-bg);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--el-color-primary);
+    outline-offset: -2px;
   }
 
   &.is-static {
@@ -455,9 +498,8 @@ export default {
 }
 
 .tree-view-selector__label {
+  min-width: 0;
   overflow: hidden;
-  font-size: inherit;
-  font-weight: 400;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -468,65 +510,17 @@ export default {
   align-items: center;
   justify-content: center;
   width: 1em;
-  margin-right: 6px;
   color: var(--el-color-primary);
   font-size: 15px;
 }
 
 .tree-view-selector__arrow {
   flex: none;
-  margin-left: 5px;
-  font-size: 10px;
-  color: var(--el-text-color-secondary);
-  transition: transform 0.15s ease;
-}
-
-.tree-view-selector.is-open .tree-view-selector__arrow {
-  transform: rotate(180deg);
-}
-
-:deep(.data-z-tree) {
-  padding: 0;
-}
-
-:deep(.ztree) {
-  padding: 0;
-}
-</style>
-
-<style lang="scss">
-.tree-view-popper.el-popper {
-  box-sizing: border-box;
-  min-width: 132px;
-  border: 1px solid var(--el-border-color-light);
-  border-radius: 6px;
-}
-
-.tree-view-popper .tree-view-menu {
-  padding: 4px;
-  border-radius: 5px;
-}
-
-.tree-view-popper .el-dropdown-menu__item {
-  display: flex;
-  align-items: center;
-  min-height: 32px;
-  padding: 0 10px;
-  border-radius: 4px;
-  font-size: 13px;
-  font-weight: 400;
-  color: var(--el-text-color-regular);
-}
-
-.tree-view-popper .el-dropdown-menu__item.is-active {
-  color: var(--el-text-color-regular);
-  background: transparent;
-}
-
-.tree-view-popper .el-dropdown-menu__item:not(.is-disabled):hover,
-.tree-view-popper .el-dropdown-menu__item:not(.is-disabled):focus {
-  color: var(--el-text-color-regular);
-  background: var(--el-fill-color-light);
+  width: 0;
+  height: 0;
+  margin: 1px 0 0 4px;
+  border-inline: 3px solid transparent;
+  border-top: 4px solid var(--tree-muted-color);
 }
 
 .tree-view-menu__label {
@@ -534,19 +528,8 @@ export default {
   min-width: 0;
 }
 
-.tree-view-popper .tree-view-menu__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: 1em;
-  margin-right: 12px;
-  color: var(--el-text-color-secondary);
-  font-size: 15px;
-}
-
-.tree-view-popper .el-dropdown-menu__item.is-active .tree-view-menu__label {
-  color: var(--el-text-color-primary);
-  font-weight: 500;
+:deep(.data-z-tree),
+:deep(.ztree) {
+  padding: 0;
 }
 </style>

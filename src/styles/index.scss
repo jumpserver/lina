@@ -284,8 +284,31 @@ input[type='file'] {
   }
 }
 
-.list-page-size-options .el-select-dropdown__item.is-selected {
-  font-weight: 400;
+.el-popper.list-page-size-options {
+  --page-size-option-height: 26px;
+  border-radius: 6px;
+
+  @media (any-pointer: coarse) {
+    --page-size-option-height: 32px;
+  }
+
+  .el-select-dropdown__list {
+    padding: 4px;
+  }
+
+  .el-select-dropdown__item {
+    height: var(--page-size-option-height);
+    line-height: var(--page-size-option-height);
+    padding-inline: 8px;
+    font-size: var(--table-pagination-font-size);
+    border-radius: var(--list-compact-radius, 3px);
+
+    &.is-selected {
+      font-weight: 400;
+      color: color-mix(in srgb, var(--el-color-primary) 55%, var(--el-text-color-primary));
+      background-color: color-mix(in srgb, var(--el-color-primary) 10%, var(--el-bg-color-overlay));
+    }
+  }
 }
 
 .el-table-filter {
@@ -743,11 +766,12 @@ li.rmenu i.fa {
 }
 
 .el-checkbox__inner {
+  --el-checkbox-border-radius: var(--list-compact-radius);
+
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
-  border-radius: 1px !important;
   width: 16px !important;
   height: 16px !important;
 
@@ -795,7 +819,36 @@ li.rmenu i.fa {
 .el-table .el-table-column--selection .el-checkbox__inner {
   display: block;
   margin: 0 auto;
-  border-radius: var(--list-compact-radius, 3px) !important;
+}
+
+// CodeMirror uses native controls in the search panel. Keep native rendering
+// in forced-colors mode so the system can supply its own check and focus ring.
+@media (forced-colors: none) {
+  .cm-panel.cm-search input[type='checkbox'] {
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    width: 15px;
+    height: 15px;
+    border: 1px solid var(--el-border-color);
+    border-radius: var(--list-compact-radius);
+    background-color: var(--el-bg-color);
+    vertical-align: middle;
+
+    &:checked {
+      border-color: var(--el-color-primary);
+      background-color: var(--el-color-primary);
+
+      &::after {
+        content: '';
+        width: 4px;
+        height: 8px;
+        border: solid var(--el-color-white);
+        border-width: 0 1.5px 1.5px 0;
+        transform: translateY(-1px) rotate(45deg);
+      }
+    }
+  }
 }
 
 // Esc restores focus to the opener. Keep the focus ring for keyboard navigation.

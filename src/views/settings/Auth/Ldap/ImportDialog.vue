@@ -294,10 +294,6 @@ export default {
     }
   }
 
-  .el-table-column--selection .el-checkbox__inner {
-    border-radius: var(--list-corner-radius, 4px) !important;
-  }
-
   .el-select__wrapper:not(.is-disabled) {
     background: var(--el-bg-color);
   }

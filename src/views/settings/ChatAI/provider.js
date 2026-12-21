@@ -11,15 +11,28 @@ export function provideChatProvider() {
   return { models, onKeyCleared: () => keyRevision.value++ }
 }
 
-export function isValidURL(value) {
+export function isValidURL(value, kind = 'model') {
   const address = String(value || '').trim()
-  if (!/^[\x21-\x7e]+$/.test(address)) return false
+  if (!address && kind === 'proxy') return true
+  if (!/^https?:\/\/[\x21-\x7e]+$/i.test(address) || address.includes('\\')) return false
+  // URL can normalize away path segments, empty credentials and query markers.
+  if (kind !== 'iframe' && /[?#]|^https?:\/\/[^/]*@/i.test(address)) return false
+  if (kind === 'proxy' && (!/^https?:\/\/[^/]+\/?$/i.test(address) || /:\/?$/.test(address))) {
+    return false
+  }
   try {
     const url = new URL(address)
-    return ['http:', 'https:'].includes(url.protocol) && Boolean(url.hostname)
+    return Boolean(url.hostname) && url.port !== '0'
   } catch {
     return false
   }
+}
+
+export function modelAPIOptions(t) {
+  return [
+    { value: 'responses', label: t('ChatAIForm.Responses') },
+    { value: 'chat_completions', label: t('ChatAIForm.ChatCompletions') }
+  ]
 }
 
 export function useProvider() {
@@ -27,11 +40,20 @@ export function useProvider() {
   const { models, keyRevision } = inject(CHAT_PROVIDER)
   const form = computed(() => editor.getValues())
   const iframe = computed(() => form.value.CHAT_AI_METHOD === 'iframe')
-  const endpointReady = computed(() => isValidURL(form.value.CHAT_AI_BASE_URL))
+  const endpointReady = computed(
+    () => isValidURL(form.value.CHAT_AI_BASE_URL) && isValidURL(form.value.CHAT_AI_PROXY, 'proxy')
+  )
   const modelReady = computed(() => !!form.value.CHAT_AI_MODEL?.trim())
   function onProviderChange(reset) {
     watch(
-      [iframe, keyRevision, () => form.value.CHAT_AI_BASE_URL, () => form.value.CHAT_AI_PROXY],
+      [
+        iframe,
+        keyRevision,
+        () => form.value.CHAT_AI_BASE_URL,
+        () => form.value.CHAT_AI_API_TYPE,
+        () => form.value.CHAT_AI_PROXY,
+        () => form.value.CHAT_AI_IGNORE_VERIFY_CERTS
+      ],
       reset
     )
     watch(
@@ -51,7 +73,9 @@ export function useProvider() {
 export function providerPayload(form) {
   const payload = {
     CHAT_AI_BASE_URL: form.CHAT_AI_BASE_URL,
+    CHAT_AI_API_TYPE: form.CHAT_AI_API_TYPE,
     CHAT_AI_PROXY: form.CHAT_AI_PROXY,
+    CHAT_AI_IGNORE_VERIFY_CERTS: form.CHAT_AI_IGNORE_VERIFY_CERTS,
     CHAT_AI_MODEL: form.CHAT_AI_MODEL
   }
   if (form.CHAT_AI_API_KEY) payload.CHAT_AI_API_KEY = encryptPassword(form.CHAT_AI_API_KEY)

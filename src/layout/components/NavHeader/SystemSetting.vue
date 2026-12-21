@@ -1,5 +1,10 @@
 <template>
-  <el-tooltip :content="$t('SystemSetting')" :show-after="500" effect="dark">
+  <el-tooltip
+    :disabled="$hideButtonTooltips"
+    :content="$t('SystemSetting')"
+    :show-after="500"
+    effect="dark"
+  >
     <el-link
       underline="never"
       :href="settingsHref"

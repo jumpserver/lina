@@ -2,7 +2,14 @@
   <div class="table-action" :class="{ 'table-action--pointer': pointerInteraction }">
     <div
       ref="toolbar"
-      :class="[device, { 'has-left-actions': iHasLeftActions, 'is-compact': compactTools }]"
+      :class="[
+        device,
+        {
+          'has-left-actions': iHasLeftActions,
+          'is-compact': compactTools && !hasSearchRow,
+          'has-search-row': hasSearchRow
+        }
+      ]"
       :style="{ '--table-search-input-width': `${searchInputWidth}px` }"
       class="table-header table-action__toolbar"
     >
@@ -29,6 +36,7 @@
             v-if="hasSearch"
             ref="autoDataSearch"
             :fold="foldSearch"
+            :show-shortcut="!hasSearchRow"
             :get-table-metadata="getTableMetadata"
             class="right-side-item action-search search-primary"
             @conditions-change="handleTagConditionsChange"
@@ -46,6 +54,7 @@
             v-bind="labelSearchConfig"
             v-if="hasLabelSearch"
             ref="labelSearch"
+            :menu-anchor="hasSearchRow ? $refs.toolbar : null"
             class="search-filter"
             @label-search="handleLabelSearch"
             @show-label-search="handleLabelSearchShowChange"
@@ -53,25 +62,32 @@
           <slot name="search-after" />
           <el-popover
             v-if="savedSearchPresets.length"
+            :key="hasSearchRow"
             v-model:visible="searchHistoryVisible"
-            :fallback-placements="['bottom-end']"
+            :fallback-placements="hasSearchRow ? ['top-end'] : ['bottom-end']"
             :popper-options="searchHistoryPopperOptions"
             :show-arrow="false"
             placement="bottom-end"
             popper-class="search-history-popper"
-            trigger="click"
+            :trigger="hasSearchRow ? [] : 'click'"
+            :trigger-keys="hasSearchRow ? [] : undefined"
+            :virtual-triggering="hasSearchRow"
+            :virtual-ref="hasSearchRow ? $refs.toolbar : null"
           >
-            <template #reference>
+            <template v-if="!hasSearchRow" #reference>
               <el-button
                 :aria-label="$t('SavedSearchConditions')"
                 :class="{ 'is-active': searchHistoryVisible }"
-                :title="tableTooltip ? undefined : $t('SavedSearchConditions')"
+                :title="
+                  tableTooltip || $hideButtonTooltips ? undefined : $t('SavedSearchConditions')
+                "
                 class="search-history-button search-filter table-tool-button"
                 size="small"
               >
                 <component
                   :is="tableTooltip"
                   v-if="tableTooltip"
+                  :disabled="$hideButtonTooltips"
                   :content="$t('SavedSearchConditions')"
                   :show-after="300"
                 >
@@ -87,6 +103,7 @@
               <el-tooltip
                 v-for="preset in savedSearchPresets"
                 :key="preset.id"
+                :disabled="$hideButtonTooltips"
                 :content="getSearchPresetDisplayTitle(preset)"
                 :show-after="300"
                 placement="top-start"
@@ -119,7 +136,8 @@
             @date-change="handleDateChange"
           />
           <el-tooltip
-            v-if="hasQuickFilter"
+            v-if="hasQuickFilter && !hasSearchRow"
+            :disabled="$hideButtonTooltips"
             :content="$t('Filter')"
             :show-after="300"
             placement="top"
@@ -129,7 +147,7 @@
               :aria-expanded="quickFilterExpand"
               :aria-pressed="quickFilterExpand"
               :class="{ 'is-active': quickFilterExpand }"
-              :title="quickFilterLabel"
+              :title="$hideButtonTooltips ? undefined : quickFilterLabel"
               class="quick-filter-toggle search-filter table-tool-button"
               @click="$emit('update:quick-filter-expand', !quickFilterExpand)"
             >
@@ -144,7 +162,8 @@
         <RightSide
           v-bind="$attrs"
           v-if="hasRightActions"
-          :compact="compactTools"
+          :compact="compactTools && !hasSearchRow"
+          :compact-actions="compactActions"
           :handle-table-setting-click="handleTableSettingClick"
           :selected-rows="selectedRows"
           :table-url="tableUrl"
@@ -333,7 +352,10 @@ const MIN_SEARCH_INPUT_WIDTH = 180
 export default {
   name: 'TableAction',
   mixins: [inputModality],
-  inject: { tableTooltip: { default: null } },
+  inject: {
+    tableTooltip: { default: null },
+    registerTreeToolbar: { default: null }
+  },
   components: {
     LabelSearch,
     NodeSearch,
@@ -415,6 +437,7 @@ export default {
       keyword: '',
       compactTools: false,
       foldSearch: false,
+      hasSearchRow: false,
       searchInputWidth: SEARCH_INPUT_WIDTH,
       toolbarResizeObserver: null,
       toolbarResizeFrame: null,
@@ -504,7 +527,46 @@ export default {
         ...(this.nodeCondition ? [this.nodeCondition] : [])
       ]
     },
+    compactActions() {
+      if (!this.hasSearchRow) return null
+      const actions = []
+      if (this.hasQuickFilter) {
+        actions.push({
+          name: 'quickFilter',
+          title: this.$t('QuickFilter'),
+          icon: 'list-filter',
+          suffix: this.quickFilterExpand ? '✓' : '',
+          callback: () => this.$emit('update:quick-filter-expand', !this.quickFilterExpand)
+        })
+      }
+      if (this.hasLabelSearch) {
+        actions.push({
+          name: 'labelFilter',
+          title: this.$t('LabelFilterTitle'),
+          icon: 'nav-tag',
+          callback: () => this.$refs.labelSearch.showPopover()
+        })
+      }
+      if (this.savedSearchPresets.length) {
+        actions.push({
+          name: 'searchHistory',
+          title: this.$t('SavedSearchConditions'),
+          icon: 'nav-history',
+          callback: () => {
+            this.searchHistoryVisible = true
+          }
+        })
+      }
+      return actions
+    },
     searchHistoryPopperOptions() {
+      if (this.hasSearchRow) {
+        return {
+          modifiers: [
+            { name: 'preventOverflow', options: { padding: 8, altAxis: true, tether: false } }
+          ]
+        }
+      }
       return {
         modifiers: [
           {
@@ -538,6 +600,7 @@ export default {
     }
   },
   mounted() {
+    this.unregisterTreeToolbar = this.registerTreeToolbar?.(this.$refs.toolbar)
     this.updateSearchLayout()
     if (typeof ResizeObserver !== 'undefined') {
       this.toolbarResizeObserver = new ResizeObserver(this.scheduleSearchLayout)
@@ -548,6 +611,7 @@ export default {
     }
   },
   beforeUnmount() {
+    this.unregisterTreeToolbar?.()
     this.toolbarResizeObserver?.disconnect()
     cancelAnimationFrame(this.toolbarResizeFrame)
   },
@@ -606,8 +670,16 @@ export default {
       this.iHasLeftActions = toolbarChildren.some(
         (child) => child.classList.contains('left-side') && child.offsetWidth > 0
       )
+      // On phone-sized asset and tree pages only Refresh and More share the
+      // search row. Let the field fill that row even when creation tools wrap.
+      this.hasSearchRow =
+        this.hasRightActions &&
+        !this.hasDatePicker &&
+        !this.hasNodeSearch &&
+        window.matchMedia('(max-width: 767px)').matches &&
+        !!toolbar.closest(':is(.tree-table-content, .base-list)[data-list-layout="container"]')
       // Compact toolbars give search its own flexible track instead of folding it to an icon.
-      if (!input || this.compactTools) {
+      if (!input || this.hasSearchRow || this.compactTools) {
         this.foldSearch = false
         return
       }
@@ -1343,6 +1415,72 @@ export default {
 .right-side {
   flex: 0 0 auto;
   order: 3;
+}
+
+.table-action__toolbar.has-search-row {
+  --table-tool-size: 32px;
+
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'tree actions actions'
+    'search search tools';
+  gap: 8px 0;
+
+  :deep(.el-button) {
+    transition-property: background-color, border-color, color;
+  }
+
+  :deep(.tree-toggle-host) {
+    grid-area: tree;
+    margin-inline-end: 6px;
+  }
+
+  .left-side {
+    grid-area: actions;
+    min-width: 0;
+    flex-wrap: wrap;
+
+    :deep(.action-item.el-dropdown .el-button-group .el-button),
+    :deep(.action-item.el-dropdown > .el-button),
+    :deep(.action-item.el-button) {
+      min-height: var(--table-tool-size);
+    }
+  }
+
+  .right-side {
+    grid-area: tools;
+
+    :deep(.el-button) {
+      width: var(--table-tool-size);
+      height: var(--table-tool-size);
+    }
+  }
+
+  .search {
+    grid-area: search;
+    margin: 0 var(--data-actions-gap) 0 0;
+
+    .label-search {
+      display: none;
+    }
+
+    &::before {
+      display: none;
+    }
+
+    .right-side-item.action-search {
+      order: -1;
+      flex: 1;
+      min-width: 0;
+      max-width: none;
+      margin: 0;
+
+      :deep(.filter-field) {
+        min-height: calc(var(--table-tool-size) - 2px);
+      }
+    }
+  }
 }
 
 .condition-bar {

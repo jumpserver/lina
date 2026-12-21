@@ -165,7 +165,8 @@ test('overflowing columns shrink to their header and content floors before scrol
   )
   assert.deepEqual(fitted.slice(2), [200, 120, 110])
   assert.deepEqual(fit(500), [120, 90, 200, 120, 110])
-  assert.deepEqual(fitTextColumnWidths(columns, {}, { user: 180 }, 500, floors).slice(0, 2), [
-    180, 90
-  ])
+  assert.deepEqual(
+    fitTextColumnWidths(columns, {}, { user: 180 }, 500, floors).slice(0, 2),
+    [180, 90]
+  )
 })

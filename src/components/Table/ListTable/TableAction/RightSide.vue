@@ -2,16 +2,17 @@
   <div>
     <div class="right-side-actions right-side-item">
       <el-button
-        v-if="showColumnSetting"
+        v-if="showColumnSetting && !compactActions"
         :aria-label="$t('ListPreference')"
         :class="{ 'is-pointer-opened': columnSettingsByPointer }"
         aria-haspopup="dialog"
         class="action-item actionSetting"
         @focus="onColumnSettingsFocus"
-        @click="openColumnSettings"
+        @click="openColumnSettings($event.currentTarget, $event.detail > 0)"
       >
         <component
           :is="tableTooltip || 'el-tooltip'"
+          :disabled="$hideButtonTooltips"
           :content="$t('ListPreference')"
           :show-after="500"
           :hide-after="0"
@@ -21,7 +22,20 @@
           <span class="action-content"><svg-icon icon-class="list-settings" /></span>
         </component>
       </el-button>
-      <ActionsGroup :actions="rightSideActions" :is-fa="true" />
+      <ActionsGroup
+        :actions="toolbarActions"
+        :more-actions="menuActions"
+        :more-action-btn="{
+          name: 'list-tools-more',
+          icon: 'action-more',
+          type: '',
+          plain: false,
+          placement: 'bottom-end',
+          ariaLabel: $t('More'),
+          popperClass: 'list-tools-menu'
+        }"
+        :is-fa="true"
+      />
     </div>
     <ImExportDialog
       v-bind="$attrs"
@@ -51,7 +65,13 @@ export default {
     ImExportDialog
   },
   props: {
+    // Narrow toolbars fold settings and refresh into one menu.
     compact: Boolean,
+    // Phone-sized tree and asset lists keep Refresh and move the rest into More.
+    compactActions: {
+      type: Array,
+      default: null
+    },
     tableUrl: {
       type: String,
       default: ''
@@ -137,6 +157,7 @@ export default {
         {
           name: 'actionRefresh',
           icon: 'list-refresh',
+          ariaLabel: this.$t('Refresh'),
           tip: this.$t('Refresh'),
           has: this.hasRefresh,
           callback: this.handleRefreshClick || this.defaultHandleRefreshClickFn
@@ -150,7 +171,8 @@ export default {
         reloadTable: this.reloadTable
       }
       const available = cleanActions(actions, true, params)
-      if (!this.compact) return available
+      // The phone layout builds its own More menu from the plain actions.
+      if (!this.compact || this.compactActions) return available
       // Keep settings and refresh directly accessible. Reuse permission-aware callbacks
       // from the desktop actions, including the current selection and custom handlers.
       const tools = available
@@ -167,6 +189,30 @@ export default {
         },
         ...available.slice(2)
       ]
+    },
+    toolbarActions() {
+      return this.compactActions
+        ? this.rightSideActions.filter((action) => action.name === 'actionRefresh')
+        : this.rightSideActions
+    },
+    menuActions() {
+      if (!this.compactActions) return []
+      const actions = [...this.compactActions]
+      if (this.showColumnSetting) {
+        actions.push({
+          name: 'actionSetting',
+          title: this.$t('ListPreference'),
+          icon: 'list-settings',
+          // Anchor to the persistent button, since the menu closes on selection.
+          callback: () => this.openColumnSettings(this.$el.querySelector('button.list-tools-more'))
+        })
+      }
+      for (const action of this.rightSideActions) {
+        if (action.name !== 'actionRefresh') {
+          actions.push({ ...action, title: action.title || action.tip, tip: '' })
+        }
+      }
+      return actions
     },
     hasSelectedRows() {
       return this.selectedRows.length > 0
@@ -206,8 +252,8 @@ export default {
       const panel = document.getElementById(currentTarget.getAttribute('aria-controls'))
       if (!panel?.contains(relatedTarget)) this.columnSettingsByPointer = false
     },
-    openColumnSettings({ currentTarget: trigger, detail }) {
-      this.columnSettingsByPointer = detail > 0
+    openColumnSettings(trigger, byPointer = false) {
+      this.columnSettingsByPointer = byPointer
       if (this.handleTableSettingClick) {
         return this.handleTableSettingClick({
           selectedRows: this.selectedRows,
@@ -278,6 +324,10 @@ export default {
     align-items: center;
   }
 
+  :deep(.el-dropdown.list-tools-more) {
+    height: var(--table-tool-size);
+  }
+
   :deep(.action-item.el-button > span),
   :deep(.action-item.el-dropdown > .el-button > span),
   :deep(.action-item.el-dropdown .el-button-group .el-button > span) {
@@ -315,5 +365,20 @@ export default {
 .table-action-right-side {
   display: flex;
   justify-content: center;
+}
+</style>
+
+<style lang="scss">
+.list-tools-menu.el-dropdown__popper.action-dropdown {
+  .el-dropdown-menu__item {
+    height: 36px;
+    font-size: 13px;
+    padding-inline: 14px;
+  }
+
+  .dropdown-item__suffix {
+    margin-left: auto;
+    color: var(--el-color-primary);
+  }
 }
 </style>

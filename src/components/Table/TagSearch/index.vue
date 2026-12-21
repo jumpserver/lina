@@ -179,7 +179,7 @@
       popper-class="tag-search-placeholder-tooltip"
       virtual-triggering
     />
-    <span v-if="!showSearchAction" class="keydown-focus">/</span>
+    <span v-if="showShortcut && !showSearchAction" class="keydown-focus">/</span>
   </div>
 </template>
 
@@ -214,6 +214,10 @@ export default {
       default: () => ({})
     },
     closeOnSingleChoice: Boolean,
+    showShortcut: {
+      type: Boolean,
+      default: true
+    },
     fieldMenuClass: {
       type: String,
       default: ''
@@ -1654,6 +1658,8 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+@use '@/styles/mixin';
+
 $borderColor-neutral-muted: var(--el-border-color-lighter);
 $bgColor-muted: var(--el-fill-color-light);
 
@@ -1843,26 +1849,21 @@ $bgColor-muted: var(--el-fill-color-light);
     min-width: 48px;
   }
 
-  &:not(.is-input-focus):not(.has-search-action) .search-input {
+  &:has(.keydown-focus):not(.is-input-focus) .search-input {
     :deep(.el-input__wrapper) {
       padding-right: 32px;
     }
   }
 
   .keydown-focus {
+    @include mixin.search-shortcut;
+
     position: absolute;
     right: 0;
     bottom: 5px;
     display: inline-block;
     margin-right: 10px;
     padding: 3px 5px;
-    color: var(--color-text-primary);
-    font-size: 11px;
-    line-height: 10px;
-    border: solid 1px $borderColor-neutral-muted;
-    border-radius: 6px;
-    background-color: $bgColor-muted;
-    box-shadow: inset 0 -1px 0 $borderColor-neutral-muted;
   }
 
   @media (pointer: coarse) {
@@ -2014,7 +2015,7 @@ a {
     width: 14px;
     height: 14px;
     border: 1px solid var(--el-border-color);
-    border-radius: 3px;
+    border-radius: var(--list-compact-radius);
     background-color: var(--el-bg-color);
     flex: 0 0 14px;
 

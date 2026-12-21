@@ -1,6 +1,11 @@
 <template>
   <div>
-    <el-tooltip :content="messageLabel" :disabled="show" :show-after="400" :trigger-keys="[]">
+    <el-tooltip
+      :content="messageLabel"
+      :disabled="show || $hideButtonTooltips"
+      :show-after="400"
+      :trigger-keys="[]"
+    >
       <button
         class="header-menu-trigger message-trigger"
         type="button"

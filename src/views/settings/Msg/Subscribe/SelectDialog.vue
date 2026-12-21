@@ -93,10 +93,6 @@ export default {
     font-weight: 700;
   }
 
-  .el-table-column--selection .el-checkbox__inner {
-    border-radius: var(--list-corner-radius, 4px) !important;
-  }
-
   td.el-table-column--selection .el-checkbox,
   td.resource-select-action-column .table-action-btn {
     position: static;

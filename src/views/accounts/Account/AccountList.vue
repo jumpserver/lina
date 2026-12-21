@@ -13,6 +13,7 @@
 
 <script>
 import AssetTreeTable from '@/components/Apps/AssetTreeTable/index.vue'
+import { createNodeAssetListSetting } from '@/components/Apps/AssetTreeTable/nodeAssetTree'
 import AccountListTable from '@/components/Apps/AccountListTable/AccountList.vue'
 import { DetailFormatter } from '@/components/Table/TableFormatters'
 import { setRouterQuery } from '@/utils/common/index'
@@ -50,31 +51,18 @@ export default {
           }
         }
       },
-      treeSetting: {
-        treeComponent: 'NodeAssetTree',
-        treeTitle: this.$t('AssetTree'),
+      treeSetting: createNodeAssetListSetting(this, {
         treeIcon: 'nav-key',
-        assetIconMode: 'platform',
-        showMenu: false,
-        showAssets: true,
-        selectSyncToRoute: false,
         url: '/api/v1/accounts/accounts/',
+        settingsCacheKey: 'account-list',
+        notShowBuiltinTree: false,
         countResource: 'account',
-        showMetrics: false,
-        showPermissionScope: false,
+        countUrl: '',
         showAccountScope: true,
         metricModes: ['account_all', 'account_direct'],
         defaultMetricMode: 'account_all',
-        settingsCacheKey: 'account-list',
-        countUrl: '',
-        childrenPagination: true,
-        dataSource: createAccountAssetTreeDataSource(this.$axios),
-        edit: {
-          drag: {
-            isMove: false
-          }
-        }
-      }
+        dataSource: createAccountAssetTreeDataSource(this.$axios)
+      })
     }
   },
   methods: {

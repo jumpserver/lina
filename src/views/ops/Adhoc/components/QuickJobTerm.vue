@@ -48,10 +48,11 @@
         <div v-for="(item, index) in toolbar" :key="index" class="action-item">
           <el-tooltip
             v-if="!item.isScrollButton || showScrollButton"
+            :disabled="$hideButtonTooltips"
             :content="item.tip"
             :show-after="500"
           >
-            <el-button size="small" type="primary" @click="item.callback()">
+            <el-button size="small" type="primary" :aria-label="item.tip" @click="item.callback()">
               <svg-icon :icon-class="item.icon" />
             </el-button>
           </el-tooltip>

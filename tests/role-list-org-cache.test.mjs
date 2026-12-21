@@ -23,14 +23,23 @@ async function load(path, dependencies = {}) {
 }
 const routeView = new Function(
   'DRAWER_QUERY_KEYS',
-  (await source('utils/vue/routeView.js')).replace(/^import .*$/gm, '').replaceAll('export function', 'function') +
+  (await source('utils/vue/routeView.js'))
+    .replace(/^import .*$/gm, '')
+    .replaceAll('export function', 'function') +
     '\nreturn { getRouteCacheKey, isRouteShellComponent }'
 )(['drawer', 'drawerTab', 'drawerAction'])
 const CachedRouterView = await load('layout/components/CachedRouterView.vue', routeView)
 const settings = await load('router/settings/index.js', {
-  i18n: { t: (value) => value }, empty: {}, store: {}, openJDMC() {}, getFirstAccessibleChildPath() {}, redirectLegacyMCPSettings
+  i18n: { t: (value) => value },
+  empty: {},
+  store: {},
+  openJDMC() {},
+  getFirstAccessibleChildPath() {},
+  redirectLegacyMCPSettings
 })
-const roleRoute = settings.children.find((route) => route.path === '/settings/roles').children.find((route) => route.name === 'RoleList')
+const roleRoute = settings.children
+  .find((route) => route.path === '/settings/roles')
+  .children.find((route) => route.name === 'RoleList')
 const pageContentLayout = await load('layout/components/pageContentLayout.js', {
   unref,
   DRAWER_RUNTIME_CONTEXT: Symbol('drawer')
@@ -38,30 +47,56 @@ const pageContentLayout = await load('layout/components/pageContentLayout.js', {
 const TabPage = await load('layout/components/TabPage/index.vue', {
   pageContentLayout,
   isSubPageRoute: () => false,
-  Icon: {}, Page: {}, TAB_NAVIGATION_CONTEXT: Symbol('tab'),
+  Icon: {},
+  Page: {},
+  TAB_NAVIGATION_CONTEXT: Symbol('tab'),
   TAB_NAVIGATION_SCOPE: { LOCAL: 'local', ROUTE: 'route', DRAWER: 'drawer' },
-  toSentenceCase: (value) => value, resolveAsyncComponentCompat: (value) => value,
+  toSentenceCase: (value) => value,
+  resolveAsyncComponentCompat: (value) => value,
   localStorage: { getItem() {}, setItem() {} }
 })
 TabPage.render = () => null
 const RoleList = await load('views/users/Role/RoleList/index.vue', { TabPage })
 const roleMounted = RoleList.mounted
 const instances = []
-RoleList.mounted = function () { instances.push(this); roleMounted.call(this) }
+RoleList.mounted = function () {
+  instances.push(this)
+  roleMounted.call(this)
+}
 RoleList.render = function () {
   return h(TabPage, {
-    ref: 'tabs', submenu: this.config.submenu, activeMenu: this.config.activeMenu,
-    'onUpdate:activeMenu': (value) => { this.config.activeMenu = value }
+    ref: 'tabs',
+    submenu: this.config.submenu,
+    activeMenu: this.config.activeMenu,
+    'onUpdate:activeMenu': (value) => {
+      this.config.activeMenu = value
+    }
   })
 }
 const renderer = createRenderer({
-  createElement: () => ({ children: [] }), createText: (text) => ({ text }), createComment: (text) => ({ text }),
-  setText() {}, setElementText() {}, patchProp() {}, parentNode: (node) => node.parent, nextSibling: () => null,
-  insert(node, parent) { node.parent = parent; parent.children.push(node) },
-  remove(node) { const list = node.parent?.children; const i = list?.indexOf(node); if (i >= 0) list.splice(i, 1) }
+  createElement: () => ({ children: [] }),
+  createText: (text) => ({ text }),
+  createComment: (text) => ({ text }),
+  setText() {},
+  setElementText() {},
+  patchProp() {},
+  parentNode: (node) => node.parent,
+  nextSibling: () => null,
+  insert(node, parent) {
+    node.parent = parent
+    parent.children.push(node)
+  },
+  remove(node) {
+    const list = node.parent?.children
+    const i = list?.indexOf(node)
+    if (i >= 0) list.splice(i, 1)
+  }
 })
 async function flush() {
-  for (let i = 0; i < 8; i++) { await nextTick(); await new Promise((resolve) => setImmediate(resolve)) }
+  for (let i = 0; i < 8; i++) {
+    await nextTick()
+    await new Promise((resolve) => setImmediate(resolve))
+  }
 }
 
 async function fixture(query = {}) {
@@ -71,23 +106,25 @@ async function fixture(query = {}) {
   const global = { id: 'global', autoEnter: 1 }
   const switches = []
   const store = createStore({
-    modules: { users: {
-      namespaced: true,
-      state: () => ({ currentOrg: global, preOrg: orgA }),
-      actions: {
-        enterGlobalOrg({ state }) {
-          switches.push('global')
-          if (switches.length > 20) throw new Error('organization switch loop')
-          if (!state.currentOrg.autoEnter) state.preOrg = state.currentOrg
-          state.currentOrg = global
-        },
-        leaveGlobalOrg({ state }) {
-          switches.push('local')
-          if (switches.length > 20) throw new Error('organization switch loop')
-          state.currentOrg = state.preOrg
+    modules: {
+      users: {
+        namespaced: true,
+        state: () => ({ currentOrg: global, preOrg: orgA }),
+        actions: {
+          enterGlobalOrg({ state }) {
+            switches.push('global')
+            if (switches.length > 20) throw new Error('organization switch loop')
+            if (!state.currentOrg.autoEnter) state.preOrg = state.currentOrg
+            state.currentOrg = global
+          },
+          leaveGlobalOrg({ state }) {
+            switches.push('local')
+            if (switches.length > 20) throw new Error('organization switch loop')
+            state.currentOrg = state.preOrg
+          }
         }
       }
-    } },
+    },
     getters: { currentOrg: (state) => state.users.currentOrg, hasValidLicense: () => true }
   })
   const router = createRouter({
@@ -102,13 +139,15 @@ async function fixture(query = {}) {
     render() {
       const route = router.currentRoute.value
       const key = CachedRouterView.methods.getRouteCacheKey.call({ $store: store }, route)
-      return h(KeepAlive, () => route.name === 'RoleList' ? h(RoleList, { key }) : null)
+      return h(KeepAlive, () => (route.name === 'RoleList' ? h(RoleList, { key }) : null))
     }
   })
   app.config.globalProperties.$t = (value) => value
   app.config.globalProperties.$hasPerm = () => true
   app.config.globalProperties.$context = { get() {} }
-  app.config.errorHandler = (error) => { errors.push(error) }
+  app.config.errorHandler = (error) => {
+    errors.push(error)
+  }
   app.use(store)
   app.use(router)
   await router.push({ path: '/settings/roles', query })
@@ -164,7 +203,13 @@ test('direct org tab and history navigation synchronize the organization', async
 test('cached workbench summaries pause on leave and never refresh under the settings org', async () => {
   const listeners = new Set()
   const overview = await load('views/workbench/overview/index.vue', {
-    Page: {}, Announcement: {}, User: {}, Ticket: {}, Log: {}, Session: {}, SecurityOverview: {},
+    Page: {},
+    Announcement: {},
+    User: {},
+    Ticket: {},
+    Log: {},
+    Session: {},
+    SecurityOverview: {},
     mapGetters: () => ({}),
     window: {
       addEventListener: (_, fn) => listeners.add(fn),
@@ -177,11 +222,13 @@ test('cached workbench summaries pause on leave and never refresh under the sett
   const view = {
     ...overview.data(),
     $store: { getters },
-    $axios: { get() {
-      const request = Promise.withResolvers()
-      requests.push(request)
-      return request.promise
-    } }
+    $axios: {
+      get() {
+        const request = Promise.withResolvers()
+        requests.push(request)
+        return request.promise
+      }
+    }
   }
   for (const [key, fn] of Object.entries(overview.methods)) view[key] = fn.bind(view)
   overview.mounted.call(view)

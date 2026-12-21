@@ -1,5 +1,7 @@
 <template>
-  <el-tree
+  <TreePanel
+    component="el-tree"
+    :show-header="false"
     v-bind="$attrs"
     :data="iData"
     :default-checked-keys="value"
@@ -12,9 +14,12 @@
 </template>
 
 <script>
+import TreePanel from '@/components/Tree/TreePanel/index.vue'
 import * as _ from 'lodash-es'
 export default {
   name: 'FormTypeField',
+  components: { TreePanel },
+  emits: ['input'],
   props: {
     value: {
       type: Array,

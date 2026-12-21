@@ -30,6 +30,7 @@
       :show-close="false"
       :title="settingsScope ? $t('SettingsSearch.Title') : $t('Search')"
       class="search-modal"
+      :style="viewportStyle"
       header-class="search-modal-header"
       :modal-class="
         canSearchSettings ? 'search-modal-overlay settings-search-overlay' : 'search-modal-overlay'
@@ -56,7 +57,7 @@
         :content="`${$t('Close')} (Esc)`"
         placement="top"
         :fallback-placements="showScope ? ['left'] : ['bottom']"
-        :disabled="!isOpen"
+        :disabled="$hideButtonTooltips || !isOpen"
         :show-after="500"
         :hide-after="0"
         :trigger-keys="[]"
@@ -275,6 +276,7 @@ export default {
       showAllRoutes: false,
       selectedId: undefined,
       focusRestored: false,
+      viewportStyle: null,
       loading: false,
       options: [],
       history: [],
@@ -383,6 +385,24 @@ export default {
     settingsPagesOnly() {
       this.selectedId = undefined
       if (this.isOpen) this.$nextTick(this.focusPanelInput)
+    },
+    isOpen(open, _, onCleanup) {
+      // The on-screen keyboard can shrink or pan the visual viewport without resizing the page.
+      const viewport = window.visualViewport
+      if (!open || !viewport) return
+      const updateViewport = () => {
+        this.viewportStyle = {
+          '--search-viewport-height': `${viewport.height}px`,
+          '--search-viewport-top': `${viewport.offsetTop}px`
+        }
+      }
+      updateViewport()
+      viewport.addEventListener('resize', updateViewport)
+      viewport.addEventListener('scroll', updateViewport)
+      onCleanup(() => {
+        viewport.removeEventListener('resize', updateViewport)
+        viewport.removeEventListener('scroll', updateViewport)
+      })
     },
     selectedResult: {
       flush: 'post',
@@ -716,12 +736,23 @@ export default {
 <style lang="scss">
 .el-overlay-dialog .search-modal.el-dialog {
   --el-dialog-padding-primary: 0;
+  --search-viewport-height: 100vh;
+  // Leave room for the controls and a result when the keyboard opens in landscape.
+  --search-gap-limit: max(4px, (var(--search-viewport-height) - 140px) / 4);
+  --search-gap-top: min(
+    var(--search-gap-limit),
+    clamp(24px, var(--search-viewport-height) * 0.12, 96px)
+  );
+  --search-gap-bottom: min(var(--search-gap-limit), 24px);
+  --search-control-gap: min(var(--search-gap-limit), 12px);
 
   display: flex;
   flex-direction: column;
   max-width: 100%;
-  max-height: 100%;
-  margin: 0 auto;
+  max-height: calc(
+    var(--search-viewport-height) - var(--search-gap-top) - var(--search-gap-bottom)
+  );
+  margin: calc(var(--search-viewport-top, 0px) + var(--search-gap-top)) auto 0;
   border: 1px solid var(--panel-border-color, var(--el-border-color));
   border-radius: 8px;
   box-shadow:
@@ -738,7 +769,7 @@ export default {
   .el-overlay-dialog {
     display: flex;
     align-items: flex-start;
-    padding: clamp(24px, 12vh, 96px) 16px 24px;
+    padding-inline: 16px;
     box-sizing: border-box;
     overflow-y: auto;
   }
@@ -764,12 +795,13 @@ export default {
     display: flex;
     flex-direction: column;
     min-height: 0;
+    overflow: hidden;
   }
 
   .search-scope {
     display: flex;
     flex: none;
-    padding: 12px var(--search-field-inset) 2px;
+    padding: var(--search-control-gap) var(--search-field-inset) 2px;
     padding-inline-end: 60px;
 
     .segmented-control {
@@ -799,7 +831,7 @@ export default {
 
   .search-scope-hint {
     flex: none;
-    padding: 10px var(--search-inset);
+    padding: min(10px, var(--search-control-gap)) var(--search-inset);
     border-top: 1px solid var(--panel-border-color, var(--el-border-color));
     color: var(--el-text-color-secondary);
     font-size: 12px;
@@ -823,12 +855,13 @@ export default {
     flex-direction: column;
     min-height: 0;
     max-height: 560px;
+    overflow: hidden;
   }
 
   .search-input-wrapper {
     display: flex;
     flex: none;
-    padding: 12px var(--search-field-inset) 4px;
+    padding: var(--search-control-gap) var(--search-field-inset) 4px;
   }
 
   .search-panel-input {
@@ -901,7 +934,7 @@ export default {
 
   .search-dismiss {
     position: absolute;
-    inset-block-start: 12px;
+    inset-block-start: var(--search-control-gap);
     inset-inline-end: var(--search-field-inset);
     font-size: 18px;
 
@@ -921,7 +954,7 @@ export default {
   }
 
   .search-results {
-    padding: 8px 0 12px;
+    padding: 8px 0 var(--search-control-gap);
 
     // Settings tracks pointer selection itself. Keep keyboard selection on a single row.
     &.global-results:not(:has([aria-selected='true'])) .item:hover,
@@ -1103,9 +1136,16 @@ export default {
   }
 }
 
+@media (max-width: 600px), (max-height: 480px) {
+  .el-overlay-dialog .search-modal.el-dialog {
+    --search-gap-top: min(var(--search-gap-limit), 16px);
+    --search-gap-bottom: var(--search-gap-top);
+  }
+}
+
 @media screen and (max-width: 600px) {
   .search-modal-overlay .el-overlay-dialog {
-    padding: 16px 12px;
+    padding-inline: 12px;
   }
 
   .search-modal .search-modal-content {
