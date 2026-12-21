@@ -1,7 +1,7 @@
 import { onBeforeUnmount, onDeactivated } from 'vue'
 
 // Delegate to the tree so virtual rows and zTree's generated nodes need no listeners.
-export function useTreeLabelScroll(rowSelector, labelSelector) {
+export function useTreeLabelScroll(rowSelector, labelSelector, { tapTarget, selectedRow }) {
   let timer
   let animation
 
@@ -12,10 +12,10 @@ export function useTreeLabelScroll(rowSelector, labelSelector) {
     animation = null
   }
 
-  function reveal(row) {
+  function reveal(row, activeSelector) {
     timer = null
     const label = row.querySelector(labelSelector)
-    if (!label?.clientWidth || !row.matches(':hover')) return
+    if (!label?.clientWidth || !row.matches(activeSelector)) return
     const overflow = label.scrollWidth - label.clientWidth
     if (overflow <= 0) return
 
@@ -47,11 +47,11 @@ export function useTreeLabelScroll(rowSelector, labelSelector) {
     )
   }
 
-  function schedule(row) {
+  function schedule(row, activeSelector = ':hover') {
     // A click or moving onto the count must preserve both the hover delay and scroll progress.
     if (timer || animation) return
     if (!row || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    timer = setTimeout(() => reveal(row), 550)
+    timer = setTimeout(() => reveal(row, activeSelector), 550)
   }
 
   onBeforeUnmount(reset)
@@ -61,13 +61,21 @@ export function useTreeLabelScroll(rowSelector, labelSelector) {
       if (pointerType !== 'mouse' || buttons) return
       schedule(target.closest(rowSelector))
     },
-    onPointerout({ target, relatedTarget }) {
+    onPointerout({ target, relatedTarget, pointerType }) {
+      // Lifting a finger fires pointerout before the tap selects the row.
+      if (pointerType !== 'mouse') return
       if (target.closest(rowSelector) !== relatedTarget?.closest?.(rowSelector)) reset()
     },
     onDragstartCapture: reset,
     onPointerupCapture({ target, pointerType, button }) {
-      if (pointerType === 'mouse' && button === 0 && !target.closest('button, input')) {
-        schedule(target.closest(rowSelector))
+      if (button !== 0) return
+      const row = target.closest(rowSelector)
+      if (pointerType === 'mouse') {
+        if (!target.closest('button, input')) schedule(row)
+      } else if (target.closest(tapTarget)) {
+        // Measure after selection, when the row actions have taken their space.
+        reset()
+        schedule(row, selectedRow)
       }
     },
     onScrollCapture: reset

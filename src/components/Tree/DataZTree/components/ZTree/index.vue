@@ -97,7 +97,10 @@ export default {
   emits: ['tree-init-finish'],
   setup({ setting }) {
     return {
-      labelScroll: useTreeLabelScroll('.ztree li', ':scope > a .node_name'),
+      labelScroll: useTreeLabelScroll('.ztree li', ':scope > a .node_name', {
+        tapTarget: '.ztree li > a',
+        selectedRow: ':has(> a.curSelectedNode)'
+      }),
       ...useTreeSearchVisibility(setting)
     }
   },

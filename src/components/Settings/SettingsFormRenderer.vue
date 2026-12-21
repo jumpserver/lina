@@ -161,7 +161,6 @@ import SettingsFormCard from './SettingsFormCard.vue'
 import SettingsFormSection from './SettingsFormSection.vue'
 import SettingsStatusIcon from './SettingsStatusIcon.vue'
 import { observeCardColumnLayout } from './cardColumnLayout'
-import { PAGE_SIDEBAR_FIT } from '@/layout/components/pageContentLayout'
 import * as _ from 'lodash-es'
 
 const RenderFormItem = ElFormRenderer.components.RenderFormItem
@@ -310,31 +309,13 @@ export default {
   data() {
     return { expandedDisclosures: {}, expandedFormSections: {} }
   },
-  inject: {
-    fitSidebarToContent: { from: PAGE_SIDEBAR_FIT, default: null }
-  },
-  watch: {
-    isCardLayout: {
-      flush: 'post',
-      handler: 'syncCardWidth'
-    }
-  },
   mounted() {
     this.columnLayoutObserver = observeCardColumnLayout(this.$el)
-    this.syncCardWidth()
-  },
-  activated() {
-    if (!this.stopCardWidth) this.syncCardWidth()
-  },
-  deactivated() {
-    this.stopCardWidth?.()
-    this.stopCardWidth = null
   },
   updated() {
     this.columnLayoutObserver?.refresh()
   },
   beforeUnmount() {
-    this.stopCardWidth?.()
     this.columnLayoutObserver?.stop()
   },
   props: {
@@ -401,20 +382,6 @@ export default {
     }
   },
   methods: {
-    syncCardWidth() {
-      this.stopCardWidth?.()
-      this.stopCardWidth = null
-      const grid = this.$el
-      if (!this.fitSidebarToContent || !this.isCardLayout || !grid?.isConnected) return
-      if (grid.closest('.el-dialog, .el-drawer, .page.drawer')) return
-      const container = grid.closest('.settings-data-form')
-      const cardWidth = parseFloat(
-        getComputedStyle(grid).getPropertyValue('--settings-card-max-width')
-      )
-      if (container && cardWidth) {
-        this.stopCardWidth = this.fitSidebarToContent(container, cardWidth)
-      }
-    },
     blockSegments(block) {
       const byField = new Map(
         (block.group?.disclosures || []).flatMap((section) =>

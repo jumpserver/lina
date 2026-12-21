@@ -1,64 +1,26 @@
-import { onBeforeMount, onBeforeUnmount, onMounted } from 'vue'
+import { onBeforeMount, onBeforeUnmount } from 'vue'
 import { useStore } from 'vuex'
 import { useRouter } from 'vue-router'
 
-const WIDTH = 992 // refer to Bootstrap's responsive design
-const COMPACT_MOBILE_WIDTH = 767
-
-/**
- * useResizeHandler - 处理响应式布局的 composable
- * 替代 ResizeHandler mixin
- */
 export function useResizeHandler() {
   const store = useStore()
   const router = useRouter()
-  let content = null
-
-  // Ignore the space freed by the menu itself when deciding to restore it.
-  function expandedContentWidth() {
-    const { container } = content
-    const gained =
-      parseFloat(getComputedStyle(container).getPropertyValue('--sidebar-space-gained')) || 0
-    return container.clientWidth - gained
-  }
-
-  function isMobile() {
-    // Use viewport width so scrollbars cannot move the responsive breakpoint.
-    if (content?.list) {
-      return window.innerWidth <= WIDTH || expandedContentWidth() <= content.preferredWidth
-    }
-    return window.innerWidth <= (content ? COMPACT_MOBILE_WIDTH : WIDTH)
-  }
+  // Page contents adapt within the space left by navigation. Switching tabs
+  // or changing the number of toolbar actions must not change the device mode.
+  const drawerMenu = window.matchMedia('(max-width: 992px)')
+  const portraitTablet = window.matchMedia(
+    '(min-width: 720px) and (max-width: 1024px) and (orientation: portrait)'
+  )
+  const layoutQueries = [drawerMenu, portraitTablet]
 
   function resizeHandler() {
-    if (!document.hidden) {
-      if (content && !content.list) {
-        const compact = expandedContentWidth() <= content.preferredWidth
-        if (store.state.app.sidebar.compact !== compact) {
-          store.commit('app/SET_SIDEBAR_COMPACT', compact)
-        }
-      }
-      const device = isMobile() ? 'mobile' : 'desktop'
-      if (store.state.app.device !== device) {
-        store.dispatch('app/toggleDevice', device)
-      }
+    // Portrait tablets start with the icon rail and keep the desktop preference separate.
+    const device = portraitTablet.matches ? 'tablet' : drawerMenu.matches ? 'mobile' : 'desktop'
+    if (store.state.app.device !== device) {
+      store.dispatch('app/toggleDevice', device)
     }
   }
 
-  // Keep the regular breakpoint for lists and forms that do not opt in.
-  function fitSidebarToContent(container, preferredWidth, { list = false } = {}) {
-    const current = { container, preferredWidth, list }
-    content = current
-    resizeHandler()
-    return () => {
-      if (content !== current) return
-      content = null
-      store.commit('app/SET_SIDEBAR_COMPACT', false)
-      resizeHandler()
-    }
-  }
-
-  // 监听路由变化，返回取消注册函数
   const unregisterRouterGuard = router.afterEach((to, from, failure) => {
     if (!failure && store.state.app.device === 'mobile' && store.state.app.sidebar.opened) {
       store.dispatch('app/closeSideBar', { withoutAnimation: false })
@@ -66,26 +28,16 @@ export function useResizeHandler() {
   })
 
   onBeforeMount(() => {
-    window.addEventListener('resize', resizeHandler)
+    resizeHandler()
+    for (const query of layoutQueries) query.addEventListener('change', resizeHandler)
     document.addEventListener('visibilitychange', resizeHandler)
   })
 
   onBeforeUnmount(() => {
-    window.removeEventListener('resize', resizeHandler)
+    for (const query of layoutQueries) query.removeEventListener('change', resizeHandler)
     document.removeEventListener('visibilitychange', resizeHandler)
-    // 清理路由守卫
-    if (unregisterRouterGuard) {
-      unregisterRouterGuard()
-    }
+    unregisterRouterGuard()
   })
-
-  onMounted(resizeHandler)
-
-  return {
-    isMobile,
-    fitSidebarToContent,
-    resizeHandler
-  }
 }
 
 export default useResizeHandler

@@ -500,7 +500,11 @@ export default {
         ...treeRowProps,
         ...useTreeLabelScroll(
           '.el-tree-node__content',
-          '.x-tree__node:not(.is-asset) .x-tree__node-label, .is-asset .x-tree__node-label > span:first-child'
+          '.x-tree__node:not(.is-asset) .x-tree__node-label, .is-asset .x-tree__node-label > span:first-child',
+          {
+            tapTarget: '.x-tree__node-select, .x-tree__node-toggle',
+            selectedRow: '.el-tree-node.is-current > .el-tree-node__content'
+          }
         )
       },
       ...useTreeSearchVisibility(setting),
@@ -4457,6 +4461,13 @@ export default {
 }
 
 @media (any-pointer: coarse), (hover: none), (max-width: 767px) {
+  // Keep the grip visible with the selected row's More button on touch screens.
+  .x-tree__body:not(.is-dragging)
+    :deep(.el-tree-node.is-current > .el-tree-node__content)
+    .x-tree__node-grip {
+    display: flex;
+  }
+
   .x-tree-context-menu.x-tree-tools-popper :deep(.x-tree-context-menu__item) {
     min-height: clamp(28px, 5vh, 36px);
   }

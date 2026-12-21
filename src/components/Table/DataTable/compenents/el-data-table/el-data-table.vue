@@ -21,6 +21,7 @@
         <div
           ref="tableBody"
           v-loading="tableLoading"
+          :aria-busy="tableLoading"
           class="el-data-table__body compact-loading"
           @click.capture="handleColumnEdgeClick"
           @dblclick.capture="handleColumnEdgeClick"
@@ -281,6 +282,9 @@ const noPaginationDataPath = 'payload'
 export default {
   name: 'ElDataTable',
   mixins: [inputModality],
+  inject: {
+    isTreeTableUrl: { default: null }
+  },
   components: {
     SelfLoadingButton,
     TheDialog,
@@ -1138,9 +1142,9 @@ export default {
         // mounted处有updateForm的行为，所以至少在初始执行时要等到nextTick
         this.$nextTick(() => {
           if (requestId === this.listRequestId) {
-            // Query-only changes (for example, switching the asset scope) keep
-            // the current rows visible until the latest response arrives.
-            this.getList({ debounce: false, loading: resourceChanged })
+            // A tree selection changes the displayed rows even when only the
+            // query changes. Keep unrelated background updates silent.
+            this.getList({ loading: resourceChanged || !!this.isTreeTableUrl?.(val) })
           }
         })
       },

@@ -1,8 +1,8 @@
 <template>
-  <div :class="{ 'show-orgs': showOrgs, collapsed: isCollapse }" class="left-side-wrapper">
+  <div :class="{ collapsed: isCollapse }" class="left-side-wrapper">
     <div class="nav-header">
-      <div class="active-mobile">
-        <Organization v-if="showOrgs" class="organization" />
+      <div v-if="showOrganization" class="sidebar-organization">
+        <Organization :key="isCollapse" class="organization" :is-collapse="isCollapse" />
       </div>
       <ViewSwitcher />
     </div>
@@ -60,6 +60,9 @@ export default {
     ViewSwitcher,
     Organization
   },
+  props: {
+    showOrganization: Boolean
+  },
   provide() {
     return { getSidebarMenu: () => this.$refs.menu }
   },
@@ -90,9 +93,6 @@ export default {
       }
       this.$log.debug('Active menu path3: ', locPath)
       return locPath
-    },
-    showOrgs() {
-      return this.$route.meta?.showOrganization !== false && this.$hasLicense()
     },
     isCollapse() {
       // Mobile hides the whole panel, so keep nested links inside it while it slides away.
@@ -140,9 +140,9 @@ export default {
     justify-content: center;
     align-items: center;
 
-    .active-mobile {
+    .sidebar-organization {
+      container-type: inline-size;
       width: 100%;
-      display: none;
       padding: 0 8px;
       background: var(--menu-bg);
 
@@ -178,6 +178,25 @@ export default {
         .el-select__caret {
           color: var(--menu-text) !important;
           opacity: 0.7;
+        }
+
+        // Use the space above the view switcher, independent of viewport width.
+        @container (max-width: 80px) {
+          .el-select__wrapper {
+            justify-content: center;
+            gap: 0;
+            padding-inline: 0;
+          }
+
+          .el-select__selection {
+            flex: none;
+            width: 0;
+            overflow: hidden;
+          }
+
+          .el-select__suffix {
+            display: none;
+          }
         }
       }
     }
@@ -239,12 +258,6 @@ export default {
       justify-content: center;
       padding: 0;
     }
-  }
-}
-
-@media screen and (max-width: 992px) {
-  :deep(.active-mobile) {
-    display: block !important;
   }
 }
 </style>

@@ -1,5 +1,5 @@
 <template>
-  <div class="navbar">
+  <div class="navbar" :style="headerSizes">
     <hamburger
       v-if="isMobile"
       :is-active="sidebar.opened"
@@ -7,18 +7,22 @@
       @toggle-click="toggleSideBar"
     />
     <ul class="navbar-left">
-      <li class="left-item">
+      <li v-if="!isMobile && showLogo" class="left-item">
         <div class="nav-logo">
-          <Logo v-if="showLogo" :collapse="false" />
+          <Logo :collapse="false" />
         </div>
       </li>
-      <li v-if="orgsShow" class="left-item organization-item">
-        <Organization class="organization" />
+      <li ref="controls" class="left-item organization-item">
+        <Organization v-if="showOrganization" class="organization" />
       </li>
     </ul>
-    <ul class="navbar-right" :class="{ 'is-pointer': pointerInteraction }">
-      <li v-if="canSearchAll || canSearchSettings" class="header-item header-icon none-hover">
-        <Search :can-search-settings="canSearchSettings" :can-search-all="canSearchAll" />
+    <ul ref="tools" class="navbar-right" :class="{ 'is-pointer': pointerInteraction }">
+      <li v-if="canSearch" ref="search" class="header-item header-search">
+        <Search
+          :class="{ 'is-compact': compactSearch }"
+          :can-search-settings="canSearchSettings"
+          :can-search-all="canSearchAll"
+        />
       </li>
       <li class="header-item header-icon">
         <SiteMessages />
@@ -60,7 +64,7 @@
       <li class="header-item active-menu" @pointerenter="markPointerInteraction">
         <Help />
       </li>
-      <li class="header-item header-profile" @pointerenter="markPointerInteraction">
+      <li ref="profile" class="header-item header-profile" @pointerenter="markPointerInteraction">
         <AccountDropdown />
       </li>
     </ul>
@@ -82,6 +86,15 @@ import SystemSetting from './SystemSetting'
 import Logo from '../NavLeft/Logo'
 import Search from './Search'
 
+// Keep the measurement and rendered widths in sync even before the stylesheet loads.
+const headerSizes = {
+  '--organization-min-width': '180px',
+  '--controls-gap': '8px',
+  '--search-width': '220px',
+  '--search-margin': '5px',
+  '--search-icon-width': '36px'
+}
+
 export default {
   components: {
     Hamburger,
@@ -96,8 +109,19 @@ export default {
     Search
   },
   mixins: [inputModality],
+  props: {
+    organizationEnabled: Boolean,
+    showOrganization: Boolean
+  },
+  emits: ['organization-placement'],
+  data() {
+    return { compactSearch: true, headerSizes }
+  },
   computed: {
-    ...mapGetters(['sidebar', 'publicSettings', 'currentOrgRoles', 'currentViewRoute', 'isMobile']),
+    ...mapGetters(['sidebar', 'publicSettings', 'isMobile']),
+    canSearch() {
+      return this.canSearchAll || this.canSearchSettings
+    },
     canSearchSettings() {
       return this.$hasPerm('settings.view_setting')
     },
@@ -115,14 +139,56 @@ export default {
     },
     showLogo() {
       return this.$store.state.settings.sidebarLogo
-    },
-    orgsShow() {
-      return this.$route.meta?.showOrganization !== false && this.$hasLicense()
     }
+  },
+  watch: {
+    organizationEnabled: 'scheduleHeaderLayout',
+    canSearch: 'scheduleHeaderLayout'
+  },
+  mounted() {
+    this.updateHeaderLayout()
+    this.headerObserver = new ResizeObserver(this.scheduleHeaderLayout)
+    this.headerObserver.observe(this.$refs.controls)
+    this.headerObserver.observe(this.$refs.tools)
+    this.headerObserver.observe(this.$el)
+  },
+  beforeUnmount() {
+    this.headerObserver.disconnect()
+    cancelAnimationFrame(this.headerFrame)
   },
   methods: {
     hasJumpGate,
     markPointerInteraction,
+    scheduleHeaderLayout() {
+      cancelAnimationFrame(this.headerFrame)
+      this.headerFrame = requestAnimationFrame(this.updateHeaderLayout)
+    },
+    updateHeaderLayout() {
+      // Measure both controls together. Switching search modes must not change the budget.
+      const { controls, profile, tools, search } = this.$refs
+      const px = (name) => parseFloat(headerSizes[name])
+      const actionsWidth =
+        tools.getBoundingClientRect().width - (search?.getBoundingClientRect().width || 0)
+      const width =
+        this.$el.getBoundingClientRect().right -
+        controls.getBoundingClientRect().left -
+        parseFloat(getComputedStyle(tools).marginRight) -
+        actionsWidth -
+        px('--controls-gap')
+      const org = this.organizationEnabled ? px('--organization-min-width') : 0
+      const icon = this.canSearch ? px('--search-icon-width') : 0
+      this.compactSearch = width < org + px('--search-width') + px('--search-margin')
+
+      // A long account name can ellipsize to make room for the organization and search icon.
+      const name = profile.querySelector('.account-name')
+      const available = width + (name?.getBoundingClientRect().width || 0)
+      const fits = available >= org + icon
+      profile.style.setProperty(
+        '--account-name-limit',
+        Math.max(0, available - icon - (fits ? org : 0)) + 'px'
+      )
+      this.$emit('organization-placement', fits ? 'header' : 'sidebar')
+    },
     toggleSideBar() {
       this.$store.dispatch('app/toggleSideBar')
     }
@@ -183,19 +249,13 @@ export default {
 
   .navbar-left {
     $logo-width: 200px;
-    $org-min-width: 180px;
-    $gap: 16px;
 
     display: flex;
     align-items: stretch;
-    flex: 1 1 auto;
-    gap: $gap;
-    margin-right: 8px;
+    flex: 1 0 auto;
+    gap: 16px;
+    margin-right: var(--controls-gap);
     height: $headerHeight;
-
-    &:has(.organization-item) {
-      min-width: $logo-width + $gap + $org-min-width;
-    }
 
     .left-item {
       display: flex;
@@ -214,15 +274,15 @@ export default {
       }
 
       &.organization-item {
-        flex-shrink: 1;
+        flex: 1 1 0;
+        container-type: inline-size;
         min-width: 0;
       }
 
       .organization {
         display: flex;
         align-items: center;
-        min-width: $org-min-width;
-        max-width: min(360px, 28vw);
+        max-width: min(100%, 360px, max(var(--organization-min-width), 28vw));
         height: 100%;
       }
 
@@ -241,25 +301,19 @@ export default {
     }
   }
 
-  // A compact sidebar can hide the account name before the header switches to mobile.
-  @media screen and (min-width: 993px) {
-    .hamburger-container ~ .navbar-right {
-      flex-shrink: 0;
-    }
-  }
-
   .navbar-right {
     --nav-action-padding: 10px;
 
     display: flex;
     align-items: center;
-    flex: 0 1 auto;
-    min-width: 0;
+    flex: none;
     margin-left: auto;
     margin-right: 10px;
     height: $headerHeight;
 
     .header-item {
+      position: relative;
+      isolation: isolate;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -366,19 +420,14 @@ export default {
       & :deep(i.el-dialog__close) {
         color: #7c7e7f;
       }
-
-      &:not(.none-hover) {
-        position: relative;
-        isolation: isolate;
-      }
     }
 
-    .header-item:not(.none-hover, :hover, :focus-within) :deep(.svg-icon),
-    &.is-pointer .header-item:not(.none-hover, :hover) :deep(.svg-icon) {
+    .header-item:not(.header-search, :hover, :focus-within) :deep(.svg-icon),
+    &.is-pointer .header-item:not(.header-search, :hover) :deep(.svg-icon) {
       opacity: 0.88;
     }
 
-    .header-item:not(.none-hover):hover::before,
+    .header-item:not(.header-search):hover::before,
     &:not(.is-pointer) .header-item:has(.header-menu-trigger:focus-visible)::before {
       content: '';
       position: absolute;
@@ -390,13 +439,8 @@ export default {
   }
 }
 
-// The sidebar takes over the organization selector at the same breakpoint.
 @media screen and (max-width: 992px) {
   .navbar {
-    .navbar-left {
-      display: none;
-    }
-
     .navbar-right {
       --nav-action-padding: clamp(4px, 10vw - 20px, 10px);
 

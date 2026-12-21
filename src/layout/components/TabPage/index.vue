@@ -96,6 +96,7 @@
               :class="{ 'is-hidden': !showTabMore }"
               placement="bottom-end"
               popper-class="tab-page-more-menu"
+              :popper-options="moreMenuOptions"
               size="default"
               trigger="click"
               @command="selectOverflowTab"
@@ -273,6 +274,9 @@ export default {
       ownerRouteTitle: this.$route.meta?.title || '',
       hasOverflow: false,
       hiddenNames: [],
+      moreMenuOptions: {
+        modifiers: [{ name: 'offset', options: { offset: [0, 2] } }]
+      },
       atTabStart: true,
       atTabEnd: false,
       tabFadeWidth: TAB_FADE_WIDTH,
@@ -683,7 +687,8 @@ export default {
   --tab-page-navigation-background-color: var(--page-background-color, #fff);
   --tab-more-width: 36px;
   --tab-press-size: 26px;
-  --tab-label-inset: var(--page-heading-icon-inset, 6px);
+  --tab-bar-overhang: 8px;
+  --tab-label-inset: var(--tab-bar-overhang);
   // Inactive labels sit between regular and primary text so they stay easy to read
   // while the bold active tab still stands out.
   --tab-page-item-color: color-mix(
@@ -860,7 +865,7 @@ export default {
 .page-submenu :deep(.el-tabs__header .el-tabs__nav) {
   position: relative;
   z-index: 2;
-  gap: 0;
+  gap: 4px;
   border: 0;
   border-radius: 0;
 }
@@ -876,10 +881,7 @@ export default {
   &::before {
     content: '';
     position: absolute;
-    top: 0;
-    right: -6px;
-    bottom: 0;
-    left: -6px;
+    inset: 0 calc(-1 * var(--tab-bar-overhang));
     background-color: var(--el-color-primary);
     border-radius: 3px;
   }
@@ -903,17 +905,25 @@ export default {
   -webkit-tap-highlight-color: transparent;
   transition: color 120ms ease;
 
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(.is-disabled) .tab-page-submenu-item-wrapper::before {
+      background-color: var(--el-fill-color-light);
+    }
+  }
+
   &.is-active {
     z-index: 2;
     font-weight: 600;
-    color: var(--el-text-color-primary, #303133);
     border: 0;
     border-radius: 4px 4px 0 0;
     box-shadow: none;
+  }
+
+  &.is-active,
+  &:not(.is-disabled):hover {
+    color: var(--el-text-color-primary, #303133);
 
     .pre-icon {
-      // Match the left menu: the current tab tints its icon like the active bar.
-      color: var(--el-color-primary);
       opacity: 1;
     }
   }
@@ -927,13 +937,8 @@ export default {
   // Hover darkens and emboldens the label. A stroke stands in for font-weight so the
   // tab width stays fixed and the active bar of a later tab does not drift.
   &:not(.is-active, .is-disabled):hover {
-    color: var(--el-text-color-primary, #303133);
     -webkit-text-stroke: 0.4px currentColor;
     cursor: pointer;
-
-    .pre-icon {
-      opacity: 1;
-    }
   }
 
   .pre-icon {
@@ -986,6 +991,25 @@ export default {
   height: 100%;
   padding: 0;
   line-height: 1;
+
+  // Paint behind the icon and label without changing the width used for overflow detection.
+  @media (hover: hover) and (pointer: fine) {
+    position: relative;
+    isolation: isolate;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 1px calc(-1 * var(--tab-label-inset)) 0;
+      z-index: -1;
+      height: 34px;
+      max-height: calc(100% - 4px);
+      margin-block: auto;
+      border-radius: var(--list-corner-radius, 4px);
+      pointer-events: none;
+      transition: background-color 120ms ease;
+    }
+  }
 }
 
 .page-submenu :deep(.el-tabs__item .el-tooltip__trigger),

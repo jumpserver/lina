@@ -9,7 +9,7 @@
     >
       <el-tooltip
         v-if="onlyOneChild.meta"
-        :disabled="!collapse"
+        :disabled="!collapse || $hideButtonTooltips"
         :persistent="false"
         :content="getItemTitle(onlyOneChild)"
         :trigger="['hover', 'focus']"
@@ -56,6 +56,7 @@
         tabindex="0"
         :aria-label="getItemTitle(item)"
         aria-haspopup="menu"
+        @click="onSubmenuClick"
         @keydown.enter.self.prevent="toggleSubmenu"
         @keydown.space.self.prevent="toggleSubmenu"
         @keydown.right.self.prevent="openSubmenu"
@@ -132,6 +133,10 @@ export default {
     return {}
   },
   methods: {
+    onSubmenuClick() {
+      // Element Plus only opens collapsed vertical submenus on hover.
+      if (this.collapse && this.$hideButtonTooltips) void this.openSubmenu()
+    },
     toggleSubmenu(event) {
       if (this.subMenu.opened) this.closeSubmenu(event)
       else void this.openSubmenu()

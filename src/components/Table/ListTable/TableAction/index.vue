@@ -349,7 +349,6 @@
 <script>
 import * as _ from 'lodash-es'
 import inputModality from '@/components/Settings/inputModality'
-import { PAGE_SIDEBAR_FIT } from '@/layout/components/pageContentLayout'
 import LeftSide from './LeftSide.vue'
 import RightSide from './RightSide.vue'
 import AutoDataSearch from '@/components/Table/AutoDataSearch/index.vue'
@@ -367,7 +366,6 @@ export default {
   mixins: [inputModality],
   inject: {
     tableTooltip: { default: null },
-    fitSidebarToContent: { from: PAGE_SIDEBAR_FIT, default: null },
     registerTreeToolbar: { default: null }
   },
   components: {
@@ -452,6 +450,7 @@ export default {
       toolbarMode: 'full',
       toolbarToolsKey: '',
       fullToolsWidth: 0,
+      fullActionsWidth: 0,
       compactTools: false,
       compactActions: false,
       overflowTools: [],
@@ -548,6 +547,17 @@ export default {
     },
     filterActions() {
       const actions = []
+      // Match the visible order in .search so the rightmost tools move into More first.
+      if (this.savedSearchPresets.length) {
+        actions.push({
+          name: 'searchHistory',
+          title: this.$t('SavedSearchConditions'),
+          icon: 'nav-history',
+          callback: () => {
+            this.searchHistoryVisible = true
+          }
+        })
+      }
       if (this.hasNodeSearch) {
         actions.push({
           name: 'nodeFilter',
@@ -555,15 +565,6 @@ export default {
           icon: 'nav-network',
           checked: !!this.nodeCondition,
           callback: () => this.$refs.nodeSearch.showPopover()
-        })
-      }
-      if (this.hasQuickFilter) {
-        actions.push({
-          name: 'quickFilter',
-          title: this.$t('QuickFilter'),
-          icon: 'list-filter',
-          checked: this.quickFilterExpand,
-          callback: () => this.$emit('update:quick-filter-expand', !this.quickFilterExpand)
         })
       }
       if (this.hasLabelSearch) {
@@ -575,14 +576,13 @@ export default {
           callback: () => this.$refs.labelSearch.showPopover()
         })
       }
-      if (this.savedSearchPresets.length) {
+      if (this.hasQuickFilter) {
         actions.push({
-          name: 'searchHistory',
-          title: this.$t('SavedSearchConditions'),
-          icon: 'nav-history',
-          callback: () => {
-            this.searchHistoryVisible = true
-          }
+          name: 'quickFilter',
+          title: this.$t('QuickFilter'),
+          icon: 'list-filter',
+          checked: this.quickFilterExpand,
+          callback: () => this.$emit('update:quick-filter-expand', !this.quickFilterExpand)
         })
       }
       return actions
@@ -632,10 +632,9 @@ export default {
   },
   mounted() {
     this.treeLayout = this.registerTreeToolbar?.(this.$refs.toolbar, this.onTreeToggle)
-    this.toolbarMedia = window.matchMedia('(max-width: 767px)')
-    this.phoneMedia = window.matchMedia('(max-width: 767px) and (pointer: coarse)')
-    // Fit the panels before the next frame. ResizeObserver also handles
-    // container-only changes such as dragging the asset tree.
+    this.toolbarMedia = window.matchMedia('(max-width: 719px)')
+    this.phoneMedia = window.matchMedia('(max-width: 719px) and (pointer: coarse)')
+    // Also fit the toolbar when dragging the tree changes only the list width.
     window.addEventListener('resize', this.onWindowResize)
     this.$nextTick(this.updateSearchLayout)
     if (typeof ResizeObserver !== 'undefined') {
@@ -649,11 +648,7 @@ export default {
   activated() {
     this.scheduleSearchLayout()
   },
-  deactivated() {
-    this.releaseSidebarFit()
-  },
   beforeUnmount() {
-    this.releaseSidebarFit()
     this.treeLayout?.release()
     window.removeEventListener('resize', this.onWindowResize)
     this.toolbarResizeObserver?.disconnect()
@@ -664,30 +659,20 @@ export default {
     this.scheduleSearchLayout()
   },
   methods: {
-    releaseSidebarFit() {
-      this.stopSidebarFit?.()
-      this.stopSidebarFit = null
-    },
-    fitListPanels(toolbar, minToolbarWidth) {
-      // Only active page lists own the main navigation, never embedded tables.
-      const container = this.treeLayout?.container || toolbar
+    fitTreePanel(toolbar, minToolbarWidth) {
+      const tree = this.treeLayout
+      // Asset trees follow the viewport breakpoint. Other page trees can
+      // still fold locally when the list needs more room.
       if (
-        !this.fitSidebarToContent ||
+        !tree ||
+        tree.container.classList.contains('asset-tree-table') ||
         !toolbar.closest('.list-table')?.hasAttribute('data-list-layout') ||
         toolbar.closest('.el-dialog, .el-drawer, .page.drawer')
       ) {
         return false
       }
-
-      const treeWidth = this.treeLayout?.expandedWidth() || 0
-      const preferredWidth = minToolbarWidth + treeWidth
-      if (!this.stopSidebarFit || this.sidebarFitWidth !== preferredWidth) {
-        const device = this.$store.state.app.device
-        this.sidebarFitWidth = preferredWidth
-        this.stopSidebarFit = this.fitSidebarToContent(container, preferredWidth, { list: true })
-        if (device !== this.$store.state.app.device) return true
-      }
-      return this.treeLayout?.fit(treeWidth > 0 && container.clientWidth <= preferredWidth)
+      const treeWidth = tree.expandedWidth()
+      return tree.fit(treeWidth > 0 && tree.container.clientWidth <= minToolbarWidth + treeWidth)
     },
     observeToolbarLayout() {
       const toolbar = this.$refs.toolbar
@@ -777,7 +762,7 @@ export default {
       const width = toolbar.getBoundingClientRect().width
       const searchGap = parseFloat(getComputedStyle(search).columnGap) || 0
 
-      // Refresh stays visible. Give filters and settings priority over import/export.
+      // Refresh stays visible. The remaining tools form a left-to-right sequence.
       const actions = rightTools?.availableActions.map((item) => item.name) || []
       const filters = this.filterActions.map((item) => item.name)
       const hasRefresh = actions.includes('actionRefresh')
@@ -789,54 +774,53 @@ export default {
 
       // Date ranges and custom search slots have their own wrapping rules.
       const fitTools = input && rightTools && !search.classList.contains('has-extra-filters')
-      // Leave room for the field, operator and both search buttons on a single row.
-      this.compactActions = !!fitTools && !this.phoneMedia.matches && width < 500
-      const searchWidth = parseFloat(style.getPropertyValue('--table-search-width'))
-      const refreshWidth = hasRefresh ? toolSize + gap : 0
-      const compactWidth = refreshWidth + (secondary.length ? toolSize + gap : 0)
-      if (!fitTools || this.phoneMedia.matches) {
-        this.releaseSidebarFit()
-      }
-      if (rightTools && (fitTools ? this.phoneMedia : this.toolbarMedia).matches) {
-        this.toolbarMode = 'stacked'
-        this.compactTools = true
-        if (!fitTools) {
-          this.setOverflowTools(secondary)
-          return
-        }
-        // The second row can use the full width unless it shares the tree toggle.
-        const toggle =
-          !this.iHasLeftActions &&
-          toolbarChildren.find((child) => child.classList.contains('tree-toggle-host'))
-        const minSearch = parseFloat(style.getPropertyValue('--table-search-min-width'))
-        const free = width - minSearch - (toggle ? outerWidth(toggle) : 0) - refreshWidth
-        const slots = Math.floor(free / (toolSize + gap))
-        const first = ['quickFilter', 'actionSetting'].filter((name) => secondary.includes(name))
-        const ordered = [...first, ...secondary.filter((name) => !first.includes(name))]
-        // Only reserve a slot for More if there are hidden actions.
-        this.setOverflowTools(slots >= ordered.length ? [] : ordered.slice(Math.max(0, slots - 1)))
-        return
-      }
       if (!fitTools) {
-        this.compactTools = false
-        this.toolbarMode = width < 660 ? 'narrow' : 'full'
-        this.setOverflowTools([])
+        const stacked = rightTools && this.toolbarMedia.matches
+        this.compactActions = false
+        this.compactTools = !!stacked
+        this.toolbarMode = stacked ? 'stacked' : width < 660 ? 'narrow' : 'full'
+        this.setOverflowTools(stacked ? secondary : [])
         return
       }
 
-      const right = rightTools?.$el
+      const searchWidth = parseFloat(style.getPropertyValue('--table-search-width'))
+      const minSearch = parseFloat(style.getPropertyValue('--table-search-min-width'))
+      const slotWidth = toolSize + gap
+      const compactWidth = (hasRefresh ? slotWidth : 0) + (secondary.length ? slotWidth : 0)
+      const right = rightTools.$el
       const leading = toolbarChildren.filter((child) => child !== search && child !== right)
       const leadingWidth =
         leading.reduce((sum, child) => sum + outerWidth(child), 0) +
         gap * Math.max(0, leading.length - 1)
+
+      // Fold the right side first. Measure the expanded left group separately so its
+      // shorter icon buttons cannot immediately trigger expansion on the next frame.
+      const leftWidth = left ? outerWidth(left) : 0
+      if (!this.compactActions) this.fullActionsWidth = leftWidth
+      const remaining = width - leadingWidth - (leading.length ? gap : 0) - compactWidth
+      const compactActions = !!left && remaining + leftWidth - this.fullActionsWidth < minSearch
+      if (compactActions !== this.compactActions) {
+        this.compactActions = compactActions
+        this.$nextTick(this.updateSearchLayout)
+        return
+      }
+      // Give even a touch viewport a single row until the field, operator and
+      // search buttons would leave no usable text input.
+      if (this.iHasLeftActions && remaining < 140) {
+        this.toolbarMode = 'stacked'
+        this.compactTools = true
+        this.setOverflowTools(secondary)
+        return
+      }
+
       const searchChildren = visibleChildren(search)
       const toolsWidth =
-        (right?.getBoundingClientRect().width || 0) +
+        right.getBoundingClientRect().width +
         searchChildren
           .filter((child) => child !== input)
           .reduce((sum, child) => sum + outerWidth(child), 0) +
         searchGap * (searchChildren.length - 1) +
-        (right ? gap : 0)
+        gap
       // Measure the complete toolset so hiding buttons cannot make them reappear.
       const key = [this.hasQuickFilter && this.quickFilterLabel, hasRefresh, ...secondary].join('|')
       if (this.compactTools && key !== this.toolbarToolsKey) {
@@ -852,14 +836,14 @@ export default {
         : searchGap
       // Fit the expanded panels first. A collapsed tree's toggle only takes
       // space in the current toolbar, never in the expanded layout.
-      const minWidth = (left ? outerWidth(left) : 0) + clearance + searchWidth + this.fullToolsWidth
-      if (this.fitListPanels(toolbar, minWidth)) {
+      const minWidth = leftWidth + clearance + searchWidth + this.fullToolsWidth
+      if (this.fitTreePanel(toolbar, minWidth)) {
         this.$nextTick(this.updateSearchLayout)
         return
       }
       const searchOffset = !this.iHasLeftActions && leading.length ? clearance + gap : clearance
       const toolSpace = width - leadingWidth - searchWidth - searchOffset
-      this.compactTools = toolSpace < this.fullToolsWidth
+      this.compactTools = this.compactActions || toolSpace < this.fullToolsWidth
       // Align to the right on wide screens. Only pin the input while the
       // trailing tools are being moved into More.
       this.toolbarMode = this.compactTools && toolSpace >= compactWidth ? 'pinned' : 'inline'
@@ -868,17 +852,10 @@ export default {
         return
       }
 
-      // Once the full set no longer fits, reserve Refresh and More, then
-      // keep as many of the higher-priority actions as the remaining space allows.
-      let needed = compactWidth
-      let visible = 0
-      for (const name of secondary.slice(0, -1)) {
-        const itemWidth = toolSize + (filters.includes(name) ? searchGap : gap)
-        if (needed + itemWidth > toolSpace) break
-        needed += itemWidth
-        visible++
-      }
-      this.setOverflowTools(secondary.slice(visible))
+      // The icon buttons all share one size. More needs a slot only if something overflows.
+      const slots = Math.floor(toolSpace / slotWidth) - Number(hasRefresh)
+      const visible = slots >= secondary.length ? secondary.length : Math.max(0, slots - 1)
+      this.setOverflowTools(this.compactActions ? secondary : secondary.slice(visible))
     },
     completeInitialization() {
       if (this.initializationDone) {
@@ -1374,9 +1351,13 @@ export default {
     flex: 1 1 0;
   }
 
-  // A desktop window stays on one row, even at phone-sized widths.
-  &.single-search-row {
+  // Keep the leading controls the same size on both sides of the wrap threshold.
+  &.single-search-row,
+  &.has-search-row {
     container: list-toolbar / inline-size;
+  }
+
+  &.single-search-row {
     flex-wrap: nowrap;
     overflow-x: clip;
     overflow-clip-margin: 2px;
@@ -1665,8 +1646,6 @@ export default {
 }
 
 .table-action__toolbar.has-search-row {
-  --data-actions-gap: 3px;
-
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-areas:
@@ -1695,6 +1674,11 @@ export default {
     justify-self: start;
     min-width: 0;
     flex-wrap: wrap;
+  }
+
+  .right-side,
+  .search {
+    --data-actions-gap: 3px;
   }
 
   .right-side {
@@ -1734,7 +1718,10 @@ export default {
   // At 320px the list has 304px after page padding. Keep the field at 250px
   // and preserve the height of both touch targets.
   @media (max-width: 337px) {
-    --data-actions-gap: 1px;
+    .right-side,
+    .search {
+      --data-actions-gap: 1px;
+    }
 
     .right-side :deep(.el-button) {
       width: 26px;

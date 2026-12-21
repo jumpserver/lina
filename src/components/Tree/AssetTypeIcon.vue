@@ -8,21 +8,9 @@
 </template>
 
 <script>
+import { assetCategoryIcons } from '@/icons/assetCategoryIcons'
 import { loadPlatformIcon } from '@/utils/jms/index'
 import TreePlatformIcon from './TreePlatformIcon.vue'
-
-// Outline counterparts of the asset list tabs, at the tree's folder size.
-const categoryIcons = {
-  all: 'nav-grid',
-  host: 'nav-server',
-  device: 'tree-network',
-  database: 'nav-database',
-  cloud: 'tree-cloud',
-  web: 'language-globe',
-  ds: 'tree-directory',
-  gpt: 'nav-agent',
-  custom: 'nav-box'
-}
 
 const typeIcons = {
   host: {
@@ -76,13 +64,13 @@ export default {
   computed: {
     nodeIcon() {
       const { type, category, _type } = this.data.meta || {}
-      if (type === 'category') return categoryIcons[category] || categoryIcons.custom
+      if (type === 'category') return assetCategoryIcons[category] || assetCategoryIcons.custom
       // A type can be a leaf in the workbench and in filtered results.
       if (type === 'type') {
         const icons = typeIcons[category]
         return icons?.[_type] || icons?.default || 'nav-tag'
       }
-      return categoryIcons.all
+      return assetCategoryIcons.all
     },
     platformIcon() {
       const { data, platform, parentType } = this
