@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
-import { test } from 'node:test'
+import { before, test } from 'node:test'
 import { compileTemplate, parse } from '@vue/compiler-sfc'
 import { transformSync } from 'esbuild'
 
@@ -27,7 +27,9 @@ const template = compileTemplate({
   filename: 'UpdateToken.vue',
   id: 'update-token-test'
 })
-assert.deepEqual(template.errors, [])
+before(() => {
+  assert.deepEqual(template.errors, [])
+})
 const templateModule = { exports: {} }
 new Function('module', 'exports', 'require', transformSync(template.code, { format: 'cjs' }).code)(
   templateModule,
