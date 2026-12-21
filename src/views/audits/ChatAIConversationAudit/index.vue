@@ -105,9 +105,7 @@ const detailLoading = ref(false)
 const detailError = ref('')
 const routeActive = ref(false)
 const detailId = computed(() => String(route.params.id || ''))
-const auditHelpMessage = computed(
-  () => `${t('ChatAIAuditSecurityTitle')}: ${t('ChatAIConversationAuditNotice')}`
-)
+const auditHelpMessage = computed(() => t('ChatAIConversationAuditNotice'))
 const headerActions = computed(() => ({
   hasLeftActions: false,
   hasImport: false,

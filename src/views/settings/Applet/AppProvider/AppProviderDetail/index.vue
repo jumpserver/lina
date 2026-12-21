@@ -1,5 +1,10 @@
 <template>
-  <GenericDetailPage v-bind="config" v-model:active-menu="config.activeMenu" v-model:object="host">
+  <GenericDetailPage
+    v-bind="config"
+    v-model:active-menu="config.activeMenu"
+    v-model:object="host"
+    :heading="heading"
+  >
     <keep-alive>
       <component
         :is="config.activeMenu"
@@ -13,6 +18,7 @@
 </template>
 
 <script>
+import { buildProviderHeading } from '@/views/settings/heading'
 import { GenericDetailPage } from '@/layout/components'
 import Apps from './Apps.vue'
 import Accounts from './Accounts.vue'
@@ -34,6 +40,11 @@ export default {
     initialActiveMenu: {
       type: String,
       default: 'Detail'
+    }
+  },
+  computed: {
+    heading() {
+      return buildProviderHeading(this, this.host)
     }
   },
   data() {

@@ -128,6 +128,8 @@
       class="search-input jms-input-spacing"
       :class="selectorOptions.length > 0 ? '' : 'no-options'"
       :placeholder="placeholder"
+      :aria-label="$t('Search')"
+      aria-keyshortcuts="/"
       :validate-event="false"
       @blur="handleBlur"
       @click.stop
@@ -169,7 +171,7 @@
     </el-input>
     <component
       :is="tableTooltip || 'el-tooltip'"
-      :content="placeholder"
+      :content="focus ? placeholder : $t('SearchShortcutPlaceholder')"
       :disabled="!showPlaceholderTooltip"
       :show-after="400"
       :virtual-ref="searchInputElement"
@@ -177,12 +179,13 @@
       popper-class="tag-search-placeholder-tooltip"
       virtual-triggering
     />
-    <span v-if="!showSearchAction" class="keydown-focus">/</span>
+    <span v-if="showShortcut && !showSearchAction" class="keydown-focus">/</span>
   </div>
 </template>
 
 <script>
 import * as _ from 'lodash-es'
+import { isVisible } from '@/components/Settings/searchShortcut'
 const OPERATOR_MENU_FOCUS_DELAY = 320
 
 export default {
@@ -211,9 +214,17 @@ export default {
       default: () => ({})
     },
     closeOnSingleChoice: Boolean,
+    showShortcut: {
+      type: Boolean,
+      default: true
+    },
     fieldMenuClass: {
       type: String,
       default: ''
+    },
+    alignFieldMenuRight: {
+      type: Boolean,
+      default: false
     }
   },
   data() {
@@ -245,6 +256,32 @@ export default {
   },
   computed: {
     fieldMenuPopperOptions() {
+      // The cascader is anchored to the field selector at the start of the input.
+      if (this.alignFieldMenuRight) {
+        return {
+          modifiers: [
+            {
+              name: 'offset',
+              options: {
+                offset: ({ popper }) => {
+                  const input = this.$el.parentElement
+                  return [input.offsetWidth - input.clientLeft - popper.width, 12]
+                }
+              },
+              // The toolbar may wrap after Popper handles the window resize.
+              effect: ({ instance }) => {
+                if (typeof ResizeObserver === 'undefined') return
+                const observer = new ResizeObserver(() => instance.update())
+                observer.observe(this.$el)
+                const toolbar = this.$el.closest('.table-action__toolbar')
+                if (toolbar) observer.observe(toolbar)
+                return () => observer.disconnect()
+              }
+            },
+            { name: 'preventOverflow', options: { tether: false, padding: 8 } }
+          ]
+        }
+      }
       return {
         modifiers: [
           {
@@ -465,7 +502,7 @@ export default {
     },
     placeholder() {
       if (!this.focus) {
-        return this.$t('SearchShortcutPlaceholder')
+        return this.$t('Search')
       }
       const operator = this.hasSelectedField ? this.filterOperator : 'icontains_any'
       return this.getOperatorDescription(operator)
@@ -1538,26 +1575,40 @@ export default {
       this.fieldMenuValue = null
     },
     handleKeyUp(event) {
-      // 如果当前有输入框聚焦，不触发搜索
-      const activeElement = event.target
-      const isInputFocused =
-        activeElement &&
-        (activeElement.tagName === 'INPUT' ||
-          activeElement.tagName === 'TEXTAREA' ||
-          activeElement.contentEditable === 'true')
-      if (isInputFocused) return
-
-      // 当目标对象为一个 length 为 0 的伪数组时表明此时是在全局情况下调用
-      // 若存在遮罩层等组件在调用时，其 length 将会为 1
-      if (event.target.classList.length === 0 && event.key === '/') {
-        const search = this.$el?.closest('.auto-data-search') || this.$el
-        if (!search?.getClientRects().length) {
-          return
-        }
-        this.$emit('request-focus')
-        this.$refs.SearchInput.focus()
-        this.isFocus = true
+      if (
+        event.key !== '/' ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.altKey ||
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.keyCode === 229
+      ) {
+        return
       }
+      if (
+        event.target?.closest?.(
+          'input, textarea, select, [contenteditable="true"], [role="textbox"], [role="combobox"]'
+        )
+      ) {
+        return
+      }
+      const search = this.$el?.closest('.auto-data-search') || this.$el
+      if (!isVisible(search)) return
+
+      // A background table and its detail drawer can both be mounted. Only the
+      // foreground table may claim the shortcut, even if it is currently folded.
+      const dialogs = [
+        ...document.querySelectorAll('[role="dialog"], [role="alertdialog"], dialog[open]')
+      ].filter(isVisible)
+      const scope = dialogs.at(-1) || document
+      if (!scope.contains(search)) return
+      const owner = event.target?.closest?.('.table-action') || scope
+      const first = [...owner.querySelectorAll('.auto-data-search')].find(isVisible)
+      if (first && first !== search) return
+      this.$emit('request-focus')
+      this.$refs.SearchInput.focus()
+      this.isFocus = true
     },
     handleDocumentKeyDown(event) {
       if (!this.cascaderVisible || event.key !== 'Escape') {
@@ -1607,6 +1658,8 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+@use '@/styles/mixin';
+
 $borderColor-neutral-muted: var(--el-border-color-lighter);
 $bgColor-muted: var(--el-fill-color-light);
 
@@ -1796,26 +1849,31 @@ $bgColor-muted: var(--el-fill-color-light);
     min-width: 48px;
   }
 
-  &:not(.is-input-focus):not(.has-search-action) .search-input {
+  &:has(.keydown-focus):not(.is-input-focus) .search-input {
     :deep(.el-input__wrapper) {
       padding-right: 32px;
     }
   }
 
   .keydown-focus {
+    @include mixin.search-shortcut;
+
     position: absolute;
     right: 0;
     bottom: 5px;
     display: inline-block;
     margin-right: 10px;
     padding: 3px 5px;
-    color: var(--color-text-primary);
-    font-size: 11px;
-    line-height: 10px;
-    border: solid 1px $borderColor-neutral-muted;
-    border-radius: 6px;
-    background-color: $bgColor-muted;
-    box-shadow: inset 0 -1px 0 $borderColor-neutral-muted;
+  }
+
+  @media (pointer: coarse) {
+    .keydown-focus {
+      display: none;
+    }
+
+    &:not(.is-input-focus):not(.has-search-action) .search-input :deep(.el-input__wrapper) {
+      padding-right: 8px;
+    }
   }
 
   .search-placeholder-icon,
@@ -1957,7 +2015,7 @@ a {
     width: 14px;
     height: 14px;
     border: 1px solid var(--el-border-color);
-    border-radius: 3px;
+    border-radius: var(--list-compact-radius);
     background-color: var(--el-bg-color);
     flex: 0 0 14px;
 

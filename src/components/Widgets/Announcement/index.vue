@@ -181,7 +181,6 @@ export default {
   width: announcement.$width;
   border: 1px solid var(--el-border-color-light);
   --el-dialog-padding-primary: 0px;
-  --el-dialog-border-radius: 0.3em;
 }
 
 :global(.announcement-dialog.el-dialog .el-dialog__header),
@@ -203,6 +202,21 @@ export default {
   max-height: 300px;
   padding: 12px 16px;
   border-radius: 8px;
+}
+
+html.dark .announcement.el-alert {
+  background-color: var(--panel-background-color);
+  border-color: var(--panel-border-color);
+  color: var(--el-text-color-regular);
+
+  :deep(.el-alert__description) {
+    color: inherit;
+  }
+
+  .announcement-close:is(:hover, :focus-visible) {
+    background-color: var(--el-fill-color);
+    color: var(--el-text-color-primary);
+  }
 }
 
 .announcement :deep(.el-alert__content),

@@ -1,5 +1,3 @@
-$page-size-font-size: 12px;
-
 .el-data-table {
   // Keep the complete table state palette in one place so page lists,
   // drawers and dialogs render the same visual hierarchy.
@@ -72,6 +70,24 @@ $page-size-font-size: 12px;
     // Padding on the scrollbar host also respects Element Plus's inline wrap height.
     box-sizing: border-box;
     padding-bottom: var(--list-table-scrollbar-space);
+  }
+
+  // Without a selection column the first value would sit 8px from the table
+  // border. Start it on the same 16px edge as the selection checkboxes.
+  :deep(
+    tr
+      > .el-table__cell:first-child:not(.el-table-column--selection):not(.el-table__expand-column)
+      > .cell
+  ) {
+    padding-left: 16px;
+  }
+
+  // Embedded tables (cards, drawers, dialogs) size to their rows. Without a
+  // horizontal scroll the reserved track only shows as an empty strip under the
+  // last row, so give it back until the columns actually overflow.
+  &:not(.el-data-table--fill-height)
+    :deep(.el-table.is-scrolling-none .el-table__body-wrapper > .el-scrollbar) {
+    padding-bottom: 0;
   }
 
   :deep(.el-table__body-wrapper .el-scrollbar__wrap) {
@@ -166,7 +182,12 @@ $page-size-font-size: 12px;
     :deep(.el-table .el-scrollbar__bar.is-vertical) {
       display: none;
     }
+  }
 
+  // Separate the empty state from the pagination bar. Without pagination the
+  // reserved horizontal gutter reads as the empty block's bottom padding, so a
+  // line above it would only draw a stray band at the foot of the card.
+  &.is-empty.is-paginated {
     :deep(.el-table__body-wrapper > .el-scrollbar::after) {
       content: '';
       position: absolute;
@@ -227,6 +248,7 @@ html.dark .el-data-table__surface {
   > .el-data-table__surface > .el-data-table__pagination-viewport {
     flex: none;
     min-width: 0;
+    container-type: inline-size;
     overflow-x: auto;
     overflow-y: auto;
     scrollbar-gutter: stable;
@@ -261,83 +283,40 @@ html.dark .el-data-table__surface {
 }
 
 .el-data-table :deep(.el-pagination) {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  width: 100%;
   // The table body already reserves 16px above pagination for the scrollbar.
   padding: 0 20px 16px;
+}
 
-  .el-pagination__total {
-    margin-right: auto;
-    font-size: 12px;
-    line-height: var(--table-pagination-control-height, 28px);
-    white-space: nowrap;
+// Keep the pager together when the table shares its width with a tree or drawer.
+@mixin wrap-pager {
+  &::before {
+    content: '';
+    order: 1;
+    flex-basis: 100%;
+    height: 8px;
   }
 
-  .el-pagination__sizes {
-    --settings-select-value-weight: 400;
-    .el-select {
-      width: 100px;
-      font-size: 13px;
-    }
+  > :is(.btn-prev, .el-pager, .btn-next, .el-pagination__jump) {
+    order: 2;
+  }
+}
 
-    .el-select__wrapper {
-      min-height: var(--table-pagination-control-height, 28px) !important;
-      height: var(--table-pagination-control-height, 28px) !important;
-      padding-top: 0;
-      padding-bottom: 0;
-      box-sizing: border-box;
-    }
+// Page lists use the grid pager from list-layout.scss. Its extra row would
+// become a stray grid cell there, so only embedded tables wrap this way.
+@container (max-width: 480px) {
+  .el-data-table:not(.page [data-list-layout='container'] *) :deep(.el-pagination) {
+    padding: 0 10px 10px;
+    flex-wrap: wrap;
+    justify-content: center;
 
-    .el-select__selected-item,
-    .el-select__placeholder {
-      font-size: 13px;
-      line-height: var(--table-pagination-control-height, 28px);
-    }
-
-    .settings-select .el-select__placeholder > span {
-      font-size: $page-size-font-size;
+    &:has(.el-pager li:nth-child(4)) {
+      @include wrap-pager;
     }
   }
+}
 
-  &.is-background .el-pager li {
-    margin: 0 1px;
-    padding: 0 2px;
-    min-width: 24px;
-    height: 24px;
-    line-height: 22px;
-    box-sizing: border-box;
-    border: 1px solid var(--el-border-color);
-    font-size: 12px;
-    font-weight: 400;
-    // 非当前页统一白底(覆盖 is-background 默认的浅灰填充)
-    background-color: var(--panel-background-color, #fff);
-  }
-
-  &.is-background .el-pager li.is-active {
-    // 仅当前页保留主色填充
-    background-color: var(--el-color-primary);
-    border-color: var(--el-color-primary);
-    color: #fff;
-  }
-
-  &.is-background .btn-prev,
-  &.is-background .btn-next {
-    margin: 0 5px;
-    padding: 0 2px;
-    min-width: 24px;
-    height: 24px;
-    line-height: 22px;
-    box-sizing: border-box;
-    border: 1px solid var(--el-border-color);
-    background-color: var(--panel-background-color, #fff);
-    font-size: 12px;
-    font-weight: 400;
-  }
-
-  &.is-background .btn-prev:disabled,
-  &.is-background .btn-next:disabled {
-    background-color: var(--panel-background-color, #fff);
+@container (max-width: 320px) {
+  .el-data-table:not(.page [data-list-layout='container'] *) :deep(.el-pagination) {
+    @include wrap-pager;
   }
 }

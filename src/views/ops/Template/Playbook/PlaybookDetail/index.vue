@@ -3,6 +3,7 @@
     v-bind="config"
     v-model:active-menu="config.activeMenu"
     v-model:object="PlaybookDetail"
+    :heading="heading"
   >
     <keep-alive>
       <component :is="config.activeMenu" :object="PlaybookDetail" />
@@ -11,6 +12,7 @@
 </template>
 
 <script>
+import { buildTemplateHeading } from '@/views/ops/heading'
 import { GenericDetailPage } from '@/layout/components'
 import PlaybookDetail from '@/views/ops/Template/Playbook/PlaybookDetail/PlaybookDetail'
 import Workspace from '@/views/ops/Template/Playbook/PlaybookDetail/Workspace.vue'
@@ -20,6 +22,11 @@ export default {
     GenericDetailPage,
     PlaybookDetail,
     Workspace
+  },
+  computed: {
+    heading() {
+      return buildTemplateHeading(this, this.PlaybookDetail)
+    }
   },
   data() {
     return {

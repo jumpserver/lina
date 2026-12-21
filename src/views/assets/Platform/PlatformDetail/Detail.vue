@@ -3,7 +3,7 @@
     <AutoDetailCard :fields="detailFields" :object="object" :url="url" />
     <template #right>
       <QuickActions :actions="quickActions" type="primary" />
-      <IBox :title="$tc('Protocols')">
+      <ActionPanel icon="nav-network" :title="$tc('Protocols')">
         <PlatformProtocolSelector
           v-if="protocolChoices"
           v-model="visibleProtocols"
@@ -20,7 +20,7 @@
         >
           {{ $t('Update') }}
         </el-button>
-      </IBox>
+      </ActionPanel>
       <PlatformDetailUpdateDialog
         v-if="visible"
         v-model:visible="visible"
@@ -32,7 +32,7 @@
 </template>
 
 <script>
-import { IBox } from '@/components'
+import ActionPanel from '@/components/Cards/ActionPanel.vue'
 import AutoDetailCard from '@/components/Cards/DetailCard/auto'
 import QuickActions from '@/components/Common/QuickActions'
 import PlatformDetailUpdateDialog from './PlatformDetailUpdateDialog'
@@ -44,7 +44,7 @@ export default {
   name: 'Detail',
   components: {
     TwoCol,
-    IBox,
+    ActionPanel,
     QuickActions,
     AutoDetailCard,
     PlatformProtocolSelector,

@@ -19,7 +19,12 @@
         @keydown.enter.stop.prevent
         @update:model-value="update"
       />
-      <el-tooltip v-if="canPreview" :content="$t('ChangeSecretMatchPreview')" placement="top">
+      <el-tooltip
+        v-if="canPreview"
+        :disabled="$hideButtonTooltips"
+        :content="$t('ChangeSecretMatchPreview')"
+        placement="top"
+      >
         <el-button
           class="account-match__preview"
           native-type="button"

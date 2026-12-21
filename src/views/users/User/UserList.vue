@@ -210,12 +210,16 @@ export default {
             collapsible: false
           },
           email: {
-            minWidth: '220px'
+            minWidth: '220px',
+            shrinkToFit: true,
+            showOverflowTooltip: true
           },
           wecom_id: {
             width: '120px'
           },
           username: {
+            shrinkToFit: true,
+            showOverflowTooltip: true,
             formatter: (row) => {
               return row['username'].replace(' ', '*')
             }

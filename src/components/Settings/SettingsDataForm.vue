@@ -716,10 +716,6 @@ export default {
       display: none;
     }
 
-    .el-checkbox__inner {
-      border-radius: var(--list-corner-radius, 4px) !important;
-    }
-
     &.checkbox-inline-help {
       display: grid;
       grid-template-columns: auto minmax(0, 1fr);

@@ -21,17 +21,25 @@
         <Search :can-search-settings="canSearchSettings" :can-search-all="canSearchAll" />
       </li>
       <li class="header-item header-icon">
-        <el-tooltip :content="$tc('SiteMessageList')" :show-after="500" effect="dark">
-          <SiteMessages />
-        </el-tooltip>
+        <SiteMessages />
       </li>
       <li v-if="$hasPerm(['rbac.view_webterminal'])" class="header-item header-icon">
-        <el-tooltip :content="$tc('WebTerminal')" :show-after="500" effect="dark">
-          <WebTerminal />
+        <el-tooltip
+          :disabled="$hideButtonTooltips"
+          :content="$tc('WebTerminal')"
+          :show-after="500"
+          effect="dark"
+        >
+          <WebTerminal :aria-label="$tc('WebTerminal')" />
         </el-tooltip>
       </li>
       <li v-if="ticketsEnabled" class="header-item header-hover">
-        <el-tooltip :content="$tc('Ticket')" :show-after="500" effect="dark">
+        <el-tooltip
+          :disabled="$hideButtonTooltips"
+          :content="$tc('Ticket')"
+          :show-after="500"
+          effect="dark"
+        >
           <Tickets />
         </el-tooltip>
       </li>
@@ -41,6 +49,13 @@
         @pointerenter="markPointerInteraction"
       >
         <SystemSetting />
+      </li>
+      <li
+        v-else-if="hasJumpGate(publicSettings) && $hasPerm('rbac.view_jdmc')"
+        class="header-item header-hover header-jumpgate"
+        @pointerenter="markPointerInteraction"
+      >
+        <a href="#/settings/jumpgate">{{ $t('JumpGateConsole') }}</a>
       </li>
       <li class="header-item active-menu" @pointerenter="markPointerInteraction">
         <Help />
@@ -53,6 +68,7 @@
 </template>
 
 <script>
+import { hasJumpGate } from '@/utils/jumpgate'
 import { mapGetters } from 'vuex'
 import inputModality, { markPointerInteraction } from '@/components/Settings/inputModality'
 import Hamburger from '@/components/Widgets/Hamburger'
@@ -108,6 +124,7 @@ export default {
     }
   },
   methods: {
+    hasJumpGate,
     markPointerInteraction,
     toggleSideBar() {
       this.$store.dispatch('app/toggleSideBar')
@@ -151,17 +168,20 @@ export default {
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 25px;
-    line-height: 25px;
+    height: 32px;
+    line-height: 32px;
     margin: 0 8px;
     padding: 1px 8px !important;
     border-radius: 5px;
-    border-color: $color-primary;
-    background-color: white;
-    color: var(--text-primary);
+    border: 0;
+    background-color: var(--nav-hover-bg);
+    color: #fff;
     cursor: pointer;
-    transition: 0.2s;
-    opacity: 0.7;
+
+    &:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 1px;
+    }
   }
 
   .navbar-left {
@@ -351,10 +371,25 @@ export default {
     }
 
     .navbar-right {
-      --nav-action-padding: 6px;
+      --nav-action-padding: clamp(4px, 10vw - 20px, 10px);
 
+      flex-shrink: 1;
       min-width: 0;
       margin-right: 4px;
+
+      // Let the text link yield space before shrinking the touch targets.
+      .header-jumpgate {
+        flex-shrink: 1;
+        min-width: 0;
+
+        > a {
+          display: block;
+          overflow: hidden;
+          line-height: $headerHeight;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+      }
 
       .header-profile :deep(.header-menu-trigger) {
         padding-right: 2px;

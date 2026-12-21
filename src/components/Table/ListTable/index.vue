@@ -2,10 +2,12 @@
   <div ref="listRoot" class="list-table" :class="{ 'list-table--fill-height': resolvedFillHeight }">
     <QuickFilter
       v-if="iHasQuickFilter"
+      ref="quickFilter"
       v-model:expand="filterExpand"
       :filters="quickFilters"
       :summary="quickSummary"
       :table-url="tableUrl"
+      @active-change="activeQuickFilters = $event"
       @filter="filter"
     />
     <TableAction
@@ -13,6 +15,8 @@
       v-if="hasActions"
       v-model:quick-filter-expand="filterExpand"
       ref="tableAction"
+      :active-quick-filters="filterExpand ? [] : activeQuickFilters"
+      :quick-filter-count="activeQuickFilters.length"
       :class="{ 'filter-expand': filterExpand }"
       :date-pick="handleDateChange"
       :has-quick-filter="iHasQuickFilter"
@@ -22,6 +26,7 @@
       :get-table-metadata="getTableMetadata"
       :table-url="tableUrl"
       @done="handleActionInitialDone"
+      @remove-quick-filter="handleRemoveQuickFilter"
     >
       <template v-if="$slots['search-before']" #search-before>
         <slot name="search-before" />
@@ -38,6 +43,7 @@
           ref="dataTable"
           :config="iTableConfig"
           :fill-height="resolvedFillHeight"
+          :max-visible-rows="viewportFillHeight ? 50 : undefined"
           :filter-table="filter"
           :get-table-metadata="getTableMetadata"
           @loaded="handleTableLoaded"
@@ -95,7 +101,7 @@ export default {
     provide(LIST_TABLE_KEY, listTableContext)
     const { listRoot, fillHeight: viewportFillHeight } = useListTableViewport()
     const resolvedFillHeight = computed(() => props.fillHeight || viewportFillHeight.value)
-    return { listTableContext, listRoot, resolvedFillHeight }
+    return { listTableContext, listRoot, resolvedFillHeight, viewportFillHeight }
   },
   props: {
     // Embedded lists can opt into the same fixed-header/body-scroll layout as pages.
@@ -171,6 +177,7 @@ export default {
       tablePath: new URL(this.tableConfig.url || '', 'http://127.0.0.1').pathname,
       objStorage: new ObjectLocalStorage('filterExpand'),
       iFilterExpand: null,
+      activeQuickFilters: [],
       reloadTable: _.debounce(this._reloadTable, 300),
       searchQuery: {},
       filterQuery,
@@ -186,7 +193,8 @@ export default {
         if (this.iFilterExpand !== null) {
           return this.iFilterExpand
         }
-        return this.objStorage.get(this.tablePath)
+        // Collapsed until the user opens it; active filters stay visible as chips.
+        return this.objStorage.get(this.tablePath, false)
       },
       set(val) {
         this.iFilterExpand = val
@@ -419,6 +427,9 @@ export default {
     handleTableSettingClick({ trigger }) {
       this.$refs.dataTable?.openColumnSetting(trigger)
     },
+    handleRemoveQuickFilter(option) {
+      this.$refs.quickFilter?.handleFilterClick(option)
+    },
     handleFilterExpandChanged(expand) {
       this.filterExpand = expand
     },
@@ -570,9 +581,6 @@ export default {
 
 <style lang="scss" scoped>
 .list-table {
-  --list-corner-radius: 4px;
-  --list-compact-radius: 3px;
-
   display: flex;
   flex-direction: column;
   gap: 8px;

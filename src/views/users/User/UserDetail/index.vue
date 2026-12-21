@@ -1,5 +1,10 @@
 <template>
-  <GenericDetailPage v-bind="config" v-model:active-menu="config.activeMenu" v-model:object="user">
+  <GenericDetailPage
+    v-bind="config"
+    v-model:active-menu="config.activeMenu"
+    v-model:object="user"
+    :heading="heading"
+  >
     <keep-alive>
       <component :is="config.activeMenu" :object="user" />
     </keep-alive>
@@ -20,6 +25,7 @@ import UserGrantedAssets from './UserGrantedAssets'
 import UserInfo from './UserInfo'
 import UserLoginACL from './UserLoginACL.vue'
 import UserSession from './UserSession.vue'
+import { buildUserHeading } from './heading'
 
 export default {
   components: {
@@ -89,7 +95,10 @@ export default {
     }
   },
   computed: {
-    ...mapGetters(['currentUserIsSuperAdmin', 'publicSettings'])
+    ...mapGetters(['currentUserIsSuperAdmin', 'publicSettings']),
+    heading() {
+      return buildUserHeading(this, this.user)
+    }
   },
   methods: {
     handleTabClick(tab) {

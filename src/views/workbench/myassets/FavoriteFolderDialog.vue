@@ -200,6 +200,7 @@ export default {
     treeSetting() {
       return createXTreeSetting({
         amountTypes: ['node'],
+        showCountToggle: false,
         beforeRemove: (node) => this.confirmFavoriteFolderRemove(node),
         countResource: 'asset',
         dataSource: this.favoriteTreeDataSource,

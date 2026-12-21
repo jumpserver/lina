@@ -7,7 +7,7 @@ async function importHelper(path) {
   return import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`)
 }
 
-const { collectSearchRoutes, filterSearchRoutes } = await importHelper(
+const { collectSearchRoutes, filterSearchRoutes, MAX_ROUTE_SUGGESTIONS } = await importHelper(
   '../src/layout/components/NavHeader/searchRoutes.js'
 )
 const { searchGroups } = await importHelper('../src/layout/components/NavHeader/searchGroups.js')
@@ -32,6 +32,7 @@ const component = new Function(
   'mapGetters',
   'collectSearchRoutes',
   'filterSearchRoutes',
+  'MAX_ROUTE_SUGGESTIONS',
   scriptSource.replace(/^import .*$/gm, '').replace('export default', 'return')
 )(
   {},
@@ -47,7 +48,8 @@ const component = new Function(
   () => true,
   () => ({}),
   collectSearchRoutes,
-  filterSearchRoutes
+  filterSearchRoutes,
+  MAX_ROUTE_SUGGESTIONS
 )
 
 function makeRoutes() {
@@ -520,4 +522,88 @@ test('revoking settings access hides settings menus even before the route list r
       .some((route) => route.name === 'Basic')
   assert.equal(hasSettings(true), true)
   assert.equal(hasSettings(false), false)
+})
+
+test('menu matches use localized breadcrumbs and rank exact page labels before paths', () => {
+  const routes = collectSearchRoutes([
+    {
+      path: '/pam',
+      meta: { title: 'PAM' },
+      children: [
+        {
+          path: 'accounts',
+          meta: { title: '账号管理' },
+          children: [
+            { path: 'events', meta: { title: '事件' } },
+            { path: 'templates', meta: { title: '账号模板列表', menuTitle: '账号模板' } },
+            { path: 'external', meta: { title: '账号模板', externalAction: true } }
+          ]
+        }
+      ]
+    }
+  ])
+  assert.equal(routes.length, 2)
+  const visible = filterSearchRoutes(routes, 'pam 账号')
+  const [group] = searchGroups([], visible, [], {}, (key) => key)
+  assert.equal(group.items[0].title, '账号模板')
+  assert.equal(group.items[0].path, 'PAM › 账号管理')
+  assert.equal(group.items[0].source.path, '/pam/accounts/templates')
+  assert.equal(filterSearchRoutes(routes, '账号模板列表')[0].path, '/pam/accounts/templates')
+  assert.equal(filterSearchRoutes(routes, 'pam 不存在').length, 0)
+  assert.equal(
+    filterSearchRoutes([...routes, { title: '账号', path: '/accounts' }], '账号', 1)[0].path,
+    '/accounts'
+  )
+})
+
+test('missing settings index only lists authorized settings pages and never queries resources', () => {
+  const context = {
+    canSearchSettings: true,
+    canSearchAll: true,
+    settingsScope: true,
+    settingsPagesOnly: true,
+    viewRoutes: [
+      ...makeRoutes(),
+      {
+        path: '/settings',
+        meta: { view: 'settings' },
+        children: [
+          { path: 'basic', meta: { title: 'Basic' } },
+          { path: 'hidden', hidden: true, meta: { title: 'Hidden' } }
+        ]
+      }
+    ],
+    search: '',
+    resetRemoteResults() {},
+    debouncedQuery() {
+      assert.fail('settings query must stay local')
+    }
+  }
+  context.routes = component.computed.routes.call(context)
+  assert.deepEqual(
+    component.computed.routeSuggestions.call(context).map((r) => r.path),
+    ['/settings/basic']
+  )
+  context.search = 'basic'
+  component.methods.queueSearch.call(context)
+  context.canSearchSettings = false
+  assert.deepEqual(component.computed.routes.call(context), [])
+})
+
+test('Down passes the fifth menu entry before moving to the next result group', () => {
+  const pages = Array.from({ length: 7 }, (_, id) => ({ id: String(id), kind: 'route' }))
+  const context = {
+    $refs: {},
+    routeSuggestions: pages,
+    selectedResult: pages[4],
+    showAllRoutes: false,
+    get resultOptions() {
+      return [
+        ...(this.showAllRoutes ? pages : pages.slice(0, 5)),
+        { kind: 'settings', id: 'field' }
+      ]
+    }
+  }
+  component.methods.moveSelection.call(context, { preventDefault() {} }, 1)
+  assert.equal(context.selectedId, '5')
 })

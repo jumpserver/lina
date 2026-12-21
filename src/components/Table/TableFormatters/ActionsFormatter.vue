@@ -10,7 +10,7 @@
         :key="action.name"
         :content="getActionTip(action)"
         :trigger-keys="[]"
-        :disabled="!getActionTip(action)"
+        :disabled="$hideButtonTooltips || !getActionTip(action)"
         :show-after="500"
         placement="top"
       >

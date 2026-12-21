@@ -10,11 +10,11 @@
     <SwitchDate class="switch-date" :name="name" :days="days" @change="onChange" />
     <template v-if="initialized">
       <CardSummary :days="days" />
-      <el-row class="summary-row" :gutter="10">
-        <el-col class="summary-column" :span="12" :md="12">
+      <el-row class="summary-row" :gutter="16">
+        <el-col class="summary-column" :span="24" :lg="12">
           <DataSummary class="chart-container summary-card" :days="days" />
         </el-col>
-        <el-col class="summary-column" :span="12" :md="12">
+        <el-col class="summary-column" :span="24" :lg="12">
           <RightSummary class="chart-container summary-card" :days="days" />
         </el-col>
       </el-row>

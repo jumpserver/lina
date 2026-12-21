@@ -2,7 +2,15 @@
   <div class="table-action" :class="{ 'table-action--pointer': pointerInteraction }">
     <div
       ref="toolbar"
-      :class="[device, { 'has-left-actions': iHasLeftActions }]"
+      :class="[
+        device,
+        {
+          'has-left-actions': iHasLeftActions,
+          'is-compact': narrowToolbar,
+          'compact-tools': compactTools,
+          'has-search-row': compactTools && hasSearch
+        }
+      ]"
       :style="{ '--table-search-input-width': `${searchInputWidth}px` }"
       class="table-header table-action__toolbar"
     >
@@ -18,21 +26,24 @@
           @init-actions-done="handleActionsDone"
         />
 
-        <RightSide
-          v-bind="$attrs"
-          v-if="hasRightActions"
-          :handle-table-setting-click="handleTableSettingClick"
-          :selected-rows="selectedRows"
-          :table-url="tableUrl"
-          class="right-side"
-        />
-
         <div
           ref="search"
           :class="[searchClass, { 'has-label-filter': hasLabelSearch }]"
           class="search"
         >
           <slot name="search-before" />
+          <AutoDataSearch
+            v-bind="iSearchTableConfig"
+            v-if="hasSearch"
+            ref="autoDataSearch"
+            :fold="foldSearch"
+            :show-shortcut="!compactTools"
+            :get-table-metadata="getTableMetadata"
+            class="right-side-item action-search search-primary"
+            @conditions-change="handleTagConditionsChange"
+            @ready="handleSearchReady"
+            @tag-search="handleTagSearch"
+          />
           <NodeSearch
             v-bind="nodeSearchConfig"
             v-if="hasNodeSearch"
@@ -44,43 +55,40 @@
             v-bind="labelSearchConfig"
             v-if="hasLabelSearch"
             ref="labelSearch"
+            :menu-anchor="compactTools ? $refs.toolbar : null"
             class="search-filter"
             @label-search="handleLabelSearch"
             @show-label-search="handleLabelSearchShowChange"
           />
-          <AutoDataSearch
-            v-bind="iSearchTableConfig"
-            v-if="hasSearch"
-            ref="autoDataSearch"
-            :fold="foldSearch"
-            :get-table-metadata="getTableMetadata"
-            class="right-side-item action-search search-primary"
-            @conditions-change="handleTagConditionsChange"
-            @ready="handleSearchReady"
-            @tag-search="handleTagSearch"
-          />
           <slot name="search-after" />
           <el-popover
             v-if="savedSearchPresets.length"
+            :key="compactTools"
             v-model:visible="searchHistoryVisible"
-            :fallback-placements="['bottom-end']"
+            :fallback-placements="compactTools ? ['top-end'] : ['bottom-end']"
             :popper-options="searchHistoryPopperOptions"
             :show-arrow="false"
             placement="bottom-end"
             popper-class="search-history-popper"
-            trigger="click"
+            :trigger="compactTools ? [] : 'click'"
+            :trigger-keys="compactTools ? [] : undefined"
+            :virtual-triggering="compactTools"
+            :virtual-ref="compactTools ? $refs.toolbar : null"
           >
-            <template #reference>
+            <template v-if="!compactTools" #reference>
               <el-button
                 :aria-label="$t('SavedSearchConditions')"
                 :class="{ 'is-active': searchHistoryVisible }"
-                :title="tableTooltip ? undefined : $t('SavedSearchConditions')"
+                :title="
+                  tableTooltip || $hideButtonTooltips ? undefined : $t('SavedSearchConditions')
+                "
                 class="search-history-button search-filter table-tool-button"
                 size="small"
               >
                 <component
                   :is="tableTooltip"
                   v-if="tableTooltip"
+                  :disabled="$hideButtonTooltips"
                   :content="$t('SavedSearchConditions')"
                   :show-after="300"
                 >
@@ -96,6 +104,7 @@
               <el-tooltip
                 v-for="preset in savedSearchPresets"
                 :key="preset.id"
+                :disabled="$hideButtonTooltips"
                 :content="getSearchPresetDisplayTitle(preset)"
                 :show-after="300"
                 placement="top-start"
@@ -128,27 +137,66 @@
             @date-change="handleDateChange"
           />
           <el-tooltip
-            v-if="hasQuickFilter"
+            v-if="hasQuickFilter && !compactTools"
+            :disabled="$hideButtonTooltips"
             :content="$t('Filter')"
             :show-after="300"
             placement="top"
           >
             <el-button
+              :aria-label="quickFilterLabel"
+              :aria-expanded="quickFilterExpand"
               :aria-pressed="quickFilterExpand"
               :class="{ 'is-active': quickFilterExpand }"
-              :title="$t('Filter')"
+              :title="$hideButtonTooltips ? undefined : quickFilterLabel"
               class="quick-filter-toggle search-filter table-tool-button"
               @click="$emit('update:quick-filter-expand', !quickFilterExpand)"
             >
               <svg-icon icon-class="list-filter" />
+              <span class="filter-label">{{ $t('Filter') }}</span>
+              <span v-if="quickFilterCount" class="filter-count" aria-hidden="true">
+                {{ quickFilterCount }}
+              </span>
             </el-button>
           </el-tooltip>
         </div>
+        <RightSide
+          v-bind="$attrs"
+          v-if="hasRightActions"
+          :compact="narrowToolbar"
+          :compact-actions="compactActions"
+          :handle-table-setting-click="handleTableSettingClick"
+          :selected-rows="selectedRows"
+          :table-url="tableUrl"
+          class="right-side"
+        />
       </slot>
     </div>
 
-    <div v-if="activeSearchConditions.length" class="condition-bar">
-      <div v-if="activeSearchConditions.length" class="condition-bar__active">
+    <div v-if="activeSearchConditions.length || activeQuickFilters.length" class="condition-bar">
+      <div
+        v-if="activeSearchConditions.length || activeQuickFilters.length"
+        class="condition-bar__active"
+      >
+        <el-tag
+          v-for="option in activeQuickFilters"
+          :key="`quick-${option.category}-${option.label}`"
+          class="condition-chip condition-chip--quick"
+          closable
+          disable-transitions
+          effect="plain"
+          @close="$emit('remove-quick-filter', option)"
+        >
+          <span class="condition-chip__text">
+            <span
+              v-if="option.category && option.category !== 'summary'"
+              class="condition-chip__key"
+            >
+              {{ option.category }}:
+            </span>
+            <span class="condition-chip__value">{{ option.label }}</span>
+          </span>
+        </el-tag>
         <el-tag
           v-for="condition in activeSearchConditions"
           :key="condition.id"
@@ -241,10 +289,16 @@
             </span>
           </span>
         </el-tag>
-        <button class="condition-bar__action" type="button" @click="clearAllSearchConditions">
+        <button
+          v-if="activeSearchConditions.length"
+          class="condition-bar__action"
+          type="button"
+          @click="clearAllSearchConditions"
+        >
           {{ $t('SearchConditionsClear') }}
         </button>
         <el-popover
+          v-if="activeSearchConditions.length"
           v-model:visible="presetSaveVisible"
           :width="320"
           placement="bottom-start"
@@ -299,7 +353,10 @@ const MIN_SEARCH_INPUT_WIDTH = 180
 export default {
   name: 'TableAction',
   mixins: [inputModality],
-  inject: { tableTooltip: { default: null } },
+  inject: {
+    tableTooltip: { default: null },
+    registerTreeToolbar: { default: null }
+  },
   components: {
     LabelSearch,
     NodeSearch,
@@ -308,8 +365,13 @@ export default {
     AutoDataSearch,
     DatetimeRangePicker
   },
-  emits: ['update:quick-filter-expand', 'done'],
+  emits: ['update:quick-filter-expand', 'done', 'remove-quick-filter'],
   props: {
+    // Quick filters applied while their panel is collapsed.
+    activeQuickFilters: {
+      type: Array,
+      default: () => []
+    },
     handleTableSettingClick: {
       type: Function,
       default: null
@@ -317,6 +379,11 @@ export default {
     quickFilterExpand: {
       type: Boolean,
       default: true
+    },
+    // Number of quick filters applied, whether or not their panel is open.
+    quickFilterCount: {
+      type: Number,
+      default: 0
     },
     hasLeftActions: defaultTrue,
     hasSearch: defaultTrue,
@@ -369,7 +436,9 @@ export default {
   data() {
     return {
       keyword: '',
+      narrowToolbar: false,
       foldSearch: false,
+      compactTools: false,
       searchInputWidth: SEARCH_INPUT_WIDTH,
       toolbarResizeObserver: null,
       toolbarResizeFrame: null,
@@ -400,6 +469,10 @@ export default {
     }
   },
   computed: {
+    quickFilterLabel() {
+      const label = this.$t('Filter')
+      return this.quickFilterCount ? `${label} (${this.quickFilterCount})` : label
+    },
     hasSelectedRows() {
       return this.selectedRows.length > 0
     },
@@ -455,7 +528,46 @@ export default {
         ...(this.nodeCondition ? [this.nodeCondition] : [])
       ]
     },
+    compactActions() {
+      if (!this.compactTools) return null
+      const actions = []
+      if (this.hasQuickFilter) {
+        actions.push({
+          name: 'quickFilter',
+          title: this.$t('QuickFilter'),
+          icon: 'list-filter',
+          suffix: this.quickFilterExpand ? '✓' : '',
+          callback: () => this.$emit('update:quick-filter-expand', !this.quickFilterExpand)
+        })
+      }
+      if (this.hasLabelSearch) {
+        actions.push({
+          name: 'labelFilter',
+          title: this.$t('LabelFilterTitle'),
+          icon: 'nav-tag',
+          callback: () => this.$refs.labelSearch.showPopover()
+        })
+      }
+      if (this.savedSearchPresets.length) {
+        actions.push({
+          name: 'searchHistory',
+          title: this.$t('SavedSearchConditions'),
+          icon: 'nav-history',
+          callback: () => {
+            this.searchHistoryVisible = true
+          }
+        })
+      }
+      return actions
+    },
     searchHistoryPopperOptions() {
+      if (this.compactTools) {
+        return {
+          modifiers: [
+            { name: 'preventOverflow', options: { padding: 8, altAxis: true, tether: false } }
+          ]
+        }
+      }
       return {
         modifiers: [
           {
@@ -489,6 +601,9 @@ export default {
     }
   },
   mounted() {
+    this.unregisterTreeToolbar = this.registerTreeToolbar?.(this.$refs.toolbar)
+    this.toolbarMedia = window.matchMedia('(max-width: 767px)')
+    this.toolbarMedia.addEventListener('change', this.scheduleSearchLayout)
     this.updateSearchLayout()
     if (typeof ResizeObserver !== 'undefined') {
       this.toolbarResizeObserver = new ResizeObserver(this.scheduleSearchLayout)
@@ -499,6 +614,8 @@ export default {
     }
   },
   beforeUnmount() {
+    this.unregisterTreeToolbar?.()
+    this.toolbarMedia.removeEventListener('change', this.scheduleSearchLayout)
     this.toolbarResizeObserver?.disconnect()
     cancelAnimationFrame(this.toolbarResizeFrame)
   },
@@ -537,12 +654,14 @@ export default {
       })
     },
     updateSearchLayout() {
+      // Phone lists keep Refresh and More even without a search field.
+      this.compactTools = this.hasRightActions && this.toolbarMedia.matches
       const toolbar = this.$refs.toolbar
       const search = this.$refs.search
       const input = this.$refs.autoDataSearch?.$el
-      if (!toolbar?.isConnected || !toolbar.clientWidth || !search || !input) {
-        return
-      }
+      if (!toolbar?.isConnected || !toolbar.clientWidth || !search) return
+      // Other narrow toolbars use the two-column layout and group import/export.
+      this.narrowToolbar = !this.compactTools && toolbar.clientWidth < 660
       const visibleChildren = (element) =>
         Array.from(element.children).filter((child) => child.getClientRects().length > 0)
       const horizontalMargin = (element) => {
@@ -558,21 +677,32 @@ export default {
       this.iHasLeftActions = toolbarChildren.some(
         (child) => child.classList.contains('left-side') && child.offsetWidth > 0
       )
+      // Compact toolbars give search its own flexible track instead of folding it to an icon.
+      if (!input || this.compactTools || this.narrowToolbar) {
+        this.foldSearch = false
+        return
+      }
       const searchChildren = visibleChildren(search)
       const reservedWidth =
+        // Toolbar groups are spaced with gap and auto margins. The latter consume
+        // leftover space and must not count against a currently folded input.
         toolbarChildren
           .filter((child) => child !== search)
-          .reduce((sum, child) => sum + outerWidth(child), 0) +
+          .reduce((sum, child) => sum + child.getBoundingClientRect().width, 0) +
         searchChildren
           .filter((child) => child !== input)
           .reduce((sum, child) => sum + outerWidth(child), 0) +
         gapWidth(toolbar, toolbarChildren) +
         gapWidth(search, searchChildren) +
+        // The left-aligned search also has a flexible ::before spacer.
+        (search.classList.contains('left')
+          ? parseFloat(getComputedStyle(search).columnGap) || 0
+          : 0) +
         horizontalMargin(input)
       // Measure the space around the input, not its current (possibly folded)
       // width. This keeps the decision stable on either side of the threshold.
       const availableWidth = Math.floor(toolbar.clientWidth - reservedWidth)
-      this.foldSearch = availableWidth < SEARCH_INPUT_WIDTH
+      this.foldSearch = availableWidth < MIN_SEARCH_INPUT_WIDTH
       this.searchInputWidth = Math.max(
         MIN_SEARCH_INPUT_WIDTH,
         Math.min(SEARCH_INPUT_WIDTH, availableWidth)
@@ -941,8 +1071,11 @@ export default {
     --data-actions-gap: 5px;
 
     display: inline-flex;
+    flex-wrap: wrap;
+    max-width: 100%;
 
     :deep(.action-item.el-dropdown > .el-button),
+    :deep(.action-item.el-dropdown > .el-button-group > .el-button),
     :deep(.action-item.el-button) {
       min-height: var(--table-tool-size);
     }
@@ -981,10 +1114,6 @@ export default {
       margin-right: 4px;
     }
 
-    &.has-label-filter .search-primary {
-      margin-left: 4px;
-    }
-
     // 搜索框与前后的图标按钮保持清晰间距。
     .right-side-item.action-search {
       flex: 0 1 var(--table-search-input-width, 280px);
@@ -1001,13 +1130,12 @@ export default {
       box-shadow: none;
       transition: none;
 
-      &:hover,
-      &:focus,
-      &:focus-visible,
+      &:hover {
+        border-color: var(--el-border-color-hover);
+      }
+
       &:focus-within {
-        border-color: var(--color-border) !important;
-        outline: none;
-        box-shadow: none !important;
+        border-color: var(--el-color-primary);
       }
     }
 
@@ -1054,8 +1182,8 @@ export default {
 }
 
 .table-action__toolbar {
-  --table-tool-size: 30px;
-  --table-tool-icon-size: 14px;
+  --table-tool-size: 32px;
+  --table-tool-icon-size: 16px;
   --data-actions-gap: 4px;
 
   display: flex;
@@ -1067,7 +1195,104 @@ export default {
   max-width: none;
   margin: 0;
   padding: 0;
-  gap: 10px var(--data-actions-gap);
+  gap: 8px var(--data-actions-gap);
+
+  .filter-label {
+    display: none;
+  }
+
+  // Icon-only button: the count sits on the icon's corner.
+  .quick-filter-toggle {
+    position: relative;
+  }
+
+  .filter-count {
+    position: absolute;
+    top: 1px;
+    right: 0;
+    min-width: 14px;
+    height: 14px;
+    padding: 0 3px;
+    box-sizing: border-box;
+    color: var(--el-color-white);
+    background: var(--el-color-primary);
+    border-radius: 7px;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 14px;
+    text-align: center;
+  }
+
+  &:not(.is-compact, .compact-tools) {
+    .right-side:has(.right-side-actions .el-button) {
+      position: relative;
+      padding-left: 13px;
+
+      &::before {
+        content: '';
+        position: absolute;
+        inset: 7px auto 7px 6px;
+        border-left: 1px solid var(--el-border-color);
+      }
+    }
+  }
+
+  &.is-compact {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    container: compact-tools / inline-size;
+
+    .left-side {
+      grid-area: 1 / 1;
+      justify-self: start;
+      min-width: 0;
+      row-gap: 6px;
+    }
+
+    .right-side {
+      grid-area: 1 / 2;
+      justify-self: end;
+    }
+
+    .search {
+      grid-area: 1 / 1;
+      margin: 0;
+      width: 100%;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      row-gap: 8px;
+
+      &::before {
+        display: none;
+      }
+
+      .search-primary {
+        flex: 1 1 140px;
+        min-width: min(140px, 100%);
+        max-width: none;
+        width: auto;
+        margin: 0;
+      }
+
+      :deep(.datepicker.el-date-editor) {
+        --date-range-width: min(218px, 100%);
+
+        order: 1;
+        margin: 0;
+      }
+    }
+
+    &.has-left-actions .search {
+      grid-area: 2 / 1 / auto / -1;
+    }
+  }
+
+  @container compact-tools (width < 360px) {
+    .left-side {
+      --data-actions-gap: 4px;
+      --data-actions-padding-x: 5px;
+    }
+  }
 
   :deep(.right-side-actions .el-button),
   :deep(.table-tool-button.el-button) {
@@ -1077,6 +1302,7 @@ export default {
     box-sizing: border-box;
     width: var(--table-tool-size);
     min-width: var(--table-tool-size);
+    min-height: var(--table-tool-size);
     height: var(--table-tool-size);
     margin: 0;
     padding: 0;
@@ -1112,6 +1338,34 @@ export default {
       html:not(.dark) & {
         background-color: color-mix(in srgb, #000 9.41%, var(--el-bg-color));
       }
+    }
+  }
+
+  &:not(.is-compact) .quick-filter-toggle.table-tool-button {
+    width: auto;
+    padding: 0 8px;
+    font-size: 12px;
+
+    .svg-icon {
+      font-size: var(--table-tool-icon-size);
+    }
+
+    .filter-label {
+      display: inline;
+      margin-left: 5px;
+    }
+
+    // With the label shown, the count follows it in line.
+    .filter-count {
+      position: static;
+      min-width: 16px;
+      height: 16px;
+      margin-left: 5px;
+      padding: 0 4px;
+      color: var(--el-color-primary);
+      background: var(--el-color-primary-light-9);
+      border-radius: 8px;
+      line-height: 16px;
     }
   }
 
@@ -1160,6 +1414,89 @@ export default {
 .right-side {
   flex: 0 0 auto;
   order: 3;
+}
+
+.table-action__toolbar.compact-tools {
+  :deep(.el-button) {
+    transition-property: background-color, border-color, color;
+  }
+
+  .label-search {
+    display: none;
+  }
+}
+
+.table-action__toolbar.has-search-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'tree actions actions'
+    'search search tools';
+  gap: 0;
+
+  // Only visible actions and tree controls need space above the search row.
+  &.has-left-actions .left-side,
+  :deep(.tree-toggle-host) {
+    margin-bottom: 8px;
+  }
+
+  :deep(.tree-toggle-host) {
+    grid-area: tree;
+    margin-inline-end: 6px;
+  }
+
+  .left-side {
+    grid-area: actions;
+    justify-self: start;
+    min-width: 0;
+    flex-wrap: wrap;
+
+    :deep(.action-item.el-dropdown .el-button-group .el-button),
+    :deep(.action-item.el-dropdown > .el-button),
+    :deep(.action-item.el-button) {
+      min-height: var(--table-tool-size);
+    }
+  }
+
+  .right-side {
+    grid-area: tools;
+
+    :deep(.el-button) {
+      width: var(--table-tool-size);
+      height: var(--table-tool-size);
+    }
+  }
+
+  .search {
+    grid-area: search;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    row-gap: 8px;
+    margin: 0 var(--data-actions-gap) 0 0;
+
+    :deep(.datepicker.el-date-editor) {
+      order: 0;
+      margin-left: 0;
+      min-width: 0 !important;
+      flex-shrink: 1 !important;
+    }
+
+    &::before {
+      display: none;
+    }
+
+    .right-side-item.action-search {
+      order: -1;
+      flex: 1 1 180px;
+      min-width: 0;
+      max-width: none;
+      margin: 0;
+
+      :deep(.filter-field) {
+        min-height: calc(var(--table-tool-size) - 2px);
+      }
+    }
+  }
 }
 
 .condition-bar {

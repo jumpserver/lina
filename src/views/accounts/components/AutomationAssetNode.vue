@@ -1,5 +1,5 @@
 <template>
-  <TwoCol>
+  <TwoCol relations>
     <DrawerListTable
       v-if="tableConfig"
       :key="tableKey"
@@ -12,7 +12,6 @@
         v-if="nodeRelationConfig"
         ref="nodeRelationCard"
         v-bind="nodeRelationConfig"
-        style="margin-top: 15px"
         type="info"
       >
         <tr v-for="node of nodeOptions" :key="node.value" class="item">
@@ -95,7 +94,7 @@ export default {
         hasMoreActions: false
       },
       assetRelationConfig: {
-        icon: 'fa-edit',
+        icon: 'nav-server',
         title: this.$t('AddAsset'),
         disabled: this.$store.getters.currentOrgIsRoot,
         canSelect: (row) => !this.assetIds.includes(row.id),
@@ -115,7 +114,7 @@ export default {
   methods: {
     createNodeRelationConfig() {
       return {
-        icon: 'fa-edit',
+        icon: 'nav-nodes',
         title: this.$t('AddNode'),
         disabled: this.$store.getters.currentOrgIsRoot,
         hasObjectsId: this.nodeIds,

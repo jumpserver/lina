@@ -1,6 +1,6 @@
 <template>
   <SettingsLoadState v-if="loading || loadFailed" :failed="loadFailed" @retry="loadSettings" />
-  <TabPage v-else v-model:active-menu="activeMenu" :submenu="submenu" keep-active-tab-visible>
+  <TabPage v-else v-model:active-menu="activeMenu" :submenu="submenu">
     <keep-alive exclude="Ldap,AuthServiceForm">
       <Integration
         v-if="activeMenu === 'Integration'"

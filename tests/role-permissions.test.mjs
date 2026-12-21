@@ -19,7 +19,7 @@ const script = parse(source)
   .descriptor.script.content.replace(/^import .*$/gm, '')
   .replace('export default', 'return')
 const component = new Function(
-  'IBox',
+  'ActionPanel',
   'AutoDetailCard',
   'AutoDataZTree',
   'TwoCol',

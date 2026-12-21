@@ -1,37 +1,39 @@
 <template>
-  <IBox v-bind="$attrs" :fa="icon" :title="title" :type="type" class="asset-relation-box the-box">
-    <table class="CardTable" style="width: 100%; table-layout: fixed">
-      <tbody>
-        <tr>
-          <td colspan="2">
-            <AssetSelect
-              ref="assetSelect"
-              :can-select="canSelect"
-              :disabled="disabled"
-              class="asset-relation-card__select"
-            />
-          </td>
-        </tr>
-        <tr>
-          <td colspan="2">
-            <el-button :disabled="disabled" :type="type" size="small" @click="addObjects">{{
-              $t('Add')
-            }}</el-button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </IBox>
+  <ActionPanel
+    :icon="icon"
+    :pending="selection.length"
+    :title="title"
+    :type="type"
+    class="relation-panel asset-relation-box the-box"
+  >
+    <div class="relation-editor">
+      <AssetSelect
+        ref="assetSelect"
+        :can-select="canSelect"
+        :disabled="isDisabled || submitLoading"
+        @change="selection = $event"
+      />
+      <el-button
+        :aria-label="[$t('Add'), title].join(' · ')"
+        :disabled="isDisabled || !selection.length"
+        :loading="submitLoading"
+        plain
+        type="primary"
+        @click="addObjects"
+        >{{ $t('Add') }}</el-button
+      >
+    </div>
+  </ActionPanel>
 </template>
 
 <script>
-import IBox from '@/components/Common/IBox/index.vue'
+import ActionPanel from '@/components/Cards/ActionPanel.vue'
 import AssetSelect from '@/components/Apps/AssetSelect/index.vue'
 
 export default {
   name: 'AssetRelationCard',
   components: {
-    IBox,
+    ActionPanel,
     AssetSelect
   },
   props: {
@@ -41,7 +43,7 @@ export default {
     },
     icon: {
       type: String,
-      default: ''
+      default: 'nav-server'
     },
     type: {
       type: String,
@@ -71,55 +73,27 @@ export default {
     }
   },
   data() {
-    return {}
+    return { selection: [], submitLoading: false }
+  },
+  computed: {
+    isDisabled() {
+      return typeof this.disabled === 'function' ? this.disabled() : this.disabled
+    }
   },
   methods: {
-    addObjects() {
+    async addObjects() {
+      if (this.submitLoading || this.isDisabled) return
       const objects = this.$refs.assetSelect.getSelectedValue()
-      if (!objects.length) {
-        return
+      if (!objects.length) return
+      this.submitLoading = true
+      try {
+        await this.performAdd(objects, this)
+        this.onAddSuccess(objects, this)
+        this.$refs.assetSelect?.clearSelected()
+      } finally {
+        this.submitLoading = false
       }
-      this.performAdd(objects, this).then(() => {
-        try {
-          this.onAddSuccess(objects, this)
-        } finally {
-          this.$refs.assetSelect?.clearSelected()
-        }
-      })
     }
   }
 }
 </script>
-
-<style scoped>
-b,
-strong {
-  font-weight: 700;
-  font-size: 13px;
-}
-
-tr td {
-  line-height: 1.4;
-  padding: 8px 0;
-  vertical-align: top;
-}
-
-.asset-relation-card__select {
-  width: 100%;
-}
-
-.asset-relation-box :deep(.el-button) {
-  height: 30px;
-  min-height: 30px;
-  width: auto;
-  font-weight: 400;
-  padding: 8px 12px;
-  font-size: 12px;
-  line-height: 1;
-}
-
-.asset-relation-box :deep(.el-button--primary),
-.asset-relation-box :deep(.el-button--danger) {
-  color: #fff;
-}
-</style>

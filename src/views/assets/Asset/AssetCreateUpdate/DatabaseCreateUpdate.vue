@@ -28,7 +28,7 @@ export default {
         mysql: ['client_cert', 'client_key', 'allow_invalid_cert'],
         mariadb: ['client_cert', 'client_key', 'allow_invalid_cert'],
         clickhouse: ['client_cert', 'client_key', 'allow_invalid_cert'],
-        mongodb: ['client_key', 'allow_invalid_cert']
+        mongodb: ['client_cert', 'client_key', 'allow_invalid_cert']
       }
 
       if (platformFieldsMap[platform]) {

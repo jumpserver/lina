@@ -4,28 +4,9 @@
       <div class="active-mobile">
         <Organization v-if="showOrgs" class="organization" />
       </div>
-      <div class="nav-title">
-        <span :class="switchViewOtherClasses" class="switch-view active-switch-view">
-          <el-popover
-            :show-after="200"
-            placement="right-start"
-            popper-class="view-switcher-popper"
-            trigger="hover"
-          >
-            <template #reference>
-              <span style="width: 100%; padding: 0 15px; display: flex; align-items: center">
-                <span class="text-overflow">{{ isRouteMeta.title || '' }}</span>
-                <span class="icon-zone">
-                  <svg-icon class="icon" icon-class="nav-switch" />
-                </span>
-              </span>
-            </template>
-            <ViewSwitcher mode="vertical" @view-change="handleViewChange" />
-          </el-popover>
-        </span>
-      </div>
+      <ViewSwitcher />
     </div>
-    <el-scrollbar class="menu-wrap">
+    <el-scrollbar ref="menuScroll" class="menu-wrap">
       <el-menu
         ref="menu"
         active-text-color="var(--menu-text-active)"
@@ -65,9 +46,6 @@
         />
       </button>
     </div>
-    <div :class="{ 'is-show': viewShown }" class="mobile-menu" @click="viewShown = false">
-      <ViewSwitcher :mode="'vertical'" />
-    </div>
   </div>
 </template>
 
@@ -83,15 +61,11 @@ export default {
     ViewSwitcher,
     Organization
   },
-  data() {
-    return {
-      viewShown: false,
-      switchViewOtherClasses: '',
-      defaultMenu: []
-    }
+  provide() {
+    return { getSidebarMenu: () => this.$refs.menu }
   },
   computed: {
-    ...mapGetters(['currentViewRoute', 'sidebar']),
+    ...mapGetters(['currentViewRoute', 'sidebar', 'isMobile']),
     defaultOpensMenu() {
       return []
     },
@@ -122,13 +96,16 @@ export default {
       return this.$route.meta?.showOrganization !== false && this.$hasLicense()
     },
     isCollapse() {
-      return !this.sidebar.opened
-    },
-    isRouteMeta() {
-      return this.currentViewRoute.meta || {}
+      // Mobile hides the whole panel, so keep nested links inside it while it slides away.
+      return !this.isMobile && !this.sidebar.opened
     }
   },
+  watch: {
+    activeMenu: 'revealActiveMenu',
+    isCollapse: 'revealActiveMenu'
+  },
   mounted() {
+    this.revealActiveMenu()
     // The menu selects the clicked item before a route guard can cancel it.
     this.removeMenuGuard = this.$router.afterEach((_to, _from, failure) => {
       if (failure) this.$refs.menu?.updateActiveIndex(this.activeMenu)
@@ -138,29 +115,19 @@ export default {
     this.removeMenuGuard?.()
   },
   methods: {
+    async revealActiveMenu() {
+      await this.$nextTick()
+      const wrap = this.$refs.menuScroll?.wrapRef
+      const selected = wrap?.querySelector('.el-menu-item.is-active')
+      if (!selected?.offsetHeight) return
+      // Only move the menu, and only if the active link lies outside its viewport.
+      const item = selected.getBoundingClientRect()
+      const bounds = wrap.getBoundingClientRect()
+      if (item.top < bounds.top) wrap.scrollTop += item.top - bounds.top
+      if (item.bottom > bounds.bottom) wrap.scrollTop += item.bottom - bounds.bottom
+    },
     toggleSideBar() {
       this.$store.dispatch('app/toggleSideBar')
-    },
-    toggleSwitch() {
-      this.viewShown = true
-    },
-    handleViewChange() {
-      // 此处不使用 nextTick 的原因可能是由于子组件中切换 tag 需要触发异步的 dispatch
-      setTimeout(() => {
-        // this.setLeastMenuOpen()
-      }, 500)
-    },
-    setLeastMenuOpen() {
-      const hasOpened = document.querySelector(
-        '.el-submenu-sidebar.submenu-item.el-sub-menu.is-opened'
-      )
-      if (hasOpened) {
-        return
-      }
-      const el = document.querySelector('.el-sub-menu__title')
-      if (el) {
-        el.click()
-      }
     }
   }
 }
@@ -208,84 +175,6 @@ $origin-color: #ffffff;
       & :deep(.title-label) {
         color: $origin-color !important;
       }
-
-      .mobile-view-switch {
-        :deep(.el-menu-item.is-active) {
-          color: var(--menu-text-active) !important;
-
-          .svg-icon {
-            color: var(--menu-text-active) !important;
-          }
-        }
-      }
-    }
-
-    .nav-title {
-      display: flex;
-      align-items: center;
-      width: 100%;
-      height: 50px;
-      font-size: 16px;
-      font-weight: 500;
-      overflow: hidden;
-      white-space: nowrap;
-      cursor: pointer;
-      transition:
-        color 0.12s,
-        background-color 0.12s;
-      color: var(--menu-text);
-      background-color: var(--menu-bg);
-      border-bottom: 1px solid
-        color-mix(
-          in srgb,
-          var(--menu-border, var(--panel-border-color, var(--el-border-color))) 55%,
-          transparent
-        );
-
-      @supports not (color: color-mix(in srgb, black, white)) {
-        border-bottom-color: var(--menu-border, var(--panel-border-color, var(--el-border-color)));
-      }
-
-      .switch-view {
-        width: 100%;
-        padding: 5px;
-
-        .text-overflow {
-          width: calc(100% - 15px);
-          display: inline-block;
-        }
-
-        :deep(.el-popover__reference) {
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          padding: 0 10px 0 15px;
-
-          .view-title {
-            width: calc(100% - 10px);
-            display: inline-block;
-          }
-
-          .icon-zone {
-            display: flex;
-            align-items: center;
-            padding: 6px;
-            box-sizing: border-box;
-
-            .icon {
-              width: 1.05em;
-              height: 1.05em;
-              margin-right: 0 !important;
-            }
-
-            &:hover {
-              color: var(--menu-text-active);
-              background-color: var(--nav-header-hover, var(--menu-hover));
-              border-radius: 4px;
-            }
-          }
-        }
-      }
     }
   }
 
@@ -322,7 +211,10 @@ $origin-color: #ffffff;
       width: 20px;
       height: 20px;
       font-size: 20px;
-      opacity: 0.72;
+
+      html:not(.dark) & {
+        opacity: 0.72;
+      }
     }
 
     &:hover {
@@ -340,41 +232,6 @@ $origin-color: #ffffff;
     }
   }
 
-  .is-show {
-    display: block !important;
-  }
-
-  .mobile-menu {
-    display: none;
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    padding-top: 10px;
-    background: var(--panel-background-color);
-    z-index: 100;
-  }
-
-  &.collapsed .nav-title .switch-view {
-    .text-overflow {
-      display: none;
-    }
-
-    :deep(.el-popover__reference) {
-      justify-content: center;
-      padding: 0 !important;
-
-      .icon-zone {
-        margin-right: 0;
-      }
-
-      .switch-view .icon {
-        margin-left: 0;
-      }
-    }
-  }
-
   &.collapsed {
     .sidebar-collapse-button {
       justify-content: center;
@@ -386,30 +243,6 @@ $origin-color: #ffffff;
 @media screen and (max-width: 992px) {
   :deep(.active-mobile) {
     display: block !important;
-  }
-}
-</style>
-
-<style lang="scss">
-.el-popper.is-light.el-tooltip.el-popover.view-switcher-popper {
-  --menu-icon-size: 16px;
-  --menu-icon-gap: 12px;
-  --el-popper-bg-color-light: var(--menu-bg);
-  --el-border-color-light: var(--menu-border, var(--panel-border-color, var(--el-border-color)));
-  --el-popover-bg-color: var(--menu-bg);
-  --el-popover-border-color: var(--menu-border, var(--panel-border-color, var(--el-border-color)));
-  --el-popover-padding: 0;
-
-  min-width: 0 !important;
-  width: max-content !important;
-  padding: 6px !important;
-  color: var(--menu-text);
-  background: var(--menu-bg);
-  border: 1px solid var(--menu-border, var(--panel-border-color, var(--el-border-color)));
-
-  > .el-popper__arrow::before {
-    background: var(--menu-bg);
-    border-color: var(--menu-border, var(--panel-border-color, var(--el-border-color)));
   }
 }
 </style>

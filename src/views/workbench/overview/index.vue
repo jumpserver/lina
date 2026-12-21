@@ -63,6 +63,7 @@ export default {
   },
   data() {
     return {
+      pageActive: false,
       summary: null,
       loading: false,
       failure: null,
@@ -82,28 +83,49 @@ export default {
     },
     ...mapGetters(['currentUser'])
   },
+  beforeRouteLeave(_to, from) {
+    // Keep the existing cache key while the settings guard enters the system organization.
+    const org = this.$store.getters.currentOrg
+    if (org && (!org.autoEnter || !from.meta.orgIdBeforeLeave)) from.meta.orgIdBeforeLeave = org.id
+  },
   watch: {
-    orgId: {
-      immediate: true,
-      handler() {
-        this.summary = null
-        this.loadSummary()
-      }
+    orgId() {
+      this.summary = null
+      if (this.pageActive) this.loadSummary()
     }
   },
   mounted() {
-    window.addEventListener('focus', this.onFocus)
+    this.resumeSummary()
+  },
+  activated() {
+    this.resumeSummary()
+  },
+  deactivated() {
+    this.pauseSummary()
   },
   beforeUnmount() {
-    this.requestId++
-    window.removeEventListener('focus', this.onFocus)
-    window.clearTimeout(this.expiryTimer)
+    this.pauseSummary()
   },
   methods: {
+    resumeSummary() {
+      if (this.pageActive) return
+      this.pageActive = true
+      window.addEventListener('focus', this.onFocus)
+      void this.loadSummary()
+    },
+    pauseSummary() {
+      this.pageActive = false
+      this.requestId++
+      this.loading = false
+      window.removeEventListener('focus', this.onFocus)
+      window.clearTimeout(this.expiryTimer)
+    },
     onFocus() {
       if (!this.loading) this.loadSummary()
     },
     async loadSummary() {
+      const org = this.$store.getters.currentOrg
+      if (!this.pageActive || (org?.is_system && org.autoEnter)) return
       const id = ++this.requestId
       window.clearTimeout(this.expiryTimer)
       this.loading = true

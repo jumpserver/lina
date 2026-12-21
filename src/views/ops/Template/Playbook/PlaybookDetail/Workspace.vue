@@ -5,23 +5,47 @@
       v-model:visible="createDialogVisible"
       @confirm="doCreate"
     />
-    <TreeTable
-      ref="TreeTable"
-      :tree-setting="treeSetting"
-      :table-config="{}"
-      :title="$t('Playbook')"
-    >
+    <TreeTable ref="TreeTable" :tree-setting="treeSetting" :table-config="{}">
       <template v-if="!disableEdit" #rMenu>
-        <li id="m_create_file" class="rmenu" tabindex="-1" @click="onCreate('file')">
+        <li
+          id="m_create_file"
+          class="rmenu el-dropdown-menu__item"
+          role="menuitem"
+          tabindex="0"
+          @click="onCreate('file')"
+        >
+          <el-icon class="x-tree-tools__icon"><DocumentAdd /></el-icon>
           {{ $tc('NewFile') }}
         </li>
-        <li id="m_create_directory" class="rmenu" tabindex="-1" @click="onCreate('directory')">
+        <li
+          id="m_create_directory"
+          class="rmenu el-dropdown-menu__item"
+          role="menuitem"
+          tabindex="0"
+          @click="onCreate('directory')"
+        >
+          <el-icon class="x-tree-tools__icon"><FolderAdd /></el-icon>
           {{ $tc('NewDirectory') }}
         </li>
-        <li id="m_rename" class="rmenu" tabindex="-1" @click="onRename">
+        <li
+          id="m_rename"
+          class="rmenu el-dropdown-menu__item"
+          role="menuitem"
+          tabindex="0"
+          @click="onRename"
+        >
+          <el-icon class="x-tree-tools__icon"><EditPen /></el-icon>
           {{ $tc('Rename') }}
         </li>
-        <li id="m_delete" class="rmenu" tabindex="-1" @click="onDelete">
+        <li class="x-tree-tools__divider" role="separator" />
+        <li
+          id="m_delete"
+          class="rmenu el-dropdown-menu__item"
+          role="menuitem"
+          tabindex="0"
+          @click="onDelete"
+        >
+          <el-icon class="x-tree-tools__icon"><Delete /></el-icon>
           {{ $tc('Delete') }}
         </li>
       </template>
@@ -131,10 +155,13 @@ export default {
         }
       },
       treeSetting: {
+        customTreeHeaderName: this.$t('Playbook'),
+        treeIcon: 'FolderOpened',
+        showCollapse: true,
         async: false,
         treeUrl: `/api/v1/ops/playbook/${this.object.id}/file/`,
         showRefresh: true,
-        showMenu: true,
+        showMenu: !disableEdit,
         showDelete: false,
         showCreate: false,
         showUpdate: false,
@@ -166,10 +193,6 @@ export default {
         },
         check: {
           enable: false
-        },
-        view: {
-          dblClickExpand: false,
-          showLine: true
         }
       },
       iShowTree: true,
@@ -395,11 +418,6 @@ export default {
   width: 12px !important;
 }
 
-.auto-data-zTree {
-  overflow: auto;
-  /*border-right: solid 1px red;*/
-}
-
 .vue-codemirror-wrap :deep(.CodeMirror) {
   width: 600px;
   height: 100px;
@@ -427,19 +445,5 @@ export default {
 
 .status_danger {
   color: var(--color-danger);
-}
-
-.rmenu {
-  font-size: 12px;
-  padding: 0 16px;
-  position: relative;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: #606266;
-  height: 24px;
-  line-height: 24px;
-  box-sizing: border-box;
-  cursor: pointer;
 }
 </style>

@@ -4,7 +4,7 @@
       <div class="refresh-action">
         <small v-if="status" role="status">{{ $t(status) }}</small>
         <el-tooltip
-          :disabled="!pageActive"
+          :disabled="$hideButtonTooltips || !pageActive"
           :content="refreshLabel"
           :trigger="['hover', 'focus']"
           placement="top"

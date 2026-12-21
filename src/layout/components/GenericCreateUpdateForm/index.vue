@@ -1,5 +1,17 @@
 <template>
   <div v-loading="loading">
+    <el-alert
+      v-if="submitErrors.length"
+      ref="submitErrorAlert"
+      class="form-submit-errors"
+      type="error"
+      show-icon
+      @close="submitErrors = []"
+    >
+      <template #title>
+        <div v-for="(msg, i) in submitErrors" :key="i">{{ msg }}</div>
+      </template>
+    </el-alert>
     <AutoDataForm
       v-bind="$attrs"
       v-if="!loading"
@@ -15,18 +27,50 @@
       @after-remote-meta="handleAfterRemoteMeta"
       @form-ready="handleFormReady"
       @submit="handleSubmit"
-    />
+    >
+      <template v-if="$slots['form-actions']" #form-actions="actions">
+        <slot name="form-actions" v-bind="actions" />
+      </template>
+    </AutoDataForm>
   </div>
 </template>
 <script>
 import { h } from 'vue'
 import { ElLink } from 'element-plus'
 import AutoDataForm from '@/components/Form/AutoDataForm'
-import { getUpdateObjURL } from '@/utils/common/index'
+import { getErrorResponseMsg, getUpdateObjURL } from '@/utils/common/index'
 import { encryptPassword } from '@/utils/secure'
 import { getRuntimeActionMeta } from '@/libs/context/runtime'
 import deepmerge from 'deepmerge'
 import * as _ from 'lodash-es'
+
+function defaultOnPerformError(error) {
+  if (error.templateFollowCancelled || !error.response) return
+  const { status, data, config } = error.response
+  if (status === 400) {
+    this.showBadRequestErrors(data, !!config?.handleBadRequestInline)
+  }
+  this.$emit('performError', data)
+}
+
+// Bulk requests answer with one error object per row. Every row was submitted with the
+// same values, so the first message for each field is enough to mark that field.
+function splitBadRequestErrors(data) {
+  if (_.isPlainObject(data)) return { fields: data, others: [] }
+  if (!Array.isArray(data)) return { fields: {}, others: data ? [getErrorResponseMsg(data)] : [] }
+  const fields = {}
+  const others = []
+  data.forEach((item) => {
+    if (_.isPlainObject(item)) {
+      Object.entries(item).forEach(([name, value]) => {
+        if (!(name in fields)) fields[name] = value
+      })
+    } else if (item) {
+      others.push(getErrorResponseMsg(item))
+    }
+  })
+  return { fields, others }
+}
 
 export default {
   name: 'GenericCreateUpdateForm',
@@ -91,8 +135,8 @@ export default {
     // 如何提交数据
     performSubmit: {
       type: Function,
-      default(validValues) {
-        return this.$axios[this.method](this.iUrl, validValues)
+      default(validValues, config) {
+        return this.$axios[this.method](this.iUrl, validValues, config)
       }
     },
     // 创建成功的msg
@@ -259,16 +303,7 @@ export default {
     },
     onPerformError: {
       type: Function,
-      default(error, method, vm) {
-        if (error.templateFollowCancelled || !error.response) return
-        const response = error.response
-        const data = response.data
-        if (response.status === 400 && data && typeof data === 'object') {
-          // 覆盖式设置错误映射，避免触发表单内容重建
-          this.$refs.form.setErrors(data)
-        }
-        this.$emit('performError', data)
-      }
+      default: defaultOnPerformError
     },
     hasSaveContinue: {
       type: Boolean,
@@ -292,6 +327,7 @@ export default {
       form: {},
       loading: true,
       isSubmitting: false,
+      submitErrors: [],
       clone: false,
       drawer: false,
       action: '',
@@ -429,7 +465,36 @@ export default {
     handleFormReady(value) {
       this.initialRenderedFormValue = _.cloneDeep(value)
     },
+    // Only the default error handler shows every 400 error inside the form, so only then
+    // may the request skip the global toast.
+    submitRequestConfig() {
+      return this.onPerformError === defaultOnPerformError ? { handleBadRequestInline: true } : {}
+    },
+    showBadRequestErrors(data, inline) {
+      const { fields, others } = splitBadRequestErrors(data)
+      const unshown = _.isEmpty(fields) ? [] : this.$refs.form?.setErrors(fields) || []
+      // Without the inline flag the request layer has already shown a toast.
+      if (!inline) return
+      const messages = [...others, ...unshown]
+      if (!messages.length && _.isEmpty(fields)) messages.push(this.$t('BadRequestErrorMsg'))
+      this.submitErrors = messages
+      void this.revealSubmitErrors()
+    },
+    // The submit button sits at the bottom of a scrolled form, far from the first error.
+    async revealSubmitErrors() {
+      await this.$nextTick()
+      const alert = this.$refs.submitErrorAlert?.$el
+      if (alert) {
+        alert.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+        return
+      }
+      this.$el?.querySelector?.('.el-form-item.is-error')?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center'
+      })
+    },
     handleSubmit(values, formName, addContinue) {
+      this.submitErrors = []
       let handler = this.onSubmit || this.defaultOnSubmit
       handler = handler.bind(this)
       values = this.cleanFormValue(values)
@@ -438,7 +503,7 @@ export default {
     },
     defaultOnSubmit(validValues, formName, addContinue) {
       this.isSubmitting = true
-      this.performSubmit(validValues)
+      this.performSubmit(validValues, this.submitRequestConfig())
         .then((res) => this.onPerformSuccess.bind(this)(res, this.method, this, addContinue))
         .catch((error) => this.onPerformError(error, this.method, this))
         .finally(() => {
@@ -506,4 +571,8 @@ export default {
 }
 </script>
 
-<style scoped></style>
+<style scoped>
+.form-submit-errors {
+  margin-bottom: 12px;
+}
+</style>

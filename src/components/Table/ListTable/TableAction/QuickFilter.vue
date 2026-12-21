@@ -54,7 +54,7 @@
           type="button"
           @click="toggle"
         >
-          <i aria-hidden="true" class="fa fa-angle-double-down" />
+          <el-icon aria-hidden="true"><ArrowUp /></el-icon>
         </button>
       </div>
     </div>
@@ -96,6 +96,7 @@ export default {
       reCount: false
     }
   },
+  emits: ['update:expand', 'filter', 'active-change'],
   computed: {
     isExpand: {
       set(val) {
@@ -107,6 +108,17 @@ export default {
     }
   },
   watch: {
+    // Let the toolbar show active filters while this panel is collapsed.
+    activeFilters: {
+      deep: true,
+      immediate: true,
+      handler(filters) {
+        this.$emit(
+          'active-change',
+          filters.filter((option) => option.active)
+        )
+      }
+    },
     filters: {
       deep: true,
       handler() {
@@ -246,7 +258,8 @@ export default {
   display: flex;
   box-sizing: border-box;
   width: 100%;
-  padding: 12px 16px;
+  padding: 10px 12px;
+  container: filter-panel / inline-size;
   margin-bottom: 0;
   justify-content: center;
   border: 1px solid var(--panel-border-color, var(--el-border-color));
@@ -263,8 +276,11 @@ export default {
   }
 
   .quick-filter-wrap {
-    display: block;
-    width: 100%;
+    flex: 1;
+    min-width: 0;
+    max-height: min(38dvh, 320px);
+    overflow: auto;
+    overscroll-behavior: contain;
 
     .summary-zone {
       padding-top: 10px;
@@ -288,92 +304,76 @@ export default {
     }
 
     .quick-filter-zone {
-      display: flex;
-      justify-content: flex-start;
-      flex-wrap: wrap; /* 允许 item-zone 换行 */
-      gap: 10px;
+      display: grid;
+      gap: 4px;
+      grid-template-columns: minmax(0, 1fr);
 
-      h5 {
-        font-weight: 600;
-        text-transform: uppercase;
-        font-size: 12px;
-        margin-bottom: 0.5rem;
-        line-height: 1.2;
-        display: inline-block;
+      .item-zone > div {
+        display: grid;
+        grid-template-columns: clamp(78px, 14%, 132px) minmax(0, 1fr);
+        align-items: start;
+        gap: 6px;
       }
 
-      .item-zone {
-        margin-right: 30px;
-        margin-bottom: 5px;
+      h5 {
+        margin: 0;
+        padding: 5px 0;
+        color: var(--el-text-color-regular);
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 18px;
+        overflow-wrap: anywhere;
+      }
+
+      .filter-options {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px 4px;
       }
 
       .item {
-        display: inline-block;
-        margin-right: 8px;
-        color: var(--color-text-primary);
-        font-size: 12px;
-        cursor: pointer;
-        padding: 0;
-        border: 0;
+        min-height: 28px;
+        max-width: 100%;
+        padding: 4px 8px;
+        color: var(--el-text-color-primary);
         background: transparent;
-        font-family: inherit;
-        line-height: inherit;
+        border: 0;
+        border-radius: var(--list-corner-radius, 4px);
+        font: inherit;
+        font-size: 12px;
+        line-height: 18px;
+        overflow-wrap: anywhere;
+        cursor: pointer;
+
+        &:hover {
+          background: var(--el-fill-color-light);
+        }
 
         &:focus-visible {
           outline: 2px solid var(--el-color-primary);
-          outline-offset: 2px;
+          outline-offset: -2px;
         }
 
-        &::after {
-          content: '';
-          margin-left: 4px;
-          margin-bottom: 2px;
-          vertical-align: middle;
-          width: 1px; /* 分割线宽度 */
-          height: 8px; /* 分割线高度 */
-          background-color: var(--color-icon-primary); /* 分割线颜色 */
-          display: inline-block;
-        }
-
-        &:last-child::after {
-          display: none;
-        }
-
-        i {
-          visibility: hidden;
-          margin-left: -3px;
-        }
-
-        // 高亮不只靠颜色:Deep black 等主题下 --color-primary 接近正文色,单纯变色看不出;
-        // 叠加加粗 + 下划线,任何主题下选中态都清晰可辨
         &.active {
-          color: var(--color-primary);
+          color: color-mix(in srgb, var(--el-color-primary) 60%, var(--el-text-color-primary));
+          background: var(--el-color-primary-light-9);
           font-weight: 600;
-          text-decoration: underline;
-          text-decoration-thickness: 2px;
-          text-underline-offset: 3px;
-
-          i {
-            visibility: visible;
-          }
-        }
-
-        &:hover {
-          color: var(--color-primary);
+          box-shadow: inset 0 0 0 1px var(--el-color-primary-light-5);
         }
       }
 
-      ul {
-        list-style: none outside none;
-        margin-block-start: 0;
-        padding-left: 0;
+      @container filter-panel (width < 480px) {
+        .item-zone > div {
+          grid-template-columns: 58px minmax(0, 1fr);
+          gap: 0;
+        }
+
+        .item {
+          padding-inline: 5px;
+        }
       }
     }
   }
-}
-
-.filter-options {
-  display: block;
 }
 
 .expand-bar-wrap {
@@ -381,7 +381,7 @@ export default {
   flex: 0 0 30px;
   align-items: center;
   justify-content: flex-end;
-  margin: auto 0;
+  align-self: flex-start;
 
   .expand-bar {
     display: inline-flex;

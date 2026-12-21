@@ -3,6 +3,7 @@
     v-bind="config"
     v-model:active-menu="config.activeMenu"
     v-model:object="AssetPermission"
+    :heading="heading"
     @tab-click="handleTabClick"
   >
     <keep-alive>
@@ -17,6 +18,7 @@ import AssetPermissionDetail from './AssetPermissionDetail'
 import AssetPermissionUser from './AssetPermissionUser'
 import AssetPermissionAsset from './AssetPermissionAsset'
 import AssetPermissionAccount from './AssetPermissionAccount'
+import { buildAssetPermissionHeading } from './heading'
 
 export default {
   components: {
@@ -68,6 +70,11 @@ export default {
           }
         ]
       }
+    }
+  },
+  computed: {
+    heading() {
+      return buildAssetPermissionHeading(this, this.AssetPermission)
     }
   },
   methods: {

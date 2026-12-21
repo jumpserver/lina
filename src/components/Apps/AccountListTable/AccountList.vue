@@ -253,6 +253,8 @@ export default {
             }
           },
           username: {
+            shrinkToFit: true,
+            showOverflowTooltip: true,
             formatter: function (row) {
               if (row.ds && row.ds['domain_name']) {
                 return `${row.username}@${row.ds['domain_name']}`

@@ -9,7 +9,7 @@
     type="danger"
     @click="onDelete(col, row, cellValue, reload)"
   >
-    <svg-icon icon-class="action-remove" />
+    <svg-icon icon-class="action-minus" />
   </el-button>
 </template>
 
