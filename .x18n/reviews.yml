@@ -4075,25 +4075,25 @@ sources:
     zh: d6e07506d8254
     zh_hant: d6e07506d8254
   CleanupSettings.SessionLogsDetails:
-    es: c78fb01b37619
-    fr: c78fb01b37619
-    ja: c78fb01b37619
-    ko: c78fb01b37619
-    pt_br: c78fb01b37619
-    ru: c78fb01b37619
-    vi: c78fb01b37619
-    zh: c78fb01b37619
-    zh_hant: c78fb01b37619
+    es: 14ff9052555d24
+    fr: 14ff9052555d24
+    ja: 14ff9052555d24
+    ko: 14ff9052555d24
+    pt_br: 14ff9052555d24
+    ru: 14ff9052555d24
+    vi: 14ff9052555d24
+    zh: 14ff9052555d24
+    zh_hant: 14ff9052555d24
   CleanupSettings.SessionLogsHelp:
-    es: 14fbbde19f97ee
-    fr: 14fbbde19f97ee
-    ja: 14fbbde19f97ee
-    ko: 14fbbde19f97ee
-    pt_br: 14fbbde19f97ee
-    ru: 14fbbde19f97ee
-    vi: 14fbbde19f97ee
-    zh: 14fbbde19f97ee
-    zh_hant: 14fbbde19f97ee
+    es: f23a003383f20
+    fr: f23a003383f20
+    ja: f23a003383f20
+    ko: f23a003383f20
+    pt_br: f23a003383f20
+    ru: f23a003383f20
+    vi: f23a003383f20
+    zh: f23a003383f20
+    zh_hant: f23a003383f20
   CleanupSettings.Sessions:
     es: 54c2ea87a3d42
     fr: 54c2ea87a3d42
@@ -4105,15 +4105,15 @@ sources:
     zh: 54c2ea87a3d42
     zh_hant: 54c2ea87a3d42
   CleanupSettings.SessionsHelp:
-    es: 8792763e4c703
-    fr: 8792763e4c703
-    ja: 8792763e4c703
-    ko: 8792763e4c703
-    pt_br: 8792763e4c703
-    ru: 8792763e4c703
-    vi: 8792763e4c703
-    zh: 8792763e4c703
-    zh_hant: 8792763e4c703
+    es: 197d60aad156df
+    fr: 197d60aad156df
+    ja: 197d60aad156df
+    ko: 197d60aad156df
+    pt_br: 197d60aad156df
+    ru: 197d60aad156df
+    vi: 197d60aad156df
+    zh: 197d60aad156df
+    zh_hant: 197d60aad156df
   CleanupSettings.TaskLogs:
     es: 1f07ffe7dd19d6
     fr: 1f07ffe7dd19d6
