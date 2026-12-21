@@ -16,7 +16,7 @@
           size="small"
           style="flex-shrink: 0"
           type="danger"
-          @click="handleDelete(command)"
+          @click="handleDelete(index)"
         />
         <el-button
           v-if="index === iValue.length - 1"
@@ -33,6 +33,8 @@
 
 <script>
 export default {
+  // 避免 DataForm 的 input/change 监听落到根 div，被内部输入框冒泡的原生事件触发
+  inheritAttrs: false,
   props: {
     value: {
       type: Array,
@@ -43,6 +45,7 @@ export default {
       default: () => ''
     }
   },
+  emits: ['input'],
   data() {
     return {
       iValue: ['']
@@ -52,16 +55,17 @@ export default {
     iValue: {
       handler(v) {
         this.$emit('input', Array.from(v))
-      }
+      },
+      // Vue 3 中数组的 push/splice/下标赋值需要 deep 才能触发
+      deep: true
     }
   },
   created() {
     this.iValue = Array.from(this.value)
   },
   methods: {
-    handleDelete(command) {
-      const index = this.iValue.indexOf(command)
-      if (index !== -1) {
+    handleDelete(index) {
+      if (index >= 0 && index < this.iValue.length) {
         this.iValue.splice(index, 1)
       }
     },

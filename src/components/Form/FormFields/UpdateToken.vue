@@ -12,7 +12,6 @@
       autocomplete="new-password"
       class="update-token__input jms-input-spacing"
       show-password
-      @change="onChange"
     >
       <template #append>
         <button
@@ -32,6 +31,9 @@
 import { randomString } from '@/utils/common/index'
 
 export default {
+  // DataForm 会给自定义字段绑定 input/change 监听；若落到根元素上，
+  // 内部输入框冒泡的原生事件会被当作字段值写入表单。
+  inheritAttrs: false,
   props: {
     value: {
       type: String,
@@ -60,10 +62,17 @@ export default {
       default: false
     }
   },
+  emits: ['input'],
   data() {
     return {
       isShow: this.showInput,
       curValue: this.value
+    }
+  },
+  watch: {
+    // 唯一的通知入口：输入和随机生成都只改 curValue，失焦不再重复通知
+    curValue(val) {
+      this.$emit('input', val)
     }
   },
   created() {
@@ -72,12 +81,8 @@ export default {
     }
   },
   methods: {
-    onChange(e) {
-      this.$emit('input', this.curValue)
-    },
     randomPassword() {
       this.curValue = randomString(24, true)
-      this.$emit('input', this.curValue)
     }
   }
 }

@@ -183,18 +183,7 @@ export default {
       ]
     }
   },
-  beforeUnmount() {
-    this.$eventBus.$off('showExportDialog', this.showExportDialogHandler)
-  },
-  mounted() {
-    this.$eventBus.$on('showExportDialog', this.showExportDialogHandler)
-  },
   methods: {
-    showExportDialogHandler({ selectedRows, url }) {
-      if (url && (url === this.url || url.indexOf(this.url) > -1)) {
-        this.showExportDialog(selectedRows)
-      }
-    },
     async showExportDialog(selectedRows = this.selectedRows) {
       // A background table reload can clear its selection while this dialog is open.
       this.exportRows = [...selectedRows]
