@@ -5,6 +5,12 @@ import { compileFunction } from 'node:vm'
 import { parse } from '@vue/compiler-sfc'
 import { createRenderer, markRaw, nextTick } from 'vue'
 import { createStore, mapGetters, mapState } from 'vuex'
+import { register } from 'node:module'
+
+register('./theme-alias-hook.mjs', import.meta.url)
+
+const { adaptWatermarkColor, WATERMARK_GLOBAL_ALPHA } =
+  await import('../src/utils/theme/watermark.js')
 
 async function load(path, dependencies) {
   const source = await readFile(new URL(`../src/${path}`, import.meta.url), 'utf8')
@@ -28,7 +34,8 @@ test('saved console watermark settings update one live watermark without a reloa
     getters: {
       hasValidLicense: () => true,
       currentUser: () => ({ username: 'alex' }),
-      publicSettings: (state) => state.settings.publicSettings
+      publicSettings: (state) => state.settings.publicSettings,
+      resolvedTheme: (state) => state.settings.resolvedTheme
     }
   })
   const session = await load('views/settings/Security/Session.vue', {
@@ -67,6 +74,8 @@ test('saved console watermark settings update one live watermark without a reloa
     mapGetters,
     mapState,
     WebScreenLock: {},
+    adaptWatermarkColor,
+    WATERMARK_GLOBAL_ALPHA,
     webSessionLockState: {}
   })
   const renderer = createRenderer({ createComment: () => ({}), insert() {}, remove() {} })
@@ -113,5 +122,14 @@ test('saved console watermark settings update one live watermark without a reloa
   await save({ SECURITY_WATERMARK_ENABLED: true })
   assert.equal(renders.at(-1).rotate, 0)
   assert.equal(renders.at(-1).content, 'Hello alex')
+
+  // Switching to dark mode repaints the live watermark with a softened colour.
+  const lightRenders = renders.length
+  store.commit('settings/SET_THEME_MODE', { mode: 'dark', resolved: 'dark' })
+  await nextTick()
+  assert.equal(renders.length, lightRenders + 1)
+  assert.equal(renders.at(-1).fontColor, adaptWatermarkColor('#abc', 'dark'))
+  assert.notEqual(renders.at(-1).fontColor, '#abc')
+  assert.equal(renders.at(-1).globalAlpha, WATERMARK_GLOBAL_ALPHA)
   app.unmount()
 })
