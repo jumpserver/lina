@@ -890,26 +890,12 @@ export default {
   border-radius: 0;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-  transition:
-    color 120ms ease,
-    background-color 120ms ease;
-
-  &:active:not(.is-disabled) .tab-page-submenu-item-wrapper::before {
-    background-color: var(--el-fill-color-light);
-    transition-duration: 0s;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    &:hover:not(.is-disabled) .tab-page-submenu-item-wrapper::before {
-      background-color: var(--el-fill-color-light);
-    }
-  }
+  transition: color 120ms ease;
 
   &.is-active {
     z-index: 2;
     font-weight: 600;
     color: var(--el-text-color-primary, #303133);
-    background-color: var(--tab-page-navigation-background-color);
     border: 0;
     border-radius: 4px 4px 0 0;
     box-shadow: none;
@@ -932,7 +918,6 @@ export default {
   &:not(.is-active, .is-disabled):hover {
     color: var(--el-text-color-primary, #303133);
     -webkit-text-stroke: 0.4px currentColor;
-    background-color: var(--tab-page-navigation-background-color);
     cursor: pointer;
 
     .pre-icon {
@@ -984,34 +969,12 @@ export default {
 }
 
 .page-submenu :deep(.tab-page-submenu-item-wrapper) {
-  position: relative;
-  isolation: isolate;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   height: 100%;
   padding: 0;
   line-height: 1;
-
-  // Keep hover padding out of the label width used for overflow detection.
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0 calc(-1 * var(--tab-label-inset));
-    z-index: -1;
-    height: 30px;
-    max-height: calc(100% - 4px);
-    margin-block: auto;
-    border-radius: var(--list-corner-radius, 4px);
-    pointer-events: none;
-    transition: background-color 120ms ease;
-
-    @media (hover: hover) and (pointer: fine) {
-      // Bias the centered background down half a pixel to align with the text.
-      top: 1px;
-      height: 34px;
-    }
-  }
 }
 
 .page-submenu :deep(.el-tabs__item .el-tooltip__trigger),
