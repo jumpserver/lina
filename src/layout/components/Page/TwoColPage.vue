@@ -3,7 +3,7 @@
     v-if="relations"
     ref="container"
     class="relation-layout"
-    :class="{ 'is-narrow': narrow, 'is-rail': rail }"
+    :class="{ 'is-narrow': narrow, 'is-rail': rail, 'is-side': side }"
   >
     <div class="relation-layout__tools">
       <DetailPanelRail v-if="rail" :active="active" :panels="tabs" @toggle="toggle" />
@@ -55,14 +55,18 @@ import DetailPanelRail from './DetailPanelRail.vue'
 
 // At 800px the standard layout has 500px for the record and 300px for its tools.
 const DETAIL_PANELS_MIN_WIDTH = 800
+// Relation tabs hold a table, which needs more room than a record before the
+// editors move beside it. Between the two widths they sit above the table.
+const RELATION_SIDE_MIN_WIDTH = 960
 
 export default {
   name: 'TwoCol',
   components: { DetailPanelRail },
-  setup() {
+  setup(props) {
     const container = ref()
     const width = useContainerWidth(container)
     const narrow = computed(() => width.value < DETAIL_PANELS_MIN_WIDTH)
+    const side = computed(() => props.relations && width.value >= RELATION_SIDE_MIN_WIDTH)
     // ActionPanels register here. Short of room, they fold into a rail on the right edge.
     // A click opens one panel above the record and pushes it down: beside it, the record
     // or table would be squeezed below a readable width.
@@ -87,7 +91,7 @@ export default {
         if (active.value === entry.id) active.value = null
       }
     })
-    return { container, narrow, tabs, rail, active, toggle }
+    return { container, narrow, side, tabs, rail, active, toggle }
   },
   props: {
     relations: Boolean,
@@ -160,6 +164,31 @@ export default {
 
   &:not(:empty) {
     margin-bottom: 12px;
+  }
+}
+
+// Wide relation tabs keep the table on the left and stack the editors on the right.
+// In a viewport-height list the table keeps the row height and scrolls inside;
+// a long editor column scrolls on its own.
+.relation-layout.is-side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(300px, 30%, 360px);
+  grid-template-rows: minmax(0, 1fr);
+  column-gap: 12px;
+
+  > .relation-layout__main {
+    grid-area: 1 / 1;
+    min-height: 0;
+  }
+
+  > .relation-layout__tools {
+    grid-area: 1 / 2;
+    grid-template-columns: minmax(0, 1fr);
+    align-self: start;
+    max-height: 100%;
+    margin-bottom: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 }
 

@@ -143,8 +143,9 @@ const hidden = computed(() => railed.value && layout.active.value !== id)
   }
 }
 
-// On member and authorization tabs, keep the table full width below the editors.
-.relation-layout:not(.is-narrow) .relation-layout__tools .action-panel {
+// Between the rail and side widths, member and authorization tabs keep the table full
+// width below editors laid out as single rows.
+.relation-layout:not(.is-narrow):not(.is-side) .relation-layout__tools .action-panel {
   display: grid;
   grid-template-columns: fit-content(36%) minmax(0, 1fr);
   align-items: start;

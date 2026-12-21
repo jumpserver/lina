@@ -49,8 +49,8 @@ body:has(.chat-ai-portal.is-default-position) .app-main {
     margin-bottom: 0;
   }
 
-  // TwoCol's narrow relation layout places its rail beside the open panel and the table.
-  &.relation-layout.is-rail {
+  // TwoCol's relation layout places its rail, or on wide pages its editors, beside the table.
+  &.relation-layout:is(.is-rail, .is-side) {
     display: grid !important;
   }
 
