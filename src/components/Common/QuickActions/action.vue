@@ -36,6 +36,17 @@ import Select2 from '@/components/Form/FormFields/Select2.vue'
 import UpdateSelect from '@/components/Form/FormFields/UpdateSelect.vue'
 import { toSentenceCase } from '@/utils/common/index'
 
+const ACTION_COMPONENTS = new Map([
+  ['switch', 'Switcher'],
+  ['switcher', 'Switcher'],
+  ['select2', 'Select2'],
+  ['updateSelect', 'UpdateSelect']
+])
+
+function getActionComponent(type) {
+  return ACTION_COMPONENTS.get(type) || 'el-button'
+}
+
 class Action {
   constructor() {
     this.title = ''
@@ -65,24 +76,13 @@ export default {
   },
   computed: {
     iType() {
-      switch (this.action.type) {
-        case 'switch':
-          return 'Switcher'
-        case 'switcher':
-          return 'Switcher'
-        case 'select2':
-          return 'Select2'
-        case 'updateSelect':
-          return 'UpdateSelect'
-        default:
-          return 'el-button'
-      }
+      return getActionComponent(this.action.type)
     },
     // Quick-update rows sit in a dense column, so a primary button only gets the tinted
     // fill when the action opts in with `emphasis`; other primary actions stay neutral.
     isMutedPrimary() {
       const { type, emphasis } = this.action.attrs
-      return this.iType === 'el-button' && type === 'primary' && !emphasis
+      return getActionComponent(this.action.type) === 'el-button' && type === 'primary' && !emphasis
     },
     controlType() {
       return this.isMutedPrimary ? 'default' : this.action.attrs.type
@@ -90,7 +90,7 @@ export default {
     controlPlain() {
       const { type, plain } = this.action.attrs
       if (this.isMutedPrimary) return false
-      return plain ?? (this.iType === 'el-button' && type === 'primary')
+      return plain ?? (getActionComponent(this.action.type) === 'el-button' && type === 'primary')
     },
     label() {
       return this.action.attrs ? this.action.attrs.label : ''

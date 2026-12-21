@@ -478,7 +478,7 @@ export default {
       const messages = [...others, ...unshown]
       if (!messages.length && _.isEmpty(fields)) messages.push(this.$t('BadRequestErrorMsg'))
       this.submitErrors = messages
-      this.revealSubmitErrors()
+      void this.revealSubmitErrors()
     },
     // The submit button sits at the bottom of a scrolled form, far from the first error.
     async revealSubmitErrors() {

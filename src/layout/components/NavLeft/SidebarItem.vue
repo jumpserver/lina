@@ -130,7 +130,7 @@ export default {
   methods: {
     toggleSubmenu(event) {
       if (this.subMenu.opened) this.closeSubmenu(event)
-      else this.openSubmenu()
+      else void this.openSubmenu()
     },
     async openSubmenu() {
       this.getSidebarMenu().open(this.resolvePath(this.item.path))

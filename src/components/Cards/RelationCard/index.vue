@@ -27,6 +27,12 @@
       >
     </div>
     <table v-if="$slots.default" class="CardTable">
+      <thead class="CardTable__sr-only">
+        <tr>
+          <th scope="col">{{ title }}</th>
+          <th scope="col">{{ $t('Action') }}</th>
+        </tr>
+      </thead>
       <tbody>
         <slot />
       </tbody>
@@ -398,6 +404,18 @@ export default {
 
 .CardTable :deep(td) {
   padding: 6px 0;
+}
+
+.CardTable__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 .relation-items {

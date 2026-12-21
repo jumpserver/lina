@@ -111,7 +111,7 @@ export default {
       if (this.pageActive) return
       this.pageActive = true
       window.addEventListener('focus', this.onFocus)
-      this.loadSummary()
+      void this.loadSummary()
     },
     pauseSummary() {
       this.pageActive = false
