@@ -5497,7 +5497,7 @@
     "SwitchScopeHint": "Nhấn {key} để đổi phạm vi tìm kiếm",
     "SearchableResources": "Tài nguyên có thể tìm kiếm"
   },
-  "JumpGateConsole": "Bảng điều khiển JumpGate",
+  "GatewaySettings": "Cài đặt cổng vào",
   "AssetSummary": {
     "Reachable": "Có thể kết nối",
     "VerifiedBySession": "xác minh qua phiên {time}",

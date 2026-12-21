@@ -5494,7 +5494,7 @@
     "SwitchScopeHint": "Нажмите {key}, чтобы сменить область поиска",
     "SearchableResources": "Ресурсы для поиска"
   },
-  "JumpGateConsole": "Консоль JumpGate",
+  "GatewaySettings": "Настройки шлюза",
   "AssetSummary": {
     "Reachable": "Доступен",
     "VerifiedBySession": "подтверждено сеансом {time}",

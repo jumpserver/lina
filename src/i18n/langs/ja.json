@@ -5501,7 +5501,7 @@
     "SwitchScopeHint": "{key} キーで検索範囲を切り替えます",
     "SearchableResources": "検索対象のリソース"
   },
-  "JumpGateConsole": "JumpGate コンソール",
+  "GatewaySettings": "ゲートウェイ設定",
   "AssetSummary": {
     "Reachable": "接続可能",
     "VerifiedBySession": "セッションで確認 {time}",

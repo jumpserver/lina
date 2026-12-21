@@ -5520,7 +5520,7 @@
     "SwitchScopeHint": "Press {key} to switch search scope",
     "SearchableResources": "Searchable resources"
   },
-  "JumpGateConsole": "JumpGate console",
+  "GatewaySettings": "Gateway settings",
   "AssetSummary": {
     "Reachable": "Reachable",
     "VerifiedBySession": "verified by session {time}",

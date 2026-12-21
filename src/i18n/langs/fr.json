@@ -5588,7 +5588,7 @@
     "SwitchScopeHint": "Appuyez sur {key} pour changer le périmètre de recherche",
     "SearchableResources": "Ressources à rechercher"
   },
-  "JumpGateConsole": "Console JumpGate",
+  "GatewaySettings": "Paramètres de la passerelle",
   "AssetSummary": {
     "Reachable": "Accessible",
     "VerifiedBySession": "vérifié par session {time}",

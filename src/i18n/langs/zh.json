@@ -5520,7 +5520,7 @@
     "SwitchScopeHint": "按 {key} 键切换搜索范围",
     "SearchableResources": "搜索资源"
   },
-  "JumpGateConsole": "JumpGate 控制台",
+  "GatewaySettings": "网关设置",
   "AssetSummary": {
     "Reachable": "可连接",
     "VerifiedBySession": "会话验证 {time}",
