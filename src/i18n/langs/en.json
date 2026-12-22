@@ -5583,5 +5583,6 @@
   "TreeNodeActionButtonsHelp": "Shows the drag handle and More actions button. When hidden, you can still drag a node by its name or right-click it to open the menu.",
   "NodeMoveConfirmHint": "Move node {path}?",
   "TreeNodeDragHint": "Drag onto another node to change the parent",
-  "TreeNodeMoveTarget": "Move under “{name}”"
+  "TreeNodeMoveTarget": "Move under “{name}”",
+  "ChatAIAuditSessionScope": "Commands are linked by terminal session. AI commands in this session may come from different conversations."
 }

@@ -3631,6 +3631,16 @@ sources:
     vi: f6faed4dde404
     zh: f6faed4dde404
     zh_hant: f6faed4dde404
+  ChatAIAuditSessionScope:
+    es: eff8b7df50ff4
+    fr: eff8b7df50ff4
+    ja: eff8b7df50ff4
+    ko: eff8b7df50ff4
+    pt_br: eff8b7df50ff4
+    ru: eff8b7df50ff4
+    vi: eff8b7df50ff4
+    zh: eff8b7df50ff4
+    zh_hant: eff8b7df50ff4
   ChatAIConfiguration:
     fr: 4932881c5045a
     pt_br: 4932881c5045a

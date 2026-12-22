@@ -5583,5 +5583,6 @@
   "TreeNodeActionButtonsHelp": "显示拖拽手柄和“更多操作”按钮。无论开启还是关闭，都可右击节点打开菜单，或直接拖拽节点名称调整层级。",
   "NodeMoveConfirmHint": "确认移动 {path} 吗？",
   "TreeNodeDragHint": "拖到其他节点下，调整层级",
-  "TreeNodeMoveTarget": "移动到「{name}」下"
+  "TreeNodeMoveTarget": "移动到「{name}」下",
+  "ChatAIAuditSessionScope": "命令按终端会话关联，同一终端会话里的 AI 命令可能来自不同对话。"
 }

@@ -5558,5 +5558,6 @@
   "TreeNodeActionButtonsHelp": "Exibe a alça para arrastar e o botão de mais ações. Mesmo com os botões ocultos, você pode arrastar o nó pelo nome ou clicar nele com o botão direito para abrir o menu.",
   "NodeMoveConfirmHint": "Mover o nó {path}?",
   "TreeNodeDragHint": "Arraste sobre outro nó para alterar o nó pai",
-  "TreeNodeMoveTarget": "Mover para dentro de “{name}”"
+  "TreeNodeMoveTarget": "Mover para dentro de “{name}”",
+  "ChatAIAuditSessionScope": "Os comandos são agrupados por sessão de terminal. Os comandos de IA desta sessão podem vir de conversas diferentes."
 }

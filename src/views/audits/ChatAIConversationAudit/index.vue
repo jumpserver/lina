@@ -6,6 +6,12 @@
     :title="t('ChatAIConversationAudit')"
   >
     <div class="chat-ai-audit-page">
+      <el-space v-if="!detailId && sessionFilter" wrap style="margin-bottom: 12px">
+        <el-tag closable @close="clearSessionFilter">
+          {{ t('AgentTerminalSession') }} · {{ sessionFilter }}
+        </el-tag>
+        <el-text type="info">{{ t('ChatAIAuditSessionScope') }}</el-text>
+      </el-space>
       <template v-if="detailId">
         <el-skeleton v-if="detailLoading" class="audit-skeleton-card" :rows="8" animated />
         <section v-else-if="detailError" class="audit-load-error" role="alert">
@@ -23,6 +29,9 @@
               <p>{{ userDisplay(selected.user) }}</p>
               <div class="audit-detail__metadata">
                 <span>{{ formatDate(selected.date_updated) }}</span>
+                <router-link v-if="sessionLink" v-bind="sessionLink" class="text-primary">
+                  {{ t('AgentTerminalSession') }} · {{ selected.session_id.slice(0, 8) }}
+                </router-link>
               </div>
             </div>
             <el-tag class="audit-readonly-tag" effect="plain" size="small" type="info">
@@ -32,7 +41,20 @@
               <el-icon><Check /></el-icon>
               {{ t('ChatAIAuditAccessLogged') }}
             </span>
+            <el-button
+              v-if="canViewCommands"
+              :aria-expanded="showCommands"
+              :icon="showCommands ? 'ArrowUp' : 'ArrowDown'"
+              @click="showCommands = !showCommands"
+            >
+              {{ t('SessionCommands') }}
+            </el-button>
           </header>
+
+          <template v-if="canViewCommands && showCommands">
+            <el-alert :title="t('ChatAIAuditSessionScope')" type="info" :closable="false" />
+            <SessionCommands :object="{ id: selected.session_id }" ai-only />
+          </template>
 
           <section class="audit-message-panel">
             <header class="audit-message-panel__header">
@@ -71,7 +93,12 @@
         </section>
       </template>
 
-      <GenericListTable v-else :header-actions="headerActions" :table-config="tableConfig" />
+      <GenericListTable
+        v-else-if="routeActive && route.name === 'ChatAIConversationAudit'"
+        :key="sessionFilter"
+        :header-actions="headerActions"
+        :table-config="tableConfig"
+      />
     </div>
   </Page>
 </template>
@@ -96,11 +123,26 @@ import MessageText from '@/components/Apps/ChatAi/components/ChitChat/MessageTex
 import { ActionsFormatter, DateFormatter } from '@/components/Table/TableFormatters'
 import GenericListTable from '@/layout/components/GenericListTable'
 import Page from '@/layout/components/Page'
+import { hasPermission } from '@/utils/jms/permission'
+import SessionCommands from '@/views/sessions/SessionDetail/SessionCommands.vue'
 
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const selected = ref(null)
+const sessionFilter = computed(() => String(route.query.session_id || ''))
+const showCommands = ref(false)
+const canViewCommands = computed(
+  () =>
+    !!selected.value?.session_id &&
+    hasPermission(['terminal.view_command', 'chat_ai.view_auditconversation'])
+)
+const sessionLink = computed(() => {
+  const id = selected.value?.session_id
+  const name = 'SessionDetail'
+  if (!id || !hasPermission('terminal.view_session') || !router.hasRoute(name)) return null
+  return { title: id, to: { name, params: { id }, query: { oid: route.query.oid } } }
+})
 const detailLoading = ref(false)
 const detailError = ref('')
 const routeActive = ref(false)
@@ -113,16 +155,19 @@ const headerActions = computed(() => ({
   hasDatePicker: false,
   searchConfig: {
     getUrlQuery: true,
-    fieldLabels: { user: t('ChatAIAuditOwner') }
+    excludeFields: sessionFilter.value ? ['session_id'] : [],
+    fieldLabels: { user: t('ChatAIAuditOwner'), session_id: t('AgentTerminalSession') }
   }
 }))
 const tableConfig = computed(() => ({
   url: '/api/v1/chat-ai/audit/conversations/',
+  extraQuery: sessionFilter.value ? { session_id: sessionFilter.value } : {},
   columnsShow: {
     min: ['user', 'title'],
     default: ['user', 'title', 'question_count', 'date_updated', 'actions']
   },
   columnsMeta: {
+    session_id: { label: t('AgentTerminalSession') },
     user: {
       label: t('ChatAIAuditOwner'),
       minWidth: '180px',
@@ -171,6 +216,10 @@ function errorDetail(error) {
   return error?.detail || error?.response?.data?.detail || error?.message || t('ServerBusyRetry')
 }
 
+function clearSessionFilter() {
+  return router.replace({ query: { ...route.query, session_id: undefined } })
+}
+
 async function openDetail(conversation) {
   await router.push({
     name: 'ChatAIConversationAuditDetail',
@@ -194,6 +243,7 @@ async function loadDetail() {
   const controller = new AbortController()
   detailAbortController = controller
   selected.value = null
+  showCommands.value = false
   detailError.value = ''
   detailLoading.value = true
   try {
@@ -451,6 +501,7 @@ onBeforeUnmount(() => {
 
 .audit-detail {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 18px;
 
   > header {
