@@ -21,6 +21,12 @@ import {
   cleanWorkspaceAccounts,
   relatedIds
 } from '../src/views/ops/Workspace/payloads.js'
+import {
+  buildPublishPayload,
+  copiedTemplateRoute,
+  copyPermission,
+  libraryItemUrl
+} from '../src/views/ops/Library/library.js'
 
 const ALL_ACTIONS = ['view', 'run', 'edit', 'stop', 'manage']
 const personal = {
@@ -292,6 +298,39 @@ test('automatic approval rules send ids, usernames and action values', () => {
   assert.deepEqual(payload.actions, ['execute'])
   assert.equal(payload.max_days, null)
   assert.equal(buildAutoApprovalRulePayload({ max_days: 7 }).max_days, 7)
+})
+
+test('templates are published by type and id', () => {
+  const adhoc = { id: 'a1', name: 'disk usage', comment: 'df -h' }
+  assert.deepEqual(buildPublishPayload('adhoc', adhoc), {
+    resource_type: 'adhoc',
+    resource_id: 'a1',
+    name: 'disk usage',
+    comment: 'df -h'
+  })
+  assert.deepEqual(buildPublishPayload('playbook', adhoc, { name: ' nginx ', comment: '' }), {
+    resource_type: 'playbook',
+    resource_id: 'a1',
+    name: 'nginx',
+    comment: ''
+  })
+  assert.throws(() => buildPublishPayload('job', adhoc))
+})
+
+test('copies open the new template of the current workspace', () => {
+  assert.equal(libraryItemUrl('i1'), '/api/v1/ops/library-items/i1/')
+  assert.equal(libraryItemUrl('i1', 'copy'), '/api/v1/ops/library-items/i1/copy/')
+  assert.deepEqual(copiedTemplateRoute({ id: 'n1', resource_type: 'adhoc' }), {
+    name: 'AdhocDetail',
+    params: { id: 'n1' }
+  })
+  assert.deepEqual(copiedTemplateRoute({ id: 'n2', resource_type: 'playbook' }), {
+    name: 'PlaybookDetail',
+    params: { id: 'n2' }
+  })
+  assert.equal(copiedTemplateRoute(null), null)
+  assert.equal(copyPermission({ resource_type: { value: 'playbook' } }), 'ops.add_playbook')
+  assert.equal(copyPermission({ resource_type: 'adhoc' }), 'ops.add_adhoc')
 })
 
 test('the selection falls back to the personal workspace', () => {

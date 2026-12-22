@@ -5693,5 +5693,24 @@
     "RuleConditions": "Điều kiện",
     "RuleWorkspacesHelp": "Để trống để áp dụng cho mọi không gian nhóm trong tổ chức.",
     "TeamWorkspaces": "Không gian nhóm"
+  },
+  "OpsLibrary": {
+    "Title": "Chợ mẫu",
+    "Help": "Các mẫu dùng chung cho mọi tổ chức. Sao chép một mẫu vào không gian hiện tại để sử dụng; bản sao độc lập với mẫu trong chợ.",
+    "CopyToWorkspace": "Sao chép vào không gian",
+    "CopyName": "Tên trong không gian",
+    "CopyHelp": "Mẫu được sao chép vào không gian hiện tại. Các thay đổi sau này của mẫu trong chợ không ảnh hưởng đến bản sao.",
+    "Copied": "Đã sao chép vào không gian hiện tại",
+    "CopyNotAllowed": "Vai trò của bạn trong không gian hiện tại không thể thêm mẫu.",
+    "Publish": "Xuất bản lên chợ mẫu",
+    "PublishShort": "Xuất bản",
+    "PublishHelp": "Xuất bản ảnh chụp của mẫu cho mọi tổ chức. Các thay đổi sau này của mẫu không ảnh hưởng đến chợ.",
+    "Published": "Đã xuất bản lên chợ mẫu",
+    "Edit": "Sửa mẫu trong chợ",
+    "Publisher": "Người xuất bản",
+    "Copies": "Lượt sao chép",
+    "Script": "Kịch bản",
+    "PlaybookFilesHelp": "Các tệp playbook được sao chép cùng với mẫu.",
+    "VariableRequired": "Bắt buộc"
   }
 }

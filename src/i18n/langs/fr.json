@@ -5784,5 +5784,24 @@
     "RuleConditions": "Conditions",
     "RuleWorkspacesHelp": "Laissez vide pour l’appliquer à tous les espaces d’équipe de l’organisation.",
     "TeamWorkspaces": "Espaces d’équipe"
+  },
+  "OpsLibrary": {
+    "Title": "Marché de modèles",
+    "Help": "Modèles partagés par toutes les organisations. Copiez-en un dans l’espace actuel pour l’utiliser ; la copie est indépendante du modèle du marché.",
+    "CopyToWorkspace": "Copier dans l’espace",
+    "CopyName": "Nom dans l’espace",
+    "CopyHelp": "Le modèle est copié dans l’espace actuel. Les modifications ultérieures du modèle du marché n’affectent pas la copie.",
+    "Copied": "Copié dans l’espace actuel",
+    "CopyNotAllowed": "Votre rôle dans l’espace actuel ne permet pas d’ajouter des modèles.",
+    "Publish": "Publier sur le marché de modèles",
+    "PublishShort": "Publier",
+    "PublishHelp": "Publie un instantané du modèle pour toutes les organisations. Les modifications ultérieures du modèle n’affectent pas le marché.",
+    "Published": "Publié sur le marché de modèles",
+    "Edit": "Modifier le modèle du marché",
+    "Publisher": "Éditeur",
+    "Copies": "Copies",
+    "Script": "Script",
+    "PlaybookFilesHelp": "Les fichiers du playbook sont copiés avec le modèle.",
+    "VariableRequired": "Obligatoire"
   }
 }

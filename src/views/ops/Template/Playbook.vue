@@ -12,6 +12,14 @@
       v-model:visible="uploadDialogVisible"
       @completed="refreshTable"
     />
+    <LibraryItemDialog
+      v-if="publishing"
+      mode="publish"
+      resource-type="playbook"
+      :resource="publishing"
+      @close="publishing = null"
+      @done="publishing = null"
+    />
   </div>
 </template>
 
@@ -19,11 +27,13 @@
 import GenericListTable from '@/components/Table/DrawerListTable'
 import UploadDialog from '@/views/ops/Template/Playbook/UploadDialog'
 import { ActionsFormatter } from '@/components/Table/TableFormatters'
+import LibraryItemDialog from '@/views/ops/Library/LibraryItemDialog.vue'
 
 export default {
   components: {
     UploadDialog,
-    GenericListTable
+    GenericListTable,
+    LibraryItemDialog
   },
   data() {
     // Templates belong to the workspace: its editors manage them.
@@ -32,6 +42,7 @@ export default {
       createDrawer: () => import('@/views/ops/Template/Playbook/PlaybookCreateUpdate.vue'),
       detailDrawer: () => import('@/views/ops/Template/Playbook/PlaybookDetail/index.vue'),
       createDialogVisible: false,
+      publishing: null,
       uploadDialogVisible: false,
       tableConfig: {
         url: '/api/v1/ops/playbooks/',
@@ -56,7 +67,17 @@ export default {
               canDelete: this.$hasPerm('ops.delete_playbook') && canEdit,
               hasClone: true,
               canClone: this.$hasPerm('ops.add_playbook') && canEdit,
-              cloneRoute: 'PlaybookCreate'
+              cloneRoute: 'PlaybookCreate',
+              extraActions: [
+                {
+                  name: 'publish',
+                  title: this.$t('OpsLibrary.Publish'),
+                  has: this.$hasPerm('ops.add_libraryitem'),
+                  callback: ({ row }) => {
+                    this.publishing = row
+                  }
+                }
+              ]
             }
           }
         }

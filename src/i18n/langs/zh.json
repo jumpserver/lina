@@ -5716,5 +5716,24 @@
     "RuleConditions": "匹配条件",
     "RuleWorkspacesHelp": "留空则适用于组织内的所有团队空间。",
     "TeamWorkspaces": "团队空间"
+  },
+  "OpsLibrary": {
+    "Title": "模板市场",
+    "Help": "所有组织共享的模板。复制到当前空间后即可使用，复制出的模板与市场中的模板相互独立。",
+    "CopyToWorkspace": "复制到当前空间",
+    "CopyName": "在空间中的名称",
+    "CopyHelp": "模板会复制到当前空间。之后市场中的模板发生变化，不会影响复制出的模板。",
+    "Copied": "已复制到当前空间",
+    "CopyNotAllowed": "你在当前空间的角色不能添加模板。",
+    "Publish": "发布到模板市场",
+    "PublishShort": "发布",
+    "PublishHelp": "将模板当前内容的快照发布给所有组织。之后修改模板不会影响市场中的模板。",
+    "Published": "已发布到模板市场",
+    "Edit": "编辑市场模板",
+    "Publisher": "发布者",
+    "Copies": "复制次数",
+    "Script": "脚本内容",
+    "PlaybookFilesHelp": "Playbook 文件会随模板一起复制。",
+    "VariableRequired": "必填"
   }
 }

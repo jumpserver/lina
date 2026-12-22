@@ -5695,5 +5695,24 @@
     "RuleConditions": "比對條件",
     "RuleWorkspacesHelp": "留空則適用於組織內的所有團隊空間。",
     "TeamWorkspaces": "團隊空間"
+  },
+  "OpsLibrary": {
+    "Title": "範本市集",
+    "Help": "所有組織共用的範本。複製到目前空間後即可使用，複製出的範本與市集中的範本互不影響。",
+    "CopyToWorkspace": "複製到目前空間",
+    "CopyName": "在空間中的名稱",
+    "CopyHelp": "範本會複製到目前空間。之後市集中的範本有所變更，不會影響複製出的範本。",
+    "Copied": "已複製到目前空間",
+    "CopyNotAllowed": "你在目前空間的角色不能新增範本。",
+    "Publish": "發布到範本市集",
+    "PublishShort": "發布",
+    "PublishHelp": "將範本目前內容的快照發布給所有組織。之後修改範本不會影響市集中的範本。",
+    "Published": "已發布到範本市集",
+    "Edit": "編輯市集範本",
+    "Publisher": "發布者",
+    "Copies": "複製次數",
+    "Script": "腳本內容",
+    "PlaybookFilesHelp": "Playbook 檔案會隨範本一起複製。",
+    "VariableRequired": "必填"
   }
 }

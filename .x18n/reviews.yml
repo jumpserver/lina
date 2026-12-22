@@ -8675,6 +8675,176 @@ sources:
     vi: 3b51520b1278b
     zh: 3b51520b1278b
     zh_hant: 3b51520b1278b
+  OpsLibrary.Copied:
+    es: 2ea4ce7241a33
+    fr: 2ea4ce7241a33
+    ja: 2ea4ce7241a33
+    ko: 2ea4ce7241a33
+    pt_br: 2ea4ce7241a33
+    ru: 2ea4ce7241a33
+    vi: 2ea4ce7241a33
+    zh: 2ea4ce7241a33
+    zh_hant: 2ea4ce7241a33
+  OpsLibrary.Copies:
+    es: 74ec6561eb0f7
+    fr: 74ec6561eb0f7
+    ja: 74ec6561eb0f7
+    ko: 74ec6561eb0f7
+    pt_br: 74ec6561eb0f7
+    ru: 74ec6561eb0f7
+    vi: 74ec6561eb0f7
+    zh: 74ec6561eb0f7
+    zh_hant: 74ec6561eb0f7
+  OpsLibrary.CopyHelp:
+    es: 5f2df64d5d19
+    fr: 5f2df64d5d19
+    ja: 5f2df64d5d19
+    ko: 5f2df64d5d19
+    pt_br: 5f2df64d5d19
+    ru: 5f2df64d5d19
+    vi: 5f2df64d5d19
+    zh: 5f2df64d5d19
+    zh_hant: 5f2df64d5d19
+  OpsLibrary.CopyName:
+    es: 7e969c7ba5c22
+    fr: 7e969c7ba5c22
+    ja: 7e969c7ba5c22
+    ko: 7e969c7ba5c22
+    pt_br: 7e969c7ba5c22
+    ru: 7e969c7ba5c22
+    vi: 7e969c7ba5c22
+    zh: 7e969c7ba5c22
+    zh_hant: 7e969c7ba5c22
+  OpsLibrary.CopyNotAllowed:
+    es: 8a11aa3cd9006
+    fr: 8a11aa3cd9006
+    ja: 8a11aa3cd9006
+    ko: 8a11aa3cd9006
+    pt_br: 8a11aa3cd9006
+    ru: 8a11aa3cd9006
+    vi: 8a11aa3cd9006
+    zh: 8a11aa3cd9006
+    zh_hant: 8a11aa3cd9006
+  OpsLibrary.CopyToWorkspace:
+    es: fc797ca8a69f0
+    fr: fc797ca8a69f0
+    ja: fc797ca8a69f0
+    ko: fc797ca8a69f0
+    pt_br: fc797ca8a69f0
+    ru: fc797ca8a69f0
+    vi: fc797ca8a69f0
+    zh: fc797ca8a69f0
+    zh_hant: fc797ca8a69f0
+  OpsLibrary.Edit:
+    es: f865c9777c943
+    fr: f865c9777c943
+    ja: f865c9777c943
+    ko: f865c9777c943
+    pt_br: f865c9777c943
+    ru: f865c9777c943
+    vi: f865c9777c943
+    zh: f865c9777c943
+    zh_hant: f865c9777c943
+  OpsLibrary.Help:
+    es: ee9c936a4abda
+    fr: ee9c936a4abda
+    ja: ee9c936a4abda
+    ko: ee9c936a4abda
+    pt_br: ee9c936a4abda
+    ru: ee9c936a4abda
+    vi: ee9c936a4abda
+    zh: ee9c936a4abda
+    zh_hant: ee9c936a4abda
+  OpsLibrary.PlaybookFilesHelp:
+    es: a2fe9c9114168
+    fr: a2fe9c9114168
+    ja: a2fe9c9114168
+    ko: a2fe9c9114168
+    pt_br: a2fe9c9114168
+    ru: a2fe9c9114168
+    vi: a2fe9c9114168
+    zh: a2fe9c9114168
+    zh_hant: a2fe9c9114168
+  OpsLibrary.Publish:
+    es: 1b2ce63a67009b
+    fr: 1b2ce63a67009b
+    ja: 1b2ce63a67009b
+    ko: 1b2ce63a67009b
+    pt_br: 1b2ce63a67009b
+    ru: 1b2ce63a67009b
+    vi: 1b2ce63a67009b
+    zh: 1b2ce63a67009b
+    zh_hant: 1b2ce63a67009b
+  OpsLibrary.PublishHelp:
+    es: 297b4bb392b4a
+    fr: 297b4bb392b4a
+    ja: 297b4bb392b4a
+    ko: 297b4bb392b4a
+    pt_br: 297b4bb392b4a
+    ru: 297b4bb392b4a
+    vi: 297b4bb392b4a
+    zh: 297b4bb392b4a
+    zh_hant: 297b4bb392b4a
+  OpsLibrary.PublishShort:
+    es: e028fef5fe6d8
+    fr: e028fef5fe6d8
+    ja: e028fef5fe6d8
+    ko: e028fef5fe6d8
+    pt_br: e028fef5fe6d8
+    ru: e028fef5fe6d8
+    vi: e028fef5fe6d8
+    zh: e028fef5fe6d8
+    zh_hant: e028fef5fe6d8
+  OpsLibrary.Published:
+    es: a35f1635c9389
+    fr: a35f1635c9389
+    ja: a35f1635c9389
+    ko: a35f1635c9389
+    pt_br: a35f1635c9389
+    ru: a35f1635c9389
+    vi: a35f1635c9389
+    zh: a35f1635c9389
+    zh_hant: a35f1635c9389
+  OpsLibrary.Publisher:
+    es: 5f89151abf612
+    fr: 5f89151abf612
+    ja: 5f89151abf612
+    ko: 5f89151abf612
+    pt_br: 5f89151abf612
+    ru: 5f89151abf612
+    vi: 5f89151abf612
+    zh: 5f89151abf612
+    zh_hant: 5f89151abf612
+  OpsLibrary.Script:
+    es: 117e31629fe9d3
+    fr: 117e31629fe9d3
+    ja: 117e31629fe9d3
+    ko: 117e31629fe9d3
+    pt_br: 117e31629fe9d3
+    ru: 117e31629fe9d3
+    vi: 117e31629fe9d3
+    zh: 117e31629fe9d3
+    zh_hant: 117e31629fe9d3
+  OpsLibrary.Title:
+    es: 5ec97442d55dd
+    fr: 5ec97442d55dd
+    ja: 5ec97442d55dd
+    ko: 5ec97442d55dd
+    pt_br: 5ec97442d55dd
+    ru: 5ec97442d55dd
+    vi: 5ec97442d55dd
+    zh: 5ec97442d55dd
+    zh_hant: 5ec97442d55dd
+  OpsLibrary.VariableRequired:
+    es: 52c4ed6290e1e
+    fr: 52c4ed6290e1e
+    ja: 52c4ed6290e1e
+    ko: 52c4ed6290e1e
+    pt_br: 52c4ed6290e1e
+    ru: 52c4ed6290e1e
+    vi: 52c4ed6290e1e
+    zh: 52c4ed6290e1e
+    zh_hant: 52c4ed6290e1e
   OpsWorkspace.AddAssets:
     es: 13eca905484a7
     fr: 13eca905484a7

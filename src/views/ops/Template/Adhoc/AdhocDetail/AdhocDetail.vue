@@ -5,19 +5,33 @@
       <ActionPanel icon="nav-sliders" :title="$tc('Variable')">
         <Variable v-model="object.variable" :disable-edit="disableEdit" @input="updateVariable" />
       </ActionPanel>
+      <QuickActions :actions="libraryActions" :title="$t('OpsLibrary.Title')" icon="nav-shapes" />
     </template>
+    <LibraryItemDialog
+      v-if="publishing"
+      mode="publish"
+      resource-type="adhoc"
+      :resource="object"
+      @close="publishing = false"
+      @done="publishing = false"
+    />
   </TwoCol>
 </template>
 
 <script>
+import { QuickActions } from '@/components'
 import ActionPanel from '@/components/Cards/ActionPanel.vue'
 import AutoDetailCard from '@/components/Cards/DetailCard/auto'
 import TwoCol from '@/layout/components/Page/TwoColPage.vue'
+import LibraryItemDialog from '@/views/ops/Library/LibraryItemDialog.vue'
 import Variable from '@/views/ops/Template/components/Variable'
+import { libraryActions } from '@/views/ops/Template/libraryActions'
 
 export default {
   components: {
     ActionPanel,
+    LibraryItemDialog,
+    QuickActions,
     Variable,
     TwoCol,
     AutoDetailCard
@@ -32,10 +46,16 @@ export default {
     return {
       url: `/api/v1/ops/adhocs/${this.object.id}/`,
       excludes: ['variable'],
-      disableEdit: !this.$store.getters['opsWorkspace/perms'].edit
+      disableEdit: !this.$store.getters['opsWorkspace/perms'].edit,
+      publishing: false
     }
   },
   computed: {
+    libraryActions() {
+      return libraryActions(this, () => {
+        this.publishing = true
+      })
+    },
     cardTitle() {
       return this.object.name
     }

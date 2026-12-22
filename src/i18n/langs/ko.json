@@ -5693,5 +5693,24 @@
     "RuleConditions": "조건",
     "RuleWorkspacesHelp": "비워 두면 조직의 모든 팀 워크스페이스에 적용됩니다.",
     "TeamWorkspaces": "팀 워크스페이스"
+  },
+  "OpsLibrary": {
+    "Title": "템플릿 마켓",
+    "Help": "모든 조직이 공유하는 템플릿입니다. 현재 워크스페이스로 복사하면 사용할 수 있으며, 복사본은 마켓 템플릿과 독립적입니다.",
+    "CopyToWorkspace": "워크스페이스로 복사",
+    "CopyName": "워크스페이스에서의 이름",
+    "CopyHelp": "템플릿이 현재 워크스페이스로 복사됩니다. 이후 마켓 템플릿이 변경되어도 복사본에는 영향이 없습니다.",
+    "Copied": "현재 워크스페이스로 복사했습니다",
+    "CopyNotAllowed": "현재 워크스페이스에서의 역할로는 템플릿을 추가할 수 없습니다.",
+    "Publish": "템플릿 마켓에 게시",
+    "PublishShort": "게시",
+    "PublishHelp": "템플릿의 현재 내용 스냅샷을 모든 조직에 게시합니다. 이후 템플릿을 변경해도 마켓에는 영향이 없습니다.",
+    "Published": "템플릿 마켓에 게시했습니다",
+    "Edit": "마켓 템플릿 편집",
+    "Publisher": "게시자",
+    "Copies": "복사 횟수",
+    "Script": "스크립트",
+    "PlaybookFilesHelp": "Playbook 파일은 템플릿과 함께 복사됩니다.",
+    "VariableRequired": "필수"
   }
 }

@@ -182,6 +182,17 @@ export default {
           }
         },
         {
+          // The template market is shared by all organizations; everyone with templates can browse it.
+          path: 'library',
+          name: 'OpsLibrary',
+          component: () => import('@/views/ops/Library/index.vue'),
+          meta: {
+            title: i18n.t('OpsLibrary.Title'),
+            icon: 'nav-shapes',
+            permissions: ['ops.view_adhoc|ops.view_playbook']
+          }
+        },
+        {
           path: 'executions',
           name: 'Execution',
           component: () => import('@/views/ops/Execution'),

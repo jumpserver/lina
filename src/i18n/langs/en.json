@@ -5716,5 +5716,24 @@
     "RuleConditions": "Conditions",
     "RuleWorkspacesHelp": "Leave empty to apply to every team workspace in the organization.",
     "TeamWorkspaces": "Team workspaces"
+  },
+  "OpsLibrary": {
+    "Title": "Template market",
+    "Help": "Templates shared by all organizations. Copy one into the current workspace to use it; the copy is independent of the market template.",
+    "CopyToWorkspace": "Copy to workspace",
+    "CopyName": "Name in the workspace",
+    "CopyHelp": "The template is copied into the current workspace. Later changes to the market template do not affect the copy.",
+    "Copied": "Copied to the current workspace",
+    "CopyNotAllowed": "Your role in the current workspace cannot add templates.",
+    "Publish": "Publish to template market",
+    "PublishShort": "Publish",
+    "PublishHelp": "Publishes a snapshot of the template for all organizations. Later changes to the template do not affect the market.",
+    "Published": "Published to the template market",
+    "Edit": "Edit market template",
+    "Publisher": "Publisher",
+    "Copies": "Copies",
+    "Script": "Script",
+    "PlaybookFilesHelp": "The playbook files are copied together with the template.",
+    "VariableRequired": "Required"
   }
 }

@@ -5691,5 +5691,24 @@
     "RuleConditions": "Condiciones",
     "RuleWorkspacesHelp": "Déjelo vacío para aplicarla a todos los espacios de equipo de la organización.",
     "TeamWorkspaces": "Espacios de equipo"
+  },
+  "OpsLibrary": {
+    "Title": "Mercado de plantillas",
+    "Help": "Plantillas compartidas por todas las organizaciones. Cópielas en el espacio actual para usarlas; la copia es independiente de la plantilla del mercado.",
+    "CopyToWorkspace": "Copiar al espacio",
+    "CopyName": "Nombre en el espacio",
+    "CopyHelp": "La plantilla se copia en el espacio actual. Los cambios posteriores en la plantilla del mercado no afectan a la copia.",
+    "Copied": "Copiada al espacio actual",
+    "CopyNotAllowed": "Su rol en el espacio actual no puede añadir plantillas.",
+    "Publish": "Publicar en el mercado de plantillas",
+    "PublishShort": "Publicar",
+    "PublishHelp": "Publica una instantánea de la plantilla para todas las organizaciones. Los cambios posteriores en la plantilla no afectan al mercado.",
+    "Published": "Publicada en el mercado de plantillas",
+    "Edit": "Editar plantilla del mercado",
+    "Publisher": "Publicado por",
+    "Copies": "Copias",
+    "Script": "Script",
+    "PlaybookFilesHelp": "Los archivos del playbook se copian junto con la plantilla.",
+    "VariableRequired": "Obligatoria"
   }
 }
