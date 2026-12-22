@@ -60,7 +60,7 @@
           v-model:enabled="nodeActionsVisible"
           divided
           :title="$t('TreeNodeActionButtons')"
-          toggle-icon="tree-node-actions"
+          toggle-icon="tree-node-move"
           :toggle-hint="
             treeSetting.showDragHandle
               ? $t('TreeNodeActionButtonsHelp')
@@ -4660,7 +4660,7 @@ export default {
   justify-content: center;
   color: var(--tree-chevron-color);
   font-size: 12px;
-  cursor: move;
+  cursor: default;
   isolation: isolate;
 
   // Match the More button's inset background without covering the adjacent chevron.

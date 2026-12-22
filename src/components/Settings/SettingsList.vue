@@ -1082,6 +1082,15 @@ export default {
   background-color: var(--el-color-danger-light-9);
 }
 
+.settings-list__action :deep(.settings-list__row-icon:first-child:enabled:not(.is-loading):active) {
+  background-color: var(--el-color-primary-light-8);
+  transition-duration: 0s;
+
+  .settings-list--danger & {
+    background-color: var(--el-color-danger-light-8);
+  }
+}
+
 .settings-list--danger-selection :deep(.el-checkbox__input:not(.is-disabled)) {
   --el-checkbox-checked-bg-color: var(--el-color-danger);
   --el-checkbox-checked-input-border-color: var(--el-color-danger);

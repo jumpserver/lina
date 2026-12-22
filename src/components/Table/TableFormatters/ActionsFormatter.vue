@@ -6,7 +6,7 @@
   >
     <div v-if="actions.length > 0 || moreActions.length > 0" class="table-actions-group">
       <el-tooltip
-        v-for="action in actions"
+        v-for="(action, index) in actions"
         :key="action.name"
         :content="getActionTip(action)"
         :trigger-keys="[]"
@@ -17,7 +17,10 @@
         <span class="table-action-trigger">
           <el-button
             v-bind="getButtonProps(action)"
-            :class="{ 'is-icon-action': action.icon }"
+            :class="{
+              'is-icon-action': action.icon,
+              'table-first-action': index === 0 && action.icon
+            }"
             class="table-action-btn"
             @click="handleActionClick(action)"
           >
@@ -403,7 +406,7 @@ export default {
           ? {
               '--el-button-hover-text-color': `var(--el-color-${hoverType})`,
               '--el-button-hover-border-color': `var(--el-color-${hoverType})`,
-              '--el-button-hover-bg-color': 'var(--el-button-bg-color)'
+              '--el-button-hover-bg-color': `var(--el-color-${hoverType}-light-9)`
             }
           : undefined
       }

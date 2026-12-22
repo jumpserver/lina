@@ -1339,7 +1339,7 @@ body .el-message-box {
   }
 
   &:hover:not(.is-disabled),
-  &:focus:not(.is-disabled, :where(.el-data-table--pointer .table-action-btn)),
+  &:focus:not(.is-disabled, .table-first-action, :where(.el-data-table--pointer .table-action-btn)),
   &:active:not(.is-disabled) {
     color: #fff;
     background-color: var(--color-primary);
@@ -1350,6 +1350,28 @@ body .el-message-box {
     .el-icon {
       color: #fff;
     }
+  }
+}
+
+// Keep the leading row action tinted while other icon buttons retain their own styles.
+.el-button.table-first-action:enabled:not(.is-disabled, .is-loading) {
+  @include mixin.table-action-button(color-mix(in srgb, currentColor 12%, transparent));
+
+  @each $type in primary, success, warning, danger, info {
+    &.el-button--#{$type} {
+      --el-button-text-color: var(--el-color-#{$type});
+      --el-button-bg-color: var(--el-color-#{$type}-light-9);
+      --el-button-border-color: var(--el-color-#{$type}-light-5);
+      --el-button-hover-text-color: var(--el-color-#{$type}-dark-2);
+      --el-button-hover-bg-color: var(--el-color-#{$type}-light-8);
+      --el-button-hover-border-color: var(--el-color-#{$type}-light-3);
+    }
+  }
+
+  > span,
+  i,
+  .el-icon {
+    color: inherit;
   }
 }
 
