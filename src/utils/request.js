@@ -14,7 +14,11 @@ import store from '@/store'
 import axiosRetry from 'axios-retry'
 import { getRouter } from '@/router/registry'
 import { getRequestOrgId } from './requestOrg'
-import { applyWorkspaceHeader, mayBeMissingWorkspace } from './jms/opsWorkspace'
+import {
+  applyWorkspaceHeader,
+  mayBeMissingWorkspace,
+  workspaceHeaderForRoute
+} from './jms/opsWorkspace'
 import { BASE_API, LOGIN_PATH, LOGOUT_PATH } from '@/utils/env'
 import { isWebSessionLoggingOut } from '@/utils/webSessionLock'
 import { preferenceStorage as localStorage } from '@/utils/storage'
@@ -58,10 +62,10 @@ function beforeRequestAddToken(config) {
 }
 
 function beforeRequestAddWorkspace(config) {
-  // Job center requests run in the selected workspace (personal without a header).
-  // Console pages manage workspaces by id and must not inherit the workbench selection.
-  const routePath = getRouter()?.currentRoute?.value?.path
-  applyWorkspaceHeader(config, store.getters['opsWorkspace/headerId'], { routePath })
+  // Requests on a workspace page (/workbench/ops/w/:workspaceId/) run in that workspace.
+  // Other pages send no header (the personal workspace) unless they name one explicitly.
+  const route = getRouter()?.currentRoute?.value
+  applyWorkspaceHeader(config, workspaceHeaderForRoute(route))
 }
 
 function beforeRequestSetLicenseErrorPolicy(config) {
@@ -261,8 +265,8 @@ service.interceptors.response.use(
     }
 
     if (mayBeMissingWorkspace(error) && !error.config.skipWorkspaceCheck) {
-      // The selected team workspace may have been deleted or left: fall back to personal.
-      store.dispatch('opsWorkspace/verify')
+      // The team workspace may have been deleted or left: its page then shows it as unavailable.
+      store.dispatch('opsWorkspace/revalidate')
     }
 
     await ifUnauthorized({ response, error })

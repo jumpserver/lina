@@ -39,7 +39,6 @@
       </slot>
       <template #rightSide>
         <slot name="headingRightSide" />
-        <component :is="iHeadingAddon" v-if="iHeadingAddon" />
       </template>
     </PageHeading>
     <PageContent :class="{ disabled: disabled }" class="page-content">
@@ -71,7 +70,7 @@ import { toSentenceCase } from '@/utils/common/index'
 import { isSubPageRoute } from '@/utils/vue'
 import i18n from '@/i18n/i18n'
 import pageContentLayout from '../pageContentLayout'
-import { PAGE_HEADING_ADDON } from './headingAddon'
+import { PAGE_HEADING_HIDDEN } from './headingVisibility'
 import { unref } from 'vue'
 
 export default {
@@ -84,14 +83,14 @@ export default {
     EnterpriseUpgradeMask
   },
   inject: {
-    headingAddon: {
-      from: PAGE_HEADING_ADDON,
+    headingHiddenBy: {
+      from: PAGE_HEADING_HIDDEN,
       default: null
     }
   },
   provide() {
-    // Only the outermost page of a route shows the addon.
-    return { [PAGE_HEADING_ADDON]: null }
+    // Only the outermost page of a route can hide its heading.
+    return { [PAGE_HEADING_HIDDEN]: null }
   },
   props: {
     disabled: {
@@ -140,7 +139,11 @@ export default {
       return this.title === 'null' || this.title === null
     },
     showHeading() {
-      return !this.hideHeading && (this.iTitle || this.iHelpMessage)
+      return !this.hideHeading && !this.headingHiddenByShell && (this.iTitle || this.iHelpMessage)
+    },
+    headingHiddenByShell() {
+      if (!this.headingHiddenBy || unref(this.drawerContentRuntime)?.isDrawer) return false
+      return Boolean(this.headingHiddenBy(this.$route))
     },
     iTitle() {
       if (this.noTitle) {
@@ -173,9 +176,6 @@ export default {
     },
     iHelpMessage() {
       return this.helpMessage || this.helpTip
-    },
-    iHeadingAddon() {
-      return unref(this.drawerContentRuntime)?.isDrawer ? null : this.headingAddon
     }
   },
   watch: {

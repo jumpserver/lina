@@ -79,6 +79,7 @@ const pageContentLayout = await load('layout/components/pageContentLayout.js', {
 })
 const TabPage = await load('layout/components/TabPage/index.vue', {
   pageContentLayout,
+  PAGE_HEADING_HIDDEN: Symbol('pageHeadingHidden'),
   Icon: {},
   Page: {},
   TAB_NAVIGATION_CONTEXT,
@@ -650,7 +651,7 @@ test('a custom page back action works with short history while dashboards remain
     EnterpriseUpgradeMask: {},
     UserConfirmDialog: {},
     isSubPageRoute: () => true,
-    PAGE_HEADING_ADDON: Symbol('pageHeadingAddon'),
+    PAGE_HEADING_HIDDEN: Symbol('pageHeadingHidden'),
     unref,
     window: { history }
   })

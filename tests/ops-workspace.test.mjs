@@ -4,17 +4,19 @@ import {
   WORKSPACE_HEADER,
   applyWorkspaceHeader,
   assetRequestsUrl,
-  getStoredWorkspaceId,
   getWorkspacePerms,
   isUserInList,
-  isWorkspaceRoute,
+  legacyJobCenterLocation,
   mayBeMissingWorkspace,
   memberCandidatesUrl,
-  resolveCurrentWorkspace,
+  resolveWorkspaceRef,
   responseCount,
+  routeWorkspaceRef,
   shouldShowApprovals,
   sortWorkspaces,
-  storeWorkspaceId
+  workspaceHeaderForRoute,
+  workspaceRef,
+  workspaceRequestConfig
 } from '../src/utils/jms/opsWorkspace.js'
 import {
   buildAutoApprovalRulePayload,
@@ -28,8 +30,12 @@ import {
   buildPublishPayload,
   copiedTemplateRoute,
   copyPermission,
+  copyTargets,
+  defaultCopyTarget,
+  libraryCopyRequest,
   libraryItemUrl
 } from '../src/views/ops/Library/library.js'
+import { sortScheduledJobs } from '../src/views/ops/Overview/overview.js'
 import { formatUserNames } from '../src/views/ops/Workspace/components/assetPool.js'
 
 const ALL_ACTIONS = ['view', 'run', 'edit', 'stop', 'manage']
@@ -99,27 +105,6 @@ test('axios header objects are supported', () => {
   }
   applyWorkspaceHeader({ url: '/api/v1/ops/jobs/', headers, workspace: false }, 'ws-1')
   assert.equal(values.has(WORKSPACE_HEADER), false)
-})
-
-test('only workbench pages send the workbench selection', () => {
-  const on = (routePath) =>
-    applyWorkspaceHeader({ url: '/api/v1/ops/workspaces/', headers: {} }, 'ws-1', { routePath })
-  assert.equal(on('/workbench/ops/job').headers[WORKSPACE_HEADER], 'ws-1')
-  assert.equal(on('/workbench/myassets/file-transfer').headers[WORKSPACE_HEADER], 'ws-1')
-  // Administrators work on workspaces they may not belong to.
-  assert.equal(on('/console/ops/workspaces').headers[WORKSPACE_HEADER], undefined)
-  assert.equal(on('/settings/tasks').headers[WORKSPACE_HEADER], undefined)
-  // Without a router (tests, early bootstrap) the selection still applies.
-  assert.equal(on(undefined).headers[WORKSPACE_HEADER], 'ws-1')
-  // An explicit header is kept on any page.
-  const explicit = applyWorkspaceHeader(
-    { url: '/api/v1/ops/jobs/', headers: { [WORKSPACE_HEADER]: 'ws-2' } },
-    'ws-1',
-    { routePath: '/console/ops/workspaces' }
-  )
-  assert.equal(explicit.headers[WORKSPACE_HEADER], 'ws-2')
-  assert.equal(isWorkspaceRoute('/workbench'), false)
-  assert.equal(isWorkspaceRoute(null), false)
 })
 
 test('a 404 is only suspicious for requests scoped to a team workspace', () => {
@@ -192,7 +177,7 @@ test('the personal workspace belongs to its user', () => {
   assert.equal(perms.manage, true)
   assert.equal(perms.quickRun, true)
   // Before the workspace list loads.
-  const placeholder = getWorkspacePerms(resolveCurrentWorkspace([], ''))
+  const placeholder = getWorkspacePerms(resolveWorkspaceRef([], 'personal'))
   assert.equal(placeholder.isPersonal, true)
   assert.equal(placeholder.edit, true)
   assert.equal(placeholder.quickRun, true)
@@ -321,20 +306,50 @@ test('templates are published by type and id', () => {
   assert.throws(() => buildPublishPayload('job', adhoc))
 })
 
-test('copies open the new template of the current workspace', () => {
+test('copies go to the chosen workspace and open there', () => {
   assert.equal(libraryItemUrl('i1'), '/api/v1/ops/library-items/i1/')
   assert.equal(libraryItemUrl('i1', 'copy'), '/api/v1/ops/library-items/i1/copy/')
-  assert.deepEqual(copiedTemplateRoute({ id: 'n1', resource_type: 'adhoc' }), {
+  const target = team('t1', 'maintainer')
+  // The header names the target, whatever page the market is opened on.
+  assert.deepEqual(libraryCopyRequest({ id: 'i1' }, { workspace: target, name: ' deploy ' }), {
+    url: '/api/v1/ops/library-items/i1/copy/',
+    data: { name: 'deploy' },
+    config: { headers: { [WORKSPACE_HEADER]: 't1' } }
+  })
+  // The personal workspace is named by its id too; before the list loads, by no header.
+  assert.deepEqual(libraryCopyRequest({ id: 'i1' }, { workspace: personal, name: 'x' }).config, {
+    headers: { [WORKSPACE_HEADER]: 'p' }
+  })
+  assert.deepEqual(libraryCopyRequest({ id: 'i1' }, { workspace: null, name: 'x' }).config, {
+    workspace: false
+  })
+  assert.deepEqual(copiedTemplateRoute({ id: 'n1', resource_type: 'adhoc' }, target), {
     name: 'AdhocDetail',
-    params: { id: 'n1' }
+    params: { workspaceId: 't1', id: 'n1' }
   })
-  assert.deepEqual(copiedTemplateRoute({ id: 'n2', resource_type: 'playbook' }), {
+  assert.deepEqual(copiedTemplateRoute({ id: 'n2', resource_type: 'playbook' }, personal), {
     name: 'PlaybookDetail',
-    params: { id: 'n2' }
+    params: { workspaceId: 'personal', id: 'n2' }
   })
-  assert.equal(copiedTemplateRoute(null), null)
+  assert.equal(copiedTemplateRoute(null, target), null)
   assert.equal(copyPermission({ resource_type: { value: 'playbook' } }), 'ops.add_playbook')
   assert.equal(copyPermission({ resource_type: 'adhoc' }), 'ops.add_adhoc')
+})
+
+test('templates are copied into workspaces where the user edits', () => {
+  const list = [personal, team('a', 'viewer'), team('b', 'maintainer'), team('c', 'owner')]
+  const targets = copyTargets(list)
+  assert.deepEqual(
+    targets.map((item) => item.id),
+    ['p', 'b', 'c']
+  )
+  // The workspace the user came from, by URL ref or id, else the personal one.
+  assert.equal(defaultCopyTarget(targets, 'c').id, 'c')
+  assert.equal(defaultCopyTarget(targets, 'personal').id, 'p')
+  assert.equal(defaultCopyTarget(targets, 'a').id, 'p')
+  assert.equal(defaultCopyTarget(targets, '').id, 'p')
+  assert.equal(defaultCopyTarget([team('b', 'owner')], '').id, 'b')
+  assert.equal(defaultCopyTarget([], 'b'), null)
 })
 
 test('asset request lists are filtered by the backend', () => {
@@ -377,14 +392,6 @@ test('related users are listed by name and username', () => {
   assert.equal(formatUserNames(undefined), '')
 })
 
-test('the selection falls back to the personal workspace', () => {
-  const list = [team('a', 'viewer'), personal]
-  assert.equal(resolveCurrentWorkspace(list, 'a').id, 'a')
-  assert.equal(resolveCurrentWorkspace(list, 'gone').id, 'p')
-  assert.equal(resolveCurrentWorkspace(list, '').id, 'p')
-  assert.equal(getWorkspacePerms(resolveCurrentWorkspace([], 'gone')).isPersonal, true)
-})
-
 test('the personal workspace is listed first', () => {
   const sorted = sortWorkspaces([team('b', 'owner'), personal, team('a', 'viewer')])
   assert.deepEqual(
@@ -393,33 +400,99 @@ test('the personal workspace is listed first', () => {
   )
 })
 
-test('the selection is remembered per organization and survives broken storage', (t) => {
-  const values = new Map()
-  const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
-  t.after(() => {
-    if (original) Object.defineProperty(globalThis, 'localStorage', original)
-    else delete globalThis.localStorage
-  })
-  Object.defineProperty(globalThis, 'localStorage', {
-    configurable: true,
-    value: {
-      getItem: (key) => values.get(key) ?? null,
-      setItem: (key, value) => values.set(key, value),
-      removeItem: (key) => values.delete(key)
-    }
-  })
-  storeWorkspaceId('org-1', 'ws-1')
-  assert.equal(getStoredWorkspaceId('org-1'), 'ws-1')
-  assert.equal(getStoredWorkspaceId('org-2'), '')
-  storeWorkspaceId('org-1', '')
-  assert.equal(getStoredWorkspaceId('org-1'), '')
+const UUID = '6f2b7c1e-0d4a-4e57-9a3b-2c1d0e9f8a7b'
+const route = (path, workspaceId) => ({ path, params: workspaceId ? { workspaceId } : {} })
 
-  Object.defineProperty(globalThis, 'localStorage', {
-    configurable: true,
-    get() {
-      throw new Error('denied')
-    }
+test('workspace pages send the workspace of their URL', () => {
+  const page = route(`/workbench/ops/w/${UUID}/executions/e1`, UUID)
+  assert.equal(routeWorkspaceRef(page), UUID)
+  assert.equal(workspaceHeaderForRoute(page), UUID)
+  // `personal` is the user's own personal workspace: no header.
+  assert.equal(workspaceHeaderForRoute(route('/workbench/ops/w/personal/job', 'personal')), '')
+  // The real id of the personal workspace is sent like any other.
+  assert.equal(workspaceHeaderForRoute(route('/workbench/ops/w/p/job', 'p')), 'p')
+  // Everywhere else: no workspace, so nothing runs in a team workspace by accident.
+  for (const path of [
+    '/workbench/ops',
+    '/workbench/assets/file-transfer',
+    '/console/ops/workspaces',
+    '/settings/tasks'
+  ]) {
+    assert.equal(workspaceHeaderForRoute(route(path, UUID)), null, path)
+  }
+  assert.equal(workspaceHeaderForRoute(undefined), null)
+  assert.equal(workspaceHeaderForRoute(route('/workbench/ops/w/', '')), null)
+
+  const send = (r) =>
+    applyWorkspaceHeader({ url: '/api/v1/ops/jobs/', headers: {} }, workspaceHeaderForRoute(r))
+      .headers[WORKSPACE_HEADER]
+  assert.equal(send(page), UUID)
+  assert.equal(send(route('/workbench/ops/w/personal', 'personal')), undefined)
+  assert.equal(send(route('/console/ops/workspaces')), undefined)
+})
+
+test('requests can name their workspace explicitly', () => {
+  assert.deepEqual(workspaceRequestConfig(UUID, { disableFlashErrorMsg: true }), {
+    disableFlashErrorMsg: true,
+    headers: { [WORKSPACE_HEADER]: UUID }
   })
-  assert.doesNotThrow(() => storeWorkspaceId('org-1', 'ws-1'))
-  assert.equal(getStoredWorkspaceId('org-1'), '')
+  assert.deepEqual(workspaceRequestConfig('personal'), { workspace: false })
+  assert.deepEqual(workspaceRequestConfig(''), { workspace: false })
+  // The explicit header wins over the page's workspace.
+  const config = workspaceRequestConfig('other', { url: '/api/v1/ops/jobs/' })
+  assert.equal(applyWorkspaceHeader(config, UUID).headers[WORKSPACE_HEADER], 'other')
+  // And `personal` drops whatever the page would send.
+  const personalConfig = workspaceRequestConfig('personal', { url: '/api/v1/ops/jobs/' })
+  assert.equal(applyWorkspaceHeader(personalConfig, UUID).headers[WORKSPACE_HEADER], undefined)
+})
+
+test('URL refs resolve in the workspace list', () => {
+  const list = [team('a', 'viewer'), personal]
+  assert.equal(resolveWorkspaceRef(list, 'a').id, 'a')
+  assert.equal(resolveWorkspaceRef(list, 'personal').id, 'p')
+  assert.equal(resolveWorkspaceRef(list, 'p').id, 'p')
+  assert.equal(resolveWorkspaceRef(list, null).id, 'p')
+  // Unknown ids (deleted, left, another organization) are unavailable, not personal.
+  assert.equal(resolveWorkspaceRef(list, 'gone'), null)
+  assert.equal(resolveWorkspaceRef([], 'personal').id, '')
+  assert.equal(workspaceRef(team('a', 'viewer')), 'a')
+  assert.equal(workspaceRef(personal), 'personal')
+})
+
+test('former job center pages open in the personal workspace or the home', () => {
+  const go = (path, query = {}) => {
+    const { path: target, query: targetQuery } = legacyJobCenterLocation({ path, query })
+    return Object.keys(targetQuery).length
+      ? `${target}?${new URLSearchParams(targetQuery)}`
+      : target
+  }
+  const w = '/workbench/ops/w/personal'
+  assert.equal(go('/workbench/ops/job'), `${w}/job`)
+  assert.equal(go('/workbench/ops/job/j1'), `${w}/job/j1`)
+  assert.equal(go('/workbench/ops/job/j1/update'), `${w}/job/j1/update`)
+  assert.equal(go('/workbench/ops/job/create', { type: 'playbook' }), `${w}/job/create?type=playbook`)
+  assert.equal(go('/workbench/ops/executions/e1/', { oid: 'o1' }), `${w}/executions/e1?oid=o1`)
+  assert.equal(go('/workbench/ops/templates', { tab: 'Playbook' }), `${w}/templates?tab=Playbook`)
+  assert.equal(go('/workbench/ops/command/c1'), `${w}/command/c1`)
+  assert.equal(go('/workbench/ops/command/c1/update'), `${w}/command/c1/update`)
+  assert.equal(go('/workbench/ops/playbook/p1'), `${w}/playbook/p1`)
+  assert.equal(go('/workbench/ops/adhoc'), `${w}/quick-job`)
+  assert.equal(go('/workbench/ops/workspace'), `${w}/settings`)
+  assert.equal(go('/workbench/ops/library'), '/workbench/ops?tab=library')
+  assert.equal(go('/workbench/ops/approvals', { oid: 'o1' }), '/workbench/ops?oid=o1&tab=approvals')
+  assert.equal(go('/workbench/ops'), '/workbench/ops')
+  assert.equal(legacyJobCenterLocation({ path: '/workbench/ops/job', hash: '#x' }).hash, '#x')
+})
+
+test('paused schedules are listed first', () => {
+  const jobs = sortScheduledJobs([
+    { id: 1, name: 'b' },
+    { id: 2, name: 'c', schedule_paused_reason: 'The owner left the workspace' },
+    { id: 3, name: 'a' }
+  ])
+  assert.deepEqual(
+    jobs.map((job) => job.id),
+    [2, 3, 1]
+  )
+  assert.deepEqual(sortScheduledJobs(null), [])
 })

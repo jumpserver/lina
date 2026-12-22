@@ -20,6 +20,7 @@ import { GenericCreateUpdateForm } from '@/layout/components'
 import { MY_WORKSPACES_URL } from '@/store/modules/opsWorkspace'
 
 // Creates a team workspace in the current organization, or edits the name and description of one.
+// The caller decides where to go after creating one (usually into it).
 export default {
   name: 'WorkspaceFormDialog',
   components: { Dialog, GenericCreateUpdateForm },
@@ -49,7 +50,6 @@ export default {
       this.$message.success(this.$t(this.workspace ? 'UpdateSuccessMsg' : 'CreateSuccessMsg'))
       this.$emit('update:visible', false)
       await this.$store.dispatch('opsWorkspace/load', { force: true })
-      if (!this.workspace) await this.$store.dispatch('opsWorkspace/switch', workspace.id)
       this.$emit('saved', workspace)
     }
   }

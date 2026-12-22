@@ -28,7 +28,7 @@ export default {
     workspace: { type: Object, required: true },
     canManage: { type: Boolean, default: false }
   },
-  emits: ['updated'],
+  emits: ['updated', 'deleted'],
   data() {
     return {
       showEditDialog: false
@@ -120,8 +120,7 @@ export default {
       }
       await this.$axios.delete(this.url)
       this.$message.success(this.$t('DeleteSuccessMsg'))
-      await this.$store.dispatch('opsWorkspace/reset')
-      await this.$store.dispatch('opsWorkspace/load', { force: true })
+      this.$emit('deleted')
     }
   }
 }

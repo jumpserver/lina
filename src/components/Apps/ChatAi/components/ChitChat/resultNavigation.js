@@ -41,6 +41,8 @@ const resourceRoutes = [
     resources: ['ops_jobs'],
     actions: ['list', 'retrieve'],
     name: 'JobDetail',
+    // Tool calls send no workspace header, so they read the personal workspace.
+    params: { workspaceId: 'personal' },
     permission: 'ops.view_job'
   },
   {
@@ -92,7 +94,7 @@ export function resultDetailRoute(card, row, router, currentRoute) {
     return null
   }
 
-  const location = { name: target.name, params: { id } }
+  const location = { name: target.name, params: { ...target.params, id } }
   // Lina's request client uses oid before the active organization. Preserve
   // this one trusted page parameter, never query parameters from tool output.
   const oid = currentRoute?.query?.oid

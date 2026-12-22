@@ -182,6 +182,7 @@ import { toSentenceCase } from '@/utils/common/index'
 import { isSubPageRoute, resolveAsyncComponentCompat } from '@/utils/vue'
 import { scopedLocalStorage as localStorage } from '@/utils/storage'
 import Page from '../Page/'
+import { PAGE_HEADING_HIDDEN } from '../Page/headingVisibility'
 import pageContentLayout from '../pageContentLayout'
 
 const TAB_FADE_WIDTH = 28
@@ -197,6 +198,8 @@ export default {
     settingsLeaveGuard: { default: null },
     // Only the outermost TabPage owns the page heading.
     tabPageHeadingOwned: { default: false },
+    // A route shell can show the heading instead (see Page).
+    headingHiddenBy: { from: PAGE_HEADING_HIDDEN, default: null },
     tabNavigationContext: {
       from: TAB_NAVIGATION_CONTEXT,
       default: () => ({ scope: TAB_NAVIGATION_SCOPE.ROUTE })
@@ -330,6 +333,7 @@ export default {
         !this.$slots.heading &&
         !this.$slots.headingRightSide &&
         !this.tabPageHeadingOwned &&
+        !this.headingHiddenBy?.(this.$route) &&
         !this.$attrs.hideHeading &&
         !this.$attrs['hide-heading'] &&
         this.effectiveNavigationScope === TAB_NAVIGATION_SCOPE.ROUTE &&

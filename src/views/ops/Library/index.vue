@@ -1,11 +1,9 @@
 <template>
   <div>
-    <GenericListPage
-      ref="list"
-      :header-actions="headerActions"
-      :help-tip="$t('OpsLibrary.Help')"
-      :table-config="tableConfig"
-    />
+    <el-alert type="info" :closable="false" class="ops-library__intro">
+      {{ $t('OpsLibrary.Help') }}
+    </el-alert>
+    <GenericListTable ref="list" :header-actions="headerActions" :table-config="tableConfig" />
     <LibraryItemPreview
       v-if="previewing"
       :item="previewing"
@@ -24,18 +22,19 @@
 </template>
 
 <script lang="jsx">
-import { GenericListPage } from '@/layout/components'
-import { copiedTemplateRoute, copyPermission, LIBRARY_URL } from './library'
+import GenericListTable from '@/layout/components/GenericListTable'
+import { copiedTemplateRoute, copyPermission, copyTargets, LIBRARY_URL } from './library'
 import LibraryItemDialog from './LibraryItemDialog.vue'
 import LibraryItemPreview from './LibraryItemPreview.vue'
 
 /**
- * The template market: templates published by system administrators, shared by
- * every organization. Members copy them into the current workspace.
+ * The template market, a tab of the job center home: templates published by system
+ * administrators, shared by every organization. Users copy them into a workspace
+ * where they have the edit role.
  */
 export default {
   name: 'OpsLibrary',
-  components: { GenericListPage, LibraryItemDialog, LibraryItemPreview },
+  components: { GenericListTable, LibraryItemDialog, LibraryItemPreview },
   data() {
     const vm = this
     const canChange = this.$hasPerm('ops.change_libraryitem')
@@ -124,8 +123,9 @@ export default {
   },
   methods: {
     canCopy(item) {
-      // Copies go to the current workspace, which needs the edit role there.
-      return this.$store.getters['opsWorkspace/perms'].edit && this.$hasPerm(copyPermission(item))
+      // Copies need the edit role in the target workspace.
+      const workspaces = this.$store.getters['opsWorkspace/workspaces']
+      return copyTargets(workspaces).length > 0 && this.$hasPerm(copyPermission(item))
     },
     preview(item) {
       this.previewing = item
@@ -137,11 +137,12 @@ export default {
     reloadTable() {
       this.$refs.list?.reloadTable?.()
     },
-    onDone(result) {
+    onDone(result, workspace) {
       const mode = this.dialog?.mode
       this.dialog = null
       if (mode === 'copy') {
-        const route = copiedTemplateRoute(result)
+        // Open the copy in the workspace it was copied into.
+        const route = copiedTemplateRoute(result, workspace)
         if (route) this.$router.push(route)
         return
       }
@@ -150,3 +151,9 @@ export default {
   }
 }
 </script>
+
+<style lang="scss" scoped>
+.ops-library__intro {
+  margin-bottom: 12px;
+}
+</style>

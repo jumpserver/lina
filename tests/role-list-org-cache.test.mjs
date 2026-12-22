@@ -46,6 +46,7 @@ const pageContentLayout = await load('layout/components/pageContentLayout.js', {
 })
 const TabPage = await load('layout/components/TabPage/index.vue', {
   pageContentLayout,
+  PAGE_HEADING_HIDDEN: Symbol('pageHeadingHidden'),
   isSubPageRoute: () => false,
   Icon: {},
   Page: {},

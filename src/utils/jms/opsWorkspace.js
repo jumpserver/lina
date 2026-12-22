@@ -1,40 +1,16 @@
-// Job center workspaces: request header, persisted selection and capabilities.
+// Job center workspaces: routes, request header and capabilities.
 // Kept free of app imports so it can be unit tested with the Node test runner.
 
 export const WORKSPACE_HEADER = 'X-JMS-WORKSPACE'
 export const WORKSPACE_ACTIONS = ['view', 'run', 'edit', 'stop', 'manage']
 
-const STORAGE_PREFIX = 'jms_ops_workspace:'
+// The job center home lists the workspaces; each workspace has its pages under
+// `/workbench/ops/w/:workspaceId/`. `personal` names the user's own personal workspace.
+export const JOB_CENTER_PATH = '/workbench/ops'
+export const WORKSPACE_PATH_PREFIX = `${JOB_CENTER_PATH}/w/`
+export const PERSONAL_WORKSPACE_REF = 'personal'
+
 const OPS_API_PATTERN = /\/api\/v1\/ops\//
-
-function getStorage() {
-  try {
-    return globalThis.localStorage || null
-  } catch {
-    // Browsers can deny access to the storage object itself.
-    return null
-  }
-}
-
-// The selection is remembered per organization: team workspaces never span organizations.
-export function getStoredWorkspaceId(orgId) {
-  try {
-    return getStorage()?.getItem(STORAGE_PREFIX + (orgId || '')) || ''
-  } catch {
-    return ''
-  }
-}
-
-export function storeWorkspaceId(orgId, workspaceId) {
-  try {
-    const storage = getStorage()
-    const key = STORAGE_PREFIX + (orgId || '')
-    if (workspaceId) storage?.setItem(key, workspaceId)
-    else storage?.removeItem(key)
-  } catch {
-    // The selection stays in memory when storage is unavailable.
-  }
-}
 
 export function isTeamWorkspace(workspace) {
   const type = workspace?.type?.value ?? workspace?.type
@@ -45,10 +21,56 @@ export function isWorkspaceScopedUrl(url) {
   return typeof url === 'string' && OPS_API_PATTERN.test(url)
 }
 
-// Job center pages live in the workbench. Console and settings pages work on
-// workspaces they name explicitly, whatever is selected in the workbench.
-export function isWorkspaceRoute(path) {
-  return typeof path === 'string' && path.startsWith('/workbench/')
+// How a workspace is named in job center URLs.
+export function workspaceRef(workspace) {
+  return isTeamWorkspace(workspace) ? workspace.id : PERSONAL_WORKSPACE_REF
+}
+
+// The workspace a page works in: the `workspaceId` of `/workbench/ops/w/` routes, else null.
+export function routeWorkspaceRef(route) {
+  const path = route?.path
+  if (typeof path !== 'string' || !path.startsWith(WORKSPACE_PATH_PREFIX)) return null
+  const ref = route.params?.workspaceId
+  return typeof ref === 'string' && ref ? ref : null
+}
+
+/**
+ * The `X-JMS-WORKSPACE` value for requests made on a route: the workspace id of
+ * workspace pages, '' for the `personal` alias (no header means the personal
+ * workspace) and null elsewhere, so other pages never run in a team workspace.
+ */
+export function workspaceHeaderForRoute(route) {
+  const ref = routeWorkspaceRef(route)
+  if (ref === null) return null
+  return ref === PERSONAL_WORKSPACE_REF ? '' : ref
+}
+
+// Request config naming a workspace explicitly, whatever page the request is made on.
+export function workspaceRequestConfig(ref, config = {}) {
+  if (!ref || ref === PERSONAL_WORKSPACE_REF) return { ...config, workspace: false }
+  return { ...config, headers: { ...config.headers, [WORKSPACE_HEADER]: ref } }
+}
+
+// Used until the workspace list loads. The backend gives users every action in their
+// personal workspace.
+export const PERSONAL_WORKSPACE_PLACEHOLDER = Object.freeze({
+  id: '',
+  name: '',
+  type: { value: 'personal' },
+  my_role: { value: 'owner' },
+  my_actions: WORKSPACE_ACTIONS,
+  can_quick_run: true,
+  settings: {}
+})
+
+// The workspace a ref names in the user's workspace list: `personal` (or nothing) is the
+// personal workspace, an id any listed workspace. Null when the id is not listed.
+export function resolveWorkspaceRef(workspaces, ref) {
+  const list = Array.isArray(workspaces) ? workspaces : []
+  if (!ref || ref === PERSONAL_WORKSPACE_REF) {
+    return list.find((item) => !isTeamWorkspace(item)) || PERSONAL_WORKSPACE_PLACEHOLDER
+  }
+  return list.find((item) => item?.id === ref) || null
 }
 
 function getHeader(headers, name) {
@@ -67,15 +89,15 @@ export function hasWorkspaceHeader(config) {
 }
 
 /**
- * Send the selected workspace with job center requests.
+ * Send the workspace with job center requests.
  *
  * - `config.workspace === false` sends no workspace (the personal workspace), e.g. to
  *   list the requester's own authorized accounts for an asset request.
- * - An explicit header wins over the selection.
- * - Without a selection the backend uses the personal workspace.
- * - With `routePath`, only requests made on workbench pages carry the selection.
+ * - An explicit header wins over `workspaceId`.
+ * - Without `workspaceId` (the personal workspace, pages outside the job center)
+ *   no header is sent.
  */
-export function applyWorkspaceHeader(config, workspaceId, { routePath } = {}) {
+export function applyWorkspaceHeader(config, workspaceId) {
   if (!config) return config
   config.headers = config.headers || {}
   if (config.workspace === false) {
@@ -84,7 +106,6 @@ export function applyWorkspaceHeader(config, workspaceId, { routePath } = {}) {
   }
   if (getHeader(config.headers, WORKSPACE_HEADER) || !workspaceId) return config
   if (!isWorkspaceScopedUrl(config.url)) return config
-  if (routePath !== undefined && !isWorkspaceRoute(routePath)) return config
   config.headers[WORKSPACE_HEADER] = workspaceId
   return config
 }
@@ -102,28 +123,6 @@ export function sortWorkspaces(workspaces) {
     if (teamA !== teamB) return teamA ? 1 : -1
     return String(a?.name || '').localeCompare(String(b?.name || ''))
   })
-}
-
-// Used until the workspace list loads. The backend gives users every action in their
-// personal workspace.
-export const PERSONAL_WORKSPACE_PLACEHOLDER = Object.freeze({
-  id: '',
-  name: '',
-  type: { value: 'personal' },
-  my_role: { value: 'owner' },
-  my_actions: WORKSPACE_ACTIONS,
-  can_quick_run: true,
-  settings: {}
-})
-
-// The selected team workspace, else the personal one (the backend default without a header).
-export function resolveCurrentWorkspace(workspaces, currentId) {
-  const list = Array.isArray(workspaces) ? workspaces : []
-  if (currentId) {
-    const team = list.find((item) => item?.id === currentId && isTeamWorkspace(item))
-    if (team) return team
-  }
-  return list.find((item) => !isTeamWorkspace(item)) || PERSONAL_WORKSPACE_PLACEHOLDER
 }
 
 /**
@@ -192,4 +191,31 @@ export function responseCount(data) {
 // see it while they have requests to process.
 export function shouldShowApprovals({ hasPerm, count }) {
   return Boolean(hasPerm) || Number(count) > 0
+}
+
+// Tabs of the job center home, selected by `?tab=`.
+export const HOME_TABS = Object.freeze({
+  workspaces: 'workspaces',
+  library: 'library',
+  approvals: 'approvals'
+})
+
+// Former `/workbench/ops/<tail>` pages. All jobs and templates created before workspaces
+// were migrated to personal workspaces, so the workspace pages open the personal one.
+const LEGACY_HOME_TABS = [HOME_TABS.library, HOME_TABS.approvals]
+const LEGACY_RENAMED_TAILS = { adhoc: 'quick-job', workspace: 'settings' }
+
+export function legacyJobCenterLocation(to) {
+  const path = String(to?.path || '')
+  const base = `${JOB_CENTER_PATH}/`
+  const tail = path.startsWith(base) ? path.slice(base.length).replace(/\/+$/, '') : ''
+  const [head, ...rest] = tail.split('/')
+  const query = { ...to?.query }
+  const hash = to?.hash || ''
+  if (!head) return { path: JOB_CENTER_PATH, query, hash }
+  if (LEGACY_HOME_TABS.includes(head)) {
+    return { path: JOB_CENTER_PATH, query: { ...query, tab: head }, hash }
+  }
+  const mapped = [LEGACY_RENAMED_TAILS[head] || head, ...rest].join('/')
+  return { path: `${WORKSPACE_PATH_PREFIX}${PERSONAL_WORKSPACE_REF}/${mapped}`, query, hash }
 }

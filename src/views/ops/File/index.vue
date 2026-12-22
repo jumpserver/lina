@@ -1,8 +1,5 @@
 <template>
   <Page>
-    <template #headingRightSide>
-      <WorkspaceSwitcher :disabled="running" />
-    </template>
     <ConfirmRunAssetsDialog
       v-model:visible="showConfirmRunAssetsDialog"
       :is-running="running"
@@ -18,11 +15,9 @@
       show-icon
     />
     <div class="transfer-workspace">
-      <div v-if="!workspaceLoaded" v-loading="true" class="target-picker" />
       <!-- Team workspaces upload to assets of their pool granted for file upload. -->
       <WorkspacePoolAssetPicker
-        v-else-if="workspacePerms.isTeam"
-        :key="workspaceVersion"
+        v-if="workspacePerms.isTeam"
         class="target-picker"
         action="upload"
         :disabled="running"
@@ -30,7 +25,6 @@
       />
       <SelectJobAssetDialog
         v-else
-        :key="workspaceVersion"
         class="target-picker"
         base-url="/api/v1/perms/users/self/assets/?category__in!=database,web"
         :default-page-size="50"
@@ -260,7 +254,6 @@ import store from '@/store'
 import SelectJobAssetDialog from '@/views/ops/Adhoc/components/SelectJobAssetDialog.vue'
 import ConfirmRunAssetsDialog from '@/views/ops/Adhoc/components/ConfirmRunAssetsDialog.vue'
 import WorkspacePoolAssetPicker from '@/views/ops/Workspace/components/WorkspacePoolAssetPicker.vue'
-import WorkspaceSwitcher from '@/views/ops/Workspace/components/WorkspaceSwitcher.vue'
 import * as _ from 'lodash-es'
 
 export default {
@@ -268,7 +261,6 @@ export default {
   components: {
     ConfirmRunAssetsDialog,
     WorkspacePoolAssetPicker,
-    WorkspaceSwitcher,
     SelectJobAssetDialog,
     Page,
     IBox,
@@ -340,15 +332,10 @@ export default {
     }
   },
   computed: {
-    // File transfer creates job center upload jobs in the selected workspace.
+    // Upload jobs run in the workspace of the route (/workbench/ops/w/:workspaceId/file-transfer),
+    // or in the personal workspace when opened from the workbench menu.
     workspacePerms() {
       return this.$store.getters['opsWorkspace/perms']
-    },
-    workspaceLoaded() {
-      return this.$store.getters['opsWorkspace/loaded']
-    },
-    workspaceVersion() {
-      return this.$store.getters['opsWorkspace/version']
     },
     statusLabel() {
       return (
@@ -397,13 +384,6 @@ export default {
         account: this.runas,
         path: this.targetPath
       })
-    }
-  },
-  watch: {
-    workspaceVersion() {
-      // Targets and accounts of the previous workspace do not apply to the new one.
-      this.selectHosts = []
-      this.runas = ''
     }
   },
   mounted() {

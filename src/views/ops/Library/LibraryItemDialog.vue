@@ -13,6 +13,20 @@
       {{ help }}
     </el-alert>
     <el-form ref="form" :model="form" :rules="rules" label-position="top" @submit.prevent>
+      <el-form-item
+        v-if="mode === 'copy'"
+        :label="$t('OpsLibrary.TargetWorkspace')"
+        prop="workspaceId"
+      >
+        <el-select v-model="form.workspaceId" class="ops-library-dialog__workspace">
+          <el-option
+            v-for="workspace in targets"
+            :key="workspace.id"
+            :label="workspaceName(workspace)"
+            :value="workspace.id"
+          />
+        </el-select>
+      </el-form-item>
       <el-form-item :label="mode === 'copy' ? $t('OpsLibrary.CopyName') : $t('Name')" prop="name">
         <el-input v-model="form.name" maxlength="128" />
       </el-form-item>
@@ -25,12 +39,21 @@
 
 <script>
 import Dialog from '@/components/Dialog/index.vue'
-import { buildPublishPayload, LIBRARY_URL, libraryItemUrl } from './library'
+import { isTeamWorkspace } from '@/utils/jms/opsWorkspace'
+import {
+  buildPublishPayload,
+  copyTargets,
+  defaultCopyTarget,
+  LIBRARY_URL,
+  libraryCopyRequest,
+  libraryItemUrl
+} from './library'
 
 /**
  * Template market actions that take a name:
  * - `publish`: publish a snapshot of an ad hoc or playbook template (`resourceType`, `resource`);
- * - `copy`: copy a market template into the current workspace;
+ * - `copy`: copy a market template into a workspace where the user has the edit role,
+ *   by default the one they last opened;
  * - `edit`: change the name and description of a market template.
  */
 export default {
@@ -45,11 +68,20 @@ export default {
   emits: ['close', 'done'],
   data() {
     const source = this.item || this.resource || {}
+    const required = { required: true, message: this.$t('FieldRequiredError'), trigger: 'blur' }
+    const targets = this.mode === 'copy' ? this.copyTargets() : []
+    const lastRef = this.$store.getters['opsWorkspace/lastRef']
     return {
       submitting: false,
-      form: { name: source.name || '', comment: source.comment || '' },
+      targets,
+      form: {
+        name: source.name || '',
+        comment: source.comment || '',
+        workspaceId: defaultCopyTarget(targets, lastRef)?.id || ''
+      },
       rules: {
-        name: [{ required: true, message: this.$t('FieldRequiredError'), trigger: 'blur' }]
+        name: [required],
+        workspaceId: [{ ...required, trigger: 'change' }]
       }
     }
   },
@@ -72,6 +104,15 @@ export default {
     }
   },
   methods: {
+    copyTargets() {
+      return copyTargets(this.$store.getters['opsWorkspace/workspaces'])
+    },
+    workspaceName(workspace) {
+      return isTeamWorkspace(workspace) ? workspace.name : this.$t('OpsWorkspace.Personal')
+    },
+    targetWorkspace() {
+      return this.targets.find((workspace) => workspace.id === this.form.workspaceId) || null
+    },
     request() {
       const name = this.form.name.trim()
       if (this.mode === 'publish') {
@@ -79,8 +120,12 @@ export default {
         return this.$axios.post(LIBRARY_URL, payload)
       }
       if (this.mode === 'copy') {
-        // Copied into the workspace selected in the job center (the request header).
-        return this.$axios.post(libraryItemUrl(this.item.id, 'copy'), { name })
+        // The header names the target workspace, wherever the market is opened from.
+        const { url, data, config } = libraryCopyRequest(this.item, {
+          workspace: this.targetWorkspace(),
+          name
+        })
+        return this.$axios.post(url, data, config)
       }
       return this.$axios.patch(libraryItemUrl(this.item.id), { name, comment: this.form.comment })
     },
@@ -93,13 +138,14 @@ export default {
       this.submitting = true
       try {
         const data = await this.request()
+        const target = this.mode === 'copy' ? this.targetWorkspace() : null
         const messages = {
           publish: this.$t('OpsLibrary.Published'),
-          copy: this.$t('OpsLibrary.Copied'),
+          copy: target && this.$t('OpsLibrary.Copied', { name: this.workspaceName(target) }),
           edit: this.$t('UpdateSuccessMsg')
         }
         this.$message.success(messages[this.mode])
-        this.$emit('done', data)
+        this.$emit('done', data, target)
       } finally {
         this.submitting = false
       }
@@ -111,5 +157,9 @@ export default {
 <style lang="scss" scoped>
 .ops-library-dialog__intro {
   margin-bottom: 16px;
+}
+
+.ops-library-dialog__workspace {
+  width: 100%;
 }
 </style>
