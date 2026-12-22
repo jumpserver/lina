@@ -5497,6 +5497,19 @@
     "SwitchScopeHint": "Nhấn {key} để đổi phạm vi tìm kiếm",
     "SearchableResources": "Tài nguyên có thể tìm kiếm"
   },
+  "TicketConnection": {
+    "Section": "Thẻ phê duyệt phiếu",
+    "Status": "Trạng thái kết nối",
+    "Incomplete": "Chưa cấu hình đầy đủ",
+    "Connected": "Đã kết nối",
+    "Connecting": "Đang kết nối…",
+    "Reconnecting": "Đang kết nối lại…",
+    "AuthError": "Xác thực thất bại",
+    "WeComHelp": "Dùng bot thông minh ở chế độ kết nối liên tục. Chỉ cập nhật được thẻ gốc khi nhấn nút.",
+    "FeishuHelp": "Chọn kết nối liên tục cho callback, đăng ký card.action.trigger và cấp quyền đọc ID người dùng.",
+    "SlackHelp": "Bật Socket Mode và Interactivity, cấp quyền connections:write cho mã ứng dụng.",
+    "DingTalkHelp": "Bật Stream. Trong mẫu đã xuất bản, gắn decision với approve hoặc reject và chỉ hiện nút khi ở trạng thái pending."
+  },
   "GatewaySettings": "Cài đặt cổng vào",
   "AssetSummary": {
     "Reachable": "Có thể kết nối",

@@ -5495,6 +5495,19 @@
     "SwitchScopeHint": "Pulsa {key} para cambiar el ámbito de búsqueda",
     "SearchableResources": "Recursos que puedes buscar"
   },
+  "TicketConnection": {
+    "Section": "Tarjetas de aprobación de solicitudes",
+    "Status": "Estado de conexión",
+    "Incomplete": "Configuración incompleta",
+    "Connected": "Conectado",
+    "Connecting": "Conectando…",
+    "Reconnecting": "Reconectando…",
+    "AuthError": "Error de autenticación",
+    "WeComHelp": "Usa un bot inteligente con conexión persistente. La tarjeta original solo se actualiza al pulsar un botón.",
+    "FeishuHelp": "Activa la conexión persistente para callbacks, suscríbete a card.action.trigger y permite leer los ID de usuario.",
+    "SlackHelp": "Activa Socket Mode e Interactivity y asigna connections:write al token de aplicación.",
+    "DingTalkHelp": "Activa Stream. En la plantilla publicada, vincula decision a approve o reject y muestra botones solo para pending."
+  },
   "GatewaySettings": "Configuración de la pasarela",
   "AssetSummary": {
     "Reachable": "Accesible",

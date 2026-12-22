@@ -5495,6 +5495,19 @@
     "SwitchScopeHint": "Pressione {key} para alterar o escopo da pesquisa",
     "SearchableResources": "Recursos pesquisáveis"
   },
+  "TicketConnection": {
+    "Section": "Cartões de aprovação de chamados",
+    "Status": "Estado da conexão",
+    "Incomplete": "Configuração incompleta",
+    "Connected": "Conectado",
+    "Connecting": "Conectando…",
+    "Reconnecting": "Reconectando…",
+    "AuthError": "Falha na autenticação",
+    "WeComHelp": "Use um bot inteligente com conexão persistente. O cartão só pode ser atualizado ao clicar em um botão.",
+    "FeishuHelp": "Ative os retornos por conexão persistente, assine card.action.trigger e permita a leitura de IDs de usuário.",
+    "SlackHelp": "Ative Socket Mode e Interactivity e conceda connections:write ao token do aplicativo.",
+    "DingTalkHelp": "Ative Stream. No modelo publicado, vincule decision a approve ou reject e exiba botões apenas para pending."
+  },
   "GatewaySettings": "Configurações do gateway",
   "AssetSummary": {
     "Reachable": "Acessível",

@@ -1661,6 +1661,9 @@ sources:
     fr: 1ef11ad7dd01be
     pt_br: 1ef11ad7dd01be
     vi: 1ef11ad7dd01be
+  Approved:
+    zh: 130b68241ffb5f
+    zh_hant: 130b68241ffb5f
   AssetAccountOverview:
     es: 8b41ec9548330
     fr: 8b41ec9548330
@@ -13663,10 +13666,14 @@ sources:
     fr: 1bd8c86c2ad111
     pt_br: 1bd8c86c2ad111
     vi: 1bd8c86c2ad111
+    zh: 1bd8c86c2ad111
+    zh_hant: 1bd8c86c2ad111
   TicketBatchApproved:
     fr: 61c6525dbc89e
     pt_br: 61c6525dbc89e
     vi: 61c6525dbc89e
+    zh: 61c6525dbc89e
+    zh_hant: 61c6525dbc89e
   TicketBatchForbidden:
     fr: b28811b22305a
     pt_br: b28811b22305a
@@ -13799,6 +13806,116 @@ sources:
     fr: 6d258db26e7d5
     pt_br: 6d258db26e7d5
     vi: 6d258db26e7d5
+  TicketConnection.AuthError:
+    es: 12a5561e069e72
+    fr: 12a5561e069e72
+    ja: 12a5561e069e72
+    ko: 12a5561e069e72
+    pt_br: 12a5561e069e72
+    ru: 12a5561e069e72
+    vi: 12a5561e069e72
+    zh: 12a5561e069e72
+    zh_hant: 12a5561e069e72
+  TicketConnection.Connected:
+    es: 16e94ff35e9052
+    fr: 16e94ff35e9052
+    ja: 16e94ff35e9052
+    ko: 16e94ff35e9052
+    pt_br: 16e94ff35e9052
+    ru: 16e94ff35e9052
+    vi: 16e94ff35e9052
+    zh: 16e94ff35e9052
+    zh_hant: 16e94ff35e9052
+  TicketConnection.Connecting:
+    es: 36ce54b6f1b42
+    fr: 36ce54b6f1b42
+    ja: 36ce54b6f1b42
+    ko: 36ce54b6f1b42
+    pt_br: 36ce54b6f1b42
+    ru: 36ce54b6f1b42
+    vi: 36ce54b6f1b42
+    zh: 36ce54b6f1b42
+    zh_hant: 36ce54b6f1b42
+  TicketConnection.DingTalkHelp:
+    es: 134ab8cbc62808
+    fr: 134ab8cbc62808
+    ja: 134ab8cbc62808
+    ko: 134ab8cbc62808
+    pt_br: 134ab8cbc62808
+    ru: 134ab8cbc62808
+    vi: 134ab8cbc62808
+    zh: 134ab8cbc62808
+    zh_hant: 134ab8cbc62808
+  TicketConnection.FeishuHelp:
+    es: 1aaf6c60ade5bd
+    fr: 1aaf6c60ade5bd
+    ja: 1aaf6c60ade5bd
+    ko: 1aaf6c60ade5bd
+    pt_br: 1aaf6c60ade5bd
+    ru: 1aaf6c60ade5bd
+    vi: 1aaf6c60ade5bd
+    zh: 1aaf6c60ade5bd
+    zh_hant: 1aaf6c60ade5bd
+  TicketConnection.Incomplete:
+    es: 13ffd082fad714
+    fr: 13ffd082fad714
+    ja: 13ffd082fad714
+    ko: 13ffd082fad714
+    pt_br: 13ffd082fad714
+    ru: 13ffd082fad714
+    vi: 13ffd082fad714
+    zh: 13ffd082fad714
+    zh_hant: 13ffd082fad714
+  TicketConnection.Reconnecting:
+    es: 81e83a4b07a76
+    fr: 81e83a4b07a76
+    ja: 81e83a4b07a76
+    ko: 81e83a4b07a76
+    pt_br: 81e83a4b07a76
+    ru: 81e83a4b07a76
+    vi: 81e83a4b07a76
+    zh: 81e83a4b07a76
+    zh_hant: 81e83a4b07a76
+  TicketConnection.Section:
+    es: 1384b7d0d34443
+    fr: 1384b7d0d34443
+    ja: 1384b7d0d34443
+    ko: 1384b7d0d34443
+    pt_br: 1384b7d0d34443
+    ru: 1384b7d0d34443
+    vi: 1384b7d0d34443
+    zh: 1384b7d0d34443
+    zh_hant: 1384b7d0d34443
+  TicketConnection.SlackHelp:
+    es: f27d977bcf293
+    fr: f27d977bcf293
+    ja: f27d977bcf293
+    ko: f27d977bcf293
+    pt_br: f27d977bcf293
+    ru: f27d977bcf293
+    vi: f27d977bcf293
+    zh: f27d977bcf293
+    zh_hant: f27d977bcf293
+  TicketConnection.Status:
+    es: 1a1f4120d6605d
+    fr: 1a1f4120d6605d
+    ja: 1a1f4120d6605d
+    ko: 1a1f4120d6605d
+    pt_br: 1a1f4120d6605d
+    ru: 1a1f4120d6605d
+    vi: 1a1f4120d6605d
+    zh: 1a1f4120d6605d
+    zh_hant: 1a1f4120d6605d
+  TicketConnection.WeComHelp:
+    es: 1850172de9c0bb
+    fr: 1850172de9c0bb
+    ja: 1850172de9c0bb
+    ko: 1850172de9c0bb
+    pt_br: 1850172de9c0bb
+    ru: 1850172de9c0bb
+    vi: 1850172de9c0bb
+    zh: 1850172de9c0bb
+    zh_hant: 1850172de9c0bb
   TicketDelegatedWorkflowHelp:
     fr: fefcc0e4cc875
     pt_br: fefcc0e4cc875

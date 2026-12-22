@@ -5501,6 +5501,19 @@
     "SwitchScopeHint": "{key} キーで検索範囲を切り替えます",
     "SearchableResources": "検索対象のリソース"
   },
+  "TicketConnection": {
+    "Section": "チケット承認カード",
+    "Status": "接続状態",
+    "Incomplete": "設定が未完了です",
+    "Connected": "接続済み",
+    "Connecting": "接続中…",
+    "Reconnecting": "再接続中…",
+    "AuthError": "認証失敗",
+    "WeComHelp": "長接続モードのスマートボットを使用します。元のカードはボタンを押した時のみ更新できます。",
+    "FeishuHelp": "コールバックを長接続に設定し、card.action.trigger を購読してユーザー ID の取得を許可します。",
+    "SlackHelp": "Socket Mode と Interactivity を有効にして、アプリレベルトークンに connections:write を付与します。",
+    "DingTalkHelp": "Stream モードを有効にし、公開テンプレートの decision に approve または reject を割り当て、pending の時だけボタンを表示します。"
+  },
   "GatewaySettings": "ゲートウェイ設定",
   "AssetSummary": {
     "Reachable": "接続可能",
