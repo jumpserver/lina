@@ -19,8 +19,8 @@ export default {
     return {
       createDrawer: () => import('./AutoApprovalRuleCreateUpdate.vue'),
       tableConfig: {
-        url: '/api/v1/ops/workspace-asset-auto-approval-rules/',
-        permissions: { app: 'ops', resource: 'workspaceassetautoapprovalrule' },
+        url: '/api/v1/workspaces/auto-approval-rules/',
+        permissions: { app: 'workspaces', resource: 'workspaceassetautoapprovalrule' },
         columns: [
           'name',
           'priority',
@@ -86,7 +86,7 @@ export default {
         hasImport: false,
         hasExport: false,
         canCreate: () =>
-          this.$hasPerm('ops.add_workspaceassetautoapprovalrule') &&
+          this.$hasPerm('workspaces.add_workspaceassetautoapprovalrule') &&
           !this.$store.getters.currentOrgIsRoot
       }
     }

@@ -1,5 +1,5 @@
 // Assets of the current team workspace pool, with the accounts each one may use.
-export const POOL_ASSETS_URL = '/api/v1/ops/workspace-pool-assets/'
+export const POOL_ASSETS_URL = '/api/v1/workspaces/pool-assets/'
 
 export function poolAssetsUrl(action = 'execute') {
   return `${POOL_ASSETS_URL}?action=${action}`

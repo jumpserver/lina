@@ -66,7 +66,7 @@ export default {
         afterGetFormValue: (value) => ({
           ...value,
           asset_approvers: relatedIds(value.asset_approvers),
-          allow_operator_quick_run: Boolean(value.settings?.allow_operator_quick_run)
+          allow_operator_quick_run: Boolean(value.settings?.ops?.allow_operator_quick_run)
         }),
         cleanFormValue: (value) => buildWorkspacePayload(value, { create: isCreate }),
         createSuccessNextRoute: { name: 'TeamWorkspaceList' },

@@ -20,7 +20,7 @@ import Dialog from '@/components/Dialog/index.vue'
 import { Required } from '@/components/Form/DataForm/rules'
 import { GenericCreateUpdateForm } from '@/layout/components'
 
-const URL = '/api/v1/ops/workspace-asset-requests/'
+const URL = '/api/v1/workspaces/asset-requests/'
 
 /**
  * Owners and maintainers request assets for the pool of a team workspace.

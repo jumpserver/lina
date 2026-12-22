@@ -49,7 +49,7 @@ export default {
       const userId = this.$store.state.users.profile.id
       return (
         isUserInList(this.current.asset_approvers, userId) ||
-        this.$hasPerm('ops.approve_workspaceassetrequest')
+        this.$hasPerm('workspaces.approve_workspaceassetrequest')
       )
     },
     tabProps() {
@@ -60,7 +60,7 @@ export default {
           return {
             ...props,
             canRequest: this.perms.edit,
-            canAdd: this.$hasPerm('ops.add_workspaceassetgrant')
+            canAdd: this.$hasPerm('workspaces.add_workspaceassetgrant')
           }
         case 'WorkspaceAssetRequests':
           return { ...props, canRequest: this.perms.edit }

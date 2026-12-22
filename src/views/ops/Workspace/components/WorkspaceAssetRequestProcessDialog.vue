@@ -53,7 +53,7 @@
 import Dialog from '@/components/Dialog/index.vue'
 import { buildProcessPayload } from '../payloads'
 
-const URL = '/api/v1/ops/workspace-asset-requests/'
+const URL = '/api/v1/workspaces/asset-requests/'
 
 // Approvers approve a pending asset request (optionally changing its expiration) or reject it.
 export default {

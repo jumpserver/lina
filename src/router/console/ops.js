@@ -12,7 +12,7 @@ export default [
     },
     meta: {
       title: i18n.t('OpsWorkspace.TeamWorkspaces'),
-      app: 'ops',
+      app: 'workspaces',
       resource: 'workspace',
       icon: 'nav-user-group'
     },
@@ -37,7 +37,7 @@ export default [
     },
     meta: {
       title: i18n.t('OpsWorkspace.AssetRequests'),
-      app: 'ops',
+      app: 'workspaces',
       resource: 'workspaceassetrequest',
       icon: 'nav-clipboard'
     },
@@ -47,7 +47,9 @@ export default [
       meta: {
         list: {
           title: i18n.t('OpsWorkspace.AssetRequests'),
-          permissions: ['ops.view_workspaceassetrequest|ops.approve_workspaceassetrequest']
+          permissions: [
+            'workspaces.view_workspaceassetrequest|workspaces.approve_workspaceassetrequest'
+          ]
         }
       }
     })
@@ -60,7 +62,7 @@ export default [
     },
     meta: {
       title: i18n.t('OpsWorkspace.AutoApprovalRules'),
-      app: 'ops',
+      app: 'workspaces',
       resource: 'workspaceassetautoapprovalrule',
       icon: 'nav-user-check'
     },

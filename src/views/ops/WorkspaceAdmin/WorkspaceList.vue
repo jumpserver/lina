@@ -22,8 +22,8 @@ export default {
       createDrawer: () => import('./WorkspaceCreateUpdate.vue'),
       detailDrawer: () => import('./WorkspaceDetail/index.vue'),
       tableConfig: {
-        url: '/api/v1/ops/workspaces/',
-        permissions: { app: 'ops', resource: 'workspace' },
+        url: '/api/v1/workspaces/workspaces/',
+        permissions: { app: 'workspaces', resource: 'workspace' },
         columns: [
           'name',
           'org_name',

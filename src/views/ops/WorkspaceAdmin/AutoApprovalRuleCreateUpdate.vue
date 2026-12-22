@@ -23,7 +23,7 @@ export default {
   data() {
     return {
       config: {
-        url: '/api/v1/ops/workspace-asset-auto-approval-rules/',
+        url: '/api/v1/workspaces/auto-approval-rules/',
         initial: {
           is_active: true,
           priority: 50,

@@ -59,7 +59,8 @@ export function buildWorkspacePayload(value, { create = false } = {}) {
     comment: value.comment || '',
     is_active: value.is_active !== false,
     asset_approvers: relatedIds(value.asset_approvers),
-    settings: { allow_operator_quick_run: Boolean(value.allow_operator_quick_run) }
+    // Settings are namespaced by feature; the backend merges each section.
+    settings: { ops: { allow_operator_quick_run: Boolean(value.allow_operator_quick_run) } }
   }
   if (create) payload.owners = relatedIds(value.owners)
   return payload

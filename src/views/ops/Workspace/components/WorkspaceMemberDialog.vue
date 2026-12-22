@@ -17,7 +17,7 @@ import { GenericCreateUpdateForm } from '@/layout/components'
 import { memberCandidatesUrl } from '@/utils/jms/opsWorkspace'
 import { getRoleOptions } from './roles'
 
-const URL = '/api/v1/ops/workspace-members/'
+const URL = '/api/v1/workspaces/members/'
 
 function relatedId(value) {
   if (Array.isArray(value)) value = value[0]

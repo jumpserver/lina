@@ -43,14 +43,15 @@ export default {
   data() {
     const vm = this
     const neverExpires = this.$t('OpsWorkspace.NeverExpires')
-    const canRemove = this.canManage || this.$hasPerm('ops.delete_workspaceassetgrant')
+    const canRemove = this.canManage || this.$hasPerm('workspaces.delete_workspaceassetgrant')
     // Grants carry the workspace organization: pick assets inside one organization.
     const canAdd = this.canAdd && !this.$store.getters.currentOrgIsRoot
     return {
       showRequestDialog: false,
       showGrantDialog: false,
       tableConfig: {
-        url: `/api/v1/ops/workspace-asset-grants/?workspace=${this.workspace.id}`,
+        url: `/api/v1/workspaces/asset-grants/?workspace=${this.workspace.id}`,
+        permissions: { app: 'workspaces', resource: 'workspaceassetgrant' },
         columns: [
           'target',
           'accounts',

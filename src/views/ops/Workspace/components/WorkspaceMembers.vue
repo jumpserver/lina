@@ -30,7 +30,8 @@ export default {
     return {
       showAddDialog: false,
       tableConfig: {
-        url: `/api/v1/ops/workspace-members/?workspace=${this.workspace.id}`,
+        url: `/api/v1/workspaces/members/?workspace=${this.workspace.id}`,
+        permissions: { app: 'workspaces', resource: 'workspacemember' },
         columns: ['member', 'role', 'created_by', 'date_created', 'actions'],
         columnsShow: {
           min: ['member', 'role', 'actions'],
@@ -110,7 +111,7 @@ export default {
     },
     async updateRole(row, role) {
       try {
-        await this.$axios.patch(`/api/v1/ops/workspace-members/${row.id}/`, { role })
+        await this.$axios.patch(`/api/v1/workspaces/members/${row.id}/`, { role })
         this.$message.success(this.$t('UpdateSuccessMsg'))
       } finally {
         // Reload on failure too, so the select shows the saved role again.

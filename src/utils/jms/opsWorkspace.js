@@ -10,7 +10,9 @@ export const JOB_CENTER_PATH = '/workbench/ops'
 export const WORKSPACE_PATH_PREFIX = `${JOB_CENTER_PATH}/w/`
 export const PERSONAL_WORKSPACE_REF = 'personal'
 
-const OPS_API_PATTERN = /\/api\/v1\/ops\//
+// Job center APIs, and the workspaces APIs that resolve the request workspace from the header
+// (e.g. pool-assets/ and my-workspaces/current/).
+const WORKSPACE_SCOPED_API_PATTERN = /\/api\/v1\/(ops|workspaces)\//
 
 export function isTeamWorkspace(workspace) {
   const type = workspace?.type?.value ?? workspace?.type
@@ -18,7 +20,7 @@ export function isTeamWorkspace(workspace) {
 }
 
 export function isWorkspaceScopedUrl(url) {
-  return typeof url === 'string' && OPS_API_PATTERN.test(url)
+  return typeof url === 'string' && WORKSPACE_SCOPED_API_PATTERN.test(url)
 }
 
 // How a workspace is named in job center URLs.
@@ -59,7 +61,7 @@ export const PERSONAL_WORKSPACE_PLACEHOLDER = Object.freeze({
   type: { value: 'personal' },
   my_role: { value: 'owner' },
   my_actions: WORKSPACE_ACTIONS,
-  can_quick_run: true,
+  capabilities: { ops: { quick_run: true } },
   settings: {}
 })
 
@@ -152,7 +154,7 @@ export function sortWorkspaces(workspaces) {
 /**
  * What the current user may do in a workspace, as computed by the backend:
  * `my_actions` covers workspace roles and the organization administrator override,
- * and `can_quick_run` whether ad hoc commands and file uploads are allowed.
+ * and `capabilities.ops.quick_run` whether ad hoc commands and file uploads are allowed.
  */
 export function getWorkspacePerms(workspace) {
   const isTeam = isTeamWorkspace(workspace)
@@ -168,14 +170,14 @@ export function getWorkspacePerms(workspace) {
     edit: actions.has('edit'),
     stop: actions.has('stop'),
     manage: actions.has('manage'),
-    quickRun: Boolean(workspace?.can_quick_run)
+    quickRun: Boolean(workspace?.capabilities?.ops?.quick_run)
   }
 }
 
 // Users or user groups of the workspace organization that managers can add as members.
 export function memberCandidatesUrl(workspaceId, type = 'user') {
   const query = new URLSearchParams({ type })
-  return `/api/v1/ops/my-workspaces/${workspaceId}/member-candidates/?${query}`
+  return `/api/v1/workspaces/my-workspaces/${workspaceId}/member-candidates/?${query}`
 }
 
 export function isUserInList(users, userId) {
@@ -183,8 +185,18 @@ export function isUserInList(users, userId) {
   return users.some((user) => (user?.id ?? user) === userId)
 }
 
-export const ASSET_REQUESTS_URL = '/api/v1/ops/workspace-asset-requests/'
-export const APPROVE_PERM = 'ops.approve_workspaceassetrequest'
+export const ASSET_REQUESTS_URL = '/api/v1/workspaces/asset-requests/'
+export const APPROVE_PERM = 'workspaces.approve_workspaceassetrequest'
+
+// Workspace settings are namespaced by feature; the job center owns `settings.ops`.
+export function opsSettings(workspace) {
+  return workspace?.settings?.ops || {}
+}
+
+// Partial settings for PATCH; the backend merges each feature section.
+export function opsSettingsPatch(values) {
+  return { ops: { ...values } }
+}
 
 /**
  * Asset request list URL. `approvable` lists the pending requests the current user

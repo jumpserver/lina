@@ -14,7 +14,7 @@ import {
   workspaceLookupStatus
 } from '@/utils/jms/opsWorkspace'
 
-export const MY_WORKSPACES_URL = '/api/v1/ops/my-workspaces/'
+export const MY_WORKSPACES_URL = '/api/v1/workspaces/my-workspaces/'
 
 let loading = null
 let countingApprovals = null

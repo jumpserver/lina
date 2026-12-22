@@ -16,6 +16,8 @@ import {
   shouldShowApprovals,
   sortWorkspaces,
   workspaceHeaderForRoute,
+  opsSettings,
+  opsSettingsPatch,
   workspaceLookupResult,
   workspaceLookupStatus,
   workspaceRef,
@@ -48,9 +50,9 @@ const personal = {
   type: { value: 'personal' },
   my_role: { value: 'owner' },
   my_actions: ALL_ACTIONS,
-  can_quick_run: true
+  capabilities: { ops: { quick_run: true } }
 }
-// What the backend returns for each role (WORKSPACE_ROLE_ACTIONS in apps/ops/const.py).
+// What the backend returns for each role (the workspace role actions of the workspaces app).
 const ROLE_ACTIONS = {
   viewer: ['view'],
   operator: ['view', 'run'],
@@ -63,10 +65,10 @@ const team = (id, role, { canQuickRun, actions } = {}) => ({
   type: { value: 'team' },
   my_role: role ? { value: role, label: role } : null,
   my_actions: actions || ROLE_ACTIONS[role] || [],
-  can_quick_run: canQuickRun ?? ['owner', 'maintainer'].includes(role)
+  capabilities: { ops: { quick_run: canQuickRun ?? ['owner', 'maintainer'].includes(role) } }
 })
 
-test('only job center requests carry the selected workspace', () => {
+test('only job center and workspaces requests carry the workspace', () => {
   const ops = applyWorkspaceHeader({ url: '/api/v1/ops/jobs/', headers: {} }, 'ws-1')
   assert.equal(ops.headers[WORKSPACE_HEADER], 'ws-1')
 
@@ -75,6 +77,14 @@ test('only job center requests carry the selected workspace', () => {
     'ws-1'
   )
   assert.equal(absolute.headers[WORKSPACE_HEADER], 'ws-1')
+
+  // The pool and the current workspace are resolved from the header too.
+  for (const url of [
+    '/api/v1/workspaces/pool-assets/?action=upload',
+    '/api/v1/workspaces/my-workspaces/current/'
+  ]) {
+    assert.equal(applyWorkspaceHeader({ url, headers: {} }, 'ws-1').headers[WORKSPACE_HEADER], 'ws-1')
+  }
 
   const assets = applyWorkspaceHeader({ url: '/api/v1/assets/assets/', headers: {} }, 'ws-1')
   assert.equal(assets.headers[WORKSPACE_HEADER], undefined)
@@ -189,11 +199,11 @@ test('the personal workspace belongs to its user', () => {
 test('member candidates are listed by the workspace', () => {
   assert.equal(
     memberCandidatesUrl('ws-1'),
-    '/api/v1/ops/my-workspaces/ws-1/member-candidates/?type=user'
+    '/api/v1/workspaces/my-workspaces/ws-1/member-candidates/?type=user'
   )
   assert.equal(
     memberCandidatesUrl('ws-1', 'user_group'),
-    '/api/v1/ops/my-workspaces/ws-1/member-candidates/?type=user_group'
+    '/api/v1/workspaces/my-workspaces/ws-1/member-candidates/?type=user_group'
   )
 })
 
@@ -268,7 +278,8 @@ test('owners are only sent when a workspace is created', () => {
   const created = buildWorkspacePayload(value, { create: true })
   assert.deepEqual(created.owners, ['u1'])
   assert.deepEqual(created.asset_approvers, ['u2'])
-  assert.deepEqual(created.settings, { allow_operator_quick_run: true })
+  // Settings are namespaced by feature.
+  assert.deepEqual(created.settings, { ops: { allow_operator_quick_run: true } })
   assert.equal(created.is_active, true)
   const updated = buildWorkspacePayload({ ...value, is_active: false })
   assert.equal('owners' in updated, false)
@@ -356,19 +367,19 @@ test('templates are copied into workspaces where the user edits', () => {
 })
 
 test('asset request lists are filtered by the backend', () => {
-  assert.equal(assetRequestsUrl(), '/api/v1/ops/workspace-asset-requests/')
+  assert.equal(assetRequestsUrl(), '/api/v1/workspaces/asset-requests/')
   assert.equal(
     assetRequestsUrl({ workspaceId: 'w1', applicantId: 'u1', status: 'pending' }),
-    '/api/v1/ops/workspace-asset-requests/?workspace=w1&applicant=u1&status=pending'
+    '/api/v1/workspaces/asset-requests/?workspace=w1&applicant=u1&status=pending'
   )
   // Requests to approve span workspaces the approver may not belong to.
   assert.equal(
     assetRequestsUrl({ approvable: true, workspaceId: 'w1', status: 'approved' }),
-    '/api/v1/ops/workspace-asset-requests/?approvable=1'
+    '/api/v1/workspaces/asset-requests/?approvable=1'
   )
   assert.equal(
     assetRequestsUrl({ approvable: true, limit: 1 }),
-    '/api/v1/ops/workspace-asset-requests/?approvable=1&limit=1'
+    '/api/v1/workspaces/asset-requests/?approvable=1&limit=1'
   )
 })
 
@@ -527,4 +538,20 @@ test('administrators open team workspaces they did not join', () => {
   assert.equal(workspaceLookupStatus({ response: { status: 403 } }), 'missing')
   assert.equal(workspaceLookupStatus({ response: { status: 500 } }), 'error')
   assert.equal(workspaceLookupStatus(new Error('Network Error')), 'error')
+})
+
+test('quick runs come from the ops capabilities and settings from the ops section', () => {
+  assert.equal(getWorkspacePerms(team('a', 'operator', { canQuickRun: true })).quickRun, true)
+  assert.equal(getWorkspacePerms(team('a', 'owner', { canQuickRun: false })).quickRun, false)
+  // The former top-level flag is gone.
+  assert.equal(getWorkspacePerms({ ...team('a', 'owner'), capabilities: {}, can_quick_run: true }).quickRun, false)
+  assert.equal(getWorkspacePerms(resolveWorkspaceRef([], 'personal')).quickRun, true)
+
+  const workspace = { settings: { ops: { allow_operator_quick_run: true }, other: { x: 1 } } }
+  assert.deepEqual(opsSettings(workspace), { allow_operator_quick_run: true })
+  assert.deepEqual(opsSettings({ settings: {} }), {})
+  assert.deepEqual(opsSettings(null), {})
+  assert.deepEqual(opsSettingsPatch({ allow_operator_quick_run: false }), {
+    ops: { allow_operator_quick_run: false }
+  })
 })

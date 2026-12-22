@@ -22,7 +22,7 @@ import { GenericCreateUpdateForm } from '@/layout/components'
 import AccountFormatter from '@/views/perms/AssetPermission/components/AccountFormatter.vue'
 import { ALL_ACCOUNTS, buildGrantPayload, relatedIds } from '../payloads'
 
-const URL = '/api/v1/ops/workspace-asset-grants/'
+const URL = '/api/v1/workspaces/asset-grants/'
 
 /**
  * Administrators add assets and nodes to the pool of a team workspace directly,

@@ -44,7 +44,7 @@ export default {
   computed: {
     ...mapGetters('opsWorkspace', ['current', 'perms']),
     canCreate() {
-      return this.$hasPerm('ops.add_workspace') && !this.$store.getters.currentOrgIsRoot
+      return this.$hasPerm('workspaces.add_workspace') && !this.$store.getters.currentOrgIsRoot
     }
   },
   methods: {

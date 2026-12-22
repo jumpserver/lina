@@ -1,7 +1,7 @@
 // Display helpers for the workspace administration pages.
 import { formatUserNames } from '@/views/ops/Workspace/components/assetPool'
 
-export const WORKSPACES_URL = '/api/v1/ops/workspaces/'
+export const WORKSPACES_URL = '/api/v1/workspaces/workspaces/'
 
 export function workspaceUrl(id) {
   return `${WORKSPACES_URL}${id}/`

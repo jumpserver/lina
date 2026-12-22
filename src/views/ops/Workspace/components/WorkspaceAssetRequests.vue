@@ -66,6 +66,7 @@ export default {
           status: this.status,
           approvable: this.approvable
         }),
+        permissions: { app: 'workspaces', resource: 'workspaceassetrequest' },
         columns: [
           'workspace',
           'assets',
@@ -218,7 +219,7 @@ export default {
       } catch {
         return
       }
-      await this.$axios.post(`/api/v1/ops/workspace-asset-requests/${row.id}/cancel/`)
+      await this.$axios.post(`/api/v1/workspaces/asset-requests/${row.id}/cancel/`)
       this.$message.success(this.$t('OpsWorkspace.RequestCanceled'))
       this.reloadTable()
     }

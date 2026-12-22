@@ -11,6 +11,7 @@
 import { QuickActions } from '@/components'
 import AutoDetailCard from '@/components/Cards/DetailCard/auto'
 import TwoCol from '@/layout/components/Page/TwoColPage.vue'
+import { opsSettings, opsSettingsPatch } from '@/utils/jms/opsWorkspace'
 import { ADMIN_REQUEST, formatApprovers, formatOwners, workspaceUrl } from '../utils'
 
 export default {
@@ -65,13 +66,14 @@ export default {
           title: this.$t('OpsWorkspace.AllowOperatorQuickRun'),
           type: 'switch',
           attrs: {
-            model: Boolean(this.workspace.settings?.allow_operator_quick_run),
+            model: Boolean(opsSettings(this.workspace).allow_operator_quick_run),
             disabled: !this.canManage,
             showTip: true,
             tip: this.$t('OpsWorkspace.AllowOperatorQuickRunHelp')
           },
           callbacks: {
-            change: (value) => vm.update({ settings: { allow_operator_quick_run: value } })
+            change: (value) =>
+              vm.update({ settings: opsSettingsPatch({ allow_operator_quick_run: value }) })
           }
         }
       ]

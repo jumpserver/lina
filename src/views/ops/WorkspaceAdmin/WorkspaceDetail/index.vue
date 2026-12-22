@@ -55,7 +55,7 @@ export default {
   },
   computed: {
     canManage() {
-      return this.$hasPerm('ops.change_workspace')
+      return this.$hasPerm('workspaces.change_workspace')
     },
     tabProps() {
       const common = { workspace: this.workspace }
@@ -66,7 +66,7 @@ export default {
           return {
             ...common,
             canManage: this.canManage,
-            canAdd: this.$hasPerm('ops.add_workspaceassetgrant'),
+            canAdd: this.$hasPerm('workspaces.add_workspaceassetgrant'),
             canRequest: false
           }
         case 'PendingRequests':
