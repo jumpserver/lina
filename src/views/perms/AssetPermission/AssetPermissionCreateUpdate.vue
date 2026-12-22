@@ -58,6 +58,7 @@ export default {
         nodes: nodesInitial,
         assets: assetsInitial,
         accounts: [AllAccount],
+        protocols: ['all'],
         expire_notice_policy: '',
         expire_soon_notice_switch: false,
         expire_soon_notice_minutes: null
@@ -149,6 +150,14 @@ export default {
         },
         protocols: {
           component: ProtocolsSelect,
+          rules: [
+            {
+              type: 'array',
+              required: true,
+              message: this.$t('FieldRequiredError'),
+              trigger: 'change'
+            }
+          ],
           el: {
             resource: this.$t('Protocols'),
             select2: {
