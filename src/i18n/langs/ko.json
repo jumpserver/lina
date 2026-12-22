@@ -5692,7 +5692,12 @@
     "RequestHistory": "요청 기록",
     "RuleConditions": "조건",
     "RuleWorkspacesHelp": "비워 두면 조직의 모든 팀 워크스페이스에 적용됩니다.",
-    "TeamWorkspaces": "팀 워크스페이스"
+    "TeamWorkspaces": "팀 워크스페이스",
+    "AssetApprovals": "자산 승인",
+    "Management": "워크스페이스 관리",
+    "StatusApproved": "승인됨",
+    "Processed": "처리됨",
+    "ProcessedRequestsHelp": "볼 수 있는 팀 워크스페이스의 처리된 요청이며, 자동 승인된 요청도 포함됩니다."
   },
   "OpsLibrary": {
     "Title": "템플릿 마켓",

@@ -3,6 +3,7 @@ import test from 'node:test'
 import {
   WORKSPACE_HEADER,
   applyWorkspaceHeader,
+  assetRequestsUrl,
   getStoredWorkspaceId,
   getWorkspacePerms,
   isUserInList,
@@ -10,6 +11,8 @@ import {
   mayBeMissingWorkspace,
   memberCandidatesUrl,
   resolveCurrentWorkspace,
+  responseCount,
+  shouldShowApprovals,
   sortWorkspaces,
   storeWorkspaceId
 } from '../src/utils/jms/opsWorkspace.js'
@@ -27,6 +30,7 @@ import {
   copyPermission,
   libraryItemUrl
 } from '../src/views/ops/Library/library.js'
+import { formatUserNames } from '../src/views/ops/Workspace/components/assetPool.js'
 
 const ALL_ACTIONS = ['view', 'run', 'edit', 'stop', 'manage']
 const personal = {
@@ -331,6 +335,46 @@ test('copies open the new template of the current workspace', () => {
   assert.equal(copiedTemplateRoute(null), null)
   assert.equal(copyPermission({ resource_type: { value: 'playbook' } }), 'ops.add_playbook')
   assert.equal(copyPermission({ resource_type: 'adhoc' }), 'ops.add_adhoc')
+})
+
+test('asset request lists are filtered by the backend', () => {
+  assert.equal(assetRequestsUrl(), '/api/v1/ops/workspace-asset-requests/')
+  assert.equal(
+    assetRequestsUrl({ workspaceId: 'w1', applicantId: 'u1', status: 'pending' }),
+    '/api/v1/ops/workspace-asset-requests/?workspace=w1&applicant=u1&status=pending'
+  )
+  // Requests to approve span workspaces the approver may not belong to.
+  assert.equal(
+    assetRequestsUrl({ approvable: true, workspaceId: 'w1', status: 'approved' }),
+    '/api/v1/ops/workspace-asset-requests/?approvable=1'
+  )
+  assert.equal(
+    assetRequestsUrl({ approvable: true, limit: 1 }),
+    '/api/v1/ops/workspace-asset-requests/?approvable=1&limit=1'
+  )
+})
+
+test('the approvals entry follows the permission or the pending count', () => {
+  assert.equal(responseCount({ count: 3, results: [{}] }), 3)
+  assert.equal(responseCount([{}, {}]), 2)
+  assert.equal(responseCount(null), 0)
+  assert.equal(shouldShowApprovals({ hasPerm: true, count: 0 }), true)
+  assert.equal(shouldShowApprovals({ hasPerm: false, count: 2 }), true)
+  assert.equal(shouldShowApprovals({ hasPerm: false, count: 0 }), false)
+  // Not counted yet.
+  assert.equal(shouldShowApprovals({ hasPerm: false, count: null }), false)
+})
+
+test('related users are listed by name and username', () => {
+  assert.equal(
+    formatUserNames([
+      { id: '1', name: 'Alice', username: 'alice' },
+      { id: '2', name: 'bob', username: 'bob' },
+      { id: '3', username: 'carol' }
+    ]),
+    'Alice(alice), bob, carol'
+  )
+  assert.equal(formatUserNames(undefined), '')
 })
 
 test('the selection falls back to the personal workspace', () => {

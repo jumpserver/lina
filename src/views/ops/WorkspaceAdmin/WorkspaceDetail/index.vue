@@ -47,11 +47,7 @@ export default {
           { title: this.$t('Basic'), name: 'WorkspaceAdminInfo' },
           { title: this.$t('Members'), name: 'WorkspaceMembers' },
           { title: this.$t('OpsWorkspace.AssetPool'), name: 'WorkspaceAssetPool' },
-          {
-            title: this.$t('OpsWorkspace.PendingRequests'),
-            name: 'PendingRequests',
-            hidden: () => !this.canApprove
-          },
+          { title: this.$t('OpsWorkspace.PendingRequests'), name: 'PendingRequests' },
           { title: this.$t('OpsWorkspace.RequestHistory'), name: 'RequestHistory' }
         ]
       }
@@ -60,10 +56,6 @@ export default {
   computed: {
     canManage() {
       return this.$hasPerm('ops.change_workspace')
-    },
-    canApprove() {
-      // Workspace approvers may approve too, but only administrators reach this page.
-      return this.$hasPerm('ops.approve_workspaceassetrequest')
     },
     tabProps() {
       const common = { workspace: this.workspace }
@@ -78,9 +70,9 @@ export default {
             canRequest: false
           }
         case 'PendingRequests':
-          return { ...common, mineOnly: false, status: 'pending', canApprove: this.canApprove }
+          return { ...common, mineOnly: false, status: 'pending' }
         case 'RequestHistory':
-          return { ...common, mineOnly: false, canApprove: this.canApprove }
+          return { ...common, mineOnly: false }
         default:
           return { ...common, canManage: this.canManage }
       }

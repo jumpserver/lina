@@ -2,7 +2,6 @@
   <TabPage v-model:active-menu="activeMenu" :submenu="submenu">
     <WorkspaceAssetRequests
       :key="activeMenu"
-      :can-approve="canApprove"
       :mine-only="false"
       :status="activeMenu === 'pending' ? 'pending' : ''"
     />
@@ -24,11 +23,6 @@ export default {
         { title: this.$t('OpsWorkspace.PendingRequests'), name: 'pending' },
         { title: this.$t('OpsWorkspace.RequestHistory'), name: 'all' }
       ]
-    }
-  },
-  computed: {
-    canApprove() {
-      return this.$hasPerm('ops.approve_workspaceassetrequest')
     }
   }
 }

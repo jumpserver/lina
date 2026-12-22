@@ -5694,7 +5694,12 @@
     "RequestHistory": "申請紀錄",
     "RuleConditions": "比對條件",
     "RuleWorkspacesHelp": "留空則適用於組織內的所有團隊空間。",
-    "TeamWorkspaces": "團隊空間"
+    "TeamWorkspaces": "團隊空間",
+    "AssetApprovals": "資產審批",
+    "Management": "工作空間管理",
+    "StatusApproved": "已核准",
+    "Processed": "已處理",
+    "ProcessedRequestsHelp": "你可以查看的團隊空間中已處理的申請，包括自動核准的申請。"
   },
   "OpsLibrary": {
     "Title": "範本市集",

@@ -5690,7 +5690,12 @@
     "RequestHistory": "Historial de solicitudes",
     "RuleConditions": "Condiciones",
     "RuleWorkspacesHelp": "Déjelo vacío para aplicarla a todos los espacios de equipo de la organización.",
-    "TeamWorkspaces": "Espacios de equipo"
+    "TeamWorkspaces": "Espacios de equipo",
+    "AssetApprovals": "Aprobaciones de activos",
+    "Management": "Gestión de espacios",
+    "StatusApproved": "Aprobadas",
+    "Processed": "Procesadas",
+    "ProcessedRequestsHelp": "Solicitudes procesadas de los espacios de equipo que puede ver, incluidas las aprobadas automáticamente."
   },
   "OpsLibrary": {
     "Title": "Mercado de plantillas",

@@ -86,7 +86,7 @@ export default {
         case 'WorkspaceAssetRequests':
           return { ...props, canRequest: this.perms.edit }
         case 'PendingApprovals':
-          return { ...props, mineOnly: false, status: 'pending', canApprove: true }
+          return { ...props, mineOnly: false, status: 'pending' }
         default:
           return props
       }

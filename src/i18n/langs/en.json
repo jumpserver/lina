@@ -5715,7 +5715,12 @@
     "RequestHistory": "Request history",
     "RuleConditions": "Conditions",
     "RuleWorkspacesHelp": "Leave empty to apply to every team workspace in the organization.",
-    "TeamWorkspaces": "Team workspaces"
+    "TeamWorkspaces": "Team workspaces",
+    "AssetApprovals": "Asset approvals",
+    "Management": "Workspace management",
+    "StatusApproved": "Approved",
+    "Processed": "Processed",
+    "ProcessedRequestsHelp": "Processed requests of the team workspaces you can view, including requests approved automatically."
   },
   "OpsLibrary": {
     "Title": "Template market",

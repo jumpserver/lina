@@ -159,3 +159,37 @@ export function isUserInList(users, userId) {
   if (!userId || !Array.isArray(users)) return false
   return users.some((user) => (user?.id ?? user) === userId)
 }
+
+export const ASSET_REQUESTS_URL = '/api/v1/ops/workspace-asset-requests/'
+export const APPROVE_PERM = 'ops.approve_workspaceassetrequest'
+
+/**
+ * Asset request list URL. `approvable` lists the pending requests the current user
+ * may approve (in the current organization); the other filters are ignored with it.
+ */
+export function assetRequestsUrl({ workspaceId, applicantId, status, approvable, limit } = {}) {
+  const query = new URLSearchParams()
+  if (approvable) {
+    query.set('approvable', '1')
+  } else {
+    if (workspaceId) query.set('workspace', workspaceId)
+    if (applicantId) query.set('applicant', applicantId)
+    if (status) query.set('status', status)
+  }
+  if (limit) query.set('limit', String(limit))
+  const search = query.toString()
+  return search ? `${ASSET_REQUESTS_URL}?${search}` : ASSET_REQUESTS_URL
+}
+
+// Total of a list response, paginated (`{ count }`) or not (an array).
+export function responseCount(data) {
+  if (Array.isArray(data)) return data.length
+  const count = Number(data?.count)
+  return Number.isFinite(count) ? count : 0
+}
+
+// Approvers with the RBAC permission always see the approvals page; workspace approvers
+// see it while they have requests to process.
+export function shouldShowApprovals({ hasPerm, count }) {
+  return Boolean(hasPerm) || Number(count) > 0
+}

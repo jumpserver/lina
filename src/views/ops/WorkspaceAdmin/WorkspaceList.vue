@@ -10,7 +10,7 @@
 
 <script lang="jsx">
 import { GenericListPage } from '@/layout/components'
-import { formatApprovers } from './utils'
+import { formatApprovers, formatOwners } from './utils'
 
 // Team workspaces of the current organization, for organization administrators.
 export default {
@@ -27,6 +27,7 @@ export default {
         columns: [
           'name',
           'org_name',
+          'owners',
           'members_amount',
           'asset_approvers',
           'is_active',
@@ -40,6 +41,7 @@ export default {
           default: [
             'name',
             ...(isRoot ? ['org_name'] : []),
+            'owners',
             'members_amount',
             'asset_approvers',
             'is_active',
@@ -51,6 +53,11 @@ export default {
         columnsMeta: {
           name: {
             formatterArgs: { route: 'TeamWorkspaceDetail' }
+          },
+          owners: {
+            label: this.$t('OpsWorkspace.Owners'),
+            minWidth: '160px',
+            formatter: (row) => <span title={formatOwners(row)}>{formatOwners(row)}</span>
           },
           members_amount: { width: '100px' },
           asset_approvers: {

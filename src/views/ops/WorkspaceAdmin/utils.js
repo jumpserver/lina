@@ -1,4 +1,5 @@
 // Display helpers for the workspace administration pages.
+import { formatUserNames } from '@/views/ops/Workspace/components/assetPool'
 
 export const WORKSPACES_URL = '/api/v1/ops/workspaces/'
 
@@ -8,9 +9,12 @@ export function workspaceUrl(id) {
 
 // Without approvers, organization administrators approve asset requests.
 export function formatApprovers(vm, workspace) {
-  const approvers = workspace?.asset_approvers || []
-  if (!approvers.length) return vm.$t('OpsWorkspace.OrgAdminsApprove')
-  return approvers.map((user) => user.name || user.username).join(', ')
+  return formatUserNames(workspace?.asset_approvers) || vm.$t('OpsWorkspace.OrgAdminsApprove')
+}
+
+// Direct user owners; owners through user groups are listed under members.
+export function formatOwners(workspace) {
+  return formatUserNames(workspace?.owners) || '-'
 }
 
 // Console requests name the workspace explicitly, never the workbench selection.

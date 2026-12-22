@@ -21,6 +21,7 @@
 import { ElMessageBox } from 'element-plus'
 import { toSafeLocalDateStr } from '@/composables/useDateTime'
 import GenericListTable from '@/layout/components/GenericListTable'
+import { assetRequestsUrl } from '@/utils/jms/opsWorkspace'
 import { formatLabels } from './assetPool'
 import WorkspaceAssetRequestDialog from './WorkspaceAssetRequestDialog.vue'
 import WorkspaceAssetRequestProcessDialog from './WorkspaceAssetRequestProcessDialog.vue'
@@ -34,8 +35,9 @@ const STATUS_TYPES = {
 
 /**
  * Asset requests of a team workspace, or of every workspace without one.
- * By default only the current user's own requests. Approvers (`canApprove`)
- * approve or reject pending requests; `status` filters, e.g. `pending`.
+ * By default only the current user's own requests; `status` filters, e.g. `pending`,
+ * and `approvable` lists the pending requests the current user may approve.
+ * Approve and reject follow `can_approve` of each request.
  */
 export default {
   name: 'WorkspaceAssetRequests',
@@ -43,26 +45,27 @@ export default {
   props: {
     workspace: { type: Object, default: null },
     canRequest: { type: Boolean, default: false },
-    canApprove: { type: Boolean, default: false },
     mineOnly: { type: Boolean, default: true },
-    status: { type: String, default: '' }
+    status: { type: String, default: '' },
+    approvable: { type: Boolean, default: false }
   },
   emits: ['processed'],
   data() {
     const vm = this
     const neverExpires = this.$t('OpsWorkspace.NeverExpires')
     const userId = this.$store.state.users.profile.id
-    const query = new URLSearchParams()
-    if (this.workspace) query.set('workspace', this.workspace.id)
-    if (this.mineOnly) query.set('applicant', userId)
-    if (this.status) query.set('status', this.status)
     const isPending = (row) => row.status?.value === 'pending'
-    const canProcess = ({ row }) => this.canApprove && isPending(row)
+    const canProcess = ({ row }) => Boolean(row.can_approve)
     return {
       showRequestDialog: false,
       processing: null,
       tableConfig: {
-        url: `/api/v1/ops/workspace-asset-requests/?${query}`,
+        url: assetRequestsUrl({
+          workspaceId: this.workspace?.id,
+          applicantId: this.mineOnly ? userId : '',
+          status: this.status,
+          approvable: this.approvable
+        }),
         columns: [
           'workspace',
           'assets',
@@ -197,6 +200,8 @@ export default {
     onProcessed(request) {
       this.processing = null
       this.reloadTable()
+      // Keeps the approvals menu entry and count current.
+      this.$store.dispatch('opsWorkspace/loadApprovalCount', { force: true })
       this.$emit('processed', request)
     },
     async cancelRequest(row) {

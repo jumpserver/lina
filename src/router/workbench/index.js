@@ -4,6 +4,19 @@ import { BASE_URL } from '@/utils/common/index'
 import empty from '@/layout/empty'
 import store from '@/store'
 import { getFirstAccessibleChildPath } from '@/utils/vue'
+import { hasPermission } from '@/utils/jms/permission'
+import { APPROVE_PERM, shouldShowApprovals } from '@/utils/jms/opsWorkspace'
+
+// Approvers without the RBAC permission see the entry while they have requests to process.
+// Evaluated by the sidebar on render, so the count loads lazily and updates the menu.
+function approvalsHidden() {
+  const hasPerm = hasPermission(APPROVE_PERM)
+  const count = store.getters['opsWorkspace/approvalCount']
+  if (!hasPerm && count === null) {
+    queueMicrotask(() => store.dispatch('opsWorkspace/loadApprovalCount'))
+  }
+  return !shouldShowApprovals({ hasPerm, count })
+}
 
 export default {
   path: '/workbench/',
@@ -190,6 +203,17 @@ export default {
             title: i18n.t('OpsLibrary.Title'),
             icon: 'nav-shapes',
             permissions: ['ops.view_adhoc|ops.view_playbook']
+          }
+        },
+        {
+          path: 'approvals',
+          name: 'OpsAssetApprovals',
+          component: () => import('@/views/ops/Approvals/index.vue'),
+          hidden: approvalsHidden,
+          meta: {
+            title: i18n.t('OpsWorkspace.AssetApprovals'),
+            icon: 'nav-user-check',
+            permissions: []
           }
         },
         {

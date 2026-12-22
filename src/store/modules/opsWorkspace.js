@@ -2,10 +2,12 @@ import i18n from '@/i18n/i18n'
 import request from '@/utils/request'
 import { message } from '@/utils/vue/message'
 import {
+  assetRequestsUrl,
   getStoredWorkspaceId,
   getWorkspacePerms,
   isTeamWorkspace,
   resolveCurrentWorkspace,
+  responseCount,
   sortWorkspaces,
   storeWorkspaceId
 } from '@/utils/jms/opsWorkspace'
@@ -14,6 +16,7 @@ export const MY_WORKSPACES_URL = '/api/v1/ops/my-workspaces/'
 
 let loading = null
 let verifying = null
+let countingApprovals = null
 
 const state = {
   // Organization the selection belongs to; `null` until the first load.
@@ -23,7 +26,9 @@ const state = {
   workspaces: [],
   loaded: false,
   // Bumped whenever the selection changes so job center pages reload their data.
-  version: 0
+  version: 0,
+  // Pending asset requests the user may approve in the organization; `null` until loaded.
+  approvalCount: null
 }
 
 const getters = {
@@ -32,6 +37,7 @@ const getters = {
   perms: (state, getters) => getWorkspacePerms(getters.current),
   loaded: (state) => state.loaded,
   version: (state) => state.version,
+  approvalCount: (state) => state.approvalCount,
   // Read before the first load too, so requests of a reloaded page keep the selection.
   headerId: (state, getters, rootState, rootGetters) => {
     const orgId = rootGetters.currentOrg?.id || ''
@@ -45,6 +51,7 @@ const mutations = {
     state.currentId = currentId
     state.workspaces = []
     state.loaded = false
+    state.approvalCount = null
   },
   SET_WORKSPACES(state, workspaces) {
     state.workspaces = sortWorkspaces(workspaces)
@@ -55,6 +62,9 @@ const mutations = {
   SET_CURRENT(state, currentId) {
     state.currentId = currentId
     storeWorkspaceId(state.orgId, currentId)
+  },
+  SET_APPROVAL_COUNT(state, count) {
+    state.approvalCount = count
   },
   BUMP_VERSION(state) {
     state.version += 1
@@ -92,6 +102,30 @@ const actions = {
         if (loading === promise) loading = null
       })
     loading = promise
+    return promise
+  },
+  // Counted for the approvals menu entry; the endpoint ignores the workspace header.
+  loadApprovalCount(context, { force = false } = {}) {
+    const { state, commit } = context
+    syncContext(context)
+    if (state.approvalCount !== null && !force) return Promise.resolve(state.approvalCount)
+    if (countingApprovals && !force) return countingApprovals
+    const orgId = state.orgId
+    const promise = request
+      .get(assetRequestsUrl({ approvable: true, limit: 1 }), {
+        workspace: false,
+        disableFlashErrorMsg: true
+      })
+      .then(responseCount)
+      .catch(() => 0)
+      .then((count) => {
+        if (state.orgId === orgId) commit('SET_APPROVAL_COUNT', count)
+        return count
+      })
+      .finally(() => {
+        if (countingApprovals === promise) countingApprovals = null
+      })
+    countingApprovals = promise
     return promise
   },
   switch(context, workspaceId) {

@@ -90,7 +90,7 @@ export default {
       name: 'ConsoleJobCenter',
       redirect: () => getFirstAccessibleChildPath('/console/ops') || '/404',
       meta: {
-        title: i18n.t('JobCenter'),
+        title: i18n.t('OpsWorkspace.Management'),
         icon: 'nav-tasks',
         permissions: [],
         hidden: () => !store.getters.publicSettings['SECURITY_COMMAND_EXECUTION']

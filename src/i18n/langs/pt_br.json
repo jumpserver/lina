@@ -5690,7 +5690,12 @@
     "RequestHistory": "Histórico de solicitações",
     "RuleConditions": "Condições",
     "RuleWorkspacesHelp": "Deixe vazio para aplicar a todos os espaços de equipe da organização.",
-    "TeamWorkspaces": "Espaços de equipe"
+    "TeamWorkspaces": "Espaços de equipe",
+    "AssetApprovals": "Aprovações de ativos",
+    "Management": "Gestão de espaços",
+    "StatusApproved": "Aprovadas",
+    "Processed": "Processadas",
+    "ProcessedRequestsHelp": "Solicitações processadas dos espaços de equipe que você pode ver, incluindo as aprovadas automaticamente."
   },
   "OpsLibrary": {
     "Title": "Mercado de modelos",

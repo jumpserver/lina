@@ -5692,7 +5692,12 @@
     "RequestHistory": "Lịch sử yêu cầu",
     "RuleConditions": "Điều kiện",
     "RuleWorkspacesHelp": "Để trống để áp dụng cho mọi không gian nhóm trong tổ chức.",
-    "TeamWorkspaces": "Không gian nhóm"
+    "TeamWorkspaces": "Không gian nhóm",
+    "AssetApprovals": "Phê duyệt tài sản",
+    "Management": "Quản lý không gian",
+    "StatusApproved": "Đã phê duyệt",
+    "Processed": "Đã xử lý",
+    "ProcessedRequestsHelp": "Các yêu cầu đã xử lý của những không gian nhóm bạn xem được, bao gồm cả yêu cầu được phê duyệt tự động."
   },
   "OpsLibrary": {
     "Title": "Chợ mẫu",

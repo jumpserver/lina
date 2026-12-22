@@ -5696,7 +5696,12 @@
     "RequestHistory": "申請履歴",
     "RuleConditions": "条件",
     "RuleWorkspacesHelp": "空欄の場合は組織内のすべてのチームワークスペースに適用されます。",
-    "TeamWorkspaces": "チームワークスペース"
+    "TeamWorkspaces": "チームワークスペース",
+    "AssetApprovals": "資産の承認",
+    "Management": "ワークスペース管理",
+    "StatusApproved": "承認済み",
+    "Processed": "処理済み",
+    "ProcessedRequestsHelp": "閲覧できるチームワークスペースの処理済み申請です。自動承認された申請も含みます。"
   },
   "OpsLibrary": {
     "Title": "テンプレートマーケット",

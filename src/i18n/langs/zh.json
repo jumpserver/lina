@@ -5715,7 +5715,12 @@
     "RequestHistory": "申请记录",
     "RuleConditions": "匹配条件",
     "RuleWorkspacesHelp": "留空则适用于组织内的所有团队空间。",
-    "TeamWorkspaces": "团队空间"
+    "TeamWorkspaces": "团队空间",
+    "AssetApprovals": "资产审批",
+    "Management": "工作空间管理",
+    "StatusApproved": "已批准",
+    "Processed": "已处理",
+    "ProcessedRequestsHelp": "你可以查看的团队空间中已处理的申请，包括自动批准的申请。"
   },
   "OpsLibrary": {
     "Title": "模板市场",

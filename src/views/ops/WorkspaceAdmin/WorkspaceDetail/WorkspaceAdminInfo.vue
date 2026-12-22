@@ -11,7 +11,7 @@
 import { QuickActions } from '@/components'
 import AutoDetailCard from '@/components/Cards/DetailCard/auto'
 import TwoCol from '@/layout/components/Page/TwoColPage.vue'
-import { ADMIN_REQUEST, formatApprovers, workspaceUrl } from '../utils'
+import { ADMIN_REQUEST, formatApprovers, formatOwners, workspaceUrl } from '../utils'
 
 export default {
   name: 'WorkspaceAdminInfo',
@@ -32,6 +32,7 @@ export default {
       return [
         'name',
         'org_name',
+        { key: this.$t('OpsWorkspace.Owners'), value: formatOwners(this.workspace) },
         'members_amount',
         {
           key: this.$t('OpsWorkspace.AssetApprovers'),
