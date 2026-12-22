@@ -97,3 +97,32 @@ test('ldap port follows the security mode unless it was customised', async (t) =
   assert.equal(confirm({ name: 'ldap', port: 3269 }, { security: 'starttls' }), 3269)
   assert.equal(confirm({ name: 'ldap', port: 636 }, { security: 'ldaps' }), 636)
 })
+
+const dialogSource = await readFile(
+  new URL('../src/components/Form/FormFields/ProtocolSelector/ProtocolSettingDialog.vue', import.meta.url),
+  'utf8'
+)
+const dialogScript = parse(dialogSource)
+  .descriptor.script.content.replace(/^import .*$/gm, '')
+  .replace('export default', 'return')
+const dialog = new Function('AutoDataForm', 'Dialog', 'JsonEditor', dialogScript)({}, {}, {})
+
+test('SVNC uses an integer input for the local port and keeps the protocol port separate', async (t) => {
+  const protocol = { name: 'svnc', port: 5922 }
+  const { config } = dialog.data.call({ protocol, $context: { get: () => null }, $t: (key) => key })
+  const field = config.fieldsMeta.setting.fieldsMeta.vnc_port
+  assert.equal(field.type, 'input-number')
+  assert.equal(field.el.align, 'left')
+  assert.equal(field.el.style.width, '100%')
+  assert.equal(field.el.precision, 0)
+  assert.equal(field.el.valueOnClear, 5900)
+  assert.deepEqual([field.el.min, field.el.max], [1, 65535])
+
+  const { selector } = await mountSelector(t)
+  selector.value.currentProtocol = protocol
+  for (const port of [5900, 15900, 5900, 1, 65535]) {
+    selector.value.handleSettingConfirm({ setting: { vnc_port: port } })
+    assert.equal(protocol.port, 5922)
+    assert.equal(protocol.setting.vnc_port, port)
+  }
+})
