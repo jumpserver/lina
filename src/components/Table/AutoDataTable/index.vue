@@ -556,6 +556,10 @@ export default {
           direction: 'horizontal',
           forceFallback: true,
           fallbackTolerance: 4,
+          // Swiping the header scrolls the list. Only a touch hold starts reordering.
+          delayOnTouchOnly: true,
+          delay: 220,
+          touchStartThreshold: 5,
           draggable: 'th.is-column-draggable-header',
           handle: 'th',
           filter: (event, cell) => {

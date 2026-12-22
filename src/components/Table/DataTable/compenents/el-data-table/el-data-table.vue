@@ -173,13 +173,17 @@
                     </svg>
                   </button>
                   <span
-                    v-if="
-                      tableAttrs.border &&
-                      tableAttrs.allowDragLastColumn !== false &&
-                      column.resizable
-                    "
-                    class="last-column-resize"
+                    v-if="tableAttrs.border"
+                    class="column-resize-handle is-start"
                     aria-hidden="true"
+                    @touchstart.stop.passive
+                  />
+                  <span
+                    v-if="tableAttrs.border && column.resizable"
+                    class="column-resize-handle is-end"
+                    :class="{ 'last-column-resize': tableAttrs.allowDragLastColumn !== false }"
+                    aria-hidden="true"
+                    @touchstart.stop.passive
                     @click.stop
                   />
                 </template>
@@ -1942,16 +1946,40 @@ export default {
     cursor: help;
   }
 
-  .last-column-resize {
+  .column-resize-handle {
+    position: absolute;
+    inset-block: 0;
     display: none;
+    width: 8px;
+    cursor: col-resize;
+    touch-action: none;
+
+    &.is-start {
+      left: 0;
+    }
+
+    &.is-end {
+      right: 0;
+    }
   }
 
   :deep(.el-table__body-header th:last-child) .last-column-resize {
-    position: absolute;
-    inset: 0 0 0 auto;
     display: block;
-    width: 8px;
-    cursor: col-resize;
+  }
+
+  @media (max-width: 991px), (any-pointer: coarse) {
+    // Anchor both halves to the full header, leaving the label free to scroll.
+    :deep(th.is-column-resizable-header > .cell),
+    :deep(th.is-column-resizable-header + th > .cell) {
+      position: static;
+    }
+
+    :deep(th.is-column-resizable-header:not(:last-child)) .column-resize-handle.is-end,
+    :deep(th.is-column-resizable-header + th) .column-resize-handle.is-start {
+      display: block;
+      width: 11px;
+      z-index: 1;
+    }
   }
 
   :deep(.el-table--scrollable-y .el-table__body-header th:last-child) {

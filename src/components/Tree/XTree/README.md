@@ -205,6 +205,6 @@ For several counts per row, set `amountColumns` in display order. Each
 column owns its metric key, label, help and optional `helpByType` overrides.
 Use `getAmountColumns(node)` to override the visible columns for a row.
 Clicking a number passes its `amountKey` to the selection handler.
-Clicking a node, asset or user name selects the first nonzero visible
-count. User groups and rows without positive counts use the first column. See
+Clicking a node, asset, user group or user name selects the first nonzero
+visible count. Rows without positive counts use the first column. See
 [tree loading](../../../../docs/tree-loading.md) for the request format.

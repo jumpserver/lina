@@ -7,6 +7,7 @@
     :table-config="tableConfig"
     :list-search="listSearch"
     :tree-tab-config="visibleTreeTabConfig"
+    :mount-tree="mountTree && visibleTreeTabConfig.submenu.length > 0"
     :tree-initial-max-width="treeInitialMaxWidth"
     :tree-width="treeWidth"
     mobile-tree-overlay
@@ -91,6 +92,10 @@ export default {
     showAssets: {
       type: Boolean,
       default: false
+    },
+    mountTree: {
+      type: Boolean,
+      default: true
     },
     treeWidth: {
       type: String,
@@ -292,6 +297,17 @@ export default {
   },
   computed: {
     visibleTreeTabConfig() {
+      if (this.treeSetting.showAccountScope) {
+        // Account lists can be viewed independently of the asset and node catalogs.
+        const assets = this.$hasPerm('assets.view_asset')
+        const nodes = assets && this.$hasPerm('assets.view_node')
+        const submenu = this.treeTabConfig.submenu.filter(({ name }) => {
+          if (name === 'CustomTree') return nodes
+          if (name === 'BuiltinTree') return assets && !this.treeSetting.notShowBuiltinTree
+          return true
+        })
+        return { ...this.treeTabConfig, submenu }
+      }
       // Category tabs have a single tree rooted at the current asset category.
       if (this.treeSetting.typeTreeCategory) {
         return {

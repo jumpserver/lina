@@ -97,7 +97,7 @@ export function listTreeParams(state, setting, assetScope) {
 }
 
 export function listTreeLoader(vm, params) {
-  return async ({ parent, next, keyword, target, signal }) => {
+  return async ({ parent, next, keyword, limit, target, signal }) => {
     const query = { ...params }
     if (parent) {
       const data = parent.meta?.data
@@ -116,6 +116,7 @@ export function listTreeLoader(vm, params) {
     }
     if (keyword) {
       query.tree_search = keyword
+      if (limit) query.tree_limit = Math.min(Math.max(1, Number(limit) || 100), 1000)
       if (target) query.tree_target = target
       if (
         params.tree_view === 'labels' &&

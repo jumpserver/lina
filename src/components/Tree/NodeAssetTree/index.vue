@@ -1137,7 +1137,8 @@ export default {
         const scope = value === 'account_direct' ? '1' : '0'
         this.treeSetting.callback?.onAssetScopeChange?.(scope, current)
         if (current) {
-          this.handleSelected(null, current)
+          this.$refs.tree.selectNode(current, scope)
+          this.handleSelected(null, current, { assetScope: scope })
         }
       }
     },

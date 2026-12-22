@@ -586,7 +586,7 @@ export default {
       pendingListTreeRefresh: false,
       lastSearchKeyword: '',
       lastSearchContext: null,
-      assetScope: getAssetScopeValue(this.$cookie, this.setting),
+      assetScope: this.setting.initialNode?.scope ?? getAssetScopeValue(this.$cookie, this.setting),
       selectedResourceScope: null,
       searchMode: false,
       localFilterMode: false,
@@ -1007,7 +1007,7 @@ export default {
     this.debouncedSearch = _.debounce(this.searchTree, 200)
   },
   watch: {
-    treeRequests(next, last) {
+    treeRequests(next, last, onCleanup) {
       if (_.isEqual(next, last)) return
       const { query } = next
       const previous = last.query
@@ -1017,14 +1017,7 @@ export default {
         return
       }
       if (!previous && this.treeListSearch?.riskOnly && this.currentNode) {
-        // Read the full tree's counts before replacing it. A hidden selection
-        // must not keep filtering the list when switching back to a cached tree.
-        const count = this.nodeAmounts.get(this.getNodeAmountKey(this.currentNode))
-        const total = this.dualResourceCounts ? count?.['0'] : count
-        if (!total) {
-          this.clearSelection()
-          if (this.runtimeEffectsActive) this.setting.callback?.onSelectionClear?.()
-        }
+        this.checkRiskSelection(this.currentNode, onCleanup)
       }
       if (!this.runtimeEffectsActive) {
         this.pendingListTreeRefresh = true
@@ -1077,6 +1070,31 @@ export default {
     this.childrenAbortControllers.clear()
   },
   methods: {
+    async checkRiskSelection(node, onCleanup) {
+      // Read the previous full-tree counts before the risk-only tree replaces them.
+      const key = this.getNodeAmountKey(node)
+      const count = this.nodeAmounts.get(key)
+      let total = this.dualResourceCounts ? count?.['0'] : count
+      if (!Number.isFinite(total)) {
+        // Hidden or still loading counts cannot tell us whether this selection
+        // belongs in the risk tree. Check just this row, even on a lazy page.
+        const controller = new AbortController()
+        onCleanup(() => controller.abort())
+        try {
+          const response = await this.requestNodeAmounts([node], controller.signal)
+          if (controller.signal.aborted || this.currentNode !== node) return
+          total = response?.results?.find((item) => this.getAmountResultKey(item) === key)?.count
+        } catch (error) {
+          if (!controller.signal.aborted) {
+            this.$log?.warn?.('Check selected risk count failed', error)
+          }
+          return
+        }
+      }
+      if (total !== 0) return
+      this.clearSelection()
+      if (this.runtimeEffectsActive) this.setting.callback?.onSelectionClear?.()
+    },
     async reloadListTree({ fresh = false } = {}) {
       this.pendingListTreeRefresh = false
       this.hideRMenu()
@@ -1908,6 +1926,8 @@ export default {
       }
     },
     async loadNextNodeChildrenPage(parent) {
+      // The restored path and scroll prefetch can need the same page.
+      if (parent?._nextPageLoading) return parent._nextPageLoading
       const pagination = parent?._childrenPagination
       if (
         !pagination?.hasMore ||
@@ -1917,6 +1937,14 @@ export default {
       ) {
         return
       }
+      parent._nextPageLoading = this.fetchNextNodeChildrenPage(parent, pagination)
+      try {
+        await parent._nextPageLoading
+      } finally {
+        parent._nextPageLoading = null
+      }
+    },
+    async fetchNextNodeChildrenPage(parent, pagination) {
       const requestKey = `next:${parent.id}`
       this.childrenAbortControllers.get(requestKey)?.abort()
       const controller = new AbortController()
@@ -4306,14 +4334,43 @@ export default {
     collapseAll() {
       return this.setExpandedKeys([])
     },
-    expandToNode(id) {
-      const path = this.getNodePath(id)
-      return this.setExpandedKeys(path.slice(0, -1).map((node) => node.id))
+    async expandToNode(id, { reveal = false } = {}) {
+      const parents = this.getNodePath(id)
+        .slice(0, -1)
+        .map((node) => node.id)
+      if (!reveal) return this.setExpandedKeys(parents)
+      if (parents.some((key) => !this.expandedNodeIds.has(String(key)))) {
+        await this.setExpandedKeys([...this.expandedNodeIds, ...parents])
+      }
+      if (this.useVirtualTree && this.currentNode?.id === id) {
+        this.$refs.tree?.scrollToNode(id)
+      }
     },
-    selectNode(node) {
+    async loadNodePath(key, isCurrent) {
+      // Node keys encode the path. Only page through ancestors of the target.
+      const [root, ...parts] = key.split(':')
+      let node = this.treeData.find((item) => String(item.id) === root)
+      for (const part of parts) {
+        if (!node || !isCurrent()) return
+        const id = `${node.id}:${part}`
+        await this.loadVirtualNodeChildren(node)
+        let child = node.children?.find((item) => item.id === id)
+        while (!child && isCurrent() && node._childrenPagination?.hasMore) {
+          const cursor = node._childrenPagination.next
+          await this.loadNextNodeChildrenPage(node)
+          // A failed or cancelled page leaves the cursor unchanged.
+          if (cursor === node._childrenPagination?.next) return
+          child = node.children?.find((item) => item.id === id)
+        }
+        node = child
+      }
+      return node
+    },
+    selectNode(node, scope) {
       if (!node) {
         return
       }
+      if (scope !== undefined) this.selectedResourceScope = scope
       this.currentNode = node
       this.$refs.tree?.setCurrentKey(node.id)
       return node
