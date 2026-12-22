@@ -102,8 +102,99 @@ function createCorsOptions() {
   }
 }
 
-export default defineConfig(({ mode }) => {
+// Group only the modules already needed at startup. Keep route imports lazy.
+function devEntryChunks() {
+  return {
+    groups: [
+      {
+        name: 'dev-vue',
+        tags: ['$initial'],
+        test: /node_modules\/(?:@vue|vue|vue-router|vuex)\//,
+        priority: 3
+      },
+      {
+        name: 'dev-widget-deps',
+        tags: ['$initial'],
+        test: /node_modules\/(?:lodash-es|@vueuse|@element-plus|@floating-ui|@ctrl|@popperjs)\//,
+        priority: 2
+      },
+      {
+        name: 'dev-element',
+        tags: ['$initial'],
+        test: /node_modules\/element-plus\//,
+        priority: 2
+      },
+      { name: 'dev-vendor', tags: ['$initial'], test: /node_modules\//, priority: 1 },
+      {
+        name: 'dev-images',
+        tags: ['$initial'],
+        test: /src\/(?:icons\/svg|assets)\//,
+        priority: 1
+      },
+      { name: 'dev-lina', tags: ['$initial'] }
+    ]
+  }
+}
+
+function preloadDevModules(base) {
+  return {
+    name: 'preload-dev-modules',
+    transformIndexHtml(_html, { bundle }) {
+      if (!bundle) return
+      // Discover generated URLs from the live bundle. Never pin file hashes.
+      const tags = []
+      for (const file of Object.values(bundle)) {
+        if (file.type !== 'chunk') continue
+        const locale = /\/src\/i18n\/langs\/(en|zh)\.json$/.test(file.facadeModuleId || '')
+        if (!locale && file.name !== 'Echart') continue
+        tags.push({
+          tag: 'link',
+          attrs: {
+            rel: 'modulepreload',
+            crossorigin: true,
+            href: base + file.fileName,
+            fetchpriority: locale ? 'auto' : 'low'
+          }
+        })
+      }
+      return tags
+    }
+  }
+}
+
+// Rolldown can omit index.html from a rebuild even when Vite has rendered
+// new entry hashes. Keep the current HTML alongside the new scripts.
+function keepBundledDevEntry() {
+  let server
+  let entry
+  return {
+    name: 'keep-bundled-dev-entry',
+    enforce: 'post',
+    configureServer(devServer) {
+      server = devServer
+    },
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, { path, bundle }) {
+        if (bundle && path === '/index.html') entry = html
+      }
+    },
+    generateBundle: {
+      order: 'post',
+      handler(_, bundle) {
+        if (entry && !bundle['index.html']) {
+          server?.environments.client.bundledDev?.memoryFiles.set('index.html', { source: entry })
+        }
+        entry = undefined
+      }
+    }
+  }
+}
+
+export default defineConfig(({ command, mode }) => {
   const env = createClientEnv(mode)
+  // Opt in locally on high-latency connections. Keep Vite HMR and avoid per-module requests.
+  const bundledDev = command === 'serve' && mode === 'development' && env.LINA_BUNDLED_DEV === '1'
   const publicPath = normalizePublicPath(env.VITE_PUBLIC_PATH || '/ui/')
   const coreHost = env.VITE_CORE_HOST || 'http://127.0.0.1:8080'
   const kaelHost = env.VITE_KAEL_HOST || 'http://127.0.0.1:8083'
@@ -113,6 +204,7 @@ export default defineConfig(({ mode }) => {
 
   return {
     base: publicPath,
+    experimental: { bundledDev },
     envPrefix: 'VITE_',
     publicDir: 'public',
     resolve: {
@@ -146,10 +238,13 @@ export default defineConfig(({ mode }) => {
           }
         }
       }),
-      vueJsx()
+      vueJsx(),
+      bundledDev && preloadDevModules(publicPath),
+      bundledDev && keepBundledDevEntry()
     ],
     css: {
-      devSourcemap: mode === 'development',
+      // Bundled dev inlines CSS source maps in every page's JavaScript.
+      devSourcemap: mode === 'development' && !bundledDev,
       postcss: {
         plugins: [autoprefixer()]
       },
@@ -162,6 +257,8 @@ export default defineConfig(({ mode }) => {
     server: {
       host: '0.0.0.0',
       port,
+      // Keep the HMR connection active on mobile networks.
+      ws: bundledDev ? { timeout: 5000 } : undefined,
       open: false,
       cors: createCorsOptions(),
       proxy: {
@@ -194,7 +291,10 @@ export default defineConfig(({ mode }) => {
       minify: 'oxc',
       cssMinify: 'esbuild',
       rollupOptions: {
+        // The lazy compiler fetches /@vite/lazy outside the /ui/ base path.
+        experimental: bundledDev ? { devMode: { lazy: false } } : undefined,
         output: {
+          codeSplitting: bundledDev ? devEntryChunks() : undefined,
           entryFileNames: `${assetsDir}/js/[name].[hash].js`,
           chunkFileNames: `${assetsDir}/js/[name].[hash].js`,
           assetFileNames: createAssetFileName

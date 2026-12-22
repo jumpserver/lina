@@ -11,7 +11,8 @@
         'drawer__no-footer': !hasFooter,
         'drawer--custom-header': headerOwner,
         'drawer--detail': isDetail,
-        'drawer--expanded': expanded
+        'drawer--expanded': expanded,
+        'is-dragging': !!touchResize
       }
     ]"
     :modal="modal"
@@ -21,6 +22,11 @@
     custom-class="drawer"
     destroy-on-close
     direction="rtl"
+    @pointerdown="startTouchResize"
+    @pointermove="moveTouchResize"
+    @pointerup="finishTouchResize"
+    @pointercancel="finishTouchResize"
+    @lostpointercapture="finishTouchResize"
     @resize-end="handleResizeEnd"
     @update:model-value="handleUpdateModelValue"
   >
@@ -60,7 +66,11 @@
 
 <script>
 import { computed } from 'vue'
-import { getStoredDrawerWidth, useDrawerResize } from '@/composables/useDrawerResize'
+import {
+  clampDrawerWidth,
+  getStoredDrawerWidth,
+  useDrawerResize
+} from '@/composables/useDrawerResize'
 import { resolveAsyncComponentCompat } from '@/utils/vue'
 import {
   DRAWER_HEADER_CONTEXT,
@@ -68,6 +78,14 @@ import {
   TAB_NAVIGATION_CONTEXT,
   TAB_NAVIGATION_SCOPE
 } from './context'
+
+// Start at the existing form width, with room to widen it on touch tablets.
+const formSizing = {
+  defaultSize: '80%',
+  get maxWidthRatio() {
+    return window.matchMedia('(min-width: 720px) and (any-pointer: coarse)').matches ? 0.96 : 0.8
+  }
+}
 
 // A deliberately small form width should never be inherited by a table of related objects.
 const detailSizing = {
@@ -142,11 +160,12 @@ export default {
   data() {
     return {
       expanded: false,
-      formSize: this.size ?? getStoredDrawerWidth(),
+      touchResize: null,
+      formSize: this.size ?? getStoredDrawerWidth(formSizing),
       detailSize: this.size ?? getStoredDrawerWidth(detailSizing),
       headerTargetId: `drawer-header-${this.$.uid}`,
       headerOwner: null,
-      drawerResize: useDrawerResize(),
+      drawerResize: useDrawerResize(formSizing),
       detailResize: useDrawerResize(detailSizing),
       loading: false,
       formLabelWidth: '80px'
@@ -158,6 +177,7 @@ export default {
     },
     drawerSize() {
       if (this.expanded) return '100%'
+      if (this.touchResize?.width != null) return this.touchResize.width
       return this.isDetail ? this.detailSize : this.formSize
     },
     expandLabel() {
@@ -170,19 +190,63 @@ export default {
   },
   watch: {
     size(val) {
-      this.formSize = val ?? getStoredDrawerWidth()
+      this.formSize = val ?? getStoredDrawerWidth(formSizing)
       this.detailSize = val ?? getStoredDrawerWidth(detailSizing)
     },
     isDetail() {
+      this.touchResize = null
       this.expanded = false
     },
     visible(open) {
+      this.touchResize = null
       if (open) this.expanded = false
     }
   },
   methods: {
     handleUpdateModelValue(val) {
       this.$emit('update:visible', val)
+    },
+    // Element Plus handles the mouse. Capture touch/pen only on its resize edge,
+    // leaving scrolling, selection and controls inside the drawer untouched.
+    startTouchResize(event) {
+      const handle = event.target
+      if (
+        event.pointerType === 'mouse' ||
+        !event.isPrimary ||
+        event.button !== 0 ||
+        this.touchResize ||
+        !handle.classList.contains('el-drawer__dragger') ||
+        handle.parentElement !== event.currentTarget
+      ) {
+        return
+      }
+      event.preventDefault()
+      handle.setPointerCapture(event.pointerId)
+      this.touchResize = {
+        pointerId: event.pointerId,
+        startX: event.clientX,
+        startWidth: event.currentTarget.getBoundingClientRect().width,
+        width: null
+      }
+    },
+    moveTouchResize(event) {
+      const drag = this.touchResize
+      if (!drag || drag.pointerId !== event.pointerId) return
+      const delta = drag.startX - event.clientX
+      if (drag.width === null && Math.abs(delta) < 3) return
+      drag.width = clampDrawerWidth(
+        drag.startWidth + delta,
+        this.isDetail ? detailSizing : formSizing
+      )
+    },
+    finishTouchResize(event) {
+      const drag = this.touchResize
+      if (!drag || drag.pointerId !== event.pointerId) return
+      if (event.type === 'pointerup') {
+        this.moveTouchResize(event)
+        if (drag.width !== null) this.handleResizeEnd(event, drag.width)
+      }
+      this.touchResize = null
     },
     handleResizeEnd(_event, size) {
       if (this.isDetail) this.detailSize = this.detailResize.persistDrawerWidth(size)
@@ -209,6 +273,32 @@ export default {
   min-width: max(100px, 20vw);
   max-width: min(2000px, 80vw);
 
+  > .el-drawer__dragger {
+    touch-action: none;
+  }
+
+  @media (min-width: 720px) and (any-pointer: coarse) {
+    max-width: min(2000px, 96vw);
+
+    // Extend into the backdrop so the handle doesn't cover form controls.
+    > .el-drawer__dragger {
+      left: -14px;
+      width: 24px;
+
+      &::before {
+        inset: 50% auto auto 14px;
+        transform: translateY(-50%);
+        height: 40px;
+        border-radius: 2px;
+        background-color: var(--el-border-color-darker);
+      }
+    }
+
+    &.is-dragging > .el-drawer__dragger::before {
+      background-color: var(--el-color-primary);
+    }
+  }
+
   &.drawer--detail {
     min-width: min(480px, 100vw);
     max-width: min(2000px, 96vw);
@@ -218,7 +308,7 @@ export default {
       border-radius: 0;
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: 719px) {
       min-width: 100%;
       max-width: 100%;
 
@@ -237,6 +327,10 @@ export default {
     --page-content-top-padding: 10px;
     --page-content-bottom-padding: 12px;
     --page-section-gap: 8px;
+
+    > .el-drawer__dragger {
+      display: none;
+    }
 
     .el-drawer__header {
       padding-inline: var(--page-inline-padding);
