@@ -73,6 +73,30 @@ export function resolveWorkspaceRef(workspaces, ref) {
   return list.find((item) => item?.id === ref) || null
 }
 
+/**
+ * The workspace of a route: from the user's joined workspaces, else the one fetched by
+ * id (organization administrators may open team workspaces they did not join).
+ */
+export function resolveRouteWorkspace(workspaces, ref, fetched) {
+  const listed = resolveWorkspaceRef(workspaces, ref)
+  if (listed) return listed
+  return ref && fetched?.id === ref ? fetched : null
+}
+
+// A workspace fetched by id because it is not in the joined list. Only team workspaces
+// count: another user's personal workspace is never opened.
+export function workspaceLookupResult(ref, workspace) {
+  const found = Boolean(ref) && workspace?.id === ref && isTeamWorkspace(workspace)
+  return found ? { ref, status: 'found', workspace } : { ref, status: 'missing', workspace: null }
+}
+
+// How fetching such a workspace failed: only a 404 or a 403 means the user cannot open
+// it; anything else may be retried.
+export function workspaceLookupStatus(error) {
+  const status = error?.response?.status
+  return status === 404 || status === 403 ? 'missing' : 'error'
+}
+
 function getHeader(headers, name) {
   if (!headers) return undefined
   return typeof headers.get === 'function' ? headers.get(name) : headers[name]

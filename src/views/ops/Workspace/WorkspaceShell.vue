@@ -26,7 +26,7 @@
           <template #dropdown>
             <el-dropdown-menu>
               <el-dropdown-item
-                v-for="item in workspaces"
+                v-for="item in menuWorkspaces"
                 :key="item.id"
                 :command="item"
                 :class="{ 'is-current': item.id === workspace?.id }"
@@ -65,12 +65,15 @@
       </template>
     </PageHeading>
 
-    <div v-if="!loaded" v-loading="true" class="ops-workspace-shell__body" />
-    <div v-else-if="!workspace" class="ops-workspace-shell__body ops-workspace-unavailable">
-      <el-empty :description="$t('OpsWorkspace.UnavailableHelp')">
+    <div v-if="state === 'loading'" v-loading="true" class="ops-workspace-shell__body" />
+    <div v-else-if="state !== 'ready'" class="ops-workspace-shell__body ops-workspace-unavailable">
+      <el-empty
+        :description="state === 'error' ? $t('LoadFailed') : $t('OpsWorkspace.UnavailableHelp')"
+      >
         <template #image>
           <svg-icon icon-class="nav-user-group" class="ops-workspace-unavailable__icon" />
         </template>
+        <el-button v-if="state === 'error'" @click="lookupWorkspace">{{ $t('Retry') }}</el-button>
         <el-button type="primary" @click="$router.push(homePath)">
           {{ $t('OpsWorkspace.BackToJobCenter') }}
         </el-button>
@@ -134,12 +137,27 @@ export default {
     return { HOME, homePath: JOB_CENTER_PATH }
   },
   computed: {
-    ...mapGetters('opsWorkspace', ['workspaces', 'loaded', 'current', 'perms']),
+    ...mapGetters('opsWorkspace', ['workspaces', 'loaded', 'current', 'perms', 'lookup']),
     ref() {
       return this.$route.params.workspaceId
     },
     workspace() {
       return this.loaded ? this.current : null
+    },
+    // `ready`, `loading`, `missing` (unknown, or the user may not open it) or `error`.
+    state() {
+      if (!this.loaded) return 'loading'
+      if (this.workspace) return 'ready'
+      if (this.lookup?.ref !== this.ref || this.lookup.status === 'loading') return 'loading'
+      return this.lookup.status
+    },
+    needsLookup() {
+      return this.loaded && !this.workspace && this.lookup?.ref !== this.ref
+    },
+    // A workspace opened by id without being joined is listed only while it is open.
+    menuWorkspaces() {
+      const listed = this.workspaces.some((item) => item.id === this.workspace?.id)
+      return this.workspace && !listed ? [...this.workspaces, this.workspace] : this.workspaces
     },
     isTeam() {
       return isTeamWorkspace(this.workspace)
@@ -155,9 +173,8 @@ export default {
       return this.$route.meta?.opsTab || ''
     },
     currentName() {
-      if (!this.loaded) return ''
-      if (!this.workspace) return this.$t('OpsWorkspace.Unavailable')
-      return this.workspaceName(this.workspace)
+      if (this.state === 'ready') return this.workspaceName(this.workspace)
+      return this.state === 'loading' ? '' : this.$t('OpsWorkspace.Unavailable')
     },
     tabs() {
       const titles = {
@@ -185,6 +202,13 @@ export default {
       }
     },
     workspace: { immediate: true, handler: 'leaveTeamOnlyPage' },
+    // Workspaces the user did not join (organization administrators) are fetched by id.
+    needsLookup: {
+      immediate: true,
+      handler(needed) {
+        if (needed) this.lookupWorkspace()
+      }
+    },
     '$route.name': 'leaveTeamOnlyPage'
   },
   created() {
@@ -198,6 +222,9 @@ export default {
     tabAvailable(tab, workspace) {
       if (tab.teamOnly && !isTeamWorkspace(workspace)) return false
       return this.$router.hasRoute(tab.route)
+    },
+    lookupWorkspace() {
+      return this.$store.dispatch('opsWorkspace/lookup', { ref: this.ref })
     },
     canOpen(name) {
       return this.perms.quickRun && this.$router.hasRoute(name)

@@ -4,10 +4,14 @@ import { getRequestOrgId } from '@/utils/requestOrg'
 import {
   assetRequestsUrl,
   getWorkspacePerms,
+  PERSONAL_WORKSPACE_REF,
+  resolveRouteWorkspace,
   resolveWorkspaceRef,
   responseCount,
   routeWorkspaceRef,
-  sortWorkspaces
+  sortWorkspaces,
+  workspaceLookupResult,
+  workspaceLookupStatus
 } from '@/utils/jms/opsWorkspace'
 
 export const MY_WORKSPACES_URL = '/api/v1/ops/my-workspaces/'
@@ -22,6 +26,9 @@ const state = {
   orgId: null,
   workspaces: [],
   loaded: false,
+  // A workspace opened by id that is not in the joined list: `{ ref, status, workspace }`
+  // with status `loading`, `found`, `missing` (404/403) or `error`.
+  lookup: null,
   // The workspace last opened, offered first when copying templates from the market.
   lastRef: '',
   // Pending asset requests the user may approve in the organization; `null` until loaded.
@@ -41,12 +48,14 @@ const getters = {
   workspaces: (state) => state.workspaces,
   loaded: (state) => state.loaded,
   lastRef: (state) => state.lastRef,
+  lookup: (state) => state.lookup,
   approvalCount: (state) => state.approvalCount,
   // `workspaceId` of the current workspace page; null outside workspaces.
   routeRef: () => routeWorkspaceRef(currentRoute()),
   // The workspace of the current page (the personal one outside workspaces), or null
   // when the route names a workspace the user cannot see.
-  current: (state, getters) => resolveWorkspaceRef(state.workspaces, getters.routeRef),
+  current: (state, getters) =>
+    resolveRouteWorkspace(state.workspaces, getters.routeRef, state.lookup?.workspace),
   perms: (state, getters) => getWorkspacePerms(getters.current)
 }
 
@@ -55,7 +64,11 @@ const mutations = {
     state.orgId = orgId
     state.workspaces = []
     state.loaded = false
+    state.lookup = null
     state.approvalCount = null
+  },
+  SET_LOOKUP(state, lookup) {
+    state.lookup = lookup
   },
   SET_WORKSPACES(state, workspaces) {
     state.workspaces = sortWorkspaces(workspaces)
@@ -123,12 +136,45 @@ const actions = {
     countingApprovals = promise
     return promise
   },
+  // Open a workspace the user did not join: the retrieve API also returns team workspaces
+  // of the organization that administrators may view, with their override in `my_actions`.
+  lookup(context, { ref, force = false } = {}) {
+    const { state, commit } = context
+    syncOrg(context)
+    if (!ref || ref === PERSONAL_WORKSPACE_REF || resolveWorkspaceRef(state.workspaces, ref)) {
+      return Promise.resolve(null)
+    }
+    const same = state.lookup?.ref === ref
+    if (same && !force && state.lookup.status !== 'error') {
+      return Promise.resolve(state.lookup.workspace)
+    }
+    const orgId = state.orgId
+    // A forced check keeps showing the workspace until it is known to be gone.
+    if (!same || !force) commit('SET_LOOKUP', { ref, status: 'loading', workspace: null })
+    return request
+      .get(`${MY_WORKSPACES_URL}${ref}/`, {
+        workspace: false,
+        disableFlashErrorMsg: true,
+        skipWorkspaceCheck: true
+      })
+      .then((workspace) => workspaceLookupResult(ref, workspace))
+      .catch((error) => ({ ref, status: workspaceLookupStatus(error), workspace: null }))
+      .then((lookup) => {
+        const current = state.orgId === orgId && state.lookup?.ref === ref
+        // A failed recheck (network, 5xx) leaves the open workspace as it is.
+        const keep = force && same && lookup.status === 'error'
+        if (current && !keep) commit('SET_LOOKUP', lookup)
+        return state.lookup?.workspace || null
+      })
+  },
   setLastRef({ commit }, ref) {
     commit('SET_LAST_REF', ref)
   },
   // After a 404 for a request in a team workspace: reload the list, so a workspace the
   // user left or that was deleted shows as unavailable.
-  revalidate({ dispatch }) {
+  revalidate({ state, dispatch }) {
+    // A workspace opened by id is fetched again too.
+    if (state.lookup?.ref) dispatch('lookup', { ref: state.lookup.ref, force: true })
     if (loading) return loading
     return dispatch('load', { force: true })
   }

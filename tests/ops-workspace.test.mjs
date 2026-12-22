@@ -9,12 +9,15 @@ import {
   legacyJobCenterLocation,
   mayBeMissingWorkspace,
   memberCandidatesUrl,
+  resolveRouteWorkspace,
   resolveWorkspaceRef,
   responseCount,
   routeWorkspaceRef,
   shouldShowApprovals,
   sortWorkspaces,
   workspaceHeaderForRoute,
+  workspaceLookupResult,
+  workspaceLookupStatus,
   workspaceRef,
   workspaceRequestConfig
 } from '../src/utils/jms/opsWorkspace.js'
@@ -495,4 +498,33 @@ test('paused schedules are listed first', () => {
     [2, 3, 1]
   )
   assert.deepEqual(sortScheduledJobs(null), [])
+})
+
+test('administrators open team workspaces they did not join', () => {
+  const list = [personal, team('a', 'viewer')]
+  // Fetched by id with the administrator override in its actions.
+  const fetched = team('b', null, { actions: ['view', 'run', 'edit', 'stop', 'manage'] })
+  assert.equal(resolveRouteWorkspace(list, 'a', fetched).id, 'a')
+  assert.equal(resolveRouteWorkspace(list, 'personal', fetched).id, 'p')
+  assert.equal(resolveRouteWorkspace(list, 'b', fetched), fetched)
+  assert.equal(getWorkspacePerms(resolveRouteWorkspace(list, 'b', fetched)).manage, true)
+  // A workspace fetched earlier never stands in for another one.
+  assert.equal(resolveRouteWorkspace(list, 'c', fetched), null)
+  assert.equal(resolveRouteWorkspace(list, 'b', null), null)
+
+  assert.deepEqual(workspaceLookupResult('b', fetched), {
+    ref: 'b',
+    status: 'found',
+    workspace: fetched
+  })
+  // Another user's personal workspace, or a different object, is not opened.
+  assert.equal(workspaceLookupResult('p2', { ...personal, id: 'p2' }).status, 'missing')
+  assert.equal(workspaceLookupResult('b', team('x', 'owner')).status, 'missing')
+  assert.equal(workspaceLookupResult('b', null).status, 'missing')
+
+  // Only 404 and 403 mean unavailable; other failures can be retried.
+  assert.equal(workspaceLookupStatus({ response: { status: 404 } }), 'missing')
+  assert.equal(workspaceLookupStatus({ response: { status: 403 } }), 'missing')
+  assert.equal(workspaceLookupStatus({ response: { status: 500 } }), 'error')
+  assert.equal(workspaceLookupStatus(new Error('Network Error')), 'error')
 })
