@@ -1550,7 +1550,6 @@
   "PagePrev": "Página Anterior",
   "PamDashboard": "Painel de Contas Privilegiadas",
   "Params": "Parâmetro",
-  "ParamsHelpText": "Configurações do parâmetro de alteração de senha, atualmente é válido apenas para ativos da categoria host.",
   "PassKey": "Passkey",
   "Passkey": "Passkey",
   "PasskeyAddDisableInfo": "Sua fonte de autenticação é {source}, a adição de Passkey não é suportada",
@@ -5598,5 +5597,6 @@
     "AllEvents": "Todos os eventos",
     "SelectedEvents": "Eventos selecionados",
     "AllEventsHelp": "Receber todos os eventos, incluindo os tipos de evento adicionados em versões futuras."
-  }
+  },
+  "InheritPlatformSettings": "Herdar configurações da plataforma"
 }

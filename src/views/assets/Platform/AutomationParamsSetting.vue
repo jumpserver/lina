@@ -30,6 +30,7 @@
 </template>
 
 <script>
+import { cloneDeep } from 'lodash-es'
 import i18n from '@/i18n/i18n'
 import { getActionMeta } from '@/api/common'
 import Dialog from '@/components/Dialog'
@@ -86,7 +87,7 @@ export default {
     return {
       isVisible: this.visible,
       canSetting: true,
-      form: this.value,
+      form: this.normalizeForm(this.value),
       remoteMeta: {},
       config: {
         url: this.url,
@@ -140,7 +141,7 @@ export default {
       return this.canSetting
     },
     normalizeForm(val) {
-      return val && typeof val === 'object' && !Array.isArray(val) ? { ...val } : {}
+      return val && typeof val === 'object' && !Array.isArray(val) ? cloneDeep(val) : {}
     },
     hasParams(val) {
       return val && typeof val === 'object' && !Array.isArray(val) && Object.keys(val).length > 0
@@ -179,9 +180,15 @@ export default {
       const param = this.getSavedMethodParams()
       if (Object.keys(filterField?.children || {}).length > 0) {
         for (const [k, v] of Object.entries(filterField.children)) {
+          let type = v.type
           let component = 'el-input'
           const el = {}
           switch (v?.type) {
+            case 'choice':
+              type = 'select'
+              component = 'el-select'
+              el.clearable = false
+              break
             case 'list':
               component = DynamicInput
               break
@@ -196,6 +203,7 @@ export default {
           const saved = param[k]
           const item = {
             ...v,
+            type,
             component,
             el,
             default: saved !== undefined && saved !== null ? saved : v.default

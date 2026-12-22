@@ -1483,7 +1483,6 @@
   "PagePrev": "前のページ",
   "PamDashboard": "特権アカウントダッシュボード",
   "Params": "パラメータ",
-  "ParamsHelpText": "パスワード変更パラメータ設定、現在はプラットフォーム種別がホストのアセットにのみ適用。",
   "PassKey": "パスキー",
   "Passkey": "パスキー",
   "PasskeyAddDisableInfo": "認証ソースは {source} で、Passkeyの追加はサポートされていません",
@@ -5604,5 +5603,6 @@
     "AllEvents": "すべてのイベント",
     "SelectedEvents": "指定したイベント",
     "AllEventsHelp": "今後のバージョンで追加されるイベントタイプを含め、すべてのイベントを受信します。"
-  }
+  },
+  "InheritPlatformSettings": "プラットフォームの設定を継承"
 }
