@@ -97,3 +97,58 @@ test('ldap port follows the security mode unless it was customised', async (t) =
   assert.equal(confirm({ name: 'ldap', port: 3269 }, { security: 'starttls' }), 3269)
   assert.equal(confirm({ name: 'ldap', port: 636 }, { security: 'ldaps' }), 636)
 })
+
+const dialogSource = await readFile(
+  new URL('../src/components/Form/FormFields/ProtocolSelector/ProtocolSettingDialog.vue', import.meta.url),
+  'utf8'
+)
+const dialogScript = parse(dialogSource)
+  .descriptor.script.content.replace(/^import .*$/gm, '')
+  .replace('export default', 'return')
+const dialog = new Function('AutoDataForm', 'Dialog', dialogScript)({}, {})
+
+function submitSettings(protocol, setting) {
+  const events = []
+  const errors = []
+  const vm = {
+    ...dialog.methods,
+    protocol,
+    $t: (key) => key,
+    $refs: { dataForm: { setErrors: (value) => errors.push(value) } },
+    $emit: (name, value) => {
+      events.push([name, value])
+      if (name === 'confirm') {
+        component.methods.handleSettingConfirm.call({ currentProtocol: protocol }, value)
+      }
+    }
+  }
+  vm.onSubmit({ setting })
+  return { events, errors }
+}
+
+test('SVNC confirms the local port as an integer independently of the protocol port', () => {
+  const protocol = { name: 'svnc', port: 5922 }
+  for (const input of [5900, '15900', '5900', '1', '65535']) {
+    const { events, errors } = submitSettings(protocol, Object.freeze({ vnc_port: input }))
+    assert.deepEqual(errors, [])
+    assert.deepEqual(events, [
+      ['confirm', { setting: { vnc_port: Number(input) } }],
+      ['update:visible', false]
+    ])
+    assert.equal(protocol.port, 5922)
+    assert.equal(protocol.setting.vnc_port, Number(input))
+  }
+})
+
+test('invalid local ports keep the SVNC dialog open without changing the saved value', () => {
+  const protocol = { name: 'svnc', port: 5922, setting: { vnc_port: 5900 } }
+  for (const input of ['', null, '0', '-1', '65536', '1.5', '1e2', '123abc']) {
+    const { events, errors } = submitSettings(protocol, { vnc_port: input })
+    assert.deepEqual(events, [])
+    assert.ok(errors[0].setting.vnc_port)
+    assert.equal(protocol.setting.vnc_port, 5900)
+  }
+  const ssh = { name: 'ssh', port: 22 }
+  submitSettings(ssh, { nc: true })
+  assert.deepEqual(ssh.setting, { nc: true })
+})
