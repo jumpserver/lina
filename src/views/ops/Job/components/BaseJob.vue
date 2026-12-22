@@ -24,7 +24,7 @@
   </div>
 </template>
 
-<script>
+<script lang="jsx">
 import JobRunDialog from '@/views/ops/Job/JobRunDialog'
 import GenericListTable from '@/components/Table/DrawerListTable'
 import SetVariableDialog from '@/views/ops/Template/components/SetVariableDialog.vue'
@@ -49,6 +49,8 @@ export default {
   },
   data() {
     const vm = this
+    const perms = this.$store.getters['opsWorkspace/perms']
+    const isRootOrg = this.$store.getters.currentOrgIsRoot
     return {
       createDrawer: () => import('@/views/ops/Job/JobUpdateCreate.vue'),
       detailDrawer: () => import('@/views/ops/Job/JobDetail/index.vue'),
@@ -63,6 +65,8 @@ export default {
             'asset_amount',
             'average_time_cost',
             'summary',
+            ...(perms.isTeam ? ['owner'] : []),
+            'periodic_display',
             'date_last_run',
             'actions'
           ]
@@ -75,6 +79,7 @@ export default {
           'asset_amount',
           'is_periodic',
           'periodic_display',
+          ...(perms.isTeam ? ['owner', 'run_as'] : []),
           'date_last_run',
           'comment',
           'date_updated',
@@ -102,6 +107,32 @@ export default {
           comment: {
             width: '240px'
           },
+          periodic_display: {
+            minWidth: '140px',
+            formatter: (row) => (
+              <span style="display: inline-flex; align-items: center; gap: 6px">
+                <span>{row.is_periodic ? row.periodic_display : '-'}</span>
+                {row.schedule_paused_reason ? (
+                  <el-tag
+                    type="warning"
+                    size="small"
+                    disable-transitions
+                    title={row.schedule_paused_reason}
+                  >
+                    {vm.$t('OpsWorkspace.SchedulePaused')}
+                  </el-tag>
+                ) : null}
+              </span>
+            )
+          },
+          owner: {
+            width: '140px',
+            formatter: (row) => <span>{row.owner?.name || '-'}</span>
+          },
+          run_as: {
+            width: '120px',
+            formatter: (row) => <span>{row.run_as?.label || '-'}</span>
+          },
           summary: {
             label: this.$t('Summary'),
             formatter: (row) => {
@@ -128,13 +159,13 @@ export default {
             formatter: ActionsFormatter,
             formatterArgs: {
               hasUpdate: true,
-              canUpdate: this.$hasPerm('ops.change_job') && !this.$store.getters.currentOrgIsRoot,
+              canUpdate: this.$hasPerm('ops.change_job') && !isRootOrg && perms.edit,
               updateRoute: 'JobUpdate',
               onUpdate: ({ row, col }) => {
                 vm.$refs.ListTable.onUpdate({ row, col, query: { _type: this.type } })
               },
               hasDelete: true,
-              canDelete: this.$hasPerm('ops.delete_job'),
+              canDelete: this.$hasPerm('ops.delete_job') && perms.edit,
               hasClone: false,
               extraActions: [
                 {
@@ -142,8 +173,7 @@ export default {
                   name: 'run',
                   order: 5,
                   type: 'primary',
-                  can:
-                    this.$hasPerm('ops.add_jobexecution') && !this.$store.getters.currentOrgIsRoot,
+                  can: this.$hasPerm('ops.add_jobexecution') && !isRootOrg && perms.run,
                   callback: ({ row }) => {
                     this.item = row
                     if (row?.use_parameter_define && row?.parameters_define) {
@@ -164,6 +194,8 @@ export default {
         }
       },
       headerActions: {
+        hasCreate: perms.edit,
+        hasBulkDelete: perms.edit,
         onCreate: () => {
           vm.$refs.ListTable.onCreate({ query: { _type: this.type } })
         },

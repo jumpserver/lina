@@ -13,7 +13,7 @@ export default {
     return {
       url: '/api/v1/ops/playbooks/',
       fields: [
-        [this.$t('Basic'), ['name', 'scope', 'variable']],
+        [this.$t('Basic'), ['name', 'variable']],
         [this.$t('Other'), ['comment']]
       ],
       fieldsMeta: {

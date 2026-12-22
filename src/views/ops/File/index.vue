@@ -1,13 +1,36 @@
 <template>
   <Page>
+    <template #headingRightSide>
+      <WorkspaceSwitcher :disabled="running" />
+    </template>
     <ConfirmRunAssetsDialog
       v-model:visible="showConfirmRunAssetsDialog"
       :is-running="running"
       :assets="classifiedAssets"
       @submit="onConfirmRunAsset"
     />
+    <el-alert
+      v-if="!workspacePerms.quickRun"
+      class="transfer-blocked"
+      type="warning"
+      :closable="false"
+      :title="$t('OpsWorkspace.QuickRunNotAllowed')"
+      show-icon
+    />
     <div class="transfer-workspace">
+      <div v-if="!workspaceLoaded" v-loading="true" class="target-picker" />
+      <!-- Team workspaces upload to assets of their pool granted for file upload. -->
+      <WorkspacePoolAssetPicker
+        v-else-if="workspacePerms.isTeam"
+        :key="workspaceVersion"
+        class="target-picker"
+        action="upload"
+        :disabled="running"
+        @change="(assets) => handleSelectAssets(assets)"
+      />
       <SelectJobAssetDialog
+        v-else
+        :key="workspaceVersion"
         class="target-picker"
         base-url="/api/v1/perms/users/self/assets/?category__in!=database,web"
         :default-page-size="50"
@@ -209,7 +232,10 @@
             :loading="stopping"
             :disabled="
               !running &&
-              (!!blockingReason || $store.getters.currentOrgIsRoot || !$hasPerm('ops.add_job'))
+              (!!blockingReason ||
+                $store.getters.currentOrgIsRoot ||
+                !$hasPerm('ops.add_job') ||
+                !workspacePerms.quickRun)
             "
             @click="running ? stopTransfer() : execute()"
           >
@@ -233,12 +259,16 @@ import { formatFileSize } from '@/utils/common/index'
 import store from '@/store'
 import SelectJobAssetDialog from '@/views/ops/Adhoc/components/SelectJobAssetDialog.vue'
 import ConfirmRunAssetsDialog from '@/views/ops/Adhoc/components/ConfirmRunAssetsDialog.vue'
+import WorkspacePoolAssetPicker from '@/views/ops/Workspace/components/WorkspacePoolAssetPicker.vue'
+import WorkspaceSwitcher from '@/views/ops/Workspace/components/WorkspaceSwitcher.vue'
 import * as _ from 'lodash-es'
 
 export default {
   name: 'FileTransfer',
   components: {
     ConfirmRunAssetsDialog,
+    WorkspacePoolAssetPicker,
+    WorkspaceSwitcher,
     SelectJobAssetDialog,
     Page,
     IBox,
@@ -310,6 +340,16 @@ export default {
     }
   },
   computed: {
+    // File transfer creates job center upload jobs in the selected workspace.
+    workspacePerms() {
+      return this.$store.getters['opsWorkspace/perms']
+    },
+    workspaceLoaded() {
+      return this.$store.getters['opsWorkspace/loaded']
+    },
+    workspaceVersion() {
+      return this.$store.getters['opsWorkspace/version']
+    },
     statusLabel() {
       return (
         {
@@ -357,6 +397,13 @@ export default {
         account: this.runas,
         path: this.targetPath
       })
+    }
+  },
+  watch: {
+    workspaceVersion() {
+      // Targets and accounts of the previous workspace do not apply to the new one.
+      this.selectHosts = []
+      this.runas = ''
     }
   },
   mounted() {
@@ -697,6 +744,11 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+.transfer-blocked {
+  flex: none;
+  margin-bottom: 12px;
+}
+
 .transfer-workspace {
   display: grid;
   gap: 16px;

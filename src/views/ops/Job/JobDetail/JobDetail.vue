@@ -1,8 +1,17 @@
 <template>
   <TwoCol>
+    <el-alert
+      v-if="object.schedule_paused_reason"
+      class="job-schedule-paused"
+      type="warning"
+      :closable="false"
+      :title="$t('OpsWorkspace.SchedulePaused')"
+      :description="object.schedule_paused_reason"
+      show-icon
+    />
     <AutoDetailCard :fields="detailFields" :object="object" :url="url" />
     <IBox :title="$tc('Variable')">
-      <Variable v-model="object.variable" @input="updateVariable" />
+      <Variable v-model="object.variable" :disable-edit="!canEdit" @input="updateVariable" />
     </IBox>
   </TwoCol>
 </template>
@@ -27,11 +36,19 @@ export default {
     }
   },
   data() {
+    const perms = this.$store.getters['opsWorkspace/perms']
     return {
       url: `/api/v1/ops/jobs/${this.object.id}/`,
+      canEdit: perms.edit && this.$hasPerm('ops.change_job'),
       detailFields: [
         'name',
         'type',
+        ...(perms.isTeam
+          ? [
+              { key: this.$t('OpsWorkspace.JobOwner'), value: this.object.owner?.name || '-' },
+              { key: this.$t('OpsWorkspace.RunIdentity'), value: this.object.run_as?.label || '-' }
+            ]
+          : []),
         'comment',
         {
           key: this.$t('AverageTimeCost'),
@@ -59,4 +76,8 @@ export default {
 }
 </script>
 
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+.job-schedule-paused {
+  margin-bottom: 12px;
+}
+</style>

@@ -104,6 +104,8 @@ export default {
           value: this.object.is_success ? this.$t('Yes') : this.$t('No')
         },
         'job_type',
+        { key: this.$t('OpsWorkspace.Trigger'), value: this.object.trigger?.label || '-' },
+        { key: this.$t('OpsWorkspace.RunBy'), value: this.object.creator_display || '-' },
         'material',
         'org_name',
         'date_start',

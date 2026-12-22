@@ -91,7 +91,8 @@ export default {
     },
     {
       path: '/workbench/ops',
-      component: empty,
+      // Loads the job center workspaces, shows the switcher and reloads pages on switch.
+      component: () => import('@/views/ops/Workspace/OpsLayout.vue'),
       name: 'JobCenter',
       redirect: () => getFirstAccessibleChildPath('/workbench/ops') || '/404',
       meta: {
@@ -199,6 +200,16 @@ export default {
             title: i18n.t('ExecutionDetail'),
             permissions: ['ops.view_jobexecution'],
             activeMenu: '/workbench/ops/executions'
+          }
+        },
+        {
+          path: 'workspace',
+          name: 'OpsWorkspaceSettings',
+          component: () => import('@/views/ops/Workspace/index.vue'),
+          meta: {
+            title: i18n.t('OpsWorkspace.Settings'),
+            icon: 'nav-user-group',
+            permissions: []
           }
         },
         {

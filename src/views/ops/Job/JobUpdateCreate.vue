@@ -11,6 +11,7 @@
 
 <script>
 import AssetSelect from '@/components/Apps/AssetSelect'
+import ResourceSelect from '@/components/Form/FormFields/ResourceSelect/index.vue'
 import { Required } from '@/components/Form/DataForm/rules'
 import CodeEditor from '@/components/Form/FormFields/CodeEditor'
 import { crontab, interval } from '@/components/const'
@@ -20,6 +21,7 @@ import { openTaskPage } from '@/utils/jms'
 import VariableHelpDialog from '@/views/ops/Adhoc/VariableHelpDialog.vue'
 import LoadTemplateLink from '@/views/ops/Job/components/LoadTemplateLink.vue'
 import Variable from '@/views/ops/Template/components/Variable'
+import { poolAssetSelectProps } from '@/views/ops/Workspace/poolAssets'
 
 export default {
   components: {
@@ -27,6 +29,7 @@ export default {
     VariableHelpDialog
   },
   data() {
+    const perms = this.$store.getters['opsWorkspace/perms']
     return {
       ready: false,
       showHelpDialog: false,
@@ -49,6 +52,8 @@ export default {
           ]
         ],
         [this.$t('Plan'), ['run_after_save', 'is_periodic', 'interval', 'crontab']],
+        // Team workspaces choose who scheduled runs run as.
+        ...(perms.isTeam ? [[this.$t('OpsWorkspace.RunIdentity'), ['run_as', 'owner']]] : []),
         [this.$t('Other'), ['comment']]
       ],
       initial: {
@@ -102,7 +107,7 @@ export default {
             multiple: false,
             value: [],
             ajax: {
-              url: `/api/v1/ops/playbooks/?only_mine=true`,
+              url: '/api/v1/ops/playbooks/',
               transformOption: (item) => {
                 return { label: item.name, value: item.id }
               }
@@ -126,17 +131,27 @@ export default {
             }
           }
         },
-        assets: {
-          type: 'assetSelect',
-          component: AssetSelect,
-          label: this.$t('Asset'),
-          el: {
-            userAssets: true,
-            baseUrl: '/api/v1/perms/users/self/assets/',
-            value: []
-          }
-        },
+        // Team workspaces run on their asset pool; personal ones on the user's own permissions.
+        assets: perms.isTeam
+          ? {
+              type: 'resourceSelect',
+              component: ResourceSelect,
+              label: this.$t('Asset'),
+              helpText: this.$t('OpsWorkspace.PoolAssetsHelp'),
+              el: { value: [], ...poolAssetSelectProps(this.$t) }
+            }
+          : {
+              type: 'assetSelect',
+              component: AssetSelect,
+              label: this.$t('Asset'),
+              el: {
+                userAssets: true,
+                baseUrl: '/api/v1/perms/users/self/assets/',
+                value: []
+              }
+            },
         nodes: {
+          hidden: () => perms.isTeam,
           el: {
             value: [],
             ajax: {
@@ -226,12 +241,44 @@ export default {
           }
         },
         interval,
-        crontab
+        crontab,
+        run_as: {
+          hidden: () => this.instantTask,
+          helpText: this.$t('OpsWorkspace.RunAsHelp'),
+          // Only workspace owners may make scheduled runs run as System.
+          options: [
+            { label: this.$t('OpsWorkspace.RunAsOwner'), value: 'owner' },
+            { label: this.$t('OpsWorkspace.RunAsSystem'), value: 'system', disabled: !perms.manage }
+          ]
+        },
+        owner: {
+          hidden: () => this.instantTask,
+          helpText: perms.manage
+            ? this.$t('OpsWorkspace.JobOwnerHelp')
+            : this.$t('OpsWorkspace.JobOwnerReadonlyHelp'),
+          el: {
+            multiple: false,
+            disabled: !perms.manage,
+            placeholder: this.$t('OpsWorkspace.JobOwnerPlaceholder'),
+            ajax: {
+              url: '/api/v1/users/users/suggestions/',
+              transformOption: (item) => ({
+                label: `${item.name}(${item.username})`,
+                value: item.id
+              })
+            }
+          }
+        }
       },
       createSuccessNextRoute: { name: 'JobManagement' },
       updateSuccessNextRoute: { name: 'JobManagement' },
       cleanFormValue: (data) => {
         Object.assign(data, { periodic_variable: this.periodicVariableValue })
+        if (!perms.isTeam) {
+          // Personal jobs always run as their owner, the workspace user.
+          delete data.run_as
+          delete data.owner
+        }
         return data
       },
       moreButtons: [

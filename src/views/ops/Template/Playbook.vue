@@ -26,8 +26,8 @@ export default {
     GenericListTable
   },
   data() {
-    const currentUserID = this.$store.state.users.profile.id
-    const isSuperuser = this.$store.state.users.profile.is_superuser
+    // Templates belong to the workspace: its editors manage them.
+    const canEdit = this.$store.getters['opsWorkspace/perms'].edit
     return {
       createDrawer: () => import('@/views/ops/Template/Playbook/PlaybookCreateUpdate.vue'),
       detailDrawer: () => import('@/views/ops/Template/Playbook/PlaybookDetail/index.vue'),
@@ -37,7 +37,7 @@ export default {
         url: '/api/v1/ops/playbooks/',
         columnsShow: {
           min: ['name', 'actions'],
-          default: ['name', 'comment', 'scope', 'date_created', 'actions', 'created_by']
+          default: ['name', 'comment', 'date_created', 'actions', 'created_by']
         },
         columnsMeta: {
           name: {
@@ -50,24 +50,20 @@ export default {
             formatter: ActionsFormatter,
             formatterArgs: {
               hasUpdate: true,
-              canUpdate: ({ row }) => {
-                return this.$hasPerm('ops.change_playbook') && row.creator === currentUserID
-              },
+              canUpdate: this.$hasPerm('ops.change_playbook') && canEdit,
               updateRoute: 'PlaybookUpdate',
               hasDelete: true,
-              canDelete: ({ row }) => {
-                return (
-                  (this.$hasPerm('ops.delete_playbook') && row.creator === currentUserID) ||
-                  isSuperuser
-                )
-              },
+              canDelete: this.$hasPerm('ops.delete_playbook') && canEdit,
               hasClone: true,
+              canClone: this.$hasPerm('ops.add_playbook') && canEdit,
               cloneRoute: 'PlaybookCreate'
             }
           }
         }
       },
       headerActions: {
+        hasCreate: canEdit,
+        hasBulkDelete: canEdit,
         createRoute: 'PlaybookCreate',
         hasRefresh: true,
         hasExport: false,
@@ -88,12 +84,12 @@ export default {
             {
               name: 'create',
               title: this.$t('Create') + ' playbook',
-              has: true
+              has: canEdit
             },
             {
               name: 'upload',
               title: this.$t('Upload') + ' playbook',
-              has: true
+              has: canEdit
             }
           ]
         }

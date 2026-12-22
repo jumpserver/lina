@@ -111,7 +111,7 @@ export default {
     }
   },
   data() {
-    const disableEdit = this.object.creator !== this.$store.state.users.profile.id
+    const disableEdit = !this.$store.getters['opsWorkspace/perms'].edit
     return {
       disableEdit: disableEdit,
       newNode: {},

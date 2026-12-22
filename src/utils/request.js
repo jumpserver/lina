@@ -14,6 +14,7 @@ import store from '@/store'
 import axiosRetry from 'axios-retry'
 import { getRouter } from '@/router/registry'
 import { getRequestOrgId } from './requestOrg'
+import { applyWorkspaceHeader, mayBeMissingWorkspace } from './jms/opsWorkspace'
 import { BASE_API, LOGIN_PATH, LOGOUT_PATH } from '@/utils/env'
 import { isWebSessionLoggingOut } from '@/utils/webSessionLock'
 import { preferenceStorage as localStorage } from '@/utils/storage'
@@ -56,6 +57,11 @@ function beforeRequestAddToken(config) {
   }
 }
 
+function beforeRequestAddWorkspace(config) {
+  // Job center requests run in the selected workspace (personal without a header).
+  applyWorkspaceHeader(config, store.getters['opsWorkspace/headerId'])
+}
+
 function beforeRequestSetLicenseErrorPolicy(config) {
   const routeName = getRouter()?.currentRoute?.value?.name
   if (
@@ -81,6 +87,7 @@ service.interceptors.request.use(
     // do something before request is sent
     // NProgress.start()
     if (config.withCredentials !== false) beforeRequestAddToken(config)
+    beforeRequestAddWorkspace(config)
     beforeRequestAddTimezone(config)
     beforeRequestSetLicenseErrorPolicy(config)
     return config
@@ -249,6 +256,11 @@ service.interceptors.response.use(
             reject(error)
           })
       })
+    }
+
+    if (mayBeMissingWorkspace(error) && !error.config.skipWorkspaceCheck) {
+      // The selected team workspace may have been deleted or left: fall back to personal.
+      store.dispatch('opsWorkspace/verify')
     }
 
     await ifUnauthorized({ response, error })

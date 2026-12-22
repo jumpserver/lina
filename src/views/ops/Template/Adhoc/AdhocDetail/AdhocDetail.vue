@@ -32,7 +32,7 @@ export default {
     return {
       url: `/api/v1/ops/adhocs/${this.object.id}/`,
       excludes: ['variable'],
-      disableEdit: this.object.creator !== this.$store.state.users.profile.id
+      disableEdit: !this.$store.getters['opsWorkspace/perms'].edit
     }
   },
   computed: {

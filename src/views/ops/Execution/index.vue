@@ -37,6 +37,8 @@ export default {
             'id',
             'material',
             'job_type',
+            'trigger',
+            'creator_display',
             'is_finished',
             'is_success',
             'time_cost',
@@ -60,6 +62,17 @@ export default {
             }
           },
           job_type: { width: '96px' },
+          trigger: {
+            width: '96px',
+            formatter: (row) => <span>{row.trigger?.label || '-'}</span>
+          },
+          creator_display: {
+            label: this.$t('OpsWorkspace.RunBy'),
+            width: '160px',
+            showOverflowTooltip: true,
+            // System runs (scheduled jobs running as System) have no creator.
+            formatter: (row) => <span>{row.creator_display || '-'}</span>
+          },
           date_created: { width: '184px' },
           time_cost: {
             width: '96px',

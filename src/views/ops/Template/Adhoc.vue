@@ -16,8 +16,8 @@ export default {
     GenericListTable
   },
   data() {
-    const currentUserID = this.$store.state.users.profile.id
-    const isSuperuser = this.$store.state.users.profile.is_superuser
+    // Templates belong to the workspace: its editors manage them.
+    const canEdit = this.$store.getters['opsWorkspace/perms'].edit
     return {
       createDrawer: () => import('@/views/ops/Template/Adhoc/AdhocUpdateCreate.vue'),
       detailDrawer: () => import('@/views/ops/Template/Adhoc/AdhocDetail/index.vue'),
@@ -25,16 +25,7 @@ export default {
         url: '/api/v1/ops/adhocs/',
         columnsShow: {
           min: ['name', 'actions'],
-          default: [
-            'name',
-            'module',
-            'args',
-            'comment',
-            'scope',
-            'date_created',
-            'actions',
-            'created_by'
-          ]
+          default: ['name', 'module', 'args', 'comment', 'date_created', 'actions', 'created_by']
         },
         columnsMeta: {
           name: {
@@ -47,24 +38,20 @@ export default {
             formatter: ActionsFormatter,
             formatterArgs: {
               hasUpdate: true,
-              canUpdate: ({ row }) => {
-                return this.$hasPerm('ops.change_adhoc') && row.creator === currentUserID
-              },
+              canUpdate: this.$hasPerm('ops.change_adhoc') && canEdit,
               updateRoute: 'AdhocUpdate',
               hasDelete: true,
-              canDelete: ({ row }) => {
-                return (
-                  (this.$hasPerm('ops.delete_adhoc') && row.creator === currentUserID) ||
-                  isSuperuser
-                )
-              },
+              canDelete: this.$hasPerm('ops.delete_adhoc') && canEdit,
               hasClone: true,
+              canClone: this.$hasPerm('ops.add_adhoc') && canEdit,
               cloneRoute: 'AdhocCreate'
             }
           }
         }
       },
       headerActions: {
+        hasCreate: canEdit,
+        hasBulkDelete: canEdit,
         createRoute: 'AdhocCreate',
         hasRefresh: true,
         hasExport: false,

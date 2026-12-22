@@ -28,9 +28,23 @@
       @update:visible="confirmation = null"
       @submit="execute"
     />
+    <el-alert
+      v-if="!perms.quickRun"
+      class="quick-run-blocked"
+      type="warning"
+      :closable="false"
+      :title="$t('OpsWorkspace.QuickRunNotAllowed')"
+      show-icon
+    />
     <div class="job-container">
       <div class="select-assets">
-        <SelectJobAssetDialog allow-nodes @change="handleSelectAssets" />
+        <!-- Team workspaces run on their asset pool, not on the user's asset permissions. -->
+        <WorkspacePoolAssetPicker
+          v-if="perms.isTeam"
+          action="execute"
+          @change="(assets) => handleSelectAssets(assets)"
+        />
+        <SelectJobAssetDialog v-else allow-nodes @change="handleSelectAssets" />
       </div>
       <div class="transition-box">
         <CodeEditor v-if="ready" v-model="command" :options="cmOptions" :toolbar="toolbar" />
@@ -62,11 +76,14 @@ import SetVariableDialog from '@/views/ops/Template/components/SetVariableDialog
 import { createJob, getJob, getTaskDetail, stopJob } from '@/api/ops'
 import { createWsUrl } from '@/utils/common/index'
 import SelectJobAssetDialog from './components/SelectJobAssetDialog.vue'
+import WorkspacePoolAssetPicker from '@/views/ops/Workspace/components/WorkspacePoolAssetPicker.vue'
+import { mapGetters } from 'vuex'
 
 export default {
   name: 'CommandExecution',
   components: {
     SelectJobAssetDialog,
+    WorkspacePoolAssetPicker,
     VariableHelpDialog,
     AdhocSaveDialog,
     AdhocOpenDialog,
@@ -77,6 +94,7 @@ export default {
     ConfirmRunAssetsDialog
   },
   data() {
+    const perms = this.$store.getters['opsWorkspace/perms']
     return {
       ready: true,
       currentStatus: '',
@@ -110,7 +128,7 @@ export default {
             align: 'left',
             icon: 'fa fa-solid fa-play',
             tip: this.$t('RunCommand'),
-            disabled: this.$store.getters.currentOrgIsRoot,
+            disabled: this.$store.getters.currentOrgIsRoot || !perms.quickRun,
             el: {
               type: 'primary'
             },
@@ -312,6 +330,8 @@ export default {
             align: 'right',
             icon: 'save',
             tip: this.$t('SaveCommand'),
+            // Saving a template needs the edit role of the workspace.
+            disabled: !perms.edit,
             callback: (val, setting) => {
               if (!this.command) {
                 return this.$message.error(this.$t('RequiredContent'))
@@ -344,6 +364,7 @@ export default {
     }
   },
   computed: {
+    ...mapGetters('opsWorkspace', ['perms']),
     xterm() {
       return this.$refs.xterm.xterm
     },
@@ -562,7 +583,7 @@ export default {
         if (this.lastRun && run.classified === this.lastRun.classified) this.lastRun.recheck = true
         if (!error.response) this.$message.error(error.message || this.$t('Failed'))
       } finally {
-        button.disabled = this.$store.getters.currentOrgIsRoot
+        button.disabled = this.$store.getters.currentOrgIsRoot || !this.perms.quickRun
       }
     },
     viewConfirmRunAssets() {
@@ -610,6 +631,11 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+.quick-run-blocked {
+  flex: none;
+  margin-bottom: 12px;
+}
+
 .job-container {
   display: flex;
   flex: 1;

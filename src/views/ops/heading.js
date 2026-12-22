@@ -8,12 +8,21 @@ import {
 
 export function buildJobHeading(vm, job) {
   const t = translator(vm)
-  return recordHeading([
-    { key: 'type', text: job.type?.label },
-    scheduleMeta(vm, job),
-    { key: 'creator', text: job.created_by },
-    dateMeta('last', job.date_last_run, t('LatestExecution'))
-  ])
+  return recordHeading(
+    [
+      { key: 'type', text: job.type?.label },
+      scheduleMeta(vm, job),
+      { key: 'creator', text: job.owner?.name || job.created_by },
+      dateMeta('last', job.date_last_run, t('LatestExecution'))
+    ],
+    [
+      job.schedule_paused_reason && {
+        key: 'paused',
+        text: t('OpsWorkspace.SchedulePaused'),
+        level: 'warn'
+      }
+    ]
+  )
 }
 
 export function buildJobExecutionHeading(vm, execution) {
@@ -35,6 +44,8 @@ export function buildJobExecutionHeading(vm, execution) {
   return recordHeading(
     [
       { key: 'type', text: execution.job_type },
+      { key: 'trigger', text: execution.trigger?.label },
+      { key: 'creator', text: execution.creator_display },
       dateMeta('start', execution.date_start || execution.date_created),
       (execution.job?.name || execution.name) && recordIdMeta(execution.id)
     ],
@@ -45,7 +56,6 @@ export function buildJobExecutionHeading(vm, execution) {
 export function buildTemplateHeading(vm, template) {
   const t = translator(vm)
   return recordHeading([
-    { key: 'scope', text: template.scope?.label },
     { key: 'type', text: template.module?.label || template.create_method?.label },
     { key: 'creator', text: template.created_by },
     dateMeta('created', template.date_created, t('DateCreated'))

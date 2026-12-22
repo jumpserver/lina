@@ -28,8 +28,26 @@ export default {
       showLogId: '',
       tableConfig: {
         url: `/api/v1/ops/job-executions/`,
-        columns: ['material', 'date_start', 'is_finished', 'is_success', 'time_cost', 'actions'],
+        columns: [
+          'material',
+          'trigger',
+          'creator_display',
+          'date_start',
+          'is_finished',
+          'is_success',
+          'time_cost',
+          'actions'
+        ],
         columnsMeta: {
+          trigger: {
+            width: '96px',
+            formatter: (row) => <span>{row.trigger?.label || '-'}</span>
+          },
+          creator_display: {
+            label: this.$t('OpsWorkspace.RunBy'),
+            width: '160px',
+            formatter: (row) => <span>{row.creator_display || '-'}</span>
+          },
           is_finished: {
             label: this.$t('IsFinished'),
             formatter: (row) => {

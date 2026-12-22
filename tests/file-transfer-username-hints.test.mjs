@@ -23,7 +23,9 @@ async function loadFileTransferOptions(store) {
     'formatFileSize',
     'store',
     'SelectJobAssetDialog',
-    'ConfirmRunAssetsDialog'
+    'ConfirmRunAssetsDialog',
+    'WorkspacePoolAssetPicker',
+    'WorkspaceSwitcher'
   ]
   const factory = new Function(...importNames, `${script}\nreturn component`)
   return factory(...importNames.map((name) => (name === 'store' ? store : () => {})))

@@ -27,6 +27,8 @@ function setup(overrides = {}) {
     IBox: {},
     SelectJobAssetDialog: {},
     ConfirmRunAssetsDialog: {},
+    WorkspacePoolAssetPicker: {},
+    WorkspaceSwitcher: {},
     store,
     createJob: async () => ({ id: 'job-1' }),
     getTaskDetail: async () => ({}),

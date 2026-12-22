@@ -39,6 +39,7 @@
       </slot>
       <template #rightSide>
         <slot name="headingRightSide" />
+        <component :is="iHeadingAddon" v-if="iHeadingAddon" />
       </template>
     </PageHeading>
     <PageContent :class="{ disabled: disabled }" class="page-content">
@@ -70,6 +71,8 @@ import { toSentenceCase } from '@/utils/common/index'
 import { isSubPageRoute } from '@/utils/vue'
 import i18n from '@/i18n/i18n'
 import pageContentLayout from '../pageContentLayout'
+import { PAGE_HEADING_ADDON } from './headingAddon'
+import { unref } from 'vue'
 
 export default {
   name: 'Page',
@@ -79,6 +82,16 @@ export default {
     PageHeading,
     PageContent,
     EnterpriseUpgradeMask
+  },
+  inject: {
+    headingAddon: {
+      from: PAGE_HEADING_ADDON,
+      default: null
+    }
+  },
+  provide() {
+    // Only the outermost page of a route shows the addon.
+    return { [PAGE_HEADING_ADDON]: null }
   },
   props: {
     disabled: {
@@ -160,6 +173,9 @@ export default {
     },
     iHelpMessage() {
       return this.helpMessage || this.helpTip
+    },
+    iHeadingAddon() {
+      return unref(this.drawerContentRuntime)?.isDrawer ? null : this.headingAddon
     }
   },
   watch: {
