@@ -37,7 +37,8 @@ export default {
       JOB_EXECUTION_KEEP_DAYS: field('Jobs'),
       CLOUD_SYNC_TASK_EXECUTION_KEEP_DAYS: field('CloudSync', true),
       ACCOUNT_CHANGE_SECRET_RECORD_KEEP_DAYS: field('SecretChanges', true),
-      APPLICATION_RECORD_KEEP_DAYS: field('Applications', true)
+      APPLICATION_RECORD_KEEP_DAYS: field('Applications', true),
+      WEBHOOK_DELIVERY_KEEP_DAYS: field('WebhookDeliveries')
     }
     return {
       fieldsMeta,
@@ -67,6 +68,11 @@ export default {
           'CleanupSettings.Accounts',
           ['ACCOUNT_CHANGE_SECRET_RECORD_KEEP_DAYS', 'APPLICATION_RECORD_KEEP_DAYS'],
           { subgroup: true, description: 'CleanupSettings.AccountsHelp' }
+        ],
+        [
+          'CleanupSettings.Notifications',
+          ['WEBHOOK_DELIVERY_KEEP_DAYS'],
+          { subgroup: true, description: 'CleanupSettings.NotificationsHelp' }
         ]
       ]
     }

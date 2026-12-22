@@ -26,7 +26,8 @@ const settingsPage = await componentOptions('../src/views/settings/Msg/index.vue
   MsgTemplate: {},
   Subscribe: {},
   SMS: {},
-  Announcement: {}
+  Announcement: {},
+  Webhook: {}
 })
 
 const templatePage = await componentOptions('../src/views/settings/Msg/MsgTemplate/index.vue', {
@@ -102,6 +103,13 @@ test('a valid license and the email permission keep the tab available', () => {
 test('the email permission still gates the tab for licensed users', () => {
   const tabs = hiddenTabs({ licensed: true })
   assert.equal(tabs.MsgTemplate, true)
+})
+
+test('the webhook tab needs a valid license and the webhook view permission', () => {
+  const permissions = ['notifications.view_webhook']
+  assert.equal(hiddenTabs({ licensed: true, permissions }).Webhook, false)
+  assert.equal(hiddenTabs({ licensed: false, permissions }).Webhook, true)
+  assert.equal(hiddenTabs({ licensed: true }).Webhook, true)
 })
 
 test('community edition mounts the page without requesting templates', async () => {
