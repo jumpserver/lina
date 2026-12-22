@@ -92,7 +92,10 @@
         </el-radio>
       </template>
     </component>
-    <div v-if="hasHelpText" :class="data.type" class="help-block">
+    <div v-if="choiceHelpText" :class="data.type" class="help-block" aria-live="polite">
+      <span>{{ choiceHelpText }}</span>
+    </div>
+    <div v-else-if="hasHelpText" :class="data.type" class="help-block">
       <el-alert
         v-if="helpText.startsWith('!')"
         :closable="false"
@@ -197,6 +200,13 @@ export default {
   computed: {
     hasChangeTrigger() {
       return Array.isArray(this.data?.rules) && this.data.rules.some(ruleTriggersOnChange)
+    },
+    choiceHelpText() {
+      const text =
+        this.itemValue == null || this.itemValue === ''
+          ? this.data.emptyChoiceHelpText
+          : this.data.choiceHelpText?.[this.itemValue]
+      return typeof text === 'string' ? text : ''
     },
     hasHelpText() {
       return !!this.helpText

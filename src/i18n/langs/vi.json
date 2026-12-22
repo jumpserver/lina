@@ -5600,5 +5600,6 @@
     "SelectedEvents": "Sự kiện đã chọn",
     "AllEventsHelp": "Nhận mọi sự kiện, bao gồm cả các loại sự kiện được thêm trong các phiên bản sau."
   },
-  "InheritPlatformSettings": "Kế thừa cài đặt của nền tảng"
+  "InheritPlatformSettings": "Kế thừa cài đặt của nền tảng",
+  "InheritPlatformSettingsHelp": "Để trống để sử dụng cài đặt của nền tảng tương ứng với từng tài sản."
 }

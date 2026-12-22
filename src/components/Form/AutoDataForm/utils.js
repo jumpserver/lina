@@ -170,6 +170,9 @@ export class FormFieldGenerator {
   }
 
   setHelpText(field, remoteFieldMeta) {
+    if (remoteFieldMeta.type === 'choice' && remoteFieldMeta.style?.choice_help_text) {
+      field.choiceHelpText = remoteFieldMeta.style.choice_help_text
+    }
     const remoteHelpText = remoteFieldMeta['help_text']
     let helpText = typeof remoteHelpText === 'string' ? remoteHelpText : ''
 
