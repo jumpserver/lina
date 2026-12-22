@@ -25,9 +25,21 @@ export default {
     this.initTermAndWs()
   },
   beforeUnmount() {
-    this.xterm.dispose()
+    window.removeEventListener('resize', this.handleResize)
+    if (this.ws) {
+      this.ws.onmessage = null
+      this.ws.onerror = null
+      this.ws.onopen = null
+      this.ws.close()
+      this.ws = null
+    }
+    this.xterm?.dispose()
+    this.fitAddon = null
   },
   methods: {
+    handleResize() {
+      this.fitAddon?.fit()
+    },
     reset() {
       this.xterm.reset()
     },
@@ -45,13 +57,13 @@ export default {
           background: '#1f1b1b'
         }
       })
-      const fitAddon = new FitAddon()
-      this.xterm.loadAddon(fitAddon)
+      // fitAddon 不放进 data，避免被包装成响应式对象
+      this.fitAddon = new FitAddon()
+      this.xterm.loadAddon(this.fitAddon)
       this.xterm.open(terminalContainer)
-      fitAddon.fit()
-      window.onresize = function () {
-        fitAddon.fit()
-      }
+      this.fitAddon.fit()
+      // 不覆盖全局 window.onresize，卸载时可以移除监听
+      window.addEventListener('resize', this.handleResize)
       this.xterm.scrollToBottom()
       this.enableWS()
     },

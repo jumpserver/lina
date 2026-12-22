@@ -71,7 +71,6 @@ export default {
 <style lang="scss">
 .el-dialog.dialog.subscription-recipient-dialog {
   overflow: hidden;
-  border-radius: 8px;
   box-shadow: var(--el-box-shadow-light);
 
   .header-action,
@@ -91,10 +90,6 @@ export default {
 
   .resource-select-dialog__tab-label > :first-child {
     font-weight: 700;
-  }
-
-  .el-table-column--selection .el-checkbox__inner {
-    border-radius: var(--list-corner-radius, 4px) !important;
   }
 
   td.el-table-column--selection .el-checkbox,

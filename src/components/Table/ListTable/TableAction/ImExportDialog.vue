@@ -1,7 +1,15 @@
 <template>
   <div>
-    <ExportDialog v-bind="{ ...$attrs, ...exportOptions }" :selected-rows="selectedRows" />
-    <ImportDialog v-bind="{ ...$attrs, ...importOptions }" :selected-rows="selectedRows" />
+    <ExportDialog
+      v-bind="{ ...$attrs, ...exportOptions }"
+      ref="exportDialog"
+      :selected-rows="selectedRows"
+    />
+    <ImportDialog
+      v-bind="{ ...$attrs, ...importOptions }"
+      ref="importDialog"
+      :selected-rows="selectedRows"
+    />
   </div>
 </template>
 
@@ -31,6 +39,16 @@ export default {
   },
   data() {
     return {}
+  },
+  methods: {
+    // 由所属表格直接调用，不走全局事件总线：keep-alive 缓存的其他页面
+    // 也挂着导入/导出弹窗，广播事件会让它们一起弹出。
+    openExport(selectedRows) {
+      this.$refs.exportDialog?.showExportDialog(selectedRows)
+    },
+    openImport() {
+      this.$refs.importDialog?.open()
+    }
   }
 }
 </script>

@@ -18,9 +18,10 @@
           </el-dropdown-menu>
         </template>
       </el-dropdown>
-      <el-tooltip :content="$tc('Ignore')" :show-after="400">
+      <el-tooltip :disabled="$hideButtonTooltips" :content="$tc('Ignore')" :show-after="400">
         <el-button
           :disabled="!$hasPerm('accounts.change_accountrisk')"
+          :aria-label="$tc('Ignore')"
           class="ignore action"
           size="small"
         >

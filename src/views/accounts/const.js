@@ -1,6 +1,7 @@
 import { toSafeLocalDateStr } from '@/composables/useDateTime'
 import {
   ActionsFormatter,
+  DateFormatter,
   DetailFormatter,
   DiscoverConfirmFormatter
 } from '@/components/Table/TableFormatters'
@@ -70,6 +71,11 @@ export const gatherAccountTableConfig = (vm, url) => {
         formatter: function (row, col, cell) {
           return toSafeLocalDateStr(row.date_updated)
         }
+      },
+      date_last_login: {
+        formatter: DateFormatter,
+        formatterArgs: { relative: true },
+        width: '140px'
       },
       address_last_login: {
         width: '150px'

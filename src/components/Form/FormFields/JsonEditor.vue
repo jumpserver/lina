@@ -4,7 +4,12 @@
       <span v-if="settingsStyle" class="json-editor-format">{{
         $t('SettingsForm.JsonFormat')
       }}</span>
-      <el-tooltip :content="$t('Format')" placement="top" :show-after="300">
+      <el-tooltip
+        :disabled="$hideButtonTooltips"
+        :content="$t('Format')"
+        placement="top"
+        :show-after="300"
+      >
         <button
           type="button"
           class="format-btn"

@@ -7,18 +7,29 @@
         !item.alwaysShow
       "
     >
-      <app-link v-if="onlyOneChild.meta" :to="resolvePath(onlyOneChild.path)">
-        <el-menu-item
-          :class="{ 'submenu-title-noDropdown': !isNest, 'level1-menu': !isNest }"
-          :index="resolvePath(onlyOneChild.path)"
-          class="submenu-item level2-menu"
-        >
-          <item
-            :icon="onlyOneChild.meta.icon || (item.meta && item.meta.icon)"
-            :title="getItemTitle(onlyOneChild)"
-          />
-        </el-menu-item>
-      </app-link>
+      <el-tooltip
+        v-if="onlyOneChild.meta"
+        :disabled="!collapse || $hideButtonTooltips"
+        :persistent="false"
+        :content="getItemTitle(onlyOneChild)"
+        :trigger="['hover', 'focus']"
+        :trigger-keys="[]"
+        :show-after="200"
+        placement="right"
+      >
+        <app-link :to="resolvePath(onlyOneChild.path)" :aria-label="getItemTitle(onlyOneChild)">
+          <el-menu-item
+            :class="{ 'submenu-title-noDropdown': !isNest, 'level1-menu': !isNest }"
+            :index="resolvePath(onlyOneChild.path)"
+            class="submenu-item level2-menu"
+          >
+            <item
+              :icon="onlyOneChild.meta.icon || (item.meta && item.meta.icon)"
+              :title="getItemTitle(onlyOneChild)"
+            />
+          </el-menu-item>
+        </app-link>
+      </el-tooltip>
     </template>
 
     <div v-else>
@@ -30,6 +41,7 @@
           :key="child.path"
           :base-path="resolvePath(child.path)"
           :is-nest="true"
+          :collapse="collapse"
           :item="child"
           class="nest-menu"
         />
@@ -38,20 +50,36 @@
         v-else
         ref="subMenu"
         :index="resolvePath(item.path)"
+        :expand-close-icon="TreeChevron"
+        :expand-open-icon="TreeChevron"
         class="el-submenu-sidebar submenu-item level1-menu"
-        popper-append-to-body
+        tabindex="0"
+        :aria-label="getItemTitle(item)"
+        aria-haspopup="menu"
+        @click="onSubmenuClick"
+        @keydown.enter.self.prevent="toggleSubmenu"
+        @keydown.space.self.prevent="toggleSubmenu"
+        @keydown.right.self.prevent="openSubmenu"
+        @keydown.esc.self="closeSubmenu"
       >
         <template #title>
           <item v-if="item.meta" :icon="item.meta && item.meta.icon" :title="getItemTitle(item)" />
         </template>
-        <sidebar-item
-          v-for="child in item.children"
-          :key="child.path"
-          :base-path="resolvePath(child.path)"
-          :is-nest="true"
-          :item="child"
-          class="nest-menu"
-        />
+        <div
+          ref="subMenuLinks"
+          @keydown.esc="closeSubmenu"
+          @keydown.left.prevent="closeSubmenu"
+          @focusout="onSubmenuFocusOut"
+        >
+          <sidebar-item
+            v-for="child in item.children"
+            :key="child.path"
+            :base-path="resolvePath(child.path)"
+            :is-nest="true"
+            :item="child"
+            class="nest-menu"
+          />
+        </div>
       </el-sub-menu>
     </div>
   </div>
@@ -59,6 +87,7 @@
 
 <script>
 import path from 'path-browserify'
+import TreeChevron from '@/components/Tree/TreeChevron.vue'
 import { isExternal } from '@/utils/secure'
 import Item from './Item'
 import AppLink from './Link'
@@ -69,6 +98,7 @@ import { ref } from 'vue'
 export default {
   name: 'SidebarItem',
   components: { Item, AppLink },
+  inject: ['getSidebarMenu'],
   props: {
     // route object
     item: {
@@ -92,6 +122,7 @@ export default {
     const subMenu = ref(null)
     useFixIOSBug(subMenu)
     return {
+      TreeChevron,
       subMenu
     }
   },
@@ -102,6 +133,31 @@ export default {
     return {}
   },
   methods: {
+    onSubmenuClick() {
+      // Element Plus only opens collapsed vertical submenus on hover.
+      if (this.collapse && this.$hideButtonTooltips) void this.openSubmenu()
+    },
+    toggleSubmenu(event) {
+      if (this.subMenu.opened) this.closeSubmenu(event)
+      else void this.openSubmenu()
+    },
+    async openSubmenu() {
+      this.getSidebarMenu().open(this.resolvePath(this.item.path))
+      await this.$nextTick()
+      this.$refs.subMenuLinks?.querySelector('a')?.focus()
+    },
+    closeSubmenu(event) {
+      if (!this.subMenu.opened) return
+      event.stopPropagation()
+      this.getSidebarMenu().close(this.resolvePath(this.item.path))
+      this.subMenu.$el.focus({ preventScroll: true })
+    },
+    onSubmenuFocusOut(event) {
+      // In icon mode Element Plus teleports the links out of the sidebar.
+      if (this.collapse && !event.currentTarget.contains(event.relatedTarget)) {
+        this.getSidebarMenu().close(this.resolvePath(this.item.path))
+      }
+    },
     needHidden(item) {
       let hidden = item.hidden
 

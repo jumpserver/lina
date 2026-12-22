@@ -3,7 +3,8 @@
     v-bind="config"
     v-model:active-menu="config.activeMenu"
     v-model:object="asset"
-    :has-right-side="!inDrawer"
+    :heading="heading"
+    has-right-side
   >
     <keep-alive v-if="config.activeMenu">
       <component :is="config.activeMenu" :exclude="'Account'" :object="asset" />
@@ -12,13 +13,13 @@
 </template>
 
 <script>
-import { mapGetters } from 'vuex'
 import { GenericDetailPage, TabPage } from '@/layout/components'
 import Detail from './Detail.vue'
 import Account from './Account.vue'
 import PermUserList from './PermUser.vue'
 import AssetSession from './AssetSession.vue'
 import AssetCommand from './AssetCommand.vue'
+import { buildAssetHeading } from './heading'
 import {
   publishAssetPageContext,
   clearAssetPageContext
@@ -68,8 +69,11 @@ export default {
             hidden: () => !this.$hasPerm('terminal.view_command')
           }
         ],
-        hasRightSide: true,
         actions: {
+          // Local drawers can open over a page for a different resource.
+          canUpdate: () =>
+            !this.$store.getters.currentOrgIsRoot && this.$hasPerm('assets.change_asset'),
+          canDelete: () => this.$hasPerm('assets.delete_asset'),
           updateRoute: () => {
             const category = this.asset.category.value || 'host'
             const routerName = _.capitalize(category) + 'Update'
@@ -107,7 +111,9 @@ export default {
     clearAssetPageContext(this)
   },
   computed: {
-    ...mapGetters(['inDrawer'])
+    heading() {
+      return buildAssetHeading(this, this.asset)
+    }
   }
 }
 </script>

@@ -4,16 +4,17 @@
       <DetailCard :items="detailCardItems" class="profile-details" />
       <template #right>
         <QuickActions
+          icon="nav-shield"
           class="profile-auth-actions"
           :actions="authQuickActions"
           :title="$tc('AuthSettings')"
           type="primary"
         />
         <QuickActions
+          icon="nav-bell"
           :actions="notificationActions"
           :title="$tc('NotificationConfiguration')"
           fa="fa-info-circle"
-          style="margin-top: 15px"
           type="info"
         />
       </template>

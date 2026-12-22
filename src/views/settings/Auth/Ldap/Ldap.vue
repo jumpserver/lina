@@ -27,6 +27,7 @@ import AuthFormLoader from '../components/AuthFormLoader.vue'
 import { certificateClearAction } from '../certificate'
 import { useId } from 'vue'
 import {
+  createSettingsDurationField,
   createSettingsNumberField,
   SettingsCertificateInput,
   SettingsForm,
@@ -280,7 +281,9 @@ export default {
         helpText: text('PageSizeHelp')
       },
       [key('CACHE_TIMEOUT')]: {
-        ...seconds('CacheTimeout', 0, 31104000),
+        ...createSettingsDurationField(this.$t, { baseUnit: 'second' }),
+        label: text('CacheTimeout'),
+        helpText: text('CacheTimeoutHelp'),
         helpDetails: text('CacheTimeoutDetails')
       },
       [key('ALWAYS_UPDATE_USER')]: checkbox('UpdateOnLogin', text('UpdateOnLoginHelp')),

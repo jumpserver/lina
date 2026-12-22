@@ -24,7 +24,7 @@ import { ChoicesFormatter, ProtocolsFormatter } from '@/components/Table/TableFo
 import GenericListTable from '@/components/Table/DrawerListTable/index.vue'
 import AmountFormatter from '@/components/Table/TableFormatters/AmountFormatter.vue'
 import { fallbackPlatformIcon } from '@/utils/jms/index'
-import { assetCategoryIcons } from '../assetCategoryIcons'
+import { assetCategoryIcons } from '@/icons/assetCategoryIcons'
 import { getVisiblePlatformProtocols, withClickHouseEndpoints } from '../assetProtocols'
 
 export default {

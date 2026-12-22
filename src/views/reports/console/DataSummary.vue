@@ -1,6 +1,6 @@
 <template>
   <div>
-    <el-row :gutter="16">
+    <el-row :gutter="16" class="dashboard-counts">
       <el-col :lg="12" :sm="12">
         <DataCard :config="userConfig" class="dashboard-panel" />
       </el-col>
@@ -52,13 +52,16 @@ export default {
   },
   methods: {
     async init() {
-      const data = await this.$axios.get(`/api/v1/index/?total_count_users=1
-          &total_count_users_this_week=1
-          &total_count_login_users=1
-          &total_count_assets=1
-          &total_count_assets_this_week=1
-          &total_count_today_active_assets=1
-        `)
+      const data = await this.$axios.get('/api/v1/index/', {
+        params: {
+          total_count_users: 1,
+          total_count_users_this_week: 1,
+          total_count_login_users: 1,
+          total_count_assets: 1,
+          total_count_assets_this_week: 1,
+          total_count_today_active_assets: 1
+        }
+      })
 
       const loginUserCountDecimal = data.total_count_login_users
         ? new Decimal(data.total_count_login_users)
@@ -105,8 +108,7 @@ export default {
 </script>
 
 <style scoped>
-.left,
-.right {
-  display: inline-block;
+.dashboard-counts {
+  row-gap: 16px;
 }
 </style>

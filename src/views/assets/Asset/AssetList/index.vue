@@ -10,7 +10,7 @@
 
 <script>
 import { TabPage } from '@/layout/components'
-import { assetCategoryIcons } from '../../assetCategoryIcons'
+import { assetCategoryIcons } from '@/icons/assetCategoryIcons'
 import * as _ from 'lodash-es'
 
 export default {

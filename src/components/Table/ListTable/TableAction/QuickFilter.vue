@@ -14,24 +14,22 @@
             role="group"
             :aria-label="category.label"
           >
-            <div>
-              <h5>{{ category.label }}</h5>
-              <div class="filter-options">
-                <button
-                  v-for="option in category.options"
-                  :key="option.label"
-                  :class="option.active ? 'active' : ''"
-                  class="item"
-                  type="button"
-                  :aria-pressed="option.active"
-                  @click="handleFilterClick(option)"
-                >
-                  {{ option.label }}
-                  <span v-if="option.hasCount">
-                    <span>({{ option.count }})</span>
-                  </span>
-                </button>
-              </div>
+            <h5>{{ category.label }}</h5>
+            <div class="filter-options">
+              <button
+                v-for="option in category.options"
+                :key="option.label"
+                :class="option.active ? 'active' : ''"
+                class="item"
+                type="button"
+                :aria-pressed="option.active"
+                @click="handleFilterClick(option)"
+              >
+                {{ option.label }}
+                <span v-if="option.hasCount && option.count != null" class="item-count">
+                  {{ option.count }}
+                </span>
+              </button>
             </div>
           </div>
         </div>
@@ -46,7 +44,17 @@
           </span>
         </div>
       </div>
-      <div class="expand-bar-wrap">
+      <div class="quick-filter-actions">
+        <!-- Keep the slot reserved so selecting the first filter does not reflow the options. -->
+        <button
+          :class="{ 'is-hidden': !activeFilters.length }"
+          :disabled="!activeFilters.length"
+          class="clear-filters"
+          type="button"
+          @click="clearFilters"
+        >
+          {{ $t('Clear') }}
+        </button>
         <button
           :aria-label="$t('TreeActionCollapse')"
           :title="$t('TreeActionCollapse')"
@@ -54,7 +62,7 @@
           type="button"
           @click="toggle"
         >
-          <i aria-hidden="true" class="fa fa-angle-double-down" />
+          <el-icon aria-hidden="true"><ArrowUp /></el-icon>
         </button>
       </div>
     </div>
@@ -96,6 +104,7 @@ export default {
       reCount: false
     }
   },
+  emits: ['update:expand', 'filter', 'active-change'],
   computed: {
     isExpand: {
       set(val) {
@@ -107,6 +116,17 @@ export default {
     }
   },
   watch: {
+    // Let the toolbar show active filters while this panel is collapsed.
+    activeFilters: {
+      deep: true,
+      immediate: true,
+      handler(filters) {
+        this.$emit(
+          'active-change',
+          filters.filter((option) => option.active)
+        )
+      }
+    },
     filters: {
       deep: true,
       handler() {
@@ -215,6 +235,12 @@ export default {
     toggle() {
       this.isExpand = !this.isExpand
     },
+    clearFilters() {
+      for (const item of this.activeFilters) item.active = false
+      this.activeFilters = []
+      this.filtered = {}
+      this.$emit('filter', this.filtered)
+    },
     handleFilterClick(option) {
       if (!option.active) {
         this.activeFilters = this.activeFilters.filter((item) => {
@@ -244,27 +270,27 @@ export default {
 <style lang="scss" scoped>
 .quick-filter {
   display: flex;
+  gap: 12px;
   box-sizing: border-box;
   width: 100%;
-  padding: 12px 16px;
-  margin-bottom: 0;
-  justify-content: center;
+  padding: 14px 12px 14px 16px;
+  container: filter-panel / inline-size;
   border: 1px solid var(--panel-border-color, var(--el-border-color));
-  border-radius: 4px;
+  border-radius: var(--list-corner-radius, 4px);
   background-color: var(--panel-background-color, #fff);
-  box-shadow: none;
 
   &.shrink {
     background: inherit;
     padding: 0;
-    margin-bottom: 0;
     border: 0;
-    box-shadow: none;
   }
 
   .quick-filter-wrap {
-    display: block;
-    width: 100%;
+    flex: 1;
+    min-width: 0;
+    max-height: min(38dvh, 320px);
+    overflow: auto;
+    overscroll-behavior: contain;
 
     .summary-zone {
       padding-top: 10px;
@@ -286,128 +312,142 @@ export default {
         }
       }
     }
+  }
+}
 
-    .quick-filter-zone {
-      display: flex;
-      justify-content: flex-start;
-      flex-wrap: wrap; /* 允许 item-zone 换行 */
-      gap: 10px;
+.quick-filter-zone {
+  // Categories flow side by side, each with its heading above a run of text options.
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 48px;
 
-      h5 {
-        font-weight: 600;
-        text-transform: uppercase;
-        font-size: 12px;
-        margin-bottom: 0.5rem;
-        line-height: 1.2;
-        display: inline-block;
-      }
+  .item-zone {
+    min-width: 0;
+  }
 
-      .item-zone {
-        margin-right: 30px;
-        margin-bottom: 5px;
-      }
+  h5 {
+    margin: 0 0 6px;
+    color: var(--el-text-color-primary);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 18px;
+  }
 
-      .item {
-        display: inline-block;
-        margin-right: 8px;
-        color: var(--color-text-primary);
-        font-size: 12px;
-        cursor: pointer;
-        padding: 0;
-        border: 0;
-        background: transparent;
-        font-family: inherit;
-        line-height: inherit;
+  .filter-options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 4px;
+  }
 
-        &:focus-visible {
-          outline: 2px solid var(--el-color-primary);
-          outline-offset: 2px;
-        }
+  .item {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    max-width: 100%;
+    padding: 0;
+    color: var(--el-text-color-regular);
+    background: transparent;
+    border: 0;
+    font: inherit;
+    font-size: 12px;
+    line-height: 20px;
+    overflow-wrap: anywhere;
+    cursor: pointer;
 
-        &::after {
-          content: '';
-          margin-left: 4px;
-          margin-bottom: 2px;
-          vertical-align: middle;
-          width: 1px; /* 分割线宽度 */
-          height: 8px; /* 分割线高度 */
-          background-color: var(--color-icon-primary); /* 分割线颜色 */
-          display: inline-block;
-        }
+    &:not(:last-child)::after {
+      content: '';
+      flex: none;
+      width: 1px;
+      height: 10px;
+      margin: 0 9px 0 6px;
+      background-color: var(--el-border-color);
+    }
 
-        &:last-child::after {
-          display: none;
-        }
+    &:hover {
+      color: var(--el-color-primary);
+    }
 
-        i {
-          visibility: hidden;
-          margin-left: -3px;
-        }
+    &:focus-visible {
+      outline: 2px solid var(--el-color-primary);
+      outline-offset: 2px;
+      border-radius: 2px;
+    }
 
-        // 高亮不只靠颜色:Deep black 等主题下 --color-primary 接近正文色,单纯变色看不出;
-        // 叠加加粗 + 下划线,任何主题下选中态都清晰可辨
-        &.active {
-          color: var(--color-primary);
-          font-weight: 600;
-          text-decoration: underline;
-          text-decoration-thickness: 2px;
-          text-underline-offset: 3px;
+    // Some themes make the primary color close to body text, so selection also
+    // uses weight and an underline instead of relying on color alone.
+    &.active {
+      color: var(--el-color-primary);
+      font-weight: 600;
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 4px;
+    }
 
-          i {
-            visibility: visible;
-          }
-        }
+    .item-count {
+      color: var(--el-text-color-placeholder);
+      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+    }
 
-        &:hover {
-          color: var(--color-primary);
-        }
-      }
-
-      ul {
-        list-style: none outside none;
-        margin-block-start: 0;
-        padding-left: 0;
-      }
+    &.active .item-count {
+      color: inherit;
     }
   }
 }
 
-.filter-options {
-  display: block;
-}
-
-.expand-bar-wrap {
+.quick-filter-actions {
   display: flex;
-  flex: 0 0 30px;
+  flex: none;
   align-items: center;
-  justify-content: flex-end;
-  margin: auto 0;
+  align-self: center;
+  gap: 4px;
+
+  button {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--el-color-primary);
+      outline-offset: 1px;
+    }
+  }
+
+  .clear-filters {
+    height: 26px;
+    padding: 0 6px;
+    color: var(--el-color-primary);
+    border-radius: var(--list-corner-radius, 4px);
+    font-size: 12px;
+
+    &:hover {
+      background: var(--el-color-primary-light-9);
+    }
+
+    &.is-hidden {
+      visibility: hidden;
+    }
+  }
 
   .expand-bar {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 30px;
-    height: 30px;
-    padding: 0;
-    color: var(--color-text-secondary);
-    border: 0;
+    width: 26px;
+    height: 26px;
+    color: var(--el-text-color-secondary);
     border-radius: var(--list-corner-radius, 4px);
-    background: transparent;
-    cursor: pointer;
 
-    &:hover,
-    &:focus-visible {
-      color: var(--color-primary);
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--color-primary);
-      outline-offset: 2px;
+    &:hover {
+      color: var(--el-text-color-primary);
+      background: var(--el-fill-color-light);
     }
 
     i {
-      font-size: 12px;
+      font-size: 14px;
     }
   }
 }

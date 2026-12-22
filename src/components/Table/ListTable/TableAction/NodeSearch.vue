@@ -1,32 +1,35 @@
 <template>
   <span class="node-search">
+    <!-- Keep the observed button mounted when the menu becomes the popover anchor. -->
+    <el-button
+      ref="triggerButton"
+      :aria-label="buttonTitle"
+      :class="{ 'is-active': popoverVisible || selectedNode !== null }"
+      :title="$hideButtonTooltips ? undefined : buttonTitle"
+      class="node-search__button table-tool-button"
+      size="small"
+      @keydown.up="navigateOpenTree"
+      @keydown.down="navigateOpenTree"
+    >
+      <svg-icon icon-class="nav-network" />
+      <span v-if="selectedNode" class="node-search__indicator" />
+    </el-button>
     <el-popover
       v-model:visible="popoverVisible"
+      virtual-triggering
+      :virtual-ref="menuAnchor || triggerElement"
       :hide-after="0"
       :popper-options="popoverOptions"
       :popper-style="popoverStyle"
       :popper-class="popoverClass"
       :width="width"
       placement="bottom-start"
-      trigger="click"
+      :trigger="menuAnchor ? [] : 'click'"
+      :trigger-keys="menuAnchor ? [] : undefined"
       transition="node-search-popover"
       @after-enter="handlePopoverAfterEnter"
       @after-leave="handlePopoverAfterLeave"
     >
-      <template #reference>
-        <el-button
-          ref="triggerButton"
-          :aria-label="buttonTitle"
-          :class="{ 'is-active': popoverVisible || selectedNode !== null }"
-          :title="buttonTitle"
-          class="node-search__button table-tool-button"
-          size="small"
-        >
-          <svg-icon icon-class="nav-network" />
-          <span v-if="selectedNode" class="node-search__indicator" />
-        </el-button>
-      </template>
-
       <div class="node-search-panel" @click.stop @mousedown.stop @pointerdown.stop>
         <div class="node-search-panel__header">
           <span :title="selectedNodeLabel" class="node-search-panel__title">
@@ -47,12 +50,7 @@
           @tree-init-finish="handleTreeReady(activeTree)"
         >
           <template #tools-menu="{ close }">
-            <NodeSearchTreeMenu
-              :clear-disabled="!selectedNode"
-              :collapse-disabled="isTreeActionDisabled(activeTree)"
-              @clear="clearSelection(close)"
-              @collapse="collapseTree(activeTree, close)"
-            />
+            <NodeSearchTreeMenu :clear-disabled="!selectedNode" @clear="clearSelection(close)" />
           </template>
           <template #node-actions="{ data }">
             <span class="node-search-panel__checkbox" @click.stop @pointerdown.stop>
@@ -69,7 +67,7 @@
 
     <el-tooltip
       :content="buttonTitle"
-      :disabled="popoverVisible || !triggerElement"
+      :disabled="$hideButtonTooltips || popoverVisible || !triggerElement"
       :show-after="200"
       :virtual-ref="triggerElement"
       placement="top"
@@ -101,6 +99,10 @@ export default {
   name: 'NodeSearch',
   components: { NodeSearchTreeMenu, TabTree },
   props: {
+    menuAnchor: {
+      type: HTMLElement,
+      default: null
+    },
     treeUrl: {
       type: String,
       required: true
@@ -340,6 +342,9 @@ export default {
     handlePopoverAfterEnter() {
       this.popoverInstant = false
     },
+    navigateOpenTree(event) {
+      if (this.popoverVisible) this.$refs.nodeTree?.getTree()?.handleTreeKeydown(event)
+    },
     handlePopoverAfterLeave() {
       this.popoverForceHidden = false
       this.popoverInstant = false
@@ -412,6 +417,7 @@ export default {
           treeType === 'type'
             ? createTypeTreeMetricsLoader(this.$axios, this.typeTreeUrl, countResource)
             : undefined,
+        assetIconMode: treeType === 'type' ? 'type' : undefined,
         amountTypes: treeType === 'asset' ? this.treeAmountTypes : ['category', 'type', 'platform'],
         countResource,
         getNodeAmountTitle:
@@ -432,7 +438,7 @@ export default {
         readOnly: true,
         selectSyncToRoute: false,
         showAssets: false,
-        showCollapse: false,
+        showCollapse: true,
         showCreate: false,
         showDefaultMenu: false,
         showDelete: false,
@@ -680,17 +686,6 @@ export default {
     },
     handleTreeTabClick() {
       this.$refs.nodeTree?.restoreAllNodes()
-    },
-    isTreeActionDisabled(treeType) {
-      return !this.treeReady?.[treeType] || this.treeState[treeType].loading
-    },
-    async collapseTree(treeType, close) {
-      close?.()
-      const tree = this.getTreePanel(treeType)
-      if (!tree || this.isTreeActionDisabled(treeType)) {
-        return
-      }
-      await tree.collapseAll()
     },
     getEmptyFilterQuery() {
       return {

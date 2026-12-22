@@ -30,6 +30,7 @@
       :show-close="false"
       :title="settingsScope ? $t('SettingsSearch.Title') : $t('Search')"
       class="search-modal"
+      :style="viewportStyle"
       header-class="search-modal-header"
       :modal-class="
         canSearchSettings ? 'search-modal-overlay settings-search-overlay' : 'search-modal-overlay'
@@ -56,7 +57,7 @@
         :content="`${$t('Close')} (Esc)`"
         placement="top"
         :fallback-placements="showScope ? ['left'] : ['bottom']"
-        :disabled="!isOpen"
+        :disabled="$hideButtonTooltips || !isOpen"
         :show-after="500"
         :hide-after="0"
         :trigger-keys="[]"
@@ -72,7 +73,7 @@
         </button>
       </el-tooltip>
       <SettingsSearch
-        v-if="settingsScope"
+        v-if="settingsScope && !settingsPagesOnly"
         ref="settingsPanel"
         v-model:query="search"
         :visible="isOpen"
@@ -90,7 +91,7 @@
             ref="panelSearchInput"
             v-model="search"
             :placeholder="$t('Search')"
-            :aria-label="$t('GlobalSearchScope')"
+            :aria-label="searchLabel"
             container-role="combobox"
             aria-autocomplete="list"
             :aria-expanded="resultOptions.length > 0"
@@ -120,7 +121,11 @@
           </el-input>
         </div>
 
-        <div v-if="!search.trim()" class="search-start">
+        <div v-if="settingsPagesOnly" role="status" class="settings-pages-hint">
+          <span>{{ $t('SettingsSearch.PagesOnly') }}</span>
+          <el-link :disabled="settings.loading" @click="settings.load">{{ $t('Retry') }}</el-link>
+        </div>
+        <div v-if="!search.trim() && !settingsPagesOnly" class="search-start">
           <component
             :is="RecentSearches"
             v-if="history.length"
@@ -150,7 +155,7 @@
           ref="resultList"
           class="search-results global-results"
           role="listbox"
-          :aria-label="$t('GlobalSearchScope')"
+          :aria-label="searchLabel"
           @mousemove="selectedId = undefined"
         >
           <div v-if="(loading || settings.loading) && !resultGroups.length" class="section loading">
@@ -160,6 +165,17 @@
           <div v-for="group in resultGroups" :key="group.key" class="section">
             <div class="section-title">
               <span>{{ group.label }}</span>
+              <el-link
+                v-if="group.kind === 'route' && routeSuggestions.length > group.items.length"
+                class="search-more"
+                underline="never"
+                @click="expandRoutes"
+              >
+                <span class="search-more-label"
+                  >{{ $t('More') }} ({{ routeSuggestions.length }})</span
+                >
+                <el-icon><ArrowDown /></el-icon>
+              </el-link>
               <el-link
                 v-if="group.kind === 'settings' && settings.matches.length > group.items.length"
                 class="search-more"
@@ -186,8 +202,9 @@
                   <Icon :icon="item.icon" class="icon" aria-hidden="true" />
                   <span class="label">{{ item.title }}</span>
                   <span
-                    v-if="item.path"
+                    v-if="item.path && !settingsPagesOnly"
                     :class="group.kind === 'settings' ? 'setting-path' : 'sub'"
+                    :title="group.kind === 'route' ? item.source.path : item.path"
                   >
                     {{ item.path }}
                   </span>
@@ -234,7 +251,7 @@ import Icon from '@/components/Widgets/Icon/index.vue'
 import { ObjectLocalStorage } from '@/utils/common/objectLocalStorage'
 import * as _ from 'lodash-es'
 import { mapGetters } from 'vuex'
-import { collectSearchRoutes, filterSearchRoutes } from './searchRoutes'
+import { collectSearchRoutes, filterSearchRoutes, MAX_ROUTE_SUGGESTIONS } from './searchRoutes'
 
 export default {
   name: 'Search',
@@ -256,8 +273,10 @@ export default {
         if (!this.settingsScope && this.canSearchAll) void this.searchQuery(this.search.trim())
       }, 300),
       searchRequest: 0,
+      showAllRoutes: false,
       selectedId: undefined,
       focusRestored: false,
+      viewportStyle: null,
       loading: false,
       options: [],
       history: [],
@@ -309,26 +328,41 @@ export default {
       const modifier = this.isMac ? 'Meta' : 'Control'
       return this.canSearchSettings ? `${modifier}+K ${modifier}+/` : `${modifier}+K`
     },
+    settingsPagesOnly() {
+      return this.settingsScope && this.settings.pagesOnly
+    },
+    searchLabel() {
+      return this.settingsScope ? this.$t('SettingsSearch.Title') : this.$t('GlobalSearchScope')
+    },
     routes() {
+      if (this.settingsPagesOnly) {
+        if (!this.canSearchSettings) return []
+        return collectSearchRoutes(
+          this.viewRoutes.filter((route) => route.meta?.view === 'settings')
+        )
+      }
       const views = this.canSearchSettings
         ? this.viewRoutes
         : this.viewRoutes.filter((route) => route.meta?.view !== 'settings')
       return collectSearchRoutes(views)
     },
     routeSuggestions() {
-      return filterSearchRoutes(this.routes, this.search)
+      if (this.settingsPagesOnly && !this.search.trim()) return this.routes
+      return filterSearchRoutes(this.routes, this.search, Infinity)
     },
     resultGroups() {
       return searchGroups(
-        this.options,
-        this.routeSuggestions,
-        this.settings.matches,
+        this.settingsPagesOnly ? [] : this.options,
+        this.showAllRoutes || this.settingsPagesOnly
+          ? this.routeSuggestions
+          : this.routeSuggestions.slice(0, MAX_ROUTE_SUGGESTIONS),
+        this.settingsPagesOnly ? [] : this.settings.matches,
         this.iconMap,
         this.$t
       )
     },
     resultOptions() {
-      if (!this.search.trim()) {
+      if (!this.search.trim() && !this.settingsPagesOnly) {
         return this.history.map((item, index) => ({
           kind: 'history',
           item,
@@ -348,6 +382,28 @@ export default {
     }
   },
   watch: {
+    settingsPagesOnly() {
+      this.selectedId = undefined
+      if (this.isOpen) this.$nextTick(this.focusPanelInput)
+    },
+    isOpen(open, _, onCleanup) {
+      // The on-screen keyboard can shrink or pan the visual viewport without resizing the page.
+      const viewport = window.visualViewport
+      if (!open || !viewport) return
+      const updateViewport = () => {
+        this.viewportStyle = {
+          '--search-viewport-height': `${viewport.height}px`,
+          '--search-viewport-top': `${viewport.offsetTop}px`
+        }
+      }
+      updateViewport()
+      viewport.addEventListener('resize', updateViewport)
+      viewport.addEventListener('scroll', updateViewport)
+      onCleanup(() => {
+        viewport.removeEventListener('resize', updateViewport)
+        viewport.removeEventListener('scroll', updateViewport)
+      })
+    },
     selectedResult: {
       flush: 'post',
       handler(result) {
@@ -394,7 +450,7 @@ export default {
       this.$nextTick(this.focusPanelInput)
     },
     focusPanelInput() {
-      if (this.settingsScope) this.$refs.settingsPanel?.focus()
+      if (this.settingsScope && !this.settingsPagesOnly) this.$refs.settingsPanel?.focus()
       else this.$refs.panelSearchInput?.focus()
     },
     closePanel() {
@@ -410,6 +466,7 @@ export default {
     },
     resetRemoteResults() {
       this.debouncedQuery.cancel()
+      this.showAllRoutes = false
       this.selectedId = undefined
       if (this.$refs?.resultList) this.$refs.resultList.scrollTop = 0
       this.searchRequest++
@@ -423,10 +480,14 @@ export default {
     },
     queueSearch() {
       this.resetRemoteResults()
-      if (this.search.trim()) {
+      if (!this.settingsScope && this.canSearchAll && this.search.trim()) {
         this.loading = true
         this.debouncedQuery()
       }
+    },
+    expandRoutes() {
+      this.showAllRoutes = true
+      this.focusPanelInput()
     },
     resultId(kind, item) {
       // Resource responses can insert rows above an already selected menu or setting.
@@ -436,10 +497,20 @@ export default {
       if (event.isComposing || event.keyCode === 229 || this.$refs.panelSearchInput?.isComposing) {
         return
       }
-      const options = this.resultOptions
-      if (!options.length) return
+      if (!this.resultOptions.length) return
       event.preventDefault()
-      const next = options.indexOf(this.selectedResult) + step
+      const next = this.resultOptions.indexOf(this.selectedResult) + step
+      // Tab switches scope. Let Down continue past the preview without requiring a mouse.
+      if (
+        step > 0 &&
+        this.selectedResult?.kind === 'route' &&
+        this.resultOptions[next]?.kind !== 'route' &&
+        !this.settingsPagesOnly &&
+        this.routeSuggestions.length > MAX_ROUTE_SUGGESTIONS
+      ) {
+        this.showAllRoutes = true
+      }
+      const options = this.resultOptions
       this.selectedId = options[Math.max(0, Math.min(next, options.length - 1))].id
     },
     onEnter(event) {
@@ -562,11 +633,10 @@ export default {
   position: relative;
   display: flex;
   align-items: center;
-  width: 220px;
+  width: var(--search-width);
   height: 40px;
   padding: 5px 0;
-  min-width: 220px;
-  margin-right: 5px;
+  margin-right: var(--search-margin);
 
   .search-trigger {
     display: flex;
@@ -641,12 +711,9 @@ export default {
       }
     }
   }
-}
 
-@media screen and (max-width: 992px) {
-  .global-search {
-    width: 36px;
-    min-width: 36px;
+  &.is-compact {
+    width: var(--search-icon-width);
     margin-right: 0;
 
     .search-trigger {
@@ -663,16 +730,28 @@ export default {
 </style>
 
 <style lang="scss">
+@use '@/styles/mixin';
+
 .el-overlay-dialog .search-modal.el-dialog {
   --el-dialog-padding-primary: 0;
+  --search-viewport-height: 100vh;
+  // Leave room for the controls and a result when the keyboard opens in landscape.
+  --search-gap-limit: max(4px, (var(--search-viewport-height) - 140px) / 4);
+  --search-gap-top: min(
+    var(--search-gap-limit),
+    clamp(24px, var(--search-viewport-height) * 0.12, 96px)
+  );
+  --search-gap-bottom: min(var(--search-gap-limit), 24px);
+  --search-control-gap: min(var(--search-gap-limit), 12px);
 
   display: flex;
   flex-direction: column;
   max-width: 100%;
-  max-height: 100%;
-  margin: 0 auto;
+  max-height: calc(
+    var(--search-viewport-height) - var(--search-gap-top) - var(--search-gap-bottom)
+  );
+  margin: calc(var(--search-viewport-top, 0px) + var(--search-gap-top)) auto 0;
   border: 1px solid var(--panel-border-color, var(--el-border-color));
-  border-radius: 8px;
   box-shadow:
     0 18px 48px rgba(31, 41, 51, 0.18),
     0 4px 12px rgba(31, 41, 51, 0.08);
@@ -687,7 +766,7 @@ export default {
   .el-overlay-dialog {
     display: flex;
     align-items: flex-start;
-    padding: clamp(24px, 12vh, 96px) 16px 24px;
+    padding-inline: 16px;
     box-sizing: border-box;
     overflow-y: auto;
   }
@@ -713,12 +792,13 @@ export default {
     display: flex;
     flex-direction: column;
     min-height: 0;
+    overflow: hidden;
   }
 
   .search-scope {
     display: flex;
     flex: none;
-    padding: 12px var(--search-field-inset) 2px;
+    padding: var(--search-control-gap) var(--search-field-inset) 2px;
     padding-inline-end: 60px;
 
     .segmented-control {
@@ -730,9 +810,25 @@ export default {
     }
   }
 
+  .settings-pages-hint {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px var(--search-inset);
+    color: var(--el-text-color-secondary);
+    font-size: 12px;
+    line-height: 1.5;
+
+    .el-link {
+      flex: none;
+      font-size: inherit;
+    }
+  }
+
   .search-scope-hint {
     flex: none;
-    padding: 10px var(--search-inset);
+    padding: min(10px, var(--search-control-gap)) var(--search-inset);
     border-top: 1px solid var(--panel-border-color, var(--el-border-color));
     color: var(--el-text-color-secondary);
     font-size: 12px;
@@ -756,12 +852,13 @@ export default {
     flex-direction: column;
     min-height: 0;
     max-height: 560px;
+    overflow: hidden;
   }
 
   .search-input-wrapper {
     display: flex;
     flex: none;
-    padding: 12px var(--search-field-inset) 4px;
+    padding: var(--search-control-gap) var(--search-field-inset) 4px;
   }
 
   .search-panel-input {
@@ -771,7 +868,7 @@ export default {
     --jms-input-padding-inline: 8px;
 
     &:has(.search-clear) {
-      --jms-input-padding-inline-end: 0;
+      --jms-input-padding-inline-end: 5px;
     }
 
     .el-input__inner {
@@ -797,7 +894,10 @@ export default {
     }
   }
 
-  .search-clear,
+  .search-clear {
+    @include mixin.search-input-action;
+  }
+
   .search-dismiss {
     display: grid;
     place-items: center;
@@ -816,17 +916,6 @@ export default {
     }
   }
 
-  .search-clear {
-    flex: none;
-    height: var(--el-input-inner-height);
-    font-size: 16px;
-
-    &:hover,
-    &:focus-visible {
-      color: var(--el-color-danger);
-    }
-  }
-
   // Without the scope selector the close button shares the input row.
   .search-dismiss:first-child ~ .search-modal-content .search-input-wrapper {
     padding-inline-end: 60px;
@@ -834,7 +923,7 @@ export default {
 
   .search-dismiss {
     position: absolute;
-    inset-block-start: 12px;
+    inset-block-start: var(--search-control-gap);
     inset-inline-end: var(--search-field-inset);
     font-size: 18px;
 
@@ -854,7 +943,7 @@ export default {
   }
 
   .search-results {
-    padding: 8px 0 12px;
+    padding: 8px 0 var(--search-control-gap);
 
     // Settings tracks pointer selection itself. Keep keyboard selection on a single row.
     &.global-results:not(:has([aria-selected='true'])) .item:hover,
@@ -1036,17 +1125,36 @@ export default {
   }
 }
 
+@media (max-width: 600px), (max-height: 480px) {
+  .el-overlay-dialog .search-modal.el-dialog {
+    --search-gap-top: min(var(--search-gap-limit), 16px);
+    --search-gap-bottom: var(--search-gap-top);
+  }
+}
+
 @media screen and (max-width: 600px) {
   .search-modal-overlay .el-overlay-dialog {
-    padding: 16px 12px;
+    padding-inline: 12px;
   }
 
   .search-modal .search-modal-content {
     max-height: none;
   }
 
-  .search-modal .list .item .sub {
-    display: none;
+  .search-modal .list .item:has(.sub) {
+    display: grid;
+    grid-template-columns: 17px minmax(0, 1fr) auto;
+    row-gap: 2px;
+
+    .sub {
+      grid-column: 2;
+      text-align: start;
+    }
+
+    .go {
+      grid-column: 3;
+      grid-row: 1 / span 2;
+    }
   }
 }
 </style>

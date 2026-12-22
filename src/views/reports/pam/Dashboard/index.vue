@@ -8,7 +8,7 @@
     v-bind="$attrs"
   >
     <div class="summary-container">
-      <el-row :gutter="20">
+      <el-row :gutter="16">
         <el-col :span="14" :xs="24">
           <DataSummary class="data-summery" />
         </el-col>
@@ -16,7 +16,7 @@
           <MissionSummery class="dashboard-panel mission-summery" />
         </el-col>
       </el-row>
-      <el-row :gutter="20">
+      <el-row :gutter="16">
         <el-col
           v-if="
             $store.getters.hasValidLicense && this.$hasPerm('accounts.view_changesecretautomation')
@@ -83,10 +83,16 @@ export default {
 
 <style lang="scss" scoped>
 .el-row {
-  margin-bottom: 1.25rem;
+  row-gap: 16px;
+  margin-bottom: 16px;
 }
 
 .summary-container {
+  .data-summery {
+    height: 100%;
+    justify-content: space-between;
+  }
+
   .account-secret-summary,
   .asset-proportion-summary,
   .risk-summary,
@@ -105,16 +111,6 @@ export default {
     :deep(.echarts) {
       height: 16rem;
     }
-  }
-}
-
-@media (max-width: 768px) {
-  .data-summery {
-    margin-bottom: 1.25rem;
-  }
-
-  .risk-summary {
-    margin-top: 1.25rem;
   }
 }
 </style>

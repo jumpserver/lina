@@ -137,6 +137,10 @@ export default {
   min-width: 0;
 }
 
+.announcement-editor .announcement-editor__preview {
+  background-color: var(--el-bg-color);
+}
+
 .announcement-editor__error {
   margin: 6px 0 0;
   color: var(--el-color-danger);

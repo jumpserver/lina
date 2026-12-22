@@ -5,6 +5,7 @@
       :header-actions="headerActions"
       :create-drawer="createDrawer"
       :detail-drawer="detailDrawer"
+      :resource="$t('Job')"
       :table-config="tableConfig"
     />
     <JobRunDialog
@@ -82,7 +83,7 @@ export default {
         ],
         columnsMeta: {
           name: {
-            width: '140px',
+            minWidth: '140px',
             formatter: DetailFormatter,
             formatterArgs: {
               can: true,
@@ -120,7 +121,8 @@ export default {
           },
           date_last_run: {
             width: '140px',
-            formatter: DateFormatter
+            formatter: DateFormatter,
+            formatterArgs: { relative: true }
           },
           actions: {
             formatter: ActionsFormatter,

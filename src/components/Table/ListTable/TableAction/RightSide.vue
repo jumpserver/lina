@@ -2,16 +2,17 @@
   <div>
     <div class="right-side-actions right-side-item">
       <el-button
-        v-if="showColumnSetting"
+        v-if="showColumnSetting && !overflowTools.includes('actionSetting')"
         :aria-label="$t('ListPreference')"
         :class="{ 'is-pointer-opened': columnSettingsByPointer }"
         aria-haspopup="dialog"
         class="action-item actionSetting"
         @focus="onColumnSettingsFocus"
-        @click="openColumnSettings"
+        @click="openColumnSettings($event.currentTarget, $event.detail > 0)"
       >
         <component
           :is="tableTooltip || 'el-tooltip'"
+          :disabled="$hideButtonTooltips"
           :content="$t('ListPreference')"
           :show-after="500"
           :hide-after="0"
@@ -21,11 +22,26 @@
           <span class="action-content"><svg-icon icon-class="list-settings" /></span>
         </component>
       </el-button>
-      <ActionsGroup :actions="rightSideActions" :is-fa="true" />
+      <ActionsGroup
+        v-if="toolbarActions.length || menuActions.length"
+        :actions="toolbarActions"
+        :more-actions="menuActions"
+        :more-action-btn="{
+          name: 'list-tools-more',
+          icon: 'action-more',
+          type: '',
+          plain: false,
+          placement: 'bottom-end',
+          ariaLabel: $t('More'),
+          popperClass: 'list-tools-menu'
+        }"
+        :is-fa="true"
+      />
     </div>
     <ImExportDialog
       v-bind="$attrs"
       v-if="dialogExportVisible"
+      ref="imExportDialog"
       :export-options="iExportOptions"
       :import-options="iImportOptions"
       :selected-rows="selectedRows"
@@ -51,6 +67,16 @@ export default {
     ImExportDialog
   },
   props: {
+    // Date ranges and custom search slots retain their compact layout.
+    compact: Boolean,
+    overflowTools: {
+      type: Array,
+      default: () => []
+    },
+    menuFilters: {
+      type: Array,
+      default: () => []
+    },
     tableUrl: {
       type: String,
       default: ''
@@ -135,20 +161,64 @@ export default {
         },
         {
           name: 'actionRefresh',
-          icon: 'list-refresh',
+          icon: 'list-toolbar-refresh',
+          ariaLabel: this.$t('Refresh'),
           tip: this.$t('Refresh'),
           has: this.hasRefresh,
           callback: this.handleRefreshClick || this.defaultHandleRefreshClickFn
         }
       ]
     },
-    rightSideActions() {
+    availableActions() {
       const actions = [...this.defaultRightSideActions, ...this.extraRightSideActions]
       const params = {
         selectedRows: this.selectedRows,
         reloadTable: this.reloadTable
       }
-      return cleanActions(actions, true, params)
+      return cleanActions(actions, true, params).filter((item) => {
+        if (typeof item.has === 'function') item.has = item.has()
+        return item.has
+      })
+    },
+    rightSideActions() {
+      const available = this.availableActions
+      if (!this.compact) return available
+      // Keep settings and refresh directly accessible. Reuse permission-aware callbacks
+      // from the desktop actions, including the current selection and custom handlers.
+      if (available[0]?.name !== 'actionImport' || available[1]?.name !== 'actionExport') {
+        return available
+      }
+      return [
+        {
+          name: 'tableTools',
+          icon: 'action-more',
+          ariaLabel: this.$t('TableTools'),
+          popperClass: 'table-action-dropdown',
+          dropdown: available.slice(0, 2).map((item) => ({ ...item, title: item.tip, tip: '' }))
+        },
+        ...available.slice(2)
+      ]
+    },
+    toolbarActions() {
+      return this.rightSideActions.filter((action) => !this.overflowTools.includes(action.name))
+    },
+    menuActions() {
+      const actions = [...this.menuFilters]
+      if (this.showColumnSetting && this.overflowTools.includes('actionSetting')) {
+        actions.push({
+          name: 'actionSetting',
+          title: this.$t('ListPreference'),
+          icon: 'list-settings',
+          // Anchor to the persistent button, since the menu closes on selection.
+          callback: () => this.openColumnSettings(this.$el.querySelector('button.list-tools-more'))
+        })
+      }
+      for (const action of this.rightSideActions) {
+        if (this.overflowTools.includes(action.name)) {
+          actions.push({ ...action, title: action.title || action.tip, tip: '' })
+        }
+      }
+      return actions
     },
     hasSelectedRows() {
       return this.selectedRows.length > 0
@@ -177,10 +247,9 @@ export default {
   },
   methods: {
     defaultHandleExportClickFn({ selectedRows }) {
-      const url = this.iExportOptions.url
       this.dialogExportVisible = true
       this.$nextTick(() => {
-        this.$eventBus.$emit('showExportDialog', { selectedRows, url, name: this.name })
+        this.$refs.imExportDialog?.openExport(selectedRows)
       })
     },
     onColumnSettingsFocus({ currentTarget, relatedTarget }) {
@@ -188,8 +257,8 @@ export default {
       const panel = document.getElementById(currentTarget.getAttribute('aria-controls'))
       if (!panel?.contains(relatedTarget)) this.columnSettingsByPointer = false
     },
-    openColumnSettings({ currentTarget: trigger, detail }) {
-      this.columnSettingsByPointer = detail > 0
+    openColumnSettings(trigger, byPointer = false) {
+      this.columnSettingsByPointer = byPointer
       if (this.handleTableSettingClick) {
         return this.handleTableSettingClick({
           selectedRows: this.selectedRows,
@@ -207,7 +276,7 @@ export default {
     defaultHandleImportClickFn() {
       this.dialogExportVisible = true
       this.$nextTick(() => {
-        this.$eventBus.$emit('showImportDialog')
+        this.$refs.imExportDialog?.openImport()
       })
     },
     defaultHandleRefreshClickFn() {
@@ -260,6 +329,10 @@ export default {
     align-items: center;
   }
 
+  :deep(.el-dropdown.list-tools-more) {
+    height: var(--table-tool-size);
+  }
+
   :deep(.action-item.el-button > span),
   :deep(.action-item.el-dropdown > .el-button > span),
   :deep(.action-item.el-dropdown .el-button-group .el-button > span) {
@@ -297,5 +370,15 @@ export default {
 .table-action-right-side {
   display: flex;
   justify-content: center;
+}
+</style>
+
+<style lang="scss">
+.list-tools-menu.el-dropdown__popper.action-dropdown .el-dropdown-menu__item {
+  padding-inline: 14px;
+
+  @media (pointer: coarse) {
+    height: 36px;
+  }
 }
 </style>

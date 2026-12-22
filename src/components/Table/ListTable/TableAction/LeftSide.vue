@@ -54,6 +54,7 @@ export default {
       default: () => {}
     },
     hasMoreActions: defaultTrue,
+    compactActions: Boolean,
     tableUrl: {
       type: String,
       default: ''
@@ -176,7 +177,10 @@ export default {
       return this.selectedRows.map((row) => row.id).join(',') || 'empty'
     },
     actions() {
-      const actions = [...this.defaultActions, ...this.extraActions]
+      const extras = this.compactActions
+        ? this.extraActions.map((action) => ({ iconOnly: true, ...action }))
+        : this.extraActions
+      const actions = [...this.defaultActions, ...extras]
       return cleanActions(actions, true, {
         selectedRows: this.selectedRows,
         reloadTable: this.reloadTable
@@ -187,9 +191,12 @@ export default {
         return
       }
       const actions = _.uniqBy([...this.extraMoreActions, ...this.defaultMoreActions], 'name')
+      const title = this.moreActionsTitle || this.$t('MoreActions')
       return {
         name: 'moreActions',
-        title: this.moreActionsTitle || this.$t('MoreActions'),
+        title: this.compactActions ? '' : title,
+        icon: this.compactActions ? 'action-more' : '',
+        ariaLabel: title,
         dropdownTitle: this.hasSelectedRows
           ? this.$t('BatchProcessing', { number: this.selectedRows.length })
           : '',

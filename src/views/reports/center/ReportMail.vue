@@ -49,13 +49,10 @@
         </el-form-item>
         <el-divider />
         <el-form-item :label="$t('Interval')">
-          <InputWithUnit
+          <DurationInput
             :model-value="interval"
-            unit="hour"
-            type="number"
-            min="1"
-            max="65535"
-            step="1"
+            base-unit="hour"
+            :label="$t('Interval')"
             @update:model-value="setInterval"
           />
         </el-form-item>
@@ -87,14 +84,14 @@
 import { Document } from '@element-plus/icons-vue'
 import Dialog from '@/components/Dialog/index.vue'
 import ResourceSelect from '@/components/Form/FormFields/ResourceSelect'
-import InputWithUnit from '@/components/Form/FormFields/InputWithUnit.vue'
+import DurationInput from '@/components/Form/FormFields/DurationInput.vue'
 import CronTab from '@/components/Form/FormFields/CronTab/index.vue'
 import { reportApi, reportError, reportTemplate } from './api'
 
 const defaultCron = '0 9 1 * *'
 
 export default {
-  components: { Dialog, Document, ResourceSelect, InputWithUnit, CronTab },
+  components: { Dialog, Document, ResourceSelect, DurationInput, CronTab },
   emits: ['updated'],
   props: { config: Object, defaultTitle: String, themeTitle: String, makePdf: Function },
   data() {

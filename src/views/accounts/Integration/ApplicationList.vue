@@ -22,7 +22,11 @@
 
 <script lang="jsx">
 import CopyableFormatter from '@/components/Table/TableFormatters/CopyableFormatter.vue'
-import { ActionsFormatter, DetailFormatter } from '@/components/Table/TableFormatters'
+import {
+  ActionsFormatter,
+  DateFormatter,
+  DetailFormatter
+} from '@/components/Table/TableFormatters'
 import SecretDialog from '@/components/Dialog/Secret.vue'
 import { GenericListTable } from '@/layout/components'
 import { copy } from '@/utils/common/index'
@@ -67,6 +71,11 @@ export default {
               )
             }
           },
+          date_last_used: {
+            formatter: DateFormatter,
+            formatterArgs: { relative: true },
+            width: '140px'
+          },
           accounts_amount: {
             width: '100px',
             formatter: (row) => {
@@ -74,6 +83,8 @@ export default {
             }
           },
           name: {
+            width: '144px',
+            fitWidth: true,
             formatterArgs: {
               getRoute: ({ row }) => ({
                 name: 'IntegrationApplicationDetail',
@@ -87,6 +98,7 @@ export default {
           },
           secret: {
             label: vm.$t('ApplicationSecret'),
+            width: '144px',
             formatter: CopyableFormatter,
             formatterArgs: {
               shadow: true,
@@ -148,7 +160,15 @@ export default {
         },
         columnsExtra: ['secret'],
         columnsShow: {
-          default: ['logo', 'name', 'id', 'secret', 'accounts_amount', 'date_last_used', 'active']
+          default: [
+            'logo',
+            'name',
+            'id',
+            'secret',
+            'accounts_amount',
+            'date_last_used',
+            'is_active'
+          ]
         },
         permissions: {
           app: 'accounts',

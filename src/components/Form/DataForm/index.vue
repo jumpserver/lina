@@ -22,9 +22,6 @@
       @update:form="handleFormUpdate"
     >
       <!-- named slot 透传给 ElFormRender，保持与字段渲染顺序一致 -->
-      <template v-if="$slots['form-actions']" #form-actions="scope">
-        <slot name="form-actions" v-bind="scope" />
-      </template>
       <template v-for="group in fieldGroups" :key="`section:${group.id}`" #[`section:${group.id}`]>
         <slot :name="`section:${group.id}`" />
       </template>
@@ -35,7 +32,12 @@
         <slot :name="`$id:${item.id}`" />
       </template>
 
-      <div v-if="hasButtons" class="form-buttons">
+      <slot
+        v-if="hasButtons && $slots['form-actions']"
+        name="form-actions"
+        :get-values="getFormValue"
+      />
+      <div v-else-if="hasButtons" class="form-buttons">
         <el-button
           v-if="defaultButton"
           :disabled="!canSubmit || submitLocked"
@@ -610,7 +612,7 @@ export default {
     :deep(.el-form-item) {
       flex-direction: column;
       align-items: stretch;
-      gap: 8px;
+      gap: 4px;
     }
 
     :deep(.el-form-item .el-form-item__label-wrap) {
@@ -621,6 +623,9 @@ export default {
     :deep(.el-form-item .el-form-item__label) {
       width: 100% !important;
       justify-content: flex-start;
+      min-height: 20px;
+      line-height: 20px;
+      margin-bottom: 0;
       text-align: left;
     }
 

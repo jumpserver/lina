@@ -48,18 +48,21 @@ export default {
 </script>
 
 <style scoped>
+/*
+ * The input keeps the same width as the other settings inputs so their right
+ * edges line up; its action follows it and wraps below on narrow cards.
+ */
 .site-url-field {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px 10px;
   width: 100%;
   min-width: 0;
 }
 
 .site-url-field > .settings-input {
-  flex: 0 0 var(--settings-control-width);
-  max-width: 100%;
+  flex: 0 1 var(--settings-control-width, 230px);
   min-width: 0;
 }
 

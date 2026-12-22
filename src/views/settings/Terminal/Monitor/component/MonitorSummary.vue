@@ -45,7 +45,7 @@
             :content="$t('Refresh')"
             placement="top"
             :show-after="250"
-            :disabled="loading"
+            :disabled="$hideButtonTooltips || loading"
           >
             <button
               type="button"

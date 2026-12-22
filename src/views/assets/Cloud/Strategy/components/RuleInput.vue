@@ -15,9 +15,13 @@ import SvgIcon from '@/components/Widgets/SvgIcon/index.vue'
 import { instanceAttrOptions, tableFormatter } from './const'
 export default {
   name: 'RuleInput',
+  // DataForm 会给自定义字段绑定 input/change 监听；若落到根元素上，
+  // 内部输入框冒泡的原生事件会把规则列表改写成字符串。
+  inheritAttrs: false,
   components: {
     AttrInput
   },
+  emits: ['input'],
   props: {
     value: {
       type: Array,

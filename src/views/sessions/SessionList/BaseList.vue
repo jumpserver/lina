@@ -75,7 +75,7 @@ export default {
             prop: 'number',
             type: 'index',
             label: this.$t('RowNumber'),
-            width: '80px',
+            width: '60px',
             align: 'center',
             formatter: DetailFormatter,
             formatterArgs: {
@@ -96,6 +96,8 @@ export default {
             }
           },
           user: {
+            width: '120px',
+            fitWidth: true,
             formatter: DetailFormatter,
             formatterArgs: {
               drawer: true,
@@ -143,6 +145,8 @@ export default {
             }
           },
           asset: {
+            width: '138px',
+            fitWidth: true,
             label: this.$t('Target'),
             formatter: DetailFormatter,
             formatterArgs: {
@@ -156,7 +160,12 @@ export default {
               })
             }
           },
+          account: { width: '100px', fitWidth: true, shrinkToFit: true, showOverflowTooltip: true },
+          type: { width: '86px' },
+          login_from: { width: '96px' },
+          date_start: { width: '180px' },
           protocol: {
+            width: '80px',
             sortable: false,
             formatter: null
           },

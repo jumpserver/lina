@@ -26,7 +26,7 @@ import RiskHandleFormatter from './RiskHandlerFormatter/index.vue'
 import BatchResolveDialog from '@/views/accounts/RiskDetect/RiskHandlerFormatter/BatchResolveDialog.vue'
 import RiskScanDialog from './RiskScanDialog.vue'
 import { DetailFormatter } from '@/components/Table/TableFormatters'
-import { createNodeAssetTreeDataSource } from '@/components/Tree/NodeAssetTree/dataSource'
+import { createNodeAssetListSetting } from '@/components/Apps/AssetTreeTable/nodeAssetTree'
 export default {
   components: {
     RiskScanDialog,
@@ -42,29 +42,10 @@ export default {
         visible: false,
         asset: ''
       },
-      treeSetting: {
-        treeComponent: 'NodeAssetTree',
-        treeTitle: this.$t('AssetTree'),
-        assetIconMode: 'platform',
-        countResource: 'none',
-        showMetrics: false,
-        showPermissionScope: false,
-        showDefaultMenu: false,
-        childrenPagination: true,
-        dataSource: createNodeAssetTreeDataSource(this.$axios),
-        settingsCacheKey: 'account-risk',
-        readOnly: false,
-        edit: { drag: { isMove: false } },
-        showMenu: (node) => {
-          return node?.meta?.type === 'asset'
-        },
-        showRefresh: true,
-        showSearch: true,
-        showAssets: true,
-        notShowBuiltinTree: true,
-        selectSyncToRoute: false,
+      treeSetting: createNodeAssetListSetting(this, {
         url: '/api/v1/accounts/account-risks/',
-        nodeUrl: '/api/v1/assets/nodes/',
+        settingsCacheKey: 'account-risk',
+        countResource: 'none',
         menu: [
           {
             id: 'check',
@@ -78,7 +59,7 @@ export default {
             }
           }
         ]
-      },
+      }),
       quickSummary: [
         {
           title: this.$t('DateLastWeek'),

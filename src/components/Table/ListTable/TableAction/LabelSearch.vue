@@ -1,19 +1,23 @@
 <template>
   <div class="label-search">
     <el-popover
+      :key="!!menuAnchor"
       v-model:visible="popoverVisible"
-      :fallback-placements="['bottom-start']"
+      :fallback-placements="menuAnchor ? ['top-start'] : ['bottom-start']"
       :popper-options="popperOptions"
       :popper-style="popperStyle"
       :show-arrow="false"
       :width="popoverWidth"
       :placement="placement"
       popper-class="label-filter-popper"
-      trigger="click"
+      :trigger="menuAnchor ? [] : 'click'"
+      :trigger-keys="menuAnchor ? [] : undefined"
+      :virtual-triggering="!!menuAnchor"
+      :virtual-ref="menuAnchor"
       @hide="handlePopoverVisibleChange(false)"
       @show="handlePopoverShow"
     >
-      <template #reference>
+      <template v-if="!menuAnchor" #reference>
         <el-button
           :aria-label="$t('LabelFilterTitle')"
           :class="{ 'is-active': popoverVisible || labelValue.length > 0 }"
@@ -117,6 +121,10 @@ export default {
   mixins: [LabelSelector],
   emits: ['labelSearch', 'showLabelSearch'],
   props: {
+    menuAnchor: {
+      type: HTMLElement,
+      default: null
+    },
     boundarySelector: {
       type: String,
       default: ''
@@ -164,6 +172,13 @@ export default {
       }
     },
     popperOptions() {
+      if (this.menuAnchor) {
+        return {
+          modifiers: [
+            { name: 'preventOverflow', options: { padding: 8, altAxis: true, tether: false } }
+          ]
+        }
+      }
       const modifiers = [
         {
           name: 'flip',
@@ -212,6 +227,9 @@ export default {
     this.$eventBus.$off('labelSearch', this.labelSearchHandler)
   },
   methods: {
+    showPopover() {
+      this.popoverVisible = true
+    },
     decorateLabelValueOptions(options) {
       return [
         {

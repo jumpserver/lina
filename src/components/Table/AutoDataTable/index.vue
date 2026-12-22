@@ -1,5 +1,5 @@
 <template>
-  <div class="auto-data-table">
+  <div class="auto-data-table" @scroll.capture.passive="handleCellScroll">
     <div v-loading="loading" class="auto-data-table__content compact-loading">
       <DataTable
         v-bind="$attrs"
@@ -32,9 +32,15 @@ import { newURL, replaceAllUUID } from '@/utils/common/index'
 import { ObjectLocalStorage } from '@/utils/common/objectLocalStorage'
 import Sortable from 'sortablejs'
 import ColumnSettingPopover from './components/ColumnSettingPopover.vue'
-import { orderActionColumn, TableColumnsGenerator } from './utils'
+import { getColumnHeaderFloorWidth, orderActionColumn, TableColumnsGenerator } from './utils'
+import { CELL_SELECTOR, markClippedCells, updateCellOverflow } from './cell-overflow'
 import { reorderColumnsByHeader } from './column-order'
-import { captureColumnScroll, getRenderedColumnWidths, isColumnResizeEdge } from './column-width'
+import {
+  captureColumnScroll,
+  fitTextColumnWidths,
+  getRenderedColumnWidths,
+  isColumnResizeEdge
+} from './column-width'
 import * as _ from 'lodash-es'
 import { markRaw, toRaw } from 'vue'
 
@@ -94,6 +100,7 @@ export default {
       sortable: null,
       columnResizeObserver: null,
       columnResizeFrame: null,
+      cellOverflowFrame: null,
       columnContainerWidth: 0,
       pinningMediaQuery: null,
       pinningDisabled: typeof window !== 'undefined' ? window.innerWidth < 992 : false,
@@ -216,10 +223,12 @@ export default {
     }
     this.columnResizeObserver?.disconnect()
     this.cancelColumnFit()
+    cancelAnimationFrame(this.cellOverflowFrame)
     this.destroyColumnDraggable()
   },
   updated() {
     this.$nextTick(() => this.setColumnDraggable())
+    this.scheduleCellOverflowMarks()
   },
   deactivated() {
     this.isDeactivated = true
@@ -232,12 +241,29 @@ export default {
     this.$nextTick(() => {
       this.setColumnDraggable()
       this.scheduleColumnFit()
+      this.scheduleCellOverflowMarks()
     })
   },
   methods: {
     handleLoaded(payload) {
       this.$emit('loaded', payload)
-      this.$nextTick(() => this.scheduleColumnFit())
+      this.$nextTick(() => {
+        this.scheduleColumnFit()
+        this.scheduleCellOverflowMarks()
+      })
+    },
+    scheduleCellOverflowMarks() {
+      // Column fitting renders new widths a frame later, so measure after it.
+      cancelAnimationFrame(this.cellOverflowFrame)
+      this.cellOverflowFrame = requestAnimationFrame(() => {
+        this.cellOverflowFrame = requestAnimationFrame(() => {
+          this.cellOverflowFrame = null
+          if (!this.isDeactivated && this.$el?.isConnected) markClippedCells(this.$el)
+        })
+      })
+    },
+    handleCellScroll(event) {
+      if (event.target?.matches?.(CELL_SELECTOR)) updateCellOverflow(event.target)
     },
     handleColumnResize(width, previousWidth, column) {
       // Element Plus also emits dragend on a click without a resize.
@@ -349,7 +375,20 @@ export default {
         }
         return col
       })
-      const pixelWidths = naturalColumns.map((col) => Number.parseFloat(col.width) || 0)
+      // Before scrolling, a column may shrink to its header and rendered values.
+      const floors = Object.fromEntries(
+        naturalColumns.map((col) => [
+          col.prop,
+          Math.max(getColumnHeaderFloorWidth(col), contentWidths[col.prop] || 0)
+        ])
+      )
+      const pixelWidths = fitTextColumnWidths(
+        naturalColumns,
+        this.naturalColumnWidths,
+        this.resizedColumnWidths,
+        availableWidth,
+        floors
+      )
       const naturalTotalWidth = pixelWidths.reduce((total, width) => total + width, 0)
       if (!naturalTotalWidth) {
         return
@@ -786,22 +825,31 @@ export default {
     white-space: nowrap;
   }
 
-  // All body cells remain on one line. Overflow belongs to the cell itself so
-  // mouse wheels with Shift, trackpads and touch gestures can reveal the full
-  // value without changing the row height.
-  :deep(.el-table__body td.el-table__cell .cell) {
+  // Keep fitting values out of the scroll chain. Only cells measured as
+  // clipped need their own horizontal scrollport inside the scrolling table.
+  :deep(.el-table__body td.el-table__cell > .cell) {
     max-width: 100%;
-    overflow-x: auto !important;
-    overflow-y: hidden !important;
+    overflow: clip !important;
     line-height: 1.5;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
     text-overflow: clip !important;
     white-space: nowrap !important;
   }
 
+  :deep(.el-table__body td.el-table__cell > .cell.is-clipped) {
+    overflow: auto hidden !important;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
   :deep(.el-table__body td.el-table__cell .cell::-webkit-scrollbar) {
     display: none;
+  }
+
+  // The hidden scrollbar gives no sign of a cut-off value. Fade its trailing edge
+  // until the value is scrolled to the end (`cell-overflow.js` sets the classes).
+  :deep(.el-table__body td.el-table__cell .cell.is-clipped:not(.is-scrolled-end)) {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
   }
 
   :deep(.el-table__body td.el-table__cell .cell *) {

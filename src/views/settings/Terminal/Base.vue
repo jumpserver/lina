@@ -18,7 +18,7 @@ import {
   SettingsForm,
   SettingsRadioGroup,
   SettingsSelect,
-  createSettingsNumberField
+  createSettingsDurationField
 } from '@/components/Settings'
 import * as _ from 'lodash-es'
 
@@ -54,16 +54,7 @@ export default {
         el: { options: [] }
       },
       TERMINAL_OFFLINE_NOTICE_INTERVAL_MINUTES: {
-        ...createSettingsNumberField(
-          {
-            min: 5,
-            max: 10080,
-            unit: this.$t('Minutes'),
-            presets: [5, 15, 30, 60, 120, 360, 720, 1440],
-            defaultOption: 60
-          },
-          this.$t('SettingsForm.IntegerRange', { min: 5, max: 10080 })
-        ),
+        ...createSettingsDurationField(this.$t, { baseUnit: 'minute' }),
         label: this.$t('TerminalSettings.OfflineReminderInterval'),
         helpText: this.$t('TerminalSettings.OfflineReminderHelp')
       },

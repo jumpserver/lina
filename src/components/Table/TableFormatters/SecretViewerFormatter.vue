@@ -24,6 +24,7 @@
         <el-tooltip
           v-if="item.has"
           :key="index"
+          :disabled="$hideButtonTooltips"
           :content="item.tooltip"
           :show-after="500"
           effect="dark"
@@ -32,8 +33,13 @@
           <i
             :class="[item.class, item.icon, { 'show-on-hover': item.showOnHover }]"
             class="fa"
+            role="button"
+            tabindex="0"
+            :aria-label="item.tooltip"
             @mousedown.prevent
             @click="item.action()"
+            @keydown.enter.prevent="item.action()"
+            @keydown.space.prevent="item.action()"
           />
         </el-tooltip>
       </template>

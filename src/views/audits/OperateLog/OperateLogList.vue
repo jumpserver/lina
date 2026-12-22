@@ -1,8 +1,10 @@
 <template>
-  <div>
-    <div v-loading="loading">
-      <GenericListPage :header-actions="headerActions" :table-config="tableConfig" />
-    </div>
+  <div class="operate-log">
+    <GenericListPage
+      v-loading="loading"
+      :header-actions="headerActions"
+      :table-config="tableConfig"
+    />
     <DiffDetail ref="DetailDialog" :title="$tc('OperateLog')" />
   </div>
 </template>
@@ -49,14 +51,27 @@ export default {
             label: this.$t('User'),
             minWidth: '120px'
           },
+          action: {
+            width: '100px'
+          },
+          action_display: {
+            width: '100px'
+          },
+          remote_addr: {
+            width: '130px'
+          },
+          datetime: {
+            width: '160px'
+          },
           resource: {
-            width: '200px',
+            minWidth: '200px',
             formatter: OverflowTooltipFormatter,
             formatterArgs: {
               getText: ({ row }) => translateOperateLogText(row.resource)
             }
           },
           resource_type: {
+            width: '120px',
             formatter: (row) => translateOperateLogText(row.resource_type)
           },
           resource_type_display: {
@@ -107,4 +122,8 @@ export default {
 }
 </script>
 
-<style></style>
+<style scoped>
+.operate-log {
+  height: 100%;
+}
+</style>

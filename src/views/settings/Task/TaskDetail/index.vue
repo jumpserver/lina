@@ -3,6 +3,7 @@
     v-bind="config"
     v-model:active-menu="config.activeMenu"
     v-model:object="taskDetail"
+    :heading="heading"
     :title="getTitle"
   >
     <keep-alive>
@@ -12,6 +13,7 @@
 </template>
 
 <script>
+import { buildTaskHeading } from '@/views/settings/heading'
 import { GenericDetailPage, TabPage } from '@/layout/components'
 import CeleryTaskLog from '../CeleryTaskLog.vue'
 import TaskDetail from './TaskDetail.vue'
@@ -48,6 +50,9 @@ export default {
     }
   },
   computed: {
+    heading() {
+      return buildTaskHeading(this, this.taskDetail)
+    },
     getTitle() {
       return this.taskDetail.meta && this.taskDetail.meta.comment
         ? this.taskDetail.meta.comment

@@ -12,7 +12,7 @@
 
 <script>
 import DrawerListTable from '@/components/Table/DrawerListTable/index.vue'
-import { DetailFormatter } from '@/components/Table/TableFormatters'
+import { DateFormatter, DetailFormatter } from '@/components/Table/TableFormatters'
 import AmountFormatter from '@/components/Table/TableFormatters/AmountFormatter.vue'
 import { openTaskPage } from '@/utils/jms'
 import { getConnectivityConfig, getConnectivityConfigForRow } from './config'
@@ -46,6 +46,8 @@ export default {
         ],
         columnsMeta: {
           name: {
+            width: '136px',
+            fitWidth: true,
             formatter: DetailFormatter,
             formatterArgs: {
               can: ({ row }) => this.$hasPerm(configForRow(row).viewPermission),
@@ -59,12 +61,25 @@ export default {
             }
           },
           type: {
+            width: '90px',
             label: this.$t('Type'),
             formatter: (row) => this.$t(configForRow(row).type === 'account' ? 'Account' : 'Asset')
           },
-          assets_amount: { ...countMeta, label: this.$t('AssetsOfNumber') },
-          nodes_amount: { ...countMeta, label: this.$t('NodeOfNumber') },
+          assets_amount: { ...countMeta, width: '90px', label: this.$t('AssetsOfNumber') },
+          nodes_amount: { ...countMeta, width: '90px', label: this.$t('NodeOfNumber') },
+          last_execution_date: {
+            formatter: DateFormatter,
+            formatterArgs: { relative: true },
+            width: '140px'
+          },
+          periodic_display: {
+            width: '112px',
+            fitWidth: true,
+            shrinkToFit: true,
+            showOverflowTooltip: true
+          },
           executed_amount: {
+            width: '100px',
             formatter: DetailFormatter,
             formatterArgs: {
               drawer: false,

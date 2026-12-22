@@ -1,5 +1,5 @@
 <template>
-  <div class="navbar">
+  <div class="navbar" :style="headerSizes">
     <hamburger
       v-if="isMobile"
       :is-active="sidebar.opened"
@@ -7,31 +7,43 @@
       @toggle-click="toggleSideBar"
     />
     <ul class="navbar-left">
-      <li class="left-item">
+      <li v-if="!isMobile && showLogo" class="left-item">
         <div class="nav-logo">
-          <Logo v-if="showLogo" :collapse="false" />
+          <Logo :collapse="false" />
         </div>
       </li>
-      <li v-if="orgsShow" class="left-item organization-item">
-        <Organization :disabled="orgsDisabled" class="organization" />
+      <li ref="controls" class="left-item organization-item">
+        <Organization v-if="showOrganization" class="organization" />
       </li>
     </ul>
-    <ul class="navbar-right" :class="{ 'is-pointer': pointerInteraction }">
-      <li v-if="canSearchAll || canSearchSettings" class="header-item header-icon none-hover">
-        <Search :can-search-settings="canSearchSettings" :can-search-all="canSearchAll" />
+    <ul ref="tools" class="navbar-right" :class="{ 'is-pointer': pointerInteraction }">
+      <li v-if="canSearch" ref="search" class="header-item header-search">
+        <Search
+          :class="{ 'is-compact': compactSearch }"
+          :can-search-settings="canSearchSettings"
+          :can-search-all="canSearchAll"
+        />
       </li>
       <li class="header-item header-icon">
-        <el-tooltip :content="$tc('SiteMessageList')" :show-after="500" effect="dark">
-          <SiteMessages />
-        </el-tooltip>
+        <SiteMessages />
       </li>
       <li v-if="$hasPerm(['rbac.view_webterminal'])" class="header-item header-icon">
-        <el-tooltip :content="$tc('WebTerminal')" :show-after="500" effect="dark">
-          <WebTerminal />
+        <el-tooltip
+          :disabled="$hideButtonTooltips"
+          :content="$tc('WebTerminal')"
+          :show-after="500"
+          effect="dark"
+        >
+          <WebTerminal :aria-label="$tc('WebTerminal')" />
         </el-tooltip>
       </li>
       <li v-if="ticketsEnabled" class="header-item header-hover">
-        <el-tooltip :content="$tc('Ticket')" :show-after="500" effect="dark">
+        <el-tooltip
+          :disabled="$hideButtonTooltips"
+          :content="$tc('Ticket')"
+          :show-after="500"
+          effect="dark"
+        >
           <Tickets />
         </el-tooltip>
       </li>
@@ -42,10 +54,17 @@
       >
         <SystemSetting />
       </li>
+      <li
+        v-else-if="hasJumpGate(publicSettings) && $hasPerm('rbac.view_jdmc')"
+        class="header-item header-hover header-jumpgate"
+        @pointerenter="markPointerInteraction"
+      >
+        <a href="#/settings/jumpgate">{{ $t('GatewaySettings') }}</a>
+      </li>
       <li class="header-item active-menu" @pointerenter="markPointerInteraction">
         <Help />
       </li>
-      <li class="header-item header-profile" @pointerenter="markPointerInteraction">
+      <li ref="profile" class="header-item header-profile" @pointerenter="markPointerInteraction">
         <AccountDropdown />
       </li>
     </ul>
@@ -53,6 +72,7 @@
 </template>
 
 <script>
+import { hasJumpGate } from '@/utils/jumpgate'
 import { mapGetters } from 'vuex'
 import inputModality, { markPointerInteraction } from '@/components/Settings/inputModality'
 import Hamburger from '@/components/Widgets/Hamburger'
@@ -65,6 +85,15 @@ import Organization from './Organization'
 import SystemSetting from './SystemSetting'
 import Logo from '../NavLeft/Logo'
 import Search from './Search'
+
+// Keep the measurement and rendered widths in sync even before the stylesheet loads.
+const headerSizes = {
+  '--organization-min-width': '180px',
+  '--controls-gap': '8px',
+  '--search-width': '220px',
+  '--search-margin': '5px',
+  '--search-icon-width': '36px'
+}
 
 export default {
   components: {
@@ -80,8 +109,19 @@ export default {
     Search
   },
   mixins: [inputModality],
+  props: {
+    organizationEnabled: Boolean,
+    showOrganization: Boolean
+  },
+  emits: ['organization-placement'],
+  data() {
+    return { compactSearch: true, headerSizes }
+  },
   computed: {
-    ...mapGetters(['sidebar', 'publicSettings', 'currentOrgRoles', 'currentViewRoute', 'isMobile']),
+    ...mapGetters(['sidebar', 'publicSettings', 'isMobile']),
+    canSearch() {
+      return this.canSearchAll || this.canSearchSettings
+    },
     canSearchSettings() {
       return this.$hasPerm('settings.view_setting')
     },
@@ -99,16 +139,56 @@ export default {
     },
     showLogo() {
       return this.$store.state.settings.sidebarLogo
-    },
-    orgsDisabled() {
-      return this.$route.meta?.disableOrgsChange === true
-    },
-    orgsShow() {
-      return this.$route.meta?.showOrganization !== false && this.$hasLicense()
     }
   },
+  watch: {
+    organizationEnabled: 'scheduleHeaderLayout',
+    canSearch: 'scheduleHeaderLayout'
+  },
+  mounted() {
+    this.updateHeaderLayout()
+    this.headerObserver = new ResizeObserver(this.scheduleHeaderLayout)
+    this.headerObserver.observe(this.$refs.controls)
+    this.headerObserver.observe(this.$refs.tools)
+    this.headerObserver.observe(this.$el)
+  },
+  beforeUnmount() {
+    this.headerObserver.disconnect()
+    cancelAnimationFrame(this.headerFrame)
+  },
   methods: {
+    hasJumpGate,
     markPointerInteraction,
+    scheduleHeaderLayout() {
+      cancelAnimationFrame(this.headerFrame)
+      this.headerFrame = requestAnimationFrame(this.updateHeaderLayout)
+    },
+    updateHeaderLayout() {
+      // Measure both controls together. Switching search modes must not change the budget.
+      const { controls, profile, tools, search } = this.$refs
+      const px = (name) => parseFloat(headerSizes[name])
+      const actionsWidth =
+        tools.getBoundingClientRect().width - (search?.getBoundingClientRect().width || 0)
+      const width =
+        this.$el.getBoundingClientRect().right -
+        controls.getBoundingClientRect().left -
+        parseFloat(getComputedStyle(tools).marginRight) -
+        actionsWidth -
+        px('--controls-gap')
+      const org = this.organizationEnabled ? px('--organization-min-width') : 0
+      const icon = this.canSearch ? px('--search-icon-width') : 0
+      this.compactSearch = width < org + px('--search-width') + px('--search-margin')
+
+      // A long account name can ellipsize to make room for the organization and search icon.
+      const name = profile.querySelector('.account-name')
+      const available = width + (name?.getBoundingClientRect().width || 0)
+      const fits = available >= org + icon
+      profile.style.setProperty(
+        '--account-name-limit',
+        Math.max(0, available - icon - (fits ? org : 0)) + 'px'
+      )
+      this.$emit('organization-placement', fits ? 'header' : 'sidebar')
+    },
     toggleSideBar() {
       this.$store.dispatch('app/toggleSideBar')
     }
@@ -151,25 +231,30 @@ export default {
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 25px;
-    line-height: 25px;
+    height: 32px;
+    line-height: 32px;
     margin: 0 8px;
     padding: 1px 8px !important;
     border-radius: 5px;
-    border-color: $color-primary;
-    background-color: white;
-    color: var(--text-primary);
+    border: 0;
+    background-color: var(--nav-hover-bg);
+    color: #fff;
     cursor: pointer;
-    transition: 0.2s;
-    opacity: 0.7;
+
+    &:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 1px;
+    }
   }
 
   .navbar-left {
+    $logo-width: 200px;
+
     display: flex;
     align-items: stretch;
-    flex: 1 1 auto;
+    flex: 1 0 auto;
     gap: 16px;
-    min-width: 0;
+    margin-right: var(--controls-gap);
     height: $headerHeight;
 
     .left-item {
@@ -181,7 +266,7 @@ export default {
         display: flex;
         align-items: center;
         height: 100%;
-        width: 200px;
+        width: $logo-width;
 
         &:hover {
           background: var(--nav-hover-bg);
@@ -189,14 +274,15 @@ export default {
       }
 
       &.organization-item {
+        flex: 1 1 0;
+        container-type: inline-size;
         min-width: 0;
       }
 
       .organization {
         display: flex;
         align-items: center;
-        min-width: 180px;
-        max-width: min(360px, 28vw);
+        max-width: min(100%, 360px, max(var(--organization-min-width), 28vw));
         height: 100%;
       }
 
@@ -220,18 +306,32 @@ export default {
 
     display: flex;
     align-items: center;
-    flex: 0 0 auto;
+    flex: none;
     margin-left: auto;
     margin-right: 10px;
     height: $headerHeight;
 
     .header-item {
+      position: relative;
+      isolation: isolate;
       display: flex;
       align-items: center;
       justify-content: center;
       flex: 0 0 auto;
       height: 100%;
       line-height: 1;
+
+      // A long account name can yield space without covering the organization selector.
+      &.header-profile {
+        flex-shrink: 1;
+        min-width: 0;
+
+        > *,
+        :deep(.el-dropdown),
+        :deep(.header-menu-trigger) {
+          min-width: 0;
+        }
+      }
 
       > * {
         display: flex;
@@ -320,19 +420,14 @@ export default {
       & :deep(i.el-dialog__close) {
         color: #7c7e7f;
       }
-
-      &:not(.none-hover) {
-        position: relative;
-        isolation: isolate;
-      }
     }
 
-    .header-item:not(.none-hover, :hover, :focus-within) :deep(.svg-icon),
-    &.is-pointer .header-item:not(.none-hover, :hover) :deep(.svg-icon) {
+    .header-item:not(.header-search, :hover, :focus-within) :deep(.svg-icon),
+    &.is-pointer .header-item:not(.header-search, :hover) :deep(.svg-icon) {
       opacity: 0.88;
     }
 
-    .header-item:not(.none-hover):hover::before,
+    .header-item:not(.header-search):hover::before,
     &:not(.is-pointer) .header-item:has(.header-menu-trigger:focus-visible)::before {
       content: '';
       position: absolute;
@@ -344,20 +439,25 @@ export default {
   }
 }
 
-@media screen and (max-width: 1006px) {
+@media screen and (max-width: 992px) {
   .navbar {
-    .navbar-left {
-      display: none;
-    }
-
     .navbar-right {
-      --nav-action-padding: 6px;
+      --nav-action-padding: clamp(4px, 10vw - 20px, 10px);
 
-      min-width: 0;
       margin-right: 4px;
 
-      .header-profile :deep(.header-menu-trigger) {
-        padding-right: 2px;
+      // Let the text link yield space before shrinking the touch targets.
+      .header-jumpgate {
+        flex-shrink: 1;
+        min-width: 0;
+
+        > a {
+          display: block;
+          overflow: hidden;
+          line-height: $headerHeight;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
       }
     }
   }

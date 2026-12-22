@@ -1,5 +1,10 @@
 <template>
-  <GenericDetailPage v-bind="config" v-model:active-menu="config.activeMenu" v-model:object="role">
+  <GenericDetailPage
+    v-bind="config"
+    v-model:active-menu="config.activeMenu"
+    v-model:object="role"
+    :heading="heading"
+  >
     <keep-alive>
       <component :is="config.activeMenu" :object="role" />
     </keep-alive>
@@ -7,6 +12,7 @@
 </template>
 
 <script>
+import { buildRoleHeading } from '@/views/users/Role/RoleDetail/heading'
 import { GenericDetailPage } from '@/layout/components'
 import RoleInfo from './RoleInfo'
 import RoleUsers from './RoleUsers'
@@ -16,6 +22,11 @@ export default {
     GenericDetailPage,
     RoleInfo,
     RoleUsers
+  },
+  computed: {
+    heading() {
+      return buildRoleHeading(this, this.role)
+    }
   },
   data() {
     const vm = this
@@ -27,9 +38,7 @@ export default {
       role: { name: '', comment: '', users: [] },
       config: {
         titlePrefix: scope === 'org' ? vm.$t('OrgRole') : vm.$t('SystemRole'),
-        getObjectName: (obj) => {
-          return obj.display_name
-        },
+        getTitle: (obj) => obj.display_name || obj.name,
         url: `/api/v1/rbac/${scope}-roles`,
         activeMenu: 'RoleInfo',
         actions: {

@@ -1,9 +1,13 @@
 <template>
-  <div class="el-page">
+  <div
+    v-if="hasPagination && total > 0"
+    ref="paginationViewport"
+    class="el-page list-pagination-viewport"
+  >
     <el-pagination
-      v-if="hasPagination"
       v-bind="{
         popperClass: 'list-page-size-options',
+        ...pagerAttrs(paginationCurrentPage, paginationPageSize, total),
         ...normalizedExtraPaginationAttrs,
         currentPage: paginationCurrentPage,
         pageSize: paginationPageSize,
@@ -19,11 +23,13 @@
 </template>
 
 <script>
+import { useListPager } from './useListPager'
+
 const defaultFirstPage = 1
 
 export default {
   name: 'Pagination',
-  components: {},
+  setup: useListPager,
   props: {
     hasPagination: {
       type: Boolean,
@@ -141,75 +147,6 @@ export default {
 
 <style scoped>
 :deep(.el-pagination) {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  width: 100%;
   padding: 8px 20px;
-}
-
-:deep(.el-pagination .el-pagination__total) {
-  margin-right: auto;
-  font-size: 12px;
-  line-height: 28px;
-  white-space: nowrap;
-}
-
-:deep(.el-pagination .el-pagination__sizes .el-select) {
-  width: 100px;
-  font-size: 13px;
-}
-
-:deep(.el-pagination .el-pagination__sizes .el-select__wrapper) {
-  min-height: 28px !important;
-  height: 28px !important;
-  padding-top: 0;
-  padding-bottom: 0;
-  box-sizing: border-box;
-}
-
-:deep(.el-pagination .el-pagination__sizes .el-select__selected-item),
-:deep(.el-pagination .el-pagination__sizes .el-select__placeholder) {
-  font-size: 13px;
-  line-height: 28px;
-}
-
-:deep(.el-pagination.is-background .el-pager li) {
-  margin: 0 1px;
-  padding: 0 2px;
-  min-width: 24px;
-  height: 24px;
-  line-height: 22px;
-  box-sizing: border-box;
-  border: 1px solid var(--el-border-color);
-  font-size: 12px;
-  font-weight: 400;
-  /* 非当前页统一白底(覆盖 is-background 默认的浅灰填充),仅当前页保留主色填充 */
-  background-color: var(--panel-background-color, #fff);
-}
-
-:deep(.el-pagination.is-background .el-pager li.is-active) {
-  background-color: var(--el-color-primary);
-  border-color: var(--el-color-primary);
-  color: #fff;
-}
-
-:deep(.el-pagination.is-background .btn-prev),
-:deep(.el-pagination.is-background .btn-next) {
-  margin: 0 5px;
-  padding: 0 2px;
-  min-width: 24px;
-  height: 24px;
-  line-height: 22px;
-  box-sizing: border-box;
-  border: 1px solid var(--el-border-color);
-  background-color: var(--panel-background-color, #fff);
-  font-size: 12px;
-  font-weight: 400;
-}
-
-:deep(.el-pagination.is-background .btn-prev:disabled),
-:deep(.el-pagination.is-background .btn-next:disabled) {
-  background-color: var(--panel-background-color, #fff);
 }
 </style>

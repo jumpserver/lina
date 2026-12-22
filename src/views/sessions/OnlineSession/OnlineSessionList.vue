@@ -33,12 +33,10 @@ export default {
           default: [
             'user_display',
             'type',
-            'backend_display',
             'city',
             'date_created',
             'date_expired',
             'is_active',
-            'is_locked',
             'actions'
           ]
         },

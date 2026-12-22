@@ -5,6 +5,7 @@
         <div v-for="(item, index) in toolbar" :key="index" style="display: inline-block">
           <el-tooltip
             v-if="!item.isScrollButton || showScrollButton"
+            :disabled="$hideButtonTooltips"
             :content="item.tip"
             :show-after="500"
           >

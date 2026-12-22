@@ -509,8 +509,10 @@ export async function getSections({ category, tab, service }, remote) {
         ChatAIIframeMethod: { CHAT_AI_EMBED_URL: field('ChatAIIframeURL', 'ChatAIIframeURLHint') },
         ChatAIConnectionSection: {
           CHAT_AI_BASE_URL: field('ChatAIBaseURL', 'ChatAIBaseURLHint'),
+          CHAT_AI_API_TYPE: field('ChatAIForm.APIType', 'ChatAIForm.APITypeHelp', 'AutoDetect'),
           CHAT_AI_API_KEY: field('ChatAIAPIKey', 'ChatAIForm.KeyHelp', 'ChatAIForm.KeyDetails'),
           CHAT_AI_PROXY: field('ChatAIProxy', 'ChatAIProxyHint'),
+          CHAT_AI_IGNORE_VERIFY_CERTS: field('AllowInvalidCert', 'ChatAIForm.IgnoreCertHelp'),
           CHAT_AI_MODEL: field('ChatAIModel', 'ChatAIForm.ModelHelp')
         }
       }

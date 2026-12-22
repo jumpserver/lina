@@ -15,7 +15,7 @@ import { onBeforeUnmount, onDeactivated, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { testChatAISettings } from '@/api/chatAiSettings'
 import { message } from '@/utils/vue/message'
-import { providerPayload, reportError, useProvider } from './provider'
+import { modelAPIOptions, providerPayload, reportError, useProvider } from './provider'
 
 const { t } = useI18n()
 const { editor, form, iframe, endpointReady, modelReady, onProviderChange } = useProvider()
@@ -36,16 +36,17 @@ async function test() {
   if (testing.value || iframe.value || !editor.canSubmit()) return
   const version = ++request
   try {
-    await editor.validateFields(['CHAT_AI_BASE_URL', 'CHAT_AI_MODEL'])
+    await editor.validateFields(['CHAT_AI_BASE_URL', 'CHAT_AI_PROXY', 'CHAT_AI_MODEL'])
   } catch {
     return
   }
   if (version !== request) return
   testing.value = true
   try {
-    await testChatAISettings(providerPayload(form.value))
+    const result = await testChatAISettings(providerPayload(form.value))
     if (version !== request) return
-    message.success(t('ChatAITestPassed'))
+    const api = modelAPIOptions(t).find(({ value }) => value === result?.api_type)
+    message.success(api ? `${t('ChatAITestPassed')} (${api.label})` : t('ChatAITestPassed'))
   } catch (error) {
     if (version !== request) return
     const detail = reportError(editor, error, t('ChatAIRequestFailed'))

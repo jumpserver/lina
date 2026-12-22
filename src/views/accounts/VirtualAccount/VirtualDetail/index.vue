@@ -3,6 +3,7 @@
     v-bind="config"
     v-model:active-menu="config.activeMenu"
     v-model:object="account"
+    :heading="heading"
   >
     <keep-alive>
       <component :is="config.activeMenu" :object="account" />
@@ -11,12 +12,18 @@
 </template>
 
 <script>
+import { buildVirtualAccountHeading } from '@/views/accounts/heading'
 import GenericDetailPage from '@/layout/components/GenericDetailPage/index.vue'
 import Detail from './Detail.vue'
 
 export default {
   name: 'VirtualAccountDetail',
   components: { GenericDetailPage, Detail },
+  computed: {
+    heading() {
+      return buildVirtualAccountHeading(this, this.account)
+    }
+  },
   data() {
     return {
       account: {},

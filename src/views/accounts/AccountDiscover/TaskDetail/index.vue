@@ -3,6 +3,7 @@
     v-bind="config"
     v-model:active-menu="config.activeMenu"
     v-model:object="TaskDetail"
+    :heading="heading"
   >
     <keep-alive>
       <component
@@ -16,6 +17,7 @@
 </template>
 
 <script>
+import { buildAutomationHeading } from '@/views/accounts/heading'
 import { GenericDetailPage, TabPage } from '@/layout/components'
 import AutomationAssetNode from '@/views/accounts/components/AutomationAssetNode.vue'
 import TaskExecutionList from '../AccountDiscoverExecutionList.vue'
@@ -30,6 +32,11 @@ export default {
     Detail,
     TaskExecutionList,
     AutomationAssetNode
+  },
+  computed: {
+    heading() {
+      return buildAutomationHeading(this, this.TaskDetail)
+    }
   },
   data() {
     return {

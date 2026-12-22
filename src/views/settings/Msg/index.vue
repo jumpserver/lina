@@ -1,10 +1,5 @@
 <template>
-  <TabPage
-    v-model:active-menu="activeMenu"
-    :submenu="submenu"
-    :help-tip="helpMessage"
-    keep-active-tab-visible
-  >
+  <TabPage v-model:active-menu="activeMenu" :submenu="submenu" :help-tip="helpMessage">
     <template v-if="activeMenu === 'Announcement'" #help-tip>
       <SettingsFieldHelp :summary="helpMessage" :text="$t('AnnouncementSettings.NoticeDetails')" />
     </template>

@@ -9,7 +9,7 @@
         ref="tableSurface"
         :class="[
           'el-data-table__surface',
-          { 'is-paginated': hasPagination, 'is-empty': !tableLoading && data.length === 0 }
+          { 'is-paginated': showPagination, 'is-empty': !tableLoading && data.length === 0 }
         ]"
         :style="tableSurfaceStyle"
       >
@@ -21,6 +21,7 @@
         <div
           ref="tableBody"
           v-loading="tableLoading"
+          :aria-busy="tableLoading"
           class="el-data-table__body compact-loading"
           @click.capture="handleColumnEdgeClick"
           @dblclick.capture="handleColumnEdgeClick"
@@ -195,7 +196,7 @@
           </el-table>
         </div>
 
-        <div v-if="hasPagination" class="el-data-table__pagination-viewport">
+        <div v-if="showPagination" class="el-data-table__pagination-viewport">
           <el-pagination
             v-bind="{
               popperClass: 'list-page-size-options',
@@ -266,6 +267,7 @@ import isFalsey from './utils/is-falsey'
 import * as queryUtil from './utils/query'
 import transformSearchImmediatelyItem from './utils/search-immediately-item'
 import getSelectStrategy from './utils/select-strategy'
+import { fitPager } from '@/components/Table/Pagination/useListPager'
 import inputModality from '@/components/Settings/inputModality'
 import { isColumnDraggable } from '@/components/Table/AutoDataTable/column-order'
 import {
@@ -280,6 +282,9 @@ const noPaginationDataPath = 'payload'
 export default {
   name: 'ElDataTable',
   mixins: [inputModality],
+  inject: {
+    isTreeTableUrl: { default: null }
+  },
   components: {
     SelfLoadingButton,
     TheDialog,
@@ -661,6 +666,10 @@ export default {
       type: Boolean,
       default: false
     },
+    maxVisibleRows: {
+      type: Number,
+      default: Infinity
+    },
     /**
      * element table 属性设置, 详情配置参考element-ui官网
      * @link https://element.eleme.cn/2.4/#/zh-CN/component/table#table-attributes
@@ -894,6 +903,12 @@ export default {
     selectedRowIds() {
       return new Set(this.selected.map((row) => row[this.id]))
     },
+    showPagination() {
+      // An empty result has nothing to page through. Keep the bar while the first
+      // page loads so the table height does not jump before the total arrives.
+      if (!this.hasPagination) return false
+      return this.total > 0 || (this.total == null && this.tableLoading)
+    },
     tableSurfaceStyle() {
       if (!this.fillHeight) {
         return undefined
@@ -903,10 +918,13 @@ export default {
       const headerHeight = this.tableAttrs.showHeader === false ? 0 : header || 41
       const rowHeight = 40
       const emptyBodyHeight = 96
-      const loadingRows = this.tableLoading && !this.data.length && this.hasPagination
+      const loadingRows = this.tableLoading && !this.data.length && this.showPagination
       const visibleRows = loadingRows ? this.size : this.data.length
-      const rowsHeight = visibleRows ? body || visibleRows * rowHeight : emptyBodyHeight
-      const paginationHeight = this.hasPagination ? pagination || 44 : 0
+      // Cap only the scrollable body. The page size and footer stay independent.
+      const rowsHeight = visibleRows
+        ? Math.min(body || visibleRows * rowHeight, this.maxVisibleRows * rowHeight)
+        : emptyBodyHeight
+      const paginationHeight = this.showPagination ? pagination || 44 : 0
       const surfaceBorderHeight = 2 // 1px top and bottom borders.
       const surfaceContentHeight =
         headerHeight + rowsHeight + paginationHeight + surfaceBorderHeight
@@ -945,6 +963,19 @@ export default {
     },
     normalizedExtraPaginationAttrs() {
       const attrs = { ...(this.extraPaginationAttrs || {}) }
+      if (!attrs.pagerCount && this.paginationWidth) {
+        const pages = Math.ceil(this.total / this.paginationPageSize)
+        const pager = fitPager(
+          this.paginationWidth,
+          this.paginationCurrentPage,
+          pages,
+          this.paginationTotalWidth
+        )
+        if (pager.pagerCount) {
+          attrs.pagerCount = Math.max(this.paginationPagerCount, pager.pagerCount)
+        }
+        if (pager.class) attrs.class = [attrs.class, pager.class]
+      }
       if ('small' in attrs) {
         if (attrs.small && !attrs.size) {
           attrs.size = 'small'
@@ -1111,9 +1142,9 @@ export default {
         // mounted处有updateForm的行为，所以至少在初始执行时要等到nextTick
         this.$nextTick(() => {
           if (requestId === this.listRequestId) {
-            // Query-only changes (for example, switching the asset scope) keep
-            // the current rows visible until the latest response arrives.
-            this.getList({ debounce: false, loading: resourceChanged })
+            // A tree selection changes the displayed rows even when only the
+            // query changes. Keep unrelated background updates silent.
+            this.getList({ loading: resourceChanged || !!this.isTreeTableUrl?.(val) })
           }
         })
       },
@@ -1654,8 +1685,7 @@ export default {
      * 判断是否返回上一页
      * @public
      */
-    correctPage() {
-      let deleteCount = 1
+    correctPage(deleteCount = 1) {
       if (this.hasSelect) {
         deleteCount = this.selected.length
         this.clearSelection()

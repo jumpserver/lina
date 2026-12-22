@@ -36,6 +36,7 @@ export default {
   components: {
     GenericListPage
   },
+  emits: ['types-loaded'],
   props: {
     pendingOnly: { type: Boolean, default: false },
     url: {
@@ -226,6 +227,7 @@ export default {
     async loadTypes() {
       try {
         const types = await this.$axios.get('/api/v1/tickets/ticket-types/')
+        this.$emit('types-loaded', types)
         this.ticketTypes = types.map((type) => ({
           label: getTicketTypeLabel({ value: type.type, label: type.label }, this.$t),
           filter: { type: type.type }
@@ -240,23 +242,3 @@ export default {
   }
 }
 </script>
-
-<style scoped lang="scss">
-.ticket-list-page :deep(.quick-filter .quick-filter-wrap .quick-filter-zone .item) {
-  min-height: 26px;
-  margin-right: 6px;
-  padding: 2px 6px;
-  border-radius: 3px;
-  line-height: 22px;
-
-  &::after {
-    display: none;
-  }
-
-  &.active {
-    color: var(--el-color-primary);
-    background-color: var(--el-color-primary-light-9);
-    text-decoration: none;
-  }
-}
-</style>

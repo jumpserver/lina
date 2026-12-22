@@ -5,7 +5,6 @@
       v-model="dialogVisible"
       :close-on-click-modal="modalConfirmed"
       :close-on-press-escape="modalConfirmed"
-      :show-close="false"
       class="announcement-dialog"
       center
     >
@@ -15,11 +14,9 @@
       <AnnouncementContent :content="announcement.content" :link="announcement.link" />
 
       <template #footer>
-        <div class="dialog-footer">
-          <el-button type="primary" @click="onModalConfirm">
-            {{ $t('AnnouncementSettings.Acknowledge') }}
-          </el-button>
-        </div>
+        <el-button type="primary" @click="onModalConfirm">
+          {{ $t('AnnouncementSettings.Acknowledge') }}
+        </el-button>
       </template>
     </el-dialog>
 
@@ -54,6 +51,7 @@
 
 <script>
 import { mapGetters } from 'vuex'
+import CryptoJS from 'crypto-js'
 import { preferenceStorage as localStorage } from '@/utils/storage'
 import { Close } from '@element-plus/icons-vue'
 import AnnouncementContent from './AnnouncementContent.vue'
@@ -64,19 +62,24 @@ export default {
   components: { AnnouncementContent, AnnouncementTitle, Close },
   data() {
     return {
-      viewedKey: 'AnnouncementViewed',
-      modalConfirmedKey: 'AnnouncementModalConfirmed',
+      pageActive: true,
       dialogVisible: false,
       modalConfirmed: false,
       alertViewed: false
     }
   },
   computed: {
-    ...mapGetters(['publicSettings']),
+    ...mapGetters(['publicSettings', 'currentUser']),
+    viewedKey() {
+      return `AnnouncementViewed:${this.currentUser.id}`
+    },
+    modalConfirmedKey() {
+      return `AnnouncementModalConfirmed:${this.currentUser.id}`
+    },
     announcement() {
       const ann = this.publicSettings.ANNOUNCEMENT || {}
       return {
-        id: ann['ID'],
+        id: ann['ID'] ?? '',
         subject: ann['SUBJECT'],
         content: ann['CONTENT'],
         link: ann['LINK'],
@@ -85,13 +88,10 @@ export default {
       }
     },
     enabled() {
-      return (
-        this.publicSettings.ANNOUNCEMENT_ENABLED &&
-        (this.announcement.content || this.announcement.subject) &&
-        this.isDateValid
-      )
-    },
-    isDateValid() {
+      if (!this.pageActive || !this.currentUser.id || !this.publicSettings.ANNOUNCEMENT_ENABLED) {
+        return false
+      }
+      if (!this.announcement.content && !this.announcement.subject) return false
       if (this.announcement.date_start === undefined || this.announcement.date_end === undefined) {
         return true
       }
@@ -100,42 +100,39 @@ export default {
       const end = new Date(this.announcement.date_end)
       return now >= start && now <= end
     },
-    showModal() {
-      return !this.modalConfirmed
+    announcementVersion() {
+      // Older configured announcements may lack a publication ID. Store only a digest.
+      return this.announcement.id || CryptoJS.SHA256(JSON.stringify(this.announcement)).toString()
+    },
+    activeAnnouncementKey() {
+      return this.enabled ? `${this.currentUser.id}:${this.announcementVersion}` : null
     },
     showAlert() {
       return this.modalConfirmed && !this.alertViewed
     }
   },
   watch: {
-    enabled: {
-      handler(val) {
-        if (val) {
-          this.initializeState()
-          this.checkAndShowDialog()
-        }
-      },
-      immediate: true
+    activeAnnouncementKey: {
+      immediate: true,
+      handler(key) {
+        this.modalConfirmed = key !== null && this.isModalConfirmed()
+        this.alertViewed = key !== null && this.isAlertViewed()
+        this.dialogVisible = key !== null && !this.modalConfirmed
+      }
     }
   },
-  mounted() {
-    this.initializeState()
-    this.checkAndShowDialog()
+  // A cached dashboard starts a new visit even when the announcement hasn't changed.
+  activated() {
+    this.pageActive = true
+  },
+  deactivated() {
+    this.pageActive = false
   },
   methods: {
-    initializeState() {
-      this.modalConfirmed = this.isModalConfirmed()
-      this.alertViewed = this.isAlertViewed()
-    },
-    checkAndShowDialog() {
-      if (this.enabled && this.showModal) {
-        this.dialogVisible = true
-      }
-    },
     onModalConfirm() {
       this.dialogVisible = false
       if (this.modalConfirmed) return
-      localStorage.setItem(this.modalConfirmedKey, this.announcement.id)
+      localStorage.setItem(this.modalConfirmedKey, this.announcementVersion)
       this.modalConfirmed = true
 
       this.$emit('announcement-modal-confirmed', {
@@ -145,7 +142,7 @@ export default {
       })
     },
     onAlertClose() {
-      localStorage.setItem(this.viewedKey, this.announcement.id)
+      localStorage.setItem(this.viewedKey, this.announcementVersion)
       this.alertViewed = true
 
       this.$emit('announcement-read', {
@@ -156,11 +153,11 @@ export default {
     },
     isModalConfirmed() {
       const confirmedId = localStorage.getItem(this.modalConfirmedKey)
-      return confirmedId === this.announcement.id
+      return confirmedId === this.announcementVersion
     },
     isAlertViewed() {
       const viewedId = localStorage.getItem(this.viewedKey)
-      return viewedId === this.announcement.id
+      return viewedId === this.announcementVersion
     },
     isViewed() {
       return this.isAlertViewed()
@@ -181,7 +178,6 @@ export default {
   width: announcement.$width;
   border: 1px solid var(--el-border-color-light);
   --el-dialog-padding-primary: 0px;
-  --el-dialog-border-radius: 0.3em;
 }
 
 :global(.announcement-dialog.el-dialog .el-dialog__header),
@@ -189,11 +185,13 @@ export default {
   padding: 0;
 }
 
-.dialog-footer {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  padding: 0 16px 16px;
+:global(.announcement-dialog .announcement-title.el-dialog__title) {
+  padding-inline: 48px;
+}
+
+:global(.announcement-dialog.el-dialog .el-dialog__footer) {
+  padding: 12px 16px;
+  border-top: 1px solid var(--el-border-color-light);
 }
 
 .announcement.el-alert {
@@ -203,6 +201,21 @@ export default {
   max-height: 300px;
   padding: 12px 16px;
   border-radius: 8px;
+}
+
+html.dark .announcement.el-alert {
+  background-color: var(--panel-background-color);
+  border-color: var(--panel-border-color);
+  color: var(--el-text-color-regular);
+
+  :deep(.el-alert__description) {
+    color: inherit;
+  }
+
+  .announcement-close:is(:hover, :focus-visible) {
+    background-color: var(--el-fill-color);
+    color: var(--el-text-color-primary);
+  }
 }
 
 .announcement :deep(.el-alert__content),
