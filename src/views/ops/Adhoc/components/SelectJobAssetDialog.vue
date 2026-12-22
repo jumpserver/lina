@@ -11,15 +11,15 @@
       <template #header>
         <div class="asset-card-header">
           <span class="asset-card-title"
-            >{{ $t('selectedAssets') }} ({{ selectAssets.length }})</span
+            >{{ $t('selectedAssets') }} ({{ selectionSummary.count }})</span
           >
-          <el-button v-if="selectAssets.length > 0" link @click="handleClick">
+          <el-button v-if="selectionSummary.count > 0" link @click="handleClick">
             {{ $t('pleaseSelectAssets') }}
           </el-button>
         </div>
       </template>
       <div
-        v-if="selectAssets.length === 0"
+        v-if="selectionSummary.count === 0"
         class="empty-assets"
         role="button"
         tabindex="0"
@@ -33,6 +33,29 @@
         <span class="subtitle">{{ $t('clickToAdd') }}</span>
       </div>
       <div v-else class="asset-list">
+        <div v-if="selectedNodes.length" class="platform-group">
+          <div class="platform-title">
+            <el-icon><Folder /></el-icon>{{ $t('Nodes') }}
+          </div>
+          <div class="platform-group-assets">
+            <el-checkbox
+              v-for="node in selectedNodes"
+              :key="node.id"
+              :model-value="true"
+              @change="removeNode(node)"
+            >
+              <span :title="node.name" class="asset-name">{{ node.name }}</span>
+              ({{ node.assetIds.length }})
+              <el-icon
+                class="asset-remove-icon"
+                :title="$tc('Remove')"
+                @click.stop="removeNode(node)"
+              >
+                <Minus />
+              </el-icon>
+            </el-checkbox>
+          </div>
+        </div>
         <div v-for="group in groupedAssets" :key="group.key" class="platform-group">
           <div class="platform-group-header">
             <el-checkbox
@@ -75,6 +98,8 @@
       v-if="dialogVisible"
       v-model:visible="dialogVisible"
       :base-url="baseUrl"
+      :node-value="allowNodes ? selectedNodes : undefined"
+      :initial-rows="allowNodes ? selectAssetRows : undefined"
       :page-size="defaultPageSize"
       settings-cache-key="job-asset-select-dialog"
       :title="dialogTitle"
@@ -87,6 +112,7 @@
 
 <script>
 import UserAssetSelectDialog from '@/components/Apps/GrantedAssets/UserAssetSelectDialog.vue'
+import { nodeAssetIds, summarizeSelection } from '@/components/Apps/GrantedAssets/nodeSelection'
 import SelectedAssetSidebar from './SelectedAssetSidebar.vue'
 import IBox from '@/components/Common/IBox/index.vue'
 import { fallbackPlatformIcon, loadPlatformIcon } from '@/utils/jms/index'
@@ -96,6 +122,7 @@ export default {
   components: { UserAssetSelectDialog, SelectedAssetSidebar, IBox },
   emits: ['change'],
   props: {
+    allowNodes: Boolean,
     sidebar: Boolean,
     disabled: Boolean,
     baseUrl: {
@@ -118,14 +145,21 @@ export default {
   data() {
     return {
       dialogVisible: false,
+      selectedNodes: [],
       selectAssetRows: [],
       selectAssets: [...this.value]
     }
   },
   computed: {
+    inheritedIds() {
+      return nodeAssetIds(this.selectedNodes)
+    },
+    selectionSummary() {
+      return summarizeSelection(this.selectAssets, this.selectAssetRows, this.inheritedIds)
+    },
     groupedAssets() {
       const map = {}
-      this.selectAssetRows.forEach((a) => {
+      this.selectionSummary.rows.forEach((a) => {
         const key = a?.type?.value || 'unknown'
         const name = a?.type?.label || a?.type?.value || 'Unknown'
         if (!map[key]) {
@@ -146,15 +180,16 @@ export default {
     handleClick() {
       this.dialogVisible = true
     },
-    handleConfirm(valueSelected, rowsAdd) {
+    handleConfirm(valueSelected, rowsAdd, nodes = []) {
       if (valueSelected === undefined) {
         return
       }
-      this.$emit('change', valueSelected)
+      this.selectedNodes = nodes
       const rowsById = new Map(this.selectAssetRows.map((row) => [row.id, row]))
       for (const row of rowsAdd) rowsById.set(row.id, row)
       this.selectAssetRows = valueSelected.map((id) => rowsById.get(id) || { id, name: id })
       this.selectAssets = valueSelected
+      this.emitSelection()
       this.dialogVisible = false
     },
     handleCancel() {
@@ -165,7 +200,20 @@ export default {
     },
     onCheckboxChange(value) {
       this.selectAssets = value
-      this.$emit('change', value)
+      this.emitSelection()
+    },
+    emitSelection() {
+      if (!this.allowNodes) return this.$emit('change', this.selectAssets)
+      this.$emit(
+        'change',
+        this.selectAssets,
+        this.selectedNodes.map((node) => node.id),
+        this.inheritedIds
+      )
+    },
+    removeNode(node) {
+      this.selectedNodes = this.selectedNodes.filter((n) => n.id !== node.id)
+      this.emitSelection()
     },
     isPlatformAllSelected(group) {
       return group.assets.length > 0 && group.assets.every((a) => this.selectAssets.includes(a.id))
@@ -182,12 +230,12 @@ export default {
       } else {
         this.selectAssets = this.selectAssets.filter((id) => !ids.includes(id))
       }
-      this.$emit('change', this.selectAssets)
+      this.emitSelection()
     },
     removeAsset(asset) {
       this.selectAssets = this.selectAssets.filter((id) => id !== asset.id)
       this.selectAssetRows = this.selectAssetRows.filter((r) => r.id !== asset.id)
-      this.$emit('change', this.selectAssets)
+      this.emitSelection()
     }
   }
 }

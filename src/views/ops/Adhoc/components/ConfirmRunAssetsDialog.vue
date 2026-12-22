@@ -3,62 +3,59 @@
     :title="$t('ConfirmRunningAssets')"
     :visible="visible"
     :show-buttons="!isRunning"
-    :show-confirm="true"
-    :show-cancel="true"
     width="1200px"
     @update:visible="$emit('update:visible', $event)"
     @confirm="onConfirm"
-    @cancel="onCancel"
+    @cancel="$emit('update:visible', false)"
   >
+    <el-alert v-if="changes" :closable="false" type="warning" show-icon>
+      {{ $t('NewCount') }} {{ changes.added }} / {{ $t('Remove') }} {{ changes.removed }}
+    </el-alert>
     <div class="confirm-run-assets-dialog">
-      <div class="runnable-assets">
+      <div v-for="type in ['runnable', 'error']" :key="type">
         <div class="asset-group">
           <div class="group-title">
-            {{ $t('RunnableAssets') }}
+            {{ type === 'runnable' ? $t('RunnableAssets') : $t('NonRunnableAssets') }}
           </div>
           <el-checkbox
-            :indeterminate="isIndeterminate"
+            v-if="type === 'runnable'"
+            :disabled="isRunning"
+            :indeterminate="selected.size > 0 && !checkAll"
             :model-value="checkAll"
             style="padding-bottom: 5px"
-            @change="handleCheckAllChange"
-            @update:model-value="checkAll = $event"
+            @change="selectAll"
           >
             {{ $t('All') }}
           </el-checkbox>
-          <el-checkbox-group
-            :model-value="selectedAssets"
-            class="group-assets"
-            @change="handleCheckedAssetChange"
-            @update:model-value="selectedAssets = $event"
-          >
+        </div>
+        <div :key="pages[type]" class="group-assets">
+          <template v-for="asset in pageRows(type)" :key="asset.id">
             <el-checkbox
-              v-for="asset in runnableAssets"
-              :key="asset.id"
-              :label="asset.id"
+              v-if="type === 'runnable'"
               class="asset-item"
+              :disabled="isRunning"
+              :model-value="selected.has(asset.id)"
+              @change="$event ? selected.add(asset.id) : selected.delete(asset.id)"
             >
-              <div class="asset-item">
-                <span
-                  >{{ asset.name }}<span v-if="asset.ip">({{ asset.ip }})</span></span
-                >
-              </div>
+              {{ asset.name }}<span v-if="asset.ip">({{ asset.ip }})</span>
             </el-checkbox>
-          </el-checkbox-group>
+            <div v-else class="asset-item">
+              <span><i class="fa fa-times-circle icon" />{{ asset.name }}</span>
+              <span class="asset-status">{{ asset.error }}</span>
+            </div>
+          </template>
         </div>
-      </div>
-      <div class="error-assets">
-        <div class="group-title">{{ $t('NonRunnableAssets') }}</div>
-        <div class="group-assets">
-          <div v-for="asset in failedAssets" :key="asset.id" class="asset-item">
-            <span><i class="fa fa-times-circle icon" />{{ asset.name }}</span>
-            <span class="asset-status">{{ asset.error }}</span>
-          </div>
-        </div>
+        <el-pagination
+          v-if="assets[type].length > pageSize"
+          v-model:current-page="pages[type]"
+          :page-size="pageSize"
+          :total="assets[type].length"
+          layout="prev, pager, next"
+          size="small"
+        />
       </div>
     </div>
-    <div>
-      <div class="selected-count">{{ selectedAssets.length }}{{ $t('AssetsSelected') }}</div>
-    </div>
+    <div>{{ selected.size }}{{ $t('AssetsSelected') }}</div>
   </Dialog>
 </template>
 
@@ -67,69 +64,51 @@ import Dialog from '@/components/Dialog'
 
 export default {
   name: 'ConfirmRunAssetsDialog',
-  components: {
-    Dialog
-  },
+  components: { Dialog },
   props: {
-    visible: {
-      type: Boolean,
-      default: false
-    },
-    assets: {
-      type: Object,
-      default: () => {}
-    },
-    isRunning: {
-      type: Boolean,
-      default: false
-    }
+    visible: Boolean,
+    assets: { type: Object, required: true },
+    initialSelection: Array,
+    changes: Object,
+    isRunning: Boolean
   },
   emits: ['update:visible', 'submit'],
   data() {
     return {
-      checkAll: true,
-      selectedAssets: [],
-      isIndeterminate: true
+      selected: new Set(),
+      pageSize: 100,
+      pages: { runnable: 1, error: 1 }
     }
   },
   computed: {
-    runnableAssets() {
-      return this.assets.runnable
+    activeAssets() {
+      return this.visible ? this.assets : null
     },
-    failedAssets() {
-      return this.assets.error
+    checkAll() {
+      return this.selected.size > 0 && this.selected.size === this.assets.runnable.length
     }
   },
   watch: {
-    visible(val) {
-      if (val === true && this.selectedAssets.length === 0) {
-        // 首次打开时，默认选中所有可运行的资产
-        this.selectedAssets = this.runnableAssets.map((item) => item.id)
+    activeAssets: {
+      immediate: true,
+      handler(assets) {
+        if (!assets) return
+        this.pages = { runnable: 1, error: 1 }
+        this.selected = new Set(this.initialSelection ?? assets.runnable.map((asset) => asset.id))
       }
-    },
-    runnableAssets(val) {
-      // 去掉 selectedAssets 中不存在的 id
-      this.selectedAssets = this.selectedAssets.filter((item) => {
-        return val.some((asset) => asset.id === item)
-      })
     }
   },
   methods: {
-    onCancel() {
-      this.$emit('update:visible', false)
+    pageRows(type) {
+      const start = (this.pages[type] - 1) * this.pageSize
+      return this.assets[type].slice(start, start + this.pageSize)
+    },
+    selectAll(checked) {
+      this.selected = new Set(checked ? this.assets.runnable.map((asset) => asset.id) : [])
     },
     onConfirm() {
-      this.$emit('submit', this.selectedAssets, [])
+      this.$emit('submit', [...this.selected])
       this.$emit('update:visible', false)
-    },
-    handleCheckAllChange(value) {
-      this.selectedAssets = value ? this.runnableAssets.map((item) => item.id) : []
-      this.isIndeterminate = false
-    },
-    handleCheckedAssetChange(value) {
-      const checkedCount = value.length
-      this.checkAll = checkedCount === this.runnableAssets.length
-      this.isIndeterminate = checkedCount > 0 && checkedCount < this.runnableAssets.length
     }
   }
 }
@@ -137,10 +116,6 @@ export default {
 
 <style scoped lang="scss">
 .confirm-run-assets-dialog {
-  .runnable-assets {
-    padding-right: 10px;
-  }
-
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-column-gap: 10px;
@@ -172,7 +147,6 @@ export default {
 
     .asset-item {
       display: flex;
-      grid-template-columns: 1fr 1fr;
       justify-content: space-between;
       width: 100%;
       border-bottom: 1px solid #eee;
@@ -180,10 +154,6 @@ export default {
       .icon {
         color: #ed5565;
         padding-right: 3px;
-      }
-
-      .asset-ip {
-        padding-right: 10px;
       }
 
       .asset-status {
@@ -195,17 +165,6 @@ export default {
 
   .group-assets::-webkit-scrollbar {
     display: none;
-  }
-
-  .footer {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: 16px;
-  }
-
-  .selected-count {
-    color: #1ab394;
   }
 }
 </style>
