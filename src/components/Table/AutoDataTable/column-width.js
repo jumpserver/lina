@@ -28,9 +28,11 @@ export function getColumnDivider(event, table) {
     Math.abs(previous.getBoundingClientRect().right - rect.left) < 1
   if (!hasLeft && !hasRight) return
 
-  const active =
-    (hasLeft ? left : right) < RESIZE_DISTANCE &&
-    !event.target.closest('button, .column-help-tip-icon, .el-table__column-filter-trigger')
+  const handle = event.target.closest('.column-resize-handle')
+  const active = handle
+    ? handle.classList.contains(hasLeft ? 'is-start' : 'is-end')
+    : (hasLeft ? left : right) < RESIZE_DISTANCE &&
+      !event.target.closest('button, .column-help-tip-icon, .el-table__column-filter-trigger')
   return { header: hasLeft ? previous : cell, active }
 }
 

@@ -313,7 +313,7 @@ export default {
       return { results }
     },
     requestStorageMetrics(nodeIds, signal) {
-      if (!nodeIds.length) {
+      if (!nodeIds.length || !this.$hasPerm('terminal.view_command')) {
         return Promise.resolve({ results: [] })
       }
       return this.$axios.post(

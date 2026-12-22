@@ -68,6 +68,7 @@ export default {
       showPlatform: false,
       category: 'all',
       treeSetting: {
+        initialNode: this.initialNode,
         searchPreferenceScope: this.tabName === 'all' ? 'list' : this.tabName,
         treeTitle: this.$t('AssetTree'),
         treeIcon: 'nav-monitors',

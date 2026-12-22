@@ -128,7 +128,7 @@ export const permissionCountMixin = {
         !amountKey &&
         this.showRuleCounts &&
         columns.length > 1 &&
-        ['node', 'asset', 'user'].includes(data.meta?.type)
+        ['node', 'asset', 'user', 'user_group'].includes(data.meta?.type)
       ) {
         amountKey = columns.find(({ key }) => this.$refs.tree?.getNodeAmount(data, key) > 0)?.key
       }

@@ -638,6 +638,13 @@ input[type='file'] {
       }
     }
 
+    @media (max-width: 991px), (any-pointer: coarse) {
+      &:not(:last-child)::after {
+        opacity: 1;
+        background-color: var(--el-border-color);
+      }
+    }
+
     &[data-divider]::after {
       opacity: 1;
     }

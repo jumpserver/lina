@@ -440,6 +440,7 @@ export default {
     getPropActiveTab() {
       const preActiveTabs = this.rememberActiveMenu
         ? [
+            this.tabIndices.find((tab) => tab.treeSetting?.initialNode)?.name,
             this.$route.query[ACTIVE_TREE_TAB_KEY],
             this.tabIndices.find((tab) => tab.treeSetting?.initialLabel)?.name,
             this.$cookie.get(ACTIVE_TREE_TAB_KEY),

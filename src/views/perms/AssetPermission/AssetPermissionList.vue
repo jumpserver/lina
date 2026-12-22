@@ -1,5 +1,5 @@
 <template>
-  <Page v-bind="$attrs" :help-tip="helpMsg">
+  <Page v-bind="$attrs" :help-message="$t('AssetPermissionHelpMsg')">
     <AssetTreeTable
       ref="AssetTreeTable"
       :additional-tree-views="additionalTreeViews"
@@ -43,7 +43,6 @@ export default {
   data() {
     return {
       createDrawer: () => import('./AssetPermissionCreateUpdate.vue'),
-      helpMsg: this.$t('AssetPermissionHelpMsg'),
       quickFilter: [
         {
           label: this.$t('QuickFilter'),
