@@ -23,7 +23,6 @@
       <i class="fa fa-external-link" />
     </el-alert>
     <AutoDataForm
-      ref="dataForm"
       v-bind="config"
       :disabled="disabled"
       :form="form"
@@ -89,7 +88,8 @@ export default {
             fields: '__all__',
             fieldsMeta: {
               vnc_port: {
-                el: { type: 'number', min: 1, max: 65535, step: 1 }
+                type: 'input-number',
+                el: { min: 1, max: 65535, precision: 0, controls: false, valueOnClear: 5900 }
               },
               username_selector: {
                 hidden: (formValue) => formValue['autofill'] !== 'basic'
@@ -145,17 +145,6 @@ export default {
       this.$emit('update:visible', visible)
     },
     onSubmit(form) {
-      if (this.protocol.name === 'svnc') {
-        const value = form.setting?.vnc_port
-        const port = typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : value
-        if (!Number.isInteger(port) || port < 1 || port > 65535) {
-          this.$refs.dataForm.setErrors({
-            setting: { vnc_port: this.$t('EmailSettings.PortInvalid') }
-          })
-          return
-        }
-        form = { ...form, setting: { ...form.setting, vnc_port: port } }
-      }
       // protocol 是只读 prop，不能重新赋值或就地 mutate（会触发 proxy set 陷阱报错）。
       // 先把编辑后的表单值通过 confirm 抛给父组件（由父组件合并到自己的协议项数据上），
       // 再关闭弹窗，避免关闭触发 v-if 卸载导致 confirm 尚未派发。

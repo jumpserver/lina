@@ -105,50 +105,22 @@ const dialogSource = await readFile(
 const dialogScript = parse(dialogSource)
   .descriptor.script.content.replace(/^import .*$/gm, '')
   .replace('export default', 'return')
-const dialog = new Function('AutoDataForm', 'Dialog', dialogScript)({}, {})
+const dialog = new Function('AutoDataForm', 'Dialog', 'JsonEditor', dialogScript)({}, {}, {})
 
-function submitSettings(protocol, setting) {
-  const events = []
-  const errors = []
-  const vm = {
-    ...dialog.methods,
-    protocol,
-    $t: (key) => key,
-    $refs: { dataForm: { setErrors: (value) => errors.push(value) } },
-    $emit: (name, value) => {
-      events.push([name, value])
-      if (name === 'confirm') {
-        component.methods.handleSettingConfirm.call({ currentProtocol: protocol }, value)
-      }
-    }
-  }
-  vm.onSubmit({ setting })
-  return { events, errors }
-}
-
-test('SVNC confirms the local port as an integer independently of the protocol port', () => {
+test('SVNC uses an integer input for the local port and keeps the protocol port separate', async (t) => {
   const protocol = { name: 'svnc', port: 5922 }
-  for (const input of [5900, '15900', '5900', '1', '65535']) {
-    const { events, errors } = submitSettings(protocol, Object.freeze({ vnc_port: input }))
-    assert.deepEqual(errors, [])
-    assert.deepEqual(events, [
-      ['confirm', { setting: { vnc_port: Number(input) } }],
-      ['update:visible', false]
-    ])
-    assert.equal(protocol.port, 5922)
-    assert.equal(protocol.setting.vnc_port, Number(input))
-  }
-})
+  const { config } = dialog.data.call({ protocol, $context: { get: () => null }, $t: (key) => key })
+  const field = config.fieldsMeta.setting.fieldsMeta.vnc_port
+  assert.equal(field.type, 'input-number')
+  assert.equal(field.el.precision, 0)
+  assert.equal(field.el.valueOnClear, 5900)
+  assert.deepEqual([field.el.min, field.el.max], [1, 65535])
 
-test('invalid local ports keep the SVNC dialog open without changing the saved value', () => {
-  const protocol = { name: 'svnc', port: 5922, setting: { vnc_port: 5900 } }
-  for (const input of ['', null, '0', '-1', '65536', '1.5', '1e2', '123abc']) {
-    const { events, errors } = submitSettings(protocol, { vnc_port: input })
-    assert.deepEqual(events, [])
-    assert.ok(errors[0].setting.vnc_port)
-    assert.equal(protocol.setting.vnc_port, 5900)
+  const { selector } = await mountSelector(t)
+  selector.value.currentProtocol = protocol
+  for (const port of [5900, 15900, 5900, 1, 65535]) {
+    selector.value.handleSettingConfirm({ setting: { vnc_port: port } })
+    assert.equal(protocol.port, 5922)
+    assert.equal(protocol.setting.vnc_port, port)
   }
-  const ssh = { name: 'ssh', port: 22 }
-  submitSettings(ssh, { nc: true })
-  assert.deepEqual(ssh.setting, { nc: true })
 })
