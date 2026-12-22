@@ -868,6 +868,7 @@ export default {
         return true
       }
     },
+    getInheritedSelection: Function,
     totalData: {
       type: Array,
       default: null
@@ -996,6 +997,9 @@ export default {
     hasSelect() {
       return this.columns.length && this.columns[0].type === 'selection'
     },
+    inheritedSelection() {
+      return this.getInheritedSelection?.()
+    },
     selectable() {
       if (this.hasSelect && this.columns[0].selectable) {
         return this.columns[0].selectable
@@ -1118,6 +1122,9 @@ export default {
     }
   },
   watch: {
+    inheritedSelection() {
+      this.selectStrategy?.updateElTableSelection()
+    },
     columns() {
       // Element Plus defers its layout. Sync the table width before it can
       // measure pinned columns against the previous set of columns.

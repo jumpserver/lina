@@ -149,6 +149,15 @@
                   <svg-icon icon-class="tree-node-move" />
                 </span>
               </el-tooltip>
+              <el-checkbox
+                v-if="treeSetting.nodeCheckbox?.visible(data)"
+                v-bind="treeSetting.nodeCheckbox.props(data)"
+                :aria-label="getNodeLabel(data)"
+                class="x-tree__checkbox"
+                @click.stop
+                @keydown.stop
+                @change="treeSetting.nodeCheckbox.change(data, $event)"
+              />
               <button
                 :aria-label="getNodeLabel(data)"
                 class="x-tree__node-toggle"
@@ -4395,6 +4404,12 @@ export default {
 
 .x-tree__node.is-disabled {
   opacity: 0.45;
+}
+
+.x-tree__checkbox {
+  flex: none;
+  height: 100%;
+  margin: 0 4px;
 }
 
 .x-tree__node-grip {
