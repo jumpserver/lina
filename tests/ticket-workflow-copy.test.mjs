@@ -62,11 +62,12 @@ const panel = new Function(
   'WorkflowMemberSelect',
   'CcUsers',
   'TicketValueList',
+  'TicketReapplyButton',
   'useDateTime',
   parse(source)
     .descriptor.script.content.replace(/^import .*$/gm, '')
     .replace('export default', 'return')
-)({}, {}, {}, {}, {}, () => ({}))
+)({}, {}, {}, {}, {}, {}, () => ({}))
 
 test('approval nodes show their configured source beside the approval strategy', async () => {
   for (const [approvers, names, expected] of [
@@ -104,7 +105,7 @@ test('approval nodes show their configured source beside the approval strategy',
 })
 
 const summary = parse(source).descriptor.template.content.match(
-  /<div class="workflow-summary">[\s\S]*?<\/div>/
+  /<div class="workflow-heading">[\s\S]*?<\/div>/
 )[0]
 const summaryRender = new Function(
   'Vue',
@@ -124,7 +125,12 @@ test('progress shows the bound workflow name and version, including older-backen
   ]) {
     const app = Vue.createSSRApp({
       render: summaryRender,
-      components: { ElTag: { render: () => null } },
+      components: {
+        ElTag: { render: () => null },
+        ElButton: { render: () => null },
+        ElIcon: { render: () => null },
+        Refresh: { render: () => null }
+      },
       setup: () => ({
         object: { workflow: { name: fallback, active_version_number: 7 } },
         instance: { workflow_name: workflowName, version_number: 1, state: 'running' },
@@ -140,7 +146,7 @@ test('progress shows the bound workflow name and version, including older-backen
         .replace(/<[^>]*>/g, '')
         .replace(/\s+/g, ' ')
         .trim(),
-      expected
+      messages.WFProgress + expected
     )
   }
 })

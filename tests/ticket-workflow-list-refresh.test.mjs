@@ -18,12 +18,13 @@ const component = new Function(
   'WorkflowMemberSelect',
   'CcUsers',
   'TicketValueList',
+  'TicketReapplyButton',
   'useDateTime',
   'stateLabels',
   'nodeLabels',
   'eventBus',
   code
-)({}, {}, {}, {}, {}, () => ({}), {}, {}, eventBus)
+)({}, {}, {}, {}, {}, {}, () => ({}), {}, {}, eventBus)
 function setup(post = async () => {}) {
   const calls = []
   events.length = 0
@@ -31,6 +32,7 @@ function setup(post = async () => {}) {
     ...component.data(),
     workflowKey: 'org:ticket:workflow',
     myTask: { id: 'task' },
+    canWithdraw: true,
     instance: { id: 'workflow' },
     requestConfig: { params: { oid: 'org' } },
     $axios: { post },
@@ -46,11 +48,52 @@ for (const operation of ['approve', 'reject', 'cancel', 'transfer', 'add-approve
     const { vm, calls } = setup()
     vm.target = 'next-reviewer'
     vm.reassignTaskId = 'task'
+    if (operation === 'cancel') component.methods.openWithdraw.call(vm)
     await component.methods.decide.call(vm, operation)
     assert.deepEqual(events, [['drawer-resource-change', { path: '/tickets/assigned-tickets' }]])
     assert.deepEqual(calls, ['reload-detail'])
   })
 }
+test('withdrawal needs confirmation and uses only the separate withdrawal reason', async () => {
+  const requests = []
+  const { vm } = setup(async (...args) => requests.push(args))
+  vm.comment = 'review draft'
+  const { openWithdraw, decide } = component.methods
+  await decide.call(vm, 'cancel')
+  openWithdraw.call(vm)
+  assert.equal(vm.withdrawVisible, true)
+  assert.equal(requests.length, 0)
+  vm.withdrawReason = 'old reason'
+  vm.withdrawVisible = false
+  openWithdraw.call(vm)
+  assert.equal(vm.withdrawReason, '')
+  vm.withdrawReason = 'wrong account'
+  await Promise.all([decide.call(vm, 'cancel'), decide.call(vm, 'cancel')])
+  assert.deepEqual(requests, [
+    [
+      '/api/v1/tickets/workflow-instances/workflow/cancel/',
+      { comment: 'wrong account' },
+      vm.requestConfig
+    ]
+  ])
+  assert.equal(vm.withdrawVisible, false)
+})
+
+test('a changed workflow or expired deadline prevents a stale withdrawal', async () => {
+  for (const change of [
+    { canWithdraw: false },
+    { deadlinePassed: true },
+    { savingRequest: true }
+  ]) {
+    let count = 0
+    const { vm } = setup(async () => count++)
+    component.methods.openWithdraw.call(vm)
+    Object.assign(vm, change)
+    await component.methods.decide.call(vm, 'cancel')
+    assert.equal(count, 0)
+  }
+})
+
 test('failed or outdated decisions do not refresh another ticket list', async () => {
   const failed = setup(async () => {
     throw new Error('offline')

@@ -16111,6 +16111,16 @@ sources:
   WFRemoveNode:
     pt_br: bcaa5ff0ccf83
     vi: bcaa5ff0ccf83
+  WFRequestWithdrawn:
+    es: a617a5d94814a
+    fr: a617a5d94814a
+    ja: a617a5d94814a
+    ko: a617a5d94814a
+    pt_br: a617a5d94814a
+    ru: a617a5d94814a
+    vi: a617a5d94814a
+    zh: a617a5d94814a
+    zh_hant: a617a5d94814a
   WFRequired:
     pt_br: f1ea37c053cad
     vi: f1ea37c053cad
@@ -16244,9 +16254,29 @@ sources:
   WFVersionHint:
     pt_br: f7cb68b286207
     vi: f7cb68b286207
+  WFWaitingForApprover:
+    es: 195b015a5c05d
+    fr: 195b015a5c05d
+    ja: 195b015a5c05d
+    ko: 195b015a5c05d
+    pt_br: 195b015a5c05d
+    ru: 195b015a5c05d
+    vi: 195b015a5c05d
+    zh: 195b015a5c05d
+    zh_hant: 195b015a5c05d
   WFWithdraw:
     pt_br: d7667a37b4568
     vi: d7667a37b4568
+  WFWithdrawConfirm:
+    es: 14ca1a7264b905
+    fr: 14ca1a7264b905
+    ja: 14ca1a7264b905
+    ko: 14ca1a7264b905
+    pt_br: 14ca1a7264b905
+    ru: 14ca1a7264b905
+    vi: 14ca1a7264b905
+    zh: 14ca1a7264b905
+    zh_hant: 14ca1a7264b905
   WFWorkflows:
     pt_br: eddb6e749ccc6
     vi: eddb6e749ccc6

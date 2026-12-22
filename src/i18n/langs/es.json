@@ -5599,5 +5599,8 @@
     "AllEventsHelp": "Recibe todos los eventos, incluidos los tipos de evento que se añadan en versiones posteriores."
   },
   "InheritPlatformSettings": "Heredar la configuración de la plataforma",
-  "InheritPlatformSettingsHelp": "Deje este campo en blanco para usar la configuración de la plataforma de cada activo."
+  "InheritPlatformSettingsHelp": "Deje este campo en blanco para usar la configuración de la plataforma de cada activo.",
+  "WFWithdrawConfirm": "¿Retirar el ticket {number}?",
+  "WFWaitingForApprover": "En espera de la revisión de {name}",
+  "WFRequestWithdrawn": "Solicitud retirada"
 }

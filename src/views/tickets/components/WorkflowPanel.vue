@@ -1,6 +1,6 @@
 <template>
   <IBox
-    v-if="object.workflow_instance"
+    v-if="object.workflow_instance || canReapply"
     v-loading="loading && !instance"
     title="WFProgress"
     class="workflow-panel"
@@ -8,79 +8,102 @@
     <template #header>
       <div class="workflow-heading">
         <strong>{{ $t('WFProgress') }}</strong>
-        <el-button link :loading="refreshing" :disabled="loading" @click="load(true)">
-          <el-icon v-if="!refreshing"><Refresh /></el-icon>{{ $t('Refresh') }}
-        </el-button>
-      </div>
-    </template>
-    <template v-if="instance">
-      <div class="workflow-summary">
-        <el-tag :type="deadlinePassed ? 'warning' : stateTone(instance.state)" effect="light">
+        <el-tag
+          v-if="instance"
+          :type="deadlinePassed ? 'warning' : stateTone(instance.state)"
+          effect="light"
+        >
           {{ $t(deadlinePassed ? 'WFTimeoutPending' : stateLabels[instance.state]) }}
         </el-tag>
-        <span v-if="!instance.workflow_is_system" class="workflow-identity hint">
+        <span v-if="instance && !instance.workflow_is_system" class="workflow-identity hint">
           <span v-if="instance.workflow_name || object.workflow?.name"
             >{{ instance.workflow_name || object.workflow.name }} · </span
           >{{ $t('WFVersion') }} {{ instance.version_number }}
         </span>
+        <el-button
+          v-if="object.workflow_instance"
+          link
+          :loading="refreshing"
+          :disabled="loading"
+          @click="load(true)"
+        >
+          <el-icon v-if="!refreshing"><Refresh /></el-icon>{{ $t('Refresh') }}
+        </el-button>
       </div>
+    </template>
+    <div
+      v-if="canWithdraw || canReapply"
+      class="approval-actions applicant-actions"
+      :class="{ 'is-ended': instance?.state !== 'running' }"
+    >
+      <div v-if="applicantHeading" class="action-heading">
+        <el-icon><Clock v-if="instance.state === 'running'" /><Finished v-else /></el-icon>
+        <strong>{{ applicantHeading }}</strong>
+      </div>
+      <div class="buttons">
+        <el-button
+          v-if="canWithdraw"
+          type="danger"
+          icon="RefreshLeft"
+          :disabled="deadlinePassed || busy || savingRequest"
+          @click="openWithdraw"
+          >{{ $t('WFWithdraw') }}</el-button
+        >
+        <TicketReapplyButton v-if="canReapply" :ticket="object" :disabled="busy || savingRequest" />
+      </div>
+    </div>
+    <template v-if="instance">
       <el-alert
         v-if="instance.state === 'error'"
         type="error"
         :closable="false"
         :title="$t('WFErrorHelp')"
       />
-      <div v-if="myTask || canWithdraw" class="approval-actions">
+      <div v-if="myTask" class="approval-actions">
         <div class="action-heading">
           <el-icon><EditPen /></el-icon>
-          <strong>{{ $t(myTask ? 'AwaitingMyApproval' : 'WFWithdraw') }}</strong>
+          <strong>{{ $t('AwaitingMyApproval') }}</strong>
         </div>
         <el-input
           v-model="comment"
           type="textarea"
           :rows="2"
           maxlength="4096"
-          :placeholder="$t(myTask ? 'WFDecisionComment' : 'WFWithdrawReason')"
+          :placeholder="$t('WFDecisionComment')"
           :disabled="deadlinePassed"
         />
         <div class="buttons">
-          <template v-if="myTask">
-            <el-button
-              type="primary"
-              :disabled="
-                deadlinePassed ||
-                busy ||
-                savingRequest ||
-                editingRequest ||
-                instance.resource_adjustment?.pending
-              "
-              @click="decide('approve')"
-              >{{ $t('Accept') }}</el-button
-            >
-            <el-button
-              type="danger"
-              :disabled="deadlinePassed || busy || savingRequest"
-              @click="decide('reject')"
-              >{{ $t('Reject') }}</el-button
-            >
-            <el-button
-              v-if="currentNode.config.allow_transfer"
-              :disabled="deadlinePassed || busy || savingRequest"
-              @click="openReassign('transfer')"
-              >{{ $t('WFTransfer') }}</el-button
-            >
-            <el-button
-              v-if="currentNode.config.allow_add_approver"
-              :disabled="deadlinePassed || busy || savingRequest"
-              @click="openReassign('add-approver')"
-              >{{ $t('WFAddApprover') }}</el-button
-            >
-          </template>
           <el-button
-            v-if="canWithdraw"
+            type="danger"
+            icon="Close"
             :disabled="deadlinePassed || busy || savingRequest"
-            @click="decide('cancel')"
-            >{{ $t('WFWithdraw') }}</el-button
+            @click="decide('reject')"
+            >{{ $t('Reject') }}</el-button
+          >
+          <el-button
+            type="primary"
+            icon="Check"
+            :disabled="
+              deadlinePassed ||
+              busy ||
+              savingRequest ||
+              editingRequest ||
+              instance.resource_adjustment?.pending
+            "
+            @click="decide('approve')"
+            >{{ $t('Accept') }}</el-button
+          >
+          <el-button
+            v-if="currentNode.config.allow_transfer"
+            :disabled="deadlinePassed || busy || savingRequest"
+            @click="openReassign('transfer')"
+            >{{ $t('WFTransfer') }}</el-button
+          >
+          <el-button
+            v-if="currentNode.config.allow_add_approver"
+            :disabled="deadlinePassed || busy || savingRequest"
+            @click="openReassign('add-approver')"
+            >{{ $t('WFAddApprover') }}</el-button
           >
         </div>
       </div>
@@ -259,6 +282,36 @@
       </el-collapse>
     </template>
     <Dialog
+      v-if="canWithdraw"
+      v-model:visible="withdrawVisible"
+      :title="$t('WFWithdraw')"
+      width="440px"
+      top="20vh"
+      :close-on-click-modal="false"
+      :close-on-press-escape="!busy"
+      :show-close="!busy"
+      :disabled-status="busy"
+      :show-confirm="!deadlinePassed && !savingRequest"
+      @cancel="withdrawVisible = false"
+      @confirm="decide('cancel')"
+    >
+      <p v-if="deadlinePassed" class="withdraw-description" role="alert">
+        {{ $t('WFTimeoutPending') }}
+      </p>
+      <p v-else class="withdraw-description">
+        {{ $t('WFWithdrawConfirm', { number: object.serial_num }) }}
+      </p>
+      <el-input
+        v-model="withdrawReason"
+        type="textarea"
+        :rows="3"
+        maxlength="4096"
+        :placeholder="$t('WFWithdrawReason')"
+        :aria-label="$t('WFWithdrawReason')"
+        :disabled="deadlinePassed || busy"
+      />
+    </Dialog>
+    <Dialog
       v-model:visible="reassignVisible"
       :title="$t(operation === 'transfer' ? 'WFTransfer' : 'WFAddApprover')"
       class="workflow-reassign-dialog"
@@ -320,6 +373,7 @@ import Dialog from '@/components/Dialog'
 import WorkflowMemberSelect from './WorkflowMemberSelect'
 import CcUsers from './CcUsers'
 import TicketValueList from './TicketValueList'
+import TicketReapplyButton from './TicketReapplyButton.vue'
 import { useDateTime } from '@/composables/useDateTime'
 import { eventBus } from '@/utils/vue/eventbus'
 import { stateLabels, nodeLabels } from '../Workflow/graph'
@@ -329,7 +383,8 @@ export default {
     Dialog,
     WorkflowMemberSelect,
     CcUsers,
-    TicketValueList
+    TicketValueList,
+    TicketReapplyButton
   },
   props: {
     object: { type: Object, required: true },
@@ -344,6 +399,8 @@ export default {
     requestId: 0,
     busy: false,
     comment: '',
+    withdrawVisible: false,
+    withdrawReason: '',
     reassignComment: '',
     target: null,
     operation: '',
@@ -399,8 +456,22 @@ export default {
     canWithdraw() {
       return (
         this.instance?.state === 'running' &&
-        this.instance.applicant === this.$store.state.users.profile.id
+        this.instance.applicant === this.$store.state.users.profile.id &&
+        this.$route.name !== 'AuditTicketList'
       )
+    },
+    canReapply() {
+      return this.object.reapply_action === 'reapply' && this.$route.name !== 'AuditTicketList'
+    },
+    applicantHeading() {
+      if (!this.instance) return ''
+      if (this.instance.state === 'cancelled') return this.$t('WFRequestWithdrawn')
+      if (this.instance.state !== 'running') return this.$t('WFCompleted')
+      if (this.deadlinePassed) return this.$t('WFDeadlinePassed')
+      const pending = this.currentNode?.tasks.filter((task) => task.state === 'pending')
+      const reviewer = pending?.length === 1 && pending[0].assignee_snapshot
+      const name = reviewer?.name || reviewer?.username
+      return name ? this.$t('WFWaitingForApprover', { name }) : this.$t('TicketPendingApproval')
     },
     requestConfig() {
       return { params: { oid: this.object.org_id } }
@@ -410,6 +481,9 @@ export default {
     }
   },
   watch: {
+    canWithdraw(allowed) {
+      if (!allowed) this.withdrawVisible = false
+    },
     instance(value) {
       this.scheduleDeadline()
       this.$emit('loaded', value)
@@ -427,6 +501,8 @@ export default {
         this.loading = false
         this.refreshing = false
         this.comment = ''
+        this.withdrawVisible = false
+        this.withdrawReason = ''
         this.reassignComment = ''
         this.reassignVisible = false
         this.reassignTaskId = null
@@ -445,6 +521,7 @@ export default {
     this.requestId++
     this.loading = false
     this.refreshing = false
+    this.withdrawVisible = false
     this.reassignVisible = false
     clearTimeout(this.timer)
     clearTimeout(this.deadlineTimer)
@@ -559,6 +636,12 @@ export default {
         }
       }
     },
+    openWithdraw() {
+      this.now = Date.now()
+      if (!this.canWithdraw || this.deadlinePassed || this.busy || this.savingRequest) return
+      this.withdrawReason = ''
+      this.withdrawVisible = true
+    },
     openReassign(operation) {
       this.now = Date.now()
       if (this.deadlinePassed || this.busy || this.savingRequest || !this.myTask) return
@@ -579,20 +662,24 @@ export default {
       }
       const taskId = this.myTask?.id
       const reassign = ['transfer', 'add-approver'].includes(operation)
-      if (operation !== 'cancel' && !taskId) return
+      const withdraw = operation === 'cancel'
+      if (withdraw ? !this.canWithdraw || !this.withdrawVisible : !taskId) return
       if (reassign && (!this.target || this.reassignTaskId !== taskId)) return
       const workflowKey = this.workflowKey
       const requestConfig = this.requestConfig
       this.busy = true
       try {
-        const url =
-          operation === 'cancel'
-            ? `/api/v1/tickets/workflow-instances/${this.instance.id}/cancel/`
-            : `/api/v1/tickets/approval-tasks/${taskId}/${operation}/`
+        const url = withdraw
+          ? `/api/v1/tickets/workflow-instances/${this.instance.id}/cancel/`
+          : `/api/v1/tickets/approval-tasks/${taskId}/${operation}/`
         await this.$axios.post(
           url,
           {
-            comment: reassign ? this.reassignComment : this.comment,
+            comment: withdraw
+              ? this.withdrawReason
+              : reassign
+                ? this.reassignComment
+                : this.comment,
             ...(operation === 'approve' && this.instance?.resource_adjustment
               ? { expected_revision: this.instance.resource_adjustment.revision }
               : {}),
@@ -603,6 +690,8 @@ export default {
         if (workflowKey !== this.workflowKey || this.disposed) return
         eventBus.emit('drawer-resource-change', { path: this.$route.path })
         this.reassignVisible = false
+        this.withdrawVisible = false
+        this.withdrawReason = ''
         this.comment = ''
         this.reassignComment = ''
         await this.load(true)
@@ -623,25 +712,30 @@ export default {
 .workflow-panel {
   margin-bottom: 16px;
 }
+.withdraw-description {
+  margin: 0 0 14px;
+}
 .workflow-heading {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 .workflow-heading strong {
   color: var(--el-text-color-primary);
   font-size: 14px;
   font-weight: 600;
 }
-.workflow-summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 20px;
+.workflow-heading .el-button {
+  margin-left: auto;
+}
+.workflow-identity + .el-button {
+  margin-left: 0;
 }
 .workflow-identity {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: normal;
   min-width: 0;
   overflow-wrap: anywhere;
   text-align: right;
@@ -650,24 +744,40 @@ export default {
   margin-bottom: 16px;
 }
 .approval-actions {
-  padding: 16px;
-  margin-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  margin-bottom: 18px;
   border: 1px solid var(--el-color-primary-light-7);
   border-radius: 6px;
   background: var(--el-color-primary-light-9);
+}
+.applicant-actions.is-ended {
+  border-color: var(--el-border-color-light);
+  background: var(--el-fill-color-light);
+}
+.applicant-actions.is-ended .action-heading {
+  color: var(--el-text-color-regular);
+}
+.applicant-actions:last-child {
+  margin-bottom: 0;
 }
 .action-heading {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-bottom: 12px;
   color: var(--el-color-primary);
+  overflow-wrap: anywhere;
 }
 .buttons {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
-  margin-top: 12px;
+}
+.buttons .el-button {
+  height: 30px;
+  font-size: 13px;
 }
 .buttons .el-button + .el-button {
   margin-left: 0;
@@ -736,7 +846,7 @@ export default {
   padding: 2px 0 4px;
   min-width: 0;
 }
-.is-current .step-card {
+.workflow-panel:not(:has(.approval-actions)) .is-current .step-card {
   padding: 14px 16px;
   border: 1px solid var(--el-color-primary-light-7);
   border-radius: 6px;
@@ -898,7 +1008,7 @@ export default {
     align-items: flex-start;
     flex-direction: column;
   }
-  .is-current .step-card {
+  .workflow-panel:not(:has(.approval-actions)) .is-current .step-card {
     padding: 12px;
   }
   .approval-actions {
