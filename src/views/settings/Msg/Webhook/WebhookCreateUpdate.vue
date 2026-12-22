@@ -101,7 +101,19 @@ export default {
           component: markRaw(HeadersInput),
           helpText: this.$t('Webhooks.HeadersHelp'),
           hidden: isBot,
-          el: { savedNames: [] }
+          el: { savedNames: [] },
+          rules: [
+            {
+              trigger: 'change',
+              validator: (_rule, value, callback) => {
+                // Updating replaces all headers, and saved names are pre-filled
+                // without values. An empty value would silently blank a saved header.
+                const missing = (value || []).some((row) => (row.name || '').trim() && !row.value)
+                if (missing) callback(new Error(this.$t('FieldRequiredError')))
+                else callback()
+              }
+            }
+          ]
         },
         secret: {
           component: markRaw(WriteOnlyInput),
