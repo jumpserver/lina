@@ -112,6 +112,8 @@ test('SVNC uses an integer input for the local port and keeps the protocol port 
   const { config } = dialog.data.call({ protocol, $context: { get: () => null }, $t: (key) => key })
   const field = config.fieldsMeta.setting.fieldsMeta.vnc_port
   assert.equal(field.type, 'input-number')
+  assert.equal(field.el.align, 'left')
+  assert.equal(field.el.style.width, '100%')
   assert.equal(field.el.precision, 0)
   assert.equal(field.el.valueOnClear, 5900)
   assert.deepEqual([field.el.min, field.el.max], [1, 65535])

@@ -89,7 +89,16 @@ export default {
             fieldsMeta: {
               vnc_port: {
                 type: 'input-number',
-                el: { min: 1, max: 65535, precision: 0, controls: false, valueOnClear: 5900 }
+                el: {
+                  min: 1,
+                  max: 65535,
+                  precision: 0,
+                  controls: false,
+                  valueOnClear: 5900,
+                  align: 'left',
+                  style: { width: '100%' },
+                  class: 'jms-input-spacing'
+                }
               },
               username_selector: {
                 hidden: (formValue) => formValue['autofill'] !== 'basic'
