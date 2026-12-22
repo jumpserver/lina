@@ -5651,5 +5651,6 @@
   "TreeNodeActionButtonsHelp": "Affiche la poignée de déplacement et le bouton d’actions supplémentaires. Même si vous les masquez, vous pouvez faire glisser le nom du nœud ou ouvrir le menu par un clic droit sur le nœud.",
   "NodeMoveConfirmHint": "Déplacer le nœud {path} ?",
   "TreeNodeDragHint": "Faites glisser le nœud sur un autre pour changer de parent",
-  "TreeNodeMoveTarget": "Déplacer sous « {name} »"
+  "TreeNodeMoveTarget": "Déplacer sous « {name} »",
+  "ChatAIAuditSessionScope": "Les commandes sont regroupées par session de terminal. Les commandes IA de cette session peuvent provenir de plusieurs conversations."
 }

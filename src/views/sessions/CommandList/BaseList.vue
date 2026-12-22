@@ -23,7 +23,7 @@ import { withBaseApi } from '@/utils/env'
 import TreeTable from '@/components/Table/TreeTable/index.vue'
 import { toSafeLocalDateStr } from '@/composables/useDateTime'
 import { getRecentDateRange } from '@/utils/common/time'
-import { OutputExpandFormatter } from '../formatters'
+import { AIAuditFormatter, OutputExpandFormatter } from '../formatters'
 import { DetailFormatter } from '@/components/Table/TableFormatters'
 import * as queryUtil from '@/components/Table/DataTable/compenents/el-data-table/utils/query'
 import { createSourceIdCache } from '@/api/common'
@@ -131,6 +131,7 @@ export default {
             type: 'index',
             label: this.$t('RowNumber')
           },
+          input: { formatter: AIAuditFormatter },
           risk_level: {
             formatter: (row, col, cellValue) => {
               const display = row['risk_level'].label
@@ -175,6 +176,7 @@ export default {
         hasExport: this.$hasPerm('terminal.view_command'),
         hasDatePicker: true,
         searchConfig: {
+          excludeFields: ['ai_only'],
           singleChoiceFields: ['risk_level']
         },
         datePicker: {

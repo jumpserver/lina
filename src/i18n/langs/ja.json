@@ -5564,5 +5564,6 @@
   "TreeNodeActionButtonsHelp": "ドラッグハンドルと「その他の操作」ボタンを表示します。非表示にしても、ノード名をドラッグして移動したり、ノードを右クリックしてメニューを開いたりできます。",
   "NodeMoveConfirmHint": "ノードを {path} のように移動しますか？",
   "TreeNodeDragHint": "別のノードにドラッグして親ノードを変更",
-  "TreeNodeMoveTarget": "「{name}」の配下に移動"
+  "TreeNodeMoveTarget": "「{name}」の配下に移動",
+  "ChatAIAuditSessionScope": "コマンドは端末セッションごとに関連付けられます。同じ端末セッションの AI コマンドには、複数の会話からのものが含まれる場合があります。"
 }

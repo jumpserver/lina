@@ -5558,5 +5558,6 @@
   "TreeNodeActionButtonsHelp": "Muestra el control para arrastrar y el botón de más acciones. Si los ocultas, puedes seguir arrastrando el nombre del nodo o hacer clic derecho en el nodo para abrir el menú.",
   "NodeMoveConfirmHint": "¿Mover el nodo {path}?",
   "TreeNodeDragHint": "Arrastra el nodo sobre otro para cambiar su nodo padre",
-  "TreeNodeMoveTarget": "Mover bajo «{name}»"
+  "TreeNodeMoveTarget": "Mover bajo «{name}»",
+  "ChatAIAuditSessionScope": "Los comandos se agrupan por sesión de terminal. Los comandos de IA de esta sesión pueden proceder de distintas conversaciones."
 }

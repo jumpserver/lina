@@ -5560,5 +5560,6 @@
   "TreeNodeActionButtonsHelp": "Hiện tay nắm kéo và nút thao tác khác. Khi ẩn, bạn vẫn có thể kéo tên nút cây để di chuyển hoặc nhấp chuột phải vào nút cây để mở menu.",
   "NodeMoveConfirmHint": "Di chuyển nút {path}?",
   "TreeNodeDragHint": "Kéo sang nút khác để thay đổi nút cha",
-  "TreeNodeMoveTarget": "Di chuyển vào nút “{name}”"
+  "TreeNodeMoveTarget": "Di chuyển vào nút “{name}”",
+  "ChatAIAuditSessionScope": "Các lệnh được liên kết theo phiên thiết bị đầu cuối. Lệnh AI trong cùng một phiên có thể đến từ các cuộc trò chuyện khác nhau."
 }
