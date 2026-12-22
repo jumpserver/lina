@@ -13,8 +13,10 @@
   >
     <div v-if="showHeader && !useToolbar" class="tree-panel__header tree-view-header">
       <slot name="header">
-        <i v-if="icon" :class="icon" aria-hidden="true" class="tree-panel__header-icon" />
-        <span class="tree-panel__header-title">{{ title }}</span>
+        <span class="tree-panel__header-title">
+          <i v-if="icon" :class="icon" aria-hidden="true" class="tree-panel__header-icon" />
+          <span>{{ title }}</span>
+        </span>
       </slot>
     </div>
 
@@ -172,6 +174,8 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+@use '../XTree/toolbar' as treeToolbar;
+
 .tree-panel {
   --tree-row-height: 28px;
   --tree-indent: 16px;
@@ -184,7 +188,7 @@ export default {
 
   &.is-bordered {
     border: 1px solid var(--panel-border-color, var(--el-border-color));
-    border-radius: var(--el-card-border-radius, 4px);
+    border-radius: var(--list-corner-radius, 4px);
     overflow: hidden;
   }
 
@@ -201,31 +205,21 @@ export default {
 }
 
 .tree-panel__header {
-  box-sizing: border-box;
-  display: flex;
-  flex: none;
-  align-items: center;
-  height: var(--tree-table-header-height, 42px);
-  padding: 0 10px;
-  border-bottom: 1px solid var(--panel-border-color, var(--el-border-color));
-  background: var(--el-bg-color, #fff);
+  @include treeToolbar.header;
 }
 
 .tree-panel__header-icon {
-  flex: none;
-  width: 14px;
-  margin-right: 6px;
-  color: var(--el-text-color-secondary);
-  font-size: 12px;
-  text-align: center;
+  @include treeToolbar.title-icon;
 }
 
 .tree-panel__header-title {
-  overflow: hidden;
-  color: var(--tree-text-color);
-  font: 400 var(--tree-title-size)/1.5 var(--tree-font-family);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  @include treeToolbar.title;
+
+  > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 
 .tree-panel__tree.el-tree {
@@ -242,13 +236,13 @@ export default {
   }
 
   :deep(.el-tree-node__content > span:last-child) {
-    font-size: 12px;
+    font-size: var(--tree-font-size);
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
   :deep(.el-tree-node__expand-icon) {
-    font-size: 8px;
+    font-size: var(--x-tree-toggle-icon-size);
     padding: 8px;
     color: var(--tree-chevron-color);
     &.is-leaf {

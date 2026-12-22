@@ -148,11 +148,10 @@
           </div>
           <el-tabs v-model="taskState">
             <el-tab-pane v-for="state in taskStates" :key="state.key" :name="state.key">
-              <template #label
-                >{{ t(state.label) }} ({{
-                  formatCount(selectedWorker?.[`${state.key}_count`])
-                }})</template
-              >
+              <template #label>
+                <svg-icon :icon-class="state.icon" class="task-state-icon" />
+                {{ t(state.label) }} ({{ formatCount(selectedWorker?.[`${state.key}_count`]) }})
+              </template>
             </el-tab-pane>
           </el-tabs>
           <el-alert
@@ -260,9 +259,9 @@ const taskPageSize = ref(pageSizes[0])
 const { paginationViewport: taskViewport, pagerAttrs: taskPagerAttrs } = useListPager()
 const pollInterval = 10000
 const taskStates = [
-  { key: 'active', label: 'TaskMonitorActive' },
-  { key: 'reserved', label: 'TaskMonitorReserved' },
-  { key: 'scheduled', label: 'TaskMonitorScheduled' }
+  { key: 'active', label: 'TaskMonitorActive', icon: 'nav-activity' },
+  { key: 'reserved', label: 'TaskMonitorReserved', icon: 'nav-clock' },
+  { key: 'scheduled', label: 'TaskMonitorScheduled', icon: 'nav-calendar' }
 ]
 const workerMetrics = [
   { key: 'active_count', label: 'TaskMonitorActive' },
@@ -642,6 +641,10 @@ p.monitor-hint {
     width: 320px;
     max-width: 100%;
   }
+}
+.task-state-icon {
+  margin-inline-end: 6px;
+  padding: 0;
 }
 .monitor-task-actions {
   display: flex;

@@ -1,23 +1,33 @@
 <template>
   <div>
     <AssetTreeTable
-      ref="AssetTreeTable"
+      ref="assetTree"
+      :show-tree="showTree"
       :help-tip="helpMessage"
-      :table-config="tableConfig"
+      :table-config="list"
       :tree-setting="treeSetting"
-      @url-change="handleTreeUrlChange"
+      @url-change="list.url = $event"
+      @active-tree-ready="restoreTreeSelection"
+      @tree-init-finish="restoreInitialSelection"
     >
       <template #rMenu="{ data }">
-        <TreeMenu :tree="treeRef" :node="data" :assets="menuAssets" />
+        <TreeMenu
+          v-if="data?.meta?.type === 'node'"
+          :tree="treeRef"
+          :node="data"
+          :assets="menuAssets"
+        />
       </template>
       <template #table>
-        <BaseList
-          v-bind="tableConfig"
-          ref="baseList"
-          :add-extra-more-actions="addExtraMoreActions"
-          :header-actions="headerActions"
-          :quick-filters="quickFilters"
-        />
+        <slot name="table" v-bind="list">
+          <BaseList
+            v-bind="list"
+            :extra-query="{ order: '-date_updated' }"
+            :add-extra-more-actions="addExtraMoreActions"
+            :header-actions="headerActions"
+            :quick-filters="quickFilters"
+          />
+        </slot>
       </template>
     </AssetTreeTable>
   </div>
@@ -26,11 +36,10 @@
 <script>
 import { AssetTreeTable } from '@/components'
 import { NODE_TREE_METRICS_URL, nodeAssetMetricsPayload } from '@/components/Tree/metrics'
-import { mapGetters } from 'vuex'
 import TreeMenu from './components/TreeMenu'
 import BaseList from './components/BaseList'
 import { assetQuickFilters } from './components/const'
-import { setRouterQuery, setUrlParam } from '@/utils/common/index'
+import { useAssetListTree } from './components/useAssetListTree'
 
 function isOrgRootNode(node) {
   // Search results can start below the org root. Use the node key, not the rendered level.
@@ -44,8 +53,14 @@ export default {
     TreeMenu,
     BaseList
   },
+  props: {
+    showTree: { type: Boolean, default: true },
+    tabName: { type: String, default: 'all' }
+  },
+  setup(props) {
+    return useAssetListTree('all', '/api/v1/assets/assets/', props.tabName)
+  },
   data() {
-    const tableUrl = '/api/v1/assets/assets/'
     return {
       quickFilters: assetQuickFilters(this),
       treeRef: null,
@@ -53,6 +68,7 @@ export default {
       showPlatform: false,
       category: 'all',
       treeSetting: {
+        searchPreferenceScope: this.tabName === 'all' ? 'list' : this.tabName,
         treeTitle: this.$t('AssetTree'),
         treeIcon: 'nav-monitors',
         url: '/api/v1/assets/assets/',
@@ -63,7 +79,6 @@ export default {
         disableMove: isOrgRootNode,
         contextMenuArrow: true,
         showAssetScope: true,
-        showCountToggle: false,
         showDefaultMenu: true,
         disableUpdate: isOrgRootNode,
         disableDelete: (node) => isOrgRootNode(node) || this.menuAssets.hasAny !== false,
@@ -72,11 +87,6 @@ export default {
         selectSyncToRoute: false,
         menu: []
       },
-      tableConfig: {
-        url: tableUrl,
-        category: 'all',
-        extraQuery: { order: '-date_updated' }
-      },
       headerActions: {
         hasImport: false
       },
@@ -84,11 +94,8 @@ export default {
       helpMessage: this.$t('AssetListHelpMessage')
     }
   },
-  computed: {
-    ...mapGetters(['currentOrgIsRoot'])
-  },
   mounted() {
-    this.treeRef = this.$refs.AssetTreeTable.$refs.TreeList
+    this.treeRef = this.assetTree.$refs.TreeList
   },
   methods: {
     async prepareNodeMenu({ node, amount, scope, leaf }, signal) {
@@ -125,35 +132,6 @@ export default {
       } finally {
         assets.checkingTotal = false
       }
-    },
-    handleTreeUrlChange(url) {
-      this.tableConfig = {
-        ...this.tableConfig,
-        url
-      }
-      setRouterQuery(this, url, { browserOnly: true })
-    },
-    getAssetsUrl(treeNode) {
-      let url = '/api/v1/assets/assets/'
-      const nodeType = treeNode.meta?.type
-      if (nodeType === 'node') {
-        const nodeId = treeNode.meta.data.id
-        url = setUrlParam(url, 'node', nodeId)
-        url = setUrlParam(url, 'asset', '')
-      } else if (nodeType === 'asset') {
-        const assetId = treeNode.meta.data?.id || treeNode.id
-        url = setUrlParam(url, 'node', '')
-        url = setUrlParam(url, 'asset', assetId)
-      } else if (nodeType === 'category') {
-        url = setUrlParam(url, 'category', treeNode.meta.category)
-      } else if (nodeType === 'type') {
-        url = setUrlParam(url, 'category', treeNode.meta.category)
-        url = setUrlParam(url, 'type', treeNode.meta._type)
-      } else if (nodeType === 'platform') {
-        url = setUrlParam(url, 'platform', treeNode.id)
-      }
-      this.tableConfig['url'] = url
-      setRouterQuery(this, url, { browserOnly: true })
     }
   }
 }

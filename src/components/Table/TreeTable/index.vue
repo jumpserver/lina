@@ -2,7 +2,11 @@
   <div
     v-bind="rootAttrs"
     ref="treeTableContent"
-    :class="{ 'is-resizing': resizing, 'has-tree-list': component === 'TabTree' }"
+    :class="{
+      'is-resizing': resizing,
+      'has-tree-list': component === 'TabTree',
+      'is-tree-overlay': useTreeOverlay
+    }"
     class="tree-table-content"
   >
     <Teleport
@@ -32,7 +36,13 @@
         </span>
       </el-tooltip>
     </Teleport>
-    <div v-show="mountTree && treeVisible" ref="treePanel" :style="leftStyle" class="left">
+    <div
+      v-show="mountTree && treeVisible"
+      ref="treePanel"
+      :style="leftStyle"
+      class="left"
+      @keydown.esc="dismissTreeOverlay"
+    >
       <component
         v-if="mountTree"
         v-bind="treeTabConfig"
@@ -49,8 +59,16 @@
         </template>
       </component>
     </div>
+    <button
+      v-if="treeOverlayOpen"
+      type="button"
+      class="tree-overlay-dismiss"
+      :aria-label="$t('TreeSidebarCollapse')"
+      @click.stop="dismissTreeOverlay"
+      @keydown.esc="dismissTreeOverlay"
+    />
     <div
-      v-if="mountTree && treeVisible"
+      v-else-if="mountTree && treeVisible"
       class="tree-resizer"
       role="separator"
       aria-orientation="vertical"
@@ -62,7 +80,7 @@
     >
       <span class="tree-resize-handle" @dblclick="expandTreeToFit" @pointerdown="startResize" />
     </div>
-    <div ref="tableColumn" class="right">
+    <div ref="tableColumn" class="right" :inert="treeOverlayOpen || undefined">
       <div class="transition-box">
         <slot name="table">
           <ListTable
@@ -138,6 +156,8 @@ export default {
   inheritAttrs: false,
   props: {
     ...ListTable.props,
+    listSearch: { type: Object, default: null },
+    mobileTreeOverlay: Boolean,
     fillHeight: {
       type: Boolean,
       default: false
@@ -198,16 +218,18 @@ export default {
   },
   provide() {
     return {
+      treeListSearch: this.listSearch,
       registerTreeToolbar: this.registerTreeToolbar,
       // The right-hand list may be supplied through the table slot.
       isTreeTableUrl: (url) => url === this.iTableConfig.url,
       // Trees in the right column or its dialogs don't control this sidebar.
-      getTreeSidebarAction: (toolbar) => {
-        if (!this.$refs.treePanel?.contains(toolbar)) return null
+      getTreeSidebarAction: (owner) => {
+        if (!this.$refs.treePanel?.contains(owner)) return null
         return {
           toggle: this.toggleSidebar,
+          onNodeClick: this.dismissTreeOverlay,
           // The toolbar stays mounted behind v-show when the sidebar is collapsed.
-          getTrigger: () => (this.treeVisible ? toolbar : this.$refs.sidebarToggle?.$el)
+          getTrigger: () => (this.treeVisible ? owner : this.$refs.sidebarToggle?.$el)
         }
       }
     }
@@ -246,7 +268,14 @@ export default {
     treeVisible() {
       return this.iShowTree && !this.autoCollapsed
     },
+    useTreeOverlay() {
+      return this.mobileTreeOverlay && this.narrowView
+    },
+    treeOverlayOpen() {
+      return this.useTreeOverlay && this.mountTree && this.treeVisible
+    },
     leftStyle() {
+      if (this.useTreeOverlay) return
       return {
         width: this.leftWidth === null ? this.treeWidth : `${this.leftWidth}px`
       }
@@ -319,9 +348,9 @@ export default {
       }
     },
     handleTreeBreakpoint(event) {
-      // The phone layout can also show the tree above the table on request.
       this.narrowView = event.matches
       this.autoCollapsed = event.matches || this.compactTree
+      if (!event.matches && this.leftWidth === null) this.$nextTick(this.initializeTreeWidth)
     },
     getConfiguredTreeWidth(containerWidth) {
       const configuredWidth = String(this.treeWidth).trim()
@@ -332,6 +361,7 @@ export default {
       return Number.isFinite(width) ? width : containerWidth * DEFAULT_TREE_WIDTH_RATIO
     },
     initializeTreeWidth() {
+      if (this.useTreeOverlay) return
       const containerWidth = this.$refs.treeTableContent?.clientWidth || 0
       if (!containerWidth) {
         return
@@ -368,14 +398,17 @@ export default {
       if (!this.resizing) {
         return
       }
-      this.leftWidth = this.clampTreeWidth(
-        this.resizeStartWidth + event.clientX - this.resizeStartX
-      )
+      const delta = event.clientX - this.resizeStartX
+      this.leftWidth = delta
+        ? this.clampTreeWidth(this.resizeStartWidth + delta)
+        : this.resizeStartWidth
     },
-    stopResize() {
+    stopResize(event) {
       if (!this.resizing) {
         return
       }
+      // A quick release may arrive before the last pointermove.
+      if (event?.type === 'pointerup') this.handleResize(event)
       this.resizing = false
       document.removeEventListener('pointermove', this.handleResize)
       document.removeEventListener('pointerup', this.stopResize)
@@ -450,9 +483,13 @@ export default {
       })
 
       const treeViewSelector = treePanel.querySelector('.tree-view-selector')
+      const headerToggle = treePanel.querySelector('.tree-toolbar > .tree-collapse-trigger')
       const headerActions = treePanel.querySelector('.x-tree__header-actions')
       const headerWidth =
-        (treeViewSelector?.scrollWidth || 0) + (headerActions?.offsetWidth || 0) + TREE_HEADER_GAP
+        (headerToggle?.offsetWidth || 0) +
+        (treeViewSelector?.scrollWidth || 0) +
+        (headerActions?.offsetWidth || 0) +
+        TREE_HEADER_GAP
       const minimumFitWidth = Math.max(this.treeMinWidth, TREE_FIT_MIN_WIDTH, headerWidth)
       const preferredWidth = Math.max(
         minimumFitWidth,
@@ -465,7 +502,7 @@ export default {
       })
     },
     handleTreeInitFinish(tree) {
-      if (this.autoFitTreeWidth) {
+      if (this.autoFitTreeWidth && !this.useTreeOverlay) {
         this.$nextTick(() => {
           if (this.treeFitFrame !== null) {
             window.cancelAnimationFrame(this.treeFitFrame)
@@ -484,10 +521,17 @@ export default {
       else this.expandTree(event)
       this.onToolbarTreeToggle?.()
     },
+    dismissTreeOverlay(event) {
+      if (!this.treeOverlayOpen || event.defaultPrevented) return
+      if (event.key === 'Escape') event.stopPropagation()
+      this.collapseTreeSidebar(event)
+    },
     collapseTreeSidebar(event) {
       // C sends a keydown. Enter and Space on the button send a click with detail 0.
       this.expandShortcutFocus = event?.type === 'keydown' || event?.detail === 0
-      this.iShowTree = false
+      // Closing a phone overlay should not hide the sidebar after rotation.
+      if (this.useTreeOverlay) this.autoCollapsed = true
+      else this.iShowTree = false
       if (this.expandShortcutFocus) {
         this.$nextTick(() => this.$refs.sidebarToggle?.$el.focus({ preventScroll: true }))
       }
@@ -646,8 +690,9 @@ export default {
   margin-inline-end: 4px;
 }
 
-// Tree views can switch between a settings menu and a dedicated header button.
-.tree-table-content:has(> .left .tree-collapse-trigger) .tree-toggle-host.is-expanded {
+// Keep the list toolbar in place behind the phone overlay.
+.tree-table-content:not(.is-tree-overlay):has(> .left .tree-collapse-trigger)
+  .tree-toggle-host.is-expanded {
   display: none;
 }
 
@@ -669,17 +714,50 @@ export default {
 }
 
 @media screen and (max-width: 719px) {
-  .tree-table-content {
+  .tree-table-content:not(.is-tree-overlay) {
     flex-direction: column;
     row-gap: 8px;
     overflow-y: auto;
   }
 
-  .tree-table-content .left {
+  .tree-table-content:not(.is-tree-overlay) > .left {
     // A dialog tree is absolutely positioned and cannot size its parent.
     flex: 0 0 clamp(134px, 34%, 240px);
     max-width: none;
     width: 100% !important;
+  }
+
+  .tree-table-content.is-tree-overlay {
+    overflow: hidden;
+    isolation: isolate;
+
+    > .right {
+      // Keep sticky table columns and loading masks below the overlay.
+      isolation: isolate;
+    }
+
+    > .left {
+      position: absolute;
+      inset: 0 auto 0 0;
+      z-index: 2;
+      width: calc(100% - clamp(44px, 12%, 64px));
+      max-width: none;
+      background-color: var(--el-bg-color-overlay);
+      box-shadow: var(--el-box-shadow-light);
+      overscroll-behavior: contain;
+    }
+  }
+
+  .tree-overlay-dismiss {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    padding: 0;
+    border: 0;
+    border-radius: var(--list-corner-radius);
+    background: rgb(0 0 0 / 16%);
+    cursor: pointer;
+    touch-action: none;
   }
 
   .tree-resizer {

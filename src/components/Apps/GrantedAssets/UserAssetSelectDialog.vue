@@ -101,7 +101,6 @@ export default {
     const commonTreeSetting = {
       childrenPagination: true,
       countResource: 'asset',
-      showCountToggle: false,
       defaultMetricMode: 'asset_all',
       fillHeight: true,
       hasRightMenu: false,
@@ -110,7 +109,6 @@ export default {
       readOnly: true,
       selectSyncToRoute: false,
       showAssetOrder: false,
-      showAmountTooltip: false,
       showAssets: false,
       showAssetScope: false,
       showCollapse: true,
@@ -148,6 +146,8 @@ export default {
           treeSetting: {
             ...commonTreeSetting,
             dataSource: favoriteTreeDataSource,
+            countPreview: { icon: 'action-star', label: this.$t('FavoriteTreeRoot') },
+            getNodeAmountTitle: () => this.$t('TreeAmountTipFavorites'),
             expandRootInGlobalOrg: true,
             getNodeLabel: (node) =>
               node?.meta?.data?.is_root

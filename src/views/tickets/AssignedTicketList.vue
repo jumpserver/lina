@@ -10,9 +10,12 @@
       <template #tableBefore>
         <div class="ticket-list-filters">
           <el-tabs v-model="tab" class="ticket-list-tabs">
-            <el-tab-pane name="pending" :label="$t('AwaitingMyApproval')" />
-            <el-tab-pane name="processed" :label="$t('WFProcessedByMe')" />
-            <el-tab-pane name="cc" :label="$t('TicketCopiedToMe')" />
+            <el-tab-pane v-for="item in filterTabs" :key="item.name" :name="item.name">
+              <template #label>
+                <svg-icon :icon-class="item.icon" />
+                {{ item.title }}
+              </template>
+            </el-tab-pane>
           </el-tabs>
         </div>
       </template>
@@ -190,6 +193,13 @@ export default {
     }
   },
   computed: {
+    filterTabs() {
+      return [
+        { name: 'pending', icon: 'nav-clock', title: this.$t('AwaitingMyApproval') },
+        { name: 'processed', icon: 'nav-tasks', title: this.$t('WFProcessedByMe') },
+        { name: 'cc', icon: 'nav-mail', title: this.$t('TicketCopiedToMe') }
+      ]
+    },
     bulkSummary() {
       const count = this.bulkResults.filter((row) => row.success).length
       const remaining = this.bulkResults.length - count

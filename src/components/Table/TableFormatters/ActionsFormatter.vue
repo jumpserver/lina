@@ -34,23 +34,23 @@
       </el-tooltip>
 
       <el-dropdown
+        v-bind="rowActionMenuProps"
         v-if="moreActions.length > 0"
         :persistent="false"
         class="table-action-dropdown"
-        popper-class="action-dropdown"
+        max-height="60vh"
+        popper-class="action-dropdown table-row-action-dropdown"
         trigger="click"
         @command="handleDropdownCommand"
       >
-        <span class="table-action-trigger">
-          <el-button v-bind="moreButtonProps" class="table-action-btn is-icon-action more-action">
-            <Icon :icon="moreActionIcon" class="pre-icon" />
-          </el-button>
-        </span>
+        <el-button v-bind="moreButtonProps" class="table-action-btn is-icon-action more-action">
+          <Icon :icon="moreActionIcon" class="pre-icon" />
+        </el-button>
 
         <template #dropdown>
-          <el-dropdown-menu style="overflow: auto; max-height: 60vh">
+          <el-dropdown-menu>
             <template v-for="action in moreActions" :key="action.name">
-              <el-dropdown-item :command="action" :disabled="action.disabled">
+              <el-dropdown-item :class="action.class" :command="action" :disabled="action.disabled">
                 <div class="dropdown-item__content">
                   <span v-if="action.icon" class="pre-icon">
                     <Icon :icon="action.icon" />
@@ -78,6 +78,7 @@
 
 <script>
 import BaseFormatter from './base.vue'
+import { prepareActionMenu, rowActionMenuProps } from '../actionMenu'
 import Icon from '@/components/Widgets/Icon/index.vue'
 import * as _ from 'lodash-es'
 
@@ -256,6 +257,9 @@ export default {
       }
     }
   },
+  setup() {
+    return { rowActionMenuProps }
+  },
   data() {
     const colActions = Object.assign(this.formatterArgsDefault, this.col.formatterArgs)
     const defaultActions = [
@@ -320,21 +324,24 @@ export default {
         }
         return action
       })
-      actions = actions.filter((action) => action.has)
-      actions.sort((a, b) => a.order - b.order)
-      return actions
+      return actions.filter((action) => action.has).sort((a, b) => a.order - b.order)
+    },
+    menuActions() {
+      return prepareActionMenu(this.cleanedActions)
     },
     actions() {
+      if (this.col?.actionsMenuOnly) return []
       if (this.cleanedActions.length <= 2) {
         return this.cleanedActions
       }
-      return this.cleanedActions.slice(0, 1)
+      return this.menuActions.slice(0, 1)
     },
     moreActions() {
+      if (this.col?.actionsMenuOnly) return this.menuActions
       if (this.cleanedActions.length <= 2) {
         return []
       }
-      return this.cleanedActions.slice(1)
+      return this.menuActions.slice(1)
     },
     moreActionIcon() {
       return ACTION_ICON_MAP.more
@@ -455,6 +462,8 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+@use '@/styles/mixin';
+
 .table-actions-formatter {
   display: flex;
   align-items: center;
@@ -509,6 +518,7 @@ export default {
     &.more-action {
       min-width: 26px;
       padding: 4px 5px;
+      @include mixin.table-action-button;
     }
 
     > span {

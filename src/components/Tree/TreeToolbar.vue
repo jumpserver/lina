@@ -9,6 +9,13 @@
       'has-panel-search': showSearch && searchVisible
     }"
   >
+    <TreeSidebarToggle
+      v-if="sidebar"
+      expanded
+      class="tree-collapse-trigger"
+      :title="$hideButtonTooltips ? '' : $t('TreeSidebarCollapse')"
+      @click="handleCollapse"
+    />
     <slot name="header" />
     <slot name="search" />
     <div class="x-tree__header-actions">
@@ -29,15 +36,15 @@
         <el-icon class="x-tree__tool-icon"><Search /></el-icon>
       </el-button>
       <el-dropdown
-        v-if="showMenu"
+        v-if="showMenu || listSearch"
         v-bind="treeDropdownProps"
         ref="dropdown"
         :persistent="false"
         :max-height="menuMaxHeight"
         :placement="placement"
-        :popper-class="['x-tree-tools-popper', menuClass].join(' ')"
+        :popper-class="['x-tree-tools-popper tree-settings-popper', menuClass].join(' ')"
         :teleported="teleported"
-        @command="handleCommand"
+        @command="emit('command', $event)"
         @visible-change="handleMenuVisibility"
       >
         <el-button
@@ -54,54 +61,32 @@
         <template #dropdown>
           <el-dropdown-menu
             v-bind="treeMenuProps"
-            class="x-tree-tools__menu"
-            :aria-label="$t('TreeActions')"
+            class="x-tree-tools__menu x-tree-tools__menu--primary"
+            :aria-label="$t('TreeSettings')"
             @focus.self="!pointerInteraction && focusCheckedOption($event)"
           >
+            <li class="x-tree-settings__title" aria-hidden="true">{{ $t('TreeSettings') }}</li>
             <slot />
-            <template v-if="sidebar">
-              <li class="x-tree-tools__divider" role="separator" />
-              <el-dropdown-item command="collapse-sidebar" aria-keyshortcuts="C">
-                <span class="x-tree-tools__icon"
-                  ><svg-icon icon-class="tree-sidebar-collapse"
-                /></span>
-                <span>{{ $t('TreeSidebarCollapse') }}</span>
-                <kbd class="x-tree-tools__shortcut" aria-hidden="true">C</kbd>
-              </el-dropdown-item>
-            </template>
+            <TreeSettingsGroup
+              v-if="listSearch?.riskOnly !== undefined"
+              v-model:enabled="listSearch.riskOnly"
+              divided
+              :title="$t('TreeRiskOnly')"
+              toggle-icon="nav-shield-alert"
+              :toggle-hint="$t('TreeRiskOnlyHelp')"
+            />
+            <slot name="menu-footer" />
+            <TreeSettingsGroup
+              v-if="listSearch"
+              v-model:enabled="listSearch.enabled"
+              divided
+              :title="$t('TreeFollowListSearch')"
+              toggle-icon="nav-switch"
+              :toggle-hint="$t('TreeFollowListSearchHelp')"
+            />
           </el-dropdown-menu>
         </template>
       </el-dropdown>
-      <el-tooltip
-        v-else-if="sidebar"
-        ref="collapseTip"
-        :hide-after="0"
-        :enterable="false"
-        :trigger-keys="[]"
-        :content="$t('TreeSidebarCollapse')"
-        :disabled="$hideButtonTooltips"
-        :show-after="450"
-        placement="bottom-end"
-      >
-        <span class="tree-tool-host">
-          <TreeSidebarToggle
-            v-if="!showSearch && !$slots.prepend"
-            expanded
-            class="tree-collapse-trigger"
-            @click="handleCollapse"
-          />
-          <el-button
-            v-else
-            :aria-label="$t('TreeSidebarCollapse')"
-            aria-expanded="true"
-            aria-keyshortcuts="C"
-            class="x-tree__tool-button tree-collapse-trigger"
-            @click="handleCollapse"
-          >
-            <svg-icon class="x-tree__tool-icon" icon-class="tree-sidebar-collapse" />
-          </el-button>
-        </span>
-      </el-tooltip>
     </div>
   </div>
   <transition
@@ -118,10 +103,11 @@
 
 <script setup>
 import { computed, inject, onBeforeUnmount, onMounted, ref, useSlots } from 'vue'
+import TreeSettingsGroup from './TreeSettingsGroup.vue'
 import TreeSidebarToggle from './TreeSidebarToggle.vue'
 import inputModality from '@/components/Settings/inputModality'
 import { canUseSearchShortcut, isVisible } from '@/components/Settings/searchShortcut'
-import { treeDropdownProps, treeMenuProps } from '@/components/Tree/dropdown'
+import { focusCheckedOption, treeDropdownProps, treeMenuProps } from '@/components/Tree/dropdown'
 
 defineOptions({ mixins: [inputModality] })
 
@@ -137,10 +123,10 @@ const emit = defineEmits(['toggle-search', 'focus-search', 'command'])
 const slots = useSlots()
 
 const toolbar = ref(null)
+const listSearch = inject('treeListSearch', null)
 const getTreeSidebarAction = inject('getTreeSidebarAction', null)
 const sidebar = computed(() => getTreeSidebarAction?.(toolbar.value))
 const searchButton = ref(null)
-const collapseTip = ref(null)
 const searchFocusReturned = ref(false)
 const dropdown = ref(null)
 const menuOpen = ref(false)
@@ -158,8 +144,10 @@ function updateMenuHeight() {
 }
 
 function handleCollapse(event) {
-  // The tree is hidden with v-show, so its tooltip can outlive the trigger.
-  collapseTip.value?.onClose()
+  if (menuOpening || menuOpen.value) {
+    menuOpening = false
+    dropdown.value?.handleClose()
+  }
   sidebar.value.toggle(event)
 }
 
@@ -219,8 +207,7 @@ function handleTreeShortcut(event) {
 
   event.preventDefault()
   if (toggle) {
-    if (menuOpen.value) dropdown.value?.handleClose()
-    sidebar.value.toggle(event)
+    handleCollapse(event)
     return
   }
   if (props.searchVisible || slots.search) {
@@ -236,33 +223,6 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', updateMenuHeight)
 })
 
-function handleCommand(command, item, event) {
-  if (command === 'collapse-sidebar') {
-    sidebar.value?.toggle(event)
-    return
-  }
-  emit('command', command)
-}
-
-function focusCheckedOption({ currentTarget: menu }) {
-  // Element Plus skips radio groups. Keep keyboard entry on the first group
-  // when the only action item follows the settings.
-  if (!menu.matches(':focus-visible')) return
-  requestAnimationFrame(() => {
-    if (!menu.contains(document.activeElement)) return
-    const first = menu.querySelector(
-      '.el-dropdown-menu__item:not(.is-disabled), input[role="switch"]:enabled, input[type="radio"]:checked:enabled'
-    )
-    if (first?.matches('input')) {
-      first.focus({ preventScroll: true })
-      first.closest('.x-tree-settings__radio, .el-switch')?.scrollIntoView({
-        block: 'nearest',
-        inline: 'nearest'
-      })
-    }
-  })
-}
-
 defineExpose({
   handleClose: () => dropdown.value?.handleClose()
 })
@@ -272,16 +232,22 @@ defineExpose({
 @use './XTree/toolbar' as treeToolbar;
 
 .tree-toolbar {
-  display: flex;
-  align-items: center;
-  flex: none;
-  gap: 6px;
-  box-sizing: border-box;
-  min-width: 0;
-  height: var(--tree-table-header-height, 42px);
-  padding: 0 8px 0 6px;
-  border-bottom: 1px solid var(--panel-border-color, var(--el-border-color));
-  background: var(--el-bg-color);
+  @include treeToolbar.header;
+
+  &:has(> .tree-collapse-trigger) {
+    // Center the button over the root chevron, including its hit area.
+    padding-inline-start: calc(
+      var(--x-tree-body-inline-padding, 6px) + var(--x-tree-toggle-margin) +
+        var(--x-tree-toggle-padding) + (var(--x-tree-toggle-icon-size) - var(--tree-tool-size)) / 2
+    );
+    gap: 2px;
+  }
+
+  > .tree-collapse-trigger {
+    flex: none;
+    --toggle-size: var(--tree-tool-size);
+    border-radius: var(--list-corner-radius, 4px);
+  }
 
   > :deep(.el-dropdown) {
     min-width: 0;
@@ -311,10 +277,6 @@ defineExpose({
   margin-left: auto;
   min-width: 0;
   flex-shrink: 0;
-}
-
-.tree-tool-host {
-  display: inline-flex;
 }
 
 .tree-search-row {
@@ -423,6 +385,7 @@ kbd.x-tree-tools__shortcut {
 .x-tree {
   --x-tree-icon-size: 14px;
   --x-tree-toggle-icon-size: 8px;
+  --x-tree-toggle-margin: 4px;
   --x-tree-toggle-padding: 5px;
   --x-tree-icon-gap: 10px;
   --tree-row-action-gap: 25px;
@@ -480,7 +443,7 @@ kbd.x-tree-tools__shortcut {
 
 /* Menus live under body when Element Plus teleports them outside the panel. */
 .x-tree-tools-popper:is(.el-popper, .x-tree-context-menu) {
-  --tree-menu-inset: 4px;
+  --tree-menu-padding-y: 6px;
   min-width: 148px;
   width: max-content;
   max-width: min(350px, calc(100vw - 16px));
@@ -496,18 +459,17 @@ kbd.x-tree-tools__shortcut {
     transition-duration: 0s;
   }
 
-  // Keep padding inside the scroll area so separators can span the menu.
   &:is(ul),
   &.x-tree-context-menu,
   .el-dropdown-menu {
-    padding: var(--tree-menu-inset);
+    // Rows and dividers share the same horizontal inset.
+    padding: var(--tree-menu-padding-y) 8px;
   }
   .el-dropdown-menu {
     background: transparent;
   }
   .el-dropdown-menu__item,
   .x-tree-context-menu__item,
-  .x-tree-settings__toggle .el-switch,
   .x-tree-settings__radio {
     display: flex;
     align-items: center;
@@ -515,10 +477,10 @@ kbd.x-tree-tools__shortcut {
     min-width: 0;
     width: 100%;
     height: auto;
-    min-height: 28px;
+    min-height: calc(20px + 2 * var(--tree-menu-padding-y));
     gap: 8px;
     margin: 0;
-    padding: 4px 8px;
+    padding: var(--tree-menu-padding-y) 4px;
     border-radius: var(--list-corner-radius, 4px);
     color: var(--tree-text-color);
     background: transparent;
@@ -557,16 +519,6 @@ kbd.x-tree-tools__shortcut {
     }
   }
 
-  &.tree-view-popper {
-    .tree-view-menu {
-      padding-block: 6px;
-    }
-
-    .el-dropdown-menu__item {
-      min-height: 34px;
-    }
-  }
-
   .x-tree-tools__icon,
   .x-tree-tools__arrow,
   .x-tree-tools__check {
@@ -602,94 +554,46 @@ kbd.x-tree-tools__shortcut {
     margin-left: auto;
   }
 
+  .x-tree-tools__arrow {
+    font-size: 11px;
+  }
+
   .x-tree-tools__check {
     color: var(--el-color-primary);
   }
 
-  // Center the 16px check and keycap in the same column as the 22px switch.
-  .x-tree-tools__menu:has(.x-tree-settings__toggle) {
-    .x-tree-tools__shortcut,
-    .x-tree-tools__check {
-      margin-right: 3px;
-    }
-  }
-
   .x-tree-tools__divider {
     height: 1px;
-    margin: 5px calc(-1 * var(--tree-menu-inset));
+    margin: 5px 0;
     background: var(--el-border-color-lighter);
     list-style: none;
-    &:first-child {
-      display: none;
+
+    &.is-muted {
+      opacity: 0.6;
     }
   }
 
-  .x-tree-settings__title,
-  .x-tree-settings__toggle .el-switch {
-    padding: 4px 8px;
+  .x-tree-tools__menu--primary > .x-tree-tools__divider:not(.is-section),
+  .x-tree-settings__title:first-child + .x-tree-tools__divider,
+  .x-tree-tools__divider:first-child {
+    display: none;
+  }
+
+  .x-tree-settings__title {
+    padding: var(--tree-menu-padding-y) 4px;
     color: var(--tree-muted-color);
     font-size: 11px;
     line-height: 16px;
     list-style: none;
   }
 
-  .x-tree-settings__toggle,
   .x-tree-settings__radio-list {
     margin: 0;
     padding: 0;
     list-style: none;
-  }
 
-  .x-tree-settings__toggle .el-switch {
-    --el-switch-off-color: var(--tree-chevron-color);
-    justify-content: space-between;
-
-    &:has(.x-tree-tools__icon) {
-      color: var(--tree-text-color);
-      font: 400 var(--tree-font-size)/1.5 var(--tree-font-family);
-
-      .el-switch__label {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-    }
-
-    // Keep the whole menu row clickable around the compact switch.
-    .el-switch__core {
-      min-width: 22px;
-      height: 12px;
-    }
-
-    .el-switch__action {
-      width: 8px;
-      height: 8px;
-    }
-
-    &.is-checked .el-switch__action {
-      left: calc(100% - 9px);
-    }
-
-    // The entire row already shows keyboard focus.
-    &:has(:focus-visible) .el-switch__core {
-      outline: none;
-    }
-
-    .el-switch__label {
-      height: auto;
-      margin: 0;
-      color: inherit;
-      font: inherit;
-      white-space: normal;
-
-      > span {
-        font: inherit;
-      }
-    }
-  }
-
-  .x-tree-settings__radio-list {
-    .el-radio-group {
+    .el-radio-group,
+    .el-checkbox-group {
       display: flex;
       flex-direction: column;
       align-items: stretch;
@@ -698,7 +602,8 @@ kbd.x-tree-tools__shortcut {
   }
 
   .x-tree-settings__radio {
-    .el-radio__label {
+    .el-radio__label,
+    .el-checkbox__label {
       display: flex;
       align-items: center;
       gap: 8px;
@@ -714,6 +619,22 @@ kbd.x-tree-tools__shortcut {
       position: absolute;
       clip-path: inset(50%);
     }
+
+    .el-checkbox__input {
+      order: 1;
+      // Center all 14px checkboxes under the 16px radio checkmarks.
+      margin-right: 1px;
+    }
+
+    .el-checkbox__inner {
+      width: 14px !important;
+      height: 14px !important;
+
+      &::after {
+        height: 7px !important;
+      }
+    }
+
     &:not(.is-checked) .x-tree-tools__check {
       visibility: hidden;
     }
@@ -724,7 +645,7 @@ kbd.x-tree-tools__shortcut {
   max-width: min(332px, calc(100vw - 24px));
   padding: 7px 10px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--list-corner-radius, 4px);
   background: #36404d;
   color: #fff;
   box-shadow: 0 2px 8px rgb(31 35 40 / 15%);

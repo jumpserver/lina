@@ -60,9 +60,19 @@ function installButtonTooltips(app) {
   })
 }
 
+// Element Plus 的表头筛选菜单也使用 ElTooltip，点击开关无需等待悬停提示的延迟。
+function tooltipDelay(fallback) {
+  return ({ popperClass }) =>
+    typeof popperClass === 'string' && popperClass.split(/\s+/).includes('el-table-filter')
+      ? 0
+      : fallback
+}
+
 async function initApp() {
-  // 统一 Tooltip 默认显示延迟，复制配置以免影响共享该 prop 的其他组件。
-  ElTooltip.props.showAfter = { ...ElTooltip.props.showAfter, default: 500 }
+  // 复制配置以免影响共享这些 prop 的其他组件。
+  const { showAfter, hideAfter } = ElTooltip.props
+  ElTooltip.props.showAfter = { ...showAfter, default: tooltipDelay(500) }
+  ElTooltip.props.hideAfter = { ...hideAfter, default: tooltipDelay(hideAfter.default) }
 
   const app = createApp(App)
 

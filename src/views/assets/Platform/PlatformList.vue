@@ -5,7 +5,6 @@
     v-model:active-menu="tab.activeMenu"
     :help-tip="platformPageHelpMsg"
     :submenu="tab.submenu"
-    style="--tab-page-icon-size: 16px"
   >
     <GenericListTable
       :key="tab.activeMenu"

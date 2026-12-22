@@ -32,10 +32,15 @@ label {
 
 html {
   --dialog-corner-radius: 4px;
+  --page-heading-hover-bg: #f4f4f4;
   height: 100%;
   box-sizing: border-box;
   background-color: var(--page-background-color, #fff);
   color-scheme: light dark;
+
+  &.dark {
+    --page-heading-hover-bg: var(--el-fill-color-light);
+  }
 }
 
 html.theme-switching,
@@ -312,9 +317,110 @@ input[type='file'] {
   }
 }
 
-.el-table-filter {
+// Only dropdown panels share the slim scrollbar. Table and tree viewports keep their own sizes.
+:is(
+    .el-select-dropdown,
+    .el-dropdown__popper,
+    .el-cascader__dropdown,
+    .el-autocomplete__popper,
+    .el-picker__popper,
+    .el-table-filter
+  )
+  .el-scrollbar__bar.is-vertical {
+  width: 3px;
+
+  // Keep the original 6px drag target.
+  .el-scrollbar__thumb::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 0 -3px;
+  }
+}
+
+// These menus scroll natively instead of using ElScrollbar.
+.el-table-filter,
+.search-history-menu,
+.column-settings__list,
+.label-filter__list,
+.x-tree-context-menu,
+.platform-icon-grid,
+.settings-color-picker-panel {
+  &::-webkit-scrollbar {
+    width: 3px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border-radius: 4px;
+    background-color: color-mix(in srgb, var(--el-text-color-secondary) 36%, transparent);
+
+    &:hover {
+      background-color: color-mix(in srgb, var(--el-text-color-secondary) 50%, transparent);
+    }
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+  }
+}
+
+.el-table-filter.el-popper {
+  --el-transition-fade-linear: opacity 70ms ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    --el-transition-fade-linear: none;
+  }
+
+  max-width: min(320px, calc(100vw - 16px));
   max-height: 60vh;
   overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--el-border-color-light);
+  border-radius: var(--list-corner-radius, 4px);
+  background: var(--el-bg-color-overlay);
+  box-shadow: 0 2px 8px rgb(31 35 40 / 9%);
+
+  .el-table-filter__list {
+    min-width: 120px;
+    padding: 6px 4px;
+  }
+
+  .el-table-filter__list-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 32px;
+    padding-block: 6px;
+    padding-inline: 10px 34px;
+    border-radius: var(--list-corner-radius, 4px);
+    color: var(--el-text-color-regular);
+    background: transparent;
+    font-size: 12px;
+    line-height: 1.5;
+    white-space: normal;
+    overflow-wrap: anywhere;
+
+    &.is-active {
+      color: var(--el-color-primary);
+
+      &::after {
+        content: '';
+        position: absolute;
+        inset-inline-end: 8px;
+        width: 16px;
+        height: 16px;
+        background: currentColor;
+        mask: url('@/icons/svg/tree-check.svg') center / contain no-repeat;
+      }
+    }
+
+    &:is(:hover, :focus-visible) {
+      background-color: var(--page-heading-hover-bg);
+    }
+  }
 }
 
 .el-select-dropdown.switch-org {
@@ -329,22 +435,12 @@ input[type='file'] {
     max-height: min(360px, calc(100dvh - 144px));
   }
 
-  .el-scrollbar__bar.is-vertical {
-    width: 3px;
-
-    // Element Plus shows the bar on mousemove. On touch, the thumb's height
-    // already tracks overflow, including when filtering leaves only a few rows.
-    @media (any-pointer: coarse), (hover: none) {
+  // Element Plus otherwise shows the bar only on mousemove.
+  @media (any-pointer: coarse), (hover: none) {
+    .el-scrollbar__bar.is-vertical {
       display: block !important;
       --el-scrollbar-opacity: 0.65;
       --el-scrollbar-hover-opacity: 0.8;
-    }
-
-    // Keep the original 6px drag target.
-    .el-scrollbar__thumb::before {
-      content: '';
-      position: absolute;
-      inset: 0 -1px 0 -2px;
     }
   }
 }
@@ -383,6 +479,43 @@ input[type='file'] {
 }
 
 // table 相关通用样式
+.el-table th.is-sortable {
+  .caret-wrapper {
+    justify-content: center;
+    color: var(--el-text-color-placeholder);
+
+    // The two built-in carets force a direction. Let the button cycle through all three states.
+    .sort-caret {
+      display: none;
+    }
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+
+    &::before {
+      content: '';
+      flex: none;
+      width: 13px;
+      height: 13px;
+      background-color: currentColor;
+      mask: url('@/assets/img/table-sort.svg') center / contain no-repeat;
+    }
+  }
+
+  &:is(.ascending, .descending) .caret-wrapper::before {
+    mask-image: url('@/assets/img/table-sort-arrow.svg');
+  }
+
+  &.descending .caret-wrapper::before {
+    transform: rotate(-180deg);
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: transform 180ms ease-in-out;
+    }
+  }
+}
+
 .el-data-table .el-table {
   border-radius: var(--list-corner-radius, 4px) var(--list-corner-radius, 4px) 0 0;
   overflow: hidden;
@@ -411,15 +544,15 @@ input[type='file'] {
     padding: 8px 0;
     border-bottom: 1px solid var(--el-table-border-color, var(--el-border-color-lighter)) !important;
 
-    .caret-wrapper {
-      height: 21px;
+    .caret-wrapper,
+    .el-table__column-filter-trigger {
+      height: 22px;
+      border-radius: var(--list-corner-radius, 4px);
 
-      .sort-caret.ascending {
-        top: 0;
-      }
-
-      .sort-caret.descending {
-        bottom: 0;
+      @media (hover: hover) {
+        &:hover {
+          background-color: var(--page-heading-hover-bg);
+        }
       }
     }
 
@@ -427,17 +560,15 @@ input[type='file'] {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 18px;
-      height: 24px;
+      min-width: 22px;
       vertical-align: middle;
-      color: var(--el-text-color-secondary);
+      color: var(--el-text-color-placeholder);
 
       i {
         color: inherit;
-        font-size: 11px;
+        font-size: 12px;
       }
 
-      &:hover,
       &:focus-visible,
       &[aria-expanded='true'] {
         color: var(--el-color-primary);
@@ -485,18 +616,48 @@ input[type='file'] {
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+  }
 
-    // Fade the divider with the pin without changing the header's content width.
-    &:not(:first-child):not(:last-child) {
-      > .cell {
-        box-shadow: inset -2px 0 transparent;
-        transition: box-shadow 0.15s ease;
-      }
+  // Keep the divider inside the header. Element Plus uses ::before for pinned column shadows.
+  th.is-column-resizable-header {
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0 0 0 auto;
+      width: 1px;
+      background-color: var(--el-table-border-color, var(--el-border-color-lighter));
+      pointer-events: none;
+      opacity: 0;
+      transform: scaleY(0.55);
 
-      &:hover > .cell {
-        box-shadow: inset -2px 0 var(--el-table-border-color, var(--el-border-color-lighter));
+      @media (prefers-reduced-motion: no-preference) {
+        transition:
+          opacity 120ms ease,
+          background-color 120ms ease,
+          transform 160ms ease-out;
       }
     }
+
+    &[data-divider]::after {
+      opacity: 1;
+    }
+
+    &[data-divider='active']::after {
+      width: 2px;
+      background-color: var(--el-color-primary);
+      transform: scaleY(1);
+    }
+
+    &[data-divider='active'],
+    &[data-divider='active'] + th {
+      cursor: col-resize;
+    }
+  }
+
+  &[data-resizing-column],
+  &[data-resizing-column] * {
+    cursor: col-resize !important;
+    user-select: none;
   }
 
   // 表格主体
@@ -615,6 +776,33 @@ a.el-link.el-link--info.is-hover-underline:hover:after {
 }
 
 .action-dropdown.el-dropdown__popper {
+  --dropdown-icon-size: 14px;
+
+  &:is(.table-row-action-dropdown, .table-bulk-action-dropdown) {
+    min-width: min(144px, calc(100vw - 16px));
+
+    .el-dropdown-menu__item {
+      --el-dropdown-menuItem-hover-fill: var(--page-heading-hover-bg);
+      --el-dropdown-menuItem-hover-color: var(--el-text-color-regular);
+      margin-inline: 4px;
+      padding-inline: 16px;
+      border-radius: var(--list-corner-radius, 4px);
+
+      &.is-danger {
+        --el-dropdown-menuItem-hover-color: var(--el-color-danger);
+      }
+    }
+
+    .dropdown-item__content {
+      gap: 10px;
+    }
+
+    .more-batch-processing {
+      margin-inline: 4px;
+      padding-inline: 16px;
+    }
+  }
+
   .dropdown-item__content {
     display: flex;
     align-items: center;
@@ -636,14 +824,14 @@ a.el-link.el-link--info.is-hover-underline:hover:after {
   }
 
   .pre-icon {
-    flex: 0 0 14px;
+    flex: 0 0 var(--dropdown-icon-size);
   }
 
   .pre-icon,
   .pre-icon :is(.fa, .el-icon, .svg-icon),
   .pre-icon .el-icon svg {
-    width: 14px;
-    height: 14px;
+    width: var(--dropdown-icon-size);
+    height: var(--dropdown-icon-size);
   }
 
   .pre-icon:has(.dropdown-item__icon) {
@@ -653,7 +841,7 @@ a.el-link.el-link--info.is-hover-underline:hover:after {
 
   .pre-icon :is(.fa, .el-icon, .svg-icon) {
     margin: 0;
-    font-size: 14px;
+    font-size: var(--dropdown-icon-size);
   }
 }
 
@@ -955,25 +1143,82 @@ li.rmenu i.fa {
   transform: translateY(-50%);
 }
 
-// Pin page notices independently of the number of lines, including list tabs
-// whose first-level wrapper contains the notice and the table.
-:is(.page-head, .wrapper-content, .tab-page-content, [data-list-layout='container']) > .el-alert,
-:is(.wrapper-content, .tab-page-content) > div:not([class]) > .el-alert,
-.el-alert:is(.page-alert, .tab-page-alert, .base-list-alert) {
+// Heading notices and the phone tree overlay clip anything outside their bounds.
+.page-head > :is(.el-alert, .sql-query-tip),
+.tree-table-content.is-tree-overlay .base-list-alert {
+  --notice-close-offset: 2px;
+}
+
+// Limit the floating close button to page notices. Keep the layout stable
+// when it appears, including on notices that wrap onto several lines.
+:is(
+  :is(.page-head, .wrapper-content, .tab-page-content, [data-list-layout='container']) > .el-alert,
+  :is(.wrapper-content, .tab-page-content) > div:not([class]) > .el-alert,
+  .el-alert:is(.page-alert, .tab-page-alert, .base-list-alert, .announcement),
+  .page-head > .sql-query-tip
+) {
   &:not(:where(.el-form, .el-dialog, .el-drawer) *):has(
-      > .el-alert__content > .el-alert__close-btn
+      > .el-alert__content > .el-alert__close-btn:not(.is-customed),
+      > .el-alert__content > .el-alert__title > .announcement-close,
+      > .sql-query-tip__close
     ) {
-    padding-right: 40px;
+    position: relative;
+    overflow: visible;
+
+    // The announcement already reserves space in its title, above the body.
+    &:not(.announcement) {
+      padding-right: 28px;
+    }
 
     > .el-alert__content {
       min-width: 0;
       overflow-wrap: anywhere;
     }
 
-    > .el-alert__content > .el-alert__close-btn {
-      top: 8px;
-      right: 12px;
+    :is(.el-alert__content > .el-alert__close-btn, .announcement-close, .sql-query-tip__close) {
+      @include mixin.search-input-action($hover-bg: transparent);
+      position: absolute;
+      top: var(--notice-close-offset, -8px);
+      right: var(--notice-close-offset, -8px);
+      z-index: 1;
       transform: none;
+
+      // Turn the plain Element Plus X into a circle that follows the icon color.
+      > svg {
+        box-sizing: border-box;
+        width: 15px;
+        height: 15px;
+        padding: 2px;
+        border-radius: 50%;
+        background-color: currentColor;
+        fill: var(--el-bg-color);
+      }
+
+      // The SQL notice uses a filled-circle glyph with its own inset.
+      > .el-icon {
+        font-size: 18px;
+      }
+
+      &::after {
+        content: '';
+        position: absolute;
+        inset: -1px;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition:
+          opacity 0.12s,
+          color 0.12s;
+      }
+    }
+
+    @media (min-width: 768px) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) {
+      &:not(:hover, :focus-within) {
+        :is(.el-alert__content > .el-alert__close-btn, .announcement-close, .sql-query-tip__close) {
+          opacity: 0;
+          pointer-events: none;
+        }
+      }
     }
   }
 }

@@ -100,11 +100,12 @@ export default {
 
 <style lang="scss" scoped>
 .x-tree__root-actions {
-  // Align the last row action with the last toolbar button.
+  // Align row actions with the last toolbar button.
   --action-size: 22px;
+  --action-scrollbar-offset: var(--x-tree-scrollbar-width, 0px);
   --action-inset: calc(
     var(--x-tree-toolbar-padding-inline, 8px) - var(--x-tree-body-inline-padding, 6px) +
-      (var(--tree-tool-size) - var(--action-size)) / 2 - var(--x-tree-scrollbar-width, 0px)
+      (var(--tree-tool-size) - var(--action-size)) / 2 - var(--action-scrollbar-offset)
   );
   position: sticky;
   right: var(--action-inset);
@@ -114,13 +115,14 @@ export default {
   padding-left: var(--tree-row-action-gap);
   margin-right: calc(var(--action-inset) - var(--x-tree-row-padding-right, 0px));
 
+  // Keep the refresh hover surface equally inset when a scrollbar narrows the row.
+  &:has(.x-tree__root-refresh) {
+    --action-scrollbar-offset: 0px;
+  }
+
   // When the tree has to scroll horizontally, keep the actions clear of the count.
   .x-tree__node & {
     position: static;
-  }
-
-  :is(.x-tree__body, .z-tree__body) & {
-    --refresh-stroke-width: 2.2;
   }
 
   // Only Refresh belongs to the whole node area. Other actions need their own row.
@@ -190,6 +192,13 @@ export default {
     width: 10px;
     height: 10px;
     margin: 0;
+  }
+
+  // The refresh SVG has more internal padding than the collapse chevrons.
+  :is(.x-tree__body, .z-tree__body) & .x-tree__root-refresh .svg-icon {
+    --refresh-stroke-width: 1.8;
+    width: 12px;
+    height: 12px;
   }
 
   .x-tree__node-menu-trigger .svg-icon {

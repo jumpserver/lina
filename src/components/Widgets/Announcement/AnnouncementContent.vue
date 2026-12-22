@@ -127,6 +127,10 @@ onBeforeUnmount(() => observer?.disconnect())
   text-align: center;
 }
 
+.link-more {
+  font-weight: 400;
+}
+
 .link-more:hover .link-more__label {
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -138,7 +142,7 @@ onBeforeUnmount(() => observer?.disconnect())
   flex: none;
   margin-inline-start: 4px;
   stroke: currentColor;
-  stroke-width: 2;
+  stroke-width: 1.2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -223,7 +227,7 @@ html.dark .markdown :deep(.source) {
   display: flex;
   flex: none;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: 4px 16px;
   margin: 6px 0 0;
   text-align: start;

@@ -1,13 +1,8 @@
 <template>
-  <div
-    :class="{
-      'has-options': selectorOptions.length > 0,
-      'has-selected-field': hasSelectedField,
-      'has-search-action': showSearchAction,
-      'is-input-focus': isFocus
-    }"
-    class="filter-field"
-  >
+  <div :class="{ 'has-selected-field': hasSelectedField }" class="filter-field">
+    <span class="search-leading-icon" aria-hidden="true">
+      <svg-icon icon-class="search" />
+    </span>
     <div
       v-show="selectorOptions.length > 0"
       :class="{
@@ -126,10 +121,10 @@
       ref="SearchInput"
       v-model="filterValue"
       class="search-input jms-input-spacing"
-      :class="selectorOptions.length > 0 ? '' : 'no-options'"
       :placeholder="placeholder"
       :aria-label="$t('Search')"
       aria-keyshortcuts="/"
+      enterkeyhint="search"
       :validate-event="false"
       @blur="handleBlur"
       @click.stop
@@ -143,43 +138,30 @@
       @mousedown.stop="handleInputMouseDown"
       @mouseup.stop
     >
-      <template v-if="!showSearchAction && !filterValue" #prefix>
-        <svg-icon icon-class="search" class="search-placeholder-icon" />
-      </template>
       <template #suffix>
         <button
-          v-if="hasSearchValue || hasSelectedField"
+          v-if="hasSearchValue"
           :aria-label="$t('Clear')"
-          class="search-submit-button clear-draft-button"
+          class="clear-draft-button"
           type="button"
           @click.stop="handleClearSearchDraft"
           @mousedown.stop.prevent
         >
           <el-icon aria-hidden="true"><CircleCloseFilled /></el-icon>
         </button>
-        <button
-          v-if="showSearchAction && !showClearDraftAction"
-          :aria-label="$t('Search')"
-          class="search-submit-button"
-          type="button"
-          @click.stop="handleConfirm"
-          @mousedown.stop.prevent
-        >
-          <svg-icon icon-class="search" />
-        </button>
+        <kbd v-else-if="!hasSearchInteraction" class="keydown-focus" aria-hidden="true">/</kbd>
       </template>
     </el-input>
     <component
       :is="tableTooltip || 'el-tooltip'"
       :content="focus ? placeholder : $t('SearchShortcutPlaceholder')"
-      :disabled="!showPlaceholderTooltip"
+      :disabled="!showPlaceholderTooltip || $hideButtonTooltips"
       :show-after="400"
       :virtual-ref="searchInputElement"
       :placement="tableTooltip ? 'bottom-end' : 'top'"
       popper-class="tag-search-placeholder-tooltip"
       virtual-triggering
     />
-    <span v-if="showShortcut && !showSearchAction" class="keydown-focus">/</span>
   </div>
 </template>
 
@@ -214,10 +196,6 @@ export default {
       default: () => ({})
     },
     closeOnSingleChoice: Boolean,
-    showShortcut: {
-      type: Boolean,
-      default: true
-    },
     fieldMenuClass: {
       type: String,
       default: ''
@@ -238,7 +216,6 @@ export default {
       filterTags: this.default || {},
       focus: false,
       showCascade: true,
-      isFocus: false,
       cascaderVisible: false,
       fieldMenuOpenTimer: null,
       waitForInputClickToOpenFieldMenu: false,
@@ -302,7 +279,8 @@ export default {
     cascaderConfig() {
       return {
         ...this.config,
-        expandTrigger: 'click'
+        // Use the cascader's hover zone for mouse travel and keep tap-to-expand on touch.
+        expandTrigger: this.$hideButtonTooltips ? 'click' : 'hover'
       }
     },
     selectorOptions() {
@@ -328,12 +306,6 @@ export default {
         this.cascaderVisible ||
         this.operatorMenuVisible
       )
-    },
-    showSearchAction() {
-      return this.showClearDraftAction || this.focus || this.hasSearchValue
-    },
-    showClearDraftAction() {
-      return this.hasSelectedField && !this.hasSearchValue
     },
     keyLabel() {
       if (!this.filterKey) return ''
@@ -630,7 +602,6 @@ export default {
     },
     handleFocus() {
       this.focus = true
-      this.isFocus = true
       if (this.waitForInputClickToOpenFieldMenu) {
         return
       }
@@ -668,7 +639,6 @@ export default {
     },
     handleBlur() {
       this.focus = false
-      this.isFocus = false
       this.$emit('blur')
     },
     // 获取url中的查询条件，判断是不是包含在当前查询条件里
@@ -1301,11 +1271,6 @@ export default {
       this.$nextTick(() => this.focusSearchInput())
     },
     handleClearSearchDraft() {
-      if (this.showClearDraftAction) {
-        this.filterValue = ''
-        this.clearSelectedField()
-        return
-      }
       this.filterValue = ''
       this.valueLabel = ''
       this.focusSearch()
@@ -1614,7 +1579,6 @@ export default {
       if (first && first !== search) return
       this.$emit('request-focus')
       this.$refs.SearchInput.focus()
-      this.isFocus = true
     },
     handleDocumentKeyDown(event) {
       if (!this.cascaderVisible || event.key !== 'Escape') {
@@ -1670,6 +1634,8 @@ $borderColor-neutral-muted: var(--el-border-color-lighter);
 $bgColor-muted: var(--el-fill-color-light);
 
 .filter-field {
+  --search-leading-space: 36px;
+
   position: relative;
   display: flex;
   align-items: center;
@@ -1717,7 +1683,7 @@ $bgColor-muted: var(--el-fill-color-light);
     min-width: 0;
     // Keep the operator and input usable even when a field name is very long.
     max-width: max(24px, 100% - 150px);
-    padding-left: 10px;
+    padding-inline-start: var(--search-leading-space);
   }
 
   .operator-selector {
@@ -1810,7 +1776,7 @@ $bgColor-muted: var(--el-fill-color-light);
 
   .search-input {
     --jms-input-padding-inline: 11px;
-    --jms-input-padding-inline-start: 12px;
+    --jms-input-padding-inline-start: var(--search-leading-space);
 
     flex: 1 1 auto;
     width: auto;
@@ -1831,29 +1797,23 @@ $bgColor-muted: var(--el-fill-color-light);
         border: none;
       }
 
-      // 聚焦时前缀会被移除，让输入框外层接收完整的点击事件。
-      .el-input__prefix-inner {
-        pointer-events: none;
-      }
-
       .el-input__suffix {
         margin-left: 4px;
       }
     }
-
-    &.no-options {
-      --jms-input-padding-inline-start: 11px;
-    }
   }
 
   &.has-selected-field .search-input {
+    --jms-input-padding-inline-start: 10px;
+
     min-width: 48px;
   }
 
   @container list-search (width < 190px) {
+    --search-leading-space: 26px;
+
     &.has-selected-field > .filter-selector:not(.operator-selector) {
-      max-width: max(18px, 100% - 105px);
-      padding-left: 4px;
+      max-width: max(44px, 100% - 105px);
     }
 
     .operator-selector {
@@ -1867,53 +1827,42 @@ $bgColor-muted: var(--el-fill-color-light);
 
     .search-input {
       --jms-input-padding-inline: 3px;
+    }
+
+    &.has-selected-field .search-input {
       --jms-input-padding-inline-start: 4px;
     }
   }
 
-  &:has(.keydown-focus):not(.is-input-focus) .search-input {
-    :deep(.el-input__wrapper) {
-      padding-right: 32px;
-    }
+  // Keep the cascader anchored to the left edge even when a field is selected.
+  .search-leading-icon {
+    position: absolute;
+    z-index: 1;
+    inset-block: 0;
+    inset-inline-start: 0;
+    display: grid;
+    place-items: center;
+    width: var(--search-leading-space);
+    color: var(--el-text-color-placeholder);
+    font-size: 15px;
+    cursor: default;
+    user-select: none;
   }
 
   .keydown-focus {
     @include mixin.search-shortcut;
-
-    position: absolute;
-    right: 0;
-    bottom: 5px;
-    display: inline-block;
-    margin-right: 10px;
     padding: 3px 5px;
-  }
+    font-family: inherit;
+    pointer-events: none;
+    user-select: none;
 
-  @media (pointer: coarse) {
-    .keydown-focus {
+    @media (pointer: coarse) {
       display: none;
-    }
-
-    &:not(.is-input-focus):not(.has-search-action) .search-input :deep(.el-input__wrapper) {
-      padding-right: 8px;
-    }
-  }
-
-  .search-placeholder-icon {
-    font-size: 15px;
-    line-height: 1;
-  }
-
-  .search-submit-button {
-    @include mixin.search-input-action(var(--el-text-color-regular));
-
-    .svg-icon {
-      font-size: 14px;
-      line-height: 1;
     }
   }
 
   .clear-draft-button {
-    color: var(--el-text-color-secondary);
+    @include mixin.search-input-action;
   }
 }
 
@@ -1962,6 +1911,12 @@ a {
 
   .el-cascader-menu__list {
     min-height: 0;
+    padding-inline: 4px;
+  }
+
+  .el-cascader-menu:first-child .el-cascader-node__postfix.arrow-right svg {
+    width: 11px;
+    height: 11px;
   }
 
   .el-cascader-node {
@@ -1969,6 +1924,7 @@ a {
     min-width: 100%;
     height: 36px;
     padding: 0;
+    border-radius: var(--list-corner-radius, 4px);
     font-size: 13px;
   }
 
@@ -2142,8 +2098,9 @@ a {
   .el-dropdown-menu__item {
     display: flex;
     height: 36px;
-    padding: 0 22px;
-    border-radius: 0;
+    margin: 0 4px;
+    padding: 0 18px;
+    border-radius: var(--list-corner-radius, 4px);
     color: var(--el-text-color-regular);
     font-size: 13px;
 

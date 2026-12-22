@@ -183,10 +183,10 @@ export default {
         hasSearch: true,
         extraMoreActions: [
           {
-            name: this.$t('RemoveSelected'),
+            name: 'RemoveSelected',
             title: this.$t('RemoveSelected'),
             type: 'primary',
-            icon: 'fa-solid fa-minus',
+            icon: 'action-remove',
             can({ selectedRows }) {
               return selectedRows.length > 0
             },

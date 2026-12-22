@@ -46,22 +46,28 @@
           name="toolbar-prepend"
         />
       </template>
-      <TreeSettingsGroup
-        v-if="hasCountSetting"
-        v-bind="scopeMenu"
-        :enabled="showCountToggle ? countsVisible : undefined"
-        :model-value="assetScope"
-        @update:enabled="countsVisible = $event"
-        @change="handleAssetScopeChange"
-      />
+      <TreeCountMenu v-if="hasCountSetting" v-bind="scopeMenu" @change="setResourceCounts" />
       <slot :close="closeToolsDropdown" name="tools-menu" />
       <TreeSettingsGroup
-        v-if="hasNodeActionSetting"
-        v-model:enabled="nodeActionsVisible"
-        :title="$t('TreeNodeActionButtons')"
-        toggle-icon="tree-node-actions"
-        :toggle-hint="$t('TreeNodeActionButtonsHelp')"
+        v-if="setting.listTreeView === 'labels' && treeListSearch?.supportsLabels"
+        v-model:enabled="treeListSearch.showAllLabels"
+        :title="$t('TreeShowAllLabels')"
+        toggle-icon="nav-tag"
+        :toggle-hint="$t('TreeShowAllLabelsHelp')"
       />
+      <template v-if="hasNodeActionSetting" #menu-footer>
+        <TreeSettingsGroup
+          v-model:enabled="nodeActionsVisible"
+          divided
+          :title="$t('TreeNodeActionButtons')"
+          toggle-icon="tree-node-actions"
+          :toggle-hint="
+            treeSetting.showDragHandle
+              ? $t('TreeNodeActionButtonsHelp')
+              : $t('TreeNodeMenuButtonHelp')
+          "
+        />
+      </template>
       <template #panel-search>
         <el-input
           ref="searchInput"
@@ -188,7 +194,7 @@
                   <span
                     v-for="(text, index) in getNodeLabelParts(data)"
                     :key="index"
-                    :class="{ 'x-tree__node-address': index === 1 }"
+                    :class="{ 'x-tree__node-secondary': index === 1 }"
                   >
                     <template v-if="highlightPattern">
                       <template
@@ -203,13 +209,38 @@
                   </span>
                 </span>
                 <span
-                  v-if="hasNodeAmount(data)"
+                  v-if="treeSetting.amountColumns && hasNodeAmount(data)"
+                  class="x-tree__node-amount x-tree__node-amounts"
+                  title=""
+                  @click.stop
+                >
+                  <span aria-hidden="true">(</span>
+                  <template v-for="(column, index) in getNodeAmountColumns(data)" :key="column.key">
+                    <span v-if="index" aria-hidden="true">/</span>
+                    <button
+                      type="button"
+                      :aria-label="`${column.label} ${getNodeAmount(data, column.key)}`"
+                      :aria-pressed="currentNode?.id === data.id && activeAmountKey === column.key"
+                      @click.stop="handleNodeLabelClick($event, data, column.key)"
+                      @mouseenter="showNodeAmountTooltip($event, data, column)"
+                      @mouseleave="hideNodeAmountTooltip"
+                      @focus="showNodeAmountTooltip($event, data, column)"
+                      @blur="hideNodeAmountTooltip"
+                    >
+                      {{ getNodeAmount(data, column.key) }}
+                    </button>
+                  </template>
+                  <span aria-hidden="true">)</span>
+                </span>
+                <span
+                  v-else-if="hasNodeAmount(data)"
                   class="x-tree__node-amount"
                   title=""
                   @mouseenter="showNodeAmountTooltip($event, data)"
                   @mouseleave="hideNodeAmountTooltip"
                 >
-                  ({{ getNodeAmount(data) }})
+                  (<span class="x-tree__amount-value">{{ getNodeAmount(data) }}</span
+                  >)
                 </span>
               </span>
               <TreeRootActions
@@ -278,7 +309,11 @@
           <span class="x-tree__node-select">
             <span class="x-tree__node-label">{{ getNodeLabel(node) }}</span>
             <span v-if="hasNodeAmount(node)" class="x-tree__node-amount"
-              >({{ getNodeAmount(node) }})</span
+              >({{
+                dualResourceCounts
+                  ? [getNodeAmount(node, '1'), getNodeAmount(node, '0')].join('/')
+                  : getNodeAmount(node)
+              }})</span
             >
           </span>
           <TreeRootActions v-if="index === 0 && showMenuButton && shouldShowMenu(node)" show-menu />
@@ -289,12 +324,14 @@
 
     <el-tooltip
       v-if="amountTooltipReference"
+      :disabled="$hideButtonTooltips"
       :content="amountTooltipContent"
       :enterable="false"
       :virtual-ref="amountTooltipReference"
       :visible="true"
+      :show-arrow="false"
       placement="top"
-      popper-class="x-tree-amount-tooltip"
+      popper-class="x-tree-amount-tooltip x-tree-scope-tip"
       virtual-triggering
     />
 
@@ -328,18 +365,21 @@
           />
           <div v-if="item.divided" class="x-tree-tools__divider" role="separator" />
         </template>
-        <slot :close="hideRMenu" :data="currentNode" name="rMenu" />
+        <slot :close="hideRMenu" :data="currentNode" :tree="this" name="rMenu" />
       </div>
     </div>
   </div>
 </template>
 
 <script>
+import { listTreeLoader, listTreeParams } from '../listSearch'
 import { h } from 'vue'
 import TreeContextMenuItem from '@/components/Tree/TreeContextMenuItem.vue'
 import TreeFolderIcon from '@/components/Tree/TreeFolderIcon.vue'
 import TreeMoveMessage from '@/components/Tree/TreeMoveMessage.vue'
 import TreeRootActions from '@/components/Tree/TreeRootActions.vue'
+import TreeCountMenu from '../TreeCountMenu.vue'
+import { resourceCountMenu, resourceScopeOptions } from '../resourceCounts'
 import TreeSettingsGroup from '@/components/Tree/TreeSettingsGroup.vue'
 import TreeToolbar from '@/components/Tree/TreeToolbar.vue'
 import {
@@ -365,8 +405,8 @@ const DEFAULT_NODE_INDENT = 16
 const DEFAULT_NODE_ROW_HEIGHT = 28
 const TREE_SCROLLBAR_SIZE = 6
 const TREE_SCROLLBAR_GAP = 3
-// Space for the leading blank and one ellipsis in the asset address.
-const MIN_ADDRESS_PREVIEW_WIDTH = 15
+// Space for the leading blank and one ellipsis in the secondary label.
+const MIN_SECONDARY_PREVIEW_WIDTH = 15
 
 function canReceiveNode(tree, data) {
   return tree.canMove && data?.meta?.type === 'node' && data.id !== '-12'
@@ -454,6 +494,10 @@ function setAssetScopeValue(cookie, setting, value) {
 
 export default {
   name: 'XTree',
+  inject: {
+    treeListSearch: { default: null },
+    getTreeSidebarAction: { default: null }
+  },
   directives: {
     // TreeV2 renders indentation and the chevron outside the scoped slot.
     draggableRow(el, { value, oldValue }) {
@@ -469,6 +513,9 @@ export default {
     },
     get TreeRootActions() {
       return TreeRootActions
+    },
+    get TreeCountMenu() {
+      return TreeCountMenu
     },
     get TreeSettingsGroup() {
       return TreeSettingsGroup
@@ -519,6 +566,7 @@ export default {
       currentNode: null,
       amountTooltipReference: null,
       amountTooltipNode: null,
+      amountTooltipColumn: null,
       structureLoading: false,
       searchLoading: false,
       treeKey: 0,
@@ -526,7 +574,11 @@ export default {
       searchValue: '',
       resultKeyword: '',
       searchFocusFrame: null,
+      pendingListTreeRefresh: false,
+      lastSearchKeyword: '',
+      lastSearchContext: null,
       assetScope: getAssetScopeValue(this.$cookie, this.setting),
+      selectedResourceScope: null,
       searchMode: false,
       localFilterMode: false,
       localFilterNodeIds: new Set(),
@@ -589,7 +641,45 @@ export default {
     }
   },
   computed: {
+    dualResourceCounts() {
+      return this.showToolbar
+        ? this.setting.showAssetScope && this.bothCounts && this.countsVisible
+        : this.setting.dualResourceCounts
+    },
+    activeAmountKey() {
+      return this.dualResourceCounts ? this.selectedResourceScope : this.treeSetting.activeAmountKey
+    },
+    listTreeQuery() {
+      const scope = this.dualResourceCounts ? '0' : this.assetScope
+      const query = listTreeParams(this.treeListSearch, this.setting, scope)
+      if (query && this.dualResourceCounts) query.tree_include_direct = 1
+      return query
+    },
+    // A filtered tree can supply inline counts, or load multiple columns separately.
+    inlineTreeAmounts() {
+      return this.listTreeQuery && !this.setting.amountColumns
+    },
+    treeRequests() {
+      // Keep the initial counts independent of list edits while linking is off.
+      const { amountColumns, initialAmountFilters } = this.setting
+      const linkedFilters =
+        amountColumns && this.treeListSearch?.enabled ? this.treeListSearch.filters : null
+      return {
+        query: this.listTreeQuery,
+        dual: this.dualResourceCounts,
+        scope: this.setting.showAssetScope ? this.assetScope : this.setting.accountScope,
+        enabled: this.hasAmountSource && this.treeSetting.amountsEnabled,
+        revision: this.treeListSearch?.metricsRevision,
+        columns: amountColumns?.map(({ key }) => key),
+        filters: amountColumns ? (linkedFilters ?? initialAmountFilters) : null
+      }
+    },
     amountTooltipContent() {
+      const column = this.amountTooltipColumn
+      if (column && !(this.dualResourceCounts && this.isAssetNode(this.amountTooltipNode))) {
+        const help = column.helpByType?.[this.amountTooltipNode?.meta?.type] || column.help
+        return `${column.label}\n${help}`
+      }
       return this.amountTooltipNode ? this.getNodeAmountTitle(this.amountTooltipNode) : ''
     },
     loading() {
@@ -618,7 +708,6 @@ export default {
             showRefresh: false,
             showAssetScope: false,
             amountsEnabled: true,
-            showAmountTooltip: false,
             toolsPlacement: 'bottom-end',
             toolsTeleported: true,
             showAssets: false,
@@ -654,7 +743,26 @@ export default {
       if (Array.isArray(this.setting.amountTypes)) {
         merged.amountTypes = [...this.setting.amountTypes]
       }
-      if (this.showToolbar && !this.countsVisible) merged.amountsEnabled = false
+      if (this.listTreeQuery) {
+        const load = listTreeLoader(this, this.listTreeQuery)
+        merged.initialData = null
+        merged.initialAmounts = null
+        merged.loadRoot = load
+        merged.loadChildren = load
+        merged.search = load
+        // Filtered counts must never authorize operations on an entire subtree.
+        if (merged.prepareMenu) merged.readOnly = true
+        if (merged.countResource === 'none' && merged.listTreeView !== 'types') {
+          merged.amountTypes = ['node', 'asset']
+          merged.amountPredicate = undefined
+        }
+      }
+      if (this.dualResourceCounts) {
+        merged.amountColumns = resourceScopeOptions(this.$t, merged)
+      }
+      if (this.showToolbar && !this.countsVisible && !merged.countVisibilityOnly) {
+        merged.amountsEnabled = false
+      }
       return merged
     },
     isLazyLoad() {
@@ -708,43 +816,22 @@ export default {
       )
     },
     hasCountSetting() {
-      const { countResource, countUrl, showAssetScope, amountInLabel } = this.treeSetting
-      if (countResource === 'none') return false
+      const { countResource, countTitle, countUrl, showAssetScope, amountInLabel } =
+        this.treeSetting
+      if (countResource === 'none') return Boolean(countTitle && this.inlineTreeAmounts)
       if (showAssetScope) return true
-      if (!this.showCountToggle) return false
-      return Boolean(
-        countUrl ||
-        (['asset', 'account'].includes(countResource) && (this.hasAmountSource || amountInLabel))
+      return (
+        this.showCountToggle &&
+        Boolean(
+          countUrl ||
+          (countTitle && this.inlineTreeAmounts) ||
+          ((countTitle || ['asset', 'account'].includes(countResource)) &&
+            (this.hasAmountSource || amountInLabel))
+        )
       )
     },
     scopeMenu() {
-      const isAccount = this.treeSetting.countResource === 'account'
-      const title = isAccount ? this.$t('TreeAccountScope') : this.$t('NodeAssetTreeMetricAsset')
-      if (!this.treeSetting.showAssetScope) return { title }
-      return {
-        title,
-        ariaLabel: isAccount ? this.$t('AccountScope') : this.$t('AssetScope'),
-        listHint:
-          !isAccount && this.treeSetting.showAssetScopeListHint
-            ? this.$t('AssetScopeListHelp')
-            : '',
-        options: [
-          {
-            value: '0',
-            icon: 'nav-network',
-            label: this.$t('AssetScopeWithDescendants'),
-            help: isAccount
-              ? this.$t('AccountScopeWithDescendantsHelp')
-              : this.$t('AssetScopeWithDescendantsHelp')
-          },
-          {
-            value: '1',
-            icon: 'nav-folder',
-            label: this.$t('AssetScopeDirect'),
-            help: isAccount ? this.$t('AccountScopeDirectHelp') : this.$t('AssetScopeDirectHelp')
-          }
-        ]
-      }
+      return resourceCountMenu(this, this.treeSetting.showAssetScope ? this.assetScope : null)
     },
     hasNodeActionSetting() {
       const { readOnly, showMenuButton, showDragHandle } = this.treeSetting
@@ -809,7 +896,7 @@ export default {
       return {
         node,
         amount: this.getNodeAmount(node),
-        scope: this.assetScope,
+        scope: this.dualResourceCounts ? '0' : this.assetScope,
         leaf: !this.searchMode && this.isLeafNode(node)
       }
     },
@@ -911,11 +998,38 @@ export default {
     this.debouncedSearch = _.debounce(this.searchTree, 200)
   },
   watch: {
-    'treeSetting.amountsEnabled'() {
-      // Inline type counts arrive with the tree. Keep them for the next toggle.
-      if (!this.hasAmountSource) return
-      // Reset both caches so clearing a search cannot restore stale counts.
-      this.reloadVisibleNodeAmounts({ resetNormal: true })
+    treeRequests(next, last) {
+      if (_.isEqual(next, last)) return
+      const { query } = next
+      const previous = last.query
+      const fresh = next.revision !== last.revision
+      if (_.isEqual(query, previous) && !(query && fresh)) {
+        this.reloadVisibleNodeAmounts({ fresh, resetNormal: true })
+        return
+      }
+      if (!previous && this.treeListSearch?.riskOnly && this.currentNode) {
+        // Read the full tree's counts before replacing it. A hidden selection
+        // must not keep filtering the list when switching back to a cached tree.
+        const count = this.nodeAmounts.get(this.getNodeAmountKey(this.currentNode))
+        const total = this.dualResourceCounts ? count?.['0'] : count
+        if (!total) {
+          this.clearSelection()
+          if (this.runtimeEffectsActive) this.setting.callback?.onSelectionClear?.()
+        }
+      }
+      if (!this.runtimeEffectsActive) {
+        this.pendingListTreeRefresh = true
+        this.nextAmountBatchFresh ||= fresh
+        return
+      }
+      if (
+        query?.tree_show_all_labels !== previous?.tree_show_all_labels &&
+        this.currentNode?.meta?.data?.key &&
+        this.setting.callback?.onLabelVisibilityChange
+      ) {
+        return this.setting.callback.onLabelVisibilityChange(this, this.currentNode)
+      }
+      return this.reloadListTree({ fresh })
     },
     menuTarget(target, previous, onCleanup) {
       if (!target) return
@@ -940,6 +1054,7 @@ export default {
   },
   activated() {
     this.setupRuntimeEffects()
+    if (this.pendingListTreeRefresh) this.reloadListTree({ fresh: this.nextAmountBatchFresh })
   },
   deactivated() {
     this.teardownRuntimeEffects({ preserveAmountRefresh: true })
@@ -953,6 +1068,30 @@ export default {
     this.childrenAbortControllers.clear()
   },
   methods: {
+    async reloadListTree({ fresh = false } = {}) {
+      this.pendingListTreeRefresh = false
+      this.hideRMenu()
+      const keyword = this.searchLoading || this.searchMode ? this.lastSearchKeyword : ''
+      this.searchRequestId += 1
+      this.searchAbortController?.abort()
+      this.searchLoading = false
+      this.searchMode = false
+      this.normalTreeDeferredBySearch = false
+      this.normalNodeAmounts = null
+      // A search with no matches has no expanded nodes of its own. Keep
+      // the normal tree's expansion when reissuing that search.
+      if (!keyword) this.normalExpandedNodeIds = null
+      // The search owns the visible view. Refresh the underlying tree in parallel
+      // so clearing the left input returns to the new list result.
+      // Changing filters replaces the structure, but its counts already have
+      // filter-specific cache keys. Bypass that cache only on explicit refresh.
+      const root = this.loadRoot(true, !this.setting.amountColumns || fresh)
+      const requestId = this.structureRequestId
+      await Promise.all([root, keyword && this.searchTree(keyword, this.lastSearchContext, fresh)])
+      if (requestId !== this.structureRequestId) return false
+      if (this.currentNode) this.$refs.tree?.setCurrentKey(this.currentNode.id)
+      return true
+    },
     getDataSourcePayload(operation, payload = {}) {
       const basePayload = {
         operation,
@@ -986,7 +1125,11 @@ export default {
       document.addEventListener('scroll', this.handleDocumentAmountScroll, true)
       this.setupTreeResizeObserver(generation)
       this.$nextTick(() => {
-        if (this.isRuntimeEffectsCurrent(generation) && this.treeData.length) {
+        if (
+          this.isRuntimeEffectsCurrent(generation) &&
+          this.treeData.length &&
+          !this.structureLoading
+        ) {
           this.rebuildProgressiveAmountWindow()
         }
       })
@@ -1030,6 +1173,7 @@ export default {
           }
           const height = this.$refs.treeViewport?.clientHeight || 0
           if (!height) {
+            this.hideNodeAmountTooltip()
             return
           }
           const nextHeight = Math.max(1, Math.round(height))
@@ -1118,10 +1262,10 @@ export default {
       viewport.querySelectorAll('.el-tree-node__content').forEach((row) => {
         nextWidth = Math.max(nextWidth, row.getBoundingClientRect().width)
       })
-      const addresses = viewport.querySelectorAll('.x-tree__node-address')
-      const widths = Array.from(addresses, (address) => address.getBoundingClientRect().width)
-      addresses.forEach((address, i) => {
-        address.classList.toggle('is-too-narrow', widths[i] < MIN_ADDRESS_PREVIEW_WIDTH)
+      const secondaryLabels = viewport.querySelectorAll('.x-tree__node-secondary')
+      const widths = Array.from(secondaryLabels, (label) => label.getBoundingClientRect().width)
+      secondaryLabels.forEach((label, i) => {
+        label.classList.toggle('is-too-narrow', widths[i] < MIN_SECONDARY_PREVIEW_WIDTH)
       })
       viewport.style.removeProperty('--x-tree-content-width')
       nextWidth = Math.ceil(nextWidth)
@@ -1161,7 +1305,9 @@ export default {
     },
     getNodeTitle(node) {
       const label = this.getNodeLabel(node)
-      const amount = this.treeSetting.amountsEnabled ? this.getNodeAmount(node) : null
+      if (this.treeSetting.amountColumns) return label
+      const amount =
+        this.countsVisible && this.treeSetting.amountsEnabled ? this.getNodeAmount(node) : null
       return Number.isFinite(amount) ? `${label} (${amount})` : label
     },
     showDragHandle(node) {
@@ -1180,11 +1326,21 @@ export default {
       const typeLabels = { category: 'Category', type: 'Type', platform: 'Platform' }
       const typeLabel = typeLabels[node?.meta?.type]
       if (typeLabel) {
-        return this.$t(
-          this.treeSetting.countResource === 'account'
-            ? 'TreeAmountTipAccountType'
-            : 'TreeAmountTipAssetType',
-          { type: this.$t(typeLabel) }
+        const params = { type: this.$t(typeLabel) }
+        const resource = this.treeSetting.countResource
+        if (resource === 'account_risk') {
+          return this.$t('TreeAmountTipAccountRiskType', params)
+        }
+        if (resource === 'gathered_account') {
+          return this.$t('TreeAmountTipDiscoveredAccountType', params)
+        }
+        if (resource === 'account') return this.$t('TreeAmountTipAccountType', params)
+        return this.$t('TreeAmountTipAssetType', params)
+      }
+      if (this.treeSetting.assetIconMode === 'type' || this.treeSetting.listTreeView === 'types') {
+        return (
+          this.treeSetting.countTitle ||
+          this.$t(this.treeSetting.countResource === 'account' ? 'TreeAccountScope' : 'AssetAmount')
         )
       }
       if (this.treeSetting.countResource === 'account') {
@@ -1200,16 +1356,17 @@ export default {
           : 'NodeAssetTreeAmountTipAssetAll'
       )
     },
-    showNodeAmountTooltip(event, node) {
-      if (this.treeSetting.showAmountTooltip === false) {
-        return
-      }
+    showNodeAmountTooltip(event, node, column = null) {
+      // A fading view can still receive pointer events after deactivation.
+      if (!this.runtimeEffectsActive || this.$hideButtonTooltips) return
+      this.amountTooltipColumn = column
       this.amountTooltipNode = node
       this.amountTooltipReference = event.currentTarget
     },
     hideNodeAmountTooltip() {
       this.amountTooltipReference = null
       this.amountTooltipNode = null
+      this.amountTooltipColumn = null
     },
     isNodeLoading(data) {
       // Virtual rows with no loaded children can keep their previous slot props.
@@ -1267,9 +1424,27 @@ export default {
       const id = item?.id ?? item?.node_id ?? item?.resource_id
       return id === undefined || id === null ? '' : String(id)
     },
-    getNodeAmount(node) {
+    getNodeAmountColumns(node) {
+      if (this.dualResourceCounts && this.isAssetNode(node)) {
+        return this.treeSetting.amountColumns.slice(-1)
+      }
+      return this.treeSetting.getAmountColumns?.(node) ?? this.treeSetting.amountColumns
+    },
+    getNodeAmount(node, columnKey) {
       const key = this.getNodeAmountKey(node)
-      return key ? this.nodeAmounts.get(key) : undefined
+      if (this.dualResourceCounts) {
+        // Linked rows keep the counts returned with the filtered structure.
+        // Non-UI consumers (e.g. node operations) need the subtree total.
+        if (this.inlineTreeAmounts) {
+          return columnKey === '1' ? node.direct_count : node.assets_amount
+        }
+        return this.nodeAmounts.get(key)?.[columnKey ?? '0']
+      }
+      // Lazy child pages carry inline search counts, roots use the amount map.
+      if (this.inlineTreeAmounts && Number.isFinite(node?.assets_amount)) return node.assets_amount
+      const value = this.nodeAmounts.get(key)
+      const column = columnKey || this.getNodeAmountColumns(node)?.[0]?.key
+      return column ? value?.[column] : value
     },
     shouldHandleNodeAmount(node) {
       return this.treeSetting.amountsEnabled && this.matchesAmountType(node)
@@ -1279,20 +1454,29 @@ export default {
       if (typeof predicate === 'function') {
         return Boolean(predicate(node))
       }
+      // The "All types" root has an ID but no meta.type in the structure response.
+      if (this.treeSetting.assetIconMode === 'type' && node?.id === 'ROOT') return true
       const amountTypes = Array.isArray(this.treeSetting.amountTypes)
         ? this.treeSetting.amountTypes
         : ['node']
       return amountTypes.includes(node?.meta?.type)
     },
     hasNodeAmount(node) {
-      return this.shouldHandleNodeAmount(node) && Number.isFinite(this.getNodeAmount(node))
+      return (
+        this.countsVisible &&
+        this.shouldHandleNodeAmount(node) &&
+        Number.isFinite(this.getNodeAmount(node))
+      )
     },
     setNodeAmount(node, amount) {
       const key = this.getNodeAmountKey(node)
       if (!key) {
         return
       }
-      if (Number.isFinite(amount)) {
+      if (
+        Number.isFinite(amount) ||
+        this.getNodeAmountColumns(node)?.every(({ key }) => Number.isFinite(amount?.[key]))
+      ) {
         this.nodeAmounts.set(key, amount)
         if (this.localFilterMode && this.normalNodeAmounts) {
           this.normalNodeAmounts.set(key, amount)
@@ -1323,6 +1507,7 @@ export default {
     },
     collectInitialNodeAmounts(nodes) {
       const amounts = new Map()
+      if (this.treeSetting.amountColumns) return amounts
       const stack = [...nodes]
       while (stack.length) {
         const node = stack.pop()
@@ -1529,6 +1714,7 @@ export default {
       return { roots, count: normalized.length }
     },
     cancelAmountLoading({ preserveFresh = false } = {}) {
+      this.hideNodeAmountTooltip()
       this.cancelAmountScrollFrame()
       this.amountRequestId += 1
       this.amountAbortController?.abort()
@@ -1555,9 +1741,13 @@ export default {
       this.clearNormalNodeAmounts()
     },
     hasNodeAmountLoader() {
-      return this.treeSetting.amountsEnabled && this.hasAmountSource
+      return !this.inlineTreeAmounts && this.treeSetting.amountsEnabled && this.hasAmountSource
     },
     reloadVisibleNodeAmounts(options = {}) {
+      if (this.listTreeQuery) {
+        if (options.fresh || options === true) return this.reloadListTree({ fresh: true })
+        if (this.inlineTreeAmounts) return
+      }
       const normalizedOptions = typeof options === 'boolean' ? { fresh: options } : options || {}
       if (normalizedOptions.resetNormal && this.normalNodeAmounts) {
         this.clearNormalNodeAmounts()
@@ -1814,7 +2004,7 @@ export default {
       }
       if (this.treeSetting.childrenPagination) {
         // Expanding, paging and collapsing must not abort independent metrics.
-        this.startProgressiveAmountLoading()
+        this.startProgressiveAmountLoading(this.nextAmountBatchFresh)
         return
       }
       const scrollElement = this.getTreeAmountScrollElement()
@@ -1880,11 +2070,12 @@ export default {
       if (!nodeIds.length) {
         return { results: [] }
       }
-      const includeDescendants = this.assetScope !== '1'
+      const includeDescendants = this.dualResourceCounts || this.assetScope !== '1'
       const fresh = nodeIds.some((nodeId) => this.freshAmountNodeIds.has(String(nodeId)))
       if (typeof this.treeSetting.loadNodeAmounts === 'function') {
         return this.treeSetting.loadNodeAmounts(nodeIds, {
           fresh,
+          filters: this.treeRequests.filters,
           includeDescendants,
           nodes,
           signal
@@ -1901,7 +2092,11 @@ export default {
       }
       return this.$axios.post(
         this.treeSetting.countUrl,
-        nodeAssetMetricsPayload(nodeIds, { fresh, includeDescendants }),
+        nodeAssetMetricsPayload(nodeIds, {
+          fresh,
+          includeDescendants,
+          includeDirect: this.dualResourceCounts
+        }),
         { signal }
       )
     },
@@ -1956,6 +2151,7 @@ export default {
       this.enqueueNodeAmounts(nodes)
     },
     startProgressiveAmountLoading(fresh = false) {
+      if (this.inlineTreeAmounts) return
       if (!this.runtimeEffectsActive) {
         this.nextAmountBatchFresh ||= Boolean(fresh)
         return
@@ -2038,7 +2234,7 @@ export default {
       this.scheduleProgressiveAmountLoading(scrollElement)
     },
     refreshNodeAmounts(nodes) {
-      if (this.assetScope === '1') {
+      if (!this.dualResourceCounts && this.assetScope === '1') {
         return
       }
       this.forceRefreshNodeAmounts(nodes)
@@ -2126,11 +2322,28 @@ export default {
           if (requestId !== this.amountRequestId) {
             return
           }
-          const batch = this.amountQueue.splice(0)
+          const batch = this.amountQueue.splice(
+            0,
+            this.treeSetting.amountBatchSize || this.amountQueue.length
+          )
           if (!batch.length) {
             continue
           }
-          const response = await this.requestNodeAmounts(batch, controller.signal)
+          const response = await this.requestNodeAmounts(batch, controller.signal).catch(
+            (error) => {
+              if (
+                controller.signal.aborted ||
+                error?.code === 'ERR_CANCELED' ||
+                error?.name === 'AbortError'
+              ) {
+                throw error
+              }
+              // A failed batch should leave these counts blank without discarding
+              // other queued pages. Release its keys so a later refresh can retry.
+              this.$log?.warn?.('Load tree node amounts failed', error)
+              return []
+            }
+          )
           if (requestId !== this.amountRequestId) {
             return
           }
@@ -2138,14 +2351,18 @@ export default {
           const amountMap = new Map(
             results.map((item) => [
               this.getAmountResultKey(item),
-              Number(item.assets_amount ?? item.amount ?? item.count ?? item.value)
+              this.dualResourceCounts
+                ? { 0: item.count, 1: item.direct_count }
+                : this.treeSetting.amountColumns
+                  ? item.metrics
+                  : Number(item.assets_amount ?? item.amount ?? item.count ?? item.value)
             ])
           )
           batch.forEach((node) => {
             const nodeId = String(this.getNodeAmountResourceId(node))
             const amountKey = this.getNodeAmountKey(node)
             const amount = amountMap.get(amountKey) ?? amountMap.get(nodeId)
-            if (Number.isFinite(amount)) {
+            if (amount != null) {
               this.setNodeAmount(node, amount)
             }
             this.amountQueuedIds.delete(amountKey)
@@ -2230,7 +2447,7 @@ export default {
       this.normalExpandedNodeIds = null
       return true
     },
-    async loadRoot(refresh = false) {
+    async loadRoot(refresh = false, freshAmounts = refresh) {
       const requestId = ++this.structureRequestId
       const searchGenerationAtStart = this.searchRequestId
       const searchOwnedTreeAtStart = this.searchMode || this.searchLoading
@@ -2335,7 +2552,7 @@ export default {
         await this.$nextTick()
         await this.expandInitialNodes()
         this.$emit('tree-init-finish', this)
-        this.startProgressiveAmountLoading(refresh)
+        this.startProgressiveAmountLoading(freshAmounts)
         this.scheduleProgressiveAmountLoading()
       } catch (error) {
         if (
@@ -2897,18 +3114,20 @@ export default {
       })
       this.startProgressiveAmountLoading()
     },
-    restoreAllNodes() {
+    restoreAllNodes({ preserveSearch = false } = {}) {
       this.localFilterMode = false
       this.localFilterNodeIds.clear()
-      this.searchValue = ''
+      if (!preserveSearch) this.searchValue = ''
       this.debouncedSearch.cancel()
-      return this.searchTree('')
+      return this.searchTree(this.searchValue.trim())
     },
     notifySearchState(state) {
       this.treeSetting.callback?.onSearchStateChange?.(state)
       this.$emit('search-state-change', state)
     },
-    async searchTree(keyword, context = {}) {
+    async searchTree(keyword, context = {}, freshAmounts = false) {
+      this.lastSearchKeyword = keyword
+      this.lastSearchContext = context
       if (this.localFilterMode) {
         return this.showOnlyNodes(this.localFilterNodeIds, { context, keyword })
       }
@@ -3012,7 +3231,7 @@ export default {
         // metric batches before returning. Superseded/aborted requests are
         // handled by the newer request and exit above.
         await this.restoreDeferredNormalTree()
-        this.startProgressiveAmountLoading()
+        this.startProgressiveAmountLoading(freshAmounts)
         return
       } finally {
         if (requestId === this.searchRequestId) {
@@ -3025,7 +3244,7 @@ export default {
       }
       if (!this.searchMode && !this.normalTreeDeferredBySearch) {
         this.normalNodeAmounts = new Map(this.nodeAmounts)
-        this.normalExpandedNodeIds = new Set(this.expandedNodeIds)
+        this.normalExpandedNodeIds ??= new Set(this.expandedNodeIds)
       }
       this.resultKeyword = keyword
       this.searchMode = true
@@ -3042,7 +3261,7 @@ export default {
         ...context,
         ...metadata
       })
-      this.startProgressiveAmountLoading()
+      this.startProgressiveAmountLoading(freshAmounts)
     },
     async refresh() {
       this.hideRMenu()
@@ -3061,18 +3280,19 @@ export default {
       await this.treeSetting.callback?.refresh?.()
       await this.loadRoot(true)
     },
-    handleAssetScopeChange(value) {
-      const nextValue = String(value)
-      if (nextValue === this.assetScope) {
-        return
-      }
-      this.assetScope = nextValue
+    setResourceCounts(values) {
+      this.countsVisible = values.length > 0
+      if (!this.treeSetting.showAssetScope) return
+      const previousScope = this.selectedResourceScope ?? this.assetScope
+      this.bothCounts = values.length > 1
+      this.selectedResourceScope = this.bothCounts && this.currentNode ? previousScope : null
+      // Adding a column does not change which list the user is reading.
+      if (values.length !== 1) return
+      this.assetScope = values[0]
       setAssetScopeValue(this.$cookie, this.treeSetting, this.assetScope)
-      this.reloadVisibleNodeAmounts({ allLoaded: true, resetNormal: true })
+      if (previousScope === this.assetScope) return
       this.treeSetting.callback?.onAssetScopeChange?.(this.assetScope, this.currentNode)
-      if (this.currentNode) {
-        this.handleNodeLabelClick(null, this.currentNode)
-      }
+      if (this.currentNode) this.handleNodeLabelClick(null, this.currentNode)
     },
     handleTreeKeydown(event) {
       return navigateTree(event, this)
@@ -3091,7 +3311,8 @@ export default {
         }
       }
     },
-    handleNodeLabelClick(event, data) {
+    handleNodeLabelClick(event, data, amountKey) {
+      if (amountKey) this.hideNodeAmountTooltip()
       if (
         typeof this.treeSetting.beforeNodeSelect === 'function' &&
         this.treeSetting.beforeNodeSelect(event, data, { tree: this }) === false
@@ -3104,15 +3325,22 @@ export default {
       }
       this.currentNode = data
       this.$refs.tree?.setCurrentKey(data.id)
-      this.$emit('selected', data, {
-        assetScope: this.assetScope
-      })
+      let assetScope = this.assetScope
+      if (this.dualResourceCounts) {
+        const columns = this.getNodeAmountColumns(data)
+        const first = columns.find(({ key }) => this.getNodeAmount(data, key) > 0) || columns[0]
+        assetScope = amountKey ?? first.key
+        this.selectedResourceScope = assetScope
+      }
+      this.$emit('selected', data, { assetScope })
       const onSelected = this.treeSetting.callback?.onSelected
       if (onSelected) {
-        onSelected(event, data, { assetScope: this.assetScope })
+        onSelected(event, data, { assetScope, amountKey })
       } else {
-        this.emitSelectedUrl(data)
+        this.emitSelectedUrl(data, assetScope)
       }
+      // Scope changes can reapply the selection without a user click.
+      if (event) this.getTreeSidebarAction?.(this.$el)?.onNodeClick(event)
     },
     toggleNodeExpansion(data) {
       if (!data || this.isLeafNode(data)) {
@@ -3135,12 +3363,11 @@ export default {
         node.expand?.()
       }
     },
-    emitSelectedUrl(treeNode) {
+    emitSelectedUrl(treeNode, showCurrentAsset = this.assetScope) {
       if (!this.treeSetting.url) {
         return
       }
       const separator = this.treeSetting.url.includes('?') ? '&' : '?'
-      const showCurrentAsset = getAssetScopeValue(this.$cookie, this.treeSetting)
       let url = ''
       if (treeNode.meta?.type === 'node') {
         url = `${this.treeSetting.url}${separator}node_id=${treeNode.meta.data.id}&show_current_asset=${showCurrentAsset}`
@@ -3184,8 +3411,7 @@ export default {
         this.hideRMenu()
         return
       }
-      this.currentNode = data
-      this.$refs.tree?.setCurrentKey(data.id)
+      this.selectNode(data)
       this.menuVisible = true
       this.menuKeyboardTrigger = anchor.keyboardTrigger
       this.menuPosition = { x: anchor.clientX, y: anchor.clientY }
@@ -3202,7 +3428,9 @@ export default {
       this.menuKeyboardTrigger = null
     },
     handleContextMenuScroll(event) {
-      if (this.menuVisible && !this.$refs.contextMenu?.contains(event.target)) {
+      // Selecting a label can reset the adjacent table's scroll position.
+      // Only scrolling the tree or an ancestor moves the menu's anchor.
+      if (this.menuVisible && event.target.contains(this.getTreeAmountScrollElement())) {
         this.hideRMenu()
       }
     },
@@ -3284,7 +3512,7 @@ export default {
           meta: { data: { ...response, has_children: false }, type: 'node' }
         })
         delete node.assets_amount
-        this.setNodeAmount(node, 0)
+        this.setNodeAmount(node, this.dualResourceCounts ? { 0: 0, 1: 0 } : 0)
         if (this.useVirtualTree) {
           this.prependRawTreeNode(parent, node)
           this.prependNodeToNormalTreeWhenSearching(parent, node)
@@ -3814,6 +4042,7 @@ export default {
     },
     clearSelection() {
       const previous = this.currentNode
+      this.selectedResourceScope = null
       this.currentNode = null
       this.$refs.tree?.setCurrentKey(null)
       return previous
@@ -3903,8 +4132,15 @@ export default {
     getTreeSnapshot() {
       return {
         nodes: this.normalTreeData,
-        amounts: Object.fromEntries(this.nodeAmounts),
-        assetScope: this.assetScope
+        amounts: Object.fromEntries(
+          this.dualResourceCounts
+            ? Array.from(this.nodeAmounts, ([id, counts]) => [
+                id,
+                counts[this.selectedResourceScope ?? '0']
+              ])
+            : this.nodeAmounts
+        ),
+        assetScope: this.dualResourceCounts ? (this.selectedResourceScope ?? '0') : this.assetScope
       }
     },
     prependRawTreeNode(parent, node) {
@@ -4322,7 +4558,7 @@ export default {
   justify-content: center;
   width: 1em;
   height: 1em;
-  margin-left: 4px;
+  margin-left: var(--x-tree-toggle-margin);
   border-radius: 4px;
   padding: var(--x-tree-toggle-padding);
   color: var(--tree-chevron-color);
@@ -4535,8 +4771,8 @@ export default {
     text-overflow: ellipsis;
   }
 
-  // Allocate the name first, then let the address fill the remaining space.
-  .x-tree__node-address {
+  // Give the sort field priority when the row is narrow.
+  .x-tree__node-secondary {
     flex: 1 1 0;
     white-space: pre;
 
@@ -4550,8 +4786,48 @@ export default {
   flex: none;
   margin-left: 4px;
   color: var(--x-tree-count-color, var(--tree-muted-color));
-  font-size: 12px;
+  font-size: var(--tree-font-size);
   font-variant-numeric: tabular-nums;
+
+  @media (hover: hover) {
+    &:hover > .x-tree__amount-value {
+      color: var(--el-color-primary);
+    }
+  }
+}
+
+.x-tree__node-amounts {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+
+  > :deep(button) {
+    all: unset;
+    // Override the global form-control font so numbers match their parentheses.
+    font-family: inherit !important;
+    line-height: 20px;
+    // Extend the click target without adding space around slashes or parentheses.
+    padding-inline: 2px;
+    margin-inline: -2px;
+    border-radius: var(--list-corner-radius, 4px);
+    cursor: pointer;
+
+    @media (hover: hover) {
+      &:hover {
+        color: var(--el-color-primary);
+      }
+    }
+
+    &:focus-visible {
+      outline: 1px solid var(--el-color-primary);
+    }
+  }
+}
+
+:global(.x-tree-amount-tooltip.el-popper) {
+  max-width: min(320px, calc(100vw - 24px));
+  pointer-events: none;
+  white-space: pre-line;
 }
 
 .x-tree__rename {
@@ -4707,7 +4983,6 @@ export default {
   max-height: min(var(--menu-max-height, 420px), 420px, calc(100vh - 16px));
   overflow: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
   outline: none;
 }
 </style>

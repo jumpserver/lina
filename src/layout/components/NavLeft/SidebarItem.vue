@@ -67,6 +67,7 @@
         </template>
         <div
           ref="subMenuLinks"
+          @pointerover="collapse && markPointerInteraction()"
           @keydown.esc="closeSubmenu"
           @keydown.left.prevent="closeSubmenu"
           @focusout="onSubmenuFocusOut"
@@ -87,6 +88,7 @@
 
 <script>
 import path from 'path-browserify'
+import { markPointerInteraction } from '@/components/Settings/inputModality'
 import TreeChevron from '@/components/Tree/TreeChevron.vue'
 import { isExternal } from '@/utils/secure'
 import Item from './Item'
@@ -133,6 +135,7 @@ export default {
     return {}
   },
   methods: {
+    markPointerInteraction,
     onSubmenuClick() {
       // Element Plus only opens collapsed vertical submenus on hover.
       if (this.collapse && this.$hideButtonTooltips) void this.openSubmenu()

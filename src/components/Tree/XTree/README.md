@@ -64,34 +64,47 @@ depends on counts, `prepareMenu({ node, amount, scope, leaf }, signal)` runs
 on opening and when the displayed count changes. The signal aborts pending
 work when the menu closes or its target changes.
 
-Use `TreeSettingsGroup` for a single choice in the settings menu. Each option
+Use `TreeToolbar` and the shared header, title, icon and search mixins in
+`XTree/_toolbar.scss`. The divider spans the full header width.
+The header uses 13px titles, 28px buttons
+and 14px icons. Menu levels share 12px text, 32px rows, 6px vertical
+padding, 8px horizontal padding and 4px corners.
+
+Use `TreeSettingsGroup` for a standalone checkbox and `TreeSettingsSubmenu`
+for settings with options. The submenu takes a title and icon. It forwards
+the group settings and events and can show a preview below the options.
+Use `multiple` with an array of selected values for checkboxes. Each option
 has a value, short label and icon. Optional help stays visible while the
 pointer is over the option or its tooltip. Use `listHint` when the choice
 also affects the adjacent list. Selecting a new value emits `change` and
-keeps the menu open for further adjustments. If collapsing the sidebar is
-the only action, `TreeToolbar` shows it directly in the header. Otherwise
-it appears in the settings menu. Press C to toggle the sidebar. The
+keeps the menu open for further adjustments. In a collapsible sidebar,
+`TreeToolbar` places the collapse button at the left of the header,
+before the title or view selector. Press C to toggle the sidebar. The
 expand button appears before the first table action.
 
 Use Up and Down to preview a menu item or tree row with its hover style.
 Enter or Space activates it. Left and Right collapse and expand tree rows.
-Dropdown menus ignore these two keys.
+In tree settings, hover over a row, tap it on a touchscreen or press Right
+to open its submenu. Left or Escape returns to its trigger.
 
-Bind `v-model:enabled` on `TreeSettingsGroup` to make its title a switch.
-Omit `options` when only a switch is needed. Use `toggleHint` for help
-that applies to the entire switch row. Asset and account counts default
-to visible. `TabTree` remembers the switch per user, page and tree view.
-Standalone pickers can supply a `countPreferenceKey`. Set `showCountToggle: false`
-to keep counts visible regardless of saved preferences. This leaves scope
-choices available when `showAssetScope` is enabled. The asset list and
-granted asset views use this setting. Permission trees store their switches
-with their existing settings.
+Bind `v-model:enabled` on `TreeSettingsGroup` to place a 14px checkbox at the end of its row.
+Omit `options` for a standalone checkbox. Use `toggleHint` for help
+that applies to the entire row. The toolbar renders the `menu-footer` slot
+before the list-linking control, which is always the last item when available.
+
+`TreeCountMenu` uses the name of the resource counted in the list and shows a live
+preview. Asset and account nodes support direct counts, subtree totals, or both.
+Single-metric trees provide one checkbox. Clearing the selection keeps the preview
+and hides its numbers. `TabTree` saves the preference per user, page and view.
+Standalone pickers can supply a `countPreferenceKey`. Permission trees store
+their choices with their existing settings.
 
 When `amountsEnabled` is false, XTree hides counts and stops requesting
 metrics. Counts embedded in type names remain available in memory.
-The selected scope still filters the list. Restoring counts uses that
-scope without rebuilding the tree. Use `countResource: 'none'` on trees
-without a count metric.
+Asset and account scopes still filter the list. Permission trees use
+the effective scope when counts are hidden and restore the saved columns
+when counts are enabled again. Use `countResource: 'none'` on trees without
+a count metric.
 
 For a form that needs native checkbox propagation, use
 `<TreePanel component="el-tree" :show-header="false" />` with Element Plus
@@ -151,7 +164,10 @@ Use `tree-metrics/` endpoints for these requests. The default `countUrl` contrac
 posts `resources: [{ type: 'node', id }]` and `metric: 'asset_all' | 'asset_direct'`;
 results use `{ type, id, count }`. Account trees use the same typed resource
 identities for both nodes and assets, with `include_descendants: false` only
-when requesting direct node account counts. Batches have no 200-resource cap.
+when requesting direct node account counts. For both columns, pass
+`include_direct: true` on the totals request. Each node also returns
+`direct_count`. Linked lists use `tree_scope=all&tree_include_direct=1` for
+both counts. Asset rows still carry just one count.
 Type trees request structure with `count_resource=none` and load counts from
 `nodes/category/tree-metrics/` independently through `createTypeTreeMetricsLoader`.
 
@@ -170,8 +186,25 @@ advanced search controls. In assets-only mode the node data source returns
 organization roots, then pages each root's subtree assets with `all=all`.
 Search omits ancestors. Other pages keep their own node and search controls.
 
-Node counts have no hover tooltip by default. A tree that opts in with
-`showAmountTooltip: true` can use `getNodeAmountTitle(node, amount)` to
-describe a custom metric. For type-tree APIs that append counts to names,
+In both mixed and assets-only modes, the display submenu includes an asset
+address checkbox and asset sorting. Hiding addresses leaves only name sorting.
+Showing them again restores the saved sort preference. Asset labels show
+the sort field first and separate the two fields with a middle dot when both are present.
+The tree restarts only when the sort order changes. Searching by address remains available.
+Nodes-only mode hides both controls and retains their values. Trees without
+the display submenu keep separate controls. Addresses are visible by default.
+`TabTree` remembers the choice per user, page and tree view.
+
+Hovering over a count, including zero, highlights just its digits and
+shows the metric description. Use `getNodeAmountTitle(node, amount)`
+to describe a custom metric. For type-tree APIs that append counts to names,
 set `amountInLabel: true`, include `category`, `type`, and `platform` in
 `amountTypes`, and set `countResource` to `asset` or `account`.
+
+For several counts per row, set `amountColumns` in display order. Each
+column owns its metric key, label, help and optional `helpByType` overrides.
+Use `getAmountColumns(node)` to override the visible columns for a row.
+Clicking a number passes its `amountKey` to the selection handler.
+Clicking a node, asset or user name selects the first nonzero visible
+count. User groups and rows without positive counts use the first column. See
+[tree loading](../../../../docs/tree-loading.md) for the request format.

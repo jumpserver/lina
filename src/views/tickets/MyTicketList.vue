@@ -8,10 +8,12 @@
       <template #tableBefore>
         <div class="ticket-list-filters">
           <el-tabs v-model="tab" class="ticket-list-tabs">
-            <el-tab-pane name="manual" :label="$t('TicketManualRequests')" />
-            <el-tab-pane name="system" :label="$t('TicketSystemTriggered')" />
-            <el-tab-pane name="beneficiary" :label="$t('TicketRequestedForMe')" />
-            <el-tab-pane name="all" :label="$t('TicketAllRequests')" />
+            <el-tab-pane v-for="item in filterTabs" :key="item.name" :name="item.name">
+              <template #label>
+                <svg-icon :icon-class="item.icon" />
+                {{ item.title }}
+              </template>
+            </el-tab-pane>
           </el-tabs>
         </div>
       </template>
@@ -57,6 +59,14 @@ export default {
     }
   },
   computed: {
+    filterTabs() {
+      return [
+        { name: 'manual', icon: 'nav-user', title: this.$t('TicketManualRequests') },
+        { name: 'system', icon: 'nav-bolt', title: this.$t('TicketSystemTriggered') },
+        { name: 'beneficiary', icon: 'nav-user-check', title: this.$t('TicketRequestedForMe') },
+        { name: 'all', icon: 'nav-grid', title: this.$t('TicketAllRequests') }
+      ]
+    },
     extraTicketAction() {
       const today = toSafeLocalDateStr(new Date()).split(' ')[0]
       const dropdown = this.recentDrafts.map((draft, index) => {

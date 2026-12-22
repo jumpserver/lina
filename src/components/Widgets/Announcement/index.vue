@@ -29,7 +29,7 @@
           :aria-label="$t('Close')"
           @click="onAlertClose"
         >
-          <el-icon :size="14" aria-hidden="true"><Close /></el-icon>
+          <Close aria-hidden="true" />
         </button>
       </template>
       <AnnouncementContent :content="announcement.content" :link="announcement.link" compact>
@@ -40,7 +40,12 @@
             aria-haspopup="dialog"
             @click="dialogVisible = true"
           >
-            <i class="fa-regular fa-window-restore" aria-hidden="true" />
+            <svg class="announcement-full__icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path
+                d="M5.5 2H3.2A1.2 1.2 0 0 0 2 3.2v2.3M10.5 2h2.3A1.2 1.2 0 0 1 14 3.2v2.3M14 10.5v2.3a1.2 1.2 0 0 1-1.2 1.2h-2.3M5.5 14H3.2A1.2 1.2 0 0 1 2 12.8v-2.3"
+              />
+              <path d="M5 6.5h6M5 9.5h4" />
+            </svg>
             <span>{{ $t('AnnouncementSettings.ViewFull') }}</span>
           </button>
         </template>
@@ -200,7 +205,7 @@ export default {
   align-items: stretch;
   max-height: 300px;
   padding: 12px 16px;
-  border-radius: 8px;
+  border-radius: var(--page-alert-border-radius, 4px);
 }
 
 html.dark .announcement.el-alert {
@@ -210,11 +215,6 @@ html.dark .announcement.el-alert {
 
   :deep(.el-alert__description) {
     color: inherit;
-  }
-
-  .announcement-close:is(:hover, :focus-visible) {
-    background-color: var(--el-fill-color);
-    color: var(--el-text-color-primary);
   }
 }
 
@@ -237,26 +237,6 @@ html.dark .announcement.el-alert {
   -webkit-box-orient: vertical;
 }
 
-.announcement .announcement-close {
-  position: absolute;
-  inset: 6px 8px auto auto;
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  transform: none;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  color: var(--el-text-color-secondary);
-  cursor: pointer;
-}
-
-.announcement-close:hover {
-  color: var(--el-text-color-primary);
-}
-
 .announcement-full {
   display: inline-flex;
   align-items: center;
@@ -270,7 +250,21 @@ html.dark .announcement.el-alert {
   cursor: pointer;
 }
 
-.announcement-full:hover > span {
+.announcement-full__icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.announcement-full:focus-visible {
+  outline: none;
+}
+
+.announcement-full:is(:hover, :focus-visible) > span {
   text-decoration: underline;
   text-underline-offset: 2px;
 }

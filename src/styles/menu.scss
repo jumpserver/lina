@@ -32,6 +32,29 @@ $submenu-indicator-width: 3px;
   background-color: var(--menu-bg);
 }
 
+.el-popper.sidebar-submenu-popper {
+  border: 1px solid var(--el-border-color-light);
+  border-radius: var(--list-corner-radius, 4px);
+  background: var(--menu-bg);
+  box-shadow: 0 2px 8px rgb(31 35 40 / 9%);
+
+  .el-menu--popup-container,
+  .el-menu--popup {
+    border-radius: inherit;
+    box-shadow: none;
+  }
+
+  .el-menu-item:not(.is-active) {
+    --sidebar-row-start: var(--sidebar-row-end);
+  }
+}
+
+// Hover can move focus to both the trigger and the first teleported link.
+.left-menu.is-pointer,
+.sidebar-submenu-popper.is-pointer {
+  --sidebar-focus-outline: none;
+}
+
 .el-menu {
   --sidebar-indicator-left: 5px;
   --sidebar-row-end: 6px;
@@ -59,7 +82,7 @@ $submenu-indicator-width: 3px;
 
   a:focus-visible > .submenu-item,
   .el-submenu-sidebar:focus-visible > .el-sub-menu__title {
-    outline: 2px solid var(--menu-text-active);
+    outline: var(--sidebar-focus-outline, 2px solid var(--menu-text-active));
     outline-offset: -3px;
   }
 
@@ -72,6 +95,8 @@ $submenu-indicator-width: 3px;
     &.el-menu--collapse {
       --menu-active-indicator-display: none;
       --menu-active-text: var(--menu-text);
+      // Keep the background square while the full row stays clickable.
+      --sidebar-row-end: calc(50% - #{$single-menu-height * 0.5 - mixin.$sidebar-row-inset});
 
       .el-menu-item,
       .el-sub-menu__title {
@@ -131,12 +156,17 @@ $submenu-indicator-width: 3px;
     }
   }
 
-  &.left-menu:not(.el-menu--collapse) a[target='_blank'] .el-menu-item {
-    padding-inline-end: 8px;
+  &.left-menu:not(.el-menu--collapse) a[target='_blank'] {
+    .el-menu-item {
+      padding-inline-end: 12px;
+    }
 
     .item-title {
       display: flex;
+      flex: 1;
+      min-width: 0;
       align-items: center;
+      justify-content: space-between;
       gap: 4px;
     }
 
@@ -147,6 +177,10 @@ $submenu-indicator-width: 3px;
       height: 1em;
       background-color: currentColor;
       mask: url('@/assets/img/menu-external-link.svg') center / contain no-repeat;
+    }
+
+    &:not(:hover, :focus-visible) .item-title::after {
+      visibility: hidden;
     }
   }
 

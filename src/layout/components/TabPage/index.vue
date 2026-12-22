@@ -61,29 +61,13 @@
               @touchend.passive="endTabTouch"
               @touchcancel.passive="endTabTouch"
             >
-              <template v-for="item in tabIndices" :key="item.name">
+              <template v-for="item in displayTabs" :key="item.name">
                 <el-tab-pane :disabled="item.disabled" :name="item.name">
                   <template #label>
                     <div class="tab-page-submenu-item-wrapper">
                       <Icon v-if="item.icon" :icon="item.icon" class="pre-icon" />
                       {{ toSentenceCase(item.title) }}
                       <slot :tab="item.name" name="badge" />
-                      <el-tooltip
-                        v-if="item.helpTip"
-                        :show-after="500"
-                        effect="dark"
-                        placement="bottom"
-                        popper-class="tab-page-help-tip"
-                      >
-                        <template #content>
-                          <div v-sanitize="item.helpTip" />
-                        </template>
-                        <span>
-                          <el-button class="help-msg-btn">
-                            <el-icon><InfoFilled /></el-icon>
-                          </el-button>
-                        </span>
-                      </el-tooltip>
                     </div>
                   </template>
                 </el-tab-pane>
@@ -154,6 +138,7 @@
       >
         <el-alert
           v-if="iHelpMessage && helpAlertVisible"
+          :key="iActiveMenu"
           class="tab-page-alert"
           :closable="true"
           type="info"
@@ -183,6 +168,7 @@ import { isSubPageRoute, resolveAsyncComponentCompat } from '@/utils/vue'
 import { scopedLocalStorage as localStorage } from '@/utils/storage'
 import Page from '../Page/'
 import pageContentLayout from '../pageContentLayout'
+import { tabIcon } from './tabIcons'
 
 const TAB_FADE_WIDTH = 28
 
@@ -289,12 +275,14 @@ export default {
     }
   },
   computed: {
+    activeTabItem() {
+      return this.tabIndices.find((item) => item.name === this.iActiveMenu)
+    },
     isContentCentered() {
-      const activeTab = this.tabIndices.find((item) => item.name === this.iActiveMenu)
-      return activeTab?.contentCentered ?? this.pageContentCentered
+      return this.activeTabItem?.contentCentered ?? this.pageContentCentered
     },
     iHelpMessage() {
-      return this.helpMessage || this.helpTip
+      return this.activeTabItem?.helpTip || this.helpMessage || this.helpTip
     },
     effectiveNavigationScope() {
       if (this.navigationScope !== 'auto') {
@@ -366,8 +354,14 @@ export default {
       })
       return map
     },
+    displayTabs() {
+      return this.tabIndices.map((item) => ({
+        ...item,
+        icon: item.icon || tabIcon(item.name)
+      }))
+    },
     hiddenTabs() {
-      return this.tabIndices.filter((item) => this.hiddenNames.includes(item.name))
+      return this.displayTabs.filter((item) => this.hiddenNames.includes(item.name))
     },
     computeActiveComponent() {
       let needActiveComponent = ''
@@ -689,8 +683,7 @@ export default {
   --tab-press-size: 26px;
   --tab-bar-overhang: 8px;
   --tab-label-inset: var(--tab-bar-overhang);
-  // Inactive labels sit between regular and primary text so they stay easy to read
-  // while the bold active tab still stands out.
+  // Leave the strongest text color for the page heading.
   --tab-page-item-color: color-mix(
     in srgb,
     var(--el-text-color-regular) 55%,
@@ -907,13 +900,13 @@ export default {
 
   @media (hover: hover) and (pointer: fine) {
     &:hover:not(.is-disabled) .tab-page-submenu-item-wrapper::before {
-      background-color: var(--el-fill-color-light);
+      background-color: var(--page-heading-hover-bg);
     }
   }
 
   &.is-active {
     z-index: 2;
-    font-weight: 600;
+    font-weight: 500;
     border: 0;
     border-radius: 4px 4px 0 0;
     box-shadow: none;
@@ -921,7 +914,11 @@ export default {
 
   &.is-active,
   &:not(.is-disabled):hover {
-    color: var(--el-text-color-primary, #303133);
+    color: color-mix(
+      in srgb,
+      var(--el-text-color-primary, #303133) 65%,
+      var(--el-text-color-regular)
+    );
 
     .pre-icon {
       opacity: 1;
@@ -934,10 +931,7 @@ export default {
     box-shadow: none;
   }
 
-  // Hover darkens and emboldens the label. A stroke stands in for font-weight so the
-  // tab width stays fixed and the active bar of a later tab does not drift.
   &:not(.is-active, .is-disabled):hover {
-    -webkit-text-stroke: 0.4px currentColor;
     cursor: pointer;
   }
 
@@ -948,7 +942,7 @@ export default {
     align-items: center;
     justify-content: center;
     flex: 0 0 1em;
-    font-size: var(--tab-page-icon-size, 14px);
+    font-size: 15px;
     line-height: 1;
     vertical-align: middle;
     opacity: 0.75;
@@ -1012,30 +1006,6 @@ export default {
   }
 }
 
-.page-submenu :deep(.el-tabs__item .el-tooltip__trigger),
-.page-submenu :deep(.el-tabs__item .help-msg-btn) {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 13px;
-  height: 13px;
-  min-height: 13px;
-  padding: 0;
-  border: none;
-  background: transparent !important;
-  box-shadow: none;
-}
-
-.page-submenu :deep(.el-tabs__item .help-msg-btn .el-icon),
-.page-submenu :deep(.el-tabs__item .help-msg-btn .el-icon svg),
-.page-submenu :deep(.el-tabs__item .el-tooltip__trigger .el-icon),
-.page-submenu :deep(.el-tabs__item .el-tooltip__trigger .el-icon svg) {
-  width: 13px;
-  height: 13px;
-  font-size: 13px;
-  color: var(--color-info);
-}
-
 .tab-page {
   --tab-page-header-height: 40px;
 
@@ -1067,7 +1037,6 @@ export default {
     display: flex;
     align-items: center;
     flex: none;
-    font-weight: 600;
     white-space: nowrap;
   }
 
@@ -1298,14 +1267,6 @@ export default {
 </style>
 
 <style lang="scss">
-.tab-page-help-tip {
-  max-width: min(500px, calc(100vw - 24px));
-
-  a {
-    color: var(--color-link);
-  }
-}
-
 // The dropdown teleports to <body>. Keep touch targets roomy on touchscreens.
 .tab-page-more-menu {
   .el-dropdown-menu {
