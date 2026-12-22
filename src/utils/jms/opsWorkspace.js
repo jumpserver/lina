@@ -45,6 +45,12 @@ export function isWorkspaceScopedUrl(url) {
   return typeof url === 'string' && OPS_API_PATTERN.test(url)
 }
 
+// Job center pages live in the workbench. Console and settings pages work on
+// workspaces they name explicitly, whatever is selected in the workbench.
+export function isWorkspaceRoute(path) {
+  return typeof path === 'string' && path.startsWith('/workbench/')
+}
+
 function getHeader(headers, name) {
   if (!headers) return undefined
   return typeof headers.get === 'function' ? headers.get(name) : headers[name]
@@ -67,8 +73,9 @@ export function hasWorkspaceHeader(config) {
  *   list the requester's own authorized accounts for an asset request.
  * - An explicit header wins over the selection.
  * - Without a selection the backend uses the personal workspace.
+ * - With `routePath`, only requests made on workbench pages carry the selection.
  */
-export function applyWorkspaceHeader(config, workspaceId) {
+export function applyWorkspaceHeader(config, workspaceId, { routePath } = {}) {
   if (!config) return config
   config.headers = config.headers || {}
   if (config.workspace === false) {
@@ -77,6 +84,7 @@ export function applyWorkspaceHeader(config, workspaceId) {
   }
   if (getHeader(config.headers, WORKSPACE_HEADER) || !workspaceId) return config
   if (!isWorkspaceScopedUrl(config.url)) return config
+  if (routePath !== undefined && !isWorkspaceRoute(routePath)) return config
   config.headers[WORKSPACE_HEADER] = workspaceId
   return config
 }
@@ -145,4 +153,9 @@ export function getWorkspacePerms(workspace) {
 export function memberCandidatesUrl(workspaceId, type = 'user') {
   const query = new URLSearchParams({ type })
   return `/api/v1/ops/my-workspaces/${workspaceId}/member-candidates/?${query}`
+}
+
+export function isUserInList(users, userId) {
+  if (!userId || !Array.isArray(users)) return false
+  return users.some((user) => (user?.id ?? user) === userId)
 }

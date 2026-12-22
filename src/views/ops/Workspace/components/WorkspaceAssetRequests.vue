@@ -2,10 +2,17 @@
   <div>
     <GenericListTable ref="list" :header-actions="headerActions" :table-config="tableConfig" />
     <WorkspaceAssetRequestDialog
-      v-if="showRequestDialog"
+      v-if="showRequestDialog && workspace"
       v-model:visible="showRequestDialog"
       :workspace="workspace"
       @submitted="reloadTable"
+    />
+    <WorkspaceAssetRequestProcessDialog
+      v-if="processing"
+      :action="processing.action"
+      :request="processing.request"
+      @close="processing = null"
+      @processed="onProcessed"
     />
   </div>
 </template>
@@ -16,6 +23,7 @@ import { toSafeLocalDateStr } from '@/composables/useDateTime'
 import GenericListTable from '@/layout/components/GenericListTable'
 import { formatLabels } from './assetPool'
 import WorkspaceAssetRequestDialog from './WorkspaceAssetRequestDialog.vue'
+import WorkspaceAssetRequestProcessDialog from './WorkspaceAssetRequestProcessDialog.vue'
 
 const STATUS_TYPES = {
   pending: 'warning',
@@ -24,26 +32,39 @@ const STATUS_TYPES = {
   canceled: 'info'
 }
 
-// Asset requests of a team workspace. By default only the current user's own requests.
+/**
+ * Asset requests of a team workspace, or of every workspace without one.
+ * By default only the current user's own requests. Approvers (`canApprove`)
+ * approve or reject pending requests; `status` filters, e.g. `pending`.
+ */
 export default {
   name: 'WorkspaceAssetRequests',
-  components: { GenericListTable, WorkspaceAssetRequestDialog },
+  components: { GenericListTable, WorkspaceAssetRequestDialog, WorkspaceAssetRequestProcessDialog },
   props: {
-    workspace: { type: Object, required: true },
+    workspace: { type: Object, default: null },
     canRequest: { type: Boolean, default: false },
-    mineOnly: { type: Boolean, default: true }
+    canApprove: { type: Boolean, default: false },
+    mineOnly: { type: Boolean, default: true },
+    status: { type: String, default: '' }
   },
+  emits: ['processed'],
   data() {
     const vm = this
     const neverExpires = this.$t('OpsWorkspace.NeverExpires')
     const userId = this.$store.state.users.profile.id
-    const query = new URLSearchParams({ workspace: this.workspace.id })
+    const query = new URLSearchParams()
+    if (this.workspace) query.set('workspace', this.workspace.id)
     if (this.mineOnly) query.set('applicant', userId)
+    if (this.status) query.set('status', this.status)
+    const isPending = (row) => row.status?.value === 'pending'
+    const canProcess = ({ row }) => this.canApprove && isPending(row)
     return {
       showRequestDialog: false,
+      processing: null,
       tableConfig: {
         url: `/api/v1/ops/workspace-asset-requests/?${query}`,
         columns: [
+          'workspace',
           'assets',
           'accounts',
           'actions_display',
@@ -59,6 +80,8 @@ export default {
         columnsShow: {
           min: ['assets', 'status', 'actions'],
           default: [
+            ...(this.workspace ? [] : ['workspace']),
+            ...(this.mineOnly ? [] : ['applicant_display']),
             'assets',
             'accounts',
             'actions_display',
@@ -70,6 +93,12 @@ export default {
           ]
         },
         columnsMeta: {
+          workspace: {
+            label: this.$t('Workspace'),
+            minWidth: '140px',
+            formatter: (row) => <span>{row.workspace?.name || '-'}</span>
+          },
+          applicant_display: { label: this.$t('Applicant'), minWidth: '140px' },
           assets: {
             minWidth: '200px',
             formatter: (row) => {
@@ -119,10 +148,24 @@ export default {
               hasDelete: false,
               extraActions: [
                 {
+                  name: 'approve',
+                  title: this.$t('OpsWorkspace.Approve'),
+                  type: 'primary',
+                  has: canProcess,
+                  callback: ({ row }) => vm.process('approve', row)
+                },
+                {
+                  name: 'reject',
+                  title: this.$t('Reject'),
+                  type: 'danger',
+                  has: canProcess,
+                  callback: ({ row }) => vm.process('reject', row)
+                },
+                {
                   name: 'cancel',
                   title: this.$t('OpsWorkspace.CancelRequest'),
                   type: 'danger',
-                  can: ({ row }) => row.status?.value === 'pending' && row.applicant?.id === userId,
+                  has: ({ row }) => isPending(row) && row.applicant?.id === userId,
                   callback: ({ row }) => vm.cancelRequest(row)
                 }
               ]
@@ -131,7 +174,7 @@ export default {
         }
       },
       headerActions: {
-        hasCreate: this.canRequest,
+        hasCreate: this.canRequest && Boolean(this.workspace),
         canCreate: this.canRequest,
         createTitle: this.$t('OpsWorkspace.RequestAssets'),
         onCreate: () => {
@@ -147,6 +190,14 @@ export default {
   methods: {
     reloadTable() {
       this.$refs.list?.reloadTable?.()
+    },
+    process(action, request) {
+      this.processing = { action, request }
+    },
+    onProcessed(request) {
+      this.processing = null
+      this.reloadTable()
+      this.$emit('processed', request)
     },
     async cancelRequest(row) {
       try {

@@ -9,6 +9,7 @@ import AssetsMenu from './assets'
 import PermsMenu from './perms'
 import AccountMenus from './accounts'
 import LabelMenus from './labels'
+import OpsMenus from './ops'
 
 export default {
   path: '/console',
@@ -82,6 +83,19 @@ export default {
         permissions: []
       },
       children: PermsMenu
+    },
+    {
+      path: '/console/ops',
+      component: empty,
+      name: 'ConsoleJobCenter',
+      redirect: () => getFirstAccessibleChildPath('/console/ops') || '/404',
+      meta: {
+        title: i18n.t('JobCenter'),
+        icon: 'nav-tasks',
+        permissions: [],
+        hidden: () => !store.getters.publicSettings['SECURITY_COMMAND_EXECUTION']
+      },
+      children: OpsMenus
     },
     {
       path: '/console/more',

@@ -10,6 +10,12 @@
       :workspace="workspace"
       @submitted="onRequested"
     />
+    <WorkspaceAssetGrantDialog
+      v-if="showGrantDialog"
+      v-model:visible="showGrantDialog"
+      :workspace="workspace"
+      @added="onAdded"
+    />
   </div>
 </template>
 
@@ -17,24 +23,32 @@
 import { toSafeLocalDateStr } from '@/composables/useDateTime'
 import GenericListTable from '@/layout/components/GenericListTable'
 import { formatGrantTarget, formatLabels } from './assetPool'
+import WorkspaceAssetGrantDialog from './WorkspaceAssetGrantDialog.vue'
 import WorkspaceAssetRequestDialog from './WorkspaceAssetRequestDialog.vue'
 
-// Assets granted to a team workspace. Members view it; owners may remove grants.
+/**
+ * Assets granted to a team workspace. Members view it; owners may remove grants.
+ * Administrators add assets directly (`canAdd`); owners and maintainers request them.
+ */
 export default {
   name: 'WorkspaceAssetPool',
-  components: { GenericListTable, WorkspaceAssetRequestDialog },
+  components: { GenericListTable, WorkspaceAssetGrantDialog, WorkspaceAssetRequestDialog },
   props: {
     workspace: { type: Object, required: true },
     canManage: { type: Boolean, default: false },
-    canRequest: { type: Boolean, default: false }
+    canRequest: { type: Boolean, default: false },
+    canAdd: { type: Boolean, default: false }
   },
   emits: ['updated', 'requested'],
   data() {
     const vm = this
     const neverExpires = this.$t('OpsWorkspace.NeverExpires')
     const canRemove = this.canManage || this.$hasPerm('ops.delete_workspaceassetgrant')
+    // Grants carry the workspace organization: pick assets inside one organization.
+    const canAdd = this.canAdd && !this.$store.getters.currentOrgIsRoot
     return {
       showRequestDialog: false,
+      showGrantDialog: false,
       tableConfig: {
         url: `/api/v1/ops/workspace-asset-grants/?workspace=${this.workspace.id}`,
         columns: [
@@ -108,12 +122,23 @@ export default {
         }
       },
       headerActions: {
-        hasCreate: this.canRequest,
-        canCreate: this.canRequest,
-        createTitle: this.$t('OpsWorkspace.RequestAssets'),
+        hasCreate: canAdd || this.canRequest,
+        canCreate: canAdd || this.canRequest,
+        createTitle: this.$t(canAdd ? 'OpsWorkspace.AddAssets' : 'OpsWorkspace.RequestAssets'),
         onCreate: () => {
-          vm.showRequestDialog = true
+          if (canAdd) vm.showGrantDialog = true
+          else vm.showRequestDialog = true
         },
+        extraActions: [
+          {
+            name: 'request',
+            title: this.$t('OpsWorkspace.RequestAssets'),
+            has: canAdd && this.canRequest,
+            callback: () => {
+              vm.showRequestDialog = true
+            }
+          }
+        ],
         hasBulkDelete: false,
         hasMoreActions: false,
         hasImport: false,
@@ -122,6 +147,10 @@ export default {
     }
   },
   methods: {
+    onAdded() {
+      this.$refs.list?.reloadTable?.()
+      this.$emit('updated')
+    },
     onRequested(request) {
       // Requests matching an automatic approval rule join the pool right away.
       this.$refs.list?.reloadTable?.()

@@ -1,12 +1,6 @@
 <template>
   <TabPage v-if="perms.isTeam" v-model:active-menu="activeMenu" :submenu="submenu">
-    <component
-      :is="activeMenu"
-      :workspace="current"
-      :can-manage="canManage"
-      :can-request="perms.edit"
-      @updated="reloadWorkspaces"
-    />
+    <component :is="activeMenu" :key="activeMenu" v-bind="tabProps" @updated="reloadWorkspaces" />
   </TabPage>
   <Page v-else>
     <IBox class="ops-workspace-personal">
@@ -30,6 +24,7 @@ import WorkspaceAssetRequests from './components/WorkspaceAssetRequests.vue'
 import WorkspaceFormDialog from './components/WorkspaceFormDialog.vue'
 import WorkspaceInfo from './components/WorkspaceInfo.vue'
 import WorkspaceMembers from './components/WorkspaceMembers.vue'
+import { isUserInList } from '@/utils/jms/opsWorkspace'
 
 export default {
   name: 'OpsWorkspaceSettings',
@@ -41,7 +36,8 @@ export default {
     WorkspaceAssetRequests,
     WorkspaceFormDialog,
     WorkspaceInfo,
-    WorkspaceMembers
+    WorkspaceMembers,
+    PendingApprovals: WorkspaceAssetRequests
   },
   data() {
     return {
@@ -55,6 +51,11 @@ export default {
           title: this.$t('OpsWorkspace.MyRequests'),
           name: 'WorkspaceAssetRequests',
           hidden: () => !this.perms.edit
+        },
+        {
+          title: this.$t('OpsWorkspace.PendingRequests'),
+          name: 'PendingApprovals',
+          hidden: () => !this.canApprove
         }
       ]
     }
@@ -64,6 +65,31 @@ export default {
     canManage() {
       // `my_actions` includes the organization administrator override.
       return this.perms.manage
+    },
+    canApprove() {
+      // Workspace approvers, else organization administrators with the approve permission.
+      const userId = this.$store.state.users.profile.id
+      return (
+        isUserInList(this.current.asset_approvers, userId) ||
+        this.$hasPerm('ops.approve_workspaceassetrequest')
+      )
+    },
+    tabProps() {
+      const props = { workspace: this.current, canManage: this.canManage }
+      switch (this.activeMenu) {
+        case 'WorkspaceAssetPool':
+          return {
+            ...props,
+            canRequest: this.perms.edit,
+            canAdd: this.$hasPerm('ops.add_workspaceassetgrant')
+          }
+        case 'WorkspaceAssetRequests':
+          return { ...props, canRequest: this.perms.edit }
+        case 'PendingApprovals':
+          return { ...props, mineOnly: false, status: 'pending', canApprove: true }
+        default:
+          return props
+      }
     },
     canCreate() {
       return this.$hasPerm('ops.add_workspace') && !this.$store.getters.currentOrgIsRoot

@@ -59,7 +59,9 @@ function beforeRequestAddToken(config) {
 
 function beforeRequestAddWorkspace(config) {
   // Job center requests run in the selected workspace (personal without a header).
-  applyWorkspaceHeader(config, store.getters['opsWorkspace/headerId'])
+  // Console pages manage workspaces by id and must not inherit the workbench selection.
+  const routePath = getRouter()?.currentRoute?.value?.path
+  applyWorkspaceHeader(config, store.getters['opsWorkspace/headerId'], { routePath })
 }
 
 function beforeRequestSetLicenseErrorPolicy(config) {
