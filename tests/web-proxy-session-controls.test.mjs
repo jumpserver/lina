@@ -73,28 +73,26 @@ test('session monitors keep the deployment prefix across the list, detail and ti
   }
 })
 
-test('Razor RDP sessions support pause and resume with the existing control permission', () => {
-  const row = {
-    terminal: { type: 'razor' },
-    type: { value: 'normal' },
-    is_locked: false,
-    can_join: true
-  }
-  const context = { $t: (key) => key, $hasPerm: () => true }
-  const actions = online.data.call(context).extraActions
-  const pause = actions.find((action) => action.name === 'pause')
-  const resume = actions.find((action) => action.name === 'resume')
-  assert.equal(pause.can({ row }), true)
-  assert.equal(resume.can({ row }), true)
-  assert.equal(pause.has({ row }), true)
-  assert.equal(resume.has({ row }), false)
-  row.is_locked = true
-  assert.equal(pause.has({ row }), false)
-  assert.equal(resume.has({ row }), true)
-  context.$hasPerm = () => false
-  assert.equal(pause.can({ row }), false)
-  assert.equal(resume.can({ row }), false)
-})
+for (const terminal of ['razor', 'nec']) {
+  test(`${terminal} desktops support pause and resume with the existing control permission`, () => {
+    const row = { terminal: { type: terminal }, type: { value: 'normal' }, is_locked: false, can_join: true }
+    const context = { $t: (key) => key, $hasPerm: () => true }
+    const actions = online.data.call(context).extraActions
+    const pause = actions.find((action) => action.name === 'pause')
+    const resume = actions.find((action) => action.name === 'resume')
+    assert.equal(pause.can({ row }), true)
+    assert.equal(resume.can({ row }), true)
+    assert.ok(ticket.computed.supportedLock.call({ session: { type: 'normal', terminal_type: terminal } }))
+    assert.equal(pause.has({ row }), true)
+    assert.equal(resume.has({ row }), false)
+    row.is_locked = true
+    assert.equal(pause.has({ row }), false)
+    assert.equal(resume.has({ row }), true)
+    context.$hasPerm = () => false
+    assert.equal(pause.can({ row }), false)
+    assert.equal(resume.can({ row }), false)
+  })
+}
 
 test('Magnus pause and resume require a normal session and the existing session-control permission', () => {
   const row = { terminal: { type: 'magnus' }, type: { value: 'normal' }, is_locked: false }
