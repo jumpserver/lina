@@ -162,6 +162,12 @@ export default {
     getData() {
       return this.$refs.table.data
     },
+    clearColumnFilters(keys) {
+      const table = this.dataTable?.$refs.table
+      // A column may have been hidden since its filter was selected.
+      const visible = table?.columns.filter((col) => keys.includes(col.columnKey))
+      if (visible?.length) table.clearFilter(visible.map((col) => col.columnKey))
+    },
     searchDate(attrs) {
       return this.$refs.table.searchDate(attrs)
     },

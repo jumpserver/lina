@@ -16,20 +16,33 @@
           >
             <h5>{{ category.label }}</h5>
             <div class="filter-options">
-              <button
+              <el-tooltip
                 v-for="option in category.options"
                 :key="option.label"
-                :class="option.active ? 'active' : ''"
-                class="item"
-                type="button"
-                :aria-pressed="option.active"
-                @click="handleFilterClick(option)"
+                :content="option.help"
+                :disabled="!option.help || $hideButtonTooltips"
+                :persistent="false"
+                :show-after="350"
+                :hide-after="0"
+                :enterable="false"
+                :trigger-keys="[]"
+                popper-class="quick-filter-help"
+                placement="top"
               >
-                {{ option.label }}
-                <span v-if="option.hasCount && option.count != null" class="item-count">
-                  {{ option.count }}
-                </span>
-              </button>
+                <button
+                  :class="option.active ? 'active' : ''"
+                  class="item"
+                  type="button"
+                  :aria-pressed="option.active"
+                  :aria-description="option.help"
+                  @click="handleFilterClick(option)"
+                >
+                  {{ option.label }}
+                  <span v-if="option.hasCount && option.count != null" class="item-count">
+                    {{ option.count }}
+                  </span>
+                </button>
+              </el-tooltip>
             </div>
           </div>
         </div>
@@ -145,10 +158,7 @@ export default {
           ...this.activeFilters.filter((item) => item.category === 'summary'),
           ...this.iFilters.flatMap((category) => category.options).filter((option) => option.active)
         ]
-        const filtered = this.activeFilters.reduce(
-          (query, option) => ({ ...query, ...option.filter }),
-          {}
-        )
+        const filtered = this.getActiveQuery()
         if (!isEqual(filtered, this.filtered)) {
           this.filtered = filtered
           this.$emit('filter', filtered)
@@ -241,17 +251,31 @@ export default {
       this.filtered = {}
       this.$emit('filter', this.filtered)
     },
+    getActiveQuery() {
+      return Object.assign({}, ...this.activeFilters.map((item) => item.filter))
+    },
+    // Search tags use strings while quick filters and table columns use booleans.
+    conflictingKeys(query, options = this.activeFilters) {
+      return options.flatMap(({ conflicts }) =>
+        Object.keys(conflicts || {}).filter((key) => String(query[key]) === String(conflicts[key]))
+      )
+    },
+    removeConflicts(query) {
+      const remaining = this.activeFilters.filter((item) => {
+        const conflict =
+          Object.keys(item.filter).some((key) => Object.hasOwn(query, key)) ||
+          this.conflictingKeys(query, [item]).length > 0
+        if (conflict) item.active = false
+        return !conflict
+      })
+      if (remaining.length === this.activeFilters.length) return
+      this.activeFilters = remaining
+      this.filtered = this.getActiveQuery()
+      return this.filtered
+    },
     handleFilterClick(option) {
       if (!option.active) {
-        this.activeFilters = this.activeFilters.filter((item) => {
-          const conflict = Object.keys(item.filter).some((key) => {
-            return Object.keys(option.filter).includes(key)
-          })
-          if (conflict) {
-            item.active = false
-          }
-          return !conflict
-        })
+        this.removeConflicts(option.filter)
         this.activeFilters.push(option)
       } else {
         this.activeFilters = this.activeFilters.filter((item) => {
@@ -259,15 +283,18 @@ export default {
         })
       }
       option.active = !option.active
-      this.filtered = this.activeFilters.reduce((acc, item) => {
-        return { ...acc, ...item.filter }
-      }, {})
+      this.filtered = this.getActiveQuery()
       this.$emit('filter', this.filtered)
     }
   }
 }
 </script>
 <style lang="scss" scoped>
+:global(.el-popper.quick-filter-help) {
+  max-width: min(320px, calc(100vw - 24px));
+  line-height: 1.6;
+}
+
 .quick-filter {
   display: flex;
   gap: 12px;
@@ -365,7 +392,7 @@ export default {
     }
 
     &:hover {
-      color: var(--el-color-primary);
+      color: var(--el-text-color-primary);
     }
 
     &:focus-visible {
@@ -374,13 +401,9 @@ export default {
       border-radius: 2px;
     }
 
-    // Some themes make the primary color close to body text, so selection also
-    // uses weight and an underline instead of relying on color alone.
     &.active {
       color: var(--el-color-primary);
-      font-weight: 600;
-      text-decoration: underline;
-      text-decoration-thickness: 2px;
+      text-decoration: underline currentColor 1px;
       text-underline-offset: 4px;
     }
 
@@ -419,12 +442,13 @@ export default {
   .clear-filters {
     height: 26px;
     padding: 0 6px;
-    color: var(--el-color-primary);
+    color: var(--el-text-color-secondary);
     border-radius: var(--list-corner-radius, 4px);
     font-size: 12px;
+    text-underline-offset: 3px;
 
     &:hover {
-      background: var(--el-color-primary-light-9);
+      text-decoration: underline;
     }
 
     &.is-hidden {

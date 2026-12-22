@@ -89,7 +89,7 @@ export default {
       return this.labelOptions.find((option) => option.value === this.activeKey)
     },
     localValueOptions() {
-      return this.decorateLabelValueOptions(this.activeKeyOption?.values || [])
+      return this.activeKeyOption?.values || []
     },
     filteredValueOptions() {
       return this.valueQuery.trim() ? this.remoteValueOptions : this.localValueOptions
@@ -124,21 +124,19 @@ export default {
     this.cancelLabelSelectorRequests()
   },
   methods: {
-    decorateLabelValueOptions(options) {
-      return options
-    },
     getLabelCacheKey() {
       return String(this.$route?.query?.oid || this.$store.getters.currentOrg?.id || 'default')
     },
     addLabelToDefaultCache(label) {
       addLabelToDefaultCache(this.getLabelCacheKey(), label)
     },
-    buildLabelOptions(labels) {
+    buildLabelOptions(labels, complete = labels.length < LABEL_LIMIT) {
       const groupedLabels = _.groupBy(labels, 'name')
       return _.sortBy(
         Object.entries(groupedLabels).map(([key, values]) => ({
           value: key,
           label: key,
+          complete,
           values: _.uniqBy(
             _.sortBy(
               values.map((label) => ({
@@ -153,6 +151,27 @@ export default {
         })),
         'label'
       )
+    },
+    // The default page can end part-way through a key. Resolve only that key
+    // when restoring a selection or expanding a wildcard into individual values.
+    async loadLabelGroup(name) {
+      const requestId = this.keyRequestId
+      const labels = []
+      while (true) {
+        const data = await this.$axios.get(LABEL_API, {
+          params: { name, limit: LABEL_LIMIT, offset: labels.length }
+        })
+        if (requestId !== this.keyRequestId) return
+        const page = normalizeLabelListResponse(data)
+        labels.push(...page)
+        if (!page.length || !data?.count || labels.length >= data.count) break
+      }
+      const group = this.buildLabelOptions(labels, true).find((item) => item.value === name)
+      if (group) {
+        const others = this.labelOptions.filter((item) => item.value !== name)
+        this.labelOptions = _.sortBy([...others, group], 'label')
+      }
+      return group
     },
     cancelLabelKeySearch() {
       this.keyRequestId += 1

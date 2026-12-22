@@ -41,7 +41,37 @@ $sidebar-row-inset: 2px;
   overflow: hidden;
 }
 
-@mixin search-input-action($color: var(--el-text-color-secondary)) {
+@mixin table-action-button($press-color: rgb(0 0 0 / 6%)) {
+  --el-button-bg-color: var(--panel-background-color, var(--el-bg-color));
+  --el-button-border-color: var(--table-control-border-color, var(--el-border-color));
+  --el-button-hover-text-color: var(--el-text-color-regular);
+  --el-button-hover-bg-color: var(--page-heading-hover-bg);
+  --el-button-hover-border-color: var(--el-border-color-darker);
+  --el-button-active-text-color: var(--el-button-hover-text-color);
+  --el-button-active-bg-color: var(--el-button-hover-bg-color);
+  --el-button-active-border-color: var(--el-button-hover-border-color);
+
+  &:not(.is-disabled, .is-loading):is(:hover, :focus-visible, :active, [aria-expanded='true']) {
+    color: var(--el-button-hover-text-color);
+    background-color: var(--el-button-hover-bg-color);
+    border-color: var(--el-button-hover-border-color);
+
+    .el-icon,
+    .pre-icon {
+      color: inherit;
+    }
+  }
+
+  &:not(.is-disabled, .is-loading):active {
+    background-image: linear-gradient($press-color, $press-color);
+    transition-duration: 0s;
+  }
+}
+
+@mixin search-input-action(
+  $color: var(--el-text-color-secondary),
+  $hover-bg: var(--el-fill-color)
+) {
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -63,7 +93,7 @@ $sidebar-row-inset: 2px;
   &:hover,
   &:focus-visible {
     color: var(--el-text-color-primary);
-    background-color: var(--el-fill-color);
+    background-color: $hover-bg;
   }
 
   &:focus-visible {

@@ -45,7 +45,6 @@
             v-bind="iSearchTableConfig"
             v-if="hasSearch"
             ref="autoDataSearch"
-            :show-shortcut="!compactTools"
             :get-table-metadata="getTableMetadata"
             class="right-side-item action-search search-primary"
             @conditions-change="handleTagConditionsChange"
@@ -135,9 +134,9 @@
             v-if="hasLabelSearch"
             v-show="!overflowTools.includes('labelFilter')"
             ref="labelSearch"
+            v-model="labelSelection"
             :menu-anchor="overflowTools.includes('labelFilter') ? $refs.toolbar : null"
             class="search-filter"
-            @label-search="handleLabelSearch"
           />
           <slot name="search-after" />
           <DatetimeRangePicker
@@ -193,6 +192,7 @@
         <el-tag
           v-for="option in activeQuickFilters"
           :key="`quick-${option.category}-${option.label}`"
+          :title="$hideButtonTooltips ? undefined : option.help"
           class="condition-chip condition-chip--quick"
           closable
           disable-transitions
@@ -461,8 +461,7 @@ export default {
       leftSideRenderVersion: 0,
       tagSearchQuery: {},
       tagConditions: [],
-      labelSearchQuery: {},
-      labelConditions: [],
+      labelSelection: [],
       nodeSearchQuery: {},
       nodeCondition: null,
       nodeSelectionSnapshot: null,
@@ -522,6 +521,24 @@ export default {
       } catch {
         return this.tableUrl || this.$route.path || 'default'
       }
+    },
+    labelConditions() {
+      return this.labelSelection.map(([key, value]) => {
+        const displayValue =
+          value === '*'
+            ? `${this.$t('LabelFilterKeyLabel')} ${key}`
+            : `${this.$t('LabelFilterKeyLabel')} ${key}/${this.$t(
+                'LabelFilterValueLabel'
+              )} ${value}`
+        return {
+          id: `label:${key}:${value}`,
+          source: 'label',
+          displayKey: this.$t('Label'),
+          displayValue,
+          value: `${key}:${value}`,
+          title: `${this.$t('Label')}: ${displayValue}`
+        }
+      })
     },
     activeSearchConditions() {
       return [
@@ -617,6 +634,9 @@ export default {
     }
   },
   watch: {
+    labelSelection() {
+      this.searchWithFilters()
+    },
     selectedRows: {
       handler() {
         this.leftSideRenderVersion += 1
@@ -880,41 +900,16 @@ export default {
     handleTagConditionsChange(conditions) {
       this.tagConditions = conditions || []
     },
+    removeConflictingSearchConditions(fields) {
+      const conflicts = this.activeSearchConditions.filter(
+        ({ source, key }) =>
+          source === 'tag' && fields.includes(key) && Object.hasOwn(this.tagSearchQuery, key)
+      )
+      for (const condition of conflicts) this.removeSearchCondition(condition)
+      return conflicts.length > 0
+    },
     handleDateChange(val) {
       this.datePick(val)
-    },
-    handleLabelSearch(val, selection) {
-      if (!val || val.length === 0) {
-        this.labelSearchQuery = {}
-        this.labelConditions = []
-        this.searchWithFilters()
-        return
-      }
-
-      const selectedLabels = Array.isArray(selection)
-        ? selection
-        : val.split(',').map((label) => {
-            const separatorIndex = label.lastIndexOf(':')
-            return [label.slice(0, separatorIndex), label.slice(separatorIndex + 1)]
-          })
-      this.labelSearchQuery = { labels: val }
-      this.labelConditions = selectedLabels.map(([key, value]) => {
-        const displayValue =
-          value === '*'
-            ? `${this.$t('LabelFilterKeyLabel')} ${key}`
-            : `${this.$t('LabelFilterKeyLabel')} ${key}/${this.$t(
-                'LabelFilterValueLabel'
-              )} ${value}`
-        return {
-          id: `label:${key}:${value}`,
-          source: 'label',
-          displayKey: this.$t('Label'),
-          displayValue,
-          value: `${key}:${value}`,
-          title: `${this.$t('Label')}: ${displayValue}`
-        }
-      })
-      this.searchWithFilters()
     },
     handleNodeSearch(val, snapshot) {
       this.nodeSearchQuery = val || {}
@@ -934,9 +929,10 @@ export default {
       if (this.applyingSearchPreset) {
         return
       }
+      const labels = this.labelSelection.map((item) => item.join(':')).join(',')
       this.searchTable({
         ...this.tagSearchQuery,
-        ...this.labelSearchQuery,
+        ...(labels && { labels }),
         ...this.nodeSearchQuery
       })
     },
@@ -950,7 +946,9 @@ export default {
       if (condition.source === 'tag') {
         this.$refs.autoDataSearch?.removeCondition(condition.conditionKey || condition.key)
       } else if (condition.source === 'label') {
-        this.$refs.labelSearch?.removeLabel(condition.value)
+        this.labelSelection = this.labelSelection.filter(
+          (item) => item.join(':') !== condition.value
+        )
       } else if (condition.source === 'node') {
         this.$refs.nodeSearch?.clearSelection()
       }
@@ -1051,14 +1049,14 @@ export default {
     clearAllSearchConditions() {
       this.cancelTagConditionEdit()
       this.$refs.autoDataSearch?.clearConditions()
-      this.$refs.labelSearch?.clearSelection()
+      if (this.labelSelection.length) this.labelSelection = []
       this.$refs.nodeSearch?.clearSelection()
     },
     getSearchPresetPayload() {
       return {
         tagConditions: _.cloneDeep(this.tagConditions),
         tagSearchQuery: _.cloneDeep(this.tagSearchQuery),
-        labelSelection: this.$refs.labelSearch?.getSelectionSnapshot?.() || [],
+        labelSelection: _.cloneDeep(this.labelSelection),
         nodeSelection: _.cloneDeep(this.nodeSelectionSnapshot)
       }
     },
@@ -1180,7 +1178,7 @@ export default {
       this.searchHistoryVisible = false
       this.applyingSearchPreset = true
       this.$refs.autoDataSearch?.applyConditions(preset.tagConditions || [])
-      this.$refs.labelSearch?.applySelectionSnapshot(preset.labelSelection || [])
+      this.labelSelection = _.cloneDeep(preset.labelSelection || [])
       await this.$refs.nodeSearch?.applySelectionSnapshot(preset.nodeSelection)
       await this.$nextTick()
       this.applyingSearchPreset = false
@@ -1269,13 +1267,20 @@ export default {
       min-width: var(--table-search-min-width);
       max-width: var(--table-search-width);
       font-size: 13px;
-      border: 0;
       background: var(--panel-background-color, #fff);
       border-radius: var(--list-corner-radius, 4px);
       overflow: hidden;
       outline: none;
       box-shadow: none;
-      transition: none;
+
+      &:not(.is-folded) {
+        border: 1px solid var(--table-control-border-color);
+        transition: border-color 0.15s ease;
+
+        &:focus-within {
+          border-color: var(--el-color-primary);
+        }
+      }
 
       :deep(.filter-field) {
         border-radius: inherit;
@@ -1320,6 +1325,7 @@ export default {
 
 .table-action__toolbar {
   --table-tool-size: 28px;
+  --table-tool-hover-bg: var(--el-fill-color-darker);
   --table-search-width: 280px;
   --table-search-min-width: 250px;
   --table-search-gap: 50px;
@@ -1552,7 +1558,7 @@ export default {
     }
 
     &:not(.is-disabled):is(:hover, :active, .is-active, [aria-expanded='true']) {
-      background-color: var(--el-fill-color-darker);
+      background-color: var(--table-tool-hover-bg);
     }
   }
 
@@ -2058,7 +2064,7 @@ export default {
 
   .el-select-dropdown__list {
     min-height: 0;
-    padding: 0;
+    padding: 4px;
   }
 
   .el-select-dropdown__item {
@@ -2066,6 +2072,7 @@ export default {
     min-width: 100%;
     height: 36px;
     padding: 0;
+    border-radius: var(--list-corner-radius, 4px);
     color: var(--el-text-color-regular);
     font-weight: 400;
     line-height: normal;

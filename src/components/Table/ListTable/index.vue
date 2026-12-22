@@ -45,7 +45,7 @@
           :config="iTableConfig"
           :fill-height="resolvedFillHeight"
           :max-visible-rows="viewportFillHeight ? 50 : undefined"
-          :filter-table="filter"
+          :filter-table="filterColumn"
           :get-table-metadata="getTableMetadata"
           @loaded="handleTableLoaded"
           @selection-change="handleSelectionChange"
@@ -59,7 +59,7 @@
 import { getResourceFromApiUrl } from '@/utils/jms/index'
 import deepmerge from 'deepmerge'
 import { mapGetters } from 'vuex'
-import { computed, provide } from 'vue'
+import { computed, inject, provide } from 'vue'
 import IBox from '@/components/Common/IBox/index.vue'
 import TableAction from './TableAction/index.vue'
 import AutoDataTable from '../AutoDataTable/index.vue'
@@ -100,9 +100,12 @@ export default {
       tableConfig: null
     }
     provide(LIST_TABLE_KEY, listTableContext)
+    const reportTreeQuery = inject('treeListSearch', null)?.report
+    // Detail drawers and nested lists must not change their owner's tree.
+    provide('treeListSearch', null)
     const { listRoot, fillHeight: viewportFillHeight } = useListTableViewport()
     const resolvedFillHeight = computed(() => props.fillHeight || viewportFillHeight.value)
-    return { listTableContext, listRoot, resolvedFillHeight, viewportFillHeight }
+    return { reportTreeQuery, listTableContext, listRoot, resolvedFillHeight, viewportFillHeight }
   },
   props: {
     // Embedded lists can opt into the same fixed-header/body-scroll layout as pages.
@@ -181,6 +184,7 @@ export default {
       activeQuickFilters: [],
       reloadTable: _.debounce(this._reloadTable, 300),
       searchQuery: {},
+      columnQuery: {},
       filterQuery,
       lastEmittedQuery: null,
       metadataRequestUrl: '',
@@ -486,7 +490,7 @@ export default {
       return false
     },
     getMergedQuery() {
-      return { ...this.searchQuery, ...this.filterQuery }
+      return { ...this.searchQuery, ...this.filterQuery, ...this.columnQuery }
     },
     normalizeQuery(query) {
       return Object.keys(query || {})
@@ -512,10 +516,24 @@ export default {
         return
       }
       this.lastEmittedQuery = _.cloneDeep(query)
+      this.reportTreeQuery?.(this.tableUrl, query)
       this.$emit('query-change', query)
+    },
+    // Each query key belongs to the last control used, including a boolean false.
+    removeQuickFilterConflicts(query) {
+      const remaining = this.$refs.quickFilter?.removeConflicts(query)
+      if (remaining) this.filterQuery = remaining
+    },
+    removeColumnConflicts(fields) {
+      const keys = Object.keys(this.columnQuery).filter((key) => fields.includes(key))
+      if (!keys.length) return
+      for (const key of keys) delete this.columnQuery[key]
+      this.dataTable?.clearColumnFilters(keys)
     },
     search(attrs = {}) {
       this.searchQuery = attrs || {}
+      this.removeQuickFilterConflicts(this.searchQuery)
+      this.removeColumnConflicts(Object.keys(this.searchQuery))
       const init = this.updateInitQuery()
       this.$log.debug('ListTable: search table', attrs)
       this.$emit('tag-search', attrs)
@@ -526,11 +544,27 @@ export default {
       const merged = this.getMergedQuery()
       this.$refs.dataTable?.$refs.dataTable?.search(merged, true)
     },
+    filterColumn(attrs) {
+      this.removeQuickFilterConflicts(attrs)
+      for (const [key, value] of Object.entries(attrs)) {
+        if (isFalsey(value)) delete this.columnQuery[key]
+        else this.columnQuery[key] = value
+      }
+      this.applyFilter(attrs)
+    },
     filter(attrs = {}) {
       this.filterQuery = attrs || {}
+      const conflicts = this.$refs.quickFilter?.conflictingKeys(this.getMergedQuery()) || []
+      const fields = [...Object.keys(this.filterQuery), ...conflicts]
+      this.removeColumnConflicts(fields)
+      this.applyFilter(this.filterQuery, fields)
+    },
+    applyFilter(attrs, fields = Object.keys(attrs)) {
+      this.$emit('tag-filter', attrs)
+      // Removing a tag emits the updated search. Submit the combined query once.
+      if (this.$refs.tableAction?.removeConflictingSearchConditions(fields)) return
       const init = this.updateInitQuery()
       const merged = this.getMergedQuery()
-      this.$emit('tag-filter', attrs)
       this.emitQueryChange()
       this.$log.debug('ListTable: found filter change', attrs)
       if (init) {

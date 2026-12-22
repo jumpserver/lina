@@ -1,6 +1,7 @@
 <template>
   <el-button
     ref="deleteButton"
+    class="table-first-action"
     :circle="formatterArgs.compact"
     :class="{ 'is-compact': formatterArgs.compact }"
     :disabled="iDisabled"

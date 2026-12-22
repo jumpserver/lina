@@ -5,6 +5,11 @@
   --table-pagination-select-height: 28px;
   --table-pagination-font-size: 12px;
   --table-tool-icon-size: 14px;
+  --table-control-border-color: var(--el-border-color-light);
+
+  &.dark {
+    --table-control-border-color: var(--el-border-color);
+  }
 }
 
 // The default assistant position uses the same footer strip as the sidebar.
@@ -347,8 +352,7 @@ body:has(.chat-ai-portal.is-default-position) .app-main {
   }
 }
 
-// 手机窄屏下将树放到表格上方，各自保留独立的可用区域。
-// 表格仍只在自身内部横向滚动，不会把整页撑宽。
+// Keep the list scrollable within the phone viewport.
 @media screen and (max-width: 719px) {
   // Leave room for the header, three rows and a two-line pager even when
   // expanded filters and the toolbar take up most of a short phone screen.
@@ -360,7 +364,10 @@ body:has(.chat-ai-portal.is-default-position) .app-main {
     }
   }
 
-  .page [data-list-layout='container']:not(.el-row):not(.el-col).tree-table-content {
+  .page
+    [data-list-layout='container']:not(.el-row):not(.el-col).tree-table-content:not(
+      .is-tree-overlay
+    ) {
     flex-direction: column;
 
     > .left {

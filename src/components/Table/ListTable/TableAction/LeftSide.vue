@@ -12,6 +12,7 @@
 <script>
 import { createSourceIdCache } from '@/api/common'
 import { getErrorResponseMsg } from '@/utils/common/index'
+import { bulkActionMenuProps, prepareActionMenu } from '../../actionMenu'
 import { cleanActions } from './utils'
 
 import DataActions from '@/components/Common/DataActions/index.vue'
@@ -193,14 +194,16 @@ export default {
       const actions = _.uniqBy([...this.extraMoreActions, ...this.defaultMoreActions], 'name')
       const title = this.moreActionsTitle || this.$t('MoreActions')
       return {
+        ...bulkActionMenuProps,
         name: 'moreActions',
+        popperClass: 'table-bulk-action-dropdown',
         title: this.compactActions ? '' : title,
         icon: this.compactActions ? 'action-more' : '',
         ariaLabel: title,
         dropdownTitle: this.hasSelectedRows
           ? this.$t('BatchProcessing', { number: this.selectedRows.length })
           : '',
-        dropdown: cleanActions(actions, true, {
+        dropdown: cleanActions(prepareActionMenu(actions), true, {
           selectedRows: this.selectedRows,
           reloadTable: this.reloadTable
         }),

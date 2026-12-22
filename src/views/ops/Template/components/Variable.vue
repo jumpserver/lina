@@ -14,7 +14,12 @@
           width="135"
         >
           <template #default="scope">
-            <el-button size="small" type="danger" @click="removeVariable(scope.row)">
+            <el-button
+              class="table-first-action"
+              size="small"
+              type="danger"
+              @click="removeVariable(scope.row)"
+            >
               <template #icon><svg-icon icon-class="action-remove" /></template>
             </el-button>
             <el-button

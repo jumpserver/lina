@@ -2,12 +2,13 @@
   <TabPage
     v-model:active-menu="activeMenu"
     :submenu="tab.submenu"
-    style="--tab-page-icon-size: 16px"
+    :clear-query-keys-on-tab-change="treeQueryKeys"
   />
 </template>
 
 <script>
 import { TabPage } from '@/layout/components'
+import { assetTreeQueryKeys } from '@/views/assets/Asset/AssetList/components/useAssetListTree'
 
 export default {
   name: 'AssetAccountList',
@@ -16,11 +17,8 @@ export default {
   },
   data() {
     return {
-      isInit: true,
-      clickedRow: null,
-      iShowTree: true,
-      loading: true,
-      activeMenu: 'host',
+      activeMenu: 'account',
+      treeQueryKeys: [...assetTreeQueryKeys, 'include_descendants', 'activeTreeTab'],
       tab: {
         submenu: [
           {

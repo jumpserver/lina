@@ -23,6 +23,10 @@
           v-loading="tableLoading"
           :aria-busy="tableLoading"
           class="el-data-table__body compact-loading"
+          @pointermove.passive="trackColumnDivider"
+          @pointerleave="clearColumnDivider"
+          @scroll.capture.passive="clearColumnDivider"
+          @pointerdown.capture="handleColumnEdgeDown"
           @click.capture="handleColumnEdgeClick"
           @dblclick.capture="handleColumnEdgeClick"
         >
@@ -93,68 +97,81 @@
                 :prop="col.prop"
               >
                 <template #header="{ column }">
-                  <span
-                    class="column-header-content"
-                    :class="{ 'is-column-draggable': isColumnDraggable(col) }"
-                    :data-column-prop="col.prop"
-                  >
-                    <span v-if="!col.hideHeaderLabel" :title="col.label">{{ col.label }}</span>
-                    <el-tooltip
-                      v-if="col.helpTip"
-                      :show-after="500"
-                      :trigger="['hover', 'focus']"
-                      effect="dark"
-                      placement="bottom"
-                      popper-class="help-tips"
+                  <span class="column-header-label">
+                    <span
+                      class="column-header-content"
+                      :class="{ 'is-column-draggable': isColumnDraggable(col) }"
+                      :data-column-prop="col.prop"
                     >
-                      <template #content>
-                        <div v-sanitize="col.helpTip" />
-                      </template>
-                      <i
-                        :aria-label="col.label"
-                        class="fa fa-question-circle-o column-help-tip-icon"
+                      <span
+                        v-if="col.actionsMenuOnly"
+                        class="column-actions-icon"
                         role="img"
-                        tabindex="0"
-                        @click.stop
-                        @mousedown.stop
-                      />
-                    </el-tooltip>
-                    <button
-                      v-if="col.pinState?.visible"
-                      :aria-label="$t(col.pinState.pinned ? 'UnpinColumn' : 'PinColumn')"
-                      class="column-pin-button"
-                      :class="{
-                        'is-pinned': col.pinState.pinned,
-                        'is-new-pin': newlyPinnedColumn === col.prop
-                      }"
-                      :title="$t(col.pinState.pinned ? 'UnpinColumn' : 'PinColumn')"
-                      type="button"
-                      @click.stop="toggleColumnPin(col)"
-                      @mousedown.stop
-                      @pointerleave="newlyPinnedColumn = null"
-                      @blur="newlyPinnedColumn = null"
-                    >
-                      <svg
-                        aria-hidden="true"
-                        width="18"
-                        height="18"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.75"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
+                        :aria-label="col.label"
+                        :title="col.label"
                       >
-                        <g class="pin-needle">
-                          <g transform="rotate(45 12 12)">
-                            <path d="M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6Z" />
-                            <path d="M12 14v7" />
-                          </g>
-                        </g>
-                        <path class="pin-socket" d="M2 20h7" stroke-width="1.8" />
-                      </svg>
-                    </button>
+                        <svg-icon icon-class="list-actions" />
+                      </span>
+                      <span v-else-if="!col.hideHeaderLabel" :title="col.label">{{
+                        col.label
+                      }}</span>
+                      <el-tooltip
+                        v-if="col.helpTip"
+                        :show-after="500"
+                        :trigger="['hover', 'focus']"
+                        effect="dark"
+                        placement="bottom"
+                        popper-class="help-tips"
+                      >
+                        <template #content>
+                          <div v-sanitize="col.helpTip" />
+                        </template>
+                        <i
+                          :aria-label="col.label"
+                          class="fa fa-question-circle-o column-help-tip-icon"
+                          role="img"
+                          tabindex="0"
+                          @click.stop
+                          @mousedown.stop
+                        />
+                      </el-tooltip>
+                    </span>
                   </span>
+                  <button
+                    v-if="col.pinState?.visible"
+                    :aria-label="$t(col.pinState.pinned ? 'UnpinColumn' : 'PinColumn')"
+                    class="column-pin-button"
+                    :class="{
+                      'is-pinned': col.pinState.pinned,
+                      'is-new-pin': newlyPinnedColumn === col.prop
+                    }"
+                    :title="$t(col.pinState.pinned ? 'UnpinColumn' : 'PinColumn')"
+                    type="button"
+                    @click.stop="toggleColumnPin(col)"
+                    @mousedown.stop
+                    @pointerleave="newlyPinnedColumn = null"
+                    @blur="newlyPinnedColumn = null"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.75"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <g class="pin-needle">
+                        <g transform="translate(-1 1.5) rotate(45 12 12)">
+                          <path d="M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6Z" />
+                          <path d="M12 14v7" />
+                        </g>
+                      </g>
+                      <path class="pin-socket" d="M2 20h7" stroke-width="1.8" />
+                    </svg>
+                  </button>
                   <span
                     v-if="
                       tableAttrs.border &&
@@ -163,9 +180,12 @@
                     "
                     class="last-column-resize"
                     aria-hidden="true"
-                    @pointerdown.stop="resizeLastColumn($event, column)"
                     @click.stop
                   />
+                </template>
+
+                <template #filter-icon>
+                  <svg-icon icon-class="list-filter" />
                 </template>
 
                 <template
@@ -271,7 +291,10 @@ import { fitPager } from '@/components/Table/Pagination/useListPager'
 import inputModality from '@/components/Settings/inputModality'
 import { isColumnDraggable } from '@/components/Table/AutoDataTable/column-order'
 import {
+  getColumnDivider,
   getColumnFitWidth,
+  getColumnWidthLimit,
+  getColumnWidthPreview,
   isColumnResizeEdge
 } from '@/components/Table/AutoDataTable/column-width'
 import { useTableContentHeight } from './useTableContentHeight'
@@ -1200,6 +1223,8 @@ export default {
     this.debouncedGetListFromRemote = _debounce(this.getListFromRemote, 300)
   },
   beforeUnmount() {
+    this._cancelColumnResize?.()
+    this.clearColumnDivider()
     this.invalidateListRequest()
     // Element Plus 2.14 can queue several fixed-column measurements but cancels
     // only the last timer. Drop the pending widths before the header is detached.
@@ -1207,47 +1232,129 @@ export default {
   },
   methods: {
     isColumnDraggable,
-    // Element Plus omits allowDragLastColumn on its inline header. Keep the
-    // same drag guide and dragend event for lists ending in a data column.
-    resizeLastColumn(event, column) {
-      if (event.button !== 0 || !event.isPrimary) return
-      event.preventDefault()
-      const handle = event.currentTarget
+    clearColumnDivider() {
+      if (!this._dividerHeader || this._cancelColumnResize) return
+      this._dividerHeader.removeAttribute('data-divider')
+      this._dividerHeader = null
+    },
+    trackColumnDivider(event) {
+      if (event.pointerType === 'touch' || event.buttons || this._cancelColumnResize) return
+      const divider = getColumnDivider(event, this.$refs.table.$el)
+      if (this._dividerHeader !== divider?.header) this.clearColumnDivider()
+      if (!divider) return
+      // Keep hover state off the reactive table model so moving the pointer never redraws rows.
+      const { header, active } = divider
+      const state = active ? 'active' : 'near'
+      if (header.dataset.divider !== state) header.dataset.divider = state
+      if (this._dividerHeader !== header) this._dividerHeader = header
+    },
+    getResizeHeader(event) {
       const table = this.$refs.table.$el
-      const guide = table.querySelector('.el-table__column-resize-proxy')
-      const rect = handle.closest('th').getBoundingClientRect()
-      const left = rect.left - table.getBoundingClientRect().left
-      const widthAt = (e) => Math.max(30, Math.round(rect.width + e.clientX - event.clientX))
+      const divider = getColumnDivider(event, table)
+      if (divider?.active) return divider.header
+      const last = event.target.closest('th.el-table__cell:last-child')
+      if (
+        last?.classList.contains('is-column-resizable-header') &&
+        last.closest('.el-table') === table &&
+        this.tableAttrs.allowDragLastColumn !== false &&
+        !event.target.closest('button, .column-help-tip-icon, .el-table__column-filter-trigger') &&
+        isColumnResizeEdge(event, last)
+      ) {
+        return last
+      }
+    },
+    handleColumnEdgeDown(event) {
+      if (event.button !== 0 || !event.isPrimary || this._cancelColumnResize) return
+      const previousClickColumn = this._resizeClick?.columnId
+      this._resizeClick = null
+      const header = this.getResizeHeader(event)
+      this.clearColumnDivider()
+      if (!header) return
+      const table = this.$refs.table
+      const column = table.columns.find((item) => header.classList.contains(item.id))
+      if (!column?.resizable) return
+      // Own both sides of the edge before Element Plus or the column sorter takes it.
+      event.stopPropagation()
+      event.preventDefault()
+      const { width: startWidth } = header.getBoundingClientRect()
+      const originalWidth = column.width
+      const limit = Math.max(startWidth, getColumnWidthLimit(header))
+      const preview = !this.tableAttrs.fit && getColumnWidthPreview(header, startWidth)
+      const widthAt = (e) =>
+        Math.min(limit, Math.max(30, Math.round(startWidth + e.clientX - event.clientX)))
+      let frame
+      let width = startWidth
+      let moved = false
+      const applyWidth = (value) => {
+        if (value === column.width) return
+        column.width = value
+        table.doLayout()
+      }
       const move = (e) => {
-        guide.style.left = `${left + widthAt(e)}px`
+        if (e.pointerId !== event.pointerId) return
+        // If the mouse was released outside the window, keep the last drag
+        // position instead of following the pointer back into the page.
+        if (e.pointerType === 'mouse' && !(e.buttons & 1)) {
+          finish(e)
+          return
+        }
+        moved ||= Math.abs(e.clientX - event.clientX) >= 1
+        width = widthAt(e)
+        if (frame) return
+        frame = requestAnimationFrame(() => {
+          frame = null
+          if (preview) preview(width)
+          else applyWidth(width)
+        })
       }
       const finish = (e) => {
-        guide.style.display = 'none'
-        handle.removeEventListener('pointermove', move)
-        handle.removeEventListener('pointerup', finish)
-        handle.removeEventListener('lostpointercapture', finish)
-        if (e.type === 'pointerup') {
-          this.$emit('header-dragend', widthAt(e), rect.width, column, e)
+        if (e?.pointerId != null && e.pointerId !== event.pointerId) return
+        cancelAnimationFrame(frame)
+        window.removeEventListener('pointermove', move, true)
+        window.removeEventListener('pointerup', finish, true)
+        window.removeEventListener('pointercancel', finish, true)
+        window.removeEventListener('blur', finish)
+        this._cancelColumnResize = null
+        delete table.$el.dataset.resizingColumn
+        this.clearColumnDivider()
+        const released = e?.type === 'pointerup'
+        const finalWidth = released ? widthAt(e) : e?.type === 'pointermove' ? width : startWidth
+        const changed = Math.abs(finalWidth - startWidth) >= 1
+        // A fast drag can also generate a dblclick. Only two stationary clicks may auto-fit.
+        const clicked = released && !moved && !changed
+        this._resizeClick = {
+          columnId: clicked ? column.id : null,
+          allowAutoFit: clicked && previousClickColumn === column.id
         }
+        // The pointer can be released before the pending preview frame runs.
+        if (preview) preview(changed ? finalWidth : startWidth)
+        if (!changed) {
+          if (!preview) applyWidth(originalWidth)
+          return
+        }
+        applyWidth(finalWidth)
+        this.$emit('header-dragend', finalWidth, startWidth, column, e)
       }
-      handle.setPointerCapture(event.pointerId)
-      guide.style.display = ''
-      move(event)
-      handle.addEventListener('pointermove', move)
-      handle.addEventListener('pointerup', finish)
-      handle.addEventListener('lostpointercapture', finish)
+      header.setPointerCapture(event.pointerId)
+      this._cancelColumnResize = finish
+      this._dividerHeader = header
+      header.dataset.divider = 'active'
+      table.$el.dataset.resizingColumn = column.id
+      // Losing capture can precede pointerup. The release may target another
+      // cell, so follow the same pointer at the window until up or cancel.
+      window.addEventListener('pointermove', move, true)
+      window.addEventListener('pointerup', finish, true)
+      window.addEventListener('pointercancel', finish, true)
+      window.addEventListener('blur', finish)
     },
     handleColumnEdgeClick(event) {
-      const header = event.target.closest('th.el-table__cell')
-      const table = this.$refs.table
-      if (
-        !isColumnResizeEdge(event, header) ||
-        header.closest('.el-table') !== table.$el ||
-        event.target.closest('button, .column-help-tip-icon, .el-table__column-filter-trigger') ||
-        (header.matches(':last-child') && this.tableAttrs.allowDragLastColumn === false)
-      ) {
-        return
+      if (this._resizeClick && event.detail) {
+        event.stopPropagation()
+        if (event.type === 'click' || !this._resizeClick.allowAutoFit) return
       }
+      const header = this.getResizeHeader(event)
+      if (!header) return
+      const table = this.$refs.table
       const column = table.columns.find((item) => header.classList.contains(item.id))
       if (
         !column?.resizable ||
@@ -1263,12 +1370,7 @@ export default {
       if (event.type !== 'dblclick') return
 
       const previousWidth = header.getBoundingClientRect().width
-      const config = this.displayColumns.find((item) => item.prop === column.property)
-      const width = getColumnFitWidth(
-        header,
-        column.id,
-        config?.pinState && !config.pinOriginalFixed
-      )
+      const width = getColumnFitWidth(header, column.id)
       column.width = width
       table.doLayout()
       this.$emit('column-auto-fit', width, previousWidth, column)
@@ -1295,14 +1397,28 @@ export default {
       // 函数类型的 formatter 已经通过 :formatter 显式传递了
       // 但是我们需要保留 formatter 在 v-bind 中，以便 template slot 可以访问到
       // 所以这里不排除 formatter，而是在 el-data-table-column 中处理
-      const { helpTip, hideHeaderLabel, pinOriginalFixed, pinState, ...columnProps } = col
+      const {
+        helpTip,
+        hideHeaderLabel,
+        actionsMenuOnly,
+        pinOriginalFixed,
+        pinState,
+        ...columnProps
+      } = col
       const props = { align: this.columnsAlign, ...columnProps }
       // Put the drag marker on the header itself; older browsers cannot match :has().
-      if (isColumnDraggable(col)) {
-        props.labelClassName = [props.labelClassName, 'is-column-draggable-header']
-          .filter(Boolean)
-          .join(' ')
-      }
+      const resizable =
+        this.tableAttrs.border &&
+        col.resizable !== false &&
+        col.prop !== 'actions' &&
+        !['selection', 'expand', 'index'].includes(col.type)
+      props.labelClassName = [
+        props.labelClassName,
+        isColumnDraggable(col) && 'is-column-draggable-header',
+        resizable && 'is-column-resizable-header'
+      ]
+        .filter(Boolean)
+        .join(' ')
       if (col.type === 'index' && !props.index) {
         props.index = (index) => (this.page - 1) * this.size + index + 1
       }
@@ -1800,10 +1916,25 @@ export default {
     color: $color-blue;
   }
 
+  // Clip the outer label only. Double-click column fitting measures the full inner group.
+  .column-header-label {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    overflow: hidden;
+  }
+
   .column-header-content {
     display: inline-flex;
     vertical-align: middle;
     align-items: center;
+  }
+
+  .column-actions-icon {
+    display: inline-flex;
+    font-size: 14px;
+    color: var(--el-text-color-regular);
+    cursor: default;
   }
 
   .column-help-tip-icon {
@@ -1829,29 +1960,36 @@ export default {
     }
 
     .column-pin-button {
-      right: calc(10px + var(--list-table-scrollbar-size));
+      margin-inline-end: var(--list-table-scrollbar-size);
     }
   }
 
   .column-pin-button {
-    position: absolute;
-    top: 50%;
-    right: 10px;
-    transform: translateY(-50%);
+    display: inline-flex;
+    flex: none;
+    order: 3;
+    align-items: center;
+    justify-content: center;
+    margin-inline-start: 4px;
+    vertical-align: middle;
     visibility: hidden;
     opacity: 0;
-    padding: 2px 4px;
+    width: 26px;
+    height: 22px;
+    padding: 0;
+    line-height: 1;
     border: 0;
+    border-radius: 4px;
     color: var(--el-text-color-placeholder);
     background: transparent;
     cursor: pointer;
     transition:
       opacity 0.15s ease,
       visibility 0.15s ease,
-      color 0.15s ease;
+      background-color 0.15s ease;
 
     svg {
-      vertical-align: middle;
+      display: block;
       pointer-events: none;
     }
 
@@ -1869,8 +2007,10 @@ export default {
       }
     }
 
-    &:hover {
-      color: var(--el-color-primary);
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--page-heading-hover-bg);
+      }
     }
 
     &.is-pinned {
@@ -1899,12 +2039,31 @@ export default {
     position: relative;
   }
 
-  :deep(.column-header-content + .caret-wrapper) {
-    margin-left: 5px;
+  // Element Plus appends the sort and filter controls after the header slot.
+  :deep(th.el-table__cell > .cell:has(> .column-header-label)) {
+    display: flex;
+    align-items: center;
+    overflow: hidden;
   }
 
-  :deep(.column-header-content + .el-table__column-filter-trigger) {
-    margin-inline-start: 1px;
+  :deep(th.is-center > .cell) {
+    justify-content: center;
+  }
+
+  :deep(th.is-right > .cell) {
+    justify-content: flex-end;
+  }
+
+  :deep(.column-header-label ~ .caret-wrapper) {
+    flex: none;
+    order: 1;
+    margin-inline-start: 8px;
+  }
+
+  :deep(.column-header-label ~ .el-table__column-filter-trigger) {
+    flex: none;
+    order: 2;
+    margin-inline-start: 4px;
   }
 
   @media (hover: none) and (pointer: coarse) {
@@ -1914,7 +2073,6 @@ export default {
       padding: 0;
       visibility: visible;
       opacity: 0.55;
-      border-radius: 4px;
 
       &:not(.is-pinned),
       &:not(.is-pinned):hover {

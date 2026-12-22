@@ -221,15 +221,8 @@ export default {
     '$store.getters.currentOrg.id'() {
       clearAssetPageContext(this)
     },
-    $route(iNew, old) {
+    $route() {
       clearAssetPageContext(this)
-      const tab = iNew.query.tab
-      const oldTab = old.query.tab
-      // Adding an empty node_id changes the page cache key and loses keyboard focus.
-      if (tab !== oldTab && tab !== 'all' && iNew.query.node_id) {
-        iNew.query.node_id = ''
-        this.$router.push(iNew)
-      }
     },
     recentPlatformIds(newValue, oldValue) {
       this.setRecentPlatforms()
@@ -290,9 +283,12 @@ export default {
       await this.$nextTick()
       this.$refs.ListTable.onCreate({ query: createProps })
     },
+    reloadTable() {
+      this.$refs.ListTable.reloadTable()
+    },
     handleAssetBulkUpdate() {
       this.updateSelectedDialogSetting.visible = false
-      this.$refs.ListTable.reloadTable()
+      this.reloadTable()
     },
     async setRecentPlatforms() {
       const recentPlatforms = await this.$store.dispatch('assets/getRecentPlatforms')
@@ -319,7 +315,7 @@ export default {
       this.recentPlatforms = platforms
     },
     addAccountSuccess() {
-      this.$refs.ListTable.reloadTable()
+      this.reloadTable()
     }
   }
 }

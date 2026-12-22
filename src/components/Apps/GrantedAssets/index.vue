@@ -112,14 +112,12 @@ export default {
     const commonTreeSetting = {
       childrenPagination: true,
       countResource: 'asset',
-      showCountToggle: false,
       defaultMetricMode: 'asset_all',
       fillHeight: true,
       metricModes: ['asset_all'],
       notShowBuiltinTree: true,
       selectSyncToRoute: false,
       showAssetOrder: false,
-      showAmountTooltip: false,
       showAssets: false,
       showCollapse: true,
       showMetrics: false,
@@ -135,16 +133,49 @@ export default {
       selectedRows: [],
       treeSetting: {
         ...commonTreeSetting,
+        listTreeView: 'authorization',
         dataSource: authorizationTreeDataSource,
         readOnly: true,
         settingsCacheKey: `user-authorization-tree:${this.user}`,
         treeIcon: 'nav-monitors',
-        treeTitle: this.$t('AuthorizationTree'),
+        treeTitle: this.$t('AssetTree'),
         callback: {
           onSelected: (event, node) => this.handleAuthorizationSelected(node)
         }
       },
       additionalTreeViews: [
+        {
+          icon: 'nav-shapes',
+          name: TYPE_TREE_NAME,
+          title: this.$t('TypeTree'),
+          treeComponent: 'XTree',
+          treeSetting: {
+            ...commonTreeSetting,
+            amountInLabel: true,
+            amountPredicate: (node) =>
+              String(node?.id) === 'ROOT' ||
+              ['category', 'type', 'platform'].includes(node?.meta?.type),
+            assetIconMode: 'type',
+            amountTypes: ['category', 'type', 'platform'],
+            childrenPagination: false,
+            listTreeView: 'types',
+            dataSource: typeTreeDataSource,
+            edit: {
+              drag: {
+                isMove: false
+              }
+            },
+            expandRootInGlobalOrg: true,
+            lazyLoad: false,
+            readOnly: true,
+            settingsCacheKey: `user-type-tree:${this.user}`,
+            treeIcon: 'nav-shapes',
+            treeTitle: this.$t('TypeTree'),
+            callback: {
+              onSelected: (event, node) => this.handleTypeSelected(node)
+            }
+          }
+        },
         {
           icon: 'action-star',
           name: FAVORITE_TREE_NAME,
@@ -153,7 +184,9 @@ export default {
           treeSetting: {
             ...commonTreeSetting,
             beforeRemove: (node) => this.confirmFavoriteFolderRemove(node),
+            listTreeView: 'favorites',
             dataSource: favoriteTreeDataSource,
+            getNodeAmountTitle: () => this.$t('TreeAmountTipFavorites'),
             edit: {
               drag: {
                 isMove: false
@@ -173,37 +206,6 @@ export default {
             showUpdate: (node) => this.isEditableFavoriteFolderNode(node),
             callback: {
               onSelected: (event, node) => this.handleFavoriteSelected(node)
-            }
-          }
-        },
-        {
-          icon: 'nav-shapes',
-          name: TYPE_TREE_NAME,
-          title: this.$t('TypeTree'),
-          treeComponent: 'XTree',
-          treeSetting: {
-            ...commonTreeSetting,
-            amountInLabel: true,
-            amountPredicate: (node) =>
-              String(node?.id) === 'ROOT' ||
-              ['category', 'type', 'platform'].includes(node?.meta?.type),
-            assetIconMode: 'type',
-            amountTypes: ['category', 'type', 'platform'],
-            childrenPagination: false,
-            dataSource: typeTreeDataSource,
-            edit: {
-              drag: {
-                isMove: false
-              }
-            },
-            expandRootInGlobalOrg: true,
-            lazyLoad: false,
-            readOnly: true,
-            settingsCacheKey: `user-type-tree:${this.user}`,
-            treeIcon: 'nav-shapes',
-            treeTitle: this.$t('TypeTree'),
-            callback: {
-              onSelected: (event, node) => this.handleTypeSelected(node)
             }
           }
         }

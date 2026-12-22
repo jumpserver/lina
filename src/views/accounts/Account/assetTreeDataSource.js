@@ -1,3 +1,4 @@
+import { createNodeAssetListSetting } from '@/components/Apps/AssetTreeTable/nodeAssetTree'
 import { createNodeAssetTreeDataSource } from '@/components/Tree/NodeAssetTree/dataSource'
 
 function resourceItems(nodes = []) {
@@ -10,22 +11,33 @@ function resourceItems(nodes = []) {
   return [...resources.values()]
 }
 
-export function createAccountAssetTreeDataSource(request) {
-  return createNodeAssetTreeDataSource(request, {
+export function createAccountTreeSetting(vm, { url, ...settings }) {
+  // Use the stable list endpoint, independent of the table's current filters and selection.
+  const dataSource = createNodeAssetTreeDataSource(vm.$axios, {
     metrics: {
       method: 'post',
-      url: '/api/v1/accounts/accounts/tree-metrics/',
+      url: `${url}tree-metrics/`,
       when: ({ nodes }) => resourceItems(nodes).length > 0,
       empty: { results: [] },
-      data: ({ mode, nodes }) => {
+      data: ({ mode, nodes, includeDirect }) => {
         const resources = resourceItems(nodes)
+        const hasNodes = resources.some(({ type }) => type === 'node')
         return {
           resources,
-          ...(mode === 'account_direct' && resources.some(({ type }) => type === 'node')
-            ? { include_descendants: false }
-            : {})
+          ...(hasNodes && includeDirect && { include_direct: true }),
+          ...(hasNodes && mode === 'account_direct' && { include_descendants: false })
         }
       }
     }
+  })
+  return createNodeAssetListSetting(vm, {
+    url,
+    countResource: 'account',
+    countUrl: '',
+    showAccountScope: true,
+    metricModes: ['account_all', 'account_direct'],
+    defaultMetricMode: 'account_all',
+    dataSource,
+    ...settings
   })
 }

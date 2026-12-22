@@ -1,5 +1,6 @@
 const MAX_CONTENT_WIDTH = 360
 const MAX_SAMPLE_ROWS = 15
+const RESIZE_DISTANCE = 8
 
 // Match the resize handle used by Element Plus and keep it out of column reordering.
 export function isColumnResizeEdge(event, header) {
@@ -7,7 +8,30 @@ export function isColumnResizeEdge(event, header) {
   if (event.target?.closest('.last-column-resize')) return true
   const { right, width } = header.getBoundingClientRect()
   const distance = right - event.clientX
-  return width > 12 && distance >= 0 && distance < 8
+  return width > 12 && distance >= 0 && distance < RESIZE_DISTANCE
+}
+
+// A shared edge always belongs to the column on its left, even when approached from the right.
+export function getColumnDivider(event, table) {
+  const cell = event.target.closest('th.el-table__cell')
+  if (!cell || cell.closest('.el-table') !== table) return
+
+  const rect = cell.getBoundingClientRect()
+  const left = event.clientX - rect.left
+  const right = rect.right - event.clientX
+  const previous = cell.previousElementSibling
+  const hasRight = cell.matches('.is-column-resizable-header:not(:last-child)')
+  const hasLeft =
+    (!hasRight || left < right) &&
+    previous?.classList.contains('is-column-resizable-header') &&
+    // Horizontal scrolling can place a fixed column over its neighbour.
+    Math.abs(previous.getBoundingClientRect().right - rect.left) < 1
+  if (!hasLeft && !hasRight) return
+
+  const active =
+    (hasLeft ? left : right) < RESIZE_DISTANCE &&
+    !event.target.closest('button, .column-help-tip-icon, .el-table__column-filter-trigger')
+  return { header: hasLeft ? previous : cell, active }
 }
 
 function getGroupContentWidth(cell, selector) {
@@ -58,32 +82,78 @@ function getCellContentWidth(cell, range) {
   return Math.ceil(width + 8)
 }
 
-export function getColumnFitWidth(header, columnId, canPin) {
-  const table = header.closest('.el-table')
+function getHeaderContentWidth(header) {
   const cell = header.querySelector('.cell')
   let width = getGroupContentWidth(cell, '.column-header-content')
-  // Centered titles need clearance on both sides when the pin reappears.
-  if (canPin) {
-    width += header.classList.contains('is-center') ? 64 : 32
-  }
-  for (const control of cell.querySelectorAll('.caret-wrapper, .el-table__column-filter-trigger')) {
+  const controls = '.caret-wrapper, .column-pin-button, .el-table__column-filter-trigger'
+  for (const control of cell.querySelectorAll(controls)) {
     const style = getComputedStyle(control)
     width +=
       control.getBoundingClientRect().width +
       Number.parseFloat(style.marginLeft) +
       Number.parseFloat(style.marginRight)
   }
+  return Math.ceil(width)
+}
 
-  // Keep the divider reachable when a pinned column contains a very long value.
-  let limit = Infinity
+// Leave room for the other pinned columns and keep the divider reachable.
+export function getColumnWidthLimit(header) {
   const fixed = '.el-table-fixed-column--left, .el-table-fixed-column--right'
-  if (header.matches(fixed)) {
-    limit = table.clientWidth
-    for (const sibling of header.parentElement.querySelectorAll(fixed)) {
-      if (sibling !== header) limit -= sibling.offsetWidth
-    }
-    limit = Math.max(width, limit)
+  if (!header.matches(fixed)) return Infinity
+  let limit = header.closest('.el-table').clientWidth
+  for (const sibling of header.parentElement.querySelectorAll(fixed)) {
+    if (sibling !== header) limit -= sibling.offsetWidth
   }
+  return limit
+}
+
+// At the right scroll limit, shrinking the table would also shrink scrollLeft
+// and cancel the divider's movement. Let the trailing spacer take up that slack.
+const RESIZE_SCROLL_OFFSET = '--column-resize-scroll-offset'
+
+function reserveColumnScroll(body) {
+  const viewport = body.closest('.el-scrollbar__wrap')
+  if (viewport?.scrollLeft > 0) {
+    viewport.style.setProperty(RESIZE_SCROLL_OFFSET, `${Math.ceil(viewport.scrollLeft)}px`)
+  }
+}
+
+// Keep the final position on release, then reclaim space as the user scrolls back.
+export function releaseColumnScroll(viewport) {
+  const offset = Number.parseFloat(viewport.style.getPropertyValue(RESIZE_SCROLL_OFFSET))
+  if (!offset) return
+  const left = Math.ceil(viewport.scrollLeft)
+  if (left >= offset) return
+  if (left <= 0) viewport.style.removeProperty(RESIZE_SCROLL_OFFSET)
+  else viewport.style.setProperty(RESIZE_SCROLL_OFFSET, `${left}px`)
+}
+
+// AutoDataTable renders its header and rows in one fixed-layout table. Updating
+// the colgroup previews every row without re-rendering cell components on each frame.
+export function getColumnWidthPreview(header, startWidth) {
+  const body = header.closest('table.el-table__body')
+  const col = body?.querySelector('colgroup')?.children[header.cellIndex]
+  if (!col?.style.width || header.colSpan !== 1) return
+  reserveColumnScroll(body)
+  // Element Plus must also move the sticky offsets of any following pinned columns.
+  if (
+    header.nextElementSibling?.matches('.el-table-fixed-column--left') ||
+    header.matches('.el-table-fixed-column--right')
+  ) {
+    return
+  }
+
+  const initialWidth = Number.parseFloat(body.style.width) || body.getBoundingClientRect().width
+  return (width) => {
+    col.style.width = `${width}px`
+    body.style.width = `${initialWidth + width - startWidth}px`
+  }
+}
+
+export function getColumnFitWidth(header, columnId) {
+  const table = header.closest('.el-table')
+  let width = getHeaderContentWidth(header)
+  const limit = Math.max(width, getColumnWidthLimit(header))
 
   // An explicit fit measures every rendered row, including fixed-width columns
   // and values beyond the sample and width limits used for initial layout.
@@ -126,9 +196,7 @@ export function getRenderedColumnWidths(root, columns) {
   if (!table?.offsetWidth) {
     return {}
   }
-  const adaptiveColumns = new Map(
-    columns.filter((col) => col.fitWidth !== false).map((col) => [col.prop, col])
-  )
+  const columnsByProp = new Map(columns.map((col) => [col.prop, col]))
   // Always measure the same leading rows, regardless of page size or scroll position.
   const body = table.querySelector('.el-table__body > tbody')
   const rows = Array.prototype.slice.call(body?.rows || [], 0, MAX_SAMPLE_ROWS)
@@ -138,17 +206,21 @@ export function getRenderedColumnWidths(root, columns) {
     '.el-table__header-wrapper th, .el-table__body-header th'
   )) {
     const prop = header.querySelector('[data-column-prop]')?.dataset.columnProp
-    const col = adaptiveColumns.get(prop)
+    const col = columnsByProp.get(prop)
     const columnClass = Array.from(header.classList).find((name) =>
       /^el-table_\d+_column_\d+$/.test(name)
     )
     if (!col || !columnClass) {
       continue
     }
+    // Even a fixed-width column needs space for its inline header controls.
+    // Keep skipping its data rows, and let a manual resize override this measurement.
+    if (col.fitWidth === false) {
+      if (col.pinState?.visible || col.sortable) widths[prop] = getHeaderContentWidth(header)
+      continue
+    }
     const isActions = prop === 'actions'
-    let width = isActions
-      ? getGroupContentWidth(header.querySelector('.cell'), '.column-header-content')
-      : 0
+    let width = getHeaderContentWidth(header)
     for (const row of rows) {
       const cell = row.querySelector(`td.${columnClass} > .cell`)
       if (cell) {

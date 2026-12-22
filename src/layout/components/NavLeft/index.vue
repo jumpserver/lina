@@ -11,6 +11,7 @@
         ref="menu"
         active-text-color="var(--menu-text-active)"
         background-color="var(--menu-bg)"
+        :class="{ 'is-pointer': isCollapse && pointerInteraction }"
         :collapse="isCollapse"
         :collapse-transition="false"
         :default-active="activeMenu"
@@ -19,6 +20,10 @@
         :unique-opened="false"
         class="left-menu"
         mode="vertical"
+        :popper-class="
+          pointerInteraction ? 'sidebar-submenu-popper is-pointer' : 'sidebar-submenu-popper'
+        "
+        @pointerover="isCollapse && markPointerInteraction()"
       >
         <sidebar-item
           v-for="route in currentViewRoute.children"
@@ -50,6 +55,7 @@
 
 <script>
 import { mapGetters } from 'vuex'
+import inputModality, { markPointerInteraction } from '@/components/Settings/inputModality'
 import SidebarItem from './SidebarItem'
 import ViewSwitcher from '../NavHeader/ViewSwitcher'
 import Organization from '../NavHeader/Organization'
@@ -60,6 +66,7 @@ export default {
     ViewSwitcher,
     Organization
   },
+  mixins: [inputModality],
   props: {
     showOrganization: Boolean
   },
@@ -114,6 +121,7 @@ export default {
     this.removeMenuGuard?.()
   },
   methods: {
+    markPointerInteraction,
     async revealActiveMenu() {
       await this.$nextTick()
       const wrap = this.$refs.menuScroll?.wrapRef
@@ -219,7 +227,7 @@ export default {
     width: 100%;
     height: 32px;
     min-width: 0;
-    padding: 0 8px;
+    padding: 0 9px;
     border: 0;
     border-radius: 4px;
     background: transparent;

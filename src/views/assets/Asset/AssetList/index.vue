@@ -3,15 +3,14 @@
     v-if="!loading"
     v-model:active-menu="config.activeMenu"
     :submenu="config.submenu"
-    style="--tab-page-icon-size: 16px"
-    @tab-click="handleTabClick"
+    :clear-query-keys-on-tab-change="assetTreeQueryKeys"
   />
 </template>
 
 <script>
+import { assetTreeQueryKeys } from './components/useAssetListTree'
 import { TabPage } from '@/layout/components'
 import { assetCategoryIcons } from '@/icons/assetCategoryIcons'
-import * as _ from 'lodash-es'
 
 export default {
   name: 'Index',
@@ -20,6 +19,7 @@ export default {
   },
   data() {
     return {
+      assetTreeQueryKeys,
       loading: true,
       config: {
         activeMenu: 'all',
@@ -91,19 +91,6 @@ export default {
       }
       this.loading = false
     })
-  },
-  methods: {
-    handleTabClick(tab) {
-      // 这样不行，会闪
-      // const query = _.cloneDeep(this.$route.query)
-      // const newQuery = {
-      //   ...query,
-      //   tab: tab.name
-      // }
-      // this.$nextTick(() => {
-      //   this.$router.replace({ query: newQuery })
-      // })
-    }
   }
 }
 </script>

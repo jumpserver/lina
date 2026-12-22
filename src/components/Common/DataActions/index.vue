@@ -6,12 +6,15 @@
         v-show="action.dropdown.length > 0"
         :class="[action.name, action.class, { grouped: action.grouped }]"
         :popper-class="action.popperClass"
+        :popper-options="action.popperOptions"
+        :show-arrow="action.showArrow"
         :show-timeout="action.showTimeout ?? 150"
         :size="action.size"
         :split-button="!!action.split"
         :type="action.type"
         :trigger="action.trigger || 'click'"
         class="action-item"
+        max-height="60vh"
         :placement="action.placement || 'bottom-start'"
         @click="handleClick(action)"
         @command="handleDropdownCallback"
@@ -40,7 +43,7 @@
         </el-button>
 
         <template #dropdown>
-          <el-dropdown-menu style="overflow: auto; max-height: 60vh">
+          <el-dropdown-menu>
             <li
               v-if="action.dropdownTitle"
               role="presentation"
@@ -307,6 +310,8 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+@use '@/styles/mixin';
+
 :global(.dropdown-label-tooltip) {
   max-width: min(380px, calc(100vw - 32px));
   overflow-wrap: anywhere;
@@ -457,23 +462,7 @@ export default {
       .is-text
     )
   ) {
-    --el-button-hover-text-color: var(--el-text-color-regular);
-    --el-button-hover-bg-color: var(--el-fill-color-darker);
-    --el-button-hover-border-color: var(--el-border-color);
-    --el-button-active-text-color: var(--el-button-hover-text-color);
-    --el-button-active-bg-color: var(--el-button-hover-bg-color);
-    --el-button-active-border-color: var(--el-button-hover-border-color);
-
-    &:not(.is-disabled, .is-loading):is(:hover, :focus-visible, :active, [aria-expanded='true']) {
-      color: var(--el-button-hover-text-color);
-      background-color: var(--el-button-hover-bg-color);
-      border-color: var(--el-button-hover-border-color);
-
-      .el-icon,
-      .pre-icon {
-        color: inherit;
-      }
-    }
+    @include mixin.table-action-button;
   }
 
   :deep(.action-item.el-button.el-button--primary.is-plain),

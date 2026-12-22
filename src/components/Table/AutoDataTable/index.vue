@@ -1,5 +1,9 @@
 <template>
-  <div class="auto-data-table" @scroll.capture.passive="handleCellScroll">
+  <div
+    class="auto-data-table"
+    :style="{ '--trailing-actions-width': trailingActionsWidth }"
+    @scroll.capture.passive="handleCellScroll"
+  >
     <div v-loading="loading" class="auto-data-table__content compact-loading">
       <DataTable
         v-bind="$attrs"
@@ -39,12 +43,14 @@ import {
   captureColumnScroll,
   fitTextColumnWidths,
   getRenderedColumnWidths,
-  isColumnResizeEdge
+  isColumnResizeEdge,
+  releaseColumnScroll
 } from './column-width'
 import * as _ from 'lodash-es'
 import { markRaw, toRaw } from 'vue'
 
 const DEFAULT_SELECTION_COLUMN_WIDTH = 48
+const NARROW_ACTION_COLUMN_WIDTH = '52px'
 const DEFAULT_HIDDEN_COLUMN_NAMES = new Set(['id'])
 const MAX_PINNED_COLUMNS = 3
 
@@ -113,6 +119,10 @@ export default {
     }
   },
   computed: {
+    trailingActionsWidth() {
+      const last = this.iConfig.columns.at(-1)
+      return last?.prop === 'actions' && last.fixed === 'right' ? last.width : '0px'
+    },
     tableColumnsStorage() {
       // Some lists assign their URL after mounting; wait for their real identity.
       if (!this.config.name && !this.config.url) return null
@@ -263,14 +273,26 @@ export default {
       })
     },
     handleCellScroll(event) {
-      if (event.target?.matches?.(CELL_SELECTOR)) updateCellOverflow(event.target)
+      const target = event.target
+      if (target?.matches?.(CELL_SELECTOR)) updateCellOverflow(target)
+      else if (target?.classList?.contains('el-scrollbar__wrap')) releaseColumnScroll(target)
     },
-    handleColumnResize(width, previousWidth, column) {
+    handleColumnResize(width, previousWidth, column, event) {
       // Element Plus also emits dragend on a click without a resize.
       if (!column.property || Math.abs(width - previousWidth) < 1) {
         return
       }
       this.resizedColumnWidths[column.property] = width
+      // A manual drag should settle exactly where the preview stopped. Re-fitting
+      // all columns here would move other dividers, including pinned ones.
+      if (event && this.iConfig.tableAttrs?.fit === false) {
+        this.commitColumnWidths(
+          this.iConfig.columns.map((col) =>
+            col.prop === column.property ? { ...col, width: `${width}px` } : col
+          )
+        )
+        return
+      }
       this.scheduleColumnFit()
     },
     initPinningMediaQuery() {
@@ -333,6 +355,7 @@ export default {
     },
     fitColumnsToContainer(sourceColumns = this.iConfig.columns, observedWidth = 0) {
       if (
+        this.$el?.querySelector?.('.el-table[data-resizing-column]') ||
         !Array.isArray(sourceColumns) ||
         sourceColumns.length === 0 ||
         Object.keys(this.naturalColumnWidths).length === 0
@@ -363,12 +386,27 @@ export default {
       const availableWidth = Math.max(0, Math.floor(containerWidth - selectionWidth))
 
       const contentWidths = getRenderedColumnWidths(this.$el, sourceColumns)
+      const narrowView = window.innerWidth < 720
       const naturalColumns = sourceColumns.map((currentColumn) => {
         const col = { ...currentColumn }
+        // Leave custom action cells and the resource picker's +/- controls intact.
+        if (
+          col.prop === 'actions' &&
+          col.formatter?.name === 'ActionsFormatter' &&
+          !col.hideHeaderLabel
+        ) {
+          col.actionsMenuOnly = narrowView
+          if (narrowView) {
+            col.width = NARROW_ACTION_COLUMN_WIDTH
+            return col
+          }
+        }
         const naturalWidth = this.naturalColumnWidths[col.prop]
         if (naturalWidth || this.resizedColumnWidths[col.prop]) {
+          const pinnedWidth = col.pinState?.pinned && Number.parseFloat(col.width)
           const width =
-            this.resizedColumnWidths[col.prop] ??
+            this.resizedColumnWidths[col.prop] ||
+            pinnedWidth ||
             Math.max(Number.parseFloat(naturalWidth) || 0, contentWidths[col.prop] || 0)
           col.width = `${width}px`
           delete col.minWidth
@@ -791,21 +829,50 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+// The floating column ignores pointer events. Keep the cursor over pins and resize handles too.
+:global(body:has(th.is-column-draggable-header.sortable-ghost) *) {
+  cursor: grabbing !important;
+}
+
 .auto-data-table {
   width: 100%;
   min-width: 0;
 
-  :deep(th.is-column-draggable-header > .cell) {
-    cursor: grab;
+  // Fill the space left by a narrower table before the trailing actions. An
+  // unsized cell absorbs only the spare width, keeping every data column stable.
+  :deep(.el-table--layout-auto .el-table__body-wrapper .el-scrollbar__wrap > .el-scrollbar__view) {
+    min-width: calc(100% + var(--column-resize-scroll-offset, 0px));
+  }
+
+  :deep(.el-table--layout-auto .el-table__body) {
+    min-width: 100%;
+  }
+
+  :deep(.el-table--layout-auto .el-table__body > :is(thead, tbody) > tr::after) {
+    content: '';
+    display: table-cell;
+    position: sticky;
+    right: var(--trailing-actions-width);
+    background-color: inherit;
+    border-bottom: var(--el-table-border);
+  }
+
+  :deep(.el-table--layout-auto .el-table__body .el-table-fixed-column--right:last-child) {
+    left: calc(100% - var(--trailing-actions-width));
+  }
+
+  :deep(.el-table__header tr),
+  :deep(.el-table__body-header tr) {
+    cursor: pointer;
     user-select: none;
   }
 
-  :deep(th.sortable-chosen > .cell) {
+  :deep(th.is-column-draggable-header.sortable-chosen) {
     cursor: grabbing;
   }
 
-  // Element Plus sets the resize cursor on body; the cell's grab cursor must yield to it.
-  body[style*='cursor: col-resize'] & :deep(th > .cell) {
+  // Element Plus sets the resize cursor on body.
+  body[style*='cursor: col-resize'] & :deep(th) {
     cursor: col-resize;
   }
 
@@ -835,21 +902,38 @@ export default {
     white-space: nowrap !important;
   }
 
-  :deep(.el-table__body td.el-table__cell > .cell.is-clipped) {
+  :deep(.el-table__body td.el-table__cell .is-clipped) {
     overflow: auto hidden !important;
+    text-overflow: clip;
     scrollbar-width: none;
     -ms-overflow-style: none;
+
+    // Fade only the edges that hide content. Keep the ends of a fully
+    // scrolled value and controls outside the scrollport readable.
+    --cell-fade-size: min(28px, 25%);
+    --cell-fade-left: 0px;
+    --cell-fade-right: var(--cell-fade-size);
+    --cell-fade: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--cell-fade-left),
+      #000 calc(100% - var(--cell-fade-right)),
+      transparent
+    );
+    -webkit-mask-image: var(--cell-fade);
+    mask-image: var(--cell-fade);
   }
 
-  :deep(.el-table__body td.el-table__cell .cell::-webkit-scrollbar) {
+  :deep(.el-table__body td.el-table__cell .is-clipped.has-left-overflow) {
+    --cell-fade-left: var(--cell-fade-size);
+  }
+
+  :deep(.el-table__body td.el-table__cell .is-clipped.is-scrolled-end) {
+    --cell-fade-right: 0px;
+  }
+
+  :deep(.el-table__body td.el-table__cell .is-clipped::-webkit-scrollbar) {
     display: none;
-  }
-
-  // The hidden scrollbar gives no sign of a cut-off value. Fade its trailing edge
-  // until the value is scrolled to the end (`cell-overflow.js` sets the classes).
-  :deep(.el-table__body td.el-table__cell .cell.is-clipped:not(.is-scrolled-end)) {
-    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
-    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
   }
 
   :deep(.el-table__body td.el-table__cell .cell *) {

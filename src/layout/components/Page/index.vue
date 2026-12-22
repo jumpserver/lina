@@ -67,7 +67,6 @@ import PageContent from './PageContent'
 import EnterpriseUpgradeMask from './EnterpriseUpgradeMask.vue'
 import UserConfirmDialog from '@/components/Apps/UserConfirmDialog/index.vue'
 import { toSentenceCase } from '@/utils/common/index'
-import { isSubPageRoute } from '@/utils/vue'
 import i18n from '@/i18n/i18n'
 import pageContentLayout from '../pageContentLayout'
 
@@ -147,16 +146,13 @@ export default {
     },
     canGoBack() {
       if (this.goBack) return true
-      // Sidebar menu pages are navigation roots; only their sub-pages
-      // (detail, create, update…) offer a way back.
-      if (isSubPageRoute(this.$route.name, this.$route.meta?.view) === false) {
-        return false
+      // Recheck the router's history entry on navigation, including cached
+      // pages and tab changes. A direct entry has no in-app back target.
+      const { history } = window
+      if (this.$route.fullPath && history.state?.back !== undefined) {
+        return Boolean(history.state.back)
       }
-      // History length also counts forward entries after returning to the first tab.
-      return (
-        window.navigation?.canGoBack ??
-        (Boolean(window.history.state?.back) || window.history.length > 2)
-      )
+      return window.navigation?.canGoBack ?? history.length > 2
     },
     iHelpMessage() {
       return this.helpMessage || this.helpTip
@@ -248,22 +244,34 @@ export default {
 
 .dashboard-icon,
 .el-button.go-back {
-  width: 30px;
-  height: 30px;
   margin-inline-end: 10px;
-  padding: var(--page-heading-icon-inset);
-  min-height: 30px;
-  min-width: 30px;
 }
 
 .dashboard-icon {
   display: inline-flex;
   box-sizing: border-box;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  padding: var(--page-heading-icon-inset);
   font-size: 18px;
   color: var(--el-text-color-secondary);
 }
 
 .el-button.go-back {
+  --el-button-hover-bg-color: var(--page-heading-hover-bg);
+  --el-button-hover-text-color: var(--el-button-text-color);
+  --el-button-active-bg-color: var(--page-heading-hover-bg);
+  --el-button-active-text-color: var(--el-button-text-color);
+
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  align-self: center;
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
   border: none;
   border-radius: var(--list-corner-radius, 4px);
 }
@@ -275,12 +283,11 @@ export default {
   align-items: center;
   justify-content: center;
   font-size: 18px;
-  font-weight: 600;
 }
 
 .go-back :deep(.el-icon svg) {
-  width: 18px;
-  height: 18px;
+  width: 1em;
+  height: 1em;
   display: block;
 }
 

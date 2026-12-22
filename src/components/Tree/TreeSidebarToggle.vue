@@ -47,11 +47,6 @@ defineProps({ expanded: Boolean })
   cursor: pointer;
   transition: background-color 0.15s;
 
-  // Keep the center aligned with the refresh icon in the root row.
-  &.tree-collapse-trigger {
-    margin-inline: calc((var(--tree-tool-size) - var(--toggle-size)) / 2);
-  }
-
   > svg {
     width: var(--table-tool-icon-size);
     height: var(--table-tool-icon-size);

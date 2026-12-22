@@ -376,18 +376,10 @@ export default {
 @use '../../../XTree/toolbar' as treeToolbar;
 
 .z-tree__title {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  gap: 6px;
-  padding-left: 6px;
-  color: var(--tree-text-color);
-  font: 400 var(--tree-title-size)/1.5 var(--tree-font-family);
+  @include treeToolbar.title;
 
   .el-icon {
-    flex: none;
-    color: var(--el-color-primary);
-    font-size: 15px;
+    @include treeToolbar.title-icon;
   }
 
   > span {

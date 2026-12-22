@@ -10,7 +10,7 @@
   >
     <div class="label-formatter-col">
       <span v-if="!iLabels.length" class="label-empty">-</span>
-      <div v-else class="label-wrapper">
+      <div v-else ref="labelWrapper" class="label-wrapper">
         <ILabel
           v-for="label of iLabels"
           :key="getLabelIdentity(label)"
@@ -176,6 +176,7 @@ import Dialog from '@/components/Dialog'
 import ILabel from '@/components/Widgets/ILabel'
 import GenericCreateUpdateForm from '@/layout/components/GenericCreateUpdateForm'
 import { getLabelCreateFormConfig } from '@/views/labels/formConfig'
+import { updateCellOverflow } from '../AutoDataTable/cell-overflow'
 import LabelSelector from '../labelSelector'
 import BaseFormatter from './base.vue'
 
@@ -378,8 +379,10 @@ export default {
       const path = new URL(this.url, location.origin).pathname
       const url = `${path}${this.row.id}/`
       this.$axios.patch(url, { labels: this.draftLabels }).then(() => {
-        this.iLabels = _.cloneDeep(this.draftLabels)
-        this.initial = _.cloneDeep(this.draftLabels)
+        this.setLabels(this.draftLabels)
+        this.$nextTick(() => {
+          if (this.$refs.labelWrapper) updateCellOverflow(this.$refs.labelWrapper)
+        })
         this.$emit('input', this.iLabels)
         this.$message.success(this.$tc('UpdateSuccessMsg'))
         this.showDialog = false

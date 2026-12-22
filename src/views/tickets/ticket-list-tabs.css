@@ -30,11 +30,16 @@
 }
 
 .ticket-list-tabs :deep(.el-tabs__item) {
+  gap: 6px;
   height: var(--ticket-tab-height);
   padding: 0 24px;
   font-size: 14px;
   font-weight: 500;
   color: var(--el-text-color-primary, #303133);
+}
+
+.ticket-list-tabs :deep(.el-tabs__item > .svg-icon) {
+  padding: 0;
 }
 
 .ticket-list-tabs :deep(.el-tabs__nav > .el-tabs__active-bar + .el-tabs__item) {

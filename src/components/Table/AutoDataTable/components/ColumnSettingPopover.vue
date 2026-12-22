@@ -484,6 +484,8 @@ $list-inset: 6px;
 $row-inset: 2px;
 $grip-width: 26px;
 $row-gap: 4px;
+$content-size: 12px;
+$secondary-size: 11px;
 
 .column-settings {
   --column-row-height: 34px;
@@ -491,7 +493,7 @@ $row-gap: 4px;
   flex-direction: column;
   min-height: 0;
   color: var(--el-text-color-primary);
-  font-size: 13px;
+  font-size: $content-size;
   outline: none;
 
   button:focus-visible {
@@ -509,7 +511,7 @@ $row-gap: 4px;
   }
 
   &__heading strong {
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 600;
   }
 
@@ -518,7 +520,7 @@ $row-gap: 4px;
     border-radius: 10px;
     background: var(--el-fill-color-light);
     color: var(--el-text-color-regular);
-    font-size: 12px;
+    font-size: $secondary-size;
     line-height: 20px;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
@@ -534,7 +536,6 @@ $row-gap: 4px;
     padding: 0;
     color: var(--el-text-color-regular);
     background-color: transparent;
-    font-size: 13px;
     cursor: pointer;
 
     &:hover {
@@ -563,7 +564,7 @@ $row-gap: 4px;
       min-height: 29px;
       padding: 0 9px;
       border-radius: 6px;
-      font-size: 13px;
+      font-size: $content-size;
     }
 
     :deep(.el-input__prefix-inner .el-icon) {
@@ -579,7 +580,6 @@ $row-gap: 4px;
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-gutter: stable;
-    scrollbar-width: thin;
 
     // Keep the search input still when a panel opens above the button.
     .column-settings-popper[data-popper-placement^='top'] & {
@@ -604,7 +604,7 @@ $row-gap: 4px;
     justify-content: flex-end;
     min-width: 65px;
     min-height: 28px;
-    font-size: 12px;
+    font-size: $secondary-size;
     text-align: end;
     line-height: 1.35;
   }
@@ -618,7 +618,7 @@ $row-gap: 4px;
     :deep(.el-checkbox__label) {
       padding: 0 0 0 8px;
       color: var(--el-text-color-regular);
-      font-size: 12px;
+      font-size: $secondary-size;
       font-weight: 400;
       line-height: 1.35;
     }
@@ -739,7 +739,7 @@ $row-gap: 4px;
       min-width: 0;
       gap: 6px;
       padding: 0 0 0 8px;
-      font-size: 13px;
+      font-size: $content-size;
       font-weight: 400;
       color: var(--el-text-color-regular);
     }

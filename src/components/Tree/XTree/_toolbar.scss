@@ -1,3 +1,37 @@
+@mixin header {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 6px;
+  box-sizing: border-box;
+  min-width: 0;
+  height: var(--tree-table-header-height, 42px);
+  padding: 0 8px 0 6px;
+  border-bottom: 1px solid var(--panel-border-color, var(--el-border-color));
+  background: var(--el-bg-color);
+}
+
+@mixin title {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  height: var(--tree-tool-size);
+  padding: 0 8px;
+  color: var(--tree-text-color);
+  font: 400 var(--tree-title-size)/1.5 var(--tree-font-family);
+}
+
+@mixin title-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--x-tree-icon-size);
+  color: var(--el-color-primary);
+  font-size: var(--x-tree-icon-size);
+}
+
 @mixin search-transition($name) {
   .#{$name}-enter-active {
     transition:
@@ -29,6 +63,10 @@
   }
   &:focus-within {
     border-color: var(--el-color-primary);
+
+    :deep(.x-tree-tools__shortcut) {
+      display: none;
+    }
   }
 
   :deep(.el-input__wrapper) {
@@ -43,7 +81,7 @@
   :deep(.el-input__inner) {
     height: calc(var(--tree-search-height) - 2px);
     line-height: calc(var(--tree-search-height) - 2px);
-    font-size: 12px;
+    font-size: var(--tree-font-size);
     text-overflow: ellipsis;
   }
 

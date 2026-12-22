@@ -150,6 +150,26 @@ export default {
   text-align: left;
   cursor: pointer;
 
+  .view-icon {
+    color: var(--switch-icon-color, var(--color-icon-primary));
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: color 120ms ease;
+    }
+  }
+
+  // Keep the trigger highlighted while the pointer is in the floating menu.
+  &[aria-expanded='true'],
+  &:active {
+    --switch-icon-color: var(--menu-text-active);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      --switch-icon-color: var(--menu-text-active);
+    }
+  }
+
   &:not(:has(.text-overflow)) {
     justify-content: center;
     padding: 0;

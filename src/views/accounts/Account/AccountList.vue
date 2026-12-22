@@ -1,8 +1,10 @@
 <template>
   <AssetTreeTable
     ref="TreeTablePage"
+    :show-tree="showTree"
     :table-config="tableConfig"
     :tree-setting="treeSetting"
+    @active-tree-ready="$refs.TreeTablePage.restoreTreeSelection($event)"
     @url-change="handleTreeUrlChange"
   >
     <template #table>
@@ -13,11 +15,10 @@
 
 <script>
 import AssetTreeTable from '@/components/Apps/AssetTreeTable/index.vue'
-import { createNodeAssetListSetting } from '@/components/Apps/AssetTreeTable/nodeAssetTree'
 import AccountListTable from '@/components/Apps/AccountListTable/AccountList.vue'
 import { DetailFormatter } from '@/components/Table/TableFormatters'
 import { setRouterQuery } from '@/utils/common/index'
-import { createAccountAssetTreeDataSource } from './assetTreeDataSource'
+import { createAccountTreeSetting } from './assetTreeDataSource'
 
 export default {
   name: 'AssetAccountList',
@@ -25,13 +26,15 @@ export default {
     AssetTreeTable,
     AccountListTable
   },
+  props: {
+    showTree: { type: Boolean, default: true },
+    extraQuery: { type: Object, default: () => ({}) }
+  },
   data() {
     return {
-      isInit: true,
-      clickedRow: null,
-      iShowTree: true,
       tableConfig: {
         url: '/api/v1/accounts/accounts/',
+        extraQuery: this.extraQuery,
         hasLeftActions: true,
         hasImport: true,
         columnsMeta: {
@@ -51,17 +54,11 @@ export default {
           }
         }
       },
-      treeSetting: createNodeAssetListSetting(this, {
+      treeSetting: createAccountTreeSetting(this, {
         treeIcon: 'nav-key',
         url: '/api/v1/accounts/accounts/',
         settingsCacheKey: 'account-list',
-        notShowBuiltinTree: false,
-        countResource: 'account',
-        countUrl: '',
-        showAccountScope: true,
-        metricModes: ['account_all', 'account_direct'],
-        defaultMetricMode: 'account_all',
-        dataSource: createAccountAssetTreeDataSource(this.$axios)
+        notShowBuiltinTree: false
       })
     }
   },
@@ -71,7 +68,10 @@ export default {
         ...this.tableConfig,
         url
       }
-      setRouterQuery(this, url, { browserOnly: true })
+      setRouterQuery(this, url, {
+        browserOnly: true,
+        clearKeys: ['label_key', 'label_value', 'untagged']
+      })
     }
   }
 }

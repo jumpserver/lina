@@ -1,5 +1,5 @@
 <template>
-  <!-- Settings must finish the leave prompt before changing the browser hash. -->
+  <!-- Router links preserve the previous page and run leave guards before the URL changes. -->
   <component v-bind="attrs" :is="tag">
     <slot />
   </component>
@@ -9,9 +9,6 @@
 import { isExternal } from '@/utils/secure'
 
 export default {
-  inject: {
-    settingsLeaveGuard: { default: null }
-  },
   props: {
     to: {
       type: String,
@@ -20,16 +17,13 @@ export default {
   },
   computed: {
     tag() {
-      return this.settingsLeaveGuard && !isExternal(this.to) ? 'router-link' : 'a'
+      return isExternal(this.to) ? 'a' : 'router-link'
     },
     attrs() {
       if (isExternal(this.to)) {
         return { href: this.to, target: '_blank', rel: 'noopener' }
       }
-      if (this.settingsLeaveGuard) {
-        return { to: this.to }
-      }
-      return { href: `#${this.to}` }
+      return { to: this.to }
     }
   }
 }

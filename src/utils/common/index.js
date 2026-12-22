@@ -136,14 +136,13 @@ export function setUrlParam(url, name, value) {
   return url
 }
 
-export function setRouterQuery(vm, url = '', { browserOnly = false } = {}) {
+export function setRouterQuery(vm, url = '', { browserOnly = false, clearKeys = [] } = {}) {
   url = url || vm.tableConfig.url
   const params = url.split('?')[1]
   const query = Object.fromEntries(new URLSearchParams(params))
-  const newQuery = {
-    ...vm.$route.query,
-    ...query
-  }
+  const current = { ...vm.$route.query }
+  for (const key of clearKeys) delete current[key]
+  const newQuery = { ...current, ...query }
   if (browserOnly) {
     const { href } = vm.$router.resolve({
       path: vm.$route.path,

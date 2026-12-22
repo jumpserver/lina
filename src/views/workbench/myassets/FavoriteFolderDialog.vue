@@ -80,6 +80,7 @@ import {
   FAVORITE_ROOT_ID,
   createUserFavoriteTreeDataSource
 } from '@/components/Apps/GrantedAssets/treeDataSource'
+import { getTreeCountPreferenceKey } from '@/components/Tree/countPreference'
 import TreePanel from '@/components/Tree/TreePanel/index.vue'
 import {
   createXTreeSetting,
@@ -200,8 +201,9 @@ export default {
     treeSetting() {
       return createXTreeSetting({
         amountTypes: ['node'],
-        showCountToggle: false,
         beforeRemove: (node) => this.confirmFavoriteFolderRemove(node),
+        countPreferenceKey: getTreeCountPreferenceKey(this, 'favorite-folder'),
+        countPreview: { icon: 'action-star', label: this.$t('FavoriteTreeRoot') },
         countResource: 'asset',
         dataSource: this.favoriteTreeDataSource,
         edit: { drag: { isMove: false } },
@@ -213,7 +215,7 @@ export default {
         selectPredicate: () => true,
         selectSyncToRoute: false,
         showAssets: false,
-        showAmountTooltip: false,
+        getNodeAmountTitle: () => this.$t('TreeAmountTipFavorites'),
         showCollapse: true,
         showCreate: true,
         showDefaultMenu: true,

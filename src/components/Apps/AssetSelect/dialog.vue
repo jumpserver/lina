@@ -311,6 +311,7 @@ export default {
   },
   methods: {
     handleTreeViewChange(payload) {
+      if (payload.tree) this.$refs.ListPage.restoreLabelTreeSelection(payload)
       this.$emit('tree-view-change', payload)
     },
     updateTableUrl(url) {

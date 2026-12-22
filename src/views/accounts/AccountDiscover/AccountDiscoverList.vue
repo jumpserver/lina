@@ -19,6 +19,7 @@
       :quick-summary="quickSummary"
       :table-config="tableConfig"
       :tree-setting="treeSetting"
+      @active-tree-ready="$refs.AssetTreeTable.restoreTreeSelection($event)"
     />
     <AccountDiscoverDialog
       v-model:visible="discoveryDialog.visible"
@@ -33,7 +34,7 @@ import DeleteDialog from '@/views/accounts/AccountDiscover/DeleteDialog.vue'
 import { gatherAccountHeaderActions, gatherAccountTableConfig } from '@/views/accounts/const'
 import AccountDiscoverDialog from '@/views/assets/Asset/AssetList/components/AccountDiscoverDialog.vue'
 import RemoveAccount from '@/components/Apps/AccountListTable/RemoveAccount.vue'
-import { createNodeAssetListSetting } from '@/components/Apps/AssetTreeTable/nodeAssetTree'
+import { createAccountTreeSetting } from '@/views/accounts/Account/assetTreeDataSource'
 
 export default {
   components: {
@@ -54,10 +55,19 @@ export default {
         visible: false
       },
       gatherAccounts: [],
-      treeSetting: createNodeAssetListSetting(this, {
+      treeSetting: createAccountTreeSetting(this, {
         url: '/api/v1/accounts/gathered-accounts/',
         settingsCacheKey: 'account-discovery',
-        countResource: 'none',
+        notShowBuiltinTree: false,
+        typeTreeShowAssets: false,
+        countResource: 'gathered_account',
+        countIcon: 'nav-key-search',
+        countTitle: this.$t('TreeMenu.DiscoveredAccountCount'),
+        countHelp: {
+          direct: this.$t('TreeDiscoveredAccountsDirectHelp'),
+          all: this.$t('TreeDiscoveredAccountsAllHelp'),
+          asset: this.$t('TreeAmountTipDiscoveredAccounts')
+        },
         menu: [
           {
             id: 'discover',
@@ -100,6 +110,7 @@ export default {
   methods: {
     afterDeleteGatheredAccount() {
       this.$refs.AssetTreeTable.reloadTable()
+      this.$refs.AssetTreeTable.reloadVisibleTreeMetrics({ allViews: true })
     }
   }
 }

@@ -5,10 +5,13 @@
     v-model:active-menu="treeTabConfig.activeMenu"
     :component="treeComponent"
     :table-config="tableConfig"
+    :list-search="listSearch"
     :tree-tab-config="visibleTreeTabConfig"
     :tree-initial-max-width="treeInitialMaxWidth"
     :tree-width="treeWidth"
+    mobile-tree-overlay
     class="asset-tree-table"
+    @tree-init-finish="restoreInitialLabel"
   >
     <template v-if="$slots.table" #table>
       <slot name="table" />
@@ -31,6 +34,8 @@ import {
   typeTreeStructureUrl
 } from '@/components/Tree/metrics'
 import TreeTable from '../../Table/TreeTable/index.vue'
+import { useTreeListSearch } from '@/components/Tree/listSearch'
+import { categorySubtree } from './typeTree'
 import { createXTreeSetting, X_TREE_LOAD_MODES } from '@/components/Tree/XTree/config'
 import {
   getShowCurrentAssetValue,
@@ -100,6 +105,11 @@ export default {
       default: true
     }
   },
+  setup(props) {
+    const url = props.treeSetting.url || props.tableConfig.url || props.url
+    const scope = props.treeSetting.searchPreferenceScope || 'list'
+    return { listSearch: useTreeListSearch(scope, url) }
+  },
   data() {
     const showAssets = this.treeSetting?.showAssets || this.showAssets
     const treeUrlQuery = this.setTreeUrlQuery()
@@ -137,23 +147,26 @@ export default {
           })
       : undefined
     const typeTreeParams = new URLSearchParams()
-    if (showAssets) typeTreeParams.set('assets', '1')
+    if (this.treeSetting.typeTreeShowAssets ?? showAssets) typeTreeParams.set('assets', '1')
     if (this.treeSetting.countResource) {
       typeTreeParams.set('count_resource', this.treeSetting.countResource)
     }
     const typeTreeUrl = typeTreeStructureUrl(
       `${this.typeUrl}${typeTreeParams.size ? `?${typeTreeParams}` : ''}`
     )
-    const searchTypeTree = ({ keyword, signal }) =>
-      this.$axios.get(typeTreeUrl, {
-        params: { search: keyword },
-        signal
-      })
+    const category = this.treeSetting.typeTreeCategory
+    const loadTypeTree = async ({ keyword, signal, tree }) => {
+      const response = keyword
+        ? await this.$axios.get(typeTreeUrl, { params: { search: keyword }, signal })
+        : await tree.requestTree(typeTreeUrl, {}, { signal })
+      return category ? categorySubtree(tree.getResponseNodes(response), category) : response
+    }
     return {
+      labelRestored: false,
       treeComponent: 'TabTree',
       treeTabConfig: {
-        activeMenu: 'CustomTree',
-        rememberActiveMenu: this.rememberTreeView,
+        activeMenu: category ? 'BuiltinTree' : 'CustomTree',
+        rememberActiveMenu: !category && this.rememberTreeView,
         treeComponent: 'XTree',
         submenu: [
           {
@@ -171,6 +184,7 @@ export default {
             treeComponent: this.treeSetting?.treeComponent || 'XTree',
             treeSetting: createXTreeSetting({
               showAssets,
+              listTreeView: this.treeSetting.treeComponent === 'NodeAssetTree' ? 'assets' : 'nodes',
               showAssetScopeListHint: true,
               showMenu: false,
               showRefresh: true,
@@ -200,6 +214,7 @@ export default {
                   }
                 },
                 beforeRefresh: () => {
+                  if (this.treeSetting.selectSyncToRoute === false) return
                   const query = { ...this.$route.query, node_id: '', asset_id: '' }
                   setTimeout(() => {
                     setRouterQuery(this, `?${new URLSearchParams(query)}`, {
@@ -226,21 +241,31 @@ export default {
                 this.typeUrl,
                 this.treeSetting.countResource || 'asset'
               ),
+              listTreeView: 'types',
+              normalizeListTree: category
+                ? (response) => categorySubtree(response.results, category)
+                : undefined,
               assetIconMode: 'type',
               amountTypes: ['category', 'type', 'platform'],
               countResource: this.treeSetting.countResource || 'asset',
+              countTitle: this.treeSetting.countTitle,
+              countIcon: this.treeSetting.countIcon,
+              getNodeAmountTitle: this.treeSetting.getNodeAmountTitle,
               showCountToggle: this.treeSetting.showCountToggle,
               showAssets: false,
               showSearch: this.treeSetting.showSearch !== false,
               searchPreferenceScope: this.treeSetting.searchPreferenceScope,
-              search: searchTypeTree,
+              search: loadTypeTree,
+              loadRoot: category ? loadTypeTree : undefined,
+              expandRootInGlobalOrg: Boolean(category),
               lazyLoad: false,
               customTreeHeaderName: this.$t('TypeTree'),
               url: this.typeUrl,
               nodeUrl: this.treeSetting?.nodeUrl || this.nodeUrl,
               treeUrl: typeTreeUrl,
               callback: {
-                onSelected: (event, treeNode) => this.getAssetsUrl(treeNode)
+                onSelected: (event, treeNode) => this.getAssetsUrl(treeNode),
+                onSelectionClear: () => this.updateTableUrl(this.treeSetting.url || this.url)
               },
               edit: {
                 drag: {
@@ -254,15 +279,26 @@ export default {
             treeComponent: item.treeComponent || 'XTree',
             treeSetting: createXTreeSetting({
               searchPreferenceScope: this.treeSetting.searchPreferenceScope,
+              listTreeView: item.treeComponent === 'UserTree' ? 'users' : undefined,
               ...item.treeSetting
             })
-          }))
+          })),
+          ...(!category && this.listSearch?.supportsLabels && this.$hasPerm('labels.view_label')
+            ? [this.createLabelTree()]
+            : [])
         ]
       }
     }
   },
   computed: {
     visibleTreeTabConfig() {
+      // Category tabs have a single tree rooted at the current asset category.
+      if (this.treeSetting.typeTreeCategory) {
+        return {
+          ...this.treeTabConfig,
+          submenu: this.treeTabConfig.submenu.filter((item) => item.name === 'BuiltinTree')
+        }
+      }
       if (!this.treeSetting.notShowBuiltinTree) {
         return this.treeTabConfig
       }
@@ -280,6 +316,119 @@ export default {
     treeSetting.showDelete = this.$hasPerm('assets.delete_node')
   },
   methods: {
+    createLabelTree() {
+      const isPermission = this.treeSetting.showPermissionScope
+      const isAccount = this.treeSetting.countResource === 'account'
+      const countTitle = isPermission
+        ? this.$t('NodeAssetTreeMetricPermission')
+        : isAccount
+          ? this.$t('TreeAccountScope')
+          : this.$t('NodeAssetTreeMetricAsset')
+      const { label_key: key, label_value: value, untagged } = this.$route.query
+      let focus = null
+      if (this.treeSetting.searchPreferenceScope !== 'asset-select') {
+        if (untagged === '1') {
+          focus = { untagged: true }
+        } else if (typeof key === 'string' && key) {
+          focus = { key, value: typeof value === 'string' ? value : undefined }
+        }
+      }
+      return {
+        title: this.$t('LabelTree'),
+        name: 'LabelTree',
+        icon: 'nav-tag',
+        treeSetting: createXTreeSetting({
+          listTreeView: 'labels',
+          initialLabel: focus,
+          initialAmountFilters: this.treeSetting.initialAmountFilters,
+          loadMode: X_TREE_LOAD_MODES.LAZY,
+          childrenPagination: true,
+          expandRootInGlobalOrg: true,
+          readOnly: true,
+          hasRightMenu: false,
+          showDefaultMenu: false,
+          showMenuButton: false,
+          showMenu: false,
+          showRefresh: true,
+          showCollapse: true,
+          showSearch: true,
+          searchPreferenceScope: this.treeSetting.searchPreferenceScope,
+          countTitle,
+          countIcon: isPermission ? 'nav-shield' : isAccount ? 'nav-key' : 'nav-monitor',
+          getNodeAmountTitle: () =>
+            isPermission ? this.$t('TreeMenu.PermissionRuleCount') : countTitle,
+          amountTypes: ['label_root', 'label_untagged', 'label_key', 'label_value'],
+          // A key and every one of its values share meta.data.key.
+          getNodeKey: (node) => node.id,
+          getNodeLabel: (node) =>
+            node.meta?.type === 'label_untagged' ? this.$t('Untagged') : node.name,
+          callback: {
+            onSelected: (event, node) => this.getAssetsUrl(node),
+            onLabelVisibilityChange: this.refreshLabelSelection,
+            onSearchStateChange: ({ truncated, limit }) => {
+              if (truncated) this.$message.warning(this.$t('UserTreeSearchTruncated', { limit }))
+            }
+          }
+        })
+      }
+    },
+    async restoreInitialLabel(tree) {
+      const focus = tree?.setting?.initialLabel
+      if (!focus || this.labelRestored) return
+      this.labelRestored = true
+      await this.selectLabelPath(tree, focus)
+    },
+    async refreshLabelSelection(tree, node) {
+      const focus = node.meta.data
+      // Showing unused labels can push a short branch onto a later page.
+      const tab = this.treeTabConfig.submenu.find((item) => item.name === 'LabelTree')
+      tab.treeSetting.initialLabel = focus
+      this.labelRestored = true
+      // A second toggle can supersede this reload. Keep its selection until
+      // the latest request can restore the path or choose a visible parent.
+      await this.$nextTick()
+      if (await tree.reloadListTree()) await this.selectLabelPath(tree, focus, node)
+    },
+    async selectLabelPath(tree, focus, previous) {
+      const root = tree.getNodes()[0]
+      // Load only the two pages that contain the linked key and value.
+      // A click or a newer load during either request wins over restoration.
+      const stale = () =>
+        this.treeTabConfig.activeMenu !== 'LabelTree' ||
+        root !== tree.getNodes()[0] ||
+        tree.getSelectedNodes()[0] !== previous
+      if (!root) {
+        if (previous && !stale()) {
+          tree.clearSelection()
+          this.updateTableUrl(this.treeSetting.url || this.url)
+        }
+        return
+      }
+      if (!tree.searchMode) await tree.loadVirtualNodeChildren(root)
+      if (stale()) return
+      let selected = root.children?.find((child) =>
+        focus.untagged ? child.meta.type === 'label_untagged' : child.meta.data.key === focus.key
+      )
+      if (selected && focus.value !== undefined) {
+        if (!tree.searchMode) await tree.loadVirtualNodeChildren(selected)
+        if (stale()) return
+        const value = selected.children?.find((child) => child.meta.data.value === focus.value)
+        // Hiding empty labels can remove the leaf and possibly its key.
+        if (value || !previous) selected = value
+      }
+      if (!selected && previous) selected = root
+      if (!selected) return
+      if (selected !== root && !tree.searchMode) {
+        if (previous && selected.meta.type === 'label_key') {
+          await tree.setExpandedKeys([root.id, selected.id])
+        } else {
+          await tree.expandToNode(selected.id)
+        }
+      }
+      if (stale()) return
+      tree.selectNode(selected)
+      this.getAssetsUrl(selected)
+    },
     reloadTable() {
       this.$refs.TreeList.reloadTable()
     },
@@ -292,7 +441,36 @@ export default {
     getSelectedNodes() {
       return this.$refs.TreeList?.getSelectedNodes?.() || []
     },
+    restoreLabelTreeSelection({ name, tree }) {
+      // A cached view keeps its own selection. Replace the previous view's
+      // URL, leaving the independent filters in the list toolbar intact.
+      const current = this.$refs.TreeList?.iTableConfig?.url
+      const params = new URLSearchParams(current?.split('?')[1])
+      if (name !== 'LabelTree' && !params.has('label_key') && !params.has('untagged')) {
+        return
+      }
+      this.restoreTreeSelection({ tree })
+    },
+    restoreTreeSelection({ tree }) {
+      const selected = tree.getSelectedNodes()[0]
+      if (!selected) {
+        this.updateTableUrl(this.treeSetting.url || this.url)
+        return
+      }
+      const { metricMode, assetScope } = tree.getTreeSnapshot()
+      let scope = assetScope
+      if (metricMode?.startsWith('account_')) {
+        scope = metricMode === 'account_direct' ? '1' : '0'
+      }
+      this.getAssetsUrl(selected, scope)
+    },
     reloadVisibleTreeMetrics(options) {
+      // TabTree retains inactive views. Invalidate their counts as well, but
+      // leave the selection and expansion intact until the user switches back.
+      if (options?.allViews && this.listSearch) {
+        this.listSearch.metricsRevision++
+        return
+      }
       return this.$refs.TreeList?.reloadVisibleMetrics?.(options)
     },
     invalidateNormalMetrics() {
@@ -348,7 +526,7 @@ export default {
       if (this.treeSetting.countResource === 'none') {
         return updateUrlParams(url, { show_current_asset: null, include_descendants: null })
       }
-      if (this.treeSetting.countResource === 'account') {
+      if (this.treeSetting.showAccountScope) {
         return updateUrlParams(url, {
           show_current_asset: null,
           include_descendants: String(assetScope) === '1' ? false : null
@@ -371,22 +549,30 @@ export default {
         const assetId = treeNode.meta.data?.id || treeNode.id
         url = updateUrlParams(url, { node_id: null })
         url = setUrlParam(url, 'asset_id', assetId)
-        url = ['account', 'none'].includes(this.treeSetting.countResource)
-          ? updateUrlParams(url, { show_current_asset: null, include_descendants: null })
-          : setUrlParam(url, 'show_current_asset', showCurrentAsset)
+        url =
+          this.treeSetting.showAccountScope || this.treeSetting.countResource === 'none'
+            ? updateUrlParams(url, { show_current_asset: null, include_descendants: null })
+            : setUrlParam(url, 'show_current_asset', showCurrentAsset)
       } else if (nodeType === 'category') {
-        url = setUrlParam(url, 'category', treeNode.meta.category)
+        url = updateUrlParams(url, { category: treeNode.meta.category })
       } else if (nodeType === 'type') {
-        url = setUrlParam(url, 'category', treeNode.meta.category)
-        url = setUrlParam(url, 'type', treeNode.meta._type)
+        url = updateUrlParams(url, { category: treeNode.meta.category, type: treeNode.meta._type })
       } else if (nodeType === 'platform') {
-        url = setUrlParam(url, 'platform', treeNode.id)
+        url = updateUrlParams(url, { platform: treeNode.id })
+      } else if (nodeType === 'label_untagged') {
+        url = updateUrlParams(url, { untagged: 1 })
+      } else if (nodeType === 'label_key' || nodeType === 'label_value') {
+        const { key, value } = treeNode.meta.data
+        url = updateUrlParams(url, { label_key: key, label_value: value })
       }
       url = this.appendTreeUrlQuery(url)
       this.updateTableUrl(url)
 
       if (this.treeSetting.selectSyncToRoute !== false) {
-        setRouterQuery(this, url, { browserOnly: true })
+        setRouterQuery(this, url, {
+          browserOnly: true,
+          clearKeys: ['label_key', 'label_value', 'untagged']
+        })
       }
     }
   }

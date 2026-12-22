@@ -6,6 +6,7 @@
       :quick-summary="quickSummary"
       :table-config="tableConfig"
       :tree-setting="treeSetting"
+      @active-tree-ready="$refs.AssetTreeTable.restoreTreeSelection($event)"
     />
     <RepeatedAccountsDrawer
       v-if="repeatedRisk"
@@ -34,7 +35,7 @@ import BatchResolveDialog from '@/views/accounts/RiskDetect/RiskHandlerFormatter
 import RiskScanDialog from './RiskScanDialog.vue'
 import RepeatedAccountsDrawer from './RepeatedAccountsDrawer.vue'
 import { DetailFormatter } from '@/components/Table/TableFormatters'
-import { createNodeAssetListSetting } from '@/components/Apps/AssetTreeTable/nodeAssetTree'
+import { createAccountTreeSetting } from '@/views/accounts/Account/assetTreeDataSource'
 export default {
   components: {
     RepeatedAccountsDrawer,
@@ -52,10 +53,19 @@ export default {
         visible: false,
         asset: ''
       },
-      treeSetting: createNodeAssetListSetting(this, {
+      treeSetting: createAccountTreeSetting(this, {
         url: '/api/v1/accounts/account-risks/',
         settingsCacheKey: 'account-risk',
-        countResource: 'none',
+        notShowBuiltinTree: false,
+        typeTreeShowAssets: false,
+        countResource: 'account_risk',
+        countIcon: 'nav-shield-alert',
+        countTitle: this.$t('TreeMenu.AccountRiskCount'),
+        countHelp: {
+          direct: this.$t('TreeAccountRisksDirectHelp'),
+          all: this.$t('TreeAccountRisksAllHelp'),
+          asset: this.$t('TreeAmountTipAccountRisks')
+        },
         menu: [
           {
             id: 'check',
@@ -206,7 +216,8 @@ export default {
         'leaked_password',
         'repeated_password'
       ]
-      if (riskTypes.includes(query.risk)) filters.risk = query.risk
+      const risk = query.risk || query.payload
+      if (riskTypes.includes(risk)) filters.risk = risk
       if (['0', '1', '2'].includes(query.status)) filters.status = query.status
       return filters
     }
@@ -219,19 +230,6 @@ export default {
           if (filters[key]) this.tableConfig.extraQuery[key] = filters[key]
           else delete this.tableConfig.extraQuery[key]
         }
-      }
-    }
-  },
-  mounted() {
-    this.checkPayload()
-  },
-  methods: {
-    checkPayload() {
-      const payload = this.$route.query.payload
-      if (!payload) return
-      const queryParams = `&risk=${payload}`
-      if (queryParams) {
-        this.tableConfig.url += queryParams
       }
     }
   }
