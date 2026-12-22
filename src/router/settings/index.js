@@ -228,7 +228,7 @@ export default {
         title: i18n.t('Notifications'),
         icon: 'nav-bell',
         permissions: [
-          'settings.change_email | settings.change_sms | settings.change_systemmsgsubscription | settings.change_announcement'
+          'settings.change_email | settings.change_sms | settings.change_systemmsgsubscription | settings.change_announcement | notifications.view_webhook'
         ]
       }
     },

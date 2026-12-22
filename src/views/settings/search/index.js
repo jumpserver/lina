@@ -60,6 +60,12 @@ function pageTabs(name, categories, methods) {
         'announcement',
         hasPermission('settings.change_announcement')
       )
+      add(
+        'Webhook',
+        'Webhooks.Webhook',
+        null,
+        licensed && hasPermission('notifications.view_webhook')
+      )
       break
     case 'Auth':
       add('Basic', 'BasicSettings', 'auth')

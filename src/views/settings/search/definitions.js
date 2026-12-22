@@ -360,6 +360,9 @@ function cleanup() {
     'CleanupSettings.Accounts': {
       ACCOUNT_CHANGE_SECRET_RECORD_KEEP_DAYS: field('SecretChanges'),
       APPLICATION_RECORD_KEEP_DAYS: field('Applications')
+    },
+    'CleanupSettings.Notifications': {
+      WEBHOOK_DELIVERY_KEEP_DAYS: field('WebhookDeliveries')
     }
   }
 }
