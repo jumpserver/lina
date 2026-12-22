@@ -933,7 +933,7 @@
   "DiscoverAccountTask": "發現任務",
   "DiscoverAccounts": "帳號發現",
   "DiscoverAccountsHelpText": "收集資產上的帳號資訊。收集後的帳號資訊可以匯入到系統中，方便統一",
-  "DiscoveredAccountList": "Collected accounts",
+  "DiscoveredAccountList": "發現帳號",
   "DisplayName": "名稱",
   "DistributionOfAssetLoginMethods": "資產登入方式分布",
   "Docs": "文件",
