@@ -3,6 +3,7 @@
     v-bind="config"
     v-model:active-menu="config.activeMenu"
     v-model:object="instance"
+    :heading="heading"
   >
     <keep-alive>
       <component :is="config.activeMenu" :object="instance" />
@@ -12,6 +13,7 @@
 
 <script>
 import { GenericDetailPage, TabPage } from '@/layout/components'
+import { buildPlatformHeading } from './heading'
 import Detail from './Detail.vue'
 import Automation from './Automation.vue'
 import Assets from './Assets.vue'
@@ -30,7 +32,6 @@ export default {
       actions: {},
       config: {
         url: '/api/v1/assets/platforms/',
-        title: this.$t('PlatformDetail'),
         activeMenu: 'Detail',
         submenu: [
           {
@@ -70,6 +71,9 @@ export default {
     }
   },
   computed: {
+    heading() {
+      return buildPlatformHeading(this, this.instance)
+    },
     hasRightSide() {
       return this.$context.get('id') > 7
     }

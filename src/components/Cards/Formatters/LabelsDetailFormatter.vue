@@ -1,6 +1,9 @@
 <template>
   <div>
-    <ILabel v-for="item in value" :key="item.key" :label="item" />
+    <template v-if="value?.length">
+      <ILabel v-for="item in value" :key="item.key" :label="item" />
+    </template>
+    <span v-else>-</span>
   </div>
 </template>
 

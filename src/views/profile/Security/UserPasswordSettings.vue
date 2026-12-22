@@ -9,25 +9,28 @@
     <el-button v-if="failed" class="settings-manage-button" @click="load">{{
       $t('Retry')
     }}</el-button>
-    <div v-else class="password-actions">
-      <SettingsPasswordClearButton
-        v-if="configured"
-        :aria-label="clearTitle"
-        :disabled="disabled || clearing"
-        @click="clearVisible = true"
-      />
-      <el-button
-        class="settings-manage-button"
-        :disabled="disabled || configured === null"
-        @click="editing = true"
-        >{{
+    <template v-else>
+      <Teleport v-if="configured" :to="clearButtonTarget">
+        <SettingsPasswordClearButton
+          :aria-label="clearTitle"
+          :show-icon="false"
+          :disabled="disabled || clearing"
+          @click="clearVisible = true"
+        />
+      </Teleport>
+      <SettingsManageButton
+        :target="title"
+        :action="
           $t(configured ? 'PersonalSecurity.ChangePassword' : 'PersonalSecurity.SetPassword')
-        }}</el-button
-      >
-    </div>
+        "
+        :disabled="disabled || configured === null || clearing"
+        @click="editing = true"
+      />
+    </template>
     <SettingsFormDialog
       ref="dialog"
       v-model:visible="editing"
+      class="profile-security-password-dialog"
       :title="title"
       :form-config="config"
       :disabled="disabled"
@@ -66,6 +69,7 @@ import {
   SettingsPasswordClearButton,
   SettingsStatusIcon
 } from '@/components/Settings'
+import SettingsManageButton from '@/components/Settings/SettingsManageButton.vue'
 import { useProfilePasswordFields } from '@/views/profile/passwordFields'
 import { refreshWebSessionLock } from '@/composables/useWebSessionLock'
 import request from '@/utils/request'
@@ -77,7 +81,8 @@ const props = defineProps({
     required: true,
     validator: (type) => ['lock', 'file'].includes(type)
   },
-  disabled: Boolean
+  disabled: Boolean,
+  clearButtonTarget: { type: String, required: true }
 })
 const { t } = useI18n()
 const isLock = props.passwordType === 'lock'
@@ -148,8 +153,11 @@ onMounted(load)
 </script>
 
 <style scoped>
+:global(.profile-security-password-dialog .el-form-item.is-error .help-block) {
+  display: none;
+}
+
 .password-settings,
-.password-actions,
 .password-status {
   display: flex;
   flex-wrap: wrap;
@@ -157,10 +165,11 @@ onMounted(load)
   gap: 8px;
 }
 .password-settings {
+  position: relative;
   width: 100%;
   justify-content: space-between;
 }
-.password-actions .el-button {
-  margin: 0;
+.password-settings:has(.settings-manage-trigger:enabled:hover) .password-status {
+  --settings-field-label-color: var(--el-color-primary);
 }
 </style>

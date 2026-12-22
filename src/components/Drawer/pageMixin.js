@@ -2,6 +2,7 @@ import { markRaw, toRaw } from 'vue'
 import { mapGetters } from 'vuex'
 import { toLowerCaseExcludeAbbr, toSentenceCase } from '@/utils/common/index'
 import { resolveRoute } from '@/utils/vue/index'
+import * as _ from 'lodash-es'
 
 const drawerType = [String, Function, Object]
 

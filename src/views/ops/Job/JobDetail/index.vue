@@ -3,6 +3,7 @@
     v-bind="config"
     v-model:active-menu="config.activeMenu"
     v-model:object="JobDetail"
+    :heading="heading"
   >
     <keep-alive>
       <component :is="config.activeMenu" :object="JobDetail" />
@@ -11,6 +12,7 @@
 </template>
 
 <script>
+import { buildJobHeading } from '@/views/ops/heading'
 import { GenericDetailPage } from '@/layout/components'
 import JobDetail from '@/views/ops/Job/JobDetail/JobDetail'
 import JobHistory from '@/views/ops/Job/JobDetail/JobHistory'
@@ -20,6 +22,11 @@ export default {
     GenericDetailPage,
     JobDetail,
     JobHistory
+  },
+  computed: {
+    heading() {
+      return buildJobHeading(this, this.JobDetail)
+    }
   },
   data() {
     return {

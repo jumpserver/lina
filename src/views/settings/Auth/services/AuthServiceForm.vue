@@ -1,39 +1,37 @@
 <template>
-  <AuthFormLoader v-slot="loaded" :url="form.url">
-    <SettingsFormPanel alignment="start" :max-width="1000" :control-width="440">
-      <SettingsForm
-        ref="settingsForm"
-        v-bind="loaded"
-        :fields="form.fields"
-        :fields-meta="form.fieldsMeta"
-        :can-submit="$hasPerm('settings.change_auth')"
-        :after-get-form-value="load"
-        :after-get-remote-meta="applyMeta"
-        :perform-submit="save"
-        :after-save="syncEnabled"
-        :numeric-fields="form.numericFields"
-        :unordered-fields="form.orgFields"
-        :encrypted-fields="form.secretFields"
-        :has-detail-in-msg="false"
-        save-mode="manual"
-        submit-visible-fields-only
-      >
-        <template v-if="form.testFields.length" #form-actions>
-          <ConnectionTest
-            :category="form.category"
-            :fields="form.testFields"
-            :secrets="form.secretFields"
-          />
-        </template>
-      </SettingsForm>
-    </SettingsFormPanel>
+  <AuthFormLoader v-slot="loaded" :url="form.url" :enable-key="service.authKey">
+    <SettingsForm
+      ref="settingsForm"
+      v-bind="loaded"
+      :fields="form.fields"
+      :fields-meta="form.fieldsMeta"
+      :can-submit="$hasPerm('settings.change_auth')"
+      :after-get-form-value="load"
+      :after-get-remote-meta="applyMeta"
+      :perform-submit="save"
+      :after-save="syncEnabled"
+      :numeric-fields="form.numericFields"
+      :unordered-fields="form.orgFields"
+      :encrypted-fields="form.secretFields"
+      :has-detail-in-msg="false"
+      save-mode="manual"
+      submit-visible-fields-only
+    >
+      <template v-if="form.testFields.length" #form-actions>
+        <ConnectionTest
+          :category="form.category"
+          :fields="form.testFields"
+          :secrets="form.secretFields"
+        />
+      </template>
+    </SettingsForm>
   </AuthFormLoader>
 </template>
 
 <script>
 import AuthFormLoader from '../components/AuthFormLoader.vue'
 import { useId } from 'vue'
-import { SettingsForm, SettingsFormPanel } from '@/components/Settings'
+import { SettingsForm } from '@/components/Settings'
 import ConnectionTest from './ConnectionTest.vue'
 import { createServiceForm } from './forms'
 import { applyRemoteMeta } from './fields'
@@ -41,17 +39,18 @@ import { readDraft, toPayload } from './values'
 
 export default {
   name: 'AuthServiceForm',
-  components: { AuthFormLoader, SettingsForm, SettingsFormPanel, ConnectionTest },
+  components: { AuthFormLoader, SettingsForm, ConnectionTest },
   props: { service: { type: Object, required: true } },
   emits: ['disabled'],
   setup() {
     return { formId: useId() }
   },
   data() {
-    return { form: createServiceForm(this), configuredSecrets: {} }
+    return { form: createServiceForm(this), configuredSecrets: {}, connectionStatus: null }
   },
   methods: {
     load(response) {
+      this.connectionStatus = response.TICKET_CONNECTION || null
       for (const field of this.form.secretFields) {
         const flag = field + '_CONFIGURED'
         if (Object.hasOwn(response, flag)) this.configuredSecrets[field] = response[flag] === true
@@ -71,6 +70,10 @@ export default {
             throw new Error(this.$t('AuthServiceForm.ClearCredentialFailed'))
           }
           this.configuredSecrets[field] = false
+          if (this.form.fieldsMeta.TICKET_CONNECTION) {
+            const saved = await this.$axios.get(this.form.url)
+            this.connectionStatus = saved.TICKET_CONNECTION
+          }
           return { [field]: '' }
         }
       })

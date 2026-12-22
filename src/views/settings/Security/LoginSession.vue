@@ -3,7 +3,7 @@
 </template>
 
 <script>
-import { SettingsForm, createSettingsNumberField } from '@/components/Settings'
+import { SettingsForm, createSettingsDurationField } from '@/components/Settings'
 import { refreshWebSessionLock } from '@/composables/useWebSessionLock'
 
 export default {
@@ -11,13 +11,8 @@ export default {
   components: { SettingsForm },
   data() {
     const text = (key) => this.$t(`SecurityLoginSessionLayout.${key}`)
-    const numberField = (label, min, max, unit) => ({
-      ...createSettingsNumberField(
-        { min, max, unit },
-        this.$t('SettingsForm.IntegerRange', { min, max })
-      ),
-      label: text(label)
-    })
+    const durationField = (label, baseUnit) =>
+      createSettingsDurationField(this.$t, { label: text(label), baseUnit })
     const switches = {
       SESSION_EXPIRE_AT_BROWSER_CLOSE: 'BrowserClose',
       SESSION_RENEW_ON_REQUEST: 'RenewOnRequest',
@@ -73,22 +68,22 @@ export default {
           helpDetails: text('RenewOnRequestDetails')
         },
         SESSION_COOKIE_AGE: {
-          ...numberField('WebLifetime', 300, 31536000, this.$t('SecurityAuthLayout.Seconds')),
+          ...durationField('WebLifetime', 'second'),
           helpText: text('WebLifetimeSummary'),
           helpDetails: text('WebLifetimeDetails')
         },
         SECURITY_WEB_IDLE_LOCK_TIME: {
-          ...numberField('IdleLock', 0, 99999, this.$t('Minutes')),
+          ...durationField('IdleLock', 'minute'),
           helpText: text('WebIdleSummary'),
           helpDetails: text('WebIdleDetails')
         },
         SECURITY_CLIENT_MAX_SESSION_TIME: {
-          ...numberField('ClientLifetime', 0, 99999, this.$t('Minutes')),
+          ...durationField('ClientLifetime', 'minute'),
           helpText: text('ClientLifetimeSummary'),
           helpDetails: text('ClientLifetimeDetails')
         },
         SECURITY_CLIENT_IDLE_LOCK_TIME: {
-          ...numberField('IdleLock', 0, 99999, this.$t('Minutes')),
+          ...durationField('IdleLock', 'minute'),
           helpText: text('ClientIdleSummary'),
           helpDetails: text('ClientIdleHelp')
         }

@@ -10,6 +10,7 @@
 <script>
 import BaseFormatter from './base.vue'
 import { fallbackPlatformIcon, loadPlatformIcon } from '@/utils/jms/index'
+import * as _ from 'lodash-es'
 
 export default {
   name: 'PlatformFormatter',

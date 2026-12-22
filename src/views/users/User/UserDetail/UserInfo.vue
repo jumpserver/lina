@@ -78,6 +78,7 @@ export default {
           title: this.$t('ResetPassword'),
           attrs: {
             type: 'primary',
+            emphasis: true,
             disabled: this.object.source.value !== 'local' || !canManageUser,
             label: this.$t('Send')
           },
@@ -194,9 +195,10 @@ export default {
       detailFormatters: {
         phone: () => {
           const phoneObj = vm.object.phone
+          if (!phoneObj?.phone) return <div>-</div>
           return (
             <div>
-              {phoneObj?.code} {phoneObj?.phone}
+              {phoneObj.code} {phoneObj.phone}
             </div>
           )
         },
@@ -216,12 +218,6 @@ export default {
         }
       },
       detailFields: [
-        {
-          key: '',
-          formatter: () => {
-            return <img src={this.object.avatar_url} alt="" height="50" />
-          }
-        },
         'id',
         'name',
         'username',
@@ -264,7 +260,7 @@ export default {
         'comment'
       ],
       relationConfig: {
-        icon: 'fa-user',
+        icon: 'nav-user-group',
         title: this.$t('UserGroups'),
         objectsAjax: {
           url: '/api/v1/users/groups/?fields_size=mini&order=name'

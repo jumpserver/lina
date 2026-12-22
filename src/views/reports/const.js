@@ -1,12 +1,23 @@
-import { getCssVar, mix } from '@/utils/theme/color'
+import store from '@/store'
+import { mix } from '@/utils/theme/color'
+import { resolveThemeColors } from '@/utils/theme/palette'
+
+const getThemeConfig = () => {
+  const mode = store.state.settings.resolvedTheme
+  return {
+    mode,
+    colors: resolveThemeColors(store.state.settings.themeColors || {}, mode)
+  }
+}
 
 export const mixColors = () => {
-  const documentStyle = document.documentElement.style
-  const primary = documentStyle.getPropertyValue('--color-primary')
+  const { mode, colors } = getThemeConfig()
+  const primary = colors['--color-primary']
   const colorValue = primary.replace(/#/g, '')
-  const TwoLevelColor = mix(colorValue, 'ffffff', 38)
-  const ThreeLevelColor = mix(colorValue, 'ffffff', 20)
-  const shadowColor = mix(colorValue, 'ffffff', 1)
+  const mixBase = mode === 'dark' ? '000000' : 'ffffff'
+  const TwoLevelColor = mix(colorValue, mixBase, 38)
+  const ThreeLevelColor = mix(colorValue, mixBase, 20)
+  const shadowColor = mix(colorValue, mixBase, 1)
   return {
     primary,
     TwoLevelColor,
@@ -16,27 +27,29 @@ export const mixColors = () => {
 }
 
 export const getReportChartTheme = () => {
-  const primary = getCssVar('--color-primary')
-  const warning = getCssVar('--color-warning')
+  const { colors } = getThemeConfig()
+  const primary = colors['--color-primary']
+  const warning = colors['--color-warning']
   return {
     primary,
     warning,
-    textPrimary: getCssVar('--color-text-primary'),
-    textSecondary: getCssVar('--color-text-secondary'),
-    border: getCssVar('--color-border'),
+    textPrimary: colors['--color-text-primary'],
+    textSecondary: colors['--color-text-secondary'],
+    border: colors['--color-border'],
+    panel: colors['--panel-background-color'],
     palette: [
       primary,
-      getCssVar('--color-success'),
+      colors['--color-success'],
       warning,
-      getCssVar('--color-icon-primary'),
-      getCssVar('--color-info'),
-      getCssVar('--color-danger')
+      colors['--color-icon-primary'],
+      colors['--color-info'],
+      colors['--color-danger']
     ]
   }
 }
 
 export const getDistributionOptions = (data, totalLabel) => {
-  const { palette, textPrimary, textSecondary } = getReportChartTheme()
+  const { palette, panel, textPrimary, textSecondary } = getReportChartTheme()
   const total = data.reduce((sum, item) => sum + Number(item.value || 0), 0)
   return {
     color: palette,
@@ -82,7 +95,8 @@ export const getDistributionOptions = (data, totalLabel) => {
         radius: ['54%', '72%'],
         avoidLabelOverlap: false,
         itemStyle: {
-          borderColor: '#fff',
+          // 扇区分隔线跟随卡片底色，深色主题下不能再用白色。
+          borderColor: panel,
           borderWidth: 2
         },
         label: {

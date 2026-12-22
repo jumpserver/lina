@@ -10,7 +10,7 @@ export default [
       name: 'AccountChangeSecretList'
     },
     meta: {
-      icon: 'change-password',
+      icon: 'nav-key-reset',
       app: 'accounts'
     },
     children: [
@@ -89,7 +89,7 @@ export default [
     meta: {
       app: 'accounts',
       name: 'BaseAccountRisk',
-      icon: 'scan',
+      icon: 'nav-shield-alert',
       resource: 'checkaccountautomation'
     },
     children: [

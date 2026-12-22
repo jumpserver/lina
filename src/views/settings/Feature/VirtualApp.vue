@@ -1,6 +1,7 @@
 <template>
   <SettingsForm
     url="/api/v1/settings/setting/?category=virtualapp"
+    layout="custom"
     :fields="fields"
     :fields-meta="fieldsMeta"
     :can-submit="$hasPerm('settings.change_virtualapp')"

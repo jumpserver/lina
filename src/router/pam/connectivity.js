@@ -9,7 +9,7 @@ export default {
   name: 'Connectivity',
   component: empty,
   redirect: { name: 'ConnectivityList' },
-  meta: { title: i18n.t('ConnectivityTests'), icon: 'scan' },
+  meta: { title: i18n.t('ConnectivityTests'), icon: 'action-test' },
   children: [
     {
       path: '',

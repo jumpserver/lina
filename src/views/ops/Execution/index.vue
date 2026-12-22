@@ -46,14 +46,24 @@ export default {
         },
         columnsMeta: {
           material: {
-            width: '500px'
+            width: '144px',
+            fitWidth: true,
+            shrinkToFit: true,
+            showOverflowTooltip: true
           },
           id: {
+            width: '164px',
             formatter: detailFormatter,
             formatterArgs: {
               drawer: true,
               route: 'ExecutionDetail'
             }
+          },
+          job_type: { width: '96px' },
+          date_created: { width: '184px' },
+          time_cost: {
+            width: '96px',
+            formatter: (row) => (row.time_cost == null ? '-' : row.time_cost.toFixed(2) + 's')
           },
           job: {
             formatter: (row) => <span>{row.job?.name || '-'}</span>
@@ -79,16 +89,8 @@ export default {
               return <i class="fa fa-times text-danger" />
             }
           },
-          time_cost: {
-            formatter: function (row) {
-              if (row.time_cost) {
-                return row.time_cost.toFixed(2) + 's'
-              }
-              return '-'
-            }
-          },
           actions: {
-            width: '130px',
+            width: '96px',
             formatterArgs: {
               hasUpdate: false,
               hasDelete: false,

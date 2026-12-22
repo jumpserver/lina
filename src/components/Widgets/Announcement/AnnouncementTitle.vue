@@ -26,9 +26,14 @@ const titleSubject = computed(() => props.subject?.trim())
 .announcement-title.el-dialog__title {
   display: block;
   padding: 10px 20px;
+  border-bottom: 1px solid var(--el-border-color-light);
   color: black;
   font-size: var(--el-font-size-large);
   line-height: var(--el-font-line-height-primary);
   text-align: center;
+}
+
+html.dark .announcement-title {
+  color: var(--el-text-color-primary);
 }
 </style>

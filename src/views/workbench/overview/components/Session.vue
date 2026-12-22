@@ -53,11 +53,11 @@ export default {
             label: this.$t('Command')
           },
           remote_addr: {
-            width: 180,
+            minWidth: 140,
             label: this.$t('RemoteAddr')
           },
           protocol: {
-            width: 100,
+            minWidth: 90,
             label: this.$t('Protocol'),
             el: {
               disabled: false
@@ -75,7 +75,6 @@ export default {
               extraActions: [
                 {
                   name: 'connect',
-                  icon: 'fa-desktop',
                   type: 'primary',
                   callback: ({ row }) => {
                     const params = new URLSearchParams({

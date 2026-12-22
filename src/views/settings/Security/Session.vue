@@ -7,6 +7,7 @@ import {
   SettingsForm,
   SettingsTextEditor,
   SettingsColorPicker,
+  createSettingsDurationField,
   createSettingsNumberField
 } from '@/components/Settings'
 
@@ -96,8 +97,14 @@ export default {
         'SECURITY_WATERMARK_ROTATE'
       ],
       fieldsMeta: {
-        SECURITY_MAX_IDLE_TIME: numberField('IdleTimeout', 1, 99999, this.$t('Minutes')),
-        SECURITY_MAX_SESSION_TIME: numberField('SessionTimeout', 1, 99999, this.$t('Hour')),
+        SECURITY_MAX_IDLE_TIME: createSettingsDurationField(this.$t, {
+          label: text('IdleTimeout'),
+          baseUnit: 'minute'
+        }),
+        SECURITY_MAX_SESSION_TIME: createSettingsDurationField(this.$t, {
+          label: text('SessionTimeout'),
+          baseUnit: 'hour'
+        }),
         SECURITY_WATERMARK_ENABLED: { label: text('EnableWatermark') },
         SECURITY_WATERMARK_SESSION_CONTENT: variableField(
           'SECURITY_WATERMARK_SESSION_CONTENT',
@@ -115,6 +122,7 @@ export default {
         SECURITY_WATERMARK_ROTATE: numberField('Rotation', undefined, undefined, '°'),
         SECURITY_WATERMARK_COLOR: {
           component: SettingsColorPicker,
+          autoSaveTrigger: 'change',
           el: {
             predefine: [
               'rgba(128, 128, 128, 0.25)',
@@ -130,12 +138,14 @@ export default {
         }
       },
       afterSave: (response, changes) => {
-        const field = 'SECURITY_WATERMARK_ENABLED'
-        if (Object.hasOwn(changes, field)) {
-          this.$store.commit(
-            'settings/SET_SECURITY_WATERMARK_ENABLED',
-            response?.[field] ?? changes[field]
-          )
+        const watermark = {}
+        for (const field of Object.keys(changes)) {
+          if (field.startsWith('SECURITY_WATERMARK_')) {
+            watermark[field] = response?.[field] ?? changes[field]
+          }
+        }
+        if (Object.keys(watermark).length) {
+          this.$store.commit('settings/SET_WATERMARK_SETTINGS', watermark)
         }
       }
     }

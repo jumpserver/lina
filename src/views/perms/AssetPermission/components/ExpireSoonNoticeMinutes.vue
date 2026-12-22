@@ -22,6 +22,9 @@ import { formatNoticeDate, getExpireSoonNoticeAt, isPositiveInteger } from '../e
 
 export default {
   name: 'ExpireSoonNoticeMinutes',
+  // DataForm 会给自定义字段绑定 input/change 监听；若落到根 div 上，
+  // 内部 el-input-number 冒泡的原生事件会把字段值改写成字符串。
+  inheritAttrs: false,
   props: {
     modelValue: {
       type: Number,

@@ -1,8 +1,6 @@
 <template>
   <TwoCol>
-    <div class="group-info-card">
-      <AutoDetailCard :excludes="excludes" :object="object" :url="url" />
-    </div>
+    <AutoDetailCard :excludes="excludes" :object="object" :url="url" />
   </TwoCol>
 </template>
 
@@ -38,9 +36,3 @@ export default {
   methods: {}
 }
 </script>
-
-<style scoped>
-.group-info-card {
-  max-width: 800px;
-}
-</style>

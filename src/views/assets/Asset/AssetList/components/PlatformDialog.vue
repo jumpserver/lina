@@ -59,6 +59,7 @@
 </template>
 <script>
 import { loadPlatformIcon } from '@/utils/jms/index'
+import * as _ from 'lodash-es'
 
 export default {
   name: 'PlatformDrawer',

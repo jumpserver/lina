@@ -1,6 +1,6 @@
 import { getResourceNameByPath, hasPermission } from '@/utils/jms/permission'
 import i18n from '@/i18n/i18n'
-import _ from 'lodash'
+import * as _ from 'lodash-es'
 
 function hasLicense(route, rootState) {
   const licenseIsValid = rootState.settings.hasValidLicense

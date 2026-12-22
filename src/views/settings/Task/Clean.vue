@@ -1,5 +1,6 @@
 <template>
   <SettingsForm
+    layout="custom"
     url="/api/v1/settings/setting/?category=clean"
     :fields="fields"
     :fields-meta="fieldsMeta"

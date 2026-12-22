@@ -5,6 +5,8 @@
     :class="{
       'settings-form-card--warning': warning,
       'settings-form-card--sectioned': sectioned,
+      'settings-form-card--inline-labels': inlineLabels,
+      'settings-card--inline-labels': inlineLabels,
       'settings-form-card--sticky-footer': (dirty || incomplete) && stickyFooter
     }"
     :title="title"
@@ -21,10 +23,7 @@
     <slot />
     <template #footer>
       <div class="settings-form-card__footer">
-        <div
-          class="settings-form-card__actions settings-form-actions"
-          :class="{ 'settings-form-card__actions--extended': $slots.actions }"
-        >
+        <SettingsFormActions class="settings-form-card__actions">
           <el-button
             type="primary"
             size="small"
@@ -38,7 +37,7 @@
             size="small"
             :disabled="!dirty || !canSubmit || pending"
             @click="reset"
-            >{{ $t('SettingsForm.Reset') }}</el-button
+            >{{ $t('Cancel') }}</el-button
           >
           <el-button
             v-if="showRestoreDefaults"
@@ -49,7 +48,7 @@
             >{{ $t('RestoreDefault') }}</el-button
           >
           <slot name="actions" />
-        </div>
+        </SettingsFormActions>
         <span v-if="incomplete" class="settings-form-card__notice" role="status">
           {{ $t('SettingsForm.CardIncomplete') }}
         </span>
@@ -60,12 +59,13 @@
 
 <script>
 import SettingsCard from './SettingsCard.vue'
+import SettingsFormActions from './SettingsFormActions.vue'
 
 // Presentation only: callers own each card's draft, validation and persistence.
 export default {
   name: 'SettingsFormCard',
   inheritAttrs: false,
-  components: { SettingsCard },
+  components: { SettingsCard, SettingsFormActions },
   props: {
     ...SettingsCard.props,
     dirty: Boolean,
@@ -73,6 +73,7 @@ export default {
     pending: Boolean,
     warning: Boolean,
     sectioned: Boolean,
+    inlineLabels: Boolean,
     showRestoreDefaults: Boolean,
     canSubmit: { type: Boolean, default: true }
   },
@@ -203,8 +204,10 @@ export default {
   padding-block-start: calc(var(--settings-section-heading-gap) - 1px);
 }
 
-.settings-form-card :deep(.el-form-item.is-required > .el-form-item__label::before) {
-  margin-inline-end: 4px;
+// Attach the marker to the label text, ahead of the dirty indicator and other label extras.
+.settings-form-card
+  :deep(.el-form-item.is-required > .el-form-item__label > span:first-child::after) {
+  margin-inline-start: 4px;
   color: var(--el-color-danger);
   content: '*';
 }
@@ -230,7 +233,7 @@ export default {
   );
   border: 0;
   border-radius: 8px;
-  background-color: var(--el-bg-color, #fff);
+  background-color: var(--panel-background-color, var(--el-bg-color, #fff));
   transition: background-color 600ms ease-out;
 }
 
@@ -249,6 +252,35 @@ export default {
 
 .settings-form-card--sectioned :deep(> .settings-card__footer) {
   --settings-footer-field-offset: var(--settings-section-field-indent, 150px);
+}
+
+.settings-form-card--inline-labels {
+  --settings-form-label-width: 160px;
+  --settings-form-label-gap: 22px;
+
+  :deep(.settings-form-section__fields) {
+    margin-inline-start: 0;
+  }
+
+  :deep(> .settings-card__footer) {
+    --settings-footer-field-offset: calc(
+      var(--settings-form-label-width) + var(--settings-form-label-gap)
+    );
+  }
+
+  &[data-field-layout='stacked'] :deep(> .settings-card__footer) {
+    --settings-footer-field-offset: 0px;
+  }
+}
+
+.settings-form-card.settings-card--top-labels {
+  :deep(.settings-form-section__fields) {
+    margin-inline-start: var(--settings-standard-field-indent);
+  }
+
+  :deep(> .settings-card__footer) {
+    --settings-footer-field-offset: var(--settings-standard-field-indent);
+  }
 }
 
 .settings-form-card--sticky-footer :deep(> .settings-card__footer) {
@@ -290,22 +322,6 @@ export default {
   overflow-wrap: anywhere;
 }
 
-.settings-form-card__actions {
-  display: flex;
-  flex: 0 0 auto;
-  flex-wrap: nowrap;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 20px;
-  min-width: 0;
-}
-
-.settings-form-card__actions--extended {
-  flex: 0 1 auto;
-  flex-wrap: wrap;
-  row-gap: 8px;
-}
-
 @container settings-card (max-width: 740px) {
   .settings-form-card--sectioned :deep(> .settings-card__body),
   .settings-form-card--sectioned :deep(> .settings-card__footer) {
@@ -327,10 +343,6 @@ export default {
 @container settings-card (max-width: 350px) {
   .settings-form-card :deep(> .settings-card__footer) {
     --settings-footer-content-inset: 16px;
-  }
-
-  .settings-form-card__actions {
-    gap: 12px;
   }
 }
 

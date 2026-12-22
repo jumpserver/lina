@@ -8,7 +8,7 @@ import JsonEditor from '@/components/Form/FormFields/JsonEditor.vue'
 import { assignIfNot, toSentenceCase } from '@/utils/common/index'
 import TagInput from '@/components/Form/FormFields/TagInput.vue'
 import i18n from '@/i18n/i18n'
-import _ from 'lodash'
+import * as _ from 'lodash-es'
 
 export class FormFieldGenerator {
   constructor() {
@@ -243,7 +243,10 @@ export class FormFieldGenerator {
   generateField(name, fieldsMeta, remoteFieldsMeta) {
     let field = { id: name, prop: name, el: {}, attrs: {}, rules: [] }
     const remoteFieldMeta = remoteFieldsMeta[name] || {}
-    const fieldMeta = fieldsMeta[name] || {}
+    const config = fieldsMeta[name] || {}
+    const fieldMeta = config.resolveMeta
+      ? { ...config, ...config.resolveMeta(remoteFieldMeta) }
+      : config
     field.label = remoteFieldMeta.label
     field = this.generateFieldByType(remoteFieldMeta.type, field, fieldMeta, remoteFieldMeta)
     field = this.generateFieldByName(name, field)

@@ -15,6 +15,7 @@ import { getErrorResponseMsg } from '@/utils/common/index'
 import { cleanActions } from './utils'
 
 import DataActions from '@/components/Common/DataActions/index.vue'
+import * as _ from 'lodash-es'
 
 const defaultTrue = { type: [Boolean, Function, String], default: true }
 const defaultFalse = { type: [Boolean, Function, String], default: false }
@@ -53,6 +54,7 @@ export default {
       default: () => {}
     },
     hasMoreActions: defaultTrue,
+    compactActions: Boolean,
     tableUrl: {
       type: String,
       default: ''
@@ -175,7 +177,10 @@ export default {
       return this.selectedRows.map((row) => row.id).join(',') || 'empty'
     },
     actions() {
-      const actions = [...this.defaultActions, ...this.extraActions]
+      const extras = this.compactActions
+        ? this.extraActions.map((action) => ({ iconOnly: true, ...action }))
+        : this.extraActions
+      const actions = [...this.defaultActions, ...extras]
       return cleanActions(actions, true, {
         selectedRows: this.selectedRows,
         reloadTable: this.reloadTable
@@ -185,30 +190,20 @@ export default {
       if (!this.hasMoreActions) {
         return
       }
-      const invariantActions = [
-        {
-          name: 'batch',
-          title: this.$t('BatchProcessing', { number: this.selectedRows.length }),
-          iconPlaceholder: false,
-          has: function ({ selectedRows }) {
-            return selectedRows.length > 0
-          },
-          class: 'more-batch-processing',
-          can: true
-        }
-      ]
-      let dropdown = _.uniqBy(
-        [...invariantActions, ...this.extraMoreActions, ...this.defaultMoreActions],
-        'name'
-      )
-      dropdown = cleanActions(dropdown, true, {
-        selectedRows: this.selectedRows,
-        reloadTable: this.reloadTable
-      })
+      const actions = _.uniqBy([...this.extraMoreActions, ...this.defaultMoreActions], 'name')
+      const title = this.moreActionsTitle || this.$t('MoreActions')
       return {
         name: 'moreActions',
-        title: this.moreActionsTitle || this.$t('MoreActions'),
-        dropdown: dropdown,
+        title: this.compactActions ? '' : title,
+        icon: this.compactActions ? 'action-more' : '',
+        ariaLabel: title,
+        dropdownTitle: this.hasSelectedRows
+          ? this.$t('BatchProcessing', { number: this.selectedRows.length })
+          : '',
+        dropdown: cleanActions(actions, true, {
+          selectedRows: this.selectedRows,
+          reloadTable: this.reloadTable
+        }),
         type: this.moreActionsType
       }
     },

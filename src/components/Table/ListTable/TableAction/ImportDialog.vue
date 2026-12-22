@@ -254,18 +254,9 @@ export default {
       this.$refs.upload?.clearFiles()
     }
   },
-  beforeUnmount() {
-    this.$eventBus.$off('showImportDialog', this.showImportEventHandler)
-  },
-  mounted() {
-    this.$eventBus.$on('showImportDialog', this.showImportEventHandler)
-  },
   methods: {
-    showImportEventHandler(options = {}) {
-      const { url } = options
-      if (!url || url === this.url) {
-        this.showImportDialog = true
-      }
+    open() {
+      this.showImportDialog = true
     },
     closeDialog() {
       this.showImportDialog = false
@@ -421,7 +412,7 @@ export default {
 }
 
 .error-msg.error-results {
-  background-color: #f3f3f4;
+  background-color: var(--page-content-background-color, #f3f3f4);
   max-height: 200px;
   overflow: auto;
 }

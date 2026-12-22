@@ -12,7 +12,8 @@ export default {
 
 <style scoped>
 .wrapper-content {
-  padding: var(--page-content-top-padding, 12px) var(--page-inline-padding, 20px)
+  --page-scroll-padding-top: var(--page-content-top-padding, 12px);
+  padding: var(--page-scroll-padding-top) var(--page-inline-padding, 20px)
     var(--page-content-bottom-padding, 22px);
   box-sizing: border-box;
   min-height: 100%;

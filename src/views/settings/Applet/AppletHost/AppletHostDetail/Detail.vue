@@ -9,7 +9,6 @@
         v-if="$hasPerm('assets.view_label')"
         v-bind="labelConfig"
         ref="LabelRelation"
-        style="margin-top: 15px"
         type="warning"
       />
     </template>
@@ -21,7 +20,7 @@ import { QuickActions } from '@/components'
 import AutoDetailCard from '@/components/Cards/DetailCard/auto'
 import RelationCard from '@/components/Cards/RelationCard/index.vue'
 import TwoCol from '@/layout/components/Page/TwoColPage.vue'
-import { openTaskPage } from '@/utils/jms/index'
+import { runAssetTask } from '@/views/assets/Asset/runAssetTask'
 
 export default {
   name: 'Detail',
@@ -41,7 +40,7 @@ export default {
     const vm = this
     return {
       labelConfig: {
-        icon: 'fa-info',
+        icon: 'nav-tag',
         title: this.$t('Tags'),
         allowCreate: true,
         objectsAjax: {
@@ -104,11 +103,9 @@ export default {
           },
           callbacks: {
             click: function () {
-              this.$axios
-                .post(`/api/v1/assets/assets/${this.object.id}/tasks/`, { action: 'refresh' })
-                .then((res) => {
-                  openTaskPage(res['task'])
-                })
+              return runAssetTask(`/api/v1/assets/assets/${this.object.id}/tasks/`, {
+                action: 'refresh'
+              })
             }.bind(this)
           }
         },
@@ -121,11 +118,9 @@ export default {
           },
           callbacks: {
             click: function () {
-              this.$axios
-                .post(`/api/v1/assets/assets/${this.object.id}/tasks/`, { action: 'test' })
-                .then((res) => {
-                  openTaskPage(res['task'])
-                })
+              return runAssetTask(`/api/v1/assets/assets/${this.object.id}/tasks/`, {
+                action: 'test'
+              })
             }.bind(this)
           }
         }

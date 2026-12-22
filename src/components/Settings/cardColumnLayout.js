@@ -1,6 +1,6 @@
 const minHeightProperty = '--settings-card-min-height'
 const offsetProperty = '--settings-card-offset'
-const columnTolerance = 100
+export const columnTolerance = 100
 
 // After sorting by height, try each valid group starting at a given column.
 // Prefer pairing every column, then fewer groups, then the closest heights.

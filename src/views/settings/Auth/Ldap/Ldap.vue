@@ -1,26 +1,24 @@
 <template>
-  <AuthFormLoader v-slot="loaded" :url="settingsUrl">
-    <SettingsFormPanel alignment="start" :max-width="1000" :control-width="440">
-      <SettingsForm
-        ref="settingsForm"
-        v-bind="loaded"
-        :fields="fields"
-        :fields-meta="fieldsMeta"
-        :can-submit="$hasPerm('settings.change_auth')"
-        :after-get-form-value="loadSettings"
-        :perform-submit="save"
-        :after-save="syncEnabled"
-        :numeric-fields="numericFields"
-        :encrypted-fields="secretFields"
-        :has-detail-in-msg="false"
-        save-mode="manual"
-        submit-visible-fields-only
-      >
-        <template #form-actions>
-          <LdapActions :config="config" :password-configured="passwordConfigured" />
-        </template>
-      </SettingsForm>
-    </SettingsFormPanel>
+  <AuthFormLoader v-slot="loaded" :url="settingsUrl" :enable-key="config.prefix">
+    <SettingsForm
+      ref="settingsForm"
+      v-bind="loaded"
+      :fields="fields"
+      :fields-meta="fieldsMeta"
+      :can-submit="$hasPerm('settings.change_auth')"
+      :after-get-form-value="loadSettings"
+      :perform-submit="save"
+      :after-save="syncEnabled"
+      :numeric-fields="numericFields"
+      :encrypted-fields="secretFields"
+      :has-detail-in-msg="false"
+      save-mode="manual"
+      submit-visible-fields-only
+    >
+      <template #form-actions>
+        <LdapActions :config="config" :password-configured="passwordConfigured" />
+      </template>
+    </SettingsForm>
   </AuthFormLoader>
 </template>
 
@@ -29,10 +27,10 @@ import AuthFormLoader from '../components/AuthFormLoader.vue'
 import { certificateClearAction } from '../certificate'
 import { useId } from 'vue'
 import {
+  createSettingsDurationField,
   createSettingsNumberField,
   SettingsCertificateInput,
   SettingsForm,
-  SettingsFormPanel,
   SettingsInput,
   SettingsPasswordInput,
   SettingsRadioGroup
@@ -45,7 +43,7 @@ import { createLdapConfig, transportForUri, uriForTransport } from './config'
 
 export default {
   name: 'Ldap',
-  components: { AuthFormLoader, SettingsForm, SettingsFormPanel, LdapActions },
+  components: { AuthFormLoader, SettingsForm, LdapActions },
   props: {
     category: {
       type: String,
@@ -74,6 +72,7 @@ export default {
     }
     const input = (key, placeholder, { max = 1024, multiline = false, helpText } = {}) => ({
       component: SettingsInput,
+      attrs: { class: 'settings-row--bounded' },
       label: text(key),
       helpText: helpText || text(key + 'Help'),
       required: true,
@@ -168,6 +167,7 @@ export default {
       [key('BIND_DN')]: input('BindDN', 'cn=reader,dc=example,dc=com', { multiline: true }),
       [key('BIND_PASSWORD')]: {
         component: SettingsPasswordInput,
+        attrs: { class: 'settings-row--bounded' },
         label: text('BindPassword'),
         helpText: text('BindPasswordHelp'),
         helpDetails: text('BindPasswordDetails'),
@@ -251,7 +251,7 @@ export default {
         helpDetails: text('MappingDetails'),
         required: true,
         trim: false,
-        attrs: { class: 'settings-row--wide' },
+        attrs: { class: 'settings-row--wide settings-row--bounded' },
         el: { rawText: true, lineWrapping: true, settingsStyle: true },
         rules: [
           {
@@ -281,7 +281,9 @@ export default {
         helpText: text('PageSizeHelp')
       },
       [key('CACHE_TIMEOUT')]: {
-        ...seconds('CacheTimeout', 0, 31104000),
+        ...createSettingsDurationField(this.$t, { baseUnit: 'second' }),
+        label: text('CacheTimeout'),
+        helpText: text('CacheTimeoutHelp'),
         helpDetails: text('CacheTimeoutDetails')
       },
       [key('ALWAYS_UPDATE_USER')]: checkbox('UpdateOnLogin', text('UpdateOnLoginHelp')),

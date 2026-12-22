@@ -2,6 +2,7 @@ import {
   ActionsFormatter,
   ArrayFormatter,
   ChoicesFormatter,
+  DateFormatter,
   DetailFormatter,
   PlatformFormatter,
   ProtocolsFormatter
@@ -9,7 +10,7 @@ import {
 import HostInfoFormatter from '@/components/Table/TableFormatters/HostInfoFormatter.vue'
 import AmountFormatter from '@/components/Table/TableFormatters/AmountFormatter.vue'
 import { connectivityMeta } from '@/components/Apps/AccountListTable/const'
-import { openTaskPage } from '@/utils/jms/index'
+import { runAssetTask } from '@/views/assets/Asset/runAssetTask'
 
 export const assetQuickFilters = (vm) => [
   {
@@ -65,7 +66,7 @@ export function getDefaultConfig(vm) {
         name: 'TestSelected',
         title: vm.$t('TestSelected'),
         type: 'primary',
-        icon: 'verify',
+        icon: 'action-test',
         can: ({ selectedRows }) =>
           vm.$hasPerm('assets.test_assetconnectivity') &&
           !vm.$store.getters.currentOrgIsRoot &&
@@ -76,21 +77,19 @@ export function getDefaultConfig(vm) {
           const ids = selectedRows.map((v) => {
             return v.id
           })
-          vm.$axios
-            .post('/api/v1/assets/assets/tasks/', { action: 'test', assets: ids })
-            .then((res) => {
-              openTaskPage(res['task'])
-            })
-            .catch((err) => {
-              vm.$message.error(vm.$tc('common.bulkVerifyErrorMsg' + ' ' + err))
-            })
+          return runAssetTask('/api/v1/assets/assets/tasks/', {
+            action: 'test',
+            assets: ids
+          }).catch((err) => {
+            vm.$message.error(vm.$tc('common.bulkVerifyErrorMsg' + ' ' + err))
+          })
         }
       },
       {
         name: 'DeactiveSelected',
         title: vm.$t('DisableSelected'),
         type: 'primary',
-        icon: 'disable',
+        icon: 'action-disable',
         can: ({ selectedRows }) => {
           return selectedRows.length > 0 && vm.$hasPerm('assets.change_asset')
         },
@@ -113,7 +112,7 @@ export function getDefaultConfig(vm) {
         name: 'ActiveSelected',
         title: vm.$t('ActivateSelected'),
         type: 'primary',
-        icon: 'activate',
+        icon: 'action-activate',
         can: ({ selectedRows }) => {
           return selectedRows.length > 0 && vm.$hasPerm('assets.change_asset')
         },
@@ -135,7 +134,7 @@ export function getDefaultConfig(vm) {
       {
         name: 'actionUpdateSelected',
         title: vm.$t('UpdateSelected'),
-        icon: 'batch-update',
+        icon: 'action-edit',
         can: ({ selectedRows }) => {
           return (
             selectedRows.length > 0 &&
@@ -164,13 +163,14 @@ export function getDefaultConfig(vm) {
     columnsExclude: ['spec_info', 'auto_config'],
     columnsShow: {
       min: ['name', 'address', 'actions'],
+      // Connectivity sits next to the name so it stays visible on narrow screens.
       default: vm.defaultColumns || [
         'name',
-        'address',
-        'accounts_amount',
-        'platform',
-        'date_last_login',
         'connectivity',
+        'address',
+        'platform',
+        'accounts_amount',
+        'date_last_login',
         'actions'
       ]
     },
@@ -182,15 +182,21 @@ export function getDefaultConfig(vm) {
         formatterArgs: {
           route: 'AssetDetail'
         },
+        minWidth: '160px',
         sortable: true
       },
       platform: {
-        width: '160px',
+        width: '150px',
         sortable: true,
         formatter: PlatformFormatter
       },
+      // Relative time ("2 months ago", exact time on hover) keeps the default columns within
+      // a 1280px screen without horizontal scrolling.
       date_last_login: {
-        label: vm.$t('LastLoginTime')
+        label: vm.$t('LastLoginTime'),
+        formatter: DateFormatter,
+        formatterArgs: { relative: true },
+        width: '140px'
       },
       protocols: {
         showFullContent: true,
@@ -200,7 +206,9 @@ export function getDefaultConfig(vm) {
         formatter: ArrayFormatter
       },
       address: {
-        minWidth: '200px'
+        minWidth: '200px',
+        shrinkToFit: true,
+        showOverflowTooltip: true
       },
       gathered_info: {
         label: vm.$t('HardwareInfo'),
@@ -219,7 +227,7 @@ export function getDefaultConfig(vm) {
       accounts_amount: {
         label: vm.$t('Accounts'),
         formatter: AmountFormatter,
-        width: '100px',
+        width: '80px',
         formatterArgs: {
           async: true,
           getItem(item) {
@@ -238,7 +246,7 @@ export function getDefaultConfig(vm) {
           }
         }
       },
-      connectivity: connectivityMeta,
+      connectivity: { ...connectivityMeta, width: '110px' },
       actions: {
         formatter: ActionsFormatter,
         formatterArgs: {
@@ -269,18 +277,14 @@ export function getDefaultConfig(vm) {
                     vm.gatewayCell = row.id
                   }
                 } else {
-                  vm.$axios
-                    .post(`/api/v1/assets/assets/${row.id}/tasks/`, { action: 'test' })
-                    .then((res) => {
-                      openTaskPage(res['task'])
-                    })
+                  return runAssetTask(`/api/v1/assets/assets/${row.id}/tasks/`, { action: 'test' })
                 }
               }
             },
             {
               name: 'AddAccount',
               title: vm.$t('AddAccount'),
-              icon: 'access-token',
+              icon: 'nav-key-plus',
               divided: true,
               has: ({ row }) =>
                 !vm.$store.getters.currentOrgIsRoot && vm.$hasPerm('accounts.add_account'),
@@ -292,7 +296,7 @@ export function getDefaultConfig(vm) {
             {
               name: 'DiscoverAccounts',
               title: vm.$t('AccountDiscover'),
-              icon: 'fa-solid fa-magnifying-glass',
+              icon: 'nav-key-search',
               has: ({ row }) =>
                 !vm.$store.getters.currentOrgIsRoot &&
                 vm.$hasPerm('accounts.add_gatheraccountsexecution'),

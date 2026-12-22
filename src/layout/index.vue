@@ -1,23 +1,29 @@
 <template>
-  <div :class="classObj" class="app-wrapper">
+  <div :class="classObj" class="app-wrapper" @keydown.esc="closeMobileMenu">
     <div
       v-if="device === 'mobile' && sidebar.opened"
       class="drawer-bg"
       @click="handleClickOutside"
     />
     <div :class="{ 'fixed-header': fixedHeader }" class="disabled-when-print">
-      <NavHeader />
+      <NavHeader
+        :organization-enabled="showOrganization"
+        :show-organization="showOrganization && organizationPlacement === 'header'"
+        @organization-placement="organizationPlacement = $event"
+      />
     </div>
     <div :class="{ hasTagsView: needTagsView }" class="main-container">
-      <NavLeft class="sidebar-container disabled-when-print" />
-      <app-main />
+      <NavLeft
+        :show-organization="showOrganization && organizationPlacement === 'sidebar'"
+        :inert="device === 'mobile' && !sidebar.opened"
+        class="sidebar-container disabled-when-print"
+      />
+      <app-main :inert="device === 'mobile' && sidebar.opened" />
     </div>
   </div>
 </template>
 
 <script>
-import { provide } from 'vue'
-import { PAGE_SIDEBAR_FIT } from './components/pageContentLayout'
 import AppMain from './components/AppMain.vue'
 import NavHeader from './components/NavHeader/index.vue'
 import NavLeft from './components/NavLeft/index.vue'
@@ -32,10 +38,15 @@ export default {
     AppMain
   },
   setup() {
-    const { fitSidebarToContent } = useResizeHandler()
-    provide(PAGE_SIDEBAR_FIT, fitSidebarToContent)
+    useResizeHandler()
+  },
+  data() {
+    return { organizationPlacement: null }
   },
   computed: {
+    showOrganization() {
+      return this.$route.meta?.showOrganization !== false && this.$hasLicense()
+    },
     sidebar() {
       return this.$store.state.app.sidebar
     },
@@ -59,7 +70,18 @@ export default {
       }
     }
   },
+  watch: {
+    'sidebar.opened'(opened) {
+      if (this.device !== 'mobile' || !opened) return
+      this.$nextTick(() => this.$el.querySelector('.switch-view')?.focus({ preventScroll: true }))
+    }
+  },
   methods: {
+    closeMobileMenu(event) {
+      if (event.defaultPrevented || this.device !== 'mobile' || !this.sidebar.opened) return
+      this.handleClickOutside()
+      this.$el.querySelector('.hamburger-container')?.focus()
+    },
     handleClickOutside() {
       this.$store.dispatch('app/closeSideBar', { withoutAnimation: false })
     }
@@ -89,7 +111,6 @@ export default {
   --page-content-bottom-padding: 22px;
   --page-section-gap: 8px;
   --sidebar-footer-height: 44px;
-  --list-viewport-bottom-offset: var(--sidebar-footer-height);
 
   &.mobile.openSidebar {
     position: fixed;
@@ -125,7 +146,6 @@ export default {
     --page-inline-padding: 12px;
     --page-content-top-padding: 10px;
     --page-content-bottom-padding: 14px;
-    --list-viewport-bottom-offset: var(--page-section-gap);
   }
 }
 

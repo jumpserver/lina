@@ -1,23 +1,22 @@
 <template>
-  <SettingsFormPanel alignment="start" :max-width="1000" :control-width="440">
-    <SettingsForm
-      ref="settingsForm"
-      :url="url"
-      save-mode="manual"
-      :fields="fields"
-      :fields-meta="fieldsMeta"
-      :after-get-remote-meta="useAnnouncementMetadata"
-      :after-get-form-value="loadAnnouncement"
-      :perform-submit="saveAnnouncement"
-      :can-submit="$hasPerm('settings.change_announcement')"
-    />
-  </SettingsFormPanel>
+  <SettingsForm
+    ref="settingsForm"
+    :url="url"
+    save-mode="manual"
+    :fields="fields"
+    :fields-meta="fieldsMeta"
+    :after-get-remote-meta="useAnnouncementMetadata"
+    :after-get-form-value="loadAnnouncement"
+    :perform-submit="saveAnnouncement"
+    :can-submit="$hasPerm('settings.change_announcement')"
+  />
 </template>
 
 <script>
 import { useId } from 'vue'
-import { SettingsForm, SettingsFormPanel, SettingsInput } from '@/components/Settings'
+import { SettingsForm, SettingsInput } from '@/components/Settings'
 import AnnouncementContentEditor from './AnnouncementContentEditor.vue'
+import * as _ from 'lodash-es'
 
 const contentFields = ['SUBJECT', 'CONTENT', 'LINK']
 const dateFields = ['DATE_START', 'DATE_END']
@@ -45,13 +44,17 @@ function editableAnnouncement(announcement) {
 
 export default {
   name: 'Announcement',
-  components: { SettingsForm, SettingsFormPanel },
+  components: { SettingsForm },
   setup() {
     return { enabledId: useId() }
   },
   data() {
     const sections = [
-      { id: 'announcement-basic', title: 'Basic', fields: ['ANNOUNCEMENT_ENABLED'] },
+      {
+        id: 'announcement-basic',
+        title: 'SettingsForm.BasicSection',
+        fields: ['ANNOUNCEMENT_ENABLED']
+      },
       { id: 'announcement-content', title: 'AnnouncementSettings.Content', fields: contentFields },
       { id: 'announcement-schedule', title: 'AnnouncementSettings.Schedule', fields: dateFields }
     ]
@@ -83,6 +86,7 @@ export default {
       SUBJECT: {
         ...requiredText,
         component: SettingsInput,
+        attrs: { class: 'settings-row--bounded' },
         el: { type: 'text', inlineEdit: true }
       },
       CONTENT: {
@@ -93,6 +97,7 @@ export default {
       },
       LINK: {
         component: SettingsInput,
+        attrs: { class: 'settings-row--bounded' },
         labelIcon: 'Link',
         el: { type: 'url', inlineEdit: true }
       },

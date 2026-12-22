@@ -11,7 +11,7 @@ export default [
     },
     meta: {
       title: i18n.t('TicketList'),
-      icon: 'audit',
+      icon: 'nav-clipboard',
       permissions: ['audits.view_ticketaudit']
     },
     children: [

@@ -9,7 +9,8 @@
         v-for="action in actions"
         :key="action.name"
         :content="getActionTip(action)"
-        :disabled="!getActionTip(action)"
+        :trigger-keys="[]"
+        :disabled="$hideButtonTooltips || !getActionTip(action)"
         :show-after="500"
         placement="top"
       >
@@ -22,7 +23,8 @@
           >
             <Icon
               v-if="action.icon"
-              :icon="action.icon"
+              :icon="action.icon === 'action-edit' ? 'action-edit-filled' : action.icon"
+              :class="{ 'is-play': action.icon === 'action-play' }"
               :style="action.iconStyle"
               class="pre-icon"
             />
@@ -33,6 +35,7 @@
 
       <el-dropdown
         v-if="moreActions.length > 0"
+        :persistent="false"
         class="table-action-dropdown"
         popper-class="action-dropdown"
         trigger="click"
@@ -60,7 +63,7 @@
                     placement="right"
                   >
                     <span class="dropdown-item__help" @click.stop>
-                      <Icon icon="fa-question-circle-o" />
+                      <Icon icon="nav-help" />
                     </span>
                   </el-tooltip>
                 </div>
@@ -76,64 +79,65 @@
 <script>
 import BaseFormatter from './base.vue'
 import Icon from '@/components/Widgets/Icon/index.vue'
+import * as _ from 'lodash-es'
 
-// Icons default to Free Regular in the Icon component; declare Solid explicitly when needed.
 const ACTION_ICON_MAP = {
-  update: 'fa-pen-to-square',
-  edit: 'fa-pen-to-square',
-  view: 'fa-eye',
-  detail: 'fa-eye',
-  delete: 'fa-trash-can',
-  remove: 'fa-square-minus',
-  add: 'fa-solid fa-plus',
-  create: 'fa-solid fa-plus',
-  clone: 'fa-regular fa-clone',
-  duplicate: 'fa-regular fa-clone',
-  copy: 'fa-copy',
-  connect: 'fa-solid fa-desktop',
-  login: 'fa-solid fa-right-to-bracket',
-  execute: 'fa-solid fa-play',
-  run: 'fa-solid fa-play',
-  test: 'fa-solid fa-plug',
-  stop: 'fa-circle-stop',
-  log: 'fa-solid fa-file-lines',
-  logging: 'fa-solid fa-file-lines',
-  output: 'fa-solid fa-file-lines',
-  report: 'fa-solid fa-chart-column',
-  record: 'fa-eye',
-  retry: 'fa-solid fa-rotate',
-  refresh: 'fa-solid fa-rotate',
-  sync: 'fa-solid fa-rotate',
-  download: 'fa-solid fa-download',
-  upload: 'fa-solid fa-upload',
-  enable: 'fa-circle-check',
-  disable: 'fa-solid fa-ban',
-  active: 'fa-circle-check',
-  inactive: 'fa-solid fa-ban',
-  reject: 'fa-solid fa-ban',
-  accept: 'fa-solid fa-check',
-  approve: 'fa-solid fa-check',
-  revoke: 'fa-solid fa-xmark',
-  cancel: 'fa-solid fa-xmark',
-  close: 'fa-solid fa-xmark',
-  reset: 'fa-solid fa-rotate',
-  clear: 'fa-solid fa-eraser',
-  unlock: 'fa-solid fa-unlock',
-  bind: 'fa-solid fa-link',
-  select: 'fa-solid fa-check',
-  ignore: 'fa-solid fa-forward',
-  expire: 'fa-solid fa-clock',
-  expired: 'fa-solid fa-clock',
+  update: 'action-edit',
+  edit: 'action-edit',
+  view: 'action-view',
+  detail: 'action-view',
+  delete: 'action-delete',
+  remove: 'action-remove',
+  add: 'action-add',
+  create: 'action-add',
+  clone: 'action-clone',
+  duplicate: 'action-clone',
+  copy: 'action-copy',
+  connect: 'action-connect',
+  login: 'nav-user-login',
+  execute: 'action-play',
+  run: 'action-play',
+  test: 'action-test',
+  stop: 'action-stop-circle',
+  log: 'nav-log',
+  logging: 'action-output',
+  showlog: 'action-output',
+  output: 'action-output',
+  report: 'nav-report',
+  record: 'action-view',
+  retry: 'action-retry',
+  refresh: 'action-retry',
+  sync: 'action-retry',
+  download: 'action-download',
+  upload: 'action-upload',
+  enable: 'action-activate',
+  disable: 'action-disable',
+  active: 'action-activate',
+  inactive: 'action-disable',
+  reject: 'action-disable',
+  accept: 'action-activate',
+  approve: 'action-activate',
+  revoke: 'action-close',
+  cancel: 'action-close',
+  close: 'action-close',
+  reset: 'action-retry',
+  clear: 'action-erase',
+  unlock: 'action-unlock',
+  bind: 'nav-link',
+  select: 'action-activate',
+  ignore: 'action-skip',
+  expire: 'nav-clock',
+  expired: 'nav-clock',
   invite: 'fa-solid fa-user-plus',
-  user: 'fa-user',
-  account: 'fa-user',
-  password: 'fa-solid fa-key',
-  secret: 'fa-solid fa-key',
-  permission: 'fa-solid fa-lock',
-  asset: 'fa-solid fa-desktop',
+  user: 'nav-user',
+  account: 'nav-key',
+  password: 'nav-key',
+  secret: 'nav-key',
+  permission: 'nav-lock',
+  asset: 'action-connect',
   info: 'fa-solid fa-circle-info',
   detail_info: 'fa-solid fa-circle-info',
-  more: 'el-icon-more'
+  more: 'action-more'
 }
 
 const defaultPerformDelete = function ({ row, col }) {
@@ -306,7 +310,14 @@ export default {
         action.title = this.cleanValue(action, 'title')
         action.type = action.type || ''
         action.plain = true
-        action.disabled = !action.can
+        // A string `can` is a localized reason (ListTable's defaults and
+        // DataActions both use it): disable the action and show the message.
+        if (typeof action.can === 'string') {
+          action.tip = action.tip || action.can
+          action.disabled = true
+        } else {
+          action.disabled = !action.can
+        }
         return action
       })
       actions = actions.filter((action) => action.has)
@@ -514,6 +525,11 @@ export default {
       justify-content: center;
       width: 14px;
       height: 14px;
+
+      > .svg-icon {
+        width: 100%;
+        height: 100%;
+      }
     }
 
     &.el-button--danger.is-plain.is-disabled {
@@ -521,7 +537,7 @@ export default {
     }
   }
 
-  :deep(.table-action-btn.is-disabled:hover .fa-play) {
+  :deep(.table-action-btn.is-disabled:hover .is-play) {
     color: var(--el-color-primary-light-3) !important;
   }
 

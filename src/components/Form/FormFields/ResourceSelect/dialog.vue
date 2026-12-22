@@ -210,7 +210,7 @@ export default {
     },
     pageSizeSelect: { type: Object, default: undefined }
   },
-  emits: ['cancel', 'confirm', 'update:visible'],
+  emits: ['cancel', 'confirm', 'update:visible', 'add-resource'],
   data() {
     const resourceCache = new Map()
     this.selectedResources.forEach((item) => {
@@ -451,7 +451,6 @@ export default {
                 {
                   name: 'add',
                   title: this.$t('Add'),
-                  icon: 'fa-solid fa-plus',
                   showTip: false,
                   can: ({ row }) => this.canSelect(row),
                   callback: ({ row }) => this.addResources([row])
@@ -485,8 +484,6 @@ export default {
                 {
                   name: 'remove',
                   title: this.$t('Remove'),
-                  icon: 'fa-solid fa-minus',
-                  iconStyle: { transform: 'scaleX(0.78) scaleY(1.25)' },
                   showTip: false,
                   hoverType: 'danger',
                   callback: ({ row }) => this.removeResources([row])
@@ -798,6 +795,7 @@ export default {
           if (!this.selectedIdSet.has(id)) {
             this.draftValue.push(id)
             addedIds.push(id)
+            this.$emit('add-resource', row)
           }
         })
       if (addedIds.length === 0) {

@@ -1,5 +1,7 @@
 <template>
-  <el-tree
+  <TreePanel
+    component="el-tree"
+    :show-header="false"
     :data="tree"
     :default-checked-keys="iValue"
     :default-expand-all="expandAll"
@@ -12,6 +14,10 @@
     @check="handleCheckChange"
   />
 </template>
+
+<script setup>
+import TreePanel from '@/components/Tree/TreePanel/index.vue'
+</script>
 
 <script>
 import { ElTooltip } from 'element-plus'
@@ -134,63 +140,7 @@ export default {
 
 <style lang="scss" scoped>
 .el-tree-custom {
-  --el-tree-node-hover-bg-color: transparent;
-  background-color: transparent;
-
-  :deep(.el-tree-node) {
-    position: relative;
-  }
-
-  :deep(.el-tree-node__content) {
-    height: 26px;
-    background-color: transparent !important;
-  }
-
-  :deep(.el-tree-node__content:hover),
-  :deep(.el-tree-node:focus > .el-tree-node__content),
-  :deep(.el-tree-node.is-current > .el-tree-node__content) {
-    background-color: transparent !important;
-  }
-
-  :deep(.el-tree-node__expand-icon.is-leaf) {
-    visibility: hidden;
-  }
-
-  :deep(> .el-tree-node > .el-tree-node__content > .el-tree-node__expand-icon) {
-    display: none;
-  }
-
-  :deep(.el-tree-node__children) {
-    position: relative;
-    padding-left: 28px;
-  }
-
-  :deep(.el-tree-node__children .el-tree-node)::before {
-    content: '';
-    position: absolute;
-    left: -17px;
-    top: -13px;
-    bottom: 13px;
-    border-left: 1px dashed #d8dce5;
-  }
-
-  :deep(.el-tree-node__children .el-tree-node)::after {
-    content: '';
-    position: absolute;
-    left: -17px;
-    top: 13px;
-    width: 24px;
-    border-top: 1px dashed #d8dce5;
-  }
-
-  :deep(.el-tree-node__children .el-tree-node:first-child)::before {
-    top: -1px;
-  }
-
-  :deep(.el-tree-node__children .el-tree-node:last-child)::before {
-    bottom: auto;
-    height: 26px;
-  }
+  background: transparent;
 
   :deep(.el-tree-node__label .fa),
   :deep(.fa-question-circle-o) {

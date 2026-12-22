@@ -16,6 +16,36 @@ export function observeCardFieldLayout(card) {
     // Probe the natural inline layout and apply the result before the browser
     // paints. Measuring the stacked layout would prevent recovery on widening.
     card.removeAttribute('data-field-layout')
+    if (card.classList.contains('settings-card--top-labels')) {
+      card.setAttribute('data-field-layout', 'stacked')
+      return
+    }
+    if (card.classList.contains('settings-card--inline-labels')) {
+      const labels = Array.from(
+        card.querySelectorAll(`${inlineRow} > .el-form-item__label`)
+      ).filter((label) => label.getClientRects().length && label.closest('.settings-card') === card)
+      const labelWidth = Math.ceil(
+        Math.max(
+          160,
+          ...labels.map((label) => {
+            const contentWidth = Array.from(label.children).reduce((width, child) => {
+              const style = getComputedStyle(child)
+              return (
+                width +
+                Math.max(child.scrollWidth, child.getBoundingClientRect().width) +
+                (parseFloat(style.marginInlineStart) || 0) +
+                (parseFloat(style.marginInlineEnd) || 0)
+              )
+            }, 0)
+            return contentWidth + (label.closest('.is-required') ? 16 : 0)
+          })
+        )
+      )
+      const width = `${labelWidth}px`
+      if (card.style.getPropertyValue('--settings-form-label-width') !== width) {
+        card.style.setProperty('--settings-form-label-width', width)
+      }
+    }
     const stacked = Array.from(card.querySelectorAll(inlineRow)).some((row) => {
       if (row.closest('.settings-card') !== card) return false
       const label = row.querySelector(':scope > .el-form-item__label')

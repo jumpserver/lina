@@ -85,7 +85,7 @@ export default {
                   title: ({ row }) => {
                     return row.is_active ? this.$t('Disable') : this.$t('Enable')
                   },
-                  icon: ({ row }) => (row.is_active ? 'fa-solid fa-ban' : 'fa-circle-check'),
+                  icon: ({ row }) => (row.is_active ? 'action-disable' : 'action-activate'),
                   type: 'info',
                   can: () => this.$hasPerm('authentication.change_accesskey'),
                   callback: function ({ row }) {
@@ -116,6 +116,7 @@ export default {
             name: this.$t('Create'),
             title: this.$t('Create'),
             type: 'primary',
+            icon: 'plus',
             can: () => this.$hasPerm('authentication.add_accesskey'),
             callback: function () {
               this.$axios.post(ajaxUrl).then((res) => {

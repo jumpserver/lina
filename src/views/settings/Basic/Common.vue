@@ -1,42 +1,38 @@
 <template>
-  <SettingsFormPanel alignment="start" :max-width="1000" :control-width="440">
-    <SettingsForm
-      url="/api/v1/settings/setting/?category=basic"
-      save-mode="manual"
-      :fields="fields"
-      :fields-meta="fieldsMeta"
-      :can-submit="$hasPerm('settings.change_basic')"
-      :after-save="updateHelpLinks"
-    />
-  </SettingsFormPanel>
+  <SettingsForm
+    url="/api/v1/settings/setting/?category=basic"
+    save-mode="manual"
+    :fields="fields"
+    :fields-meta="fieldsMeta"
+    :can-submit="$hasPerm('settings.change_basic')"
+    :after-save="updateHelpLinks"
+  />
 </template>
 
 <script>
-import { SettingsForm, SettingsFormPanel, SettingsInput } from '@/components/Settings'
+import { SettingsForm, SettingsInput } from '@/components/Settings'
 import SiteUrlInput from './SiteUrlInput.vue'
 
 const helpLinks = ['HELP_DOCUMENT_URL', 'HELP_SUPPORT_URL']
+// Top bar Help menu items opened by each link.
+const helpMenuItems = { HELP_DOCUMENT_URL: 'Docs', HELP_SUPPORT_URL: 'Support' }
 
 export default {
   name: 'Basic',
-  components: { SettingsForm, SettingsFormPanel },
+  components: { SettingsForm },
   data() {
     const formSections = [
       { id: 'site', title: 'SiteInfo', fields: ['SITE_URL'] },
-      { id: 'navigation', title: 'NavHelp', fields: helpLinks }
+      { id: 'navigation', title: 'HelpMenu', fields: helpLinks }
     ]
     const fields = formSections.flatMap((section) => section.fields)
-    const urlInput = { type: 'url', inlineEdit: true }
-    const navigationField = {
-      labelIcon: 'Link',
-      el: { ...urlInput, style: { '--settings-control-width': '560px' } }
-    }
     const fieldsMeta = Object.fromEntries(
       fields.map((name) => [
         name,
         {
           component: SettingsInput,
-          ...(helpLinks.includes(name) ? navigationField : { el: urlInput }),
+          attrs: { class: 'settings-row--bounded' },
+          el: { type: 'url', inlineEdit: true },
           helpTextAsTip: false,
           helpTextAsPlaceholder: false
         }
@@ -44,7 +40,12 @@ export default {
     )
     fieldsMeta.SITE_URL.component = SiteUrlInput
     fieldsMeta.SITE_URL.required = true
+    fieldsMeta.SITE_URL.helpText = this.$t('SiteUrlHelp')
     fieldsMeta.SITE_URL.helpDetails = this.$t('SiteURLTip')
+    for (const name of helpLinks) {
+      const menu = `${this.$t('Help')} → ${this.$t(helpMenuItems[name])}`
+      fieldsMeta[name].helpText = this.$t('HelpMenuLinkHelp', { menu })
+    }
     return {
       fields: [
         [

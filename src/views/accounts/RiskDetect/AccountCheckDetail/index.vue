@@ -1,5 +1,10 @@
 <template>
-  <GenericDetailPage v-bind="config" v-model:active-menu="config.activeMenu" v-model:object="plan">
+  <GenericDetailPage
+    v-bind="config"
+    v-model:active-menu="config.activeMenu"
+    v-model:object="plan"
+    :heading="heading"
+  >
     <keep-alive>
       <component
         :is="config.activeMenu"
@@ -12,6 +17,7 @@
 </template>
 
 <script>
+import { buildAutomationHeading } from '@/views/accounts/heading'
 import { GenericDetailPage } from '@/layout/components'
 import AutomationAssetNode from '@/views/accounts/components/AutomationAssetNode.vue'
 import AccountCheckDetail from './Detail.vue'
@@ -22,6 +28,11 @@ export default {
     GenericDetailPage,
     AccountCheckDetail,
     AutomationAssetNode
+  },
+  computed: {
+    heading() {
+      return buildAutomationHeading(this, this.plan)
+    }
   },
   data() {
     return {

@@ -1,6 +1,7 @@
 // Shared persistence policy: ordinary cards save complete edits automatically;
 // FormCards and explicit confirmation dialogs keep their own submit boundary.
 import getEnableWhenStatus from '@/components/Form/DataForm/components/el-form-renderer/util/enable-when'
+import * as _ from 'lodash-es'
 
 export default {
   props: {
@@ -158,10 +159,12 @@ export default {
       }
       return 'change'
     },
-    handleAutoSaveBlur(event) {
+    finishInputEdit(target) {
+      // Removing a focused control during navigation can dispatch a final focusout.
+      if (!this.saveStrategyActive) return
       // Reading field guidance must not retry an earlier failed input save.
-      if (event.target.closest?.('.settings-field-help')) return
-      const field = event.target.closest?.('[data-setting-field]')?.dataset.settingField
+      if (target.closest?.('.settings-field-help')) return
+      const field = target.closest?.('[data-setting-field]')?.dataset.settingField
       if (!field || this.isManualField(field) || this.autoSaveTrigger(field) !== 'blur') return
       const values = this.normalizeComparisonValues(this.dataForm.getFormValue())
       this.readyAutoInputs.set(field, _.cloneDeep(values[field]))
@@ -173,7 +176,7 @@ export default {
       const field = event.target.closest?.('[data-setting-field]')?.dataset.settingField
       if (!field || this.isManualField(field) || this.autoSaveTrigger(field) !== 'blur') return
       event.preventDefault()
-      this.handleAutoSaveBlur(event)
+      this.finishInputEdit(event.target)
     },
     stopSaveStrategy() {
       this.saveStrategyActive = false
@@ -378,7 +381,7 @@ export default {
       fields.forEach((name) => delete errors[name])
       this.serverErrors = errors
     },
-    async highlightFormCards() {
+    async highlightFormCards({ shake = true } = {}) {
       this.clearFormCardFeedback()
       this.warningCardIds = [...this.dirtyCardIds]
       if (!this.warningCardIds.length) return
@@ -389,7 +392,7 @@ export default {
         this.warningCardIds.includes(element.dataset.cardId)
       )
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      if (!reducedMotion) {
+      if (shake && !reducedMotion) {
         // Animate only the action bar; keep the form and its inputs still.
         this.cardWarningAnimations = cards
           .map((card) =>

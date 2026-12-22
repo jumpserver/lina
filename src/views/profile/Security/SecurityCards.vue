@@ -10,7 +10,6 @@
     :numeric-fields="timeFields"
     :dividers="dividers"
     :need-get-object-detail="false"
-    :remote-fields-meta="{}"
     :perform-submit="save"
     :after-save="refreshPolicy"
     @form-ready="revealLinkedCard"
@@ -18,11 +17,11 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref, shallowRef } from 'vue'
+import { computed, h, onMounted, ref, shallowRef, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useProfileCards } from '../profileCards'
 import { ElMessage } from 'element-plus'
-import { SettingsForm, createSettingsNumberField } from '@/components/Settings'
+import { SettingsForm, createSettingsDurationField } from '@/components/Settings'
 import SettingsLoadState from '@/components/Settings/SettingsLoadState.vue'
 import { refreshWebSessionLock } from '@/composables/useWebSessionLock'
 import request from '@/utils/request'
@@ -54,40 +53,45 @@ const defaults = computed(() => ({
   client_reauth_on_exit: preferences.value.client_reauth_on_exit_required
 }))
 const { card, revealLinkedCard } = useProfileCards(form, defaults)
+const lockPasswordActionsId = 'lock-password-actions-' + useId()
+const filePasswordActionsId = 'file-password-actions-' + useId()
 const fields = [
   card(['Web', 'Client'], 'SecurityLoginSessionLayout.Title', sessionFields, { restore }),
   card('LockPassword', 'PersonalSecurity.LockPassword', ['lock_password'], {
     column: 2,
     wideColumn: 1,
     description: 'PersonalSecurity.LockDetails',
-    descriptionSummary: 'PersonalSecurity.LockSummary'
+    descriptionSummary: 'PersonalSecurity.LockSummary',
+    headerExtra: () => h('span', { id: lockPasswordActionsId })
   }),
   card('FileEncryption', 'PersonalSecurity.FileEncryption', ['file_encryption'], {
-    description: 'PersonalSecurity.FileSummary'
+    descriptionSummary: 'PersonalSecurity.FileSummary',
+    description: 'PersonalSecurity.FileDetails',
+    headerExtra: () => h('span', { id: filePasswordActionsId })
   })
 ]
-const passwordAction = (passwordType) => ({
+const passwordAction = (passwordType, clearButtonTarget) => ({
   component: UserPasswordSettings,
   label: '',
   persist: false,
-  el: { passwordType }
+  el: { passwordType, clearButtonTarget }
 })
 const fieldsMeta = {
-  lock_password: passwordAction('lock'),
-  file_encryption: passwordAction('file')
+  lock_password: passwordAction('lock', '#' + lockPasswordActionsId),
+  file_encryption: passwordAction('file', '#' + filePasswordActionsId)
 }
 
 function timeField(name, label, details) {
   const limit = preferences.value[name.replace('_time', '_limit')]
-  const min = limit ? 1 : 0
-  const max = limit || 99999
   const unlimited = name === 'client_max_session_time'
   return {
-    ...createSettingsNumberField(
-      { min, max, unit: t('Minutes'), allowEmpty: true, placeholder: t('IdleLock.FollowAdmin') },
-      t('SettingsForm.IntegerRange', { min, max })
-    ),
-    label: t('SecurityLoginSessionLayout.' + label),
+    ...createSettingsDurationField(t, {
+      policyLimit: limit,
+      baseUnit: 'minute',
+      label: t('SecurityLoginSessionLayout.' + label),
+      allowEmpty: true,
+      placeholder: t('IdleLock.FollowAdmin')
+    }),
     helpText: limit
       ? t('PersonalSecurity.TimeLimit', { minutes: limit })
       : t(unlimited ? 'PersonalSecurity.NoTimeLimit' : 'PersonalSecurity.NoLockLimit'),

@@ -1,17 +1,22 @@
 <template>
   <div>
     <el-alert v-if="loadError" type="error" :closable="false" show-icon class="reapply-notice">
-      {{ $t('TicketReapplyLoadFailed') }}
+      {{ $t($route.query.form_id ? 'TicketFormLoadFailed' : 'TicketReapplyLoadFailed') }}
       <el-button link type="primary" @click="initialize">{{ $t('Retry') }}</el-button>
     </el-alert>
     <GenericCreateUpdatePage
       v-bind="$data"
       v-if="!loading && !loadError"
       ref="form"
+      :go-back="goBackFromTicket"
       :create-success-next-route="createSuccessNextRoute"
       :perform-submit="performSubmit"
-      :can-submit="workflowReady"
-      :has-save-continue="sourceTicket || !workflowReady ? false : null"
+      :title="editingTemplate ? $t('TicketEditTemplate') : $t('OpenTicket')"
+      :default-button="!editingTemplate"
+      :submit-btn-text="$t('TicketSubmitApplication')"
+      :can-submit="workflowReady && !savingKind && !submitted"
+      :has-save-continue="false"
+      :more-buttons="ticketFormButtons"
     >
       <template #form-header>
         <el-alert
@@ -39,6 +44,16 @@
           <p v-for="message in warningMessages" :key="message">{{ message }}</p>
         </el-alert>
       </template>
+      <template v-if="newTemplateName !== null" #form-actions="{ getValues }">
+        <TicketTemplateBar
+          :initial-name="newTemplateName"
+          :saving="savingKind === 'template'"
+          :uploading="transferUploading"
+          :has-files="hasTicketFiles(getValues())"
+          @cancel="newTemplateName = null"
+          @save="saveNewTemplate($event, getValues)"
+        />
+      </template>
     </GenericCreateUpdatePage>
     <el-alert v-if="availabilityFailed" type="error" :closable="false">
       {{ $t('TicketResourceLoadFailed') }}
@@ -50,6 +65,7 @@
 </template>
 
 <script>
+import TicketTemplateBar from '../components/TicketTemplateBar.vue'
 import Select2 from '@/components/Form/FormFields/Select2'
 import TicketWorkflowSelect from '../components/TicketWorkflowSelect.vue'
 import { GenericCreateUpdatePage } from '@/layout/components'
@@ -68,20 +84,15 @@ import { getTicketFlowLabel } from '@/views/tickets/const'
 import { mapGetters, mapState } from 'vuex'
 import resourceAvailability from '../plugins/resourceAvailability'
 import TicketAttachmentUpload from '../components/TicketAttachmentUpload.vue'
-import { ticketSubmitData } from '../attachments'
+import savedForm from '../plugins/savedForm'
 
 export default {
-  mixins: [resourceAvailability],
+  mixins: [resourceAvailability, savedForm],
   components: {
+    TicketTemplateBar,
     GenericCreateUpdatePage
   },
   data() {
-    const now = new Date()
-    const time = store.getters.publicSettings['TICKET_AUTHORIZE_DEFAULT_TIME']
-    const unit = store.getters.publicSettings['TICKET_AUTHORIZE_DEFAULT_TIME_UNIT']
-    const dividend = unit === 'hour' ? 24 : 1
-    const date_expired = getDaysFuture(time / dividend, new Date()).toISOString()
-    const date_start = now.toISOString()
     return {
       // 工单创建 隐藏提示信息中的跳转连接
       hasDetailInMsg: false,
@@ -89,27 +100,11 @@ export default {
       loadError: false,
       sourceTicket: null,
       prefillWarnings: {},
-      submitted: false,
       flowOptions: [],
       flowRequest: 0,
       flowBeneficiary: '',
       selectedOrgId: '',
-      initial: {
-        attachments: [],
-        ips_or_not: true,
-        apply_date_expired: date_expired,
-        apply_date_start: date_start,
-        apply_expire_notice_policy: '',
-        apply_expire_soon_notice_switch: false,
-        apply_expire_soon_notice_minutes: null,
-        apply_assets: [],
-        apply_protocols: [],
-        resource_description: '',
-        apply_users: store.getters.currentUser.id,
-        org_id: '',
-        workflow_id: '',
-        apply_actions: [this.$t('All')]
-      },
+      initial: {},
       fields: [
         [this.$t('Basic'), ['title', 'org_id', 'workflow_id']],
         [
@@ -137,7 +132,11 @@ export default {
         [this.$t('Other'), ['comment', 'attachments']]
       ],
       fieldsMeta: {
-        attachments: { label: this.$t('Attachments'), component: TicketAttachmentUpload },
+        attachments: {
+          label: this.$t('Attachments'),
+          component: TicketAttachmentUpload,
+          hidden: () => this.editingTemplate
+        },
         resource_description: {
           label: this.$t('TicketResourceDescription'),
           helpText: this.$t('TicketResourceDescriptionHelp'),
@@ -152,9 +151,7 @@ export default {
           el: {
             multiple: false,
             clearable: false,
-            options: [
-              { value: store.getters.currentUser.id, label: store.getters.currentUser.name }
-            ],
+            options: [],
             ajax: {
               url: '',
               transformOption: (item) => ({
@@ -298,6 +295,21 @@ export default {
             this.fieldsMeta.apply_accounts.el.nodes = formValue.apply_nodes
           }
         },
+        apply_date_expired: {
+          rules: [
+            { required: true, message: this.$t('FieldRequiredError'), trigger: 'change' },
+            {
+              trigger: 'change',
+              validator: (rule, value, done) => {
+                const expired =
+                  this.savedForm?.kind === 'draft' &&
+                  value &&
+                  new Date(value).getTime() <= Date.now()
+                done(expired ? new Error(this.$t('TicketFormExpired')) : undefined)
+              }
+            }
+          ]
+        },
         apply_expire_notice_policy: {
           component: ExpireNoticePolicy,
           label: this.$t('SystemExpireNotice')
@@ -354,6 +366,7 @@ export default {
           on: {
             change: async ([event], updateForm) => {
               this.selectedOrgId = event
+              if (this.savedForm) this.prefillWarnings = {}
               this.loadResourceAvailability('apply_asset', event)
               updateForm({
                 workflow_id: '',
@@ -382,7 +395,7 @@ export default {
           on: {
             retry: async (_, updateForm) => {
               const flow = await this.loadFlowOptions(this.selectedOrgId, this.flowBeneficiary)
-              if (flow !== undefined) updateForm({ workflow_id: flow?.id || '' })
+              if (flow !== undefined) updateForm({ workflow_id: this.selectWorkflow(flow) })
             }
           },
           el: {
@@ -398,25 +411,29 @@ export default {
       afterGetFormValue(value) {
         return hydrateExpireNoticeFormValue(value, 'apply_')
       },
-      cleanFormValue: (value) => {
-        this.validateAvailability()
-        if (this.showProtocolScope) {
-          const scope = this.svncOnly ? ['svnc'] : value.apply_protocols
-          const available = this.resourceAvailability?.available_protocols || []
-          if (!scope?.length || scope.some((p) => p !== 'all' && !available.includes(p))) {
-            throw new Error(this.$t('TicketSelectConnectionMethod'))
+      cleanFormValue: (value, saving = false) => {
+        if (!saving) {
+          this.validateAvailability()
+          if (this.showProtocolScope) {
+            const scope = this.svncOnly ? ['svnc'] : value.apply_protocols
+            const available = this.resourceAvailability?.available_protocols || []
+            if (!scope?.length || scope.some((p) => p !== 'all' && !available.includes(p))) {
+              throw new Error(this.$t('TicketSelectConnectionMethod'))
+            }
+            value.apply_protocols = scope
+          } else {
+            delete value.apply_protocols
           }
-          value.apply_protocols = scope
-        } else {
-          delete value.apply_protocols
         }
-        if (!this.resourceAvailability?.description_allowed) delete value.resource_description
+        if (this.resourceAvailability?.description_allowed === false) {
+          delete value.resource_description
+        }
         value.apply_actions = (value.apply_actions || []).map((item) =>
           item === this.$t('All') ? 'all' : item
         )
 
         Object.keys(value).forEach((item, index, arr) => {
-          if (['apply_accounts', 'apply_assets', 'apply_nodes'].includes(item)) {
+          if (['apply_accounts', 'apply_assets', 'apply_nodes', 'apply_protocols'].includes(item)) {
             if (!value[item]?.length) {
               delete value[item]
             }
@@ -437,12 +454,15 @@ export default {
   computed: {
     svncOnly() {
       const protocols = this.resourceAvailability?.available_protocols
-      return !this.sourceTicket && protocols?.length === 1 && protocols[0] === 'svnc'
+      return (
+        !this.sourceTicket && !this.savedForm && protocols?.length === 1 && protocols[0] === 'svnc'
+      )
     },
     showProtocolScope() {
       return (
         this.resourceAvailability?.has_svnc_asset ||
-        (this.sourceTicket && this.initial.apply_protocols?.some((p) => p !== 'all'))
+        ((this.sourceTicket || this.savedForm) &&
+          this.initial.apply_protocols?.some((p) => p !== 'all'))
       )
     },
     protocolOptions() {
@@ -480,7 +500,8 @@ export default {
         accounts: 'TicketReapplyInvalidAccounts',
         nodes: 'TicketReapplyNodes',
         beneficiary: 'TicketReapplyBeneficiary',
-        workflow: 'TicketReapplyWorkflow'
+        workflow: this.savedForm ? 'TicketFormInvalidWorkflow' : 'TicketReapplyWorkflow',
+        dates: 'TicketFormInvalidDates'
       }
       return Object.keys(this.prefillWarnings)
         .filter((key) => keys[key])
@@ -518,28 +539,34 @@ export default {
       }))
       try {
         const orgId =
-          this.workbenchOrgs.find((org) => org.id === this.currentOrg.id)?.id ||
+          this.workbenchOrgs.find((org) => org.id === this.currentOrg?.id)?.id ||
           this.workbenchOrgs[0]?.id ||
           ''
-        let data = null
-        if (this.$route.query.source_ticket) {
-          data = await this.$axios.get(
-            `/api/v1/tickets/tickets/${encodeURIComponent(this.$route.query.source_ticket)}/actions/reapply/`,
-            { params: { oid: this.$route.query.oid || orgId } }
-          )
-          this.sourceTicket = data.source_ticket
+        const data = await this.getTicketPrefill('apply_asset', orgId)
+        this.fieldsMeta.org_id.el.disabled = this.lockOrganization
+        if (data) {
+          this.sourceTicket = data.source_ticket || null
           this.prefillWarnings = data.warnings || {}
           this.initial = {
-            ...this.initial,
+            apply_date_start: null,
+            apply_date_expired: null,
             resource_description: '',
+            apply_nodes: [],
+            apply_accounts: [],
+            apply_assets: [],
+            apply_expire_soon_notice_minutes: null,
             ...data.request_data,
+            attachments: [],
             apply_protocols: data.request_data.apply_protocols || [],
+            apply_actions: (data.request_data.apply_actions || []).map((value) =>
+              value === 'all' ? this.$t('All') : value
+            ),
             title: data.title,
             comment: data.comment,
             org_id: data.org_id,
-            apply_users: data.request_data.apply_users[0] || ''
+            apply_users: data.request_data.apply_users?.[0] || ''
           }
-          this.fieldsMeta.apply_users.el.options = data.users.map((user) => ({
+          this.fieldsMeta.apply_users.el.options = (data.users || []).map((user) => ({
             value: user.id,
             label: `${user.name} (${user.username})`
           }))
@@ -548,9 +575,27 @@ export default {
             label: `${asset.name} (${asset.address})`
           }))
         } else {
-          this.initial.org_id = orgId
-          this.initial.apply_protocols = []
+          const now = new Date()
+          const settings = store.getters.publicSettings
+          const days =
+            settings.TICKET_AUTHORIZE_DEFAULT_TIME /
+            (settings.TICKET_AUTHORIZE_DEFAULT_TIME_UNIT === 'hour' ? 24 : 1)
+          const user = store.getters.currentUser
+          this.fieldsMeta.apply_users.el.options = [{ value: user.id, label: user.name }]
+          this.initial = {
+            org_id: orgId,
+            attachments: [],
+            apply_protocols: [],
+            apply_users: user.id,
+            apply_actions: [this.$t('All')],
+            apply_date_start: now.toISOString(),
+            apply_date_expired: getDaysFuture(days, now).toISOString(),
+            apply_expire_soon_notice_minutes: null,
+            apply_assets: [],
+            resource_description: ''
+          }
         }
+        this.configureTemplateName()
         this.selectedOrgId = this.initial.org_id
         this.fieldsMeta.apply_assets.el.ajax.url = `/api/v1/tickets/apply-assets/suggestions/?oid=${this.selectedOrgId}`
         await this.loadResourceAvailability('apply_asset', this.selectedOrgId, {
@@ -559,9 +604,14 @@ export default {
         })
         if (this.svncOnly) this.initial.apply_protocols = ['svnc']
         const flow = await this.loadFlowOptions(this.selectedOrgId, this.initial.apply_users)
-        const original = data && this.flowOptions.find((item) => item.id === data.workflow_id)
-        this.initial.workflow_id = original?.id || flow?.id || ''
-        if (data?.workflow_id && !original) this.prefillWarnings.workflow = true
+        this.initial.workflow_id = this.selectWorkflow(flow, data)
+        if (
+          data?.workflow_id &&
+          this.initial.workflow_id !== data.workflow_id &&
+          !this.fieldsMeta.workflow_id.el.failed
+        ) {
+          this.prefillWarnings.workflow = true
+        }
       } catch {
         this.loadError = true
       } finally {
@@ -616,33 +666,22 @@ export default {
         if (requestId === this.flowRequest) field.loading = false
       }
     },
-    performSubmit(validValues) {
+    buildTicketPayload(values) {
+      return this.ticketPayload(this.cleanFormValue({ ...values }, true))
+    },
+    ticketPayload(validValues) {
       const { title, org_id, workflow_id, comment } = validValues
       const request_data = Object.fromEntries(
         Object.entries(validValues).filter(
           ([key]) => key.startsWith('apply_') || key === 'resource_description'
         )
       )
-      return this.$axios
-        .post(
-          '/api/v1/tickets/tickets/open/',
-          ticketSubmitData(
-            {
-              type: 'apply_asset',
-              title,
-              org_id,
-              workflow_id,
-              comment,
-              request_data,
-              ...(this.sourceTicket ? { source_ticket_id: this.sourceTicket.id } : {})
-            },
-            validValues.attachments
-          )
-        )
-        .then((ticket) => {
-          this.submitted = true
-          return ticket
-        })
+      return { type: 'apply_asset', title, org_id, workflow_id, comment, request_data }
+    },
+    performSubmit(validValues) {
+      const payload = this.ticketPayload(validValues)
+      if (this.sourceTicket) payload.source_ticket_id = this.sourceTicket.id
+      return this.submitTicket(payload, validValues.attachments)
     }
   }
 }

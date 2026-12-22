@@ -11,6 +11,7 @@ export { default as SettingsDivider } from './SettingsDivider.vue'
 export { default as SettingsDisclosure } from './SettingsDisclosure.vue'
 export { default as SettingsExpandIcon } from './SettingsExpandIcon.vue'
 export { default as SettingsNumberInput } from './SettingsNumberInput.vue'
+export { default as SettingsDurationInput } from './SettingsDurationInput.vue'
 export { default as SettingsInput } from './SettingsInput.vue'
 export { default as SettingsPasswordClearButton } from './SettingsPasswordClearButton.vue'
 export { default as SettingsPasswordInput } from './SettingsPasswordInput.vue'
@@ -37,7 +38,11 @@ export { default as SettingsListDialog } from './SettingsListDialog.vue'
 export { default as SettingsLockList } from './SettingsLockList.vue'
 export { default as SettingsLockDialog } from './SettingsLockDialog.vue'
 export { default as SettingsCountLink } from './SettingsCountLink.vue'
-export { createCertificateVerificationField, createSettingsNumberField } from './fields'
+export {
+  createCertificateVerificationField,
+  createSettingsDurationField,
+  createSettingsNumberField
+} from './fields'
 export { default as SettingsVariableInput } from './SettingsVariableInput.vue'
 export { default as SettingsTextEditor } from './SettingsTextEditor.vue'
 export { default as SettingsColorPicker } from './SettingsColorPicker.vue'

@@ -43,7 +43,7 @@
 </template>
 
 <script>
-import { cloneDeep } from 'lodash'
+import { cloneDeep } from 'lodash-es'
 import { getErrorResponseMsg } from '@/utils/common'
 import ItemValue from '../DetailCard/ItemValue.vue'
 
@@ -214,6 +214,8 @@ export default {
   flex: none;
   width: 24px;
   height: 24px;
+  // Keep the full hit area without making editable rows taller than plain ones.
+  margin-block: -4px;
   padding: 0;
   border: 0;
   border-radius: 3px;

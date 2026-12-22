@@ -10,14 +10,12 @@
         v-if="$hasPerm('assets.change_asset')"
         v-bind="nodeRelationConfig"
         ref="NodeRelation"
-        style="margin-top: 15px"
         type="info"
       />
       <RelationCard
         v-if="$hasPerm('assets.change_asset')"
         v-bind="labelConfig"
         ref="LabelRelation"
-        style="margin-top: 15px"
         type="warning"
       />
     </template>
@@ -27,7 +25,7 @@
 <script>
 import AutoDetailCard from '@/components/Cards/DetailCard/auto'
 import { QuickActions, RelationCard } from '@/components/'
-import { openTaskPage } from '@/utils/jms/index'
+import { runAssetTask } from '@/views/assets/Asset/runAssetTask'
 import TwoCol from '@/layout/components/Page/TwoColPage.vue'
 
 export default {
@@ -88,11 +86,9 @@ export default {
           },
           callbacks: {
             click: function () {
-              this.$axios
-                .post(`/api/v1/assets/assets/${this.object.id}/tasks/`, { action: 'refresh' })
-                .then((res) => {
-                  openTaskPage(res['task'])
-                })
+              return runAssetTask(`/api/v1/assets/assets/${this.object.id}/tasks/`, {
+                action: 'refresh'
+              })
             }.bind(this)
           }
         },
@@ -109,17 +105,15 @@ export default {
           },
           callbacks: {
             click: function () {
-              this.$axios
-                .post(`/api/v1/assets/assets/${this.object.id}/tasks/`, { action: 'test' })
-                .then((res) => {
-                  openTaskPage(res['task'])
-                })
+              return runAssetTask(`/api/v1/assets/assets/${this.object.id}/tasks/`, {
+                action: 'test'
+              })
             }.bind(this)
           }
         }
       ],
       nodeRelationConfig: {
-        icon: 'fa-info',
+        icon: 'nav-nodes',
         title: this.$t('Node'),
         objectsAjax: {
           url: '/api/v1/assets/nodes/',
@@ -154,7 +148,7 @@ export default {
         }
       },
       labelConfig: {
-        icon: 'fa-info',
+        icon: 'nav-tag',
         title: this.$t('Tags'),
         allowCreate: true,
         objectsAjax: {

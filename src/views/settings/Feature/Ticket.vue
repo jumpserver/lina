@@ -1,5 +1,6 @@
 <template>
   <SettingsForm
+    layout="custom"
     url="/api/v1/settings/setting/?category=ticket"
     :fields="fields"
     :fields-meta="fieldsMeta"
@@ -18,6 +19,7 @@ import {
   SettingsSelect,
   createSettingsNumberField
 } from '@/components/Settings'
+import * as _ from 'lodash-es'
 
 export default {
   name: 'TicketSettings',

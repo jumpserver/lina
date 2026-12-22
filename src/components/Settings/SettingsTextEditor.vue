@@ -1,13 +1,6 @@
 <template>
   <div class="settings-text-editor">
-    <el-button
-      class="settings-manage-button"
-      :disabled="isDisabled"
-      :aria-label="`${title}: ${$t('SettingsForm.Manage')}`"
-      @click="openEditor"
-    >
-      {{ $t('SettingsForm.Manage') }}
-    </el-button>
+    <SettingsManageButton :target="title" :disabled="isDisabled" @click="openEditor" />
     <SettingsDialog
       :visible="visible"
       class="settings-text-editor-dialog"
@@ -71,6 +64,7 @@
 <script>
 import { defineAsyncComponent } from 'vue'
 import SettingsDialog from './SettingsDialog.vue'
+import SettingsManageButton from './SettingsManageButton.vue'
 import SettingsVariableInput from './SettingsVariableInput.vue'
 import { SETTINGS_EDITOR_CONTEXT } from './context'
 
@@ -78,6 +72,7 @@ export default {
   name: 'SettingsTextEditor',
   inheritAttrs: false,
   components: {
+    SettingsManageButton,
     SettingsDialog,
     SettingsVariableInput,
     SettingsMarkdownEditor: defineAsyncComponent(() => import('./SettingsMarkdownEditor.vue'))

@@ -1,9 +1,18 @@
 <template>
-  <div class="table-action">
+  <div class="table-action" :class="{ 'table-action--pointer': pointerInteraction }">
     <div
       ref="toolbar"
-      :class="[device, { 'has-left-actions': iHasLeftActions }]"
-      :style="{ '--table-search-input-width': `${searchInputWidth}px` }"
+      :class="[
+        device,
+        {
+          'has-left-actions': iHasLeftActions,
+          'is-compact': toolbarMode === 'narrow',
+          'compact-tools': compactTools,
+          'has-search-row': toolbarMode === 'stacked' && hasSearch,
+          'single-search-row': toolbarMode === 'inline' || toolbarMode === 'pinned',
+          'pinned-search': toolbarMode === 'pinned'
+        }
+      ]"
       class="table-header table-action__toolbar"
     >
       <slot name="header">
@@ -11,6 +20,7 @@
           v-bind="$attrs"
           v-if="hasLeftActions"
           :key="leftSideRenderKey"
+          :compact-actions="compactActions"
           :on-create="onCreate"
           :selected-rows="selectedRows"
           :table-url="tableUrl"
@@ -18,74 +28,64 @@
           @init-actions-done="handleActionsDone"
         />
 
-        <RightSide
-          v-bind="$attrs"
-          v-if="hasRightActions"
-          :handle-table-setting-click="handleTableSettingClick"
-          :selected-rows="selectedRows"
-          :table-url="tableUrl"
-          class="right-side"
-        />
-
         <div
           ref="search"
-          :class="[searchClass, { 'has-label-filter': hasLabelSearch }]"
+          :class="[
+            searchClass,
+            {
+              'has-label-filter': hasLabelSearch,
+              'has-extra-filters':
+                hasDatePicker || $slots['search-before'] || $slots['search-after']
+            }
+          ]"
           class="search"
         >
           <slot name="search-before" />
-          <NodeSearch
-            v-bind="nodeSearchConfig"
-            v-if="hasNodeSearch"
-            ref="nodeSearch"
-            class="search-filter"
-            @node-search="handleNodeSearch"
-          />
-          <LabelSearch
-            v-bind="labelSearchConfig"
-            v-if="hasLabelSearch"
-            ref="labelSearch"
-            class="search-filter"
-            @label-search="handleLabelSearch"
-            @show-label-search="handleLabelSearchShowChange"
-          />
           <AutoDataSearch
             v-bind="iSearchTableConfig"
             v-if="hasSearch"
             ref="autoDataSearch"
-            :fold="foldSearch"
+            :show-shortcut="!compactTools"
             :get-table-metadata="getTableMetadata"
             class="right-side-item action-search search-primary"
             @conditions-change="handleTagConditionsChange"
             @ready="handleSearchReady"
             @tag-search="handleTagSearch"
           />
-          <slot name="search-after" />
           <el-popover
             v-if="savedSearchPresets.length"
+            :key="historyInMenu"
             v-model:visible="searchHistoryVisible"
-            :fallback-placements="['bottom-end']"
+            :fallback-placements="historyInMenu ? ['top-end'] : ['bottom-end']"
             :popper-options="searchHistoryPopperOptions"
             :show-arrow="false"
             placement="bottom-end"
             popper-class="search-history-popper"
-            trigger="click"
+            :trigger="historyInMenu ? [] : 'click'"
+            :trigger-keys="historyInMenu ? [] : undefined"
+            :virtual-triggering="historyInMenu"
+            :virtual-ref="historyInMenu ? $refs.toolbar : null"
           >
-            <template #reference>
+            <template v-if="!historyInMenu" #reference>
               <el-button
                 :aria-label="$t('SavedSearchConditions')"
-                :title="tableTooltip ? undefined : $t('SavedSearchConditions')"
-                class="search-history-button search-filter"
+                :class="{ 'is-active': searchHistoryVisible }"
+                :title="
+                  tableTooltip || $hideButtonTooltips ? undefined : $t('SavedSearchConditions')
+                "
+                class="search-history-button search-filter table-tool-button"
                 size="small"
               >
                 <component
                   :is="tableTooltip"
                   v-if="tableTooltip"
+                  :disabled="$hideButtonTooltips"
                   :content="$t('SavedSearchConditions')"
                   :show-after="300"
                 >
-                  <svg-icon icon-class="history" />
+                  <svg-icon icon-class="nav-history" />
                 </component>
-                <svg-icon v-else icon-class="history" />
+                <svg-icon v-else icon-class="nav-history" />
               </el-button>
             </template>
             <div class="search-history-menu">
@@ -95,6 +95,7 @@
               <el-tooltip
                 v-for="preset in savedSearchPresets"
                 :key="preset.id"
+                :disabled="$hideButtonTooltips"
                 :content="getSearchPresetDisplayTitle(preset)"
                 :show-after="300"
                 placement="top-start"
@@ -120,34 +121,94 @@
               </el-tooltip>
             </div>
           </el-popover>
+          <NodeSearch
+            v-bind="nodeSearchConfig"
+            v-if="hasNodeSearch"
+            v-show="!overflowTools.includes('nodeFilter')"
+            ref="nodeSearch"
+            :menu-anchor="overflowTools.includes('nodeFilter') ? $refs.toolbar : null"
+            class="search-filter"
+            @node-search="handleNodeSearch"
+          />
+          <LabelSearch
+            v-bind="labelSearchConfig"
+            v-if="hasLabelSearch"
+            v-show="!overflowTools.includes('labelFilter')"
+            ref="labelSearch"
+            :menu-anchor="overflowTools.includes('labelFilter') ? $refs.toolbar : null"
+            class="search-filter"
+            @label-search="handleLabelSearch"
+          />
+          <slot name="search-after" />
           <DatetimeRangePicker
             v-bind="datePicker"
             v-if="hasDatePicker"
             class="datepicker search-filter"
             @date-change="handleDateChange"
           />
+          <!-- Wide toolbars show the label, so the tooltip only serves the icon-only button. -->
           <el-tooltip
-            v-if="hasQuickFilter"
-            :content="$t('Filter')"
+            v-if="hasQuickFilter && !overflowTools.includes('quickFilter')"
+            :disabled="$hideButtonTooltips || (!compactTools && toolbarMode !== 'narrow')"
+            :content="quickFilterLabel"
             :show-after="300"
             placement="top"
           >
             <el-button
+              :aria-label="quickFilterLabel"
+              :aria-expanded="quickFilterExpand"
               :aria-pressed="quickFilterExpand"
               :class="{ 'is-active': quickFilterExpand }"
-              :title="$t('Filter')"
-              class="quick-filter-toggle search-filter"
+              class="quick-filter-toggle search-filter table-tool-button"
               @click="$emit('update:quick-filter-expand', !quickFilterExpand)"
             >
-              <svg-icon icon-class="filter" />
+              <svg-icon icon-class="list-filter" />
+              <span class="filter-label">{{ $t('Filter') }}</span>
+              <span v-if="quickFilterCount" class="filter-count" aria-hidden="true">
+                {{ quickFilterCount }}
+              </span>
             </el-button>
           </el-tooltip>
         </div>
+        <RightSide
+          v-bind="$attrs"
+          v-if="hasRightActions"
+          ref="rightTools"
+          :compact="toolbarMode === 'narrow'"
+          :overflow-tools="overflowTools"
+          :menu-filters="menuFilters"
+          :handle-table-setting-click="handleTableSettingClick"
+          :selected-rows="selectedRows"
+          :table-url="tableUrl"
+          class="right-side"
+        />
       </slot>
     </div>
 
-    <div v-if="activeSearchConditions.length" class="condition-bar">
-      <div v-if="activeSearchConditions.length" class="condition-bar__active">
+    <div v-if="activeSearchConditions.length || activeQuickFilters.length" class="condition-bar">
+      <div
+        v-if="activeSearchConditions.length || activeQuickFilters.length"
+        class="condition-bar__active"
+      >
+        <el-tag
+          v-for="option in activeQuickFilters"
+          :key="`quick-${option.category}-${option.label}`"
+          class="condition-chip condition-chip--quick"
+          closable
+          disable-transitions
+          effect="plain"
+          @close="$emit('remove-quick-filter', option)"
+        >
+          <span class="condition-chip__text">
+            <span
+              v-if="option.category && option.category !== 'summary'"
+              class="condition-chip__key"
+            >
+              {{ option.category }}:
+            </span>
+            <span class="condition-chip__value">{{ option.label }}</span>
+          </span>
+        </el-tag>
         <el-tag
           v-for="condition in activeSearchConditions"
           :key="condition.id"
@@ -240,10 +301,16 @@
             </span>
           </span>
         </el-tag>
-        <button class="condition-bar__action" type="button" @click="clearAllSearchConditions">
+        <button
+          v-if="activeSearchConditions.length"
+          class="condition-bar__action"
+          type="button"
+          @click="clearAllSearchConditions"
+        >
           {{ $t('SearchConditionsClear') }}
         </button>
         <el-popover
+          v-if="activeSearchConditions.length"
           v-model:visible="presetSaveVisible"
           :width="320"
           placement="bottom-start"
@@ -280,7 +347,8 @@
 </template>
 
 <script>
-import _ from 'lodash'
+import * as _ from 'lodash-es'
+import inputModality from '@/components/Settings/inputModality'
 import LeftSide from './LeftSide.vue'
 import RightSide from './RightSide.vue'
 import AutoDataSearch from '@/components/Table/AutoDataSearch/index.vue'
@@ -292,11 +360,14 @@ import { ObjectLocalStorage } from '@/utils/common/objectLocalStorage'
 
 const defaultTrue = { type: Boolean, default: true }
 const defaultFalse = { type: Boolean, default: false }
-const SEARCH_INPUT_WIDTH = 280
-const MIN_SEARCH_INPUT_WIDTH = 180
+
 export default {
   name: 'TableAction',
-  inject: { tableTooltip: { default: null } },
+  mixins: [inputModality],
+  inject: {
+    tableTooltip: { default: null },
+    registerTreeToolbar: { default: null }
+  },
   components: {
     LabelSearch,
     NodeSearch,
@@ -305,8 +376,13 @@ export default {
     AutoDataSearch,
     DatetimeRangePicker
   },
-  emits: ['update:quick-filter-expand', 'done'],
+  emits: ['update:quick-filter-expand', 'done', 'remove-quick-filter'],
   props: {
+    // Quick filters applied while their panel is collapsed.
+    activeQuickFilters: {
+      type: Array,
+      default: () => []
+    },
     handleTableSettingClick: {
       type: Function,
       default: null
@@ -314,6 +390,11 @@ export default {
     quickFilterExpand: {
       type: Boolean,
       default: true
+    },
+    // Number of quick filters applied, whether or not their panel is open.
+    quickFilterCount: {
+      type: Number,
+      default: 0
     },
     hasLeftActions: defaultTrue,
     hasSearch: defaultTrue,
@@ -366,8 +447,13 @@ export default {
   data() {
     return {
       keyword: '',
-      foldSearch: false,
-      searchInputWidth: SEARCH_INPUT_WIDTH,
+      toolbarMode: 'full',
+      toolbarToolsKey: '',
+      fullToolsWidth: 0,
+      fullActionsWidth: 0,
+      compactTools: false,
+      compactActions: false,
+      overflowTools: [],
       toolbarResizeObserver: null,
       toolbarResizeFrame: null,
       toolbarObservedElements: new Set(),
@@ -397,6 +483,13 @@ export default {
     }
   },
   computed: {
+    historyInMenu() {
+      return this.overflowTools.includes('searchHistory')
+    },
+    quickFilterLabel() {
+      const label = this.$t('Filter')
+      return this.quickFilterCount ? `${label} (${this.quickFilterCount})` : label
+    },
     hasSelectedRows() {
       return this.selectedRows.length > 0
     },
@@ -452,7 +545,59 @@ export default {
         ...(this.nodeCondition ? [this.nodeCondition] : [])
       ]
     },
+    filterActions() {
+      const actions = []
+      // Match the visible order in .search so the rightmost tools move into More first.
+      if (this.savedSearchPresets.length) {
+        actions.push({
+          name: 'searchHistory',
+          title: this.$t('SavedSearchConditions'),
+          icon: 'nav-history',
+          callback: () => {
+            this.searchHistoryVisible = true
+          }
+        })
+      }
+      if (this.hasNodeSearch) {
+        actions.push({
+          name: 'nodeFilter',
+          title: this.$t('NodeFilterTitle'),
+          icon: 'nav-network',
+          checked: !!this.nodeCondition,
+          callback: () => this.$refs.nodeSearch.showPopover()
+        })
+      }
+      if (this.hasLabelSearch) {
+        actions.push({
+          name: 'labelFilter',
+          title: this.$t('LabelFilterTitle'),
+          icon: 'nav-tag',
+          checked: this.labelConditions.length > 0,
+          callback: () => this.$refs.labelSearch.showPopover()
+        })
+      }
+      if (this.hasQuickFilter) {
+        actions.push({
+          name: 'quickFilter',
+          title: this.$t('QuickFilter'),
+          icon: 'list-filter',
+          checked: this.quickFilterExpand,
+          callback: () => this.$emit('update:quick-filter-expand', !this.quickFilterExpand)
+        })
+      }
+      return actions
+    },
+    menuFilters() {
+      return this.filterActions.filter((action) => this.overflowTools.includes(action.name))
+    },
     searchHistoryPopperOptions() {
+      if (this.historyInMenu) {
+        return {
+          modifiers: [
+            { name: 'preventOverflow', options: { padding: 8, altAxis: true, tether: false } }
+          ]
+        }
+      }
       return {
         modifiers: [
           {
@@ -486,7 +631,12 @@ export default {
     }
   },
   mounted() {
-    this.updateSearchLayout()
+    this.treeLayout = this.registerTreeToolbar?.(this.$refs.toolbar, this.onTreeToggle)
+    this.toolbarMedia = window.matchMedia('(max-width: 719px)')
+    this.phoneMedia = window.matchMedia('(max-width: 719px) and (pointer: coarse)')
+    // Also fit the toolbar when dragging the tree changes only the list width.
+    window.addEventListener('resize', this.onWindowResize)
+    this.$nextTick(this.updateSearchLayout)
     if (typeof ResizeObserver !== 'undefined') {
       this.toolbarResizeObserver = new ResizeObserver(this.scheduleSearchLayout)
       this.observeToolbarLayout()
@@ -495,7 +645,12 @@ export default {
       this.completeInitialization()
     }
   },
+  activated() {
+    this.scheduleSearchLayout()
+  },
   beforeUnmount() {
+    this.treeLayout?.release()
+    window.removeEventListener('resize', this.onWindowResize)
     this.toolbarResizeObserver?.disconnect()
     cancelAnimationFrame(this.toolbarResizeFrame)
   },
@@ -504,6 +659,21 @@ export default {
     this.scheduleSearchLayout()
   },
   methods: {
+    fitTreePanel(toolbar, minToolbarWidth) {
+      const tree = this.treeLayout
+      // Asset trees follow the viewport breakpoint. Other page trees can
+      // still fold locally when the list needs more room.
+      if (
+        !tree ||
+        tree.container.classList.contains('asset-tree-table') ||
+        !toolbar.closest('.list-table')?.hasAttribute('data-list-layout') ||
+        toolbar.closest('.el-dialog, .el-drawer, .page.drawer')
+      ) {
+        return false
+      }
+      const treeWidth = tree.expandedWidth()
+      return tree.fit(treeWidth > 0 && tree.container.clientWidth <= minToolbarWidth + treeWidth)
+    },
     observeToolbarLayout() {
       const toolbar = this.$refs.toolbar
       if (!toolbar || !this.toolbarResizeObserver) {
@@ -524,6 +694,38 @@ export default {
       }
       this.toolbarObservedElements = elements
     },
+    onWindowResize() {
+      this.$nextTick(this.updateSearchLayout)
+    },
+    async onTreeToggle() {
+      const { toolbar, search } = this.$refs
+      const input = this.$refs.autoDataSearch?.$el
+      const before = input?.getBoundingClientRect()
+      // Wait for v-show and the teleported toggle, then fit the tools before paint.
+      await this.$nextTick()
+      this.updateSearchLayout()
+      if (!before?.width || !this.iHasLeftActions || this.phoneMedia.matches) return
+      await this.$nextTick()
+      if (!toolbar?.isConnected || !toolbar.classList.contains('single-search-row')) return
+      const after = input.getBoundingClientRect()
+      const offset = before.left - after.left
+      if (
+        Math.abs(offset) < 1 ||
+        before.width !== after.width ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ) {
+        return
+      }
+
+      // Move the adjacent buttons with the input so they never cross it.
+      const adjacent = toolbar.querySelector(offset < 0 ? '.left-side' : '.right-side')
+      for (const element of [search, adjacent]) {
+        element?.animate([{ transform: `translateX(${offset}px)` }, { transform: 'none' }], {
+          duration: 150,
+          easing: 'ease-out'
+        })
+      }
+    },
     scheduleSearchLayout() {
       if (this.toolbarResizeFrame !== null) {
         return
@@ -533,44 +735,127 @@ export default {
         this.updateSearchLayout()
       })
     },
+    setOverflowTools(names) {
+      if (names.join('|') !== this.overflowTools.join('|')) this.overflowTools = names
+    },
     updateSearchLayout() {
-      const toolbar = this.$refs.toolbar
-      const search = this.$refs.search
+      const { toolbar, search, rightTools } = this.$refs
       const input = this.$refs.autoDataSearch?.$el
-      if (!toolbar?.isConnected || !toolbar.clientWidth || !search || !input) {
-        return
-      }
+      if (!toolbar?.isConnected || !toolbar.clientWidth || !search) return
+
       const visibleChildren = (element) =>
         Array.from(element.children).filter((child) => child.getClientRects().length > 0)
-      const horizontalMargin = (element) => {
+      const outerWidth = (element) => {
         const style = getComputedStyle(element)
-        return (parseFloat(style.marginLeft) || 0) + (parseFloat(style.marginRight) || 0)
+        return (
+          element.getBoundingClientRect().width +
+          (parseFloat(style.marginLeft) || 0) +
+          (parseFloat(style.marginRight) || 0)
+        )
       }
-      const outerWidth = (element) =>
-        Math.max(element.getBoundingClientRect().width, element.scrollWidth) +
-        horizontalMargin(element)
-      const gapWidth = (element, children) =>
-        (parseFloat(getComputedStyle(element).columnGap) || 0) * Math.max(0, children.length - 1)
       const toolbarChildren = visibleChildren(toolbar)
+      const left = toolbarChildren.find((child) => child.classList.contains('left-side'))
+      this.iHasLeftActions = !!left?.offsetWidth
+      const style = getComputedStyle(toolbar)
+      const gap = parseFloat(style.getPropertyValue('--data-actions-gap'))
+      const toolSize = parseFloat(style.getPropertyValue('--table-tool-size'))
+      const width = toolbar.getBoundingClientRect().width
+      const searchGap = parseFloat(getComputedStyle(search).columnGap) || 0
+
+      // Refresh stays visible. The remaining tools form a left-to-right sequence.
+      const actions = rightTools?.availableActions.map((item) => item.name) || []
+      const filters = this.filterActions.map((item) => item.name)
+      const hasRefresh = actions.includes('actionRefresh')
+      const secondary = [
+        ...filters,
+        ...(rightTools?.showColumnSetting ? ['actionSetting'] : []),
+        ...actions.filter((name) => name !== 'actionRefresh')
+      ]
+
+      // Date ranges and custom search slots have their own wrapping rules.
+      const fitTools = input && rightTools && !search.classList.contains('has-extra-filters')
+      if (!fitTools) {
+        const stacked = rightTools && this.toolbarMedia.matches
+        this.compactActions = false
+        this.compactTools = !!stacked
+        this.toolbarMode = stacked ? 'stacked' : width < 660 ? 'narrow' : 'full'
+        this.setOverflowTools(stacked ? secondary : [])
+        return
+      }
+
+      const searchWidth = parseFloat(style.getPropertyValue('--table-search-width'))
+      const minSearch = parseFloat(style.getPropertyValue('--table-search-min-width'))
+      const slotWidth = toolSize + gap
+      const compactWidth = (hasRefresh ? slotWidth : 0) + (secondary.length ? slotWidth : 0)
+      const right = rightTools.$el
+      const leading = toolbarChildren.filter((child) => child !== search && child !== right)
+      const leadingWidth =
+        leading.reduce((sum, child) => sum + outerWidth(child), 0) +
+        gap * Math.max(0, leading.length - 1)
+
+      // Fold the right side first. Measure the expanded left group separately so its
+      // shorter icon buttons cannot immediately trigger expansion on the next frame.
+      const leftWidth = left ? outerWidth(left) : 0
+      if (!this.compactActions) this.fullActionsWidth = leftWidth
+      const remaining = width - leadingWidth - (leading.length ? gap : 0) - compactWidth
+      const compactActions = !!left && remaining + leftWidth - this.fullActionsWidth < minSearch
+      if (compactActions !== this.compactActions) {
+        this.compactActions = compactActions
+        this.$nextTick(this.updateSearchLayout)
+        return
+      }
+      // Give even a touch viewport a single row until the field, operator and
+      // search buttons would leave no usable text input.
+      if (this.iHasLeftActions && remaining < 140) {
+        this.toolbarMode = 'stacked'
+        this.compactTools = true
+        this.setOverflowTools(secondary)
+        return
+      }
+
       const searchChildren = visibleChildren(search)
-      const reservedWidth =
-        toolbarChildren
-          .filter((child) => child !== search)
-          .reduce((sum, child) => sum + outerWidth(child), 0) +
+      const toolsWidth =
+        right.getBoundingClientRect().width +
         searchChildren
           .filter((child) => child !== input)
           .reduce((sum, child) => sum + outerWidth(child), 0) +
-        gapWidth(toolbar, toolbarChildren) +
-        gapWidth(search, searchChildren) +
-        horizontalMargin(input)
-      // Measure the space around the input, not its current (possibly folded)
-      // width. This keeps the decision stable on either side of the threshold.
-      const availableWidth = Math.floor(toolbar.clientWidth - reservedWidth)
-      this.foldSearch = availableWidth < SEARCH_INPUT_WIDTH
-      this.searchInputWidth = Math.max(
-        MIN_SEARCH_INPUT_WIDTH,
-        Math.min(SEARCH_INPUT_WIDTH, availableWidth)
-      )
+        searchGap * (searchChildren.length - 1) +
+        gap
+      // Measure the complete toolset so hiding buttons cannot make them reappear.
+      const key = [this.hasQuickFilter && this.quickFilterLabel, hasRefresh, ...secondary].join('|')
+      if (this.compactTools && key !== this.toolbarToolsKey) {
+        this.compactTools = false
+        this.overflowTools = []
+        this.$nextTick(this.updateSearchLayout)
+        return
+      }
+      this.toolbarToolsKey = key
+      if (!this.compactTools) this.fullToolsWidth = toolsWidth + gap
+      const clearance = this.iHasLeftActions
+        ? parseFloat(style.getPropertyValue('--table-search-gap'))
+        : searchGap
+      // Fit the expanded panels first. A collapsed tree's toggle only takes
+      // space in the current toolbar, never in the expanded layout.
+      const minWidth = leftWidth + clearance + searchWidth + this.fullToolsWidth
+      if (this.fitTreePanel(toolbar, minWidth)) {
+        this.$nextTick(this.updateSearchLayout)
+        return
+      }
+      const searchOffset = !this.iHasLeftActions && leading.length ? clearance + gap : clearance
+      const toolSpace = width - leadingWidth - searchWidth - searchOffset
+      this.compactTools = this.compactActions || toolSpace < this.fullToolsWidth
+      // Align to the right on wide screens. Only pin the input while the
+      // trailing tools are being moved into More.
+      this.toolbarMode = this.compactTools && toolSpace >= compactWidth ? 'pinned' : 'inline'
+      if (!this.compactTools) {
+        this.setOverflowTools([])
+        return
+      }
+
+      // The icon buttons all share one size. More needs a slot only if something overflows.
+      const slots = Math.floor(toolSpace / slotWidth) - Number(hasRefresh)
+      const visible = slots >= secondary.length ? secondary.length : Math.max(0, slots - 1)
+      this.setOverflowTools(this.compactActions ? secondary : secondary.slice(visible))
     },
     completeInitialization() {
       if (this.initializationDone) {
@@ -654,10 +939,6 @@ export default {
         ...this.labelSearchQuery,
         ...this.nodeSearchQuery
       })
-    },
-    handleLabelSearchShowChange() {
-      // 标签搜索的展开不应联动折叠旁边的普通搜索框(action-search)——两者相互独立。
-      // 原先 `this.foldSearch = val` 会在标签搜索展开时把 action-search 折成图标并一直保持。
     },
     handleActionsDone(actions) {
       this.iHasLeftActions = actions.filter((i) => i && i.has !== false).length > 0
@@ -935,16 +1216,19 @@ export default {
     --data-actions-gap: 5px;
 
     display: inline-flex;
+    flex-wrap: wrap;
+    max-width: 100%;
 
     :deep(.action-item.el-dropdown > .el-button),
+    :deep(.action-item.el-dropdown > .el-button-group > .el-button),
     :deep(.action-item.el-button) {
-      min-height: 30px;
+      height: var(--table-tool-size);
+      min-height: var(--table-tool-size);
     }
   }
 
   .right-side {
-    height: 30px;
-    align-self: flex-start;
+    height: var(--table-tool-size);
   }
 
   .search {
@@ -952,95 +1236,80 @@ export default {
     flex-direction: row;
     justify-content: flex-end;
     align-items: center;
-    gap: 2px;
+    gap: var(--data-actions-gap);
     min-width: 0;
 
     .search-filter {
       flex: 0 0 auto;
     }
 
-    .search-primary {
-      margin-right: 6px;
+    // 全局日期范围固定为 32px，列表内跟随工具栏高度。
+    :deep(.datepicker.el-date-editor) {
+      height: var(--table-tool-size) !important;
+      min-height: var(--table-tool-size) !important;
+      max-height: var(--table-tool-size) !important;
+
+      :is(.el-range-input, .el-range-separator, .el-range__icon, .el-range__close-icon) {
+        height: calc(var(--table-tool-size) - 2px);
+        line-height: calc(var(--table-tool-size) - 2px);
+      }
     }
 
-    &.has-label-filter .search-primary {
-      margin-left: 6px;
+    .search-primary {
+      margin-right: 4px;
     }
 
     // 搜索框与前后的图标按钮保持清晰间距。
     .right-side-item.action-search {
-      flex: 0 1 var(--table-search-input-width, 280px);
+      flex: 0 1 var(--table-search-width);
       box-sizing: border-box;
-      width: var(--table-search-input-width, 280px);
-      min-height: 30px;
-      min-width: 180px;
-      max-width: 280px;
+      width: var(--table-search-width);
+      height: var(--table-tool-size);
+      min-height: var(--table-tool-size);
+      min-width: var(--table-search-min-width);
+      max-width: var(--table-search-width);
       font-size: 13px;
-      border: 1px solid var(--color-border);
+      border: 0;
+      background: var(--panel-background-color, #fff);
       border-radius: var(--list-corner-radius, 4px);
       overflow: hidden;
       outline: none;
       box-shadow: none;
       transition: none;
 
-      &:hover,
-      &:focus,
-      &:focus-visible,
-      &:focus-within {
-        border-color: var(--color-border) !important;
-        outline: none;
-        box-shadow: none !important;
-      }
-    }
-
-    .right-side-item.action-search.is-folded {
-      flex: 0 0 30px;
-      width: 30px;
-      height: 30px;
-      min-width: 30px;
-      max-width: 30px;
-      border: 0;
-      overflow: visible;
-    }
-
-    .quick-filter-toggle,
-    .search-history-button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      box-sizing: border-box;
-      width: 30px;
-      min-width: 30px;
-      height: 30px;
-      margin: 0;
-      padding: 0;
-      color: var(--color-text-primary) !important;
-      border: 0;
-      border-radius: var(--list-corner-radius, 4px);
-      background-color: transparent;
-
-      .svg-icon {
-        width: 13px;
-        height: 13px;
-        margin: 0;
-        color: inherit !important;
-        fill: currentColor !important;
-        opacity: 1;
+      :deep(.filter-field) {
+        border-radius: inherit;
       }
 
-      &:hover,
-      &.is-active {
-        color: var(--color-text-primary) !important;
-        background-color: rgba(0, 0, 0, 0.05);
+      :deep(.el-input__wrapper) {
+        border: 0;
+        box-shadow: none;
       }
     }
   }
 
   .search.left {
-    justify-content: flex-start;
-    margin-right: auto;
+    order: 0;
+    flex-grow: 1;
     margin-left: 0;
     padding: 0 !important;
+
+    // 搜索和日期排在弹性占位之前，筛选图标紧邻右侧工具按钮。
+    &::before {
+      content: '';
+      flex-grow: 1;
+    }
+
+    .search-primary,
+    .search-history-button {
+      order: -2;
+      margin-left: 0;
+    }
+
+    :deep(.datepicker) {
+      order: -1;
+      margin-left: 0;
+    }
   }
 
   .search.right {
@@ -1050,6 +1319,12 @@ export default {
 }
 
 .table-action__toolbar {
+  --table-tool-size: 28px;
+  --table-search-width: 280px;
+  --table-search-min-width: 250px;
+  --table-search-gap: 50px;
+  --data-actions-gap: 4px;
+
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1059,9 +1334,261 @@ export default {
   max-width: none;
   margin: 0;
   padding: 0;
-  gap: 10px 4px;
+  gap: 8px var(--data-actions-gap);
 
-  :deep(.el-button:not(.is-circle)) {
+  :deep(.el-button) {
+    transition-property: background-color, border-color, color;
+  }
+
+  .left-side,
+  :deep(.tree-toggle-host) {
+    --table-tool-size: 30px;
+  }
+
+  // Give search the remaining space immediately. Using its previous width as
+  // the flex basis would push the tools onto another line for one frame.
+  .search:not(.has-extra-filters):has(> .action-search) {
+    flex: 1 1 0;
+  }
+
+  // Keep the leading controls the same size on both sides of the wrap threshold.
+  &.single-search-row,
+  &.has-search-row {
+    container: list-toolbar / inline-size;
+  }
+
+  &.single-search-row {
+    flex-wrap: nowrap;
+    overflow-x: clip;
+    overflow-clip-margin: 2px;
+
+    .search .action-search {
+      container: list-search / inline-size;
+      min-width: 0;
+    }
+
+    .search :deep(.search-input) {
+      min-width: 0;
+    }
+  }
+
+  @container list-toolbar (width < 500px) {
+    .left-side {
+      --data-actions-padding-x: clamp(4px, 5cqi - 13px, 12px);
+    }
+  }
+
+  // Allow the buttons to use the space to the right of the input first.
+  &.pinned-search .search.right {
+    justify-content: flex-start;
+
+    &::before {
+      content: '';
+      flex: 0 1 calc(var(--table-search-gap) - 2 * var(--data-actions-gap));
+    }
+
+    .action-search {
+      flex: 0 0 var(--table-search-width);
+      max-width: calc(100% - var(--data-actions-gap));
+    }
+  }
+
+  .filter-label {
+    display: none;
+  }
+
+  // Icon-only button: the count sits on the icon's corner.
+  .quick-filter-toggle {
+    position: relative;
+  }
+
+  .filter-count {
+    position: absolute;
+    top: 1px;
+    right: 0;
+    min-width: 14px;
+    height: 14px;
+    padding: 0 3px;
+    box-sizing: border-box;
+    color: var(--el-color-white);
+    background: var(--el-color-primary);
+    border-radius: 7px;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 14px;
+    text-align: center;
+  }
+
+  // Separate the filter buttons from the table tools. A search input or the empty
+  // spacer before the tools already reads as a boundary, so skip it there.
+  &:not(.is-compact, .compact-tools):has(> .search .table-tool-button) {
+    .right-side:has(.right-side-actions .el-button) {
+      position: relative;
+      padding-left: 13px;
+
+      &::before {
+        content: '';
+        position: absolute;
+        inset: 7px auto 7px 6px;
+        border-left: 1px solid var(--el-border-color);
+      }
+    }
+  }
+
+  &.is-compact {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    container: compact-tools / inline-size;
+
+    .left-side {
+      grid-area: 1 / 1;
+      justify-self: start;
+      min-width: 0;
+      row-gap: 6px;
+    }
+
+    .right-side {
+      grid-area: 1 / 2;
+      justify-self: end;
+    }
+
+    .search {
+      grid-area: 1 / 1;
+      margin: 0;
+      width: 100%;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      row-gap: 8px;
+
+      &::before {
+        display: none;
+      }
+
+      .search-primary {
+        flex: 1 1 var(--table-search-min-width);
+        min-width: min(var(--table-search-min-width), 100%);
+        max-width: none;
+        width: auto;
+        margin: 0;
+      }
+
+      :deep(.datepicker.el-date-editor) {
+        --date-range-width: min(218px, 100%);
+
+        order: 1;
+        margin: 0;
+      }
+    }
+
+    &.has-left-actions .search {
+      grid-area: 2 / 1 / auto / -1;
+    }
+
+    // A teleported tree toggle gets its own leading column instead of wrapping to a new row.
+    &:has(> .tree-toggle-host) {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+
+      :deep(.tree-toggle-host) {
+        grid-area: 1 / 1;
+      }
+
+      .left-side,
+      .search {
+        grid-area: 1 / 2;
+      }
+
+      .right-side {
+        grid-area: 1 / 3;
+      }
+
+      &.has-left-actions .search {
+        grid-area: 2 / 1 / auto / -1;
+      }
+    }
+  }
+
+  @container compact-tools (width < 360px) {
+    .left-side {
+      --data-actions-gap: 4px;
+      --data-actions-padding-x: 5px;
+    }
+  }
+
+  :deep(.right-side-actions .el-button),
+  :deep(.table-tool-button.el-button) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: var(--table-tool-size);
+    min-width: var(--table-tool-size);
+    min-height: var(--table-tool-size);
+    height: var(--table-tool-size);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--color-text-primary) !important;
+    background-color: transparent;
+    font-size: var(--table-tool-icon-size);
+
+    .svg-icon,
+    .pre-icon,
+    .el-icon,
+    .fa {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: var(--table-tool-icon-size);
+      height: var(--table-tool-icon-size);
+      margin: 0 !important;
+      color: inherit !important;
+      font-size: inherit;
+    }
+
+    html:not(.dark)
+      &:not(:hover, :active, :focus-visible, .is-active, [aria-expanded='true'])
+      .svg-icon {
+      opacity: 0.9;
+    }
+
+    &:not(.is-disabled):is(:hover, :active, .is-active, [aria-expanded='true']) {
+      background-color: var(--el-fill-color-darker);
+    }
+  }
+
+  &:not(.is-compact, .compact-tools) .quick-filter-toggle.table-tool-button {
+    width: auto;
+    padding: 0 8px;
+    font-size: 12px;
+
+    .svg-icon {
+      font-size: var(--table-tool-icon-size);
+    }
+
+    .filter-label {
+      display: inline;
+      margin-left: 5px;
+    }
+
+    // With the label shown, the count follows it in line.
+    .filter-count {
+      position: static;
+      min-width: 16px;
+      height: 16px;
+      margin-left: 5px;
+      padding: 0 4px;
+      color: var(--el-color-primary);
+      background: var(--el-color-primary-light-9);
+      border-radius: 8px;
+      line-height: 16px;
+    }
+  }
+
+  :deep(.el-button:not(.is-circle)),
+  :deep(.tree-toggle-host .tree-sidebar-toggle),
+  :deep(.el-date-editor),
+  :deep(.el-select__wrapper),
+  :deep(.el-input:not(.el-input-group) > .el-input__wrapper) {
     border-radius: var(--list-corner-radius, 4px);
   }
 
@@ -1105,6 +1632,104 @@ export default {
   order: 3;
 }
 
+.table-action__toolbar.compact-tools {
+  .search-primary {
+    margin-right: 0;
+  }
+}
+
+.table-action__toolbar:is(.pinned-search, .has-search-row) .search {
+  .action-search:not(:has(~ .search-history-button)),
+  .search-history-button {
+    margin-right: auto;
+  }
+}
+
+.table-action__toolbar.has-search-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'tree actions actions'
+    'search search tools';
+  gap: 0;
+
+  // Only visible actions and tree controls need space above the search row.
+  &.has-left-actions .left-side,
+  &.has-left-actions :deep(.tree-toggle-host) {
+    margin-bottom: 8px;
+  }
+
+  // Without creation tools the toggle joins the search row.
+  &:not(.has-left-actions) {
+    grid-template-areas: 'tree search tools';
+  }
+
+  :deep(.tree-toggle-host) {
+    grid-area: tree;
+    margin-inline-end: var(--data-actions-gap);
+  }
+
+  .left-side {
+    grid-area: actions;
+    justify-self: start;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+
+  .right-side,
+  .search {
+    --data-actions-gap: 3px;
+  }
+
+  .right-side {
+    grid-area: tools;
+  }
+
+  .search {
+    grid-area: search;
+    justify-content: flex-start;
+    row-gap: 8px;
+    margin: 0 var(--data-actions-gap) 0 0;
+
+    :deep(.datepicker.el-date-editor) {
+      order: 0;
+      margin-left: 0;
+      min-width: 0 !important;
+      flex-shrink: 1 !important;
+    }
+
+    &::before {
+      display: none;
+    }
+
+    .right-side-item.action-search {
+      order: -2;
+      flex: 0 1 var(--table-search-width);
+      min-width: min(var(--table-search-min-width), 100%);
+      margin-left: 0;
+    }
+  }
+
+  // Custom search slots and date ranges can wrap below the input.
+  .search.has-extra-filters {
+    flex-wrap: wrap;
+  }
+
+  // At 320px the list has 304px after page padding. Keep the field at 250px
+  // and preserve the height of both touch targets.
+  @media (max-width: 337px) {
+    .right-side,
+    .search {
+      --data-actions-gap: 1px;
+    }
+
+    .right-side :deep(.el-button) {
+      width: 26px;
+      min-width: 26px;
+    }
+  }
+}
+
 .condition-bar {
   display: flex;
   flex-direction: column;
@@ -1113,7 +1738,7 @@ export default {
   padding: 8px 10px;
   border: 1px solid var(--panel-border-color, var(--el-border-color));
   border-radius: var(--list-corner-radius, 4px);
-  background-color: #fff;
+  background-color: var(--panel-background-color, #fff);
 
   &__active,
   &__saved {
@@ -1191,11 +1816,11 @@ export default {
     color: var(--el-text-color-primary) !important;
     font-size: 10px;
     border-radius: 50%;
-    background-color: rgba(0, 0, 0, 0.08);
+    background-color: var(--el-fill-color-dark);
 
     &:hover {
-      color: #000 !important;
-      background-color: rgba(0, 0, 0, 0.16);
+      color: var(--el-text-color-primary) !important;
+      background-color: var(--el-fill-color-darker);
     }
   }
 
@@ -1261,7 +1886,7 @@ export default {
     color: var(--el-text-color-primary);
     font-size: 10px;
     border-radius: 50%;
-    background-color: rgba(0, 0, 0, 0.08);
+    background-color: var(--el-fill-color-dark);
     flex: 0 0 auto;
   }
 
@@ -1287,7 +1912,7 @@ export default {
     min-height: 24px;
     padding-top: 0;
     padding-bottom: 0;
-    background-color: #fff;
+    background-color: var(--panel-background-color, #fff);
     box-shadow: 0 0 0 1px var(--el-border-color) inset !important;
   }
 }
@@ -1348,7 +1973,7 @@ export default {
       font-size: 12px;
       white-space: nowrap;
       border-bottom: 1px solid var(--el-border-color-lighter);
-      background-color: #fff;
+      background-color: var(--panel-background-color, #fff);
     }
 
     &__item {

@@ -3,11 +3,14 @@
     class="settings-data-form"
     :class="{
       'settings-data-form--pointer': pointerInteraction,
+      'settings-data-form--standard': standardLayout,
       'settings-data-form--muted-controls': mutedControls
     }"
     @click.capture="preventLabelActivation"
-    @focusout.capture="handleAutoSaveBlur"
+    @focusout.capture="finishInputEdit($event.target)"
     @keydown.capture="handleAutoSaveKey"
+    @reveal-setting="revealFields([$event.detail])"
+    @select-setting-section="$refs.outline?.selectTarget($event.detail)"
   >
     <DataForm
       v-if="!loading"
@@ -20,6 +23,7 @@
       :field-groups="fieldGroups"
       :divider-fields="dividerDefinitions.map((divider) => divider.field)"
       :column-count="columnCount"
+      :standard-layout="standardLayout"
       :wide-card-rows="wideCardRows"
       :equalize-two-columns="equalizeTwoColumns"
       :column-ratio="columnRatio"
@@ -54,10 +58,16 @@
         <slot :name="name" v-bind="scope || {}" />
       </template>
     </DataForm>
+    <SettingsFormOutline
+      v-if="standardLayout && showOutline && formSections.size > 1"
+      ref="outline"
+      :sections="formSections"
+    />
     <SettingsSaveBar
       v-if="!loading && showSaveBar"
       ref="saveBar"
       :dirty="hasUnsavedChanges"
+      :reset-label="$t('Cancel')"
       :pending="isSubmitting"
       :can-submit="canSubmit"
       @reset="resetSettings"
@@ -67,15 +77,18 @@
 </template>
 
 <script>
+import { shallowReactive } from 'vue'
 import AutoDataForm from '@/components/Form/AutoDataForm'
 import DataForm from '@/components/Form/DataForm/index.vue'
 import SettingsFormRenderer from './SettingsFormRenderer.vue'
+import SettingsFormOutline from './SettingsFormOutline.vue'
 import SettingsSaveBar from './SettingsSaveBar.vue'
 import SettingsDivider from './SettingsDivider.vue'
 import inputModality from './inputModality'
 import './controlStyles.scss'
 import saveStrategy from './saveStrategy'
-import { SETTINGS_EDITOR_CONTEXT } from './context'
+import { SETTINGS_EDITOR_CONTEXT, SETTINGS_FORM_SECTIONS } from './context'
+import * as _ from 'lodash-es'
 
 // Opt-in settings presentation over the existing flat form and validation model.
 export default {
@@ -84,6 +97,7 @@ export default {
   mixins: [inputModality, saveStrategy],
   components: {
     SettingsSaveBar,
+    SettingsFormOutline,
     SettingsDivider,
     DataForm: {
       ...DataForm,
@@ -91,7 +105,14 @@ export default {
       components: { ...DataForm.components, ElFormRender: SettingsFormRenderer }
     }
   },
+  inject: {
+    settingsLeaveGuard: { default: null },
+    willChangePageTab: { default: null }
+  },
   props: {
+    standardLayout: Boolean,
+    initialDraft: { type: Object, default: null },
+    showOutline: { type: Boolean, default: true },
     mutedControls: { type: Boolean, default: true },
     columnCount: { type: Number, validator: (value) => [1, 2, 3, 4].includes(value) },
     wideCardRows: Boolean,
@@ -113,7 +134,9 @@ export default {
   },
   provide() {
     return {
+      [SETTINGS_FORM_SECTIONS]: this.standardLayout ? this.formSections : null,
       [SETTINGS_EDITOR_CONTEXT]: {
+        finishInputEdit: this.finishInputEdit,
         saveFields: (values) => this.saveFields(values),
         refreshFields: (names, options) => this.refreshFields(names, options),
         runFieldAction: (options) => this.runFieldAction(options),
@@ -151,6 +174,7 @@ export default {
   },
   data() {
     return {
+      formSections: shallowReactive(new Set()),
       savedValues: null,
       unsavedGuardActive: false,
       unsavedGuardsInstalled: false,
@@ -182,6 +206,7 @@ export default {
           wideColumn,
           compact = false,
           formCard = false,
+          inlineLabels = false,
           formSections = [],
           restoreDefaultFields = [],
           disclosures = []
@@ -201,6 +226,7 @@ export default {
           wideColumn,
           compact,
           formCard,
+          inlineLabels,
           formSections,
           restoreDefaults: hasDefaults
             ? Object.fromEntries(
@@ -268,11 +294,19 @@ export default {
       if (install === this.unsavedGuardsInstalled) return
       this.unsavedGuardsInstalled = install
       if (install) {
+        window.addEventListener('beforeunload', this.guardUnsavedUnload)
+        if (this.settingsLeaveGuard) {
+          this.removeUnsavedRouteGuard = this.settingsLeaveGuard.register({
+            changesTab: this.willChangePageTab || (() => true),
+            locate: this.highlightUnsavedChanges,
+            discard: this.discardChanges
+          })
+          return
+        }
         // Page tabs update their local model before the router can reject a
         // transition. Other actions, including independent dialogs, stay usable.
         document.addEventListener('click', this.guardUnsavedAction, true)
         document.addEventListener('keydown', this.guardUnsavedAction, true)
-        window.addEventListener('beforeunload', this.guardUnsavedUnload)
         this.removeUnsavedRouteGuard = this.$router?.beforeEach((to, from) => {
           if (
             this.active &&
@@ -315,13 +349,13 @@ export default {
     },
     guardUnsavedUnload(event) {
       if (!this.active || !this.unsavedGuardActive || !this.hasUnsavedChanges) return
-      this.highlightUnsavedChanges()
+      if (!this.settingsLeaveGuard) this.highlightUnsavedChanges()
       event.preventDefault()
       event.returnValue = ''
     },
     highlightUnsavedChanges() {
       this.$refs.saveBar?.highlight()
-      this.highlightFormCards()
+      this.highlightFormCards({ shake: !this.settingsLeaveGuard })
     },
     clearUnsavedFeedback() {
       this.$refs.saveBar?.clearFeedback()
@@ -329,7 +363,12 @@ export default {
     },
     async optionUrlMetaAndGenerateColumns() {
       await AutoDataForm.methods.optionUrlMetaAndGenerateColumns.call(this)
-      if (this.dataForm) this.savedValues = _.cloneDeep(this.dataForm.getFormValue())
+      if (!this.dataForm) return
+      this.savedValues = _.cloneDeep(this.dataForm.getFormValue())
+      // Seed a manual edit after recording the server values so Cancel restores them.
+      if (this.initialDraft && this.canSubmit && this.saveMode === 'manual') {
+        this.dataForm.elForm.updateForm(this.initialDraft)
+      }
     },
     normalizeComparisonValues(values) {
       const normalized = { ...values }
@@ -361,11 +400,17 @@ export default {
     },
     generateColumns() {
       AutoDataForm.methods.generateColumns.call(this)
-      // An explicit empty explanation suppresses backend help for custom widgets
-      // that render their own explanation. Other forms keep their existing behavior.
+      // Settings fields show help below the control. Custom widgets can supply
+      // an empty helpText when they already render their own instructions.
       for (const field of this.totalFields) {
         const meta = this.fieldsMeta[field.id]
-        if (meta && Object.hasOwn(meta, 'helpText')) field.helpText = meta.helpText
+        const remoteHelp = this.remoteMeta[field.id]?.help_text
+        field.helpText =
+          meta?.helpText ??
+          field.helpText ??
+          field.helpTip ??
+          (typeof remoteHelp === 'string' ? remoteHelp.replace(/^\*/, '') : '')
+        delete field.helpTip
       }
     },
     preventLabelActivation(event) {
@@ -377,6 +422,14 @@ export default {
       // Switch labels keep their native activation.
       if (label && !label.closest?.('.settings-row--switch, .settings-row--inline-checkbox')) {
         event.preventDefault()
+      }
+    },
+    discardChanges() {
+      if (this.saveMode === 'manual') {
+        this.failedValidationCards.clear()
+        this.resetSettings()
+      } else {
+        for (const id of this.dirtyCardIds) this.resetCard(id)
       }
     },
     resetSettings() {
@@ -427,13 +480,18 @@ export default {
       AutoDataForm.methods.setErrors.call(this, errors)
       this.revealErrors(Object.keys(errors))
     },
-    revealErrors(fields) {
+    revealFields(fields) {
       this.$refs.dataForm?.elForm?.revealFields?.(fields)
       this.groups.forEach((group) => {
         if (group.fields.some((field) => fields.includes(field.id))) {
           this.collapsedGroups[group.name] = false
+          const section = this.groupSections[group.name]
+          if (section) this.collapsedSections[section] = false
         }
       })
+    },
+    revealErrors(fields) {
+      this.revealFields(fields)
       this.$nextTick(() => {
         const error = [...this.$el.querySelectorAll('.is-error[data-setting-field]')].find(
           (element) =>
@@ -658,10 +716,6 @@ export default {
       display: none;
     }
 
-    .el-checkbox__inner {
-      border-radius: var(--list-corner-radius, 4px) !important;
-    }
-
     &.checkbox-inline-help {
       display: grid;
       grid-template-columns: auto minmax(0, 1fr);
@@ -696,15 +750,21 @@ export default {
     }
   }
 
-  // Multiple choices use a full-width block below their label and explanation.
+  // Align standard inputs and full-row editors to the same right edge.
+  .settings-row--bounded,
+  .settings-row--wide .settings-certificate-input {
+    --settings-control-width: var(--settings-standard-control-width, 560px);
+    --settings-wide-control-width: var(--settings-control-width);
+  }
+
   .settings-row--wide {
     .el-form-item__label {
       flex-basis: 100%;
     }
 
     .el-form-item__content > :not(.help-block):not(.el-form-item__error) {
-      flex-basis: 100%;
-      width: 100%;
+      flex-basis: var(--settings-wide-control-width, 100%);
+      width: var(--settings-wide-control-width, 100%);
       margin-top: 8px;
     }
   }
@@ -738,13 +798,53 @@ export default {
     row-gap: 4px;
   }
 
+  .settings-card--inline-labels {
+    --settings-form-label-width: 160px;
+    --settings-form-label-gap: 22px;
+
+    &:not([data-field-layout='stacked']) .el-form-item.settings-row--inline-checkbox {
+      margin-inline-start: calc(var(--settings-form-label-width) + var(--settings-form-label-gap));
+    }
+
+    .el-form-item:not(.settings-row--wide, .settings-row--radio, .settings-row--inline-checkbox) {
+      justify-content: flex-start;
+      column-gap: var(--settings-form-label-gap);
+      margin-inline-start: 0;
+
+      .el-form-item__label {
+        flex: 0 0 var(--settings-form-label-width);
+        justify-content: flex-end;
+        min-width: 0;
+        max-width: 100%;
+        line-height: 30px;
+        text-align: end;
+      }
+
+      .el-form-item__content {
+        display: flex;
+        flex: 1 1 var(--settings-field-content-min-width, var(--settings-control-width, 230px));
+        flex-direction: column;
+        align-items: flex-start;
+        min-width: 0;
+        gap: 4px;
+
+        > :not(.help-block):not(.el-form-item__error) {
+          margin-inline-start: 0;
+        }
+      }
+    }
+  }
+
   // One wrapped value switches every ordinary field in the same card. Keep
   // each control's configured width and put its description below the value.
+  .settings-card--top-labels,
   .settings-card[data-field-layout='stacked'],
-  .settings-form-card {
+  .settings-form-card:not(.settings-card--inline-labels) {
     .el-form-item:not(.settings-row--wide, .settings-row--radio, .settings-row--inline-checkbox) {
       .el-form-item__label {
         flex-basis: 100%;
+        justify-content: flex-start;
+        text-align: start;
       }
 
       .el-form-item__content > .el-radio-group {
@@ -830,6 +930,53 @@ export default {
   .el-form-item.is-error .el-input__wrapper {
     border-width: 1px;
     box-shadow: none;
+  }
+}
+
+.settings-data-form--standard {
+  --settings-standard-control-width: var(--settings-control-width);
+  --settings-field-content-min-width: 320px;
+
+  :deep(.form-fields.el-form) {
+    .settings-card--top-labels {
+      // Headings, labels, controls and actions share the content's left edge.
+      > .settings-card__body,
+      > .settings-card__footer {
+        --settings-standard-field-indent: 0px;
+      }
+
+      .el-form-item__content > .help-block {
+        // Reserve the whole row for help, but wrap its text at the input's right edge.
+        box-sizing: border-box;
+        padding-inline-end: max(0px, calc(100% - var(--settings-control-width)));
+      }
+
+      .el-form-item,
+      .settings-auto-save-error {
+        margin-inline-start: var(--settings-standard-field-indent);
+      }
+
+      .settings-form-section__fields {
+        .el-form-item,
+        .settings-auto-save-error {
+          margin-inline-start: 0;
+        }
+      }
+    }
+
+    .el-form-item__content > .settings-input {
+      width: min(100%, var(--settings-control-width)) !important;
+    }
+
+    .el-form-item__content > .settings-password-input {
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .settings-password-input__editor > .settings-input {
+      flex: none;
+      width: min(100%, var(--settings-control-width));
+    }
   }
 }
 

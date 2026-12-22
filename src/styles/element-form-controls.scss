@@ -128,7 +128,20 @@
     min-height: 30px;
     height: 30px;
     box-sizing: border-box;
-    border-radius: 0;
+    border-radius: var(--el-border-radius-base);
+  }
+
+  // Keep the joined edges of input groups square.
+  .el-input-group--prepend > .el-input__wrapper,
+  .el-input-group__append {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+
+  .el-input-group--append > .el-input__wrapper,
+  .el-input-group__prepend {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
   }
 
   .el-date-editor.el-input {
@@ -156,7 +169,7 @@
     min-height: 30px;
     height: auto;
     box-sizing: border-box;
-    border-radius: 0;
+    border-radius: var(--el-border-radius-base);
   }
 
   .el-select__wrapper {
@@ -247,7 +260,7 @@
     height: 30px;
     box-sizing: border-box;
     border: 1px solid var(--el-border-color);
-    background-color: #fff;
+    background-color: var(--el-input-bg-color, var(--panel-background-color, #fff));
     overflow: hidden;
 
     &:hover {
@@ -273,7 +286,7 @@
 
   .el-select,
   .el-select .el-tooltip__trigger {
-    border-radius: 0;
+    border-radius: var(--el-border-radius-base);
   }
 
   .el-input__inner,
@@ -336,7 +349,7 @@
   }
 
   .el-textarea .el-textarea__inner {
-    border-radius: 0;
+    border-radius: var(--el-border-radius-base);
   }
 
   .el-data-table .el-table {
@@ -563,10 +576,10 @@
   .el-date-editor.el-date-editor--daterange,
   .el-date-editor.el-range-editor
 ) {
-  width: 243px !important;
-  min-width: 243px !important;
-  max-width: 243px !important;
-  flex: 0 0 243px !important;
+  width: var(--date-range-width, 243px) !important;
+  min-width: var(--date-range-width, 243px) !important;
+  max-width: var(--date-range-width, 243px) !important;
+  flex: 0 0 var(--date-range-width, 243px) !important;
   display: inline-flex !important;
   align-items: center;
   align-self: flex-start;

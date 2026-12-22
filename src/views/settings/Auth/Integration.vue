@@ -5,8 +5,10 @@
       class="auth-methods"
       :aria-label="$t('AuthIntegration')"
       :groups="groups"
+      :unfiltered-groups="unfilteredGroups"
       item-key="authKey"
-      :card-max-width="430"
+      :hide-group-headings="singleCardGroups"
+      :card-max-width="singleCardGroups ? 560 : 430"
       :search-placeholder="$t('AuthIntegrations.Search')"
       :search-width="280"
       actions-position="start"
@@ -37,7 +39,7 @@
           :item="item"
           :saving="pending.has(item.authKey)"
           @open="$emit('open', item.name)"
-          @toggle="toggleMethod(item, $event)"
+          @disable="disableMethod(item)"
         />
       </template>
     </SettingsCatalog>
@@ -48,6 +50,7 @@
 import { SettingsCatalog, SettingsFormPanel } from '@/components/Settings'
 import SegmentedControl from '@/components/Common/SegmentedControl'
 import AuthMethod from './components/AuthMethod.vue'
+import { groupAuthMethods } from './const'
 
 const normalize = (value) => value.normalize('NFKC').toLocaleLowerCase()
 
@@ -80,19 +83,18 @@ export default {
         { value: 'disabled', label: this.$t('AuthIntegrations.Disabled'), count: total - enabled }
       ]
     },
+    singleCardGroups() {
+      return this.groups.every((group) => group.count === 1)
+    },
+    unfilteredGroups() {
+      return groupAuthMethods(this.items)
+    },
     groups() {
       const query = normalize(this.query.trim())
-      const groups = [
-        { id: 'directory', label: this.$t('AuthIntegrations.Directory') },
-        { id: 'SSO', label: this.$t('SSO') },
-        { id: 'collaboration', label: this.$t('AuthIntegrations.Collaboration') },
-        { id: 'device', label: this.$t('AuthIntegrations.Device') }
-      ]
-      return groups
-        .map(({ id, label }) => {
-          const items = this.items.filter(
+      return this.unfilteredGroups
+        .map(({ id, label, items: candidates }) => {
+          const items = candidates.filter(
             (item) =>
-              item.type === id &&
               (this.status === 'all' || item.enabled === (this.status === 'enabled')) &&
               normalize([label, item.title, item.name, item.description].join(' ')).includes(query)
           )
@@ -102,17 +104,13 @@ export default {
     }
   },
   methods: {
-    async toggleMethod({ authKey, enabled }, value) {
-      if (
-        enabled === value ||
-        this.pending.has(authKey) ||
-        !this.$hasPerm('settings.change_auth')
-      ) {
+    async disableMethod({ authKey, enabled }) {
+      if (!enabled || this.pending.has(authKey) || !this.$hasPerm('settings.change_auth')) {
         return
       }
       this.pending.add(authKey)
       try {
-        await this.$store.dispatch('settings/updateAuthItemStatus', [authKey, value])
+        await this.$store.dispatch('settings/updateAuthItemStatus', [authKey, false])
         this.$message.success(this.$t('UpdateSuccessMsg'))
       } catch (error) {
         // The request interceptor displays server errors. Network errors have no response.

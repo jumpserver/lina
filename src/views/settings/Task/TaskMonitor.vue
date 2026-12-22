@@ -103,15 +103,19 @@
               <template #default="{ row }">{{ queueNames(row.queues) }}</template>
             </el-table-column>
           </el-table>
-          <el-pagination
-            v-model:current-page="workerPage"
-            v-model:page-size="workerPageSize"
-            class="monitor-pagination"
-            :page-sizes="[15, 30, 50, 100]"
-            :total="filteredWorkers.length"
-            layout="total, sizes, prev, pager, next"
-            background
-          />
+          <div ref="workerViewport" class="list-pagination-viewport">
+            <el-pagination
+              v-model:current-page="workerPage"
+              v-model:page-size="workerPageSize"
+              v-bind="workerPagerAttrs(workerPage, workerPageSize, filteredWorkers.length)"
+              class="monitor-pagination"
+              :page-sizes="pageSizes"
+              :total="filteredWorkers.length"
+              :layout="pagerLayout"
+              popper-class="list-page-size-options"
+              background
+            />
+          </div>
           <p class="monitor-hint">{{ t('TaskMonitorWorkerHelp') }}</p>
           <p class="monitor-hint">{{ t('TaskMonitorStatisticsHelp') }}</p>
         </IBox>
@@ -167,7 +171,7 @@
               <template #default="{ row }">{{ booleanLabel(row.acknowledged) }}</template>
             </el-table-column>
             <el-table-column
-              v-if="canViewLogs || canViewHistory || canStopTasks"
+              v-if="canViewLogs || canViewHistory || visibleTasks.some(showStopTask)"
               :label="t('Actions')"
               min-width="190"
               fixed="right"
@@ -189,7 +193,7 @@
                     >{{ t('ExecutionHistory') }}</el-link
                   >
                   <el-link
-                    v-if="canStopTasks && row.id"
+                    v-if="showStopTask(row)"
                     type="danger"
                     underline="never"
                     :disabled="!canStopTask(row)"
@@ -200,15 +204,23 @@
               </template>
             </el-table-column>
           </el-table>
-          <el-pagination
-            v-if="tasks.length > pageSize"
-            v-model:current-page="taskPage"
-            class="monitor-pagination"
-            :page-size="pageSize"
-            :total="tasks.length"
-            layout="total, prev, pager, next"
-            background
-          />
+          <div
+            v-if="tasks.length > pageSizes[0]"
+            ref="taskViewport"
+            class="list-pagination-viewport"
+          >
+            <el-pagination
+              v-model:current-page="taskPage"
+              v-model:page-size="taskPageSize"
+              v-bind="taskPagerAttrs(taskPage, taskPageSize, tasks.length)"
+              :layout="pagerLayout"
+              class="monitor-pagination"
+              :page-sizes="pageSizes"
+              :total="tasks.length"
+              popper-class="list-page-size-options"
+              background
+            />
+          </div>
           <p class="monitor-hint">{{ t('TaskMonitorHistoryHelp') }}</p>
         </IBox>
       </template>
@@ -224,15 +236,19 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import TabPage from '@/layout/components/TabPage/index.vue'
 import TaskMonitorTasks from './TaskMonitorTasks.vue'
 import IBox from '@/components/Common/IBox/index.vue'
+import { useListPager } from '@/components/Table/Pagination/useListPager'
 import request from '@/utils/request'
 import { hasPermission, openTaskPage } from '@/utils/jms'
 
 const { t, locale } = useI18n()
 const router = useRouter()
 const monitorTab = ref('Workers')
+const pageSizes = [15, 30, 50, 100]
+const pagerLayout = 'total, sizes, prev, pager, next'
 const workerSearch = ref('')
 const workerPage = ref(1)
-const workerPageSize = ref(15)
+const workerPageSize = ref(pageSizes[0])
+const { paginationViewport: workerViewport, pagerAttrs: workerPagerAttrs } = useListPager()
 const snapshot = ref(null)
 const loading = ref(false)
 const loadError = ref('')
@@ -240,7 +256,8 @@ const sampledNow = ref(Date.now())
 const selectedWorkerName = ref('')
 const taskState = ref('active')
 const taskPage = ref(1)
-const pageSize = 15
+const taskPageSize = ref(pageSizes[0])
+const { paginationViewport: taskViewport, pagerAttrs: taskPagerAttrs } = useListPager()
 const pollInterval = 10000
 const taskStates = [
   { key: 'active', label: 'TaskMonitorActive' },
@@ -291,7 +308,7 @@ const tasks = computed(() =>
   (selectedWorker.value?.[taskState.value] || []).slice(0, taskLimit.value)
 )
 const visibleTasks = computed(() =>
-  tasks.value.slice((taskPage.value - 1) * pageSize, taskPage.value * pageSize)
+  tasks.value.slice((taskPage.value - 1) * taskPageSize.value, taskPage.value * taskPageSize.value)
 )
 const taskEmptyText = computed(() =>
   typeof selectedWorker.value?.[`${taskState.value}_count`] === 'number'
@@ -375,12 +392,17 @@ function openHistory(task) {
   })
 }
 
-function canStopTask(task) {
+function showStopTask(task) {
   return (
     canStopTasks.value &&
     selectedWorker.value?.status === 'online' &&
-    !stoppingTasks.value.has(task.id)
+    Boolean(task.id) &&
+    (taskState.value !== 'active' || task.can_stop === true)
   )
+}
+
+function canStopTask(task) {
+  return showStopTask(task) && !stoppingTasks.value.has(task.id)
 }
 
 async function stopTask(task) {
@@ -525,13 +547,13 @@ watch(
     )
   }
 )
-watch([selectedWorkerName, taskState], () => {
+watch([selectedWorkerName, taskState, taskPageSize], () => {
   taskPage.value = 1
 })
 watch(
   () => tasks.value.length,
   (length) => {
-    taskPage.value = Math.min(taskPage.value, Math.max(1, Math.ceil(length / pageSize)))
+    taskPage.value = Math.min(taskPage.value, Math.max(1, Math.ceil(length / taskPageSize.value)))
   }
 )
 watch(canMonitor, (allowed) => {
@@ -636,6 +658,14 @@ p.monitor-hint {
 @media (max-width: 1000px) {
   .monitor-summary {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 767px) {
+  // Avoid doubling the empty row's height when the default half-width label wraps.
+  .task-monitor :deep(.el-table__empty-text) {
+    width: 100%;
+    padding-inline: 12px;
+    line-height: 1.6;
   }
 }
 @media (max-width: 600px) {

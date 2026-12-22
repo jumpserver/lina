@@ -58,7 +58,7 @@
 <script>
 import { createSourceIdCache } from '@/api/common'
 import i18n from '@/i18n/i18n'
-import _ from 'lodash'
+import * as _ from 'lodash-es'
 
 export default {
   name: 'Select2',

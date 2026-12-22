@@ -1,5 +1,12 @@
 const READ_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
 const READ_TOOLS = new Set(['search_core_api'])
+const ACTIONS_BEFORE_RETRY = new Set([
+  'check_model_config',
+  'check_permissions',
+  'approve_again',
+  'contact_admin',
+  'reduce_input'
+])
 const FAILURE_CODES = new Set([
   'model_authentication',
   'model_rate_limit',
@@ -7,6 +14,7 @@ const FAILURE_CODES = new Set([
   'model_invalid_output',
   'model_timeout',
   'model_invalid_request',
+  'model_context_exceeded',
   'permission_denied',
   'approval_expired',
   'approval_rejected',
@@ -148,6 +156,7 @@ export function messageFailure(message, trace = []) {
 }
 
 function defaultAction(code) {
+  if (code === 'model_context_exceeded') return 'reduce_input'
   if (['model_authentication', 'model_invalid_request'].includes(code)) return 'check_model_config'
   if (code === 'permission_denied') return 'check_permissions'
   if (code === 'approval_expired') return 'approve_again'
@@ -162,16 +171,19 @@ export function canRetryMessage(message, trace = []) {
   return (
     !failure.hasCompletedWrites &&
     !failure.hasUncertainWrites &&
-    !['check_model_config', 'check_permissions', 'approve_again', 'contact_admin'].includes(
-      failure.next_action
-    )
+    !ACTIONS_BEFORE_RETRY.has(failure.next_action)
   )
+}
+
+export function chatErrorCode(error) {
+  // Axios uses generic transport codes even when Kael returns a specific reason.
+  return error?.response?.data?.code || error?.code || ''
 }
 
 export function failureFromError(error, stage = 'interrupted') {
   const supplied = normalizeFailure(error?.failure || error?.response?.data?.failure)
   if (supplied) return supplied
-  const rawCode = error?.code || error?.response?.data?.code || ''
+  const rawCode = chatErrorCode(error)
   const status = Number(error?.status || error?.response?.status)
   let code = FAILURE_CODES.has(rawCode) ? rawCode : 'run_failed'
   if (status === 401 || status === 403) code = 'permission_denied'
@@ -210,6 +222,7 @@ export function failureText(failure, t) {
     model_invalid_output: 'ChatAIFailureModelInvalidOutput',
     model_timeout: 'ChatAIFailureModelTimeout',
     model_invalid_request: 'ChatAIFailureModelInvalidRequest',
+    model_context_exceeded: 'ChatAIFailureModelContextExceeded',
     permission_denied: 'ChatAIFailurePermissionDenied',
     approval_expired: 'ChatAIFailureApprovalExpired',
     approval_rejected: 'ChatAIFailureApprovalRejected',
@@ -225,6 +238,7 @@ export function failureText(failure, t) {
   }
   const actions = {
     retry_later: 'ChatAIFailureRetryLater',
+    reduce_input: 'ChatAIFailureReduceInput',
     check_model_config: 'ChatAIFailureCheckModelConfig',
     check_permissions: 'ChatAIFailureCheckPermissions',
     approve_again: 'ChatAIFailureApproveAgain',
@@ -237,9 +251,7 @@ export function failureText(failure, t) {
   const remediation = defaultAction(failure.code)
   const retainRemediation =
     ['inspect_resource', 'review_completed'].includes(failure.next_action) &&
-    ['check_model_config', 'check_permissions', 'approve_again', 'contact_admin'].includes(
-      remediation
-    )
+    ACTIONS_BEFORE_RETRY.has(remediation)
   return {
     reason: t(reasons[failure.code] || reasons.run_failed),
     action: retainRemediation ? `${t(actions[remediation])} ${action}` : action
@@ -247,14 +259,43 @@ export function failureText(failure, t) {
 }
 
 export function friendlyChatError(error, t) {
-  const code = error?.code || error?.response?.data?.code
+  const code = chatErrorCode(error)
+  if (code === 'artifact_sensitive') return t('ChatAIAttachmentSensitive')
+  if (code === 'artifact_text_too_large') return t('ChatAIAttachmentTextTooLarge')
+  if (code === 'artifact_invalid_encoding') return t('ChatAIAttachmentInvalidEncoding')
+  if (code === 'artifact_store_failed') return t('ChatAIAttachmentStorageFailed')
+  if (code === 'artifact_type_mismatch' || code === 'invalid_artifact_kind') {
+    return t('ChatAIAttachmentTypeMismatch')
+  }
+  if (code === 'invalid_image') return t('ChatAIAttachmentInvalidImage')
+  if (code === 'artifact_too_large') return t('UploadFileTooLarge')
+  if (
+    [
+      'file_required',
+      'artifact_unavailable',
+      'artifact_open_failed',
+      'artifact_content_missing',
+      'invalid_artifact',
+      'invalid_artifact_name'
+    ].includes(code)
+  ) {
+    return t('ChatAIAttachmentUnavailable')
+  }
+  if (
+    ['message_too_large', 'request_too_large'].includes(code) ||
+    Number(error?.response?.status || error?.status) === 413
+  ) {
+    return t('ChatAIFailureInputTooLarge')
+  }
   if (['conversation_busy', 'run_queue_full'].includes(code)) return t('ChatAIConversationBusy')
   if (code === 'page_context_failed') return t('ChatAIFailurePageContext')
   if (code === 'page_context_organization_changed') return t('ChatAIFailurePageContextOrganization')
   const stage = error?.chatAiStage || 'interrupted'
   const failure = failureFromError(error, stage)
   const text = failureText(failure, t)
-  if (stage !== 'preparing') return `${text.reason} ${text.action}`
+  if (stage !== 'preparing' || failure.next_action === 'reduce_input') {
+    return `${text.reason} ${text.action}`
+  }
 
   const action =
     failure.next_action === 'contact_admin'

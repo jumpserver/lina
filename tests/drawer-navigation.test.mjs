@@ -1,11 +1,15 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
-import { parse } from '@vue/compiler-sfc'
+import { compileScript, parse } from '@vue/compiler-sfc'
+import { compile } from '@vue/compiler-dom'
+import { renderToString } from '@vue/server-renderer'
+import * as Vue from 'vue'
 import { createRenderer, h, computed, unref, markRaw, toRaw, nextTick, KeepAlive } from 'vue'
 import { createRouter, createMemoryHistory } from 'vue-router'
 import { createStore, mapGetters } from 'vuex'
 import lodash from 'lodash'
+import { detailMenuIcon } from '../src/layout/components/GenericDetailPage/menuIcon.js'
 
 async function source(path) {
   return readFile(new URL(`../src/${path}`, import.meta.url), 'utf8')
@@ -33,6 +37,7 @@ const getRouteCacheKey = new Function(
 )(DRAWER_QUERY_KEYS)
 const DRAWER_RUNTIME_CONTEXT = Symbol('drawer')
 const TAB_NAVIGATION_CONTEXT = Symbol('tab')
+const DRAWER_HEADER_CONTEXT = Symbol('drawerHeader')
 const TAB_NAVIGATION_SCOPE = { LOCAL: 'local', ROUTE: 'route', DRAWER: 'drawer' }
 const resolveRoute = (route, router) => {
   try {
@@ -56,6 +61,7 @@ const Drawer = await load('components/Drawer/index.vue', {
   getStoredDrawerWidth: () => '60%',
   useDrawerResize: () => ({}),
   resolveAsyncComponentCompat: (component) => component,
+  DRAWER_HEADER_CONTEXT,
   DRAWER_RUNTIME_CONTEXT,
   TAB_NAVIGATION_CONTEXT,
   TAB_NAVIGATION_SCOPE
@@ -129,7 +135,9 @@ test('SDK document switches reuse the cached page and follow route navigation', 
     empty: {},
     i18n: { t: (value) => value }
   })
-  const integration = routes[0].children.find((route) => route.name === 'IntegrationApplicationList')
+  const integration = routes[0].children.find(
+    (route) => route.name === 'IntegrationApplicationList'
+  )
   const path = '/pam/integrations/services'
   const router = createRouter({
     history: createMemoryHistory(),
@@ -632,7 +640,36 @@ test('URL extras cannot override the detail identity or runtime action', async (
   f.app.unmount()
 })
 
-test('detail and form pages use their entry context for presentation on first render', async () => {
+test('a custom page back action works with short history while dashboards remain disabled', async () => {
+  const calls = []
+  const history = { length: 2, back: () => calls.push('history') }
+  const Page = await load('layout/components/Page/index.vue', {
+    pageContentLayout,
+    PageHeading: {},
+    PageContent: {},
+    EnterpriseUpgradeMask: {},
+    UserConfirmDialog: {},
+    isSubPageRoute: () => true,
+    window: { history }
+  })
+  const vm = { $route: { path: '/tickets/tickets/create' }, goBack: Page.props.goBack.default }
+  const canGoBack = () => Page.computed.canGoBack.call(vm)
+  assert.equal(canGoBack(), false)
+  history.length = 3
+  assert.equal(canGoBack(), true)
+  Page.methods.handleGoBack.call(vm)
+  vm.goBack = () => calls.push('custom')
+  for (const length of [1, 2]) {
+    history.length = length
+    assert.equal(canGoBack(), true)
+    Page.methods.handleGoBack.call(vm)
+  }
+  assert.deepEqual(calls, ['history', 'custom', 'custom'])
+  vm.$route.path = '/console/dashboard'
+  assert.equal(Page.computed.isDashboard.call(vm), true)
+})
+
+async function loadDetailPage() {
   const runtime = await import(
     `data:text/javascript;base64,${Buffer.from(await source('libs/context/runtime.js')).toString('base64')}`
   )
@@ -645,12 +682,86 @@ test('detail and form pages use their entry context for presentation on first re
     flashErrorMsg() {},
     getApiPath: (_vm, id) => `/objects/${id}/`,
     ActionsGroup: {},
+    DetailHeading: {},
+    detailMenuIcon,
+    toSentenceCase: (value) => value,
     getRuntimeActionMeta: runtime.getRuntimeActionMeta,
     getRuntimeRoute: runtime.getRuntimeRoute,
+    DRAWER_HEADER_CONTEXT,
+    unref,
     mapGetters,
     pagePresentation,
     _: lodash
   })
+  return { DetailPage, pagePresentation }
+}
+
+test('asset drawers expose edit and delete using asset permissions even over another resource', async () => {
+  const { DetailPage } = await loadDetailPage()
+  let detail
+  DetailPage.render = function () {
+    detail = this
+    return null
+  }
+  const path = 'views/assets/Asset/AssetDetail/index.vue'
+  const AssetDetail = await load(path, {
+    GenericDetailPage: DetailPage,
+    TabPage,
+    Detail: {},
+    Account: {},
+    PermUserList: {},
+    AssetSession: {},
+    AssetCommand: {},
+    _: lodash,
+    buildAssetHeading: () => null,
+    publishAssetPageContext() {},
+    clearAssetPageContext() {}
+  })
+  const { code } = compile(parse(await source(path)).descriptor.template.content, {
+    mode: 'function',
+    prefixIdentifiers: true
+  })
+  AssetDetail.render = new Function('Vue', code)(Vue)
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: '/accounts', name: 'AccountList', component: {} }]
+  })
+  await router.push('/accounts')
+  const app = renderer().createApp(Drawer, {
+    visible: true,
+    component: AssetDetail,
+    componentProps: { drawerContext: { isDrawer: true, action: 'detail', id: 'A' } }
+  })
+  const permissions = new Set(['assets.change_asset', 'assets.delete_asset'])
+  app.use(createStore({ getters: { inDrawer: () => true, currentOrgIsRoot: () => false } }))
+  app.use(router)
+  app.use(createContextService({ router }))
+  Object.assign(app.config.globalProperties, {
+    $t: (key) => key,
+    $hasCurrentResAction: () => false,
+    $hasPerm: (perm) => permissions.has(perm),
+    $axios: { get: async () => ({ id: 'A', name: 'web-01' }) }
+  })
+  app.mount({ children: [] })
+  await flush()
+  assert.equal(detail.inDrawerHeader, true)
+  assert.equal(detail.hasRightSide, true)
+  const actions = () =>
+    detail.primaryActions.map((a) => [a.name, a.iconOnly, lodash.result(a, 'can')])
+  assert.deepEqual(actions(), [
+    ['update', true, true],
+    ['delete', true, true]
+  ])
+  permissions.delete('assets.delete_asset')
+  assert.deepEqual(actions(), [
+    ['update', true, true],
+    ['delete', true, false]
+  ])
+  app.unmount()
+})
+
+test('detail and form pages use their entry context for presentation on first render', async () => {
+  const { DetailPage, pagePresentation } = await loadDetailPage()
   const FormPage = await load('layout/components/GenericCreateUpdatePage/index.vue', {
     IBox: {},
     Page: {},
@@ -674,7 +785,12 @@ test('detail and form pages use their entry context for presentation on first re
     },
     render() {
       return h('div', [
-        h(DetailPage, { ref: 'detail', object: { name: 'Drawer object' }, url: '/objects' }),
+        h(DetailPage, {
+          ref: 'detail',
+          object: { name: 'Drawer object' },
+          url: '/objects',
+          extraActions: [{ name: 'log', title: 'Log' }]
+        }),
         h(FormPage, { ref: 'form', title: 'Edit' })
       ])
     }
@@ -720,6 +836,347 @@ test('detail and form pages use their entry context for presentation on first re
   assert.equal(overlay.$refs.detail.drawer, true)
   assert.equal(overlay.$refs.detail.detailTitle, 'Drawer object')
   assert.equal(overlay.$refs.form.pageAttrs.hideHeading, true)
+  assert.deepEqual(
+    vm.$refs.detail.primaryActions.map((a) => [a.name, a.iconOnly]),
+    [
+      ['update', true],
+      ['delete', true]
+    ]
+  )
+  assert.deepEqual(vm.$refs.detail.secondaryActions, [])
+  assert.equal(vm.$refs.detail.actionsSlot, 'headingActions')
+  assert.equal(overlay.$refs.detail.actionsSlot, 'headingActions')
+  assert.deepEqual(
+    overlay.$refs.detail.primaryActions.map((a) => a.name),
+    ['update']
+  )
+  assert.deepEqual(
+    overlay.$refs.detail.secondaryActions.map((a) => a.name),
+    ['delete', 'log']
+  )
   assert.deepEqual(requests.sort(), ['/objects/A/', '/objects/B/'])
+  app.unmount()
+})
+
+test('detail actions appear once, beside visible tabs or in the page or drawer heading', async () => {
+  async function template(name) {
+    const file = await source(`layout/components/${name}/index.vue`)
+    const { code } = compile(parse(file).descriptor.template.content, {
+      mode: 'function',
+      prefixIdentifiers: true
+    })
+    return new Function('Vue', code)(Vue)
+  }
+  const tabs = {
+    ...TabPage,
+    render: await template('TabPage'),
+    components: {
+      Page: {
+        props: ['hideHeading'],
+        render() {
+          return h('main', [
+            !this.hideHeading && h('header', this.$slots.headingRightSide?.()),
+            this.$slots.default()
+          ])
+        }
+      },
+      Icon: {}
+    }
+  }
+  const render = await template('GenericDetailPage')
+  for (const drawer of [false, true]) {
+    for (const hasTabs of [false, true]) {
+      const detail = {
+        render,
+        components: {
+          TabPage: tabs,
+          DetailHeading: () => h('strong', 'Object'),
+          ActionsGroup: () => h('button', 'Edit')
+        },
+        setup: () => ({
+          drawer,
+          inDrawerHeader: drawer,
+          drawerHeader: { targetId: 'drawer-heading' },
+          detailTitle: 'Object',
+          title: '',
+          headingTitle: 'Object',
+          drawerHeadingTitle: 'Object',
+          loadedHeading: {},
+          iActiveMenu: 'basic',
+          handleTabClick() {},
+          iSubmenu: [{ name: 'basic' }, { name: 'activity', hidden: () => !hasTabs }],
+          loading: false,
+          loadError: '',
+          hasRightSide: true,
+          hasPageActions: true,
+          actionsSlot: 'headingActions',
+          primaryActions: [],
+          secondaryActions: [],
+          moreActionBtn: {}
+        })
+      }
+      const app = Vue.createSSRApp(detail)
+      app.config.globalProperties.$route = { path: '/objects/A', query: {} }
+      for (const name of [
+        'ElTabs',
+        'ElTabPane',
+        'ElTooltip',
+        'ElButton',
+        'ElIcon',
+        'InfoFilled',
+        'ElAlert',
+        'ElResult'
+      ]) {
+        app.component(name, () => h('div'))
+      }
+      app.directive('sanitize', {})
+      const context = {}
+      const html = await renderToString(app, context)
+      const heading = context.teleports?.['#drawer-heading'] || ''
+      assert.equal((html + heading).split('Edit').length - 1, 1)
+      assert.equal(html.includes('tab-page-submenu-right'), hasTabs)
+      assert.equal(heading.includes('Edit'), drawer && !hasTabs)
+      assert.equal(/<header>.*Edit.*<\/header>/.test(html), !drawer && !hasTabs)
+    }
+  }
+})
+
+test('detail pages and named drawers reuse the selected menu or default list icon', () => {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      {
+        path: '/settings',
+        meta: { icon: 'nav-setting' },
+        children: [
+          {
+            path: 'apps',
+            children: [
+              { path: '', component: {}, meta: { icon: 'nav-grid' } },
+              { path: ':id', name: 'AppDetail', component: {} }
+            ]
+          },
+          { path: 'templates', component: {}, meta: { icon: 'nav-template' } },
+          {
+            path: 'scripts/:id',
+            name: 'ScriptDetail',
+            component: {},
+            meta: { activeMenu: '/settings/templates' }
+          }
+        ]
+      }
+    ]
+  })
+  for (const [name, icon] of [
+    ['AppDetail', 'nav-grid'],
+    ['ScriptDetail', 'nav-template']
+  ]) {
+    assert.equal(detailMenuIcon(router, { name }, '1'), icon)
+    assert.equal(detailMenuIcon(router, router.resolve({ name, params: { id: '1' } })), icon)
+  }
+  assert.equal(detailMenuIcon(router, { name: 'UnavailableDetail' }, '1'), '')
+})
+
+test('unavailable pages render the upgrade notice without mounting their data views', async () => {
+  const file = await source('layout/components/Page/index.vue')
+  const { code } = compile(parse(file).descriptor.template.content, {
+    mode: 'function',
+    prefixIdentifiers: true
+  })
+  const Page = {
+    props: ['disabled'],
+    render: new Function('Vue', code)(Vue),
+    setup: () => ({
+      noTitle: false,
+      pageContentCentered: false,
+      showHeading: false,
+      iHelpMessage: ''
+    }),
+    components: {
+      PageContent: (_, { slots }) => h('main', slots.default()),
+      EnterpriseUpgradeMask: () => h('aside', 'Upgrade'),
+      UserConfirmDialog: () => null,
+      PageHeading: () => null
+    }
+  }
+  for (const disabled of [true, false]) {
+    let renders = 0
+    const app = Vue.createSSRApp({
+      render: () =>
+        h(Page, { disabled }, () => {
+          renders++
+          return h('table')
+        })
+    })
+    for (const name of ['ElButton', 'ElTooltip', 'ElIcon', 'InfoFilled', 'ElAlert', 'SvgIcon']) {
+      app.component(name, () => null)
+    }
+    app.directive('sanitize', {})
+    const html = await renderToString(app)
+    assert.equal(html.includes('Upgrade'), disabled)
+    assert.equal(renders, disabled ? 0 : 1)
+    assert.equal(
+      TabPage.computed.showTabNavigation.call({ disabled, tabIndices: [{}, {}] }),
+      !disabled
+    )
+  }
+})
+
+test('relation panels keep pending choices on failure and ignore repeated submissions', async () => {
+  const card = await load('components/Cards/RelationCard/index.vue', {
+    Select2: {},
+    ActionPanel: {},
+    mapGetters
+  })
+  let requests = 0
+  let request = Promise.withResolvers()
+  const view = {
+    ...card.methods,
+    select2: { value: ['group-1'] },
+    $refs: { select2: { clearSelected() {} } },
+    disabled: () => false,
+    get iDisabled() {
+      return card.computed.iDisabled.call(this)
+    },
+    performAdd() {
+      requests++
+      return request.promise
+    },
+    onAddSuccess() {}
+  }
+  const count = () => card.computed.selectionCount.call(view)
+  const first = view.addObjects()
+  await view.addObjects()
+  assert.equal(requests, 1)
+  request.reject(new Error('failed'))
+  await assert.rejects(first, /failed/)
+  assert.equal(count(), 1)
+  assert.equal(view.submitLoading, false)
+
+  request = Promise.withResolvers()
+  request.resolve()
+  await view.addObjects()
+  assert.equal(requests, 2)
+  assert.equal(count(), 0)
+  await view.addObjects()
+  assert.equal(requests, 2)
+})
+
+test('asset selection passes relation limits through to the picker dialog', async () => {
+  const path = 'components/Apps/AssetSelect/index.vue'
+  const canSelect = (row) => row.id !== 'linked'
+  const dialog = {
+    props: ['canSelect'],
+    render() {
+      assert.equal(this.canSelect({ id: 'linked' }), false)
+      assert.equal(this.canSelect({ id: 'new' }), true)
+      return h('aside', 'picker')
+    }
+  }
+  const picker = await load(path, {
+    AssetSelectDialog: dialog,
+    UserAssetSelectDialog: dialog,
+    _: lodash
+  })
+  const { code } = compile(parse(await source(path)).descriptor.template.content, {
+    mode: 'function',
+    prefixIdentifiers: true
+  })
+  picker.render = new Function('Vue', code)(Vue)
+  picker.created = function () {
+    this.openDialog()
+  }
+  const app = Vue.createSSRApp(picker, { canSelect })
+  app.config.globalProperties.$t = (key) => key
+  for (const name of ['ElTag', 'ElIcon', 'Search']) app.component(name, () => null)
+  assert.match(await renderToString(app), /picker/)
+})
+
+test('narrow detail pages fold panels into a rail that opens one at a time', async () => {
+  const width = Vue.ref(1000)
+  const TwoCol = await load('layout/components/Page/TwoColPage.vue', {
+    ...Vue,
+    useContainerWidth: () => width,
+    DetailPanelRail: {}
+  })
+  let layout
+  let view
+  const app = renderer().createApp({
+    setup() {
+      view = TwoCol.setup({ relations: false })
+      return () =>
+        h({
+          setup() {
+            layout = Vue.inject('detailPanels')
+            return () => null
+          }
+        })
+    }
+  })
+  app.mount({ children: [] })
+  const quick = { id: 'quick' }
+  const groups = { id: 'groups' }
+  layout.add(quick)
+  assert.equal(view.rail.value, false)
+  width.value = 600
+  assert.equal(layout.narrow.value, true)
+  assert.equal(view.rail.value, true, 'a lone quick actions panel folds into the rail too')
+  layout.add(groups)
+  assert.equal(view.rail.value, true)
+  assert.deepEqual(
+    view.tabs.value.map((panel) => panel.id),
+    ['quick', 'groups']
+  )
+  assert.equal(layout.active.value, null, 'the rail starts folded')
+  view.toggle('groups')
+  assert.equal(layout.active.value, 'groups')
+  view.toggle('quick')
+  assert.equal(layout.active.value, 'quick', 'opening a panel folds the other')
+  view.toggle('quick')
+  assert.equal(layout.active.value, null)
+  view.toggle('groups')
+  layout.remove(quick)
+  assert.equal(view.rail.value, true, 'a lone editor keeps its rail')
+  layout.remove(groups)
+  assert.equal(layout.active.value, null)
+  layout.add(groups)
+  width.value = 1000
+  assert.equal(view.rail.value, false)
+  app.unmount()
+})
+
+test('relation tabs keep their editors beside the table down to 680px', async () => {
+  const width = Vue.ref(800)
+  const TwoCol = await load('layout/components/Page/TwoColPage.vue', {
+    ...Vue,
+    useContainerWidth: () => width,
+    DetailPanelRail: {}
+  })
+  let layout
+  let view
+  const app = renderer().createApp({
+    setup() {
+      view = TwoCol.setup({ relations: true })
+      return () =>
+        h({
+          setup() {
+            layout = Vue.inject('detailPanels')
+            return () => null
+          }
+        })
+    }
+  })
+  app.mount({ children: [] })
+  layout.add({ id: 'members' })
+  for (const [w, side] of [
+    [800, true],
+    [680, true],
+    [679, false],
+    [600, false]
+  ]) {
+    width.value = w
+    assert.equal(view.side.value, side, `side layout at ${w}px`)
+    assert.equal(view.rail.value, !side, `rail at ${w}px`)
+  }
   app.unmount()
 })

@@ -5,7 +5,7 @@
     :disabled-status="submitting"
     :confirm-title="isEdit ? $t('Update') : $t('Confirm')"
     :title="isEdit ? `${$t('Update')} ${$t('Report')}` : `${$t('Create')} ${$t('Report')}`"
-    :visible.sync="iVisible"
+    v-model:visible="iVisible"
     top="8vh"
     width="760px"
     @cancel="handleClose"
@@ -51,6 +51,7 @@ export default {
   components: {
     Dialog
   },
+  emits: ['update:visible', 'created'],
   props: {
     visible: {
       type: Boolean,

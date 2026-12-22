@@ -1,58 +1,88 @@
 <template>
-  <div>
-    <div class="treebox">
-      <div v-if="treeSetting.showSearch">
-        <el-input
-          v-show="showTreeSearch"
-          v-model="treeSearchValue"
-          :placeholder="$tc('Search')"
-          class="fixed-tree-search jms-input-spacing"
-          size="small"
-          @input="treeSearchHandle"
+  <TreePanel
+    :show-header="false"
+    :class="{ 'is-search-visible': treeSetting.showSearch && searchVisible }"
+    class="z-tree"
+  >
+    <TreeToolbar
+      :show-search="treeSetting.showSearch"
+      :search-visible="searchVisible"
+      @toggle-search="toggleSearch"
+      @focus-search="$refs.searchInput?.focus()"
+    >
+      <template #header>
+        <span class="z-tree__title" :title="treeSetting.customTreeHeaderName">
+          <el-icon v-if="treeSetting.treeIcon"><component :is="treeSetting.treeIcon" /></el-icon>
+          <span>{{ treeSetting.customTreeHeaderName }}</span>
+        </span>
+      </template>
+      <template #prepend>
+        <Teleport
+          v-if="treeSetting.actionsInHeader || actionRow"
+          :to="actionRow"
+          :disabled="treeSetting.actionsInHeader"
         >
-          <template #prefix>
-            <i class="fa fa-search fixed-tree-search__prefix" />
-          </template>
-          <template #suffix>
-            <el-icon style="font-size: 12px; cursor: pointer" @click="onClose"><Close /></el-icon>
-          </template>
-        </el-input>
-      </div>
-      <ul v-show="loading" class="zloading">
-        {{
-          $t('Loading')
-        }}...
-      </ul>
-      <ul v-show="!loading" :id="iZTreeID" :key="iZTreeID" class="ztree" />
-      <div v-if="treeSetting.treeUrl === ''" class="tree-empty">
-        {{ $t('Empty') }}
-        <a id="tree-refresh"><i class="fa fa-refresh" /></a>
-      </div>
+          <TreeRootActions
+            :has-branches="treeSetting.showCollapse && hasRootBranch"
+            :expanded="hasExpandedRoot"
+            :show-refresh="treeSetting.showRefresh"
+            :loading="loading"
+            @command="handleToolCommand"
+          />
+        </Teleport>
+        <slot name="toolbar-prepend" />
+      </template>
+      <template #panel-search>
+        <el-input
+          ref="searchInput"
+          aria-keyshortcuts="T"
+          v-model="treeSearchValue"
+          clearable
+          :placeholder="$t('Search')"
+          :aria-label="$t('TreeActionSearch')"
+          prefix-icon="Search"
+          class="z-tree__search"
+          @input="treeSearchHandle"
+          @keydown.esc.stop.prevent="toggleSearch"
+        />
+      </template>
+    </TreeToolbar>
+    <div
+      v-loading="loading"
+      :class="{ 'is-scrolled': treeScrolled }"
+      class="z-tree__body compact-loading"
+    >
+      <ul
+        v-bind="labelScroll"
+        :id="iZTreeID"
+        ref="tree"
+        class="ztree"
+        @scroll.passive="treeScrolled = $event.target.scrollTop > 0"
+      />
     </div>
-
-    <div :id="iRMenuID" class="rMenu">
-      <ul class="dropdown-menu menu-actions">
-        <slot name="rMenu" />
-      </ul>
-    </div>
-  </div>
+    <Teleport v-if="treeSetting.showMenu" to="body">
+      <div :id="iRMenuID" ref="menu" class="rMenu">
+        <ul class="x-tree-tools-popper el-popper" role="menu">
+          <slot name="rMenu" />
+        </ul>
+      </div>
+    </Teleport>
+  </TreePanel>
 </template>
 
 <script>
-// 导入JQuery
-// eslint-disable-next-line no-unused-vars
 import $ from '@/utils/jquery-vendor.js'
 import '@ztree/ztree_v3/js/jquery.ztree.all.min.js'
 import '@ztree/ztree_v3/js/jquery.ztree.exhide.min.js'
 import '@/styles/ztree.css'
 import '@/styles/ztree_icon.scss'
+import TreePanel from '@/components/Tree/TreePanel/index.vue'
+import TreeRootActions from '@/components/Tree/TreeRootActions.vue'
+import TreeToolbar from '@/components/Tree/TreeToolbar.vue'
+import { useTreeLabelScroll } from '@/components/Tree/labelScroll'
+import { useTreeSearchVisibility } from '@/components/Tree/searchPreference'
 import axiosRetry from 'axios-retry'
-import _ from 'lodash'
-
-const defaultObject = {
-  type: Object,
-  default: () => ({})
-}
+import { debounce } from 'lodash-es'
 
 function createDomId(prefix) {
   return `${prefix}_${Math.random().toString(36).slice(2, 10)}`
@@ -60,20 +90,33 @@ function createDomId(prefix) {
 
 export default {
   name: 'ZTree',
-  components: {},
+  components: { TreePanel, TreeRootActions, TreeToolbar },
   props: {
-    setting: defaultObject
+    setting: { type: Object, default: () => ({}) }
+  },
+  emits: ['tree-init-finish'],
+  setup({ setting }) {
+    return {
+      labelScroll: useTreeLabelScroll('.ztree li', ':scope > a .node_name', {
+        tapTarget: '.ztree li > a',
+        selectedRow: ':has(> a.curSelectedNode)'
+      }),
+      ...useTreeSearchVisibility(setting)
+    }
   },
   data() {
     return {
       iZTreeID: createDomId('zTree'),
       iRMenuID: createDomId('rMenu'),
-      zTree: '',
-      rMenu: '',
-      init: false,
+      zTree: null,
+      rMenu: null,
+      actionRow: null,
+      hasRootBranch: false,
+      hasExpandedRoot: false,
       loading: false,
-      showTreeSearch: false,
-      treeSearchValue: ''
+      treeScrolled: false,
+      treeSearchValue: '',
+      treeSearchHandle: debounce(this.applySearch, 300)
     }
   },
   computed: {
@@ -82,169 +125,102 @@ export default {
     }
   },
   mounted() {
-    window.refresh = this.refresh
-    window.onSearch = this.onSearch
-    this.initTree().then(() => {
-      this.$nextTick(() => {
-        this.updateTreeHeight()
-      })
-    })
-    window.addEventListener('resize', this.updateTreeHeight)
+    if (this.treeSetting.showCollapse || this.treeSetting.showRefresh) {
+      this.rootObserver = new MutationObserver(this.syncRootActions)
+      this.rootObserver.observe(this.$refs.tree, { childList: true })
+    }
+    this.initTree()
   },
   beforeUnmount() {
+    this.rootObserver?.disconnect()
+    this.treeSearchHandle.cancel()
     $.fn.zTree.destroy(this.iZTreeID)
-    window.removeEventListener('resize', this.updateTreeHeight)
   },
   methods: {
-    onMenuClick(menu) {
-      if (menu.disabled) {
-        return
-      }
-      menu.callback()
-    },
-    updateTreeHeight: _.debounce(function () {
-      const tree = document.getElementById(this.iZTreeID)
-      if (!tree) {
-        return
-      }
-      // 使用 dialog 的高度
-      const dialogs = [...document.getElementsByClassName('el-dialog__body')]
-      if (dialogs.length > 0) {
-        const dialog = dialogs.find((d) => d.innerHTML.indexOf(this.iZTreeID) !== -1)
-        if (dialog) {
-          // 对话框内的 zTree 才需要重新计算高度
-          const dialogRect = dialog.getBoundingClientRect()
-          tree.style.height = `${dialogRect.height - 60}px`
-          return
+    syncRootActions(records) {
+      // zTree can expand a branch without firing callbacks. Observe only the
+      // root rows and their switches, including replacements on refresh.
+      const tree = this.$refs.tree
+      const roots = Array.from(tree.children)
+      if (records.some((record) => record.type === 'childList')) {
+        this.rootObserver.disconnect()
+        this.rootObserver.observe(tree, { childList: true })
+        for (const row of roots) {
+          this.rootObserver.observe(row, { attributeFilter: ['style'] })
+          const toggle = row.querySelector(':scope > .switch')
+          if (toggle) this.rootObserver.observe(toggle, { attributeFilter: ['class'] })
         }
       }
-      // 使用 table 的高度
-      const zTreeRect = tree.getBoundingClientRect()
-      tree.style.height = `calc(100vh - ${zTreeRect.top}px - 30px - 25px)`
-    }, 100),
+      this.actionRow = roots.find((row) => row.style.display !== 'none')
+      const branches = this.visibleRootBranches()
+      this.hasRootBranch = branches.length > 0
+      this.hasExpandedRoot = branches.some((node) => node.open)
+    },
+    visibleRootBranches() {
+      return this.zTree.getNodes().filter((node) => !node.isHidden && node.isParent)
+    },
     async initTree(refresh = false) {
-      const vm = this
-      let treeUrl
+      let treeUrl = this.treeSetting.treeUrl
+      if (!treeUrl || this.loading) return
+      if (refresh && treeUrl.includes('/perms/') && !treeUrl.includes('rebuild_tree')) {
+        treeUrl += treeUrl.includes('?') ? '&rebuild_tree=1' : '?rebuild_tree=1'
+      }
       this.loading = true
-      if (
-        refresh &&
-        this.treeSetting.treeUrl.indexOf('/perms/') !== -1 &&
-        this.treeSetting.treeUrl.indexOf('rebuild_tree') === -1
-      ) {
-        treeUrl =
-          this.treeSetting.treeUrl.indexOf('?') === -1
-            ? `${this.treeSetting.treeUrl}?rebuild_tree=1`
-            : `${this.treeSetting.treeUrl}&rebuild_tree=1`
-      } else {
-        treeUrl = this.treeSetting.treeUrl
-      }
-
-      if (refresh) {
-        $.fn.zTree.destroy(this.iZTreeID)
-      }
-
-      let res = await this.$axios.get(treeUrl, {
-        'axios-retry': {
-          retries: 20,
-          retryCondition: (e) => {
-            return axiosRetry.isNetworkOrIdempotentRequestError(e) || e.response.status === 409
-          },
-          shouldResetTimeout: true,
-          retryDelay: () => {
-            return 5000
+      try {
+        const nodes = await this.$axios.get(treeUrl, {
+          'axios-retry': {
+            retries: 20,
+            retryCondition: (e) =>
+              axiosRetry.isNetworkOrIdempotentRequestError(e) || e.response?.status === 409,
+            shouldResetTimeout: true,
+            retryDelay: () => 5000
           }
+        })
+        if (!this.$refs.tree) return
+        if (refresh) $.fn.zTree.destroy(this.iZTreeID)
+        this.zTree = $.fn.zTree.init(
+          $(this.$refs.tree),
+          this.treeSetting,
+          nodes?.length ? nodes : [{ name: this.$t('Empty') }]
+        )
+        if (this.$refs.menu) this.rMenu = $(this.$refs.menu)
+        this.$emit('tree-init-finish', this.zTree)
+      } finally {
+        this.loading = false
+      }
+    },
+    handleToolCommand(command) {
+      if (command === 'refresh') return this.refresh()
+      if (command === 'collapse') this.zTree?.expandAll(false)
+      if (command === 'expand-root') {
+        for (const node of this.visibleRootBranches()) {
+          this.zTree.expandNode(node, true, false, false)
         }
-      })
-      vm.loading = false
-      if (!res) res = []
-      if (res?.length === 0) {
-        res?.push({
-          name: this.$t('Empty')
-        })
-      }
-      this.treeSetting.treeUrl = treeUrl
-      vm.zTree = $.fn.zTree.init($(`#${this.iZTreeID}`), this.treeSetting, res)
-      const rootNode = this.zTree.getNodes()[0]
-      this.rootNodeAddDom(rootNode)
-      // 手动上报事件, Tree加载完成
-      this.$emit('tree-init-finish', this.zTree)
-
-      if (this.treeSetting.showMenu) {
-        this.rMenu = $(`#${this.iRMenuID}`)
       }
     },
-    onSearch() {
-      this.showTreeSearch = !this.showTreeSearch
-      // localStorage.setItem('showTreeSearch', JSON.stringify(this.showTreeSearch))
-    },
-    onClose() {
-      this.refresh()
-      this.onSearch()
-    },
-    rootNodeAddDom(rootNode) {
-      const { showSearch, showRefresh } = this.treeSetting
-      const searchIcon = `
-        <a class="tree-action-btn" id="search-btn" onclick="onSearch()">
-          <i class="fa fa-search tree-banner-icon"></i>
-        </a>`
-      const refreshIcon = `
-        <a id="tree-refresh" class="tree-action-btn" onclick="refresh()">
-          <i class="fa fa-refresh"></i>
-        </a>`
-      const treeActions = `${showSearch ? searchIcon : ''}${showRefresh ? refreshIcon : ''}`
-      const icons = `
-        <span class="tree-actions">
-          ${treeActions}
-        </span>`
-      if (rootNode) {
-        const $rootNodeRef = $('#' + rootNode.tId + '_a')
-        const $rootNodeItem = $rootNodeRef.closest('li')
-        $rootNodeItem.css('position', 'relative')
-        $rootNodeItem.children('.tree-actions').remove()
-        $rootNodeRef.css({
-          display: 'inline-block',
-          width: 'calc(100% - 64px)',
-          overflow: 'hidden',
-          'text-overflow': 'ellipsis',
-          'white-space': 'nowrap'
-        })
-        $rootNodeRef.after(icons)
+    toggleSearch() {
+      this.toggleSearchVisibility()
+      if (!this.searchVisible) {
+        this.treeSearchHandle.cancel()
+        this.treeSearchValue = ''
+        this.applySearch('')
       }
     },
     async refresh() {
+      if (this.loading) return
+      this.treeSearchHandle.cancel()
       this.treeSearchValue = ''
-      if (this.treeSetting?.callback?.beforeRefresh) {
-        this.treeSetting.callback.beforeRefresh()
-      }
-      if (this.treeSetting?.callback?.refresh) {
-        await this.treeSetting.callback.refresh()
-      }
-      this.zTree.destroy()
-      setTimeout(() => this.initTree(true), 200)
+      this.treeSetting.callback?.beforeRefresh?.()
+      await this.treeSetting.callback?.refresh?.()
+      return this.initTree(true)
     },
-    treeSearch() {
-      const searchIcon = document.getElementById(`searchIcon`)
-      const searchInput = document.getElementById(`searchInput`)
-      searchIcon.classList.toggle('active')
-      searchInput.focus()
-      searchInput.onclick = (e) => {
-        e.stopPropagation()
-      }
-      searchInput.onblur = (e) => {
-        e.stopPropagation()
-        if (!e.target.value) {
-          searchIcon.classList.toggle('active')
-        }
-      }
-      searchInput.oninput = (e) => this.treeSearchHandle(e.target.value || '')
-    },
-    treeSearchHandle: _.debounce(function (value) {
-      if (this.treeSetting.async.enable) {
+    applySearch(value) {
+      if (this.treeSetting.async?.enable) {
         this.filterAssetsServer(value)
       } else {
         this.filterTree(value)
       }
-    }, 600),
+    },
     getCheckedNodes: function () {
       return this.zTree.getCheckedNodes(true)
     },
@@ -381,7 +357,6 @@ export default {
         }
         searchNode = this.zTree.addNodes(null, newNode)[0]
         searchNode.zAsync = true
-        this.rootNodeAddDom(searchNode)
 
         const nodesGroupByOrg = this.groupBy(nodes, (node) => {
           return node.meta?.data?.org_name
@@ -398,334 +373,262 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.treebox {
+@use '../../../XTree/toolbar' as treeToolbar;
+
+.z-tree__title {
   display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  padding: 5px 0 0 5px;
+  align-items: center;
+  min-width: 0;
+  gap: 6px;
+  padding-left: 6px;
+  color: var(--tree-text-color);
+  font: 400 var(--tree-title-size)/1.5 var(--tree-font-family);
 
-  .ztree {
-    width: 100%;
-    overflow: auto;
-    height: 648px;
-    background-color: #ffffff;
-
-    .level0 {
-      .node_name {
-        max-width: 120px;
-        text-overflow: ellipsis;
-        overflow: hidden;
-      }
-    }
-
-    li {
-      background-color: transparent !important;
-
-      .button {
-        background-color: rgba(0, 0, 0, 0);
-      }
-
-      ul {
-        background-color: transparent !important;
-      }
-    }
+  .el-icon {
+    flex: none;
+    color: var(--el-color-primary);
+    font-size: 15px;
   }
 
-  &:hover {
-    :deep(.tree-action-btn) {
-      display: inline;
+  > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
 
-      &:hover {
-        box-shadow: none;
-        color: var(--color-text-primary) !important;
+.z-tree__search {
+  @include treeToolbar.search-control;
+}
+
+.z-tree__body {
+  flex: 1 1 auto;
+  height: max(240px, calc(100vh - 246px));
+  min-height: 0;
+}
+
+.ztree {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  height: 100%;
+  margin: 0;
+  overflow: auto;
+  padding: 8px 6px;
+  background: transparent;
+  color: var(--tree-text-color);
+  font: 400 var(--tree-font-size)/1.5 var(--tree-font-family);
+  scrollbar-width: thin;
+  scrollbar-color: var(--el-border-color) transparent;
+
+  // Keep the optional checkbox before the toggle so the chevron and folder stay together.
+  :deep(li) {
+    display: grid;
+    grid-template-columns: auto 24px minmax(0, 1fr) auto;
+    align-items: center;
+    font: inherit;
+    line-height: var(--tree-row-height, 28px);
+
+    > .x-tree__root-actions {
+      grid-column: 4;
+      grid-row: 1;
+      // Keep the row hovered in the space above and below the buttons.
+      align-self: stretch;
+    }
+
+    > ul {
+      grid-column: 1 / -1;
+      padding-left: var(--tree-indent, 16px);
+      font: inherit;
+    }
+
+    > a {
+      display: flex;
+      align-items: center;
+      grid-column: 3;
+      gap: 7px;
+      height: var(--tree-row-height, 28px);
+      padding: 0 8px 0 calc(var(--x-tree-icon-gap) - var(--x-tree-toggle-padding));
+      border: 0;
+      box-shadow: none;
+      background: transparent;
+      color: inherit !important;
+      font: inherit;
+      opacity: 1;
+
+      .node_name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font: inherit;
+      }
+
+      input.rename {
+        box-sizing: border-box;
+        min-width: 0;
+        width: 100%;
+        height: 24px;
+        padding: 0 5px;
+        border: 1px solid var(--el-color-primary);
+        border-radius: var(--list-corner-radius, 4px);
+        outline: none;
+        background: var(--el-bg-color);
+        color: var(--el-text-color-primary);
+        font: inherit;
+      }
+
+      &:is(.curSelectedNode, .curSelectedNode_Edit, .tmpTargetNode_inner) {
+        color: var(--tree-active-color) !important;
+      }
+    }
+
+    &:has(> :is(a, span):hover)::before,
+    &:focus-visible::before,
+    &:has(> a:is(.curSelectedNode, .curSelectedNode_Edit, .tmpTargetNode_inner))::before {
+      content: '';
+      position: absolute;
+      inset-inline: 6px;
+      align-self: start;
+      z-index: -1;
+      height: var(--tree-row-height, 28px);
+      border-radius: var(--list-corner-radius, 4px);
+      background: var(--tree-hover-bg);
+      pointer-events: none;
+    }
+
+    &:focus-visible::before {
+      box-shadow: inset 0 0 0 2px var(--el-color-primary);
+    }
+
+    &:has(> a:is(.curSelectedNode, .curSelectedNode_Edit, .tmpTargetNode_inner))::before {
+      background: var(--tree-active-bg);
+    }
+
+    span.button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      width: var(--x-tree-icon-size, 14px);
+      height: var(--tree-row-height, 28px);
+      padding: 0;
+      margin: 0;
+      color: var(--el-text-color-secondary);
+      filter: none;
+
+      &::before {
+        padding: 0;
+        font-size: 12px;
+        line-height: 1;
+        color: inherit;
+      }
+
+      &.ico_open,
+      &.ico_close,
+      &.ico_docu {
+        color: var(--el-color-primary);
+      }
+
+      &.ico_open::before,
+      &.ico_close::before {
+        -webkit-font-smoothing: antialiased;
+        transform: translateY(1px);
+      }
+
+      &.switch {
+        grid-area: 1 / 2;
+        justify-self: end;
+        width: calc(var(--x-tree-toggle-icon-size) + 2 * var(--x-tree-toggle-padding));
+        color: var(--tree-chevron-color);
+
+        &[class*='_docu'] {
+          cursor: default;
+        }
+
+        &[class*='_close']::before,
+        &[class*='_open']::before {
+          content: '';
+          width: var(--x-tree-toggle-icon-size);
+          height: var(--x-tree-toggle-icon-size);
+          background: currentColor;
+          mask: url('@/icons/svg/tree-chevron.svg') center / contain no-repeat;
+          transform: translateX(var(--tree-chevron-offset));
+          transition: transform 0.15s ease-out;
+        }
+
+        &[class*='_open']::before {
+          transform: rotate(90deg);
+        }
+      }
+
+      &.chk[class*='checkbox_'] {
+        position: relative;
+        grid-area: 1 / 1;
+        margin-left: 4px;
+        cursor: pointer;
+
+        &::before {
+          content: '';
+          box-sizing: border-box;
+          width: 14px;
+          height: 14px;
+          border: 1px solid var(--el-border-color);
+          border-radius: var(--list-compact-radius);
+          background: var(--el-bg-color);
+        }
+
+        &:hover::before {
+          border-color: var(--el-color-primary);
+        }
+
+        &:is([class*='checkbox_true'], [class*='_part'])::before {
+          border-color: var(--el-color-primary);
+          background: var(--el-color-primary);
+        }
+
+        &[class*='checkbox_true']::after {
+          content: '';
+          position: absolute;
+          width: 4px;
+          height: 8px;
+          border: solid var(--el-color-white);
+          border-width: 0 1.5px 1.5px 0;
+          transform: translateY(-1px) rotate(45deg);
+        }
+
+        &[class*='_part']::after {
+          content: '';
+          position: absolute;
+          width: 8px;
+          height: 2px;
+          border: 0;
+          background: var(--el-color-white);
+          transform: none;
+        }
+
+        &[class*='_disable'] {
+          cursor: not-allowed;
+          opacity: 0.65;
+
+          &[class*='checkbox_false']::before {
+            background: var(--el-fill-color);
+          }
+        }
       }
     }
   }
 }
 
-div.rMenu {
+.rMenu {
   position: fixed;
   visibility: hidden;
-  text-align: left;
-  top: 0;
-  left: 0;
-  z-index: 999;
-  float: left;
-  padding: 0 0;
-  margin: 2px 0 0;
-  list-style: none;
-  background-clip: padding-box;
-}
+  z-index: 2000;
 
-.dataTables_wrapper .dataTables_processing {
-  opacity: 0.9;
-  border: none;
-}
-
-div.rMenu li {
-  margin: 6px 0;
-  cursor: pointer;
-  list-style: none outside none;
-}
-
-.menu-item {
-  font-size: 12px;
-  padding: 0 16px;
-  position: relative;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: #606266;
-  height: 24px;
-  line-height: 24px;
-  box-sizing: border-box;
-  cursor: pointer;
-
-  i {
-    width: 15px;
+  > ul {
+    position: static;
+    visibility: inherit;
+    margin: 0;
+    overflow: auto;
+    list-style: none;
   }
-}
-
-.dropdown-menu {
-  border: medium none;
-  min-width: 160px;
-  background-color: #fff;
-  border-radius: 2px;
-  box-shadow: 0 0 3px rgba(86, 96, 117, 0.7);
-  display: block;
-  float: left;
-  font-size: 12px;
-  left: 0;
-  list-style: none outside none;
-  padding: 0;
-  position: absolute;
-  text-shadow: none;
-  top: 100%;
-  z-index: 1000;
-  max-height: none;
-  overflow: auto;
-}
-
-.ztree :deep(.fa) {
-  font: normal normal normal 14px/1 FontAwesome !important;
-}
-
-.dropdown a:hover {
-  background-color: #f1f1f1;
-}
-
-.dropdown-menu > li > a {
-  border-radius: 2px;
-  color: inherit;
-  line-height: 25px;
-  margin: 4px;
-  text-align: left;
-  font-weight: normal;
-  display: block;
-  padding: 3px 20px;
-  clear: both;
-  white-space: nowrap;
-  width: 20px;
-}
-
-.dropdown-menu > li > a:hover,
-.dropdown-menu > li > a:focus {
-  color: #262626;
-  text-decoration: none;
-  background-color: #f5f5f5;
-}
-
-:deep(.tree-banner-icon-zone) {
-  position: absolute;
-  right: 7px;
-  height: 30px;
-  overflow: hidden;
-
-  .fa {
-    color: #838385 !important;
-
-    &:hover {
-      color: #606266 !important;
-    }
-  }
-}
-
-:deep(.tree-search) {
-  position: relative;
-  top: -2px;
-  width: 20px;
-  height: 20px;
-  display: inline-block;
-  border-radius: 12px;
-  vertical-align: sub;
-  transition: 0.25s;
-  overflow: hidden;
-
-  .fa {
-    width: 13px !important;
-  }
-
-  .fa-search {
-    padding-top: 1px;
-  }
-}
-
-:deep(.tree-search .tree-banner-icon) {
-  position: absolute;
-  top: 4px;
-  left: 6px;
-  border-radius: 12px;
-  overflow: hidden;
-  background-color: transparent !important;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  cursor: pointer;
-}
-
-:deep(.tree-search.active) {
-  width: 160px;
-  background-color: #ffffff !important;
-}
-
-:deep(.tree-search.active:hover) {
-  border-radius: 12px;
-}
-
-:deep(.tree-search input) {
-  position: relative;
-  left: 20px;
-  width: 133px;
-  height: 100%;
-  background-color: #ffffff !important;
-  color: #606266;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  border: none;
-  outline: none;
-}
-
-.refresh-btn {
-  padding: 5px;
-  font-size: 13px;
-  font-weight: 500;
-  background: inherit;
-  border: none;
-}
-
-.tree-header {
-  position: relative;
-
-  .title {
-    font-weight: 500;
-  }
-
-  .content {
-    height: 30px;
-    line-height: 30px;
-    border-bottom: 1px solid #e0e0e0;
-    border-radius: 2px;
-    padding: 0 5px;
-    box-sizing: border-box;
-    overflow: hidden;
-    cursor: pointer;
-    background-color: #d7d8dc;
-
-    .rotate {
-      transition: all 0.8s ease-in-out;
-      transform: rotate(-90deg);
-    }
-
-    .fa-caret-down {
-      font-size: 16px;
-    }
-
-    .special {
-      top: 1px !important;
-    }
-  }
-}
-
-.tree-empty {
-  margin-left: 4px;
-}
-
-.fixed-tree-search {
-  --jms-input-padding-inline-end: 32px;
-
-  margin-bottom: 10px;
-
-  & :deep(.el-input__inner) {
-    border-radius: 4px;
-    background: #fafafa;
-    color: var(--color-text-primary);
-  }
-
-  & :deep(.el-input__suffix) {
-    padding-right: 8px;
-
-    .el-input__suffix-inner:hover {
-      color: var(--color-text-primary);
-    }
-  }
-
-  & :deep(.el-input__prefix) {
-    display: flex;
-    align-items: center;
-
-    .el-input__icon {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-  }
-
-  & :deep(.el-input__suffix-inner) {
-    line-height: 30px;
-  }
-}
-
-.fixed-tree-search__prefix {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 14px;
-  height: 14px;
-  color: var(--N500);
-  font-size: 12px;
-  line-height: 1;
-}
-
-.icon-refresh {
-  border-radius: 4px;
-  padding: 0 1px;
-  z-index: 1;
-
-  &:hover {
-    cursor: pointer;
-    color: #606266;
-    border-color: #d2d2d2;
-    background-color: #e6e6e6;
-  }
-}
-
-.icon {
-  cursor: pointer;
-}
-
-:deep(.tree-action-btn) {
-  display: none;
-}
-
-:deep(.tree-actions) {
-  position: absolute;
-  top: 0;
-  right: 8px;
-  display: inline-flex;
-  align-items: center;
-  height: 20px;
-  gap: 4px;
-  white-space: nowrap;
 }
 </style>

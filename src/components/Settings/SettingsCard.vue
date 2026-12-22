@@ -86,7 +86,7 @@ export default {
   overflow: hidden;
   border: 1px solid var(--el-border-color-light);
   border-radius: 8px;
-  background: var(--el-bg-color, #fff);
+  background: var(--panel-background-color, var(--el-bg-color, #fff));
 }
 
 .settings-card__header {
@@ -100,14 +100,17 @@ export default {
 
   h3 {
     margin: 0;
-    color: #202124;
+    color: var(--settings-strong-text-color, #202124);
     font-size: 16px;
     font-weight: 600;
     line-height: 1.5;
     overflow-wrap: anywhere;
 
     @supports (color: color-mix(in srgb, black, white)) {
-      color: color-mix(in srgb, var(--color-text-primary) 65%, black);
+      color: var(
+        --settings-strong-text-color,
+        color-mix(in srgb, var(--color-text-primary) 65%, black)
+      );
     }
   }
 }

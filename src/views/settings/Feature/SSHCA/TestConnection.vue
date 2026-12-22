@@ -17,6 +17,7 @@ import { SETTINGS_EDITOR_CONTEXT } from '@/components/Settings/context'
 import request from '@/utils/request'
 import { message } from '@/utils/vue/message'
 import { certificateField, fieldNames, toPayload, usesCustomCA, verificationField } from './config'
+import * as _ from 'lodash-es'
 
 const props = defineProps({ disabled: Boolean })
 const emit = defineEmits(['pending', 'result', 'sourceChange'])

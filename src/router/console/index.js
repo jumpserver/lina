@@ -17,7 +17,7 @@ export default {
   redirect: '/console/dashboard',
   meta: {
     title: i18n.t('Console'),
-    icon: 'console',
+    icon: 'nav-console',
     view: 'console',
     type: 'view',
     showNavSwitcher: () => {
@@ -32,7 +32,7 @@ export default {
       component: () => import('@/views/dashboard/Console/index.vue'),
       name: 'AdminDashboard',
       meta: {
-        icon: 'dashboard',
+        icon: 'nav-dashboard',
         title: i18n.t('Dashboard'),
         permissions: []
       }
@@ -44,7 +44,7 @@ export default {
       redirect: () => getFirstAccessibleChildPath('/console/users') || '/404',
       meta: {
         title: i18n.t('MenuUsers'),
-        icon: 'users'
+        icon: 'nav-user-group'
       },
       children: UsersMenu
     },
@@ -55,7 +55,7 @@ export default {
       redirect: () => getFirstAccessibleChildPath('/console/assets') || '/404',
       meta: {
         title: i18n.t('MenuAssets'),
-        icon: 'assets'
+        icon: 'nav-server'
       },
       children: AssetsMenu
     },
@@ -66,7 +66,7 @@ export default {
       redirect: () => getFirstAccessibleChildPath('/console/accounts') || '/404',
       meta: {
         title: i18n.t('MenuAccounts'),
-        icon: 'key'
+        icon: 'nav-key'
       },
       children: AccountMenus
     },
@@ -77,7 +77,7 @@ export default {
       redirect: () => getFirstAccessibleChildPath('/console/perms') || '/404',
       meta: {
         title: i18n.t('MenuPermissions'),
-        icon: 'permission',
+        icon: 'nav-shield',
         resource: 'assetpermission',
         permissions: []
       },
@@ -90,7 +90,7 @@ export default {
       redirect: () => getFirstAccessibleChildPath('/console/more') || '/404',
       meta: {
         title: i18n.t('MenuMore'),
-        icon: 'more'
+        icon: 'nav-tag'
       },
       children: LabelMenus
     }

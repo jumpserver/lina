@@ -14,6 +14,7 @@
       v-if="visible"
       ref="form"
       v-bind="formConfig"
+      layout="custom"
       :can-submit="!disabled && formConfig.canSubmit !== false"
       :active="false"
       :show-save-bar="false"

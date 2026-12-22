@@ -4,18 +4,20 @@
     :class="{ 'settings-form-section--divided': divided }"
     :aria-labelledby="title ? headingId : undefined"
   >
-    <header class="settings-form-section__intro">
+    <header
+      ref="heading"
+      class="settings-form-section__intro"
+      :class="{ 'settings-section-heading': title }"
+    >
       <h4 v-if="title" :id="headingId">
-        <button
-          type="button"
-          class="settings-form-section__toggle settings-section-toggle"
-          :aria-expanded="expanded"
+        <SettingsSectionToggle
+          class="settings-form-section__toggle"
+          :expanded="expanded"
           :aria-controls="fieldsId"
-          @click="$emit('update:expanded', !expanded)"
+          @toggle="$emit('update:expanded', !expanded)"
         >
-          <span>{{ title }}</span>
-          <el-icon aria-hidden="true"><ArrowDown v-if="expanded" /><ArrowRight v-else /></el-icon>
-        </button>
+          <span ref="titleLabel" class="settings-form-section__title">{{ title }}</span>
+        </SettingsSectionToggle>
       </h4>
       <p v-if="description">{{ description }}</p>
     </header>
@@ -27,10 +29,31 @@
 
 <script>
 import { useId } from 'vue'
+import { SETTINGS_FORM_SECTIONS } from './context'
+import { highlightSetting } from './highlight'
+import SettingsSectionToggle from './SettingsSectionToggle.vue'
 
 // Visual sections share their owning FormCard's model, validation and submit.
 export default {
   name: 'SettingsFormSection',
+  components: { SettingsSectionToggle },
+  inject: {
+    formSections: { from: SETTINGS_FORM_SECTIONS, default: null }
+  },
+  mounted() {
+    this.formSections?.add(this)
+  },
+  beforeUnmount() {
+    this.formSections?.delete(this)
+  },
+  methods: {
+    expand() {
+      if (!this.expanded) this.$emit('update:expanded', true)
+    },
+    highlightTitle() {
+      return highlightSetting(this.$refs.titleLabel)
+    }
+  },
   props: {
     title: { type: String, default: '' },
     description: { type: String, default: '' },
@@ -54,32 +77,49 @@ export default {
   flex-direction: column;
   gap: 14px;
   min-width: 0;
-}
-
-.settings-form-section--divided {
-  /* The card body already supplies the gap between its children. */
-  padding-block-start: calc(var(--settings-section-heading-gap) - var(--settings-field-gap));
+  scroll-margin-block-start: 16px;
 }
 
 .settings-form-section__intro {
   min-width: 0;
 }
 
-.settings-form-section__intro::after {
-  display: block;
+.settings-form-section:has(> .settings-section-heading) {
+  gap: 16px;
+}
+
+.settings-form-section--divided:has(> .settings-section-heading) {
   margin-block-start: 8px;
-  margin-inline-end: calc(0px - var(--settings-panel-divider-outset, 0px));
-  border-block-end: 1px dashed var(--el-border-color-light);
-  content: '';
+}
+
+/* Offset the toggle's top padding only at the start of the form. */
+.settings-form-section:not(.settings-form-section--divided) > .settings-section-heading {
+  margin-block-start: -6px;
 }
 
 .settings-form-section__intro h4 {
   margin: 0;
   color: var(--color-text-primary);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   line-height: 1.6;
   overflow-wrap: anywhere;
+}
+
+.settings-form-section__intro h4::after {
+  display: block;
+  width: min(100%, var(--settings-control-width, 100%));
+  height: 1px;
+  background-color: var(--panel-border-color, var(--el-border-color-lighter));
+  opacity: 0.55;
+  content: '';
+}
+
+.settings-form-section__title {
+  min-width: 0;
+  padding: 3px 4px;
+  margin: -3px -4px;
+  border-radius: var(--list-corner-radius, 4px);
 }
 
 .settings-form-section__intro p {
@@ -90,31 +130,14 @@ export default {
   overflow-wrap: anywhere;
 }
 
-.settings-form-section__toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  max-width: 100%;
-  padding: 4px;
-  margin: -4px;
-  border: 0;
-  border-radius: var(--list-corner-radius, 4px);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-}
-
-.settings-form-section__toggle .el-icon {
-  flex: 0 0 auto;
-  font-size: 12px;
-}
-
-@media (hover: hover) {
-  .settings-form-section__toggle[aria-expanded='true']:not(:hover):not(:focus-visible) .el-icon {
-    opacity: 0;
-  }
+/* Extend the sticky heading surface in layouts with full-width section headers. */
+.settings-form-section__toggle::after {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 100%;
+  width: var(--settings-panel-divider-outset, 0px);
+  background: var(--settings-section-background);
+  content: '';
 }
 
 .settings-form-section__fields {

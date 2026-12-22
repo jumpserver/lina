@@ -1,89 +1,200 @@
-<!DOCTYPE html>
+<!doctype html>
 <html>
-<head>
-    <meta charset="utf-8">
-    <meta content="IE=edge,chrome=1" http-equiv="X-UA-Compatible">
-    <meta content="0" http-equiv="Expires">
-    <meta content="no-cache" http-equiv="Pragma">
-    <meta content="no-cache" http-equiv="Cache-control">
-    <meta content="no-cache" http-equiv="Cache">
-    <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="IE=edge,chrome=1" http-equiv="X-UA-Compatible" />
+    <meta content="0" http-equiv="Expires" />
+    <meta content="no-cache" http-equiv="Pragma" />
+    <meta content="no-cache" http-equiv="Cache-control" />
+    <meta content="no-cache" http-equiv="Cache" />
+    <meta
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
+      name="viewport"
+    />
+    <meta name="color-scheme" content="light" />
+    <script>
+      ;(function () {
+        // Match DEFAULT_THEME_MODE in src/utils/theme/mode.js before first paint.
+        var stored = 'light'
+        try {
+          var key = 'theme'
+          var saved = localStorage.getItem(key)
+          if (saved === 'light' || saved === 'dark' || saved === 'auto') {
+            stored = saved
+          } else {
+            localStorage.setItem(key, stored)
+          }
+        } catch (e) {}
+        var systemDark =
+          window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        var dark = stored === 'dark' || (stored === 'auto' && systemDark)
+        var root = document.documentElement
+        root.classList.toggle('dark', dark)
+        root.dataset.theme = dark ? 'dark' : 'light'
+        root.style.colorScheme = dark ? 'dark' : 'light'
+        document
+          .querySelector('meta[name="color-scheme"]')
+          .setAttribute('content', stored === 'auto' ? 'light dark' : stored)
+      })()
+    </script>
     <title>JumpServer</title>
+    <script>
+      // The module may fail before Vue starts, for example during a rolling upgrade.
+      window.addEventListener('error', function (event) {
+        if (event.target instanceof HTMLScriptElement && event.target.type === 'module') {
+          document.documentElement.classList.add('startup-error')
+        }
+      }, true)
+    </script>
     <style>
-        #loading {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            background-color: rgba(255, 255, 255, 0.98);
-            z-index: 9999;
-        }
+      #loading {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 14px;
+        padding: 16px;
+        text-align: center;
+        font: 500 14px/1.5 system-ui, sans-serif;
+        background: #fff;
+        color: #646a73;
+        z-index: 9999;
+      }
 
-        #loading .spinner {
-            width: 40px;
-            height: 40px;
-            border: 3px solid transparent;
-            border-top-color: var(--color-primary);
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-        }
+      html.dark #loading {
+        background: #141414;
+        color: #cfd3dc;
+      }
 
-        #loading .spinner::after {
-            content: '';
-            position: absolute;
-            top: -3px;
-            left: -3px;
-            width: 40px;
-            height: 40px;
-            border: 3px solid transparent;
-            border-top-color: rgba(64, 158, 255, 0.2);
-            border-radius: 50%;
-            animation: spin 2s linear infinite;
-        }
+      #loading .spinner {
+        color: #9099a5;
+        animation: page-loading-spin 1s linear infinite;
+      }
 
-        @keyframes spin {
-            0% {
-                transform: rotate(0deg);
-            }
-            100% {
-                transform: rotate(360deg);
-            }
+      #loading .load-error,
+      .startup-error #loading .spinner,
+      .startup-error #loading .loading-message {
+        display: none;
+      }
+
+      .startup-error #loading .load-error {
+        display: grid;
+        justify-items: center;
+        gap: 16px;
+      }
+
+      #loading button {
+        padding: 8px 24px;
+        border: 1px solid currentColor;
+        border-radius: 6px;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+      }
+
+      #loading .spinner-arc {
+        stroke-dasharray: 25 75;
+        stroke-linecap: round;
+      }
+
+      #loading .loading-dots span {
+        animation: page-loading-dot 1.35s step-end infinite;
+      }
+      #loading .loading-dots span + span {
+        animation-name: page-loading-last-dot;
+      }
+
+      @keyframes page-loading-spin {
+        to {
+          transform: rotate(360deg);
         }
+      }
+
+      @keyframes page-loading-dot {
+        0% { opacity: 0; }
+        33.33% { opacity: 1; }
+      }
+
+      @keyframes page-loading-last-dot {
+        0% { opacity: 0; }
+        66.67% { opacity: 1; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        #loading .spinner,
+        #loading .loading-dots span,
+        #loading .loading-dots span + span {
+          animation: none;
+        }
+      }
     </style>
-</head>
-<body>
-<noscript>
-    <strong>
-        We're sorry but JumpServer doesn't work properly without JavaScript enabled.
-        Please enable it to continue.
-    </strong>
-</noscript>
-<script>
-    window.onload = function () {
+  </head>
+  <body>
+    <noscript>
+      <strong>
+        We're sorry but JumpServer doesn't work properly without JavaScript enabled. Please enable
+        it to continue.
+      </strong>
+    </noscript>
+    <script>
+      window.onload = function () {
         if (location.pathname === '/') {
-            location.pathname = '/ui/'
+          location.pathname = '/ui/'
         }
         const pathname = window.location.pathname
         if (pathname.startsWith('/core')) {
-            return
+          return
         }
         if (pathname.indexOf('/ui') === -1) {
-            window.location.href = window.location.origin + '/ui/#' + pathname
+          window.location.href = window.location.origin + '/ui/#' + pathname
         }
         if (pathname.startsWith('/ui/#/chat')) {
-            window.location.href = window.location.origin + pathname
+          window.location.href = window.location.origin + pathname
         }
-    }
-</script>
-<div id="app">
-</div>
-<div id="loading">
-    <div class="spinner"></div>
-</div>
-<script type="module" src="/src/main.js"></script>
-</body>
+      }
+    </script>
+    <div id="app"></div>
+    <div id="loading" role="status" aria-live="polite">
+      <svg
+        class="spinner"
+        width="36"
+        height="36"
+        viewBox="0 0 44 44"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="3.5"
+        aria-hidden="true"
+      >
+        <circle cx="22" cy="22" r="19" opacity=".15" />
+        <circle class="spinner-arc" cx="22" cy="22" r="19" pathLength="100" />
+      </svg>
+      <div class="loading-message"><span id="loading-label"></span><span class="loading-dots" aria-hidden="true">.<span>.</span><span>.</span></span></div>
+      <div class="load-error">
+        <span id="loading-failed"></span>
+        <button type="button" id="loading-retry"></button>
+      </div>
+    </div>
+    <script>
+      ;(function () {
+        // Keep the loading and retry UI independent of the Vue bundle.
+        const labels = __PAGE_LOADING_LABELS__
+        let language = navigator.language || 'en'
+        try {
+          const cookie = document.cookie.match(/(?:^|;\s*)django_language=([^;]+)/)
+          if (cookie) language = decodeURIComponent(cookie[1])
+        } catch (e) {}
+        const locale = language.toLowerCase()
+        const label = labels[locale] || labels[locale.split('-')[0]] || labels.en
+        document.getElementById('loading-label').textContent = label.loading.replace(/…$/, '')
+        document.getElementById('loading-failed').textContent = label.failed
+        const retry = document.getElementById('loading-retry')
+        retry.textContent = label.retry
+        retry.addEventListener('click', () => location.reload())
+      })()
+    </script>
+    <script type="module" src="/src/main.js"></script>
+  </body>
 </html>

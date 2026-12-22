@@ -1,14 +1,10 @@
 <template>
   <div>
-    <div>
-      <el-button
-        class="settings-manage-button"
-        :aria-busy="visible && loadingIPs"
-        @click="onOpenDialog"
-      >
-        {{ $t('SettingsForm.Manage') }}
-      </el-button>
-    </div>
+    <SettingsManageButton
+      :target="dialogTitle"
+      :aria-busy="visible && loadingIPs"
+      @click="onOpenDialog"
+    />
     <SettingsListDialog
       v-bind="dialogAttrs"
       v-model:visible="visible"
@@ -29,6 +25,7 @@
       :pending-ids="pendingIds"
       :error="requestError"
       :action-label="$t('Unblock')"
+      action-icon="action-unlock"
       :batch-action-label="$t('SecurityLoginLimitLayout.BatchUnlock')"
       @refresh="refreshLockedIPs"
       @action="handleUnlock($event.ids)"
@@ -37,14 +34,16 @@
   </div>
 </template>
 
-<script>
+<script setup>
 import SettingsListDialog from '@/components/Settings/SettingsListDialog.vue'
+import SettingsManageButton from '@/components/Settings/SettingsManageButton.vue'
+</script>
 
+<script>
 export default {
   componentName: 'BlockedIPs',
   inheritAttrs: false,
   emits: ['update:visible', 'count-change'],
-  components: { SettingsListDialog },
   props: {
     value: {
       type: Object,

@@ -9,8 +9,8 @@
 </template>
 
 <script>
-import { Page } from '@/layout/components'
-import { Announcement } from '@/components'
+import Page from '@/layout/components/Page'
+import Announcement from '@/components/Widgets/Announcement'
 import Page403 from '@/views/403'
 import PamReport from '@/views/reports/pam/Dashboard/index.vue'
 

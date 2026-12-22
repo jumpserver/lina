@@ -1,5 +1,10 @@
 // Shared by settings cards, forms, dialogs and hand-written drawer fields.
 // Leave line height to each layout so switches and inline controls stay aligned.
+html.dark {
+  --settings-field-label-color: var(--el-text-color-primary);
+  --settings-strong-text-color: var(--el-text-color-primary);
+}
+
 :is(.settings-data-form, .settings-field-labels)
   .data-form-container
   .form-fields.el-form
@@ -18,9 +23,124 @@
   --settings-field-label-weight: 600;
 }
 
+.settings-section-heading {
+  // Keep the sticky heading opaque and match the surrounding card or panel.
+  --settings-section-background: var(
+    --el-card-bg-color,
+    var(--panel-background-color, var(--el-bg-color, #fff))
+  );
+  position: sticky;
+  // Sticky offsets start at the scroll container's content edge.
+  inset-block-start: calc(0px - var(--page-scroll-padding-top, 0px));
+  z-index: 10;
+  background-color: var(--settings-section-background);
+}
+
+.settings-section-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 6px 0;
+  border: 0;
+  border-radius: var(--list-corner-radius, 4px);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+
+  .el-icon {
+    flex: none;
+    font-size: 12px;
+  }
+
+  @media (hover: hover) {
+    &[aria-expanded='true']:not(:hover):not(:focus-visible) .el-icon {
+      opacity: 0;
+    }
+  }
+}
+
+.settings-section-toggle--marked {
+  &::before {
+    // WebKit omits a flex-basis-only marker when sizing an inline-flex button.
+    flex: none;
+    width: 3px;
+    height: 1em;
+    border-radius: 2px;
+    background: var(--el-color-primary);
+    content: '';
+  }
+}
+
+:where(.settings-card:not(.settings-form-card)) .el-form-item {
+  &:has(
+      .el-input__inner:focus,
+      .el-textarea__inner:focus,
+      .el-select [role='combobox'][aria-expanded='true'],
+      :is(.el-radio-group, .el-checkbox-group):hover input:enabled,
+      :is(.el-radio__original, .el-checkbox__original):focus-visible
+    )
+    > .el-form-item__label {
+    --settings-field-label-color: var(--el-color-primary);
+  }
+
+  // Extend the native button or switch label over the gap without forwarding clicks.
+  &:has(.settings-manage-trigger:enabled),
+  &.settings-row--switch:has(> .el-form-item__content > .el-switch:not(.is-disabled)) {
+    position: relative;
+
+    .el-switch__core {
+      transition:
+        border-color var(--el-transition-duration),
+        background-color var(--el-transition-duration),
+        box-shadow 150ms ease;
+    }
+
+    &:has(.settings-manage-trigger:hover, > label[for]:hover, .el-switch:hover) {
+      > .el-form-item__label {
+        --settings-field-label-color: var(--el-color-primary);
+      }
+
+      .el-switch:not(.is-disabled) .el-switch__core {
+        --settings-switch-halo: color-mix(in srgb, var(--el-switch-off-color) 40%, transparent);
+        box-shadow: 0 0 0 3px var(--settings-switch-halo);
+      }
+
+      .el-switch.is-checked .el-switch__core {
+        --settings-switch-halo: color-mix(in srgb, var(--el-switch-on-color) 16%, transparent);
+      }
+    }
+
+    .settings-manage-trigger::after,
+    &.settings-row--switch > label[for]::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      cursor: pointer;
+    }
+
+    // Descriptions, count links and errors keep their own pointer behavior.
+    > .el-form-item__content > :is(.help-block, .el-form-item__error, .settings-disclosure) {
+      position: relative;
+    }
+  }
+}
+
+.el-button.is-link .settings-field-action__icon + span {
+  margin-inline-start: 2px;
+}
+
 // Element Plus uses filled SVG paths, which do not inherit font weight.
-// Add a proportional stroke for icons paired with bold action text.
-.settings-manage-button > span > .el-icon:not(.is-loading):has(+ span) > svg {
+// Give gears the same stroke as icons paired with bold action text.
+.settings-manage-trigger .el-icon > svg,
+:is(.settings-manage-button, .settings-field-action)
+  > span
+  > .el-icon:not(.is-loading):has(+ span)
+  > svg {
   stroke: currentColor;
   stroke-width: max(0%, calc((var(--settings-action-font-weight, 600) - 400) * 0.012%));
   stroke-linejoin: round;
@@ -38,9 +158,9 @@
   height: 30px;
   min-height: 30px;
   margin: 0;
-  padding: 8px 12px;
+  padding: 8px var(--settings-action-padding-inline, 12px);
   border-radius: var(--list-corner-radius, 4px);
-  font-size: 12px;
+  font-size: var(--settings-action-font-size, 12px);
   line-height: 1.3;
   white-space: nowrap;
 }
@@ -143,18 +263,41 @@
     }
   }
 
-  .el-button.is-link:not(.is-disabled):not(.settings-password-input__clear):not(
-      .settings-reset-action
-    ):is(:hover, :active) {
+  // Keep the whole icon and label clickable, but underline only the label.
+  .el-button.settings-field-action.is-link {
+    height: 28px;
+    padding: 0;
+    border: 0;
+    text-decoration: none;
+
+    &:not(.is-disabled, .is-loading) {
+      color: var(--color-text-secondary);
+
+      &:hover {
+        color: var(--el-color-primary);
+
+        .settings-field-action__label {
+          text-decoration: underline;
+          text-underline-offset: 3px;
+        }
+      }
+    }
+  }
+
+  .el-button.is-link:not(.is-disabled):not(
+      .settings-password-input__clear,
+      .settings-field-action
+    ):not(.settings-reset-action):is(:hover, :active) {
     background-color: var(--settings-control-hover-background, var(--el-fill-color));
   }
 
   // A temporary background layer deepens each control's existing hover surface,
   // including semantic buttons, without changing its text/border or focus state.
   // Native :active removes the layer on release, even when the menu stays open.
-  .el-button:not(.is-disabled):not(.is-loading):not(.settings-password-input__clear):not(
-      .settings-reset-action.is-link
-    ):active,
+  .el-button:not(.is-disabled):not(.is-loading):not(
+      .settings-password-input__clear,
+      .settings-field-action
+    ):not(.settings-reset-action.is-link):active,
   .el-select__wrapper:not(.is-disabled):active {
     background-image: var(
       --settings-control-active-overlay,

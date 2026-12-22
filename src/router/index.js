@@ -34,6 +34,7 @@ import profileRoutes from './profile'
 import pamViewRoutes from './pam'
 import reportsViewRoutes from './reports'
 import { getPropView } from '@/utils/jms/index'
+import { hasJumpGate, openJumpGate } from '@/utils/jumpgate'
 import store from '@/store'
 import { setResetRouterHandler, setRouter } from './registry'
 
@@ -59,7 +60,7 @@ export const constantRoutes = [
         name: 'home',
         component: () => import('@/views/workbench/overview/index'),
         meta: {
-          icon: 'dashboard',
+          icon: 'nav-home',
           title: i18n.global.t('Overview')
         },
         beforeEnter: async () => {
@@ -72,6 +73,20 @@ export const constantRoutes = [
         }
       }
     ]
+  },
+  {
+    path: '/settings/jumpgate',
+    alias: '/settings/jumpwaf',
+    name: 'JumpGateConsole',
+    hidden: true,
+    beforeEnter: async (_to, from) => {
+      const { publicSettings, currentOrgPerms } = store.getters
+      if (!hasJumpGate(publicSettings) || !currentOrgPerms?.includes('rbac.view_jdmc')) {
+        return '/403'
+      }
+      const opened = await openJumpGate(Boolean(from.name), publicSettings)
+      return !opened && !from.name ? '/' : false
+    }
   },
   {
     path: '/403',

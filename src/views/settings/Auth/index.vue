@@ -1,6 +1,6 @@
 <template>
   <SettingsLoadState v-if="loading || loadFailed" :failed="loadFailed" @retry="loadSettings" />
-  <TabPage v-else v-model:active-menu="activeMenu" :submenu="submenu" keep-active-tab-visible>
+  <TabPage v-else v-model:active-menu="activeMenu" :submenu="submenu">
     <keep-alive exclude="Ldap,AuthServiceForm">
       <Integration
         v-if="activeMenu === 'Integration'"
@@ -35,7 +35,16 @@ import { getAuthItems } from './const'
 import { mapState } from 'vuex'
 import Integration from './Integration.vue'
 
+// A bare menu link must also reset the active tab on a cached settings page.
+function defaultAuthTab(to) {
+  if (!to.query.tab) {
+    return { path: to.path, query: { ...to.query, tab: 'Integration' }, hash: to.hash }
+  }
+}
+
 export default {
+  beforeRouteEnter: defaultAuthTab,
+  beforeRouteUpdate: defaultAuthTab,
   components: {
     TabPage,
     SettingsLoadState,
@@ -49,7 +58,7 @@ export default {
     return {
       loading: true,
       loadFailed: false,
-      activeMenu: 'Basic'
+      activeMenu: 'Integration'
     }
   },
   computed: {
@@ -72,7 +81,8 @@ export default {
           title: this.$t('AuthIntegrations.Tab'),
           name: 'Integration'
         },
-        ...this.authMethods.filter((item) => item.enabled)
+        // Keep an inactive method visible only while its configuration is open.
+        ...this.authMethods.filter((item) => item.enabled || item.name === this.activeMenu)
       ]
     }
   },

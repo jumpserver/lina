@@ -166,11 +166,12 @@ export default {
             icon:
               this.treeSetting?.treeIcon ||
               (this.treeSetting?.treeComponent === 'NodeAssetTree'
-                ? 'fa-solid fa-desktop'
-                : 'fa-regular fa-folder'),
+                ? 'nav-monitors'
+                : 'nav-network'),
             treeComponent: this.treeSetting?.treeComponent || 'XTree',
             treeSetting: createXTreeSetting({
               showAssets,
+              showAssetScopeListHint: true,
               showMenu: false,
               showRefresh: true,
               showCollapse: this.treeSetting?.showCollapse !== false,
@@ -192,6 +193,7 @@ export default {
               callback: {
                 onSelected: (event, treeNode, context) =>
                   this.getAssetsUrl(treeNode, context?.assetScope),
+                onSelectionClear: () => this.clearTreeSelectionFilters(),
                 onAssetScopeChange: (assetScope, currentNode) => {
                   if (!currentNode) {
                     this.updateAssetScopeUrl(assetScope)
@@ -211,7 +213,7 @@ export default {
           },
           {
             title: this.$t('TypeTree'),
-            icon: 'fa-regular fa-rectangle-list',
+            icon: 'nav-shapes',
             name: 'BuiltinTree',
             treeComponent: 'XTree',
             treeSetting: createXTreeSetting({
@@ -224,10 +226,13 @@ export default {
                 this.typeUrl,
                 this.treeSetting.countResource || 'asset'
               ),
+              assetIconMode: 'type',
               amountTypes: ['category', 'type', 'platform'],
               countResource: this.treeSetting.countResource || 'asset',
+              showCountToggle: this.treeSetting.showCountToggle,
               showAssets: false,
-              showSearch: true,
+              showSearch: this.treeSetting.showSearch !== false,
+              searchPreferenceScope: this.treeSetting.searchPreferenceScope,
               search: searchTypeTree,
               lazyLoad: false,
               customTreeHeaderName: this.$t('TypeTree'),
@@ -247,7 +252,10 @@ export default {
           ...this.additionalTreeViews.map((item) => ({
             ...item,
             treeComponent: item.treeComponent || 'XTree',
-            treeSetting: createXTreeSetting(item.treeSetting || {})
+            treeSetting: createXTreeSetting({
+              searchPreferenceScope: this.treeSetting.searchPreferenceScope,
+              ...item.treeSetting
+            })
           }))
         ]
       }
@@ -325,6 +333,17 @@ export default {
         setRouterQuery(this, url, { browserOnly: true })
       }
     },
+    clearTreeSelectionFilters() {
+      const currentUrl = this.$refs.TreeList?.iTableConfig?.url || this.treeSetting.url || this.url
+      this.updateTableUrl(
+        updateUrlParams(currentUrl, {
+          node_id: null,
+          asset_id: null,
+          include_descendants: null,
+          show_current_asset: null
+        })
+      )
+    },
     applyNodeScopeToUrl(url, assetScope) {
       if (this.treeSetting.countResource === 'none') {
         return updateUrlParams(url, { show_current_asset: null, include_descendants: null })
@@ -375,7 +394,11 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.asset-tree-table.tree-table-content > :deep(.left) {
-  border: 0;
+html:not(.dark) .asset-tree-table.tree-table-content > :deep(.left) {
+  border-color: transparent;
+}
+
+html.dark .asset-tree-table.tree-table-content > :deep(.left .x-tree__body) {
+  background-color: var(--el-bg-color-overlay);
 }
 </style>

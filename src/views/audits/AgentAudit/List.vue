@@ -18,6 +18,7 @@ import {
   DateFormatter,
   DetailFormatter
 } from '@/components/Table/TableFormatters'
+import { copy } from '@/utils/common/index'
 import request from '@/utils/request'
 import { hasPermission } from '@/utils/jms/permission'
 import { agentAuditRoute } from './routes'
@@ -43,7 +44,10 @@ const headerActions = computed(() => ({
   ...(props.sessionId
     ? { datePicker: { dateStart: props.dateStart, dateEnd: props.dateEnd } }
     : {}),
-  searchConfig: { getUrlQuery: true, excludeFields: props.sessionId ? ['session_id'] : [] }
+  searchConfig: {
+    getUrlQuery: true,
+    excludeFields: props.kind === 'sessions' ? ['account'] : props.sessionId ? ['session_id'] : []
+  }
 }))
 const primaryColumn = computed(() => (props.kind === 'sessions' ? 'operation' : 'kind'))
 const canViewActions = computed(() => hasPermission('terminal.view_agentaction'))
@@ -79,7 +83,7 @@ const columnsMeta = computed(() => ({
       }
     : {}),
   date_created: { label: t('DateCreated'), minWidth: '180px', formatter: DateFormatter },
-  ...(props.kind === 'sessions' && canViewActions.value
+  ...(props.kind === 'sessions'
     ? {
         actions: {
           formatter: ActionsFormatter,
@@ -90,6 +94,7 @@ const columnsMeta = computed(() => ({
             extraActions: [
               {
                 name: 'view',
+                has: canViewActions.value,
                 title: t('AgentSessionActions'),
                 type: 'primary',
                 can: true,
@@ -102,6 +107,11 @@ const columnsMeta = computed(() => ({
                       'AgentActions'
                     )
                   )
+              },
+              {
+                name: 'copy',
+                title: `${t('Copy')} ${t('SessionID')}`,
+                callback: ({ row }) => copy(row.id)
               }
             ]
           }
@@ -113,6 +123,7 @@ const tableConfig = computed(() => ({
   url: `/api/v1/terminal/agent/audit/${props.kind}/`,
   axiosConfig: { raw: 1, headers: orgHeaders() },
   extraQuery: props.sessionId ? { session_id: props.sessionId } : {},
+  columnsExclude: props.kind === 'sessions' ? ['id'] : [],
   columns: [
     ...new Set([...Object.keys(columnsMeta.value), 'account', 'client_id', 'asset_id', 'protocol'])
   ],
@@ -122,5 +133,14 @@ const tableConfig = computed(() => ({
   },
   columnsMeta: { actions: { has: false }, ...columnsMeta.value }
 }))
-const tableMetadata = (url) => request({ url, method: 'options', headers: orgHeaders() })
+async function tableMetadata(url) {
+  const metadata = await request({ url, method: 'options', headers: orgHeaders() })
+  if (props.kind === 'sessions') {
+    for (const name of ['asset_id', 'protocol']) {
+      const field = metadata.filters?.[name]
+      if (field) field.operators = ['exact', 'in']
+    }
+  }
+  return metadata
+}
 </script>

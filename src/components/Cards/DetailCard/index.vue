@@ -103,11 +103,12 @@ export default {
 }
 
 .content {
+  container: detail-card / inline-size;
   font-size: 13px;
   line-height: 2;
 
   :deep(.el-form-item) {
-    border-bottom: 1px dashed #f4f4f4;
+    border-bottom: 1px dashed var(--el-border-color-lighter, #ebeef5);
     padding: 1px 0;
     margin-bottom: 0;
     display: flex;
@@ -132,11 +133,11 @@ export default {
       border-bottom: none;
 
       :deep(.el-form-item__content) {
-        border-bottom: 1px dashed #ebeef5;
+        border-bottom: 1px dashed var(--el-border-color-lighter, #ebeef5);
       }
 
       :deep(.el-form-item__label:last-child) {
-        border: 1px dashed #ebeef5;
+        border: 1px dashed var(--el-border-color-lighter, #ebeef5);
       }
     }
 
@@ -147,9 +148,11 @@ export default {
       font-size: 12px;
       line-height: 1.5;
       font-weight: 400;
-      width: 33%;
-      min-width: 120px;
-      padding: 5px 0;
+      width: min(33%, 164px);
+      height: auto;
+      min-width: min(120px, 35%);
+      padding: 5px 8px 5px 0;
+      overflow-wrap: anywhere;
 
       span {
         display: inline-block;
@@ -161,7 +164,9 @@ export default {
       color: var(--color-text-primary);
       font-size: 13px;
       line-height: 1.5;
-      width: calc(100% - 120px);
+      flex: 1 1 0;
+      min-width: 0;
+      overflow-wrap: anywhere;
       padding: 5px 0;
     }
 
@@ -192,6 +197,34 @@ export default {
   .detail-child-value {
     color: var(--color-text-primary);
     overflow-wrap: anywhere;
+  }
+
+  // Below 480px a side label would leave the value about 300px or less, so labels sit above.
+  @container detail-card (max-width: 480px) {
+    // Without a label column, colour and spacing tell the label from its value: a muted
+    // label sits tight on its value, with more room between rows. A heavier value would
+    // look uneven, since 500 is subtle in Open Sans but bold in the CJK fallback font.
+    :deep(.el-form-item) {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 8px 0;
+
+      // Element Plus gives both parts a 30px row height, which doubles each stacked row.
+      .el-form-item__label {
+        width: auto;
+        min-width: 0;
+        min-height: 0;
+        padding: 0;
+        color: var(--color-text-secondary);
+      }
+
+      // The side layout's zero flex basis would collapse the value to nothing in a column.
+      .el-form-item__content {
+        flex: none;
+        min-height: 0;
+        padding: 2px 0 0;
+      }
+    }
   }
 
   .item-value {

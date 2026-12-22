@@ -7,11 +7,11 @@ export const verificationField = 'SSH_CA_OPENBAO_CERT_VERIFY_MODE'
 export const usesCustomCA = (values) => values[verificationField] === 'custom_ca'
 export const numericFields = ['SSH_CA_OPENBAO_TIMEOUT', 'SSH_CA_OPENBAO_TTL']
 export const formSections = [
+  { id: 'basic', title: 'SettingsForm.BasicSection', fields: ['SSH_CA_ENABLED'] },
   {
     id: 'connection',
     title: 'SSHCAConnectionSettings',
     fields: [
-      'SSH_CA_ENABLED',
       'SSH_CA_OPENBAO_ADDR',
       'SSH_CA_OPENBAO_TOKEN',
       'SSH_CA_OPENBAO_TIMEOUT',

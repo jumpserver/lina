@@ -1,89 +1,83 @@
 <template>
-  <IBox v-bind="$attrs" :title="title" :type="type" class="the-box">
-    <table class="CardTable" style="width: 100%; table-layout: fixed">
+  <ActionPanel
+    :icon="icon"
+    :title="title"
+    :type="type"
+    :count="objectCount"
+    :pending="selectionCount"
+    class="relation-panel the-box"
+  >
+    <div class="relation-editor">
+      <Select2
+        v-bind="select2"
+        ref="select2"
+        v-model="select2.value"
+        :aria-label="title"
+        :disabled="iDisabled || submitLoading"
+        show-select-all
+      />
+      <el-button
+        :disabled="iDisabled || !selectionCount"
+        :loading="submitLoading"
+        :aria-label="[$t('Add'), title].join(' · ')"
+        plain
+        type="primary"
+        @click="addObjects"
+        >{{ $t('Add') }}</el-button
+      >
+    </div>
+    <table v-if="$slots.default" class="CardTable">
+      <thead class="CardTable__sr-only">
+        <tr>
+          <th scope="col">{{ title }}</th>
+          <th scope="col">{{ $t('Action') }}</th>
+        </tr>
+      </thead>
       <tbody>
-        <tr>
-          <td colspan="2">
-            <Select2
-              v-bind="select2"
-              ref="select2"
-              v-model="select2.value"
-              :disabled="iDisabled"
-              show-select-all
-            />
-          </td>
-        </tr>
         <slot />
-        <tr>
-          <td colspan="2">
-            <el-button
-              :disabled="iDisabled"
-              :loading="submitLoading"
-              :type="type"
-              size="small"
-              @click="addObjects"
-            >
-              {{ $t('Add') }}
-            </el-button>
-          </td>
-        </tr>
-        <template v-if="showHasObjects">
-          <tr v-for="obj of iHasObjects" :key="obj.value" class="item">
-            <td style="width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">
-              <el-tooltip
-                :content="obj.label.toString()"
-                :show-after="500"
-                effect="dark"
-                placement="left"
-                style="margin: 4px"
-              >
-                <b>{{ obj.label }}</b>
-              </el-tooltip>
-            </td>
-            <td>
-              <el-button
-                :disabled="iDisabled"
-                :title="$t('Remove')"
-                class="relation-remove-button"
-                size="small"
-                type="danger"
-                @click="removeObject(obj)"
-              >
-                <i class="fa fa-minus" />
-              </el-button>
-            </td>
-          </tr>
-        </template>
-        <tr v-if="params.hasMore && showHasMore" class="item">
-          <td colspan="2">
-            <el-button
-              :disabled="iDisabled"
-              :type="type"
-              size="small"
-              style="width: 100%"
-              @click="loadMore"
-            >
-              <i class="fa fa-arrow-down" />
-              {{ $t('More') }}
-            </el-button>
-          </td>
-        </tr>
       </tbody>
     </table>
-  </IBox>
+    <ul v-if="showHasObjects && iHasObjects.length" class="relation-items">
+      <li v-for="obj of iHasObjects" :key="obj.value" class="relation-item">
+        <span class="relation-name" :title="String(obj.label)">{{ obj.label }}</span>
+        <el-button
+          :disabled="iDisabled"
+          :title="$t('Remove')"
+          :aria-label="[$t('Remove'), obj.label].join(' · ')"
+          class="relation-remove-button"
+          size="small"
+          type="danger"
+          plain
+          @click="removeObject(obj)"
+        >
+          <svg-icon icon-class="action-minus" />
+        </el-button>
+      </li>
+    </ul>
+    <el-button
+      v-if="params.hasMore && showHasMore"
+      class="relation-more"
+      :loading="loading"
+      text
+      @click="loadMore"
+    >
+      {{ $t('More') }} <el-icon><ArrowDown /></el-icon>
+    </el-button>
+  </ActionPanel>
 </template>
 
 <script>
 import { createSourceIdCache } from '@/api/common'
-import { Select2 } from '@/components/Form/FormFields'
-import IBox from '@/components/Common/IBox/index.vue'
+import Select2 from '@/components/Form/FormFields/Select2.vue'
+import ActionPanel from '../ActionPanel.vue'
 import { mapGetters } from 'vuex'
+import * as _ from 'lodash-es'
 
 export default {
   name: 'RelationCard',
   components: {
     Select2,
-    IBox
+    ActionPanel
   },
   props: {
     title: {
@@ -92,7 +86,7 @@ export default {
     },
     icon: {
       type: String,
-      default: ''
+      default: 'nav-link'
     },
     type: {
       type: String,
@@ -209,6 +203,7 @@ export default {
       iHasObjects: this.normalizeObjects(this.hasObjects),
       totalHasObjectsLength: 0,
       submitLoading: false,
+      loading: false,
       selectAllDisabled: false,
       params: {
         page: 1,
@@ -237,9 +232,18 @@ export default {
     hasObjectLeftLength() {
       return this.totalHasObjectsLength - this.iHasObjects.length
     },
+    objectCount() {
+      if (!this.showHasObjects || this.params.hasMore) return null
+      return this.iHasObjects.length || null
+    },
+    selectionCount() {
+      const value = this.select2.value
+      if (Array.isArray(value)) return value.length
+      return value != null && value !== '' ? 1 : 0
+    },
     iDisabled() {
       if (this.disabled !== null) {
-        return this.disabled
+        return typeof this.disabled === 'function' ? this.disabled() : this.disabled
       }
       return this.currentOrgIsRoot
     }
@@ -342,18 +346,18 @@ export default {
           this.onDeleteFail(error, this)
         })
     },
-    addObjects() {
+    async addObjects() {
+      if (this.submitLoading || this.iDisabled) return
       const objects = this.getSelectedObjects()
-      if (objects.length === 0) {
-        return
+      if (!objects.length) return
+      this.submitLoading = true
+      try {
+        await this.performAdd(objects, this)
+        this.onAddSuccess(objects, this)
+        this.clearSelection()
+      } finally {
+        this.submitLoading = false
       }
-      this.performAdd(objects, this).then(() => {
-        try {
-          this.onAddSuccess(objects, this)
-        } finally {
-          this.clearSelection()
-        }
-      })
     },
     clearSelection() {
       const select2 = this.$refs.select2
@@ -393,47 +397,64 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-b,
-strong {
-  font-weight: 700;
+.CardTable {
+  width: 100%;
+  table-layout: fixed;
+}
+
+.CardTable :deep(td) {
+  padding: 6px 0;
+}
+
+.CardTable__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.relation-items {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  max-height: 210px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.relation-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
   font-size: 13px;
+  color: var(--el-text-color-regular);
+
+  + .relation-item {
+    border-top: 1px solid var(--el-border-color-lighter);
+  }
 }
 
-tr td {
-  line-height: 1.4;
-  padding: 8px 0;
-  vertical-align: top;
+.relation-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
 }
 
-tr.item td {
-  border-top: 1px dashed #ebeef5;
-}
-
-.box-margin {
-  margin-bottom: 20px;
-}
-
-.the-box :deep(.el-button) {
-  height: 30px;
-  min-height: 30px;
-  width: auto;
-  font-weight: 400;
-  padding: 8px 12px;
-  font-size: 12px;
-  line-height: 1;
-}
-
-.the-box :deep(.el-button.relation-remove-button) {
-  float: right;
-  width: 30px;
-  min-width: 30px;
+.relation-item .relation-remove-button {
+  flex: none;
+  width: 24px;
   height: 24px;
-  min-height: 24px;
   padding: 0;
 }
 
-.the-box :deep(.el-button--primary),
-.the-box :deep(.el-button--danger) {
-  color: #fff;
+.relation-more {
+  margin-top: 6px;
 }
 </style>

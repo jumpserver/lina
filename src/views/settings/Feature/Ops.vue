@@ -1,5 +1,6 @@
 <template>
   <SettingsForm
+    layout="custom"
     ref="settingsForm"
     url="/api/v1/settings/setting/?category=ops"
     :fields="fields"
@@ -14,6 +15,7 @@
 <script>
 import { h, shallowRef } from 'vue'
 import { SettingsCountLink, SettingsForm, SettingsListEditor } from '@/components/Settings'
+import * as _ from 'lodash-es'
 
 export default {
   name: 'OpsSettings',

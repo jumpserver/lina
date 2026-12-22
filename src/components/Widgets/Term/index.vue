@@ -1,18 +1,21 @@
 <template>
   <div style="position: relative">
-    <div v-if="showToolBar" class="actions">
-      <div v-for="(item, index) in toolbar" :key="index" style="display: inline-block">
-        <el-tooltip
-          v-if="!item.isScrollButton || showScrollButton"
-          :content="item.tip"
-          :show-after="500"
-        >
-          <el-button size="small" type="default" @click="item.callback()">
-            <svg-icon :icon-class="item.icon" />
-          </el-button>
-        </el-tooltip>
+    <Teleport v-if="showToolBar" :to="toolbarTarget || 'body'" :disabled="!toolbarTarget">
+      <div class="actions" :class="{ 'header-actions': toolbarTarget }">
+        <div v-for="(item, index) in toolbar" :key="index" style="display: inline-block">
+          <el-tooltip
+            v-if="!item.isScrollButton || showScrollButton"
+            :disabled="$hideButtonTooltips"
+            :content="item.tip"
+            :show-after="500"
+          >
+            <el-button size="small" type="default" :aria-label="item.tip" @click="item.callback()">
+              <svg-icon :icon-class="item.icon" />
+            </el-button>
+          </el-tooltip>
+        </div>
       </div>
-    </div>
+    </Teleport>
     <div id="terminal" ref="terminal" class="xterm" />
   </div>
 </template>
@@ -28,6 +31,8 @@ import { colorToRgba, getCssVar } from '@/utils/theme/color'
 export default {
   name: 'Term',
   props: {
+    fitOnResize: Boolean,
+    toolbarTarget: HTMLElement,
     showToolBar: {
       type: [Boolean, Object],
       default: () => {
@@ -37,6 +42,16 @@ export default {
     xtermConfig: {
       type: Object,
       default: () => {}
+    }
+  },
+  computed: {
+    resolvedTheme() {
+      return this.$store.getters.resolvedTheme
+    }
+  },
+  watch: {
+    resolvedTheme() {
+      this.applyTheme()
     }
   },
   data() {
@@ -51,8 +66,8 @@ export default {
               fontSize: 13,
               rightClickSelectsWord: true,
               theme: {
-                background: '#fff',
-                foreground: '#000',
+                background: getCssVar('--panel-background-color', '#fff'),
+                foreground: getCssVar('--color-text-primary', '#000'),
                 selectionBackground: selectionColor,
                 selectionInactiveBackground: selectionColor
               }
@@ -105,13 +120,29 @@ export default {
     this.xterm.loadAddon(fitAddon)
     this.xterm.open(terminalContainer)
     fitAddon.fit()
+    if (this.fitOnResize) {
+      this.resizeObserver = new ResizeObserver(() => fitAddon.fit())
+      this.resizeObserver.observe(terminalContainer)
+    }
     this.xterm.scrollToBottom()
     this.xterm.onScroll(this.checkScroll)
+    this.applyTheme()
   },
   beforeUnmount() {
+    this.resizeObserver?.disconnect()
     this.xterm.dispose()
   },
   methods: {
+    applyTheme: function () {
+      const selectionColor = colorToRgba(getCssVar('--color-text-primary', '#000'), 0.18)
+      this.xterm.options.theme = {
+        ...this.xterm.options.theme,
+        background: getCssVar('--panel-background-color', '#fff'),
+        foreground: getCssVar('--color-text-primary', '#000'),
+        selectionBackground: selectionColor,
+        selectionInactiveBackground: selectionColor
+      }
+    },
     reset: function () {
       this.xterm.reset()
     },
@@ -129,14 +160,21 @@ export default {
 .xterm {
   overflow: auto;
   padding-left: 5px;
-  background-color: #ffffff;
+  background-color: var(--panel-background-color, #fff);
 }
 
 .actions {
   text-align: right;
-  background-color: #fff;
+  background-color: var(--panel-background-color, #fff);
   padding-right: 5px;
   padding-top: 2px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  padding: 0;
+  background: transparent;
 }
 
 .el-button {

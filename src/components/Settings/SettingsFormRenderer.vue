@@ -23,9 +23,19 @@
     >
       <slot v-if="block.group" :name="`section:${block.group.id}`" />
       <component
-        :is="block.group?.formCard ? 'SettingsFormCard' : block.group ? 'SettingsCard' : 'div'"
+        :is="
+          block.group?.formCard
+            ? 'SettingsFormCard'
+            : block.group || standardLayout
+              ? 'SettingsCard'
+              : 'div'
+        "
         v-bind="cardProps(block.group)"
-        :class="{ 'settings-field-block': !block.group }"
+        :class="{
+          'settings-field-block': !block.group && !standardLayout,
+          'settings-card--inline-labels': !!block.group?.inlineLabels,
+          'settings-card--top-labels': standardLayout && !block.group?.inlineLabels
+        }"
         :data-card-id="block.group?.id"
         @save="$emit('saveCard', block.group.id)"
         @reset="$emit('resetCard', block.group.id)"
@@ -151,7 +161,7 @@ import SettingsFormCard from './SettingsFormCard.vue'
 import SettingsFormSection from './SettingsFormSection.vue'
 import SettingsStatusIcon from './SettingsStatusIcon.vue'
 import { observeCardColumnLayout } from './cardColumnLayout'
-import { PAGE_SIDEBAR_FIT } from '@/layout/components/pageContentLayout'
+import * as _ from 'lodash-es'
 
 const RenderFormItem = ElFormRenderer.components.RenderFormItem
 
@@ -284,15 +294,12 @@ export default {
           if (this.data.validateOnChange === false) {
             // Async editors show their own progress/errors while preparing a
             // draft. Validate the completed value when the form is submitted.
-            this.$nextTick(() => this.formRendererContext?.getElForm?.()?.clearValidate(id))
+            this.$nextTick(() =>
+              this.formRendererContext?.getElForm?.()?.clearValidate(this.itemProp || id)
+            )
             return
           }
-          if (!this.data.rules?.length || this.isBlurTrigger) return
-          this.$nextTick(() => {
-            // Invalid drafts are expected while typing. The callback keeps the
-            // field error visible without producing an unhandled rejection.
-            this.formRendererContext?.getElForm?.()?.validateField(id, () => {})
-          })
+          RenderFormItem.methods.triggerValidate.call(this, id)
         }
       }
     }
@@ -302,34 +309,17 @@ export default {
   data() {
     return { expandedDisclosures: {}, expandedFormSections: {} }
   },
-  inject: {
-    fitSidebarToContent: { from: PAGE_SIDEBAR_FIT, default: null }
-  },
-  watch: {
-    isCardLayout: {
-      flush: 'post',
-      handler: 'syncCardWidth'
-    }
-  },
   mounted() {
     this.columnLayoutObserver = observeCardColumnLayout(this.$el)
-    this.syncCardWidth()
-  },
-  activated() {
-    if (!this.stopCardWidth) this.syncCardWidth()
-  },
-  deactivated() {
-    this.stopCardWidth?.()
-    this.stopCardWidth = null
   },
   updated() {
     this.columnLayoutObserver?.refresh()
   },
   beforeUnmount() {
-    this.stopCardWidth?.()
     this.columnLayoutObserver?.stop()
   },
   props: {
+    standardLayout: Boolean,
     dirtyFields: { type: Array, default: () => [] },
     dirtyCards: { type: Array, default: () => [] },
     incompleteCards: { type: Array, default: () => [] },
@@ -353,6 +343,7 @@ export default {
     },
     isCardLayout() {
       return (
+        !this.standardLayout &&
         this.visibleBlocks.length > 0 &&
         this.visibleBlocks.every((block) => block.group && !block.group.formCard)
       )
@@ -391,20 +382,6 @@ export default {
     }
   },
   methods: {
-    syncCardWidth() {
-      this.stopCardWidth?.()
-      this.stopCardWidth = null
-      const grid = this.$el
-      if (!this.fitSidebarToContent || !this.isCardLayout || !grid?.isConnected) return
-      if (grid.closest('.el-dialog, .el-drawer, .page.drawer')) return
-      const container = grid.closest('.settings-data-form')
-      const cardWidth = parseFloat(
-        getComputedStyle(grid).getPropertyValue('--settings-card-max-width')
-      )
-      if (container && cardWidth) {
-        this.stopCardWidth = this.fitSidebarToContent(container, cardWidth)
-      }
-    },
     blockSegments(block) {
       const byField = new Map(
         (block.group?.disclosures || []).flatMap((section) =>
@@ -534,6 +511,7 @@ export default {
         ...(group.formCard
           ? {
               sectioned: !!group.formSections?.length,
+              inlineLabels: !!group.inlineLabels,
               showRestoreDefaults: Object.entries(group.restoreDefaults || {}).some(
                 ([name, value]) => !_.isEqual(this.value[name], value)
               ),

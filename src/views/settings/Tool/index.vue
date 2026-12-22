@@ -1,6 +1,7 @@
 <template>
   <Page>
     <SettingsForm
+      layout="custom"
       :url="manage ? '/api/v1/settings/setting/?category=tool' : ''"
       :need-get-object-detail="manage"
       :remote-fields-meta="manage ? null : {}"

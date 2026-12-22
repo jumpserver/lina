@@ -31,6 +31,7 @@ import Drawer from '@/components/Drawer/index.vue'
 import drawerPageMixin from '@/components/Drawer/pageMixin'
 import { setUrlParam } from '@/utils/common/index'
 import { eventBus } from '@/utils/vue/eventbus'
+import * as _ from 'lodash-es'
 
 export default {
   name: 'GenericListPage',

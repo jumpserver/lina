@@ -1,10 +1,16 @@
 import { reactive, watch } from 'vue'
 import { createWebSessionLock, describeWebSessionError } from '@/utils/webSessionLock'
-import request, { logout, deferAuthFailureUntil, setWebSessionAuthState } from '@/utils/request'
+import request, {
+  logout,
+  loginRequired,
+  deferAuthFailureUntil,
+  setWebSessionAuthState
+} from '@/utils/request'
 import { LOGIN_PATH } from '@/utils/env'
 import { notifyWebSessionClose } from '@/utils/jms/auth'
 
 export const webSessionLockState = reactive({
+  loginRequired,
   ready: false,
   locked: true,
   pending: false,
@@ -107,6 +113,7 @@ export const refreshWebSessionLock = async () => {
   await (await startWebSessionLock()).sync()
 }
 export const logoutLockedSession = logout
+export { goToLogin } from '@/utils/request'
 export { login as returnToWebLogin }
 
 if (import.meta.hot) {

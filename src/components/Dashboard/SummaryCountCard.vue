@@ -45,16 +45,33 @@ export default {
 <style lang="scss" scoped>
 .box {
   padding: 20px;
-  background: #ffffff;
+  background: var(--panel-background-color);
 
   .content {
     display: flex;
     justify-content: space-between;
-    padding: 0 10px;
+    padding: 0;
+
+    @media (max-width: 560px) {
+      :deep(.summary-header) {
+        min-height: 36px;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+    }
 
     .summary-card {
-      padding-left: 16px;
-      border-left: 1px solid #eff0f1;
+      flex: 1;
+      min-width: 0;
+      padding-inline: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-left: 1px solid var(--color-border);
+
+      &:last-child {
+        padding-right: 0;
+      }
 
       &:first-child {
         padding-left: 0;

@@ -14,7 +14,7 @@ export default [
       title: i18n.t('BaseAssetList'),
       app: 'assets',
       resource: 'asset',
-      icon: 'assets'
+      icon: 'nav-monitors'
     },
     children: [
       {
@@ -230,7 +230,7 @@ export default [
     redirect: '',
     meta: {
       resource: 'zone',
-      icon: 'zone',
+      icon: 'nav-map-pin',
       permissions: ['assets.view_zone']
     },
     children: createViewSetRoutes({

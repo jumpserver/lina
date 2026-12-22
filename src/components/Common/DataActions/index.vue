@@ -12,20 +12,23 @@
         :type="action.type"
         :trigger="action.trigger || 'click'"
         class="action-item"
-        placement="bottom-start"
+        :placement="action.placement || 'bottom-start'"
         @click="handleClick(action)"
         @command="handleDropdownCallback"
       >
         <span
           v-if="action.split"
-          class="action-label"
+          class="action-content"
           :style="{ cursor: action.disabled ? 'not-allowed' : 'pointer' }"
         >
-          {{ action.title }}
+          <Icon v-if="action.icon" :icon="action.icon" class="pre-icon" />
+          <Icon v-else-if="action.compactIcon" :icon="action.compactIcon" class="compact-icon" />
+          <span class="action-label">{{ action.title }}</span>
         </span>
         <el-button
           v-bind="{ ...cleanButtonAction(action), icon: '' }"
           v-else
+          :aria-label="action.ariaLabel"
           :class="action.name"
           :size="size"
           class="more-action"
@@ -38,27 +41,40 @@
 
         <template #dropdown>
           <el-dropdown-menu style="overflow: auto; max-height: 60vh">
+            <li
+              v-if="action.dropdownTitle"
+              role="presentation"
+              class="dropdown-menu-title more-batch-processing"
+            >
+              {{ action.dropdownTitle }}
+            </li>
             <template v-for="option in action.dropdown" :key="option.name">
               <div v-if="option.group" class="dropdown-menu-title">
                 {{ option.group }}
               </div>
               <el-dropdown-item
-                v-bind="{ ...option, icon: '', iconSrc: undefined }"
+                v-bind="{ ...option, icon: '', iconSrc: undefined, checked: undefined }"
                 :command="[option, action]"
-                :title="option.tip"
+                :title="$hideButtonTooltips ? undefined : option.tip"
                 class="dropdown-item"
+                @mouseenter="option.showOverflowTooltip && checkLabelOverflow($event, option)"
               >
                 <el-tooltip
-                  :content="option.tip"
-                  :disabled="!option.tip || option.showHelp"
+                  :content="option.showOverflowTooltip ? option.title : option.tip"
+                  :disabled="
+                    option.showHelp ||
+                    ($hideButtonTooltips && !option.showOverflowTooltip) ||
+                    (option.showOverflowTooltip ? overflowLabel !== option.name : !option.tip)
+                  "
+                  :popper-class="option.showOverflowTooltip ? 'dropdown-label-tooltip' : ''"
                   :show-after="500"
-                  placement="top"
+                  :placement="option.showOverflowTooltip ? 'right' : 'top'"
+                  :fallback-placements="
+                    option.showOverflowTooltip ? ['left', 'top', 'bottom'] : undefined
+                  "
                 >
                   <div class="dropdown-item__content">
-                    <span
-                      v-if="actionsHasIcon(action.dropdown) && option.iconPlaceholder !== false"
-                      class="pre-icon"
-                    >
+                    <span v-if="actionsHasIcon(action.dropdown)" class="pre-icon">
                       <img
                         v-if="option.iconSrc"
                         :src="option.iconSrc"
@@ -68,6 +84,15 @@
                       <Icon v-else-if="option.icon" :icon="option.icon" />
                     </span>
                     <span class="dropdown-item__label">{{ option.title }}</span>
+                    <span v-if="option.suffix" class="dropdown-item__suffix">{{
+                      option.suffix
+                    }}</span>
+                    <svg-icon
+                      v-if="typeof option.checked === 'boolean'"
+                      class="dropdown-item__check"
+                      :class="{ 'is-checked': option.checked }"
+                      icon-class="tree-check"
+                    />
                     <el-tooltip
                       v-if="option.showHelp && option.tip"
                       :content="option.tip"
@@ -86,9 +111,31 @@
         </template>
       </el-dropdown>
 
+      <el-tooltip
+        v-else-if="action.iconOnly && action.icon"
+        :disabled="$hideButtonTooltips"
+        :content="action.tip || action.title"
+        :trigger="['hover', 'focus']"
+        :trigger-keys="[]"
+        :show-after="300"
+        placement="top"
+      >
+        <el-button
+          v-bind="cleanButtonAction(action)"
+          :aria-label="action.ariaLabel || action.title || action.tip"
+          :class="action.name"
+          :size="size"
+          class="action-item is-icon-only"
+          @click="handleClick(action, $event)"
+        >
+          <Icon :icon="action.icon" class="pre-icon" />
+        </el-button>
+      </el-tooltip>
+
       <el-button
         v-bind="{ ...cleanButtonAction(action), icon: '' }"
         v-else
+        :aria-label="action.ariaLabel || action.title || action.tip"
         :class="[action.name, { grouped: action.grouped }]"
         :size="size"
         class="action-item"
@@ -97,7 +144,7 @@
         <component
           :is="tableTooltip || 'el-tooltip'"
           :content="action.tip"
-          :disabled="!action.tip"
+          :disabled="$hideButtonTooltips || !action.tip"
           :show-after="500"
           :placement="tableTooltip ? 'bottom-end' : 'top'"
         >
@@ -141,12 +188,19 @@ export default {
       default: () => []
     }
   },
+  data() {
+    return { overflowLabel: null }
+  },
   computed: {
     iActions() {
       return this.cleanActions(this.actions)
     }
   },
   methods: {
+    checkLabelOverflow(event, option) {
+      const label = event.currentTarget.querySelector('.dropdown-item__label')
+      this.overflowLabel = label && label.scrollWidth > label.clientWidth ? option.name : null
+    },
     actionsHasIcon(actions) {
       return actions.some((action) => action.icon || action.iconSrc)
     },
@@ -253,10 +307,27 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+:global(.dropdown-label-tooltip) {
+  max-width: min(380px, calc(100vw - 32px));
+  overflow-wrap: anywhere;
+}
+
 .dropdown-item__icon {
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+
+.dropdown-item__check {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-left: auto;
+  color: var(--el-color-primary);
+
+  &:not(.is-checked) {
+    visibility: hidden;
+  }
 }
 
 // 通用
@@ -304,6 +375,23 @@ export default {
     line-height: 1;
   }
 
+  .compact-icon {
+    display: none;
+  }
+
+  @container list-toolbar (width < 360px) {
+    .compact-icon {
+      display: inline-flex;
+      font-size: 14px;
+    }
+
+    // Retain the split button's accessible name when only the icon fits.
+    .compact-icon + .action-label {
+      position: absolute;
+      clip-path: inset(50%);
+    }
+  }
+
   .dropdown-item__help {
     display: inline-flex;
     align-items: center;
@@ -340,43 +428,51 @@ export default {
   :deep(.action-item.el-dropdown > .el-button),
   :deep(.action-item.el-dropdown .el-button-group .el-button) {
     min-height: 30px;
-    padding: 8px 12px;
+    padding: 8px var(--data-actions-padding-x, 12px);
     font-size: 12px;
     line-height: 1.3;
   }
 
   :deep(.action-item.el-button.actionCreate) {
-    padding-right: 16px;
+    padding-right: var(--data-actions-padding-x, 16px);
   }
 
-  :deep(.action-item.el-dropdown > .el-button.more-action),
-  :deep(.action-item.el-dropdown .el-button-group .el-button.more-action) {
-    --el-button-hover-text-color: var(--color-primary) !important;
-    --el-button-hover-bg-color: var(--color-primary-light-3, #e8f7f4) !important;
-    --el-button-hover-border-color: var(--color-primary-light, #bae8df) !important;
-    --el-button-active-text-color: var(--color-primary) !important;
-    --el-button-active-bg-color: var(--color-primary-light-10, #e8f7f4) !important;
-    --el-button-active-border-color: var(--color-primary-light, #bae8df) !important;
+  html.dark & {
+    :deep(.el-button--primary:not(.is-plain, .is-link, .is-text, .is-dashed)) {
+      &:not(.is-disabled, .is-loading):is(:hover, :focus-visible, :active) {
+        background-color: var(--el-color-primary-light-3) !important;
+      }
+    }
   }
 
-  :deep(.action-item.el-button.el-button--default),
-  :deep(.action-item.el-dropdown > .el-button.el-button--default),
-  :deep(.action-item.el-dropdown .el-button-group .el-button.el-button--default) {
-    --el-button-hover-text-color: var(--color-primary);
-    --el-button-hover-bg-color: var(--color-primary-light-3, #e8f7f4);
-    --el-button-hover-border-color: var(--color-primary-light, #bae8df);
-    --el-button-active-text-color: var(--color-primary);
-    --el-button-active-bg-color: var(--color-primary-light-10, #e8f7f4);
-    --el-button-active-border-color: var(--color-primary-light, #bae8df);
+  // Element Plus omits the type class for ordinary buttons.
+  :deep(
+    .el-button:not(
+      .el-button--primary,
+      .el-button--danger,
+      .el-button--warning,
+      .el-button--success,
+      .el-button--info,
+      .is-link,
+      .is-text
+    )
+  ) {
+    --el-button-hover-text-color: var(--el-text-color-regular);
+    --el-button-hover-bg-color: var(--el-fill-color-darker);
+    --el-button-hover-border-color: var(--el-border-color);
+    --el-button-active-text-color: var(--el-button-hover-text-color);
+    --el-button-active-bg-color: var(--el-button-hover-bg-color);
+    --el-button-active-border-color: var(--el-button-hover-border-color);
 
-    &:hover,
-    &:focus,
-    &:active {
-      color: var(--color-primary);
-      background-color: var(--color-primary-light-3, #e8f7f4) !important;
-      border-color: var(--color-primary-light, #bae8df) !important;
-      box-shadow: none !important;
-      outline: none;
+    &:not(.is-disabled, .is-loading):is(:hover, :focus-visible, :active, [aria-expanded='true']) {
+      color: var(--el-button-hover-text-color);
+      background-color: var(--el-button-hover-bg-color);
+      border-color: var(--el-button-hover-border-color);
+
+      .el-icon,
+      .pre-icon {
+        color: inherit;
+      }
     }
   }
 
@@ -392,31 +488,6 @@ export default {
       box-shadow: none !important;
       outline: none;
     }
-  }
-
-  :deep(.action-item.el-button.el-button--default :is(.pre-icon, .el-icon)),
-  :deep(.action-item.el-dropdown > .el-button.el-button--default :is(.pre-icon, .el-icon)),
-  :deep(
-    .action-item.el-dropdown .el-button-group .el-button.el-button--default :is(.pre-icon, .el-icon)
-  ) {
-    color: var(--color-icon-primary);
-  }
-
-  :deep(
-    .action-item.el-button.el-button--default:is(:hover, :focus, :active) :is(.pre-icon, .el-icon)
-  ),
-  :deep(
-    .action-item.el-dropdown
-      > .el-button.el-button--default:is(:hover, :focus, :active)
-      :is(.pre-icon, .el-icon)
-  ),
-  :deep(
-    .action-item.el-dropdown
-      .el-button-group
-      .el-button.el-button--default:is(:hover, :focus, :active)
-      :is(.pre-icon, .el-icon)
-  ) {
-    color: var(--color-primary);
   }
 
   :deep(.action-item.el-button.el-button--primary.is-plain :is(.pre-icon, .el-icon)),
@@ -466,7 +537,7 @@ export default {
   padding: 0 20px;
   font-size: 12px;
   color: var(--color-text-secondary, #909399);
-  border-top: 1px solid #e4e7ed;
+  border-top: 1px solid var(--el-border-color-lighter, #e4e7ed);
 }
 
 :global(.action-dropdown.el-dropdown__popper .dropdown-menu-title:first-child) {
@@ -477,14 +548,8 @@ export default {
 // 「批量处理(选中 N 项)」是分组标题:文字在上、分割线在其下方,与下方操作项分隔。
 :global(.action-dropdown.el-dropdown__popper .more-batch-processing) {
   margin-bottom: 4px;
-  padding-bottom: 4px;
   color: var(--color-text-primary);
   cursor: default;
-  font-size: 12px;
-  border-bottom: 1px solid #e4e7ed;
-}
-
-:global(.action-dropdown.el-dropdown__popper .more-batch-processing:hover) {
-  background-color: transparent;
+  border-bottom: 1px solid var(--el-border-color-lighter, #e4e7ed);
 }
 </style>

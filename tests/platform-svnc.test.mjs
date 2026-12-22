@@ -24,6 +24,24 @@ test('only explicitly configured platforms and existing SVNC assets offer JumpVN
   }
 })
 
+test('account forms use the credential types advertised by the platform protocols', async () => {
+  const source = await readFile(new URL(
+    '../src/components/Apps/AccountCreateUpdateForm/index.vue', import.meta.url
+  ), 'utf8')
+  const script = parse(source).descriptor.script.content
+    .replace(/^import [\s\S]*? from '[^']+'$/gm, '').replace('export default', 'return')
+  const choices = ['password', 'ssh_key', 'ssh_certificate'].map((value) => ({ value }))
+  const component = new Function('AutoDataForm', 'getSecretTypeOptions', script)({}, () => choices)
+  const svnc = { name: 'svnc', secret_types: ['password'] }
+  const ssh = { name: 'ssh', secret_types: choices.map((choice) => choice.value) }
+  for (const [asset, expected] of [[{ protocols: [svnc] }, choices.slice(0, 1)], [{ protocols: [svnc, ssh] }, choices], [null, choices]]) {
+    const vm = { asset, iPlatform: { protocols: [svnc, ssh] }, fieldsMeta: { secret_type: {} }, form: {} }
+    component.methods.setSecretTypeOptions.call(vm)
+    assert.deepEqual(vm.fieldsMeta.secret_type.options, expected)
+    assert.equal(vm.form.secret_type, 'password')
+  }
+})
+
 test('ACL group visibility and option scope work for both form renderer callbacks', async () => {
   const source = await readFile(new URL(
     '../src/views/acls/ConnectMethodACL/ConnectMethodAclCreateUpdate.vue', import.meta.url

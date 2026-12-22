@@ -4,7 +4,10 @@
 
 <script>
 import MFAMethodSelect from './components/AuthMFAMethodSelect.vue'
-import { createSettingsNumberField } from '@/components/Settings/fields'
+import {
+  createSettingsDurationField,
+  createSettingsNumberField
+} from '@/components/Settings/fields'
 import SettingsInput from '@/components/Settings/SettingsInput.vue'
 import SettingsRadioGroup from '@/components/Settings/SettingsRadioGroup.vue'
 import SettingsForm from '@/components/Settings/SettingsForm.vue'
@@ -153,7 +156,7 @@ export default {
           helpDetails: this.$t('SecurityAuthLayout.InactiveUsersDetails')
         },
         SECURITY_MFA_VERIFY_TTL: {
-          ...numberField(5, 36000, { unit: this.$t('SecurityAuthLayout.Seconds') }),
+          ...createSettingsDurationField(this.$t, { baseUnit: 'second' }),
           helpText: this.$t('SecurityAuthLayout.MFAVerificationSummary'),
           helpDetails: this.$t('SecurityAuthLayout.MFAVerificationDetails')
         },

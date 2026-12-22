@@ -1,24 +1,22 @@
 <template>
-  <SettingsFormPanel alignment="start" :max-width="1000" :control-width="440">
-    <SettingsForm
-      :url="settingsUrl"
-      :fields="fields"
-      :fields-meta="fieldsMeta"
-      :can-submit="$hasPerm('settings.change_vault')"
-      :after-get-form-value="loadDraft"
-      :after-get-remote-meta="applyMeta"
-      :perform-submit="save"
-      :numeric-fields="['HISTORY_ACCOUNT_CLEAN_LIMIT', 'VAULT_OPENBAO_TIMEOUT']"
-      :encrypted-fields="[]"
-      :has-detail-in-msg="false"
-      save-mode="manual"
-      submit-visible-fields-only
-    >
-      <template v-if="provider" #form-actions>
-        <VaultActions />
-      </template>
-    </SettingsForm>
-  </SettingsFormPanel>
+  <SettingsForm
+    :url="settingsUrl"
+    :fields="fields"
+    :fields-meta="fieldsMeta"
+    :can-submit="$hasPerm('settings.change_vault')"
+    :after-get-form-value="loadDraft"
+    :after-get-remote-meta="applyMeta"
+    :perform-submit="save"
+    :numeric-fields="['HISTORY_ACCOUNT_CLEAN_LIMIT', 'VAULT_OPENBAO_TIMEOUT']"
+    :encrypted-fields="[]"
+    :has-detail-in-msg="false"
+    save-mode="manual"
+    submit-visible-fields-only
+  >
+    <template v-if="provider" #form-actions>
+      <VaultActions />
+    </template>
+  </SettingsForm>
 </template>
 
 <script>
@@ -27,7 +25,6 @@ import {
   createSettingsNumberField,
   SettingsSelect,
   SettingsForm,
-  SettingsFormPanel,
   SettingsInput,
   SettingsPasswordInput,
   SettingsRadioGroup
@@ -46,7 +43,7 @@ import {
 
 export default {
   name: 'VaultSettings',
-  components: { SettingsForm, SettingsFormPanel, VaultActions },
+  components: { SettingsForm, VaultActions },
   setup() {
     return { enabledId: useId() }
   },
@@ -64,10 +61,11 @@ export default {
     },
     fields() {
       const sections = [
+        { id: 'basic', title: 'SettingsForm.BasicSection', fields: ['VAULT_ENABLED'] },
         {
-          id: 'basic',
-          title: 'Basic',
-          fields: ['VAULT_ENABLED', 'VAULT_BACKEND', 'HISTORY_ACCOUNT_CLEAN_LIMIT']
+          id: 'storage',
+          title: 'StorageSetting',
+          fields: ['VAULT_BACKEND', 'HISTORY_ACCOUNT_CLEAN_LIMIT']
         }
       ]
       if (this.provider) {
@@ -81,7 +79,12 @@ export default {
         [
           '',
           sections.flatMap((s) => s.fields),
-          { subgroup: true, compact: true, formCard: true, formSections: sections }
+          {
+            subgroup: true,
+            compact: true,
+            formCard: true,
+            formSections: this.enabled ? sections : []
+          }
         ]
       ]
     },
@@ -131,15 +134,21 @@ export default {
           ...number(1, 999),
           label: text('RecordLimit'),
           helpText: text(this.enabled ? 'RecordHelp' : 'LocalRecordHelp'),
-          helpDetails: text('RecordDetails')
+          helpDetails: text('RecordDetails'),
+          hidden: () => !this.enabled
         }
       }
       if (this.provider) {
         for (const name of this.provider.fields) {
-          meta[name] = { component: SettingsInput, el: { type: 'text' } }
+          meta[name] = {
+            component: SettingsInput,
+            attrs: { class: 'settings-row--bounded' },
+            el: { type: 'text' }
+          }
         }
         meta[this.provider.secret] = {
           component: SettingsPasswordInput,
+          attrs: { class: 'settings-row--bounded' },
           trim: false,
           el: this.secretProps(this.$t('SecretKey')),
           helpText: text('SecretHelp')

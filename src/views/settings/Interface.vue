@@ -1,12 +1,13 @@
 <template>
   <Page>
     <SettingsForm
+      layout="custom"
       v-if="settings"
       url="/api/v1/xpack/interface/setting/"
       :object="settings"
       :fields="fields"
       :fields-meta="fieldsMeta"
-      :dividers="['restoreAppearance', 'login_image']"
+      :dividers="['login_image']"
       :column-count="2"
       :can-submit="$hasPerm('settings.change_interface')"
       :has-detail-in-msg="false"
@@ -27,6 +28,7 @@
 </template>
 
 <script>
+import { h } from 'vue'
 import { getInterfaceInfo, previewThemes, updateInterface } from '@/api/interface'
 import {
   SettingsForm,
@@ -57,28 +59,25 @@ export default {
     const image = (name, key, options = {}) =>
       field(key, SettingsImageInput, {
         field: name,
+        iconOnly: true,
         title: text(key),
         hint: text(`${key}Help`),
         ...options
       })
-    const general = ['login_title', 'theme', 'footer_content']
-    const images = ['logo_index', 'logo_logout', 'favicon', 'login_image']
+    const card = (key, names) => {
+      const title = `AppearanceSettings.${key}`
+      const headerExtra = () => h(RestoreAppearance, { title, names, defaults: this.defaults })
+      return [title, names, { subgroup: true, description: `${title}Help`, headerExtra }]
+    }
     return {
       settings: null,
+      defaults: {},
       failed: false,
       isDev: IS_DEV,
       themes: [],
       fields: [
-        [
-          'AppearanceSettings.General',
-          [...general, 'restoreAppearance'],
-          { subgroup: true, description: 'AppearanceSettings.GeneralHelp' }
-        ],
-        [
-          'AppearanceSettings.Images',
-          images,
-          { subgroup: true, description: 'AppearanceSettings.ImagesHelp' }
-        ]
+        card('General', ['login_title', 'theme', 'footer_content']),
+        card('Images', ['logo_index', 'logo_logout', 'favicon', 'login_image'])
       ],
       fieldsMeta: {
         login_title: field('Product', SettingsInput, {
@@ -94,10 +93,6 @@ export default {
           title: text('Footer'),
           markdown: true
         }),
-        restoreAppearance: {
-          ...field('Reset', RestoreAppearance, { fields: [...general, ...images] }),
-          persist: false
-        },
         logo_index: image('logo_index', 'WideLogo', { onBrand: true }),
         logo_logout: image('logo_logout', 'SmallLogo'),
         favicon: image('favicon', 'Favicon'),
@@ -113,11 +108,12 @@ export default {
     async load() {
       this.failed = false
       try {
-        const [settings, themes] = await Promise.all([
+        const [{ defaults = {}, ...settings }, themes] = await Promise.all([
           getInterfaceInfo(),
           previewThemes().catch(() => [])
         ])
         this.themes = themes
+        this.defaults = defaults
         this.settings = settings
       } catch {
         this.failed = true
@@ -126,7 +122,8 @@ export default {
     setOptions(meta) {
       const locale = getI18nLocale()
       const language = locale.split('_')[0]
-      this.fieldsMeta.theme.el.defaultOption = meta.theme?.default ?? 'classic_green'
+      this.fieldsMeta.theme.el.defaultOption =
+        this.defaults.theme ?? meta.theme?.default ?? 'classic_green'
       this.fieldsMeta.footer_content.el.maxlength = meta.footer_content?.max_length
       this.fieldsMeta.theme.el.options = this.themes.length
         ? this.themes.map(({ name, display = {} }) => ({

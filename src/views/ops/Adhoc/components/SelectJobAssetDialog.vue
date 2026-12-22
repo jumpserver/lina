@@ -1,6 +1,13 @@
 <template>
   <div class="asset-select">
-    <IBox title="selectedAssets" class="asset-card">
+    <SelectedAssetSidebar
+      v-if="sidebar"
+      :assets="selectAssetRows"
+      :disabled="disabled"
+      @add="handleClick"
+      @remove="removeAsset"
+    />
+    <IBox v-else title="selectedAssets" class="asset-card">
       <template #header>
         <div class="asset-card-header">
           <span class="asset-card-title"
@@ -16,8 +23,10 @@
         class="empty-assets"
         role="button"
         tabindex="0"
-        aria-label="Select assets"
+        :aria-label="$t('pleaseSelectAssets')"
         @click="handleClick()"
+        @keydown.enter.prevent="handleClick()"
+        @keydown.space.prevent="handleClick()"
       >
         <el-icon class="icon"><Plus /></el-icon>
         <span class="title">{{ $t('pleaseSelectAssets') }}</span>
@@ -35,7 +44,9 @@
                 <img
                   v-if="group.assets.length"
                   :src="getPlatformLogo(group.assets[0])"
+                  alt=""
                   class="platform-icon"
+                  @error="fallbackPlatformIcon"
                 />
                 {{ group.platformName }} ({{ group.assets.length }})
               </span>
@@ -76,14 +87,17 @@
 
 <script>
 import UserAssetSelectDialog from '@/components/Apps/GrantedAssets/UserAssetSelectDialog.vue'
+import SelectedAssetSidebar from './SelectedAssetSidebar.vue'
 import IBox from '@/components/Common/IBox/index.vue'
-import { loadPlatformIcon } from '@/utils/jms/index'
+import { fallbackPlatformIcon, loadPlatformIcon } from '@/utils/jms/index'
 
 export default {
   componentName: 'SelectJobAssetDialog',
-  components: { UserAssetSelectDialog, IBox },
+  components: { UserAssetSelectDialog, SelectedAssetSidebar, IBox },
   emits: ['change'],
   props: {
+    sidebar: Boolean,
+    disabled: Boolean,
     baseUrl: {
       type: String,
       default: '/api/v1/perms/users/self/assets/'
@@ -128,6 +142,7 @@ export default {
     }
   },
   methods: {
+    fallbackPlatformIcon,
     handleClick() {
       this.dialogVisible = true
     },
@@ -136,13 +151,9 @@ export default {
         return
       }
       this.$emit('change', valueSelected)
-      rowsAdd.forEach((item) => {
-        if (!this.selectAssetRows.find((i) => i.id === item.id)) {
-          this.selectAssetRows.push(item)
-        }
-      })
-      // 移除已经取消选择的资产
-      this.selectAssetRows = this.selectAssetRows.filter((r) => valueSelected.includes(r.id))
+      const rowsById = new Map(this.selectAssetRows.map((row) => [row.id, row]))
+      for (const row of rowsAdd) rowsById.set(row.id, row)
+      this.selectAssetRows = valueSelected.map((id) => rowsById.get(id) || { id, name: id })
       this.selectAssets = valueSelected
       this.dialogVisible = false
     },
@@ -290,7 +301,7 @@ export default {
 .empty-assets {
   border: 2px dashed var(--color-input-border);
   border-radius: 6px;
-  padding: 56px 16px;
+  padding: 12px 16px;
   text-align: center;
   cursor: pointer;
   transition:
@@ -305,9 +316,9 @@ export default {
   height: 100%;
 
   .icon {
-    font-size: 42px;
+    font-size: 36px;
     line-height: 1;
-    margin-bottom: 14px;
+    margin-bottom: 6px;
     color: var(--color-disabled);
     transition: color 0.2s;
   }

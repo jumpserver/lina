@@ -6,6 +6,7 @@
   >
     <SettingsForm
       v-bind="loaded"
+      layout="custom"
       :fields="fields"
       :fields-meta="fieldsMeta"
       :can-submit="$hasPerm('settings.change_auth')"
@@ -19,6 +20,7 @@
 <script>
 import AuthFormLoader from './components/AuthFormLoader.vue'
 import { SettingsForm, SettingsInput } from '@/components/Settings'
+import * as _ from 'lodash-es'
 
 const inputNames = ['EMAIL_SUFFIX', 'FORGOT_PASSWORD_URL']
 const settingNames = [...inputNames, 'LOGIN_REDIRECT_MSG_ENABLED']
@@ -62,7 +64,6 @@ export default {
         },
         FORGOT_PASSWORD_URL: {
           ...field('ForgotPassword', this.$t('ForgotPasswordURL')),
-          labelIcon: 'Link',
           component: SettingsInput,
           el: {
             type: 'url',

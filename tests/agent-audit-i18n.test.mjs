@@ -16,6 +16,8 @@ async function setupAudit(t, filename, kind = 'actions') {
     'vue-router': { useRoute: () => ({ params: {}, query: {} }), useRouter: () => ({}) },
     vuex: { useStore: () => ({ getters: { currentOrg: { id: 'org-id' } } }) },
     'vue-i18n': { useI18n: () => ({ t: (key) => key }) },
+    '@/utils/common/index': { copy: (text) => text },
+    '@/utils/request': async () => ({ filters: { asset_id: {}, protocol: {} } }),
     '@/utils/jms/permission': { hasPermission: () => false }
   }
   const module = { exports: {} }
@@ -49,6 +51,29 @@ test('Agent audit links and details use localized labels while retaining raw val
   assert.equal(values.Status, '成功')
   assert.equal(row.kind, 'execute_command')
   assert.equal(row.status, 'succeeded')
+})
+
+test('Only Agent sessions hide the raw account filter and duplicate ID column', async (t) => {
+  const sessions = await setupAudit(t, 'List.vue', 'sessions')
+  assert.deepEqual(sessions.headerActions.value.searchConfig.excludeFields, ['account'])
+  const { filters } = await sessions.tableMetadata('sessions')
+  assert.deepEqual(filters.asset_id.operators, ['exact', 'in'])
+  assert.deepEqual(filters.protocol.operators, ['exact', 'in'])
+  assert.deepEqual(sessions.tableConfig.value.columnsExclude, ['id'])
+  const row = { id: 'session-id' }
+  const { operation, actions } = sessions.columnsMeta.value
+  assert.equal(operation.formatterArgs.getTitle({ row }), row.id)
+  const visible = actions.formatterArgs.extraActions.filter((action) => action.has !== false)
+  assert.deepEqual(
+    visible.map((action) => action.name),
+    ['copy']
+  )
+  assert.equal(visible[0].callback({ row }), row.id)
+
+  const standalone = await setupAudit(t, 'List.vue', 'actions')
+  assert.deepEqual(standalone.headerActions.value.searchConfig.excludeFields, [])
+  assert.deepEqual(standalone.tableConfig.value.columnsExclude, [])
+  assert.equal((await standalone.tableMetadata('actions')).filters.protocol.operators, undefined)
 })
 
 test('Agent sessions show captured target names and a dash when names are missing', async (t) => {

@@ -1,6 +1,9 @@
 <template>
   <ZTree v-bind="$attrs" ref="ztree" :setting="treeSetting">
     <!--Slot透传-->
+    <template v-if="$slots['toolbar-prepend']" #toolbar-prepend>
+      <slot name="toolbar-prepend" />
+    </template>
     <template #rMenu>
       <slot name="rMenu" />
     </template>
@@ -9,6 +12,7 @@
 
 <script>
 import ZTree from './components/ZTree/index.vue'
+import * as _ from 'lodash-es'
 
 export default {
   name: 'DataZTree',
@@ -26,7 +30,7 @@ export default {
       defaultSetting: {
         view: {
           dblClickExpand: false,
-          showLine: true
+          showLine: false
         },
         data: {
           simpleData: {

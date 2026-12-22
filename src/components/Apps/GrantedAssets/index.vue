@@ -11,16 +11,13 @@
   >
     <template #rMenu="{ close, data }">
       <template v-if="canAddFavoriteAssets(data)">
-        <li class="divider" />
-        <li
+        <div class="x-tree-tools__divider" role="separator" />
+        <TreeContextMenuItem
           id="m_add_favorite_assets"
-          class="rmenu x-tree-context-menu__item"
-          tabindex="-1"
+          icon="action-star"
+          :label="$t('AddFavoriteAssetsToFolder')"
           @click="handleAddFavoriteAssets(data, close)"
-        >
-          <Icon icon="fa-star-o" class="x-tree-context-menu__icon" />
-          <span>{{ $t('AddFavoriteAssetsToFolder') }}</span>
-        </li>
+        />
       </template>
     </template>
   </AssetTreeTable>
@@ -28,8 +25,12 @@
 
 <script>
 import AssetTreeTable from '@/components/Apps/AssetTreeTable'
-import Icon from '@/components/Widgets/Icon'
-import { AccountInfoFormatter, DetailFormatter } from '@/components/Table/TableFormatters'
+import TreeContextMenuItem from '@/components/Tree/TreeContextMenuItem.vue'
+import {
+  AccountInfoFormatter,
+  DetailFormatter,
+  PlatformFormatter
+} from '@/components/Table/TableFormatters'
 import { connectivityMeta } from '@/components/Apps/AccountListTable/const'
 import {
   AUTHORIZATION_TREE_NAME,
@@ -47,7 +48,7 @@ export default {
   name: 'GrantedAssets',
   components: {
     AssetTreeTable,
-    Icon
+    TreeContextMenuItem
   },
   props: {
     user: {
@@ -111,6 +112,7 @@ export default {
     const commonTreeSetting = {
       childrenPagination: true,
       countResource: 'asset',
+      showCountToggle: false,
       defaultMetricMode: 'asset_all',
       fillHeight: true,
       metricModes: ['asset_all'],
@@ -136,7 +138,7 @@ export default {
         dataSource: authorizationTreeDataSource,
         readOnly: true,
         settingsCacheKey: `user-authorization-tree:${this.user}`,
-        treeIcon: 'fa-solid fa-sitemap',
+        treeIcon: 'nav-monitors',
         treeTitle: this.$t('AuthorizationTree'),
         callback: {
           onSelected: (event, node) => this.handleAuthorizationSelected(node)
@@ -144,7 +146,7 @@ export default {
       },
       additionalTreeViews: [
         {
-          icon: 'fa-regular fa-star',
+          icon: 'action-star',
           name: FAVORITE_TREE_NAME,
           title: this.$t('FavoriteTree'),
           treeComponent: 'NodeAssetTree',
@@ -175,7 +177,7 @@ export default {
           }
         },
         {
-          icon: 'fa-solid fa-shapes',
+          icon: 'nav-shapes',
           name: TYPE_TREE_NAME,
           title: this.$t('TypeTree'),
           treeComponent: 'XTree',
@@ -185,6 +187,7 @@ export default {
             amountPredicate: (node) =>
               String(node?.id) === 'ROOT' ||
               ['category', 'type', 'platform'].includes(node?.meta?.type),
+            assetIconMode: 'type',
             amountTypes: ['category', 'type', 'platform'],
             childrenPagination: false,
             dataSource: typeTreeDataSource,
@@ -197,7 +200,7 @@ export default {
             lazyLoad: false,
             readOnly: true,
             settingsCacheKey: `user-type-tree:${this.user}`,
-            treeIcon: 'fa-solid fa-shapes',
+            treeIcon: 'nav-shapes',
             treeTitle: this.$t('TypeTree'),
             callback: {
               onSelected: (event, node) => this.handleTypeSelected(node)
@@ -227,7 +230,15 @@ export default {
         },
         columnsMeta: {
           name: {
+            minWidth: '140px',
             ...this.name
+          },
+          address: {
+            minWidth: '160px'
+          },
+          platform: {
+            minWidth: '120px',
+            formatter: PlatformFormatter
           },
           labels: {
             formatterArgs: {

@@ -183,7 +183,6 @@ export default {
         groups: {
           type: 'resourceSelect',
           component: ResourceSelect,
-          helpTextAsPlaceholder: true,
           el: {
             value: [],
             disabled: this.$store.getters.currentOrgIsRoot,

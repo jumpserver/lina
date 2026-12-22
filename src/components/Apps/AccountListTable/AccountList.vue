@@ -253,6 +253,8 @@ export default {
             }
           },
           username: {
+            shrinkToFit: true,
+            showOverflowTooltip: true,
             formatter: function (row) {
               if (row.ds && row.ds['domain_name']) {
                 return `${row.username}@${row.ds['domain_name']}`
@@ -365,7 +367,7 @@ export default {
             name: 'TestSelected',
             title: this.$t('TestSelected'),
             type: 'primary',
-            icon: 'verify',
+            icon: 'action-test',
             can: ({ selectedRows }) => {
               return (
                 selectedRows.length > 0 &&
@@ -395,7 +397,7 @@ export default {
             name: 'BatchClearSecret',
             title: this.$t('ClearSecret'),
             type: 'primary',
-            icon: 'clean',
+            icon: 'action-erase',
             can: ({ selectedRows }) => {
               return (
                 selectedRows.length > 0 &&
@@ -422,7 +424,7 @@ export default {
           {
             name: 'UpdateSelected',
             title: this.$t('UpdateSelected'),
-            icon: 'batch-update',
+            icon: 'action-edit',
             can: ({ selectedRows }) => {
               return (
                 selectedRows.length > 0 &&

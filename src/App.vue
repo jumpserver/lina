@@ -6,16 +6,29 @@
       :inert="sessionBlocked || undefined"
       class="app-session-content"
     >
-      <router-view :key="isRouterAlive" />
+      <el-result
+        v-if="initialLoadFailed && !$route.matched.length"
+        icon="error"
+        :title="$t('LoadFailed')"
+        :sub-title="$t('PageLoadErrorMsg')"
+        class="startup-failure"
+      >
+        <template #extra>
+          <el-button type="primary" size="default" @click="reloadPage">{{ $t('Retry') }}</el-button>
+        </template>
+      </el-result>
+      <router-view v-else :key="isRouterAlive" />
     </div>
     <WebScreenLock />
   </div>
 </template>
 
 <script>
+import { markRaw } from 'vue'
 import { mapState, mapGetters } from 'vuex'
 import { Watermark } from 'watermark-js-plus'
 import WebScreenLock from '@/components/ScreenLock/index.vue'
+import { adaptWatermarkColor, WATERMARK_GLOBAL_ALPHA } from '@/utils/theme/watermark'
 import { webSessionLockState } from '@/composables/useWebSessionLock'
 
 export default {
@@ -24,24 +37,51 @@ export default {
   data() {
     return {
       watermark: null,
-      sessionContentReady: false
+      sessionContentReady: false,
+      initialLoadFailed: false
     }
   },
   computed: {
     screenLockState: () => webSessionLockState,
+    watermarkOptions() {
+      const settings = this.publicSettings
+      if (!this.currentUser?.username || !settings?.SECURITY_WATERMARK_ENABLED) return null
+      return {
+        content: this.getWaterMarkContent(),
+        width: settings.SECURITY_WATERMARK_WIDTH,
+        height: settings.SECURITY_WATERMARK_HEIGHT,
+        rotate: settings.SECURITY_WATERMARK_ROTATE,
+        fontWeight: 'normal',
+        fontSize: settings.SECURITY_WATERMARK_FONT_SIZE + 'px',
+        fontColor: adaptWatermarkColor(settings.SECURITY_WATERMARK_COLOR, this.resolvedTheme),
+        globalAlpha: WATERMARK_GLOBAL_ALPHA,
+        contentType: 'multi-line-text',
+        lineHeight: settings.SECURITY_WATERMARK_FONT_SIZE
+      }
+    },
     sessionBlocked() {
-      return !this.screenLockState.ready || this.screenLockState.locked
+      return (
+        !this.screenLockState.ready ||
+        this.screenLockState.locked ||
+        this.screenLockState.loginRequired
+      )
     },
     ...mapState({
       isRouterAlive: (state) => state.common.isRouterAlive
     }),
     ...mapGetters({
       currentUser: 'currentUser',
-      publicSettings: 'publicSettings'
+      publicSettings: 'publicSettings',
+      resolvedTheme: 'resolvedTheme'
     })
   },
   mounted() {
-    this.$router.isReady().then(this.finishInitialLoading, this.finishInitialLoading)
+    this.$router
+      .isReady()
+      .catch(() => {
+        this.initialLoadFailed = true
+      })
+      .then(this.finishInitialLoading)
   },
   watch: {
     'screenLockState.ready': {
@@ -59,25 +99,25 @@ export default {
         }
       }
     },
-    currentUser: {
-      handler(newVal) {
-        this.createWatermark()
-      }
-    },
-    'publicSettings.SECURITY_WATERMARK_ENABLED': {
-      handler(newVal) {
-        if (!newVal) {
-          return setTimeout(() => {
-            this.watermark?.destroy()
-            this.watermark = null
-          })
+    watermarkOptions: {
+      immediate: true,
+      handler(options) {
+        if (!options) {
+          this.watermark?.destroy()
+          this.watermark = null
+        } else if (this.watermark) {
+          this.watermark.changeOptions(options)
+        } else {
+          this.watermark = markRaw(new Watermark(options))
+          this.watermark.create()
         }
-
-        this.createWatermark()
       }
     }
   },
   methods: {
+    reloadPage() {
+      window.location.reload()
+    },
     async finishInitialLoading() {
       await this.$nextTick()
       document.getElementById('loading')?.remove()
@@ -97,23 +137,6 @@ export default {
         const key = variableName.trim()
         return fields[key] !== undefined ? fields[key] : 'N/A'
       })
-    },
-
-    createWatermark() {
-      if (this.currentUser?.username && this.publicSettings?.SECURITY_WATERMARK_ENABLED) {
-        this.watermark = new Watermark({
-          content: this.getWaterMarkContent(),
-          width: this.publicSettings?.SECURITY_WATERMARK_WIDTH,
-          height: this.publicSettings?.SECURITY_WATERMARK_HEIGHT,
-          rotate: this.publicSettings?.SECURITY_WATERMARK_ROTATE,
-          fontWeight: 'normal',
-          fontSize: this.publicSettings?.SECURITY_WATERMARK_FONT_SIZE + 'px',
-          fontColor: this.publicSettings?.SECURITY_WATERMARK_COLOR,
-          contentType: 'multi-line-text',
-          lineHeight: this.publicSettings?.SECURITY_WATERMARK_FONT_SIZE
-        })
-        this.watermark.create()
-      }
     }
   }
 }
@@ -122,5 +145,11 @@ export default {
 <style scoped>
 .app-session-content {
   height: 100%;
+}
+.startup-failure {
+  min-height: 100%;
+}
+.startup-failure :deep(.el-result__icon svg) {
+  fill: var(--el-color-danger);
 }
 </style>

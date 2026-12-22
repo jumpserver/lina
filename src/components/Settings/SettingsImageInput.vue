@@ -4,7 +4,15 @@
       <img v-if="value" :src="value" :alt="title" />
       <el-icon v-else aria-hidden="true"><Picture /></el-icon>
     </div>
+    <SettingsManageButton
+      v-if="iconOnly"
+      :target="title"
+      :action="$t('SettingsImage.Change')"
+      :disabled="isDisabled"
+      @click="visible = true"
+    />
     <el-button
+      v-else
       class="settings-manage-button"
       :aria-label="`${$t('SettingsImage.Change')} · ${title}`"
       :disabled="isDisabled"
@@ -80,12 +88,13 @@
 <script>
 import SettingsDialog from './SettingsDialog.vue'
 import SettingsDisclosure from './SettingsDisclosure.vue'
+import SettingsManageButton from './SettingsManageButton.vue'
 import { SETTINGS_EDITOR_CONTEXT } from './context'
 
 export default {
   name: 'SettingsImageInput',
   inheritAttrs: false,
-  components: { SettingsDialog, SettingsDisclosure },
+  components: { SettingsDialog, SettingsDisclosure, SettingsManageButton },
   inject: { editor: { from: SETTINGS_EDITOR_CONTEXT } },
   props: {
     field: { type: String, required: true },
@@ -93,6 +102,7 @@ export default {
     hint: { type: String, default: '' },
     value: { type: String, default: '' },
     onBrand: Boolean,
+    iconOnly: Boolean,
     previewTitle: { type: String, default: '' },
     disabled: Boolean
   },
@@ -223,6 +233,10 @@ export default {
     max-width: 100%;
     max-height: 28px;
   }
+}
+
+.settings-image:has(.settings-manage-trigger:enabled:hover) .settings-image__thumbnail {
+  border-color: var(--el-color-primary);
 }
 
 .settings-image__preview {

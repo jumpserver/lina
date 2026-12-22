@@ -8,17 +8,18 @@
 </template>
 
 <script>
+import { defineAsyncComponent } from 'vue'
 import { mapGetters } from 'vuex'
-import ChatAI from '@/components/Apps/ChatAi'
 import RouteDrawerHost from '@/components/Drawer/RouteDrawerHost.vue'
 import CachedRouterView from '@/layout/components/CachedRouterView.vue'
+import * as _ from 'lodash-es'
 
 export default {
   name: 'AppMain',
   components: {
     CachedRouterView,
     RouteDrawerHost,
-    ChatAI
+    ChatAI: defineAsyncComponent(() => import('@/components/Apps/ChatAi'))
   },
   computed: {
     ...mapGetters(['publicSettings']),

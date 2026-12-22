@@ -6,23 +6,24 @@
     class="data-z-tree"
     v-on="forwardedListeners"
   >
+    <template v-if="$slots['toolbar-prepend']" #toolbar-prepend>
+      <slot name="toolbar-prepend" />
+    </template>
     <template #rMenu>
-      <div v-if="menu && menu.length > 0">
-        <span v-for="item in menu" :key="item.id">
-          <li
-            v-if="hasMenuItem(item)"
-            :id="item.id"
-            :key="item.id"
-            :class="{ disabled: checkDisabled(item) }"
-            class="rmenu"
-            tabindex="-1"
-            @click="onMenuItemClick(item)"
-          >
-            <Icon :icon="item.icon" class="icon" /> {{ item.name }}
-          </li>
-          <li v-if="item.divided" class="divider" />
-        </span>
-      </div>
+      <template v-for="item in menu" :key="item.id">
+        <li
+          v-if="hasMenuItem(item)"
+          :id="item.id"
+          :class="{ 'is-disabled': checkDisabled(item) }"
+          class="rmenu el-dropdown-menu__item"
+          role="menuitem"
+          :tabindex="checkDisabled(item) ? -1 : 0"
+          @click="onMenuItemClick(item)"
+        >
+          <Icon :icon="item.icon" class="x-tree-tools__icon" /> {{ item.name }}
+        </li>
+        <li v-if="item.divided" class="x-tree-tools__divider" />
+      </template>
       <slot name="rMenu" />
     </template>
   </DataZTree>
@@ -36,6 +37,7 @@ import { getErrorResponseMsg, getShowCurrentAssetValue } from '@/utils/common/in
 import { omitVueListeners, pickVueListeners } from '@/utils/vue'
 import { mapGetters } from 'vuex'
 import DataZTree from '../DataZTree/index.vue'
+import * as _ from 'lodash-es'
 
 export default {
   name: 'AutoDataZTree',
@@ -56,13 +58,13 @@ export default {
         {
           id: 'm_create',
           name: this.$t('CreateNode'),
-          icon: 'fa-square-plus',
+          icon: 'tree-folder-add',
           callback: this.createTreeNode,
           has: () => this.setting.showCreate
         },
         {
           id: 'm_edit',
-          name: this.$t('RenameNode'),
+          name: this.$t('EditNode'),
           icon: 'fa-pen-to-square',
           callback: this.editTreeNode,
           has: () => this.setting.showUpdate
@@ -108,7 +110,9 @@ export default {
         hasRightMenu: true
       },
       currentNode: '',
-      currentNodeId: ''
+      currentNodeId: '',
+      dropConfirming: false,
+      isUnmounted: false
     }
   },
   computed: {
@@ -143,7 +147,11 @@ export default {
     }
   },
   beforeUnmount() {
-    $('body').unbind('mousedown')
+    this.isUnmounted = true
+    this.hideRMenu()
+  },
+  deactivated() {
+    if (this.$refs.dataztree) this.hideRMenu()
   },
   methods: {
     checkDisabled(item) {
@@ -170,6 +178,7 @@ export default {
       return has
     },
     onMenuItemClick(item) {
+      if (this.checkDisabled(item)) return
       item.callback(this.currentNode)
       this.hideRMenu()
     },
@@ -212,6 +221,7 @@ export default {
     hideRMenu: function () {
       if (this.rMenu) this.rMenu.css({ visibility: 'hidden' })
       $('body').unbind('mousedown', this.onBodyMouseDown)
+      $('body').unbind('keydown', this.onBodyKeyDown)
     },
     // Request URL: http://localhost/api/v1/assets/assets/?node_id=ID&show_current_asset=null&draw=2&limit=15&offset=0&_=1587022917769
     onSelected: function (event, treeNode) {
@@ -282,15 +292,19 @@ export default {
           this.refreshTree()
         })
     },
-    onBodyMouseDown: function (event) {
-      const rMenuID = this.$refs.dataztree.$refs.ztree.iRMenuID
-      if (!(event.target.id === 'rMenu' || $(event.target).parents(`#${rMenuID}`).length > 0)) {
-        this.rMenu.css({ visibility: 'hidden' })
+    onBodyMouseDown(event) {
+      if (!this.rMenu?.[0]?.contains(event.target)) this.hideRMenu()
+    },
+    onBodyKeyDown(event) {
+      if (event.key === 'Escape') this.hideRMenu()
+      if (['Enter', ' '].includes(event.key) && this.rMenu[0].contains(event.target)) {
+        event.preventDefault()
+        event.target.click()
       }
     },
-    showRMenu: function (type, x, y) {
-      const rMenuID = this.$refs.dataztree.$refs.ztree.iRMenuID
-      const menu = document.querySelector(`#${rMenuID} ul`)
+    showRMenu(type, x, y) {
+      this.hideRMenu()
+      const menu = this.rMenu.find('ul')[0]
       const viewportGap = 8
 
       this.rMenu.css({ top: 0, left: 0, visibility: 'hidden' })
@@ -312,7 +326,9 @@ export default {
         left: `${Math.max(left, viewportGap)}px`,
         visibility: 'visible'
       })
+      menu.querySelector('[role="menuitem"]:not(.is-disabled)')?.focus({ preventScroll: true })
       $('body').bind('mousedown', this.onBodyMouseDown)
+      $('body').bind('keydown', this.onBodyKeyDown)
     },
     onRightClick: function (event, treeId, treeNode) {
       let showMenu = this.setting.showMenu
@@ -344,35 +360,166 @@ export default {
         this.showRMenu('node', event.clientX, event.clientY)
       }
     },
-    beforeDrop: function (treeId, treeNodes, targetNode, moveType) {
-      const treeNodesNames = []
-      $.each(treeNodes, function (index, value) {
-        treeNodesNames.push(value.name)
-      })
-      if (!targetNode) {
+    isDescendantNode(ancestorNode, candidateNode) {
+      let current = candidateNode?.getParentNode?.()
+      while (current) {
+        if (
+          current === ancestorNode ||
+          (Boolean(current.tId) && current.tId === ancestorNode?.tId)
+        ) {
+          return true
+        }
+        current = current.getParentNode?.()
+      }
+      return false
+    },
+    canDropNodes(treeNodes, targetNode) {
+      if (!targetNode || !Array.isArray(treeNodes) || treeNodes.length === 0) {
         return false
       }
-      // TODO 修改默认确认框
-      const msg = this.$t('DropConfirmMsg', { src: treeNodesNames.join(','), dst: targetNode.name })
-      return confirm(msg)
+      if (
+        treeNodes.some(
+          (node) =>
+            node === targetNode ||
+            (Boolean(node?.tId) && node.tId === targetNode.tId) ||
+            this.isDescendantNode(node, targetNode)
+        )
+      ) {
+        return false
+      }
+      const hasCustomOnDrop = typeof this.setting?.callback?.onDrop === 'function'
+      if (hasCustomOnDrop) {
+        return true
+      }
+      const isDroppableNode = (node) =>
+        Boolean(node?.meta?.data?.id) && (!node?.meta?.type || node.meta.type === 'node')
+      const hasValidNodes =
+        Boolean(this.treeSetting?.nodeUrl) &&
+        isDroppableNode(targetNode) &&
+        treeNodes.every(isDroppableNode)
+      if (!hasValidNodes) {
+        return false
+      }
+      return !treeNodes.every(
+        (node) => Boolean(node?.parentTId) && node.parentTId === targetNode.tId
+      )
+    },
+    beforeDrop: function (treeId, treeNodes, targetNode, moveType, isCopy) {
+      if (!this.dropConfirming && this.canDropNodes(treeNodes, targetNode)) {
+        void this.confirmDrop(treeId, treeNodes, targetNode, moveType, isCopy)
+      }
+      return false
+    },
+    async confirmDrop(treeId, treeNodes, targetNode, moveType, isCopy) {
+      const treeNodesNames = treeNodes.map((node) => node.name)
+      const msg = this.$t('DropConfirmMsg', {
+        src: treeNodesNames.join(','),
+        dst: targetNode.name
+      })
+      this.dropConfirming = true
+      try {
+        try {
+          await this.$confirm(msg, this.$t('NodeMoveConfirmTitle'), {
+            customClass: 'tree-move-confirm',
+            type: 'info',
+            confirmButtonText: this.$t('Confirm'),
+            cancelButtonText: this.$t('Cancel')
+          })
+        } catch {
+          return
+        }
+        if (this.isUnmounted) {
+          return
+        }
+        const customOnDrop =
+          typeof this.setting?.callback?.onDrop === 'function' ? this.setting.callback.onDrop : null
+        if (customOnDrop) {
+          const resultNodes = this.moveDroppedNodes(
+            this.$refs.dataztree?.zTree,
+            treeNodes,
+            targetNode,
+            moveType || 'inner',
+            { allowReAsync: false, isCopy: Boolean(isCopy) }
+          )
+          customOnDrop(null, treeId, resultNodes, targetNode, moveType, isCopy)
+          return
+        }
+        const moved = await this.onDrop(null, treeId, treeNodes, targetNode, moveType)
+        if (!moved || this.isUnmounted) {
+          return
+        }
+        this.moveDroppedNodes(this.$refs.dataztree?.zTree, treeNodes, targetNode, 'inner', {
+          allowReAsync: true
+        })
+      } finally {
+        this.dropConfirming = false
+      }
+    },
+    moveDroppedNodes(
+      zTree,
+      treeNodes,
+      targetNode,
+      moveType = 'inner',
+      { allowReAsync = true, isCopy = false } = {}
+    ) {
+      if (!zTree) {
+        return treeNodes
+      }
+      const shouldReAsyncTarget =
+        allowReAsync &&
+        !isCopy &&
+        moveType === 'inner' &&
+        Boolean(zTree.setting?.async?.enable) &&
+        Boolean(targetNode?.isParent) &&
+        !targetNode.zAsync &&
+        !(Array.isArray(targetNode.children) && targetNode.children.length > 0) &&
+        typeof zTree.removeNode === 'function' &&
+        typeof zTree.reAsyncChildNodes === 'function'
+      if (shouldReAsyncTarget) {
+        treeNodes.forEach((node) => zTree.removeNode(node))
+        zTree.reAsyncChildNodes(targetNode, 'refresh', false)
+        return treeNodes
+      }
+      const orderedNodes = moveType === 'next' ? [...treeNodes].reverse() : treeNodes
+      let resultNodes = treeNodes
+      if (isCopy) {
+        if (typeof zTree.copyNode !== 'function') {
+          return treeNodes
+        }
+        const copied = orderedNodes.map((node) => zTree.copyNode(targetNode, node, moveType, false))
+        resultNodes = (moveType === 'next' ? copied.reverse() : copied).filter(Boolean)
+      } else {
+        if (typeof zTree.moveNode !== 'function') {
+          return treeNodes
+        }
+        orderedNodes.forEach((node) => {
+          zTree.moveNode(targetNode, node, moveType, false)
+        })
+      }
+      resultNodes.forEach((node, index) => {
+        zTree.selectNode?.(node, index > 0)
+      })
+      return resultNodes
     },
     onDrop: function (event, treeId, treeNodes, targetNode, moveType) {
-      const treeNodesIds = []
-      $.each(treeNodes, function (index, value) {
-        treeNodesIds.push(value.meta.data.id)
-      })
-      const theUrl = `${this.treeSetting.nodeUrl}${targetNode.meta.data.id}/children/add/`
-      this.$axios
+      const treeNodesIds = treeNodes.map((node) => node?.meta?.data?.id).filter(Boolean)
+      const targetNodeId = targetNode?.meta?.data?.id
+      if (!this.treeSetting?.nodeUrl || !targetNodeId || treeNodesIds.length === 0) {
+        return Promise.resolve(false)
+      }
+      const theUrl = `${this.treeSetting.nodeUrl}${targetNodeId}/children/add/`
+      return this.$axios
         .put(theUrl, {
           nodes: treeNodesIds
         })
-        .then((res) => {
+        .then(() => {
           this.$message.success(this.$tc('UpdateSuccessMsg'))
+          return true
         })
         .catch((error) => {
           this.$message.error(`${this.$tc('UpdateErrorMsg')} ${getErrorResponseMsg(error)}`)
+          return false
         })
-        .finally()
     },
     createTreeNode: function () {
       this.hideRMenu()
@@ -420,40 +567,3 @@ export default {
   }
 }
 </script>
-
-<style scoped>
-.rmenu {
-  font-size: 12px;
-  padding: 0 16px;
-  position: relative;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: #606266;
-  height: 24px;
-  line-height: 24px;
-  box-sizing: border-box;
-  cursor: pointer;
-}
-
-.rmenu > a:hover,
-.dropdown-menu > a:focus {
-  color: #262626;
-  text-decoration: none;
-  background-color: #f5f5f5;
-}
-
-.rmenu:hover {
-  background-color: #f5f7fa;
-}
-
-.icon {
-  width: 15px;
-  display: inline-block;
-}
-
-.data-z-tree :deep(.icon) {
-  width: 20px;
-  margin-right: 0;
-}
-</style>

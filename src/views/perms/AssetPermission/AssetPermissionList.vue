@@ -23,6 +23,7 @@
 
 <script>
 import AssetTreeTable from '@/components/Apps/AssetTreeTable'
+import { createNodeAssetListSetting } from '@/components/Apps/AssetTreeTable/nodeAssetTree'
 import Page from '@/layout/components/Page'
 import { mapGetters } from 'vuex'
 import { setUrlParam, updateUrlParams } from '@/utils/common/index'
@@ -86,34 +87,16 @@ export default {
           ]
         }
       ],
-      treeSetting: {
-        treeComponent: 'NodeAssetTree',
-        treeTitle: this.$t('AssetTree'),
-        assetIconMode: 'platform',
-        showMenu: false,
-        showAssets: true,
-        showCollapse: true,
-        showMetrics: false,
+      treeSetting: createNodeAssetListSetting(this, {
+        url: '/api/v1/perms/asset-permissions/',
+        nodeUrl: '/api/v1/perms/asset-permissions/',
+        settingsCacheKey: 'asset-permission',
         showPermissionScope: true,
-        showRefresh: true,
-        showSearch: true,
         metricModes: ['permission_direct', 'permission_effective'],
         defaultMetricMode: 'permission_effective',
         defaultPermissionScope: 'effective',
-        defaultSearchTarget: 'all',
-        settingsCacheKey: 'asset-permission',
         searchLimit: 1000,
-        childrenAssetLimit: 100,
-        childrenNodeLimit: 100,
-        childrenPagination: true,
         dataSource: createAssetPermissionTreeDataSource(this.$axios),
-        notShowBuiltinTree: true,
-        // 选中节点只过滤表格，不把选择同步到路由。否则路由变化会触发整棵树重新初始化、闪烁。
-        // 与资产列表(AllList)、账号发现、风险列表等页面保持一致。
-        selectSyncToRoute: false,
-        url: '/api/v1/perms/asset-permissions/',
-        nodeUrl: '/api/v1/perms/asset-permissions/',
-        readOnly: true,
         callback: {
           onSelected: (event, treeNode, context) => {
             this.handlePermissionTreeSelected(treeNode, context)
@@ -121,18 +104,13 @@ export default {
           onPermissionScopeChange: (permissionScope, currentNode) => {
             this.handlePermissionScopeChange(permissionScope, currentNode)
           }
-        },
-        edit: {
-          drag: {
-            isMove: false
-          }
         }
-      },
+      }),
       additionalTreeViews: [
         {
           title: this.$t('UserTree'),
           name: 'UserTree',
-          icon: 'fa-regular fa-user',
+          icon: 'nav-user-group',
           treeComponent: 'UserTree',
           treeSetting: {
             showCollapse: true,

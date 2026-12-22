@@ -227,6 +227,7 @@ export default {
     },
     search(attrs) {
       this.extraQuery = attrs
+      this.page = defaultFirstPage
       this.getList()
     },
     handleSizeChange(val) {

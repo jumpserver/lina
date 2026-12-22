@@ -22,7 +22,7 @@
 </template>
 
 <script>
-import { isEqual } from 'lodash'
+import { isEqual } from 'lodash-es'
 import { useDateTime } from '@/composables/useDateTime'
 import { AccountLabelMapper } from '@/views/perms/const'
 

@@ -4,7 +4,12 @@
       <span v-if="settingsStyle" class="json-editor-format">{{
         $t('SettingsForm.JsonFormat')
       }}</span>
-      <el-tooltip :content="$t('Format')" placement="top" :show-after="300">
+      <el-tooltip
+        :disabled="$hideButtonTooltips"
+        :content="$t('Format')"
+        placement="top"
+        :show-after="300"
+      >
         <button
           type="button"
           class="format-btn"
@@ -37,12 +42,13 @@
 
 <script>
 import { Codemirror } from 'vue-codemirror'
+import { useFormItem } from 'element-plus'
 import { foldMarkers } from '@/components/Settings/bodyEditor/foldMarkers'
 import { basicSetup, EditorView } from 'codemirror'
 import { StreamLanguage } from '@codemirror/language'
 import { json } from '@codemirror/legacy-modes/mode/javascript'
 import { markRaw } from 'vue'
-import _isEqual from 'lodash/isEqual'
+import { isEqual as _isEqual } from 'lodash-es'
 import { observeGutterWidth } from '@/components/Settings/bodyEditor/gutterWidth'
 
 function stringifyValue(value) {
@@ -90,6 +96,9 @@ export default {
   // 于是原始事件对象被当成字段值写回(显示为 {"isTrusted":true,"_vts":...})。
   // 声明后仅向表单传递显式发出的草稿或解析值。
   emits: ['change', 'input', 'update:modelValue'],
+  setup() {
+    return { formItem: useFormItem().formItem }
+  },
   data() {
     return {
       editorValue: stringifyValue(this.value),
@@ -173,7 +182,10 @@ export default {
       }
     },
     handleBlur() {
-      if (this.rawText) return
+      if (this.rawText) {
+        this.$nextTick(() => this.formItem?.validate('blur', () => {}))
+        return
+      }
       // 失焦时只校验合法性并提交,不再自动重排格式——否则用户手写的
       // "[\n]" 等换行会被 JSON.stringify 塌缩回 "[]"。需要规整时点工具栏的格式化按钮。
       if (!this.editorValue.trim()) {
@@ -242,8 +254,9 @@ export default {
   // 交叉轴不拉伸，容器需显式占满宽度，否则 CodeMirror 编辑器宽度会塌缩。
   width: 100%;
   // 工具栏与编辑器组合为一体：外层统一出边框，内部子元素不再各自描边。
-  border: 1px solid #e5e6e7;
+  border: 1px solid var(--el-border-color, #e5e6e7);
   border-radius: 4px;
+  background: var(--el-bg-color);
   overflow: hidden;
 
   &:focus-within {
@@ -256,8 +269,8 @@ export default {
     align-items: center;
     height: 32px;
     padding: 0 8px;
-    background-color: #f5f6f7;
-    border-bottom: 1px solid #e5e6e7;
+    background-color: var(--el-fill-color-light, #f5f6f7);
+    border-bottom: 1px solid var(--el-border-color, #e5e6e7);
 
     .format-btn {
       display: inline-flex;
@@ -270,11 +283,10 @@ export default {
       border-radius: 3px;
       background: transparent;
       cursor: pointer;
-      // 用具体色值而非 CSS 变量，避免变量未解析导致图标“透明”只在 hover 才显形。
-      color: #606266;
+      color: var(--el-text-color-regular, #606266);
 
       &:hover {
-        background-color: #e9eaec;
+        background-color: var(--el-fill-color, #e9eaec);
         color: var(--color-primary);
       }
 
@@ -300,6 +312,26 @@ export default {
   :deep(.cm-editor) {
     height: 240px;
     background: var(--el-bg-color);
+  }
+
+  :deep(.cm-gutters) {
+    background: var(--el-fill-color-light);
+    color: var(--el-text-color-secondary);
+    border-right: 1px solid var(--el-border-color-light);
+  }
+
+  :deep(.cm-activeLine) {
+    background: transparent;
+  }
+
+  :deep(.cm-activeLineGutter) {
+    background: var(--el-fill-color-lighter);
+  }
+
+  :deep(.cm-foldPlaceholder) {
+    border: 1px solid var(--el-border-color);
+    background: var(--el-fill-color-light);
+    color: var(--el-text-color-regular);
   }
 
   :deep(.cm-focused) {

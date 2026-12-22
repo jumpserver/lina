@@ -98,7 +98,7 @@ export default {
 .box {
   margin-top: 16px;
   padding: 20px;
-  background: #fff;
+  background: var(--panel-background-color, #fff);
 
   &.embedded {
     margin-top: 0;

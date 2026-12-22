@@ -1,5 +1,5 @@
 <template>
-  <el-row>
+  <el-row class="audit-counts">
     <el-col :span="12">
       <DataCard :config="logConfig">
         <div class="custom">
@@ -72,12 +72,15 @@ export default {
   },
   methods: {
     async getData() {
-      const data = await this.$axios.get(`/api/v1/index/?days=${this.days}
-          &total_count_user_login_logs=1
-          &total_count_user_login_success_logs=1
-          &total_count_commands=1
-          &total_count_commands_danger=1
-        `)
+      const data = await this.$axios.get('/api/v1/index/', {
+        params: {
+          days: this.days,
+          total_count_user_login_logs: 1,
+          total_count_user_login_success_logs: 1,
+          total_count_commands: 1,
+          total_count_commands_danger: 1
+        }
+      })
       const userLoginSuccessCountDecimal = data.total_count_user_login_success_logs
         ? new Decimal(data.total_count_user_login_success_logs)
         : new Decimal(0)
@@ -122,4 +125,30 @@ export default {
 }
 </script>
 
-<style scoped></style>
+<style scoped>
+/* DataCard already pads its content like the other dashboard boxes. */
+.audit-counts.chart-container {
+  padding: 0;
+}
+
+.custom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 40px;
+}
+
+.custom .svg-icon {
+  font-size: 18px;
+  color: var(--color-icon-primary);
+}
+
+@media (max-width: 600px) {
+  .audit-counts > .el-col {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+}
+</style>

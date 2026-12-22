@@ -86,7 +86,7 @@ export default {
     padding: 20px var(--settings-drawer-padding);
     overflow: auto;
     overscroll-behavior: contain;
-    background: rgb(243, 243, 243);
+    background: var(--page-content-background-color, #f3f3f3);
   }
 
   .settings-drawer__content > .el-card__body {

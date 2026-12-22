@@ -63,6 +63,7 @@ import {
   publishAssetPageContext,
   clearAssetPageContext
 } from '@/components/Apps/ChatAi/utils/pageContext'
+import * as _ from 'lodash-es'
 
 export default {
   components: {
@@ -124,25 +125,12 @@ export default {
     const vm = this
     const defaultConfig = getDefaultConfig(vm)
 
-    const recentPlatforms = [
-      {
-        name: 'linux',
-        title: 'Linux',
-        iconSrc: loadPlatformIcon('Linux', 'linux'),
-        callback: () => {}
-      },
-      {
-        name: 'windows',
-        title: 'Windows',
-        iconSrc: loadPlatformIcon('Windows', 'windows'),
-        callback: () => {}
-      }
-    ]
+    const recentPlatforms = []
     const createAction = {
       name: 'create',
       title: this.$t('Create'),
       type: 'primary',
-      icon: '',
+      compactIcon: 'plus',
       split: true,
       has: this.headerActions.hasCreate,
       can: !this.$store.getters.currentOrgIsRoot,
@@ -237,7 +225,8 @@ export default {
       clearAssetPageContext(this)
       const tab = iNew.query.tab
       const oldTab = old.query.tab
-      if (tab !== oldTab && tab !== 'all') {
+      // Adding an empty node_id changes the page cache key and loses keyboard focus.
+      if (tab !== oldTab && tab !== 'all' && iNew.query.node_id) {
         iNew.query.node_id = ''
         this.$router.push(iNew)
       }

@@ -59,8 +59,9 @@ import DataTable from '@/components/Table/DataTable/index.vue'
 import { setUrlParam } from '@/utils/common/index'
 import { toM2MJsonParams } from '@/utils/jms/index'
 import { h, resolveComponent } from 'vue'
-import cloneDeep from 'lodash/cloneDeep'
-import isEqual from 'lodash/isEqual'
+import SvgIcon from '@/components/Widgets/SvgIcon/index.vue'
+import { cloneDeep } from 'lodash-es'
+import { isEqual } from 'lodash-es'
 import ResourceSelect from '../ResourceSelect/index.vue'
 import AttrFormDialog from './AttrFormDialog.vue'
 import AttrMatchResultDialog from './AttrMatchResultDialog.vue'
@@ -107,7 +108,7 @@ const AttrActionFormatter = {
     const ElButton = resolveComponent('el-button')
     return h('div', { class: 'input-button' }, [
       h(ElButton, {
-        icon: 'Edit',
+        icon: () => h(SvgIcon, { iconClass: 'action-edit-filled' }),
         size: 'small',
         plain: true,
         style: { flexShrink: 0 },
@@ -115,7 +116,7 @@ const AttrActionFormatter = {
         onClick: () => this.trigger('onEdit')
       }),
       h(ElButton, {
-        icon: 'Minus',
+        icon: () => h(SvgIcon, { iconClass: 'action-delete' }),
         size: 'small',
         plain: true,
         style: { flexShrink: 0 },

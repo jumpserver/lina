@@ -21,6 +21,22 @@ const messages = JSON.parse(
   await readFile(new URL('../src/i18n/langs/zh.json', import.meta.url), 'utf8')
 )
 
+test('ticket lists, workflow steps and batch results use the same approval status', async () => {
+  const traditional = JSON.parse(
+    await readFile(new URL('../src/i18n/langs/zh_hant.json', import.meta.url), 'utf8')
+  )
+  for (const [locale, approved] of [
+    [messages, '已通过'],
+    [traditional, '已通過']
+  ]) {
+    assert.equal(locale.TicketApprovalApproved, approved)
+    assert.equal(locale.Approved, approved)
+    assert.ok(locale.TicketBatchApproved.startsWith(approved + ' {count}'))
+    assert.ok(locale.TicketBatchApproveSummary.startsWith(approved + ' {count}'))
+    assert.equal(locale.Accept, '同意')
+  }
+})
+
 test('approval rules render one explanation and retain the actual quorum', async () => {
   for (const [strategy, required, expected] of [
     ['any', 1, '或签（一人通过）'],

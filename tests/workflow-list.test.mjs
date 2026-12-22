@@ -49,9 +49,11 @@ test('delete requires workflow delete permission and access to the owning organi
   assert.equal(canDelete({ row: { org_id: 'other' } }), false)
   assert.equal(canDelete({ row: { org_id: 'org' } }), true)
   vm.$store.getters.currentOrgIsRoot = true
-  assert.equal(canDelete({ row: { org_id: 'other' } }), true)
-  vm.$hasPerm = () => false
+  vm.$store.getters.currentOrg.id = 'root'
   assert.equal(canDelete({ row: { org_id: 'org' } }), false)
+  assert.equal(canDelete({ row: { org_id: 'root' } }), true)
+  vm.$hasPerm = () => false
+  assert.equal(canDelete({ row: { org_id: 'root' } }), false)
 })
 
 test('workflow delete handles cancellation, linked records, and successful removal', async () => {
@@ -88,10 +90,12 @@ test('workflow edit actions respect permissions and organization restrictions', 
   const getters = { currentOrgIsRoot: true, currentOrg: { id: globalId } }
   const vm = { $t: key => key, $hasPerm: perm => perm === 'tickets.change_workflow', $store: { getters } }
   const actions = component.data.call(vm).tableConfig.columnsMeta.actions.formatterArgs
+  const globalCommand = { row: { type: 'command_confirm', org_id: globalId } }
   const globalLogin = { row: { type: 'login_confirm', org_id: globalId } }
   const localLogin = { row: { type: 'login_confirm', org_id: 'org' } }
   const assetLogin = { row: { type: 'login_asset_confirm', org_id: 'org' } }
 
+  assert.equal(actions.canUpdate(globalCommand), true)
   assert.equal(actions.canUpdate(globalLogin), true)
   assert.equal(actions.canUpdate(localLogin), false)
   assert.equal(actions.canUpdate(assetLogin), false)
@@ -101,6 +105,9 @@ test('workflow edit actions respect permissions and organization restrictions', 
   getters.currentOrgIsRoot = false
   getters.currentOrg = { id: 'org' }
   vm.$hasPerm = () => true
+  assert.equal(actions.canUpdate(globalCommand), false)
+  assert.equal(actions.hasClone(globalCommand), false)
+  assert.equal(actions.hasClone(assetLogin), true)
   assert.equal(actions.canUpdate(globalLogin), false)
   assert.equal(actions.canUpdate(localLogin), false)
   assert.equal(actions.canUpdate(assetLogin), true)
@@ -123,6 +130,12 @@ test('archiving is available only for an unarchived flow in its managing organiz
   assert.equal(action.has({ row }), true)
   assert.equal(action.has({ row: { ...row, archived: true } }), false)
   assert.equal(action.has({ row: { ...row, org_id: 'other' } }), false)
+  vm.$store.getters.currentOrgIsRoot = true
+  vm.$store.getters.currentOrg.id = 'root'
+  assert.equal(action.has({ row }), false)
+  assert.equal(action.has({ row: { ...row, org_id: 'root' } }), true)
+  vm.$store.getters.currentOrgIsRoot = false
+  vm.$store.getters.currentOrg.id = 'org'
   await action.callback.call(vm, { row, reload: () => calls.push('reload') })
   assert.deepEqual(calls, ['/api/v1/tickets/workflows/old/archive/', 'reload'])
 })

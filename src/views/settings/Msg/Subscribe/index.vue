@@ -17,19 +17,19 @@
         v-for="category in categories"
         :key="category.category"
         class="subscription-group"
+        @reveal-setting="collapsed[category.category] = false"
         :aria-labelledby="tableId + '-heading-' + category.category"
       >
-        <h3 :id="tableId + '-heading-' + category.category">
-          <button
-            type="button"
-            class="subscription-group__toggle settings-section-toggle"
-            :aria-expanded="!collapsed[category.category]"
+        <h3 :id="tableId + '-heading-' + category.category" class="settings-section-heading">
+          <SettingsSectionToggle
+            marked
+            class="subscription-group__toggle"
+            :expanded="!collapsed[category.category]"
             :aria-controls="tableId + '-' + category.category"
-            @click="collapsed[category.category] = !collapsed[category.category]"
+            @toggle="collapsed[category.category] = !collapsed[category.category]"
           >
-            {{ category.category_label }}
-            <SettingsExpandIcon :expanded="!collapsed[category.category]" />
-          </button>
+            {{ categoryTitles[category.category] || category.category_label }}
+          </SettingsSectionToggle>
         </h3>
         <div v-show="!collapsed[category.category]" :id="tableId + '-' + category.category">
           <table
@@ -55,7 +55,25 @@
                 class="subscription-rule"
                 :data-message-type="rule.message_type"
               >
-                <th scope="row">{{ rule.message_type_label }}</th>
+                <th scope="row">
+                  <el-tooltip
+                    v-if="events[rule.message_type]"
+                    :content="events[rule.message_type].description"
+                    :trigger="['hover', 'focus']"
+                    :show-after="200"
+                    :popper-style="{
+                      maxWidth: 'min(320px, calc(100vw - 32px))',
+                      overflowWrap: 'anywhere'
+                    }"
+                    placement="top-start"
+                    effect="light"
+                  >
+                    <span class="subscription-rule__event-name" tabindex="0">{{
+                      eventName(rule)
+                    }}</span>
+                  </el-tooltip>
+                  <template v-else>{{ eventName(rule) }}</template>
+                </th>
                 <td class="subscription-rule__count">
                   <SelectDialog
                     :title="recipientTitle(rule)"
@@ -83,9 +101,7 @@
                     :channels="channels"
                     :selected="rule.receive_backends"
                     :saving="!!rule.channelsRequest || rule.savingUsers"
-                    :label="
-                      rule.message_type_label + ' · ' + $t('SubscriptionSettings.DeliveryChannels')
-                    "
+                    :label="eventName(rule) + ' · ' + $t('SubscriptionSettings.DeliveryChannels')"
                     @change="saveChannels(rule, $event)"
                   />
                 </td>
@@ -100,8 +116,9 @@
 
 <script>
 import { useId } from 'vue'
+import { subscriptionCategories, subscriptionEvents } from './events'
 import IBox from '@/components/Common/IBox/index.vue'
-import { SettingsExpandIcon } from '@/components/Settings'
+import SettingsSectionToggle from '@/components/Settings/SettingsSectionToggle.vue'
 import inputModality from '@/components/Settings/inputModality'
 import '@/components/Settings/controlStyles.scss'
 import { normalizeResourceValue } from '@/components/Form/FormFields/resourceSelectSummary'
@@ -118,7 +135,7 @@ function uniqueRecipients(receivers) {
 
 export default {
   name: 'MessageSubscriptions',
-  components: { IBox, SettingsExpandIcon, SelectDialog, SubscriptionChannels },
+  components: { IBox, SettingsSectionToggle, SelectDialog, SubscriptionChannels },
   mixins: [inputModality],
   setup() {
     return { tableId: useId() }
@@ -134,6 +151,12 @@ export default {
     }
   },
   computed: {
+    categoryTitles() {
+      return subscriptionCategories(this.$t)
+    },
+    events() {
+      return subscriptionEvents(this.$t)
+    },
     channels() {
       const channels = [{ name: 'site_msg', name_display: this.$t('SubscriptionSettings.Inbox') }]
       if (this.backends.some(({ name }) => name === 'email')) {
@@ -182,8 +205,11 @@ export default {
         if (version === this.loadVersion) this.loading = false
       }
     },
+    eventName(rule) {
+      return this.events[rule.message_type]?.name || rule.message_type_label
+    },
     recipientTitle(rule) {
-      return this.$t('SubscriptionSettings.ManageRecipients', { message: rule.message_type_label })
+      return this.$t('SubscriptionSettings.ManageRecipients', { message: this.eventName(rule) })
     },
     async saveChannels(rule, selection) {
       if (rule.channelsRequest || rule.savingUsers) return
@@ -238,7 +264,12 @@ export default {
 <style scoped lang="scss">
 .subscription-page {
   min-width: 0;
+  overflow: clip;
   border-radius: var(--list-corner-radius, 4px);
+
+  :deep(.el-card__body) {
+    overflow: visible;
+  }
 }
 
 .subscription-state {
@@ -248,6 +279,10 @@ export default {
   gap: 12px;
   padding: 28px 12px;
   color: var(--color-text-secondary);
+}
+
+.subscription-group {
+  --subscription-title-inset: 10px;
 }
 
 .subscription-table {
@@ -272,7 +307,7 @@ export default {
   }
 
   tr > :first-child {
-    padding-inline-start: 24px;
+    padding-inline-start: var(--subscription-title-inset);
   }
 
   .subscription-rule__count {
@@ -293,6 +328,7 @@ export default {
 
   tbody th {
     font-weight: 400;
+    text-wrap: balance;
   }
 
   tbody tr:hover {
@@ -313,7 +349,7 @@ export default {
 }
 
 .subscription-group h3 {
-  margin: 0 0 8px;
+  margin: -6px 0 2px;
   color: var(--color-text-primary);
   font-size: 15px;
   font-weight: 600;
@@ -321,32 +357,17 @@ export default {
 }
 
 .subscription-group__toggle {
-  display: inline-flex;
-  align-items: center;
+  position: relative;
   gap: 7px;
-  padding: 3px 5px 3px 0;
-  border: 0;
-  border-radius: var(--list-corner-radius, 4px);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
+  padding-inline-start: var(--subscription-title-inset);
 
   &::before {
-    flex: 0 0 3px;
-    height: 1em;
-    border-radius: 2px;
-    background: var(--el-color-primary);
-    content: '';
+    position: absolute;
+    inset-inline-start: 0;
   }
 }
 
 @media (hover: hover) {
-  .subscription-group__toggle[aria-expanded='true']:not(:hover):not(:focus-visible) .el-icon {
-    opacity: 0;
-  }
-
   .subscription-rule__delivery-cell:not(:hover) :deep(.el-select__caret) {
     opacity: 0;
   }
@@ -356,6 +377,10 @@ export default {
     :deep(.el-select__caret) {
     opacity: 1;
   }
+}
+
+.subscription-rule__event-name {
+  cursor: default;
 }
 
 .subscription-rule__count-link {
@@ -391,10 +416,6 @@ export default {
 @media (max-width: 600px) {
   .subscription-page :deep(.el-card__body) {
     padding: 12px;
-  }
-
-  .subscription-table tr > :first-child {
-    padding-inline-start: 12px;
   }
 
   .subscription-table {

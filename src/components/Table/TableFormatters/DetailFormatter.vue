@@ -1,9 +1,10 @@
 <template>
   <div :class="{ 'has-icon': icon }">
-    <img v-if="icon" :src="icon" alt="icon" class="icon" />
+    <img v-if="icon" :src="icon" alt="icon" class="icon" @error="formatterArgs.onIconError" />
     <el-link
       :class="{ clicked: linkClicked }"
       :disabled="disabled"
+      :title="iTitle"
       :type="col.type || 'info'"
       underline="never"
       class="detail"

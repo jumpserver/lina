@@ -1,9 +1,10 @@
 <template>
-  <div>
+  <component :is="standardLayout && !hasFormPanel ? 'SettingsFormPanel' : 'div'">
     <SettingsDataForm
       v-if="!loading"
       v-bind="$attrs"
       ref="form"
+      :standard-layout="standardLayout"
       :fields-meta="fieldsMeta"
       :form="form"
       :can-submit="canSubmit"
@@ -21,25 +22,42 @@
         <slot :name="name" v-bind="scope || {}" />
       </template>
     </SettingsDataForm>
-  </div>
+  </component>
 </template>
 
 <script>
 import GenericCreateUpdateForm from '@/layout/components/GenericCreateUpdateForm/index.vue'
 import SettingsDataForm from './SettingsDataForm.vue'
+import SettingsFormPanel from './SettingsFormPanel.vue'
+import { SETTINGS_FORM_LAYOUT_DEFAULT, SETTINGS_FORM_PANEL } from './context'
+import * as _ from 'lodash-es'
 
 export default {
   name: 'SettingsForm',
   extends: GenericCreateUpdateForm,
   inheritAttrs: false,
-  components: { SettingsDataForm },
+  components: { SettingsDataForm, SettingsFormPanel },
+  inject: {
+    defaultFormLayout: { from: SETTINGS_FORM_LAYOUT_DEFAULT, default: 'custom' },
+    hasFormPanel: { from: SETTINGS_FORM_PANEL, default: false }
+  },
   emits: ['formReady'],
   props: {
+    layout: {
+      type: String,
+      default: '',
+      validator: (value) => ['', 'standard', 'custom'].includes(value)
+    },
     submitMethod: { type: String, default: 'patch' },
     afterSave: { type: Function, default: null }
   },
   data() {
     return { isRefreshing: false }
+  },
+  computed: {
+    standardLayout() {
+      return (this.layout || this.defaultFormLayout) === 'standard'
+    }
   },
   methods: {
     handleFormReady(value) {

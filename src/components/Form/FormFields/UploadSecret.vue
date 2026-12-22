@@ -2,7 +2,7 @@
   <div class="upload-secret-wrapper">
     <el-input v-model="iValue" :placeholder="placeholder" :rows="rows" type="textarea" />
     <el-upload
-      v-bind="$attrs"
+      v-bind="uploadAttrs"
       ref="upload"
       :accept="accept"
       :action="''"
@@ -27,6 +27,9 @@
 
 <script>
 export default {
+  // DataForm 会给自定义字段绑定 input/change 监听；若落到根元素上，
+  // 内部输入框冒泡的原生事件会被当作字段值写入表单。
+  inheritAttrs: false,
   props: {
     value: {
       type: String,
@@ -57,11 +60,22 @@ export default {
       default: () => ''
     }
   },
+  emits: ['input'],
   data() {
     return {
       fileName: '',
       fileList: [],
       iValue: this.value
+    }
+  },
+  computed: {
+    // 透传 disabled 等配置给 el-upload，但不透传 DataForm 的事件监听
+    uploadAttrs() {
+      return Object.fromEntries(
+        Object.entries(this.$attrs).filter(
+          ([key]) => !/^on[A-Z]/.test(key) && key !== 'class' && key !== 'style'
+        )
+      )
     }
   },
   watch: {

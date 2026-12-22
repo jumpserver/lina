@@ -32,13 +32,13 @@ class FakeWebSocket {
 }
 
 const component = new Function(
+  'defineAsyncComponent',
   'Dialog',
-  'MarkdownRenderer',
   'toSafeLocalDateStr',
   'WebSocket',
   'document',
   descriptor.script.content.replace(/^import .*$/gm, '').replace('export default', 'return')
-)({}, {}, String, FakeWebSocket, {
+)((loader) => loader, {}, String, FakeWebSocket, {
   location: { protocol: 'https:', hostname: 'jumpserver.example', port: '' }
 })
 
@@ -273,4 +273,19 @@ test('marking all read clears queued popups', async () => {
   await nextTick()
   assert.equal(view.msgDetailVisible, false)
   assert.deepEqual(view.pendingPopupMessages, [])
+})
+
+test('a prolonged outage stays visible on the bell until the socket recovers', () => {
+  const { view } = createView()
+  const reconnecting = () => component.computed.reconnecting.call(view)
+  for (let i = 1; i <= 3; i++) {
+    view.enablePullMsgCount()
+    view.siteMsgSocket.onclose({ code: 1006 })
+    clearTimeout(view.siteMsgReconnectTimer)
+    assert.equal(reconnecting(), i >= 3)
+  }
+  view.enablePullMsgCount()
+  view.siteMsgSocket.onopen({})
+  assert.equal(reconnecting(), false)
+  assert.equal(view.siteMsgRetryDelay, 1000)
 })

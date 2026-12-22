@@ -5,14 +5,20 @@
     </div>
     <div class="metrics-section">
       <div ref="chartRef" class="the-chart" />
+      <div v-if="noRisk" class="the-chart__empty">
+        <span>{{ $t('NoRiskyAccounts') }}</span>
+      </div>
     </div>
   </div>
 </template>
 
 <script>
 import * as echarts from 'echarts'
+import { mapGetters } from 'vuex'
 import Title from '@/components/Dashboard/Title.vue'
 import { colorRgbToHex, getCssVar, mix } from '@/utils/theme/color'
+import { getReportChartTheme } from '@/views/reports/const'
+import { ECHARTS_DARK_THEME, ECHARTS_LIGHT_THEME } from '@/utils/theme/echarts'
 
 export default {
   components: { Title },
@@ -45,7 +51,14 @@ export default {
     }
   },
   computed: {
+    ...mapGetters(['resolvedTheme']),
+    // Counters start as '.' while loading; only a loaded all-zero result is "no risk".
+    noRisk() {
+      const values = Object.values(this.counter)
+      return values.every((value) => typeof value === 'number' && value === 0)
+    },
     chartOption() {
+      const { textPrimary, textSecondary, border } = getReportChartTheme()
       const data = [
         {
           description: 'long_time_no_login',
@@ -138,11 +151,11 @@ export default {
           splitLine: {
             show: true,
             lineStyle: {
-              color: '#E5E6EB'
+              color: border
             }
           },
           axisLabel: {
-            color: '#646A73',
+            color: textSecondary,
             fontSize: 12
           }
         },
@@ -152,7 +165,7 @@ export default {
           axisLine: { show: false },
           axisTick: { show: false },
           axisLabel: {
-            color: '#646A73',
+            color: textSecondary,
             fontSize: 12,
             margin: 20,
             width: 90,
@@ -181,7 +194,7 @@ export default {
               valueAnimation: true,
               formatter: '{c}',
               fontSize: 12,
-              color: '#1F2329',
+              color: textPrimary,
               distance: 10
             },
             itemStyle: {
@@ -199,6 +212,13 @@ export default {
     }
   },
   watch: {
+    resolvedTheme() {
+      if (!this.chart) {
+        return
+      }
+      this.chart.dispose()
+      this.initChart()
+    },
     counter: {
       handler() {
         this.updateChart()
@@ -243,6 +263,8 @@ export default {
 
       return Array.from({ length }, (_, index) => {
         const tone = toneSteps[index % toneSteps.length]
+        // 负阶梯向黑、正阶梯向白，两种模式下都保持同一套明暗对比，
+        // 否则深色模式里正负阶梯会双双压向黑色、色阶重复。
         return tone < 0 ? mix('000000', baseHex, Math.abs(tone)) : mix('ffffff', baseHex, tone)
       })
     },
@@ -264,7 +286,10 @@ export default {
       })
     },
     initChart() {
-      this.chart = echarts.init(this.$refs.chartRef)
+      this.chart = echarts.init(
+        this.$refs.chartRef,
+        this.resolvedTheme === 'dark' ? ECHARTS_DARK_THEME : ECHARTS_LIGHT_THEME
+      )
       this.chart.setOption(this.chartOption)
 
       if (this.$hasPerm('accounts.view_accountrisk')) {
@@ -302,10 +327,11 @@ export default {
   width: 100%;
   height: 100%;
   padding: 1.25rem;
-  background-color: #fff;
+  background-color: var(--panel-background-color, #fff);
   overflow: hidden;
 
   .metrics-section {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     row-gap: 1.25rem;
@@ -317,7 +343,7 @@ export default {
 
       :deep(.summary-header) {
         .title {
-          color: #646a73;
+          color: var(--color-text-secondary, #646a73);
           font-size: 0.9rem;
           font-weight: 400;
           line-height: 1.4rem;
@@ -345,5 +371,23 @@ export default {
 .the-chart {
   width: 100%;
   height: 16rem;
+}
+
+// With every count at zero the bars are empty, so say so over the faint grid.
+.the-chart__empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--el-text-color-secondary);
+  font-size: 13px;
+  pointer-events: none;
+
+  span {
+    padding: 4px 12px;
+    border-radius: 4px;
+    background: var(--panel-background-color, #fff);
+  }
 }
 </style>

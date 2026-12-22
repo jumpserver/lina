@@ -1,13 +1,47 @@
 <template>
   <div>
-    <ActionsGroup
-      :actions="rightSideActions"
-      :is-fa="true"
-      class="right-side-actions right-side-item"
-    />
+    <div class="right-side-actions right-side-item">
+      <el-button
+        v-if="showColumnSetting && !overflowTools.includes('actionSetting')"
+        :aria-label="$t('ListPreference')"
+        :class="{ 'is-pointer-opened': columnSettingsByPointer }"
+        aria-haspopup="dialog"
+        class="action-item actionSetting"
+        @focus="onColumnSettingsFocus"
+        @click="openColumnSettings($event.currentTarget, $event.detail > 0)"
+      >
+        <component
+          :is="tableTooltip || 'el-tooltip'"
+          :disabled="$hideButtonTooltips"
+          :content="$t('ListPreference')"
+          :show-after="500"
+          :hide-after="0"
+          :enterable="false"
+          :placement="tableTooltip ? 'bottom-end' : 'top'"
+        >
+          <span class="action-content"><svg-icon icon-class="list-settings" /></span>
+        </component>
+      </el-button>
+      <ActionsGroup
+        v-if="toolbarActions.length || menuActions.length"
+        :actions="toolbarActions"
+        :more-actions="menuActions"
+        :more-action-btn="{
+          name: 'list-tools-more',
+          icon: 'action-more',
+          type: '',
+          plain: false,
+          placement: 'bottom-end',
+          ariaLabel: $t('More'),
+          popperClass: 'list-tools-menu'
+        }"
+        :is-fa="true"
+      />
+    </div>
     <ImExportDialog
       v-bind="$attrs"
       v-if="dialogExportVisible"
+      ref="imExportDialog"
       :export-options="iExportOptions"
       :import-options="iImportOptions"
       :selected-rows="selectedRows"
@@ -27,11 +61,22 @@ const defaultTrue = { type: [Boolean, Function, String], default: true }
 
 export default {
   name: 'RightSide',
+  inject: { tableTooltip: { default: null } },
   components: {
     ActionsGroup,
     ImExportDialog
   },
   props: {
+    // Date ranges and custom search slots retain their compact layout.
+    compact: Boolean,
+    overflowTools: {
+      type: Array,
+      default: () => []
+    },
+    menuFilters: {
+      type: Array,
+      default: () => []
+    },
     tableUrl: {
       type: String,
       default: ''
@@ -88,49 +133,92 @@ export default {
   emits: ['importDialogClose'],
   data() {
     return {
+      columnSettingsByPointer: false,
       dialogExportVisible: false
     }
   },
   computed: {
+    showColumnSetting() {
+      return typeof this.hasColumnSetting === 'function'
+        ? this.hasColumnSetting({ selectedRows: this.selectedRows, reloadTable: this.reloadTable })
+        : this.hasColumnSetting
+    },
     defaultRightSideActions() {
       return [
         {
-          name: 'actionSetting',
-          icon: 'system-setting',
-          tip: this.$t('ListPreference'),
-          has: this.hasColumnSetting,
-          callback: this.handleTableSettingClick || this.defaultHandleTableSettingClickFn
-        },
-        {
           name: 'actionImport',
-          icon: 'upload',
+          icon: 'list-upload',
           tip: this.$t('Import'),
           has: this.hasImport,
           callback: this.handleImportClick || this.defaultHandleImportClickFn
         },
         {
           name: 'actionExport',
-          icon: 'download',
+          icon: 'list-download',
           tip: this.$t('Export'),
           has: this.hasExport,
           callback: this.handleExportClick || this.defaultHandleExportClickFn
         },
         {
           name: 'actionRefresh',
-          icon: 'refresh',
+          icon: 'list-toolbar-refresh',
+          ariaLabel: this.$t('Refresh'),
           tip: this.$t('Refresh'),
           has: this.hasRefresh,
           callback: this.handleRefreshClick || this.defaultHandleRefreshClickFn
         }
       ]
     },
-    rightSideActions() {
+    availableActions() {
       const actions = [...this.defaultRightSideActions, ...this.extraRightSideActions]
       const params = {
         selectedRows: this.selectedRows,
         reloadTable: this.reloadTable
       }
-      return cleanActions(actions, true, params)
+      return cleanActions(actions, true, params).filter((item) => {
+        if (typeof item.has === 'function') item.has = item.has()
+        return item.has
+      })
+    },
+    rightSideActions() {
+      const available = this.availableActions
+      if (!this.compact) return available
+      // Keep settings and refresh directly accessible. Reuse permission-aware callbacks
+      // from the desktop actions, including the current selection and custom handlers.
+      if (available[0]?.name !== 'actionImport' || available[1]?.name !== 'actionExport') {
+        return available
+      }
+      return [
+        {
+          name: 'tableTools',
+          icon: 'action-more',
+          ariaLabel: this.$t('TableTools'),
+          popperClass: 'table-action-dropdown',
+          dropdown: available.slice(0, 2).map((item) => ({ ...item, title: item.tip, tip: '' }))
+        },
+        ...available.slice(2)
+      ]
+    },
+    toolbarActions() {
+      return this.rightSideActions.filter((action) => !this.overflowTools.includes(action.name))
+    },
+    menuActions() {
+      const actions = [...this.menuFilters]
+      if (this.showColumnSetting && this.overflowTools.includes('actionSetting')) {
+        actions.push({
+          name: 'actionSetting',
+          title: this.$t('ListPreference'),
+          icon: 'list-settings',
+          // Anchor to the persistent button, since the menu closes on selection.
+          callback: () => this.openColumnSettings(this.$el.querySelector('button.list-tools-more'))
+        })
+      }
+      for (const action of this.rightSideActions) {
+        if (this.overflowTools.includes(action.name)) {
+          actions.push({ ...action, title: action.title || action.tip, tip: '' })
+        }
+      }
+      return actions
     },
     hasSelectedRows() {
       return this.selectedRows.length > 0
@@ -159,23 +247,36 @@ export default {
   },
   methods: {
     defaultHandleExportClickFn({ selectedRows }) {
-      const url = this.iExportOptions.url
       this.dialogExportVisible = true
       this.$nextTick(() => {
-        this.$eventBus.$emit('showExportDialog', { selectedRows, url, name: this.name })
+        this.$refs.imExportDialog?.openExport(selectedRows)
       })
     },
-    defaultHandleTableSettingClickFn({ selectedRows }) {
+    onColumnSettingsFocus({ currentTarget, relatedTarget }) {
+      // Keep the opening modality only when focus returns from this popover.
+      const panel = document.getElementById(currentTarget.getAttribute('aria-controls'))
+      if (!panel?.contains(relatedTarget)) this.columnSettingsByPointer = false
+    },
+    openColumnSettings(trigger, byPointer = false) {
+      this.columnSettingsByPointer = byPointer
+      if (this.handleTableSettingClick) {
+        return this.handleTableSettingClick({
+          selectedRows: this.selectedRows,
+          reloadTable: this.reloadTable,
+          trigger
+        })
+      }
       this.$eventBus.$emit('showColumnSettingPopover', {
         url: this.tableUrl,
-        row: selectedRows,
+        row: this.selectedRows,
+        trigger,
         name: this.name
       })
     },
     defaultHandleImportClickFn() {
       this.dialogExportVisible = true
       this.$nextTick(() => {
-        this.$eventBus.$emit('showImportDialog')
+        this.$refs.imExportDialog?.openImport()
       })
     },
     defaultHandleRefreshClickFn() {
@@ -207,23 +308,29 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 30px;
-  line-height: 30px;
+  gap: var(--data-actions-gap);
+  height: var(--table-tool-size);
+  line-height: var(--table-tool-size);
+
+  .actionSetting {
+    flex: none;
+
+    &.is-pointer-opened:focus-visible {
+      outline: 0;
+    }
+
+    &[aria-expanded='true'] :deep(.el-tooltip__trigger) {
+      pointer-events: none;
+    }
+  }
 
   :deep(.layout) {
     display: flex;
     align-items: center;
   }
 
-  :deep(.action-item.el-button),
-  :deep(.action-item.el-dropdown > .el-button),
-  :deep(.action-item.el-dropdown .el-button-group .el-button) {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 26px;
-    height: 26px;
-    padding: 0;
+  :deep(.el-dropdown.list-tools-more) {
+    height: var(--table-tool-size);
   }
 
   :deep(.action-item.el-button > span),
@@ -235,32 +342,6 @@ export default {
     width: 100%;
     height: 100%;
     line-height: 1;
-  }
-
-  :deep(.el-button) {
-    border: none;
-    padding: 5px;
-    font-size: 13px;
-    color: var(--color-text-primary) !important;
-    background-color: transparent;
-
-    &:hover {
-      background-color: rgba(0, 0, 0, 0.05);
-    }
-  }
-
-  :deep(.svg-icon),
-  :deep(.pre-icon),
-  :deep(.el-icon),
-  :deep(.fa) {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 13px;
-    height: 13px;
-    margin: 0 !important;
-    font-size: 13px;
-    color: var(--color-text-primary) !important;
   }
 
   // 纯图标按钮：el-button 内部还隔着 el-tooltip__trigger 和一层 div，
@@ -289,5 +370,15 @@ export default {
 .table-action-right-side {
   display: flex;
   justify-content: center;
+}
+</style>
+
+<style lang="scss">
+.list-tools-menu.el-dropdown__popper.action-dropdown .el-dropdown-menu__item {
+  padding-inline: 14px;
+
+  @media (pointer: coarse) {
+    height: 36px;
+  }
 }
 </style>

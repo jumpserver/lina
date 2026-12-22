@@ -11,7 +11,8 @@ import SettingsLoadState from '@/components/Settings/SettingsLoadState.vue'
 
 const props = defineProps({
   url: { type: String, required: true },
-  initial: { type: Object, default: null }
+  initial: { type: Object, default: null },
+  enableKey: { type: String, default: '' }
 })
 const form = shallowRef(null)
 const failed = ref(false)
@@ -32,6 +33,8 @@ async function load() {
     form.value = {
       url: props.url,
       initial: values,
+      initialDraft:
+        props.enableKey && values[props.enableKey] === false ? { [props.enableKey]: true } : null,
       needGetObjectDetail: false,
       remoteFieldsMeta: getActionMeta(meta, 'patch')
     }

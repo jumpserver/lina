@@ -16,9 +16,9 @@
 import { markRaw, useId } from 'vue'
 import { Required } from '@/components/Form/DataForm/rules'
 import Select2 from '@/components/Form/FormFields/Select2.vue'
-import { SettingsFormDialog, SettingsNumberInput } from '@/components/Settings'
-import SettingsDialogTooltip from '@/components/Settings/SettingsDialogTooltip.vue'
+import { SettingsDurationInput, SettingsFormDialog } from '@/components/Settings'
 import { crontab, is_periodic } from '@/components/const'
+import * as _ from 'lodash-es'
 
 export default {
   name: 'SyncSettingDialog',
@@ -79,6 +79,7 @@ export default {
         label: this.$t('LdapSettings.CronExpression'),
         preserveLabelCase: true,
         helpText: this.$t('LdapSettings.ScheduleHint'),
+        helpDetails: crontab.helpTip,
         component: markRaw(crontab.component),
         hidden: hideSchedule,
         on: {
@@ -89,8 +90,8 @@ export default {
       },
       [interval]: {
         label: this.$t('LdapSettings.SyncInterval'),
-        component: markRaw(SettingsNumberInput),
-        el: { unit: this.$t('Hour'), min: 1, showControls: false },
+        component: markRaw(SettingsDurationInput),
+        el: { baseUnit: 'hour', min: 1 },
         hidden: hideSchedule,
         rules: [
           {
@@ -107,7 +108,7 @@ export default {
           }
         ],
         on: {
-          change: ([value], update) => {
+          input: ([value], update) => {
             if (value !== '' && value != null) update({ [cron]: '' })
           }
         }
@@ -127,10 +128,6 @@ export default {
           }
         }
       }
-    }
-
-    for (const field of Object.values(fieldsMeta)) {
-      field.helpTipComponent = markRaw(SettingsDialogTooltip)
     }
 
     return {

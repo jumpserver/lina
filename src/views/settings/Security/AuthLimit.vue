@@ -9,6 +9,7 @@ import BlockedUsers from '@/components/Apps/BlockedUsers/index.vue'
 import {
   SettingsForm,
   createSettingsNumberField,
+  createSettingsDurationField,
   SettingsListEditor,
   SettingsCountLink
 } from '@/components/Settings'
@@ -43,6 +44,11 @@ export default {
         { min, max: 99999, unit },
         this.$t('SettingsForm.IntegerRange', { min, max: 99999 })
       )
+    const lockoutDuration = () =>
+      createSettingsDurationField(this.$t, {
+        baseUnit: 'minute',
+        label: this.$t('SecurityLoginLimitLayout.LockoutDuration')
+      })
     const ipLists = ['SECURITY_LOGIN_IP_WHITE_LIST', 'SECURITY_LOGIN_IP_BLACK_LIST']
     const ipListControls = Object.fromEntries(ipLists.map((name) => [name, shallowRef(null)]))
     const switches = [
@@ -107,14 +113,12 @@ export default {
           helpDetails: this.$t('SecurityLoginLimitLayout.IPFailuresHelp')
         },
         SECURITY_LOGIN_LIMIT_TIME: {
-          ...numberField(5, this.$t('Minutes')),
-          label: this.$t('SecurityLoginLimitLayout.LockoutDuration'),
+          ...lockoutDuration(),
           helpText: this.$t('SecurityLoginLimitLayout.UserLockoutSummary'),
           helpDetails: this.$t('SecurityLoginLimitLayout.UserLockoutHelp')
         },
         SECURITY_LOGIN_IP_LIMIT_TIME: {
-          ...numberField(5, this.$t('Minutes')),
-          label: this.$t('SecurityLoginLimitLayout.LockoutDuration'),
+          ...lockoutDuration(),
           helpText: this.$t('SecurityLoginLimitLayout.IPLockoutSummary'),
           helpDetails: this.$t('SecurityLoginLimitLayout.IPLockoutHelp')
         },

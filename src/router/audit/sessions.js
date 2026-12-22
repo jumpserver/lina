@@ -15,7 +15,7 @@ export default [
         title: i18n.t(title),
         app: 'terminal',
         resource: resource.toLowerCase(),
-        icon: 'audit',
+        icon: 'nav-agent',
         permissions: [`terminal.view_${resource.toLowerCase()}`]
       },
       children: [
@@ -54,7 +54,7 @@ export default [
       app: 'terminal',
       resource: 'session',
       expanded: true,
-      icon: 'session',
+      icon: 'nav-monitor-terminal',
       permissions: ['terminal.view_session | terminal.view_agentsession']
     },
     children: [
@@ -82,7 +82,7 @@ export default [
     component: () => import('@/views/audits/CommandRecords.vue'),
     meta: {
       title: i18n.t('CommandRecords'),
-      icon: 'command',
+      icon: 'nav-terminal',
       permissions: ['terminal.view_command | terminal.view_agentaction']
     }
   },
@@ -92,7 +92,7 @@ export default [
     component: () => import('@/views/audits/FileTransferRecords.vue'),
     meta: {
       title: i18n.t('FileTransfer'),
-      icon: 'file-transfer',
+      icon: 'nav-transfer',
       permissions: ['audits.view_ftplog']
     }
   },
@@ -101,7 +101,7 @@ export default [
     component: () => import('@/views/sessions/OnlineSession/OnlineSessionList'),
     name: 'OnlineSession',
     meta: {
-      icon: 'device',
+      icon: 'nav-online-user',
       title: i18n.t('OnlineSession'),
       permissions: ['audits.view_usersession']
     }

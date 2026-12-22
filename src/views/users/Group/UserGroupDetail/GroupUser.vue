@@ -1,6 +1,6 @@
 <template>
   <div>
-    <TwoCol>
+    <TwoCol relations>
       <GenericListTable
         ref="listTable"
         :header-actions="headerActions"
@@ -10,7 +10,6 @@
         <RelationCard v-bind="relationConfig" :key="relationKey" @add-success="addSuccess" />
       </template>
     </TwoCol>
-    <TwoCol />
   </div>
 </template>
 
@@ -129,7 +128,7 @@ export default {
         hasMoreActions: false
       },
       relationConfig: {
-        icon: 'fa-user',
+        icon: 'nav-user',
         title: this.$t('Members'),
         objectsAjax: {
           url: `/api/v1/users/users/?fields_size=mini&order=name&exclude_group_id=${this.object.id}`,

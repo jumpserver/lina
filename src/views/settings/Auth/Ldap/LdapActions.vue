@@ -10,6 +10,7 @@
   <FormActionButton
     v-for="action in dialogs"
     :key="action.name"
+    :data-setting-field="action.name === 'sync' ? config.key('SYNC') : undefined"
     class="settings-reset-action"
     size="small"
     :disabled="disabled"
@@ -37,6 +38,7 @@ import ImportDialog from './ImportDialog.vue'
 import SyncSettingDialog from './SyncSettingDialog.vue'
 import TestLoginDialog from './TestLoginDialog.vue'
 import { requestLdap } from './request'
+import * as _ from 'lodash-es'
 
 export default {
   name: 'LdapActions',

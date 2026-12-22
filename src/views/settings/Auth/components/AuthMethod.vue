@@ -5,12 +5,10 @@
     field-label-title
     :description="item.description"
     :heading-level="5"
-    :action-label="item.enabled ? $t('Config') : $t('AuthIntegrations.ClickToEnable')"
-    :show-action-arrow="item.enabled"
-    :lift-on-hover="item.enabled"
+    :action-label="$t('Config')"
     clickable
     :disabled="saving || !canManage"
-    @manage="item.enabled ? $emit('open') : $emit('toggle', true)"
+    @manage="$emit('open')"
   >
     <template #icon>
       <img :src="item.logo" alt="" class="auth-method__logo" />
@@ -21,7 +19,7 @@
         :aria-label="item.title"
         :loading="saving"
         :disabled="!canManage"
-        @change="$emit('toggle', $event)"
+        @change="item.enabled ? $emit('disable') : $emit('open')"
       />
     </template>
   </SettingsCatalogCard>
@@ -37,7 +35,7 @@ export default {
     item: { type: Object, required: true },
     saving: Boolean
   },
-  emits: ['open', 'toggle'],
+  emits: ['open', 'disable'],
   computed: {
     canManage() {
       return this.$hasPerm('settings.change_auth')

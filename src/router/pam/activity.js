@@ -9,7 +9,7 @@ export default [
     meta: {
       app: 'terminal',
       name: 'BaseAccountSession',
-      icon: 'session',
+      icon: 'nav-monitor-terminal',
       resource: 'session',
       permissions: []
     },
@@ -32,7 +32,7 @@ export default [
     meta: {
       app: 'accounts',
       name: 'BaseAccountActivity',
-      icon: 'activity',
+      icon: 'nav-activity',
       resource: 'operate-logs',
       permissions: []
     },

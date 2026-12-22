@@ -1,21 +1,26 @@
 <template>
   <div :class="{ 'no-title': noTitle, 'page--content-centered': pageContentCentered }" class="page">
     <PageHeading v-if="showHeading" :help-msg="helpMessage" class="disabled-when-print page-head">
+      <span v-if="isDashboard" class="dashboard-icon" aria-hidden="true">
+        <svg-icon :icon-class="$route.meta.icon" />
+      </span>
       <el-button
-        :disabled="gobackDisabled"
+        v-else-if="canGoBack"
+        :aria-label="$t('BackToClientAccessList')"
         class="go-back"
-        icon="back"
         @click="handleGoBack"
         @mouseleave="endLongPress"
         @mouseup="endLongPress"
         @mousedown="startLongPress"
       >
+        <template #icon><svg-icon icon-class="nav-back" /></template>
       </el-button>
       <slot name="title">
         <span class="page-title-wrap">
           {{ iTitle }}
+          <!-- The open alert already shows the intro; keep the icon for after it is dismissed. -->
           <el-tooltip
-            v-if="helpTip"
+            v-if="helpTip && !helpAlertVisible"
             :show-after="500"
             effect="dark"
             placement="top"
@@ -37,17 +42,20 @@
       </template>
     </PageHeading>
     <PageContent :class="{ disabled: disabled }" class="page-content">
+      <!-- Unavailable pages must not mount tables or leave controls behind the notice. -->
       <EnterpriseUpgradeMask v-if="disabled" />
-      <el-alert
-        v-if="iHelpMessage && helpAlertVisible"
-        class="page-alert"
-        :closable="true"
-        :type="helpAlertType"
-        @close="helpAlertVisible = false"
-      >
-        <span v-sanitize="iHelpMessage" class="announcement-main" />
-      </el-alert>
-      <slot />
+      <template v-else>
+        <el-alert
+          v-if="iHelpMessage && helpAlertVisible"
+          class="page-alert"
+          :closable="true"
+          :type="helpAlertType"
+          @close="helpAlertVisible = false"
+        >
+          <span v-sanitize="iHelpMessage" class="announcement-main" />
+        </el-alert>
+        <slot />
+      </template>
     </PageContent>
     <UserConfirmDialog />
   </div>
@@ -59,6 +67,7 @@ import PageContent from './PageContent'
 import EnterpriseUpgradeMask from './EnterpriseUpgradeMask.vue'
 import UserConfirmDialog from '@/components/Apps/UserConfirmDialog/index.vue'
 import { toSentenceCase } from '@/utils/common/index'
+import { isSubPageRoute } from '@/utils/vue'
 import i18n from '@/i18n/i18n'
 import pageContentLayout from '../pageContentLayout'
 
@@ -80,6 +89,12 @@ export default {
       type: String,
       default: ''
     },
+    // Object names (asset names, hostnames, usernames) are identifiers and
+    // must render verbatim instead of being sentence-cased like menu titles.
+    keepTitleCase: {
+      type: Boolean,
+      default: false
+    },
     helpMessage: {
       type: String,
       default: ''
@@ -98,11 +113,7 @@ export default {
     },
     goBack: {
       type: Function,
-      default: function (obj) {
-        if (window.history.length > 1) {
-          window.history.back()
-        }
-      }
+      default: null
     }
   },
   data() {
@@ -126,14 +137,26 @@ export default {
       if (!title) {
         title = i18n.global.t('NoTitle')
       }
-      title = toSentenceCase(title)
+      if (!(this.keepTitleCase && this.title)) {
+        title = toSentenceCase(title)
+      }
       return title
     },
-    gobackDisabled() {
-      if (this.$route.path.endsWith('dashboard')) {
-        return true
+    isDashboard() {
+      return this.$route.name === 'MyHome' || /\/dashboard\/?$/.test(this.$route.path)
+    },
+    canGoBack() {
+      if (this.goBack) return true
+      // Sidebar menu pages are navigation roots; only their sub-pages
+      // (detail, create, update…) offer a way back.
+      if (isSubPageRoute(this.$route.name, this.$route.meta?.view) === false) {
+        return false
       }
-      return window.history.length <= 2
+      // History length also counts forward entries after returning to the first tab.
+      return (
+        window.navigation?.canGoBack ??
+        (Boolean(window.history.state?.back) || window.history.length > 2)
+      )
     },
     iHelpMessage() {
       return this.helpMessage || this.helpTip
@@ -146,7 +169,8 @@ export default {
   },
   methods: {
     handleGoBack() {
-      this.goBack.bind(this)()
+      if (this.goBack) return this.goBack()
+      if (window.history.length > 1) window.history.back()
     },
     startLongPress() {
       this.longPressTimer = setTimeout(() => {
@@ -220,16 +244,28 @@ export default {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding-left: 10px;
 }
 
-.go-back {
-  border: none;
+.dashboard-icon,
+.el-button.go-back {
   width: 30px;
   height: 30px;
+  margin-inline-end: 10px;
   padding: var(--page-heading-icon-inset);
   min-height: 30px;
   min-width: 30px;
+}
+
+.dashboard-icon {
+  display: inline-flex;
+  box-sizing: border-box;
+  font-size: 18px;
+  color: var(--el-text-color-secondary);
+}
+
+.el-button.go-back {
+  border: none;
+  border-radius: var(--list-corner-radius, 4px);
 }
 
 .go-back :deep(.el-icon) {
@@ -267,7 +303,11 @@ export default {
   }
 }
 
-.page-content.disabled {
-  position: relative;
+.page-content.disabled > .content-disabled-mask {
+  position: static;
+  flex: 1;
+  background: transparent;
+  backdrop-filter: none;
+  z-index: auto;
 }
 </style>

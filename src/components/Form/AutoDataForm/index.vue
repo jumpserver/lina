@@ -34,6 +34,9 @@
           @toggle="toggleGroup(group)"
         />
       </template>
+      <template v-if="$slots['form-actions']" #form-actions="actions">
+        <slot name="form-actions" v-bind="actions" />
+      </template>
     </DataForm>
   </div>
 </template>
@@ -43,7 +46,9 @@ import { getActionMeta } from '@/api/common'
 import { FormFieldGenerator } from '@/components/Form/AutoDataForm/utils'
 import { UniqueCheck } from '@/components/Form/DataForm/rules'
 import FormGroupHeader from '@/components/Form/FormGroupHeader/index.vue'
+import { getErrorResponseMsg } from '@/utils/common/index'
 import DataForm from '../DataForm/index.vue'
+import * as _ from 'lodash-es'
 
 export default {
   name: 'AutoDataForm',
@@ -339,14 +344,44 @@ export default {
       })
       this.serverErrors = mapped
       const elForm = this._getElFormInstance()
+      const renderedProps = new Set()
       if (elForm && Array.isArray(elForm.fields)) {
         elForm.fields.forEach((item) => {
+          renderedProps.add(item.prop)
           const error = mapped[item.prop]
           const msg = typeof error === 'string' ? error : ''
           item.validateMessage = msg
           item.validateState = msg ? 'error' : ''
         })
       }
+      const shownNames = Object.keys(mapped).filter((name) => renderedProps.has(name))
+      this.expandGroupsOf(shownNames)
+      return this.describeErrors(_.omit(errors || {}, shownNames))
+    },
+    // A server error inside a collapsed group would otherwise be invisible.
+    expandGroupsOf(names) {
+      const wanted = new Set(names)
+      this.groups.forEach((group) => {
+        if (!group.fields.some((field) => wanted.has(field.id || field.prop))) return
+        this.collapsedGroups[group.name] = false
+        const section = this.groupSections[group.name]
+        if (section) this.collapsedSections[section] = false
+      })
+    },
+    // Messages for errors that no rendered field displays, labelled with their field name.
+    describeErrors(errors) {
+      return Object.entries(errors)
+        .map(([name, value]) => {
+          const msg = value == null ? '' : getErrorResponseMsg(value)
+          if (!msg) return ''
+          if (['non_field_errors', 'detail'].includes(name)) return msg
+          const label =
+            this.totalFields.find((field) => field.prop === name)?.label ||
+            this.remoteMeta[name]?.label ||
+            name
+          return `${label}: ${msg}`
+        })
+        .filter(Boolean)
     },
     normalizeError(error, preserveListStructure = false) {
       // DRF nested serializers return objects such as

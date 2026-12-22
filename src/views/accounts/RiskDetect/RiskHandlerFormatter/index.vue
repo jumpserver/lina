@@ -32,9 +32,10 @@
           </el-dropdown-menu>
         </template>
       </el-dropdown>
-      <el-tooltip :content="$tc('IgnoreAlert')" :show-after="400">
+      <el-tooltip :disabled="$hideButtonTooltips" :content="$tc('IgnoreAlert')" :show-after="400">
         <el-button
           class="ignore action"
+          :aria-label="$tc('IgnoreAlert')"
           size="small"
           :disabled="!$hasPerm('accounts.change_accountrisk')"
           @click="handleDropdown('ignore')"
@@ -44,8 +45,14 @@
         </el-button>
       </el-tooltip>
     </span>
-    <el-tooltip v-else :content="iLabel" :show-after="400" class="platform-status">
-      <el-button size="small" link @click="showDetail">
+    <el-tooltip
+      v-else
+      :disabled="$hideButtonTooltips"
+      :content="iLabel"
+      :show-after="400"
+      class="platform-status"
+    >
+      <el-button size="small" link :aria-label="iLabel" @click="showDetail">
         <span class="detail-icon">
           <i v-if="iValue === '1'" class="fa fa-check-circle color-primary" />
           <svg-icon v-else icon-class="ignore" />
@@ -69,6 +76,7 @@ import BaseFormatter from '@/components/Table/TableFormatters/base.vue'
 import { sleep } from '@/utils/common/time'
 import ReviewDraw from '@/views/accounts/RiskDetect/RiskHandlerFormatter/ReviewDrawer.vue'
 import { riskActions } from './const'
+import * as _ from 'lodash-es'
 
 export default {
   name: 'RiskSummaryFormatter',

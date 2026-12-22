@@ -35,7 +35,7 @@
           @selected="toggleNode"
           @tree-init-finish="handleTreeReady"
         >
-          <template #toolbar-prepend="{ collapseDisabled }">
+          <template #toolbar-prepend>
             <el-button
               :aria-label="$t('TreeActionShowSelectedOnly')"
               :class="{ 'is-active': showSelectedOnly }"
@@ -46,26 +46,18 @@
             >
               <el-icon class="x-tree__tool-icon"><View /></el-icon>
             </el-button>
-            <el-button
-              :aria-label="$t('TreeActionCollapse')"
-              :disabled="collapseDisabled"
-              :title="$t('TreeActionCollapse')"
-              class="x-tree__tool-button"
-              @click="collapseTree"
-            >
-              <svg-icon class="x-tree__tool-icon" icon-class="tree-collapse-all" />
-            </el-button>
           </template>
           <template #tools-menu="{ close }">
             <li class="x-tree-tools__divider" />
             <el-dropdown-item
               :disabled="draftValue.length === 0"
+              :aria-label="$t('TreeActionClearSelected')"
               @click="clearSelectedNodes(close)"
             >
               <span class="x-tree-tools__icon"
                 ><el-icon><CircleClose /></el-icon
               ></span>
-              <span>{{ $t('TreeActionClearSelected') }}</span>
+              <span>{{ $t('ClearSelection') }}</span>
             </el-dropdown-item>
           </template>
           <template #node-actions="{ data }">
@@ -93,6 +85,7 @@
 
 <script>
 import Dialog from '@/components/Dialog/index.vue'
+import { getTreeCountPreferenceKey } from '@/components/Tree/countPreference'
 import TreePanel from '@/components/Tree/TreePanel/index.vue'
 import {
   createXTreeSetting,
@@ -192,6 +185,7 @@ export default {
     treeSetting() {
       return createXTreeSetting({
         amountTypes: ['node'],
+        countPreferenceKey: getTreeCountPreferenceKey(this, 'node-select'),
         countUrl: '/api/v1/assets/nodes/tree-metrics/',
         edit: { drag: { isMove: false } },
         hasRightMenu: true,
@@ -200,7 +194,7 @@ export default {
         readOnly: false,
         showAssets: false,
         showAssetScope: true,
-        showCollapse: false,
+        showCollapse: true,
         showCreate: true,
         showDefaultMenu: true,
         showDelete: false,
@@ -344,12 +338,6 @@ export default {
           this.$refs.nodeTree?.restoreAllNodes()
         }
       })
-    },
-    collapseTree() {
-      if (!this.treeReady) {
-        return
-      }
-      this.$refs.nodeTree?.collapseStepwise()
     },
     clearSelectedNodes(close) {
       close?.()

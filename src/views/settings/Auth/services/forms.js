@@ -1,11 +1,26 @@
 import { markRaw } from 'vue'
 import JsonEditor from '@/components/Form/FormFields/JsonEditor.vue'
 import { SettingsNumberInput, SettingsPasswordInput } from '@/components/Settings'
+import TicketConnection from './TicketConnection.vue'
 import UKeyCertificateAlgorithm from './UKeyCertificateAlgorithm.vue'
 import { createFields } from './fields'
 import { federatedForms } from './federation'
 
-function collaboration({ enable, input, secret, mapping, orgs }, provider, ids, keys) {
+function collaboration({ enable, checkbox, input, secret, mapping, orgs, t }, provider, ids, keys) {
+  const approval = provider + '_TICKET_APPROVAL'
+  const hidden = (values) => !values[approval]
+  const connectionFields = {
+    WECOM: { WECOM_BOT_ID: input({ hidden }), WECOM_BOT_SECRET: secret({ hidden }) },
+    SLACK: { SLACK_APP_TOKEN: secret({ hidden }) },
+    DINGTALK: { DINGTALK_CARD_TEMPLATE_ID: input({ hidden }) }
+  }
+  const help = {
+    WECOM: t('TicketConnection.WeComHelp'),
+    FEISHU: t('TicketConnection.FeishuHelp'),
+    LARK: t('TicketConnection.FeishuHelp'),
+    SLACK: t('TicketConnection.SlackHelp'),
+    DINGTALK: t('TicketConnection.DingTalkHelp')
+  }
   const credentials = {
     ...Object.fromEntries(ids.map((name) => [name, input({ required: true })])),
     ...Object.fromEntries(keys.map((name) => [name, secret()]))
@@ -13,7 +28,19 @@ function collaboration({ enable, input, secret, mapping, orgs }, provider, ids, 
   return {
     testFields: Object.keys(credentials),
     sections: {
-      Basic: { ['AUTH_' + provider]: enable, ...credentials },
+      'SettingsForm.BasicSection': { ['AUTH_' + provider]: enable },
+      AuthSettings: credentials,
+      'TicketConnection.Section': {
+        [approval]: checkbox({ helpText: help[provider] }),
+        ...connectionFields[provider],
+        TICKET_CONNECTION: {
+          hidden,
+          persist: false,
+          component: TicketConnection,
+          label: t('TicketConnection.Status'),
+          el: {}
+        }
+      },
       'AuthServiceForm.Users': {
         [provider + '_RENAME_ATTRIBUTES']: mapping,
         [provider + '_ORG_IDS']: orgs
@@ -31,16 +58,16 @@ const forms = {
   Lark: (f) => collaboration(f, 'LARK', ['LARK_APP_ID'], ['LARK_APP_SECRET']),
   Slack: (f) =>
     collaboration(f, 'SLACK', ['SLACK_CLIENT_ID'], ['SLACK_CLIENT_SECRET', 'SLACK_BOT_TOKEN']),
-  CAS({ enable, urlInput, logout, select, text, mapping, orgs }) {
+  CAS({ enable, input, logout, select, text, mapping, orgs }) {
     return {
       sections: {
-        Basic: {
-          AUTH_CAS: enable,
-          CAS_SERVER_URL: urlInput({
+        'SettingsForm.BasicSection': { AUTH_CAS: enable },
+        AuthSettings: {
+          CAS_SERVER_URL: input({
             label: text('ServerURL'),
             placeholder: 'https://cas.example.org/cas/'
           }),
-          CAS_ROOT_PROXIED_AS: urlInput({
+          CAS_ROOT_PROXIED_AS: input({
             label: text('ProxyURL'),
             helpText: text('ProxyHelp'),
             placeholder: window.location.origin
@@ -64,8 +91,10 @@ const forms = {
   Passkey({ enable, input, text }) {
     return {
       sections: {
-        Basic: {
-          AUTH_PASSKEY: { ...enable, helpText: text('PasskeyHelp') },
+        'SettingsForm.BasicSection': {
+          AUTH_PASSKEY: { ...enable, helpText: text('PasskeyHelp') }
+        },
+        SiteInfo: {
           FIDO_SERVER_ID: input({
             label: text('PasskeyDomain'),
             placeholder: window.location.hostname,
@@ -84,8 +113,8 @@ const forms = {
   Radius({ t, text, enable, input, number, secret, checkbox, orgs }) {
     return {
       sections: {
-        Basic: {
-          AUTH_RADIUS: enable,
+        'SettingsForm.BasicSection': { AUTH_RADIUS: enable },
+        AuthSettings: {
           RADIUS_SERVER: input({ placeholder: 'radius.example.org' }),
           RADIUS_PORT: number(1, 65535),
           RADIUS_SECRET: secret({ label: text('SharedSecret') })
@@ -111,8 +140,8 @@ const forms = {
     const hidden = (values) => !values.AUTH_UKEY_ENROLL_ENABLED
     return {
       sections: {
-        Basic: {
-          AUTH_UKEY: enable,
+        'SettingsForm.BasicSection': { AUTH_UKEY: enable },
+        AuthSettings: {
           AUTH_UKEY_CHALLENGE_TTL: number(
             60,
             3600,
@@ -147,9 +176,13 @@ const forms = {
   }
 }
 
+export function getServiceDefinition(vm) {
+  return forms[vm.service.name](createFields(vm), vm)
+}
+
 export function createServiceForm(vm) {
   const { name } = vm.service
-  const { sections, testFields = [] } = forms[name](createFields(vm), vm)
+  const { sections, testFields = [] } = getServiceDefinition(vm)
   const fieldsMeta = Object.assign({}, ...Object.values(sections))
   for (const [key, meta] of Object.entries(fieldsMeta)) {
     meta.preserveLabelCase = true
@@ -168,6 +201,13 @@ export function createServiceForm(vm) {
         clearFailedMessage: vm.$t('AuthServiceForm.ClearCredentialFailed'),
         clearPassword: (context) => vm.clearSecret(key, context)
       })
+    }
+    if (key === 'TICKET_CONNECTION') {
+      meta.el.getStatus = () => vm.connectionStatus
+      meta.el.refresh = async () => {
+        const saved = await vm.$axios.get(vm.form.url, { disableFlashErrorMsg: true })
+        return saved.TICKET_CONNECTION
+      }
     }
     if (meta.component) markRaw(meta.component)
   }

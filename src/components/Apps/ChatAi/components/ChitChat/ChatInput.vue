@@ -724,7 +724,7 @@ defineExpose({ focus, setValue, clear, discardDraft })
   padding: 7px 9px 6px;
   border: 1px solid #d9dfdd;
   border-radius: 14px;
-  background: #fff;
+  background: var(--ai-surface, #fff);
   box-shadow: 0 2px 10px rgb(31 49 43 / 5%);
   transition:
     border-color 0.2s ease,
@@ -822,19 +822,36 @@ defineExpose({ focus, setValue, clear, discardDraft })
 
   button {
     position: absolute;
-    top: -5px;
-    right: -5px;
+    top: 2px;
+    right: 2px;
     display: grid;
-    width: 18px;
-    height: 18px;
+    width: 24px;
+    height: 24px;
     padding: 0;
     place-items: center;
-    border: 1px solid #fff;
+    border: 0;
     border-radius: 50%;
     color: #fff;
-    background: #606675;
+    background: transparent;
     cursor: pointer;
-    font-size: 10px;
+    font-size: 12px;
+
+    .el-icon {
+      width: 18px;
+      height: 18px;
+      border: 1px solid #fff;
+      border-radius: 50%;
+      background: #606675;
+    }
+
+    &:hover .el-icon,
+    &:focus-visible .el-icon {
+      background: #343944;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--ai-primary-dark, #148f76);
+    }
   }
 }
 
@@ -844,7 +861,7 @@ defineExpose({ focus, setValue, clear, discardDraft })
   height: 100%;
   align-items: center;
   gap: 9px;
-  padding: 9px 10px;
+  padding: 9px 32px 9px 10px;
   border: 1px solid #e1e4ea;
   border-radius: var(--ai-radius-sm, 8px);
   color: #5d6475;
@@ -1219,11 +1236,14 @@ defineExpose({ focus, setValue, clear, discardDraft })
 
 @media (hover: none) {
   .attachment-item button {
-    top: -7px;
-    right: -7px;
     width: 28px;
     height: 28px;
     font-size: 13px;
+
+    .el-icon {
+      width: 20px;
+      height: 20px;
+    }
   }
 }
 

@@ -9,13 +9,21 @@
       :numeric-fields="['character_terminal_font_size']"
       :unordered-fields="['rdp_client_option']"
       :after-save="afterSave"
-      @form-ready="revealLinkedCard"
+      @form-ready="onFormReady"
     />
   </Page>
 </template>
 
 <script setup>
-import { onBeforeUnmount, ref, shallowRef, watchEffect } from 'vue'
+import {
+  nextTick,
+  onActivated,
+  onBeforeUnmount,
+  onDeactivated,
+  ref,
+  shallowRef,
+  watchEffect
+} from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
 import { Page } from '@/layout/components'
@@ -32,12 +40,43 @@ const { card, revealLinkedCard } = useProfileCards(form, defaults)
 const config = shallowRef(null)
 const failed = ref(false)
 const pendingLanguage = ref(null)
+const refreshPending = ref(false)
+const formReady = ref(false)
+const restoring = ref(false)
+let refreshTask
+let commandFields = []
+let channel
+let active = true
 let controller
-let restoring = false
 
-function afterSave({ lang }) {
-  if (lang) pendingLanguage.value = lang
+function afterSave(changes) {
+  if (changes.lang) pendingLanguage.value = changes.lang
+  if (commandFields.some((name) => Object.hasOwn(changes, name))) {
+    channel?.postMessage('changed')
+  }
 }
+
+async function onFormReady() {
+  revealLinkedCard()
+  await nextTick()
+  formReady.value = true
+}
+
+function requestRefresh() {
+  if (active && !document.hidden) refreshPending.value = true
+}
+
+// A Luna edit can arrive during a save or an earlier refresh. Coalesce those
+// notifications and read the user's effective values once the form is idle.
+watchEffect(() => {
+  if (!refreshPending.value || !formReady.value || restoring.value) return
+  const current = form.value
+  if (!current || current.isSubmitting || current.isRefreshing) return
+  refreshPending.value = false
+  refreshTask = current.refreshFields(commandFields, { preserveDrafts: true }).catch(() => {
+    // Keep the current form and retry on the next focus or change.
+  })
+})
 
 // Reload only once every edit is settled, including a failed save the user
 // can still retry or revert on another card.
@@ -88,18 +127,20 @@ async function load() {
     defaults.value = fieldDefaults
     const names = Object.keys(sources)
     if (!names.length) throw new Error('Missing preference metadata')
+    commandFields = names.filter((name) => sources[name].group === 'command_line')
 
     const restore = async (fields) => {
-      if (restoring) return
-      restoring = true
+      if (restoring.value) return
+      restoring.value = true
       try {
         const current = form.value
+        await refreshTask
         await current.waitForSavedField(fields[0])
         if (form.value === current) await restoreDefaults(current, fields)
       } catch {
         ElMessage.error(t('SetFailed'))
       } finally {
-        restoring = false
+        restoring.value = false
       }
     }
     const section = (tab, title, description, group, order) => {
@@ -165,6 +206,30 @@ async function load() {
     failed.value = true
   }
 }
+
+try {
+  channel = new BroadcastChannel('jumpserver:terminal-preferences')
+  channel.onmessage = ({ data }) => {
+    if (data === 'changed') requestRefresh()
+  }
+} catch {
+  // Focus and route activation also work when BroadcastChannel is unavailable.
+}
+window.addEventListener('focus', requestRefresh)
+onDeactivated(() => {
+  active = false
+  refreshPending.value = false
+})
+onActivated(() => {
+  if (active) return
+  active = true
+  requestRefresh()
+})
 load()
-onBeforeUnmount(() => controller.abort())
+onBeforeUnmount(() => {
+  controller.abort()
+  window.removeEventListener('focus', requestRefresh)
+  channel?.close()
+  channel = null
+})
 </script>

@@ -83,7 +83,6 @@ export default {
                 {
                   name: 'detail',
                   title: this.$t('Log'),
-                  icon: 'fa-eye',
                   callback: ({ row }) => openTaskPage(row.id)
                 }
               ]

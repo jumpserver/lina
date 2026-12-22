@@ -5,6 +5,7 @@
     :style="catalogStyle"
     :aria-label="title || undefined"
     :aria-busy="loading"
+    @reveal-setting="revealItem($event.detail)"
   >
     <header
       v-if="title || total !== null || $slots['heading-actions'] || categories.length || searchable"
@@ -30,6 +31,7 @@
           class="settings-catalog__category"
           :class="{ 'is-selected': item.id === category }"
           :aria-pressed="item.id === category"
+          :aria-label="item.count == null ? undefined : `${item.label} (${item.count})`"
           @click="selectCategory(item.id)"
         >
           {{ item.label }}
@@ -67,6 +69,15 @@
         </template>
       </div>
     </header>
+    <el-button
+      v-if="revealedId"
+      class="settings-catalog__restore"
+      link
+      type="primary"
+      @click="revealedId = null"
+    >
+      {{ $t('SettingsSearch.RestoreFilter') }}
+    </el-button>
     <div
       v-if="error"
       class="settings-catalog__message settings-catalog__message--error"
@@ -84,7 +95,7 @@
       </slot>
     </div>
     <div
-      v-if="!empty"
+      v-if="!empty || revealedId"
       class="settings-catalog__grid"
       :class="{
         'settings-catalog__grid--equal-height': equalHeight,
@@ -93,19 +104,23 @@
       :style="gridStyle"
     >
       <template v-if="grouped">
-        <template v-for="layout in groupLayouts" :key="layout.group.id">
+        <div
+          v-for="layout in groupLayouts"
+          :key="layout.group.id"
+          class="settings-catalog__group"
+          :style="{ gridRow: 'span ' + (layout.expanded ? layout.cardRows + 1 : 1) }"
+        >
           <div
             v-if="!hideGroupHeadings"
-            class="settings-catalog__group-heading"
-            :style="groupHeadingStyle(layout)"
+            class="settings-catalog__group-heading settings-section-heading"
           >
             <h4>
-              <button
-                type="button"
-                class="settings-catalog__group-toggle settings-section-toggle"
-                :aria-expanded="layout.expanded"
+              <SettingsSectionToggle
+                marked
+                class="settings-catalog__group-toggle"
+                :expanded="layout.expanded"
                 :aria-controls="groupItemsId(layout.group)"
-                @click="toggleGroup(layout)"
+                @toggle="toggleGroup(layout)"
               >
                 <span>{{ layout.group.label }}</span>
                 <span
@@ -114,10 +129,7 @@
                 >
                   {{ layout.group.count }}
                 </span>
-                <el-icon aria-hidden="true">
-                  <ArrowDown v-if="layout.expanded" /><ArrowRight v-else />
-                </el-icon>
-              </button>
+              </SettingsSectionToggle>
             </h4>
           </div>
           <div
@@ -126,15 +138,15 @@
             class="settings-catalog__group-items"
           >
             <div
-              v-for="(item, index) in layout.group.items"
+              v-for="item in layout.group.items"
               :key="itemId(item)"
+              :data-setting-card="itemId(item)"
               class="settings-catalog__item"
-              :style="hideGroupHeadings ? undefined : groupItemStyle(layout, index)"
             >
               <slot name="item" :item="item" :group="layout.group" />
             </div>
           </div>
-        </template>
+        </div>
       </template>
       <slot v-else />
     </div>
@@ -152,6 +164,7 @@
 import { useId } from 'vue'
 import inputModality from './inputModality'
 import SettingsCatalogSearch from './SettingsCatalogSearch.vue'
+import SettingsSectionToggle from './SettingsSectionToggle.vue'
 import './controlStyles.scss'
 
 const MIN_CARD_WIDTH = 330
@@ -160,7 +173,7 @@ const GRID_GAP = 16
 
 export default {
   name: 'SettingsCatalog',
-  components: { SettingsCatalogSearch },
+  components: { SettingsCatalogSearch, SettingsSectionToggle },
   mixins: [inputModality],
   props: {
     title: { type: String, default: '' },
@@ -168,6 +181,7 @@ export default {
     grouped: Boolean,
     hideGroupHeadings: Boolean,
     groups: { type: Array, default: () => [] },
+    unfilteredGroups: { type: Array, default: () => [] },
     itemKey: { type: [String, Function], default: 'id' },
     cardMinWidth: { type: Number, default: MIN_CARD_WIDTH },
     cardMaxWidth: { type: Number, default: PREFERRED_CARD_WIDTH },
@@ -201,7 +215,7 @@ export default {
     return { catalogId: `settings-catalog-${useId()}` }
   },
   data() {
-    return { columnCount: 1, expandedGroups: {}, searchGroups: {} }
+    return { columnCount: 1, expandedGroups: {}, searchGroups: {}, revealedId: null }
   },
   computed: {
     toolbarOrder() {
@@ -215,24 +229,24 @@ export default {
       }
     },
     visibleGroups() {
+      if (this.revealedId) {
+        return this.unfilteredGroups
+          .map((group) => ({
+            ...group,
+            items: group.items.filter((item) => this.itemId(item) === this.revealedId),
+            count: 1
+          }))
+          .filter((group) => group.items.length)
+      }
       return this.groups.filter((group) => Array.isArray(group.items) && group.items.length)
     },
     groupLayouts() {
-      let nextRow = 1
       return this.visibleGroups.map((group) => {
         const expanded = this.query.trim()
           ? (this.searchGroups[group.id] ?? true)
           : (this.expandedGroups[group.id] ?? true)
         const cardRows = Math.ceil(group.items.length / this.columnCount)
-        const layout = {
-          group,
-          expanded,
-          cardRows,
-          headingRow: nextRow,
-          cardRow: nextRow + 1
-        }
-        nextRow += expanded ? cardRows + 1 : 1
-        return layout
+        return { group, expanded, cardRows }
       })
     },
     groupRowTracks() {
@@ -268,6 +282,9 @@ export default {
     }
   },
   watch: {
+    groups() {
+      this.revealedId = null
+    },
     query() {
       // Reveal matches without losing the user's collapsed groups when search is cleared.
       this.searchGroups = {}
@@ -286,6 +303,16 @@ export default {
     this.stopCatalogObserver()
   },
   methods: {
+    revealItem(id) {
+      // Reveal a filtered-out card without overwriting the local query or status.
+      const contains = (group) => group.items.some((item) => this.itemId(item) === id)
+      const match = this.groups.find(contains)
+      const group = match || this.unfilteredGroups.find(contains)
+      this.revealedId = !match && group ? id : null
+      if (!group) return
+      const states = this.query.trim() ? this.searchGroups : this.expandedGroups
+      states[group.id] = true
+    },
     updateColumnCount(width) {
       // A hidden keep-alive tab must not overwrite its last measured layout.
       if (!Number.isFinite(width) || width <= 0) return
@@ -331,18 +358,6 @@ export default {
       const states = this.query.trim() ? this.searchGroups : this.expandedGroups
       states[group.id] = !expanded
     },
-    groupHeadingStyle(layout) {
-      return {
-        gridRow: layout.headingRow,
-        gridColumn: '1 / -1'
-      }
-    },
-    groupItemStyle(layout, index) {
-      return {
-        gridRow: layout.cardRow + Math.floor(index / this.columnCount),
-        gridColumn: (index % this.columnCount) + 1
-      }
-    },
     itemId(item) {
       return typeof this.itemKey === 'function' ? this.itemKey(item) : item[this.itemKey]
     },
@@ -362,6 +377,11 @@ export default {
   container: settings-catalog / inline-size;
   min-width: 0;
   color: var(--color-text-primary);
+}
+
+.settings-catalog__restore {
+  min-height: var(--settings-catalog-control-height);
+  margin-block: -12px 8px;
 }
 
 .settings-catalog__heading,
@@ -582,18 +602,34 @@ export default {
   align-items: stretch;
 }
 
+.settings-catalog__group {
+  display: contents;
+}
+
 .settings-catalog__grid--grouped {
   grid-template-rows: var(--settings-catalog-group-rows);
+
+  // Bound each sticky heading to its group while sharing card heights across groups.
+  .settings-catalog__group {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: var(--settings-catalog-grid-columns);
+    grid-template-rows: subgrid;
+    align-self: stretch;
+    align-items: inherit;
+    gap: inherit;
+    min-width: 0;
+  }
 }
 
 .settings-catalog__group-heading {
-  display: flex;
-  align-items: start;
+  grid-column: 1 / -1;
   min-width: 0;
-  width: 100%;
+  width: 100cqi;
   align-self: start;
-  // Keep the original 16px after a title, including when its group is collapsed.
-  margin-block-end: -4px;
+  // Keep the title baseline and 16px gap to the cards with the larger hit area.
+  margin-block: -6px -10px;
+  --settings-section-background: var(--page-content-background-color, #f3f3f4);
 
   h4 {
     width: 100%;
@@ -607,47 +643,14 @@ export default {
 }
 
 .settings-catalog__group-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  max-width: 100%;
-  padding: 4px;
-  margin: -4px;
-  border: 0;
-  border-radius: var(--list-corner-radius, 4px);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-
-  &::before {
-    flex: 0 0 3px;
-    height: 1em;
-    border-radius: 2px;
-    background: var(--el-color-primary);
-    content: '';
-  }
-
   > span:first-child {
     flex: 0 1 auto;
     min-width: 0;
     overflow-wrap: anywhere;
   }
 
-  .settings-catalog__count,
-  .el-icon {
+  .settings-catalog__count {
     flex: 0 0 auto;
-  }
-
-  .el-icon {
-    font-size: 12px;
-  }
-}
-
-@media (hover: hover) {
-  .settings-catalog__group-toggle[aria-expanded='true']:not(:hover):not(:focus-visible) .el-icon {
-    opacity: 0;
   }
 }
 

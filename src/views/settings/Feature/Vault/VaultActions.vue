@@ -47,6 +47,7 @@ import { SettingsDialog } from '@/components/Settings'
 import { SETTINGS_EDITOR_CONTEXT } from '@/components/Settings/context'
 import { openTaskPage } from '@/utils/jms/index'
 import { getProvider, toPayload } from './config'
+import * as _ from 'lodash-es'
 
 export default {
   name: 'VaultActions',

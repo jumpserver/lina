@@ -3,6 +3,7 @@
     v-bind="config"
     v-model:active-menu="config.activeMenu"
     v-model:object="LogDetail"
+    :heading="heading"
   >
     <keep-alive>
       <component :is="config.activeMenu" :object="LogDetail" />
@@ -11,6 +12,7 @@
 </template>
 
 <script>
+import { buildLoginLogHeading } from '@/views/audits/heading'
 import { GenericDetailPage, TabPage } from '@/layout/components'
 import Detail from './Detail.vue'
 
@@ -19,6 +21,11 @@ export default {
     GenericDetailPage,
     TabPage,
     Detail
+  },
+  computed: {
+    heading() {
+      return buildLoginLogHeading(this, this.LogDetail)
+    }
   },
   data() {
     return {
@@ -36,9 +43,7 @@ export default {
           hasDelete: () => false
         },
         hasActivity: false,
-        getObjectName: (obj) => {
-          return obj.id
-        }
+        getTitle: (row) => row.username || row.id
       }
     }
   }

@@ -11,12 +11,17 @@
 import { attrMatchOptions, strMatchValues } from '@/components/const'
 import { Required } from '@/components/Form/DataForm/rules'
 import { AttrInput, Select2 } from '@/components/Form/FormFields'
+import SvgIcon from '@/components/Widgets/SvgIcon/index.vue'
 import { instanceAttrOptions, tableFormatter } from './const'
 export default {
   name: 'RuleInput',
+  // DataForm 会给自定义字段绑定 input/change 监听；若落到根元素上，
+  // 内部输入框冒泡的原生事件会把规则列表改写成字符串。
+  inheritAttrs: false,
   components: {
     AttrInput
   },
+  emits: ['input'],
   props: {
     value: {
       type: Array,
@@ -99,7 +104,7 @@ export default {
               return (
                 <div class="input-button">
                   <el-button
-                    icon="Minus"
+                    icon={() => <SvgIcon iconClass="action-delete" />}
                     size="small"
                     style={{ flexShrink: 0 }}
                     type="danger"

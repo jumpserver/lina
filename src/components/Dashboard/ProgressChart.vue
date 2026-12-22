@@ -5,10 +5,11 @@
 </template>
 
 <script>
-// eslint-disable-next-line no-unused-vars
-import * as echarts from 'echarts'
 import { mix } from '@/utils/theme/color'
+import { resolveThemeColors } from '@/utils/theme/palette'
 import Echart from '@/components/Dashboard/Echart.vue'
+import { mapGetters } from 'vuex'
+import * as _ from 'lodash-es'
 
 export default {
   components: { Echart },
@@ -20,15 +21,17 @@ export default {
         const themeColor = documentStyle.getPropertyValue('--color-primary')
         const colorValue = themeColor.replace(/#/g, '')
         const subCOlor = mix(colorValue, 'ffffff', 40)
+        // Opaque tints keep the light-mode look of a 50% overlay on white, but
+        // stay visible on dark cards where a translucent color sinks into them.
         return [
           themeColor,
           subCOlor,
           '#F3B44B',
-          'rgba(243, 180, 75, 0.5)',
+          '#F9DAA5',
           '#535C65',
-          'rgba(83, 92, 101, 0.5)',
+          '#A9ADB2',
           '#29448A',
-          'rgba(41, 68, 138, 0.5)'
+          '#94A2C5'
         ]
       }
     },
@@ -41,8 +44,14 @@ export default {
     return {}
   },
   computed: {
+    ...mapGetters(['resolvedTheme']),
+    chartColors() {
+      // 图例文字颜色跟随模式与部署主题，切换后 options 需要重新计算。
+      return resolveThemeColors(this.$store.state.settings.themeColors || {}, this.resolvedTheme)
+    },
     options() {
       const seriesList = []
+      const fallbackColors = ['#64748b', '#a37757', '#7a77ac', '#5c9271']
       const labels = this.data.map((item) => item.label)
       const total = _.sumBy(this.data, function (i) {
         return i.total
@@ -51,10 +60,9 @@ export default {
         const current = this.data[i]
         let num = (current.total / total) * 100
         num = _.floor(num, 2)
-        const fallback = '#' + Math.floor(Math.random() * (256 * 256 * 256 - 1)).toString(16)
         // 颜色必须是静态值：ECharts 图例(legend)无法对函数回调求值，
         // 用回调会导致图例前的颜色小方块渲染不出来。
-        const itemColor = this.colors[i] || fallback
+        const itemColor = this.colors[i] || fallbackColors[i % fallbackColors.length]
         seriesList.push({
           type: 'bar',
           stack: 'total',
@@ -70,12 +78,14 @@ export default {
       }
       return {
         legend: {
-          left: 'auto',
+          type: 'scroll',
+          left: 0,
+          right: 0,
           icon: 'rect',
           itemWidth: 10,
           itemHeight: 10,
           textStyle: {
-            color: '#000',
+            color: this.chartColors['--color-text-primary'],
             lineHeight: 10
           },
           bottom: 30,

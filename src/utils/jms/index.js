@@ -2,6 +2,7 @@ import { constantRoutes } from '@/router'
 import store from '@/store'
 import { getAssetUrlOr } from '@/utils/assets'
 import { getRouter } from '@/router/registry'
+import { preferenceStorage as localStorage } from '@/utils/storage'
 import { checkPermission, getResourceNameByPath, hasPermission } from './permission'
 
 export { checkPermission, getResourceNameByPath, hasPermission } from './permission'
@@ -184,6 +185,16 @@ export function loadPlatformIcon(name, type, iconUrl) {
     platformNameIcons.get(name) ||
     (type === 'oceanbase' ? 'oceanbase.svg' : `${type}.png`)
   return getAssetUrlOr(`img/icons/${filename}`, 'img/icons/other.png')
+}
+
+// Detail headers use the menu icon when the platform has no specific image.
+export function platformHeadingIcon(object) {
+  const src = loadPlatformIcon(
+    object.platform?.name || object.name,
+    object.type?.value,
+    object.icon_url
+  )
+  return src && src !== loadPlatformIcon('', 'other') ? { src } : null
 }
 
 export function fallbackPlatformIcon(event) {
