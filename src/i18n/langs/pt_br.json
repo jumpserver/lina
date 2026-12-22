@@ -5389,6 +5389,11 @@
   "TicketRDPDesktop": "Área de trabalho remota RDP",
   "TicketAllProtocols": "Todos os protocolos",
   "TicketSelectConnectionMethod": "Selecione um método de conexão para os ativos selecionados.",
+  "PasswordPeers": {
+    "ScanMatches": "Outras contas com a mesma senha nesta verificação",
+    "Rescan": "Execute a verificação novamente para ver as contas.",
+    "NoneVisible": "Nenhuma outra conta visível."
+  },
   "ReportMail": {
     "Subscriptions": "Assinaturas de relatórios",
     "Subscribe": "Assinar",
@@ -5558,6 +5563,7 @@
   "NodeMoveConfirmHint": "Mover o nó {path}?",
   "TreeNodeDragHint": "Arraste sobre outro nó para alterar o nó pai",
   "TreeNodeMoveTarget": "Mover para dentro de “{name}”",
+  "ChatAIAuditSessionScope": "Os comandos são agrupados por sessão de terminal. Os comandos de IA desta sessão podem vir de conversas diferentes.",
   "Webhooks": {
     "Webhook": "Webhook",
     "Notice": "Envia os eventos selecionados para um endpoint HTTP ou um bot de grupo. Os webhooks são globais e recebem eventos de todas as organizações e eventos do sistema.",

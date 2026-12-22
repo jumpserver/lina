@@ -5415,6 +5415,11 @@
     "PrintersHelp": "Use your local printers from a remote desktop",
     "ClientOptionsHelp": "Choose which features to enable when you launch a local RDP client or download an RDP file"
   },
+  "PasswordPeers": {
+    "ScanMatches": "Other accounts with the same password at scan time",
+    "Rescan": "Run the check again to view matching accounts.",
+    "NoneVisible": "No other accounts are visible."
+  },
   "ReportMail": {
     "Subscriptions": "Report subscriptions",
     "Subscribe": "Subscribe",
@@ -5583,6 +5588,7 @@
   "NodeMoveConfirmHint": "Move node {path}?",
   "TreeNodeDragHint": "Drag onto another node to change the parent",
   "TreeNodeMoveTarget": "Move under “{name}”",
+  "ChatAIAuditSessionScope": "Commands are linked by terminal session. AI commands in this session may come from different conversations.",
   "Webhooks": {
     "Webhook": "Webhook",
     "Notice": "Send selected events to an HTTP endpoint or a chat group bot. Webhooks are global and receive events from every organization as well as system events.",

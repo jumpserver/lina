@@ -5415,6 +5415,11 @@
     "PrintersHelp": "允许在远程桌面中使用本地打印机",
     "ClientOptionsHelp": "选择启动本地 RDP 客户端或下载 RDP 文件时默认启用的功能"
   },
+  "PasswordPeers": {
+    "ScanMatches": "本次检测中密码相同的其他账号",
+    "Rescan": "重新检测后可查看",
+    "NoneVisible": "暂无可查看的其他账号"
+  },
   "ReportMail": {
     "Subscriptions": "报表订阅",
     "Subscribe": "订阅",
@@ -5583,6 +5588,7 @@
   "NodeMoveConfirmHint": "确认移动 {path} 吗？",
   "TreeNodeDragHint": "拖到其他节点下，调整层级",
   "TreeNodeMoveTarget": "移动到「{name}」下",
+  "ChatAIAuditSessionScope": "命令按终端会话关联，同一终端会话里的 AI 命令可能来自不同对话。",
   "Webhooks": {
     "Webhook": "Webhook",
     "Notice": "将选中的事件推送到 HTTP 地址或群机器人。Webhook 为全局配置，接收所有组织的事件及系统事件。",

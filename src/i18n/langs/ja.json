@@ -5395,6 +5395,11 @@
   "TicketRDPDesktop": "RDP リモートデスクトップ",
   "TicketAllProtocols": "すべてのプロトコル",
   "TicketSelectConnectionMethod": "選択した資産の接続方法を選んでください。",
+  "PasswordPeers": {
+    "ScanMatches": "検査時に同じパスワードを使用していた他のアカウント",
+    "Rescan": "再検査すると確認できます。",
+    "NoneVisible": "表示できる他のアカウントはありません。"
+  },
   "ReportMail": {
     "Subscriptions": "レポート購読",
     "Subscribe": "購読する",
@@ -5564,6 +5569,7 @@
   "NodeMoveConfirmHint": "ノードを {path} のように移動しますか？",
   "TreeNodeDragHint": "別のノードにドラッグして親ノードを変更",
   "TreeNodeMoveTarget": "「{name}」の配下に移動",
+  "ChatAIAuditSessionScope": "コマンドは端末セッションごとに関連付けられます。同じ端末セッションの AI コマンドには、複数の会話からのものが含まれる場合があります。",
   "Webhooks": {
     "Webhook": "Webhook",
     "Notice": "選択したイベントを HTTP エンドポイントまたはグループボットに送信します。Webhook はグローバル設定で、すべての組織のイベントとシステムイベントを受信します。",

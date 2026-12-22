@@ -158,7 +158,7 @@ export function toM2MInstanceJsonParams(instanceAppModel, instanceId) {
 
 export function IsSupportPauseSessionType(terminalType, sessionType) {
   if (sessionType === 'db_workbench') return terminalType === 'koko'
-  const supportedType = ['koko', 'lion', 'chen', 'kael', 'magnus', 'razor']
+  const supportedType = ['koko', 'lion', 'chen', 'kael', 'magnus', 'razor', 'nec']
   return sessionType === 'normal' && supportedType.includes(terminalType)
 }
 

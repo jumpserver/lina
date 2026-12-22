@@ -5391,6 +5391,11 @@
   "TicketRDPDesktop": "Máy tính từ xa RDP",
   "TicketAllProtocols": "Tất cả giao thức",
   "TicketSelectConnectionMethod": "Chọn phương thức kết nối cho các tài sản đã chọn.",
+  "PasswordPeers": {
+    "ScanMatches": "Các tài khoản khác có cùng mật khẩu tại thời điểm kiểm tra",
+    "Rescan": "Chạy lại kiểm tra để xem các tài khoản.",
+    "NoneVisible": "Không có tài khoản nào khác mà bạn có thể xem."
+  },
   "ReportMail": {
     "Subscriptions": "Đăng ký báo cáo",
     "Subscribe": "Đăng ký",
@@ -5560,6 +5565,7 @@
   "NodeMoveConfirmHint": "Di chuyển nút {path}?",
   "TreeNodeDragHint": "Kéo sang nút khác để thay đổi nút cha",
   "TreeNodeMoveTarget": "Di chuyển vào nút “{name}”",
+  "ChatAIAuditSessionScope": "Các lệnh được liên kết theo phiên thiết bị đầu cuối. Lệnh AI trong cùng một phiên có thể đến từ các cuộc trò chuyện khác nhau.",
   "Webhooks": {
     "Webhook": "Webhook",
     "Notice": "Gửi các sự kiện đã chọn đến địa chỉ HTTP hoặc bot nhóm. Webhook là cấu hình toàn cục và nhận sự kiện của mọi tổ chức cũng như sự kiện hệ thống.",

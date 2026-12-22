@@ -1,10 +1,10 @@
 <template>
-  <ListTable :header-actions="headerActions" :table-config="tableConfig" />
+  <ListTable v-if="tableConfig" :header-actions="headerActions" :table-config="tableConfig" />
 </template>
 
 <script>
 import ListTable from '@/components/Table/ListTable'
-import { OutputExpandFormatter } from '../formatters'
+import { AIAuditFormatter, OutputExpandFormatter } from '../formatters'
 import { toSafeLocalDateStr } from '@/composables/useDateTime'
 
 export default {
@@ -18,12 +18,13 @@ export default {
       required: true
     }
   },
-  data() {
-    const sessionId = this.object.id
-    return {
-      tableConfig: {
+  computed: {
+    tableConfig() {
+      const sessionId = this.object?.id
+      if (!sessionId) return null
+      return {
         hasSelection: false,
-        url: `/api/v1/terminal/commands/?session_id=${sessionId}`,
+        url: `/api/v1/terminal/commands/?session_id=${encodeURIComponent(sessionId)}`,
         columns: ['expandCol', 'index', 'input', 'timestamp'],
         columnsShow: {
           min: ['expandCol', 'index'],
@@ -40,7 +41,8 @@ export default {
           },
           input: {
             label: this.$t('Command'),
-            sortable: 'custom'
+            sortable: 'custom',
+            formatter: AIAuditFormatter
           },
           timestamp: {
             width: '160px',
@@ -53,7 +55,11 @@ export default {
             has: false
           }
         }
-      },
+      }
+    }
+  },
+  data() {
+    return {
       headerActions: {
         hasExport: false,
         hasImport: false,
