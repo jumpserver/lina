@@ -118,8 +118,7 @@ export default {
             method: 'push_account_method',
             assets: this.assetIds,
             nodes: this.nodeIds
-          },
-          helpText: this.$t('ParamsHelpText')
+          }
         }
       },
       createSuccessNextRoute: { name: 'AccountPushList' },

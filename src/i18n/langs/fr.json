@@ -1570,7 +1570,6 @@
   "PagePrev": "Précédent",
   "PamDashboard": "Tableau de bord PAM",
   "Params": "Paramètre",
-  "ParamsHelpText": "Paramètres du mot de passe, actuellement effectifs uniquement pour les actifs de type hôte.",
   "PassKey": "Clé d'accès",
   "Passkey": "Clé d'accès",
   "PasskeyAddDisableInfo": "Votre source d'authentification est {source}, et l'ajout d'une clé d'accès n'est pas pris en charge",
@@ -5691,5 +5690,6 @@
     "AllEvents": "Tous les événements",
     "SelectedEvents": "Événements sélectionnés",
     "AllEventsHelp": "Recevoir tous les événements, y compris les types d’événements ajoutés dans les versions ultérieures."
-  }
+  },
+  "InheritPlatformSettings": "Hériter des paramètres de la plateforme"
 }

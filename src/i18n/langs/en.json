@@ -1626,7 +1626,6 @@
   "PagePrev": "Previous",
   "PamDashboard": "PAM dashboard",
   "Params": "Parameter",
-  "ParamsHelpText": "Password parameter settings, currently only effective for assets of the host type.",
   "PassKey": "Passkey",
   "Passkey": "Passkey",
   "PasskeyAddDisableInfo": "Your authentication source is {source}, and adding a passkey is not supported",
@@ -5623,5 +5622,6 @@
     "AllEvents": "All events",
     "SelectedEvents": "Selected events",
     "AllEventsHelp": "Receive every event, including event types added in later versions."
-  }
+  },
+  "InheritPlatformSettings": "Inherit platform settings"
 }

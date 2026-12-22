@@ -1489,7 +1489,6 @@
   "PagePrev": "上一頁",
   "PamDashboard": "特權帳號儀表盤",
   "Params": "參數",
-  "ParamsHelpText": "改密參數設定，目前僅對平台種類為主機的資產生效。",
   "PassKey": "通行金鑰",
   "Passkey": "通行金鑰",
   "PasskeyAddDisableInfo": "你的認證來源是 {source}, 不支援添加 Passkey",
@@ -5602,5 +5601,6 @@
     "AllEvents": "全部事件",
     "SelectedEvents": "指定事件",
     "AllEventsHelp": "接收所有事件，包括之後版本新增的事件類型。"
-  }
+  },
+  "InheritPlatformSettings": "繼承平台設定"
 }

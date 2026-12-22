@@ -1607,7 +1607,6 @@
   "PagePrev": "上一页",
   "PamDashboard": "特权账号仪表盘",
   "Params": "参数",
-  "ParamsHelpText": "改密参数设置，目前仅对平台种类为主机的资产生效。",
   "PassKey": "Passkey",
   "Passkey": "Passkey",
   "PasskeyAddDisableInfo": "你的认证来源是 {source}, 不支持添加 Passkey",
@@ -5623,5 +5622,6 @@
     "AllEvents": "全部事件",
     "SelectedEvents": "指定事件",
     "AllEventsHelp": "接收所有事件，包括以后版本新增的事件类型。"
-  }
+  },
+  "InheritPlatformSettings": "继承平台设置"
 }

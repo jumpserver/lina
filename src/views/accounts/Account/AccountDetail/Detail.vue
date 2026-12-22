@@ -29,6 +29,7 @@
           v-model:visible="autoPushVisible"
           :has-button="false"
           :method="pushAccountMethod"
+          :value="object.asset?.auto_config?.push_account_params"
           @can-setting="onCanSetting"
           @submit="onSubmit"
         />

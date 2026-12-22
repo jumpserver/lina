@@ -1550,7 +1550,6 @@
   "PagePrev": "이전 페이지",
   "PamDashboard": "특권 계정 대시보드",
   "Params": "매개변수",
-  "ParamsHelpText": "비밀번호 변경 매개변수 설정, 현재 호스트 종류 자산에만 적용됩니다.",
   "PassKey": "패스키",
   "Passkey": "패스키",
   "PasskeyAddDisableInfo": "인증 소스가 {source}이므로 Passkey 추가를 지원하지 않습니다",
@@ -5600,5 +5599,6 @@
     "AllEvents": "모든 이벤트",
     "SelectedEvents": "선택한 이벤트",
     "AllEventsHelp": "이후 버전에서 추가되는 이벤트 유형을 포함하여 모든 이벤트를 수신합니다."
-  }
+  },
+  "InheritPlatformSettings": "플랫폼 설정 상속"
 }

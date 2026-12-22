@@ -1550,7 +1550,6 @@
   "PagePrev": "Trang trước",
   "PamDashboard": "Bảng điều khiển tài khoản đặc quyền",
   "Params": "Tham số",
-  "ParamsHelpText": "Miền là vị trí của tài sản, có thể là trung tâm dữ liệu, đám mây công cộng hoặc VPC. Trong miền có thể thiết lập cổng mạng, khi mạng không thể kết nối trực tiếp, bạn có thể sử dụng cổng để đăng nhập vào tài sản.",
   "PassKey": "Passkey",
   "Passkey": "Passkey",
   "PasskeyAddDisableInfo": "Nguồn xác thực của bạn là {source}, không hỗ trợ thêm Passkey",
@@ -5600,5 +5599,6 @@
     "AllEvents": "Tất cả sự kiện",
     "SelectedEvents": "Sự kiện đã chọn",
     "AllEventsHelp": "Nhận mọi sự kiện, bao gồm cả các loại sự kiện được thêm trong các phiên bản sau."
-  }
+  },
+  "InheritPlatformSettings": "Kế thừa cài đặt của nền tảng"
 }

@@ -33,7 +33,12 @@ import AutoDataForm from '../../Form/AutoDataForm'
 import * as _ from 'lodash-es'
 
 function normalizeParams(value) {
-  return value && typeof value === 'object' && !Array.isArray(value) ? value : {}
+  // AutoDataForm fills nested defaults in place. Keep them local until the dialog is saved.
+  return value && typeof value === 'object' && !Array.isArray(value) ? _.cloneDeep(value) : {}
+}
+
+function inheritedParams(method) {
+  return method?.style?.merge_platform_params ? Object.keys(method.children || {}) : []
 }
 
 export default {
@@ -154,17 +159,20 @@ export default {
     },
     setFormConfig(methods) {
       const newForm = {}
+      const remoteFieldsMeta = _.cloneDeep(_.pick(this.remoteMeta, methods))
       const fields = []
       const fieldsMeta = {}
       this.config.fields = []
       // Todo: 未来改成后端处理，生成 serializer, 这里就不用判断类型了
       const typeMapper = {
         string: 'input',
-        boolean: 'switch'
+        boolean: 'switch',
+        choice: 'select'
       }
 
       for (const method of methods) {
-        const filterField = this.remoteMeta[method] || {}
+        const filterField = remoteFieldsMeta[method] || {}
+        const inherited = inheritedParams(filterField)
         // 修改资产、节点时不点击设置按钮也需要获取form表单值暴露出去
         if (Object.prototype.hasOwnProperty.call(this.form, method)) {
           newForm[method] = this.form[method]
@@ -181,6 +189,12 @@ export default {
               type: typeMapper[v.type] || 'input'
             }
             delete item.default
+            if (inherited.includes(k)) {
+              // AutoDataForm also applies remote defaults. Unset task fields must stay
+              // absent so each selected platform can supply its own values.
+              delete v.default
+              item.el = { clearable: true, placeholder: this.$t('InheritPlatformSettings') }
+            }
             fieldsMeta[method].fields.push(k)
             fieldsMeta[method].fieldsMeta[k] = item
           }
@@ -188,6 +202,7 @@ export default {
       }
 
       this.form = newForm
+      this.config.remoteFieldsMeta = remoteFieldsMeta
       this.config.fields = fields
       this.config.fieldsMeta = fieldsMeta
     },
@@ -195,6 +210,14 @@ export default {
       this.visible = true
     },
     onSubmit(form) {
+      for (const [method, params] of Object.entries(form)) {
+        const inherited = inheritedParams(this.remoteMeta[method])
+        if (!inherited.length || !params) continue
+        for (const key of inherited) {
+          if (params[key] == null || params[key] === '') delete params[key]
+        }
+        if (_.isEmpty(params)) delete form[method]
+      }
       this.form = form
       this.$emit('input', form)
       setTimeout(() => {

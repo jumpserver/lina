@@ -1877,7 +1877,6 @@
   "PagePrev": "Página anterior",
   "PamDashboard": "Panel de cuentas privilegiadas",
   "Params": "Parámetros",
-  "ParamsHelpText": "Configuración de parámetros de cambio de contraseña, actualmente solo es efectivo para activos cuya categoría sea servidor.",
   "PassKey": "Clave de acceso",
   "Passkey": "Passkey",
   "PasskeyAddDisableInfo": "Su fuente de autenticación es {source}, no se admite la adición de Passkey.",
@@ -5598,5 +5597,6 @@
     "AllEvents": "Todos los eventos",
     "SelectedEvents": "Eventos seleccionados",
     "AllEventsHelp": "Recibe todos los eventos, incluidos los tipos de evento que se añadan en versiones posteriores."
-  }
+  },
+  "InheritPlatformSettings": "Heredar la configuración de la plataforma"
 }
