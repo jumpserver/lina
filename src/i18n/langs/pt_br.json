@@ -1550,7 +1550,6 @@
   "PagePrev": "Página Anterior",
   "PamDashboard": "Painel de Contas Privilegiadas",
   "Params": "Parâmetro",
-  "ParamsHelpText": "Configurações do parâmetro de alteração de senha, atualmente é válido apenas para ativos da categoria host.",
   "PassKey": "Passkey",
   "Passkey": "Passkey",
   "PasskeyAddDisableInfo": "Sua fonte de autenticação é {source}, a adição de Passkey não é suportada",
@@ -4979,7 +4978,11 @@
     "TaskLogsDetails": "O prazo de retenção conta a partir do início da tarefa ou da última modificação do arquivo de log local do Celery ou do Ansible. O histórico de trabalhos tem um prazo de retenção próprio",
     "JobsHelp": "Histórico e resultados da execução de comandos e playbooks e do envio de arquivos no Centro de trabalho",
     "CloudSyncDetails": "A limpeza é executada a cada 24 horas com base na data de sincronização. Ela também remove tarefas de sincronização expiradas que não estão mais vinculadas a uma conta de nuvem",
-    "LoginLog": "Logs de login dos usuários"
+    "LoginLog": "Logs de login dos usuários",
+    "Notifications": "Notificações",
+    "NotificationsHelp": "As entregas de webhook concluídas após o período de retenção são removidas diariamente às 03:00",
+    "WebhookDeliveries": "Entregas de webhook",
+    "WebhookDeliveriesHelp": "Status das entregas, tentativas e conteúdo dos eventos enviados aos webhooks"
   },
   "AppearanceSettings": {
     "General": "Geral",
@@ -5388,6 +5391,11 @@
   "TicketRDPDesktop": "Área de trabalho remota RDP",
   "TicketAllProtocols": "Todos os protocolos",
   "TicketSelectConnectionMethod": "Selecione um método de conexão para os ativos selecionados.",
+  "PasswordPeers": {
+    "ScanMatches": "Outras contas com a mesma senha nesta verificação",
+    "Rescan": "Execute a verificação novamente para ver as contas.",
+    "NoneVisible": "Nenhuma outra conta visível."
+  },
   "ReportMail": {
     "Subscriptions": "Assinaturas de relatórios",
     "Subscribe": "Assinar",
@@ -5498,6 +5506,19 @@
     "SwitchScopeHint": "Pressione {key} para alterar o escopo da pesquisa",
     "SearchableResources": "Recursos pesquisáveis"
   },
+  "TicketConnection": {
+    "Section": "Cartões de aprovação de chamados",
+    "Status": "Estado da conexão",
+    "Incomplete": "Configuração incompleta",
+    "Connected": "Conectado",
+    "Connecting": "Conectando…",
+    "Reconnecting": "Reconectando…",
+    "AuthError": "Falha na autenticação",
+    "WeComHelp": "Use um bot inteligente com conexão persistente. O cartão só pode ser atualizado ao clicar em um botão.",
+    "FeishuHelp": "Ative os retornos por conexão persistente, assine card.action.trigger e permita a leitura de IDs de usuário.",
+    "SlackHelp": "Ative Socket Mode e Interactivity e conceda connections:write ao token do aplicativo.",
+    "DingTalkHelp": "Ative Stream. No modelo publicado, vincule decision a approve ou reject e exiba botões apenas para pending."
+  },
   "GatewaySettings": "Configurações do gateway",
   "AssetSummary": {
     "Reachable": "Acessível",
@@ -5594,5 +5615,46 @@
   "TreeAmountTipDiscoveredAccountType": "Número de contas descobertas em {type}",
   "TreeAmountTipAccountRiskType": "Número de registros de risco de contas em {type}",
   "TreeRiskOnly": "Apenas riscos",
-  "TreeRiskOnlyHelp": "Mostrar apenas os ativos com registros de risco de contas e seus nós ancestrais. Na árvore de tipos, mostrar apenas as categorias, os tipos e as plataformas correspondentes."
+  "TreeRiskOnlyHelp": "Mostrar apenas os ativos com registros de risco de contas e seus nós ancestrais. Na árvore de tipos, mostrar apenas as categorias, os tipos e as plataformas correspondentes.",
+  "ChatAIAuditSessionScope": "Os comandos são agrupados por sessão de terminal. Os comandos de IA desta sessão podem vir de conversas diferentes.",
+  "Webhooks": {
+    "Webhook": "Webhook",
+    "Notice": "Envia os eventos selecionados para um endpoint HTTP ou um bot de grupo. Os webhooks são globais e recebem eventos de todas as organizações e eventos do sistema.",
+    "Request": "Requisição",
+    "Events": "Eventos",
+    "Event": "Evento",
+    "EventID": "ID do evento",
+    "URL": "URL",
+    "URLHelp": "HTTP ou HTTPS. Endereços de loopback, link local e metadados de nuvem são rejeitados. A URL salva é exibida mascarada.",
+    "Headers": "Cabeçalhos da requisição",
+    "HeadersHelp": "Cabeçalhos fixos, como um token de autorização. Os valores salvos não podem ser visualizados; ao atualizar, todos os cabeçalhos são substituídos.",
+    "HeaderName": "Nome",
+    "HeaderValue": "Valor",
+    "Secret": "Segredo de assinatura",
+    "SavedValue": "Salvo",
+    "BodyTemplateHelp": "Um objeto JSON. Os valores de texto podem usar campos do evento como marcadores, por exemplo {example}. Campos disponíveis: {fields}.",
+    "TestSend": "Enviar teste",
+    "TestSuccess": "Requisição de teste entregue (HTTP {status})",
+    "TestFailed": "Falha na requisição de teste (HTTP {status}): {reason}",
+    "AutoDisabled": "Desativado automaticamente",
+    "Deliveries": "Entregas",
+    "Redeliver": "Reenviar",
+    "RedeliverQueued": "Na fila para reenvio",
+    "DeliveryDetail": "Detalhes da entrega",
+    "DeliveryLoadFailed": "Não foi possível carregar a entrega. Tente novamente.",
+    "MetadataLoadFailed": "Não foi possível carregar a lista de eventos. Recarregue a página e tente novamente.",
+    "Attempts": "Tentativas",
+    "AttemptNumber": "Nº",
+    "StatusCode": "Status HTTP",
+    "DurationMs": "Duração (ms)",
+    "Payload": "Conteúdo",
+    "AllEvents": "Todos os eventos",
+    "SelectedEvents": "Eventos selecionados",
+    "AllEventsHelp": "Receber todos os eventos, incluindo os tipos de evento adicionados em versões futuras."
+  },
+  "InheritPlatformSettings": "Herdar configurações da plataforma",
+  "InheritPlatformSettingsHelp": "Deixe este campo em branco para usar a configuração da plataforma de cada ativo.",
+  "WFWithdrawConfirm": "Retirar o chamado {number}?",
+  "WFWaitingForApprover": "Aguardando análise de {name}",
+  "WFRequestWithdrawn": "Solicitação retirada"
 }

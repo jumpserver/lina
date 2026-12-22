@@ -30,6 +30,7 @@ async function workflowPanel() {
     WorkflowMemberSelect: {},
     CcUsers: {},
     TicketValueList: {},
+    TicketReapplyButton: {},
     useDateTime: () => ({}),
     eventBus: { emit() {} },
     stateLabels: {},
@@ -280,21 +281,26 @@ test('workflow polling stays unobtrusive while initial and manual loads show fee
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const panel = await workflowPanel()
   const source = await readFile(
-    new URL('../src/views/tickets/components/WorkflowPanel.vue', import.meta.url), 'utf8'
+    new URL('../src/views/tickets/components/WorkflowPanel.vue', import.meta.url),
+    'utf8'
   )
   const header = parse(source).descriptor.template.content.split('<template v-if="instance">')[0]
   const render = new Function(
-    'Vue', compile(`${header}</IBox>`, { mode: 'function', prefixIdentifiers: true }).code
+    'Vue',
+    compile(`${header}</IBox>`, { mode: 'function', prefixIdentifiers: true }).code
   )(Vue)
   const requests = []
   const vm = bindMethods(panel, {
     ...panel.data(),
     object: { id: 'ticket', org_id: 'org', workflow_instance: 'workflow' },
     comment: 'Unsent approval opinion',
-    $axios: { get(url) {
-      if (url.includes('/tickets/tickets/')) return Promise.resolve({ state: { value: 'pending' } })
-      return new Promise((resolve, reject) => requests.push({ resolve, reject }))
-    } }
+    $axios: {
+      get(url) {
+        if (url.includes('/tickets/tickets/'))
+          return Promise.resolve({ state: { value: 'pending' } })
+        return new Promise((resolve, reject) => requests.push({ resolve, reject }))
+      }
+    }
   })
   for (const key of ['workflowKey', 'requestConfig']) {
     Object.defineProperty(vm, key, { get: () => panel.computed[key].call(vm) })
@@ -302,7 +308,12 @@ test('workflow polling stays unobtrusive while initial and manual loads show fee
   async function feedback(mask, spinner) {
     const app = Vue.createSSRApp({ render, setup: () => vm })
     app.config.globalProperties.$t = (key) => key
-    app.component('IBox', { setup: (_, { slots }) => () => Vue.h('div', slots.header?.()) })
+    app.component('IBox', {
+      setup:
+        (_, { slots }) =>
+        () =>
+          Vue.h('div', slots.header?.())
+    })
     app.component('ElButton', ElButton)
     app.component('ElIcon', { render: () => Vue.h('span') })
     app.component('Refresh', { render: () => Vue.h('span') })
@@ -594,6 +605,7 @@ async function timedApproval(deadline) {
       ]
     },
     $store: { state: { users: { profile: { id: 'reviewer' } } } },
+    $route: { name: 'TicketDetail' },
     $emit() {},
     $t: (key) => key
   })
@@ -604,6 +616,43 @@ async function timedApproval(deadline) {
   panel.watch.instance.call(vm, vm.instance)
   return { panel, vm }
 }
+
+test('applicant actions follow the active workflow and the ticket reapply permission independently', async () => {
+  const { vm } = await timedApproval(null)
+  assert.ok(vm.myTask)
+  assert.equal(vm.canWithdraw, false)
+  assert.equal(vm.canReapply, false)
+
+  vm.$store.state.users.profile.id = 'applicant'
+  assert.equal(vm.canWithdraw, true)
+  assert.equal(vm.canReapply, false)
+  vm.object.reapply_action = 'reapply'
+  assert.equal(vm.canReapply, true)
+  vm.$route.name = 'AuditTicketList'
+  assert.equal(vm.canWithdraw, false)
+  assert.equal(vm.canReapply, false)
+
+  vm.$route.name = 'TicketDetail'
+  vm.instance.state = 'cancelled'
+  assert.equal(vm.canWithdraw, false)
+  assert.equal(vm.canReapply, true)
+  assert.equal(vm.applicantHeading, 'WFRequestWithdrawn')
+  vm.instance = null
+  vm.object.workflow_instance = null
+  assert.equal(vm.canReapply, true, 'older tickets may not have a workflow instance')
+  assert.equal(vm.applicantHeading, '')
+})
+
+test('the applicant heading names only a single pending approver', async () => {
+  const { vm } = await timedApproval(null)
+  vm.$t = (key, params) => params?.name || key
+  const tasks = vm.currentNode.tasks
+  tasks[0].assignee_snapshot = { name: 'Alice' }
+  tasks.push({ state: 'approved', assignee_snapshot: { name: 'Bob' } })
+  assert.equal(vm.applicantHeading, 'Alice')
+  tasks[1].state = 'pending'
+  assert.equal(vm.applicantHeading, 'TicketPendingApproval')
+})
 
 test('deadline disables approval controls without waiting for the next poll', async (t) => {
   t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 1000 })
@@ -621,7 +670,7 @@ test('deadline disables approval controls without waiting for the next poll', as
     'utf8'
   )
   const template = source.slice(
-    source.indexOf('<div v-if="myTask || canWithdraw"'),
+    source.indexOf('<div v-if="myTask" class="approval-actions">'),
     source.indexOf('<el-timeline')
   )
   const render = new Function(
@@ -706,24 +755,24 @@ test('deadline timers follow refreshed nodes and stop while the panel is inactiv
   assert.equal(vm.now, 4500)
 })
 
-test('withdrawal asks for a reason while pending approvers keep the decision comment', async () => {
+test('withdrawal and approval have separate, optional comments', async () => {
   const source = await readFile(
     new URL('../src/views/tickets/components/WorkflowPanel.vue', import.meta.url),
     'utf8'
   )
-  const input = source.match(/<el-input\s+v-model="comment"[\s\S]*?\/>/)[0]
-  const render = new Function(
-    'Vue',
-    compile(input, { mode: 'function', prefixIdentifiers: true }).code
-  )(Vue)
-  for (const [myTask, canWithdraw, expected] of [
-    [null, true, 'WFWithdrawReason'],
-    [{ id: 'task' }, false, 'WFDecisionComment'],
-    [{ id: 'task' }, true, 'WFDecisionComment']
+  const inputs = [...source.matchAll(/<el-input\s+v-model="(\w+)"[\s\S]*?\/>/g)]
+  for (const [field, expected] of [
+    ['withdrawReason', 'WFWithdrawReason'],
+    ['comment', 'WFDecisionComment']
   ]) {
+    const input = inputs.find((match) => match[1] === field)[0]
+    const render = new Function(
+      'Vue',
+      compile(input, { mode: 'function', prefixIdentifiers: true }).code
+    )(Vue)
     const app = Vue.createSSRApp({
       render,
-      setup: () => ({ myTask, canWithdraw, comment: '', deadlinePassed: false })
+      setup: () => ({ [field]: '', busy: false, deadlinePassed: false })
     })
     app.config.globalProperties.$t = (key) => key
     app.component('ElInput', ElInput)

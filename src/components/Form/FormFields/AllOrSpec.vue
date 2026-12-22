@@ -24,10 +24,7 @@ export default {
   inheritAttrs: false,
   emits: ['input', 'update:modelValue'],
   props: {
-    value: {
-      type: Array,
-      default: () => []
-    },
+    value: Array,
     select2: {
       type: Object,
       default: () => ({})
@@ -67,7 +64,7 @@ export default {
   },
   methods: {
     syncFromValue(val) {
-      if (!Array.isArray(val) || val.length === 0) {
+      if (!Array.isArray(val)) {
         return
       }
       if (val.indexOf('all') > -1) {

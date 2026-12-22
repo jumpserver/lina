@@ -88,6 +88,7 @@ async function panel(name = 'WorkflowPanel') {
     WorkflowMemberSelect: {},
     CcUsers: {},
     TicketValueList: {},
+    TicketReapplyButton: {},
     TicketResourceAdjustment: {},
     Details: {},
     useDateTime: () => ({}),

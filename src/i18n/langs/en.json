@@ -1626,7 +1626,6 @@
   "PagePrev": "Previous",
   "PamDashboard": "PAM dashboard",
   "Params": "Parameter",
-  "ParamsHelpText": "Password parameter settings, currently only effective for assets of the host type.",
   "PassKey": "Passkey",
   "Passkey": "Passkey",
   "PasskeyAddDisableInfo": "Your authentication source is {source}, and adding a passkey is not supported",
@@ -5037,7 +5036,11 @@
     "TaskLogsDetails": "Retention starts when a task begins or when a local Celery or Ansible log file was last modified. Job history has its own retention setting",
     "JobsHelp": "Run history and results for commands, playbooks and file uploads in the Job center",
     "CloudSyncDetails": "Cleanup runs every 24 hours based on the sync time. It also removes expired sync tasks that are no longer linked to a cloud account",
-    "LoginLog": "User login logs"
+    "LoginLog": "User login logs",
+    "Notifications": "Notifications",
+    "NotificationsHelp": "Finished webhook deliveries past the retention period are removed daily at 03:00",
+    "WebhookDeliveries": "Webhook deliveries",
+    "WebhookDeliveriesHelp": "Delivery status, attempts and event payloads sent to webhooks"
   },
   "AppearanceSettings": {
     "General": "General",
@@ -5414,6 +5417,11 @@
     "PrintersHelp": "Use your local printers from a remote desktop",
     "ClientOptionsHelp": "Choose which features to enable when you launch a local RDP client or download an RDP file"
   },
+  "PasswordPeers": {
+    "ScanMatches": "Other accounts with the same password at scan time",
+    "Rescan": "Run the check again to view matching accounts.",
+    "NoneVisible": "No other accounts are visible."
+  },
   "ReportMail": {
     "Subscriptions": "Report subscriptions",
     "Subscribe": "Subscribe",
@@ -5523,6 +5531,19 @@
     "SwitchScopeHint": "Press {key} to switch search scope",
     "SearchableResources": "Searchable resources"
   },
+  "TicketConnection": {
+    "Section": "Ticket approval cards",
+    "Status": "Connection status",
+    "Incomplete": "Missing credentials or template",
+    "Connected": "Connected",
+    "Connecting": "Connecting…",
+    "Reconnecting": "Reconnecting…",
+    "AuthError": "Authentication failed",
+    "WeComHelp": "Use a smart bot in persistent connection mode. Only a button click can refresh the original card.",
+    "FeishuHelp": "Select persistent connections for callbacks, subscribe to card.action.trigger and grant access to user IDs.",
+    "SlackHelp": "Enable Socket Mode and Interactivity. Grant connections:write to the app-level token.",
+    "DingTalkHelp": "Enable Stream mode. In the published template, bind decision to approve or reject and show buttons only for pending."
+  },
   "GatewaySettings": "Gateway settings",
   "AssetSummary": {
     "Reachable": "Reachable",
@@ -5619,5 +5640,46 @@
   "TreeAmountTipDiscoveredAccountType": "Number of accounts discovered in this {type}",
   "TreeAmountTipAccountRiskType": "Number of account risk records in this {type}",
   "TreeRiskOnly": "Show risks only",
-  "TreeRiskOnlyHelp": "Show only assets with account risk records and their ancestor nodes. In the type tree, show only the corresponding categories, types and platforms."
+  "TreeRiskOnlyHelp": "Show only assets with account risk records and their ancestor nodes. In the type tree, show only the corresponding categories, types and platforms.",
+  "ChatAIAuditSessionScope": "Commands are linked by terminal session. AI commands in this session may come from different conversations.",
+  "Webhooks": {
+    "Webhook": "Webhook",
+    "Notice": "Send selected events to an HTTP endpoint or a chat group bot. Webhooks are global and receive events from every organization as well as system events.",
+    "Request": "Request",
+    "Events": "Events",
+    "Event": "Event",
+    "EventID": "Event ID",
+    "URL": "URL",
+    "URLHelp": "HTTP or HTTPS. Loopback, link-local and cloud metadata addresses are rejected. A saved URL is shown masked.",
+    "Headers": "Request headers",
+    "HeadersHelp": "Static headers, such as an authorization token. Saved values cannot be viewed; updating replaces all headers.",
+    "HeaderName": "Name",
+    "HeaderValue": "Value",
+    "Secret": "Signing secret",
+    "SavedValue": "Saved",
+    "BodyTemplateHelp": "A JSON object. String values can use event fields as placeholders, such as {example}. Available fields: {fields}.",
+    "TestSend": "Send test",
+    "TestSuccess": "Test request delivered (HTTP {status})",
+    "TestFailed": "Test request failed (HTTP {status}): {reason}",
+    "AutoDisabled": "Auto-disabled",
+    "Deliveries": "Deliveries",
+    "Redeliver": "Redeliver",
+    "RedeliverQueued": "Queued for redelivery",
+    "DeliveryDetail": "Delivery details",
+    "DeliveryLoadFailed": "The delivery could not be loaded. Try again.",
+    "MetadataLoadFailed": "The event list could not be loaded. Reload the page and try again.",
+    "Attempts": "Attempts",
+    "AttemptNumber": "No.",
+    "StatusCode": "HTTP status",
+    "DurationMs": "Duration (ms)",
+    "Payload": "Payload",
+    "AllEvents": "All events",
+    "SelectedEvents": "Selected events",
+    "AllEventsHelp": "Receive every event, including event types added in later versions."
+  },
+  "InheritPlatformSettings": "Inherit platform settings",
+  "InheritPlatformSettingsHelp": "Leave this blank to use the platform setting for each asset.",
+  "WFWithdrawConfirm": "Withdraw ticket {number}?",
+  "WFWaitingForApprover": "Waiting for {name} to review",
+  "WFRequestWithdrawn": "Request withdrawn"
 }

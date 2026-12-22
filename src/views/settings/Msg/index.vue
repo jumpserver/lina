@@ -17,10 +17,20 @@ import MsgTemplate from '@/views/settings/Msg/MsgTemplate/index.vue'
 import Subscribe from './Subscribe/index.vue'
 import SMS from './SMS/index.vue'
 import Announcement from './Announcement/index.vue'
+import Webhook from './Webhook/index.vue'
 
 export default {
   name: 'Index',
-  components: { TabPage, Email, MsgTemplate, Subscribe, SMS, Announcement, SettingsFieldHelp },
+  components: {
+    TabPage,
+    Email,
+    MsgTemplate,
+    Subscribe,
+    SMS,
+    Announcement,
+    Webhook,
+    SettingsFieldHelp
+  },
   data() {
     return {
       activeMenu: 'Email',
@@ -54,6 +64,13 @@ export default {
           name: 'Announcement',
           contentCentered: false,
           hidden: !this.$hasPerm('settings.change_announcement')
+        },
+        {
+          title: this.$t('Webhooks.Webhook'),
+          name: 'Webhook',
+          contentCentered: false,
+          hidden:
+            !this.$hasPerm('notifications.view_webhook') || !this.$store.getters.hasValidLicense
         }
       ]
     }
@@ -65,7 +82,8 @@ export default {
         SMS: this.$t('SMSSettings.Notice'),
         MsgTemplate: this.$t('NotificationTemplates.Notice'),
         Subscribe: this.$t('SubscriptionSettings.Notice'),
-        Announcement: this.$t('AnnouncementSettings.Notice')
+        Announcement: this.$t('AnnouncementSettings.Notice'),
+        Webhook: this.$t('Webhooks.Notice')
       }
       return messages[this.activeMenu] || ''
     }

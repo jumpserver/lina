@@ -18,7 +18,7 @@ import {
   DateFormatter,
   DetailFormatter
 } from '@/components/Table/TableFormatters'
-import { copy } from '@/utils/common/index'
+import { copy, newURL } from '@/utils/common/index'
 import request from '@/utils/request'
 import { hasPermission } from '@/utils/jms/permission'
 import { agentAuditRoute } from './routes'
@@ -35,6 +35,19 @@ const router = useRouter()
 const { t } = useI18n()
 const organizationId = computed(() => props.orgId || store.getters.currentOrg?.id)
 const orgHeaders = () => ({ 'X-JMS-ORG': organizationId.value })
+const isSessionActions = computed(() => props.kind === 'actions' && !!props.sessionId)
+
+function requestSessionActions(url, config) {
+  // Saved filters from the global action list can override extraQuery.
+  const { pathname, searchParams } = newURL(url)
+  for (const key of [...searchParams.keys()]) {
+    if (key.startsWith('session_id__') || key === 'session_id!') searchParams.delete(key)
+  }
+  searchParams.set('session_id', props.sessionId)
+  searchParams.set('include_command', '1')
+  return request({ ...config, url: `${pathname}?${searchParams}` })
+}
+
 const headerActions = computed(() => ({
   hasLeftActions: false,
   hasImport: false,
@@ -46,7 +59,12 @@ const headerActions = computed(() => ({
     : {}),
   searchConfig: {
     getUrlQuery: true,
-    excludeFields: props.kind === 'sessions' ? ['account'] : props.sessionId ? ['session_id'] : []
+    excludeFields:
+      props.kind === 'sessions'
+        ? ['account']
+        : isSessionActions.value
+          ? ['session_id']
+          : ['command']
   }
 }))
 const primaryColumn = computed(() => (props.kind === 'sessions' ? 'operation' : 'kind'))
@@ -54,7 +72,7 @@ const canViewActions = computed(() => hasPermission('terminal.view_agentaction')
 const columnsMeta = computed(() => ({
   [primaryColumn.value]: {
     label: t(props.kind === 'sessions' ? 'AgentSessions' : 'Operation'),
-    minWidth: '270px',
+    minWidth: isSessionActions.value ? '140px' : '270px',
     formatter: DetailFormatter,
     formatterArgs: {
       can: true,
@@ -62,6 +80,16 @@ const columnsMeta = computed(() => ({
       getRoute: ({ row }) => agentAuditRoute(props.kind, row.id, row.org_id || organizationId.value)
     }
   },
+  ...(isSessionActions.value
+    ? {
+        command: {
+          label: t('Command'),
+          minWidth: '300px',
+          showOverflowTooltip: true,
+          sortable: false
+        }
+      }
+    : {}),
   user_display: { label: t('User'), minWidth: '130px' },
   status: { label: t('Status'), minWidth: '130px' },
   ...(props.kind === 'sessions'
@@ -123,12 +151,23 @@ const tableConfig = computed(() => ({
   url: `/api/v1/terminal/agent/audit/${props.kind}/`,
   axiosConfig: { raw: 1, headers: orgHeaders() },
   extraQuery: props.sessionId ? { session_id: props.sessionId } : {},
+  ...(isSessionActions.value
+    ? {
+        request: requestSessionActions,
+        loadErrorMessage: t('LoadFailed'),
+        columnOrder: 'configured'
+      }
+    : {}),
   columnsExclude: props.kind === 'sessions' ? ['id'] : [],
   columns: [
     ...new Set([...Object.keys(columnsMeta.value), 'account', 'client_id', 'asset_id', 'protocol'])
   ],
   columnsShow: {
-    min: [primaryColumn.value, ...(columnsMeta.value.actions ? ['actions'] : [])],
+    min: [
+      primaryColumn.value,
+      ...(isSessionActions.value ? ['command'] : []),
+      ...(columnsMeta.value.actions ? ['actions'] : [])
+    ],
     default: Object.keys(columnsMeta.value)
   },
   columnsMeta: { actions: { has: false }, ...columnsMeta.value }

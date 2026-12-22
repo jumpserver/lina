@@ -19,14 +19,18 @@
       @submit="onSubmitVariable"
     />
     <ConfirmRunAssetsDialog
-      v-model:visible="showConfirmRunAssetsDialog"
+      v-if="confirmation"
+      visible
       :is-running="isRunning"
-      :assets="classifiedAssets"
-      @submit="onConfirmRunAsset"
+      :assets="confirmation.classified"
+      :initial-selection="confirmation.assets"
+      :changes="confirmation.changes"
+      @update:visible="confirmation = null"
+      @submit="execute"
     />
     <div class="job-container">
       <div class="select-assets">
-        <SelectJobAssetDialog @change="handleSelectAssets" />
+        <SelectJobAssetDialog allow-nodes @change="handleSelectAssets" />
       </div>
       <div class="transition-box">
         <CodeEditor v-if="ready" v-model="command" :options="cmOptions" :toolbar="toolbar" />
@@ -34,7 +38,7 @@
           <QuickJobTerm
             ref="xterm"
             :show-tool-bar="true"
-            :select-assets="selectAssets"
+            :select-assets="lastRun?.assets"
             :xterm-config="xtermConfig"
             :execution-info="executionInfo"
             @view-assets="viewConfirmRunAssets"
@@ -46,7 +50,7 @@
 </template>
 
 <script>
-import { isEqual as _isequal, omit as _omit } from 'lodash-es'
+import { cloneDeep, isEqual } from 'lodash-es'
 import QuickJobTerm from '@/views/ops/Adhoc/components/QuickJobTerm.vue'
 import CodeEditor from '@/components/Form/FormFields/CodeEditor'
 import Page from '@/layout/components/Page'
@@ -88,7 +92,7 @@ export default {
       showOpenAdhocDialog: false,
       showOpenAdhocSaveDialog: false,
       showSetVariableDialog: false,
-      showConfirmRunAssetsDialog: false,
+      confirmation: null,
       runas: '',
       runasPolicy: 'skip',
       chdir: '',
@@ -142,19 +146,15 @@ export default {
             el: {
               autoComplete: true,
               query: (query, cb) => {
-                const { hosts, nodes } = this.getSelectedNodesAndHosts()
+                const { assets, nodes } = this.targets
 
-                if (hosts.length === 0 && nodes.length === 0) {
+                if (!assets.length && !nodes.length) {
                   this.$message.warning(`${this.$t('RequiredAssetOrNode')}`)
                   return cb([])
                 }
                 cb([]) // 先返回空，避免输入时出现下拉闪烁
                 this.$axios
-                  .post('/api/v1/ops/username-hints/', {
-                    nodes: nodes,
-                    assets: hosts,
-                    query: query
-                  })
+                  .post('/api/v1/ops/username-hints/', { assets, nodes, query })
                   .then((data) => {
                     const ns = data.map((item) => {
                       return { value: item.username }
@@ -338,15 +338,9 @@ export default {
       },
       variableFormData: [],
       variableQueryParam: '',
-      classifiedAssets: {
-        error: [],
-        runnable: [],
-        skipped: []
-      },
-      selectAssets: [],
-      selectNodes: [],
-      selectHosts: [],
-      lastRequestPayload: null
+      targets: { assets: [], nodes: [] },
+      inheritedIds: new Set(),
+      lastRun: null
     }
   },
   computed: {
@@ -382,8 +376,9 @@ export default {
     async initData() {
       this.recoverStatus()
     },
-    handleSelectAssets(assets) {
-      this.selectHosts = assets
+    handleSelectAssets(assets, nodes = [], inheritedIds = new Set()) {
+      this.targets = { assets: [...assets], nodes }
+      this.inheritedIds = inheritedIds
     },
     recoverStatus() {
       if (this.$route.query.taskId) {
@@ -470,96 +465,114 @@ export default {
       }, 1000)
     },
 
-    getSelectedNodesAndHosts() {
-      const hosts = this.selectHosts
-      const nodes = []
-      return { hosts, nodes }
+    prepareRun({ assets, nodes }) {
+      return {
+        request: {
+          assets,
+          nodes,
+          module: this.module,
+          runas: this.runas,
+          runas_policy: this.runasPolicy
+        },
+        job: {
+          args: this.command,
+          timeout: this.timeout,
+          chdir: this.chdir || undefined,
+          parameters: cloneDeep(this.parameters)
+        }
+      }
     },
-    shouldReRequest(payload) {
-      if (!this.lastRequestPayload) return true
-      const current = _omit(payload, ['args'])
-      const last = _omit(this.lastRequestPayload, ['args'])
-      return !_isequal(current, last)
-    },
-    execute() {
-      // const size = 'rows=' + this.xterm.rows + '&cols=' + this.xterm.cols
-      const { hosts, nodes } = this.getSelectedNodesAndHosts()
-      if (this.selectHosts.length === 0) {
-        this.$message.error(this.$tc('RequiredAssetOrNode'))
-        return
-      }
-      if (this.command.length === 0) {
-        this.$message.error(this.$tc('RequiredContent'))
-        return
-      }
-      if (!this.runas) {
-        this.$message.error(this.$tc('RequiredRunas'))
-        return
-      }
-      const payload = {
-        assets: hosts,
-        nodes: nodes,
-        module: this.module,
-        args: this.command,
-        runas: this.runas,
-        runas_policy: this.runasPolicy
-      }
-      if (!this.shouldReRequest(payload)) {
-        this.onConfirmRunAsset(this.selectAssets, this.selectNodes)
-        return
+    async classify(run) {
+      let { request } = run
+      const previous = this.lastRun
+      if (
+        !request.nodes.length &&
+        request.assets === previous?.request.assets &&
+        isEqual(request, previous.request) &&
+        !previous.classified.error.length
+      ) {
+        if (!previous.recheck) {
+          run.classified = previous.classified
+          return previous.assets
+        }
+        // A retry must recheck the confirmed subset, not expand it to the sidebar selection.
+        request = { ...request, assets: previous.assets }
       }
 
-      this.lastRequestPayload = { ...payload }
-      this.$axios
-        .post('/api/v1/ops/classified-hosts/', {
-          ...payload
-        })
-        .then((data) => {
-          this.classifiedAssets = data
-          if (this.classifiedAssets.error.length === 0) {
-            this.onConfirmRunAsset(hosts, nodes)
-          } else {
-            this.showConfirmRunAssetsDialog = true
-          }
-        })
+      // Compare membership, including manual picks, even if the count hasn't changed.
+      const expected = new Set(request.nodes.length ? this.inheritedIds : [])
+      for (const id of request.assets) expected.add(id)
+      const data = await this.$axios.post('/api/v1/ops/classified-hosts/', request)
+      run.classified = data
+      const selected = []
+      let added = 0
+      for (const { id } of data.runnable) {
+        if (expected.delete(id)) selected.push(id)
+        else added++
+      }
+      for (const { id } of data.error) {
+        if (!expected.delete(id)) added++
+      }
+      const removed = expected.size
+      if (data.error.length || added || removed) {
+        const changes = added || removed ? { added, removed } : null
+        this.confirmation = { request, job: run.job, classified: data, assets: selected, changes }
+        return
+      }
+      return selected
     },
-    onConfirmRunAsset(assets, nodes) {
-      const data = {
-        assets: assets,
-        nodes: nodes,
-        module: this.module,
-        args: this.command,
-        runas: this.runas,
-        runas_policy: this.runasPolicy,
-        instant: true,
-        is_periodic: false,
-        timeout: this.timeout
+    async execute(confirmedIds) {
+      const button = this.toolbar.left.run
+      if (button.disabled || this.isRunning) return
+      if (Boolean(this.confirmation) !== Boolean(confirmedIds)) return
+      const run = this.confirmation || this.prepareRun(this.targets)
+      if (confirmedIds?.length === 0 || (!run.request.assets.length && !run.request.nodes.length)) {
+        return this.$message.error(this.$tc('RequiredAssetOrNode'))
       }
-      if (this.chdir) {
-        data.chdir = this.chdir
-      }
-      if (this.parameters) {
-        data.parameters = this.parameters
-      }
-      createJob(data)
-        .then((res) => {
-          this.executionInfo.timeCost = 0
-          this.executionInfo.summary = null
-          this.executionInfo.status = { value: 'running', label: this.$t('Running') }
-          this.currentTaskId = res.task_id
-          this.xtermConfig = { taskId: this.currentTaskId, type: 'shortcut_cmd' }
-          this.setCostTimeInterval()
-          this.writeExecutionOutput()
-          this.setBtn()
-          this.selectAssets = assets
-          this.selectNodes = nodes
+      if (!run.job.args) return this.$message.error(this.$tc('RequiredContent'))
+      if (!run.request.runas) return this.$message.error(this.$tc('RequiredRunas'))
+
+      button.disabled = true
+      try {
+        if (run.recheck) {
+          run.request = { ...run.request, assets: confirmedIds, nodes: [] }
+          confirmedIds = null
+        }
+        const ids = confirmedIds || (await this.classify(run))
+        if (!ids) return
+        // Freeze this execution's targets. Core would otherwise expand the nodes again.
+        const res = await createJob({
+          ...run.request,
+          ...run.job,
+          assets: ids,
+          nodes: [],
+          instant: true,
+          is_periodic: false
         })
-        .catch(() => {
-          this.lastRequestPayload = null
-        })
+        this.lastRun = { request: run.request, classified: run.classified, assets: ids }
+        this.executionInfo.timeCost = 0
+        this.executionInfo.summary = null
+        this.executionInfo.status = { value: 'running', label: this.$t('Running') }
+        this.currentTaskId = res.task_id
+        this.xtermConfig = { taskId: this.currentTaskId, type: 'shortcut_cmd' }
+        this.setCostTimeInterval()
+        this.writeExecutionOutput()
+        this.setBtn()
+      } catch (error) {
+        if (this.lastRun && run.classified === this.lastRun.classified) this.lastRun.recheck = true
+        if (!error.response) this.$message.error(error.message || this.$t('Failed'))
+      } finally {
+        button.disabled = this.$store.getters.currentOrgIsRoot
+      }
     },
     viewConfirmRunAssets() {
-      this.showConfirmRunAssetsDialog = true
+      if (!this.lastRun || this.toolbar.left.run.disabled) return
+      const run = this.prepareRun(this.lastRun.request)
+      this.confirmation = {
+        ...this.lastRun,
+        ...run,
+        recheck: this.lastRun.recheck || !isEqual(run.request, this.lastRun.request)
+      }
     },
     stop() {
       stopJob({ task_id: this.currentTaskId })

@@ -1550,7 +1550,6 @@
   "PagePrev": "Trang trước",
   "PamDashboard": "Bảng điều khiển tài khoản đặc quyền",
   "Params": "Tham số",
-  "ParamsHelpText": "Miền là vị trí của tài sản, có thể là trung tâm dữ liệu, đám mây công cộng hoặc VPC. Trong miền có thể thiết lập cổng mạng, khi mạng không thể kết nối trực tiếp, bạn có thể sử dụng cổng để đăng nhập vào tài sản.",
   "PassKey": "Passkey",
   "Passkey": "Passkey",
   "PasskeyAddDisableInfo": "Nguồn xác thực của bạn là {source}, không hỗ trợ thêm Passkey",
@@ -4980,7 +4979,11 @@
     "TaskLogsDetails": "Thời gian lưu trữ được tính từ lúc bắt đầu tác vụ hoặc lần sửa đổi gần nhất của tệp nhật ký Celery và Ansible lưu cục bộ. Lịch sử chạy công việc có thời gian lưu trữ riêng",
     "JobsHelp": "Trạng thái và kết quả chạy lệnh, thực thi playbook hoặc tải tệp lên trong Trung tâm công việc",
     "CloudSyncDetails": "Cứ 24 giờ, hệ thống dọn dẹp bản ghi dựa trên thời điểm đồng bộ. Các tác vụ đồng bộ đã hết hạn lưu trữ và không còn liên kết với tài khoản đám mây cũng bị xóa",
-    "LoginLog": "Nhật ký đăng nhập của người dùng"
+    "LoginLog": "Nhật ký đăng nhập của người dùng",
+    "Notifications": "Thông báo",
+    "NotificationsHelp": "Các lần gửi webhook đã hoàn tất quá thời hạn lưu giữ sẽ bị xóa hằng ngày lúc 03:00",
+    "WebhookDeliveries": "Lịch sử gửi webhook",
+    "WebhookDeliveriesHelp": "Trạng thái gửi, các lần thử và nội dung sự kiện gửi đến webhook"
   },
   "AppearanceSettings": {
     "General": "Cài đặt chung",
@@ -5390,6 +5393,11 @@
   "TicketRDPDesktop": "Máy tính từ xa RDP",
   "TicketAllProtocols": "Tất cả giao thức",
   "TicketSelectConnectionMethod": "Chọn phương thức kết nối cho các tài sản đã chọn.",
+  "PasswordPeers": {
+    "ScanMatches": "Các tài khoản khác có cùng mật khẩu tại thời điểm kiểm tra",
+    "Rescan": "Chạy lại kiểm tra để xem các tài khoản.",
+    "NoneVisible": "Không có tài khoản nào khác mà bạn có thể xem."
+  },
   "ReportMail": {
     "Subscriptions": "Đăng ký báo cáo",
     "Subscribe": "Đăng ký",
@@ -5500,6 +5508,19 @@
     "SwitchScopeHint": "Nhấn {key} để đổi phạm vi tìm kiếm",
     "SearchableResources": "Tài nguyên có thể tìm kiếm"
   },
+  "TicketConnection": {
+    "Section": "Thẻ phê duyệt phiếu",
+    "Status": "Trạng thái kết nối",
+    "Incomplete": "Chưa cấu hình đầy đủ",
+    "Connected": "Đã kết nối",
+    "Connecting": "Đang kết nối…",
+    "Reconnecting": "Đang kết nối lại…",
+    "AuthError": "Xác thực thất bại",
+    "WeComHelp": "Dùng bot thông minh ở chế độ kết nối liên tục. Chỉ cập nhật được thẻ gốc khi nhấn nút.",
+    "FeishuHelp": "Chọn kết nối liên tục cho callback, đăng ký card.action.trigger và cấp quyền đọc ID người dùng.",
+    "SlackHelp": "Bật Socket Mode và Interactivity, cấp quyền connections:write cho mã ứng dụng.",
+    "DingTalkHelp": "Bật Stream. Trong mẫu đã xuất bản, gắn decision với approve hoặc reject và chỉ hiện nút khi ở trạng thái pending."
+  },
   "GatewaySettings": "Cài đặt cổng vào",
   "AssetSummary": {
     "Reachable": "Có thể kết nối",
@@ -5596,5 +5617,46 @@
   "TreeAmountTipDiscoveredAccountType": "Số tài khoản được phát hiện trong {type} hiện tại",
   "TreeAmountTipAccountRiskType": "Số bản ghi rủi ro tài khoản trong {type} hiện tại",
   "TreeRiskOnly": "Chỉ hiện rủi ro",
-  "TreeRiskOnlyHelp": "Chỉ hiển thị các tài sản có bản ghi rủi ro tài khoản và các nút cấp trên của chúng. Trong cây loại, chỉ hiển thị các danh mục, loại và nền tảng tương ứng."
+  "TreeRiskOnlyHelp": "Chỉ hiển thị các tài sản có bản ghi rủi ro tài khoản và các nút cấp trên của chúng. Trong cây loại, chỉ hiển thị các danh mục, loại và nền tảng tương ứng.",
+  "ChatAIAuditSessionScope": "Các lệnh được liên kết theo phiên thiết bị đầu cuối. Lệnh AI trong cùng một phiên có thể đến từ các cuộc trò chuyện khác nhau.",
+  "Webhooks": {
+    "Webhook": "Webhook",
+    "Notice": "Gửi các sự kiện đã chọn đến địa chỉ HTTP hoặc bot nhóm. Webhook là cấu hình toàn cục và nhận sự kiện của mọi tổ chức cũng như sự kiện hệ thống.",
+    "Request": "Yêu cầu",
+    "Events": "Sự kiện",
+    "Event": "Sự kiện",
+    "EventID": "ID sự kiện",
+    "URL": "URL",
+    "URLHelp": "Hỗ trợ HTTP hoặc HTTPS. Không chấp nhận địa chỉ loopback, link-local và địa chỉ metadata đám mây. URL đã lưu được hiển thị dạng che.",
+    "Headers": "Header yêu cầu",
+    "HeadersHelp": "Header cố định, chẳng hạn token xác thực. Không thể xem giá trị đã lưu; khi cập nhật, toàn bộ header sẽ được thay thế.",
+    "HeaderName": "Tên",
+    "HeaderValue": "Giá trị",
+    "Secret": "Khóa ký",
+    "SavedValue": "Đã lưu",
+    "BodyTemplateHelp": "Một đối tượng JSON. Giá trị chuỗi có thể dùng trường sự kiện làm phần giữ chỗ, ví dụ {example}. Các trường có sẵn: {fields}.",
+    "TestSend": "Gửi thử",
+    "TestSuccess": "Đã gửi yêu cầu thử (HTTP {status})",
+    "TestFailed": "Yêu cầu thử thất bại (HTTP {status}): {reason}",
+    "AutoDisabled": "Tự động tắt",
+    "Deliveries": "Lịch sử gửi",
+    "Redeliver": "Gửi lại",
+    "RedeliverQueued": "Đã đưa vào hàng đợi gửi lại",
+    "DeliveryDetail": "Chi tiết lần gửi",
+    "DeliveryLoadFailed": "Không tải được lần gửi. Hãy thử lại.",
+    "MetadataLoadFailed": "Không tải được danh sách sự kiện. Hãy tải lại trang và thử lại.",
+    "Attempts": "Các lần thử",
+    "AttemptNumber": "STT",
+    "StatusCode": "Trạng thái HTTP",
+    "DurationMs": "Thời gian (ms)",
+    "Payload": "Nội dung",
+    "AllEvents": "Tất cả sự kiện",
+    "SelectedEvents": "Sự kiện đã chọn",
+    "AllEventsHelp": "Nhận mọi sự kiện, bao gồm cả các loại sự kiện được thêm trong các phiên bản sau."
+  },
+  "InheritPlatformSettings": "Kế thừa cài đặt của nền tảng",
+  "InheritPlatformSettingsHelp": "Để trống để sử dụng cài đặt của nền tảng tương ứng với từng tài sản.",
+  "WFWithdrawConfirm": "Bạn có muốn rút phiếu {number} không?",
+  "WFWaitingForApprover": "Đang chờ {name} xem xét",
+  "WFRequestWithdrawn": "Đã rút yêu cầu"
 }

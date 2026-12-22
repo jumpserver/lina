@@ -101,10 +101,16 @@ export const constantRoutes = [
     hidden: true
   },
   {
-    // The dynamic tickets route removes this branch when the user lacks its
-    // permission. Keep a lower-priority fallback so direct access is not blank.
+    // Keep lower-priority fallbacks for direct links when ticket routes are
+    // filtered out by the license or the user's permissions.
     path: '/tickets/workflows/:pathMatch(.*)*',
     name: 'WorkflowForbidden',
+    component: () => import('@/views/403'),
+    hidden: true
+  },
+  {
+    path: '/tickets/tickets/:pathMatch(.*)*',
+    name: 'TicketForbidden',
     component: () => import('@/views/403'),
     hidden: true
   },

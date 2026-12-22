@@ -44,11 +44,27 @@
         >
           <div class="asset-selected-items">
             <div class="asset-selected-items__header">
-              {{ $t('AssetSelectSelectedCount', { count: rowSelected.length }) }}
+              {{ $t('AssetSelectSelectedCount', { count: selectionSummary.count }) }}
             </div>
             <el-scrollbar class="asset-selected-items__scroll" max-height="260px">
-              <div v-if="rowsAdd.length" class="asset-selected-items__list">
-                <div v-for="row in rowsAdd" :key="row.id" class="asset-selected-items__row">
+              <div
+                v-if="nodeSelection?.nodes.length || selectionSummary.rows.length"
+                class="asset-selected-items__list"
+              >
+                <div
+                  v-for="node in nodeSelection?.nodes"
+                  :key="node.id"
+                  class="asset-selected-items__row"
+                >
+                  <el-checkbox :model-value="true" @change="nodeSelection.remove(node.id)">
+                    <el-icon><Folder /></el-icon> {{ node.name }} ({{ node.assetIds.length }})
+                  </el-checkbox>
+                </div>
+                <div
+                  v-for="row in selectionSummary.rows"
+                  :key="row.id"
+                  class="asset-selected-items__row"
+                >
                   <el-checkbox
                     :model-value="isRowSelected(row)"
                     @change="toggleSelectedItem(row, $event)"
@@ -69,7 +85,7 @@
           </div>
           <template #reference>
             <el-button class="asset-selected-items__trigger">
-              <span>{{ $t('ResourceSelectSelected') }} ({{ rowSelected.length }})</span>
+              <span>{{ $t('ResourceSelectSelected') }} ({{ selectionSummary.count }})</span>
               <el-icon
                 :class="{ 'is-open': selectedItemsVisible }"
                 class="asset-selected-items__arrow"
@@ -86,6 +102,7 @@
 
 <script>
 import AssetTreeTable from '@/components/Apps/AssetTreeTable/index.vue'
+import { summarizeSelection } from '@/components/Apps/GrantedAssets/nodeSelection'
 import Dialog from '@/components/Dialog/index.vue'
 import * as _ from 'lodash-es'
 
@@ -107,6 +124,8 @@ export default {
       type: Array,
       default: () => []
     },
+    nodeSelection: Object,
+    initialRows: Array,
     visible: {
       type: Boolean,
       default: false
@@ -176,11 +195,12 @@ export default {
   },
   data() {
     const vm = this
+    const initialIds = new Set(this.value)
     return {
       selectedItemsVisible: false,
       keepRowOnDeselect: false,
       rowSelected: _.cloneDeep(this.value) || [],
-      rowsAdd: [],
+      rowsAdd: this.initialRows?.filter((row) => initialIds.has(row.id)) || [],
       tableConfig: {
         name: `AssetSelectDialog_${new URL(this.baseUrl, location.origin).pathname.replaceAll(
           '/',
@@ -188,7 +208,10 @@ export default {
         )}`,
         url: this.baseUrl,
         hasTree: true,
-        canSelect: this.canSelect,
+        canSelect: this.nodeSelection
+          ? (row, index) => !vm.nodeSelection.assetIds.has(row.id) && vm.canSelect(row, index)
+          : this.canSelect,
+        getInheritedSelection: this.nodeSelection ? () => vm.nodeSelection.assetIds : undefined,
         plainTextCells: this.plainTextCells,
         savePageSize: false,
         paginationSize: Math.min(Math.max(this.pageSize, 1), 100),
@@ -237,10 +260,14 @@ export default {
     }
   },
   computed: {
+    selectionSummary() {
+      return summarizeSelection(this.rowSelected, this.rowsAdd, this.nodeSelection?.assetIds)
+    },
     dialogTitle() {
       return this.title || this.$tc('AssetManagement')
     },
     dialogAttrs() {
+      if (this.nodeSelection?.loading) return { ...this.$attrs, disabledStatus: true }
       return { ...this.$attrs }
     },
     selectedItemsPopperClass() {
@@ -300,6 +327,7 @@ export default {
       this.$emit('update:visible', val)
     },
     handleConfirm() {
+      if (this.nodeSelection?.loading) return
       this.pruneDeselectedRows()
       this.$emit('update:visible', false)
       this.$emit('confirm', this.rowSelected, this.rowsAdd)

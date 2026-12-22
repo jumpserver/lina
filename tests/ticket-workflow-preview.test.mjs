@@ -22,12 +22,13 @@ const panel = new Function(
   'WorkflowMemberSelect',
   'CcUsers',
   'TicketValueList',
+  'TicketReapplyButton',
   'useDateTime',
   'formatTicketUser',
   parse(source)
     .descriptor.script.content.replace(/^import .*$/gm, '')
     .replace('export default', 'return')
-)({}, {}, {}, {}, {}, () => ({}), formatTicketUser)
+)({}, {}, {}, {}, {}, {}, () => ({}), formatTicketUser)
 const messages = JSON.parse(
   await readFile(new URL('../src/i18n/langs/zh.json', import.meta.url), 'utf8')
 )

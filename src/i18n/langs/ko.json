@@ -1550,7 +1550,6 @@
   "PagePrev": "이전 페이지",
   "PamDashboard": "특권 계정 대시보드",
   "Params": "매개변수",
-  "ParamsHelpText": "비밀번호 변경 매개변수 설정, 현재 호스트 종류 자산에만 적용됩니다.",
   "PassKey": "패스키",
   "Passkey": "패스키",
   "PasskeyAddDisableInfo": "인증 소스가 {source}이므로 Passkey 추가를 지원하지 않습니다",
@@ -4973,7 +4972,11 @@
     "TaskLogsDetails": "실행 기록은 태스크 시작 시각, 로컬 Celery 및 Ansible 로그는 파일의 마지막 수정 시각부터 보관 기간을 계산합니다. ‘작업 센터’의 실행 기록 보관 기간은 별도로 설정합니다",
     "JobsHelp": "‘작업 센터’에서 명령이나 Playbook을 실행하거나 파일을 업로드한 상태와 결과",
     "CloudSyncDetails": "동기화 시각을 기준으로 24시간마다 기록을 정리합니다. 더 이상 클라우드 계정에 연결되어 있지 않고 보관 기간이 지난 동기화 태스크도 삭제합니다",
-    "LoginLog": "사용자 로그인 로그"
+    "LoginLog": "사용자 로그인 로그",
+    "Notifications": "알림",
+    "NotificationsHelp": "보존 기간이 지난 완료된 Webhook 전송 기록은 매일 03:00에 삭제됩니다",
+    "WebhookDeliveries": "Webhook 전송 기록",
+    "WebhookDeliveriesHelp": "Webhook 전송 상태, 시도 기록 및 이벤트 내용"
   },
   "AppearanceSettings": {
     "General": "기본 설정",
@@ -5390,6 +5393,11 @@
   "TicketRDPDesktop": "RDP 원격 데스크톱",
   "TicketAllProtocols": "모든 프로토콜",
   "TicketSelectConnectionMethod": "선택한 자산의 연결 방식을 선택하세요.",
+  "PasswordPeers": {
+    "ScanMatches": "검사 당시 같은 비밀번호를 사용한 다른 계정",
+    "Rescan": "다시 검사하면 확인할 수 있습니다.",
+    "NoneVisible": "조회할 수 있는 다른 계정이 없습니다."
+  },
   "ReportMail": {
     "Subscriptions": "보고서 구독",
     "Subscribe": "구독",
@@ -5500,6 +5508,19 @@
     "SwitchScopeHint": "{key} 키를 눌러 검색 범위를 전환합니다",
     "SearchableResources": "검색 가능한 리소스"
   },
+  "TicketConnection": {
+    "Section": "티켓 승인 카드",
+    "Status": "연결 상태",
+    "Incomplete": "설정 미완료",
+    "Connected": "연결됨",
+    "Connecting": "연결 중…",
+    "Reconnecting": "다시 연결 중…",
+    "AuthError": "인증 실패",
+    "WeComHelp": "지속 연결 모드의 스마트 봇을 사용하세요. 버튼을 클릭할 때만 원본 카드가 업데이트됩니다.",
+    "FeishuHelp": "콜백에 지속 연결을 선택하고 card.action.trigger를 구독한 후 사용자 ID 조회 권한을 부여하세요.",
+    "SlackHelp": "Socket Mode와 Interactivity를 활성화하고 앱 토큰에 connections:write 권한을 부여하세요.",
+    "DingTalkHelp": "Stream 모드를 켜고 게시된 템플릿의 decision을 approve 또는 reject에 연결하여 pending일 때만 버튼을 표시하세요."
+  },
   "GatewaySettings": "게이트웨이 설정",
   "AssetSummary": {
     "Reachable": "연결 가능",
@@ -5596,5 +5617,46 @@
   "TreeAmountTipDiscoveredAccountType": "이 {type}에서 발견된 계정 수",
   "TreeAmountTipAccountRiskType": "이 {type}의 계정 위험 기록 수",
   "TreeRiskOnly": "위험만 보기",
-  "TreeRiskOnlyHelp": "계정 위험 기록이 있는 자산과 해당 자산의 상위 노드만 표시합니다. 유형 트리에는 관련 카테고리, 유형 및 플랫폼만 표시합니다."
+  "TreeRiskOnlyHelp": "계정 위험 기록이 있는 자산과 해당 자산의 상위 노드만 표시합니다. 유형 트리에는 관련 카테고리, 유형 및 플랫폼만 표시합니다.",
+  "ChatAIAuditSessionScope": "명령은 터미널 세션별로 연결됩니다. 같은 터미널 세션의 AI 명령은 서로 다른 대화에서 나온 것일 수 있습니다.",
+  "Webhooks": {
+    "Webhook": "Webhook",
+    "Notice": "선택한 이벤트를 HTTP 엔드포인트 또는 그룹 봇으로 전송합니다. Webhook은 전역 설정이며 모든 조직의 이벤트와 시스템 이벤트를 수신합니다.",
+    "Request": "요청",
+    "Events": "이벤트",
+    "Event": "이벤트",
+    "EventID": "이벤트 ID",
+    "URL": "URL",
+    "URLHelp": "HTTP 또는 HTTPS를 지원합니다. 루프백, 링크 로컬, 클라우드 메타데이터 주소는 사용할 수 없습니다. 저장된 URL은 마스킹되어 표시됩니다.",
+    "Headers": "요청 헤더",
+    "HeadersHelp": "인증 토큰과 같은 고정 헤더입니다. 저장된 값은 볼 수 없으며, 수정하면 모든 헤더가 교체됩니다.",
+    "HeaderName": "이름",
+    "HeaderValue": "값",
+    "Secret": "서명 키",
+    "SavedValue": "설정됨",
+    "BodyTemplateHelp": "JSON 객체입니다. 문자열 값에서 {example}처럼 이벤트 필드를 자리표시자로 사용할 수 있습니다. 사용 가능한 필드: {fields}.",
+    "TestSend": "테스트 전송",
+    "TestSuccess": "테스트 요청이 전달되었습니다(HTTP {status})",
+    "TestFailed": "테스트 요청 실패(HTTP {status}): {reason}",
+    "AutoDisabled": "자동 중지됨",
+    "Deliveries": "전송 기록",
+    "Redeliver": "다시 전송",
+    "RedeliverQueued": "다시 전송 대기열에 추가했습니다",
+    "DeliveryDetail": "전송 상세",
+    "DeliveryLoadFailed": "전송 기록을 불러오지 못했습니다. 다시 시도하세요.",
+    "MetadataLoadFailed": "이벤트 목록을 불러오지 못했습니다. 페이지를 새로고침한 후 다시 시도하세요.",
+    "Attempts": "시도 기록",
+    "AttemptNumber": "번호",
+    "StatusCode": "HTTP 상태",
+    "DurationMs": "소요 시간(ms)",
+    "Payload": "페이로드",
+    "AllEvents": "모든 이벤트",
+    "SelectedEvents": "선택한 이벤트",
+    "AllEventsHelp": "이후 버전에서 추가되는 이벤트 유형을 포함하여 모든 이벤트를 수신합니다."
+  },
+  "InheritPlatformSettings": "플랫폼 설정 상속",
+  "InheritPlatformSettingsHelp": "비워 두면 각 자산이 속한 플랫폼의 설정을 사용합니다.",
+  "WFWithdrawConfirm": "티켓 {number}을(를) 철회하시겠습니까?",
+  "WFWaitingForApprover": "{name}님의 검토 대기 중",
+  "WFRequestWithdrawn": "신청이 철회되었습니다"
 }

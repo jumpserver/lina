@@ -7,9 +7,6 @@
     :heading="heading"
     :get-title="(row) => row.title || $t('TicketDetail')"
   >
-    <template #headingRightSide>
-      <TicketReapplyButton :ticket="ticket" />
-    </template>
     <component :is="config.activeMenu" :object="ticket" />
   </GenericDetailPage>
 </template>
@@ -19,11 +16,9 @@ import { buildTicketHeading } from '@/views/tickets/heading'
 import { GenericDetailPage, TabPage } from '@/layout/components'
 import TicketDetail from './TicketDetail'
 import TicketActivity from '../../components/TicketActivity'
-import TicketReapplyButton from '../../components/TicketReapplyButton.vue'
 
 export default {
   components: {
-    TicketReapplyButton,
     GenericDetailPage,
     TicketDetail,
     TicketActivity,

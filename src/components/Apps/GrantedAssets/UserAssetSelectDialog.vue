@@ -6,6 +6,7 @@
     :additional-tree-views="additionalTreeViews"
     :base-url="baseUrl"
     :can-select="canSelect"
+    :node-selection="nodeSelection"
     :page-size="pageSize"
     :plain-text-cells="plainTextCells"
     :remember-tree-view="false"
@@ -23,6 +24,8 @@
 
 <script>
 import AssetDialog from '@/components/Apps/AssetSelect/dialog.vue'
+import { hasUUID } from '@/utils/common/index'
+import { isDescendant, loadNodeAssetIds, nodeAssetIds } from './nodeSelection'
 import {
   FAVORITE_TREE_NAME,
   TYPE_TREE_NAME,
@@ -59,6 +62,7 @@ export default {
       type: Array,
       default: () => []
     },
+    nodeValue: Array,
     title: {
       type: String,
       default: ''
@@ -127,8 +131,15 @@ export default {
     }
 
     return {
+      selectedNodes: [...(this.nodeValue || [])],
+      nodeRequest: null,
       treeSetting: {
         ...commonTreeSetting,
+        nodeCheckbox: this.nodeValue && {
+          visible: (node) => node.meta?.type === 'node' && hasUUID(String(node.meta.data?.id)),
+          props: this.nodeCheckboxProps,
+          change: this.toggleNode
+        },
         dataSource: authorizationTreeDataSource,
         settingsCacheKey: `${this.settingsCacheKey}:authorization-tree`,
         treeIcon: 'nav-monitors',
@@ -190,6 +201,18 @@ export default {
     }
   },
   computed: {
+    inheritedIds() {
+      return nodeAssetIds(this.selectedNodes)
+    },
+    nodeSelection() {
+      if (!this.nodeValue) return null
+      return {
+        nodes: this.selectedNodes,
+        assetIds: this.inheritedIds,
+        remove: this.removeNode,
+        loading: !!this.nodeRequest
+      }
+    },
     dialogTitle() {
       return (
         this.title ||
@@ -202,7 +225,46 @@ export default {
       return copyUrlQuery(this.baseUrl, this.favoriteBaseUrl)
     }
   },
+  beforeUnmount() {
+    this.nodeRequest?.abort()
+  },
   methods: {
+    nodeCheckboxProps(node) {
+      const key = node.meta.data.tree_key
+      const inherited = this.selectedNodes.some((n) => isDescendant(key, n.key))
+      return {
+        modelValue: inherited || this.selectedNodes.some((n) => n.key === key),
+        disabled: inherited || !!this.nodeRequest,
+        indeterminate: this.selectedNodes.some((n) => isDescendant(n.key, key)),
+        title: this.$t('AssetScopeWithDescendants')
+      }
+    },
+    removeNode(id) {
+      this.selectedNodes = this.selectedNodes.filter((n) => n.id !== id)
+    },
+    async toggleNode(node, checked) {
+      const { id, tree_key: key } = node.meta.data
+      if (!checked) return this.removeNode(id)
+      if (this.nodeRequest) return
+      const controller = new AbortController()
+      this.nodeRequest = controller
+      try {
+        const assetIds = await loadNodeAssetIds(this.$axios, this.baseUrl, node, controller.signal)
+        if (controller.signal.aborted) return
+        if (!assetIds.length) {
+          this.$message.warning(`${node.name} (${this.$t('NoData')})`)
+          return
+        }
+        this.selectedNodes = [
+          ...this.selectedNodes.filter((n) => !isDescendant(n.key, key)),
+          { id, key, name: node.name, assetIds }
+        ]
+      } catch {
+        if (!controller.signal.aborted) this.$message.error(this.$t('LoadFailed'))
+      } finally {
+        this.nodeRequest = null
+      }
+    },
     handleTreeViewChange(payload) {
       const name = payload?.name || payload?.item?.name
       if (!name) {
@@ -221,7 +283,8 @@ export default {
       this.$refs.assetDialog?.updateTableUrl(getTypeAssetsUrl(this.baseUrl, node))
     },
     handleConfirm(assetIds, assetRows) {
-      this.$emit('confirm', assetIds, assetRows)
+      if (!this.nodeValue) return this.$emit('confirm', assetIds, assetRows)
+      this.$emit('confirm', assetIds, assetRows, this.selectedNodes)
     },
     handleCancel() {
       this.$emit('update:visible', false)

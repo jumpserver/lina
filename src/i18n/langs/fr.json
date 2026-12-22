@@ -1570,7 +1570,6 @@
   "PagePrev": "Précédent",
   "PamDashboard": "Tableau de bord PAM",
   "Params": "Paramètre",
-  "ParamsHelpText": "Paramètres du mot de passe, actuellement effectifs uniquement pour les actifs de type hôte.",
   "PassKey": "Clé d'accès",
   "Passkey": "Clé d'accès",
   "PasskeyAddDisableInfo": "Votre source d'authentification est {source}, et l'ajout d'une clé d'accès n'est pas pris en charge",
@@ -5071,7 +5070,11 @@
     "TaskLogsDetails": "La durée de conservation débute au lancement de la tâche ou à la dernière modification du fichier journal local de Celery ou d’Ansible. L’historique des travaux dispose de son propre réglage",
     "JobsHelp": "Historique et résultats des commandes, des playbooks et des envois de fichiers dans le Centre de tâches",
     "CloudSyncDetails": "Le nettoyage s’effectue toutes les 24 heures selon la date de synchronisation. Il supprime aussi les tâches de synchronisation expirées qui ne sont plus liées à un compte cloud",
-    "LoginLog": "Journaux de connexion des utilisateurs"
+    "LoginLog": "Journaux de connexion des utilisateurs",
+    "Notifications": "Notifications",
+    "NotificationsHelp": "Les livraisons de webhook terminées au-delà de la durée de conservation sont supprimées chaque jour à 03:00",
+    "WebhookDeliveries": "Livraisons de webhook",
+    "WebhookDeliveriesHelp": "Statut des livraisons, tentatives et contenu des événements envoyés aux webhooks"
   },
   "AppearanceSettings": {
     "General": "Général",
@@ -5481,6 +5484,11 @@
   "TicketRDPDesktop": "Bureau à distance RDP",
   "TicketAllProtocols": "Tous les protocoles",
   "TicketSelectConnectionMethod": "Sélectionnez une méthode de connexion pour les actifs sélectionnés.",
+  "PasswordPeers": {
+    "ScanMatches": "Autres comptes utilisant le même mot de passe lors du contrôle",
+    "Rescan": "Relancez le contrôle pour afficher les comptes correspondants.",
+    "NoneVisible": "Aucun autre compte visible."
+  },
   "ReportMail": {
     "Subscriptions": "Abonnements aux rapports",
     "Subscribe": "S’abonner",
@@ -5591,6 +5599,19 @@
     "SwitchScopeHint": "Appuyez sur {key} pour changer le périmètre de recherche",
     "SearchableResources": "Ressources à rechercher"
   },
+  "TicketConnection": {
+    "Section": "Cartes d’approbation des tickets",
+    "Status": "État de la connexion",
+    "Incomplete": "Configuration incomplète",
+    "Connected": "Connecté",
+    "Connecting": "Connexion…",
+    "Reconnecting": "Reconnexion…",
+    "AuthError": "Échec de l’authentification",
+    "WeComHelp": "Utilisez un bot intelligent en connexion persistante. Seul un clic sur un bouton actualise la carte.",
+    "FeishuHelp": "Activez les rappels par connexion persistante, abonnez-vous à card.action.trigger et autorisez la lecture des ID utilisateur.",
+    "SlackHelp": "Activez Socket Mode et Interactivity et accordez connections:write au jeton d’application.",
+    "DingTalkHelp": "Activez Stream. Dans le modèle publié, liez decision à approve ou reject et affichez les boutons uniquement pour pending."
+  },
   "GatewaySettings": "Paramètres de la passerelle",
   "AssetSummary": {
     "Reachable": "Accessible",
@@ -5687,5 +5708,46 @@
   "TreeAmountTipDiscoveredAccountType": "Nombre de comptes découverts dans ce groupe ({type})",
   "TreeAmountTipAccountRiskType": "Nombre d’enregistrements de risques liés aux comptes de ce nœud ({type})",
   "TreeRiskOnly": "Risques uniquement",
-  "TreeRiskOnlyHelp": "Afficher uniquement les actifs dont les comptes présentent des risques enregistrés, ainsi que leurs nœuds ancêtres. Dans l’arborescence des types, afficher uniquement les catégories, types et plateformes correspondants."
+  "TreeRiskOnlyHelp": "Afficher uniquement les actifs dont les comptes présentent des risques enregistrés, ainsi que leurs nœuds ancêtres. Dans l’arborescence des types, afficher uniquement les catégories, types et plateformes correspondants.",
+  "ChatAIAuditSessionScope": "Les commandes sont regroupées par session de terminal. Les commandes IA de cette session peuvent provenir de plusieurs conversations.",
+  "Webhooks": {
+    "Webhook": "Webhook",
+    "Notice": "Envoie les événements sélectionnés vers un point de terminaison HTTP ou un bot de groupe. Les webhooks sont globaux et reçoivent les événements de toutes les organisations ainsi que les événements système.",
+    "Request": "Requête",
+    "Events": "Événements",
+    "Event": "Événement",
+    "EventID": "ID de l'événement",
+    "URL": "URL",
+    "URLHelp": "HTTP ou HTTPS. Les adresses de bouclage, lien local et métadonnées cloud sont refusées. L'URL enregistrée est affichée masquée.",
+    "Headers": "En-têtes de requête",
+    "HeadersHelp": "En-têtes fixes, comme un jeton d'autorisation. Les valeurs enregistrées ne peuvent pas être affichées ; la mise à jour remplace tous les en-têtes.",
+    "HeaderName": "Nom",
+    "HeaderValue": "Valeur",
+    "Secret": "Secret de signature",
+    "SavedValue": "Enregistré",
+    "BodyTemplateHelp": "Un objet JSON. Les valeurs textuelles peuvent utiliser les champs de l'événement comme espaces réservés, par exemple {example}. Champs disponibles : {fields}.",
+    "TestSend": "Envoyer un test",
+    "TestSuccess": "Requête de test livrée (HTTP {status})",
+    "TestFailed": "Échec de la requête de test (HTTP {status}) : {reason}",
+    "AutoDisabled": "Désactivé automatiquement",
+    "Deliveries": "Livraisons",
+    "Redeliver": "Relivrer",
+    "RedeliverQueued": "Mis en file pour une nouvelle livraison",
+    "DeliveryDetail": "Détails de la livraison",
+    "DeliveryLoadFailed": "Impossible de charger la livraison. Réessayez.",
+    "MetadataLoadFailed": "Impossible de charger la liste des événements. Rechargez la page et réessayez.",
+    "Attempts": "Tentatives",
+    "AttemptNumber": "N°",
+    "StatusCode": "Statut HTTP",
+    "DurationMs": "Durée (ms)",
+    "Payload": "Contenu",
+    "AllEvents": "Tous les événements",
+    "SelectedEvents": "Événements sélectionnés",
+    "AllEventsHelp": "Recevoir tous les événements, y compris les types d’événements ajoutés dans les versions ultérieures."
+  },
+  "InheritPlatformSettings": "Hériter des paramètres de la plateforme",
+  "InheritPlatformSettingsHelp": "Laissez ce champ vide pour utiliser le paramètre de la plateforme de chaque actif.",
+  "WFWithdrawConfirm": "Retirer le ticket {number} ?",
+  "WFWaitingForApprover": "En attente de l’avis de {name}",
+  "WFRequestWithdrawn": "Demande retirée"
 }

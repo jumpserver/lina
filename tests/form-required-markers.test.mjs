@@ -50,6 +50,7 @@ async function renderField(data, value = {}) {
           listeners: {},
           options: [],
           helpText: '',
+          choiceHelpText: '',
           hasHelpText: false,
           helpTextContent: ''
         },

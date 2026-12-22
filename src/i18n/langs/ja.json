@@ -1483,7 +1483,6 @@
   "PagePrev": "前のページ",
   "PamDashboard": "特権アカウントダッシュボード",
   "Params": "パラメータ",
-  "ParamsHelpText": "パスワード変更パラメータ設定、現在はプラットフォーム種別がホストのアセットにのみ適用。",
   "PassKey": "パスキー",
   "Passkey": "パスキー",
   "PasskeyAddDisableInfo": "認証ソースは {source} で、Passkeyの追加はサポートされていません",
@@ -4977,7 +4976,11 @@
     "TaskLogsDetails": "保存期間は、実行履歴ではタスクの開始時刻、ローカルの Celery と Ansible のログではファイルの最終更新時刻から計算します。「Actionセンター」のジョブ実行履歴には別の保存期間を設定できます",
     "JobsHelp": "「Actionセンター」でコマンドや Playbook を実行した際、またはファイルをアップロードした際のステータスと結果",
     "CloudSyncDetails": "同期日時を基準に 24 時間ごとに履歴を削除します。クラウドアカウントとの関連付けが解除され、保存期間を過ぎた同期タスクも削除されます",
-    "LoginLog": "ユーザーログインログ"
+    "LoginLog": "ユーザーログインログ",
+    "Notifications": "通知",
+    "NotificationsHelp": "保持期間を過ぎた完了済みの Webhook 配信履歴は毎日 03:00 に削除されます",
+    "WebhookDeliveries": "Webhook 配信履歴",
+    "WebhookDeliveriesHelp": "Webhook への配信状態、試行履歴、イベント内容"
   },
   "AppearanceSettings": {
     "General": "基本設定",
@@ -5394,6 +5397,11 @@
   "TicketRDPDesktop": "RDP リモートデスクトップ",
   "TicketAllProtocols": "すべてのプロトコル",
   "TicketSelectConnectionMethod": "選択した資産の接続方法を選んでください。",
+  "PasswordPeers": {
+    "ScanMatches": "検査時に同じパスワードを使用していた他のアカウント",
+    "Rescan": "再検査すると確認できます。",
+    "NoneVisible": "表示できる他のアカウントはありません。"
+  },
   "ReportMail": {
     "Subscriptions": "レポート購読",
     "Subscribe": "購読する",
@@ -5504,6 +5512,19 @@
     "SwitchScopeHint": "{key} キーで検索範囲を切り替えます",
     "SearchableResources": "検索対象のリソース"
   },
+  "TicketConnection": {
+    "Section": "チケット承認カード",
+    "Status": "接続状態",
+    "Incomplete": "設定が未完了です",
+    "Connected": "接続済み",
+    "Connecting": "接続中…",
+    "Reconnecting": "再接続中…",
+    "AuthError": "認証失敗",
+    "WeComHelp": "長接続モードのスマートボットを使用します。元のカードはボタンを押した時のみ更新できます。",
+    "FeishuHelp": "コールバックを長接続に設定し、card.action.trigger を購読してユーザー ID の取得を許可します。",
+    "SlackHelp": "Socket Mode と Interactivity を有効にして、アプリレベルトークンに connections:write を付与します。",
+    "DingTalkHelp": "Stream モードを有効にし、公開テンプレートの decision に approve または reject を割り当て、pending の時だけボタンを表示します。"
+  },
   "GatewaySettings": "ゲートウェイ設定",
   "AssetSummary": {
     "Reachable": "接続可能",
@@ -5600,5 +5621,46 @@
   "TreeAmountTipDiscoveredAccountType": "この{type}で検出されたアカウント数",
   "TreeAmountTipAccountRiskType": "この{type}のアカウントリスクの記録数",
   "TreeRiskOnly": "リスクのみ表示",
-  "TreeRiskOnlyHelp": "アカウントリスクの記録がある資産とその上位ノードのみを表示します。タイプツリーでは、該当するカテゴリ、タイプ、プラットフォームのみを表示します。"
+  "TreeRiskOnlyHelp": "アカウントリスクの記録がある資産とその上位ノードのみを表示します。タイプツリーでは、該当するカテゴリ、タイプ、プラットフォームのみを表示します。",
+  "ChatAIAuditSessionScope": "コマンドは端末セッションごとに関連付けられます。同じ端末セッションの AI コマンドには、複数の会話からのものが含まれる場合があります。",
+  "Webhooks": {
+    "Webhook": "Webhook",
+    "Notice": "選択したイベントを HTTP エンドポイントまたはグループボットに送信します。Webhook はグローバル設定で、すべての組織のイベントとシステムイベントを受信します。",
+    "Request": "リクエスト",
+    "Events": "イベント",
+    "Event": "イベント",
+    "EventID": "イベント ID",
+    "URL": "URL",
+    "URLHelp": "HTTP または HTTPS を使用できます。ループバック、リンクローカル、クラウドメタデータのアドレスは使用できません。保存済みの URL はマスクして表示されます。",
+    "Headers": "リクエストヘッダー",
+    "HeadersHelp": "認証トークンなどの固定ヘッダーです。保存済みの値は表示できません。更新するとすべてのヘッダーが置き換えられます。",
+    "HeaderName": "名前",
+    "HeaderValue": "値",
+    "Secret": "署名シークレット",
+    "SavedValue": "設定済み",
+    "BodyTemplateHelp": "JSON オブジェクトです。文字列値では {example} のようにイベントフィールドをプレースホルダーとして使用できます。使用可能なフィールド：{fields}。",
+    "TestSend": "テスト送信",
+    "TestSuccess": "テストリクエストが届きました（HTTP {status}）",
+    "TestFailed": "テストリクエストが失敗しました（HTTP {status}）：{reason}",
+    "AutoDisabled": "自動停止",
+    "Deliveries": "配信履歴",
+    "Redeliver": "再配信",
+    "RedeliverQueued": "再配信をキューに追加しました",
+    "DeliveryDetail": "配信の詳細",
+    "DeliveryLoadFailed": "配信履歴を読み込めませんでした。もう一度お試しください。",
+    "MetadataLoadFailed": "イベント一覧を読み込めませんでした。ページを再読み込みしてもう一度お試しください。",
+    "Attempts": "試行履歴",
+    "AttemptNumber": "番号",
+    "StatusCode": "HTTP ステータス",
+    "DurationMs": "所要時間（ミリ秒）",
+    "Payload": "ペイロード",
+    "AllEvents": "すべてのイベント",
+    "SelectedEvents": "指定したイベント",
+    "AllEventsHelp": "今後のバージョンで追加されるイベントタイプを含め、すべてのイベントを受信します。"
+  },
+  "InheritPlatformSettings": "プラットフォームの設定を継承",
+  "InheritPlatformSettingsHelp": "空欄にすると、各資産が属するプラットフォームの設定が適用されます。",
+  "WFWithdrawConfirm": "チケット {number} を取り下げますか？",
+  "WFWaitingForApprover": "{name} の承認待ち",
+  "WFRequestWithdrawn": "申請を取り下げました"
 }
