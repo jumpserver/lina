@@ -5691,5 +5691,6 @@
     "SelectedEvents": "Événements sélectionnés",
     "AllEventsHelp": "Recevoir tous les événements, y compris les types d’événements ajoutés dans les versions ultérieures."
   },
-  "InheritPlatformSettings": "Hériter des paramètres de la plateforme"
+  "InheritPlatformSettings": "Hériter des paramètres de la plateforme",
+  "InheritPlatformSettingsHelp": "Laissez ce champ vide pour utiliser le paramètre de la plateforme de chaque actif."
 }

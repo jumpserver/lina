@@ -6616,6 +6616,16 @@ sources:
     fr: 1650bf1c71dc35
     pt_br: 1650bf1c71dc35
     vi: 1650bf1c71dc35
+  InheritPlatformSettingsHelp:
+    es: 107183ac45a39
+    fr: 107183ac45a39
+    ja: 107183ac45a39
+    ko: 107183ac45a39
+    pt_br: 107183ac45a39
+    ru: 107183ac45a39
+    vi: 107183ac45a39
+    zh: 107183ac45a39
+    zh_hant: 107183ac45a39
   InitialAccount:
     fr: 16875dd99ed703
     pt_br: 16875dd99ed703

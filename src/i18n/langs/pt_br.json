@@ -5598,5 +5598,6 @@
     "SelectedEvents": "Eventos selecionados",
     "AllEventsHelp": "Receber todos os eventos, incluindo os tipos de evento adicionados em versões futuras."
   },
-  "InheritPlatformSettings": "Herdar configurações da plataforma"
+  "InheritPlatformSettings": "Herdar configurações da plataforma",
+  "InheritPlatformSettingsHelp": "Deixe este campo em branco para usar a configuração da plataforma de cada ativo."
 }

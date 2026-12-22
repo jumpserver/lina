@@ -5623,5 +5623,6 @@
     "SelectedEvents": "Selected events",
     "AllEventsHelp": "Receive every event, including event types added in later versions."
   },
-  "InheritPlatformSettings": "Inherit platform settings"
+  "InheritPlatformSettings": "Inherit platform settings",
+  "InheritPlatformSettingsHelp": "Leave this blank to use the platform setting for each asset."
 }

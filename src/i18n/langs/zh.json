@@ -5623,5 +5623,6 @@
     "SelectedEvents": "指定事件",
     "AllEventsHelp": "接收所有事件，包括以后版本新增的事件类型。"
   },
-  "InheritPlatformSettings": "继承平台设置"
+  "InheritPlatformSettings": "继承平台设置",
+  "InheritPlatformSettingsHelp": "留空时，使用各资产所属平台的设置。"
 }

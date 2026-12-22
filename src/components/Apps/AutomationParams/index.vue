@@ -194,6 +194,9 @@ export default {
               // absent so each selected platform can supply its own values.
               delete v.default
               item.el = { clearable: true, placeholder: this.$t('InheritPlatformSettings') }
+              if (v.style?.choice_help_text) {
+                item.emptyChoiceHelpText = this.$t('InheritPlatformSettingsHelp')
+              }
             }
             fieldsMeta[method].fields.push(k)
             fieldsMeta[method].fieldsMeta[k] = item

@@ -5604,5 +5604,6 @@
     "SelectedEvents": "指定したイベント",
     "AllEventsHelp": "今後のバージョンで追加されるイベントタイプを含め、すべてのイベントを受信します。"
   },
-  "InheritPlatformSettings": "プラットフォームの設定を継承"
+  "InheritPlatformSettings": "プラットフォームの設定を継承",
+  "InheritPlatformSettingsHelp": "空欄にすると、各資産が属するプラットフォームの設定が適用されます。"
 }
