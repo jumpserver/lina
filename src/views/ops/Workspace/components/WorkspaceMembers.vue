@@ -87,6 +87,8 @@ export default {
       },
       headerActions: {
         hasCreate: this.canManage,
+        // Member permissions are not RBAC permissions: the workspace role decides.
+        canCreate: this.canManage,
         createTitle: this.$t('OpsWorkspace.AddMember'),
         onCreate: () => {
           vm.showAddDialog = true

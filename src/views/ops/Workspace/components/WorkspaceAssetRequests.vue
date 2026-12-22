@@ -132,6 +132,7 @@ export default {
       },
       headerActions: {
         hasCreate: this.canRequest,
+        canCreate: this.canRequest,
         createTitle: this.$t('OpsWorkspace.RequestAssets'),
         onCreate: () => {
           vm.showRequestDialog = true

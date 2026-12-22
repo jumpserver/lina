@@ -6,18 +6,35 @@ import {
   getStoredWorkspaceId,
   getWorkspacePerms,
   mayBeMissingWorkspace,
+  memberCandidatesUrl,
   resolveCurrentWorkspace,
   sortWorkspaces,
   storeWorkspaceId
 } from '../src/utils/jms/opsWorkspace.js'
 
-const personal = { id: 'p', name: 'alice', type: { value: 'personal' }, my_role: { value: 'owner' } }
-const team = (id, role, settings = {}) => ({
+const ALL_ACTIONS = ['view', 'run', 'edit', 'stop', 'manage']
+const personal = {
+  id: 'p',
+  name: 'alice',
+  type: { value: 'personal' },
+  my_role: { value: 'owner' },
+  my_actions: ALL_ACTIONS,
+  can_quick_run: true
+}
+// What the backend returns for each role (WORKSPACE_ROLE_ACTIONS in apps/ops/const.py).
+const ROLE_ACTIONS = {
+  viewer: ['view'],
+  operator: ['view', 'run'],
+  maintainer: ['view', 'run', 'edit', 'stop'],
+  owner: ALL_ACTIONS
+}
+const team = (id, role, { canQuickRun, actions } = {}) => ({
   id,
   name: `team-${id}`,
   type: { value: 'team' },
   my_role: role ? { value: role, label: role } : null,
-  settings
+  my_actions: actions || ROLE_ACTIONS[role] || [],
+  can_quick_run: canQuickRun ?? ['owner', 'maintainer'].includes(role)
 })
 
 test('only job center requests carry the selected workspace', () => {
@@ -74,7 +91,7 @@ test('a 404 is only suspicious for requests scoped to a team workspace', () => {
   )
 })
 
-test('roles map to workspace capabilities', () => {
+test('capabilities come from the backend actions', () => {
   const caps = (workspace) => {
     const { view, run, edit, stop, manage, quickRun } = getWorkspacePerms(workspace)
     return { view, run, edit, stop, manage, quickRun }
@@ -105,11 +122,26 @@ test('roles map to workspace capabilities', () => {
   })
   assert.equal(caps(team('a', 'owner')).manage, true)
   assert.equal(caps(team('a', null)).view, false)
+  assert.deepEqual(getWorkspacePerms(team('a', 'operator')).actions, ['view', 'run'])
 })
 
-test('operators quick run only when the workspace allows it', () => {
-  assert.equal(getWorkspacePerms(team('a', 'operator', { allow_operator_quick_run: true })).quickRun, true)
-  assert.equal(getWorkspacePerms(team('a', 'viewer', { allow_operator_quick_run: true })).quickRun, false)
+test('the role is not used to guess actions', () => {
+  // Organization administrators manage workspaces they have no role in.
+  const admin = getWorkspacePerms(team('a', null, { actions: ['view', 'manage'] }))
+  assert.equal(admin.role, '')
+  assert.equal(admin.manage, true)
+  assert.equal(admin.edit, false)
+  // An inactive workspace grants nothing, whatever the role says.
+  assert.equal(getWorkspacePerms(team('a', 'owner', { actions: [] })).view, false)
+  // Missing fields mean no capability.
+  assert.equal(getWorkspacePerms({ type: { value: 'team' } }).view, false)
+  // Choice objects are accepted too.
+  assert.equal(getWorkspacePerms(team('a', null, { actions: [{ value: 'run' }] })).run, true)
+})
+
+test('operators quick run only when the backend allows it', () => {
+  assert.equal(getWorkspacePerms(team('a', 'operator', { canQuickRun: true })).quickRun, true)
+  assert.equal(getWorkspacePerms(team('a', 'viewer')).quickRun, false)
 })
 
 test('the personal workspace belongs to its user', () => {
@@ -118,6 +150,22 @@ test('the personal workspace belongs to its user', () => {
   assert.equal(perms.role, 'owner')
   assert.equal(perms.manage, true)
   assert.equal(perms.quickRun, true)
+  // Before the workspace list loads.
+  const placeholder = getWorkspacePerms(resolveCurrentWorkspace([], ''))
+  assert.equal(placeholder.isPersonal, true)
+  assert.equal(placeholder.edit, true)
+  assert.equal(placeholder.quickRun, true)
+})
+
+test('member candidates are listed by the workspace', () => {
+  assert.equal(
+    memberCandidatesUrl('ws-1'),
+    '/api/v1/ops/my-workspaces/ws-1/member-candidates/?type=user'
+  )
+  assert.equal(
+    memberCandidatesUrl('ws-1', 'user_group'),
+    '/api/v1/ops/my-workspaces/ws-1/member-candidates/?type=user_group'
+  )
 })
 
 test('the selection falls back to the personal workspace', () => {

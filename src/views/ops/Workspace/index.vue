@@ -62,8 +62,8 @@ export default {
   computed: {
     ...mapGetters('opsWorkspace', ['current', 'perms']),
     canManage() {
-      // Organization administrators manage team workspaces of their organization too.
-      return this.perms.manage || this.$hasPerm('ops.change_workspace')
+      // `my_actions` includes the organization administrator override.
+      return this.perms.manage
     },
     canCreate() {
       return this.$hasPerm('ops.add_workspace') && !this.$store.getters.currentOrgIsRoot

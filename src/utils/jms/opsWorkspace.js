@@ -1,14 +1,8 @@
-// Job center workspaces: request header, persisted selection and role capabilities.
+// Job center workspaces: request header, persisted selection and capabilities.
 // Kept free of app imports so it can be unit tested with the Node test runner.
 
 export const WORKSPACE_HEADER = 'X-JMS-WORKSPACE'
-export const WORKSPACE_ROLES = ['owner', 'maintainer', 'operator', 'viewer']
-export const WORKSPACE_ROLE_ACTIONS = {
-  viewer: ['view'],
-  operator: ['view', 'run'],
-  maintainer: ['view', 'run', 'edit', 'stop'],
-  owner: ['view', 'run', 'edit', 'stop', 'manage']
-}
+export const WORKSPACE_ACTIONS = ['view', 'run', 'edit', 'stop', 'manage']
 
 const STORAGE_PREFIX = 'jms_ops_workspace:'
 const OPS_API_PATTERN = /\/api\/v1\/ops\//
@@ -102,11 +96,15 @@ export function sortWorkspaces(workspaces) {
   })
 }
 
+// Used until the workspace list loads. The backend gives users every action in their
+// personal workspace.
 export const PERSONAL_WORKSPACE_PLACEHOLDER = Object.freeze({
   id: '',
   name: '',
   type: { value: 'personal' },
   my_role: { value: 'owner' },
+  my_actions: WORKSPACE_ACTIONS,
+  can_quick_run: true,
   settings: {}
 })
 
@@ -121,24 +119,30 @@ export function resolveCurrentWorkspace(workspaces, currentId) {
 }
 
 /**
- * What the current user may do in a workspace. Mirrors the backend role table:
- * quick runs (ad hoc commands, file uploads) need the edit role unless the
- * workspace lets operators quick run. The personal workspace belongs to its user.
+ * What the current user may do in a workspace, as computed by the backend:
+ * `my_actions` covers workspace roles and the organization administrator override,
+ * and `can_quick_run` whether ad hoc commands and file uploads are allowed.
  */
 export function getWorkspacePerms(workspace) {
   const isTeam = isTeamWorkspace(workspace)
-  const role = isTeam ? workspace?.my_role?.value || '' : 'owner'
-  const actions = new Set(WORKSPACE_ROLE_ACTIONS[role] || [])
-  const allowOperatorQuickRun = Boolean(workspace?.settings?.allow_operator_quick_run)
+  const list = Array.isArray(workspace?.my_actions) ? workspace.my_actions : []
+  const actions = new Set(list.map((item) => item?.value ?? item))
   return {
-    role,
+    role: workspace?.my_role?.value || '',
     isTeam,
     isPersonal: !isTeam,
+    actions: WORKSPACE_ACTIONS.filter((action) => actions.has(action)),
     view: actions.has('view'),
     run: actions.has('run'),
     edit: actions.has('edit'),
     stop: actions.has('stop'),
     manage: actions.has('manage'),
-    quickRun: actions.has('edit') || (allowOperatorQuickRun && actions.has('run'))
+    quickRun: Boolean(workspace?.can_quick_run)
   }
+}
+
+// Users or user groups of the workspace organization that managers can add as members.
+export function memberCandidatesUrl(workspaceId, type = 'user') {
+  const query = new URLSearchParams({ type })
+  return `/api/v1/ops/my-workspaces/${workspaceId}/member-candidates/?${query}`
 }

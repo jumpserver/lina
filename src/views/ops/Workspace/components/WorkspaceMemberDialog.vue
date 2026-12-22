@@ -14,6 +14,7 @@
 <script>
 import Dialog from '@/components/Dialog/index.vue'
 import { GenericCreateUpdateForm } from '@/layout/components'
+import { memberCandidatesUrl } from '@/utils/jms/opsWorkspace'
 import { getRoleOptions } from './roles'
 
 const URL = '/api/v1/ops/workspace-members/'
@@ -24,6 +25,7 @@ function relatedId(value) {
 }
 
 // Adds a user or a user group of the workspace organization with a workspace role.
+// Candidates come from the workspace, so owners need no user or user group permission.
 export default {
   name: 'WorkspaceMemberDialog',
   components: { Dialog, GenericCreateUpdateForm },
@@ -33,8 +35,6 @@ export default {
   },
   emits: ['update:visible', 'added'],
   data() {
-    // User groups can only be listed with the user group view permission.
-    const canSelectGroups = this.$hasPerm('users.view_usergroup')
     const roleOptions = getRoleOptions(this.$t)
     return {
       form: {
@@ -49,7 +49,6 @@ export default {
           member_type: {
             label: this.$t('Type'),
             type: 'radio-group',
-            hidden: () => !canSelectGroups,
             options: [
               { label: this.$t('User'), value: 'user' },
               { label: this.$t('UserGroup'), value: 'user_group' }
@@ -61,8 +60,7 @@ export default {
             el: {
               multiple: false,
               ajax: {
-                // Regular users can search users by name; the backend checks organization membership.
-                url: '/api/v1/users/users/suggestions/',
+                url: memberCandidatesUrl(this.workspace.id, 'user'),
                 transformOption: (item) => ({
                   label: `${item.name}(${item.username})`,
                   value: item.id
@@ -76,7 +74,7 @@ export default {
             el: {
               multiple: false,
               ajax: {
-                url: '/api/v1/users/groups/?fields_size=mini',
+                url: memberCandidatesUrl(this.workspace.id, 'user_group'),
                 transformOption: (item) => ({ label: item.name, value: item.id })
               }
             }
