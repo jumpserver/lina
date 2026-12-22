@@ -5624,5 +5624,8 @@
     "AllEventsHelp": "Receive every event, including event types added in later versions."
   },
   "InheritPlatformSettings": "Inherit platform settings",
-  "InheritPlatformSettingsHelp": "Leave this blank to use the platform setting for each asset."
+  "InheritPlatformSettingsHelp": "Leave this blank to use the platform setting for each asset.",
+  "WFWithdrawConfirm": "Withdraw ticket {number}?",
+  "WFWaitingForApprover": "Waiting for {name} to review",
+  "WFRequestWithdrawn": "Request withdrawn"
 }

@@ -5601,5 +5601,8 @@
     "AllEventsHelp": "Nhận mọi sự kiện, bao gồm cả các loại sự kiện được thêm trong các phiên bản sau."
   },
   "InheritPlatformSettings": "Kế thừa cài đặt của nền tảng",
-  "InheritPlatformSettingsHelp": "Để trống để sử dụng cài đặt của nền tảng tương ứng với từng tài sản."
+  "InheritPlatformSettingsHelp": "Để trống để sử dụng cài đặt của nền tảng tương ứng với từng tài sản.",
+  "WFWithdrawConfirm": "Bạn có muốn rút phiếu {number} không?",
+  "WFWaitingForApprover": "Đang chờ {name} xem xét",
+  "WFRequestWithdrawn": "Đã rút yêu cầu"
 }

@@ -5692,5 +5692,8 @@
     "AllEventsHelp": "Recevoir tous les événements, y compris les types d’événements ajoutés dans les versions ultérieures."
   },
   "InheritPlatformSettings": "Hériter des paramètres de la plateforme",
-  "InheritPlatformSettingsHelp": "Laissez ce champ vide pour utiliser le paramètre de la plateforme de chaque actif."
+  "InheritPlatformSettingsHelp": "Laissez ce champ vide pour utiliser le paramètre de la plateforme de chaque actif.",
+  "WFWithdrawConfirm": "Retirer le ticket {number} ?",
+  "WFWaitingForApprover": "En attente de l’avis de {name}",
+  "WFRequestWithdrawn": "Demande retirée"
 }

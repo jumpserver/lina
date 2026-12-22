@@ -5598,5 +5598,8 @@
     "AllEventsHelp": "Получать все события, включая типы событий, добавленные в следующих версиях."
   },
   "InheritPlatformSettings": "Наследовать настройки платформы",
-  "InheritPlatformSettingsHelp": "Оставьте поле пустым, чтобы использовать настройки платформы каждого актива."
+  "InheritPlatformSettingsHelp": "Оставьте поле пустым, чтобы использовать настройки платформы каждого актива.",
+  "WFWithdrawConfirm": "Отозвать заявку {number}?",
+  "WFWaitingForApprover": "Ожидается решение от {name}",
+  "WFRequestWithdrawn": "Заявка отозвана"
 }

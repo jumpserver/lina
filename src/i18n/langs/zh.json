@@ -5624,5 +5624,8 @@
     "AllEventsHelp": "接收所有事件，包括以后版本新增的事件类型。"
   },
   "InheritPlatformSettings": "继承平台设置",
-  "InheritPlatformSettingsHelp": "留空时，使用各资产所属平台的设置。"
+  "InheritPlatformSettingsHelp": "留空时，使用各资产所属平台的设置。",
+  "WFWithdrawConfirm": "确认撤回工单 {number} 吗？",
+  "WFWaitingForApprover": "等待{name}处理",
+  "WFRequestWithdrawn": "申请已撤回"
 }

@@ -1,5 +1,5 @@
 <template>
-  <el-row :gutter="20">
+  <el-row>
     <el-col :span="24">
       <Session
         v-if="
@@ -56,7 +56,7 @@
         @loaded="workflow = $event"
         @busy="workflowBusy = $event"
       />
-      <Comments v-bind="$attrs" :object="object" />
+      <Comments :key="object.id" v-bind="$attrs" :object="object" />
     </el-col>
   </el-row>
 </template>

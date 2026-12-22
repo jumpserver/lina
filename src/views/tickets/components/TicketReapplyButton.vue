@@ -1,5 +1,10 @@
 <template>
-  <el-button v-if="ticket.reapply_action === 'reapply'" type="primary" @click="reapply">
+  <el-button
+    v-if="ticket.reapply_action === 'reapply'"
+    type="primary"
+    icon="CopyDocument"
+    @click="reapply"
+  >
     {{ $t('TicketReapply') }}
   </el-button>
 </template>

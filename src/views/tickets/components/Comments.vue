@@ -1,5 +1,5 @@
 <template>
-  <div v-loading="loading">
+  <div v-if="canRead" v-loading="loading">
     <IBox class="box">
       <template #header>
         <div class="clearfix ibox-title"><i class="fa fa-comments" /> {{ $t('Message') }}</div>
@@ -19,18 +19,18 @@
         </div>
       </template>
       <slot />
-      <el-form ref="comments" :model="form" label-width="45px" style="padding-top: 20px">
-        <el-form-item v-if="canComment && !isAuditRoute" :label="$tc('Reply')">
+      <el-form
+        v-if="canReply"
+        ref="comments"
+        :model="form"
+        label-width="45px"
+        style="padding-top: 20px"
+      >
+        <el-form-item :label="$tc('Reply')">
           <el-input v-model="form.comments" :autosize="{ minRows: 4 }" type="textarea" />
         </el-form-item>
         <el-form-item style="float: right">
-          <el-button
-            v-if="canComment && !isAuditRoute"
-            :disabled="isClosed"
-            size="small"
-            type="info"
-            @click="handleComment"
-          >
+          <el-button :disabled="isClosed" size="small" type="info" @click="handleComment">
             <i class="fa fa-pencil" /> {{ $t('Reply') }}
           </el-button>
         </el-form-item>
@@ -78,72 +78,67 @@ export default {
     }
   },
   computed: {
-    isAuditRoute() {
-      return this.$route.name === 'AuditTicketList'
-    },
     isClosed() {
       return this.object.status?.value === 'closed'
     },
-    hasActionPerm() {
-      return (this.object.my_tasks || []).length > 0
+    isParticipant() {
+      const userId = this.$store.state.users.profile.id
+      const ticket = this.object
+      if (ticket.applicant === userId || ticket.applicant?.id === userId) return true
+      if (ticket.my_tasks?.length) return true
+      // Core also allows past workflow assignees to comment.
+      return Boolean(
+        ticket.workflow_instance &&
+        ticket.process_map?.some((step) => step.assignees?.includes(userId))
+      )
     },
-    isSelfTicket() {
-      const profile = this.$store.state.users.profile
-      return this.object.applicant === profile.id || this.object.applicant?.id === profile.id
+    canRead() {
+      const userId = this.$store.state.users.profile.id
+      if (!userId || !this.object.id || !this.$hasPerm('tickets.view_ticket')) return false
+      return this.isParticipant || (this.object.cc_users || []).some((user) => user.id === userId)
     },
-    canComment() {
-      const profile = this.$store.state.users.profile
-      const isCcUser = (this.object.cc_users || []).some((user) => user.id === profile.id)
-      return !isCcUser || this.hasActionPerm || this.isSelfTicket
+    canReply() {
+      return this.canRead && this.isParticipant && this.$route.name !== 'AuditTicketList'
+    },
+    commentUrl() {
+      return `/api/v1/tickets/comments/?ticket_id=${this.object.id}`
     }
   },
   setup() {
     return useDateTime()
   },
-  mounted() {
-    this.getComment()
+  watch: {
+    canRead: {
+      immediate: true,
+      handler(allowed) {
+        if (allowed) this.getComment()
+      }
+    }
   },
   methods: {
-    getComment() {
+    async getComment() {
+      if (!this.canRead) return
       this.loading = true
-      const url = `/api/v1/tickets/comments/?ticket_id=${this.object.id}`
-      this.$axios
-        .get(url)
-        .then((res) => {
-          this.comments = res
-        })
-        .catch((err) => {
-          this.$message.error(err)
-        })
-        .finally(() => {
-          this.loading = false
-          this.form.comments = ''
-        })
-    },
-    createComment(successCallback) {
-      const commentText = this.form.comments
-      const ticketId = this.object.id
-      const commentUrl = `/api/v1/tickets/comments/?ticket_id=${this.object.id}`
-      if (!commentText) {
-        return
+      try {
+        this.comments = await this.$axios.get(this.commentUrl)
+      } catch (error) {
+        if (!error.response) this.$message.error(error.message)
+      } finally {
+        this.loading = false
       }
-      const body = {
-        body: commentText,
-        ticket: ticketId
+    },
+    async handleComment() {
+      if (!this.canReply || this.isClosed || !this.form.comments) return
+      try {
+        await this.$axios.post(this.commentUrl, {
+          body: this.form.comments,
+          ticket: this.object.id
+        })
+        this.form.comments = ''
+        await this.getComment()
+      } catch (error) {
+        if (!error.response) this.$message.error(error.message)
       }
-      this.$axios.post(commentUrl, body).then((res) => {
-        if (successCallback) {
-          successCallback()
-        } else {
-          this.reloadPage()
-        }
-      })
-    },
-    handleComment() {
-      this.createComment(this.getComment)
-    },
-    reloadPage() {
-      window.location.reload()
     }
   }
 }
