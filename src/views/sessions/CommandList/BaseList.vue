@@ -176,7 +176,6 @@ export default {
         hasExport: this.$hasPerm('terminal.view_command'),
         hasDatePicker: true,
         searchConfig: {
-          excludeFields: ['ai_only'],
           singleChoiceFields: ['risk_level']
         },
         datePicker: {

@@ -41,20 +41,7 @@
               <el-icon><Check /></el-icon>
               {{ t('ChatAIAuditAccessLogged') }}
             </span>
-            <el-button
-              v-if="canViewCommands"
-              :aria-expanded="showCommands"
-              :icon="showCommands ? 'ArrowUp' : 'ArrowDown'"
-              @click="showCommands = !showCommands"
-            >
-              {{ t('SessionCommands') }}
-            </el-button>
           </header>
-
-          <template v-if="canViewCommands && showCommands">
-            <el-alert :title="t('ChatAIAuditSessionScope')" type="info" :closable="false" />
-            <SessionCommands :object="{ id: selected.session_id }" ai-only />
-          </template>
 
           <section class="audit-message-panel">
             <header class="audit-message-panel__header">
@@ -124,19 +111,12 @@ import { ActionsFormatter, DateFormatter } from '@/components/Table/TableFormatt
 import GenericListTable from '@/layout/components/GenericListTable'
 import Page from '@/layout/components/Page'
 import { hasPermission } from '@/utils/jms/permission'
-import SessionCommands from '@/views/sessions/SessionDetail/SessionCommands.vue'
 
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const selected = ref(null)
 const sessionFilter = computed(() => String(route.query.session_id || ''))
-const showCommands = ref(false)
-const canViewCommands = computed(
-  () =>
-    !!selected.value?.session_id &&
-    hasPermission(['terminal.view_command', 'chat_ai.view_auditconversation'])
-)
 const sessionLink = computed(() => {
   const id = selected.value?.session_id
   const name = 'SessionDetail'
@@ -243,7 +223,6 @@ async function loadDetail() {
   const controller = new AbortController()
   detailAbortController = controller
   selected.value = null
-  showCommands.value = false
   detailError.value = ''
   detailLoading.value = true
   try {
@@ -501,7 +480,6 @@ onBeforeUnmount(() => {
 
 .audit-detail {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
   gap: 18px;
 
   > header {
