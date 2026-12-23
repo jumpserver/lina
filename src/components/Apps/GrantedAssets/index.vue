@@ -178,7 +178,13 @@ export default {
                 isMove: false
               }
             },
-            expandRootInGlobalOrg: true,
+            initialExpandedKeys: ({ nodes }) =>
+              nodes.flatMap((root) => [
+                root.id,
+                ...(root.children || [])
+                  .filter((child) => child.meta?.type === 'category')
+                  .map((child) => child.id)
+              ]),
             lazyLoad: false,
             readOnly: true,
             settingsCacheKey: `user-type-tree:${this.user}`,
