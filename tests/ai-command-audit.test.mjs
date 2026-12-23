@@ -79,6 +79,57 @@ test('session commands keep the standard query and mark AI commands', async () =
   assert.deepEqual(table.columnsShow.default, ['expandCol', 'index', 'input', 'timestamp'])
 })
 
+test('session details and asset details require their own permissions', async () => {
+  const list = await load('sessions/SessionList/BaseList.vue')
+  for (const perm of ['terminal.view_session', 'assets.view_asset']) {
+    const { tableConfig } = list.data.call({
+      columnsExclude: [],
+      extraMoreActions: [],
+      $hasPerm: (key) => key === perm,
+      $i18n: { locale: 'en' },
+      $t: t
+    })
+    assert.equal(tableConfig.columnsMeta.number.formatterArgs.can, perm === 'terminal.view_session')
+    assert.equal(tableConfig.columnsMeta.asset.formatterArgs.can, perm === 'assets.view_asset')
+  }
+})
+
+test('only a manual recalculation of a finished session can update its command count', async (tc) => {
+  const session = Vue.reactive({ id: 'session', is_finished: false, command_amount: 0 })
+  const perms = Vue.reactive(['terminal.view_session', 'terminal.view_command'])
+  const result = { command_amount: 3, has_command: true, previous_command_amount: 0 }
+  const recalculateSessionCommandAmount = tc.mock.fn(async () => result)
+  const emit = tc.mock.fn()
+  const error = tc.mock.fn()
+  const item = await load('sessions/SessionDetail/SessionCommandAmount.vue', {
+    '@/composables/usePermission': {
+      hasPerm: (required) => required.every((p) => perms.includes(p))
+    },
+    '@/api/sessions': { recalculateSessionCommandAmount },
+    'element-plus': { ElMessage: { success() {}, error } },
+    'vue-i18n': { useI18n: () => ({ t }) }
+  })
+  const state = item.setup({ session }, { emit, expose() {} })
+  session.is_finished = true
+  await state.recalculate()
+  session.is_finished = false
+  perms.push('terminal.change_session')
+  await state.recalculate()
+  assert.equal(recalculateSessionCommandAmount.mock.callCount(), 0)
+  session.is_finished = true
+  await Promise.all([state.recalculate(), state.recalculate()])
+  assert.equal(recalculateSessionCommandAmount.mock.callCount(), 1)
+  assert.deepEqual(recalculateSessionCommandAmount.mock.calls[0].arguments, ['session'])
+  assert.deepEqual(emit.mock.calls[0].arguments, ['recalculated', result])
+  recalculateSessionCommandAmount.mock.mockImplementation(async () => {
+    throw { response: { data: { code: 'command_amount_lower' } } }
+  })
+  await state.recalculate()
+  assert.equal(emit.mock.callCount(), 1)
+  assert.equal(error.mock.calls[0].arguments[0], 'SessionCommandCount.Lower')
+  assert.equal(state.loading.value, false)
+})
+
 test('conversation details link only to the bound session with permission', async (tcase) => {
   const canViewSession = Vue.ref(true)
   const page = await load('audits/ChatAIConversationAudit/index.vue', {

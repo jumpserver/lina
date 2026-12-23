@@ -11576,6 +11576,76 @@ sources:
     fr: 1ac9ea5470c850
     pt_br: 1ac9ea5470c850
     vi: 1ac9ea5470c850
+  SessionCommandCount.Changed:
+    es: 1562340174fe9
+    fr: 1562340174fe9
+    ja: 1562340174fe9
+    ko: 1562340174fe9
+    pt_br: 1562340174fe9
+    ru: 1562340174fe9
+    vi: 1562340174fe9
+    zh: 1562340174fe9
+    zh_hant: 1562340174fe9
+  SessionCommandCount.Failed:
+    es: 1df9d8ae1dcfb2
+    fr: 1df9d8ae1dcfb2
+    ja: 1df9d8ae1dcfb2
+    ko: 1df9d8ae1dcfb2
+    pt_br: 1df9d8ae1dcfb2
+    ru: 1df9d8ae1dcfb2
+    vi: 1df9d8ae1dcfb2
+    zh: 1df9d8ae1dcfb2
+    zh_hant: 1df9d8ae1dcfb2
+  SessionCommandCount.Lower:
+    es: d9d6d5c3b0ff5
+    fr: d9d6d5c3b0ff5
+    ja: d9d6d5c3b0ff5
+    ko: d9d6d5c3b0ff5
+    pt_br: d9d6d5c3b0ff5
+    ru: d9d6d5c3b0ff5
+    vi: d9d6d5c3b0ff5
+    zh: d9d6d5c3b0ff5
+    zh_hant: d9d6d5c3b0ff5
+  SessionCommandCount.Recalculate:
+    es: 16b8fc7b546918
+    fr: 16b8fc7b546918
+    ja: 16b8fc7b546918
+    ko: 16b8fc7b546918
+    pt_br: 16b8fc7b546918
+    ru: 16b8fc7b546918
+    vi: 16b8fc7b546918
+    zh: 16b8fc7b546918
+    zh_hant: 16b8fc7b546918
+  SessionCommandCount.Recalculated:
+    es: 123f329c708fba
+    fr: 123f329c708fba
+    ja: 123f329c708fba
+    ko: 123f329c708fba
+    pt_br: 123f329c708fba
+    ru: 123f329c708fba
+    vi: 123f329c708fba
+    zh: 123f329c708fba
+    zh_hant: 123f329c708fba
+  SessionCommandCount.StillActive:
+    es: 158e62b1434c79
+    fr: 158e62b1434c79
+    ja: 158e62b1434c79
+    ko: 158e62b1434c79
+    pt_br: 158e62b1434c79
+    ru: 158e62b1434c79
+    vi: 158e62b1434c79
+    zh: 158e62b1434c79
+    zh_hant: 158e62b1434c79
+  SessionCommandCount.Unavailable:
+    es: 101bacffc463a3
+    fr: 101bacffc463a3
+    ja: 101bacffc463a3
+    ko: 101bacffc463a3
+    pt_br: 101bacffc463a3
+    ru: 101bacffc463a3
+    vi: 101bacffc463a3
+    zh: 101bacffc463a3
+    zh_hant: 101bacffc463a3
   SessionID:
     zh: e5013e0b89f67
     zh_hant: e5013e0b89f67

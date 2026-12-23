@@ -14,6 +14,7 @@ import { terminateSession } from '@/api/sessions'
 import { getSessionMonitorUrl } from '@/utils/sessionMonitor'
 import { toSafeLocalDateStr } from '@/composables/useDateTime'
 import TwoCol from '@/layout/components/Page/TwoColPage.vue'
+import SessionCommandAmount from './SessionCommandAmount.vue'
 
 export default {
   name: 'SessionDetailInfo',
@@ -28,12 +29,11 @@ export default {
       default: null
     }
   },
-  data() {
-    return {
-      session: this.object
-    }
-  },
+  emits: ['recalculated'],
   computed: {
+    session() {
+      return this.object
+    },
     onlineSessionActions() {
       const vm = this
       return [
@@ -138,6 +138,12 @@ export default {
         {
           key: this.$t('RemoteAddr'),
           value: this.session.remote_addr
+        },
+        {
+          key: this.$t('CommandsTotal'),
+          component: SessionCommandAmount,
+          session: this.session,
+          onRecalculated: (result) => this.$emit('recalculated', result)
         },
         {
           key: this.$t('DateStart'),

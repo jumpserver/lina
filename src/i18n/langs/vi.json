@@ -5662,5 +5662,14 @@
   "InheritPlatformSettingsHelp": "Để trống để sử dụng cài đặt của nền tảng tương ứng với từng tài sản.",
   "WFWithdrawConfirm": "Bạn có muốn rút phiếu {number} không?",
   "WFWaitingForApprover": "Đang chờ {name} xem xét",
-  "WFRequestWithdrawn": "Đã rút yêu cầu"
+  "WFRequestWithdrawn": "Đã rút yêu cầu",
+  "SessionCommandCount": {
+    "Recalculate": "Đếm lại số lệnh",
+    "Recalculated": "Tổng số lệnh sau khi đếm lại là {total}.",
+    "StillActive": "Hãy đợi phiên kết thúc để đếm lại số lệnh.",
+    "Changed": "Số lệnh đã thay đổi trong khi đếm lại. Vui lòng thử lại.",
+    "Lower": "Số bản ghi lệnh tìm thấy ít hơn số đã báo cáo. Hệ thống giữ nguyên số lượng ban đầu.",
+    "Unavailable": "Kho lưu trữ lệnh không khả dụng. Vui lòng thử lại sau.",
+    "Failed": "Không thể đếm lại số lệnh. Vui lòng thử lại."
+  }
 }

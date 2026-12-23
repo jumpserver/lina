@@ -5660,5 +5660,14 @@
   "InheritPlatformSettingsHelp": "Deixe este campo em branco para usar a configuração da plataforma de cada ativo.",
   "WFWithdrawConfirm": "Retirar o chamado {number}?",
   "WFWaitingForApprover": "Aguardando análise de {name}",
-  "WFRequestWithdrawn": "Solicitação retirada"
+  "WFRequestWithdrawn": "Solicitação retirada",
+  "SessionCommandCount": {
+    "Recalculate": "Recalcular o total de comandos",
+    "Recalculated": "O total de comandos recalculado é {total}.",
+    "StillActive": "Aguarde o fim da sessão para recalcular o total de comandos.",
+    "Changed": "O total de comandos mudou durante o recálculo. Tente novamente.",
+    "Lower": "Foram encontrados menos registros de comandos do que o informado. O total original foi mantido.",
+    "Unavailable": "O armazenamento de comandos está indisponível. Tente novamente mais tarde.",
+    "Failed": "Não foi possível recalcular o total de comandos. Tente novamente."
+  }
 }

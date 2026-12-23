@@ -5685,5 +5685,14 @@
   "InheritPlatformSettingsHelp": "Leave this blank to use the platform setting for each asset.",
   "WFWithdrawConfirm": "Withdraw ticket {number}?",
   "WFWaitingForApprover": "Waiting for {name} to review",
-  "WFRequestWithdrawn": "Request withdrawn"
+  "WFRequestWithdrawn": "Request withdrawn",
+  "SessionCommandCount": {
+    "Recalculate": "Recalculate command count",
+    "Recalculated": "Command count recalculated to {total}.",
+    "StillActive": "Wait until the session ends to recalculate the command count.",
+    "Changed": "The command count changed during recalculation. Please try again.",
+    "Lower": "Fewer command records were found than previously reported. The original count was kept.",
+    "Unavailable": "Command storage is unavailable. Please try again later.",
+    "Failed": "Could not recalculate the command count. Please try again."
+  }
 }
