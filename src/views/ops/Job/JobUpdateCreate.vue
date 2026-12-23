@@ -20,6 +20,7 @@ import { GenericCreateUpdatePage } from '@/layout/components'
 import { openTaskPage } from '@/utils/jms'
 import VariableHelpDialog from '@/views/ops/Adhoc/VariableHelpDialog.vue'
 import LoadTemplateLink from '@/views/ops/Job/components/LoadTemplateLink.vue'
+import PlaybookEntrySelect from '@/views/ops/Job/components/PlaybookEntrySelect.vue'
 import Variable from '@/views/ops/Template/components/Variable'
 import { poolAssetSelectProps } from '@/views/ops/Workspace/poolAssets'
 import { RUN_OPTION_FIELD_NAMES, runOptionFieldsMeta } from '@/views/ops/Job/runOptionFields'
@@ -47,6 +48,7 @@ export default {
             'argsLoadFromTemplate',
             'args',
             'playbook',
+            'playbook_entry',
             'variable',
             'chdir',
             'timeout',
@@ -70,6 +72,7 @@ export default {
         parameters_define: '{}',
         is_periodic: false,
         crontab: '0 0 * * *',
+        playbook_entry: '',
         ...unpackRunOptions({})
       },
       fieldsMeta: {
@@ -124,6 +127,7 @@ export default {
               if (!event.pk) {
                 return
               }
+              this.fieldsMeta.playbook_entry.el.playbook = event.pk
               this.queryParam = `playbook=${event.pk}`
               this.$axios.get(`/api/v1/ops/playbooks/${event.pk}/`).then((data) => {
                 data?.variable.map((item) => {
@@ -136,6 +140,13 @@ export default {
               })
             }
           }
+        },
+        playbook_entry: {
+          component: PlaybookEntrySelect,
+          label: this.$t('OpsPlaybookEntry.Label'),
+          helpText: this.$t('OpsPlaybookEntry.Help'),
+          hidden: (formValue) => formValue.type !== 'playbook',
+          el: { playbook: '' }
         },
         // Team workspaces run on their asset pool; personal ones on the user's own permissions.
         assets: perms.isTeam
@@ -278,7 +289,11 @@ export default {
       },
       createSuccessNextRoute: { name: 'JobManagement' },
       updateSuccessNextRoute: { name: 'JobManagement' },
-      afterGetFormValue: (value) => ({ ...value, ...unpackRunOptions(value.run_options) }),
+      afterGetFormValue: (value) => {
+        const playbook = value.playbook?.id || value.playbook
+        if (playbook) this.fieldsMeta.playbook_entry.el.playbook = playbook
+        return { ...value, ...unpackRunOptions(value.run_options) }
+      },
       cleanFormValue: (data) => {
         Object.assign(data, { periodic_variable: this.periodicVariableValue })
         const runOptions = packRunOptions(data, data.type)
@@ -327,6 +342,7 @@ export default {
         this.initial.type = 'playbook'
         if (this.$route.query.id) {
           this.initial.playbook = this.$route.query.id
+          this.fieldsMeta.playbook_entry.el.playbook = this.$route.query.id
         }
         break
     }

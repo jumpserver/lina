@@ -5780,5 +5780,21 @@
     "TasksDropped": "Còn {count} tác vụ không được ghi riêng; hãy xem nhật ký đầy đủ",
     "Unreachable": "Không truy cập được",
     "ViewHosts": "Xem tất cả máy chủ"
+  },
+  "OpsPlaybookEntry": {
+    "Label": "Tệp đầu vào",
+    "Help": "Playbook mà công việc này chạy. Một dự án có thể có nhiều playbook ở thư mục gốc; mặc định là main.yml.",
+    "Default": "Mặc định",
+    "Placeholder": "Chọn tệp đầu vào",
+    "ChoosePlaybook": "Hãy chọn playbook trước",
+    "Plays": "{count} play",
+    "Layout": "Cấu trúc dự án",
+    "Entries": "Tệp đầu vào",
+    "PlayCount": "Số play",
+    "NoEntries": "Không có playbook ở thư mục gốc của dự án",
+    "EntriesHelp": "Các tệp .yml/.yaml ở thư mục gốc có chứa play. Công việc chọn tệp nào sẽ chạy.",
+    "Directories": "Thư mục chuẩn",
+    "Excluded": "Bị loại khi chạy",
+    "ExcludedHelp": "Plugin, ansible.cfg và liên kết không được sao chép khi chạy công việc."
   }
 }

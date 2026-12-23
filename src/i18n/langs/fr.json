@@ -5871,5 +5871,21 @@
     "TasksDropped": "{count} tâches supplémentaires n'ont pas été enregistrées séparément ; consultez le journal complet",
     "Unreachable": "Injoignable",
     "ViewHosts": "Voir tous les hôtes"
+  },
+  "OpsPlaybookEntry": {
+    "Label": "Fichier d'entrée",
+    "Help": "Le playbook exécuté par cette tâche. Un projet peut contenir plusieurs playbooks à sa racine ; par défaut, main.yml.",
+    "Default": "Par défaut",
+    "Placeholder": "Choisissez un fichier d'entrée",
+    "ChoosePlaybook": "Choisissez d'abord un playbook",
+    "Plays": "{count} plays",
+    "Layout": "Structure du projet",
+    "Entries": "Fichiers d'entrée",
+    "PlayCount": "Plays",
+    "NoEntries": "Aucun playbook à la racine du projet",
+    "EntriesHelp": "Fichiers .yml/.yaml à la racine contenant des plays. Chaque tâche choisit lequel exécuter.",
+    "Directories": "Répertoires standard",
+    "Excluded": "Exclu des exécutions",
+    "ExcludedHelp": "Les plugins, ansible.cfg et les liens ne sont pas copiés lors de l'exécution des tâches."
   }
 }

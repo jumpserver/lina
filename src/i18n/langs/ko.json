@@ -5780,5 +5780,21 @@
     "TasksDropped": "{count}개의 작업이 개별적으로 기록되지 않았습니다. 전체 로그를 확인하세요",
     "Unreachable": "연결 불가",
     "ViewHosts": "모든 호스트 보기"
+  },
+  "OpsPlaybookEntry": {
+    "Label": "진입 파일",
+    "Help": "이 작업이 실행하는 playbook입니다. 프로젝트 최상위에 여러 playbook을 둘 수 있으며 기본값은 main.yml입니다.",
+    "Default": "기본값",
+    "Placeholder": "진입 파일 선택",
+    "ChoosePlaybook": "먼저 Playbook을 선택하세요",
+    "Plays": "play {count}개",
+    "Layout": "프로젝트 구조",
+    "Entries": "진입 파일",
+    "PlayCount": "Play 수",
+    "NoEntries": "프로젝트 최상위에 playbook이 없습니다",
+    "EntriesHelp": "play가 포함된 최상위 .yml/.yaml 파일입니다. 작업에서 실행할 파일을 선택합니다.",
+    "Directories": "표준 디렉터리",
+    "Excluded": "실행 시 제외",
+    "ExcludedHelp": "플러그인, ansible.cfg, 링크는 작업 실행 시 복사되지 않습니다."
   }
 }

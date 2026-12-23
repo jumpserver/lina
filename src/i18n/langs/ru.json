@@ -5777,5 +5777,21 @@
     "TasksDropped": "Ещё {count} задач не записаны отдельно; смотрите полный журнал",
     "Unreachable": "Недоступен",
     "ViewHosts": "Показать все хосты"
+  },
+  "OpsPlaybookEntry": {
+    "Label": "Входной файл",
+    "Help": "Playbook, который запускает задание. В корне проекта может быть несколько playbook; по умолчанию main.yml.",
+    "Default": "По умолчанию",
+    "Placeholder": "Выберите входной файл",
+    "ChoosePlaybook": "Сначала выберите playbook",
+    "Plays": "Play: {count}",
+    "Layout": "Структура проекта",
+    "Entries": "Входные файлы",
+    "PlayCount": "Play",
+    "NoEntries": "В корне проекта нет playbook",
+    "EntriesHelp": "Файлы .yml/.yaml в корне, содержащие play. Задание выбирает, какой из них запускать.",
+    "Directories": "Стандартные каталоги",
+    "Excluded": "Исключается при запуске",
+    "ExcludedHelp": "Плагины, ansible.cfg и ссылки не копируются при запуске заданий."
   }
 }

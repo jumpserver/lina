@@ -5803,5 +5803,21 @@
     "TasksDropped": "还有 {count} 个任务没有单独记录，请查看完整日志",
     "Unreachable": "不可达",
     "ViewHosts": "查看全部主机"
+  },
+  "OpsPlaybookEntry": {
+    "Label": "入口文件",
+    "Help": "作业运行的 playbook。一个项目的根目录下可以有多个 playbook，默认运行 main.yml。",
+    "Default": "默认",
+    "Placeholder": "选择入口文件",
+    "ChoosePlaybook": "请先选择 Playbook",
+    "Plays": "{count} 个 play",
+    "Layout": "项目结构",
+    "Entries": "入口文件",
+    "PlayCount": "Play 数",
+    "NoEntries": "项目根目录下没有 playbook",
+    "EntriesHelp": "根目录下包含 play 的 .yml/.yaml 文件，作业可以选择运行哪一个。",
+    "Directories": "标准目录",
+    "Excluded": "运行时排除",
+    "ExcludedHelp": "插件、ansible.cfg 和链接在作业运行时不会被复制。"
   }
 }

@@ -5778,5 +5778,21 @@
     "TasksDropped": "Mais {count} tarefas não foram registradas separadamente; veja o log completo",
     "Unreachable": "Inacessível",
     "ViewHosts": "Ver todos os hosts"
+  },
+  "OpsPlaybookEntry": {
+    "Label": "Arquivo de entrada",
+    "Help": "O playbook que este job executa. Um projeto pode ter vários playbooks no nível superior; o padrão é main.yml.",
+    "Default": "Padrão",
+    "Placeholder": "Escolha um arquivo de entrada",
+    "ChoosePlaybook": "Escolha um playbook primeiro",
+    "Plays": "{count} plays",
+    "Layout": "Estrutura do projeto",
+    "Entries": "Arquivos de entrada",
+    "PlayCount": "Plays",
+    "NoEntries": "Nenhum playbook no nível superior do projeto",
+    "EntriesHelp": "Arquivos .yml/.yaml do nível superior que contêm plays. Cada job escolhe qual executar.",
+    "Directories": "Diretórios padrão",
+    "Excluded": "Excluído das execuções",
+    "ExcludedHelp": "Plugins, ansible.cfg e links não são copiados quando os jobs são executados."
   }
 }

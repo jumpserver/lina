@@ -5784,5 +5784,21 @@
     "TasksDropped": "さらに {count} 件のタスクは個別に記録されていません。完全なログを確認してください",
     "Unreachable": "到達不能",
     "ViewHosts": "すべてのホストを表示"
+  },
+  "OpsPlaybookEntry": {
+    "Label": "エントリファイル",
+    "Help": "このジョブが実行する playbook です。プロジェクトの最上位に複数の playbook を置けます。既定は main.yml です。",
+    "Default": "既定",
+    "Placeholder": "エントリファイルを選択",
+    "ChoosePlaybook": "先に Playbook を選択してください",
+    "Plays": "play {count} 件",
+    "Layout": "プロジェクト構成",
+    "Entries": "エントリファイル",
+    "PlayCount": "Play 数",
+    "NoEntries": "プロジェクトの最上位に playbook がありません",
+    "EntriesHelp": "play を含む最上位の .yml/.yaml ファイルです。ジョブで実行するものを選べます。",
+    "Directories": "標準ディレクトリ",
+    "Excluded": "実行時に除外",
+    "ExcludedHelp": "プラグイン、ansible.cfg、リンクはジョブ実行時にコピーされません。"
   }
 }

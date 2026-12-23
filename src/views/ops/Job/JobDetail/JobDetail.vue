@@ -21,6 +21,7 @@ import { IBox } from '@/components'
 import AutoDetailCard from '@/components/Cards/DetailCard/auto'
 import TwoCol from '@/layout/components/Page/TwoColPage.vue'
 import Variable from '@/views/ops/Template/components/Variable.vue'
+import { entryDisplay } from '@/utils/jms/playbookEntry'
 
 export default {
   components: {
@@ -43,6 +44,14 @@ export default {
       detailFields: [
         'name',
         'type',
+        ...((this.object.type?.value ?? this.object.type) === 'playbook'
+          ? [
+              {
+                key: this.$t('OpsPlaybookEntry.Label'),
+                value: entryDisplay(this.object.playbook_entry, this.$t('OpsPlaybookEntry.Default'))
+              }
+            ]
+          : []),
         ...(perms.isTeam
           ? [
               { key: this.$t('OpsWorkspace.JobOwner'), value: this.object.owner?.name || '-' },

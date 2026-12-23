@@ -1,6 +1,7 @@
 <template>
   <TwoCol>
     <AutoDetailCard :excludes="excludes" :object="object" :url="url" />
+    <PlaybookLayoutCard :playbook-id="object.id" />
     <template v-if="libraryActions.some((action) => action.has)" #right>
       <QuickActions :actions="libraryActions" :title="$t('OpsLibrary.Title')" icon="nav-shapes" />
     </template>
@@ -20,6 +21,7 @@ import { QuickActions } from '@/components'
 import AutoDetailCard from '@/components/Cards/DetailCard/auto'
 import TwoCol from '@/layout/components/Page/TwoColPage.vue'
 import LibraryItemDialog from '@/views/ops/Library/LibraryItemDialog.vue'
+import PlaybookLayoutCard from './PlaybookLayoutCard.vue'
 import { libraryActions } from '@/views/ops/Template/libraryActions'
 
 export default {
@@ -27,6 +29,7 @@ export default {
     TwoCol,
     AutoDetailCard,
     LibraryItemDialog,
+    PlaybookLayoutCard,
     QuickActions
   },
   props: {

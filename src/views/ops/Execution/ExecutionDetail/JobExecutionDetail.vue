@@ -161,7 +161,15 @@ export default {
   },
   data() {
     return {
-      excludes: ['job', 'parameters', 'summary', 'task_id', 'timedelta', 'run_options'],
+      excludes: [
+        'job',
+        'parameters',
+        'summary',
+        'task_id',
+        'timedelta',
+        'run_options',
+        'playbook_entry'
+      ],
       detailFields: [
         'task_id',
         'time_cost',
@@ -174,6 +182,10 @@ export default {
           value: this.object.is_success ? this.$t('Yes') : this.$t('No')
         },
         'job_type',
+        // Playbook runs record the entry they ran; other runs leave it empty.
+        ...(this.object.playbook_entry
+          ? [{ key: this.$t('OpsPlaybookEntry.Label'), value: this.object.playbook_entry }]
+          : []),
         { key: this.$t('OpsWorkspace.Trigger'), value: this.object.trigger?.label || '-' },
         { key: this.$t('OpsWorkspace.RunBy'), value: this.object.creator_display || '-' },
         { key: this.$t('OpsRunOptions.Title'), value: this.runOptionsText() },

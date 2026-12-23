@@ -5782,5 +5782,21 @@
     "TasksDropped": "還有 {count} 個任務沒有單獨記錄，請查看完整日誌",
     "Unreachable": "不可達",
     "ViewHosts": "查看全部主機"
+  },
+  "OpsPlaybookEntry": {
+    "Label": "入口檔案",
+    "Help": "作業執行的 playbook。一個專案的根目錄下可以有多個 playbook，預設執行 main.yml。",
+    "Default": "預設",
+    "Placeholder": "選擇入口檔案",
+    "ChoosePlaybook": "請先選擇 Playbook",
+    "Plays": "{count} 個 play",
+    "Layout": "專案結構",
+    "Entries": "入口檔案",
+    "PlayCount": "Play 數",
+    "NoEntries": "專案根目錄下沒有 playbook",
+    "EntriesHelp": "根目錄下包含 play 的 .yml/.yaml 檔案，作業可以選擇執行哪一個。",
+    "Directories": "標準目錄",
+    "Excluded": "執行時排除",
+    "ExcludedHelp": "外掛、ansible.cfg 和連結在作業執行時不會被複製。"
   }
 }

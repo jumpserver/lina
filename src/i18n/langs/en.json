@@ -5803,5 +5803,21 @@
     "TasksDropped": "{count} more tasks were not recorded separately; see the full log",
     "Unreachable": "Unreachable",
     "ViewHosts": "View all hosts"
+  },
+  "OpsPlaybookEntry": {
+    "Label": "Entry file",
+    "Help": "The playbook this job runs. A project can hold several playbooks at its top level; the default is main.yml.",
+    "Default": "Default",
+    "Placeholder": "Choose an entry file",
+    "ChoosePlaybook": "Choose a playbook first",
+    "Plays": "{count} plays",
+    "Layout": "Project structure",
+    "Entries": "Entry files",
+    "PlayCount": "Plays",
+    "NoEntries": "No playbook at the top level of the project",
+    "EntriesHelp": "Top-level .yml/.yaml files that contain plays. Jobs choose which one runs.",
+    "Directories": "Standard directories",
+    "Excluded": "Left out of runs",
+    "ExcludedHelp": "Plugins, ansible.cfg and links are not copied when jobs run."
   }
 }

@@ -5778,5 +5778,21 @@
     "TasksDropped": "{count} tareas más no se registraron por separado; consulte el registro completo",
     "Unreachable": "Inaccesible",
     "ViewHosts": "Ver todos los hosts"
+  },
+  "OpsPlaybookEntry": {
+    "Label": "Archivo de entrada",
+    "Help": "El playbook que ejecuta este trabajo. Un proyecto puede tener varios playbooks en su nivel superior; el predeterminado es main.yml.",
+    "Default": "Predeterminado",
+    "Placeholder": "Elija un archivo de entrada",
+    "ChoosePlaybook": "Elija primero un playbook",
+    "Plays": "{count} plays",
+    "Layout": "Estructura del proyecto",
+    "Entries": "Archivos de entrada",
+    "PlayCount": "Plays",
+    "NoEntries": "No hay ningún playbook en el nivel superior del proyecto",
+    "EntriesHelp": "Archivos .yml/.yaml del nivel superior que contienen plays. Cada trabajo elige cuál ejecutar.",
+    "Directories": "Directorios estándar",
+    "Excluded": "Excluido de las ejecuciones",
+    "ExcludedHelp": "Los plugins, ansible.cfg y los enlaces no se copian al ejecutar trabajos."
   }
 }
