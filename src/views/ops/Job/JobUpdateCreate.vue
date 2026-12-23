@@ -138,9 +138,11 @@ export default {
             change: ([value], updateForm) => {
               // Groups differ between the inventory and the inline targets.
               updateForm({ target_group: '' })
-              if (value === Targets.TARGET_MODES.inline)
+              if (value === Targets.TARGET_MODES.inline) {
                 this.setGroupOptions(Targets.groupNames(this.inlineTargets))
-              else this.setInventory(this.inventoryId)
+              } else {
+                this.setInventory(this.inventoryId)
+              }
             }
           }
         },
@@ -521,9 +523,11 @@ export default {
         const targets = Targets.templateTargets(value)
         this.fieldsMeta.targets.el.refs = value.target_refs || {}
         this.inlineTargets = targets
-        if (targetMode === Targets.TARGET_MODES.inventory)
+        if (targetMode === Targets.TARGET_MODES.inventory) {
           this.setInventory(Targets.idOf(value.inventory))
-        else this.setGroupOptions(Targets.groupNames(targets))
+        } else {
+          this.setGroupOptions(Targets.groupNames(targets))
+        }
         return {
           ...value,
           script_source: script ? 'script' : 'inline',

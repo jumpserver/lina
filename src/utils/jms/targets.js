@@ -301,8 +301,9 @@ export function groupLines(group, refs, labels = {}) {
   const value = normalizeDefinition({ groups: [group] }).groups[0]
   const lines = []
   const list = (kind, ids) => refNames(refs, kind, ids).join(', ')
-  if (value.assets.length)
+  if (value.assets.length) {
     lines.push(`${labels.assets || 'assets'}: ${list('assets', value.assets)}`)
+  }
   if (value.nodes.length) lines.push(`${labels.nodes || 'nodes'}: ${list('nodes', value.nodes)}`)
   for (const key of SELECTOR_KEYS) {
     const ids = value.selector[key]
