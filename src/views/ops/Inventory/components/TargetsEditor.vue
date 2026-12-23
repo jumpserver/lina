@@ -242,6 +242,7 @@ export default {
   margin-bottom: 6px;
   color: var(--el-text-color-primary);
   font-weight: 500;
+  white-space: nowrap;
 }
 
 .targets-editor__count {
@@ -254,9 +255,12 @@ export default {
 }
 
 .targets-editor__help {
+  min-width: 0;
   color: var(--el-text-color-secondary);
   font-size: 12px;
   font-weight: normal;
+  line-height: 18px;
+  white-space: normal;
 }
 
 .targets-editor__row {
