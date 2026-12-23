@@ -431,7 +431,7 @@ export default {
     padding: 0 10px;
     color: var(--color-text-primary) !important;
     border-color: var(--color-border);
-    background-color: #fff;
+    background-color: var(--el-bg-color, #fff);
 
     > span {
       display: flex;
@@ -448,7 +448,7 @@ export default {
     &:active {
       color: var(--color-text-primary) !important;
       border-color: var(--color-border);
-      background-color: rgba(0, 0, 0, 0.05);
+      background-color: var(--el-fill-color-light);
 
       .el-icon {
         color: var(--el-text-color-secondary);
@@ -663,7 +663,7 @@ export default {
 
 .asset-selected-items {
   color: var(--el-text-color-regular);
-  background: var(--el-bg-color);
+  background: var(--el-bg-color-overlay, var(--el-bg-color));
 }
 
 .asset-selected-items__header {
