@@ -4862,7 +4862,9 @@
     "LoginLockout": "Verrouillage après des échecs de connexion",
     "LoginLockoutHelp": "Une notification est envoyée lorsqu’un utilisateur ou une adresse IP est bloqué après avoir atteint la limite d’échecs de connexion ou de vérification MFA.",
     "ComponentHealthAlert": "Alerte sur l’état d’un composant",
-    "ComponentHealthAlertHelp": "Une alerte est envoyée si un contrôle détecte un composant hors ligne ou si la charge du processeur, l’utilisation de la mémoire ou du disque atteint le seuil d’alerte."
+    "ComponentHealthAlertHelp": "Une alerte est envoyée si un contrôle détecte un composant hors ligne ou si la charge du processeur, l’utilisation de la mémoire ou du disque atteint le seuil d’alerte.",
+    "WebhookAutoDisabled": "Désactivation automatique du webhook",
+    "WebhookAutoDisabledHelp": "Une notification est envoyée lorsque le système désactive un webhook après plusieurs échecs de livraison consécutifs. La désactivation manuelle ne déclenche aucune notification."
   },
   "SiteInfo": "Informations sur le site",
   "UseCurrentSite": "Utiliser l’URL du site actuel",
@@ -5743,7 +5745,9 @@
     "Payload": "Contenu",
     "AllEvents": "Tous les événements",
     "SelectedEvents": "Événements sélectionnés",
-    "AllEventsHelp": "Recevoir tous les événements, y compris les types d’événements ajoutés dans les versions ultérieures."
+    "AllEventsHelp": "Recevoir tous les événements, y compris les types d’événements ajoutés dans les versions ultérieures.",
+    "EventSubscriptions": "Abonnement aux événements",
+    "SelectCurrentEvents": "Sélectionner tous les événements actuels"
   },
   "InheritPlatformSettings": "Hériter des paramètres de la plateforme",
   "InheritPlatformSettingsHelp": "Laissez ce champ vide pour utiliser le paramètre de la plateforme de chaque actif.",

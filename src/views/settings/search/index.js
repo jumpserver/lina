@@ -60,12 +60,7 @@ function pageTabs(name, categories, methods) {
         'announcement',
         hasPermission('settings.change_announcement')
       )
-      add(
-        'Webhook',
-        'Webhooks.Webhook',
-        null,
-        licensed && hasPermission('notifications.view_webhook')
-      )
+      add('Webhook', 'Webhooks.Webhook', null, hasPermission('notifications.view_webhook'))
       break
     case 'Auth':
       add('Basic', 'BasicSettings', 'auth')
@@ -220,6 +215,8 @@ function templateCards(templates, add) {
 function subscriptions(add) {
   const events = Object.entries(subscriptionEvents(t))
   for (const [category, section] of Object.entries(subscriptionCategories(t))) {
+    // Search uses static labels without loading the server-filtered subscription records.
+    if (category === 'Webhook' && !store.getters.hasValidLicense) continue
     const group = events.filter(([, event]) => event.category === category)
     if (!group.length) continue
     add('section', section, { anchorField: group[0][0], section })

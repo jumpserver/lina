@@ -4817,7 +4817,9 @@
     "LoginLockout": "登录失败触发锁定",
     "LoginLockoutHelp": "登录或 MFA 验证失败次数达到上限，导致用户或 IP 地址被锁定时发送通知",
     "ComponentHealthAlert": "组件健康检查异常",
-    "ComponentHealthAlertHelp": "定期检查发现组件离线，或 CPU 负载、内存使用率、磁盘使用率达到告警阈值时发送通知"
+    "ComponentHealthAlertHelp": "定期检查发现组件离线，或 CPU 负载、内存使用率、磁盘使用率达到告警阈值时发送通知",
+    "WebhookAutoDisabled": "Webhook 自动禁用",
+    "WebhookAutoDisabledHelp": "Webhook 连续多次投递失败被系统自动禁用时发送通知。手动禁用时不发送通知。"
   },
   "ChangeSecretMatchMode": "匹配方式",
   "ChangeSecretMatchExact": "指定账号",
@@ -5675,7 +5677,9 @@
     "Payload": "事件内容",
     "AllEvents": "全部事件",
     "SelectedEvents": "指定事件",
-    "AllEventsHelp": "接收所有事件，包括以后版本新增的事件类型。"
+    "AllEventsHelp": "接收所有事件，包括以后版本新增的事件类型。",
+    "EventSubscriptions": "订阅事件",
+    "SelectCurrentEvents": "全选当前事件"
   },
   "InheritPlatformSettings": "继承平台设置",
   "InheritPlatformSettingsHelp": "留空时，使用各资产所属平台的设置。",

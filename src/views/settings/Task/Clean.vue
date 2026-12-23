@@ -37,44 +37,40 @@ export default {
       JOB_EXECUTION_KEEP_DAYS: field('Jobs'),
       CLOUD_SYNC_TASK_EXECUTION_KEEP_DAYS: field('CloudSync', true),
       ACCOUNT_CHANGE_SECRET_RECORD_KEEP_DAYS: field('SecretChanges', true),
-      APPLICATION_RECORD_KEEP_DAYS: field('Applications', true),
-      WEBHOOK_DELIVERY_KEEP_DAYS: field('WebhookDeliveries')
+      APPLICATION_RECORD_KEEP_DAYS: field('Applications', true)
     }
-    return {
-      fieldsMeta,
-      numericFields: Object.keys(fieldsMeta),
-      fields: [
+    const fields = [
+      [
+        'CleanupSettings.Audit',
         [
-          'CleanupSettings.Audit',
-          [
-            'LOGIN_LOG_KEEP_DAYS',
-            'OPERATE_LOG_KEEP_DAYS',
-            'PASSWORD_CHANGE_LOG_KEEP_DAYS',
-            'ACTIVITY_LOG_KEEP_DAYS'
-          ],
-          { subgroup: true, description: 'CleanupSettings.AuditHelp' }
+          'LOGIN_LOG_KEEP_DAYS',
+          'OPERATE_LOG_KEEP_DAYS',
+          'PASSWORD_CHANGE_LOG_KEEP_DAYS',
+          'ACTIVITY_LOG_KEEP_DAYS'
         ],
-        [
-          'CleanupSettings.Tasks',
-          ['TASK_LOG_KEEP_DAYS', 'JOB_EXECUTION_KEEP_DAYS', 'CLOUD_SYNC_TASK_EXECUTION_KEEP_DAYS'],
-          { subgroup: true, description: 'CleanupSettings.TasksHelp' }
-        ],
-        [
-          'CleanupSettings.Sessions',
-          ['TERMINAL_SESSION_KEEP_DURATION', 'FTP_LOG_KEEP_DAYS'],
-          { subgroup: true, description: 'CleanupSettings.SessionsHelp' }
-        ],
-        [
-          'CleanupSettings.Accounts',
-          ['ACCOUNT_CHANGE_SECRET_RECORD_KEEP_DAYS', 'APPLICATION_RECORD_KEEP_DAYS'],
-          { subgroup: true, description: 'CleanupSettings.AccountsHelp' }
-        ],
-        [
-          'CleanupSettings.Notifications',
-          ['WEBHOOK_DELIVERY_KEEP_DAYS'],
-          { subgroup: true, description: 'CleanupSettings.NotificationsHelp' }
-        ]
+        { subgroup: true, description: 'CleanupSettings.AuditHelp' }
+      ],
+      [
+        'CleanupSettings.Tasks',
+        ['TASK_LOG_KEEP_DAYS', 'JOB_EXECUTION_KEEP_DAYS', 'CLOUD_SYNC_TASK_EXECUTION_KEEP_DAYS'],
+        { subgroup: true, description: 'CleanupSettings.TasksHelp' }
+      ],
+      [
+        'CleanupSettings.Sessions',
+        ['TERMINAL_SESSION_KEEP_DURATION', 'FTP_LOG_KEEP_DAYS'],
+        { subgroup: true, description: 'CleanupSettings.SessionsHelp' }
+      ],
+      [
+        'CleanupSettings.Accounts',
+        ['ACCOUNT_CHANGE_SECRET_RECORD_KEEP_DAYS', 'APPLICATION_RECORD_KEEP_DAYS'],
+        { subgroup: true, description: 'CleanupSettings.AccountsHelp' }
       ]
+    ]
+    return { fieldsMeta, fields, webhookRetention: field('WebhookDeliveries') }
+  },
+  computed: {
+    numericFields() {
+      return Object.keys(this.fieldsMeta)
     }
   },
   methods: {
@@ -87,6 +83,14 @@ export default {
       return values
     },
     setRetentionLimits(meta) {
+      if (meta.WEBHOOK_DELIVERY_KEEP_DAYS && !this.fieldsMeta.WEBHOOK_DELIVERY_KEEP_DAYS) {
+        this.fieldsMeta.WEBHOOK_DELIVERY_KEEP_DAYS = this.webhookRetention
+        this.fields.push([
+          'CleanupSettings.Notifications',
+          ['WEBHOOK_DELIVERY_KEEP_DAYS'],
+          { subgroup: true, description: 'CleanupSettings.NotificationsHelp' }
+        ])
+      }
       // The server can enforce a longer minimum retention period for this installation.
       for (const name of this.numericFields) {
         const {
