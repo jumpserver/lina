@@ -135,6 +135,15 @@ export function createUserAuthorizationTreeDataSource(request, user) {
           parentKey: parent.treeKey
         })
     },
+    search: {
+      url: userPermissionUrl(user, 'assets/'),
+      params: ({ keyword, limit }) => ({
+        tree_view: 'authorization',
+        tree_target: 'node',
+        tree_search: keyword,
+        tree_limit: limit
+      })
+    },
     metrics: metricsDefinition(user, 'authorization')
   })
 }

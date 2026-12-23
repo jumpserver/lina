@@ -406,7 +406,12 @@ import {
   getShowCurrentAssetValue,
   setShowCurrentAssetValue
 } from '@/utils/common/index'
-import { createXTreeSetting, X_TREE_LOAD_MODES, X_TREE_SEARCH_PLACEMENTS } from './config'
+import {
+  createXTreeSetting,
+  treeSearchLimit,
+  X_TREE_LOAD_MODES,
+  X_TREE_SEARCH_PLACEMENTS
+} from './config'
 import { navigateTree, treeRowProps, updateVirtualRows } from './keyboard'
 import * as _ from 'lodash-es'
 
@@ -1065,6 +1070,7 @@ export default {
   beforeUnmount() {
     this.teardownRuntimeEffects()
     this.debouncedSearch?.cancel()
+    this.searchRequestId += 1
     this.searchAbortController?.abort()
     this.structureAbortController?.abort()
     this.childrenAbortControllers.forEach((controller) => controller.abort())
@@ -2464,7 +2470,13 @@ export default {
       }
       return new Set([...source].filter((key) => knownKeys.has(String(key))))
     },
-    async restoreDeferredNormalTree() {
+    async expandSearchTree(requestId, expandedKeys) {
+      await this.$nextTick()
+      if (requestId !== this.searchRequestId) return false
+      await this.expandInitialNodes(expandedKeys)
+      return requestId === this.searchRequestId
+    },
+    async restoreDeferredNormalTree(requestId) {
       if (!this.normalTreeDeferredBySearch || this.searchMode) {
         return false
       }
@@ -2478,8 +2490,7 @@ export default {
       this.treeNodeCount = this.normalTreeNodeCount
       this.normalTreeDeferredBySearch = false
       this.treeKey += 1
-      await this.$nextTick()
-      await this.expandInitialNodes(expandedKeys)
+      if (!(await this.expandSearchTree(requestId, expandedKeys))) return false
       this.currentNode = restoredCurrentNode
       this.$refs.tree?.setCurrentKey(restoredCurrentNode?.id ?? null)
       this.normalExpandedNodeIds = null
@@ -2961,6 +2972,10 @@ export default {
       return this.getNodeLabel(node).toLocaleLowerCase().includes(query.toLocaleLowerCase())
     },
     handleSearchInput(value) {
+      if (!value.trim()) {
+        this.debouncedSearch.cancel()
+        return this.searchTree('')
+      }
       this.debouncedSearch(value.trim())
     },
     handleTreeToolCommand(command) {
@@ -3001,9 +3016,11 @@ export default {
         })
       })
     },
-    async filterTreeByPredicate(matches, isCurrent) {
+    async filterTreeByPredicate(matches, isCurrent, limit) {
       const entries = []
       const stack = []
+      const matchedIds = new Map()
+      let truncated = false
       const chunkSize = 2000
       for (let index = this.normalTreeData.length - 1; index >= 0; index -= 1) {
         stack.push({ node: this.normalTreeData[index], parentIndex: -1 })
@@ -3012,8 +3029,21 @@ export default {
       while (stack.length) {
         const { node, parentIndex } = stack.pop()
         const entryIndex = entries.length
+        // Count a resource once across mounts, keeping every path to it.
+        let matched = Boolean(matches(node))
+        if (matched && limit) {
+          const type = node.meta?.type
+          const id = node.meta?.data?.resource_id ?? node.meta?.data?.id ?? node.id
+          if (!matchedIds.has(type)) matchedIds.set(type, new Set())
+          const ids = matchedIds.get(type)
+          if (ids.size < limit || ids.has(id)) ids.add(id)
+          else {
+            matched = false
+            truncated = true
+          }
+        }
         entries.push({
-          matches: Boolean(matches(node)),
+          matches: matched,
           node,
           parentIndex
         })
@@ -3082,13 +3112,14 @@ export default {
           }
         }
       }
-      return { count: visibleIndexes.size, roots }
+      return { count: visibleIndexes.size, roots, truncated }
     },
-    filterTreeLocally(keyword, isCurrent) {
+    filterTreeLocally(keyword, isCurrent, limit) {
       const query = keyword.toLocaleLowerCase()
       return this.filterTreeByPredicate(
         (node) => this.getNodeLabel(node).toLocaleLowerCase().includes(query),
-        isCurrent
+        isCurrent,
+        limit
       )
     },
     async showOnlyNodes(nodeIds, options = {}) {
@@ -3115,7 +3146,8 @@ export default {
           )
           return selected && (!query || this.getNodeLabel(node).toLocaleLowerCase().includes(query))
         },
-        () => requestId === this.searchRequestId
+        () => requestId === this.searchRequestId,
+        query && (options.context?.limit ?? this.treeSetting.searchLimit)
       )
       if (!filtered || requestId !== this.searchRequestId) {
         return
@@ -3136,8 +3168,7 @@ export default {
       this.treeData = filtered.roots
       this.treeNodeCount = filtered.count
       this.treeKey += 1
-      await this.$nextTick()
-      await this.expandInitialNodes()
+      if (!(await this.expandSearchTree(requestId))) return
       const currentNode = this.currentNode
         ? this.findTreeNodeIn(this.treeData, this.currentNode.id)
         : null
@@ -3148,6 +3179,7 @@ export default {
         keyword: query,
         resultCount: filtered.count,
         selectedOnly: true,
+        truncated: filtered.truncated,
         ...options.context
       })
       this.startProgressiveAmountLoading()
@@ -3164,6 +3196,10 @@ export default {
       this.$emit('search-state-change', state)
     },
     async searchTree(keyword, context = {}, freshAmounts = false) {
+      if (keyword) {
+        const limit = Math.min(this.treeSetting.searchLimit, treeSearchLimit(context.limit))
+        context = { ...context, limit }
+      }
       this.lastSearchKeyword = keyword
       this.lastSearchContext = context
       if (this.localFilterMode) {
@@ -3192,8 +3228,7 @@ export default {
         this.treeData = this.normalTreeData
         this.treeNodeCount = this.normalTreeNodeCount
         this.treeKey += 1
-        await this.$nextTick()
-        await this.expandInitialNodes(expandedKeys)
+        if (!(await this.expandSearchTree(requestId, expandedKeys))) return
         this.currentNode = restoredCurrentNode
         this.$refs.tree?.setCurrentKey(restoredCurrentNode?.id ?? null)
         this.normalExpandedNodeIds = null
@@ -3234,7 +3269,7 @@ export default {
                 assetLimit: response?.asset_limit,
                 assetTruncated: Boolean(response?.asset_truncated),
                 hasMore: Boolean(response?.has_more),
-                limit: response?.limit,
+                limit: response?.limit ?? context.limit,
                 matchedAssetCount: response?.matched_asset_count,
                 matchedCount: response?.matched_count,
                 matchedNodeCount: response?.matched_node_count,
@@ -3247,7 +3282,12 @@ export default {
                 truncated: Boolean(response?.truncated || response?.has_more)
               }
         } else {
-          filtered = await this.filterTreeLocally(keyword, () => requestId === this.searchRequestId)
+          filtered = await this.filterTreeLocally(
+            keyword,
+            () => requestId === this.searchRequestId,
+            context.limit
+          )
+          metadata.truncated = filtered?.truncated
         }
       } catch (error) {
         if (
@@ -3268,8 +3308,8 @@ export default {
         // failure keeps the previous tree visible, so resume its unfinished
         // metric batches before returning. Superseded/aborted requests are
         // handled by the newer request and exit above.
-        await this.restoreDeferredNormalTree()
-        this.startProgressiveAmountLoading(freshAmounts)
+        await this.restoreDeferredNormalTree(requestId)
+        if (requestId === this.searchRequestId) this.startProgressiveAmountLoading(freshAmounts)
         return
       } finally {
         if (requestId === this.searchRequestId) {
@@ -3290,8 +3330,7 @@ export default {
       this.treeNodeCount = filtered.count
       this.initializeNodeAmounts(filtered.roots)
       this.treeKey += 1
-      await this.$nextTick()
-      await this.expandInitialNodes()
+      if (!(await this.expandSearchTree(requestId))) return
       this.notifySearchState({
         active: true,
         keyword,

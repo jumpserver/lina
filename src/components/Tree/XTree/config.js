@@ -9,6 +9,12 @@ export const X_TREE_SEARCH_PLACEMENTS = Object.freeze({
   HEADER: 'header'
 })
 
+const MAX_SEARCH_RESULTS = 200
+
+export function treeSearchLimit(value) {
+  return Math.min(Math.max(1, Math.floor(Number(value)) || MAX_SEARCH_RESULTS), MAX_SEARCH_RESULTS)
+}
+
 const LOAD_MODE_VALUES = new Set(Object.values(X_TREE_LOAD_MODES))
 const SEARCH_PLACEMENT_VALUES = new Set(Object.values(X_TREE_SEARCH_PLACEMENTS))
 const DATA_SOURCE_OPERATIONS = Object.freeze([
@@ -99,6 +105,7 @@ export function createXTreeSetting(setting = {}) {
     ...setting,
     loadMode,
     lazyLoad: loadMode === X_TREE_LOAD_MODES.LAZY,
+    searchLimit: treeSearchLimit(setting.searchLimit),
     searchPlacement
   }
 }

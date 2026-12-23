@@ -2,6 +2,7 @@ import { onActivated, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useStore } from 'vuex'
 import { scopedLocalStorage } from '@/utils/storage'
+import { treeSearchLimit } from './XTree/config'
 
 const grantedList = /^\/api\/v1\/perms\/users\/(?:self|my|[0-9a-f-]{36})\/assets\/$/i
 const labeledLists =
@@ -127,7 +128,7 @@ export function listTreeLoader(vm, params) {
     }
     if (keyword) {
       query.tree_search = keyword
-      if (limit) query.tree_limit = Math.min(Math.max(1, Number(limit) || 100), 1000)
+      query.tree_limit = treeSearchLimit(limit)
       if (target) query.tree_target = target
       if (
         params.tree_view === 'labels' &&

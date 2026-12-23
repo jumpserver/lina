@@ -26,7 +26,7 @@ export function createNodeAssetTreeDataSource(request, { metrics } = {}) {
       url: NODE_ASSET_SEARCH_URL,
       params: ({ includeParents, keyword, limit, target }) => ({
         ...(target === 'asset' && includeParents === false ? { include_ancestors: false } : {}),
-        ...(limit !== 1000 ? { limit } : {}),
+        limit,
         search: keyword,
         target
       })

@@ -308,7 +308,6 @@ export default {
         height: '100%',
         minHeight: '360px',
         childrenLimit: 100,
-        searchLimit: 1000,
         ...this.setting,
         loadMode: this.setting.loadMode || X_TREE_LOAD_MODES.LAZY
       })
@@ -511,11 +510,10 @@ export default {
       if (typeof this.provider.search !== 'function') {
         return []
       }
-      const boundedLimit = Math.min(Math.max(1, Number(limit) || 1000), 1000)
       const response = await this.provider.search({
         display: this.displayMode,
         keyword,
-        limit: boundedLimit,
+        limit,
         order: this.userOrder,
         signal
       })
@@ -570,7 +568,8 @@ export default {
       })
       return responseWithResults(response, results)
     },
-    handleSearchInput() {
+    handleSearchInput(value) {
+      if (!value.trim()) return this.handleSearchEnter()
       this.debouncedSearch()
     },
     handleSearchEnter() {

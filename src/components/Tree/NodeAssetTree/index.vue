@@ -136,7 +136,7 @@
             <template #suffix>
               <kbd v-if="!searchKeyword" class="x-tree-tools__shortcut" aria-hidden="true">T</kbd>
               <el-dropdown
-                v-if="!treeSetting.showDisplayContent"
+                v-if="includeAssets && !treeSetting.showDisplayContent"
                 v-bind="treeDropdownProps"
                 ref="searchSettingsDropdown"
                 :hide-on-click="false"
@@ -288,7 +288,6 @@ import * as _ from 'lodash-es'
 
 const SETTINGS_CACHE_PREFIX = 'jms.node-asset-tree.settings.'
 const assetNameCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })
-const MAX_SEARCH_RESULTS = 100
 const ASSET_ORDER_VALUES = Object.freeze(['name', 'address'])
 const DISPLAY_SEARCH_TARGETS = Object.freeze({ both: 'all', nodes: 'node', assets: 'asset' })
 const NODE_DISPLAY_VALUES = Object.keys(DISPLAY_SEARCH_TARGETS)
@@ -499,7 +498,6 @@ export default {
         minHeight: '360px',
         childrenAssetLimit: 100,
         childrenNodeLimit: 100,
-        searchLimit: MAX_SEARCH_RESULTS,
         ...this.setting,
         loadMode: this.setting.loadMode || X_TREE_LOAD_MODES.LAZY
       })
@@ -695,6 +693,7 @@ export default {
       return this.treeSetting.showSearch || this.hasToolsMenu
     },
     searchTarget() {
+      if (!this.includeAssets) return 'node'
       return this.treeSetting.showDisplayContent
         ? DISPLAY_SEARCH_TARGETS[this.displayMode]
         : this.customSearchTarget
@@ -722,15 +721,11 @@ export default {
       return !this.searchKeyword && this.searchPlaceholderOverflow
     },
     currentSearchContext() {
-      const configuredLimit = Math.max(
-        1,
-        Number(this.treeSetting.searchLimit) || MAX_SEARCH_RESULTS
-      )
       return {
         includeParents:
           this.searchTarget !== 'asset' ||
           (!this.treeSetting.showDisplayContent && this.searchIncludeParents),
-        limit: Math.min(configuredLimit, MAX_SEARCH_RESULTS),
+        limit: this.treeSetting.searchLimit,
         target: this.searchTarget
       }
     },
@@ -889,10 +884,7 @@ export default {
       if (typeof this.provider.search !== 'function') {
         return []
       }
-      const response = await this.provider.search({
-        ...payload,
-        limit: Math.min(Number(payload.limit) || 1000, 1000)
-      })
+      const response = await this.provider.search(payload)
       const normalized = normalizeNodeAssetResponse(
         this.withMetricValues(response, this.metricMode)
       )
@@ -975,7 +967,8 @@ export default {
       this.$emit('children-truncated', truncation)
       this.treeSetting.callback?.onChildrenTruncated?.(truncation)
     },
-    handleSearchInput() {
+    handleSearchInput(value) {
+      if (!value.trim()) return this.handleSearchEnter()
       this.debouncedSearch()
     },
     handleSearchEnter() {

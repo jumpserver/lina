@@ -140,6 +140,7 @@ export default {
       selectedRows: [],
       treeSetting: {
         ...commonTreeSetting,
+        showSearch: true,
         listTreeView: 'authorization',
         dataSource: authorizationTreeDataSource,
         readOnly: true,
@@ -147,7 +148,12 @@ export default {
         treeIcon: 'nav-monitors',
         treeTitle: this.$t('AssetTree'),
         callback: {
-          onSelected: (event, node) => this.handleAuthorizationSelected(node)
+          onSelected: (event, node) => this.handleAuthorizationSelected(node),
+          onSearchStateChange: ({ truncated, limit }) => {
+            if (truncated) {
+              this.$message.warning(this.$t('NodeAssetTreeSearchNodesTruncated', { limit }))
+            }
+          }
         }
       },
       additionalTreeViews: [
