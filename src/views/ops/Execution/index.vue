@@ -19,6 +19,7 @@ import { openTaskPage } from '@/utils/jms/index'
 import ExecutionDetailDialog from '@/views/ops/Execution/ExecutionDetail'
 import detailFormatter from '@/components/Table/TableFormatters/DetailFormatter.vue'
 import { isDryRun } from '@/utils/jms/runOptions'
+import ExecutionRevisions from '@/views/ops/Revision/ExecutionRevisions.vue'
 export default {
   components: {
     GenericListPage,
@@ -31,13 +32,21 @@ export default {
       showExecutionDetailDialog: false,
       tableConfig: {
         url: '/api/v1/ops/job-executions/',
-        columnsExclude: ['summary', 'parameters', 'timedelta'],
+        columnsExclude: [
+          'summary',
+          'parameters',
+          'timedelta',
+          'script_revision',
+          'project_revision',
+          'is_draft_run'
+        ],
         columnsShow: {
           min: ['material', 'actions'],
           default: [
             'id',
             'material',
             'job_type',
+            'template_revision',
             'trigger',
             'creator_display',
             'is_finished',
@@ -79,6 +88,12 @@ export default {
             }
           },
           job_type: { width: '96px' },
+          // Revisions the run used; draft runs are tagged.
+          template_revision: {
+            label: this.$t('OpsRevision.UsedVersions'),
+            minWidth: '150px',
+            formatter: (row) => <ExecutionRevisions execution={row} />
+          },
           trigger: {
             width: '96px',
             formatter: (row) => <span>{row.trigger?.label || '-'}</span>

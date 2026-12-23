@@ -36,6 +36,7 @@ export default {
       default: () => ({})
     }
   },
+  emits: ['changed'],
   data() {
     const perms = this.$store.getters['opsWorkspace/perms']
     return {
@@ -44,11 +45,25 @@ export default {
       detailFields: [
         'name',
         'type',
+        // Referenced scripts and projects, with the revision the job is pinned to.
+        ...(this.object.script
+          ? [
+              { key: this.$t('OpsRevision.Fields.script'), value: this.object.script.name || '-' },
+              {
+                key: this.$t('OpsRevision.Fields.script_revision'),
+                value: this.pinText(this.object.script_revision)
+              }
+            ]
+          : []),
         ...((this.object.type?.value ?? this.object.type) === 'playbook'
           ? [
               {
                 key: this.$t('OpsPlaybookEntry.Label'),
                 value: entryDisplay(this.object.playbook_entry, this.$t('OpsPlaybookEntry.Default'))
+              },
+              {
+                key: this.$t('OpsRevision.Fields.project_revision'),
+                value: this.pinText(this.object.project_revision)
               }
             ]
           : []),
@@ -75,10 +90,15 @@ export default {
     }
   },
   methods: {
+    pinText(version) {
+      return version ? `v${version}` : this.$t('OpsRevision.LatestPublished')
+    },
     updateVariable() {
       const url = `/api/v1/ops/job-templates/${this.object.id}/`
-      this.$axios.patch(url, { variable: this.object.variable }).then(() => {
+      this.$axios.patch(url, { variable: this.object.variable }).then((data) => {
         this.$message.success(this.$tc('UpdateSuccessMsg'))
+        // The draft changed: the page shows it has unpublished changes.
+        this.$emit('changed', data)
       })
     }
   }

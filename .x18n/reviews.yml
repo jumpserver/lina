@@ -8865,6 +8865,866 @@ sources:
     vi: 52c4ed6290e1e
     zh: 52c4ed6290e1e
     zh_hant: 52c4ed6290e1e
+  OpsRevision.Binary:
+    es: 1a8af433802d66
+    fr: 1a8af433802d66
+    ja: 1a8af433802d66
+    ko: 1a8af433802d66
+    pt_br: 1a8af433802d66
+    ru: 1a8af433802d66
+    vi: 1a8af433802d66
+    zh: 1a8af433802d66
+    zh_hant: 1a8af433802d66
+  OpsRevision.ChangedFields:
+    es: 11e16624983caa
+    fr: 11e16624983caa
+    ja: 11e16624983caa
+    ko: 11e16624983caa
+    pt_br: 11e16624983caa
+    ru: 11e16624983caa
+    vi: 11e16624983caa
+    zh: 11e16624983caa
+    zh_hant: 11e16624983caa
+  OpsRevision.ChangedFiles:
+    es: 1def687d55188a
+    fr: 1def687d55188a
+    ja: 1def687d55188a
+    ko: 1def687d55188a
+    pt_br: 1def687d55188a
+    ru: 1def687d55188a
+    vi: 1def687d55188a
+    zh: 1def687d55188a
+    zh_hant: 1def687d55188a
+  OpsRevision.Changelog:
+    es: c066dd63194e4
+    fr: c066dd63194e4
+    ja: c066dd63194e4
+    ko: c066dd63194e4
+    pt_br: c066dd63194e4
+    ru: c066dd63194e4
+    vi: c066dd63194e4
+    zh: c066dd63194e4
+    zh_hant: c066dd63194e4
+  OpsRevision.ChangelogPlaceholder:
+    es: ae8ebd8b0cd64
+    fr: ae8ebd8b0cd64
+    ja: ae8ebd8b0cd64
+    ko: ae8ebd8b0cd64
+    pt_br: ae8ebd8b0cd64
+    ru: ae8ebd8b0cd64
+    vi: ae8ebd8b0cd64
+    zh: ae8ebd8b0cd64
+    zh_hant: ae8ebd8b0cd64
+  OpsRevision.CompareWithDraft:
+    es: 8c61e6d59afef
+    fr: 8c61e6d59afef
+    ja: 8c61e6d59afef
+    ko: 8c61e6d59afef
+    pt_br: 8c61e6d59afef
+    ru: 8c61e6d59afef
+    vi: 8c61e6d59afef
+    zh: 8c61e6d59afef
+    zh_hant: 8c61e6d59afef
+  OpsRevision.Creator:
+    es: 16fa6b046a4764
+    fr: 16fa6b046a4764
+    ja: 16fa6b046a4764
+    ko: 16fa6b046a4764
+    pt_br: 16fa6b046a4764
+    ru: 16fa6b046a4764
+    vi: 16fa6b046a4764
+    zh: 16fa6b046a4764
+    zh_hant: 16fa6b046a4764
+  OpsRevision.DatePublished:
+    es: 4c21bd7ad6065
+    fr: 4c21bd7ad6065
+    ja: 4c21bd7ad6065
+    ko: 4c21bd7ad6065
+    pt_br: 4c21bd7ad6065
+    ru: 4c21bd7ad6065
+    vi: 4c21bd7ad6065
+    zh: 4c21bd7ad6065
+    zh_hant: 4c21bd7ad6065
+  OpsRevision.Diff:
+    es: 11f3eb8465b95c
+    fr: 11f3eb8465b95c
+    ja: 11f3eb8465b95c
+    ko: 11f3eb8465b95c
+    pt_br: 11f3eb8465b95c
+    ru: 11f3eb8465b95c
+    vi: 11f3eb8465b95c
+    zh: 11f3eb8465b95c
+    zh_hant: 11f3eb8465b95c
+  OpsRevision.DiffOmitted:
+    es: 888a5c061180d
+    fr: 888a5c061180d
+    ja: 888a5c061180d
+    ko: 888a5c061180d
+    pt_br: 888a5c061180d
+    ru: 888a5c061180d
+    vi: 888a5c061180d
+    zh: 888a5c061180d
+    zh_hant: 888a5c061180d
+  OpsRevision.DiffTitle:
+    es: 3b5594226ec91
+    fr: 3b5594226ec91
+    ja: 3b5594226ec91
+    ko: 3b5594226ec91
+    pt_br: 3b5594226ec91
+    ru: 3b5594226ec91
+    vi: 3b5594226ec91
+    zh: 3b5594226ec91
+    zh_hant: 3b5594226ec91
+  OpsRevision.Draft:
+    es: 6e58ca8d33036
+    fr: 6e58ca8d33036
+    ja: 6e58ca8d33036
+    ko: 6e58ca8d33036
+    pt_br: 6e58ca8d33036
+    ru: 6e58ca8d33036
+    vi: 6e58ca8d33036
+    zh: 6e58ca8d33036
+    zh_hant: 6e58ca8d33036
+  OpsRevision.DraftRun:
+    es: 36abcafb5f65b
+    fr: 36abcafb5f65b
+    ja: 36abcafb5f65b
+    ko: 36abcafb5f65b
+    pt_br: 36abcafb5f65b
+    ru: 36abcafb5f65b
+    vi: 36abcafb5f65b
+    zh: 36abcafb5f65b
+    zh_hant: 36abcafb5f65b
+  OpsRevision.DraftRunExecution:
+    es: 15db6b9ac2e93f
+    fr: 15db6b9ac2e93f
+    ja: 15db6b9ac2e93f
+    ko: 15db6b9ac2e93f
+    pt_br: 15db6b9ac2e93f
+    ru: 15db6b9ac2e93f
+    vi: 15db6b9ac2e93f
+    zh: 15db6b9ac2e93f
+    zh_hant: 15db6b9ac2e93f
+  OpsRevision.Fields.args:
+    es: a5476808d2713
+    fr: a5476808d2713
+    ja: a5476808d2713
+    ko: a5476808d2713
+    pt_br: a5476808d2713
+    ru: a5476808d2713
+    vi: a5476808d2713
+    zh: a5476808d2713
+    zh_hant: a5476808d2713
+  OpsRevision.Fields.assets:
+    es: 933f53b1a2981
+    fr: 933f53b1a2981
+    ja: 933f53b1a2981
+    ko: 933f53b1a2981
+    pt_br: 933f53b1a2981
+    ru: 933f53b1a2981
+    vi: 933f53b1a2981
+    zh: 933f53b1a2981
+    zh_hant: 933f53b1a2981
+  OpsRevision.Fields.chdir:
+    es: 4374d657cae12
+    fr: 4374d657cae12
+    ja: 4374d657cae12
+    ko: 4374d657cae12
+    pt_br: 4374d657cae12
+    ru: 4374d657cae12
+    vi: 4374d657cae12
+    zh: 4374d657cae12
+    zh_hant: 4374d657cae12
+  OpsRevision.Fields.comment:
+    es: 4e4bd006e3f23
+    fr: 4e4bd006e3f23
+    ja: 4e4bd006e3f23
+    ko: 4e4bd006e3f23
+    pt_br: 4e4bd006e3f23
+    ru: 4e4bd006e3f23
+    vi: 4e4bd006e3f23
+    zh: 4e4bd006e3f23
+    zh_hant: 4e4bd006e3f23
+  OpsRevision.Fields.files:
+    es: be626714e8aaf
+    fr: be626714e8aaf
+    ja: be626714e8aaf
+    ko: be626714e8aaf
+    pt_br: be626714e8aaf
+    ru: be626714e8aaf
+    vi: be626714e8aaf
+    zh: be626714e8aaf
+    zh_hant: be626714e8aaf
+  OpsRevision.Fields.module:
+    es: 107d80bb8c9234
+    fr: 107d80bb8c9234
+    ja: 107d80bb8c9234
+    ko: 107d80bb8c9234
+    pt_br: 107d80bb8c9234
+    ru: 107d80bb8c9234
+    vi: 107d80bb8c9234
+    zh: 107d80bb8c9234
+    zh_hant: 107d80bb8c9234
+  OpsRevision.Fields.nodes:
+    es: b2d04c24122d8
+    fr: b2d04c24122d8
+    ja: b2d04c24122d8
+    ko: b2d04c24122d8
+    pt_br: b2d04c24122d8
+    ru: b2d04c24122d8
+    vi: b2d04c24122d8
+    zh: b2d04c24122d8
+    zh_hant: b2d04c24122d8
+  OpsRevision.Fields.parameters:
+    es: 16c0805cfe85f0
+    fr: 16c0805cfe85f0
+    ja: 16c0805cfe85f0
+    ko: 16c0805cfe85f0
+    pt_br: 16c0805cfe85f0
+    ru: 16c0805cfe85f0
+    vi: 16c0805cfe85f0
+    zh: 16c0805cfe85f0
+    zh_hant: 16c0805cfe85f0
+  OpsRevision.Fields.playbook_entry:
+    es: 5fa08509246e2
+    fr: 5fa08509246e2
+    ja: 5fa08509246e2
+    ko: 5fa08509246e2
+    pt_br: 5fa08509246e2
+    ru: 5fa08509246e2
+    vi: 5fa08509246e2
+    zh: 5fa08509246e2
+    zh_hant: 5fa08509246e2
+  OpsRevision.Fields.project:
+    es: 17c6164df3229d
+    fr: 17c6164df3229d
+    ja: 17c6164df3229d
+    ko: 17c6164df3229d
+    pt_br: 17c6164df3229d
+    ru: 17c6164df3229d
+    vi: 17c6164df3229d
+    zh: 17c6164df3229d
+    zh_hant: 17c6164df3229d
+  OpsRevision.Fields.project_revision:
+    es: 1963224606c387
+    fr: 1963224606c387
+    ja: 1963224606c387
+    ko: 1963224606c387
+    pt_br: 1963224606c387
+    ru: 1963224606c387
+    vi: 1963224606c387
+    zh: 1963224606c387
+    zh_hant: 1963224606c387
+  OpsRevision.Fields.run_options:
+    es: 31ddc854f105f
+    fr: 31ddc854f105f
+    ja: 31ddc854f105f
+    ko: 31ddc854f105f
+    pt_br: 31ddc854f105f
+    ru: 31ddc854f105f
+    vi: 31ddc854f105f
+    zh: 31ddc854f105f
+    zh_hant: 31ddc854f105f
+  OpsRevision.Fields.runas:
+    es: 8aa8ccbff018f
+    fr: 8aa8ccbff018f
+    ja: 8aa8ccbff018f
+    ko: 8aa8ccbff018f
+    pt_br: 8aa8ccbff018f
+    ru: 8aa8ccbff018f
+    vi: 8aa8ccbff018f
+    zh: 8aa8ccbff018f
+    zh_hant: 8aa8ccbff018f
+  OpsRevision.Fields.runas_policy:
+    es: 1d97898372f21e
+    fr: 1d97898372f21e
+    ja: 1d97898372f21e
+    ko: 1d97898372f21e
+    pt_br: 1d97898372f21e
+    ru: 1d97898372f21e
+    vi: 1d97898372f21e
+    zh: 1d97898372f21e
+    zh_hant: 1d97898372f21e
+  OpsRevision.Fields.script:
+    es: 117e31629fe9d3
+    fr: 117e31629fe9d3
+    ja: 117e31629fe9d3
+    ko: 117e31629fe9d3
+    pt_br: 117e31629fe9d3
+    ru: 117e31629fe9d3
+    vi: 117e31629fe9d3
+    zh: 117e31629fe9d3
+    zh_hant: 117e31629fe9d3
+  OpsRevision.Fields.script_revision:
+    es: aaa7a00a316bb
+    fr: aaa7a00a316bb
+    ja: aaa7a00a316bb
+    ko: aaa7a00a316bb
+    pt_br: aaa7a00a316bb
+    ru: aaa7a00a316bb
+    vi: aaa7a00a316bb
+    zh: aaa7a00a316bb
+    zh_hant: aaa7a00a316bb
+  OpsRevision.Fields.timeout:
+    es: cda1d9094c7ea
+    fr: cda1d9094c7ea
+    ja: cda1d9094c7ea
+    ko: cda1d9094c7ea
+    pt_br: cda1d9094c7ea
+    ru: cda1d9094c7ea
+    vi: cda1d9094c7ea
+    zh: cda1d9094c7ea
+    zh_hant: cda1d9094c7ea
+  OpsRevision.Fields.type:
+    es: 14f786e9c6c8f6
+    fr: 14f786e9c6c8f6
+    ja: 14f786e9c6c8f6
+    ko: 14f786e9c6c8f6
+    pt_br: 14f786e9c6c8f6
+    ru: 14f786e9c6c8f6
+    vi: 14f786e9c6c8f6
+    zh: 14f786e9c6c8f6
+    zh_hant: 14f786e9c6c8f6
+  OpsRevision.FileAdded:
+    es: 141ca5331057ff
+    fr: 141ca5331057ff
+    ja: 141ca5331057ff
+    ko: 141ca5331057ff
+    pt_br: 141ca5331057ff
+    ru: 141ca5331057ff
+    vi: 141ca5331057ff
+    zh: 141ca5331057ff
+    zh_hant: 141ca5331057ff
+  OpsRevision.FileModified:
+    es: f9b80bc0988af
+    fr: f9b80bc0988af
+    ja: f9b80bc0988af
+    ko: f9b80bc0988af
+    pt_br: f9b80bc0988af
+    ru: f9b80bc0988af
+    vi: f9b80bc0988af
+    zh: f9b80bc0988af
+    zh_hant: f9b80bc0988af
+  OpsRevision.FileRemoved:
+    es: 1fc368838cbb53
+    fr: 1fc368838cbb53
+    ja: 1fc368838cbb53
+    ko: 1fc368838cbb53
+    pt_br: 1fc368838cbb53
+    ru: 1fc368838cbb53
+    vi: 1fc368838cbb53
+    zh: 1fc368838cbb53
+    zh_hant: 1fc368838cbb53
+  OpsRevision.FilesCount:
+    es: 77e4590334cf0
+    fr: 77e4590334cf0
+    ja: 77e4590334cf0
+    ko: 77e4590334cf0
+    pt_br: 77e4590334cf0
+    ru: 77e4590334cf0
+    vi: 77e4590334cf0
+    zh: 77e4590334cf0
+    zh_hant: 77e4590334cf0
+  OpsRevision.InheritedParameters:
+    es: 7a8576b3d5154
+    fr: 7a8576b3d5154
+    ja: 7a8576b3d5154
+    ko: 7a8576b3d5154
+    pt_br: 7a8576b3d5154
+    ru: 7a8576b3d5154
+    vi: 7a8576b3d5154
+    zh: 7a8576b3d5154
+    zh_hant: 7a8576b3d5154
+  OpsRevision.InheritedParametersHelp:
+    es: 1d322ad0553ff8
+    fr: 1d322ad0553ff8
+    ja: 1d322ad0553ff8
+    ko: 1d322ad0553ff8
+    pt_br: 1d322ad0553ff8
+    ru: 1d322ad0553ff8
+    vi: 1d322ad0553ff8
+    zh: 1d322ad0553ff8
+    zh_hant: 1d322ad0553ff8
+  OpsRevision.Latest:
+    es: 112e27f8c9b53b
+    fr: 112e27f8c9b53b
+    ja: 112e27f8c9b53b
+    ko: 112e27f8c9b53b
+    pt_br: 112e27f8c9b53b
+    ru: 112e27f8c9b53b
+    vi: 112e27f8c9b53b
+    zh: 112e27f8c9b53b
+    zh_hant: 112e27f8c9b53b
+  OpsRevision.LatestPublished:
+    es: 645273f7ce33e
+    fr: 645273f7ce33e
+    ja: 645273f7ce33e
+    ko: 645273f7ce33e
+    pt_br: 645273f7ce33e
+    ru: 645273f7ce33e
+    vi: 645273f7ce33e
+    zh: 645273f7ce33e
+    zh_hant: 645273f7ce33e
+  OpsRevision.LatestPublishedWith:
+    es: 1d85d1ccee78db
+    fr: 1d85d1ccee78db
+    ja: 1d85d1ccee78db
+    ko: 1d85d1ccee78db
+    pt_br: 1d85d1ccee78db
+    ru: 1d85d1ccee78db
+    vi: 1d85d1ccee78db
+    zh: 1d85d1ccee78db
+    zh_hant: 1d85d1ccee78db
+  OpsRevision.NeverPublished:
+    es: f8b3384da791d
+    fr: f8b3384da791d
+    ja: f8b3384da791d
+    ko: f8b3384da791d
+    pt_br: f8b3384da791d
+    ru: f8b3384da791d
+    vi: f8b3384da791d
+    zh: f8b3384da791d
+    zh_hant: f8b3384da791d
+  OpsRevision.NextVersion:
+    es: 1cb74ed669cc7e
+    fr: 1cb74ed669cc7e
+    ja: 1cb74ed669cc7e
+    ko: 1cb74ed669cc7e
+    pt_br: 1cb74ed669cc7e
+    ru: 1cb74ed669cc7e
+    vi: 1cb74ed669cc7e
+    zh: 1cb74ed669cc7e
+    zh_hant: 1cb74ed669cc7e
+  OpsRevision.NoChanges:
+    es: 1665b59c22faba
+    fr: 1665b59c22faba
+    ja: 1665b59c22faba
+    ko: 1665b59c22faba
+    pt_br: 1665b59c22faba
+    ru: 1665b59c22faba
+    vi: 1665b59c22faba
+    zh: 1665b59c22faba
+    zh_hant: 1665b59c22faba
+  OpsRevision.NoInheritedParameters:
+    es: 14d8c0f3b38a71
+    fr: 14d8c0f3b38a71
+    ja: 14d8c0f3b38a71
+    ko: 14d8c0f3b38a71
+    pt_br: 14d8c0f3b38a71
+    ru: 14d8c0f3b38a71
+    vi: 14d8c0f3b38a71
+    zh: 14d8c0f3b38a71
+    zh_hant: 14d8c0f3b38a71
+  OpsRevision.NothingToPublish:
+    es: d2b1ae93e4d6
+    fr: d2b1ae93e4d6
+    ja: d2b1ae93e4d6
+    ko: d2b1ae93e4d6
+    pt_br: d2b1ae93e4d6
+    ru: d2b1ae93e4d6
+    vi: d2b1ae93e4d6
+    zh: d2b1ae93e4d6
+    zh_hant: d2b1ae93e4d6
+  OpsRevision.OpenVersions:
+    es: 1e7d3dc8c2b179
+    fr: 1e7d3dc8c2b179
+    ja: 1e7d3dc8c2b179
+    ko: 1e7d3dc8c2b179
+    pt_br: 1e7d3dc8c2b179
+    ru: 1e7d3dc8c2b179
+    vi: 1e7d3dc8c2b179
+    zh: 1e7d3dc8c2b179
+    zh_hant: 1e7d3dc8c2b179
+  OpsRevision.Overridden:
+    es: 11fa6762f17100
+    fr: 11fa6762f17100
+    ja: 11fa6762f17100
+    ko: 11fa6762f17100
+    pt_br: 11fa6762f17100
+    ru: 11fa6762f17100
+    vi: 11fa6762f17100
+    zh: 11fa6762f17100
+    zh_hant: 11fa6762f17100
+  OpsRevision.OverriddenHelp:
+    es: 99de2a0129c48
+    fr: 99de2a0129c48
+    ja: 99de2a0129c48
+    ko: 99de2a0129c48
+    pt_br: 99de2a0129c48
+    ru: 99de2a0129c48
+    vi: 99de2a0129c48
+    zh: 99de2a0129c48
+    zh_hant: 99de2a0129c48
+  OpsRevision.PinHelp:
+    es: 453628477e11d
+    fr: 453628477e11d
+    ja: 453628477e11d
+    ko: 453628477e11d
+    pt_br: 453628477e11d
+    ru: 453628477e11d
+    vi: 453628477e11d
+    zh: 453628477e11d
+    zh_hant: 453628477e11d
+  OpsRevision.ProjectVersion:
+    es: 92fa06e1058b1
+    fr: 92fa06e1058b1
+    ja: 92fa06e1058b1
+    ko: 92fa06e1058b1
+    pt_br: 92fa06e1058b1
+    ru: 92fa06e1058b1
+    vi: 92fa06e1058b1
+    zh: 92fa06e1058b1
+    zh_hant: 92fa06e1058b1
+  OpsRevision.Publish:
+    es: de5d4f1b7f8b5
+    fr: de5d4f1b7f8b5
+    ja: de5d4f1b7f8b5
+    ko: de5d4f1b7f8b5
+    pt_br: de5d4f1b7f8b5
+    ru: de5d4f1b7f8b5
+    vi: de5d4f1b7f8b5
+    zh: de5d4f1b7f8b5
+    zh_hant: de5d4f1b7f8b5
+  OpsRevision.PublishHelp:
+    es: 1111b0138b2d03
+    fr: 1111b0138b2d03
+    ja: 1111b0138b2d03
+    ko: 1111b0138b2d03
+    pt_br: 1111b0138b2d03
+    ru: 1111b0138b2d03
+    vi: 1111b0138b2d03
+    zh: 1111b0138b2d03
+    zh_hant: 1111b0138b2d03
+  OpsRevision.PublishTitle:
+    es: 1485886be15d74
+    fr: 1485886be15d74
+    ja: 1485886be15d74
+    ko: 1485886be15d74
+    pt_br: 1485886be15d74
+    ru: 1485886be15d74
+    vi: 1485886be15d74
+    zh: 1485886be15d74
+    zh_hant: 1485886be15d74
+  OpsRevision.PublishedColumn:
+    es: 18e9a72ca239f3
+    fr: 18e9a72ca239f3
+    ja: 18e9a72ca239f3
+    ko: 18e9a72ca239f3
+    pt_br: 18e9a72ca239f3
+    ru: 18e9a72ca239f3
+    vi: 18e9a72ca239f3
+    zh: 18e9a72ca239f3
+    zh_hant: 18e9a72ca239f3
+  OpsRevision.PublishedHelp:
+    es: 72660dc96184
+    fr: 72660dc96184
+    ja: 72660dc96184
+    ko: 72660dc96184
+    pt_br: 72660dc96184
+    ru: 72660dc96184
+    vi: 72660dc96184
+    zh: 72660dc96184
+    zh_hant: 72660dc96184
+  OpsRevision.PublishedMsg:
+    es: 2424156d692ec
+    fr: 2424156d692ec
+    ja: 2424156d692ec
+    ko: 2424156d692ec
+    pt_br: 2424156d692ec
+    ru: 2424156d692ec
+    vi: 2424156d692ec
+    zh: 2424156d692ec
+    zh_hant: 2424156d692ec
+  OpsRevision.PublishedVersion:
+    es: 2424156d692ec
+    fr: 2424156d692ec
+    ja: 2424156d692ec
+    ko: 2424156d692ec
+    pt_br: 2424156d692ec
+    ru: 2424156d692ec
+    vi: 2424156d692ec
+    zh: 2424156d692ec
+    zh_hant: 2424156d692ec
+  OpsRevision.RetryLatest:
+    es: 91223c56c86ce
+    fr: 91223c56c86ce
+    ja: 91223c56c86ce
+    ko: 91223c56c86ce
+    pt_br: 91223c56c86ce
+    ru: 91223c56c86ce
+    vi: 91223c56c86ce
+    zh: 91223c56c86ce
+    zh_hant: 91223c56c86ce
+  OpsRevision.RetryLatestHelp:
+    es: 1a7f38877beb5
+    fr: 1a7f38877beb5
+    ja: 1a7f38877beb5
+    ko: 1a7f38877beb5
+    pt_br: 1a7f38877beb5
+    ru: 1a7f38877beb5
+    vi: 1a7f38877beb5
+    zh: 1a7f38877beb5
+    zh_hant: 1a7f38877beb5
+  OpsRevision.RevertDraft:
+    es: 8c8ddd9c670e9
+    fr: 8c8ddd9c670e9
+    ja: 8c8ddd9c670e9
+    ko: 8c8ddd9c670e9
+    pt_br: 8c8ddd9c670e9
+    ru: 8c8ddd9c670e9
+    vi: 8c8ddd9c670e9
+    zh: 8c8ddd9c670e9
+    zh_hant: 8c8ddd9c670e9
+  OpsRevision.RevertDraftConfirm:
+    es: b907b95a6273c
+    fr: b907b95a6273c
+    ja: b907b95a6273c
+    ko: b907b95a6273c
+    pt_br: b907b95a6273c
+    ru: b907b95a6273c
+    vi: b907b95a6273c
+    zh: b907b95a6273c
+    zh_hant: b907b95a6273c
+  OpsRevision.RevertDraftDone:
+    es: d5ae818467c77
+    fr: d5ae818467c77
+    ja: d5ae818467c77
+    ko: d5ae818467c77
+    pt_br: d5ae818467c77
+    ru: d5ae818467c77
+    vi: d5ae818467c77
+    zh: d5ae818467c77
+    zh_hant: d5ae818467c77
+  OpsRevision.RevisionTitle:
+    es: db8ab4d72f80b
+    fr: db8ab4d72f80b
+    ja: db8ab4d72f80b
+    ko: db8ab4d72f80b
+    pt_br: db8ab4d72f80b
+    ru: db8ab4d72f80b
+    vi: db8ab4d72f80b
+    zh: db8ab4d72f80b
+    zh_hant: db8ab4d72f80b
+  OpsRevision.RunDraft:
+    es: 159227f597764d
+    fr: 159227f597764d
+    ja: 159227f597764d
+    ko: 159227f597764d
+    pt_br: 159227f597764d
+    ru: 159227f597764d
+    vi: 159227f597764d
+    zh: 159227f597764d
+    zh_hant: 159227f597764d
+  OpsRevision.RunDraftHelp:
+    es: 14062e6c0a168
+    fr: 14062e6c0a168
+    ja: 14062e6c0a168
+    ko: 14062e6c0a168
+    pt_br: 14062e6c0a168
+    ru: 14062e6c0a168
+    vi: 14062e6c0a168
+    zh: 14062e6c0a168
+    zh_hant: 14062e6c0a168
+  OpsRevision.RunLatest:
+    es: fe7eeb007ab02
+    fr: fe7eeb007ab02
+    ja: fe7eeb007ab02
+    ko: fe7eeb007ab02
+    pt_br: fe7eeb007ab02
+    ru: fe7eeb007ab02
+    vi: fe7eeb007ab02
+    zh: fe7eeb007ab02
+    zh_hant: fe7eeb007ab02
+  OpsRevision.RunLatestHelp:
+    es: a29b1b0eaaec8
+    fr: a29b1b0eaaec8
+    ja: a29b1b0eaaec8
+    ko: a29b1b0eaaec8
+    pt_br: a29b1b0eaaec8
+    ru: a29b1b0eaaec8
+    vi: a29b1b0eaaec8
+    zh: a29b1b0eaaec8
+    zh_hant: a29b1b0eaaec8
+  OpsRevision.RunRevision:
+    es: 5d3aa2434cc0
+    fr: 5d3aa2434cc0
+    ja: 5d3aa2434cc0
+    ko: 5d3aa2434cc0
+    pt_br: 5d3aa2434cc0
+    ru: 5d3aa2434cc0
+    vi: 5d3aa2434cc0
+    zh: 5d3aa2434cc0
+    zh_hant: 5d3aa2434cc0
+  OpsRevision.RunRevisionHelp:
+    es: 1ff19c070a7e26
+    fr: 1ff19c070a7e26
+    ja: 1ff19c070a7e26
+    ko: 1ff19c070a7e26
+    pt_br: 1ff19c070a7e26
+    ru: 1ff19c070a7e26
+    vi: 1ff19c070a7e26
+    zh: 1ff19c070a7e26
+    zh_hant: 1ff19c070a7e26
+  OpsRevision.RunVersion:
+    es: 11e0ad6ab94099
+    fr: 11e0ad6ab94099
+    ja: 11e0ad6ab94099
+    ko: 11e0ad6ab94099
+    pt_br: 11e0ad6ab94099
+    ru: 11e0ad6ab94099
+    vi: 11e0ad6ab94099
+    zh: 11e0ad6ab94099
+    zh_hant: 11e0ad6ab94099
+  OpsRevision.RunVersionTitle:
+    es: a4c2a2b763b3a
+    fr: a4c2a2b763b3a
+    ja: a4c2a2b763b3a
+    ko: a4c2a2b763b3a
+    pt_br: a4c2a2b763b3a
+    ru: a4c2a2b763b3a
+    vi: a4c2a2b763b3a
+    zh: a4c2a2b763b3a
+    zh_hant: a4c2a2b763b3a
+  OpsRevision.SaveAndRunDraft:
+    es: 1d658156bd2d
+    fr: 1d658156bd2d
+    ja: 1d658156bd2d
+    ko: 1d658156bd2d
+    pt_br: 1d658156bd2d
+    ru: 1d658156bd2d
+    vi: 1d658156bd2d
+    zh: 1d658156bd2d
+    zh_hant: 1d658156bd2d
+  OpsRevision.ScriptInline:
+    es: 15361c829ed4e5
+    fr: 15361c829ed4e5
+    ja: 15361c829ed4e5
+    ko: 15361c829ed4e5
+    pt_br: 15361c829ed4e5
+    ru: 15361c829ed4e5
+    vi: 15361c829ed4e5
+    zh: 15361c829ed4e5
+    zh_hant: 15361c829ed4e5
+  OpsRevision.ScriptReference:
+    es: 3a9b67bc3e422
+    fr: 3a9b67bc3e422
+    ja: 3a9b67bc3e422
+    ko: 3a9b67bc3e422
+    pt_br: 3a9b67bc3e422
+    ru: 3a9b67bc3e422
+    vi: 3a9b67bc3e422
+    zh: 3a9b67bc3e422
+    zh_hant: 3a9b67bc3e422
+  OpsRevision.ScriptSource:
+    es: ca6b71e437149
+    fr: ca6b71e437149
+    ja: ca6b71e437149
+    ko: ca6b71e437149
+    pt_br: ca6b71e437149
+    ru: ca6b71e437149
+    vi: ca6b71e437149
+    zh: ca6b71e437149
+    zh_hant: ca6b71e437149
+  OpsRevision.ScriptSourceHelp:
+    es: b4cd0db100918
+    fr: b4cd0db100918
+    ja: b4cd0db100918
+    ko: b4cd0db100918
+    pt_br: b4cd0db100918
+    ru: b4cd0db100918
+    vi: b4cd0db100918
+    zh: b4cd0db100918
+    zh_hant: b4cd0db100918
+  OpsRevision.ScriptVersion:
+    es: 1b8222aaaeda49
+    fr: 1b8222aaaeda49
+    ja: 1b8222aaaeda49
+    ko: 1b8222aaaeda49
+    pt_br: 1b8222aaaeda49
+    ru: 1b8222aaaeda49
+    vi: 1b8222aaaeda49
+    zh: 1b8222aaaeda49
+    zh_hant: 1b8222aaaeda49
+  OpsRevision.TemplateVersion:
+    es: 1f1e5c1746b072
+    fr: 1f1e5c1746b072
+    ja: 1f1e5c1746b072
+    ko: 1f1e5c1746b072
+    pt_br: 1f1e5c1746b072
+    ru: 1f1e5c1746b072
+    vi: 1f1e5c1746b072
+    zh: 1f1e5c1746b072
+    zh_hant: 1f1e5c1746b072
+  OpsRevision.Truncated:
+    es: 1a7743ae54f6ef
+    fr: 1a7743ae54f6ef
+    ja: 1a7743ae54f6ef
+    ko: 1a7743ae54f6ef
+    pt_br: 1a7743ae54f6ef
+    ru: 1a7743ae54f6ef
+    vi: 1a7743ae54f6ef
+    zh: 1a7743ae54f6ef
+    zh_hant: 1a7743ae54f6ef
+  OpsRevision.Unpublished:
+    es: e1ae7c4763edf
+    fr: e1ae7c4763edf
+    ja: e1ae7c4763edf
+    ko: e1ae7c4763edf
+    pt_br: e1ae7c4763edf
+    ru: e1ae7c4763edf
+    vi: e1ae7c4763edf
+    zh: e1ae7c4763edf
+    zh_hant: e1ae7c4763edf
+  OpsRevision.UnpublishedOn:
+    es: c092a7116d89a
+    fr: c092a7116d89a
+    ja: c092a7116d89a
+    ko: c092a7116d89a
+    pt_br: c092a7116d89a
+    ru: c092a7116d89a
+    vi: c092a7116d89a
+    zh: c092a7116d89a
+    zh_hant: c092a7116d89a
+  OpsRevision.UnpublishedTip:
+    es: 28e140ef39131
+    fr: 28e140ef39131
+    ja: 28e140ef39131
+    ko: 28e140ef39131
+    pt_br: 28e140ef39131
+    ru: 28e140ef39131
+    vi: 28e140ef39131
+    zh: 28e140ef39131
+    zh_hant: 28e140ef39131
+  OpsRevision.UsedVersions:
+    es: 14ea6dfe7b700b
+    fr: 14ea6dfe7b700b
+    ja: 14ea6dfe7b700b
+    ko: 14ea6dfe7b700b
+    pt_br: 14ea6dfe7b700b
+    ru: 14ea6dfe7b700b
+    vi: 14ea6dfe7b700b
+    zh: 14ea6dfe7b700b
+    zh_hant: 14ea6dfe7b700b
+  OpsRevision.Versions:
+    es: 14ea6dfe7b700b
+    fr: 14ea6dfe7b700b
+    ja: 14ea6dfe7b700b
+    ko: 14ea6dfe7b700b
+    pt_br: 14ea6dfe7b700b
+    ru: 14ea6dfe7b700b
+    vi: 14ea6dfe7b700b
+    zh: 14ea6dfe7b700b
+    zh_hant: 14ea6dfe7b700b
+  OpsRevision.ViewChanges:
+    es: 5e56503f6e19d
+    fr: 5e56503f6e19d
+    ja: 5e56503f6e19d
+    ko: 5e56503f6e19d
+    pt_br: 5e56503f6e19d
+    ru: 5e56503f6e19d
+    vi: 5e56503f6e19d
+    zh: 5e56503f6e19d
+    zh_hant: 5e56503f6e19d
   OpsWorkspace.AddAssets:
     es: 13eca905484a7
     fr: 13eca905484a7

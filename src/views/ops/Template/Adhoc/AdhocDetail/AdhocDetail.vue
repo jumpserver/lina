@@ -42,10 +42,11 @@ export default {
       default: () => ({})
     }
   },
+  emits: ['changed'],
   data() {
     return {
       url: `/api/v1/ops/scripts/${this.object.id}/`,
-      excludes: ['variable'],
+      excludes: ['variable', 'latest_revision', 'has_unpublished_changes'],
       disableEdit: !this.$store.getters['opsWorkspace/perms'].edit,
       publishing: false
     }
@@ -63,8 +64,10 @@ export default {
   methods: {
     updateVariable() {
       const url = `/api/v1/ops/scripts/${this.object.id}/`
-      this.$axios.patch(url, { variable: this.object.variable }).then(() => {
+      this.$axios.patch(url, { variable: this.object.variable }).then((data) => {
         this.$message.success(this.$tc('UpdateSuccessMsg'))
+        // The draft changed: the page shows it has unpublished changes.
+        this.$emit('changed', data)
       })
     }
   }

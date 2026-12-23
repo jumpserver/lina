@@ -9,6 +9,15 @@
       show-icon
       type="warning"
     />
+    <el-alert
+      v-if="object.is_draft_run"
+      class="draft-run-alert"
+      style="margin-bottom: 16px"
+      :closable="false"
+      :title="$t('OpsRevision.DraftRunExecution')"
+      show-icon
+      type="warning"
+    />
     <AutoDetailCard :excludes="excludes" :fields="detailFields" :object="object" :url="url" />
     <template v-if="hasSummary || rerun.rerun || parameters.length" #right>
       <QuickActions
@@ -194,6 +203,8 @@ import {
 } from '@/utils/jms/executionHosts'
 import { describeRunOptions, isDryRun } from '@/utils/jms/runOptions'
 import { formatParameterValue, parameterErrors, parameterRows } from '@/utils/jms/jobParameters'
+import { executionRevisions } from '@/utils/jms/resourceRevisions'
+import ExecutionRevisions from '@/views/ops/Revision/ExecutionRevisions.vue'
 
 export default {
   components: {
@@ -219,7 +230,11 @@ export default {
         'task_id',
         'timedelta',
         'run_options',
-        'playbook_entry'
+        'playbook_entry',
+        'template_revision',
+        'script_revision',
+        'project_revision',
+        'is_draft_run'
       ],
       detailFields: [
         'task_id',
@@ -233,6 +248,16 @@ export default {
           value: this.object.is_success ? this.$t('Yes') : this.$t('No')
         },
         'job_type',
+        // Revisions the run used, or the draft-run tag.
+        ...(this.object.is_draft_run || executionRevisions(this.object).length
+          ? [
+              {
+                key: this.$t('OpsRevision.UsedVersions'),
+                component: ExecutionRevisions,
+                execution: this.object
+              }
+            ]
+          : []),
         // Playbook runs record the entry they ran; other runs leave it empty.
         ...(this.object.playbook_entry
           ? [{ key: this.$t('OpsPlaybookEntry.Label'), value: this.object.playbook_entry }]
@@ -250,7 +275,13 @@ export default {
         'date_created'
       ],
       url: `/api/v1/ops/job-executions/${this.object.id}/`,
-      secretPrompt: { visible: false, scope: '', values: {}, errors: {} }
+      secretPrompt: { visible: false, scope: '', values: {}, errors: {} },
+      // Off reruns the revisions of this execution (`source`); on, the latest published.
+      retryLatest: {
+        model: false,
+        showTip: true,
+        tip: this.$t('OpsRevision.RetryLatestHelp')
+      }
     }
   },
   computed: {
@@ -288,8 +319,18 @@ export default {
         filter: filters[status] || status
       }))
     },
+    // Reruns of executions that used revisions may run the latest published ones.
+    hasRevisions() {
+      return executionRevisions(this.object).length > 0 || this.object.is_draft_run
+    },
     quickActions() {
       return [
+        {
+          title: this.$t('OpsRevision.RetryLatest'),
+          type: 'switch',
+          has: this.hasRevisions,
+          attrs: this.retryLatest
+        },
         {
           title: this.$t('OpsExecutionHosts.RetryFailed'),
           attrs: {
@@ -348,6 +389,7 @@ export default {
     },
     postRetry(scope, secrets) {
       const data = secrets ? { scope, secrets } : { scope }
+      if (this.hasRevisions) data.revision = this.retryLatest.model ? 'latest' : 'source'
       return this.$axios
         .post(`/api/v1/ops/job-executions/${this.object.id}/retry/`, data)
         .then((data) => {

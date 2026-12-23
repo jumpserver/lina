@@ -8,6 +8,7 @@
 import GenericListTable from '@/layout/components/GenericListTable'
 import { ActionsFormatter } from '@/components/Table/TableFormatters'
 import { openTaskPage } from '@/utils/jms/index'
+import ExecutionRevisions from '@/views/ops/Revision/ExecutionRevisions.vue'
 export default {
   components: {
     GenericListTable
@@ -30,6 +31,7 @@ export default {
         url: `/api/v1/ops/job-executions/`,
         columns: [
           'material',
+          'template_revision',
           'trigger',
           'creator_display',
           'date_start',
@@ -39,6 +41,11 @@ export default {
           'actions'
         ],
         columnsMeta: {
+          template_revision: {
+            label: this.$t('OpsRevision.UsedVersions'),
+            minWidth: '150px',
+            formatter: (row) => <ExecutionRevisions execution={row} />
+          },
           trigger: {
             width: '96px',
             formatter: (row) => <span>{row.trigger?.label || '-'}</span>

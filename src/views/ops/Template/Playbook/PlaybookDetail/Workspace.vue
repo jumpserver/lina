@@ -110,6 +110,7 @@ export default {
       default: () => {}
     }
   },
+  emits: ['changed'],
   data() {
     const disableEdit = !this.$store.getters['opsWorkspace/perms'].edit
     return {
@@ -185,6 +186,7 @@ export default {
             })
               .then(() => {
                 this.renameEditors(id, name, isParent)
+                this.$emit('changed')
               })
               .finally(() => {
                 this.refreshTree()
@@ -257,6 +259,7 @@ export default {
             this.remoteTab(editor.key)
           }
           this.$message.success(this.$tc('SaveSuccess'))
+          this.$emit('changed')
         })
     },
     onCreate(type) {
@@ -277,6 +280,7 @@ export default {
       }
       this.$axios.post(`/api/v1/ops/project/${this.object.id}/file/`, req).then((data) => {
         this.refreshTree()
+        this.$emit('changed')
       })
     },
     onDelete() {
@@ -297,6 +301,7 @@ export default {
               this.remoteTab(node.id)
             }
             this.refreshTree()
+            this.$emit('changed')
             this.$message({
               type: 'success',
               message: this.$tc('DeleteSuccess')
@@ -382,6 +387,7 @@ export default {
       }
       this.$axios
         .patch(`/api/v1/ops/projects/${this.object.id}/`, { variable: variables })
+        .then((data) => this.$emit('changed', data))
         .catch((err) => {
           this.$message.error(this.$tc('UpdateErrorMsg') + ' ' + err)
         })

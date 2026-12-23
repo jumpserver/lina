@@ -41,7 +41,14 @@ export default {
   data() {
     return {
       url: `/api/v1/ops/projects/${this.object.id}/`,
-      excludes: ['variable', 'path', 'create_method', 'vcs_url'],
+      excludes: [
+        'variable',
+        'path',
+        'create_method',
+        'vcs_url',
+        'latest_revision',
+        'has_unpublished_changes'
+      ],
       publishing: false
     }
   },

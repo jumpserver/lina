@@ -28,6 +28,7 @@ import GenericListTable from '@/components/Table/DrawerListTable'
 import { Page } from '@/layout/components'
 import UploadDialog from '@/views/ops/Template/Playbook/UploadDialog'
 import { ActionsFormatter } from '@/components/Table/TableFormatters'
+import { revisionColumnMeta } from '@/views/ops/Revision/columns'
 import LibraryItemDialog from '@/views/ops/Library/LibraryItemDialog.vue'
 
 export default {
@@ -50,9 +51,19 @@ export default {
         url: '/api/v1/ops/projects/',
         columnsShow: {
           min: ['name', 'actions'],
-          default: ['name', 'comment', 'date_created', 'actions', 'created_by']
+          default: [
+            'name',
+            'latest_revision',
+            'comment',
+            'date_created',
+            'actions',
+            'created_by'
+          ]
         },
+        // The published version column says whether the draft has unpublished changes.
+        columnsExclude: ['has_unpublished_changes'],
         columnsMeta: {
+          latest_revision: revisionColumnMeta(this),
           name: {
             formatterArgs: {
               can: true,

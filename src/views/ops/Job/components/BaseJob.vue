@@ -20,12 +20,19 @@
       :item="item"
       @submit="onRunOptions"
     />
+    <RunVersionDialog
+      v-if="showRunVersionDialog"
+      v-model:visible="showRunVersionDialog"
+      :can-edit="canEditJobs"
+      :item="item"
+      @submit="onRunVersion"
+    />
     <SetVariableDialog
       v-if="showVariableDialog"
       ref="variableDialog"
       v-model:visible="showVariableDialog"
-      :form-data="formData"
-      :query-param="'job=' + item.id"
+      :form-data="runParameters"
+      :query-param="variableQuery"
       @submit="runJobWithParams"
     />
   </div>
@@ -36,8 +43,10 @@ import JobRunDialog from '@/views/ops/Job/JobRunDialog'
 import JobRunOptionsDialog from '@/views/ops/Job/JobRunOptionsDialog.vue'
 import GenericListTable from '@/components/Table/DrawerListTable'
 import SetVariableDialog from '@/views/ops/Template/components/SetVariableDialog.vue'
+import RunVersionDialog from '@/views/ops/Revision/RunVersionDialog.vue'
 import { openTaskPage } from '@/utils/jms/index'
 import { parameterErrors } from '@/utils/jms/jobParameters'
+import { revisionColumnMeta } from '@/views/ops/Revision/columns'
 import {
   ActionsFormatter,
   DateFormatter,
@@ -49,6 +58,7 @@ export default {
     GenericListTable,
     JobRunDialog,
     JobRunOptionsDialog,
+    RunVersionDialog,
     SetVariableDialog
   },
   props: {
@@ -72,6 +82,7 @@ export default {
           default: [
             'name',
             'type',
+            'latest_revision',
             'asset_amount',
             'average_time_cost',
             'summary',
@@ -84,6 +95,7 @@ export default {
         columns: [
           'name',
           'type',
+          'latest_revision',
           'summary',
           'average_time_cost',
           'asset_amount',
@@ -97,6 +109,7 @@ export default {
           'actions'
         ],
         columnsMeta: {
+          latest_revision: revisionColumnMeta(this),
           name: {
             minWidth: '140px',
             formatter: DetailFormatter,
@@ -186,16 +199,29 @@ export default {
                   can: this.$hasPerm('ops.add_jobexecution') && !isRootOrg && perms.run,
                   callback: ({ row }) => {
                     this.runOptions = null
+                    this.runChoice = {}
                     this.startRun(row)
+                  }
+                },
+                {
+                  // A published revision other than the latest, or the draft (editors).
+                  title: this.$t('OpsRevision.RunVersion'),
+                  name: 'runVersion',
+                  order: 6,
+                  can: this.$hasPerm('ops.add_jobexecution') && !isRootOrg && perms.run,
+                  callback: ({ row }) => {
+                    this.item = row
+                    this.showRunVersionDialog = true
                   }
                 },
                 {
                   title: this.$t('OpsRunOptions.RunWithOptions'),
                   name: 'runWithOptions',
-                  order: 6,
+                  order: 7,
                   can: this.$hasPerm('ops.add_jobexecution') && !isRootOrg && perms.run,
                   callback: ({ row }) => {
                     this.item = row
+                    this.runChoice = {}
                     this.showRunOptionsDialog = true
                   }
                 }
@@ -216,39 +242,52 @@ export default {
       },
       showJobRunDialog: false,
       showRunOptionsDialog: false,
+      showRunVersionDialog: false,
       showVariableDialog: false,
+      canEditJobs: perms.edit && this.$hasPerm('ops.change_jobtemplate'),
       // Options chosen for the next run; null runs with the job defaults.
-      runOptions: null
-    }
-  },
-  computed: {
-    formData() {
-      return this.item.variable.map((data) => {
-        return data.form_data
-      })
+      runOptions: null,
+      // Version of the next run: {} for the latest published one, { revision } or { draft }.
+      runChoice: {},
+      // Parameter definitions of the version that runs, with inherited ones.
+      runParameters: [],
+      variableQuery: ''
     }
   },
   methods: {
-    // Ask for parameters when the job has any, then run it.
-    startRun(row) {
+    // Ask for parameters when the version that runs has any, then run it.
+    async startRun(row) {
       this.item = row
       if (row?.use_parameter_define && row?.parameters_define) {
         const params = JSON.parse(row.parameters_define)
         if (Object.keys(params).length > 0) {
           this.showJobRunDialog = true
         }
-      } else if (row?.variable?.length) {
+        return
+      }
+      const query = new URLSearchParams({ job: row.id })
+      if (this.runChoice.draft) query.set('draft', '1')
+      if (this.runChoice.revision) query.set('revision', String(this.runChoice.revision))
+      const data = await this.$axios.get(`/api/v1/ops/variables/form-data/?${query}`)
+      this.runParameters = data?.parameters || []
+      this.variableQuery = query.toString()
+      if (this.runParameters.length) {
         this.showVariableDialog = true
       } else {
         this.runJob(row)
       }
+    },
+    onRunVersion(choice) {
+      this.runOptions = null
+      this.runChoice = choice
+      this.startRun(this.item)
     },
     onRunOptions(options) {
       this.runOptions = options
       this.startRun(this.item)
     },
     runJob(row, parameters) {
-      const data = { job: row.id, parameters }
+      const data = { job: row.id, parameters, ...this.runChoice }
       if (this.runOptions) data.run_options = this.runOptions
       this.$axios
         .post('/api/v1/ops/job-executions/', data)
