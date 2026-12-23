@@ -53,7 +53,7 @@ import {
  * Template market actions that take a name:
  * - `publish`: publish a snapshot of an ad hoc or playbook template (`resourceType`, `resource`);
  * - `copy`: copy a market template into a workspace where the user has the edit role,
- *   by default the one they last opened;
+ *   by default the current one;
  * - `edit`: change the name and description of a market template.
  */
 export default {
@@ -70,14 +70,14 @@ export default {
     const source = this.item || this.resource || {}
     const required = { required: true, message: this.$t('FieldRequiredError'), trigger: 'blur' }
     const targets = this.mode === 'copy' ? this.copyTargets() : []
-    const lastRef = this.$store.getters['opsWorkspace/lastRef']
+    const currentRef = this.$store.getters['opsWorkspace/currentRef']
     return {
       submitting: false,
       targets,
       form: {
         name: source.name || '',
         comment: source.comment || '',
-        workspaceId: defaultCopyTarget(targets, lastRef)?.id || ''
+        workspaceId: defaultCopyTarget(targets, currentRef)?.id || ''
       },
       rules: {
         name: [required],

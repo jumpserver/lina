@@ -1,62 +1,63 @@
 <template>
-  <div>
-    <div class="ops-approvals__filter">
-      <el-radio-group v-model="status" size="small">
-        <el-radio-button value="pending">{{ pendingTitle }}</el-radio-button>
-        <el-radio-button value="approved">{{ $t('OpsWorkspace.StatusApproved') }}</el-radio-button>
-        <el-radio-button value="rejected">{{ $t('Rejected') }}</el-radio-button>
-      </el-radio-group>
-      <span v-if="status !== 'pending'" class="ops-approvals__help">
-        {{ $t('OpsWorkspace.ProcessedRequestsHelp') }}
-      </span>
-    </div>
+  <TabPage v-model:active-menu="activeMenu" :submenu="submenu">
+    <template #badge="{ tab }">
+      <el-badge
+        v-if="tab === 'pending' && approvalCount > 0"
+        :value="approvalCount"
+        size="small"
+        type="primary"
+      />
+    </template>
+    <el-alert
+      v-if="activeMenu !== 'pending'"
+      type="info"
+      :closable="false"
+      class="ops-approvals__help"
+    >
+      {{ $t('OpsWorkspace.ProcessedRequestsHelp') }}
+    </el-alert>
     <WorkspaceAssetRequests
-      v-if="status === 'pending'"
+      v-if="activeMenu === 'pending'"
       key="pending"
       approvable
       :mine-only="false"
     />
-    <WorkspaceAssetRequests v-else :key="status" :mine-only="false" :status="status" />
-  </div>
+    <WorkspaceAssetRequests v-else :key="activeMenu" :mine-only="false" :status="activeMenu" />
+  </TabPage>
 </template>
 
 <script>
+import { TabPage } from '@/layout/components'
 import WorkspaceAssetRequests from '@/views/ops/Workspace/components/WorkspaceAssetRequests.vue'
 
 /**
  * Asset requests to approve, in every team workspace of the organization where the
- * user approves requests, member or not, and the processed ones. A tab of the job
- * center home; site messages to approvers link here.
+ * user approves requests, member or not, and the processed ones. Site messages to
+ * approvers link here.
  */
 export default {
   name: 'OpsAssetApprovals',
-  components: { WorkspaceAssetRequests },
+  components: { TabPage, WorkspaceAssetRequests },
   data() {
     return {
-      status: 'pending'
+      activeMenu: 'pending',
+      submenu: [
+        { title: this.$t('OpsWorkspace.PendingRequests'), name: 'pending' },
+        { title: this.$t('OpsWorkspace.StatusApproved'), name: 'approved' },
+        { title: this.$t('Rejected'), name: 'rejected' }
+      ]
     }
   },
   computed: {
-    pendingTitle() {
-      const count = this.$store.getters['opsWorkspace/approvalCount']
-      const pending = this.$t('OpsWorkspace.PendingRequests')
-      return count > 0 ? `${pending} (${count})` : pending
+    approvalCount() {
+      return this.$store.getters['opsWorkspace/approvalCount']
     }
   }
 }
 </script>
 
 <style lang="scss" scoped>
-.ops-approvals__filter {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
 .ops-approvals__help {
-  color: var(--el-text-color-secondary);
-  font-size: 12px;
+  margin-bottom: 12px;
 }
 </style>

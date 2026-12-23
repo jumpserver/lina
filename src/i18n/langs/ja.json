@@ -5634,7 +5634,6 @@
     "OrgAdminsApprove": "組織管理者",
     "Personal": "個人ワークスペース",
     "PersonalHelp": "個人ワークスペースのジョブとテンプレートはあなただけに表示されます。あなた自身の資産権限で実行されるため、使用できる資産とアカウントは管理者の承認によって決まります。",
-    "PersonalTitle": "現在は個人ワークスペースです",
     "PoolAssetsHelp": "このワークスペースの資産プールにある資産のみ表示されます。",
     "ProcessedBy": "処理者",
     "QuickRunNotAllowed": "このワークスペースでのあなたのロールでは保存済みジョブのみ実行できます。オーナーにオペレーターのクイック実行を許可するか、メンテナーロールを付与するよう依頼してください。",
@@ -5699,21 +5698,21 @@
     "Management": "ワークスペース管理",
     "StatusApproved": "承認済み",
     "ProcessedRequestsHelp": "閲覧できるチームワークスペースの処理済み申請です。自動承認された申請も含みます。",
-    "Jobs": "ジョブ",
-    "SettingsTab": "設定",
-    "QuickRun": "クイック実行",
-    "TransferFiles": "ファイル転送",
     "AllWorkspaces": "すべてのワークスペース",
-    "MyWorkspaces": "マイワークスペース",
     "Unavailable": "ワークスペースを利用できません",
-    "UnavailableHelp": "このワークスペースは存在しないか、あなたはそのメンバーではありません。",
-    "BackToJobCenter": "ジョブセンターに戻る",
     "QuickLinks": "ショートカット",
     "ScheduledJobs": "スケジュールジョブ",
     "RecentExecutions": "最近の実行",
-    "NoScheduledJobs": "スケジュールジョブはありません",
-    "NoRecentExecutions": "まだ実行はありません",
-    "ViewAll": "すべて表示"
+    "ViewAll": "すべて表示",
+    "Workspace": "ワークスペース",
+    "Collaboration": "コラボレーション",
+    "UnavailableSwitched": "このワークスペースは存在しないか、アクセスできません。個人ワークスペースに切り替えました。",
+    "AllWorkspacesHelp": "個人ワークスペースと、この組織で参加しているチームワークスペースです。入るとそのワークスペースで作業でき、ジョブコンソールが選択を記憶します。",
+    "Enter": "入る",
+    "OpenInJobConsole": "ジョブコンソールで開く",
+    "CurrentWorkspace": "現在のワークスペース",
+    "Execution": "実行",
+    "Schedule": "スケジュール"
   },
   "OpsLibrary": {
     "Title": "テンプレートマーケット",
@@ -5734,5 +5733,6 @@
     "PlaybookFilesHelp": "Playbook のファイルはテンプレートと一緒にコピーされます。",
     "VariableRequired": "必須",
     "TargetWorkspace": "コピー先ワークスペース"
-  }
+  },
+  "JobConsole": "ジョブコンソール"
 }

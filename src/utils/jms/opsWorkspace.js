@@ -1,18 +1,24 @@
-// Job center workspaces: routes, request header and capabilities.
+// Job console workspaces: current workspace, request header and capabilities.
 // Kept free of app imports so it can be unit tested with the Node test runner.
 
 export const WORKSPACE_HEADER = 'X-JMS-WORKSPACE'
 export const WORKSPACE_ACTIONS = ['view', 'run', 'edit', 'stop', 'manage']
 
-// The job center home lists the workspaces; each workspace has its pages under
-// `/workbench/ops/w/:workspaceId/`. `personal` names the user's own personal workspace.
-export const JOB_CENTER_PATH = '/workbench/ops'
-export const WORKSPACE_PATH_PREFIX = `${JOB_CENTER_PATH}/w/`
+// The job console (作业台) is a view of its own. Like the organization, the workspace
+// is chosen in the sidebar and kept per user and organization; it is not part of the
+// path. Links name a workspace with `?workspace=<id|personal>`.
+export const JOB_CONSOLE_PATH = '/jobs'
+export const JOB_CONSOLE_HOME = `${JOB_CONSOLE_PATH}/overview`
+export const WORKSPACE_QUERY = 'workspace'
 export const PERSONAL_WORKSPACE_REF = 'personal'
+
+// Pages that only exist in team workspaces.
+export const TEAM_ONLY_PATHS = [`${JOB_CONSOLE_PATH}/pool`, `${JOB_CONSOLE_PATH}/members`]
 
 // Job center APIs, and the workspaces APIs that resolve the request workspace from the header
 // (e.g. pool-assets/ and my-workspaces/current/).
 const WORKSPACE_SCOPED_API_PATTERN = /\/api\/v1\/(ops|workspaces)\//
+const UUID_PATTERN = /^[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$/
 
 export function isTeamWorkspace(workspace) {
   const type = workspace?.type?.value ?? workspace?.type
@@ -23,34 +29,82 @@ export function isWorkspaceScopedUrl(url) {
   return typeof url === 'string' && WORKSPACE_SCOPED_API_PATTERN.test(url)
 }
 
-// How a workspace is named in job center URLs.
+// How a workspace is named in links and in the stored selection.
 export function workspaceRef(workspace) {
   return isTeamWorkspace(workspace) ? workspace.id : PERSONAL_WORKSPACE_REF
 }
 
-// The workspace a page works in: the `workspaceId` of `/workbench/ops/w/` routes, else null.
-export function routeWorkspaceRef(route) {
-  const path = route?.path
-  if (typeof path !== 'string' || !path.startsWith(WORKSPACE_PATH_PREFIX)) return null
-  const ref = route.params?.workspaceId
-  return typeof ref === 'string' && ref ? ref : null
+export function isJobConsolePath(path) {
+  return (
+    typeof path === 'string' &&
+    (path === JOB_CONSOLE_PATH || path.startsWith(`${JOB_CONSOLE_PATH}/`))
+  )
 }
 
 /**
- * The `X-JMS-WORKSPACE` value for requests made on a route: the workspace id of
- * workspace pages, '' for the `personal` alias (no header means the personal
- * workspace) and null elsewhere, so other pages never run in a team workspace.
+ * A workspace ref from a link or from storage: `personal` (also for an empty value) or a
+ * workspace id. Null for anything else, which is ignored.
  */
-export function workspaceHeaderForRoute(route) {
-  const ref = routeWorkspaceRef(route)
-  if (ref === null) return null
-  return ref === PERSONAL_WORKSPACE_REF ? '' : ref
+export function normalizeWorkspaceRef(value) {
+  const ref = Array.isArray(value) ? value[0] : value
+  if (ref === undefined || ref === null || ref === '' || ref === PERSONAL_WORKSPACE_REF) {
+    return PERSONAL_WORKSPACE_REF
+  }
+  return typeof ref === 'string' && UUID_PATTERN.test(ref) ? ref : null
 }
 
-// Request config naming a workspace explicitly, whatever page the request is made on.
-export function workspaceRequestConfig(ref, config = {}) {
-  if (!ref || ref === PERSONAL_WORKSPACE_REF) return { ...config, workspace: false }
-  return { ...config, headers: { ...config.headers, [WORKSPACE_HEADER]: ref } }
+// Where the selection of a user in an organization is stored.
+export function workspaceStorageKey(userId, orgId) {
+  return `opsWorkspace:${userId || ''}:${orgId || ''}`
+}
+
+/**
+ * The `X-JMS-WORKSPACE` value for requests made on a route: the current workspace on job
+ * console pages ('' for the personal workspace: no header means the personal workspace)
+ * and null elsewhere, so other views never run in a team workspace.
+ */
+export function workspaceHeaderForRoute(route, currentRef) {
+  if (!isJobConsolePath(route?.path)) return null
+  const ref = normalizeWorkspaceRef(currentRef)
+  return !ref || ref === PERSONAL_WORKSPACE_REF ? '' : ref
+}
+
+/**
+ * A job console link that names its workspace (`?workspace=`): the workspace and the same
+ * location without the query, which is dropped once the workspace is selected. Null for
+ * other links; an invalid value is dropped and selects nothing.
+ */
+export function workspaceFromLocation(to) {
+  if (!isJobConsolePath(to?.path)) return null
+  const query = to?.query || {}
+  if (!Object.prototype.hasOwnProperty.call(query, WORKSPACE_QUERY)) return null
+  const { [WORKSPACE_QUERY]: value, ...rest } = query
+  return {
+    ref: normalizeWorkspaceRef(value),
+    location: { path: to.path, query: rest, hash: to.hash || '', replace: true }
+  }
+}
+
+/**
+ * The page to reload after switching workspaces, like switching organizations: records of
+ * the previous workspace are left (ids are cut from the path, the query is dropped), and
+ * team-only pages fall back to the overview in the personal workspace.
+ */
+export function workspaceSwitchPath(path, ref) {
+  let target = String(path || '')
+    .split('?')[0]
+    .split('#')[0]
+  if (!isJobConsolePath(target)) return JOB_CONSOLE_HOME
+  const segments = target.split('/')
+  const index = segments.findIndex((segment) => UUID_PATTERN.test(segment) || /^\d+$/.test(segment))
+  if (index !== -1) target = segments.slice(0, index).join('/')
+  target = target.replace(/\/+$/, '')
+  // Creating or editing a record of the previous workspace makes no sense either.
+  target = target.replace(/\/(create|update)$/, '')
+  if (target === JOB_CONSOLE_PATH) return JOB_CONSOLE_HOME
+  const personal = normalizeWorkspaceRef(ref) === PERSONAL_WORKSPACE_REF
+  if (personal && TEAM_ONLY_PATHS.includes(target)) return JOB_CONSOLE_HOME
+  return target
 }
 
 // Used until the workspace list loads. The backend gives users every action in their
@@ -76,10 +130,10 @@ export function resolveWorkspaceRef(workspaces, ref) {
 }
 
 /**
- * The workspace of a route: from the user's joined workspaces, else the one fetched by
+ * The current workspace: from the user's joined workspaces, else the one fetched by
  * id (organization administrators may open team workspaces they did not join).
  */
-export function resolveRouteWorkspace(workspaces, ref, fetched) {
+export function resolveCurrentWorkspace(workspaces, ref, fetched) {
   const listed = resolveWorkspaceRef(workspaces, ref)
   if (listed) return listed
   return ref && fetched?.id === ref ? fetched : null
@@ -229,29 +283,45 @@ export function shouldShowApprovals({ hasPerm, count }) {
   return Boolean(hasPerm) || Number(count) > 0
 }
 
-// Tabs of the job center home, selected by `?tab=`.
-export const HOME_TABS = Object.freeze({
-  workspaces: 'workspaces',
-  library: 'library',
-  approvals: 'approvals'
-})
-
-// Former `/workbench/ops/<tail>` pages. All jobs and templates created before workspaces
-// were migrated to personal workspaces, so the workspace pages open the personal one.
-const LEGACY_HOME_TABS = [HOME_TABS.library, HOME_TABS.approvals]
+// Former job center pages under `/workbench/ops/`, in the job console. Pages of a workspace
+// (`w/<id|personal>/<tail>`) select it; pages from before workspaces (all their jobs and
+// templates went to personal workspaces) select the personal workspace.
 const LEGACY_RENAMED_TAILS = { adhoc: 'quick-job', workspace: 'settings' }
+const LEGACY_SHARED_PAGES = ['library', 'approvals']
+const LEGACY_JOB_CENTER_PATH = '/workbench/ops'
 
 export function legacyJobCenterLocation(to) {
   const path = String(to?.path || '')
-  const base = `${JOB_CENTER_PATH}/`
+  const base = `${LEGACY_JOB_CENTER_PATH}/`
   const tail = path.startsWith(base) ? path.slice(base.length).replace(/\/+$/, '') : ''
-  const [head, ...rest] = tail.split('/')
-  const query = { ...to?.query }
+  const { tab, ...query } = { ...to?.query }
   const hash = to?.hash || ''
-  if (!head) return { path: JOB_CENTER_PATH, query, hash }
-  if (LEGACY_HOME_TABS.includes(head)) {
-    return { path: JOB_CENTER_PATH, query: { ...query, tab: head }, hash }
+  let segments = tail ? tail.split('/') : []
+  let ref = PERSONAL_WORKSPACE_REF
+  const named = segments[0] === 'w'
+  if (named) {
+    ref = normalizeWorkspaceRef(segments[1]) || PERSONAL_WORKSPACE_REF
+    segments = segments.slice(2)
   }
+  const [head, ...rest] = segments
+  if (!head && named) {
+    return { path: JOB_CONSOLE_HOME, query: { ...query, [WORKSPACE_QUERY]: ref }, hash }
+  }
+  // The former home and its `?tab=` (the market, the approvals).
+  if (!head) {
+    if (LEGACY_SHARED_PAGES.includes(tab)) {
+      return { path: `${JOB_CONSOLE_PATH}/${tab}`, query, hash }
+    }
+    return { path: JOB_CONSOLE_HOME, query, hash }
+  }
+  if (LEGACY_SHARED_PAGES.includes(head)) {
+    return { path: `${JOB_CONSOLE_PATH}/${head}`, query, hash }
+  }
+  if (tab !== undefined) query.tab = tab
   const mapped = [LEGACY_RENAMED_TAILS[head] || head, ...rest].join('/')
-  return { path: `${WORKSPACE_PATH_PREFIX}${PERSONAL_WORKSPACE_REF}/${mapped}`, query, hash }
+  return {
+    path: `${JOB_CONSOLE_PATH}/${mapped}`,
+    query: { ...query, [WORKSPACE_QUERY]: ref },
+    hash
+  }
 }

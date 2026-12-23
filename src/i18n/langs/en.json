@@ -5653,7 +5653,6 @@
     "OrgAdminsApprove": "Organization administrators",
     "Personal": "Personal workspace",
     "PersonalHelp": "Jobs and templates in your personal workspace are visible only to you. They run with your own asset permissions, so your administrator decides which assets and accounts you can use.",
-    "PersonalTitle": "You are in your personal workspace",
     "PoolAssetsHelp": "Only assets in the asset pool of this workspace are listed.",
     "ProcessedBy": "Processed by",
     "QuickRunNotAllowed": "Your role in this workspace can only run saved jobs. Ask an owner to let operators run quick jobs, or to give you a maintainer role.",
@@ -5718,21 +5717,21 @@
     "Management": "Workspace management",
     "StatusApproved": "Approved",
     "ProcessedRequestsHelp": "Processed requests of the team workspaces you can view, including requests approved automatically.",
-    "Jobs": "Jobs",
-    "SettingsTab": "Settings",
-    "QuickRun": "Quick run",
-    "TransferFiles": "Transfer files",
     "AllWorkspaces": "All workspaces",
-    "MyWorkspaces": "My workspaces",
     "Unavailable": "Workspace unavailable",
-    "UnavailableHelp": "This workspace does not exist, or you are not a member of it.",
-    "BackToJobCenter": "Back to the job center",
     "QuickLinks": "Shortcuts",
     "ScheduledJobs": "Scheduled jobs",
     "RecentExecutions": "Recent executions",
-    "NoScheduledJobs": "No scheduled jobs",
-    "NoRecentExecutions": "No executions yet",
-    "ViewAll": "View all"
+    "ViewAll": "View all",
+    "Workspace": "Workspace",
+    "Collaboration": "Collaboration",
+    "UnavailableSwitched": "The workspace no longer exists or you cannot open it. Switched to your personal workspace.",
+    "AllWorkspacesHelp": "Your personal workspace and the team workspaces you belong to in this organization. Enter one to work in it; the job console remembers it.",
+    "Enter": "Enter",
+    "OpenInJobConsole": "Open in job console",
+    "CurrentWorkspace": "Current workspace",
+    "Execution": "Execution",
+    "Schedule": "Schedule"
   },
   "OpsLibrary": {
     "Title": "Template market",
@@ -5753,5 +5752,6 @@
     "PlaybookFilesHelp": "The playbook files are copied together with the template.",
     "VariableRequired": "Required",
     "TargetWorkspace": "Workspace"
-  }
+  },
+  "JobConsole": "Job console"
 }

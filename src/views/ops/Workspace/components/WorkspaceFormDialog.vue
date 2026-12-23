@@ -48,9 +48,11 @@ export default {
   methods: {
     async onSuccess(workspace) {
       this.$message.success(this.$t(this.workspace ? 'UpdateSuccessMsg' : 'CreateSuccessMsg'))
-      this.$emit('update:visible', false)
       await this.$store.dispatch('opsWorkspace/load', { force: true })
+      // Emit before closing: callers unmount the dialog on close, and an unmounted
+      // component's events are dropped.
       this.$emit('saved', workspace)
+      this.$emit('update:visible', false)
     }
   }
 }

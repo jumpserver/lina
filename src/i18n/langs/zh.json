@@ -5653,7 +5653,6 @@
     "OrgAdminsApprove": "组织管理员",
     "Personal": "个人空间",
     "PersonalHelp": "个人空间中的作业和模板只有你自己可见，执行时使用你自己的资产授权，可用的资产和账号由管理员授权决定。",
-    "PersonalTitle": "当前是个人空间",
     "PoolAssetsHelp": "仅列出本空间资产池中的资产。",
     "ProcessedBy": "处理人",
     "QuickRunNotAllowed": "你在本空间的角色只能运行已保存的作业。请联系 Owner 开启“操作员可快速执行”，或授予你 Maintainer 角色。",
@@ -5718,21 +5717,21 @@
     "Management": "工作空间管理",
     "StatusApproved": "已批准",
     "ProcessedRequestsHelp": "你可以查看的团队空间中已处理的申请，包括自动批准的申请。",
-    "Jobs": "作业",
-    "SettingsTab": "设置",
-    "QuickRun": "快速执行",
-    "TransferFiles": "传文件",
     "AllWorkspaces": "全部空间",
-    "MyWorkspaces": "我的空间",
     "Unavailable": "空间不可用",
-    "UnavailableHelp": "该空间不存在，或你不是它的成员。",
-    "BackToJobCenter": "返回作业中心",
     "QuickLinks": "快捷入口",
     "ScheduledJobs": "定时作业",
     "RecentExecutions": "最近执行",
-    "NoScheduledJobs": "暂无定时作业",
-    "NoRecentExecutions": "暂无执行记录",
-    "ViewAll": "查看全部"
+    "ViewAll": "查看全部",
+    "Workspace": "空间",
+    "Collaboration": "协作",
+    "UnavailableSwitched": "该空间已不存在或你无权访问，已切换到个人空间。",
+    "AllWorkspacesHelp": "你的个人空间，以及你在当前组织加入的团队空间。进入后即在该空间中工作，作业台会记住你的选择。",
+    "Enter": "进入",
+    "OpenInJobConsole": "在作业台中打开",
+    "CurrentWorkspace": "当前空间",
+    "Execution": "执行",
+    "Schedule": "执行周期"
   },
   "OpsLibrary": {
     "Title": "模板市场",
@@ -5753,5 +5752,6 @@
     "PlaybookFilesHelp": "Playbook 文件会随模板一起复制。",
     "VariableRequired": "必填",
     "TargetWorkspace": "目标空间"
-  }
+  },
+  "JobConsole": "作业台"
 }

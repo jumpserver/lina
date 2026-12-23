@@ -254,6 +254,7 @@ import store from '@/store'
 import SelectJobAssetDialog from '@/views/ops/Adhoc/components/SelectJobAssetDialog.vue'
 import ConfirmRunAssetsDialog from '@/views/ops/Adhoc/components/ConfirmRunAssetsDialog.vue'
 import WorkspacePoolAssetPicker from '@/views/ops/Workspace/components/WorkspacePoolAssetPicker.vue'
+import { isJobConsolePath } from '@/utils/jms/opsWorkspace'
 import * as _ from 'lodash-es'
 
 export default {
@@ -332,10 +333,11 @@ export default {
     }
   },
   computed: {
-    // Upload jobs run in the workspace of the route (/workbench/ops/w/:workspaceId/file-transfer),
-    // or in the personal workspace when opened from the workbench menu.
+    // Upload jobs run in the workspace chosen in the job console, or in the personal
+    // workspace when opened from the workbench menu (no workspace header is sent there).
     workspacePerms() {
-      return this.$store.getters['opsWorkspace/perms']
+      if (isJobConsolePath(this.$route.path)) return this.$store.getters['opsWorkspace/perms']
+      return this.$store.getters['opsWorkspace/personalPerms']
     },
     statusLabel() {
       return (

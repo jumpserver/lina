@@ -1,5 +1,5 @@
 <template>
-  <Page :title="$t('OpsWorkspace.Settings')">
+  <Page>
     <WorkspaceInfo
       v-if="perms.isTeam"
       :workspace="current"
@@ -7,14 +7,12 @@
       @updated="reloadWorkspaces"
       @deleted="onDeleted"
     />
-    <IBox v-else class="ops-workspace-personal">
-      <h3>{{ $t('OpsWorkspace.PersonalTitle') }}</h3>
-      <p>{{ $t('OpsWorkspace.PersonalHelp') }}</p>
-      <p>{{ $t('OpsWorkspace.TeamHelp') }}</p>
-      <el-button v-if="canCreate" type="primary" @click="showCreateDialog = true">
-        <el-icon><Plus /></el-icon>{{ $t('OpsWorkspace.CreateTeam') }}
-      </el-button>
-    </IBox>
+    <TwoCol v-else>
+      <DetailCard :items="personalItems" />
+      <template #right>
+        <QuickActions :title="$t('OpsWorkspace.TeamWorkspaces')" :actions="personalActions" />
+      </template>
+    </TwoCol>
     <WorkspaceFormDialog
       v-if="showCreateDialog"
       v-model:visible="showCreateDialog"
@@ -25,17 +23,19 @@
 
 <script>
 import { mapGetters } from 'vuex'
-import IBox from '@/components/Common/IBox/index.vue'
+import { QuickActions } from '@/components'
+import DetailCard from '@/components/Cards/DetailCard/index.vue'
 import { Page } from '@/layout/components'
-import { JOB_CENTER_PATH } from '@/utils/jms/opsWorkspace'
+import TwoCol from '@/layout/components/Page/TwoColPage.vue'
+import { JOB_CONSOLE_HOME, PERSONAL_WORKSPACE_REF } from '@/utils/jms/opsWorkspace'
 import WorkspaceFormDialog from './components/WorkspaceFormDialog.vue'
 import WorkspaceInfo from './components/WorkspaceInfo.vue'
 
-// Settings of the workspace: details and the operator quick run setting of a team
+// Settings of the current workspace: details and the operator quick run setting of a team
 // workspace, or how the personal workspace differs from team workspaces.
 export default {
   name: 'OpsWorkspaceSettings',
-  components: { IBox, Page, WorkspaceFormDialog, WorkspaceInfo },
+  components: { DetailCard, Page, QuickActions, TwoCol, WorkspaceFormDialog, WorkspaceInfo },
   data() {
     return {
       showCreateDialog: false
@@ -45,6 +45,38 @@ export default {
     ...mapGetters('opsWorkspace', ['current', 'perms']),
     canCreate() {
       return this.$hasPerm('workspaces.add_workspace') && !this.$store.getters.currentOrgIsRoot
+    },
+    personalItems() {
+      const user = this.$store.getters.currentUser || {}
+      return [
+        { key: this.$t('Name'), value: this.$t('OpsWorkspace.Personal') },
+        { key: this.$t('OpsWorkspace.Owners'), value: user.name || user.username || '-' },
+        { key: this.$t('Description'), value: this.$t('OpsWorkspace.PersonalHelp') }
+      ]
+    },
+    personalActions() {
+      return [
+        {
+          title: this.$t('OpsWorkspace.CreateTeam'),
+          has: this.canCreate,
+          attrs: {
+            type: 'primary',
+            label: this.$t('Create'),
+            showTip: true,
+            tip: this.$t('OpsWorkspace.TeamHelp')
+          },
+          callbacks: {
+            click: () => {
+              this.showCreateDialog = true
+            }
+          }
+        },
+        {
+          title: this.$t('OpsWorkspace.AllWorkspaces'),
+          attrs: { type: 'primary', label: this.$t('View') },
+          callbacks: { click: () => this.$router.push({ name: 'OpsWorkspaceList' }) }
+        }
+      ]
     }
   },
   methods: {
@@ -52,31 +84,15 @@ export default {
       return this.$store.dispatch('opsWorkspace/load', { force: true })
     },
     onCreated(workspace) {
-      // New workspaces are team workspaces.
-      this.$router.push({ name: 'OpsWorkspaceOverview', params: { workspaceId: workspace.id } })
+      // New workspaces are team workspaces: open the overview of the new one.
+      this.$store.dispatch('opsWorkspace/switchTo', { ref: workspace.id, path: JOB_CONSOLE_HOME })
     },
-    async onDeleted() {
-      await this.$router.push(JOB_CENTER_PATH)
-      await this.reloadWorkspaces()
+    onDeleted() {
+      this.$store.dispatch('opsWorkspace/switchTo', {
+        ref: PERSONAL_WORKSPACE_REF,
+        path: JOB_CONSOLE_HOME
+      })
     }
   }
 }
 </script>
-
-<style lang="scss" scoped>
-.ops-workspace-personal {
-  max-width: 720px;
-
-  h3 {
-    margin: 0 0 12px;
-    font-size: 16px;
-    font-weight: 500;
-  }
-
-  p {
-    margin: 0 0 12px;
-    color: var(--el-text-color-regular);
-    line-height: 1.6;
-  }
-}
-</style>

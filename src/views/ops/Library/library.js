@@ -3,6 +3,7 @@ import {
   getWorkspacePerms,
   isTeamWorkspace,
   WORKSPACE_HEADER,
+  WORKSPACE_QUERY,
   workspaceRef
 } from '../../../utils/jms/opsWorkspace.js'
 
@@ -28,7 +29,7 @@ export function copyTargets(workspaces) {
   return list.filter((workspace) => getWorkspacePerms(workspace).edit)
 }
 
-// The workspace the user came from when it accepts copies, else the personal one.
+// The current workspace when it accepts copies, else the personal one.
 export function defaultCopyTarget(targets, preferredRef) {
   const list = Array.isArray(targets) ? targets : []
   return (
@@ -49,11 +50,12 @@ export function libraryCopyRequest(item, { workspace, name }) {
   }
 }
 
-// The template created by `{id}/copy/` ({ id, resource_type, name }), in the target workspace.
+// The template created by `{id}/copy/` ({ id, resource_type, name }), opened in the target
+// workspace (`?workspace=` switches to it).
 export function copiedTemplateRoute(result, workspace) {
   if (!result?.id) return null
   const name = result.resource_type === 'playbook' ? 'PlaybookDetail' : 'AdhocDetail'
-  return { name, params: { workspaceId: workspaceRef(workspace), id: result.id } }
+  return { name, params: { id: result.id }, query: { [WORKSPACE_QUERY]: workspaceRef(workspace) } }
 }
 
 export function buildPublishPayload(resourceType, resource, value = {}) {

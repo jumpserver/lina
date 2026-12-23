@@ -3,7 +3,7 @@ import i18n from '@/i18n/i18n'
 import { BASE_URL } from '@/utils/common/index'
 import empty from '@/layout/empty'
 import store from '@/store'
-import jobCenter from './ops'
+import { legacyJobCenterLocation } from '@/utils/jms/opsWorkspace'
 
 export default {
   path: '/workbench/',
@@ -89,7 +89,13 @@ export default {
         }
       ]
     },
-    jobCenter,
+    {
+      // The job center moved to the job console (/jobs/); former links still open there.
+      path: '/workbench/ops/:rest(.*)*',
+      hidden: true,
+      redirect: legacyJobCenterLocation,
+      meta: { permissions: [] }
+    },
     {
       path: '/workbench/system-tools',
       component: empty,

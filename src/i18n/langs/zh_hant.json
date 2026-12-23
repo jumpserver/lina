@@ -5632,7 +5632,6 @@
     "OrgAdminsApprove": "組織管理員",
     "Personal": "個人空間",
     "PersonalHelp": "個人空間中的作業和範本只有你自己可見，執行時使用你自己的資產授權，可用的資產和帳號由管理員授權決定。",
-    "PersonalTitle": "目前是個人空間",
     "PoolAssetsHelp": "僅列出本空間資產池中的資產。",
     "ProcessedBy": "處理人",
     "QuickRunNotAllowed": "你在本空間的角色只能執行已儲存的作業。請聯絡 Owner 開啟「操作員可快速執行」，或授予你 Maintainer 角色。",
@@ -5697,21 +5696,21 @@
     "Management": "工作空間管理",
     "StatusApproved": "已核准",
     "ProcessedRequestsHelp": "你可以查看的團隊空間中已處理的申請，包括自動核准的申請。",
-    "Jobs": "作業",
-    "SettingsTab": "設定",
-    "QuickRun": "快速執行",
-    "TransferFiles": "傳檔案",
     "AllWorkspaces": "全部空間",
-    "MyWorkspaces": "我的空間",
     "Unavailable": "空間不可用",
-    "UnavailableHelp": "該空間不存在，或你不是它的成員。",
-    "BackToJobCenter": "返回作業中心",
     "QuickLinks": "快捷入口",
     "ScheduledJobs": "定時作業",
     "RecentExecutions": "最近執行",
-    "NoScheduledJobs": "暫無定時作業",
-    "NoRecentExecutions": "暫無執行記錄",
-    "ViewAll": "查看全部"
+    "ViewAll": "查看全部",
+    "Workspace": "空間",
+    "Collaboration": "協作",
+    "UnavailableSwitched": "該空間已不存在或你無權存取，已切換到個人空間。",
+    "AllWorkspacesHelp": "你的個人空間，以及你在目前組織加入的團隊空間。進入後即在該空間中工作，作業台會記住你的選擇。",
+    "Enter": "進入",
+    "OpenInJobConsole": "在作業台中開啟",
+    "CurrentWorkspace": "目前空間",
+    "Execution": "執行",
+    "Schedule": "執行週期"
   },
   "OpsLibrary": {
     "Title": "範本市集",
@@ -5732,5 +5731,6 @@
     "PlaybookFilesHelp": "Playbook 檔案會隨範本一起複製。",
     "VariableRequired": "必填",
     "TargetWorkspace": "目標空間"
-  }
+  },
+  "JobConsole": "作業台"
 }

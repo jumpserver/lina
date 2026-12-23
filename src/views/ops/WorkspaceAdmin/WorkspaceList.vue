@@ -10,6 +10,7 @@
 
 <script lang="jsx">
 import { GenericListPage } from '@/layout/components'
+import { JOB_CONSOLE_HOME, WORKSPACE_QUERY } from '@/utils/jms/opsWorkspace'
 import { formatApprovers, formatOwners } from './utils'
 
 // Team workspaces of the current organization, for organization administrators.
@@ -68,7 +69,17 @@ export default {
           actions: {
             formatterArgs: {
               hasClone: false,
-              updateRoute: 'TeamWorkspaceUpdate'
+              updateRoute: 'TeamWorkspaceUpdate',
+              extraActions: [
+                {
+                  name: 'enter',
+                  title: this.$t('OpsWorkspace.OpenInJobConsole'),
+                  // Workspaces of the global organization belong to other organizations.
+                  has: !isRoot && this.$router.hasRoute('JobConsoleOverview'),
+                  can: ({ row }) => row.is_active,
+                  callback: ({ row }) => this.openInJobConsole(row)
+                }
+              ]
             }
           }
         }
@@ -81,6 +92,16 @@ export default {
         hasMoreActions: false,
         hasBulkDelete: false
       }
+    }
+  },
+  methods: {
+    async openInJobConsole(workspace) {
+      // Another view: reset like the view switcher, so its organizations are used.
+      await this.$store.dispatch('app/reset')
+      await this.$router.push({
+        path: JOB_CONSOLE_HOME,
+        query: { [WORKSPACE_QUERY]: workspace.id }
+      })
     }
   }
 }

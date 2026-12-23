@@ -87,6 +87,8 @@ export function getPermedViews() {
     ['audit', store.getters.auditOrgs.length > 0],
     ['pam', store.getters.pamOrgs.length > 0],
     ['workbench', true],
+    // The job console uses the organizations of the workbench.
+    ['jobs', Boolean(store.getters.publicSettings?.SECURITY_COMMAND_EXECUTION)],
     ['tickets', hasPermission('tickets.view_ticket | tickets.view_workflow')],
     ['settings', hasPermission('settings.view_setting')]
   ]

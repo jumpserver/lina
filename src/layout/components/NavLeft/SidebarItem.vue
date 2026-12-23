@@ -188,7 +188,7 @@ export default {
     },
     hasOneShowingChild(children = [], parent) {
       const showingChildren = children.filter((item) => {
-        if (item.hidden) {
+        if (this.needHidden(item)) {
           return false
         } else {
           // Temp set(will be used if only has one showing child)

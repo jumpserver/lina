@@ -5721,7 +5721,6 @@
     "OrgAdminsApprove": "Administrateurs de l’organisation",
     "Personal": "Espace personnel",
     "PersonalHelp": "Les tâches et modèles de votre espace personnel ne sont visibles que par vous. Ils s’exécutent avec vos propres autorisations d’actifs : votre administrateur décide des actifs et comptes utilisables.",
-    "PersonalTitle": "Vous êtes dans votre espace personnel",
     "PoolAssetsHelp": "Seuls les actifs du pool de cet espace de travail sont listés.",
     "ProcessedBy": "Traité par",
     "QuickRunNotAllowed": "Votre rôle dans cet espace de travail ne permet que les tâches enregistrées. Demandez à un propriétaire d’autoriser les exécutions rapides des opérateurs ou de vous attribuer le rôle de mainteneur.",
@@ -5786,21 +5785,21 @@
     "Management": "Gestion des espaces",
     "StatusApproved": "Approuvées",
     "ProcessedRequestsHelp": "Demandes traitées des espaces d’équipe que vous pouvez consulter, y compris celles approuvées automatiquement.",
-    "Jobs": "Tâches",
-    "SettingsTab": "Paramètres",
-    "QuickRun": "Exécution rapide",
-    "TransferFiles": "Transférer des fichiers",
     "AllWorkspaces": "Tous les espaces",
-    "MyWorkspaces": "Mes espaces",
     "Unavailable": "Espace indisponible",
-    "UnavailableHelp": "Cet espace n’existe pas ou vous n’en êtes pas membre.",
-    "BackToJobCenter": "Retour au centre de tâches",
     "QuickLinks": "Raccourcis",
     "ScheduledJobs": "Tâches planifiées",
     "RecentExecutions": "Exécutions récentes",
-    "NoScheduledJobs": "Aucune tâche planifiée",
-    "NoRecentExecutions": "Aucune exécution pour l’instant",
-    "ViewAll": "Tout afficher"
+    "ViewAll": "Tout afficher",
+    "Workspace": "Espace",
+    "Collaboration": "Collaboration",
+    "UnavailableSwitched": "L’espace n’existe plus ou vous ne pouvez pas l’ouvrir. Basculé vers votre espace personnel.",
+    "AllWorkspacesHelp": "Votre espace personnel et les espaces d’équipe dont vous êtes membre dans cette organisation. Entrez dans l’un d’eux pour y travailler ; la console des tâches s’en souvient.",
+    "Enter": "Entrer",
+    "OpenInJobConsole": "Ouvrir dans la console des tâches",
+    "CurrentWorkspace": "Espace actuel",
+    "Execution": "Exécution",
+    "Schedule": "Planification"
   },
   "OpsLibrary": {
     "Title": "Marché de modèles",
@@ -5821,5 +5820,6 @@
     "PlaybookFilesHelp": "Les fichiers du playbook sont copiés avec le modèle.",
     "VariableRequired": "Obligatoire",
     "TargetWorkspace": "Espace de destination"
-  }
+  },
+  "JobConsole": "Console des tâches"
 }

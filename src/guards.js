@@ -5,6 +5,7 @@ import { loadOpenSettings, startup } from '@/utils/startup'
 import { waitForWebSessionUnlock } from '@/composables/useWebSessionLock'
 import store from '@/store'
 import { isSameView } from '@/utils/jms/index'
+import { isJobConsolePath } from '@/utils/jms/opsWorkspace'
 import { toSentenceCase } from '@/utils/common/index'
 import { scopedLocalStorage as localStorage } from '@/utils/storage'
 import i18n from '@/i18n/i18n'
@@ -39,6 +40,12 @@ router.beforeEach(async (to, from) => {
     const startupResult = await startup({ to, from })
     if (startupResult && startupResult !== true) {
       return startupResult
+    }
+    // Job console pages run in the workspace chosen in its sidebar; `?workspace=` links
+    // select one, like `?oid=` names the organization.
+    if (isJobConsolePath(to.path)) {
+      const workspaceResult = await store.dispatch('opsWorkspace/enter', { to, from })
+      if (workspaceResult !== true) return workspaceResult
     }
     if (to.name && from.name && to.name !== from.name) {
       await beforeRouteChange(to, from)

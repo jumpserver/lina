@@ -5628,7 +5628,6 @@
     "OrgAdminsApprove": "Administradores da organização",
     "Personal": "Espaço pessoal",
     "PersonalHelp": "As tarefas e modelos do seu espaço pessoal são visíveis apenas para você. Eles são executados com suas próprias permissões de ativos, portanto seu administrador decide quais ativos e contas você pode usar.",
-    "PersonalTitle": "Você está no seu espaço pessoal",
     "PoolAssetsHelp": "Somente os ativos do pool deste espaço de trabalho são listados.",
     "ProcessedBy": "Processado por",
     "QuickRunNotAllowed": "Sua função neste espaço de trabalho só pode executar tarefas salvas. Peça a um proprietário para permitir que operadores executem tarefas rápidas ou para lhe atribuir a função de mantenedor.",
@@ -5693,21 +5692,21 @@
     "Management": "Gestão de espaços",
     "StatusApproved": "Aprovadas",
     "ProcessedRequestsHelp": "Solicitações processadas dos espaços de equipe que você pode ver, incluindo as aprovadas automaticamente.",
-    "Jobs": "Tarefas",
-    "SettingsTab": "Configurações",
-    "QuickRun": "Execução rápida",
-    "TransferFiles": "Transferir arquivos",
     "AllWorkspaces": "Todos os espaços",
-    "MyWorkspaces": "Meus espaços",
     "Unavailable": "Espaço indisponível",
-    "UnavailableHelp": "Este espaço não existe ou você não é membro dele.",
-    "BackToJobCenter": "Voltar à central de tarefas",
     "QuickLinks": "Atalhos",
     "ScheduledJobs": "Tarefas agendadas",
     "RecentExecutions": "Execuções recentes",
-    "NoScheduledJobs": "Nenhuma tarefa agendada",
-    "NoRecentExecutions": "Nenhuma execução ainda",
-    "ViewAll": "Ver tudo"
+    "ViewAll": "Ver tudo",
+    "Workspace": "Espaço",
+    "Collaboration": "Colaboração",
+    "UnavailableSwitched": "O espaço não existe mais ou você não pode abri-lo. Alternado para o seu espaço pessoal.",
+    "AllWorkspacesHelp": "Seu espaço pessoal e os espaços de equipe dos quais você participa nesta organização. Entre em um para trabalhar nele; o console de trabalhos lembra a escolha.",
+    "Enter": "Entrar",
+    "OpenInJobConsole": "Abrir no console de trabalhos",
+    "CurrentWorkspace": "Espaço atual",
+    "Execution": "Execução",
+    "Schedule": "Agendamento"
   },
   "OpsLibrary": {
     "Title": "Mercado de modelos",
@@ -5728,5 +5727,6 @@
     "PlaybookFilesHelp": "Os arquivos do playbook são copiados junto com o modelo.",
     "VariableRequired": "Obrigatória",
     "TargetWorkspace": "Espaço de destino"
-  }
+  },
+  "JobConsole": "Console de trabalhos"
 }

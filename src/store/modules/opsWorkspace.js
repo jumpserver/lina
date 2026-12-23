@@ -1,17 +1,23 @@
 import request from '@/utils/request'
+import i18n from '@/i18n/i18n'
 import { getRouter } from '@/router/registry'
 import { getRequestOrgId } from '@/utils/requestOrg'
+import { preferenceStorage } from '@/utils/storage'
+import { message } from '@/utils/vue/message'
 import {
   assetRequestsUrl,
   getWorkspacePerms,
+  normalizeWorkspaceRef,
   PERSONAL_WORKSPACE_REF,
-  resolveRouteWorkspace,
+  resolveCurrentWorkspace,
   resolveWorkspaceRef,
   responseCount,
-  routeWorkspaceRef,
   sortWorkspaces,
+  workspaceFromLocation,
   workspaceLookupResult,
-  workspaceLookupStatus
+  workspaceLookupStatus,
+  workspaceStorageKey,
+  workspaceSwitchPath
 } from '@/utils/jms/opsWorkspace'
 
 export const MY_WORKSPACES_URL = '/api/v1/workspaces/my-workspaces/'
@@ -19,18 +25,18 @@ export const MY_WORKSPACES_URL = '/api/v1/workspaces/my-workspaces/'
 let loading = null
 let countingApprovals = null
 
-// The workspace of a page comes from its route. The store only caches the user's
-// workspaces of the organization, to show names and the actions the user may take.
+// The workspace of the job console, chosen like the organization: kept per user and
+// organization, and sent with the requests of job console pages.
 const state = {
-  // Organization the cached list belongs to; `null` until the first load.
+  // Organization the cached list and the selection belong to; `null` until the first load.
   orgId: null,
+  // `personal` or the id of a team workspace.
+  currentRef: PERSONAL_WORKSPACE_REF,
   workspaces: [],
   loaded: false,
   // A workspace opened by id that is not in the joined list: `{ ref, status, workspace }`
   // with status `loading`, `found`, `missing` (404/403) or `error`.
   lookup: null,
-  // The workspace last opened, offered first when copying templates from the market.
-  lastRef: '',
   // Pending asset requests the user may approve in the organization; `null` until loaded.
   approvalCount: null
 }
@@ -39,33 +45,43 @@ function currentRoute() {
   return getRouter()?.currentRoute?.value
 }
 
-function requestOrgId(rootGetters) {
+function requestOrgId(rootGetters, route = currentRoute()) {
   // Links from notifications name their organization with `?oid=`.
-  return getRequestOrgId(currentRoute(), rootGetters.currentOrg?.id || '') || ''
+  return getRequestOrgId(route, rootGetters.currentOrg?.id || '') || ''
+}
+
+function storageKey(rootState, orgId) {
+  return workspaceStorageKey(rootState.users?.profile?.id, orgId)
 }
 
 const getters = {
   workspaces: (state) => state.workspaces,
   loaded: (state) => state.loaded,
-  lastRef: (state) => state.lastRef,
+  currentRef: (state) => state.currentRef,
   lookup: (state) => state.lookup,
   approvalCount: (state) => state.approvalCount,
-  // `workspaceId` of the current workspace page; null outside workspaces.
-  routeRef: () => routeWorkspaceRef(currentRoute()),
-  // The workspace of the current page (the personal one outside workspaces), or null
-  // when the route names a workspace the user cannot see.
-  current: (state, getters) =>
-    resolveRouteWorkspace(state.workspaces, getters.routeRef, state.lookup?.workspace),
-  perms: (state, getters) => getWorkspacePerms(getters.current)
+  // The current workspace, or null while a team workspace that is not listed is looked up
+  // (or when the user cannot open it).
+  current: (state) =>
+    resolveCurrentWorkspace(state.workspaces, state.currentRef, state.lookup?.workspace),
+  perms: (state, getters) => getWorkspacePerms(getters.current),
+  // Pages shared with other views (file transfer in the workbench) run in the personal
+  // workspace there.
+  personalPerms: (state) =>
+    getWorkspacePerms(resolveWorkspaceRef(state.workspaces, PERSONAL_WORKSPACE_REF))
 }
 
 const mutations = {
-  SET_ORG(state, orgId) {
+  SET_ORG(state, { orgId, ref }) {
     state.orgId = orgId
+    state.currentRef = ref
     state.workspaces = []
     state.loaded = false
     state.lookup = null
     state.approvalCount = null
+  },
+  SET_CURRENT_REF(state, ref) {
+    state.currentRef = ref
   },
   SET_LOOKUP(state, lookup) {
     state.lookup = lookup
@@ -76,17 +92,27 @@ const mutations = {
   SET_LOADED(state, loaded) {
     state.loaded = loaded
   },
-  SET_LAST_REF(state, ref) {
-    state.lastRef = ref || ''
-  },
   SET_APPROVAL_COUNT(state, count) {
     state.approvalCount = count
   }
 }
 
-function syncOrg({ state, commit, rootGetters }) {
-  const orgId = requestOrgId(rootGetters)
-  if (state.orgId !== orgId) commit('SET_ORG', orgId)
+function syncOrg({ state, commit, rootState, rootGetters }, route) {
+  const orgId = requestOrgId(rootGetters, route)
+  if (state.orgId === orgId) return
+  const saved = normalizeWorkspaceRef(preferenceStorage.getItem(storageKey(rootState, orgId)))
+  commit('SET_ORG', { orgId, ref: saved || PERSONAL_WORKSPACE_REF })
+}
+
+function select({ state, commit, rootState }, ref) {
+  commit('SET_CURRENT_REF', ref)
+  preferenceStorage.setItem(storageKey(rootState, state.orgId), ref)
+}
+
+function reloadAt(path) {
+  // Like switching organizations: pages and their polling never cross workspaces.
+  location.hash = `#${path}`
+  setTimeout(() => location.reload(), 300)
 }
 
 const actions = {
@@ -112,7 +138,7 @@ const actions = {
     loading = promise
     return promise
   },
-  // Counted for the approvals tab of the home; the endpoint ignores the workspace header.
+  // Counted for the approvals menu; the endpoint ignores the workspace header.
   loadApprovalCount(context, { force = false } = {}) {
     const { state, commit } = context
     syncOrg(context)
@@ -167,16 +193,66 @@ const actions = {
         return state.lookup?.workspace || null
       })
   },
-  setLastRef({ commit }, ref) {
-    commit('SET_LAST_REF', ref)
+  /**
+   * Make sure the current workspace can be opened before a job console page loads: the
+   * list is loaded, a team workspace that is not listed is looked up, and one the user
+   * cannot open (deleted, left, another organization) falls back to the personal one.
+   */
+  async ensure(context, { route } = {}) {
+    const { state, dispatch } = context
+    syncOrg(context, route)
+    await dispatch('load')
+    const ref = state.currentRef
+    if (ref === PERSONAL_WORKSPACE_REF || resolveWorkspaceRef(state.workspaces, ref)) return true
+    await dispatch('lookup', { ref })
+    if (
+      state.currentRef === ref &&
+      state.lookup?.ref === ref &&
+      state.lookup.status === 'missing'
+    ) {
+      message.warning(i18n.global.t('OpsWorkspace.UnavailableSwitched'))
+      select(context, PERSONAL_WORKSPACE_REF)
+    }
+    return true
   },
-  // After a 404 for a request in a team workspace: reload the list, so a workspace the
-  // user left or that was deleted shows as unavailable.
-  revalidate({ state, dispatch }) {
-    // A workspace opened by id is fetched again too.
-    if (state.lookup?.ref) dispatch('lookup', { ref: state.lookup.ref, force: true })
-    if (loading) return loading
-    return dispatch('load', { force: true })
+  /**
+   * The router guard of job console pages. `?workspace=` selects that workspace and is
+   * removed from the URL; switching while the app already shows pages reloads them.
+   */
+  async enter(context, { to, from }) {
+    const { state, dispatch } = context
+    syncOrg(context, to)
+    const linked = workspaceFromLocation(to)
+    const changed = Boolean(linked?.ref) && linked.ref !== state.currentRef
+    if (changed) select(context, linked.ref)
+    await dispatch('ensure', { route: to })
+    if (!linked) return true
+    if (changed && from?.matched?.length) {
+      reloadAt(getRouter().resolve(linked.location).fullPath)
+      return false
+    }
+    return linked.location
+  },
+  // The workspace switcher: select and reload the current page (or `path`) without its records.
+  switchTo(context, { ref, path } = {}) {
+    const target = normalizeWorkspaceRef(ref)
+    if (!target) return
+    select(context, target)
+    reloadAt(workspaceSwitchPath(path || currentRoute()?.path, target))
+  },
+  // After a 404 for a request in a team workspace: reload the list; a workspace the user
+  // left or that was deleted is replaced by the personal one.
+  async revalidate(context) {
+    const { state, dispatch } = context
+    const ref = state.currentRef
+    if (ref === PERSONAL_WORKSPACE_REF) return
+    if (state.lookup?.ref === ref) await dispatch('lookup', { ref, force: true })
+    await (loading || dispatch('load', { force: true }))
+    const current = resolveCurrentWorkspace(state.workspaces, ref, state.lookup?.workspace)
+    if (!current && state.currentRef === ref) {
+      message.warning(i18n.global.t('OpsWorkspace.UnavailableSwitched'))
+      dispatch('switchTo', { ref: PERSONAL_WORKSPACE_REF })
+    }
   }
 }
 

@@ -70,8 +70,6 @@ import { toSentenceCase } from '@/utils/common/index'
 import { isSubPageRoute } from '@/utils/vue'
 import i18n from '@/i18n/i18n'
 import pageContentLayout from '../pageContentLayout'
-import { PAGE_HEADING_HIDDEN } from './headingVisibility'
-import { unref } from 'vue'
 
 export default {
   name: 'Page',
@@ -81,16 +79,6 @@ export default {
     PageHeading,
     PageContent,
     EnterpriseUpgradeMask
-  },
-  inject: {
-    headingHiddenBy: {
-      from: PAGE_HEADING_HIDDEN,
-      default: null
-    }
-  },
-  provide() {
-    // Only the outermost page of a route can hide its heading.
-    return { [PAGE_HEADING_HIDDEN]: null }
   },
   props: {
     disabled: {
@@ -139,11 +127,7 @@ export default {
       return this.title === 'null' || this.title === null
     },
     showHeading() {
-      return !this.hideHeading && !this.headingHiddenByShell && (this.iTitle || this.iHelpMessage)
-    },
-    headingHiddenByShell() {
-      if (!this.headingHiddenBy || unref(this.drawerContentRuntime)?.isDrawer) return false
-      return Boolean(this.headingHiddenBy(this.$route))
+      return !this.hideHeading && (this.iTitle || this.iHelpMessage)
     },
     iTitle() {
       if (this.noTitle) {

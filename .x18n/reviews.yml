@@ -6790,6 +6790,16 @@ sources:
     vi: eeb0156e662f2
     zh: eeb0156e662f2
     zh_hant: eeb0156e662f2
+  JobConsole:
+    es: 1ee68815f7d923
+    fr: 1ee68815f7d923
+    ja: 1ee68815f7d923
+    ko: 1ee68815f7d923
+    pt_br: 1ee68815f7d923
+    ru: 1ee68815f7d923
+    vi: 1ee68815f7d923
+    zh: 1ee68815f7d923
+    zh_hant: 1ee68815f7d923
   JobsAudit:
     vi: 754233f2a1975
   JumpServerAddress:
@@ -8915,6 +8925,16 @@ sources:
     vi: 34913d7bd4529
     zh: 34913d7bd4529
     zh_hant: 34913d7bd4529
+  OpsWorkspace.AllWorkspacesHelp:
+    es: 1531e7e243b0d9
+    fr: 1531e7e243b0d9
+    ja: 1531e7e243b0d9
+    ko: 1531e7e243b0d9
+    pt_br: 1531e7e243b0d9
+    ru: 1531e7e243b0d9
+    vi: 1531e7e243b0d9
+    zh: 1531e7e243b0d9
+    zh_hant: 1531e7e243b0d9
   OpsWorkspace.AllowOperatorQuickRun:
     es: 3f62865be4239
     fr: 3f62865be4239
@@ -9075,16 +9095,6 @@ sources:
     vi: 1d736f6249f66e
     zh: 1d736f6249f66e
     zh_hant: 1d736f6249f66e
-  OpsWorkspace.BackToJobCenter:
-    es: 1d81a09e5cbeea
-    fr: 1d81a09e5cbeea
-    ja: 1d81a09e5cbeea
-    ko: 1d81a09e5cbeea
-    pt_br: 1d81a09e5cbeea
-    ru: 1d81a09e5cbeea
-    vi: 1d81a09e5cbeea
-    zh: 1d81a09e5cbeea
-    zh_hant: 1d81a09e5cbeea
   OpsWorkspace.CancelRequest:
     es: b11b920f44931
     fr: b11b920f44931
@@ -9105,6 +9115,16 @@ sources:
     vi: fd4c7e1a5665c
     zh: fd4c7e1a5665c
     zh_hant: fd4c7e1a5665c
+  OpsWorkspace.Collaboration:
+    es: 17dc6818b0ce94
+    fr: 17dc6818b0ce94
+    ja: 17dc6818b0ce94
+    ko: 17dc6818b0ce94
+    pt_br: 17dc6818b0ce94
+    ru: 17dc6818b0ce94
+    vi: 17dc6818b0ce94
+    zh: 17dc6818b0ce94
+    zh_hant: 17dc6818b0ce94
   OpsWorkspace.CreateAutoApprovalRule:
     es: a44e097371443
     fr: a44e097371443
@@ -9135,6 +9155,16 @@ sources:
     vi: ed4196d369891
     zh: ed4196d369891
     zh_hant: ed4196d369891
+  OpsWorkspace.CurrentWorkspace:
+    es: 33c69d9bbb50a
+    fr: 33c69d9bbb50a
+    ja: 33c69d9bbb50a
+    ko: 33c69d9bbb50a
+    pt_br: 33c69d9bbb50a
+    ru: 33c69d9bbb50a
+    vi: 33c69d9bbb50a
+    zh: 33c69d9bbb50a
+    zh_hant: 33c69d9bbb50a
   OpsWorkspace.Delete:
     es: 112ec4d4c81bd3
     fr: 112ec4d4c81bd3
@@ -9175,6 +9205,26 @@ sources:
     vi: 1b59453a605797
     zh: 1b59453a605797
     zh_hant: 1b59453a605797
+  OpsWorkspace.Enter:
+    es: ad3b31d3f316b
+    fr: ad3b31d3f316b
+    ja: ad3b31d3f316b
+    ko: ad3b31d3f316b
+    pt_br: ad3b31d3f316b
+    ru: ad3b31d3f316b
+    vi: ad3b31d3f316b
+    zh: ad3b31d3f316b
+    zh_hant: ad3b31d3f316b
+  OpsWorkspace.Execution:
+    es: 169d9276d318f8
+    fr: 169d9276d318f8
+    ja: 169d9276d318f8
+    ko: 169d9276d318f8
+    pt_br: 169d9276d318f8
+    ru: 169d9276d318f8
+    vi: 169d9276d318f8
+    zh: 169d9276d318f8
+    zh_hant: 169d9276d318f8
   OpsWorkspace.InactiveHelp:
     es: 52ecff9c145a9
     fr: 52ecff9c145a9
@@ -9225,16 +9275,6 @@ sources:
     vi: 73303f5c46fd5
     zh: 73303f5c46fd5
     zh_hant: 73303f5c46fd5
-  OpsWorkspace.Jobs:
-    es: 10d7c1fff86bcc
-    fr: 10d7c1fff86bcc
-    ja: 10d7c1fff86bcc
-    ko: 10d7c1fff86bcc
-    pt_br: 10d7c1fff86bcc
-    ru: 10d7c1fff86bcc
-    vi: 10d7c1fff86bcc
-    zh: 10d7c1fff86bcc
-    zh_hant: 10d7c1fff86bcc
   OpsWorkspace.Management:
     es: ae3142b370d5c
     fr: ae3142b370d5c
@@ -9285,16 +9325,6 @@ sources:
     vi: 13b0421fd7d7fb
     zh: 13b0421fd7d7fb
     zh_hant: 13b0421fd7d7fb
-  OpsWorkspace.MyWorkspaces:
-    es: 5bc76b4002f23
-    fr: 5bc76b4002f23
-    ja: 5bc76b4002f23
-    ko: 5bc76b4002f23
-    pt_br: 5bc76b4002f23
-    ru: 5bc76b4002f23
-    vi: 5bc76b4002f23
-    zh: 5bc76b4002f23
-    zh_hant: 5bc76b4002f23
   OpsWorkspace.NeverExpires:
     es: 143b1032ffbbd3
     fr: 143b1032ffbbd3
@@ -9305,26 +9335,16 @@ sources:
     vi: 143b1032ffbbd3
     zh: 143b1032ffbbd3
     zh_hant: 143b1032ffbbd3
-  OpsWorkspace.NoRecentExecutions:
-    es: 1d67336b7597cc
-    fr: 1d67336b7597cc
-    ja: 1d67336b7597cc
-    ko: 1d67336b7597cc
-    pt_br: 1d67336b7597cc
-    ru: 1d67336b7597cc
-    vi: 1d67336b7597cc
-    zh: 1d67336b7597cc
-    zh_hant: 1d67336b7597cc
-  OpsWorkspace.NoScheduledJobs:
-    es: b2d7b9a53945b
-    fr: b2d7b9a53945b
-    ja: b2d7b9a53945b
-    ko: b2d7b9a53945b
-    pt_br: b2d7b9a53945b
-    ru: b2d7b9a53945b
-    vi: b2d7b9a53945b
-    zh: b2d7b9a53945b
-    zh_hant: b2d7b9a53945b
+  OpsWorkspace.OpenInJobConsole:
+    es: d1add5d8a98e6
+    fr: d1add5d8a98e6
+    ja: d1add5d8a98e6
+    ko: d1add5d8a98e6
+    pt_br: d1add5d8a98e6
+    ru: d1add5d8a98e6
+    vi: d1add5d8a98e6
+    zh: d1add5d8a98e6
+    zh_hant: d1add5d8a98e6
   OpsWorkspace.OrgAdminsApprove:
     es: 167909bd7838f5
     fr: 167909bd7838f5
@@ -9385,16 +9405,6 @@ sources:
     vi: 10d0083e951c53
     zh: 10d0083e951c53
     zh_hant: 10d0083e951c53
-  OpsWorkspace.PersonalTitle:
-    es: 83cd599b5b74a
-    fr: 83cd599b5b74a
-    ja: 83cd599b5b74a
-    ko: 83cd599b5b74a
-    pt_br: 83cd599b5b74a
-    ru: 83cd599b5b74a
-    vi: 83cd599b5b74a
-    zh: 83cd599b5b74a
-    zh_hant: 83cd599b5b74a
   OpsWorkspace.PoolAccountsHelp:
     es: 261f4d344a274
     fr: 261f4d344a274
@@ -9455,16 +9465,6 @@ sources:
     vi: bd727e42ff74f
     zh: bd727e42ff74f
     zh_hant: bd727e42ff74f
-  OpsWorkspace.QuickRun:
-    es: 1c044b93d3d5e4
-    fr: 1c044b93d3d5e4
-    ja: 1c044b93d3d5e4
-    ko: 1c044b93d3d5e4
-    pt_br: 1c044b93d3d5e4
-    ru: 1c044b93d3d5e4
-    vi: 1c044b93d3d5e4
-    zh: 1c044b93d3d5e4
-    zh_hant: 1c044b93d3d5e4
   OpsWorkspace.QuickRunNotAllowed:
     es: 1c680853170b40
     fr: 1c680853170b40
@@ -9745,6 +9745,16 @@ sources:
     vi: 320ec508d7aa5
     zh: 320ec508d7aa5
     zh_hant: 320ec508d7aa5
+  OpsWorkspace.Schedule:
+    es: 13c6e6bcba9ae5
+    fr: 13c6e6bcba9ae5
+    ja: 13c6e6bcba9ae5
+    ko: 13c6e6bcba9ae5
+    pt_br: 13c6e6bcba9ae5
+    ru: 13c6e6bcba9ae5
+    vi: 13c6e6bcba9ae5
+    zh: 13c6e6bcba9ae5
+    zh_hant: 13c6e6bcba9ae5
   OpsWorkspace.SchedulePaused:
     es: 5a163b7555ae6
     fr: 5a163b7555ae6
@@ -9785,16 +9795,6 @@ sources:
     vi: 1b4ac7efce4fdb
     zh: 1b4ac7efce4fdb
     zh_hant: 1b4ac7efce4fdb
-  OpsWorkspace.SettingsTab:
-    es: 1af5213c3ebb9e
-    fr: 1af5213c3ebb9e
-    ja: 1af5213c3ebb9e
-    ko: 1af5213c3ebb9e
-    pt_br: 1af5213c3ebb9e
-    ru: 1af5213c3ebb9e
-    vi: 1af5213c3ebb9e
-    zh: 1af5213c3ebb9e
-    zh_hant: 1af5213c3ebb9e
   OpsWorkspace.StatusApproved:
     es: 10514da8555587
     fr: 10514da8555587
@@ -9845,16 +9845,6 @@ sources:
     vi: 1b5a15e1485871
     zh: 1b5a15e1485871
     zh_hant: 1b5a15e1485871
-  OpsWorkspace.TransferFiles:
-    es: b2deba2a450cb
-    fr: b2deba2a450cb
-    ja: b2deba2a450cb
-    ko: b2deba2a450cb
-    pt_br: b2deba2a450cb
-    ru: b2deba2a450cb
-    vi: b2deba2a450cb
-    zh: b2deba2a450cb
-    zh_hant: b2deba2a450cb
   OpsWorkspace.Trigger:
     es: 1874fe1ab5d17
     fr: 1874fe1ab5d17
@@ -9875,16 +9865,16 @@ sources:
     vi: 1bbfcbd65afdb4
     zh: 1bbfcbd65afdb4
     zh_hant: 1bbfcbd65afdb4
-  OpsWorkspace.UnavailableHelp:
-    es: 10706ded59ff47
-    fr: 10706ded59ff47
-    ja: 10706ded59ff47
-    ko: 10706ded59ff47
-    pt_br: 10706ded59ff47
-    ru: 10706ded59ff47
-    vi: 10706ded59ff47
-    zh: 10706ded59ff47
-    zh_hant: 10706ded59ff47
+  OpsWorkspace.UnavailableSwitched:
+    es: 33ff83d274f56
+    fr: 33ff83d274f56
+    ja: 33ff83d274f56
+    ko: 33ff83d274f56
+    pt_br: 33ff83d274f56
+    ru: 33ff83d274f56
+    vi: 33ff83d274f56
+    zh: 33ff83d274f56
+    zh_hant: 33ff83d274f56
   OpsWorkspace.UpdateAutoApprovalRule:
     es: "192424113958e4"
     fr: "192424113958e4"
@@ -9905,6 +9895,16 @@ sources:
     vi: 8e5b5604e4bea
     zh: 8e5b5604e4bea
     zh_hant: 8e5b5604e4bea
+  OpsWorkspace.Workspace:
+    es: f96558b2604c1
+    fr: f96558b2604c1
+    ja: f96558b2604c1
+    ko: f96558b2604c1
+    pt_br: f96558b2604c1
+    ru: f96558b2604c1
+    vi: f96558b2604c1
+    zh: f96558b2604c1
+    zh_hant: f96558b2604c1
   Or:
     fr: 11b58ce98f31cc
     pt_br: 11b58ce98f31cc

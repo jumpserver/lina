@@ -5630,7 +5630,6 @@
     "OrgAdminsApprove": "조직 관리자",
     "Personal": "개인 워크스페이스",
     "PersonalHelp": "개인 워크스페이스의 작업과 템플릿은 본인에게만 표시됩니다. 본인의 자산 권한으로 실행되므로 사용할 수 있는 자산과 계정은 관리자의 권한 부여에 따라 결정됩니다.",
-    "PersonalTitle": "현재 개인 워크스페이스입니다",
     "PoolAssetsHelp": "이 워크스페이스 자산 풀의 자산만 표시됩니다.",
     "ProcessedBy": "처리자",
     "QuickRunNotAllowed": "이 워크스페이스에서의 역할로는 저장된 작업만 실행할 수 있습니다. 소유자에게 운영자 빠른 실행을 허용하거나 유지 관리자 역할을 부여해 달라고 요청하세요.",
@@ -5695,21 +5694,21 @@
     "Management": "워크스페이스 관리",
     "StatusApproved": "승인됨",
     "ProcessedRequestsHelp": "볼 수 있는 팀 워크스페이스의 처리된 요청이며, 자동 승인된 요청도 포함됩니다.",
-    "Jobs": "작업",
-    "SettingsTab": "설정",
-    "QuickRun": "빠른 실행",
-    "TransferFiles": "파일 전송",
     "AllWorkspaces": "모든 워크스페이스",
-    "MyWorkspaces": "내 워크스페이스",
     "Unavailable": "워크스페이스를 사용할 수 없음",
-    "UnavailableHelp": "이 워크스페이스가 존재하지 않거나 해당 워크스페이스의 멤버가 아닙니다.",
-    "BackToJobCenter": "작업 센터로 돌아가기",
     "QuickLinks": "바로 가기",
     "ScheduledJobs": "예약 작업",
     "RecentExecutions": "최근 실행",
-    "NoScheduledJobs": "예약 작업이 없습니다",
-    "NoRecentExecutions": "아직 실행 기록이 없습니다",
-    "ViewAll": "모두 보기"
+    "ViewAll": "모두 보기",
+    "Workspace": "워크스페이스",
+    "Collaboration": "협업",
+    "UnavailableSwitched": "워크스페이스가 더 이상 없거나 접근할 수 없습니다. 개인 워크스페이스로 전환했습니다.",
+    "AllWorkspacesHelp": "개인 워크스페이스와 이 조직에서 참여한 팀 워크스페이스입니다. 들어가면 해당 워크스페이스에서 작업하며, 작업 콘솔이 선택을 기억합니다.",
+    "Enter": "들어가기",
+    "OpenInJobConsole": "작업 콘솔에서 열기",
+    "CurrentWorkspace": "현재 워크스페이스",
+    "Execution": "실행",
+    "Schedule": "일정"
   },
   "OpsLibrary": {
     "Title": "템플릿 마켓",
@@ -5730,5 +5729,6 @@
     "PlaybookFilesHelp": "Playbook 파일은 템플릿과 함께 복사됩니다.",
     "VariableRequired": "필수",
     "TargetWorkspace": "대상 워크스페이스"
-  }
+  },
+  "JobConsole": "작업 콘솔"
 }

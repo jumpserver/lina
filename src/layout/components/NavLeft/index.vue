@@ -5,6 +5,10 @@
         <Organization :key="isCollapse" class="organization" :is-collapse="isCollapse" />
       </div>
       <ViewSwitcher />
+      <!-- A view may add its own selector under the view switcher (the job console workspace). -->
+      <div v-if="sidebarHeader" class="sidebar-view-header">
+        <component :is="sidebarHeader" :is-collapse="isCollapse" />
+      </div>
     </div>
     <el-scrollbar ref="menuScroll" class="menu-wrap">
       <el-menu
@@ -68,6 +72,9 @@ export default {
   },
   computed: {
     ...mapGetters(['currentViewRoute', 'sidebar', 'isMobile']),
+    sidebarHeader() {
+      return this.currentViewRoute?.meta?.sidebarHeader || null
+    },
     defaultOpensMenu() {
       return []
     },
@@ -140,7 +147,8 @@ export default {
     justify-content: center;
     align-items: center;
 
-    .sidebar-organization {
+    .sidebar-organization,
+    .sidebar-view-header {
       container-type: inline-size;
       width: 100%;
       padding: 0 8px;

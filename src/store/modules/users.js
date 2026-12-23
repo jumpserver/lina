@@ -202,6 +202,7 @@ const actions = {
       console: state.consoleOrgs,
       audit: state.auditOrgs,
       workbench: state.workbenchOrgs,
+      jobs: state.workbenchOrgs,
       tickets: state.consoleOrgs,
       settings: state.consoleOrgs
     }

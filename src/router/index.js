@@ -28,6 +28,7 @@ import commonRoutes from './common'
 import consoleViewRoutes from './console'
 import auditViewRoutes from './audit'
 import workbenchViewRoutes from './workbench'
+import jobsViewRoutes from './jobs'
 import ticketsRoutes from './tickets'
 import settingsRoutes from './settings'
 import profileRoutes from './profile'
@@ -126,6 +127,7 @@ export const viewRoutes = [
   pamViewRoutes,
   auditViewRoutes,
   workbenchViewRoutes,
+  jobsViewRoutes,
   ticketsRoutes,
   settingsRoutes,
   profileRoutes,

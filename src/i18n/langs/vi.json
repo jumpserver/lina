@@ -5630,7 +5630,6 @@
     "OrgAdminsApprove": "Quản trị viên tổ chức",
     "Personal": "Không gian cá nhân",
     "PersonalHelp": "Tác vụ và mẫu trong không gian cá nhân chỉ hiển thị với bạn. Chúng chạy bằng quyền tài sản của chính bạn, nên quản trị viên quyết định bạn được dùng tài sản và tài khoản nào.",
-    "PersonalTitle": "Bạn đang ở không gian cá nhân",
     "PoolAssetsHelp": "Chỉ liệt kê tài sản trong nhóm tài sản của không gian làm việc này.",
     "ProcessedBy": "Người xử lý",
     "QuickRunNotAllowed": "Vai trò của bạn trong không gian này chỉ chạy được tác vụ đã lưu. Hãy nhờ chủ sở hữu cho phép người vận hành chạy nhanh hoặc cấp cho bạn vai trò người duy trì.",
@@ -5695,21 +5694,21 @@
     "Management": "Quản lý không gian",
     "StatusApproved": "Đã phê duyệt",
     "ProcessedRequestsHelp": "Các yêu cầu đã xử lý của những không gian nhóm bạn xem được, bao gồm cả yêu cầu được phê duyệt tự động.",
-    "Jobs": "Tác vụ",
-    "SettingsTab": "Cài đặt",
-    "QuickRun": "Chạy nhanh",
-    "TransferFiles": "Truyền tệp",
     "AllWorkspaces": "Tất cả không gian",
-    "MyWorkspaces": "Không gian của tôi",
     "Unavailable": "Không gian không khả dụng",
-    "UnavailableHelp": "Không gian này không tồn tại hoặc bạn không phải là thành viên.",
-    "BackToJobCenter": "Quay lại trung tâm tác vụ",
     "QuickLinks": "Lối tắt",
     "ScheduledJobs": "Tác vụ định kỳ",
     "RecentExecutions": "Lần chạy gần đây",
-    "NoScheduledJobs": "Không có tác vụ định kỳ",
-    "NoRecentExecutions": "Chưa có lần chạy nào",
-    "ViewAll": "Xem tất cả"
+    "ViewAll": "Xem tất cả",
+    "Workspace": "Không gian",
+    "Collaboration": "Cộng tác",
+    "UnavailableSwitched": "Không gian không còn tồn tại hoặc bạn không thể mở. Đã chuyển sang không gian cá nhân.",
+    "AllWorkspacesHelp": "Không gian cá nhân của bạn và các không gian nhóm bạn tham gia trong tổ chức này. Vào một không gian để làm việc trong đó; bảng điều khiển công việc sẽ ghi nhớ lựa chọn.",
+    "Enter": "Vào",
+    "OpenInJobConsole": "Mở trong bảng điều khiển công việc",
+    "CurrentWorkspace": "Không gian hiện tại",
+    "Execution": "Lần chạy",
+    "Schedule": "Lịch chạy"
   },
   "OpsLibrary": {
     "Title": "Chợ mẫu",
@@ -5730,5 +5729,6 @@
     "PlaybookFilesHelp": "Các tệp playbook được sao chép cùng với mẫu.",
     "VariableRequired": "Bắt buộc",
     "TargetWorkspace": "Không gian đích"
-  }
+  },
+  "JobConsole": "Bảng điều khiển công việc"
 }

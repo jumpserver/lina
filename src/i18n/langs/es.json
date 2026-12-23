@@ -5628,7 +5628,6 @@
     "OrgAdminsApprove": "Administradores de la organización",
     "Personal": "Espacio personal",
     "PersonalHelp": "Las tareas y plantillas de su espacio personal solo son visibles para usted. Se ejecutan con sus propios permisos de activos, por lo que su administrador decide qué activos y cuentas puede usar.",
-    "PersonalTitle": "Está en su espacio personal",
     "PoolAssetsHelp": "Solo se muestran los activos del grupo de activos de este espacio de trabajo.",
     "ProcessedBy": "Procesado por",
     "QuickRunNotAllowed": "Su rol en este espacio de trabajo solo puede ejecutar tareas guardadas. Pida a un propietario que permita a los operadores ejecutar tareas rápidas o que le asigne el rol de mantenedor.",
@@ -5693,21 +5692,21 @@
     "Management": "Gestión de espacios",
     "StatusApproved": "Aprobadas",
     "ProcessedRequestsHelp": "Solicitudes procesadas de los espacios de equipo que puede ver, incluidas las aprobadas automáticamente.",
-    "Jobs": "Trabajos",
-    "SettingsTab": "Configuración",
-    "QuickRun": "Ejecución rápida",
-    "TransferFiles": "Transferir archivos",
     "AllWorkspaces": "Todos los espacios",
-    "MyWorkspaces": "Mis espacios",
     "Unavailable": "Espacio no disponible",
-    "UnavailableHelp": "Este espacio no existe o no es miembro de él.",
-    "BackToJobCenter": "Volver al centro de trabajos",
     "QuickLinks": "Accesos directos",
     "ScheduledJobs": "Trabajos programados",
     "RecentExecutions": "Ejecuciones recientes",
-    "NoScheduledJobs": "No hay trabajos programados",
-    "NoRecentExecutions": "Aún no hay ejecuciones",
-    "ViewAll": "Ver todo"
+    "ViewAll": "Ver todo",
+    "Workspace": "Espacio",
+    "Collaboration": "Colaboración",
+    "UnavailableSwitched": "El espacio ya no existe o no puede abrirlo. Se cambió a su espacio personal.",
+    "AllWorkspacesHelp": "Su espacio personal y los espacios de equipo a los que pertenece en esta organización. Entre en uno para trabajar en él; la consola de trabajos lo recuerda.",
+    "Enter": "Entrar",
+    "OpenInJobConsole": "Abrir en la consola de trabajos",
+    "CurrentWorkspace": "Espacio actual",
+    "Execution": "Ejecución",
+    "Schedule": "Programación"
   },
   "OpsLibrary": {
     "Title": "Mercado de plantillas",
@@ -5728,5 +5727,6 @@
     "PlaybookFilesHelp": "Los archivos del playbook se copian junto con la plantilla.",
     "VariableRequired": "Obligatoria",
     "TargetWorkspace": "Espacio de destino"
-  }
+  },
+  "JobConsole": "Consola de trabajos"
 }

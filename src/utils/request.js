@@ -62,10 +62,11 @@ function beforeRequestAddToken(config) {
 }
 
 function beforeRequestAddWorkspace(config) {
-  // Requests on a workspace page (/workbench/ops/w/:workspaceId/) run in that workspace.
+  // Requests on job console pages (/jobs/) run in the workspace chosen in its sidebar.
   // Other pages send no header (the personal workspace) unless they name one explicitly.
   const route = getRouter()?.currentRoute?.value
-  applyWorkspaceHeader(config, workspaceHeaderForRoute(route))
+  const currentRef = store.state.opsWorkspace?.currentRef
+  applyWorkspaceHeader(config, workspaceHeaderForRoute(route, currentRef))
 }
 
 function beforeRequestSetLicenseErrorPolicy(config) {
@@ -265,7 +266,7 @@ service.interceptors.response.use(
     }
 
     if (mayBeMissingWorkspace(error) && !error.config.skipWorkspaceCheck) {
-      // The team workspace may have been deleted or left: its page then shows it as unavailable.
+      // The team workspace may have been deleted or left: the personal one replaces it.
       store.dispatch('opsWorkspace/revalidate')
     }
 

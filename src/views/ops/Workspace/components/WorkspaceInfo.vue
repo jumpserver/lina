@@ -46,7 +46,8 @@ export default {
       const approvers = this.workspace.asset_approvers || []
       return [
         'name',
-        'org_name',
+        // The serializer label of org_name is not translated.
+        { key: this.$t('Organization'), value: this.workspace.org_name || '-' },
         { key: this.$t('OpsWorkspace.MyRole'), value: this.workspace.my_role?.label || '-' },
         'members_amount',
         {

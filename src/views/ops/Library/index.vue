@@ -1,8 +1,5 @@
 <template>
-  <div>
-    <el-alert type="info" :closable="false" class="ops-library__intro">
-      {{ $t('OpsLibrary.Help') }}
-    </el-alert>
+  <Page :help-tip="$t('OpsLibrary.Help')">
     <GenericListTable ref="list" :header-actions="headerActions" :table-config="tableConfig" />
     <LibraryItemPreview
       v-if="previewing"
@@ -18,23 +15,24 @@
       @close="dialog = null"
       @done="onDone"
     />
-  </div>
+  </Page>
 </template>
 
 <script lang="jsx">
+import { Page } from '@/layout/components'
 import GenericListTable from '@/layout/components/GenericListTable'
 import { copiedTemplateRoute, copyPermission, copyTargets, LIBRARY_URL } from './library'
 import LibraryItemDialog from './LibraryItemDialog.vue'
 import LibraryItemPreview from './LibraryItemPreview.vue'
 
 /**
- * The template market, a tab of the job center home: templates published by system
+ * The template market of the job console: templates published by system
  * administrators, shared by every organization. Users copy them into a workspace
  * where they have the edit role.
  */
 export default {
   name: 'OpsLibrary',
-  components: { GenericListTable, LibraryItemDialog, LibraryItemPreview },
+  components: { GenericListTable, LibraryItemDialog, LibraryItemPreview, Page },
   data() {
     const vm = this
     const canChange = this.$hasPerm('ops.change_libraryitem')
@@ -151,9 +149,3 @@ export default {
   }
 }
 </script>
-
-<style lang="scss" scoped>
-.ops-library__intro {
-  margin-bottom: 12px;
-}
-</style>
