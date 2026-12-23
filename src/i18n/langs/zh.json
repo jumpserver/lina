@@ -5753,5 +5753,29 @@
     "VariableRequired": "必填",
     "TargetWorkspace": "目标空间"
   },
-  "JobConsole": "作业台"
+  "JobConsole": "作业台",
+  "OpsRunOptions": {
+    "DefaultOptions": "默认",
+    "Diff": "显示差异",
+    "DiffHelp": "显示对文件和模板所做的修改。",
+    "DryRun": "演练",
+    "DryRunExecution": "这是一次演练，没有修改任何主机。",
+    "DryRunHelp": "以 check 模式运行：只报告会发生的变更，不做实际修改。shell 等命令类模块会被跳过。",
+    "Forks": "并发数",
+    "ForksHelp": "同时执行的主机数。留空使用 Ansible 默认值（5）。",
+    "InvalidTags": "标签只能包含字母、数字、下划线、点和短横线：{tags}",
+    "Limit": "限定主机",
+    "LimitHelp": "只在名称或地址匹配的作业主机上运行，支持 * 和 ? 通配符。留空在全部主机上运行。",
+    "LimitSkipped": "限定主机外",
+    "RunWithOptions": "带选项运行",
+    "RunWithOptionsHelp": "这些选项只对本次运行生效，默认取自作业的执行选项。",
+    "SkipTags": "跳过标签",
+    "SkipTagsHelp": "跳过带这些标签的任务。",
+    "Tags": "只运行标签",
+    "TagsHelp": "只运行带这些标签的任务。留空运行全部任务。",
+    "Title": "执行选项",
+    "Verbosity": "日志详细程度",
+    "VerbosityDefault": "默认",
+    "VerbosityHelp": "越详细越便于排查问题，但日志也会更长。"
+  }
 }

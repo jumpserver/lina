@@ -1,5 +1,14 @@
 <template>
   <TwoCol>
+    <el-alert
+      v-if="dryRun"
+      class="dry-run-alert"
+      style="margin-bottom: 16px"
+      :closable="false"
+      :title="$t('OpsRunOptions.DryRunExecution')"
+      show-icon
+      type="warning"
+    />
     <AutoDetailCard :excludes="excludes" :fields="detailFields" :object="object" :url="url" />
     <template v-if="hasSummary" #right>
       <IBox
@@ -65,6 +74,26 @@
           </el-collapse-item>
         </el-collapse>
       </IBox>
+      <IBox
+        v-if="object.summary.limit_skipped?.length"
+        :title="`${$t('OpsRunOptions.LimitSkipped')} (${object.summary.limit_skipped.length})`"
+        type="info"
+      >
+        <el-collapse>
+          <el-collapse-item
+            v-for="(name, index) in object.summary.limit_skipped"
+            :key="index"
+            :name="index"
+            disabled
+          >
+            <template #title>
+              <el-tooltip :content="name" placement="top" class="text-overflow">
+                <span>{{ name }}</span>
+              </el-tooltip>
+            </template>
+          </el-collapse-item>
+        </el-collapse>
+      </IBox>
       <IBox v-if="object.summary.error" :title="$tc('SystemError')" type="danger">
         {{ object.summary.error }}
       </IBox>
@@ -76,6 +105,7 @@
 import AutoDetailCard from '@/components/Cards/DetailCard/auto'
 import IBox from '@/components/Common/IBox'
 import TwoCol from '@/layout/components/Page/TwoColPage.vue'
+import { describeRunOptions, isDryRun } from '@/utils/jms/runOptions'
 
 export default {
   components: {
@@ -91,7 +121,7 @@ export default {
   },
   data() {
     return {
-      excludes: ['job', 'parameters', 'summary', 'task_id', 'timedelta'],
+      excludes: ['job', 'parameters', 'summary', 'task_id', 'timedelta', 'run_options'],
       detailFields: [
         'task_id',
         'time_cost',
@@ -106,6 +136,7 @@ export default {
         'job_type',
         { key: this.$t('OpsWorkspace.Trigger'), value: this.object.trigger?.label || '-' },
         { key: this.$t('OpsWorkspace.RunBy'), value: this.object.creator_display || '-' },
+        { key: this.$t('OpsRunOptions.Title'), value: this.runOptionsText() },
         'material',
         'org_name',
         'date_start',
@@ -116,8 +147,29 @@ export default {
     }
   },
   computed: {
+    dryRun() {
+      return isDryRun(this.object)
+    },
     hasSummary() {
       return this.object.is_finished && Object.keys(this.object.summary).length
+    }
+  },
+  methods: {
+    runOptionsText() {
+      const labels = {
+        check: this.$t('OpsRunOptions.DryRun'),
+        diff: this.$t('OpsRunOptions.Diff'),
+        forks: this.$t('OpsRunOptions.Forks'),
+        tags: this.$t('OpsRunOptions.Tags'),
+        skip_tags: this.$t('OpsRunOptions.SkipTags'),
+        limit: this.$t('OpsRunOptions.Limit'),
+        verbosity: this.$t('OpsRunOptions.Verbosity')
+      }
+      const items = describeRunOptions(this.object.run_options)
+      if (!items.length) return this.$t('OpsRunOptions.DefaultOptions')
+      return items
+        .map(({ key, value }) => (value === true ? labels[key] : `${labels[key]}: ${value}`))
+        .join(' · ')
     }
   }
 }

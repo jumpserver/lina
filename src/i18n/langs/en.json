@@ -5753,5 +5753,29 @@
     "VariableRequired": "Required",
     "TargetWorkspace": "Workspace"
   },
-  "JobConsole": "Job console"
+  "JobConsole": "Job console",
+  "OpsRunOptions": {
+    "DefaultOptions": "Default",
+    "Diff": "Show diff",
+    "DiffHelp": "Show the changes made to files and templates.",
+    "DryRun": "Dry run",
+    "DryRunExecution": "This was a dry run: no host was changed.",
+    "DryRunHelp": "Run in check mode: report what would change without changing anything. Command modules such as shell are skipped.",
+    "Forks": "Forks",
+    "ForksHelp": "How many hosts run at the same time. Leave empty to use the Ansible default (5).",
+    "InvalidTags": "Tags may only contain letters, digits, underscores, dots and hyphens: {tags}",
+    "Limit": "Limit hosts",
+    "LimitHelp": "Only run on the job hosts whose name or address matches; * and ? are wildcards. Leave empty to run on all hosts.",
+    "LimitSkipped": "Outside the host limit",
+    "RunWithOptions": "Run with options",
+    "RunWithOptionsHelp": "These options apply to this run only. They start from the job’s run options.",
+    "SkipTags": "Skip tags",
+    "SkipTagsHelp": "Skip tasks with these tags.",
+    "Tags": "Tags",
+    "TagsHelp": "Only run tasks with these tags. Leave empty to run all tasks.",
+    "Title": "Run options",
+    "Verbosity": "Verbosity",
+    "VerbosityDefault": "Default",
+    "VerbosityHelp": "More detail helps troubleshooting but makes the log longer."
+  }
 }

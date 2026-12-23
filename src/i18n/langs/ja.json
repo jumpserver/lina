@@ -5734,5 +5734,29 @@
     "VariableRequired": "必須",
     "TargetWorkspace": "コピー先ワークスペース"
   },
-  "JobConsole": "ジョブコンソール"
+  "JobConsole": "ジョブコンソール",
+  "OpsRunOptions": {
+    "DefaultOptions": "既定",
+    "Diff": "差分を表示",
+    "DiffHelp": "ファイルとテンプレートへの変更を表示します。",
+    "DryRun": "ドライラン",
+    "DryRunExecution": "これはドライランです。どのホストも変更されていません。",
+    "DryRunHelp": "チェックモードで実行し、変更内容を報告するだけで実際には変更しません。shell などのコマンド系モジュールはスキップされます。",
+    "Forks": "並列数",
+    "ForksHelp": "同時に実行するホスト数です。空の場合は Ansible の既定値（5）を使用します。",
+    "InvalidTags": "タグに使用できるのは英数字、アンダースコア、ドット、ハイフンのみです: {tags}",
+    "Limit": "ホストを限定",
+    "LimitHelp": "名前またはアドレスが一致するジョブのホストでのみ実行します。* と ? はワイルドカードです。空の場合はすべてのホストで実行します。",
+    "LimitSkipped": "ホストの限定外",
+    "RunWithOptions": "オプションを指定して実行",
+    "RunWithOptionsHelp": "これらのオプションは今回の実行にのみ適用されます。初期値はジョブの実行オプションです。",
+    "SkipTags": "スキップするタグ",
+    "SkipTagsHelp": "これらのタグを持つタスクをスキップします。",
+    "Tags": "実行するタグ",
+    "TagsHelp": "これらのタグを持つタスクのみ実行します。空の場合はすべてのタスクを実行します。",
+    "Title": "実行オプション",
+    "Verbosity": "ログの詳細度",
+    "VerbosityDefault": "既定",
+    "VerbosityHelp": "詳細にするほどトラブルシューティングしやすくなりますが、ログが長くなります。"
+  }
 }

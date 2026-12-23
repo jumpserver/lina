@@ -14,6 +14,12 @@
       :item="item"
       @submit="runJob"
     />
+    <JobRunOptionsDialog
+      v-if="showRunOptionsDialog"
+      v-model:visible="showRunOptionsDialog"
+      :item="item"
+      @submit="onRunOptions"
+    />
     <SetVariableDialog
       v-if="showVariableDialog"
       v-model:visible="showVariableDialog"
@@ -26,6 +32,7 @@
 
 <script lang="jsx">
 import JobRunDialog from '@/views/ops/Job/JobRunDialog'
+import JobRunOptionsDialog from '@/views/ops/Job/JobRunOptionsDialog.vue'
 import GenericListTable from '@/components/Table/DrawerListTable'
 import SetVariableDialog from '@/views/ops/Template/components/SetVariableDialog.vue'
 import { openTaskPage } from '@/utils/jms/index'
@@ -39,6 +46,7 @@ export default {
   components: {
     GenericListTable,
     JobRunDialog,
+    JobRunOptionsDialog,
     SetVariableDialog
   },
   props: {
@@ -175,17 +183,18 @@ export default {
                   type: 'primary',
                   can: this.$hasPerm('ops.add_jobexecution') && !isRootOrg && perms.run,
                   callback: ({ row }) => {
+                    this.runOptions = null
+                    this.startRun(row)
+                  }
+                },
+                {
+                  title: this.$t('OpsRunOptions.RunWithOptions'),
+                  name: 'runWithOptions',
+                  order: 6,
+                  can: this.$hasPerm('ops.add_jobexecution') && !isRootOrg && perms.run,
+                  callback: ({ row }) => {
                     this.item = row
-                    if (row?.use_parameter_define && row?.parameters_define) {
-                      const params = JSON.parse(row.parameters_define)
-                      if (Object.keys(params).length > 0) {
-                        this.showJobRunDialog = true
-                      }
-                    } else if (row?.variable?.length) {
-                      this.showVariableDialog = true
-                    } else {
-                      this.runJob(row)
-                    }
+                    this.showRunOptionsDialog = true
                   }
                 }
               ]
@@ -204,7 +213,10 @@ export default {
         hasImport: false
       },
       showJobRunDialog: false,
-      showVariableDialog: false
+      showRunOptionsDialog: false,
+      showVariableDialog: false,
+      // Options chosen for the next run; null runs with the job defaults.
+      runOptions: null
     }
   },
   computed: {
@@ -215,12 +227,29 @@ export default {
     }
   },
   methods: {
+    // Ask for parameters when the job has any, then run it.
+    startRun(row) {
+      this.item = row
+      if (row?.use_parameter_define && row?.parameters_define) {
+        const params = JSON.parse(row.parameters_define)
+        if (Object.keys(params).length > 0) {
+          this.showJobRunDialog = true
+        }
+      } else if (row?.variable?.length) {
+        this.showVariableDialog = true
+      } else {
+        this.runJob(row)
+      }
+    },
+    onRunOptions(options) {
+      this.runOptions = options
+      this.startRun(this.item)
+    },
     runJob(row, parameters) {
+      const data = { job: row.id, parameters }
+      if (this.runOptions) data.run_options = this.runOptions
       this.$axios
-        .post('/api/v1/ops/job-executions/', {
-          job: row.id,
-          parameters: parameters
-        })
+        .post('/api/v1/ops/job-executions/', data)
         .then((resp) => {
           this.showVariableDialog = false
           openTaskPage(resp.task_id)

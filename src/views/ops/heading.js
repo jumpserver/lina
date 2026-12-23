@@ -5,6 +5,7 @@ import {
   scheduleMeta,
   translator
 } from '@/layout/components/GenericDetailPage/heading'
+import { isDryRun } from '@/utils/jms/runOptions'
 
 export function buildJobHeading(vm, job) {
   const t = translator(vm)
@@ -49,7 +50,15 @@ export function buildJobExecutionHeading(vm, execution) {
       dateMeta('start', execution.date_start || execution.date_created),
       (execution.job?.name || execution.name) && recordIdMeta(execution.id)
     ],
-    [status]
+    [
+      status,
+      isDryRun(execution) && {
+        key: 'dry-run',
+        text: t('OpsRunOptions.DryRun'),
+        level: 'warn',
+        tip: t('OpsRunOptions.DryRunExecution')
+      }
+    ]
   )
 }
 

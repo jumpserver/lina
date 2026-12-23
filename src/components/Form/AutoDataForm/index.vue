@@ -210,6 +210,11 @@ export default {
       const generator = new FormFieldGenerator()
       this.totalFields = generator.generateFields(this.fields, this.fieldsMeta, this.remoteMeta)
       this.groups = generator.groups
+      for (const group of this.groups) {
+        if (group.collapsed && !(group.name in this.collapsedGroups)) {
+          this.collapsedGroups[group.name] = true
+        }
+      }
       this.$log.debug('Total fields: ', this.totalFields)
       this.applyUniqueRules()
     },

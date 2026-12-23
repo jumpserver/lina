@@ -5728,5 +5728,29 @@
     "VariableRequired": "Obligatoria",
     "TargetWorkspace": "Espacio de destino"
   },
-  "JobConsole": "Consola de trabajos"
+  "JobConsole": "Consola de trabajos",
+  "OpsRunOptions": {
+    "DefaultOptions": "Predeterminadas",
+    "Diff": "Mostrar diferencias",
+    "DiffHelp": "Muestra los cambios realizados en archivos y plantillas.",
+    "DryRun": "Simulación",
+    "DryRunExecution": "Fue una simulación: no se modificó ningún host.",
+    "DryRunHelp": "Ejecutar en modo check: informa de lo que cambiaría sin cambiar nada. Los módulos de comandos como shell se omiten.",
+    "Forks": "Paralelismo",
+    "ForksHelp": "Cuántos hosts se ejecutan a la vez. Déjelo vacío para usar el valor predeterminado de Ansible (5).",
+    "InvalidTags": "Las etiquetas solo pueden contener letras, dígitos, guiones bajos, puntos y guiones: {tags}",
+    "Limit": "Limitar hosts",
+    "LimitHelp": "Solo ejecutar en los hosts del trabajo cuyo nombre o dirección coincida; * y ? son comodines. Déjelo vacío para usar todos.",
+    "LimitSkipped": "Fuera del límite de hosts",
+    "RunWithOptions": "Ejecutar con opciones",
+    "RunWithOptionsHelp": "Estas opciones solo se aplican a esta ejecución. Parten de las opciones del trabajo.",
+    "SkipTags": "Omitir etiquetas",
+    "SkipTagsHelp": "Omitir tareas con estas etiquetas.",
+    "Tags": "Etiquetas",
+    "TagsHelp": "Solo ejecutar tareas con estas etiquetas. Déjelo vacío para ejecutar todas.",
+    "Title": "Opciones de ejecución",
+    "Verbosity": "Nivel de detalle",
+    "VerbosityDefault": "Predeterminado",
+    "VerbosityHelp": "Más detalle ayuda a diagnosticar, pero alarga el registro."
+  }
 }

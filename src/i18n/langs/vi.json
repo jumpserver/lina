@@ -5730,5 +5730,29 @@
     "VariableRequired": "Bắt buộc",
     "TargetWorkspace": "Không gian đích"
   },
-  "JobConsole": "Bảng điều khiển công việc"
+  "JobConsole": "Bảng điều khiển công việc",
+  "OpsRunOptions": {
+    "DefaultOptions": "Mặc định",
+    "Diff": "Hiển thị khác biệt",
+    "DiffHelp": "Hiển thị các thay đổi trên tệp và mẫu.",
+    "DryRun": "Chạy thử",
+    "DryRunExecution": "Đây là lần chạy thử: không có máy nào bị thay đổi.",
+    "DryRunHelp": "Chạy ở chế độ check: chỉ báo cáo những gì sẽ thay đổi mà không thay đổi gì. Các module lệnh như shell sẽ bị bỏ qua.",
+    "Forks": "Số luồng song song",
+    "ForksHelp": "Số máy chạy cùng lúc. Để trống để dùng mặc định của Ansible (5).",
+    "InvalidTags": "Thẻ chỉ được chứa chữ cái, chữ số, dấu gạch dưới, dấu chấm và dấu gạch ngang: {tags}",
+    "Limit": "Giới hạn máy",
+    "LimitHelp": "Chỉ chạy trên các máy của tác vụ có tên hoặc địa chỉ khớp; * và ? là ký tự đại diện. Để trống để chạy trên tất cả.",
+    "LimitSkipped": "Ngoài giới hạn máy",
+    "RunWithOptions": "Chạy với tùy chọn",
+    "RunWithOptionsHelp": "Các tùy chọn này chỉ áp dụng cho lần chạy này, mặc định lấy từ tùy chọn của tác vụ.",
+    "SkipTags": "Bỏ qua thẻ",
+    "SkipTagsHelp": "Bỏ qua các tác vụ có các thẻ này.",
+    "Tags": "Thẻ",
+    "TagsHelp": "Chỉ chạy các tác vụ có các thẻ này. Để trống để chạy tất cả.",
+    "Title": "Tùy chọn chạy",
+    "Verbosity": "Mức chi tiết nhật ký",
+    "VerbosityDefault": "Mặc định",
+    "VerbosityHelp": "Càng chi tiết càng dễ khắc phục sự cố nhưng nhật ký sẽ dài hơn."
+  }
 }

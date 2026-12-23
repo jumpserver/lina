@@ -22,6 +22,8 @@ import VariableHelpDialog from '@/views/ops/Adhoc/VariableHelpDialog.vue'
 import LoadTemplateLink from '@/views/ops/Job/components/LoadTemplateLink.vue'
 import Variable from '@/views/ops/Template/components/Variable'
 import { poolAssetSelectProps } from '@/views/ops/Workspace/poolAssets'
+import { RUN_OPTION_FIELD_NAMES, runOptionFieldsMeta } from '@/views/ops/Job/runOptionFields'
+import { packRunOptions, supportsRunOptions, unpackRunOptions } from '@/utils/jms/runOptions'
 
 export default {
   components: {
@@ -51,6 +53,8 @@ export default {
             'parameters'
           ]
         ],
+        // Ansible options of every run (forks, dry run, tags, host limit); folded by default.
+        [this.$t('OpsRunOptions.Title'), RUN_OPTION_FIELD_NAMES, { collapsed: true }],
         [this.$t('Plan'), ['run_after_save', 'is_periodic', 'interval', 'crontab']],
         // Team workspaces choose who scheduled runs run as.
         ...(perms.isTeam ? [[this.$t('OpsWorkspace.RunIdentity'), ['run_as', 'owner']]] : []),
@@ -65,9 +69,11 @@ export default {
         instant: false,
         parameters_define: '{}',
         is_periodic: false,
-        crontab: '0 0 * * *'
+        crontab: '0 0 * * *',
+        ...unpackRunOptions({})
       },
       fieldsMeta: {
+        ...runOptionFieldsMeta(this.$t, (form) => form.type),
         runas_policy: {
           helpText: this.$tc('RunasPolicyHelpText')
         },
@@ -272,8 +278,11 @@ export default {
       },
       createSuccessNextRoute: { name: 'JobManagement' },
       updateSuccessNextRoute: { name: 'JobManagement' },
+      afterGetFormValue: (value) => ({ ...value, ...unpackRunOptions(value.run_options) }),
       cleanFormValue: (data) => {
         Object.assign(data, { periodic_variable: this.periodicVariableValue })
+        const runOptions = packRunOptions(data, data.type)
+        if (supportsRunOptions(data.type)) data.run_options = runOptions
         if (!perms.isTeam) {
           // Personal jobs always run as their owner, the workspace user.
           delete data.run_as

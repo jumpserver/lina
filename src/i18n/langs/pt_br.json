@@ -5728,5 +5728,29 @@
     "VariableRequired": "Obrigatória",
     "TargetWorkspace": "Espaço de destino"
   },
-  "JobConsole": "Console de trabalhos"
+  "JobConsole": "Console de trabalhos",
+  "OpsRunOptions": {
+    "DefaultOptions": "Padrão",
+    "Diff": "Mostrar diferenças",
+    "DiffHelp": "Mostra as alterações feitas em arquivos e modelos.",
+    "DryRun": "Simulação",
+    "DryRunExecution": "Foi uma simulação: nenhum host foi alterado.",
+    "DryRunHelp": "Executar em modo check: informa o que mudaria sem alterar nada. Módulos de comando como shell são ignorados.",
+    "Forks": "Paralelismo",
+    "ForksHelp": "Quantos hosts executam ao mesmo tempo. Deixe vazio para usar o padrão do Ansible (5).",
+    "InvalidTags": "As tags só podem conter letras, dígitos, sublinhados, pontos e hifens: {tags}",
+    "Limit": "Limitar hosts",
+    "LimitHelp": "Executar apenas nos hosts do job cujo nome ou endereço corresponda; * e ? são curingas. Deixe vazio para todos os hosts.",
+    "LimitSkipped": "Fora do limite de hosts",
+    "RunWithOptions": "Executar com opções",
+    "RunWithOptionsHelp": "Estas opções valem apenas para esta execução. Partem das opções do job.",
+    "SkipTags": "Ignorar tags",
+    "SkipTagsHelp": "Ignorar tarefas com estas tags.",
+    "Tags": "Tags",
+    "TagsHelp": "Executar apenas tarefas com estas tags. Deixe vazio para executar todas.",
+    "Title": "Opções de execução",
+    "Verbosity": "Nível de detalhe",
+    "VerbosityDefault": "Padrão",
+    "VerbosityHelp": "Mais detalhe ajuda a diagnosticar, mas deixa o log mais longo."
+  }
 }

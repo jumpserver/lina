@@ -5732,5 +5732,29 @@
     "VariableRequired": "必填",
     "TargetWorkspace": "目標空間"
   },
-  "JobConsole": "作業台"
+  "JobConsole": "作業台",
+  "OpsRunOptions": {
+    "DefaultOptions": "預設",
+    "Diff": "顯示差異",
+    "DiffHelp": "顯示對檔案和範本所做的修改。",
+    "DryRun": "演練",
+    "DryRunExecution": "這是一次演練，沒有修改任何主機。",
+    "DryRunHelp": "以 check 模式執行：只回報會發生的變更，不做實際修改。shell 等命令類模組會被跳過。",
+    "Forks": "並行數",
+    "ForksHelp": "同時執行的主機數。留空使用 Ansible 預設值（5）。",
+    "InvalidTags": "標籤只能包含字母、數字、底線、點和連字號：{tags}",
+    "Limit": "限定主機",
+    "LimitHelp": "只在名稱或位址相符的作業主機上執行，支援 * 和 ? 萬用字元。留空在全部主機上執行。",
+    "LimitSkipped": "限定主機外",
+    "RunWithOptions": "帶選項執行",
+    "RunWithOptionsHelp": "這些選項只對本次執行生效，預設取自作業的執行選項。",
+    "SkipTags": "跳過標籤",
+    "SkipTagsHelp": "跳過帶這些標籤的任務。",
+    "Tags": "只執行標籤",
+    "TagsHelp": "只執行帶這些標籤的任務。留空執行全部任務。",
+    "Title": "執行選項",
+    "Verbosity": "日誌詳細程度",
+    "VerbosityDefault": "預設",
+    "VerbosityHelp": "越詳細越便於排查問題，但日誌也會更長。"
+  }
 }

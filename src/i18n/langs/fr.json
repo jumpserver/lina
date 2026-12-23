@@ -5821,5 +5821,29 @@
     "VariableRequired": "Obligatoire",
     "TargetWorkspace": "Espace de destination"
   },
-  "JobConsole": "Console des tâches"
+  "JobConsole": "Console des tâches",
+  "OpsRunOptions": {
+    "DefaultOptions": "Par défaut",
+    "Diff": "Afficher les différences",
+    "DiffHelp": "Affiche les modifications apportées aux fichiers et modèles.",
+    "DryRun": "Simulation",
+    "DryRunExecution": "C’était une simulation : aucun hôte n’a été modifié.",
+    "DryRunHelp": "Exécuter en mode check : indique ce qui changerait sans rien modifier. Les modules de commande comme shell sont ignorés.",
+    "Forks": "Parallélisme",
+    "ForksHelp": "Nombre d’hôtes exécutés en même temps. Laissez vide pour utiliser la valeur par défaut d’Ansible (5).",
+    "InvalidTags": "Les tags ne peuvent contenir que des lettres, chiffres, traits de soulignement, points et tirets : {tags}",
+    "Limit": "Limiter les hôtes",
+    "LimitHelp": "Exécuter uniquement sur les hôtes du job dont le nom ou l’adresse correspond ; * et ? sont des jokers. Laissez vide pour tous les hôtes.",
+    "LimitSkipped": "Hors de la limite d’hôtes",
+    "RunWithOptions": "Exécuter avec options",
+    "RunWithOptionsHelp": "Ces options ne s’appliquent qu’à cette exécution. Elles reprennent celles du job.",
+    "SkipTags": "Tags à ignorer",
+    "SkipTagsHelp": "Ignorer les tâches avec ces tags.",
+    "Tags": "Tags",
+    "TagsHelp": "Exécuter uniquement les tâches avec ces tags. Laissez vide pour toutes les exécuter.",
+    "Title": "Options d’exécution",
+    "Verbosity": "Niveau de détail",
+    "VerbosityDefault": "Par défaut",
+    "VerbosityHelp": "Plus de détail aide au dépannage mais allonge le journal."
+  }
 }

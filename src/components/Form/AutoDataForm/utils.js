@@ -293,6 +293,8 @@ export class FormFieldGenerator {
       title: groupTitle,
       sectionTitle: groupOptions.sectionTitle,
       subgroup: groupOptions.subgroup,
+      // Start folded, e.g. for advanced options.
+      collapsed: Boolean(groupOptions.collapsed),
       fields: _fields,
       name: _fields[0]?.id
     }

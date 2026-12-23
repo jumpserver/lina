@@ -5730,5 +5730,29 @@
     "VariableRequired": "필수",
     "TargetWorkspace": "대상 워크스페이스"
   },
-  "JobConsole": "작업 콘솔"
+  "JobConsole": "작업 콘솔",
+  "OpsRunOptions": {
+    "DefaultOptions": "기본값",
+    "Diff": "차이 표시",
+    "DiffHelp": "파일과 템플릿에 대한 변경 사항을 표시합니다.",
+    "DryRun": "모의 실행",
+    "DryRunExecution": "모의 실행이었습니다. 어떤 호스트도 변경되지 않았습니다.",
+    "DryRunHelp": "체크 모드로 실행: 변경될 내용만 보고하고 실제로는 변경하지 않습니다. shell 같은 명령 모듈은 건너뜁니다.",
+    "Forks": "병렬 수",
+    "ForksHelp": "동시에 실행할 호스트 수입니다. 비워 두면 Ansible 기본값(5)을 사용합니다.",
+    "InvalidTags": "태그에는 문자, 숫자, 밑줄, 점, 하이픈만 사용할 수 있습니다: {tags}",
+    "Limit": "호스트 제한",
+    "LimitHelp": "이름 또는 주소가 일치하는 작업 호스트에서만 실행합니다. *와 ?는 와일드카드입니다. 비워 두면 모든 호스트에서 실행합니다.",
+    "LimitSkipped": "호스트 제한 밖",
+    "RunWithOptions": "옵션으로 실행",
+    "RunWithOptionsHelp": "이 옵션은 이번 실행에만 적용됩니다. 기본값은 작업의 실행 옵션입니다.",
+    "SkipTags": "건너뛸 태그",
+    "SkipTagsHelp": "이 태그가 있는 작업을 건너뜁니다.",
+    "Tags": "실행할 태그",
+    "TagsHelp": "이 태그가 있는 작업만 실행합니다. 비워 두면 모든 작업을 실행합니다.",
+    "Title": "실행 옵션",
+    "Verbosity": "로그 상세 수준",
+    "VerbosityDefault": "기본값",
+    "VerbosityHelp": "상세할수록 문제 해결에 도움이 되지만 로그가 길어집니다."
+  }
 }

@@ -74,6 +74,7 @@ import VariableHelpDialog from './VariableHelpDialog.vue'
 import ConfirmRunAssetsDialog from './components/ConfirmRunAssetsDialog.vue'
 import SetVariableDialog from '@/views/ops/Template/components/SetVariableDialog.vue'
 import { createJob, getJob, getTaskDetail, stopJob } from '@/api/ops'
+import { cleanRunOptions } from '@/utils/jms/runOptions'
 import { createWsUrl } from '@/utils/common/index'
 import SelectJobAssetDialog from './components/SelectJobAssetDialog.vue'
 import WorkspacePoolAssetPicker from '@/views/ops/Workspace/components/WorkspacePoolAssetPicker.vue'
@@ -117,6 +118,7 @@ export default {
       command: '',
       module: 'shell',
       timeout: -1,
+      runOptions: { forks: 0, verbosity: 0 },
       cmOptions: {
         mode: 'shell'
       },
@@ -313,6 +315,35 @@ export default {
             callback: (val) => {
               this.chdir = val
             }
+          },
+          // Ansible run options that help ad hoc commands: parallelism and log detail.
+          forks: {
+            type: 'select',
+            name: this.$t('OpsRunOptions.Forks'),
+            align: 'left',
+            value: 0,
+            tip: this.$t('OpsRunOptions.ForksHelp'),
+            options: [0, 5, 10, 20, 50, 100].map((value) => ({
+              label: value ? String(value) : this.$t('OpsRunOptions.VerbosityDefault'),
+              value
+            })),
+            callback: (option) => {
+              this.runOptions.forks = option
+            }
+          },
+          verbosity: {
+            type: 'select',
+            name: this.$t('OpsRunOptions.Verbosity'),
+            align: 'left',
+            value: 0,
+            tip: this.$t('OpsRunOptions.VerbosityHelp'),
+            options: [0, 1, 2, 3, 4].map((value) => ({
+              label: value ? `-${'v'.repeat(value)}` : this.$t('OpsRunOptions.VerbosityDefault'),
+              value
+            })),
+            callback: (option) => {
+              this.runOptions.verbosity = option
+            }
           }
         },
         right: {
@@ -499,6 +530,7 @@ export default {
           args: this.command,
           timeout: this.timeout,
           chdir: this.chdir || undefined,
+          run_options: cleanRunOptions(this.runOptions, 'adhoc'),
           parameters: cloneDeep(this.parameters)
         }
       }
