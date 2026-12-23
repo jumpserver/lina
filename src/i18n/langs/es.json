@@ -5752,5 +5752,31 @@
     "Verbosity": "Nivel de detalle",
     "VerbosityDefault": "Predeterminado",
     "VerbosityHelp": "Más detalle ayuda a diagnosticar, pero alarga el registro."
+  },
+  "OpsExecutionHosts": {
+    "Changed": "Con cambios",
+    "Failed": "Fallido",
+    "FailedHosts": "Fallidos",
+    "FullLogHint": "Cada tarea guarda solo parte de su salida; consulte el registro de ejecución para ver la salida completa.",
+    "HostResults": "Resultados por host",
+    "Hosts": "Hosts",
+    "Ignored": "Ignorado",
+    "Message": "Mensaje",
+    "NoLog": "Esta tarea usa no_log, por lo que su salida está oculta",
+    "NoOutput": "Sin salida",
+    "Ok": "Correcto",
+    "Rerun": "Volver a ejecutar con los mismos parámetros",
+    "RerunButton": "Volver a ejecutar",
+    "RetryFailed": "Reintentar hosts fallidos",
+    "RetryFailedButton": "Reintentar ({count})",
+    "RetryOf": "Reejecución de",
+    "RetryStarted": "La reejecución ha comenzado",
+    "RunAgain": "Ejecutar de nuevo",
+    "Skipped": "Omitido",
+    "Task": "Tarea",
+    "TaskCounts": "Recuento de tareas",
+    "TasksDropped": "{count} tareas más no se registraron por separado; consulte el registro completo",
+    "Unreachable": "Inaccesible",
+    "ViewHosts": "Ver todos los hosts"
   }
 }

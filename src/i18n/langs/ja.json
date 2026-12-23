@@ -5758,5 +5758,31 @@
     "Verbosity": "ログの詳細度",
     "VerbosityDefault": "既定",
     "VerbosityHelp": "詳細にするほどトラブルシューティングしやすくなりますが、ログが長くなります。"
+  },
+  "OpsExecutionHosts": {
+    "Changed": "変更あり",
+    "Failed": "失敗",
+    "FailedHosts": "失敗",
+    "FullLogHint": "各タスクは出力の一部のみを保持します。完全な出力は実行ログを確認してください。",
+    "HostResults": "ホスト結果",
+    "Hosts": "ホスト",
+    "Ignored": "無視",
+    "Message": "メッセージ",
+    "NoLog": "このタスクは no_log を使用しているため、出力は非表示です",
+    "NoOutput": "出力なし",
+    "Ok": "成功",
+    "Rerun": "同じパラメータで再実行",
+    "RerunButton": "再実行",
+    "RetryFailed": "失敗したホストを再試行",
+    "RetryFailedButton": "再試行（{count}）",
+    "RetryOf": "再実行元",
+    "RetryStarted": "再実行を開始しました",
+    "RunAgain": "もう一度実行",
+    "Skipped": "スキップ",
+    "Task": "タスク",
+    "TaskCounts": "タスク集計",
+    "TasksDropped": "さらに {count} 件のタスクは個別に記録されていません。完全なログを確認してください",
+    "Unreachable": "到達不能",
+    "ViewHosts": "すべてのホストを表示"
   }
 }

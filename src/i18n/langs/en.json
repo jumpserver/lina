@@ -5777,5 +5777,31 @@
     "Verbosity": "Verbosity",
     "VerbosityDefault": "Default",
     "VerbosityHelp": "More detail helps troubleshooting but makes the log longer."
+  },
+  "OpsExecutionHosts": {
+    "Changed": "Changed",
+    "Failed": "Failed",
+    "FailedHosts": "Failed",
+    "FullLogHint": "Each task keeps only part of its output; see the execution log for the full output.",
+    "HostResults": "Host results",
+    "Hosts": "Hosts",
+    "Ignored": "Ignored",
+    "Message": "Message",
+    "NoLog": "This task uses no_log, so its output is hidden",
+    "NoOutput": "No output",
+    "Ok": "OK",
+    "Rerun": "Rerun with the same parameters",
+    "RerunButton": "Rerun",
+    "RetryFailed": "Retry failed hosts",
+    "RetryFailedButton": "Retry ({count})",
+    "RetryOf": "Rerun of",
+    "RetryStarted": "The rerun has started",
+    "RunAgain": "Run again",
+    "Skipped": "Skipped",
+    "Task": "Task",
+    "TaskCounts": "Task counts",
+    "TasksDropped": "{count} more tasks were not recorded separately; see the full log",
+    "Unreachable": "Unreachable",
+    "ViewHosts": "View all hosts"
   }
 }

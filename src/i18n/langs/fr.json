@@ -5845,5 +5845,31 @@
     "Verbosity": "Niveau de détail",
     "VerbosityDefault": "Par défaut",
     "VerbosityHelp": "Plus de détail aide au dépannage mais allonge le journal."
+  },
+  "OpsExecutionHosts": {
+    "Changed": "Modifié",
+    "Failed": "En échec",
+    "FailedHosts": "En échec",
+    "FullLogHint": "Chaque tâche ne conserve qu'une partie de sa sortie ; consultez le journal d'exécution pour la sortie complète.",
+    "HostResults": "Résultats par hôte",
+    "Hosts": "Hôtes",
+    "Ignored": "Erreur ignorée",
+    "Message": "Message",
+    "NoLog": "Cette tâche utilise no_log, sa sortie est donc masquée",
+    "NoOutput": "Aucune sortie",
+    "Ok": "OK",
+    "Rerun": "Relancer avec les mêmes paramètres",
+    "RerunButton": "Relancer",
+    "RetryFailed": "Relancer les hôtes en échec",
+    "RetryFailedButton": "Relancer ({count})",
+    "RetryOf": "Relance de",
+    "RetryStarted": "La relance a démarré",
+    "RunAgain": "Exécuter à nouveau",
+    "Skipped": "Ignoré",
+    "Task": "Tâche",
+    "TaskCounts": "Nombre de tâches",
+    "TasksDropped": "{count} tâches supplémentaires n'ont pas été enregistrées séparément ; consultez le journal complet",
+    "Unreachable": "Injoignable",
+    "ViewHosts": "Voir tous les hôtes"
   }
 }

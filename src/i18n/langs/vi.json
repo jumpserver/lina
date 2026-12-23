@@ -5754,5 +5754,31 @@
     "Verbosity": "Mức chi tiết nhật ký",
     "VerbosityDefault": "Mặc định",
     "VerbosityHelp": "Càng chi tiết càng dễ khắc phục sự cố nhưng nhật ký sẽ dài hơn."
+  },
+  "OpsExecutionHosts": {
+    "Changed": "Có thay đổi",
+    "Failed": "Thất bại",
+    "FailedHosts": "Thất bại",
+    "FullLogHint": "Mỗi tác vụ chỉ giữ một phần đầu ra; xem nhật ký thực thi để có đầu ra đầy đủ.",
+    "HostResults": "Kết quả theo máy chủ",
+    "Hosts": "Máy chủ",
+    "Ignored": "Đã bỏ qua lỗi",
+    "Message": "Thông điệp",
+    "NoLog": "Tác vụ này dùng no_log nên đầu ra bị ẩn",
+    "NoOutput": "Không có đầu ra",
+    "Ok": "Thành công",
+    "Rerun": "Chạy lại với cùng tham số",
+    "RerunButton": "Chạy lại",
+    "RetryFailed": "Thử lại máy chủ thất bại",
+    "RetryFailedButton": "Thử lại ({count})",
+    "RetryOf": "Chạy lại từ",
+    "RetryStarted": "Đã bắt đầu chạy lại",
+    "RunAgain": "Chạy lại lần nữa",
+    "Skipped": "Bỏ qua",
+    "Task": "Tác vụ",
+    "TaskCounts": "Thống kê tác vụ",
+    "TasksDropped": "Còn {count} tác vụ không được ghi riêng; hãy xem nhật ký đầy đủ",
+    "Unreachable": "Không truy cập được",
+    "ViewHosts": "Xem tất cả máy chủ"
   }
 }

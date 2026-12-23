@@ -5756,5 +5756,31 @@
     "Verbosity": "日誌詳細程度",
     "VerbosityDefault": "預設",
     "VerbosityHelp": "越詳細越便於排查問題，但日誌也會更長。"
+  },
+  "OpsExecutionHosts": {
+    "Changed": "有變更",
+    "Failed": "失敗",
+    "FailedHosts": "失敗",
+    "FullLogHint": "每個任務只保留部分輸出，完整輸出請查看執行日誌。",
+    "HostResults": "主機結果",
+    "Hosts": "主機",
+    "Ignored": "已忽略",
+    "Message": "訊息",
+    "NoLog": "該任務設定了 no_log，輸出已隱藏",
+    "NoOutput": "沒有輸出",
+    "Ok": "成功",
+    "Rerun": "按原參數重跑",
+    "RerunButton": "重跑",
+    "RetryFailed": "重試失敗主機",
+    "RetryFailedButton": "重試（{count} 台）",
+    "RetryOf": "重跑自",
+    "RetryStarted": "已開始重新執行",
+    "RunAgain": "再次執行",
+    "Skipped": "跳過",
+    "Task": "任務",
+    "TaskCounts": "任務統計",
+    "TasksDropped": "還有 {count} 個任務沒有單獨記錄，請查看完整日誌",
+    "Unreachable": "不可達",
+    "ViewHosts": "查看全部主機"
   }
 }

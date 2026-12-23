@@ -5777,5 +5777,31 @@
     "Verbosity": "日志详细程度",
     "VerbosityDefault": "默认",
     "VerbosityHelp": "越详细越便于排查问题，但日志也会更长。"
+  },
+  "OpsExecutionHosts": {
+    "Changed": "有变更",
+    "Failed": "失败",
+    "FailedHosts": "失败",
+    "FullLogHint": "每个任务只保留部分输出，完整输出请查看执行日志。",
+    "HostResults": "主机结果",
+    "Hosts": "主机",
+    "Ignored": "已忽略",
+    "Message": "信息",
+    "NoLog": "该任务设置了 no_log，输出已隐藏",
+    "NoOutput": "没有输出",
+    "Ok": "成功",
+    "Rerun": "按原参数重跑",
+    "RerunButton": "重跑",
+    "RetryFailed": "重试失败主机",
+    "RetryFailedButton": "重试（{count} 台）",
+    "RetryOf": "重跑自",
+    "RetryStarted": "已开始重新执行",
+    "RunAgain": "再次执行",
+    "Skipped": "跳过",
+    "Task": "任务",
+    "TaskCounts": "任务统计",
+    "TasksDropped": "还有 {count} 个任务没有单独记录，请查看完整日志",
+    "Unreachable": "不可达",
+    "ViewHosts": "查看全部主机"
   }
 }

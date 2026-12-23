@@ -57,6 +57,11 @@ export function buildJobExecutionHeading(vm, execution) {
         text: t('OpsRunOptions.DryRun'),
         level: 'warn',
         tip: t('OpsRunOptions.DryRunExecution')
+      },
+      execution.retry_of && {
+        key: 'retry',
+        text: execution.retry_scope?.label || t('OpsExecutionHosts.Rerun'),
+        level: 'muted'
       }
     ]
   )

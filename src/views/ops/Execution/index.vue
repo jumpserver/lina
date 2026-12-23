@@ -18,6 +18,7 @@ import { GenericListPage } from '@/layout/components'
 import { openTaskPage } from '@/utils/jms/index'
 import ExecutionDetailDialog from '@/views/ops/Execution/ExecutionDetail'
 import detailFormatter from '@/components/Table/TableFormatters/DetailFormatter.vue'
+import { isDryRun } from '@/utils/jms/runOptions'
 export default {
   components: {
     GenericListPage,
@@ -51,7 +52,23 @@ export default {
             width: '144px',
             fitWidth: true,
             shrinkToFit: true,
-            showOverflowTooltip: true
+            showOverflowTooltip: true,
+            // Dry runs and reruns are marked next to what ran.
+            formatter: (row) => (
+              <span class="execution-material">
+                {isDryRun(row) ? (
+                  <el-tag type="warning" size="small" disable-transitions>
+                    {this.$t('OpsRunOptions.DryRun')}
+                  </el-tag>
+                ) : null}
+                {row.retry_of ? (
+                  <el-tag type="info" size="small" disable-transitions>
+                    {row.retry_scope?.label || this.$t('OpsExecutionHosts.Rerun')}
+                  </el-tag>
+                ) : null}
+                <span>{row.material}</span>
+              </span>
+            )
           },
           id: {
             width: '164px',
@@ -132,3 +149,11 @@ export default {
   }
 }
 </script>
+
+<style lang="scss" scoped>
+:deep(.execution-material) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+</style>

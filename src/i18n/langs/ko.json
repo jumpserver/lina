@@ -5754,5 +5754,31 @@
     "Verbosity": "로그 상세 수준",
     "VerbosityDefault": "기본값",
     "VerbosityHelp": "상세할수록 문제 해결에 도움이 되지만 로그가 길어집니다."
+  },
+  "OpsExecutionHosts": {
+    "Changed": "변경됨",
+    "Failed": "실패",
+    "FailedHosts": "실패",
+    "FullLogHint": "각 작업은 출력의 일부만 보관합니다. 전체 출력은 실행 로그에서 확인하세요.",
+    "HostResults": "호스트 결과",
+    "Hosts": "호스트",
+    "Ignored": "무시됨",
+    "Message": "메시지",
+    "NoLog": "이 작업은 no_log를 사용하므로 출력이 숨겨집니다",
+    "NoOutput": "출력 없음",
+    "Ok": "성공",
+    "Rerun": "같은 매개변수로 다시 실행",
+    "RerunButton": "다시 실행",
+    "RetryFailed": "실패한 호스트 재시도",
+    "RetryFailedButton": "재시도 ({count})",
+    "RetryOf": "다시 실행 원본",
+    "RetryStarted": "다시 실행을 시작했습니다",
+    "RunAgain": "다시 실행",
+    "Skipped": "건너뜀",
+    "Task": "작업",
+    "TaskCounts": "작업 통계",
+    "TasksDropped": "{count}개의 작업이 개별적으로 기록되지 않았습니다. 전체 로그를 확인하세요",
+    "Unreachable": "연결 불가",
+    "ViewHosts": "모든 호스트 보기"
   }
 }
