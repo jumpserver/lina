@@ -1,4 +1,5 @@
 import { translator } from '@/layout/components/GenericDetailPage/heading'
+import { INVENTORIES_URL, mergeRefs } from '@/utils/jms/targets'
 
 // Display names of the fields stored in revisions (see the backend's ops.revisions).
 export function revisionFieldLabels(vm) {
@@ -23,7 +24,31 @@ export function revisionFieldLabels(vm) {
     nodes: t('OpsRevision.Fields.nodes'),
     files: t('OpsRevision.Fields.files'),
     variable_sets: t('OpsVariableSet.Title'),
-    credentials: t('OpsCredential.Title')
+    credentials: t('OpsCredential.Title'),
+    inventory: t('OpsInventory.Title'),
+    inventory_revision: t('OpsInventory.InventoryRevision'),
+    target_group: t('OpsInventory.TargetGroup'),
+    groups: t('OpsInventory.Groups'),
+    vars: t('OpsInventory.GlobalVars'),
+    targets: t('OpsInventory.InlineTargets'),
+    'targets.vars': t('OpsInventory.TargetVars'),
+    group: (name) => t('OpsInventory.GroupField', { name: `@${name}` })
+  }
+}
+
+// How target definitions name their parts in revision views and diffs.
+export function targetLabels(vm) {
+  const t = translator(vm)
+  return {
+    assets: t('Assets'),
+    nodes: t('Nodes'),
+    selector: t('OpsInventory.Selector'),
+    labels: t('Tags'),
+    platforms: t('Platform'),
+    vars: t('OpsInventory.Var'),
+    none: t('OpsInventory.EmptyGroup'),
+    ungrouped: t('OpsInventory.Ungrouped'),
+    globalVars: t('OpsInventory.GlobalVars')
   }
 }
 
@@ -39,18 +64,26 @@ export function fileStatusLabels(vm) {
 export const FILE_STATUS_TYPES = { added: 'success', removed: 'danger', modified: 'warning' }
 
 /**
- * Names of the variable sets and credentials a job template's revisions may reference:
- * those bound now, and those of the workspace the user may list. Others show as ids.
+ * Names of what a resource's revisions may reference: the variable sets, credentials and
+ * inventory a job template binds now and those of the workspace the user may list, and
+ * the assets, nodes, tags and platforms of the targets (`refs` of an inventory,
+ * `target_refs` of a template). Others show as ids.
  */
 export async function bindingNamesOf(vm, kind, resource) {
+  const inventory = resource?.inventory
   const names = {
     variable_sets: [...(resource?.variable_sets || [])],
-    credentials: [...(resource?.credentials || [])]
+    credentials: [...(resource?.credentials || [])],
+    inventories: inventory && typeof inventory === 'object' ? [inventory] : [],
+    refs: mergeRefs(resource?.refs, resource?.target_refs),
+    targetLabels: targetLabels(vm),
+    latestLabel: translator(vm)('OpsRevision.LatestPublished')
   }
   if (kind !== 'jobTemplate') return names
   const lists = [
     ['variable_sets', '/api/v1/ops/variable-sets/', 'ops.view_variableset'],
-    ['credentials', '/api/v1/ops/credentials/', 'ops.view_credential']
+    ['credentials', '/api/v1/ops/credentials/', 'ops.view_credential'],
+    ['inventories', INVENTORIES_URL, 'ops.view_inventory']
   ]
   await Promise.all(
     lists.map(async ([field, url, perm]) => {

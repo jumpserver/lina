@@ -193,18 +193,22 @@ export default {
           'assets.view_node',
           'ops.view_script',
           'ops.view_project',
-          // Templates bind variable sets and credentials of their workspace.
+          // Templates bind variable sets and credentials of their workspace, and run on
+          // its inventories.
           'ops.view_variableset',
-          'ops.view_credential'
+          'ops.view_credential',
+          'ops.view_inventory'
         ],
         'ops.add_jobtemplate': [
           'assets.view_asset',
           'assets.view_node',
           'ops.view_script',
           'ops.view_project',
-          // Templates bind variable sets and credentials of their workspace.
+          // Templates bind variable sets and credentials of their workspace, and run on
+          // its inventories.
           'ops.view_variableset',
-          'ops.view_credential'
+          'ops.view_credential',
+          'ops.view_inventory'
         ],
         'ops.add_jobexecution': ['ops.view_celerytaskexecution'],
         'rbac.view_webterminal': ['authentication.add_connectiontoken'],

@@ -1,11 +1,20 @@
-// Revisions of job center resources: scripts, playbook projects and job templates
+// Revisions of job center resources: scripts, playbook projects, inventories and job templates
 // (see the backend's ops.revisions). Edits change a draft; publishing freezes it as an
 // immutable revision that scheduled and normal runs use.
 // Kept free of app imports so it can be unit tested with the Node test runner.
+import {
+  definitionLines,
+  groupLines,
+  lineDiff,
+  refNames,
+  targetFieldGroup,
+  varsLines
+} from './targets.js'
 
 export const RESOURCE_URLS = Object.freeze({
   script: '/api/v1/ops/scripts/',
   project: '/api/v1/ops/projects/',
+  inventory: '/api/v1/ops/inventories/',
   jobTemplate: '/api/v1/ops/job-templates/'
 })
 
@@ -136,29 +145,67 @@ export function formatParameters(value) {
 export const BINDING_FIELDS = ['variable_sets', 'credentials']
 
 /**
- * A field value of a revision as text. `names` maps binding fields to known
- * `[{ id, name }]`; their ids show as names, one per line (unknown ids stay ids: deleted,
- * or not visible to the user).
+ * A field value of a revision as text. `names` maps binding fields and `inventories` to
+ * known `[{ id, name }]`; their ids show as names, one per line (unknown ids stay ids:
+ * deleted, or not visible to the user). Target fields (assets, nodes, groups, vars,
+ * inline `targets`) show ids by the names in `names.refs` (the API's `refs`), labelled
+ * by `names.targetLabels`; `names.latestLabel` names an unpinned inventory revision.
  */
 export function formatFieldValue(field, value, names = {}) {
   if (field === 'parameters') return formatParameters(value)
-  if (BINDING_FIELDS.includes(field) && Array.isArray(value)) {
-    const known = new Map((names?.[field] || []).map((item) => [String(item.id), item.name]))
-    return value.map((id) => known.get(String(id)) || String(id)).join('\n')
+  if ((BINDING_FIELDS.includes(field) || field === 'inventory') && value) {
+    const ids = Array.isArray(value) ? value : [value]
+    const list = field === 'inventory' ? 'inventories' : field
+    const known = new Map((names?.[list] || []).map((item) => [String(item.id), item.name]))
+    return ids.map((id) => known.get(String(id)) || String(id)).join('\n')
+  }
+  const refs = names?.refs
+  const labels = names?.targetLabels || {}
+  if (field === 'inventory_revision') {
+    if (value === null || value === undefined || value === '') return names?.latestLabel || ''
+    return `v${value}`
+  }
+  if (targetFieldGroup(field)) return value ? groupLines(value, refs, labels).join('\n') : ''
+  if (field === 'vars' || field === 'targets.vars') return varsLines(value).join('\n')
+  if (field === 'groups' && Array.isArray(value)) {
+    return definitionLines({ groups: value }, refs, labels).join('\n')
+  }
+  if (field === 'targets' && value && typeof value === 'object') {
+    return definitionLines(value, refs, labels).join('\n')
+  }
+  if ((field === 'assets' || field === 'nodes') && Array.isArray(value) && refs) {
+    return refNames(refs, field, value).join('\n')
   }
   return formatRevisionValue(value)
 }
 
-// Field rows of a diff response, with display labels; `labels` maps field names.
+// The label of a diff field: `labels[field]`, or `labels.group(name)` for target groups.
+export function diffFieldLabel(field, labels = {}) {
+  if (labels[field]) return labels[field]
+  const group = targetFieldGroup(field)
+  if (group && typeof labels.group === 'function') return labels.group(group)
+  return field
+}
+
+/**
+ * Field rows of a diff response, with display labels; `labels` maps field names. Target
+ * groups and vars diff by line on their readable text, so only the changed var or member
+ * shows, by name; other structures keep the server's diff.
+ */
 export function diffFieldRows(diff, labels = {}, names = {}) {
   const fields = Array.isArray(diff?.fields) ? diff.fields : []
-  return fields.map((item) => ({
-    field: item.field,
-    label: labels[item.field] || item.field,
-    from: formatFieldValue(item.field, item.from, names),
-    to: formatFieldValue(item.field, item.to, names),
-    diff: item.diff || ''
-  }))
+  return fields.map((item) => {
+    const from = formatFieldValue(item.field, item.from, names)
+    const to = formatFieldValue(item.field, item.to, names)
+    const readable = targetFieldGroup(item.field) || ['vars', 'targets.vars'].includes(item.field)
+    return {
+      field: item.field,
+      label: diffFieldLabel(item.field, labels),
+      from,
+      to,
+      diff: readable ? lineDiff(from, to) : item.diff || ''
+    }
+  })
 }
 
 // How a diff side is named: `draft`, or a version number.
@@ -171,12 +218,13 @@ export function diffSideLabel(side, draftLabel) {
 const EXECUTION_REVISION_KINDS = {
   template_revision: 'jobTemplate',
   script_revision: 'script',
-  project_revision: 'project'
+  project_revision: 'project',
+  inventory_revision: 'inventory'
 }
 
 /**
  * The revisions an execution used, for display: `[{ key, kind, version, resourceId }]`
- * in the order template, script, project, skipping missing ones.
+ * in the order template, script, project, inventory, skipping missing ones.
  */
 export function executionRevisions(execution) {
   return Object.entries(EXECUTION_REVISION_KINDS)

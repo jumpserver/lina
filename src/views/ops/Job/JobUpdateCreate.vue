@@ -31,6 +31,9 @@ import RevisionPinSelect from '@/views/ops/Revision/RevisionPinSelect.vue'
 import { usesScript } from '@/utils/jms/resourceRevisions'
 import { bindingIds, providedByVariableSets } from '@/utils/jms/credentials'
 import BindingSelect from '@/views/ops/Binding/BindingSelect.vue'
+import * as Targets from '@/utils/jms/targets'
+import TargetsEditor from '@/views/ops/Inventory/components/TargetsEditor.vue'
+import TemplateTargetsPreview from '@/views/ops/Inventory/components/TemplateTargetsPreview.vue'
 
 export default {
   components: {
@@ -44,10 +47,28 @@ export default {
       showHelpDialog: false,
       scriptId: '',
       instantTask: false,
+      // The inventory picked and the inline targets edited, for the target group options.
+      inventoryId: '',
+      inlineTargets: Targets.emptyDefinition(),
       url: '/api/v1/ops/job-templates/',
       fields: [
         [this.$t('Basic'), ['name', 'type', 'instant']],
-        [this.$t('Asset'), ['assets', 'nodes', 'runas', 'runas_policy']],
+        // An inventory of the workspace or inline targets; quick commands pick assets.
+        [
+          this.$t('OpsInventory.Targets'),
+          [
+            'target_mode',
+            'inventory',
+            'inventory_revision',
+            'targets',
+            'assets',
+            'nodes',
+            'target_group',
+            'target_preview',
+            'runas',
+            'runas_policy'
+          ]
+        ],
         [
           this.$t('Task'),
           [
@@ -92,12 +113,103 @@ export default {
         project_revision: null,
         variable_sets: [],
         credentials: [],
+        target_mode: Targets.TARGET_MODES.inline,
+        inventory: null,
+        inventory_revision: null,
+        targets: Targets.emptyDefinition(),
+        target_group: '',
         ...unpackRunOptions({})
       },
       fieldsMeta: {
         ...runOptionFieldsMeta(this.$t, (form) => form.type),
         runas_policy: {
           helpText: this.$tc('RunasPolicyHelpText')
+        },
+        target_mode: {
+          type: 'radio-group',
+          label: this.$t('OpsInventory.TargetSource'),
+          helpText: this.$t('OpsInventory.TargetSourceHelp'),
+          options: [
+            { label: this.$t('OpsInventory.UseInventory'), value: Targets.TARGET_MODES.inventory },
+            { label: this.$t('OpsInventory.InlineTargets'), value: Targets.TARGET_MODES.inline }
+          ],
+          hidden: () => this.instantTask,
+          on: {
+            change: ([value], updateForm) => {
+              // Groups differ between the inventory and the inline targets.
+              updateForm({ target_group: '' })
+              if (value === Targets.TARGET_MODES.inline)
+                this.setGroupOptions(Targets.groupNames(this.inlineTargets))
+              else this.setInventory(this.inventoryId)
+            }
+          }
+        },
+        inventory: {
+          label: this.$t('OpsInventory.Title'),
+          rules: [Required],
+          hidden: (form) => this.instantTask || form.target_mode !== Targets.TARGET_MODES.inventory,
+          el: {
+            multiple: false,
+            value: [],
+            ajax: {
+              url: Targets.INVENTORIES_URL,
+              transformOption: (item) => ({ label: item.name, value: item.id })
+            }
+          },
+          on: {
+            change: ([event], updateForm) => {
+              const id = Targets.idOf(event)
+              if (id !== this.inventoryId) updateForm({ target_group: '' })
+              this.setInventory(id)
+            }
+          }
+        },
+        inventory_revision: {
+          component: RevisionPinSelect,
+          label: this.$t('OpsInventory.InventoryRevision'),
+          helpText: this.$t('OpsInventory.InventoryPinHelp'),
+          hidden: (form) => this.instantTask || form.target_mode !== Targets.TARGET_MODES.inventory,
+          el: { kind: 'inventory', resource: '' }
+        },
+        targets: {
+          component: TargetsEditor,
+          label: this.$t('OpsInventory.InlineTargets'),
+          // Errors of groups and vars are shown beside them.
+          passServerErrors: true,
+          hidden: (form) => this.instantTask || form.target_mode !== Targets.TARGET_MODES.inline,
+          el: { refs: {} },
+          rules: [
+            {
+              validator: (rule, value, callback) => {
+                const errors = Targets.definitionErrors(value)
+                callback(
+                  Object.keys(errors).length
+                    ? new Error(this.$t('OpsInventory.FixTargets'))
+                    : undefined
+                )
+              },
+              trigger: 'change'
+            }
+          ],
+          on: {
+            change: ([value]) => {
+              this.inlineTargets = value
+              this.setGroupOptions(Targets.groupNames(value))
+            }
+          }
+        },
+        target_group: {
+          type: 'select',
+          label: this.$t('OpsInventory.TargetGroup'),
+          helpText: this.$t('OpsInventory.TargetGroupHelp'),
+          options: [],
+          el: { clearable: true, placeholder: this.$t('OpsInventory.AllHosts') },
+          hidden: (form) => this.instantTask || form.type !== 'adhoc'
+        },
+        target_preview: {
+          component: TemplateTargetsPreview,
+          label: this.$t('OpsInventory.Preview'),
+          hidden: () => this.instantTask
         },
         name: {
           rules: [Required],
@@ -246,18 +358,21 @@ export default {
           el: { playbook: '' }
         },
         // Team workspaces run on their asset pool; personal ones on the user's own permissions.
+        // Quick commands run on plain assets and nodes; templates use `targets`.
         assets: perms.isTeam
           ? {
               type: 'resourceSelect',
               component: ResourceSelect,
               label: this.$t('Asset'),
               helpText: this.$t('OpsWorkspace.PoolAssetsHelp'),
+              hidden: () => !this.instantTask,
               el: { value: [], ...poolAssetSelectProps(this.$t) }
             }
           : {
               type: 'assetSelect',
               component: AssetSelect,
               label: this.$t('Asset'),
+              hidden: () => !this.instantTask,
               el: {
                 userAssets: true,
                 baseUrl: '/api/v1/perms/users/self/assets/',
@@ -265,7 +380,7 @@ export default {
               }
             },
         nodes: {
-          hidden: () => perms.isTeam,
+          hidden: () => perms.isTeam || !this.instantTask,
           el: {
             value: [],
             ajax: {
@@ -401,9 +516,21 @@ export default {
         }
         if (type === 'adhoc' && script) this.setSource('script', script, value.script_revision)
         this.setOverrides(value.variable)
+        // Targets: the inventory (and pinned revision) or the inline targets.
+        const targetMode = Targets.templateTargetMode(value)
+        const targets = Targets.templateTargets(value)
+        this.fieldsMeta.targets.el.refs = value.target_refs || {}
+        this.inlineTargets = targets
+        if (targetMode === Targets.TARGET_MODES.inventory)
+          this.setInventory(Targets.idOf(value.inventory))
+        else this.setGroupOptions(Targets.groupNames(targets))
         return {
           ...value,
           script_source: script ? 'script' : 'inline',
+          target_mode: targetMode,
+          targets,
+          inventory: Targets.idOf(value.inventory) || null,
+          target_group: value.target_group || '',
           ...unpackRunOptions(value.run_options)
         }
       },
@@ -419,6 +546,30 @@ export default {
         if (data.type !== 'playbook') data.project_revision = null
         data.variable_sets = bindingIds(data.variable_sets)
         data.credentials = bindingIds(data.credentials)
+        if (this.instantTask) {
+          // Quick commands run on assets and nodes only.
+          delete data.targets
+          delete data.inventory
+          delete data.inventory_revision
+          delete data.target_group
+        } else {
+          Object.assign(
+            data,
+            Targets.templateTargetsPayload({
+              mode: data.target_mode,
+              inventory: data.inventory,
+              inventoryRevision: data.inventory_revision,
+              targets: data.targets
+            })
+          )
+          // `targets` carries the assets and nodes too.
+          delete data.assets
+          delete data.nodes
+          data.target_group = data.type === 'adhoc' ? data.target_group || '' : ''
+        }
+        delete data.target_mode
+        delete data.target_preview
+        delete data.target_refs
         delete data.binding_variables
         delete data.script_source
         delete data.inherited_parameters
@@ -475,6 +626,26 @@ export default {
     this.ready = true
   },
   methods: {
+    // The inventory the targets come from: its revisions and groups.
+    async setInventory(id) {
+      this.inventoryId = id || ''
+      this.fieldsMeta.inventory_revision.el.resource = id || ''
+      if (!id) return this.setGroupOptions([])
+      try {
+        const data = await this.$axios.get(`${Targets.INVENTORIES_URL}${id}/`, {
+          disableFlashErrorMsg: true
+        })
+        if (id === this.inventoryId) this.setGroupOptions(Targets.groupNames(data.definition))
+      } catch {
+        this.setGroupOptions([])
+      }
+    },
+    setGroupOptions(names) {
+      this.fieldsMeta.target_group.options = (names || []).map((name) => ({
+        label: `@${name}`,
+        value: name
+      }))
+    },
     // Show the revisions and parameters of the referenced script or project.
     setSource(kind, id, pinned = null) {
       if (kind === 'script') this.fieldsMeta.script_revision.el.resource = id || ''

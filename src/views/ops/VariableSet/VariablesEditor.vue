@@ -6,7 +6,9 @@
     <div v-else class="variables-editor__head">
       <span class="variables-editor__name">{{ $t('OpsVariableSet.VariableName') }}</span>
       <span class="variables-editor__value">{{ $t('OpsVariableSet.Value') }}</span>
-      <span class="variables-editor__secret">{{ $t('OpsVariableSet.Secret') }}</span>
+      <span v-if="allowSecret" class="variables-editor__secret">
+        {{ $t('OpsVariableSet.Secret') }}
+      </span>
       <span class="variables-editor__actions" />
     </div>
     <div
@@ -55,7 +57,7 @@
             </el-button>
           </template>
         </div>
-        <div class="variables-editor__secret">
+        <div v-if="allowSecret" class="variables-editor__secret">
           <el-switch v-model="row.secret" :disabled="disabled" @change="onSecretChange(row)" />
         </div>
         <div class="variables-editor__actions">
@@ -126,6 +128,8 @@ export default {
   props: {
     modelValue: { type: Array, default: () => [] },
     disabled: { type: Boolean, default: false },
+    // Inventories keep vars in their revisions, so they cannot have secrets.
+    allowSecret: { type: Boolean, default: true },
     // Server errors of the field: `{ name: message }`, passed by the form.
     errors: { type: [Object, String, Array], default: null }
   },

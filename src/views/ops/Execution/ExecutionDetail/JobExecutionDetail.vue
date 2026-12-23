@@ -19,7 +19,10 @@
       type="warning"
     />
     <AutoDetailCard :excludes="excludes" :fields="detailFields" :object="object" :url="url" />
-    <template v-if="hasSummary || rerun.rerun || parameters.length || hasBindings" #right>
+    <template
+      v-if="hasSummary || rerun.rerun || parameters.length || hasBindings || groupRows.length"
+      #right
+    >
       <QuickActions
         v-if="rerun.rerun"
         :actions="quickActions"
@@ -47,6 +50,30 @@
           :credentials="object.bindings.credentials || []"
           :variable-sets="object.bindings.variable_sets || []"
         />
+      </IBox>
+      <IBox
+        v-if="groupRows.length"
+        :title="$t('OpsInventory.HostsByGroup')"
+        class="execution-groups"
+      >
+        <div v-if="object.inventory_revision" class="execution-groups__inventory">
+          <ExecutionRevisions :execution="inventoryOnly" />
+        </div>
+        <div
+          v-for="row in groupRows"
+          :key="row.name"
+          :class="{ 'is-target': row.name === targetGroup }"
+          class="execution-groups__row"
+        >
+          <code>@{{ row.name }}</code>
+          <el-tag v-if="row.name === targetGroup" disable-transitions size="small" type="primary">
+            {{ $t('OpsInventory.TargetGroup') }}
+          </el-tag>
+          <span class="execution-groups__count">
+            {{ $t('OpsInventory.HostsCount', { count: row.hosts }) }}
+          </span>
+        </div>
+        <div class="execution-groups__hint">{{ $t('OpsInventory.HostsByGroupHelp') }}</div>
       </IBox>
       <IBox
         v-if="hostResults"
@@ -136,6 +163,15 @@
         </el-collapse>
       </IBox>
       <IBox
+        v-if="object.summary.target_group_skipped?.length"
+        :title="`${$t('OpsInventory.OutsideTargetGroup')} (${object.summary.target_group_skipped.length})`"
+        type="info"
+      >
+        <div class="execution-groups__skipped">
+          {{ object.summary.target_group_skipped.join(', ') }}
+        </div>
+      </IBox>
+      <IBox
         v-if="object.summary.limit_skipped?.length"
         :title="`${$t('OpsRunOptions.LimitSkipped')} (${object.summary.limit_skipped.length})`"
         type="info"
@@ -212,6 +248,7 @@ import { formatParameterValue, parameterErrors, parameterRows } from '@/utils/jm
 import { executionRevisions } from '@/utils/jms/resourceRevisions'
 import ExecutionRevisions from '@/views/ops/Revision/ExecutionRevisions.vue'
 import BindingsSummary from '@/views/ops/Binding/BindingsSummary.vue'
+import { executionGroupRows } from '@/utils/jms/targets'
 
 export default {
   components: {
@@ -243,7 +280,8 @@ export default {
         'script_revision',
         'project_revision',
         'is_draft_run',
-        'bindings'
+        'bindings',
+        'inventory_revision'
       ],
       detailFields: [
         'task_id',
@@ -302,6 +340,17 @@ export default {
     },
     hostResults() {
       return hasHostResults(this.object)
+    },
+    // Hosts per target group as the run built them (before the host limit).
+    groupRows() {
+      return executionGroupRows(this.object.summary)
+    },
+    targetGroup() {
+      return this.object.summary?.target_group || ''
+    },
+    // The inventory revision alone, linking to the versions of the inventory.
+    inventoryOnly() {
+      return { inventory_revision: this.object.inventory_revision }
     },
     // The variable sets and credentials the run used (names and kinds, never values).
     hasBindings() {
@@ -491,5 +540,33 @@ export default {
 
 .execution-host-summary__all {
   margin-top: 8px;
+}
+.execution-groups__inventory {
+  margin-bottom: 6px;
+}
+
+.execution-groups__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+
+  &.is-target code {
+    font-weight: 600;
+  }
+}
+
+.execution-groups__count {
+  margin-left: auto;
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+}
+
+.execution-groups__hint,
+.execution-groups__skipped {
+  margin-top: 6px;
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+  line-height: 18px;
 }
 </style>

@@ -10,6 +10,9 @@
       show-icon
     />
     <AutoDetailCard :fields="detailFields" :object="object" :url="url" />
+    <IBox v-if="!object.instant" :title="$t('OpsInventory.Targets')">
+      <TemplateTargetsSummary :template="object" />
+    </IBox>
     <IBox :title="$tc('Variable')">
       <Variable
         v-model="object.variable"
@@ -36,12 +39,14 @@ import Variable from '@/views/ops/Template/components/Variable.vue'
 import { entryDisplay } from '@/utils/jms/playbookEntry'
 import { providedBy } from '@/utils/jms/credentials'
 import BindingsSummary from '@/views/ops/Binding/BindingsSummary.vue'
+import TemplateTargetsSummary from '@/views/ops/Inventory/components/TemplateTargetsSummary.vue'
 
 export default {
   components: {
     TwoCol,
     IBox,
     BindingsSummary,
+    TemplateTargetsSummary,
     Variable,
     AutoDetailCard
   },

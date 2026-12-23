@@ -169,7 +169,9 @@ export default {
       meta: {
         title: i18n.t('Resource'),
         icon: 'nav-template',
-        permissions: ['ops.view_script|ops.view_project|ops.view_variableset|ops.view_credential']
+        permissions: [
+          'ops.view_script|ops.view_project|ops.view_inventory|ops.view_variableset|ops.view_credential'
+        ]
       },
       children: [
         {
@@ -260,6 +262,54 @@ export default {
                 title: i18n.t('PlaybookProjectDetail'),
                 permissions: ['ops.view_project'],
                 activeMenu: '/jobs/projects'
+              }
+            )
+          ]
+        },
+        {
+          path: '/jobs/inventories',
+          component: empty,
+          redirect: { name: 'InventoryList' },
+          meta: {
+            title: i18n.t('OpsInventory.Title'),
+            icon: 'nav-server',
+            permissions: ['ops.view_inventory']
+          },
+          children: [
+            {
+              path: '',
+              name: 'InventoryList',
+              component: () => import('@/views/ops/Inventory/InventoryList.vue'),
+              meta: { title: i18n.t('OpsInventory.Title'), permissions: ['ops.view_inventory'] }
+            },
+            hiddenPage(
+              'create',
+              'InventoryCreate',
+              () => import('@/views/ops/Inventory/InventoryCreateUpdate.vue'),
+              {
+                title: i18n.t('OpsInventory.Create'),
+                permissions: ['ops.add_inventory'],
+                activeMenu: '/jobs/inventories'
+              }
+            ),
+            hiddenPage(
+              ':id/update',
+              'InventoryUpdate',
+              () => import('@/views/ops/Inventory/InventoryCreateUpdate.vue'),
+              {
+                title: i18n.t('OpsInventory.Update'),
+                permissions: ['ops.change_inventory'],
+                activeMenu: '/jobs/inventories'
+              }
+            ),
+            hiddenPage(
+              ':id',
+              'InventoryDetail',
+              () => import('@/views/ops/Inventory/InventoryDetail/index.vue'),
+              {
+                title: i18n.t('OpsInventory.Detail'),
+                permissions: ['ops.view_inventory'],
+                activeMenu: '/jobs/inventories'
               }
             )
           ]

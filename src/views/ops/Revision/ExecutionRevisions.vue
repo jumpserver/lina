@@ -30,7 +30,12 @@
 <script>
 import { executionRevisions } from '@/utils/jms/resourceRevisions'
 
-const ROUTES = { jobTemplate: 'JobDetail', script: 'AdhocDetail', project: 'PlaybookDetail' }
+const ROUTES = {
+  jobTemplate: 'JobDetail',
+  script: 'AdhocDetail',
+  project: 'PlaybookDetail',
+  inventory: 'InventoryDetail'
+}
 
 // The revisions an execution used, linking to the versions tab of each resource, and
 // a tag for runs of an unpublished draft.
@@ -52,7 +57,8 @@ export default {
       const labels = {
         jobTemplate: (version) => this.$t('OpsRevision.TemplateVersion', { version }),
         script: (version) => this.$t('OpsRevision.ScriptVersion', { version }),
-        project: (version) => this.$t('OpsRevision.ProjectVersion', { version })
+        project: (version) => this.$t('OpsRevision.ProjectVersion', { version }),
+        inventory: (version) => this.$t('OpsInventory.InventoryVersion', { version })
       }
       return executionRevisions(this.execution).map((item) => ({
         ...item,
