@@ -13150,6 +13150,26 @@ sources:
     vi: 19eabb8c772bce
     zh: 19eabb8c772bce
     zh_hant: 19eabb8c772bce
+  SubscriptionSettings.WebhookAutoDisabled:
+    es: 2bfc942e06a43
+    fr: 2bfc942e06a43
+    ja: 2bfc942e06a43
+    ko: 2bfc942e06a43
+    pt_br: 2bfc942e06a43
+    ru: 2bfc942e06a43
+    vi: 2bfc942e06a43
+    zh: 2bfc942e06a43
+    zh_hant: 2bfc942e06a43
+  SubscriptionSettings.WebhookAutoDisabledHelp:
+    es: 110cd1793b3634
+    fr: 110cd1793b3634
+    ja: 110cd1793b3634
+    ko: 110cd1793b3634
+    pt_br: 110cd1793b3634
+    ru: 110cd1793b3634
+    vi: 110cd1793b3634
+    zh: 110cd1793b3634
+    zh_hant: 110cd1793b3634
   SuccessfulRegions:
     fr: a4ddf1756503e
     pt_br: a4ddf1756503e
@@ -17412,6 +17432,16 @@ sources:
     vi: b6f3d70013693
     zh: b6f3d70013693
     zh_hant: b6f3d70013693
+  Webhooks.EventSubscriptions:
+    es: 4e024b184a7cf
+    fr: 4e024b184a7cf
+    ja: 4e024b184a7cf
+    ko: 4e024b184a7cf
+    pt_br: 4e024b184a7cf
+    ru: 4e024b184a7cf
+    vi: 4e024b184a7cf
+    zh: 4e024b184a7cf
+    zh_hant: 4e024b184a7cf
   Webhooks.Events:
     es: b1c522a41db4e
     fr: b1c522a41db4e
@@ -17542,6 +17572,16 @@ sources:
     vi: 8865ae3a67b76
     zh: 8865ae3a67b76
     zh_hant: 8865ae3a67b76
+  Webhooks.SelectCurrentEvents:
+    es: cb026af073220
+    fr: cb026af073220
+    ja: cb026af073220
+    ko: cb026af073220
+    pt_br: cb026af073220
+    ru: cb026af073220
+    vi: cb026af073220
+    zh: cb026af073220
+    zh_hant: cb026af073220
   Webhooks.SelectedEvents:
     es: a737c610b23a5
     fr: a737c610b23a5

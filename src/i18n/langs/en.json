@@ -4817,7 +4817,9 @@
     "LoginLockout": "Login lockout",
     "LoginLockoutHelp": "Sent when failed login or MFA attempts reach the limit and trigger a lockout for a user or IP address.",
     "ComponentHealthAlert": "Component health alert",
-    "ComponentHealthAlertHelp": "Sent when a health check finds a component offline or detects that CPU load, memory usage, or disk usage has reached the alert threshold."
+    "ComponentHealthAlertHelp": "Sent when a health check finds a component offline or detects that CPU load, memory usage, or disk usage has reached the alert threshold.",
+    "WebhookAutoDisabled": "Webhook automatically disabled",
+    "WebhookAutoDisabledHelp": "Notify recipients when JumpServer automatically disables a webhook after repeated delivery failures. Manually disabling a webhook does not send a notification."
   },
   "ChangeSecretMatchMode": "Account matching",
   "ChangeSecretMatchExact": "Specified accounts",
@@ -5675,7 +5677,9 @@
     "Payload": "Payload",
     "AllEvents": "All events",
     "SelectedEvents": "Selected events",
-    "AllEventsHelp": "Receive every event, including event types added in later versions."
+    "AllEventsHelp": "Receive every event, including event types added in later versions.",
+    "EventSubscriptions": "Event subscriptions",
+    "SelectCurrentEvents": "Select all current events"
   },
   "InheritPlatformSettings": "Inherit platform settings",
   "InheritPlatformSettingsHelp": "Leave this blank to use the platform setting for each asset.",

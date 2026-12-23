@@ -4768,7 +4768,9 @@
     "LoginLockout": "ログイン失敗によるロック",
     "LoginLockoutHelp": "ログインまたは MFA 認証の失敗回数が上限に達し、ユーザーまたは IP アドレスがロックされた場合に通知します。",
     "ComponentHealthAlert": "コンポーネントの異常検出",
-    "ComponentHealthAlertHelp": "定期チェックでコンポーネントのオフラインを検出した場合、または CPU 負荷、メモリ使用率、ディスク使用率のいずれかが警告しきい値に達した場合に通知します。"
+    "ComponentHealthAlertHelp": "定期チェックでコンポーネントのオフラインを検出した場合、または CPU 負荷、メモリ使用率、ディスク使用率のいずれかが警告しきい値に達した場合に通知します。",
+    "WebhookAutoDisabled": "Webhook の自動無効化",
+    "WebhookAutoDisabledHelp": "配信の失敗が続き、システムが Webhook を自動的に無効にしたときに通知します。手動で無効にした場合は通知しません。"
   },
   "SiteInfo": "サイト情報",
   "UseCurrentSite": "現在のサイトの URL を入力",
@@ -5656,7 +5658,9 @@
     "Payload": "ペイロード",
     "AllEvents": "すべてのイベント",
     "SelectedEvents": "指定したイベント",
-    "AllEventsHelp": "今後のバージョンで追加されるイベントタイプを含め、すべてのイベントを受信します。"
+    "AllEventsHelp": "今後のバージョンで追加されるイベントタイプを含め、すべてのイベントを受信します。",
+    "EventSubscriptions": "イベントの購読",
+    "SelectCurrentEvents": "現在のイベントをすべて選択"
   },
   "InheritPlatformSettings": "プラットフォームの設定を継承",
   "InheritPlatformSettingsHelp": "空欄にすると、各資産が属するプラットフォームの設定が適用されます。",

@@ -13,7 +13,7 @@
 <script lang="jsx">
 import { DrawerListTable as ListTable } from '@/components'
 import { WEBHOOK_URL, testWebhook } from '@/api/webhooks'
-import { ALL_EVENTS } from './const'
+import { ALL_EVENTS, subscriptionCodes } from './const'
 
 export default {
   name: 'WebhookList',
@@ -50,7 +50,7 @@ export default {
             label: this.$t('Webhooks.Events'),
             width: '100px',
             formatter: (row) => {
-              const events = row.events || []
+              const events = subscriptionCodes(row.events)
               if (events.includes(ALL_EVENTS)) return <span>{vm.$t('Webhooks.AllEvents')}</span>
               return <span>{events.length}</span>
             }

@@ -4771,7 +4771,9 @@
     "LoginLockout": "Khóa do đăng nhập thất bại",
     "LoginLockoutHelp": "Gửi thông báo khi người dùng hoặc địa chỉ IP bị khóa vì số lần đăng nhập hoặc xác thực MFA thất bại đã đạt giới hạn.",
     "ComponentHealthAlert": "Cảnh báo tình trạng thành phần",
-    "ComponentHealthAlertHelp": "Gửi thông báo khi kiểm tra định kỳ phát hiện thành phần ngoại tuyến hoặc khi tải CPU, mức sử dụng bộ nhớ hay ổ đĩa đạt ngưỡng cảnh báo."
+    "ComponentHealthAlertHelp": "Gửi thông báo khi kiểm tra định kỳ phát hiện thành phần ngoại tuyến hoặc khi tải CPU, mức sử dụng bộ nhớ hay ổ đĩa đạt ngưỡng cảnh báo.",
+    "WebhookAutoDisabled": "Webhook bị tắt tự động",
+    "WebhookAutoDisabledHelp": "Gửi thông báo khi hệ thống tự động tắt webhook sau nhiều lần gửi thất bại liên tiếp. Không gửi thông báo khi tắt webhook theo cách thủ công."
   },
   "SiteInfo": "Thông tin trang web",
   "UseCurrentSite": "Điền URL của trang hiện tại",
@@ -5652,7 +5654,9 @@
     "Payload": "Nội dung",
     "AllEvents": "Tất cả sự kiện",
     "SelectedEvents": "Sự kiện đã chọn",
-    "AllEventsHelp": "Nhận mọi sự kiện, bao gồm cả các loại sự kiện được thêm trong các phiên bản sau."
+    "AllEventsHelp": "Nhận mọi sự kiện, bao gồm cả các loại sự kiện được thêm trong các phiên bản sau.",
+    "EventSubscriptions": "Đăng ký sự kiện",
+    "SelectCurrentEvents": "Chọn tất cả sự kiện hiện có"
   },
   "InheritPlatformSettings": "Kế thừa cài đặt của nền tảng",
   "InheritPlatformSettingsHelp": "Để trống để sử dụng cài đặt của nền tảng tương ứng với từng tài sản.",

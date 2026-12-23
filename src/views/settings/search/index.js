@@ -218,7 +218,7 @@ function templateCards(templates, add) {
 }
 
 function subscriptions(add) {
-  const events = Object.entries(subscriptionEvents(t))
+  const events = Object.entries(subscriptionEvents(t, store.getters.hasValidLicense))
   for (const [category, section] of Object.entries(subscriptionCategories(t))) {
     const group = events.filter(([, event]) => event.category === category)
     if (!group.length) continue
