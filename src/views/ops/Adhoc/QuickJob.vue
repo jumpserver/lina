@@ -146,15 +146,15 @@ export default {
             el: {
               autoComplete: true,
               query: (query, cb) => {
-                const { assets, nodes } = this.targets
+                const assets = this.selectedAssets
 
-                if (!assets.length && !nodes.length) {
+                if (!assets.length) {
                   this.$message.warning(`${this.$t('RequiredAssetOrNode')}`)
                   return cb([])
                 }
                 cb([]) // 先返回空，避免输入时出现下拉闪烁
                 this.$axios
-                  .post('/api/v1/ops/username-hints/', { assets, nodes, query })
+                  .post('/api/v1/ops/username-hints/', { assets, nodes: [], query })
                   .then((data) => {
                     const ns = data.map((item) => {
                       return { value: item.username }
@@ -338,8 +338,7 @@ export default {
       },
       variableFormData: [],
       variableQueryParam: '',
-      targets: { assets: [], nodes: [] },
-      inheritedIds: new Set(),
+      selectedAssets: [],
       lastRun: null
     }
   },
@@ -376,9 +375,8 @@ export default {
     async initData() {
       this.recoverStatus()
     },
-    handleSelectAssets(assets, nodes = [], inheritedIds = new Set()) {
-      this.targets = { assets: [...assets], nodes }
-      this.inheritedIds = inheritedIds
+    handleSelectAssets(assets) {
+      this.selectedAssets = [...assets]
     },
     recoverStatus() {
       if (this.$route.query.taskId) {
@@ -465,11 +463,11 @@ export default {
       }, 1000)
     },
 
-    prepareRun({ assets, nodes }) {
+    prepareRun(assets) {
       return {
         request: {
           assets,
-          nodes,
+          nodes: [],
           module: this.module,
           runas: this.runas,
           runas_policy: this.runasPolicy
@@ -486,7 +484,6 @@ export default {
       let { request } = run
       const previous = this.lastRun
       if (
-        !request.nodes.length &&
         request.assets === previous?.request.assets &&
         isEqual(request, previous.request) &&
         !previous.classified.error.length
@@ -499,9 +496,7 @@ export default {
         request = { ...request, assets: previous.assets }
       }
 
-      // Compare membership, including manual picks, even if the count hasn't changed.
-      const expected = new Set(request.nodes.length ? this.inheritedIds : [])
-      for (const id of request.assets) expected.add(id)
+      const expected = new Set(request.assets)
       const data = await this.$axios.post('/api/v1/ops/classified-hosts/', request)
       run.classified = data
       const selected = []
@@ -525,8 +520,8 @@ export default {
       const button = this.toolbar.left.run
       if (button.disabled || this.isRunning) return
       if (Boolean(this.confirmation) !== Boolean(confirmedIds)) return
-      const run = this.confirmation || this.prepareRun(this.targets)
-      if (confirmedIds?.length === 0 || (!run.request.assets.length && !run.request.nodes.length)) {
+      const run = this.confirmation || this.prepareRun(this.selectedAssets)
+      if (confirmedIds?.length === 0 || !run.request.assets.length) {
         return this.$message.error(this.$tc('RequiredAssetOrNode'))
       }
       if (!run.job.args) return this.$message.error(this.$tc('RequiredContent'))
@@ -535,17 +530,15 @@ export default {
       button.disabled = true
       try {
         if (run.recheck) {
-          run.request = { ...run.request, assets: confirmedIds, nodes: [] }
+          run.request = { ...run.request, assets: confirmedIds }
           confirmedIds = null
         }
         const ids = confirmedIds || (await this.classify(run))
         if (!ids) return
-        // Freeze this execution's targets. Core would otherwise expand the nodes again.
         const res = await createJob({
           ...run.request,
           ...run.job,
           assets: ids,
-          nodes: [],
           instant: true,
           is_periodic: false
         })
@@ -567,7 +560,7 @@ export default {
     },
     viewConfirmRunAssets() {
       if (!this.lastRun || this.toolbar.left.run.disabled) return
-      const run = this.prepareRun(this.lastRun.request)
+      const run = this.prepareRun(this.lastRun.request.assets)
       this.confirmation = {
         ...this.lastRun,
         ...run,

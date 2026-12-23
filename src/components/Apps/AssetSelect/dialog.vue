@@ -44,27 +44,15 @@
         >
           <div class="asset-selected-items">
             <div class="asset-selected-items__header">
-              {{ $t('AssetSelectSelectedCount', { count: selectionSummary.count }) }}
+              {{ $t('AssetSelectSelectedCount', { count: selectedCount }) }}
             </div>
-            <el-scrollbar class="asset-selected-items__scroll" max-height="260px">
-              <div
-                v-if="nodeSelection?.nodes.length || selectionSummary.rows.length"
-                class="asset-selected-items__list"
-              >
-                <div
-                  v-for="node in nodeSelection?.nodes"
-                  :key="node.id"
-                  class="asset-selected-items__row"
-                >
-                  <el-checkbox :model-value="true" @change="nodeSelection.remove(node.id)">
-                    <el-icon><Folder /></el-icon> {{ node.name }} ({{ node.assetIds.length }})
-                  </el-checkbox>
-                </div>
-                <div
-                  v-for="row in selectionSummary.rows"
-                  :key="row.id"
-                  class="asset-selected-items__row"
-                >
+            <el-scrollbar
+              :key="selectedPage"
+              class="asset-selected-items__scroll"
+              max-height="260px"
+            >
+              <div v-if="visibleRows.length" class="asset-selected-items__list">
+                <div v-for="row in visibleRows" :key="row.id" class="asset-selected-items__row">
                   <el-checkbox
                     :model-value="isRowSelected(row)"
                     @change="toggleSelectedItem(row, $event)"
@@ -82,10 +70,19 @@
                 class="asset-selected-items__empty"
               />
             </el-scrollbar>
+            <el-pagination
+              v-if="batchSelection && batchSnapshot.length > selectedPageSize"
+              v-model:current-page="selectedPage"
+              :page-size="selectedPageSize"
+              :total="batchSnapshot.length"
+              :pager-count="5"
+              layout="prev, pager, next"
+              size="small"
+            />
           </div>
           <template #reference>
             <el-button class="asset-selected-items__trigger">
-              <span>{{ $t('ResourceSelectSelected') }} ({{ selectionSummary.count }})</span>
+              <span>{{ $t('ResourceSelectSelected') }} ({{ selectedCount }})</span>
               <el-icon
                 :class="{ 'is-open': selectedItemsVisible }"
                 class="asset-selected-items__arrow"
@@ -102,7 +99,6 @@
 
 <script>
 import AssetTreeTable from '@/components/Apps/AssetTreeTable/index.vue'
-import { summarizeSelection } from '@/components/Apps/GrantedAssets/nodeSelection'
 import Dialog from '@/components/Dialog/index.vue'
 import * as _ from 'lodash-es'
 
@@ -124,8 +120,7 @@ export default {
       type: Array,
       default: () => []
     },
-    nodeSelection: Object,
-    initialRows: Array,
+    batchSelection: Object,
     visible: {
       type: Boolean,
       default: false
@@ -195,12 +190,14 @@ export default {
   },
   data() {
     const vm = this
-    const initialIds = new Set(this.value)
     return {
       selectedItemsVisible: false,
+      selectedPage: 1,
+      selectedPageSize: 50,
+      batchSnapshot: [],
       keepRowOnDeselect: false,
-      rowSelected: _.cloneDeep(this.value) || [],
-      rowsAdd: this.initialRows?.filter((row) => initialIds.has(row.id)) || [],
+      rowSelected: this.batchSelection ? [] : _.cloneDeep(this.value) || [],
+      rowsAdd: [],
       tableConfig: {
         name: `AssetSelectDialog_${new URL(this.baseUrl, location.origin).pathname.replaceAll(
           '/',
@@ -208,10 +205,8 @@ export default {
         )}`,
         url: this.baseUrl,
         hasTree: true,
-        canSelect: this.nodeSelection
-          ? (row, index) => !vm.nodeSelection.assetIds.has(row.id) && vm.canSelect(row, index)
-          : this.canSelect,
-        getInheritedSelection: this.nodeSelection ? () => vm.nodeSelection.assetIds : undefined,
+        canSelect: this.canSelect,
+        isRowSelected: this.batchSelection ? this.isRowSelected : undefined,
         plainTextCells: this.plainTextCells,
         savePageSize: false,
         paginationSize: Math.min(Math.max(this.pageSize, 1), 100),
@@ -234,6 +229,7 @@ export default {
         },
         listeners: {
           'toggle-row-selection': (isSelected, row) => {
+            if (vm.batchSelection) return vm.batchSelection.toggle(row, isSelected)
             if (isSelected) {
               vm.addRowToSelect(row)
             } else {
@@ -242,7 +238,7 @@ export default {
           }
         },
         theRowDefaultIsSelected: (row) => {
-          return vm.isRowSelected(row)
+          return !vm.batchSelection && vm.isRowSelected(row)
         }
       },
       headerActions: {
@@ -260,14 +256,19 @@ export default {
     }
   },
   computed: {
-    selectionSummary() {
-      return summarizeSelection(this.rowSelected, this.rowsAdd, this.nodeSelection?.assetIds)
+    selectedCount() {
+      return this.batchSelection?.rows.size ?? this.rowSelected.length
+    },
+    visibleRows() {
+      if (!this.batchSelection) return this.rowsAdd
+      const start = (this.selectedPage - 1) * this.selectedPageSize
+      return this.batchSnapshot.slice(start, start + this.selectedPageSize)
     },
     dialogTitle() {
       return this.title || this.$tc('AssetManagement')
     },
     dialogAttrs() {
-      if (this.nodeSelection?.loading) return { ...this.$attrs, disabledStatus: true }
+      if (this.batchSelection?.loading) return { ...this.$attrs, disabledStatus: true }
       return { ...this.$attrs }
     },
     selectedItemsPopperClass() {
@@ -304,7 +305,10 @@ export default {
   },
   watch: {
     selectedItemsVisible(visible) {
-      if (!visible) {
+      if (this.batchSelection) {
+        this.selectedPage = 1
+        this.batchSnapshot = visible ? [...this.batchSelection.rows.values()] : []
+      } else if (!visible) {
         this.pruneDeselectedRows()
       }
     }
@@ -327,8 +331,13 @@ export default {
       this.$emit('update:visible', val)
     },
     handleConfirm() {
-      if (this.nodeSelection?.loading) return
-      this.pruneDeselectedRows()
+      if (this.batchSelection?.loading) return
+      if (this.batchSelection) {
+        this.rowSelected = [...this.batchSelection.rows.keys()]
+        this.rowsAdd = [...this.batchSelection.rows.values()]
+      } else {
+        this.pruneDeselectedRows()
+      }
       this.$emit('update:visible', false)
       this.$emit('confirm', this.rowSelected, this.rowsAdd)
       if (this.rowSelected.length > 0) {
@@ -368,6 +377,7 @@ export default {
       return this.rowSelected.findIndex((item) => String(item) === String(id))
     },
     isRowSelected(row) {
+      if (this.batchSelection) return this.batchSelection.rows.has(row.id)
       return this.findSelectedIndex(row?.id) > -1
     },
     getRowName(row) {
@@ -377,6 +387,7 @@ export default {
       this.rowsAdd = this.rowsAdd.filter((row) => this.isRowSelected(row))
     },
     toggleSelectedItem(row, isSelected) {
+      if (this.batchSelection) return this.batchSelection.toggle(row, isSelected)
       const listPage = this.$refs.ListPage
       if (typeof listPage?.toggleRowSelection === 'function') {
         this.keepRowOnDeselect = true
@@ -664,6 +675,12 @@ export default {
 .asset-selected-items {
   color: var(--el-text-color-regular);
   background: var(--el-bg-color);
+
+  > .el-pagination {
+    justify-content: center;
+    padding: 6px 0;
+    border-top: 1px solid var(--el-border-color-lighter);
+  }
 }
 
 .asset-selected-items__header {
