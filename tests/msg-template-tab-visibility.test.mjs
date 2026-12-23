@@ -112,6 +112,26 @@ test('the webhook tab needs a valid license and the webhook view permission', ()
   assert.equal(hiddenTabs({ licensed: true }).Webhook, true)
 })
 
+test('only licensed cleanup forms show and submit webhook retention', async () => {
+  const cleanup = await componentOptions('../src/views/settings/Task/Clean.vue', {
+    SettingsForm: {}
+  })
+  for (const licensed of [false, true]) {
+    const form = cleanup.data.call({
+      $t: (key) => key,
+      $store: { getters: { hasValidLicense: licensed } }
+    })
+    const key = 'WEBHOOK_DELIVERY_KEEP_DAYS'
+    assert.equal(
+      form.fields.some(([title]) => title === 'CleanupSettings.Notifications'),
+      licensed
+    )
+    assert.equal(Object.hasOwn(form.fieldsMeta, key), licensed)
+    assert.equal(form.numericFields.includes(key), licensed)
+    assert.ok(form.numericFields.includes('LOGIN_LOG_KEEP_DAYS'))
+  }
+})
+
 test('community edition mounts the page without requesting templates', async () => {
   const { vm, requests } = createTemplatePage({ licensed: false })
   templatePage.mounted.call(vm)
