@@ -169,14 +169,21 @@
 </template>
 
 <script>
+import { markRaw } from 'vue'
 import { Codemirror } from 'vue-codemirror'
-import { basicSetup } from 'codemirror'
-import { StreamLanguage } from '@codemirror/language'
+import { basicSetup, EditorView } from 'codemirror'
+import {
+  HighlightStyle,
+  StreamLanguage,
+  defaultHighlightStyle,
+  syntaxHighlighting
+} from '@codemirror/language'
 import { shell } from '@codemirror/legacy-modes/mode/shell'
 import { powerShell } from '@codemirror/legacy-modes/mode/powershell'
 import { python } from '@codemirror/legacy-modes/mode/python'
 import { yaml } from '@codemirror/legacy-modes/mode/yaml'
 import { ruby } from '@codemirror/legacy-modes/mode/ruby'
+import { ensureContrast } from '@/utils/theme/palette'
 
 const MODE_MAP = {
   shell,
@@ -188,6 +195,46 @@ const MODE_MAP = {
   yaml,
   ruby
 }
+
+const MODE_EXTENSION_MAP = Object.fromEntries(
+  Object.entries(MODE_MAP).map(([name, mode]) => [name, markRaw(StreamLanguage.define(mode))])
+)
+
+const DARK_EDITOR_BACKGROUND = '#141414'
+
+const DARK_SYNTAX_COLOR_MAP = {
+  '#404740': '#9aa5b1',
+  '#708': '#d38feb',
+  '#219': '#d19a66',
+  '#164': '#89d185',
+  '#a11': '#f48771',
+  '#e40': '#e5c07b',
+  '#00f': '#61afef',
+  '#30a': '#b392f0',
+  '#085': '#56b6c2',
+  '#167': '#4ec9b0',
+  '#256': '#79c0ff',
+  '#00c': '#61afef',
+  '#940': '#9da7b3',
+  '#f00': '#ff7b72'
+}
+
+const DARK_HIGHLIGHT_STYLE = HighlightStyle.define(
+  defaultHighlightStyle.specs.map((spec) =>
+    spec.color
+      ? {
+          ...spec,
+          color:
+            DARK_SYNTAX_COLOR_MAP[spec.color] || ensureContrast(spec.color, DARK_EDITOR_BACKGROUND)
+        }
+      : spec
+  )
+)
+
+const DARK_THEME_EXTENSIONS = markRaw([
+  EditorView.darkTheme.of(true),
+  syntaxHighlighting(DARK_HIGHLIGHT_STYLE)
+])
 
 export default {
   components: {
@@ -271,13 +318,19 @@ export default {
       }
       return Object.assign(defaultOptions, this.options)
     },
+    isDarkTheme() {
+      return this.$store?.getters?.resolvedTheme === 'dark'
+    },
     extensions() {
       const exts = [basicSetup]
-      const mode = MODE_MAP[this.iOptions.mode]
-      if (mode) {
-        exts.push(StreamLanguage.define(mode))
+      const modeExtension = MODE_EXTENSION_MAP[this.iOptions.mode]
+      if (modeExtension) {
+        exts.push(modeExtension)
       }
-      return exts
+      if (this.isDarkTheme) {
+        exts.push(...DARK_THEME_EXTENSIONS)
+      }
+      return markRaw(exts)
     },
     editorStyle() {
       return { height: this.iOptions.height || '300px' }
@@ -450,6 +503,7 @@ export default {
       border: 1px solid var(--color-border);
       border-radius: 4px;
       background: var(--el-bg-color, #fff);
+      color: var(--color-text-primary);
     }
 
     // 去掉 CodeMirror 聚焦时的默认虚线 outline(CM6 默认 outline:1px dotted)
@@ -457,10 +511,73 @@ export default {
       outline: none;
     }
 
+    :deep(.cm-editor .cm-selectionBackground),
+    :deep(.cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground) {
+      background-color: var(--el-color-primary-light-8);
+      background-color: color-mix(in srgb, var(--el-color-primary) 24%, transparent);
+    }
+
+    :deep(.cm-selectionMatch) {
+      background-color: var(--el-color-primary-light-9);
+      background-color: color-mix(in srgb, var(--el-color-primary) 12%, transparent);
+    }
+
+    :deep(.cm-searchMatch) {
+      background-color: #ffff0054;
+      background-color: color-mix(in srgb, var(--el-color-warning) 28%, transparent);
+    }
+
+    :deep(.cm-searchMatch-selected) {
+      background-color: #fcdebd;
+      background-color: color-mix(in srgb, var(--el-color-warning) 36%, var(--el-bg-color, #fff));
+      outline: 1px solid var(--el-color-warning);
+    }
+
+    :deep(.cm-searchMatch .cm-selectionMatch) {
+      background-color: transparent;
+    }
+
+    html.dark & {
+      :deep(.cm-editor .cm-selectionBackground),
+      :deep(.cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground) {
+        background-color: rgba(26, 179, 148, 0.24);
+        background-color: color-mix(in srgb, var(--el-color-primary) 24%, transparent);
+      }
+
+      :deep(.cm-selectionMatch) {
+        background-color: rgba(26, 179, 148, 0.12);
+        background-color: color-mix(in srgb, var(--el-color-primary) 12%, transparent);
+      }
+
+      :deep(.cm-searchMatch) {
+        background-color: rgba(230, 162, 60, 0.18);
+      }
+
+      :deep(.cm-searchMatch-selected) {
+        background-color: #46361e;
+        outline: 1px solid var(--el-color-warning);
+      }
+
+      :deep(.cm-searchMatch .cm-selectionMatch) {
+        background-color: transparent;
+      }
+    }
+
+    :deep(.cm-cursor),
+    :deep(.cm-dropCursor) {
+      border-left-color: var(--color-text-primary);
+    }
+
     :deep(.cm-gutters) {
       background: var(--el-fill-color-light, #fff);
       border-right: 1px solid var(--color-border);
       color: var(--color-text-secondary);
+    }
+
+    :deep(.cm-foldPlaceholder) {
+      border: 1px solid var(--el-border-color);
+      background: var(--el-fill-color-light);
+      color: var(--el-text-color-regular);
     }
 
     :deep(.cm-scroller) {
@@ -479,7 +596,7 @@ export default {
     }
 
     :deep(.cm-activeLineGutter) {
-      background: var(--color-disabled-background);
+      background: var(--el-fill-color-lighter);
     }
   }
 }
