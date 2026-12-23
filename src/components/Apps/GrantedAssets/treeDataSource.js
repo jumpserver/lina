@@ -174,7 +174,7 @@ function favoriteFolderMutationResult(folder) {
 export function createUserFavoriteTreeDataSource(
   request,
   user,
-  { editable = false, onMutated, newFolderName = 'New folder' } = {}
+  { editable = false, authorizedOnly = false, onMutated, newFolderName = 'New folder' } = {}
 ) {
   const treeUrl = userPermissionUrl(user, 'favorite-tree/')
   const definitions = {
@@ -193,6 +193,7 @@ export function createUserFavoriteTreeDataSource(
     metrics: metricsDefinition(user, 'favorite')
   }
 
+  if (authorizedOnly) definitions.metrics.params = { authorized_only: 1 }
   if (editable) {
     definitions.create = {
       method: 'post',

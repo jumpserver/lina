@@ -582,6 +582,7 @@ export default {
       amountTooltipNode: null,
       amountTooltipColumn: null,
       structureLoading: false,
+      manualRefreshLoading: false,
       searchLoading: false,
       treeKey: 0,
       treeScrolled: false,
@@ -701,7 +702,11 @@ export default {
       // Structure and search requests have independent generations. Once a
       // search tree is visible, a slower background root request must neither
       // clear nor keep that search result behind its loading overlay.
-      return this.searchLoading || (!this.searchMode && this.structureLoading)
+      return (
+        this.manualRefreshLoading ||
+        this.searchLoading ||
+        (!this.searchMode && this.structureLoading)
+      )
     },
     expandedTreeRowEntries() {
       // Metrics live in a separate map, so count updates do not invalidate
@@ -1104,10 +1109,15 @@ export default {
       this.clearSelection()
       if (this.runtimeEffectsActive) this.setting.callback?.onSelectionClear?.()
     },
-    async reloadListTree({ fresh = false } = {}) {
+    async reloadListTree({ fresh = false, keepSelectionPath = false } = {}) {
       this.pendingListTreeRefresh = false
       this.hideRMenu()
       const keyword = this.searchLoading || this.searchMode ? this.lastSearchKeyword : ''
+      const selected = this.currentNode
+      const path =
+        keepSelectionPath && !keyword && this.useVirtualTree && selected
+          ? this.getNodePath(selected.id).map((node) => node.id)
+          : []
       this.searchRequestId += 1
       this.searchAbortController?.abort()
       this.searchLoading = false
@@ -1125,6 +1135,21 @@ export default {
       const requestId = this.structureRequestId
       await Promise.all([root, keyword && this.searchTree(keyword, this.lastSearchContext, fresh)])
       if (requestId !== this.structureRequestId) return false
+      if (path.length > 1) {
+        const isCurrent = () =>
+          requestId === this.structureRequestId &&
+          this.currentNode === selected &&
+          !this.searchLoading &&
+          !this.searchMode &&
+          this.runtimeEffectsActive
+        const node = await this.loadNodePath(path, isCurrent)
+        if (!isCurrent()) return false
+        if (node) {
+          this.selectNode(node)
+          await this.expandToNode(node.id, { reveal: true })
+          return true
+        }
+      }
       if (this.currentNode) this.$refs.tree?.setCurrentKey(this.currentNode.id)
       return true
     },
@@ -2984,11 +3009,25 @@ export default {
       }
       this.debouncedSearch(value.trim())
     },
-    handleTreeToolCommand(command) {
+    async handleTreeToolCommand(command) {
       if (command === 'collapse') return this.collapseAll()
       if (command === 'expand-root') return this.expandRoot()
       if (command === 'refresh') {
-        return this.showToolbar ? this.refresh() : this.$emit('refresh')
+        // Programmatic refreshes must never run a user-initiated mutation.
+        const beforeRefresh = this.treeSetting.callback?.beforeManualRefresh
+        if (!beforeRefresh) return this.showToolbar ? this.refresh() : this.$emit('refresh')
+        if (this.manualRefreshLoading) return
+        this.manualRefreshLoading = true
+        try {
+          await beforeRefresh()
+          if (this.runtimeEffectsActive) {
+            await this.reloadListTree({ fresh: true, keepSelectionPath: true })
+          } else this.pendingListTreeRefresh = true
+        } catch (error) {
+          if (!error.response) this.$message.error(this.$t('LoadFailed'))
+        } finally {
+          this.manualRefreshLoading = false
+        }
       }
     },
     closeToolsDropdown() {
@@ -3359,6 +3398,7 @@ export default {
     },
     async refresh() {
       this.hideRMenu()
+      this.debouncedSearch.cancel()
       this.searchValue = ''
       this.searchRequestId += 1
       this.searchAbortController?.abort()
@@ -4404,12 +4444,12 @@ export default {
       }
     },
     async loadNodePath(key, isCurrent) {
-      // Node keys encode the path. Only page through ancestors of the target.
-      const [root, ...parts] = key.split(':')
+      // Folder IDs do not encode ancestry. Accept an explicit path as well as a materialized node key.
+      const [root, ...parts] = Array.isArray(key) ? key : key.split(':')
       let node = this.treeData.find((item) => String(item.id) === root)
       for (const part of parts) {
         if (!node || !isCurrent()) return
-        const id = `${node.id}:${part}`
+        const id = Array.isArray(key) ? part : `${node.id}:${part}`
         await this.loadVirtualNodeChildren(node)
         let child = node.children?.find((item) => item.id === id)
         while (!child && isCurrent() && node._childrenPagination?.hasMore) {

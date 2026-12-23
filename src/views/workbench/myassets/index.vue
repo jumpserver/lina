@@ -419,10 +419,13 @@ export default {
       )
       await this.$refs.grantedAssets?.refreshFavoriteTree()
     },
-    async handleFavoriteTreeChange() {
+    async handleFavoriteTreeChange({ operation }) {
       this.legacyFavorites = null
-      if (this.$refs.grantedAssets?.activeTreeName === FAVORITE_TREE_NAME) {
-        this.$refs.grantedAssets.reloadTable()
+      if (
+        operation === 'reconcile' ||
+        this.$refs.grantedAssets?.activeTreeName === FAVORITE_TREE_NAME
+      ) {
+        this.$refs.grantedAssets?.reloadTable()
       }
     },
     async refreshFavoriteTreeAndTable() {

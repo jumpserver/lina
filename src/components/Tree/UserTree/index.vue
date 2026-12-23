@@ -715,6 +715,7 @@ export default {
     },
     async refresh() {
       this.clearSelection('refresh')
+      this.debouncedSearch.cancel()
       this.searchKeyword = ''
       this.searchState = { active: false, truncated: false }
       await this.$refs.tree?.refresh?.()

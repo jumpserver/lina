@@ -219,6 +219,10 @@ export default {
             showMenu: (node) => this.isFavoriteFolderNode(node),
             showUpdate: (node) => this.isEditableFavoriteFolderNode(node),
             callback: {
+              beforeManualRefresh:
+                this.allowFavoriteEdit && this.user === 'self'
+                  ? this.reconcileFavorites
+                  : undefined,
               onSearchStateChange,
               onSelected: (event, node) => this.handleFavoriteSelected(node)
             }
@@ -378,6 +382,10 @@ export default {
     },
     handleFavoriteTreeMutated(operation, folder) {
       this.$emit('favorite-tree-change', { folder, operation })
+    },
+    async reconcileFavorites() {
+      await this.$axios.post('/api/v1/assets/favorite-assets/reconcile/', {})
+      this.handleFavoriteTreeMutated('reconcile')
     },
     refreshFavoriteTree() {
       return this.$refs.AssetTreeTable?.refreshTreeView(FAVORITE_TREE_NAME)

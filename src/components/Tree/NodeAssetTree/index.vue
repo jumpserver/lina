@@ -1388,6 +1388,7 @@ export default {
     },
     async refresh() {
       this.childTruncations = []
+      this.debouncedSearch.cancel()
       this.searchKeyword = ''
       this.searchState = { active: false, truncated: false }
       await this.$refs.tree?.refresh?.()
