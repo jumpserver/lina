@@ -897,7 +897,7 @@ export default {
         return true
       }
     },
-    getInheritedSelection: Function,
+    isRowSelected: Function,
     totalData: {
       type: Array,
       default: null
@@ -1026,8 +1026,9 @@ export default {
     hasSelect() {
       return this.columns.length && this.columns[0].type === 'selection'
     },
-    inheritedSelection() {
-      return this.getInheritedSelection?.()
+    controlledSelection() {
+      // The picker owns cross-page selection. Mirror only the current page in the table.
+      return this.isRowSelected && this.data.filter(this.isRowSelected)
     },
     selectable() {
       if (this.hasSelect && this.columns[0].selectable) {
@@ -1151,8 +1152,13 @@ export default {
     }
   },
   watch: {
-    inheritedSelection() {
-      this.selectStrategy?.updateElTableSelection()
+    controlledSelection: {
+      flush: 'post',
+      handler(rows) {
+        if (!rows) return
+        this.selected = rows
+        this.selectStrategy.updateElTableSelection()
+      }
     },
     columns() {
       // Element Plus defers its layout. Sync the table width before it can

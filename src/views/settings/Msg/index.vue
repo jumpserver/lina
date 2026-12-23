@@ -69,8 +69,7 @@ export default {
           title: this.$t('Webhooks.Webhook'),
           name: 'Webhook',
           contentCentered: false,
-          hidden:
-            !this.$hasPerm('notifications.view_webhook') || !this.$store.getters.hasValidLicense
+          hidden: !this.$hasPerm('notifications.view_webhook')
         }
       ]
     }

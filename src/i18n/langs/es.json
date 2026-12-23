@@ -4762,7 +4762,9 @@
     "LoginLockout": "Bloqueo por intentos fallidos",
     "LoginLockoutHelp": "Se notifica cuando un usuario o una dirección IP se bloquea al alcanzar el límite de intentos fallidos de inicio de sesión o de verificación MFA.",
     "ComponentHealthAlert": "Alerta de estado de un componente",
-    "ComponentHealthAlertHelp": "Se notifica si una comprobación detecta un componente sin conexión o si la carga de CPU, el uso de memoria o el uso de disco alcanza el umbral de alerta."
+    "ComponentHealthAlertHelp": "Se notifica si una comprobación detecta un componente sin conexión o si la carga de CPU, el uso de memoria o el uso de disco alcanza el umbral de alerta.",
+    "WebhookAutoDisabled": "Webhook desactivado automáticamente",
+    "WebhookAutoDisabledHelp": "Se envía una notificación cuando el sistema desactiva un webhook tras varios fallos de entrega consecutivos. La desactivación manual no genera notificaciones."
   },
   "SiteInfo": "Información del sitio",
   "UseCurrentSite": "Usar la URL del sitio actual",
@@ -5650,7 +5652,9 @@
     "Payload": "Contenido",
     "AllEvents": "Todos los eventos",
     "SelectedEvents": "Eventos seleccionados",
-    "AllEventsHelp": "Recibe todos los eventos, incluidos los tipos de evento que se añadan en versiones posteriores."
+    "AllEventsHelp": "Recibe todos los eventos, incluidos los tipos de evento que se añadan en versiones posteriores.",
+    "EventSubscriptions": "Suscripción a eventos",
+    "SelectCurrentEvents": "Seleccionar todos los eventos actuales"
   },
   "InheritPlatformSettings": "Heredar la configuración de la plataforma",
   "InheritPlatformSettingsHelp": "Deje este campo en blanco para usar la configuración de la plataforma de cada activo.",

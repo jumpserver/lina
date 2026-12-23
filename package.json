@@ -45,7 +45,7 @@
     "axios-retry": "^4.5.0",
     "codemirror": "^6",
     "core-js": "^3.49.0",
-    "cron-parser": "^5.5.0",
+    "cron-parser": "^5.10.1",
     "crypto-js": "^4.2.0",
     "css-color-function": "^1.3.3",
     "decimal.js": "^10.6.0",

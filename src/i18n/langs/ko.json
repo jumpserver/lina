@@ -4764,7 +4764,9 @@
     "LoginLockout": "로그인 실패로 인한 잠금",
     "LoginLockoutHelp": "로그인 또는 MFA 인증 실패 횟수가 한도에 도달하여 사용자나 IP 주소가 잠기면 알림을 보냅니다.",
     "ComponentHealthAlert": "구성 요소 상태 이상",
-    "ComponentHealthAlertHelp": "정기 점검에서 구성 요소가 오프라인이거나 CPU 부하, 메모리 사용률, 디스크 사용률 중 하나가 경고 임계값에 도달하면 알림을 보냅니다."
+    "ComponentHealthAlertHelp": "정기 점검에서 구성 요소가 오프라인이거나 CPU 부하, 메모리 사용률, 디스크 사용률 중 하나가 경고 임계값에 도달하면 알림을 보냅니다.",
+    "WebhookAutoDisabled": "Webhook 자동 비활성화",
+    "WebhookAutoDisabledHelp": "전송이 연속으로 실패하여 시스템이 Webhook을 자동으로 비활성화하면 알림을 보냅니다. 수동으로 비활성화하면 알림을 보내지 않습니다."
   },
   "SiteInfo": "사이트 정보",
   "UseCurrentSite": "현재 사이트 URL 입력",
@@ -5652,7 +5654,9 @@
     "Payload": "페이로드",
     "AllEvents": "모든 이벤트",
     "SelectedEvents": "선택한 이벤트",
-    "AllEventsHelp": "이후 버전에서 추가되는 이벤트 유형을 포함하여 모든 이벤트를 수신합니다."
+    "AllEventsHelp": "이후 버전에서 추가되는 이벤트 유형을 포함하여 모든 이벤트를 수신합니다.",
+    "EventSubscriptions": "이벤트 구독",
+    "SelectCurrentEvents": "현재 이벤트 모두 선택"
   },
   "InheritPlatformSettings": "플랫폼 설정 상속",
   "InheritPlatformSettingsHelp": "비워 두면 각 자산이 속한 플랫폼의 설정을 사용합니다.",

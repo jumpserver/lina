@@ -5,45 +5,27 @@
       <el-radio value="selected">{{ $t('Webhooks.SelectedEvents') }}</el-radio>
     </el-radio-group>
     <div v-if="isAll" class="webhook-event-select__hint">{{ $t('Webhooks.AllEventsHelp') }}</div>
-    <el-alert
-      v-if="!isAll && loadError"
-      :closable="false"
-      :title="loadError"
-      show-icon
-      type="error"
+    <el-alert v-else-if="loadError" :closable="false" :title="loadError" show-icon type="error" />
+    <BasicTree
+      v-else-if="!loading && groups.length"
+      :tree="tree"
+      :model-value="selected"
+      :default-expanded="expandedGroups"
+      :disabled="disabled"
+      @change="emitValue"
     />
-    <div v-for="group in isAll ? [] : groups" :key="group.id" class="webhook-event-select__group">
-      <el-checkbox
-        :disabled="disabled"
-        :indeterminate="isIndeterminate(group)"
-        :model-value="isAllSelected(group)"
-        class="webhook-event-select__category"
-        @change="toggleGroup(group, $event)"
-      >
-        {{ group.label }}
-      </el-checkbox>
-      <el-checkbox-group
-        :disabled="disabled"
-        :model-value="selected"
-        class="webhook-event-select__events"
-        @update:model-value="emitValue"
-      >
-        <el-checkbox v-for="event in group.events" :key="event.value" :value="event.value">
-          {{ event.label }}
-          <span class="webhook-event-select__code">{{ event.value }}</span>
-        </el-checkbox>
-      </el-checkbox-group>
-    </div>
   </div>
 </template>
 
 <script>
+import BasicTree from '@/components/Form/FormFields/BasicTree.vue'
 import { getWebhookMetadata } from '@/api/webhooks'
-import { ALL_EVENTS } from '../const'
+import { ALL_EVENTS, PING_EVENT } from '../const'
 
 export default {
   name: 'WebhookEventSelect',
-  // DataForm binds input listeners; keep native events from the inner checkboxes off the root.
+  components: { BasicTree },
+  // Only forward the event codes, never native checkbox input events.
   inheritAttrs: false,
   props: {
     value: {
@@ -78,19 +60,41 @@ export default {
     groups() {
       const groups = new Map()
       for (const event of this.events) {
+        if (event.value === PING_EVENT) continue
         if (!groups.has(event.category)) {
           groups.set(event.category, {
-            id: event.category,
+            value: `category:${event.category}`,
             label: event.category_label,
-            events: []
+            children: []
           })
         }
-        groups.get(event.category).events.push(event)
+        groups.get(event.category).children.push({
+          value: event.value,
+          label: `${event.label} (${event.value})`
+        })
       }
       return [...groups.values()]
+    },
+    tree() {
+      // BasicTree emits leaves only, so checking the root never subscribes to future events.
+      return [
+        {
+          value: 'root:events',
+          label: this.$t('Webhooks.SelectCurrentEvents'),
+          children: this.groups
+        }
+      ]
+    },
+    expandedGroups() {
+      // Expand saved selections on mount without reopening branches the user collapsed.
+      const selected = new Set(this.lastSelected)
+      return this.groups
+        .filter((group) => group.children.some((event) => selected.has(event.value)))
+        .map((group) => group.value)
     }
   },
   async created() {
+    if (!this.isAll) this.lastSelected = this.selected
     try {
       const metadata = await getWebhookMetadata()
       this.events = metadata.events || []
@@ -108,21 +112,6 @@ export default {
       } else {
         this.emitValue(this.lastSelected)
       }
-    },
-    selectedIn(group) {
-      return group.events.filter((event) => this.selected.includes(event.value))
-    },
-    isAllSelected(group) {
-      return this.selectedIn(group).length === group.events.length
-    },
-    isIndeterminate(group) {
-      const count = this.selectedIn(group).length
-      return count > 0 && count < group.events.length
-    },
-    toggleGroup(group, checked) {
-      const codes = group.events.map((event) => event.value)
-      const rest = this.selected.filter((code) => !codes.includes(code))
-      this.emitValue(checked ? [...rest, ...codes] : rest)
     },
     emitValue(value) {
       this.$emit('input', value)
@@ -144,22 +133,5 @@ export default {
   color: var(--el-text-color-secondary);
   font-size: 12px;
   line-height: 1.5;
-}
-
-.webhook-event-select__category {
-  font-weight: 600;
-}
-
-.webhook-event-select__events {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 16px;
-  padding-left: 24px;
-}
-
-.webhook-event-select__code {
-  margin-left: 4px;
-  color: var(--el-text-color-secondary);
-  font-size: 12px;
 }
 </style>

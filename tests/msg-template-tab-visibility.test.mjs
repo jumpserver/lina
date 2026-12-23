@@ -105,11 +105,37 @@ test('the email permission still gates the tab for licensed users', () => {
   assert.equal(tabs.MsgTemplate, true)
 })
 
-test('the webhook tab needs a valid license and the webhook view permission', () => {
+test('the webhook tab follows the view permission returned by Core', () => {
   const permissions = ['notifications.view_webhook']
   assert.equal(hiddenTabs({ licensed: true, permissions }).Webhook, false)
-  assert.equal(hiddenTabs({ licensed: false, permissions }).Webhook, true)
+  assert.equal(hiddenTabs({ licensed: false, permissions }).Webhook, false)
   assert.equal(hiddenTabs({ licensed: true }).Webhook, true)
+})
+
+test('cleanup shows webhook retention only when Core provides the field', async () => {
+  const cleanup = await componentOptions('../src/views/settings/Task/Clean.vue', {
+    SettingsForm: {},
+    createSettingsNumberField: (options) => options
+  })
+  const key = 'WEBHOOK_DELIVERY_KEEP_DAYS'
+  for (const available of [false, true]) {
+    const form = { $t: (key) => key, ...cleanup.methods }
+    Object.assign(form, cleanup.data.call(form))
+    Object.defineProperty(form, 'numericFields', { get: cleanup.computed.numericFields })
+    const meta = available ? { [key]: { min_value: 7 } } : {}
+    form.setRetentionLimits(meta)
+    assert.equal(
+      form.fields.some(([title]) => title === 'CleanupSettings.Notifications'),
+      available
+    )
+    assert.equal(Object.hasOwn(form.fieldsMeta, key), available)
+    assert.equal(form.numericFields.includes(key), available)
+    assert.ok(form.numericFields.includes('LOGIN_LOG_KEEP_DAYS'))
+    if (available) {
+      assert.equal(form.fieldsMeta[key].min, 7)
+      assert.equal(form.normalizeDays({ [key]: '30' })[key], 30)
+    }
+  }
 })
 
 test('community edition mounts the page without requesting templates', async () => {

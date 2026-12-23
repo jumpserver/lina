@@ -124,7 +124,8 @@ export default {
     font-weight: bold;
     margin-bottom: 8px;
     font-size: 15px;
-    background: #fbfbfd;
+    color: var(--color-text-primary);
+    background: var(--el-fill-color-light);
     padding: 10px;
   }
 
@@ -149,16 +150,16 @@ export default {
       display: flex;
       justify-content: space-between;
       width: 100%;
-      border-bottom: 1px solid #eee;
+      border-bottom: 1px solid var(--panel-border-color, var(--el-border-color-lighter));
 
       .icon {
-        color: #ed5565;
+        color: var(--color-danger);
         padding-right: 3px;
       }
 
       .asset-status {
         padding-right: 10px;
-        color: #ed5565;
+        color: var(--color-danger);
       }
     }
   }

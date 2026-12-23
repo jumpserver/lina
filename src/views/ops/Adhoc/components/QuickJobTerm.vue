@@ -95,7 +95,7 @@ export default {
     }
   },
   data() {
-    const selectionColor = colorToRgba(getCssVar('--color-text-primary'), 0.18)
+    const selectionColor = colorToRgba(getCssVar('--color-text-primary', '#000'), 0.18)
     return {
       xterm: markRaw(
         new Terminal(
@@ -107,8 +107,8 @@ export default {
               scrollback: 9999999,
               rightClickSelectsWord: true,
               theme: {
-                background: '#fff',
-                foreground: '#000',
+                background: getCssVar('--panel-background-color', '#fff'),
+                foreground: getCssVar('--color-text-primary', '#000'),
                 selectionBackground: selectionColor,
                 selectionInactiveBackground: selectionColor
               }
@@ -152,6 +152,9 @@ export default {
     }
   },
   computed: {
+    resolvedTheme() {
+      return this.$store?.getters?.resolvedTheme
+    },
     summary() {
       const { ok, failures = {}, dark = {} } = this.executionInfo.summary || {}
       if (!ok) return null
@@ -159,6 +162,11 @@ export default {
         success: ok.length,
         failed: Object.keys({ ...failures, ...dark }).length
       }
+    }
+  },
+  watch: {
+    resolvedTheme() {
+      this.applyTheme()
     }
   },
   mounted: function () {
@@ -169,11 +177,22 @@ export default {
     fitAddon.fit()
     this.xterm.scrollToBottom()
     this.xterm.onScroll(this.checkScroll)
+    this.applyTheme()
   },
   beforeUnmount() {
     this.xterm.dispose()
   },
   methods: {
+    applyTheme() {
+      const selectionColor = colorToRgba(getCssVar('--color-text-primary', '#000'), 0.18)
+      this.xterm.options.theme = {
+        ...this.xterm.options.theme,
+        background: getCssVar('--panel-background-color', '#fff'),
+        foreground: getCssVar('--color-text-primary', '#000'),
+        selectionBackground: selectionColor,
+        selectionInactiveBackground: selectionColor
+      }
+    },
     reset: function () {
       this.xterm.reset()
     },
@@ -289,7 +308,7 @@ export default {
     min-height: 0;
     overflow: auto;
     padding: 10px 0 0 20px;
-    background-color: #fff;
+    background-color: var(--panel-background-color, #fff);
   }
 }
 </style>

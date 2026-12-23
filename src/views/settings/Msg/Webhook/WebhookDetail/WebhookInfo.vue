@@ -9,7 +9,7 @@
 <script>
 import AutoDetailCard from '@/components/Cards/DetailCard/auto'
 import { WEBHOOK_URL, getWebhookMetadata } from '@/api/webhooks'
-import { ALL_EVENTS } from '../const'
+import { ALL_EVENTS, subscriptionCodes } from '../const'
 
 export default {
   name: 'WebhookInfo',
@@ -31,6 +31,7 @@ export default {
   computed: {
     detailFields() {
       const object = this.object
+      const events = subscriptionCodes(object.events)
       return [
         'name',
         {
@@ -45,9 +46,9 @@ export default {
         { key: this.$t('Webhooks.URL'), value: object.url_display },
         {
           key: this.$t('Webhooks.Events'),
-          value: (object.events || []).includes(ALL_EVENTS)
+          value: events.includes(ALL_EVENTS)
             ? this.$t('Webhooks.AllEvents')
-            : (object.events || []).map((code) => this.eventLabels[code] || code).join(', ')
+            : events.map((code) => this.eventLabels[code] || code).join(', ') || '-'
         },
         {
           key: this.$t('Webhooks.Headers'),

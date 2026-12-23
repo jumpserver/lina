@@ -8,7 +8,7 @@ import GenericCreateUpdatePage from '@/layout/components/GenericCreateUpdatePage
 import JsonEditor from '@/components/Form/FormFields/JsonEditor.vue'
 import { WEBHOOK_URL, testWebhook } from '@/api/webhooks'
 import { encryptPassword } from '@/utils/secure'
-import { BOT_FORMATS, CUSTOM_FORMAT, SIGNED_FORMATS, formatValue } from './const'
+import { BOT_FORMATS, CUSTOM_FORMAT, SIGNED_FORMATS, formatValue, subscriptionCodes } from './const'
 import EventSelect from './fields/EventSelect.vue'
 import HeadersInput from './fields/HeadersInput.vue'
 import WriteOnlyInput from './fields/WriteOnlyInput.vue'
@@ -57,12 +57,13 @@ export default {
         body_template: SAMPLE_BODY_TEMPLATE
       },
       fields: [
-        [this.$t('Basic'), ['name', 'is_active', 'events']],
+        [this.$t('Basic'), ['name']],
         [
           this.$t('Webhooks.Request'),
           ['format', 'url', 'method', 'headers', 'secret', 'body_template']
         ],
-        [this.$t('Other'), ['include_details', 'comment']]
+        [this.$t('Webhooks.EventSubscriptions'), ['events', 'include_details']],
+        [this.$t('Other'), ['is_active', 'comment']]
       ],
       fieldsMeta: {
         events: {
@@ -148,6 +149,7 @@ export default {
       afterGetFormValue: (values) => {
         this.objectId = values.id || ''
         if (!this.objectId) return values
+        values.events = subscriptionCodes(values.events)
         // URL, headers and secret are write-only. Show what was saved and keep it
         // unless the user replaces it.
         this.fieldsMeta.url.el.saved = values.url_display || ''

@@ -6,7 +6,7 @@
     :additional-tree-views="additionalTreeViews"
     :base-url="baseUrl"
     :can-select="canSelect"
-    :node-selection="nodeSelection"
+    :batch-selection="batchSelection"
     :page-size="pageSize"
     :plain-text-cells="plainTextCells"
     :remember-tree-view="false"
@@ -25,7 +25,7 @@
 <script>
 import AssetDialog from '@/components/Apps/AssetSelect/dialog.vue'
 import { hasUUID } from '@/utils/common/index'
-import { isDescendant, loadNodeAssetIds, nodeAssetIds } from './nodeSelection'
+import { isDescendant, loadNodeAssets } from './nodeSelection'
 import {
   FAVORITE_TREE_NAME,
   TYPE_TREE_NAME,
@@ -62,7 +62,9 @@ export default {
       type: Array,
       default: () => []
     },
-    nodeValue: Array,
+    allowNodes: Boolean,
+    initialBatch: Object,
+    initialRows: Array,
     title: {
       type: String,
       default: ''
@@ -130,16 +132,35 @@ export default {
       }
     }
 
+    const selectedNodes = []
+    const manualRows = new Map(this.initialRows?.map((row) => [row.id, row]))
+    const excludedIds = new Set()
+    if (this.initialBatch) {
+      // The sidebar may have unchecked or removed assets since the last confirmation.
+      const checkedIds = new Set(this.value)
+      for (const node of this.initialBatch.nodes) {
+        if (!node.assets.some((row) => checkedIds.has(row.id))) continue
+        selectedNodes.push(node)
+        for (const { id } of node.assets) {
+          if (!checkedIds.has(id)) excludedIds.add(id)
+          if (!this.initialBatch.manualIds.has(id)) manualRows.delete(id)
+        }
+      }
+    }
     return {
-      selectedNodes: [...(this.nodeValue || [])],
+      selectedNodes,
+      manualRows,
+      excludedIds,
       nodeRequest: null,
       treeSetting: {
         ...commonTreeSetting,
-        nodeCheckbox: this.nodeValue && {
-          visible: (node) => node.meta?.type === 'node' && hasUUID(String(node.meta.data?.id)),
-          props: this.nodeCheckboxProps,
-          change: this.toggleNode
-        },
+        nodeCheckbox: this.allowNodes
+          ? {
+              visible: (node) => node.meta?.type === 'node' && hasUUID(String(node.meta.data?.id)),
+              props: this.nodeCheckboxProps,
+              change: this.toggleNode
+            }
+          : undefined,
         dataSource: authorizationTreeDataSource,
         settingsCacheKey: `${this.settingsCacheKey}:authorization-tree`,
         treeIcon: 'nav-monitors',
@@ -201,17 +222,28 @@ export default {
     }
   },
   computed: {
-    inheritedIds() {
-      return nodeAssetIds(this.selectedNodes)
-    },
-    nodeSelection() {
-      if (!this.nodeValue) return null
-      return {
-        nodes: this.selectedNodes,
-        assetIds: this.inheritedIds,
-        remove: this.removeNode,
-        loading: !!this.nodeRequest
+    // Keep manual picks independent so removing one batch preserves other sources.
+    nodeAssets() {
+      const rows = new Map()
+      for (const node of this.selectedNodes) {
+        for (const row of node.assets) rows.set(row.id, row)
       }
+      return rows
+    },
+    activeNodes() {
+      return this.selectedNodes.filter((node) =>
+        node.assets.some((row) => !this.excludedIds.has(row.id))
+      )
+    },
+    selectedRows() {
+      const rows = new Map(this.nodeAssets)
+      for (const id of this.excludedIds) rows.delete(id)
+      for (const [id, row] of this.manualRows) rows.set(id, row)
+      return rows
+    },
+    batchSelection() {
+      if (!this.allowNodes) return null
+      return { rows: this.selectedRows, toggle: this.toggleAsset, loading: !!this.nodeRequest }
     },
     dialogTitle() {
       return (
@@ -231,34 +263,46 @@ export default {
   methods: {
     nodeCheckboxProps(node) {
       const key = node.meta.data.tree_key
-      const inherited = this.selectedNodes.some((n) => isDescendant(key, n.key))
+      const selected = this.activeNodes.find((n) => n.key === key)
+      const inherited = this.activeNodes.some((n) => isDescendant(key, n.key))
+      const partial = selected?.assets.some((row) => this.excludedIds.has(row.id))
       return {
-        modelValue: inherited || this.selectedNodes.some((n) => n.key === key),
+        modelValue: inherited || (!!selected && !partial),
         disabled: inherited || !!this.nodeRequest,
-        indeterminate: this.selectedNodes.some((n) => isDescendant(n.key, key)),
+        indeterminate: partial || this.activeNodes.some((n) => isDescendant(n.key, key)),
         title: this.$t('AssetScopeWithDescendants')
       }
     },
-    removeNode(id) {
-      this.selectedNodes = this.selectedNodes.filter((n) => n.id !== id)
+    toggleAsset(row, checked) {
+      if (checked) {
+        this.excludedIds.delete(row.id)
+        if (!this.nodeAssets.has(row.id)) this.manualRows.set(row.id, row)
+      } else {
+        this.manualRows.delete(row.id)
+        if (this.nodeAssets.has(row.id)) this.excludedIds.add(row.id)
+      }
     },
     async toggleNode(node, checked) {
       const { id, tree_key: key } = node.meta.data
-      if (!checked) return this.removeNode(id)
+      if (!checked) {
+        this.selectedNodes = this.selectedNodes.filter((n) => n.id !== id)
+        return
+      }
       if (this.nodeRequest) return
       const controller = new AbortController()
       this.nodeRequest = controller
       try {
-        const assetIds = await loadNodeAssetIds(this.$axios, this.baseUrl, node, controller.signal)
+        const assets = await loadNodeAssets(this.$axios, this.baseUrl, node, controller.signal)
         if (controller.signal.aborted) return
-        if (!assetIds.length) {
+        if (!assets.length) {
           this.$message.warning(`${node.name} (${this.$t('NoData')})`)
           return
         }
         this.selectedNodes = [
-          ...this.selectedNodes.filter((n) => !isDescendant(n.key, key)),
-          { id, key, name: node.name, assetIds }
+          ...this.activeNodes.filter((n) => n.id !== id && !isDescendant(n.key, key)),
+          { id, key, assets }
         ]
+        for (const row of assets) this.excludedIds.delete(row.id)
       } catch {
         if (!controller.signal.aborted) this.$message.error(this.$t('LoadFailed'))
       } finally {
@@ -283,8 +327,14 @@ export default {
       this.$refs.assetDialog?.updateTableUrl(getTypeAssetsUrl(this.baseUrl, node))
     },
     handleConfirm(assetIds, assetRows) {
-      if (!this.nodeValue) return this.$emit('confirm', assetIds, assetRows)
-      this.$emit('confirm', assetIds, assetRows, this.selectedNodes)
+      if (this.allowNodes && this.activeNodes.length) {
+        this.$emit('confirm', assetIds, assetRows, {
+          nodes: this.activeNodes,
+          manualIds: new Set(this.manualRows.keys())
+        })
+        return
+      }
+      this.$emit('confirm', assetIds, assetRows)
     },
     handleCancel() {
       this.$emit('update:visible', false)
