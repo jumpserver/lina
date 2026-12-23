@@ -36,6 +36,7 @@ import {
   AUTHORIZATION_TREE_NAME,
   FAVORITE_TREE_NAME,
   TYPE_TREE_NAME,
+  addUserAssetUrlParams,
   createUserAuthorizationTreeDataSource,
   createUserFavoriteTreeDataSource,
   createUserTypeTreeDataSource,
@@ -109,6 +110,12 @@ export default {
       onMutated: (operation, folder) => this.handleFavoriteTreeMutated(operation, folder)
     })
     const typeTreeDataSource = createUserTypeTreeDataSource(this.$axios, this.user)
+    const assetFields = ['id', 'name', 'address', 'comment', 'labels', 'connectivity', 'platform']
+    const workbenchParams = {
+      display: 1,
+      include_favorite: 1,
+      fields: [...assetFields, 'icon_url', 'is_active', 'org_id', 'org_name'].join(',')
+    }
     const commonTreeSetting = {
       childrenPagination: true,
       countResource: 'asset',
@@ -212,20 +219,18 @@ export default {
       ],
       tableConfig: {
         url: this.tableUrl,
+        ...(this.allowFavoriteEdit && this.user === 'self'
+          ? {
+              axiosConfig: { raw: 1, params: workbenchParams },
+              // Search tags are submitted explicitly, never on each keystroke.
+              searchDelay: 0,
+              preserveSortOnSearch: true
+            }
+          : {}),
         hasTree: true,
         columnsExtra: ['view_account'],
         columnsExclude: ['spec_info'],
-        columns: [
-          'id',
-          'name',
-          'address',
-          'comment',
-          'labels',
-          'connectivity',
-          'platform',
-          'view_account',
-          'actions'
-        ],
+        columns: [...assetFields, 'view_account', 'actions'],
         columnsShow: {
           min: ['name', 'address', 'accounts'],
           default: ['name', 'address', 'platform', 'view_account', 'actions']
@@ -335,7 +340,15 @@ export default {
         this.onSelected(node, this)
         return
       }
-      this.$refs.AssetTreeTable?.updateTableUrl(getAuthorizationAssetsUrl(this.tableUrl, node))
+      const id = node?.meta?.data?.id
+      // A different path triggers OPTIONS and column initialization before
+      // the table can show loading. Only change the query for real nodes.
+      const useNodeFilter =
+        this.user === 'self' && id && id !== 'ungrouped' && node.meta.type === 'node'
+      const url = useNodeFilter
+        ? addUserAssetUrlParams(this.tableUrl, { node_id: id })
+        : getAuthorizationAssetsUrl(this.tableUrl, node)
+      this.$refs.AssetTreeTable?.updateTableUrl(url)
     },
     handleFavoriteSelected(node) {
       this.$refs.AssetTreeTable?.updateTableUrl(getFavoriteAssetsUrl(this.favoriteTableUrl, node))

@@ -669,10 +669,11 @@ export default {
       return this.listTreeQuery && !this.setting.amountColumns
     },
     treeRequests() {
-      // Keep the initial counts independent of list edits while linking is off.
       const { amountColumns, initialAmountFilters } = this.setting
-      const linkedFilters =
-        amountColumns && this.treeListSearch?.enabled ? this.treeListSearch.filters : null
+      const filters =
+        amountColumns && this.treeListSearch?.enabled
+          ? this.treeListSearch.filters
+          : this.setting.unlinkedAmountFilters
       return {
         query: this.listTreeQuery,
         dual: this.dualResourceCounts,
@@ -680,7 +681,7 @@ export default {
         enabled: this.hasAmountSource && this.treeSetting.amountsEnabled,
         revision: this.treeListSearch?.metricsRevision,
         columns: amountColumns?.map(({ key }) => key),
-        filters: amountColumns ? (linkedFilters ?? initialAmountFilters) : null
+        filters: amountColumns ? (filters ?? initialAmountFilters) : null
       }
     },
     amountTooltipContent() {
@@ -4800,6 +4801,29 @@ export default {
   min-width: min-content;
   padding-left: 7px;
   cursor: pointer;
+}
+
+// Keep the space before visible actions inside the label's click and tap target.
+@mixin selectable-action-gap {
+  .x-tree__node-select:has(+ .x-tree__root-actions) {
+    padding-right: var(--tree-row-action-gap);
+  }
+
+  .x-tree__node-select + .x-tree__root-actions {
+    padding-left: 0;
+  }
+}
+
+@media (hover: hover) {
+  .x-tree__node:hover {
+    @include selectable-action-gap;
+  }
+}
+
+@media (hover: none) {
+  .x-tree__node:has(.x-tree__root-refresh, .x-tree__root-toggle) {
+    @include selectable-action-gap;
+  }
 }
 
 .x-tree__node-label {

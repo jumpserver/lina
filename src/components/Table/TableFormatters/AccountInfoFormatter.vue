@@ -3,9 +3,11 @@
     :title="title"
     placement="left"
     trigger="click"
+    :persistent="false"
     popper-class="account-info-popover"
     :width="300"
     @before-enter="getAsyncItems"
+    @before-leave="cancelRequest"
   >
     <div v-if="loading" class="account-status" role="status" :aria-label="$t('Loading')">
       <el-icon class="is-loading"><Loading /></el-icon>
@@ -44,7 +46,13 @@ export default {
       return this.formatterArgs.title || this.col.label
     }
   },
+  beforeUnmount() {
+    this.cancelRequest()
+  },
   methods: {
+    cancelRequest() {
+      this.accountRequest?.abort()
+    },
     getDisplay(account) {
       const { username, name } = account
       if (username.startsWith('@')) {
@@ -56,18 +64,26 @@ export default {
       }
     },
     async getAsyncItems() {
+      this.cancelRequest()
+      const controller = new AbortController()
+      this.accountRequest = controller
       this.loading = true
       this.accountData = []
       const userId = this.$route.params.id || 'self'
       const url = `/api/v1/perms/users/${userId}/assets/${this.row.id}/`
-      this.$axios
-        .get(url)
-        .then((res) => {
-          this.accountData = res?.permed_accounts || []
-        })
-        .finally(() => {
+      try {
+        const res = await this.$axios.get(url, { signal: controller.signal })
+        if (!controller.signal.aborted) this.accountData = res?.permed_accounts || []
+      } catch (error) {
+        if (!controller.signal.aborted && !error.response) {
+          this.$message.error(this.$t('LoadFailed'))
+        }
+      } finally {
+        if (this.accountRequest === controller) {
+          this.accountRequest = null
           this.loading = false
-        })
+        }
+      }
     }
   }
 }

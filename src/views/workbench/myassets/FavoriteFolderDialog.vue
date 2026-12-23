@@ -208,7 +208,6 @@ export default {
         dataSource: this.favoriteTreeDataSource,
         edit: { drag: { isMove: false } },
         hasRightMenu: true,
-        initialData: this.favoriteTreeNodes,
         initialExpandedKeys: [FAVORITE_ROOT_ID],
         loadMode: X_TREE_LOAD_MODES.EAGER,
         readOnly: false,
