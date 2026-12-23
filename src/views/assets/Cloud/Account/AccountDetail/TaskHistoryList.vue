@@ -76,6 +76,7 @@ const DIFF_FIELD_I18N_KEYS = Object.freeze({
   node_ids: 'Nodes',
   protocols: 'Protocols',
   label_ids: 'Labels',
+  cloud_tags: 'Tags',
   account_template_ids: 'AccountTemplate',
   db_name: 'DefaultDatabase',
   status: 'Status',
