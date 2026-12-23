@@ -5796,5 +5796,42 @@
     "Directories": "표준 디렉터리",
     "Excluded": "실행 시 제외",
     "ExcludedHelp": "플러그인, ansible.cfg, 링크는 작업 실행 시 복사되지 않습니다."
+  },
+  "OpsJobParameters": {
+    "ValueGroup": "값",
+    "RulesGroup": "검증",
+    "Group": "그룹",
+    "GroupHelp": "같은 그룹의 매개변수는 실행 대화 상자에서 함께 표시됩니다.",
+    "GroupPlaceholder": "선택 사항, 예: 배포",
+    "HelpText": "도움말",
+    "Options": "옵션",
+    "SecretDefault": "기본값",
+    "SecretDefaultHelp": "암호화되어 저장되며 다시 표시되지 않습니다. 예약 실행과 재시도에 사용됩니다.",
+    "SecretSet": "설정됨. 비워 두면 유지됩니다",
+    "SecretNotSet": "설정 안 됨",
+    "ClearSecretDefault": "기본값 삭제",
+    "MinLength": "최소 길이",
+    "MaxLength": "최대 길이",
+    "Pattern": "패턴",
+    "PatternHelp": "전체 값이 일치해야 하는 정규식입니다.",
+    "PatternMessage": "일치하지 않을 때 메시지",
+    "PatternMessagePlaceholder": "예: 소문자, 숫자, 하이픈 사용",
+    "Min": "최솟값",
+    "Max": "최댓값",
+    "Integer": "정수만",
+    "SecretKeepDefault": "비워 두면 저장된 값을 사용합니다",
+    "Parameters": "매개변수",
+    "SecretHidden": "비밀 값은 표시되지 않습니다",
+    "RetrySecretsTitle": "비밀 매개변수 입력",
+    "RetrySecretsHelp": "실행 시 입력한 비밀 값은 실행 후 보관되지 않습니다. 다시 입력하세요.",
+    "Types": {
+      "text": "텍스트",
+      "textarea": "여러 줄 텍스트",
+      "number": "숫자",
+      "bool": "스위치",
+      "select": "선택",
+      "multi_select": "다중 선택",
+      "secret": "비밀"
+    }
   }
 }

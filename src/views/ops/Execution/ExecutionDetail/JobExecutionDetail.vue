@@ -10,13 +10,29 @@
       type="warning"
     />
     <AutoDetailCard :excludes="excludes" :fields="detailFields" :object="object" :url="url" />
-    <template v-if="hasSummary || rerun.rerun" #right>
+    <template v-if="hasSummary || rerun.rerun || parameters.length" #right>
       <QuickActions
         v-if="rerun.rerun"
         :actions="quickActions"
         :title="$t('OpsExecutionHosts.RunAgain')"
         type="primary"
       />
+      <IBox
+        v-if="parameters.length"
+        :title="$t('OpsJobParameters.Parameters')"
+        class="execution-parameters"
+      >
+        <div v-for="item in parameters" :key="item.key" class="execution-parameters__row">
+          <span class="execution-parameters__name" :title="item.key">{{ item.label }}</span>
+          <span
+            class="execution-parameters__value"
+            :class="{ 'is-secret': item.secret }"
+            :title="item.secret ? $t('OpsJobParameters.SecretHidden') : displayValue(item.value)"
+          >
+            {{ displayValue(item.value) }}
+          </span>
+        </div>
+      </IBox>
       <IBox
         v-if="hostResults"
         :title="$t('OpsExecutionHosts.HostResults')"
@@ -128,11 +144,44 @@
         {{ object.summary.error }}
       </IBox>
     </template>
+    <Dialog
+      v-if="secretPrompt.visible"
+      v-model:visible="secretPrompt.visible"
+      :title="$t('OpsJobParameters.RetrySecretsTitle')"
+      width="560px"
+      @confirm="confirmRetrySecrets"
+    >
+      <el-alert
+        :closable="false"
+        :title="$t('OpsJobParameters.RetrySecretsHelp')"
+        show-icon
+        type="info"
+        style="margin-bottom: 16px"
+      />
+      <el-form ref="secretForm" :model="secretPrompt.values" label-position="top">
+        <el-form-item
+          v-for="item in rerun.secrets"
+          :key="item.var_name"
+          :label="item.name || item.var_name"
+          :prop="item.var_name"
+          :required="item.required"
+          :error="secretPrompt.errors[item.var_name]"
+        >
+          <el-input
+            v-model="secretPrompt.values[item.var_name]"
+            type="password"
+            show-password
+            autocomplete="new-password"
+          />
+        </el-form-item>
+      </el-form>
+    </Dialog>
   </TwoCol>
 </template>
 
 <script>
 import { QuickActions } from '@/components'
+import Dialog from '@/components/Dialog'
 import AutoDetailCard from '@/components/Cards/DetailCard/auto'
 import IBox from '@/components/Common/IBox'
 import TwoCol from '@/layout/components/Page/TwoColPage.vue'
@@ -144,13 +193,15 @@ import {
   rerunState
 } from '@/utils/jms/executionHosts'
 import { describeRunOptions, isDryRun } from '@/utils/jms/runOptions'
+import { formatParameterValue, parameterErrors, parameterRows } from '@/utils/jms/jobParameters'
 
 export default {
   components: {
     TwoCol,
     IBox,
     AutoDetailCard,
-    QuickActions
+    QuickActions,
+    Dialog
   },
   inject: { openExecutionHosts: { default: null } },
   props: {
@@ -198,7 +249,8 @@ export default {
         'date_finished',
         'date_created'
       ],
-      url: `/api/v1/ops/job-executions/${this.object.id}/`
+      url: `/api/v1/ops/job-executions/${this.object.id}/`,
+      secretPrompt: { visible: false, scope: '', values: {}, errors: {} }
     }
   },
   computed: {
@@ -213,6 +265,10 @@ export default {
     },
     rerun() {
       return rerunState(this.object)
+    },
+    // Secret values are stored masked: the server never returns them.
+    parameters() {
+      return parameterRows(this.object.parameters)
     },
     hostSummary() {
       const counts = this.object.host_counts || {}
@@ -262,9 +318,38 @@ export default {
       const id = String(source.id || '').slice(0, 8)
       return scope ? `${scope} · ${id}` : id
     },
+    displayValue(value) {
+      return formatParameterValue(value, { yes: this.$t('Yes'), no: this.$t('No') })
+    },
     retry(scope) {
+      if (this.rerun.secrets.length) {
+        this.secretPrompt = { visible: true, scope, values: {}, errors: {} }
+        return Promise.resolve()
+      }
+      return this.postRetry(scope)
+    },
+    confirmRetrySecrets() {
+      const { scope, values } = this.secretPrompt
+      const missing = this.rerun.secrets.filter((item) => item.required && !values[item.var_name])
+      if (missing.length) {
+        this.secretPrompt.errors = Object.fromEntries(
+          missing.map((item) => [item.var_name, this.$t('FieldRequiredError')])
+        )
+        return
+      }
+      const secrets = Object.fromEntries(Object.entries(values).filter(([, value]) => value))
+      return this.postRetry(scope, secrets)
+        .then(() => {
+          this.secretPrompt.visible = false
+        })
+        .catch((error) => {
+          this.secretPrompt.errors = parameterErrors(error)
+        })
+    },
+    postRetry(scope, secrets) {
+      const data = secrets ? { scope, secrets } : { scope }
       return this.$axios
-        .post(`/api/v1/ops/job-executions/${this.object.id}/retry/`, { scope })
+        .post(`/api/v1/ops/job-executions/${this.object.id}/retry/`, data)
         .then((data) => {
           this.$message.success(this.$t('OpsExecutionHosts.RetryStarted'))
           if (data?.task_id) openTaskPage(data.task_id)
@@ -292,6 +377,40 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+.execution-parameters__row {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--el-border-color-lighter);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.execution-parameters__name {
+  flex: none;
+  max-width: 45%;
+  overflow: hidden;
+  color: var(--el-text-color-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.execution-parameters__value {
+  min-width: 0;
+  overflow: hidden;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &.is-secret {
+    color: var(--el-text-color-placeholder);
+    letter-spacing: 1px;
+  }
+}
+
 .execution-host-summary__row {
   display: flex;
   align-items: center;

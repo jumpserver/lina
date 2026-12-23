@@ -5819,5 +5819,42 @@
     "Directories": "Standard directories",
     "Excluded": "Left out of runs",
     "ExcludedHelp": "Plugins, ansible.cfg and links are not copied when jobs run."
+  },
+  "OpsJobParameters": {
+    "ValueGroup": "Value",
+    "RulesGroup": "Validation",
+    "Group": "Group",
+    "GroupHelp": "Parameters with the same group are shown together in the run dialog.",
+    "GroupPlaceholder": "Optional, e.g. Deployment",
+    "HelpText": "Help text",
+    "Options": "Options",
+    "SecretDefault": "Default value",
+    "SecretDefaultHelp": "Stored encrypted and never shown again. Scheduled runs and retries use it.",
+    "SecretSet": "Set. Leave empty to keep it",
+    "SecretNotSet": "Not set",
+    "ClearSecretDefault": "Remove the default value",
+    "MinLength": "Min length",
+    "MaxLength": "Max length",
+    "Pattern": "Pattern",
+    "PatternHelp": "A regular expression the whole value must match.",
+    "PatternMessage": "Message when it does not match",
+    "PatternMessagePlaceholder": "e.g. Use lowercase letters, digits and hyphens",
+    "Min": "Minimum",
+    "Max": "Maximum",
+    "Integer": "Whole numbers only",
+    "SecretKeepDefault": "Leave empty to use the saved value",
+    "Parameters": "Parameters",
+    "SecretHidden": "Secret values are not shown",
+    "RetrySecretsTitle": "Enter secret parameters",
+    "RetrySecretsHelp": "Secret values given at run time are not kept after the run. Enter them again to run it.",
+    "Types": {
+      "text": "Text",
+      "textarea": "Multi-line text",
+      "number": "Number",
+      "bool": "Switch",
+      "select": "Select",
+      "multi_select": "Multiple select",
+      "secret": "Secret"
+    }
   }
 }

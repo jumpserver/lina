@@ -25,6 +25,7 @@ import Variable from '@/views/ops/Template/components/Variable'
 import { poolAssetSelectProps } from '@/views/ops/Workspace/poolAssets'
 import { RUN_OPTION_FIELD_NAMES, runOptionFieldsMeta } from '@/views/ops/Job/runOptionFields'
 import { packRunOptions, supportsRunOptions, unpackRunOptions } from '@/utils/jms/runOptions'
+import { copyTemplateVariable } from '@/utils/jms/jobParameters'
 
 export default {
   components: {
@@ -130,13 +131,8 @@ export default {
               this.fieldsMeta.playbook_entry.el.playbook = event.pk
               this.queryParam = `playbook=${event.pk}`
               this.$axios.get(`/api/v1/ops/playbooks/${event.pk}/`).then((data) => {
-                data?.variable.map((item) => {
-                  delete item.job
-                  delete item.playbook
-                  delete item.id
-                  return item
-                })
-                updateForm({ variable: data.variable })
+                // Same definitions as the template; secret values are entered again.
+                updateForm({ variable: (data?.variable || []).map(copyTemplateVariable) })
               })
             }
           }
@@ -195,7 +191,7 @@ export default {
               updateForm({
                 args: event.args,
                 module: event.module.value,
-                variable: event.variable
+                variable: (event.variable || []).map(copyTemplateVariable)
               })
             }
           }
@@ -310,12 +306,8 @@ export default {
           title: this.$t('ExecuteAfterSaving'),
           callback: (value, form, btn) => {
             form.value.run_after_save = true
-            if (form.value?.variable) {
-              form.value['parameters'] = form.value.variable.reduce((acc, item) => {
-                acc[item.var_name] = item.default_value || ''
-                return acc
-              }, {})
-            }
+            // The server runs it with the saved defaults and checks them like any other run.
+            delete form.value.parameters
             this.submitForm(form, btn)
           }
         }

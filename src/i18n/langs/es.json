@@ -5794,5 +5794,42 @@
     "Directories": "Directorios estándar",
     "Excluded": "Excluido de las ejecuciones",
     "ExcludedHelp": "Los plugins, ansible.cfg y los enlaces no se copian al ejecutar trabajos."
+  },
+  "OpsJobParameters": {
+    "ValueGroup": "Valor",
+    "RulesGroup": "Validación",
+    "Group": "Grupo",
+    "GroupHelp": "Los parámetros del mismo grupo se muestran juntos en el diálogo de ejecución.",
+    "GroupPlaceholder": "Opcional, p. ej. Despliegue",
+    "HelpText": "Texto de ayuda",
+    "Options": "Opciones",
+    "SecretDefault": "Valor predeterminado",
+    "SecretDefaultHelp": "Se guarda cifrado y no se vuelve a mostrar. Lo usan las ejecuciones programadas y los reintentos.",
+    "SecretSet": "Establecido. Déjelo vacío para conservarlo",
+    "SecretNotSet": "No establecido",
+    "ClearSecretDefault": "Eliminar el valor predeterminado",
+    "MinLength": "Longitud mínima",
+    "MaxLength": "Longitud máxima",
+    "Pattern": "Patrón",
+    "PatternHelp": "Expresión regular que debe cumplir todo el valor.",
+    "PatternMessage": "Mensaje si no coincide",
+    "PatternMessagePlaceholder": "p. ej. Use minúsculas, dígitos y guiones",
+    "Min": "Mínimo",
+    "Max": "Máximo",
+    "Integer": "Solo números enteros",
+    "SecretKeepDefault": "Déjelo vacío para usar el valor guardado",
+    "Parameters": "Parámetros",
+    "SecretHidden": "Los valores secretos no se muestran",
+    "RetrySecretsTitle": "Introduzca los parámetros secretos",
+    "RetrySecretsHelp": "Los valores secretos indicados al ejecutar no se guardan tras la ejecución. Vuelva a introducirlos.",
+    "Types": {
+      "text": "Texto",
+      "textarea": "Texto de varias líneas",
+      "number": "Número",
+      "bool": "Interruptor",
+      "select": "Selección",
+      "multi_select": "Selección múltiple",
+      "secret": "Secreto"
+    }
   }
 }

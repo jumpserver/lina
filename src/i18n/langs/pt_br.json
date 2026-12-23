@@ -5794,5 +5794,42 @@
     "Directories": "Diretórios padrão",
     "Excluded": "Excluído das execuções",
     "ExcludedHelp": "Plugins, ansible.cfg e links não são copiados quando os jobs são executados."
+  },
+  "OpsJobParameters": {
+    "ValueGroup": "Valor",
+    "RulesGroup": "Validação",
+    "Group": "Grupo",
+    "GroupHelp": "Parâmetros do mesmo grupo aparecem juntos na caixa de execução.",
+    "GroupPlaceholder": "Opcional, ex.: Implantação",
+    "HelpText": "Texto de ajuda",
+    "Options": "Opções",
+    "SecretDefault": "Valor padrão",
+    "SecretDefaultHelp": "Armazenado criptografado e nunca exibido novamente. Execuções agendadas e novas tentativas o usam.",
+    "SecretSet": "Definido. Deixe vazio para manter",
+    "SecretNotSet": "Não definido",
+    "ClearSecretDefault": "Remover o valor padrão",
+    "MinLength": "Comprimento mínimo",
+    "MaxLength": "Comprimento máximo",
+    "Pattern": "Padrão",
+    "PatternHelp": "Expressão regular que o valor inteiro deve atender.",
+    "PatternMessage": "Mensagem quando não corresponder",
+    "PatternMessagePlaceholder": "ex.: Use minúsculas, dígitos e hífens",
+    "Min": "Mínimo",
+    "Max": "Máximo",
+    "Integer": "Somente números inteiros",
+    "SecretKeepDefault": "Deixe vazio para usar o valor salvo",
+    "Parameters": "Parâmetros",
+    "SecretHidden": "Valores secretos não são exibidos",
+    "RetrySecretsTitle": "Informe os parâmetros secretos",
+    "RetrySecretsHelp": "Valores secretos informados na execução não são guardados. Informe-os novamente.",
+    "Types": {
+      "text": "Texto",
+      "textarea": "Texto de várias linhas",
+      "number": "Número",
+      "bool": "Interruptor",
+      "select": "Seleção",
+      "multi_select": "Seleção múltipla",
+      "secret": "Secreto"
+    }
   }
 }

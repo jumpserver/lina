@@ -37,14 +37,16 @@ test('reruns follow what the backend allows', () => {
   assert.deepEqual(rerunState({ rerun: { all: true, failed: true, failed_hosts: 2 } }), {
     rerun: true,
     retryFailed: true,
-    failed: 2
+    failed: 2,
+    secrets: []
   })
   assert.deepEqual(rerunState({ rerun: { all: true, failed: false, failed_hosts: 0 } }), {
     rerun: true,
     retryFailed: false,
-    failed: 0
+    failed: 0,
+    secrets: []
   })
-  assert.deepEqual(rerunState({}), { rerun: false, retryFailed: false, failed: 0 })
+  assert.deepEqual(rerunState({}), { rerun: false, retryFailed: false, failed: 0, secrets: [] })
 })
 
 test('statuses and durations', () => {

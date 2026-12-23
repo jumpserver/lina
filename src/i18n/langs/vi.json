@@ -5796,5 +5796,42 @@
     "Directories": "Thư mục chuẩn",
     "Excluded": "Bị loại khi chạy",
     "ExcludedHelp": "Plugin, ansible.cfg và liên kết không được sao chép khi chạy công việc."
+  },
+  "OpsJobParameters": {
+    "ValueGroup": "Giá trị",
+    "RulesGroup": "Kiểm tra",
+    "Group": "Nhóm",
+    "GroupHelp": "Các tham số cùng nhóm được hiển thị cùng nhau trong hộp thoại chạy.",
+    "GroupPlaceholder": "Tùy chọn, ví dụ: Triển khai",
+    "HelpText": "Văn bản trợ giúp",
+    "Options": "Tùy chọn",
+    "SecretDefault": "Giá trị mặc định",
+    "SecretDefaultHelp": "Được lưu mã hóa và không hiển thị lại. Lần chạy định kỳ và chạy lại sẽ dùng giá trị này.",
+    "SecretSet": "Đã đặt. Để trống để giữ nguyên",
+    "SecretNotSet": "Chưa đặt",
+    "ClearSecretDefault": "Xóa giá trị mặc định",
+    "MinLength": "Độ dài tối thiểu",
+    "MaxLength": "Độ dài tối đa",
+    "Pattern": "Mẫu",
+    "PatternHelp": "Biểu thức chính quy mà toàn bộ giá trị phải khớp.",
+    "PatternMessage": "Thông báo khi không khớp",
+    "PatternMessagePlaceholder": "ví dụ: Dùng chữ thường, số và dấu gạch ngang",
+    "Min": "Tối thiểu",
+    "Max": "Tối đa",
+    "Integer": "Chỉ số nguyên",
+    "SecretKeepDefault": "Để trống để dùng giá trị đã lưu",
+    "Parameters": "Tham số",
+    "SecretHidden": "Giá trị bí mật không được hiển thị",
+    "RetrySecretsTitle": "Nhập tham số bí mật",
+    "RetrySecretsHelp": "Giá trị bí mật nhập khi chạy không được giữ lại sau khi chạy. Hãy nhập lại.",
+    "Types": {
+      "text": "Văn bản",
+      "textarea": "Văn bản nhiều dòng",
+      "number": "Số",
+      "bool": "Công tắc",
+      "select": "Chọn",
+      "multi_select": "Chọn nhiều",
+      "secret": "Bí mật"
+    }
   }
 }

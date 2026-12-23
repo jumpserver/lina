@@ -5800,5 +5800,42 @@
     "Directories": "標準ディレクトリ",
     "Excluded": "実行時に除外",
     "ExcludedHelp": "プラグイン、ansible.cfg、リンクはジョブ実行時にコピーされません。"
+  },
+  "OpsJobParameters": {
+    "ValueGroup": "値",
+    "RulesGroup": "検証",
+    "Group": "グループ",
+    "GroupHelp": "同じグループのパラメータは実行ダイアログでまとめて表示されます。",
+    "GroupPlaceholder": "任意、例: デプロイ",
+    "HelpText": "ヘルプテキスト",
+    "Options": "オプション",
+    "SecretDefault": "既定値",
+    "SecretDefaultHelp": "暗号化して保存され、再表示されません。定期実行と再試行で使用されます。",
+    "SecretSet": "設定済み。空のままで保持",
+    "SecretNotSet": "未設定",
+    "ClearSecretDefault": "既定値を削除",
+    "MinLength": "最小長",
+    "MaxLength": "最大長",
+    "Pattern": "パターン",
+    "PatternHelp": "値全体が一致する必要がある正規表現。",
+    "PatternMessage": "一致しない場合のメッセージ",
+    "PatternMessagePlaceholder": "例: 小文字、数字、ハイフンを使用",
+    "Min": "最小値",
+    "Max": "最大値",
+    "Integer": "整数のみ",
+    "SecretKeepDefault": "空のままで保存済みの値を使用",
+    "Parameters": "パラメータ",
+    "SecretHidden": "シークレットの値は表示されません",
+    "RetrySecretsTitle": "シークレットパラメータを入力",
+    "RetrySecretsHelp": "実行時に入力したシークレット値は実行後に保持されません。もう一度入力してください。",
+    "Types": {
+      "text": "テキスト",
+      "textarea": "複数行テキスト",
+      "number": "数値",
+      "bool": "スイッチ",
+      "select": "選択",
+      "multi_select": "複数選択",
+      "secret": "シークレット"
+    }
   }
 }

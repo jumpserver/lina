@@ -79,6 +79,7 @@ import { createWsUrl } from '@/utils/common/index'
 import SelectJobAssetDialog from './components/SelectJobAssetDialog.vue'
 import WorkspacePoolAssetPicker from '@/views/ops/Workspace/components/WorkspacePoolAssetPicker.vue'
 import { mapGetters } from 'vuex'
+import { copyTemplateVariable } from '@/utils/jms/jobParameters'
 
 export default {
   name: 'CommandExecution',
@@ -388,6 +389,7 @@ export default {
         mode: 'shell'
       },
       variableFormData: [],
+      variableDefinitions: [],
       variableQueryParam: '',
       targets: { assets: [], nodes: [] },
       inheritedIds: new Set(),
@@ -407,6 +409,7 @@ export default {
     command(iNew, iOld) {
       if (iNew === '') {
         this.variableFormData = []
+        this.variableDefinitions = []
       }
     }
   },
@@ -456,9 +459,12 @@ export default {
       }
     },
     onSelectAdhoc(adhoc) {
-      this.variableFormData = adhoc?.variable.map((data) => {
-        return data.form_data
-      })
+      // The quick job copies the template's definitions so its values are checked and
+      // secrets masked like in saved jobs. Secret defaults stay with the template.
+      this.variableDefinitions = (adhoc?.variable || []).map(copyTemplateVariable)
+      this.variableFormData = (adhoc?.variable || []).map((data) =>
+        data.form_data?.write_only ? { ...data.form_data, has_default: false } : data.form_data
+      )
       this.variableQueryParam = 'adhoc=' + adhoc.id
       this.command = adhoc.args
     },
@@ -531,7 +537,8 @@ export default {
           timeout: this.timeout,
           chdir: this.chdir || undefined,
           run_options: cleanRunOptions(this.runOptions, 'adhoc'),
-          parameters: cloneDeep(this.parameters)
+          parameters: cloneDeep(this.parameters),
+          ...(this.variableDefinitions.length ? { variable: this.variableDefinitions } : {})
         }
       }
     },

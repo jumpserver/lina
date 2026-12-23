@@ -5887,5 +5887,42 @@
     "Directories": "Répertoires standard",
     "Excluded": "Exclu des exécutions",
     "ExcludedHelp": "Les plugins, ansible.cfg et les liens ne sont pas copiés lors de l'exécution des tâches."
+  },
+  "OpsJobParameters": {
+    "ValueGroup": "Valeur",
+    "RulesGroup": "Validation",
+    "Group": "Groupe",
+    "GroupHelp": "Les paramètres du même groupe sont affichés ensemble dans la boîte d'exécution.",
+    "GroupPlaceholder": "Facultatif, p. ex. Déploiement",
+    "HelpText": "Texte d'aide",
+    "Options": "Options",
+    "SecretDefault": "Valeur par défaut",
+    "SecretDefaultHelp": "Stockée chiffrée et jamais réaffichée. Les exécutions planifiées et les relances l'utilisent.",
+    "SecretSet": "Définie. Laissez vide pour la conserver",
+    "SecretNotSet": "Non définie",
+    "ClearSecretDefault": "Supprimer la valeur par défaut",
+    "MinLength": "Longueur min.",
+    "MaxLength": "Longueur max.",
+    "Pattern": "Motif",
+    "PatternHelp": "Expression régulière que toute la valeur doit respecter.",
+    "PatternMessage": "Message en cas de non-correspondance",
+    "PatternMessagePlaceholder": "p. ex. Utilisez des minuscules, chiffres et tirets",
+    "Min": "Minimum",
+    "Max": "Maximum",
+    "Integer": "Nombres entiers uniquement",
+    "SecretKeepDefault": "Laissez vide pour utiliser la valeur enregistrée",
+    "Parameters": "Paramètres",
+    "SecretHidden": "Les valeurs secrètes ne sont pas affichées",
+    "RetrySecretsTitle": "Saisir les paramètres secrets",
+    "RetrySecretsHelp": "Les valeurs secrètes saisies à l'exécution ne sont pas conservées. Saisissez-les à nouveau.",
+    "Types": {
+      "text": "Texte",
+      "textarea": "Texte multiligne",
+      "number": "Nombre",
+      "bool": "Interrupteur",
+      "select": "Liste",
+      "multi_select": "Sélection multiple",
+      "secret": "Secret"
+    }
   }
 }

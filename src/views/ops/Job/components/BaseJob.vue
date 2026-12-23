@@ -22,6 +22,7 @@
     />
     <SetVariableDialog
       v-if="showVariableDialog"
+      ref="variableDialog"
       v-model:visible="showVariableDialog"
       :form-data="formData"
       :query-param="'job=' + item.id"
@@ -36,6 +37,7 @@ import JobRunOptionsDialog from '@/views/ops/Job/JobRunOptionsDialog.vue'
 import GenericListTable from '@/components/Table/DrawerListTable'
 import SetVariableDialog from '@/views/ops/Template/components/SetVariableDialog.vue'
 import { openTaskPage } from '@/utils/jms/index'
+import { parameterErrors } from '@/utils/jms/jobParameters'
 import {
   ActionsFormatter,
   DateFormatter,
@@ -253,6 +255,11 @@ export default {
         .then((resp) => {
           this.showVariableDialog = false
           openTaskPage(resp.task_id)
+        })
+        .catch((error) => {
+          // Keep the dialog open with the errors on the parameters they belong to.
+          const errors = parameterErrors(error)
+          if (Object.keys(errors).length) this.$refs.variableDialog?.setErrors(errors)
         })
     },
     runJobWithParams(parameters) {

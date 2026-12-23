@@ -5798,5 +5798,42 @@
     "Directories": "標準目錄",
     "Excluded": "執行時排除",
     "ExcludedHelp": "外掛、ansible.cfg 和連結在作業執行時不會被複製。"
+  },
+  "OpsJobParameters": {
+    "ValueGroup": "取值",
+    "RulesGroup": "校驗",
+    "Group": "分組",
+    "GroupHelp": "同一分組的參數在執行對話框中顯示在一起。",
+    "GroupPlaceholder": "可選，例如：部署",
+    "HelpText": "說明文字",
+    "Options": "選項",
+    "SecretDefault": "預設值",
+    "SecretDefaultHelp": "加密保存，保存後不再顯示。定時執行和重試會使用它。",
+    "SecretSet": "已設定，留空保持不變",
+    "SecretNotSet": "未設定",
+    "ClearSecretDefault": "清除預設值",
+    "MinLength": "最小長度",
+    "MaxLength": "最大長度",
+    "Pattern": "正規表示式",
+    "PatternHelp": "整個值必須符合的正規表示式。",
+    "PatternMessage": "不符合時的提示",
+    "PatternMessagePlaceholder": "例如：請使用小寫字母、數字和連字號",
+    "Min": "最小值",
+    "Max": "最大值",
+    "Integer": "僅整數",
+    "SecretKeepDefault": "留空則使用已儲存的值",
+    "Parameters": "參數",
+    "SecretHidden": "密文參數不顯示",
+    "RetrySecretsTitle": "填寫密文參數",
+    "RetrySecretsHelp": "執行時填寫的密文參數在執行結束後不會保留，請重新填寫。",
+    "Types": {
+      "text": "文字",
+      "textarea": "多行文字",
+      "number": "數字",
+      "bool": "開關",
+      "select": "單選",
+      "multi_select": "多選",
+      "secret": "密文"
+    }
   }
 }

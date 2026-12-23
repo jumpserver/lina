@@ -4,7 +4,15 @@
       <el-table :data="variables" class="el-table--fit el-table--border">
         <el-table-column show-overflow-tooltip :label="$tc('Name')" prop="name" />
         <el-table-column show-overflow-tooltip :label="$tc('VariableName')" prop="var_name" />
-        <el-table-column show-overflow-tooltip :label="$tc('DefaultValue')" prop="default_value" />
+        <el-table-column show-overflow-tooltip :label="$tc('Type')" prop="type">
+          <template #default="scope">{{ typeLabel(scope.row) }}</template>
+        </el-table-column>
+        <el-table-column show-overflow-tooltip :label="$t('OpsJobParameters.Group')" prop="group">
+          <template #default="scope">{{ scope.row.group || '-' }}</template>
+        </el-table-column>
+        <el-table-column show-overflow-tooltip :label="$tc('DefaultValue')" prop="default_value">
+          <template #default="scope">{{ defaultLabel(scope.row) }}</template>
+        </el-table-column>
         <el-table-column
           v-if="!disableEdit"
           :label="$tc('Actions')"
@@ -45,6 +53,7 @@
 
 <script>
 import AddVariableDialog from './AddVariableDialog'
+import { displayDefault, typeOf } from '@/utils/jms/jobParameters'
 
 export default {
   name: 'Variable',
@@ -82,9 +91,6 @@ export default {
     variables: {
       handler(newVal, oldVal) {
         if (oldVal === undefined) return
-        newVal.map((item) => {
-          item.default_value = item.text_default_value || item.select_default_value || undefined
-        })
         this.$emit('input', newVal)
       },
       immediate: true,
@@ -93,10 +99,14 @@ export default {
   },
   methods: {
     normalizeVariable(variable) {
-      return {
-        ...variable,
-        default_value: variable.text_default_value || variable.select_default_value || undefined
-      }
+      return { ...variable }
+    },
+    typeLabel(variable) {
+      const type = typeOf(variable)
+      return this.$t(`OpsJobParameters.Types.${type}`)
+    },
+    defaultLabel(variable) {
+      return displayDefault(variable, { yes: this.$t('Yes'), no: this.$t('No') })
     },
     addVariable(variable) {
       const nextVariable = this.normalizeVariable(variable)

@@ -59,7 +59,9 @@ export function rerunState(execution) {
   return {
     rerun: Boolean(rerun.all),
     retryFailed: Boolean(rerun.failed),
-    failed: Number(rerun.failed_hosts) || 0
+    failed: Number(rerun.failed_hosts) || 0,
+    // Secret parameters given at run time: a retry asks for them again.
+    secrets: Array.isArray(rerun.secrets) ? rerun.secrets : []
   }
 }
 

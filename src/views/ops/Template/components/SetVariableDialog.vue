@@ -9,7 +9,12 @@
     width="800px"
     @update:visible="$emit('update:visible', $event)"
   >
-    <VariableSetForm :form-data="formData" :query-param="queryParam" @confirm="handleConfirm" />
+    <VariableSetForm
+      ref="form"
+      :form-data="formData"
+      :query-param="queryParam"
+      @confirm="handleConfirm"
+    />
   </Dialog>
 </template>
 
@@ -44,6 +49,10 @@ export default {
   methods: {
     handleConfirm(variable) {
       this.$emit('submit', variable)
+    },
+    // Show the server's errors for the run parameters on their inputs.
+    setErrors(errors) {
+      return this.$refs.form?.setErrors(errors) || []
     }
   }
 }

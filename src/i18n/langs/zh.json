@@ -5819,5 +5819,42 @@
     "Directories": "标准目录",
     "Excluded": "运行时排除",
     "ExcludedHelp": "插件、ansible.cfg 和链接在作业运行时不会被复制。"
+  },
+  "OpsJobParameters": {
+    "ValueGroup": "取值",
+    "RulesGroup": "校验",
+    "Group": "分组",
+    "GroupHelp": "同一分组的参数在运行对话框中显示在一起。",
+    "GroupPlaceholder": "可选，例如：部署",
+    "HelpText": "帮助说明",
+    "Options": "选项",
+    "SecretDefault": "默认值",
+    "SecretDefaultHelp": "加密保存，保存后不再显示。定时执行和重试会使用它。",
+    "SecretSet": "已设置，留空保持不变",
+    "SecretNotSet": "未设置",
+    "ClearSecretDefault": "清除默认值",
+    "MinLength": "最小长度",
+    "MaxLength": "最大长度",
+    "Pattern": "正则表达式",
+    "PatternHelp": "整个值必须匹配的正则表达式。",
+    "PatternMessage": "不匹配时的提示",
+    "PatternMessagePlaceholder": "例如：请使用小写字母、数字和连字符",
+    "Min": "最小值",
+    "Max": "最大值",
+    "Integer": "仅整数",
+    "SecretKeepDefault": "留空则使用已保存的值",
+    "Parameters": "参数",
+    "SecretHidden": "密文参数不显示",
+    "RetrySecretsTitle": "填写密文参数",
+    "RetrySecretsHelp": "运行时填写的密文参数在执行结束后不会保留，请重新填写。",
+    "Types": {
+      "text": "文本",
+      "textarea": "多行文本",
+      "number": "数字",
+      "bool": "开关",
+      "select": "单选",
+      "multi_select": "多选",
+      "secret": "密文"
+    }
   }
 }
