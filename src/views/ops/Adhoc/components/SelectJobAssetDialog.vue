@@ -11,15 +11,15 @@
       <template #header>
         <div class="asset-card-header">
           <span class="asset-card-title"
-            >{{ $t('selectedAssets') }} ({{ selectionSummary.count }})</span
+            >{{ $t('selectedAssets') }} ({{ selectAssets.length }})</span
           >
-          <el-button v-if="selectionSummary.count > 0" link @click="handleClick">
+          <el-button v-if="selectAssetRows.length" link @click="handleClick">
             {{ $t('pleaseSelectAssets') }}
           </el-button>
         </div>
       </template>
       <div
-        v-if="selectionSummary.count === 0"
+        v-if="!selectAssetRows.length"
         class="empty-assets"
         role="button"
         tabindex="0"
@@ -32,74 +32,66 @@
         <span class="title">{{ $t('pleaseSelectAssets') }}</span>
         <span class="subtitle">{{ $t('clickToAdd') }}</span>
       </div>
-      <div v-else class="asset-list">
-        <div v-if="selectedNodes.length" class="platform-group">
-          <div class="platform-title">
-            <el-icon><Folder /></el-icon>{{ $t('Nodes') }}
-          </div>
-          <div class="platform-group-assets">
+      <el-auto-resizer v-else v-slot="{ height }" class="asset-list">
+        <FixedSizeList
+          :height="height"
+          :item-size="30"
+          :total="assetList.length"
+          v-slot="{ index, style, item = assetList[index] }"
+        >
+          <div v-if="item.assets" :key="item.key" class="platform-group-header" :style="style">
             <el-checkbox
-              v-for="node in selectedNodes"
-              :key="node.id"
-              :model-value="true"
-              @change="removeNode(node)"
-            >
-              <span :title="node.name" class="asset-name">{{ node.name }}</span>
-              ({{ node.assetIds.length }})
-              <el-icon
-                class="asset-remove-icon"
-                :title="$tc('Remove')"
-                @click.stop="removeNode(node)"
-              >
-                <Minus />
-              </el-icon>
-            </el-checkbox>
-          </div>
-        </div>
-        <div v-for="group in groupedAssets" :key="group.key" class="platform-group">
-          <div class="platform-group-header">
-            <el-checkbox
-              :indeterminate="isPlatformIndeterminate(group)"
-              :model-value="isPlatformAllSelected(group)"
-              @change="(val) => togglePlatformAll(group, val)"
+              :indeterminate="item.checked > 0 && item.checked < item.assets.length"
+              :model-value="item.checked === item.assets.length"
+              @change="toggleAssets(item.assets, $event)"
             >
               <span class="platform-title">
                 <img
-                  v-if="group.assets.length"
-                  :src="getPlatformLogo(group.assets[0])"
+                  :src="getPlatformLogo(item.assets[0])"
                   alt=""
                   class="platform-icon"
                   @error="fallbackPlatformIcon"
                 />
-                {{ group.platformName }} ({{ group.assets.length }})
+                {{ item.platformName }} ({{ item.assets.length }})
               </span>
             </el-checkbox>
           </div>
-          <el-checkbox-group
-            v-model="selectAssets"
-            class="platform-group-assets"
-            @change="onCheckboxChange"
-          >
-            <el-checkbox v-for="item in group.assets" :key="item.id" :label="item.id">
+          <div v-else :key="item.id" class="asset-row" :style="style">
+            <el-checkbox
+              :model-value="selectedIds.has(item.id)"
+              @change="toggleAssets([item], $event)"
+            >
               <span :title="item.name" class="asset-name">{{ item.name }}</span>
-              <el-icon
-                class="asset-remove-icon"
-                :title="$tc('Remove')"
-                @click.stop="removeAsset(item)"
-                ><Minus
-              /></el-icon>
             </el-checkbox>
-          </el-checkbox-group>
-        </div>
-      </div>
+            <el-tooltip
+              :content="$t('Remove')"
+              :disabled="$hideButtonTooltips"
+              :trigger-keys="[]"
+              :show-after="300"
+              :hide-after="0"
+              :enterable="false"
+              placement="top"
+            >
+              <el-button
+                class="asset-remove"
+                text
+                type="danger"
+                icon="Remove"
+                :aria-label="$t('Remove') + ' ' + item.name"
+                @click="removeAsset(item)"
+              />
+            </el-tooltip>
+          </div>
+        </FixedSizeList>
+      </el-auto-resizer>
     </IBox>
 
     <UserAssetSelectDialog
       v-if="dialogVisible"
       v-model:visible="dialogVisible"
       :base-url="baseUrl"
-      :node-value="allowNodes ? selectedNodes : undefined"
-      :initial-rows="allowNodes ? selectAssetRows : undefined"
+      :allow-nodes="allowNodes"
+      :initial-rows="allowNodes ? selectedRows : undefined"
       :page-size="defaultPageSize"
       settings-cache-key="job-asset-select-dialog"
       :title="dialogTitle"
@@ -111,15 +103,15 @@
 </template>
 
 <script>
+import { FixedSizeList } from 'element-plus'
 import UserAssetSelectDialog from '@/components/Apps/GrantedAssets/UserAssetSelectDialog.vue'
-import { nodeAssetIds, summarizeSelection } from '@/components/Apps/GrantedAssets/nodeSelection'
 import SelectedAssetSidebar from './SelectedAssetSidebar.vue'
 import IBox from '@/components/Common/IBox/index.vue'
 import { fallbackPlatformIcon, loadPlatformIcon } from '@/utils/jms/index'
 
 export default {
   componentName: 'SelectJobAssetDialog',
-  components: { UserAssetSelectDialog, SelectedAssetSidebar, IBox },
+  components: { FixedSizeList, UserAssetSelectDialog, SelectedAssetSidebar, IBox },
   emits: ['change'],
   props: {
     allowNodes: Boolean,
@@ -145,21 +137,20 @@ export default {
   data() {
     return {
       dialogVisible: false,
-      selectedNodes: [],
       selectAssetRows: [],
       selectAssets: [...this.value]
     }
   },
   computed: {
-    inheritedIds() {
-      return nodeAssetIds(this.selectedNodes)
+    selectedIds() {
+      return new Set(this.selectAssets)
     },
-    selectionSummary() {
-      return summarizeSelection(this.selectAssets, this.selectAssetRows, this.inheritedIds)
+    selectedRows() {
+      return this.selectAssetRows.filter((row) => this.selectedIds.has(row.id))
     },
     groupedAssets() {
       const map = {}
-      this.selectionSummary.rows.forEach((a) => {
+      this.selectAssetRows.forEach((a) => {
         const key = a?.type?.value || 'unknown'
         const name = a?.type?.label || a?.type?.value || 'Unknown'
         if (!map[key]) {
@@ -173,6 +164,12 @@ export default {
           return g
         })
         .sort((a, b) => a.platformName.localeCompare(b.platformName))
+    },
+    assetList() {
+      return this.groupedAssets.flatMap((group) => {
+        const checked = group.assets.filter((row) => this.selectedIds.has(row.id)).length
+        return [{ ...group, checked }, ...group.assets]
+      })
     }
   },
   methods: {
@@ -180,62 +177,36 @@ export default {
     handleClick() {
       this.dialogVisible = true
     },
-    handleConfirm(valueSelected, rowsAdd, nodes = []) {
+    handleConfirm(valueSelected, rowsAdd) {
       if (valueSelected === undefined) {
         return
       }
-      this.selectedNodes = nodes
+      this.$emit('change', valueSelected)
       const rowsById = new Map(this.selectAssetRows.map((row) => [row.id, row]))
       for (const row of rowsAdd) rowsById.set(row.id, row)
       this.selectAssetRows = valueSelected.map((id) => rowsById.get(id) || { id, name: id })
       this.selectAssets = valueSelected
-      this.emitSelection()
       this.dialogVisible = false
     },
     handleCancel() {
       this.dialogVisible = false
     },
     getPlatformLogo(platform) {
-      return loadPlatformIcon(platform.name, platform.type.value, platform.icon_url)
+      return loadPlatformIcon(platform.name, platform.type?.value, platform.icon_url)
     },
-    onCheckboxChange(value) {
-      this.selectAssets = value
-      this.emitSelection()
-    },
-    emitSelection() {
-      if (!this.allowNodes) return this.$emit('change', this.selectAssets)
-      this.$emit(
-        'change',
-        this.selectAssets,
-        this.selectedNodes.map((node) => node.id),
-        this.inheritedIds
-      )
-    },
-    removeNode(node) {
-      this.selectedNodes = this.selectedNodes.filter((n) => n.id !== node.id)
-      this.emitSelection()
-    },
-    isPlatformAllSelected(group) {
-      return group.assets.length > 0 && group.assets.every((a) => this.selectAssets.includes(a.id))
-    },
-    isPlatformIndeterminate(group) {
-      const selected = group.assets.filter((a) => this.selectAssets.includes(a.id)).length
-      return selected > 0 && selected < group.assets.length
-    },
-    togglePlatformAll(group, checked) {
-      const ids = group.assets.map((a) => a.id)
-      if (checked) {
-        const merged = new Set(this.selectAssets.concat(ids))
-        this.selectAssets = Array.from(merged)
-      } else {
-        this.selectAssets = this.selectAssets.filter((id) => !ids.includes(id))
+    toggleAssets(assets, checked) {
+      const ids = new Set(this.selectAssets)
+      for (const { id } of assets) {
+        if (checked) ids.add(id)
+        else ids.delete(id)
       }
-      this.emitSelection()
+      this.selectAssets = [...ids]
+      this.$emit('change', this.selectAssets)
     },
     removeAsset(asset) {
       this.selectAssets = this.selectAssets.filter((id) => id !== asset.id)
       this.selectAssetRows = this.selectAssetRows.filter((r) => r.id !== asset.id)
-      this.emitSelection()
+      this.$emit('change', this.selectAssets)
     }
   }
 }
@@ -259,39 +230,17 @@ export default {
       flex: 1;
       min-height: 0;
       padding: 10px 16px;
-      overflow-y: auto;
-      overflow-x: hidden;
+      overflow: hidden;
     }
 
     :deep(.el-checkbox) {
-      width: 100%;
-      display: flex;
-      padding: 3px 0;
+      flex: 1;
+      min-width: 0;
       margin-right: 0;
-      align-items: center;
-
-      .asset-remove-icon {
-        opacity: 0;
-        visibility: hidden;
-        cursor: pointer;
-        font-weight: normal;
-        transition: opacity 0.15s ease;
-        margin-left: auto;
-        color: var(--color-danger);
-      }
 
       .el-checkbox__label {
-        width: 100%;
-        display: flex;
-        align-items: center;
-        gap: 3px;
-        padding-right: 20px;
-        padding-left: 3px;
-      }
-
-      .el-checkbox__label:hover .asset-remove-icon {
-        opacity: 1;
-        visibility: visible;
+        min-width: 0;
+        padding-left: 4px;
       }
     }
   }
@@ -308,21 +257,52 @@ export default {
     color: var(--color-text-primary);
   }
 
+  .platform-group-header,
+  .asset-row {
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+  }
+
+  .asset-row {
+    gap: 6px;
+    padding-left: 28px;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0 auto 0 11px;
+      border-left: 2px solid var(--color-border);
+    }
+
+    &:hover,
+    &:focus-within {
+      background: var(--el-fill-color-light);
+      border-radius: var(--list-corner-radius, 4px);
+    }
+  }
+
   .asset-name {
+    display: block;
+    line-height: 1.5;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    max-width: 180px;
   }
 
-  .platform-group {
-    margin-bottom: 8px;
-    padding: 6px 8px;
-  }
+  .asset-remove {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    font-size: 17px;
+    color: var(--el-color-danger);
+    border-radius: var(--list-corner-radius, 4px);
 
-  .platform-group-header {
-    padding-bottom: 4px;
-    margin-bottom: 4px;
+    &:hover,
+    &:focus-visible {
+      background-color: var(--el-color-danger-light-9);
+    }
   }
 
   .platform-title {
@@ -337,12 +317,6 @@ export default {
   .platform-icon {
     width: 18px;
     height: 18px;
-  }
-
-  .platform-group-assets {
-    padding-left: 15px;
-    margin-left: 3px;
-    border-left: 2px solid var(--color-border);
   }
 }
 
