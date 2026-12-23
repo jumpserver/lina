@@ -223,8 +223,8 @@ const EXECUTION_REVISION_KINDS = {
 }
 
 /**
- * The revisions an execution used, for display: `[{ key, kind, version, resourceId }]`
- * in the order template, script, project, inventory, skipping missing ones.
+ * The revisions an execution used, for display: `[{ key, kind, version, resourceId,
+ * commit? }]` in the order template, script, project, inventory, skipping missing ones.
  */
 export function executionRevisions(execution) {
   return Object.entries(EXECUTION_REVISION_KINDS)
@@ -232,7 +232,9 @@ export function executionRevisions(execution) {
       key,
       kind,
       version: execution?.[key]?.version,
-      resourceId: execution?.[key]?.resource_id || ''
+      resourceId: execution?.[key]?.resource_id || '',
+      // Revisions of Git projects are commits.
+      ...(execution?.[key]?.commit ? { commit: execution[key].commit } : {})
     }))
     .filter((item) => Number.isInteger(item.version) && item.version > 0)
 }

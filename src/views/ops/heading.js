@@ -7,6 +7,12 @@ import {
 } from '@/layout/components/GenericDetailPage/heading'
 import { isDryRun } from '@/utils/jms/runOptions'
 import { revisionLabel, revisionState } from '@/utils/jms/resourceRevisions'
+import {
+  SYNC_STATUSES,
+  isGitProject,
+  revisionCommitLabel,
+  syncStatus
+} from '@/utils/jms/gitProjects'
 
 // The published version of a script, project or job template, and whether its draft
 // has unpublished changes.
@@ -101,15 +107,40 @@ export function buildJobExecutionHeading(vm, execution) {
   )
 }
 
+// Git projects publish by syncing: their badge is the sync state, not unpublished changes.
+export function gitSyncBadge(vm, project) {
+  const t = translator(vm)
+  const status = syncStatus(project)
+  const label = project.sync_status?.label || t(`OpsGitProject.SyncStatuses.${status}`)
+  if (status === SYNC_STATUSES.running) return { key: 'sync', text: label, level: 'warn' }
+  if (status === SYNC_STATUSES.failed) {
+    return { key: 'sync', text: label, level: 'err', tip: project.sync_error || '' }
+  }
+  if (status === SYNC_STATUSES.never) return { key: 'sync', text: label, level: 'muted' }
+  return null
+}
+
 export function buildTemplateHeading(vm, template) {
   const t = translator(vm)
+  const git = isGitProject(template)
+  const version = revisionCommitLabel(
+    template.latest_revision && {
+      ...template.latest_revision,
+      commit: template.git_commit
+    }
+  )
   return recordHeading(
     [
-      { key: 'type', text: template.module?.label || template.create_method?.label },
-      revisionMeta(vm, template),
+      {
+        key: 'type',
+        text: template.module?.label || template.source_type?.label || template.create_method?.label
+      },
+      git
+        ? version && { key: 'revision', text: t('OpsRevision.PublishedVersion', { version }) }
+        : revisionMeta(vm, template),
       { key: 'creator', text: template.created_by },
       dateMeta('created', template.date_created, t('DateCreated'))
     ],
-    [revisionBadge(vm, template)]
+    [git ? gitSyncBadge(vm, template) : revisionBadge(vm, template)]
   )
 }

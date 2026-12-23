@@ -1,12 +1,17 @@
 <template>
   <div>
+    <div v-if="isGit" class="workspace-readonly">
+      <el-alert :closable="false" :title="$t('OpsGitProject.ReadOnlyTitle')" show-icon type="info">
+        <template #default>{{ $t('OpsGitProject.ReadOnlyHelp') }}</template>
+      </el-alert>
+    </div>
     <NewNodeDialog
       v-if="createDialogVisible"
       v-model:visible="createDialogVisible"
       @confirm="doCreate"
     />
     <TreeTable ref="TreeTable" :tree-setting="treeSetting" :table-config="{}">
-      <template v-if="!disableEdit" #rMenu>
+      <template v-if="!filesReadOnly" #rMenu>
         <li
           id="m_create_file"
           class="rmenu el-dropdown-menu__item"
@@ -72,6 +77,9 @@
             </el-tab-pane>
           </el-tabs>
           <el-form ref="form" label-position="left" label-width="0">
+            <div v-if="isGit && !disableEdit" class="workspace-variables-hint">
+              {{ $t('OpsGitProject.ParametersAfterSync') }}
+            </div>
             <div class="form-content">
               <el-form-item label="" prop="variable">
                 <Variable
@@ -95,6 +103,7 @@ import item from '@/layout/components/NavLeft/Item'
 import NewNodeDialog from '@/views/ops/Template/Playbook/PlaybookDetail/Editor/NewNodeDialog.vue'
 import { renameFile } from '@/api/ops'
 import Variable from '@/views/ops/Template/components/Variable'
+import { isGitProject } from '@/utils/jms/gitProjects'
 
 export default {
   name: 'CommandExecution',
@@ -113,8 +122,14 @@ export default {
   emits: ['changed'],
   data() {
     const disableEdit = !this.$store.getters['opsWorkspace/perms'].edit
+    // Files of Git projects come from the repository: read only. Their parameters can
+    // still change; the next sync publishes them.
+    const isGit = isGitProject(this.object)
+    const filesReadOnly = disableEdit || isGit
     return {
       disableEdit: disableEdit,
+      isGit,
+      filesReadOnly,
       newNode: {},
       createDialogVisible: false,
       createType: 'directory',
@@ -123,7 +138,7 @@ export default {
       DataZTree: 0,
       cmOptions: {
         mode: 'yaml',
-        readOnly: disableEdit
+        readOnly: filesReadOnly
       },
       toolbar: {
         left: {
@@ -135,7 +150,7 @@ export default {
             el: {
               type: 'primary'
             },
-            isVisible: disableEdit,
+            isVisible: filesReadOnly,
             callback: () => {
               this.onSave()
             }
@@ -148,7 +163,7 @@ export default {
             el: {
               type: 'primary'
             },
-            isVisible: disableEdit,
+            isVisible: filesReadOnly,
             callback: () => {
               this.onReset()
             }
@@ -162,7 +177,7 @@ export default {
         async: false,
         treeUrl: `/api/v1/ops/project/${this.object.id}/file/`,
         showRefresh: true,
-        showMenu: !disableEdit,
+        showMenu: !filesReadOnly,
         showDelete: false,
         showCreate: false,
         showUpdate: false,
@@ -397,6 +412,16 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+.workspace-readonly {
+  margin-bottom: 12px;
+}
+
+.workspace-variables-hint {
+  margin-bottom: 8px;
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+}
+
 .mini-button {
   width: 12px;
   float: right;

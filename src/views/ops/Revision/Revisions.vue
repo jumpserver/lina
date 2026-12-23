@@ -3,7 +3,7 @@
     <el-alert
       :closable="false"
       :title="stateTitle"
-      :type="state === 'published' ? 'success' : 'warning'"
+      :type="state === 'published' ? 'success' : isGit ? 'info' : 'warning'"
       class="revisions-tab__state"
       show-icon
     >
@@ -44,6 +44,8 @@
 import GenericListTable from '@/layout/components/GenericListTable'
 import { ActionsFormatter, DateFormatter } from '@/components/Table/TableFormatters'
 import { revisionLabel, revisionState, revisionsUrl } from '@/utils/jms/resourceRevisions'
+import { changelogTitle, isGitProject } from '@/utils/jms/gitProjects'
+import CommitSha from '@/views/ops/Template/Playbook/components/CommitSha.vue'
 import RevisionActions from './RevisionActions.vue'
 
 // The "Versions" tab of a script, project or job template: its published revisions.
@@ -67,10 +69,11 @@ export default {
         columnsShow: { min: ['version', 'actions'] },
         columnsMeta: {
           version: {
-            width: '120px',
+            width: '170px',
             formatter: (row) => (
               <span class="revisions-tab__version">
                 <span>{revisionLabel(row)}</span>
+                {row.commit ? <CommitSha sha={row.commit} /> : null}
                 {row.version === vm.object.latest_revision?.version ? (
                   <el-tag type="success" size="small" disable-transitions>
                     {this.$t('OpsRevision.Latest')}
@@ -82,7 +85,8 @@ export default {
           changelog: {
             minWidth: '240px',
             showOverflowTooltip: true,
-            formatter: (row) => <span>{row.changelog || '-'}</span>
+            // Git revisions start with the short SHA the version column shows.
+            formatter: (row) => <span>{changelogTitle(row.changelog, row.commit) || '-'}</span>
           },
           creator: {
             width: '160px',
@@ -138,13 +142,19 @@ export default {
     state() {
       return revisionState(this.object)
     },
+    // Git projects publish a revision whenever a sync reaches a new commit.
+    isGit() {
+      return isGitProject(this.object)
+    },
     stateTitle() {
       const version = revisionLabel(this.object.latest_revision)
+      if (this.state === 'never' && this.isGit) return this.$t('OpsGitProject.NotSyncedYet')
       if (this.state === 'never') return this.$t('OpsRevision.NeverPublished')
       if (this.state === 'changed') return this.$t('OpsRevision.UnpublishedOn', { version })
       return this.$t('OpsRevision.PublishedVersion', { version })
     },
     stateHelp() {
+      if (this.isGit) return this.$t('OpsGitProject.RevisionsHelp')
       return this.state === 'published'
         ? this.$t('OpsRevision.PublishedHelp')
         : this.$t('OpsRevision.UnpublishedTip')

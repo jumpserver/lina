@@ -30,6 +30,8 @@ import UploadDialog from '@/views/ops/Template/Playbook/UploadDialog'
 import { ActionsFormatter } from '@/components/Table/TableFormatters'
 import { revisionColumnMeta } from '@/views/ops/Revision/columns'
 import LibraryItemDialog from '@/views/ops/Library/LibraryItemDialog.vue'
+import GitSyncCell from '@/views/ops/Template/Playbook/components/GitSyncCell.vue'
+import { h } from 'vue'
 
 export default {
   components: {
@@ -53,6 +55,8 @@ export default {
           min: ['name', 'actions'],
           default: [
             'name',
+            'source_type',
+            'sync_status',
             'latest_revision',
             'comment',
             'date_created',
@@ -61,9 +65,19 @@ export default {
           ]
         },
         // The published version column says whether the draft has unpublished changes.
-        columnsExclude: ['has_unpublished_changes'],
+        // Host keys and sync errors show on the detail page.
+        columnsExclude: ['has_unpublished_changes', 'git_host_key_fingerprints', 'sync_error'],
         columnsMeta: {
           latest_revision: revisionColumnMeta(this),
+          source_type: {
+            width: '110px',
+            formatter: (row) => h('span', row.source_type?.label || '-')
+          },
+          // Git projects only; a running sync refreshes its row.
+          sync_status: {
+            width: '120px',
+            formatter: (row) => h(GitSyncCell, { row })
+          },
           name: {
             formatterArgs: {
               can: true,

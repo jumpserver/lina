@@ -8685,6 +8685,536 @@ sources:
     vi: 3b51520b1278b
     zh: 3b51520b1278b
     zh_hant: 3b51520b1278b
+  OpsGitProject.Branch:
+    es: 1cb5ed7424ce37
+    fr: 1cb5ed7424ce37
+    ja: 1cb5ed7424ce37
+    ko: 1cb5ed7424ce37
+    pt_br: 1cb5ed7424ce37
+    ru: 1cb5ed7424ce37
+    vi: 1cb5ed7424ce37
+    zh: 1cb5ed7424ce37
+    zh_hant: 1cb5ed7424ce37
+  OpsGitProject.ChooseBranch:
+    es: 7eb2f1c8f5789
+    fr: 7eb2f1c8f5789
+    ja: 7eb2f1c8f5789
+    ko: 7eb2f1c8f5789
+    pt_br: 7eb2f1c8f5789
+    ru: 7eb2f1c8f5789
+    vi: 7eb2f1c8f5789
+    zh: 7eb2f1c8f5789
+    zh_hant: 7eb2f1c8f5789
+  OpsGitProject.ChooseTag:
+    es: 8afce3a0bb674
+    fr: 8afce3a0bb674
+    ja: 8afce3a0bb674
+    ko: 8afce3a0bb674
+    pt_br: 8afce3a0bb674
+    ru: 8afce3a0bb674
+    vi: 8afce3a0bb674
+    zh: 8afce3a0bb674
+    zh_hant: 8afce3a0bb674
+  OpsGitProject.Commit:
+    es: cbb2926779baa
+    fr: cbb2926779baa
+    ja: cbb2926779baa
+    ko: cbb2926779baa
+    pt_br: cbb2926779baa
+    ru: cbb2926779baa
+    vi: cbb2926779baa
+    zh: cbb2926779baa
+    zh_hant: cbb2926779baa
+  OpsGitProject.CommitInvalid:
+    es: 120773a5c48c9c
+    fr: 120773a5c48c9c
+    ja: 120773a5c48c9c
+    ko: 120773a5c48c9c
+    pt_br: 120773a5c48c9c
+    ru: 120773a5c48c9c
+    vi: 120773a5c48c9c
+    zh: 120773a5c48c9c
+    zh_hant: 120773a5c48c9c
+  OpsGitProject.CommitPlaceholder:
+    es: a0ff2b0bde7e0
+    fr: a0ff2b0bde7e0
+    ja: a0ff2b0bde7e0
+    ko: a0ff2b0bde7e0
+    pt_br: a0ff2b0bde7e0
+    ru: a0ff2b0bde7e0
+    vi: a0ff2b0bde7e0
+    zh: a0ff2b0bde7e0
+    zh_hant: a0ff2b0bde7e0
+  OpsGitProject.CopyCommit:
+    es: 1c8a1579a24b21
+    fr: 1c8a1579a24b21
+    ja: 1c8a1579a24b21
+    ko: 1c8a1579a24b21
+    pt_br: 1c8a1579a24b21
+    ru: 1c8a1579a24b21
+    vi: 1c8a1579a24b21
+    zh: 1c8a1579a24b21
+    zh_hant: 1c8a1579a24b21
+  OpsGitProject.CreatedSyncing:
+    es: 4c2f1e8b1e3be
+    fr: 4c2f1e8b1e3be
+    ja: 4c2f1e8b1e3be
+    ko: 4c2f1e8b1e3be
+    pt_br: 4c2f1e8b1e3be
+    ru: 4c2f1e8b1e3be
+    vi: 4c2f1e8b1e3be
+    zh: 4c2f1e8b1e3be
+    zh_hant: 4c2f1e8b1e3be
+  OpsGitProject.Credential:
+    es: 125fc9c8e79067
+    fr: 125fc9c8e79067
+    ja: 125fc9c8e79067
+    ko: 125fc9c8e79067
+    pt_br: 125fc9c8e79067
+    ru: 125fc9c8e79067
+    vi: 125fc9c8e79067
+    zh: 125fc9c8e79067
+    zh_hant: 125fc9c8e79067
+  OpsGitProject.CredentialHelp:
+    es: 324dd05deb459
+    fr: 324dd05deb459
+    ja: 324dd05deb459
+    ko: 324dd05deb459
+    pt_br: 324dd05deb459
+    ru: 324dd05deb459
+    vi: 324dd05deb459
+    zh: 324dd05deb459
+    zh_hant: 324dd05deb459
+  OpsGitProject.CurrentCommit:
+    es: 1b0f3e855e2390
+    fr: 1b0f3e855e2390
+    ja: 1b0f3e855e2390
+    ko: 1b0f3e855e2390
+    pt_br: 1b0f3e855e2390
+    ru: 1b0f3e855e2390
+    vi: 1b0f3e855e2390
+    zh: 1b0f3e855e2390
+    zh_hant: 1b0f3e855e2390
+  OpsGitProject.HostKey:
+    es: 178b1f4740d2b7
+    fr: 178b1f4740d2b7
+    ja: 178b1f4740d2b7
+    ko: 178b1f4740d2b7
+    pt_br: 178b1f4740d2b7
+    ru: 178b1f4740d2b7
+    vi: 178b1f4740d2b7
+    zh: 178b1f4740d2b7
+    zh_hant: 178b1f4740d2b7
+  OpsGitProject.LastSynced:
+    es: df6529dcc0360
+    fr: df6529dcc0360
+    ja: df6529dcc0360
+    ko: df6529dcc0360
+    pt_br: df6529dcc0360
+    ru: df6529dcc0360
+    vi: df6529dcc0360
+    zh: df6529dcc0360
+    zh_hant: df6529dcc0360
+  OpsGitProject.NoHostKey:
+    es: 16b1ee8b815bfe
+    fr: 16b1ee8b815bfe
+    ja: 16b1ee8b815bfe
+    ko: 16b1ee8b815bfe
+    pt_br: 16b1ee8b815bfe
+    ru: 16b1ee8b815bfe
+    vi: 16b1ee8b815bfe
+    zh: 16b1ee8b815bfe
+    zh_hant: 16b1ee8b815bfe
+  OpsGitProject.NotSyncedYet:
+    es: 9525da8db93d1
+    fr: 9525da8db93d1
+    ja: 9525da8db93d1
+    ko: 9525da8db93d1
+    pt_br: 9525da8db93d1
+    ru: 9525da8db93d1
+    vi: 9525da8db93d1
+    zh: 9525da8db93d1
+    zh_hant: 9525da8db93d1
+  OpsGitProject.ParametersAfterSync:
+    es: 10a08a562bc8ff
+    fr: 10a08a562bc8ff
+    ja: 10a08a562bc8ff
+    ko: 10a08a562bc8ff
+    pt_br: 10a08a562bc8ff
+    ru: 10a08a562bc8ff
+    vi: 10a08a562bc8ff
+    zh: 10a08a562bc8ff
+    zh_hant: 10a08a562bc8ff
+  OpsGitProject.ReadOnlyHelp:
+    es: 8d9f59517e416
+    fr: 8d9f59517e416
+    ja: 8d9f59517e416
+    ko: 8d9f59517e416
+    pt_br: 8d9f59517e416
+    ru: 8d9f59517e416
+    vi: 8d9f59517e416
+    zh: 8d9f59517e416
+    zh_hant: 8d9f59517e416
+  OpsGitProject.ReadOnlyTitle:
+    es: 1124f6069e1a33
+    fr: 1124f6069e1a33
+    ja: 1124f6069e1a33
+    ko: 1124f6069e1a33
+    pt_br: 1124f6069e1a33
+    ru: 1124f6069e1a33
+    vi: 1124f6069e1a33
+    zh: 1124f6069e1a33
+    zh_hant: 1124f6069e1a33
+  OpsGitProject.Ref:
+    es: 80d49dd50f2d5
+    fr: 80d49dd50f2d5
+    ja: 80d49dd50f2d5
+    ko: 80d49dd50f2d5
+    pt_br: 80d49dd50f2d5
+    ru: 80d49dd50f2d5
+    vi: 80d49dd50f2d5
+    zh: 80d49dd50f2d5
+    zh_hant: 80d49dd50f2d5
+  OpsGitProject.RefHelp:
+    es: 16203012c9c076
+    fr: 16203012c9c076
+    ja: 16203012c9c076
+    ko: 16203012c9c076
+    pt_br: 16203012c9c076
+    ru: 16203012c9c076
+    vi: 16203012c9c076
+    zh: 16203012c9c076
+    zh_hant: 16203012c9c076
+  OpsGitProject.RefPlaceholder:
+    es: 17999191fca789
+    fr: 17999191fca789
+    ja: 17999191fca789
+    ko: 17999191fca789
+    pt_br: 17999191fca789
+    ru: 17999191fca789
+    vi: 17999191fca789
+    zh: 17999191fca789
+    zh_hant: 17999191fca789
+  OpsGitProject.RefType:
+    es: 76984fe021351
+    fr: 76984fe021351
+    ja: 76984fe021351
+    ko: 76984fe021351
+    pt_br: 76984fe021351
+    ru: 76984fe021351
+    vi: 76984fe021351
+    zh: 76984fe021351
+    zh_hant: 76984fe021351
+  OpsGitProject.RefsNotLoaded:
+    es: 7bb481cc31031
+    fr: 7bb481cc31031
+    ja: 7bb481cc31031
+    ko: 7bb481cc31031
+    pt_br: 7bb481cc31031
+    ru: 7bb481cc31031
+    vi: 7bb481cc31031
+    zh: 7bb481cc31031
+    zh_hant: 7bb481cc31031
+  OpsGitProject.RefsTruncated:
+    es: 141d44e2d48064
+    fr: 141d44e2d48064
+    ja: 141d44e2d48064
+    ko: 141d44e2d48064
+    pt_br: 141d44e2d48064
+    ru: 141d44e2d48064
+    vi: 141d44e2d48064
+    zh: 141d44e2d48064
+    zh_hant: 141d44e2d48064
+  OpsGitProject.Repository:
+    es: 1a9eba02df946e
+    fr: 1a9eba02df946e
+    ja: 1a9eba02df946e
+    ko: 1a9eba02df946e
+    pt_br: 1a9eba02df946e
+    ru: 1a9eba02df946e
+    vi: 1a9eba02df946e
+    zh: 1a9eba02df946e
+    zh_hant: 1a9eba02df946e
+  OpsGitProject.ResetHostKey:
+    es: 7cb8880bd93da
+    fr: 7cb8880bd93da
+    ja: 7cb8880bd93da
+    ko: 7cb8880bd93da
+    pt_br: 7cb8880bd93da
+    ru: 7cb8880bd93da
+    vi: 7cb8880bd93da
+    zh: 7cb8880bd93da
+    zh_hant: 7cb8880bd93da
+  OpsGitProject.ResetHostKeyConfirm:
+    es: 10a4b57815e59c
+    fr: 10a4b57815e59c
+    ja: 10a4b57815e59c
+    ko: 10a4b57815e59c
+    pt_br: 10a4b57815e59c
+    ru: 10a4b57815e59c
+    vi: 10a4b57815e59c
+    zh: 10a4b57815e59c
+    zh_hant: 10a4b57815e59c
+  OpsGitProject.ResetHostKeyDone:
+    es: b691788258aea
+    fr: b691788258aea
+    ja: b691788258aea
+    ko: b691788258aea
+    pt_br: b691788258aea
+    ru: b691788258aea
+    vi: b691788258aea
+    zh: b691788258aea
+    zh_hant: b691788258aea
+  OpsGitProject.RevisionsHelp:
+    es: 19f19ea39fed07
+    fr: 19f19ea39fed07
+    ja: 19f19ea39fed07
+    ko: 19f19ea39fed07
+    pt_br: 19f19ea39fed07
+    ru: 19f19ea39fed07
+    vi: 19f19ea39fed07
+    zh: 19f19ea39fed07
+    zh_hant: 19f19ea39fed07
+  OpsGitProject.Source:
+    es: 32497d8bcef56
+    fr: 32497d8bcef56
+    ja: 32497d8bcef56
+    ko: 32497d8bcef56
+    pt_br: 32497d8bcef56
+    ru: 32497d8bcef56
+    vi: 32497d8bcef56
+    zh: 32497d8bcef56
+    zh_hant: 32497d8bcef56
+  OpsGitProject.SourceBuiltin:
+    es: 1bf7355f05dc17
+    fr: 1bf7355f05dc17
+    ja: 1bf7355f05dc17
+    ko: 1bf7355f05dc17
+    pt_br: 1bf7355f05dc17
+    ru: 1bf7355f05dc17
+    vi: 1bf7355f05dc17
+    zh: 1bf7355f05dc17
+    zh_hant: 1bf7355f05dc17
+  OpsGitProject.SourceGit:
+    es: 1a9eba02df946e
+    fr: 1a9eba02df946e
+    ja: 1a9eba02df946e
+    ko: 1a9eba02df946e
+    pt_br: 1a9eba02df946e
+    ru: 1a9eba02df946e
+    vi: 1a9eba02df946e
+    zh: 1a9eba02df946e
+    zh_hant: 1a9eba02df946e
+  OpsGitProject.SourceHelp:
+    es: 176a641a2af63b
+    fr: 176a641a2af63b
+    ja: 176a641a2af63b
+    ko: 176a641a2af63b
+    pt_br: 176a641a2af63b
+    ru: 176a641a2af63b
+    vi: 176a641a2af63b
+    zh: 176a641a2af63b
+    zh_hant: 176a641a2af63b
+  OpsGitProject.Sync:
+    es: 177434c3b3034d
+    fr: 177434c3b3034d
+    ja: 177434c3b3034d
+    ko: 177434c3b3034d
+    pt_br: 177434c3b3034d
+    ru: 177434c3b3034d
+    vi: 177434c3b3034d
+    zh: 177434c3b3034d
+    zh_hant: 177434c3b3034d
+  OpsGitProject.SyncBeforeRun:
+    es: 398e9472d046c
+    fr: 398e9472d046c
+    ja: 398e9472d046c
+    ko: 398e9472d046c
+    pt_br: 398e9472d046c
+    ru: 398e9472d046c
+    vi: 398e9472d046c
+    zh: 398e9472d046c
+    zh_hant: 398e9472d046c
+  OpsGitProject.SyncBeforeRunHelp:
+    es: 1df9905da118c3
+    fr: 1df9905da118c3
+    ja: 1df9905da118c3
+    ko: 1df9905da118c3
+    pt_br: 1df9905da118c3
+    ru: 1df9905da118c3
+    vi: 1df9905da118c3
+    zh: 1df9905da118c3
+    zh_hant: 1df9905da118c3
+  OpsGitProject.SyncDone:
+    es: d4d159bb8b7c8
+    fr: d4d159bb8b7c8
+    ja: d4d159bb8b7c8
+    ko: d4d159bb8b7c8
+    pt_br: d4d159bb8b7c8
+    ru: d4d159bb8b7c8
+    vi: d4d159bb8b7c8
+    zh: d4d159bb8b7c8
+    zh_hant: d4d159bb8b7c8
+  OpsGitProject.SyncFailed:
+    es: 18bf8ad46359bd
+    fr: 18bf8ad46359bd
+    ja: 18bf8ad46359bd
+    ko: 18bf8ad46359bd
+    pt_br: 18bf8ad46359bd
+    ru: 18bf8ad46359bd
+    vi: 18bf8ad46359bd
+    zh: 18bf8ad46359bd
+    zh_hant: 18bf8ad46359bd
+  OpsGitProject.SyncLog:
+    es: 12e7c78c0ad8c6
+    fr: 12e7c78c0ad8c6
+    ja: 12e7c78c0ad8c6
+    ko: 12e7c78c0ad8c6
+    pt_br: 12e7c78c0ad8c6
+    ru: 12e7c78c0ad8c6
+    vi: 12e7c78c0ad8c6
+    zh: 12e7c78c0ad8c6
+    zh_hant: 12e7c78c0ad8c6
+  OpsGitProject.SyncStarted:
+    es: 4e7f96513c10e
+    fr: 4e7f96513c10e
+    ja: 4e7f96513c10e
+    ko: 4e7f96513c10e
+    pt_br: 4e7f96513c10e
+    ru: 4e7f96513c10e
+    vi: 4e7f96513c10e
+    zh: 4e7f96513c10e
+    zh_hant: 4e7f96513c10e
+  OpsGitProject.SyncStatus:
+    es: a27ae77b86c02
+    fr: a27ae77b86c02
+    ja: a27ae77b86c02
+    ko: a27ae77b86c02
+    pt_br: a27ae77b86c02
+    ru: a27ae77b86c02
+    vi: a27ae77b86c02
+    zh: a27ae77b86c02
+    zh_hant: a27ae77b86c02
+  OpsGitProject.SyncStatuses.failed:
+    es: 18bf8ad46359bd
+    fr: 18bf8ad46359bd
+    ja: 18bf8ad46359bd
+    ko: 18bf8ad46359bd
+    pt_br: 18bf8ad46359bd
+    ru: 18bf8ad46359bd
+    vi: 18bf8ad46359bd
+    zh: 18bf8ad46359bd
+    zh_hant: 18bf8ad46359bd
+  OpsGitProject.SyncStatuses.never:
+    es: e8e5cced87607
+    fr: e8e5cced87607
+    ja: e8e5cced87607
+    ko: e8e5cced87607
+    pt_br: e8e5cced87607
+    ru: e8e5cced87607
+    vi: e8e5cced87607
+    zh: e8e5cced87607
+    zh_hant: e8e5cced87607
+  OpsGitProject.SyncStatuses.running:
+    es: 17f0d204a9edf4
+    fr: 17f0d204a9edf4
+    ja: 17f0d204a9edf4
+    ko: 17f0d204a9edf4
+    pt_br: 17f0d204a9edf4
+    ru: 17f0d204a9edf4
+    vi: 17f0d204a9edf4
+    zh: 17f0d204a9edf4
+    zh_hant: 17f0d204a9edf4
+  OpsGitProject.SyncStatuses.success:
+    es: 1ec3d024b261fc
+    fr: 1ec3d024b261fc
+    ja: 1ec3d024b261fc
+    ko: 1ec3d024b261fc
+    pt_br: 1ec3d024b261fc
+    ru: 1ec3d024b261fc
+    vi: 1ec3d024b261fc
+    zh: 1ec3d024b261fc
+    zh_hant: 1ec3d024b261fc
+  OpsGitProject.Syncing:
+    es: 192ee314b6d5eb
+    fr: 192ee314b6d5eb
+    ja: 192ee314b6d5eb
+    ko: 192ee314b6d5eb
+    pt_br: 192ee314b6d5eb
+    ru: 192ee314b6d5eb
+    vi: 192ee314b6d5eb
+    zh: 192ee314b6d5eb
+    zh_hant: 192ee314b6d5eb
+  OpsGitProject.Tag:
+    es: f3fc5761f1675
+    fr: f3fc5761f1675
+    ja: f3fc5761f1675
+    ko: f3fc5761f1675
+    pt_br: f3fc5761f1675
+    ru: f3fc5761f1675
+    vi: f3fc5761f1675
+    zh: f3fc5761f1675
+    zh_hant: f3fc5761f1675
+  OpsGitProject.TestConnection:
+    es: 16916f07567de4
+    fr: 16916f07567de4
+    ja: 16916f07567de4
+    ko: 16916f07567de4
+    pt_br: 16916f07567de4
+    ru: 16916f07567de4
+    vi: 16916f07567de4
+    zh: 16916f07567de4
+    zh_hant: 16916f07567de4
+  OpsGitProject.TestConnectionFailed:
+    es: 12fb7853342006
+    fr: 12fb7853342006
+    ja: 12fb7853342006
+    ko: 12fb7853342006
+    pt_br: 12fb7853342006
+    ru: 12fb7853342006
+    vi: 12fb7853342006
+    zh: 12fb7853342006
+    zh_hant: 12fb7853342006
+  OpsGitProject.TestConnectionOk:
+    es: e318048d24f55
+    fr: e318048d24f55
+    ja: e318048d24f55
+    ko: e318048d24f55
+    pt_br: e318048d24f55
+    ru: e318048d24f55
+    vi: e318048d24f55
+    zh: e318048d24f55
+    zh_hant: e318048d24f55
+  OpsGitProject.Url:
+    es: 1f045c167d9939
+    fr: 1f045c167d9939
+    ja: 1f045c167d9939
+    ko: 1f045c167d9939
+    pt_br: 1f045c167d9939
+    ru: 1f045c167d9939
+    vi: 1f045c167d9939
+    zh: 1f045c167d9939
+    zh_hant: 1f045c167d9939
+  OpsGitProject.UrlHelp:
+    es: 187a88ab394763
+    fr: 187a88ab394763
+    ja: 187a88ab394763
+    ko: 187a88ab394763
+    pt_br: 187a88ab394763
+    ru: 187a88ab394763
+    vi: 187a88ab394763
+    zh: 187a88ab394763
+    zh_hant: 187a88ab394763
+  OpsGitProject.UrlPlaceholder:
+    es: 7cb52f3cca541
+    fr: 7cb52f3cca541
+    ja: 7cb52f3cca541
+    ko: 7cb52f3cca541
+    pt_br: 7cb52f3cca541
+    ru: 7cb52f3cca541
+    vi: 7cb52f3cca541
+    zh: 7cb52f3cca541
+    zh_hant: 7cb52f3cca541
   OpsLibrary.Copied:
     es: 7e52a22ccec35
     fr: 7e52a22ccec35
