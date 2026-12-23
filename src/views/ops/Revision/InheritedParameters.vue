@@ -9,8 +9,11 @@
       <el-table-column :label="$t('Type')" show-overflow-tooltip>
         <template #default="{ row }">{{ typeLabel(row) }}</template>
       </el-table-column>
-      <el-table-column :label="$t('DefaultValue')" show-overflow-tooltip>
-        <template #default="{ row }">{{ defaultLabel(row) }}</template>
+      <el-table-column :label="$t('DefaultValue')" min-width="160">
+        <template #default="{ row }">
+          <span>{{ defaultLabel(row) }}</span>
+          <ProvidedByTag :name="row.var_name" :provided-by="providedBy" />
+        </template>
       </el-table-column>
       <el-table-column width="110">
         <template #default="{ row }">
@@ -32,17 +35,21 @@
 <script>
 import { displayDefault, typeOf } from '@/utils/jms/jobParameters'
 import { inheritedParameters, resourceUrl, revisionUrl } from '@/utils/jms/resourceRevisions'
+import ProvidedByTag from '@/views/ops/Binding/ProvidedByTag.vue'
 
 // Read-only parameters a job template inherits from the script or project it runs, at
 // the pinned revision or the latest published one.
 export default {
   name: 'InheritedParameters',
+  components: { ProvidedByTag },
   props: {
     kind: { type: String, default: '' },
     resource: { type: String, default: '' },
     version: { type: [Number, String], default: null },
     // Names of the template's own parameters, which override inherited ones.
     overrides: { type: Array, default: () => [] },
+    // Variable names (without jms_) -> the bound variable set providing them.
+    providedBy: { type: Object, default: () => ({}) },
     // Form fields pass a value; the field has none of its own.
     modelValue: { type: [String, Number, Object, Array], default: undefined }
   },

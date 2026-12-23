@@ -11,7 +11,7 @@ const source = await readFile(
 const script = parse(source)
   .descriptor.script.content.replace(/^import .*$/gm, '')
   .replace('export default', 'return')
-const Variable = new Function('AddVariableDialog', script)({})
+const Variable = new Function('AddVariableDialog', 'ProvidedByTag', script)({}, {})
 Variable.render = () => null
 
 function mountVariables(t, initial = []) {

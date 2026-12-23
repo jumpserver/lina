@@ -28,7 +28,9 @@
       </template>
     </div>
     <template #footer>
-      <el-button @click="$emit('diff', version)">{{ $t('OpsRevision.CompareWithDraft') }}</el-button>
+      <el-button @click="$emit('diff', version)">{{
+        $t('OpsRevision.CompareWithDraft')
+      }}</el-button>
       <el-button v-if="canEdit" type="warning" @click="$emit('revert', version)">
         {{ $t('OpsRevision.RevertDraft') }}
       </el-button>
@@ -40,13 +42,8 @@
 import Dialog from '@/components/Dialog'
 import { toSafeLocalDateStr } from '@/composables/useDateTime'
 import { useVModel } from '@/utils/vue/useVModel'
-import {
-  formatParameters,
-  formatRevisionValue,
-  revisionLabel,
-  revisionUrl
-} from '@/utils/jms/resourceRevisions'
-import { revisionFieldLabels } from './labels'
+import { formatFieldValue, revisionLabel, revisionUrl } from '@/utils/jms/resourceRevisions'
+import { bindingNamesOf, revisionFieldLabels } from './labels'
 
 // The content of one published revision.
 export default {
@@ -64,7 +61,7 @@ export default {
     return { iVisible: useVModel(props, emit, 'visible') }
   },
   data() {
-    return { revision: null }
+    return { revision: null, bindingNames: {} }
   },
   computed: {
     label() {
@@ -81,10 +78,7 @@ export default {
         .map((field) => ({
           field,
           label: labels[field] || field,
-          value:
-            field === 'parameters'
-              ? formatParameters(content[field])
-              : formatRevisionValue(content[field])
+          value: formatFieldValue(field, content[field], this.bindingNames)
         }))
     },
     files() {
@@ -92,6 +86,9 @@ export default {
     }
   },
   async mounted() {
+    bindingNamesOf(this, this.kind, this.resource).then((names) => {
+      this.bindingNames = names
+    })
     this.revision = await this.$axios.get(revisionUrl(this.kind, this.resource.id, this.version))
   }
 }

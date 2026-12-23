@@ -19,7 +19,7 @@
       type="warning"
     />
     <AutoDetailCard :excludes="excludes" :fields="detailFields" :object="object" :url="url" />
-    <template v-if="hasSummary || rerun.rerun || parameters.length" #right>
+    <template v-if="hasSummary || rerun.rerun || parameters.length || hasBindings" #right>
       <QuickActions
         v-if="rerun.rerun"
         :actions="quickActions"
@@ -41,6 +41,12 @@
             {{ displayValue(item.value) }}
           </span>
         </div>
+      </IBox>
+      <IBox v-if="hasBindings" :title="$t('OpsCredential.Bindings')" class="execution-bindings">
+        <BindingsSummary
+          :credentials="object.bindings.credentials || []"
+          :variable-sets="object.bindings.variable_sets || []"
+        />
       </IBox>
       <IBox
         v-if="hostResults"
@@ -205,6 +211,7 @@ import { describeRunOptions, isDryRun } from '@/utils/jms/runOptions'
 import { formatParameterValue, parameterErrors, parameterRows } from '@/utils/jms/jobParameters'
 import { executionRevisions } from '@/utils/jms/resourceRevisions'
 import ExecutionRevisions from '@/views/ops/Revision/ExecutionRevisions.vue'
+import BindingsSummary from '@/views/ops/Binding/BindingsSummary.vue'
 
 export default {
   components: {
@@ -212,7 +219,8 @@ export default {
     IBox,
     AutoDetailCard,
     QuickActions,
-    Dialog
+    Dialog,
+    BindingsSummary
   },
   inject: { openExecutionHosts: { default: null } },
   props: {
@@ -234,7 +242,8 @@ export default {
         'template_revision',
         'script_revision',
         'project_revision',
-        'is_draft_run'
+        'is_draft_run',
+        'bindings'
       ],
       detailFields: [
         'task_id',
@@ -293,6 +302,11 @@ export default {
     },
     hostResults() {
       return hasHostResults(this.object)
+    },
+    // The variable sets and credentials the run used (names and kinds, never values).
+    hasBindings() {
+      const bindings = this.object.bindings || {}
+      return Boolean(bindings.variable_sets?.length || bindings.credentials?.length)
     },
     rerun() {
       return rerunState(this.object)

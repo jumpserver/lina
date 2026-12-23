@@ -11,7 +11,19 @@
     />
     <AutoDetailCard :fields="detailFields" :object="object" :url="url" />
     <IBox :title="$tc('Variable')">
-      <Variable v-model="object.variable" :disable-edit="!canEdit" @input="updateVariable" />
+      <Variable
+        v-model="object.variable"
+        :disable-edit="!canEdit"
+        :provided-by="providedBy"
+        @input="updateVariable"
+      />
+    </IBox>
+    <IBox :title="$t('OpsCredential.Bindings')">
+      <BindingsSummary
+        :binding-variables="object.binding_variables || []"
+        :credentials="object.credentials || []"
+        :variable-sets="object.variable_sets || []"
+      />
     </IBox>
   </TwoCol>
 </template>
@@ -22,11 +34,14 @@ import AutoDetailCard from '@/components/Cards/DetailCard/auto'
 import TwoCol from '@/layout/components/Page/TwoColPage.vue'
 import Variable from '@/views/ops/Template/components/Variable.vue'
 import { entryDisplay } from '@/utils/jms/playbookEntry'
+import { providedBy } from '@/utils/jms/credentials'
+import BindingsSummary from '@/views/ops/Binding/BindingsSummary.vue'
 
 export default {
   components: {
     TwoCol,
     IBox,
+    BindingsSummary,
     Variable,
     AutoDetailCard
   },
@@ -87,6 +102,9 @@ export default {
   computed: {
     cardTitle() {
       return this.object.name
+    },
+    providedBy() {
+      return providedBy(this.object.binding_variables)
     }
   },
   methods: {

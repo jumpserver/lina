@@ -29,6 +29,8 @@ import { copyTemplateVariable } from '@/utils/jms/jobParameters'
 import InheritedParameters from '@/views/ops/Revision/InheritedParameters.vue'
 import RevisionPinSelect from '@/views/ops/Revision/RevisionPinSelect.vue'
 import { usesScript } from '@/utils/jms/resourceRevisions'
+import { bindingIds, providedByVariableSets } from '@/utils/jms/credentials'
+import BindingSelect from '@/views/ops/Binding/BindingSelect.vue'
 
 export default {
   components: {
@@ -65,6 +67,8 @@ export default {
             'parameters'
           ]
         ],
+        // Variable sets and credentials of the workspace the runs use.
+        [this.$t('OpsCredential.Bindings'), ['variable_sets', 'credentials']],
         // Ansible options of every run (forks, dry run, tags, host limit); folded by default.
         [this.$t('OpsRunOptions.Title'), RUN_OPTION_FIELD_NAMES, { collapsed: true }],
         [this.$t('Plan'), ['run_after_save', 'is_periodic', 'interval', 'crontab']],
@@ -86,6 +90,8 @@ export default {
         script_source: 'inline',
         script_revision: null,
         project_revision: null,
+        variable_sets: [],
+        credentials: [],
         ...unpackRunOptions({})
       },
       fieldsMeta: {
@@ -174,7 +180,25 @@ export default {
           helpText: this.$t('OpsRevision.InheritedParametersHelp'),
           hidden: (formValue) =>
             formValue.type === 'playbook' ? !formValue.playbook : !usesScript(formValue),
-          el: { kind: '', resource: '', version: null, overrides: [] }
+          el: { kind: '', resource: '', version: null, overrides: [], providedBy: {} }
+        },
+        variable_sets: {
+          component: BindingSelect,
+          label: this.$t('OpsVariableSet.Title'),
+          helpText: this.$t('OpsCredential.VariableSetsHelp'),
+          hidden: () => this.instantTask,
+          el: { url: '/api/v1/ops/variable-sets/', ordered: true },
+          on: {
+            // Parameters show which variable set provides them, as bound right now.
+            resolved: ([items]) => this.setProvidedBy(items)
+          }
+        },
+        credentials: {
+          component: BindingSelect,
+          label: this.$t('OpsCredential.Title'),
+          helpText: this.$t('OpsCredential.CredentialsHelp'),
+          hidden: () => this.instantTask,
+          el: { url: '/api/v1/ops/credentials/' }
         },
         module: {
           label: this.$t('Module'),
@@ -298,6 +322,7 @@ export default {
         },
         variable: {
           component: Variable,
+          el: { providedBy: {} },
           on: {
             change: ([variables]) => this.setOverrides(variables)
           }
@@ -371,7 +396,9 @@ export default {
         const script = value.script?.id || value.script || ''
         this.scriptId = script
         const type = value.type?.value ?? value.type
-        if (type === 'playbook' && playbook) this.setSource('project', playbook, value.project_revision)
+        if (type === 'playbook' && playbook) {
+          this.setSource('project', playbook, value.project_revision)
+        }
         if (type === 'adhoc' && script) this.setSource('script', script, value.script_revision)
         this.setOverrides(value.variable)
         return {
@@ -390,6 +417,9 @@ export default {
           data.script_revision = null
         }
         if (data.type !== 'playbook') data.project_revision = null
+        data.variable_sets = bindingIds(data.variable_sets)
+        data.credentials = bindingIds(data.credentials)
+        delete data.binding_variables
         delete data.script_source
         delete data.inherited_parameters
         const runOptions = packRunOptions(data, data.type)
@@ -454,6 +484,11 @@ export default {
         resource: id || '',
         version: pinned
       })
+    },
+    setProvidedBy(items) {
+      const providedBy = providedByVariableSets(items)
+      this.fieldsMeta.variable.el.providedBy = providedBy
+      this.fieldsMeta.inherited_parameters.el.providedBy = providedBy
     },
     setOverrides(variables) {
       this.fieldsMeta.inherited_parameters.el.overrides = (variables || []).map(

@@ -81,7 +81,7 @@ import {
   DRAFT,
   revisionsUrl
 } from '@/utils/jms/resourceRevisions'
-import { FILE_STATUS_TYPES, fileStatusLabels, revisionFieldLabels } from './labels'
+import { bindingNamesOf, FILE_STATUS_TYPES, fileStatusLabels, revisionFieldLabels } from './labels'
 import UnifiedDiff from './UnifiedDiff.vue'
 
 // Compares two revisions of a resource, or a revision and the draft.
@@ -106,6 +106,7 @@ export default {
       iFrom: String(this.from || latest || DRAFT),
       iTo: String(this.to || DRAFT),
       revisions: [],
+      bindingNames: {},
       diff: null,
       error: '',
       loading: false,
@@ -124,7 +125,7 @@ export default {
       return [draft, ...versions]
     },
     rows() {
-      return diffFieldRows(this.diff, revisionFieldLabels(this))
+      return diffFieldRows(this.diff, revisionFieldLabels(this), this.bindingNames)
     },
     files() {
       return this.diff?.files || []
@@ -138,6 +139,9 @@ export default {
   },
   async mounted() {
     this.revisions = await this.$axios.get(revisionsUrl(this.kind, this.resource.id))
+    bindingNamesOf(this, this.kind, this.resource).then((names) => {
+      this.bindingNames = names
+    })
     await this.load()
   },
   methods: {

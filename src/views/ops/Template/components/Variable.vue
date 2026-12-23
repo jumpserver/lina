@@ -10,8 +10,12 @@
         <el-table-column show-overflow-tooltip :label="$t('OpsJobParameters.Group')" prop="group">
           <template #default="scope">{{ scope.row.group || '-' }}</template>
         </el-table-column>
-        <el-table-column show-overflow-tooltip :label="$tc('DefaultValue')" prop="default_value">
-          <template #default="scope">{{ defaultLabel(scope.row) }}</template>
+        <!-- A bound variable set can provide the value of a parameter left empty. -->
+        <el-table-column :label="$tc('DefaultValue')" min-width="160" prop="default_value">
+          <template #default="scope">
+            <span>{{ defaultLabel(scope.row) }}</span>
+            <ProvidedByTag :name="scope.row.var_name" :provided-by="providedBy" />
+          </template>
         </el-table-column>
         <el-table-column
           v-if="!disableEdit"
@@ -53,12 +57,14 @@
 
 <script>
 import AddVariableDialog from './AddVariableDialog'
+import ProvidedByTag from '@/views/ops/Binding/ProvidedByTag.vue'
 import { displayDefault, typeOf } from '@/utils/jms/jobParameters'
 
 export default {
   name: 'Variable',
   components: {
-    AddVariableDialog
+    AddVariableDialog,
+    ProvidedByTag
   },
   props: {
     modelValue: {
@@ -68,6 +74,11 @@ export default {
     disableEdit: {
       type: Boolean,
       default: false
+    },
+    // Variable names (without jms_) -> the bound variable set providing them.
+    providedBy: {
+      type: Object,
+      default: () => ({})
     }
   },
   data() {

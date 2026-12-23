@@ -132,19 +132,33 @@ export function formatParameters(value) {
     .join('\n')
 }
 
+// Binding fields of job template revisions: lists of ids.
+export const BINDING_FIELDS = ['variable_sets', 'credentials']
+
+/**
+ * A field value of a revision as text. `names` maps binding fields to known
+ * `[{ id, name }]`; their ids show as names, one per line (unknown ids stay ids: deleted,
+ * or not visible to the user).
+ */
+export function formatFieldValue(field, value, names = {}) {
+  if (field === 'parameters') return formatParameters(value)
+  if (BINDING_FIELDS.includes(field) && Array.isArray(value)) {
+    const known = new Map((names?.[field] || []).map((item) => [String(item.id), item.name]))
+    return value.map((id) => known.get(String(id)) || String(id)).join('\n')
+  }
+  return formatRevisionValue(value)
+}
+
 // Field rows of a diff response, with display labels; `labels` maps field names.
-export function diffFieldRows(diff, labels = {}) {
+export function diffFieldRows(diff, labels = {}, names = {}) {
   const fields = Array.isArray(diff?.fields) ? diff.fields : []
-  return fields.map((item) => {
-    const format = item.field === 'parameters' ? formatParameters : formatRevisionValue
-    return {
-      field: item.field,
-      label: labels[item.field] || item.field,
-      from: format(item.from),
-      to: format(item.to),
-      diff: item.diff || ''
-    }
-  })
+  return fields.map((item) => ({
+    field: item.field,
+    label: labels[item.field] || item.field,
+    from: formatFieldValue(item.field, item.from, names),
+    to: formatFieldValue(item.field, item.to, names),
+    diff: item.diff || ''
+  }))
 }
 
 // How a diff side is named: `draft`, or a version number.

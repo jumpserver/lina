@@ -169,7 +169,7 @@ export default {
       meta: {
         title: i18n.t('Resource'),
         icon: 'nav-template',
-        permissions: ['ops.view_script|ops.view_project']
+        permissions: ['ops.view_script|ops.view_project|ops.view_variableset|ops.view_credential']
       },
       children: [
         {
@@ -260,6 +260,102 @@ export default {
                 title: i18n.t('PlaybookProjectDetail'),
                 permissions: ['ops.view_project'],
                 activeMenu: '/jobs/projects'
+              }
+            )
+          ]
+        },
+        {
+          path: '/jobs/variable-sets',
+          component: empty,
+          redirect: { name: 'VariableSetList' },
+          meta: {
+            title: i18n.t('OpsVariableSet.Title'),
+            icon: 'nav-sliders',
+            permissions: ['ops.view_variableset']
+          },
+          children: [
+            {
+              path: '',
+              name: 'VariableSetList',
+              component: () => import('@/views/ops/VariableSet/VariableSetList.vue'),
+              meta: { title: i18n.t('OpsVariableSet.Title'), permissions: ['ops.view_variableset'] }
+            },
+            hiddenPage(
+              'create',
+              'VariableSetCreate',
+              () => import('@/views/ops/VariableSet/VariableSetCreateUpdate.vue'),
+              {
+                title: i18n.t('OpsVariableSet.Create'),
+                permissions: ['ops.add_variableset'],
+                activeMenu: '/jobs/variable-sets'
+              }
+            ),
+            hiddenPage(
+              ':id/update',
+              'VariableSetUpdate',
+              () => import('@/views/ops/VariableSet/VariableSetCreateUpdate.vue'),
+              {
+                title: i18n.t('OpsVariableSet.Update'),
+                permissions: ['ops.change_variableset'],
+                activeMenu: '/jobs/variable-sets'
+              }
+            ),
+            hiddenPage(
+              ':id',
+              'VariableSetDetail',
+              () => import('@/views/ops/VariableSet/VariableSetDetail/index.vue'),
+              {
+                title: i18n.t('OpsVariableSet.Detail'),
+                permissions: ['ops.view_variableset'],
+                activeMenu: '/jobs/variable-sets'
+              }
+            )
+          ]
+        },
+        {
+          path: '/jobs/credentials',
+          component: empty,
+          redirect: { name: 'CredentialList' },
+          meta: {
+            title: i18n.t('OpsCredential.Title'),
+            icon: 'nav-key',
+            permissions: ['ops.view_credential']
+          },
+          children: [
+            {
+              path: '',
+              name: 'CredentialList',
+              component: () => import('@/views/ops/Credential/CredentialList.vue'),
+              meta: { title: i18n.t('OpsCredential.Title'), permissions: ['ops.view_credential'] }
+            },
+            hiddenPage(
+              'create',
+              'CredentialCreate',
+              () => import('@/views/ops/Credential/CredentialCreateUpdate.vue'),
+              {
+                title: i18n.t('OpsCredential.Create'),
+                permissions: ['ops.add_credential'],
+                activeMenu: '/jobs/credentials'
+              }
+            ),
+            hiddenPage(
+              ':id/update',
+              'CredentialUpdate',
+              () => import('@/views/ops/Credential/CredentialCreateUpdate.vue'),
+              {
+                title: i18n.t('OpsCredential.Update'),
+                permissions: ['ops.change_credential'],
+                activeMenu: '/jobs/credentials'
+              }
+            ),
+            hiddenPage(
+              ':id',
+              'CredentialDetail',
+              () => import('@/views/ops/Credential/CredentialDetail/index.vue'),
+              {
+                title: i18n.t('OpsCredential.Detail'),
+                permissions: ['ops.view_credential'],
+                activeMenu: '/jobs/credentials'
               }
             )
           ]
