@@ -4775,7 +4775,9 @@
     "LoginLockout": "登入失敗觸發鎖定",
     "LoginLockoutHelp": "登入或 MFA 驗證失敗次數達到上限，導致使用者或 IP 位址遭鎖定時傳送通知",
     "ComponentHealthAlert": "元件健康檢查異常",
-    "ComponentHealthAlertHelp": "定期檢查發現元件離線，或 CPU 負載、記憶體使用率、磁碟使用率達到警示閾值時傳送通知"
+    "ComponentHealthAlertHelp": "定期檢查發現元件離線，或 CPU 負載、記憶體使用率、磁碟使用率達到警示閾值時傳送通知",
+    "WebhookAutoDisabled": "Webhook 自動停用",
+    "WebhookAutoDisabledHelp": "Webhook 連續多次傳送失敗而被系統自動停用時傳送通知。手動停用時不傳送通知。"
   },
   "SiteInfo": "站台資訊",
   "UseCurrentSite": "填入目前站台網址",
@@ -5654,7 +5656,9 @@
     "Payload": "事件內容",
     "AllEvents": "全部事件",
     "SelectedEvents": "指定事件",
-    "AllEventsHelp": "接收所有事件，包括之後版本新增的事件類型。"
+    "AllEventsHelp": "接收所有事件，包括之後版本新增的事件類型。",
+    "EventSubscriptions": "訂閱事件",
+    "SelectCurrentEvents": "全選目前的事件"
   },
   "InheritPlatformSettings": "繼承平台設定",
   "InheritPlatformSettingsHelp": "留空時，使用各資產所屬平台的設定。",

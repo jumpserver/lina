@@ -61,9 +61,12 @@ class StrategyPersistSelection extends StrategyAbstract {
 
     const shouldSelectAll = currentPageSelectedCount < selectableRows.length
 
+    this.elTable?.clearSelection()
+
     if (shouldSelectAll) {
       selectableRows.forEach((row) => {
         if (!selectedIds.has(row[id])) selected.push(row)
+        this.elTable.toggleRowSelection(row, true)
         this.elDataTable.$emit('toggle-row-selection', true, row)
       })
     } else {
@@ -78,7 +81,6 @@ class StrategyPersistSelection extends StrategyAbstract {
       this.elDataTable.selected = newSelected
     }
 
-    this.updateElTableSelection()
     this.elDataTable.$emit('selection-change', this.elDataTable.selected)
   }
 
@@ -110,13 +112,12 @@ class StrategyPersistSelection extends StrategyAbstract {
   }
 
   updateElTableSelection() {
-    const { data, id, selected, inheritedSelection } = this.elDataTable
+    const { data, id, selected } = this.elDataTable
     const selectedIds = new Set(selected.map((r) => r[id]))
     this.elTable?.clearSelection()
 
     data.forEach((row) => {
-      // Inherited rows are checked visually but never become individual selections.
-      const shouldBeSelected = selectedIds.has(row[id]) || inheritedSelection?.has(row[id])
+      const shouldBeSelected = selectedIds.has(row[id])
       if (shouldBeSelected) {
         this.elTable.toggleRowSelection(row, true)
       }
