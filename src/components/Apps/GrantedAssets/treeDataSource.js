@@ -90,6 +90,18 @@ function typedResources(nodes) {
   return resources
 }
 
+function nodeSearchDefinition(user, view) {
+  return {
+    url: userPermissionUrl(user, 'assets/'),
+    params: ({ keyword, limit }) => ({
+      tree_view: view,
+      tree_target: 'node',
+      tree_search: keyword,
+      tree_limit: limit
+    })
+  }
+}
+
 function metricsDefinition(user, tree) {
   return {
     method: 'post',
@@ -135,15 +147,7 @@ export function createUserAuthorizationTreeDataSource(request, user) {
           parentKey: parent.treeKey
         })
     },
-    search: {
-      url: userPermissionUrl(user, 'assets/'),
-      params: ({ keyword, limit }) => ({
-        tree_view: 'authorization',
-        tree_target: 'node',
-        tree_search: keyword,
-        tree_limit: limit
-      })
-    },
+    search: nodeSearchDefinition(user, 'authorization'),
     metrics: metricsDefinition(user, 'authorization')
   })
 }
@@ -185,6 +189,7 @@ export function createUserFavoriteTreeDataSource(
         parent_id: nodeResourceId(parent)
       })
     },
+    search: nodeSearchDefinition(user, 'favorites'),
     metrics: metricsDefinition(user, 'favorite')
   }
 

@@ -88,7 +88,7 @@ import Search from './Search'
 
 // Keep the measurement and rendered widths in sync even before the stylesheet loads.
 const headerSizes = {
-  '--organization-min-width': '180px',
+  '--organization-min-width': '150px',
   '--controls-gap': '8px',
   '--search-width': '220px',
   '--search-margin': '5px',
@@ -284,6 +284,11 @@ export default {
         align-items: center;
         max-width: min(100%, 360px, max(var(--organization-min-width), 28vw));
         height: 100%;
+
+        :deep(.el-select__caret svg) {
+          width: 12px;
+          height: 12px;
+        }
       }
 
       // 未找到与之对应的

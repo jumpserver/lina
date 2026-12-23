@@ -764,7 +764,9 @@ export default {
         merged.initialAmounts = null
         merged.loadRoot = load
         merged.loadChildren = load
-        merged.search = load
+        // Eager trees without a search provider already have every visible
+        // node in the filtered root. Keep their search local when linked.
+        if (merged.lazyLoad || merged.search || merged.dataSource?.search) merged.search = load
         // Filtered counts must never authorize operations on an entire subtree.
         if (merged.prepareMenu) merged.readOnly = true
         if (merged.countResource === 'none' && merged.listTreeView !== 'types') {
@@ -2496,7 +2498,11 @@ export default {
       this.normalExpandedNodeIds = null
       return true
     },
-    async loadRoot(refresh = false, freshAmounts = refresh) {
+    loadRoot(refresh = false, freshAmounts = refresh) {
+      this.rootLoadPromise = this.fetchRoot(refresh, freshAmounts)
+      return this.rootLoadPromise
+    },
+    async fetchRoot(refresh, freshAmounts) {
       const requestId = ++this.structureRequestId
       const searchGenerationAtStart = this.searchRequestId
       const searchOwnedTreeAtStart = this.searchMode || this.searchLoading
@@ -3241,10 +3247,12 @@ export default {
 
       const searchLoader = this.treeSetting.search
       const dataSourceSearch = this.treeSetting.dataSource?.search
+      const remoteSearch =
+        typeof searchLoader === 'function' || typeof dataSourceSearch === 'function'
       let filtered
       let metadata = {}
       try {
-        if (typeof searchLoader === 'function' || typeof dataSourceSearch === 'function') {
+        if (remoteSearch) {
           const payload = {
             ...context,
             keyword,
@@ -3282,6 +3290,12 @@ export default {
                 truncated: Boolean(response?.truncated || response?.has_more)
               }
         } else {
+          // Initial loading and list-filter changes can overlap local search.
+          // Filter the new snapshot, never a previous list's results.
+          if (this.structureLoading) {
+            await this.rootLoadPromise
+            if (requestId !== this.searchRequestId) return
+          }
           filtered = await this.filterTreeLocally(
             keyword,
             () => requestId === this.searchRequestId,
@@ -3328,7 +3342,10 @@ export default {
       this.searchMode = true
       this.treeData = filtered.roots
       this.treeNodeCount = filtered.count
-      this.initializeNodeAmounts(filtered.roots)
+      // Normalization moves inline totals off the nodes into a separate map.
+      // Local filtering only changes visibility, so reuse the same totals.
+      if (remoteSearch) this.initializeNodeAmounts(filtered.roots)
+      else this.nodeAmounts = new Map(this.normalNodeAmounts)
       this.treeKey += 1
       if (!(await this.expandSearchTree(requestId))) return
       this.notifySearchState({
@@ -4889,9 +4906,8 @@ export default {
 }
 
 .x-tree__node-label mark {
-  border-radius: 2px;
-  color: inherit;
-  background: var(--el-color-warning-light-7);
+  color: var(--el-color-primary);
+  background: transparent;
 }
 
 // Asset labels keep the tree's font (monospace mixes poorly with folder names and CJK

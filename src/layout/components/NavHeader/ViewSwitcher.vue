@@ -33,7 +33,6 @@
           :command="view"
           :aria-current="view.name === currentViewRoute.name ? 'true' : undefined"
         >
-          <svg-icon class="view-check" icon-class="tree-check" aria-hidden="true" />
           <svg-icon class="view-icon" :icon-class="view.meta.icon" aria-hidden="true" />
           <span>{{ view.meta.title }}</span>
         </el-dropdown-item>
@@ -187,8 +186,7 @@ export default {
 }
 
 .switch-view .view-icon,
-.view-menu .view-icon,
-.view-menu .view-check {
+.view-menu .view-icon {
   flex: none;
   width: 16px;
   height: 16px;
@@ -200,15 +198,12 @@ export default {
   padding: 8px 0;
   background: var(--menu-bg);
 
-  .view-icon {
-    margin-inline: 8px 12px;
-  }
-
   :deep(.el-dropdown-menu__item) {
     --el-dropdown-menuItem-hover-color: var(--menu-text);
 
     min-height: 36px;
-    padding: 6px 16px 6px 12px;
+    padding: 6px 16px;
+    gap: 12px;
     border-radius: 4px;
     white-space: normal;
     overflow-wrap: anywhere;
@@ -223,10 +218,6 @@ export default {
     &:focus-visible:not(:hover) {
       outline: 2px solid var(--menu-text-active);
       outline-offset: -2px;
-    }
-
-    &:not([aria-current]) .view-check {
-      visibility: hidden;
     }
 
     &[aria-current] {

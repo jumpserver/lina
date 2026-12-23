@@ -423,15 +423,38 @@ input[type='file'] {
   }
 }
 
-.el-select-dropdown.switch-org {
-  width: 240px;
+.el-popper.switch-org {
+  box-sizing: border-box;
+  width: max-content;
+  min-width: min(180px, calc(100vw - 24px));
+  max-width: min(300px, calc(100vw - 24px));
 
-  .el-select-dropdown__wrap {
-    // Allow space for management actions, built-in organizations and at least three more.
-    max-height: min(360px, calc(100dvh - 100px));
+  &.el-zoom-in-top-enter-active {
+    transition: none;
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.el-select-dropdown.switch-org {
+  --org-menu-row-height: 32px;
+  --sidebar-row-inset: 1px;
+
+  width: 100%;
+  // Element Plus sets the trigger width as an inline minimum, including in a wide sidebar.
+  min-width: 0 !important;
+
+  .el-select-dropdown__header {
+    padding-bottom: 0;
+    border-bottom: none;
+
+    .el-input {
+      --el-input-height: 28px;
+      contain: inline-size;
+    }
   }
 
-  &:has(.el-select-dropdown__header) .el-select-dropdown__wrap {
+  .el-select-dropdown__wrap {
     max-height: min(360px, calc(100dvh - 144px));
   }
 
@@ -442,24 +465,6 @@ input[type='file'] {
       --el-scrollbar-opacity: 0.65;
       --el-scrollbar-hover-opacity: 0.8;
     }
-  }
-}
-
-@media screen and (max-width: 992px) {
-  .el-popper.switch-org {
-    min-width: min(204px, calc(100vw - 24px));
-  }
-
-  .el-select-dropdown.switch-org {
-    width: auto;
-    max-width: min(350px, calc(100vw - 24px));
-  }
-}
-
-@media screen and (min-width: 992px) {
-  .el-select-dropdown.switch-org {
-    left: 220px !important;
-    max-width: 400px;
   }
 }
 

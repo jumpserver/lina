@@ -116,6 +116,11 @@ export default {
       include_favorite: 1,
       fields: [...assetFields, 'icon_url', 'is_active', 'org_id', 'org_name'].join(',')
     }
+    const onSearchStateChange = ({ truncated, limit }) => {
+      if (truncated) {
+        this.$message.warning(this.$t('NodeAssetTreeSearchNodesTruncated', { limit }))
+      }
+    }
     const commonTreeSetting = {
       childrenPagination: true,
       countResource: 'asset',
@@ -131,7 +136,7 @@ export default {
       showNodeActions: false,
       showPermissionScope: false,
       showRefresh: true,
-      showSearch: false,
+      showSearch: true,
       treeComponent: 'NodeAssetTree'
     }
 
@@ -140,7 +145,6 @@ export default {
       selectedRows: [],
       treeSetting: {
         ...commonTreeSetting,
-        showSearch: true,
         listTreeView: 'authorization',
         dataSource: authorizationTreeDataSource,
         readOnly: true,
@@ -149,11 +153,7 @@ export default {
         treeTitle: this.$t('AssetTree'),
         callback: {
           onSelected: (event, node) => this.handleAuthorizationSelected(node),
-          onSearchStateChange: ({ truncated, limit }) => {
-            if (truncated) {
-              this.$message.warning(this.$t('NodeAssetTreeSearchNodesTruncated', { limit }))
-            }
-          }
+          onSearchStateChange
         }
       },
       additionalTreeViews: [
@@ -185,6 +185,7 @@ export default {
             treeIcon: 'nav-shapes',
             treeTitle: this.$t('TypeTree'),
             callback: {
+              onSearchStateChange,
               onSelected: (event, node) => this.handleTypeSelected(node)
             }
           }
@@ -218,6 +219,7 @@ export default {
             showMenu: (node) => this.isFavoriteFolderNode(node),
             showUpdate: (node) => this.isEditableFavoriteFolderNode(node),
             callback: {
+              onSearchStateChange,
               onSelected: (event, node) => this.handleFavoriteSelected(node)
             }
           }
