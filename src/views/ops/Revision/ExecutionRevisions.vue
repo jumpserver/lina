@@ -14,14 +14,18 @@
     <template v-for="item in items" :key="item.key">
       <el-link
         v-if="linked && item.resourceId"
-        :title="$t('OpsRevision.OpenVersions')"
+        :title="
+          item.commit
+            ? `${$t('OpsRevision.OpenVersions')} (${item.commit})`
+            : $t('OpsRevision.OpenVersions')
+        "
         type="primary"
         underline="hover"
         @click.stop="open(item)"
       >
         {{ item.text }}
       </el-link>
-      <span v-else>{{ item.text }}</span>
+      <span v-else :title="item.commit || undefined">{{ item.text }}</span>
     </template>
     <span v-if="!items.length && !execution.is_draft_run">-</span>
   </span>
@@ -29,6 +33,7 @@
 
 <script>
 import { executionRevisions } from '@/utils/jms/resourceRevisions'
+import { withCommit } from '@/utils/jms/gitProjects'
 
 const ROUTES = {
   jobTemplate: 'JobDetail',
@@ -60,9 +65,10 @@ export default {
         project: (version) => this.$t('OpsRevision.ProjectVersion', { version }),
         inventory: (version) => this.$t('OpsInventory.InventoryVersion', { version })
       }
+      // Revisions of Git projects are commits: `v3 · abc1234`.
       return executionRevisions(this.execution).map((item) => ({
         ...item,
-        text: labels[item.kind](`v${item.version}`)
+        text: labels[item.kind](withCommit(`v${item.version}`, item.commit))
       }))
     }
   },

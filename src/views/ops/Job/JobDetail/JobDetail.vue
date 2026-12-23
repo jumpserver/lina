@@ -32,6 +32,7 @@
 </template>
 
 <script>
+import { markRaw } from 'vue'
 import { IBox } from '@/components'
 import AutoDetailCard from '@/components/Cards/DetailCard/auto'
 import TwoCol from '@/layout/components/Page/TwoColPage.vue'
@@ -40,6 +41,7 @@ import { entryDisplay } from '@/utils/jms/playbookEntry'
 import { providedBy } from '@/utils/jms/credentials'
 import BindingsSummary from '@/views/ops/Binding/BindingsSummary.vue'
 import TemplateTargetsSummary from '@/views/ops/Inventory/components/TemplateTargetsSummary.vue'
+import RevisionPinText from '@/views/ops/Revision/RevisionPinText.vue'
 
 export default {
   components: {
@@ -83,7 +85,11 @@ export default {
               },
               {
                 key: this.$t('OpsRevision.Fields.project_revision'),
-                value: this.pinText(this.object.project_revision)
+                // Git project revisions show their commit.
+                component: markRaw(RevisionPinText),
+                kind: 'project',
+                resource: (this.object.project || this.object.playbook)?.id || '',
+                version: this.object.project_revision || null
               }
             ]
           : []),

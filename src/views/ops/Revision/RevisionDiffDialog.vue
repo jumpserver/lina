@@ -81,6 +81,7 @@ import {
   DRAFT,
   revisionsUrl
 } from '@/utils/jms/resourceRevisions'
+import { revisionOptionLabel } from '@/utils/jms/gitProjects'
 import { bindingNamesOf, FILE_STATUS_TYPES, fileStatusLabels, revisionFieldLabels } from './labels'
 import UnifiedDiff from './UnifiedDiff.vue'
 
@@ -120,7 +121,7 @@ export default {
       const draft = { value: DRAFT, label: this.$t('OpsRevision.Draft') }
       const versions = this.revisions.map((item) => ({
         value: String(item.version),
-        label: item.changelog ? `v${item.version} · ${item.changelog}` : `v${item.version}`
+        label: revisionOptionLabel(item)
       }))
       return [draft, ...versions]
     },
