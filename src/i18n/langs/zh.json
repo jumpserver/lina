@@ -5685,5 +5685,14 @@
   "InheritPlatformSettingsHelp": "留空时，使用各资产所属平台的设置。",
   "WFWithdrawConfirm": "确认撤回工单 {number} 吗？",
   "WFWaitingForApprover": "等待{name}处理",
-  "WFRequestWithdrawn": "申请已撤回"
+  "WFRequestWithdrawn": "申请已撤回",
+  "SessionCommandCount": {
+    "Recalculate": "校准命令数量",
+    "Recalculated": "校准后的命令数量为 {total} 条。",
+    "StillActive": "会话结束后才能校准命令数量。",
+    "Changed": "校准期间命令数量发生变化，请重试。",
+    "Lower": "查到的命令记录少于已上报的数量，已保留原值。",
+    "Unavailable": "命令存储不可用，请稍后重试。",
+    "Failed": "命令数量校准失败，请重试。"
+  }
 }

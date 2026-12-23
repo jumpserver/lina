@@ -5753,5 +5753,14 @@
   "InheritPlatformSettingsHelp": "Laissez ce champ vide pour utiliser le paramètre de la plateforme de chaque actif.",
   "WFWithdrawConfirm": "Retirer le ticket {number} ?",
   "WFWaitingForApprover": "En attente de l’avis de {name}",
-  "WFRequestWithdrawn": "Demande retirée"
+  "WFRequestWithdrawn": "Demande retirée",
+  "SessionCommandCount": {
+    "Recalculate": "Recalculer le nombre de commandes",
+    "Recalculated": "Le nombre de commandes après recalcul est de {total}.",
+    "StillActive": "Attendez la fin de la session pour recalculer le nombre de commandes.",
+    "Changed": "Le nombre de commandes a changé pendant le calcul. Réessayez.",
+    "Lower": "Le nombre de commandes enregistrées est inférieur au nombre signalé. Le total initial a été conservé.",
+    "Unavailable": "Le stockage des commandes est indisponible. Réessayez plus tard.",
+    "Failed": "Impossible de recalculer le nombre de commandes. Réessayez."
+  }
 }

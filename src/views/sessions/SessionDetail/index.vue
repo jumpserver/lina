@@ -6,7 +6,7 @@
     :heading="heading"
   >
     <keep-alive>
-      <component :is="config.activeMenu" :object="sessionData" />
+      <component :is="config.activeMenu" :object="sessionData" @recalculated="onRecalculated" />
     </keep-alive>
   </GenericDetailPage>
 </template>
@@ -21,6 +21,7 @@ import SessionJoinRecords from './SessionJoinRecords'
 
 export default {
   name: 'SessionDetail',
+  emits: ['reload-table'],
   components: {
     GenericDetailPage,
     SessionCommands,
@@ -66,6 +67,11 @@ export default {
       }
     }
   },
-  methods: {}
+  methods: {
+    onRecalculated({ command_amount, has_command }) {
+      Object.assign(this.sessionData, { command_amount, has_command })
+      this.$emit('reload-table')
+    }
+  }
 }
 </script>

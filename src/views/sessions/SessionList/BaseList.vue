@@ -80,7 +80,7 @@ export default {
             formatter: DetailFormatter,
             formatterArgs: {
               drawer: true,
-              can: this.$hasPerm('assets.view_asset'),
+              can: this.$hasPerm('terminal.view_session'),
               getTitle: ({ row, col, cellValue, index }) => {
                 return index + 1
               },

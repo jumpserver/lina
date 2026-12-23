@@ -5666,5 +5666,14 @@
   "InheritPlatformSettingsHelp": "空欄にすると、各資産が属するプラットフォームの設定が適用されます。",
   "WFWithdrawConfirm": "チケット {number} を取り下げますか？",
   "WFWaitingForApprover": "{name} の承認待ち",
-  "WFRequestWithdrawn": "申請を取り下げました"
+  "WFRequestWithdrawn": "申請を取り下げました",
+  "SessionCommandCount": {
+    "Recalculate": "コマンド数を再集計",
+    "Recalculated": "再集計後のコマンド数は {total} 件です。",
+    "StillActive": "セッション終了後にコマンド数を再集計できます。",
+    "Changed": "再集計中にコマンド数が変わりました。もう一度お試しください。",
+    "Lower": "記録されたコマンド数が報告済みの件数より少ないため、元の件数を維持しました。",
+    "Unavailable": "コマンドストレージを利用できません。しばらくしてからもう一度お試しください。",
+    "Failed": "コマンド数を再集計できませんでした。もう一度お試しください。"
+  }
 }

@@ -5660,5 +5660,14 @@
   "InheritPlatformSettingsHelp": "Deje este campo en blanco para usar la configuración de la plataforma de cada activo.",
   "WFWithdrawConfirm": "¿Retirar el ticket {number}?",
   "WFWaitingForApprover": "En espera de la revisión de {name}",
-  "WFRequestWithdrawn": "Solicitud retirada"
+  "WFRequestWithdrawn": "Solicitud retirada",
+  "SessionCommandCount": {
+    "Recalculate": "Recalcular el total de comandos",
+    "Recalculated": "El total de comandos recalculado es {total}.",
+    "StillActive": "Espere a que termine la sesión para recalcular el total de comandos.",
+    "Changed": "El total de comandos cambió durante el recálculo. Vuelva a intentarlo.",
+    "Lower": "Se encontraron menos registros de comandos de los notificados. Se conservó el total original.",
+    "Unavailable": "El almacenamiento de comandos no está disponible. Vuelva a intentarlo más tarde.",
+    "Failed": "No se pudo recalcular el total de comandos. Vuelva a intentarlo."
+  }
 }
