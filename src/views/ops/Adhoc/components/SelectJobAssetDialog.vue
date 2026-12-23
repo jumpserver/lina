@@ -91,6 +91,7 @@
       v-model:visible="dialogVisible"
       :base-url="baseUrl"
       :allow-nodes="allowNodes"
+      :initial-batch="lastBatch"
       :initial-rows="allowNodes ? selectedRows : undefined"
       :page-size="defaultPageSize"
       settings-cache-key="job-asset-select-dialog"
@@ -137,6 +138,7 @@ export default {
   data() {
     return {
       dialogVisible: false,
+      lastBatch: null,
       selectAssetRows: [],
       selectAssets: [...this.value]
     }
@@ -177,10 +179,11 @@ export default {
     handleClick() {
       this.dialogVisible = true
     },
-    handleConfirm(valueSelected, rowsAdd) {
+    handleConfirm(valueSelected, rowsAdd, batch = null) {
       if (valueSelected === undefined) {
         return
       }
+      this.lastBatch = batch
       this.$emit('change', valueSelected)
       const rowsById = new Map(this.selectAssetRows.map((row) => [row.id, row]))
       for (const row of rowsAdd) rowsById.set(row.id, row)

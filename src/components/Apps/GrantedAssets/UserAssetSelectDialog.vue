@@ -63,6 +63,7 @@ export default {
       default: () => []
     },
     allowNodes: Boolean,
+    initialBatch: Object,
     initialRows: Array,
     title: {
       type: String,
@@ -131,10 +132,25 @@ export default {
       }
     }
 
+    const selectedNodes = []
+    const manualRows = new Map(this.initialRows?.map((row) => [row.id, row]))
+    const excludedIds = new Set()
+    if (this.initialBatch) {
+      // The sidebar may have unchecked or removed assets since the last confirmation.
+      const checkedIds = new Set(this.value)
+      for (const node of this.initialBatch.nodes) {
+        if (!node.assets.some((row) => checkedIds.has(row.id))) continue
+        selectedNodes.push(node)
+        for (const { id } of node.assets) {
+          if (!checkedIds.has(id)) excludedIds.add(id)
+          if (!this.initialBatch.manualIds.has(id)) manualRows.delete(id)
+        }
+      }
+    }
     return {
-      selectedNodes: [],
-      manualRows: new Map(this.initialRows?.map((row) => [row.id, row])),
-      excludedIds: new Set(),
+      selectedNodes,
+      manualRows,
+      excludedIds,
       nodeRequest: null,
       treeSetting: {
         ...commonTreeSetting,
@@ -311,6 +327,13 @@ export default {
       this.$refs.assetDialog?.updateTableUrl(getTypeAssetsUrl(this.baseUrl, node))
     },
     handleConfirm(assetIds, assetRows) {
+      if (this.allowNodes && this.activeNodes.length) {
+        this.$emit('confirm', assetIds, assetRows, {
+          nodes: this.activeNodes,
+          manualIds: new Set(this.manualRows.keys())
+        })
+        return
+      }
       this.$emit('confirm', assetIds, assetRows)
     },
     handleCancel() {
