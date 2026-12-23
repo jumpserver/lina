@@ -9,12 +9,12 @@
       <span>{{ loadError }}</span>
       <el-button size="small" @click="load">{{ $t('Retry') }}</el-button>
     </div>
-    <div v-else-if="!visibleCategories.length" class="subscription-state" role="status">
+    <div v-else-if="!categories.length" class="subscription-state" role="status">
       {{ $t('SubscriptionSettings.Empty') }}
     </div>
     <template v-else>
       <section
-        v-for="category in visibleCategories"
+        v-for="category in categories"
         :key="category.category"
         class="subscription-group"
         @reveal-setting="collapsed[category.category] = false"
@@ -155,12 +155,7 @@ export default {
       return subscriptionCategories(this.$t)
     },
     events() {
-      return subscriptionEvents(this.$t, this.$store.getters.hasValidLicense)
-    },
-    visibleCategories() {
-      return this.$store.getters.hasValidLicense
-        ? this.categories
-        : this.categories.filter((category) => category.category !== 'Webhook')
+      return subscriptionEvents(this.$t)
     },
     channels() {
       const channels = [{ name: 'site_msg', name_display: this.$t('SubscriptionSettings.Inbox') }]

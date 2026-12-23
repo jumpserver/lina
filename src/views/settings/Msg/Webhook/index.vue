@@ -1,6 +1,5 @@
 <template>
   <ListTable
-    v-if="$store.getters.hasValidLicense && $hasPerm('notifications.view_webhook')"
     ref="ListTable"
     :create-drawer="createDrawer"
     :detail-drawer="detailDrawer"

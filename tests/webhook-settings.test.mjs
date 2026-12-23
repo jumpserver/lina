@@ -54,10 +54,39 @@ async function eventSelector(value) {
   return vm
 }
 
-test('the webhook alert has a searchable description only for licensed subscriptions', () => {
-  assert.equal(subscriptionEvents(t, false).WebhookDisabledMessage, undefined)
-  const alert = subscriptionEvents(t, true).WebhookDisabledMessage
-  assert.equal(subscriptionCategories(t)[alert.category], 'Webhooks.Webhook')
+test('settings search separates webhook access from the static subscription alert', async () => {
+  const source = await readFile(new URL('../../search/index.js', base), 'utf8')
+  const getters = { hasValidLicense: false }
+  const { pageTabs, subscriptions } = new Function(
+    'i18n',
+    'store',
+    'hasPermission',
+    'subscriptionCategories',
+    'subscriptionEvents',
+    source
+      .replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"]\s*$/gm, '')
+      .replace('export async', 'async') + '\nreturn { pageTabs, subscriptions }'
+  )(
+    { global: { t } },
+    { getters },
+    (perm) => perm === 'notifications.view_webhook',
+    subscriptionCategories,
+    subscriptionEvents
+  )
+  assert.deepEqual(
+    pageTabs('Msg', {}, []).map(({ tab }) => tab),
+    ['Webhook']
+  )
+  const entries = () => {
+    const results = []
+    subscriptions((type, name, info) => results.push({ type, name, ...info }))
+    return results
+  }
+  assert.ok(entries().some(({ variable }) => variable === 'LoginBlockedMessage'))
+  assert.ok(!entries().some(({ section }) => section === 'Webhooks.Webhook'))
+  getters.hasValidLicense = true
+  const alert = entries().find(({ variable }) => variable === 'WebhookDisabledMessage')
+  assert.equal(alert.section, 'Webhooks.Webhook')
   assert.equal(alert.name, 'SubscriptionSettings.WebhookAutoDisabled')
   assert.equal(alert.description, 'SubscriptionSettings.WebhookAutoDisabledHelp')
 })

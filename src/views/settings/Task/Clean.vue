@@ -66,15 +66,12 @@ export default {
         { subgroup: true, description: 'CleanupSettings.AccountsHelp' }
       ]
     ]
-    if (this.$store.getters.hasValidLicense) {
-      fieldsMeta.WEBHOOK_DELIVERY_KEEP_DAYS = field('WebhookDeliveries')
-      fields.push([
-        'CleanupSettings.Notifications',
-        ['WEBHOOK_DELIVERY_KEEP_DAYS'],
-        { subgroup: true, description: 'CleanupSettings.NotificationsHelp' }
-      ])
+    return { fieldsMeta, fields, webhookRetention: field('WebhookDeliveries') }
+  },
+  computed: {
+    numericFields() {
+      return Object.keys(this.fieldsMeta)
     }
-    return { fieldsMeta, numericFields: Object.keys(fieldsMeta), fields }
   },
   methods: {
     normalizeDays(values) {
@@ -86,6 +83,14 @@ export default {
       return values
     },
     setRetentionLimits(meta) {
+      if (meta.WEBHOOK_DELIVERY_KEEP_DAYS && !this.fieldsMeta.WEBHOOK_DELIVERY_KEEP_DAYS) {
+        this.fieldsMeta.WEBHOOK_DELIVERY_KEEP_DAYS = this.webhookRetention
+        this.fields.push([
+          'CleanupSettings.Notifications',
+          ['WEBHOOK_DELIVERY_KEEP_DAYS'],
+          { subgroup: true, description: 'CleanupSettings.NotificationsHelp' }
+        ])
+      }
       // The server can enforce a longer minimum retention period for this installation.
       for (const name of this.numericFields) {
         const {

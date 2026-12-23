@@ -1,7 +1,7 @@
 // Fixed event definitions only. Subscription records contain recipients and
 // delivery preferences and must never be used to build search results.
-export function subscriptionEvents(t, licensed) {
-  const events = {
+export function subscriptionEvents(t) {
+  return {
     CommandAlertMessage: {
       category: 'terminal',
       name: t('SubscriptionSettings.SessionCommandRejected'),
@@ -26,16 +26,13 @@ export function subscriptionEvents(t, licensed) {
       category: 'Components',
       name: t('SubscriptionSettings.ComponentHealthAlert'),
       description: t('SubscriptionSettings.ComponentHealthAlertHelp')
-    }
-  }
-  if (licensed) {
-    events.WebhookDisabledMessage = {
+    },
+    WebhookDisabledMessage: {
       category: 'Webhook',
       name: t('SubscriptionSettings.WebhookAutoDisabled'),
       description: t('SubscriptionSettings.WebhookAutoDisabledHelp')
     }
   }
-  return events
 }
 
 export function subscriptionCategories(t) {
