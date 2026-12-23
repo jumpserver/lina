@@ -2,6 +2,7 @@ import { onActivated, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useStore } from 'vuex'
 import { scopedLocalStorage } from '@/utils/storage'
+import { treeSearchLimit } from './XTree/config'
 
 const grantedList = /^\/api\/v1\/perms\/users\/(?:self|my|[0-9a-f-]{36})\/assets\/$/i
 const labeledLists =
@@ -99,6 +100,17 @@ export function listTreeParams(state, setting, assetScope) {
 export function listTreeLoader(vm, params) {
   return async ({ parent, next, keyword, limit, target, signal }) => {
     const query = { ...params }
+    // The auto-expanded root can bring its first page and cursor with it.
+    // Older servers return roots only and XTree loads their children lazily.
+    if (
+      !parent &&
+      !keyword &&
+      !vm.setting.amountColumns &&
+      ['nodes', 'assets'].includes(params.tree_view) &&
+      params.tree_display !== 'assets'
+    ) {
+      query.tree_initial_page = 1
+    }
     if (parent) {
       const data = parent.meta?.data
       query.tree_parent = data?.resource_id ?? data?.id ?? parent.id
@@ -116,7 +128,7 @@ export function listTreeLoader(vm, params) {
     }
     if (keyword) {
       query.tree_search = keyword
-      if (limit) query.tree_limit = Math.min(Math.max(1, Number(limit) || 100), 1000)
+      query.tree_limit = treeSearchLimit(limit)
       if (target) query.tree_target = target
       if (
         params.tree_view === 'labels' &&

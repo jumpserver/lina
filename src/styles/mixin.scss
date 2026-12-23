@@ -23,7 +23,7 @@ $sidebar-row-inset: 2px;
   &::after {
     content: '';
     position: absolute;
-    inset-block: $sidebar-row-inset;
+    inset-block: var(--sidebar-row-inset, #{$sidebar-row-inset});
     left: var(--sidebar-row-start, 6px);
     right: var(--sidebar-row-end, 6px);
     box-sizing: border-box;

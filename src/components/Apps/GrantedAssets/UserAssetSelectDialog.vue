@@ -29,6 +29,7 @@ import { isDescendant, loadNodeAssets } from './nodeSelection'
 import {
   FAVORITE_TREE_NAME,
   TYPE_TREE_NAME,
+  addUserAssetUrlParams,
   createUserAuthorizationTreeDataSource,
   createUserFavoriteTreeDataSource,
   createUserTypeTreeDataSource,
@@ -102,7 +103,9 @@ export default {
   data() {
     const user = 'self'
     const authorizationTreeDataSource = createUserAuthorizationTreeDataSource(this.$axios, user)
-    const favoriteTreeDataSource = createUserFavoriteTreeDataSource(this.$axios, user)
+    const favoriteTreeDataSource = createUserFavoriteTreeDataSource(this.$axios, user, {
+      authorizedOnly: true
+    })
     const typeTreeDataSource = createUserTypeTreeDataSource(this.$axios, user)
     const commonTreeSetting = {
       childrenPagination: true,
@@ -254,7 +257,9 @@ export default {
       )
     },
     favoriteAssetsUrl() {
-      return copyUrlQuery(this.baseUrl, this.favoriteBaseUrl)
+      return addUserAssetUrlParams(copyUrlQuery(this.baseUrl, this.favoriteBaseUrl), {
+        authorized_only: 1
+      })
     }
   },
   beforeUnmount() {

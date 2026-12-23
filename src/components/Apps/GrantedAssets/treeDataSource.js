@@ -90,6 +90,18 @@ function typedResources(nodes) {
   return resources
 }
 
+function nodeSearchDefinition(user, view) {
+  return {
+    url: userPermissionUrl(user, 'assets/'),
+    params: ({ keyword, limit }) => ({
+      tree_view: view,
+      tree_target: 'node',
+      tree_search: keyword,
+      tree_limit: limit
+    })
+  }
+}
+
 function metricsDefinition(user, tree) {
   return {
     method: 'post',
@@ -135,6 +147,7 @@ export function createUserAuthorizationTreeDataSource(request, user) {
           parentKey: parent.treeKey
         })
     },
+    search: nodeSearchDefinition(user, 'authorization'),
     metrics: metricsDefinition(user, 'authorization')
   })
 }
@@ -161,7 +174,7 @@ function favoriteFolderMutationResult(folder) {
 export function createUserFavoriteTreeDataSource(
   request,
   user,
-  { editable = false, onMutated, newFolderName = 'New folder' } = {}
+  { editable = false, authorizedOnly = false, onMutated, newFolderName = 'New folder' } = {}
 ) {
   const treeUrl = userPermissionUrl(user, 'favorite-tree/')
   const definitions = {
@@ -176,9 +189,11 @@ export function createUserFavoriteTreeDataSource(
         parent_id: nodeResourceId(parent)
       })
     },
+    search: nodeSearchDefinition(user, 'favorites'),
     metrics: metricsDefinition(user, 'favorite')
   }
 
+  if (authorizedOnly) definitions.metrics.params = { authorized_only: 1 }
   if (editable) {
     definitions.create = {
       method: 'post',

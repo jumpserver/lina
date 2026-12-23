@@ -102,8 +102,9 @@ export default {
         settingsCacheKey: 'asset-permission',
         showPermissionScope: true,
         ...permissionCountSettings(this),
+        // Count all rules on the asset tree when it is independent of the list.
+        unlinkedAmountFilters: {},
         defaultMetricMode: 'permission_effective',
-        searchLimit: 1000,
         dataSource: createAssetPermissionTreeDataSource(this.$axios),
         callback: {
           onSelected: (event, treeNode, context) => {
@@ -125,7 +126,6 @@ export default {
             showUserOrder: true,
             ...permissionCountSettings(this, true),
             settingsCacheKey: 'asset-permission',
-            searchLimit: 1000,
             childrenLimit: 100,
             childrenPagination: true,
             dataSource: createAssetPermissionUserTreeDataSource(this.$axios),

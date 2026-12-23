@@ -406,6 +406,8 @@ export default {
         return []
       }
     },
+    searchDelay: { type: Number, default: 300 },
+    preserveSortOnSearch: Boolean,
     /**
      * 是否开启搜索栏折叠功能
      */
@@ -1230,7 +1232,7 @@ export default {
     }
   },
   created() {
-    this.debouncedGetListFromRemote = _debounce(this.getListFromRemote, 300)
+    this.debouncedGetListFromRemote = _debounce(this.getListFromRemote, this.searchDelay)
   },
   beforeUnmount() {
     this._cancelColumnResize?.()
@@ -1652,9 +1654,10 @@ export default {
     search(attrs, reset) {
       // 重置搜索结果到第一页
       this.page = defaultFirstPage
-      // Orange 重置查询对象
       if (reset) {
-        this.innerQuery = merge({}, attrs)
+        const { sort, direction } = this.innerQuery
+        const ordering = this.preserveSortOnSearch && sort ? { sort, direction } : {}
+        this.innerQuery = merge(ordering, attrs)
       } else {
         this.innerQuery = merge(this.innerQuery, attrs)
       }

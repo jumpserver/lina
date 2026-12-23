@@ -34,6 +34,15 @@ const getDefaultState = () => {
 
 const state = getDefaultState()
 
+function persistOrgSelection({ username, currentOrg, preOrg }, org) {
+  if (currentOrg && !currentOrg.autoEnter && !currentOrg.is_system) {
+    preOrg = currentOrg
+    setPreOrgLocal(username, currentOrg)
+  }
+  saveCurrentOrgLocal(username, org)
+  return preOrg
+}
+
 const mutations = {
   RESET_STATE: (state) => {
     Object.assign(state, getDefaultState())
@@ -74,14 +83,8 @@ const mutations = {
     state.consoleOrgs = state.consoleOrgs.filter((i) => i.id !== org.id)
   },
   SET_CURRENT_ORG(state, org) {
-    // 系统组织不设置成 Pre org
-    const currentOrg = state.currentOrg
-    if (currentOrg && !currentOrg.autoEnter && !currentOrg.is_system) {
-      state.preOrg = currentOrg
-      setPreOrgLocal(state.username, currentOrg)
-    }
+    state.preOrg = persistOrgSelection(state, org)
     state.currentOrg = org
-    saveCurrentOrgLocal(state.username, org)
   },
   SET_MFA_VERIFY(state) {
     state.MFAVerifyAt = new Date().valueOf()
@@ -148,6 +151,9 @@ const actions = {
   },
   setCurrentOrg({ commit }, data) {
     commit('SET_CURRENT_ORG', data)
+  },
+  saveOrgForReload({ state }, org) {
+    persistOrgSelection(state, org)
   },
   enterSettingOrg({ commit }) {
     const systemOrg = {

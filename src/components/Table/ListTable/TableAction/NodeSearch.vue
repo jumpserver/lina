@@ -365,23 +365,25 @@ export default {
       }
       if (treeType === 'asset') {
         dataSourceDefinitions.children = (payload) => this.loadAssetTreeChildren(payload)
-        dataSourceDefinitions.search = ({ keyword, signal }) =>
+        dataSourceDefinitions.search = ({ keyword, limit, signal }) =>
           this.$axios.get(NODE_ASSET_SEARCH_URL, {
             params: {
+              limit,
               search: keyword,
               target: 'node'
             },
             signal
           })
       } else {
-        dataSourceDefinitions.search = ({ keyword, signal }) =>
+        dataSourceDefinitions.search = ({ keyword, limit, signal }) =>
           this.$axios.get(typeTreeStructureUrl(this.typeTreeUrl), {
             params: {
               ...this.getQueryParams(),
               ...(typeTreeStructureUrl(this.typeTreeUrl) !== this.typeTreeUrl
                 ? { count_resource: 'none' }
                 : {}),
-              search: keyword
+              search: keyword,
+              limit
             },
             signal
           })

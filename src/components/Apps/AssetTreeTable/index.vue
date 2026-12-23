@@ -142,9 +142,10 @@ export default {
     }
     const assetTreeAmountUrl = isAssetNodeTree ? this.treeAmountUrl : ''
     const searchAssetTree = isAssetNodeTree
-      ? ({ keyword, signal }) =>
+      ? ({ keyword, limit, signal }) =>
           this.$axios.get(NODE_ASSET_SEARCH_URL, {
             params: {
+              limit,
               search: keyword,
               target: showAssets ? 'all' : 'node'
             },
@@ -160,9 +161,9 @@ export default {
       `${this.typeUrl}${typeTreeParams.size ? `?${typeTreeParams}` : ''}`
     )
     const category = this.treeSetting.typeTreeCategory
-    const loadTypeTree = async ({ keyword, signal, tree }) => {
+    const loadTypeTree = async ({ keyword, limit, signal, tree }) => {
       const response = keyword
-        ? await this.$axios.get(typeTreeUrl, { params: { search: keyword }, signal })
+        ? await this.$axios.get(typeTreeUrl, { params: { search: keyword, limit }, signal })
         : await tree.requestTree(typeTreeUrl, {}, { signal })
       return category ? categorySubtree(tree.getResponseNodes(response), category) : response
     }

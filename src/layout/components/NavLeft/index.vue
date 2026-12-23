@@ -2,7 +2,7 @@
   <div :class="{ collapsed: isCollapse }" class="left-side-wrapper">
     <div class="nav-header">
       <div v-if="showOrganization" class="sidebar-organization">
-        <Organization :key="isCollapse" class="organization" :is-collapse="isCollapse" />
+        <Organization :key="isCollapse" class="organization" />
       </div>
       <ViewSwitcher />
     </div>
