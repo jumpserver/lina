@@ -11,7 +11,7 @@ export default {
   },
   data() {
     return {
-      url: '/api/v1/ops/playbooks/',
+      url: '/api/v1/ops/projects/',
       fields: [
         [this.$t('Basic'), ['name', 'variable']],
         [this.$t('Other'), ['comment']]
@@ -22,10 +22,10 @@ export default {
         }
       },
       createSuccessNextRoute: {
-        name: 'Template'
+        name: 'ProjectList'
       },
       updateSuccessNextRoute: {
-        name: 'Template'
+        name: 'ProjectList'
       },
       cleanFormValue(value) {
         const isClone = this?.action === 'clone'

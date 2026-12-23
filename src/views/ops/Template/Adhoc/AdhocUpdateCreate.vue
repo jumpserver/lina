@@ -13,7 +13,7 @@ export default {
   },
   data() {
     return {
-      url: '/api/v1/ops/adhocs/',
+      url: '/api/v1/ops/scripts/',
       fields: [
         [this.$t('Basic'), ['name', 'module', 'args', 'variable']],
         [this.$t('Other'), ['comment']]
@@ -31,10 +31,10 @@ export default {
         }
       },
       createSuccessNextRoute: {
-        name: 'Template'
+        name: 'ScriptList'
       },
       updateSuccessNextRoute: {
-        name: 'Template'
+        name: 'ScriptList'
       },
       cleanFormValue(value) {
         const isClone = this?.action === 'clone'

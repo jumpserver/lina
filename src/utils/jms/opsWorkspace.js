@@ -286,7 +286,13 @@ export function shouldShowApprovals({ hasPerm, count }) {
 // Former job center pages under `/workbench/ops/`, in the job console. Pages of a workspace
 // (`w/<id|personal>/<tail>`) select it; pages from before workspaces (all their jobs and
 // templates went to personal workspaces) select the personal workspace.
-const LEGACY_RENAMED_TAILS = { adhoc: 'quick-job', workspace: 'settings' }
+const LEGACY_RENAMED_TAILS = {
+  adhoc: 'quick-job',
+  workspace: 'settings',
+  job: 'job-templates',
+  command: 'scripts',
+  playbook: 'projects'
+}
 const LEGACY_SHARED_PAGES = ['library', 'approvals']
 const LEGACY_JOB_CENTER_PATH = '/workbench/ops'
 

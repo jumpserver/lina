@@ -73,7 +73,7 @@ import AdhocSaveDialog from './AdhocSaveDialog.vue'
 import VariableHelpDialog from './VariableHelpDialog.vue'
 import ConfirmRunAssetsDialog from './components/ConfirmRunAssetsDialog.vue'
 import SetVariableDialog from '@/views/ops/Template/components/SetVariableDialog.vue'
-import { createJob, getJob, getTaskDetail, stopJob } from '@/api/ops'
+import { createJobTemplate, getJobTemplate, getTaskDetail, stopJob } from '@/api/ops'
 import { cleanRunOptions } from '@/utils/jms/runOptions'
 import { createWsUrl } from '@/utils/common/index'
 import SelectJobAssetDialog from './components/SelectJobAssetDialog.vue'
@@ -439,7 +439,7 @@ export default {
       if (this.$route.query.taskId) {
         this.currentTaskId = this.$route.query.taskId
         getTaskDetail(this.currentTaskId).then((data) => {
-          getJob(data.job_id).then((res) => {
+          getJobTemplate(data.job_id).then((res) => {
             this.toolbar.left.runas.value = res.runas
             this.toolbar.left.runas.callback(res.runas)
             this.toolbar.left.runasPolicy.value = res.runas_policy.value
@@ -601,7 +601,7 @@ export default {
         const ids = confirmedIds || (await this.classify(run))
         if (!ids) return
         // Freeze this execution's targets. Core would otherwise expand the nodes again.
-        const res = await createJob({
+        const res = await createJobTemplate({
           ...run.request,
           ...run.job,
           assets: ids,

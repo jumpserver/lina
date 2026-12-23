@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <Page>
     <GenericListTable
       ref="list"
       :create-drawer="createDrawer"
@@ -20,17 +20,19 @@
       @close="publishing = null"
       @done="publishing = null"
     />
-  </div>
+  </Page>
 </template>
 
 <script>
 import GenericListTable from '@/components/Table/DrawerListTable'
+import { Page } from '@/layout/components'
 import UploadDialog from '@/views/ops/Template/Playbook/UploadDialog'
 import { ActionsFormatter } from '@/components/Table/TableFormatters'
 import LibraryItemDialog from '@/views/ops/Library/LibraryItemDialog.vue'
 
 export default {
   components: {
+    Page,
     UploadDialog,
     GenericListTable,
     LibraryItemDialog
@@ -45,7 +47,7 @@ export default {
       publishing: null,
       uploadDialogVisible: false,
       tableConfig: {
-        url: '/api/v1/ops/playbooks/',
+        url: '/api/v1/ops/projects/',
         columnsShow: {
           min: ['name', 'actions'],
           default: ['name', 'comment', 'date_created', 'actions', 'created_by']
@@ -61,12 +63,12 @@ export default {
             formatter: ActionsFormatter,
             formatterArgs: {
               hasUpdate: true,
-              canUpdate: this.$hasPerm('ops.change_playbook') && canEdit,
+              canUpdate: this.$hasPerm('ops.change_project') && canEdit,
               updateRoute: 'PlaybookUpdate',
               hasDelete: true,
-              canDelete: this.$hasPerm('ops.delete_playbook') && canEdit,
+              canDelete: this.$hasPerm('ops.delete_project') && canEdit,
               hasClone: true,
-              canClone: this.$hasPerm('ops.add_playbook') && canEdit,
+              canClone: this.$hasPerm('ops.add_project') && canEdit,
               cloneRoute: 'PlaybookCreate',
               extraActions: [
                 {

@@ -17,7 +17,7 @@ async function loadFileTransferOptions(store) {
     'Term',
     'Page',
     'IBox',
-    'createJob',
+    'createJobTemplate',
     'getTaskDetail',
     'JobUploadFile',
     'formatFileSize',

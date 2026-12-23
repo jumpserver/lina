@@ -228,7 +228,7 @@
               !running &&
               (!!blockingReason ||
                 $store.getters.currentOrgIsRoot ||
-                !$hasPerm('ops.add_job') ||
+                !$hasPerm('ops.add_jobtemplate') ||
                 !workspacePerms.quickRun)
             "
             @click="running ? stopTransfer() : execute()"
@@ -248,7 +248,7 @@
 import Term from '@/components/Widgets/Term'
 import Page from '@/layout/components/Page'
 import IBox from '@/components/Common/IBox/index.vue'
-import { createJob, getTaskDetail, JobUploadFile, cancelFileUpload } from '@/api/ops'
+import { createJobTemplate, getTaskDetail, JobUploadFile, cancelFileUpload } from '@/api/ops'
 import { formatFileSize } from '@/utils/common/index'
 import store from '@/store'
 import SelectJobAssetDialog from '@/views/ops/Adhoc/components/SelectJobAssetDialog.vue'
@@ -631,7 +631,7 @@ export default {
       }
       let controller
       try {
-        const job = await createJob(data)
+        const job = await createJobTemplate(data)
         this.currentJobId = job.id
         if (this.stopping) {
           await this.cancelCurrentTransfer()

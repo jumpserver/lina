@@ -2,7 +2,7 @@
 // Kept free of app imports so it can be unit tested with the Node test runner.
 
 export function playbookLayoutUrl(playbookId) {
-  return `/api/v1/ops/playbooks/${playbookId}/layout/`
+  return `/api/v1/ops/projects/${playbookId}/layout/`
 }
 
 /**

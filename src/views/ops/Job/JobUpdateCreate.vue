@@ -38,7 +38,7 @@ export default {
       ready: false,
       showHelpDialog: false,
       instantTask: false,
-      url: '/api/v1/ops/jobs/',
+      url: '/api/v1/ops/job-templates/',
       fields: [
         [this.$t('Basic'), ['name', 'type', 'instant']],
         [this.$t('Asset'), ['assets', 'nodes', 'runas', 'runas_policy']],
@@ -117,7 +117,7 @@ export default {
             multiple: false,
             value: [],
             ajax: {
-              url: '/api/v1/ops/playbooks/',
+              url: '/api/v1/ops/projects/',
               transformOption: (item) => {
                 return { label: item.name, value: item.id }
               }
@@ -130,7 +130,7 @@ export default {
               }
               this.fieldsMeta.playbook_entry.el.playbook = event.pk
               this.queryParam = `playbook=${event.pk}`
-              this.$axios.get(`/api/v1/ops/playbooks/${event.pk}/`).then((data) => {
+              this.$axios.get(`/api/v1/ops/projects/${event.pk}/`).then((data) => {
                 // Same definitions as the template; secret values are entered again.
                 updateForm({ variable: (data?.variable || []).map(copyTemplateVariable) })
               })
@@ -320,7 +320,7 @@ export default {
       case 'adhoc':
         this.initial.type = 'adhoc'
         if (this.$route.query.id) {
-          this.$axios.get(`/api/v1/ops/adhocs/${this.$route.query.id}`).then((data) => {
+          this.$axios.get(`/api/v1/ops/scripts/${this.$route.query.id}`).then((data) => {
             this.initial.module = data.module
             this.initial.args = data.args
             this.initial.instant = true

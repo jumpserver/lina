@@ -35,7 +35,7 @@ export default {
         getTitle(row) {
           return row['name']
         },
-        url: '/api/v1/ops/jobs',
+        url: '/api/v1/ops/job-templates',
         activeMenu: 'JobDetail',
         submenu: [
           {

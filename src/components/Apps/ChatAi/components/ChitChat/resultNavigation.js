@@ -38,12 +38,13 @@ const resourceRoutes = [
     permission: 'terminal.view_session'
   },
   {
-    resources: ['ops_jobs'],
+    resources: ['ops_job_templates', 'ops_jobs'],
     actions: ['list', 'retrieve'],
     name: 'JobDetail',
+    // ops_jobs is the operationId prefix before the job template rename.
     // Tool calls send no workspace header, so they read the personal workspace.
     query: { workspace: 'personal' },
-    permission: 'ops.view_job'
+    permission: 'ops.view_jobtemplate'
   },
   {
     resources: ['audits_login_logs', 'audits_my_login_logs'],

@@ -44,7 +44,7 @@ export default {
   },
   data() {
     return {
-      url: `/api/v1/ops/adhocs/${this.object.id}/`,
+      url: `/api/v1/ops/scripts/${this.object.id}/`,
       excludes: ['variable'],
       disableEdit: !this.$store.getters['opsWorkspace/perms'].edit,
       publishing: false
@@ -62,7 +62,7 @@ export default {
   },
   methods: {
     updateVariable() {
-      const url = `/api/v1/ops/adhocs/${this.object.id}/`
+      const url = `/api/v1/ops/scripts/${this.object.id}/`
       this.$axios.patch(url, { variable: this.object.variable }).then(() => {
         this.$message.success(this.$tc('UpdateSuccessMsg'))
       })

@@ -159,7 +159,7 @@ export default {
         treeIcon: 'FolderOpened',
         showCollapse: true,
         async: false,
-        treeUrl: `/api/v1/ops/playbook/${this.object.id}/file/`,
+        treeUrl: `/api/v1/ops/project/${this.object.id}/file/`,
         showRefresh: true,
         showMenu: !disableEdit,
         showDelete: false,
@@ -247,7 +247,7 @@ export default {
     onSave() {
       const editor = this.activeEditor
       this.$axios
-        .patch(`/api/v1/ops/playbook/${this.object.id}/file/`, {
+        .patch(`/api/v1/ops/project/${this.object.id}/file/`, {
           key: this.activeEditorId,
           content: editor.value
         })
@@ -275,7 +275,7 @@ export default {
         is_directory: this.createType === 'directory',
         name: name
       }
-      this.$axios.post(`/api/v1/ops/playbook/${this.object.id}/file/`, req).then((data) => {
+      this.$axios.post(`/api/v1/ops/project/${this.object.id}/file/`, req).then((data) => {
         this.refreshTree()
       })
     },
@@ -291,7 +291,7 @@ export default {
         type: 'warning'
       }).then(() => {
         this.$axios
-          .delete(`/api/v1/ops/playbook/${this.object.id}/file/?key=${node.id}`)
+          .delete(`/api/v1/ops/project/${this.object.id}/file/?key=${node.id}`)
           .then(() => {
             if (!node.isParent) {
               this.remoteTab(node.id)
@@ -357,7 +357,7 @@ export default {
     },
     getFileContent(key) {
       const editor = this.openedEditor[key]
-      this.$axios.get(`/api/v1/ops/playbook/${this.object.id}/file/?key=${key}`).then((res) => {
+      this.$axios.get(`/api/v1/ops/project/${this.object.id}/file/?key=${key}`).then((res) => {
         if (this.openedEditor[editor.key] !== editor) {
           return
         }
@@ -381,7 +381,7 @@ export default {
         return
       }
       this.$axios
-        .patch(`/api/v1/ops/playbooks/${this.object.id}/`, { variable: variables })
+        .patch(`/api/v1/ops/projects/${this.object.id}/`, { variable: variables })
         .catch((err) => {
           this.$message.error(this.$tc('UpdateErrorMsg') + ' ' + err)
         })

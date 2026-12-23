@@ -42,7 +42,7 @@ export default {
     return {
       ready: false,
       hasSaveContinue: false,
-      url: '/api/v1/ops/adhocs/',
+      url: '/api/v1/ops/scripts/',
       fields: [['', ['name', 'module', 'args']]],
       initial: {
         module: 'shell',

@@ -29,7 +29,7 @@ function setup(overrides = {}) {
     ConfirmRunAssetsDialog: {},
     WorkspacePoolAssetPicker: {},
     store,
-    createJob: async () => ({ id: 'job-1' }),
+    createJobTemplate: async () => ({ id: 'job-1' }),
     getTaskDetail: async () => ({}),
     formatFileSize: String,
     JobUploadFile: (form, config) => {
@@ -94,7 +94,7 @@ test('stop aborts the multipart upload and waits for server confirmation', async
 
 test('stop during job creation prevents upload and cancels the returned job', async () => {
   const create = deferred()
-  const { vm, calls } = setup({ createJob: () => create.promise })
+  const { vm, calls } = setup({ createJobTemplate: () => create.promise })
   const run = vm.onConfirmRunAsset(['asset'])
   await vm.stopTransfer()
   create.resolve({ id: 'late-job' })
@@ -106,7 +106,7 @@ test('stop during job creation prevents upload and cancels the returned job', as
 
 test('job creation failure while stopping restores controls', async () => {
   const create = deferred()
-  const { vm } = setup({ createJob: () => create.promise })
+  const { vm } = setup({ createJobTemplate: () => create.promise })
   const run = vm.onConfirmRunAsset(['asset'])
   await vm.stopTransfer()
   create.reject(new Error('creation failed'))

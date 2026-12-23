@@ -40,7 +40,7 @@ export default {
   },
   data() {
     return {
-      url: `/api/v1/ops/playbooks/${this.object.id}/`,
+      url: `/api/v1/ops/projects/${this.object.id}/`,
       excludes: ['variable', 'path', 'create_method', 'vcs_url'],
       publishing: false
     }

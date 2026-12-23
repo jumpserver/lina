@@ -22,12 +22,12 @@ export default {
         {
           title: this.$t('ScriptJob'),
           name: 'Adhoc',
-          hidden: () => !this.$hasPerm('ops.view_adhoc')
+          hidden: () => !this.$hasPerm('ops.view_script')
         },
         {
           title: this.$t('PlaybookJob'),
           name: 'Playbook',
-          hidden: () => !this.$hasPerm('ops.view_playbook')
+          hidden: () => !this.$hasPerm('ops.view_project')
         }
       ]
     }

@@ -33,7 +33,7 @@ export default {
         getTitle(row) {
           return row['name']
         },
-        url: '/api/v1/ops/adhocs',
+        url: '/api/v1/ops/scripts',
         activeMenu: 'AdhocDetail',
         submenu: [
           {

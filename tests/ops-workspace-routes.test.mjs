@@ -82,12 +82,14 @@ test('notification links name their workspace in the query', async () => {
 })
 
 test('pages have flat paths without the workspace', async () => {
-  const router = await setup('/jobs/job')
+  const router = await setup('/jobs/job-templates')
   for (const [name, path] of [
-    ['JobDetail', '/jobs/job/j1'],
-    ['JobUpdate', '/jobs/job/j1/update'],
-    ['AdhocDetail', '/jobs/command/j1'],
-    ['PlaybookDetail', '/jobs/playbook/j1'],
+    ['JobDetail', '/jobs/job-templates/j1'],
+    ['JobUpdate', '/jobs/job-templates/j1/update'],
+    ['AdhocDetail', '/jobs/scripts/j1'],
+    ['AdhocUpdate', '/jobs/scripts/j1/update'],
+    ['PlaybookDetail', '/jobs/projects/j1'],
+    ['PlaybookUpdate', '/jobs/projects/j1/update'],
     ['ExecutionDetail', '/jobs/executions/j1']
   ]) {
     assert.equal(router.resolve({ name, params: { id: 'j1' } }).path, path, name)
@@ -96,7 +98,12 @@ test('pages have flat paths without the workspace', async () => {
   assert.equal(router.resolve({ name: 'OpsLibrary' }).path, '/jobs/library')
   assert.equal(router.resolve({ name: 'OpsAssetApprovals' }).path, '/jobs/approvals')
   await router.push({ name: 'AdhocDetail', params: { id: 'c1' } })
-  assert.equal(router.currentRoute.value.meta.activeMenu, '/jobs/templates')
+  assert.equal(router.currentRoute.value.meta.activeMenu, '/jobs/scripts')
+  await router.push({ name: 'PlaybookDetail', params: { id: 'p1' } })
+  assert.equal(router.currentRoute.value.meta.activeMenu, '/jobs/projects')
+  assert.equal(router.resolve({ name: 'ScriptList' }).path, '/jobs/scripts')
+  assert.equal(router.resolve({ name: 'ProjectList' }).path, '/jobs/projects')
+  assert.equal(router.resolve({ name: 'JobManagement' }).path, '/jobs/job-templates')
 })
 
 test('former job center URLs open in the job console', async () => {
@@ -111,10 +118,11 @@ test('former job center URLs open in the job console', async () => {
       `/workbench/ops/w/${TEAM}/executions/${EXECUTION}?oid=o1`,
       `/jobs/executions/${EXECUTION}?oid=o1&workspace=${TEAM}`
     ],
-    ['/workbench/ops/w/personal/job/j1', '/jobs/job/j1?workspace=personal'],
-    ['/workbench/ops/job/j1', '/jobs/job/j1?workspace=personal'],
-    ['/workbench/ops/command/c1/update', '/jobs/command/c1/update?workspace=personal'],
-    ['/workbench/ops/templates?tab=Playbook', '/jobs/templates?tab=Playbook&workspace=personal'],
+    ['/workbench/ops/w/personal/job/j1', '/jobs/job-templates/j1?workspace=personal'],
+    ['/workbench/ops/job/j1', '/jobs/job-templates/j1?workspace=personal'],
+    ['/workbench/ops/command/c1/update', '/jobs/scripts/c1/update?workspace=personal'],
+    ['/workbench/ops/templates?tab=Playbook', '/jobs/projects?workspace=personal'],
+    ['/workbench/ops/templates', '/jobs/scripts?workspace=personal'],
     ['/workbench/ops/adhoc', '/jobs/quick-job?workspace=personal'],
     ['/workbench/ops/workspace', '/jobs/settings?workspace=personal']
   ]) {
@@ -165,4 +173,19 @@ test('the job console is its own view with the workbench organizations', () => {
   assert.equal(jobConsole.meta.showNavSwitcher(), true)
   assert.equal(jobConsole.meta.hidden(), false)
   assert.ok(jobConsole.meta.sidebarHeader)
+})
+
+test('job console URLs from before the resource rename open the new pages', async () => {
+  for (const [from, to] of [
+    ['/jobs/job', '/jobs/job-templates'],
+    ['/jobs/job/j1?oid=o1', '/jobs/job-templates/j1?oid=o1'],
+    ['/jobs/job/create?type=playbook', '/jobs/job-templates/create?type=playbook'],
+    ['/jobs/templates', '/jobs/scripts'],
+    ['/jobs/templates?tab=Playbook&oid=o1', '/jobs/projects?oid=o1'],
+    ['/jobs/command/c1/update', '/jobs/scripts/c1/update'],
+    ['/jobs/playbook/p1#files', '/jobs/projects/p1#files']
+  ]) {
+    const router = await setup(from)
+    assert.equal(router.currentRoute.value.fullPath, to, from)
+  }
 })

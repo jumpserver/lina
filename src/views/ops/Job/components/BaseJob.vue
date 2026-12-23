@@ -66,7 +66,7 @@ export default {
       detailDrawer: () => import('@/views/ops/Job/JobDetail/index.vue'),
       item: {},
       tableConfig: {
-        url: `/api/v1/ops/jobs/?type=${this.type}`,
+        url: `/api/v1/ops/job-templates/?type=${this.type}`,
         columnsShow: {
           min: ['name', 'actions'],
           default: [
@@ -169,13 +169,13 @@ export default {
             formatter: ActionsFormatter,
             formatterArgs: {
               hasUpdate: true,
-              canUpdate: this.$hasPerm('ops.change_job') && !isRootOrg && perms.edit,
+              canUpdate: this.$hasPerm('ops.change_jobtemplate') && !isRootOrg && perms.edit,
               updateRoute: 'JobUpdate',
               onUpdate: ({ row, col }) => {
                 vm.$refs.ListTable.onUpdate({ row, col, query: { _type: this.type } })
               },
               hasDelete: true,
-              canDelete: this.$hasPerm('ops.delete_job') && perms.edit,
+              canDelete: this.$hasPerm('ops.delete_jobtemplate') && perms.edit,
               hasClone: false,
               extraActions: [
                 {

@@ -96,7 +96,7 @@ export default {
         hasSelection: false
       },
       scheduledJobsTable: {
-        url: `/api/v1/ops/jobs/?is_periodic=true&limit=${SCHEDULED_JOBS}`,
+        url: `/api/v1/ops/job-templates/?is_periodic=true&limit=${SCHEDULED_JOBS}`,
         columns: ['name', 'periodic_display', 'date_last_run'],
         columnsMeta: {
           name: {
@@ -130,7 +130,7 @@ export default {
   computed: {
     ...mapGetters('opsWorkspace', ['current', 'perms']),
     canViewJobs() {
-      return this.$hasPerm('ops.view_job')
+      return this.$hasPerm('ops.view_jobtemplate')
     },
     canViewExecutions() {
       return this.$hasPerm('ops.view_jobexecution')
@@ -160,7 +160,7 @@ export default {
       const can = (name) => this.$router.hasRoute(name)
       return [
         {
-          title: this.$t('JobCreate'),
+          title: this.$t('JobTemplateCreate'),
           has: this.perms.edit && can('JobCreate'),
           attrs: { type: 'primary', label: this.$t('Create') },
           callbacks: { click: open('JobCreate') }

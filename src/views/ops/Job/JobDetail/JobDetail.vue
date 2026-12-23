@@ -39,8 +39,8 @@ export default {
   data() {
     const perms = this.$store.getters['opsWorkspace/perms']
     return {
-      url: `/api/v1/ops/jobs/${this.object.id}/`,
-      canEdit: perms.edit && this.$hasPerm('ops.change_job'),
+      url: `/api/v1/ops/job-templates/${this.object.id}/`,
+      canEdit: perms.edit && this.$hasPerm('ops.change_jobtemplate'),
       detailFields: [
         'name',
         'type',
@@ -76,7 +76,7 @@ export default {
   },
   methods: {
     updateVariable() {
-      const url = `/api/v1/ops/jobs/${this.object.id}/`
+      const url = `/api/v1/ops/job-templates/${this.object.id}/`
       this.$axios.patch(url, { variable: this.object.variable }).then(() => {
         this.$message.success(this.$tc('UpdateSuccessMsg'))
       })

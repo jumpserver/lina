@@ -40,7 +40,7 @@
 
 <script>
 import { Dialog } from '@/components'
-import { uploadPlaybook } from '@/api/ops'
+import { uploadProject } from '@/api/ops'
 
 export default {
   components: {
@@ -67,7 +67,7 @@ export default {
       }
       const form = new FormData()
       form.append('path', this.file.raw)
-      uploadPlaybook(form).then((res) => {
+      uploadProject(form).then((res) => {
         this.$emit('update:visible', false)
         this.$emit('completed')
         this.$message.success(this.$tc('UploadSucceed'))

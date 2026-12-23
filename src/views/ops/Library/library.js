@@ -20,7 +20,7 @@ export function resourceTypeOf(item) {
 
 // Copying needs the edit role in the workspace and the permission to add that kind of template.
 export function copyPermission(item) {
-  return resourceTypeOf(item) === 'playbook' ? 'ops.add_playbook' : 'ops.add_adhoc'
+  return resourceTypeOf(item) === 'playbook' ? 'ops.add_project' : 'ops.add_script'
 }
 
 // Workspaces a template can be copied into: those where the user has the edit role.

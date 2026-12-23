@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <Page>
     <GenericListTable
       :create-drawer="createDrawer"
       :detail-drawer="detailDrawer"
@@ -14,16 +14,18 @@
       @close="publishing = null"
       @done="publishing = null"
     />
-  </div>
+  </Page>
 </template>
 
 <script>
 import GenericListTable from '@/components/Table/DrawerListTable'
+import { Page } from '@/layout/components'
 import { ActionsFormatter } from '@/components/Table/TableFormatters'
 import LibraryItemDialog from '@/views/ops/Library/LibraryItemDialog.vue'
 
 export default {
   components: {
+    Page,
     GenericListTable,
     LibraryItemDialog
   },
@@ -35,7 +37,7 @@ export default {
       createDrawer: () => import('@/views/ops/Template/Adhoc/AdhocUpdateCreate.vue'),
       detailDrawer: () => import('@/views/ops/Template/Adhoc/AdhocDetail/index.vue'),
       tableConfig: {
-        url: '/api/v1/ops/adhocs/',
+        url: '/api/v1/ops/scripts/',
         columnsShow: {
           min: ['name', 'actions'],
           default: ['name', 'module', 'args', 'comment', 'date_created', 'actions', 'created_by']
@@ -51,12 +53,12 @@ export default {
             formatter: ActionsFormatter,
             formatterArgs: {
               hasUpdate: true,
-              canUpdate: this.$hasPerm('ops.change_adhoc') && canEdit,
+              canUpdate: this.$hasPerm('ops.change_script') && canEdit,
               updateRoute: 'AdhocUpdate',
               hasDelete: true,
-              canDelete: this.$hasPerm('ops.delete_adhoc') && canEdit,
+              canDelete: this.$hasPerm('ops.delete_script') && canEdit,
               hasClone: true,
-              canClone: this.$hasPerm('ops.add_adhoc') && canEdit,
+              canClone: this.$hasPerm('ops.add_script') && canEdit,
               cloneRoute: 'AdhocCreate',
               extraActions: [
                 {
