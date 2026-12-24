@@ -1,8 +1,5 @@
 <template>
   <div>
-    <el-alert type="info">
-      <span ref="helpRef" class="app-provider-help" />
-    </el-alert>
     <ListTable
       v-bind="$data"
       ref="table"
@@ -80,22 +77,6 @@ export default {
         hasExport: false,
         hasImport: false
       }
-    }
-  },
-  mounted() {
-    this.renderHelp()
-  },
-  activated() {
-    this.renderHelp()
-  },
-  methods: {
-    renderHelp() {
-      this.$nextTick(() => {
-        const el = this.$refs.helpRef
-        if (el) {
-          el.innerHTML = this.$xss.process(String(this.$t('AppProviderHelpMessage') || ''))
-        }
-      })
     }
   }
 }

@@ -3,7 +3,7 @@
     :content-centered="false"
     v-if="!loading"
     v-model:active-menu="tab.activeMenu"
-    :help-tip="platformPageHelpMsg"
+    :help-tip="$t('PlatformPageHelpMsg')"
     :submenu="tab.submenu"
   >
     <GenericListTable
@@ -182,12 +182,6 @@ export default {
     }
   },
   computed: {
-    platformPageHelpMsg() {
-      if (this.tab.activeMenu === 'custom' && !this.headerActions.moreCreates.dropdown.length) {
-        return this.$t('CustomPlatformSetupHint', { platforms: this.$t('PlatformList') })
-      }
-      return this.$t('PlatformPageHelpMsg')
-    },
     url() {
       return `/api/v1/assets/platforms/?category=${this.tab.activeMenu}`
     }
@@ -234,21 +228,20 @@ export default {
     },
     async setCategoriesTab() {
       const state = await this.$store.dispatch('assets/getAssetCategories')
-      for (const item of state.assetCategories) {
-        this.tab.submenu.push({
-          name: item.value,
-          title: item.label,
-          icon: assetCategoryIcons[item.value] || 'nav-shapes'
-        })
-      }
+      const categories = [...state.assetCategories]
       // The API omits custom until the first custom platform is installed.
-      if (!state.assetCategories.some((item) => item.value === 'custom')) {
-        this.tab.submenu.push({
-          name: 'custom',
-          title: this.$t('CustomType'),
-          icon: assetCategoryIcons.custom
-        })
+      if (!categories.some((item) => item.value === 'custom')) {
+        categories.push({ value: 'custom', label: this.$t('CustomType') })
       }
+      this.tab.submenu = categories.map(({ value, label, types }) => ({
+        name: value,
+        title: label,
+        icon: assetCategoryIcons[value] || 'nav-shapes',
+        helpTip:
+          value === 'custom' && !types?.length
+            ? this.$t('CustomPlatformSetupHint', { platforms: this.$t('PlatformList') })
+            : ''
+      }))
     }
   }
 }

@@ -1,5 +1,5 @@
 <template>
-  <TabPage v-model:active-menu="activeMenu" :submenu="tab.submenu" :help-message="helpMessage" />
+  <TabPage v-model:active-menu="activeMenu" :submenu="tab.submenu" />
 </template>
 
 <script>
@@ -18,12 +18,14 @@ export default {
           {
             name: 'application',
             title: this.$t('PamTabs.Applications'),
+            helpTip: this.$t('IntegrationApplicationsHelp'),
             hidden: !this.$hasPerm('accounts.view_integrationapplication'),
             component: () => import('@/views/accounts/Integration/ApplicationList.vue')
           },
           {
             name: 'rotations',
             title: this.$t('AlternatingAccountRotation'),
+            helpTip: this.$t('AlternatingAccountRotationHelp'),
             hidden: !this.$hasPerm('accounts.view_applicationcredential'),
             component: () => import('@/views/accounts/Integration/RotationList.vue')
           },
@@ -55,17 +57,6 @@ export default {
           }
         ]
       }
-    }
-  },
-  computed: {
-    helpMessage() {
-      if (this.activeMenu === 'application') {
-        return this.$t('IntegrationApplicationsHelp')
-      }
-      if (this.activeMenu === 'rotations') {
-        return this.$t('AlternatingAccountRotationHelp')
-      }
-      return ''
     }
   }
 }

@@ -1,7 +1,11 @@
 <template>
-  <TabPage v-model:active-menu="activeMenu" :submenu="submenu" :help-tip="helpMessage">
-    <template v-if="activeMenu === 'Announcement'" #help-tip>
-      <SettingsFieldHelp :summary="helpMessage" :text="$t('AnnouncementSettings.NoticeDetails')" />
+  <TabPage v-model:active-menu="activeMenu" :submenu="submenu">
+    <template #help-tip="{ tab }">
+      <SettingsFieldHelp
+        v-if="tab.name === 'Announcement'"
+        :summary="tab.helpTip"
+        :text="$t('AnnouncementSettings.NoticeDetails')"
+      />
     </template>
     <keep-alive>
       <component :is="activeMenu" />
@@ -38,53 +42,46 @@ export default {
         {
           title: this.$t('EmailSettings.Title'),
           name: 'Email',
+          helpTip: this.$t('EmailSettings.Notice'),
           contentCentered: false,
           hidden: !this.$hasPerm('settings.change_email')
         },
         {
           title: this.$t('MsgTemplate'),
           name: 'MsgTemplate',
+          helpTip: this.$t('NotificationTemplates.Notice'),
           contentCentered: false,
           hidden: !this.$hasPerm('settings.change_email') || !this.$store.getters.hasValidLicense
         },
         {
           title: this.$t('SMSSettings.Title'),
           name: 'SMS',
+          helpTip: this.$t('SMSSettings.Notice'),
           contentCentered: false,
           hidden: !this.$hasPerm('settings.change_sms') || !this.$store.getters.hasValidLicense
         },
         {
           title: this.$t('MsgSubscribe'),
           name: 'Subscribe',
+          helpTip: this.$t('SubscriptionSettings.Notice'),
           contentCentered: false,
           hidden: !this.$hasPerm('settings.change_systemmsgsubscription')
         },
         {
           title: this.$t('AnnouncementSettings.Title'),
           name: 'Announcement',
+          helpTip: this.$t('AnnouncementSettings.Notice'),
           contentCentered: false,
           hidden: !this.$hasPerm('settings.change_announcement')
         },
         {
           title: this.$t('Webhooks.Webhook'),
           name: 'Webhook',
+          helpTip: this.$t('Webhooks.Notice'),
           contentCentered: false,
           hidden: !this.$hasPerm('notifications.view_webhook')
         }
       ]
-    }
-  },
-  computed: {
-    helpMessage() {
-      const messages = {
-        Email: this.$t('EmailSettings.Notice'),
-        SMS: this.$t('SMSSettings.Notice'),
-        MsgTemplate: this.$t('NotificationTemplates.Notice'),
-        Subscribe: this.$t('SubscriptionSettings.Notice'),
-        Announcement: this.$t('AnnouncementSettings.Notice'),
-        Webhook: this.$t('Webhooks.Notice')
-      }
-      return messages[this.activeMenu] || ''
     }
   }
 }

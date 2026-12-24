@@ -69,8 +69,10 @@ defineProps({ expanded: Boolean })
   }
 
   &.tree-toggle {
+    border: 1px solid var(--table-control-border-color);
     border-radius: var(--list-corner-radius, 4px);
     color: var(--el-text-color-primary);
+    background-color: var(--panel-background-color, var(--el-bg-color));
 
     &:hover,
     &:active {

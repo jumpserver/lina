@@ -1057,51 +1057,56 @@ $tooltip-arrow-color: #c2d1e1;
   }
 }
 
-.el-button.help-msg-btn,
-.el-button.el-button--default.help-msg-btn,
-.el-tooltip__trigger .help-msg-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 13px;
-  height: 13px;
-  min-height: 13px;
-  padding: 0;
-  border: none;
-  background: transparent !important;
-  box-shadow: none;
-  vertical-align: middle;
+.page-help-toggle {
+  @include mixin.search-input-action(var(--el-text-color-regular), transparent);
+  position: relative;
+  isolation: isolate;
+  align-self: center;
+  width: 24px;
+  height: 24px;
+  font-size: inherit;
+  -webkit-tap-highlight-color: transparent;
 
-  &:hover,
-  &:focus,
-  &:active {
-    background: transparent !important;
-    border-color: transparent !important;
+  .svg-icon {
+    font-size: 11px;
+    color: var(--el-text-color-regular);
   }
 
-  .el-icon,
-  .el-icon svg,
-  i {
-    width: 13px;
-    height: 13px;
-    font-size: 13px;
-    color: var(--color-info);
-    opacity: 1;
+  // Extend the background 1px above and below the label while keeping a 24px target.
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    width: calc(1em + 2px);
+    height: calc(1em + 2px);
+    border-radius: inherit;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover::before {
+      background-color: var(--page-heading-hover-bg);
+    }
+  }
+
+  &[aria-expanded='true']::before,
+  &:active::before {
+    background-color: var(--page-heading-hover-bg);
+  }
+
+  &:active::before {
+    background-image: var(--button-pressed-overlay);
   }
 }
 
-.page-heading .help-msg-btn,
+.page-heading-left > .page-help-toggle {
+  margin-inline-start: 2px;
+}
+
 .page-heading .el-tooltip__trigger {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   vertical-align: middle;
-}
-
-.page-help-content {
-  padding: 8px;
-  font-weight: 500;
-  font-size: 13px;
 }
 
 .help-tips {
@@ -1292,9 +1297,8 @@ li.rmenu i.fa {
   transform: translateY(-50%);
 }
 
-// Heading notices and the phone tree overlay clip anything outside their bounds.
-.page-head > :is(.el-alert, .sql-query-tip),
-.tree-table-content.is-tree-overlay .base-list-alert {
+// Heading notices clip anything outside their bounds.
+.page-head > :is(.el-alert, .sql-query-tip) {
   --notice-close-offset: 2px;
 }
 
@@ -1303,10 +1307,11 @@ li.rmenu i.fa {
 :is(
   :is(.page-head, .wrapper-content, .tab-page-content, [data-list-layout='container']) > .el-alert,
   :is(.wrapper-content, .tab-page-content) > div:not([class]) > .el-alert,
-  .el-alert:is(.page-alert, .tab-page-alert, .base-list-alert, .announcement),
+  .el-alert:is(.page-alert, .tab-page-alert, .announcement),
   .page-head > .sql-query-tip
 ) {
-  &:not(:where(.el-form, .el-dialog, .el-drawer) *):has(
+  // Detail drawers can contain a TabPage. Only its page notices use the floating close button.
+  &:where(.page-alert, .tab-page-alert, :not(.el-form *, .el-dialog *, .el-drawer *)):has(
       > .el-alert__content > .el-alert__close-btn:not(.is-customed),
       > .el-alert__content > .el-alert__title > .announcement-close,
       > .sql-query-tip__close
@@ -1366,6 +1371,17 @@ li.rmenu i.fa {
         :is(.el-alert__content > .el-alert__close-btn, .announcement-close, .sql-query-tip__close) {
           opacity: 0;
           pointer-events: none;
+        }
+      }
+    }
+
+    // On touch screens the heading or tab button also dismisses the help banner.
+    @media (width < 768px), (hover: none), (any-pointer: coarse) {
+      &:is(.page-alert, .tab-page-alert) {
+        padding: var(--el-alert-padding);
+
+        > .el-alert__content > .el-alert__close-btn {
+          display: none;
         }
       }
     }

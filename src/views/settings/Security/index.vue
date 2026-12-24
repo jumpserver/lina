@@ -1,10 +1,5 @@
 <template>
-  <TabPage
-    v-model:active-menu="activeMenu"
-    :submenu="submenu"
-    :help-tip="helpMessage"
-    :content-centered="false"
-  >
+  <TabPage v-model:active-menu="activeMenu" :submenu="submenu" :content-centered="false">
     <keep-alive>
       <component :is="activeMenu" />
     </keep-alive>
@@ -48,7 +43,8 @@ export default {
       submenu: [
         {
           title: this.$t('SecurityLoginSessionLayout.Title'),
-          name: 'LoginSession'
+          name: 'LoginSession',
+          helpTip: this.$t('SecurityLoginSessionLayout.PolicyHelp')
         },
         {
           title: this.$t('AuthSecurity'),
@@ -67,13 +63,6 @@ export default {
           name: 'Session'
         }
       ]
-    }
-  },
-  computed: {
-    helpMessage() {
-      return this.activeMenu === 'LoginSession'
-        ? this.$t('SecurityLoginSessionLayout.PolicyHelp')
-        : ''
     }
   }
 }

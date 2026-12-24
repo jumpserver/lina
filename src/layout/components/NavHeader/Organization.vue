@@ -221,7 +221,7 @@ export default {
 <style lang="scss" scoped>
 @use '@/styles/mixin';
 
-$height: 28px;
+$height: var(--nav-control-height, 28px);
 
 .org-menu-width {
   display: block;

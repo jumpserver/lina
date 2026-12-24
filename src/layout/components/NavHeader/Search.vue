@@ -634,7 +634,7 @@ export default {
     align-items: center;
     gap: 8px;
     width: 100%;
-    height: 28px;
+    height: var(--nav-control-height);
     padding: 0 12px;
     border: 0;
     border-radius: var(--nav-control-radius);
@@ -656,7 +656,8 @@ export default {
       outline-offset: 2px;
     }
 
-    &:hover {
+    &:hover,
+    &:active {
       background-color: rgba(255, 255, 255, 0.14);
     }
 
@@ -710,6 +711,18 @@ export default {
     .search-trigger {
       justify-content: center;
       padding: 0 10px;
+
+      .mobile & {
+        width: var(--nav-control-height);
+        padding: 0;
+
+        // The positioned search wrapper remains the full touch target.
+        &::after {
+          content: '';
+          position: absolute;
+          inset: 0;
+        }
+      }
 
       .search-trigger-label,
       .search-shortcut {

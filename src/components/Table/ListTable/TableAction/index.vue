@@ -1300,7 +1300,7 @@ export default {
 }
 
 .table-action__toolbar {
-  --table-tool-size: 28px;
+  --table-tool-size: 30px;
   --table-tool-hover-bg: var(--el-fill-color-darker);
   --table-search-width: 280px;
   --table-search-min-width: 250px;
@@ -1320,11 +1320,6 @@ export default {
 
   :deep(.el-button) {
     transition-property: background-color, border-color, color;
-  }
-
-  .left-side,
-  :deep(.tree-toggle-host) {
-    --table-tool-size: 30px;
   }
 
   // Give search the remaining space immediately. Using its previous width as

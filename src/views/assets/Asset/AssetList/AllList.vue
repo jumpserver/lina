@@ -3,7 +3,6 @@
     <AssetTreeTable
       ref="assetTree"
       :show-tree="showTree"
-      :help-tip="helpMessage"
       :table-config="list"
       :tree-setting="treeSetting"
       @url-change="list.url = $event"
@@ -94,8 +93,7 @@ export default {
       headerActions: {
         hasImport: false
       },
-      addExtraMoreActions: [],
-      helpMessage: this.$t('AssetListHelpMessage')
+      addExtraMoreActions: []
     }
   },
   mounted() {

@@ -238,7 +238,10 @@ export default {
       const params = { id: row.id, ...detailRoute?.params }
       this.restoreLegacyRouteState()
       this.syncLegacyRouteState({ params, query })
-      this.setDrawerRuntime({ action: 'detail', row, col, id: params.id }, { query, params })
+      this.setDrawerRuntime(
+        { action: 'detail', row, col, id: params.id },
+        { query, params, detailRouteName: detailRoute?.name }
+      )
       this.showDrawer('detail', { row, col, cellValue, payload: { detailRoute, formatterArgs } })
     }
   }

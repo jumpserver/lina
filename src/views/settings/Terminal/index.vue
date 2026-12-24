@@ -1,9 +1,5 @@
 <template>
-  <TabPage
-    v-model:active-menu="activeMenu"
-    :submenu="submenu"
-    :help-message="activeMenu === 'ComponentLog' ? $t('ComponentLogs.Help') : ''"
-  >
+  <TabPage v-model:active-menu="activeMenu" :submenu="submenu">
     <keep-alive>
       <component :is="activeMenu" />
     </keep-alive>
@@ -60,6 +56,7 @@ export default {
         {
           title: this.$t('Endpoints'),
           name: 'EndpointList',
+          helpTip: this.$t('EndpointListHelpMessage'),
           contentCentered: false,
           hidden: () => {
             return !this.$hasPerm('terminal.view_endpoint')
@@ -68,6 +65,7 @@ export default {
         {
           title: this.$t('EndpointRules'),
           name: 'EndpointRuleList',
+          helpTip: this.$t('EndpointRuleListHelpMessage'),
           contentCentered: false,
           hidden: () => {
             return !this.$hasPerm('terminal.view_endpointrule')
@@ -76,6 +74,7 @@ export default {
         {
           title: this.$t('ComponentLogs.Title'),
           name: 'ComponentLog',
+          helpTip: this.$t('ComponentLogs.Help'),
           contentCentered: false,
           hidden: () => {
             const { publicSettings, currentUserIsSuperAdmin } = this.$store.getters

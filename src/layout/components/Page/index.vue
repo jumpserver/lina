@@ -1,6 +1,6 @@
 <template>
   <div :class="{ 'no-title': noTitle, 'page--content-centered': pageContentCentered }" class="page">
-    <PageHeading v-if="showHeading" :help-msg="helpMessage" class="disabled-when-print page-head">
+    <PageHeading v-if="showHeading" class="disabled-when-print page-head">
       <span v-if="isDashboard" class="dashboard-icon" aria-hidden="true">
         <svg-icon :icon-class="$route.meta.icon" />
       </span>
@@ -16,39 +16,33 @@
         <template #icon><svg-icon icon-class="nav-back" /></template>
       </el-button>
       <slot name="title">
-        <span class="page-title-wrap">
-          {{ iTitle }}
-          <!-- The open alert already shows the intro; keep the icon for after it is dismissed. -->
-          <el-tooltip v-if="helpTip && !helpAlertVisible" effect="dark" popper-class="help-tips">
-            <template #content>
-              <div v-sanitize="helpTip" class="page-help-content" />
-            </template>
-            <span>
-              <el-button class="help-msg-btn">
-                <el-icon><InfoFilled /></el-icon>
-              </el-button>
-            </span>
-          </el-tooltip>
-        </span>
+        <span class="page-title-wrap">{{ iTitle }}</span>
       </slot>
+      <button v-if="headingHelp" v-bind="headingHelp">
+        <svg-icon icon-class="page-info" />
+      </button>
       <template #rightSide>
         <slot name="headingRightSide" />
       </template>
     </PageHeading>
+    <!-- Drawer forms use the drawer title instead of a second page heading. -->
+    <Teleport
+      v-else-if="headingHelp && drawerHeader?.helpTargetId"
+      defer
+      :to="`#${drawerHeader.helpTargetId}`"
+    >
+      <button v-bind="headingHelp">
+        <svg-icon icon-class="page-info" />
+      </button>
+    </Teleport>
     <PageContent :class="{ disabled: disabled }" class="page-content">
       <!-- Unavailable pages must not mount tables or leave controls behind the notice. -->
       <EnterpriseUpgradeMask v-if="disabled" />
       <template v-else>
-        <el-alert
-          v-if="iHelpMessage && helpAlertVisible"
-          class="page-alert"
-          :closable="true"
-          :type="helpAlertType"
-          @close="helpAlertVisible = false"
-        >
+        <el-alert v-if="helpAlert && !customHelp" v-bind="helpAlert" class="page-alert">
           <span v-sanitize="iHelpMessage" class="announcement-main" />
         </el-alert>
-        <slot />
+        <slot :help-alert="helpAlert" :toggle-help="toggleHelp" />
       </template>
     </PageContent>
     <UserConfirmDialog />
@@ -56,11 +50,14 @@
 </template>
 
 <script>
+import { inject, unref } from 'vue'
 import PageHeading from './PageHeading'
 import PageContent from './PageContent'
 import EnterpriseUpgradeMask from './EnterpriseUpgradeMask.vue'
 import UserConfirmDialog from '@/components/Apps/UserConfirmDialog/index.vue'
+import { DRAWER_HEADER_CONTEXT } from '@/components/Drawer/context'
 import { toSentenceCase } from '@/utils/common/index'
+import { isHelpVisible, saveHelpVisibility } from './helpVisibility'
 import i18n from '@/i18n/i18n'
 import pageContentLayout from '../pageContentLayout'
 
@@ -100,6 +97,12 @@ export default {
       type: String,
       default: 'info'
     },
+    // TabPage renders the same alert inside its own scrolling content.
+    customHelp: Boolean,
+    helpTab: {
+      type: String,
+      default: ''
+    },
     hideHeading: {
       type: Boolean,
       default: false
@@ -109,10 +112,20 @@ export default {
       default: null
     }
   },
+  setup() {
+    return { drawerHeader: inject(DRAWER_HEADER_CONTEXT, null) }
+  },
   data() {
+    const drawer = unref(this.drawerContentRuntime)
+    const owner =
+      drawer?.detailRouteName ||
+      drawer?.routeName ||
+      this.$route.name ||
+      this.$route.meta?.fullPath ||
+      this.$route.path
     return {
       showHistory: false,
-      helpAlertVisible: true
+      helpScope: `pageHelp:${owner}`
     }
   },
   computed: {
@@ -150,14 +163,41 @@ export default {
     },
     iHelpMessage() {
       return this.helpMessage || this.helpTip
-    }
-  },
-  watch: {
-    iHelpMessage() {
-      this.helpAlertVisible = true
+    },
+    headingHelp() {
+      if (!this.iHelpMessage || this.helpTab || this.disabled || this.noTitle) return null
+      return {
+        type: 'button',
+        tabindex: 0,
+        class: 'page-help-toggle',
+        'aria-label': this.$t('Tip'),
+        'aria-expanded': !!this.helpAlert,
+        'aria-controls': this.helpAlert?.id,
+        onClick: this.toggleHelp
+      }
+    },
+    helpStorageKey() {
+      return this.helpTab ? `${this.helpScope}:${this.helpTab}` : this.helpScope
+    },
+    helpAlert() {
+      if (!this.iHelpMessage || !isHelpVisible(this.helpStorageKey)) return null
+      return {
+        id: `page-help-${this.$.uid}`,
+        type: this.helpAlertType,
+        onClose: () => saveHelpVisibility(this.helpStorageKey, false)
+      }
     }
   },
   methods: {
+    async toggleHelp() {
+      const visible = !this.helpAlert
+      saveHelpVisibility(this.helpStorageKey, visible)
+      if (!visible) return
+      await this.$nextTick()
+      if (this.helpAlert) {
+        document.getElementById(this.helpAlert.id)?.scrollIntoView({ block: 'nearest' })
+      }
+    },
     handleGoBack() {
       if (this.goBack) return this.goBack()
       if (window.history.length > 1) window.history.back()
@@ -231,9 +271,8 @@ export default {
 }
 
 .page-title-wrap {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .dashboard-icon,

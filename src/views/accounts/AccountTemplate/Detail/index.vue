@@ -38,6 +38,7 @@ export default {
           {
             title: this.$t('Accounts'),
             name: 'Account',
+            helpTip: () => (this.object?.id ? this.$t('AccountTemplateUpdateSecretHelpText') : ''),
             hidden: () => !this.$hasPerm('accounts.change_accounttemplate')
           }
         ]

@@ -3,7 +3,7 @@
     <hamburger
       v-if="isMobile"
       :is-active="sidebar.opened"
-      class="hamburger-container is-show-menu"
+      class="hamburger-container"
       @toggle-click="toggleSideBar"
     />
     <ul class="navbar-left">
@@ -185,6 +185,7 @@ export default {
 @use '@/styles/variables' as *;
 
 .navbar {
+  --nav-control-height: 28px;
   --nav-control-radius: 4px;
   --nav-hover-bg: rgba(0, 0, 0, 12%);
 
@@ -204,24 +205,40 @@ export default {
     list-style: none;
   }
 
-  .is-show-menu {
-    display: none;
-  }
-
   .hamburger-container {
+    position: relative;
     flex: 0 0 auto;
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 32px;
-    line-height: 32px;
+    width: var(--nav-control-height);
+    height: var(--nav-control-height);
     margin: 0 8px;
-    padding: 1px 8px !important;
-    border-radius: 5px;
+    padding: 0;
+    border-radius: var(--nav-control-radius);
     border: 0;
-    background-color: var(--nav-hover-bg);
+    background-color: rgba(255, 255, 255, 0.08);
     color: #fff;
     cursor: pointer;
+
+    // Extend the touch target into the gutters without enlarging the visible button.
+    &::after {
+      content: '';
+      position: absolute;
+      width: $headerHeight;
+      height: $headerHeight;
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--nav-hover-bg);
+      }
+    }
+
+    &:active,
+    &[aria-expanded='true'] {
+      background-color: var(--nav-hover-bg);
+    }
 
     &:focus-visible {
       outline: 2px solid currentColor;
@@ -414,7 +431,7 @@ export default {
       opacity: 0.88;
     }
 
-    .header-item:not(.header-search):hover::before,
+    .header-item:not(.header-search):is(:hover, :active)::before,
     &:not(.is-pointer) .header-item:has(.header-menu-trigger:focus-visible)::before {
       content: '';
       position: absolute;
@@ -422,6 +439,17 @@ export default {
       z-index: -1;
       background: var(--nav-hover-bg);
       pointer-events: none;
+
+      .mobile & {
+        height: var(--nav-control-height);
+        margin: auto;
+        border-radius: var(--nav-control-radius);
+      }
+    }
+
+    // Keep the full hit area. The avatar and text link need their natural width.
+    .mobile & .header-item:not(.header-search, .header-profile, .header-jumpgate)::before {
+      width: var(--nav-control-height);
     }
   }
 }

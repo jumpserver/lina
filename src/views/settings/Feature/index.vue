@@ -1,5 +1,5 @@
 <template>
-  <TabPage v-model:active-menu="activeMenu" :submenu="submenu" :help-tip="helpTip">
+  <TabPage v-model:active-menu="activeMenu" :submenu="submenu">
     <keep-alive>
       <component :is="activeMenu" />
     </keep-alive>
@@ -19,13 +19,6 @@ export default {
   name: 'Feature',
   components: { TabPage, Vault, Ticket, Ops, VirtualApp, SSHCA },
   beforeRouteUpdate: redirectLegacyFeatureSettings,
-  computed: {
-    helpTip() {
-      if (this.activeMenu === 'Vault') return this.$t('AccountStorageSettings.Notice')
-      if (this.activeMenu === 'SSHCA') return this.$t('SSHCAForm.Notice')
-      return ''
-    }
-  },
   data() {
     return {
       activeMenu: 'Ticket',
@@ -45,11 +38,13 @@ export default {
         {
           title: this.$t('AccountStorage'),
           name: 'Vault',
+          helpTip: this.$t('AccountStorageSettings.Notice'),
           hidden: !this.$store.getters.hasValidLicense || !this.$hasPerm('settings.change_vault')
         },
         {
           title: this.$t('OpenBaoSSHCA'),
           name: 'SSHCA',
+          helpTip: this.$t('SSHCAForm.Notice'),
           hidden: !this.$hasPerm('settings.change_vault')
         },
         {

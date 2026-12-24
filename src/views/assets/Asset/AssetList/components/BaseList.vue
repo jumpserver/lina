@@ -1,15 +1,5 @@
 <template>
   <div class="base-list">
-    <el-alert
-      v-if="helpMessage && helpAlertVisible"
-      class="base-list-alert"
-      :closable="true"
-      show-icon
-      type="info"
-      @close="helpAlertVisible = false"
-    >
-      <span v-sanitize="helpMessage" class="announcement-main" />
-    </el-alert>
     <ListTable
       ref="ListTable"
       :create-drawer="createDrawer"
@@ -104,10 +94,6 @@ export default {
       type: Array,
       default: () => []
     },
-    helpMessage: {
-      type: String,
-      default: ''
-    },
     optionInfo: {
       type: Object,
       default: () => ({})
@@ -144,7 +130,6 @@ export default {
       dropdown: recentPlatforms
     }
     return {
-      helpAlertVisible: true,
       createDrawer: '',
       detailDrawer: () => import('@/views/assets/Asset/AssetDetail/index.vue'),
       drawer: {
@@ -218,9 +203,6 @@ export default {
     },
     optionInfo(iNew) {
       this.defaultConfig.columnsMeta.gathered_info.formatterArgs['info'] = iNew
-    },
-    helpMessage() {
-      this.helpAlertVisible = true
     },
     '$store.getters.currentOrg.id'() {
       clearAssetPageContext(this)

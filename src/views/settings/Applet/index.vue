@@ -30,11 +30,13 @@ export default {
         {
           title: this.$t('Applets'),
           name: 'Applets',
+          helpTip: this.$t('AppletHelpText'),
           hidden: () => !this.$hasPerm('terminal.view_applet')
         },
         {
           title: this.$t('AppletHosts'),
           name: 'AppletHosts',
+          helpTip: this.$t('AppletHostSelectHelpMessage'),
           hidden: () => !this.$hasPerm('terminal.view_applethost')
         },
         {
@@ -51,6 +53,7 @@ export default {
         {
           title: this.$t('AppProvider'),
           name: 'AppProvider',
+          helpTip: this.$t('AppProviderHelpMessage'),
           hidden: () => {
             return (
               !store.getters.publicSettings['VIRTUAL_APP_ENABLED'] ||
