@@ -37,7 +37,13 @@ import {
 import {
   buildPublishPayload,
   copiedTemplateRoute,
-  copyPermission,
+  copyPermissions,
+  itemFiles,
+  itemParameters,
+  itemRequires,
+  libraryFileUrl,
+  resourceTypeOf,
+  revisionKind,
   copyTargets,
   defaultCopyTarget,
   libraryCopyRequest,
@@ -305,21 +311,63 @@ test('automatic approval rules send ids, usernames and action values', () => {
   assert.equal(buildAutoApprovalRulePayload({ max_days: 7 }).max_days, 7)
 })
 
-test('templates are published by type and id', () => {
-  const adhoc = { id: 'a1', name: 'disk usage', comment: 'df -h' }
-  assert.deepEqual(buildPublishPayload('adhoc', adhoc), {
-    resource_type: 'adhoc',
+test('templates are published by type, id and revision', () => {
+  const script = { id: 'a1', name: 'disk usage', comment: 'df -h' }
+  assert.deepEqual(buildPublishPayload('script', script), {
+    resource_type: 'script',
     resource_id: 'a1',
     name: 'disk usage',
     comment: 'df -h'
   })
-  assert.deepEqual(buildPublishPayload('playbook', adhoc, { name: ' nginx ', comment: '' }), {
-    resource_type: 'playbook',
-    resource_id: 'a1',
-    name: 'nginx',
-    comment: ''
+  assert.deepEqual(
+    buildPublishPayload('project', script, { name: ' nginx ', comment: '', revision: 2 }),
+    { resource_type: 'project', resource_id: 'a1', name: 'nginx', comment: '', revision: 2 }
+  )
+  // No revision (or "latest") publishes the latest published one.
+  assert.equal('revision' in buildPublishPayload('job_template', script, { revision: null }), false)
+  assert.throws(() => buildPublishPayload('adhoc', script))
+  assert.equal(revisionKind('job_template'), 'jobTemplate')
+  assert.equal(revisionKind('playbook'), 'project')
+})
+
+test('market items read the new and the old resource names', () => {
+  assert.equal(resourceTypeOf({ resource_type: { value: 'adhoc' } }), 'script')
+  assert.equal(resourceTypeOf({ resource_type: 'playbook' }), 'project')
+  assert.equal(resourceTypeOf({ resource_type: 'job_template' }), 'job_template')
+  assert.deepEqual(itemParameters({ content: { variables: [{ var_name: 'a' }] } }), [{ var_name: 'a' }])
+  assert.deepEqual(itemParameters({ content: { parameters: [{ var_name: 'b' }] } }), [{ var_name: 'b' }])
+  assert.deepEqual(itemFiles({ content: { files: ['main.yml'] } }), ['main.yml'])
+  assert.deepEqual(itemFiles({ content: { project: { files: ['site.yml'] } } }), ['site.yml'])
+  assert.deepEqual(itemFiles({ content: {} }), [])
+  assert.equal(
+    libraryFileUrl('i1', 'roles/a b.yml'),
+    '/api/v1/ops/library-items/i1/file/?path=roles%2Fa+b.yml'
+  )
+})
+
+test('job template items say what a copy has to set up', () => {
+  assert.equal(itemRequires({ resource_type: 'script', content: {} }), null)
+  const requires = itemRequires({
+    resource_type: 'job_template',
+    content: {
+      requires: {
+        groups: ['web'],
+        target_group: '',
+        inventory: 'prod',
+        variable_sets: ['base'],
+        credentials: [{ name: 'api', kind: 'generic' }]
+      }
+    }
   })
-  assert.throws(() => buildPublishPayload('job', adhoc))
+  assert.deepEqual(requires, {
+    groups: ['web'],
+    targetGroup: '',
+    inventory: 'prod',
+    variableSets: ['base'],
+    credentials: [{ name: 'api', kind: 'generic' }],
+    empty: false
+  })
+  assert.equal(itemRequires({ resource_type: 'job_template', content: {} }).empty, true)
 })
 
 test('copies go to the chosen workspace and open there', () => {
@@ -340,19 +388,24 @@ test('copies go to the chosen workspace and open there', () => {
     workspace: false
   })
   // `?workspace=` switches to the target workspace.
-  assert.deepEqual(copiedTemplateRoute({ id: 'n1', resource_type: 'adhoc' }, target), {
+  assert.deepEqual(copiedTemplateRoute({ id: 'n1', resource_type: 'script' }, target), {
     name: 'AdhocDetail',
     params: { id: 'n1' },
     query: { workspace: 't1' }
   })
-  assert.deepEqual(copiedTemplateRoute({ id: 'n2', resource_type: 'playbook' }, personal), {
+  assert.deepEqual(copiedTemplateRoute({ id: 'n2', resource_type: 'project' }, personal), {
     name: 'PlaybookDetail',
     params: { id: 'n2' },
     query: { workspace: 'personal' }
   })
+  assert.equal(copiedTemplateRoute({ id: 'n3', resource_type: 'job_template' }, target).name, 'JobDetail')
   assert.equal(copiedTemplateRoute(null, target), null)
-  assert.equal(copyPermission({ resource_type: { value: 'playbook' } }), 'ops.add_project')
-  assert.equal(copyPermission({ resource_type: 'adhoc' }), 'ops.add_script')
+  assert.deepEqual(copyPermissions({ resource_type: { value: 'playbook' } }), ['ops.add_project'])
+  assert.deepEqual(copyPermissions({ resource_type: 'script' }), ['ops.add_script'])
+  // Job templates create their script or project too.
+  const projectTemplate = { resource_type: 'job_template', content: { project: { name: 'p' } } }
+  assert.deepEqual(copyPermissions(projectTemplate), ['ops.add_jobtemplate', 'ops.add_project'])
+  assert.deepEqual(copyPermissions({ resource_type: 'job_template', content: {} }), ['ops.add_jobtemplate'])
 })
 
 test('templates are copied into workspaces where the user edits', () => {

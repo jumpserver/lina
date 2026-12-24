@@ -22,7 +22,7 @@
     <LibraryItemDialog
       v-if="publishing"
       mode="publish"
-      resource-type="playbook"
+      resource-type="project"
       :resource="object"
       @close="publishing = false"
       @done="publishing = false"

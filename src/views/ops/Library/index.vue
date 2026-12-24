@@ -21,14 +21,14 @@
 <script lang="jsx">
 import { Page } from '@/layout/components'
 import GenericListTable from '@/layout/components/GenericListTable'
-import { copiedTemplateRoute, copyPermission, copyTargets, LIBRARY_URL } from './library'
+import { copiedTemplateRoute, copyPermissions, copyTargets, LIBRARY_URL } from './library'
 import LibraryItemDialog from './LibraryItemDialog.vue'
 import LibraryItemPreview from './LibraryItemPreview.vue'
 
 /**
- * The template market of the job console: templates published by system
- * administrators, shared by every organization. Users copy them into a workspace
- * where they have the edit role.
+ * The template market of the job console: published revisions of scripts, playbook
+ * projects and job templates, published by system administrators and shared by every
+ * organization. Users copy them into a workspace where they have the edit role.
  */
 export default {
   name: 'OpsLibrary',
@@ -123,7 +123,7 @@ export default {
     canCopy(item) {
       // Copies need the edit role in the target workspace.
       const workspaces = this.$store.getters['opsWorkspace/workspaces']
-      return copyTargets(workspaces).length > 0 && this.$hasPerm(copyPermission(item))
+      return copyTargets(workspaces).length > 0 && this.$hasPerm(copyPermissions(item))
     },
     preview(item) {
       this.previewing = item

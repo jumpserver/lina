@@ -9,7 +9,7 @@
     <LibraryItemDialog
       v-if="publishing"
       mode="publish"
-      resource-type="adhoc"
+      resource-type="script"
       :resource="publishing"
       @close="publishing = null"
       @done="publishing = null"

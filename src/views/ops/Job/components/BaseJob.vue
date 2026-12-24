@@ -29,11 +29,20 @@
       :query-param="variableQuery"
       @submit="runJobWithParams"
     />
+    <LibraryItemDialog
+      v-if="publishing"
+      mode="publish"
+      resource-type="job_template"
+      :resource="publishing"
+      @close="publishing = null"
+      @done="publishing = null"
+    />
   </div>
 </template>
 
 <script lang="jsx">
 import JobRunOptionsDialog from '@/views/ops/Job/JobRunOptionsDialog.vue'
+import LibraryItemDialog from '@/views/ops/Library/LibraryItemDialog.vue'
 import GenericListTable from '@/components/Table/DrawerListTable'
 import SetVariableDialog from '@/views/ops/Template/components/SetVariableDialog.vue'
 import RunVersionDialog from '@/views/ops/Revision/RunVersionDialog.vue'
@@ -49,6 +58,7 @@ import {
 export default {
   components: {
     GenericListTable,
+    LibraryItemDialog,
     JobRunOptionsDialog,
     RunVersionDialog,
     SetVariableDialog
@@ -216,6 +226,17 @@ export default {
                     this.runChoice = {}
                     this.showRunOptionsDialog = true
                   }
+                },
+                {
+                  // System administrators publish a revision for every organization.
+                  title: this.$t('OpsLibrary.Publish'),
+                  name: 'publish',
+                  order: 8,
+                  has: this.$hasPerm('ops.add_libraryitem'),
+                  can: ({ row }) => Boolean(row.latest_revision),
+                  callback: ({ row }) => {
+                    this.publishing = row
+                  }
                 }
               ]
             }
@@ -232,6 +253,8 @@ export default {
         hasExport: false,
         hasImport: false
       },
+      // The template being published to the template market.
+      publishing: null,
       showRunOptionsDialog: false,
       showRunVersionDialog: false,
       showVariableDialog: false,

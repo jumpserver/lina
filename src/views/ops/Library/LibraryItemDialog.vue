@@ -27,6 +27,14 @@
           />
         </el-select>
       </el-form-item>
+      <el-form-item v-if="mode === 'publish'" :label="$t('OpsLibrary.Revision')" prop="revision">
+        <RevisionPinSelect
+          v-model="form.revision"
+          :kind="revisionKind"
+          :resource="resource?.id || ''"
+          class="ops-library-dialog__workspace"
+        />
+      </el-form-item>
       <el-form-item :label="mode === 'copy' ? $t('OpsLibrary.CopyName') : $t('Name')" prop="name">
         <el-input v-model="form.name" maxlength="128" />
       </el-form-item>
@@ -40,25 +48,29 @@
 <script>
 import Dialog from '@/components/Dialog/index.vue'
 import { isTeamWorkspace } from '@/utils/jms/opsWorkspace'
+import RevisionPinSelect from '@/views/ops/Revision/RevisionPinSelect.vue'
 import {
   buildPublishPayload,
   copyTargets,
   defaultCopyTarget,
   LIBRARY_URL,
   libraryCopyRequest,
-  libraryItemUrl
+  libraryItemUrl,
+  resourceTypeOf,
+  revisionKind
 } from './library'
 
 /**
  * Template market actions that take a name:
- * - `publish`: publish a snapshot of an ad hoc or playbook template (`resourceType`, `resource`);
- * - `copy`: copy a market template into a workspace where the user has the edit role,
- *   by default the current one;
- * - `edit`: change the name and description of a market template.
+ * - `publish`: publish a published revision (the latest by default) of a script, playbook
+ *   project or job template (`resourceType`: script, project or job_template; `resource`);
+ * - `copy`: copy a market item into a workspace where the user has the edit role, by
+ *   default the current one; job templates bring their script or project along;
+ * - `edit`: change the name and description of a market item.
  */
 export default {
   name: 'LibraryItemDialog',
-  components: { Dialog },
+  components: { Dialog, RevisionPinSelect },
   props: {
     mode: { type: String, required: true },
     item: { type: Object, default: null },
@@ -77,6 +89,8 @@ export default {
       form: {
         name: source.name || '',
         comment: source.comment || '',
+        // null publishes the latest published revision.
+        revision: null,
         workspaceId: defaultCopyTarget(targets, currentRef)?.id || ''
       },
       rules: {
@@ -97,9 +111,20 @@ export default {
       // Dialog translates its button title.
       return this.mode === 'copy' ? 'Copy' : 'Confirm'
     },
+    revisionKind() {
+      return revisionKind(this.resourceType)
+    },
     help() {
-      if (this.mode === 'publish') return this.$t('OpsLibrary.PublishHelp')
-      if (this.mode === 'copy') return this.$t('OpsLibrary.CopyHelp')
+      if (this.mode === 'publish') {
+        return this.resourceType === 'job_template'
+          ? this.$t('OpsLibrary.PublishTemplateHelp')
+          : this.$t('OpsLibrary.PublishHelp')
+      }
+      if (this.mode === 'copy') {
+        return resourceTypeOf(this.item) === 'job_template'
+          ? this.$t('OpsLibrary.CopyTemplateHelp')
+          : this.$t('OpsLibrary.CopyHelp')
+      }
       return ''
     }
   },
@@ -109,6 +134,15 @@ export default {
     },
     workspaceName(workspace) {
       return isTeamWorkspace(workspace) ? workspace.name : this.$t('OpsWorkspace.Personal')
+    },
+    copiedMessage(result, target) {
+      const name = this.workspaceName(target)
+      const dependencies = (result?.dependencies || []).map((d) => d.name).filter(Boolean)
+      if (!dependencies.length) return this.$t('OpsLibrary.Copied', { name })
+      return this.$t('OpsLibrary.CopiedWithDependencies', {
+        name,
+        resources: dependencies.join(', ')
+      })
     },
     targetWorkspace() {
       return this.targets.find((workspace) => workspace.id === this.form.workspaceId) || null
@@ -141,7 +175,7 @@ export default {
         const target = this.mode === 'copy' ? this.targetWorkspace() : null
         const messages = {
           publish: this.$t('OpsLibrary.Published'),
-          copy: target && this.$t('OpsLibrary.Copied', { name: this.workspaceName(target) }),
+          copy: target && this.copiedMessage(data, target),
           edit: this.$t('UpdateSuccessMsg')
         }
         this.$message.success(messages[this.mode])

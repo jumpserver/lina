@@ -12,16 +12,33 @@
         :resource="JobDetail"
         @changed="reloadObject"
       />
+      <el-button
+        v-if="canPublishToLibrary"
+        class="job-detail__library"
+        size="small"
+        @click="publishing = true"
+      >
+        {{ $t('OpsLibrary.Publish') }}
+      </el-button>
     </template>
     <keep-alive>
       <component :is="config.activeMenu" :object="JobDetail" @changed="reloadObject" />
     </keep-alive>
+    <LibraryItemDialog
+      v-if="publishing"
+      mode="publish"
+      resource-type="job_template"
+      :resource="JobDetail"
+      @close="publishing = false"
+      @done="publishing = false"
+    />
   </GenericDetailPage>
 </template>
 
 <script>
 import { buildJobHeading } from '@/views/ops/heading'
 import { GenericDetailPage } from '@/layout/components'
+import LibraryItemDialog from '@/views/ops/Library/LibraryItemDialog.vue'
 import RevisionHeadingActions from '@/views/ops/Revision/RevisionHeadingActions.vue'
 import Revisions from '@/views/ops/Revision/Revisions.vue'
 import { refreshRevisionedObject } from '@/views/ops/Revision/refresh'
@@ -31,6 +48,7 @@ import JobHistory from '@/views/ops/Job/JobDetail/JobHistory'
 export default {
   components: {
     GenericDetailPage,
+    LibraryItemDialog,
     RevisionHeadingActions,
     Revisions,
     JobDetail,
@@ -45,10 +63,16 @@ export default {
   },
   computed: {
     canEditRevisions() {
-      return this.$store.getters['opsWorkspace/perms'].edit && this.$hasPerm('ops.change_jobtemplate')
+      return (
+        this.$store.getters['opsWorkspace/perms'].edit && this.$hasPerm('ops.change_jobtemplate')
+      )
     },
     heading() {
       return buildJobHeading(this, this.JobDetail)
+    },
+    // System administrators publish a published revision to the template market.
+    canPublishToLibrary() {
+      return this.$hasPerm('ops.add_libraryitem') && Boolean(this.JobDetail.latest_revision)
     }
   },
   methods: {
@@ -63,6 +87,7 @@ export default {
   data() {
     return {
       JobDetail: {},
+      publishing: false,
       config: {
         getTitle(row) {
           return row['name']
@@ -90,4 +115,8 @@ export default {
 }
 </script>
 
-<style scoped></style>
+<style scoped>
+.job-detail__library {
+  margin-left: 8px;
+}
+</style>
