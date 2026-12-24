@@ -89,6 +89,9 @@ export default {
   },
   methods: {
     getObjectDone(obj) {
+      // 编辑回显不会触发 input，原地更新与平台选择器共用的数组。
+      const platforms = this.fieldsMeta.push_params.el.platforms
+      platforms.splice(0, platforms.length, ...(obj.platforms || []))
       if (['token', 'access_key', 'api_key', 'ssh_certificate'].includes(obj.secret_type.value)) {
         this.fieldsMeta.auto_push.el.disabled = true
       }
