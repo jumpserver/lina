@@ -4467,7 +4467,10 @@
     "FontSize": "字号",
     "Width": "水印宽度",
     "Height": "水印高度",
-    "Rotation": "旋转角度"
+    "Rotation": "旋转角度",
+    "AuthorizationExpiry": "授权到期提醒",
+    "AuthorizationExpiryHelp": "当前用户的资产授权即将到期时，在 Luna 工作台顶部显示不可关闭的倒计时提醒；0 表示关闭",
+    "AuthorizationExpiryWarning": "提前提醒时间"
   },
   "SecurityLoginSessionLayout": {
     "Title": "登录会话与锁屏",

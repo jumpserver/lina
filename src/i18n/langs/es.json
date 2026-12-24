@@ -4413,7 +4413,10 @@
     "FontSize": "Tamaño de fuente",
     "Width": "Ancho de la marca de agua",
     "Height": "Alto de la marca de agua",
-    "Rotation": "Rotación"
+    "Rotation": "Rotación",
+    "AuthorizationExpiry": "Aviso de caducidad de autorización",
+    "AuthorizationExpiryHelp": "Muestra una cuenta atrás no cerrable en la parte superior del espacio de trabajo de Luna cuando la autorización actual caduque en estos minutos; 0 lo desactiva",
+    "AuthorizationExpiryWarning": "Avisar con antelación (minutos)"
   },
   "SecurityLoginSessionLayout": {
     "Title": "Sesiones de inicio y bloqueo",

@@ -4415,7 +4415,10 @@
     "FontSize": "글꼴 크기",
     "Width": "워터마크 너비",
     "Height": "워터마크 높이",
-    "Rotation": "회전 각도"
+    "Rotation": "회전 각도",
+    "AuthorizationExpiry": "권한 만료 알림",
+    "AuthorizationExpiryHelp": "현재 자산 권한이 곧 만료될 때 Luna 작업 공간 상단에 닫을 수 없는 카운트다운을 표시합니다. 0이면 비활성화",
+    "AuthorizationExpiryWarning": "사전 알림 시간(분)"
   },
   "SecurityLoginSessionLayout": {
     "Title": "로그인 세션 및 화면 잠금",

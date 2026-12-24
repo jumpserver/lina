@@ -4419,7 +4419,10 @@
     "FontSize": "文字サイズ",
     "Width": "透かしの幅",
     "Height": "透かしの高さ",
-    "Rotation": "回転角度"
+    "Rotation": "回転角度",
+    "AuthorizationExpiry": "認可期限のリマインダー",
+    "AuthorizationExpiryHelp": "現在の資産認可がまもなく期限切れになるとき、Luna ワークスペースの上部に閉じられないカウントダウンを表示します。0 で無効",
+    "AuthorizationExpiryWarning": "事前通知時間（分）"
   },
   "SecurityLoginSessionLayout": {
     "Title": "ログインセッションと画面ロック",

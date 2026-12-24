@@ -12666,6 +12666,36 @@ sources:
     vi: e8811acbd612b
     zh: e8811acbd612b
     zh_hant: e8811acbd612b
+  SecuritySessionLayout.AuthorizationExpiry:
+    es: 4ec5cc2d3051d
+    fr: 4ec5cc2d3051d
+    ja: 4ec5cc2d3051d
+    ko: 4ec5cc2d3051d
+    pt_br: 4ec5cc2d3051d
+    ru: 4ec5cc2d3051d
+    vi: 4ec5cc2d3051d
+    zh: 4ec5cc2d3051d
+    zh_hant: 4ec5cc2d3051d
+  SecuritySessionLayout.AuthorizationExpiryHelp:
+    es: c93b252b10ee4
+    fr: c93b252b10ee4
+    ja: c93b252b10ee4
+    ko: c93b252b10ee4
+    pt_br: c93b252b10ee4
+    ru: c93b252b10ee4
+    vi: c93b252b10ee4
+    zh: c93b252b10ee4
+    zh_hant: c93b252b10ee4
+  SecuritySessionLayout.AuthorizationExpiryWarning:
+    es: 1e998231e43fbe
+    fr: 1e998231e43fbe
+    ja: 1e998231e43fbe
+    ko: 1e998231e43fbe
+    pt_br: 1e998231e43fbe
+    ru: 1e998231e43fbe
+    vi: 1e998231e43fbe
+    zh: 1e998231e43fbe
+    zh_hant: 1e998231e43fbe
   SecuritySessionLayout.VariableHelp:
     es: 144acd38c5e811
     fr: 144acd38c5e811

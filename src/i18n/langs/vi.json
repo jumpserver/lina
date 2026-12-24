@@ -4422,7 +4422,10 @@
     "FontSize": "Cỡ chữ",
     "Width": "Chiều rộng hình mờ",
     "Height": "Chiều cao hình mờ",
-    "Rotation": "Góc xoay"
+    "Rotation": "Góc xoay",
+    "AuthorizationExpiry": "Nhắc nhở hết hạn ủy quyền",
+    "AuthorizationExpiryHelp": "Hiển thị đếm ngược không thể đóng ở đầu không gian làm việc Luna khi ủy quyền hiện tại sắp hết hạn trong số phút này; 0 để tắt",
+    "AuthorizationExpiryWarning": "Nhắc trước (phút)"
   },
   "SecurityLoginSessionLayout": {
     "Title": "Phiên đăng nhập và khóa màn hình",

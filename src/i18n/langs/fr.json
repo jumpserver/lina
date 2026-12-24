@@ -4513,7 +4513,10 @@
     "FontSize": "Taille de police",
     "Width": "Largeur du filigrane",
     "Height": "Hauteur du filigrane",
-    "Rotation": "Angle de rotation"
+    "Rotation": "Angle de rotation",
+    "AuthorizationExpiry": "Rappel d’expiration de l’autorisation",
+    "AuthorizationExpiryHelp": "Affiche un compte à rebours non fermable en haut de l’espace de travail Luna lorsque l’autorisation actuelle expire dans ce nombre de minutes ; 0 désactive cette option",
+    "AuthorizationExpiryWarning": "Rappel anticipé (minutes)"
   },
   "SecurityLoginSessionLayout": {
     "Title": "Sessions de connexion et verrouillage",

@@ -69,6 +69,11 @@ export default {
           { subgroup: true, description: 'SecuritySessionLayout.CollaborationHelp' }
         ],
         [
+          'SecuritySessionLayout.AuthorizationExpiry',
+          ['SECURITY_ASSET_PERMISSION_EXPIRE_WARNING_MINUTES'],
+          { subgroup: true, description: 'SecuritySessionLayout.AuthorizationExpiryHelp' }
+        ],
+        [
           'SecuritySessionLayout.WatermarkSettings',
           [
             'SECURITY_WATERMARK_ENABLED',
@@ -91,6 +96,7 @@ export default {
       numericFields: [
         'SECURITY_MAX_IDLE_TIME',
         'SECURITY_MAX_SESSION_TIME',
+        'SECURITY_ASSET_PERMISSION_EXPIRE_WARNING_MINUTES',
         'SECURITY_WATERMARK_FONT_SIZE',
         'SECURITY_WATERMARK_WIDTH',
         'SECURITY_WATERMARK_HEIGHT',
@@ -105,6 +111,12 @@ export default {
           label: text('SessionTimeout'),
           baseUnit: 'hour'
         }),
+        SECURITY_ASSET_PERMISSION_EXPIRE_WARNING_MINUTES: numberField(
+          'AuthorizationExpiryWarning',
+          0,
+          99999,
+          this.$t('Minutes')
+        ),
         SECURITY_WATERMARK_ENABLED: { label: text('EnableWatermark') },
         SECURITY_WATERMARK_SESSION_CONTENT: variableField(
           'SECURITY_WATERMARK_SESSION_CONTENT',

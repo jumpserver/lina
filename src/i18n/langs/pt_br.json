@@ -4421,7 +4421,10 @@
     "FontSize": "Tamanho da fonte",
     "Width": "Largura da marca d’água",
     "Height": "Altura da marca d’água",
-    "Rotation": "Rotação"
+    "Rotation": "Rotação",
+    "AuthorizationExpiry": "Aviso de expiração da autorização",
+    "AuthorizationExpiryHelp": "Exibe uma contagem regressiva não fechável no topo da área de trabalho do Luna quando a autorização atual expirar nesses minutos; 0 desativa",
+    "AuthorizationExpiryWarning": "Avisar com antecedência (minutos)"
   },
   "SecurityLoginSessionLayout": {
     "Title": "Sessões de login e bloqueio",
