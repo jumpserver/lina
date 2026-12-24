@@ -6211,6 +6211,10 @@
   },
   "OpsJobConsole": {
     "QuickRun": "Quick run",
-    "ScriptsAndPlaybooks": "Scripts and Playbooks"
+    "ScriptsAndPlaybooks": "Scripts and Playbooks",
+    "OverviewMenu": "Overview",
+    "JobsMenu": "Jobs",
+    "ResourcesMenu": "Resources",
+    "ScriptsMenu": "Scripts and Playbooks"
   }
 }

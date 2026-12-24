@@ -6188,6 +6188,10 @@
   },
   "OpsJobConsole": {
     "QuickRun": "빠른 실행",
-    "ScriptsAndPlaybooks": "스크립트 및 Playbook"
+    "ScriptsAndPlaybooks": "스크립트 및 Playbook",
+    "OverviewMenu": "개요",
+    "JobsMenu": "작업",
+    "ResourcesMenu": "리소스",
+    "ScriptsMenu": "스크립트 및 Playbook"
   }
 }

@@ -77,6 +77,7 @@ export default {
       component: () => import('@/views/ops/Overview/index.vue'),
       meta: {
         title: i18n.t('Overview'),
+        menuTitle: i18n.t('OpsJobConsole.OverviewMenu'),
         icon: 'nav-dashboard',
         disableGoBack: true,
         permissions: []
@@ -101,6 +102,7 @@ export default {
       redirect: { name: 'JobManagement' },
       meta: {
         title: i18n.t('JobTemplate'),
+        menuTitle: i18n.t('OpsJobConsole.JobsMenu'),
         icon: 'nav-tasks',
         permissions: ['ops.view_jobtemplate']
       },
@@ -109,7 +111,11 @@ export default {
           path: '',
           name: 'JobManagement',
           component: () => import('@/views/ops/Job'),
-          meta: { title: i18n.t('JobTemplate'), permissions: ['ops.view_jobtemplate'] }
+          meta: {
+            title: i18n.t('JobTemplate'),
+            menuTitle: i18n.t('OpsJobConsole.JobsMenu'),
+            permissions: ['ops.view_jobtemplate']
+          }
         },
         hiddenPage('create', 'JobCreate', () => import('@/views/ops/Job/JobUpdateCreate'), {
           title: i18n.t('JobTemplateCreate'),
@@ -162,6 +168,7 @@ export default {
       redirect: () => getFirstAccessibleChildPath('/jobs/resources') || '/jobs/overview',
       meta: {
         title: i18n.t('Resource'),
+        menuTitle: i18n.t('OpsJobConsole.ResourcesMenu'),
         icon: 'nav-template',
         permissions: [
           'ops.view_script|ops.view_project|ops.view_inventory|ops.view_variableset|ops.view_credential'
@@ -174,6 +181,7 @@ export default {
           redirect: { name: 'ScriptList' },
           meta: {
             title: i18n.t('OpsJobConsole.ScriptsAndPlaybooks'),
+            menuTitle: i18n.t('OpsJobConsole.ScriptsMenu'),
             icon: 'nav-terminal',
             permissions: ['ops.view_script|ops.view_project']
           },
@@ -184,6 +192,7 @@ export default {
               component: () => import('@/views/ops/Template/index.vue'),
               meta: {
                 title: i18n.t('OpsJobConsole.ScriptsAndPlaybooks'),
+                menuTitle: i18n.t('OpsJobConsole.ScriptsMenu'),
                 permissions: ['ops.view_script|ops.view_project']
               }
             },

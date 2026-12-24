@@ -6185,6 +6185,10 @@
   },
   "OpsJobConsole": {
     "QuickRun": "Быстрый запуск",
-    "ScriptsAndPlaybooks": "Скрипты и Playbook"
+    "ScriptsAndPlaybooks": "Скрипты и Playbook",
+    "OverviewMenu": "Обзор",
+    "JobsMenu": "Задания",
+    "ResourcesMenu": "Ресурсы",
+    "ScriptsMenu": "Скрипты и Playbook"
   }
 }
