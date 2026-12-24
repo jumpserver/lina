@@ -57,7 +57,7 @@ Lina cannot run standalone. A reachable JumpServer API server is required. Lina 
 
 ### Prerequisites
 
-- Node.js `24.x` and Yarn `4.13.0` (enable it with Corepack)
+- Node.js `24.x` and Yarn `4.19.0` (enable it with Corepack)
 - A running JumpServer API server that the development server can reach
 - Optionally, the terminal and AI services (KoKo, Luna, Kael) for the features that use them
 
