@@ -1,10 +1,15 @@
 import { contrastRatio, darkThemeConfig } from './palette'
 
-// watermark-js-plus multiplies every glyph by this alpha. Pass it explicitly so
-// the colour maths below matches what the canvas paints.
-export const WATERMARK_GLOBAL_ALPHA = 0.5
+// watermark-js-plus defaults to multiplying every glyph by 0.5. Pass 1
+// explicitly so the configured colour alpha is the only transparency and the
+// colour maths below matches what the canvas paints.
+export const WATERMARK_GLOBAL_ALPHA = 1
 
 const LIGHT_SURFACE = '#ffffff'
+
+// Floor for light mode: very faint configured colours are raised to this
+// contrast so the watermark stays visible across monitors and colour profiles.
+const LIGHT_MIN_CONTRAST = 1.5
 
 function parseColor(input) {
   const value = String(input || '').trim()
@@ -70,24 +75,37 @@ function alphaForContrast(rgb, background, target) {
 }
 
 /**
- * The watermark colour is configured once and tuned against white pages. On a
- * dark canvas the same light-grey glyphs stand out roughly twice as much, so
- * dark mode rescales the alpha until the watermark has the contrast against
- * the dark panel that it has against white in light mode. A dark configured
- * colour would vanish on the dark panel, so it is inverted rather than lost:
- * the watermark is a security control and must stay visible.
+ * The watermark colour is configured once and tuned against white pages. Light
+ * mode keeps the configured alpha unless it would paint below the visibility
+ * floor, so faint colours still show on any display; the configured alpha is
+ * the only transparency because globalAlpha is 1. On a dark canvas the same
+ * light glyphs stand out roughly twice as much, so dark mode rescales the
+ * alpha until the watermark has the contrast against the dark panel that the
+ * floored light watermark has against white. A dark configured colour would
+ * vanish on the dark panel, so it is inverted rather than lost: the watermark
+ * is a security control and must stay visible.
  */
 export function adaptWatermarkColor(color, mode = 'light', globalAlpha = WATERMARK_GLOBAL_ALPHA) {
-  if (mode !== 'dark') {
-    return color
-  }
   const parsed = parseColor(color)
   if (!parsed) {
     return color
   }
 
   const { rgb, alpha } = parsed
-  const target = contrastRatio(composite(rgb, alpha * globalAlpha, LIGHT_SURFACE), LIGHT_SURFACE)
+  const configured = alpha * globalAlpha
+  const lightPainted = Math.max(
+    configured,
+    alphaForContrast(rgb, LIGHT_SURFACE, LIGHT_MIN_CONTRAST) ?? 1
+  )
+  if (mode !== 'dark') {
+    if (lightPainted <= configured) {
+      return color
+    }
+    const nextAlpha = Math.min(1, lightPainted / globalAlpha)
+    return `rgba(${rgb.map(Math.round).join(', ')}, ${Number(nextAlpha.toFixed(3))})`
+  }
+
+  const target = contrastRatio(composite(rgb, lightPainted, LIGHT_SURFACE), LIGHT_SURFACE)
   const darkSurface = darkThemeConfig['--panel-background-color']
 
   // Glyphs darker than the panel only read as a faint shadow, so flip them to

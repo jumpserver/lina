@@ -34,6 +34,13 @@ test('light mode keeps the configured watermark colour', () => {
   assert.equal(adaptWatermarkColor('rgba(184, 184, 184, 0.8)', 'light'), 'rgba(184, 184, 184, 0.8)')
 })
 
+test('light mode raises faint colours to the visibility floor', () => {
+  const adapted = adaptWatermarkColor('rgba(184, 184, 184, 0.3)', 'light')
+  assert.match(adapted, /^rgba\(184, 184, 184, 0\.\d+\)$/)
+  assert.ok(visibility(adapted, '#ffffff') >= 1.49)
+  assert.ok(visibility('rgba(184, 184, 184, 0.3)', '#ffffff') < 1.5)
+})
+
 test('dark mode watermark is as subtle on the dark panel as on white', () => {
   for (const configured of [
     'rgba(184, 184, 184, 0.8)',
@@ -42,7 +49,7 @@ test('dark mode watermark is as subtle on the dark panel as on white', () => {
     'rgba(255, 0, 0, 0.4)'
   ]) {
     const adapted = adaptWatermarkColor(configured, 'dark')
-    const light = visibility(configured, '#ffffff')
+    const light = visibility(adaptWatermarkColor(configured, 'light'), '#ffffff')
     const dark = visibility(adapted, panel)
     assert.ok(Math.abs(dark - light) < 0.05, `${configured} -> ${adapted}: ${light} vs ${dark}`)
   }
