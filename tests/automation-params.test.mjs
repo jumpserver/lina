@@ -16,6 +16,7 @@ async function component(path) {
     _: lodash,
     cloneDeep: lodash.cloneDeep,
     Dialog: {},
+    GenericCreateUpdatePage: {},
     AutoDataForm: {},
     DataForm: {},
     FormGroupHeader: {}
@@ -77,7 +78,7 @@ function openDialog(dialog, method, value, pushAccountParams = {}) {
   const meta = { type: 'nested object', style: { merge_platform_params: true }, children }
   vm.remoteMeta = { [method]: { ...meta, label: method } }
   if (dialog === task) {
-    vm.remoteMeta.change_secret_local_windows = { ...meta, label: 'Local' }
+    vm.remoteMeta[method.replace('_ad_', '_local_')] = { ...meta, label: 'Local' }
     vm.setFormConfig(Object.keys(vm.remoteMeta))
     vm.onOpenDialog()
   } else {
@@ -135,6 +136,35 @@ for (const [name, dialog] of [
     assert.equal(reopened.hint.value, help.policy)
   })
 }
+
+test('editing an account template initializes the push filter with its saved platforms', async () => {
+  const template = await component('views/accounts/AccountTemplate/AccountTemplateCreateUpdate.vue')
+  const platforms = []
+  const fieldsMeta = { push_params: { el: { platforms } } }
+  const saved = [{ id: 53 }, { id: 54 }]
+  template.methods.getObjectDone.call(
+    { fieldsMeta },
+    { platforms: saved, secret_type: { value: 'password' } }
+  )
+  assert.deepEqual(platforms, saved)
+})
+
+test('reselecting a platform restores its push overrides without changing the saved values', () => {
+  const local = 'push_account_local_windows'
+  const ad = 'push_account_ad_windows'
+  const saved = {
+    [local]: { password_expiration: 'never' },
+    [ad]: { password_expiration: 'policy' }
+  }
+  const { vm, events } = openDialog(task, ad, saved)
+  vm.setFormConfig([local])
+  assert.deepEqual(vm.form, { [local]: saved[local] })
+  vm.setFormConfig([local, ad])
+  assert.deepEqual(vm.form, saved)
+  assert.notEqual(vm.form[ad], saved[ad])
+  vm.onSubmit(vm.form)
+  assert.deepEqual(events.input, saved)
+})
 
 test('changing only AD expiration does not override groups or other platforms', () => {
   const method = 'change_secret_ad_windows'

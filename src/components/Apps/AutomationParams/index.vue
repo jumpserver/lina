@@ -158,7 +158,6 @@ export default {
       this.isDisabled = hasCanSettingPushMethods.length <= 0
     },
     setFormConfig(methods) {
-      const newForm = {}
       const remoteFieldsMeta = _.cloneDeep(_.pick(this.remoteMeta, methods))
       const fields = []
       const fieldsMeta = {}
@@ -173,10 +172,6 @@ export default {
       for (const method of methods) {
         const filterField = remoteFieldsMeta[method] || {}
         const inherited = inheritedParams(filterField)
-        // 修改资产、节点时不点击设置按钮也需要获取form表单值暴露出去
-        if (Object.prototype.hasOwnProperty.call(this.form, method)) {
-          newForm[method] = this.form[method]
-        }
         fields.push([filterField.label, [method]])
         fieldsMeta[method] = {
           fields: [],
@@ -204,7 +199,8 @@ export default {
         }
       }
 
-      this.form = newForm
+      // Rebuild from the parent value so reselecting a platform restores its saved overrides.
+      this.form = normalizeParams(_.pick(this.value, methods))
       this.config.remoteFieldsMeta = remoteFieldsMeta
       this.config.fields = fields
       this.config.fieldsMeta = fieldsMeta
