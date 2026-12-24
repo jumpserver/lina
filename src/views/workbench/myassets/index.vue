@@ -422,7 +422,7 @@ export default {
     async handleFavoriteTreeChange({ operation }) {
       this.legacyFavorites = null
       if (
-        operation === 'reconcile' ||
+        operation !== 'reconcile' &&
         this.$refs.grantedAssets?.activeTreeName === FAVORITE_TREE_NAME
       ) {
         this.$refs.grantedAssets?.reloadTable()

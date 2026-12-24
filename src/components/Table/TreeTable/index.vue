@@ -223,6 +223,7 @@ export default {
   provide() {
     return {
       treeListSearch: this.listSearch,
+      refreshTreeList: this.refreshTreeList,
       registerTreeToolbar: this.registerTreeToolbar,
       // The right-hand list may be supplied through the table slot.
       isTreeTableUrl: (url) => url === this.iTableConfig.url,
@@ -554,6 +555,15 @@ export default {
             ?.focus({ preventScroll: true })
         })
       }
+    },
+    refreshTreeList({ reloadTable }) {
+      const url = this.iTableConfig.url
+      const tree = this.$refs.AutoDataZTree?.getTree?.()
+      if (tree?.getListSelection && !this.treeMoveLocked) {
+        this.$emit('list-refresh', tree.getListSelection())
+      }
+      // Changing the URL already reloads the table, including a slotted list.
+      if (url === this.iTableConfig.url) reloadTable()
     },
     handleUrlChange(url) {
       if (!url || url === this.iTableConfig.url) {

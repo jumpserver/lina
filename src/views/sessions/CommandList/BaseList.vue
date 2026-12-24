@@ -14,6 +14,7 @@
       tree-width="20%"
       class="command-list-table"
       @query-change="handleQueryChange"
+      @list-refresh="handleStorageSelected($event?.node)"
       @tree-init-finish="checkFirstNode"
     />
   </div>
@@ -78,6 +79,10 @@ export default {
       },
       callback: {
         beforeRefresh: () => this.invalidateStorageMetrics(),
+        beforeManualRefresh: () => {
+          this.selectedStorageNode = null
+          this.invalidateStorageMetrics()
+        },
         onSelected: (_event, treeNode) => this.handleStorageSelected(treeNode)
       }
     }
@@ -265,27 +270,29 @@ export default {
   },
   methods: {
     handleStorageSelected(treeNode) {
-      if (treeNode.id === 'root') {
-        this.treeTable?.selectNode(this.selectedStorageNode)
+      if (treeNode && (treeNode.id === 'root' || !treeNode.valid)) {
+        if (treeNode.id !== 'root') this.$message.error(this.$tc('EsDisabled'))
+        if (this.selectedStorageNode) this.treeTable?.selectNode(this.selectedStorageNode)
+        else this.storageTree?.clearSelection()
         return
       }
-      if (!treeNode.valid) {
-        this.$message.error(this.$tc('EsDisabled'))
-        this.treeTable?.selectNode(this.selectedStorageNode)
-        return
-      }
-      this.selectedStorageNode = treeNode
-      const url = `/api/v1/terminal/commands/?command_storage_id=${treeNode.id}&order=-timestamp`
+      this.selectedStorageNode = treeNode || null
+      const url = treeNode
+        ? `/api/v1/terminal/commands/?command_storage_id=${treeNode.id}&order=-timestamp`
+        : '/api/v1/terminal/commands/'
       this.tableConfig.url = url
       this.treeTable.handleUrlChange(url)
     },
     checkFirstNode(obj) {
+      const initializing = !this.storageTree
       this.storageTree = obj
       const nodes = obj.getNodes()
       const firstChild = nodes[0]?.children?.find((node) => node.valid !== false)
       if (firstChild) {
-        obj.selectNode(firstChild)
-        this.handleStorageSelected(firstChild)
+        if (initializing) {
+          obj.selectNode(firstChild)
+          this.handleStorageSelected(firstChild)
+        }
         if (this.filteringStorages) {
           this.ensureRootMetric(this.getStorageTreeInfo().ids, this.storageMetricsGeneration)
         }

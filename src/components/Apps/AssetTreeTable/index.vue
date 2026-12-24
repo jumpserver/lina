@@ -12,6 +12,7 @@
     :tree-width="treeWidth"
     mobile-tree-overlay
     class="asset-tree-table"
+    @list-refresh="syncListScope"
     @tree-init-finish="restoreInitialLabel"
   >
     <template v-if="$slots.table" #table>
@@ -523,6 +524,16 @@ export default {
           ([, value]) => value !== '' && value !== null && value !== undefined
         )
       ).toString()
+    },
+    syncListScope(selection) {
+      const view = this.visibleTreeTabConfig.submenu.find(
+        ({ name }) => name === this.treeTabConfig.activeMenu
+      )
+      if (selection) {
+        return view?.treeSetting.callback?.onSelected?.(null, selection.node, selection)
+      }
+      const base = view?.getListUrl?.() || this.treeSetting.url || this.url
+      this.updateTableUrl(this.appendTreeUrlQuery(base))
     },
     updateTableUrl(url) {
       const treeList = this.$refs.TreeList

@@ -5,6 +5,7 @@
     :header-actions="headerActions"
     :table-config="tableConfig"
     :tree-setting="treeSetting"
+    :url="tableUrl"
     @active-tree-ready="handleTreeViewChange"
     @selection-change="handleSelectionChange"
     @tab-click="handleTreeViewChange"
@@ -199,6 +200,7 @@ export default {
         {
           icon: 'action-star',
           name: FAVORITE_TREE_NAME,
+          getListUrl: () => this.favoriteTableUrl,
           title: this.$t('FavoriteTree'),
           treeComponent: 'NodeAssetTree',
           treeSetting: {

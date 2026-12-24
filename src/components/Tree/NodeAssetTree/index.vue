@@ -511,7 +511,13 @@ export default {
       const counts = this.permissionCounts.map((scope) =>
         scope === 'effective' ? 'direct' : scope
       )
-      return this.treeSetting.permissionCountOptions.filter(({ value }) => counts.includes(value))
+      return this.treeSetting.permissionCountOptions
+        .filter(({ value }) => counts.includes(value))
+        .map((column) =>
+          column.value === 'total'
+            ? { ...column, help: this.$t('UserTreeAmountTipOrganization') }
+            : column
+        )
     },
     activeAmountTypes() {
       if (this.treeSetting.countResource === 'none') {

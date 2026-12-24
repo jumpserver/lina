@@ -101,11 +101,20 @@ export default {
     }
     provide(LIST_TABLE_KEY, listTableContext)
     const reportTreeQuery = inject('treeListSearch', null)?.report
+    const refreshTreeList = inject('refreshTreeList', null)
     // Detail drawers and nested lists must not change their owner's tree.
     provide('treeListSearch', null)
+    provide('refreshTreeList', null)
     const { listRoot, fillHeight: viewportFillHeight } = useListTableViewport()
     const resolvedFillHeight = computed(() => props.fillHeight || viewportFillHeight.value)
-    return { reportTreeQuery, listTableContext, listRoot, resolvedFillHeight, viewportFillHeight }
+    return {
+      reportTreeQuery,
+      refreshTreeList,
+      listTableContext,
+      listRoot,
+      resolvedFillHeight,
+      viewportFillHeight
+    }
   },
   props: {
     // Embedded lists can opt into the same fixed-header/body-scroll layout as pages.
@@ -240,6 +249,7 @@ export default {
         defaults[k] = true
       }
       defaults.handleTableSettingClick = this.handleTableSettingClick
+      if (this.refreshTreeList) defaults.handleRefreshClick = this.refreshTreeList
       return Object.assign(defaults, this.headerActions)
     },
     hasActions() {

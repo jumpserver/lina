@@ -18,6 +18,7 @@ import AssetTreeTable from '@/components/Apps/AssetTreeTable/index.vue'
 import AccountListTable from '@/components/Apps/AccountListTable/AccountList.vue'
 import { DetailFormatter } from '@/components/Table/TableFormatters'
 import { setRouterQuery } from '@/utils/common/index'
+import { assetTreeQueryKeys } from '@/views/assets/Asset/AssetList/components/useAssetListTree'
 import { createAccountTreeSetting } from './assetTreeDataSource'
 
 export default {
@@ -70,7 +71,7 @@ export default {
       }
       setRouterQuery(this, url, {
         browserOnly: true,
-        clearKeys: ['label_key', 'label_value', 'untagged']
+        clearKeys: [...assetTreeQueryKeys, 'include_descendants']
       })
     }
   }

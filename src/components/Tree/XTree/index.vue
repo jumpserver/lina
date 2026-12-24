@@ -3092,13 +3092,18 @@ export default {
       if (command === 'refresh') {
         // Programmatic refreshes must never run a user-initiated mutation.
         const beforeRefresh = this.treeSetting.callback?.beforeManualRefresh
-        if (!beforeRefresh) return this.showToolbar ? this.refresh() : this.$emit('refresh')
+        if (!beforeRefresh && !this.treeListSearch) {
+          return this.showToolbar ? this.refresh() : this.$emit('refresh')
+        }
         if (this.manualRefreshLoading) return
         this.manualRefreshLoading = true
         try {
-          await beforeRefresh()
+          await beforeRefresh?.()
+          // Keep both search inputs. Refreshing the tree alone must not
+          // replay the previous selection or implicitly reload the list.
+          this.clearSelection()
           if (this.runtimeEffectsActive) {
-            await this.reloadListTree({ fresh: true, keepSelectionPath: true })
+            await this.reloadListTree({ fresh: true })
           } else this.pendingListTreeRefresh = true
         } catch (error) {
           if (!error.response) this.$message.error(this.$t('LoadFailed'))
@@ -4492,6 +4497,19 @@ export default {
     getSelectedNodes() {
       return this.currentNode ? [this.currentNode] : []
     },
+    getListSelection() {
+      // A search or root reload can replace the rendered tree while
+      // currentNode still refers to a node in the previous data set.
+      const node = this.$refs.tree?.getCurrentNode()
+      if (!node || node.id !== this.currentNode?.id) {
+        this.clearSelection()
+        return null
+      }
+      const assetScope = this.dualResourceCounts
+        ? (this.selectedResourceScope ?? '0')
+        : (this.treeSetting.accountScope ?? this.assetScope)
+      return { node, assetScope }
+    },
     clearSelection() {
       const previous = this.currentNode
       this.selectedResourceScope = null
@@ -5458,6 +5476,8 @@ export default {
 
     &:hover {
       font-weight: 600;
+      text-decoration: underline 1px;
+      text-underline-offset: 2px;
     }
   }
 }
