@@ -27,6 +27,7 @@ export default {
           {
             name: 'all',
             title: this.$t('All'),
+            helpTip: this.$t('AssetListHelpMessage'),
             component: () => import('@/views/assets/Asset/AssetList/AllList.vue')
           },
           {
@@ -41,6 +42,7 @@ export default {
           },
           {
             name: 'database',
+            helpTip: this.$t('DatabaseConnectivityTestHelpMessage'),
             component: () => import('@/views/assets/Asset/AssetList/DatabaseList.vue')
           },
           {
@@ -50,11 +52,13 @@ export default {
           },
           {
             name: 'web',
+            helpTip: this.$t('WebHelpMessage'),
             hidden: true,
             component: () => import('@/views/assets/Asset/AssetList/WebList.vue')
           },
           {
             name: 'ds',
+            helpTip: this.$t('DirectoryServiceHelpMessage'),
             hidden: true,
             component: () => import('@/views/assets/Asset/AssetList/DSList.vue')
           },
@@ -66,6 +70,10 @@ export default {
           {
             name: 'custom',
             title: this.$t('CustomType'),
+            helpTip: () =>
+              this.$store.state.assets.platforms.some((p) => p.category.value === 'custom')
+                ? this.$t('CustomHelpMessage')
+                : this.$t('CustomPlatformSetupHint', { platforms: this.$t('PlatformList') }),
             component: () => import('@/views/assets/Asset/AssetList/CustomList.vue')
           }
         ]

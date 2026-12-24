@@ -5,7 +5,7 @@
     :aria-label="$t(isActive ? 'CollapseSidebar' : 'ExpandSidebar')"
     @click="toggleClick"
   >
-    <svg-icon :class="{ 'is-active': isActive }" class="hamburger" icon-class="arrow-to-left" />
+    <svg-icon class="hamburger" icon-class="hamburger" />
   </button>
 </template>
 
@@ -28,13 +28,8 @@ export default {
 
 <style lang="scss" scoped>
 .hamburger {
-  display: inline-block;
-  vertical-align: middle;
-  font-size: 13px;
+  display: block;
+  font-size: 16px;
   color: inherit;
-}
-
-.hamburger.is-active {
-  transform: rotate(180deg);
 }
 </style>

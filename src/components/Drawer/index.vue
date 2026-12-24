@@ -33,6 +33,7 @@
     <template #header="{ titleId, titleClass }">
       <span v-show="!headerOwner" :id="titleId" :class="titleClass" role="heading" aria-level="2">
         {{ title }}
+        <span :id="helpTargetId" class="drawer__title-help" />
       </span>
       <div v-show="headerOwner" :id="headerTargetId" class="drawer__header-target" />
       <button
@@ -107,6 +108,7 @@ export default {
       ),
       [DRAWER_HEADER_CONTEXT]: {
         targetId: this.headerTargetId,
+        helpTargetId: this.helpTargetId,
         title: computed(() => this.title),
         claim: (owner) => {
           this.headerOwner = owner
@@ -164,6 +166,7 @@ export default {
       formSize: this.size ?? getStoredDrawerWidth(formSizing),
       detailSize: this.size ?? getStoredDrawerWidth(detailSizing),
       headerTargetId: `drawer-header-${this.$.uid}`,
+      helpTargetId: `drawer-title-help-${this.$.uid}`,
       headerOwner: null,
       drawerResize: useDrawerResize(formSizing),
       detailResize: useDrawerResize(detailSizing),
@@ -354,6 +357,11 @@ export default {
     min-width: 0;
     overflow-wrap: anywhere;
     line-height: 1.5;
+  }
+
+  .drawer__title-help:not(:empty) {
+    display: inline-flex;
+    vertical-align: middle;
   }
 
   .drawer__expand {

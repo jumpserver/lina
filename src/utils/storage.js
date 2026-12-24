@@ -16,7 +16,7 @@ function getLocalStoragePrefix() {
   return basePath ? `${basePath}:` : ''
 }
 
-function getScopedStorageKey(key) {
+export function getScopedStorageKey(key) {
   const normalizedKey = String(key)
   const prefix = getLocalStoragePrefix()
   return prefix ? `${prefix}${normalizedKey}` : normalizedKey

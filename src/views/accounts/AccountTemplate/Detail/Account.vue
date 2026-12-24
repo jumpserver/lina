@@ -1,8 +1,5 @@
 <template>
   <div>
-    <el-alert type="info">
-      {{ $t('AccountTemplateUpdateSecretHelpText') }}
-    </el-alert>
     <TwoCol>
       <GenericListTable
         ref="listTable"

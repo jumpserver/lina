@@ -159,5 +159,5 @@ const icons = {
 
 export function tabIcon(name) {
   if (Object.hasOwn(icons, name)) return icons[name]
-  return /(?:Info|Detail)$/.test(name) ? 'nav-clipboard' : ''
+  return /(?:Info|Detail)$/.test(name) ? 'nav-clipboard' : 'nav-shapes'
 }

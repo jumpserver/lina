@@ -1,8 +1,5 @@
 <template>
   <div>
-    <el-alert type="info">
-      <span v-sanitize="$t('AppletHelpText')" />
-    </el-alert>
     <CardTable v-bind="$data" ref="CardTable" />
     <UploadDialog v-model:visible="uploadDialogVisible" @upload-event="handleUpload" />
   </div>

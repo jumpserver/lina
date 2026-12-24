@@ -13,8 +13,7 @@ export default {
     return {
       config: {
         url: '/api/v1/assets/directories/',
-        category: 'ds',
-        helpMessage: this.$t('DirectoryServiceHelpMessage')
+        category: 'ds'
       }
     }
   }

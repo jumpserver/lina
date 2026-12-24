@@ -1,9 +1,5 @@
 <template>
-  <TabPage
-    v-model:active-menu="activeMenu"
-    :submenu="submenu"
-    :help-message="activeMenu === 'Clean' ? $t('CleanHelpText') : ''"
-  >
+  <TabPage v-model:active-menu="activeMenu" :submenu="submenu">
     <keep-alive>
       <component :is="activeMenu" />
     </keep-alive>
@@ -30,6 +26,7 @@ export default {
         {
           title: this.$t('Cleaning'),
           name: 'Clean',
+          helpTip: this.$t('CleanHelpText'),
           hidden: !this.$hasPerm('settings.change_clean')
         }
       ]
