@@ -1,4 +1,4 @@
-FROM jumpserver/lina-base:20261223_124502 AS stage-build
+FROM jumpserver/lina-base:20261224_055354 AS stage-build
 
 ARG VERSION
 ENV VERSION=$VERSION
@@ -6,9 +6,6 @@ ENV VERSION=$VERSION
 ADD . /data
 WORKDIR /data
 
-RUN --mount=type=cache,target=/root/.yarn/berry/cache,id=lina-yarn-cache \
-    yarn --version \
-    && yarn install --immutable \
-    && sed -i "s@version-dev@${VERSION}@g" src/layout/components/NavHeader/About.vue \
+RUN sed -i "s@version-dev@${VERSION}@g" src/layout/components/NavHeader/About.vue \
     && yarn build:prod \
     && cp -r /data/lina /opt/lina

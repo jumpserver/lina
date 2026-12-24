@@ -7,6 +7,7 @@ on:
     paths:
       - 'package.json'
       - 'yarn.lock'
+      - '.yarnrc.yml'
       - 'Dockerfile-base'
   workflow_dispatch:
     inputs:

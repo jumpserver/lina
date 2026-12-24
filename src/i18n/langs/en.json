@@ -5011,7 +5011,7 @@
     "SessionsHelp": "Expired asset session data, AI conversation audit logs and file transfer logs are removed daily at 02:00",
     "SessionLogs": "Asset session history",
     "SessionLogsHelp": "Asset session records, commands, local recordings and AI conversation audit logs in Core",
-    "SessionLogsDetails": "The first scheduled cleanup after upgrade applies the current retention period to existing AI conversation audit logs in Core. Core deletes the entire audit record and all messages, including recent replies, only if the conversation was created before the retention cutoff. Kael keeps the chat history. Retention starts when a session begins, when a command runs or when a local recording was last modified. Recordings in external object storage are unaffected",
+    "SessionLogsDetails": "The first scheduled cleanup after upgrade applies the current retention period to existing AI conversation audit logs in Core. Core deletes the entire audit record and all messages only if the last conversation update and every message predate the retention cutoff. Kael keeps the chat history. Retention starts when a session begins, when a command runs or when a local recording was last modified. Recordings in external object storage are unaffected",
     "Transfers": "File transfer logs",
     "TransfersHelp": "File operations on assets, including uploads, downloads, renames and deletions",
     "Tasks": "Tasks and jobs",

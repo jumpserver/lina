@@ -4954,7 +4954,7 @@
     "SessionsHelp": "Hằng ngày lúc 02:00, hệ thống xóa dữ liệu phiên kết nối đến tài sản, nhật ký kiểm tra cuộc trò chuyện AI và nhật ký truyền tệp đã hết hạn lưu trữ",
     "SessionLogs": "Lịch sử phiên kết nối đến tài sản",
     "SessionLogsHelp": "Thông tin phiên kết nối đến tài sản, lệnh đã chạy, bản ghi hình cục bộ và nhật ký kiểm tra cuộc trò chuyện AI trong Core",
-    "SessionLogsDetails": "Lần dọn dẹp theo lịch đầu tiên sau khi nâng cấp sẽ áp dụng thời hạn lưu trữ hiện tại cho các nhật ký kiểm tra cuộc trò chuyện AI đã lưu trong Core. Core chỉ xóa toàn bộ nhật ký kiểm tra và tất cả tin nhắn, kể cả các câu trả lời gần đây, nếu cuộc trò chuyện được tạo trước thời điểm bắt đầu khoảng thời gian lưu trữ. Kael vẫn giữ lịch sử trò chuyện. Thời gian lưu trữ được tính từ lúc bắt đầu phiên, lúc thực thi lệnh hoặc lần sửa đổi tệp ghi hình cục bộ gần nhất. Các bản ghi hình trong kho lưu trữ đối tượng bên ngoài không bị ảnh hưởng",
+    "SessionLogsDetails": "Lần dọn dẹp theo lịch đầu tiên sau khi nâng cấp sẽ áp dụng thời hạn lưu trữ hiện tại cho các nhật ký kiểm tra cuộc trò chuyện AI đã lưu trong Core. Core chỉ xóa toàn bộ nhật ký kiểm tra và tất cả tin nhắn nếu lần cập nhật cuối cùng của cuộc trò chuyện và tất cả tin nhắn đều có trước thời điểm bắt đầu thời hạn lưu trữ. Kael vẫn giữ lịch sử trò chuyện. Thời gian lưu trữ được tính từ lúc bắt đầu phiên, lúc thực thi lệnh hoặc lần sửa đổi tệp ghi hình cục bộ gần nhất. Các bản ghi hình trong kho lưu trữ đối tượng bên ngoài không bị ảnh hưởng",
     "Transfers": "Nhật ký truyền tệp",
     "TransfersHelp": "Các thao tác với tệp trên tài sản như tải lên, tải xuống, đổi tên và xóa",
     "Tasks": "Tác vụ và công việc",
