@@ -34,7 +34,7 @@ const WATCHED = [
   'runas',
   'runas_policy',
   'module',
-  'script_source',
+  'execution_source',
   'script',
   'script_revision',
   'account_mode',
@@ -96,7 +96,7 @@ export default {
       }
       if (body.type === 'adhoc') {
         body.target_group = value.target_group || ''
-        if (value.script_source === 'script') {
+        if (value.execution_source === 'script') {
           body.script = idOf(value.script)
           if (!body.script) return null
           body.script_revision = value.script_revision || 'latest'

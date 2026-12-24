@@ -5931,9 +5931,7 @@
     "RunVersion": "Chạy phiên bản",
     "RunVersionTitle": "Chọn phiên bản để chạy",
     "SaveAndRunDraft": "Lưu và chạy thử bản nháp",
-    "ScriptInline": "Viết tại đây",
     "ScriptReference": "Dùng script",
-    "ScriptSource": "Nguồn lệnh",
     "ScriptSourceHelp": "Công việc dùng script sẽ chạy phiên bản đã xuất bản của nó, nên cập nhật script không cần sửa công việc.",
     "ScriptVersion": "Script {version}",
     "TemplateVersion": "Công việc {version}",
@@ -6189,6 +6187,7 @@
     "Open": "Mở script"
   },
   "OpsJobConsole": {
-    "QuickRun": "Chạy nhanh"
+    "QuickRun": "Chạy nhanh",
+    "ScriptsAndPlaybooks": "Tập lệnh và Playbook"
   }
 }

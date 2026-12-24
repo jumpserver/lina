@@ -5933,9 +5933,7 @@
     "RunVersion": "執行指定版本",
     "RunVersionTitle": "選擇執行的版本",
     "SaveAndRunDraft": "儲存並試執行草稿",
-    "ScriptInline": "直接撰寫",
     "ScriptReference": "引用腳本",
-    "ScriptSource": "命令來源",
     "ScriptSourceHelp": "引用腳本的作業執行腳本的發布版本，腳本更新後不需要修改作業。",
     "ScriptVersion": "腳本 {version}",
     "TemplateVersion": "作業 {version}",
@@ -6191,6 +6189,7 @@
     "Open": "開啟腳本"
   },
   "OpsJobConsole": {
-    "QuickRun": "快速執行"
+    "QuickRun": "快速執行",
+    "ScriptsAndPlaybooks": "指令碼與 Playbook"
   }
 }

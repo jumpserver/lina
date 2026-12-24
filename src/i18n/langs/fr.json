@@ -6022,9 +6022,7 @@
     "RunVersion": "Exécuter une version",
     "RunVersionTitle": "Choisir la version à exécuter",
     "SaveAndRunDraft": "Enregistrer et essayer le brouillon",
-    "ScriptInline": "Écrire ici",
     "ScriptReference": "Utiliser un script",
-    "ScriptSource": "Source de la commande",
     "ScriptSourceHelp": "Une tâche qui utilise un script exécute sa version publiée : mettre à jour le script ne nécessite pas de modifier la tâche.",
     "ScriptVersion": "Script {version}",
     "TemplateVersion": "Tâche {version}",
@@ -6280,6 +6278,7 @@
     "Open": "Ouvrir le script"
   },
   "OpsJobConsole": {
-    "QuickRun": "Exécution rapide"
+    "QuickRun": "Exécution rapide",
+    "ScriptsAndPlaybooks": "Scripts et Playbooks"
   }
 }

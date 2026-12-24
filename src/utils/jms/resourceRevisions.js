@@ -267,5 +267,5 @@ export function inheritedParameters(definitions, ownNames = []) {
 
 // Whether a job template form runs a referenced script instead of its own command.
 export function usesScript(formValue) {
-  return formValue?.type === 'adhoc' && formValue?.script_source === 'script'
+  return formValue?.type === 'adhoc' && formValue?.execution_source === 'script'
 }

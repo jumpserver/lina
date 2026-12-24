@@ -5935,9 +5935,7 @@
     "RunVersion": "バージョンを指定して実行",
     "RunVersionTitle": "実行するバージョンを選択",
     "SaveAndRunDraft": "保存して下書きを試行",
-    "ScriptInline": "直接記述",
     "ScriptReference": "スクリプトを参照",
-    "ScriptSource": "コマンドの取得元",
     "ScriptSourceHelp": "スクリプトを参照するジョブはその公開版を実行するため、スクリプトを更新してもジョブを編集する必要はありません。",
     "ScriptVersion": "スクリプト {version}",
     "TemplateVersion": "ジョブ {version}",
@@ -6193,6 +6191,7 @@
     "Open": "スクリプトを開く"
   },
   "OpsJobConsole": {
-    "QuickRun": "クイック実行"
+    "QuickRun": "クイック実行",
+    "ScriptsAndPlaybooks": "スクリプトと Playbook"
   }
 }

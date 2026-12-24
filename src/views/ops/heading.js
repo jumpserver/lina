@@ -1,3 +1,4 @@
+import { jobSourceLabel } from '@/utils/jms/jobSource'
 import {
   dateMeta,
   recordHeading,
@@ -43,7 +44,7 @@ export function buildJobHeading(vm, job) {
   const t = translator(vm)
   return recordHeading(
     [
-      { key: 'type', text: job.type?.label },
+      { key: 'type', text: job.type && jobSourceLabel(t, job) },
       revisionMeta(vm, job),
       scheduleMeta(vm, job),
       { key: 'creator', text: job.owner?.name || job.created_by },

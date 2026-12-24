@@ -9536,6 +9536,14 @@ sources:
     vi: 1c044b93d3d5e4
     zh: 1c044b93d3d5e4
     zh_hant: 1c044b93d3d5e4
+  OpsJobConsole.ScriptsAndPlaybooks:
+    es: 95cc7cec2e56c
+    fr: 95cc7cec2e56c
+    ja: 95cc7cec2e56c
+    ko: 95cc7cec2e56c
+    pt_br: 95cc7cec2e56c
+    ru: 95cc7cec2e56c
+    vi: 95cc7cec2e56c
   OpsLibrary.BundledLatest:
     es: f978b72c62ed6
     fr: f978b72c62ed6
@@ -10766,16 +10774,6 @@ sources:
     vi: 1d658156bd2d
     zh: 1d658156bd2d
     zh_hant: 1d658156bd2d
-  OpsRevision.ScriptInline:
-    es: 15361c829ed4e5
-    fr: 15361c829ed4e5
-    ja: 15361c829ed4e5
-    ko: 15361c829ed4e5
-    pt_br: 15361c829ed4e5
-    ru: 15361c829ed4e5
-    vi: 15361c829ed4e5
-    zh: 15361c829ed4e5
-    zh_hant: 15361c829ed4e5
   OpsRevision.ScriptReference:
     es: 3a9b67bc3e422
     fr: 3a9b67bc3e422
@@ -10786,16 +10784,6 @@ sources:
     vi: 3a9b67bc3e422
     zh: 3a9b67bc3e422
     zh_hant: 3a9b67bc3e422
-  OpsRevision.ScriptSource:
-    es: ca6b71e437149
-    fr: ca6b71e437149
-    ja: ca6b71e437149
-    ko: ca6b71e437149
-    pt_br: ca6b71e437149
-    ru: ca6b71e437149
-    vi: ca6b71e437149
-    zh: ca6b71e437149
-    zh_hant: ca6b71e437149
   OpsRevision.ScriptSourceHelp:
     es: b4cd0db100918
     fr: b4cd0db100918

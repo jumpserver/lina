@@ -146,7 +146,7 @@ test('inherited parameters are marked when the template overrides them', () => {
 })
 
 test('job forms run a referenced script only for commands set to use one', () => {
-  assert.equal(usesScript({ type: 'adhoc', script_source: 'script' }), true)
-  assert.equal(usesScript({ type: 'adhoc', script_source: 'inline' }), false)
-  assert.equal(usesScript({ type: 'playbook', script_source: 'script' }), false)
+  assert.equal(usesScript({ type: 'adhoc', execution_source: 'script' }), true)
+  assert.equal(usesScript({ type: 'adhoc', execution_source: 'inline' }), false)
+  assert.equal(usesScript({ type: 'playbook', execution_source: 'script' }), false)
 })

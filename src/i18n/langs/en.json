@@ -5954,9 +5954,7 @@
     "RunVersion": "Run version",
     "RunVersionTitle": "Choose the version to run",
     "SaveAndRunDraft": "Save and try the draft",
-    "ScriptInline": "Write here",
     "ScriptReference": "Use a script",
-    "ScriptSource": "Command source",
     "ScriptSourceHelp": "A job that uses a script runs its published version, so updating the script doesn't require editing the job.",
     "ScriptVersion": "Script {version}",
     "TemplateVersion": "Job {version}",
@@ -6212,6 +6210,7 @@
     "Updated": "Script draft updated"
   },
   "OpsJobConsole": {
-    "QuickRun": "Quick run"
+    "QuickRun": "Quick run",
+    "ScriptsAndPlaybooks": "Scripts and Playbooks"
   }
 }

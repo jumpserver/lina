@@ -5929,9 +5929,7 @@
     "RunVersion": "Ejecutar versión",
     "RunVersionTitle": "Elegir la versión que se ejecuta",
     "SaveAndRunDraft": "Guardar y probar el borrador",
-    "ScriptInline": "Escribir aquí",
     "ScriptReference": "Usar un script",
-    "ScriptSource": "Origen del comando",
     "ScriptSourceHelp": "Un trabajo que usa un script ejecuta su versión publicada, así que actualizar el script no obliga a editar el trabajo.",
     "ScriptVersion": "Script {version}",
     "TemplateVersion": "Trabajo {version}",
@@ -6187,6 +6185,7 @@
     "Open": "Abrir script"
   },
   "OpsJobConsole": {
-    "QuickRun": "Ejecución rápida"
+    "QuickRun": "Ejecución rápida",
+    "ScriptsAndPlaybooks": "Scripts y Playbooks"
   }
 }

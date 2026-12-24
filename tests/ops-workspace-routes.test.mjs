@@ -94,7 +94,7 @@ test('pages have flat paths without the workspace', async () => {
   await router.push({ name: 'AdhocDetail', params: { id: 'c1' } })
   assert.equal(router.currentRoute.value.meta.activeMenu, '/jobs/scripts')
   await router.push({ name: 'PlaybookDetail', params: { id: 'p1' } })
-  assert.equal(router.currentRoute.value.meta.activeMenu, '/jobs/projects')
+  assert.equal(router.currentRoute.value.meta.activeMenu, '/jobs/scripts')
   assert.equal(router.resolve({ name: 'ScriptList' }).path, '/jobs/scripts')
   assert.equal(router.resolve({ name: 'ProjectList' }).path, '/jobs/projects')
   assert.equal(router.resolve({ name: 'JobManagement' }).path, '/jobs/job-templates')
@@ -115,7 +115,7 @@ test('former job center URLs open in the job console', async () => {
     ['/workbench/ops/w/personal/job/j1', '/jobs/job-templates/j1?workspace=personal'],
     ['/workbench/ops/job/j1', '/jobs/job-templates/j1?workspace=personal'],
     ['/workbench/ops/command/c1/update', '/jobs/scripts/c1/update?workspace=personal'],
-    ['/workbench/ops/templates?tab=Playbook', '/jobs/projects?workspace=personal'],
+    ['/workbench/ops/templates?tab=Playbook', '/jobs/scripts?workspace=personal&tab=projects'],
     ['/workbench/ops/templates', '/jobs/scripts?workspace=personal'],
     ['/workbench/ops/adhoc', '/jobs/quick-job?workspace=personal'],
     ['/workbench/ops/workspace', '/jobs/settings?workspace=personal']
@@ -147,6 +147,7 @@ test('workspace links resolve before the guard loads the selected team', async (
 
 test('merged pages open as tabs', async () => {
   for (const [from, to] of [
+    ['/jobs/projects?workspace=w1#top', '/jobs/scripts?workspace=w1&tab=projects#top'],
     ['/jobs/file-transfer?oid=o1', '/jobs/quick-job?oid=o1&tab=file'],
     ['/jobs/variables?workspace=w1', '/jobs/inventories?workspace=w1&tab=variable-sets'],
     ['/jobs/variables?tab=credentials#top', '/jobs/inventories?tab=credentials#top'],
@@ -183,7 +184,6 @@ test('the sidebar has one entry per merged page', () => {
   const group = (path) => visible(jobConsole.children.find((route) => route.path === path).children)
   assert.deepEqual(group('/jobs/resources'), [
     '/jobs/scripts',
-    '/jobs/projects',
     '/jobs/inventories'
   ])
   assert.deepEqual(visible(jobConsole.children).slice(4), ['/jobs/resources', '/jobs/library', '/jobs/settings'])
@@ -218,7 +218,7 @@ test('job console URLs from before the resource rename open the new pages', asyn
     ['/jobs/job/j1?oid=o1', '/jobs/job-templates/j1?oid=o1'],
     ['/jobs/job/create?type=playbook', '/jobs/job-templates/create?type=playbook'],
     ['/jobs/templates', '/jobs/scripts'],
-    ['/jobs/templates?tab=Playbook&oid=o1', '/jobs/projects?oid=o1'],
+    ['/jobs/templates?tab=Playbook&oid=o1', '/jobs/scripts?oid=o1&tab=projects'],
     ['/jobs/command/c1/update', '/jobs/scripts/c1/update'],
     ['/jobs/playbook/p1#files', '/jobs/projects/p1#files']
   ]) {

@@ -5931,9 +5931,7 @@
     "RunVersion": "버전 지정 실행",
     "RunVersionTitle": "실행할 버전 선택",
     "SaveAndRunDraft": "저장 후 초안 시험 실행",
-    "ScriptInline": "직접 작성",
     "ScriptReference": "스크립트 참조",
-    "ScriptSource": "명령 출처",
     "ScriptSourceHelp": "스크립트를 참조하는 작업은 스크립트의 게시 버전을 실행하므로, 스크립트를 업데이트해도 작업을 수정할 필요가 없습니다.",
     "ScriptVersion": "스크립트 {version}",
     "TemplateVersion": "작업 {version}",
@@ -6189,6 +6187,7 @@
     "Open": "스크립트 열기"
   },
   "OpsJobConsole": {
-    "QuickRun": "빠른 실행"
+    "QuickRun": "빠른 실행",
+    "ScriptsAndPlaybooks": "스크립트 및 Playbook"
   }
 }

@@ -172,13 +172,20 @@ export default {
           path: '/jobs/scripts',
           component: empty,
           redirect: { name: 'ScriptList' },
-          meta: { title: i18n.t('Script'), icon: 'nav-terminal', permissions: ['ops.view_script'] },
+          meta: {
+            title: i18n.t('OpsJobConsole.ScriptsAndPlaybooks'),
+            icon: 'nav-terminal',
+            permissions: ['ops.view_script|ops.view_project']
+          },
           children: [
             {
               path: '',
               name: 'ScriptList',
-              component: () => import('@/views/ops/Template/Adhoc.vue'),
-              meta: { title: i18n.t('Script'), permissions: ['ops.view_script'] }
+              component: () => import('@/views/ops/Template/index.vue'),
+              meta: {
+                title: i18n.t('OpsJobConsole.ScriptsAndPlaybooks'),
+                permissions: ['ops.view_script|ops.view_project']
+              }
             },
             hiddenPage(
               'create',
@@ -214,6 +221,7 @@ export default {
         },
         {
           path: '/jobs/projects',
+          hidden: true,
           component: empty,
           redirect: { name: 'ProjectList' },
           meta: {
@@ -222,12 +230,7 @@ export default {
             permissions: ['ops.view_project']
           },
           children: [
-            {
-              path: '',
-              name: 'ProjectList',
-              component: () => import('@/views/ops/Template/Playbook.vue'),
-              meta: { title: i18n.t('PlaybookProject'), permissions: ['ops.view_project'] }
-            },
+            redirectPage('', 'ProjectList', toTab('/jobs/scripts', 'projects')),
             hiddenPage(
               'create',
               'PlaybookCreate',
@@ -235,7 +238,7 @@ export default {
               {
                 title: i18n.t('PlaybookProjectCreate'),
                 permissions: ['ops.add_project'],
-                activeMenu: '/jobs/projects'
+                activeMenu: '/jobs/scripts'
               }
             ),
             hiddenPage(
@@ -245,7 +248,7 @@ export default {
               {
                 title: i18n.t('PlaybookProjectUpdate'),
                 permissions: ['ops.change_project'],
-                activeMenu: '/jobs/projects'
+                activeMenu: '/jobs/scripts'
               }
             ),
             hiddenPage(
@@ -255,7 +258,7 @@ export default {
               {
                 title: i18n.t('PlaybookProjectDetail'),
                 permissions: ['ops.view_project'],
-                activeMenu: '/jobs/projects'
+                activeMenu: '/jobs/scripts'
               }
             )
           ]

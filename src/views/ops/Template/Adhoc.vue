@@ -1,5 +1,5 @@
 <template>
-  <Page>
+  <div>
     <GenericListTable
       :create-drawer="createDrawer"
       :detail-drawer="detailDrawer"
@@ -14,19 +14,17 @@
       @close="publishing = null"
       @done="publishing = null"
     />
-  </Page>
+  </div>
 </template>
 
 <script>
 import GenericListTable from '@/components/Table/DrawerListTable'
-import { Page } from '@/layout/components'
 import { ActionsFormatter } from '@/components/Table/TableFormatters'
 import { revisionColumnMeta } from '@/views/ops/Revision/columns'
 import LibraryItemDialog from '@/views/ops/Library/LibraryItemDialog.vue'
 
 export default {
   components: {
-    Page,
     GenericListTable,
     LibraryItemDialog
   },

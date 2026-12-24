@@ -46,6 +46,7 @@ import { IBox } from '@/components'
 import AutoDetailCard from '@/components/Cards/DetailCard/auto'
 import TwoCol from '@/layout/components/Page/TwoColPage.vue'
 import Variable from '@/views/ops/Template/components/Variable.vue'
+import { jobSourceLabel } from '@/utils/jms/jobSource'
 import { entryDisplay } from '@/utils/jms/playbookEntry'
 import { providedBy } from '@/utils/jms/credentials'
 import BindingsSummary from '@/views/ops/Binding/BindingsSummary.vue'
@@ -75,7 +76,7 @@ export default {
       canEdit: perms.edit && this.$hasPerm('ops.change_jobtemplate'),
       detailFields: [
         'name',
-        'type',
+        { key: this.$t('Type'), value: jobSourceLabel(this.$t, this.object) },
         // Referenced scripts and projects, with the revision the job is pinned to.
         ...(this.object.script
           ? [
@@ -88,6 +89,10 @@ export default {
           : []),
         ...((this.object.type?.value ?? this.object.type) === 'playbook'
           ? [
+              {
+                key: this.$t('PlaybookProject'),
+                value: (this.object.project || this.object.playbook)?.name || '-'
+              },
               {
                 key: this.$t('OpsPlaybookEntry.Label'),
                 value: entryDisplay(this.object.playbook_entry, this.$t('OpsPlaybookEntry.Default'))

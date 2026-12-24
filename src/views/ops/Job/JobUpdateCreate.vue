@@ -28,6 +28,7 @@ import { packRunOptions, supportsRunOptions, unpackRunOptions } from '@/utils/jm
 import { copyTemplateVariable } from '@/utils/jms/jobParameters'
 import InheritedParameters from '@/views/ops/Revision/InheritedParameters.vue'
 import RevisionPinSelect from '@/views/ops/Revision/RevisionPinSelect.vue'
+import { jobSourceOf, jobSourceOptions, jobSourcePayload } from '@/utils/jms/jobSource'
 import { usesScript } from '@/utils/jms/resourceRevisions'
 import { bindingIds, providedByVariableSets } from '@/utils/jms/credentials'
 import BindingSelect from '@/views/ops/Binding/BindingSelect.vue'
@@ -45,10 +46,14 @@ export default {
   },
   data() {
     const perms = this.$store.getters['opsWorkspace/perms']
+    // Legacy create URLs pass the script or project as ?id=. The generic form
+    // otherwise treats it as an existing job's ID and tries to update that job.
+    const createFromResource = this.$route.name === 'JobCreate' && this.$route.query.id
     return {
+      ...(createFromResource && { submitMethod: 'post', getUrl: () => this.url }),
       ready: false,
       showHelpDialog: false,
-      scriptId: '',
+      sourcePins: { script: null, project: null },
       instantTask: false,
       // The inventory picked and the inline targets edited, for the target group options.
       inventoryId: '',
@@ -62,13 +67,13 @@ export default {
         [
           this.$t('OpsInventory.ExecutionContent'),
           [
-            'script_source',
+            'execution_source',
             'script',
             'script_revision',
             'module',
             'argsLoadFromTemplate',
             'args',
-            'playbook',
+            'project',
             'playbook_entry',
             'project_revision'
           ]
@@ -123,12 +128,12 @@ export default {
         runas_policy: 'skip',
         account_mode: 'inherit',
         account_overrides: [],
-        runAfterSave: false,
+        run_after_save: false,
         instant: false,
         is_periodic: false,
         crontab: '0 0 * * *',
         playbook_entry: '',
-        script_source: 'inline',
+        execution_source: 'inline',
         script_revision: null,
         project_revision: null,
         variable_sets: [],
@@ -312,24 +317,30 @@ export default {
             return true
           }
         },
-        // Commands either run their own module and args, or a script of the workspace.
-        script_source: {
+        execution_source: {
           type: 'radio-group',
-          label: this.$t('OpsRevision.ScriptSource'),
-          helpText: this.$t('OpsRevision.ScriptSourceHelp'),
-          options: [
-            { label: this.$t('OpsRevision.ScriptInline'), value: 'inline' },
-            { label: this.$t('OpsRevision.ScriptReference'), value: 'script' }
-          ],
-          hidden: (formValue) => formValue.type !== 'adhoc' || this.instantTask,
+          label: this.$t('Type'),
+          options: jobSourceOptions(this.$t),
+          hidden: () => this.instantTask,
           on: {
-            change: ([value]) => {
-              this.setSource('script', value === 'script' ? this.scriptId : '')
+            change: ([source], updateForm) => {
+              updateForm({ type: source === 'playbook' ? 'playbook' : 'adhoc' })
+              if (source === 'inline') {
+                this.setSource('', '')
+                return
+              }
+              const kind = source === 'playbook' ? 'project' : 'script'
+              this.setSource(
+                kind,
+                this.fieldsMeta[kind + '_revision'].el.resource,
+                this.sourcePins[kind]
+              )
             }
           }
         },
         script: {
           label: this.$t('OpsRevision.Fields.script'),
+          helpText: this.$t('OpsRevision.ScriptSourceHelp'),
           rules: [Required],
           hidden: (formValue) => !usesScript(formValue),
           el: {
@@ -341,9 +352,11 @@ export default {
             }
           },
           on: {
-            change: ([event]) => {
-              this.scriptId = event?.pk || event?.id || (typeof event === 'string' ? event : '')
-              this.setSource('script', this.scriptId)
+            change: ([event], updateForm) => {
+              const id = Targets.idOf(event)
+              if (this.fieldsMeta.script_revision.el.resource === id) return
+              updateForm({ script_revision: null })
+              this.setSource('script', id)
             }
           }
         },
@@ -354,7 +367,8 @@ export default {
           hidden: (formValue) => !usesScript(formValue),
           el: { kind: 'script', resource: '' },
           on: {
-            change: ([value]) => {
+            input: ([value]) => {
+              this.sourcePins.script = value
               this.fieldsMeta.inherited_parameters.el.version = value
             }
           }
@@ -366,7 +380,8 @@ export default {
           hidden: (formValue) => formValue.type !== 'playbook',
           el: { kind: 'project', resource: '' },
           on: {
-            change: ([value]) => {
+            input: ([value]) => {
+              this.sourcePins.project = value
               this.fieldsMeta.inherited_parameters.el.version = value
             }
           }
@@ -376,7 +391,7 @@ export default {
           label: this.$t('OpsRevision.InheritedParameters'),
           helpText: this.$t('OpsRevision.InheritedParametersHelp'),
           hidden: (formValue) =>
-            formValue.type === 'playbook' ? !formValue.playbook : !usesScript(formValue),
+            formValue.type === 'playbook' ? !formValue.project : !usesScript(formValue),
           el: { kind: '', resource: '', version: null, overrides: [], providedBy: {} }
         },
         variable_sets: {
@@ -408,7 +423,7 @@ export default {
             }
           }
         },
-        playbook: {
+        project: {
           rules: [Required],
           hidden: (formValue) => {
             return formValue.type !== 'playbook'
@@ -425,13 +440,10 @@ export default {
           },
           on: {
             change: ([event], updateForm) => {
-              if (!event.pk) {
-                return
-              }
-              this.fieldsMeta.playbook_entry.el.playbook = event.pk
-              this.queryParam = `playbook=${event.pk}`
-              // The project's parameters are inherited (shown read only), not copied.
-              this.setSource('project', event.pk)
+              const id = Targets.idOf(event)
+              if (this.fieldsMeta.project_revision.el.resource === id) return
+              updateForm({ project_revision: null, playbook_entry: '' })
+              this.setSource('project', id)
             }
           }
         },
@@ -591,15 +603,11 @@ export default {
       createSuccessNextRoute: { name: 'JobManagement' },
       updateSuccessNextRoute: { name: 'JobManagement' },
       afterGetFormValue: (value) => {
-        const playbook = value.playbook?.id || value.playbook
-        if (playbook) this.fieldsMeta.playbook_entry.el.playbook = playbook
-        const script = value.script?.id || value.script || ''
-        this.scriptId = script
-        const type = value.type?.value ?? value.type
-        if (type === 'playbook' && playbook) {
-          this.setSource('project', playbook, value.project_revision)
-        }
-        if (type === 'adhoc' && script) this.setSource('script', script, value.script_revision)
+        const source = jobSourceOf(value)
+        const project = Targets.idOf(value.project || value.playbook)
+        const script = Targets.idOf(value.script)
+        if (source === 'playbook') this.setSource('project', project, value.project_revision)
+        if (source === 'script') this.setSource('script', script, value.script_revision)
         this.setOverrides(value.variable)
         // Targets: the inventory (and pinned revision) or the inline targets.
         const targetMode = Targets.templateTargetMode(value)
@@ -614,7 +622,9 @@ export default {
         }
         return {
           ...value,
-          script_source: script ? 'script' : 'inline',
+          execution_source: source,
+          project: project || null,
+          script: script || null,
           inventory_credentials: value.inventory_credentials || [],
           account_mode: value.account_mode?.value || value.account_mode || 'inherit',
           account_overrides: value.account_overrides || [],
@@ -625,16 +635,9 @@ export default {
           ...unpackRunOptions(value.run_options)
         }
       },
-      cleanFormValue: (data) => {
-        Object.assign(data, { periodic_variable: this.periodicVariableValue })
-        // A referenced script replaces the module and args of commands.
-        if (data.type === 'adhoc' && data.script_source === 'script') {
-          data.args = ''
-        } else {
-          data.script = null
-          data.script_revision = null
-        }
-        if (data.type !== 'playbook') data.project_revision = null
+      cleanFormValue: (form) => {
+        const data = jobSourcePayload(form)
+        data.periodic_variable = this.periodicVariableValue
         data.variable_sets = bindingIds(data.variable_sets)
         data.credentials = bindingIds(data.credentials)
         if (this.instantTask) {
@@ -669,7 +672,6 @@ export default {
         delete data.target_refs
         delete data.environment
         delete data.binding_variables
-        delete data.script_source
         delete data.inherited_parameters
         const runOptions = packRunOptions(data, data.type)
         if (supportsRunOptions(data.type)) data.run_options = runOptions
@@ -694,30 +696,30 @@ export default {
       ]
     }
   },
-  mounted() {
-    const type = this.$route.query['_type']
+  async mounted() {
+    const query = this.$route.name === 'JobCreate' ? this.$route.query : {}
+    const type = query._type || query.type
     switch (type) {
       case 'adhoc':
         this.initial.type = 'adhoc'
-        if (this.$route.query.id) {
-          this.$axios.get(`/api/v1/ops/scripts/${this.$route.query.id}`).then((data) => {
-            this.initial.module = data.module
-            this.initial.args = data.args
-            this.initial.instant = true
-            this.initial.runAfterSave = true
-            this.instantTask = true
-            // Quick commands have no revisions: they just run after saving.
-            this.moreButtons[0].title = this.$t('ExecuteAfterSaving')
-            this.createSuccessNextRoute = { name: 'Adhoc' }
-          })
+        if (query.id) {
+          const data = await this.$axios.get(`/api/v1/ops/scripts/${query.id}/`).catch(() => null)
+          if (!data) break
+          this.initial.module = data.module?.value || data.module
+          this.initial.args = data.args
+          this.initial.instant = true
+          this.instantTask = true
+          // Quick commands have no revisions: they just run after saving.
+          this.moreButtons[0].title = this.$t('ExecuteAfterSaving')
+          this.createSuccessNextRoute = { name: 'QuickAdhoc' }
         }
         break
       case 'playbook':
         this.initial.type = 'playbook'
-        if (this.$route.query.id) {
-          this.initial.playbook = this.$route.query.id
-          this.fieldsMeta.playbook_entry.el.playbook = this.$route.query.id
-          this.setSource('project', this.$route.query.id)
+        this.initial.execution_source = 'playbook'
+        if (query.id) {
+          this.initial.project = query.id
+          this.setSource('project', query.id)
         }
         break
     }
@@ -762,8 +764,11 @@ export default {
     },
     // Show the revisions and parameters of the referenced script or project.
     setSource(kind, id, pinned = null) {
-      if (kind === 'script') this.fieldsMeta.script_revision.el.resource = id || ''
-      if (kind === 'project') this.fieldsMeta.project_revision.el.resource = id || ''
+      if (kind) {
+        this.fieldsMeta[kind + '_revision'].el.resource = id || ''
+        this.sourcePins[kind] = pinned
+      }
+      if (kind === 'project') this.fieldsMeta.playbook_entry.el.playbook = id || ''
       Object.assign(this.fieldsMeta.inherited_parameters.el, {
         kind: id ? kind : '',
         resource: id || '',

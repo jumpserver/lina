@@ -5928,9 +5928,7 @@
     "RunVersion": "Запустить версию",
     "RunVersionTitle": "Выбор версии для запуска",
     "SaveAndRunDraft": "Сохранить и запустить черновик",
-    "ScriptInline": "Написать здесь",
     "ScriptReference": "Использовать скрипт",
-    "ScriptSource": "Источник команды",
     "ScriptSourceHelp": "Задание со скриптом запускает его опубликованную версию, поэтому после обновления скрипта задание менять не нужно.",
     "ScriptVersion": "Скрипт {version}",
     "TemplateVersion": "Задание {version}",
@@ -6186,6 +6184,7 @@
     "Open": "Открыть скрипт"
   },
   "OpsJobConsole": {
-    "QuickRun": "Быстрый запуск"
+    "QuickRun": "Быстрый запуск",
+    "ScriptsAndPlaybooks": "Скрипты и Playbook"
   }
 }

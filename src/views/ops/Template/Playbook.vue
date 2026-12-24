@@ -1,5 +1,5 @@
 <template>
-  <Page>
+  <div>
     <GenericListTable
       ref="list"
       :create-drawer="createDrawer"
@@ -20,12 +20,11 @@
       @close="publishing = null"
       @done="publishing = null"
     />
-  </Page>
+  </div>
 </template>
 
 <script>
 import GenericListTable from '@/components/Table/DrawerListTable'
-import { Page } from '@/layout/components'
 import UploadDialog from '@/views/ops/Template/Playbook/UploadDialog'
 import { ActionsFormatter } from '@/components/Table/TableFormatters'
 import { revisionColumnMeta } from '@/views/ops/Revision/columns'
@@ -35,7 +34,6 @@ import { h } from 'vue'
 
 export default {
   components: {
-    Page,
     UploadDialog,
     GenericListTable,
     LibraryItemDialog
