@@ -5,7 +5,7 @@
       ref="triggerButton"
       :aria-label="buttonTitle"
       :class="{ 'is-active': popoverVisible || selectedNode !== null }"
-      :title="$hideButtonTooltips ? undefined : buttonTitle"
+      v-button-tooltip="!popoverVisible && buttonTitle"
       class="node-search__button table-tool-button"
       size="small"
       @keydown.up="navigateOpenTree"
@@ -64,16 +64,6 @@
         </TabTree>
       </div>
     </el-popover>
-
-    <el-tooltip
-      :content="buttonTitle"
-      :disabled="$hideButtonTooltips || popoverVisible || !triggerElement"
-      :show-after="200"
-      :virtual-ref="triggerElement"
-      placement="top"
-      popper-class="node-search-tooltip"
-      virtual-triggering
-    />
   </span>
 </template>
 
@@ -340,6 +330,9 @@ export default {
       return this.$nextTick()
     },
     handlePopoverAfterEnter() {
+      if (!this.popoverInstant && this.popoverVisible) {
+        this.$refs.nodeTree?.getTree()?.focusSearchInput()
+      }
       this.popoverInstant = false
     },
     navigateOpenTree(event) {
@@ -895,12 +888,5 @@ export default {
     height: 100%;
     margin-right: 2px;
   }
-}
-
-.node-search-tooltip.el-popper {
-  max-width: min(320px, calc(100vw - 24px));
-  line-height: 18px;
-  overflow-wrap: anywhere;
-  white-space: normal;
 }
 </style>

@@ -16,13 +16,7 @@
       >
         <tr v-for="node of nodeOptions" :key="node.value" class="item">
           <td style="width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">
-            <el-tooltip
-              :content="node.label.toString()"
-              :show-after="500"
-              effect="dark"
-              placement="left"
-              style="margin: 4px"
-            >
+            <el-tooltip :content="node.label.toString()" effect="dark" style="margin: 4px">
               <b>{{ node.label }}</b>
             </el-tooltip>
           </td>

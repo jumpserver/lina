@@ -16,33 +16,22 @@
           >
             <h5>{{ category.label }}</h5>
             <div class="filter-options">
-              <el-tooltip
+              <button
                 v-for="option in category.options"
                 :key="option.label"
-                :content="option.help"
-                :disabled="!option.help || $hideButtonTooltips"
-                :persistent="false"
-                :show-after="350"
-                :hide-after="0"
-                :enterable="false"
-                :trigger-keys="[]"
-                popper-class="quick-filter-help"
-                placement="top"
+                v-button-tooltip="option.help"
+                :class="option.active ? 'active' : ''"
+                class="item"
+                type="button"
+                :aria-pressed="option.active"
+                :aria-description="$tooltipText(option.help)"
+                @click="handleFilterClick(option)"
               >
-                <button
-                  :class="option.active ? 'active' : ''"
-                  class="item"
-                  type="button"
-                  :aria-pressed="option.active"
-                  :aria-description="option.help"
-                  @click="handleFilterClick(option)"
-                >
-                  {{ option.label }}
-                  <span v-if="option.hasCount && option.count != null" class="item-count">
-                    {{ option.count }}
-                  </span>
-                </button>
-              </el-tooltip>
+                {{ option.label }}
+                <span v-if="option.hasCount && option.count != null" class="item-count">
+                  {{ option.count }}
+                </span>
+              </button>
             </div>
           </div>
         </div>
@@ -70,7 +59,7 @@
         </button>
         <button
           :aria-label="$t('TreeActionCollapse')"
-          :title="$t('TreeActionCollapse')"
+          v-button-tooltip="$t('TreeActionCollapse')"
           class="expand-bar"
           type="button"
           @click="toggle"
@@ -290,11 +279,6 @@ export default {
 }
 </script>
 <style lang="scss" scoped>
-:global(.el-popper.quick-filter-help) {
-  max-width: min(320px, calc(100vw - 24px));
-  line-height: 1.6;
-}
-
 .quick-filter {
   display: flex;
   gap: 12px;
@@ -403,6 +387,10 @@ export default {
 
     &.active {
       color: var(--el-color-primary);
+    }
+
+    &:hover,
+    &.active {
       text-decoration: underline currentColor 1px;
       text-underline-offset: 4px;
     }

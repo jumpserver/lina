@@ -58,14 +58,13 @@
                 <th scope="row">
                   <el-tooltip
                     v-if="events[rule.message_type]"
-                    :content="events[rule.message_type].description"
+                    :content="$tooltipText(events[rule.message_type].description)"
                     :trigger="['hover', 'focus']"
-                    :show-after="200"
                     :popper-style="{
                       maxWidth: 'min(320px, calc(100vw - 32px))',
                       overflowWrap: 'anywhere'
                     }"
-                    placement="top-start"
+                    placement="bottom-start"
                     effect="light"
                   >
                     <span class="subscription-rule__event-name" tabindex="0">{{

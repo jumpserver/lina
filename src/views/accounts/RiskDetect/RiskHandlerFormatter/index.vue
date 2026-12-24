@@ -11,7 +11,13 @@
         @command="handleDropdown"
         @visible-change="handleVisibleChange"
       >
-        <el-button class="confirm action" size="small" :type="showLabels ? 'primary' : ''">
+        <el-button
+          v-button-tooltip="!showLabels && $t('Actions')"
+          :aria-label="$t('Actions')"
+          class="confirm action"
+          size="small"
+          :type="showLabels ? 'primary' : ''"
+        >
           <i
             class="fa fa-check action-leading-icon"
             :class="{ 'action-leading-icon--compact': !showLabels }"
@@ -32,33 +38,32 @@
           </el-dropdown-menu>
         </template>
       </el-dropdown>
-      <el-tooltip :disabled="$hideButtonTooltips" :content="$tc('IgnoreAlert')" :show-after="400">
-        <el-button
-          class="ignore action"
-          :aria-label="$tc('IgnoreAlert')"
-          size="small"
-          :disabled="!$hasPerm('accounts.change_accountrisk')"
-          @click="handleDropdown('ignore')"
-        >
-          <svg-icon icon-class="ignore" />
-          <span v-if="showLabels">{{ $t('Ignore') }}</span>
-        </el-button>
-      </el-tooltip>
-    </span>
-    <el-tooltip
-      v-else
-      :disabled="$hideButtonTooltips"
-      :content="iLabel"
-      :show-after="400"
-      class="platform-status"
-    >
-      <el-button size="small" link :aria-label="iLabel" @click="showDetail">
-        <span class="detail-icon">
-          <i v-if="iValue === '1'" class="fa fa-check-circle color-primary" />
-          <svg-icon v-else icon-class="ignore" />
-        </span>
+      <el-button
+        v-button-tooltip="$tc('IgnoreAlert')"
+        class="ignore action"
+        :aria-label="$tc('IgnoreAlert')"
+        size="small"
+        :disabled="!$hasPerm('accounts.change_accountrisk')"
+        @click="handleDropdown('ignore')"
+      >
+        <svg-icon icon-class="ignore" />
+        <span v-if="showLabels">{{ $t('Ignore') }}</span>
       </el-button>
-    </el-tooltip>
+    </span>
+    <el-button
+      v-else
+      class="platform-status"
+      v-button-tooltip="iLabel"
+      size="small"
+      link
+      :aria-label="iLabel"
+      @click="showDetail"
+    >
+      <span class="detail-icon">
+        <i v-if="iValue === '1'" class="fa fa-check-circle color-primary" />
+        <svg-icon v-else icon-class="ignore" />
+      </span>
+    </el-button>
     <ReviewDraw
       v-model:visible="reviewDrawer"
       :row="row"

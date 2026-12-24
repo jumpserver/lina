@@ -33,6 +33,9 @@ label {
 html {
   --dialog-corner-radius: 4px;
   --page-heading-hover-bg: #f4f4f4;
+  --dropdown-hover-bg: var(--sidebar-hover-bg);
+  --dropdown-pressed-bg: rgb(128 128 128 / 22%);
+  --button-pressed-overlay: linear-gradient(rgb(0 0 0 / 6%), rgb(0 0 0 / 6%));
   height: 100%;
   box-sizing: border-box;
   background-color: var(--page-background-color, #fff);
@@ -234,6 +237,106 @@ textarea {
   padding: 20px;
 }
 
+// Compact popups can show action hints outside their borders.
+.button-tooltip {
+  position: fixed;
+  z-index: 10000;
+  left: 0;
+  top: 0;
+  width: max-content;
+  max-width: min(360px, var(--tooltip-width, 100vw));
+  max-height: var(--tooltip-height, 100vh);
+  box-sizing: border-box;
+  padding: 5px 8px;
+  border-radius: var(--list-corner-radius, 4px);
+  background: #252a30;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: text;
+  pointer-events: auto;
+  -webkit-user-select: text;
+  user-select: text;
+
+  > span {
+    display: block;
+    max-height: calc(var(--tooltip-height, 100vh) - 10px);
+    overflow: auto;
+    scrollbar-width: thin;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  > span > kbd {
+    @include mixin.search-shortcut;
+    display: inline-flex;
+    align-items: center;
+    vertical-align: top;
+    box-sizing: border-box;
+    height: 18px;
+    margin-inline-start: 8px;
+    padding-inline: 4px;
+    font-family: inherit;
+    color: inherit;
+    border-color: color-mix(in srgb, currentColor 28%, transparent);
+    background-color: color-mix(in srgb, currentColor 8%, transparent);
+    box-shadow: inset 0 -1px 0 color-mix(in srgb, currentColor 15%, transparent);
+  }
+
+  > .button-tooltip__details {
+    display: grid;
+    grid-template-columns: fit-content(40%) minmax(0, 1fr);
+    gap: 2px 8px;
+
+    > span:nth-child(odd) {
+      grid-column: 1;
+      opacity: 0.72;
+      font-size: 11px;
+    }
+
+    .button-tooltip__suffix {
+      display: inline-block;
+      white-space: nowrap;
+      opacity: 0.82;
+    }
+  }
+
+  &[popover] {
+    margin: 0;
+    border: 0;
+    right: auto;
+    bottom: auto;
+    overflow: visible;
+  }
+
+  // Cover the 4px gap so the pointer can travel slowly onto the text.
+  &::before {
+    content: '';
+    position: absolute;
+  }
+  &[data-side='bottom']::before {
+    inset: -4px 0 100%;
+  }
+  &[data-side='top']::before {
+    inset: 100% 0 -4px;
+  }
+  &[data-side='right']::before {
+    inset: 0 100% 0 -4px;
+  }
+  &[data-side='left']::before {
+    inset: 0 -4px 0 100%;
+  }
+
+  html.dark & {
+    background: var(--el-text-color-primary);
+    color: var(--el-bg-color);
+  }
+}
+
 // 文字提示相关
 .el-tooltip__popper.is-light {
   background-color: var(--el-fill-color-light, #ebeef5) !important;
@@ -307,11 +410,13 @@ input[type='file'] {
     line-height: var(--page-size-option-height);
     padding-inline: 8px;
     font-size: var(--table-pagination-font-size);
-    border-radius: var(--list-compact-radius, 3px);
 
     &.is-selected {
       font-weight: 400;
       color: color-mix(in srgb, var(--el-color-primary) 55%, var(--el-text-color-primary));
+    }
+
+    &.is-selected:not(.is-hovering, :active) {
       background-color: color-mix(in srgb, var(--el-color-primary) 10%, var(--el-bg-color-overlay));
     }
   }
@@ -389,13 +494,11 @@ input[type='file'] {
   }
 
   .el-table-filter__list-item {
-    position: relative;
     display: flex;
     align-items: center;
+    gap: 10px;
     min-height: 32px;
-    padding-block: 6px;
-    padding-inline: 10px 34px;
-    border-radius: var(--list-corner-radius, 4px);
+    padding: 6px 10px;
     color: var(--el-text-color-regular);
     background: transparent;
     font-size: 12px;
@@ -403,22 +506,19 @@ input[type='file'] {
     white-space: normal;
     overflow-wrap: anywhere;
 
-    &.is-active {
-      color: var(--el-color-primary);
-
-      &::after {
-        content: '';
-        position: absolute;
-        inset-inline-end: 8px;
-        width: 16px;
-        height: 16px;
-        background: currentColor;
-        mask: url('@/icons/svg/tree-check.svg') center / contain no-repeat;
-      }
+    &::before {
+      content: '';
+      flex: 0 0 16px;
+      height: 16px;
     }
 
-    &:is(:hover, :focus-visible) {
-      background-color: var(--page-heading-hover-bg);
+    &.is-active::before {
+      background: currentColor;
+      mask: url('@/icons/svg/tree-check.svg') center / contain no-repeat;
+    }
+
+    &:is(:hover, :focus-visible, :active) {
+      background-color: var(--dropdown-item-bg);
     }
   }
 }
@@ -720,7 +820,38 @@ input[type='file'] {
   text-overflow: ellipsis !important;
 }
 
-// 统一所有 Select 下拉选项字体大小为 13px（下拉面板 teleport 到 body，需全局声明）
+// Teleported menus and nested menus share the same option states.
+.el-dropdown-menu__item,
+.el-select-dropdown .el-select-dropdown__item,
+.el-cascader__dropdown :is(.el-cascader-node, .el-cascader__suggestion-item),
+.el-autocomplete-suggestion:not(.is-loading) li,
+.el-table-filter__list-item,
+.el-table-filter__checkbox-group .el-checkbox,
+.el-picker-panel:not(.is-disabled) .el-picker-panel__shortcut,
+.el-time-spinner__item {
+  @include mixin.dropdown-item;
+}
+
+.el-dropdown-menu__item {
+  --el-dropdown-menuItem-hover-fill: var(--dropdown-item-bg);
+}
+
+.el-cascader__dropdown :is(.el-cascader-node, .el-cascader__suggestion-item) {
+  --el-cascader-node-background-hover: var(--dropdown-item-bg);
+}
+
+// Organization options draw an inset background on their pseudo-element.
+.el-select-dropdown:where(:not(.switch-org))
+  .el-select-dropdown__item:not(.is-disabled):is(.is-hovering, :active),
+.el-autocomplete-suggestion:not(.is-loading) li:is(:hover, .highlighted, :active),
+.el-table-filter__checkbox-group .el-checkbox:not(.is-disabled):is(:hover, :focus-within, :active),
+.el-picker-panel:not(.is-disabled)
+  .el-picker-panel__shortcut:enabled:is(:hover, :focus-visible, :active),
+.el-time-spinner__wrapper:not(.is-arrow)
+  .el-time-spinner__item:not(.is-disabled):is(:hover, :active) {
+  background-color: var(--dropdown-item-bg);
+}
+
 .el-select-dropdown .el-select-dropdown__item {
   font-size: 13px;
 }
@@ -769,6 +900,7 @@ a.el-link.el-link--info.is-hover-underline:hover:after {
   .el-dropdown-menu__item {
     display: flex;
     align-items: center;
+    gap: 8px;
     height: 32px;
     line-height: 1.5;
     padding: 0 20px;
@@ -776,48 +908,53 @@ a.el-link.el-link--info.is-hover-underline:hover:after {
   }
 }
 
-.nav-account-dropdown .svg-icon,
+.nav-header-dropdown .svg-icon,
 .switch-org .org-option-icon {
   flex: 0 0 auto;
   font-size: 14px;
 }
 
-.nav-account-dropdown.el-dropdown__popper .el-dropdown-menu__item,
-.action-dropdown.el-dropdown__popper .dropdown-item__content {
-  gap: 8px;
+.el-dropdown__popper:is(
+  .nav-header-dropdown,
+  .table-row-action-dropdown,
+  .table-bulk-action-dropdown
+) {
+  min-width: min(144px, calc(100vw - 16px));
+
+  &.nav-account-dropdown {
+    min-width: min(160px, calc(100vw - 16px));
+  }
+
+  &.account-submenu {
+    width: max-content;
+    min-width: 0;
+    max-width: calc(100vw - 16px);
+  }
+
+  .el-dropdown-menu__item {
+    --el-dropdown-menuItem-hover-color: var(--el-text-color-regular);
+    gap: 10px;
+    margin-inline: 4px;
+    padding-inline: 16px;
+
+    &.is-danger {
+      --el-dropdown-menuItem-hover-color: var(--el-color-danger);
+    }
+  }
 }
 
 .action-dropdown.el-dropdown__popper {
   --dropdown-icon-size: 14px;
 
-  &:is(.table-row-action-dropdown, .table-bulk-action-dropdown) {
-    min-width: min(144px, calc(100vw - 16px));
-
-    .el-dropdown-menu__item {
-      --el-dropdown-menuItem-hover-fill: var(--page-heading-hover-bg);
-      --el-dropdown-menuItem-hover-color: var(--el-text-color-regular);
-      margin-inline: 4px;
-      padding-inline: 16px;
-      border-radius: var(--list-corner-radius, 4px);
-
-      &.is-danger {
-        --el-dropdown-menuItem-hover-color: var(--el-color-danger);
-      }
-    }
-
-    .dropdown-item__content {
-      gap: 10px;
-    }
-
-    .more-batch-processing {
-      margin-inline: 4px;
-      padding-inline: 16px;
-    }
+  &.table-bulk-action-dropdown .more-batch-processing {
+    margin-inline: 4px;
+    padding-inline: 16px;
   }
 
   .dropdown-item__content {
     display: flex;
     align-items: center;
+    gap: inherit;
     width: 100%;
     min-width: 0;
   }
@@ -1317,11 +1454,17 @@ body .el-message-box {
   width: 100%;
 }
 
-.el-button.el-button--default {
-  &:focus,
-  &:hover {
-    //background-color: #fff;
-  }
+// Deepen the existing surface without replacing theme colors or focus rings.
+.el-button:not(
+    :disabled,
+    .is-disabled,
+    .is-loading,
+    .is-link,
+    .is-text,
+    [aria-disabled='true']
+  ):active {
+  background-image: var(--button-pressed-overlay);
+  transition-duration: 0s;
 }
 
 // Transparent button variants retain the component text colors.
@@ -1367,7 +1510,12 @@ body .el-message-box {
 
 // Keep the leading row action tinted while other icon buttons retain their own styles.
 .el-button.table-first-action:enabled:not(.is-disabled, .is-loading) {
-  @include mixin.table-action-button(color-mix(in srgb, currentColor 12%, transparent));
+  @include mixin.table-action-button;
+
+  --button-pressed-overlay: linear-gradient(
+    color-mix(in srgb, currentColor 12%, transparent),
+    color-mix(in srgb, currentColor 12%, transparent)
+  );
 
   @each $type in primary, success, warning, danger, info {
     &.el-button--#{$type} {

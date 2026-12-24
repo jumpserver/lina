@@ -57,11 +57,10 @@ defineProps({ expanded: Boolean })
     transition: opacity 0.12s;
   }
 
-  &.tree-toggle,
   &:hover,
   &:focus-visible:not(.is-shortcut-focus) {
     color: var(--el-text-color-primary);
-    background: var(--tree-hover-bg);
+    background-color: var(--tree-hover-bg);
   }
 
   &:hover .tree-toggle__arrow,
@@ -71,10 +70,16 @@ defineProps({ expanded: Boolean })
 
   &.tree-toggle {
     border-radius: var(--list-corner-radius, 4px);
+    color: var(--el-text-color-primary);
 
     &:hover,
     &:active {
-      background: rgba(129, 139, 152, 0.17);
+      background-color: var(--table-tool-hover-bg, var(--el-fill-color-darker));
+    }
+
+    &:active {
+      background-image: var(--button-pressed-overlay);
+      transition-duration: 0s;
     }
   }
 

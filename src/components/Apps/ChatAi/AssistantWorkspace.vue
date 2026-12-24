@@ -31,12 +31,12 @@
         </span>
       </div>
 
-      <div class="assistant-header__actions">
+      <div class="assistant-header__actions" title="">
         <button
           class="header-icon"
           :aria-label="t('NewChat')"
           :disabled="navigationLocked"
-          :title="navigationLocked ? t('ChatAIFinishCurrentTask') : t('NewChat')"
+          v-button-tooltip="navigationLocked ? t('ChatAIFinishCurrentTask') : t('NewChat')"
           type="button"
           @click="handleNew"
         >
@@ -52,7 +52,7 @@
             ref="headerActionsToggle"
             class="header-icon"
             :aria-label="t('MoreActions')"
-            :title="t('MoreActions')"
+            v-button-tooltip="t('MoreActions')"
             type="button"
           >
             <el-icon><More /></el-icon>
@@ -89,7 +89,7 @@
           v-if="!standalone"
           class="header-icon"
           :aria-label="t('Close')"
-          :title="t('Close')"
+          v-button-tooltip="t('Close')"
           type="button"
           @click="emit('close')"
         >
@@ -195,7 +195,7 @@
                 <button
                   type="button"
                   :aria-label="t('Close')"
-                  :title="t('Close')"
+                  v-button-tooltip="t('Close')"
                   @click="dismissConversationDisclaimer"
                 >
                   <el-icon><Close /></el-icon>
@@ -211,7 +211,7 @@
             class="scroll-latest-button"
             type="button"
             :aria-label="t('ChatAIScrollToLatest')"
-            :title="t('ChatAIScrollToLatest')"
+            v-button-tooltip="t('ChatAIScrollToLatest')"
             @click="handleScrollToLatest"
           >
             <el-icon><Bottom /></el-icon>

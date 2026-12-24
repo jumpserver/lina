@@ -15,50 +15,43 @@
           <span class="col">ID:</span>
           <span class="value">{{ keyInfo.id }}</span>
           <div class="row-actions">
-            <el-tooltip :disabled="$hideButtonTooltips" :content="$t('Copy')" placement="top">
-              <el-button
-                :aria-label="$t('Copy')"
-                class="icon-button"
-                text
-                @click="handleCopy(keyInfo.id)"
-              >
-                <el-icon><CopyDocument /></el-icon>
-              </el-button>
-            </el-tooltip>
+            <el-button
+              v-button-tooltip="$t('Copy')"
+              :aria-label="$t('Copy')"
+              class="icon-button"
+              text
+              @click="handleCopy(keyInfo.id)"
+            >
+              <el-icon><CopyDocument /></el-icon>
+            </el-button>
           </div>
         </div>
         <div class="row">
           <span class="col">Secret:</span>
           <span class="value">{{ !maskSecret || revealed ? keyInfo.secret : maskedSecret }}</span>
           <div class="row-actions">
-            <el-tooltip
+            <el-button
               v-if="maskSecret"
-              :disabled="$hideButtonTooltips"
-              :content="$t(revealed ? 'Hide' : 'Show')"
-              placement="top"
+              v-button-tooltip="$t(revealed ? 'Hide' : 'Show')"
+              :aria-label="$t(revealed ? 'Hide' : 'Show')"
+              class="icon-button"
+              text
+              @click="revealed = !revealed"
             >
-              <el-button
-                :aria-label="$t(revealed ? 'Hide' : 'Show')"
-                class="icon-button"
-                text
-                @click="revealed = !revealed"
-              >
-                <el-icon>
-                  <Hide v-if="revealed" />
-                  <View v-else />
-                </el-icon>
-              </el-button>
-            </el-tooltip>
-            <el-tooltip :disabled="$hideButtonTooltips" :content="$t('Copy')" placement="top">
-              <el-button
-                :aria-label="$t('Copy')"
-                class="icon-button"
-                text
-                @click="handleCopy(keyInfo.secret)"
-              >
-                <el-icon><CopyDocument /></el-icon>
-              </el-button>
-            </el-tooltip>
+              <el-icon>
+                <Hide v-if="revealed" />
+                <View v-else />
+              </el-icon>
+            </el-button>
+            <el-button
+              v-button-tooltip="$t('Copy')"
+              :aria-label="$t('Copy')"
+              class="icon-button"
+              text
+              @click="handleCopy(keyInfo.secret)"
+            >
+              <el-icon><CopyDocument /></el-icon>
+            </el-button>
           </div>
         </div>
       </div>

@@ -19,22 +19,17 @@
         @keydown.enter.stop.prevent
         @update:model-value="update"
       />
-      <el-tooltip
+      <el-button
         v-if="canPreview"
-        :disabled="$hideButtonTooltips"
-        :content="$t('ChangeSecretMatchPreview')"
-        placement="top"
+        v-button-tooltip="$t('ChangeSecretMatchPreview')"
+        class="account-match__preview"
+        native-type="button"
+        :aria-label="$t('ChangeSecretMatchPreview')"
+        :loading="loading"
+        @click="preview"
       >
-        <el-button
-          class="account-match__preview"
-          native-type="button"
-          :aria-label="$t('ChangeSecretMatchPreview')"
-          :loading="loading"
-          @click="preview"
-        >
-          <el-icon v-if="!loading"><View /></el-icon>
-        </el-button>
-      </el-tooltip>
+        <el-icon v-if="!loading"><View /></el-icon>
+      </el-button>
     </div>
     <div v-if="standaloneStar" role="alert" class="pattern-error">
       {{ $t('ChangeSecretMatchStar') }}

@@ -409,6 +409,8 @@ export default {
 </script>
 
 <style lang="scss">
+@use '@/styles/mixin';
+
 // 资产选择弹窗采用固定高度的双栏布局，树与表格各自管理滚动区域。
 .asset-dialog.el-dialog {
   --asset-dialog-panel-border-color: var(--panel-border-color, var(--el-border-color-lighter));
@@ -717,6 +719,8 @@ export default {
 }
 
 .asset-selected-items__row {
+  @include mixin.dropdown-item;
+
   display: flex;
   align-items: center;
   box-sizing: border-box;
@@ -724,10 +728,9 @@ export default {
   min-width: 100%;
   height: 34px;
   padding: 0 8px;
-  border-radius: 4px;
 
-  &:hover {
-    background: var(--el-fill-color-light);
+  &:is(:hover, :focus-within, :active) {
+    background: var(--dropdown-item-bg);
   }
 
   .el-checkbox {

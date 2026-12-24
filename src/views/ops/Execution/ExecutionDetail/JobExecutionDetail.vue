@@ -16,7 +16,7 @@
             disabled
           >
             <template #title>
-              <el-tooltip :content="item" placement="top" class="text-overflow">
+              <el-tooltip :content="item" class="text-overflow">
                 <span>{{ item }}</span>
               </el-tooltip>
             </template>
@@ -35,7 +35,7 @@
             :name="index"
           >
             <template #title>
-              <el-tooltip :content="key" placement="top" class="text-overflow">
+              <el-tooltip :content="key" class="text-overflow">
                 <span>{{ key }}</span>
               </el-tooltip>
             </template>
@@ -56,7 +56,7 @@
             :name="index"
           >
             <template #title>
-              <el-tooltip :content="key" placement="top" class="text-overflow">
+              <el-tooltip :content="key" class="text-overflow">
                 <span>{{ key }}</span>
               </el-tooltip>
             </template>

@@ -158,7 +158,7 @@
             <h4 class="record-heading">
               <el-icon><Guide /></el-icon>{{ $t('PolicyCycleStages') }}
               <el-tooltip
-                :content="$t('PolicyCycleStagesHelp')"
+                :content="$tooltipText($t('PolicyCycleStagesHelp'))"
                 :popper-style="{ maxWidth: '360px' }"
               >
                 <button
@@ -213,7 +213,7 @@
               <el-icon><Timer /></el-icon>
               {{ $t('RotationSourceWaitingEvent') }}
               <el-tooltip
-                :content="$t('SourceNoTrafficDurationHelp')"
+                :content="$tooltipText($t('SourceNoTrafficDurationHelp'))"
                 :popper-style="{ maxWidth: '360px' }"
               >
                 <button

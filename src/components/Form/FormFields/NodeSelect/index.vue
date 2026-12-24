@@ -40,7 +40,7 @@
               :aria-label="$t('TreeActionShowSelectedOnly')"
               :class="{ 'is-active': showSelectedOnly }"
               :disabled="draftValue.length === 0 || !treeReady"
-              :title="$t('TreeActionShowSelectedOnly')"
+              v-button-tooltip="$t('TreeActionShowSelectedOnly')"
               class="x-tree__tool-button"
               @click="toggleSelectedOnly"
             >

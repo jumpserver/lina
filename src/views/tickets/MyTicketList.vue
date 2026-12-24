@@ -167,11 +167,6 @@ export default {
     width: min(270px, calc(100vw - 32px));
   }
 
-  .dropdown-menu-title,
-  .el-dropdown-menu__item {
-    padding: 0 14px;
-  }
-
   .dropdown-item__label {
     overflow: hidden;
     white-space: nowrap;

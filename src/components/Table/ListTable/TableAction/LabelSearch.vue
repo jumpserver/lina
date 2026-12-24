@@ -21,7 +21,7 @@
         <el-button
           :aria-label="$t('LabelFilterTitle')"
           :class="{ 'is-active': popoverVisible || modelValue.length > 0 }"
-          :title="$t('LabelFilterTitle')"
+          v-button-tooltip="!popoverVisible && $t('LabelFilterTitle')"
           class="label-button table-tool-button"
           size="small"
           @click="preparePopoverBoundary"
@@ -138,6 +138,7 @@
 </template>
 
 <script>
+import { focusDropdownSearch } from '@/utils/vue/dropdownSearch'
 import LabelSelector from '../../labelSelector'
 
 export default {
@@ -311,6 +312,7 @@ export default {
     },
     async handlePopoverShow() {
       this.handlePopoverVisibleChange(true)
+      focusDropdownSearch(this.$refs.keySearchInput)
       await this.getLabelOptions('')
       if (!this.popoverVisible || this.keyQuery) return
       const groups = new Map(this.labelOptions.map((option) => [option.value, option]))
@@ -327,7 +329,6 @@ export default {
         if (selected) this.selectKey(selected.value)
       }
       await this.$nextTick()
-      this.$refs.keySearchInput?.focus()
       this.$refs.keyList?.querySelector('.is-active')?.scrollIntoView({ block: 'nearest' })
     },
     handlePopoverVisibleChange(visible) {
@@ -412,6 +413,7 @@ export default {
 </style>
 
 <style lang="scss">
+@use '@/styles/mixin';
 @use '../../labelSelector' as labelSelector;
 
 .label-filter-popper {
@@ -430,6 +432,7 @@ export default {
   }
 
   .label-filter {
+    --label-option-height: 36px;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     height: min(360px, calc(100vh - 180px));
@@ -452,7 +455,7 @@ export default {
       padding: 10px;
 
       .el-input__wrapper {
-        min-height: 32px;
+        height: calc(var(--label-option-height) - 2px);
         border-radius: var(--list-corner-radius, 4px);
       }
     }
@@ -468,31 +471,34 @@ export default {
     }
 
     &__option {
+      @include mixin.dropdown-item;
+
       display: flex;
       align-items: center;
       gap: 10px;
       box-sizing: border-box;
       width: 100%;
-      height: 36px;
+      height: var(--label-option-height);
       padding: 0 12px;
       color: var(--el-text-color-regular);
       font-size: 13px;
       text-align: left;
       border: 0;
-      border-radius: 3px;
       background-color: transparent;
       cursor: pointer;
-
-      &:focus-visible,
-      &.is-active {
-        color: var(--el-text-color-primary);
-        background-color: var(--el-fill-color-light);
-        outline: none;
-      }
 
       &.is-selected {
         color: var(--el-color-primary);
         background-color: var(--el-color-primary-light-9);
+      }
+
+      &:is(:focus-visible, .is-active, :active) {
+        background-color: var(--dropdown-item-bg);
+        outline: none;
+      }
+
+      &:not(.is-selected):is(:focus-visible, .is-active, :hover) {
+        color: var(--el-text-color-primary);
       }
 
       .el-checkbox {
@@ -530,9 +536,8 @@ export default {
       @include labelSelector.value-color-swatch(var(--list-corner-radius, 4px));
 
       @media (any-hover: hover) {
-        &:hover:not(.is-selected) {
-          color: var(--el-text-color-primary);
-          background-color: var(--el-fill-color-light);
+        &:hover {
+          background-color: var(--dropdown-item-bg);
         }
       }
     }

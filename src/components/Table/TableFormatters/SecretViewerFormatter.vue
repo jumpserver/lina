@@ -2,10 +2,8 @@
   <div class="content">
     <el-tooltip
       v-if="!isEdit"
-      :content="vaultUnavailable ? $t('VaultSecretUnavailableTip') : currentValue"
+      :content="vaultUnavailable ? $tooltipText($t('VaultSecretUnavailableTip')) : currentValue"
       :disabled="!isShow && !vaultUnavailable"
-      :show-after="500"
-      placement="top"
     >
       <pre class="text" style="cursor: pointer">{{ currentValue }}</pre>
     </el-tooltip>
@@ -20,28 +18,20 @@
     />
 
     <span :class="formatterArgs.actionLeft ? 'left' : 'right'" class="action">
-      <template v-for="(item, index) in iActions">
-        <el-tooltip
+      <template v-for="(item, index) in iActions" :key="index">
+        <i
           v-if="item.has"
-          :key="index"
-          :disabled="$hideButtonTooltips"
-          :content="item.tooltip"
-          :show-after="500"
-          effect="dark"
-          placement="top"
-        >
-          <i
-            :class="[item.class, item.icon, { 'show-on-hover': item.showOnHover }]"
-            class="fa"
-            role="button"
-            tabindex="0"
-            :aria-label="item.tooltip"
-            @mousedown.prevent
-            @click="item.action()"
-            @keydown.enter.prevent="item.action()"
-            @keydown.space.prevent="item.action()"
-          />
-        </el-tooltip>
+          v-button-tooltip="item.tooltip"
+          :class="[item.class, item.icon, { 'show-on-hover': item.showOnHover }]"
+          class="fa"
+          role="button"
+          tabindex="0"
+          :aria-label="item.tooltip"
+          @mousedown.prevent
+          @click="item.action()"
+          @keydown.enter.prevent="item.action()"
+          @keydown.space.prevent="item.action()"
+        />
       </template>
     </span>
   </div>

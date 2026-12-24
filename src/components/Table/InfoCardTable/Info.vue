@@ -3,7 +3,7 @@
     <el-row>
       <el-col v-for="(item, i) of infos" :key="i" :span="12" class="panel-item">
         <small class="item-label">{{ item.title }}</small>
-        <el-tooltip v-if="item.tooltip" :trigger="['hover', 'focus']" placement="top" effect="dark">
+        <el-tooltip v-if="item.tooltip" :trigger="['hover', 'focus']" effect="dark">
           <template #content>
             <div class="info-value-tooltip">{{ item.tooltip }}</div>
           </template>

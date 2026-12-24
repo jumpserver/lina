@@ -127,7 +127,7 @@ const submenuProps = {
     border: 0;
 
     &[aria-expanded='true'] {
-      background: var(--tree-hover-bg);
+      background: var(--dropdown-item-bg);
     }
   }
 }

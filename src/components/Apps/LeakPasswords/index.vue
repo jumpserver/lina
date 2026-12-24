@@ -60,7 +60,7 @@
         <el-button
           class="settings-list__icon-button"
           :disabled="!canManage || busy || hasDraft"
-          :title="$t('Import')"
+          v-button-tooltip="$t('Import')"
           :aria-label="$t('Import')"
           @click="importVisible = true"
         >
@@ -69,7 +69,7 @@
         <el-button
           class="settings-list__icon-button"
           :disabled="!canManage || busy || hasDraft"
-          :title="$t('Export')"
+          v-button-tooltip="$t('Export')"
           :aria-label="$t('Export')"
           @click="openExport"
         >
@@ -126,7 +126,7 @@
             <el-button
               class="settings-list__row-icon"
               text
-              :title="$t('Edit')"
+              v-button-tooltip="$t('Edit')"
               :aria-label="$t('Edit')"
               :disabled="!canManage || pending"
               @click="startEdit(item)"
@@ -136,7 +136,7 @@
             <el-button
               class="settings-list__row-icon settings-list__row-icon--danger weak-passwords__remove"
               text
-              :title="$t('Remove')"
+              v-button-tooltip="$t('Remove')"
               :aria-label="$t('Remove')"
               :disabled="!canManage || (pending && !pendingIds.includes(item.id))"
               :loading="pendingIds.includes(item.id)"

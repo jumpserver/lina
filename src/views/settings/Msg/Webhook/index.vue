@@ -74,11 +74,7 @@ export default {
                 </el-tag>
               )
               if (!row.disabled_reason) return tag
-              return (
-                <el-tooltip content={row.disabled_reason} placement="top">
-                  {tag}
-                </el-tooltip>
-              )
+              return <el-tooltip content={row.disabled_reason}>{tag}</el-tooltip>
             }
           },
           actions: {

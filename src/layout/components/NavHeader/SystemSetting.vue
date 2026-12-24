@@ -1,19 +1,13 @@
 <template>
-  <el-tooltip
-    :disabled="$hideButtonTooltips"
-    :content="$t('SystemSetting')"
-    :show-after="500"
-    effect="dark"
+  <el-link
+    v-button-tooltip="$t('SystemSetting')"
+    underline="never"
+    :href="settingsHref"
+    :aria-label="$t('SystemSetting')"
+    @click.prevent="goToSettings"
   >
-    <el-link
-      underline="never"
-      :href="settingsHref"
-      :aria-label="$t('SystemSetting')"
-      @click.prevent="goToSettings"
-    >
-      <svg-icon icon-class="nav-setting" />
-    </el-link>
-  </el-tooltip>
+    <svg-icon icon-class="nav-setting" />
+  </el-link>
 </template>
 
 <script setup>

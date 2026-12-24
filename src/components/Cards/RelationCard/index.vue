@@ -42,7 +42,7 @@
         <span class="relation-name" :title="String(obj.label)">{{ obj.label }}</span>
         <el-button
           :disabled="iDisabled"
-          :title="$t('Remove')"
+          v-button-tooltip="$t('Remove')"
           :aria-label="[$t('Remove'), obj.label].join(' · ')"
           class="relation-remove-button"
           size="small"

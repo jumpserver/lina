@@ -1,8 +1,7 @@
 <template>
   <SettingsDialogTooltip
-    placement="top-start"
+    placement="bottom-start"
     :max-lines="10"
-    :show-after="180"
     :disabled="visible || !selectedIds.length"
     popper-class="ldap-import-org-tooltip"
   >

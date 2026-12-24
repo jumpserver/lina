@@ -18,7 +18,7 @@
           :key="action.command"
           type="button"
           class="template-body-editor__tool"
-          :title="action.label"
+          v-button-tooltip="action.label"
           :aria-label="action.label"
           :disabled="disabled"
           @mousedown.prevent
@@ -30,7 +30,7 @@
       <button
         type="button"
         class="template-body-editor__tool template-body-editor__format"
-        :title="$t('TemplateEditor.Format')"
+        v-button-tooltip="$t('TemplateEditor.Format')"
         :aria-label="$t('TemplateEditor.Format')"
         :aria-busy="formatting"
         :disabled="disabled || formatting"

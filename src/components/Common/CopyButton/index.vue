@@ -4,7 +4,7 @@
     class="copy-button"
     :class="{ 'is-copied': copied }"
     :aria-label="[action, label].filter(Boolean).join(' ')"
-    :title="$hideButtonTooltips ? undefined : action"
+    v-button-tooltip="action"
     @click.stop="copy"
   >
     <svg-icon :icon-class="copied ? 'tree-check' : 'action-copy'" aria-hidden="true" />

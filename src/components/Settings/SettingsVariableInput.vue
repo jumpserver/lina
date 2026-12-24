@@ -36,7 +36,7 @@
           <button
             type="button"
             class="settings-variable-input__copy"
-            :title="$t('ClickCopy')"
+            v-button-tooltip="$t('ClickCopy')"
             :aria-label="`${$t('ClickCopy')}: ${formatVariable(name)}`"
             @click="copyVariable(name)"
           >

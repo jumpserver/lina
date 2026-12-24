@@ -62,7 +62,7 @@
               <el-button
                 v-if="canChange"
                 :aria-label="$t('WebhookUpdateURL')"
-                :title="$t('WebhookUpdateURL')"
+                v-button-tooltip="$t('WebhookUpdateURL')"
                 class="configured-value__edit primary-link-button"
                 link
                 @click="startUrlEdit"
@@ -103,7 +103,7 @@
               <el-button
                 v-if="canChange"
                 :aria-label="$t('WebhookUpdateHeaders')"
-                :title="$t('WebhookUpdateHeaders')"
+                v-button-tooltip="$t('WebhookUpdateHeaders')"
                 class="configured-value__edit primary-link-button"
                 link
                 @click="startHeadersEdit"

@@ -12,22 +12,22 @@
           <p v-if="summary.tip" class="license-summary__tip">{{ summary.tip }}</p>
         </div>
         <div class="license-summary__actions settings-form-actions">
-          <el-tooltip
-            :disabled="publicSettings.XPACK_ENABLED"
-            :content="$t('UpgradeEnterpriseEditionHelpText')"
-            placement="top"
+          <span
+            v-button-tooltip="
+              !publicSettings.XPACK_ENABLED && $t('UpgradeEnterpriseEditionHelpText')
+            "
+            class="license-summary__action-hint form-action-hint"
+            :tabindex="publicSettings.XPACK_ENABLED ? undefined : 0"
           >
-            <span class="license-summary__action-hint form-action-hint">
-              <el-button
-                type="primary"
-                data-setting-field="ImportLicense"
-                :disabled="!publicSettings.XPACK_ENABLED"
-                @click="importAction"
-              >
-                <el-icon><Upload /></el-icon><span>{{ $t('ImportLicense') }}</span>
-              </el-button>
-            </span>
-          </el-tooltip>
+            <el-button
+              type="primary"
+              data-setting-field="ImportLicense"
+              :disabled="!publicSettings.XPACK_ENABLED"
+              @click="importAction"
+            >
+              <el-icon><Upload /></el-icon><span>{{ $t('ImportLicense') }}</span>
+            </el-button>
+          </span>
           <el-button class="settings-manage-button" @click="consultAction">
             <el-icon><ChatDotRound /></el-icon><span>{{ $t('TechnologyConsult') }}</span>
           </el-button>

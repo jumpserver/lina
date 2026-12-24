@@ -1,0 +1,43 @@
+// Shared by tree settings and the list search menus.
+$padding-y: 6px;
+$padding-x: 8px;
+$item-inset: 4px;
+$row-height: 20px + 2 * $padding-y;
+$control-gap: 35px;
+$font-size: 12px;
+$font-family:
+  -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+
+@mixin colors {
+  --dropdown-text-color: #1f2328;
+  --dropdown-muted-color: #59636e;
+
+  html.dark & {
+    --dropdown-text-color: var(--el-text-color-primary);
+    --dropdown-muted-color: var(--el-text-color-regular);
+  }
+}
+
+@mixin panel {
+  box-sizing: border-box;
+  padding: 0;
+  border: 1px solid var(--el-border-color-light);
+  border-radius: var(--list-corner-radius, 4px);
+  background: var(--el-bg-color-overlay);
+  box-shadow: 0 2px 8px rgb(31 35 40 / 9%);
+  font-family: $font-family;
+}
+
+@mixin heading($inset: $item-inset) {
+  padding: $padding-y $inset;
+  font-size: 11px;
+  line-height: 16px;
+  list-style: none;
+}
+
+@mixin divider {
+  height: 1px;
+  margin: 5px 0;
+  background: var(--el-border-color-lighter);
+  list-style: none;
+}

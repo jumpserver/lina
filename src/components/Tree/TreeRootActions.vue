@@ -11,69 +11,45 @@
     @keydown.space.stop
     @dragstart.stop.prevent
   >
-    <el-tooltip
+    <button
       v-if="showMenu"
-      v-bind="tooltipProps"
-      :disabled="$hideButtonTooltips || menuVisible"
-      :content="$t('MoreActions')"
+      v-button-tooltip="!menuVisible && $t('MoreActions')"
+      class="x-tree__node-menu-trigger"
+      type="button"
+      :aria-label="$t('MoreActions')"
+      aria-haspopup="menu"
+      :aria-expanded="menuVisible"
+      @mousedown.left.prevent
+      @click="$emit('menu-click', $event)"
     >
-      <button
-        class="x-tree__node-menu-trigger"
-        type="button"
-        :aria-label="$t('MoreActions')"
-        aria-haspopup="menu"
-        :aria-expanded="menuVisible"
-        @mousedown.left.prevent
-        @click="$emit('menu-click', $event)"
-      >
-        <svg-icon icon-class="action-more" />
-      </button>
-    </el-tooltip>
-    <el-tooltip
+      <svg-icon icon-class="action-more" />
+    </button>
+    <button
       v-if="showToggle"
-      :disabled="$hideButtonTooltips"
-      :content="toggleLabel"
-      v-bind="tooltipProps"
+      v-button-tooltip="toggleLabel"
+      class="x-tree__root-toggle"
+      :aria-label="toggleLabel"
+      :disabled="loading"
+      type="button"
+      @click="$emit('command', expanded ? 'collapse' : 'expand-root')"
     >
-      <button
-        class="x-tree__root-toggle"
-        :aria-label="toggleLabel"
-        :disabled="loading"
-        type="button"
-        @click="$emit('command', expanded ? 'collapse' : 'expand-root')"
-      >
-        <svg-icon :icon-class="expanded ? 'tree-collapse-all' : 'tree-expand-all'" />
-      </button>
-    </el-tooltip>
-    <el-tooltip
+      <svg-icon :icon-class="expanded ? 'tree-collapse-all' : 'tree-expand-all'" />
+    </button>
+    <button
       v-if="showRefresh"
-      :disabled="$hideButtonTooltips"
-      :content="$t('TreeActionRefreshNode')"
-      v-bind="tooltipProps"
+      v-button-tooltip="$t('TreeActionRefreshNode')"
+      class="x-tree__root-refresh"
+      :aria-label="$t('TreeActionRefreshNode')"
+      :disabled="loading"
+      type="button"
+      @click="$emit('command', 'refresh')"
     >
-      <button
-        class="x-tree__root-refresh"
-        :aria-label="$t('TreeActionRefreshNode')"
-        :disabled="loading"
-        type="button"
-        @click="$emit('command', 'refresh')"
-      >
-        <svg-icon icon-class="list-refresh" />
-      </button>
-    </el-tooltip>
+      <svg-icon icon-class="list-refresh" />
+    </button>
   </span>
 </template>
 
 <script>
-const tooltipProps = {
-  showAfter: 350,
-  hideAfter: 0,
-  triggerKeys: [],
-  enterable: false,
-  persistent: false,
-  placement: 'top'
-}
-
 export default {
   props: {
     hasBranches: Boolean,
@@ -84,9 +60,6 @@ export default {
     loading: Boolean
   },
   emits: ['command', 'menu-click'],
-  setup() {
-    return { tooltipProps }
-  },
   computed: {
     showToggle() {
       return this.hasBranches && (this.expanded || !this.$store.getters.currentOrgIsRoot)
@@ -100,12 +73,11 @@ export default {
 
 <style lang="scss" scoped>
 .x-tree__root-actions {
-  // Align row actions with the last toolbar button.
+  // The row width already excludes the scrollbar. Align all actions with Refresh.
   --action-size: 22px;
-  --action-scrollbar-offset: var(--x-tree-scrollbar-width, 0px);
   --action-inset: calc(
     var(--x-tree-toolbar-padding-inline, 8px) - var(--x-tree-body-inline-padding, 6px) +
-      (var(--tree-tool-size) - var(--action-size)) / 2 - var(--action-scrollbar-offset)
+      (var(--tree-tool-size) - var(--action-size)) / 2
   );
   position: sticky;
   right: var(--action-inset);
@@ -114,11 +86,6 @@ export default {
   align-items: center;
   padding-left: var(--tree-row-action-gap);
   margin-right: calc(var(--action-inset) - var(--x-tree-row-padding-right, 0px));
-
-  // Keep the refresh hover surface equally inset when a scrollbar narrows the row.
-  &:has(.x-tree__root-refresh) {
-    --action-scrollbar-offset: 0px;
-  }
 
   // When the tree has to scroll horizontally, keep the actions clear of the count.
   .x-tree__node & {
@@ -159,6 +126,7 @@ export default {
 
   button {
     display: inline-flex;
+    flex: none;
     align-items: center;
     justify-content: center;
     box-sizing: border-box;

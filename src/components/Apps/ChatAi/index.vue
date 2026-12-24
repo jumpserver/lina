@@ -43,7 +43,7 @@
               class="assistant-launcher__hide"
               type="button"
               :aria-label="t('ChatAIHideLauncher')"
-              :title="t('ChatAIHideLauncher')"
+              v-button-tooltip="t('ChatAIHideLauncher')"
               @click.stop="hideLauncher"
             >
               <el-icon><Close /></el-icon>
@@ -55,7 +55,7 @@
               :aria-label="t('ChatAIName')"
               aria-haspopup="dialog"
               aria-keyshortcuts="ArrowUp ArrowDown"
-              :title="t('ChatAIName')"
+              v-button-tooltip="t('ChatAIName')"
               @click="handleLauncherClick"
               @pointerdown="startLauncherDrag"
               @keydown="handleLauncherKeyboardMove"
@@ -70,7 +70,7 @@
             class="assistant-launcher-restore"
             type="button"
             :aria-label="t('ChatAIShowLauncher')"
-            :title="t('ChatAIShowLauncher')"
+            v-button-tooltip="t('ChatAIShowLauncher')"
             @click="showLauncher"
           >
             <span class="assistant-launcher-restore__surface">
@@ -129,12 +129,12 @@
                       <small>{{ t('ChatAIIframeMethod') }}</small>
                     </span>
                   </div>
-                  <div class="iframe-assistant__actions">
+                  <div class="iframe-assistant__actions" title="">
                     <button
                       v-if="!mobileViewport"
                       :aria-label="t('RestoreDefault')"
                       :disabled="panelTransitioning || panelVisibilityTransitioning"
-                      :title="t('RestoreDefault')"
+                      v-button-tooltip="t('RestoreDefault')"
                       type="button"
                       @click="resetPanelRect"
                     >
@@ -144,7 +144,7 @@
                       v-if="!mobileViewport"
                       :aria-label="expanded ? t('ChatAICompress') : t('ChatAIExpand')"
                       :disabled="panelTransitioning || panelVisibilityTransitioning"
-                      :title="expanded ? t('ChatAICompress') : t('ChatAIExpand')"
+                      v-button-tooltip="expanded ? t('ChatAICompress') : t('ChatAIExpand')"
                       type="button"
                       @click="setExpanded(!expanded)"
                     >
@@ -154,7 +154,7 @@
                     </button>
                     <button
                       :aria-label="t('Close')"
-                      :title="t('Close')"
+                      v-button-tooltip="t('Close')"
                       type="button"
                       @click="close"
                     >

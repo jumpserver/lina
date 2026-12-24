@@ -45,18 +45,82 @@ provides the title or view switcher for `TreeToolbar`. Domain wrappers such
 as `UserTree` and `NodeAssetTree` use this toolbar for custom controls and
 delegate loading and row rendering to `XTree`.
 
+The primary asset tree in `AssetTreeTable` sets `nodeIndent` to 80% of the
+14px folder width (11.2px per level before preview scaling). With
+`isAssetTree` enabled, hovering the leading space or chevron highlights
+the 18px square around the chevron. Keep this feedback separate from
+hovering the folder, label or trailing actions. Clicking the chevron or
+indentation and using Left or Right only change expansion. Preserve the
+selection and list filters. The selected row keeps
+the hover background and applies the primary theme color to the name,
+counts, parentheses and separators. The controls keep their normal colors.
+Leave a 1px gap between adjacent backgrounds without reducing the row's
+hit area or changing the virtual list's row height.
+
 Use `TreeContextMenuItem` in the `rMenu` slot for additional node actions.
-Set `contextMenuArrow` to point the menu at the row that opened it.
+Set `alignContextMenuToRow` to align the top edge of the menu with the top
+edge of the highlighted row for both right-click and the More button.
+Shift the menu up as needed to keep it in the viewport.
+The menu has no arrow. It opens 4px to the right of the More button, or
+above or below it when there is too little horizontal space.
 Set `showMenuButton` to reveal the row's menu button on hover or keyboard
 focus. Touch devices and phones keep it visible on the selected row.
 It uses the same actions and permissions as right-click. Hovering alone
 does not select a row or load menu data.
-Enable `showDragHandle` to reveal a grip for movable nodes. When either button
-is configured, the settings menu lets users hide both. They start visible.
-`TabTree` remembers the choice per user, page and tree view. Right-click and
-dragging anywhere on a movable row still work with the buttons hidden.
+Enable `showDragHandle` to reveal a grip for movable nodes just left of
+More at the right end of the row. Keep 4px between their 18px square hover
+backgrounds. Use `grab` over the handle, `grabbing` while pressed and
+`pointer` over More. The drag target spans the row height. Preserve the
+pointer's grab position. Omit both actions from the floating preview and
+leave the original row's controls in place. Group Drag handle and Actions
+together. Give Confirm moves its own section immediately above Link tree
+to list. Drag handle, Actions and Confirm moves default to checked.
+Only configured controls appear on editable trees.
+`TabTree` stores each preference separately per user, page and tree view.
+Right-click and dragging by name still work when the buttons are hidden.
+On drop, wait for the destination's direct children before showing the
+moved branch first at its normal row height. Expand the destination
+without changing the selection or fetching the list during preview
+or submission. Reuse existing children and in-flight loads. Keep the
+original position if loading fails. In both modes the destination and
+moved row fade out and in together twice, 680ms per cycle.
+Skip the effect for reduced motion. Never wait for it before submitting.
+While awaiting confirmation, keep the hover background on the destination
+parent only. Hide the previous selection highlight. After the pulses, dim the
+moved row and all its expanded descendants to 45% opacity. Keep Cancel and
+Confirm at full opacity throughout.
+Align both 12px icons with Drag and Actions, each on an 18px neutral square with a 4px
+radius inside a 22px click target. The check mark's tooltip shows the source
+and destination names with their counts. Only clicking or tapping the check
+mark submits the move. Enter and Space must never submit it, even after
+scrolling remounts the controls. Keep scrolling available while the tree is locked.
+Cancel, Escape and failed submissions restore the position and selection.
+With confirmation off, submit automatically. Block overlapping moves.
+Use `tree-nodes` for the include-descendants count and Confirm moves settings.
+
+Only after a successful write, select the destination parent and refresh
+its list once, even if its URL is unchanged.
+Refresh counts for the loaded branch and both parent paths once per UUID.
+While a move count is pending, keep its parentheses and use the same
+12px loading ring as the expand arrow. Restore each count as its batch
+finishes. Leave unrelated rows and hidden counts alone.
+Fetch the moved node's new key by UUID and replace the old prefix in
+loaded descendants, expansion state, child views and pagination links.
+If that lookup fails, use UUIDs for subsequent child loads. A successful
+write must never be rolled back by a failed detail request.
+
 Dragging an expanded node folds it in place and shows its visible
-branch in the preview. A node cannot move into itself, a descendant or its
+branch in the preview. Scale the preview uniformly to reduce each row by
+2px (28px to 26px by default). Scale the grab offset and use the rendered
+width to keep the preview on screen. Keep the source row on `--tree-hover-bg`.
+Tint the first preview row with 12% of the theme's primary text color.
+Keep its contrast against the panel between that of the original row
+and the pressed destination in both themes. Leave preview children on
+the panel background. Keep the chevron and other contents
+in place, with their usual colors and no extra icon. The move hint shows
+the unquoted destination name followed by the same counts as the tree.
+Truncate only the name when space is limited.
+A node cannot move into itself, a descendant or its
 current parent. Use `disableMove(node)` for protected sources such as organization
 roots. They can still receive nodes.
 `disableUpdate` and `disableDelete` take a node predicate. When availability
@@ -70,13 +134,27 @@ The header uses 13px titles, 28px buttons
 and 14px icons. Menu levels share 12px text, 32px rows, 6px vertical
 padding, 8px horizontal padding and 4px corners.
 
+In the view picker and other single-choice menus with icons, keep the
+option icons on the left and align `tree-check` to the right. In text-only
+menus, place the check on the left. Reserve 16px for it on every row and
+show it in the regular text color only on the current row. Use neutral
+hover and pressed backgrounds. Keep checkboxes for independent toggles
+and multiple choices.
+
 Use `TreeSettingsGroup` for a standalone checkbox and `TreeSettingsSubmenu`
 for settings with options. The submenu takes a title and icon. It forwards
 the group settings and events and can show a preview below the options.
+Size the submenu to its widest row, including the preview, icons and
+selection controls. Clear the parent menu’s minimum width and cap the
+submenu width at the available viewport space. Leave 8px between an option
+icon and its label and at least 35px between the label and a trailing
+checkbox, matching the primary menu's four-character Chinese options.
 Use `multiple` with an array of selected values for checkboxes. Each option
-has a value, short label and icon. Optional help stays visible while the
-pointer is over the option or its tooltip. Use `listHint` when the choice
-also affects the adjacent list. Selecting a new value emits `change` and
+has a value, short label and icon. Use `option.help` for a single option
+and `listHint` on the group title for information shared by all options.
+Keep the dotted underline and the default arrow cursor on titles with hints.
+These hints open on hover or keyboard focus. Compact menus place them to the right or left.
+Selecting a new value emits `change` and
 keeps the menu open for further adjustments. In a collapsible sidebar,
 `TreeToolbar` places the collapse button at the left of the header,
 before the title or view selector. Press C to toggle the sidebar. The
@@ -114,9 +192,22 @@ default slot of `TreePanel` for the zTree adapter and share `TreeToolbar`.
 A virtual node can be expanded while its first child request is pending.
 Use the `expanded` slot prop for the folder icon. It becomes true when the
 node has visible children. Counts follow the name. Hidden actions take no
-space. Visible actions leave at least 25px after the count or name.
+space. Leave at least 25px before More. When a grip is visible, keep at
+least 8px between the count or name and the grip.
 On hover, long names scroll to the end and slow to a stop. Clicking the row
 preserves progress. Leaving it or starting a drag restores the beginning.
+
+Keep count hints inside the tree's `data-tooltip-boundary`. Use the shared
+`v-button-tooltip` directive with a lazy content function so only the
+hovered or focused count resolves its description. Describe the scope and
+resource in one short phrase. Omit headings, colons, final punctuation and
+manual line breaks. Keep shared instructions on the count menu heading.
+Use the default 300ms
+delay for each count. Switch just the hovered number to weight 600
+without changing its color or underlining it. Reserve its semibold width
+so the separators, parentheses and other counts stay in place. Show the hint below the
+count first and flip when the tree has too little space. Cancel pending hints
+and dismiss visible ones on scroll before a virtual row can be reused.
 
 For search below the title, set `showSearch: true`. The search button toggles
 the input and Escape closes it. Press T outside an editable field to open
@@ -130,7 +221,9 @@ search field appears only while the tree is scrolled down.
 
 Hovering the node area reveals Refresh on the first root row, aligned with
 Settings. On that row, More appears to the left of Collapse or Expand and
-Refresh. On other rows, More sits at the right edge.
+Refresh. On other rows, align More with Refresh. Keep its 18px square
+hover background inside the 22px square button. The row width already
+accounts for the scrollbar, so keep the same right inset when scrolling.
 The header and search field are outside this area. Keyboard navigation
 reveals the actions on the focused row.
 Collapse all closes every branch. In a single organization the same button
@@ -203,6 +296,8 @@ set `amountInLabel: true`, include `category`, `type`, and `platform` in
 
 For several counts per row, set `amountColumns` in display order. Each
 column owns its metric key, label, help and optional `helpByType` overrides.
+The tooltip uses the type override first, then the shared help and finally
+the label. Keep the label in the accessible name of the count button.
 Use `getAmountColumns(node)` to override the visible columns for a row.
 Clicking a number passes its `amountKey` to the selection handler.
 Clicking a node, asset, user group or user name selects the first nonzero

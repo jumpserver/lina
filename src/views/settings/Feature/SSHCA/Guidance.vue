@@ -26,7 +26,7 @@
           <el-button
             size="small"
             text
-            :title="t('SSHCAForm.ReloadKey')"
+            v-button-tooltip="t('SSHCAForm.ReloadKey')"
             :aria-label="t('Refresh')"
             :disabled="disabled"
             :loading="loading"
@@ -64,7 +64,7 @@
             <button
               type="button"
               class="command-copy"
-              :title="t('Copy')"
+              v-button-tooltip="t('Copy')"
               :aria-label="t('Copy') + ' ' + command.value"
               @click="copy(command.value)"
             >

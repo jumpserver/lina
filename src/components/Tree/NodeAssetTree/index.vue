@@ -6,6 +6,7 @@
       'is-search-visible': treeSetting.showSearch && searchVisible
     }"
     class="node-asset-tree"
+    data-tooltip-boundary
   >
     <TreeToolbar
       v-if="hasHeaderActions || $slots['tree-header']"
@@ -111,89 +112,75 @@
         </li>
       </template>
       <template #panel-search>
-        <el-tooltip
-          :content="searchPlaceholder"
-          :disabled="!showSearchPlaceholderTooltip"
-          :show-after="400"
-          placement="right"
-          :fallback-placements="['bottom']"
+        <el-input
+          ref="searchInput"
+          v-button-tooltip="showSearchPlaceholderTooltip && searchPlaceholder"
+          aria-keyshortcuts="T"
+          v-model="searchKeyword"
+          :aria-label="searchPlaceholder"
+          :placeholder="visibleSearchPlaceholder"
+          class="node-asset-tree__search-control node-asset-tree__search-input"
+          clearable
+          @input="handleSearchInput"
+          @keydown.enter.prevent="handleSearchEnter"
+          @keydown.esc.stop.prevent="toggleSearch"
         >
-          <el-input
-            ref="searchInput"
-            aria-keyshortcuts="T"
-            v-model="searchKeyword"
-            :aria-label="searchPlaceholder"
-            :placeholder="visibleSearchPlaceholder"
-            class="node-asset-tree__search-control node-asset-tree__search-input"
-            clearable
-            @input="handleSearchInput"
-            @keydown.enter.prevent="handleSearchEnter"
-            @keydown.esc.stop.prevent="toggleSearch"
-          >
-            <template #prefix>
-              <el-icon><Search /></el-icon>
-            </template>
-            <template #suffix>
-              <kbd v-if="!searchKeyword" class="x-tree-tools__shortcut" aria-hidden="true">T</kbd>
-              <el-dropdown
-                v-if="includeAssets && !treeSetting.showDisplayContent"
-                v-bind="treeDropdownProps"
-                ref="searchSettingsDropdown"
-                :hide-on-click="false"
-                placement="bottom-end"
-                popper-class="x-tree-tools-popper node-asset-tree-search-settings-popper"
-                @command="handleSearchSetting"
+          <template #prefix>
+            <el-icon><Search /></el-icon>
+          </template>
+          <template #suffix>
+            <kbd v-if="!searchKeyword" class="x-tree-tools__shortcut" aria-hidden="true">T</kbd>
+            <el-dropdown
+              v-if="includeAssets && !treeSetting.showDisplayContent"
+              v-bind="treeDropdownProps"
+              ref="searchSettingsDropdown"
+              :hide-on-click="false"
+              placement="bottom-end"
+              popper-class="x-tree-tools-popper node-asset-tree-search-settings-popper"
+              @command="handleSearchSetting"
+            >
+              <button
+                :aria-label="$t('NodeAssetTreeSearchAdvanced')"
+                :class="{ 'is-filtered': searchTarget !== 'all' }"
+                class="node-asset-tree__search-settings-trigger"
+                type="button"
+                @click.stop
+                @pointerdown.stop
               >
-                <button
-                  :aria-label="$t('NodeAssetTreeSearchAdvanced')"
-                  :class="{ 'is-filtered': searchTarget !== 'all' }"
-                  class="node-asset-tree__search-settings-trigger"
-                  type="button"
-                  @click.stop
-                  @pointerdown.stop
-                >
-                  <el-icon><Operation /></el-icon>
-                </button>
-                <template #dropdown>
-                  <el-dropdown-menu v-bind="treeMenuProps" class="x-tree-tools__menu">
-                    <li class="x-tree-settings__title">{{ $t('NodeAssetTreeSearchTarget') }}</li>
+                <el-icon><Operation /></el-icon>
+              </button>
+              <template #dropdown>
+                <el-dropdown-menu v-bind="treeMenuProps" class="x-tree-tools__menu">
+                  <li class="x-tree-settings__title">{{ $t('NodeAssetTreeSearchTarget') }}</li>
+                  <el-dropdown-item
+                    v-for="option in searchTargetOptions"
+                    :key="option.value"
+                    :class="{ 'is-selected': searchTarget === option.value }"
+                    :aria-current="searchTarget === option.value"
+                    :command="option.value"
+                  >
+                    <svg-icon class="x-tree-tools__check" icon-class="tree-check" />
+                    <span class="x-tree-tools__icon"><svg-icon :icon-class="option.icon" /></span>
+                    <span>{{ option.label }}</span>
+                  </el-dropdown-item>
+                  <template v-if="searchTarget === 'asset'">
+                    <li class="x-tree-tools__divider" />
                     <el-dropdown-item
-                      v-for="option in searchTargetOptions"
-                      :key="option.value"
-                      :class="{ 'is-selected': searchTarget === option.value }"
-                      :command="option.value"
+                      :class="{ 'is-selected': searchIncludeParents }"
+                      role="menuitemcheckbox"
+                      :aria-checked="searchIncludeParents"
+                      command="include-parents"
                     >
-                      <span class="x-tree-tools__icon"><svg-icon :icon-class="option.icon" /></span>
-                      <span>{{ option.label }}</span>
-                      <svg-icon
-                        v-if="searchTarget === option.value"
-                        class="x-tree-tools__check"
-                        icon-class="tree-check"
-                      />
+                      <svg-icon class="x-tree-tools__check" icon-class="tree-check" />
+                      <span class="x-tree-tools__icon"><svg-icon icon-class="nav-network" /></span>
+                      <span>{{ $t('NodeAssetTreeSearchIncludeParents') }}</span>
                     </el-dropdown-item>
-                    <template v-if="searchTarget === 'asset'">
-                      <li class="x-tree-tools__divider" />
-                      <el-dropdown-item
-                        :class="{ 'is-selected': searchIncludeParents }"
-                        command="include-parents"
-                      >
-                        <span class="x-tree-tools__icon"
-                          ><svg-icon icon-class="nav-network"
-                        /></span>
-                        <span>{{ $t('NodeAssetTreeSearchIncludeParents') }}</span>
-                        <svg-icon
-                          v-if="searchIncludeParents"
-                          class="x-tree-tools__check"
-                          icon-class="tree-check"
-                        />
-                      </el-dropdown-item>
-                    </template>
-                  </el-dropdown-menu>
-                </template>
-              </el-dropdown>
-            </template>
-          </el-input>
-        </el-tooltip>
+                  </template>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
+          </template>
+        </el-input>
       </template>
     </TreeToolbar>
 
@@ -627,7 +614,7 @@ export default {
           label: this.$t('NodeAssetTreeMetricAsset'),
           options: [
             {
-              icon: 'nav-network',
+              icon: 'tree-nodes',
               label: this.$t('AssetScopeWithDescendants'),
               help: this.$t('NodeAssetTreeMetricAssetAll'),
               value: 'asset_all'
@@ -1364,11 +1351,6 @@ export default {
           ? help?.direct || this.$t('NodeTreeAmountTipAccountDirect')
           : help?.all || this.$t('NodeTreeAmountTipAccountAll')
       }
-      const keyMap = {
-        asset_all: 'NodeAssetTreeAmountTipAssetAll',
-        asset_direct: 'NodeAssetTreeAmountTipAssetDirect',
-        search_assets: 'NodeAssetTreeAmountTipSearchAssets'
-      }
       if (this.effectiveMetricMode === 'permission_direct') {
         return this.$t(
           this.isAsset(node)
@@ -1383,8 +1365,15 @@ export default {
             : 'NodeAssetTreeAmountTipPermissionNodeEffective'
         )
       }
-      const key = keyMap[this.effectiveMetricMode]
-      return key ? this.$t(key) : ''
+      if (this.effectiveMetricMode === 'search_assets') {
+        return this.$t('NodeAssetTreeAmountTipSearchAssets')
+      }
+      if (this.effectiveMetricMode === 'asset_direct') {
+        return this.$t('NodeAssetTreeAmountTipAssetDirect')
+      }
+      return this.effectiveMetricMode === 'asset_all'
+        ? this.$t('NodeAssetTreeAmountTipAssetAll')
+        : ''
     },
     async refresh() {
       this.childTruncations = []

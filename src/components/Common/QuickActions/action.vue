@@ -4,19 +4,18 @@
       {{ getActionTitle(action) }}
       <el-tooltip
         v-if="action.attrs.showTip"
-        :content="action.attrs.tip"
-        :show-after="500"
+        :content="$tooltipText(action.attrs.tip)"
         effect="dark"
       >
         <i class="fa fa-question-circle-o" />
       </el-tooltip>
     </div>
-    <div class="quick-action__control">
+    <div class="quick-action__control" v-button-tooltip="iType === 'el-button' && label">
       <component
         v-bind="action.attrs"
         :is="iType"
         v-model="action.attrs.model"
-        :title="label"
+        :title="iType === 'el-button' ? undefined : label"
         :aria-label="
           action.attrs.ariaLabel || [getActionTitle(action), label].filter(Boolean).join(' · ')
         "

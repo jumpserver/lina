@@ -257,6 +257,9 @@ export default defineConfig(({ command, mode }) => {
     server: {
       host: '0.0.0.0',
       port,
+      // The local reverse proxy routes to this port. Never silently start a second copy.
+      strictPort: true,
+      watch: { ignored: ['**/.codex-tests/**'] },
       // Keep the HMR connection active on mobile networks.
       ws: bundledDev ? { timeout: 5000 } : undefined,
       open: false,

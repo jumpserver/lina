@@ -467,7 +467,7 @@ export default {
 }
 
 :deep(.my-assets-table .table-actions) {
-  .el-button .el-tooltip__trigger .pre-icon .fa {
+  .el-button .action-content .pre-icon .fa {
     margin-right: 0;
   }
 }

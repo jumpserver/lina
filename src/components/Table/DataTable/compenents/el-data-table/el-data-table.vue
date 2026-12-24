@@ -117,7 +117,6 @@
                       }}</span>
                       <el-tooltip
                         v-if="col.helpTip"
-                        :show-after="500"
                         :trigger="['hover', 'focus']"
                         effect="dark"
                         placement="bottom"
@@ -145,7 +144,7 @@
                       'is-pinned': col.pinState.pinned,
                       'is-new-pin': newlyPinnedColumn === col.prop
                     }"
-                    :title="$t(col.pinState.pinned ? 'UnpinColumn' : 'PinColumn')"
+                    v-button-tooltip="$t(col.pinState.pinned ? 'UnpinColumn' : 'PinColumn')"
                     type="button"
                     @click.stop="toggleColumnPin(col)"
                     @mousedown.stop

@@ -4,28 +4,22 @@
       <span v-if="settingsStyle" class="json-editor-format">{{
         $t('SettingsForm.JsonFormat')
       }}</span>
-      <el-tooltip
-        :disabled="$hideButtonTooltips"
-        :content="$t('Format')"
-        placement="top"
-        :show-after="300"
+      <button
+        v-button-tooltip="$t('Format')"
+        type="button"
+        class="format-btn"
+        :aria-label="$t('Format')"
+        :disabled="disabled"
+        @click="formatJson"
       >
-        <button
-          type="button"
-          class="format-btn"
-          :aria-label="$t('Format')"
-          :disabled="disabled"
-          @click="formatJson"
-        >
-          <svg class="format-icon" viewBox="0 0 16 16" aria-hidden="true">
-            <rect x="1" y="2.3" width="14" height="1.4" rx="0.7" />
-            <rect x="4" y="6" width="11" height="1.4" rx="0.7" />
-            <rect x="4" y="9.6" width="11" height="1.4" rx="0.7" />
-            <rect x="1" y="13.3" width="14" height="1.4" rx="0.7" />
-          </svg>
-          <span v-if="settingsStyle">{{ $t('Format') }}</span>
-        </button>
-      </el-tooltip>
+        <svg class="format-icon" viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="1" y="2.3" width="14" height="1.4" rx="0.7" />
+          <rect x="4" y="6" width="11" height="1.4" rx="0.7" />
+          <rect x="4" y="9.6" width="11" height="1.4" rx="0.7" />
+          <rect x="1" y="13.3" width="14" height="1.4" rx="0.7" />
+        </svg>
+        <span v-if="settingsStyle">{{ $t('Format') }}</span>
+      </button>
     </div>
     <codemirror
       v-model="editorValue"

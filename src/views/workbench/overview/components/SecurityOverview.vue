@@ -3,22 +3,16 @@
     <template #header-action>
       <div class="refresh-action">
         <small v-if="status" role="status">{{ $t(status) }}</small>
-        <el-tooltip
-          :disabled="$hideButtonTooltips || !pageActive"
-          :content="refreshLabel"
-          :trigger="['hover', 'focus']"
-          placement="top"
+        <el-button
+          v-button-tooltip="pageActive && refreshLabel"
+          link
+          :loading="loading"
+          :disabled="loading"
+          :aria-label="refreshLabel"
+          @click="$emit('refresh')"
         >
-          <el-button
-            link
-            :loading="loading"
-            :disabled="loading"
-            :aria-label="refreshLabel"
-            @click="$emit('refresh')"
-          >
-            <svg-icon v-if="!loading" icon-class="refresh" />
-          </el-button>
-        </el-tooltip>
+          <svg-icon v-if="!loading" icon-class="refresh" />
+        </el-button>
       </div>
     </template>
     <div :aria-busy="loading">
@@ -49,15 +43,10 @@
       <h3 class="credentials-title">{{ $t('OverviewPlatformCredentials') }}</h3>
       <ul class="credential-list">
         <li v-for="row in credentialRows" :key="row.key">
-          <el-tooltip
-            :disabled="!pageActive"
-            :show-after="400"
-            :trigger="['hover', 'focus']"
-            placement="top"
-          >
+          <el-tooltip :disabled="!pageActive" :trigger="['hover', 'focus']">
             <template #content>
-              {{ $t(row.rule) }}
-              <template v-if="row.detail"><br />{{ row.detail }}</template>
+              {{ $tooltipText($t(row.rule)) }}
+              <template v-if="row.detail"><br />{{ $tooltipText(row.detail) }}</template>
             </template>
             <component
               :is="row.canManage ? 'router-link' : 'span'"

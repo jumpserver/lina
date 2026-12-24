@@ -1,21 +1,16 @@
 <template>
   <div>
-    <component
-      :is="tableTooltip || 'el-tooltip'"
-      v-if="formatterArgs.hasTips"
-      :show-after="500"
-      placement="bottom"
-    >
+    <component :is="tableTooltip || 'el-tooltip'" v-if="formatterArgs.hasTips" placement="bottom">
       <template #content>
         <div>
           <template v-if="tipsIsArray">
             <div v-for="tip of tips" :key="tip">
-              <span>{{ tip }}</span>
+              <span>{{ $tooltipText(tip) }}</span>
               <br />
             </div>
           </template>
           <span v-else>
-            {{ tips }}
+            {{ $tooltipText(tips) }}
           </span>
         </div>
       </template>

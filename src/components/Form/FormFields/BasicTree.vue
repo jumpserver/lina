@@ -116,9 +116,7 @@ export default {
             ElTooltip,
             {
               content: helpText,
-              placement: 'top',
               popperClass: 'help-tips',
-              showAfter: 300,
               trigger: 'hover'
             },
             {

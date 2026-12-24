@@ -12,7 +12,7 @@
         <el-button
           class="platform-icon-preview"
           :disabled="disabled"
-          :title="$t('PlatformIconChange')"
+          v-button-tooltip="$t('PlatformIconChange')"
           :aria-label="$t('PlatformIconChange')"
         >
           <img v-if="preview" :src="preview" alt="" />

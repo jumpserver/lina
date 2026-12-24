@@ -13,13 +13,14 @@ import '@/styles/index.scss' // global css
 import App from './App.vue'
 import store from './store'
 import router from './router'
-import { eventBus } from './utils/vue/eventbus'
+import { eventBus, TOOLTIP_SHOW_DELAY } from './utils/const'
 import '@/styles/fonts/loadSans'
 
 import { installSvgIcon } from '@/icons' // icon
 import { installElementPlusIcons } from '@/icons/element-plus-icons'
 import '@/guards' // permission control
 import { installDirectives } from '@/directive'
+import { createButtonTooltip, tooltipText } from '@/directive/buttonTooltip'
 import i18n, { elementLocale } from './i18n/i18n'
 import createContextService from '@/libs/context'
 import { setupErrorHandler } from '@/libs/errors'
@@ -55,9 +56,11 @@ function installButtonTooltips(app) {
   }
   document.addEventListener('pointerover', trackPointer, true)
   app.onUnmount(() => document.removeEventListener('pointerover', trackPointer, true))
-  Object.defineProperty(app.config.globalProperties, '$hideButtonTooltips', {
-    get: () => store.getters.isMobile || !canHover.value
-  })
+  const hidden = () => store.getters.isMobile || !canHover.value
+  Object.defineProperty(app.config.globalProperties, '$hideButtonTooltips', { get: hidden })
+  app.config.globalProperties.$tooltipText = tooltipText
+  app.config.globalProperties.$tooltipShowDelay = TOOLTIP_SHOW_DELAY
+  app.directive('button-tooltip', createButtonTooltip(hidden))
 }
 
 // Element Plus 的表头筛选菜单也使用 ElTooltip，点击开关无需等待悬停提示的延迟。
@@ -71,7 +74,7 @@ function tooltipDelay(fallback) {
 async function initApp() {
   // 复制配置以免影响共享这些 prop 的其他组件。
   const { showAfter, hideAfter } = ElTooltip.props
-  ElTooltip.props.showAfter = { ...showAfter, default: tooltipDelay(500) }
+  ElTooltip.props.showAfter = { ...showAfter, default: tooltipDelay(TOOLTIP_SHOW_DELAY) }
   ElTooltip.props.hideAfter = { ...hideAfter, default: tooltipDelay(hideAfter.default) }
 
   const app = createApp(App)
@@ -99,7 +102,9 @@ async function initApp() {
   app.use(i18n)
   app.use(ElementPlus, {
     locale: elementLocale,
-    size: 'small'
+    size: 'small',
+    // 表格的溢出提示有独立的定位默认值。
+    table: { tooltipOptions: { placement: 'bottom' } }
   })
   app.use(CookiePlugin)
   app.use(createContextService({ router }))

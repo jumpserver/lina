@@ -21,7 +21,7 @@
           <td>
             <button
               :aria-label="`${$t('ClickCopy')} ${key}`"
-              :title="$t('ClickCopy')"
+              v-button-tooltip="$t('ClickCopy')"
               class="variable-copy"
               type="button"
               @click="onCopy(key)"

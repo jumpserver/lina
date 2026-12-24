@@ -73,7 +73,7 @@
             type="button"
             class="column-option__grip"
             :aria-label="$t('ColumnPreferences.Reorder', { name: item.label })"
-            :title="$t('ColumnPreferences.Reorder', { name: item.label })"
+            v-button-tooltip="$t('ColumnPreferences.Reorder', { name: item.label })"
             aria-keyshortcuts="ArrowUp ArrowDown"
             @keydown.up.stop.prevent="moveByKey(item.prop, -1, $event)"
             @keydown.down.stop.prevent="moveByKey(item.prop, 1, $event)"
@@ -120,7 +120,7 @@
             type="button"
             class="column-option__top"
             :aria-label="$t('ColumnPreferences.MoveToTop', { name: item.label })"
-            :title="$t('ColumnPreferences.MoveToTop', { name: item.label })"
+            v-button-tooltip="$t('ColumnPreferences.MoveToTop', { name: item.label })"
             @click="moveToTop(item.prop, $event)"
           >
             <svg
@@ -156,7 +156,7 @@
           v-if="canRestore"
           class="column-settings__reset"
           type="button"
-          :title="$t('RestoreDefault')"
+          v-button-tooltip="$t('RestoreDefault')"
           @click="restoreDefault"
         >
           {{ $t('RestoreButton') }}
@@ -180,6 +180,7 @@ import {
 import { useI18n } from 'vue-i18n'
 import Sortable from 'sortablejs'
 import { eventBus } from '@/utils/vue/eventbus'
+import { focusDropdownSearch } from '@/utils/vue/dropdownSearch'
 import { getPreferenceColumns, isColumnDraggable, reorderColumnsByHeader } from '../column-order'
 
 const props = defineProps({
@@ -441,7 +442,9 @@ function handleTab() {
 watch(
   [visible, panel],
   ([show, element]) => {
-    if (show) element?.focus({ preventScroll: true })
+    if (!show || !element) return
+    if (search.value) focusDropdownSearch(search.value)
+    else element.focus({ preventScroll: true })
   },
   { flush: 'post' }
 )
@@ -480,6 +483,8 @@ defineExpose({ open })
 </style>
 
 <style lang="scss" scoped>
+@use '@/styles/mixin';
+
 $list-inset: 6px;
 $row-inset: 2px;
 $grip-width: 26px;
@@ -561,7 +566,7 @@ $secondary-size: 11px;
     padding: 0 12px 8px;
 
     :deep(.el-input__wrapper) {
-      min-height: 29px;
+      height: calc(var(--column-row-height) - 2px);
       padding: 0 9px;
       border-radius: 6px;
       font-size: $content-size;
@@ -637,18 +642,18 @@ $secondary-size: 11px;
 }
 
 .column-option {
+  @include mixin.dropdown-item;
+
   display: grid;
   grid-template-columns: $grip-width minmax(0, 1fr) 24px;
   column-gap: $row-gap;
   align-items: center;
   height: var(--column-row-height, 34px);
   padding: 0 4px 0 $row-inset;
-  border-radius: 6px;
   color: var(--el-text-color-regular);
 
-  &:hover,
-  &:focus-within {
-    background: var(--el-fill-color-light);
+  &:is(:hover, :focus-within, :active):not(:has(.column-option__check.is-disabled:hover)) {
+    background: var(--dropdown-item-bg);
   }
 
   @media (prefers-reduced-motion: no-preference) {

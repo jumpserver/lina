@@ -444,14 +444,6 @@
   --el-button-active-border-color: var(--el-button-border-color);
   border-radius: var(--list-corner-radius, 4px);
   font-weight: var(--settings-action-font-weight, 600);
-
-  &:active:not(.is-disabled, .is-loading) {
-    background-image: var(
-      --settings-control-active-overlay,
-      linear-gradient(rgb(0 0 0 / 6%), rgb(0 0 0 / 6%))
-    );
-    transition-duration: 0s;
-  }
 }
 
 // ---------------------------------------------------------------------------

@@ -19,8 +19,7 @@
         <el-form-item :label="secretTypeLabel">
           <el-tooltip
             v-if="vaultUnavailable"
-            :content="$t('VaultSecretUnavailableTip')"
-            placement="top"
+            :content="$tooltipText($t('VaultSecretUnavailableTip'))"
           >
             <span class="vault-secret-unavailable">
               <i class="fa fa-exclamation-circle" />

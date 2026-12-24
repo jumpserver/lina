@@ -1,12 +1,6 @@
 <template>
   <span>
-    <el-tooltip
-      v-if="shown"
-      :disabled="!formatterArgs.hasTips"
-      :show-after="500"
-      effect="dark"
-      placement="bottom"
-    >
+    <el-tooltip v-if="shown" :disabled="!formatterArgs.hasTips" effect="dark" placement="bottom">
       <template #content>
         <div v-sanitize="tips" />
       </template>

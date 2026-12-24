@@ -7,7 +7,7 @@
       :disabled="disabled"
       :on-change="selectFile"
       :show-file-list="false"
-      :title="$t('SelectFile')"
+      v-button-tooltip="$t('SelectFile')"
     >
       <span class="avatar-upload-field__label">{{ $t('SelectFile') }}</span>
       <img v-if="preview" :src="preview" alt="" />

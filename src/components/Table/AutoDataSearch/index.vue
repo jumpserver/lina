@@ -4,15 +4,12 @@
       v-if="shouldFold"
       :aria-label="$t('Search')"
       :aria-expanded="false"
-      :title="tableTooltip ? undefined : $t('Search')"
+      v-button-tooltip="$t('Search')"
       class="search-btn table-tool-button"
       size="small"
       @click="handleManualSearch"
     >
-      <component :is="tableTooltip" v-if="tableTooltip" :content="$t('Search')" :show-after="300">
-        <svg-icon icon-class="search" />
-      </component>
-      <svg-icon v-else icon-class="search" />
+      <svg-icon icon-class="search" />
     </el-button>
     <TagSearch
       v-bind="tagSearchAttrs()"
@@ -38,7 +35,6 @@ import * as _ from 'lodash-es'
 
 export default {
   name: 'AutoDataSearch',
-  inject: { tableTooltip: { default: null } },
   components: {
     TagSearch
   },

@@ -181,23 +181,7 @@ export default {
 
 <style lang="scss">
 .ticket-form-field-menu.tag-search-field-popper {
-  .el-cascader-panel {
-    min-width: min(278px, calc(100vw - 18px));
-    max-width: calc(100vw - 18px);
-  }
-
-  .el-cascader-menu {
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-
-  .field-menu-option {
-    padding: 0 28px 0 14px;
-
-    &.has-checkbox {
-      padding-right: 14px;
-    }
-  }
+  --field-menu-width: 278px;
 }
 </style>
 

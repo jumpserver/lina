@@ -27,7 +27,7 @@
       <el-button
         v-else
         link
-        :title="$t('TicketWorkflowReload')"
+        v-button-tooltip="$t('TicketWorkflowReload')"
         :aria-label="$t('TicketWorkflowReload')"
         @click="$emit('retry')"
       >

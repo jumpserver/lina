@@ -1,31 +1,25 @@
 <template>
   <div>
-    <el-tooltip
-      :content="messageLabel"
-      :disabled="show || $hideButtonTooltips"
-      :show-after="400"
-      :trigger-keys="[]"
+    <button
+      v-button-tooltip="!show && messageLabel"
+      class="header-menu-trigger message-trigger"
+      type="button"
+      :aria-label="messageLabel"
+      :aria-expanded="show"
+      aria-haspopup="dialog"
+      @click="toggleDrawer"
     >
-      <button
-        class="header-menu-trigger message-trigger"
-        type="button"
-        :aria-label="messageLabel"
-        :aria-expanded="show"
-        aria-haspopup="dialog"
-        @click="toggleDrawer"
+      <el-badge
+        :hidden="unreadMsgCount === 0"
+        :max="99"
+        :value="unreadMsgCount"
+        size="small"
+        type="primary"
       >
-        <el-badge
-          :hidden="unreadMsgCount === 0"
-          :max="99"
-          :value="unreadMsgCount"
-          size="small"
-          type="primary"
-        >
-          <svg-icon icon-class="nav-bell" />
-          <span v-if="reconnecting" class="message-disconnected" aria-hidden="true">!</span>
-        </el-badge>
-      </button>
-    </el-tooltip>
+        <svg-icon icon-class="nav-bell" />
+        <span v-if="reconnecting" class="message-disconnected" aria-hidden="true">!</span>
+      </el-badge>
+    </button>
     <el-drawer
       v-model="show"
       :append-to-body="true"
@@ -56,7 +50,7 @@
             type="button"
             class="msg-header-close"
             :aria-label="$t('Close')"
-            :title="$t('Close')"
+            v-button-tooltip="$t('Close')"
             @click="close"
           >
             <el-icon><Close /></el-icon>

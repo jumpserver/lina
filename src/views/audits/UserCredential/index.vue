@@ -20,7 +20,7 @@
           <el-button
             link
             :aria-label="$t('Refresh')"
-            :title="$t('Refresh')"
+            v-button-tooltip="$t('Refresh')"
             :disabled="!detail || detail.loading"
             @click="detail.reload()"
           >

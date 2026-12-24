@@ -154,7 +154,7 @@
               <button
                 v-for="label of filteredDraftLabels"
                 :key="getLabelIdentity(label)"
-                :title="$t('Remove')"
+                v-button-tooltip="$t('Remove')"
                 class="selected-labels__row"
                 type="button"
                 @click="handleCloseTag(label)"

@@ -1,9 +1,9 @@
 <template>
   <DetailFormatter :col="col" :row="row">
     <el-popover
-      :show-after="parseInt('500')"
+      :show-after="$tooltipShowDelay"
       :title="title"
-      placement="top-start"
+      placement="bottom-start"
       trigger="hover"
       width="400"
     >

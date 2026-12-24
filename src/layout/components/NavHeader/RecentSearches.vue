@@ -18,7 +18,7 @@
           type="button"
           class="clear-history-btn"
           :aria-label="$t('Clear')"
-          :title="$t('Clear')"
+          v-button-tooltip="$t('Clear')"
           @click="$emit('clear')"
         >
           <svg-icon icon-class="action-delete" aria-hidden="true" />

@@ -350,7 +350,6 @@ export default {
 .settings-select-options .el-select-dropdown:not(.is-multiple) .el-select-dropdown__item {
   margin-inline: 6px;
   padding-inline: 32px 14px;
-  border-radius: 8px;
   font-weight: 400;
 }
 
@@ -382,13 +381,10 @@ export default {
   stroke-linejoin: round;
 }
 
-.settings-select-options
-  .el-select-dropdown:not(.is-multiple)
-  .el-select-dropdown__item.is-hovering:not(.is-disabled),
 .settings-select-options--pointer
   .el-select-dropdown:not(.is-multiple)
   .el-select-dropdown__item:not(.is-disabled):hover {
-  background-color: var(--el-fill-color-light);
+  background-color: var(--dropdown-item-bg);
 }
 
 /* Element Plus initially marks the selected item as hovering. Pointer-opened
@@ -396,7 +392,7 @@ export default {
    native keyboard-navigation highlight and selected check mark. */
 .settings-select-options--pointer
   .el-select-dropdown:not(.is-multiple)
-  .el-select-dropdown__item.is-hovering:not(.is-disabled):not(:hover) {
+  .el-select-dropdown__item.is-hovering:not(.is-disabled, :hover, :active) {
   background-color: transparent;
 }
 .settings-select-options.settings-page-size-options .el-select-dropdown__item {

@@ -46,7 +46,7 @@
         >
           <svg-icon v-if="item.icon" :icon-class="item.icon" />
           <span>{{ item.label }}</span>
-          <el-icon v-if="value === item.value" class="account-submenu-check"><Check /></el-icon>
+          <svg-icon class="account-submenu-check" icon-class="tree-check" />
         </el-dropdown-item>
       </el-dropdown-menu>
     </template>
@@ -155,7 +155,7 @@ export default {
 .nav-account-dropdown .account-submenu-label {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: inherit;
   width: 100%;
 
   .account-submenu-arrow {
@@ -165,20 +165,22 @@ export default {
   }
 }
 
-.account-submenu .account-submenu-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 150px;
-
-  &.is-active {
-    color: var(--color-primary);
+.account-submenu.el-dropdown__popper .account-submenu-item {
+  > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .account-submenu-check {
-    flex: 0 0 auto;
-    margin: 0 0 0 auto;
-    color: var(--color-primary);
+    width: 16px;
+    height: 16px;
+    margin-left: auto;
+  }
+
+  &:not(.is-active) .account-submenu-check {
+    visibility: hidden;
   }
 }
 </style>
