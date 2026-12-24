@@ -639,10 +639,26 @@ export default {
 .page-submenu,
 .tab-page-more__item {
   --tab-indicator-size: 2px;
-  // Leading icons keep the same neutral color when the label is selected.
+  --tab-leading-icon-size: 17px;
+}
+
+// Keep inactive labels a little darker than their leading icons.
+html:not(.dark) .page-submenu :deep(.el-tabs__item:not(.is-active, .is-disabled)),
+html:not(.dark) .tab-page-more__trigger:not(.is-active),
+html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item:not(.is-active) {
+  --tab-regular-weight: 40%;
+
+  .tab-page-label {
+    color: color-mix(in srgb, var(--el-text-color-primary) 75%, var(--el-text-color-regular));
+  }
+}
+
+.page-submenu :deep(.el-tabs__item),
+.tab-page-more__trigger,
+.tab-page-more__item {
   --tab-page-item-color: color-mix(
     in srgb,
-    var(--el-text-color-regular) 55%,
+    var(--el-text-color-regular) var(--tab-regular-weight, 55%),
     var(--el-text-color-primary, #303133)
   );
 
@@ -917,7 +933,7 @@ export default {
     align-items: center;
     justify-content: center;
     flex: 0 0 1em;
-    font-size: 15px;
+    font-size: var(--tab-leading-icon-size);
     line-height: 1;
     vertical-align: middle;
     opacity: 0.75;
@@ -947,6 +963,11 @@ export default {
 
 .page-submenu :deep(.el-tabs__header .el-tabs__item + .el-tabs__item) {
   margin-left: 0;
+}
+
+// Add to the 6px flex gap only before the label, leaving badges and help unchanged.
+.pre-icon + .tab-page-label {
+  margin-inline-start: 2px;
 }
 
 // Float the active icon in the existing gap. Dropdown items still use normal flow.
@@ -1316,7 +1337,7 @@ export default {
     flex: none;
     width: 1em;
     height: 1em;
-    font-size: 15px;
+    font-size: var(--tab-leading-icon-size);
     opacity: 0.75;
 
     i {

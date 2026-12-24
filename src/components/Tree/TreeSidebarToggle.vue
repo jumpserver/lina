@@ -1,6 +1,7 @@
 <template>
   <button
     type="button"
+    tabindex="0"
     class="tree-sidebar-toggle"
     :aria-expanded="expanded"
     aria-keyshortcuts="C"
@@ -31,8 +32,11 @@ defineProps({ expanded: Boolean })
 </script>
 
 <style lang="scss" scoped>
+@use '@/styles/mixin';
+
 .tree-sidebar-toggle {
   --toggle-size: var(--table-tool-size, 30px);
+  --toggle-icon-color: var(--tree-muted-color, var(--el-text-color-regular));
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -42,7 +46,7 @@ defineProps({ expanded: Boolean })
   padding: 0;
   border: 0;
   border-radius: 5px;
-  color: var(--tree-muted-color, var(--el-text-color-regular));
+  color: var(--toggle-icon-color);
   background: transparent;
   cursor: pointer;
   transition: background-color 0.15s;
@@ -59,7 +63,7 @@ defineProps({ expanded: Boolean })
 
   &:hover,
   &:focus-visible:not(.is-shortcut-focus) {
-    color: var(--el-text-color-primary);
+    --toggle-icon-color: var(--el-text-color-primary);
     background-color: var(--tree-hover-bg);
   }
 
@@ -69,14 +73,20 @@ defineProps({ expanded: Boolean })
   }
 
   &.tree-toggle {
-    border: 1px solid var(--table-control-border-color);
-    border-radius: var(--list-corner-radius, 4px);
-    color: var(--el-text-color-primary);
-    background-color: var(--panel-background-color, var(--el-bg-color));
+    @include mixin.table-action-button;
 
-    &:hover,
-    &:active {
-      background-color: var(--table-tool-hover-bg, var(--el-fill-color-darker));
+    --el-button-hover-text-color: var(--toggle-icon-color);
+    border: 1px solid var(--el-button-border-color);
+    border-radius: var(--list-corner-radius, 4px);
+    background-color: var(--el-button-bg-color);
+    transition:
+      background-color 0.1s,
+      border-color 0.1s;
+
+    // Returning focus with the tree shortcut should not leave a hover highlight.
+    &.is-shortcut-focus:not(:hover, :active) {
+      --el-button-hover-bg-color: var(--el-button-bg-color);
+      --el-button-hover-border-color: var(--el-button-border-color);
     }
 
     &:active {
