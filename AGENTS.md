@@ -5,7 +5,7 @@ Guidance for AI coding agents working in **Lina**, the Vue 3 + Element Plus web 
 ## Overview & Toolchain
 
 - SPA talking to a live JumpServer API backend (`VITE_CORE_HOST` in `.env.development`); cannot run standalone.
-- Runtime: Node `>=24 <25`, Yarn 4 (`yarn@4.13.0` Berry, `nodeLinker: node-modules`; enable via `corepack enable`).
+- Runtime: Node `>=24 <25`, Yarn 4 (`yarn@4.19.0` Berry, `nodeLinker: node-modules`; enable via `corepack enable`).
 - Build/lint: **Vite** (rolldown-based), **oxlint** and **oxfmt** (not eslint/prettier).
 - Path alias: `@` → `src/`. Client env vars must be prefixed `VITE_`. Dev proxy rules live in `vite.config.js` (`/api/`, `/core/`, `/ws/`, `/static/`, `/media/`, `/private-media/`, `/facelive/` → `VITE_CORE_HOST`; `/koko/`, `/luna/`, `/kael/`, `/guacamole/`, `/chen/` → companion services; `base` defaults to `/ui/`).
 

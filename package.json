@@ -135,5 +135,5 @@
     "node": ">=24 <25",
     "yarn": ">=4"
   },
-  "packageManager": "yarn@4.13.0"
+  "packageManager": "yarn@4.19.0"
 }
