@@ -12,7 +12,7 @@
 import { GenericCreateUpdateForm } from '@/layout/components'
 import { getErrorResponseMsg } from '@/utils/common'
 import { flashErrorMsg } from '@/utils/request'
-import { ACCOUNT_PROVIDER_ATTRS_MAP, aliyun, encryptAttrsField } from '@/views/assets/Cloud/const'
+import { ACCOUNT_PROVIDER_ATTRS_MAP, encryptAttrsField } from '@/views/assets/Cloud/const'
 import { RequiredChange, specialEmojiCheck } from '@/components/Form/DataForm/rules'
 import { UploadKey } from '@/components'
 import RegionPanel from './RegionPanel'
@@ -40,7 +40,7 @@ export default {
     const vm = this
     const category =
       this.object?.category?.value || this.object?.category || this.$route.query.category || 'host'
-    const isAliyunHost = this.provider === aliyun && category === 'host'
+    let canSyncCloudTags = false
 
     function setFieldAttrs(provider) {
       const fieldsObject = {}
@@ -72,7 +72,7 @@ export default {
         fields: [
           [this.$t('Basic'), ['name']],
           [this.$t('Auth'), ['attrs']],
-          [this.$t('Other'), isAliyunHost ? ['regions', 'sync_cloud_tags'] : ['regions']]
+          [this.$t('Other'), ['regions', 'sync_cloud_tags']]
         ],
         fieldsMeta: {
           name: {
@@ -133,7 +133,8 @@ export default {
             }
           },
           sync_cloud_tags: {
-            component: 'el-switch'
+            component: 'el-switch',
+            hidden: () => !canSyncCloudTags
           },
           regions: {
             label: this.$tc('Region'),
@@ -182,8 +183,8 @@ export default {
         ],
         getUrl: () => {
           const path = this.object?.id ? `${this.object.id}/` : ''
-          const query = this.provider === aliyun ? `&category=${category}` : ''
-          return `${vm.settings.url}${path}?provider=${this.provider}${query}`
+          const query = new URLSearchParams({ provider: this.provider, category })
+          return `${vm.settings.url}${path}?${query}`
         },
         performSubmit(values) {
           return this.$axios[this.method](this.iUrl, values, { disableFlashErrorMsg: true })
@@ -222,17 +223,13 @@ export default {
           if (response) vm.$emit('performError', data)
         },
         afterGetFormValue(values) {
-          if (isAliyunHost) {
-            values.sync_cloud_tags = values.attrs?.sync_cloud_tags ?? false
-          }
+          values.sync_cloud_tags = values.attrs?.sync_cloud_tags ?? false
           return values
         },
         afterGetRemoteMeta: (meta) => {
-          if (isAliyunHost) {
-            const field = this.settings.fieldsMeta.sync_cloud_tags
-            field.label = meta.attrs?.children?.sync_cloud_tags?.label
-            field.hidden = () => !field.label
-          }
+          const tagField = meta.attrs?.children?.sync_cloud_tags
+          canSyncCloudTags = category === 'host' && !!tagField?.label && !tagField.read_only
+          this.settings.fieldsMeta.sync_cloud_tags.label = tagField?.label
           const attrs = this.settings.fieldsMeta.attrs
           for (const name of attrs.fields) {
             attrs.fieldsMeta[name].on = {
@@ -245,7 +242,7 @@ export default {
         cleanFormValue(values) {
           const newValues = JSON.parse(JSON.stringify(values))
           newValues['attrs'] = encryptAttrsField(newValues.attrs)
-          if (isAliyunHost) {
+          if (canSyncCloudTags) {
             newValues.attrs.sync_cloud_tags = newValues.sync_cloud_tags ?? false
           } else {
             delete newValues.attrs.sync_cloud_tags

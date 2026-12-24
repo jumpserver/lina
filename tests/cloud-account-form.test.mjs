@@ -20,7 +20,7 @@ const providerSource = await readFile(new URL('../src/views/assets/Cloud/const.j
 const providers = new Function(
   'i18n', 'getAssetUrl', 'encryptPassword',
   providerSource.replace(/^import .*$/gm, '').replace(/^export /gm, '') +
-    '\nreturn { ACCOUNT_PROVIDER_ATTRS_MAP, aliyun, encryptAttrsField }'
+    '\nreturn { ACCOUNT_PROVIDER_ATTRS_MAP, encryptAttrsField }'
 )({ t: key => key }, path => path, value => 'encrypted-' + value)
 const panel = await load('views/assets/Cloud/Account/components/AuthPanel.vue', {
   GenericCreateUpdateForm: {}, UploadKey: {}, RegionPanel: {},
@@ -33,53 +33,70 @@ function accountForm(provider, category, object = {}) {
   return vm.settings
 }
 
-test('ECS tag sync is optional and defaults to false before the first scan', () => {
-  const settings = accountForm('aliyun', 'host')
-  assert.equal(settings.getUrl(), '/api/v1/xpack/cloud/accounts/?provider=aliyun&category=host')
-  assert.equal(settings.submitMethod, 'post')
-  assert.deepEqual(settings.fields.find(([group]) => group === 'Other')[1], ['regions', 'sync_cloud_tags'])
-  assert.ok(!settings.fieldsMeta.attrs.fields.includes('sync_cloud_tags'))
-  settings.afterGetRemoteMeta({ attrs: { children: { sync_cloud_tags: { label: 'Sync cloud tags' } } } })
-  assert.equal(settings.fieldsMeta.sync_cloud_tags.label, 'Sync cloud tags')
-  assert.equal(settings.fieldsMeta.sync_cloud_tags.component, 'el-switch')
-  assert.equal(settings.fieldsMeta.sync_cloud_tags.hidden(), false)
-  assert.equal(settings.afterGetFormValue({}).sync_cloud_tags, false)
-  assert.equal(settings.cleanFormValue({ attrs: {} }).attrs.sync_cloud_tags, false)
-  const attrs = { access_key_secret: 'example' }
-  const submitted = settings.cleanFormValue({ attrs, sync_cloud_tags: true })
-  assert.ok(!Object.hasOwn(submitted, 'sync_cloud_tags'))
-  assert.deepEqual(submitted.attrs, {
-    access_key_secret: 'encrypted-example', sync_cloud_tags: true
+const tagMeta = { attrs: { children: { sync_cloud_tags: { label: 'Sync cloud tags' } } } }
+const tagProviders = [
+  'aliyun', 'qcloud', 'qcloud_lighthouse', 'aws_china', 'aws_international',
+  'azure', 'azure_international', 'volcengine'
+]
+
+for (const provider of tagProviders) {
+  test(`${provider} host accounts offer optional tag sync outside the credentials`, () => {
+    const settings = accountForm(provider, 'host')
+    assert.equal(settings.getUrl(), `/api/v1/xpack/cloud/accounts/?provider=${provider}&category=host`)
+    assert.equal(settings.submitMethod, 'post')
+    assert.equal(settings.afterGetFormValue({}).sync_cloud_tags, false)
+    settings.afterGetRemoteMeta(tagMeta)
+    assert.deepEqual(settings.fields.find(([group]) => group === 'Other')[1], ['regions', 'sync_cloud_tags'])
+    assert.ok(!settings.fieldsMeta.attrs.fields.includes('sync_cloud_tags'))
+    assert.equal(settings.fieldsMeta.sync_cloud_tags.label, 'Sync cloud tags')
+    assert.equal(settings.fieldsMeta.sync_cloud_tags.component, 'el-switch')
+    assert.equal(settings.fieldsMeta.sync_cloud_tags.hidden(), false)
+    assert.equal(settings.cleanFormValue({ attrs: {} }).attrs.sync_cloud_tags, false)
+    const secret = provider.startsWith('azure') ? 'client_secret' : 'access_key_secret'
+    const submitted = settings.cleanFormValue({ attrs: { [secret]: 'example' }, sync_cloud_tags: true })
+    assert.ok(!Object.hasOwn(submitted, 'sync_cloud_tags'))
+    assert.deepEqual(submitted.attrs, {
+      [secret]: 'encrypted-example', sync_cloud_tags: true
+    })
   })
-  settings.afterGetRemoteMeta({ attrs: { children: {} } })
-  assert.equal(settings.fieldsMeta.sync_cloud_tags.hidden(), true)
-})
 
-test('ECS account edits load the saved setting and send false when unchecked', async () => {
-  const saved = { id: 'account', category: 'host', attrs: { sync_cloud_tags: true } }
-  const settings = accountForm('aliyun', undefined, saved)
-  const context = {
-    ...form.methods, ...settings, method: settings.submitMethod, iUrl: settings.getUrl(),
-    needGetObjectDetail: null, getObjectDetail: async () => saved, $emit() {}
-  }
-  const values = settings.afterGetFormValue(await context.getFormValue())
-  assert.equal(context.method, 'put')
-  assert.equal(context.iUrl, '/api/v1/xpack/cloud/accounts/account/?provider=aliyun&category=host')
-  assert.equal(values.sync_cloud_tags, true)
-  values.sync_cloud_tags = false
-  assert.equal(settings.cleanFormValue(values).attrs.sync_cloud_tags, false)
-})
+  test(`${provider} account edits load the saved setting and send false when unchecked`, async () => {
+    const saved = { id: 'account', category: { value: 'host' }, attrs: { sync_cloud_tags: true } }
+    const settings = accountForm(provider, undefined, saved)
+    const context = {
+      ...form.methods, ...settings, method: settings.submitMethod, iUrl: settings.getUrl(),
+      needGetObjectDetail: null, getObjectDetail: async () => saved, $emit() {}
+    }
+    const values = settings.afterGetFormValue(await context.getFormValue())
+    settings.afterGetRemoteMeta(tagMeta)
+    assert.equal(context.method, 'put')
+    assert.equal(context.iUrl, `/api/v1/xpack/cloud/accounts/account/?provider=${provider}&category=host`)
+    assert.equal(values.sync_cloud_tags, true)
+    values.sync_cloud_tags = false
+    assert.equal(settings.cleanFormValue(values).attrs.sync_cloud_tags, false)
+    assert.equal(saved.attrs.sync_cloud_tags, true)
+  })
+}
 
-test('RDS and other cloud accounts omit ECS tag sync on create and edit', () => {
-  for (const [provider, category] of [['aliyun', 'database'], ['qcloud', 'host']]) {
+test('accounts without writable host tag metadata hide and omit the switch on create and edit', () => {
+  for (const [provider, category, meta] of [
+    ['aliyun', 'database', tagMeta],
+    ['qcloud', 'database', tagMeta],
+    ['qcloud', 'host', { attrs: { children: {} } }],
+    ['huaweicloud', 'host', {}],
+    ['azure', 'host', { attrs: { children: { sync_cloud_tags: { label: 'Tags', read_only: true } } } }]
+  ]) {
     for (const editing of [false, true]) {
       const object = editing ? { id: 'account', category } : {}
       const settings = accountForm(provider, editing ? undefined : category, object)
-      assert.deepEqual(settings.fields.find(([group]) => group === 'Other')[1], ['regions'])
+      assert.ok(settings.getUrl().endsWith(`?provider=${provider}&category=${category}`))
+      settings.afterGetRemoteMeta(meta)
+      assert.equal(settings.fieldsMeta.sync_cloud_tags.hidden(), true)
       assert.ok(!settings.fieldsMeta.attrs.fields.includes('sync_cloud_tags'))
-      const values = settings.cleanFormValue({ attrs: { sync_cloud_tags: true } })
+      const values = settings.cleanFormValue({ attrs: { sync_cloud_tags: true }, sync_cloud_tags: true })
       assert.equal(values.category, category)
       assert.ok(!Object.hasOwn(values.attrs, 'sync_cloud_tags'))
+      assert.ok(!Object.hasOwn(values, 'sync_cloud_tags'))
     }
   }
 })
