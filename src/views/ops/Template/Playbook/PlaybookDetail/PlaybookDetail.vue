@@ -62,8 +62,6 @@ export default {
       excludes: [
         'variable',
         'path',
-        'create_method',
-        'vcs_url',
         'latest_revision',
         'has_unpublished_changes',
         // Git projects show these in their own card.

@@ -104,7 +104,6 @@ export default {
         runas_policy: 'skip',
         runAfterSave: false,
         instant: false,
-        parameters_define: '{}',
         is_periodic: false,
         crontab: '0 0 * * *',
         playbook_entry: '',

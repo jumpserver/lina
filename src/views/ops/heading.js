@@ -133,7 +133,7 @@ export function buildTemplateHeading(vm, template) {
     [
       {
         key: 'type',
-        text: template.module?.label || template.source_type?.label || template.create_method?.label
+        text: template.module?.label || template.source_type?.label
       },
       git
         ? version && { key: 'revision', text: t('OpsRevision.PublishedVersion', { version }) }

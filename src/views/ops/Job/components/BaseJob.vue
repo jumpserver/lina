@@ -8,12 +8,6 @@
       :resource="$t('Job')"
       :table-config="tableConfig"
     />
-    <JobRunDialog
-      v-if="showJobRunDialog"
-      v-model:visible="showJobRunDialog"
-      :item="item"
-      @submit="runJob"
-    />
     <JobRunOptionsDialog
       v-if="showRunOptionsDialog"
       v-model:visible="showRunOptionsDialog"
@@ -39,7 +33,6 @@
 </template>
 
 <script lang="jsx">
-import JobRunDialog from '@/views/ops/Job/JobRunDialog'
 import JobRunOptionsDialog from '@/views/ops/Job/JobRunOptionsDialog.vue'
 import GenericListTable from '@/components/Table/DrawerListTable'
 import SetVariableDialog from '@/views/ops/Template/components/SetVariableDialog.vue'
@@ -56,7 +49,6 @@ import {
 export default {
   components: {
     GenericListTable,
-    JobRunDialog,
     JobRunOptionsDialog,
     RunVersionDialog,
     SetVariableDialog
@@ -240,7 +232,6 @@ export default {
         hasExport: false,
         hasImport: false
       },
-      showJobRunDialog: false,
       showRunOptionsDialog: false,
       showRunVersionDialog: false,
       showVariableDialog: false,
@@ -258,13 +249,6 @@ export default {
     // Ask for parameters when the version that runs has any, then run it.
     async startRun(row) {
       this.item = row
-      if (row?.use_parameter_define && row?.parameters_define) {
-        const params = JSON.parse(row.parameters_define)
-        if (Object.keys(params).length > 0) {
-          this.showJobRunDialog = true
-        }
-        return
-      }
       const query = new URLSearchParams({ job: row.id })
       if (this.runChoice.draft) query.set('draft', '1')
       if (this.runChoice.revision) query.set('revision', String(this.runChoice.revision))
