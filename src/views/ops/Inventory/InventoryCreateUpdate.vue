@@ -40,7 +40,11 @@ export default {
                 const errors = definitionErrors(value)
                 callback(
                   Object.keys(errors).length
-                    ? new Error(this.$t('OpsInventory.FixTargets'))
+                    ? new Error(
+                        errors.ranges
+                          ? this.$t('OpsInventory.InvalidRange')
+                          : this.$t('OpsInventory.FixTargets')
+                      )
                     : undefined
                 )
               },

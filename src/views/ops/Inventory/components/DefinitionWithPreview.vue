@@ -23,8 +23,9 @@
 </template>
 
 <script>
+import { toRaw } from 'vue'
 import { debounce } from 'lodash-es'
-import { isEmptyDefinition, normalizeDefinition } from '@/utils/jms/targets'
+import { invalidRanges, isEmptyDefinition, normalizeDefinition } from '@/utils/jms/targets'
 import { responseErrorText } from '@/views/ops/Binding/messages'
 import TargetsEditor from './TargetsEditor.vue'
 import TargetsPreview from './TargetsPreview.vue'
@@ -61,7 +62,10 @@ export default {
   watch: {
     // Loading an object (edit pages) fills the value after mounting.
     modelValue(value, previous) {
-      if (value !== this.lastEmitted && previous !== value) this.scheduleLoad()
+      if (toRaw(value) !== toRaw(this.lastEmitted) && previous !== value) {
+        this.lastEmitted = null
+        this.scheduleLoad()
+      }
     }
   },
   methods: {
@@ -74,7 +78,8 @@ export default {
     async load() {
       const current = ++this.seq
       const definition = normalizeDefinition(this.lastEmitted || this.modelValue)
-      if (isEmptyDefinition(definition)) {
+      if (isEmptyDefinition(definition) || invalidRanges(definition.ranges)) {
+        this.loading = false
         this.preview = null
         this.error = ''
         return

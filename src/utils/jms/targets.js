@@ -68,6 +68,29 @@ function cleanSelector(selector) {
   return result
 }
 
+export function normalizeRanges(ranges) {
+  return (Array.isArray(ranges) ? ranges : []).map((row) => ({
+    kind: row.kind,
+    ids: idList(row.ids),
+    account: String(row.account ?? '').trim()
+  }))
+}
+
+export function invalidRanges(ranges, requireAccount = false) {
+  const rows = normalizeRanges(ranges)
+  return (
+    rows.length > MAX_GROUPS ||
+    rows.some(
+      (row) =>
+        !['assets', 'nodes', 'labels'].includes(row.kind) ||
+        !row.ids.length ||
+        (requireAccount && !row.account) ||
+        /[,\n\r\0]/.test(row.account) ||
+        row.account.length > 128
+    )
+  )
+}
+
 /**
  * A definition in the shape the API takes: ids only, empty parts present, vars as
  * objects. Group order is kept; the server stores groups by name.
@@ -75,6 +98,7 @@ function cleanSelector(selector) {
 export function normalizeDefinition(definition) {
   const source = definition && typeof definition === 'object' ? definition : {}
   return {
+    ...(source.ranges?.length ? { ranges: normalizeRanges(source.ranges) } : {}),
     assets: idList(source.assets),
     nodes: idList(source.nodes),
     groups: (Array.isArray(source.groups) ? source.groups : []).map((group) => ({
@@ -91,6 +115,7 @@ export function normalizeDefinition(definition) {
 export function isEmptyDefinition(definition) {
   const value = normalizeDefinition(definition)
   return (
+    !value.ranges?.length &&
     !value.assets.length &&
     !value.nodes.length &&
     !value.groups.length &&
@@ -109,6 +134,10 @@ export function definitionSummary(definition) {
   const nodes = new Set(value.nodes)
   let vars = Object.keys(value.vars).length
   let selectors = 0
+  for (const row of value.ranges || []) {
+    if (row.kind === 'labels') selectors++
+    else row.ids.forEach((id) => (row.kind === 'assets' ? assets : nodes).add(id))
+  }
   for (const group of value.groups) {
     group.assets.forEach((id) => assets.add(id))
     group.nodes.forEach((id) => nodes.add(id))
@@ -152,6 +181,7 @@ export function definitionErrors(definition) {
   const errors = {}
   const source = definition && typeof definition === 'object' ? definition : {}
   const groups = Array.isArray(source.groups) ? source.groups : []
+  if (invalidRanges(source.ranges)) errors.ranges = 'invalid'
   if (groups.length > MAX_GROUPS) errors.groups = 'too_many'
   const seen = []
   groups.forEach((group, index) => {
@@ -332,6 +362,10 @@ export function varsLines(vars) {
 export function definitionLines(definition, refs, labels = {}) {
   const value = normalizeDefinition(definition)
   const lines = []
+  for (const { kind, ids, account } of value.ranges || []) {
+    const names = refNames(refs, kind, ids).join(', ')
+    lines.push(`${labels[kind] || kind}: ${names}${account ? ' → ' + account : ''}`)
+  }
   if (value.assets.length || value.nodes.length) {
     lines.push(`${labels.ungrouped || 'ungrouped'}:`)
     if (value.assets.length) {

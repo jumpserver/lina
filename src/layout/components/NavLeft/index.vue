@@ -231,6 +231,12 @@ export default {
       margin-top: auto;
       padding-top: 8px;
       border-top: 1px solid var(--menu-border, var(--el-border-color));
+
+      & + .sidebar-bottom {
+        margin-top: 0;
+        padding-top: 0;
+        border-top: none;
+      }
     }
   }
 

@@ -161,12 +161,16 @@ export function formatFieldValue(field, value, names = {}) {
   }
   const refs = names?.refs
   const labels = names?.targetLabels || {}
+  if (field === 'account_mode') return labels[value || 'inherit'] || value || 'inherit'
   if (field === 'inventory_revision') {
     if (value === null || value === undefined || value === '') return names?.latestLabel || ''
     return `v${value}`
   }
   if (targetFieldGroup(field)) return value ? groupLines(value, refs, labels).join('\n') : ''
   if (field === 'vars' || field === 'targets.vars') return varsLines(value).join('\n')
+  if (['ranges', 'targets.ranges', 'account_overrides'].includes(field) && Array.isArray(value)) {
+    return definitionLines({ ranges: value }, refs, labels).join('\n')
+  }
   if (field === 'groups' && Array.isArray(value)) {
     return definitionLines({ groups: value }, refs, labels).join('\n')
   }

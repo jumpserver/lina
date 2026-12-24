@@ -12,6 +12,7 @@ import {
   groupNameError,
   groupNames,
   isEmptyDefinition,
+  invalidRanges,
   lineDiff,
   mergeRefs,
   normalizeDefinition,
@@ -260,4 +261,27 @@ test('previews and executions group their hosts', () => {
   ])
   assert.deepEqual(executionGroupRows({}), [])
   assert.equal(groupLimitExamples(['web', 'db', 'cache'], 2), '@web, @db')
+})
+
+test('asset ranges preserve precedence and usernames across edits and revision views', () => {
+  const ranges = [
+    {kind:'labels', ids:[{id:L1}],account:' ops '},
+    {kind:'assets', ids:[A1,A1],account:'deploy'},
+    {kind:'nodes', ids:[A2]}
+  ]
+  const targets = normalizeDefinition({ ranges, assets: [A1] })
+  assert.deepEqual(targets.ranges, [
+    {kind:'labels', ids:[L1], account:'ops'},
+    {kind:'assets', ids:[A1], account:'deploy'},
+    {kind:'nodes', ids:[A2],account:''}
+  ])
+  assert.equal(isEmptyDefinition({ranges}),false)
+  assert.deepEqual(definitionSummary(targets),{assets:1,nodes:1,groups:0,selectors:1,vars:0})
+  assert.deepEqual(templateTargetsPayload({mode:'inline',targets}).targets,targets)
+  assert.equal(formatFieldValue('targets.ranges',ranges,{refs}).split('\n')[0], 'labels: env:prod → ops')
+  assert.equal(invalidRanges(ranges),false)
+  assert.equal(invalidRanges(ranges,true),true)
+  assert.equal(invalidRanges([{kind:'assets',ids:[A1],account:'root,ops'}]),true)
+  assert.ok(definitionErrors({ranges:[{kind:'nodes',ids:[]}]}).ranges)
+  assert.deepEqual(normalizeDefinition({ranges:[]}),emptyDefinition())
 })

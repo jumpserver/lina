@@ -128,6 +128,7 @@ test('former job center URLs open in the job console', async () => {
 test('workspace links resolve before the guard loads the selected team', async () => {
   perms.isTeam = false
   for (const [from, to] of [
+    ['/jobs/collaboration', '/jobs/library'],
     ['/jobs/space', '/jobs/settings'],
     ['/jobs/members', '/jobs/settings?tab=members'],
     [`/jobs/members?workspace=${TEAM}`, `/jobs/settings?workspace=${TEAM}&tab=members`],
@@ -184,8 +185,8 @@ test('the sidebar has one entry per merged page', () => {
     '/jobs/inventories',
     '/jobs/variables'
   ])
-  assert.deepEqual(group('/jobs/collaboration'), ['/jobs/library'])
-  assert.equal(visible(jobConsole.children).at(-1), '/jobs/settings')
+  assert.deepEqual(visible(jobConsole.children).slice(4), ['/jobs/resources', '/jobs/library', '/jobs/settings'])
+  assert.equal(findRoute(jobConsole.children, 'OpsLibrary').meta.sidebarBottom, true)
   assert.equal(findRoute(jobConsole.children, 'OpsWorkspaceSettings').meta.sidebarBottom, true)
   assert.equal(findRoute(jobConsole.children, 'OpsAssetApprovals').hidden, true)
 })

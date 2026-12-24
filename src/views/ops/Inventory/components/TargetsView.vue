@@ -13,6 +13,11 @@
           <span>{{ names('nodes', value.nodes) }}</span>
         </div>
       </div>
+      <div v-for="(row, index) in value.ranges" :key="index" class="targets-view__line">
+        <span class="targets-view__key">{{ selectorLabels[row.kind] }}</span>
+        <span>{{ names(row.kind, row.ids) }}</span>
+        <code v-if="row.account">→ {{ row.account }}</code>
+      </div>
       <div v-for="group in value.groups" :key="group.name" class="targets-view__block">
         <div class="targets-view__title">
           <span class="targets-view__group">@{{ group.name }}</span>
@@ -73,6 +78,7 @@ export default {
   data() {
     return {
       selectorLabels: {
+        assets: this.$t('Assets'),
         nodes: this.$t('Nodes'),
         labels: this.$t('Tags'),
         platforms: this.$t('Platform')

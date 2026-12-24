@@ -32,6 +32,7 @@ import { usesScript } from '@/utils/jms/resourceRevisions'
 import { bindingIds, providedByVariableSets } from '@/utils/jms/credentials'
 import BindingSelect from '@/views/ops/Binding/BindingSelect.vue'
 import * as Targets from '@/utils/jms/targets'
+import TargetRanges from '@/views/ops/Inventory/components/TargetRanges.vue'
 import TargetsEditor from '@/views/ops/Inventory/components/TargetsEditor.vue'
 import TemplateTargetsPreview from '@/views/ops/Inventory/components/TemplateTargetsPreview.vue'
 
@@ -53,24 +54,8 @@ export default {
       url: '/api/v1/ops/job-templates/',
       fields: [
         [this.$t('Basic'), ['name', 'type', 'instant']],
-        // An inventory of the workspace or inline targets; quick commands pick assets.
         [
-          this.$t('OpsInventory.Targets'),
-          [
-            'target_mode',
-            'inventory',
-            'inventory_revision',
-            'targets',
-            'assets',
-            'nodes',
-            'target_group',
-            'target_preview',
-            'runas',
-            'runas_policy'
-          ]
-        ],
-        [
-          this.$t('Task'),
+          this.$t('OpsInventory.ExecutionContent'),
           [
             'script_source',
             'script',
@@ -80,21 +65,49 @@ export default {
             'args',
             'playbook',
             'playbook_entry',
-            'project_revision',
-            'inherited_parameters',
-            'variable',
-            'chdir',
-            'timeout',
-            'parameters'
+            'project_revision'
           ]
         ],
-        // Variable sets and credentials of the workspace the runs use.
-        [this.$t('OpsCredential.Bindings'), ['variable_sets', 'credentials']],
-        // Ansible options of every run (forks, dry run, tags, host limit); folded by default.
-        [this.$t('OpsRunOptions.Title'), RUN_OPTION_FIELD_NAMES, { collapsed: true }],
-        [this.$t('Plan'), ['run_after_save', 'is_periodic', 'interval', 'crontab']],
-        // Team workspaces choose who scheduled runs run as.
-        ...(perms.isTeam ? [[this.$t('OpsWorkspace.RunIdentity'), ['run_as', 'owner']]] : []),
+        [
+          this.$t('OpsInventory.Targets'),
+          [
+            'target_mode',
+            'inventory',
+            'inventory_revision',
+            'targets',
+            'assets',
+            'nodes',
+            'target_group'
+          ]
+        ],
+        [
+          this.$t('OpsInventory.ExecutionAccount'),
+          ['account_mode', 'account_overrides', 'runas', 'runas_policy', 'target_preview']
+        ],
+        [
+          this.$t('Plan'),
+          [
+            'run_after_save',
+            'is_periodic',
+            'interval',
+            'crontab',
+            ...(perms.isTeam ? ['run_as', 'owner'] : [])
+          ]
+        ],
+        [
+          this.$t('Advanced'),
+          [
+            'inherited_parameters',
+            'variable',
+            'variable_sets',
+            'credentials',
+            'chdir',
+            'timeout',
+            'parameters',
+            ...RUN_OPTION_FIELD_NAMES
+          ],
+          { collapsed: true }
+        ],
         [this.$t('Other'), ['comment']]
       ],
       initial: {
@@ -102,6 +115,8 @@ export default {
         module: 'shell',
         args: '',
         runas_policy: 'skip',
+        account_mode: 'inherit',
+        account_overrides: [],
         runAfterSave: false,
         instant: false,
         is_periodic: false,
@@ -121,16 +136,46 @@ export default {
       },
       fieldsMeta: {
         ...runOptionFieldsMeta(this.$t, (form) => form.type),
+        account_mode: {
+          type: 'radio-group',
+          label: this.$t('OpsInventory.AccountMode'),
+          hidden: () => this.instantTask,
+          options: [
+            { label: this.$t('OpsInventory.Inherit'), value: 'inherit' },
+            { label: this.$t('OpsInventory.Uniform'), value: 'uniform' },
+            { label: this.$t('OpsInventory.Custom'), value: 'custom' }
+          ]
+        },
+        account_overrides: {
+          component: TargetRanges,
+          label: this.$t('OpsInventory.Custom'),
+          el: { refs: {}, overrides: true },
+          hidden: (form) => this.instantTask || form.account_mode !== 'custom',
+          rules: [
+            {
+              validator: (rule, value, callback) => {
+                callback(
+                  !value?.length || Targets.invalidRanges(value, true)
+                    ? new Error(this.$t('OpsInventory.RuleRequired'))
+                    : undefined
+                )
+              },
+              trigger: 'change'
+            }
+          ]
+        },
+        runas: { label: this.$t('OpsInventory.DefaultAccount') },
         runas_policy: {
-          helpText: this.$tc('RunasPolicyHelpText')
+          label: this.$t('OpsInventory.Fallback'),
+          helpText: this.$t('OpsInventory.FallbackHelp')
         },
         target_mode: {
           type: 'radio-group',
           label: this.$t('OpsInventory.TargetSource'),
           helpText: this.$t('OpsInventory.TargetSourceHelp'),
           options: [
-            { label: this.$t('OpsInventory.UseInventory'), value: Targets.TARGET_MODES.inventory },
-            { label: this.$t('OpsInventory.InlineTargets'), value: Targets.TARGET_MODES.inline }
+            { label: this.$t('OpsInventory.InlineTargets'), value: Targets.TARGET_MODES.inline },
+            { label: this.$t('OpsInventory.UseInventory'), value: Targets.TARGET_MODES.inventory }
           ],
           hidden: () => this.instantTask,
           on: {
@@ -174,7 +219,7 @@ export default {
         },
         targets: {
           component: TargetsEditor,
-          label: this.$t('OpsInventory.InlineTargets'),
+          label: this.$t('OpsInventory.Targets'),
           // Errors of groups and vars are shown beside them.
           passServerErrors: true,
           hidden: (form) => this.instantTask || form.target_mode !== Targets.TARGET_MODES.inline,
@@ -185,7 +230,11 @@ export default {
                 const errors = Targets.definitionErrors(value)
                 callback(
                   Object.keys(errors).length
-                    ? new Error(this.$t('OpsInventory.FixTargets'))
+                    ? new Error(
+                        errors.ranges
+                          ? this.$t('OpsInventory.InvalidRange')
+                          : this.$t('OpsInventory.FixTargets')
+                      )
                     : undefined
                 )
               },
@@ -205,11 +254,14 @@ export default {
           helpText: this.$t('OpsInventory.TargetGroupHelp'),
           options: [],
           el: { clearable: true, placeholder: this.$t('OpsInventory.AllHosts') },
-          hidden: (form) => this.instantTask || form.type !== 'adhoc'
+          hidden: (form) =>
+            this.instantTask ||
+            form.type !== 'adhoc' ||
+            (!form.target_group && !this.fieldsMeta.target_group.options.length)
         },
         target_preview: {
           component: TemplateTargetsPreview,
-          label: this.$t('OpsInventory.Preview'),
+          label: '',
           hidden: () => this.instantTask
         },
         name: {
@@ -398,7 +450,7 @@ export default {
           }
         },
         argsLoadFromTemplate: {
-          label: this.$t('Templates'),
+          label: this.$t('Script'),
           hidden: (formValue) => {
             return formValue.type !== 'adhoc' || usesScript(formValue)
           },
@@ -521,6 +573,7 @@ export default {
         const targetMode = Targets.templateTargetMode(value)
         const targets = Targets.templateTargets(value)
         this.fieldsMeta.targets.el.refs = value.target_refs || {}
+        this.fieldsMeta.account_overrides.el.refs = value.target_refs || {}
         this.inlineTargets = targets
         if (targetMode === Targets.TARGET_MODES.inventory) {
           this.setInventory(Targets.idOf(value.inventory))
@@ -530,6 +583,8 @@ export default {
         return {
           ...value,
           script_source: script ? 'script' : 'inline',
+          account_mode: value.account_mode?.value || value.account_mode || 'inherit',
+          account_overrides: value.account_overrides || [],
           target_mode: targetMode,
           targets,
           inventory: Targets.idOf(value.inventory) || null,
@@ -555,7 +610,11 @@ export default {
           delete data.inventory
           delete data.inventory_revision
           delete data.target_group
+          delete data.account_mode
+          delete data.account_overrides
         } else {
+          data.account_overrides =
+            data.account_mode === 'custom' ? Targets.normalizeRanges(data.account_overrides) : []
           Object.assign(
             data,
             Targets.templateTargetsPayload({

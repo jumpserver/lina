@@ -15,7 +15,14 @@
 import { inject } from 'vue'
 import { debounce } from 'lodash-es'
 import { FORM_RENDERER_KEY } from '@/components/Form/DataForm/components/el-form-renderer/context'
-import { idOf, isEmptyDefinition, normalizeDefinition, TARGET_MODES } from '@/utils/jms/targets'
+import {
+  idOf,
+  invalidRanges,
+  isEmptyDefinition,
+  normalizeDefinition,
+  normalizeRanges,
+  TARGET_MODES
+} from '@/utils/jms/targets'
 import { responseErrorText } from '@/views/ops/Binding/messages'
 import TargetsPreview from './TargetsPreview.vue'
 
@@ -27,6 +34,11 @@ const WATCHED = [
   'runas',
   'runas_policy',
   'module',
+  'script_source',
+  'script',
+  'script_revision',
+  'account_mode',
+  'account_overrides',
   'target_group',
   'type'
 ]
@@ -72,8 +84,23 @@ export default {
     body(value) {
       const body = {
         runas: value.runas || '',
-        runas_policy: value.runas_policy || 'skip',
-        module: value.module || ''
+        runas_policy: value.runas_policy?.value || value.runas_policy || 'skip',
+        type: value.type?.value || value.type || 'adhoc',
+        account_mode: value.account_mode?.value || value.account_mode || 'inherit'
+      }
+      if (body.account_mode === 'custom') {
+        if (!value.account_overrides?.length || invalidRanges(value.account_overrides, true)) {
+          return null
+        }
+        body.account_overrides = normalizeRanges(value.account_overrides)
+      }
+      if (body.type === 'adhoc') {
+        body.target_group = value.target_group || ''
+        if (value.script_source === 'script') {
+          body.script = idOf(value.script)
+          if (!body.script) return null
+          body.script_revision = value.script_revision || 'latest'
+        } else body.module = value.module?.value || value.module || ''
       }
       if (value.target_mode === TARGET_MODES.inventory) {
         const inventory = idOf(value.inventory)
@@ -81,7 +108,7 @@ export default {
         return { ...body, inventory, inventory_revision: value.inventory_revision || 'latest' }
       }
       const targets = normalizeDefinition(value.targets)
-      if (isEmptyDefinition(targets)) return null
+      if (isEmptyDefinition(targets) || invalidRanges(targets.ranges)) return null
       return { ...body, targets }
     },
     async load() {
@@ -91,6 +118,7 @@ export default {
       this.targetGroup =
         (value.type?.value ?? value.type) === 'adhoc' ? value.target_group || '' : ''
       if (!body) {
+        this.loading = false
         this.preview = null
         this.error = ''
         return

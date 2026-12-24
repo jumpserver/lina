@@ -14,7 +14,9 @@
       <div class="targets-preview__stats">
         <div class="targets-preview__stat">
           <span class="targets-preview__number">{{ preview.runnable }}</span>
-          <span>{{ $t('OpsInventory.Runnable') }}</span>
+          <span>{{
+            preview.preflight ? $t('OpsInventory.Runnable') : $t('OpsInventory.Available')
+          }}</span>
         </div>
         <div :class="{ 'is-warn': preview.excluded_count }" class="targets-preview__stat">
           <span class="targets-preview__number">{{ preview.excluded_count }}</span>
@@ -36,7 +38,9 @@
         <i class="fa fa-exclamation-circle" /> {{ missingText }}
       </div>
 
-      <div class="targets-preview__section">{{ $t('OpsInventory.HostsByGroup') }}</div>
+      <div v-if="preview.groups?.length" class="targets-preview__section">
+        {{ $t('OpsInventory.HostsByGroup') }}
+      </div>
       <div v-if="!groupRows.length" class="targets-preview__muted">
         {{ $t('OpsInventory.NoHosts') }}
       </div>
@@ -44,7 +48,13 @@
         <div class="targets-preview__group-head" @click="toggle(row.name)">
           <i :class="isOpen(row.name) ? 'fa-caret-down' : 'fa-caret-right'" class="fa" />
           <span class="targets-preview__group-name">
-            {{ row.ungrouped ? $t('OpsInventory.Ungrouped') : `@${row.name}` }}
+            {{
+              row.ungrouped
+                ? preview.groups?.length
+                  ? $t('OpsInventory.Ungrouped')
+                  : $t('Assets')
+                : `@${row.name}`
+            }}
           </span>
           <span class="targets-preview__badge">{{ row.hosts }}</span>
           <span v-if="row.excluded" class="targets-preview__badge is-warn">
@@ -56,17 +66,10 @@
         </div>
         <ul v-if="isOpen(row.name)" class="targets-preview__hosts">
           <li v-for="host in hostsOf(row.name).hosts" :key="host.asset_id">
-            {{ host.name }}
+            {{ host.name }} <code v-if="host.account">· {{ host.account }}</code>
             <span v-if="host.address && host.address !== host.name" class="targets-preview__muted">
               {{ host.address }}
             </span>
-          </li>
-          <li
-            v-for="host in hostsOf(row.name).excluded"
-            :key="`x${host.asset_id}`"
-            class="is-excluded"
-          >
-            {{ host.name }} <span class="targets-preview__reason">{{ host.error }}</span>
           </li>
           <li v-if="!row.hosts && !row.excluded" class="targets-preview__muted">
             {{ $t('OpsInventory.NoHosts') }}
@@ -82,7 +85,7 @@
         <ul class="targets-preview__excluded">
           <li v-for="host in preview.excluded" :key="host.asset_id">
             <div class="targets-preview__excluded-name">
-              {{ host.name }}
+              {{ host.name }} <code v-if="host.account">· {{ host.account }}</code>
               <span v-for="group in host.groups" :key="group" class="targets-preview__muted">
                 @{{ group }}
               </span>
@@ -144,10 +147,13 @@ export default {
   },
   methods: {
     isOpen(name) {
-      return Boolean(this.open[name || '-'])
+      return (
+        this.open[name || '-'] ??
+        (!name && !this.preview?.groups?.length && this.preview?.runnable <= 20)
+      )
     },
     toggle(name) {
-      this.open = { ...this.open, [name || '-']: !this.open[name || '-'] }
+      this.open = { ...this.open, [name || '-']: !this.isOpen(name) }
     },
     hostsOf(name) {
       return previewHostsOf(this.preview, name)

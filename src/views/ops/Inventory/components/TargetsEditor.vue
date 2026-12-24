@@ -3,91 +3,71 @@
     <div v-if="errorsByPath['']" class="targets-editor__error is-block">
       {{ errorsByPath[''] }}
     </div>
-    <section class="targets-editor__section">
-      <div class="targets-editor__title">
-        {{ $t('OpsInventory.Ungrouped') }}
-        <span class="targets-editor__help">{{ $t('OpsInventory.UngroupedHelp') }}</span>
-      </div>
-      <div class="targets-editor__row">
-        <span class="targets-editor__label">{{ $t('Assets') }}</span>
-        <div class="targets-editor__control">
-          <TargetPicker
-            v-model="state.assets"
-            :disabled="disabled"
-            :refs="refs"
-            kind="assets"
-            @update:model-value="emitChange"
-          />
-          <div v-if="errorsByPath.assets" class="targets-editor__error">
-            {{ errorsByPath.assets }}
-          </div>
+    <TargetRanges
+      v-model="state.ranges"
+      :refs="refs"
+      :disabled="disabled"
+      :errors="errorsByPath"
+      @update:model-value="emitChange"
+    />
+    <details
+      class="targets-editor__advanced"
+      :open="!!(state.groups.length || state.varRows.length)"
+    >
+      <summary>{{ $t('OpsInventory.PlaybookMapping') }}</summary>
+      <section class="targets-editor__section">
+        <div class="targets-editor__title">
+          {{ $t('OpsInventory.Groups') }}
+          <span class="targets-editor__count">{{ state.groups.length }}</span>
+          <span class="targets-editor__help">{{ $t('OpsInventory.GroupsHelp') }}</span>
         </div>
-      </div>
-      <div v-if="showNodes" class="targets-editor__row">
-        <span class="targets-editor__label">{{ $t('Nodes') }}</span>
-        <div class="targets-editor__control">
-          <TargetPicker
-            v-model="state.nodes"
-            :disabled="disabled"
-            :placeholder="$t('OpsInventory.NodesPlaceholder')"
-            kind="nodes"
-            @update:model-value="emitChange"
-          />
-          <div v-if="errorsByPath.nodes" class="targets-editor__error">
-            {{ errorsByPath.nodes }}
-          </div>
+        <GroupCard
+          v-for="(group, index) in state.groups"
+          :key="group.key"
+          :disabled="disabled"
+          :errors="groupErrorsOf(index)"
+          :group="group"
+          :name-error="nameError(index)"
+          :open="group.open"
+          :refs="refs"
+          @remove="removeGroup(index)"
+          @toggle="group.open = !group.open"
+          @update="updateGroup(index, $event)"
+        />
+        <div v-if="errorsByPath.groups" class="targets-editor__error">
+          {{ errorsByPath.groups }}
         </div>
-      </div>
-    </section>
-    <section class="targets-editor__section">
-      <div class="targets-editor__title">
-        {{ $t('OpsInventory.Groups') }}
-        <span class="targets-editor__count">{{ state.groups.length }}</span>
-        <span class="targets-editor__help">{{ $t('OpsInventory.GroupsHelp') }}</span>
-      </div>
-      <GroupCard
-        v-for="(group, index) in state.groups"
-        :key="group.key"
-        :disabled="disabled"
-        :errors="groupErrorsOf(index)"
-        :group="group"
-        :name-error="nameError(index)"
-        :open="group.open"
-        :refs="refs"
-        @remove="removeGroup(index)"
-        @toggle="group.open = !group.open"
-        @update="updateGroup(index, $event)"
-      />
-      <div v-if="errorsByPath.groups" class="targets-editor__error">{{ errorsByPath.groups }}</div>
-      <el-button
-        v-if="!disabled"
-        :disabled="state.groups.length >= maxGroups"
-        size="small"
-        @click="addGroup"
-      >
-        <i class="fa fa-plus" /> {{ $t('OpsInventory.AddGroup') }}
-      </el-button>
-    </section>
-    <section class="targets-editor__section">
-      <div class="targets-editor__title">
-        {{ $t('OpsInventory.GlobalVars') }}
-        <span class="targets-editor__help">{{ $t('OpsInventory.GlobalVarsHelp') }}</span>
-      </div>
-      <VariablesEditor
-        v-model="state.varRows"
-        :allow-secret="false"
-        :disabled="disabled"
-        :errors="globalVarErrors"
-        @update:model-value="emitChange"
-      />
-      <div v-if="typeof errorsByPath.vars === 'string'" class="targets-editor__error">
-        {{ errorsByPath.vars }}
-      </div>
-    </section>
+        <el-button
+          v-if="!disabled"
+          :disabled="state.groups.length >= maxGroups"
+          size="small"
+          @click="addGroup"
+        >
+          <i class="fa fa-plus" /> {{ $t('OpsInventory.AddGroup') }}
+        </el-button>
+      </section>
+      <section class="targets-editor__section">
+        <div class="targets-editor__title">
+          {{ $t('OpsInventory.GlobalVars') }}
+          <span class="targets-editor__help">{{ $t('OpsInventory.GlobalVarsHelp') }}</span>
+        </div>
+        <VariablesEditor
+          v-model="state.varRows"
+          :allow-secret="false"
+          :disabled="disabled"
+          :errors="globalVarErrors"
+          @update:model-value="emitChange"
+        />
+        <div v-if="typeof errorsByPath.vars === 'string'" class="targets-editor__error">
+          {{ errorsByPath.vars }}
+        </div>
+      </section>
+    </details>
   </div>
 </template>
 
 <script>
+import { toRaw } from 'vue'
 import {
   definitionErrors,
   groupErrors,
@@ -99,7 +79,7 @@ import {
 } from '@/utils/jms/targets'
 import VariablesEditor from '@/views/ops/VariableSet/VariablesEditor.vue'
 import GroupCard from './GroupCard.vue'
-import TargetPicker from './TargetPicker.vue'
+import TargetRanges from './TargetRanges.vue'
 
 let seq = 0
 const nextKey = () => `g${++seq}`
@@ -108,8 +88,13 @@ function toState(value) {
   const definition = normalizeDefinition(value)
   const open = definition.groups.length <= 3
   return {
-    assets: definition.assets,
-    nodes: definition.nodes,
+    // Keep legacy ungrouped rows in their original fields until a username is assigned.
+    ranges: [
+      ...['assets', 'nodes']
+        .filter((kind) => definition[kind].length)
+        .map((kind) => ({ kind, ids: definition[kind], account: '', legacy: kind })),
+      ...(definition.ranges || [])
+    ],
     groups: definition.groups.map((group) => ({
       key: nextKey(),
       open,
@@ -130,7 +115,7 @@ function toState(value) {
  */
 export default {
   name: 'TargetsEditor',
-  components: { GroupCard, TargetPicker, VariablesEditor },
+  components: { GroupCard, TargetRanges, VariablesEditor },
   props: {
     modelValue: { type: Object, default: () => ({}) },
     // Names of referenced ids (the API's `refs` / `target_refs`).
@@ -143,17 +128,20 @@ export default {
     return {
       state: toState(this.modelValue),
       emitted: null,
-      maxGroups: MAX_GROUPS,
-      // Team pools are made of assets; nodes still work, their assets outside the pool
-      // are excluded with the reason.
-      showNodes: true
+      maxGroups: MAX_GROUPS
     }
   },
   computed: {
     value() {
+      const legacy = { assets: [], nodes: [] }
+      const ranges = []
+      for (const { kind, ids, account, legacy: original } of this.state.ranges) {
+        if (kind === original && !account && ids.length) legacy[kind] = ids
+        else ranges.push({ kind, ids, account })
+      }
       return {
-        assets: this.state.assets,
-        nodes: this.state.nodes,
+        ...legacy,
+        ...(ranges.length ? { ranges } : {}),
         groups: this.state.groups.map((group) => ({
           name: String(group.name || '').trim(),
           assets: group.assets,
@@ -181,7 +169,7 @@ export default {
   watch: {
     modelValue(value) {
       // Values the form sets (loading an object), not those this editor emitted.
-      if (value === this.emitted) return
+      if (toRaw(value) === toRaw(this.emitted)) return
       this.state = toState(value)
     }
   },
@@ -263,21 +251,13 @@ export default {
   white-space: normal;
 }
 
-.targets-editor__row {
-  display: flex;
-  gap: 12px;
-  padding: 4px 0;
-}
-
-.targets-editor__label {
-  flex: 0 0 72px;
-  padding-top: 4px;
-  font-size: 13px;
-}
-
-.targets-editor__control {
-  flex: 1;
-  min-width: 0;
+.targets-editor__advanced {
+  margin-top: 16px;
+  summary {
+    cursor: pointer;
+    color: var(--el-text-color-regular);
+    margin-bottom: 8px;
+  }
 }
 
 .targets-editor__error {

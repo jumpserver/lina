@@ -27,6 +27,10 @@ export function revisionFieldLabels(vm) {
     credentials: t('OpsCredential.Title'),
     inventory: t('OpsInventory.Title'),
     inventory_revision: t('OpsInventory.InventoryRevision'),
+    ranges: t('OpsInventory.Targets'),
+    'targets.ranges': t('OpsInventory.Targets'),
+    account_mode: t('OpsInventory.AccountMode'),
+    account_overrides: t('OpsInventory.Custom'),
     target_group: t('OpsInventory.TargetGroup'),
     groups: t('OpsInventory.Groups'),
     vars: t('OpsInventory.GlobalVars'),
@@ -40,6 +44,9 @@ export function revisionFieldLabels(vm) {
 export function targetLabels(vm) {
   const t = translator(vm)
   return {
+    inherit: t('OpsInventory.Inherit'),
+    uniform: t('OpsInventory.Uniform'),
+    custom: t('OpsInventory.Custom'),
     assets: t('Assets'),
     nodes: t('Nodes'),
     selector: t('OpsInventory.Selector'),

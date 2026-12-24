@@ -455,28 +455,17 @@ export default {
     ),
     redirectPage('/jobs/pool', 'OpsWorkspacePool', toTab('/jobs/settings', 'pool')),
     redirectPage('/jobs/members', 'OpsWorkspaceMembers', toTab('/jobs/settings', 'members')),
+    redirectPage('/jobs/collaboration', 'OpsCollaboration', '/jobs/library'),
     {
-      path: '/jobs/collaboration',
-      alwaysShow: true,
-      component: empty,
-      redirect: () => getFirstAccessibleChildPath('/jobs/collaboration') || '/jobs/overview',
+      path: '/jobs/library',
+      name: 'OpsLibrary',
+      component: () => import('@/views/ops/Library/index.vue'),
       meta: {
-        title: i18n.t('OpsWorkspace.Collaboration'),
+        title: i18n.t('OpsLibrary.Title'),
         icon: 'nav-shapes',
+        sidebarBottom: true,
         permissions: ['ops.view_script|ops.view_project']
-      },
-      children: [
-        {
-          path: '/jobs/library',
-          name: 'OpsLibrary',
-          component: () => import('@/views/ops/Library/index.vue'),
-          meta: {
-            title: i18n.t('OpsLibrary.Title'),
-            icon: 'nav-shapes',
-            permissions: ['ops.view_script|ops.view_project']
-          }
-        }
-      ]
+      }
     },
     {
       path: '/jobs/settings',

@@ -24,6 +24,15 @@
       :definition="template.targets || {}"
       :refs="template.target_refs || {}"
     />
+    <div class="template-targets__line">
+      <span class="template-targets__key">{{ $t('OpsInventory.ExecutionAccount') }}</span>
+      <span>{{ modeLabel }} · {{ $t('OpsInventory.DefaultAccount') }} {{ template.runas }}</span>
+    </div>
+    <TargetsView
+      v-if="template.account_overrides?.length"
+      :definition="{ ranges: template.account_overrides }"
+      :refs="template.target_refs || {}"
+    />
   </div>
 </template>
 
@@ -39,6 +48,12 @@ export default {
     template: { type: Object, default: () => ({}) }
   },
   computed: {
+    modeLabel() {
+      const mode = this.template.account_mode?.value || this.template.account_mode
+      if (mode === 'uniform') return this.$t('OpsInventory.Uniform')
+      if (mode === 'custom') return this.$t('OpsInventory.Custom')
+      return this.$t('OpsInventory.Inherit')
+    },
     inventory() {
       const value = this.template.inventory
       if (!value) return null
