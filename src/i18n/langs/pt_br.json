@@ -4424,7 +4424,8 @@
     "Rotation": "Rotação",
     "AuthorizationExpiry": "Aviso de expiração da autorização",
     "AuthorizationExpiryHelp": "Exibe uma contagem regressiva não fechável no topo da área de trabalho do Luna quando a autorização atual expirar nesses minutos; 0 desativa",
-    "AuthorizationExpiryWarning": "Avisar com antecedência (minutos)"
+    "AuthorizationExpiryWarning": "Avisar com antecedência (minutos)",
+    "AuthorizationExpiryWarningHelp": "Minutos antes de a autorização expirar para iniciar o aviso; 0 desativa"
   },
   "SecurityLoginSessionLayout": {
     "Title": "Sessões de login e bloqueio",

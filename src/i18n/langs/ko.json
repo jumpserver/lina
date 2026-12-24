@@ -4418,7 +4418,8 @@
     "Rotation": "회전 각도",
     "AuthorizationExpiry": "권한 만료 알림",
     "AuthorizationExpiryHelp": "현재 자산 권한이 곧 만료될 때 Luna 작업 공간 상단에 닫을 수 없는 카운트다운을 표시합니다. 0이면 비활성화",
-    "AuthorizationExpiryWarning": "사전 알림 시간(분)"
+    "AuthorizationExpiryWarning": "사전 알림 시간(분)",
+    "AuthorizationExpiryWarningHelp": "권한 만료 전 몇 분부터 알림을 표시할지 설정합니다. 0이면 비활성화"
   },
   "SecurityLoginSessionLayout": {
     "Title": "로그인 세션 및 화면 잠금",

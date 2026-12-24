@@ -4425,7 +4425,8 @@
     "Rotation": "Góc xoay",
     "AuthorizationExpiry": "Nhắc nhở hết hạn ủy quyền",
     "AuthorizationExpiryHelp": "Hiển thị đếm ngược không thể đóng ở đầu không gian làm việc Luna khi ủy quyền hiện tại sắp hết hạn trong số phút này; 0 để tắt",
-    "AuthorizationExpiryWarning": "Nhắc trước (phút)"
+    "AuthorizationExpiryWarning": "Nhắc trước (phút)",
+    "AuthorizationExpiryWarningHelp": "Số phút trước khi ủy quyền hết hạn để bắt đầu nhắc nhở; 0 để tắt"
   },
   "SecurityLoginSessionLayout": {
     "Title": "Phiên đăng nhập và khóa màn hình",

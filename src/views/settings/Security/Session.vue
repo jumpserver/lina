@@ -111,12 +111,10 @@ export default {
           label: text('SessionTimeout'),
           baseUnit: 'hour'
         }),
-        SECURITY_ASSET_PERMISSION_EXPIRE_WARNING_MINUTES: numberField(
-          'AuthorizationExpiryWarning',
-          0,
-          99999,
-          this.$t('Minutes')
-        ),
+        SECURITY_ASSET_PERMISSION_EXPIRE_WARNING_MINUTES: {
+          ...numberField('AuthorizationExpiryWarning', 0, 99999, this.$t('Minutes')),
+          helpText: text('AuthorizationExpiryWarningHelp')
+        },
         SECURITY_WATERMARK_ENABLED: { label: text('EnableWatermark') },
         SECURITY_WATERMARK_SESSION_CONTENT: variableField(
           'SECURITY_WATERMARK_SESSION_CONTENT',

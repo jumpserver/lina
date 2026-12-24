@@ -4416,7 +4416,8 @@
     "Rotation": "Rotación",
     "AuthorizationExpiry": "Aviso de caducidad de autorización",
     "AuthorizationExpiryHelp": "Muestra una cuenta atrás no cerrable en la parte superior del espacio de trabajo de Luna cuando la autorización actual caduque en estos minutos; 0 lo desactiva",
-    "AuthorizationExpiryWarning": "Avisar con antelación (minutos)"
+    "AuthorizationExpiryWarning": "Avisar con antelación (minutos)",
+    "AuthorizationExpiryWarningHelp": "Minutos antes de que caduque la autorización para iniciar el aviso; 0 lo desactiva"
   },
   "SecurityLoginSessionLayout": {
     "Title": "Sesiones de inicio y bloqueo",

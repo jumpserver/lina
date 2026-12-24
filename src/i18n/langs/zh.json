@@ -4470,7 +4470,8 @@
     "Rotation": "旋转角度",
     "AuthorizationExpiry": "授权到期提醒",
     "AuthorizationExpiryHelp": "当前用户的资产授权即将到期时，在 Luna 工作台顶部显示不可关闭的倒计时提醒；0 表示关闭",
-    "AuthorizationExpiryWarning": "提前提醒时间"
+    "AuthorizationExpiryWarning": "提前提醒时间",
+    "AuthorizationExpiryWarningHelp": "在授权到期前多少分钟开始提醒，设为 0 表示关闭"
   },
   "SecurityLoginSessionLayout": {
     "Title": "登录会话与锁屏",

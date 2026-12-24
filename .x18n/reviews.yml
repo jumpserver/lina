@@ -12696,6 +12696,16 @@ sources:
     vi: 1e998231e43fbe
     zh: 1e998231e43fbe
     zh_hant: 1e998231e43fbe
+  SecuritySessionLayout.AuthorizationExpiryWarningHelp:
+    es: 44149e5cd9b00
+    fr: 44149e5cd9b00
+    ja: 44149e5cd9b00
+    ko: 44149e5cd9b00
+    pt_br: 44149e5cd9b00
+    ru: 44149e5cd9b00
+    vi: 44149e5cd9b00
+    zh: 44149e5cd9b00
+    zh_hant: 44149e5cd9b00
   SecuritySessionLayout.VariableHelp:
     es: 144acd38c5e811
     fr: 144acd38c5e811

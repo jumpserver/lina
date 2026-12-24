@@ -4455,7 +4455,8 @@
     "Rotation": "旋轉角度",
     "AuthorizationExpiry": "授權到期提醒",
     "AuthorizationExpiryHelp": "目前使用者的資產授權即將到期時，在 Luna 工作台頂部顯示不可關閉的倒數計時提醒；0 表示關閉",
-    "AuthorizationExpiryWarning": "提前提醒時間"
+    "AuthorizationExpiryWarning": "提前提醒時間",
+    "AuthorizationExpiryWarningHelp": "在授權到期前多少分鐘開始提醒，設為 0 表示關閉"
   },
   "SecurityLoginSessionLayout": {
     "Title": "登入工作階段與鎖定畫面",
