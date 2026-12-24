@@ -9215,6 +9215,26 @@ sources:
     vi: 7cb52f3cca541
     zh: 7cb52f3cca541
     zh_hant: 7cb52f3cca541
+  OpsJobConsole.QuickRun:
+    es: 1c044b93d3d5e4
+    fr: 1c044b93d3d5e4
+    ja: 1c044b93d3d5e4
+    ko: 1c044b93d3d5e4
+    pt_br: 1c044b93d3d5e4
+    ru: 1c044b93d3d5e4
+    vi: 1c044b93d3d5e4
+    zh: 1c044b93d3d5e4
+    zh_hant: 1c044b93d3d5e4
+  OpsJobConsole.VariablesAndCredentials:
+    es: 1afb3a3d295599
+    fr: 1afb3a3d295599
+    ja: 1afb3a3d295599
+    ko: 1afb3a3d295599
+    pt_br: 1afb3a3d295599
+    ru: 1afb3a3d295599
+    vi: 1afb3a3d295599
+    zh: 1afb3a3d295599
+    zh_hant: 1afb3a3d295599
   OpsLibrary.BundledLatest:
     es: f978b72c62ed6
     fr: f978b72c62ed6
@@ -10765,16 +10785,6 @@ sources:
     vi: ab5f4ec1bb43
     zh: ab5f4ec1bb43
     zh_hant: ab5f4ec1bb43
-  OpsWorkspace.AssetRequests:
-    es: 8a32c8a90196e
-    fr: 8a32c8a90196e
-    ja: 8a32c8a90196e
-    ko: 8a32c8a90196e
-    pt_br: 8a32c8a90196e
-    ru: 8a32c8a90196e
-    vi: 8a32c8a90196e
-    zh: 8a32c8a90196e
-    zh_hant: 8a32c8a90196e
   OpsWorkspace.AssetsAdded:
     es: 9aee8e802a4d8
     fr: 9aee8e802a4d8
@@ -10985,16 +10995,6 @@ sources:
     vi: 73303f5c46fd5
     zh: 73303f5c46fd5
     zh_hant: 73303f5c46fd5
-  OpsWorkspace.Management:
-    es: ae3142b370d5c
-    fr: ae3142b370d5c
-    ja: ae3142b370d5c
-    ko: ae3142b370d5c
-    pt_br: ae3142b370d5c
-    ru: ae3142b370d5c
-    vi: ae3142b370d5c
-    zh: ae3142b370d5c
-    zh_hant: ae3142b370d5c
   OpsWorkspace.Member:
     es: 1b382bf0a386f4
     fr: 1b382bf0a386f4
@@ -11035,6 +11035,16 @@ sources:
     vi: 13b0421fd7d7fb
     zh: 13b0421fd7d7fb
     zh_hant: 13b0421fd7d7fb
+  OpsWorkspace.MyWorkspaces:
+    es: 5bc76b4002f23
+    fr: 5bc76b4002f23
+    ja: 5bc76b4002f23
+    ko: 5bc76b4002f23
+    pt_br: 5bc76b4002f23
+    ru: 5bc76b4002f23
+    vi: 5bc76b4002f23
+    zh: 5bc76b4002f23
+    zh_hant: 5bc76b4002f23
   OpsWorkspace.NeverExpires:
     es: 143b1032ffbbd3
     fr: 143b1032ffbbd3
@@ -11045,16 +11055,6 @@ sources:
     vi: 143b1032ffbbd3
     zh: 143b1032ffbbd3
     zh_hant: 143b1032ffbbd3
-  OpsWorkspace.OpenInJobConsole:
-    es: d1add5d8a98e6
-    fr: d1add5d8a98e6
-    ja: d1add5d8a98e6
-    ko: d1add5d8a98e6
-    pt_br: d1add5d8a98e6
-    ru: d1add5d8a98e6
-    vi: d1add5d8a98e6
-    zh: d1add5d8a98e6
-    zh_hant: d1add5d8a98e6
   OpsWorkspace.OrgAdminsApprove:
     es: 167909bd7838f5
     fr: 167909bd7838f5

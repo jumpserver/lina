@@ -1,17 +1,16 @@
 <template>
-  <Page>
+  <div>
     <GenericListTable
       :create-drawer="createDrawer"
       :detail-drawer="detailDrawer"
       :header-actions="headerActions"
       :table-config="tableConfig"
     />
-  </Page>
+  </div>
 </template>
 
 <script>
 import GenericListTable from '@/components/Table/DrawerListTable'
-import { Page } from '@/layout/components'
 import { ActionsFormatter } from '@/components/Table/TableFormatters'
 import { injectorSummary } from '@/utils/jms/credentials'
 import { deleteBound } from '@/views/ops/Binding/deleteGuard'
@@ -19,7 +18,6 @@ import { deleteBound } from '@/views/ops/Binding/deleteGuard'
 // Secrets job templates of the workspace use, injected into runs; values are write only.
 export default {
   components: {
-    Page,
     GenericListTable
   },
   data() {

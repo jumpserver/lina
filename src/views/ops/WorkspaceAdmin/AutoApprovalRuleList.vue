@@ -1,20 +1,22 @@
 <template>
-  <GenericListPage
-    :create-drawer="createDrawer"
-    :header-actions="headerActions"
-    :help-tip="$t('OpsWorkspace.AutoApprovalRulesHelp')"
-    :table-config="tableConfig"
-  />
+  <div>
+    <GenericListTable
+      :create-drawer="createDrawer"
+      :header-actions="headerActions"
+      :table-config="tableConfig"
+    />
+  </div>
 </template>
 
 <script lang="jsx">
-import { GenericListPage } from '@/layout/components'
+import GenericListTable from '@/components/Table/DrawerListTable'
 import { formatLabels } from '@/views/ops/Workspace/components/assetPool'
 
-// Rules approving asset requests of team workspaces automatically.
+// Rules approving asset requests of team workspaces automatically: a tab of the job
+// console's asset approvals, for organization administrators.
 export default {
   name: 'WorkspaceAutoApprovalRuleList',
-  components: { GenericListPage },
+  components: { GenericListTable },
   data() {
     return {
       createDrawer: () => import('./AutoApprovalRuleCreateUpdate.vue'),

@@ -5694,7 +5694,6 @@
     "ApproveRequest": "Approve asset request",
     "RejectRequest": "Reject asset request",
     "AssetApproversHelp": "Approve asset requests of this workspace. Leave empty to let organization administrators approve them.",
-    "AssetRequests": "Asset requests",
     "AssetsAdded": "Assets added to the asset pool",
     "AutoApprovalRules": "Auto approval rules",
     "AutoApprovalRulesHelp": "Asset requests of team workspaces that match an active rule are approved automatically. Rules are matched by priority: the lower the value, the earlier the match.",
@@ -5715,7 +5714,6 @@
     "RuleWorkspacesHelp": "Leave empty to apply to every team workspace in the organization.",
     "TeamWorkspaces": "Team workspaces",
     "AssetApprovals": "Asset approvals",
-    "Management": "Workspace management",
     "StatusApproved": "Approved",
     "ProcessedRequestsHelp": "Processed requests of the team workspaces you can view, including requests approved automatically.",
     "AllWorkspaces": "All workspaces",
@@ -5729,10 +5727,10 @@
     "UnavailableSwitched": "The workspace no longer exists or you cannot open it. Switched to your personal workspace.",
     "AllWorkspacesHelp": "Your personal workspace and the team workspaces you belong to in this organization. Enter one to work in it; the job console remembers it.",
     "Enter": "Enter",
-    "OpenInJobConsole": "Open in job console",
     "CurrentWorkspace": "Current workspace",
     "Execution": "Execution",
-    "Schedule": "Schedule"
+    "Schedule": "Schedule",
+    "MyWorkspaces": "My workspaces"
   },
   "OpsLibrary": {
     "Title": "Template market",
@@ -6191,5 +6189,9 @@
     "ParametersWithSecrets": "The {count} parameter(s) of the command are saved with the script; secret parameters are saved without default values.",
     "Saved": "Saved as a script in {name}",
     "Updated": "Script draft updated"
+  },
+  "OpsJobConsole": {
+    "QuickRun": "Quick run",
+    "VariablesAndCredentials": "Variables and credentials"
   }
 }

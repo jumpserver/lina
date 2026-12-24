@@ -5694,7 +5694,6 @@
     "ApproveRequest": "批准资产申请",
     "RejectRequest": "拒绝资产申请",
     "AssetApproversHelp": "审批本空间的资产申请。留空则由组织管理员审批。",
-    "AssetRequests": "资产申请",
     "AssetsAdded": "资产已加入资产池",
     "AutoApprovalRules": "自动审批规则",
     "AutoApprovalRulesHelp": "团队空间的资产申请符合已启用的规则时会被自动批准。规则按优先级匹配，数值越小越先匹配。",
@@ -5715,7 +5714,6 @@
     "RuleWorkspacesHelp": "留空则适用于组织内的所有团队空间。",
     "TeamWorkspaces": "团队空间",
     "AssetApprovals": "资产审批",
-    "Management": "工作空间管理",
     "StatusApproved": "已批准",
     "ProcessedRequestsHelp": "你可以查看的团队空间中已处理的申请，包括自动批准的申请。",
     "AllWorkspaces": "全部空间",
@@ -5729,10 +5727,10 @@
     "UnavailableSwitched": "该空间已不存在或你无权访问，已切换到个人空间。",
     "AllWorkspacesHelp": "你的个人空间，以及你在当前组织加入的团队空间。进入后即在该空间中工作，作业台会记住你的选择。",
     "Enter": "进入",
-    "OpenInJobConsole": "在作业台中打开",
     "CurrentWorkspace": "当前空间",
     "Execution": "执行",
-    "Schedule": "执行周期"
+    "Schedule": "执行周期",
+    "MyWorkspaces": "我的空间"
   },
   "OpsLibrary": {
     "Title": "模板市场",
@@ -6191,5 +6189,9 @@
     "Saved": "已保存为“{name}”中的脚本",
     "Updated": "已更新脚本草稿",
     "Open": "打开脚本"
+  },
+  "OpsJobConsole": {
+    "QuickRun": "快速执行",
+    "VariablesAndCredentials": "变量与凭据"
   }
 }

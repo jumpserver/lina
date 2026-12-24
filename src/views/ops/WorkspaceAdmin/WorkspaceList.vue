@@ -1,22 +1,24 @@
 <template>
-  <GenericListPage
-    :create-drawer="createDrawer"
-    :detail-drawer="detailDrawer"
-    :header-actions="headerActions"
-    :help-tip="$t('OpsWorkspace.AdminHelp')"
-    :table-config="tableConfig"
-  />
+  <div>
+    <GenericListTable
+      :create-drawer="createDrawer"
+      :detail-drawer="detailDrawer"
+      :header-actions="headerActions"
+      :table-config="tableConfig"
+    />
+  </div>
 </template>
 
 <script lang="jsx">
-import { GenericListPage } from '@/layout/components'
-import { JOB_CONSOLE_HOME, WORKSPACE_QUERY } from '@/utils/jms/opsWorkspace'
+import GenericListTable from '@/components/Table/DrawerListTable'
+import { JOB_CONSOLE_HOME } from '@/utils/jms/opsWorkspace'
 import { formatApprovers, formatOwners } from './utils'
 
-// Team workspaces of the current organization, for organization administrators.
+// Team workspaces of the current organization, for organization administrators: a tab of
+// the job console's workspace list.
 export default {
   name: 'TeamWorkspaceList',
-  components: { GenericListPage },
+  components: { GenericListTable },
   data() {
     const isRoot = this.$store.getters.currentOrgIsRoot
     return {
@@ -73,11 +75,12 @@ export default {
               extraActions: [
                 {
                   name: 'enter',
-                  title: this.$t('OpsWorkspace.OpenInJobConsole'),
+                  title: this.$t('OpsWorkspace.Enter'),
+                  type: 'primary',
                   // Workspaces of the global organization belong to other organizations.
-                  has: !isRoot && this.$router.hasRoute('JobConsoleOverview'),
+                  has: !isRoot,
                   can: ({ row }) => row.is_active,
-                  callback: ({ row }) => this.openInJobConsole(row)
+                  callback: ({ row }) => this.enter(row)
                 }
               ]
             }
@@ -95,13 +98,9 @@ export default {
     }
   },
   methods: {
-    async openInJobConsole(workspace) {
-      // Another view: reset like the view switcher, so its organizations are used.
-      await this.$store.dispatch('app/reset')
-      await this.$router.push({
-        path: JOB_CONSOLE_HOME,
-        query: { [WORKSPACE_QUERY]: workspace.id }
-      })
+    // Administrators may enter workspaces they are not members of.
+    enter(workspace) {
+      this.$store.dispatch('opsWorkspace/switchTo', { ref: workspace.id, path: JOB_CONSOLE_HOME })
     }
   }
 }

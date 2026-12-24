@@ -5673,7 +5673,6 @@
     "ApproveRequest": "核准資產申請",
     "RejectRequest": "拒絕資產申請",
     "AssetApproversHelp": "審批本空間的資產申請。留空則由組織管理員審批。",
-    "AssetRequests": "資產申請",
     "AssetsAdded": "資產已加入資產池",
     "AutoApprovalRules": "自動審批規則",
     "AutoApprovalRulesHelp": "團隊空間的資產申請符合已啟用的規則時會被自動核准。規則依優先順序比對，數值越小越先比對。",
@@ -5694,7 +5693,6 @@
     "RuleWorkspacesHelp": "留空則適用於組織內的所有團隊空間。",
     "TeamWorkspaces": "團隊空間",
     "AssetApprovals": "資產審批",
-    "Management": "工作空間管理",
     "StatusApproved": "已核准",
     "ProcessedRequestsHelp": "你可以查看的團隊空間中已處理的申請，包括自動核准的申請。",
     "AllWorkspaces": "全部空間",
@@ -5708,10 +5706,10 @@
     "UnavailableSwitched": "該空間已不存在或你無權存取，已切換到個人空間。",
     "AllWorkspacesHelp": "你的個人空間，以及你在目前組織加入的團隊空間。進入後即在該空間中工作，作業台會記住你的選擇。",
     "Enter": "進入",
-    "OpenInJobConsole": "在作業台中開啟",
     "CurrentWorkspace": "目前空間",
     "Execution": "執行",
-    "Schedule": "執行週期"
+    "Schedule": "執行週期",
+    "MyWorkspaces": "我的空間"
   },
   "OpsLibrary": {
     "Title": "範本市集",
@@ -6170,5 +6168,9 @@
     "Saved": "已儲存為「{name}」中的腳本",
     "Updated": "已更新腳本草稿",
     "Open": "開啟腳本"
+  },
+  "OpsJobConsole": {
+    "QuickRun": "快速執行",
+    "VariablesAndCredentials": "變數與憑證"
   }
 }

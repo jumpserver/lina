@@ -5669,7 +5669,6 @@
     "ApproveRequest": "Aprobar solicitud de activos",
     "RejectRequest": "Rechazar solicitud de activos",
     "AssetApproversHelp": "Aprueban las solicitudes de activos de este espacio. Déjelo vacío para que las aprueben los administradores de la organización.",
-    "AssetRequests": "Solicitudes de activos",
     "AssetsAdded": "Activos añadidos al grupo de activos",
     "AutoApprovalRules": "Reglas de aprobación automática",
     "AutoApprovalRulesHelp": "Las solicitudes de activos de los espacios de equipo que coinciden con una regla activa se aprueban automáticamente. Las reglas se evalúan por prioridad: cuanto menor el valor, antes se evalúa.",
@@ -5690,7 +5689,6 @@
     "RuleWorkspacesHelp": "Déjelo vacío para aplicarla a todos los espacios de equipo de la organización.",
     "TeamWorkspaces": "Espacios de equipo",
     "AssetApprovals": "Aprobaciones de activos",
-    "Management": "Gestión de espacios",
     "StatusApproved": "Aprobadas",
     "ProcessedRequestsHelp": "Solicitudes procesadas de los espacios de equipo que puede ver, incluidas las aprobadas automáticamente.",
     "AllWorkspaces": "Todos los espacios",
@@ -5704,10 +5702,10 @@
     "UnavailableSwitched": "El espacio ya no existe o no puede abrirlo. Se cambió a su espacio personal.",
     "AllWorkspacesHelp": "Su espacio personal y los espacios de equipo a los que pertenece en esta organización. Entre en uno para trabajar en él; la consola de trabajos lo recuerda.",
     "Enter": "Entrar",
-    "OpenInJobConsole": "Abrir en la consola de trabajos",
     "CurrentWorkspace": "Espacio actual",
     "Execution": "Ejecución",
-    "Schedule": "Programación"
+    "Schedule": "Programación",
+    "MyWorkspaces": "Mis espacios"
   },
   "OpsLibrary": {
     "Title": "Mercado de plantillas",
@@ -6166,5 +6164,9 @@
     "Saved": "Guardado como script en {name}",
     "Updated": "Borrador del script actualizado",
     "Open": "Abrir script"
+  },
+  "OpsJobConsole": {
+    "QuickRun": "Ejecución rápida",
+    "VariablesAndCredentials": "Variables y credenciales"
   }
 }

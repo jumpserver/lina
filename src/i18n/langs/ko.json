@@ -5671,7 +5671,6 @@
     "ApproveRequest": "자산 요청 승인",
     "RejectRequest": "자산 요청 거절",
     "AssetApproversHelp": "이 워크스페이스의 자산 요청을 승인합니다. 비워 두면 조직 관리자가 승인합니다.",
-    "AssetRequests": "자산 요청",
     "AssetsAdded": "자산 풀에 자산을 추가했습니다",
     "AutoApprovalRules": "자동 승인 규칙",
     "AutoApprovalRulesHelp": "활성 규칙과 일치하는 팀 워크스페이스의 자산 요청은 자동으로 승인됩니다. 규칙은 우선순위 순으로 일치하며, 값이 작을수록 먼저 일치합니다.",
@@ -5692,7 +5691,6 @@
     "RuleWorkspacesHelp": "비워 두면 조직의 모든 팀 워크스페이스에 적용됩니다.",
     "TeamWorkspaces": "팀 워크스페이스",
     "AssetApprovals": "자산 승인",
-    "Management": "워크스페이스 관리",
     "StatusApproved": "승인됨",
     "ProcessedRequestsHelp": "볼 수 있는 팀 워크스페이스의 처리된 요청이며, 자동 승인된 요청도 포함됩니다.",
     "AllWorkspaces": "모든 워크스페이스",
@@ -5706,10 +5704,10 @@
     "UnavailableSwitched": "워크스페이스가 더 이상 없거나 접근할 수 없습니다. 개인 워크스페이스로 전환했습니다.",
     "AllWorkspacesHelp": "개인 워크스페이스와 이 조직에서 참여한 팀 워크스페이스입니다. 들어가면 해당 워크스페이스에서 작업하며, 작업 콘솔이 선택을 기억합니다.",
     "Enter": "들어가기",
-    "OpenInJobConsole": "작업 콘솔에서 열기",
     "CurrentWorkspace": "현재 워크스페이스",
     "Execution": "실행",
-    "Schedule": "일정"
+    "Schedule": "일정",
+    "MyWorkspaces": "내 워크스페이스"
   },
   "OpsLibrary": {
     "Title": "템플릿 마켓",
@@ -6168,5 +6166,9 @@
     "Saved": "{name}에 스크립트로 저장했습니다",
     "Updated": "스크립트 초안을 업데이트했습니다",
     "Open": "스크립트 열기"
+  },
+  "OpsJobConsole": {
+    "QuickRun": "빠른 실행",
+    "VariablesAndCredentials": "변수 및 자격 증명"
   }
 }

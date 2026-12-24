@@ -1,5 +1,5 @@
 <template>
-  <Page>
+  <div class="ops-quick-run-pane">
     <ConfirmRunAssetsDialog
       v-model:visible="showConfirmRunAssetsDialog"
       :is-running="running"
@@ -241,12 +241,11 @@
         </footer>
       </div>
     </div>
-  </Page>
+  </div>
 </template>
 
 <script>
 import Term from '@/components/Widgets/Term'
-import Page from '@/layout/components/Page'
 import IBox from '@/components/Common/IBox/index.vue'
 import { createJobTemplate, getTaskDetail, JobUploadFile, cancelFileUpload } from '@/api/ops'
 import { formatFileSize } from '@/utils/common/index'
@@ -263,7 +262,6 @@ export default {
     ConfirmRunAssetsDialog,
     WorkspacePoolAssetPicker,
     SelectJobAssetDialog,
-    Page,
     IBox,
     Term
   },
@@ -726,6 +724,14 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+.ops-quick-run-pane {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: var(--page-section-gap, 8px);
+  min-height: 100%;
+}
+
 .transfer-blocked {
   flex: none;
   margin-bottom: 12px;

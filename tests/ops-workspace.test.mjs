@@ -8,6 +8,7 @@ import {
   isJobConsolePath,
   isUserInList,
   legacyJobCenterLocation,
+  legacyConsoleOpsLocation,
   mayBeMissingWorkspace,
   memberCandidatesUrl,
   normalizeWorkspaceRef,
@@ -631,4 +632,23 @@ test('quick runs come from the ops capabilities and settings from the ops sectio
   assert.deepEqual(opsSettingsPatch({ allow_operator_quick_run: false }), {
     ops: { allow_operator_quick_run: false }
   })
+})
+
+test('former console pages of team workspaces open in the job console', () => {
+  const go = (path, query = {}) => {
+    const location = legacyConsoleOpsLocation({ path, query })
+    const search = new URLSearchParams(location.query).toString()
+    return search ? `${location.path}?${search}` : location.path
+  }
+  assert.equal(go('/console/ops/workspaces'), '/jobs/workspaces?tab=team')
+  assert.equal(go('/console/ops/workspaces/', { oid: 'o1' }), '/jobs/workspaces?oid=o1&tab=team')
+  assert.equal(go('/console/ops/workspaces/w1'), '/jobs/team-workspaces/w1')
+  assert.equal(go('/console/ops/workspaces/w1/update'), '/jobs/team-workspaces/w1/update')
+  assert.equal(go('/console/ops/workspace-asset-requests'), '/jobs/approvals?tab=pending')
+  assert.equal(go('/console/ops/workspace-asset-auto-approval-rules'), '/jobs/approvals?tab=rules')
+  assert.equal(
+    go('/console/ops/workspace-asset-auto-approval-rules/r1/update'),
+    '/jobs/auto-approval-rules/r1/update'
+  )
+  assert.equal(go('/console/ops'), '/jobs/workspaces?tab=team')
 })

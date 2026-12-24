@@ -1,48 +1,120 @@
 <template>
-  <Page>
-    <WorkspaceInfo
-      v-if="perms.isTeam"
+  <TabPage v-model:active-menu="activeMenu" :submenu="submenu">
+    <template v-if="activeMenu === 'settings'">
+      <WorkspaceInfo
+        v-if="perms.isTeam"
+        :workspace="current"
+        :can-manage="perms.manage"
+        @updated="reloadWorkspaces"
+        @deleted="onDeleted"
+      />
+      <TwoCol v-else>
+        <DetailCard :items="personalItems" />
+        <template #right>
+          <QuickActions :title="$t('OpsWorkspace.TeamWorkspaces')" :actions="personalActions" />
+        </template>
+      </TwoCol>
+    </template>
+    <WorkspaceMembers
+      v-else-if="activeMenu === 'members'"
+      key="members"
       :workspace="current"
       :can-manage="perms.manage"
       @updated="reloadWorkspaces"
-      @deleted="onDeleted"
     />
-    <TwoCol v-else>
-      <DetailCard :items="personalItems" />
-      <template #right>
-        <QuickActions :title="$t('OpsWorkspace.TeamWorkspaces')" :actions="personalActions" />
-      </template>
-    </TwoCol>
+    <WorkspaceAssetPool
+      v-else-if="activeMenu === 'pool'"
+      key="pool"
+      :workspace="current"
+      :can-manage="perms.manage"
+      :can-request="perms.edit"
+      :can-add="$hasPerm('workspaces.add_workspaceassetgrant')"
+      @updated="reloadWorkspaces"
+    />
+    <WorkspaceAssetRequests
+      v-else-if="activeMenu === 'requests'"
+      key="requests"
+      :workspace="current"
+      :can-request="perms.edit"
+    />
+    <WorkspaceAssetRequests
+      v-else-if="activeMenu === 'pending'"
+      key="pending"
+      :workspace="current"
+      :mine-only="false"
+      status="pending"
+    />
     <WorkspaceFormDialog
       v-if="showCreateDialog"
       v-model:visible="showCreateDialog"
       @saved="onCreated"
     />
-  </Page>
+  </TabPage>
 </template>
 
 <script>
 import { mapGetters } from 'vuex'
 import { QuickActions } from '@/components'
 import DetailCard from '@/components/Cards/DetailCard/index.vue'
-import { Page } from '@/layout/components'
+import { TabPage } from '@/layout/components'
 import TwoCol from '@/layout/components/Page/TwoColPage.vue'
-import { JOB_CONSOLE_HOME, PERSONAL_WORKSPACE_REF } from '@/utils/jms/opsWorkspace'
+import { isUserInList, JOB_CONSOLE_HOME, PERSONAL_WORKSPACE_REF } from '@/utils/jms/opsWorkspace'
+import WorkspaceAssetPool from './components/WorkspaceAssetPool.vue'
+import WorkspaceAssetRequests from './components/WorkspaceAssetRequests.vue'
 import WorkspaceFormDialog from './components/WorkspaceFormDialog.vue'
 import WorkspaceInfo from './components/WorkspaceInfo.vue'
+import WorkspaceMembers from './components/WorkspaceMembers.vue'
 
-// Settings of the current workspace: details and the operator quick run setting of a team
-// workspace, or how the personal workspace differs from team workspaces.
+/**
+ * The current workspace, as tabs: its settings (or how the personal workspace differs
+ * from team workspaces), and for team workspaces the members, the asset pool, the user's
+ * asset requests and those to approve. `/jobs/members` and `/jobs/pool` open their tab.
+ */
 export default {
   name: 'OpsWorkspaceSettings',
-  components: { DetailCard, Page, QuickActions, TwoCol, WorkspaceFormDialog, WorkspaceInfo },
+  components: {
+    DetailCard,
+    QuickActions,
+    TabPage,
+    TwoCol,
+    WorkspaceAssetPool,
+    WorkspaceAssetRequests,
+    WorkspaceFormDialog,
+    WorkspaceInfo,
+    WorkspaceMembers
+  },
   data() {
+    const notTeam = () => !this.perms.isTeam
     return {
-      showCreateDialog: false
+      activeMenu: 'settings',
+      showCreateDialog: false,
+      submenu: [
+        { title: this.$t('Basic'), name: 'settings' },
+        { title: this.$t('Members'), name: 'members', hidden: notTeam },
+        { title: this.$t('OpsWorkspace.AssetPool'), name: 'pool', hidden: notTeam },
+        {
+          title: this.$t('OpsWorkspace.MyRequests'),
+          name: 'requests',
+          hidden: () => notTeam() || !this.perms.edit
+        },
+        {
+          title: this.$t('OpsWorkspace.PendingRequests'),
+          name: 'pending',
+          hidden: () => notTeam() || !this.canApprove
+        }
+      ]
     }
   },
   computed: {
     ...mapGetters('opsWorkspace', ['current', 'perms']),
+    canApprove() {
+      // Workspace approvers, else organization administrators with the approve permission.
+      const userId = this.$store.state.users.profile.id
+      return (
+        isUserInList(this.current.asset_approvers, userId) ||
+        this.$hasPerm('workspaces.approve_workspaceassetrequest')
+      )
+    },
     canCreate() {
       return this.$hasPerm('workspaces.add_workspace') && !this.$store.getters.currentOrgIsRoot
     },

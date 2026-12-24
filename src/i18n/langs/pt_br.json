@@ -5669,7 +5669,6 @@
     "ApproveRequest": "Aprovar solicitação de ativos",
     "RejectRequest": "Rejeitar solicitação de ativos",
     "AssetApproversHelp": "Aprovam as solicitações de ativos deste espaço. Deixe vazio para que os administradores da organização as aprovem.",
-    "AssetRequests": "Solicitações de ativos",
     "AssetsAdded": "Ativos adicionados ao pool de ativos",
     "AutoApprovalRules": "Regras de aprovação automática",
     "AutoApprovalRulesHelp": "As solicitações de ativos dos espaços de equipe que correspondem a uma regra ativa são aprovadas automaticamente. As regras são avaliadas por prioridade: quanto menor o valor, mais cedo.",
@@ -5690,7 +5689,6 @@
     "RuleWorkspacesHelp": "Deixe vazio para aplicar a todos os espaços de equipe da organização.",
     "TeamWorkspaces": "Espaços de equipe",
     "AssetApprovals": "Aprovações de ativos",
-    "Management": "Gestão de espaços",
     "StatusApproved": "Aprovadas",
     "ProcessedRequestsHelp": "Solicitações processadas dos espaços de equipe que você pode ver, incluindo as aprovadas automaticamente.",
     "AllWorkspaces": "Todos os espaços",
@@ -5704,10 +5702,10 @@
     "UnavailableSwitched": "O espaço não existe mais ou você não pode abri-lo. Alternado para o seu espaço pessoal.",
     "AllWorkspacesHelp": "Seu espaço pessoal e os espaços de equipe dos quais você participa nesta organização. Entre em um para trabalhar nele; o console de trabalhos lembra a escolha.",
     "Enter": "Entrar",
-    "OpenInJobConsole": "Abrir no console de trabalhos",
     "CurrentWorkspace": "Espaço atual",
     "Execution": "Execução",
-    "Schedule": "Agendamento"
+    "Schedule": "Agendamento",
+    "MyWorkspaces": "Meus espaços"
   },
   "OpsLibrary": {
     "Title": "Mercado de modelos",
@@ -6166,5 +6164,9 @@
     "Saved": "Salvo como script em {name}",
     "Updated": "Rascunho do script atualizado",
     "Open": "Abrir script"
+  },
+  "OpsJobConsole": {
+    "QuickRun": "Execução rápida",
+    "VariablesAndCredentials": "Variáveis e credenciais"
   }
 }

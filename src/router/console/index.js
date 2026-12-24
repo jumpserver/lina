@@ -84,19 +84,8 @@ export default {
       },
       children: PermsMenu
     },
-    {
-      path: '/console/ops',
-      component: empty,
-      name: 'ConsoleJobCenter',
-      redirect: () => getFirstAccessibleChildPath('/console/ops') || '/404',
-      meta: {
-        title: i18n.t('OpsWorkspace.Management'),
-        icon: 'nav-tasks',
-        permissions: [],
-        hidden: () => !store.getters.publicSettings['SECURITY_COMMAND_EXECUTION']
-      },
-      children: OpsMenus
-    },
+    // Team workspace administration moved to the job console; old links redirect there.
+    ...OpsMenus,
     {
       path: '/console/more',
       component: empty,

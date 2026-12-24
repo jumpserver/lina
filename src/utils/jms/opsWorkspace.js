@@ -241,6 +241,13 @@ export function isUserInList(users, userId) {
 
 export const ASSET_REQUESTS_URL = '/api/v1/workspaces/asset-requests/'
 export const APPROVE_PERM = 'workspaces.approve_workspaceassetrequest'
+// The asset approvals page also holds the organization administration of requests and of
+// automatic approval rules (moved from the console).
+export const APPROVAL_PAGE_PERMS = [
+  APPROVE_PERM,
+  'workspaces.view_workspaceassetrequest',
+  'workspaces.view_workspaceassetautoapprovalrule'
+]
 
 // Workspace settings are namespaced by feature; the job center owns `settings.ops`.
 export function opsSettings(workspace) {
@@ -330,4 +337,29 @@ export function legacyJobCenterLocation(to) {
     query: { ...query, [WORKSPACE_QUERY]: ref },
     hash
   }
+}
+
+// Team workspace administration was in the console (/console/ops/...) before it moved to
+// the job console: list pages became tabs, the rest kept their sub-paths.
+const LEGACY_CONSOLE_OPS_PATH = '/console/ops'
+const LEGACY_CONSOLE_OPS_PAGES = {
+  workspaces: { base: '/jobs/team-workspaces', list: '/jobs/workspaces', tab: 'team' },
+  'workspace-asset-requests': { list: '/jobs/approvals', tab: 'pending' },
+  'workspace-asset-auto-approval-rules': {
+    base: '/jobs/auto-approval-rules',
+    list: '/jobs/approvals',
+    tab: 'rules'
+  }
+}
+
+export function legacyConsoleOpsLocation(to) {
+  const path = String(to?.path || '')
+  const base = `${LEGACY_CONSOLE_OPS_PATH}/`
+  const tail = path.startsWith(base) ? path.slice(base.length).replace(/\/+$/, '') : ''
+  const [head, ...rest] = tail ? tail.split('/') : []
+  const { tab: _tab, ...query } = { ...to?.query }
+  const hash = to?.hash || ''
+  const page = LEGACY_CONSOLE_OPS_PAGES[head] || LEGACY_CONSOLE_OPS_PAGES.workspaces
+  if (rest.length && page.base) return { path: `${page.base}/${rest.join('/')}`, query, hash }
+  return { path: page.list, query: { ...query, tab: page.tab }, hash }
 }

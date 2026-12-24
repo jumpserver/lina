@@ -5762,7 +5762,6 @@
     "ApproveRequest": "Approuver la demande d’actifs",
     "RejectRequest": "Refuser la demande d’actifs",
     "AssetApproversHelp": "Approuvent les demandes d’actifs de cet espace. Laissez vide pour que les administrateurs de l’organisation les approuvent.",
-    "AssetRequests": "Demandes d’actifs",
     "AssetsAdded": "Actifs ajoutés au pool d’actifs",
     "AutoApprovalRules": "Règles d’approbation automatique",
     "AutoApprovalRulesHelp": "Les demandes d’actifs des espaces d’équipe correspondant à une règle active sont approuvées automatiquement. Les règles sont évaluées par priorité : plus la valeur est basse, plus tôt elle est évaluée.",
@@ -5783,7 +5782,6 @@
     "RuleWorkspacesHelp": "Laissez vide pour l’appliquer à tous les espaces d’équipe de l’organisation.",
     "TeamWorkspaces": "Espaces d’équipe",
     "AssetApprovals": "Approbations d’actifs",
-    "Management": "Gestion des espaces",
     "StatusApproved": "Approuvées",
     "ProcessedRequestsHelp": "Demandes traitées des espaces d’équipe que vous pouvez consulter, y compris celles approuvées automatiquement.",
     "AllWorkspaces": "Tous les espaces",
@@ -5797,10 +5795,10 @@
     "UnavailableSwitched": "L’espace n’existe plus ou vous ne pouvez pas l’ouvrir. Basculé vers votre espace personnel.",
     "AllWorkspacesHelp": "Votre espace personnel et les espaces d’équipe dont vous êtes membre dans cette organisation. Entrez dans l’un d’eux pour y travailler ; la console des tâches s’en souvient.",
     "Enter": "Entrer",
-    "OpenInJobConsole": "Ouvrir dans la console des tâches",
     "CurrentWorkspace": "Espace actuel",
     "Execution": "Exécution",
-    "Schedule": "Planification"
+    "Schedule": "Planification",
+    "MyWorkspaces": "Mes espaces"
   },
   "OpsLibrary": {
     "Title": "Marché de modèles",
@@ -6259,5 +6257,9 @@
     "Saved": "Enregistré comme script dans {name}",
     "Updated": "Brouillon du script mis à jour",
     "Open": "Ouvrir le script"
+  },
+  "OpsJobConsole": {
+    "QuickRun": "Exécution rapide",
+    "VariablesAndCredentials": "Variables et identifiants"
   }
 }

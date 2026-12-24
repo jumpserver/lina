@@ -138,29 +138,76 @@ test('team-only pages need a team workspace', async () => {
   router = await setup('/jobs/members')
   assert.equal(router.currentRoute.value.path, '/jobs/overview')
   perms.isTeam = true
-  router = await setup('/jobs/pool')
-  assert.equal(router.currentRoute.value.path, '/jobs/pool')
+  // The pool and members are tabs of the workspace settings.
+  router = await setup(`/jobs/pool?workspace=${TEAM}`)
+  assert.equal(router.currentRoute.value.fullPath, `/jobs/settings?workspace=${TEAM}&tab=pool`)
+  router = await setup('/jobs/members')
+  assert.equal(router.currentRoute.value.fullPath, '/jobs/settings?tab=members')
   perms.isTeam = false
+})
+
+test('merged pages open as tabs', async () => {
+  for (const [from, to] of [
+    ['/jobs/file-transfer?oid=o1', '/jobs/quick-job?oid=o1&tab=file'],
+    ['/jobs/variable-sets', '/jobs/variables?tab=variable-sets'],
+    ['/jobs/credentials', '/jobs/variables?tab=credentials'],
+    ['/jobs/team-workspaces', '/jobs/workspaces?tab=team'],
+    ['/jobs/auto-approval-rules', '/jobs/approvals?tab=rules'],
+    ['/jobs/asset-requests', '/jobs/approvals?tab=pending']
+  ]) {
+    const router = await setup(from)
+    assert.equal(router.currentRoute.value.fullPath, to, from)
+  }
+  const router = await setup('/jobs/overview')
+  // Forms return to the list by name, which opens its tab.
+  await router.push({ name: 'CredentialList' })
+  assert.equal(router.currentRoute.value.fullPath, '/jobs/variables?tab=credentials')
+  await router.push({ name: 'TeamWorkspaceDetail', params: { id: 'w1' } })
+  assert.equal(router.currentRoute.value.path, '/jobs/team-workspaces/w1')
+  await router.push({ name: 'WorkspaceAutoApprovalRuleUpdate', params: { id: 'r1' } })
+  assert.equal(router.currentRoute.value.meta.activeMenu, '/jobs/approvals')
+  await router.push({ name: 'CredentialDetail', params: { id: 'c1' } })
+  assert.equal(router.currentRoute.value.meta.activeMenu, '/jobs/variables')
+})
+
+test('the sidebar has one entry per merged page', () => {
+  const visible = (routes) =>
+    routes.filter((route) => route.hidden !== true).map((route) => route.path)
+  assert.deepEqual(visible(jobConsole.children).slice(0, 4), [
+    '/jobs/overview',
+    '/jobs/quick-job',
+    '/jobs/job-templates',
+    '/jobs/executions'
+  ])
+  const group = (path) => visible(jobConsole.children.find((route) => route.path === path).children)
+  assert.deepEqual(group('/jobs/resources'), [
+    '/jobs/scripts',
+    '/jobs/projects',
+    '/jobs/inventories',
+    '/jobs/variables'
+  ])
+  assert.deepEqual(group('/jobs/space'), ['/jobs/settings'])
+  assert.deepEqual(group('/jobs/collaboration'), ['/jobs/library', '/jobs/approvals'])
 })
 
 test('the sidebar follows the current workspace', () => {
   const hidden = (name) => findRoute(jobConsole.children, name).hidden()
   perms.isTeam = false
   perms.quickRun = true
-  assert.equal(hidden('OpsWorkspacePool'), true)
-  assert.equal(hidden('OpsWorkspaceMembers'), true)
   assert.equal(hidden('QuickAdhoc'), false)
   perms.isTeam = true
   perms.quickRun = false
-  assert.equal(hidden('OpsWorkspacePool'), false)
   assert.equal(hidden('QuickAdhoc'), true)
-  assert.equal(hidden('OpsFileTransfer'), true)
   // Approvals: approvers with the permission, or with requests to process.
   assert.equal(hidden('OpsAssetApprovals'), true)
   store.getters['opsWorkspace/approvalCount'] = 2
   assert.equal(hidden('OpsAssetApprovals'), false)
   store.getters['opsWorkspace/approvalCount'] = 0
   granted.add(opsWorkspace.APPROVE_PERM)
+  assert.equal(hidden('OpsAssetApprovals'), false)
+  granted.clear()
+  // Administrators of the automatic approval rules, without approving requests themselves.
+  granted.add('workspaces.view_workspaceassetautoapprovalrule')
   assert.equal(hidden('OpsAssetApprovals'), false)
   granted.clear()
   perms.isTeam = false

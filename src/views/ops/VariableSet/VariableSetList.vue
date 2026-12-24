@@ -1,24 +1,22 @@
 <template>
-  <Page>
+  <div>
     <GenericListTable
       :create-drawer="createDrawer"
       :detail-drawer="detailDrawer"
       :header-actions="headerActions"
       :table-config="tableConfig"
     />
-  </Page>
+  </div>
 </template>
 
 <script>
 import GenericListTable from '@/components/Table/DrawerListTable'
-import { Page } from '@/layout/components'
 import { ActionsFormatter } from '@/components/Table/TableFormatters'
 import { deleteBound } from '@/views/ops/Binding/deleteGuard'
 
 // Variables shared by job templates of the workspace; templates bind them in order.
 export default {
   components: {
-    Page,
     GenericListTable
   },
   data() {

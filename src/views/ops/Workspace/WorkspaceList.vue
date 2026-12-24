@@ -1,30 +1,59 @@
 <template>
-  <Page :help-tip="$t('OpsWorkspace.AllWorkspacesHelp')">
-    <GenericListTable :header-actions="headerActions" :table-config="tableConfig" />
+  <TabPage v-model:active-menu="activeMenu" :submenu="submenu">
+    <TeamWorkspaceList v-if="activeMenu === 'team'" key="team" />
+    <div v-else key="mine">
+      <GenericListTable :header-actions="headerActions" :table-config="tableConfig" />
+    </div>
     <WorkspaceFormDialog
       v-if="showCreateDialog"
       v-model:visible="showCreateDialog"
       @saved="onCreated"
     />
-  </Page>
+  </TabPage>
 </template>
 
 <script lang="jsx">
-import { Page } from '@/layout/components'
+import { defineAsyncComponent } from 'vue'
+import { TabPage } from '@/layout/components'
 import GenericListTable from '@/layout/components/GenericListTable'
 import { MY_WORKSPACES_URL } from '@/store/modules/opsWorkspace'
 import { isTeamWorkspace, JOB_CONSOLE_HOME, workspaceRef } from '@/utils/jms/opsWorkspace'
 import { formatOwners } from '@/views/ops/WorkspaceAdmin/utils'
 import WorkspaceFormDialog from './components/WorkspaceFormDialog.vue'
 
-// The user's personal workspace and the team workspaces they belong to in the organization.
+/**
+ * The user's personal workspace and the team workspaces they belong to in the organization
+ * (opened from the workspace switcher). Organization administrators also manage every team
+ * workspace of the organization in the `team` tab, formerly in the console.
+ */
 export default {
   name: 'OpsWorkspaceList',
-  components: { GenericListTable, Page, WorkspaceFormDialog },
+  components: {
+    GenericListTable,
+    TabPage,
+    TeamWorkspaceList: defineAsyncComponent(
+      () => import('@/views/ops/WorkspaceAdmin/WorkspaceList.vue')
+    ),
+    WorkspaceFormDialog
+  },
   data() {
     const vm = this
     const isRoot = this.$store.getters.currentOrgIsRoot
     return {
+      activeMenu: 'mine',
+      submenu: [
+        {
+          title: this.$t('OpsWorkspace.MyWorkspaces'),
+          name: 'mine',
+          helpTip: this.$t('OpsWorkspace.AllWorkspacesHelp')
+        },
+        {
+          title: this.$t('OpsWorkspace.TeamWorkspaces'),
+          name: 'team',
+          helpTip: this.$t('OpsWorkspace.AdminHelp'),
+          hidden: () => !this.$hasPerm('workspaces.view_workspace')
+        }
+      ],
       showCreateDialog: false,
       tableConfig: {
         url: MY_WORKSPACES_URL,

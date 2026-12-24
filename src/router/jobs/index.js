@@ -4,7 +4,11 @@ import i18n from '@/i18n/i18n'
 import empty from '@/layout/empty'
 import store from '@/store'
 import { hasPermission } from '@/utils/jms/permission'
-import { APPROVE_PERM, JOB_CONSOLE_HOME, shouldShowApprovals } from '@/utils/jms/opsWorkspace'
+import {
+  APPROVAL_PAGE_PERMS,
+  JOB_CONSOLE_HOME,
+  shouldShowApprovals
+} from '@/utils/jms/opsWorkspace'
 import { getFirstAccessibleChildPath } from '@/utils/vue'
 
 // Sidebar entries that depend on the current workspace. Read during render, so the menu
@@ -12,16 +16,22 @@ import { getFirstAccessibleChildPath } from '@/utils/vue'
 const workspacePerms = () => store.getters['opsWorkspace/perms']
 const notTeam = () => !workspacePerms().isTeam
 const cannotQuickRun = () => !workspacePerms().quickRun
-// The workspace guard runs first (guards.js), so the current workspace is known here.
-const teamOnly = () => workspacePerms().isTeam || JOB_CONSOLE_HOME
 const noApprovals = () =>
   !shouldShowApprovals({
-    hasPerm: hasPermission(APPROVE_PERM),
+    hasPerm: APPROVAL_PAGE_PERMS.some((perm) => hasPermission(perm)),
     count: store.getters['opsWorkspace/approvalCount']
   })
+// Pages that became tabs of another page: keep the query (`?workspace=`), add the tab.
+const toTab = (path, tab) => (to) => ({ path, query: { ...to.query, tab }, hash: to.hash })
+// Tabs of team workspaces: the personal workspace opens the overview instead.
+const toTeamTab = (tab) => (to) => (notTeam() ? JOB_CONSOLE_HOME : toTab('/jobs/settings', tab)(to))
 
 function hiddenPage(path, name, component, { title, permissions, activeMenu }) {
   return { path, name, component, hidden: true, meta: { title, permissions, activeMenu } }
+}
+
+function redirectPage(path, name, redirect) {
+  return { path, name, hidden: true, redirect, meta: { permissions: [] } }
 }
 
 // `base` followed by what a `:rest(.*)*` param matched.
@@ -80,27 +90,18 @@ export default {
       }
     },
     {
+      // Commands and file transfers, as tabs (`?tab=file`).
       path: '/jobs/quick-job',
       name: 'QuickAdhoc',
-      component: () => import('@/views/ops/Adhoc/QuickJob'),
+      component: () => import('@/views/ops/QuickRun/index.vue'),
       hidden: cannotQuickRun,
       meta: {
-        title: i18n.t('QuickJob'),
+        title: i18n.t('OpsJobConsole.QuickRun'),
         icon: 'nav-bolt',
-        permissions: ['ops.view_jobtemplate', 'ops.add_jobtemplate', 'ops.add_jobexecution']
+        permissions: ['ops.add_jobexecution|rbac.view_filemanager']
       }
     },
-    {
-      path: '/jobs/file-transfer',
-      name: 'OpsFileTransfer',
-      component: () => import('@/views/ops/File/index'),
-      hidden: cannotQuickRun,
-      meta: {
-        title: i18n.t('FileTransfer'),
-        icon: 'nav-transfer',
-        permissions: ['rbac.view_filemanager']
-      }
-    },
+    redirectPage('/jobs/file-transfer', 'OpsFileTransfer', toTab('/jobs/quick-job', 'file')),
     {
       path: '/jobs/job-templates',
       component: empty,
@@ -315,8 +316,20 @@ export default {
           ]
         },
         {
+          // Variable sets and credentials, as tabs (`?tab=credentials`).
+          path: '/jobs/variables',
+          name: 'OpsVariablesAndCredentials',
+          component: () => import('@/views/ops/VariableSet/VariablesAndCredentials.vue'),
+          meta: {
+            title: i18n.t('OpsJobConsole.VariablesAndCredentials'),
+            icon: 'nav-sliders',
+            permissions: ['ops.view_variableset|ops.view_credential']
+          }
+        },
+        {
           path: '/jobs/variable-sets',
           component: empty,
+          hidden: true,
           redirect: { name: 'VariableSetList' },
           meta: {
             title: i18n.t('OpsVariableSet.Title'),
@@ -324,12 +337,7 @@ export default {
             permissions: ['ops.view_variableset']
           },
           children: [
-            {
-              path: '',
-              name: 'VariableSetList',
-              component: () => import('@/views/ops/VariableSet/VariableSetList.vue'),
-              meta: { title: i18n.t('OpsVariableSet.Title'), permissions: ['ops.view_variableset'] }
-            },
+            redirectPage('', 'VariableSetList', toTab('/jobs/variables', 'variable-sets')),
             hiddenPage(
               'create',
               'VariableSetCreate',
@@ -337,7 +345,7 @@ export default {
               {
                 title: i18n.t('OpsVariableSet.Create'),
                 permissions: ['ops.add_variableset'],
-                activeMenu: '/jobs/variable-sets'
+                activeMenu: '/jobs/variables'
               }
             ),
             hiddenPage(
@@ -347,7 +355,7 @@ export default {
               {
                 title: i18n.t('OpsVariableSet.Update'),
                 permissions: ['ops.change_variableset'],
-                activeMenu: '/jobs/variable-sets'
+                activeMenu: '/jobs/variables'
               }
             ),
             hiddenPage(
@@ -357,7 +365,7 @@ export default {
               {
                 title: i18n.t('OpsVariableSet.Detail'),
                 permissions: ['ops.view_variableset'],
-                activeMenu: '/jobs/variable-sets'
+                activeMenu: '/jobs/variables'
               }
             )
           ]
@@ -365,6 +373,7 @@ export default {
         {
           path: '/jobs/credentials',
           component: empty,
+          hidden: true,
           redirect: { name: 'CredentialList' },
           meta: {
             title: i18n.t('OpsCredential.Title'),
@@ -372,12 +381,7 @@ export default {
             permissions: ['ops.view_credential']
           },
           children: [
-            {
-              path: '',
-              name: 'CredentialList',
-              component: () => import('@/views/ops/Credential/CredentialList.vue'),
-              meta: { title: i18n.t('OpsCredential.Title'), permissions: ['ops.view_credential'] }
-            },
+            redirectPage('', 'CredentialList', toTab('/jobs/variables', 'credentials')),
             hiddenPage(
               'create',
               'CredentialCreate',
@@ -385,7 +389,7 @@ export default {
               {
                 title: i18n.t('OpsCredential.Create'),
                 permissions: ['ops.add_credential'],
-                activeMenu: '/jobs/credentials'
+                activeMenu: '/jobs/variables'
               }
             ),
             hiddenPage(
@@ -395,7 +399,7 @@ export default {
               {
                 title: i18n.t('OpsCredential.Update'),
                 permissions: ['ops.change_credential'],
-                activeMenu: '/jobs/credentials'
+                activeMenu: '/jobs/variables'
               }
             ),
             hiddenPage(
@@ -405,7 +409,7 @@ export default {
               {
                 title: i18n.t('OpsCredential.Detail'),
                 permissions: ['ops.view_credential'],
-                activeMenu: '/jobs/credentials'
+                activeMenu: '/jobs/variables'
               }
             )
           ]
@@ -415,7 +419,7 @@ export default {
     {
       path: '/jobs/space',
       component: empty,
-      redirect: () => getFirstAccessibleChildPath('/jobs/space') || '/jobs/overview',
+      redirect: '/jobs/settings',
       meta: {
         title: i18n.t('OpsWorkspace.Workspace'),
         icon: 'nav-user-group',
@@ -423,40 +427,7 @@ export default {
       },
       children: [
         {
-          path: '/jobs/workspaces',
-          name: 'OpsWorkspaceList',
-          component: () => import('@/views/ops/Workspace/WorkspaceList.vue'),
-          meta: {
-            title: i18n.t('OpsWorkspace.AllWorkspaces'),
-            icon: 'nav-grid',
-            permissions: []
-          }
-        },
-        {
-          path: '/jobs/pool',
-          name: 'OpsWorkspacePool',
-          beforeEnter: teamOnly,
-          component: () => import('@/views/ops/Workspace/Pool.vue'),
-          hidden: notTeam,
-          meta: {
-            title: i18n.t('OpsWorkspace.AssetPool'),
-            icon: 'nav-monitors',
-            permissions: []
-          }
-        },
-        {
-          path: '/jobs/members',
-          name: 'OpsWorkspaceMembers',
-          beforeEnter: teamOnly,
-          component: () => import('@/views/ops/Workspace/Members.vue'),
-          hidden: notTeam,
-          meta: {
-            title: i18n.t('Members'),
-            icon: 'nav-user',
-            permissions: []
-          }
-        },
-        {
+          // Settings, members and the asset pool of the current workspace, as tabs.
           path: '/jobs/settings',
           name: 'OpsWorkspaceSettings',
           component: () => import('@/views/ops/Workspace/index.vue'),
@@ -468,6 +439,51 @@ export default {
         }
       ]
     },
+    {
+      // Opened from the workspace switcher; organization administrators manage every
+      // team workspace of the organization here (`?tab=team`, moved from the console).
+      path: '/jobs/workspaces',
+      name: 'OpsWorkspaceList',
+      component: () => import('@/views/ops/Workspace/WorkspaceList.vue'),
+      hidden: true,
+      meta: {
+        title: i18n.t('OpsWorkspace.AllWorkspaces'),
+        permissions: []
+      }
+    },
+    redirectPage('/jobs/team-workspaces', 'TeamWorkspaceList', toTab('/jobs/workspaces', 'team')),
+    hiddenPage(
+      '/jobs/team-workspaces/create',
+      'TeamWorkspaceCreate',
+      () => import('@/views/ops/WorkspaceAdmin/WorkspaceCreateUpdate.vue'),
+      {
+        title: i18n.t('OpsWorkspace.CreateTeam'),
+        permissions: ['workspaces.add_workspace'],
+        activeMenu: '/jobs/settings'
+      }
+    ),
+    hiddenPage(
+      '/jobs/team-workspaces/:id/update',
+      'TeamWorkspaceUpdate',
+      () => import('@/views/ops/WorkspaceAdmin/WorkspaceCreateUpdate.vue'),
+      {
+        title: i18n.t('OpsWorkspace.Edit'),
+        permissions: ['workspaces.change_workspace'],
+        activeMenu: '/jobs/settings'
+      }
+    ),
+    hiddenPage(
+      '/jobs/team-workspaces/:id',
+      'TeamWorkspaceDetail',
+      () => import('@/views/ops/WorkspaceAdmin/WorkspaceDetail/index.vue'),
+      {
+        title: i18n.t('OpsWorkspace.Detail'),
+        permissions: ['workspaces.view_workspace'],
+        activeMenu: '/jobs/settings'
+      }
+    ),
+    redirectPage('/jobs/pool', 'OpsWorkspacePool', toTeamTab('pool')),
+    redirectPage('/jobs/members', 'OpsWorkspaceMembers', toTeamTab('members')),
     {
       path: '/jobs/collaboration',
       component: empty,
@@ -489,6 +505,8 @@ export default {
           }
         },
         {
+          // Requests to approve, and for administrators the automatic approval rules
+          // (`?tab=rules`, moved from the console).
           path: '/jobs/approvals',
           name: 'OpsAssetApprovals',
           component: () => import('@/views/ops/Approvals/index.vue'),
@@ -501,6 +519,36 @@ export default {
         }
       ]
     },
+    redirectPage(
+      '/jobs/asset-requests',
+      'WorkspaceAssetRequestList',
+      toTab('/jobs/approvals', 'pending')
+    ),
+    redirectPage(
+      '/jobs/auto-approval-rules',
+      'WorkspaceAutoApprovalRuleList',
+      toTab('/jobs/approvals', 'rules')
+    ),
+    hiddenPage(
+      '/jobs/auto-approval-rules/create',
+      'WorkspaceAutoApprovalRuleCreate',
+      () => import('@/views/ops/WorkspaceAdmin/AutoApprovalRuleCreateUpdate.vue'),
+      {
+        title: i18n.t('OpsWorkspace.CreateAutoApprovalRule'),
+        permissions: ['workspaces.add_workspaceassetautoapprovalrule'],
+        activeMenu: '/jobs/approvals'
+      }
+    ),
+    hiddenPage(
+      '/jobs/auto-approval-rules/:id/update',
+      'WorkspaceAutoApprovalRuleUpdate',
+      () => import('@/views/ops/WorkspaceAdmin/AutoApprovalRuleCreateUpdate.vue'),
+      {
+        title: i18n.t('OpsWorkspace.UpdateAutoApprovalRule'),
+        permissions: ['workspaces.change_workspaceassetautoapprovalrule'],
+        activeMenu: '/jobs/approvals'
+      }
+    ),
     // Paths before the resource rename (design 11.2, R1).
     legacyRedirect('/jobs/job/:rest(.*)*', (to) => withRest('/jobs/job-templates', to)),
     legacyRedirect('/jobs/templates', (to) =>

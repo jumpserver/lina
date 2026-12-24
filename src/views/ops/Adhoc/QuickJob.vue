@@ -1,5 +1,5 @@
 <template>
-  <Page>
+  <div class="ops-quick-run-pane">
     <AdhocOpenDialog
       v-if="showOpenAdhocDialog"
       v-model:visible="showOpenAdhocDialog"
@@ -63,14 +63,13 @@
         </div>
       </div>
     </div>
-  </Page>
+  </div>
 </template>
 
 <script>
 import { cloneDeep, isEqual } from 'lodash-es'
 import QuickJobTerm from '@/views/ops/Adhoc/components/QuickJobTerm.vue'
 import CodeEditor from '@/components/Form/FormFields/CodeEditor'
-import Page from '@/layout/components/Page'
 import AdhocOpenDialog from './AdhocOpenDialog.vue'
 import ScriptSaveDialog from './ScriptSaveDialog.vue'
 import VariableHelpDialog from './VariableHelpDialog.vue'
@@ -95,7 +94,6 @@ export default {
     ScriptSaveDialog,
     AdhocOpenDialog,
     SetVariableDialog,
-    Page,
     QuickJobTerm,
     CodeEditor,
     ConfirmRunAssetsDialog
@@ -695,6 +693,14 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+.ops-quick-run-pane {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: var(--page-section-gap, 8px);
+  min-height: 100%;
+}
+
 .quick-run-blocked {
   flex: none;
   margin-bottom: 12px;

@@ -5675,7 +5675,6 @@
     "ApproveRequest": "資産申請を承認",
     "RejectRequest": "資産申請を却下",
     "AssetApproversHelp": "このワークスペースの資産申請を承認します。空欄の場合は組織管理者が承認します。",
-    "AssetRequests": "資産申請",
     "AssetsAdded": "資産を資産プールに追加しました",
     "AutoApprovalRules": "自動承認ルール",
     "AutoApprovalRulesHelp": "有効なルールに一致するチームワークスペースの資産申請は自動的に承認されます。ルールは優先度順に照合され、値が小さいほど先に照合されます。",
@@ -5696,7 +5695,6 @@
     "RuleWorkspacesHelp": "空欄の場合は組織内のすべてのチームワークスペースに適用されます。",
     "TeamWorkspaces": "チームワークスペース",
     "AssetApprovals": "資産の承認",
-    "Management": "ワークスペース管理",
     "StatusApproved": "承認済み",
     "ProcessedRequestsHelp": "閲覧できるチームワークスペースの処理済み申請です。自動承認された申請も含みます。",
     "AllWorkspaces": "すべてのワークスペース",
@@ -5710,10 +5708,10 @@
     "UnavailableSwitched": "このワークスペースは存在しないか、アクセスできません。個人ワークスペースに切り替えました。",
     "AllWorkspacesHelp": "個人ワークスペースと、この組織で参加しているチームワークスペースです。入るとそのワークスペースで作業でき、ジョブコンソールが選択を記憶します。",
     "Enter": "入る",
-    "OpenInJobConsole": "ジョブコンソールで開く",
     "CurrentWorkspace": "現在のワークスペース",
     "Execution": "実行",
-    "Schedule": "スケジュール"
+    "Schedule": "スケジュール",
+    "MyWorkspaces": "自分のワークスペース"
   },
   "OpsLibrary": {
     "Title": "テンプレートマーケット",
@@ -6172,5 +6170,9 @@
     "Saved": "{name} にスクリプトとして保存しました",
     "Updated": "スクリプトの下書きを更新しました",
     "Open": "スクリプトを開く"
+  },
+  "OpsJobConsole": {
+    "QuickRun": "クイック実行",
+    "VariablesAndCredentials": "変数と認証情報"
   }
 }

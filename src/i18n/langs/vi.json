@@ -5671,7 +5671,6 @@
     "ApproveRequest": "Phê duyệt yêu cầu tài sản",
     "RejectRequest": "Từ chối yêu cầu tài sản",
     "AssetApproversHelp": "Phê duyệt yêu cầu tài sản của không gian này. Để trống để quản trị viên tổ chức phê duyệt.",
-    "AssetRequests": "Yêu cầu tài sản",
     "AssetsAdded": "Đã thêm tài sản vào nhóm tài sản",
     "AutoApprovalRules": "Quy tắc phê duyệt tự động",
     "AutoApprovalRulesHelp": "Yêu cầu tài sản của không gian nhóm khớp với quy tắc đang bật sẽ được phê duyệt tự động. Quy tắc được so khớp theo mức ưu tiên: giá trị càng nhỏ càng được so khớp trước.",
@@ -5692,7 +5691,6 @@
     "RuleWorkspacesHelp": "Để trống để áp dụng cho mọi không gian nhóm trong tổ chức.",
     "TeamWorkspaces": "Không gian nhóm",
     "AssetApprovals": "Phê duyệt tài sản",
-    "Management": "Quản lý không gian",
     "StatusApproved": "Đã phê duyệt",
     "ProcessedRequestsHelp": "Các yêu cầu đã xử lý của những không gian nhóm bạn xem được, bao gồm cả yêu cầu được phê duyệt tự động.",
     "AllWorkspaces": "Tất cả không gian",
@@ -5706,10 +5704,10 @@
     "UnavailableSwitched": "Không gian không còn tồn tại hoặc bạn không thể mở. Đã chuyển sang không gian cá nhân.",
     "AllWorkspacesHelp": "Không gian cá nhân của bạn và các không gian nhóm bạn tham gia trong tổ chức này. Vào một không gian để làm việc trong đó; bảng điều khiển công việc sẽ ghi nhớ lựa chọn.",
     "Enter": "Vào",
-    "OpenInJobConsole": "Mở trong bảng điều khiển công việc",
     "CurrentWorkspace": "Không gian hiện tại",
     "Execution": "Lần chạy",
-    "Schedule": "Lịch chạy"
+    "Schedule": "Lịch chạy",
+    "MyWorkspaces": "Không gian của tôi"
   },
   "OpsLibrary": {
     "Title": "Chợ mẫu",
@@ -6168,5 +6166,9 @@
     "Saved": "Đã lưu thành script trong {name}",
     "Updated": "Đã cập nhật bản nháp script",
     "Open": "Mở script"
+  },
+  "OpsJobConsole": {
+    "QuickRun": "Chạy nhanh",
+    "VariablesAndCredentials": "Biến và thông tin xác thực"
   }
 }
