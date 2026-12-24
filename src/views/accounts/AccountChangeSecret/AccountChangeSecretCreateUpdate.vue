@@ -97,6 +97,7 @@ export default {
         params: {
           component: AutomationParams,
           el: {
+            title: this.$t('ChangeSecretParams'),
             method: 'change_secret_method',
             assets: this.asset_ids,
             nodes: this.node_ids
