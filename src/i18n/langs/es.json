@@ -5705,7 +5705,8 @@
     "CurrentWorkspace": "Espacio actual",
     "Execution": "Ejecución",
     "Schedule": "Programación",
-    "MyWorkspaces": "Mis espacios"
+    "MyWorkspaces": "Mis espacios",
+    "PersonalMembersHelp": "Solo tú formas parte de tu espacio personal. Cambia a un espacio de equipo para ver sus miembros."
   },
   "OpsLibrary": {
     "Title": "Mercado de plantillas",

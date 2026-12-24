@@ -5707,7 +5707,8 @@
     "CurrentWorkspace": "Không gian hiện tại",
     "Execution": "Lần chạy",
     "Schedule": "Lịch chạy",
-    "MyWorkspaces": "Không gian của tôi"
+    "MyWorkspaces": "Không gian của tôi",
+    "PersonalMembersHelp": "Không gian cá nhân chỉ có mình bạn. Hãy chuyển sang không gian nhóm để xem các thành viên."
   },
   "OpsLibrary": {
     "Title": "Chợ mẫu",

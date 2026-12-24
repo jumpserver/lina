@@ -284,10 +284,9 @@ export function responseCount(data) {
   return Number.isFinite(count) ? count : 0
 }
 
-// Approvers with the RBAC permission always see the approvals page; workspace approvers
-// see it while they have requests to process.
-export function shouldShowApprovals({ hasPerm, count }) {
-  return Boolean(hasPerm) || Number(count) > 0
+// A pending request may belong to a team the approver has not joined.
+export function shouldShowApprovals({ hasPerm, count, isApprover = false }) {
+  return Boolean(hasPerm || isApprover) || Number(count) > 0
 }
 
 // Former job center pages under `/workbench/ops/`, in the job console. Pages of a workspace

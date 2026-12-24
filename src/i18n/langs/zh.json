@@ -5730,7 +5730,8 @@
     "CurrentWorkspace": "当前空间",
     "Execution": "执行",
     "Schedule": "执行周期",
-    "MyWorkspaces": "我的空间"
+    "MyWorkspaces": "我的空间",
+    "PersonalMembersHelp": "个人空间只有你自己。切换到团队空间即可查看成员。"
   },
   "OpsLibrary": {
     "Title": "模板市场",

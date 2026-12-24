@@ -3,28 +3,21 @@ import Layout from '@/layout'
 import i18n from '@/i18n/i18n'
 import empty from '@/layout/empty'
 import store from '@/store'
-import { hasPermission } from '@/utils/jms/permission'
-import {
-  APPROVAL_PAGE_PERMS,
-  JOB_CONSOLE_HOME,
-  shouldShowApprovals
-} from '@/utils/jms/opsWorkspace'
 import { getFirstAccessibleChildPath } from '@/utils/vue'
 
 // Sidebar entries that depend on the current workspace. Read during render, so the menu
 // follows the workspace as it loads.
 const workspacePerms = () => store.getters['opsWorkspace/perms']
-const notTeam = () => !workspacePerms().isTeam
 const cannotQuickRun = () => !workspacePerms().quickRun
-const noApprovals = () =>
-  !shouldShowApprovals({
-    hasPerm: APPROVAL_PAGE_PERMS.some((perm) => hasPermission(perm)),
-    count: store.getters['opsWorkspace/approvalCount']
-  })
 // Pages that became tabs of another page: keep the query (`?workspace=`), add the tab.
 const toTab = (path, tab) => (to) => ({ path, query: { ...to.query, tab }, hash: to.hash })
-// Tabs of team workspaces: the personal workspace opens the overview instead.
-const toTeamTab = (tab) => (to) => (notTeam() ? JOB_CONSOLE_HOME : toTab('/jobs/settings', tab)(to))
+// Site notifications target the organization-wide inbox, even inside a team workspace.
+function toApprovals(to) {
+  const { tab, ...query } = to.query
+  if (tab === 'rules') return toTab('/jobs/settings', 'rules')(to)
+  if (tab === 'approved' || tab === 'rejected') query.approvalStatus = tab
+  return { path: '/jobs/settings', query: { ...query, tab: 'approvals' }, hash: to.hash }
+}
 
 function hiddenPage(path, name, component, { title, permissions, activeMenu }) {
   return { path, name, component, hidden: true, meta: { title, permissions, activeMenu } }
@@ -416,29 +409,7 @@ export default {
         }
       ]
     },
-    {
-      path: '/jobs/space',
-      component: empty,
-      redirect: '/jobs/settings',
-      meta: {
-        title: i18n.t('OpsWorkspace.Workspace'),
-        icon: 'nav-user-group',
-        permissions: []
-      },
-      children: [
-        {
-          // Settings, members and the asset pool of the current workspace, as tabs.
-          path: '/jobs/settings',
-          name: 'OpsWorkspaceSettings',
-          component: () => import('@/views/ops/Workspace/index.vue'),
-          meta: {
-            title: i18n.t('OpsWorkspace.Settings'),
-            icon: 'nav-setting',
-            permissions: []
-          }
-        }
-      ]
-    },
+    redirectPage('/jobs/space', 'OpsWorkspaceHome', '/jobs/settings'),
     {
       // Opened from the workspace switcher; organization administrators manage every
       // team workspace of the organization here (`?tab=team`, moved from the console).
@@ -482,16 +453,17 @@ export default {
         activeMenu: '/jobs/settings'
       }
     ),
-    redirectPage('/jobs/pool', 'OpsWorkspacePool', toTeamTab('pool')),
-    redirectPage('/jobs/members', 'OpsWorkspaceMembers', toTeamTab('members')),
+    redirectPage('/jobs/pool', 'OpsWorkspacePool', toTab('/jobs/settings', 'pool')),
+    redirectPage('/jobs/members', 'OpsWorkspaceMembers', toTab('/jobs/settings', 'members')),
     {
       path: '/jobs/collaboration',
+      alwaysShow: true,
       component: empty,
       redirect: () => getFirstAccessibleChildPath('/jobs/collaboration') || '/jobs/overview',
       meta: {
         title: i18n.t('OpsWorkspace.Collaboration'),
         icon: 'nav-shapes',
-        permissions: []
+        permissions: ['ops.view_script|ops.view_project']
       },
       children: [
         {
@@ -503,31 +475,36 @@ export default {
             icon: 'nav-shapes',
             permissions: ['ops.view_script|ops.view_project']
           }
-        },
-        {
-          // Requests to approve, and for administrators the automatic approval rules
-          // (`?tab=rules`, moved from the console).
-          path: '/jobs/approvals',
-          name: 'OpsAssetApprovals',
-          component: () => import('@/views/ops/Approvals/index.vue'),
-          hidden: noApprovals,
-          meta: {
-            title: i18n.t('OpsWorkspace.AssetApprovals'),
-            icon: 'nav-user-check',
-            permissions: []
-          }
         }
       ]
     },
-    redirectPage(
-      '/jobs/asset-requests',
-      'WorkspaceAssetRequestList',
-      toTab('/jobs/approvals', 'pending')
-    ),
+    {
+      path: '/jobs/settings',
+      name: 'OpsWorkspaceSettings',
+      component: () => import('@/views/ops/Workspace/index.vue'),
+      beforeEnter: (to) => {
+        if (to.query.tab === 'pending') {
+          return {
+            path: to.path,
+            query: { ...to.query, tab: 'approvals', approvalScope: 'current' },
+            hash: to.hash
+          }
+        }
+      },
+      meta: {
+        title: i18n.t('OpsWorkspace.Settings'),
+        icon: 'nav-setting',
+        sidebarBottom: true,
+        cacheIgnoreQueryKeys: ['approvalScope', 'approvalStatus'],
+        permissions: []
+      }
+    },
+    redirectPage('/jobs/approvals', 'OpsAssetApprovals', toApprovals),
+    redirectPage('/jobs/asset-requests', 'WorkspaceAssetRequestList', toApprovals),
     redirectPage(
       '/jobs/auto-approval-rules',
       'WorkspaceAutoApprovalRuleList',
-      toTab('/jobs/approvals', 'rules')
+      toTab('/jobs/settings', 'rules')
     ),
     hiddenPage(
       '/jobs/auto-approval-rules/create',
@@ -536,7 +513,7 @@ export default {
       {
         title: i18n.t('OpsWorkspace.CreateAutoApprovalRule'),
         permissions: ['workspaces.add_workspaceassetautoapprovalrule'],
-        activeMenu: '/jobs/approvals'
+        activeMenu: '/jobs/settings'
       }
     ),
     hiddenPage(
@@ -546,7 +523,7 @@ export default {
       {
         title: i18n.t('OpsWorkspace.UpdateAutoApprovalRule'),
         permissions: ['workspaces.change_workspaceassetautoapprovalrule'],
-        activeMenu: '/jobs/approvals'
+        activeMenu: '/jobs/settings'
       }
     ),
     // Paths before the resource rename (design 11.2, R1).

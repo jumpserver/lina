@@ -5709,7 +5709,8 @@
     "CurrentWorkspace": "目前空間",
     "Execution": "執行",
     "Schedule": "執行週期",
-    "MyWorkspaces": "我的空間"
+    "MyWorkspaces": "我的空間",
+    "PersonalMembersHelp": "個人空間只有你自己。切換到團隊空間即可查看成員。"
   },
   "OpsLibrary": {
     "Title": "範本市集",

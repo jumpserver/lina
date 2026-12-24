@@ -13,11 +13,9 @@ const store = {
   getters: {
     publicSettings: { SECURITY_COMMAND_EXECUTION: true },
     workbenchOrgs: [{ id: 'o1' }],
-    'opsWorkspace/perms': perms,
-    'opsWorkspace/approvalCount': 0
+    'opsWorkspace/perms': perms
   }
 }
-const granted = new Set()
 const jobConsole = new Function(
   'defineAsyncComponent',
   'markRaw',
@@ -25,9 +23,7 @@ const jobConsole = new Function(
   'i18n',
   'empty',
   'store',
-  'hasPermission',
   'getFirstAccessibleChildPath',
-  ...Object.keys(opsWorkspace),
   source
     .replace(/^import[\s\S]*?from ['"][^'"]+['"]\s*$/gm, '')
     .replace(/\(\) => import\([^)]*\)/g, '() => Promise.resolve({ render: () => null })')
@@ -39,9 +35,7 @@ const jobConsole = new Function(
   { t: (key) => key },
   stub,
   store,
-  (perm) => granted.has(perm),
-  () => '',
-  ...Object.values(opsWorkspace)
+  () => ''
 )
 
 // The former job center of the workbench only redirects (see router/workbench).
@@ -110,9 +104,9 @@ test('former job center URLs open in the job console', async () => {
   for (const [from, to] of [
     ['/workbench/ops', '/jobs/overview'],
     ['/workbench/ops?tab=library', '/jobs/library'],
-    ['/workbench/ops?tab=approvals&oid=o1', '/jobs/approvals?oid=o1'],
+    ['/workbench/ops?tab=approvals&oid=o1', '/jobs/settings?oid=o1&tab=approvals'],
     ['/workbench/ops/library', '/jobs/library'],
-    ['/workbench/ops/approvals', '/jobs/approvals'],
+    ['/workbench/ops/approvals', '/jobs/settings?tab=approvals'],
     [`/workbench/ops/w/${TEAM}`, `/jobs/overview?workspace=${TEAM}`],
     [
       `/workbench/ops/w/${TEAM}/executions/${EXECUTION}?oid=o1`,
@@ -131,19 +125,23 @@ test('former job center URLs open in the job console', async () => {
   }
 })
 
-test('team-only pages need a team workspace', async () => {
+test('workspace links resolve before the guard loads the selected team', async () => {
   perms.isTeam = false
-  let router = await setup('/jobs/pool')
-  assert.equal(router.currentRoute.value.path, '/jobs/overview')
-  router = await setup('/jobs/members')
-  assert.equal(router.currentRoute.value.path, '/jobs/overview')
-  perms.isTeam = true
-  // The pool and members are tabs of the workspace settings.
-  router = await setup(`/jobs/pool?workspace=${TEAM}`)
-  assert.equal(router.currentRoute.value.fullPath, `/jobs/settings?workspace=${TEAM}&tab=pool`)
-  router = await setup('/jobs/members')
-  assert.equal(router.currentRoute.value.fullPath, '/jobs/settings?tab=members')
-  perms.isTeam = false
+  for (const [from, to] of [
+    ['/jobs/space', '/jobs/settings'],
+    ['/jobs/members', '/jobs/settings?tab=members'],
+    [`/jobs/members?workspace=${TEAM}`, `/jobs/settings?workspace=${TEAM}&tab=members`],
+    [`/jobs/pool?workspace=${TEAM}`, `/jobs/settings?workspace=${TEAM}&tab=pool`],
+    ['/jobs/settings?tab=pending', '/jobs/settings?tab=approvals&approvalScope=current'],
+    ['/jobs/approvals?oid=o1', '/jobs/settings?oid=o1&tab=approvals'],
+    ['/jobs/approvals?tab=pending', '/jobs/settings?tab=approvals'],
+    ['/jobs/approvals?tab=approved', '/jobs/settings?approvalStatus=approved&tab=approvals'],
+    ['/jobs/approvals?tab=rejected#list', '/jobs/settings?approvalStatus=rejected&tab=approvals#list'],
+    ['/jobs/approvals?tab=rules', '/jobs/settings?tab=rules']
+  ]) {
+    const router = await setup(from)
+    assert.equal(router.currentRoute.value.fullPath, to, from)
+  }
 })
 
 test('merged pages open as tabs', async () => {
@@ -152,8 +150,8 @@ test('merged pages open as tabs', async () => {
     ['/jobs/variable-sets', '/jobs/variables?tab=variable-sets'],
     ['/jobs/credentials', '/jobs/variables?tab=credentials'],
     ['/jobs/team-workspaces', '/jobs/workspaces?tab=team'],
-    ['/jobs/auto-approval-rules', '/jobs/approvals?tab=rules'],
-    ['/jobs/asset-requests', '/jobs/approvals?tab=pending']
+    ['/jobs/auto-approval-rules', '/jobs/settings?tab=rules'],
+    ['/jobs/asset-requests', '/jobs/settings?tab=approvals']
   ]) {
     const router = await setup(from)
     assert.equal(router.currentRoute.value.fullPath, to, from)
@@ -165,7 +163,7 @@ test('merged pages open as tabs', async () => {
   await router.push({ name: 'TeamWorkspaceDetail', params: { id: 'w1' } })
   assert.equal(router.currentRoute.value.path, '/jobs/team-workspaces/w1')
   await router.push({ name: 'WorkspaceAutoApprovalRuleUpdate', params: { id: 'r1' } })
-  assert.equal(router.currentRoute.value.meta.activeMenu, '/jobs/approvals')
+  assert.equal(router.currentRoute.value.meta.activeMenu, '/jobs/settings')
   await router.push({ name: 'CredentialDetail', params: { id: 'c1' } })
   assert.equal(router.currentRoute.value.meta.activeMenu, '/jobs/variables')
 })
@@ -186,8 +184,10 @@ test('the sidebar has one entry per merged page', () => {
     '/jobs/inventories',
     '/jobs/variables'
   ])
-  assert.deepEqual(group('/jobs/space'), ['/jobs/settings'])
-  assert.deepEqual(group('/jobs/collaboration'), ['/jobs/library', '/jobs/approvals'])
+  assert.deepEqual(group('/jobs/collaboration'), ['/jobs/library'])
+  assert.equal(visible(jobConsole.children).at(-1), '/jobs/settings')
+  assert.equal(findRoute(jobConsole.children, 'OpsWorkspaceSettings').meta.sidebarBottom, true)
+  assert.equal(findRoute(jobConsole.children, 'OpsAssetApprovals').hidden, true)
 })
 
 test('the sidebar follows the current workspace', () => {
@@ -198,18 +198,6 @@ test('the sidebar follows the current workspace', () => {
   perms.isTeam = true
   perms.quickRun = false
   assert.equal(hidden('QuickAdhoc'), true)
-  // Approvals: approvers with the permission, or with requests to process.
-  assert.equal(hidden('OpsAssetApprovals'), true)
-  store.getters['opsWorkspace/approvalCount'] = 2
-  assert.equal(hidden('OpsAssetApprovals'), false)
-  store.getters['opsWorkspace/approvalCount'] = 0
-  granted.add(opsWorkspace.APPROVE_PERM)
-  assert.equal(hidden('OpsAssetApprovals'), false)
-  granted.clear()
-  // Administrators of the automatic approval rules, without approving requests themselves.
-  granted.add('workspaces.view_workspaceassetautoapprovalrule')
-  assert.equal(hidden('OpsAssetApprovals'), false)
-  granted.clear()
   perms.isTeam = false
   perms.quickRun = true
 })

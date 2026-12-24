@@ -5798,7 +5798,8 @@
     "CurrentWorkspace": "Espace actuel",
     "Execution": "Exécution",
     "Schedule": "Planification",
-    "MyWorkspaces": "Mes espaces"
+    "MyWorkspaces": "Mes espaces",
+    "PersonalMembersHelp": "Vous êtes seul dans votre espace personnel. Passez à un espace d’équipe pour voir ses membres."
   },
   "OpsLibrary": {
     "Title": "Marché de modèles",

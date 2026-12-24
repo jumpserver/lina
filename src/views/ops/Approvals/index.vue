@@ -1,80 +1,81 @@
 <template>
-  <TabPage v-model:active-menu="activeMenu" :submenu="submenu">
-    <template #badge="{ tab }">
-      <el-badge
-        v-if="tab === 'pending' && approvalCount > 0"
-        :value="approvalCount"
-        size="small"
-        type="primary"
-      />
-    </template>
-    <AutoApprovalRuleList v-if="activeMenu === 'rules'" key="rules" />
-    <template v-else>
-      <el-alert
-        v-if="activeMenu !== 'pending'"
-        type="info"
-        :closable="false"
-        class="ops-approvals__help"
-      >
-        {{ $t('OpsWorkspace.ProcessedRequestsHelp') }}
-      </el-alert>
-      <WorkspaceAssetRequests
-        v-if="activeMenu === 'pending'"
-        key="pending"
-        approvable
-        :mine-only="false"
-      />
-      <WorkspaceAssetRequests v-else :key="activeMenu" :mine-only="false" :status="activeMenu" />
-    </template>
-  </TabPage>
+  <div>
+    <div class="approval-filters">
+      <el-radio-group v-model="status" :aria-label="$t('Status')">
+        <el-radio-button value="pending">{{ $t('OpsWorkspace.PendingRequests') }}</el-radio-button>
+        <el-radio-button value="approved">{{ $t('OpsWorkspace.StatusApproved') }}</el-radio-button>
+        <el-radio-button value="rejected">{{ $t('Rejected') }}</el-radio-button>
+      </el-radio-group>
+      <el-select v-if="workspace" v-model="scope" :aria-label="$t('OpsWorkspace.Workspace')">
+        <el-option value="all" :label="$t('OpsWorkspace.AllTeamWorkspaces')" />
+        <el-option value="current" :label="$t('OpsWorkspace.CurrentWorkspace')" />
+      </el-select>
+    </div>
+    <el-alert v-if="status !== 'pending'" type="info" :closable="false" class="approval-help">
+      {{ $t('OpsWorkspace.ProcessedRequestsHelp') }}
+    </el-alert>
+    <WorkspaceAssetRequests
+      :key="`${scope}:${status}`"
+      :workspace="scope === 'current' ? workspace : null"
+      :approvable="scope === 'all' && status === 'pending'"
+      :mine-only="false"
+      :status="status"
+    />
+  </div>
 </template>
 
 <script>
-import { defineAsyncComponent } from 'vue'
-import { TabPage } from '@/layout/components'
 import WorkspaceAssetRequests from '@/views/ops/Workspace/components/WorkspaceAssetRequests.vue'
 
-/**
- * Asset requests to approve, in every team workspace of the organization where the
- * user approves requests, member or not, and the processed ones. Site messages to
- * approvers link here. Organization administrators also manage the automatic approval
- * rules here (`?tab=rules`), formerly in the console.
- */
 export default {
   name: 'OpsAssetApprovals',
-  components: {
-    TabPage,
-    WorkspaceAssetRequests,
-    AutoApprovalRuleList: defineAsyncComponent(
-      () => import('@/views/ops/WorkspaceAdmin/AutoApprovalRuleList.vue')
-    )
-  },
-  data() {
-    return {
-      activeMenu: 'pending',
-      submenu: [
-        { title: this.$t('OpsWorkspace.PendingRequests'), name: 'pending' },
-        { title: this.$t('OpsWorkspace.StatusApproved'), name: 'approved' },
-        { title: this.$t('Rejected'), name: 'rejected' },
-        {
-          title: this.$t('OpsWorkspace.AutoApprovalRules'),
-          name: 'rules',
-          helpTip: this.$t('OpsWorkspace.AutoApprovalRulesHelp'),
-          hidden: () => !this.$hasPerm('workspaces.view_workspaceassetautoapprovalrule')
-        }
-      ]
-    }
+  components: { WorkspaceAssetRequests },
+  props: {
+    workspace: { type: Object, default: null }
   },
   computed: {
-    approvalCount() {
-      return this.$store.getters['opsWorkspace/approvalCount']
+    status: {
+      get() {
+        const value = this.$route.query.approvalStatus
+        return ['approved', 'rejected'].includes(value) ? value : 'pending'
+      },
+      set(value) {
+        this.updateFilter('approvalStatus', value)
+      }
+    },
+    scope: {
+      get() {
+        return this.workspace && this.$route.query.approvalScope === 'current' ? 'current' : 'all'
+      },
+      set(value) {
+        this.updateFilter('approvalScope', value)
+      }
+    }
+  },
+  methods: {
+    updateFilter(key, value) {
+      const { path, query, hash } = this.$route
+      this.$router.replace({ path, query: { ...query, [key]: value }, hash })
     }
   }
 }
 </script>
 
 <style lang="scss" scoped>
-.ops-approvals__help {
+.approval-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  .el-select {
+    width: 200px;
+    max-width: 100%;
+  }
+}
+
+.approval-filters,
+.approval-help {
   margin-bottom: 12px;
 }
 </style>

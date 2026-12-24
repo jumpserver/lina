@@ -5707,7 +5707,8 @@
     "CurrentWorkspace": "현재 워크스페이스",
     "Execution": "실행",
     "Schedule": "일정",
-    "MyWorkspaces": "내 워크스페이스"
+    "MyWorkspaces": "내 워크스페이스",
+    "PersonalMembersHelp": "개인 공간에는 본인만 있습니다. 구성원을 보려면 팀 공간으로 전환하세요."
   },
   "OpsLibrary": {
     "Title": "템플릿 마켓",

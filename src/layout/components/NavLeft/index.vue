@@ -28,6 +28,7 @@
           v-for="route in currentViewRoute.children"
           :key="route.path"
           :base-path="route.path"
+          :class="{ 'sidebar-bottom': route.meta?.sidebarBottom }"
           :collapse="isCollapse"
           :item="route"
         />
@@ -207,6 +208,29 @@ export default {
           }
         }
       }
+    }
+  }
+
+  // A bottom item stays in the scrollable menu on short screens.
+  .menu-wrap:has(.sidebar-bottom) {
+    :deep(.el-scrollbar__view),
+    .left-menu {
+      display: flex;
+      flex-direction: column;
+    }
+
+    :deep(.el-scrollbar__view) {
+      min-height: 100%;
+    }
+
+    .left-menu {
+      flex: 1 0 auto;
+    }
+
+    .sidebar-bottom {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid var(--menu-border, var(--el-border-color));
     }
   }
 

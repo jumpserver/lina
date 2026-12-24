@@ -442,12 +442,13 @@ test('asset request lists are filtered by the backend', () => {
   )
 })
 
-test('the approvals entry follows the permission or the pending count', () => {
+test('approvals are visible for administrators, designated approvers and users with pending requests', () => {
   assert.equal(responseCount({ count: 3, results: [{}] }), 3)
   assert.equal(responseCount([{}, {}]), 2)
   assert.equal(responseCount(null), 0)
   assert.equal(shouldShowApprovals({ hasPerm: true, count: 0 }), true)
   assert.equal(shouldShowApprovals({ hasPerm: false, count: 2 }), true)
+  assert.equal(shouldShowApprovals({ hasPerm: false, count: 0, isApprover: true }), true)
   assert.equal(shouldShowApprovals({ hasPerm: false, count: 0 }), false)
   // Not counted yet.
   assert.equal(shouldShowApprovals({ hasPerm: false, count: null }), false)

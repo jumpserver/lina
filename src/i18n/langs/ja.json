@@ -5711,7 +5711,8 @@
     "CurrentWorkspace": "現在のワークスペース",
     "Execution": "実行",
     "Schedule": "スケジュール",
-    "MyWorkspaces": "自分のワークスペース"
+    "MyWorkspaces": "自分のワークスペース",
+    "PersonalMembersHelp": "個人スペースのメンバーは自分だけです。メンバーを確認するにはチームスペースに切り替えてください。"
   },
   "OpsLibrary": {
     "Title": "テンプレートマーケット",

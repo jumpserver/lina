@@ -1,5 +1,17 @@
 <template>
-  <TabPage v-model:active-menu="activeMenu" :submenu="submenu">
+  <TabPage
+    v-model:active-menu="activeMenu"
+    :submenu="submenu"
+    :clear-query-keys-on-tab-change="['approvalScope', 'approvalStatus']"
+  >
+    <template #badge="{ tab }">
+      <el-badge
+        v-if="tab === 'approvals' && approvalCount > 0"
+        :value="approvalCount"
+        size="small"
+        type="primary"
+      />
+    </template>
     <template v-if="activeMenu === 'settings'">
       <WorkspaceInfo
         v-if="perms.isTeam"
@@ -15,6 +27,37 @@
         </template>
       </TwoCol>
     </template>
+    <el-empty
+      v-else-if="activeMenu === 'members' && !perms.isTeam"
+      :description="$t('OpsWorkspace.PersonalMembersHelp')"
+    >
+      <div class="personal-member-actions">
+        <el-select
+          v-if="teams.length"
+          filterable
+          :placeholder="$t('OpsWorkspace.Switch')"
+          :aria-label="$t('OpsWorkspace.Switch')"
+          @change="openTeamMembers"
+        >
+          <el-option
+            v-for="team in teamOptions"
+            :key="team.id"
+            :value="team.id"
+            :label="team.label"
+          />
+        </el-select>
+        <el-button
+          @click="
+            $router.push({ name: 'OpsWorkspaceList', query: canViewTeams ? { tab: 'team' } : {} })
+          "
+        >
+          {{ canViewTeams ? $t('OpsWorkspace.TeamWorkspaces') : $t('OpsWorkspace.AllWorkspaces') }}
+        </el-button>
+        <el-button v-if="canCreate" type="primary" @click="showCreateDialog = true">
+          {{ $t('OpsWorkspace.CreateTeam') }}
+        </el-button>
+      </div>
+    </el-empty>
     <WorkspaceMembers
       v-else-if="activeMenu === 'members'"
       key="members"
@@ -37,13 +80,11 @@
       :workspace="current"
       :can-request="perms.edit"
     />
-    <WorkspaceAssetRequests
-      v-else-if="activeMenu === 'pending'"
-      key="pending"
-      :workspace="current"
-      :mine-only="false"
-      status="pending"
+    <AssetApprovals
+      v-else-if="activeMenu === 'approvals'"
+      :workspace="perms.isTeam ? current : null"
     />
+    <AutoApprovalRuleList v-else-if="activeMenu === 'rules'" />
     <WorkspaceFormDialog
       v-if="showCreateDialog"
       v-model:visible="showCreateDialog"
@@ -53,26 +94,36 @@
 </template>
 
 <script>
+import { defineAsyncComponent } from 'vue'
 import { mapGetters } from 'vuex'
 import { QuickActions } from '@/components'
 import DetailCard from '@/components/Cards/DetailCard/index.vue'
 import { TabPage } from '@/layout/components'
 import TwoCol from '@/layout/components/Page/TwoColPage.vue'
-import { isUserInList, JOB_CONSOLE_HOME, PERSONAL_WORKSPACE_REF } from '@/utils/jms/opsWorkspace'
+import {
+  APPROVAL_PAGE_PERMS,
+  isTeamWorkspace,
+  isUserInList,
+  JOB_CONSOLE_HOME,
+  PERSONAL_WORKSPACE_REF,
+  shouldShowApprovals
+} from '@/utils/jms/opsWorkspace'
+import AssetApprovals from '../Approvals/index.vue'
 import WorkspaceAssetPool from './components/WorkspaceAssetPool.vue'
 import WorkspaceAssetRequests from './components/WorkspaceAssetRequests.vue'
 import WorkspaceFormDialog from './components/WorkspaceFormDialog.vue'
 import WorkspaceInfo from './components/WorkspaceInfo.vue'
 import WorkspaceMembers from './components/WorkspaceMembers.vue'
 
-/**
- * The current workspace, as tabs: its settings (or how the personal workspace differs
- * from team workspaces), and for team workspaces the members, the asset pool, the user's
- * asset requests and those to approve. `/jobs/members` and `/jobs/pool` open their tab.
- */
+// Team resources follow the current workspace. The approvals inbox also covers teams
+// the approver has not joined, so it is available from the personal workspace too.
 export default {
   name: 'OpsWorkspaceSettings',
   components: {
+    AssetApprovals,
+    AutoApprovalRuleList: defineAsyncComponent(
+      () => import('../WorkspaceAdmin/AutoApprovalRuleList.vue')
+    ),
     DetailCard,
     QuickActions,
     TabPage,
@@ -90,7 +141,7 @@ export default {
       showCreateDialog: false,
       submenu: [
         { title: this.$t('Basic'), name: 'settings' },
-        { title: this.$t('Members'), name: 'members', hidden: notTeam },
+        { title: this.$t('Members'), name: 'members' },
         { title: this.$t('OpsWorkspace.AssetPool'), name: 'pool', hidden: notTeam },
         {
           title: this.$t('OpsWorkspace.MyRequests'),
@@ -98,22 +149,48 @@ export default {
           hidden: () => notTeam() || !this.perms.edit
         },
         {
-          title: this.$t('OpsWorkspace.PendingRequests'),
-          name: 'pending',
-          hidden: () => notTeam() || !this.canApprove
+          title: this.$t('OpsWorkspace.AssetApprovals'),
+          name: 'approvals',
+          hidden: () => !this.showApprovals
+        },
+        {
+          title: this.$t('OpsWorkspace.AutoApprovalRules'),
+          name: 'rules',
+          helpTip: this.$t('OpsWorkspace.AutoApprovalRulesHelp'),
+          hidden: () => !this.$hasPerm('workspaces.view_workspaceassetautoapprovalrule')
         }
       ]
     }
   },
   computed: {
-    ...mapGetters('opsWorkspace', ['current', 'perms']),
-    canApprove() {
-      // Workspace approvers, else organization administrators with the approve permission.
+    ...mapGetters('opsWorkspace', ['current', 'perms', 'workspaces', 'approvalCount']),
+    teams() {
+      return this.workspaces.filter(isTeamWorkspace)
+    },
+    teamOptions() {
+      return this.teams.map((team) => ({
+        id: team.id,
+        label:
+          this.$store.getters.currentOrgIsRoot && team.org_name
+            ? `${team.name} (${team.org_name})`
+            : team.name
+      }))
+    },
+    canViewTeams() {
+      return this.$hasPerm('workspaces.view_workspace')
+    },
+    showApprovals() {
+      // A notification can arrive before the pending count loads. Keep the inbox open
+      // after the final request is processed too. The API filters requests by user.
+      if (this.$route.query.tab === 'approvals') return true
       const userId = this.$store.state.users.profile.id
-      return (
-        isUserInList(this.current.asset_approvers, userId) ||
-        this.$hasPerm('workspaces.approve_workspaceassetrequest')
-      )
+      return shouldShowApprovals({
+        hasPerm: APPROVAL_PAGE_PERMS.some((perm) => this.$hasPerm(perm)),
+        count: this.approvalCount,
+        isApprover:
+          isUserInList(this.current?.asset_approvers, userId) ||
+          this.teams.some((team) => isUserInList(team.asset_approvers, userId))
+      })
     },
     canCreate() {
       return this.$hasPerm('workspaces.add_workspace') && !this.$store.getters.currentOrgIsRoot
@@ -152,11 +229,17 @@ export default {
     }
   },
   methods: {
+    openTeamMembers(id) {
+      return this.$router.push({
+        name: 'OpsWorkspaceSettings',
+        query: { oid: this.$route.query.oid, workspace: id, tab: 'members' }
+      })
+    },
     reloadWorkspaces() {
       return this.$store.dispatch('opsWorkspace/load', { force: true })
     },
     onCreated(workspace) {
-      // New workspaces are team workspaces: open the overview of the new one.
+      if (this.activeMenu === 'members') return this.openTeamMembers(workspace.id)
       this.$store.dispatch('opsWorkspace/switchTo', { ref: workspace.id, path: JOB_CONSOLE_HOME })
     },
     onDeleted() {
@@ -168,3 +251,22 @@ export default {
   }
 }
 </script>
+
+<style lang="scss" scoped>
+.personal-member-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  .el-select {
+    width: 220px;
+    max-width: 100%;
+  }
+
+  .el-button {
+    margin: 0;
+  }
+}
+</style>

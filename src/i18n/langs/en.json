@@ -5730,7 +5730,8 @@
     "CurrentWorkspace": "Current workspace",
     "Execution": "Execution",
     "Schedule": "Schedule",
-    "MyWorkspaces": "My workspaces"
+    "MyWorkspaces": "My workspaces",
+    "PersonalMembersHelp": "Personal workspaces have no other members. Switch to a team workspace to view its members."
   },
   "OpsLibrary": {
     "Title": "Template market",
