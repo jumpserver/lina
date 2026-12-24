@@ -1,280 +1,203 @@
 <template>
-  <div class="ops-quick-run-pane">
+  <div class="transfer-main">
     <ConfirmRunAssetsDialog
-      v-model:visible="showConfirmRunAssetsDialog"
+      v-if="confirmation"
+      visible
       :is-running="running"
-      :assets="classifiedAssets"
+      :assets="confirmation.classified"
+      :initial-selection="confirmation.assets"
+      :changes="confirmation.changes"
+      @update:visible="confirmation = null"
       @submit="onConfirmRunAsset"
     />
-    <el-alert
-      v-if="!workspacePerms.quickRun"
-      class="transfer-blocked"
-      type="warning"
-      :closable="false"
-      :title="$t('OpsWorkspace.QuickRunNotAllowed')"
-      show-icon
-    />
-    <div class="transfer-workspace">
-      <!-- Team workspaces upload to assets of their pool granted for file upload. -->
-      <WorkspacePoolAssetPicker
-        v-if="workspacePerms.isTeam"
-        class="target-picker"
-        action="upload"
-        :disabled="running"
-        @change="(assets) => handleSelectAssets(assets)"
-      />
-      <SelectJobAssetDialog
-        v-else
-        class="target-picker"
-        base-url="/api/v1/perms/users/self/assets/?category__in!=database,web"
-        :default-page-size="50"
-        :disabled="running"
-        sidebar
-        @change="handleSelectAssets"
-      />
-      <div class="transfer-main">
-        <section class="transfer-card config-card">
-          <div class="fields">
-            <div>
-              <label for="transfer-account"
-                >{{ $t('Account') }} <span class="required">*</span></label
-              >
-              <el-autocomplete
-                id="transfer-account"
-                v-model="runas"
-                :disabled="running"
-                :fetch-suggestions="runAsInput.el.query"
-                :placeholder="runAsInput.placeholder"
-              />
-            </div>
-            <div>
-              <label for="transfer-policy"
-                >{{ $t('RunasPolicy') }}
-                <el-tooltip :content="$t('RunasPolicyHelpText')" placement="top">
-                  <el-icon tabindex="0" :aria-label="$t('RunasPolicyHelpText')"
-                    ><InfoFilled
-                  /></el-icon>
-                </el-tooltip>
-              </label>
-              <el-select id="transfer-policy" v-model="runasPolicy" :disabled="running">
-                <el-option
-                  v-for="option in runasPolicyOptions"
-                  :key="option.value"
-                  :label="option.label"
-                  :value="option.value"
-                />
-              </el-select>
-            </div>
-            <div class="directory">
-              <label for="transfer-path">{{ $t('TicketTransferTargetDirectory') }}</label>
-              <el-input
-                id="transfer-path"
-                v-model="dstPath"
-                :disabled="running"
-                :placeholder="$t('EnterUploadPath')"
-              >
-                <template #prepend>/tmp/</template>
-              </el-input>
-            </div>
-          </div>
-        </section>
-
-        <section
-          class="transfer-card file-uploader"
-          :class="{ 'has-files': uploadFileList.length }"
+    <section class="transfer-card file-uploader" :class="{ 'has-files': uploadFileList.length }">
+      <div class="directory">
+        <label for="transfer-path">{{ $t('TicketTransferTargetDirectory') }}</label>
+        <el-input
+          id="transfer-path"
+          v-model="dstPath"
+          :disabled="busy"
+          :placeholder="$t('EnterUploadPath')"
         >
-          <div class="file-heading">
-            <h2>
-              {{ $t('SelectFile') }}<span class="count">{{ uploadFileList.length }}</span>
-              <span v-if="uploadFileList.length" class="total-size">{{ totalFileSizeText }}</span>
-            </h2>
-            <el-button v-if="uploadFileList.length && !running" link @click="clearAllFiles">{{
-              $t('ClearSelection')
-            }}</el-button>
+          <template #prepend>/tmp/</template>
+        </el-input>
+      </div>
+      <div class="file-heading">
+        <h2>
+          {{ $t('SelectFile') }}<span class="count">{{ uploadFileList.length }}</span>
+          <span v-if="uploadFileList.length" class="total-size">{{ totalFileSizeText }}</span>
+        </h2>
+        <el-button v-if="uploadFileList.length && !busy" link @click="clearAllFiles">{{
+          $t('ClearSelection')
+        }}</el-button>
+      </div>
+      <el-upload
+        ref="upload"
+        v-model:file-list="uploadFileList"
+        class="uploader-body"
+        :auto-upload="false"
+        :disabled="busy"
+        :on-change="onFileChange"
+        action=""
+        drag
+        multiple
+      >
+        <div v-if="uploadFileList.length" class="dropzone-compact">
+          <el-icon><Plus /></el-icon>
+          <span>{{ $t('DragUploadFileInfo') }}</span>
+          <span class="uploader-limit">{{
+            $t('UploadFileLthHelpText', { limit: sizeLimitMb })
+          }}</span>
+        </div>
+        <template v-else>
+          <el-icon class="uploader-icon"><Upload /></el-icon>
+          <div class="el-upload__text">{{ $t('DragUploadFileInfo') }}</div>
+          <div class="uploader-limit">
+            {{ $t('UploadFileLthHelpText', { limit: sizeLimitMb }) }}
           </div>
-          <el-upload
-            v-if="ready"
-            ref="upload"
-            v-model:file-list="uploadFileList"
-            class="uploader-body"
-            :auto-upload="false"
-            :disabled="running"
-            :on-change="onFileChange"
-            action=""
-            drag
-            multiple
-          >
-            <div v-if="uploadFileList.length" class="dropzone-compact">
-              <el-icon><Plus /></el-icon>
-              <span>{{ $t('DragUploadFileInfo') }}</span>
-              <span class="uploader-limit">{{
-                $t('UploadFileLthHelpText', { limit: sizeLimitMb })
-              }}</span>
-            </div>
-            <template v-else>
-              <el-icon class="uploader-icon"><Upload /></el-icon>
-              <div class="el-upload__text">{{ $t('DragUploadFileInfo') }}</div>
-              <div class="uploader-limit">
-                {{ $t('UploadFileLthHelpText', { limit: sizeLimitMb }) }}
-              </div>
-            </template>
-            <template #file="{ file }">
-              <div class="file-row" :class="{ duplicate: file.isSame, oversize: isOversize(file) }">
-                <el-icon><Document /></el-icon
-                ><span class="filename" :title="file.name">{{ file.name }}</span>
-                <el-tag v-if="file.isSame" type="danger" size="small" disable-transitions>{{
-                  $t('DuplicateFileExists').split(/[,，]/)[0]
-                }}</el-tag>
-                <el-tag
-                  v-else-if="isOversize(file)"
-                  type="danger"
-                  size="small"
-                  disable-transitions
-                  >{{ $t('FileSizeExceedsLimit') }}</el-tag
-                >
-                <span class="file-size">{{ formatFileSize(file.size) }}</span>
-                <el-button
-                  v-if="!running"
-                  link
-                  class="file-remove"
-                  :aria-label="$t('Remove') + ' ' + file.name"
-                  @click="removeFile(file)"
-                  ><el-icon><Close /></el-icon
-                ></el-button>
-              </div>
-            </template>
-          </el-upload>
-        </section>
+        </template>
+        <template #file="{ file }">
+          <div class="file-row" :class="{ duplicate: file.isSame, oversize: isOversize(file) }">
+            <el-icon><Document /></el-icon
+            ><span class="filename" :title="file.name">{{ file.name }}</span>
+            <el-tag v-if="file.isSame" type="danger" size="small" disable-transitions>{{
+              $t('DuplicateFileExists').split(/[,，]/)[0]
+            }}</el-tag>
+            <el-tag v-else-if="isOversize(file)" type="danger" size="small" disable-transitions>{{
+              $t('FileSizeExceedsLimit')
+            }}</el-tag>
+            <span class="file-size">{{ formatFileSize(file.size) }}</span>
+            <el-button
+              v-if="!busy"
+              link
+              class="file-remove"
+              :aria-label="$t('Remove') + ' ' + file.name"
+              @click="removeFile(file)"
+              ><el-icon><Close /></el-icon
+            ></el-button>
+          </div>
+        </template>
+      </el-upload>
+      <RunActions
+        upload
+        :running="running"
+        :checking="checking"
+        :stopping="stopping"
+        :disabled="
+          !!blockingReason ||
+          $store.getters.currentOrgIsRoot ||
+          !$hasPerm('ops.add_jobtemplate') ||
+          !workspacePerms.quickRun
+        "
+        @run="execute"
+        @stop="stopTransfer"
+      >
+        <div v-if="showProgress" class="upload-progress">
+          <div class="status-info">
+            <span>{{ $t('Uploading') }} {{ progressLength }}%</span>
+            <span>{{ speedText }} · {{ loadedSize }} / {{ totalSize }}</span>
+          </div>
+          <el-progress :percentage="progressLength" :show-text="false" :stroke-width="6" />
+        </div>
+        <div v-else-if="running" class="action-summary">
+          {{ $t('Running') }} · {{ executionInfo.timeCost }}s
+        </div>
+        <div v-else class="action-summary">
+          <span v-if="transferCancelled">{{ $t('OperationCanceled') }}</span>
+          <span v-else-if="blockingReason" class="hint">{{ blockingReason }}</span>
+          <span v-else :title="transferSummary">{{ transferSummary }}</span>
+        </div>
+      </RunActions>
+    </section>
 
-        <IBox
-          v-show="running || executionInfo.status || transferCancelled"
-          title="Result"
-          class="output-box"
-        >
-          <template #header>
-            <div class="output-header">
-              <strong>{{ $t('Result') }}</strong>
-              <span v-if="transferCancelled" class="status-pill">{{
-                $t('OperationCanceled')
-              }}</span>
-              <span v-else-if="running" class="status-pill is-running">{{ $t('Running') }}</span>
-              <template v-else-if="executionInfo.status">
-                <span
-                  v-for="group in resultGroups"
-                  :key="group.label"
-                  class="status-pill"
-                  :class="group.tone"
-                  >{{ $t(group.label) }} {{ group.rows.length }}</span
-                >
-                <span v-if="!resultGroups.length" class="status-pill">{{ $t(statusLabel) }}</span>
-              </template>
-              <el-button
-                v-if="hasFailure"
-                link
-                type="primary"
-                :aria-expanded="showLog"
-                @click="showLog = !showLog"
-                >{{ $t('Log') }}</el-button
-              >
-              <div v-show="showLog" :ref="setOutputToolbar" class="output-toolbar" />
-            </div>
-          </template>
-          <div v-if="!showLog" class="result-list">
-            <p v-if="resultError" class="status_danger">{{ resultError }}</p>
-            <details
+    <IBox
+      v-show="running || executionInfo.status || transferCancelled"
+      title="Result"
+      class="output-box"
+    >
+      <template #header>
+        <div class="output-header">
+          <strong>{{ $t('Result') }}</strong>
+          <span v-if="transferCancelled" class="status-pill">{{ $t('OperationCanceled') }}</span>
+          <span v-else-if="running" class="status-pill is-running">{{ $t('Running') }}</span>
+          <template v-else-if="executionInfo.status">
+            <span
               v-for="group in resultGroups"
               :key="group.label"
-              :open="group.label === 'Failed'"
+              class="status-pill"
+              :class="group.tone"
+              >{{ $t(group.label) }} {{ group.rows.length }}</span
             >
-              <summary :class="group.tone">{{ $t(group.label) }} ({{ group.rows.length }})</summary>
-              <div v-for="row in group.rows" :key="row.host" class="result-row">
-                <strong>{{ row.host }}</strong
-                ><span v-if="row.reason">{{ row.reason }}</span>
-              </div>
-            </details>
-          </div>
-          <div v-show="showLog" class="output">
-            <Term
-              ref="xterm"
-              fit-on-resize
-              :toolbar-target="outputToolbar"
-              :show-tool-bar="true"
-              :xterm-config="xtermConfig"
-            />
-          </div>
-        </IBox>
-
-        <footer class="transfer-card action-bar">
-          <div v-if="showProgress" class="upload-progress" role="status">
-            <div class="status-info">
-              <span>{{ $t('Uploading') }} {{ progressLength }}%</span>
-              <span>{{ speedText }} · {{ loadedSize }} / {{ totalSize }}</span>
-            </div>
-            <el-progress :percentage="progressLength" :show-text="false" :stroke-width="6" />
-          </div>
-          <div v-else-if="running" class="action-summary" role="status">
-            {{ $t('Running') }} · {{ executionInfo.timeCost }}s
-          </div>
-          <div v-else class="action-summary">
-            <span v-if="transferCancelled" role="status">{{ $t('OperationCanceled') }}</span>
-            <span v-else-if="blockingReason" class="hint">{{ blockingReason }}</span>
-            <span v-else :title="transferSummary">{{ transferSummary }}</span>
-          </div>
+            <span v-if="!resultGroups.length" class="status-pill">{{ $t(statusLabel) }}</span>
+          </template>
           <el-button
-            :type="running ? 'danger' : 'primary'"
-            size="default"
-            :loading="stopping"
-            :disabled="
-              !running &&
-              (!!blockingReason ||
-                $store.getters.currentOrgIsRoot ||
-                !$hasPerm('ops.add_jobtemplate') ||
-                !workspacePerms.quickRun)
-            "
-            @click="running ? stopTransfer() : execute()"
+            v-if="hasFailure"
+            link
+            type="primary"
+            :aria-expanded="showLog"
+            @click="showLog = !showLog"
+            >{{ $t('Log') }}</el-button
           >
-            <el-icon v-if="!stopping"
-              ><component :is="running ? 'VideoPause' : 'Upload'"
-            /></el-icon>
-            {{ running ? $t('Stop') : $t('Transfer') }}
-          </el-button>
-        </footer>
+          <div v-show="showLog" :ref="setOutputToolbar" class="output-toolbar" />
+        </div>
+      </template>
+      <div v-if="!showLog" class="result-list">
+        <p v-if="resultError" class="status_danger">{{ resultError }}</p>
+        <details v-for="group in resultGroups" :key="group.label" :open="group.label === 'Failed'">
+          <summary :class="group.tone">{{ $t(group.label) }} ({{ group.rows.length }})</summary>
+          <div v-for="row in group.rows" :key="row.host" class="result-row">
+            <strong>{{ row.host }}</strong
+            ><span v-if="row.reason">{{ row.reason }}</span>
+          </div>
+        </details>
       </div>
-    </div>
+      <div v-show="showLog" class="output">
+        <Term
+          ref="xterm"
+          fit-on-resize
+          :toolbar-target="outputToolbar"
+          :show-tool-bar="true"
+          :xterm-config="xtermConfig"
+        />
+      </div>
+    </IBox>
   </div>
 </template>
 
 <script>
+import RunActions from '../QuickRun/RunActions.vue'
 import Term from '@/components/Widgets/Term'
 import IBox from '@/components/Common/IBox/index.vue'
 import { createJobTemplate, getTaskDetail, JobUploadFile, cancelFileUpload } from '@/api/ops'
 import { formatFileSize } from '@/utils/common/index'
 import store from '@/store'
-import SelectJobAssetDialog from '@/views/ops/Adhoc/components/SelectJobAssetDialog.vue'
+import { checkTargets, quickRequest } from '../QuickRun/targets'
 import ConfirmRunAssetsDialog from '@/views/ops/Adhoc/components/ConfirmRunAssetsDialog.vue'
-import WorkspacePoolAssetPicker from '@/views/ops/Workspace/components/WorkspacePoolAssetPicker.vue'
-import { isJobConsolePath } from '@/utils/jms/opsWorkspace'
 import * as _ from 'lodash-es'
 
 export default {
   name: 'FileTransfer',
+  props: {
+    targets: { type: Object, required: true },
+    runas: String,
+    runasPolicy: String,
+    workspacePerms: { type: Object, required: true }
+  },
+  emits: ['busy'],
   components: {
+    RunActions,
     ConfirmRunAssetsDialog,
-    WorkspacePoolAssetPicker,
-    SelectJobAssetDialog,
     IBox,
     Term
   },
   data() {
     return {
-      ready: true,
       outputToolbar: null,
       running: false,
       stopping: false,
       transferCancelled: false,
       currentJobId: '',
       uploadController: null,
-      currentStatus: '',
       currentTaskId: '',
       executionInfo: {
         status: '',
@@ -282,36 +205,9 @@ export default {
         cancel: 0
       },
       xtermConfig: {},
-      runas: '',
-      runasPolicy: 'skip',
-      runasPolicyOptions: [
-        { label: this.$tc('Skip'), value: 'skip' },
-        { label: this.$tc('PrivilegedFirst'), value: 'privileged_first' },
-        { label: this.$tc('PrivilegedOnly'), value: 'privileged_only' }
-      ],
+      checking: false,
+      confirmation: null,
       dstPath: '',
-      runAsInput: {
-        placeholder: this.$tc('EnterRunUser'),
-        el: {
-          query: (query, cb) => {
-            const { hosts, nodes } = this.getSelectedNodesAndHosts()
-            cb([]) // 先返回空，避免输入时出现下拉闪烁
-            this.$axios
-              .post('/api/v1/ops/username-hints/', {
-                nodes: nodes,
-                assets: hosts,
-                query: query,
-                action: 'upload'
-              })
-              .then((data) => {
-                const ns = data.map((item) => {
-                  return { value: item.username }
-                })
-                cb(ns)
-              })
-          }
-        }
-      },
       progressLength: 0,
       showProgress: false,
       uploadFileList: [],
@@ -321,21 +217,20 @@ export default {
       showLog: false,
       speedText: '',
       loadedSize: '',
-      totalSize: '',
-      selectHosts: [],
-      showConfirmRunAssetsDialog: false,
-      classifiedAssets: {
-        error: [],
-        runnable: []
-      }
+      totalSize: ''
+    }
+  },
+  watch: {
+    busy(value) {
+      this.$emit('busy', value)
     }
   },
   computed: {
-    // Upload jobs run in the workspace chosen in the job console, or in the personal
-    // workspace when opened from the workbench menu (no workspace header is sent there).
-    workspacePerms() {
-      if (isJobConsolePath(this.$route.path)) return this.$store.getters['opsWorkspace/perms']
-      return this.$store.getters['opsWorkspace/personalPerms']
+    busy() {
+      return this.running || this.checking || !!this.confirmation
+    },
+    targetCount() {
+      return new Set([...this.targets.assets, ...this.targets.inheritedIds]).size
     },
     statusLabel() {
       return (
@@ -367,7 +262,7 @@ export default {
       return '/tmp/' + (this.dstPath || '').replace(/^\/+/, '')
     },
     blockingReason() {
-      if (!this.selectHosts.length) return this.$t('RequiredAssetOrNode')
+      if (!this.targetCount) return this.$t('RequiredAssetOrNode')
       if (!this.uploadFileList.length) return this.$t('RequiredUploadFile').replace(/[!！]$/, '')
       if (!this.runas) return this.$t('RequiredRunas')
       if (this.uploadFileList.some((file) => file.isSame)) return this.$t('DuplicateFileExists')
@@ -380,7 +275,7 @@ export default {
       return this.$t('FileTransferSummary', {
         files: this.uploadFileList.length,
         size: this.totalFileSizeText,
-        assets: this.selectHosts.length,
+        assets: this.targetCount,
         account: this.runas,
         path: this.targetPath
       })
@@ -490,7 +385,7 @@ export default {
       this.xterm.write(msg)
       msg = JSON.stringify({ task: this.currentTaskId })
       if (this.ws.readyState === WebSocket.OPEN) this.ws.send(msg)
-      else this.scheduleTaskStatus()
+      this.scheduleTaskStatus(5000)
     },
     setButtonLoading() {
       this.running = true
@@ -503,11 +398,6 @@ export default {
       this.executionInfo.cancel = setInterval(() => {
         this.executionInfo.timeCost += 1
       }, 1000)
-    },
-    getSelectedNodesAndHosts() {
-      const hosts = this.selectHosts
-      const nodes = []
-      return { hosts, nodes }
     },
     truncateFileName(fullName) {
       const maxLength = 130 // 显示的最大字符数
@@ -549,9 +439,8 @@ export default {
     formatSpeed(bps) {
       return `${this.formatFileSize(bps)}/s`
     },
-    execute() {
-      if (this.running) return
-      const { hosts, nodes } = this.getSelectedNodesAndHosts()
+    async execute() {
+      if (this.busy) return
       for (const file of this.uploadFileList) {
         if (file.isSame) {
           this.$message.error(this.$tc('DuplicateFileExists'))
@@ -569,7 +458,7 @@ export default {
         this.$message.error(this.$tc('RequiredUploadFile'))
         return
       }
-      if (hosts.length === 0 && nodes.length === 0) {
+      if (!this.targetCount) {
         this.$message.error(this.$tc('RequiredAssetOrNode'))
         return
       }
@@ -578,22 +467,18 @@ export default {
         return
       }
 
-      const payload = {
-        assets: hosts,
-        nodes: nodes,
-        module: 'shell',
-        type: 'upload_file',
-        runas: this.runas,
-        runas_policy: this.runasPolicy
-      }
-      this.$axios.post('/api/v1/ops/classified-hosts/', payload).then((data) => {
-        this.classifiedAssets = data
-        if (data.error.length === 0) {
-          this.onConfirmRunAsset(hosts)
+      this.checking = true
+      try {
+        const request = quickRequest(this.targets, this.runas, this.runasPolicy, 'shell', true)
+        const result = await checkTargets(this.$axios, request, this.targets.inheritedIds)
+        if (result.classified.error.length || result.changes) {
+          this.confirmation = result
         } else {
-          this.showConfirmRunAssetsDialog = true
+          await this.onConfirmRunAsset(result.assets)
         }
-      })
+      } finally {
+        this.checking = false
+      }
     },
     async onConfirmRunAsset(assets) {
       if (this.running) return
@@ -661,6 +546,7 @@ export default {
         })
         if (this.stopping || this.uploadController !== controller) return
         this.uploadController = null
+        this.showProgress = false
         this.executionInfo.status = 'running'
         this.currentTaskId = res.task_id
         this.xtermConfig = { taskId: this.currentTaskId, type: 'shortcut_cmd' }
@@ -711,9 +597,6 @@ export default {
       this.resetButtonState()
       clearInterval(this.executionInfo.cancel)
     },
-    handleSelectAssets(assets) {
-      this.selectHosts = assets
-    },
     clearAllFiles() {
       if (this.running) return
       this.$refs.upload.clearFiles()
@@ -724,35 +607,11 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.ops-quick-run-pane {
-  display: flex;
-  flex: 1 0 auto;
-  flex-direction: column;
-  gap: var(--page-section-gap, 8px);
-  min-height: 100%;
-}
-
-.transfer-blocked {
-  flex: none;
-  margin-bottom: 12px;
-}
-
-.transfer-workspace {
-  display: grid;
-  gap: 16px;
-  flex: 1 0 0px;
-  min-height: 0;
-  grid-template-columns: clamp(240px, 25%, 320px) minmax(0, 1fr);
-  color: var(--el-text-color-primary);
-}
-.transfer-workspace > .target-picker {
-  min-width: 0;
-  min-height: 0;
-}
 .transfer-main {
+  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
   min-width: 0;
   min-height: 0;
   overflow: auto;
@@ -768,7 +627,6 @@ export default {
 h2,
 .file-heading,
 .file-row,
-.action-bar,
 .status-info,
 .dropzone-compact,
 .output-header {
@@ -796,7 +654,6 @@ h2 {
   background: var(--el-fill-color);
 }
 .total-size,
-.fields label .el-icon,
 .file-size,
 .uploader-limit,
 .action-summary,
@@ -808,7 +665,6 @@ h2 {
   font-weight: normal;
   font-variant-numeric: tabular-nums;
 }
-.required,
 .status_danger {
   color: var(--el-color-danger);
 }
@@ -819,37 +675,19 @@ h2 {
   color: var(--el-color-warning);
 }
 
-/* Configuration */
-.fields {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1.4fr;
-  gap: 16px;
-}
-.fields > div {
-  min-width: 0;
-}
-.fields label {
+.directory {
   display: flex;
   align-items: center;
-  gap: 4px;
-  margin-bottom: 6px;
-  font-size: 13px;
-  font-weight: 500;
+  gap: 12px;
+  margin-bottom: 16px;
+  label {
+    flex: none;
+  }
 }
-.fields :deep(.el-autocomplete) {
-  width: 100%;
-}
-.fields :deep(.el-input) {
-  --el-input-height: 32px;
-}
-.fields :deep(.el-select__wrapper) {
-  min-height: 32px;
-}
-
 /* Files */
 .file-uploader {
   flex: 1 1 0;
-  min-height: 200px;
+  min-height: 310px;
   display: flex;
   flex-direction: column;
 }
@@ -905,7 +743,7 @@ h2 {
 .uploader-body :deep(.el-upload-list) {
   order: -1;
   flex: 0 1 auto;
-  min-height: 0;
+  min-height: 48px;
   margin: 0;
   overflow: auto;
   border: 1px solid var(--el-border-color-lighter);
@@ -953,18 +791,6 @@ h2 {
   color: var(--el-color-danger);
 }
 
-/* Action bar */
-.action-bar {
-  justify-content: space-between;
-  gap: 16px;
-  padding-block: 12px;
-}
-.action-summary,
-.upload-progress {
-  flex: 1;
-  min-width: 0;
-  font-size: 13px;
-}
 .action-summary > span {
   display: block;
   overflow: hidden;
@@ -979,14 +805,6 @@ h2 {
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
-.action-bar > .el-button {
-  flex: none;
-  min-width: 104px;
-}
-.el-button .el-icon {
-  margin-inline-end: 4px;
-}
-
 /* Result */
 .output-box {
   flex: 1 1 0;
@@ -1055,29 +873,17 @@ h2 {
   white-space: pre-wrap;
 }
 
-@media (max-width: 900px) {
-  .fields {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .directory {
-    grid-column: 1 / -1;
-  }
-}
-@media (max-width: 760px) {
-  .transfer-workspace {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
-  }
+@media (max-width: 767px) {
   .transfer-main {
+    flex: none;
     overflow: visible;
   }
-}
-@media (max-width: 600px) {
   .transfer-card {
     padding: 14px;
   }
-  .fields {
-    grid-template-columns: 1fr;
+  .directory {
+    display: grid;
+    gap: 6px;
   }
   .dropzone-compact .uploader-limit {
     display: none;

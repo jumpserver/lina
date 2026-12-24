@@ -33,11 +33,13 @@ export default {
   emits: ['change'],
   data() {
     return {
-      rows: [],
-      selectProps: poolAssetSelectProps(this.$t, this.action)
+      rows: []
     }
   },
   computed: {
+    selectProps() {
+      return poolAssetSelectProps(this.$t, this.action)
+    },
     selectedIds() {
       return this.rows.map((row) => row.id)
     }
@@ -48,7 +50,10 @@ export default {
   methods: {
     onConfirm(value, resources = []) {
       const rowsById = new Map(this.rows.map((row) => [row.id, row]))
-      for (const row of resources) rowsById.set(row.id, row)
+      for (const row of resources) {
+        const id = row.id ?? row.value
+        rowsById.set(id, { ...row, id })
+      }
       this.rows = value.map((id) => rowsById.get(id) || { id, name: id })
       this.emitChange()
     },

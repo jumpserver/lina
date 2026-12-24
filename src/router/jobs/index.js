@@ -83,7 +83,7 @@ export default {
       }
     },
     {
-      // Commands and file transfers, as tabs (`?tab=file`).
+      // Shared quick execution form, with old file transfer links (`?tab=file`).
       path: '/jobs/quick-job',
       name: 'QuickAdhoc',
       component: () => import('@/views/ops/QuickRun/index.vue'),

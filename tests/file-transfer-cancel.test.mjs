@@ -23,11 +23,9 @@ function setup(overrides = {}) {
   const calls = { cancel: [], uploads: [], output: [] }
   const imports = {
     Term: {},
-    Page: {},
+    RunActions: {},
     IBox: {},
-    SelectJobAssetDialog: {},
     ConfirmRunAssetsDialog: {},
-    WorkspacePoolAssetPicker: {},
     store,
     createJobTemplate: async () => ({ id: 'job-1' }),
     getTaskDetail: async () => ({}),

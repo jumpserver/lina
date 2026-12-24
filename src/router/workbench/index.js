@@ -59,7 +59,8 @@ export default {
         {
           path: 'file-transfer',
           name: 'FileTransfer',
-          component: () => import('@/views/ops/File/index'),
+          component: () => import('@/views/ops/QuickRun/index.vue'),
+          props: { fileOnly: true },
           meta: {
             title: i18n.t('FileTransfer'),
             icon: 'nav-transfer',
