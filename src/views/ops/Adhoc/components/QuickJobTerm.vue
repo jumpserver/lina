@@ -46,16 +46,16 @@
       </div>
       <div v-if="showToolBar" class="actions">
         <div v-for="(item, index) in toolbar" :key="index" class="action-item">
-          <el-tooltip
+          <el-button
             v-if="!item.isScrollButton || showScrollButton"
-            :disabled="$hideButtonTooltips"
-            :content="item.tip"
-            :show-after="500"
+            v-button-tooltip="item.tip"
+            size="small"
+            type="primary"
+            :aria-label="item.tip"
+            @click="item.callback()"
           >
-            <el-button size="small" type="primary" :aria-label="item.tip" @click="item.callback()">
-              <svg-icon :icon-class="item.icon" />
-            </el-button>
-          </el-tooltip>
+            <svg-icon :icon-class="item.icon" />
+          </el-button>
         </div>
       </div>
     </div>

@@ -78,13 +78,16 @@ export default {
         showMenuButton: true,
         showDragHandle: true,
         disableMove: isOrgRootNode,
-        contextMenuArrow: true,
+        alignContextMenuToRow: true,
         showAssetScope: true,
         showDefaultMenu: true,
         disableUpdate: isOrgRootNode,
         disableDelete: (node) => isOrgRootNode(node) || this.menuAssets.hasAny !== false,
         checkingDelete: (node) => !isOrgRootNode(node) && this.menuAssets.checkingTotal,
         prepareMenu: this.prepareNodeMenu,
+        reloadList: () => {
+          this.list.reloadRevision = (this.list.reloadRevision || 0) + 1
+        },
         selectSyncToRoute: false,
         menu: []
       },

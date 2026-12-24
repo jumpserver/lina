@@ -30,6 +30,7 @@
 </template>
 
 <script>
+import { h } from 'vue'
 import Icon from '@/components/Widgets/Icon'
 import $ from '@/utils/jquery-vendor'
 import { APP_ENV, withBaseApi } from '@/utils/env'
@@ -422,6 +423,7 @@ export default {
           await this.$confirm(msg, this.$t('NodeMoveConfirmTitle'), {
             customClass: 'tree-move-confirm',
             type: 'info',
+            icon: () => h(Icon, { icon: 'tree-nodes' }),
             confirmButtonText: this.$t('Confirm'),
             cancelButtonText: this.$t('Cancel')
           })

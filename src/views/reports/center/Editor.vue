@@ -101,7 +101,7 @@
                           class="chapter-drag-handle"
                           :disabled="busy"
                           :aria-label="$t('AuditReportDragChapter', { name: chapter.title })"
-                          :title="$t('AuditReportDragChapter', { name: chapter.title })"
+                          v-button-tooltip="$t('AuditReportDragChapter', { name: chapter.title })"
                           @keydown.up.prevent="moveChapter(index, -1)"
                           @keydown.down.prevent="moveChapter(index, 1)"
                         >

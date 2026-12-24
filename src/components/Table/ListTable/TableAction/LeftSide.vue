@@ -21,6 +21,14 @@ import * as _ from 'lodash-es'
 const defaultTrue = { type: [Boolean, Function, String], default: true }
 const defaultFalse = { type: [Boolean, Function, String], default: false }
 
+function withToolbarMenu(action) {
+  return {
+    ...bulkActionMenuProps,
+    ...action,
+    popperClass: ['table-bulk-action-dropdown', action.popperClass].filter(Boolean).join(' ')
+  }
+}
+
 export default {
   name: 'LeftSide',
   components: {
@@ -181,7 +189,10 @@ export default {
       const extras = this.compactActions
         ? this.extraActions.map((action) => ({ iconOnly: true, ...action }))
         : this.extraActions
-      const actions = [...this.defaultActions, ...extras]
+      // Element Plus anchors a split menu to the caret, so bottom-start follows its divider.
+      const actions = [...this.defaultActions, ...extras].map((action) =>
+        action?.split ? withToolbarMenu(action) : action
+      )
       return cleanActions(actions, true, {
         selectedRows: this.selectedRows,
         reloadTable: this.reloadTable
@@ -193,10 +204,8 @@ export default {
       }
       const actions = _.uniqBy([...this.extraMoreActions, ...this.defaultMoreActions], 'name')
       const title = this.moreActionsTitle || this.$t('MoreActions')
-      return {
-        ...bulkActionMenuProps,
+      return withToolbarMenu({
         name: 'moreActions',
-        popperClass: 'table-bulk-action-dropdown',
         title: this.compactActions ? '' : title,
         icon: this.compactActions ? 'action-more' : '',
         ariaLabel: title,
@@ -208,7 +217,7 @@ export default {
           reloadTable: this.reloadTable
         }),
         type: this.moreActionsType
-      }
+      })
     },
     hasSelectedRows() {
       return this.selectedRows.length > 0

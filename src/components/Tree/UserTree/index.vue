@@ -6,6 +6,7 @@
       'is-search-visible': treeSetting.showSearch && searchVisible
     }"
     class="user-tree"
+    data-tooltip-boundary
   >
     <TreeToolbar
       v-if="hasHeaderActions || $slots['tree-header']"

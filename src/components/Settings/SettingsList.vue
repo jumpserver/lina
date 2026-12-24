@@ -46,7 +46,6 @@
           :disabled="searchDisabled"
           clearable
           :placeholder="messages.searchPlaceholder || $t('Search')"
-          :title="messages.search || $t('Search')"
           :aria-label="messages.search || $t('Search')"
         />
         <slot
@@ -63,7 +62,7 @@
           class="settings-list__icon-button"
           :loading="loading"
           :disabled="busy || pendingIds.length > 0"
-          :title="$t('Refresh')"
+          v-button-tooltip="$t('Refresh')"
           :aria-label="$t('Refresh')"
           @click="refresh"
         >
@@ -213,7 +212,7 @@
                   size="small"
                   :class="{ 'settings-list__row-icon': actionIcon }"
                   :text="!!actionIcon"
-                  :title="actionIcon ? actionLabel : undefined"
+                  v-button-tooltip="actionIcon ? actionLabel : undefined"
                   :disabled="busy || pendingIds.includes(row.id) || disabled || row.disabled"
                   :loading="!actionLoading && pendingIds.includes(row.id)"
                   :aria-label="`${actionLabel} ${itemLabel(row.item)}`"

@@ -7,7 +7,7 @@
     <el-table :data="tableData" class="table" style="width: 100%">
       <el-table-column :label="$tc('Ranking')" width="100">
         <template #header>
-          <el-tooltip :content="$t('Ranking')" placement="top" :show-after="500">
+          <el-tooltip :content="$t('Ranking')">
             <span style="cursor: pointer">{{ $t('Ranking') }}</span>
           </el-tooltip>
         </template>
@@ -23,7 +23,7 @@
         :width="getColumnWidth(i)"
       >
         <template #header>
-          <el-tooltip :content="i.label" placement="top" :show-after="500">
+          <el-tooltip :content="i.label">
             <span style="cursor: pointer">{{ i.label }}</span>
           </el-tooltip>
         </template>

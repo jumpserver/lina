@@ -1,10 +1,12 @@
 <template>
   <el-dropdown
+    v-bind="rowActionMenuProps"
     ref="dropdown"
     :popper-class="['nav-header-dropdown', 'header-menu-popper', popperClass]"
     :trigger="menuTrigger"
     :show-timeout="50"
     :hide-timeout="150"
+    @visible-change="handleVisibleChange"
   >
     <button
       ref="trigger"
@@ -21,7 +23,8 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { onBeforeUnmount, ref } from 'vue'
+import { rowActionMenuProps } from '@/components/Table/actionMenu'
 
 defineProps({
   label: { type: String, required: true },
@@ -35,6 +38,20 @@ const menuTrigger = ref('hover')
 function handleClose() {
   dropdown.value.handleClose()
 }
+
+// WebKit may skip the click after a tap on non-interactive content.
+function closeOnOutsideTouch({ pointerType, target }) {
+  if (pointerType !== 'touch' || trigger.value.contains(target)) return
+  const menu = dropdown.value.contentRef?.closest('.header-menu-popper')
+  if (!menu?.contains(target)) handleClose()
+}
+
+function handleVisibleChange(visible) {
+  if (visible) document.addEventListener('pointerdown', closeOnOutsideTouch, true)
+  else document.removeEventListener('pointerdown', closeOnOutsideTouch, true)
+}
+
+onBeforeUnmount(() => handleVisibleChange(false))
 
 function focusTrigger() {
   trigger.value.focus({ preventScroll: true })
@@ -62,12 +79,12 @@ defineExpose({ handleClose, focusTrigger })
 </style>
 
 <style>
-/* Cover the popper's 12px offset and its 1px border during pointer travel. */
+/* Cover the action menu's 4px offset and 1px border during pointer travel. */
 .header-menu-popper::before {
   content: '';
   position: absolute;
   inset-inline: 0;
-  height: 13px;
+  height: 5px;
 }
 
 .header-menu-popper[data-popper-placement^='bottom']::before {

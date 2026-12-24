@@ -3,9 +3,9 @@
     <el-popover
       ref="popover"
       :disabled="popoverClosed || !showItems"
-      :show-after="500"
+      :show-after="$tooltipShowDelay"
       :title="title"
-      placement="top-start"
+      placement="bottom-start"
       trigger="hover"
       width="400"
       @show="getAsyncItems"

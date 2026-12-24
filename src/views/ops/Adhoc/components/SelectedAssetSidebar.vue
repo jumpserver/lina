@@ -36,7 +36,7 @@
               link
               :disabled="disabled"
               :aria-label="$t('Remove') + ' ' + row.name"
-              :title="$t('Remove')"
+              v-button-tooltip="$t('Remove')"
               @click="$emit('remove', row)"
               ><el-icon><Close /></el-icon
             ></el-button>

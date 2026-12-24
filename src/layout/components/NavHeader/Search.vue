@@ -53,25 +53,16 @@
           @update:model-value="switchScope"
         />
       </div>
-      <el-tooltip
-        :content="`${$t('Close')} (Esc)`"
-        placement="top"
-        :fallback-placements="showScope ? ['left'] : ['bottom']"
-        :disabled="$hideButtonTooltips || !isOpen"
-        :show-after="500"
-        :hide-after="0"
-        :trigger-keys="[]"
+      <button
+        v-button-tooltip="isOpen && `${$t('Close')} (Esc)`"
+        class="search-dismiss"
+        type="button"
+        :aria-label="$t('Close')"
+        aria-keyshortcuts="Escape"
+        @click="closePanel"
       >
-        <button
-          class="search-dismiss"
-          type="button"
-          :aria-label="$t('Close')"
-          aria-keyshortcuts="Escape"
-          @click="closePanel"
-        >
-          <el-icon aria-hidden="true"><Close /></el-icon>
-        </button>
-      </el-tooltip>
+        <el-icon aria-hidden="true"><Close /></el-icon>
+      </button>
       <SettingsSearch
         v-if="settingsScope && !settingsPagesOnly"
         ref="settingsPanel"

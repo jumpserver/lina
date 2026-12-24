@@ -26,7 +26,7 @@
         <el-button
           class="component-logs__refresh"
           :aria-label="$t('Refresh')"
-          :title="$t('Refresh')"
+          v-button-tooltip="$t('Refresh')"
           :loading="loading"
           @click="refresh"
         >

@@ -29,7 +29,8 @@
           <button
             type="button"
             class="settings-dialog-link template-variables__copy"
-            :title="$t('ClickCopy')"
+            v-button-tooltip="$t('ClickCopy')"
+            :aria-label="`${$t('ClickCopy')}: ${formatVariable(name)}`"
             @click="copyVariable(name)"
           >
             {{ formatVariable(name) }}

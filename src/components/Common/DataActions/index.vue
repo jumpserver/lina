@@ -3,6 +3,7 @@
     <template v-for="action in iActions" :key="action.name">
       <el-dropdown
         v-if="action.dropdown"
+        v-button-tooltip="action.tip || (!action.title && action.ariaLabel)"
         v-show="action.dropdown.length > 0"
         :class="[action.name, action.class, { grouped: action.grouped }]"
         :popper-class="action.popperClass"
@@ -56,108 +57,89 @@
                 {{ option.group }}
               </div>
               <el-dropdown-item
-                v-bind="{ ...option, icon: '', iconSrc: undefined, checked: undefined }"
+                v-bind="{
+                  ...option,
+                  title: undefined,
+                  icon: '',
+                  iconSrc: undefined,
+                  checked: undefined
+                }"
                 :command="[option, action]"
-                :title="$hideButtonTooltips ? undefined : option.tip"
                 class="dropdown-item"
-                @mouseenter="option.showOverflowTooltip && checkLabelOverflow($event, option)"
               >
-                <el-tooltip
-                  :content="option.showOverflowTooltip ? option.title : option.tip"
-                  :disabled="
-                    option.showHelp ||
-                    ($hideButtonTooltips && !option.showOverflowTooltip) ||
-                    (option.showOverflowTooltip ? overflowLabel !== option.name : !option.tip)
-                  "
-                  :popper-class="option.showOverflowTooltip ? 'dropdown-label-tooltip' : ''"
-                  :show-after="500"
-                  :placement="option.showOverflowTooltip ? 'right' : 'top'"
-                  :fallback-placements="
-                    option.showOverflowTooltip ? ['left', 'top', 'bottom'] : undefined
-                  "
+                <div
+                  v-button-tooltip="!option.showHelp && !option.showOverflowTooltip && option.tip"
+                  class="dropdown-item__content"
                 >
-                  <div class="dropdown-item__content">
-                    <span v-if="actionsHasIcon(action.dropdown)" class="pre-icon">
-                      <img
-                        v-if="option.iconSrc"
-                        :src="option.iconSrc"
-                        alt=""
-                        class="dropdown-item__icon"
-                      />
-                      <Icon v-else-if="option.icon" :icon="option.icon" />
-                    </span>
-                    <span class="dropdown-item__label">{{ option.title }}</span>
-                    <span v-if="option.suffix" class="dropdown-item__suffix">{{
-                      option.suffix
-                    }}</span>
-                    <svg-icon
-                      v-if="typeof option.checked === 'boolean'"
-                      class="dropdown-item__check"
-                      :class="{ 'is-checked': option.checked }"
-                      icon-class="tree-check"
+                  <span v-if="actionsHasIcon(action.dropdown)" class="pre-icon">
+                    <img
+                      v-if="option.iconSrc"
+                      :src="option.iconSrc"
+                      alt=""
+                      class="dropdown-item__icon"
                     />
-                    <el-tooltip
-                      v-if="option.showHelp && option.tip"
-                      :content="option.tip"
-                      :show-after="300"
-                      placement="right"
-                    >
-                      <span class="dropdown-item__help" @click.stop>
-                        <Icon icon="fa-question-circle-o" />
-                      </span>
-                    </el-tooltip>
-                  </div>
-                </el-tooltip>
+                    <Icon v-else-if="option.icon" :icon="option.icon" />
+                  </span>
+                  <span
+                    v-button-tooltip.overflow="
+                      !option.showHelp && option.showOverflowTooltip && option.title
+                    "
+                    class="dropdown-item__label"
+                    >{{ option.title }}</span
+                  >
+                  <span v-if="option.suffix" class="dropdown-item__suffix">{{
+                    option.suffix
+                  }}</span>
+                  <svg-icon
+                    v-if="typeof option.checked === 'boolean'"
+                    class="dropdown-item__check"
+                    :class="{ 'is-checked': option.checked }"
+                    icon-class="tree-check"
+                  />
+                  <span
+                    v-if="option.showHelp && option.tip"
+                    v-button-tooltip="option.tip"
+                    class="dropdown-item__help"
+                    @click.stop
+                  >
+                    <Icon icon="fa-question-circle-o" />
+                  </span>
+                </div>
               </el-dropdown-item>
             </template>
           </el-dropdown-menu>
         </template>
       </el-dropdown>
 
-      <el-tooltip
+      <el-button
         v-else-if="action.iconOnly && action.icon"
-        :disabled="$hideButtonTooltips"
-        :content="action.tip || action.title"
-        :trigger="['hover', 'focus']"
-        :trigger-keys="[]"
-        :show-after="300"
-        placement="top"
+        v-button-tooltip="action.tip || action.title"
+        v-bind="cleanButtonAction(action)"
+        :aria-label="action.ariaLabel || action.title || action.tip"
+        :class="action.name"
+        :size="size"
+        class="action-item is-icon-only"
+        @click="handleClick(action, $event)"
       >
-        <el-button
-          v-bind="cleanButtonAction(action)"
-          :aria-label="action.ariaLabel || action.title || action.tip"
-          :class="action.name"
-          :size="size"
-          class="action-item is-icon-only"
-          @click="handleClick(action, $event)"
-        >
-          <Icon :icon="action.icon" class="pre-icon" />
-        </el-button>
-      </el-tooltip>
+        <Icon :icon="action.icon" class="pre-icon" />
+      </el-button>
 
       <el-button
         v-bind="{ ...cleanButtonAction(action), icon: '' }"
         v-else
         :aria-label="action.ariaLabel || action.title || action.tip"
+        v-button-tooltip="action.tip"
         :class="[action.name, { grouped: action.grouped }]"
         :size="size"
         class="action-item"
         @click="handleClick(action, $event)"
       >
-        <component
-          :is="tableTooltip || 'el-tooltip'"
-          :content="action.tip"
-          :disabled="$hideButtonTooltips || !action.tip"
-          :show-after="500"
-          :placement="tableTooltip ? 'bottom-end' : 'top'"
-        >
-          <div class="action-content">
-            <Icon v-if="action.icon" :icon="action.icon" class="pre-icon" />
-            <span v-if="action.title" class="action-label">
-              {{ action.title }}
-            </span>
-          </div>
-        </component>
+        <div class="action-content">
+          <Icon v-if="action.icon" :icon="action.icon" class="pre-icon" />
+          <span v-if="action.title" class="action-label">
+            {{ action.title }}
+          </span>
+        </div>
       </el-button>
     </template>
   </div>
@@ -169,7 +151,6 @@ import Icon from '@/components/Widgets/Icon/index.vue'
 
 export default {
   name: 'DataActions',
-  inject: { tableTooltip: { default: null } },
   components: {
     Icon
   },
@@ -191,19 +172,12 @@ export default {
       default: () => []
     }
   },
-  data() {
-    return { overflowLabel: null }
-  },
   computed: {
     iActions() {
       return this.cleanActions(this.actions)
     }
   },
   methods: {
-    checkLabelOverflow(event, option) {
-      const label = event.currentTarget.querySelector('.dropdown-item__label')
-      this.overflowLabel = label && label.scrollWidth > label.clientWidth ? option.name : null
-    },
     actionsHasIcon(actions) {
       return actions.some((action) => action.icon || action.iconSrc)
     },
@@ -312,11 +286,6 @@ export default {
 <style lang="scss" scoped>
 @use '@/styles/mixin';
 
-:global(.dropdown-label-tooltip) {
-  max-width: min(380px, calc(100vw - 32px));
-  overflow-wrap: anywhere;
-}
-
 .dropdown-item__icon {
   width: 100%;
   height: 100%;
@@ -359,7 +328,7 @@ export default {
       line-height: 1;
     }
 
-    > span > .el-tooltip__trigger {
+    > span > .action-content {
       display: inline-flex;
       align-items: center;
       justify-content: center;

@@ -88,7 +88,7 @@
             >
               <button
                 :aria-label="$t('More')"
-                :title="$t('More')"
+                v-button-tooltip="$t('More')"
                 class="tab-page-more__trigger"
                 type="button"
               >
@@ -1286,7 +1286,6 @@ export default {
 
     &:not(.is-disabled):is(:hover, :focus) {
       color: var(--el-text-color-primary, #303133);
-      background-color: var(--el-fill-color-light);
     }
   }
 

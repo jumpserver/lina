@@ -9,23 +9,21 @@
             :prop="item.name"
             :class="{ 'toolbar-field': item.type !== 'button' }"
           >
-            <template v-if="item.type === 'button' && !item.isVisible">
-              <el-tooltip :disabled="$hideButtonTooltips || !item.tip" :content="item.tip">
-                <el-button
-                  :type="item.el && item.el.type"
-                  :aria-label="item.tip || item.name"
-                  class="start-stop-btn"
-                  :disabled="item.disabled"
-                  size="small"
-                  @click="item.callback()"
-                >
-                  <i :class="item.icon" />
-                </el-button>
-              </el-tooltip>
-            </template>
+            <el-button
+              v-if="item.type === 'button' && !item.isVisible"
+              v-button-tooltip="item.tip"
+              :type="item.el && item.el.type"
+              :aria-label="item.tip || item.name"
+              class="start-stop-btn"
+              :disabled="item.disabled"
+              size="small"
+              @click="item.callback()"
+            >
+              <i :class="item.icon" />
+            </el-button>
 
             <template v-if="item.type === 'input' && item.el && item.el.autoComplete">
-              <el-tooltip :disabled="!item.tip" :content="item.tip">
+              <el-tooltip :disabled="!item.tip" :content="$tooltipText(item.tip)">
                 <span class="inline-input">
                   <el-autocomplete
                     v-model="formModel[item.name]"
@@ -42,7 +40,7 @@
             </template>
 
             <template v-else-if="item.type === 'input'">
-              <el-tooltip :disabled="!item.tip" :content="item.tip">
+              <el-tooltip :disabled="!item.tip" :content="$tooltipText(item.tip)">
                 <el-input
                   v-model="formModel[item.name]"
                   :class="!isFold ? 'special-style' : ''"
@@ -55,7 +53,7 @@
             </template>
 
             <template v-if="item.type === 'select' && item.el && item.el.create">
-              <el-tooltip :disabled="!item.tip" :content="item.tip">
+              <el-tooltip :disabled="!item.tip" :content="$tooltipText(item.tip)">
                 <span>
                   <span class="filter-label">{{ item.name }}:</span>
                   <el-select
@@ -85,7 +83,7 @@
             </template>
 
             <template v-if="item.type === 'select' && (!item.el || !item.el.create)">
-              <el-tooltip :disabled="!item.tip" :content="item.tip">
+              <el-tooltip :disabled="!item.tip" :content="$tooltipText(item.tip)">
                 <el-select
                   v-model="formModel[item.name]"
                   class="toolbar-select"
@@ -106,51 +104,42 @@
               </el-tooltip>
             </template>
 
-            <template v-if="item.type === 'switch'">
-              <el-tooltip :disabled="$hideButtonTooltips || !item.tip" :content="item.tip">
-                <el-switch
-                  v-model="formModel[item.name]"
-                  :active-text="item.name"
-                  :disabled="item.disabled"
-                  @change="item.callback(formModel[item.name])"
-                />
-              </el-tooltip>
-            </template>
+            <el-switch
+              v-if="item.type === 'switch'"
+              v-model="formModel[item.name]"
+              v-button-tooltip="item.tip"
+              :active-text="item.name"
+              :disabled="item.disabled"
+              @change="item.callback(formModel[item.name])"
+            />
           </el-form-item>
         </template>
         <div v-if="Object.prototype.hasOwnProperty.call(toolbar, 'fold')" class="fold">
-          <el-tooltip
-            :disabled="$hideButtonTooltips"
-            :content="$tc('MoreActions')"
-            :show-after="500"
-            placement="top"
+          <el-button
+            v-button-tooltip="$tc('MoreActions')"
+            text
+            :aria-expanded="!isFold"
+            :aria-label="$tc('MoreActions')"
+            @click="onChangeFold"
           >
-            <el-button
-              text
-              :aria-expanded="!isFold"
-              :aria-label="$tc('MoreActions')"
-              @click="onChangeFold"
-            >
-              <el-icon><ArrowDown v-if="isFold" /><ArrowUp v-else /></el-icon>
-            </el-button>
-          </el-tooltip>
+            <el-icon><ArrowDown v-if="isFold" /><ArrowUp v-else /></el-icon>
+          </el-button>
         </div>
       </div>
       <div class="right-side">
         <div v-for="(item, index) in toolbar.right" :key="index">
-          <el-tooltip :disabled="$hideButtonTooltips" :content="item.tip" :show-after="500">
-            <el-button
-              v-if="item.type === 'button'"
-              :aria-label="item.tip || item.name"
-              :disabled="item.disabled"
-              size="small"
-              type="default"
-              @click="item.callback()"
-            >
-              <i v-if="item.icon.startsWith('fa')" :class="'fa ' + item.icon" />
-              <svg-icon v-else :icon-class="item.icon" style="font-size: 14px" />
-            </el-button>
-          </el-tooltip>
+          <el-button
+            v-if="item.type === 'button'"
+            v-button-tooltip="item.tip"
+            :aria-label="item.tip || item.name"
+            :disabled="item.disabled"
+            size="small"
+            type="default"
+            @click="item.callback()"
+          >
+            <i v-if="item.icon.startsWith('fa')" :class="'fa ' + item.icon" />
+            <svg-icon v-else :icon-class="item.icon" style="font-size: 14px" />
+          </el-button>
         </div>
       </div>
     </el-form>

@@ -291,18 +291,14 @@ html.dark {
     background-color: var(--settings-control-hover-background, var(--el-fill-color));
   }
 
-  // A temporary background layer deepens each control's existing hover surface,
-  // including semantic buttons, without changing its text/border or focus state.
-  // Native :active removes the layer on release, even when the menu stays open.
-  .el-button:not(.is-disabled):not(.is-loading):not(
+  // Settings also apply the shared press feedback to select triggers and
+  // link-style controls with a background.
+  .el-button:is(.is-link, .is-text):not(.is-disabled, .is-loading):not(
       .settings-password-input__clear,
       .settings-field-action
     ):not(.settings-reset-action.is-link):active,
   .el-select__wrapper:not(.is-disabled):active {
-    background-image: var(
-      --settings-control-active-overlay,
-      linear-gradient(rgb(0 0 0 / 6%), rgb(0 0 0 / 6%))
-    );
+    background-image: var(--settings-control-active-overlay, var(--button-pressed-overlay));
     transition-duration: 0s;
   }
 }
@@ -313,7 +309,7 @@ html.dark {
   }
 
   &:active {
-    background-image: linear-gradient(rgb(0 0 0 / 6%), rgb(0 0 0 / 6%));
+    background-image: var(--button-pressed-overlay);
   }
 
   &:is(:hover, :focus, :active) .el-dialog__close {

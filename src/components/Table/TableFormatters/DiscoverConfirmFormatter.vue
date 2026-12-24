@@ -2,7 +2,12 @@
   <span class="conform-td">
     <span v-if="iValue === statusMap.pending">
       <el-dropdown trigger="click" @command="handleRisk">
-        <el-button class="confirm action" size="small">
+        <el-button
+          v-button-tooltip="$t('Actions')"
+          :aria-label="$t('Actions')"
+          class="confirm action"
+          size="small"
+        >
           <i class="fa fa-check" />
         </el-button>
         <template #dropdown>
@@ -18,22 +23,21 @@
           </el-dropdown-menu>
         </template>
       </el-dropdown>
-      <el-tooltip :disabled="$hideButtonTooltips" :content="$tc('Ignore')" :show-after="400">
-        <el-button
-          :disabled="!$hasPerm('accounts.change_accountrisk')"
-          :aria-label="$tc('Ignore')"
-          class="ignore action"
-          size="small"
-        >
-          <svg-icon
-            icon-class="ignore"
-            :style="!$hasPerm('accounts.change_accountrisk') ? 'pointer-events: none;' : ''"
-            @click="handleRisk('ignore')"
-          />
-        </el-button>
-      </el-tooltip>
+      <el-button
+        v-button-tooltip="$tc('Ignore')"
+        :disabled="!$hasPerm('accounts.change_accountrisk')"
+        :aria-label="$tc('Ignore')"
+        class="ignore action"
+        size="small"
+      >
+        <svg-icon
+          icon-class="ignore"
+          :style="!$hasPerm('accounts.change_accountrisk') ? 'pointer-events: none;' : ''"
+          @click="handleRisk('ignore')"
+        />
+      </el-button>
     </span>
-    <el-tooltip v-else :content="iLabel" :show-after="400" class="platform-status">
+    <el-tooltip v-else :content="iLabel" class="platform-status">
       <span v-if="iValue === statusMap.confirmed">
         <i class="fa fa-check color-primary" />
       </span>

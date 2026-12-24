@@ -93,7 +93,7 @@ export default {
             width: '200px',
             formatter: (row) => (
               <el-tooltip
-                content={this.$t('CredentialRotationLockedHelp')}
+                content={this.$tooltipText(this.$t('CredentialRotationLockedHelp'))}
                 disabled={row.status === 'idle'}
               >
                 <el-tag
@@ -225,7 +225,6 @@ export default {
         : accounts.map(subscribedAccountLabel).join(', ') || '-'
       return (
         <el-tooltip
-          placement="top"
           trigger={['hover', 'focus']}
           disabled={row.subscription_all_authorized}
           v-slots={{
@@ -266,7 +265,7 @@ export default {
     },
     renderRotationValue(row, label, tooltip) {
       return (
-        <el-tooltip placement="top" trigger={['hover', 'focus']} content={tooltip}>
+        <el-tooltip trigger={['hover', 'focus']} content={tooltip}>
           <button
             type="button"
             class="credential-account-summary truncate-content"

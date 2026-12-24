@@ -7,18 +7,22 @@
           <el-dropdown-item command="docs">
             <svg-icon icon-class="help-book" />
             {{ $t('Docs') }}
+            <span class="help-external" aria-hidden="true" />
           </el-dropdown-item>
           <el-dropdown-item command="support">
             <svg-icon icon-class="help-headset" />
             {{ $t('Support') }}
+            <span class="help-external" aria-hidden="true" />
           </el-dropdown-item>
           <el-dropdown-item command="download">
             <svg-icon icon-class="help-download" />
             {{ $t('DownloadCenter') }}
+            <span class="help-external" aria-hidden="true" />
           </el-dropdown-item>
           <el-dropdown-item v-if="showEnterpriseEdition" command="enterprise">
             <svg-icon icon-class="help-building" />
             {{ $t('EnterpriseEdition') }}
+            <span class="help-external" aria-hidden="true" />
           </el-dropdown-item>
           <el-dropdown-item command="about">
             <svg-icon icon-class="help-info" />
@@ -80,10 +84,17 @@ export default {
 </script>
 
 <style scoped>
-.help-menu :deep(.svg-icon) {
+.help-external {
   flex: none;
-  width: 16px;
-  height: 16px;
-  margin-inline-end: 8px;
+  width: 14px;
+  height: 14px;
+  margin-inline-start: auto;
+  opacity: 0.7;
+  background-color: currentColor;
+  mask: url('@/assets/img/menu-external-link.svg') center / contain no-repeat;
+}
+
+.el-dropdown-menu__item:not(:hover, :focus-visible) .help-external {
+  visibility: hidden;
 }
 </style>

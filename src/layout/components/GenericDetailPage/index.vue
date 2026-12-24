@@ -608,6 +608,5 @@ export default {
 <style lang="scss">
 .action-dropdown .el-dropdown-menu__item.detail-delete-action {
   --el-dropdown-menuItem-hover-color: var(--el-color-danger);
-  --el-dropdown-menuItem-hover-fill: var(--el-color-danger-light-9);
 }
 </style>

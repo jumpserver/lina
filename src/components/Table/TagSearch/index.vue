@@ -4,15 +4,19 @@
       <svg-icon icon-class="search" />
     </span>
     <div
-      v-show="selectorOptions.length > 0"
+      v-if="filteredFields.length > 0"
       :class="{
         'is-empty': !hasSelectedField,
         'is-open': cascaderVisible
       }"
       class="filter-selector"
-      @click.capture.stop.prevent="keepFilterMenuOpen"
+      @click.capture.stop.prevent="openFilterMenu"
     >
-      <span v-if="hasSelectedField" :title="filterSelectorLabel" class="filter-selector__label">
+      <span
+        v-if="hasSelectedField"
+        v-button-tooltip="!cascaderVisible && filterSelectorLabel"
+        class="filter-selector__label"
+      >
         {{ filterSelectorLabel }}
       </span>
 
@@ -21,13 +25,14 @@
         v-model="fieldMenuValue"
         :aria-label="$t('Filter')"
         class="filter-cascader"
-        :fallback-placements="['bottom-start']"
-        :options="selectorOptions"
+        :fallback-placements="['top-start']"
+        :options="filteredFields"
         placement="bottom-start"
         :popper-options="fieldMenuPopperOptions"
         :props="cascaderConfig"
         :popper-class="`tag-search-field-popper ${fieldMenuClass}`"
         @change="handleMenuItemChange"
+        @expand-change="positionFieldSubmenu"
         @visible-change="handleCascaderVisibleChange"
       >
         <template #default="{ node, data }">
@@ -40,6 +45,9 @@
             class="field-menu-option"
             @click="handleFieldOptionClick($event, node, data)"
           >
+            <span v-button-tooltip.overflow="data.label" class="field-menu-option__label">
+              {{ data.label }}
+            </span>
             <span
               v-if="isMultiChoiceNode(node)"
               :class="{ 'is-checked': isChoiceValueSelected(node, data) }"
@@ -52,7 +60,6 @@
               aria-hidden="true"
               class="choice-value-radio"
             />
-            <span class="field-menu-option__label">{{ data.label }}</span>
           </span>
         </template>
       </el-cascader>
@@ -61,48 +68,50 @@
     <el-dropdown
       v-if="supportsOperatorSelection"
       ref="OperatorDropdown"
+      v-bind="operatorMenuProps"
       :class="{ 'is-open': operatorMenuVisible }"
       :hide-timeout="100"
       :show-timeout="0"
       class="filter-selector operator-selector"
-      placement="bottom-start"
       popper-class="tag-search-operator-popper"
       trigger="click"
       @command="handleOperatorChange"
       @visible-change="handleOperatorVisibleChange"
     >
-      <span :aria-label="operatorLabel" :title="operatorLabel" class="operator-selector__trigger">
-        <span class="operator-selector__symbol">{{ operatorSymbol }}</span>
+      <span
+        :aria-label="operatorLabel"
+        v-button-tooltip="operatorLabel"
+        class="operator-selector__trigger"
+      >
+        <span class="operator-selector__symbol" :data-symbol="operatorSymbol">{{
+          operatorSymbol
+        }}</span>
       </span>
       <template #dropdown>
-        <el-dropdown-menu>
-          <li class="operator-menu__title" role="presentation">
-            {{ $t('SearchOperatorTitle') }}
-          </li>
+        <el-dropdown-menu
+          ref="OperatorMenu"
+          :aria-label="$t('SearchOperatorTitle')"
+          @focus.self="focusCurrentOperator"
+        >
           <template v-for="(group, groupIndex) in operatorGroups" :key="group.label">
-            <li
-              :class="{ 'is-divided': groupIndex > 0 }"
-              class="operator-menu__group-title"
-              role="presentation"
-            >
+            <li v-if="groupIndex" class="operator-menu__divider" role="separator" />
+            <li class="operator-menu__group-title" role="presentation">
               {{ group.label }}
             </li>
             <el-dropdown-item
               v-for="option in group.options"
               :key="option.value"
               :class="{ 'is-active': option.value === filterOperator }"
+              :aria-current="option.value === filterOperator ? 'true' : undefined"
               :command="option.value"
             >
-              <el-tooltip
-                :content="getOperatorDescription(option.value)"
-                :show-after="300"
-                placement="right"
+              <span
+                v-button-tooltip="getOperatorDescription(option.value)"
+                class="operator-option__content"
               >
-                <span class="operator-option__content">
-                  <span class="operator-option__label">{{ option.label }}</span>
-                  <span class="operator-option__symbol">{{ option.symbol }}</span>
-                </span>
-              </el-tooltip>
+                <span class="operator-option__label">{{ option.label }}</span>
+                <span class="operator-option__symbol">{{ option.symbol }}</span>
+              </span>
             </el-dropdown-item>
           </template>
         </el-dropdown-menu>
@@ -111,18 +120,22 @@
     <span
       v-else-if="hasOperatorDisplay"
       :aria-label="operatorLabel"
-      :title="operatorLabel"
+      v-button-tooltip="operatorLabel"
       class="filter-selector operator-selector operator-selector--static"
     >
-      <span class="operator-selector__symbol">{{ operatorSymbol }}</span>
+      <span class="operator-selector__symbol" :data-symbol="operatorSymbol">{{
+        operatorSymbol
+      }}</span>
     </span>
 
     <el-input
       ref="SearchInput"
       v-model="filterValue"
+      v-button-tooltip="searchHint"
       class="search-input jms-input-spacing"
-      :placeholder="placeholder"
+      :placeholder="$t('Search')"
       :aria-label="$t('Search')"
+      :aria-description="$t('SearchShortcutPlaceholder')"
       aria-keyshortcuts="/"
       enterkeyhint="search"
       :validate-event="false"
@@ -131,6 +144,7 @@
       @compositionend="handleCompositionEnd"
       @compositionstart="handleCompositionStart"
       @focus="handleFocus"
+      @input="handleSearchInput"
       @keydown.backspace="handleFieldBackspace"
       @keydown.down="handleFieldMenuKeydown"
       @keydown.esc.stop.prevent="handleSearchEscape"
@@ -141,6 +155,7 @@
       <template #suffix>
         <button
           v-if="hasSearchValue"
+          v-button-tooltip="$t('Clear')"
           :aria-label="$t('Clear')"
           class="clear-draft-button"
           type="button"
@@ -152,27 +167,22 @@
         <kbd v-else-if="!hasSearchInteraction" class="keydown-focus" aria-hidden="true">/</kbd>
       </template>
     </el-input>
-    <component
-      :is="tableTooltip || 'el-tooltip'"
-      :content="focus ? placeholder : $t('SearchShortcutPlaceholder')"
-      :disabled="!showPlaceholderTooltip || $hideButtonTooltips"
-      :show-after="400"
-      :virtual-ref="searchInputElement"
-      :placement="tableTooltip ? 'bottom-end' : 'top'"
-      popper-class="tag-search-placeholder-tooltip"
-      virtual-triggering
-    />
   </div>
 </template>
 
 <script>
+import { autoUpdate, computePosition, flip, hide, offset, shift } from '@floating-ui/dom'
 import * as _ from 'lodash-es'
 import { isVisible } from '@/components/Settings/searchShortcut'
+import { bulkActionMenuProps } from '../actionMenu'
+
 const OPERATOR_MENU_FOCUS_DELAY = 320
+const FIELD_SUBMENU_MIN_WIDTH = 160
+const FIELD_SUBMENU_GAP = 4
+const FIELD_MENU_EDGE = 8
 
 export default {
   name: 'TagSearch',
-  inject: { tableTooltip: { default: null } },
   emits: ['blur', 'conditions-change', 'interaction-change', 'request-focus', 'tag-search'],
   props: {
     config: {
@@ -210,16 +220,17 @@ export default {
       filterKey: 'search',
       filterValue: '',
       filterOperator: 'icontains_any',
-      searchInputElement: null,
       valueLabel: '',
       fieldMenuValue: null,
+      clearFieldQueryOnClose: false,
+      stopFieldSubmenu: null,
       filterTags: this.default || {},
       focus: false,
-      showCascade: true,
       cascaderVisible: false,
       fieldMenuOpenTimer: null,
       waitForInputClickToOpenFieldMenu: false,
       pendingFieldFocusSearchInput: false,
+      operatorMenuProps: bulkActionMenuProps,
       operatorMenuVisible: false,
       pendingOperatorFocusSearchInput: false,
       operatorFocusTimer: null,
@@ -233,45 +244,32 @@ export default {
   },
   computed: {
     fieldMenuPopperOptions() {
-      // The cascader is anchored to the field selector at the start of the input.
-      if (this.alignFieldMenuRight) {
-        return {
-          modifiers: [
-            {
-              name: 'offset',
-              options: {
-                offset: ({ popper }) => {
-                  const input = this.$el.parentElement
-                  return [input.offsetWidth - input.clientLeft - popper.width, 12]
-                }
-              },
-              // The toolbar may wrap after Popper handles the window resize.
-              effect: ({ instance }) => {
-                if (typeof ResizeObserver === 'undefined') return
-                const observer = new ResizeObserver(() => instance.update())
-                observer.observe(this.$el)
-                const toolbar = this.$el.closest('.table-action__toolbar')
-                if (toolbar) observer.observe(toolbar)
-                return () => observer.disconnect()
-              }
-            },
-            { name: 'preventOverflow', options: { tether: false, padding: 8 } }
-          ]
-        }
-      }
       return {
         modifiers: [
           {
-            name: 'flip',
-            enabled: false
+            name: 'offset',
+            options: {
+              offset: ({ popper }) => {
+                const input = this.$el.parentElement.getBoundingClientRect()
+                const left = this.alignFieldMenuRight ? input.right - popper.width : input.left
+                // Leave room for longer choices without moving the field menu between hovers.
+                const rightSpace = window.innerWidth - left - popper.width
+                const requiredSpace = FIELD_SUBMENU_MIN_WIDTH + FIELD_SUBMENU_GAP + FIELD_MENU_EDGE
+                const x = Math.max(left, rightSpace) < requiredSpace ? FIELD_MENU_EDGE : left
+                return [x - this.$el.getBoundingClientRect().left, 4]
+              }
+            },
+            effect: ({ instance }) => {
+              const observer = new ResizeObserver(() => instance.update())
+              observer.observe(this.$el)
+              const toolbar = this.$el.closest('.table-action__toolbar')
+              if (toolbar) observer.observe(toolbar)
+              return () => observer.disconnect()
+            }
           },
           {
             name: 'preventOverflow',
-            options: {
-              mainAxis: false,
-              altAxis: false,
-              tether: false
-            }
+            options: { tether: false, padding: FIELD_MENU_EDGE, altAxis: true }
           }
         ]
       }
@@ -285,6 +283,21 @@ export default {
     },
     selectorOptions() {
       return this.options.filter((field) => field.value !== 'search')
+    },
+    filteredFields() {
+      // When switching fields, keep the value draft separate from field lookup.
+      if (this.hasSelectedField) return this.selectorOptions
+      const query = String(this.filterValue ?? '')
+        .trim()
+        .toLowerCase()
+      if (!query) return this.selectorOptions
+      return this.selectorOptions.filter((field) =>
+        [field.label, field.value].some((text) =>
+          String(text ?? '')
+            .toLowerCase()
+            .includes(query)
+        )
+      )
     },
     defaultFilterKey() {
       return 'search'
@@ -472,25 +485,24 @@ export default {
       }
       return data
     },
-    placeholder() {
-      if (!this.focus) {
-        return this.$t('Search')
+    searchHint() {
+      const hasInputContent = String(this.filterValue ?? '').length > 0
+      if (this.focus || hasInputContent || this.cascaderVisible || this.operatorMenuVisible) {
+        return ''
       }
       const operator = this.hasSelectedField ? this.filterOperator : 'icontains_any'
       return this.getOperatorDescription(operator)
-    },
-    showPlaceholderTooltip() {
-      const hasInputContent = String(this.filterValue ?? '').length > 0
-      return Boolean(
-        this.searchInputElement &&
-        this.placeholder &&
-        !hasInputContent &&
-        !this.cascaderVisible &&
-        !this.operatorMenuVisible
-      )
     }
   },
   watch: {
+    filteredFields(fields) {
+      if (!fields.length) {
+        this.$refs.Cascade?.togglePopperVisible?.(false)
+      } else if (this.focus) {
+        // This also covers fields that arrive after the input has been focused.
+        this.scheduleFilterMenuOpen()
+      }
+    },
     hasSearchInteraction: {
       handler(value) {
         this.$emit('interaction-change', value)
@@ -541,8 +553,6 @@ export default {
     document.addEventListener('keyup', this.handleKeyUp)
     document.addEventListener('keydown', this.handleDocumentKeyDown, true)
     document.addEventListener('pointerdown', this.handleDocumentPointerDown, true)
-    this.searchInputElement =
-      this.$refs.SearchInput?.input || this.$refs.SearchInput?.$el?.querySelector?.('input') || null
     this.initVisibilityObserver()
   },
   beforeUnmount() {
@@ -550,6 +560,7 @@ export default {
     document.removeEventListener('keydown', this.handleDocumentKeyDown, true)
     document.removeEventListener('pointerdown', this.handleDocumentPointerDown, true)
     this.visibilityObserver?.disconnect()
+    this.stopFieldSubmenu?.()
     clearTimeout(this.operatorFocusTimer)
     clearTimeout(this.fieldMenuOpenTimer)
   },
@@ -586,8 +597,8 @@ export default {
       this.restoreFieldMenuOnVisible = false
       this.restoreOperatorMenuOnVisible = false
       this.$nextTick(() => {
-        if (restoreFieldMenu) {
-          this.$refs.Cascade?.togglePopperVisible?.(true)
+        if (restoreFieldMenu && this.filteredFields.length) {
+          this.openFilterMenu()
         } else if (restoreOperatorMenu) {
           this.$refs.OperatorDropdown?.handleOpen?.()
         }
@@ -602,18 +613,16 @@ export default {
     },
     handleFocus() {
       this.focus = true
-      if (this.waitForInputClickToOpenFieldMenu) {
-        return
-      }
-      if (!this.hasSelectedField && this.selectorOptions.length > 0) {
-        this.scheduleFilterMenuOpen()
-      }
+      this.scheduleFilterMenuOpen()
     },
     handleInputMouseDown() {
       this.waitForInputClickToOpenFieldMenu = false
-      if (!this.cascaderVisible && !this.hasSelectedField && this.selectorOptions.length > 0) {
-        this.scheduleFilterMenuOpen()
-      }
+      this.scheduleFilterMenuOpen()
+    },
+    handleSearchInput() {
+      this.waitForInputClickToOpenFieldMenu = false
+      this.clearFieldQueryOnClose = false
+      if (this.cascaderVisible && !this.hasSelectedField) this.resetFieldResults()
     },
     handleCompositionStart() {
       this.isComposing = true
@@ -639,6 +648,7 @@ export default {
     },
     handleBlur() {
       this.focus = false
+      this.waitForInputClickToOpenFieldMenu = false
       this.$emit('blur')
     },
     // 获取url中的查询条件，判断是不是包含在当前查询条件里
@@ -971,9 +981,25 @@ export default {
     },
     handleOperatorVisibleChange(visible) {
       this.operatorMenuVisible = visible
-      if (!visible) {
+      if (visible) {
+        clearTimeout(this.operatorFocusTimer)
+        this.pendingOperatorFocusSearchInput = false
+        this.$nextTick(this.focusCurrentOperator)
+      } else {
         this.focusPendingOperatorSearchInput()
       }
+    },
+    focusCurrentOperator(event) {
+      const menu = this.$refs.OperatorMenu?.$el
+      if (!this.operatorMenuVisible || !menu) return
+      // Element Plus focuses the menu again after the transition. Preserve any
+      // arrow-key or pointer navigation that already happened while opening.
+      const previous = event?.relatedTarget
+      const item =
+        (menu.contains(previous) && previous) ||
+        menu.querySelector('[aria-current="true"]') ||
+        menu.querySelector('[role="menuitem"]')
+      item?.focus({ preventScroll: true })
     },
     focusPendingOperatorSearchInput() {
       if (!this.pendingOperatorFocusSearchInput) {
@@ -987,7 +1013,7 @@ export default {
         this.pendingOperatorFocusSearchInput = false
         const activeElement = document.activeElement
         const operatorSelector = this.$el?.querySelector?.('.operator-selector')
-        const operatorPopper = document.querySelector('.tag-search-operator-popper')
+        const operatorPopper = this.$refs.OperatorMenu?.$el
         const canRestoreFocus =
           activeElement === document.body ||
           operatorSelector?.contains(activeElement) ||
@@ -1138,17 +1164,18 @@ export default {
       }
     },
     handleFieldOptionClick(event, node, option) {
-      if (this.isSingleChoiceNode(node)) {
+      const single = this.isSingleChoiceNode(node)
+      if (single || this.isMultiChoiceNode(node)) {
         event.preventDefault()
         event.stopPropagation()
-        this.selectSingleChoiceValue(node, option)
-        if (this.closeOnSingleChoice) this.handleSearchEscape()
-        return
-      }
-      if (this.isMultiChoiceNode(node)) {
-        event.preventDefault()
-        event.stopPropagation()
-        this.toggleChoiceValue(node, option)
+        // Keep the filtered submenu stable while choosing additional values.
+        this.clearFieldQueryOnClose = !this.hasSelectedField && this.hasSearchValue
+        if (single) {
+          this.selectSingleChoiceValue(node, option)
+          if (this.closeOnSingleChoice) this.handleSearchEscape()
+        } else {
+          this.toggleChoiceValue(node, option)
+        }
         return
       }
       if (!this.isCurrentFieldOption(node, option)) {
@@ -1165,6 +1192,7 @@ export default {
       const selectedPath = this.normalizeSelectedPath(value)
       let keepMenuOpen = false
       if (selectedPath.length === 1) {
+        if (!this.hasSelectedField) this.filterValue = ''
         this.filterKey = selectedPath[0]
         this.filterOperator =
           this.getSupportedOperators(this.filterKey)[0] ||
@@ -1197,31 +1225,85 @@ export default {
     },
     handleCascaderVisibleChange(visible) {
       this.cascaderVisible = visible
-      if (visible || !this.pendingFieldFocusSearchInput) {
-        return
+      if (visible) return
+      if (this.clearFieldQueryOnClose) {
+        this.filterValue = ''
+        this.clearFieldQueryOnClose = false
       }
+      this.resetFieldResults()
+      if (!this.pendingFieldFocusSearchInput) return
       this.pendingFieldFocusSearchInput = false
       this.$nextTick(() => this.focusSearchInput())
+    },
+    resetFieldResults() {
+      this.clearFieldMenuSelection()
+      const list = this.$refs.Cascade?.contentRef?.querySelector('.el-cascader-menu__wrap')
+      if (list) list.scrollTop = 0
+    },
+    async positionFieldSubmenu() {
+      await this.$nextTick()
+      this.stopFieldSubmenu?.()
+      this.stopFieldSubmenu = null
+      const panel = this.$refs.Cascade?.contentRef
+      const menu = panel?.querySelector('.el-cascader-menu + .el-cascader-menu')
+      const row = panel?.querySelector('.el-cascader-node[aria-expanded="true"]')
+      if (!this.cascaderVisible || !menu || !row) return
+
+      // Keep the submenu in the cascader so outside-click, keyboard and touch still work.
+      // Account for the list's different horizontal and vertical padding plus the panel border.
+      const list = getComputedStyle(row.parentElement)
+      const offsetX = parseFloat(list.paddingLeft) + 1 + FIELD_SUBMENU_GAP
+      const offsetY = parseFloat(list.paddingTop) + 1
+      const middleware = [
+        offset({ mainAxis: offsetX, crossAxis: -offsetY }),
+        flip({ crossAxis: false, padding: FIELD_MENU_EDGE }),
+        shift({ padding: FIELD_MENU_EDGE }),
+        hide()
+      ]
+      this.stopFieldSubmenu = autoUpdate(row, menu, async () => {
+        const rect = row.getBoundingClientRect()
+        const space = Math.max(rect.left, document.documentElement.clientWidth - rect.right)
+        const availableWidth = Math.max(0, space - offsetX - FIELD_MENU_EDGE)
+        menu.style.minWidth = `${Math.min(FIELD_SUBMENU_MIN_WIDTH, availableWidth)}px`
+        menu.style.maxWidth = `${Math.min(350, availableWidth)}px`
+        const { x, y, middlewareData } = await computePosition(row, menu, {
+          placement: 'right-start',
+          middleware
+        })
+        menu.style.left = `${x}px`
+        menu.style.top = `${y}px`
+        menu.style.visibility = middlewareData.hide?.referenceHidden ? 'hidden' : 'visible'
+      })
+    },
+    focusFirstField() {
+      const first = this.$refs.Cascade?.contentRef?.querySelector(
+        '.el-cascader-node[tabindex="-1"]'
+      )
+      first?.focus()
+      if (first?.getAttribute('aria-haspopup') === 'true') first.click()
     },
     openFilterMenu() {
       this.$refs.Cascade?.togglePopperVisible?.(true)
     },
     scheduleFilterMenuOpen() {
-      if (this.cascaderVisible) {
+      if (this.cascaderVisible || this.hasSelectedField || this.waitForInputClickToOpenFieldMenu) {
         return
       }
       clearTimeout(this.fieldMenuOpenTimer)
       this.fieldMenuOpenTimer = setTimeout(() => {
-        if (!this.cascaderVisible) {
+        if (
+          this.focus &&
+          this.searchInViewport &&
+          this.filteredFields.length &&
+          !this.cascaderVisible
+        ) {
           this.openFilterMenu()
         }
       }, 0)
     },
-    keepFilterMenuOpen() {
-      this.$refs.Cascade?.togglePopperVisible?.(true)
-    },
     handleFieldMenuKeydown(event) {
-      if (this.filterValue !== '') {
+      if (this.isComposing || event.isComposing || event.keyCode === 229) return
+      if (!this.filteredFields.length || (this.hasSelectedField && this.filterValue !== '')) {
         return
       }
       event.preventDefault()
@@ -1231,29 +1313,11 @@ export default {
       if (this.hasSelectedField && this.supportsOperatorSelection) {
         this.$refs.Cascade?.togglePopperVisible?.(false)
         this.$refs.OperatorDropdown?.handleOpen?.()
-        this.$nextTick(() => {
-          setTimeout(() => {
-            const firstOperator = document.querySelector(
-              '.tag-search-operator-popper .el-dropdown-menu__item:not(.is-disabled)'
-            )
-            firstOperator?.focus()
-          }, 0)
-        })
         return
       }
 
-      if (this.selectorOptions.length === 0) {
-        return
-      }
-      const cascader = this.$refs.Cascade
-      cascader?.togglePopperVisible?.(true)
-      this.$nextTick(() => {
-        const firstNode = cascader?.contentRef?.querySelector?.('.el-cascader-node[tabindex="-1"]')
-        firstNode?.focus()
-        if (firstNode?.getAttribute('aria-haspopup') === 'true') {
-          firstNode.click()
-        }
-      })
+      this.openFilterMenu()
+      this.$nextTick(this.focusFirstField)
     },
     handleFieldBackspace(event) {
       if (this.filterValue !== '' || this.filterKey === this.defaultFilterKey) {
@@ -1271,6 +1335,7 @@ export default {
       this.$nextTick(() => this.focusSearchInput())
     },
     handleClearSearchDraft() {
+      this.handleSearchInput()
       this.filterValue = ''
       this.valueLabel = ''
       this.focusSearch()
@@ -1280,8 +1345,14 @@ export default {
       this.$refs.Cascade?.cascaderPanelRef?.clearCheckedNodes?.()
     },
     handleSearchEscape() {
+      // Closing a teleported panel restores focus to the input. Don't reopen on that focus.
+      clearTimeout(this.fieldMenuOpenTimer)
+      this.waitForInputClickToOpenFieldMenu = true
       this.$refs.Cascade?.togglePopperVisible?.(false)
-      this.$nextTick(() => this.$refs.SearchInput?.blur?.())
+      this.$nextTick(() => {
+        this.$refs.SearchInput?.blur?.()
+        this.waitForInputClickToOpenFieldMenu = false
+      })
     },
     focusSearchInput() {
       setTimeout(() => {
@@ -1581,13 +1652,27 @@ export default {
       this.$refs.SearchInput.focus()
     },
     handleDocumentKeyDown(event) {
-      if (!this.cascaderVisible || event.key !== 'Escape') {
+      if (!this.cascaderVisible || event.isComposing) return
+      if (event.key === 'Enter') {
+        // The cascader clicks the whole row on Enter, which closes the submenu.
+        // Activate our checkbox option just as a pointer click would.
+        const row = event.target.closest?.('.el-cascader-node:not(.is-disabled)')
+        if (!row || !this.$refs.Cascade?.contentRef?.contains(row)) return
+        const option = row.querySelector('.field-menu-option.has-checkbox')
+        if (!option) return
+        event.preventDefault()
+        event.stopPropagation()
+        if (!event.repeat) option.click()
         return
       }
+      if (event.key === 'Tab') {
+        this.$refs.Cascade?.togglePopperVisible?.(false)
+        return
+      }
+      if (event.key !== 'Escape') return
       event.preventDefault()
       event.stopPropagation()
-      this.$refs.Cascade?.togglePopperVisible?.(false)
-      this.$nextTick(() => this.$refs.SearchInput?.blur?.())
+      this.handleSearchEscape()
     },
     handleDocumentPointerDown(event) {
       if (!this.cascaderVisible) {
@@ -1601,11 +1686,9 @@ export default {
         return
       }
 
-      clearTimeout(this.fieldMenuOpenTimer)
       this.pendingFieldFocusSearchInput = false
       this.restoreFieldMenuOnVisible = false
-      this.$refs.Cascade?.togglePopperVisible?.(false)
-      this.$refs.SearchInput?.blur?.()
+      this.handleSearchEscape()
     },
     // 删除查询条件时改变url
     checkUrlFields(evt) {
@@ -1629,9 +1712,6 @@ export default {
 
 <style lang="scss" scoped>
 @use '@/styles/mixin';
-
-$borderColor-neutral-muted: var(--el-border-color-lighter);
-$bgColor-muted: var(--el-fill-color-light);
 
 .filter-field {
   --search-leading-space: 36px;
@@ -1686,6 +1766,13 @@ $bgColor-muted: var(--el-fill-color-light);
     padding-inline-start: var(--search-leading-space);
   }
 
+  .operator-selector__symbol,
+  .keydown-focus {
+    @include mixin.search-shortcut;
+    padding: 3px 5px;
+    font-family: inherit;
+  }
+
   .operator-selector {
     width: auto;
     min-width: max-content;
@@ -1729,17 +1816,32 @@ $bgColor-muted: var(--el-fill-color-light);
       justify-content: center;
       box-sizing: border-box;
       width: max-content;
-      min-width: 22px;
-      padding: 3px 6px;
-      color: var(--el-text-color-primary);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 12px;
+      min-width: 18px;
+      height: 18px;
+      padding-block: 0;
       font-weight: 600;
-      line-height: 10px;
-      border: solid 1px $borderColor-neutral-muted;
-      border-radius: 6px;
-      background-color: $bgColor-muted;
-      box-shadow: inset 0 -1px 0 $borderColor-neutral-muted;
+
+      // Center the ink of the raised caret and the lower-set glyphs within the keycap.
+      &[data-symbol='^'] {
+        padding-top: 3px;
+      }
+
+      &[data-symbol=':'] {
+        padding-bottom: 2px;
+      }
+
+      &[data-symbol='any'] {
+        padding-bottom: 4px;
+      }
+    }
+
+    &__trigger:is(:hover, :focus-visible) .operator-selector__symbol,
+    &.is-open .operator-selector__symbol {
+      background-color: var(--table-tool-hover-bg, var(--el-fill-color-darker));
+    }
+
+    &__trigger:active .operator-selector__symbol {
+      background-image: var(--button-pressed-overlay);
     }
 
     &--static {
@@ -1820,7 +1922,6 @@ $bgColor-muted: var(--el-fill-color-light);
       padding-left: 3px;
 
       &__symbol {
-        min-width: 18px;
         padding-inline: 2px;
       }
     }
@@ -1850,9 +1951,7 @@ $bgColor-muted: var(--el-fill-color-light);
   }
 
   .keydown-focus {
-    @include mixin.search-shortcut;
-    padding: 3px 5px;
-    font-family: inherit;
+    font-weight: 400;
     pointer-events: none;
     user-select: none;
 
@@ -1877,11 +1976,40 @@ a {
 </style>
 
 <style lang="scss">
-.tag-search-field-popper {
-  // 字段菜单直接与整个搜索框左边缘对齐，不显示浮层指向箭头。
-  &.el-popper[data-popper-placement^='bottom'] {
-    margin-top: -6px;
-    margin-left: 0;
+@use '@/styles/dropdown-menu' as menu;
+
+.tag-search-field-popper.el-cascader__dropdown,
+.tag-search-operator-popper.el-dropdown__popper {
+  @include menu.panel;
+  @include menu.colors;
+  --field-row-height: #{menu.$row-height};
+  --field-option-padding: #{menu.$padding-x};
+
+  .el-cascader-menu__list,
+  .el-dropdown-menu {
+    padding: menu.$padding-y menu.$padding-x;
+  }
+
+  .el-cascader-node,
+  .el-dropdown-menu__item {
+    height: var(--field-row-height);
+    padding: 0;
+    border-radius: var(--list-corner-radius, 4px);
+    font-family: menu.$font-family;
+    font-size: menu.$font-size;
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--dropdown-text-color);
+  }
+}
+
+.tag-search-field-popper.el-cascader__dropdown {
+  --field-menu-limit: calc(50vw - 10px);
+  width: min(var(--field-menu-width, 192px), var(--field-menu-limit));
+
+  .el-cascader-panel {
+    position: relative;
+    width: 100%;
   }
 
   .el-popper__arrow {
@@ -1897,21 +2025,42 @@ a {
   }
 
   .el-cascader-menu {
-    width: max-content;
-    min-width: 180px;
+    width: 100%;
+    min-width: 0;
     height: auto;
-    max-height: min(300px, calc(100vh - 160px));
+    border: none;
+  }
+
+  .el-cascader-menu + .el-cascader-menu {
+    @include menu.panel;
+    position: absolute;
+    visibility: hidden;
+    z-index: 1;
+    width: max-content;
+  }
+
+  .field-menu-option:is(.has-radio, .has-checkbox) {
+    gap: menu.$control-gap;
+
+    .field-menu-option__label {
+      margin-right: auto;
+    }
   }
 
   .el-cascader-menu__wrap.el-scrollbar__wrap {
     height: auto;
-    max-height: min(300px, calc(100vh - 160px));
+    max-height: min(#{10 * menu.$row-height + 2 * menu.$padding-y}, 60dvh);
+    overflow-x: hidden;
     overflow-y: auto;
+  }
+
+  // Keep both menu levels scrollable without showing the vertical track.
+  .el-scrollbar__bar.is-vertical {
+    display: none;
   }
 
   .el-cascader-menu__list {
     min-height: 0;
-    padding-inline: 4px;
   }
 
   .el-cascader-menu:first-child .el-cascader-node__postfix.arrow-right svg {
@@ -1919,61 +2068,47 @@ a {
     height: 11px;
   }
 
-  .el-cascader-node {
-    width: max-content;
-    min-width: 100%;
-    height: 36px;
-    padding: 0;
-    border-radius: var(--list-corner-radius, 4px);
-    font-size: 13px;
-  }
-
   .el-cascader-node__label {
-    width: max-content;
+    min-width: 0;
     padding: 0;
-    overflow: visible;
-    text-overflow: clip;
-    flex: 0 0 auto;
   }
 
-  // 字段选择只负责切换搜索维度，一级、二级菜单均隐藏对勾和选中背景。
   .el-cascader-node__prefix {
     display: none;
   }
 
-  .field-menu-option {
-    position: relative;
-    display: flex;
-    align-items: center;
-    box-sizing: border-box;
-    width: max-content;
-    min-width: 100%;
-    height: 36px;
-    padding: 0 30px 0 22px;
-    overflow: visible;
-    text-overflow: clip;
-    white-space: nowrap;
-
-    &.has-checkbox,
-    &.has-radio {
-      gap: 8px;
-      padding-left: 14px;
-    }
-
-    &__label {
-      min-width: max-content;
-      overflow: visible;
-      text-overflow: clip;
-      white-space: nowrap;
-    }
-
-    &__help {
-      margin-left: 6px;
-      color: var(--el-text-color-placeholder);
-      cursor: help;
-    }
+  .el-cascader-node__postfix {
+    right: var(--field-option-padding);
+    width: 16px;
+    height: 16px;
+    pointer-events: none;
   }
 
+  .el-cascader-node[aria-haspopup='true'] .field-menu-option {
+    padding-right: calc(var(--field-option-padding) + 24px);
+  }
+}
+
+.tag-search-field-popper .field-menu-option,
+.tag-search-operator-popper .operator-option__content {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--field-row-height, 36px);
+  padding: 0 var(--field-option-padding, 10px);
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.tag-search-field-popper .field-menu-option__label,
+.tag-search-operator-popper .operator-option__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tag-search-field-popper {
   .choice-value-checkbox {
     position: relative;
     display: inline-flex;
@@ -1991,14 +2126,10 @@ a {
 
       &::after {
         position: absolute;
-        top: 1px;
-        left: 4px;
-        width: 3px;
-        height: 7px;
-        border: solid #fff;
-        border-width: 0 2px 2px 0;
+        inset: 0;
         content: '';
-        transform: rotate(45deg);
+        background-color: var(--el-color-white);
+        mask: url('@/icons/svg/tree-check.svg') center / 16px 16px no-repeat;
       }
     }
   }
@@ -2031,125 +2162,55 @@ a {
   .el-cascader-node.in-active-path,
   .el-cascader-node.in-checked-path,
   .el-cascader-node[aria-checked='true'] {
-    color: var(--el-text-color-regular) !important;
+    color: var(--dropdown-text-color) !important;
     font-weight: 400 !important;
     background-color: transparent !important;
   }
-
-  .field-menu-option.is-current-field {
-    color: var(--el-color-primary) !important;
-  }
-
-  .el-cascader-node:not(.is-disabled):hover {
-    color: var(--el-text-color-regular) !important;
-    background-color: var(--el-fill-color-light) !important;
-  }
-
-  .el-cascader-node:not(.is-disabled):focus,
-  .el-cascader-node:not(.is-disabled):focus-visible {
-    color: var(--el-text-color-primary) !important;
-    background-color: var(--el-color-primary-light-9) !important;
-    outline: none;
-  }
 }
 
-.tag-search-operator-popper {
-  &.el-popper[data-popper-placement^='bottom'] {
-    margin-top: -6px;
-    margin-left: 0;
-  }
+.tag-search-field-popper .field-menu-option.is-current-field,
+.tag-search-operator-popper .el-dropdown-menu__item.is-active .operator-option__content {
+  color: var(--el-color-primary) !important;
+}
 
-  .el-popper__arrow {
-    display: none;
-  }
+.tag-search-field-popper .el-cascader-node:not(.is-disabled):is(:hover, :focus-visible, :active),
+.tag-search-field-popper .el-cascader-node[aria-haspopup='true'][aria-expanded='true'],
+.tag-search-operator-popper .el-dropdown-menu__item:not(.is-disabled):is(:focus, :active) {
+  color: var(--dropdown-text-color) !important;
+  background-color: var(--dropdown-item-bg) !important;
+  outline: none;
+}
 
-  .el-dropdown-menu {
-    min-width: 200px;
-    padding: 0;
-  }
-
-  .operator-menu__title {
-    box-sizing: border-box;
-    height: 36px;
-    padding: 0 22px;
-    border-bottom: 1px solid var(--el-border-color-lighter);
-    color: var(--el-text-color-secondary);
-    font-size: 12px;
-    font-weight: 500;
-    line-height: 36px;
-    list-style: none;
-  }
+.tag-search-operator-popper.el-dropdown__popper {
+  min-width: min(192px, calc(100vw - 16px));
+  max-width: calc(100vw - 16px);
 
   .operator-menu__group-title {
-    box-sizing: border-box;
-    padding: 10px 22px 4px;
-    color: var(--el-text-color-placeholder);
-    font-size: 11px;
-    font-weight: 500;
-    line-height: 18px;
-    list-style: none;
+    @include menu.heading(menu.$padding-x);
+    color: var(--dropdown-muted-color);
+  }
 
-    &.is-divided {
-      margin-top: 4px;
-      border-top: 1px solid var(--el-border-color-lighter);
-    }
+  .operator-menu__divider {
+    @include menu.divider;
   }
 
   .el-dropdown-menu__item {
-    display: flex;
-    height: 36px;
-    margin: 0 4px;
-    padding: 0 18px;
-    border-radius: var(--list-corner-radius, 4px);
-    color: var(--el-text-color-regular);
-    font-size: 13px;
-
-    &.is-active {
-      color: var(--el-color-primary);
-      background: transparent;
-    }
-
-    &:not(.is-disabled):hover,
-    &:not(.is-disabled):focus {
-      color: var(--el-text-color-regular);
-      background: var(--el-fill-color-light);
-    }
-
-    &.is-active:hover,
-    &.is-active:focus {
-      color: var(--el-color-primary);
-    }
-  }
-
-  .operator-option__label {
-    flex: 1 1 auto;
-    color: inherit;
+    // Pointer movement focuses the row too. A stationary pointer should not
+    // leave a second hover background when the keyboard moves focus.
+    --el-dropdown-menuItem-hover-fill: transparent;
+    --el-dropdown-menuItem-hover-color: var(--dropdown-text-color);
   }
 
   .operator-option__content {
-    display: flex;
-    align-items: center;
-    width: 100%;
+    gap: menu.$control-gap;
   }
 
   .operator-option__symbol {
-    display: inline-flex;
-    justify-content: flex-end;
-    width: 32px;
-    margin-left: 16px;
-    color: var(--el-text-color-placeholder);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 12px;
-    font-weight: 500;
-    flex: 0 0 32px;
+    margin-left: auto;
   }
-}
 
-.tag-search-placeholder-tooltip.el-popper {
-  max-width: min(360px, calc(100vw - 24px));
-  line-height: 18px;
-  overflow-wrap: anywhere;
-  text-align: left;
-  white-space: normal;
+  .el-dropdown-menu__item:not(.is-active) .operator-option__symbol {
+    color: var(--dropdown-muted-color);
+  }
 }
 </style>

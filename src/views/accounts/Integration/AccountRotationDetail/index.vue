@@ -40,10 +40,10 @@
           @click="advanceRotationFromEvents(cycle.id)"
           >{{ pendingRotationAction.attrs.label }}</el-button
         >
-        <el-tooltip
+        <span
           v-else-if="$hasPerm('accounts.change_applicationcredential')"
-          :content="$t('PolicyCycleRunningHelp')"
-          :disabled="object.status === 'idle'"
+          v-button-tooltip="object.status !== 'idle' && $t('PolicyCycleRunningHelp')"
+          :tabindex="object.status !== 'idle' ? 0 : undefined"
         >
           <el-button
             type="primary"
@@ -56,7 +56,7 @@
             @click="startCycle"
             >{{ $t('StartNewPolicyCycle') }}</el-button
           >
-        </el-tooltip>
+        </span>
       </template>
     </CredentialEventBrowser>
     <CredentialPolicyDocumentation v-if="activeTab === 'docs'" :object="object" />

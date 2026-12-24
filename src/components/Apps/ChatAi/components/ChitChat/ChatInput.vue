@@ -28,7 +28,7 @@
         class="recording-cancel"
         type="button"
         :aria-label="t('Cancel')"
-        :title="t('Cancel')"
+        v-button-tooltip="t('Cancel')"
         @click="stopRecording(false)"
       >
         <span>{{ t('Cancel') }}</span>
@@ -37,7 +37,7 @@
         class="recording-finish"
         type="button"
         :aria-label="t('ChatAIUseRecording')"
-        :title="t('ChatAIUseRecording')"
+        v-button-tooltip="t('ChatAIUseRecording')"
         @click="stopRecording(true)"
       >
         <el-icon><Check /></el-icon><span>{{ t('ChatAIUseRecording') }}</span>
@@ -65,7 +65,7 @@
           </span>
           <button
             :aria-label="t('ChatAIRemoveAttachment')"
-            :title="t('ChatAIRemoveAttachment')"
+            v-button-tooltip="t('ChatAIRemoveAttachment')"
             type="button"
             @click="removeAttachment(attachment.id)"
           >
@@ -85,7 +85,7 @@
           class="composer-icon-button"
           type="button"
           :aria-label="t('ChatAIRemovePageContext')"
-          :title="t('ChatAIRemovePageContext')"
+          v-button-tooltip="t('ChatAIRemovePageContext')"
           :disabled="disabled || busy"
           @click="emit('toggle-page-context')"
         >
@@ -128,7 +128,7 @@
               class="composer-icon-button"
               :aria-label="t('ChatAITools')"
               :disabled="disabled || busy || recordingPending"
-              :title="t('ChatAITools')"
+              v-button-tooltip="t('ChatAITools')"
               type="button"
             >
               <el-icon><Plus /></el-icon>
@@ -165,7 +165,7 @@
             class="composer-icon-button"
             :aria-label="t('ChatAIVoiceInput')"
             :disabled="disabled || busy || recordingPending || !voiceSupported"
-            :title="voiceSupported ? t('ChatAIVoiceInput') : t('ChatAIVoiceUnavailable')"
+            v-button-tooltip="voiceSupported ? t('ChatAIVoiceInput') : t('ChatAIVoiceUnavailable')"
             type="button"
             @click="startRecording"
           >
@@ -191,7 +191,7 @@
           v-else
           class="send-button"
           :aria-label="t('Send')"
-          :title="t('Send')"
+          v-button-tooltip="t('Send')"
           :disabled="!canSend"
           type="button"
           @click="send"
@@ -963,6 +963,9 @@ defineExpose({ focus, setValue, clear, discardDraft })
 
 :global(.chat-ai-tool-dropdown .el-dropdown-menu__item.is-selected) {
   color: var(--ai-primary-dark, #148f76);
+}
+
+:global(.chat-ai-tool-dropdown .el-dropdown-menu__item.is-selected:not(:hover, :focus, :active)) {
   background: var(--ai-primary-light, #e8f7f3);
 }
 

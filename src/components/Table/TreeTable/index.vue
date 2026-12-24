@@ -14,31 +14,28 @@
       :to="toolbarTarget || 'body'"
       :disabled="!toolbarTarget"
     >
-      <el-tooltip
-        ref="toggleTip"
-        :content="treeVisible ? $t('TreeSidebarCollapse') : $t('TreeSidebarExpand')"
-        :disabled="$hideButtonTooltips"
-        :enterable="false"
-        :hide-after="0"
-        :trigger-keys="[]"
-        :show-after="450"
-        placement="bottom-start"
+      <span
+        v-button-tooltip:bottom-start="
+          treeVisible ? $t('TreeSidebarCollapse') : $t('TreeSidebarExpand')
+        "
+        class="tree-toggle-host"
+        :inert="treeMoveLocked || undefined"
+        :class="{ 'is-expanded': treeVisible }"
       >
-        <span class="tree-toggle-host" :class="{ 'is-expanded': treeVisible }">
-          <TreeSidebarToggle
-            ref="sidebarToggle"
-            :expanded="treeVisible"
-            class="tree-toggle"
-            :class="{ 'is-shortcut-focus': expandShortcutFocus }"
-            @blur="expandShortcutFocus = false"
-            @click.stop="toggleSidebar"
-          />
-        </span>
-      </el-tooltip>
+        <TreeSidebarToggle
+          ref="sidebarToggle"
+          :expanded="treeVisible"
+          class="tree-toggle"
+          :class="{ 'is-shortcut-focus': expandShortcutFocus }"
+          @blur="expandShortcutFocus = false"
+          @click.stop="toggleSidebar"
+        />
+      </span>
     </Teleport>
     <div
       v-show="mountTree && treeVisible"
       ref="treePanel"
+      data-tooltip-boundary
       :style="leftStyle"
       class="left"
       @keydown.esc="dismissTreeOverlay"
@@ -63,6 +60,7 @@
       v-if="treeOverlayOpen"
       type="button"
       class="tree-overlay-dismiss"
+      :disabled="treeMoveLocked"
       :aria-label="$t('TreeSidebarCollapse')"
       @click.stop="dismissTreeOverlay"
       @keydown.esc="dismissTreeOverlay"
@@ -70,6 +68,7 @@
     <div
       v-else-if="mountTree && treeVisible"
       class="tree-resizer"
+      :inert="treeMoveLocked || undefined"
       role="separator"
       aria-orientation="vertical"
       :aria-valuenow="leftWidth"
@@ -80,7 +79,12 @@
     >
       <span class="tree-resize-handle" @dblclick="expandTreeToFit" @pointerdown="startResize" />
     </div>
-    <div ref="tableColumn" class="right" :inert="treeOverlayOpen || undefined">
+    <div
+      ref="tableColumn"
+      class="right"
+      data-tooltip-boundary
+      :inert="treeOverlayOpen || undefined"
+    >
       <div class="transition-box">
         <slot name="table">
           <ListTable
@@ -219,6 +223,7 @@ export default {
   provide() {
     return {
       treeListSearch: this.listSearch,
+      refreshTreeList: this.refreshTreeList,
       registerTreeToolbar: this.registerTreeToolbar,
       // The right-hand list may be supplied through the table slot.
       isTreeTableUrl: (url) => url === this.iTableConfig.url,
@@ -228,6 +233,9 @@ export default {
         return {
           toggle: this.toggleSidebar,
           onNodeClick: this.dismissTreeOverlay,
+          setMoveLocked: (locked) => {
+            this.treeMoveLocked = locked
+          },
           // The toolbar stays mounted behind v-show when the sidebar is collapsed.
           getTrigger: () => (this.treeVisible ? owner : this.$refs.sidebarToggle?.$el)
         }
@@ -242,6 +250,7 @@ export default {
       // once with the base URL and once again with empty asset/node parameters.
       iTableConfig: buildInitialTableConfig(this.tableConfig, this.$route.query),
       iShowTree: this.showTree,
+      treeMoveLocked: false,
       narrowView,
       compactTree: false,
       autoCollapsed: narrowView,
@@ -266,7 +275,7 @@ export default {
       return this.treeSetting
     },
     treeVisible() {
-      return this.iShowTree && !this.autoCollapsed
+      return this.treeMoveLocked || (this.iShowTree && !this.autoCollapsed)
     },
     useTreeOverlay() {
       return this.mobileTreeOverlay && this.narrowView
@@ -516,13 +525,13 @@ export default {
       this.$emit('tree-init-finish', tree)
     },
     toggleSidebar(event) {
-      this.$refs.toggleTip?.onClose()
+      if (this.treeMoveLocked) return
       if (this.treeVisible) this.collapseTreeSidebar(event)
       else this.expandTree(event)
       this.onToolbarTreeToggle?.()
     },
     dismissTreeOverlay(event) {
-      if (!this.treeOverlayOpen || event.defaultPrevented) return
+      if (this.treeMoveLocked || !this.treeOverlayOpen || event.defaultPrevented) return
       if (event.key === 'Escape') event.stopPropagation()
       this.collapseTreeSidebar(event)
     },
@@ -546,6 +555,15 @@ export default {
             ?.focus({ preventScroll: true })
         })
       }
+    },
+    refreshTreeList({ reloadTable }) {
+      const url = this.iTableConfig.url
+      const tree = this.$refs.AutoDataZTree?.getTree?.()
+      if (tree?.getListSelection && !this.treeMoveLocked) {
+        this.$emit('list-refresh', tree.getListSelection())
+      }
+      // Changing the URL already reloads the table, including a slotted list.
+      if (url === this.iTableConfig.url) reloadTable()
     },
     handleUrlChange(url) {
       if (!url || url === this.iTableConfig.url) {

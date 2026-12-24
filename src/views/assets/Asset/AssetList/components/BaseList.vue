@@ -75,6 +75,7 @@ export default {
     AssetBulkUpdateDialog
   },
   props: {
+    reloadRevision: { type: Number, default: 0 },
     url: {
       type: String,
       required: true
@@ -206,6 +207,9 @@ export default {
     }
   },
   watch: {
+    reloadRevision() {
+      this.reloadTable()
+    },
     url() {
       clearAssetPageContext(this)
     },

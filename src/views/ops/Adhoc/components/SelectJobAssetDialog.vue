@@ -63,24 +63,15 @@
             >
               <span :title="item.name" class="asset-name">{{ item.name }}</span>
             </el-checkbox>
-            <el-tooltip
-              :content="$t('Remove')"
-              :disabled="$hideButtonTooltips"
-              :trigger-keys="[]"
-              :show-after="300"
-              :hide-after="0"
-              :enterable="false"
-              placement="top"
-            >
-              <el-button
-                class="asset-remove"
-                text
-                type="danger"
-                icon="Remove"
-                :aria-label="$t('Remove') + ' ' + item.name"
-                @click="removeAsset(item)"
-              />
-            </el-tooltip>
+            <el-button
+              v-button-tooltip="$t('Remove')"
+              class="asset-remove"
+              text
+              type="danger"
+              icon="Remove"
+              :aria-label="$t('Remove') + ' ' + item.name"
+              @click="removeAsset(item)"
+            />
           </div>
         </FixedSizeList>
       </el-auto-resizer>

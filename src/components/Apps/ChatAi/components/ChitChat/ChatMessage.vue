@@ -122,7 +122,7 @@
           class="message-action message-action--edit"
           type="button"
           :aria-label="t('ChatAIEditMessage')"
-          :title="t('ChatAIEditMessage')"
+          v-button-tooltip="t('ChatAIEditMessage')"
           @click="startEdit"
         >
           <el-icon><EditPen /></el-icon>
@@ -132,7 +132,7 @@
           :class="['message-action', 'message-action--copy', { 'is-success': copied }]"
           type="button"
           :aria-label="copied ? t('ChatAICopied') : t('Copy')"
-          :title="copied ? t('ChatAICopied') : t('Copy')"
+          v-button-tooltip="copied ? t('ChatAICopied') : t('Copy')"
           @click="copyMessage"
         >
           <el-icon
@@ -149,7 +149,7 @@
           class="message-action message-action--regenerate"
           type="button"
           :aria-label="t('ChatAIRegenerate')"
-          :title="t('ChatAIRegenerate')"
+          v-button-tooltip="t('ChatAIRegenerate')"
           @click="emit('retry', message.id)"
         >
           <el-icon><RefreshRight /></el-icon>
@@ -159,7 +159,7 @@
             type="button"
             :aria-label="t('ChatAIPreviousVersion')"
             :disabled="!message.version.previous_id || messageActive"
-            :title="t('ChatAIPreviousVersion')"
+            v-button-tooltip="t('ChatAIPreviousVersion')"
             @click="emit('select-version', message.version.previous_id)"
           >
             <el-icon><ArrowLeft /></el-icon>
@@ -169,7 +169,7 @@
             type="button"
             :aria-label="t('ChatAINextVersion')"
             :disabled="!message.version.next_id || messageActive"
-            :title="t('ChatAINextVersion')"
+            v-button-tooltip="t('ChatAINextVersion')"
             @click="emit('select-version', message.version.next_id)"
           >
             <el-icon><ArrowRight /></el-icon>

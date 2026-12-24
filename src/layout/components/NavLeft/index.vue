@@ -40,7 +40,7 @@
         type="button"
         :aria-expanded="sidebar.opened"
         :aria-label="$t(isCollapse ? 'ExpandSidebar' : 'CollapseSidebar')"
-        :title="$t(isCollapse ? 'ExpandSidebar' : 'CollapseSidebar')"
+        v-button-tooltip="$t(isCollapse ? 'ExpandSidebar' : 'CollapseSidebar')"
         @click="toggleSideBar"
       >
         <svg-icon
@@ -252,7 +252,8 @@ export default {
     }
 
     &:active {
-      background-color: var(--el-color-primary-light-9);
+      background-color: var(--dropdown-pressed-bg);
+      transition-duration: 0s;
     }
 
     &:focus-visible {

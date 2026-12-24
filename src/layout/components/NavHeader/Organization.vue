@@ -359,13 +359,13 @@ $height: 28px;
       line-height: 16px;
       font-size: 12px;
 
-      &.is-hovering:not(.is-disabled, .is-selected) {
-        @include mixin.sidebar-row-background;
-      }
-
       &.is-selected {
         @include mixin.sidebar-row-active;
         font-weight: 400;
+      }
+
+      &:not(.is-disabled):is(:active, .is-hovering:not(.is-selected), .is-hovering:hover) {
+        @include mixin.sidebar-row-background(var(--dropdown-item-bg));
       }
     }
   }

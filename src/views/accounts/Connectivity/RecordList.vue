@@ -155,23 +155,6 @@ export default {
 
 <style lang="scss">
 .tag-search-field-popper.connectivity-record-filter-popper {
-  border-radius: 6px;
-
-  .el-cascader-menu {
-    min-width: 140px;
-  }
-
-  .el-cascader-menu__list {
-    padding: 4px 0;
-  }
-
-  .el-cascader-node,
-  .field-menu-option {
-    height: 32px;
-  }
-
-  .field-menu-option {
-    padding: 0 28px 0 14px;
-  }
+  --field-menu-width: 160px;
 }
 </style>

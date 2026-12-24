@@ -11,7 +11,7 @@ export function resourceScopeOptions(t, { showAccountScope: account, countHelp }
     {
       key: '0',
       value: '0',
-      icon: 'nav-network',
+      icon: 'tree-nodes',
       label: t('AssetScopeWithDescendants'),
       help:
         countHelp?.all ||

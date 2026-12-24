@@ -1,10 +1,12 @@
 import { registerTheme } from 'echarts/core'
+import { TOOLTIP_SHOW_DELAY } from '../const.js'
 
 export const ECHARTS_LIGHT_THEME = 'lina-light'
 export const ECHARTS_DARK_THEME = 'lina-dark'
 
 const lightTheme = {
   backgroundColor: 'transparent',
+  tooltip: { showDelay: TOOLTIP_SHOW_DELAY },
   textStyle: {
     color: '#292827'
   },
@@ -26,6 +28,7 @@ const lightTheme = {
 const darkTheme = {
   darkMode: true,
   backgroundColor: 'transparent',
+  tooltip: { showDelay: TOOLTIP_SHOW_DELAY },
   textStyle: {
     color: '#e5eaf3'
   },

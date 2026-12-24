@@ -176,6 +176,7 @@ export default {
         {
           icon: 'action-star',
           name: FAVORITE_TREE_NAME,
+          getListUrl: () => this.favoriteAssetsUrl,
           title: this.$t('FavoriteTree'),
           treeComponent: 'NodeAssetTree',
           treeSetting: {

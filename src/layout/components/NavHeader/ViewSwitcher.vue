@@ -210,18 +210,17 @@ export default {
     color: var(--menu-text);
     font-size: 13px;
 
-    &:hover,
-    &:focus {
-      @include mixin.sidebar-row-background;
+    &[aria-current] {
+      @include mixin.sidebar-row-active;
+    }
+
+    &:is(:hover, :focus, :active) {
+      @include mixin.sidebar-row-background(var(--dropdown-item-bg));
     }
 
     &:focus-visible:not(:hover) {
       outline: 2px solid var(--menu-text-active);
       outline-offset: -2px;
-    }
-
-    &[aria-current] {
-      @include mixin.sidebar-row-active;
     }
   }
 }

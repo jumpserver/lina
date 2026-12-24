@@ -7,29 +7,23 @@
         !item.alwaysShow
       "
     >
-      <el-tooltip
+      <app-link
         v-if="onlyOneChild.meta"
-        :disabled="!collapse || $hideButtonTooltips"
-        :persistent="false"
-        :content="getItemTitle(onlyOneChild)"
-        :trigger="['hover', 'focus']"
-        :trigger-keys="[]"
-        :show-after="200"
-        placement="right"
+        v-button-tooltip="collapse && getItemTitle(onlyOneChild)"
+        :to="resolvePath(onlyOneChild.path)"
+        :aria-label="getItemTitle(onlyOneChild)"
       >
-        <app-link :to="resolvePath(onlyOneChild.path)" :aria-label="getItemTitle(onlyOneChild)">
-          <el-menu-item
-            :class="{ 'submenu-title-noDropdown': !isNest, 'level1-menu': !isNest }"
-            :index="resolvePath(onlyOneChild.path)"
-            class="submenu-item level2-menu"
-          >
-            <item
-              :icon="onlyOneChild.meta.icon || (item.meta && item.meta.icon)"
-              :title="getItemTitle(onlyOneChild)"
-            />
-          </el-menu-item>
-        </app-link>
-      </el-tooltip>
+        <el-menu-item
+          :class="{ 'submenu-title-noDropdown': !isNest, 'level1-menu': !isNest }"
+          :index="resolvePath(onlyOneChild.path)"
+          class="submenu-item level2-menu"
+        >
+          <item
+            :icon="onlyOneChild.meta.icon || (item.meta && item.meta.icon)"
+            :title="getItemTitle(onlyOneChild)"
+          />
+        </el-menu-item>
+      </app-link>
     </template>
 
     <div v-else>

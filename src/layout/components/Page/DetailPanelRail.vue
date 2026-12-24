@@ -1,28 +1,22 @@
 <template>
   <div class="detail-panel-rail" :class="{ 'is-icon-only': !verticalLabels }">
-    <el-tooltip
+    <button
       v-for="panel in panels"
       :key="panel.id"
-      :content="$t(panel.title)"
-      :disabled="verticalLabels || $hideButtonTooltips"
-      :show-after="200"
-      placement="left"
+      v-button-tooltip="!verticalLabels && $t(panel.title)"
+      type="button"
+      class="detail-panel-rail__toggle"
+      :aria-controls="panel.id"
+      :aria-expanded="active === panel.id"
+      :aria-label="$t(panel.title)"
+      @click="$emit('toggle', panel.id)"
     >
-      <button
-        type="button"
-        class="detail-panel-rail__toggle"
-        :aria-controls="panel.id"
-        :aria-expanded="active === panel.id"
-        :aria-label="$t(panel.title)"
-        @click="$emit('toggle', panel.id)"
-      >
-        <svg-icon :icon-class="panel.icon" aria-hidden="true" />
-        <span v-if="verticalLabels" class="detail-panel-rail__label" aria-hidden="true">
-          {{ $t(panel.title) }}
-        </span>
-        <span v-if="panel.pending" class="detail-panel-rail__pending">+{{ panel.pending }}</span>
-      </button>
-    </el-tooltip>
+      <svg-icon :icon-class="panel.icon" aria-hidden="true" />
+      <span v-if="verticalLabels" class="detail-panel-rail__label" aria-hidden="true">
+        {{ $t(panel.title) }}
+      </span>
+      <span v-if="panel.pending" class="detail-panel-rail__pending">+{{ panel.pending }}</span>
+    </button>
   </div>
 </template>
 

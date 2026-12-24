@@ -2,9 +2,7 @@
   <el-tooltip
     :content="$t('SettingsForm.FieldUnsaved')"
     :disabled="!dirty"
-    :show-after="300"
     :trigger="['hover', 'focus']"
-    placement="top"
   >
     <span
       class="settings-field-dirty"

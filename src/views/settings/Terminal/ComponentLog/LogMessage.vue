@@ -18,7 +18,7 @@
       type="button"
       class="log-message__copy"
       :aria-label="$t('Copy')"
-      :title="$t('Copy')"
+      v-button-tooltip="$t('Copy')"
       @click="copy(text)"
     >
       <el-icon><CopyDocument /></el-icon>

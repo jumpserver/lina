@@ -52,7 +52,7 @@
               <el-button
                 :aria-label="$t('TicketViewPassword')"
                 :aria-pressed="secretVisible"
-                :title="$t('TicketViewPassword')"
+                v-button-tooltip="$t('TicketViewPassword')"
                 text
                 @click="secretVisible = !secretVisible"
               >
@@ -60,7 +60,7 @@
               </el-button>
               <el-button
                 :aria-label="$t('Copy')"
-                :title="$t('Copy')"
+                v-button-tooltip="$t('Copy')"
                 :disabled="!secret"
                 text
                 @click="copy(secret)"

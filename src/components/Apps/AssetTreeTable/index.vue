@@ -12,6 +12,7 @@
     :tree-width="treeWidth"
     mobile-tree-overlay
     class="asset-tree-table"
+    @list-refresh="syncListScope"
     @tree-init-finish="restoreInitialLabel"
   >
     <template v-if="$slots.table" #table>
@@ -191,6 +192,8 @@ export default {
             treeSetting: createXTreeSetting({
               showAssets,
               listTreeView: this.treeSetting.treeComponent === 'NodeAssetTree' ? 'assets' : 'nodes',
+              nodeIndent: 11.2, // 80% of the 14px folder icon.
+              isAssetTree: true,
               showAssetScopeListHint: true,
               showMenu: false,
               showRefresh: true,
@@ -212,7 +215,7 @@ export default {
               search: searchAssetTree,
               callback: {
                 onSelected: (event, treeNode, context) =>
-                  this.getAssetsUrl(treeNode, context?.assetScope),
+                  this.getAssetsUrl(treeNode, context?.assetScope, context?.refresh),
                 onSelectionClear: () => this.clearTreeSelectionFilters(),
                 onAssetScopeChange: (assetScope, currentNode) => {
                   if (!currentNode) {
@@ -372,8 +375,24 @@ export default {
           searchPreferenceScope: this.treeSetting.searchPreferenceScope,
           countTitle,
           countIcon: isPermission ? 'nav-shield' : isAccount ? 'nav-key' : 'nav-monitor',
-          getNodeAmountTitle: () =>
-            isPermission ? this.$t('TreeMenu.PermissionRuleCount') : countTitle,
+          getNodeAmountTitle: (node) => {
+            const type = node.meta?.type
+            if (type === 'label_root') {
+              return isPermission ? this.$t('TreeMenu.PermissionRuleCount') : countTitle
+            }
+            const untagged = type === 'label_untagged'
+            if (isPermission) {
+              return this.$t(
+                untagged ? 'TreeAmountTipUntaggedPermissions' : 'TreeAmountTipLabelPermissions'
+              )
+            }
+            if (isAccount) {
+              return this.$t(
+                untagged ? 'TreeAmountTipUntaggedAccounts' : 'TreeAmountTipLabelAccounts'
+              )
+            }
+            return this.$t(untagged ? 'TreeAmountTipUntaggedAssets' : 'TreeAmountTipLabelAssets')
+          },
           amountTypes: ['label_root', 'label_untagged', 'label_key', 'label_value'],
           // A key and every one of its values share meta.data.key.
           getNodeKey: (node) => node.id,
@@ -506,6 +525,16 @@ export default {
         )
       ).toString()
     },
+    syncListScope(selection) {
+      const view = this.visibleTreeTabConfig.submenu.find(
+        ({ name }) => name === this.treeTabConfig.activeMenu
+      )
+      if (selection) {
+        return view?.treeSetting.callback?.onSelected?.(null, selection.node, selection)
+      }
+      const base = view?.getListUrl?.() || this.treeSetting.url || this.url
+      this.updateTableUrl(this.appendTreeUrlQuery(base))
+    },
     updateTableUrl(url) {
       const treeList = this.$refs.TreeList
       if (treeList?.handleUrlChange) {
@@ -552,7 +581,7 @@ export default {
       return setUrlParam(url, 'show_current_asset', assetScope)
     },
 
-    getAssetsUrl(treeNode, selectedAssetScope) {
+    getAssetsUrl(treeNode, selectedAssetScope, refresh = false) {
       let url = this.treeSetting?.url || this.url
       const showCurrentAsset = selectedAssetScope ?? getShowCurrentAssetValue(this.$cookie)
       const nodeType = treeNode.meta?.type
@@ -583,7 +612,13 @@ export default {
         url = updateUrlParams(url, { label_key: key, label_value: value })
       }
       url = this.appendTreeUrlQuery(url)
-      this.updateTableUrl(url)
+      // A move can change the selected node's assets without changing the URL.
+      if (refresh && url === this.$refs.TreeList?.iTableConfig?.url) {
+        if (this.treeSetting.reloadList) this.treeSetting.reloadList()
+        else this.reloadTable()
+      } else {
+        this.updateTableUrl(url)
+      }
 
       if (this.treeSetting.selectSyncToRoute !== false) {
         setRouterQuery(this, url, {

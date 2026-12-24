@@ -28,24 +28,10 @@
         <SiteMessages />
       </li>
       <li v-if="$hasPerm(['rbac.view_webterminal'])" class="header-item header-icon">
-        <el-tooltip
-          :disabled="$hideButtonTooltips"
-          :content="$tc('WebTerminal')"
-          :show-after="500"
-          effect="dark"
-        >
-          <WebTerminal :aria-label="$tc('WebTerminal')" />
-        </el-tooltip>
+        <WebTerminal />
       </li>
       <li v-if="ticketsEnabled" class="header-item header-hover">
-        <el-tooltip
-          :disabled="$hideButtonTooltips"
-          :content="$tc('Ticket')"
-          :show-after="500"
-          effect="dark"
-        >
-          <Tickets />
-        </el-tooltip>
+        <Tickets />
       </li>
       <li
         v-if="canSearchSettings"
@@ -197,10 +183,6 @@ export default {
 </script>
 <style lang="scss" scoped>
 @use '@/styles/variables' as *;
-
-:global(.nav-header-dropdown.el-dropdown__popper .el-dropdown-menu) {
-  margin: 4px 0;
-}
 
 .navbar {
   --nav-control-radius: 4px;
@@ -389,7 +371,7 @@ export default {
       & :deep(.el-link__inner),
       & :deep(.el-dropdown),
       & :deep(.el-dropdown-link),
-      & :deep(.el-tooltip__trigger),
+      & :deep(.header-menu-trigger),
       & :deep(.header-tools) {
         display: flex;
         align-items: center;

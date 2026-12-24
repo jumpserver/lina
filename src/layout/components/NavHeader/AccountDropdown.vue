@@ -67,7 +67,7 @@
             {{ $t('ScreenLock.LockNow') }}
           </el-dropdown-item>
 
-          <el-dropdown-item command="logout">
+          <el-dropdown-item class="is-danger" command="logout">
             <svg-icon icon-class="nav-logout" />
             {{ $t('Logout') }}
           </el-dropdown-item>
@@ -252,31 +252,6 @@ export default {
       font-weight: 600;
       line-height: 18px;
     }
-  }
-}
-</style>
-
-<style lang="scss">
-// Inset the background while keeping the full row clickable, including the path to submenus.
-.nav-account-dropdown .el-dropdown-menu__item {
-  --el-dropdown-menuItem-hover-fill: transparent;
-  --el-dropdown-menuItem-hover-color: var(--el-text-color-regular);
-
-  position: relative;
-  isolation: isolate;
-
-  &.is-active {
-    --el-dropdown-menuItem-hover-color: var(--color-primary);
-  }
-
-  &:not(.is-disabled):is(:hover, :focus)::before {
-    content: '';
-    position: absolute;
-    inset: 0 6px;
-    z-index: -1;
-    border-radius: var(--list-corner-radius, 4px);
-    background: var(--el-fill-color);
-    pointer-events: none;
   }
 }
 </style>

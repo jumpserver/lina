@@ -39,7 +39,7 @@
         v-if="isDetail && resizable"
         class="drawer__expand"
         type="button"
-        :title="expandLabel"
+        v-button-tooltip="expandLabel"
         :aria-label="expandLabel"
         @click="expanded = !expanded"
       >

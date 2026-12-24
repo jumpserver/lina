@@ -4,13 +4,7 @@
       <tbody v-if="iObjects.length">
         <tr v-for="obj of iObjects" :key="obj.value" class="item">
           <td class="name-cell">
-            <el-tooltip
-              :content="obj.label"
-              :show-after="500"
-              effect="dark"
-              placement="left"
-              style="margin: 4px"
-            >
+            <el-tooltip :content="obj.label" effect="dark" style="margin: 4px">
               <el-link class="detail" @click="goDetail(obj)">
                 {{ obj.label }}
               </el-link>

@@ -33,7 +33,7 @@
             <div>
               <label for="transfer-policy"
                 >{{ $t('RunasPolicy') }}
-                <el-tooltip :content="$t('RunasPolicyHelpText')" placement="top">
+                <el-tooltip :content="$tooltipText($t('RunasPolicyHelpText'))">
                   <el-icon tabindex="0" :aria-label="$t('RunasPolicyHelpText')"
                     ><InfoFilled
                   /></el-icon>

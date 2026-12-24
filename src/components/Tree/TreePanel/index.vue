@@ -10,6 +10,7 @@
     ]"
     :style="$attrs.style"
     class="tree-panel"
+    data-tooltip-boundary
   >
     <div v-if="showHeader && !useToolbar" class="tree-panel__header tree-view-header">
       <slot name="header">

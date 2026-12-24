@@ -129,7 +129,6 @@ html[data-theme='dark'] .screen-lock-surface {
   min-width: 144px;
   height: 32px;
   padding: 0 10px;
-  border-radius: 5px;
   font-size: 13px;
 }
 .screen-lock-menu .el-dropdown-menu__item[aria-current='true'] {

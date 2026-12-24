@@ -25,6 +25,8 @@
       <el-button
         v-bind="button"
         v-for="button in moreButtons"
+        v-button-tooltip="button.title"
+        :title="undefined"
         v-show="!button.hidden"
         :key="button.title"
         :disabled="
@@ -128,6 +130,7 @@ export default {
           // 单元格溢出 tooltip 限宽并断词，避免密文等超长内容横向撑破页面。
           // popperStyle 直接传给 Element Plus 生成的浮层，不能只依赖 CSS 类名。
           tooltipOptions: {
+            placement: 'bottom',
             effect: 'dark',
             popperClass: 'import-cell-tooltip',
             popperStyle: {

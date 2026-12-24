@@ -5,36 +5,31 @@
     class="table-actions-formatter"
   >
     <div v-if="actions.length > 0 || moreActions.length > 0" class="table-actions-group">
-      <el-tooltip
+      <span
         v-for="(action, index) in actions"
         :key="action.name"
-        :content="getActionTip(action)"
-        :trigger-keys="[]"
-        :disabled="$hideButtonTooltips || !getActionTip(action)"
-        :show-after="500"
-        placement="top"
+        v-button-tooltip="getActionTip(action)"
+        class="table-action-trigger"
       >
-        <span class="table-action-trigger">
-          <el-button
-            v-bind="getButtonProps(action)"
-            :class="{
-              'is-icon-action': action.icon,
-              'table-first-action': index === 0 && action.icon
-            }"
-            class="table-action-btn"
-            @click="handleActionClick(action)"
-          >
-            <Icon
-              v-if="action.icon"
-              :icon="action.icon === 'action-edit' ? 'action-edit-filled' : action.icon"
-              :class="{ 'is-play': action.icon === 'action-play' }"
-              :style="action.iconStyle"
-              class="pre-icon"
-            />
-            <span v-else>{{ action.title }}</span>
-          </el-button>
-        </span>
-      </el-tooltip>
+        <el-button
+          v-bind="getButtonProps(action)"
+          :class="{
+            'is-icon-action': action.icon,
+            'table-first-action': index === 0 && action.icon
+          }"
+          class="table-action-btn"
+          @click="handleActionClick(action)"
+        >
+          <Icon
+            v-if="action.icon"
+            :icon="action.icon === 'action-edit' ? 'action-edit-filled' : action.icon"
+            :class="{ 'is-play': action.icon === 'action-play' }"
+            :style="action.iconStyle"
+            class="pre-icon"
+          />
+          <span v-else>{{ action.title }}</span>
+        </el-button>
+      </span>
 
       <el-dropdown
         v-bind="rowActionMenuProps"
@@ -46,7 +41,11 @@
         trigger="click"
         @command="handleDropdownCommand"
       >
-        <el-button v-bind="moreButtonProps" class="table-action-btn is-icon-action more-action">
+        <el-button
+          v-bind="moreButtonProps"
+          v-button-tooltip="$t('More')"
+          class="table-action-btn is-icon-action more-action"
+        >
           <Icon :icon="moreActionIcon" class="pre-icon" />
         </el-button>
 
@@ -59,16 +58,14 @@
                     <Icon :icon="action.icon" />
                   </span>
                   <span class="dropdown-item__label">{{ action.title }}</span>
-                  <el-tooltip
+                  <span
                     v-if="action.tip"
-                    :content="action.tip"
-                    :show-after="300"
-                    placement="right"
+                    v-button-tooltip="action.tip"
+                    class="dropdown-item__help"
+                    @click.stop
                   >
-                    <span class="dropdown-item__help" @click.stop>
-                      <Icon icon="nav-help" />
-                    </span>
-                  </el-tooltip>
+                    <Icon icon="nav-help" />
+                  </span>
                 </div>
               </el-dropdown-item>
             </template>

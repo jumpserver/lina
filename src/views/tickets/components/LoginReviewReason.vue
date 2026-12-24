@@ -8,7 +8,6 @@
       :trigger="['hover', 'focus']"
       effect="light"
       placement="bottom-start"
-      :show-after="150"
       :popper-style="{ maxWidth: 'min(480px, calc(100vw - 32px))', boxSizing: 'border-box' }"
     >
       <template #content>

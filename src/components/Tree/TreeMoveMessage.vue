@@ -1,64 +1,103 @@
 <template>
-  <div
-    class="tree-move-message"
+  <span
+    class="x-tree__move-actions"
     role="group"
     :aria-label="$t('NodeMoveConfirmMessage', { src, dst })"
+    :aria-busy="submitting"
+    title=""
+    @click.stop
+    @mousedown.stop
+    @pointerdown.stop
+    @dblclick.stop
   >
-    <svg-icon icon-class="nav-network" aria-hidden="true" />
-    <i18n-t keypath="NodeMoveConfirmHint" tag="span" scope="global" aria-hidden="true">
-      <template #path>
-        <span class="tree-move-path">
-          <bdi>{{ src }}</bdi>
-          <span>→</span>
-          <bdi>{{ dst }}</bdi>
-        </span>
-      </template>
-    </i18n-t>
-  </div>
+    <button
+      v-button-tooltip="{ content: $t('Cancel'), shortcut: 'Esc' }"
+      class="x-tree__move-cancel"
+      type="button"
+      aria-keyshortcuts="Escape"
+      :aria-label="$t('Cancel')"
+      :disabled="submitting"
+      @click="$emit('cancel')"
+    >
+      <svg-icon icon-class="tree-move-cancel" aria-hidden="true" />
+    </button>
+    <button
+      v-button-tooltip="{
+        content: [
+          { label: $t('NodeMoveConfirmTitle'), value: src, suffix: srcAmount },
+          { label: $t('NodeMoveTargetLabel'), value: dst, suffix: dstAmount }
+        ]
+      }"
+      class="x-tree__move-confirm"
+      type="button"
+      :aria-label="$t('Confirm')"
+      :disabled="submitting"
+      @click="$emit('confirm')"
+    >
+      <svg-icon icon-class="tree-move-confirm" aria-hidden="true" />
+    </button>
+  </span>
 </template>
 
 <script setup>
 defineProps({
   src: { type: String, required: true },
-  dst: { type: String, required: true }
+  dst: { type: String, required: true },
+  srcAmount: { type: String, default: '' },
+  dstAmount: { type: String, default: '' },
+  submitting: Boolean
 })
+defineEmits(['confirm', 'cancel'])
 </script>
 
-<style scoped>
-.tree-move-message {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  line-height: 28px;
-  text-wrap: pretty;
-}
-
-.tree-move-message .svg-icon {
+<style lang="scss" scoped>
+.x-tree__move-actions {
+  display: inline-flex;
   flex: none;
-  margin-top: 5px;
-  color: var(--el-color-primary);
-  font-size: 18px;
-}
+  align-items: center;
+  margin: 0 calc(5px - var(--x-tree-row-padding-right)) 0 6px;
 
-.tree-move-path bdi {
-  padding: 3px 7px;
-  border-radius: var(--list-corner-radius, 4px);
-  color: var(--el-text-color-primary);
-  background: var(--el-fill-color);
-  white-space: pre-wrap;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-}
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 6px;
+    background: var(--tree-hover-bg) padding-box;
+    color: var(--tree-muted-color);
+    cursor: pointer;
 
-.tree-move-path bdi:last-child {
-  background: color-mix(in srgb, var(--el-color-primary) 16%, var(--el-bg-color));
-}
+    &.x-tree__move-confirm {
+      color: var(--el-color-primary);
+    }
 
-.tree-move-path span {
-  margin: 0 6px;
-  color: var(--el-text-color-regular);
-  font-size: 18px;
-  line-height: 1;
-  vertical-align: -1px;
+    &:hover:enabled {
+      background: color-mix(in srgb, var(--dropdown-pressed-bg) 70%, transparent) padding-box;
+    }
+
+    &:active:enabled {
+      background: var(--dropdown-pressed-bg) padding-box;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--el-color-primary);
+      outline-offset: -2px;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: progress;
+    }
+  }
+
+  .svg-icon {
+    width: 12px;
+    height: 12px;
+    margin: 0;
+  }
 }
 </style>

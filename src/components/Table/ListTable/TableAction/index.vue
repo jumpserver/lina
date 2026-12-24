@@ -69,55 +69,39 @@
               <el-button
                 :aria-label="$t('SavedSearchConditions')"
                 :class="{ 'is-active': searchHistoryVisible }"
-                :title="
-                  tableTooltip || $hideButtonTooltips ? undefined : $t('SavedSearchConditions')
-                "
+                v-button-tooltip="!searchHistoryVisible && $t('SavedSearchConditions')"
                 class="search-history-button search-filter table-tool-button"
                 size="small"
               >
-                <component
-                  :is="tableTooltip"
-                  v-if="tableTooltip"
-                  :disabled="$hideButtonTooltips"
-                  :content="$t('SavedSearchConditions')"
-                  :show-after="300"
-                >
-                  <svg-icon icon-class="nav-history" />
-                </component>
-                <svg-icon v-else icon-class="nav-history" />
+                <svg-icon icon-class="nav-history" />
               </el-button>
             </template>
             <div class="search-history-menu">
               <div class="search-history-menu__header">
                 {{ $t('SavedSearchHistoryHint') }}
               </div>
-              <el-tooltip
+              <div
                 v-for="preset in savedSearchPresets"
                 :key="preset.id"
-                :disabled="$hideButtonTooltips"
-                :content="getSearchPresetDisplayTitle(preset)"
-                :show-after="300"
-                placement="top-start"
-                popper-class="search-history-detail-popper"
+                v-button-tooltip:bottom-start.verbatim="getSearchPresetDisplayTitle(preset)"
+                class="search-history-menu__item"
+                role="button"
+                tabindex="0"
+                @click="applySearchPreset(preset)"
+                @keydown.enter.prevent="applySearchPreset(preset)"
               >
-                <div
-                  class="search-history-menu__item"
-                  role="button"
-                  tabindex="0"
-                  @click="applySearchPreset(preset)"
-                  @keydown.enter.prevent="applySearchPreset(preset)"
+                <span class="search-history-menu__name">{{ preset.name }}</span>
+                <button
+                  v-button-tooltip="$t('Delete')"
+                  :aria-label="$t('Delete')"
+                  class="search-history-menu__delete"
+                  type="button"
+                  @keydown.enter.stop
+                  @click.stop="removeSearchPreset(preset.id)"
                 >
-                  <span class="search-history-menu__name">{{ preset.name }}</span>
-                  <button
-                    :aria-label="$t('Delete')"
-                    class="search-history-menu__delete"
-                    type="button"
-                    @click.stop="removeSearchPreset(preset.id)"
-                  >
-                    <el-icon><Delete /></el-icon>
-                  </button>
-                </div>
-              </el-tooltip>
+                  <el-icon><Delete /></el-icon>
+                </button>
+              </div>
             </div>
           </el-popover>
           <NodeSearch
@@ -145,29 +129,22 @@
             class="datepicker search-filter"
             @date-change="handleDateChange"
           />
-          <!-- Wide toolbars show the label, so the tooltip only serves the icon-only button. -->
-          <el-tooltip
+          <el-button
             v-if="hasQuickFilter && !overflowTools.includes('quickFilter')"
-            :disabled="$hideButtonTooltips || (!compactTools && toolbarMode !== 'narrow')"
-            :content="quickFilterLabel"
-            :show-after="300"
-            placement="top"
+            v-button-tooltip="$t('QuickFilter')"
+            :aria-label="quickFilterLabel"
+            :aria-expanded="quickFilterExpand"
+            :aria-pressed="quickFilterExpand"
+            :class="{ 'is-active': quickFilterExpand }"
+            class="quick-filter-toggle search-filter table-tool-button"
+            @click="$emit('update:quick-filter-expand', !quickFilterExpand)"
           >
-            <el-button
-              :aria-label="quickFilterLabel"
-              :aria-expanded="quickFilterExpand"
-              :aria-pressed="quickFilterExpand"
-              :class="{ 'is-active': quickFilterExpand }"
-              class="quick-filter-toggle search-filter table-tool-button"
-              @click="$emit('update:quick-filter-expand', !quickFilterExpand)"
-            >
-              <svg-icon icon-class="list-filter" />
-              <span class="filter-label">{{ $t('Filter') }}</span>
-              <span v-if="quickFilterCount" class="filter-count" aria-hidden="true">
-                {{ quickFilterCount }}
-              </span>
-            </el-button>
-          </el-tooltip>
+            <svg-icon icon-class="list-filter" />
+            <span class="filter-label">{{ $t('Filter') }}</span>
+            <span v-if="quickFilterCount" class="filter-count" aria-hidden="true">
+              {{ quickFilterCount }}
+            </span>
+          </el-button>
         </div>
         <RightSide
           v-bind="$attrs"
@@ -192,7 +169,7 @@
         <el-tag
           v-for="option in activeQuickFilters"
           :key="`quick-${option.category}-${option.label}`"
-          :title="$hideButtonTooltips ? undefined : option.help"
+          v-button-tooltip="option.help"
           class="condition-chip condition-chip--quick"
           closable
           disable-transitions
@@ -212,7 +189,7 @@
         <el-tag
           v-for="condition in activeSearchConditions"
           :key="condition.id"
-          :title="isEditingTagCondition(condition) ? '' : condition.title"
+          v-button-tooltip.verbatim="!isEditingTagCondition(condition) && condition.title"
           :class="{
             'is-editing': isEditingTagCondition(condition),
             'is-value-hovered': isConditionValueHovered(condition)
@@ -365,7 +342,6 @@ export default {
   name: 'TableAction',
   mixins: [inputModality],
   inject: {
-    tableTooltip: { default: null },
     registerTreeToolbar: { default: null }
   },
   components: {
@@ -1423,6 +1399,13 @@ export default {
     font-weight: 600;
     line-height: 14px;
     text-align: center;
+    font-variant-numeric: tabular-nums;
+
+    html:not(.dark) & {
+      // The compact count overlaps the icon and needs an opaque fill.
+      color: var(--el-text-color-primary);
+      background: color-mix(in srgb, var(--el-text-color-primary) 14%, var(--el-bg-color-overlay));
+    }
   }
 
   // Separate the filter buttons from the table tools. A search input or the empty
@@ -1587,6 +1570,14 @@ export default {
       background: var(--el-color-primary-light-9);
       border-radius: 8px;
       line-height: 16px;
+
+      html:not(.dark) & {
+        min-width: 20px;
+        padding: 0 6px;
+        color: var(--el-text-color-primary);
+        background: color-mix(in srgb, var(--el-text-color-primary) 8%, transparent);
+        font-size: 11px;
+      }
     }
   }
 
@@ -1951,6 +1942,8 @@ export default {
 </style>
 
 <style lang="scss">
+@use '@/styles/mixin';
+
 .search-history-popper {
   width: max-content !important;
   min-width: 110px !important;
@@ -1983,6 +1976,8 @@ export default {
     }
 
     &__item {
+      @include mixin.dropdown-item;
+
       display: flex;
       align-items: center;
       box-sizing: border-box;
@@ -1991,14 +1986,14 @@ export default {
       height: 34px;
       padding: 0 8px;
       color: var(--el-text-color-regular);
-      border-radius: 3px;
       cursor: pointer;
       outline: none;
 
       &:hover,
-      &:focus-visible {
+      &:focus-visible,
+      &:active {
         color: var(--el-text-color-primary);
-        background-color: var(--el-fill-color-light);
+        background-color: var(--dropdown-item-bg);
       }
 
       &:hover .search-history-menu__delete,
@@ -2042,17 +2037,13 @@ export default {
   }
 }
 
-.search-history-detail-popper {
-  width: max-content;
-  max-width: min(320px, calc(100vw - 32px)) !important;
-  line-height: 1.5;
-  text-align: left;
-  white-space: pre-wrap !important;
-  overflow-wrap: anywhere;
-  word-break: break-word;
-}
-
 .condition-chip-value-popper {
+  .field-menu-option {
+    width: max-content;
+    min-width: 100%;
+    padding: 0 30px 0 14px;
+  }
+
   .el-select-dropdown {
     width: max-content;
     min-width: 180px;
@@ -2084,11 +2075,9 @@ export default {
       background-color: transparent;
     }
 
-    &.is-hovering,
-    &:hover,
-    &:focus-visible {
+    &:not(.is-disabled):is(.is-hovering, :hover, :focus-visible, :active) {
       color: var(--el-text-color-regular);
-      background-color: var(--el-fill-color-light);
+      background-color: var(--dropdown-item-bg);
       outline: none;
     }
   }

@@ -5139,6 +5139,7 @@ __metadata:
     "@codemirror/state": "npm:^6.0.0"
     "@codemirror/view": "npm:^6.0.0"
     "@element-plus/icons-vue": "npm:^2.3.2"
+    "@floating-ui/dom": "npm:^1.7.6"
     "@fontsource/open-sans": "npm:^5.2.7"
     "@fortawesome/fontawesome-free": "npm:7.3.1"
     "@kangc/v-md-editor": "npm:^2.3.18"

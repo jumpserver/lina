@@ -19,13 +19,7 @@
         <span class="page-title-wrap">
           {{ iTitle }}
           <!-- The open alert already shows the intro; keep the icon for after it is dismissed. -->
-          <el-tooltip
-            v-if="helpTip && !helpAlertVisible"
-            :show-after="500"
-            effect="dark"
-            placement="top"
-            popper-class="help-tips"
-          >
+          <el-tooltip v-if="helpTip && !helpAlertVisible" effect="dark" popper-class="help-tips">
             <template #content>
               <div v-sanitize="helpTip" class="page-help-content" />
             </template>

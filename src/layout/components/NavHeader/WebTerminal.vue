@@ -1,5 +1,11 @@
 <template>
-  <el-link :href="webTerminalUrl" target="_blank" underline="never">
+  <el-link
+    v-button-tooltip="$tc('WebTerminal')"
+    :aria-label="$tc('WebTerminal')"
+    :href="webTerminalUrl"
+    target="_blank"
+    underline="never"
+  >
     <svg-icon icon-class="nav-web-terminal" />
   </el-link>
 </template>

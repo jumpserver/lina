@@ -9,7 +9,7 @@
         <button
           class="icon-button mobile-close"
           :aria-label="t('Close')"
-          :title="t('Close')"
+          v-button-tooltip="t('Close')"
           type="button"
           @click="emit('close')"
         >
@@ -20,7 +20,9 @@
       <button
         class="new-conversation"
         :disabled="navigationLocked"
-        :title="navigationLocked ? t('ChatAIFinishCurrentTask') : t('ChatAINewConversation')"
+        v-button-tooltip="
+          navigationLocked ? t('ChatAIFinishCurrentTask') : t('ChatAINewConversation')
+        "
         type="button"
         @click="emit('new')"
       >
@@ -44,7 +46,7 @@
         <button
           v-if="query"
           :aria-label="t('Clear')"
-          :title="t('Clear')"
+          v-button-tooltip="t('Clear')"
           type="button"
           @click="query = ''"
         >
@@ -103,7 +105,7 @@
               v-else
               class="conversation-item__select"
               :disabled="navigationLocked"
-              :title="navigationLocked ? t('ChatAIFinishCurrentTask') : undefined"
+              v-button-tooltip="navigationLocked ? t('ChatAIFinishCurrentTask') : undefined"
               type="button"
               :aria-current="conversation.id === activeId ? 'page' : undefined"
               @click="select(conversation.id)"
@@ -120,7 +122,7 @@
                 class="conversation-item__action"
                 type="button"
                 :aria-label="t('Rename')"
-                :title="t('Rename')"
+                v-button-tooltip="t('Rename')"
                 @click.stop="startRename(conversation)"
               >
                 <el-icon><EditPen /></el-icon>
@@ -129,7 +131,7 @@
                 class="conversation-item__action conversation-item__delete"
                 type="button"
                 :aria-label="t('Delete')"
-                :title="t('Delete')"
+                v-button-tooltip="t('Delete')"
                 @click.stop="emit('delete', conversation)"
               >
                 <el-icon><Delete /></el-icon>

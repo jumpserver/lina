@@ -17,7 +17,7 @@ export default {
     },
     placement: {
       type: String,
-      default: () => 'top'
+      default: 'bottom'
     },
     effect: {
       type: String,
