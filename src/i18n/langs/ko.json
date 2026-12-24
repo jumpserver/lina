@@ -1853,10 +1853,8 @@
   "SameTypeAccountTip": "동일한 사용자 이름과 키 유형의 계정이 이미 존재합니다",
   "Saturday": "토요일",
   "Save": "저장",
-  "SaveAdhoc": "저장 명령",
   "SaveAndAddAnother": "저장하고 계속 추가",
   "SaveCommand": "명령 저장",
-  "SaveCommandSuccess": "명령 저장 성공",
   "SaveSetting": "동기화 설정",
   "SaveSuccess": "저장 성공",
   "SaveSuccessContinueMsg": "생성 성공, 업데이트 후 계속 추가할 수 있습니다",
@@ -6158,5 +6156,17 @@
     "Url": "저장소 URL",
     "UrlHelp": "https://, ssh://, user{'@'}host:path를 지원합니다. 사용자 이름과 비밀번호는 URL이 아닌 자격 증명에 넣으세요",
     "UrlPlaceholder": "https://git.example.com/team/playbooks.git"
+  },
+  "OpsQuickScript": {
+    "Title": "스크립트로 저장",
+    "SaveMode": "저장 방식",
+    "SaveAsNew": "새 스크립트로",
+    "UpdateSource": "\"{name}\"의 초안 업데이트",
+    "UpdateHelp": "스크립트 초안의 모듈과 명령을 바꾸며 파라미터는 유지됩니다. 작업 템플릿에 반영하려면 스크립트를 게시하세요.",
+    "Parameters": "명령의 파라미터 {count}개가 스크립트에 함께 저장됩니다.",
+    "ParametersWithSecrets": "명령의 파라미터 {count}개가 스크립트에 함께 저장되며, 비밀 파라미터의 기본값은 저장되지 않습니다.",
+    "Saved": "{name}에 스크립트로 저장했습니다",
+    "Updated": "스크립트 초안을 업데이트했습니다",
+    "Open": "스크립트 열기"
   }
 }

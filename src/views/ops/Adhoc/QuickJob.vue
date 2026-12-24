@@ -5,11 +5,14 @@
       v-model:visible="showOpenAdhocDialog"
       @select="onSelectAdhoc"
     />
-    <AdhocSaveDialog
+    <ScriptSaveDialog
       v-if="showOpenAdhocSaveDialog"
-      v-model:visible="showOpenAdhocSaveDialog"
       :args="command"
       :module="module"
+      :variables="variableDefinitions"
+      :source="loadedScript"
+      @close="showOpenAdhocSaveDialog = false"
+      @saved="onScriptSaved"
     />
     <VariableHelpDialog v-model:visible="showHelpDialog" />
     <SetVariableDialog
@@ -69,7 +72,7 @@ import QuickJobTerm from '@/views/ops/Adhoc/components/QuickJobTerm.vue'
 import CodeEditor from '@/components/Form/FormFields/CodeEditor'
 import Page from '@/layout/components/Page'
 import AdhocOpenDialog from './AdhocOpenDialog.vue'
-import AdhocSaveDialog from './AdhocSaveDialog.vue'
+import ScriptSaveDialog from './ScriptSaveDialog.vue'
 import VariableHelpDialog from './VariableHelpDialog.vue'
 import ConfirmRunAssetsDialog from './components/ConfirmRunAssetsDialog.vue'
 import SetVariableDialog from '@/views/ops/Template/components/SetVariableDialog.vue'
@@ -80,6 +83,8 @@ import SelectJobAssetDialog from './components/SelectJobAssetDialog.vue'
 import WorkspacePoolAssetPicker from '@/views/ops/Workspace/components/WorkspacePoolAssetPicker.vue'
 import { mapGetters } from 'vuex'
 import { copyTemplateVariable } from '@/utils/jms/jobParameters'
+import { scriptSource } from '@/utils/jms/quickScript'
+import { copyTargets } from '@/views/ops/Library/library'
 
 export default {
   name: 'CommandExecution',
@@ -87,7 +92,7 @@ export default {
     SelectJobAssetDialog,
     WorkspacePoolAssetPicker,
     VariableHelpDialog,
-    AdhocSaveDialog,
+    ScriptSaveDialog,
     AdhocOpenDialog,
     SetVariableDialog,
     Page,
@@ -111,6 +116,8 @@ export default {
       showHelpDialog: false,
       showOpenAdhocDialog: false,
       showOpenAdhocSaveDialog: false,
+      // The script the command was loaded from or last saved as; "Save" can update its draft.
+      loadedScript: null,
       showSetVariableDialog: false,
       confirmation: null,
       runas: '',
@@ -362,8 +369,8 @@ export default {
             align: 'right',
             icon: 'save',
             tip: this.$t('SaveCommand'),
-            // Saving a template needs the edit role of the workspace.
-            disabled: !perms.edit,
+            // Saving needs the edit role in some workspace (chosen in the dialog).
+            disabled: !this.canSaveScript(),
             callback: (val, setting) => {
               if (!this.command) {
                 return this.$message.error(this.$t('RequiredContent'))
@@ -465,8 +472,26 @@ export default {
       this.variableFormData = (adhoc?.variable || []).map((data) =>
         data.form_data?.write_only ? { ...data.form_data, has_default: false } : data.form_data
       )
-      this.variableQueryParam = 'adhoc=' + adhoc.id
+      this.variableQueryParam = 'script=' + adhoc.id
       this.command = adhoc.args
+      // Run it with the script's module too.
+      const module = adhoc.module?.value ?? adhoc.module
+      if (module) {
+        this.toolbar.left.language.value = module
+        this.toolbar.left.language.callback(module)
+      }
+      this.loadedScript = scriptSource(adhoc)
+    },
+    canSaveScript() {
+      const workspaces = this.$store.getters['opsWorkspace/workspaces']
+      return (
+        (this.$hasPerm('ops.add_script') && copyTargets(workspaces).length > 0) ||
+        this.$hasPerm('ops.change_script')
+      )
+    },
+    onScriptSaved(script) {
+      this.showOpenAdhocSaveDialog = false
+      if (script?.id) this.loadedScript = scriptSource(script)
     },
     enableWS() {
       const wsURL = createWsUrl('/ws/ops/tasks/log/')

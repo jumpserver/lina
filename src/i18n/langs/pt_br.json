@@ -1853,10 +1853,8 @@
   "SameTypeAccountTip": "Uma conta com o mesmo nome de usuário e tipo de chave já existe",
   "Saturday": "Sábado",
   "Save": "Salvar",
-  "SaveAdhoc": " Salvar comando",
   "SaveAndAddAnother": "Salvar e continuar adicionando",
   "SaveCommand": "Salvar Comando",
-  "SaveCommandSuccess": "Salvar comando com sucesso",
   "SaveSetting": "Configurações de Sincronização",
   "SaveSuccess": "Salva com sucesso",
   "SaveSuccessContinueMsg": "Criação bem-sucedida, você pode continuar adicionando após a atualização do conteúdo",
@@ -6156,5 +6154,17 @@
     "Url": "URL do repositório",
     "UrlHelp": "https://, ssh:// ou user{'@'}host:path. Coloque usuário e senha na credencial, não na URL",
     "UrlPlaceholder": "https://git.example.com/team/playbooks.git"
+  },
+  "OpsQuickScript": {
+    "Title": "Salvar como script",
+    "SaveMode": "Salvar",
+    "SaveAsNew": "Como um novo script",
+    "UpdateSource": "Atualizar o rascunho de \"{name}\"",
+    "UpdateHelp": "Substitui o módulo e o comando do rascunho do script; os parâmetros permanecem. Publique o script para que os modelos de tarefa usem a alteração.",
+    "Parameters": "Os {count} parâmetros do comando são salvos com o script.",
+    "ParametersWithSecrets": "Os {count} parâmetros do comando são salvos com o script; parâmetros secretos são salvos sem valor padrão.",
+    "Saved": "Salvo como script em {name}",
+    "Updated": "Rascunho do script atualizado",
+    "Open": "Abrir script"
   }
 }

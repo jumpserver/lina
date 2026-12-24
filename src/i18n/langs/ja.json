@@ -1819,10 +1819,8 @@
   "SameTypeAccountTip": "同じユーザー名、鍵の種類のアカウントがすでに存在しています",
   "Saturday": "土曜日",
   "Save": "保存",
-  "SaveAdhoc": "コマンドを保存する",
   "SaveAndAddAnother": "保存して続けて追加する",
   "SaveCommand": "コマンド保存",
-  "SaveCommandSuccess": "保存コマンド成功",
   "SaveSetting": "同期設定",
   "SaveSuccess": "保存に成功しました",
   "SaveSuccessContinueMsg": "作成に成功し、内容を更新した後、追加できます",
@@ -6162,5 +6160,17 @@
     "Url": "リポジトリ URL",
     "UrlHelp": "https://、ssh://、user{'@'}host:path に対応します。ユーザー名とパスワードは URL ではなく認証情報に設定してください",
     "UrlPlaceholder": "https://git.example.com/team/playbooks.git"
+  },
+  "OpsQuickScript": {
+    "Title": "スクリプトとして保存",
+    "SaveMode": "保存方法",
+    "SaveAsNew": "新しいスクリプトとして",
+    "UpdateSource": "「{name}」の下書きを更新",
+    "UpdateHelp": "スクリプトの下書きのモジュールとコマンドを置き換えます。パラメータはそのままです。ジョブテンプレートに反映するにはスクリプトを公開してください。",
+    "Parameters": "コマンドの {count} 個のパラメータもスクリプトに保存されます。",
+    "ParametersWithSecrets": "コマンドの {count} 個のパラメータもスクリプトに保存されます。シークレットパラメータの既定値は保存されません。",
+    "Saved": "{name} にスクリプトとして保存しました",
+    "Updated": "スクリプトの下書きを更新しました",
+    "Open": "スクリプトを開く"
   }
 }

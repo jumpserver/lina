@@ -1906,10 +1906,8 @@
   "SameTypeAccountTip": "Un compte avec le même nom d'utilisateur et type de clé existe déjà",
   "Saturday": "Sam",
   "Save": "Enregistrer",
-  "SaveAdhoc": "Enregistrer la commande",
   "SaveAndAddAnother": "Enregistrer et continuer",
   "SaveCommand": "Enregistrer la commande",
-  "SaveCommandSuccess": "Commande enregistrée avec succès",
   "SaveSetting": "Paramètres de synchronisation",
   "SaveSuccess": "Enregistrement réussi",
   "SaveSuccessContinueMsg": "Création réussie, vous pouvez continuer à ajouter du contenu après la mise à jour.",
@@ -6249,5 +6247,17 @@
     "Url": "URL du dépôt",
     "UrlHelp": "https://, ssh:// ou user{'@'}host:path. Placez l’utilisateur et le mot de passe dans l’identifiant, pas dans l’URL",
     "UrlPlaceholder": "https://git.example.com/team/playbooks.git"
+  },
+  "OpsQuickScript": {
+    "Title": "Enregistrer comme script",
+    "SaveMode": "Enregistrer",
+    "SaveAsNew": "Comme nouveau script",
+    "UpdateSource": "Mettre à jour le brouillon de « {name} »",
+    "UpdateHelp": "Remplace le module et la commande du brouillon du script ; ses paramètres restent. Publiez le script pour que les modèles de tâche utilisent la modification.",
+    "Parameters": "Les {count} paramètres de la commande sont enregistrés avec le script.",
+    "ParametersWithSecrets": "Les {count} paramètres de la commande sont enregistrés avec le script ; les paramètres secrets sont enregistrés sans valeur par défaut.",
+    "Saved": "Enregistré comme script dans {name}",
+    "Updated": "Brouillon du script mis à jour",
+    "Open": "Ouvrir le script"
   }
 }

@@ -1853,10 +1853,8 @@
   "SameTypeAccountTip": "Tài khoản với tên người dùng và loại khóa giống nhau đã tồn tại",
   "Saturday": "Thứ bảy",
   "Save": "Lưu lại",
-  "SaveAdhoc": "Lưu lệnh",
   "SaveAndAddAnother": "Lưu và tiếp tục thêm",
   "SaveCommand": "Lưu lệnh",
-  "SaveCommandSuccess": "Lưu lệnh thành công",
   "SaveSetting": "Cài đặt đồng bộ",
   "SaveSuccess": "Lưu thành công",
   "SaveSuccessContinueMsg": "Tạo thành công, sau khi cập nhật nội dung có thể tiếp tục thêm",
@@ -6158,5 +6156,17 @@
     "Url": "URL kho",
     "UrlHelp": "https://, ssh:// hoặc user{'@'}host:path. Đặt tên người dùng và mật khẩu trong thông tin xác thực, không đặt trong URL",
     "UrlPlaceholder": "https://git.example.com/team/playbooks.git"
+  },
+  "OpsQuickScript": {
+    "Title": "Lưu thành script",
+    "SaveMode": "Cách lưu",
+    "SaveAsNew": "Thành script mới",
+    "UpdateSource": "Cập nhật bản nháp của \"{name}\"",
+    "UpdateHelp": "Thay module và lệnh trong bản nháp script; tham số giữ nguyên. Hãy phát hành script để các mẫu tác vụ dùng thay đổi này.",
+    "Parameters": "{count} tham số của lệnh được lưu cùng script.",
+    "ParametersWithSecrets": "{count} tham số của lệnh được lưu cùng script; tham số bí mật được lưu không kèm giá trị mặc định.",
+    "Saved": "Đã lưu thành script trong {name}",
+    "Updated": "Đã cập nhật bản nháp script",
+    "Open": "Mở script"
   }
 }

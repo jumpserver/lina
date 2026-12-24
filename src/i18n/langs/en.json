@@ -1964,10 +1964,8 @@
   "SameTypeAccountTip": "An account with the same username and key type already exists",
   "Saturday": "Sat",
   "Save": "Save",
-  "SaveAdhoc": "Save command",
   "SaveAndAddAnother": "Save & Continue",
   "SaveCommand": "Save command",
-  "SaveCommandSuccess": "Command saved successfully",
   "SaveSetting": "Synchronization settings",
   "SaveSuccess": "Save successful",
   "SaveSuccessContinueMsg": "Creation successful, you can continue to add content after updating.",
@@ -6181,5 +6179,17 @@
     "Url": "Repository URL",
     "UrlHelp": "https://, ssh:// or user{'@'}host:path. Put user names and passwords in the credential, not in the URL",
     "UrlPlaceholder": "https://git.example.com/team/playbooks.git"
+  },
+  "OpsQuickScript": {
+    "Open": "Open script",
+    "Title": "Save as script",
+    "SaveMode": "Save",
+    "SaveAsNew": "As a new script",
+    "UpdateSource": "Update the draft of \"{name}\"",
+    "UpdateHelp": "Replaces the module and command of the script draft; its parameters stay. Publish the script for job templates to use the change.",
+    "Parameters": "The {count} parameter(s) of the command are saved with the script.",
+    "ParametersWithSecrets": "The {count} parameter(s) of the command are saved with the script; secret parameters are saved without default values.",
+    "Saved": "Saved as a script in {name}",
+    "Updated": "Script draft updated"
   }
 }

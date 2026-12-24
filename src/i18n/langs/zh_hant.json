@@ -1824,10 +1824,8 @@
   "SameTypeAccountTip": "相同使用者名稱、金鑰類型的帳號已存在",
   "Saturday": "週六",
   "Save": "儲存",
-  "SaveAdhoc": "儲存命令",
   "SaveAndAddAnother": "儲存並繼續添加",
   "SaveCommand": "儲存命令 ",
-  "SaveCommandSuccess": "儲存命令成功",
   "SaveSetting": "同步設定",
   "SaveSuccess": "儲存成功",
   "SaveSuccessContinueMsg": "建立成功，更新內容後可以繼續添加",
@@ -6160,5 +6158,17 @@
     "Url": "倉庫位址",
     "UrlHelp": "支援 https://、ssh:// 和 user{'@'}host:path。使用者名稱和密碼放在憑據裡，不要寫進位址",
     "UrlPlaceholder": "https://git.example.com/team/playbooks.git"
+  },
+  "OpsQuickScript": {
+    "Title": "儲存為腳本",
+    "SaveMode": "儲存方式",
+    "SaveAsNew": "另存為新腳本",
+    "UpdateSource": "更新「{name}」的草稿",
+    "UpdateHelp": "替換腳本草稿的模組和命令，參數保持不變。發佈腳本後，引用它的作業範本才會使用新內容。",
+    "Parameters": "命令用到的 {count} 個參數會一起儲存到腳本。",
+    "ParametersWithSecrets": "命令用到的 {count} 個參數會一起儲存到腳本；密文參數不儲存預設值。",
+    "Saved": "已儲存為「{name}」中的腳本",
+    "Updated": "已更新腳本草稿",
+    "Open": "開啟腳本"
   }
 }
