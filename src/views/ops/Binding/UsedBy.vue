@@ -3,8 +3,14 @@
     <div v-if="!items.length" class="used-by__empty">{{ $t('OpsCredential.NotUsed') }}</div>
     <ul v-else class="used-by__list">
       <li v-for="item in items" :key="item.id">
-        <router-link :to="{ name: 'JobDetail', params: { id: item.id } }">
-          {{ item.name }}
+        <router-link
+          :to="{
+            name: item.type === 'inventory' ? 'InventoryDetail' : 'JobDetail',
+            params: { id: item.id }
+          }"
+        >
+          <span v-if="item.type === 'inventory'">{{ $t('OpsInventory.Title') }} · </span
+          >{{ item.name }}
         </router-link>
       </li>
     </ul>

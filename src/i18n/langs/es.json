@@ -6001,10 +6001,10 @@
     "FieldValuePlaceholder": "Valor del campo",
     "UserFieldsHelp": "Los campos personalizados se guardan como secretos y no se vuelven a mostrar; elija cómo los reciben las ejecuciones en Inyección.",
     "FixInjectors": "Corrija primero los problemas de la inyección",
-    "UsedBy": "Trabajos que la usan",
-    "NotUsed": "Ningún trabajo la usa",
+    "UsedBy": "Usado por",
+    "NotUsed": "Sin referencias",
     "DeleteBlockedTitle": "No se puede eliminar",
-    "DeleteBlocked": "\"{name}\" se usa en estos trabajos. Quítela de ellos primero y luego elimínela:",
+    "DeleteBlocked": "Quite las referencias a «{name}» de los siguientes recursos antes de eliminarlo.",
     "Bindings": "Conjuntos de variables y credenciales",
     "NoBindings": "Sin conjuntos de variables ni credenciales",
     "AddBinding": "Elija uno para añadir",
@@ -6103,14 +6103,19 @@
     "DefaultAccount": "Cuenta predeterminada",
     "AddRange": "Añadir rango",
     "OptionalAccount": "Usuario (opcional)",
-    "PlaybookMapping": "Avanzado · Grupos y variables del playbook",
+    "PlaybookMapping": "Avanzado · Grupos del playbook",
     "Available": "Disponibles",
     "RuleRequired": "Elija un rango e introduzca un usuario",
     "RangeHelp": "Deben coincidir todas las etiquetas de la fila. Se usa la primera cuenta indicada o la predeterminada si se deja en blanco. Si la cuenta indicada no está disponible, se omite el activo.",
     "OverrideHelp": "Se aplica la primera coincidencia solo a los destinos seleccionados. Los demás conservan su cuenta. Se omiten los activos si la cuenta indicada no está disponible.",
     "Fallback": "Si falla la cuenta predeterminada",
     "InvalidRange": "Seleccione activos, nodos o etiquetas y compruebe el usuario.",
-    "FallbackHelp": "Solo para la cuenta predeterminada. Si la cuenta del rango no está disponible, se omite el activo."
+    "FallbackHelp": "Solo para la cuenta predeterminada. Si la cuenta del rango no está disponible, se omite el activo.",
+    "Environment": "Entorno de ejecución",
+    "EnvironmentCredentials": "Credenciales del inventario",
+    "SetsHelp": "Los trabajos heredan estos conjuntos, incluidos los secretos. Los posteriores prevalecen sobre los anteriores. Los del trabajo tienen prioridad.",
+    "CredentialsHelp": "Solo se usan las credenciales del inventario seleccionadas en el trabajo.",
+    "UnavailableCredential": "No disponible en esta versión. Desmarque la opción."
   },
   "OpsGitProject": {
     "Branch": "Rama",
@@ -6182,7 +6187,6 @@
     "Open": "Abrir script"
   },
   "OpsJobConsole": {
-    "QuickRun": "Ejecución rápida",
-    "VariablesAndCredentials": "Variables y credenciales"
+    "QuickRun": "Ejecución rápida"
   }
 }

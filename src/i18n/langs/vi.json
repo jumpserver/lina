@@ -6003,10 +6003,10 @@
     "FieldValuePlaceholder": "Giá trị trường",
     "UserFieldsHelp": "Các trường tùy chỉnh được lưu dưới dạng bí mật và không hiển thị lại; chọn cách lần chạy nhận chúng ở mục Cách đưa vào bên dưới.",
     "FixInjectors": "Hãy sửa lỗi của cách đưa vào trước",
-    "UsedBy": "Tác vụ đang dùng",
-    "NotUsed": "Không có tác vụ nào dùng",
+    "UsedBy": "Được dùng bởi",
+    "NotUsed": "Chưa có tham chiếu",
     "DeleteBlockedTitle": "Không thể xóa",
-    "DeleteBlocked": "\"{name}\" đang được các tác vụ sau sử dụng. Hãy gỡ khỏi các tác vụ này trước rồi mới xóa:",
+    "DeleteBlocked": "Hãy gỡ tham chiếu đến “{name}” khỏi các tài nguyên sau trước khi xóa.",
     "Bindings": "Bộ biến và thông tin xác thực",
     "NoBindings": "Không có bộ biến hay thông tin xác thực",
     "AddBinding": "Chọn mục để thêm",
@@ -6105,14 +6105,19 @@
     "DefaultAccount": "Tài khoản mặc định",
     "AddRange": "Thêm phạm vi",
     "OptionalAccount": "Tên đăng nhập (tùy chọn)",
-    "PlaybookMapping": "Nâng cao · Nhóm và biến Playbook",
+    "PlaybookMapping": "Nâng cao · Ánh xạ nhóm Playbook",
     "Available": "Khả dụng",
     "RuleRequired": "Chọn phạm vi và nhập tên đăng nhập",
     "RangeHelp": "Tất cả thẻ trong hàng phải khớp. Ưu tiên tài khoản đầu tiên khớp. Để trống để dùng mặc định của tác vụ. Bỏ qua tài sản nếu tài khoản đã chỉ định không khả dụng.",
     "OverrideHelp": "Chỉ áp dụng quy tắc đầu tiên khớp với mục tiêu đã chọn. Các mục tiêu khác giữ tài khoản cũ. Bỏ qua tài sản nếu tài khoản chỉ định không khả dụng.",
     "Fallback": "Khi tài khoản mặc định không khả dụng",
     "InvalidRange": "Chọn tài sản, nút hoặc thẻ và kiểm tra tên đăng nhập.",
-    "FallbackHelp": "Chỉ áp dụng cho tài khoản mặc định. Nếu tài khoản chỉ định cho phạm vi không khả dụng, tài sản sẽ bị bỏ qua."
+    "FallbackHelp": "Chỉ áp dụng cho tài khoản mặc định. Nếu tài khoản chỉ định cho phạm vi không khả dụng, tài sản sẽ bị bỏ qua.",
+    "Environment": "Môi trường thực thi",
+    "EnvironmentCredentials": "Thông tin xác thực của danh mục",
+    "SetsHelp": "Tác vụ kế thừa các bộ biến này, kể cả biến bí mật. Bộ sau ghi đè bộ trước. Bộ gắn trực tiếp với tác vụ được ưu tiên.",
+    "CredentialsHelp": "Chỉ sử dụng thông tin xác thực của danh mục được chọn trong tác vụ.",
+    "UnavailableCredential": "Không có trong phiên bản này. Hãy bỏ chọn."
   },
   "OpsGitProject": {
     "Branch": "Nhánh",
@@ -6184,7 +6189,6 @@
     "Open": "Mở script"
   },
   "OpsJobConsole": {
-    "QuickRun": "Chạy nhanh",
-    "VariablesAndCredentials": "Biến và thông tin xác thực"
+    "QuickRun": "Chạy nhanh"
   }
 }

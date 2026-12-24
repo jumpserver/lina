@@ -265,16 +265,19 @@ export default {
           component: empty,
           redirect: { name: 'InventoryList' },
           meta: {
-            title: i18n.t('OpsInventory.Title'),
+            title: i18n.t('OpsInventory.Environment'),
             icon: 'nav-server',
-            permissions: ['ops.view_inventory']
+            permissions: ['ops.view_inventory|ops.view_variableset|ops.view_credential']
           },
           children: [
             {
               path: '',
               name: 'InventoryList',
-              component: () => import('@/views/ops/Inventory/InventoryList.vue'),
-              meta: { title: i18n.t('OpsInventory.Title'), permissions: ['ops.view_inventory'] }
+              component: () => import('@/views/ops/Inventory/ExecutionEnvironment.vue'),
+              meta: {
+                title: i18n.t('OpsInventory.Environment'),
+                permissions: ['ops.view_inventory|ops.view_variableset|ops.view_credential']
+              }
             },
             hiddenPage(
               'create',
@@ -308,17 +311,12 @@ export default {
             )
           ]
         },
-        {
-          // Variable sets and credentials, as tabs (`?tab=credentials`).
-          path: '/jobs/variables',
-          name: 'OpsVariablesAndCredentials',
-          component: () => import('@/views/ops/VariableSet/VariablesAndCredentials.vue'),
-          meta: {
-            title: i18n.t('OpsJobConsole.VariablesAndCredentials'),
-            icon: 'nav-sliders',
-            permissions: ['ops.view_variableset|ops.view_credential']
-          }
-        },
+        redirectPage('/jobs/variables', 'OpsVariablesAndCredentials', (to) =>
+          toTab(
+            '/jobs/inventories',
+            to.query.tab === 'credentials' ? 'credentials' : 'variable-sets'
+          )(to)
+        ),
         {
           path: '/jobs/variable-sets',
           component: empty,
@@ -330,7 +328,7 @@ export default {
             permissions: ['ops.view_variableset']
           },
           children: [
-            redirectPage('', 'VariableSetList', toTab('/jobs/variables', 'variable-sets')),
+            redirectPage('', 'VariableSetList', toTab('/jobs/inventories', 'variable-sets')),
             hiddenPage(
               'create',
               'VariableSetCreate',
@@ -338,7 +336,7 @@ export default {
               {
                 title: i18n.t('OpsVariableSet.Create'),
                 permissions: ['ops.add_variableset'],
-                activeMenu: '/jobs/variables'
+                activeMenu: '/jobs/inventories'
               }
             ),
             hiddenPage(
@@ -348,7 +346,7 @@ export default {
               {
                 title: i18n.t('OpsVariableSet.Update'),
                 permissions: ['ops.change_variableset'],
-                activeMenu: '/jobs/variables'
+                activeMenu: '/jobs/inventories'
               }
             ),
             hiddenPage(
@@ -358,7 +356,7 @@ export default {
               {
                 title: i18n.t('OpsVariableSet.Detail'),
                 permissions: ['ops.view_variableset'],
-                activeMenu: '/jobs/variables'
+                activeMenu: '/jobs/inventories'
               }
             )
           ]
@@ -374,7 +372,7 @@ export default {
             permissions: ['ops.view_credential']
           },
           children: [
-            redirectPage('', 'CredentialList', toTab('/jobs/variables', 'credentials')),
+            redirectPage('', 'CredentialList', toTab('/jobs/inventories', 'credentials')),
             hiddenPage(
               'create',
               'CredentialCreate',
@@ -382,7 +380,7 @@ export default {
               {
                 title: i18n.t('OpsCredential.Create'),
                 permissions: ['ops.add_credential'],
-                activeMenu: '/jobs/variables'
+                activeMenu: '/jobs/inventories'
               }
             ),
             hiddenPage(
@@ -392,7 +390,7 @@ export default {
               {
                 title: i18n.t('OpsCredential.Update'),
                 permissions: ['ops.change_credential'],
-                activeMenu: '/jobs/variables'
+                activeMenu: '/jobs/inventories'
               }
             ),
             hiddenPage(
@@ -402,7 +400,7 @@ export default {
               {
                 title: i18n.t('OpsCredential.Detail'),
                 permissions: ['ops.view_credential'],
-                activeMenu: '/jobs/variables'
+                activeMenu: '/jobs/inventories'
               }
             )
           ]

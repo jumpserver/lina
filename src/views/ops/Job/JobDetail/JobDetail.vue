@@ -13,6 +13,15 @@
     <IBox v-if="!object.instant" :title="$t('OpsInventory.Targets')">
       <TemplateTargetsSummary :template="object" />
     </IBox>
+    <IBox
+      v-if="object.environment?.variable_sets?.length || object.environment?.credentials?.length"
+      :title="$t('OpsInventory.Environment')"
+    >
+      <BindingsSummary
+        :credentials="object.environment.credentials"
+        :variable-sets="object.environment.variable_sets"
+      />
+    </IBox>
     <IBox :title="$tc('Variable')">
       <Variable
         v-model="object.variable"

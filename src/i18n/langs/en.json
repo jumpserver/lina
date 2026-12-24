@@ -6026,10 +6026,10 @@
     "FieldValuePlaceholder": "Field value",
     "UserFieldsHelp": "Custom fields are stored as secrets and not shown again after saving; choose how runs receive them under Injection below.",
     "FixInjectors": "Fix the problems in the injection first",
-    "UsedBy": "Used by jobs",
-    "NotUsed": "No job uses it",
+    "UsedBy": "Used by",
+    "NotUsed": "No references",
     "DeleteBlockedTitle": "Cannot delete",
-    "DeleteBlocked": "\"{name}\" is used by these jobs. Remove it from them first, then delete it:",
+    "DeleteBlocked": "Remove references to “{name}” from the following resources before deleting it.",
     "Bindings": "Variable sets and credentials",
     "NoBindings": "No variable sets or credentials",
     "AddBinding": "Choose one to add",
@@ -6128,14 +6128,19 @@
     "DefaultAccount": "Default account",
     "AddRange": "Add range",
     "OptionalAccount": "Username (optional)",
-    "PlaybookMapping": "Advanced · Playbook groups and variables",
+    "PlaybookMapping": "Advanced · Playbook group mapping",
     "Available": "Available",
     "RuleRequired": "Choose a range and enter a username",
     "RangeHelp": "All tags in a row must match. The first matching username wins. Leave it blank to use the job default. Assets with an unavailable assigned account are skipped.",
     "OverrideHelp": "Only selected targets are affected. The first match wins. Other targets keep their accounts. Assets with an unavailable override are skipped.",
     "Fallback": "If default is unavailable",
     "InvalidRange": "Select assets, nodes or tags and check the username.",
-    "FallbackHelp": "Applies only to the default account. If a range specifies an unavailable account, the asset is skipped."
+    "FallbackHelp": "Applies only to the default account. If a range specifies an unavailable account, the asset is skipped.",
+    "Environment": "Execution environment",
+    "EnvironmentCredentials": "Inventory credentials",
+    "SetsHelp": "Jobs inherit these sets, including secret variables. Later sets override earlier ones. Sets bound to the job take priority.",
+    "CredentialsHelp": "Only inventory credentials selected in the job are used at runtime.",
+    "UnavailableCredential": "Unavailable in this revision. Uncheck to remove."
   },
   "OpsGitProject": {
     "Branch": "Branch",
@@ -6207,7 +6212,6 @@
     "Updated": "Script draft updated"
   },
   "OpsJobConsole": {
-    "QuickRun": "Quick run",
-    "VariablesAndCredentials": "Variables and credentials"
+    "QuickRun": "Quick run"
   }
 }

@@ -11,9 +11,25 @@
       @update:model-value="emitChange"
     />
     <details
-      class="targets-editor__advanced"
-      :open="!!(state.groups.length || state.varRows.length)"
+      class="targets-editor__section targets-editor__advanced"
+      :open="!!state.varRows.length"
     >
+      <summary>
+        {{ $t('OpsInventory.GlobalVars') }}
+        <span class="targets-editor__help">{{ $t('OpsInventory.GlobalVarsHelp') }}</span>
+      </summary>
+      <VariablesEditor
+        v-model="state.varRows"
+        :allow-secret="false"
+        :disabled="disabled"
+        :errors="globalVarErrors"
+        @update:model-value="emitChange"
+      />
+      <div v-if="typeof errorsByPath.vars === 'string'" class="targets-editor__error">
+        {{ errorsByPath.vars }}
+      </div>
+    </details>
+    <details class="targets-editor__advanced" :open="!!state.groups.length">
       <summary>{{ $t('OpsInventory.PlaybookMapping') }}</summary>
       <section class="targets-editor__section">
         <div class="targets-editor__title">
@@ -45,22 +61,6 @@
         >
           <i class="fa fa-plus" /> {{ $t('OpsInventory.AddGroup') }}
         </el-button>
-      </section>
-      <section class="targets-editor__section">
-        <div class="targets-editor__title">
-          {{ $t('OpsInventory.GlobalVars') }}
-          <span class="targets-editor__help">{{ $t('OpsInventory.GlobalVarsHelp') }}</span>
-        </div>
-        <VariablesEditor
-          v-model="state.varRows"
-          :allow-secret="false"
-          :disabled="disabled"
-          :errors="globalVarErrors"
-          @update:model-value="emitChange"
-        />
-        <div v-if="typeof errorsByPath.vars === 'string'" class="targets-editor__error">
-          {{ errorsByPath.vars }}
-        </div>
       </section>
     </details>
   </div>

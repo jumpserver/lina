@@ -33,6 +33,8 @@ import { bindingIds, providedByVariableSets } from '@/utils/jms/credentials'
 import BindingSelect from '@/views/ops/Binding/BindingSelect.vue'
 import * as Targets from '@/utils/jms/targets'
 import TargetRanges from '@/views/ops/Inventory/components/TargetRanges.vue'
+import EnvironmentBindings from '@/views/ops/Inventory/components/EnvironmentBindings.vue'
+import { responseErrorText } from '@/views/ops/Binding/messages'
 import TargetsEditor from '@/views/ops/Inventory/components/TargetsEditor.vue'
 import TemplateTargetsPreview from '@/views/ops/Inventory/components/TemplateTargetsPreview.vue'
 
@@ -50,6 +52,9 @@ export default {
       instantTask: false,
       // The inventory picked and the inline targets edited, for the target group options.
       inventoryId: '',
+      inventoryVersion: null,
+      inventoryLoad: 0,
+      jobVariableSets: [],
       inlineTargets: Targets.emptyDefinition(),
       url: '/api/v1/ops/job-templates/',
       fields: [
@@ -74,6 +79,7 @@ export default {
             'target_mode',
             'inventory',
             'inventory_revision',
+            'inventory_credentials',
             'targets',
             'assets',
             'nodes',
@@ -130,6 +136,7 @@ export default {
         target_mode: Targets.TARGET_MODES.inline,
         inventory: null,
         inventory_revision: null,
+        inventory_credentials: [],
         targets: Targets.emptyDefinition(),
         target_group: '',
         ...unpackRunOptions({})
@@ -183,9 +190,12 @@ export default {
               // Groups differ between the inventory and the inline targets.
               updateForm({ target_group: '' })
               if (value === Targets.TARGET_MODES.inline) {
+                this.inventoryLoad++
+                this.fieldsMeta.inventory_credentials.el.groups = []
+                this.setProvidedBy(this.jobVariableSets)
                 this.setGroupOptions(Targets.groupNames(this.inlineTargets))
               } else {
-                this.setInventory(this.inventoryId)
+                this.setInventory(this.inventoryId, this.inventoryVersion)
               }
             }
           }
@@ -205,8 +215,14 @@ export default {
           on: {
             change: ([event], updateForm) => {
               const id = Targets.idOf(event)
-              if (id !== this.inventoryId) updateForm({ target_group: '' })
-              this.setInventory(id)
+              if (id !== this.inventoryId) {
+                updateForm({
+                  target_group: '',
+                  inventory_credentials: [],
+                  inventory_revision: null
+                })
+                this.setInventory(id)
+              }
             }
           }
         },
@@ -215,7 +231,23 @@ export default {
           label: this.$t('OpsInventory.InventoryRevision'),
           helpText: this.$t('OpsInventory.InventoryPinHelp'),
           hidden: (form) => this.instantTask || form.target_mode !== Targets.TARGET_MODES.inventory,
-          el: { kind: 'inventory', resource: '' }
+          el: { kind: 'inventory', resource: '' },
+          on: {
+            input: ([version], updateForm) => {
+              if (version === this.inventoryVersion) return
+              updateForm({ target_group: '' })
+              this.setInventory(this.inventoryId, version)
+            }
+          }
+        },
+        inventory_credentials: {
+          label: this.$t('OpsInventory.Environment'),
+          component: EnvironmentBindings,
+          hidden: (form) =>
+            this.instantTask ||
+            form.target_mode !== Targets.TARGET_MODES.inventory ||
+            !Targets.idOf(form.inventory),
+          el: { groups: [], credentials: [], loading: false, error: '' }
         },
         targets: {
           component: TargetsEditor,
@@ -576,13 +608,14 @@ export default {
         this.fieldsMeta.account_overrides.el.refs = value.target_refs || {}
         this.inlineTargets = targets
         if (targetMode === Targets.TARGET_MODES.inventory) {
-          this.setInventory(Targets.idOf(value.inventory))
+          this.setInventory(Targets.idOf(value.inventory), value.inventory_revision)
         } else {
           this.setGroupOptions(Targets.groupNames(targets))
         }
         return {
           ...value,
           script_source: script ? 'script' : 'inline',
+          inventory_credentials: value.inventory_credentials || [],
           account_mode: value.account_mode?.value || value.account_mode || 'inherit',
           account_overrides: value.account_overrides || [],
           target_mode: targetMode,
@@ -609,6 +642,7 @@ export default {
           delete data.targets
           delete data.inventory
           delete data.inventory_revision
+          delete data.inventory_credentials
           delete data.target_group
           delete data.account_mode
           delete data.account_overrides
@@ -624,6 +658,7 @@ export default {
               targets: data.targets
             })
           )
+          data.inventory_credentials = data.inventory ? bindingIds(data.inventory_credentials) : []
           // `targets` carries the assets and nodes too.
           delete data.assets
           delete data.nodes
@@ -632,6 +667,7 @@ export default {
         delete data.target_mode
         delete data.target_preview
         delete data.target_refs
+        delete data.environment
         delete data.binding_variables
         delete data.script_source
         delete data.inherited_parameters
@@ -689,17 +725,33 @@ export default {
   },
   methods: {
     // The inventory the targets come from: its revisions and groups.
-    async setInventory(id) {
+    async setInventory(id, version = null) {
+      const request = ++this.inventoryLoad
       this.inventoryId = id || ''
+      this.inventoryVersion = version
       this.fieldsMeta.inventory_revision.el.resource = id || ''
-      if (!id) return this.setGroupOptions([])
+      const field = this.fieldsMeta.inventory_credentials.el
+      Object.assign(field, { groups: [], credentials: [], loading: !!id, error: '' })
+      this.setGroupOptions([])
+      this.setProvidedBy(this.jobVariableSets)
+      if (!id) return
       try {
-        const data = await this.$axios.get(`${Targets.INVENTORIES_URL}${id}/`, {
+        const data = await this.$axios.get(`${Targets.INVENTORIES_URL}${id}/bindings/`, {
+          params: { revision: version || 'latest' },
           disableFlashErrorMsg: true
         })
-        if (id === this.inventoryId) this.setGroupOptions(Targets.groupNames(data.definition))
-      } catch {
-        this.setGroupOptions([])
+        if (request !== this.inventoryLoad) return
+        this.setGroupOptions(data.groups || [])
+        field.groups = data.variable_sets || []
+        field.credentials = data.credentials || []
+        this.setProvidedBy(this.jobVariableSets)
+      } catch (error) {
+        if (request === this.inventoryLoad) {
+          field.error =
+            responseErrorText(error.response?.data) || this.$t('OpsCredential.CannotList')
+        }
+      } finally {
+        if (request === this.inventoryLoad) field.loading = false
       }
     },
     setGroupOptions(names) {
@@ -719,7 +771,11 @@ export default {
       })
     },
     setProvidedBy(items) {
-      const providedBy = providedByVariableSets(items)
+      this.jobVariableSets = items
+      const providedBy = providedByVariableSets([
+        ...this.fieldsMeta.inventory_credentials.el.groups,
+        ...items
+      ])
       this.fieldsMeta.variable.el.providedBy = providedBy
       this.fieldsMeta.inherited_parameters.el.providedBy = providedBy
     },

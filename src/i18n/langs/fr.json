@@ -6094,10 +6094,10 @@
     "FieldValuePlaceholder": "Valeur du champ",
     "UserFieldsHelp": "Les champs personnalisés sont enregistrés comme secrets et ne sont plus affichés ; choisissez sous Injection comment les exécutions les reçoivent.",
     "FixInjectors": "Corrigez d’abord les problèmes de l’injection",
-    "UsedBy": "Tâches qui l’utilisent",
-    "NotUsed": "Aucune tâche ne l’utilise",
+    "UsedBy": "Utilisé par",
+    "NotUsed": "Aucune référence",
     "DeleteBlockedTitle": "Suppression impossible",
-    "DeleteBlocked": "« {name} » est utilisé par ces tâches. Retirez-le d’abord de ces tâches, puis supprimez-le :",
+    "DeleteBlocked": "Retirez les références à « {name} » des ressources suivantes avant de le supprimer.",
     "Bindings": "Jeux de variables et identifiants",
     "NoBindings": "Aucun jeu de variables ni identifiant",
     "AddBinding": "Choisir un élément à ajouter",
@@ -6196,14 +6196,19 @@
     "DefaultAccount": "Compte par défaut",
     "AddRange": "Ajouter un périmètre",
     "OptionalAccount": "Identifiant (facultatif)",
-    "PlaybookMapping": "Avancé · Groupes et variables du playbook",
+    "PlaybookMapping": "Avancé · Groupes du playbook",
     "Available": "Disponibles",
     "RuleRequired": "Choisissez un périmètre et saisissez un identifiant",
     "RangeHelp": "Toutes les étiquettes de la ligne doivent correspondre. Le premier compte indiqué est prioritaire. Laissez vide pour utiliser le compte par défaut. Si le compte indiqué est indisponible, la ressource est ignorée.",
     "OverrideHelp": "La première règle correspondante s’applique aux cibles sélectionnées. Les autres gardent leur compte. Les ressources dont le compte indiqué est indisponible sont ignorées.",
     "Fallback": "Si le compte par défaut est indisponible",
     "InvalidRange": "Sélectionnez des ressources, des nœuds ou des étiquettes et vérifiez le nom d’utilisateur.",
-    "FallbackHelp": "Concerne uniquement le compte par défaut. Si le compte du périmètre est indisponible, la ressource est ignorée."
+    "FallbackHelp": "Concerne uniquement le compte par défaut. Si le compte du périmètre est indisponible, la ressource est ignorée.",
+    "Environment": "Environnement d’exécution",
+    "EnvironmentCredentials": "Identifiants de l’inventaire",
+    "SetsHelp": "Les tâches héritent de ces ensembles, y compris des secrets. Les derniers remplacent les précédents. Ceux de la tâche sont prioritaires.",
+    "CredentialsHelp": "Seuls les identifiants de l’inventaire cochés dans la tâche sont utilisés.",
+    "UnavailableCredential": "Indisponible dans cette version. Décochez cette option."
   },
   "OpsGitProject": {
     "Branch": "Branche",
@@ -6275,7 +6280,6 @@
     "Open": "Ouvrir le script"
   },
   "OpsJobConsole": {
-    "QuickRun": "Exécution rapide",
-    "VariablesAndCredentials": "Variables et identifiants"
+    "QuickRun": "Exécution rapide"
   }
 }

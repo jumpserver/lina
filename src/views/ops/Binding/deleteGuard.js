@@ -2,9 +2,15 @@ import { h } from 'vue'
 import i18n from '@/i18n/i18n'
 import { responseErrorText } from './messages'
 
-// The job templates using a credential or variable set, as a list for the blocked dialog.
+// The jobs and inventories using a credential or variable set, as a list for the blocked dialog.
 function usageContent(vm, name, usedBy, fallback) {
-  const items = (usedBy || []).map((job) => h('li', { key: job.id }, job.name))
+  const items = (usedBy || []).map((job) =>
+    h(
+      'li',
+      { key: job.id },
+      job.type === 'inventory' ? i18n.t('OpsInventory.Title') + ' · ' + job.name : job.name
+    )
+  )
   return h('div', { class: 'ops-delete-blocked' }, [
     h('p', i18n.t('OpsCredential.DeleteBlocked', { name })),
     items.length
@@ -30,8 +36,8 @@ async function showBlocked(vm, url, name, error) {
 }
 
 /**
- * Deletes a credential or variable set after confirming. Ones bound to job templates
- * cannot be deleted (400); the templates that use them are listed instead of a toast.
+ * Deletes a credential or variable set after confirming. Ones bound to jobs or inventories
+ * cannot be deleted (400); the resources that use them are listed instead of a toast.
  */
 export function deleteBound(vm, { url, name, onDeleted, notify = true }) {
   const msg = `${vm.$t('DeleteWarningMsg')} "${name}" ?`

@@ -6005,10 +6005,10 @@
     "FieldValuePlaceholder": "欄位值",
     "UserFieldsHelp": "自訂欄位都按密文儲存，儲存後不再顯示；在下方的注入方式裡決定怎樣交給執行。",
     "FixInjectors": "請先修正注入方式中的問題",
-    "UsedBy": "使用它的作業",
-    "NotUsed": "沒有作業使用",
+    "UsedBy": "引用位置",
+    "NotUsed": "尚無引用",
     "DeleteBlockedTitle": "無法刪除",
-    "DeleteBlocked": "「{name}」正被以下作業使用，請先在這些作業中解除綁定再刪除：",
+    "DeleteBlocked": "請先解除以下資源對「{name}」的引用，再將其刪除。",
     "Bindings": "變數組和憑據",
     "NoBindings": "沒有綁定變數組或憑據",
     "AddBinding": "選擇要綁定的項目",
@@ -6107,14 +6107,19 @@
     "DefaultAccount": "預設帳號",
     "AddRange": "新增範圍",
     "OptionalAccount": "使用者名稱（選填）",
-    "PlaybookMapping": "進階 · Playbook 群組對應與變數",
+    "PlaybookMapping": "進階 · Playbook 群組對應",
     "Available": "可用",
     "RuleRequired": "請選擇範圍並填寫使用者名稱",
     "RangeHelp": "同一列的標籤須全部符合。依序使用第一個指定的帳號，留空時使用作業預設帳號。指定帳號不可用時跳過該資產。",
     "OverrideHelp": "僅覆寫已選目標，採用第一條符合的規則。未符合者沿用原帳號，指定帳號不可用時跳過該資產。",
     "Fallback": "預設帳號不可用時",
     "InvalidRange": "選擇資產、節點或標籤，並檢查使用者名稱。",
-    "FallbackHelp": "僅對使用預設帳號的資產生效。按範圍指定的帳號不可用時會跳過該資產。"
+    "FallbackHelp": "僅對使用預設帳號的資產生效。按範圍指定的帳號不可用時會跳過該資產。",
+    "Environment": "執行環境",
+    "EnvironmentCredentials": "清單憑證",
+    "SetsHelp": "作業自動繼承這些變數組，包括密文變數。後面的組覆蓋前面的組，作業綁定的變數組優先。",
+    "CredentialsHelp": "只有在作業中勾選的清單憑證會用於執行。",
+    "UnavailableCredential": "此版本不含該憑證，請取消勾選"
   },
   "OpsGitProject": {
     "Branch": "分支",
@@ -6186,7 +6191,6 @@
     "Open": "開啟腳本"
   },
   "OpsJobConsole": {
-    "QuickRun": "快速執行",
-    "VariablesAndCredentials": "變數與憑證"
+    "QuickRun": "快速執行"
   }
 }

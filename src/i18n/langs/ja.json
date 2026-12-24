@@ -6007,10 +6007,10 @@
     "FieldValuePlaceholder": "フィールドの値",
     "UserFieldsHelp": "カスタムフィールドはすべてシークレットとして保存され、保存後は表示されません。渡し方は下の注入方法で決めます。",
     "FixInjectors": "先に注入方法の問題を修正してください",
-    "UsedBy": "使用しているジョブ",
-    "NotUsed": "使用しているジョブはありません",
+    "UsedBy": "参照元",
+    "NotUsed": "参照なし",
     "DeleteBlockedTitle": "削除できません",
-    "DeleteBlocked": "「{name}」は次のジョブで使われています。先にこれらのジョブから外してから削除してください：",
+    "DeleteBlocked": "削除する前に、以下のリソースから「{name}」への参照を解除してください。",
     "Bindings": "変数セットと認証情報",
     "NoBindings": "変数セットや認証情報はありません",
     "AddBinding": "追加するものを選択",
@@ -6109,14 +6109,19 @@
     "DefaultAccount": "既定のアカウント",
     "AddRange": "範囲を追加",
     "OptionalAccount": "ユーザー名（任意）",
-    "PlaybookMapping": "詳細 · Playbook のグループと変数",
+    "PlaybookMapping": "詳細 · Playbook のグループ対応",
     "Available": "利用可能",
     "RuleRequired": "範囲を選択し、ユーザー名を入力してください",
     "RangeHelp": "同じ行のタグはすべて一致する必要があります。最初に一致したユーザー名を使い、空欄の場合はジョブの既定値を使います。指定アカウントが使えない資産はスキップします。",
     "OverrideHelp": "選択済みの対象のみ、最初に一致したルールを適用します。ほかは元のアカウントを使い、指定アカウントが使えない資産はスキップします。",
     "Fallback": "既定のアカウントが使えない場合",
     "InvalidRange": "資産、ノード、タグを選択してユーザー名を確認してください。",
-    "FallbackHelp": "既定のアカウントにのみ適用されます。範囲指定のアカウントが使えない場合は、その資産をスキップします。"
+    "FallbackHelp": "既定のアカウントにのみ適用されます。範囲指定のアカウントが使えない場合は、その資産をスキップします。",
+    "Environment": "実行環境",
+    "EnvironmentCredentials": "インベントリの認証情報",
+    "SetsHelp": "ジョブは秘密変数を含む変数セットを継承します。後のセットが前のセットを上書きし、ジョブに直接設定したセットが優先されます。",
+    "CredentialsHelp": "ジョブで選択したインベントリの認証情報だけが実行時に使われます。",
+    "UnavailableCredential": "このバージョンでは使用できません。選択を解除してください。"
   },
   "OpsGitProject": {
     "Branch": "ブランチ",
@@ -6188,7 +6193,6 @@
     "Open": "スクリプトを開く"
   },
   "OpsJobConsole": {
-    "QuickRun": "クイック実行",
-    "VariablesAndCredentials": "変数と認証情報"
+    "QuickRun": "クイック実行"
   }
 }

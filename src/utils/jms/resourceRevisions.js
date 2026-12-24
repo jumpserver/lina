@@ -142,7 +142,7 @@ export function formatParameters(value) {
 }
 
 // Binding fields of job template revisions: lists of ids.
-export const BINDING_FIELDS = ['variable_sets', 'credentials']
+export const BINDING_FIELDS = ['variable_sets', 'credentials', 'inventory_credentials']
 
 /**
  * A field value of a revision as text. `names` maps binding fields and `inventories` to
@@ -155,7 +155,12 @@ export function formatFieldValue(field, value, names = {}) {
   if (field === 'parameters') return formatParameters(value)
   if ((BINDING_FIELDS.includes(field) || field === 'inventory') && value) {
     const ids = Array.isArray(value) ? value : [value]
-    const list = field === 'inventory' ? 'inventories' : field
+    const list =
+      field === 'inventory'
+        ? 'inventories'
+        : field === 'inventory_credentials'
+          ? 'credentials'
+          : field
     const known = new Map((names?.[list] || []).map((item) => [String(item.id), item.name]))
     return ids.map((id) => known.get(String(id)) || String(id)).join('\n')
   }

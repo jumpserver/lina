@@ -148,8 +148,10 @@ test('workspace links resolve before the guard loads the selected team', async (
 test('merged pages open as tabs', async () => {
   for (const [from, to] of [
     ['/jobs/file-transfer?oid=o1', '/jobs/quick-job?oid=o1&tab=file'],
-    ['/jobs/variable-sets', '/jobs/variables?tab=variable-sets'],
-    ['/jobs/credentials', '/jobs/variables?tab=credentials'],
+    ['/jobs/variables?workspace=w1', '/jobs/inventories?workspace=w1&tab=variable-sets'],
+    ['/jobs/variables?tab=credentials#top', '/jobs/inventories?tab=credentials#top'],
+    ['/jobs/variable-sets', '/jobs/inventories?tab=variable-sets'],
+    ['/jobs/credentials', '/jobs/inventories?tab=credentials'],
     ['/jobs/team-workspaces', '/jobs/workspaces?tab=team'],
     ['/jobs/auto-approval-rules', '/jobs/settings?tab=rules'],
     ['/jobs/asset-requests', '/jobs/settings?tab=approvals']
@@ -160,13 +162,13 @@ test('merged pages open as tabs', async () => {
   const router = await setup('/jobs/overview')
   // Forms return to the list by name, which opens its tab.
   await router.push({ name: 'CredentialList' })
-  assert.equal(router.currentRoute.value.fullPath, '/jobs/variables?tab=credentials')
+  assert.equal(router.currentRoute.value.fullPath, '/jobs/inventories?tab=credentials')
   await router.push({ name: 'TeamWorkspaceDetail', params: { id: 'w1' } })
   assert.equal(router.currentRoute.value.path, '/jobs/team-workspaces/w1')
   await router.push({ name: 'WorkspaceAutoApprovalRuleUpdate', params: { id: 'r1' } })
   assert.equal(router.currentRoute.value.meta.activeMenu, '/jobs/settings')
   await router.push({ name: 'CredentialDetail', params: { id: 'c1' } })
-  assert.equal(router.currentRoute.value.meta.activeMenu, '/jobs/variables')
+  assert.equal(router.currentRoute.value.meta.activeMenu, '/jobs/inventories')
 })
 
 test('the sidebar has one entry per merged page', () => {
@@ -182,8 +184,7 @@ test('the sidebar has one entry per merged page', () => {
   assert.deepEqual(group('/jobs/resources'), [
     '/jobs/scripts',
     '/jobs/projects',
-    '/jobs/inventories',
-    '/jobs/variables'
+    '/jobs/inventories'
   ])
   assert.deepEqual(visible(jobConsole.children).slice(4), ['/jobs/resources', '/jobs/library', '/jobs/settings'])
   assert.equal(findRoute(jobConsole.children, 'OpsLibrary').meta.sidebarBottom, true)

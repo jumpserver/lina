@@ -188,6 +188,8 @@ export default {
           'ops.view_script',
           'ops.view_project'
         ],
+        'ops.add_inventory': ['ops.view_variableset', 'ops.view_credential'],
+        'ops.change_inventory': ['ops.view_variableset', 'ops.view_credential'],
         'ops.change_jobtemplate': [
           'assets.view_asset',
           'assets.view_node',

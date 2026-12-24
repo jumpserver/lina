@@ -333,6 +333,7 @@ test('revision diffs show binding names, ids when unknown', () => {
   }
   assert.equal(formatFieldValue('variable_sets', ['v1', 'v2'], names), 'base\nv2')
   assert.equal(formatFieldValue('credentials', ['c1'], names), 'git')
+  assert.equal(formatFieldValue('inventory_credentials', ['c1', 'c2'], names), 'git\nc2')
   assert.equal(formatFieldValue('credentials', null, names), '')
   const rows = diffFieldRows(
     { fields: [{ field: 'credentials', from: null, to: ['c1'] }] },

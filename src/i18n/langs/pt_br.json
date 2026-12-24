@@ -6001,10 +6001,10 @@
     "FieldValuePlaceholder": "Valor do campo",
     "UserFieldsHelp": "Campos personalizados são salvos como segredos e não são exibidos novamente; escolha em Injeção como as execuções os recebem.",
     "FixInjectors": "Corrija primeiro os problemas da injeção",
-    "UsedBy": "Jobs que a usam",
-    "NotUsed": "Nenhum job a usa",
+    "UsedBy": "Usado por",
+    "NotUsed": "Sem referências",
     "DeleteBlockedTitle": "Não é possível excluir",
-    "DeleteBlocked": "\"{name}\" é usada por estes jobs. Remova-a deles primeiro e depois exclua:",
+    "DeleteBlocked": "Remova as referências a “{name}” dos recursos abaixo antes de excluí-lo.",
     "Bindings": "Conjuntos de variáveis e credenciais",
     "NoBindings": "Nenhum conjunto de variáveis ou credencial",
     "AddBinding": "Escolha um para adicionar",
@@ -6103,14 +6103,19 @@
     "DefaultAccount": "Conta padrão",
     "AddRange": "Adicionar intervalo",
     "OptionalAccount": "Usuário (opcional)",
-    "PlaybookMapping": "Avançado · Grupos e variáveis do playbook",
+    "PlaybookMapping": "Avançado · Grupos do playbook",
     "Available": "Disponíveis",
     "RuleRequired": "Escolha um intervalo e informe um usuário",
     "RangeHelp": "Todas as tags da linha precisam corresponder. A primeira conta indicada tem prioridade. Deixe em branco para usar a conta padrão. Se a conta indicada estiver indisponível, o ativo será ignorado.",
     "OverrideHelp": "A primeira regra correspondente vale apenas para os destinos selecionados. Os demais mantêm suas contas. Ativos com a conta indicada indisponível são ignorados.",
     "Fallback": "Se a conta padrão estiver indisponível",
     "InvalidRange": "Selecione ativos, nós ou tags e verifique o usuário.",
-    "FallbackHelp": "Aplica-se apenas à conta padrão. Se a conta do intervalo estiver indisponível, o ativo será ignorado."
+    "FallbackHelp": "Aplica-se apenas à conta padrão. Se a conta do intervalo estiver indisponível, o ativo será ignorado.",
+    "Environment": "Ambiente de execução",
+    "EnvironmentCredentials": "Credenciais do inventário",
+    "SetsHelp": "As tarefas herdam estes conjuntos, inclusive as variáveis secretas. Os últimos substituem os anteriores. Os da tarefa têm prioridade.",
+    "CredentialsHelp": "Somente as credenciais do inventário selecionadas na tarefa são usadas na execução.",
+    "UnavailableCredential": "Indisponível nesta versão. Desmarque a opção."
   },
   "OpsGitProject": {
     "Branch": "Branch",
@@ -6182,7 +6187,6 @@
     "Open": "Abrir script"
   },
   "OpsJobConsole": {
-    "QuickRun": "Execução rápida",
-    "VariablesAndCredentials": "Variáveis e credenciais"
+    "QuickRun": "Execução rápida"
   }
 }

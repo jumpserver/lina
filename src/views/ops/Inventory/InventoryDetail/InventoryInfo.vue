@@ -4,6 +4,12 @@
     <IBox :title="$t('OpsInventory.Targets')">
       <TargetsView :definition="object.definition" :refs="object.refs || {}" />
     </IBox>
+    <IBox :title="$t('OpsCredential.Bindings')">
+      <BindingsSummary
+        :variable-sets="object.variable_sets || []"
+        :credentials="object.credentials || []"
+      />
+    </IBox>
     <template #right>
       <TargetsPreview
         :error="previewError"
@@ -34,12 +40,22 @@ import AutoDetailCard from '@/components/Cards/DetailCard/auto'
 import { IBox } from '@/components'
 import TwoCol from '@/layout/components/Page/TwoColPage.vue'
 import { revisionLabel } from '@/utils/jms/resourceRevisions'
+import BindingsSummary from '@/views/ops/Binding/BindingsSummary.vue'
 import UsedBy from '@/views/ops/Binding/UsedBy.vue'
 import TargetsPreview from '../components/TargetsPreview.vue'
 import TargetsView from '../components/TargetsView.vue'
 
 export default {
-  components: { ActionPanel, AutoDetailCard, IBox, TargetsPreview, TargetsView, TwoCol, UsedBy },
+  components: {
+    BindingsSummary,
+    ActionPanel,
+    AutoDetailCard,
+    IBox,
+    TargetsPreview,
+    TargetsView,
+    TwoCol,
+    UsedBy
+  },
   props: {
     object: { type: Object, default: () => ({}) }
   },
@@ -48,6 +64,8 @@ export default {
       url: `/api/v1/ops/inventories/${this.object.id}/`,
       excludes: [
         'definition',
+        'variable_sets',
+        'credentials',
         'refs',
         'used_by',
         'workspace_id',

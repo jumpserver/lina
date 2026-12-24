@@ -6026,10 +6026,10 @@
     "FieldValuePlaceholder": "字段值",
     "UserFieldsHelp": "自定义字段都按密文保存，保存后不再显示；在下方的注入方式里决定怎样交给运行。",
     "FixInjectors": "请先修正注入方式中的问题",
-    "UsedBy": "使用它的作业",
-    "NotUsed": "没有作业使用",
+    "UsedBy": "引用位置",
+    "NotUsed": "暂无引用",
     "DeleteBlockedTitle": "无法删除",
-    "DeleteBlocked": "“{name}”正在被以下作业使用，请先在这些作业中解除绑定再删除：",
+    "DeleteBlocked": "请先解除以下资源对“{name}”的引用，再删除它。",
     "Bindings": "变量组和凭据",
     "NoBindings": "没有绑定变量组或凭据",
     "AddBinding": "选择要绑定的项",
@@ -6128,14 +6128,19 @@
     "DefaultAccount": "默认账号",
     "AddRange": "添加范围",
     "OptionalAccount": "用户名（可选）",
-    "PlaybookMapping": "高级 · Playbook 分组映射与变量",
+    "PlaybookMapping": "高级 · Playbook 分组映射",
     "Available": "可用",
     "RuleRequired": "请选择范围并填写用户名",
     "RangeHelp": "同一行的标签需全部匹配。按顺序使用第一个指定的账号，留空时使用作业默认账号。指定账号不可用时跳过该资产。",
     "OverrideHelp": "仅覆盖已选目标，按顺序使用第一条匹配的账号。未匹配的目标沿用原账号，指定账号不可用时跳过该资产。",
     "Fallback": "默认账号不可用时",
     "InvalidRange": "选择资产、节点或标签，并检查用户名。",
-    "FallbackHelp": "仅对使用默认账号的资产生效。按范围指定的账号不可用时会跳过该资产。"
+    "FallbackHelp": "仅对使用默认账号的资产生效。按范围指定的账号不可用时会跳过该资产。",
+    "Environment": "执行环境",
+    "EnvironmentCredentials": "清单凭据",
+    "SetsHelp": "作业自动继承这些变量组，包括密文变量。后面的组覆盖前面的组，作业绑定的变量组优先。",
+    "CredentialsHelp": "仅在作业中勾选的清单凭据会用于执行。",
+    "UnavailableCredential": "此版本不含该凭据，请取消勾选"
   },
   "OpsGitProject": {
     "Branch": "分支",
@@ -6207,7 +6212,6 @@
     "Open": "打开脚本"
   },
   "OpsJobConsole": {
-    "QuickRun": "快速执行",
-    "VariablesAndCredentials": "变量与凭据"
+    "QuickRun": "快速执行"
   }
 }

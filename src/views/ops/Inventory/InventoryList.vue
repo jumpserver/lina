@@ -1,17 +1,16 @@
 <template>
-  <Page>
+  <div>
     <GenericListTable
       :create-drawer="createDrawer"
       :detail-drawer="detailDrawer"
       :header-actions="headerActions"
       :table-config="tableConfig"
     />
-  </Page>
+  </div>
 </template>
 
 <script>
 import GenericListTable from '@/components/Table/DrawerListTable'
-import { Page } from '@/layout/components'
 import { ActionsFormatter } from '@/components/Table/TableFormatters'
 import { deleteBound } from '@/views/ops/Binding/deleteGuard'
 import { revisionColumnMeta } from '@/views/ops/Revision/columns'
@@ -19,7 +18,6 @@ import { revisionColumnMeta } from '@/views/ops/Revision/columns'
 // Targets shared by job templates of the workspace: groups of hosts and their vars.
 export default {
   components: {
-    Page,
     GenericListTable
   },
   data() {
@@ -37,6 +35,8 @@ export default {
         },
         columnsExclude: [
           'definition',
+          'variable_sets',
+          'credentials',
           'refs',
           'used_by',
           'workspace_id',
@@ -90,14 +90,15 @@ export default {
   methods: {
     summaryText(summary) {
       if (!summary) return '-'
-      const parts = [this.$t('OpsInventory.GroupsCount', { count: summary.groups || 0 })]
+      const parts = []
+      if (summary.groups) parts.push(this.$t('OpsInventory.GroupsCount', { count: summary.groups }))
       if (summary.assets) parts.push(this.$t('OpsInventory.AssetsCount', { count: summary.assets }))
       if (summary.nodes) parts.push(this.$t('OpsInventory.NodesCount', { count: summary.nodes }))
       if (summary.selectors) {
         parts.push(this.$t('OpsInventory.SelectorsCount', { count: summary.selectors }))
       }
       if (summary.vars) parts.push(this.$t('OpsInventory.VarsCount', { count: summary.vars }))
-      return parts.join(' · ')
+      return parts.join(' · ') || '-'
     }
   }
 }

@@ -6003,10 +6003,10 @@
     "FieldValuePlaceholder": "필드 값",
     "UserFieldsHelp": "사용자 정의 필드는 모두 비밀로 저장되며 저장 후 다시 표시되지 않습니다. 전달 방식은 아래 주입 방식에서 정합니다.",
     "FixInjectors": "먼저 주입 방식의 문제를 수정하세요",
-    "UsedBy": "사용 중인 작업",
-    "NotUsed": "사용 중인 작업이 없습니다",
+    "UsedBy": "사용 위치",
+    "NotUsed": "참조 없음",
     "DeleteBlockedTitle": "삭제할 수 없음",
-    "DeleteBlocked": "\"{name}\"은(는) 다음 작업에서 사용 중입니다. 먼저 이 작업들에서 제거한 뒤 삭제하세요:",
+    "DeleteBlocked": "삭제하기 전에 다음 리소스에서 “{name}” 참조를 제거하세요.",
     "Bindings": "변수 세트와 자격 증명",
     "NoBindings": "변수 세트나 자격 증명이 없습니다",
     "AddBinding": "추가할 항목 선택",
@@ -6105,14 +6105,19 @@
     "DefaultAccount": "기본 계정",
     "AddRange": "범위 추가",
     "OptionalAccount": "사용자 이름(선택 사항)",
-    "PlaybookMapping": "고급 · Playbook 그룹 및 변수",
+    "PlaybookMapping": "고급 · Playbook 그룹 매핑",
     "Available": "사용 가능",
     "RuleRequired": "범위를 선택하고 사용자 이름을 입력하세요",
     "RangeHelp": "한 행의 태그가 모두 일치해야 합니다. 처음 일치한 사용자 이름을 사용하며 비워 두면 작업 기본값을 사용합니다. 지정한 계정을 사용할 수 없는 자산은 건너뜁니다.",
     "OverrideHelp": "선택한 대상에만 처음 일치하는 규칙을 적용합니다. 나머지는 기존 계정을 유지하며 지정한 계정을 사용할 수 없는 자산은 건너뜁니다.",
     "Fallback": "기본 계정 사용 불가 시",
     "InvalidRange": "자산, 노드 또는 태그를 선택하고 사용자 이름을 확인하세요.",
-    "FallbackHelp": "기본 계정에만 적용됩니다. 범위에 지정한 계정을 사용할 수 없으면 자산을 건너뜁니다."
+    "FallbackHelp": "기본 계정에만 적용됩니다. 범위에 지정한 계정을 사용할 수 없으면 자산을 건너뜁니다.",
+    "Environment": "실행 환경",
+    "EnvironmentCredentials": "인벤토리 자격 증명",
+    "SetsHelp": "작업이 비밀 변수를 포함한 변수 세트를 상속합니다. 뒤의 세트가 앞의 세트를 덮어쓰며 작업에 직접 연결한 세트가 우선합니다.",
+    "CredentialsHelp": "작업에서 선택한 인벤토리 자격 증명만 실행 시 사용됩니다.",
+    "UnavailableCredential": "이 버전에서 사용할 수 없습니다. 선택을 해제하세요."
   },
   "OpsGitProject": {
     "Branch": "브랜치",
@@ -6184,7 +6189,6 @@
     "Open": "스크립트 열기"
   },
   "OpsJobConsole": {
-    "QuickRun": "빠른 실행",
-    "VariablesAndCredentials": "변수 및 자격 증명"
+    "QuickRun": "빠른 실행"
   }
 }
