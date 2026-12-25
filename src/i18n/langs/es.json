@@ -5147,7 +5147,10 @@
     "SyncListHelp": "Obtiene la lista actualizada de usuarios de LDAP con la configuración guardada. Esta acción no importa usuarios.",
     "SyncListTimeout": "La sincronización está tardando más de lo previsto. Actualice la lista más tarde para ver el resultado.",
     "SyncToOrganizations": "Sincronizar con organizaciones",
-    "EnableHA": "Habilitar la autenticación con AD/LDAP HA"
+    "EnableHA": "Habilitar la autenticación con AD/LDAP HA",
+    "ExpandNestedGroups": "Expandir grupos anidados",
+    "ExpandNestedGroupsHelp": "Añadir usuarios a todos los grupos superiores durante la sincronización. Ejecute una sincronización completa después de cambiar esta opción.",
+    "MemberOfRequired": "Asigne groups a memberOf para poder expandir los grupos anidados."
   },
   "SettingsPrivateKey": {
     "Summary": "Resumen de la clave privada",

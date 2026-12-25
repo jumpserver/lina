@@ -5186,7 +5186,10 @@
     "SyncListHelp": "依照已儲存的設定從 LDAP 取得最新的使用者清單，不會匯入使用者",
     "SyncListTimeout": "同步時間比預期長，請稍後重新整理清單以查看結果",
     "SyncToOrganizations": "同步至組織",
-    "EnableHA": "啟用 AD/LDAP HA 認證"
+    "EnableHA": "啟用 AD/LDAP HA 認證",
+    "ExpandNestedGroups": "展開巢狀群組",
+    "ExpandNestedGroupsHelp": "同步時將使用者加入所有上層群組。變更此選項後，請重新執行完整同步",
+    "MemberOfRequired": "將 groups 對應至 memberOf 後，即可展開巢狀群組"
   },
   "SettingsPrivateKey": {
     "Summary": "私鑰摘要",

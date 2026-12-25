@@ -5149,7 +5149,10 @@
     "SyncListHelp": "저장된 설정을 사용해 LDAP에서 최신 사용자 목록을 조회합니다. 사용자를 가져오지는 않습니다.",
     "SyncListTimeout": "동기화가 예상보다 오래 걸리고 있습니다. 잠시 후 목록을 새로 고쳐 결과를 확인하세요.",
     "SyncToOrganizations": "동기화 대상 조직",
-    "EnableHA": "AD/LDAP HA 인증 사용"
+    "EnableHA": "AD/LDAP HA 인증 사용",
+    "ExpandNestedGroups": "중첩 그룹 확장",
+    "ExpandNestedGroupsHelp": "동기화할 때 사용자를 모든 상위 그룹에 추가합니다. 이 옵션을 변경한 후 전체 동기화를 실행하세요.",
+    "MemberOfRequired": "중첩 그룹을 확장하려면 groups를 memberOf에 매핑하세요."
   },
   "SettingsPrivateKey": {
     "Summary": "개인키 요약",

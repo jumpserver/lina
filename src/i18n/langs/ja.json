@@ -5153,7 +5153,10 @@
     "SyncListHelp": "保存済みの設定を使って LDAP から最新のユーザー一覧を取得します。ユーザーはインポートされません。",
     "SyncListTimeout": "同期に時間がかかっています。しばらくしてから一覧を更新し、結果を確認してください。",
     "SyncToOrganizations": "同期先の組織",
-    "EnableHA": "AD/LDAP HA 認証を有効にする"
+    "EnableHA": "AD/LDAP HA 認証を有効にする",
+    "ExpandNestedGroups": "入れ子のグループを展開",
+    "ExpandNestedGroupsHelp": "同期時にユーザーをすべての親グループに追加します。この設定を変更したら、完全同期を実行してください。",
+    "MemberOfRequired": "入れ子のグループを展開するには、groups を memberOf にマッピングしてください。"
   },
   "SettingsPrivateKey": {
     "Summary": "秘密鍵の概要",

@@ -5213,7 +5213,10 @@
     "SyncListHelp": "Fetch the latest user list from LDAP using the saved settings. This does not import users.",
     "SyncListTimeout": "The sync is taking longer than expected. Refresh the list later to check the result.",
     "SyncToOrganizations": "Sync to organizations",
-    "EnableHA": "Enable AD/LDAP HA authentication"
+    "EnableHA": "Enable AD/LDAP HA authentication",
+    "ExpandNestedGroups": "Expand nested groups",
+    "ExpandNestedGroupsHelp": "Include users in all parent groups during sync. Run a full sync after changing this option.",
+    "MemberOfRequired": "Map groups to memberOf to enable nested group expansion."
   },
   "SettingsPrivateKey": {
     "Summary": "Private key summary",

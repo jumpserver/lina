@@ -7099,6 +7099,26 @@ sources:
     vi: 1f8d04394d903a
     zh: 1f8d04394d903a
     zh_hant: 1f8d04394d903a
+  LdapSettings.ExpandNestedGroups:
+    es: 88bbe2a382968
+    fr: 88bbe2a382968
+    ja: 88bbe2a382968
+    ko: 88bbe2a382968
+    pt_br: 88bbe2a382968
+    ru: 88bbe2a382968
+    vi: 88bbe2a382968
+    zh: 88bbe2a382968
+    zh_hant: 88bbe2a382968
+  LdapSettings.ExpandNestedGroupsHelp:
+    es: aa4bc718e670b
+    fr: aa4bc718e670b
+    ja: aa4bc718e670b
+    ko: aa4bc718e670b
+    pt_br: aa4bc718e670b
+    ru: aa4bc718e670b
+    vi: aa4bc718e670b
+    zh: aa4bc718e670b
+    zh_hant: aa4bc718e670b
   LdapSettings.Filter:
     es: 163a7171b01b8d
     fr: 163a7171b01b8d
@@ -7239,6 +7259,16 @@ sources:
     vi: 11847d883473f8
     zh: 11847d883473f8
     zh_hant: 11847d883473f8
+  LdapSettings.MemberOfRequired:
+    es: 102a36f37b2304
+    fr: 102a36f37b2304
+    ja: 102a36f37b2304
+    ko: 102a36f37b2304
+    pt_br: 102a36f37b2304
+    ru: 102a36f37b2304
+    vi: 102a36f37b2304
+    zh: 102a36f37b2304
+    zh_hant: 102a36f37b2304
   LdapSettings.PageSize:
     es: 5fb3b7e45f72f
     fr: 5fb3b7e45f72f
