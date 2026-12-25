@@ -14432,6 +14432,22 @@ sources:
     fr: fefcc0e4cc875
     pt_br: fefcc0e4cc875
     vi: fefcc0e4cc875
+  TicketDeleteDraftConfirm:
+    es: 1fc86f8511aab6
+    fr: 1fc86f8511aab6
+    ja: 1fc86f8511aab6
+    ko: 1fc86f8511aab6
+    pt_br: 1fc86f8511aab6
+    ru: 1fc86f8511aab6
+    vi: 1fc86f8511aab6
+  TicketDeleteTemplateConfirm:
+    es: 113b37afcb64b9
+    fr: 113b37afcb64b9
+    ja: 113b37afcb64b9
+    ko: 113b37afcb64b9
+    pt_br: 113b37afcb64b9
+    ru: 113b37afcb64b9
+    vi: 113b37afcb64b9
   TicketDetail:
     pt_br: 160a44f104d0dc
     vi: 160a44f104d0dc
@@ -14439,6 +14455,30 @@ sources:
     fr: 1d3c2b1fe544df
     pt_br: 1d3c2b1fe544df
     vi: 1d3c2b1fe544df
+  TicketDraftSaved:
+    es: 275941f53d864
+    fr: 275941f53d864
+    ja: 275941f53d864
+    ko: 275941f53d864
+    pt_br: 275941f53d864
+    ru: 275941f53d864
+    vi: 275941f53d864
+  TicketDrafts:
+    es: 10d5b758e67c2c
+    fr: 10d5b758e67c2c
+    ja: 10d5b758e67c2c
+    ko: 10d5b758e67c2c
+    pt_br: 10d5b758e67c2c
+    ru: 10d5b758e67c2c
+    vi: 10d5b758e67c2c
+  TicketEditTemplate:
+    es: 324dd79b4b058
+    fr: 324dd79b4b058
+    ja: 324dd79b4b058
+    ko: 324dd79b4b058
+    pt_br: 324dd79b4b058
+    ru: 324dd79b4b058
+    vi: 324dd79b4b058
   TicketFileTransfer:
     fr: 1bcea3a2c0a467
     pt_br: 1bcea3a2c0a467
@@ -14453,6 +14493,54 @@ sources:
     vi: 19ae132f0b7486
   TicketFlowDeleted:
     vi: 12d8880d27927d
+  TicketFormExpired:
+    es: 2a1e7e12082c9
+    fr: 2a1e7e12082c9
+    ja: 2a1e7e12082c9
+    ko: 2a1e7e12082c9
+    pt_br: 2a1e7e12082c9
+    ru: 2a1e7e12082c9
+    vi: 2a1e7e12082c9
+  TicketFormFilesExcluded:
+    es: 114f247f77b6ee
+    fr: 114f247f77b6ee
+    ja: 114f247f77b6ee
+    ko: 114f247f77b6ee
+    pt_br: 114f247f77b6ee
+    ru: 114f247f77b6ee
+    vi: 114f247f77b6ee
+  TicketFormInvalidDates:
+    es: 1bbaf9a82a8455
+    fr: 1bbaf9a82a8455
+    ja: 1bbaf9a82a8455
+    ko: 1bbaf9a82a8455
+    pt_br: 1bbaf9a82a8455
+    ru: 1bbaf9a82a8455
+    vi: 1bbaf9a82a8455
+  TicketFormInvalidWorkflow:
+    es: 19cb55e3246ac3
+    fr: 19cb55e3246ac3
+    ja: 19cb55e3246ac3
+    ko: 19cb55e3246ac3
+    pt_br: 19cb55e3246ac3
+    ru: 19cb55e3246ac3
+    vi: 19cb55e3246ac3
+  TicketFormLoadFailed:
+    es: 103ec264a71113
+    fr: 103ec264a71113
+    ja: 103ec264a71113
+    ko: 103ec264a71113
+    pt_br: 103ec264a71113
+    ru: 103ec264a71113
+    vi: 103ec264a71113
+  TicketFormSelectOrg:
+    es: 1455b2c1e4bc5a
+    fr: 1455b2c1e4bc5a
+    ja: 1455b2c1e4bc5a
+    ko: 1455b2c1e4bc5a
+    pt_br: 1455b2c1e4bc5a
+    ru: 1455b2c1e4bc5a
+    vi: 1455b2c1e4bc5a
   TicketInProgress:
     fr: 78c01202e55cf
     pt_br: 78c01202e55cf
@@ -14503,6 +14591,14 @@ sources:
     fr: 15ea59912cba56
     pt_br: 15ea59912cba56
     vi: 15ea59912cba56
+  TicketMyTemplates:
+    es: da06b4e748e3
+    fr: da06b4e748e3
+    ja: da06b4e748e3
+    ko: da06b4e748e3
+    pt_br: da06b4e748e3
+    ru: da06b4e748e3
+    vi: da06b4e748e3
   TicketNoAssetAccounts:
     fr: b2190c091409d
     pt_br: b2190c091409d
@@ -14564,6 +14660,14 @@ sources:
     fr: "11e96289848492"
     pt_br: "11e96289848492"
     vi: "11e96289848492"
+  TicketRecentDrafts:
+    es: 1bd66d3b0e8f67
+    fr: 1bd66d3b0e8f67
+    ja: 1bd66d3b0e8f67
+    ko: 1bd66d3b0e8f67
+    pt_br: 1bd66d3b0e8f67
+    ru: 1bd66d3b0e8f67
+    vi: 1bd66d3b0e8f67
   TicketRelatedToMe:
     pt_br: c81c5adb0a48c
   TicketRenewalTitle:
@@ -14655,6 +14759,30 @@ sources:
     fr: 19dc72ee991dd9
     pt_br: 19dc72ee991dd9
     vi: 19dc72ee991dd9
+  TicketSaveAsTemplate:
+    es: 7564f7ac4872d
+    fr: 7564f7ac4872d
+    ja: 7564f7ac4872d
+    ko: 7564f7ac4872d
+    pt_br: 7564f7ac4872d
+    ru: 7564f7ac4872d
+    vi: 7564f7ac4872d
+  TicketSaveDraft:
+    es: 1a3500f9adb81c
+    fr: 1a3500f9adb81c
+    ja: 1a3500f9adb81c
+    ko: 1a3500f9adb81c
+    pt_br: 1a3500f9adb81c
+    ru: 1a3500f9adb81c
+    vi: 1a3500f9adb81c
+  TicketSaveTemplate:
+    es: 552cda8080bae
+    fr: 552cda8080bae
+    ja: 552cda8080bae
+    ko: 552cda8080bae
+    pt_br: 552cda8080bae
+    ru: 552cda8080bae
+    vi: 552cda8080bae
   TicketSecretApplicantOnly:
     fr: e34e759b6b52b
     pt_br: e34e759b6b52b
@@ -14910,10 +15038,50 @@ sources:
     fr: 1f0a974088dcdd
     pt_br: 1f0a974088dcdd
     vi: 1f0a974088dcdd
+  TicketSubmitApplication:
+    es: 104d41b011d3f5
+    fr: 104d41b011d3f5
+    ja: 104d41b011d3f5
+    ko: 104d41b011d3f5
+    pt_br: 104d41b011d3f5
+    ru: 104d41b011d3f5
+    vi: 104d41b011d3f5
   TicketSystemTriggered:
     fr: ce15531d22901
     pt_br: ce15531d22901
     vi: ce15531d22901
+  TicketTemplateFilesExcluded:
+    es: 8e85efc45d4b4
+    fr: 8e85efc45d4b4
+    ja: 8e85efc45d4b4
+    ko: 8e85efc45d4b4
+    pt_br: 8e85efc45d4b4
+    ru: 8e85efc45d4b4
+    vi: 8e85efc45d4b4
+  TicketTemplateName:
+    es: 2d1b8439e90e8
+    fr: 2d1b8439e90e8
+    ja: 2d1b8439e90e8
+    ko: 2d1b8439e90e8
+    pt_br: 2d1b8439e90e8
+    ru: 2d1b8439e90e8
+    vi: 2d1b8439e90e8
+  TicketTemplateNameRequired:
+    es: 60afd7b1e2178
+    fr: 60afd7b1e2178
+    ja: 60afd7b1e2178
+    ko: 60afd7b1e2178
+    pt_br: 60afd7b1e2178
+    ru: 60afd7b1e2178
+    vi: 60afd7b1e2178
+  TicketTemplateSaved:
+    es: 105dbfe12c3a0
+    fr: 105dbfe12c3a0
+    ja: 105dbfe12c3a0
+    ko: 105dbfe12c3a0
+    pt_br: 105dbfe12c3a0
+    ru: 105dbfe12c3a0
+    vi: 105dbfe12c3a0
   TicketTransferApplyHelp:
     fr: cf86864a2414b
     pt_br: cf86864a2414b
@@ -15222,13 +15390,53 @@ sources:
     fr: 1ec589627218ff
     pt_br: 1ec589627218ff
     vi: 1ec589627218ff
+  TicketType:
+    es: 1f984dbdba1e71
+    fr: 1f984dbdba1e71
+    ja: 1f984dbdba1e71
+    ko: 1f984dbdba1e71
+    pt_br: 1f984dbdba1e71
+    ru: 1f984dbdba1e71
+    vi: 1f984dbdba1e71
+  TicketTypeUnavailable:
+    es: 1c88d38d9ec0cd
+    fr: 1c88d38d9ec0cd
+    ja: 1c88d38d9ec0cd
+    ko: 1c88d38d9ec0cd
+    pt_br: 1c88d38d9ec0cd
+    ru: 1c88d38d9ec0cd
+    vi: 1c88d38d9ec0cd
   TicketUnsupportedForm:
     fr: 576c3163da3f
     pt_br: 576c3163da3f
     vi: 576c3163da3f
+  TicketUntitled:
+    es: 5343fb4c1319d
+    fr: 5343fb4c1319d
+    ja: 5343fb4c1319d
+    ko: 5343fb4c1319d
+    pt_br: 5343fb4c1319d
+    ru: 5343fb4c1319d
+    vi: 5343fb4c1319d
+  TicketUseTemplate:
+    es: 10a67589721e2b
+    fr: 10a67589721e2b
+    ja: 10a67589721e2b
+    ko: 10a67589721e2b
+    pt_br: 10a67589721e2b
+    ru: 10a67589721e2b
+    vi: 10a67589721e2b
   TicketUserCount:
     pt_br: 1dad3e17f47132
     vi: 1dad3e17f47132
+  TicketViewAllDrafts:
+    es: 296000d367bab
+    fr: 296000d367bab
+    ja: 296000d367bab
+    ko: 296000d367bab
+    pt_br: 296000d367bab
+    ru: 296000d367bab
+    vi: 296000d367bab
   TicketViewPassword:
     fr: 1f3c94d7af6366
     pt_br: 1f3c94d7af6366
