@@ -36,9 +36,13 @@
 </template>
 
 <script>
+import { getI18nLocale } from '@/i18n/utils'
 import { addBasePath } from '@/utils/common/index'
 import About from './About.vue'
 import HeaderDropdown from './HeaderDropdown.vue'
+
+const DEFAULT_SUPPORT_URL = 'https://www.lxware.hk/pages/about'
+const ZH_SUPPORT_URL = 'https://jsj.top/f/sQ91MK'
 
 export default {
   name: 'Help',
@@ -57,6 +61,14 @@ export default {
         !this.$store.getters.hasValidLicense ||
         (import.meta.env.DEV && import.meta.env.VITE_PREVIEW_ENTERPRISE_MENU === 'true')
       )
+    },
+    supportUrl() {
+      const url = this.$store.getters.publicSettings.HELP_SUPPORT_URL
+      // Keep an administrator-configured URL; only localize the built-in default.
+      if ((!url || url === DEFAULT_SUPPORT_URL) && getI18nLocale() === 'zh') {
+        return ZH_SUPPORT_URL
+      }
+      return url || DEFAULT_SUPPORT_URL
     }
   },
   methods: {
@@ -66,7 +78,7 @@ export default {
           window.open(addBasePath('/core/download/'), '_blank', 'noopener,noreferrer')
           break
         case 'support':
-          window.open(this.$store.getters.publicSettings.HELP_SUPPORT_URL, '_blank')
+          window.open(this.supportUrl, '_blank', 'noopener,noreferrer')
           break
         case 'enterprise':
           window.open('https://www.jumpserver.com/pricing', '_blank')
