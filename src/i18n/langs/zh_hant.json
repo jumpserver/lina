@@ -5103,7 +5103,8 @@
     "RedirectTarget": "登入轉址目標",
     "RedirectAuto": "自動選擇",
     "RedirectLocal": "停留在 JumpServer 登入頁面",
-    "RedirectTargetHelp": "使用自動選擇或指定的驗證方式無法使用時，系統會依清單順序轉至第一個已啟用的驗證方式"
+    "RedirectTargetHelp": "使用自動選擇或指定的驗證方式無法使用時，系統會依清單順序轉至第一個已啟用的驗證方式",
+    "LocalLoginHint": "如需使用本機帳號登入，可直接前往 {url}"
   },
   "AuthIntegrations": {
     "NoMatches": "找不到符合條件的認證方式",

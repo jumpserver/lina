@@ -5070,7 +5070,8 @@
     "RedirectTarget": "ログイン時のリダイレクト先",
     "RedirectAuto": "自動選択",
     "RedirectLocal": "JumpServer のログイン画面に留まる",
-    "RedirectTargetHelp": "自動選択の場合、または指定した認証方式が利用できない場合は、一覧で最初に有効な認証方式に移動します"
+    "RedirectTargetHelp": "自動選択の場合、または指定した認証方式が利用できない場合は、一覧で最初に有効な認証方式に移動します",
+    "LocalLoginHint": "ローカルアカウントでログインするには、{url} にアクセスしてください"
   },
   "AuthIntegrations": {
     "NoMatches": "一致する認証方式がありません",

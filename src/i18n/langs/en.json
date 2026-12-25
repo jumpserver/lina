@@ -5130,7 +5130,8 @@
     "RedirectTarget": "Sign-in redirect target",
     "RedirectAuto": "Automatic",
     "RedirectLocal": "Stay on the JumpServer sign-in page",
-    "RedirectTargetHelp": "With automatic selection, or if the selected provider is unavailable, users go to the first enabled provider in the list"
+    "RedirectTargetHelp": "With automatic selection, or if the selected provider is unavailable, users go to the first enabled provider in the list",
+    "LocalLoginHint": "To sign in with a local account, go to {url}"
   },
   "AuthIntegrations": {
     "NoMatches": "No matching sign-in methods",

@@ -5066,7 +5066,8 @@
     "RedirectTarget": "로그인 리디렉션 대상",
     "RedirectAuto": "자동 선택",
     "RedirectLocal": "JumpServer 로그인 페이지에 머무르기",
-    "RedirectTargetHelp": "자동 선택을 사용하거나 지정한 인증 방식을 사용할 수 없으면 목록에서 활성화된 첫 번째 인증 방식으로 이동합니다"
+    "RedirectTargetHelp": "자동 선택을 사용하거나 지정한 인증 방식을 사용할 수 없으면 목록에서 활성화된 첫 번째 인증 방식으로 이동합니다",
+    "LocalLoginHint": "로컬 계정으로 로그인하려면 {url}에 접속하세요"
   },
   "AuthIntegrations": {
     "NoMatches": "일치하는 인증 방식이 없습니다",

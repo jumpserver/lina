@@ -1954,6 +1954,16 @@ sources:
     ru: aa722a60b9986
     vi: aa722a60b9986
     zh_hant: aa722a60b9986
+  AuthBasicSettings.LocalLoginHint:
+    es: 1d24e9dab663fd
+    fr: 1d24e9dab663fd
+    ja: 1d24e9dab663fd
+    ko: 1d24e9dab663fd
+    pt_br: 1d24e9dab663fd
+    ru: 1d24e9dab663fd
+    vi: 1d24e9dab663fd
+    zh: 1d24e9dab663fd
+    zh_hant: 1d24e9dab663fd
   AuthBasicSettings.RedirectAuto:
     es: ede1b0bfa6d19
     fr: ede1b0bfa6d19

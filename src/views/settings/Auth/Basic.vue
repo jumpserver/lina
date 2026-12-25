@@ -1,5 +1,6 @@
 <template>
   <AuthFormLoader
+    :key="providerKey"
     v-slot="loaded"
     url="/api/v1/settings/setting/?category=auth"
     :initial="initialSettings"
@@ -18,14 +19,29 @@
 </template>
 
 <script>
-import { computed } from 'vue'
 import AuthFormLoader from './components/AuthFormLoader.vue'
 import { SettingsForm, SettingsInput, SettingsSelect } from '@/components/Settings'
+import { LOGIN_PATH } from '@/utils/env'
 import { getAuthItems } from './const'
 import * as _ from 'lodash-es'
 
 const inputNames = ['EMAIL_SUFFIX', 'FORGOT_PASSWORD_URL']
 const settingNames = [...inputNames, 'LOGIN_REDIRECT_TO_BACKEND', 'LOGIN_REDIRECT_MSG_ENABLED']
+
+function localLoginUrl(siteUrl) {
+  let base = window.location.origin
+  try {
+    const site = new URL(siteUrl)
+    if (['http:', 'https:'].includes(site.protocol)) {
+      base = site.origin + site.pathname.replace(/\/+$/, '')
+    }
+  } catch {
+    // Older servers may not return the site URL with the authentication settings.
+  }
+  const login = new URL(LOGIN_PATH.replace(/^\/+/, ''), base + '/')
+  login.searchParams.set('admin', '1')
+  return login.href
+}
 
 export default {
   name: 'AuthBasicSettings',
@@ -39,7 +55,6 @@ export default {
       helpTextAsPlaceholder: false
     })
     return {
-      initialSettings: _.pick(this.$store.state.settings.authMethods, settingNames),
       fields: [
         [
           'BasicSettings',
@@ -75,9 +90,11 @@ export default {
         },
         LOGIN_REDIRECT_TO_BACKEND: {
           ...field('RedirectTarget'),
+          helpDetails: this.localLoginHint,
           type: 'select',
           component: SettingsSelect,
           el: {
+            style: { minWidth: 'min(120px, 100%)' },
             clearable: false,
             filterable: false,
             // An empty string is the saved value for automatic selection.
@@ -94,7 +111,35 @@ export default {
       }
     }
   },
+  computed: {
+    redirectProviders() {
+      const methods = this.$store.state.settings.authMethods
+      return getAuthItems().filter((item) => item.type === 'SSO' && methods[item.authKey])
+    },
+    providerKey() {
+      // Refresh cached OPTIONS only when the available providers change.
+      return this.redirectProviders.map((item) => item.authKey).join(',')
+    },
+    initialSettings() {
+      const initial = _.pick(this.$store.state.settings.authMethods, settingNames)
+      const target = initial.LOGIN_REDIRECT_TO_BACKEND
+      if (target && target !== 'DIRECT' && !this.providerFor(target)) {
+        initial.LOGIN_REDIRECT_TO_BACKEND = ''
+      }
+      return initial
+    }
+  },
   methods: {
+    providerFor(value) {
+      return this.redirectProviders.find((item) => item.authKey === `AUTH_${value}`)
+    },
+    localLoginHint(value) {
+      if (!this.providerFor(value)) return ''
+      const url = _.escape(localLoginUrl(this.$store.state.settings.authMethods.SITE_URL))
+      return this.$t('AuthBasicSettings.LocalLoginHint', {
+        url: `<a class="auth-local-login-link" href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`
+      })
+    },
     syncSettings(saved, changes) {
       for (const key of Object.keys(changes)) {
         this.$store.commit('settings/SET_AUTH_METHOD_STATUS', {
@@ -104,33 +149,20 @@ export default {
       }
     },
     redirectOptions(choices) {
-      const methods = this.$store.state.settings.authMethods
-      const items = getAuthItems()
-      return choices.flatMap(({ value, label, display_name }) => {
+      return choices.flatMap(({ value }) => {
         if (value === '') return [{ value, label: this.$t('AuthBasicSettings.RedirectAuto') }]
         if (value === 'DIRECT') {
           return [{ value, label: this.$t('AuthBasicSettings.RedirectLocal') }]
         }
-        const key = `AUTH_${value}`
-        const item = items.find((method) => method.authKey === key)
-        if (!item && methods.LOGIN_REDIRECT_TO_BACKEND !== value) return []
-        const title = item?.title || label || display_name || value
-        const disabled = !item || !methods[key]
-        return [
-          {
-            value,
-            label: disabled ? `${title} (${this.$t('AuthIntegrations.Disabled')})` : title,
-            disabled
-          }
-        ]
+        const item = this.providerFor(value)
+        return item ? [{ value, label: item.title }] : []
       })
     },
     setFieldMeta(meta) {
       const target = this.fieldsMeta.LOGIN_REDIRECT_TO_BACKEND
       const choices = meta.LOGIN_REDIRECT_TO_BACKEND?.choices
       if (choices?.length) {
-        // The basic tab stays mounted while integrations are enabled or disabled.
-        target.el.options = computed(() => this.redirectOptions(choices))
+        target.el.options = this.redirectOptions(choices)
       } else {
         target.hidden = () => true
       }
@@ -148,3 +180,14 @@ export default {
   }
 }
 </script>
+
+<style scoped>
+:deep(a.auth-local-login-link) {
+  color: var(--color-info);
+  text-underline-offset: 2px;
+}
+
+:deep(a.auth-local-login-link:hover) {
+  text-decoration: underline;
+}
+</style>

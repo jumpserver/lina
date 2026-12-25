@@ -5072,7 +5072,8 @@
     "RedirectTarget": "Destino do redirecionamento no login",
     "RedirectAuto": "Seleção automática",
     "RedirectLocal": "Permanecer na página de login do JumpServer",
-    "RedirectTargetHelp": "Se a seleção for automática ou o provedor escolhido estiver indisponível, será usado o primeiro provedor habilitado da lista"
+    "RedirectTargetHelp": "Se a seleção for automática ou o provedor escolhido estiver indisponível, será usado o primeiro provedor habilitado da lista",
+    "LocalLoginHint": "Para entrar com uma conta local, acesse {url}"
   },
   "AuthIntegrations": {
     "NoMatches": "Nenhum método de login corresponde à pesquisa",

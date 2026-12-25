@@ -5064,7 +5064,8 @@
     "RedirectTarget": "Destino de redirección al iniciar sesión",
     "RedirectAuto": "Selección automática",
     "RedirectLocal": "Permanecer en la página de inicio de sesión de JumpServer",
-    "RedirectTargetHelp": "Si la selección es automática o el proveedor elegido no está disponible, se utiliza el primer proveedor habilitado de la lista"
+    "RedirectTargetHelp": "Si la selección es automática o el proveedor elegido no está disponible, se utiliza el primer proveedor habilitado de la lista",
+    "LocalLoginHint": "Para iniciar sesión con una cuenta local, visite {url}"
   },
   "AuthIntegrations": {
     "NoMatches": "No se encontraron métodos de inicio de sesión que coincidan con la búsqueda",

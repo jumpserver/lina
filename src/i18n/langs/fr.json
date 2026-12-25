@@ -5164,7 +5164,8 @@
     "RedirectTarget": "Destination de la redirection à la connexion",
     "RedirectAuto": "Sélection automatique",
     "RedirectLocal": "Rester sur la page de connexion de JumpServer",
-    "RedirectTargetHelp": "En mode automatique ou si le fournisseur sélectionné est indisponible, le premier fournisseur activé de la liste est utilisé"
+    "RedirectTargetHelp": "En mode automatique ou si le fournisseur sélectionné est indisponible, le premier fournisseur activé de la liste est utilisé",
+    "LocalLoginHint": "Pour vous connecter avec un compte local, accédez à {url}"
   },
   "AuthIntegrations": {
     "NoMatches": "Aucune méthode de connexion ne correspond à la recherche",

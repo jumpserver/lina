@@ -5073,7 +5073,8 @@
     "RedirectTarget": "Đích chuyển hướng đăng nhập",
     "RedirectAuto": "Tự động chọn",
     "RedirectLocal": "Ở lại trang đăng nhập JumpServer",
-    "RedirectTargetHelp": "Khi chọn tự động hoặc khi nhà cung cấp đã chọn không khả dụng, hệ thống sẽ dùng nhà cung cấp đầu tiên được bật trong danh sách"
+    "RedirectTargetHelp": "Khi chọn tự động hoặc khi nhà cung cấp đã chọn không khả dụng, hệ thống sẽ dùng nhà cung cấp đầu tiên được bật trong danh sách",
+    "LocalLoginHint": "Để đăng nhập bằng tài khoản cục bộ, hãy truy cập {url}"
   },
   "AuthIntegrations": {
     "NoMatches": "Không tìm thấy phương thức đăng nhập phù hợp",

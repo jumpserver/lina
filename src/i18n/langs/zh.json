@@ -5130,7 +5130,8 @@
     "RedirectTarget": "登录跳转目标",
     "RedirectAuto": "自动选择",
     "RedirectLocal": "停留在 JumpServer 登录页",
-    "RedirectTargetHelp": "自动选择时，按列表顺序跳转到首个已启用的认证方式。指定的方式不可用时也按此顺序选择"
+    "RedirectTargetHelp": "自动选择时，按列表顺序跳转到首个已启用的认证方式。指定的方式不可用时也按此顺序选择",
+    "LocalLoginHint": "如需使用本地账号登录，可直接访问 {url}"
   },
   "AuthIntegrations": {
     "NoMatches": "没有匹配的认证方式",
