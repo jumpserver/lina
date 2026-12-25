@@ -11,6 +11,7 @@
 
 <script lang="jsx">
 import GenericListTable from '@/components/Table/DrawerListTable'
+import { JOB_CONSOLE_HOME } from '@/utils/jms/opsWorkspace'
 import { formatApprovers, formatOwners } from './utils'
 
 // Team workspaces of the current organization, for organization administrators: a tab of
@@ -99,7 +100,7 @@ export default {
   methods: {
     // Administrators may enter workspaces they are not members of.
     enter(workspace) {
-      this.$store.dispatch('opsWorkspace/switchTo', { ref: workspace.id, path: '/jobs/settings' })
+      this.$store.dispatch('opsWorkspace/switchTo', { ref: workspace.id, path: JOB_CONSOLE_HOME })
     }
   }
 }

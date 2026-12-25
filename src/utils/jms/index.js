@@ -104,7 +104,7 @@ export function isSameView(to, from) {
 export function getPropView() {
   const hasPermedViews = getPermedViews()
   const preView = localStorage.getItem('preView')
-  const hasPerm = !['workbench', 'jobs'].includes(preView) && hasPermedViews.includes(preView)
+  const hasPerm = preView !== 'workbench' && hasPermedViews.includes(preView)
   if (hasPerm) {
     return preView
   }

@@ -75,9 +75,6 @@ export default {
     ...mapGetters(['currentViewRoute', 'sidebar', 'isMobile']),
     navigationRoutes() {
       const routes = this.currentViewRoute.children || []
-      if (this.currentViewRoute.meta?.view === 'jobs') {
-        return routes.filter((route) => route.name === 'OpsWorkspaceSettings')
-      }
       if (this.currentViewRoute.meta?.view === 'tickets') {
         return routes.filter((route) => route.path === '/tickets/workflows')
       }

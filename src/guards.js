@@ -1,6 +1,6 @@
 /* eslint-disable no-unused-vars */
 import router from './router'
-import { lunaDestination, isLunaSurface } from '@/utils/lunaWorkbench'
+import { lunaDestination } from '@/utils/lunaWorkbench'
 import { getBasePath } from '@/utils/storage'
 import 'nprogress/nprogress.css' // progress bar style
 import { loadOpenSettings, startup } from '@/utils/startup'
@@ -38,16 +38,6 @@ router.beforeEach(async (to, from) => {
     const isSameRouteQueryChange = to.path === from.path && to.name === from.name
     if (!isSameRouteQueryChange) {
       await store.dispatch('common/cleanDrawerActionMeta')
-    }
-    // Internal editor navigation may omit its context. Preserve it across refreshes.
-    if (isLunaSurface(to.path) && isJobConsolePath(to.path) && isJobConsolePath(from.path)) {
-      const query = { ...to.query }
-      for (const key of ['oid', 'workspace']) {
-        if (!(key in query) && from.query[key]) query[key] = from.query[key]
-      }
-      if (Object.keys(query).length !== Object.keys(to.query).length) {
-        return { path: to.path, query, hash: to.hash, replace: true }
-      }
     }
     const startupResult = await startup({ to, from })
     if (startupResult && startupResult !== true) {

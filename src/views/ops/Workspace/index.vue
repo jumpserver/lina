@@ -104,6 +104,7 @@ import {
   APPROVAL_PAGE_PERMS,
   isTeamWorkspace,
   isUserInList,
+  JOB_CONSOLE_HOME,
   PERSONAL_WORKSPACE_REF,
   shouldShowApprovals
 } from '@/utils/jms/opsWorkspace'
@@ -239,12 +240,12 @@ export default {
     },
     onCreated(workspace) {
       if (this.activeMenu === 'members') return this.openTeamMembers(workspace.id)
-      this.$store.dispatch('opsWorkspace/switchTo', { ref: workspace.id, path: '/jobs/settings' })
+      this.$store.dispatch('opsWorkspace/switchTo', { ref: workspace.id, path: JOB_CONSOLE_HOME })
     },
     onDeleted() {
       this.$store.dispatch('opsWorkspace/switchTo', {
         ref: PERSONAL_WORKSPACE_REF,
-        path: '/jobs/settings'
+        path: JOB_CONSOLE_HOME
       })
     }
   }

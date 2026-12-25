@@ -22,7 +22,6 @@ import {
 
 export const MY_WORKSPACES_URL = '/api/v1/workspaces/my-workspaces/'
 
-const isLunaSurface = () => new URLSearchParams(window.location.search).get('surface') === 'luna'
 let loading = null
 let countingApprovals = null
 
@@ -107,9 +106,7 @@ function syncOrg({ state, commit, rootState, rootGetters }, route) {
 
 function select({ state, commit, rootState }, ref) {
   commit('SET_CURRENT_REF', ref)
-  if (!isLunaSurface()) {
-    preferenceStorage.setItem(storageKey(rootState, state.orgId), ref)
-  }
+  preferenceStorage.setItem(storageKey(rootState, state.orgId), ref)
 }
 
 function reloadAt(path) {
@@ -213,7 +210,6 @@ const actions = {
       state.lookup?.ref === ref &&
       state.lookup.status === 'missing'
     ) {
-      if (isLunaSurface()) return false
       message.warning(i18n.global.t('OpsWorkspace.UnavailableSwitched'))
       select(context, PERSONAL_WORKSPACE_REF)
     }
@@ -228,20 +224,9 @@ const actions = {
     syncOrg(context, to)
     const linked = workspaceFromLocation(to)
     const changed = Boolean(linked?.ref) && linked.ref !== state.currentRef
-    const embedded = isLunaSurface()
-    if (embedded && changed && from?.matched?.length) {
-      // A copy in another workspace needs its own editor. Keep this one scoped.
-      const url = new URL(location.href)
-      url.hash = to.fullPath
-      window.open(url.href, '_blank', 'noopener,noreferrer')
-      return false
-    }
     if (changed) select(context, linked.ref)
-    const ready = await dispatch('ensure', { route: to })
-    if (embedded && (!ready || (linked && !linked.ref))) {
-      return { name: '404', replace: true }
-    }
-    if (embedded || !linked) return true
+    await dispatch('ensure', { route: to })
+    if (!linked) return true
     if (changed && from?.matched?.length) {
       reloadAt(getRouter().resolve(linked.location).fullPath)
       return false
@@ -265,7 +250,6 @@ const actions = {
     await (loading || dispatch('load', { force: true }))
     const current = resolveCurrentWorkspace(state.workspaces, ref, state.lookup?.workspace)
     if (!current && state.currentRef === ref) {
-      if (isLunaSurface()) return getRouter().replace({ name: '404' })
       message.warning(i18n.global.t('OpsWorkspace.UnavailableSwitched'))
       dispatch('switchTo', { ref: PERSONAL_WORKSPACE_REF })
     }

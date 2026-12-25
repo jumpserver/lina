@@ -17,7 +17,7 @@ import { defineAsyncComponent } from 'vue'
 import { TabPage } from '@/layout/components'
 import GenericListTable from '@/layout/components/GenericListTable'
 import { MY_WORKSPACES_URL } from '@/store/modules/opsWorkspace'
-import { isTeamWorkspace, workspaceRef } from '@/utils/jms/opsWorkspace'
+import { isTeamWorkspace, JOB_CONSOLE_HOME, workspaceRef } from '@/utils/jms/opsWorkspace'
 import { formatOwners } from '@/views/ops/WorkspaceAdmin/utils'
 import WorkspaceFormDialog from './components/WorkspaceFormDialog.vue'
 
@@ -165,14 +165,14 @@ export default {
     enter(workspace) {
       const ref = workspaceRef(workspace)
       if (ref === this.currentRef) {
-        this.$router.push('/jobs/settings')
+        this.$router.push(JOB_CONSOLE_HOME)
         return
       }
-      this.$store.dispatch('opsWorkspace/switchTo', { ref, path: '/jobs/settings' })
+      this.$store.dispatch('opsWorkspace/switchTo', { ref, path: JOB_CONSOLE_HOME })
     },
     onCreated(workspace) {
-      // New workspaces are team workspaces: open the settings of the new one.
-      this.$store.dispatch('opsWorkspace/switchTo', { ref: workspace.id, path: '/jobs/settings' })
+      // New workspaces are team workspaces: open the overview of the new one.
+      this.$store.dispatch('opsWorkspace/switchTo', { ref: workspace.id, path: JOB_CONSOLE_HOME })
     }
   }
 }
