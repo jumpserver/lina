@@ -5093,18 +5093,19 @@
     "RegistrationDetails": "此設定僅在啟用 MCP 時生效。關閉自動註冊後，新的用戶端無法自行註冊，既有授權不受影響"
   },
   "AuthBasicSettings": {
-    "Description": "設定預設電子郵件網域、密碼重設連結及第三方登入轉址方式",
+    "Description": "設定預設電子郵件網域及密碼重設連結",
     "EmailSuffix": "預設電子郵件網域",
     "EmailSuffixHelp": "第三方認證服務未提供電子郵件地址時，使用此網域產生使用者的電子郵件地址",
     "ForgotPasswordHelp": "登入頁面的「忘記密碼」連結會開啟此網址。留空則使用系統內建的密碼重設頁面",
-    "RedirectNotice": "顯示登入轉址提示頁面",
+    "RedirectNotice": "自動轉址提示",
     "RedirectNoticeHelp": "開啟後會顯示 3 秒倒數，使用者可取消轉址。關閉後直接前往第三方登入頁面",
     "EmailSuffixDetails": "若使用者名稱本身是有效的電子郵件地址，系統會直接使用。否則，系統會將使用者名稱與網域組合成電子郵件地址，例如 {example}",
-    "RedirectTarget": "登入轉址目標",
-    "RedirectAuto": "自動選擇",
-    "RedirectLocal": "停留在 JumpServer 登入頁面",
-    "RedirectTargetHelp": "使用自動選擇或指定的驗證方式無法使用時，系統會依清單順序轉至第一個已啟用的驗證方式",
-    "LocalLoginHint": "如需使用本機帳號登入，可直接前往 {url}"
+    "RedirectTarget": "自動轉址登入",
+    "RedirectAuto": "自動",
+    "RedirectLocal": "內建登入頁",
+    "RedirectTargetHelp": "設為「自動」或指定的驗證方式無法使用時，系統會依清單順序轉至第一個已啟用的驗證方式",
+    "BuiltInLoginPageHint": "如需開啟內建登入頁，請前往 {url}",
+    "RedirectTitle": "登入轉址"
   },
   "AuthIntegrations": {
     "NoMatches": "找不到符合條件的認證方式",
@@ -5533,7 +5534,7 @@
     "LocateHint": "選取結果後，自動跳轉並醒目顯示對應位置",
     "SmsProviderRequired": "僅當簡訊服務商為 {provider} 時才能設定",
     "PagesOnly": "目前只能依頁面名稱搜尋系統設定。",
-    "LoginRedirectRequired": "登入跳轉目標為「自動選擇」或第三方驗證方式時可設定"
+    "LoginRedirectRequired": "「自動轉址登入」設為「自動」或第三方驗證方式時可設定"
   },
   "GlobalSearchScope": "全域搜尋",
   "RecentSearches": "最近搜尋",

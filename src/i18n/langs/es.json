@@ -5054,18 +5054,19 @@
     "RegistrationDetails": "Esta opción solo se aplica cuando MCP está activado. Si desactiva el registro automático, los nuevos clientes no podrán registrarse por su cuenta. Las autorizaciones existentes seguirán vigentes"
   },
   "AuthBasicSettings": {
-    "Description": "Configure el dominio de correo predeterminado, el enlace de restablecimiento de contraseña y la redirección al iniciar sesión con terceros",
+    "Description": "Configure el dominio de correo predeterminado y el enlace de restablecimiento de contraseña",
     "EmailSuffix": "Dominio de correo predeterminado",
     "EmailSuffixHelp": "Si el proveedor de identidad no facilita una dirección de correo, se genera una con este dominio",
     "ForgotPasswordHelp": "El enlace «¿Olvidó su contraseña?» de la página de inicio de sesión abre esta URL. Deje el campo en blanco para usar la página de restablecimiento del sistema",
-    "RedirectNotice": "Mostrar el aviso de redirección",
+    "RedirectNotice": "Aviso de redirección automática",
     "RedirectNoticeHelp": "Se muestra una cuenta atrás de tres segundos para cancelar la redirección. Desactive esta opción para ir directamente a la página de inicio de sesión del proveedor",
     "EmailSuffixDetails": "Si el nombre de usuario ya es una dirección de correo válida, se usa tal cual. En caso contrario, se le añade el dominio para formar una dirección como {example}",
-    "RedirectTarget": "Destino de redirección al iniciar sesión",
-    "RedirectAuto": "Selección automática",
-    "RedirectLocal": "Permanecer en la página de inicio de sesión de JumpServer",
-    "RedirectTargetHelp": "Si la selección es automática o el proveedor elegido no está disponible, se utiliza el primer proveedor habilitado de la lista",
-    "LocalLoginHint": "Para iniciar sesión con una cuenta local, visite {url}"
+    "RedirectTarget": "Redirección automática al iniciar sesión",
+    "RedirectAuto": "Automática",
+    "RedirectLocal": "Página de inicio de sesión integrada",
+    "RedirectTargetHelp": "Si eliges «Automática» o el proveedor seleccionado no está disponible, se utiliza el primer proveedor habilitado de la lista",
+    "BuiltInLoginPageHint": "Para abrir la página de inicio de sesión integrada, visite {url}",
+    "RedirectTitle": "Redirección al iniciar sesión"
   },
   "AuthIntegrations": {
     "NoMatches": "No se encontraron métodos de inicio de sesión que coincidan con la búsqueda",
@@ -5503,7 +5504,7 @@
     "LocateHint": "Selecciona un resultado para ir al ajuste resaltado",
     "SmsProviderRequired": "Solo se puede configurar si se selecciona {provider} como proveedor de SMS",
     "PagesOnly": "Por ahora, los ajustes del sistema solo se pueden buscar por nombre de página.",
-    "LoginRedirectRequired": "Disponible si el destino del inicio de sesión es automático o un proveedor externo"
+    "LoginRedirectRequired": "Disponible si en «Redirección automática al iniciar sesión» se elige «Automática» o un proveedor externo"
   },
   "GlobalSearchScope": "Global",
   "RecentSearches": "Búsquedas recientes",

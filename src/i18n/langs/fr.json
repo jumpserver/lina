@@ -5154,18 +5154,19 @@
     "RegistrationDetails": "Ce réglage ne s’applique que lorsque MCP est activé. Si vous désactivez l’inscription automatique, les nouveaux clients ne pourront plus s’inscrire eux-mêmes. Les autorisations existantes restent valides"
   },
   "AuthBasicSettings": {
-    "Description": "Définissez le domaine de messagerie par défaut, le lien de réinitialisation du mot de passe et la redirection vers un fournisseur tiers",
+    "Description": "Définissez le domaine de messagerie par défaut et le lien de réinitialisation du mot de passe",
     "EmailSuffix": "Domaine de messagerie par défaut",
     "EmailSuffixHelp": "Si le fournisseur d’identité ne transmet pas d’adresse e-mail, une adresse est créée avec ce domaine",
     "ForgotPasswordHelp": "Le lien « Mot de passe oublié ? » de la page de connexion ouvre cette URL. Laissez ce champ vide pour utiliser la page de réinitialisation intégrée",
-    "RedirectNotice": "Afficher la page de redirection",
+    "RedirectNotice": "Avis de redirection automatique",
     "RedirectNoticeHelp": "Un compte à rebours de trois secondes permet d’annuler la redirection. Désactivez cette option pour accéder directement à la page de connexion du fournisseur",
     "EmailSuffixDetails": "Si le nom d’utilisateur est une adresse e-mail valide, il est utilisé tel quel. Sinon, le domaine y est ajouté pour former une adresse comme {example}",
-    "RedirectTarget": "Destination de la redirection à la connexion",
-    "RedirectAuto": "Sélection automatique",
-    "RedirectLocal": "Rester sur la page de connexion de JumpServer",
-    "RedirectTargetHelp": "En mode automatique ou si le fournisseur sélectionné est indisponible, le premier fournisseur activé de la liste est utilisé",
-    "LocalLoginHint": "Pour vous connecter avec un compte local, accédez à {url}"
+    "RedirectTarget": "Redirection automatique à la connexion",
+    "RedirectAuto": "Automatique",
+    "RedirectLocal": "Page de connexion intégrée",
+    "RedirectTargetHelp": "Si vous choisissez « Automatique » ou si le fournisseur sélectionné est indisponible, le premier fournisseur activé de la liste est utilisé",
+    "BuiltInLoginPageHint": "Pour ouvrir la page de connexion intégrée, accédez à {url}",
+    "RedirectTitle": "Redirection à la connexion"
   },
   "AuthIntegrations": {
     "NoMatches": "Aucune méthode de connexion ne correspond à la recherche",
@@ -5596,7 +5597,7 @@
     "LocateHint": "Sélectionnez un résultat pour accéder au paramètre en surbrillance",
     "SmsProviderRequired": "Disponible uniquement si {provider} est sélectionné comme fournisseur de SMS",
     "PagesOnly": "Pour le moment, la recherche dans les paramètres système est limitée aux noms de page.",
-    "LoginRedirectRequired": "Disponible si la redirection à la connexion est automatique ou cible un fournisseur tiers"
+    "LoginRedirectRequired": "Disponible si vous choisissez « Automatique » ou un fournisseur tiers pour « Redirection automatique à la connexion »"
   },
   "GlobalSearchScope": "Globale",
   "RecentSearches": "Recherches récentes",

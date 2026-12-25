@@ -5062,18 +5062,19 @@
     "RegistrationDetails": "Esta opção só se aplica quando o MCP está ativado. Se você desativar o registro automático, os novos clientes não poderão se registrar por conta própria. As autorizações existentes continuarão válidas"
   },
   "AuthBasicSettings": {
-    "Description": "Configure o domínio de e-mail padrão, o link para redefinir a senha e o redirecionamento no login com terceiros",
+    "Description": "Configure o domínio de e-mail padrão e o link para redefinir a senha",
     "EmailSuffix": "Domínio de e-mail padrão",
     "EmailSuffixHelp": "Se o provedor de identidade não informar um endereço de e-mail, o sistema criará um com este domínio",
     "ForgotPasswordHelp": "O link “Esqueci minha senha” na página de login abre esta URL. Deixe o campo em branco para usar a página de redefinição de senha do sistema",
-    "RedirectNotice": "Exibir a página de aviso de redirecionamento",
+    "RedirectNotice": "Aviso de redirecionamento automático",
     "RedirectNoticeHelp": "Uma contagem regressiva de três segundos permite cancelar o redirecionamento. Desative esta opção para ir direto à página de login do provedor",
     "EmailSuffixDetails": "Se o nome de usuário já for um endereço de e-mail válido, ele será usado sem alterações. Caso contrário, o domínio será acrescentado para formar um endereço como {example}",
-    "RedirectTarget": "Destino do redirecionamento no login",
-    "RedirectAuto": "Seleção automática",
-    "RedirectLocal": "Permanecer na página de login do JumpServer",
-    "RedirectTargetHelp": "Se a seleção for automática ou o provedor escolhido estiver indisponível, será usado o primeiro provedor habilitado da lista",
-    "LocalLoginHint": "Para entrar com uma conta local, acesse {url}"
+    "RedirectTarget": "Redirecionamento automático no login",
+    "RedirectAuto": "Automático",
+    "RedirectLocal": "Página de login integrada",
+    "RedirectTargetHelp": "Se você escolher “Automático” ou se o provedor selecionado estiver indisponível, será usado o primeiro provedor habilitado da lista",
+    "BuiltInLoginPageHint": "Para abrir a página de login integrada, acesse {url}",
+    "RedirectTitle": "Redirecionamento no login"
   },
   "AuthIntegrations": {
     "NoMatches": "Nenhum método de login corresponde à pesquisa",
@@ -5503,7 +5504,7 @@
     "LocateHint": "Selecione um resultado para ir à configuração destacada",
     "SmsProviderRequired": "Disponível apenas quando {provider} é o provedor de SMS selecionado",
     "PagesOnly": "No momento, só é possível pesquisar as configurações do sistema pelo nome da página.",
-    "LoginRedirectRequired": "Disponível quando o destino do login é automático ou um provedor externo"
+    "LoginRedirectRequired": "Disponível quando você escolhe “Automático” ou um provedor externo em “Redirecionamento automático no login”"
   },
   "GlobalSearchScope": "Global",
   "RecentSearches": "Pesquisas recentes",

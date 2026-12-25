@@ -5056,18 +5056,19 @@
     "RegistrationDetails": "MCP가 활성화된 경우에만 적용됩니다. 자동 등록을 끄면 새 클라이언트가 직접 등록할 수 없으며 기존 승인에는 영향을 주지 않습니다"
   },
   "AuthBasicSettings": {
-    "Description": "기본 이메일 도메인, 비밀번호 재설정 링크, 외부 인증을 위한 로그인 리디렉션을 설정합니다",
+    "Description": "기본 이메일 도메인과 비밀번호 재설정 링크를 설정합니다",
     "EmailSuffix": "기본 이메일 도메인",
     "EmailSuffixHelp": "외부 인증 서비스에서 이메일 주소를 제공하지 않으면 이 도메인으로 사용자의 이메일 주소를 생성합니다",
     "ForgotPasswordHelp": "로그인 화면의 비밀번호 찾기 링크를 클릭하면 이 URL이 열립니다. 비워 두면 기본 비밀번호 재설정 페이지가 열립니다",
-    "RedirectNotice": "로그인 리디렉션 안내 페이지 표시",
+    "RedirectNotice": "자동 리디렉션 안내",
     "RedirectNoticeHelp": "활성화하면 3초 동안 카운트다운이 표시되며 사용자가 이동을 취소할 수 있습니다. 비활성화하면 외부 서비스 로그인 페이지로 바로 이동합니다",
     "EmailSuffixDetails": "사용자 이름이 유효한 이메일 주소이면 그대로 사용합니다. 그렇지 않으면 사용자 이름과 도메인을 조합해 {example} 형식의 주소를 생성합니다",
-    "RedirectTarget": "로그인 리디렉션 대상",
-    "RedirectAuto": "자동 선택",
-    "RedirectLocal": "JumpServer 로그인 페이지에 머무르기",
-    "RedirectTargetHelp": "자동 선택을 사용하거나 지정한 인증 방식을 사용할 수 없으면 목록에서 활성화된 첫 번째 인증 방식으로 이동합니다",
-    "LocalLoginHint": "로컬 계정으로 로그인하려면 {url}에 접속하세요"
+    "RedirectTarget": "로그인 시 자동 리디렉션",
+    "RedirectAuto": "자동",
+    "RedirectLocal": "기본 로그인 페이지",
+    "RedirectTargetHelp": "‘자동’을 선택하거나 지정한 인증 방식을 사용할 수 없으면 목록에서 활성화된 첫 번째 인증 방식으로 이동합니다",
+    "BuiltInLoginPageHint": "기본 로그인 페이지를 열려면 {url}에 접속하세요",
+    "RedirectTitle": "로그인 리디렉션"
   },
   "AuthIntegrations": {
     "NoMatches": "일치하는 인증 방식이 없습니다",
@@ -5505,7 +5506,7 @@
     "LocateHint": "결과를 선택하면 해당 위치로 이동하고 항목이 강조 표시됩니다",
     "SmsProviderRequired": "SMS 서비스 공급자로 {provider} 선택 시에만 설정할 수 있습니다",
     "PagesOnly": "현재 시스템 설정은 페이지 이름으로만 검색할 수 있습니다.",
-    "LoginRedirectRequired": "로그인 리디렉션 대상을 자동 선택 또는 외부 인증 서비스로 설정한 경우에만 사용할 수 있습니다"
+    "LoginRedirectRequired": "‘로그인 시 자동 리디렉션’에서 ‘자동’ 또는 외부 인증 서비스를 선택하면 설정할 수 있습니다"
   },
   "GlobalSearchScope": "전역",
   "RecentSearches": "최근 검색",

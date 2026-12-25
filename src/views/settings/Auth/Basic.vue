@@ -26,9 +26,9 @@ import { getAuthItems } from './const'
 import * as _ from 'lodash-es'
 
 const inputNames = ['EMAIL_SUFFIX', 'FORGOT_PASSWORD_URL']
-const settingNames = [...inputNames, 'LOGIN_REDIRECT_TO_BACKEND', 'LOGIN_REDIRECT_MSG_ENABLED']
+const redirectNames = ['LOGIN_REDIRECT_TO_BACKEND', 'LOGIN_REDIRECT_MSG_ENABLED']
 
-function localLoginUrl(siteUrl) {
+function builtInLoginPageUrl(siteUrl) {
   let base = window.location.origin
   try {
     const site = new URL(siteUrl)
@@ -58,9 +58,10 @@ export default {
       fields: [
         [
           'BasicSettings',
-          settingNames,
+          inputNames,
           { subgroup: true, description: 'AuthBasicSettings.Description' }
-        ]
+        ],
+        ['AuthBasicSettings.RedirectTitle', redirectNames, { subgroup: true }]
       ],
       fieldsMeta: {
         EMAIL_SUFFIX: {
@@ -90,7 +91,6 @@ export default {
         },
         LOGIN_REDIRECT_TO_BACKEND: {
           ...field('RedirectTarget'),
-          helpDetails: this.localLoginHint,
           type: 'select',
           component: SettingsSelect,
           el: {
@@ -104,6 +104,7 @@ export default {
         },
         LOGIN_REDIRECT_MSG_ENABLED: {
           ...field('RedirectNotice'),
+          helpDetails: this.builtInLoginPageHint,
           type: 'switch',
           hidden: (form) => form.LOGIN_REDIRECT_TO_BACKEND === 'DIRECT',
           attrs: { class: 'settings-row--switch' }
@@ -121,7 +122,7 @@ export default {
       return this.redirectProviders.map((item) => item.authKey).join(',')
     },
     initialSettings() {
-      const initial = _.pick(this.$store.state.settings.authMethods, settingNames)
+      const initial = _.pick(this.$store.state.settings.authMethods, inputNames, redirectNames)
       const target = initial.LOGIN_REDIRECT_TO_BACKEND
       if (target && target !== 'DIRECT' && !this.providerFor(target)) {
         initial.LOGIN_REDIRECT_TO_BACKEND = ''
@@ -133,10 +134,10 @@ export default {
     providerFor(value) {
       return this.redirectProviders.find((item) => item.authKey === `AUTH_${value}`)
     },
-    localLoginHint(value) {
-      if (!this.providerFor(value)) return ''
-      const url = _.escape(localLoginUrl(this.$store.state.settings.authMethods.SITE_URL))
-      return this.$t('AuthBasicSettings.LocalLoginHint', {
+    builtInLoginPageHint(_value, form) {
+      if (!this.providerFor(form.LOGIN_REDIRECT_TO_BACKEND)) return ''
+      const url = _.escape(builtInLoginPageUrl(this.$store.state.settings.authMethods.SITE_URL))
+      return this.$t('AuthBasicSettings.BuiltInLoginPageHint', {
         url: `<a class="auth-local-login-link" href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`
       })
     },
@@ -149,7 +150,9 @@ export default {
       }
     },
     redirectOptions(choices) {
-      return choices.flatMap(({ value }) => {
+      // Keep Core's provider priority and place the built-in page last.
+      const ordered = _.sortBy(choices, ({ value }) => value === 'DIRECT')
+      return ordered.flatMap(({ value }) => {
         if (value === '') return [{ value, label: this.$t('AuthBasicSettings.RedirectAuto') }]
         if (value === 'DIRECT') {
           return [{ value, label: this.$t('AuthBasicSettings.RedirectLocal') }]

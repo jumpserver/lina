@@ -5060,18 +5060,19 @@
     "RegistrationDetails": "この設定は MCP が有効な場合にのみ適用されます。自動登録を無効にすると、新しいクライアントは自動で登録できなくなります。既存の認可には影響しません"
   },
   "AuthBasicSettings": {
-    "Description": "既定のメールドメイン、パスワード再設定用リンク、外部認証へのリダイレクトを設定します",
+    "Description": "既定のメールドメインとパスワード再設定用リンクを設定します",
     "EmailSuffix": "既定のメールドメイン",
     "EmailSuffixHelp": "認証プロバイダーからメールアドレスが提供されない場合、このドメインを使ってユーザーのメールアドレスを生成します",
     "ForgotPasswordHelp": "ログイン画面の「パスワードをお忘れの方」からこの URL に移動します。空欄の場合は、標準のパスワード再設定画面が開きます",
-    "RedirectNotice": "リダイレクトの案内画面を表示",
+    "RedirectNotice": "自動リダイレクトの案内",
     "RedirectNoticeHelp": "有効にすると、3 秒間のカウントダウン中にリダイレクトをキャンセルできます。無効にすると、外部サービスのログイン画面に直接移動します",
     "EmailSuffixDetails": "ユーザー名が有効なメールアドレスであれば、そのまま使用します。それ以外の場合は、ユーザー名にドメインを付けて {example} のようなアドレスを生成します",
-    "RedirectTarget": "ログイン時のリダイレクト先",
-    "RedirectAuto": "自動選択",
-    "RedirectLocal": "JumpServer のログイン画面に留まる",
-    "RedirectTargetHelp": "自動選択の場合、または指定した認証方式が利用できない場合は、一覧で最初に有効な認証方式に移動します",
-    "LocalLoginHint": "ローカルアカウントでログインするには、{url} にアクセスしてください"
+    "RedirectTarget": "ログイン時の自動リダイレクト",
+    "RedirectAuto": "自動",
+    "RedirectLocal": "組み込みログイン画面",
+    "RedirectTargetHelp": "「自動」を選んだ場合や指定した認証方式が利用できない場合は、一覧で最初に有効な認証方式に移動します",
+    "BuiltInLoginPageHint": "組み込みログイン画面を開くには、{url} にアクセスしてください",
+    "RedirectTitle": "ログイン時のリダイレクト"
   },
   "AuthIntegrations": {
     "NoMatches": "一致する認証方式がありません",
@@ -5509,7 +5510,7 @@
     "LocateHint": "結果を選択すると、該当箇所に移動してハイライト表示します",
     "SmsProviderRequired": "SMS プロバイダーに {provider} を選択した場合のみ設定できます",
     "PagesOnly": "現在、システム設定はページ名でのみ検索できます。",
-    "LoginRedirectRequired": "ログインのリダイレクト先が自動選択または外部認証サービスの場合に設定できます"
+    "LoginRedirectRequired": "「ログイン時の自動リダイレクト」で「自動」または外部認証サービスを選択すると設定できます"
   },
   "GlobalSearchScope": "グローバル",
   "RecentSearches": "最近の検索",

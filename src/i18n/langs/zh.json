@@ -5120,18 +5120,19 @@
     "RegistrationDetails": "仅在 MCP 启用时生效。关闭自动注册后，新客户端无法自行注册，已有授权不受影响"
   },
   "AuthBasicSettings": {
-    "Description": "设置默认邮箱后缀、密码找回链接和第三方登录跳转方式",
+    "Description": "设置默认邮箱后缀和密码找回链接",
     "EmailSuffix": "默认邮箱后缀",
     "EmailSuffixHelp": "第三方认证未提供邮箱时，用此后缀生成用户的邮箱地址",
     "ForgotPasswordHelp": "登录页的「忘记密码」链接指向此地址。留空时使用系统自带的密码找回页面",
-    "RedirectNotice": "显示登录跳转提示页",
+    "RedirectNotice": "自动跳转提示",
     "RedirectNoticeHelp": "开启后显示 3 秒倒计时，用户可取消跳转。关闭后直接进入第三方登录页",
     "EmailSuffixDetails": "如果用户名本身是有效的邮箱地址，系统会直接使用。否则，系统会将用户名与后缀组合成邮箱地址，例如 {example}",
-    "RedirectTarget": "登录跳转目标",
-    "RedirectAuto": "自动选择",
-    "RedirectLocal": "停留在 JumpServer 登录页",
-    "RedirectTargetHelp": "自动选择时，按列表顺序跳转到首个已启用的认证方式。指定的方式不可用时也按此顺序选择",
-    "LocalLoginHint": "如需使用本地账号登录，可直接访问 {url}"
+    "RedirectTarget": "自动跳转登录",
+    "RedirectAuto": "自动",
+    "RedirectLocal": "内置登录页",
+    "RedirectTargetHelp": "设为「自动」或指定的认证方式不可用时，按列表顺序跳转到首个已启用的认证方式",
+    "BuiltInLoginPageHint": "如需打开内置登录页，请访问 {url}",
+    "RedirectTitle": "登录跳转"
   },
   "AuthIntegrations": {
     "NoMatches": "没有匹配的认证方式",
@@ -5528,7 +5529,7 @@
     "LocateHint": "选择结果后，自动跳转并高亮对应位置",
     "SmsProviderRequired": "仅在短信服务商为 {provider} 时可配置",
     "PagesOnly": "当前只能按页面名称搜索系统设置。",
-    "LoginRedirectRequired": "登录跳转目标为「自动选择」或第三方认证方式时可设置"
+    "LoginRedirectRequired": "「自动跳转登录」设为「自动」或第三方认证方式时可设置"
   },
   "GlobalSearchScope": "全局搜索",
   "RecentSearches": "最近搜索",

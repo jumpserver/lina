@@ -5120,18 +5120,19 @@
     "RegistrationDetails": "This setting applies only when MCP is enabled. Turning off automatic registration prevents new clients from registering themselves and leaves existing authorizations intact"
   },
   "AuthBasicSettings": {
-    "Description": "Set the default email domain, password reset link, and third-party sign-in redirects",
+    "Description": "Set the default email domain and password reset link",
     "EmailSuffix": "Default email domain",
     "EmailSuffixHelp": "Use this domain to create an email address when the identity provider doesn’t supply one",
     "ForgotPasswordHelp": "The Forgot password link on the sign-in page opens this URL. Leave it blank to use the built-in password reset page",
-    "RedirectNotice": "Show the redirect notice page",
+    "RedirectNotice": "Automatic redirect notice",
     "RedirectNoticeHelp": "Show a three-second countdown so users can cancel the redirect. Turn this off to go straight to the provider’s sign-in page",
     "EmailSuffixDetails": "If the username is already a valid email address, it’s used as is. Otherwise, the domain is added to form an address such as {example}",
-    "RedirectTarget": "Sign-in redirect target",
+    "RedirectTarget": "Automatic sign-in redirect",
     "RedirectAuto": "Automatic",
-    "RedirectLocal": "Stay on the JumpServer sign-in page",
-    "RedirectTargetHelp": "With automatic selection, or if the selected provider is unavailable, users go to the first enabled provider in the list",
-    "LocalLoginHint": "To sign in with a local account, go to {url}"
+    "RedirectLocal": "Built-in sign-in page",
+    "RedirectTargetHelp": "If you choose “Automatic” or the selected provider is unavailable, users go to the first enabled provider in the list",
+    "BuiltInLoginPageHint": "To open the built-in sign-in page, go to {url}",
+    "RedirectTitle": "Sign-in redirect"
   },
   "AuthIntegrations": {
     "NoMatches": "No matching sign-in methods",
@@ -5528,7 +5529,7 @@
     "LocateHint": "Select a result to jump to the highlighted setting",
     "SmsProviderRequired": "Only available when {provider} is selected as the SMS provider",
     "PagesOnly": "Settings search is limited to page names.",
-    "LoginRedirectRequired": "Available when the sign-in target is Automatic or a third-party provider"
+    "LoginRedirectRequired": "Available when “Automatic sign-in redirect” is set to “Automatic” or a third-party provider"
   },
   "GlobalSearchScope": "Global",
   "RecentSearches": "Recent searches",

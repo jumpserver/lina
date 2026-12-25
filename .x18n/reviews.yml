@@ -1906,16 +1906,26 @@ sources:
     vi: 1a1be0f03d435d
     zh: 1a1be0f03d435d
     zh_hant: 1a1be0f03d435d
+  AuthBasicSettings.BuiltInLoginPageHint:
+    es: c27ef9a4bd8c0
+    fr: c27ef9a4bd8c0
+    ja: c27ef9a4bd8c0
+    ko: c27ef9a4bd8c0
+    pt_br: c27ef9a4bd8c0
+    ru: c27ef9a4bd8c0
+    vi: c27ef9a4bd8c0
+    zh: c27ef9a4bd8c0
+    zh_hant: c27ef9a4bd8c0
   AuthBasicSettings.Description:
-    es: 4cf2c397a321b
-    fr: 4cf2c397a321b
-    ja: 4cf2c397a321b
-    ko: 4cf2c397a321b
-    pt_br: 4cf2c397a321b
-    ru: 4cf2c397a321b
-    vi: 4cf2c397a321b
-    zh: 4cf2c397a321b
-    zh_hant: 4cf2c397a321b
+    es: 18f630611297ba
+    fr: 18f630611297ba
+    ja: 18f630611297ba
+    ko: 18f630611297ba
+    pt_br: 18f630611297ba
+    ru: 18f630611297ba
+    vi: 18f630611297ba
+    zh: 18f630611297ba
+    zh_hant: 18f630611297ba
   AuthBasicSettings.EmailSuffix:
     es: 6156ac13e3d33
     fr: 6156ac13e3d33
@@ -1954,16 +1964,6 @@ sources:
     ru: aa722a60b9986
     vi: aa722a60b9986
     zh_hant: aa722a60b9986
-  AuthBasicSettings.LocalLoginHint:
-    es: 1d24e9dab663fd
-    fr: 1d24e9dab663fd
-    ja: 1d24e9dab663fd
-    ko: 1d24e9dab663fd
-    pt_br: 1d24e9dab663fd
-    ru: 1d24e9dab663fd
-    vi: 1d24e9dab663fd
-    zh: 1d24e9dab663fd
-    zh_hant: 1d24e9dab663fd
   AuthBasicSettings.RedirectAuto:
     es: ede1b0bfa6d19
     fr: ede1b0bfa6d19
@@ -1975,25 +1975,25 @@ sources:
     zh: ede1b0bfa6d19
     zh_hant: ede1b0bfa6d19
   AuthBasicSettings.RedirectLocal:
-    es: 124ae345a8531c
-    fr: 124ae345a8531c
-    ja: 124ae345a8531c
-    ko: 124ae345a8531c
-    pt_br: 124ae345a8531c
-    ru: 124ae345a8531c
-    vi: 124ae345a8531c
-    zh: 124ae345a8531c
-    zh_hant: 124ae345a8531c
+    es: 107330741a94b1
+    fr: 107330741a94b1
+    ja: 107330741a94b1
+    ko: 107330741a94b1
+    pt_br: 107330741a94b1
+    ru: 107330741a94b1
+    vi: 107330741a94b1
+    zh: 107330741a94b1
+    zh_hant: 107330741a94b1
   AuthBasicSettings.RedirectNotice:
-    es: 191dbabc5d30ca
-    fr: 191dbabc5d30ca
-    ja: 191dbabc5d30ca
-    ko: 191dbabc5d30ca
-    pt_br: 191dbabc5d30ca
-    ru: 191dbabc5d30ca
-    vi: 191dbabc5d30ca
-    zh: 191dbabc5d30ca
-    zh_hant: 191dbabc5d30ca
+    es: 4970ad7defd0
+    fr: 4970ad7defd0
+    ja: 4970ad7defd0
+    ko: 4970ad7defd0
+    pt_br: 4970ad7defd0
+    ru: 4970ad7defd0
+    vi: 4970ad7defd0
+    zh: 4970ad7defd0
+    zh_hant: 4970ad7defd0
   AuthBasicSettings.RedirectNoticeHelp:
     es: df8149cdbcbf9
     fr: df8149cdbcbf9
@@ -2005,25 +2005,35 @@ sources:
     zh: df8149cdbcbf9
     zh_hant: df8149cdbcbf9
   AuthBasicSettings.RedirectTarget:
-    es: 152e1604a19d1c
-    fr: 152e1604a19d1c
-    ja: 152e1604a19d1c
-    ko: 152e1604a19d1c
-    pt_br: 152e1604a19d1c
-    ru: 152e1604a19d1c
-    vi: 152e1604a19d1c
-    zh: 152e1604a19d1c
-    zh_hant: 152e1604a19d1c
+    es: 64dca404060dc
+    fr: 64dca404060dc
+    ja: 64dca404060dc
+    ko: 64dca404060dc
+    pt_br: 64dca404060dc
+    ru: 64dca404060dc
+    vi: 64dca404060dc
+    zh: 64dca404060dc
+    zh_hant: 64dca404060dc
   AuthBasicSettings.RedirectTargetHelp:
-    es: 1ed4e70822e85a
-    fr: 1ed4e70822e85a
-    ja: 1ed4e70822e85a
-    ko: 1ed4e70822e85a
-    pt_br: 1ed4e70822e85a
-    ru: 1ed4e70822e85a
-    vi: 1ed4e70822e85a
-    zh: 1ed4e70822e85a
-    zh_hant: 1ed4e70822e85a
+    es: 125930b90d1f00
+    fr: 125930b90d1f00
+    ja: 125930b90d1f00
+    ko: 125930b90d1f00
+    pt_br: 125930b90d1f00
+    ru: 125930b90d1f00
+    vi: 125930b90d1f00
+    zh: 125930b90d1f00
+    zh_hant: 125930b90d1f00
+  AuthBasicSettings.RedirectTitle:
+    es: 4c2d98a2203b9
+    fr: 4c2d98a2203b9
+    ja: 4c2d98a2203b9
+    ko: 4c2d98a2203b9
+    pt_br: 4c2d98a2203b9
+    ru: 4c2d98a2203b9
+    vi: 4c2d98a2203b9
+    zh: 4c2d98a2203b9
+    zh_hant: 4c2d98a2203b9
   AuthIntegrations.CasHelp:
     es: 4fb6bf1294f97
     fr: 4fb6bf1294f97
@@ -12914,15 +12924,15 @@ sources:
     zh: ef3fdef0feb3c
     zh_hant: ef3fdef0feb3c
   SettingsSearch.LoginRedirectRequired:
-    es: 567b4949165f8
-    fr: 567b4949165f8
-    ja: 567b4949165f8
-    ko: 567b4949165f8
-    pt_br: 567b4949165f8
-    ru: 567b4949165f8
-    vi: 567b4949165f8
-    zh: 567b4949165f8
-    zh_hant: 567b4949165f8
+    es: 6f5827ae2f43c
+    fr: 6f5827ae2f43c
+    ja: 6f5827ae2f43c
+    ko: 6f5827ae2f43c
+    pt_br: 6f5827ae2f43c
+    ru: 6f5827ae2f43c
+    vi: 6f5827ae2f43c
+    zh: 6f5827ae2f43c
+    zh_hant: 6f5827ae2f43c
   SettingsSearch.NoMatches:
     es: 1d2ad0fbf0e203
     fr: 1d2ad0fbf0e203

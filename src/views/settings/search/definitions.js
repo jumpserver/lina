@@ -485,7 +485,9 @@ export async function getSections({ category, tab, service }, remote) {
       return {
         BasicSettings: {
           EMAIL_SUFFIX: field('AuthBasicSettings.EmailSuffix', 'AuthBasicSettings.EmailSuffixHelp'),
-          FORGOT_PASSWORD_URL: field('ForgotPasswordURL', 'AuthBasicSettings.ForgotPasswordHelp'),
+          FORGOT_PASSWORD_URL: field('ForgotPasswordURL', 'AuthBasicSettings.ForgotPasswordHelp')
+        },
+        'AuthBasicSettings.RedirectTitle': {
           LOGIN_REDIRECT_TO_BACKEND: field('AuthBasicSettings.RedirectTarget'),
           LOGIN_REDIRECT_MSG_ENABLED: {
             ...field('AuthBasicSettings.RedirectNotice'),

@@ -5063,18 +5063,19 @@
     "RegistrationDetails": "Cài đặt này chỉ có hiệu lực khi bật MCP. Khi tắt đăng ký tự động, ứng dụng khách mới không thể tự đăng ký. Các quyền truy cập đã cấp vẫn có hiệu lực"
   },
   "AuthBasicSettings": {
-    "Description": "Thiết lập tên miền email mặc định, liên kết đặt lại mật khẩu và chuyển hướng đăng nhập qua bên thứ ba",
+    "Description": "Thiết lập tên miền email mặc định và liên kết đặt lại mật khẩu",
     "EmailSuffix": "Tên miền email mặc định",
     "EmailSuffixHelp": "Nếu nhà cung cấp danh tính không trả về địa chỉ email, hệ thống sẽ dùng tên miền này để tạo địa chỉ email cho người dùng",
     "ForgotPasswordHelp": "Liên kết “Quên mật khẩu” trên trang đăng nhập sẽ mở URL này. Để trống để sử dụng trang đặt lại mật khẩu của hệ thống",
-    "RedirectNotice": "Hiện trang thông báo chuyển hướng",
+    "RedirectNotice": "Thông báo chuyển hướng tự động",
     "RedirectNoticeHelp": "Người dùng có thể hủy chuyển hướng trong thời gian đếm ngược 3 giây. Tắt tùy chọn này để đến thẳng trang đăng nhập của nhà cung cấp",
     "EmailSuffixDetails": "Nếu tên người dùng đã là một địa chỉ email hợp lệ, hệ thống sẽ dùng nguyên địa chỉ đó. Nếu không, hệ thống sẽ ghép tên người dùng với tên miền để tạo địa chỉ email, ví dụ {example}",
-    "RedirectTarget": "Đích chuyển hướng đăng nhập",
-    "RedirectAuto": "Tự động chọn",
-    "RedirectLocal": "Ở lại trang đăng nhập JumpServer",
-    "RedirectTargetHelp": "Khi chọn tự động hoặc khi nhà cung cấp đã chọn không khả dụng, hệ thống sẽ dùng nhà cung cấp đầu tiên được bật trong danh sách",
-    "LocalLoginHint": "Để đăng nhập bằng tài khoản cục bộ, hãy truy cập {url}"
+    "RedirectTarget": "Tự động chuyển hướng khi đăng nhập",
+    "RedirectAuto": "Tự động",
+    "RedirectLocal": "Trang đăng nhập tích hợp sẵn",
+    "RedirectTargetHelp": "Khi chọn “Tự động” hoặc khi nhà cung cấp đã chọn không khả dụng, hệ thống sẽ dùng nhà cung cấp đầu tiên được bật trong danh sách",
+    "BuiltInLoginPageHint": "Để mở trang đăng nhập tích hợp sẵn, hãy truy cập {url}",
+    "RedirectTitle": "Chuyển hướng đăng nhập"
   },
   "AuthIntegrations": {
     "NoMatches": "Không tìm thấy phương thức đăng nhập phù hợp",
@@ -5505,7 +5506,7 @@
     "LocateHint": "Chọn một kết quả để chuyển đến mục cài đặt được tô sáng",
     "SmsProviderRequired": "Chỉ có thể cấu hình khi chọn {provider} làm nhà cung cấp SMS",
     "PagesOnly": "Hiện chỉ có thể tìm kiếm cài đặt hệ thống theo tên trang.",
-    "LoginRedirectRequired": "Có thể thiết lập khi chọn tự động hoặc chuyển hướng đăng nhập đến nhà cung cấp bên thứ ba"
+    "LoginRedirectRequired": "Có thể thiết lập khi chọn “Tự động” hoặc nhà cung cấp bên thứ ba trong mục “Tự động chuyển hướng khi đăng nhập”"
   },
   "GlobalSearchScope": "Toàn cục",
   "RecentSearches": "Tìm kiếm gần đây",
