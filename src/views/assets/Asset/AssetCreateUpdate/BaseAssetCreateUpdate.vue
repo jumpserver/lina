@@ -34,6 +34,20 @@ const normalizeNodeIds = (nodes) => {
     .filter((item) => item !== undefined && item !== null && item !== '')
 }
 
+const cloneAssetAccount = (account) => {
+  if (!account.follow_template || !account.source_id) return account
+
+  // 跟随模板的账号按「模板添加」创建，不能带上触发凭据复制的原账号 ID。
+  return {
+    template: account.source_id,
+    follow_template: true,
+    name: account.name,
+    username: account.username,
+    secret_type: account.secret_type?.value ?? account.secret_type,
+    privileged: account.privileged
+  }
+}
+
 const hasRemovedPlatformProtocol = (selectedProtocols, platformProtocols) => {
   const selectedNames = new Set(
     (Array.isArray(selectedProtocols) ? selectedProtocols : []).map(({ name }) => name)
@@ -110,6 +124,9 @@ export default {
           return values
         },
         afterGetFormValue: (value) => {
+          if (this.$context.get('action') === 'clone' && Array.isArray(value.accounts)) {
+            value.accounts = value.accounts.map(cloneAssetAccount)
+          }
           if (getUpdateId(this) && value.protocols?.some((p) => p.name === 'svnc')) {
             this.configuredSvncPlatformId = getRelatedId(value.platform)
             this.setPlatformConstrains()
@@ -148,7 +165,8 @@ export default {
           } else {
             const accounts = values?.accounts || []
             values.accounts = accounts.map((item) => {
-              item['secret'] = encryptPassword(item['secret'])
+              if (item.template && item.follow_template) return item
+              item.secret = encryptPassword(item.secret)
               return item
             })
           }
