@@ -248,7 +248,10 @@ export default {
         component: JsonEditor,
         label: text('Mapping'),
         helpText: text('MappingHelp'),
-        helpDetails: text('MappingDetails'),
+        helpDetails: (_value, values) =>
+          typeof values[key('EXPAND_NESTED_GROUPS')] === 'boolean'
+            ? [text('MappingDetails'), text('MemberOfRequired')].join('\n')
+            : text('MappingDetails'),
         required: true,
         trim: false,
         attrs: { class: 'settings-row--wide settings-row--bounded' },
@@ -287,7 +290,11 @@ export default {
         helpDetails: text('CacheTimeoutDetails')
       },
       [key('ALWAYS_UPDATE_USER')]: checkbox('UpdateOnLogin', text('UpdateOnLoginHelp')),
-      [key('STRICT_SYNC')]: checkbox('StrictSync', text('StrictSyncHelp'))
+      [key('STRICT_SYNC')]: checkbox('StrictSync', text('StrictSyncHelp')),
+      [key('EXPAND_NESTED_GROUPS')]: {
+        ...checkbox('ExpandNestedGroups', text('ExpandNestedGroupsHelp')),
+        hidden: (values) => !config.canExpandNestedGroups(values)
+      }
     }
     for (const meta of Object.values(fieldsMeta)) {
       meta.helpTextAsTip = false

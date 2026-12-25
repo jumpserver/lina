@@ -5156,7 +5156,10 @@
     "SyncListHelp": "Lấy danh sách người dùng mới nhất từ LDAP theo cấu hình đã lưu mà không nhập người dùng vào hệ thống",
     "SyncListTimeout": "Đồng bộ mất nhiều thời gian hơn dự kiến. Hãy làm mới danh sách sau để xem kết quả.",
     "SyncToOrganizations": "Đồng bộ vào tổ chức",
-    "EnableHA": "Bật xác thực AD/LDAP HA"
+    "EnableHA": "Bật xác thực AD/LDAP HA",
+    "ExpandNestedGroups": "Mở rộng nhóm lồng nhau",
+    "ExpandNestedGroupsHelp": "Thêm người dùng vào tất cả các nhóm cấp trên khi đồng bộ. Hãy đồng bộ toàn bộ sau khi thay đổi tùy chọn này.",
+    "MemberOfRequired": "Ánh xạ groups tới memberOf để bật tính năng mở rộng nhóm lồng nhau."
   },
   "SettingsPrivateKey": {
     "Summary": "Thông tin khóa riêng",
