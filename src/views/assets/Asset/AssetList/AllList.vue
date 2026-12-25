@@ -13,7 +13,6 @@
       <template #table>
         <BaseList
           v-bind="tableConfig"
-          ref="baseList"
           :add-extra-more-actions="addExtraMoreActions"
           :header-actions="headerActions"
         />
@@ -57,10 +56,12 @@ export default {
       tableConfig: {
         url: tableUrl,
         category: 'all',
+        tableConfig: { hasTreeFilter: true },
         extraQuery: { order: '-date_updated' }
       },
       headerActions: {
-        hasImport: false
+        hasImport: false,
+        searchConfig: { url: tableUrl }
       },
       addExtraMoreActions: [],
       helpMessage: this.$t('AssetListHelpMessage')
@@ -95,9 +96,6 @@ export default {
         url
       }
       setRouterQuery(this, url, { browserOnly: true })
-      this.$nextTick(() => {
-        this.$refs.baseList?.$refs.ListTable?.reloadTable?.()
-      })
     },
     getAssetsUrl(treeNode) {
       let url = '/api/v1/assets/assets/'

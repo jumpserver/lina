@@ -286,6 +286,7 @@ export default {
       type: Boolean,
       default: false
     },
+    hasTreeFilter: Boolean,
     /**
      * 是否有操作列
      */
@@ -751,6 +752,7 @@ export default {
       // https://github.com/ElemeFE/element/issues/1153
       total: null,
       tableLoading: false,
+      treeFilterVersion: 0,
       // 多选项的数组
       selected: [],
 
@@ -921,8 +923,14 @@ export default {
   },
   watch: {
     url: {
-      handler(val) {
+      handler(val, oldVal) {
         if (!val) return
+        if (this.hasTreeFilter && oldVal) {
+          // 切换节点时立即作废上个节点的响应，翻页时保留勾选。
+          this.treeFilterVersion++
+          this.tableLoading = true
+          if (this.selected.length) this.clearSelection()
+        }
         this.page = defaultFirstPage
         // mounted处有updateForm的行为，所以至少在初始执行时要等到nextTick
         this.$nextTick(this.getList)
@@ -1109,8 +1117,10 @@ export default {
       }
 
       const request = this.request || ((requestUrl, config) => this.$axios.get(requestUrl, config))
+      const filterVersion = this.treeFilterVersion
       Promise.resolve(request(url + queryStr, this.axiosConfig))
         .then(({ data: resp }) => {
+          if (filterVersion !== this.treeFilterVersion) return
           let data = []
 
           // 不分页
@@ -1145,10 +1155,13 @@ export default {
 
           // 开启persistSelection时，需要同步selected状态到el-table中
           this.$nextTick(() => {
-            this.selectStrategy?.updateElTableSelection()
+            if (filterVersion === this.treeFilterVersion) {
+              this.selectStrategy?.updateElTableSelection()
+            }
           })
         })
         .catch((err) => {
+          if (filterVersion !== this.treeFilterVersion) return
           /**
            * 请求数据失败，返回err对象
            * @event error
