@@ -156,18 +156,10 @@ export default {
 
       :deep(.organization) {
         --nav-control-radius: var(--list-corner-radius, 4px);
+        --org-control-bg: var(--el-fill-color);
+        --org-control-hover-bg: var(--el-fill-color-dark);
         height: 40px;
         width: 100%;
-
-        .el-select__wrapper {
-          width: 100%;
-          background: var(--el-fill-color);
-
-          &.is-hovering,
-          &.is-focused {
-            background: var(--el-fill-color-dark);
-          }
-        }
 
         .el-select__placeholder,
         .el-select__input {
@@ -183,9 +175,8 @@ export default {
           color: var(--menu-text-active) !important;
         }
 
-        .el-select__caret {
-          color: var(--menu-text) !important;
-          opacity: 0.7;
+        .el-select__suffix {
+          display: none;
         }
 
         // Use the space above the view switcher, independent of viewport width.
@@ -200,10 +191,6 @@ export default {
             flex: none;
             width: 0;
             overflow: hidden;
-          }
-
-          .el-select__suffix {
-            display: none;
           }
         }
       }

@@ -51,8 +51,10 @@ The primary asset tree in `AssetTreeTable` sets `nodeIndent` to 80% of the
 the 18px square around the chevron. Keep this feedback separate from
 hovering the folder, label or trailing actions. Clicking the chevron or
 indentation and using Left or Right only change expansion. Preserve the
-selection and list filters. The selected row keeps
-the hover background and applies the primary theme color to the name,
+selection and list filters.
+
+In every tree view, the selected row keeps the neutral hover background
+and applies the primary theme color to the name,
 counts, parentheses and separators. The controls keep their normal colors.
 Leave a 1px gap between adjacent backgrounds without reducing the row's
 hit area or changing the virtual list's row height.

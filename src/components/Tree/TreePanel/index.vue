@@ -257,8 +257,8 @@ export default {
   }
 
   :deep(.el-tree-node.is-current > .el-tree-node__content) {
-    color: var(--tree-active-color);
-    background-color: var(--tree-active-bg);
+    color: var(--el-color-primary);
+    background-color: var(--tree-hover-bg);
   }
 
   :deep(.el-tree-node__label) {

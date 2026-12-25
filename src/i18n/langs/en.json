@@ -4838,11 +4838,12 @@
     "Content": "Announcement content",
     "Schedule": "Display period",
     "Enable": "Enable announcement",
-    "Notice": "During the display period, an enabled announcement opens in a dialog the first time a user visits the Console, Workbench, Audits, or PAM dashboard.",
+    "Notice": "While the announcement is active, it opens automatically for signed-in users on any page.",
     "Title": "Announcement",
-    "NoticeDetails": "Announcements appear only in a dialog. Clicking × in the upper-right corner closes it for this visit. It opens again the next time the user visits a dashboard. After the user clicks “Got it”, this version no longer opens automatically in the current browser. During the display period, users can click the megaphone icon at the far right of the dashboard header at any time to view the announcement again. Saving changes to the subject, body, View more URL, or display period publishes a new version. During the display period, even users who acknowledged or closed the previous version see the updated dialog when they refresh one of these dashboards or return to JumpServer and open one.",
+    "NoticeDetails": "If you click × in the upper-right corner, the yellow dot stays on the megaphone in the top bar and the announcement opens again when you refresh the page. Click “Got it” to clear the dot and stop this version from opening automatically in this browser. Click the megaphone to view the announcement again. Saving changes to the subject, body, “View more” link, or display period publishes a new version and notifies users again.",
     "SubjectTitle": "{subject} ({type})",
-    "Acknowledge": "Got it"
+    "Acknowledge": "Got it",
+    "Unacknowledged": "Announcement not yet acknowledged"
   },
   "TicketSettings": {
     "Title": "Ticket settings",
@@ -5119,13 +5120,17 @@
     "RegistrationDetails": "This setting applies only when MCP is enabled. Turning off automatic registration prevents new clients from registering themselves and leaves existing authorizations intact"
   },
   "AuthBasicSettings": {
-    "Description": "Set the default email domain, password reset link, and sign-in redirect notice",
+    "Description": "Set the default email domain, password reset link, and third-party sign-in redirects",
     "EmailSuffix": "Default email domain",
     "EmailSuffixHelp": "Use this domain to create an email address when the identity provider doesn’t supply one",
     "ForgotPasswordHelp": "The Forgot password link on the sign-in page opens this URL. Leave it blank to use the built-in password reset page",
-    "RedirectNotice": "Sign-in redirect notice",
-    "RedirectNoticeHelp": "Show a three-second countdown so users can cancel the automatic redirect to the identity provider",
-    "EmailSuffixDetails": "If the username is already a valid email address, it’s used as is. Otherwise, the domain is added to form an address such as {example}"
+    "RedirectNotice": "Show the redirect notice page",
+    "RedirectNoticeHelp": "Show a three-second countdown so users can cancel the redirect. Turn this off to go straight to the provider’s sign-in page",
+    "EmailSuffixDetails": "If the username is already a valid email address, it’s used as is. Otherwise, the domain is added to form an address such as {example}",
+    "RedirectTarget": "Sign-in redirect target",
+    "RedirectAuto": "Automatic",
+    "RedirectLocal": "Stay on the JumpServer sign-in page",
+    "RedirectTargetHelp": "With automatic selection, or if the selected provider is unavailable, users go to the first enabled provider in the list"
   },
   "AuthIntegrations": {
     "NoMatches": "No matching sign-in methods",
@@ -5518,7 +5523,8 @@
     "KeywordsHint": "Separate keywords with spaces to narrow your search",
     "LocateHint": "Select a result to jump to the highlighted setting",
     "SmsProviderRequired": "Only available when {provider} is selected as the SMS provider",
-    "PagesOnly": "Settings search is limited to page names."
+    "PagesOnly": "Settings search is limited to page names.",
+    "LoginRedirectRequired": "Available when the sign-in target is Automatic or a third-party provider"
   },
   "GlobalSearchScope": "Global",
   "RecentSearches": "Recent searches",
@@ -5597,7 +5603,7 @@
   "LabelTree": "Label Tree",
   "Untagged": "Untagged",
   "TreeNodeMenuButtonHelp": "Shows the More actions button on nodes. When the button is hidden, you can still right-click a node to open the menu.",
-  "TreeShowAllLabels": "Show all labels",
+  "TreeShowAllLabels": "All labels",
   "TreeShowAllLabelsHelp": "Include labels with no linked resources in the current list.",
   "PermissionTree": {
     "Direct": "Direct permissions",
@@ -5704,5 +5710,10 @@
   "NodeMoveTargetLabel": "Target node",
   "PageHelpShow": "View instructions",
   "PageHelpHide": "Hide instructions",
-  "AnnouncementShow": "View announcement"
+  "AnnouncementShow": "View announcement",
+  "QuickActions": "Quick actions",
+  "SearchAndSwitchOrganization": "Search orgs, click to switch",
+  "TableSortUnsorted": "Unsorted",
+  "TableSortAscending": "Ascending",
+  "TableSortDescending": "Descending"
 }

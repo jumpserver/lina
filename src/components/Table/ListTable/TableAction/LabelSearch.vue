@@ -437,13 +437,15 @@ export default {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     height: min(360px, calc(100vh - 180px));
     min-height: 240px;
+    padding-block: var(--dropdown-inset);
+    background-color: var(--panel-background-color, #fff);
 
     &__panel {
+      container-type: inline-size;
       display: flex;
       min-width: 0;
       min-height: 0;
       flex-direction: column;
-      background-color: var(--panel-background-color, #fff);
     }
 
     &__keys {
@@ -452,7 +454,7 @@ export default {
 
     &__search {
       flex: 0 0 auto;
-      padding: 10px;
+      padding: 4px var(--dropdown-inset) 10px;
 
       .el-input__wrapper {
         height: calc(var(--label-option-height) - 2px);
@@ -462,7 +464,7 @@ export default {
 
     &__list {
       min-height: 0;
-      padding: 6px;
+      padding-top: 6px;
       overflow: auto;
 
       &::-webkit-scrollbar {
@@ -477,7 +479,9 @@ export default {
       align-items: center;
       gap: 10px;
       box-sizing: border-box;
-      width: 100%;
+      // Keep both edges aligned with the search field when a scrollbar takes up space.
+      margin-inline-start: var(--dropdown-inset);
+      width: min(100cqi - 2 * var(--dropdown-inset), 100% - var(--dropdown-inset));
       height: var(--label-option-height);
       padding: 0 12px;
       color: var(--el-text-color-regular);
@@ -511,10 +515,6 @@ export default {
       .el-checkbox__inner {
         width: 14px !important;
         height: 14px !important;
-
-        &::after {
-          height: 7px !important;
-        }
       }
     }
 

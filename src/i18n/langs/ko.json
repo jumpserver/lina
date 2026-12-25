@@ -4774,11 +4774,12 @@
     "Content": "공지 내용",
     "Schedule": "표시 기간",
     "Enable": "공지사항 사용",
-    "Notice": "공지사항을 활성화하면 표시 기간 중 사용자가 콘솔, 작업대, 감사 대시보드 또는 특권 계정의 홈 화면에 처음 접속할 때 공지 창이 열립니다.",
+    "Notice": "표시 기간 중에는 로그인한 사용자가 어느 페이지에 있든 공지사항이 자동으로 열립니다.",
     "Title": "공지사항 설정",
-    "NoticeDetails": "공지사항은 팝업 창으로만 표시됩니다. 오른쪽 위의 ×를 클릭하면 이번에만 창이 닫히고 다음에 대시보드를 열면 다시 나타납니다. ‘확인했습니다’를 클릭하면 현재 브라우저에서 해당 버전의 공지 창이 더 이상 자동으로 열리지 않습니다. 표시 기간에는 언제든지 대시보드 제목 표시줄 맨 오른쪽의 확성기 아이콘을 클릭해 공지를 다시 볼 수 있습니다. 제목, 본문, ‘더 보기’ URL 또는 표시 기간을 변경해 저장하면 새 버전이 게시됩니다. 이전 공지를 확인하거나 닫은 사용자도 표시 기간 중 해당 홈 화면을 새로 고치거나 JumpServer에 다시 접속해 홈 화면을 열면 새 공지를 볼 수 있습니다.",
+    "NoticeDetails": "오른쪽 위의 ×를 클릭하면 상단 바의 확성기 아이콘에 노란색 점이 남고 페이지를 새로 고치면 공지사항이 다시 열립니다. ‘확인했습니다’를 클릭하면 점이 사라지고 이 브라우저에서는 해당 버전의 공지사항이 더 이상 자동으로 열리지 않습니다. 확성기 아이콘을 클릭하면 다시 볼 수 있습니다. 제목, 본문, ‘더 보기’ 링크 또는 표시 기간을 변경하고 저장하면 새 버전이 게시되고 사용자에게 다시 알림이 전송됩니다.",
     "SubjectTitle": "{subject} ({type})",
-    "Acknowledge": "확인했습니다"
+    "Acknowledge": "확인했습니다",
+    "Unacknowledged": "아직 확인하지 않은 공지사항입니다"
   },
   "TicketSettings": {
     "Title": "티켓 설정",
@@ -5055,13 +5056,17 @@
     "RegistrationDetails": "MCP가 활성화된 경우에만 적용됩니다. 자동 등록을 끄면 새 클라이언트가 직접 등록할 수 없으며 기존 승인에는 영향을 주지 않습니다"
   },
   "AuthBasicSettings": {
-    "Description": "기본 이메일 도메인, 비밀번호 재설정 링크, 외부 인증 페이지 이동 안내를 설정합니다",
+    "Description": "기본 이메일 도메인, 비밀번호 재설정 링크, 외부 인증을 위한 로그인 리디렉션을 설정합니다",
     "EmailSuffix": "기본 이메일 도메인",
     "EmailSuffixHelp": "외부 인증 서비스에서 이메일 주소를 제공하지 않으면 이 도메인으로 사용자의 이메일 주소를 생성합니다",
     "ForgotPasswordHelp": "로그인 화면의 비밀번호 찾기 링크를 클릭하면 이 URL이 열립니다. 비워 두면 기본 비밀번호 재설정 페이지가 열립니다",
-    "RedirectNotice": "로그인 시 페이지 이동 안내",
-    "RedirectNoticeHelp": "외부 인증 페이지로 자동 이동하기 전에 3초 동안 카운트다운을 표시하여 사용자가 이동을 취소할 수 있도록 합니다",
-    "EmailSuffixDetails": "사용자 이름이 유효한 이메일 주소이면 그대로 사용합니다. 그렇지 않으면 사용자 이름과 도메인을 조합해 {example} 형식의 주소를 생성합니다"
+    "RedirectNotice": "로그인 리디렉션 안내 페이지 표시",
+    "RedirectNoticeHelp": "활성화하면 3초 동안 카운트다운이 표시되며 사용자가 이동을 취소할 수 있습니다. 비활성화하면 외부 서비스 로그인 페이지로 바로 이동합니다",
+    "EmailSuffixDetails": "사용자 이름이 유효한 이메일 주소이면 그대로 사용합니다. 그렇지 않으면 사용자 이름과 도메인을 조합해 {example} 형식의 주소를 생성합니다",
+    "RedirectTarget": "로그인 리디렉션 대상",
+    "RedirectAuto": "자동 선택",
+    "RedirectLocal": "JumpServer 로그인 페이지에 머무르기",
+    "RedirectTargetHelp": "자동 선택을 사용하거나 지정한 인증 방식을 사용할 수 없으면 목록에서 활성화된 첫 번째 인증 방식으로 이동합니다"
   },
   "AuthIntegrations": {
     "NoMatches": "일치하는 인증 방식이 없습니다",
@@ -5495,7 +5500,8 @@
     "KeywordsHint": "여러 키워드를 공백으로 구분하여 검색 범위를 좁힐 수 있습니다",
     "LocateHint": "결과를 선택하면 해당 위치로 이동하고 항목이 강조 표시됩니다",
     "SmsProviderRequired": "SMS 서비스 공급자로 {provider} 선택 시에만 설정할 수 있습니다",
-    "PagesOnly": "현재 시스템 설정은 페이지 이름으로만 검색할 수 있습니다."
+    "PagesOnly": "현재 시스템 설정은 페이지 이름으로만 검색할 수 있습니다.",
+    "LoginRedirectRequired": "로그인 리디렉션 대상을 자동 선택 또는 외부 인증 서비스로 설정한 경우에만 사용할 수 있습니다"
   },
   "GlobalSearchScope": "전역",
   "RecentSearches": "최근 검색",
@@ -5574,7 +5580,7 @@
   "LabelTree": "태그 트리",
   "Untagged": "태그 없음",
   "TreeNodeMenuButtonHelp": "노드에 추가 작업 버튼을 표시합니다. 버튼을 숨겨도 노드를 마우스 오른쪽 버튼으로 클릭해 메뉴를 열 수 있습니다.",
-  "TreeShowAllLabels": "모든 태그 표시",
+  "TreeShowAllLabels": "모든 태그",
   "TreeShowAllLabelsHelp": "현재 목록에 연결된 리소스가 없는 태그도 표시합니다.",
   "PermissionTree": {
     "Direct": "직접 권한",
@@ -5681,5 +5687,10 @@
   "NodeMoveTargetLabel": "대상 노드",
   "PageHelpShow": "설명 보기",
   "PageHelpHide": "설명 닫기",
-  "AnnouncementShow": "공지사항 보기"
+  "AnnouncementShow": "공지사항 보기",
+  "QuickActions": "빠른 작업",
+  "SearchAndSwitchOrganization": "조직 검색 후 클릭하여 전환",
+  "TableSortUnsorted": "정렬 안 함",
+  "TableSortAscending": "오름차순",
+  "TableSortDescending": "내림차순"
 }

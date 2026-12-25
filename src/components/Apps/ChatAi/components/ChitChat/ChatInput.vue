@@ -206,7 +206,6 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import {
-  Check,
   Close,
   Document,
   Loading,

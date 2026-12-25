@@ -262,19 +262,12 @@ $submenu-indicator-width: 3px;
       // 存在三级子菜单
       .level1-menu {
         > .el-sub-menu__title > .el-sub-menu__icon-arrow {
+          @include mixin.menu-chevron;
+
           right: 12px;
           inset-block: 0;
           margin-block: auto;
           color: inherit;
-          opacity: 0.62;
-
-          > svg {
-            width: 7px;
-            height: 7px;
-            fill: none;
-            transform: rotate(90deg);
-            transition: transform var(--el-transition-duration);
-          }
         }
 
         &.el-sub-menu {
@@ -304,11 +297,15 @@ $submenu-indicator-width: 3px;
               left: var(--sidebar-indicator-left);
               z-index: 1;
               width: $guide-width;
-              background-color: color-mix(in srgb, var(--menu-text) 25%, transparent);
-              @supports not (color: color-mix(in srgb, black, white)) {
-                background-color: var(--menu-border, var(--el-border-color));
-              }
+              background-color: var(--menu-text);
+              opacity: 0.16;
               pointer-events: none;
+
+              // Thin the guide on high-density screens without moving the active indicator.
+              @media (min-resolution: 2dppx) {
+                transform-origin: left;
+                transform: scaleX(0.5);
+              }
             }
 
             .nest-menu .el-menu-item {

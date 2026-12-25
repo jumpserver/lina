@@ -60,13 +60,6 @@ export default {
   background-color: var(--page-background-color, #fff);
   border-bottom: 1px solid var(--panel-border-color, var(--el-border-color));
 
-  // Match PageContent's reserved space when the browser uses classic scrollbars.
-  &:has(.page-heading-right > .page-help-toggle) {
-    overflow: hidden;
-    scrollbar-gutter: stable;
-    scrollbar-width: thin;
-  }
-
   .el-row {
     width: 100%;
     min-width: 0;

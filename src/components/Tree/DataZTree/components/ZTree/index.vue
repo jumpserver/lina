@@ -373,6 +373,7 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+@use '@/styles/mixin';
 @use '../../../XTree/toolbar' as treeToolbar;
 
 .z-tree__title {
@@ -468,7 +469,11 @@ export default {
         font: inherit;
       }
 
-      &:is(.curSelectedNode, .curSelectedNode_Edit, .tmpTargetNode_inner) {
+      &:is(.curSelectedNode, .curSelectedNode_Edit) {
+        color: var(--el-color-primary) !important;
+      }
+
+      &.tmpTargetNode_inner {
         color: var(--tree-active-color) !important;
       }
     }
@@ -481,7 +486,7 @@ export default {
       inset-inline: 6px;
       align-self: start;
       z-index: -1;
-      height: var(--tree-row-height, 28px);
+      height: calc(var(--tree-row-height, 28px) - 1px);
       border-radius: var(--list-corner-radius, 4px);
       background: var(--tree-hover-bg);
       pointer-events: none;
@@ -491,7 +496,7 @@ export default {
       box-shadow: inset 0 0 0 2px var(--el-color-primary);
     }
 
-    &:has(> a:is(.curSelectedNode, .curSelectedNode_Edit, .tmpTargetNode_inner))::before {
+    &:has(> a.tmpTargetNode_inner)::before {
       background: var(--tree-active-bg);
     }
 
@@ -577,14 +582,10 @@ export default {
           background: var(--el-color-primary);
         }
 
-        &[class*='checkbox_true']::after {
-          content: '';
-          position: absolute;
-          width: 4px;
-          height: 8px;
-          border: solid var(--el-color-white);
-          border-width: 0 1.5px 1.5px 0;
-          transform: translateY(-1px) rotate(45deg);
+        &[class*='checkbox_true']:not([class*='_part'])::after {
+          @include mixin.checkbox-mark;
+          // The border is drawn on ::before instead of the wrapper.
+          inset: 1px;
         }
 
         &[class*='_part']::after {
@@ -592,9 +593,8 @@ export default {
           position: absolute;
           width: 8px;
           height: 2px;
-          border: 0;
+          border-radius: 1px;
           background: var(--el-color-white);
-          transform: none;
         }
 
         &[class*='_disable'] {

@@ -24,6 +24,7 @@
 </template>
 
 <script>
+import { reactive } from 'vue'
 import AppMain from './components/AppMain.vue'
 import NavHeader from './components/NavHeader/index.vue'
 import NavLeft from './components/NavLeft/index.vue'
@@ -36,6 +37,24 @@ export default {
     NavLeft,
     NavHeader,
     AppMain
+  },
+  provide() {
+    // Only sidebar links restore tabs. Direct links and history keep their own query.
+    const tabs = reactive(new Map())
+    const key = (path) => {
+      const { currentUser, currentOrg, preOrg } = this.$store.getters
+      const org = currentOrg?.autoEnter ? preOrg || currentOrg : currentOrg
+      return `${currentUser?.id}:${org?.id}:${path.replace(/\/+$/, '')}`
+    }
+    return {
+      sidebarTabs: {
+        get: (path) => tabs.get(key(path)),
+        set(path, tab) {
+          if (tab) tabs.set(key(path), tab)
+          else tabs.delete(key(path))
+        }
+      }
+    }
   },
   setup() {
     useResizeHandler()

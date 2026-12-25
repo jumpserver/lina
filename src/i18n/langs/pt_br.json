@@ -4780,11 +4780,12 @@
     "Content": "Conteúdo do anúncio",
     "Schedule": "Período de exibição",
     "Enable": "Ativar anúncio",
-    "Notice": "Quando o anúncio está ativo, ele aparece em uma janela na primeira vez que o usuário acessa, durante o período de exibição, a página inicial do console, da estação de trabalho, de auditoria ou de contas privilegiadas.",
+    "Notice": "Enquanto o anúncio estiver ativo, ele abrirá automaticamente em qualquer página para os usuários conectados.",
     "Title": "Configurações de anúncios",
-    "NoticeDetails": "O anúncio só aparece em uma janela pop-up. Clicar no × no canto superior direito fecha a janela apenas desta vez. Ela volta a aparecer no próximo acesso ao painel. Ao clicar em “Entendi”, o usuário impede que essa versão se abra automaticamente no navegador atual. Durante o período de exibição, o usuário pode rever o anúncio a qualquer momento clicando no ícone de megafone na extremidade direita do cabeçalho do painel. Salvar alterações no assunto, no conteúdo, na URL de “Ver mais” ou no período de exibição publica uma nova versão. Durante esse período, mesmo quem já confirmou ou fechou a versão anterior verá o anúncio atualizado ao recarregar uma dessas páginas ou ao acessá-la novamente depois de retornar ao JumpServer.",
+    "NoticeDetails": "Ao clicar no × no canto superior direito, o ponto amarelo permanece no megafone da barra superior e o anúncio abre novamente quando você atualiza a página. Ao clicar em “Entendi”, o ponto desaparece e esta versão deixa de abrir automaticamente neste navegador. Clique no megafone para ver o anúncio novamente. Ao salvar alterações no assunto, no conteúdo, no link “Ver mais” ou no período de exibição, o sistema publica uma nova versão e avisa os usuários novamente.",
     "SubjectTitle": "{subject} ({type})",
-    "Acknowledge": "Entendi"
+    "Acknowledge": "Entendi",
+    "Unacknowledged": "Anúncio ainda não confirmado"
   },
   "TicketSettings": {
     "Title": "Configurações de ordens de serviço",
@@ -5061,13 +5062,17 @@
     "RegistrationDetails": "Esta opção só se aplica quando o MCP está ativado. Se você desativar o registro automático, os novos clientes não poderão se registrar por conta própria. As autorizações existentes continuarão válidas"
   },
   "AuthBasicSettings": {
-    "Description": "Configure o domínio de e-mail padrão, o link para redefinir a senha e o aviso de redirecionamento no login",
+    "Description": "Configure o domínio de e-mail padrão, o link para redefinir a senha e o redirecionamento no login com terceiros",
     "EmailSuffix": "Domínio de e-mail padrão",
     "EmailSuffixHelp": "Se o provedor de identidade não informar um endereço de e-mail, o sistema criará um com este domínio",
     "ForgotPasswordHelp": "O link “Esqueci minha senha” na página de login abre esta URL. Deixe o campo em branco para usar a página de redefinição de senha do sistema",
-    "RedirectNotice": "Aviso de redirecionamento no login",
-    "RedirectNoticeHelp": "Exibe uma contagem regressiva de 3 segundos para que o usuário possa cancelar o redirecionamento automático para o provedor de identidade",
-    "EmailSuffixDetails": "Se o nome de usuário já for um endereço de e-mail válido, ele será usado sem alterações. Caso contrário, o domínio será acrescentado para formar um endereço como {example}"
+    "RedirectNotice": "Exibir a página de aviso de redirecionamento",
+    "RedirectNoticeHelp": "Uma contagem regressiva de três segundos permite cancelar o redirecionamento. Desative esta opção para ir direto à página de login do provedor",
+    "EmailSuffixDetails": "Se o nome de usuário já for um endereço de e-mail válido, ele será usado sem alterações. Caso contrário, o domínio será acrescentado para formar um endereço como {example}",
+    "RedirectTarget": "Destino do redirecionamento no login",
+    "RedirectAuto": "Seleção automática",
+    "RedirectLocal": "Permanecer na página de login do JumpServer",
+    "RedirectTargetHelp": "Se a seleção for automática ou o provedor escolhido estiver indisponível, será usado o primeiro provedor habilitado da lista"
   },
   "AuthIntegrations": {
     "NoMatches": "Nenhum método de login corresponde à pesquisa",
@@ -5493,7 +5498,8 @@
     "KeywordsHint": "Separe as palavras-chave com espaços para refinar a pesquisa",
     "LocateHint": "Selecione um resultado para ir à configuração destacada",
     "SmsProviderRequired": "Disponível apenas quando {provider} é o provedor de SMS selecionado",
-    "PagesOnly": "No momento, só é possível pesquisar as configurações do sistema pelo nome da página."
+    "PagesOnly": "No momento, só é possível pesquisar as configurações do sistema pelo nome da página.",
+    "LoginRedirectRequired": "Disponível quando o destino do login é automático ou um provedor externo"
   },
   "GlobalSearchScope": "Global",
   "RecentSearches": "Pesquisas recentes",
@@ -5572,7 +5578,7 @@
   "LabelTree": "Árvore de tags",
   "Untagged": "Sem tags",
   "TreeNodeMenuButtonHelp": "Exibe o botão de mais ações do nó. Mesmo com o botão oculto, você pode clicar com o botão direito no nó para abrir o menu.",
-  "TreeShowAllLabels": "Mostrar todas as tags",
+  "TreeShowAllLabels": "Todas as tags",
   "TreeShowAllLabelsHelp": "Incluir tags sem recursos vinculados na lista atual.",
   "PermissionTree": {
     "Direct": "Permissões diretas",
@@ -5679,5 +5685,10 @@
   "NodeMoveTargetLabel": "Nó de destino",
   "PageHelpShow": "Ver instruções",
   "PageHelpHide": "Ocultar instruções",
-  "AnnouncementShow": "Ver anúncio"
+  "AnnouncementShow": "Ver anúncio",
+  "QuickActions": "Ações rápidas",
+  "SearchAndSwitchOrganization": "Busque e clique para trocar",
+  "TableSortUnsorted": "Sem ordenação",
+  "TableSortAscending": "Crescente",
+  "TableSortDescending": "Decrescente"
 }

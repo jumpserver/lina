@@ -4781,11 +4781,12 @@
     "Content": "Nội dung thông báo",
     "Schedule": "Thời gian hiển thị",
     "Enable": "Bật thông báo",
-    "Notice": "Khi thông báo được bật, trong thời gian hiển thị, người dùng sẽ thấy hộp thoại thông báo ở lần đầu mở trang chủ của một trong các mục Bảng điều khiển, Bàn làm việc, Kiểm toán hoặc Tài khoản đặc quyền.",
+    "Notice": "Trong thời gian hiển thị, thông báo tự động mở trên mọi trang đối với người dùng đã đăng nhập.",
     "Title": "Cài đặt thông báo",
-    "NoticeDetails": "Thông báo chỉ hiển thị trong hộp thoại. Nhấp vào dấu × ở góc trên bên phải chỉ đóng hộp thoại lần này. Hộp thoại sẽ mở lại vào lần truy cập bảng điều khiển tiếp theo. Sau khi người dùng nhấp vào “Đã hiểu”, phiên bản này sẽ không tự động mở lại trong trình duyệt hiện tại. Trong thời gian hiển thị, người dùng có thể nhấp vào biểu tượng loa ở ngoài cùng bên phải thanh tiêu đề của bảng điều khiển bất cứ lúc nào để xem lại thông báo. Khi lưu thay đổi đối với tiêu đề, nội dung, URL “Xem thêm” hoặc thời gian hiển thị, hệ thống sẽ phát hành phiên bản mới. Trong thời gian hiển thị, cả những người đã xác nhận hoặc đóng phiên bản cũ cũng sẽ thấy hộp thoại mới khi tải lại một trong các trang chủ này hoặc khi quay lại JumpServer và mở trang.",
+    "NoticeDetails": "Nếu bạn nhấp vào dấu × ở góc trên bên phải, chấm vàng vẫn hiện trên biểu tượng loa ở thanh trên cùng và thông báo sẽ mở lại khi bạn tải lại trang. Khi bạn nhấp vào “Đã hiểu”, chấm vàng biến mất và phiên bản này không còn tự động mở trong trình duyệt hiện tại. Nhấp vào biểu tượng loa để xem lại thông báo. Khi bạn lưu thay đổi đối với tiêu đề, nội dung, liên kết “Xem thêm” hoặc thời gian hiển thị, hệ thống sẽ phát hành phiên bản mới và thông báo lại cho người dùng.",
     "SubjectTitle": "{subject} ({type})",
-    "Acknowledge": "Đã hiểu"
+    "Acknowledge": "Đã hiểu",
+    "Unacknowledged": "Thông báo chưa được xác nhận"
   },
   "TicketSettings": {
     "Title": "Cài đặt phiếu yêu cầu",
@@ -5062,13 +5063,17 @@
     "RegistrationDetails": "Cài đặt này chỉ có hiệu lực khi bật MCP. Khi tắt đăng ký tự động, ứng dụng khách mới không thể tự đăng ký. Các quyền truy cập đã cấp vẫn có hiệu lực"
   },
   "AuthBasicSettings": {
-    "Description": "Thiết lập tên miền email mặc định, liên kết đặt lại mật khẩu và thông báo chuyển hướng khi đăng nhập",
+    "Description": "Thiết lập tên miền email mặc định, liên kết đặt lại mật khẩu và chuyển hướng đăng nhập qua bên thứ ba",
     "EmailSuffix": "Tên miền email mặc định",
     "EmailSuffixHelp": "Nếu nhà cung cấp danh tính không trả về địa chỉ email, hệ thống sẽ dùng tên miền này để tạo địa chỉ email cho người dùng",
     "ForgotPasswordHelp": "Liên kết “Quên mật khẩu” trên trang đăng nhập sẽ mở URL này. Để trống để sử dụng trang đặt lại mật khẩu của hệ thống",
-    "RedirectNotice": "Thông báo chuyển hướng khi đăng nhập",
-    "RedirectNoticeHelp": "Hiển thị đồng hồ đếm ngược 3 giây để người dùng có thể hủy việc tự động chuyển hướng đến nhà cung cấp danh tính",
-    "EmailSuffixDetails": "Nếu tên người dùng đã là một địa chỉ email hợp lệ, hệ thống sẽ dùng nguyên địa chỉ đó. Nếu không, hệ thống sẽ ghép tên người dùng với tên miền để tạo địa chỉ email, ví dụ {example}"
+    "RedirectNotice": "Hiện trang thông báo chuyển hướng",
+    "RedirectNoticeHelp": "Người dùng có thể hủy chuyển hướng trong thời gian đếm ngược 3 giây. Tắt tùy chọn này để đến thẳng trang đăng nhập của nhà cung cấp",
+    "EmailSuffixDetails": "Nếu tên người dùng đã là một địa chỉ email hợp lệ, hệ thống sẽ dùng nguyên địa chỉ đó. Nếu không, hệ thống sẽ ghép tên người dùng với tên miền để tạo địa chỉ email, ví dụ {example}",
+    "RedirectTarget": "Đích chuyển hướng đăng nhập",
+    "RedirectAuto": "Tự động chọn",
+    "RedirectLocal": "Ở lại trang đăng nhập JumpServer",
+    "RedirectTargetHelp": "Khi chọn tự động hoặc khi nhà cung cấp đã chọn không khả dụng, hệ thống sẽ dùng nhà cung cấp đầu tiên được bật trong danh sách"
   },
   "AuthIntegrations": {
     "NoMatches": "Không tìm thấy phương thức đăng nhập phù hợp",
@@ -5495,7 +5500,8 @@
     "KeywordsHint": "Phân tách các từ khóa bằng dấu cách để thu hẹp phạm vi tìm kiếm",
     "LocateHint": "Chọn một kết quả để chuyển đến mục cài đặt được tô sáng",
     "SmsProviderRequired": "Chỉ có thể cấu hình khi chọn {provider} làm nhà cung cấp SMS",
-    "PagesOnly": "Hiện chỉ có thể tìm kiếm cài đặt hệ thống theo tên trang."
+    "PagesOnly": "Hiện chỉ có thể tìm kiếm cài đặt hệ thống theo tên trang.",
+    "LoginRedirectRequired": "Có thể thiết lập khi chọn tự động hoặc chuyển hướng đăng nhập đến nhà cung cấp bên thứ ba"
   },
   "GlobalSearchScope": "Toàn cục",
   "RecentSearches": "Tìm kiếm gần đây",
@@ -5574,7 +5580,7 @@
   "LabelTree": "Cây nhãn",
   "Untagged": "Chưa gắn nhãn",
   "TreeNodeMenuButtonHelp": "Hiện nút thao tác khác trên nút cây. Khi ẩn nút này, bạn vẫn có thể nhấp chuột phải vào nút cây để mở menu.",
-  "TreeShowAllLabels": "Hiển thị tất cả nhãn",
+  "TreeShowAllLabels": "Tất cả nhãn",
   "TreeShowAllLabelsHelp": "Bao gồm cả những nhãn chưa liên kết với tài nguyên nào trong danh sách hiện tại.",
   "PermissionTree": {
     "Direct": "Quyền trực tiếp",
@@ -5681,5 +5687,10 @@
   "NodeMoveTargetLabel": "Nút đích",
   "PageHelpShow": "Xem hướng dẫn",
   "PageHelpHide": "Ẩn hướng dẫn",
-  "AnnouncementShow": "Xem thông báo"
+  "AnnouncementShow": "Xem thông báo",
+  "QuickActions": "Thao tác nhanh",
+  "SearchAndSwitchOrganization": "Tìm tổ chức, nhấp để chuyển",
+  "TableSortUnsorted": "Chưa sắp xếp",
+  "TableSortAscending": "Tăng dần",
+  "TableSortDescending": "Giảm dần"
 }

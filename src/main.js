@@ -61,7 +61,32 @@ function installButtonTooltips(app) {
   Object.defineProperty(app.config.globalProperties, '$hideButtonTooltips', { get: hidden })
   app.config.globalProperties.$tooltipText = tooltipText
   app.config.globalProperties.$tooltipShowDelay = TOOLTIP_SHOW_DELAY
-  app.directive('button-tooltip', createButtonTooltip(hidden))
+  const tooltip = createButtonTooltip(hidden)
+  app.directive('button-tooltip', tooltip)
+
+  // Element Plus creates these buttons outside the header slot. Bind on first use,
+  // before pointerenter or focusin reaches the button, and read its live sort state.
+  const sortButtons = new WeakSet()
+  const bindSortTooltip = ({ target }) => {
+    if (
+      !target.matches?.('.el-table th.is-sortable button.caret-wrapper') ||
+      sortButtons.has(target)
+    ) {
+      return
+    }
+    sortButtons.add(target)
+    const content = () => {
+      const order = target.closest('th')?.getAttribute('aria-sort')
+      if (order === 'ascending') return i18n.global.t('TableSortAscending')
+      if (order === 'descending') return i18n.global.t('TableSortDescending')
+      return i18n.global.t('TableSortUnsorted')
+    }
+    tooltip.mounted(target, { value: { content, hideOnScroll: true }, modifiers: {} })
+  }
+  for (const event of ['pointerover', 'focusin']) {
+    document.addEventListener(event, bindSortTooltip, true)
+    app.onUnmount(() => document.removeEventListener(event, bindSortTooltip, true))
+  }
 }
 
 // Element Plus 的表头筛选菜单也使用 ElTooltip，点击开关无需等待悬停提示的延迟。

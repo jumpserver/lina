@@ -21,9 +21,10 @@
       ref="columnSettingPopover"
       :preferences="popoverColumns"
       :order-locked="config.columnOrder === 'configured'"
-      :pinned-columns="pinnedColumnProps"
+      :pin-states="columnPinStates"
       :url="config.url"
       @close="renderPendingColumns.flush()"
+      @column-pin-toggle="toggleColumnPin"
       @columns-update="handlePopoverColumnsChange"
     />
   </div>
@@ -119,6 +120,9 @@ export default {
     }
   },
   computed: {
+    columnPinStates() {
+      return Object.fromEntries(this.iConfig.columns.map(({ prop, pinState }) => [prop, pinState]))
+    },
     trailingActionsWidth() {
       const last = this.iConfig.columns.at(-1)
       return last?.prop === 'actions' && last.fixed === 'right' ? last.width : '0px'

@@ -12,7 +12,7 @@
   >
     <TreeSidebarToggle
       v-if="sidebar"
-      v-button-tooltip="$t('TreeSidebarCollapse')"
+      v-button-tooltip="{ content: $t('TreeSidebarCollapse'), shortcut: 'C' }"
       expanded
       class="tree-collapse-trigger"
       @click="handleCollapse"
@@ -23,7 +23,7 @@
       <slot name="prepend" />
       <el-button
         v-if="showSearch"
-        v-button-tooltip="$t('TreeActionSearch')"
+        v-button-tooltip="{ content: $t('TreeActionSearch'), shortcut: 'T' }"
         ref="searchButton"
         aria-keyshortcuts="T"
         :aria-expanded="searchVisible"
@@ -319,7 +319,8 @@ defineExpose({
       outline-offset: -2px;
     }
 
-    &.is-focus-returned:focus {
+    &.is-focus-returned:focus,
+    &[data-shortcut-focus]:focus {
       outline: none;
     }
 
@@ -653,10 +654,6 @@ kbd.x-tree-tools__shortcut {
     .el-checkbox__inner {
       width: 14px !important;
       height: 14px !important;
-
-      &::after {
-        height: 7px !important;
-      }
     }
   }
 }

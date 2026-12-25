@@ -1,6 +1,5 @@
 <template>
   <Page v-if="$hasPerm('rbac.view_console')">
-    <template #headingRightSide><Announcement /></template>
     <ConsoleReport :nav="false" :only-charts="true" />
   </Page>
   <Page v-else>
@@ -9,7 +8,6 @@
 </template>
 
 <script>
-import Announcement from '@/components/Widgets/Announcement'
 import Page from '@/layout/components/Page'
 import Page403 from '@/views/403'
 import ConsoleReport from '@/views/reports/console/index.vue'
@@ -18,7 +16,6 @@ export default {
   name: 'Dashboard',
   components: {
     Page,
-    Announcement,
     Page403,
     ConsoleReport
   },

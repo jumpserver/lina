@@ -297,11 +297,7 @@ export default {
 @media (hover: hover) and (pointer: fine) {
   .page:not(.has-tab-navigation)
     > .page-head
-    :deep(
-      .page-heading:not(:hover)
-        :is(.page-heading-left, .page-heading-right)
-        > .page-help-toggle:not(:focus-visible, .is-persistent)
-    ) {
+    :deep(.page-heading:not(:hover) .page-heading-left > .page-help-toggle:not(:focus-visible)) {
     opacity: 0;
     pointer-events: none;
   }
@@ -342,12 +338,12 @@ export default {
 }
 
 .go-back :deep(.el-icon) {
-  width: 18px;
-  height: 18px;
+  width: 1em;
+  height: 1em;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
+  font-size: 16px;
 }
 
 .go-back :deep(.el-icon svg) {

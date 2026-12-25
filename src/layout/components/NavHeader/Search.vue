@@ -624,7 +624,7 @@ export default {
   position: relative;
   display: flex;
   align-items: center;
-  width: var(--search-width);
+  width: var(--expanded-control-width);
   height: 40px;
   padding: 5px 0;
   margin-right: var(--search-margin);
@@ -705,7 +705,7 @@ export default {
   }
 
   &.is-compact {
-    width: var(--search-icon-width);
+    width: var(--compact-control-width);
     margin-right: 0;
 
     .search-trigger {

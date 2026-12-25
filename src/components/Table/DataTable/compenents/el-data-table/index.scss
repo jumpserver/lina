@@ -44,6 +44,15 @@
     background-color: var(--list-table-header-bg-color);
   }
 
+  // Element Plus normally drops this border as soon as the table scrolls.
+  :deep(.el-table .el-table__cell.is-pinned-column.is-last-column) {
+    border-right: var(--el-table-border);
+
+    &.is-column-resizable-header::after {
+      right: -1px;
+    }
+  }
+
   :deep(.el-table__body tr.el-table__row--striped > td.el-table__cell) {
     background-color: var(--list-table-stripe-bg-color);
   }

@@ -9,6 +9,7 @@
 import { isExternal } from '@/utils/secure'
 
 export default {
+  inject: { sidebarTabs: { default: null } },
   props: {
     to: {
       type: String,
@@ -23,7 +24,8 @@ export default {
       if (isExternal(this.to)) {
         return { href: this.to, target: '_blank', rel: 'noopener' }
       }
-      return { to: this.to }
+      const tab = this.sidebarTabs?.get(this.to)
+      return { to: tab ? { path: this.to, query: { tab } } : this.to }
     }
   }
 }

@@ -1,6 +1,5 @@
 <template>
   <Page>
-    <template #headingRightSide><Announcement /></template>
     <div class="home">
       <el-container class="container">
         <el-main class="main">
@@ -40,7 +39,6 @@
 
 <script>
 import Page from '@/layout/components/Page'
-import Announcement from '@/components/Widgets/Announcement'
 import User from './components/User'
 import Ticket from './components/Ticket'
 import Log from './components/LoginLog'
@@ -53,7 +51,6 @@ import { getRequestOrgId } from '@/utils/requestOrg'
 export default {
   name: 'Name',
   components: {
-    Announcement,
     Page,
     User,
     Ticket,

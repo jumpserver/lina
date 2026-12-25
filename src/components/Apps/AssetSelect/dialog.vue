@@ -656,7 +656,7 @@ export default {
   }
 }
 
-.asset-selected-items-popper.el-popper {
+.asset-selected-items-popper.el-popover.el-popper {
   max-width: calc(100vw - 24px);
   padding: 0;
   overflow: hidden;
@@ -675,6 +675,7 @@ export default {
 }
 
 .asset-selected-items {
+  padding-inline: var(--dropdown-inset);
   color: var(--el-text-color-regular);
   background: var(--el-bg-color-overlay, var(--el-bg-color));
 
@@ -689,7 +690,7 @@ export default {
   display: flex;
   align-items: center;
   height: 42px;
-  padding: 0 14px;
+  padding: 0 8px;
   border-bottom: 1px solid var(--el-border-color-lighter);
   font-size: 13px;
   color: var(--el-text-color-primary);
@@ -715,7 +716,7 @@ export default {
 .asset-selected-items__list {
   width: max-content;
   min-width: 100%;
-  padding: 6px;
+  padding-block: 6px;
 }
 
 .asset-selected-items__row {

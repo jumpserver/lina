@@ -53,6 +53,7 @@
       <TreeSettingsGroup
         v-if="setting.listTreeView === 'labels' && treeListSearch?.supportsLabels"
         v-model:enabled="treeListSearch.showAllLabels"
+        divided
         :title="$t('TreeShowAllLabels')"
         toggle-icon="nav-tag"
         :toggle-hint="$t('TreeShowAllLabelsHelp')"
@@ -5035,11 +5036,14 @@ export default {
   }
 }
 
-.x-tree__body:where(:not(.is-asset-tree))
-  :deep(:where(.el-tree--highlight-current) .el-tree-node.is-current > .el-tree-node__content) {
-  color: var(--tree-active-color, var(--el-color-primary-dark-2));
-  --x-tree-row-bg: var(--tree-active-bg, var(--el-color-primary-light-9));
+// Highlight only the label and counts. Drag and operation feedback take precedence.
+.x-tree__body
+  :deep(
+    :where(.el-tree--highlight-current .el-tree-node.is-current > .el-tree-node__content)
+      .x-tree__node-select
+  ) {
   --x-tree-count-color: currentColor;
+  color: var(--el-color-primary);
 }
 
 .x-tree__body
@@ -5109,19 +5113,6 @@ export default {
 }
 
 .x-tree__body.is-asset-tree {
-  // The selected row already paints the background behind touch actions.
-  --tree-active-bg: transparent;
-  --tree-active-color: var(--tree-muted-color);
-
-  // Keep drag source and operation feedback above selection.
-  :deep(
-    :where(.el-tree--highlight-current .el-tree-node.is-current > .el-tree-node__content)
-      .x-tree__node-select
-  ) {
-    --x-tree-count-color: currentColor;
-    color: var(--el-color-primary);
-  }
-
   // Keep the right inset in the node so only the leading space and arrow
   // count as hovering the expand control.
   :deep(.el-tree-node__content) {

@@ -4872,11 +4872,12 @@
     "Content": "Contenu de l’annonce",
     "Schedule": "Période d’affichage",
     "Enable": "Activer l’annonce",
-    "Notice": "Une fois l’annonce activée, elle s’ouvre dans une fenêtre lors de la première visite, pendant la période d’affichage, de la page d’accueil de la console, de l’espace de travail, des audits ou des comptes privilégiés.",
+    "Notice": "Pendant la période d’affichage, l’annonce s’ouvre automatiquement pour les utilisateurs connectés, quelle que soit la page consultée.",
     "Title": "Paramètres des annonces",
-    "NoticeDetails": "L’annonce s’affiche uniquement dans une fenêtre contextuelle. Un clic sur la croix × en haut à droite ferme la fenêtre pour cette visite. Elle se rouvre à la prochaine visite du tableau de bord. Après un clic sur « Compris », cette version ne s’ouvre plus automatiquement dans le navigateur utilisé. Pendant la période d’affichage, l’utilisateur peut à tout moment revoir l’annonce en cliquant sur l’icône de mégaphone tout à droite de l’en-tête du tableau de bord. Toute modification enregistrée de l’objet, du contenu, de l’URL « Voir plus » ou de la période d’affichage publie une nouvelle version. Pendant cette période, même les utilisateurs qui ont confirmé ou fermé la version précédente voient la nouvelle annonce lorsqu’ils actualisent l’une de ces pages ou y accèdent après leur retour dans JumpServer.",
+    "NoticeDetails": "Si vous cliquez sur la croix × en haut à droite, le point jaune reste sur le mégaphone de la barre supérieure et l’annonce s’ouvre à nouveau lorsque vous actualisez la page. Cliquez sur « Compris » pour faire disparaître le point et désactiver l’ouverture automatique de cette version dans ce navigateur. Cliquez sur le mégaphone pour revoir l’annonce. Si vous modifiez l’objet, le contenu, le lien « Voir plus » ou la période d’affichage, l’enregistrement publie une nouvelle version et avertit à nouveau les utilisateurs.",
     "SubjectTitle": "{subject} ({type})",
-    "Acknowledge": "Compris"
+    "Acknowledge": "Compris",
+    "Unacknowledged": "Annonce en attente de confirmation"
   },
   "TicketSettings": {
     "Title": "Paramètres des tickets",
@@ -5153,13 +5154,17 @@
     "RegistrationDetails": "Ce réglage ne s’applique que lorsque MCP est activé. Si vous désactivez l’inscription automatique, les nouveaux clients ne pourront plus s’inscrire eux-mêmes. Les autorisations existantes restent valides"
   },
   "AuthBasicSettings": {
-    "Description": "Définissez le domaine de messagerie par défaut, le lien de réinitialisation du mot de passe et l’avis de redirection à la connexion",
+    "Description": "Définissez le domaine de messagerie par défaut, le lien de réinitialisation du mot de passe et la redirection vers un fournisseur tiers",
     "EmailSuffix": "Domaine de messagerie par défaut",
     "EmailSuffixHelp": "Si le fournisseur d’identité ne transmet pas d’adresse e-mail, une adresse est créée avec ce domaine",
     "ForgotPasswordHelp": "Le lien « Mot de passe oublié ? » de la page de connexion ouvre cette URL. Laissez ce champ vide pour utiliser la page de réinitialisation intégrée",
-    "RedirectNotice": "Avis de redirection à la connexion",
-    "RedirectNoticeHelp": "Affiche un compte à rebours de 3 secondes pour permettre à l’utilisateur d’annuler la redirection automatique vers le fournisseur d’identité",
-    "EmailSuffixDetails": "Si le nom d’utilisateur est une adresse e-mail valide, il est utilisé tel quel. Sinon, le domaine y est ajouté pour former une adresse comme {example}"
+    "RedirectNotice": "Afficher la page de redirection",
+    "RedirectNoticeHelp": "Un compte à rebours de trois secondes permet d’annuler la redirection. Désactivez cette option pour accéder directement à la page de connexion du fournisseur",
+    "EmailSuffixDetails": "Si le nom d’utilisateur est une adresse e-mail valide, il est utilisé tel quel. Sinon, le domaine y est ajouté pour former une adresse comme {example}",
+    "RedirectTarget": "Destination de la redirection à la connexion",
+    "RedirectAuto": "Sélection automatique",
+    "RedirectLocal": "Rester sur la page de connexion de JumpServer",
+    "RedirectTargetHelp": "En mode automatique ou si le fournisseur sélectionné est indisponible, le premier fournisseur activé de la liste est utilisé"
   },
   "AuthIntegrations": {
     "NoMatches": "Aucune méthode de connexion ne correspond à la recherche",
@@ -5586,7 +5591,8 @@
     "KeywordsHint": "Séparez les mots-clés par des espaces pour affiner la recherche",
     "LocateHint": "Sélectionnez un résultat pour accéder au paramètre en surbrillance",
     "SmsProviderRequired": "Disponible uniquement si {provider} est sélectionné comme fournisseur de SMS",
-    "PagesOnly": "Pour le moment, la recherche dans les paramètres système est limitée aux noms de page."
+    "PagesOnly": "Pour le moment, la recherche dans les paramètres système est limitée aux noms de page.",
+    "LoginRedirectRequired": "Disponible si la redirection à la connexion est automatique ou cible un fournisseur tiers"
   },
   "GlobalSearchScope": "Globale",
   "RecentSearches": "Recherches récentes",
@@ -5665,7 +5671,7 @@
   "LabelTree": "Arborescence des étiquettes",
   "Untagged": "Sans étiquette",
   "TreeNodeMenuButtonHelp": "Affiche le bouton d’actions supplémentaires du nœud. Même si vous le masquez, vous pouvez ouvrir le menu par un clic droit sur le nœud.",
-  "TreeShowAllLabels": "Afficher toutes les étiquettes",
+  "TreeShowAllLabels": "Toutes les étiquettes",
   "TreeShowAllLabelsHelp": "Inclure les étiquettes sans ressource associée dans la liste actuelle.",
   "PermissionTree": {
     "Direct": "Autorisations directes",
@@ -5772,5 +5778,10 @@
   "NodeMoveTargetLabel": "Nœud cible",
   "PageHelpShow": "Afficher les instructions",
   "PageHelpHide": "Masquer les instructions",
-  "AnnouncementShow": "Afficher l’annonce"
+  "AnnouncementShow": "Afficher l’annonce",
+  "QuickActions": "Actions rapides",
+  "SearchAndSwitchOrganization": "Rechercher, cliquer pour changer",
+  "TableSortUnsorted": "Non trié",
+  "TableSortAscending": "Croissant",
+  "TableSortDescending": "Décroissant"
 }

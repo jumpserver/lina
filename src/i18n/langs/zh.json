@@ -4838,11 +4838,12 @@
     "Content": "公告内容",
     "Schedule": "展示时间",
     "Enable": "启用公告",
-    "Notice": "公告启用后，用户在展示时间内首次进入控制台、工作台、审计台或特权账号首页时，会看到公告弹窗。",
+    "Notice": "公告生效后，已登录的用户在任意页面都能收到公告弹窗。",
     "Title": "公告设置",
-    "NoticeDetails": "公告仅以弹窗形式展示。点击右上角的 × 只关闭本次弹窗，下次进入仪表盘时会再次弹出。点击「已知晓」后，当前浏览器不再自动弹出这版公告。展示时间内，用户可随时点击仪表盘标题栏最右侧的喇叭图标重新查看。修改主题、正文、查看更多 URL 或展示时间并保存后，系统会发布新版公告。即使用户已确认或关闭旧版公告，在展示时间内刷新上述首页，或重新进入系统并访问这些首页时，仍会看到新版公告弹窗。",
+    "NoticeDetails": "点击右上角的 × 后，顶栏喇叭上的黄色圆点会保留，刷新页面时公告会再次弹出。点击「已知晓」后，圆点消失，当前浏览器不再自动弹出这版公告。点击顶栏喇叭可再次查看。修改主题、正文、「查看更多」链接或展示时间并保存后，系统会发布新版本并重新提醒用户。",
     "SubjectTitle": "{subject}（{type}）",
-    "Acknowledge": "已知晓"
+    "Acknowledge": "已知晓",
+    "Unacknowledged": "公告尚未确认"
   },
   "TicketSettings": {
     "Title": "工单设置",
@@ -5119,13 +5120,17 @@
     "RegistrationDetails": "仅在 MCP 启用时生效。关闭自动注册后，新客户端无法自行注册，已有授权不受影响"
   },
   "AuthBasicSettings": {
-    "Description": "设置默认邮箱后缀、密码找回链接和第三方登录跳转提示",
+    "Description": "设置默认邮箱后缀、密码找回链接和第三方登录跳转方式",
     "EmailSuffix": "默认邮箱后缀",
     "EmailSuffixHelp": "第三方认证未提供邮箱时，用此后缀生成用户的邮箱地址",
     "ForgotPasswordHelp": "登录页的「忘记密码」链接指向此地址。留空时使用系统自带的密码找回页面",
-    "RedirectNotice": "登录跳转提示",
-    "RedirectNoticeHelp": "自动跳转到第三方认证页面前，显示 3 秒倒计时，用户可取消跳转",
-    "EmailSuffixDetails": "如果用户名本身是有效的邮箱地址，系统会直接使用。否则，系统会将用户名与后缀组合成邮箱地址，例如 {example}"
+    "RedirectNotice": "显示登录跳转提示页",
+    "RedirectNoticeHelp": "开启后显示 3 秒倒计时，用户可取消跳转。关闭后直接进入第三方登录页",
+    "EmailSuffixDetails": "如果用户名本身是有效的邮箱地址，系统会直接使用。否则，系统会将用户名与后缀组合成邮箱地址，例如 {example}",
+    "RedirectTarget": "登录跳转目标",
+    "RedirectAuto": "自动选择",
+    "RedirectLocal": "停留在 JumpServer 登录页",
+    "RedirectTargetHelp": "自动选择时，按列表顺序跳转到首个已启用的认证方式。指定的方式不可用时也按此顺序选择"
   },
   "AuthIntegrations": {
     "NoMatches": "没有匹配的认证方式",
@@ -5518,7 +5523,8 @@
     "KeywordsHint": "用空格分隔多个关键词，缩小搜索范围",
     "LocateHint": "选择结果后，自动跳转并高亮对应位置",
     "SmsProviderRequired": "仅在短信服务商为 {provider} 时可配置",
-    "PagesOnly": "当前只能按页面名称搜索系统设置。"
+    "PagesOnly": "当前只能按页面名称搜索系统设置。",
+    "LoginRedirectRequired": "登录跳转目标为「自动选择」或第三方认证方式时可设置"
   },
   "GlobalSearchScope": "全局搜索",
   "RecentSearches": "最近搜索",
@@ -5597,7 +5603,7 @@
   "LabelTree": "标签树",
   "Untagged": "无标签",
   "TreeNodeMenuButtonHelp": "显示节点的“更多操作”按钮。关闭后仍可右击节点打开菜单。",
-  "TreeShowAllLabels": "显示全部标签",
+  "TreeShowAllLabels": "全部标签",
   "TreeShowAllLabelsHelp": "包含当前列表中关联资源数量为 0 的标签",
   "PermissionTree": {
     "Direct": "直接授权",
@@ -5704,5 +5710,10 @@
   "NodeMoveTargetLabel": "目标节点",
   "PageHelpShow": "查看说明",
   "PageHelpHide": "关闭说明",
-  "AnnouncementShow": "查看公告"
+  "AnnouncementShow": "查看公告",
+  "QuickActions": "快速操作",
+  "SearchAndSwitchOrganization": "搜索组织，点击切换",
+  "TableSortUnsorted": "未排序",
+  "TableSortAscending": "升序",
+  "TableSortDescending": "降序"
 }

@@ -12,6 +12,31 @@
   height: 100%;
 }
 
+@mixin menu-chevron {
+  opacity: 0.62;
+
+  > svg {
+    width: 7px;
+    height: 7px;
+    fill: none;
+    transform: rotate(90deg);
+    transition: transform var(--el-transition-duration);
+  }
+}
+
+@mixin check-mark($color: currentColor) {
+  background-color: $color;
+  mask: url('@/icons/svg/tree-check.svg') center / contain no-repeat;
+}
+
+@mixin checkbox-mark($color: var(--el-color-white)) {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: $color;
+  mask: url('@/assets/img/checkbox-check.svg') center / contain no-repeat;
+}
+
 $sidebar-row-inset: 2px;
 
 // Keep the full row clickable while insetting its rounded background.

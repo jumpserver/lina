@@ -2050,7 +2050,7 @@ export default {
 
   .el-select-dropdown__list {
     min-height: 0;
-    padding: 4px;
+    padding: 4px var(--dropdown-inset);
   }
 
   .el-select-dropdown__item {

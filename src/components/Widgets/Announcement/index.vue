@@ -1,36 +1,40 @@
 <template>
   <template v-if="enabled">
-    <button
-      ref="trigger"
-      v-button-tooltip="$t('AnnouncementShow')"
-      type="button"
-      tabindex="0"
-      class="page-help-toggle announcement-toggle"
-      :class="{
-        'is-persistent': modalConfirmed,
-        'is-receiving': collapseStyle,
-        'focus-restored': focusRestored
-      }"
-      :aria-label="$t('AnnouncementShow')"
-      aria-haspopup="dialog"
-      :aria-expanded="dialogVisible"
-      @focus="focusRestored = dialogVisible || !!collapseStyle"
-      @blur="focusRestored = false"
-      @click="dialogVisible = true"
-    >
-      <svg-icon icon-class="page-announcement" />
-    </button>
+    <Teleport v-if="triggerTarget" :to="triggerTarget">
+      <button
+        ref="trigger"
+        v-button-tooltip="$t('AnnouncementShow')"
+        type="button"
+        class="header-menu-trigger announcement-toggle"
+        :class="{
+          'is-unread': !modalConfirmed || collapse?.wasUnread,
+          'is-receiving': collapse,
+          'focus-restored': focusRestored
+        }"
+        :aria-label="$t('AnnouncementShow')"
+        :aria-description="modalConfirmed ? undefined : $t('AnnouncementSettings.Unacknowledged')"
+        aria-haspopup="dialog"
+        :aria-expanded="dialogVisible"
+        @focus="focusRestored = dialogVisible || !!collapse"
+        @blur="focusRestored = false"
+        @click="dialogVisible = true"
+      >
+        <svg-icon icon-class="nav-announcement" />
+      </button>
+    </Teleport>
     <el-dialog
+      v-if="!blocked"
+      :key="activeAnnouncementKey"
       v-model="dialogVisible"
       :close-on-click-modal="modalConfirmed"
       :close-on-press-escape="modalConfirmed"
-      :transition="collapseStyle ? 'announcement-collapse' : undefined"
-      :style="collapseStyle"
+      :transition="collapse ? 'announcement-collapse' : undefined"
+      :style="collapse?.style"
       class="announcement-dialog"
       append-to-body
       center
       destroy-on-close
-      @closed="collapseStyle = null"
+      @closed="collapse = null"
     >
       <template #header="{ titleId, titleClass }">
         <AnnouncementTitle :id="titleId" :class="titleClass" :subject="announcement.subject" />
@@ -56,13 +60,17 @@ import AnnouncementTitle from './AnnouncementTitle.vue'
 export default {
   name: 'Announcement',
   components: { AnnouncementContent, AnnouncementTitle },
+  props: {
+    triggerTarget: { type: Object, default: null },
+    blocked: Boolean
+  },
   emits: ['announcement-modal-confirmed'],
   data() {
     return {
-      pageActive: true,
+      inSchedule: false,
       dialogVisible: false,
       focusRestored: false,
-      collapseStyle: null,
+      collapse: null,
       modalConfirmed: false
     }
   },
@@ -83,17 +91,12 @@ export default {
       }
     },
     enabled() {
-      if (!this.pageActive || !this.currentUser.id || !this.publicSettings.ANNOUNCEMENT_ENABLED) {
-        return false
-      }
-      if (!this.announcement.content && !this.announcement.subject) return false
-      if (this.announcement.date_start === undefined || this.announcement.date_end === undefined) {
-        return true
-      }
-      const now = new Date()
-      const start = new Date(this.announcement.date_start)
-      const end = new Date(this.announcement.date_end)
-      return now >= start && now <= end
+      return Boolean(
+        this.currentUser?.id &&
+        this.publicSettings.ANNOUNCEMENT_ENABLED &&
+        this.inSchedule &&
+        (this.announcement.content || this.announcement.subject)
+      )
     },
     announcementVersion() {
       // Older configured announcements may lack a publication ID. Store only a digest.
@@ -104,23 +107,52 @@ export default {
     }
   },
   watch: {
+    blocked(blocked) {
+      if (blocked) this.collapse = null
+    },
+    announcement: {
+      immediate: true,
+      handler: 'updateSchedule'
+    },
     activeAnnouncementKey: {
       immediate: true,
       handler(key) {
-        this.collapseStyle = null
+        this.collapse = null
         this.modalConfirmed = key !== null && this.isModalConfirmed()
         this.dialogVisible = key !== null && !this.modalConfirmed
       }
     }
   },
-  // A cached dashboard starts a new visit even when the announcement hasn't changed.
-  activated() {
-    this.pageActive = true
+  mounted() {
+    window.addEventListener('storage', this.syncConfirmation)
+    document.addEventListener('visibilitychange', this.updateSchedule)
   },
-  deactivated() {
-    this.pageActive = false
+  beforeUnmount() {
+    clearTimeout(this.scheduleTimer)
+    window.removeEventListener('storage', this.syncConfirmation)
+    document.removeEventListener('visibilitychange', this.updateSchedule)
   },
   methods: {
+    updateSchedule() {
+      clearTimeout(this.scheduleTimer)
+      const { date_start: start, date_end: end } = this.announcement
+      const from = start ? Date.parse(start) : -Infinity
+      const until = end ? Date.parse(end) : Infinity
+      const now = Date.now()
+      this.inSchedule = from <= now && now <= until
+      // Re-evaluate only at publication and expiry, even if the user stays on the page.
+      const next = now < from ? from : until + 1
+      if (Number.isFinite(next) && next > now) {
+        this.scheduleTimer = setTimeout(this.updateSchedule, Math.min(next - now, 2147483647))
+      }
+    },
+    syncConfirmation(event) {
+      if (!this.enabled || event.key !== this.modalConfirmedKey || this.modalConfirmed) return
+      if (event.newValue === this.announcementVersion) {
+        this.modalConfirmed = true
+        this.dialogVisible = false
+      }
+    },
     onModalConfirm(event) {
       const dialog = event.currentTarget.closest('.announcement-dialog')
       const trigger = this.$refs.trigger
@@ -128,9 +160,13 @@ export default {
         // The dialog is teleported to body. Measure both centers in viewport coordinates.
         const from = dialog.getBoundingClientRect()
         const to = trigger.getBoundingClientRect()
-        this.collapseStyle = {
-          '--announcement-dx': `${to.left - from.left + (to.width - from.width) / 2}px`,
-          '--announcement-dy': `${to.top - from.top + (to.height - from.height) / 2}px`
+        this.collapse = {
+          // Save the acknowledgement now, but keep the dot until the dialog finishes closing.
+          wasUnread: !this.modalConfirmed,
+          style: {
+            '--announcement-dx': `${to.left - from.left + (to.width - from.width) / 2}px`,
+            '--announcement-dy': `${to.top - from.top + (to.height - from.height) / 2}px`
+          }
         }
       }
       this.dialogVisible = false
@@ -158,30 +194,38 @@ export default {
 $collapse-duration: 360ms;
 
 .announcement-toggle {
-  // Extend the hit area equally around the 26px surface, keeping its right edge aligned.
-  $hit-inset: 7px;
   position: relative;
-  width: 26px + 2 * $hit-inset;
-  height: 26px + 2 * $hit-inset;
-  margin-inline-end: -$hit-inset;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: calc(50% - 12px);
+    left: calc(50% + 6px);
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: #ffcf3d;
+    box-shadow: 0 0 0 1px var(--banner-bg);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &.is-unread::after {
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    outline: 2px solid white;
+    outline-offset: -3px;
+  }
 
   // Escape restores focus before the dialog finishes closing.
   &.focus-restored:focus {
     outline: none;
-  }
-
-  .svg-icon {
-    position: relative;
-    @include announcement.icon;
-  }
-
-  &:hover::before {
-    content: '';
-    position: absolute;
-    inset: $hit-inset;
-    border-radius: inherit;
-    background-color: var(--el-fill-color);
-    pointer-events: none;
   }
 }
 
@@ -196,6 +240,10 @@ $collapse-duration: 360ms;
 
   .announcement-toggle.is-receiving .svg-icon {
     animation: announcement-receive $collapse-duration ease-in-out;
+  }
+
+  .announcement-toggle:not(.is-unread)::after {
+    transition: opacity 240ms ease-out;
   }
 }
 
