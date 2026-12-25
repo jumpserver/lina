@@ -118,7 +118,12 @@ export default {
       method: 'get',
       meta: {},
       iConfig: {},
-      autoConfig: {},
+      columnOptions: null,
+      refreshUrlColumns: _.debounce(() => {
+        if (!this.isDeactivated && this.inited && this.config.url) {
+          this.optionUrlMetaAndGenCols({ reload: false })
+        }
+      }, 200),
       cleanedColumnsShow: {},
       totalColumns: [],
       popoverColumns: {
@@ -145,15 +150,21 @@ export default {
     pinningDisabled() {
       this.refreshPinningAvailability()
     },
-    'config.url': {
-      handler: _.debounce(function (newUrl, oldUrl) {
-        if (this.isDeactivated || !this.inited || !newUrl || newUrl === oldUrl) {
-          return
-        }
-
-        this.optionUrlMetaAndGenCols({ reload: false })
-        this.$log.debug('AutoDataTable URL change found')
-      }, 200)
+    'config.url'(url) {
+      // 节点筛选只改变行数据，复用已有列和列宽，由底层表格统一防抖加载。
+      if (
+        this.config.hasTreeFilter &&
+        this.inited &&
+        !this.isDeactivated &&
+        url &&
+        this.iConfig.url?.split(/[?#]/, 1)[0] === url.split(/[?#]/, 1)[0] &&
+        _.isEqual(this.columnOptions, _.omit(this.config, 'url'))
+      ) {
+        this.refreshUrlColumns.cancel()
+        this.iConfig.url = url
+        return
+      }
+      this.refreshUrlColumns()
     },
     config: {
       immediate: false,
@@ -198,6 +209,7 @@ export default {
     this.initializeStaticColumnWidths()
   },
   beforeUnmount() {
+    this.refreshUrlColumns.cancel()
     this.clearCellWheelGesture()
     if (this.pinningMediaQuery) {
       if (typeof this.pinningMediaQuery.removeEventListener === 'function') {
@@ -540,6 +552,9 @@ export default {
       })
     },
     generateTotalColumns() {
+      if (this.config.hasTreeFilter) {
+        this.columnOptions = _.omit(this.config, 'url')
+      }
       const generator = new TableColumnsGenerator(this.config, this.meta, this)
       this.totalColumns = generator.generateColumns()
       this.config.columns = this.totalColumns
