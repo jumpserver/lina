@@ -6191,6 +6191,13 @@
     "ScriptsAndPlaybooks": "Tập lệnh và Playbook",
     "JobsMenu": "Tác vụ",
     "ResourcesMenu": "Tài nguyên",
-    "ScriptsMenu": "Tập lệnh và Playbook"
+    "ScriptsMenu": "Tập lệnh và Playbook",
+    "AllJobs": "Tất cả công việc",
+    "Favorites": "Mục yêu thích",
+    "Favorite": "Thêm vào mục yêu thích",
+    "Schedules": "Công việc theo lịch",
+    "FromTemplate": "Tạo từ mẫu",
+    "Resources": "Quản lý tài nguyên",
+    "Jobs": "Công việc"
   }
 }

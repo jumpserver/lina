@@ -6214,6 +6214,13 @@
     "ScriptsAndPlaybooks": "脚本与 Playbook",
     "JobsMenu": "作业管理",
     "ResourcesMenu": "作业资源",
-    "ScriptsMenu": "脚本管理"
+    "ScriptsMenu": "脚本管理",
+    "AllJobs": "全部作业",
+    "Favorites": "我的收藏",
+    "Favorite": "加入收藏",
+    "Schedules": "定时任务",
+    "FromTemplate": "从模板创建",
+    "Resources": "资源管理",
+    "Jobs": "作业"
   }
 }

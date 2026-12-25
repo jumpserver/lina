@@ -6188,6 +6188,13 @@
     "ScriptsAndPlaybooks": "Скрипты и Playbook",
     "JobsMenu": "Задания",
     "ResourcesMenu": "Ресурсы",
-    "ScriptsMenu": "Скрипты и Playbook"
+    "ScriptsMenu": "Скрипты и Playbook",
+    "AllJobs": "Все задания",
+    "Favorites": "Избранное",
+    "Favorite": "Добавить в избранное",
+    "Schedules": "Задания по расписанию",
+    "FromTemplate": "Создать из шаблона",
+    "Resources": "Управление ресурсами",
+    "Jobs": "Задания"
   }
 }

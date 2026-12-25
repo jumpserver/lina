@@ -700,6 +700,7 @@ export default {
   },
   async mounted() {
     const query = this.$route.name === 'JobCreate' ? this.$route.query : {}
+    if (query.scheduled === '1') this.initial.is_periodic = true
     const type = query._type || query.type
     switch (type) {
       case 'adhoc':

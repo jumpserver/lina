@@ -228,6 +228,12 @@ const actions = {
     if (changed) select(context, linked.ref)
     await dispatch('ensure', { route: to })
     if (!linked) return true
+    // Collection pages have no workspace-bound cache. The section layout mounts
+    // a fresh router view, so entering a job keeps the collection in browser history.
+    if (from?.meta?.joined && to.meta?.sectionNav) {
+      if (linked.ref && state.currentRef !== linked.ref) return false
+      return { ...linked.location, replace: false }
+    }
     if (changed && from?.matched?.length) {
       reloadAt(getRouter().resolve(linked.location).fullPath)
       return false

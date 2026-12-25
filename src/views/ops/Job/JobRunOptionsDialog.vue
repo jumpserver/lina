@@ -23,6 +23,7 @@
 </template>
 
 <script>
+import { rowRequest } from '@/utils/jms/opsWorkspace'
 import Dialog from '@/components/Dialog'
 import AutoDataForm from '@/components/Form/AutoDataForm/index.vue'
 import { useVModel } from '@/utils/vue/useVModel'
@@ -60,6 +61,7 @@ export default {
       if (inventory) {
         try {
           const data = await this.$axios.get(`${INVENTORIES_URL}${inventory}/bindings/`, {
+            ...rowRequest(this.item.workspace_id),
             params: { revision: this.item.inventory_revision || 'latest' },
             disableFlashErrorMsg: true
           })

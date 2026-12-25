@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { parse } from '@vue/compiler-sfc'
+import { rowRequest } from '../src/utils/jms/opsWorkspace.js'
 import { revisionUrl } from '../src/utils/jms/resourceRevisions.js'
 import { rerunState } from '../src/utils/jms/executionHosts.js'
 import { unpackRunOptions, runOptionOverrides } from '../src/utils/jms/runOptions.js'
@@ -15,8 +16,9 @@ async function methodsOf(file, imports) {
   return new Function(...Object.keys(imports), 'return {' + body)(...Object.values(imports)).methods
 }
 
-const jobs = await methodsOf('Job/index.vue', { revisionUrl, openTaskPage() {} })
+const jobs = await methodsOf('Job/index.vue', { revisionUrl, rowRequest, openTaskPage() {} })
 const options = await methodsOf('Job/JobRunOptionsDialog.vue', {
+  rowRequest,
   runOptionOverrides,
   groupLimitExamples,
   groupNames,
@@ -191,4 +193,51 @@ test('retry latest requests its own secrets and submits only the prompted values
     { scope: 'failed', revision: 'latest', secrets: { token: 'sample' } },
     { scope: 'all', revision: 'source' }
   ])
+})
+
+test('a run from all jobs keeps the row workspace across the parameter dialog', async () => {
+  const requests = []
+  const vm = {
+    ...jobs,
+    $axios: {
+      async get(url, config) {
+        requests.push([url, config.headers])
+        return { parameters: [{ var_name: 'path' }] }
+      },
+      async post(url, data, config) {
+        requests.push([url, data, config.headers])
+        return { task_id: 'one' }
+      }
+    }
+  }
+  await vm.startRun('A', { revision: 2 }, undefined, 'team-id')
+  assert.equal(vm.pendingRun.query, 'job=A&workspace=team-id&revision=2')
+  vm.item = { id: 'B', workspace_id: 'another' }
+  await vm.runJobWithParams({ path: '/tmp' })
+  const headers = { 'X-JMS-WORKSPACE': 'team-id' }
+  assert.deepEqual(requests, [
+    ['/api/v1/ops/variables/form-data/?job=A&workspace=team-id&revision=2', headers],
+    ['/api/v1/ops/job-executions/', {job: 'A',revision:2,parameters:{path:'/tmp'}},headers]
+  ])
+})
+
+test('removing a favorite refreshes the collection and double clicks send one request', async () => {
+  let posts = 0
+  let reloads = 0
+  const vm = {
+    ...jobs, favorites:true, favoriting: new Set(),
+    $refs: {list: {reloadTable: () => reloads++}},
+    $axios: {async post(url, body, config) {
+      posts++
+      assert.equal(url, '/api/v1/ops/job-templates/A/favorite/')
+      assert.deepEqual(body,{favorite:false})
+      assert.equal(config.headers['X-JMS-WORKSPACE'],'team-id')
+      return { is_favorite: false }
+    }}
+  }
+  const row = {id:'A',workspace_id:'team-id', is_favorite:true}
+  await Promise.all([vm.toggleFavorite(row),vm.toggleFavorite(row)])
+  assert.equal(posts,1)
+  assert.equal(reloads,1)
+  assert.equal(row.is_favorite,false)
 })

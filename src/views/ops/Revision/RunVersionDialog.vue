@@ -39,6 +39,7 @@
 </template>
 
 <script>
+import { rowRequest } from '@/utils/jms/opsWorkspace'
 import Dialog from '@/components/Dialog'
 import { useVModel } from '@/utils/vue/useVModel'
 import {
@@ -89,7 +90,10 @@ export default {
     }
   },
   async mounted() {
-    this.revisions = await this.$axios.get(revisionsUrl('jobTemplate', this.item.id))
+    this.revisions = await this.$axios.get(
+      revisionsUrl('jobTemplate', this.item.id),
+      rowRequest(this.item.workspace_id)
+    )
   },
   methods: {
     submit() {

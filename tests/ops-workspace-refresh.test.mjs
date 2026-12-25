@@ -66,3 +66,14 @@ test('a missing joined team switches to personal only on confirmed loss of acces
     assert.deepEqual(ctx.saved, missing ? ['personal'] : [])
   }
 })
+
+test('opening a workspace from all jobs keeps the collection in browser history', async () => {
+  const ctx = setup(() => assert.fail('unexpected reload'))
+  ctx.state.currentRef = 'personal'
+  const result = await ctx.dispatch('enter', {
+    from: { path: '/jobs/all', matched: [{}], meta: { joined: true } },
+    to: { path: '/jobs/job-templates/create', meta: { sectionNav: true }, query: { workspace: team.id, type: 'playbook' } }
+  })
+  assert.equal(ctx.state.currentRef,team.id)
+  assert.deepEqual(result,{path:'/jobs/job-templates/create',query:{type:'playbook'},hash:'',replace:false})
+})

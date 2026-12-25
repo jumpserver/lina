@@ -546,12 +546,12 @@ test('switching workspaces leaves the records of the previous one', () => {
   assert.equal(workspaceSwitchPath(`/jobs/scripts/${UUID}`, 'personal'), '/jobs/scripts')
   assert.equal(workspaceSwitchPath(`/jobs/projects/${UUID}/update`, UUID), '/jobs/projects')
   assert.equal(workspaceSwitchPath('/jobs/executions/12', UUID), '/jobs/executions')
-  assert.equal(workspaceSwitchPath('/jobs/', UUID), '/jobs/overview')
-  // Team-only pages fall back to the overview in the personal workspace.
-  assert.equal(workspaceSwitchPath('/jobs/pool', 'personal'), '/jobs/overview')
+  assert.equal(workspaceSwitchPath('/jobs/', UUID), '/jobs/job-templates')
+  // Team-only pages fall back to the job list in the personal workspace.
+  assert.equal(workspaceSwitchPath('/jobs/pool', 'personal'), '/jobs/job-templates')
   assert.equal(workspaceSwitchPath('/jobs/members', UUID), '/jobs/members')
-  assert.equal(workspaceSwitchPath('/workbench/home', UUID), '/jobs/overview')
-  assert.equal(workspaceSwitchPath(undefined, UUID), '/jobs/overview')
+  assert.equal(workspaceSwitchPath('/workbench/home', UUID), '/jobs/job-templates')
+  assert.equal(workspaceSwitchPath(undefined, UUID), '/jobs/job-templates')
 })
 
 test('refs resolve in the workspace list', () => {
@@ -574,9 +574,9 @@ test('former job center pages map to the job console', () => {
       ? `${target}?${new URLSearchParams(targetQuery)}`
       : target
   }
-  assert.equal(go('/workbench/ops'), '/jobs/overview')
+  assert.equal(go('/workbench/ops'), '/jobs/all')
   assert.equal(go('/workbench/ops', { tab: 'library' }), '/jobs/library')
-  assert.equal(go('/workbench/ops', { tab: 'workspaces' }), '/jobs/overview')
+  assert.equal(go('/workbench/ops', { tab: 'workspaces' }), '/jobs/all')
   assert.equal(go('/workbench/ops/job/create', { type: 'playbook' }), '/jobs/job-templates/create?type=playbook&workspace=personal')
   assert.equal(go('/workbench/ops/command/c1'), '/jobs/scripts/c1?workspace=personal')
   assert.equal(go('/workbench/ops/playbook/p1'), '/jobs/projects/p1?workspace=personal')

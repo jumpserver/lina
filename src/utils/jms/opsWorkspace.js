@@ -8,7 +8,7 @@ export const WORKSPACE_ACTIONS = ['view', 'run', 'edit', 'stop', 'manage']
 // is chosen in the sidebar and kept per user and organization; it is not part of the
 // path. Links name a workspace with `?workspace=<id|personal>`.
 export const JOB_CONSOLE_PATH = '/jobs'
-export const JOB_CONSOLE_HOME = `${JOB_CONSOLE_PATH}/overview`
+export const JOB_CONSOLE_HOME = `${JOB_CONSOLE_PATH}/job-templates`
 export const WORKSPACE_QUERY = 'workspace'
 export const PERSONAL_WORKSPACE_REF = 'personal'
 
@@ -65,6 +65,7 @@ export function workspaceStorageKey(userId, orgId) {
  */
 export function workspaceHeaderForRoute(route, currentRef) {
   if (!isJobConsolePath(route?.path)) return null
+  if (route.meta?.joined) return ''
   const ref = normalizeWorkspaceRef(currentRef)
   return !ref || ref === PERSONAL_WORKSPACE_REF ? '' : ref
 }
@@ -88,7 +89,7 @@ export function workspaceFromLocation(to) {
 /**
  * The page to reload after switching workspaces, like switching organizations: records of
  * the previous workspace are left (ids are cut from the path, the query is dropped), and
- * team-only pages fall back to the overview in the personal workspace.
+ * team-only pages fall back to the job list in the personal workspace.
  */
 export function workspaceSwitchPath(path, ref) {
   let target = String(path || '')
@@ -324,7 +325,7 @@ export function legacyJobCenterLocation(to) {
     if (LEGACY_SHARED_PAGES.includes(tab)) {
       return { path: `${JOB_CONSOLE_PATH}/${tab}`, query, hash }
     }
-    return { path: JOB_CONSOLE_HOME, query, hash }
+    return { path: '/jobs/all', query, hash }
   }
   if (LEGACY_SHARED_PAGES.includes(head)) {
     return { path: `${JOB_CONSOLE_PATH}/${head}`, query, hash }
@@ -361,4 +362,41 @@ export function legacyConsoleOpsLocation(to) {
   const page = LEGACY_CONSOLE_OPS_PAGES[head] || LEGACY_CONSOLE_OPS_PAGES.workspaces
   if (rest.length && page.base) return { path: `${page.base}/${rest.join('/')}`, query, hash }
   return { path: page.list, query: { ...query, tab: page.tab }, hash }
+}
+
+// An aggregate list has no active workspace. Pin requests to the selected row,
+// including the explicit personal fallback for records predating workspaces.
+export function rowRequest(workspaceId) {
+  if (workspaceId === undefined) return {}
+  return workspaceId
+    ? { headers: { [WORKSPACE_HEADER]: workspaceId }, skipWorkspaceCheck: true }
+    : { workspace: false }
+}
+
+export function rowWorkspace(vm, row) {
+  const spaces = vm.$store.getters['opsWorkspace/workspaces']
+  if (!row.workspace_id) return resolveWorkspaceRef(spaces, PERSONAL_WORKSPACE_REF)
+  return spaces.find((space) => space.id === row.workspace_id)
+}
+
+export function rowLocation(vm, row, name) {
+  const space = rowWorkspace(vm, row)
+  const workspace = space ? workspaceRef(space) : row.workspace_id
+  return { name, params: { id: row.id }, query: { workspace } }
+}
+
+export function workspaceColumn(vm) {
+  return {
+    label: vm.$t('Workspace'),
+    minWidth: '130px',
+    showOverflowTooltip: true,
+    formatter(row) {
+      const space = rowWorkspace(vm, row)
+      if (!space) return vm.$t('OpsWorkspace.Unavailable')
+      if (!isTeamWorkspace(space)) return vm.$t('OpsWorkspace.Personal')
+      return vm.$store.getters.currentOrgIsRoot && space.org_name
+        ? space.name + ' (' + space.org_name + ')'
+        : space.name
+    }
+  }
 }

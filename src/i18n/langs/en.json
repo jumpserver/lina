@@ -6214,6 +6214,13 @@
     "ScriptsAndPlaybooks": "Scripts and Playbooks",
     "JobsMenu": "Jobs",
     "ResourcesMenu": "Resources",
-    "ScriptsMenu": "Scripts and Playbooks"
+    "ScriptsMenu": "Scripts and Playbooks",
+    "AllJobs": "All jobs",
+    "Favorites": "My favorites",
+    "Favorite": "Add to favorites",
+    "Schedules": "Scheduled jobs",
+    "FromTemplate": "From template",
+    "Resources": "Resources",
+    "Jobs": "Jobs"
   }
 }

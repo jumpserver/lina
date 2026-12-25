@@ -14,6 +14,7 @@
 </template>
 
 <script lang="jsx">
+import { rowLocation, workspaceColumn } from '@/utils/jms/opsWorkspace'
 import { GenericListPage } from '@/layout/components'
 import { openTaskPage } from '@/utils/jms/index'
 import ExecutionDetailDialog from '@/views/ops/Execution/ExecutionDetail'
@@ -26,13 +27,21 @@ export default {
     ExecutionDetailDialog
   },
   data() {
+    const joined = this.$route.meta.joined
+    const openExecution = (row) =>
+      this.$router.push(
+        joined
+          ? rowLocation(this, row, 'ExecutionDetail')
+          : { name: 'ExecutionDetail', params: { id: row.id } }
+      )
     return {
       item: {},
       uploadDialogVisible: false,
       showExecutionDetailDialog: false,
       tableConfig: {
-        url: '/api/v1/ops/job-executions/',
+        url: '/api/v1/ops/job-executions/' + (joined ? '?workspace_scope=joined' : ''),
         columnsExclude: [
+          ...(joined ? [] : ['workspace_id']),
           'summary',
           'parameters',
           'timedelta',
@@ -41,10 +50,11 @@ export default {
           'is_draft_run'
         ],
         columnsShow: {
-          min: ['material', 'actions'],
+          min: ['material', ...(joined ? ['workspace_id'] : []), 'actions'],
           default: [
             'id',
             'material',
+            ...(joined ? ['workspace_id'] : []),
             'job_type',
             'template_revision',
             'trigger',
@@ -57,6 +67,7 @@ export default {
           ]
         },
         columnsMeta: {
+          workspace_id: workspaceColumn(this),
           material: {
             width: '144px',
             fitWidth: true,
@@ -75,7 +86,9 @@ export default {
                     {row.retry_scope?.label || this.$t('OpsExecutionHosts.Rerun')}
                   </el-tag>
                 ) : null}
-                <span>{row.material}</span>
+                <el-link type="primary" underline="never" onClick={() => openExecution(row)}>
+                  {row.material || row.id}
+                </el-link>
               </span>
             )
           },
@@ -83,7 +96,10 @@ export default {
             width: '164px',
             formatter: detailFormatter,
             formatterArgs: {
-              drawer: true,
+              drawer: !joined,
+              ...(joined && {
+                onClick: ({ row }) => openExecution(row)
+              }),
               route: 'ExecutionDetail'
             }
           },

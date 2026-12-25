@@ -129,8 +129,9 @@ export function describeRunOptions(options) {
       items.push({ key, value: options[key].join(', ') })
     }
   }
-  if (options.verbosity)
+  if (options.verbosity) {
     items.push({ key: 'verbosity', value: `-${'v'.repeat(options.verbosity)}` })
+  }
   return items
 }
 

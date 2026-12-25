@@ -5,13 +5,11 @@
         <Organization :key="isCollapse" class="organization" :is-collapse="isCollapse" />
       </div>
       <ViewSwitcher />
-      <!-- A view may add its own selector under the view switcher (the job console workspace). -->
-      <div v-if="sidebarHeader" class="sidebar-view-header">
-        <component :is="sidebarHeader" :is-collapse="isCollapse" />
-      </div>
     </div>
     <el-scrollbar ref="menuScroll" class="menu-wrap">
+      <component :is="sidebarMenu" v-if="sidebarMenu" :is-collapse="isCollapse" />
       <el-menu
+        v-else
         ref="menu"
         active-text-color="var(--menu-text-active)"
         background-color="var(--menu-bg)"
@@ -80,8 +78,8 @@ export default {
       }
       return routes
     },
-    sidebarHeader() {
-      return this.currentViewRoute?.meta?.sidebarHeader || null
+    sidebarMenu() {
+      return this.currentViewRoute?.meta?.sidebarMenu || null
     },
     defaultOpensMenu() {
       return []
@@ -132,7 +130,7 @@ export default {
     async revealActiveMenu() {
       await this.$nextTick()
       const wrap = this.$refs.menuScroll?.wrapRef
-      const selected = wrap?.querySelector('.el-menu-item.is-active')
+      const selected = wrap?.querySelector('.el-menu-item.is-active, [aria-current=page]')
       if (!selected?.offsetHeight) return
       // Only move the menu, and only if the active link lies outside its viewport.
       const item = selected.getBoundingClientRect()
@@ -155,8 +153,7 @@ export default {
     justify-content: center;
     align-items: center;
 
-    .sidebar-organization,
-    .sidebar-view-header {
+    .sidebar-organization {
       container-type: inline-size;
       width: 100%;
       padding: 0 8px;

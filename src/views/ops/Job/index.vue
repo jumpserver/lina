@@ -1,6 +1,12 @@
 <template>
   <Page>
+    <template #headingRightSide>
+      <JobCreateMenu :joined="joined" :scheduled="scheduled" />
+    </template>
     <GenericListTable
+      ref="list"
+      activation-refresh="always"
+      reload-order-query=""
       :quick-filters="quickFilters"
       :header-actions="headerActions"
       :create-drawer="createDrawer"
@@ -41,6 +47,14 @@
 </template>
 
 <script lang="jsx">
+import {
+  getWorkspacePerms,
+  rowLocation,
+  rowRequest,
+  rowWorkspace,
+  workspaceColumn
+} from '@/utils/jms/opsWorkspace'
+import JobCreateMenu from './JobCreateMenu.vue'
 import { Page } from '@/layout/components'
 import { jobSourceLabel, jobSourceOptions } from '@/utils/jms/jobSource'
 import JobRunOptionsDialog from '@/views/ops/Job/JobRunOptionsDialog.vue'
@@ -61,6 +75,7 @@ import {
 export default {
   components: {
     Page,
+    JobCreateMenu,
     GenericListTable,
     LibraryItemDialog,
     JobRunOptionsDialog,
@@ -70,9 +85,27 @@ export default {
   data() {
     const perms = this.$store.getters['opsWorkspace/perms']
     const isRootOrg = this.$store.getters.currentOrgIsRoot
-    const canRun = () =>
-      this.$hasPerm('ops.add_jobexecution') && !isRootOrg && perms.run && !this.runBusy
+    const joined = Boolean(this.$route.meta.joined)
+    const recent = this.$route.name === 'RecentJobs'
+    const favorites = this.$route.name === 'FavoriteJobs'
+    const scheduled = ['ScheduledJobs', 'WorkspaceSchedules'].includes(this.$route.name)
+    const query = new URLSearchParams()
+    if (joined) query.set('workspace_scope', 'joined')
+    if (recent) query.set('recent', '1')
+    if (favorites) query.set('favorites', '1')
+    if (scheduled) query.set('is_periodic', 'true')
+    const permissions = (row) => (joined ? getWorkspacePerms(rowWorkspace(this, row)) : perms)
+    const canRun = ({ row }) =>
+      this.$hasPerm('ops.add_jobexecution') && !isRootOrg && permissions(row).run && !this.runBusy
+    const canEdit = (row) =>
+      this.$hasPerm('ops.change_jobtemplate') && !isRootOrg && permissions(row).edit
+    const scope = joined ? ['workspace_id'] : []
+    const lastRun = recent ? 'last_used' : 'date_last_run'
     return {
+      joined,
+      scheduled,
+      favorites,
+      favoriting: new Set(),
       createDrawer: () => import('@/views/ops/Job/JobUpdateCreate.vue'),
       detailDrawer: () => import('@/views/ops/Job/JobDetail/index.vue'),
       item: {},
@@ -86,45 +119,73 @@ export default {
         }
       ],
       tableConfig: {
-        url: '/api/v1/ops/job-templates/',
+        url: '/api/v1/ops/job-templates/' + (query.size ? '?' + query : ''),
         columnsShow: {
-          min: ['name', 'actions'],
+          min: ['is_favorite', 'name', ...scope, 'actions'],
           default: [
+            'is_favorite',
             'name',
+            ...scope,
             'type',
-            'latest_revision',
-            'asset_amount',
-            'average_time_cost',
-            'summary',
-            ...(perms.isTeam ? ['owner'] : []),
-            'periodic_display',
-            'date_last_run',
+            ...(scheduled
+              ? ['periodic_display', 'owner', 'run_as']
+              : ['latest_revision', 'asset_amount']),
+            'last_status',
+            lastRun,
             'actions'
           ]
         },
         columns: [
+          'is_favorite',
           'name',
+          ...scope,
           'type',
           'latest_revision',
+          'last_status',
           'summary',
           'average_time_cost',
           'asset_amount',
           'is_periodic',
           'periodic_display',
-          ...(perms.isTeam ? ['owner', 'run_as'] : []),
-          'date_last_run',
+          ...(joined || perms.isTeam || scheduled ? ['owner', 'run_as'] : []),
+          lastRun,
           'comment',
           'date_updated',
           'date_created',
           'actions'
         ],
         columnsMeta: {
+          workspace_id: workspaceColumn(this),
+          is_favorite: {
+            label: '★',
+            width: '48px',
+            align: 'center',
+            sortable: false,
+            formatter: (row) => (
+              <button
+                type="button"
+                class={['favorite-toggle', { marked: row.is_favorite }]}
+                aria-label={this.$t(row.is_favorite ? 'RemoveFavorite' : 'OpsJobConsole.Favorite')}
+                aria-pressed={row.is_favorite}
+                disabled={this.favoriting.has(row.id)}
+                onClick={(event) => {
+                  event.stopPropagation()
+                  this.toggleFavorite(row)
+                }}
+              >
+                <svg-icon icon-class={row.is_favorite ? 'action-star-filled' : 'action-star'} />
+              </button>
+            )
+          },
           latest_revision: revisionColumnMeta(this),
           name: {
             minWidth: '140px',
             formatter: DetailFormatter,
             formatterArgs: {
               can: true,
+              ...(joined && {
+                onClick: ({ row }) => this.$router.push(rowLocation(this, row, 'JobDetail'))
+              }),
               getRoute: ({ row }) => ({
                 name: 'JobDetail',
                 params: { id: row.id }
@@ -181,7 +242,26 @@ export default {
               return row.assets.length
             }
           },
-          date_last_run: {
+          last_status: {
+            label: this.$t('Status'),
+            width: '100px',
+            formatter: ({ last_status: status }) => {
+              if (!status) return '-'
+              const type = {
+                success: 'success',
+                running: 'primary',
+                timeout: 'warning',
+                failed: 'danger'
+              }
+              return (
+                <el-tag type={type[status.value]} size="small" disable-transitions>
+                  {status.label}
+                </el-tag>
+              )
+            }
+          },
+          [lastRun]: {
+            label: this.$t(recent ? 'RecentlyUsed' : 'LatestExecution'),
             width: '140px',
             formatter: DateFormatter,
             formatterArgs: { relative: true }
@@ -190,9 +270,12 @@ export default {
             formatter: ActionsFormatter,
             formatterArgs: {
               hasUpdate: true,
-              canUpdate: this.$hasPerm('ops.change_jobtemplate') && !isRootOrg && perms.edit,
+              canUpdate: ({ row }) => canEdit(row),
+              ...(joined && {
+                onUpdate: ({ row }) => this.$router.push(rowLocation(this, row, 'JobUpdate'))
+              }),
               updateRoute: 'JobUpdate',
-              hasDelete: true,
+              hasDelete: !joined,
               canDelete: this.$hasPerm('ops.delete_jobtemplate') && perms.edit,
               hasClone: false,
               extraActions: [
@@ -202,7 +285,7 @@ export default {
                   order: 5,
                   type: 'primary',
                   can: canRun,
-                  callback: ({ row }) => this.startRun(row.id)
+                  callback: ({ row }) => this.startRun(row.id, {}, undefined, row.workspace_id)
                 },
                 {
                   // A published revision other than the latest, or the draft (editors).
@@ -212,6 +295,7 @@ export default {
                   can: canRun,
                   callback: ({ row }) => {
                     if (this.runBusy) return
+                    this.canEditJobs = canEdit(row)
                     this.item = row
                     this.showRunVersionDialog = true
                   }
@@ -221,14 +305,14 @@ export default {
                   name: 'runWithOptions',
                   order: 7,
                   can: canRun,
-                  callback: ({ row }) => this.openRunOptions(row.id)
+                  callback: ({ row }) => this.openRunOptions(row.id, row.workspace_id)
                 },
                 {
                   // System administrators publish a revision for every organization.
                   title: this.$t('OpsLibrary.Publish'),
                   name: 'publish',
                   order: 8,
-                  has: this.$hasPerm('ops.add_libraryitem'),
+                  has: !joined && this.$hasPerm('ops.add_libraryitem'),
                   can: ({ row }) => Boolean(row.latest_revision),
                   callback: ({ row }) => {
                     this.publishing = row
@@ -240,10 +324,12 @@ export default {
         }
       },
       headerActions: {
-        hasCreate: perms.edit,
-        hasBulkDelete: perms.edit,
+        hasCreate: false,
+        hasBulkDelete: !joined && perms.edit,
         createRoute: 'JobCreate',
-        searchConfig: { excludeFields: ['type', 'execution_source'] },
+        searchConfig: {
+          excludeFields: ['type', 'execution_source', ...(scheduled ? ['is_periodic'] : [])]
+        },
         hasRefresh: true,
         hasExport: false,
         hasImport: false
@@ -259,11 +345,33 @@ export default {
       pendingRun: null
     }
   },
+  deactivated() {
+    this.runRequest?.abort()
+    this.showVariableDialog = false
+    this.showRunOptionsDialog = false
+    this.showRunVersionDialog = false
+    this.pendingRun = null
+  },
   beforeUnmount() {
     this.runRequest?.abort()
   },
   methods: {
-    async openRunOptions(id) {
+    async toggleFavorite(row) {
+      if (this.favoriting.has(row.id)) return
+      this.favoriting.add(row.id)
+      try {
+        const response = await this.$axios.post(
+          '/api/v1/ops/job-templates/' + row.id + '/favorite/',
+          { favorite: !row.is_favorite },
+          rowRequest(row.workspace_id)
+        )
+        row.is_favorite = response.is_favorite
+        if (this.favorites && !response.is_favorite) this.$refs.list.reloadTable()
+      } finally {
+        this.favoriting.delete(row.id)
+      }
+    },
+    async openRunOptions(id, workspaceId) {
       if (this.runBusy) return
       this.runBusy = true
       this.runRequest = new AbortController()
@@ -272,49 +380,66 @@ export default {
         const { content, version } = await this.$axios.get(
           revisionUrl('jobTemplate', id, 'latest'),
           {
+            ...rowRequest(workspaceId),
             signal: this.runRequest.signal
           }
         )
         if (this.runRequest.signal.aborted || !content || !version) return
-        this.item = { ...content, id, version }
+        this.item = { ...content, id, version, workspace_id: workspaceId }
         this.showRunOptionsDialog = true
       } finally {
         this.runBusy = false
       }
     },
-    async startRun(id, choice = {}, options) {
+    async startRun(id, choice = {}, options, workspaceId) {
       if (this.runBusy || this.showVariableDialog) return
       this.runBusy = true
       this.runRequest = new AbortController()
       const payload = { job: id, ...choice }
       if (options) payload.run_options = options
       const query = new URLSearchParams({ job: id })
+      if (workspaceId) query.set('workspace', workspaceId)
       if (choice.draft) query.set('draft', '1')
       if (choice.revision) query.set('revision', String(choice.revision))
       try {
         const data = await this.$axios.get(`/api/v1/ops/variables/form-data/?${query}`, {
+          ...rowRequest(workspaceId),
           signal: this.runRequest.signal
         })
         if (this.runRequest.signal.aborted || !Array.isArray(data?.parameters)) return
         if (data.parameters.length) {
-          this.pendingRun = { payload, parameters: data.parameters, query: query.toString() }
+          this.pendingRun = {
+            payload,
+            workspaceId,
+            parameters: data.parameters,
+            query: query.toString()
+          }
           this.showVariableDialog = true
         } else {
-          await this.runJob(payload)
+          await this.runJob(payload, workspaceId)
         }
       } finally {
         this.runBusy = false
       }
     },
     onRunVersion(choice) {
-      return this.startRun(this.item.id, choice)
+      return this.startRun(this.item.id, choice, undefined, this.item.workspace_id)
     },
     onRunOptions(options) {
-      return this.startRun(this.item.id, { revision: this.item.version }, options)
+      return this.startRun(
+        this.item.id,
+        { revision: this.item.version },
+        options,
+        this.item.workspace_id
+      )
     },
-    async runJob(payload) {
+    async runJob(payload, workspaceId) {
       try {
-        const resp = await this.$axios.post('/api/v1/ops/job-executions/', payload)
+        const resp = await this.$axios.post(
+          '/api/v1/ops/job-executions/',
+          payload,
+          rowRequest(workspaceId)
+        )
         this.showVariableDialog = false
         openTaskPage(resp.task_id)
       } catch (error) {
@@ -326,7 +451,7 @@ export default {
       if (this.runBusy || !this.showVariableDialog) return
       this.runBusy = true
       try {
-        await this.runJob({ ...this.pendingRun.payload, parameters })
+        await this.runJob({ ...this.pendingRun.payload, parameters }, this.pendingRun.workspaceId)
       } finally {
         this.runBusy = false
       }
@@ -334,3 +459,25 @@ export default {
   }
 }
 </script>
+
+<style lang="scss" scoped>
+:deep(.favorite-toggle) {
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--el-text-color-placeholder);
+  font-size: 16px;
+  &:hover {
+    background: var(--el-fill-color-light);
+  }
+  &.marked,
+  &:hover {
+    color: var(--el-color-warning);
+  }
+}
+</style>

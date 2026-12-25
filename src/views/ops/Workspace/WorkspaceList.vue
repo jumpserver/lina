@@ -171,7 +171,7 @@ export default {
       this.$store.dispatch('opsWorkspace/switchTo', { ref, path: JOB_CONSOLE_HOME })
     },
     onCreated(workspace) {
-      // New workspaces are team workspaces: open the overview of the new one.
+      // New workspaces are team workspaces: open the job list of the new one.
       this.$store.dispatch('opsWorkspace/switchTo', { ref: workspace.id, path: JOB_CONSOLE_HOME })
     }
   }

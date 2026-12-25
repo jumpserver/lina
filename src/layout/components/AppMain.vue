@@ -1,6 +1,10 @@
 <template>
   <section class="app-main">
-    <CachedRouterView />
+    <div v-if="$route.meta.sectionNav" class="section-layout">
+      <component :is="$route.meta.sectionNav" />
+      <div class="section-body"><CachedRouterView /></div>
+    </div>
+    <CachedRouterView v-else />
     <RouteDrawerHost />
 
     <ChatAI v-if="chatAiEnabled" />
@@ -94,6 +98,20 @@ export default {
     height: 100%;
     min-height: 0;
     min-width: 0;
+  }
+}
+
+.section-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.section-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  > :deep(*) {
+    height: 100%;
   }
 }
 

@@ -6193,6 +6193,13 @@
     "ScriptsAndPlaybooks": "指令碼與 Playbook",
     "JobsMenu": "作業管理",
     "ResourcesMenu": "作業資源",
-    "ScriptsMenu": "腳本管理"
+    "ScriptsMenu": "腳本管理",
+    "AllJobs": "全部作業",
+    "Favorites": "我的收藏",
+    "Favorite": "加入收藏",
+    "Schedules": "定時任務",
+    "FromTemplate": "從範本建立",
+    "Resources": "資源管理",
+    "Jobs": "作業"
   }
 }

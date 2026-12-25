@@ -35,7 +35,7 @@ const jobConsole = new Function(
   { t: (key) => key },
   stub,
   store,
-  () => ''
+  path => path === '/jobs' ? '/jobs/all' : ''
 )
 
 // The former job center of the workbench only redirects (see router/workbench).
@@ -102,12 +102,12 @@ test('pages have flat paths without the workspace', async () => {
 
 test('former job center URLs open in the job console', async () => {
   for (const [from, to] of [
-    ['/workbench/ops', '/jobs/overview'],
+    ['/workbench/ops', '/jobs/all'],
     ['/workbench/ops?tab=library', '/jobs/library'],
     ['/workbench/ops?tab=approvals&oid=o1', '/jobs/settings?oid=o1&tab=approvals'],
     ['/workbench/ops/library', '/jobs/library'],
     ['/workbench/ops/approvals', '/jobs/settings?tab=approvals'],
-    [`/workbench/ops/w/${TEAM}`, `/jobs/overview?workspace=${TEAM}`],
+    [`/workbench/ops/w/${TEAM}`, `/jobs/job-templates?workspace=${TEAM}`],
     [
       `/workbench/ops/w/${TEAM}/executions/${EXECUTION}?oid=o1`,
       `/jobs/executions/${EXECUTION}?oid=o1&workspace=${TEAM}`
@@ -172,42 +172,38 @@ test('merged pages open as tabs', async () => {
   assert.equal(router.currentRoute.value.meta.activeMenu, '/jobs/inventories')
 })
 
-test('the sidebar has one entry per merged page', () => {
-  const visible = (routes) =>
-    routes.filter((route) => route.hidden !== true).map((route) => route.path)
-  assert.deepEqual(visible(jobConsole.children), [
-    '/jobs/overview',
-    '/jobs/library',
-    '/jobs/quick-job',
-    '/jobs/job-templates',
-    '/jobs/executions',
-    '/jobs/resources'
-  ])
-  const overview = findRoute(jobConsole.children, 'JobConsoleOverview')
-  assert.equal(overview.meta.menuTitle || overview.meta.title, 'Overview')
-  const group = (path) => visible(jobConsole.children.find((route) => route.path === path).children)
-  assert.deepEqual(group('/jobs/resources'), ['/jobs/scripts', '/jobs/inventories'])
-  assert.ok(!findRoute(jobConsole.children, 'OpsLibrary').meta.sidebarBottom)
-  assert.equal(findRoute(jobConsole.children, 'OpsWorkspaceSettings').hidden, true)
-  assert.equal(findRoute(jobConsole.children, 'OpsAssetApprovals').hidden, true)
+test('job collections aggregate without inheriting the selected team', async () => {
+  const router = await setup('/jobs/')
+  assert.equal(router.currentRoute.value.name,'AllJobs')
+  for (const name of ['AllJobs','FavoriteJobs','RecentJobs','AllExecutions','ScheduledJobs']) {
+    const route = router.resolve({name})
+    assert.equal(route.meta.joined, true)
+    assert.equal(opsWorkspace.workspaceHeaderForRoute(route, TEAM), '')
+    assert.ok(!route.meta.sectionNav)
+  }
+  for (const name of ['JobManagement','Execution','WorkspaceSchedules','ScriptList','InventoryList','OpsWorkspaceSettings','QuickAdhoc']) {
+    const route = router.resolve({name})
+    assert.ok(route.meta.sectionNav,name)
+    assert.equal(opsWorkspace.workspaceHeaderForRoute(route,TEAM),TEAM)
+  }
+  await router.push('/jobs/overview?workspace='+TEAM)
+  assert.equal(router.currentRoute.value.name,'JobManagement')
+  assert.equal(router.currentRoute.value.query.workspace,TEAM)
 })
 
-test('workspace settings opens from the switcher without switching workspaces', async () => {
-  const router = await setup('/jobs/scripts?tab=scripts&oid=org-2')
-  const source = await readFile(
-    new URL('../src/views/ops/Workspace/WorkspaceSwitcher.vue', import.meta.url), 'utf8'
-  )
+test('the workspace sidebar opens settings directly and preserves organization', async () => {
+  const router = await setup('/jobs/all?oid=org-2')
+  const source = await readFile(new URL('../src/views/ops/Workspace/WorkspaceSidebar.vue',import.meta.url),'utf8')
   const script = source.split('<script>')[1].split('</script>')[0]
-    .replace(/^import .*$/gm, '')
-    .replace('export default', 'return')
-  const switcher = new Function('mapGetters', 'WorkspaceFormDialog', script)(() => ({}), {})
-  const vm = { $router: router, $route: router.currentRoute.value, $t: (key) => key }
-  const [settings] = switcher.computed.actions.call(vm)
-  assert.equal(settings.label, 'OpsWorkspace.Settings')
-  assert.equal(settings.disabled, false)
-  const navigated = new Promise((resolve) => router.afterEach(resolve))
-  switcher.methods.onChange.call(vm, settings.value)
-  assert.equal((await navigated).fullPath, '/jobs/settings?oid=org-2')
+    .replace(/^import .*$/gm,'').replace('export default','return')
+  const sidebar = new Function('mapGetters','WorkspaceFormDialog',script)(()=>({}),{})
+  const vm = {$router:router,$route:router.currentRoute.value}
+  const location = sidebar.methods.location.call(vm,TEAM,'OpsWorkspaceSettings')
+  assert.deepEqual(location.query,{workspace:TEAM,oid:'org-2'})
+  assert.equal(router.resolve(location).path,'/jobs/settings')
+  assert.deepEqual(sidebar.computed.groups.call(vm).map(group=>group.map(link=>link.name)),[
+    ['AllJobs','FavoriteJobs','RecentJobs'],['AllExecutions','ScheduledJobs','OpsLibrary']
+  ])
 })
 
 test('the sidebar follows the current workspace', () => {
@@ -227,7 +223,7 @@ test('the job console is its own view with the workbench organizations', () => {
   assert.equal(jobConsole.meta.view, 'jobs')
   assert.equal(jobConsole.meta.showNavSwitcher(), true)
   assert.equal(jobConsole.meta.hidden(), false)
-  assert.ok(jobConsole.meta.sidebarHeader)
+  assert.ok(jobConsole.meta.sidebarMenu)
 })
 
 test('job console URLs from before the resource rename open the new pages', async () => {
@@ -243,4 +239,32 @@ test('job console URLs from before the resource rename open the new pages', asyn
     const router = await setup(from)
     assert.equal(router.currentRoute.value.fullPath, to, from)
   }
+})
+
+test('creation opens the selected type in an editable workspace and carries the schedule choice', async () => {
+  const { copyTargets } = await import('../src/views/ops/Library/library.js')
+  const source = await readFile(new URL('../src/views/ops/Job/JobCreateMenu.vue',import.meta.url),'utf8')
+  const script = source.split('<script>')[1].split('</script>')[0].replace(/^import .*$/gm,'').replace('export default','return')
+  const component = new Function('Dialog','mapGetters','copyTargets','workspaceRef','isTeamWorkspace',script)(
+    {},()=>({}),copyTargets,opsWorkspace.workspaceRef,opsWorkspace.isTeamWorkspace
+  )
+  const calls = []
+  const team = {id:TEAM,type:'team',my_actions:['view','edit']}
+  const personal = {id:'mine',type:'personal',my_actions:['edit']}
+  const viewer = {id:'read-only',type:'team',my_actions:['view']}
+  const vm = { ...component.methods, joined:true,scheduled:true,workspaces:[personal,team,viewer],$router:{push: target => calls.push(target)}}
+  vm.targets = component.computed.targets.call(vm)
+  assert.deepEqual(vm.targets,[personal,team])
+  vm.choose('playbook')
+  assert.equal(vm.choosing,true)
+  assert.equal(calls.length,0)
+  vm.target=TEAM
+  vm.create()
+  assert.deepEqual(calls.pop(),{name:'JobCreate',query:{type:'playbook',workspace:TEAM,scheduled:'1'}})
+  vm.targets=[personal]
+  vm.scheduled=false
+  vm.choose('adhoc')
+  assert.deepEqual(calls.pop(),{name:'JobCreate',query:{type:'adhoc',workspace:'personal'}})
+  vm.choose('library')
+  assert.deepEqual(calls.pop(),{name:'OpsLibrary'})
 })

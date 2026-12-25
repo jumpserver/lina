@@ -6191,6 +6191,13 @@
     "ScriptsAndPlaybooks": "스크립트 및 Playbook",
     "JobsMenu": "작업",
     "ResourcesMenu": "리소스",
-    "ScriptsMenu": "스크립트 및 Playbook"
+    "ScriptsMenu": "스크립트 및 Playbook",
+    "AllJobs": "모든 작업",
+    "Favorites": "내 즐겨찾기",
+    "Favorite": "즐겨찾기에 추가",
+    "Schedules": "예약 작업",
+    "FromTemplate": "템플릿에서 만들기",
+    "Resources": "리소스 관리",
+    "Jobs": "작업"
   }
 }

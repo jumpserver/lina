@@ -6189,6 +6189,13 @@
     "ScriptsAndPlaybooks": "Scripts e Playbooks",
     "JobsMenu": "Tarefas",
     "ResourcesMenu": "Recursos",
-    "ScriptsMenu": "Scripts e Playbooks"
+    "ScriptsMenu": "Scripts e Playbooks",
+    "AllJobs": "Todos os trabalhos",
+    "Favorites": "Meus favoritos",
+    "Favorite": "Adicionar aos favoritos",
+    "Schedules": "Trabalhos agendados",
+    "FromTemplate": "Criar a partir de modelo",
+    "Resources": "Gestão de recursos",
+    "Jobs": "Trabalhos"
   }
 }

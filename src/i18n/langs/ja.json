@@ -6195,6 +6195,13 @@
     "ScriptsAndPlaybooks": "スクリプトと Playbook",
     "JobsMenu": "ジョブ",
     "ResourcesMenu": "リソース",
-    "ScriptsMenu": "スクリプトと Playbook"
+    "ScriptsMenu": "スクリプトと Playbook",
+    "AllJobs": "すべてのジョブ",
+    "Favorites": "お気に入り",
+    "Favorite": "お気に入りに追加",
+    "Schedules": "定期ジョブ",
+    "FromTemplate": "テンプレートから作成",
+    "Resources": "リソース管理",
+    "Jobs": "ジョブ"
   }
 }
