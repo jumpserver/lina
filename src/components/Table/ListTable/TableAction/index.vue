@@ -629,7 +629,6 @@ export default {
   mounted() {
     this.treeLayout = this.registerTreeToolbar?.(this.$refs.toolbar, this.onTreeToggle)
     this.toolbarMedia = window.matchMedia('(max-width: 719px)')
-    this.phoneMedia = window.matchMedia('(max-width: 719px) and (pointer: coarse)')
     // Also fit the toolbar when dragging the tree changes only the list width.
     window.addEventListener('resize', this.onWindowResize)
     this.$nextTick(this.updateSearchLayout)
@@ -693,34 +692,9 @@ export default {
     onWindowResize() {
       this.$nextTick(this.updateSearchLayout)
     },
-    async onTreeToggle() {
-      const { toolbar, search } = this.$refs
-      const input = this.$refs.autoDataSearch?.$el
-      const before = input?.getBoundingClientRect()
-      // Wait for v-show and the teleported toggle, then fit the tools before paint.
-      await this.$nextTick()
-      this.updateSearchLayout()
-      if (!before?.width || !this.iHasLeftActions || this.phoneMedia.matches) return
-      await this.$nextTick()
-      if (!toolbar?.isConnected || !toolbar.classList.contains('single-search-row')) return
-      const after = input.getBoundingClientRect()
-      const offset = before.left - after.left
-      if (
-        Math.abs(offset) < 1 ||
-        before.width !== after.width ||
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      ) {
-        return
-      }
-
-      // Move the adjacent buttons with the input so they never cross it.
-      const adjacent = toolbar.querySelector(offset < 0 ? '.left-side' : '.right-side')
-      for (const element of [search, adjacent]) {
-        element?.animate([{ transform: `translateX(${offset}px)` }, { transform: 'none' }], {
-          duration: 150,
-          easing: 'ease-out'
-        })
-      }
+    onTreeToggle() {
+      // Fit the tools after the tree and its teleported toggle have switched.
+      this.$nextTick(this.updateSearchLayout)
     },
     scheduleSearchLayout() {
       if (this.toolbarResizeFrame !== null) {
@@ -2050,7 +2024,7 @@ export default {
 
   .el-select-dropdown__list {
     min-height: 0;
-    padding: 4px;
+    padding: 4px var(--dropdown-inset);
   }
 
   .el-select-dropdown__item {

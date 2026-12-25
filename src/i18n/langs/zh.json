@@ -440,7 +440,7 @@
   "AccountStorage": "账号存储",
   "AccountSummary": "账号摘要",
   "AccountTemplate": "账号模板",
-  "AccountTemplateList": "账号模板列表",
+  "AccountTemplateList": "账号模板",
   "AccountTemplateUpdateSecretHelpText": "账号列表展示通过模板创建的账号。更新密文时，会更新通过模板所创建账号的密文。",
   "AccountTotal": "账号总数",
   "AccountType": "账号类型",
@@ -902,7 +902,7 @@
   "ConnectMethodACLHelpMsg": "通过连接方式过滤，您可以控制用户是否可以使用某种连接方式登录到资产上。根据您设定的规则，某些连接方式可以被放行，而另一些连接方式则被禁止（全局生效）。",
   "ConnectMethodACLHelpText": "可按用户和资产控制连接方式。选择全部资产时沿用全局规则；指定资产的规则优先于全局规则。指定资产的规则按优先级数字从小到大匹配，同级时拒绝优先。",
   "ConnectMethodACLUpdate": "更新连接方式控制",
-  "ConnectMethodACLs": "连接方式控制",
+  "ConnectMethodACLs": "连接方式",
   "ConnectWebSocketError": "连接 WebSocket 失败",
   "Connectable": "可连接",
   "ConnectedDirectoryServices": "已关联目录服务",
@@ -2310,7 +2310,7 @@
   "UserLoginACLHelpMsg": "登录系统时，可以根据用户的登录 IP 和时间段进行审核，判断是否可以登录系统（全局生效）",
   "UserLoginACLHelpText": "登录系统时，可以根据用户的登录 IP 和时间段进行审核，判断是否可以登录",
   "UserLoginACLUpdate": "更新用户登录控制",
-  "UserLoginACLs": "用户登录控制",
+  "UserLoginACLs": "用户登录",
   "UserLoginLimit": "用户登录限制",
   "UserLoginReport": "用户登录报告",
   "UserLoginTrend": "账号登录趋势",
@@ -2433,7 +2433,7 @@
   "Details": "详情",
   "NodeMoveConfirmTitle": "移动节点",
   "NodeMoveConfirmMessage": "确认将节点（{src}）移动到节点（{dst}）下吗？",
-  "ClipboardACLs": "剪贴板控制",
+  "ClipboardACLs": "剪贴板",
   "ClipboardACLCreate": "创建剪贴板控制",
   "ClipboardACLDetail": "剪贴板控制详情",
   "ClipboardACLUpdate": "更新剪贴板控制",
@@ -4838,12 +4838,12 @@
     "Content": "公告内容",
     "Schedule": "展示时间",
     "Enable": "启用公告",
-    "Notice": "公告启用后，用户在展示时间内首次进入控制台、工作台、审计台或特权账号首页时，会看到公告弹窗。",
+    "Notice": "公告生效后，已登录的用户在任意页面都能收到公告弹窗。",
     "Title": "公告设置",
-    "NoticeDetails": "点击弹窗右上角的 × 仅关闭本次弹窗，下次访问首页时会再次显示。点击「已知晓」后，公告保留在首页顶部。关闭顶部提示后，当前浏览器不再显示这条公告。修改主题、正文、查看更多 URL 或展示时间并保存后，即使用户之前已确认或关闭旧公告，在展示时间内刷新上述首页，或重新进入系统并访问这些首页时，也会看到更新后的公告弹窗。",
-    "ViewFull": "查看完整信息",
+    "NoticeDetails": "点击右上角的 × 后，顶栏喇叭上的黄色圆点会保留，刷新页面时公告会再次弹出。点击「已知晓」后，圆点消失，当前浏览器不再自动弹出这版公告。点击顶栏喇叭可再次查看。修改主题、正文、「查看更多」链接或展示时间并保存后，系统会发布新版本并重新提醒用户。",
     "SubjectTitle": "{subject}（{type}）",
-    "Acknowledge": "已知晓"
+    "Acknowledge": "已知晓",
+    "Unacknowledged": "公告尚未确认"
   },
   "TicketSettings": {
     "Title": "工单设置",
@@ -5120,13 +5120,19 @@
     "RegistrationDetails": "仅在 MCP 启用时生效。关闭自动注册后，新客户端无法自行注册，已有授权不受影响"
   },
   "AuthBasicSettings": {
-    "Description": "设置默认邮箱后缀、密码找回链接和第三方登录跳转提示",
+    "Description": "设置默认邮箱后缀和密码找回链接",
     "EmailSuffix": "默认邮箱后缀",
     "EmailSuffixHelp": "第三方认证未提供邮箱时，用此后缀生成用户的邮箱地址",
     "ForgotPasswordHelp": "登录页的「忘记密码」链接指向此地址。留空时使用系统自带的密码找回页面",
-    "RedirectNotice": "登录跳转提示",
-    "RedirectNoticeHelp": "自动跳转到第三方认证页面前，显示 3 秒倒计时，用户可取消跳转",
-    "EmailSuffixDetails": "如果用户名本身是有效的邮箱地址，系统会直接使用。否则，系统会将用户名与后缀组合成邮箱地址，例如 {example}"
+    "RedirectNotice": "自动跳转提示",
+    "RedirectNoticeHelp": "开启后显示 3 秒倒计时，用户可取消跳转。关闭后直接进入第三方登录页",
+    "EmailSuffixDetails": "如果用户名本身是有效的邮箱地址，系统会直接使用。否则，系统会将用户名与后缀组合成邮箱地址，例如 {example}",
+    "RedirectTarget": "自动跳转登录",
+    "RedirectAuto": "自动",
+    "RedirectLocal": "内置登录页",
+    "RedirectTargetHelp": "设为「自动」或指定的认证方式不可用时，按列表顺序跳转到首个已启用的认证方式",
+    "BuiltInLoginPageHint": "如需打开内置登录页，请访问 {url}",
+    "RedirectTitle": "登录跳转"
   },
   "AuthIntegrations": {
     "NoMatches": "没有匹配的认证方式",
@@ -5522,7 +5528,8 @@
     "KeywordsHint": "用空格分隔多个关键词，缩小搜索范围",
     "LocateHint": "选择结果后，自动跳转并高亮对应位置",
     "SmsProviderRequired": "仅在短信服务商为 {provider} 时可配置",
-    "PagesOnly": "当前只能按页面名称搜索系统设置。"
+    "PagesOnly": "当前只能按页面名称搜索系统设置。",
+    "LoginRedirectRequired": "「自动跳转登录」设为「自动」或第三方认证方式时可设置"
   },
   "GlobalSearchScope": "全局搜索",
   "RecentSearches": "最近搜索",
@@ -5601,7 +5608,7 @@
   "LabelTree": "标签树",
   "Untagged": "无标签",
   "TreeNodeMenuButtonHelp": "显示节点的“更多操作”按钮。关闭后仍可右击节点打开菜单。",
-  "TreeShowAllLabels": "显示全部标签",
+  "TreeShowAllLabels": "全部标签",
   "TreeShowAllLabelsHelp": "包含当前列表中关联资源数量为 0 的标签",
   "PermissionTree": {
     "Direct": "直接授权",
@@ -5705,5 +5712,13 @@
   "TreeAmountTipUntaggedPermissions": "未添加标签的授权规则数",
   "TreeNodeMoveConfirmation": "移动确认",
   "TreeNodeMoveConfirmationHelp": "点击移入节点右侧的对勾确认移动，关闭后松开鼠标立即移动",
-  "NodeMoveTargetLabel": "目标节点"
+  "NodeMoveTargetLabel": "目标节点",
+  "PageHelpShow": "查看提示",
+  "PageHelpHide": "关闭提示",
+  "AnnouncementShow": "查看公告",
+  "QuickActions": "快速操作",
+  "SearchAndSwitchOrganization": "搜索组织，点击切换",
+  "TableSortUnsorted": "未排序",
+  "TableSortAscending": "升序",
+  "TableSortDescending": "降序"
 }

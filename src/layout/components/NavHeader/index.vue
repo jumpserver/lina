@@ -7,13 +7,17 @@
       @toggle-click="toggleSideBar"
     />
     <ul class="navbar-left">
-      <li v-if="!isMobile && showLogo" class="left-item">
-        <div class="nav-logo">
-          <Logo :collapse="false" />
-        </div>
+      <li v-if="!isMobile && (showLogo || organizationEnabled)" class="left-item nav-logo">
+        <Logo v-if="showLogo" />
       </li>
       <li ref="controls" class="left-item organization-item">
-        <Organization v-if="showOrganization" class="organization" />
+        <!-- The 28px select sits 6px inside the header. Keep the same 4px gap as the icon menus. -->
+        <Organization
+          v-if="showOrganization"
+          class="organization"
+          :compact="compactOrganization"
+          :menu-offset="10"
+        />
       </li>
     </ul>
     <ul ref="tools" class="navbar-right" :class="{ 'is-pointer': pointerInteraction }">
@@ -24,9 +28,8 @@
           :can-search-all="canSearchAll"
         />
       </li>
-      <li class="header-item header-icon">
-        <SiteMessages />
-      </li>
+      <li :ref="(el) => (notificationTargets.announcement = el)" class="header-item header-icon" />
+      <li :ref="(el) => (notificationTargets.messages = el)" class="header-item header-icon" />
       <li v-if="$hasPerm(['rbac.view_webterminal'])" class="header-item header-icon">
         <WebTerminal />
       </li>
@@ -63,7 +66,6 @@ import { mapGetters } from 'vuex'
 import inputModality, { markPointerInteraction } from '@/components/Settings/inputModality'
 import Hamburger from '@/components/Widgets/Hamburger'
 import AccountDropdown from './AccountDropdown'
-import SiteMessages from './SiteMessages'
 import Help from './Help'
 import WebTerminal from './WebTerminal'
 import Tickets from './Tickets'
@@ -71,15 +73,7 @@ import Organization from './Organization'
 import SystemSetting from './SystemSetting'
 import Logo from '../NavLeft/Logo'
 import Search from './Search'
-
-// Keep the measurement and rendered widths in sync even before the stylesheet loads.
-const headerSizes = {
-  '--organization-min-width': '150px',
-  '--controls-gap': '8px',
-  '--search-width': '220px',
-  '--search-margin': '5px',
-  '--search-icon-width': '36px'
-}
+import { headerSizes } from './headerSizes'
 
 export default {
   components: {
@@ -89,19 +83,19 @@ export default {
     Help,
     Tickets,
     WebTerminal,
-    SiteMessages,
     SystemSetting,
     Logo,
     Search
   },
   mixins: [inputModality],
+  inject: ['notificationTargets'],
   props: {
     organizationEnabled: Boolean,
     showOrganization: Boolean
   },
   emits: ['organization-placement'],
   data() {
-    return { compactSearch: true, headerSizes }
+    return { compactSearch: true, compactOrganization: false, headerSizes }
   },
   computed: {
     ...mapGetters(['sidebar', 'publicSettings', 'isMobile']),
@@ -161,17 +155,22 @@ export default {
         parseFloat(getComputedStyle(tools).marginRight) -
         actionsWidth -
         px('--controls-gap')
-      const org = this.organizationEnabled ? px('--organization-min-width') : 0
-      const icon = this.canSearch ? px('--search-icon-width') : 0
-      this.compactSearch = width < org + px('--search-width') + px('--search-margin')
+      const expandedWidth = px('--expanded-control-width')
+      const expandedOrgWidth = this.organizationEnabled ? expandedWidth : 0
+      const compactWidth = px('--compact-control-width')
+      const searchIcon = this.canSearch ? compactWidth : 0
+      this.compactSearch = width < expandedOrgWidth + expandedWidth + px('--search-margin')
 
       // A long account name can ellipsize to make room for the organization and search icon.
       const name = profile.querySelector('.account-name')
       const available = width + (name?.getBoundingClientRect().width || 0)
-      const fits = available >= org + icon
+      this.compactOrganization =
+        this.organizationEnabled && available < expandedOrgWidth + searchIcon
+      const organizationWidth = this.compactOrganization ? compactWidth : expandedOrgWidth
+      const fits = available >= organizationWidth + searchIcon
       profile.style.setProperty(
         '--account-name-limit',
-        Math.max(0, available - icon - (fits ? org : 0)) + 'px'
+        Math.max(0, available - searchIcon - (fits ? organizationWidth : 0)) + 'px'
       )
       this.$emit('organization-placement', fits ? 'header' : 'sidebar')
     },
@@ -247,12 +246,10 @@ export default {
   }
 
   .navbar-left {
-    $logo-width: 200px;
-
     display: flex;
     align-items: stretch;
     flex: 1 0 auto;
-    gap: 16px;
+    gap: var(--page-inline-padding, 20px);
     margin-right: var(--controls-gap);
     height: $headerHeight;
 
@@ -261,13 +258,10 @@ export default {
       align-items: center;
       flex: 0 0 auto;
 
-      .nav-logo {
-        display: flex;
-        align-items: center;
-        height: 100%;
-        width: $logo-width;
+      &.nav-logo {
+        width: $sideBarWidth;
 
-        &:hover {
+        &:not(:empty):hover {
           background: var(--nav-hover-bg);
         }
       }
@@ -281,12 +275,51 @@ export default {
       .organization {
         display: flex;
         align-items: center;
-        max-width: min(100%, 360px, max(var(--organization-min-width), 28vw));
+        width: var(--expanded-control-width);
         height: 100%;
 
-        :deep(.el-select__caret svg) {
-          width: 12px;
-          height: 12px;
+        &.is-compact {
+          width: var(--compact-control-width);
+          justify-content: center;
+
+          :deep(.el-select__wrapper) {
+            justify-content: center;
+            width: var(--nav-control-height);
+            padding: 0;
+            gap: 0;
+
+            &::after {
+              content: '';
+              position: absolute;
+              inset: -6px -4px;
+            }
+          }
+
+          :deep(.el-select__selection) {
+            flex: none;
+            width: 0;
+            overflow: hidden;
+          }
+
+          :deep(.el-select__suffix) {
+            display: none;
+          }
+        }
+
+        @media (hover: hover) {
+          :deep(
+            .el-select__wrapper.is-hovering:not(.is-disabled) .el-select__caret:not(.is-reverse)
+          ) {
+            opacity: 1;
+          }
+        }
+
+        :deep(.el-select__wrapper:has(.el-select__caret.is-reverse)) {
+          .el-select__prefix,
+          .el-select__placeholder,
+          .el-select__caret {
+            opacity: 0.72;
+          }
         }
       }
 
@@ -432,7 +465,8 @@ export default {
     }
 
     .header-item:not(.header-search):is(:hover, :active)::before,
-    &:not(.is-pointer) .header-item:has(.header-menu-trigger:focus-visible)::before {
+    &:not(.is-pointer)
+      .header-item:has(.header-menu-trigger:focus-visible:not(.focus-restored))::before {
       content: '';
       position: absolute;
       inset: 0 0.5px;
@@ -457,9 +491,13 @@ export default {
 @media screen and (max-width: 992px) {
   .navbar {
     .navbar-right {
-      --nav-action-padding: clamp(4px, 10vw - 20px, 10px);
+      --nav-action-padding: clamp(6px, 10vw - 24px, 10px);
 
       margin-right: 4px;
+
+      &:has(.announcement-toggle) {
+        --nav-action-padding: clamp(6px, 8vw - 20px, 10px);
+      }
 
       // Let the text link yield space before shrinking the touch targets.
       .header-jumpgate {

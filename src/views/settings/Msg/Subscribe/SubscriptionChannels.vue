@@ -23,9 +23,7 @@
       :label="channel.name_display"
       :disabled="channel.name === 'site_msg'"
     >
-      <span class="subscription-channel__check" aria-hidden="true">
-        <el-icon v-if="selection.includes(channel.name)"><Check /></el-icon>
-      </span>
+      <span class="subscription-channel__check" aria-hidden="true" />
       {{ channel.name_display }}
     </el-option>
   </el-select>
@@ -131,6 +129,8 @@ export default {
 </style>
 
 <style lang="scss">
+@use '@/styles/mixin';
+
 .el-popper.subscription-channels-menu {
   border-radius: 8px;
 }
@@ -145,8 +145,7 @@ export default {
   gap: 8px;
   height: auto;
   min-height: 32px;
-  margin-inline: 4px;
-  padding: 5px 8px;
+  padding: 5px 6px;
   border-radius: 4px;
   font-weight: 400;
   line-height: 1.5;
@@ -162,21 +161,21 @@ export default {
   }
 
   .subscription-channel__check {
-    display: inline-flex;
+    position: relative;
     flex: 0 0 15px;
-    align-items: center;
-    justify-content: center;
     height: 15px;
     border: 1px solid var(--el-border-color);
     border-radius: 4px;
     background: var(--el-bg-color);
-    color: var(--el-color-white);
-    font-size: 12px;
   }
 
   &.is-selected .subscription-channel__check {
     border-color: var(--el-color-primary);
     background: var(--el-color-primary);
+
+    &::after {
+      @include mixin.checkbox-mark;
+    }
   }
 
   &.is-disabled .subscription-channel__check {

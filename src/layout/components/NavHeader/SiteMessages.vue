@@ -1,12 +1,15 @@
 <template>
-  <div>
+  <Teleport v-if="triggerTarget" :to="triggerTarget">
     <button
+      ref="trigger"
       v-button-tooltip="!show && messageLabel"
       class="header-menu-trigger message-trigger"
+      :class="{ 'focus-restored': focusRestored }"
       type="button"
       :aria-label="messageLabel"
       :aria-expanded="show"
       aria-haspopup="dialog"
+      @blur="focusRestored = false"
       @click="toggleDrawer"
     >
       <el-badge
@@ -30,10 +33,10 @@
       :size="width"
       :title="$tc('SiteMessage')"
       class="site-msg-drawer"
-      modal-class="site-msg-modal"
       header-class="site-msg-header"
       body-class="site-msg-body"
       @open="getMessages()"
+      @close-auto-focus="onCloseAutoFocus"
     >
       <template #header="{ close }">
         <span class="msg-header-title">{{ $t('SiteMessage') }}</span>
@@ -133,7 +136,7 @@
         </div>
       </div>
     </Dialog>
-  </div>
+  </Teleport>
 </template>
 
 <script>
@@ -154,9 +157,13 @@ export default {
     Dialog,
     MarkdownRenderer
   },
+  props: {
+    triggerTarget: { type: Object, default: null }
+  },
   data() {
     return {
       show: false,
+      focusRestored: false,
       messages: [],
       currentPage: 1,
       pageSize: 15,
@@ -194,6 +201,9 @@ export default {
         !webSessionLockState.logoutAt
       )
     },
+    canSubscribe() {
+      return this.webSessionUsable && !webSessionLockState.locked
+    },
     width() {
       return this.$store.state.app.device === 'mobile' ? '100%' : '450px'
     }
@@ -203,10 +213,14 @@ export default {
       if (usable) this.enablePullMsgCount()
       else this.disconnectSiteMessages()
     },
+    canSubscribe(usable) {
+      if (usable) this.subscribeToAnnouncements()
+    },
     msgDetailVisible(visible) {
       if (!visible) this.$nextTick(() => this.showNextPopupMessage())
     },
     '$route.fullPath'() {
+      this.show = false
       this.msgDetailVisible = false
     }
   },
@@ -220,6 +234,11 @@ export default {
   methods: {
     handleClose() {
       this.show = false
+    },
+    async onCloseAutoFocus() {
+      // Element Plus emits this event just before returning focus to the trigger.
+      await this.$nextTick()
+      this.focusRestored = document.activeElement === this.$refs.trigger
     },
     toggleDrawer() {
       this.show = !this.show
@@ -420,6 +439,11 @@ export default {
         ws.close()
       }
     },
+    subscribeToAnnouncements() {
+      if (this.canSubscribe && this.siteMsgSocket?.readyState === WebSocket.OPEN) {
+        this.siteMsgSocket.send(JSON.stringify({ type: 'subscribe_announcement' }))
+      }
+    },
     enablePullMsgCount() {
       if (this.siteMsgDisposed || !this.webSessionUsable || this.siteMsgSocket) return
       const scheme = document.location.protocol === 'https:' ? 'wss' : 'ws'
@@ -432,12 +456,17 @@ export default {
       ws.onopen = (event) => {
         this.siteMsgRetryDelay = 1000
         this.siteMsgRetryCount = 0
+        this.subscribeToAnnouncements()
         this.$log.debug('Websocket connected: ', event)
       }
       ws.onmessage = (event) => {
         if (this.siteMsgSocket !== ws || !this.webSessionUsable) return
         try {
           const data = JSON.parse(event.data)
+          if (data.type === 'announcement') {
+            this.$store.commit('settings/SET_ANNOUNCEMENT', data)
+            return
+          }
           this.$log.debug('Data: ', data)
           const unreadCount = data['unread_count']
           if (unreadCount !== undefined) {
@@ -483,6 +512,10 @@ export default {
 .message-trigger:focus-visible {
   outline: 2px solid white;
   outline-offset: -3px;
+}
+
+.message-trigger.focus-restored:focus {
+  outline: none;
 }
 
 .message-disconnected {
@@ -751,15 +784,6 @@ export default {
 </style>
 
 <style lang="scss">
-/*
- * el-drawer 通过 append-to-body 脱离导航栏样式，且 EP 2.14 无 customClass 且 inheritAttrs:false，
- * 故用 header-class/body-class/modal-class 注入真实类名，并用非 scoped 全局样式命中。
- * modal-class 设为透明遮罩：保留遮罩以支持点击外部关闭，但视觉上不变暗。
- */
-.site-msg-modal {
-  background-color: transparent !important;
-}
-
 /*
  * 站内信不是通用 Drawer 组件，避免复用 `.drawer` 后误命中全局抽屉的
  * `overflow: hidden` 规则。抽屉根节点锁定视口高度，消息列表作为滚动容器，分页保持可见。

@@ -258,7 +258,7 @@ div.info-panel {
 <style lang="scss">
 .info-card-action-dropdown.el-dropdown__popper {
   .el-dropdown-menu--small {
-    padding: 6px 0;
+    padding: 6px var(--dropdown-inset);
   }
 
   .el-dropdown-menu__item {

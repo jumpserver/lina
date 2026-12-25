@@ -1,6 +1,6 @@
 <template>
   <TabPage
-    v-if="!loading"
+    v-if="tabsReady"
     v-model:active-menu="config.activeMenu"
     :submenu="config.submenu"
     :clear-query-keys-on-tab-change="assetTreeQueryKeys"
@@ -10,6 +10,7 @@
 <script>
 import { assetTreeQueryKeys } from './components/useAssetListTree'
 import { TabPage } from '@/layout/components'
+import { useTabPageLoading } from '@/layout/components/TabPage/useTabPageLoading'
 import { assetCategoryIcons } from '@/icons/assetCategoryIcons'
 
 export default {
@@ -17,10 +18,10 @@ export default {
   components: {
     TabPage
   },
+  setup: useTabPageLoading,
   data() {
     return {
       assetTreeQueryKeys,
-      loading: true,
       config: {
         activeMenu: 'all',
         submenu: [
@@ -42,6 +43,7 @@ export default {
           },
           {
             name: 'database',
+            hidden: true,
             helpTip: this.$t('DatabaseConnectivityTestHelpMessage'),
             component: () => import('@/views/assets/Asset/AssetList/DatabaseList.vue')
           },
@@ -80,25 +82,21 @@ export default {
       }
     }
   },
-  mounted() {
-    const nameComponentMap = {}
+  async mounted() {
+    // The request interceptor reports errors. Use startup data if refreshing fails.
+    const res = await this.$axios.get('/api/v1/assets/categories/').catch(() => null)
+    const data = Array.isArray(res) ? res : res?.results
+    const categories = Array.isArray(data) ? data : this.$store.state.assets.assetCategories
+    const labels = new Map(categories.map(({ value, label }) => [value, label]))
     for (const item of this.config.submenu) {
       item.icon = assetCategoryIcons[item.name]
-      nameComponentMap[item.name] = item
-    }
-    this.$axios.get('/api/v1/assets/categories/').then((res) => {
-      const categories = Array.isArray(res) ? res : res?.results || []
-      for (const item of categories) {
-        const name = item.value
-        if (!nameComponentMap[name]) {
-          continue
-        }
-        // 如果报错，需要在上面的 submenu 中添加对应的组件
-        nameComponentMap[name]['hidden'] = false
-        nameComponentMap[name]['title'] = item.label
+      const label = labels.get(item.name)
+      if (label) {
+        item.hidden = false
+        item.title = label
       }
-      this.loading = false
-    })
+    }
+    this.loading = false
   }
 }
 </script>

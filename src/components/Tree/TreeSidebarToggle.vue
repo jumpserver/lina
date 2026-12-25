@@ -62,13 +62,13 @@ defineProps({ expanded: Boolean })
   }
 
   &:hover,
-  &:focus-visible:not(.is-shortcut-focus) {
+  &:focus-visible:not([data-shortcut-focus]) {
     --toggle-icon-color: var(--el-text-color-primary);
     background-color: var(--tree-hover-bg);
   }
 
   &:hover .tree-toggle__arrow,
-  &[aria-expanded='true']:focus-visible .tree-toggle__arrow {
+  &[aria-expanded='true']:focus-visible:not([data-shortcut-focus]) .tree-toggle__arrow {
     opacity: 1;
   }
 
@@ -84,7 +84,7 @@ defineProps({ expanded: Boolean })
       border-color 0.1s;
 
     // Returning focus with the tree shortcut should not leave a hover highlight.
-    &.is-shortcut-focus:not(:hover, :active) {
+    &[data-shortcut-focus]:not(:hover, :active) {
       --el-button-hover-bg-color: var(--el-button-bg-color);
       --el-button-hover-border-color: var(--el-button-border-color);
     }
@@ -99,7 +99,7 @@ defineProps({ expanded: Boolean })
     outline: 2px solid var(--el-color-primary);
   }
 
-  &.is-shortcut-focus:focus {
+  &[data-shortcut-focus]:focus {
     outline: none;
   }
 }

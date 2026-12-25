@@ -15,6 +15,7 @@
   .sidebar-container {
     width: $sideBarWidth !important;
     flex: 0 0 $sideBarWidth;
+    min-width: 0;
     background-color: $menuBg;
     height: 100%;
     min-height: 0;
@@ -27,6 +28,7 @@
     border-top-right-radius: var(--list-corner-radius, 4px);
     border-bottom-right-radius: var(--list-corner-radius, 4px);
     box-shadow: 2px 0 6px rgba(0, 0, 0, 0.06);
+
     @media print {
       display: none;
     }
@@ -86,12 +88,12 @@
     }
   }
 
-  .hideSidebar {
-    .sidebar-container {
-      width: $sideBarCollapsedWidth !important;
-      flex-basis: $sideBarCollapsedWidth;
-    }
+  .hideSidebar .sidebar-container {
+    width: $sideBarCollapsedWidth !important;
+    flex-basis: $sideBarCollapsedWidth;
+  }
 
+  .sidebar-container.collapsed {
     .submenu-title-noDropdown {
       padding: 0 !important;
       position: relative;
@@ -134,12 +136,11 @@
       bottom: 0;
       left: 0;
       z-index: 1001;
-      transition: transform 0.28s;
       width: $sideBarWidth !important;
       height: 100%;
       flex-basis: $sideBarWidth;
 
-      // Keep the divider inside the sliding panel so it disappears with the menu.
+      // Keep the divider inside the panel so it disappears with the menu.
       html.dark &::after {
         content: '';
         position: absolute;
@@ -158,8 +159,7 @@
     &.hideSidebar {
       .sidebar-container {
         pointer-events: none;
-        transition-duration: 0.3s;
-        transform: translate3d(-$sideBarWidth, 0, 0);
+        visibility: hidden;
       }
     }
   }

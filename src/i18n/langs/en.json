@@ -920,7 +920,7 @@
   "ConnectMethodACLHelpMsg": "Connect methods can be filtered to control whether users can use a certain connect method to login to the asset. according to your set rules, some connect methods can be allowed, while others can be prohibited (globally effective).",
   "ConnectMethodACLHelpText": "Control connection methods by user and asset. Selecting all assets keeps the existing global behavior; rules for selected assets take precedence. For selected assets, lower priority numbers win and rejection wins ties.",
   "ConnectMethodACLUpdate": "Update the connect method control",
-  "ConnectMethodACLs": "Connect method ACLs",
+  "ConnectMethodACLs": "Connection method",
   "ConnectWebSocketError": "Connection to websocket failed",
   "Connectable": "Connectable",
   "ConnectedDirectoryServices": "Connected directory services",
@@ -2331,7 +2331,7 @@
   "UserLoginACLHelpMsg": "When logging into the system, the user's login ip and time range can be audited to determine whether they are allowed to loginto the system (effective globally)",
   "UserLoginACLHelpText": "When logging in, it can be audited based on the user's login ip and time segment to determine whether the user can login",
   "UserLoginACLUpdate": "Update the user login control",
-  "UserLoginACLs": "User login ACLs",
+  "UserLoginACLs": "User login",
   "UserLoginLimit": "User restriction",
   "UserLoginReport": "User login report",
   "UserLoginTrend": "Account login trend",
@@ -2455,7 +2455,7 @@
   "NodeMoveConfirmTitle": "Move node",
   "NodeMoveConfirmMessage": "Move node ({src}) under node ({dst})?",
   "Please enter a reason": "Please enter a reason",
-  "ClipboardACLs": "Clipboard ACLs",
+  "ClipboardACLs": "Clipboard",
   "ClipboardACLCreate": "Create clipboard ACL",
   "ClipboardACLDetail": "Clipboard ACL detail",
   "ClipboardACLUpdate": "Update clipboard ACL",
@@ -4838,12 +4838,12 @@
     "Content": "Announcement content",
     "Schedule": "Display period",
     "Enable": "Enable announcement",
-    "Notice": "During the display period, an enabled announcement opens in a dialog the first time a user visits the Console, Workbench, Audits, or PAM dashboard.",
+    "Notice": "While the announcement is active, it opens automatically for signed-in users on any page.",
     "Title": "Announcement",
-    "NoticeDetails": "Clicking × in the upper-right corner closes the dialog for now. It reopens the next time the user visits a dashboard. Clicking “Got it” keeps the announcement in a banner at the top of the dashboard. Dismissing the banner hides that version in the current browser. Saving changes to the subject, body, View more URL, or display period publishes a new version. During the display period, users who confirmed or dismissed the previous version see the updated dialog when they refresh one of these dashboards or return to JumpServer and open it.",
-    "ViewFull": "View full announcement",
+    "NoticeDetails": "If you click × in the upper-right corner, the yellow dot stays on the megaphone in the top bar and the announcement opens again when you refresh the page. Click “Got it” to clear the dot and stop this version from opening automatically in this browser. Click the megaphone to view the announcement again. Saving changes to the subject, body, “View more” link, or display period publishes a new version and notifies users again.",
     "SubjectTitle": "{subject} ({type})",
-    "Acknowledge": "Got it"
+    "Acknowledge": "Got it",
+    "Unacknowledged": "Announcement not yet acknowledged"
   },
   "TicketSettings": {
     "Title": "Ticket settings",
@@ -5120,13 +5120,19 @@
     "RegistrationDetails": "This setting applies only when MCP is enabled. Turning off automatic registration prevents new clients from registering themselves and leaves existing authorizations intact"
   },
   "AuthBasicSettings": {
-    "Description": "Set the default email domain, password reset link, and sign-in redirect notice",
+    "Description": "Set the default email domain and password reset link",
     "EmailSuffix": "Default email domain",
     "EmailSuffixHelp": "Use this domain to create an email address when the identity provider doesn’t supply one",
     "ForgotPasswordHelp": "The Forgot password link on the sign-in page opens this URL. Leave it blank to use the built-in password reset page",
-    "RedirectNotice": "Sign-in redirect notice",
-    "RedirectNoticeHelp": "Show a three-second countdown so users can cancel the automatic redirect to the identity provider",
-    "EmailSuffixDetails": "If the username is already a valid email address, it’s used as is. Otherwise, the domain is added to form an address such as {example}"
+    "RedirectNotice": "Automatic redirect notice",
+    "RedirectNoticeHelp": "Show a three-second countdown so users can cancel the redirect. Turn this off to go straight to the provider’s sign-in page",
+    "EmailSuffixDetails": "If the username is already a valid email address, it’s used as is. Otherwise, the domain is added to form an address such as {example}",
+    "RedirectTarget": "Automatic sign-in redirect",
+    "RedirectAuto": "Automatic",
+    "RedirectLocal": "Built-in sign-in page",
+    "RedirectTargetHelp": "If you choose “Automatic” or the selected provider is unavailable, users go to the first enabled provider in the list",
+    "BuiltInLoginPageHint": "To open the built-in sign-in page, go to {url}",
+    "RedirectTitle": "Sign-in redirect"
   },
   "AuthIntegrations": {
     "NoMatches": "No matching sign-in methods",
@@ -5522,7 +5528,8 @@
     "KeywordsHint": "Separate keywords with spaces to narrow your search",
     "LocateHint": "Select a result to jump to the highlighted setting",
     "SmsProviderRequired": "Only available when {provider} is selected as the SMS provider",
-    "PagesOnly": "Settings search is limited to page names."
+    "PagesOnly": "Settings search is limited to page names.",
+    "LoginRedirectRequired": "Available when “Automatic sign-in redirect” is set to “Automatic” or a third-party provider"
   },
   "GlobalSearchScope": "Global",
   "RecentSearches": "Recent searches",
@@ -5601,7 +5608,7 @@
   "LabelTree": "Label Tree",
   "Untagged": "Untagged",
   "TreeNodeMenuButtonHelp": "Shows the More actions button on nodes. When the button is hidden, you can still right-click a node to open the menu.",
-  "TreeShowAllLabels": "Show all labels",
+  "TreeShowAllLabels": "All labels",
   "TreeShowAllLabelsHelp": "Include labels with no linked resources in the current list.",
   "PermissionTree": {
     "Direct": "Direct permissions",
@@ -5705,5 +5712,13 @@
   "TreeAmountTipUntaggedPermissions": "Permission rules without labels",
   "TreeNodeMoveConfirmation": "Confirm moves",
   "TreeNodeMoveConfirmationHelp": "Click the check mark next to the moved node to confirm. Turn off to move immediately on drop",
-  "NodeMoveTargetLabel": "Target node"
+  "NodeMoveTargetLabel": "Target node",
+  "PageHelpShow": "Show tip",
+  "PageHelpHide": "Hide tip",
+  "AnnouncementShow": "View announcement",
+  "QuickActions": "Quick actions",
+  "SearchAndSwitchOrganization": "Search orgs, click to switch",
+  "TableSortUnsorted": "Unsorted",
+  "TableSortAscending": "Ascending",
+  "TableSortDescending": "Descending"
 }

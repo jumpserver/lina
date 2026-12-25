@@ -34,7 +34,7 @@
       :disabled="submitting"
       @click="$emit('confirm')"
     >
-      <svg-icon icon-class="tree-move-confirm" aria-hidden="true" />
+      <svg-icon icon-class="tree-check" aria-hidden="true" />
     </button>
   </span>
 </template>

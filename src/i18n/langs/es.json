@@ -352,7 +352,7 @@
   "AccountStorage": "Almacenamiento de cuentas",
   "AccountSummary": "Resumen de la cuenta",
   "AccountTemplate": "Plantilla de cuenta",
-  "AccountTemplateList": "Lista de plantillas de cuenta",
+  "AccountTemplateList": "Plantillas de cuenta",
   "AccountTemplateUpdateSecretHelpText": "La lista de cuentas muestra las cuentas creadas a través de la plantilla. Al actualizar el texto cifrado, se actualizará el texto cifrado de las cuentas creadas por la plantilla.",
   "AccountTotal": "Número total de cuentas",
   "AccountType": "Tipo de cuenta",
@@ -515,7 +515,7 @@
   "ExpandNode": "Expandir nodo",
   "NodeMoveConfirmMessage": "¿Mover el nodo ({src}) debajo del nodo ({dst})?",
   "Please enter a reason": "Introduzca un motivo",
-  "ClipboardACLs": "ACL del portapapeles",
+  "ClipboardACLs": "Portapapeles",
   "ClipboardACLCreate": "Crear ACL del portapapeles",
   "ClipboardACLDetail": "Detalles de la ACL del portapapeles",
   "ClipboardACLUpdate": "Actualizar ACL del portapapeles",
@@ -1121,7 +1121,7 @@
   "ConnectMethodACLHelpMsg": "A través del método de conexión filtrada, puede controlar si los usuarios pueden iniciar sesión en los activos utilizando ciertos métodos de conexión. Según las reglas que establezca, algunos métodos de conexión pueden ser permitidos, mientras que otros pueden ser prohibidos (efecto global).",
   "ConnectMethodACLHelpText": "Controle los métodos de conexión por usuario y activo. Seleccionar todos los activos mantiene el comportamiento global existente; las reglas de los activos seleccionados tienen prioridad. Para los activos seleccionados, los números de prioridad más bajos ganan y el rechazo gana en caso de empate.",
   "ConnectMethodACLUpdate": "Actualizar control de método de conexión",
-  "ConnectMethodACLs": "Control de método de conexión",
+  "ConnectMethodACLs": "Método de conexión",
   "ConnectWebSocketError": "Conexión WebSocket fallida",
   "Connectable": "Conectar",
   "ConnectedDirectoryServices": "Servicio de directorio ya asociado",
@@ -2580,7 +2580,7 @@
   "UserLoginACLHelpMsg": "Al iniciar sesión en el sistema, se puede auditar según la IP del usuario y el periodo de tiempo para determinar si se puede acceder al sistema (efecto global)",
   "UserLoginACLHelpText": "Al iniciar sesión en el sistema, se puede auditar según la IP de inicio de sesión del usuario y el período de tiempo para determinar si se puede acceder.",
   "UserLoginACLUpdate": "Actualizar control de inicio de sesión del usuario",
-  "UserLoginACLs": "Control de inicio de sesión de usuario",
+  "UserLoginACLs": "Inicio de sesión de usuario",
   "UserLoginLimit": "Limite de inicio de sesión",
   "UserLoginReport": "Informe de inicio de sesión de usuarios",
   "UserLoginTrend": "Tendencia de inicio de sesión de la cuenta",
@@ -4772,12 +4772,12 @@
     "Content": "Contenido del anuncio",
     "Schedule": "Período de visualización",
     "Enable": "Activar el anuncio",
-    "Notice": "Durante el período de visualización, el anuncio se abre en una ventana la primera vez que el usuario visita la página de inicio de la consola, del panel de trabajo, de auditoría o de cuentas privilegiadas, siempre que esté activado.",
+    "Notice": "Mientras el anuncio esté activo, se abrirá automáticamente en cualquier página para los usuarios que hayan iniciado sesión.",
     "Title": "Configuración de anuncios",
-    "NoticeDetails": "Al hacer clic en la × de la esquina superior derecha, la ventana se cierra solo esta vez. Se abre de nuevo la próxima vez que el usuario visita la página de inicio. Al hacer clic en «Entendido», el anuncio queda visible en una franja en la parte superior de la página de inicio. Si el usuario cierra esa franja, el navegador deja de mostrar esa versión. Al guardar cambios en el asunto, el contenido, la URL de «Ver más» o el período de visualización, se publica una nueva versión. Mientras esté vigente, el anuncio actualizado volverá a abrirse al recargar una de esas páginas o al volver a visitarla tras entrar de nuevo en JumpServer.",
-    "ViewFull": "Ver el anuncio completo",
+    "NoticeDetails": "Si haces clic en la × de la esquina superior derecha, el punto amarillo permanece en el megáfono de la barra superior y el anuncio vuelve a abrirse al actualizar la página. Al hacer clic en «Entendido», el punto desaparece y esta versión deja de abrirse automáticamente en este navegador. Haz clic en el megáfono para volver a ver el anuncio. Al guardar cambios en el asunto, el contenido, el enlace «Ver más» o el período de visualización, se publica una nueva versión y se vuelve a avisar a los usuarios.",
     "SubjectTitle": "{subject} ({type})",
-    "Acknowledge": "Entendido"
+    "Acknowledge": "Entendido",
+    "Unacknowledged": "Anuncio pendiente de confirmación"
   },
   "TicketSettings": {
     "Title": "Configuración de tickets",
@@ -5054,13 +5054,19 @@
     "RegistrationDetails": "Esta opción solo se aplica cuando MCP está activado. Si desactiva el registro automático, los nuevos clientes no podrán registrarse por su cuenta. Las autorizaciones existentes seguirán vigentes"
   },
   "AuthBasicSettings": {
-    "Description": "Configure el dominio de correo predeterminado, el enlace para restablecer la contraseña y el aviso de redirección al iniciar sesión",
+    "Description": "Configure el dominio de correo predeterminado y el enlace de restablecimiento de contraseña",
     "EmailSuffix": "Dominio de correo predeterminado",
     "EmailSuffixHelp": "Si el proveedor de identidad no facilita una dirección de correo, se genera una con este dominio",
     "ForgotPasswordHelp": "El enlace «¿Olvidó su contraseña?» de la página de inicio de sesión abre esta URL. Deje el campo en blanco para usar la página de restablecimiento del sistema",
-    "RedirectNotice": "Aviso de redirección al iniciar sesión",
-    "RedirectNoticeHelp": "Muestra una cuenta atrás de 3 segundos para que el usuario pueda cancelar la redirección automática al proveedor de identidad",
-    "EmailSuffixDetails": "Si el nombre de usuario ya es una dirección de correo válida, se usa tal cual. En caso contrario, se le añade el dominio para formar una dirección como {example}"
+    "RedirectNotice": "Aviso de redirección automática",
+    "RedirectNoticeHelp": "Se muestra una cuenta atrás de tres segundos para cancelar la redirección. Desactive esta opción para ir directamente a la página de inicio de sesión del proveedor",
+    "EmailSuffixDetails": "Si el nombre de usuario ya es una dirección de correo válida, se usa tal cual. En caso contrario, se le añade el dominio para formar una dirección como {example}",
+    "RedirectTarget": "Redirección automática al iniciar sesión",
+    "RedirectAuto": "Automática",
+    "RedirectLocal": "Página de inicio de sesión integrada",
+    "RedirectTargetHelp": "Si eliges «Automática» o el proveedor seleccionado no está disponible, se utiliza el primer proveedor habilitado de la lista",
+    "BuiltInLoginPageHint": "Para abrir la página de inicio de sesión integrada, visite {url}",
+    "RedirectTitle": "Redirección al iniciar sesión"
   },
   "AuthIntegrations": {
     "NoMatches": "No se encontraron métodos de inicio de sesión que coincidan con la búsqueda",
@@ -5497,7 +5503,8 @@
     "KeywordsHint": "Separa las palabras clave con espacios para acotar la búsqueda",
     "LocateHint": "Selecciona un resultado para ir al ajuste resaltado",
     "SmsProviderRequired": "Solo se puede configurar si se selecciona {provider} como proveedor de SMS",
-    "PagesOnly": "Por ahora, los ajustes del sistema solo se pueden buscar por nombre de página."
+    "PagesOnly": "Por ahora, los ajustes del sistema solo se pueden buscar por nombre de página.",
+    "LoginRedirectRequired": "Disponible si en «Redirección automática al iniciar sesión» se elige «Automática» o un proveedor externo"
   },
   "GlobalSearchScope": "Global",
   "RecentSearches": "Búsquedas recientes",
@@ -5576,7 +5583,7 @@
   "LabelTree": "Árbol de etiquetas",
   "Untagged": "Sin etiquetas",
   "TreeNodeMenuButtonHelp": "Muestra el botón «Más acciones» del nodo. Si lo ocultas, puedes seguir haciendo clic derecho en el nodo para abrir el menú.",
-  "TreeShowAllLabels": "Mostrar todas las etiquetas",
+  "TreeShowAllLabels": "Todas las etiquetas",
   "TreeShowAllLabelsHelp": "Incluir las etiquetas sin recursos vinculados en la lista actual.",
   "PermissionTree": {
     "Direct": "Permisos directos",
@@ -5706,5 +5713,13 @@
   "TicketFormLoadFailed": "No se pudo cargar este borrador o plantilla. Compruebe que sigue existiendo y que tiene acceso.",
   "TicketFormExpired": "El periodo de validez original ha caducado. Seleccione uno nuevo.",
   "TicketFormInvalidWorkflow": "El flujo de trabajo seleccionado ya no está disponible. Seleccione uno nuevo.",
-  "TicketFormInvalidDates": "Revise el periodo de validez y el recordatorio de caducidad. Uno o ambos ya han pasado."
+  "TicketFormInvalidDates": "Revise el periodo de validez y el recordatorio de caducidad. Uno o ambos ya han pasado.",
+  "PageHelpShow": "Mostrar consejo",
+  "PageHelpHide": "Ocultar consejo",
+  "AnnouncementShow": "Ver anuncio",
+  "QuickActions": "Acciones rápidas",
+  "SearchAndSwitchOrganization": "Buscar y hacer clic para cambiar",
+  "TableSortUnsorted": "Sin ordenar",
+  "TableSortAscending": "Ascendente",
+  "TableSortDescending": "Descendente"
 }

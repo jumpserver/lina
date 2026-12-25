@@ -49,7 +49,7 @@ import Dialog from '@/components/Dialog'
 import { getErrorResponseMsg } from '@/utils/common'
 
 const kinds = {
-  loginacl: { label: 'UserLoginACLs', route: 'UserLoginACLDetail', hint: 'WFChangeLinkedRule' },
+  loginacl: { label: 'UserLoginACL', route: 'UserLoginACLDetail', hint: 'WFChangeLinkedRule' },
   loginassetacl: { label: 'WFAssetLoginRule', route: 'AssetACLDetail', hint: 'WFChangeLinkedRule' },
   commandfilteracl: {
     label: 'CommandFilterACL',

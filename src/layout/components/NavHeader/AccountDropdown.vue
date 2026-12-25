@@ -221,9 +221,9 @@ export default {
   align-items: center;
   gap: 10px;
   box-sizing: border-box;
-  min-width: min(192px, 100vw - 32px);
-  max-width: min(260px, 100vw - 32px);
-  padding: 4px 20px;
+  min-width: calc(min(192px, 100vw - 32px) - 2 * var(--dropdown-inset));
+  max-width: calc(min(260px, 100vw - 32px) - 2 * var(--dropdown-inset));
+  padding: 4px calc(20px - var(--dropdown-inset));
 
   &__avatar {
     flex: none;

@@ -348,7 +348,6 @@ export default {
 
 /* Keep selection and keyboard interaction on the option, without nested inputs. */
 .settings-select-options .el-select-dropdown:not(.is-multiple) .el-select-dropdown__item {
-  margin-inline: 6px;
   padding-inline: 32px 14px;
   font-weight: 400;
 }
@@ -373,12 +372,6 @@ export default {
   height: 14px;
   color: inherit;
   transform: translateY(-50%);
-}
-
-.settings-select-options .settings-select-option-check svg {
-  stroke: currentColor;
-  stroke-width: 32;
-  stroke-linejoin: round;
 }
 
 .settings-select-options--pointer

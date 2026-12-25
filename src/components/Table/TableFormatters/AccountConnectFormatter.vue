@@ -181,7 +181,7 @@ export default {
 <style lang="scss" scoped>
 .el-dropdown-menu {
   min-width: 120px;
-  padding: 6px 0;
+  padding: 6px var(--dropdown-inset);
   border-radius: 4px;
 
   :deep(.el-dropdown-menu__item) {

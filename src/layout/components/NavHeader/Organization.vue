@@ -1,29 +1,38 @@
 <template>
   <el-select
     ref="select"
+    v-button-tooltip.verbatim="{ content: organizationTooltip }"
+    :class="{ 'is-compact': compact }"
     :aria-label="$t('ChangeOrganization')"
-    :disabled="$route.meta?.disableOrgsChange === true"
+    :disabled="disabled"
     :model-value="currentOrgId"
     :placeholder="$tc('Select')"
-    :suffix-icon="OrganizationChevron"
+    :suffix-icon="TreeChevron"
+    :show-arrow="false"
+    :offset="menuOffset"
+    placement="bottom-start"
     class="org-select"
     popper-class="switch-org"
+    :popper-style="menuStyle"
     @pointerdown="toggleOnMousePress"
     @click.capture="skipMouseClick"
-    @change="changeOrg"
+    @keydown.capture="followNavigation"
+    @change="handleSelection"
     @visible-change="handleVisibility"
   >
     <template #prefix>
       <svg-icon :icon-class="orgIcon(currentOrg)" />
     </template>
+    <template #label="{ label }">
+      <span ref="orgName" class="org-select-name">{{ label }}</span>
+    </template>
     <template v-if="showOrgSearch" #header>
-      <span class="org-menu-width" aria-hidden="true">{{ organizationLabels }}</span>
       <el-input
         ref="search"
         v-model="query"
-        :aria-label="$t('Search')"
-        :placeholder="$t('Search')"
-        clearable
+        :aria-label="$t('SearchAndSwitchOrganization')"
+        :placeholder="$t('SearchAndSwitchOrganization')"
+        :clearable="!!query"
         @keydown="handleSearchKeydown"
       >
         <template #prefix>
@@ -31,28 +40,56 @@
         </template>
       </el-input>
     </template>
-
     <el-option-group
-      v-for="group in orgGroups"
-      :key="group.label"
-      :label="group.label"
-      class="option-group"
+      v-if="filteredOrgs.length"
+      ref="choices"
+      class="org-choices"
+      :style="{ '--org-min-rows': Math.min(filteredOrgs.length, 3) }"
+      role="group"
+      :aria-label="$t('ChangeOrganization')"
     >
       <el-option
-        v-for="item in group.options"
+        v-for="item in filteredOrgs"
         :key="item.id"
+        class="org-option"
         :disabled="item.disabled"
         :label="item.name"
         :value="item.id"
+        @mouseleave="clearOptionHover"
       >
         <svg-icon class="org-option-icon" :icon-class="item.icon || orgIcon(item)" />
-        <span class="text-overflow">{{ item.name }}</span>
+        <span
+          v-button-tooltip.overflow="{ content: item.name, hideOnScroll: true }"
+          class="text-overflow"
+        >
+          {{ item.name }}
+        </span>
         <svg-icon
-          v-if="item.id === 'create' || (item.id === 'list' && !item.disabled)"
-          class="org-action-arrow"
-          icon-class="nav-arrow-up-right"
+          v-if="item.id === currentOrgId"
+          class="org-check"
+          icon-class="tree-check"
           aria-hidden="true"
         />
+      </el-option>
+    </el-option-group>
+    <el-option-group
+      v-if="!searchTerm && orgActions.length"
+      class="org-actions"
+      role="group"
+      :aria-label="$t('QuickActions')"
+    >
+      <el-option
+        v-for="action in orgActions"
+        :key="action.route"
+        class="org-action"
+        :value="action.route"
+        :label="action.label"
+        :disabled="action.disabled"
+        @mouseleave="clearOptionHover"
+      >
+        <svg-icon class="org-option-icon" :icon-class="action.icon" aria-hidden="true" />
+        <span>{{ action.label }}</span>
+        <svg-icon class="org-action-arrow" icon-class="nav-back" aria-hidden="true" />
       </el-option>
     </el-option-group>
   </el-select>
@@ -60,8 +97,9 @@
 
 <script>
 import { mapGetters } from 'vuex'
-import OrganizationChevron from './OrganizationChevron.vue'
 import orgUtil from '@/utils/jms/org'
+import TreeChevron from '@/components/Tree/TreeChevron.vue'
+import { headerSizes } from './headerSizes'
 
 const orgIcons = {
   global: 'language-globe',
@@ -79,8 +117,12 @@ function orgType(org) {
 }
 
 export default {
+  props: {
+    compact: Boolean,
+    menuOffset: { type: Number, default: 4 }
+  },
   setup() {
-    return { OrganizationChevron }
+    return { TreeChevron, menuStyle: { width: headerSizes['--expanded-control-width'] } }
   },
   data() {
     return {
@@ -93,33 +135,29 @@ export default {
     showOrgSearch() {
       return this.usingOrgs.length >= 5
     },
-    // Keep the menu width stable while the list is filtered.
-    organizationLabels() {
-      return this.usingOrgs.map((org) => org.name).join('\n')
+    disabled() {
+      return this.$route.meta?.disableOrgsChange === true
     },
-    orgActionsGroup() {
-      const orgActions = {
-        label: '',
-        options: [
-          {
-            id: 'create',
-            icon: 'nav-building-plus',
-            disabled: !this.$hasPerm('orgs.add_organization'),
-            name: this.$t('OrganizationCreate')
-          },
-          {
-            id: 'list',
-            icon: 'list-settings',
-            disabled: !this.$hasPerm('orgs.view_organization'),
-            name: this.$t('OrganizationManage')
-          }
-        ]
-      }
-      const hasPerms = this.$hasPerm('orgs.view_organization | orgs.add_organization')
-      const isConsole = ['console'].includes(this.currentViewRoute.name)
-      return hasPerms && isConsole ? orgActions : null
+    orgActions() {
+      if (this.currentViewRoute.name !== 'console') return []
+      // Parent permissions can also exclude a destination from the router.
+      const actions = [
+        {
+          route: 'OrganizationCreate',
+          icon: 'nav-building-plus',
+          disabled: !this.$router.hasRoute('OrganizationCreate'),
+          label: this.$t('OrganizationCreate')
+        },
+        {
+          route: 'OrganizationList',
+          icon: 'list-settings',
+          disabled: !this.$router.hasRoute('OrganizationList'),
+          label: this.$t('OrganizationManage')
+        }
+      ]
+      return actions.every((item) => item.disabled) ? [] : actions
     },
-    orgChoicesGroup() {
+    orderedOrgs() {
       const groups = { global: [], system: [], default: [], selected: [], regular: [] }
       const currentId = this.currentOrgId
       for (const org of this.usingOrgs) {
@@ -128,27 +166,20 @@ export default {
         groups[group].push(org)
       }
       groups.regular.sort((a, b) => orgNameCollator.compare(a.name, b.name))
-      return {
-        label: this.currentViewRoute.name === 'workbench' ? '' : this.$t('ChangeOrganization'),
-        options: [
-          ...groups.global,
-          ...groups.system,
-          ...groups.default,
-          ...groups.selected,
-          ...groups.regular
-        ]
-      }
+      return [
+        ...groups.global,
+        ...groups.system,
+        ...groups.default,
+        ...groups.selected,
+        ...groups.regular
+      ]
     },
-    orgGroups() {
-      const groups = [this.orgActionsGroup, this.orgChoicesGroup].filter(Boolean)
-      const query = this.query.trim().toLowerCase()
-      if (!query) return groups
-      return groups
-        .map(({ label, options }) => ({
-          label,
-          options: options.filter((item) => item.name.toLowerCase().includes(query))
-        }))
-        .filter((group) => group.options.length)
+    searchTerm() {
+      return this.query.trim().toLowerCase()
+    },
+    filteredOrgs() {
+      if (!this.searchTerm) return this.orderedOrgs
+      return this.orderedOrgs.filter((org) => org.name.toLowerCase().includes(this.searchTerm))
     },
     currentOrgId() {
       const id = this.currentOrg?.id
@@ -159,12 +190,27 @@ export default {
     showOrgSearch(visible) {
       if (!visible) this.query = ''
     },
-    query() {
-      // A filtered list may be shorter than the previous keyboard selection.
-      this.$refs.select.states.hoveringIndex = -1
+    query: {
+      // Wait for the filtered options to register before picking the first enabled result.
+      flush: 'post',
+      handler() {
+        const select = this.$refs.select
+        select.states.hoveringIndex = -1
+        if (!select.expanded) return
+        this.$refs.choices?.$el.scrollTo(0, 0)
+        if (this.searchTerm) select.navigateOptions('next')
+      }
     }
   },
+  beforeUnmount() {
+    document.removeEventListener('pointerdown', this.closeOnOutsideTouch, true)
+  },
   methods: {
+    organizationTooltip() {
+      if (this.compact) return this.currentOrg?.name
+      const label = this.$refs.orgName
+      return label && label.scrollWidth > label.clientWidth ? label.textContent : ''
+    },
     // Toggle on press, then skip the matching click. Touch and keyboard keep native activation.
     toggleOnMousePress(event) {
       this.handledMousePress = event.pointerType === 'mouse' && event.button === 0 && !event.ctrlKey
@@ -176,12 +222,39 @@ export default {
       if (this.handledMousePress && event.detail) event.stopPropagation()
       this.handledMousePress = false
     },
-    handleVisibility(open) {
+    closeOnOutsideTouch({ pointerType, target }) {
+      // WebKit can skip mouse events when tapping non-interactive content.
+      const select = this.$refs.select
+      if (pointerType !== 'touch' || select.$el.contains(target)) return
+      if (!select.popperRef?.contains(target)) select.blur()
+    },
+    async handleVisibility(open) {
       if (!open) {
+        document.removeEventListener('pointerdown', this.closeOnOutsideTouch, true)
         this.query = ''
-      } else if (!this.$hideButtonTooltips) {
-        this.$nextTick(() => (this.$refs.search || this.$refs.select)?.focus())
+        return
       }
+      document.addEventListener('pointerdown', this.closeOnOutsideTouch, true)
+      // Element Plus initially marks the selected option as hovered when the menu opens.
+      await this.$nextTick()
+      const select = this.$refs.select
+      if (!select?.expanded) return
+      select.states.hoveringIndex = -1
+      this.$refs.choices?.$el.scrollTo(0, 0)
+      if (!this.$hideButtonTooltips) (this.$refs.search || select).focus()
+    },
+    clearOptionHover(event) {
+      // Element Plus shares the hover index with keyboard navigation.
+      const select = this.$refs.select
+      if (select.hoverOption?.$el === event.currentTarget) select.states.hoveringIndex = -1
+    },
+    followNavigation(event) {
+      // Both groups share one keyboard order, but only the organization list scrolls.
+      if (!['ArrowDown', 'ArrowUp', 'Home', 'End', 'PageUp', 'PageDown'].includes(event.key)) return
+      requestAnimationFrame(() => {
+        const select = this.$refs.select
+        if (select?.expanded) select.hoverOption?.$el?.scrollIntoView({ block: 'nearest' })
+      })
     },
     handleSearchKeydown(event) {
       if (event.isComposing) return
@@ -192,27 +265,20 @@ export default {
         this.$refs.select.blur()
       } else if (['ArrowDown', 'ArrowUp', 'Enter', 'Escape'].includes(event.key)) {
         this.$refs.select.handleKeydown(event)
+        this.followNavigation(event)
       }
     },
     orgIcon(org) {
       return org ? orgIcons[orgType(org)] : orgIcons.regular
     },
-    changeOrg(orgId) {
-      const org = this.usingOrgs.find((item) => item.id === orgId)
-
-      switch (orgId) {
-        case 'create':
-          this.$router.push({ name: 'OrganizationCreate' })
-          break
-        case 'list':
-          this.$router.push({ name: 'OrganizationList' })
-          break
-        default:
-          if (!org) {
-            return
-          }
-          orgUtil.changeOrg(org, true, this)
+    handleSelection(value) {
+      const action = this.orgActions.find((item) => item.route === value)
+      if (action) {
+        this.$router.push({ name: action.route })
+        return
       }
+      const org = this.usingOrgs.find((item) => item.id === value)
+      if (org) orgUtil.changeOrg(org, true, this)
     }
   }
 }
@@ -223,70 +289,37 @@ export default {
 
 $height: var(--nav-control-height, 28px);
 
-.org-menu-width {
-  display: block;
-  height: 0;
-  overflow: hidden;
-  visibility: hidden;
-  white-space: pre;
-  font-size: 12px;
-  padding-inline: 31px;
-}
-
-.org-action-arrow {
-  flex: none;
-  font-size: 16px;
-  visibility: hidden;
-  opacity: 0.65;
-
-  .el-select-dropdown__item:hover & {
-    visibility: visible;
-  }
-}
-
 .org-select {
+  --org-control-bg: rgb(255 255 255 / 8%);
+  --org-control-hover-bg: rgb(255 255 255 / 14%);
+
   display: flex;
-  width: fit-content;
-  min-width: min(100%, var(--organization-min-width, 150px));
-  max-width: 100%;
   align-items: center;
+  min-width: 0;
+  max-width: 100%;
   line-height: $height;
+  touch-action: manipulation;
 
   :deep(.el-select__wrapper) {
     width: 100%;
-    display: inline-flex;
     height: $height;
     padding: 0 10px;
     gap: 10px;
     border-radius: var(--nav-control-radius, 2px);
-    border: none;
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--org-control-bg);
     box-shadow: none;
-    transition:
-      background-color 0.2s ease,
-      box-shadow 0.2s ease;
-  }
-  :deep(.el-select__wrapper.is-hovering:not(.is-focused)) {
-    .el-select__input {
-      cursor: pointer;
-    }
+    transition: none;
   }
 
-  :deep(.el-select__wrapper.is-hovering:not(.is-focused)),
+  :deep(.el-select__wrapper.is-hovering:not(.is-disabled)),
   :deep(.el-select__wrapper.is-focused) {
-    background: rgba(255, 255, 255, 0.14);
+    background: var(--org-control-hover-bg);
     box-shadow: none;
-    border: none;
   }
 
   :deep(.el-select__wrapper.is-disabled) {
-    background: rgba(255, 255, 255, 0.06);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
-  }
-
-  :deep(.el-select__prefix),
-  :deep(.el-select__suffix) {
-    color: rgba(255, 255, 255, 0.82);
+    opacity: 0.7;
+    box-shadow: none;
   }
 
   :deep(.el-select__prefix .svg-icon) {
@@ -299,6 +332,7 @@ $height: var(--nav-control-height, 28px);
 
   :deep(.el-select__placeholder) {
     position: static;
+    z-index: auto;
     transform: none;
     display: block;
     max-width: 100%;
@@ -308,66 +342,93 @@ $height: var(--nav-control-height, 28px);
     color: #fff;
   }
 
-  :deep(.el-select__placeholder.is-transparent) {
-    color: rgba(255, 255, 255, 0.72);
-  }
-
-  :deep(.el-select__caret),
-  :deep(.svg-icon) {
-    color: #fff !important;
+  .org-select-name {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   :deep(.el-select__caret) {
-    font-size: 14px;
+    @include mixin.menu-chevron;
+
+    color: #fff;
+    font-size: 12px;
     transform: none;
+    transition: none;
+  }
+
+  :deep(.el-select__caret > svg) {
+    transition: none;
+  }
+
+  :deep(.el-select__caret.is-reverse > svg) {
+    transform: rotate(-90deg);
   }
 }
 
-.el-select-dropdown.switch-org {
-  border-radius: 4px;
+.org-choices {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: calc(var(--org-min-rows) * var(--org-menu-row-height));
+  max-height: calc(7 * var(--org-menu-row-height));
+}
 
-  .option-group {
-    // Element Plus uses v-show to hide groups with no matching options.
-    &:not([style*='display: none']) + .option-group::before {
-      content: '';
-      display: block;
-      height: 1px;
-      margin: 6px 12px 0;
-      background: var(--panel-border-color);
-    }
+.org-actions {
+  flex: none;
+}
 
-    :deep(.el-select-group__title) {
-      padding: 8px 18px 4px;
-      color: var(--el-text-color-primary) !important;
-      opacity: 0.73;
-      font-size: 11px;
-      font-weight: 600;
-      line-height: 18px;
-      letter-spacing: 0.03em;
+html:not(.dark) .switch-org .org-option:not(.is-disabled) .text-overflow {
+  color: color-mix(in srgb, var(--el-text-color-primary) 30%, var(--el-text-color-regular));
+}
 
-      &:empty {
-        display: none;
-      }
-    }
+.org-choices + .org-actions::before {
+  content: '';
+  display: block;
+  height: 1px;
+  margin-block: var(--org-section-gap);
+  margin-inline: var(--org-inset);
+  background-color: var(--panel-border-color);
+}
 
-    :deep(.el-select-dropdown__item) {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 0 18px;
-      height: var(--org-menu-row-height);
-      line-height: 16px;
-      font-size: 12px;
+.el-select-dropdown.switch-org .el-select-dropdown__item {
+  display: grid;
+  grid-template-columns: var(--org-icon-size) minmax(0, 1fr) var(--org-icon-size);
+  align-items: center;
+  text-align: start;
+  gap: var(--org-gap);
+  padding-inline: var(--org-row-padding)
+    calc(var(--org-row-padding) - var(--org-scrollbar-width, 0px));
+  height: var(--org-menu-row-height);
+  line-height: 16px;
+  font-size: 12px;
+  background: transparent;
 
-      &.is-selected {
-        @include mixin.sidebar-row-active;
-        font-weight: 400;
-      }
+  &.org-action {
+    min-height: var(--org-menu-row-height);
+    height: auto;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 
-      &:not(.is-disabled):is(:active, .is-hovering:not(.is-selected), .is-hovering:hover) {
-        @include mixin.sidebar-row-background(var(--dropdown-item-bg));
-      }
-    }
+  .org-action-arrow {
+    justify-self: center;
+    transform: rotate(180deg);
+    opacity: 0.7;
+  }
+
+  &.is-selected {
+    color: var(--el-text-color-regular);
+    font-weight: 400;
+  }
+
+  .org-check {
+    justify-self: center;
+    font-size: var(--org-check-size);
+    color: var(--el-text-color-regular);
+  }
+
+  &:not(.is-disabled):is(:hover, :active, .is-hovering) {
+    @include mixin.sidebar-row-background(var(--dropdown-item-bg));
   }
 }
 </style>

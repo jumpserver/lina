@@ -1,12 +1,20 @@
 import { registerTheme } from 'echarts/core'
-import { TOOLTIP_SHOW_DELAY } from '../const.js'
 
 export const ECHARTS_LIGHT_THEME = 'lina-light'
 export const ECHARTS_DARK_THEME = 'lina-dark'
 
+// ECharts leaves a pending showDelay timer running on mouseout. Let CSS delay
+// the reveal instead, so hiding the tooltip immediately cancels it.
+const tooltip = {
+  className: 'lina-chart-tooltip',
+  showDelay: 0,
+  hideDelay: 0,
+  displayTransition: false
+}
+
 const lightTheme = {
   backgroundColor: 'transparent',
-  tooltip: { showDelay: TOOLTIP_SHOW_DELAY },
+  tooltip,
   textStyle: {
     color: '#292827'
   },
@@ -28,7 +36,7 @@ const lightTheme = {
 const darkTheme = {
   darkMode: true,
   backgroundColor: 'transparent',
-  tooltip: { showDelay: TOOLTIP_SHOW_DELAY },
+  tooltip,
   textStyle: {
     color: '#e5eaf3'
   },

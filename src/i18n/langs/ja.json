@@ -101,7 +101,7 @@
   "AccountStorage": "アカウントストレージ",
   "AccountSummary": "アカウント概要",
   "AccountTemplate": "アカウントテンプレート",
-  "AccountTemplateList": "アカウントテンプレートリスト",
+  "AccountTemplateList": "アカウントテンプレート",
   "AccountTemplateUpdateSecretHelpText": "テンプレートによって作成されたアカウントをアカウントリストに表示します。秘密の文を更新すると、テンプレートで作成されたアカウントの秘密の文も更新されます。",
   "AccountTotal": "アカウント総数",
   "AccountType": "アカウントタイプ",
@@ -778,7 +778,7 @@
   "ConnectMethodACLHelpMsg": "接続方式でフィルタリングすることで、ユーザーが特定の接続方式で資産にログインできるかどうかを制御できます。あなたが設定したルールに基づき、一部の接続方法は許可され、他の接続方法は禁止されます（全域で有効）。",
   "ConnectMethodACLHelpText": "ユーザーとアセットごとに接続方法を制御します。すべてのアセットを選択すると既存のグローバル動作が維持され、選択したアセットのルールが優先されます。選択したアセットでは、優先度の数値が小さいルールが優先され、同値の場合は拒否が優先されます。",
   "ConnectMethodACLUpdate": "接続方式制御の更新",
-  "ConnectMethodACLs": "接続方式制御",
+  "ConnectMethodACLs": "接続方法",
   "ConnectWebSocketError": "WebSocketへの接続に失敗",
   "Connectable": " 接続可能",
   "ConnectedDirectoryServices": "既に関連付けられたディレクトリサービス",
@@ -2296,7 +2296,7 @@
   "notParenthesis": "不能包含括号。",
   "requiredHasUserNameMapped": "用户名属性是必需的。",
   "Diff": "差分",
-  "ClipboardACLs": "クリップボード制御",
+  "ClipboardACLs": "クリップボード",
   "ClipboardACLCreate": "クリップボード制御を作成",
   "ClipboardACLDetail": "クリップボード制御詳細",
   "ClipboardACLUpdate": "クリップボード制御を更新",
@@ -4778,12 +4778,12 @@
     "Content": "お知らせの内容",
     "Schedule": "表示期間",
     "Enable": "お知らせを有効にする",
-    "Notice": "お知らせを有効にすると、表示期間中にユーザーが初めてコンソール、ワークベンチ、監査台、特権アカウントのいずれかのホーム画面を開いたときに、お知らせがダイアログで表示されます。",
+    "Notice": "表示期間中は、ログインしているユーザーがどのページを開いていても、お知らせが自動で表示されます。",
     "Title": "お知らせ設定",
-    "NoticeDetails": "右上の × をクリックしてダイアログを閉じても、次にホーム画面を開くと再び表示されます。「確認しました」をクリックすると、お知らせがホーム画面上部にバナーとして表示されます。上部のお知らせを閉じると、そのブラウザーでは同じ版が再表示されなくなります。件名、本文、「もっと見る」の URL、表示期間のいずれかを変更して保存すると、新しい版が公開されます。以前の版を確認したり閉じたりしたユーザーにも、表示期間中に対象のホーム画面を再読み込みするか、JumpServer に再びアクセスしてその画面を開くと、更新後のお知らせが表示されます。",
-    "ViewFull": "お知らせの全文を表示",
+    "NoticeDetails": "右上の × をクリックすると、上部バーのメガホンアイコンに黄色い点が残り、ページを再読み込みするとお知らせが再び開きます。「確認しました」をクリックすると点が消え、このブラウザーでは同じバージョンのお知らせが自動で開かなくなります。メガホンアイコンをクリックすると、もう一度確認できます。件名、本文、「もっと見る」のリンク、表示期間のいずれかを変更して保存すると、新しいバージョンが公開され、ユーザーに再度通知されます。",
     "SubjectTitle": "{subject}（{type}）",
-    "Acknowledge": "確認しました"
+    "Acknowledge": "確認しました",
+    "Unacknowledged": "未確認のお知らせです"
   },
   "TicketSettings": {
     "Title": "チケット設定",
@@ -5060,13 +5060,19 @@
     "RegistrationDetails": "この設定は MCP が有効な場合にのみ適用されます。自動登録を無効にすると、新しいクライアントは自動で登録できなくなります。既存の認可には影響しません"
   },
   "AuthBasicSettings": {
-    "Description": "既定のメールドメイン、パスワード再設定用のリンク、外部認証ページへのリダイレクト通知を設定します",
+    "Description": "既定のメールドメインとパスワード再設定用リンクを設定します",
     "EmailSuffix": "既定のメールドメイン",
     "EmailSuffixHelp": "認証プロバイダーからメールアドレスが提供されない場合、このドメインを使ってユーザーのメールアドレスを生成します",
     "ForgotPasswordHelp": "ログイン画面の「パスワードをお忘れの方」からこの URL に移動します。空欄の場合は、標準のパスワード再設定画面が開きます",
-    "RedirectNotice": "ログイン時のリダイレクト通知",
-    "RedirectNoticeHelp": "外部認証ページに自動で移動する前に 3 秒間のカウントダウンを表示し、ユーザーが移動をキャンセルできるようにします",
-    "EmailSuffixDetails": "ユーザー名が有効なメールアドレスであれば、そのまま使用します。それ以外の場合は、ユーザー名にドメインを付けて {example} のようなアドレスを生成します"
+    "RedirectNotice": "自動リダイレクトの案内",
+    "RedirectNoticeHelp": "有効にすると、3 秒間のカウントダウン中にリダイレクトをキャンセルできます。無効にすると、外部サービスのログイン画面に直接移動します",
+    "EmailSuffixDetails": "ユーザー名が有効なメールアドレスであれば、そのまま使用します。それ以外の場合は、ユーザー名にドメインを付けて {example} のようなアドレスを生成します",
+    "RedirectTarget": "ログイン時の自動リダイレクト",
+    "RedirectAuto": "自動",
+    "RedirectLocal": "組み込みログイン画面",
+    "RedirectTargetHelp": "「自動」を選んだ場合や指定した認証方式が利用できない場合は、一覧で最初に有効な認証方式に移動します",
+    "BuiltInLoginPageHint": "組み込みログイン画面を開くには、{url} にアクセスしてください",
+    "RedirectTitle": "ログイン時のリダイレクト"
   },
   "AuthIntegrations": {
     "NoMatches": "一致する認証方式がありません",
@@ -5503,7 +5509,8 @@
     "KeywordsHint": "キーワードをスペースで区切って検索範囲を絞り込めます",
     "LocateHint": "結果を選択すると、該当箇所に移動してハイライト表示します",
     "SmsProviderRequired": "SMS プロバイダーに {provider} を選択した場合のみ設定できます",
-    "PagesOnly": "現在、システム設定はページ名でのみ検索できます。"
+    "PagesOnly": "現在、システム設定はページ名でのみ検索できます。",
+    "LoginRedirectRequired": "「ログイン時の自動リダイレクト」で「自動」または外部認証サービスを選択すると設定できます"
   },
   "GlobalSearchScope": "グローバル",
   "RecentSearches": "最近の検索",
@@ -5582,7 +5589,7 @@
   "LabelTree": "ラベルツリー",
   "Untagged": "ラベルなし",
   "TreeNodeMenuButtonHelp": "ノードの「その他の操作」ボタンを表示します。非表示にしても、ノードを右クリックしてメニューを開けます。",
-  "TreeShowAllLabels": "すべてのラベルを表示",
+  "TreeShowAllLabels": "すべてのラベル",
   "TreeShowAllLabelsHelp": "現在の一覧でリソースに関連付けられていないラベルも表示します。",
   "PermissionTree": {
     "Direct": "直接付与",
@@ -5712,5 +5719,13 @@
   "TicketFormLoadFailed": "この下書きまたはテンプレートを読み込めませんでした。まだ存在することと、アクセス権があることを確認してください。",
   "TicketFormExpired": "元の有効期間は期限切れになっています。新しい有効期間を選択してください。",
   "TicketFormInvalidWorkflow": "選択したワークフローは現在利用できません。新しいワークフローを選択してください。",
-  "TicketFormInvalidDates": "有効期間と有効期限通知を確認してください。いずれかまたは両方がすでに過ぎています。"
+  "TicketFormInvalidDates": "有効期間と有効期限通知を確認してください。いずれかまたは両方がすでに過ぎています。",
+  "PageHelpShow": "ヒントを表示",
+  "PageHelpHide": "ヒントを閉じる",
+  "AnnouncementShow": "お知らせを表示",
+  "QuickActions": "クイックアクション",
+  "SearchAndSwitchOrganization": "組織を検索、クリックで切り替え",
+  "TableSortUnsorted": "並べ替えなし",
+  "TableSortAscending": "昇順",
+  "TableSortDescending": "降順"
 }

@@ -1,7 +1,7 @@
 <template>
   <TabPage
     :content-centered="false"
-    v-if="!loading"
+    v-if="tabsReady"
     v-model:active-menu="tab.activeMenu"
     :help-tip="$t('PlatformPageHelpMsg')"
     :submenu="tab.submenu"
@@ -19,6 +19,7 @@
 
 <script>
 import { TabPage } from '@/layout/components'
+import { useTabPageLoading } from '@/layout/components/TabPage/useTabPageLoading'
 import { ChoicesFormatter, ProtocolsFormatter } from '@/components/Table/TableFormatters'
 import GenericListTable from '@/components/Table/DrawerListTable/index.vue'
 import AmountFormatter from '@/components/Table/TableFormatters/AmountFormatter.vue'
@@ -31,12 +32,12 @@ export default {
     TabPage,
     GenericListTable
   },
+  setup: useTabPageLoading,
   data() {
     const vm = this
     return {
       createDrawer: () => import('@/views/assets/Platform/PlatformCreateUpdate.vue'),
       detailDrawer: () => import('@/views/assets/Platform/PlatformDetail/index.vue'),
-      loading: true,
       tab: {
         submenu: [],
         activeMenu: 'host'
@@ -189,24 +190,22 @@ export default {
   watch: {
     'tab.activeMenu'() {
       this.changeMoreCreates()
+    },
+    tabsReady: {
+      flush: 'post',
+      handler(ready) {
+        if (!ready) return
+        const { id, name } = this.$route.query
+        if (id) this.$refs.genericListTable.onDetail({ row: { id, name } })
+      }
     }
   },
-  activated() {},
   async mounted() {
     try {
       await this.setCategoriesTab()
     } finally {
       this.changeMoreCreates()
       this.loading = false
-    }
-
-    const name = this.$route.query?.name
-    const platform = this.$route.query?.id
-
-    if (platform) {
-      this.$nextTick(() => {
-        this.$refs.genericListTable.onDetail({ row: { id: platform, name } })
-      })
     }
   },
   methods: {

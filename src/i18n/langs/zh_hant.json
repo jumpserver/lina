@@ -110,7 +110,7 @@
   "AccountStorage": "帳號儲存",
   "AccountSummary": "帳號摘要",
   "AccountTemplate": "帳號範本",
-  "AccountTemplateList": "帳號範本列表",
+  "AccountTemplateList": "帳號範本",
   "AccountTemplateUpdateSecretHelpText": "帳號列表展示通過範本建立的帳號。更新密文時，會更新通過範本所建立帳號的密文。",
   "AccountTotal": "帳號總數",
   "AccountType": "帳號類型",
@@ -783,7 +783,7 @@
   "ConnectMethodACLHelpMsg": "透過連接方式過濾，您可以控制使用者是否可以使用某種連接方式登入到資產上。根據您設定的規則，某些連接方式可以被放行，而另一些連接方式則被禁止（全局生效）。",
   "ConnectMethodACLHelpText": "可依使用者和資產控制連線方式。選擇全部資產時沿用全域規則；指定資產的規則優先於全域規則。指定資產的規則依優先順序數字由小到大比對，同級時拒絕優先。",
   "ConnectMethodACLUpdate": "更新連接方式控制",
-  "ConnectMethodACLs": "連接方式控制",
+  "ConnectMethodACLs": "連接方式",
   "ConnectWebSocketError": "連接 WebSocket 失敗",
   "Connectable": "可連接",
   "ConnectedDirectoryServices": "已關聯目錄服務",
@@ -2300,7 +2300,7 @@
   "notAlphanumericUnderscore": "僅允許字母、數字和底線。",
   "notParenthesis": "不能包含括號。",
   "requiredHasUserNameMapped": "使用者名稱屬性為必填。",
-  "ClipboardACLs": "剪貼簿控制",
+  "ClipboardACLs": "剪貼簿",
   "ClipboardACLCreate": "建立剪貼簿控制",
   "ClipboardACLDetail": "剪貼簿控制詳情",
   "ClipboardACLUpdate": "更新剪貼簿控制",
@@ -4811,12 +4811,12 @@
     "Content": "公告內容",
     "Schedule": "顯示期間",
     "Enable": "啟用公告",
-    "Notice": "啟用後，使用者在顯示期間內首次進入控制台、工作檯、審計台或特權帳號的首頁時，會看到公告視窗。",
+    "Notice": "公告生效後，已登入的使用者在任何頁面都能看到自動彈出的公告。",
     "Title": "公告設定",
-    "NoticeDetails": "點選視窗右上角的 × 只會關閉本次公告視窗，下次造訪首頁時會再次顯示。點選「已知曉」後，公告會保留在首頁頂端。關閉頂端的公告後，目前的瀏覽器便不會再顯示該版本。變更主旨、內文、「查看更多」的網址或顯示期間並儲存後，即會發布新版公告。即使使用者已確認或關閉舊版公告，在顯示期間內重新整理上述首頁，或再次進入 JumpServer 並開啟這些首頁時，仍會看到新版公告視窗。",
-    "ViewFull": "查看完整公告",
+    "NoticeDetails": "點選右上角的 × 後，頂端導覽列的喇叭圖示會保留黃色圓點，重新整理頁面時公告會再次彈出。點選「已知曉」後，圓點消失，目前的瀏覽器不再自動顯示這一版公告。點選喇叭圖示即可再次查看。變更主旨、內文、「查看更多」連結或顯示期間並儲存後，系統會發布新版本並再次通知使用者。",
     "SubjectTitle": "{subject}（{type}）",
-    "Acknowledge": "已知曉"
+    "Acknowledge": "已知曉",
+    "Unacknowledged": "公告尚未確認"
   },
   "TicketSettings": {
     "Title": "工單設定",
@@ -5093,13 +5093,19 @@
     "RegistrationDetails": "此設定僅在啟用 MCP 時生效。關閉自動註冊後，新的用戶端無法自行註冊，既有授權不受影響"
   },
   "AuthBasicSettings": {
-    "Description": "設定預設電子郵件網域、密碼重設連結及第三方登入轉址提示",
+    "Description": "設定預設電子郵件網域及密碼重設連結",
     "EmailSuffix": "預設電子郵件網域",
     "EmailSuffixHelp": "第三方認證服務未提供電子郵件地址時，使用此網域產生使用者的電子郵件地址",
     "ForgotPasswordHelp": "登入頁面的「忘記密碼」連結會開啟此網址。留空則使用系統內建的密碼重設頁面",
-    "RedirectNotice": "登入轉址提示",
-    "RedirectNoticeHelp": "自動轉址至第三方認證頁面前，顯示 3 秒倒數計時，讓使用者有機會取消轉址",
-    "EmailSuffixDetails": "若使用者名稱本身是有效的電子郵件地址，系統會直接使用。否則，系統會將使用者名稱與網域組合成電子郵件地址，例如 {example}"
+    "RedirectNotice": "自動轉址提示",
+    "RedirectNoticeHelp": "開啟後會顯示 3 秒倒數，使用者可取消轉址。關閉後直接前往第三方登入頁面",
+    "EmailSuffixDetails": "若使用者名稱本身是有效的電子郵件地址，系統會直接使用。否則，系統會將使用者名稱與網域組合成電子郵件地址，例如 {example}",
+    "RedirectTarget": "自動轉址登入",
+    "RedirectAuto": "自動",
+    "RedirectLocal": "內建登入頁",
+    "RedirectTargetHelp": "設為「自動」或指定的驗證方式無法使用時，系統會依清單順序轉至第一個已啟用的驗證方式",
+    "BuiltInLoginPageHint": "如需開啟內建登入頁，請前往 {url}",
+    "RedirectTitle": "登入轉址"
   },
   "AuthIntegrations": {
     "NoMatches": "找不到符合條件的認證方式",
@@ -5527,7 +5533,8 @@
     "KeywordsHint": "用空格分隔多個關鍵字，縮小搜尋範圍",
     "LocateHint": "選取結果後，自動跳轉並醒目顯示對應位置",
     "SmsProviderRequired": "僅當簡訊服務商為 {provider} 時才能設定",
-    "PagesOnly": "目前只能依頁面名稱搜尋系統設定。"
+    "PagesOnly": "目前只能依頁面名稱搜尋系統設定。",
+    "LoginRedirectRequired": "「自動轉址登入」設為「自動」或第三方驗證方式時可設定"
   },
   "GlobalSearchScope": "全域搜尋",
   "RecentSearches": "最近搜尋",
@@ -5606,7 +5613,7 @@
   "LabelTree": "標籤樹",
   "Untagged": "無標籤",
   "TreeNodeMenuButtonHelp": "顯示節點的「更多操作」按鈕。關閉後仍可在節點上按右鍵開啟選單。",
-  "TreeShowAllLabels": "顯示全部標籤",
+  "TreeShowAllLabels": "全部標籤",
   "TreeShowAllLabelsHelp": "包含目前清單中沒有關聯資源的標籤",
   "PermissionTree": {
     "Direct": "直接授權",
@@ -5710,5 +5717,13 @@
   "TreeAmountTipUntaggedPermissions": "未加標籤的授權規則數",
   "TreeNodeMoveConfirmation": "移動確認",
   "TreeNodeMoveConfirmationHelp": "點擊移入節點右側的勾號確認移動，關閉後放開滑鼠立即移動",
-  "NodeMoveTargetLabel": "目標節點"
+  "NodeMoveTargetLabel": "目標節點",
+  "PageHelpShow": "查看提示",
+  "PageHelpHide": "關閉提示",
+  "AnnouncementShow": "查看公告",
+  "QuickActions": "快速操作",
+  "SearchAndSwitchOrganization": "搜尋組織，點擊切換",
+  "TableSortUnsorted": "未排序",
+  "TableSortAscending": "升冪",
+  "TableSortDescending": "降冪"
 }

@@ -729,8 +729,8 @@ export default {
 }
 
 .el-select-dropdown__header {
-  padding: 10px 20px;
-  border-bottom: solid 1px #ebeef5;
+  padding: 10px calc(20px - var(--dropdown-inset));
+  border-bottom: solid 1px var(--el-border-color-lighter);
 }
 </style>
 

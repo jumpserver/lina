@@ -10,21 +10,76 @@ $submenu-indicator-width: 3px;
   --sidebar-hover-bg: rgb(128 128 128 / 12%);
 }
 
-@mixin active-menu-item {
-  @include mixin.sidebar-row-active;
+// The view switcher shares sidebar row styles, with its own type and icon sizes and no stripe.
+.el-menu,
+.view-menu {
+  --sidebar-indicator-left: 5px;
+  --sidebar-row-end: 6px;
+  --sidebar-font-size: 12px;
 
-  &::before {
-    content: '';
-    position: absolute;
-    inset-block: 0;
-    margin-block: auto;
-    left: var(--sidebar-indicator-left);
-    display: var(--menu-active-indicator-display, block);
-    width: var(--sidebar-indicator-width);
-    height: 30px;
-    border-radius: var(--list-corner-radius, 4px);
-    background-color: var(--menu-active-indicator, var(--menu-text-active));
-    pointer-events: none;
+  html.dark & {
+    --menu-active-bg: color-mix(in srgb, var(--menu-text-active) 22%, var(--menu-bg));
+    @supports not (color: color-mix(in srgb, black, white)) {
+      --menu-active-bg: #28453f;
+    }
+  }
+}
+
+.el-menu.left-menu,
+.view-menu.el-dropdown-menu {
+  --menu-icon-gap: 10px;
+  -webkit-user-select: none;
+  user-select: none;
+  padding: 6px 0 10px;
+
+  .submenu-item .item-title {
+    line-height: 1.35;
+  }
+}
+
+.view-menu.el-dropdown-menu {
+  --sidebar-font-size: 13px;
+  --menu-icon-size: 16px;
+  --menu-active-indicator-display: none;
+  width: min(#{$sideBarWidth}, calc(100vw - 24px));
+  background: var(--menu-bg);
+
+  .el-dropdown-menu__item {
+    --el-dropdown-menuItem-hover-color: var(--menu-text);
+    --el-dropdown-menuItem-hover-fill: transparent;
+
+    &[aria-current] {
+      --el-dropdown-menuItem-hover-color: var(--menu-active-text, var(--menu-text-active));
+    }
+  }
+}
+
+.el-menu .el-menu-item,
+.el-menu .el-sub-menu__title,
+.view-menu .el-dropdown-menu__item {
+  --sidebar-indicator-width: var(--menu-active-indicator-width, 4px);
+  --sidebar-row-start: calc(var(--sidebar-indicator-left) + var(--sidebar-indicator-width) + 3px);
+  display: flex;
+  align-items: center;
+  height: $single-menu-height;
+  line-height: $single-menu-height;
+  color: var(--menu-text);
+  letter-spacing: 0.02em;
+  font-size: var(--sidebar-font-size);
+  // Change text and icon colors in the same frame as the selection indicator.
+  transition: none;
+}
+
+.el-menu .el-menu-item,
+.view-menu .el-dropdown-menu__item {
+  padding: 0 var(--el-menu-base-level-padding, 20px);
+
+  &:not(.is-active, [aria-current]):hover {
+    @include mixin.sidebar-row-background;
+  }
+
+  &:is(.is-active, [aria-current]) {
+    @include mixin.sidebar-row-active;
   }
 }
 
@@ -49,6 +104,13 @@ $submenu-indicator-width: 3px;
   }
 }
 
+.el-menu a:focus-visible > .submenu-item,
+.el-menu .el-submenu-sidebar:focus-visible > .el-sub-menu__title,
+.view-menu .el-dropdown-menu__item:focus-visible:not(:hover) {
+  outline: var(--sidebar-focus-outline, 2px solid var(--menu-text-active));
+  outline-offset: -3px;
+}
+
 // Hover can move focus to both the trigger and the first teleported link.
 .left-menu.is-pointer,
 .sidebar-submenu-popper.is-pointer {
@@ -56,23 +118,8 @@ $submenu-indicator-width: 3px;
 }
 
 .el-menu {
-  --sidebar-indicator-left: 5px;
-  --sidebar-row-end: 6px;
   border-right: none !important;
   background-color: inherit !important;
-
-  .el-menu-item,
-  .el-sub-menu__title {
-    --sidebar-indicator-width: var(--menu-active-indicator-width, 4px);
-    --sidebar-row-start: calc(var(--sidebar-indicator-left) + var(--sidebar-indicator-width) + 3px);
-  }
-
-  html.dark & {
-    --menu-active-bg: color-mix(in srgb, var(--menu-text-active) 22%, var(--menu-bg));
-    @supports not (color: color-mix(in srgb, black, white)) {
-      --menu-active-bg: #28453f;
-    }
-  }
 
   // The visual focus target is the whole row, including its icon and padding.
   a:has(> .submenu-item):focus-visible,
@@ -80,33 +127,15 @@ $submenu-indicator-width: 3px;
     outline: none;
   }
 
-  a:focus-visible > .submenu-item,
-  .el-submenu-sidebar:focus-visible > .el-sub-menu__title {
-    outline: var(--sidebar-focus-outline, 2px solid var(--menu-text-active));
-    outline-offset: -3px;
-  }
+  &.left-menu.el-menu--collapse {
+    // Leave the same 3px gap between the selection bar and the square background.
+    --sidebar-indicator-left: 3px;
+    // Keep the background square while the full row stays clickable.
+    --sidebar-row-end: calc(50% - #{$single-menu-height * 0.5 - mixin.$sidebar-row-inset});
 
-  &.left-menu {
-    --menu-icon-gap: 10px;
-    -webkit-user-select: none;
-    user-select: none;
-    padding-block: 6px 10px;
-
-    &.el-menu--collapse {
-      --menu-active-indicator-display: none;
-      --menu-active-text: var(--menu-text);
-      // Keep the background square while the full row stays clickable.
-      --sidebar-row-end: calc(50% - #{$single-menu-height * 0.5 - mixin.$sidebar-row-inset});
-
-      .el-menu-item,
-      .el-sub-menu__title {
-        --sidebar-row-start: var(--sidebar-row-end);
-      }
-    }
-
-    .submenu-item .item-title {
-      font-size: 12px;
-      line-height: 1.35;
+    .el-menu-item,
+    .el-sub-menu__title {
+      --sidebar-row-start: var(--sidebar-row-end);
     }
   }
 
@@ -117,18 +146,20 @@ $submenu-indicator-width: 3px;
     height: $icon-width !important;
     margin-right: 10px;
   }
+}
 
-  &:is(.left-menu, .menu-main) {
-    .svg-icon {
-      flex: none;
-      width: var(--menu-icon-size, 14px) !important;
-      height: var(--menu-icon-size, 14px) !important;
-      margin-right: var(--menu-icon-gap, 8px);
-    }
+.el-menu:is(.left-menu, .menu-main),
+.view-menu.el-dropdown-menu {
+  .svg-icon {
+    flex: none;
+    width: var(--menu-icon-size, 14px) !important;
+    height: var(--menu-icon-size, 14px) !important;
+    margin-right: var(--menu-icon-gap, 8px);
   }
+}
 
-  html:not(.dark) & .submenu-item:not(.is-active),
-  html:not(.dark) &.left-menu.el-menu--collapse .submenu-item {
+:is(.el-menu, .view-menu) {
+  html:not(.dark) & .submenu-item:not(.is-active, [aria-current]) {
     .svg-icon,
     .item-title::after {
       opacity: 0.8;
@@ -137,7 +168,7 @@ $submenu-indicator-width: 3px;
 
   .submenu-item {
     .item-title {
-      font-size: 12px;
+      font-size: var(--sidebar-font-size);
       width: 150px;
 
       html.dark & {
@@ -155,7 +186,9 @@ $submenu-indicator-width: 3px;
       -webkit-line-clamp: 2; /* 限制显示两行 */
     }
   }
+}
 
+.el-menu {
   &.left-menu:not(.el-menu--collapse) a[target='_blank'] {
     .el-menu-item {
       padding-inline-end: 12px;
@@ -194,12 +227,6 @@ $submenu-indicator-width: 3px;
   }
 
   .el-sub-menu__title {
-    display: flex;
-    align-items: center;
-    height: $single-menu-height;
-    line-height: $single-menu-height;
-    color: var(--menu-text);
-
     &:focus {
       color: var(--menu-text);
       background: var(--menu-bg);
@@ -211,21 +238,12 @@ $submenu-indicator-width: 3px;
     }
   }
 
-  .el-menu-item:not(.is-active):hover,
   .el-sub-menu__title:hover {
     @include mixin.sidebar-row-background;
   }
 
-  // 通用 item 样式
   .el-menu-item {
-    display: flex;
-    align-items: center;
-    height: $single-menu-height;
-    line-height: $single-menu-height;
-    color: var(--menu-text);
-    letter-spacing: 0.02em;
-    font-size: 12px;
-    min-width: 200px;
+    min-width: $sideBarWidth;
 
     &:focus:not(.is-active) {
       color: var(--menu-text);
@@ -236,15 +254,10 @@ $submenu-indicator-width: 3px;
       color: var(--menu-text-active);
       background: var(--menu-hover-bg, var(--menu-hover));
     }
-
-    &.is-active {
-      @include active-menu-item;
-    }
   }
 
   .group-title {
     color: var(--menu-text);
-    // 分组的 title 样式
     & > span {
       display: block;
       padding: 12px 16px 3px 20px;
@@ -262,19 +275,12 @@ $submenu-indicator-width: 3px;
       // 存在三级子菜单
       .level1-menu {
         > .el-sub-menu__title > .el-sub-menu__icon-arrow {
+          @include mixin.menu-chevron;
+
           right: 12px;
           inset-block: 0;
           margin-block: auto;
           color: inherit;
-          opacity: 0.62;
-
-          > svg {
-            width: 7px;
-            height: 7px;
-            fill: none;
-            transform: rotate(90deg);
-            transition: transform var(--el-transition-duration);
-          }
         }
 
         &.el-sub-menu {
@@ -304,11 +310,15 @@ $submenu-indicator-width: 3px;
               left: var(--sidebar-indicator-left);
               z-index: 1;
               width: $guide-width;
-              background-color: color-mix(in srgb, var(--menu-text) 25%, transparent);
-              @supports not (color: color-mix(in srgb, black, white)) {
-                background-color: var(--menu-border, var(--el-border-color));
-              }
+              background-color: var(--menu-text);
+              opacity: 0.16;
               pointer-events: none;
+
+              // Thin the guide on high-density screens without moving the active indicator.
+              @media (min-resolution: 2dppx) {
+                transform-origin: left;
+                transform: scaleX(0.5);
+              }
             }
 
             .nest-menu .el-menu-item {
@@ -415,7 +425,7 @@ $submenu-indicator-width: 3px;
 
     .group-title {
       .nest-menu .level1-menu.el-sub-menu.is-active > .el-sub-menu__title {
-        @include active-menu-item;
+        @include mixin.sidebar-row-active;
       }
 
       & > span {

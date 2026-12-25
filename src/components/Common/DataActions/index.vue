@@ -485,14 +485,14 @@ export default {
   }
 }
 
-// 下拉分组标题（如「数据库类型」）：与下拉项同样 0 20px 的左右内边距，分组上方加分隔线，
+// 下拉分组标题（如「数据库类型」）与下拉项的文字对齐，分组上方加分隔线，
 // 文字垂直居中、次要色，区别于可点击项。
 :global(.action-dropdown.el-dropdown__popper .dropdown-menu-title) {
   display: flex;
   align-items: center;
   height: 30px;
   margin-top: 6px;
-  padding: 0 20px;
+  padding: 0 calc(20px - var(--dropdown-inset));
   font-size: 12px;
   color: var(--color-text-secondary, #909399);
   border-top: 1px solid var(--el-border-color-lighter, #e4e7ed);

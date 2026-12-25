@@ -3,6 +3,7 @@
     v-bind="$attrs"
     :class="{ 'has-tab-navigation': showTabNavigation, 'has-inline-heading': inlineHeading }"
     :title="title"
+    :show-disabled-back="inlineHeading"
     :help-message="iHelpMessage"
     :help-tab="hasTabHelp ? iActiveMenu : ''"
     custom-help
@@ -12,7 +13,12 @@
   >
     <!-- Let the tabs use the title row and retain the page name for screen readers. -->
     <template v-if="inlineHeading" #title>
-      <nav :id="inlineTabsTargetId" class="tab-page-inline-tabs" :aria-label="inlineTitle" />
+      <nav
+        :id="inlineTabsTargetId"
+        :key="tabNavVersion"
+        class="tab-page-inline-tabs"
+        :aria-label="inlineTitle"
+      />
     </template>
     <!-- Detail actions sit beside the heading only when there is no tab bar. -->
     <template v-else-if="$slots.heading" #title>
@@ -21,7 +27,7 @@
     <template v-if="!showTabNavigation && $slots.headingActions" #headingRightSide>
       <slot name="headingActions" />
     </template>
-    <template #default="{ helpAlert, toggleHelp } = {}">
+    <template #default="{ helpAlert, helpAction, helpButtonAttrs, toggleHelp } = {}">
       <div :class="{ 'has-tab-navigation': showTabNavigation }" class="tab-page-wrapper">
         <!-- Object identity and status, shown above the tabs so every tab keeps the same context. -->
         <div v-if="$slots.summary" class="tab-page-summary">
@@ -34,11 +40,17 @@
         >
           <Teleport
             v-if="showTabNavigation"
+            :key="tabNavVersion"
             :to="`#${inlineTabsTargetId}`"
             :disabled="!inlineHeading"
             defer
           >
-            <div v-if="showTabNavigation" ref="tabNav" class="page-submenu">
+            <div
+              v-if="showTabNavigation"
+              ref="tabNav"
+              class="page-submenu"
+              @keydown.capture="handleTabArrow"
+            >
               <el-tabs
                 ref="tabs"
                 v-model="iActiveMenu"
@@ -49,7 +61,6 @@
                 }"
                 :before-leave="beforeTabLeave"
                 @tab-click="handleTabClick"
-                @keydown.left.right.up.down.exact.prevent
               >
                 <template v-for="item in displayTabs" :key="item.name">
                   <el-tab-pane :disabled="item.disabled || item.overflow" :name="item.name">
@@ -68,12 +79,10 @@
                         <slot :tab="item.name" name="badge" />
                         <button
                           v-if="item.active && item.hasHelp && !item.overflow"
-                          class="page-help-toggle tab-help-toggle"
-                          type="button"
-                          tabindex="0"
+                          v-button-tooltip="helpAction"
+                          v-bind="helpButtonAttrs"
+                          class="tab-help-toggle"
                           :aria-label="`${item.title} ${$t('Tip')}`"
-                          :aria-expanded="!!helpAlert"
-                          :aria-controls="helpAlert?.id"
                           @click.stop="toggleHelp()"
                           @keydown.left.right.up.down.stop
                         >
@@ -89,10 +98,11 @@
                 ref="tabMore"
                 class="tab-page-more"
                 v-bind="moreMenuProps"
+                :hide-on-click="false"
                 popper-class="tab-page-more-menu"
                 size="default"
                 trigger="click"
-                @command="selectOverflowTab"
+                @command="selectTab"
                 @visible-change="onMoreVisibility"
               >
                 <button
@@ -100,12 +110,11 @@
                   :class="{ 'is-active': moreActive }"
                   :aria-label="moreActive ? `${$t('More')} ${activeTabItem.title}` : undefined"
                   type="button"
-                  @keydown.left.prevent="selectLastVisibleTab"
                 >
-                  <span class="tab-page-label" :data-label="$t('More')">{{ $t('More') }}</span>
+                  <span class="tab-page-label">{{ $t('More') }}</span>
                 </button>
                 <template #dropdown>
-                  <el-dropdown-menu>
+                  <el-dropdown-menu @pointerleave="closeMoreOnMouseLeave">
                     <el-dropdown-item
                       v-for="item in hiddenTabs"
                       :key="item.name"
@@ -120,12 +129,10 @@
                         <slot :tab="item.name" name="badge" />
                         <button
                           v-if="item.active && item.hasHelp"
-                          class="page-help-toggle tab-help-toggle"
-                          type="button"
-                          tabindex="0"
+                          v-button-tooltip="helpAction"
+                          v-bind="helpButtonAttrs"
+                          class="tab-help-toggle"
                           :aria-label="`${item.title} ${$t('Tip')}`"
-                          :aria-expanded="!!helpAlert"
-                          :aria-controls="helpAlert?.id"
                           @click.stop="toggleHelp()"
                           @keydown.enter.space.stop
                         >
@@ -154,11 +161,16 @@
           :data-active-tab="iActiveMenu"
           @reveal-tab="scheduleTabOverflow"
         >
-          <el-alert v-if="helpAlert" :key="iActiveMenu" v-bind="helpAlert" class="tab-page-alert">
-            <slot name="help-tip" :tab="activeTabItem">
-              <span v-sanitize="iHelpMessage" class="announcement-main" />
-            </slot>
-          </el-alert>
+          <!-- A new tab restores its saved state without replaying the toggle animation. -->
+          <Transition v-if="iHelpMessage" :key="iActiveMenu" name="page-help">
+            <div v-if="helpAlert" class="page-help-banner">
+              <el-alert v-bind="helpAlert" class="tab-page-alert">
+                <slot name="help-tip" :tab="activeTabItem">
+                  <span v-sanitize="iHelpMessage" class="announcement-main" />
+                </slot>
+              </el-alert>
+            </div>
+          </Transition>
           <template v-if="!loading">
             <slot :showTabNavigation="showTabNavigation">
               <keep-alive v-if="computeActiveComponent">
@@ -173,6 +185,8 @@
 </template>
 
 <script>
+import { focusFromShortcut } from '@/components/Settings/inputModality'
+import { canUseSearchShortcut, isVisible } from '@/components/Settings/searchShortcut'
 import { rowActionMenuProps } from '@/components/Table/actionMenu'
 import Icon from '@/components/Widgets/Icon'
 import { TAB_NAVIGATION_CONTEXT, TAB_NAVIGATION_SCOPE } from '@/components/Drawer/context'
@@ -192,6 +206,7 @@ export default {
   },
   inject: {
     settingsLeaveGuard: { default: null },
+    sidebarTabs: { default: null },
     // Only the outermost TabPage owns the page heading.
     tabPageHeadingOwned: { default: false },
     tabNavigationContext: {
@@ -265,6 +280,8 @@ export default {
       ownerView: this.$route.meta?.view,
       ownerRouteTitle: this.$route.meta?.title || '',
       visibleTabCount: null,
+      tabNavVersion: 0,
+      recoveringTabNav: false,
       tabRowWidth: 0,
       tabOverflowObserver: null,
       tabOverflowFrame: null
@@ -442,6 +459,7 @@ export default {
   },
   activated() {
     this.navigationActive = true
+    this.recoveringTabNav = false
     this.syncActiveTab()
     this.observeTabOverflow()
   },
@@ -454,12 +472,23 @@ export default {
     this.stopObservingTabOverflow()
   },
   methods: {
+    recoverTabNavigation() {
+      // Retry once per missing bar. Keep the active page, filters and requests intact.
+      if (this.recoveringTabNav || !this.$el?.isConnected || !this.inlineHeading) return
+      this.recoveringTabNav = true
+      this.stopObservingTabOverflow()
+      this.tabNavVersion++
+      this.observeTabOverflow()
+    },
     async observeTabOverflow() {
       // Deferred Teleport mounts the menu tabs after the parent's mounted hook.
       await this.$nextTick()
       if (!this.navigationActive || this.tabOverflowObserver) return
       const nav = this.$refs.tabNav
-      if (!nav) return
+      if (!nav) return this.recoverTabNavigation()
+      if (this.shouldSyncTabState && !this.tabPageHeadingOwned) {
+        document.addEventListener('keydown', this.handlePageArrow)
+      }
       this.tabOverflowObserver = new ResizeObserver(this.scheduleTabOverflow)
       this.tabOverflowObserver.observe(nav)
       // Label changes (badges, locale) resize the list without resizing the bar.
@@ -477,10 +506,13 @@ export default {
     updateTabOverflow() {
       const { tabNav, tabs, tabMore } = this.$refs
       const list = tabs?.tabNavRef?.tabListRef
-      if (!this.navigationActive || !tabNav || !list) return
-      const available = tabNav.getBoundingClientRect().width
+      if (!this.navigationActive || !this.showTabNavigation) return
+      if (!tabNav?.isConnected || !list?.isConnected) return this.recoverTabNavigation()
       const items = [...list.querySelectorAll('[role="tab"]')]
-      if (!available || !items.length) return
+      if (!items.length) return this.recoverTabNavigation()
+      this.recoveringTabNav = false
+      const available = tabNav.getBoundingClientRect().width
+      if (!available) return
 
       // Help fits in the gap between tabs. Only the last visible tab needs room at the edge.
       const style = getComputedStyle(list)
@@ -523,11 +555,75 @@ export default {
       if (pointerType !== 'touch' || !more || more.$el.contains(target)) return
       if (!more.contentRef?.closest('.tab-page-more-menu')?.contains(target)) more.handleClose()
     },
-    selectLastVisibleTab() {
-      const tabs = this.$refs.tabNav.querySelectorAll('[role="tab"]:not(.is-disabled)')
-      const last = tabs[tabs.length - 1]
-      last?.focus({ preventScroll: true })
-      last?.click()
+    closeMoreOnMouseLeave({ pointerType }) {
+      // Touch pointers leave the menu after every tap.
+      if (pointerType === 'mouse') this.$refs.tabMore?.handleClose()
+    },
+    handlePageArrow(event) {
+      const { key, target } = event
+      if (key !== 'ArrowLeft' && key !== 'ArrowRight') return
+      if (this.$route.path !== this.ownerPath) return
+      // A menu click can leave focus on the current link or on the document.
+      if (
+        target === document.body ||
+        target === document.documentElement ||
+        target.closest?.('.left-menu a.router-link-exact-active')
+      ) {
+        return this.stepTab(event)
+      }
+    },
+    handleTabArrow(event) {
+      const { key, target } = event
+      const onTab = target.matches('[role="tab"]')
+      if (!onTab && !target.matches('.tab-page-more__trigger[aria-expanded="false"]')) return
+      if (
+        key !== 'ArrowLeft' &&
+        key !== 'ArrowRight' &&
+        !(onTab && (key === 'ArrowUp' || key === 'ArrowDown'))
+      ) {
+        return
+      }
+      // Element Plus only cycles through visible panes, skipping the tabs in More.
+      event.stopPropagation()
+      return this.stepTab(event)
+    },
+    async stepTab(event) {
+      const { key, target, altKey, ctrlKey, metaKey, shiftKey } = event
+      const nav = this.$refs.tabNav
+      if (altKey || ctrlKey || metaKey || shiftKey || !this.navigationActive || !isVisible(nav)) {
+        return
+      }
+      if (
+        !canUseSearchShortcut(event, {
+          owner: nav,
+          popover: '.el-dropdown__popper, .el-select__popper, .node-search-popper'
+        })
+      ) {
+        return
+      }
+      const tabs = this.displayTabs.filter((tab) => !tab.disabled)
+      if (tabs.length < 2) return
+      const direction = key === 'ArrowLeft' || key === 'ArrowUp' ? -1 : 1
+      let index = tabs.findIndex((tab) => tab.active)
+      if (target.matches?.('.tab-page-more__trigger') && !this.moreActive) {
+        const firstHidden = tabs.findIndex((tab) => tab.overflow)
+        if (firstHidden < 0) return
+        index = direction < 0 ? firstHidden : firstHidden - 1
+      }
+      event.preventDefault()
+      const next = tabs[(index + direction + tabs.length) % tabs.length]
+      await this.selectTab(next.name)
+      await this.$nextTick()
+      // A route guard may cancel navigation or move focus to another control.
+      if (!this.navigationActive || this.activeTab !== next.name || this.$refs.tabNav !== nav) {
+        return
+      }
+      if (document.activeElement !== target && document.activeElement !== document.body) return
+      focusFromShortcut(
+        nav.querySelector(
+          this.moreActive ? '.tab-page-more__trigger' : '.el-tabs__item.is-active:not(.is-disabled)'
+        )
+      )
     },
     focusMenuHelp(event) {
       const button = event.currentTarget.querySelector('.tab-help-toggle')
@@ -535,7 +631,7 @@ export default {
       event.stopPropagation()
       button.focus()
     },
-    selectOverflowTab(name) {
+    selectTab(name) {
       if (name === this.activeTab) return
       this.$emit('tab-click', { name, paneName: name })
       const routed =
@@ -545,10 +641,13 @@ export default {
         this.$route.query.tab !== name
       // Switch route-synced tabs through the router so unsaved-change guards can cancel the
       // move; the ?tab watcher then selects the tab.
-      if (routed) this.syncTabToRoute(name, { push: true })
-      else this.iActiveMenu = name
+      if (routed) return this.syncTabToRoute(name, { push: true })
+      this.iActiveMenu = name
     },
     stopObservingTabOverflow() {
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('keydown', this.handlePageArrow)
+      }
       this.onMoreVisibility(false)
       this.$refs.tabMore?.handleClose()
       this.tabOverflowObserver?.disconnect()
@@ -583,8 +682,8 @@ export default {
         query: { ...query, tab },
         hash: this.$route.hash
       }
-      if (push) this.$router.push(location)
-      else this.$router.replace(location)
+      if (push) return this.$router.push(location)
+      return this.$router.replace(location)
     },
     handleTabClick(tab) {
       // Element Plus exposes the pane name as `paneName`. Keep `name` in the
@@ -622,6 +721,18 @@ export default {
     syncActiveTab() {
       if (!this.navigationActive || this.$route.path !== this.ownerPath) return
       const activeTab = this.getPropActiveTab()
+      // Remember the accepted route, never a pending selection or a drawer tab.
+      if (
+        this.sidebarTabs &&
+        this.shouldSyncTabState &&
+        !this.tabPageHeadingOwned &&
+        isSubPageRoute(this.ownerRouteName, this.ownerView) === false
+      ) {
+        this.sidebarTabs.set(
+          this.ownerPath,
+          this.showTabNavigation && this.$route.query.tab ? activeTab : null
+        )
+      }
       if (!activeTab) {
         return
       }
@@ -639,7 +750,13 @@ export default {
 .page-submenu,
 .tab-page-more__item {
   --tab-indicator-size: 2px;
-  --tab-leading-icon-size: 17px;
+  --tab-leading-icon-size: 15px;
+  --tab-active-label-color: #000;
+  --tab-active-label-weight: 500;
+
+  html.dark & {
+    --tab-active-label-color: #fff;
+  }
 }
 
 // Keep inactive labels a little darker than their leading icons.
@@ -749,8 +866,8 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
   &::after {
     content: '';
     margin-top: 1px;
-    border-inline: 4px solid transparent;
-    border-top: 5px solid var(--el-text-color-secondary);
+    border-inline: 3px solid transparent;
+    border-top: 4px solid var(--el-text-color-secondary);
   }
 
   // Keep the full row clickable while Popper measures its 4px gap from the painted button.
@@ -761,15 +878,15 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
   }
 
   @media (hover: hover) and (pointer: fine) {
-    &:not(.is-active):hover {
+    &:hover {
       background-color: var(--page-heading-hover-bg);
     }
   }
 
+  &.is-active,
   &:active,
   &[aria-expanded='true'] {
     background-color: var(--page-heading-hover-bg);
-    background-image: var(--button-pressed-overlay);
   }
 
   &:focus-visible {
@@ -783,7 +900,7 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
   content: attr(data-label);
   display: block;
   height: 0;
-  font-weight: 600;
+  font-weight: var(--tab-active-label-weight);
   visibility: hidden;
 }
 
@@ -841,22 +958,17 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
     content: '';
     position: absolute;
     inset: 0 calc(-1 * var(--tab-bar-overhang));
+    // Balance the whitespace inside the leading SVG against the label's visible edge.
+    inset-inline-end: calc(-1 * var(--tab-bar-overhang) - 1px);
     background-color: var(--el-color-primary);
     border-radius: 3px;
   }
 }
 
-.tab-page-tabs:has(.tab-help-toggle) {
-  --tab-help-overhang: var(--tab-help-width);
-
-  @media (hover: hover) and (pointer: fine) {
-    &:not(:has(.el-tabs__item.is-active:hover, .tab-help-toggle:focus-visible)) {
-      --tab-help-overhang: 0px;
-    }
-  }
-
-  :deep(.el-tabs__active-bar)::before {
-    inset-inline-end: calc(-1 * (var(--tab-bar-overhang) + var(--tab-help-overhang)));
+// Only touch tabs include the help icon. Its layout width includes trailing space.
+@media (hover: none), (pointer: coarse) {
+  .tab-page-tabs:has(.tab-help-toggle) :deep(.el-tabs__active-bar)::before {
+    inset-inline-end: calc(1px - var(--tab-bar-overhang) - var(--tab-help-width));
   }
 }
 
@@ -879,12 +991,15 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
   }
 }
 
-.tab-page-more__trigger.is-active,
+.tab-page-more__trigger.is-active .tab-page-label {
+  color: var(--tab-active-label-color);
+}
+
 .tab-page-more__item.is-active,
 .page-submenu :deep(.el-tabs__item.is-active) {
   .tab-page-label {
-    color: var(--el-text-color-primary);
-    font-weight: 600;
+    color: var(--tab-active-label-color);
+    font-weight: var(--tab-active-label-weight);
   }
 }
 
@@ -923,6 +1038,11 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
   &:focus-visible {
     outline: 2px solid var(--el-color-primary);
     outline-offset: -3px;
+    box-shadow: none;
+  }
+
+  &[data-shortcut-focus]:focus {
+    outline: none;
     box-shadow: none;
   }
 
@@ -979,11 +1099,6 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
 .tab-help-toggle {
   margin-inline: -4px;
   outline-offset: -2px;
-
-  &::before {
-    width: calc(1em + 4px);
-    height: calc(1em + 4px);
-  }
 }
 
 .page-submenu :deep(.tab-page-submenu-item-wrapper) {
@@ -1007,7 +1122,7 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
     position: absolute;
     inset: 1px calc(-1 * var(--tab-label-inset)) 0;
     z-index: -1;
-    height: 34px;
+    height: var(--tab-more-item-height);
     max-height: calc(100% - 4px);
     margin-block: auto;
     border-radius: var(--list-corner-radius, 4px);
@@ -1023,7 +1138,6 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
 
   &:active .tab-page-submenu-item-wrapper::before {
     background-color: var(--page-heading-hover-bg);
-    background-image: var(--button-pressed-overlay);
     transition-duration: 0s;
   }
 }
@@ -1033,9 +1147,8 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
   --tab-page-divider-gap: 18px;
   --tab-label-inset: 10px;
 
-  // Match the plain page heading (50px + bottom border); `.has-tab-navigation` alone would shrink it.
   &.has-tab-navigation.has-inline-heading > :deep(.page-head .page-heading) {
-    height: 50px;
+    height: var(--page-heading-height);
     align-items: stretch;
     border-bottom: 1px solid var(--panel-border-color, var(--el-border-color));
 
@@ -1044,19 +1157,8 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
       height: 100%;
     }
 
-    // The first tab supplies its own inset. Keep the row padding stable when Back appears.
-    .el-row {
-      --heading-inset: min(var(--page-inline-padding, 20px), var(--tab-label-inset));
-      padding-inline-start: calc(var(--page-inline-padding, 20px) - var(--heading-inset));
-    }
-
-    // Keep the normal 10px after Back, measured to the first tab's hover background.
-    .go-back {
-      margin-inline-start: var(--heading-inset);
-    }
-
     .dashboard-icon {
-      margin-inline: var(--heading-inset) 0;
+      margin-inline-end: 0;
     }
 
     .page-heading-left {
@@ -1079,9 +1181,8 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
   }
 
   :deep(.tab-page-inline-tabs .page-submenu) {
-    // Fill the heading so the active bar meets the border.
-    --tab-page-header-height: 49px;
-    // Center the trigger on whole pixels in the 50px heading including its border.
+    // Leave the 1px heading border below the active bar and center More on whole pixels.
+    --tab-page-header-height: calc(var(--page-heading-height) - 1px);
     --tab-more-offset: 1px;
     --tab-page-inline-padding: 0px;
     flex: 1 1 auto;
@@ -1108,11 +1209,6 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
     --tab-page-divider-gap: 7px;
   }
 
-  // An inline heading reads as a plain page heading, so use the plain page content inset too.
-  &.has-inline-heading .tab-page-wrapper.has-tab-navigation > .tab-page-content {
-    --page-scroll-padding-top: var(--page-content-top-padding, 12px);
-  }
-
   .tab-page-wrapper {
     height: 100%;
     display: flex;
@@ -1120,12 +1216,16 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
     min-height: 0;
 
     &.has-tab-navigation > .tab-page-content {
-      --page-scroll-padding-top: 16px;
+      --page-inset-without-help: 16px;
 
-      // Keep part of the 16px inset visible as the white form scrolls under the tabs.
-      &:has(:deep(.settings-form-panel:not(.settings-form-panel--plain))) {
-        --page-scroll-padding-top: 10px;
-        border-block-start: 6px solid var(--page-content-background-color, #f3f3f4);
+      &:not(:has(> .page-help-banner)) {
+        --page-scroll-padding-top: var(--page-inset-without-help);
+
+        // Keep part of the 16px inset visible as the white form scrolls under the tabs.
+        &:has(:deep(.settings-form-panel:not(.settings-form-panel--plain))) {
+          --page-scroll-padding-top: 10px;
+          border-block-start: 6px solid var(--page-content-background-color, #f3f3f4);
+        }
       }
     }
 
@@ -1136,6 +1236,11 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
       border-bottom: 0;
       box-shadow: 0 2px 3px -2px rgb(0 0 0 / 8%);
     }
+  }
+
+  // Without a banner, inline tabs use the same top inset as a plain page heading.
+  &.has-inline-heading .tab-page-wrapper > .tab-page-content {
+    --page-inset-without-help: var(--page-content-top-padding, 12px);
   }
 }
 
@@ -1193,13 +1298,15 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
     background-color: var(--page-content-background-color, #f3f3f4);
   }
 
-  &.has-tab-navigation > :deep(.page-content) {
+  &.has-tab-navigation > :deep(.page-content),
+  > :deep(.page-content:has(> .tab-page-wrapper > .tab-page-content > .page-help-banner)) {
     padding-top: 0;
-    background-color: var(--page-content-background-color, #f3f3f4);
   }
 
   .tab-page-content {
     --page-scroll-padding-top: 10px;
+    /* A single tab also has the outer page's top padding when its banner is hidden. */
+    --page-inset-without-help: calc(var(--page-content-top-padding, 12px) + 10px);
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
@@ -1210,6 +1317,10 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
     overflow: auto;
     scrollbar-gutter: auto;
     background-color: var(--page-content-background-color, #f3f3f4);
+
+    &:has(> .page-help-banner) {
+      --page-scroll-padding-top: var(--page-section-gap, 8px);
+    }
 
     // A vertical scrollbar must not move the sidebar folding threshold.
     &:has(:deep(.settings-form-grid--cards)) {
@@ -1269,22 +1380,23 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
 </style>
 
 <style lang="scss">
-// Keep a stable menu width and keyboard access. Touchscreens have no hover gesture.
+// The selected dropdown entry always shows its help button while the menu is open.
 @media (hover: hover) and (pointer: fine) {
-  :is(.tab-page-tabs .el-tabs__item, .tab-page-more-menu .el-dropdown-menu__item):not(:hover)
-    .tab-help-toggle:not(:focus-visible) {
+  :is(.page-heading, .tab-page-submenu):not(:hover) .tab-help-toggle:not(:focus-visible) {
     opacity: 0;
     pointer-events: none;
   }
 }
 
 // The dropdown teleports to <body>, so set the same height on both surfaces.
-.tab-page-more__trigger,
+.page-submenu,
 .tab-page-more-menu {
   --tab-more-item-height: 30px;
 }
 
 .tab-page-more-menu {
+  --dropdown-pressed-bg: var(--dropdown-hover-bg);
+
   .el-dropdown-menu {
     display: flex;
     flex-direction: column;
@@ -1299,9 +1411,12 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
   .el-dropdown-menu__item {
     position: relative;
     min-height: var(--tab-more-item-height);
-    padding: 0 17px;
+    // Inset only the fill, keeping the content and full-width hit area in place.
+    padding: 0 15px;
+    border-inline: 2px solid transparent;
+    background-clip: padding-box;
     line-height: 18px;
-    border-radius: var(--list-corner-radius, 4px);
+    border-radius: calc(var(--list-corner-radius, 4px) + 2px) / var(--list-corner-radius, 4px);
   }
 
   .tab-page-more__item {
@@ -1319,7 +1434,7 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
       content: '';
       position: absolute;
       inset-block: 4px;
-      inset-inline-start: 0;
+      inset-inline-start: calc(-2px - var(--tab-indicator-size));
       width: var(--tab-indicator-size);
       border-radius: 3px;
       background-color: var(--el-color-primary);

@@ -88,21 +88,6 @@
               />
             </svg>
           </button>
-          <span v-else class="column-option__marker">
-            <el-icon v-if="item.pinned" :title="$t('ColumnPreferences.Pinned')">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linejoin="round"
-                stroke-linecap="round"
-                aria-hidden="true"
-              >
-                <path transform="rotate(45 12 12)" d="M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6ZM12 14v7" />
-              </svg>
-            </el-icon>
-          </span>
           <el-checkbox
             class="column-option__check"
             :model-value="item.checked"
@@ -137,6 +122,18 @@
               <path d="M3 2.5h10M8 14V5.5m-4 4 4-4 4 4" />
             </svg>
           </button>
+          <button
+            v-if="item.pinAction"
+            type="button"
+            class="column-option__pin"
+            :class="{ 'is-pinned': item.pinned }"
+            :aria-label="item.pinAction + ' · ' + item.label"
+            :aria-description="item.pinned ? $t('ColumnPreferences.Pinned') : undefined"
+            v-button-tooltip="item.pinAction"
+            @click.stop="togglePin(item.prop, $event)"
+          >
+            <svg-icon icon-class="list-pin" />
+          </button>
         </div>
         <div v-if="!matches.length" class="column-settings__empty" role="status">
           {{ $t('ColumnPreferences.NoMatches') }}
@@ -156,7 +153,6 @@
           v-if="canRestore"
           class="column-settings__reset"
           type="button"
-          v-button-tooltip="$t('RestoreDefault')"
           @click="restoreDefault"
         >
           {{ $t('RestoreButton') }}
@@ -185,11 +181,11 @@ import { getPreferenceColumns, isColumnDraggable, reorderColumnsByHeader } from 
 
 const props = defineProps({
   preferences: { type: Object, required: true },
-  pinnedColumns: { type: Array, default: () => [] },
+  pinStates: { type: Object, required: true },
   orderLocked: Boolean,
   url: { type: String, default: '' }
 })
-const emit = defineEmits(['columnsUpdate', 'close'])
+const emit = defineEmits(['columnsUpdate', 'columnPinToggle', 'close'])
 const { t } = useI18n()
 const trigger = shallowRef(null)
 const visible = ref(false)
@@ -243,7 +239,7 @@ const canRestore = computed(() => {
 })
 const columns = computed(() =>
   orderedColumns.value.map(({ prop, label, type, fixed, draggable }) => {
-    const pinned = props.pinnedColumns.includes(prop)
+    const pinned = props.pinStates[prop]?.pinned
     const matched =
       !keyword.value ||
       [label, prop].some((value) => String(value).toLocaleLowerCase().includes(keyword.value))
@@ -305,6 +301,10 @@ const matches = computed(() => {
       return {
         ...col,
         lock,
+        pinAction:
+          col.checked && props.pinStates[col.prop]?.visible
+            ? t(col.pinned ? 'UnpinColumn' : 'PinColumn')
+            : '',
         movable: movable.value.length > 1 && isColumnDraggable(col),
         canMoveToTop: isColumnDraggable(col) && col.prop !== firstMovable.value
       }
@@ -342,6 +342,17 @@ function restoreDefault() {
   list.value.scrollTop = 0
   panel.value.focus({ preventScroll: true })
   emit('columnsUpdate', { columns: null })
+}
+
+function togglePin(prop, event) {
+  const button = event.currentTarget
+  emit('columnPinToggle', prop)
+  // The row can move between fixed and movable groups. Keep keyboard focus on its action.
+  nextTick(() => {
+    if (!panel.value) return
+    if (event.detail === 0) button.focus()
+    else panel.value.focus({ preventScroll: true })
+  })
 }
 
 function move(prop, to, source = dragColumns.value) {
@@ -485,7 +496,6 @@ defineExpose({ open })
 <style lang="scss" scoped>
 @use '@/styles/mixin';
 
-$list-inset: 6px;
 $row-inset: 2px;
 $grip-width: 26px;
 $row-gap: 4px;
@@ -494,6 +504,7 @@ $secondary-size: 11px;
 
 .column-settings {
   --column-row-height: 34px;
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -542,10 +553,6 @@ $secondary-size: 11px;
     color: var(--el-text-color-regular);
     background-color: transparent;
     cursor: pointer;
-
-    &:hover {
-      color: var(--el-color-primary);
-    }
   }
 
   &__close {
@@ -563,7 +570,7 @@ $secondary-size: 11px;
 
   &__search {
     flex: none;
-    padding: 0 12px 8px;
+    padding: 0 var(--dropdown-inset) 8px;
 
     :deep(.el-input__wrapper) {
       height: calc(var(--column-row-height) - 2px);
@@ -581,10 +588,16 @@ $secondary-size: 11px;
   &__list {
     min-height: 0;
     max-height: calc(10 * var(--column-row-height) + 6px);
-    padding: 0 $list-inset 6px;
+    padding-bottom: 6px;
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-gutter: stable;
+
+    > .column-option {
+      // Count the native scrollbar toward the end inset.
+      margin-inline: var(--dropdown-inset);
+      margin-inline-end: max(0px, var(--dropdown-inset) + 100% - 100cqi);
+    }
 
     // Keep the search input still when a panel opens above the button.
     .column-settings-popper[data-popper-placement^='top'] & {
@@ -601,7 +614,8 @@ $secondary-size: 11px;
 
   &__footer {
     justify-content: space-between;
-    padding-inline-start: $list-inset + $row-inset + $grip-width + $row-gap;
+    margin-inline: var(--dropdown-inset);
+    padding-inline: ($row-inset + $grip-width + $row-gap) calc(14px - var(--dropdown-inset));
     border-top: 1px solid var(--el-border-color-lighter);
   }
 
@@ -645,7 +659,7 @@ $secondary-size: 11px;
   @include mixin.dropdown-item;
 
   display: grid;
-  grid-template-columns: $grip-width minmax(0, 1fr) 24px;
+  grid-template-columns: $grip-width minmax(0, 1fr) auto 24px;
   column-gap: $row-gap;
   align-items: center;
   height: var(--column-row-height, 34px);
@@ -659,6 +673,7 @@ $secondary-size: 11px;
   @media (prefers-reduced-motion: no-preference) {
     &,
     &__grip,
+    &__pin,
     &__top {
       transition:
         background-color 0.12s ease,
@@ -667,26 +682,13 @@ $secondary-size: 11px;
     }
   }
 
-  &__marker,
   &__grip,
+  &__pin,
   &__top {
     display: inline-grid;
     place-items: center;
     width: $grip-width;
     height: 26px;
-  }
-
-  &__marker {
-    color: var(--el-color-primary);
-    font-size: 16px;
-
-    path {
-      fill: none !important;
-    }
-  }
-
-  &__grip,
-  &__top {
     padding: 0;
     background: transparent;
     border: 0;
@@ -708,23 +710,45 @@ $secondary-size: 11px;
     }
   }
 
+  &__pin,
   &__top {
     width: 24px;
     height: 24px;
     color: var(--el-text-color-secondary);
     cursor: pointer;
 
-    @media (hover: hover) {
-      opacity: 0;
-      pointer-events: none;
-
-      .column-option:hover &,
-      &:focus-visible {
-        opacity: 1;
-        pointer-events: auto;
-      }
+    &:last-child {
+      grid-column: 4;
     }
 
+    @media (hover: hover) {
+      &:not(.is-pinned) {
+        opacity: 0;
+        pointer-events: none;
+
+        .column-option:hover &,
+        &:focus-visible {
+          opacity: 1;
+          pointer-events: auto;
+        }
+      }
+    }
+  }
+
+  &__pin {
+    font-size: 15px;
+
+    &.is-pinned {
+      color: var(--el-color-primary);
+    }
+
+    &:hover,
+    &:focus-visible {
+      background-color: var(--el-fill-color);
+    }
+  }
+
+  &__top {
     &:hover,
     &:focus-visible {
       color: var(--el-color-primary);
@@ -733,6 +757,7 @@ $secondary-size: 11px;
   }
 
   &__check.el-checkbox {
+    grid-column: 2;
     height: 100%;
     margin: 0;
     overflow: hidden;

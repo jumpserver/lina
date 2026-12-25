@@ -178,11 +178,9 @@ export default {
   @media (any-pointer: coarse), (hover: none), (max-width: 767px) {
     .el-tree-node.is-current > .el-tree-node__content &:has(.x-tree__node-menu-trigger) {
       --row-action-display: inline-flex;
-      background: var(--tree-active-bg);
 
       .x-tree__node-menu-trigger {
         position: relative;
-        color: var(--tree-active-color);
 
         // Match the refresh icon visually while accepting taps across the row height.
         &::after {

@@ -15,9 +15,10 @@
       :disabled="!toolbarTarget"
     >
       <span
-        v-button-tooltip:bottom-start="
-          treeVisible ? $t('TreeSidebarCollapse') : $t('TreeSidebarExpand')
-        "
+        v-button-tooltip:bottom-start="{
+          content: treeVisible ? $t('TreeSidebarCollapse') : $t('TreeSidebarExpand'),
+          shortcut: 'C'
+        }"
         class="tree-toggle-host"
         :inert="treeMoveLocked || undefined"
         :class="{ 'is-expanded': treeVisible }"
@@ -26,8 +27,6 @@
           ref="sidebarToggle"
           :expanded="treeVisible"
           class="tree-toggle"
-          :class="{ 'is-shortcut-focus': expandShortcutFocus }"
-          @blur="expandShortcutFocus = false"
           @click.stop="toggleSidebar"
         />
       </span>
@@ -113,6 +112,7 @@ import Dialog from '@/components/Dialog/index.vue'
 import ListTable from '@/components/Table/DrawerListTable/index.vue'
 import FileTree from '@/components/Table/TreeTable/components/FileTree.vue'
 import TreeSidebarToggle from '@/components/Tree/TreeSidebarToggle.vue'
+import { focusFromShortcut } from '@/components/Settings/inputModality'
 import AutoDataZTree from '@/components/Tree/AutoDataZTree/index.vue'
 import { setUrlParam } from '@/utils/common/index'
 import { omitVueListeners, pickVueListeners } from '@/utils/vue'
@@ -225,6 +225,12 @@ export default {
       treeListSearch: this.listSearch,
       refreshTreeList: this.refreshTreeList,
       registerTreeToolbar: this.registerTreeToolbar,
+      // Toggling the tree changes neither the outer layout nor the splitter position.
+      getTreeColumnLayout: (table) => {
+        if (!this.mountTree || !this.showTree || this.narrowView) return
+        if (!this.$refs.tableColumn?.contains(table)) return
+        return `${this.$refs.treeTableContent.clientWidth}:${this.leftWidth}`
+      },
       // The right-hand list may be supplied through the table slot.
       isTreeTableUrl: (url) => url === this.iTableConfig.url,
       // Trees in the right column or its dialogs don't control this sidebar.
@@ -254,7 +260,6 @@ export default {
       narrowView,
       compactTree: false,
       autoCollapsed: narrowView,
-      expandShortcutFocus: false,
       toolbarTarget: null,
       leftWidth: null,
       resizing: false,
@@ -536,13 +541,12 @@ export default {
       this.collapseTreeSidebar(event)
     },
     collapseTreeSidebar(event) {
-      // C sends a keydown. Enter and Space on the button send a click with detail 0.
-      this.expandShortcutFocus = event?.type === 'keydown' || event?.detail === 0
       // Closing a phone overlay should not hide the sidebar after rotation.
       if (this.useTreeOverlay) this.autoCollapsed = true
       else this.iShowTree = false
-      if (this.expandShortcutFocus) {
-        this.$nextTick(() => this.$refs.sidebarToggle?.$el.focus({ preventScroll: true }))
+      // C and Escape send keydown. Enter and Space send a click with detail 0.
+      if (event?.type === 'keydown' || event?.detail === 0) {
+        this.$nextTick(() => focusFromShortcut(this.$refs.sidebarToggle?.$el))
       }
     },
     expandTree(event) {
@@ -550,9 +554,9 @@ export default {
       this.autoCollapsed = false
       if (event.detail === 0) {
         this.$nextTick(() => {
-          this.$refs.treePanel
-            ?.querySelector('.tree-settings-trigger, .tree-collapse-trigger')
-            ?.focus({ preventScroll: true })
+          focusFromShortcut(
+            this.$refs.treePanel?.querySelector('.tree-settings-trigger, .tree-collapse-trigger')
+          )
         })
       }
     },
@@ -673,31 +677,6 @@ export default {
   position: relative;
   z-index: 5;
   flex: 0 0 var(--tree-resizer-width);
-}
-
-.tree-resize-handle {
-  position: absolute;
-  inset: 0 auto 0 -6px;
-  width: 11px;
-  touch-action: none;
-  cursor: col-resize;
-
-  &::before {
-    position: absolute;
-    inset: 0 4px;
-    content: '';
-    border-radius: 3px;
-    transition: background-color 0.15s;
-  }
-}
-
-.tree-resize-handle:hover::before {
-  background: var(--el-border-color-darker);
-}
-
-.tree-table-content.is-resizing .tree-resize-handle::before,
-.tree-resizer:focus-visible .tree-resize-handle::before {
-  background: var(--el-color-primary);
 }
 
 .tree-toggle-host {

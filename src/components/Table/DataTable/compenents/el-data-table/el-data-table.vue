@@ -140,36 +140,13 @@
                     v-if="col.pinState?.visible"
                     :aria-label="$t(col.pinState.pinned ? 'UnpinColumn' : 'PinColumn')"
                     class="column-pin-button"
-                    :class="{
-                      'is-pinned': col.pinState.pinned,
-                      'is-new-pin': newlyPinnedColumn === col.prop
-                    }"
+                    :class="{ 'is-pinned': col.pinState.pinned }"
                     v-button-tooltip="$t(col.pinState.pinned ? 'UnpinColumn' : 'PinColumn')"
                     type="button"
-                    @click.stop="toggleColumnPin(col)"
+                    @click.stop="$emit('column-pin-toggle', col.prop)"
                     @mousedown.stop
-                    @pointerleave="newlyPinnedColumn = null"
-                    @blur="newlyPinnedColumn = null"
                   >
-                    <svg
-                      aria-hidden="true"
-                      width="15"
-                      height="15"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.75"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    >
-                      <g class="pin-needle">
-                        <g transform="translate(-1 1.5) rotate(45 12 12)">
-                          <path d="M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6Z" />
-                          <path d="M12 14v7" />
-                        </g>
-                      </g>
-                      <path class="pin-socket" d="M2 20h7" stroke-width="1.8" />
-                    </svg>
+                    <svg-icon icon-class="list-pin" />
                   </button>
                   <span
                     v-if="tableAttrs.border"
@@ -915,7 +892,6 @@ export default {
       listAbortController: null,
       // 多选项的数组
       selected: [],
-      newlyPinnedColumn: null,
 
       // 要修改的那一行
       row: {},
@@ -1386,11 +1362,6 @@ export default {
       table.doLayout()
       this.$emit('column-auto-fit', width, previousWidth, column)
     },
-    toggleColumnPin(col) {
-      // Don't preview unpinning until the pointer returns to a newly pinned button.
-      this.newlyPinnedColumn = col.pinState.pinned ? null : col.prop
-      this.$emit('column-pin-toggle', col.prop)
-    },
     invalidateListRequest() {
       this.debouncedGetListFromRemote?.cancel()
       this.listAbortController?.abort()
@@ -1417,6 +1388,9 @@ export default {
         ...columnProps
       } = col
       const props = { align: this.columnsAlign, ...columnProps }
+      if (pinState?.pinned) {
+        props.className = [props.className, 'is-pinned-column'].filter(Boolean).join(' ')
+      }
       // Put the drag marker on the header itself; older browsers cannot match :has().
       const resizable =
         this.tableAttrs.border &&
@@ -2013,6 +1987,7 @@ export default {
     width: 26px;
     height: 22px;
     padding: 0;
+    font-size: 15px;
     line-height: 1;
     border: 0;
     border-radius: 4px;
@@ -2029,20 +2004,6 @@ export default {
       pointer-events: none;
     }
 
-    .pin-socket {
-      opacity: 0;
-    }
-
-    @media (prefers-reduced-motion: no-preference) {
-      .pin-needle {
-        transition: transform 0.15s ease;
-      }
-
-      .pin-socket {
-        transition: opacity 0.15s ease;
-      }
-    }
-
     @media (hover: hover) {
       &:hover {
         background-color: var(--page-heading-hover-bg);
@@ -2053,16 +2014,6 @@ export default {
       visibility: visible;
       opacity: 1;
       color: var(--el-color-primary);
-
-      &:not(.is-new-pin):is(:hover, :focus-visible) {
-        .pin-needle {
-          transform: translate(2.5px, -2.5px);
-        }
-
-        .pin-socket {
-          opacity: 1;
-        }
-      }
     }
   }
 

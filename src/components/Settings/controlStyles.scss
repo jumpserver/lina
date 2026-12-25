@@ -304,14 +304,6 @@ html.dark {
 }
 
 .el-dialog.dialog.settings-dialog .el-dialog__headerbtn {
-  &:hover {
-    background-color: var(--el-fill-color);
-  }
-
-  &:active {
-    background-image: var(--button-pressed-overlay);
-  }
-
   &:is(:hover, :focus, :active) .el-dialog__close {
     color: var(--el-text-color-secondary);
   }

@@ -56,7 +56,7 @@ export default {
   display: flex;
   align-items: center;
   box-sizing: border-box;
-  height: 50px;
+  height: var(--page-heading-height);
   background-color: var(--page-background-color, #fff);
   border-bottom: 1px solid var(--panel-border-color, var(--el-border-color));
 

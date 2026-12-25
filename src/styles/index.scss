@@ -1,4 +1,5 @@
 @use './mixin';
+@use './dropdown-menu' as dropdown;
 @use './variables' as *;
 //@import './transition.scss';
 @use './sidebar';
@@ -7,6 +8,10 @@
 @use './page-card-layout';
 @use './list-layout';
 @use './compact-loading';
+
+:root {
+  --dropdown-inset: #{dropdown.$padding-x};
+}
 
 body {
   min-height: 100%;
@@ -32,6 +37,9 @@ label {
 
 html {
   --dialog-corner-radius: 4px;
+  // Match the Element Plus submenu collapse (e.g. Access Control).
+  --panel-slide: var(--el-transition-duration, 300ms) ease-in-out;
+  --page-heading-height: 50px;
   --page-heading-hover-bg: #f4f4f4;
   --dropdown-hover-bg: var(--sidebar-hover-bg);
   --dropdown-pressed-bg: rgb(128 128 128 / 22%);
@@ -237,6 +245,20 @@ textarea {
   padding: 20px;
 }
 
+// ECharts mounts the empty element before the first hover.
+.lina-chart-tooltip:not(:empty) {
+  animation: chart-tooltip-reveal 0s var(--tooltip-show-delay) backwards;
+}
+
+@keyframes chart-tooltip-reveal {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
+}
+
 // Compact popups can show action hints outside their borders.
 .button-tooltip {
   position: fixed;
@@ -301,7 +323,6 @@ textarea {
     .button-tooltip__suffix {
       display: inline-block;
       white-space: nowrap;
-      opacity: 0.82;
     }
   }
 
@@ -402,7 +423,7 @@ input[type='file'] {
   }
 
   .el-select-dropdown__list {
-    padding: 4px;
+    padding: 4px var(--dropdown-inset);
   }
 
   .el-select-dropdown__item {
@@ -443,6 +464,7 @@ input[type='file'] {
 }
 
 // These menus scroll natively instead of using ElScrollbar.
+.switch-org .org-choices,
 .el-table-filter,
 .search-history-menu,
 .column-settings__list,
@@ -490,7 +512,21 @@ input[type='file'] {
 
   .el-table-filter__list {
     min-width: 120px;
-    padding: 6px 4px;
+    padding: 6px var(--dropdown-inset);
+  }
+
+  .el-table-filter__checkbox-group {
+    padding-inline: var(--dropdown-inset);
+
+    .el-checkbox {
+      margin-inline: 0;
+      padding-inline: calc(15px - var(--dropdown-inset));
+    }
+  }
+
+  .el-table-filter__bottom {
+    margin-inline: var(--dropdown-inset);
+    padding-inline: calc(15px - var(--dropdown-inset));
   }
 
   .el-table-filter__list-item {
@@ -513,8 +549,7 @@ input[type='file'] {
     }
 
     &.is-active::before {
-      background: currentColor;
-      mask: url('@/icons/svg/tree-check.svg') center / contain no-repeat;
+      @include mixin.check-mark;
     }
 
     &:is(:hover, :focus-visible, :active) {
@@ -523,47 +558,147 @@ input[type='file'] {
   }
 }
 
+// Inset the list once so rows, group headings and dividers share both edges.
+.el-dropdown-menu,
+.el-select-dropdown:where(:not(.switch-org)) .el-select-dropdown__list,
+.el-cascader__dropdown :is(.el-cascader-menu__list, .el-cascader__suggestion-list),
+.el-autocomplete-suggestion .el-autocomplete-suggestion__wrap {
+  padding-inline: var(--dropdown-inset);
+}
+
+// Select2's nested select-all header already gets the list inset.
+.el-select-dropdown:not(.switch-org)
+  > :is(.el-select-dropdown__header, .el-select-dropdown__footer),
+.el-autocomplete-suggestion
+  :is(.el-autocomplete-suggestion__header, .el-autocomplete-suggestion__footer),
+.el-cascader__dropdown :is(.el-cascader__header, .el-cascader__footer) {
+  margin-inline: var(--dropdown-inset);
+}
+
+// Preserve the text and checkmark positions within the original 20px gutter.
+.el-select-dropdown:where(:not(.switch-org))
+  :is(.el-select-dropdown__item, .el-select-group__title),
+.el-autocomplete-suggestion li {
+  padding-inline-start: calc(20px - var(--dropdown-inset));
+}
+
+.el-select-dropdown:where(:not(.switch-org)) .el-select-dropdown__item {
+  padding-inline-end: calc(32px - var(--dropdown-inset));
+}
+
+.el-select-dropdown.is-multiple .el-select-dropdown__item.is-selected::after {
+  @include mixin.check-mark;
+  width: 16px;
+  height: 16px;
+  right: calc(18px - var(--dropdown-inset));
+}
+
+// Font Awesome names also come from table column definitions and action metadata.
+.fa-check::before {
+  @include mixin.check-mark;
+  content: '';
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+}
+
+// Element Plus renders these icons internally, bypassing the global Check component.
+.el-cascader-node__prefix,
+.el-cascader__suggestion-item.is-checked > .el-icon:last-child,
+.el-step__head.is-success .el-step__icon-inner.is-status,
+.el-progress:is(.el-progress--circle, .el-progress--dashboard).is-success
+  .el-progress__text
+  > .el-icon,
+.el-icon--upload-success.el-icon--check {
+  @include mixin.check-mark;
+
+  > svg {
+    visibility: hidden;
+  }
+}
+
 .el-popper.switch-org {
   box-sizing: border-box;
-  width: max-content;
-  min-width: min(180px, calc(100vw - 24px));
-  max-width: min(300px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
 
   &.el-zoom-in-top-enter-active {
     transition: none;
     transform: none;
     opacity: 1;
   }
+
+  &.el-zoom-in-top-leave-active {
+    transition: none;
+  }
 }
 
 .el-select-dropdown.switch-org {
   --org-menu-row-height: 32px;
+  --org-panel-padding: 4px;
+  --org-inset: calc(var(--dropdown-inset) + 2px);
+  --org-section-gap: 8px;
+  --org-gap: 10px;
+  --org-icon-size: 14px;
+  --org-check-size: 16px;
+  --org-row-padding: 20px;
+  --org-field-padding: calc(var(--org-row-padding) - var(--org-inset));
+  --sidebar-row-start: var(--org-inset);
+  --sidebar-row-end: var(--org-inset);
   --sidebar-row-inset: 1px;
 
   width: 100%;
+  padding-block: var(--org-panel-padding);
   // Element Plus sets the trigger width as an inline minimum, including in a wide sidebar.
   min-width: 0 !important;
 
   .el-select-dropdown__header {
-    padding-bottom: 0;
-    border-bottom: none;
+    margin-inline: var(--org-inset);
+    padding: var(--org-section-gap) 0 0;
+    border-bottom: 0;
 
     .el-input {
       --el-input-height: 28px;
-      contain: inline-size;
+    }
+
+    .el-input__wrapper {
+      padding-inline: var(--org-field-padding);
+    }
+
+    .el-input__inner::placeholder {
+      font-size: inherit;
+    }
+
+    .el-input__prefix .el-icon {
+      font-size: var(--org-icon-size);
+      margin-inline-end: var(--org-gap);
     }
   }
 
   .el-select-dropdown__wrap {
-    max-height: min(360px, calc(100dvh - 144px));
+    max-height: none;
   }
 
-  // Element Plus otherwise shows the bar only on mousemove.
-  @media (any-pointer: coarse), (hover: none) {
-    .el-scrollbar__bar.is-vertical {
-      display: block !important;
-      --el-scrollbar-opacity: 0.65;
-      --el-scrollbar-hover-opacity: 0.8;
+  .el-select-dropdown__list {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 112px - 2 * var(--org-panel-padding));
+    container-type: inline-size;
+
+    // Native scrollbars reduce the available width inside the rows.
+    .org-choices {
+      --org-scrollbar-width: max(0px, 100cqi - 100%);
+      --sidebar-row-end: max(0px, var(--org-inset) - var(--org-scrollbar-width));
+    }
+  }
+
+  // Keep three organization rows visible above the actions on short screens.
+  @media (max-height: 344px) {
+    --org-section-gap: 4px;
+
+    .el-select-dropdown__list {
+      padding-block: 4px;
+      max-height: calc(100dvh - 88px - 2 * var(--org-panel-padding));
     }
   }
 }
@@ -882,7 +1017,66 @@ a.el-link.el-link--info.is-hover-underline:hover:after {
 
 .el-drawer.rtl,
 .drawer-panel {
-  border-radius: 5px 0 0 5px;
+  border-radius: var(--list-corner-radius, 4px) 0 0 var(--list-corner-radius, 4px);
+}
+
+// The visible line straddles the panel edge. Keep the hit area wider than the line.
+.tree-resizer > .tree-resize-handle,
+.el-drawer.rtl > .el-drawer__dragger {
+  position: absolute;
+  inset: 0 auto 0 -6px;
+  width: 11px;
+  cursor: col-resize;
+  touch-action: none;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 4px;
+    width: 3px;
+    border-radius: 3px;
+    background-color: transparent;
+    transition: background-color 0.15s;
+  }
+
+  &:hover::before {
+    background-color: var(--el-border-color-darker);
+  }
+}
+
+.tree-table-content.is-resizing .tree-resize-handle::before,
+.tree-resizer:focus-visible > .tree-resize-handle::before,
+.el-drawer.rtl.is-dragging > .el-drawer__dragger::before {
+  background-color: var(--el-color-primary);
+}
+
+.el-drawer.rtl {
+  box-shadow:
+    -1px 0 0 rgb(31 35 40 / 8%),
+    -6px 0 18px -5px rgb(31 35 40 / 20%);
+
+  html.dark & {
+    box-shadow:
+      -1px 0 0 rgb(255 255 255 / 10%),
+      -6px 0 18px -5px rgb(0 0 0 / 50%);
+  }
+
+  // Round the outer surfaces without clipping the dragger outside the drawer.
+  > .el-drawer__header,
+  &:not(:has(> .el-drawer__header)) > .el-drawer__body {
+    border-top-left-radius: inherit;
+  }
+
+  > .el-drawer__footer,
+  &:not(:has(> .el-drawer__footer)) > .el-drawer__body {
+    border-bottom-left-radius: inherit;
+  }
+
+  &.is-dragging {
+    cursor: col-resize;
+    -webkit-user-select: none;
+    user-select: none;
+  }
 }
 
 .el-select-group__title {
@@ -893,7 +1087,7 @@ a.el-link.el-link--info.is-hover-underline:hover:after {
   --dropdown-item-font-size: 12px;
 
   .el-dropdown-menu {
-    padding: 8px 0;
+    padding: 8px var(--dropdown-inset);
     border-radius: 4px;
   }
 
@@ -903,7 +1097,7 @@ a.el-link.el-link--info.is-hover-underline:hover:after {
     gap: 8px;
     height: 32px;
     line-height: 1.5;
-    padding: 0 20px;
+    padding: 0 calc(20px - var(--dropdown-inset));
     font-size: var(--dropdown-item-font-size);
   }
 }
@@ -934,8 +1128,7 @@ a.el-link.el-link--info.is-hover-underline:hover:after {
   .el-dropdown-menu__item {
     --el-dropdown-menuItem-hover-color: var(--el-text-color-regular);
     gap: 10px;
-    margin-inline: 4px;
-    padding-inline: 16px;
+    padding-inline: calc(20px - var(--dropdown-inset));
 
     &.is-danger {
       --el-dropdown-menuItem-hover-color: var(--el-color-danger);
@@ -945,11 +1138,6 @@ a.el-link.el-link--info.is-hover-underline:hover:after {
 
 .action-dropdown.el-dropdown__popper {
   --dropdown-icon-size: 14px;
-
-  &.table-bulk-action-dropdown .more-batch-processing {
-    margin-inline: 4px;
-    padding-inline: 16px;
-  }
 
   .dropdown-item__content {
     display: flex;
@@ -1059,8 +1247,6 @@ $tooltip-arrow-color: #c2d1e1;
 
 .page-help-toggle {
   @include mixin.search-input-action(var(--el-text-color-regular), transparent);
-  position: relative;
-  isolation: isolate;
   align-self: center;
   width: 24px;
   height: 24px;
@@ -1072,29 +1258,11 @@ $tooltip-arrow-color: #c2d1e1;
     color: var(--el-text-color-regular);
   }
 
-  // Extend the background 1px above and below the label while keeping a 24px target.
-  &::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    width: calc(1em + 2px);
-    height: calc(1em + 2px);
-    border-radius: inherit;
-  }
-
+  // The banner state changes the action, not the icon color.
   @media (hover: hover) and (pointer: fine) {
-    &:hover::before {
-      background-color: var(--page-heading-hover-bg);
+    &:hover .svg-icon {
+      color: var(--page-help-color, var(--el-color-info));
     }
-  }
-
-  &[aria-expanded='true']::before,
-  &:active::before {
-    background-color: var(--page-heading-hover-bg);
-  }
-
-  &:active::before {
-    background-image: var(--button-pressed-overlay);
   }
 }
 
@@ -1157,24 +1325,33 @@ li.rmenu i.fa {
   flex: 0 0 auto;
   width: 16px !important;
   height: 16px !important;
-
-  &::after {
-    width: 3px !important;
-    top: 50% !important;
-    left: 50% !important;
-    height: 8px !important;
-    margin: 0 !important;
-    transform: translate(-45%, -60%) rotate(45deg) scaleY(0) !important;
-  }
 }
 
-.el-checkbox__input.is-checked .el-checkbox__inner::after {
-  transform: translate(-45%, -60%) rotate(45deg) scaleY(1) !important;
+.el-checkbox .el-checkbox__input .el-checkbox__inner::after {
+  @include mixin.checkbox-mark(var(--el-checkbox-checked-icon-color));
+  // Override Element Plus' fixed tick dimensions, including small bordered controls.
+  min-width: 100%;
+  min-height: 100%;
+  border: 0;
+  transform: scaleY(0);
+}
+
+.el-checkbox .el-checkbox__input.is-checked .el-checkbox__inner::after {
+  transform: scaleY(1);
+}
+
+.el-checkbox__input.is-disabled .el-checkbox__inner::after {
+  background-color: var(--el-checkbox-disabled-checked-icon-color);
 }
 
 .el-checkbox__input.is-indeterminate .el-checkbox__inner::before {
   top: 50% !important;
-  transform: translateY(-50%) scale(0.5);
+  // Half the outer width, including the checkbox's 1px border.
+  width: calc(50% + 1px);
+  margin-inline: auto;
+  height: 2px;
+  border-radius: 1px;
+  transform: translateY(-50%);
 }
 
 .el-table .el-table-column--selection .cell {
@@ -1209,8 +1386,7 @@ li.rmenu i.fa {
 @media (forced-colors: none) {
   .cm-panel.cm-search input[type='checkbox'] {
     appearance: none;
-    display: inline-grid;
-    place-content: center;
+    position: relative;
     width: 15px;
     height: 15px;
     border: 1px solid var(--el-border-color);
@@ -1223,12 +1399,7 @@ li.rmenu i.fa {
       background-color: var(--el-color-primary);
 
       &::after {
-        content: '';
-        width: 4px;
-        height: 8px;
-        border: solid var(--el-color-white);
-        border-width: 0 1.5px 1.5px 0;
-        transform: translateY(-1px) rotate(45deg);
+        @include mixin.checkbox-mark;
       }
     }
   }
@@ -1307,29 +1478,25 @@ li.rmenu i.fa {
 :is(
   :is(.page-head, .wrapper-content, .tab-page-content, [data-list-layout='container']) > .el-alert,
   :is(.wrapper-content, .tab-page-content) > div:not([class]) > .el-alert,
-  .el-alert:is(.page-alert, .tab-page-alert, .announcement),
+  .el-alert:is(.page-alert, .tab-page-alert),
   .page-head > .sql-query-tip
 ) {
   // Detail drawers can contain a TabPage. Only its page notices use the floating close button.
   &:where(.page-alert, .tab-page-alert, :not(.el-form *, .el-dialog *, .el-drawer *)):has(
       > .el-alert__content > .el-alert__close-btn:not(.is-customed),
-      > .el-alert__content > .el-alert__title > .announcement-close,
       > .sql-query-tip__close
     ) {
     position: relative;
     overflow: visible;
 
-    // The announcement already reserves space in its title, above the body.
-    &:not(.announcement) {
-      padding-right: 28px;
-    }
+    padding-right: 28px;
 
     > .el-alert__content {
       min-width: 0;
       overflow-wrap: anywhere;
     }
 
-    :is(.el-alert__content > .el-alert__close-btn, .announcement-close, .sql-query-tip__close) {
+    :is(.el-alert__content > .el-alert__close-btn, .sql-query-tip__close) {
       @include mixin.search-input-action($hover-bg: transparent);
       position: absolute;
       top: var(--notice-close-offset, -8px);
@@ -1366,9 +1533,33 @@ li.rmenu i.fa {
       }
     }
 
+    // Center the control on the intersection of the two 1px border strokes.
+    &:is(.page-alert, .tab-page-alert) > .el-alert__content > .el-alert__close-btn {
+      top: 0;
+      right: 0;
+      transform: translate(calc(50% + 0.5px), calc(-50% - 0.5px));
+
+      // Even sizes keep the circle and chevron on the same pixel grid.
+      > svg {
+        width: 14px;
+        height: 14px;
+        fill: transparent;
+      }
+
+      &::before {
+        content: '';
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        background: var(--el-bg-color);
+        mask: url('@/icons/svg/tree-chevron.svg') center / contain no-repeat;
+        transform: rotate(-90deg) scale(0.875);
+      }
+    }
+
     @media (min-width: 768px) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) {
       &:not(:hover, :focus-within) {
-        :is(.el-alert__content > .el-alert__close-btn, .announcement-close, .sql-query-tip__close) {
+        :is(.el-alert__content > .el-alert__close-btn, .sql-query-tip__close) {
           opacity: 0;
           pointer-events: none;
         }
@@ -1433,6 +1624,38 @@ body .el-dialog {
 
 body .el-message-box {
   --el-messagebox-border-radius: var(--dialog-corner-radius);
+}
+
+// Center the icon and the smaller hover surface without shrinking the hit area.
+.el-dialog__headerbtn,
+.el-message-box__headerbtn,
+.search-modal .search-dismiss {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  > .el-icon svg path {
+    stroke: currentColor;
+    stroke-width: 0.75px;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  &:is(:hover, :active)::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 24px;
+    height: 24px;
+    border-radius: var(--list-corner-radius, 4px);
+    background-color: var(--el-fill-color);
+    pointer-events: none;
+  }
+
+  &:active::before {
+    background-image: var(--button-pressed-overlay);
+  }
 }
 
 //.link-btn {

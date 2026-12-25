@@ -1,5 +1,5 @@
 import './utils/browser-polyfills'
-import { createApp, ref } from 'vue'
+import { createApp, normalizeClass, ref } from 'vue'
 import ElementPlus, { ElTooltip } from 'element-plus'
 import 'element-plus/dist/index.css'
 import 'element-plus/theme-chalk/dark/css-vars.css'
@@ -36,6 +36,7 @@ import DOMPurify from 'dompurify'
 import { ElMessageBox } from 'element-plus'
 
 document.documentElement.lang = getLangCode()
+document.documentElement.style.setProperty('--tooltip-show-delay', `${TOOLTIP_SHOW_DELAY}ms`)
 moment.locale(getMomentLocale(i18n.global.locale.value))
 
 // 构建时间：生产环境为 Docker 构建时刻，开发环境为 dev server 启动时刻（见 vite.config.js）
@@ -60,15 +61,40 @@ function installButtonTooltips(app) {
   Object.defineProperty(app.config.globalProperties, '$hideButtonTooltips', { get: hidden })
   app.config.globalProperties.$tooltipText = tooltipText
   app.config.globalProperties.$tooltipShowDelay = TOOLTIP_SHOW_DELAY
-  app.directive('button-tooltip', createButtonTooltip(hidden))
+  const tooltip = createButtonTooltip(hidden)
+  app.directive('button-tooltip', tooltip)
+
+  // Element Plus creates these buttons outside the header slot. Bind on first use,
+  // before pointerenter or focusin reaches the button, and read its live sort state.
+  const sortButtons = new WeakSet()
+  const bindSortTooltip = ({ target }) => {
+    if (
+      !target.matches?.('.el-table th.is-sortable button.caret-wrapper') ||
+      sortButtons.has(target)
+    ) {
+      return
+    }
+    sortButtons.add(target)
+    const content = () => {
+      const order = target.closest('th')?.getAttribute('aria-sort')
+      if (order === 'ascending') return i18n.global.t('TableSortAscending')
+      if (order === 'descending') return i18n.global.t('TableSortDescending')
+      return i18n.global.t('TableSortUnsorted')
+    }
+    tooltip.mounted(target, { value: { content, hideOnScroll: true }, modifiers: {} })
+  }
+  for (const event of ['pointerover', 'focusin']) {
+    document.addEventListener(event, bindSortTooltip, true)
+    app.onUnmount(() => document.removeEventListener(event, bindSortTooltip, true))
+  }
 }
 
-// Element Plus 的表头筛选菜单也使用 ElTooltip，点击开关无需等待悬停提示的延迟。
+// Click menus also use ElTooltip. A delayed blur can hide a menu after it reopens.
 function tooltipDelay(fallback) {
-  return ({ popperClass }) =>
-    typeof popperClass === 'string' && popperClass.split(/\s+/).includes('el-table-filter')
-      ? 0
-      : fallback
+  return ({ popperClass }) => {
+    const classes = normalizeClass(popperClass).split(/\s+/)
+    return classes.includes('el-table-filter') || classes.includes('switch-org') ? 0 : fallback
+  }
 }
 
 async function initApp() {

@@ -49,7 +49,7 @@
 
 <script setup>
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { ArrowDown, Check, CircleCheck, Loading, Lock, Warning } from '@element-plus/icons-vue'
+import { ArrowDown, CircleCheck, Loading, Lock, Warning } from '@element-plus/icons-vue'
 import { useI18n } from 'vue-i18n'
 import { operationLabel } from '../../utils/presentation'
 

@@ -108,7 +108,7 @@ export default {
     box-sizing: border-box;
     min-width: min(160px, 85vw);
     max-width: min(300px, 85vw);
-    padding: 5px;
+    padding-block: 5px;
     border-radius: calc(var(--monitor-menu-radius) - 1px);
   }
 
@@ -120,7 +120,7 @@ export default {
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    padding: 6px 10px;
+    padding: 6px 9px;
     background: var(--el-bg-color-overlay);
     color: var(--color-text-primary);
     font-size: 13px;
@@ -134,7 +134,7 @@ export default {
   }
 
   .monitor-instances__item.el-dropdown-menu__item {
-    padding: 6px 10px;
+    padding: 6px 9px;
     border-radius: var(--list-corner-radius, 4px);
     line-height: 1.5;
   }

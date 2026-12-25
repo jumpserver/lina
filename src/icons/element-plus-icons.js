@@ -2,11 +2,12 @@
 // 模板中可直接使用：<el-icon><InfoFilled /></el-icon>，无需逐文件 import
 import * as ElementPlusIcons from '@element-plus/icons-vue'
 import { legacyIconComponents } from './legacy-icon-map'
+import Check from './CheckIcon.vue'
 import Search from './SearchIcon.vue'
 
 export function installElementPlusIcons(app) {
-  // 让 <Search /> 和 prefix-icon="Search" 与直接引用的搜索 SVG 保持一致。
-  const icons = { ...ElementPlusIcons, Search }
+  // 模板组件和字符串图标名都使用项目统一的 SVG。
+  const icons = { ...ElementPlusIcons, Check, Search }
   for (const [name, component] of Object.entries(icons)) {
     app.component(name, component)
   }

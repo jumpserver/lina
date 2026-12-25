@@ -99,7 +99,7 @@
   "AccountStorage": "Armazenamento de conta",
   "AccountSummary": "Resumo da conta",
   "AccountTemplate": " Modelo de conta",
-  "AccountTemplateList": "Lista de modelos de conta",
+  "AccountTemplateList": "Modelos de conta",
   "AccountTemplateUpdateSecretHelpText": "A lista de contas mostra as contas criadas a partir do modelo. Quando o segredo é atualizado, o segredo das contas criadas a partir do modelo também é atualizado.",
   "AccountTotal": "Total de contas",
   "AccountType": "Tipo de conta",
@@ -815,7 +815,7 @@
   "ConnectMethodACLHelpMsg": "Através do filtro de modo de conexão, você pode controlar se o usuário pode usar um determinado método de conexão para acessar os ativos. Algumas formas de conexão podem ser permitidas de acordo com as regras que você definiu, enquanto outras podem ser proibidas (efetivo em todo o mundo).",
   "ConnectMethodACLHelpText": "Controle os métodos de conexão por usuário e ativo. Quando todos os ativos são selecionados, vale o comportamento global existente; regras para ativos específicos têm precedência. Entre elas, o menor número de prioridade prevalece e, em caso de empate, a rejeição prevalece.",
   "ConnectMethodACLUpdate": "Atualizar controle de método de conexão",
-  "ConnectMethodACLs": "Controle de método de conexão",
+  "ConnectMethodACLs": "Método de Conexão",
   "ConnectWebSocketError": "Falha ao conectar WebSocket",
   "Connectable": " Conexão disponível",
   "ConnectedDirectoryServices": "Serviço de Diretório Associado",
@@ -3838,7 +3838,7 @@
   "ClipboardACLHelpMsg": "Controle se copiar ou colar é permitido durante conexões de ativos por usuário, ativo, conta e operação da área de transferência.",
   "ClipboardACLHelpText": "Controle o comportamento de copiar e colar durante conexões de ativos por usuário, ativo, conta e operação da área de transferência.",
   "ClipboardACLUpdate": "Atualizar ACL de área de transferência",
-  "ClipboardACLs": "ACLs de área de transferência",
+  "ClipboardACLs": "Área de transferência",
   "ClipboardCopyTextLimitHelpTip": "Limite de caracteres ao copiar texto. 0 significa ilimitado; unidade: caracteres.",
   "ClipboardDownloadFileSizeLimitHelpTip": "Limite de tamanho de arquivo ao copiar arquivos do ativo para o local. 0 significa ilimitado; unidade: MB.",
   "ClipboardLimitHelpTip": "0 significa ilimitado.",
@@ -4780,12 +4780,12 @@
     "Content": "Conteúdo do anúncio",
     "Schedule": "Período de exibição",
     "Enable": "Ativar anúncio",
-    "Notice": "Quando o anúncio está ativo, ele aparece em uma janela na primeira vez que o usuário acessa, durante o período de exibição, a página inicial do console, da estação de trabalho, de auditoria ou de contas privilegiadas.",
+    "Notice": "Enquanto o anúncio estiver ativo, ele abrirá automaticamente em qualquer página para os usuários conectados.",
     "Title": "Configurações de anúncios",
-    "NoticeDetails": "Clicar no × no canto superior direito fecha a janela apenas desta vez. Ela volta a aparecer no próximo acesso à página inicial. Ao clicar em “Entendi”, o usuário mantém o anúncio em uma faixa no topo da página inicial. Ao fechar a faixa, o usuário oculta essa versão no navegador atual. Salvar alterações no assunto, no conteúdo, na URL de “Ver mais” ou no período de exibição publica uma nova versão. Durante esse período, o anúncio atualizado volta a aparecer ao recarregar uma dessas páginas ou ao acessá-la novamente depois de retornar ao JumpServer.",
-    "ViewFull": "Ver anúncio completo",
+    "NoticeDetails": "Ao clicar no × no canto superior direito, o ponto amarelo permanece no megafone da barra superior e o anúncio abre novamente quando você atualiza a página. Ao clicar em “Entendi”, o ponto desaparece e esta versão deixa de abrir automaticamente neste navegador. Clique no megafone para ver o anúncio novamente. Ao salvar alterações no assunto, no conteúdo, no link “Ver mais” ou no período de exibição, o sistema publica uma nova versão e avisa os usuários novamente.",
     "SubjectTitle": "{subject} ({type})",
-    "Acknowledge": "Entendi"
+    "Acknowledge": "Entendi",
+    "Unacknowledged": "Anúncio ainda não confirmado"
   },
   "TicketSettings": {
     "Title": "Configurações de ordens de serviço",
@@ -5062,13 +5062,19 @@
     "RegistrationDetails": "Esta opção só se aplica quando o MCP está ativado. Se você desativar o registro automático, os novos clientes não poderão se registrar por conta própria. As autorizações existentes continuarão válidas"
   },
   "AuthBasicSettings": {
-    "Description": "Configure o domínio de e-mail padrão, o link para redefinir a senha e o aviso de redirecionamento no login",
+    "Description": "Configure o domínio de e-mail padrão e o link para redefinir a senha",
     "EmailSuffix": "Domínio de e-mail padrão",
     "EmailSuffixHelp": "Se o provedor de identidade não informar um endereço de e-mail, o sistema criará um com este domínio",
     "ForgotPasswordHelp": "O link “Esqueci minha senha” na página de login abre esta URL. Deixe o campo em branco para usar a página de redefinição de senha do sistema",
-    "RedirectNotice": "Aviso de redirecionamento no login",
-    "RedirectNoticeHelp": "Exibe uma contagem regressiva de 3 segundos para que o usuário possa cancelar o redirecionamento automático para o provedor de identidade",
-    "EmailSuffixDetails": "Se o nome de usuário já for um endereço de e-mail válido, ele será usado sem alterações. Caso contrário, o domínio será acrescentado para formar um endereço como {example}"
+    "RedirectNotice": "Aviso de redirecionamento automático",
+    "RedirectNoticeHelp": "Uma contagem regressiva de três segundos permite cancelar o redirecionamento. Desative esta opção para ir direto à página de login do provedor",
+    "EmailSuffixDetails": "Se o nome de usuário já for um endereço de e-mail válido, ele será usado sem alterações. Caso contrário, o domínio será acrescentado para formar um endereço como {example}",
+    "RedirectTarget": "Redirecionamento automático no login",
+    "RedirectAuto": "Automático",
+    "RedirectLocal": "Página de login integrada",
+    "RedirectTargetHelp": "Se você escolher “Automático” ou se o provedor selecionado estiver indisponível, será usado o primeiro provedor habilitado da lista",
+    "BuiltInLoginPageHint": "Para abrir a página de login integrada, acesse {url}",
+    "RedirectTitle": "Redirecionamento no login"
   },
   "AuthIntegrations": {
     "NoMatches": "Nenhum método de login corresponde à pesquisa",
@@ -5497,7 +5503,8 @@
     "KeywordsHint": "Separe as palavras-chave com espaços para refinar a pesquisa",
     "LocateHint": "Selecione um resultado para ir à configuração destacada",
     "SmsProviderRequired": "Disponível apenas quando {provider} é o provedor de SMS selecionado",
-    "PagesOnly": "No momento, só é possível pesquisar as configurações do sistema pelo nome da página."
+    "PagesOnly": "No momento, só é possível pesquisar as configurações do sistema pelo nome da página.",
+    "LoginRedirectRequired": "Disponível quando você escolhe “Automático” ou um provedor externo em “Redirecionamento automático no login”"
   },
   "GlobalSearchScope": "Global",
   "RecentSearches": "Pesquisas recentes",
@@ -5576,7 +5583,7 @@
   "LabelTree": "Árvore de tags",
   "Untagged": "Sem tags",
   "TreeNodeMenuButtonHelp": "Exibe o botão de mais ações do nó. Mesmo com o botão oculto, você pode clicar com o botão direito no nó para abrir o menu.",
-  "TreeShowAllLabels": "Mostrar todas as tags",
+  "TreeShowAllLabels": "Todas as tags",
   "TreeShowAllLabelsHelp": "Incluir tags sem recursos vinculados na lista atual.",
   "PermissionTree": {
     "Direct": "Permissões diretas",
@@ -5706,5 +5713,13 @@
   "TicketFormLoadFailed": "Não foi possível carregar este rascunho ou modelo. Verifique se ele ainda existe e se você tem acesso.",
   "TicketFormExpired": "O período de validade original expirou. Selecione um novo.",
   "TicketFormInvalidWorkflow": "O fluxo selecionado não está mais disponível. Selecione um novo.",
-  "TicketFormInvalidDates": "Revise o período de validade e o lembrete de expiração. Um ou ambos já passaram."
+  "TicketFormInvalidDates": "Revise o período de validade e o lembrete de expiração. Um ou ambos já passaram.",
+  "PageHelpShow": "Mostrar dica",
+  "PageHelpHide": "Ocultar dica",
+  "AnnouncementShow": "Ver anúncio",
+  "QuickActions": "Ações rápidas",
+  "SearchAndSwitchOrganization": "Busque e clique para trocar",
+  "TableSortUnsorted": "Sem ordenação",
+  "TableSortAscending": "Crescente",
+  "TableSortDescending": "Decrescente"
 }

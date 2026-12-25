@@ -738,7 +738,7 @@
   "ClipboardACLHelpMsg": "Contrôler si la copie ou le collage est autorisé pendant les connexions aux actifs par utilisateur, actif, compte et opération de presse-papiers.",
   "ClipboardACLHelpText": "Contrôler le comportement de copier-coller pendant les connexions aux actifs par utilisateur, actif, compte et opération de presse-papiers.",
   "ClipboardACLUpdate": "Mettre à jour l'ACL de presse-papiers",
-  "ClipboardACLs": "ACL du presse-papiers",
+  "ClipboardACLs": "Presse-papiers",
   "ClipboardCopyPaste": "Copier-coller du presse-papiers",
   "ClipboardCopyTextLimitHelpTip": "Limite de caractères de texte lors de la copie. 0 signifie illimité, unité : caractères.",
   "ClipboardDownloadFileSizeLimitHelpTip": "Limite de taille de fichier lors de la copie de fichiers de l'actif vers le local. 0 signifie illimité, unité : Mo.",
@@ -815,7 +815,7 @@
   "ConnectMethodACLHelpMsg": "Les méthodes de connexion peuvent être filtrées pour contrôler si les utilisateurs peuvent utiliser une méthode de connexion donnée pour se connecter à l'actif. Selon vos règles définies, certaines méthodes de connexion peuvent être autorisées, d'autres interdites (effet global).",
   "ConnectMethodACLHelpText": "Contrôlez les modes de connexion par utilisateur et par actif. La sélection de tous les actifs conserve le comportement global. Les règles propres à certains actifs sont prioritaires. Le plus petit numéro de priorité l’emporte. À priorité égale, le refus prévaut.",
   "ConnectMethodACLUpdate": "Mettre à jour le contrôle de méthode de connexion",
-  "ConnectMethodACLs": "ACL de méthode de connexion",
+  "ConnectMethodACLs": "Méthode de connexion",
   "ConnectWebSocketError": "Échec de la connexion au WebSocket",
   "Connectable": "Connectable",
   "ConnectedDirectoryServices": "Services d'annuaire connectés",
@@ -2285,7 +2285,7 @@
   "UserLoginACLHelpMsg": "Lors de la connexion au système, l'IP et la plage horaire de connexion de l'utilisateur peuvent être auditées pour déterminer s'ils sont autorisés à se connecter au système (effectif globalement)",
   "UserLoginACLHelpText": "Lors de la connexion, une vérification peut être effectuée selon l'IP et la plage horaire de connexion de l'utilisateur pour déterminer s'il peut se connecter",
   "UserLoginACLUpdate": "Mettre à jour le contrôle de connexion utilisateur",
-  "UserLoginACLs": "ACL de connexion utilisateur",
+  "UserLoginACLs": "Connexion utilisateur",
   "UserLoginLimit": "Restriction utilisateur",
   "UserLoginReport": "Rapport de connexion utilisateur",
   "UserLoginTrend": "Tendance de connexion des comptes",
@@ -4872,12 +4872,12 @@
     "Content": "Contenu de l’annonce",
     "Schedule": "Période d’affichage",
     "Enable": "Activer l’annonce",
-    "Notice": "Une fois l’annonce activée, elle s’ouvre dans une fenêtre lors de la première visite, pendant la période d’affichage, de la page d’accueil de la console, de l’espace de travail, des audits ou des comptes privilégiés.",
+    "Notice": "Pendant la période d’affichage, l’annonce s’ouvre automatiquement pour les utilisateurs connectés, quelle que soit la page consultée.",
     "Title": "Paramètres des annonces",
-    "NoticeDetails": "Un clic sur la croix × en haut à droite ferme la fenêtre pour cette fois. Elle se rouvre à la prochaine visite de la page d’accueil. Si l’utilisateur clique sur « Compris », l’annonce reste affichée dans un bandeau en haut de la page d’accueil. Fermer ce bandeau masque cette version dans le navigateur utilisé. Toute modification enregistrée de l’objet, du contenu, de l’URL « Voir plus » ou de la période d’affichage publie une nouvelle version. Pendant cette période, l’annonce mise à jour s’ouvre à nouveau lorsque l’utilisateur actualise l’une de ces pages ou y accède après son retour dans JumpServer.",
-    "ViewFull": "Voir l’annonce complète",
+    "NoticeDetails": "Si vous cliquez sur la croix × en haut à droite, le point jaune reste sur le mégaphone de la barre supérieure et l’annonce s’ouvre à nouveau lorsque vous actualisez la page. Cliquez sur « Compris » pour faire disparaître le point et désactiver l’ouverture automatique de cette version dans ce navigateur. Cliquez sur le mégaphone pour revoir l’annonce. Si vous modifiez l’objet, le contenu, le lien « Voir plus » ou la période d’affichage, l’enregistrement publie une nouvelle version et avertit à nouveau les utilisateurs.",
     "SubjectTitle": "{subject} ({type})",
-    "Acknowledge": "Compris"
+    "Acknowledge": "Compris",
+    "Unacknowledged": "Annonce en attente de confirmation"
   },
   "TicketSettings": {
     "Title": "Paramètres des tickets",
@@ -5154,13 +5154,19 @@
     "RegistrationDetails": "Ce réglage ne s’applique que lorsque MCP est activé. Si vous désactivez l’inscription automatique, les nouveaux clients ne pourront plus s’inscrire eux-mêmes. Les autorisations existantes restent valides"
   },
   "AuthBasicSettings": {
-    "Description": "Définissez le domaine de messagerie par défaut, le lien de réinitialisation du mot de passe et l’avis de redirection à la connexion",
+    "Description": "Définissez le domaine de messagerie par défaut et le lien de réinitialisation du mot de passe",
     "EmailSuffix": "Domaine de messagerie par défaut",
     "EmailSuffixHelp": "Si le fournisseur d’identité ne transmet pas d’adresse e-mail, une adresse est créée avec ce domaine",
     "ForgotPasswordHelp": "Le lien « Mot de passe oublié ? » de la page de connexion ouvre cette URL. Laissez ce champ vide pour utiliser la page de réinitialisation intégrée",
-    "RedirectNotice": "Avis de redirection à la connexion",
-    "RedirectNoticeHelp": "Affiche un compte à rebours de 3 secondes pour permettre à l’utilisateur d’annuler la redirection automatique vers le fournisseur d’identité",
-    "EmailSuffixDetails": "Si le nom d’utilisateur est une adresse e-mail valide, il est utilisé tel quel. Sinon, le domaine y est ajouté pour former une adresse comme {example}"
+    "RedirectNotice": "Avis de redirection automatique",
+    "RedirectNoticeHelp": "Un compte à rebours de trois secondes permet d’annuler la redirection. Désactivez cette option pour accéder directement à la page de connexion du fournisseur",
+    "EmailSuffixDetails": "Si le nom d’utilisateur est une adresse e-mail valide, il est utilisé tel quel. Sinon, le domaine y est ajouté pour former une adresse comme {example}",
+    "RedirectTarget": "Redirection automatique à la connexion",
+    "RedirectAuto": "Automatique",
+    "RedirectLocal": "Page de connexion intégrée",
+    "RedirectTargetHelp": "Si vous choisissez « Automatique » ou si le fournisseur sélectionné est indisponible, le premier fournisseur activé de la liste est utilisé",
+    "BuiltInLoginPageHint": "Pour ouvrir la page de connexion intégrée, accédez à {url}",
+    "RedirectTitle": "Redirection à la connexion"
   },
   "AuthIntegrations": {
     "NoMatches": "Aucune méthode de connexion ne correspond à la recherche",
@@ -5590,7 +5596,8 @@
     "KeywordsHint": "Séparez les mots-clés par des espaces pour affiner la recherche",
     "LocateHint": "Sélectionnez un résultat pour accéder au paramètre en surbrillance",
     "SmsProviderRequired": "Disponible uniquement si {provider} est sélectionné comme fournisseur de SMS",
-    "PagesOnly": "Pour le moment, la recherche dans les paramètres système est limitée aux noms de page."
+    "PagesOnly": "Pour le moment, la recherche dans les paramètres système est limitée aux noms de page.",
+    "LoginRedirectRequired": "Disponible si vous choisissez « Automatique » ou un fournisseur tiers pour « Redirection automatique à la connexion »"
   },
   "GlobalSearchScope": "Globale",
   "RecentSearches": "Recherches récentes",
@@ -5669,7 +5676,7 @@
   "LabelTree": "Arborescence des étiquettes",
   "Untagged": "Sans étiquette",
   "TreeNodeMenuButtonHelp": "Affiche le bouton d’actions supplémentaires du nœud. Même si vous le masquez, vous pouvez ouvrir le menu par un clic droit sur le nœud.",
-  "TreeShowAllLabels": "Afficher toutes les étiquettes",
+  "TreeShowAllLabels": "Toutes les étiquettes",
   "TreeShowAllLabelsHelp": "Inclure les étiquettes sans ressource associée dans la liste actuelle.",
   "PermissionTree": {
     "Direct": "Autorisations directes",
@@ -5799,5 +5806,13 @@
   "TicketFormLoadFailed": "Impossible de charger ce brouillon ou ce modèle. Vérifiez qu’il existe toujours et que vous y avez accès.",
   "TicketFormExpired": "La période de validité d’origine a expiré. Sélectionnez-en une nouvelle.",
   "TicketFormInvalidWorkflow": "Le workflow sélectionné n’est plus disponible. Sélectionnez-en un nouveau.",
-  "TicketFormInvalidDates": "Vérifiez la période de validité et le rappel d’expiration. L’un ou les deux sont déjà passés."
+  "TicketFormInvalidDates": "Vérifiez la période de validité et le rappel d’expiration. L’un ou les deux sont déjà passés.",
+  "PageHelpShow": "Afficher l’astuce",
+  "PageHelpHide": "Masquer l’astuce",
+  "AnnouncementShow": "Afficher l’annonce",
+  "QuickActions": "Actions rapides",
+  "SearchAndSwitchOrganization": "Rechercher, cliquer pour changer",
+  "TableSortUnsorted": "Non trié",
+  "TableSortAscending": "Croissant",
+  "TableSortDescending": "Décroissant"
 }

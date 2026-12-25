@@ -829,6 +829,7 @@ export default {
 }
 
 .node-search-popper.el-popper {
+  --x-tree-body-inline-padding: var(--dropdown-inset);
   --node-search-border-radius: 8px;
 
   max-width: calc(100vw - 24px);
@@ -848,8 +849,18 @@ export default {
     justify-content: space-between;
     gap: 12px;
     min-height: 38px;
-    padding: 8px 12px;
+    margin-inline: var(--x-tree-body-inline-padding);
+    padding: 8px calc(12px - var(--x-tree-body-inline-padding));
     border-bottom: 1px solid var(--el-border-color-lighter);
+  }
+
+  .tree-toolbar:not(.has-header-search) {
+    margin-inline: var(--x-tree-body-inline-padding);
+    padding-inline: 0 2px;
+  }
+
+  .tree-search-row {
+    padding-inline: var(--x-tree-body-inline-padding);
   }
 
   .node-search-panel__title {
@@ -872,6 +883,8 @@ export default {
   }
 
   .node-search-panel__tree-switcher > .tree-panel > .x-tree > .x-tree__body {
+    // Only the inner viewport should scroll when focusing a virtual tree row.
+    overflow: clip;
     border-radius: 0 0 var(--node-search-border-radius) var(--node-search-border-radius);
   }
 

@@ -1977,13 +1977,14 @@ a {
 
 <style lang="scss">
 @use '@/styles/dropdown-menu' as menu;
+@use '@/styles/mixin';
 
 .tag-search-field-popper.el-cascader__dropdown,
 .tag-search-operator-popper.el-dropdown__popper {
   @include menu.panel;
   @include menu.colors;
   --field-row-height: #{menu.$row-height};
-  --field-option-padding: #{menu.$padding-x};
+  --field-option-padding: 8px;
 
   .el-cascader-menu__list,
   .el-dropdown-menu {
@@ -2125,11 +2126,7 @@ a {
       background-color: var(--el-color-primary);
 
       &::after {
-        position: absolute;
-        inset: 0;
-        content: '';
-        background-color: var(--el-color-white);
-        mask: url('@/icons/svg/tree-check.svg') center / 16px 16px no-repeat;
+        @include mixin.checkbox-mark;
       }
     }
   }
@@ -2186,7 +2183,7 @@ a {
   max-width: calc(100vw - 16px);
 
   .operator-menu__group-title {
-    @include menu.heading(menu.$padding-x);
+    @include menu.heading(var(--field-option-padding));
     color: var(--dropdown-muted-color);
   }
 

@@ -121,14 +121,14 @@ html[data-theme='dark'] .screen-lock-surface {
   overflow: hidden;
 }
 .screen-lock-menu .el-dropdown-menu {
-  padding: 4px;
+  padding: 4px var(--dropdown-inset, 6px);
 }
 .screen-lock-menu .el-dropdown-menu__item {
   display: flex;
   gap: 8px;
   min-width: 144px;
   height: 32px;
-  padding: 0 10px;
+  padding: 0 8px;
   font-size: 13px;
 }
 .screen-lock-menu .el-dropdown-menu__item[aria-current='true'] {

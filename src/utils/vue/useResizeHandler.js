@@ -1,10 +1,8 @@
 import { onBeforeMount, onBeforeUnmount } from 'vue'
 import { useStore } from 'vuex'
-import { useRouter } from 'vue-router'
 
 export function useResizeHandler() {
   const store = useStore()
-  const router = useRouter()
   // Page contents adapt within the space left by navigation. Switching tabs
   // or changing the number of toolbar actions must not change the device mode.
   const drawerMenu = window.matchMedia('(max-width: 992px)')
@@ -21,12 +19,6 @@ export function useResizeHandler() {
     }
   }
 
-  const unregisterRouterGuard = router.afterEach((to, from, failure) => {
-    if (!failure && store.state.app.device === 'mobile' && store.state.app.sidebar.opened) {
-      store.dispatch('app/closeSideBar', { withoutAnimation: false })
-    }
-  })
-
   onBeforeMount(() => {
     resizeHandler()
     for (const query of layoutQueries) query.addEventListener('change', resizeHandler)
@@ -36,7 +28,6 @@ export function useResizeHandler() {
   onBeforeUnmount(() => {
     for (const query of layoutQueries) query.removeEventListener('change', resizeHandler)
     document.removeEventListener('visibilitychange', resizeHandler)
-    unregisterRouterGuard()
   })
 }
 
