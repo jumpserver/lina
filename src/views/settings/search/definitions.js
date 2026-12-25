@@ -247,7 +247,12 @@ function ldap(category, remote) {
     [key('SEARCH_PAGED_SIZE')]: field('PageSize'),
     [key('CACHE_TIMEOUT')]: field('CacheTimeout'),
     [key('ALWAYS_UPDATE_USER')]: field('UpdateOnLogin'),
-    [key('STRICT_SYNC')]: field('StrictSync')
+    [key('STRICT_SYNC')]: field('StrictSync'),
+    [key('EXPAND_NESTED_GROUPS')]: {
+      label: t('LdapSettings.ExpandNestedGroups'),
+      helpText: t('LdapSettings.ExpandNestedGroupsHelp'),
+      condition: t('LdapSettings.MemberOfRequired')
+    }
   })
 
   // The schedule fields live in a dialog. Searching them should point at the

@@ -41,12 +41,23 @@ export function createLdapConfig(category) {
     {
       id: 'ldap-sync',
       title: 'LdapSettings.Sync',
-      fields: ['ALWAYS_UPDATE_USER', 'STRICT_SYNC'].map(key)
+      fields: ['ALWAYS_UPDATE_USER', 'STRICT_SYNC', 'EXPAND_NESTED_GROUPS'].map(key)
     }
   ]
 
   function hasTls(values) {
     return ['ldaps', 'starttls'].includes(values[key('TRANSPORT')])
+  }
+
+  function canExpandNestedGroups(values) {
+    if (typeof values[key('EXPAND_NESTED_GROUPS')] !== 'boolean') return false
+    try {
+      const groups = JSON.parse(values[key('USER_ATTR_MAP')])?.groups
+      return typeof groups === 'string' && groups.trim().toLowerCase() === 'memberof'
+    } catch {
+      // The JSON editor also emits unfinished drafts.
+      return false
+    }
   }
 
   // The API never returns saved secrets. A blank editor keeps the existing value.
@@ -110,6 +121,7 @@ export function createLdapConfig(category) {
     numericFields,
     secretFields,
     hasTls,
+    canExpandNestedGroups,
     readDraft,
     toPayload,
     connectionFields

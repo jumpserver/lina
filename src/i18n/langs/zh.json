@@ -5217,7 +5217,10 @@
     "SyncListHelp": "使用已保存的配置从 LDAP 获取最新用户列表，不会导入用户",
     "SyncListTimeout": "同步等待超时，请稍后刷新列表查看结果",
     "SyncToOrganizations": "同步到组织",
-    "EnableHA": "启用 AD/LDAP HA 认证"
+    "EnableHA": "启用 AD/LDAP HA 认证",
+    "ExpandNestedGroups": "展开嵌套组",
+    "ExpandNestedGroupsHelp": "同步时将用户加入所有上级组。更改此选项后，请重新执行全量同步",
+    "MemberOfRequired": "将 groups 映射到 memberOf 后，可在「用户同步」中展开嵌套组"
   },
   "SettingsPrivateKey": {
     "Summary": "私钥摘要",
