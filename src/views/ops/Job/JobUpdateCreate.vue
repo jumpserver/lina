@@ -382,6 +382,7 @@ export default {
           on: {
             input: ([value]) => {
               this.sourcePins.project = value
+              this.fieldsMeta.playbook_entry.el.revision = value
               this.fieldsMeta.inherited_parameters.el.version = value
             }
           }
@@ -452,7 +453,7 @@ export default {
           label: this.$t('OpsPlaybookEntry.Label'),
           helpText: this.$t('OpsPlaybookEntry.Help'),
           hidden: (formValue) => formValue.type !== 'playbook',
-          el: { playbook: '' }
+          el: { playbook: '', revision: null }
         },
         // Team workspaces run on their asset pool; personal ones on the user's own permissions.
         // Quick commands run on plain assets and nodes; templates use `targets`.
@@ -686,11 +687,12 @@ export default {
         {
           // Saving changes the draft; running it right away is a draft run (needs edit).
           title: this.$t('OpsRevision.SaveAndRunDraft'),
-          callback: (value, form, btn) => {
-            form.value.run_after_save = true
-            // The server runs it with the saved defaults and checks them like any other run.
-            delete form.value.parameters
-            this.submitForm(form, btn)
+          callback: () => {
+            const dataForm = this.$refs.form.$refs.createUpdateForm.$refs.form.$refs.dataForm
+            return dataForm.submitForm('form', false, {
+              run_after_save: true,
+              parameters: undefined
+            })
           }
         }
       ]
@@ -768,7 +770,9 @@ export default {
         this.fieldsMeta[kind + '_revision'].el.resource = id || ''
         this.sourcePins[kind] = pinned
       }
-      if (kind === 'project') this.fieldsMeta.playbook_entry.el.playbook = id || ''
+      if (kind === 'project') {
+        Object.assign(this.fieldsMeta.playbook_entry.el, { playbook: id || '', revision: pinned })
+      }
       Object.assign(this.fieldsMeta.inherited_parameters.el, {
         kind: id ? kind : '',
         resource: id || '',
@@ -791,14 +795,6 @@ export default {
     },
     openExecutionLog({ task_id }) {
       if (task_id) openTaskPage(task_id)
-    },
-    submitForm(form, btn) {
-      form.validate((valid) => {
-        if (valid) {
-          btn.loading = true
-        }
-      })
-      this.$refs.form.$refs.createUpdateForm.$refs.form.$refs.dataForm.submitForm('form', false)
     }
   }
 }

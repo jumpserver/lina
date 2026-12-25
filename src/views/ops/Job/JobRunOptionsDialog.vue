@@ -26,7 +26,7 @@
 import Dialog from '@/components/Dialog'
 import AutoDataForm from '@/components/Form/AutoDataForm/index.vue'
 import { useVModel } from '@/utils/vue/useVModel'
-import { packRunOptions, unpackRunOptions } from '@/utils/jms/runOptions'
+import { runOptionOverrides, unpackRunOptions } from '@/utils/jms/runOptions'
 import { RUN_OPTION_FIELD_NAMES, runOptionFieldsMeta } from '@/views/ops/Job/runOptionFields'
 import { groupLimitExamples, groupNames, idOf, INVENTORIES_URL } from '@/utils/jms/targets'
 
@@ -59,10 +59,11 @@ export default {
       const inventory = idOf(this.item.inventory)
       if (inventory) {
         try {
-          const data = await this.$axios.get(`${INVENTORIES_URL}${inventory}/`, {
+          const data = await this.$axios.get(`${INVENTORIES_URL}${inventory}/bindings/`, {
+            params: { revision: this.item.inventory_revision || 'latest' },
             disableFlashErrorMsg: true
           })
-          names = groupNames(data.definition)
+          names = data.groups || []
         } catch {
           names = []
         }
@@ -78,12 +79,7 @@ export default {
       meta.el = { ...meta.el, placeholder: groupLimitExamples(names, 2) }
     },
     onSubmit(values) {
-      // Every key is sent, so clearing an option here overrides the job default.
-      const options = packRunOptions({ ...values }, this.item.type)
-      const overrides = { check: false, diff: false, tags: [], skip_tags: [], limit: [] }
-      overrides.forks = null
-      overrides.verbosity = 0
-      this.$emit('submit', { ...overrides, ...options })
+      this.$emit('submit', runOptionOverrides(values, this.item.run_options, this.item.type))
       this.iVisible = false
     }
   }

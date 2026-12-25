@@ -25,8 +25,8 @@
       v-if="showVariableDialog"
       ref="variableDialog"
       v-model:visible="showVariableDialog"
-      :form-data="runParameters"
-      :query-param="variableQuery"
+      :form-data="pendingRun.parameters"
+      :query-param="pendingRun.query"
       @submit="runJobWithParams"
     />
     <LibraryItemDialog
@@ -50,6 +50,7 @@ import SetVariableDialog from '@/views/ops/Template/components/SetVariableDialog
 import RunVersionDialog from '@/views/ops/Revision/RunVersionDialog.vue'
 import { openTaskPage } from '@/utils/jms/index'
 import { parameterErrors } from '@/utils/jms/jobParameters'
+import { revisionUrl } from '@/utils/jms/resourceRevisions'
 import { revisionColumnMeta } from '@/views/ops/Revision/columns'
 import {
   ActionsFormatter,
@@ -69,6 +70,8 @@ export default {
   data() {
     const perms = this.$store.getters['opsWorkspace/perms']
     const isRootOrg = this.$store.getters.currentOrgIsRoot
+    const canRun = () =>
+      this.$hasPerm('ops.add_jobexecution') && !isRootOrg && perms.run && !this.runBusy
     return {
       createDrawer: () => import('@/views/ops/Job/JobUpdateCreate.vue'),
       detailDrawer: () => import('@/views/ops/Job/JobDetail/index.vue'),
@@ -198,20 +201,17 @@ export default {
                   name: 'run',
                   order: 5,
                   type: 'primary',
-                  can: this.$hasPerm('ops.add_jobexecution') && !isRootOrg && perms.run,
-                  callback: ({ row }) => {
-                    this.runOptions = null
-                    this.runChoice = {}
-                    this.startRun(row)
-                  }
+                  can: canRun,
+                  callback: ({ row }) => this.startRun(row.id)
                 },
                 {
                   // A published revision other than the latest, or the draft (editors).
                   title: this.$t('OpsRevision.RunVersion'),
                   name: 'runVersion',
                   order: 6,
-                  can: this.$hasPerm('ops.add_jobexecution') && !isRootOrg && perms.run,
+                  can: canRun,
                   callback: ({ row }) => {
+                    if (this.runBusy) return
                     this.item = row
                     this.showRunVersionDialog = true
                   }
@@ -220,12 +220,8 @@ export default {
                   title: this.$t('OpsRunOptions.RunWithOptions'),
                   name: 'runWithOptions',
                   order: 7,
-                  can: this.$hasPerm('ops.add_jobexecution') && !isRootOrg && perms.run,
-                  callback: ({ row }) => {
-                    this.item = row
-                    this.runChoice = {}
-                    this.showRunOptionsDialog = true
-                  }
+                  can: canRun,
+                  callback: ({ row }) => this.openRunOptions(row.id)
                 },
                 {
                   // System administrators publish a revision for every organization.
@@ -258,57 +254,82 @@ export default {
       showRunVersionDialog: false,
       showVariableDialog: false,
       canEditJobs: perms.edit && this.$hasPerm('ops.change_jobtemplate'),
-      // Options chosen for the next run; null runs with the job defaults.
-      runOptions: null,
-      // Version of the next run: {} for the latest published one, { revision } or { draft }.
-      runChoice: {},
-      // Parameter definitions of the version that runs, with inherited ones.
-      runParameters: [],
-      variableQuery: ''
+      runBusy: false,
+      runRequest: null,
+      pendingRun: null
     }
   },
+  beforeUnmount() {
+    this.runRequest?.abort()
+  },
   methods: {
-    // Ask for parameters when the version that runs has any, then run it.
-    async startRun(row) {
-      this.item = row
-      const query = new URLSearchParams({ job: row.id })
-      if (this.runChoice.draft) query.set('draft', '1')
-      if (this.runChoice.revision) query.set('revision', String(this.runChoice.revision))
-      const data = await this.$axios.get(`/api/v1/ops/variables/form-data/?${query}`)
-      this.runParameters = data?.parameters || []
-      this.variableQuery = query.toString()
-      if (this.runParameters.length) {
-        this.showVariableDialog = true
-      } else {
-        this.runJob(row)
+    async openRunOptions(id) {
+      if (this.runBusy) return
+      this.runBusy = true
+      this.runRequest = new AbortController()
+      try {
+        // Keep the form, parameter lookup and execution on the same published version.
+        const { content, version } = await this.$axios.get(
+          revisionUrl('jobTemplate', id, 'latest'),
+          {
+            signal: this.runRequest.signal
+          }
+        )
+        if (this.runRequest.signal.aborted || !content || !version) return
+        this.item = { ...content, id, version }
+        this.showRunOptionsDialog = true
+      } finally {
+        this.runBusy = false
+      }
+    },
+    async startRun(id, choice = {}, options) {
+      if (this.runBusy || this.showVariableDialog) return
+      this.runBusy = true
+      this.runRequest = new AbortController()
+      const payload = { job: id, ...choice }
+      if (options) payload.run_options = options
+      const query = new URLSearchParams({ job: id })
+      if (choice.draft) query.set('draft', '1')
+      if (choice.revision) query.set('revision', String(choice.revision))
+      try {
+        const data = await this.$axios.get(`/api/v1/ops/variables/form-data/?${query}`, {
+          signal: this.runRequest.signal
+        })
+        if (this.runRequest.signal.aborted || !Array.isArray(data?.parameters)) return
+        if (data.parameters.length) {
+          this.pendingRun = { payload, parameters: data.parameters, query: query.toString() }
+          this.showVariableDialog = true
+        } else {
+          await this.runJob(payload)
+        }
+      } finally {
+        this.runBusy = false
       }
     },
     onRunVersion(choice) {
-      this.runOptions = null
-      this.runChoice = choice
-      this.startRun(this.item)
+      return this.startRun(this.item.id, choice)
     },
     onRunOptions(options) {
-      this.runOptions = options
-      this.startRun(this.item)
+      return this.startRun(this.item.id, { revision: this.item.version }, options)
     },
-    runJob(row, parameters) {
-      const data = { job: row.id, parameters, ...this.runChoice }
-      if (this.runOptions) data.run_options = this.runOptions
-      this.$axios
-        .post('/api/v1/ops/job-executions/', data)
-        .then((resp) => {
-          this.showVariableDialog = false
-          openTaskPage(resp.task_id)
-        })
-        .catch((error) => {
-          // Keep the dialog open with the errors on the parameters they belong to.
-          const errors = parameterErrors(error)
-          if (Object.keys(errors).length) this.$refs.variableDialog?.setErrors(errors)
-        })
+    async runJob(payload) {
+      try {
+        const resp = await this.$axios.post('/api/v1/ops/job-executions/', payload)
+        this.showVariableDialog = false
+        openTaskPage(resp.task_id)
+      } catch (error) {
+        const errors = parameterErrors(error)
+        if (Object.keys(errors).length) this.$refs.variableDialog?.setErrors(errors)
+      }
     },
-    runJobWithParams(parameters) {
-      this.runJob(this.item, parameters)
+    async runJobWithParams(parameters) {
+      if (this.runBusy || !this.showVariableDialog) return
+      this.runBusy = true
+      try {
+        await this.runJob({ ...this.pendingRun.payload, parameters })
+      } finally {
+        this.runBusy = false
+      }
     }
   }
 }

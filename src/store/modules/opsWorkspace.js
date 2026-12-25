@@ -124,14 +124,15 @@ const actions = {
     const orgId = state.orgId
     const promise = request
       .get(MY_WORKSPACES_URL, { workspace: false, headers: orgId ? { 'X-JMS-ORG': orgId } : {} })
-      .then((data) => (Array.isArray(data) ? data : data?.results || []))
-      .catch(() => [])
-      .then((workspaces) => {
-        if (state.orgId !== orgId) return state.workspaces
+      .then((data) => {
+        const workspaces = Array.isArray(data) ? data : data?.results
+        if (!Array.isArray(workspaces) || state.orgId !== orgId || loading !== promise) return null
         commit('SET_WORKSPACES', workspaces)
         commit('SET_LOADED', true)
         return state.workspaces
       })
+      // A failed refresh cannot establish that the selected team disappeared.
+      .catch(() => null)
       .finally(() => {
         if (loading === promise) loading = null
       })
@@ -188,7 +189,7 @@ const actions = {
       .then((lookup) => {
         const current = state.orgId === orgId && state.lookup?.ref === ref
         // A failed recheck (network, 5xx) leaves the open workspace as it is.
-        const keep = force && same && lookup.status === 'error'
+        const keep = force && same && state.lookup?.workspace && lookup.status === 'error'
         if (current && !keep) commit('SET_LOOKUP', lookup)
         return state.lookup?.workspace || null
       })
@@ -246,10 +247,24 @@ const actions = {
     const { state, dispatch } = context
     const ref = state.currentRef
     if (ref === PERSONAL_WORKSPACE_REF) return
-    if (state.lookup?.ref === ref) await dispatch('lookup', { ref, force: true })
-    await (loading || dispatch('load', { force: true }))
-    const current = resolveCurrentWorkspace(state.workspaces, ref, state.lookup?.workspace)
-    if (!current && state.currentRef === ref) {
+    const orgId = state.orgId
+    const list = await (loading || dispatch('load', { force: true }))
+    if (
+      !list ||
+      state.orgId !== orgId ||
+      state.currentRef !== ref ||
+      resolveWorkspaceRef(list, ref)
+    ) {
+      return
+    }
+    // The joined list omits teams an administrator can open by id. Confirm a 403/404.
+    await dispatch('lookup', { ref, force: true })
+    if (
+      state.orgId === orgId &&
+      state.currentRef === ref &&
+      state.lookup?.ref === ref &&
+      state.lookup.status === 'missing'
+    ) {
       message.warning(i18n.global.t('OpsWorkspace.UnavailableSwitched'))
       dispatch('switchTo', { ref: PERSONAL_WORKSPACE_REF })
     }

@@ -9,7 +9,11 @@
     width="800px"
     @update:visible="$emit('update:visible', $event)"
   >
-    <VariableCreateForm :variable="variable" @add="confirmAdd" @edit="confirmEdit" />
+    <VariableCreateForm
+      :variable="variable"
+      @add="$emit('add', $event)"
+      @edit="$emit('edit', $event)"
+    />
   </Dialog>
 </template>
 
@@ -33,17 +37,7 @@ export default {
       default: () => ({})
     }
   },
-  emits: ['add', 'edit', 'update:visible'],
-  methods: {
-    confirmAdd(variable) {
-      this.$emit('add', variable)
-      this.$emit('update:visible', false)
-    },
-    confirmEdit(form) {
-      this.$emit('edit', form)
-      this.$emit('update:visible', false)
-    }
-  }
+  emits: ['add', 'edit', 'update:visible']
 }
 </script>
 

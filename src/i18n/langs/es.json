@@ -6187,7 +6187,6 @@
   "OpsJobConsole": {
     "QuickRun": "Ejecución rápida",
     "ScriptsAndPlaybooks": "Scripts y Playbooks",
-    "OverviewMenu": "Visión general",
     "JobsMenu": "Trabajos",
     "ResourcesMenu": "Recursos",
     "ScriptsMenu": "Scripts y Playbooks"

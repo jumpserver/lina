@@ -175,21 +175,39 @@ test('merged pages open as tabs', async () => {
 test('the sidebar has one entry per merged page', () => {
   const visible = (routes) =>
     routes.filter((route) => route.hidden !== true).map((route) => route.path)
-  assert.deepEqual(visible(jobConsole.children).slice(0, 4), [
+  assert.deepEqual(visible(jobConsole.children), [
     '/jobs/overview',
+    '/jobs/library',
     '/jobs/quick-job',
     '/jobs/job-templates',
-    '/jobs/executions'
+    '/jobs/executions',
+    '/jobs/resources'
   ])
+  const overview = findRoute(jobConsole.children, 'JobConsoleOverview')
+  assert.equal(overview.meta.menuTitle || overview.meta.title, 'Overview')
   const group = (path) => visible(jobConsole.children.find((route) => route.path === path).children)
-  assert.deepEqual(group('/jobs/resources'), [
-    '/jobs/scripts',
-    '/jobs/inventories'
-  ])
-  assert.deepEqual(visible(jobConsole.children).slice(4), ['/jobs/resources', '/jobs/library', '/jobs/settings'])
-  assert.equal(findRoute(jobConsole.children, 'OpsLibrary').meta.sidebarBottom, true)
-  assert.equal(findRoute(jobConsole.children, 'OpsWorkspaceSettings').meta.sidebarBottom, true)
+  assert.deepEqual(group('/jobs/resources'), ['/jobs/scripts', '/jobs/inventories'])
+  assert.ok(!findRoute(jobConsole.children, 'OpsLibrary').meta.sidebarBottom)
+  assert.equal(findRoute(jobConsole.children, 'OpsWorkspaceSettings').hidden, true)
   assert.equal(findRoute(jobConsole.children, 'OpsAssetApprovals').hidden, true)
+})
+
+test('workspace settings opens from the switcher without switching workspaces', async () => {
+  const router = await setup('/jobs/scripts?tab=scripts&oid=org-2')
+  const source = await readFile(
+    new URL('../src/views/ops/Workspace/WorkspaceSwitcher.vue', import.meta.url), 'utf8'
+  )
+  const script = source.split('<script>')[1].split('</script>')[0]
+    .replace(/^import .*$/gm, '')
+    .replace('export default', 'return')
+  const switcher = new Function('mapGetters', 'WorkspaceFormDialog', script)(() => ({}), {})
+  const vm = { $router: router, $route: router.currentRoute.value, $t: (key) => key }
+  const [settings] = switcher.computed.actions.call(vm)
+  assert.equal(settings.label, 'OpsWorkspace.Settings')
+  assert.equal(settings.disabled, false)
+  const navigated = new Promise((resolve) => router.afterEach(resolve))
+  switcher.methods.onChange.call(vm, settings.value)
+  assert.equal((await navigated).fullPath, '/jobs/settings?oid=org-2')
 })
 
 test('the sidebar follows the current workspace', () => {

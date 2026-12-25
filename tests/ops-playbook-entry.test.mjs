@@ -18,6 +18,8 @@ const layout = {
 
 test('the layout URL names the playbook', () => {
   assert.equal(playbookLayoutUrl('p1'), '/api/v1/ops/projects/p1/layout/')
+  assert.equal(playbookLayoutUrl('p1', 2), '/api/v1/ops/projects/p1/layout/?revision=2')
+  assert.equal(playbookLayoutUrl('p1', null), '/api/v1/ops/projects/p1/layout/?revision=latest')
 })
 
 test('the default entry is held as empty so jobs keep running main.yml', () => {

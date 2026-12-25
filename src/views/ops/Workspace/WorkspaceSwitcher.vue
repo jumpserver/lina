@@ -65,6 +65,7 @@ import TreeChevron from '@/components/Tree/TreeChevron.vue'
 import { isTeamWorkspace, JOB_CONSOLE_HOME, workspaceRef } from '@/utils/jms/opsWorkspace'
 import WorkspaceFormDialog from './components/WorkspaceFormDialog.vue'
 
+const SETTINGS = '__settings__'
 const LIST = '__list__'
 const CREATE = '__create__'
 
@@ -110,6 +111,12 @@ export default {
     actions() {
       return [
         {
+          value: SETTINGS,
+          icon: 'nav-setting',
+          label: this.$t('OpsWorkspace.Settings'),
+          disabled: !this.$router.hasRoute('OpsWorkspaceSettings')
+        },
+        {
           value: LIST,
           icon: 'nav-grid',
           label: this.$t('OpsWorkspace.AllWorkspaces'),
@@ -138,7 +145,9 @@ export default {
       return workspace.name
     },
     onChange(value) {
-      if (value === LIST) {
+      if (value === SETTINGS) {
+        this.$router.push({ name: 'OpsWorkspaceSettings', query: { oid: this.$route.query.oid } })
+      } else if (value === LIST) {
         this.$router.push({ name: 'OpsWorkspaceList' })
       } else if (value === CREATE) {
         this.showCreateDialog = true

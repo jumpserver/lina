@@ -77,10 +77,19 @@ export default {
       component: () => import('@/views/ops/Overview/index.vue'),
       meta: {
         title: i18n.t('Overview'),
-        menuTitle: i18n.t('OpsJobConsole.OverviewMenu'),
         icon: 'nav-dashboard',
         disableGoBack: true,
         permissions: []
+      }
+    },
+    {
+      path: '/jobs/library',
+      name: 'OpsLibrary',
+      component: () => import('@/views/ops/Library/index.vue'),
+      meta: {
+        title: i18n.t('OpsLibrary.Title'),
+        icon: 'nav-shapes',
+        permissions: ['ops.view_script|ops.view_project']
       }
     },
     {
@@ -467,19 +476,9 @@ export default {
     redirectPage('/jobs/members', 'OpsWorkspaceMembers', toTab('/jobs/settings', 'members')),
     redirectPage('/jobs/collaboration', 'OpsCollaboration', '/jobs/library'),
     {
-      path: '/jobs/library',
-      name: 'OpsLibrary',
-      component: () => import('@/views/ops/Library/index.vue'),
-      meta: {
-        title: i18n.t('OpsLibrary.Title'),
-        icon: 'nav-shapes',
-        sidebarBottom: true,
-        permissions: ['ops.view_script|ops.view_project']
-      }
-    },
-    {
       path: '/jobs/settings',
       name: 'OpsWorkspaceSettings',
+      hidden: true,
       component: () => import('@/views/ops/Workspace/index.vue'),
       beforeEnter: (to) => {
         if (to.query.tab === 'pending') {
@@ -493,7 +492,6 @@ export default {
       meta: {
         title: i18n.t('OpsWorkspace.Settings'),
         icon: 'nav-setting',
-        sidebarBottom: true,
         cacheIgnoreQueryKeys: ['approvalScope', 'approvalStatus'],
         permissions: []
       }

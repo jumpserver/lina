@@ -6280,7 +6280,6 @@
   "OpsJobConsole": {
     "QuickRun": "Exécution rapide",
     "ScriptsAndPlaybooks": "Scripts et Playbooks",
-    "OverviewMenu": "Vue d'ensemble",
     "JobsMenu": "Tâches",
     "ResourcesMenu": "Ressources",
     "ScriptsMenu": "Scripts et Playbooks"

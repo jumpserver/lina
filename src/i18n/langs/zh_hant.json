@@ -6191,7 +6191,6 @@
   "OpsJobConsole": {
     "QuickRun": "快速執行",
     "ScriptsAndPlaybooks": "指令碼與 Playbook",
-    "OverviewMenu": "作業概覽",
     "JobsMenu": "作業管理",
     "ResourcesMenu": "作業資源",
     "ScriptsMenu": "腳本管理"

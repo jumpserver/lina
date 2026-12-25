@@ -1,0 +1,194 @@
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import test from 'node:test'
+import { parse } from '@vue/compiler-sfc'
+import { revisionUrl } from '../src/utils/jms/resourceRevisions.js'
+import { rerunState } from '../src/utils/jms/executionHosts.js'
+import { unpackRunOptions, runOptionOverrides } from '../src/utils/jms/runOptions.js'
+import { groupLimitExamples, groupNames, idOf, INVENTORIES_URL } from '../src/utils/jms/targets.js'
+
+// Use the actual handlers with controlled request timing, without loading the table's JSX.
+async function methodsOf(file, imports) {
+  const url = new URL('../src/views/ops/' + file, import.meta.url)
+  const script = parse(await readFile(url, 'utf8')).descriptor.script.content
+  const body = script.slice(script.lastIndexOf('  methods: {'))
+  return new Function(...Object.keys(imports), 'return {' + body)(...Object.values(imports)).methods
+}
+
+const jobs = await methodsOf('Job/index.vue', { revisionUrl, openTaskPage() {} })
+const options = await methodsOf('Job/JobRunOptionsDialog.vue', {
+  runOptionOverrides,
+  groupLimitExamples,
+  groupNames,
+  idOf,
+  INVENTORIES_URL
+})
+const detail = await methodsOf('Execution/ExecutionDetail/JobExecutionDetail.vue', {
+  rerunState,
+  openTaskPage() {}
+})
+
+test('pending parameter lookup and submit lock other runs and keep their job, version and options', async () => {
+  const query = Promise.withResolvers()
+  const post = Promise.withResolvers()
+  const requests = []
+  const vm = {
+    ...jobs,
+    $axios: {
+      get(url) {
+        requests.push(url)
+        return query.promise
+      },
+      post(url, data) {
+        requests.push(data)
+        return post.promise
+      }
+    }
+  }
+  const first = vm.startRun('A', { revision: 3 }, { check: true })
+  await vm.startRun('B')
+  await vm.openRunOptions('B')
+  query.resolve({ parameters: [{ var_name: 'path' }] })
+  await first
+  assert.equal(vm.pendingRun.query, 'job=A&revision=3')
+  vm.item = { id: 'B' }
+  const sent = vm.runJobWithParams({ path: '/tmp' })
+  await vm.runJobWithParams({ path: '/etc' })
+  await vm.startRun('B')
+  post.resolve({ task_id: 'one' })
+  await sent
+  assert.deepEqual(requests, [
+    '/api/v1/ops/variables/form-data/?job=A&revision=3',
+    { job: 'A', revision: 3, run_options: { check: true }, parameters: { path: '/tmp' } }
+  ])
+  assert.equal(vm.runBusy, false)
+  assert.equal(vm.showVariableDialog, false)
+})
+
+test('a late response after leaving the page cannot start an execution', async () => {
+  const query = Promise.withResolvers()
+  const vm = {
+    ...jobs,
+    $axios: {
+      get: () => query.promise,
+      post: () => assert.fail('unexpected execution')
+    }
+  }
+  const running = vm.startRun('A')
+  vm.runRequest.abort()
+  query.resolve({ parameters: [] })
+  await running
+  assert.equal(vm.runBusy, false)
+})
+
+test('failed parameter request releases the lock and does not reuse a previous choice', async () => {
+  const posted = []
+  const vm = {
+    ...jobs,
+    $axios: {
+      get: async () => {
+        throw new Error('offline')
+      },
+      post: async (url, data) => {
+        posted.push(data)
+        return {}
+      }
+    }
+  }
+  await assert.rejects(vm.startRun('A', { draft: true }), /offline/)
+  vm.$axios.get = async () => ({ parameters: [] })
+  await vm.startRun('B')
+  assert.deepEqual(posted, [{ job: 'B' }])
+})
+
+test('run options use the published defaults, type, groups and version on submit', async () => {
+  const posted = []
+  const requests = []
+  const content = {
+    type: 'playbook',
+    inventory: 'env',
+    inventory_revision: 2,
+    run_options: { check: true, limit: ['web*'], tags: ['test'] }
+  }
+  const vm = {
+    ...jobs,
+    $axios: {
+      get: async (url, config) => {
+        requests.push([url, config.params])
+        if (url.endsWith('/latest/')) return { version: 4, content }
+        if (url.endsWith('/bindings/')) return { groups: ['web'] }
+        return { parameters: [] }
+      },
+      post: async (url, data) => {
+        posted.push(data)
+        return {}
+      }
+    }
+  }
+  await vm.openRunOptions('A')
+  assert.equal(vm.item.type, 'playbook')
+  const dialog = {
+    ...options,
+    item: vm.item,
+    $axios: vm.$axios,
+    fieldsMeta: { run_limit: {} },
+    $t: (key) => key,
+    $emit: (event, data) => {
+      assert.equal(event, 'submit')
+      dialog.submitted = vm.onRunOptions(data)
+    }
+  }
+  await dialog.hintGroups()
+  assert.equal(dialog.fieldsMeta.run_limit.el.placeholder, '@web')
+  dialog.onSubmit({ ...unpackRunOptions(vm.item.run_options), run_forks: 2 })
+  await dialog.submitted
+  assert.deepEqual(requests, [
+    ['/api/v1/ops/job-templates/A/revisions/latest/', undefined],
+    ['/api/v1/ops/inventories/env/bindings/', { revision: 2 }],
+    ['/api/v1/ops/variables/form-data/?job=A&revision=4', undefined]
+  ])
+  assert.deepEqual(posted, [{ job: 'A', revision: 4, run_options: { forks: 2 } }])
+  assert.deepEqual(
+    runOptionOverrides({ run_check: false, run_limit: [] }, content.run_options, 'playbook'),
+    { check: false, limit: [] }
+  )
+})
+
+test('retry latest requests its own secrets and submits only the prompted values', async () => {
+  const posted = []
+  const field = { var_name: 'token', required: true }
+  const vm = {
+    ...detail,
+    object: { id: 'source' },
+    hasRevisions: true,
+    retryLatest: { model: true },
+    rerun: { secrets: [] },
+    $message: { success() {} },
+    $router: { push() {} },
+    $t: (key) => key,
+    $axios: {
+      get: async (url, config) => {
+        assert.equal(url, '/api/v1/ops/job-executions/source/')
+        assert.equal(config.params.rerun_revision, 'latest')
+        return { rerun: { all: true, failed: true, secrets: [field] } }
+      },
+      post: async (url, data) => {
+        posted.push(data)
+        return { id: 'retry' }
+      }
+    }
+  }
+  await vm.retry('failed')
+  assert.deepEqual(vm.secretPrompt.fields, [field])
+  await vm.confirmRetrySecrets()
+  assert.ok(vm.secretPrompt.errors.token)
+  assert.equal(posted.length, 0)
+  vm.secretPrompt.values.token = 'sample'
+  await vm.confirmRetrySecrets()
+  vm.retryLatest.model = false
+  await vm.retry('all')
+  assert.deepEqual(posted, [
+    { scope: 'failed', revision: 'latest', secrets: { token: 'sample' } },
+    { scope: 'all', revision: 'source' }
+  ])
+})

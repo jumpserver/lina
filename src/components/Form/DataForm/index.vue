@@ -300,9 +300,10 @@ export default {
      * 提交表单数据
      * @param {string} formName - 表单的引用名称
      * @param {boolean} [addContinue] - 是否继续添加
+     * @param {object} [overrides] - 仅用于本次提交，不改动表单状态
      */
-    async submitForm(formName, addContinue) {
-      if (this.submitting) {
+    async submitForm(formName, addContinue, overrides) {
+      if (this.submitting || this.isSubmitting) {
         return
       }
       this.submitting = true
@@ -310,7 +311,12 @@ export default {
       try {
         await runWithoutUniqueCheck(() => form.validate())
         const formValue = form.getFormValue()
-        this.$emit('submit', formValue, form, addContinue)
+        this.$emit(
+          'submit',
+          overrides ? { ...formValue, ...overrides } : formValue,
+          form,
+          addContinue
+        )
       } catch (error) {
         this.$emit('invalid', false)
         scrollToError(form)

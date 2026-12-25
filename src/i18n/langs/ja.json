@@ -6193,7 +6193,6 @@
   "OpsJobConsole": {
     "QuickRun": "クイック実行",
     "ScriptsAndPlaybooks": "スクリプトと Playbook",
-    "OverviewMenu": "概要",
     "JobsMenu": "ジョブ",
     "ResourcesMenu": "リソース",
     "ScriptsMenu": "スクリプトと Playbook"

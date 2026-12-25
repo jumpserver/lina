@@ -27,6 +27,7 @@ export default {
     value: { type: String, default: undefined },
     // Id of the job's playbook; the entries load whenever it changes.
     playbook: { type: String, default: '' },
+    revision: { type: [Number, String], default: null },
     disabled: { type: Boolean, default: false },
     // Declared so the form's generic placeholder doesn't replace ours.
     placeholder: { type: String, default: '' }
@@ -36,6 +37,9 @@ export default {
     return { layout: null, loading: false }
   },
   computed: {
+    layoutUrl() {
+      return this.playbook ? playbookLayoutUrl(this.playbook, this.revision) : ''
+    },
     rawValue() {
       const raw = this.modelValue !== undefined ? this.modelValue : this.value
       return raw || ''
@@ -54,21 +58,21 @@ export default {
     }
   },
   watch: {
-    playbook: { immediate: true, handler: 'load' }
+    layoutUrl: { immediate: true, handler: 'load' }
   },
   methods: {
-    async load(playbook) {
+    async load(url) {
       this.layout = null
-      if (!playbook) return
-      this.loading = true
+      this.loading = Boolean(url)
+      if (!url) return
       try {
-        const layout = await this.$axios.get(playbookLayoutUrl(playbook))
-        if (playbook !== this.playbook) return
+        const layout = await this.$axios.get(url)
+        if (url !== this.layoutUrl) return
         this.layout = layout
         const picked = pickEntry(layout, this.rawValue)
         if (picked !== this.rawValue) this.emitValue(picked)
       } finally {
-        this.loading = false
+        if (url === this.layoutUrl) this.loading = false
       }
     },
     onInput(value) {

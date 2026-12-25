@@ -58,7 +58,7 @@
 <script>
 import AddVariableDialog from './AddVariableDialog'
 import ProvidedByTag from '@/views/ops/Binding/ProvidedByTag.vue'
-import { displayDefault, typeOf } from '@/utils/jms/jobParameters'
+import { displayDefault, typeOf, unprefixed } from '@/utils/jms/jobParameters'
 
 export default {
   name: 'Variable',
@@ -109,8 +109,25 @@ export default {
     }
   },
   methods: {
-    normalizeVariable(variable) {
-      return { ...variable }
+    saveVariable(variable, index) {
+      const name = variable.name.trim()
+      const varName = unprefixed(variable.var_name.trim())
+      const conflicts = (field, value) =>
+        this.variables.some((item, i) => {
+          if (i === index) return false
+          const current = String(item[field] || '').trim()
+          return (field === 'var_name' ? unprefixed(current) : current) === value
+        })
+      const sameName = conflicts('name', name)
+      if (sameName || conflicts('var_name', varName)) {
+        const label = this.$t(sameName ? 'Name' : 'VariableName')
+        this.$message.warning(`${label} · ${this.$t('Existing')}`)
+        return
+      }
+      const variables = this.variables.slice()
+      variables.splice(index, 1, { ...variable, name })
+      this.variables = variables
+      this.addVariableDialogVisible = false
     },
     typeLabel(variable) {
       const type = typeOf(variable)
@@ -120,28 +137,11 @@ export default {
       return displayDefault(variable, { yes: this.$t('Yes'), no: this.$t('No') })
     },
     addVariable(variable) {
-      const nextVariable = this.normalizeVariable(variable)
-      const variables = this.variables.filter(
-        (item) => item.name !== nextVariable.name && item.var_name !== nextVariable.var_name
-      )
-      this.variables = [...variables, nextVariable]
+      this.saveVariable(variable, this.variables.length)
     },
     editVariable(form) {
-      const nextVariable = this.normalizeVariable(form)
-      const currentVarName = this.variable?.var_name
-      const variables = this.variables.slice()
-      const index = variables.findIndex((item) => item.var_name === currentVarName)
-      const duplicated = variables.some((item, itemIndex) => {
-        if (itemIndex === index) return false
-        return item.var_name === nextVariable.var_name || item.name === nextVariable.name
-      })
-
-      if (duplicated || index === -1) {
-        return
-      }
-
-      variables.splice(index, 1, nextVariable)
-      this.variables = variables
+      const index = this.variables.findIndex((item) => item.var_name === this.variable?.var_name)
+      if (index !== -1) this.saveVariable(form, index)
     },
     removeVariable(variable) {
       this.variables = this.variables.filter((item) => {

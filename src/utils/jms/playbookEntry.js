@@ -1,8 +1,9 @@
 // Entry files of playbook projects (see the backend's ops.playbook_entry).
 // Kept free of app imports so it can be unit tested with the Node test runner.
 
-export function playbookLayoutUrl(playbookId) {
-  return `/api/v1/ops/projects/${playbookId}/layout/`
+export function playbookLayoutUrl(playbookId, revision = 'draft') {
+  const url = `/api/v1/ops/projects/${playbookId}/layout/`
+  return revision === 'draft' ? url : `${url}?revision=${revision || 'latest'}`
 }
 
 /**

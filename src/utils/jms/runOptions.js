@@ -91,6 +91,27 @@ export function packRunOptions(values, jobType) {
   return cleanRunOptions(options, jobType)
 }
 
+// Preserve omitted fields. Send explicit empty values only when clearing a published default.
+export function runOptionOverrides(values, defaults, jobType) {
+  const original = cleanRunOptions(defaults, jobType)
+  const next = packRunOptions({ ...values }, jobType)
+  const overrides = {}
+  const cleared = {
+    check: false,
+    diff: false,
+    tags: [],
+    skip_tags: [],
+    limit: [],
+    forks: null,
+    verbosity: 0
+  }
+  for (const [field, key] of Object.entries(RUN_OPTION_FIELDS)) {
+    if (!(field in values) || JSON.stringify(original[key]) === JSON.stringify(next[key])) continue
+    overrides[key] = next[key] ?? cleared[key]
+  }
+  return overrides
+}
+
 // Tag names the backend accepts; the rest are reported to the user.
 export function invalidTags(tags) {
   return cleanList(tags).filter((tag) => !TAG_PATTERN.test(tag))
@@ -108,7 +129,8 @@ export function describeRunOptions(options) {
       items.push({ key, value: options[key].join(', ') })
     }
   }
-  if (options.verbosity) items.push({ key: 'verbosity', value: `-${'v'.repeat(options.verbosity)}` })
+  if (options.verbosity)
+    items.push({ key: 'verbosity', value: `-${'v'.repeat(options.verbosity)}` })
   return items
 }
 

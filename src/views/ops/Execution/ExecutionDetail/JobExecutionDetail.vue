@@ -211,7 +211,7 @@
       />
       <el-form ref="secretForm" :model="secretPrompt.values" label-position="top">
         <el-form-item
-          v-for="item in rerun.secrets"
+          v-for="item in secretPrompt.fields"
           :key="item.var_name"
           :label="item.name || item.var_name"
           :prop="item.var_name"
@@ -257,7 +257,8 @@ export default {
     AutoDetailCard,
     QuickActions,
     Dialog,
-    BindingsSummary
+    BindingsSummary,
+    ExecutionRevisions
   },
   inject: { openExecutionHosts: { default: null } },
   props: {
@@ -322,7 +323,9 @@ export default {
         'date_created'
       ],
       url: `/api/v1/ops/job-executions/${this.object.id}/`,
-      secretPrompt: { visible: false, scope: '', values: {}, errors: {} },
+      secretPrompt: { visible: false },
+      retryBusy: false,
+      retryRequest: null,
       // Off reruns the revisions of this execution (`source`); on, the latest published.
       retryLatest: {
         model: false,
@@ -399,17 +402,32 @@ export default {
           attrs: {
             type: 'primary',
             label: this.$t('OpsExecutionHosts.RetryFailedButton', { count: this.rerun.failed }),
-            disabled: !this.rerun.retryFailed
+            disabled: this.retryBusy || !this.rerun.retryFailed
           },
           callbacks: { click: () => this.retry('failed') }
         },
         {
           title: this.$t('OpsExecutionHosts.Rerun'),
-          attrs: { type: 'primary', label: this.$t('OpsExecutionHosts.RerunButton') },
+          attrs: {
+            type: 'primary',
+            label: this.$t('OpsExecutionHosts.RerunButton'),
+            disabled: this.retryBusy
+          },
           callbacks: { click: () => this.retry('all') }
         }
       ]
     }
+  },
+  watch: {
+    'retryLatest.model'() {
+      this.secretPrompt = { visible: false }
+    },
+    'secretPrompt.visible'(visible) {
+      if (!visible) this.secretPrompt = { visible: false }
+    }
+  },
+  beforeUnmount() {
+    this.retryRequest?.abort()
   },
   methods: {
     openHosts(filter) {
@@ -425,41 +443,69 @@ export default {
     displayValue(value) {
       return formatParameterValue(value, { yes: this.$t('Yes'), no: this.$t('No') })
     },
-    retry(scope) {
-      if (this.rerun.secrets.length) {
-        this.secretPrompt = { visible: true, scope, values: {}, errors: {} }
-        return Promise.resolve()
+    async retry(scope) {
+      if (this.retryBusy) return
+      this.retryBusy = true
+      const id = this.object.id
+      const latest = this.hasRevisions && this.retryLatest.model
+      const data = { scope }
+      if (this.hasRevisions) data.revision = latest ? 'latest' : 'source'
+      try {
+        let fields = this.rerun.secrets
+        if (latest) {
+          this.retryRequest = new AbortController()
+          const detail = await this.$axios.get(`/api/v1/ops/job-executions/${id}/`, {
+            params: { rerun_revision: 'latest' },
+            signal: this.retryRequest.signal
+          })
+          if (
+            this.retryRequest.signal.aborted ||
+            !this.retryLatest.model ||
+            this.object.id !== id
+          ) {
+            return
+          }
+          const rerun = rerunState(detail)
+          if (!rerun.rerun || (scope === 'failed' && !rerun.retryFailed)) return
+          fields = rerun.secrets
+        }
+        if (fields.length) {
+          this.secretPrompt = { visible: true, id, data, fields, values: {}, errors: {} }
+          return
+        }
+        await this.postRetry(id, data)
+      } finally {
+        this.retryBusy = false
       }
-      return this.postRetry(scope)
     },
-    confirmRetrySecrets() {
-      const { scope, values } = this.secretPrompt
-      const missing = this.rerun.secrets.filter((item) => item.required && !values[item.var_name])
+    async confirmRetrySecrets() {
+      const prompt = this.secretPrompt
+      if (this.retryBusy || !prompt.visible || prompt.id !== this.object.id) return
+      const { fields, values } = prompt
+      const missing = fields.filter((item) => item.required && !values[item.var_name])
       if (missing.length) {
-        this.secretPrompt.errors = Object.fromEntries(
+        prompt.errors = Object.fromEntries(
           missing.map((item) => [item.var_name, this.$t('FieldRequiredError')])
         )
         return
       }
       const secrets = Object.fromEntries(Object.entries(values).filter(([, value]) => value))
-      return this.postRetry(scope, secrets)
-        .then(() => {
-          this.secretPrompt.visible = false
-        })
-        .catch((error) => {
-          this.secretPrompt.errors = parameterErrors(error)
-        })
+      this.retryBusy = true
+      try {
+        await this.postRetry(prompt.id, { ...prompt.data, secrets })
+        prompt.visible = false
+      } catch (error) {
+        prompt.errors = parameterErrors(error)
+      } finally {
+        this.retryBusy = false
+      }
     },
-    postRetry(scope, secrets) {
-      const data = secrets ? { scope, secrets } : { scope }
-      if (this.hasRevisions) data.revision = this.retryLatest.model ? 'latest' : 'source'
-      return this.$axios
-        .post(`/api/v1/ops/job-executions/${this.object.id}/retry/`, data)
-        .then((data) => {
-          this.$message.success(this.$t('OpsExecutionHosts.RetryStarted'))
-          if (data?.task_id) openTaskPage(data.task_id)
-          this.$router.push({ name: 'ExecutionDetail', params: { id: data.id } })
-        })
+    postRetry(id, data) {
+      return this.$axios.post(`/api/v1/ops/job-executions/${id}/retry/`, data).then((data) => {
+        this.$message.success(this.$t('OpsExecutionHosts.RetryStarted'))
+        if (data?.task_id) openTaskPage(data.task_id)
+        this.$router.push({ name: 'ExecutionDetail', params: { id: data.id } })
+      })
     },
     runOptionsText() {
       const labels = {
