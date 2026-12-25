@@ -25,7 +25,7 @@
         mode="vertical"
       >
         <sidebar-item
-          v-for="route in currentViewRoute.children"
+          v-for="route in navigationRoutes"
           :key="route.path"
           :base-path="route.path"
           :class="{ 'sidebar-bottom': route.meta?.sidebarBottom }"
@@ -73,6 +73,16 @@ export default {
   },
   computed: {
     ...mapGetters(['currentViewRoute', 'sidebar', 'isMobile']),
+    navigationRoutes() {
+      const routes = this.currentViewRoute.children || []
+      if (this.currentViewRoute.meta?.view === 'jobs') {
+        return routes.filter((route) => route.name === 'OpsWorkspaceSettings')
+      }
+      if (this.currentViewRoute.meta?.view === 'tickets') {
+        return routes.filter((route) => route.path === '/tickets/workflows')
+      }
+      return routes
+    },
     sidebarHeader() {
       return this.currentViewRoute?.meta?.sidebarHeader || null
     },

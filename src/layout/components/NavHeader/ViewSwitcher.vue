@@ -100,6 +100,7 @@ export default {
         return '/'
       }
 
+      if (viewRoute.meta?.view === 'jobs') return '/jobs/settings'
       const redirect = viewRoute.redirect
       if (typeof redirect === 'string' && redirect) {
         return redirect

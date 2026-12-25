@@ -119,6 +119,11 @@ export default {
       }
     }
   },
+  async mounted() {
+    const id = this.$route.query.preview
+    if (typeof id !== 'string' || !/^[a-f0-9-]{36}$/i.test(id)) return
+    this.preview(await this.$axios.get(LIBRARY_URL + id + '/'))
+  },
   methods: {
     canCopy(item) {
       // Copies need the edit role in the target workspace.

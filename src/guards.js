@@ -1,5 +1,7 @@
 /* eslint-disable no-unused-vars */
 import router from './router'
+import { lunaDestination, isLunaSurface } from '@/utils/lunaWorkbench'
+import { getBasePath } from '@/utils/storage'
 import 'nprogress/nprogress.css' // progress bar style
 import { loadOpenSettings, startup } from '@/utils/startup'
 import { waitForWebSessionUnlock } from '@/composables/useWebSessionLock'
@@ -37,9 +39,25 @@ router.beforeEach(async (to, from) => {
     if (!isSameRouteQueryChange) {
       await store.dispatch('common/cleanDrawerActionMeta')
     }
+    // Internal editor navigation may omit its context. Preserve it across refreshes.
+    if (isLunaSurface(to.path) && isJobConsolePath(to.path) && isJobConsolePath(from.path)) {
+      const query = { ...to.query }
+      for (const key of ['oid', 'workspace']) {
+        if (!(key in query) && from.query[key]) query[key] = from.query[key]
+      }
+      if (Object.keys(query).length !== Object.keys(to.query).length) {
+        return { path: to.path, query, hash: to.hash, replace: true }
+      }
+    }
     const startupResult = await startup({ to, from })
     if (startupResult && startupResult !== true) {
       return startupResult
+    }
+    // Resolve legacy redirects and first-login checks before handing the page to Luna.
+    const destination = lunaDestination(to, getBasePath() || location.pathname.split('/ui/')[0])
+    if (destination) {
+      window.location.replace(destination)
+      return false
     }
     // Job console pages run in the workspace chosen in its sidebar; `?workspace=` links
     // select one, like `?oid=` names the organization.

@@ -8,6 +8,7 @@
 </template>
 
 <script>
+import { isLunaSurface } from '@/utils/lunaWorkbench'
 import { defineAsyncComponent } from 'vue'
 import { mapGetters } from 'vuex'
 import RouteDrawerHost from '@/components/Drawer/RouteDrawerHost.vue'
@@ -57,6 +58,7 @@ export default {
     },
     chatAiEnabled() {
       return (
+        !isLunaSurface(this.$route.path) &&
         this.publicSettings?.CHAT_AI_ENABLED === true &&
         this.$hasPerm('chat_ai.use_chatai') &&
         this.$route.name !== 'ChatAi'

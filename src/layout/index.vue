@@ -1,5 +1,6 @@
 <template>
-  <div :class="classObj" class="app-wrapper" @keydown.esc="closeMobileMenu">
+  <div v-if="lunaSurface" class="app-wrapper"><AppMain /></div>
+  <div v-else :class="classObj" class="app-wrapper" @keydown.esc="closeMobileMenu">
     <div
       v-if="device === 'mobile' && sidebar.opened"
       class="drawer-bg"
@@ -24,6 +25,7 @@
 </template>
 
 <script>
+import { isLunaSurface } from '@/utils/lunaWorkbench'
 import AppMain from './components/AppMain.vue'
 import NavHeader from './components/NavHeader/index.vue'
 import NavLeft from './components/NavLeft/index.vue'
@@ -44,6 +46,9 @@ export default {
     return { organizationPlacement: null }
   },
   computed: {
+    lunaSurface() {
+      return isLunaSurface(this.$route.path)
+    },
     showOrganization() {
       return this.$route.meta?.showOrganization !== false && this.$hasLicense()
     },

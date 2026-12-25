@@ -56,7 +56,7 @@ export default {
   name: 'jobs',
   redirect: '/jobs/overview',
   meta: {
-    title: i18n.t('JobConsole'),
+    title: i18n.t('OpsWorkspace.Settings'),
     icon: 'nav-tasks',
     view: 'jobs',
     type: 'view',

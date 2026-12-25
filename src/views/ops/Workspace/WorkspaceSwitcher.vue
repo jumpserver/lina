@@ -62,7 +62,7 @@
 <script>
 import { mapGetters } from 'vuex'
 import TreeChevron from '@/components/Tree/TreeChevron.vue'
-import { isTeamWorkspace, JOB_CONSOLE_HOME, workspaceRef } from '@/utils/jms/opsWorkspace'
+import { isTeamWorkspace, workspaceRef } from '@/utils/jms/opsWorkspace'
 import WorkspaceFormDialog from './components/WorkspaceFormDialog.vue'
 
 const LIST = '__list__'
@@ -147,8 +147,8 @@ export default {
       }
     },
     onCreated(workspace) {
-      // New workspaces are team workspaces: open the overview of the new one.
-      this.$store.dispatch('opsWorkspace/switchTo', { ref: workspace.id, path: JOB_CONSOLE_HOME })
+      // New workspaces are team workspaces: open the settings of the new one.
+      this.$store.dispatch('opsWorkspace/switchTo', { ref: workspace.id, path: '/jobs/settings' })
     }
   }
 }

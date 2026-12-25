@@ -267,9 +267,18 @@ export default {
       variableQuery: ''
     }
   },
+  async mounted() {
+    // A Luna run that needs parameters opens only the form. A URL never starts a job.
+    const job = this.$route.query.parameters
+    if (typeof job !== 'string' || !/^[a-f0-9-]{36}$/i.test(job)) return
+    if (!this.$hasPerm('ops.add_jobexecution') || !this.$store.getters['opsWorkspace/perms'].run) {
+      return
+    }
+    await this.startRun({ id: job }, true)
+  },
   methods: {
     // Ask for parameters when the version that runs has any, then run it.
-    async startRun(row) {
+    async startRun(row, formOnly = false) {
       this.item = row
       const query = new URLSearchParams({ job: row.id })
       if (this.runChoice.draft) query.set('draft', '1')
@@ -279,7 +288,7 @@ export default {
       this.variableQuery = query.toString()
       if (this.runParameters.length) {
         this.showVariableDialog = true
-      } else {
+      } else if (!formOnly) {
         this.runJob(row)
       }
     },

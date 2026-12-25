@@ -15,9 +15,7 @@ export default {
     type: 'view',
     view: 'workbench',
     icon: 'nav-monitor',
-    showNavSwitcher: () => {
-      return store.getters.workbenchOrgs.length > 0
-    },
+    showNavSwitcher: false,
     showOrganization: true,
     permissions: ['rbac.view_workbench']
   },

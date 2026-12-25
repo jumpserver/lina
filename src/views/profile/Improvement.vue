@@ -89,7 +89,7 @@ export default {
       onPerformSuccess() {
         this.$message.success(this.$tc('UpdateSuccessMsg'))
         this.$store.dispatch('users/ifFirstLogin', false)
-        setTimeout(() => this.$router.push({ name: 'home' }), 100)
+        setTimeout(() => this.$router.push('/workbench/home'), 100)
       },
       submitMethod() {
         return 'put'
