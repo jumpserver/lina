@@ -4,10 +4,14 @@ import { test } from 'node:test'
 import { parse } from '@vue/compiler-sfc'
 import lodash from 'lodash'
 
-const source = await readFile(
-  new URL('../src/layout/components/GenericCreateUpdateForm/index.vue', import.meta.url),
-  'utf8'
-)
+async function loadComponent(path, dependencies) {
+  const source = await readFile(new URL(`../src/${path}.vue`, import.meta.url), 'utf8')
+  const script = parse(source)
+    .descriptor.script.content.replace(/^import .*$/gm, '')
+    .replace('export default', 'return')
+  return new Function(...Object.keys(dependencies), script)(...Object.values(dependencies))
+}
+
 const commonSource = await readFile(
   new URL('../src/utils/common/index.js', import.meta.url),
   'utf8'
@@ -17,14 +21,11 @@ const getUpdateObjURL = new Function(
   commonSource.match(/export function getUpdateObjURL\([\s\S]*?\n\}/)[0].replace('export ', '') +
     '\nreturn getUpdateObjURL'
 )({ origin: 'http://localhost' })
-const component = new Function(
-  'AutoDataForm',
-  'getUpdateObjURL',
-  '_',
-  parse(source)
-    .descriptor.script.content.replace(/^import .*$/gm, '')
-    .replace('export default', 'return')
-)({}, getUpdateObjURL, lodash)
+const component = await loadComponent('layout/components/GenericCreateUpdateForm/index', {
+  AutoDataForm: {},
+  getUpdateObjURL,
+  _: lodash
+})
 
 function form(action, context = {}) {
   const values = { id: 'source-id', action, ...context }
@@ -98,4 +99,92 @@ test('creation inside an asset detail context does not inherit its update ID', (
   const vm = form('create')
   assert.equal(vm.method, 'post')
   assert.equal(vm.iUrl, '/api/v1/assets/databases/?platform=42')
+})
+
+const assetPath = 'views/assets/Asset/AssetCreateUpdate'
+const assetComponent = await loadComponent(`${assetPath}/BaseAssetCreateUpdate`, {
+  GenericCreateUpdatePage: {},
+  encryptPassword: (secret) => (secret ? 'encrypted' : ''),
+  _: lodash
+})
+
+function assetConfig(vm) {
+  return assetComponent.data.call({ ...vm, $t: (key) => key }).defaultConfig
+}
+
+test('asset clones recreate following accounts from templates and copy other accounts by ID', async () => {
+  const vm = form('clone')
+  const following = {
+    id: 'source-account',
+    name: 'admin',
+    username: 'admin',
+    privileged: true,
+    secret_type: { value: 'password', label: 'Password' },
+    source: { value: 'template', label: 'Template' },
+    source_id: 'template-id',
+    follow_template: true,
+    su_from: { id: 'source-login' }
+  }
+  const detached = {
+    ...following,
+    id: 'detached',
+    name: 'operator',
+    username: 'operator',
+    follow_template: false
+  }
+  const local = { id: 'source-login', username: 'login', source: 'local', follow_template: false }
+  const accounts = [following, detached, local]
+  vm.$axios = {
+    get: async () => ({ name: 'host', accounts }),
+    post: async (url, values) => values
+  }
+
+  const { afterGetFormValue, performSubmit } = assetConfig(vm)
+  const cloned = afterGetFormValue(await vm.getFormValue())
+  const fromTemplate = {
+    template: 'template-id',
+    follow_template: true,
+    name: 'admin',
+    username: 'admin',
+    privileged: true,
+    secret_type: 'password'
+  }
+  assert.deepEqual(cloned.accounts, [fromTemplate, detached, local])
+  const submitted = await performSubmit.call(vm, cloned)
+  assert.deepEqual(submitted.accounts, [
+    fromTemplate,
+    { ...detached, secret: '' },
+    { ...local, secret: '' }
+  ])
+})
+
+test('asset creation and editing leave initial accounts unchanged', () => {
+  const account = {
+    id: 'account',
+    source: 'template',
+    source_id: 'template',
+    follow_template: true
+  }
+  for (const action of ['create', 'update']) {
+    const { afterGetFormValue } = assetConfig(form(action))
+    assert.deepEqual(afterGetFormValue({ accounts: [{ ...account }] }).accounts, [account])
+  }
+})
+
+test('removing a cloned account keeps same-username accounts with different credentials', async () => {
+  const editor = await loadComponent(`${assetPath}/components/AssetAccounts`, {
+    Drawer: {},
+    AddAccountDialog: {},
+    AccountTemplateDialog: {}
+  })
+  const following = { username: 'user', template: 'template', secret_type: 'password' }
+  const local = { username: 'user', id: 'local', secret_type: { value: 'ssh_key' } }
+  for (const [removed, kept] of [
+    [following, local],
+    [local, following]
+  ]) {
+    const vm = { accounts: [following, local] }
+    editor.methods.removeAccount.call(vm, removed)
+    assert.deepEqual(vm.accounts, [kept])
+  }
 })

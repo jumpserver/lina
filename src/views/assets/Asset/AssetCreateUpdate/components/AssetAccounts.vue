@@ -159,15 +159,7 @@ export default {
   },
   methods: {
     removeAccount(account) {
-      this.accounts = this.accounts.filter((item) => {
-        if (account.id && item.id) {
-          return item.id !== account.id
-        } else if (account.username && item.username) {
-          return item.username !== account.username
-        } else {
-          return account.name !== item.name
-        }
-      })
+      this.accounts = this.accounts.filter((item) => item !== account)
     },
     onEditClick(account) {
       this.account = account
