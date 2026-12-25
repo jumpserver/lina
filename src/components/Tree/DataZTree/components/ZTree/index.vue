@@ -591,7 +591,7 @@ export default {
         &[class*='_part']::after {
           content: '';
           position: absolute;
-          width: 8px;
+          width: 7px;
           height: 2px;
           border-radius: 1px;
           background: var(--el-color-white);

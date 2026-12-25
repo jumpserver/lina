@@ -67,6 +67,9 @@ export default {
     ColumnSettingPopover
   },
   emits: ['loaded'],
+  inject: {
+    getTreeColumnLayout: { default: null }
+  },
   props: {
     config: {
       type: Object,
@@ -109,6 +112,7 @@ export default {
       columnResizeFrame: null,
       cellOverflowFrame: null,
       columnContainerWidth: 0,
+      treeColumnLayout: null,
       pinningMediaQuery: null,
       pinningDisabled: typeof window !== 'undefined' ? window.innerWidth < 992 : false,
       naturalColumnWidths: {},
@@ -215,10 +219,12 @@ export default {
         return
       }
       const width = Math.round(entry?.contentRect.width || 0)
-      if (!width || width === this.columnContainerWidth) {
-        return
-      }
-
+      if (!width) return
+      // Keep the columns stable when only the tree visibility changes.
+      const layout = this.getTreeColumnLayout?.(this.$el)
+      if (layout && layout === this.treeColumnLayout?.key) return
+      if (!layout && !this.treeColumnLayout && width === this.columnContainerWidth) return
+      this.treeColumnLayout = layout ? { key: layout, width: 0 } : null
       this.columnContainerWidth = width
       this.scheduleColumnFit(width)
     })
@@ -368,7 +374,12 @@ export default {
       }
 
       const scrollViewport = this.$el?.querySelector('.el-table__body-wrapper .el-scrollbar__wrap')
-      const containerWidth = scrollViewport?.clientWidth || observedWidth || this.$el?.clientWidth
+      // Remember the inner viewport, excluding table borders. The spacer before
+      // the pinned actions absorbs the extra room when the tree folds.
+      const layout = this.treeColumnLayout
+      if (layout && !layout.width) layout.width = scrollViewport?.clientWidth || 0
+      const containerWidth =
+        layout?.width || scrollViewport?.clientWidth || observedWidth || this.$el?.clientWidth
       if (!containerWidth) {
         this.commitColumnWidths(sourceColumns)
         return

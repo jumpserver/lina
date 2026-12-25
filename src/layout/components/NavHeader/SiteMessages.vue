@@ -33,7 +33,6 @@
       :size="width"
       :title="$tc('SiteMessage')"
       class="site-msg-drawer"
-      modal-class="site-msg-modal"
       header-class="site-msg-header"
       body-class="site-msg-body"
       @open="getMessages()"
@@ -785,15 +784,6 @@ export default {
 </style>
 
 <style lang="scss">
-/*
- * el-drawer 通过 append-to-body 脱离导航栏样式，且 EP 2.14 无 customClass 且 inheritAttrs:false，
- * 故用 header-class/body-class/modal-class 注入真实类名，并用非 scoped 全局样式命中。
- * modal-class 设为透明遮罩：保留遮罩以支持点击外部关闭，但视觉上不变暗。
- */
-.site-msg-modal {
-  background-color: transparent !important;
-}
-
 /*
  * 站内信不是通用 Drawer 组件，避免复用 `.drawer` 后误命中全局抽屉的
  * `overflow: hidden` 规则。抽屉根节点锁定视口高度，消息列表作为滚动容器，分页保持可见。

@@ -12,7 +12,8 @@ export default {
 
 <style scoped>
 .wrapper-content {
-  --page-scroll-padding-top: var(--page-content-top-padding, 12px);
+  --page-inset-without-help: var(--page-content-top-padding, 12px);
+  --page-scroll-padding-top: var(--page-inset-without-help);
   padding: var(--page-scroll-padding-top) var(--page-inline-padding, 20px)
     var(--page-content-bottom-padding, 22px);
   box-sizing: border-box;
@@ -24,15 +25,45 @@ export default {
   background-color: var(--page-content-background-color, #f3f3f4);
 }
 
-.wrapper-content:has(> .page-alert) {
+.wrapper-content:has(> .page-help-banner) {
   --page-scroll-padding-top: var(--page-section-gap, 8px);
+}
+
+.wrapper-content :deep(.page-help-banner) {
+  flex: none;
+  min-width: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Anchor the alert to the bottom of its track so multiline text slides without scaling. */
+  .wrapper-content :deep(:is(.page-help-enter-active, .page-help-leave-active)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    align-content: end;
+    align-items: end;
+    overflow: clip;
+    transition:
+      grid-template-rows var(--panel-slide),
+      margin-bottom var(--panel-slide);
+  }
+
+  /* Account for both 8px gaps until the banner leaves the flex layout. */
+  .wrapper-content :deep(:is(.page-help-enter-from, .page-help-leave-to)) {
+    grid-template-rows: minmax(0, 0fr);
+    margin-bottom: calc(var(--page-inset-without-help) - 2 * var(--page-section-gap, 8px));
+  }
+
+  .wrapper-content :deep(.page-help-leave-active) {
+    pointer-events: none;
+  }
 }
 
 /*
  * 内容组件常用单个 <div>（无 class 或 class=""）包裹多个区块，该 wrapper 会成为 .wrapper-content
  * 唯一的 flex 子节点，使外层 gap 对其内部区块失效。Page 的 slot 无 transition 包裹，故对这类纯
  * 结构 wrapper 用 display: contents 让其在布局上透明，子元素直接成为 .wrapper-content 的 flex
- * 子项、与 .page-alert 同级并直接吃到外层 gap。带 class 的 wrapper 有自身样式，保持不变。
+ * 子项、与 .page-help-banner 同级并直接吃到外层 gap。带 class 的 wrapper 有自身样式，保持不变。
  */
 .wrapper-content > :deep(div:not([class])),
 .wrapper-content > :deep(div[class='']) {
@@ -53,6 +84,7 @@ export default {
  * 直接声明的提示；不把样式扩散到表单字段、弹窗等内部 Alert。
  */
 .wrapper-content > :deep(.el-alert:not(.help-warning)),
+.wrapper-content :deep(.page-help-banner > .el-alert),
 .wrapper-content :deep(.tab-page-content > .el-alert:not(.help-warning)),
 .wrapper-content
   :deep(.tab-page-content > div:not([class]) > .el-alert:first-child:not(.help-warning)),

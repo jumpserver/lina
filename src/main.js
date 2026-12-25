@@ -1,5 +1,5 @@
 import './utils/browser-polyfills'
-import { createApp, ref } from 'vue'
+import { createApp, normalizeClass, ref } from 'vue'
 import ElementPlus, { ElTooltip } from 'element-plus'
 import 'element-plus/dist/index.css'
 import 'element-plus/theme-chalk/dark/css-vars.css'
@@ -89,12 +89,12 @@ function installButtonTooltips(app) {
   }
 }
 
-// Element Plus 的表头筛选菜单也使用 ElTooltip，点击开关无需等待悬停提示的延迟。
+// Click menus also use ElTooltip. A delayed blur can hide a menu after it reopens.
 function tooltipDelay(fallback) {
-  return ({ popperClass }) =>
-    typeof popperClass === 'string' && popperClass.split(/\s+/).includes('el-table-filter')
-      ? 0
-      : fallback
+  return ({ popperClass }) => {
+    const classes = normalizeClass(popperClass).split(/\s+/)
+    return classes.includes('el-table-filter') || classes.includes('switch-org') ? 0 : fallback
+  }
 }
 
 async function initApp() {

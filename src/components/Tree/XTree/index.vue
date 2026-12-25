@@ -294,7 +294,9 @@
               />
               <TreeRootActions
                 v-else-if="
-                  (data.id === actionRoot?.id || showMenuButton) && editingKey !== String(data.id)
+                  !moveLocked &&
+                  (data.id === actionRoot?.id || showMenuButton) &&
+                  editingKey !== String(data.id)
                 "
                 :has-branches="data.id === actionRoot?.id && expandableRoots.length > 0"
                 :expanded="hasExpandedRoot"
@@ -1344,7 +1346,8 @@ export default {
       const generation = this.runtimeEffectsGeneration
       this.treeContentWidthFrame = window.requestAnimationFrame(() => {
         this.treeContentWidthFrame = null
-        if (this.isRuntimeEffectsCurrent(generation)) {
+        // A pending resize will schedule a fresh measurement after updating the viewport.
+        if (this.treeResizeFrame === null && this.isRuntimeEffectsCurrent(generation)) {
           this.updateTreeContentWidth()
         }
       })

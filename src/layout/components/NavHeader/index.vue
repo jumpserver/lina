@@ -7,12 +7,8 @@
       @toggle-click="toggleSideBar"
     />
     <ul class="navbar-left">
-      <li
-        v-if="!isMobile && (showLogo || organizationEnabled)"
-        class="left-item nav-logo"
-        :class="{ 'is-collapsed': compactLogo }"
-      >
-        <Logo v-if="showLogo" :collapse="compactLogo" />
+      <li v-if="!isMobile && (showLogo || organizationEnabled)" class="left-item nav-logo">
+        <Logo v-if="showLogo" />
       </li>
       <li ref="controls" class="left-item organization-item">
         <!-- The 28px select sits 6px inside the header. Keep the same 4px gap as the icon menus. -->
@@ -77,14 +73,7 @@ import Organization from './Organization'
 import SystemSetting from './SystemSetting'
 import Logo from '../NavLeft/Logo'
 import Search from './Search'
-
-// Keep the measurement and rendered widths in sync even before the stylesheet loads.
-const headerSizes = {
-  '--controls-gap': '8px',
-  '--expanded-control-width': '220px',
-  '--search-margin': '5px',
-  '--compact-control-width': '36px'
-}
+import { headerSizes } from './headerSizes'
 
 export default {
   components: {
@@ -130,9 +119,6 @@ export default {
     },
     showLogo() {
       return this.$store.state.settings.sidebarLogo
-    },
-    compactLogo() {
-      return this.organizationEnabled && !this.sidebar.opened
     }
   },
   watch: {
@@ -274,10 +260,6 @@ export default {
 
       &.nav-logo {
         width: $sideBarWidth;
-
-        &.is-collapsed {
-          width: $sideBarCollapsedWidth;
-        }
 
         &:not(:empty):hover {
           background: var(--nav-hover-bg);

@@ -532,6 +532,16 @@ sources:
     vi: 1b35cc2fb39880
     zh: 1b35cc2fb39880
     zh_hant: 1b35cc2fb39880
+  AccountTemplateList:
+    es: 14f0106e453c4e
+    fr: 14f0106e453c4e
+    ja: 14f0106e453c4e
+    ko: 14f0106e453c4e
+    pt_br: 14f0106e453c4e
+    ru: 14f0106e453c4e
+    vi: 14f0106e453c4e
+    zh: 14f0106e453c4e
+    zh_hant: 14f0106e453c4e
   Action:
     vi: 1c2116df8a190b
   ActiveAccount:
@@ -4412,8 +4422,15 @@ sources:
     pt_br: 1e4f8b5d6c3bb3
     vi: 1e4f8b5d6c3bb3
   ClipboardACLs:
-    pt_br: 7063ce59e614e
-    vi: 7063ce59e614e
+    es: 716fa6be7ed56
+    fr: 716fa6be7ed56
+    ja: 716fa6be7ed56
+    ko: 716fa6be7ed56
+    pt_br: 716fa6be7ed56
+    ru: 716fa6be7ed56
+    vi: 716fa6be7ed56
+    zh: 716fa6be7ed56
+    zh_hant: 716fa6be7ed56
   ClipboardCopyTextLimitHelpTip:
     pt_br: 37df9fba3f4a2
     vi: 37df9fba3f4a2
@@ -4972,13 +4989,15 @@ sources:
     ja: 98587e0c46057
     vi: 98587e0c46057
   ConnectMethodACLs:
-    es: bc115a8ef5328
-    ja: bc115a8ef5328
-    ko: bc115a8ef5328
-    pt_br: bc115a8ef5328
-    vi: bc115a8ef5328
-    zh: bc115a8ef5328
-    zh_hant: bc115a8ef5328
+    es: 1ba03e5c76aead
+    fr: 1ba03e5c76aead
+    ja: 1ba03e5c76aead
+    ko: 1ba03e5c76aead
+    pt_br: 1ba03e5c76aead
+    ru: 1ba03e5c76aead
+    vi: 1ba03e5c76aead
+    zh: 1ba03e5c76aead
+    zh_hant: 1ba03e5c76aead
   ConnectedInstancesSummary:
     pt_br: 189de2e1b3fd03
     vi: 189de2e1b3fd03
@@ -9058,25 +9077,25 @@ sources:
     pt_br: 523be252fb799
     vi: 523be252fb799
   PageHelpHide:
-    es: 11140b34ba6379
-    fr: 11140b34ba6379
-    ja: 11140b34ba6379
-    ko: 11140b34ba6379
-    pt_br: 11140b34ba6379
-    ru: 11140b34ba6379
-    vi: 11140b34ba6379
-    zh: 11140b34ba6379
-    zh_hant: 11140b34ba6379
+    es: 85206f2f7a36
+    fr: 85206f2f7a36
+    ja: 85206f2f7a36
+    ko: 85206f2f7a36
+    pt_br: 85206f2f7a36
+    ru: 85206f2f7a36
+    vi: 85206f2f7a36
+    zh: 85206f2f7a36
+    zh_hant: 85206f2f7a36
   PageHelpShow:
-    es: 47ceed6a024c
-    fr: 47ceed6a024c
-    ja: 47ceed6a024c
-    ko: 47ceed6a024c
-    pt_br: 47ceed6a024c
-    ru: 47ceed6a024c
-    vi: 47ceed6a024c
-    zh: 47ceed6a024c
-    zh_hant: 47ceed6a024c
+    es: 13b90476632233
+    fr: 13b90476632233
+    ja: 13b90476632233
+    ko: 13b90476632233
+    pt_br: 13b90476632233
+    ru: 13b90476632233
+    vi: 13b90476632233
+    zh: 13b90476632233
+    zh_hant: 13b90476632233
   PageLoading:
     es: b30bb6b7be485
     fr: b30bb6b7be485
@@ -16493,6 +16512,16 @@ sources:
     vi: 1a992fd795179a
     zh: 1a992fd795179a
     zh_hant: 1a992fd795179a
+  UserLoginACLs:
+    es: 11af2a66d2e3c1
+    fr: 11af2a66d2e3c1
+    ja: 11af2a66d2e3c1
+    ko: 11af2a66d2e3c1
+    pt_br: 11af2a66d2e3c1
+    ru: 11af2a66d2e3c1
+    vi: 11af2a66d2e3c1
+    zh: 11af2a66d2e3c1
+    zh_hant: 11af2a66d2e3c1
   UserTree:
     es: 1584022ad340f3
     fr: 1584022ad340f3

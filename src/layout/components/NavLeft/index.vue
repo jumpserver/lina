@@ -4,7 +4,7 @@
       <div v-if="showOrganization" class="sidebar-organization">
         <Organization :key="isCollapse" class="organization" />
       </div>
-      <ViewSwitcher />
+      <ViewSwitcher ref="viewSwitcher" :collapsed="isCollapse" />
     </div>
     <el-scrollbar ref="menuScroll" class="menu-wrap">
       <el-menu
@@ -39,14 +39,14 @@
         class="sidebar-collapse-button"
         type="button"
         :aria-expanded="sidebar.opened"
-        :aria-label="$t(isCollapse ? 'ExpandSidebar' : 'CollapseSidebar')"
-        v-button-tooltip="$t(isCollapse ? 'ExpandSidebar' : 'CollapseSidebar')"
+        :aria-label="$t(sidebar.opened ? 'CollapseSidebar' : 'ExpandSidebar')"
+        v-button-tooltip="$t(sidebar.opened ? 'CollapseSidebar' : 'ExpandSidebar')"
         @click="toggleSideBar"
       >
         <svg-icon
           aria-hidden="true"
           class="sidebar-collapse-icon"
-          :icon-class="isCollapse ? 'sidebar-panel' : 'sidebar-panel-expanded'"
+          :icon-class="sidebar.opened ? 'sidebar-panel-expanded' : 'sidebar-panel'"
         />
       </button>
     </div>
@@ -55,6 +55,7 @@
 
 <script>
 import { mapGetters } from 'vuex'
+import { isNavigationFailure, NavigationFailureType } from 'vue-router'
 import inputModality, { markPointerInteraction } from '@/components/Settings/inputModality'
 import SidebarItem from './SidebarItem'
 import ViewSwitcher from '../NavHeader/ViewSwitcher'
@@ -102,7 +103,6 @@ export default {
       return locPath
     },
     isCollapse() {
-      // Mobile hides the whole panel, so keep nested links inside it while it slides away.
       return !this.isMobile && !this.sidebar.opened
     }
   },
@@ -115,6 +115,10 @@ export default {
     // The menu selects the clicked item before a route guard can cancel it.
     this.removeMenuGuard = this.$router.afterEach((_to, _from, failure) => {
       if (failure) this.$refs.menu?.updateActiveIndex(this.activeMenu)
+      // Keep the new view's menu open until a page is chosen, including its landing page.
+      if (!this.isMobile || !this.sidebar.opened || this.$refs.viewSwitcher?.pendingSwitch) return
+      if (failure && !isNavigationFailure(failure, NavigationFailureType.duplicated)) return
+      this.$store.dispatch('app/closeSideBar', { withoutAnimation: false })
     })
   },
   beforeUnmount() {
@@ -246,13 +250,6 @@ export default {
     &:focus-visible {
       outline: 2px solid var(--menu-text-active);
       outline-offset: 1px;
-    }
-  }
-
-  &.collapsed {
-    .sidebar-collapse-button {
-      justify-content: center;
-      padding: 0;
     }
   }
 }

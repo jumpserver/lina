@@ -13,6 +13,7 @@
     placement="bottom-start"
     class="org-select"
     popper-class="switch-org"
+    :popper-style="menuStyle"
     @pointerdown="toggleOnMousePress"
     @click.capture="skipMouseClick"
     @keydown.capture="followNavigation"
@@ -25,16 +26,8 @@
     <template #label="{ label }">
       <span ref="orgName" class="org-select-name">{{ label }}</span>
     </template>
-    <template #header>
-      <span class="org-menu-width" aria-hidden="true">
-        <span class="org-label-width">{{ organizationLabels }}</span>
-        <span v-if="showOrgSearch">{{ $t('SearchAndSwitchOrganization') }}</span>
-        <span v-for="action in orgActions" :key="action.route" class="org-label-width">
-          {{ action.label }}
-        </span>
-      </span>
+    <template v-if="showOrgSearch" #header>
       <el-input
-        v-if="showOrgSearch"
         ref="search"
         v-model="query"
         :aria-label="$t('SearchAndSwitchOrganization')"
@@ -106,6 +99,7 @@
 import { mapGetters } from 'vuex'
 import orgUtil from '@/utils/jms/org'
 import TreeChevron from '@/components/Tree/TreeChevron.vue'
+import { headerSizes } from './headerSizes'
 
 const orgIcons = {
   global: 'language-globe',
@@ -128,7 +122,7 @@ export default {
     menuOffset: { type: Number, default: 4 }
   },
   setup() {
-    return { TreeChevron }
+    return { TreeChevron, menuStyle: { width: headerSizes['--expanded-control-width'] } }
   },
   data() {
     return {
@@ -140,10 +134,6 @@ export default {
     ...mapGetters(['currentOrg', 'usingOrgs', 'currentViewRoute']),
     showOrgSearch() {
       return this.usingOrgs.length >= 5
-    },
-    // Keep the menu width stable while the list is filtered.
-    organizationLabels() {
-      return this.usingOrgs.map((org) => org.name).join('\n')
     },
     disabled() {
       return this.$route.meta?.disableOrgsChange === true
@@ -212,6 +202,9 @@ export default {
       }
     }
   },
+  beforeUnmount() {
+    document.removeEventListener('pointerdown', this.closeOnOutsideTouch, true)
+  },
   methods: {
     organizationTooltip() {
       if (this.compact) return this.currentOrg?.name
@@ -229,15 +222,26 @@ export default {
       if (this.handledMousePress && event.detail) event.stopPropagation()
       this.handledMousePress = false
     },
-    handleVisibility(open) {
+    closeOnOutsideTouch({ pointerType, target }) {
+      // WebKit can skip mouse events when tapping non-interactive content.
+      const select = this.$refs.select
+      if (pointerType !== 'touch' || select.$el.contains(target)) return
+      if (!select.popperRef?.contains(target)) select.blur()
+    },
+    async handleVisibility(open) {
       if (!open) {
+        document.removeEventListener('pointerdown', this.closeOnOutsideTouch, true)
         this.query = ''
         return
       }
+      document.addEventListener('pointerdown', this.closeOnOutsideTouch, true)
+      // Element Plus initially marks the selected option as hovered when the menu opens.
+      await this.$nextTick()
+      const select = this.$refs.select
+      if (!select?.expanded) return
+      select.states.hoveringIndex = -1
       this.$refs.choices?.$el.scrollTo(0, 0)
-      if (!this.$hideButtonTooltips) {
-        this.$nextTick(() => (this.$refs.search || this.$refs.select)?.focus())
-      }
+      if (!this.$hideButtonTooltips) (this.$refs.search || select).focus()
     },
     clearOptionHover(event) {
       // Element Plus shares the hover index with keyboard navigation.
@@ -294,6 +298,7 @@ $height: var(--nav-control-height, 28px);
   min-width: 0;
   max-width: 100%;
   line-height: $height;
+  touch-action: manipulation;
 
   :deep(.el-select__wrapper) {
     width: 100%;
@@ -303,7 +308,7 @@ $height: var(--nav-control-height, 28px);
     border-radius: var(--nav-control-radius, 2px);
     background: var(--org-control-bg);
     box-shadow: none;
-    transition: background-color 0.2s ease;
+    transition: none;
   }
 
   :deep(.el-select__wrapper.is-hovering:not(.is-disabled)),
@@ -349,7 +354,10 @@ $height: var(--nav-control-height, 28px);
     color: #fff;
     font-size: 12px;
     transform: none;
-    // Match the label immediately. Only the SVG rotates.
+    transition: none;
+  }
+
+  :deep(.el-select__caret > svg) {
     transition: none;
   }
 
@@ -380,26 +388,6 @@ html:not(.dark) .switch-org .org-option:not(.is-disabled) .text-overflow {
   margin-block: var(--org-section-gap);
   margin-inline: var(--org-inset);
   background-color: var(--panel-border-color);
-}
-
-// Measure the unfiltered labels so the menu stays the same width while typing.
-.org-menu-width {
-  display: block;
-  height: 0;
-  overflow: hidden;
-  visibility: hidden;
-  white-space: pre;
-  font-size: 12px;
-  padding-inline: var(--org-field-padding);
-
-  > span {
-    display: block;
-    padding-inline-end: var(--org-column-step);
-  }
-
-  .org-label-width {
-    padding-inline-start: var(--org-column-step);
-  }
 }
 
 .el-select-dropdown.switch-org .el-select-dropdown__item {
@@ -439,7 +427,6 @@ html:not(.dark) .switch-org .org-option:not(.is-disabled) .text-overflow {
     color: var(--el-text-color-regular);
   }
 
-  &.is-selected,
   &:not(.is-disabled):is(:hover, :active, .is-hovering) {
     @include mixin.sidebar-row-background(var(--dropdown-item-bg));
   }

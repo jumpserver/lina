@@ -37,6 +37,9 @@ label {
 
 html {
   --dialog-corner-radius: 4px;
+  // Match the Element Plus submenu collapse (e.g. Access Control).
+  --panel-slide: var(--el-transition-duration, 300ms) ease-in-out;
+  --page-heading-height: 50px;
   --page-heading-hover-bg: #f4f4f4;
   --dropdown-hover-bg: var(--sidebar-hover-bg);
   --dropdown-pressed-bg: rgb(128 128 128 / 22%);
@@ -320,7 +323,6 @@ textarea {
     .button-tooltip__suffix {
       display: inline-block;
       white-space: nowrap;
-      opacity: 0.82;
     }
   }
 
@@ -618,24 +620,26 @@ input[type='file'] {
 
 .el-popper.switch-org {
   box-sizing: border-box;
-  width: max-content;
-  min-width: min(180px, calc(100vw - 24px));
-  max-width: min(270px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
 
   &.el-zoom-in-top-enter-active {
     transition: none;
     transform: none;
     opacity: 1;
   }
+
+  &.el-zoom-in-top-leave-active {
+    transition: none;
+  }
 }
 
 .el-select-dropdown.switch-org {
   --org-menu-row-height: 32px;
-  --org-inset: var(--dropdown-inset);
+  --org-panel-padding: 4px;
+  --org-inset: calc(var(--dropdown-inset) + 2px);
   --org-section-gap: 8px;
   --org-gap: 10px;
   --org-icon-size: 14px;
-  --org-column-step: calc(var(--org-icon-size) + var(--org-gap));
   --org-check-size: 16px;
   --org-row-padding: 20px;
   --org-field-padding: calc(var(--org-row-padding) - var(--org-inset));
@@ -644,21 +648,17 @@ input[type='file'] {
   --sidebar-row-inset: 1px;
 
   width: 100%;
+  padding-block: var(--org-panel-padding);
   // Element Plus sets the trigger width as an inline minimum, including in a wide sidebar.
   min-width: 0 !important;
 
   .el-select-dropdown__header {
     margin-inline: var(--org-inset);
-    padding: 0;
+    padding: var(--org-section-gap) 0 0;
     border-bottom: 0;
-
-    &:has(.el-input) {
-      padding-top: var(--org-section-gap);
-    }
 
     .el-input {
       --el-input-height: 28px;
-      contain: inline-size;
     }
 
     .el-input__wrapper {
@@ -682,7 +682,7 @@ input[type='file'] {
   .el-select-dropdown__list {
     display: flex;
     flex-direction: column;
-    max-height: calc(100dvh - 112px);
+    max-height: calc(100dvh - 112px - 2 * var(--org-panel-padding));
     container-type: inline-size;
 
     // Native scrollbars reduce the available width inside the rows.
@@ -698,7 +698,7 @@ input[type='file'] {
 
     .el-select-dropdown__list {
       padding-block: 4px;
-      max-height: calc(100dvh - 88px);
+      max-height: calc(100dvh - 88px - 2 * var(--org-panel-padding));
     }
   }
 }
@@ -1017,7 +1017,66 @@ a.el-link.el-link--info.is-hover-underline:hover:after {
 
 .el-drawer.rtl,
 .drawer-panel {
-  border-radius: 5px 0 0 5px;
+  border-radius: var(--list-corner-radius, 4px) 0 0 var(--list-corner-radius, 4px);
+}
+
+// The visible line straddles the panel edge. Keep the hit area wider than the line.
+.tree-resizer > .tree-resize-handle,
+.el-drawer.rtl > .el-drawer__dragger {
+  position: absolute;
+  inset: 0 auto 0 -6px;
+  width: 11px;
+  cursor: col-resize;
+  touch-action: none;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 4px;
+    width: 3px;
+    border-radius: 3px;
+    background-color: transparent;
+    transition: background-color 0.15s;
+  }
+
+  &:hover::before {
+    background-color: var(--el-border-color-darker);
+  }
+}
+
+.tree-table-content.is-resizing .tree-resize-handle::before,
+.tree-resizer:focus-visible > .tree-resize-handle::before,
+.el-drawer.rtl.is-dragging > .el-drawer__dragger::before {
+  background-color: var(--el-color-primary);
+}
+
+.el-drawer.rtl {
+  box-shadow:
+    -1px 0 0 rgb(31 35 40 / 8%),
+    -6px 0 18px -5px rgb(31 35 40 / 20%);
+
+  html.dark & {
+    box-shadow:
+      -1px 0 0 rgb(255 255 255 / 10%),
+      -6px 0 18px -5px rgb(0 0 0 / 50%);
+  }
+
+  // Round the outer surfaces without clipping the dragger outside the drawer.
+  > .el-drawer__header,
+  &:not(:has(> .el-drawer__header)) > .el-drawer__body {
+    border-top-left-radius: inherit;
+  }
+
+  > .el-drawer__footer,
+  &:not(:has(> .el-drawer__footer)) > .el-drawer__body {
+    border-bottom-left-radius: inherit;
+  }
+
+  &.is-dragging {
+    cursor: col-resize;
+    -webkit-user-select: none;
+    user-select: none;
+  }
 }
 
 .el-select-group__title {
@@ -1287,7 +1346,9 @@ li.rmenu i.fa {
 
 .el-checkbox__input.is-indeterminate .el-checkbox__inner::before {
   top: 50% !important;
-  inset-inline: 2px;
+  // Half the outer width, including the checkbox's 1px border.
+  width: calc(50% + 1px);
+  margin-inline: auto;
   height: 2px;
   border-radius: 1px;
   transform: translateY(-50%);
@@ -1469,6 +1530,30 @@ li.rmenu i.fa {
         transition:
           opacity 0.12s,
           color 0.12s;
+      }
+    }
+
+    // Center the control on the intersection of the two 1px border strokes.
+    &:is(.page-alert, .tab-page-alert) > .el-alert__content > .el-alert__close-btn {
+      top: 0;
+      right: 0;
+      transform: translate(calc(50% + 0.5px), calc(-50% - 0.5px));
+
+      // Even sizes keep the circle and chevron on the same pixel grid.
+      > svg {
+        width: 14px;
+        height: 14px;
+        fill: transparent;
+      }
+
+      &::before {
+        content: '';
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        background: var(--el-bg-color);
+        mask: url('@/icons/svg/tree-chevron.svg') center / contain no-repeat;
+        transform: rotate(-90deg) scale(0.875);
       }
     }
 

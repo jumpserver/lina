@@ -40,9 +40,13 @@
       <!-- Unavailable pages must not mount tables or leave controls behind the notice. -->
       <EnterpriseUpgradeMask v-if="disabled" />
       <template v-else>
-        <el-alert v-if="helpAlert && !customHelp" v-bind="helpAlert" class="page-alert">
-          <span v-sanitize="iHelpMessage" class="announcement-main" />
-        </el-alert>
+        <Transition v-if="iHelpMessage && !customHelp" name="page-help">
+          <div v-if="helpAlert" class="page-help-banner">
+            <el-alert v-bind="helpAlert" class="page-alert">
+              <span v-sanitize="iHelpMessage" class="announcement-main" />
+            </el-alert>
+          </div>
+        </Transition>
         <slot
           :help-alert="helpAlert"
           :help-action="helpAction"
@@ -343,7 +347,7 @@ export default {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
+  font-size: 17px;
 }
 
 .go-back :deep(.el-icon svg) {

@@ -276,10 +276,6 @@ export default {
   min-width: max(100px, 20vw);
   max-width: min(2000px, 80vw);
 
-  > .el-drawer__dragger {
-    touch-action: none;
-  }
-
   @media (min-width: 720px) and (any-pointer: coarse) {
     max-width: min(2000px, 96vw);
 
@@ -289,16 +285,8 @@ export default {
       width: 24px;
 
       &::before {
-        inset: 50% auto auto 14px;
-        transform: translateY(-50%);
-        height: 40px;
-        border-radius: 2px;
-        background-color: var(--el-border-color-darker);
+        left: 12px;
       }
-    }
-
-    &.is-dragging > .el-drawer__dragger::before {
-      background-color: var(--el-color-primary);
     }
   }
 

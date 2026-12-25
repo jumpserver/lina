@@ -226,7 +226,13 @@ export function createButtonTooltip(hidden) {
         }
       )
     }
-    if (['Escape', 'Tab', 'Enter', ' '].includes(event.key)) close()
+    const shortcut = options.get(active.trigger)?.shortcut
+    if (
+      ['Escape', 'Tab', 'Enter', ' '].includes(event.key) ||
+      (shortcut && shortcut === event.key.toUpperCase())
+    ) {
+      close()
+    }
   }
 
   function enter(event) {
@@ -250,7 +256,17 @@ export function createButtonTooltip(hidden) {
     if (focus && trigger !== event.target && options.has(event.target)) return
     const option = options.get(trigger)
     if (!option?.content || hidden() || active?.selecting) return
-    if (trigger === active?.trigger) return keepOpen()
+    // The replacement button can slide under a stationary pointer after a shortcut.
+    if (
+      option.shortcut &&
+      event.type === 'pointerenter' &&
+      document.activeElement?.hasAttribute('data-shortcut-focus')
+    ) {
+      trigger.addEventListener('pointermove', enter, { once: true })
+      return
+    }
+    // A real mouse move supersedes the shortcut's pending focus event.
+    if (trigger === active?.trigger && event.type !== 'pointermove') return keepOpen()
     if (option.overflow && trigger.scrollWidth <= trigger.clientWidth) return
     // Passing over another action on the same row should not replace the hint.
     if (!focus && active && inGap(event)) {
@@ -260,10 +276,10 @@ export function createButtonTooltip(hidden) {
       }, option.delay)
       return
     }
-    open(trigger, focus ? event.target : trigger, option, option.delay)
+    open(trigger, focus ? event.target : trigger, option, option.delay, focus)
   }
 
-  function open(trigger, target, option, delay) {
+  function open(trigger, target, option, delay, focus = false) {
     close()
     const controller = new AbortController()
     const capture = { signal: controller.signal, capture: true }
@@ -284,6 +300,8 @@ export function createButtonTooltip(hidden) {
     const timer = setTimeout(() => {
       if (
         hidden() ||
+        // focusFromShortcut marks the new button just after focusin.
+        (focus && option.shortcut && target.hasAttribute('data-shortcut-focus')) ||
         !trigger.getClientRects().length ||
         trigger.matches('[aria-haspopup][aria-expanded="true"]') ||
         trigger.querySelector('[aria-haspopup][aria-expanded="true"]')
@@ -313,6 +331,7 @@ export function createButtonTooltip(hidden) {
   }
 
   function leave(event) {
+    event.currentTarget.removeEventListener('pointermove', enter)
     if (!active || active.selecting) return
     const { trigger, tooltip } = active
     if (trigger !== event.currentTarget && tooltip !== event.currentTarget) return
@@ -362,6 +381,7 @@ export function createButtonTooltip(hidden) {
       if (active?.trigger === el) close()
       options.delete(el)
       el.removeEventListener('pointerenter', enter)
+      el.removeEventListener('pointermove', enter)
       el.removeEventListener('pointerleave', leave)
       el.removeEventListener('focusin', enter)
       el.removeEventListener('focusout', leave)

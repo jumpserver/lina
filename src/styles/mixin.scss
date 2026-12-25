@@ -59,8 +59,23 @@ $sidebar-row-inset: 2px;
   }
 }
 
+@mixin sidebar-row-indicator {
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block: 4px;
+    left: var(--sidebar-indicator-left, 2px);
+    display: var(--menu-active-indicator-display, block);
+    width: var(--sidebar-indicator-width, 3px);
+    border-radius: var(--list-corner-radius, 4px);
+    background-color: var(--menu-active-indicator, var(--menu-text-active));
+    pointer-events: none;
+  }
+}
+
 @mixin sidebar-row-active {
   @include sidebar-row-background(var(--menu-active-bg, var(--menu-hover)));
+  @include sidebar-row-indicator;
 
   color: var(--menu-active-text, var(--menu-text-active));
   overflow: hidden;

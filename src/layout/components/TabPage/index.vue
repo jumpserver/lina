@@ -13,7 +13,12 @@
   >
     <!-- Let the tabs use the title row and retain the page name for screen readers. -->
     <template v-if="inlineHeading" #title>
-      <nav :id="inlineTabsTargetId" class="tab-page-inline-tabs" :aria-label="inlineTitle" />
+      <nav
+        :id="inlineTabsTargetId"
+        :key="tabNavVersion"
+        class="tab-page-inline-tabs"
+        :aria-label="inlineTitle"
+      />
     </template>
     <!-- Detail actions sit beside the heading only when there is no tab bar. -->
     <template v-else-if="$slots.heading" #title>
@@ -35,6 +40,7 @@
         >
           <Teleport
             v-if="showTabNavigation"
+            :key="tabNavVersion"
             :to="`#${inlineTabsTargetId}`"
             :disabled="!inlineHeading"
             defer
@@ -155,11 +161,16 @@
           :data-active-tab="iActiveMenu"
           @reveal-tab="scheduleTabOverflow"
         >
-          <el-alert v-if="helpAlert" :key="iActiveMenu" v-bind="helpAlert" class="tab-page-alert">
-            <slot name="help-tip" :tab="activeTabItem">
-              <span v-sanitize="iHelpMessage" class="announcement-main" />
-            </slot>
-          </el-alert>
+          <!-- A new tab restores its saved state without replaying the toggle animation. -->
+          <Transition v-if="iHelpMessage" :key="iActiveMenu" name="page-help">
+            <div v-if="helpAlert" class="page-help-banner">
+              <el-alert v-bind="helpAlert" class="tab-page-alert">
+                <slot name="help-tip" :tab="activeTabItem">
+                  <span v-sanitize="iHelpMessage" class="announcement-main" />
+                </slot>
+              </el-alert>
+            </div>
+          </Transition>
           <template v-if="!loading">
             <slot :showTabNavigation="showTabNavigation">
               <keep-alive v-if="computeActiveComponent">
@@ -269,6 +280,8 @@ export default {
       ownerView: this.$route.meta?.view,
       ownerRouteTitle: this.$route.meta?.title || '',
       visibleTabCount: null,
+      tabNavVersion: 0,
+      recoveringTabNav: false,
       tabRowWidth: 0,
       tabOverflowObserver: null,
       tabOverflowFrame: null
@@ -446,6 +459,7 @@ export default {
   },
   activated() {
     this.navigationActive = true
+    this.recoveringTabNav = false
     this.syncActiveTab()
     this.observeTabOverflow()
   },
@@ -458,12 +472,20 @@ export default {
     this.stopObservingTabOverflow()
   },
   methods: {
+    recoverTabNavigation() {
+      // Retry once per missing bar. Keep the active page, filters and requests intact.
+      if (this.recoveringTabNav || !this.$el?.isConnected || !this.inlineHeading) return
+      this.recoveringTabNav = true
+      this.stopObservingTabOverflow()
+      this.tabNavVersion++
+      this.observeTabOverflow()
+    },
     async observeTabOverflow() {
       // Deferred Teleport mounts the menu tabs after the parent's mounted hook.
       await this.$nextTick()
       if (!this.navigationActive || this.tabOverflowObserver) return
       const nav = this.$refs.tabNav
-      if (!nav) return
+      if (!nav) return this.recoverTabNavigation()
       if (this.shouldSyncTabState && !this.tabPageHeadingOwned) {
         document.addEventListener('keydown', this.handlePageArrow)
       }
@@ -484,10 +506,13 @@ export default {
     updateTabOverflow() {
       const { tabNav, tabs, tabMore } = this.$refs
       const list = tabs?.tabNavRef?.tabListRef
-      if (!this.navigationActive || !tabNav || !list) return
-      const available = tabNav.getBoundingClientRect().width
+      if (!this.navigationActive || !this.showTabNavigation) return
+      if (!tabNav?.isConnected || !list?.isConnected) return this.recoverTabNavigation()
       const items = [...list.querySelectorAll('[role="tab"]')]
-      if (!available || !items.length) return
+      if (!items.length) return this.recoverTabNavigation()
+      this.recoveringTabNav = false
+      const available = tabNav.getBoundingClientRect().width
+      if (!available) return
 
       // Help fits in the gap between tabs. Only the last visible tab needs room at the edge.
       const style = getComputedStyle(list)
@@ -726,6 +751,12 @@ export default {
 .tab-page-more__item {
   --tab-indicator-size: 2px;
   --tab-leading-icon-size: 15px;
+  --tab-active-label-color: #000;
+  --tab-active-label-weight: 500;
+
+  html.dark & {
+    --tab-active-label-color: #fff;
+  }
 }
 
 // Keep inactive labels a little darker than their leading icons.
@@ -869,7 +900,7 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
   content: attr(data-label);
   display: block;
   height: 0;
-  font-weight: 600;
+  font-weight: var(--tab-active-label-weight);
   visibility: hidden;
 }
 
@@ -961,14 +992,14 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
 }
 
 .tab-page-more__trigger.is-active .tab-page-label {
-  color: var(--el-text-color-primary);
+  color: var(--tab-active-label-color);
 }
 
 .tab-page-more__item.is-active,
 .page-submenu :deep(.el-tabs__item.is-active) {
   .tab-page-label {
-    color: var(--el-text-color-primary);
-    font-weight: 600;
+    color: var(--tab-active-label-color);
+    font-weight: var(--tab-active-label-weight);
   }
 }
 
@@ -1116,9 +1147,8 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
   --tab-page-divider-gap: 18px;
   --tab-label-inset: 10px;
 
-  // Match the plain page heading (50px + bottom border); `.has-tab-navigation` alone would shrink it.
   &.has-tab-navigation.has-inline-heading > :deep(.page-head .page-heading) {
-    height: 50px;
+    height: var(--page-heading-height);
     align-items: stretch;
     border-bottom: 1px solid var(--panel-border-color, var(--el-border-color));
 
@@ -1151,9 +1181,8 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
   }
 
   :deep(.tab-page-inline-tabs .page-submenu) {
-    // Fill the heading so the active bar meets the border.
-    --tab-page-header-height: 49px;
-    // Center the trigger on whole pixels in the 50px heading including its border.
+    // Leave the 1px heading border below the active bar and center More on whole pixels.
+    --tab-page-header-height: calc(var(--page-heading-height) - 1px);
     --tab-more-offset: 1px;
     --tab-page-inline-padding: 0px;
     flex: 1 1 auto;
@@ -1186,13 +1215,17 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
     flex-direction: column;
     min-height: 0;
 
-    &.has-tab-navigation > .tab-page-content:not(:has(> .tab-page-alert)) {
-      --page-scroll-padding-top: 16px;
+    &.has-tab-navigation > .tab-page-content {
+      --page-inset-without-help: 16px;
 
-      // Keep part of the 16px inset visible as the white form scrolls under the tabs.
-      &:has(:deep(.settings-form-panel:not(.settings-form-panel--plain))) {
-        --page-scroll-padding-top: 10px;
-        border-block-start: 6px solid var(--page-content-background-color, #f3f3f4);
+      &:not(:has(> .page-help-banner)) {
+        --page-scroll-padding-top: var(--page-inset-without-help);
+
+        // Keep part of the 16px inset visible as the white form scrolls under the tabs.
+        &:has(:deep(.settings-form-panel:not(.settings-form-panel--plain))) {
+          --page-scroll-padding-top: 10px;
+          border-block-start: 6px solid var(--page-content-background-color, #f3f3f4);
+        }
       }
     }
 
@@ -1206,8 +1239,8 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
   }
 
   // Without a banner, inline tabs use the same top inset as a plain page heading.
-  &.has-inline-heading .tab-page-wrapper > .tab-page-content:not(:has(> .tab-page-alert)) {
-    --page-scroll-padding-top: var(--page-content-top-padding, 12px);
+  &.has-inline-heading .tab-page-wrapper > .tab-page-content {
+    --page-inset-without-help: var(--page-content-top-padding, 12px);
   }
 }
 
@@ -1266,12 +1299,14 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
   }
 
   &.has-tab-navigation > :deep(.page-content),
-  > :deep(.page-content:has(> .tab-page-wrapper > .tab-page-content > .tab-page-alert)) {
+  > :deep(.page-content:has(> .tab-page-wrapper > .tab-page-content > .page-help-banner)) {
     padding-top: 0;
   }
 
   .tab-page-content {
     --page-scroll-padding-top: 10px;
+    /* A single tab also has the outer page's top padding when its banner is hidden. */
+    --page-inset-without-help: calc(var(--page-content-top-padding, 12px) + 10px);
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
@@ -1283,7 +1318,7 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
     scrollbar-gutter: auto;
     background-color: var(--page-content-background-color, #f3f3f4);
 
-    &:has(> .tab-page-alert) {
+    &:has(> .page-help-banner) {
       --page-scroll-padding-top: var(--page-section-gap, 8px);
     }
 
