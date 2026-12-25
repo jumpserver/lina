@@ -3,6 +3,7 @@
     v-bind="$attrs"
     :class="{ 'has-tab-navigation': showTabNavigation, 'has-inline-heading': inlineHeading }"
     :title="title"
+    :show-disabled-back="inlineHeading"
     :help-message="iHelpMessage"
     :help-tab="hasTabHelp ? iActiveMenu : ''"
     custom-help
@@ -21,7 +22,7 @@
     <template v-if="!showTabNavigation && $slots.headingActions" #headingRightSide>
       <slot name="headingActions" />
     </template>
-    <template #default="{ helpAlert, toggleHelp } = {}">
+    <template #default="{ helpAlert, helpAction, helpButtonAttrs, toggleHelp } = {}">
       <div :class="{ 'has-tab-navigation': showTabNavigation }" class="tab-page-wrapper">
         <!-- Object identity and status, shown above the tabs so every tab keeps the same context. -->
         <div v-if="$slots.summary" class="tab-page-summary">
@@ -68,12 +69,10 @@
                         <slot :tab="item.name" name="badge" />
                         <button
                           v-if="item.active && item.hasHelp && !item.overflow"
-                          class="page-help-toggle tab-help-toggle"
-                          type="button"
-                          tabindex="0"
+                          v-button-tooltip="helpAction"
+                          v-bind="helpButtonAttrs"
+                          class="tab-help-toggle"
                           :aria-label="`${item.title} ${$t('Tip')}`"
-                          :aria-expanded="!!helpAlert"
-                          :aria-controls="helpAlert?.id"
                           @click.stop="toggleHelp()"
                           @keydown.left.right.up.down.stop
                         >
@@ -120,12 +119,10 @@
                         <slot :tab="item.name" name="badge" />
                         <button
                           v-if="item.active && item.hasHelp"
-                          class="page-help-toggle tab-help-toggle"
-                          type="button"
-                          tabindex="0"
+                          v-button-tooltip="helpAction"
+                          v-bind="helpButtonAttrs"
+                          class="tab-help-toggle"
                           :aria-label="`${item.title} ${$t('Tip')}`"
-                          :aria-expanded="!!helpAlert"
-                          :aria-controls="helpAlert?.id"
                           @click.stop="toggleHelp()"
                           @keydown.enter.space.stop
                         >
@@ -761,7 +758,7 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
   }
 
   @media (hover: hover) and (pointer: fine) {
-    &:not(.is-active):hover {
+    &:hover {
       background-color: var(--page-heading-hover-bg);
     }
   }
@@ -769,7 +766,6 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
   &:active,
   &[aria-expanded='true'] {
     background-color: var(--page-heading-hover-bg);
-    background-image: var(--button-pressed-overlay);
   }
 
   &:focus-visible {
@@ -841,22 +837,17 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
     content: '';
     position: absolute;
     inset: 0 calc(-1 * var(--tab-bar-overhang));
+    // Balance the whitespace inside the leading SVG against the label's visible edge.
+    inset-inline-end: calc(-1 * var(--tab-bar-overhang) - 1px);
     background-color: var(--el-color-primary);
     border-radius: 3px;
   }
 }
 
-.tab-page-tabs:has(.tab-help-toggle) {
-  --tab-help-overhang: var(--tab-help-width);
-
-  @media (hover: hover) and (pointer: fine) {
-    &:not(:has(.el-tabs__item.is-active:hover, .tab-help-toggle:focus-visible)) {
-      --tab-help-overhang: 0px;
-    }
-  }
-
-  :deep(.el-tabs__active-bar)::before {
-    inset-inline-end: calc(-1 * (var(--tab-bar-overhang) + var(--tab-help-overhang)));
+// Only touch tabs include the help icon. Its layout width includes trailing space.
+@media (hover: none), (pointer: coarse) {
+  .tab-page-tabs:has(.tab-help-toggle) :deep(.el-tabs__active-bar)::before {
+    inset-inline-end: calc(1px - var(--tab-bar-overhang) - var(--tab-help-width));
   }
 }
 
@@ -979,11 +970,6 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
 .tab-help-toggle {
   margin-inline: -4px;
   outline-offset: -2px;
-
-  &::before {
-    width: calc(1em + 4px);
-    height: calc(1em + 4px);
-  }
 }
 
 .page-submenu :deep(.tab-page-submenu-item-wrapper) {
@@ -1007,7 +993,7 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
     position: absolute;
     inset: 1px calc(-1 * var(--tab-label-inset)) 0;
     z-index: -1;
-    height: 34px;
+    height: var(--tab-more-item-height);
     max-height: calc(100% - 4px);
     margin-block: auto;
     border-radius: var(--list-corner-radius, 4px);
@@ -1023,7 +1009,6 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
 
   &:active .tab-page-submenu-item-wrapper::before {
     background-color: var(--page-heading-hover-bg);
-    background-image: var(--button-pressed-overlay);
     transition-duration: 0s;
   }
 }
@@ -1044,19 +1029,8 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
       height: 100%;
     }
 
-    // The first tab supplies its own inset. Keep the row padding stable when Back appears.
-    .el-row {
-      --heading-inset: min(var(--page-inline-padding, 20px), var(--tab-label-inset));
-      padding-inline-start: calc(var(--page-inline-padding, 20px) - var(--heading-inset));
-    }
-
-    // Keep the normal 10px after Back, measured to the first tab's hover background.
-    .go-back {
-      margin-inline-start: var(--heading-inset);
-    }
-
     .dashboard-icon {
-      margin-inline: var(--heading-inset) 0;
+      margin-inline-end: 0;
     }
 
     .page-heading-left {
@@ -1108,18 +1082,13 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
     --tab-page-divider-gap: 7px;
   }
 
-  // An inline heading reads as a plain page heading, so use the plain page content inset too.
-  &.has-inline-heading .tab-page-wrapper.has-tab-navigation > .tab-page-content {
-    --page-scroll-padding-top: var(--page-content-top-padding, 12px);
-  }
-
   .tab-page-wrapper {
     height: 100%;
     display: flex;
     flex-direction: column;
     min-height: 0;
 
-    &.has-tab-navigation > .tab-page-content {
+    &.has-tab-navigation > .tab-page-content:not(:has(> .tab-page-alert)) {
       --page-scroll-padding-top: 16px;
 
       // Keep part of the 16px inset visible as the white form scrolls under the tabs.
@@ -1136,6 +1105,11 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
       border-bottom: 0;
       box-shadow: 0 2px 3px -2px rgb(0 0 0 / 8%);
     }
+  }
+
+  // Without a banner, inline tabs use the same top inset as a plain page heading.
+  &.has-inline-heading .tab-page-wrapper > .tab-page-content:not(:has(> .tab-page-alert)) {
+    --page-scroll-padding-top: var(--page-content-top-padding, 12px);
   }
 }
 
@@ -1193,9 +1167,9 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
     background-color: var(--page-content-background-color, #f3f3f4);
   }
 
-  &.has-tab-navigation > :deep(.page-content) {
+  &.has-tab-navigation > :deep(.page-content),
+  > :deep(.page-content:has(> .tab-page-wrapper > .tab-page-content > .tab-page-alert)) {
     padding-top: 0;
-    background-color: var(--page-content-background-color, #f3f3f4);
   }
 
   .tab-page-content {
@@ -1210,6 +1184,10 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
     overflow: auto;
     scrollbar-gutter: auto;
     background-color: var(--page-content-background-color, #f3f3f4);
+
+    &:has(> .tab-page-alert) {
+      --page-scroll-padding-top: var(--page-section-gap, 8px);
+    }
 
     // A vertical scrollbar must not move the sidebar folding threshold.
     &:has(:deep(.settings-form-grid--cards)) {
@@ -1269,9 +1247,9 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
 </style>
 
 <style lang="scss">
-// Keep a stable menu width and keyboard access. Touchscreens have no hover gesture.
+// Inline tabs use the full heading. Detail tabs and dropdown entries use their own row.
 @media (hover: hover) and (pointer: fine) {
-  :is(.tab-page-tabs .el-tabs__item, .tab-page-more-menu .el-dropdown-menu__item):not(:hover)
+  :is(.page-heading, .tab-page-submenu, .tab-page-more-menu .el-dropdown-menu__item):not(:hover)
     .tab-help-toggle:not(:focus-visible) {
     opacity: 0;
     pointer-events: none;
@@ -1279,12 +1257,14 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
 }
 
 // The dropdown teleports to <body>, so set the same height on both surfaces.
-.tab-page-more__trigger,
+.page-submenu,
 .tab-page-more-menu {
   --tab-more-item-height: 30px;
 }
 
 .tab-page-more-menu {
+  --dropdown-pressed-bg: var(--dropdown-hover-bg);
+
   .el-dropdown-menu {
     display: flex;
     flex-direction: column;

@@ -751,15 +751,15 @@ sources:
     zh: eedb42fe5320d
     zh_hant: eedb42fe5320d
   AnnouncementSettings.NoticeDetails:
-    es: 29ce9b3685044
-    fr: 29ce9b3685044
-    ja: 29ce9b3685044
-    ko: 29ce9b3685044
-    pt_br: 29ce9b3685044
-    ru: 29ce9b3685044
-    vi: 29ce9b3685044
-    zh: 29ce9b3685044
-    zh_hant: 29ce9b3685044
+    es: 126b0a8f005aa3
+    fr: 126b0a8f005aa3
+    ja: 126b0a8f005aa3
+    ko: 126b0a8f005aa3
+    pt_br: 126b0a8f005aa3
+    ru: 126b0a8f005aa3
+    vi: 126b0a8f005aa3
+    zh: 126b0a8f005aa3
+    zh_hant: 126b0a8f005aa3
   AnnouncementSettings.Schedule:
     es: 6d1baf38c2b89
     fr: 6d1baf38c2b89
@@ -790,16 +790,16 @@ sources:
     vi: 11811dd04d3e20
     zh: 11811dd04d3e20
     zh_hant: 11811dd04d3e20
-  AnnouncementSettings.ViewFull:
-    es: ed8e860e5d6b4
-    fr: ed8e860e5d6b4
-    ja: ed8e860e5d6b4
-    ko: ed8e860e5d6b4
-    pt_br: ed8e860e5d6b4
-    ru: ed8e860e5d6b4
-    vi: ed8e860e5d6b4
-    zh: ed8e860e5d6b4
-    zh_hant: ed8e860e5d6b4
+  AnnouncementShow:
+    es: 19b6611f574a68
+    fr: 19b6611f574a68
+    ja: 19b6611f574a68
+    ko: 19b6611f574a68
+    pt_br: 19b6611f574a68
+    ru: 19b6611f574a68
+    vi: 19b6611f574a68
+    zh: 19b6611f574a68
+    zh_hant: 19b6611f574a68
   AnonymousAccountTip:
     zh: 665435f9ae2be
     zh_hant: 665435f9ae2be
@@ -9004,6 +9004,26 @@ sources:
   Package:
     pt_br: 523be252fb799
     vi: 523be252fb799
+  PageHelpHide:
+    es: 11140b34ba6379
+    fr: 11140b34ba6379
+    ja: 11140b34ba6379
+    ko: 11140b34ba6379
+    pt_br: 11140b34ba6379
+    ru: 11140b34ba6379
+    vi: 11140b34ba6379
+    zh: 11140b34ba6379
+    zh_hant: 11140b34ba6379
+  PageHelpShow:
+    es: 47ceed6a024c
+    fr: 47ceed6a024c
+    ja: 47ceed6a024c
+    ko: 47ceed6a024c
+    pt_br: 47ceed6a024c
+    ru: 47ceed6a024c
+    vi: 47ceed6a024c
+    zh: 47ceed6a024c
+    zh_hant: 47ceed6a024c
   PageLoading:
     es: b30bb6b7be485
     fr: b30bb6b7be485

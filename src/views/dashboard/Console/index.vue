@@ -1,10 +1,10 @@
 <template>
-  <Page>
-    <div v-if="$hasPerm('rbac.view_console')">
-      <Announcement />
-      <ConsoleReport :nav="false" :only-charts="true" />
-    </div>
-    <Page403 v-else />
+  <Page v-if="$hasPerm('rbac.view_console')">
+    <template #headingRightSide><Announcement /></template>
+    <ConsoleReport :nav="false" :only-charts="true" />
+  </Page>
+  <Page v-else>
+    <Page403 />
   </Page>
 </template>
 

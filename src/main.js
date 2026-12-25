@@ -36,6 +36,7 @@ import DOMPurify from 'dompurify'
 import { ElMessageBox } from 'element-plus'
 
 document.documentElement.lang = getLangCode()
+document.documentElement.style.setProperty('--tooltip-show-delay', `${TOOLTIP_SHOW_DELAY}ms`)
 moment.locale(getMomentLocale(i18n.global.locale.value))
 
 // 构建时间：生产环境为 Docker 构建时刻，开发环境为 dev server 启动时刻（见 vite.config.js）

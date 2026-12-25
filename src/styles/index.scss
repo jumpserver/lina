@@ -237,6 +237,20 @@ textarea {
   padding: 20px;
 }
 
+// ECharts mounts the empty element before the first hover.
+.lina-chart-tooltip:not(:empty) {
+  animation: chart-tooltip-reveal 0s var(--tooltip-show-delay) backwards;
+}
+
+@keyframes chart-tooltip-reveal {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
+}
+
 // Compact popups can show action hints outside their borders.
 .button-tooltip {
   position: fixed;
@@ -1059,8 +1073,6 @@ $tooltip-arrow-color: #c2d1e1;
 
 .page-help-toggle {
   @include mixin.search-input-action(var(--el-text-color-regular), transparent);
-  position: relative;
-  isolation: isolate;
   align-self: center;
   width: 24px;
   height: 24px;
@@ -1072,29 +1084,17 @@ $tooltip-arrow-color: #c2d1e1;
     color: var(--el-text-color-regular);
   }
 
-  // Extend the background 1px above and below the label while keeping a 24px target.
-  &::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    width: calc(1em + 2px);
-    height: calc(1em + 2px);
-    border-radius: inherit;
-  }
-
+  // Only the button itself previews the action. Hovering the row stays neutral.
   @media (hover: hover) and (pointer: fine) {
-    &:hover::before {
-      background-color: var(--page-heading-hover-bg);
+    &[aria-expanded='false']:hover .svg-icon {
+      color: var(--page-help-color, var(--el-color-info));
     }
   }
 
-  &[aria-expanded='true']::before,
-  &:active::before {
-    background-color: var(--page-heading-hover-bg);
-  }
-
-  &:active::before {
-    background-image: var(--button-pressed-overlay);
+  @media (hover: none), (pointer: coarse) {
+    &[aria-expanded='true'] .svg-icon {
+      color: var(--page-help-color, var(--el-text-color-regular));
+    }
   }
 }
 
@@ -1307,29 +1307,25 @@ li.rmenu i.fa {
 :is(
   :is(.page-head, .wrapper-content, .tab-page-content, [data-list-layout='container']) > .el-alert,
   :is(.wrapper-content, .tab-page-content) > div:not([class]) > .el-alert,
-  .el-alert:is(.page-alert, .tab-page-alert, .announcement),
+  .el-alert:is(.page-alert, .tab-page-alert),
   .page-head > .sql-query-tip
 ) {
   // Detail drawers can contain a TabPage. Only its page notices use the floating close button.
   &:where(.page-alert, .tab-page-alert, :not(.el-form *, .el-dialog *, .el-drawer *)):has(
       > .el-alert__content > .el-alert__close-btn:not(.is-customed),
-      > .el-alert__content > .el-alert__title > .announcement-close,
       > .sql-query-tip__close
     ) {
     position: relative;
     overflow: visible;
 
-    // The announcement already reserves space in its title, above the body.
-    &:not(.announcement) {
-      padding-right: 28px;
-    }
+    padding-right: 28px;
 
     > .el-alert__content {
       min-width: 0;
       overflow-wrap: anywhere;
     }
 
-    :is(.el-alert__content > .el-alert__close-btn, .announcement-close, .sql-query-tip__close) {
+    :is(.el-alert__content > .el-alert__close-btn, .sql-query-tip__close) {
       @include mixin.search-input-action($hover-bg: transparent);
       position: absolute;
       top: var(--notice-close-offset, -8px);
@@ -1368,7 +1364,7 @@ li.rmenu i.fa {
 
     @media (min-width: 768px) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) {
       &:not(:hover, :focus-within) {
-        :is(.el-alert__content > .el-alert__close-btn, .announcement-close, .sql-query-tip__close) {
+        :is(.el-alert__content > .el-alert__close-btn, .sql-query-tip__close) {
           opacity: 0;
           pointer-events: none;
         }
@@ -1433,6 +1429,38 @@ body .el-dialog {
 
 body .el-message-box {
   --el-messagebox-border-radius: var(--dialog-corner-radius);
+}
+
+// Center the icon and the smaller hover surface without shrinking the hit area.
+.el-dialog__headerbtn,
+.el-message-box__headerbtn,
+.search-modal .search-dismiss {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  > .el-icon svg path {
+    stroke: currentColor;
+    stroke-width: 0.75px;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  &:is(:hover, :active)::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 24px;
+    height: 24px;
+    border-radius: var(--list-corner-radius, 4px);
+    background-color: var(--el-fill-color);
+    pointer-events: none;
+  }
+
+  &:active::before {
+    background-image: var(--button-pressed-overlay);
+  }
 }
 
 //.link-btn {

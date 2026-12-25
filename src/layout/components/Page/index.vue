@@ -5,7 +5,8 @@
         <svg-icon :icon-class="$route.meta.icon" />
       </span>
       <el-button
-        v-else-if="canGoBack"
+        v-else-if="canGoBack || showDisabledBack"
+        :disabled="!canGoBack"
         :aria-label="$t('BackToClientAccessList')"
         class="go-back"
         @click="handleGoBack"
@@ -18,7 +19,7 @@
       <slot name="title">
         <span class="page-title-wrap">{{ iTitle }}</span>
       </slot>
-      <button v-if="headingHelp" v-bind="headingHelp">
+      <button v-if="headingHelp" v-button-tooltip="helpAction" v-bind="headingHelp">
         <svg-icon icon-class="page-info" />
       </button>
       <template #rightSide>
@@ -31,7 +32,7 @@
       defer
       :to="`#${drawerHeader.helpTargetId}`"
     >
-      <button v-bind="headingHelp">
+      <button v-button-tooltip="helpAction" v-bind="headingHelp">
         <svg-icon icon-class="page-info" />
       </button>
     </Teleport>
@@ -42,7 +43,12 @@
         <el-alert v-if="helpAlert && !customHelp" v-bind="helpAlert" class="page-alert">
           <span v-sanitize="iHelpMessage" class="announcement-main" />
         </el-alert>
-        <slot :help-alert="helpAlert" :toggle-help="toggleHelp" />
+        <slot
+          :help-alert="helpAlert"
+          :help-action="helpAction"
+          :help-button-attrs="helpButtonAttrs"
+          :toggle-help="toggleHelp"
+        />
       </template>
     </PageContent>
     <UserConfirmDialog />
@@ -107,6 +113,7 @@ export default {
       type: Boolean,
       default: false
     },
+    showDisabledBack: Boolean,
     goBack: {
       type: Function,
       default: null
@@ -164,15 +171,26 @@ export default {
     iHelpMessage() {
       return this.helpMessage || this.helpTip
     },
-    headingHelp() {
-      if (!this.iHelpMessage || this.helpTab || this.disabled || this.noTitle) return null
+    helpAction() {
+      if (!this.iHelpMessage) return ''
+      return this.helpAlert ? this.$t('PageHelpHide') : this.$t('PageHelpShow')
+    },
+    helpButtonAttrs() {
+      if (!this.iHelpMessage) return null
       return {
         type: 'button',
         tabindex: 0,
         class: 'page-help-toggle',
-        'aria-label': this.$t('Tip'),
+        style: { '--page-help-color': `var(--el-color-${this.helpAlertType})` },
         'aria-expanded': !!this.helpAlert,
-        'aria-controls': this.helpAlert?.id,
+        'aria-controls': this.helpAlert?.id
+      }
+    },
+    headingHelp() {
+      if (!this.helpButtonAttrs || this.helpTab || this.disabled || this.noTitle) return null
+      return {
+        ...this.helpButtonAttrs,
+        'aria-label': this.$t('Tip'),
         onClick: this.toggleHelp
       }
     },
@@ -203,6 +221,7 @@ export default {
       if (window.history.length > 1) window.history.back()
     },
     startLongPress() {
+      if (!this.canGoBack) return
       this.longPressTimer = setTimeout(() => {
         this.showHistory = !this.showHistory
         localStorage.setItem('showHistory', this.showHistory ? '1' : '0')
@@ -273,6 +292,19 @@ export default {
 .page-title-wrap {
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .page:not(.has-tab-navigation)
+    > .page-head
+    :deep(
+      .page-heading:not(:hover)
+        :is(.page-heading-left, .page-heading-right)
+        > .page-help-toggle:not(:focus-visible, .is-persistent)
+    ) {
+    opacity: 0;
+    pointer-events: none;
+  }
 }
 
 .dashboard-icon,

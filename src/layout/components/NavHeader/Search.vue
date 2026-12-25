@@ -932,7 +932,6 @@ export default {
     font-size: 18px;
 
     &:hover {
-      background: var(--el-fill-color-light);
       color: var(--el-text-color-regular);
     }
   }

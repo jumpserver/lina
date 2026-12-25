@@ -1,12 +1,36 @@
 <template>
-  <div class="announcement-root">
+  <template v-if="enabled">
+    <button
+      ref="trigger"
+      v-button-tooltip="$t('AnnouncementShow')"
+      type="button"
+      tabindex="0"
+      class="page-help-toggle announcement-toggle"
+      :class="{
+        'is-persistent': modalConfirmed,
+        'is-receiving': collapseStyle,
+        'focus-restored': focusRestored
+      }"
+      :aria-label="$t('AnnouncementShow')"
+      aria-haspopup="dialog"
+      :aria-expanded="dialogVisible"
+      @focus="focusRestored = dialogVisible || !!collapseStyle"
+      @blur="focusRestored = false"
+      @click="dialogVisible = true"
+    >
+      <svg-icon icon-class="page-announcement" />
+    </button>
     <el-dialog
-      v-if="enabled"
       v-model="dialogVisible"
       :close-on-click-modal="modalConfirmed"
       :close-on-press-escape="modalConfirmed"
+      :transition="collapseStyle ? 'announcement-collapse' : undefined"
+      :style="collapseStyle"
       class="announcement-dialog"
+      append-to-body
       center
+      destroy-on-close
+      @closed="collapseStyle = null"
     >
       <template #header="{ titleId, titleClass }">
         <AnnouncementTitle :id="titleId" :class="titleClass" :subject="announcement.subject" />
@@ -19,65 +43,31 @@
         </el-button>
       </template>
     </el-dialog>
-
-    <el-alert v-if="enabled && showAlert" :closable="false" class="announcement" type="info">
-      <template #title>
-        <AnnouncementTitle :subject="announcement.subject" />
-        <button
-          type="button"
-          class="announcement-close el-alert__close-btn"
-          :aria-label="$t('Close')"
-          @click="onAlertClose"
-        >
-          <Close aria-hidden="true" />
-        </button>
-      </template>
-      <AnnouncementContent :content="announcement.content" :link="announcement.link" compact>
-        <template #actions>
-          <button
-            type="button"
-            class="announcement-full"
-            aria-haspopup="dialog"
-            @click="dialogVisible = true"
-          >
-            <svg class="announcement-full__icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path
-                d="M5.5 2H3.2A1.2 1.2 0 0 0 2 3.2v2.3M10.5 2h2.3A1.2 1.2 0 0 1 14 3.2v2.3M14 10.5v2.3a1.2 1.2 0 0 1-1.2 1.2h-2.3M5.5 14H3.2A1.2 1.2 0 0 1 2 12.8v-2.3"
-              />
-              <path d="M5 6.5h6M5 9.5h4" />
-            </svg>
-            <span>{{ $t('AnnouncementSettings.ViewFull') }}</span>
-          </button>
-        </template>
-      </AnnouncementContent>
-    </el-alert>
-  </div>
+  </template>
 </template>
 
 <script>
 import { mapGetters } from 'vuex'
 import CryptoJS from 'crypto-js'
 import { preferenceStorage as localStorage } from '@/utils/storage'
-import { Close } from '@element-plus/icons-vue'
 import AnnouncementContent from './AnnouncementContent.vue'
 import AnnouncementTitle from './AnnouncementTitle.vue'
 
 export default {
   name: 'Announcement',
-  components: { AnnouncementContent, AnnouncementTitle, Close },
+  components: { AnnouncementContent, AnnouncementTitle },
+  emits: ['announcement-modal-confirmed'],
   data() {
     return {
       pageActive: true,
       dialogVisible: false,
-      modalConfirmed: false,
-      alertViewed: false
+      focusRestored: false,
+      collapseStyle: null,
+      modalConfirmed: false
     }
   },
   computed: {
     ...mapGetters(['publicSettings', 'currentUser']),
-    viewedKey() {
-      return `AnnouncementViewed:${this.currentUser.id}`
-    },
     modalConfirmedKey() {
       return `AnnouncementModalConfirmed:${this.currentUser.id}`
     },
@@ -111,17 +101,14 @@ export default {
     },
     activeAnnouncementKey() {
       return this.enabled ? `${this.currentUser.id}:${this.announcementVersion}` : null
-    },
-    showAlert() {
-      return this.modalConfirmed && !this.alertViewed
     }
   },
   watch: {
     activeAnnouncementKey: {
       immediate: true,
       handler(key) {
+        this.collapseStyle = null
         this.modalConfirmed = key !== null && this.isModalConfirmed()
-        this.alertViewed = key !== null && this.isAlertViewed()
         this.dialogVisible = key !== null && !this.modalConfirmed
       }
     }
@@ -134,7 +121,18 @@ export default {
     this.pageActive = false
   },
   methods: {
-    onModalConfirm() {
+    onModalConfirm(event) {
+      const dialog = event.currentTarget.closest('.announcement-dialog')
+      const trigger = this.$refs.trigger
+      if (dialog && trigger?.offsetWidth) {
+        // The dialog is teleported to body. Measure both centers in viewport coordinates.
+        const from = dialog.getBoundingClientRect()
+        const to = trigger.getBoundingClientRect()
+        this.collapseStyle = {
+          '--announcement-dx': `${to.left - from.left + (to.width - from.width) / 2}px`,
+          '--announcement-dy': `${to.top - from.top + (to.height - from.height) / 2}px`
+        }
+      }
       this.dialogVisible = false
       if (this.modalConfirmed) return
       localStorage.setItem(this.modalConfirmedKey, this.announcementVersion)
@@ -146,26 +144,9 @@ export default {
         confirmedAt: new Date().toISOString()
       })
     },
-    onAlertClose() {
-      localStorage.setItem(this.viewedKey, this.announcementVersion)
-      this.alertViewed = true
-
-      this.$emit('announcement-read', {
-        id: this.announcement.id,
-        subject: this.announcement.subject,
-        readAt: new Date().toISOString()
-      })
-    },
     isModalConfirmed() {
       const confirmedId = localStorage.getItem(this.modalConfirmedKey)
       return confirmedId === this.announcementVersion
-    },
-    isAlertViewed() {
-      const viewedId = localStorage.getItem(this.viewedKey)
-      return viewedId === this.announcementVersion
-    },
-    isViewed() {
-      return this.isAlertViewed()
     }
   }
 }
@@ -174,98 +155,116 @@ export default {
 <style lang="scss" scoped>
 @use './surface' as announcement;
 
-.announcement-root {
-  display: contents;
+$collapse-duration: 360ms;
+
+.announcement-toggle {
+  // Extend the hit area equally around the 26px surface, keeping its right edge aligned.
+  $hit-inset: 7px;
+  position: relative;
+  width: 26px + 2 * $hit-inset;
+  height: 26px + 2 * $hit-inset;
+  margin-inline-end: -$hit-inset;
+
+  // Escape restores focus before the dialog finishes closing.
+  &.focus-restored:focus {
+    outline: none;
+  }
+
+  .svg-icon {
+    position: relative;
+    @include announcement.icon;
+  }
+
+  &:hover::before {
+    content: '';
+    position: absolute;
+    inset: $hit-inset;
+    border-radius: inherit;
+    background-color: var(--el-fill-color);
+    pointer-events: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(.announcement-collapse-leave-active) {
+    animation: announcement-backdrop-out $collapse-duration ease-out both;
+  }
+
+  :global(.announcement-collapse-leave-active .announcement-dialog) {
+    animation: announcement-collapse $collapse-duration cubic-bezier(0.42, 0, 0.42, 1) both;
+  }
+
+  .announcement-toggle.is-receiving .svg-icon {
+    animation: announcement-receive $collapse-duration ease-in-out;
+  }
+}
+
+@keyframes announcement-backdrop-out {
+  to {
+    background-color: transparent;
+  }
+}
+
+@keyframes announcement-collapse {
+  72% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--announcement-dx), var(--announcement-dy)) scale(0.02);
+    opacity: 0;
+  }
+}
+
+@keyframes announcement-receive {
+  70% {
+    transform: scale(1);
+  }
+  86% {
+    transform: scale(1.2);
+  }
 }
 
 :global(.el-dialog.announcement-dialog) {
+  display: flex;
+  flex-direction: column;
   box-sizing: border-box;
   width: announcement.$width;
+  max-height: min(600px, 75vh);
+  max-height: min(600px, 75dvh);
+  overflow: hidden;
   border: 1px solid var(--el-border-color-light);
   --el-dialog-padding-primary: 0px;
 }
 
-:global(.announcement-dialog.el-dialog .el-dialog__header),
-:global(.announcement-dialog.el-dialog .el-dialog__body) {
+:global(.announcement-dialog.el-dialog .el-dialog__header) {
+  position: relative;
+  flex: none;
   padding: 0;
+}
+
+:global(.announcement-dialog.el-dialog .el-dialog__body) {
+  min-height: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 :global(.announcement-dialog .announcement-title.el-dialog__title) {
   padding-inline: 48px;
 }
 
+:global(.announcement-dialog .el-dialog__headerbtn) {
+  bottom: 1px;
+  margin-block: auto;
+}
+
+:global(.el-dialog.announcement-dialog .el-dialog__headerbtn .el-dialog__close) {
+  color: var(--el-text-color-secondary);
+}
+
 :global(.announcement-dialog.el-dialog .el-dialog__footer) {
+  flex: none;
   padding: 12px 16px;
   border-top: 1px solid var(--el-border-color-light);
-}
-
-.announcement.el-alert {
-  box-sizing: border-box;
-  flex-direction: column;
-  align-items: stretch;
-  max-height: 300px;
-  padding: 12px 16px;
-  border-radius: var(--page-alert-border-radius, 4px);
-}
-
-html.dark .announcement.el-alert {
-  background-color: var(--panel-background-color);
-  border-color: var(--panel-border-color);
-  color: var(--el-text-color-regular);
-
-  :deep(.el-alert__description) {
-    color: inherit;
-  }
-}
-
-.announcement :deep(.el-alert__content),
-.announcement :deep(.el-alert__description) {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-
-.announcement :deep(.el-alert__title) {
-  flex: none;
-  padding-inline-end: 24px;
-}
-
-.announcement .announcement-title {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-}
-
-.announcement-full {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-inline-start: auto;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-link);
-  font: inherit;
-  cursor: pointer;
-}
-
-.announcement-full__icon {
-  flex: none;
-  width: 14px;
-  height: 14px;
-  stroke: currentColor;
-  stroke-width: 1.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.announcement-full:focus-visible {
-  outline: none;
-}
-
-.announcement-full:is(:hover, :focus-visible) > span {
-  text-decoration: underline;
-  text-underline-offset: 2px;
 }
 </style>

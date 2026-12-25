@@ -1,10 +1,10 @@
 <template>
-  <Page>
-    <div v-if="$hasPerm('rbac.view_audit')">
-      <Announcement />
-      <AuditReport :only-charts="true" :nav="false" />
-    </div>
-    <Page403 v-else />
+  <Page v-if="$hasPerm('rbac.view_audit')">
+    <template #headingRightSide><Announcement /></template>
+    <AuditReport :only-charts="true" :nav="false" />
+  </Page>
+  <Page v-else>
+    <Page403 />
   </Page>
 </template>
 

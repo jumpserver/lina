@@ -4840,8 +4840,7 @@
     "Enable": "Enable announcement",
     "Notice": "During the display period, an enabled announcement opens in a dialog the first time a user visits the Console, Workbench, Audits, or PAM dashboard.",
     "Title": "Announcement",
-    "NoticeDetails": "Clicking × in the upper-right corner closes the dialog for now. It reopens the next time the user visits a dashboard. Clicking “Got it” keeps the announcement in a banner at the top of the dashboard. Dismissing the banner hides that version in the current browser. Saving changes to the subject, body, View more URL, or display period publishes a new version. During the display period, users who confirmed or dismissed the previous version see the updated dialog when they refresh one of these dashboards or return to JumpServer and open it.",
-    "ViewFull": "View full announcement",
+    "NoticeDetails": "Announcements appear only in a dialog. Clicking × in the upper-right corner closes it for this visit. It opens again the next time the user visits a dashboard. After the user clicks “Got it”, this version no longer opens automatically in the current browser. During the display period, users can click the megaphone icon at the far right of the dashboard header at any time to view the announcement again. Saving changes to the subject, body, View more URL, or display period publishes a new version. During the display period, even users who acknowledged or closed the previous version see the updated dialog when they refresh one of these dashboards or return to JumpServer and open one.",
     "SubjectTitle": "{subject} ({type})",
     "Acknowledge": "Got it"
   },
@@ -5702,5 +5701,8 @@
   "TreeAmountTipUntaggedPermissions": "Permission rules without labels",
   "TreeNodeMoveConfirmation": "Confirm moves",
   "TreeNodeMoveConfirmationHelp": "Click the check mark next to the moved node to confirm. Turn off to move immediately on drop",
-  "NodeMoveTargetLabel": "Target node"
+  "NodeMoveTargetLabel": "Target node",
+  "PageHelpShow": "View instructions",
+  "PageHelpHide": "Hide instructions",
+  "AnnouncementShow": "View announcement"
 }

@@ -24,6 +24,10 @@ export default {
   background-color: var(--page-content-background-color, #f3f3f4);
 }
 
+.wrapper-content:has(> .page-alert) {
+  --page-scroll-padding-top: var(--page-section-gap, 8px);
+}
+
 /*
  * 内容组件常用单个 <div>（无 class 或 class=""）包裹多个区块，该 wrapper 会成为 .wrapper-content
  * 唯一的 flex 子节点，使外层 gap 对其内部区块失效。Page 的 slot 无 transition 包裹，故对这类纯

@@ -2,6 +2,7 @@
   <div ref="wrap" :class="rootClass" :style="rootStyle">
     <echarts
       v-if="ready"
+      ref="chart"
       v-bind="chartAttrs"
       :theme="chartTheme"
       :option="iOptions"
@@ -85,6 +86,10 @@ export default {
         this.ready = true
       })
     }
+  },
+  deactivated() {
+    // A tooltip appended to the body can outlive a cached dashboard.
+    this.$refs.chart?.dispatchAction({ type: 'hideTip' })
   },
   beforeUnmount() {
     if (this._ro) {

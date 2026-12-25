@@ -4774,8 +4774,7 @@
     "Enable": "Activar el anuncio",
     "Notice": "Durante el período de visualización, el anuncio se abre en una ventana la primera vez que el usuario visita la página de inicio de la consola, del panel de trabajo, de auditoría o de cuentas privilegiadas, siempre que esté activado.",
     "Title": "Configuración de anuncios",
-    "NoticeDetails": "Al hacer clic en la × de la esquina superior derecha, la ventana se cierra solo esta vez. Se abre de nuevo la próxima vez que el usuario visita la página de inicio. Al hacer clic en «Entendido», el anuncio queda visible en una franja en la parte superior de la página de inicio. Si el usuario cierra esa franja, el navegador deja de mostrar esa versión. Al guardar cambios en el asunto, el contenido, la URL de «Ver más» o el período de visualización, se publica una nueva versión. Mientras esté vigente, el anuncio actualizado volverá a abrirse al recargar una de esas páginas o al volver a visitarla tras entrar de nuevo en JumpServer.",
-    "ViewFull": "Ver el anuncio completo",
+    "NoticeDetails": "El anuncio solo se muestra en una ventana emergente. Al hacer clic en la × de la esquina superior derecha, la ventana se cierra solo esta vez. Se abrirá de nuevo en la próxima visita al panel de control. Al hacer clic en «Entendido», esta versión deja de abrirse automáticamente en el navegador actual. Mientras el anuncio esté vigente, el usuario puede volver a verlo en cualquier momento pulsando el icono del megáfono en el extremo derecho del encabezado del panel de control. Al guardar cambios en el asunto, el contenido, la URL de «Ver más» o el período de visualización, se publica una nueva versión. Durante ese período, incluso quienes hayan confirmado o cerrado la versión anterior verán el anuncio actualizado al recargar una de esas páginas o al volver a visitarla tras entrar de nuevo en JumpServer.",
     "SubjectTitle": "{subject} ({type})",
     "Acknowledge": "Entendido"
   },
@@ -5677,5 +5676,8 @@
   "TreeAmountTipUntaggedPermissions": "Reglas de permisos sin etiquetas",
   "TreeNodeMoveConfirmation": "Confirmar movimientos",
   "TreeNodeMoveConfirmationHelp": "Haz clic en la marca de verificación junto al nodo movido para confirmar. Desactiva esta opción para mover los nodos al soltarlos",
-  "NodeMoveTargetLabel": "Nodo de destino"
+  "NodeMoveTargetLabel": "Nodo de destino",
+  "PageHelpShow": "Ver instrucciones",
+  "PageHelpHide": "Ocultar instrucciones",
+  "AnnouncementShow": "Ver anuncio"
 }

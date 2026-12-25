@@ -1,6 +1,6 @@
 <template>
   <Page>
-    <Announcement />
+    <template #headingRightSide><Announcement /></template>
     <div class="home">
       <el-container class="container">
         <el-main class="main">

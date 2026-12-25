@@ -4783,8 +4783,7 @@
     "Enable": "Bật thông báo",
     "Notice": "Khi thông báo được bật, trong thời gian hiển thị, người dùng sẽ thấy hộp thoại thông báo ở lần đầu mở trang chủ của một trong các mục Bảng điều khiển, Bàn làm việc, Kiểm toán hoặc Tài khoản đặc quyền.",
     "Title": "Cài đặt thông báo",
-    "NoticeDetails": "Nhấp vào dấu × ở góc trên bên phải chỉ đóng hộp thoại lần này. Hộp thoại sẽ mở lại vào lần truy cập trang chủ tiếp theo. Khi người dùng nhấp vào “Đã hiểu”, thông báo vẫn hiển thị dưới dạng biểu ngữ ở đầu trang chủ. Nếu người dùng đóng thông báo ở đầu trang, trình duyệt đó sẽ không hiển thị lại phiên bản này. Khi lưu thay đổi đối với tiêu đề, nội dung, URL “Xem thêm” hoặc thời gian hiển thị, hệ thống sẽ phát hành phiên bản mới. Trong thời gian hiển thị, cả những người đã xác nhận hoặc đóng phiên bản cũ cũng sẽ thấy hộp thoại mới khi tải lại một trong các trang chủ này hoặc khi quay lại JumpServer và mở trang.",
-    "ViewFull": "Xem toàn bộ thông báo",
+    "NoticeDetails": "Thông báo chỉ hiển thị trong hộp thoại. Nhấp vào dấu × ở góc trên bên phải chỉ đóng hộp thoại lần này. Hộp thoại sẽ mở lại vào lần truy cập bảng điều khiển tiếp theo. Sau khi người dùng nhấp vào “Đã hiểu”, phiên bản này sẽ không tự động mở lại trong trình duyệt hiện tại. Trong thời gian hiển thị, người dùng có thể nhấp vào biểu tượng loa ở ngoài cùng bên phải thanh tiêu đề của bảng điều khiển bất cứ lúc nào để xem lại thông báo. Khi lưu thay đổi đối với tiêu đề, nội dung, URL “Xem thêm” hoặc thời gian hiển thị, hệ thống sẽ phát hành phiên bản mới. Trong thời gian hiển thị, cả những người đã xác nhận hoặc đóng phiên bản cũ cũng sẽ thấy hộp thoại mới khi tải lại một trong các trang chủ này hoặc khi quay lại JumpServer và mở trang.",
     "SubjectTitle": "{subject} ({type})",
     "Acknowledge": "Đã hiểu"
   },
@@ -5679,5 +5678,8 @@
   "TreeAmountTipUntaggedPermissions": "Số quy tắc cấp quyền chưa gắn nhãn",
   "TreeNodeMoveConfirmation": "Xác nhận di chuyển",
   "TreeNodeMoveConfirmationHelp": "Nhấp vào dấu tích bên phải nút vừa di chuyển để xác nhận. Tắt để di chuyển ngay khi thả chuột",
-  "NodeMoveTargetLabel": "Nút đích"
+  "NodeMoveTargetLabel": "Nút đích",
+  "PageHelpShow": "Xem hướng dẫn",
+  "PageHelpHide": "Ẩn hướng dẫn",
+  "AnnouncementShow": "Xem thông báo"
 }
