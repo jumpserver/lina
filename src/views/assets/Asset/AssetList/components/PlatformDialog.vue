@@ -44,7 +44,7 @@
                 @click="handleSelect(platform)"
               >
                 <div class="icon-zone">
-                  <img :src="getPlatformLogo(platform)" alt="icon" class="asset-icon" />
+                  <PlatformIcon :src="getPlatformLogo(platform)" class="asset-icon" />
                 </div>
                 <span class="platform-name" @mouseenter="updatePlatformTitle">{{
                   platform.name

@@ -59,8 +59,7 @@ export default {
           }
         },
         headerActions: {
-          hasLeftActions: false,
-          hasSearch: false
+          hasLeftActions: false
         }
       }
     }

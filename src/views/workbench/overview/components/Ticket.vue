@@ -24,6 +24,7 @@ export default {
     return {
       cardConfig: {
         title: i18n.global.t('AwaitingMyApproval'),
+        headerActions: { searchConfig: { excludeFields: ['assignees__id', 'state'] } },
         icon: 'fa-check-square-o',
         dataArr: []
       },

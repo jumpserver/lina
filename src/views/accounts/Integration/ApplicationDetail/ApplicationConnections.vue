@@ -67,7 +67,8 @@ export default {
       wizardBusy: false,
       summary: this.object.access_readiness || null,
       headerActions: {
-        has: !this.embedded,
+        hasLeftActions: !this.embedded,
+        hasRightActions: !this.embedded,
         hasCreate: this.showWizard && this.canGenerate,
         canCreate: () => this.canGenerate,
         createTitle: this.$t('AccessWizard'),
@@ -76,8 +77,7 @@ export default {
         hasMoreActions: false,
         hasImport: false,
         hasExport: false,
-        hasSearch: !this.embedded,
-        searchConfig: { getUrlQuery: false }
+        searchConfig: { getUrlQuery: false, excludeFields: ['application', 'credential'] }
       },
       tableConfig: {
         url: '/api/v1/accounts/credential-client-instances/',

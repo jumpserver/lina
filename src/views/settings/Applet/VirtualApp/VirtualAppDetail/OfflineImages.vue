@@ -28,7 +28,6 @@ const canView = computed(() => hasPermission('terminal.view_virtualapp'))
 const canChange = computed(() => hasPermission('terminal.change_virtualapp'))
 const url = computed(() => `/api/v1/terminal/virtual-apps/${props.object.id}/images/`)
 const headerActions = computed(() => ({
-  hasSearch: false,
   hasCreate: canChange.value,
   canCreate: !loading.value && !uploading.value && !deleting.value && maxSize.value > 0,
   createTitle: t('Upload'),
@@ -116,6 +115,16 @@ const tableConfig = computed(() => {
     tableAttrs: { rowKey: 'id', emptyText: t('OfflineImageEmpty') }
   }
 })
+async function getImageMetadata() {
+  const columns = tableConfig.value.columnsMeta
+  const filters = Object.fromEntries(
+    ['filename', 'image_name', 'architecture', 'version'].map((key) => [
+      key,
+      { label: columns[key].label, type: 'string' }
+    ])
+  )
+  return { actions: { GET: filters }, filters, search: { fields: Object.values(filters) } }
+}
 const file = computed(() => files.value[0]?.raw)
 const progress = computed(() =>
   total.value ? Math.min(100, Math.floor((loaded.value / total.value) * 100)) : 0
@@ -268,6 +277,7 @@ onBeforeUnmount(() => {
       v-loading="loading"
       :header-actions="headerActions"
       :table-config="tableConfig"
+      :table-metadata-provider="getImageMetadata"
       activation-refresh="never"
     />
     <Dialog
@@ -306,7 +316,7 @@ onBeforeUnmount(() => {
       </div>
       <el-alert v-if="uploadError" :title="uploadError" type="error" :closable="false" />
       <template #footer>
-        <el-button @click="cancelUpload">{{ t('Cancel') }}</el-button>
+        <el-button class="dialog-cancel-action" @click="cancelUpload">{{ t('Cancel') }}</el-button>
         <el-button
           type="primary"
           :loading="uploading"

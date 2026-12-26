@@ -1,33 +1,195 @@
-@mixin search-input {
-  padding: 10px;
-  border-bottom: 0;
+@use '@/styles/mixin';
+@use '@/styles/dropdown-menu' as menu;
 
-  .el-input__wrapper {
-    min-height: 32px;
-    border: 0;
-    border-bottom: 1px solid var(--el-border-color);
-    border-radius: 0;
-    box-shadow: none !important;
+.label-filter {
+  $row-inset: 10px;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--dropdown-text-color, var(--el-text-color-regular));
 
-    &:hover {
-      border-bottom-color: var(--el-border-color-hover);
-      box-shadow: none !important;
+  &__toolbar {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+
+    .label-filter__search {
+      min-width: 0;
     }
 
-    &.is-focus {
-      border-bottom-color: var(--el-color-primary);
-      box-shadow: none !important;
+    .label-filter__create {
+      flex: none;
+      white-space: nowrap;
     }
   }
-}
 
-@mixin value-color-swatch($radius: 2px) {
-  .label-value-color {
+  &__search .el-input__wrapper {
+    height: menu.$row-height - 2px;
+    border-radius: var(--list-corner-radius, 4px);
+  }
+
+  &__list {
+    // Size rows against the scrollport, including a native vertical scrollbar.
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    min-width: 0;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    max-height: min(282px, calc(100dvh - 220px));
+    overscroll-behavior: contain;
+    scroll-padding-block: 4px;
+  }
+
+  &__option {
+    @include mixin.dropdown-item;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
     box-sizing: border-box;
-    width: 14px;
-    height: 14px;
-    flex: 0 0 14px;
-    border: 1px solid var(--el-border-color-darker);
-    border-radius: $radius;
+    padding: 5px $row-inset;
+    min-height: menu.$row-height;
+    color: inherit;
+    border: 0;
+    text-align: start;
+    font: inherit;
+    background: transparent;
+    cursor: pointer;
+    &.el-checkbox {
+      margin: 0;
+      height: auto;
+      .el-checkbox__label {
+        display: flex;
+        align-items: center;
+        padding: 0;
+        min-width: 0;
+        font-size: inherit;
+        color: var(--dropdown-text-color, var(--el-text-color-regular));
+        &:empty {
+          display: none;
+        }
+      }
+    }
+    &:disabled {
+      cursor: wait;
+    }
+    &:focus-visible,
+    &:has(:focus-visible),
+    &:active {
+      outline: none;
+      background: var(--dropdown-item-bg);
+    }
+    @media (hover: hover) {
+      &:hover {
+        background: var(--dropdown-item-bg);
+      }
+    }
+  }
+
+  // Keep one row highlighted when the mouse rests on a different option.
+  @media (hover: hover) {
+    &__list:not(.using-keyboard):has(.label-filter__option:hover) .label-filter__option:not(:hover),
+    &__list.using-keyboard:has(:focus-visible)
+      .label-filter__option:hover:not(:has(:focus-visible), :focus-visible) {
+      background: transparent;
+    }
+  }
+
+  &__check {
+    margin-inline-start: auto;
+  }
+
+  &__pill {
+    --label-max-width: 100%;
+    min-width: 0;
+  }
+
+  &__empty {
+    min-height: 88px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: var(--el-text-color-secondary);
+    font-size: menu.$font-size;
+  }
+
+  &__link,
+  &__create {
+    @include mixin.dropdown-item;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 26px;
+    padding: 0 8px;
+    border: 0;
+    font: inherit;
+    cursor: pointer;
+
+    &:not(:disabled):is(:hover, :focus-visible, :active, [aria-expanded='true']) {
+      background-color: var(--label-action-hover);
+    }
+
+    &:not(:disabled):active {
+      background-image: var(--button-pressed-overlay);
+    }
+  }
+
+  &__link {
+    --label-action-hover: var(--el-fill-color-darker);
+    min-width: 0;
+    max-width: 100%;
+    font-size: menu.$font-size;
+    color: var(--el-text-color-regular);
+    background-color: var(--el-fill-color);
+
+    span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  &__create {
+    --label-action-hover: var(--el-color-primary-light-8);
+    color: var(--el-color-primary);
+    background-color: var(--el-color-primary-light-9);
+  }
+
+  &--binding {
+    --label-picker-gap: 8px;
+    gap: var(--label-picker-gap);
+
+    .label-filter__toolbar {
+      position: relative;
+    }
+
+    // Align the magnifier with the 16px checkbox at the start of every row.
+    .label-filter__search .el-input__wrapper {
+      padding-inline-start: $row-inset;
+    }
+    .el-input__prefix .el-icon {
+      width: 16px;
+      font-size: 14px;
+    }
+
+    .label-filter__list {
+      max-height: none;
+      flex: 1;
+    }
+    .label-filter__empty {
+      min-height: 72px;
+    }
+    .label-filter__option.el-checkbox {
+      min-height: 34px;
+    }
   }
 }

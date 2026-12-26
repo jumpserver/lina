@@ -1,0 +1,51 @@
+@mixin join-palette {
+  --search-join: #73549b;
+  html.dark & {
+    --search-join: #c18cff;
+  }
+}
+
+// Keep the editor's field names and punctuation as ordinary text.
+@mixin input-palette {
+  --search-key: var(--el-text-color-primary);
+  --search-operator: var(--el-text-color-primary);
+  @include join-palette;
+  --search-value: #0964c7;
+  --search-value-bg: #ddf4ff;
+
+  html.dark & {
+    --search-value: #82c5ff;
+    --search-value-bg: #173350;
+  }
+}
+
+// Applied conditions and history keep their own subdued colors.
+@mixin palette {
+  --search-key: #45546b;
+  --search-operator: #86592f;
+  --search-value: #2469b2;
+  --search-value-bg: #edf3fa;
+  @include join-palette;
+
+  html.dark & {
+    --search-key: #c6d0dd;
+    --search-operator: #d7ae87;
+    --search-value: #74baff;
+    --search-value-bg: #29384a;
+  }
+}
+
+@mixin tokens {
+  .key {
+    color: var(--search-key);
+  }
+  .operator {
+    color: var(--search-operator);
+  }
+  .value {
+    color: var(--search-value);
+  }
+  .join {
+    color: var(--search-join);
+  }
+}

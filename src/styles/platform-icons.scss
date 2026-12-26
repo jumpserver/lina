@@ -1,0 +1,42 @@
+@use 'sass:list';
+
+// Group only the built-in artwork. User uploads keep their original colors.
+@mixin artwork($icons, $light, $dark) {
+  $selectors: ();
+  @each $icon in $icons {
+    $selectors: list.append($selectors, '[data-platform-icon="#{$icon}"]', comma);
+  }
+  #{$selectors} {
+    filter: $light;
+    html.dark & {
+      filter: $dark;
+    }
+  }
+}
+
+@include artwork(
+  device general other gpt private macos,
+  brightness(0) invert(30%),
+  brightness(0) invert(83%)
+);
+@include artwork(
+  mysql centos almalinux debian,
+  drop-shadow(0 0 0 rgb(14 33 51 / 24%)),
+  invert(85%) hue-rotate(180deg) drop-shadow(0 0 0 rgb(255 255 255 / 35%))
+);
+@include artwork(
+  cisco dameng mariadb oracle sqlserver ruijie h3c unix cloud custom database host,
+  brightness(90%),
+  contrast(60%) brightness(160%) saturate(115%)
+);
+@include artwork(
+  gateway website windows k8s postgresql archlinux,
+  null,
+  brightness(136%) saturate(85%)
+);
+@include artwork(huawei redhat redis mongodb ubuntu bsd, null, contrast(75%) brightness(132%));
+@include artwork(
+  clickhouse vmware opensuse rockylinux windows_ad,
+  brightness(83%) saturate(115%),
+  brightness(110%)
+);

@@ -320,6 +320,14 @@ textarea {
       font-size: 11px;
     }
 
+    // Keep a leading separator out of the text's wrapping column.
+    .has-prefix {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: 4px;
+      align-items: start;
+    }
+
     .button-tooltip__suffix {
       display: inline-block;
       white-space: nowrap;
@@ -463,12 +471,13 @@ input[type='file'] {
   }
 }
 
-// These menus scroll natively instead of using ElScrollbar.
+// Native scrolling menus and resource pickers share the same slim thumb.
 .switch-org .org-choices,
 .el-table-filter,
 .search-history-menu,
 .column-settings__list,
 .label-filter__list,
+.label-resources .resource-group__options,
 .x-tree-context-menu,
 .platform-icon-grid,
 .settings-color-picker-panel {
@@ -495,6 +504,8 @@ input[type='file'] {
 }
 
 .el-table-filter.el-popper {
+  @include dropdown.colors;
+  --el-dropdown-menuItem-hover-color: var(--dropdown-text-color);
   --el-transition-fade-linear: opacity 70ms ease-out;
 
   @media (prefers-reduced-motion: reduce) {
@@ -531,24 +542,38 @@ input[type='file'] {
 
   .el-table-filter__list-item {
     display: flex;
+    justify-content: flex-start;
+    text-align: start;
     align-items: center;
     gap: 10px;
     min-height: 32px;
     padding: 6px 10px;
-    color: var(--el-text-color-regular);
+    color: var(--dropdown-text-color);
     background: transparent;
-    font-size: 12px;
+    font-family: dropdown.$font-family;
+    font-size: dropdown.$font-size;
+    font-weight: 400;
     line-height: 1.5;
     white-space: normal;
     overflow-wrap: anywhere;
 
-    &::before {
+    .option-icon {
+      flex: none;
+      width: 14px;
+      height: 14px;
+      margin: 0;
+      color: var(--el-text-color-secondary);
+      object-fit: contain;
+    }
+
+    &::after {
       content: '';
       flex: 0 0 16px;
       height: 16px;
+      margin-inline-start: auto;
     }
 
-    &.is-active::before {
+    &.is-active::after {
       @include mixin.check-mark;
     }
 
@@ -620,6 +645,7 @@ input[type='file'] {
 
 .el-popper.switch-org {
   box-sizing: border-box;
+  width: 250px;
   max-width: calc(100vw - 24px);
 
   &.el-zoom-in-top-enter-active {
@@ -809,10 +835,20 @@ input[type='file'] {
         font-size: 12px;
       }
 
+      &.is-filtered,
       &:focus-visible,
       &[aria-expanded='true'] {
         color: var(--el-color-primary);
       }
+    }
+
+    button.el-table__column-filter-trigger {
+      padding: 0;
+      margin: 0;
+      margin-inline-start: 4px;
+      cursor: pointer;
+      background: transparent;
+      border: none;
     }
 
     .cell.highlight > .el-table__column-filter-trigger {
@@ -1626,6 +1662,18 @@ body .el-message-box {
   --el-messagebox-border-radius: var(--dialog-corner-radius);
 }
 
+// Only the hover surface changes. Override Element Plus' themed close icon
+// in both the shared Dialog and dialogs mounted directly by feature pages.
+.el-dialog .el-dialog__headerbtn,
+.el-message-box .el-message-box__headerbtn {
+  &,
+  &:is(:hover, :focus, :active) {
+    > :is(.el-dialog__close, .el-message-box__close) {
+      color: var(--el-text-color-secondary);
+    }
+  }
+}
+
 // Center the icon and the smaller hover surface without shrinking the hit area.
 .el-dialog__headerbtn,
 .el-message-box__headerbtn,
@@ -1784,6 +1832,32 @@ body .el-message-box {
   white-space: nowrap;
 }
 
+// Use the action marker for dialog footers with custom button order.
+// Element Plus renders a message box's optional cancel before its confirm.
+.el-dialog .el-button.dialog-cancel-action,
+.el-message-box .el-message-box__btns > .el-button:first-child:not(:only-child) {
+  --settings-action-font-weight: 400;
+  --el-button-text-color: var(--el-text-color-regular);
+  --el-button-hover-text-color: var(--el-text-color-primary);
+  --el-button-active-text-color: var(--el-text-color-primary);
+  border: none;
+  box-shadow: none;
+  font-weight: 400;
+
+  &,
+  &:is(:hover, :focus, :active, :disabled, .is-disabled) {
+    background: transparent;
+  }
+
+  &:enabled:not(.is-disabled, .is-loading) {
+    color: var(--el-text-color-regular);
+
+    &:is(:hover, :focus-visible, :active) {
+      color: var(--el-text-color-primary);
+    }
+  }
+}
+
 .el-message-box.tree-move-confirm {
   padding: 0;
 
@@ -1804,10 +1878,6 @@ body .el-message-box {
     width: 32px;
     height: 32px;
     border-radius: var(--list-corner-radius, 4px);
-
-    &:not(:hover, :focus-visible) .el-message-box__close {
-      color: var(--el-text-color-secondary);
-    }
   }
 
   .el-message-box__content {

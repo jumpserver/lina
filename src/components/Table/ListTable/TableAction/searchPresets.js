@@ -1,0 +1,126 @@
+import { pick } from 'lodash-es'
+import { ObjectLocalStorage } from '../../../../utils/common/objectLocalStorage.js'
+import { validSearchConditions } from '../../TagSearch/expression.js'
+import { groupSubmissions } from '../../TagSearch/logic.js'
+
+const saved = new ObjectLocalStorage('tableSearchPresets')
+const recentKey = (key) => 'tableRecentSearches:' + key
+const recentLimit = 5
+const isRecord = (item) => !!item && typeof item === 'object' && !Array.isArray(item)
+const withItems = (items, valid) => items == null || (Array.isArray(items) && items.every(valid))
+
+// Preferences are local data, not an API response. Inspect their structure
+// before rendering. An obsolete field should still be visible and removable.
+function isPreset(item) {
+  return (
+    item?.id &&
+    typeof item.name === 'string' &&
+    item.name.trim() &&
+    (item.summary == null || typeof item.summary === 'string') &&
+    withItems(item.tagConditions, (tag) => typeof tag?.key === 'string' && tag.key) &&
+    withItems(
+      item.labelSelection,
+      (pair) =>
+        Array.isArray(pair) &&
+        typeof pair[0] === 'string' &&
+        pair[0].trim() &&
+        ['number', 'string'].includes(typeof pair[1]) &&
+        String(pair[1]).trim() &&
+        (pair[2] == null || typeof pair[2] === 'string')
+    ) &&
+    withItems(item.quickFilters, isRecord) &&
+    withItems(item.columnFilters, (entry) => typeof entry?.key === 'string') &&
+    (item.nodeSelection == null || isRecord(item.nodeSelection)) &&
+    (item.treeSelection == null || isRecord(item.treeSelection)) &&
+    (item.dateSelection == null ||
+      (item.dateSelection.length === 2 &&
+        withItems(item.dateSelection, (v) => Number.isFinite(Date.parse(v))))) &&
+    (item.tagConditions?.length ||
+      item.labelSelection?.length ||
+      item.quickFilters?.length ||
+      item.columnFilters?.length ||
+      item.nodeSelection ||
+      item.treeSelection ||
+      item.dateSelection)
+  )
+}
+
+export function loadPresets(key, legacyPath) {
+  const entries = saved.get(key, saved.get(legacyPath, []))
+  if (!Array.isArray(entries)) return []
+  return entries.filter(isPreset)
+}
+
+export function storePresets(key, entries) {
+  return saved.set(key, entries)
+}
+
+export function loadRecent(key) {
+  try {
+    const entries = JSON.parse(sessionStorage.getItem(recentKey(key)) || '[]')
+    if (Array.isArray(entries)) return entries
+  } catch {
+    // The browser may prohibit access to storage.
+  }
+  return []
+}
+
+export function storeRecent(key, entries, fields) {
+  const recent = entries
+    .filter(
+      (entry) =>
+        typeof entry?.text === 'string' &&
+        entry.text.trim() &&
+        validSearchConditions(entry.conditions, fields)
+    )
+    .slice(0, recentLimit)
+  try {
+    if (recent.length) sessionStorage.setItem(recentKey(key), JSON.stringify(recent))
+    else sessionStorage.removeItem(recentKey(key))
+  } catch {
+    // Keep working in memory when storage is blocked or full.
+  }
+  return recent
+}
+
+// Presets retain translated labels, chip IDs and colors for rendering. Match
+// the underlying filters instead, including their grouping and node scopes.
+export function presetCriteria(preset, fields) {
+  const groups = groupSubmissions(preset.tagConditions)
+  const term = ({ key, operator = 'exact', value, logic, orGroup, literal }) => {
+    // Headers may use "True"/"False", while the editor and quick filters
+    // use lowercase strings or booleans. Free-form text is case sensitive.
+    const field = fields?.get(key)
+    const flag = field?.type === 'boolean' || field?.isBooleanChoice
+    const normalized = flag ? String(value).toLowerCase() : String(value)
+    return [key, operator, normalized, logic, orGroup, literal]
+  }
+  const filters = Array.from(groups.values()).map((tags) => tags.map(term))
+  // A single exact match may have been chosen from the header, the search
+  // field or the quick filter list. These controls share the same wire key.
+  const add = (key, value) => {
+    if (value == null || value === '') return
+    filters.push([term({ key, value })])
+  }
+  // The editor stores modifiers such as no_login_days on their parent tag.
+  // Quick filters store the same modifier as a separate parameter.
+  const scopes = new Map()
+  for (const { key, scopeValue } of preset.tagConditions || []) {
+    const scope = fields?.get(key)?.scope
+    if (scopeValue != null && scope) scopes.set(scope.key, scopeValue)
+  }
+  scopes.forEach((value, key) => add(key, value))
+  for (const { key, value } of preset.columnFilters || []) add(key, value)
+  for (const option of preset.quickFilters || []) {
+    for (const [key, value] of Object.entries(option)) add(key, value)
+  }
+  return {
+    filters: filters.map((group) => JSON.stringify(group)).sort(),
+    labels: (preset.labelSelection || [])
+      .map(([key, value]) => JSON.stringify([key, value]))
+      .sort(),
+    node: preset.nodeSelection?.query,
+    tree: pick(preset.treeSelection, ['view', 'id', 'assetScope', 'permissionScope', 'label']),
+    dates: preset.dateSelection || null
+  }
+}

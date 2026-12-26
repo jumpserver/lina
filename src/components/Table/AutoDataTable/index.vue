@@ -75,6 +75,7 @@ export default {
       type: Object,
       default: () => ({})
     },
+    excludedFilters: { type: Array, default: () => [] },
     filterTable: {
       type: Function,
       default: () => ({})
@@ -673,10 +674,10 @@ export default {
         Object.entries(actionMeta).map(([name, value]) => [name, { ...value }])
       )
       for (const name of Object.keys(filters)) {
-        if (!meta[name]) {
+        if (!meta[name] || this.excludedFilters?.includes(name)) {
           continue
         }
-        meta[name].filter = true
+        meta[name].filter = filters[name]
       }
       for (const { name } of ordering.fields || []) {
         if (name && meta[name]) {

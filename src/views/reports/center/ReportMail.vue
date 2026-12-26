@@ -73,7 +73,9 @@
       <el-alert v-if="error" :title="error" type="error" :closable="false" show-icon />
     </el-form>
     <template #footer>
-      <el-button :disabled="saving" @click="visible = false">{{ $t('Cancel') }}</el-button>
+      <el-button class="dialog-cancel-action" :disabled="saving" @click="visible = false">{{
+        $t('Cancel')
+      }}</el-button>
       <el-button type="primary" :loading="saving" :disabled="!canSubmit" @click="submit">
         {{ editing ? $t('Save') : scheduled ? $t('ReportMail.Subscribe') : $t('Send') }}
       </el-button>

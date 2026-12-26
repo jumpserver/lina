@@ -44,13 +44,15 @@
           </IBox>
         </div>
         <IBox :title="t('TaskMonitorWorkers')">
-          <div class="monitor-worker-toolbar">
-            <el-input v-model="workerSearch" :placeholder="t('Search')" clearable>
-              <template #prefix
-                ><el-icon><Search /></el-icon
-              ></template>
-            </el-input>
-          </div>
+          <TableAction
+            class="monitor-worker-toolbar"
+            local-data
+            :has-left-actions="false"
+            :has-right-actions="false"
+            :get-table-metadata="getWorkerMetadata"
+            :search-table="(query) => (workerSearch = query)"
+            table-url="/api/v1/ops/celery/monitor/"
+          />
           <el-table
             :data="visibleWorkers"
             border
@@ -235,6 +237,8 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import TabPage from '@/layout/components/TabPage/index.vue'
 import TaskMonitorTasks from './TaskMonitorTasks.vue'
 import IBox from '@/components/Common/IBox/index.vue'
+import TableAction from '@/components/Table/ListTable/TableAction/index.vue'
+import { filterStaticRows } from '@/components/Table/TagSearch/expression'
 import { useListPager } from '@/components/Table/Pagination/useListPager'
 import request from '@/utils/request'
 import { hasPermission, openTaskPage } from '@/utils/jms'
@@ -244,7 +248,7 @@ const router = useRouter()
 const monitorTab = ref('Workers')
 const pageSizes = [15, 30, 50, 100]
 const pagerLayout = 'total, sizes, prev, pager, next'
-const workerSearch = ref('')
+const workerSearch = ref({})
 const workerPage = ref(1)
 const workerPageSize = ref(pageSizes[0])
 const { paginationViewport: workerViewport, pagerAttrs: workerPagerAttrs } = useListPager()
@@ -288,10 +292,25 @@ const monitorTabs = computed(() => [
   { name: 'Tasks', title: t('TaskList'), hidden: !canMonitor.value || !canViewLogs.value }
 ])
 const workers = computed(() => snapshot.value?.workers || [])
-const filteredWorkers = computed(() => {
-  const keyword = workerSearch.value.trim().toLowerCase()
-  return workers.value.filter((worker) => worker.name.toLowerCase().includes(keyword))
+// The monitor returns a complete snapshot. Keep searches local to that snapshot.
+const workerFields = new Set(['name', 'status'])
+const getWorkerMetadata = () => ({
+  filters: {
+    name: { type: 'string', label: t('TaskMonitorWorker') },
+    status: {
+      type: 'choice',
+      label: t('Status'),
+      choices: [
+        { value: 'online', label: t('TaskMonitorOnline') },
+        { value: 'unavailable', label: t('TaskMonitorUnavailable') }
+      ]
+    }
+  },
+  search: { fields: [{ name: 'name', label: t('TaskMonitorWorker') }] }
 })
+const filteredWorkers = computed(() =>
+  filterStaticRows(workers.value, workerSearch.value, workerFields, ['name'])
+)
 const visibleWorkers = computed(() =>
   filteredWorkers.value.slice(
     (workerPage.value - 1) * workerPageSize.value,
@@ -593,13 +612,7 @@ onBeforeUnmount(() => {
   --color-link: var(--el-text-color-regular);
 }
 .monitor-worker-toolbar {
-  display: flex;
-  justify-content: flex-end;
   margin-bottom: 12px;
-  .el-input {
-    width: 280px;
-    max-width: 100%;
-  }
 }
 .monitor-sampling {
   font-size: 12px;

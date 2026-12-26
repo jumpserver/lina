@@ -138,7 +138,13 @@ export function listTreeLoader(vm, params) {
       }
     }
     try {
-      const response = await vm.$axios.get(vm.treeListSearch.url, { params: query, signal })
+      // Preserve repeated lookup keys just like the table request. Bracketed
+      // array names aren't understood by the list filter backend.
+      const response = await vm.$axios.get(vm.treeListSearch.url, {
+        params: query,
+        paramsSerializer: { indexes: null },
+        signal
+      })
       // An older server may ignore tree_view and return ordinary list rows.
       if (response?.tree_view !== params.tree_view || !Array.isArray(response.results)) {
         throw new Error('Unexpected list tree response')

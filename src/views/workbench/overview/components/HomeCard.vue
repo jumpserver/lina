@@ -12,7 +12,7 @@
       <slot>
         <ListTable
           ref="ListTable"
-          :header-actions="headerActions"
+          :header-actions="{ hasLeftActions: false, hasRightActions: false, ...headerActions }"
           :table-config="tableConfig"
           class="ListTable"
         />
@@ -40,13 +40,7 @@ export default {
     },
     headerActions: {
       type: Object,
-      default: () => {
-        return {
-          hasLeftActions: false,
-          hasRightActions: false,
-          hasSearch: false
-        }
-      }
+      default: () => ({})
     },
     tableConfig: {
       type: Object,

@@ -9,18 +9,6 @@ export default {
   components: {
     HomeCard
   },
-  props: {
-    headerActions: {
-      type: Object,
-      default: () => {
-        return {
-          hasLeftActions: false,
-          hasRightActions: false,
-          hasSearch: false
-        }
-      }
-    }
-  },
   data() {
     return {
       cardConfig: {

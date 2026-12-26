@@ -24,6 +24,25 @@
   }
 }
 
+// For Element Plus selects using TreeChevron as their suffix icon.
+@mixin select-menu-chevron($color: var(--el-text-color-regular)) {
+  :deep(.el-select__caret) {
+    @include menu-chevron;
+    color: $color;
+    font-size: 12px;
+    transform: none;
+    transition: none;
+  }
+
+  :deep(.el-select__caret > svg) {
+    transition: none;
+  }
+
+  :deep(.el-select__caret.is-reverse > svg) {
+    transform: rotate(-90deg);
+  }
+}
+
 @mixin check-mark($color: currentColor) {
   background-color: $color;
   mask: url('@/icons/svg/tree-check.svg') center / contain no-repeat;

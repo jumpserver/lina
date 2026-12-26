@@ -4804,6 +4804,9 @@ export default {
       }
       return node
     },
+    restoreAssetScope(scope) {
+      if (this.treeSetting.showAssetScope && !this.dualResourceCounts) this.assetScope = scope
+    },
     selectNode(node, scope) {
       if (!node) {
         return

@@ -241,36 +241,41 @@ export const accountOtherActions = (vm) => {
   ]
 }
 
-export const accountQuickFilters = (vm) => [
+export const accountQuickFilters = ({ $t: t }) => [
   {
-    label: vm.$t('Recent (7 days)'),
+    label: t('Recent (7 days)'),
     options: [
       {
-        label: vm.$t('RecentlyDiscovered'),
+        label: t('RecentlyDiscovered'),
+        help: t('QuickFilterHelp.AccountDiscovered'),
         filter: {
           latest_discovery: '1'
         }
       },
       {
-        label: vm.$t('RecentlyLoggedIn'),
+        label: t('RecentlyLoggedIn'),
+        help: t('QuickFilterHelp.AccountLoggedIn'),
         filter: {
           latest_accessed: '1'
         }
       },
       {
-        label: vm.$t('RecentlyModified'),
+        label: t('RecentlyModified'),
+        help: t('QuickFilterHelp.AccountModified'),
         filter: {
           latest_updated: '1'
         }
       },
       {
-        label: vm.$t('RecentlyChangedPassword'),
+        label: t('RecentlyChangedPassword'),
+        help: t('QuickFilterHelp.AccountSecretChanged'),
         filter: {
           latest_secret_changed: '1'
         }
       },
       {
-        label: vm.$t('RecentPasswordChangeFailed'),
+        label: t('RecentPasswordChangeFailed'),
+        help: t('QuickFilterHelp.AccountSecretFailed'),
         filter: {
           latest_secret_change_failed: '1'
         }
@@ -278,34 +283,39 @@ export const accountQuickFilters = (vm) => [
     ]
   },
   {
-    label: vm.$t('RiskyAccount'),
+    label: t('RiskyAccount'),
     options: [
       {
-        label: vm.$t('NoLoginLongTime'),
+        label: t('NoLoginLongTime'),
+        help: t('QuickFilterHelp.AccountInactive'),
         filter: {
           long_time_no_login: 'true'
         }
       },
       {
-        label: vm.$t('AddAccount'),
+        label: t('AddAccount'),
+        help: t('QuickFilterHelp.AccountNewRisk'),
         filter: {
           risk: 'new_found'
         }
       },
       {
-        label: vm.$t('WeakPassword'),
+        label: t('WeakPassword'),
+        help: t('QuickFilterHelp.AccountWeakPassword'),
         filter: {
           risk: 'weak_password'
         }
       },
       {
-        label: vm.$t('EmptyPassword'),
+        label: t('EmptyPassword'),
+        help: t('QuickFilterHelp.AccountEmptySecret'),
         filter: {
           has_secret: 'false'
         }
       },
       {
-        label: vm.$t('LongTimePassword'),
+        label: t('LongTimePassword'),
+        help: t('QuickFilterHelp.AccountOldSecret'),
         filter: {
           long_time_no_change_secret: 'true'
         }
@@ -313,56 +323,21 @@ export const accountQuickFilters = (vm) => [
     ]
   },
   {
-    label: vm.$t('AccountType'),
+    label: t('AssetType'),
     options: [
-      {
-        label: vm.$t('All'),
-        filter: {
-          category: ''
-        }
-      },
-      {
-        label: vm.$t('Host'),
-        filter: {
-          category: 'host'
-        }
-      },
-      {
-        label: vm.$t('Device'),
-        filter: {
-          category: 'device'
-        }
-      },
-      {
-        label: vm.$t('Database'),
-        filter: {
-          category: 'database'
-        }
-      },
-      {
-        label: vm.$t('Cloud'),
-        filter: {
-          category: 'cloud'
-        }
-      },
-      {
-        label: 'Web',
-        filter: {
-          category: 'web'
-        }
-      },
-      {
-        label: vm.$t('Directories'),
-        filter: {
-          category: 'ds'
-        }
-      },
-      {
-        label: vm.$t('Other'),
-        filter: {
-          category: 'custom'
-        }
-      }
-    ]
+      { label: t('All'), filter: { category: '' } },
+      { label: t('Host'), filter: { category: 'host' } },
+      { label: t('Device'), filter: { category: 'device' } },
+      { label: t('Database'), filter: { category: 'database' } },
+      { label: t('Cloud'), filter: { category: 'cloud' } },
+      { label: 'Web', filter: { category: 'web' } },
+      { label: t('Directories'), filter: { category: 'ds' } },
+      { label: t('CustomType'), filter: { category: 'custom' } }
+    ].map((option) => ({
+      ...option,
+      help: option.filter.category
+        ? t('QuickFilterHelp.AssetCategory', { category: option.label })
+        : t('QuickFilterHelp.AllAssetCategories')
+    }))
   }
 ]

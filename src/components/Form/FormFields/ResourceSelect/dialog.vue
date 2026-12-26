@@ -271,13 +271,6 @@ export default {
         hasExport: false,
         hasRefresh: false,
         hasLabelSearch: true,
-        labelSearchConfig: {
-          alignToBoundaryEnd: true,
-          boundaryEndGap: 5,
-          boundarySelector: '.resource-select-dialog.el-dialog',
-          maxWidth: 640,
-          placement: 'bottom-end'
-        },
         hasNodeSearch: Boolean(this.nodeFilter),
         nodeSearchConfig: {
           ...(typeof this.nodeFilter === 'object' ? this.nodeFilter : {}),
@@ -1111,10 +1104,6 @@ export default {
 
   .el-dialog__body .table-action .table-action__toolbar .search {
     gap: 8px;
-
-    &.has-label-filter .search-primary {
-      margin-left: 0;
-    }
   }
 
   .resource-select-action-column {

@@ -58,7 +58,11 @@
         >
           {{ $t('RemoveFavorite') }}
         </el-button>
-        <el-button :disabled="loading" @click="$emit('update:visible', false)">
+        <el-button
+          class="dialog-cancel-action"
+          :disabled="loading"
+          @click="$emit('update:visible', false)"
+        >
           {{ $t('Cancel') }}
         </el-button>
         <el-button

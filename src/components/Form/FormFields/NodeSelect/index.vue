@@ -75,7 +75,9 @@
       <template #footer>
         <span class="node-select-dialog__selected-count">{{ draftSelectionText }}</span>
         <div class="node-select-dialog__footer-actions">
-          <el-button @click="handleCancel">{{ $t('Cancel') }}</el-button>
+          <el-button class="dialog-cancel-action" @click="handleCancel">{{
+            $t('Cancel')
+          }}</el-button>
           <el-button type="primary" @click="handleConfirm">{{ $t('Confirm') }}</el-button>
         </div>
       </template>

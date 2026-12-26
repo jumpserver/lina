@@ -15,7 +15,7 @@
           v-button-tooltip="$t('PlatformIconChange')"
           :aria-label="$t('PlatformIconChange')"
         >
-          <img v-if="preview" :src="preview" alt="" />
+          <PlatformIcon v-if="preview" :src="preview" />
           <el-icon v-else><Picture /></el-icon>
         </el-button>
       </template>
@@ -34,7 +34,7 @@
               :title="icon.label"
               @click="chooseIcon(icon.value)"
             >
-              <img :src="icon.icon_url" alt="" loading="lazy" />
+              <PlatformIcon :src="icon.icon_url" loading="lazy" />
               <span class="platform-icon-option__label">{{ icon.label }}</span>
             </el-button>
           </div>

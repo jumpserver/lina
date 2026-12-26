@@ -29,7 +29,9 @@
       </el-form>
     </div>
     <template #footer>
-      <el-button @click="visible = false">{{ $t('Cancel') }}</el-button>
+      <el-button class="dialog-cancel-action" @click="visible = false">{{
+        $t('Cancel')
+      }}</el-button>
       <el-button
         type="primary"
         :disabled="!workflowId || loading"

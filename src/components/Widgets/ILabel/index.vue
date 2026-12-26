@@ -1,135 +1,120 @@
 <template>
   <el-tag
-    v-bind="{ ...$attrs, ...el }"
-    :class="{ 'no-color': !label.color }"
+    v-bind="el"
+    class="tag-formatter resource-label"
     :closable="closable"
-    :style="getLabelStyle(label)"
-    :title="getKey(label) + ': ' + getValue(label)"
-    class="tag-formatter"
+    :style="colors"
     disable-transitions
     effect="plain"
     size="small"
-    @click="handleClick(label)"
+    @click="$emit('click', label)"
   >
-    <span class="label-content">
-      <b class="label-key">{{ getKey(label) }}:</b>
-      <span class="label-value">&nbsp;{{ getValue(label) }}</span>
+    <span
+      v-button-tooltip:[tooltipPlacement]="showTooltip ? labelHint($t, name, value) : null"
+      class="label-content"
+      role="group"
+      :aria-label="title"
+    >
+      <span class="label-key">{{ name }}</span>
+      <template v-if="hasValue">
+        <svg-icon icon-class="condition-contains" class="label-colon" aria-hidden="true" />
+        <span class="label-value">{{ value }}</span>
+      </template>
     </span>
   </el-tag>
 </template>
 
-<script>
-import { isDarkness } from '@/utils/common/color'
+<script setup>
+import { computed } from 'vue'
+import { labelColors } from './labelColors'
+import { labelHint } from './labelHint'
 
-export default {
-  name: 'Label',
-  props: {
-    label: {
-      type: [Object, String],
-      default: () => ({})
-    },
-    el: {
-      type: Object,
-      default: () => ({})
-    },
-    closable: {
-      type: Boolean,
-      default: false
-    }
-  },
-  methods: {
-    handleClick(label) {
-      this.$emit('click', label)
-    },
-    getKey(tag) {
-      if (typeof tag === 'string') {
-        return tag.split(':')[0]
-      } else {
-        return tag.name
-      }
-    },
-    getValue(tag) {
-      if (!tag) {
-        return ''
-      } else if (typeof tag === 'string') {
-        return tag.split(':')?.slice(1).join(':')
-      } else {
-        return tag.value
-      }
-    },
-    getLabelStyle(tag) {
-      const color = typeof tag === 'object' ? tag?.color : ''
-      if (!color) {
-        return {}
-      }
-      return {
-        backgroundColor: color,
-        color: isDarkness(color) ? '#ffffff' : '#1f2328'
-      }
-    }
-  }
-}
+const props = defineProps({
+  label: { type: [Object, String], required: true },
+  el: { type: Object, default: () => ({}) },
+  showTooltip: { type: Boolean, default: true },
+  tooltipPlacement: String,
+  closable: Boolean
+})
+defineEmits(['click'])
+
+// Strings are still used by detail formatters. Only the first colon separates
+// a key, since a value may itself be an address or a URL.
+const data = computed(() => {
+  const label = props.label
+  if (typeof label !== 'string') return label || {}
+  const at = label.indexOf(':')
+  if (at < 0) return { name: label }
+  return { name: label.slice(0, at), value: label.slice(at + 1) }
+})
+const colors = computed(() => labelColors(data.value.color))
+const name = computed(() => data.value.name ?? data.value.key)
+const value = computed(() => data.value.value)
+const hasValue = computed(() => value.value != null && value.value !== '')
+const title = computed(() => (hasValue.value ? name.value + ': ' + value.value : name.value))
 </script>
 
 <style lang="scss" scoped>
-.tag-formatter {
+.resource-label.el-tag {
+  display: inline-flex;
+  align-items: center;
   box-sizing: border-box;
-  max-width: 180px;
-  height: 22px;
-  padding: 0 8px;
-  overflow: hidden;
+  width: max-content;
+  min-width: 0;
+  max-width: var(--label-max-width, 180px);
+  height: 20px;
+  padding: 0 6px;
+  line-height: 1;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
+  color: var(--label-text);
+  text-shadow: var(--label-shadow);
+  background-color: var(--label-color);
+  border: 1px solid color-mix(in srgb, var(--label-text) 16%, transparent);
+  border-radius: 999px;
   white-space: nowrap;
-  border: 0;
-  border-radius: 2em;
-  box-shadow:
-    inset 0 0 0 1px rgb(27 31 36 / 15%),
-    inset 0 1px 0 rgb(255 255 255 / 12%);
-  opacity: 1;
-  transition: box-shadow 0.15s ease;
+  vertical-align: middle;
 
-  .label-content {
+  :deep(.el-tag__content) {
     display: inline-flex;
-    align-items: center;
+    min-width: 0;
     max-width: 100%;
-    gap: 0;
-    line-height: 20px;
-    vertical-align: middle;
+    align-items: center;
+  }
+
+  // The tracks split a constrained pill equally until the shorter side fits.
+  .label-content {
+    display: inline-grid;
+    grid-template-columns: minmax(0, max-content) auto minmax(0, max-content);
+    min-width: 0;
+    max-width: 100%;
+    align-items: center;
+  }
+
+  :deep(.el-tag__close) {
+    color: inherit;
+
+    &:hover {
+      background-color: color-mix(in srgb, currentColor 14%, transparent);
+    }
   }
 
   .label-key,
   .label-value {
-    display: inline-block;
-    line-height: inherit;
-    white-space: nowrap;
-  }
-
-  .label-key {
-    flex: 0 0 auto;
-    color: inherit;
-    font-weight: 600;
-  }
-
-  .label-value {
     min-width: 0;
     overflow: hidden;
-    color: inherit;
-    font-weight: 500;
+    line-height: 16px;
     text-overflow: ellipsis;
   }
 
-  &:hover {
-    box-shadow:
-      inset 0 0 0 1px rgb(27 31 36 / 24%),
-      inset 0 1px 0 rgb(255 255 255 / 16%),
-      0 1px 2px rgb(27 31 36 / 12%);
+  .label-colon {
+    flex: none;
+    font-size: 12px;
+    color: var(--label-muted);
   }
 
-  &.no-color {
-    color: var(--el-color-primary);
-    background-color: var(--el-bg-color);
-    box-shadow: inset 0 0 0 1px var(--el-color-primary);
+  .label-key:has(+ .label-colon) {
+    color: var(--label-muted);
   }
 }
 </style>

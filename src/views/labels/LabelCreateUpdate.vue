@@ -1,5 +1,6 @@
 <template>
   <GenericCreateUpdatePage
+    :after-get-form-value="afterGetFormValue"
     :continue-clean-fields="continueCleanFields"
     :fields="fields"
     :fields-meta="fieldsMeta"

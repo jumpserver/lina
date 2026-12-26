@@ -122,7 +122,6 @@ export default {
         hasMoreActions: false,
         hasImport: false,
         hasExport: false,
-        hasSearch: false,
         handleRefreshClick: () => this.load(),
         extraActions: [
           {
@@ -152,8 +151,24 @@ export default {
     formatDate(value) {
       return value ? toSafeLocalDateStr(value) : '-'
     },
-    getEventMetadata() {
-      return Promise.resolve({ actions: { GET: {} }, filters: {}, ordering: { fields: [] } })
+    async getEventMetadata() {
+      // The two paginated feeds support selection by source, not full-text queries.
+      return {
+        actions: { GET: {} },
+        ordering: { fields: [] },
+        search: { operators: [] },
+        filters: {
+          source: {
+            type: 'choice',
+            label: this.$t('Source'),
+            operators: ['exact'],
+            choices: [
+              { value: 'manual', label: this.$t('ApplicationManualEvents') },
+              { value: 'policy', label: this.$t('ApplicationAutomaticEvents') }
+            ]
+          }
+        }
+      }
     },
     load() {
       this.history = null
@@ -177,7 +192,10 @@ export default {
         })
       }
       try {
-        const data = await this.history.getPage(offset / size + 1, size, { signal })
+        const data = await this.history.getPage(offset / size + 1, size, {
+          signal,
+          source: params.get('source')
+        })
         return {
           data: {
             results: data.rows,

@@ -13,7 +13,6 @@
     placement="bottom-start"
     class="org-select"
     popper-class="switch-org"
-    :popper-style="menuStyle"
     @pointerdown="toggleOnMousePress"
     @click.capture="skipMouseClick"
     @keydown.capture="followNavigation"
@@ -99,7 +98,6 @@
 import { mapGetters } from 'vuex'
 import orgUtil from '@/utils/jms/org'
 import TreeChevron from '@/components/Tree/TreeChevron.vue'
-import { headerSizes } from './headerSizes'
 
 const orgIcons = {
   global: 'language-globe',
@@ -122,7 +120,7 @@ export default {
     menuOffset: { type: Number, default: 4 }
   },
   setup() {
-    return { TreeChevron, menuStyle: { width: headerSizes['--expanded-control-width'] } }
+    return { TreeChevron }
   },
   data() {
     return {
@@ -348,22 +346,7 @@ $height: var(--nav-control-height, 28px);
     text-overflow: ellipsis;
   }
 
-  :deep(.el-select__caret) {
-    @include mixin.menu-chevron;
-
-    color: #fff;
-    font-size: 12px;
-    transform: none;
-    transition: none;
-  }
-
-  :deep(.el-select__caret > svg) {
-    transition: none;
-  }
-
-  :deep(.el-select__caret.is-reverse > svg) {
-    transform: rotate(-90deg);
-  }
+  @include mixin.select-menu-chevron(#fff);
 }
 
 .org-choices {
@@ -424,7 +407,12 @@ html:not(.dark) .switch-org .org-option:not(.is-disabled) .text-overflow {
   .org-check {
     justify-self: center;
     font-size: var(--org-check-size);
+  }
+
+  .org-check,
+  &:not(.is-disabled):is(:hover, :active, .is-hovering) .org-action-arrow {
     color: var(--el-text-color-regular);
+    opacity: 1;
   }
 
   &:not(.is-disabled):is(:hover, :active, .is-hovering) {

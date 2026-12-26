@@ -5,42 +5,36 @@
       :header-actions="headerActions"
       :table-config="tableConfig"
     />
-    <BindDialog
-      v-if="bindVisible"
-      v-model:visible="bindVisible"
-      :label="label"
-      @bind-success="handleDialogConfirm"
-    />
     <LabelResourcesDialog
-      v-if="resDialogVisible"
-      v-model:visible="resDialogVisible"
+      v-if="label"
       :label="label"
-      @add-resource="handleAddResource"
+      :editable="canBind"
+      @close="label = null"
+      @updated="$refs.GenericListPage.reloadTable()"
     />
   </div>
 </template>
 
 <script lang="jsx">
 import { GenericListPage } from '@/layout/components'
-import BindDialog from './BindDialog.vue'
+import { LABEL_API } from '@/components/Table/labelSelector'
+import LabelColorCell from './LabelColorCell.vue'
 import LabelResourcesDialog from '@/views/labels/LabelResourcesDialog.vue'
 import { mapGetters } from 'vuex'
 export default {
   components: {
     LabelResourcesDialog,
-    BindDialog,
     GenericListPage
   },
   data() {
     const vm = this
     return {
-      bindVisible: false,
-      resDialogVisible: false,
-      label: {},
+      label: null,
       tableConfig: {
-        url: '/api/v1/labels/labels/',
+        url: LABEL_API,
+        primaryColumnNames: ['id', 'color', 'name', 'value'],
         columnsShow: {
-          default: ['name', 'value', 'color', 'res_count', 'date_created', 'actions'],
+          default: ['color', 'name', 'value', 'res_count', 'date_created', 'actions'],
           min: ['name', 'actions']
         },
         columnsMeta: {
@@ -49,32 +43,28 @@ export default {
           },
           res_count: {
             formatter: (row) => {
-              const onClick = () => {
-                vm.handleClickResCount(row)
-              }
+              if (!vm.canInspect) return row.res_count
               return (
-                <el-link type="success" onClick={onClick}>
+                <el-link
+                  type="success"
+                  class="label-resources-count"
+                  underline="hover"
+                  onClick={() => vm.openResources(row)}
+                >
                   {row['res_count']}
                 </el-link>
               )
             }
           },
           color: {
-            formatter: (row) => {
-              const onChange = () => {
-                vm.$axios.patch(`/api/v1/labels/labels/${row.id}/`, {
-                  color: row.color
-                })
-              }
-              return (
-                <el-color-picker
-                  modelValue={row.color}
-                  onUpdate:modelValue={($event) => (row.color = $event)}
-                  size="small"
-                  onChange={onChange}
-                />
-              )
-            }
+            formatter: (row) => (
+              <LabelColorCell
+                key={row.id}
+                label={row}
+                editable={vm.canChangeColor}
+                onSaved={(color) => (row.color = color)}
+              />
+            )
           },
           actions: {
             formatterArgs: {
@@ -83,11 +73,10 @@ export default {
                   title: this.$t('BindResource'),
                   name: 'bind',
                   callback: ({ row }) => {
-                    this.label = row
-                    this.bindVisible = true
+                    this.openResources(row)
                   },
                   can: () => {
-                    return !this.currentOrgIsRoot && this.$hasPerm('labels.change_labeledresource')
+                    return this.canBind
                   }
                 }
               ]
@@ -101,31 +90,24 @@ export default {
     }
   },
   computed: {
-    ...mapGetters(['currentOrgIsRoot'])
+    ...mapGetters(['currentOrgIsRoot']),
+    canChangeColor() {
+      return !this.currentOrgIsRoot && this.$hasPerm('labels.change_label')
+    },
+    canBind() {
+      return (
+        !this.currentOrgIsRoot &&
+        this.$hasPerm(['labels.change_labeledresource', 'rbac.view_contenttype'])
+      )
+    },
+    canInspect() {
+      return this.$hasPerm('labels.view_labeledresource') || this.canBind
+    }
   },
   methods: {
-    handleClickResCount(row) {
+    openResources(row) {
       this.label = row
-      this.resDialogVisible = true
-    },
-    handleAddResource() {
-      this.resDialogVisible = false
-      this.$nextTick(() => {
-        this.bindVisible = true
-      })
-    },
-    handleDialogConfirm() {
-      this.bindVisible = false
-      this.$refs.GenericListPage.reloadTable()
     }
   }
 }
 </script>
-
-<style lang="scss" scoped>
-.el-color-picker__trigger {
-  width: 30px;
-  height: 30px;
-  display: block;
-}
-</style>
