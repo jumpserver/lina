@@ -4,6 +4,7 @@
       ref="GenericListPage"
       :header-actions="headerActions"
       :table-config="tableConfig"
+      @loaded="onLabelsLoaded"
     />
     <LabelResourcesDialog
       v-if="label"
@@ -17,7 +18,8 @@
 
 <script lang="jsx">
 import { GenericListPage } from '@/layout/components'
-import { LABEL_API } from '@/components/Table/labelSelector'
+import { clearLabelPage, LABEL_API } from '@/components/Table/labelSelector'
+import { searchScope } from '@/components/Table/searchScope'
 import LabelColorCell from './LabelColorCell.vue'
 import LabelResourcesDialog from '@/views/labels/LabelResourcesDialog.vue'
 import { mapGetters } from 'vuex'
@@ -105,6 +107,10 @@ export default {
     }
   },
   methods: {
+    onLabelsLoaded() {
+      // Single deletes, bulk actions and imports all reload this list.
+      clearLabelPage(searchScope(this.$route, this.$store.getters))
+    },
     openResources(row) {
       this.label = row
     }

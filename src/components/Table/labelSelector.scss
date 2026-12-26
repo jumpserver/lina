@@ -160,7 +160,7 @@
 
   &__create {
     --label-action-hover: var(--el-color-primary-light-8);
-    color: var(--el-color-primary);
+    color: color-mix(in srgb, var(--el-color-primary) 50%, var(--el-text-color-primary));
     background-color: var(--el-color-primary-light-9);
   }
 

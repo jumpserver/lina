@@ -179,11 +179,12 @@ import {
 const props = defineProps({
   schema: { type: Object, required: true },
   conditions: { type: Array, required: true },
+  applyDraft: { type: Function, required: true },
   searchConfig: { type: Object, required: true },
   fieldMenuClass: { type: String, default: '' },
   alignFieldMenuRight: Boolean
 })
-const emit = defineEmits(['submit', 'interaction-change', 'blur', 'edit'])
+const emit = defineEmits(['interaction-change', 'blur', 'edit'])
 const { nextZIndex } = useZIndex()
 const menuId = 'list-search-' + useId()
 const root = ref()
@@ -859,7 +860,12 @@ async function submit(text = draft.value) {
     error.value = label && parsed.value.clauses.length > 1 ? label + ' · ' + message : message
     return
   }
-  emit('submit', result.conditions, editing.value)
+  // A valid draft may exceed the limit when combined with previous chips.
+  const issue = props.applyDraft({ conditions: result.conditions, group: editing.value })
+  if (issue) {
+    error.value = i18n.t(issue)
+    return
+  }
   reset()
 }
 

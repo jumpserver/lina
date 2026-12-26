@@ -197,7 +197,7 @@ export default {
   .label-bind {
     display: flex;
     flex-direction: column;
-    height: clamp(220px, 68dvh - 84px, 436px);
+    height: clamp(220px, var(--dialog-visible-height, 100dvh) * 0.68 - 84px, 436px);
   }
   .label-filter {
     flex: 1;

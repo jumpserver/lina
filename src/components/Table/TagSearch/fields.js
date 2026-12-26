@@ -234,8 +234,17 @@ export function searchFields(options, config = {}) {
   }
 }
 
-// Translated labels can contain spaces or punctuation. Match the longest
-// known name followed by an operator, leaving free-form text intact.
+// Date.parse accepts bare numbers as years and normalizes dates such as
+// February 30. Validate the calendar day before applying a time or offset.
+function validCalendarValue(text, withTime) {
+  const match = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ](.+))?$/.exec(text)
+  if (!match || match[1] === '0000') return false
+  const [, year, month, day, time] = match
+  const date = [year, month.padStart(2, '0'), day.padStart(2, '0')].join('-')
+  const parsed = new Date(date)
+  if (!Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) return false
+  return !time || (withTime && Number.isFinite(Date.parse(date + 'T' + time)))
+}
 
 // Validate only the types that the current list advertises. IDs in other
 // tables can be integers or strings instead of UUIDs.
@@ -247,14 +256,14 @@ export function validSearchValue(field, value) {
     case 'uuid':
       return /^(?:[a-f\d]{32}|[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12})$/i.test(text)
     case 'integer':
-      return (field.displayName || field.name) === 'id'
+      return (field.displayName || field.name || field.value) === 'id'
         ? /^\d+$/.test(text)
         : /^[+-]?\d+$/.test(text)
     case 'number':
       return /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(text) && Number.isFinite(Number(text))
     case 'date':
     case 'datetime':
-      return Number.isFinite(Date.parse(text))
+      return validCalendarValue(text, field.type === 'datetime')
     default:
       return true
   }

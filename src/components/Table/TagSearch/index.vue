@@ -3,13 +3,13 @@
     ref="editor"
     :schema="editorSchema"
     :conditions="conditionItems"
+    :apply-draft="handleConfirm"
     :search-config="searchConfig"
     :field-menu-class="fieldMenuClass"
     :align-field-menu-right="alignFieldMenuRight"
     @blur="$emit('blur')"
     @edit="$emit('edit', $event)"
     @interaction-change="$emit('interaction-change', $event)"
-    @submit="(conditions, group) => handleConfirm({ conditions, group })"
   />
 </template>
 
@@ -583,8 +583,7 @@ export default {
       }
       const incoming = submitted.map((tag) => this.normalizeTag(tag, group)).filter(Boolean)
       if (!incoming.length || incoming.length !== submitted.length) {
-        this.$message?.warning(this.$t('SearchInvalidChoice'))
-        return
+        return 'SearchInvalidChoice'
       }
       for (const tag of incoming) {
         const scope = this.conditionScope(tag)
@@ -625,9 +624,9 @@ export default {
         removed.push(tag.key)
       }
       if (!inserted) updated.push(...incoming)
-      if (updated.some((tag) => tag.logic || tag.orGroup) && compileAlternatives(updated).error) {
-        this.$message?.warning(this.$t('SearchTooManyAlternatives'))
-        return
+      if (updated.some((tag) => tag.logic || tag.orGroup)) {
+        const { error } = compileAlternatives(updated)
+        if (error) return error
       }
       this.removeRouteKeys(removed)
       this.$emit?.('commit', incoming)

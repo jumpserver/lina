@@ -275,7 +275,7 @@ export default {
 .label-resources {
   display: flex;
   flex-direction: column;
-  height: clamp(180px, 88dvh - 150px, 405px);
+  height: clamp(180px, var(--dialog-visible-height, 100dvh) * 0.88 - 150px, 405px);
   overflow: auto;
   gap: 12px;
 

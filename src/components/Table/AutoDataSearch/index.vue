@@ -132,7 +132,8 @@ export default {
       this.$refs.tagSearch?.setFilterScope(key, value)
     },
     submitGroup(conditions) {
-      this.$refs.tagSearch?.handleConfirm({ conditions })
+      const issue = this.$refs.tagSearch?.handleConfirm({ conditions })
+      if (issue) this.$message.warning(this.$t(issue))
     },
     clearDraft() {
       this.$refs.tagSearch?.clearDraft()

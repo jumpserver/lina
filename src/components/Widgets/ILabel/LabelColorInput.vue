@@ -115,12 +115,12 @@ function input(value) {
   emit('update:modelValue', hex || value)
 }
 
-function choose(value) {
+function choose(value, index = -1) {
   if (props.disabled) return
   draft.value = null
   formItem?.clearValidate()
   emit('update:modelValue', value)
-  active.value = -1
+  active.value = index
 }
 
 function navigate(event) {
@@ -130,7 +130,8 @@ function navigate(event) {
   if (key === 'Escape' && open.value) {
     hide()
   } else if (key === 'Enter' && active.value !== -1) {
-    choose(LABEL_COLORS[active.value])
+    // The palette stays open. Continue arrow navigation from the chosen swatch.
+    choose(LABEL_COLORS[active.value], active.value)
   } else if (
     key === 'ArrowDown' ||
     key === 'ArrowUp' ||
