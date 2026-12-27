@@ -70,6 +70,9 @@ export default {
       )
     },
     editUrl() {
+      if (this.formatterArgs.getEditUrl) {
+        return this.formatterArgs.getEditUrl({ row: this.row })
+      }
       const path = new URL(this.url, location.origin).pathname.replace(/\/?$/, '/')
       return path + this.row.id + '/'
     }
