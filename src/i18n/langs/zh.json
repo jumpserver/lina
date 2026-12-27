@@ -5786,5 +5786,7 @@
   "LabelResourceAllPages": "对本栏当前搜索结果的所有分页生效",
   "LabelPreviewName": "标签预览名称",
   "LabelPreviewValue": "标签预览值",
-  "LabelResourceBulkLimit": "单次最多操作 {limit} 条，请缩小搜索范围"
+  "LabelResourceBulkLimit": "单次最多操作 {limit} 条，请缩小搜索范围",
+  "SearchRememberFilters": "记住本页筛选",
+  "SearchForgetFilters": "不再记住本页筛选"
 }

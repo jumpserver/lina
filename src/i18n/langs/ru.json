@@ -5786,5 +5786,7 @@
   "LabelResourceAllPages": "Применяется ко всем страницам результатов поиска в этом столбце",
   "LabelPreviewName": "Пример имени",
   "LabelPreviewValue": "Пример значения",
-  "LabelResourceBulkLimit": "За раз можно обработать до {limit} ресурсов. Уточните поиск"
+  "LabelResourceBulkLimit": "За раз можно обработать до {limit} ресурсов. Уточните поиск",
+  "SearchRememberFilters": "Запоминать фильтры этой страницы",
+  "SearchForgetFilters": "Не запоминать фильтры этой страницы"
 }

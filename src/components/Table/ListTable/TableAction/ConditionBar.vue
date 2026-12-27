@@ -89,6 +89,18 @@
     </div>
     <div class="condition-bar__actions">
       <el-button
+        v-button-tooltip="pinned ? $t('SearchForgetFilters') : $t('SearchRememberFilters')"
+        link
+        size="small"
+        class="search-pin"
+        :aria-label="$t('SearchRememberFilters')"
+        :aria-pressed="pinned"
+        :disabled="!pinned && saveDisabled"
+        @click="$emit('toggle-pin')"
+      >
+        <SearchPinIcon :pinned="pinned" />
+      </el-button>
+      <el-button
         v-button-tooltip="{
           content: $t('SearchConditionsClearAll'),
           shortcut: clearSearchShortcut.label
@@ -182,13 +194,15 @@ import { bulkActionMenuProps } from '../../actionMenu'
 import { appliedParts } from '../../TagSearch/expression'
 import ConditionText from '../../TagSearch/ConditionText.vue'
 import LabelDot from '../../LabelPicker/LabelDot.vue'
+import SearchPinIcon from './SearchPinIcon.vue'
 
 const props = defineProps({
   conditions: { type: Array, required: true },
+  pinned: Boolean,
   saveDisabled: Boolean,
   preset: { type: Object, default: null }
 })
-const emit = defineEmits(['edit', 'remove', 'clear', 'save', 'delete-preset'])
+const emit = defineEmits(['edit', 'remove', 'clear', 'toggle-pin', 'save', 'delete-preset'])
 const saveButton = ref()
 const nameInput = ref()
 const name = ref('')
@@ -277,7 +291,7 @@ function save() {
     &::before {
       content: '';
       position: absolute;
-      // Center on the visible trash glyph, including its button padding.
+      // Center on the first icon, including its button padding.
       inset-inline-start: -5px;
       width: 1px;
       height: 14px;
@@ -294,6 +308,11 @@ function save() {
       font-size: 12px;
       .svg-icon {
         font-size: var(--table-tool-icon-size, 14px);
+      }
+      @media (hover: hover) {
+        &.search-pin:enabled:is(:hover, :focus-visible) .svg-icon {
+          fill: currentColor;
+        }
       }
       &.condition-bar__clear:enabled:is(:hover, :focus-visible) {
         color: var(--el-color-danger);

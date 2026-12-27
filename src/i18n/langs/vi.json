@@ -5789,5 +5789,7 @@
   "LabelResourceAllPages": "Áp dụng cho tất cả các trang kết quả tìm kiếm trong cột này",
   "LabelPreviewName": "Tên mẫu",
   "LabelPreviewValue": "Giá trị mẫu",
-  "LabelResourceBulkLimit": "Mỗi lần được xử lý tối đa {limit} tài nguyên. Hãy thu hẹp phạm vi tìm kiếm"
+  "LabelResourceBulkLimit": "Mỗi lần được xử lý tối đa {limit} tài nguyên. Hãy thu hẹp phạm vi tìm kiếm",
+  "SearchRememberFilters": "Ghi nhớ bộ lọc trên trang này",
+  "SearchForgetFilters": "Ngừng ghi nhớ bộ lọc trên trang này"
 }

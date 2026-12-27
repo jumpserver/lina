@@ -5880,5 +5880,7 @@
   "LabelResourceAllPages": "S’applique à toutes les pages de résultats de cette colonne",
   "LabelPreviewName": "Nom d’exemple",
   "LabelPreviewValue": "Valeur d’exemple",
-  "LabelResourceBulkLimit": "Limite de {limit} ressources par opération. Affinez votre recherche"
+  "LabelResourceBulkLimit": "Limite de {limit} ressources par opération. Affinez votre recherche",
+  "SearchRememberFilters": "Mémoriser les filtres de cette page",
+  "SearchForgetFilters": "Ne plus mémoriser les filtres de cette page"
 }

@@ -3,8 +3,10 @@
     <TableAction
       v-bind="iHeaderActions"
       v-if="hasActions"
+      :key="pageSearch.key"
       ref="tableAction"
       :local-data="!!tableConfig.totalData"
+      :page-search="pageSearch"
       :active-quick-filters="activeQuickFilters"
       :column-conditions="columnConditions"
       :tree-condition="treeCondition"
@@ -50,7 +52,8 @@
       <IBox>
         <AutoDataTable
           v-bind="$attrs"
-          v-if="actionInit || !waitForRouteFilters"
+          v-if="actionInit || !waitForRouteFilters || pageSearch.initial"
+          :defer-rows="!!pageSearch.initial && !actionInit"
           v-show="actionInit"
           ref="dataTable"
           :config="iTableConfig"
@@ -81,6 +84,7 @@ import AutoDataTable from '../AutoDataTable/index.vue'
 import { conflictKeys, fieldKey, fieldKeys, matchingModes } from '../TagSearch/expression'
 import QuickFilter from './TableAction/QuickFilter.vue'
 import { useListTableViewport } from './useListTableViewport'
+import { usePageSearch } from '../usePageSearch'
 import { getRecentDateRange } from '@/utils/common/time'
 import { normalizeQuery } from '../DataTable/compenents/el-data-table/utils/query'
 import isFalsey from '@/components/Table/DataTable/compenents/el-data-table/utils/is-falsey'
@@ -91,6 +95,13 @@ const LIST_TABLE_KEY = Symbol('listTable')
 const ACTIVATION_REFRESH_POLICIES = ['always', 'route-change', 'never']
 
 export { LIST_TABLE_KEY }
+
+function defaultQuickQuery(filters) {
+  return (filters || [])
+    .flatMap((category) => category.options)
+    .filter((option) => option.active)
+    .reduce((query, option) => ({ ...query, ...option.filter }), {})
+}
 
 export default {
   name: 'ListTable',
@@ -126,6 +137,7 @@ export default {
     const { listRoot, fillHeight: viewportFillHeight } = useListTableViewport()
     const resolvedFillHeight = computed(() => props.fillHeight || viewportFillHeight.value)
     return {
+      pageSearch: usePageSearch(() => props.tableConfig.url, props.tableConfig.name, treeFilters),
       treeFilters,
       reportTreeQuery,
       refreshTreeList,
@@ -171,10 +183,7 @@ export default {
   },
   data() {
     const order = this.$route?.params?.order
-    const filterQuery = (this.quickFilters || [])
-      .flatMap((category) => category.options)
-      .filter((option) => option.active)
-      .reduce((query, option) => ({ ...query, ...option.filter }), {})
+    const filterQuery = defaultQuickQuery(this.quickFilters)
     let extraQuery = {
       ...filterQuery,
       ...(order && { order })
@@ -380,6 +389,18 @@ export default {
     }
   },
   watch: {
+    // Some pages assign their resource in mounted(). Restart the toolbar
+    // only for a different resource, never for a new tree/query string.
+    'pageSearch.key'() {
+      if (!this.hasActions) return
+      this.actionInit = false
+      this.searchFields = []
+      this.searchQuery = {}
+      this.standaloneQuery = {}
+      this.columnQuery = {}
+      this.filterQuery = defaultQuickQuery(this.quickFilters)
+      this.updateInitQuery()
+    },
     treeCondition(condition, previous) {
       if (!condition || _.isEqual(condition.snapshot, previous?.snapshot)) return
       const fields = condition.fields
@@ -442,7 +463,7 @@ export default {
       const currentRouteKey = this.getActivationRouteKey()
       this.activationRoutes[tableResourceKey] = currentRouteKey
 
-      if (this.activationRefresh === 'never') {
+      if (this.activationRefresh === 'never' || this.$refs.tableAction?.applyingSearchPreset) {
         return
       }
       if (

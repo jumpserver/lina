@@ -11952,6 +11952,16 @@ sources:
   SearchExactPlaceholder:
     pt_br: 170a0cec429e49
     vi: 170a0cec429e49
+  SearchForgetFilters:
+    es: 20469dbd5bdeb
+    fr: 20469dbd5bdeb
+    ja: 20469dbd5bdeb
+    ko: 20469dbd5bdeb
+    pt_br: 20469dbd5bdeb
+    ru: 20469dbd5bdeb
+    vi: 20469dbd5bdeb
+    zh: 20469dbd5bdeb
+    zh_hant: 20469dbd5bdeb
   SearchHintAnd:
     es: 1ab04596498d16
     fr: 1ab04596498d16
@@ -12199,6 +12209,16 @@ sources:
     vi: 1071a7d5b58834
     zh: 1071a7d5b58834
     zh_hant: 1071a7d5b58834
+  SearchRememberFilters:
+    es: 3a4694be16251
+    fr: 3a4694be16251
+    ja: 3a4694be16251
+    ko: 3a4694be16251
+    pt_br: 3a4694be16251
+    ru: 3a4694be16251
+    vi: 3a4694be16251
+    zh: 3a4694be16251
+    zh_hant: 3a4694be16251
   SearchStartsWithPlaceholder:
     pt_br: 1ae924e8274b45
     vi: 1ae924e8274b45

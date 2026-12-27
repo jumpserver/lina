@@ -5786,5 +5786,7 @@
   "LabelResourceAllPages": "Applies to all pages of the current results in this column",
   "LabelPreviewName": "Preview name",
   "LabelPreviewValue": "Preview value",
-  "LabelResourceBulkLimit": "Up to {limit} resources at a time. Narrow your search"
+  "LabelResourceBulkLimit": "Up to {limit} resources at a time. Narrow your search",
+  "SearchRememberFilters": "Remember filters on this page",
+  "SearchForgetFilters": "Stop remembering filters on this page"
 }

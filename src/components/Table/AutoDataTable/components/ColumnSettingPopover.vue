@@ -132,7 +132,7 @@
             v-button-tooltip="item.pinAction"
             @click.stop="togglePin(item.prop, $event)"
           >
-            <svg-icon icon-class="list-pin" />
+            <svg-icon :icon-class="item.pinned ? 'list-pin-filled' : 'list-pin'" />
           </button>
         </div>
         <div v-if="!matches.length" class="column-settings__empty" role="status">
@@ -766,10 +766,6 @@ $secondary-size: 11px;
 
   &__pin {
     font-size: 15px;
-
-    &.is-pinned {
-      color: var(--el-color-primary);
-    }
 
     &:hover,
     &:focus-visible {

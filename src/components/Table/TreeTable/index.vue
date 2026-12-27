@@ -576,8 +576,15 @@ export default {
         })
       }
       this.$emit('tree-init-finish', tree)
-      if (tree && this.pendingTreeFilter?.loadingTree === tree) {
-        this.pendingTreeFilter.finish(tree)
+      // NodeAssetTree and UserTree forward the inner XTree's ready event.
+      // Selection and path loading belong to the outer data-source adapter.
+      const pending = this.pendingTreeFilter
+      if (
+        this.filterTree &&
+        pending &&
+        (!pending.view || pending.loadingTree === this.filterTree)
+      ) {
+        pending.finish(this.filterTree)
       }
     },
     toggleSidebar(event) {
@@ -664,7 +671,7 @@ export default {
       this.filterTree = tree
       this.$emit('active-tree-ready', event)
       const pending = this.pendingTreeFilter
-      if (pending?.view !== name) return
+      if (!pending || (pending.view && pending.view !== name)) return
       // The enter transition can finish before the first root request.
       if (tree.structureLoading && !tree.getNodes()?.length) pending.loadingTree = tree
       else pending.finish(tree)
@@ -737,11 +744,16 @@ export default {
       if (this.treeMoveLocked) return false
       if (!snapshot) return this.clearTreeFilter()
       let tree = this.filterTree
-      if (snapshot.view && snapshot.view !== this.treeTabConfig.activeMenu) {
+      const changeView = snapshot.view && snapshot.view !== this.treeTabConfig.activeMenu
+      if (changeView) {
         const available = this.treeTabConfig.submenu?.some(
           (item) => item.name === snapshot.view && !item.disabled
         )
         if (!available) return false
+      }
+      // A pinned search can arrive before the active tree's first render
+      // or before its root page. Reuse the same readiness events as presets.
+      if (changeView || !tree || (tree.structureLoading && !tree.getNodes()?.length)) {
         tree = await new Promise((resolve) => {
           const finish = (value) => {
             clearTimeout(timer)
@@ -749,10 +761,15 @@ export default {
             resolve(value)
           }
           const timer = setTimeout(() => finish(null), 3000)
-          this.pendingTreeFilter = { view: snapshot.view, finish }
-          this.$refs.AutoDataZTree?.handleTreeViewChange?.(snapshot.view)
+          this.pendingTreeFilter = {
+            view: snapshot.view,
+            loadingTree: changeView ? null : tree,
+            finish
+          }
+          if (changeView) this.$refs.AutoDataZTree?.handleTreeViewChange?.(snapshot.view)
         })
       }
+      if (!tree) return false
       let node = findTreeNode(tree, snapshot, this.nodeMatches)
       if (!node && snapshot.assetScope && snapshot.name && tree === this.filterTree) {
         node = await this.prepareFilterNode(snapshot)

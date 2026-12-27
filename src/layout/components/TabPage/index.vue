@@ -217,6 +217,7 @@ export default {
   provide() {
     return {
       tabPageHeadingOwned: true,
+      getListPageTab: () => this.activeTab,
       willChangePageTab: (query) => this.getPropActiveTab(query) !== this.activeTab,
       // Only the outer TabPage owns drawerTab; tabs nested inside its content
       // keep their own local state.

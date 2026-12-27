@@ -471,6 +471,9 @@ export default {
     }
   },
   computed: {
+    structureLoading() {
+      return this.$refs.tree?.structureLoading
+    },
     treeSetting() {
       return createXTreeSetting({
         showCollapse: true,

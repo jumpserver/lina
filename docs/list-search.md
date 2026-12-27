@@ -55,6 +55,14 @@
 
 “已保存”使用浏览器本地存储，“最近搜索”仅保留在当前浏览器会话中。存储键包含当前用户、请求实际使用的组织和列表标识。旧版仅按路径保存的数据提供兼容读取。载入前检查字段、选项和组合是否仍有效。组织切换与带 `oid` 的链接按请求层的组织规则处理。搜索历史不跨浏览器同步。
 
+### 记住本页筛选
+
+条件栏里的图钉位于清除按钮左侧，默认关闭。关闭时，刷新页面或切换回来会重新使用列表的默认条件，例如资产授权默认显示有效规则。带有明确筛选条件的链接优先使用链接中的条件。
+
+点击图钉后，当前浏览器会记住本页已生效的条件和排列顺序，之后的筛选变化也会自动更新。未提交的输入、被拒绝的搜索和分页位置不写入记录。图钉按用户、组织、页面、页签和列表分别保存，不会修改星标收藏。
+
+搜索图钉只出现在条件栏，始终使用灰色。默认空心，针尖朝左下方。悬停时只变为实心，方向不变，不加背景。点击钉住后针尖竖直向下，保持实心，仍可随时修改或删除条件。清空时会记住空筛选，条件栏随之收起。再次筛选时图钉会随条件栏一起出现。关闭图钉只删除这份本地记录，当前列表保持原样，下次进入时恢复默认条件。
+
 ### 节点与标签
 
 - 左侧点节点会更新列表并展示“节点、名称、直接资产或所有资产”。悬停查看完整路径。右侧切换范围始终更新查询，仅在开启树表联动时同步改变左侧选择。树加载和翻页见[树加载说明](tree-loading.md)。
@@ -105,6 +113,7 @@
 | [字段映射](../src/components/Table/TagSearch/fields.js)、[表达式](../src/components/Table/TagSearch/expression.js)、[分组](../src/components/Table/TagSearch/logic.js)、[关键词](../src/components/Table/TagSearch/keywords.js) | 将显示名和参数分开，负责解析、校验、分组、序列化和回显。静态数据使用 [staticRows](../src/components/Table/TagSearch/staticRows.js) 在本地过滤 |
 | [TableAction](../src/components/Table/ListTable/TableAction/index.vue) 与 [conditions](../src/components/Table/ListTable/TableAction/conditions.js) | 汇总各入口，处理冲突、顺序、移除和列表查询 |
 | [ConditionBar](../src/components/Table/ListTable/TableAction/ConditionBar.vue)、[FilterMenu](../src/components/Table/ListTable/TableAction/FilterMenu.vue)、[searchPresets](../src/components/Table/ListTable/TableAction/searchPresets.js) | 展示生效条件、更多搜索、保存和恢复 |
+| [SearchPinIcon](../src/components/Table/ListTable/TableAction/SearchPinIcon.vue) 与 [usePageSearch](../src/components/Table/usePageSearch.js) | 显示条件栏图钉状态，按列表独立保存筛选，在首次查询前恢复 |
 | [TreeTable](../src/components/Table/TreeTable/selection.js)、[LabelPicker](../src/components/Table/LabelPicker/index.vue)、[labelSelector](../src/components/Table/labelSelector.js)、[ILabel](../src/components/Widgets/ILabel/index.vue) | 节点与标签选择、标签筛选和绑定、名称和值的统一显示 |
 | [BindingDialog](../src/components/Table/LabelPicker/BindingDialog.vue)、[QuickCreate](../src/components/Table/LabelPicker/QuickCreate.vue)、[LabelListLink](../src/components/Table/LabelPicker/LabelListLink.vue) | 管理单个资源的已选标签、快速创建草稿和标签列表入口。网域详情中的网关列表也通过标准标签列进入 |
 | [LabelColorInput](../src/components/Widgets/ILabel/LabelColorInput.vue)、[LabelPalette](../src/components/Widgets/ILabel/LabelPalette.vue)、[LabelColorCell](../src/views/labels/LabelColorCell.vue) | 复用输入、预览、随机换色和色板，颜色列只在确认时提交 |
@@ -137,4 +146,4 @@ Core 依据当前视图的过滤定义检查字段名、操作符和值类型。
 1. 远程列表在 Core 的过滤器中声明类型、名称、可用操作及必要提示。名称和 ID 共用参数时使用 `ResourceFilter` 与 `display_labels`，需要范围时声明依赖关系。
 2. 使用 Lina 标准列表搜索入口。根据元数据决定是否提供字段、快捷项、标签、节点和 OR。新增特有字段时在 [fieldIcon](../src/components/Table/TagSearch/fieldIcon.js) 复用对应资源图标。独立自绘且未接入表格组件的页面需显式接入。
 3. 验证键盘、中文和英文名称、浅色和深色、窄屏、同字段替换、组合保留、空输入、无效值、跨组织恢复、只读权限和分页。对比条件栏、请求参数与真实结果。
-4. 部署时先更新 Core 再更新 Lina，避免新客户端拿到旧的元数据。此功能不新增数据库表、字段、索引或迁移。已保存和最近搜索留在浏览器端。
+4. 部署时先更新 Core 再更新 Lina，避免新客户端拿到旧的元数据。此功能不新增数据库表、字段、索引或迁移。本页筛选、已保存和最近搜索留在浏览器端。

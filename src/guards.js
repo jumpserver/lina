@@ -10,6 +10,7 @@ import { scopedLocalStorage as localStorage } from '@/utils/storage'
 import i18n from '@/i18n/i18n'
 import { isPageLoadError } from '@/libs/errors/page-load'
 import { message } from '@/utils/vue/message'
+import { withoutTransientTree } from '@/utils/vue/treeQuery'
 
 router.onError((error) => {
   console.error('Route navigation error:', error)
@@ -23,6 +24,10 @@ function beforeRouteChange(to, from) {
 }
 
 router.beforeEach(async (to, from) => {
+  // Refresh and browser Back both revisit the history entry written by
+  // the tree. Pasted links have no such marker and retain their filters.
+  const page = withoutTransientTree(to)
+  if (page) return page
   // start progress bar
   // NProgress.start()
   try {

@@ -161,7 +161,7 @@
                     @click.stop="$emit('column-pin-toggle', col.prop)"
                     @mousedown.stop
                   >
-                    <svg-icon icon-class="list-pin" />
+                    <svg-icon :icon-class="col.pinState.pinned ? 'list-pin-filled' : 'list-pin'" />
                   </button>
                   <span
                     v-if="tableAttrs.border"
@@ -2039,7 +2039,6 @@ export default {
     &.is-pinned {
       visibility: visible;
       opacity: 1;
-      color: var(--el-color-primary);
     }
   }
 

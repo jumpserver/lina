@@ -4,6 +4,7 @@ import { validSearchConditions } from '../../TagSearch/expression.js'
 import { groupSubmissions } from '../../TagSearch/logic.js'
 
 const saved = new ObjectLocalStorage('tableSearchPresets')
+const pinned = new ObjectLocalStorage('tablePinnedSearches')
 const recentKey = (key) => 'tableRecentSearches:' + key
 const recentLimit = 5
 const isRecord = (item) => !!item && typeof item === 'object' && !Array.isArray(item)
@@ -11,12 +12,9 @@ const withItems = (items, valid) => items == null || (Array.isArray(items) && it
 
 // Preferences are local data, not an API response. Inspect their structure
 // before rendering. An obsolete field should still be visible and removable.
-function isPreset(item) {
+function isSnapshot(item) {
   return (
-    item?.id &&
-    typeof item.name === 'string' &&
-    item.name.trim() &&
-    (item.summary == null || typeof item.summary === 'string') &&
+    isRecord(item) &&
     withItems(item.tagConditions, (tag) => typeof tag?.key === 'string' && tag.key) &&
     withItems(
       item.labelSelection,
@@ -34,7 +32,17 @@ function isPreset(item) {
     (item.treeSelection == null || isRecord(item.treeSelection)) &&
     (item.dateSelection == null ||
       (item.dateSelection.length === 2 &&
-        withItems(item.dateSelection, (v) => Number.isFinite(Date.parse(v))))) &&
+        withItems(item.dateSelection, (v) => Number.isFinite(Date.parse(v)))))
+  )
+}
+
+function isPreset(item) {
+  return (
+    isSnapshot(item) &&
+    item.id &&
+    typeof item.name === 'string' &&
+    item.name.trim() &&
+    (item.summary == null || typeof item.summary === 'string') &&
     (item.tagConditions?.length ||
       item.labelSelection?.length ||
       item.quickFilters?.length ||
@@ -43,6 +51,30 @@ function isPreset(item) {
       item.treeSelection ||
       item.dateSelection)
   )
+}
+
+// An intentionally empty search overrides a page's default quick filters.
+// Only explicit unpinning removes the record.
+export function loadPinnedSearch(key) {
+  const item = pinned.get(key)
+  // Unlike older named presets, the pin always has all five arrays. A
+  // partial record must not be mistaken for an intentional empty search.
+  if (
+    !isSnapshot(item) ||
+    !Array.isArray(item.conditionOrder) ||
+    !item.conditionOrder.every((id) => typeof id === 'string') ||
+    !Array.isArray(item.tagConditions) ||
+    !Array.isArray(item.labelSelection) ||
+    !Array.isArray(item.columnFilters) ||
+    !Array.isArray(item.quickFilters)
+  ) {
+    return null
+  }
+  return item
+}
+
+export function storePinnedSearch(key, snapshot) {
+  return pinned.set(key, snapshot || undefined)
 }
 
 export function loadPresets(key, legacyPath) {

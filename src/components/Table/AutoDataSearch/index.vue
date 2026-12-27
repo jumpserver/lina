@@ -135,8 +135,8 @@ export default {
       const issue = this.$refs.tagSearch?.handleConfirm({ conditions })
       if (issue) this.$message.warning(this.$t(issue))
     },
-    clearDraft() {
-      this.$refs.tagSearch?.clearDraft()
+    clearDraft(show = true) {
+      this.$refs.tagSearch?.clearDraft(show)
     },
     clearConditions() {
       return this.$refs.tagSearch?.clearConditions()

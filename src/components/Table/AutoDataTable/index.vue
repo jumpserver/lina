@@ -7,6 +7,7 @@
     <div v-loading="loading" class="auto-data-table__content compact-loading">
       <DataTable
         v-bind="$attrs"
+        v-if="!deferRows"
         v-show="!loading"
         ref="dataTable"
         :config="iConfig"
@@ -71,6 +72,7 @@ export default {
     getTreeColumnLayout: { default: null }
   },
   props: {
+    deferRows: Boolean,
     config: {
       type: Object,
       default: () => ({})
@@ -161,6 +163,12 @@ export default {
     },
     sourceConfig(next, previous) {
       if (this.isDeactivated || !next.url) {
+        return
+      }
+      // Restoring a header filter needs the generated columns before the
+      // first row request. Keep the initial query current while it settles.
+      if (this.deferRows && next.url.split('?')[0] === previous?.url?.split('?')[0]) {
+        this.iConfig = { ...this.iConfig, url: next.url, extraQuery: next.extraQuery }
         return
       }
       if (!this.inited) {

@@ -2,13 +2,16 @@
   <div class="el-card-table">
     <TableAction
       v-bind="headerActions"
+      :key="pageSearch.key"
       ref="tableAction"
+      :page-search="pageSearch"
       :local-data="!!tableConfig.totalData"
       :reload-table="reloadTable"
       :search-table="search"
       :get-table-metadata="tableConfig.totalData ? getLocalMetadata : null"
       :table-url="tableUrl"
       @fields-change="searchFields = new Set($event.map((field) => field.value))"
+      @done="finishInitialSearch"
     />
     <div v-loading="loading" class="compact-loading" :aria-busy="loading">
       <el-row :class="{ 'is-empty': totalData.length === 0 }" class="the-row">
@@ -59,6 +62,7 @@
 
 <script>
 import { filterStaticRows } from '../TagSearch/expression'
+import { usePageSearch } from '../usePageSearch'
 import { mapGetters } from 'vuex'
 import Pagination from '@/components/Table/Pagination'
 import TableAction from '@/components/Table/ListTable/TableAction'
@@ -109,8 +113,12 @@ export default {
       default: ''
     }
   },
+  setup(props) {
+    return { pageSearch: usePageSearch(() => props.tableConfig.url, props.tableConfig.name) }
+  },
   data() {
     return {
+      waitingForSearch: !!this.pageSearch?.initial,
       requestId: 0,
       total: 0,
       totalData: [],
@@ -142,6 +150,12 @@ export default {
     }
   },
   watch: {
+    'pageSearch.key'() {
+      this.page = defaultFirstPage
+      this.extraQuery = {}
+      this.waitingForSearch = !!this.pageSearch.initial
+      if (!this.waitingForSearch) this.loadInitialRows()
+    },
     detailDrawerVisible(visible) {
       // Keep the detail key and context stable through the closing transition.
       if (!visible) this.$store.dispatch('common/leaveDrawer', this.drawerToken)
@@ -158,14 +172,10 @@ export default {
     this.tableActive = false
     this.detailDrawerVisible = false
   },
-  async mounted() {
+  mounted() {
     this.ownerPath = this.$route.path
     eventBus.on('drawer-resource-change', this.onRouteDrawerResourceChange)
-    try {
-      await this.getList()
-    } finally {
-      this.loading = false
-    }
+    if (!this.waitingForSearch) this.loadInitialRows()
   },
   activated() {
     this.tableActive = true
@@ -174,9 +184,21 @@ export default {
       this.skipNextActivate = false
       return
     }
-    this.reloadTable()
+    if (!this.$refs.tableAction?.applyingSearchPreset) this.reloadTable()
   },
   methods: {
+    finishInitialSearch() {
+      if (!this.waitingForSearch) return
+      this.waitingForSearch = false
+      this.loadInitialRows()
+    },
+    async loadInitialRows() {
+      try {
+        await this.getList()
+      } finally {
+        this.loading = false
+      }
+    },
     handleDetailDrawerClosed() {
       if (!this.detailDrawerVisible) this.clearDetailDrawer()
     },
@@ -261,7 +283,7 @@ export default {
     search(attrs) {
       this.extraQuery = attrs
       this.page = defaultFirstPage
-      this.getList()
+      if (!this.waitingForSearch) this.getList()
     },
     handleSizeChange(val) {
       this.page = defaultFirstPage

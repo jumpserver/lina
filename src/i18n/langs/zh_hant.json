@@ -5791,5 +5791,7 @@
   "LabelResourceAllPages": "套用至本欄目前搜尋結果的所有分頁",
   "LabelPreviewName": "標籤預覽名稱",
   "LabelPreviewValue": "標籤預覽值",
-  "LabelResourceBulkLimit": "一次最多可處理 {limit} 筆，請縮小搜尋範圍"
+  "LabelResourceBulkLimit": "一次最多可處理 {limit} 筆，請縮小搜尋範圍",
+  "SearchRememberFilters": "記住本頁篩選條件",
+  "SearchForgetFilters": "不再記住本頁篩選條件"
 }

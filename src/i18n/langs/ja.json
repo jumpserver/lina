@@ -5793,5 +5793,7 @@
   "LabelResourceAllPages": "この列の検索結果の全ページに適用されます",
   "LabelPreviewName": "プレビュー名",
   "LabelPreviewValue": "プレビュー値",
-  "LabelResourceBulkLimit": "一度に操作できるのは {limit} 件までです。検索条件を絞り込んでください"
+  "LabelResourceBulkLimit": "一度に操作できるのは {limit} 件までです。検索条件を絞り込んでください",
+  "SearchRememberFilters": "このページの絞り込み条件を記憶",
+  "SearchForgetFilters": "このページの絞り込み条件の記憶を解除"
 }

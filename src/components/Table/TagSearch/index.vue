@@ -670,8 +670,8 @@ export default {
     handleTagClose(key) {
       return this.removeConditions([key])
     },
-    clearDraft() {
-      this.$refs.editor.reset(true)
+    clearDraft(show = true) {
+      this.$refs.editor.reset(show)
     },
     clearConditions() {
       this.$refs.editor.reset()

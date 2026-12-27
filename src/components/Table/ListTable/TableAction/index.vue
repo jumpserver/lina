@@ -161,7 +161,11 @@
       v-if="activeSearchConditions.length"
       :conditions="activeSearchConditions"
       :preset="matchedPreset"
-      :save-disabled="!!pendingSearch || searchRejected"
+      :pinned="pinned"
+      :save-disabled="
+        !initializationDone || applyingSearchPreset || !!pendingSearch || searchRejected
+      "
+      @toggle-pin="toggleSearchPin"
       @edit="editSearchCondition"
       @remove="removeSearchCondition"
       @clear="clearAllSearchConditions"
@@ -172,6 +176,7 @@
 </template>
 <script>
 import * as _ from 'lodash-es'
+import { computed, shallowRef } from 'vue'
 import inputModality from '@/components/Settings/inputModality'
 import {
   canUseSearchShortcut,
@@ -196,9 +201,18 @@ import { getRecentDateRange } from '@/utils/common/time'
 import LabelSearch from '@/components/Table/ListTable/TableAction/LabelSearch.vue'
 import { labelCondition, labelTitle } from '../../labelSelector'
 import { searchScope } from '../../searchScope'
+import { usePageSearch } from '../../usePageSearch'
 import NodeSearch from '@/components/Table/ListTable/TableAction/NodeSearch.vue'
 import { conditionScope, orderConditions, tagItems } from './conditions'
-import { loadPresets, loadRecent, presetCriteria, storePresets, storeRecent } from './searchPresets'
+import {
+  loadPinnedSearch,
+  loadPresets,
+  loadRecent,
+  presetCriteria,
+  storePinnedSearch,
+  storePresets,
+  storeRecent
+} from './searchPresets'
 
 const defaultTrue = { type: Boolean, default: true }
 const defaultFalse = { type: Boolean, default: false }
@@ -231,6 +245,7 @@ export default {
     'select-tree-filter'
   ],
   props: {
+    pageSearch: { type: Object, default: null },
     columnConditions: { type: Array, default: () => [] },
     restoreListFilters: { type: Function, default: null },
     treeCondition: { type: Object, default: null },
@@ -288,6 +303,13 @@ export default {
       default: () => []
     }
   },
+  setup(props) {
+    const standalone = !props.pageSearch && usePageSearch(() => props.tableUrl)
+    return {
+      searchPage: computed(() => props.pageSearch || standalone.value),
+      pinnedSnapshot: shallowRef(null)
+    }
+  },
   data() {
     return {
       keyword: '',
@@ -312,6 +334,9 @@ export default {
       nodeCondition: null,
       nodeSelectionSnapshot: null,
       savedSearchPresets: [],
+      inactive: false,
+      pageDefaults: null,
+      linkedSearch: false,
       applyingSearchPreset: false,
       moreSearchShortcut,
       filterMenuVisible: false,
@@ -367,6 +392,9 @@ export default {
     },
     scopedStorageKey() {
       return searchScope(this.$route, this.$store.getters) + ':' + this.searchPresetStorageKey
+    },
+    pinned() {
+      return !!this.pinnedSnapshot
     },
     hasFilterMenu() {
       return !!(
@@ -542,6 +570,7 @@ export default {
       immediate: true,
       handler(items) {
         this.activeSearchConditions = orderConditions(items, this.activeSearchConditions)
+        this.syncPinnedSearch()
       }
     },
     selectedRows: {
@@ -576,6 +605,18 @@ export default {
   },
   activated() {
     this.scheduleSearchLayout()
+    if (!this.inactive) return
+    this.inactive = false
+    if (this.initializationDone) {
+      const snapshot =
+        this.linkedSearch && !this.pinned ? null : loadPinnedSearch(this.searchPage.key)
+      this.restorePageSearch(snapshot)
+    }
+  },
+  deactivated() {
+    this.inactive = true
+    this.filterMenuVisible = false
+    this.$refs.autoDataSearch?.clearDraft(false)
   },
   beforeUnmount() {
     this.treeLayout?.release()
@@ -764,12 +805,26 @@ export default {
       const visible = slots >= secondary.length ? secondary.length : Math.max(0, slots - 1)
       this.setOverflowTools(this.compactActions ? secondary : secondary.slice(visible))
     },
-    completeInitialization() {
-      if (this.initializationDone) {
-        return
+    async completeInitialization() {
+      if (this.initializationDone) return
+      try {
+        // Quick filters and URL tags may mount in different ticks. Defaults
+        // belong to the page, including an explicit link to a filtered list.
+        const snapshot = this.searchPage.initial
+        if (!this.hasSearch && snapshot?.columnFilters?.length) await this.getTableMetadata?.()
+        await this.$nextTick()
+        this.pageDefaults = _.cloneDeep(this.getSearchPresetPayload())
+        this.linkedSearch =
+          this.searchPage.linkedTree ||
+          !!(this.searchConfig.getUrlQuery && this.tagConditions.length)
+        if (snapshot && !this.linkedSearch) {
+          await this.restorePageSearch(snapshot)
+          await this.$nextTick()
+        }
+      } finally {
+        this.initializationDone = true
+        this.$emit('done')
       }
-      this.initializationDone = true
-      this.$emit('done')
     },
     handleSearchReady() {
       this.completeInitialization()
@@ -824,8 +879,12 @@ export default {
     // persist a rejected query or evict a valid entry while a request is pending.
     finishSearch(error) {
       const item = this.pendingSearch
+      // Clearing a rejected query also needs a successful response before
+      // it may replace the last valid pin, but creates no recent search.
+      const waitingForPin = this.pinned && (item || this.searchRejected)
       this.pendingSearch = null
       this.searchRejected = [400, 422].includes(error?.response?.status)
+      if (waitingForPin && !error) this.$nextTick(this.syncPinnedSearch)
       if (!item || error) return
       this.updateRecentSearches([
         item,
@@ -1066,19 +1125,63 @@ export default {
         nodeSelection: this.nodeSelectionSnapshot,
         quickFilters: this.activeQuickFilters.map((option) => option.filter),
         columnFilters: this.columnConditions.map(({ key, value }) => ({ key, value })),
-        treeSelection: this.treeCondition?.snapshot,
+        treeSelection: this.treeCondition?.snapshot || null,
         dateSelection: this.dateSelection
       }
     },
-    saveSearchPreset(name) {
+    async restorePageSearch(snapshot) {
+      const target = snapshot || this.pageDefaults
+      this.pinnedSnapshot = null
+      if (!target || (snapshot?.tagConditions.length && !this.searchFields)) return
+      if (!_.isEqual(target, this.getSearchPresetPayload())) {
+        const restored = await this.applySearchPreset(target)
+        // A slow or unavailable tree can be retried on the next visit.
+        if (!restored) return
+      }
+      if (snapshot) this.pinnedSnapshot = _.cloneDeep(this.getSearchPresetPayload())
+    },
+    writeSearchPin(snapshot) {
+      if (!storePinnedSearch(this.searchPage.key, snapshot)) {
+        this.$message({ type: 'error', message: this.$t('SearchPresetStorageFailed') })
+        return
+      }
+      this.pinnedSnapshot = _.cloneDeep(snapshot)
+    },
+    toggleSearchPin() {
+      if (this.pinned) this.writeSearchPin(null)
+      else if (this.canSaveSearch()) this.writeSearchPin(this.getSearchPresetPayload())
+    },
+    syncPinnedSearch() {
       if (
-        !this.activeSearchConditions.length ||
-        this.pendingSearch ||
-        this.searchRejected ||
-        (this.tagConditions.length && !validSearchConditions(this.tagConditions, this.searchFields))
+        !this.pinned ||
+        this.inactive ||
+        !this.initializationDone ||
+        this.applyingSearchPreset ||
+        !this.validSearch()
       ) {
         return
       }
+      const snapshot = this.getSearchPresetPayload()
+      if (_.isEqual(snapshot, this.pinnedSnapshot)) return
+      // Don't resurrect a pin removed from another browser tab.
+      if (!loadPinnedSearch(this.searchPage.key)) {
+        this.pinnedSnapshot = null
+        return
+      }
+      this.writeSearchPin(snapshot)
+    },
+    validSearch() {
+      return (
+        !this.pendingSearch &&
+        !this.searchRejected &&
+        (!this.tagConditions.length || validSearchConditions(this.tagConditions, this.searchFields))
+      )
+    },
+    canSaveSearch() {
+      return this.activeSearchConditions.length && this.validSearch()
+    },
+    saveSearchPreset(name) {
+      if (!this.canSaveSearch()) return
       const existing = this.savedSearchPresets.find((preset) => preset.name === name)
       const preset = {
         id: existing?.id || String(Date.now()),
@@ -1092,7 +1195,10 @@ export default {
     async applySearchPreset(preset) {
       if (this.applyingSearchPreset) return
       const tags = preset?.tagConditions || []
-      const unavailable = () => this.$message.warning(this.$t('SearchPresetUnavailable'))
+      const unavailable = () => {
+        this.$message.warning(this.$t('SearchPresetUnavailable'))
+        return false
+      }
       const search = this.$refs.autoDataSearch
       const nodes = this.$refs.nodeSearch
       // Validate the whole preset before clearing anything. Dropping one
@@ -1130,12 +1236,16 @@ export default {
           this.conditionItems,
           ids.map((id) => ({ id }))
         )
-        this.activePreset = preset
+        this.activePreset = preset?.id ? preset : null
         applied = true
       } finally {
         this.applyingSearchPreset = false
-        if (applied) this.searchWithFilters()
+        if (applied) {
+          this.searchWithFilters()
+          this.syncPinnedSearch()
+        }
       }
+      return applied
     },
     removeSearchPreset(id) {
       const remaining = this.savedSearchPresets.filter((preset) => preset.id !== id)
