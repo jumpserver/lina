@@ -131,7 +131,7 @@
       </div>
 
       <template #footer>
-        <el-button @click="closeDialog">{{ $t('Cancel') }}</el-button>
+        <el-button class="dialog-cancel-action" @click="closeDialog">{{ $t('Cancel') }}</el-button>
         <el-button
           :disabled="!canGenerate"
           :loading="generating"

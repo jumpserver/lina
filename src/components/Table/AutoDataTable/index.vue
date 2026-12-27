@@ -7,6 +7,7 @@
     <div v-loading="loading" class="auto-data-table__content compact-loading">
       <DataTable
         v-bind="$attrs"
+        v-if="!deferRows"
         v-show="!loading"
         ref="dataTable"
         :config="iConfig"
@@ -71,10 +72,12 @@ export default {
     getTreeColumnLayout: { default: null }
   },
   props: {
+    deferRows: Boolean,
     config: {
       type: Object,
       default: () => ({})
     },
+    excludedFilters: { type: Array, default: () => [] },
     filterTable: {
       type: Function,
       default: () => ({})
@@ -160,6 +163,12 @@ export default {
     },
     sourceConfig(next, previous) {
       if (this.isDeactivated || !next.url) {
+        return
+      }
+      // Restoring a header filter needs the generated columns before the
+      // first row request. Keep the initial query current while it settles.
+      if (this.deferRows && next.url.split('?')[0] === previous?.url?.split('?')[0]) {
+        this.iConfig = { ...this.iConfig, url: next.url, extraQuery: next.extraQuery }
         return
       }
       if (!this.inited) {
@@ -673,10 +682,10 @@ export default {
         Object.entries(actionMeta).map(([name, value]) => [name, { ...value }])
       )
       for (const name of Object.keys(filters)) {
-        if (!meta[name]) {
+        if (!meta[name] || this.excludedFilters?.includes(name)) {
           continue
         }
-        meta[name].filter = true
+        meta[name].filter = filters[name]
       }
       for (const { name } of ordering.fields || []) {
         if (name && meta[name]) {

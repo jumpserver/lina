@@ -18,7 +18,9 @@
       class="importTable"
     />
     <div class="import-footer">
-      <el-button v-if="showCancel" @click="performCancel">{{ $t('Cancel') }}</el-button>
+      <el-button class="dialog-cancel-action" v-if="showCancel" @click="performCancel">{{
+        $t('Cancel')
+      }}</el-button>
       <el-button v-show="!disableImportBtn" type="primary" @click="performImportAction">
         {{ importActionTitle }}
       </el-button>

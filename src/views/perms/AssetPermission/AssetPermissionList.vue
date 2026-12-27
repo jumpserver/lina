@@ -80,7 +80,7 @@ export default {
               }
             },
             {
-              label: this.$t('NoResource'),
+              label: this.$t('PermissionFilter.Incomplete'),
               help: this.$t('PermissionFilter.NoResourceHelp'),
               filter: {
                 is_no_resource: true
@@ -192,7 +192,7 @@ export default {
         }
       },
       headerActions: {
-        searchConfig: { excludeFields: ['include_inherited'] },
+        searchConfig: { getUrlQuery: true, excludeFields: ['all', 'include_inherited'] },
         hasLabelSearch: true,
         hasBulkDelete: true,
         hasBulkUpdate: true,

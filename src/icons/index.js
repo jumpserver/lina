@@ -1,3 +1,4 @@
+import PlatformIcon from '@/components/Widgets/PlatformIcon.vue'
 import SvgIcon from '@/components/Widgets/SvgIcon' // svg component
 
 const svgModules = import.meta.glob('./svg/*.svg', {
@@ -61,6 +62,7 @@ function mountSprite() {
 
 export function installSvgIcon(app) {
   app.component('SvgIcon', SvgIcon)
+  app.component('PlatformIcon', PlatformIcon)
   mountSprite()
 }
 

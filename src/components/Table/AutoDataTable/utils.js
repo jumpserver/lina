@@ -67,13 +67,11 @@ export function orderActionColumn(columns, position = 'end') {
   return position === 'start' ? [actionColumn, ...otherColumns] : [...otherColumns, actionColumn]
 }
 
-export function orderPrimaryColumns(columns) {
+export function orderPrimaryColumns(columns, names = primaryColumnNames) {
   const getColumnName = (column) => (typeof column === 'object' ? column?.prop : column)
   return [
-    ...primaryColumnNames.flatMap((name) =>
-      columns.filter((column) => getColumnName(column) === name)
-    ),
-    ...columns.filter((column) => !primaryColumnNames.includes(getColumnName(column)))
+    ...names.flatMap((name) => columns.filter((column) => getColumnName(column) === name)),
+    ...columns.filter((column) => !names.includes(getColumnName(column)))
   ]
 }
 
@@ -207,7 +205,7 @@ export class TableColumnsGenerator {
       configColumns = [...configColumns.filter((i) => i !== 'actions'), 'actions']
     }
     configColumns = orderActionColumn(
-      orderPrimaryColumns(configColumns),
+      orderPrimaryColumns(configColumns, config.primaryColumnNames),
       config.actionsColumnPosition
     )
 
@@ -538,10 +536,9 @@ export class TableColumnsGenerator {
 
   addFilterIfNeed(col) {
     if (col.prop) {
-      const column = this.meta[col.prop] || {}
-      if (!column.filter) {
-        return col
-      }
+      const meta = this.meta[col.prop] || {}
+      if (!meta.filter || meta.filter.operators?.length === 0 || col.prop === 'actions') return col
+      const column = { ...meta, ...meta.filter }
       if (column.type === 'boolean') {
         col.filters = [
           { text: i18n.t('Yes'), value: true },
@@ -550,7 +547,7 @@ export class TableColumnsGenerator {
         col.sortable = false
         col['column-key'] = col.prop
       }
-      if (column.type === 'choice' && column.choices) {
+      if (['choice', 'labeled_choice'].includes(column.type) && column.choices?.length) {
         col.filters = column.choices.map((item) => {
           if (typeof item.value === 'boolean') {
             if (item.value) {

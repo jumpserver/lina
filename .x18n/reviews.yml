@@ -3443,6 +3443,16 @@ sources:
   BaseTickets:
     pt_br: 54f2e3910d34c
     vi: 54f2e3910d34c
+  BindLabel:
+    es: 1f35106f5564ce
+    fr: 1f35106f5564ce
+    ja: 1f35106f5564ce
+    ko: 1f35106f5564ce
+    pt_br: 1f35106f5564ce
+    ru: 1f35106f5564ce
+    vi: 1f35106f5564ce
+    zh: 1f35106f5564ce
+    zh_hant: 1f35106f5564ce
   BlockedIPS:
     es: 67653e20ecf
     pt_br: 67653e20ecf
@@ -6782,6 +6792,16 @@ sources:
   IntegrationDocsRotationLink:
     pt_br: 19044596c97672
     vi: 19044596c97672
+  InvalidLabelColor:
+    es: 13782791311c69
+    fr: 13782791311c69
+    ja: 13782791311c69
+    ko: 13782791311c69
+    pt_br: 13782791311c69
+    ru: 13782791311c69
+    vi: 13782791311c69
+    zh: 13782791311c69
+    zh_hant: 13782791311c69
   IsAlwaysUpdateHelpTip:
     pt_br: 2281c82cad762
     vi: 2281c82cad762
@@ -6912,6 +6932,26 @@ sources:
     fr: 1972aa36a407c4
     pt_br: 1972aa36a407c4
     vi: 1972aa36a407c4
+  LabelFilterSearch:
+    es: 1a1ae886630728
+    fr: 1a1ae886630728
+    ja: 1a1ae886630728
+    ko: 1a1ae886630728
+    pt_br: 1a1ae886630728
+    ru: 1a1ae886630728
+    vi: 1a1ae886630728
+    zh: 1a1ae886630728
+    zh_hant: 1a1ae886630728
+  LabelFilterTitle:
+    es: ae7dca15222df
+    fr: ae7dca15222df
+    ja: ae7dca15222df
+    ko: ae7dca15222df
+    pt_br: ae7dca15222df
+    ru: ae7dca15222df
+    vi: ae7dca15222df
+    zh: ae7dca15222df
+    zh_hant: ae7dca15222df
   LabelInputFormatValidation:
     es: 7eb9e58fe7794
     fr: 7eb9e58fe7794
@@ -6922,6 +6962,56 @@ sources:
     vi: 7eb9e58fe7794
     zh: 7eb9e58fe7794
     zh_hant: 1cdf57730d6639
+  LabelPreviewName:
+    es: 42316a1b5fa35
+    fr: 42316a1b5fa35
+    ja: 42316a1b5fa35
+    ko: 42316a1b5fa35
+    pt_br: 42316a1b5fa35
+    ru: 42316a1b5fa35
+    vi: 42316a1b5fa35
+    zh: 42316a1b5fa35
+    zh_hant: 42316a1b5fa35
+  LabelPreviewValue:
+    es: 139ffc065a057e
+    fr: 139ffc065a057e
+    ja: 139ffc065a057e
+    ko: 139ffc065a057e
+    pt_br: 139ffc065a057e
+    ru: 139ffc065a057e
+    vi: 139ffc065a057e
+    zh: 139ffc065a057e
+    zh_hant: 139ffc065a057e
+  LabelResourceAllPages:
+    es: 85c11b622cae1
+    fr: 85c11b622cae1
+    ja: 85c11b622cae1
+    ko: 85c11b622cae1
+    pt_br: 85c11b622cae1
+    ru: 85c11b622cae1
+    vi: 85c11b622cae1
+    zh: 85c11b622cae1
+    zh_hant: 85c11b622cae1
+  LabelResourceBulkLimit:
+    es: 108fa7631d8092
+    fr: 108fa7631d8092
+    ja: 108fa7631d8092
+    ko: 108fa7631d8092
+    pt_br: 108fa7631d8092
+    ru: 108fa7631d8092
+    vi: 108fa7631d8092
+    zh: 108fa7631d8092
+    zh_hant: 108fa7631d8092
+  LabelResourceSaveFailed:
+    es: b1934407a9ae
+    fr: b1934407a9ae
+    ja: b1934407a9ae
+    ko: b1934407a9ae
+    pt_br: b1934407a9ae
+    ru: b1934407a9ae
+    vi: b1934407a9ae
+    zh: b1934407a9ae
+    zh_hant: b1934407a9ae
   LabelTree:
     es: 1216b6e871848a
     fr: 1216b6e871848a
@@ -7969,6 +8059,16 @@ sources:
     vi: 5c2302da6be8b
   MoreActions:
     ja: 6dc1957854a44
+  MoreSearch:
+    es: f002c2308009
+    fr: f002c2308009
+    ja: f002c2308009
+    ko: f002c2308009
+    pt_br: f002c2308009
+    ru: f002c2308009
+    vi: f002c2308009
+    zh: f002c2308009
+    zh_hant: f002c2308009
   MsgTemplate:
     es: 19eed81a380ed7
     fr: 19eed81a380ed7
@@ -9377,15 +9477,15 @@ sources:
     zh: 68523f80cad79
     zh_hant: 68523f80cad79
   PermissionFilter.Expired:
-    es: 1e51157ed43d7
-    fr: 1e51157ed43d7
-    ja: 1e51157ed43d7
-    ko: 1e51157ed43d7
-    pt_br: 1e51157ed43d7
-    ru: 1e51157ed43d7
-    vi: 1e51157ed43d7
-    zh: 1e51157ed43d7
-    zh_hant: 1e51157ed43d7
+    es: 18177632a09c55
+    fr: 18177632a09c55
+    ja: 18177632a09c55
+    ko: 18177632a09c55
+    pt_br: 18177632a09c55
+    ru: 18177632a09c55
+    vi: 18177632a09c55
+    zh: 18177632a09c55
+    zh_hant: 18177632a09c55
   PermissionFilter.ExpiredHelp:
     es: 3820bebea2b51
     fr: 3820bebea2b51
@@ -9406,6 +9506,16 @@ sources:
     vi: 11c4777fe2bfe3
     zh: 11c4777fe2bfe3
     zh_hant: 11c4777fe2bfe3
+  PermissionFilter.Incomplete:
+    es: 1e57c29a1017c2
+    fr: 1e57c29a1017c2
+    ja: 1e57c29a1017c2
+    ko: 1e57c29a1017c2
+    pt_br: 1e57c29a1017c2
+    ru: 1e57c29a1017c2
+    vi: 1e57c29a1017c2
+    zh: 1e57c29a1017c2
+    zh_hant: 1e57c29a1017c2
   PermissionFilter.InvalidHelp:
     es: 9601d80eff4a4
     fr: 9601d80eff4a4
@@ -10231,6 +10341,376 @@ sources:
     vi: e3aabca43b4b
     zh: e3aabca43b4b
     zh_hant: e3aabca43b4b
+  QuickFilterHelp.AccountDiscovered:
+    es: 91eb53517e9cc
+    fr: 91eb53517e9cc
+    ja: 91eb53517e9cc
+    ko: 91eb53517e9cc
+    pt_br: 91eb53517e9cc
+    ru: 91eb53517e9cc
+    vi: 91eb53517e9cc
+    zh: 91eb53517e9cc
+    zh_hant: 91eb53517e9cc
+  QuickFilterHelp.AccountEmptySecret:
+    es: 190f45e4bf20e3
+    fr: 190f45e4bf20e3
+    ja: 190f45e4bf20e3
+    ko: 190f45e4bf20e3
+    pt_br: 190f45e4bf20e3
+    ru: 190f45e4bf20e3
+    vi: 190f45e4bf20e3
+    zh: 190f45e4bf20e3
+    zh_hant: 190f45e4bf20e3
+  QuickFilterHelp.AccountInactive:
+    es: 25e8c8f0c527f
+    fr: 25e8c8f0c527f
+    ja: 25e8c8f0c527f
+    ko: 25e8c8f0c527f
+    pt_br: 25e8c8f0c527f
+    ru: 25e8c8f0c527f
+    vi: 25e8c8f0c527f
+    zh: 25e8c8f0c527f
+    zh_hant: 25e8c8f0c527f
+  QuickFilterHelp.AccountLoggedIn:
+    es: 44a6bb9eb2d1c
+    fr: 44a6bb9eb2d1c
+    ja: 44a6bb9eb2d1c
+    ko: 44a6bb9eb2d1c
+    pt_br: 44a6bb9eb2d1c
+    ru: 44a6bb9eb2d1c
+    vi: 44a6bb9eb2d1c
+    zh: 44a6bb9eb2d1c
+    zh_hant: 44a6bb9eb2d1c
+  QuickFilterHelp.AccountModified:
+    es: 10b5ed97cff0b6
+    fr: 10b5ed97cff0b6
+    ja: 10b5ed97cff0b6
+    ko: 10b5ed97cff0b6
+    pt_br: 10b5ed97cff0b6
+    ru: 10b5ed97cff0b6
+    vi: 10b5ed97cff0b6
+    zh: 10b5ed97cff0b6
+    zh_hant: 10b5ed97cff0b6
+  QuickFilterHelp.AccountNewRisk:
+    es: cc97ed67bd136
+    fr: cc97ed67bd136
+    ja: cc97ed67bd136
+    ko: cc97ed67bd136
+    pt_br: cc97ed67bd136
+    ru: cc97ed67bd136
+    vi: cc97ed67bd136
+    zh: cc97ed67bd136
+    zh_hant: cc97ed67bd136
+  QuickFilterHelp.AccountOldSecret:
+    es: 16b4020d470698
+    fr: 16b4020d470698
+    ja: 16b4020d470698
+    ko: 16b4020d470698
+    pt_br: 16b4020d470698
+    ru: 16b4020d470698
+    vi: 16b4020d470698
+    zh: 16b4020d470698
+    zh_hant: 16b4020d470698
+  QuickFilterHelp.AccountSecretChanged:
+    es: 9f46048827a25
+    fr: 9f46048827a25
+    ja: 9f46048827a25
+    ko: 9f46048827a25
+    pt_br: 9f46048827a25
+    ru: 9f46048827a25
+    vi: 9f46048827a25
+    zh: 9f46048827a25
+    zh_hant: 9f46048827a25
+  QuickFilterHelp.AccountSecretFailed:
+    es: 46bee104beb34
+    fr: 46bee104beb34
+    ja: 46bee104beb34
+    ko: 46bee104beb34
+    pt_br: 46bee104beb34
+    ru: 46bee104beb34
+    vi: 46bee104beb34
+    zh: 46bee104beb34
+    zh_hant: 46bee104beb34
+  QuickFilterHelp.AccountWeakPassword:
+    es: aa90e264432b5
+    fr: aa90e264432b5
+    ja: aa90e264432b5
+    ko: aa90e264432b5
+    pt_br: aa90e264432b5
+    ru: aa90e264432b5
+    vi: aa90e264432b5
+    zh: aa90e264432b5
+    zh_hant: aa90e264432b5
+  QuickFilterHelp.AllAssetCategories:
+    es: 15acc3ddeb894c
+    fr: 15acc3ddeb894c
+    ja: 15acc3ddeb894c
+    ko: 15acc3ddeb894c
+    pt_br: 15acc3ddeb894c
+    ru: 15acc3ddeb894c
+    vi: 15acc3ddeb894c
+    zh: 15acc3ddeb894c
+    zh_hant: 15acc3ddeb894c
+  QuickFilterHelp.AllTicketStates:
+    es: 621bc6ad0aaf6
+    fr: 621bc6ad0aaf6
+    ja: 621bc6ad0aaf6
+    ko: 621bc6ad0aaf6
+    pt_br: 621bc6ad0aaf6
+    ru: 621bc6ad0aaf6
+    vi: 621bc6ad0aaf6
+    zh: 621bc6ad0aaf6
+    zh_hant: 621bc6ad0aaf6
+  QuickFilterHelp.AllTicketTypes:
+    es: 1d7e51c623d03c
+    fr: 1d7e51c623d03c
+    ja: 1d7e51c623d03c
+    ko: 1d7e51c623d03c
+    pt_br: 1d7e51c623d03c
+    ru: 1d7e51c623d03c
+    vi: 1d7e51c623d03c
+    zh: 1d7e51c623d03c
+    zh_hant: 1d7e51c623d03c
+  QuickFilterHelp.AssetCategory:
+    es: 117b04a4985ab8
+    fr: 117b04a4985ab8
+    ja: 117b04a4985ab8
+    ko: 117b04a4985ab8
+    pt_br: 117b04a4985ab8
+    ru: 117b04a4985ab8
+    vi: 117b04a4985ab8
+    zh: 117b04a4985ab8
+    zh_hant: 117b04a4985ab8
+  QuickFilterHelp.AssetDisabled:
+    es: 32a246df1ef67
+    fr: 32a246df1ef67
+    ja: 32a246df1ef67
+    ko: 32a246df1ef67
+    pt_br: 32a246df1ef67
+    ru: 32a246df1ef67
+    vi: 32a246df1ef67
+    zh: 32a246df1ef67
+    zh_hant: 32a246df1ef67
+  QuickFilterHelp.AssetEnabled:
+    es: 16c3cf5f57b060
+    fr: 16c3cf5f57b060
+    ja: 16c3cf5f57b060
+    ko: 16c3cf5f57b060
+    pt_br: 16c3cf5f57b060
+    ru: 16c3cf5f57b060
+    vi: 16c3cf5f57b060
+    zh: 16c3cf5f57b060
+    zh_hant: 16c3cf5f57b060
+  QuickFilterHelp.AssetNoPermission:
+    es: 5beaecf7e570d
+    fr: 5beaecf7e570d
+    ja: 5beaecf7e570d
+    ko: 5beaecf7e570d
+    pt_br: 5beaecf7e570d
+    ru: 5beaecf7e570d
+    vi: 5beaecf7e570d
+    zh: 5beaecf7e570d
+    zh_hant: 5beaecf7e570d
+  QuickFilterHelp.AssetNotAccessed:
+    es: 1105d9833a5e6e
+    fr: 1105d9833a5e6e
+    ja: 1105d9833a5e6e
+    ko: 1105d9833a5e6e
+    pt_br: 1105d9833a5e6e
+    ru: 1105d9833a5e6e
+    vi: 1105d9833a5e6e
+    zh: 1105d9833a5e6e
+    zh_hant: 1105d9833a5e6e
+  QuickFilterHelp.CreatedWithinDays:
+    es: 1bc1b475ec8cef
+    fr: 1bc1b475ec8cef
+    ja: 1bc1b475ec8cef
+    ko: 1bc1b475ec8cef
+    pt_br: 1bc1b475ec8cef
+    ru: 1bc1b475ec8cef
+    vi: 1bc1b475ec8cef
+    zh: 1bc1b475ec8cef
+    zh_hant: 1bc1b475ec8cef
+  QuickFilterHelp.DiscoveryPending:
+    es: 1c480719bc7835
+    fr: 1c480719bc7835
+    ja: 1c480719bc7835
+    ko: 1c480719bc7835
+    pt_br: 1c480719bc7835
+    ru: 1c480719bc7835
+    vi: 1c480719bc7835
+    zh: 1c480719bc7835
+    zh_hant: 1c480719bc7835
+  QuickFilterHelp.RiskPending:
+    es: 18a51f515e9d4b
+    fr: 18a51f515e9d4b
+    ja: 18a51f515e9d4b
+    ko: 18a51f515e9d4b
+    pt_br: 18a51f515e9d4b
+    ru: 18a51f515e9d4b
+    vi: 18a51f515e9d4b
+    zh: 18a51f515e9d4b
+    zh_hant: 18a51f515e9d4b
+  QuickFilterHelp.TicketApproved:
+    es: 146d5f167014d8
+    fr: 146d5f167014d8
+    ja: 146d5f167014d8
+    ko: 146d5f167014d8
+    pt_br: 146d5f167014d8
+    ru: 146d5f167014d8
+    vi: 146d5f167014d8
+    zh: 146d5f167014d8
+    zh_hant: 146d5f167014d8
+  QuickFilterHelp.TicketClosed:
+    es: b8220358446e4
+    fr: b8220358446e4
+    ja: b8220358446e4
+    ko: b8220358446e4
+    pt_br: b8220358446e4
+    ru: b8220358446e4
+    vi: b8220358446e4
+    zh: b8220358446e4
+    zh_hant: b8220358446e4
+  QuickFilterHelp.TicketError:
+    es: 10579a83bdc07f
+    fr: 10579a83bdc07f
+    ja: 10579a83bdc07f
+    ko: 10579a83bdc07f
+    pt_br: 10579a83bdc07f
+    ru: 10579a83bdc07f
+    vi: 10579a83bdc07f
+    zh: 10579a83bdc07f
+    zh_hant: 10579a83bdc07f
+  QuickFilterHelp.TicketExpired:
+    es: 1350f55b5ecb85
+    fr: 1350f55b5ecb85
+    ja: 1350f55b5ecb85
+    ko: 1350f55b5ecb85
+    pt_br: 1350f55b5ecb85
+    ru: 1350f55b5ecb85
+    vi: 1350f55b5ecb85
+    zh: 1350f55b5ecb85
+    zh_hant: 1350f55b5ecb85
+  QuickFilterHelp.TicketFinished:
+    es: 191b88ad0ee0d4
+    fr: 191b88ad0ee0d4
+    ja: 191b88ad0ee0d4
+    ko: 191b88ad0ee0d4
+    pt_br: 191b88ad0ee0d4
+    ru: 191b88ad0ee0d4
+    vi: 191b88ad0ee0d4
+    zh: 191b88ad0ee0d4
+    zh_hant: 191b88ad0ee0d4
+  QuickFilterHelp.TicketPending:
+    es: 11b29b8e945639
+    fr: 11b29b8e945639
+    ja: 11b29b8e945639
+    ko: 11b29b8e945639
+    pt_br: 11b29b8e945639
+    ru: 11b29b8e945639
+    vi: 11b29b8e945639
+    zh: 11b29b8e945639
+    zh_hant: 11b29b8e945639
+  QuickFilterHelp.TicketRejected:
+    es: 745d5cc26ca24
+    fr: 745d5cc26ca24
+    ja: 745d5cc26ca24
+    ko: 745d5cc26ca24
+    pt_br: 745d5cc26ca24
+    ru: 745d5cc26ca24
+    vi: 745d5cc26ca24
+    zh: 745d5cc26ca24
+    zh_hant: 745d5cc26ca24
+  QuickFilterHelp.TicketType:
+    es: bf0a1c0fcdd19
+    fr: bf0a1c0fcdd19
+    ja: bf0a1c0fcdd19
+    ko: bf0a1c0fcdd19
+    pt_br: bf0a1c0fcdd19
+    ru: bf0a1c0fcdd19
+    vi: bf0a1c0fcdd19
+    zh: bf0a1c0fcdd19
+    zh_hant: bf0a1c0fcdd19
+  QuickFilterHelp.UserDisabled:
+    es: 1146ea5d46fc4d
+    fr: 1146ea5d46fc4d
+    ja: 1146ea5d46fc4d
+    ko: 1146ea5d46fc4d
+    pt_br: 1146ea5d46fc4d
+    ru: 1146ea5d46fc4d
+    vi: 1146ea5d46fc4d
+    zh: 1146ea5d46fc4d
+    zh_hant: 1146ea5d46fc4d
+  QuickFilterHelp.UserExpired:
+    es: 3e1cfaa3961b4
+    fr: 3e1cfaa3961b4
+    ja: 3e1cfaa3961b4
+    ko: 3e1cfaa3961b4
+    pt_br: 3e1cfaa3961b4
+    ru: 3e1cfaa3961b4
+    vi: 3e1cfaa3961b4
+    zh: 3e1cfaa3961b4
+    zh_hant: 3e1cfaa3961b4
+  QuickFilterHelp.UserInactive:
+    es: 12c17756172319
+    fr: 12c17756172319
+    ja: 12c17756172319
+    ko: 12c17756172319
+    pt_br: 12c17756172319
+    ru: 12c17756172319
+    vi: 12c17756172319
+    zh: 12c17756172319
+    zh_hant: 12c17756172319
+  QuickFilterHelp.UserInvalid:
+    es: a4caec259183d
+    fr: a4caec259183d
+    ja: a4caec259183d
+    ko: a4caec259183d
+    pt_br: a4caec259183d
+    ru: a4caec259183d
+    vi: a4caec259183d
+    zh: a4caec259183d
+    zh_hant: a4caec259183d
+  QuickFilterHelp.UserLoginBlocked:
+    es: c13bca33a9fda
+    fr: c13bca33a9fda
+    ja: c13bca33a9fda
+    ko: c13bca33a9fda
+    pt_br: c13bca33a9fda
+    ru: c13bca33a9fda
+    vi: c13bca33a9fda
+    zh: c13bca33a9fda
+    zh_hant: c13bca33a9fda
+  QuickFilterHelp.UserNeverLoggedIn:
+    es: b20228de7d486
+    fr: b20228de7d486
+    ja: b20228de7d486
+    ko: b20228de7d486
+    pt_br: b20228de7d486
+    ru: b20228de7d486
+    vi: b20228de7d486
+    zh: b20228de7d486
+    zh_hant: b20228de7d486
+  QuickFilterHelp.UserNoMfa:
+    es: 1205cf3eb15eae
+    fr: 1205cf3eb15eae
+    ja: 1205cf3eb15eae
+    ko: 1205cf3eb15eae
+    pt_br: 1205cf3eb15eae
+    ru: 1205cf3eb15eae
+    vi: 1205cf3eb15eae
+    zh: 1205cf3eb15eae
+    zh_hant: 1205cf3eb15eae
+  QuickFilterHelp.UserPasswordExpired:
+    es: 4a6f8486821b5
+    fr: 4a6f8486821b5
+    ja: 4a6f8486821b5
+    ko: 4a6f8486821b5
+    pt_br: 4a6f8486821b5
+    ru: 4a6f8486821b5
+    vi: 4a6f8486821b5
+    zh: 4a6f8486821b5
+    zh_hant: 4a6f8486821b5
   Radius:
     es: 944362e7859b6
   RadiusSummary:
@@ -10243,6 +10723,16 @@ sources:
     vi: 103e463103cf42
     zh: 103e463103cf42
     zh_hant: 103e463103cf42
+  RandomLabelColor:
+    es: 238d4176604ec
+    fr: 238d4176604ec
+    ja: 238d4176604ec
+    ko: 238d4176604ec
+    pt_br: 238d4176604ec
+    ru: 238d4176604ec
+    vi: 238d4176604ec
+    zh: 238d4176604ec
+    zh_hant: 238d4176604ec
   RazorNotSupport:
     vi: 313dac334ce28
   Readme:
@@ -10263,6 +10753,16 @@ sources:
     vi: 145bd1991a55b1
     zh: 145bd1991a55b1
     zh_hant: 145bd1991a55b1
+  RecentSearchesEmpty:
+    es: 3887d5b13b305
+    fr: 3887d5b13b305
+    ja: 3887d5b13b305
+    ko: 3887d5b13b305
+    pt_br: 3887d5b13b305
+    ru: 3887d5b13b305
+    vi: 3887d5b13b305
+    zh: 3887d5b13b305
+    zh_hant: 3887d5b13b305
   RecipientHelpText:
     zh: 1e90bf24840c28
     zh_hant: 1e90bf24840c28
@@ -11309,6 +11809,26 @@ sources:
     vi: 19336b9da28ae0
     zh: 19336b9da28ae0
     zh_hant: 19336b9da28ae0
+  SavedSearchConditions:
+    es: 16f894d389ab99
+    fr: 16f894d389ab99
+    ja: 16f894d389ab99
+    ko: 16f894d389ab99
+    pt_br: 16f894d389ab99
+    ru: 16f894d389ab99
+    vi: 16f894d389ab99
+    zh: 16f894d389ab99
+    zh_hant: 16f894d389ab99
+  SavedSearchConditionsEmpty:
+    es: a8cc97521c78b
+    fr: a8cc97521c78b
+    ja: a8cc97521c78b
+    ko: a8cc97521c78b
+    pt_br: a8cc97521c78b
+    ru: a8cc97521c78b
+    vi: a8cc97521c78b
+    zh: a8cc97521c78b
+    zh_hant: a8cc97521c78b
   ScannedRegions:
     fr: 12c4d5f5ca5fc2
     pt_br: 12c4d5f5ca5fc2
@@ -11346,6 +11866,16 @@ sources:
     vi: 154879706776d2
     zh: 154879706776d2
     zh_hant: 154879706776d2
+  SearchAllAssets:
+    es: 28d6e44c538ca
+    fr: 28d6e44c538ca
+    ja: 28d6e44c538ca
+    ko: 28d6e44c538ca
+    pt_br: 28d6e44c538ca
+    ru: 28d6e44c538ca
+    vi: 28d6e44c538ca
+    zh: 28d6e44c538ca
+    zh_hant: 28d6e44c538ca
   SearchAndSwitchOrganization:
     es: 18479cbeeffbec
     fr: 18479cbeeffbec
@@ -11356,55 +11886,382 @@ sources:
     vi: 18479cbeeffbec
     zh: 18479cbeeffbec
     zh_hant: 18479cbeeffbec
+  SearchAsText:
+    es: 8f1f5fdec5291
+    fr: 8f1f5fdec5291
+    ja: 8f1f5fdec5291
+    ko: 8f1f5fdec5291
+    pt_br: 8f1f5fdec5291
+    ru: 8f1f5fdec5291
+    vi: 8f1f5fdec5291
+    zh: 8f1f5fdec5291
+    zh_hant: 8f1f5fdec5291
   SearchByNameOrKey:
     fr: 15af63ac936f80
     pt_br: 15af63ac936f80
     vi: 15af63ac936f80
+  SearchConditionsClearAll:
+    es: b28d781d007f3
+    fr: b28d781d007f3
+    ja: b28d781d007f3
+    ko: b28d781d007f3
+    pt_br: b28d781d007f3
+    ru: b28d781d007f3
+    vi: b28d781d007f3
+    zh: b28d781d007f3
+    zh_hant: b28d781d007f3
   SearchContainsAllPlaceholder:
-    pt_br: 109d28518c211f
-    vi: 109d28518c211f
+    es: 221a7c21a2b76
+    fr: 221a7c21a2b76
+    ja: 221a7c21a2b76
+    ko: 221a7c21a2b76
+    pt_br: 221a7c21a2b76
+    ru: 221a7c21a2b76
+    vi: 221a7c21a2b76
+    zh: 221a7c21a2b76
+    zh_hant: 221a7c21a2b76
   SearchContainsAnyPlaceholder:
     pt_br: 1fb110f2690bb0
     vi: 1fb110f2690bb0
   SearchContainsPlaceholder:
     pt_br: 1c9636ed08144f
     vi: 1c9636ed08144f
+  SearchDirectAccounts:
+    es: 1dec762c7815a8
+    fr: 1dec762c7815a8
+    ja: 1dec762c7815a8
+    ko: 1dec762c7815a8
+    pt_br: 1dec762c7815a8
+    ru: 1dec762c7815a8
+    vi: 1dec762c7815a8
+    zh: 1dec762c7815a8
+    zh_hant: 1dec762c7815a8
+  SearchDirectAssets:
+    es: 83c9ac8d6a1b4
+    fr: 83c9ac8d6a1b4
+    ja: 83c9ac8d6a1b4
+    ko: 83c9ac8d6a1b4
+    pt_br: 83c9ac8d6a1b4
+    ru: 83c9ac8d6a1b4
+    vi: 83c9ac8d6a1b4
+    zh: 83c9ac8d6a1b4
+    zh_hant: 83c9ac8d6a1b4
   SearchEqualsAnyPlaceholder:
     pt_br: 1ba1c220299798
     vi: 1ba1c220299798
   SearchExactPlaceholder:
     pt_br: 170a0cec429e49
     vi: 170a0cec429e49
+  SearchForgetFilters:
+    es: 20469dbd5bdeb
+    fr: 20469dbd5bdeb
+    ja: 20469dbd5bdeb
+    ko: 20469dbd5bdeb
+    pt_br: 20469dbd5bdeb
+    ru: 20469dbd5bdeb
+    vi: 20469dbd5bdeb
+    zh: 20469dbd5bdeb
+    zh_hant: 20469dbd5bdeb
+  SearchHintAnd:
+    es: 1ab04596498d16
+    fr: 1ab04596498d16
+    ja: 1ab04596498d16
+    ko: 1ab04596498d16
+    pt_br: 1ab04596498d16
+    ru: 1ab04596498d16
+    vi: 1ab04596498d16
+    zh: 1ab04596498d16
+    zh_hant: 1ab04596498d16
+  SearchHintContains:
+    es: ca3e2e545a836
+    fr: ca3e2e545a836
+    ja: ca3e2e545a836
+    ko: ca3e2e545a836
+    pt_br: ca3e2e545a836
+    ru: ca3e2e545a836
+    vi: ca3e2e545a836
+    zh: ca3e2e545a836
+    zh_hant: ca3e2e545a836
+  SearchHintEquals:
+    es: 1e9e9459980cd3
+    fr: 1e9e9459980cd3
+    ja: 1e9e9459980cd3
+    ko: 1e9e9459980cd3
+    pt_br: 1e9e9459980cd3
+    ru: 1e9e9459980cd3
+    vi: 1e9e9459980cd3
+    zh: 1e9e9459980cd3
+    zh_hant: 1e9e9459980cd3
+  SearchHintExclude:
+    es: da25e45738f94
+    fr: da25e45738f94
+    ja: da25e45738f94
+    ko: da25e45738f94
+    pt_br: da25e45738f94
+    ru: da25e45738f94
+    vi: da25e45738f94
+    zh: da25e45738f94
+    zh_hant: da25e45738f94
+  SearchHintStartsWith:
+    es: 2e1d9033596f1
+    fr: 2e1d9033596f1
+    ja: 2e1d9033596f1
+    ko: 2e1d9033596f1
+    pt_br: 2e1d9033596f1
+    ru: 2e1d9033596f1
+    vi: 2e1d9033596f1
+    zh: 2e1d9033596f1
+    zh_hant: 2e1d9033596f1
+  SearchInvalidChoice:
+    es: 1b74afdcd15408
+    fr: 1b74afdcd15408
+    ja: 1b74afdcd15408
+    ko: 1b74afdcd15408
+    pt_br: 1b74afdcd15408
+    ru: 1b74afdcd15408
+    vi: 1b74afdcd15408
+    zh: 1b74afdcd15408
+    zh_hant: 1b74afdcd15408
+  SearchInvalidExpression:
+    es: 11ab057b64e03b
+    fr: 11ab057b64e03b
+    ja: 11ab057b64e03b
+    ko: 11ab057b64e03b
+    pt_br: 11ab057b64e03b
+    ru: 11ab057b64e03b
+    vi: 11ab057b64e03b
+    zh: 11ab057b64e03b
+    zh_hant: 11ab057b64e03b
+  SearchInvalidFieldChoice:
+    es: 161ce279ee04e1
+    fr: 161ce279ee04e1
+    ja: 161ce279ee04e1
+    ko: 161ce279ee04e1
+    pt_br: 161ce279ee04e1
+    ru: 161ce279ee04e1
+    vi: 161ce279ee04e1
+    zh: 161ce279ee04e1
+    zh_hant: 161ce279ee04e1
+  SearchInvalidUUID:
+    es: a0bafa250c16
+    fr: a0bafa250c16
+    ja: a0bafa250c16
+    ko: a0bafa250c16
+    pt_br: a0bafa250c16
+    ru: a0bafa250c16
+    vi: a0bafa250c16
+    zh: a0bafa250c16
+    zh_hant: a0bafa250c16
+  SearchJoinAnd:
+    es: 1a18ae24d4c13f
+    fr: 1a18ae24d4c13f
+    ja: 1a18ae24d4c13f
+    ko: 1a18ae24d4c13f
+    pt_br: 1a18ae24d4c13f
+    ru: 1a18ae24d4c13f
+    vi: 1a18ae24d4c13f
+    zh: 1a18ae24d4c13f
+    zh_hant: 1a18ae24d4c13f
+  SearchJoinExclude:
+    es: 19c7f390ce87a7
+    fr: 19c7f390ce87a7
+    ja: 19c7f390ce87a7
+    ko: 19c7f390ce87a7
+    pt_br: 19c7f390ce87a7
+    ru: 19c7f390ce87a7
+    vi: 19c7f390ce87a7
+    zh: 19c7f390ce87a7
+    zh_hant: 19c7f390ce87a7
+  SearchJoinOr:
+    es: 17b0798e6dd2f9
+    fr: 17b0798e6dd2f9
+    ja: 17b0798e6dd2f9
+    ko: 17b0798e6dd2f9
+    pt_br: 17b0798e6dd2f9
+    ru: 17b0798e6dd2f9
+    vi: 17b0798e6dd2f9
+    zh: 17b0798e6dd2f9
+    zh_hant: 17b0798e6dd2f9
+  SearchLabelTab:
+    es: 17e3a74b6c370c
+    fr: 17e3a74b6c370c
+    ja: 17e3a74b6c370c
+    ko: 17e3a74b6c370c
+    pt_br: 17e3a74b6c370c
+    ru: 17e3a74b6c370c
+    vi: 17e3a74b6c370c
+    zh: 17e3a74b6c370c
+    zh_hant: 17e3a74b6c370c
+  SearchMixedLogic:
+    es: "18717984047755"
+    fr: "18717984047755"
+    ja: "18717984047755"
+    ko: "18717984047755"
+    pt_br: "18717984047755"
+    ru: "18717984047755"
+    vi: "18717984047755"
+    zh: "18717984047755"
+    zh_hant: "18717984047755"
+  SearchNestedGroup:
+    es: e944e083d5ebb
+    fr: e944e083d5ebb
+    ja: e944e083d5ebb
+    ko: e944e083d5ebb
+    pt_br: e944e083d5ebb
+    ru: e944e083d5ebb
+    vi: e944e083d5ebb
+    zh: e944e083d5ebb
+    zh_hant: e944e083d5ebb
   SearchOperatorContains:
     pt_br: 9122b49dfd6c4
     vi: 9122b49dfd6c4
   SearchOperatorContainsAll:
     pt_br: 160f9cdb2270a5
     vi: 160f9cdb2270a5
+    zh: 160f9cdb2270a5
+    zh_hant: 160f9cdb2270a5
   SearchOperatorContainsAny:
     pt_br: 5a4b1b4c916dd
     vi: 5a4b1b4c916dd
+    zh: 5a4b1b4c916dd
+    zh_hant: 5a4b1b4c916dd
   SearchOperatorEquals:
+    es: fe3a5b4617aef
+    fr: fe3a5b4617aef
+    ja: fe3a5b4617aef
+    ko: fe3a5b4617aef
     pt_br: fe3a5b4617aef
+    ru: fe3a5b4617aef
     vi: fe3a5b4617aef
+    zh: fe3a5b4617aef
+    zh_hant: fe3a5b4617aef
   SearchOperatorEqualsAny:
     pt_br: 1177442e34dec9
     vi: 1177442e34dec9
-  SearchOperatorMultipleValueGroup:
-    pt_br: 18d9f196d91a92
-    vi: 18d9f196d91a92
-  SearchOperatorSingleValueGroup:
-    pt_br: 1810a76372494b
-    vi: 1810a76372494b
+    zh: 1177442e34dec9
+    zh_hant: 1177442e34dec9
+  SearchOperatorExclude:
+    es: 8785a0253eb15
+    fr: 8785a0253eb15
+    ja: 8785a0253eb15
+    ko: 8785a0253eb15
+    pt_br: 8785a0253eb15
+    ru: 8785a0253eb15
+    vi: 8785a0253eb15
+    zh: 8785a0253eb15
+    zh_hant: 8785a0253eb15
   SearchOperatorStartsWith:
-    pt_br: e045b1e7021cb
-    vi: e045b1e7021cb
+    es: d483d1ea759ed
+    fr: d483d1ea759ed
+    ja: d483d1ea759ed
+    ko: d483d1ea759ed
+    pt_br: d483d1ea759ed
+    ru: d483d1ea759ed
+    vi: d483d1ea759ed
+    zh: d483d1ea759ed
+    zh_hant: d483d1ea759ed
   SearchOperatorTitle:
     pt_br: 21dcd35b1d04
     vi: 21dcd35b1d04
+  SearchPresetSaveHint:
+    es: ce139e22ec467
+    fr: ce139e22ec467
+    ja: ce139e22ec467
+    ko: ce139e22ec467
+    pt_br: ce139e22ec467
+    ru: ce139e22ec467
+    vi: ce139e22ec467
+  SearchPresetStorageFailed:
+    es: 2be855d730476
+    fr: 2be855d730476
+    ja: 2be855d730476
+    ko: 2be855d730476
+    pt_br: 2be855d730476
+    ru: 2be855d730476
+    vi: 2be855d730476
+  SearchPresetUnavailable:
+    es: 1b6d3cde0f2933
+    fr: 1b6d3cde0f2933
+    ja: 1b6d3cde0f2933
+    ko: 1b6d3cde0f2933
+    pt_br: 1b6d3cde0f2933
+    ru: 1b6d3cde0f2933
+    vi: 1b6d3cde0f2933
+    zh: 1b6d3cde0f2933
+    zh_hant: 1b6d3cde0f2933
+  SearchQuickTab:
+    es: 7538ccce7ff66
+    fr: 7538ccce7ff66
+    ja: 7538ccce7ff66
+    ko: 7538ccce7ff66
+    pt_br: 7538ccce7ff66
+    ru: 7538ccce7ff66
+    vi: 7538ccce7ff66
+    zh: 7538ccce7ff66
+    zh_hant: 7538ccce7ff66
+  SearchRecentTab:
+    es: 1071a7d5b58834
+    fr: 1071a7d5b58834
+    ja: 1071a7d5b58834
+    ko: 1071a7d5b58834
+    pt_br: 1071a7d5b58834
+    ru: 1071a7d5b58834
+    vi: 1071a7d5b58834
+    zh: 1071a7d5b58834
+    zh_hant: 1071a7d5b58834
+  SearchRememberFilters:
+    es: 3a4694be16251
+    fr: 3a4694be16251
+    ja: 3a4694be16251
+    ko: 3a4694be16251
+    pt_br: 3a4694be16251
+    ru: 3a4694be16251
+    vi: 3a4694be16251
+    zh: 3a4694be16251
+    zh_hant: 3a4694be16251
   SearchStartsWithPlaceholder:
     pt_br: 1ae924e8274b45
     vi: 1ae924e8274b45
+  SearchTooManyAlternatives:
+    es: 1f0f45e4fbeb71
+    fr: 1f0f45e4fbeb71
+    ja: 1f0f45e4fbeb71
+    ko: 1f0f45e4fbeb71
+    pt_br: 1f0f45e4fbeb71
+    ru: 1f0f45e4fbeb71
+    vi: 1f0f45e4fbeb71
+    zh: 1f0f45e4fbeb71
+    zh_hant: 1f0f45e4fbeb71
+  SearchUnknownField:
+    es: ceab7d52dea3b
+    fr: ceab7d52dea3b
+    ja: ceab7d52dea3b
+    ko: ceab7d52dea3b
+    pt_br: ceab7d52dea3b
+    ru: ceab7d52dea3b
+    vi: ceab7d52dea3b
+    zh: ceab7d52dea3b
+    zh_hant: ceab7d52dea3b
+  SearchUnsupportedAnd:
+    es: 8190b3fd120ee
+    fr: 8190b3fd120ee
+    ja: 8190b3fd120ee
+    ko: 8190b3fd120ee
+    pt_br: 8190b3fd120ee
+    ru: 8190b3fd120ee
+    vi: 8190b3fd120ee
+    zh: 8190b3fd120ee
+    zh_hant: 8190b3fd120ee
+  SearchUnsupportedOr:
+    es: 1c19e6af058413
+    fr: 1c19e6af058413
+    ja: 1c19e6af058413
+    ko: 1c19e6af058413
+    pt_br: 1c19e6af058413
+    ru: 1c19e6af058413
+    vi: 1c19e6af058413
+    zh: 1c19e6af058413
+    zh_hant: 1c19e6af058413
   Second:
     es: 127b9a429c0c00
     fr: 127b9a429c0c00
@@ -13073,6 +13930,16 @@ sources:
     vi: 1c7002d440c269
     zh: 1c7002d440c269
     zh_hant: 1c7002d440c269
+  ShowSearchFieldKeys:
+    es: 9853f0bde06da
+    fr: 9853f0bde06da
+    ja: 9853f0bde06da
+    ko: 9853f0bde06da
+    pt_br: 9853f0bde06da
+    ru: 9853f0bde06da
+    vi: 9853f0bde06da
+    zh: 9853f0bde06da
+    zh_hant: 9853f0bde06da
   SiteInfo:
     es: 1ff902608f17c9
     fr: 1ff902608f17c9
@@ -13633,6 +14500,36 @@ sources:
     vi: 3ec27bbe0fc9
     zh: 3ec27bbe0fc9
     zh_hant: 3ec27bbe0fc9
+  TagCreate:
+    es: 13d212896fc75a
+    fr: 13d212896fc75a
+    ja: 13d212896fc75a
+    ko: 13d212896fc75a
+    pt_br: 13d212896fc75a
+    ru: 13d212896fc75a
+    vi: 13d212896fc75a
+    zh: 13d212896fc75a
+    zh_hant: 13d212896fc75a
+  TagList:
+    es: 1f44ae988d8e28
+    fr: 1f44ae988d8e28
+    ja: 1f44ae988d8e28
+    ko: 1f44ae988d8e28
+    pt_br: 1f44ae988d8e28
+    ru: 1f44ae988d8e28
+    vi: 1f44ae988d8e28
+    zh: 1f44ae988d8e28
+    zh_hant: 1f44ae988d8e28
+  TagUpdate:
+    es: 120427b30fae6
+    fr: 120427b30fae6
+    ja: 120427b30fae6
+    ko: 120427b30fae6
+    pt_br: 120427b30fae6
+    ru: 120427b30fae6
+    vi: 120427b30fae6
+    zh: 120427b30fae6
+    zh_hant: 120427b30fae6
   Template:
     es: 1dc199a57ec998
     fr: 1dc199a57ec998

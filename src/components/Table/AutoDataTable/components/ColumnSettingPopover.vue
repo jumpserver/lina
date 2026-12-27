@@ -132,7 +132,7 @@
             v-button-tooltip="item.pinAction"
             @click.stop="togglePin(item.prop, $event)"
           >
-            <svg-icon icon-class="list-pin" />
+            <svg-icon :icon-class="item.pinned ? 'list-pin-filled' : 'list-pin'" />
           </button>
         </div>
         <div v-if="!matches.length" class="column-settings__empty" role="status">
@@ -158,6 +158,14 @@
           {{ $t('RestoreButton') }}
         </button>
       </footer>
+      <label v-if="debugDev" class="column-settings__search-keys">
+        <span>{{ $t('ShowSearchFieldKeys') }}</span>
+        <el-switch
+          v-model="showSearchFieldKeys"
+          size="small"
+          :aria-label="$t('ShowSearchFieldKeys')"
+        />
+      </label>
     </section>
   </el-popover>
 </template>
@@ -177,6 +185,7 @@ import { useI18n } from 'vue-i18n'
 import Sortable from 'sortablejs'
 import { eventBus } from '@/utils/vue/eventbus'
 import { focusDropdownSearch } from '@/utils/vue/dropdownSearch'
+import { useSearchFieldKeys } from '../../TagSearch/useSearchFieldKeys'
 import { getPreferenceColumns, isColumnDraggable, reorderColumnsByHeader } from '../column-order'
 
 const props = defineProps({
@@ -187,6 +196,7 @@ const props = defineProps({
 })
 const emit = defineEmits(['columnsUpdate', 'columnPinToggle', 'close'])
 const { t } = useI18n()
+const { debugDev, showSearchFieldKeys } = useSearchFieldKeys()
 const trigger = shallowRef(null)
 const visible = ref(false)
 const panel = ref(null)
@@ -619,6 +629,25 @@ $secondary-size: 11px;
     border-top: 1px solid var(--el-border-color-lighter);
   }
 
+  &__search-keys {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-inline: var(--dropdown-inset);
+    padding: 6px calc(14px - var(--dropdown-inset));
+    border-top: 1px solid var(--el-border-color-lighter);
+    font-size: $content-size;
+    font-weight: 400;
+    color: var(--el-text-color-regular);
+    line-height: 18px;
+    cursor: pointer;
+    .el-switch {
+      flex: none;
+    }
+  }
+
   &__reset {
     justify-content: flex-end;
     min-width: 65px;
@@ -737,10 +766,6 @@ $secondary-size: 11px;
 
   &__pin {
     font-size: 15px;
-
-    &.is-pinned {
-      color: var(--el-color-primary);
-    }
 
     &:hover,
     &:focus-visible {

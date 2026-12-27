@@ -74,24 +74,28 @@ export default {
           options: [
             {
               label: this.$t('Invalid'),
+              help: this.$t('QuickFilterHelp.UserInvalid'),
               filter: {
                 is_valid: false
               }
             },
             {
               label: this.$t('Disabled'),
+              help: this.$t('QuickFilterHelp.UserDisabled'),
               filter: {
                 is_active: false
               }
             },
             {
-              label: this.$t('Expired'),
+              label: this.$t('DetailHeading.Expired'),
+              help: this.$t('QuickFilterHelp.UserExpired'),
               filter: {
                 is_expired: true
               }
             },
             {
-              label: this.$t('NeverLogin'),
+              label: this.$t('DetailHeading.NeverLoggedIn'),
+              help: this.$t('QuickFilterHelp.UserNeverLoggedIn'),
               filter: {
                 is_never_login: true
               }
@@ -103,18 +107,21 @@ export default {
           options: [
             {
               label: this.$t('PasswordExpired'),
+              help: this.$t('QuickFilterHelp.UserPasswordExpired'),
               filter: {
                 is_password_expired: true
               }
             },
             {
               label: this.$t('NoMFA'),
+              help: this.$t('QuickFilterHelp.UserNoMfa'),
               filter: {
                 mfa_level: 0
               }
             },
             {
               label: this.$t('LoginBlocked'),
+              help: this.$t('QuickFilterHelp.UserLoginBlocked'),
               filter: {
                 is_login_blocked: true
               }
@@ -123,36 +130,11 @@ export default {
         },
         {
           label: this.$t('NotLoggedInForMoreThan'),
-          options: [
-            {
-              label: `30 ${this.$t('Days')}`,
-              filter: {
-                is_long_time_no_login: true,
-                no_login_days: 30
-              }
-            },
-            {
-              label: `60 ${this.$t('Days')}`,
-              filter: {
-                is_long_time_no_login: true,
-                no_login_days: 60
-              }
-            },
-            {
-              label: `90 ${this.$t('Days')}`,
-              filter: {
-                is_long_time_no_login: true,
-                no_login_days: 90
-              }
-            },
-            {
-              label: `180 ${this.$t('Days')}`,
-              filter: {
-                is_long_time_no_login: true,
-                no_login_days: 180
-              }
-            }
-          ]
+          options: [30, 60, 90, 180].map((days) => ({
+            label: `${days} ${this.$t('Days')}`,
+            help: this.$t('QuickFilterHelp.UserInactive', { days }),
+            filter: { is_long_time_no_login: true, no_login_days: days }
+          }))
         }
       ],
       tableConfig: {

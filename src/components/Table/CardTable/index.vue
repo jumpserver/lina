@@ -2,9 +2,16 @@
   <div class="el-card-table">
     <TableAction
       v-bind="headerActions"
+      :key="pageSearch.key"
+      ref="tableAction"
+      :page-search="pageSearch"
+      :local-data="!!tableConfig.totalData"
       :reload-table="reloadTable"
       :search-table="search"
+      :get-table-metadata="tableConfig.totalData ? getLocalMetadata : null"
       :table-url="tableUrl"
+      @fields-change="searchFields = new Set($event.map((field) => field.value))"
+      @done="finishInitialSearch"
     />
     <div v-loading="loading" class="compact-loading" :aria-busy="loading">
       <el-row :class="{ 'is-empty': totalData.length === 0 }" class="the-row">
@@ -54,6 +61,8 @@
 </template>
 
 <script>
+import { filterStaticRows } from '../TagSearch/expression'
+import { usePageSearch } from '../usePageSearch'
 import { mapGetters } from 'vuex'
 import Pagination from '@/components/Table/Pagination'
 import TableAction from '@/components/Table/ListTable/TableAction'
@@ -104,10 +113,16 @@ export default {
       default: ''
     }
   },
+  setup(props) {
+    return { pageSearch: usePageSearch(() => props.tableConfig.url, props.tableConfig.name) }
+  },
   data() {
     return {
+      waitingForSearch: !!this.pageSearch?.initial,
+      requestId: 0,
       total: 0,
       totalData: [],
+      searchFields: new Set(),
       page: defaultFirstPage,
       extraQuery: {},
       paginationSize: 12,
@@ -135,6 +150,12 @@ export default {
     }
   },
   watch: {
+    'pageSearch.key'() {
+      this.page = defaultFirstPage
+      this.extraQuery = {}
+      this.waitingForSearch = !!this.pageSearch.initial
+      if (!this.waitingForSearch) this.loadInitialRows()
+    },
     detailDrawerVisible(visible) {
       // Keep the detail key and context stable through the closing transition.
       if (!visible) this.$store.dispatch('common/leaveDrawer', this.drawerToken)
@@ -151,14 +172,10 @@ export default {
     this.tableActive = false
     this.detailDrawerVisible = false
   },
-  async mounted() {
+  mounted() {
     this.ownerPath = this.$route.path
     eventBus.on('drawer-resource-change', this.onRouteDrawerResourceChange)
-    try {
-      await this.getList()
-    } finally {
-      this.loading = false
-    }
+    if (!this.waitingForSearch) this.loadInitialRows()
   },
   activated() {
     this.tableActive = true
@@ -167,9 +184,21 @@ export default {
       this.skipNextActivate = false
       return
     }
-    this.reloadTable()
+    if (!this.$refs.tableAction?.applyingSearchPreset) this.reloadTable()
   },
   methods: {
+    finishInitialSearch() {
+      if (!this.waitingForSearch) return
+      this.waitingForSearch = false
+      this.loadInitialRows()
+    },
+    async loadInitialRows() {
+      try {
+        await this.getList()
+      } finally {
+        this.loading = false
+      }
+    },
     handleDetailDrawerClosed() {
       if (!this.detailDrawerVisible) this.clearDetailDrawer()
     },
@@ -190,6 +219,13 @@ export default {
       }
       return `<i class="fa ${iconClass}" />`
     },
+    getLocalMetadata() {
+      const filters = {
+        display_name: { label: this.$t('Name'), type: 'string' },
+        comment: { label: this.$t('Description'), type: 'string' }
+      }
+      return { filters, search: { fields: Object.values(filters) } }
+    },
     getPageQuery(currentPage, pageSize) {
       // TagSearch emits immediately during setup, before Pagination is mounted.
       if (this.$refs.pagination) {
@@ -201,8 +237,14 @@ export default {
       }
     },
     async getList() {
+      const id = ++this.requestId
       if (this.tableConfig.totalData) {
-        this.totalData = this.tableConfig.totalData
+        this.totalData = filterStaticRows(
+          this.tableConfig.totalData,
+          this.extraQuery,
+          this.searchFields,
+          ['display_name', 'comment']
+        )
         this.total = this.totalData.length
         return
       }
@@ -210,17 +252,30 @@ export default {
         return
       }
       const pageQuery = this.getPageQuery(this.page, this.paginationSize)
-      const query = Object.assign(this.extraQuery, pageQuery, this.tableConfig.extraQuery)
-      const queryString = Object.keys(query)
-        .map((key) => key + '=' + query[key])
-        .join('&')
+      const query = { ...this.extraQuery, ...pageQuery, ...this.tableConfig.extraQuery }
+      const queryString = new URLSearchParams()
+      for (const [key, value] of Object.entries(query)) {
+        const values =
+          Array.isArray(value) && (this.searchFields.has(key) || key.includes('__'))
+            ? value
+            : [value]
+        for (const item of values) {
+          if (item != null && item !== '') queryString.append(key, item)
+        }
+      }
       const connector = this.tableUrl.indexOf('?') === -1 ? '?' : '&'
       const url = `${this.tableUrl}${connector}${queryString}`
 
-      const resp = await this.$axios.get(url, this.axiosConfig)
-      const data = resp.data
-      this.total = data?.count || 0
-      this.totalData = data?.results || []
+      try {
+        const { data } = await this.$axios.get(url, this.axiosConfig)
+        if (this.requestId !== id) return
+        this.total = data?.count || 0
+        this.totalData = data?.results || []
+        this.$refs.tableAction?.finishSearch()
+      } catch (error) {
+        if (this.requestId === id) this.$refs.tableAction?.finishSearch(error)
+        throw error
+      }
     },
     reloadTable() {
       this.getList()
@@ -228,7 +283,7 @@ export default {
     search(attrs) {
       this.extraQuery = attrs
       this.page = defaultFirstPage
-      this.getList()
+      if (!this.waitingForSearch) this.getList()
     },
     handleSizeChange(val) {
       this.page = defaultFirstPage

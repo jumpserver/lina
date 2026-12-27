@@ -466,17 +466,13 @@ export default {
         query: this.getFilterQuery(this.selectedTreeType, this.selectedNode)
       }
     },
-    async applySelectionSnapshot(snapshot) {
-      if (!snapshot?.treeType || !snapshot?.treeKey) {
-        this.clearSelection()
-        return
-      }
-      await this.loadTree(snapshot.treeType)
-      const node = this.findTreeNode(this.treeState[snapshot.treeType]?.data, snapshot.treeKey)
-      if (!node) {
-        this.clearSelection()
-        return
-      }
+    async resolveSelectionSnapshot(snapshot) {
+      if (!['asset', 'type'].includes(snapshot?.treeType) || !snapshot.treeKey) return
+      const nodes = await this.loadTree(snapshot.treeType)
+      return this.findTreeNode(nodes, snapshot.treeKey)
+    },
+    async applySelectionSnapshot(snapshot, node) {
+      if (!node) return this.clearSelection()
       const treeKey = this.getTreeKey(node)
       this.selectedNode = node
       this.selectedNodePath =
@@ -485,7 +481,7 @@ export default {
       this.selectedTreeType = snapshot.treeType
       await this.$nextTick()
       this.syncTreeSelection()
-      const query = snapshot.query || this.getFilterQuery(snapshot.treeType, node)
+      const query = this.getFilterQuery(snapshot.treeType, node)
       this.$emit('nodeSearch', query, this.getSelectionSnapshot())
     },
     getTreeKey(node) {

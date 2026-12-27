@@ -4,7 +4,14 @@
       v-if="imageSrc || icon?.name"
       :class="['detail-heading__icon', { 'is-round': imageSrc && icon.round }]"
     >
-      <img v-if="imageSrc" :key="imageSrc" :src="imageSrc" alt="" @error="failedSrc = imageSrc" />
+      <component
+        :is="icon.component || 'img'"
+        v-if="imageSrc"
+        :key="imageSrc"
+        :src="imageSrc"
+        alt=""
+        @error="failedSrc = imageSrc"
+      />
       <Icon v-else-if="icon.name" :icon="icon.name" />
     </span>
 

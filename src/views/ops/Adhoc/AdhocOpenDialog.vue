@@ -72,8 +72,8 @@ export default {
         hasExport: false,
         hasLeftActions: false,
         hasColumnSetting: false,
-        hasSearch: false,
         searchConfig: {
+          excludeFields: ['only_mine'],
           getUrlQuery: false
         }
       }

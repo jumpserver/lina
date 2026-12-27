@@ -74,6 +74,10 @@
     background-color: var(--list-table-selected-hover-bg-color);
   }
 
+  :deep(td.el-table__cell:hover:has(button.label-container)) {
+    cursor: pointer;
+  }
+
   :deep(.el-table__body-wrapper > .el-scrollbar) {
     // Keep the horizontal track outside the row viewport from the first render.
     // Padding on the scrollbar host also respects Element Plus's inline wrap height.

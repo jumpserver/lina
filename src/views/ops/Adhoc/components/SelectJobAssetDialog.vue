@@ -46,12 +46,7 @@
               @change="toggleAssets(item.assets, $event)"
             >
               <span class="platform-title">
-                <img
-                  :src="getPlatformLogo(item.assets[0])"
-                  alt=""
-                  class="platform-icon"
-                  @error="fallbackPlatformIcon"
-                />
+                <PlatformIcon :src="getPlatformLogo(item.assets[0])" class="platform-icon" />
                 {{ item.platformName }} ({{ item.assets.length }})
               </span>
             </el-checkbox>
@@ -99,7 +94,7 @@ import { FixedSizeList } from 'element-plus'
 import UserAssetSelectDialog from '@/components/Apps/GrantedAssets/UserAssetSelectDialog.vue'
 import SelectedAssetSidebar from './SelectedAssetSidebar.vue'
 import IBox from '@/components/Common/IBox/index.vue'
-import { fallbackPlatformIcon, loadPlatformIcon } from '@/utils/jms/index'
+import { loadPlatformIcon } from '@/utils/jms/index'
 
 export default {
   componentName: 'SelectJobAssetDialog',
@@ -166,7 +161,6 @@ export default {
     }
   },
   methods: {
-    fallbackPlatformIcon,
     handleClick() {
       this.dialogVisible = true
     },

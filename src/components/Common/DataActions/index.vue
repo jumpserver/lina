@@ -72,10 +72,9 @@
                   class="dropdown-item__content"
                 >
                   <span v-if="actionsHasIcon(action.dropdown)" class="pre-icon">
-                    <img
+                    <PlatformIcon
                       v-if="option.iconSrc"
                       :src="option.iconSrc"
-                      alt=""
                       class="dropdown-item__icon"
                     />
                     <Icon v-else-if="option.icon" :icon="option.icon" />

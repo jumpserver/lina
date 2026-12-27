@@ -96,7 +96,7 @@ export default {
       selectedRows: [],
       orgIds: [DEFAULT_ORG_ID],
       headerActions: {
-        searchConfig: { fieldMenuClass: 'ldap-import-filter-popper', closeOnSingleChoice: true },
+        searchConfig: { fieldMenuClass: 'ldap-import-filter-popper' },
         hasLeftActions: false,
         hasExport: false,
         hasImport: false

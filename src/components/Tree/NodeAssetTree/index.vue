@@ -471,6 +471,9 @@ export default {
     }
   },
   computed: {
+    structureLoading() {
+      return this.$refs.tree?.structureLoading
+    },
     treeSetting() {
       return createXTreeSetting({
         showCollapse: true,
@@ -561,6 +564,9 @@ export default {
     },
     accountScope() {
       if (this.treeSetting.showAccountScope) return this.metricMode === 'account_direct' ? '1' : '0'
+    },
+    selectedResourceScope() {
+      return this.$refs.tree?.selectedResourceScope
     },
     dualResourceCounts() {
       return (
@@ -1409,6 +1415,9 @@ export default {
     getAllNodes() {
       return this.$refs.tree?.getAllNodes?.() || []
     },
+    getNodePath(id) {
+      return this.$refs.tree?.getNodePath(id) || []
+    },
     getTreeSnapshot() {
       const snapshot = this.$refs.tree?.getTreeSnapshot?.()
       return {
@@ -1422,8 +1431,25 @@ export default {
         search: { ...this.searchState }
       }
     },
-    selectNode(node) {
-      return this.$refs.tree?.selectNode?.(node)
+    loadNodePath(key, isCurrent) {
+      // XTree uses the provider's prefixed tree keys, not resource UUIDs.
+      const parts = key.split(':')
+      const path = parts.map((_, i) => 'node:' + parts.slice(0, i + 1).join(':'))
+      return this.$refs.tree?.loadNodePath(path, isCurrent)
+    },
+    expandToNode(id, options) {
+      return this.$refs.tree?.expandToNode(id, options)
+    },
+    restoreAssetScope(scope) {
+      if (this.treeSetting.showAccountScope && !this.dualResourceCounts) {
+        this.metricMode = scope === '1' ? 'account_direct' : 'account_all'
+      }
+    },
+    clearSelection() {
+      return this.$refs.tree?.clearSelection()
+    },
+    selectNode(node, scope) {
+      return this.$refs.tree?.selectNode?.(node, scope)
     },
     hideRMenu() {
       return this.$refs.tree?.hideRMenu?.()

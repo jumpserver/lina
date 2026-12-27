@@ -74,6 +74,9 @@ import PasswordHistoryDialog from './PasswordHistoryDialog.vue'
 import DrawerListTable from '@/components/Table/DrawerListTable/index.vue'
 import AccountBulkUpdateDialog from '@/components/Apps/AccountListTable/AccountBulkUpdateDialog.vue'
 
+// Related lists can be read-only endpoints. Write changes to the account itself.
+const getAccountUrl = ({ row }) => `/api/v1/accounts/accounts/${row.id}/`
+
 export default {
   name: 'AccountListTable',
   components: {
@@ -177,7 +180,7 @@ export default {
       tableConfig: {
         url: this.url,
         permissions: {
-          app: 'assets',
+          app: 'accounts',
           resource: 'account'
         },
         extraQuery: this.extraQuery,
@@ -287,15 +290,14 @@ export default {
             }
           },
           connectivity: connectivityMeta,
+          labels: {
+            formatterArgs: { getEditUrl: getAccountUrl }
+          },
           actions: {
             formatter: ActionsFormatter,
             has: this.showActions,
             formatterArgs: {
-              performDelete: ({ row }) => {
-                const id = row.id
-                const url = `/api/v1/accounts/accounts/${id}/`
-                return this.$axios.delete(url)
-              },
+              performDelete: (params) => this.$axios.delete(getAccountUrl(params)),
               hasUpdate: false, // can set function(row, value)
               hasDelete: true, // can set function(row, value)
               hasClone: false,

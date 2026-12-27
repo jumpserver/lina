@@ -91,11 +91,15 @@
                 :key="col.prop"
                 :filter-method="typeof col.filterMethod === 'function' ? col.filterMethod : null"
                 :filter-multiple="false"
-                :filters="col.filters || null"
+                :filters="!hasColumnMenu(col) && col.filters?.length ? col.filters : null"
+                :filtered-value="activeColumnFilters[col.prop]"
                 :formatter="typeof col.formatter === 'function' ? col.formatter : null"
                 :title="col.label"
                 :prop="col.prop"
               >
+                <template #filter-icon>
+                  <svg-icon icon-class="column-filter" />
+                </template>
                 <template #header="{ column }">
                   <span class="column-header-label">
                     <span
@@ -136,6 +140,17 @@
                       </el-tooltip>
                     </span>
                   </span>
+                  <ColumnFilterMenu
+                    v-if="hasColumnMenu(col)"
+                    :list-url="url"
+                    :column="col"
+                    :selected="activeColumnFilters[col.prop]"
+                    @change="
+                      $emit('filter-change', {
+                        [col.columnKey || col['column-key'] || col.prop]: $event
+                      })
+                    "
+                  />
                   <button
                     v-if="col.pinState?.visible"
                     :aria-label="$t(col.pinState.pinned ? 'UnpinColumn' : 'PinColumn')"
@@ -146,7 +161,7 @@
                     @click.stop="$emit('column-pin-toggle', col.prop)"
                     @mousedown.stop
                   >
-                    <svg-icon icon-class="list-pin" />
+                    <svg-icon :icon-class="col.pinState.pinned ? 'list-pin-filled' : 'list-pin'" />
                   </button>
                   <span
                     v-if="tableAttrs.border"
@@ -164,10 +179,6 @@
                   />
                 </template>
 
-                <template #filter-icon>
-                  <svg-icon icon-class="list-filter" />
-                </template>
-
                 <template
                   v-if="col.formatter && typeof col.formatter !== 'function'"
                   #default="{ row: tableRow, $index }"
@@ -175,7 +186,7 @@
                   <component
                     :is="getFormatterComponent(col)"
                     :key="tableRow.id"
-                    :cell-value="tableRow[col.prop]"
+                    v-model:cell-value="tableRow[col.prop]"
                     :col="col"
                     :index="(page - 1) * size + $index"
                     :reload="getList"
@@ -259,11 +270,13 @@ import { debounce as _debounce } from 'lodash-es'
 import { get as _get } from 'lodash-es'
 import { isEmpty as _isEmpty } from 'lodash-es'
 import { values as _values } from 'lodash-es'
+import ColumnFilterMenu from './components/ColumnFilterMenu.vue'
 import ElDataTableColumn from './components/el-data-table-column'
 import SelfLoadingButton from './components/self-loading-button.vue'
 import TheDialog, { dialogModes } from './components/the-dialog.vue'
 import getLocatedSlotKeys from './utils/extract-keys'
 import isFalsey from './utils/is-falsey'
+import { filterStaticRows } from '../../../TagSearch/expression'
 import * as queryUtil from './utils/query'
 import transformSearchImmediatelyItem from './utils/search-immediately-item'
 import getSelectStrategy from './utils/select-strategy'
@@ -289,6 +302,7 @@ export default {
     isTreeTableUrl: { default: null }
   },
   components: {
+    ColumnFilterMenu,
     SelfLoadingButton,
     TheDialog,
     ElDataTableColumn
@@ -355,6 +369,8 @@ export default {
       type: String,
       default: 'size'
     },
+    searchFields: { type: Set, default: () => new Set() },
+    columnFilterQuery: { type: Object, default: null },
     /**
      * 列属性设置, 详情见element-ui官网
      * @link https://element.eleme.cn/2.4/#/zh-CN/component/table#table-column-attributes
@@ -905,6 +921,22 @@ export default {
     }
   },
   computed: {
+    activeColumnFilters() {
+      const values = {}
+      if (!this.columnFilterQuery) return values
+      for (const column of this.columns) {
+        if (!column.filters?.length) continue
+        const value =
+          this.columnFilterQuery[column.prop] ?? this.columnFilterQuery[column.prop + '__in']
+        const selected = column.filters.find(
+          (item) => String(item.value).toLowerCase() === String(value).toLowerCase()
+        )
+        // An OR group has no single selected option. Keep the dropdown active
+        // without marking its first value as the only match.
+        values[column.prop] = value == null ? [] : [selected?.value ?? String(value)]
+      }
+      return values
+    },
     selectedRowIds() {
       return new Set(this.selected.map((row) => row[this.id]))
     },
@@ -1374,6 +1406,15 @@ export default {
       }
       return markRaw(toRaw(col.formatter))
     },
+    hasColumnMenu(col) {
+      // Local filter methods still belong to Element Plus. ListTable owns
+      // the selected value and the query for server-side filters.
+      return !!(
+        this.columnFilterQuery &&
+        col.filters?.length &&
+        typeof col.filterMethod !== 'function'
+      )
+    },
     getColumnBindProps(col) {
       // 排除 formatter，因为组件类型的 formatter 不应该传递给 el-table-column 的 formatter prop
       // 函数类型的 formatter 已经通过 :formatter 显式传递了
@@ -1426,12 +1467,7 @@ export default {
       query[this.pageKey] = this.hasPagination ? this.page + pageOffset : -1
 
       // 无效值过滤，注意0是有效值
-      query = Object.keys(query)
-        .filter((k) => !isFalsey(query[k]))
-        .reduce((obj, k) => {
-          obj[k] = query[k].toString().trim()
-          return obj
-        }, {})
+      query = queryUtil.normalizeQuery(query, this.searchFields)
 
       if (this.transformQuery) {
         query = this.transformQuery(query)
@@ -1471,17 +1507,7 @@ export default {
       // this.$log.debug("last page is: ", this.lastPageNum)
     },
     filterTotalData() {
-      const query = this.getQuery()
-      const keyword = query.search || ''
-      let totalData = this.totalData
-      if (keyword) {
-        totalData = totalData.filter((item) => {
-          return Object.values(item).some((value) => {
-            return value.toString().includes(keyword)
-          })
-        })
-      }
-      return totalData
+      return filterStaticRows(this.totalData, this.getQuery(), this.searchFields)
     },
     getListFromStaticData({ loading = true } = {}) {
       if (loading) {
@@ -1490,8 +1516,8 @@ export default {
       // 静态数据(totalData)模式下总数即数据长度。必须在此设置,
       // 因为 totalData 的 watcher 仅在其"变化"时才更新 total,而初次挂载
       // (totalData 创建时已就位、不再变化)不会触发,导致分页显示"共 0 条"。
-      this.total = this.totalData.length
       const totalData = this.filterTotalData()
+      this.total = totalData.length
       if (!this.hasPagination) {
         this.data = totalData
         this.tableLoading = false
@@ -2013,7 +2039,6 @@ export default {
     &.is-pinned {
       visibility: visible;
       opacity: 1;
-      color: var(--el-color-primary);
     }
   }
 
@@ -2045,6 +2070,11 @@ export default {
     flex: none;
     order: 1;
     margin-inline-start: 8px;
+  }
+
+  :deep(.column-header-label ~ .column-filter-menu) {
+    flex: none;
+    order: 2;
   }
 
   :deep(.column-header-label ~ .el-table__column-filter-trigger) {

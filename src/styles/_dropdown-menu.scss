@@ -18,11 +18,11 @@ $font-family:
   }
 }
 
-@mixin panel {
+@mixin panel($radius: var(--list-corner-radius, 4px)) {
   box-sizing: border-box;
   padding: 0;
   border: 1px solid var(--el-border-color-light);
-  border-radius: var(--list-corner-radius, 4px);
+  border-radius: $radius;
   background: var(--el-bg-color-overlay);
   box-shadow: 0 2px 8px rgb(31 35 40 / 9%);
   font-family: $font-family;

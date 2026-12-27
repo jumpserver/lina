@@ -1,6 +1,13 @@
 <template>
   <div :class="{ 'has-icon': icon }">
-    <img v-if="icon" :src="icon" alt="icon" class="icon" @error="formatterArgs.onIconError" />
+    <component
+      :is="formatterArgs.iconComponent || 'img'"
+      v-if="icon"
+      :src="icon"
+      alt=""
+      class="icon"
+      @error="formatterArgs.onIconError"
+    />
     <el-link
       :class="{ clicked: linkClicked }"
       :disabled="disabled"

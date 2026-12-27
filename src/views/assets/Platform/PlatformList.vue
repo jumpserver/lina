@@ -23,7 +23,6 @@ import { useTabPageLoading } from '@/layout/components/TabPage/useTabPageLoading
 import { ChoicesFormatter, ProtocolsFormatter } from '@/components/Table/TableFormatters'
 import GenericListTable from '@/components/Table/DrawerListTable/index.vue'
 import AmountFormatter from '@/components/Table/TableFormatters/AmountFormatter.vue'
-import { fallbackPlatformIcon } from '@/utils/jms/index'
 import { assetCategoryIcons } from '@/icons/assetCategoryIcons'
 import { getVisiblePlatformProtocols, withClickHouseEndpoints } from '../assetProtocols'
 
@@ -59,8 +58,8 @@ export default {
         columnsMeta: {
           name: {
             formatterArgs: {
-              getIcon: ({ row }) => row.icon_url,
-              onIconError: fallbackPlatformIcon
+              iconComponent: 'PlatformIcon',
+              getIcon: ({ row }) => row.icon_url
             }
           },
           assets_amount: {

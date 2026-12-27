@@ -45,17 +45,28 @@ function renderDetails(container, content) {
       ...content.flatMap(() => [document.createElement('span'), document.createElement('span')])
     )
   }
-  content.forEach(({ label, value, suffix }, index) => {
+  content.forEach(({ label, value, prefix, suffix }, index) => {
     const key = container.children[index * 2]
     const cell = container.children[index * 2 + 1]
     if (key.textContent !== label) key.textContent = label
-    if (cell.textContent === (suffix ? `${value} ${suffix}` : value)) return
-    cell.textContent = value
+    const text = (prefix || '') + value + (suffix ? ' ' + suffix : '')
+    if (cell.textContent === text && cell.classList.contains('has-prefix') === !!prefix) return
+    cell.classList.toggle('has-prefix', !!prefix)
+    if (prefix) {
+      const start = document.createElement('span')
+      start.textContent = prefix
+      const body = document.createElement('span')
+      body.textContent = value
+      cell.replaceChildren(start, body)
+    } else {
+      cell.textContent = value
+    }
     if (suffix) {
       const end = document.createElement('span')
       end.className = 'button-tooltip__suffix'
       end.textContent = suffix
-      cell.append(' ', end)
+      const body = prefix ? cell.lastElementChild : cell
+      body.append(' ', end)
     }
   })
 }
@@ -75,8 +86,13 @@ function setOutsidePanel(tooltip, panel, outside) {
 }
 
 function positionTooltip(trigger, tooltip, placement) {
-  const panel = trigger.closest(panelSelector)
-  const popup = panel?.matches(popupSelector)
+  const boundary = trigger.closest(panelSelector)
+  const preferRight = boundary?.dataset.tooltipBoundary === 'right'
+  // A menu inside a popover must clear the popover's padding and border as well.
+  const panel =
+    preferRight && boundary.parentElement?.matches('.el-popper') ? boundary.parentElement : boundary
+  const popup = preferRight || panel?.matches(popupSelector)
+  const abovePanelItem = popup && !preferRight && placement === 'top'
   const host = panel || document.body
   host.append(tooltip)
   async function update() {
@@ -85,15 +101,39 @@ function positionTooltip(trigger, tooltip, placement) {
     const { clientWidth, clientHeight } = document.documentElement
     const width = rect ? Math.min(clientWidth, rect.right) - Math.max(0, rect.left) : clientWidth
     const height = rect ? Math.min(clientHeight, rect.bottom) - Math.max(0, rect.top) : clientHeight
-    const outside = popup && (width <= 320 || height <= 200)
+    const outside = popup && (abovePanelItem || preferRight || width <= 320 || height <= 200)
+    let padding = inset
     let reference = trigger
+    let preferredPlacement = placement || 'bottom'
     let maxWidth = width - inset * 2
     let maxHeight = height - inset * 2
     if (popup) setOutsidePanel(tooltip, panel, outside)
     if (outside) {
       const item = trigger.getBoundingClientRect()
-      const sideWidth = Math.max(rect.left, clientWidth - rect.right) - inset - gap
-      if (sideWidth >= 120) {
+      const right = clientWidth - rect.right - inset - gap
+      const left = rect.left - inset - gap
+      // Let long descriptions wrap on the requested side before switching sides.
+      const sideWidth = preferRight && right >= 120 ? Math.floor(right) : Math.max(left, right)
+      if (abovePanelItem) {
+        // Long labels in the first row may extend past the dialog header.
+        // Keep them above their pill and within the panel's horizontal edges.
+        padding = {
+          top: inset,
+          bottom: inset,
+          left: Math.max(0, rect.left) + inset,
+          right: Math.max(0, clientWidth - rect.right) + inset
+        }
+        maxHeight = Math.max(36, item.top - inset - gap)
+      } else if (placement === 'bottom') {
+        // An explicit bottom hint clears the popover while staying centered on its button.
+        reference = {
+          contextElement: trigger,
+          getBoundingClientRect: () => new DOMRect(item.left, rect.top, item.width, rect.height)
+        }
+        maxWidth = clientWidth - inset * 2
+        maxHeight = Math.max(rect.top, clientHeight - rect.bottom) - inset - gap
+      } else if (sideWidth >= 120) {
+        preferredPlacement = 'right'
         // Line up with the field vertically, but clear the entire menu horizontally.
         reference = {
           contextElement: trigger,
@@ -101,6 +141,16 @@ function positionTooltip(trigger, tooltip, placement) {
         }
         maxWidth = sideWidth
         maxHeight = clientHeight - inset * 2
+        if (preferRight) {
+          // Keep multi-line hints beside the menu, clear of the input above or below it.
+          padding = {
+            top: Math.max(inset, rect.top),
+            bottom: Math.max(inset, clientHeight - rect.bottom),
+            left: inset,
+            right: inset
+          }
+          maxHeight = clientHeight - padding.top - padding.bottom
+        }
       } else {
         // Neither side can fit a readable line. Keep the field visible even on narrow screens.
         maxWidth = clientWidth - inset * 2
@@ -109,7 +159,7 @@ function positionTooltip(trigger, tooltip, placement) {
     }
     tooltip.style.setProperty('--tooltip-width', Math.max(0, maxWidth) + 'px')
     tooltip.style.setProperty('--tooltip-height', Math.max(0, maxHeight) + 'px')
-    const bounds = { boundary: outside ? [] : panel || [], padding: inset }
+    const bounds = { boundary: outside ? [] : panel || [], padding }
     const middleware = [
       offset(gap),
       flip({ ...bounds, crossAxis: false, fallbackAxisSideDirection: outside ? 'none' : 'end' }),
@@ -123,7 +173,7 @@ function positionTooltip(trigger, tooltip, placement) {
       middlewareData
     } = await computePosition(reference, tooltip, {
       strategy: 'fixed',
-      placement: reference === trigger ? placement : 'right',
+      placement: preferredPlacement,
       middleware
     })
     tooltip.style.left = Math.round(x) + 'px'
@@ -153,6 +203,11 @@ export function createButtonTooltip(hidden) {
   let active
   let dismissal
   let dismissedRect
+  let waitingForPointerMove = false
+
+  function resumeHover() {
+    waitingForPointerMove = false
+  }
 
   function close() {
     if (!active) return
@@ -258,9 +313,9 @@ export function createButtonTooltip(hidden) {
     if (!option?.content || hidden() || active?.selecting) return
     // The replacement button can slide under a stationary pointer after a shortcut.
     if (
-      option.shortcut &&
       event.type === 'pointerenter' &&
-      document.activeElement?.hasAttribute('data-shortcut-focus')
+      (waitingForPointerMove ||
+        (option.shortcut && document.activeElement?.hasAttribute('data-shortcut-focus')))
     ) {
       trigger.addEventListener('pointermove', enter, { once: true })
       return
@@ -301,7 +356,7 @@ export function createButtonTooltip(hidden) {
       if (
         hidden() ||
         // focusFromShortcut marks the new button just after focusin.
-        (focus && option.shortcut && target.hasAttribute('data-shortcut-focus')) ||
+        (focus && target.hasAttribute('data-shortcut-focus')) ||
         !trigger.getClientRects().length ||
         trigger.matches('[aria-haspopup][aria-expanded="true"]') ||
         trigger.querySelector('[aria-haspopup][aria-expanded="true"]')
@@ -354,7 +409,7 @@ export function createButtonTooltip(hidden) {
       shortcut: value?.shortcut,
       delay: value?.delay ?? TOOLTIP_SHOW_DELAY,
       hideOnScroll: value?.hideOnScroll,
-      placement: arg || 'bottom',
+      placement: arg,
       verbatim: modifiers.overflow || modifiers.verbatim,
       overflow: modifiers.overflow
     }
@@ -378,6 +433,11 @@ export function createButtonTooltip(hidden) {
     },
     updated: setOption,
     beforeUnmount(el) {
+      // A table can reflow several times while reloading after a shortcut.
+      if (options.get(el)?.shortcut && el.matches(':hover')) {
+        waitingForPointerMove = true
+        document.addEventListener('pointermove', resumeHover, { once: true, capture: true })
+      }
       if (active?.trigger === el) close()
       options.delete(el)
       el.removeEventListener('pointerenter', enter)

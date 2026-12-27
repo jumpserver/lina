@@ -83,18 +83,21 @@ export default {
       quickSummary: [
         {
           title: this.$t('DateLastWeek'),
+          help: this.$t('QuickFilterHelp.CreatedWithinDays', { days: 7 }),
           filter: {
             days: '7'
           }
         },
         {
           title: this.$t('DateLastMonth'),
+          help: this.$t('QuickFilterHelp.CreatedWithinDays', { days: 30 }),
           filter: {
             days: '30'
           }
         },
         {
           title: this.$t('Pending'),
+          help: this.$t('QuickFilterHelp.RiskPending'),
           filter: {
             status: '0'
           }

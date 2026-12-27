@@ -16,12 +16,14 @@
       v-show="!shouldFold"
       ref="tagSearch"
       :options="internalOptions"
+      :node-field="nodeField"
       :search-config="searchMeta"
       class="auto-data-search__field"
       @blur="handleBlur"
+      @commit="handleCommit"
+      @edit="$emit('edit', $event)"
       @conditions-change="$emit('conditionsChange', $event)"
       @interaction-change="searchInteracting = $event"
-      @request-focus="focusSearch"
       @tag-search="handleTagSearch"
     />
   </span>
@@ -30,6 +32,7 @@
 <script>
 import { getFilterMeta, getSearchMeta } from '@/api/common'
 import TagSearch from '@/components/Table/TagSearch/index.vue'
+import { operators } from '@/components/Table/TagSearch/expression'
 import i18n from '@/i18n/i18n'
 import * as _ from 'lodash-es'
 
@@ -38,8 +41,10 @@ export default {
   components: {
     TagSearch
   },
-  emits: ['conditionsChange', 'ready', 'tagSearch'],
+  emits: ['fields-change', 'commit', 'edit', 'conditionsChange', 'ready', 'tagSearch'],
   props: {
+    nodeField: { type: Object, default: null },
+    localData: Boolean,
     url: {
       type: String,
       default: ''
@@ -69,8 +74,10 @@ export default {
   data() {
     return {
       internalOptions: [],
-      tags: [],
+      tags: {},
       manualSearch: false,
+      controlTags: {},
+      submitting: null,
       searchInteracting: false,
       searchMeta: {},
       optionsRequestId: 0
@@ -91,13 +98,13 @@ export default {
     }
   },
   watch: {
-    url() {
-      this.genericOptions()
+    url(url, previous) {
+      if (url?.split('?')[0] !== previous?.split('?')[0]) this.genericOptions()
     }
   },
   async mounted() {
     try {
-      if (this.url) {
+      if (this.url || this.getTableMetadata) {
         await this.genericOptions()
       }
     } finally {
@@ -114,17 +121,31 @@ export default {
       await this.$nextTick()
       return this.$refs.tagSearch?.focusSearch()
     },
-    removeCondition(key) {
-      return this.$refs.tagSearch?.handleTagClose(key)
+    removeConditions(keys) {
+      return this.$refs.tagSearch?.removeConditions(keys)
     },
-    getConditionEditorConfig(key) {
-      return this.$refs.tagSearch?.getConditionEditorConfig(key)
+    async editGroup(conditions, group) {
+      await this.focusSearch()
+      this.$refs.tagSearch?.editGroup(conditions, group)
     },
-    updateConditionValue(key, value) {
-      return this.$refs.tagSearch?.updateConditionValue(key, value)
+    setFilterScope(key, value) {
+      this.$refs.tagSearch?.setFilterScope(key, value)
+    },
+    submitGroup(conditions) {
+      const issue = this.$refs.tagSearch?.handleConfirm({ conditions })
+      if (issue) this.$message.warning(this.$t(issue))
+    },
+    clearDraft(show = true) {
+      this.$refs.tagSearch?.clearDraft(show)
     },
     clearConditions() {
       return this.$refs.tagSearch?.clearConditions()
+    },
+    setValues(values) {
+      this.$refs.tagSearch?.setValues(values)
+    },
+    canApplyConditions(conditions) {
+      return this.$refs.tagSearch?.canApplyConditions(conditions)
     },
     applyConditions(conditions) {
       return this.$refs.tagSearch?.applyConditions(conditions)
@@ -135,15 +156,22 @@ export default {
       delete attrs.style
       return attrs
     },
-    handleTagSearch(tags) {
-      if (_.isEqual(tags, this.tags)) {
+    handleCommit(conditions) {
+      this.submitting = conditions
+      this.$emit('commit', conditions)
+    },
+    handleTagSearch(tags, controls = tags) {
+      const submitted = this.submitting
+      if (!submitted && _.isEqual(tags, this.tags) && _.isEqual(controls, this.controlTags)) {
         return
       }
+      this.submitting = null
+      this.controlTags = controls
       this.tags = tags || {}
       if (!tags || Object.keys(tags).length === 0) {
         this.manualSearch = false
       }
-      this.$emit('tagSearch', tags)
+      this.$emit('tagSearch', tags, controls, submitted)
     },
     handleBlur() {
       this.manualSearch = false
@@ -157,13 +185,28 @@ export default {
       const requestId = ++this.optionsRequestId
       const data = await this.optionUrlMeta()
       const filters = getFilterMeta(data)
+      const context = this.url?.includes('/xpack/cloud/')
+        ? 'cloud'
+        : filters.user_comment && filters.user_name
+          ? 'permittedAssets'
+          : filters.backend && filters.user_agent
+            ? 'login'
+            : undefined
       const options = []
       for (const [name, field] of Object.entries(filters)) {
         if (this.excludeFields.includes(name)) {
           continue
         }
         const option = {
+          context,
+          listUrl: this.url?.split('?')[0],
           custom: field.custom === true,
+          conjoined: field.conjoined === true,
+          exclude: field.exclude,
+          allowOr: this.localData || field.allow_or === true,
+          displayOptions: field.display_options,
+          scope: field.scope,
+          helpText: field.help_text,
           label: this.fieldLabels[name] || field.label,
           multiple: field.multiple !== false && !this.singleChoiceFields.includes(name),
           operators: field.operators,
@@ -193,6 +236,7 @@ export default {
         }
         if (option.value === 'id') {
           option.label = 'ID'
+          option.operators = operators(option)
         }
         options.push(option)
       }
@@ -201,6 +245,7 @@ export default {
       }
       this.searchMeta = getSearchMeta(data)
       this.internalOptions = options
+      this.$emit?.('fields-change', options)
     },
     optionUrlMeta() {
       if (this.getTableMetadata) {

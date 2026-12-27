@@ -1,20 +1,9 @@
 import { onActivated, onDeactivated, onScopeDispose, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { updateUrlParams } from '@/utils/common/index'
+import { assetTreeQueryKeys, replaceTreeQuery } from '@/utils/vue/treeQuery'
 
-export const assetTreeQueryKeys = [
-  'node_id',
-  'node',
-  'asset_id',
-  'asset',
-  'show_current_asset',
-  'label_key',
-  'label_value',
-  'untagged',
-  'category',
-  'type',
-  'platform'
-]
+export { assetTreeQueryKeys }
 
 // Resolve links against the actual subtree, including platforms without category metadata.
 function findSelection(roots, query) {
@@ -34,6 +23,7 @@ function findSelection(roots, query) {
 
 export function useAssetListTree(category, url, tabName = category) {
   const route = useRoute()
+  const ownerPath = route.path
   const router = useRouter()
   const assetTree = ref(null)
   let initialQuery = route.query.tab && route.query.tab !== tabName ? null : route.query
@@ -67,13 +57,14 @@ export function useAssetListTree(category, url, tabName = category) {
   })
 
   function syncSelection() {
+    // The router can publish the next page before this tab is deactivated.
+    if (route.path !== ownerPath) return
     if (!active.value || (route.query.tab && route.query.tab !== tabName)) return
     const query = { ...route.query }
     for (const key of assetTreeQueryKeys) delete query[key]
     if (category !== 'all') delete query.activeTreeTab
     Object.assign(query, Object.fromEntries(new URLSearchParams(list.url.split('?')[1])))
-    const { href } = router.resolve({ path: route.path, query, hash: route.hash })
-    window.history.replaceState(window.history.state, '', href)
+    replaceTreeQuery(router, route, query)
   }
 
   // A cached tab can be activated before the router finishes changing ?tab.

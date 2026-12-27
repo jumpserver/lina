@@ -90,7 +90,7 @@ export default {
         hasBulkDelete: false,
         hasBulkUpdate: false,
         hasLeftActions: false,
-        hasSearch: false,
+        searchConfig: { excludeFields: ['session', 'session_id'] },
         hasRightActions: false
       }
     }

@@ -5,6 +5,7 @@ import { getBasePath, preferenceStorage } from '@/utils/storage'
 import { toSentenceCase } from './string'
 import { ObjectLocalStorage } from './objectLocalStorage'
 import { toPlainTextMessage } from './message'
+import { replaceTreeQuery } from '../vue/treeQuery'
 import * as _ from 'lodash-es'
 
 export { toSentenceCase }
@@ -144,12 +145,7 @@ export function setRouterQuery(vm, url = '', { browserOnly = false, clearKeys = 
   for (const key of clearKeys) delete current[key]
   const newQuery = { ...current, ...query }
   if (browserOnly) {
-    const { href } = vm.$router.resolve({
-      path: vm.$route.path,
-      query: newQuery,
-      hash: vm.$route.hash
-    })
-    window.history.replaceState(window.history.state, '', href)
+    replaceTreeQuery(vm.$router, vm.$route, newQuery)
     return
   }
   vm.$nextTick(() => {

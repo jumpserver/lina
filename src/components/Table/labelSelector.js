@@ -1,44 +1,68 @@
-import * as _ from 'lodash-es'
+import { labelHex } from '../Widgets/ILabel/colorPresets.js'
 
-const LABEL_API = '/api/v1/labels/labels/'
+export const LABEL_FOCUSABLE =
+  '.label-filter__option:enabled, .label-filter__option input[type="checkbox"]:enabled, .label-filter__empty .label-filter__link'
+
+export const LABEL_API = '/api/v1/labels/labels/'
 const LABEL_LIMIT = 200
-const SEARCH_DEBOUNCE = 300
+const pageParams = { limit: LABEL_LIMIT, order: 'name,value' }
 const LABEL_CACHE_TTL = 5 * 60 * 1000
 const defaultLabelCache = new Map()
+
+// Concrete values carry their own color. Resolve a key's current palette at
+// render time so a saved wildcard includes later additions too.
+export function labelCondition(t, key, value, color) {
+  const text = t('Label') + ': ' + (key || t('None'))
+  if (value == null || value === '*') return { text }
+  return { text: text + '/' + value, labelColor: color || 'var(--el-text-color-placeholder)' }
+}
+
+export function labelTitle(t, name, value) {
+  const title = t('LabelName') + ' = ' + name
+  return value == null || value === '*'
+    ? title
+    : title + ' / ' + t('LabelFilterValueLabel') + ' = ' + value
+}
 
 function normalizeLabelListResponse(data) {
   const results = Array.isArray(data) ? data : data?.results
   return Array.isArray(results) ? results : []
 }
 
-function getDefaultLabels(axios, cacheKey) {
+function labelPage(data, offset) {
+  const labels = normalizeLabelListResponse(data)
+  const end = offset + labels.length
+  return { labels, next: labels.length && end < data?.count ? end : null }
+}
+
+function getDefaultLabelPage(axios, cacheKey) {
   const cached = defaultLabelCache.get(cacheKey)
-  if (cached?.labels && cached.expiresAt > Date.now()) {
-    return Promise.resolve(cached.labels)
+  if (cached?.page && cached.expiresAt > Date.now()) {
+    return Promise.resolve(cached.page)
   }
   if (cached?.request) {
     return cached.request
   }
 
   const entry = {
-    labels: null,
+    page: null,
     expiresAt: 0,
     request: null
   }
   const request = axios
     .get(LABEL_API, {
-      params: { limit: LABEL_LIMIT }
+      params: { ...pageParams }
     })
     .then((data) => {
-      const labels = normalizeLabelListResponse(data).slice(0, LABEL_LIMIT)
+      const page = labelPage(data, 0)
       if (defaultLabelCache.get(cacheKey) === entry) {
         defaultLabelCache.set(cacheKey, {
-          labels,
+          page,
           expiresAt: Date.now() + LABEL_CACHE_TTL,
           request: null
         })
       }
-      return labels
+      return page
     })
     .catch((error) => {
       if (defaultLabelCache.get(cacheKey) === entry) {
@@ -52,231 +76,178 @@ function getDefaultLabels(axios, cacheKey) {
   return request
 }
 
-function addLabelToDefaultCache(cacheKey, label) {
-  const cached = defaultLabelCache.get(cacheKey)
-  if (!cached?.labels || cached.expiresAt <= Date.now()) {
-    defaultLabelCache.delete(cacheKey)
-    return
+export async function getLabelPage(axios, cacheKey, { search, name, offset = 0, signal } = {}) {
+  if (!search && !name && !offset) {
+    return getDefaultLabelPage(axios, cacheKey)
   }
-
-  const identity = (item) => item.id || `${item.name}:${item.value}`
-  cached.labels = _.uniqBy([...cached.labels, label], identity)
+  const data = await axios.get(LABEL_API, {
+    params: {
+      ...pageParams,
+      offset,
+      ...(search && { search }),
+      ...(Array.isArray(name) ? { name__in: name.join(',') } : name && { name })
+    },
+    signal
+  })
+  return labelPage(data, offset)
 }
 
-export default {
-  data() {
-    return {
-      keyLoading: false,
-      valueLoading: false,
-      labelOptions: [],
-      remoteValueOptions: [],
-      activeKey: '',
-      keyQuery: '',
-      valueQuery: '',
-      keyRequestId: 0,
-      valueRequestId: 0,
-      labelSelectorResetting: false
+// The filter uses one wildcard per key. Binding always needs concrete
+// labels, including selections outside the currently loaded page.
+export function labelIdentity({ name, value }) {
+  return JSON.stringify([name, value])
+}
+
+const checkedFirst = (a, b) => Number(b.checked) - Number(a.checked)
+
+export function labelOptions({ labels, selected, query, binding, palettes, t }) {
+  const term = query.trim().toLocaleLowerCase()
+  const matches = (text) => String(text).toLocaleLowerCase().includes(term)
+  const checked = new Set(selected.map(labelIdentity))
+  const groups = new Map()
+  const unique = new Map()
+  // A restored selection can belong to a page that has not loaded yet.
+  for (const label of binding ? [...selected, ...labels] : [...labels, ...selected]) {
+    const { name, value } = label
+    if (!name || value == null || value === '') continue
+    if (!binding && value === '*') {
+      if (!groups.has(name)) groups.set(name, [])
+      continue
     }
-  },
-  computed: {
-    labelSelectorVisible() {
-      return true
-    },
-    filteredKeyOptions() {
-      return this.labelOptions
-    },
-    activeKeyOption() {
-      return this.labelOptions.find((option) => option.value === this.activeKey)
-    },
-    localValueOptions() {
-      return this.activeKeyOption?.values || []
-    },
-    filteredValueOptions() {
-      return this.valueQuery.trim() ? this.remoteValueOptions : this.localValueOptions
-    }
-  },
-  watch: {
-    keyQuery() {
-      if (!this.labelSelectorResetting && this.labelSelectorVisible) {
-        this.debouncedSearchKeys()
-      }
-    },
-    valueQuery() {
-      if (this.labelSelectorResetting || !this.labelSelectorVisible || !this.activeKey) return
-
-      this.cancelLabelValueSearch()
-      if (this.valueQuery.trim()) {
-        this.debouncedSearchValues()
-      }
-    }
-  },
-  created() {
-    this.debouncedSearchKeys = _.debounce(
-      () => this.getLabelOptions(this.keyQuery),
-      SEARCH_DEBOUNCE
-    )
-    this.debouncedSearchValues = _.debounce(
-      () => this.getValueOptions(this.activeKey, this.valueQuery),
-      SEARCH_DEBOUNCE
-    )
-  },
-  beforeUnmount() {
-    this.cancelLabelSelectorRequests()
-  },
-  methods: {
-    getLabelCacheKey() {
-      return String(this.$route?.query?.oid || this.$store.getters.currentOrg?.id || 'default')
-    },
-    addLabelToDefaultCache(label) {
-      addLabelToDefaultCache(this.getLabelCacheKey(), label)
-    },
-    buildLabelOptions(labels, complete = labels.length < LABEL_LIMIT) {
-      const groupedLabels = _.groupBy(labels, 'name')
-      return _.sortBy(
-        Object.entries(groupedLabels).map(([key, values]) => ({
-          value: key,
-          label: key,
-          complete,
-          values: _.uniqBy(
-            _.sortBy(
-              values.map((label) => ({
-                value: label.value,
-                label: label.value,
-                labelData: label
-              })),
-              'label'
-            ),
-            'value'
-          )
-        })),
-        'label'
-      )
-    },
-    // The default page can end part-way through a key. Resolve only that key
-    // when restoring a selection or expanding a wildcard into individual values.
-    async loadLabelGroup(name) {
-      const requestId = this.keyRequestId
-      const labels = []
-      while (true) {
-        const data = await this.$axios.get(LABEL_API, {
-          params: { name, limit: LABEL_LIMIT, offset: labels.length }
-        })
-        if (requestId !== this.keyRequestId) return
-        const page = normalizeLabelListResponse(data)
-        labels.push(...page)
-        if (!page.length || !data?.count || labels.length >= data.count) break
-      }
-      const group = this.buildLabelOptions(labels, true).find((item) => item.value === name)
-      if (group) {
-        const others = this.labelOptions.filter((item) => item.value !== name)
-        this.labelOptions = _.sortBy([...others, group], 'label')
-      }
-      return group
-    },
-    cancelLabelKeySearch() {
-      this.keyRequestId += 1
-      this.debouncedSearchKeys?.cancel()
-      this.keyLoading = false
-    },
-    cancelLabelValueSearch() {
-      this.valueRequestId += 1
-      this.debouncedSearchValues?.cancel()
-      this.valueLoading = false
-      this.remoteValueOptions = []
-    },
-    cancelLabelSelectorRequests() {
-      this.cancelLabelKeySearch()
-      this.cancelLabelValueSearch()
-    },
-    resetLabelSelectorSearch() {
-      this.labelSelectorResetting = true
-      this.cancelLabelSelectorRequests()
-      this.keyQuery = ''
-      this.valueQuery = ''
-      this.$nextTick(() => {
-        this.labelSelectorResetting = false
-      })
-    },
-    async getLabelOptions(query = '') {
-      const requestId = ++this.keyRequestId
-      const normalizedQuery = query.trim()
-      this.keyLoading = true
-      const request = normalizedQuery
-        ? this.$axios.get(LABEL_API, {
-            params: {
-              limit: LABEL_LIMIT,
-              name__icontains: normalizedQuery
-            }
-          })
-        : getDefaultLabels(this.$axios, this.getLabelCacheKey())
-
-      return request
-        .then((data) => {
-          if (requestId !== this.keyRequestId) return
-
-          const labels = normalizedQuery
-            ? normalizeLabelListResponse(data).slice(0, LABEL_LIMIT)
-            : data
-          this.labelOptions = this.buildLabelOptions(labels)
-          const nextActiveKey = this.labelOptions.some((item) => item.value === this.activeKey)
-            ? this.activeKey
-            : this.labelOptions[0]?.value || ''
-
-          if (!nextActiveKey || nextActiveKey !== this.activeKey) {
-            this.cancelLabelValueSearch()
-            this.activeKey = nextActiveKey
-            this.valueQuery = ''
-          }
-        })
-        .finally(() => {
-          if (requestId === this.keyRequestId) {
-            this.keyLoading = false
-          }
-        })
-    },
-    async getValueOptions(key, query = '') {
-      const requestId = ++this.valueRequestId
-      if (!key || !query.trim()) {
-        this.remoteValueOptions = []
-        this.valueLoading = false
-        return
-      }
-
-      this.valueLoading = true
-      return this.$axios
-        .get(LABEL_API, {
-          params: {
-            limit: LABEL_LIMIT,
-            name: key,
-            value__icontains: query.trim()
-          }
-        })
-        .then((data) => {
-          if (requestId !== this.valueRequestId) return
-
-          const labels = normalizeLabelListResponse(data).slice(0, LABEL_LIMIT)
-          this.remoteValueOptions = _.uniqBy(
-            _.sortBy(
-              labels.map((label) => ({
-                value: label.value,
-                label: label.value,
-                labelData: label
-              })),
-              'label'
-            ),
-            'value'
-          )
-        })
-        .finally(() => {
-          if (requestId === this.valueRequestId) {
-            this.valueLoading = false
-          }
-        })
-    },
-    selectKey(key) {
-      this.cancelLabelValueSearch()
-      this.activeKey = key
-      this.valueQuery = ''
-    }
+    const id = labelIdentity(label)
+    if (unique.has(id)) continue
+    const option = { id, label, title: name + ': ' + value, checked: checked.has(id) }
+    unique.set(id, option)
+    if (binding) continue
+    if (!groups.has(name)) groups.set(name, [])
+    groups.get(name).push(option)
   }
+  if (binding) {
+    const options = [...unique.values()].filter(
+      ({ label }) => matches(label.name) || matches(label.value)
+    )
+    return options.length ? [{ id: 'binding', options }] : []
+  }
+  // Group before filtering. Searching for one value must not collapse a
+  // multi-value name or change the colors of its swatch.
+  const result = []
+  for (const [name, all] of groups) {
+    const matchesKey = matches(name)
+    const values = matchesKey ? all : all.filter(({ label }) => matches(label.value))
+    if (!values.length && !matchesKey) continue
+    const label = { name, value: '*' }
+    const key = {
+      id: 'key:' + name,
+      label,
+      title: labelTitle(t, name),
+      group: true,
+      checked: checked.has(labelIdentity(label))
+    }
+    if (key.checked) {
+      for (const option of values) option.checked = true
+    }
+    // Keep the palette in catalog order even when a value moves to the front.
+    const colors = palettes?.get(name) || all.map(({ label }) => label.color)
+    const inline = all.length === 1 && colors.length === 1
+    values.sort(checkedFirst)
+    result.push({
+      id: name,
+      inline,
+      key,
+      colors,
+      checked: key.checked || values[0]?.checked === true,
+      options: inline ? values : [key, ...values],
+      first: matchesKey ? key : values[0]
+    })
+  }
+  return result.sort(checkedFirst)
+}
+
+// A sorted page can end partway through a name. A server-side value
+// search can also hide siblings. Only look up those incomplete palettes,
+// in bounded batches, without adding extra rows to the displayed page.
+export async function completeLabelPalettes(
+  axios,
+  cacheKey,
+  page,
+  { search, selected, palettes, signal }
+) {
+  const term = search.toLocaleLowerCase()
+  const names = new Set(page.labels.map((item) => item.name))
+  const missing = new Set()
+  if (page.next != null) missing.add(page.labels.at(-1)?.name)
+  if (term) {
+    for (const name of names) {
+      if (name && !name.toLocaleLowerCase().includes(term)) missing.add(name)
+    }
+  } else if (page.next != null) {
+    for (const item of selected) if (!names.has(item.name)) missing.add(item.name)
+  }
+  const pending = [...missing].filter((name) => name && !palettes.has(name))
+  // Label names are at most 64 characters. Keep encoded URLs small.
+  for (let i = 0; i < pending.length; i += 10) {
+    const batch = pending.slice(i, i + 10)
+    const colors = new Map(batch.map((name) => [name, []]))
+    let offset = 0
+    while (offset != null) {
+      const result = await getLabelPage(axios, cacheKey, {
+        name: batch.length === 1 ? batch[0] : batch,
+        offset,
+        signal
+      })
+      if (signal.aborted) return
+      for (const label of result.labels) colors.get(label.name)?.push(label.color)
+      offset = result.next
+    }
+    for (const [name, palette] of colors) if (palette.length) palettes.set(name, palette)
+  }
+}
+
+// Selecting or unchecking a whole key can involve values on unseen pages.
+export async function labelsForKey(axios, cacheKey, name, signal) {
+  const cached = defaultLabelCache.get(cacheKey)
+  if (cached?.page && cached.page.next == null && cached.expiresAt > Date.now()) {
+    return cached.page.labels.filter((label) => label.name === name)
+  }
+  const values = new Map()
+  let offset = 0
+  while (offset != null) {
+    const page = await getLabelPage(axios, cacheKey, { name, offset, signal })
+    for (const label of page.labels) {
+      if (label.name === name) values.set(label.value, label)
+    }
+    offset = page.next
+  }
+  return [...values.values()]
+}
+
+function uniqueColors(colors) {
+  const fallback = 'var(--el-text-color-placeholder)'
+  return [
+    ...new Set(
+      colors.map((color) =>
+        typeof color === 'string' && CSS.supports('color', color)
+          ? labelHex(color) || color.trim().toLowerCase()
+          : fallback
+      )
+    )
+  ]
+}
+
+// A group with different colors has no single label color of its own.
+export function labelGroupColor(colors) {
+  const palette = uniqueColors(colors)
+  return palette.length === 1 ? palette[0] : null
+}
+
+export function labelPalette(colors) {
+  const palette = uniqueColors(colors)
+  if (palette.length < 2) return palette[0] || 'var(--el-text-color-placeholder)'
+  const sector = 100 / palette.length
+  const stops = palette.map((color, i) => color + ' ' + i * sector + '% ' + (i + 1) * sector + '%')
+  return 'conic-gradient(' + stops.join(', ') + ')'
+}
+
+export function clearLabelPage(cacheKey) {
+  defaultLabelCache.delete(cacheKey)
 }

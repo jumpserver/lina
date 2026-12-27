@@ -1,4 +1,4 @@
-// Keep layout measurements, header controls and the teleported organization menu in sync.
+// Keep layout measurements in sync with the header controls.
 export const headerSizes = {
   '--controls-gap': '8px',
   '--expanded-control-width': '220px',

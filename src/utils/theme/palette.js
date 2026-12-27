@@ -7,7 +7,7 @@ import { mix } from './mix'
  * controls share the same contrast expectations.
  */
 export const darkThemeConfig = {
-  '--color-primary': '#1ab394',
+  '--color-primary': '#20c2a0',
   '--color-success': '#2793d7',
   '--color-info': '#1c84c6',
   '--color-warning': '#f8ac59',
@@ -25,7 +25,7 @@ export const darkThemeConfig = {
   '--page-content-background-color': '#0f0f10',
   '--panel-background-color': '#1d1e1f',
   '--panel-border-color': '#363637',
-  '--banner-bg': '#103b31',
+  '--banner-bg': '#135647',
   '--submenu-bg': '#1d1e1f',
   '--menu-bg': '#1d1e1f',
   '--menu-text': '#cfd3dc',
