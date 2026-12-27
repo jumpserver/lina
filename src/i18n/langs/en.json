@@ -4923,7 +4923,8 @@
     "PageSize": "Assets per page",
     "PageSizeHelp": "Select \"Automatic\" to fit the asset list to the height of the terminal window",
     "OfflineReminderInterval": "Offline reminder interval",
-    "OfflineReminderHelp": "Notify when a component is first detected offline. If it stays offline, send another reminder at the first 5-minute check after the interval has elapsed."
+    "OfflineReminderHelp": "Notify when a component is first detected offline. If it stays offline, send another reminder at the first 5-minute check after the interval has elapsed.",
+    "Title": "Component settings"
   },
   "WebTerminalSettings": {
     "General": "General",
@@ -5716,7 +5717,6 @@
   "SearchDirectAssets": "Direct assets",
   "SearchAllAssets": "All assets",
   "SearchDirectAccounts": "Direct accounts",
-  "ShowSearchFieldKeys": "Show search parameter names in all lists",
   "SavedSearchConditionsEmpty": "No saved filters yet",
   "RecentSearchesEmpty": "No recent searches",
   "SearchConditionsClearAll": "Clear all filters",
@@ -5788,5 +5788,10 @@
   "LabelPreviewValue": "Preview value",
   "LabelResourceBulkLimit": "Up to {limit} resources at a time. Narrow your search",
   "SearchRememberFilters": "Remember filters on this page",
-  "SearchForgetFilters": "Stop remembering filters on this page"
+  "SearchForgetFilters": "Stop remembering filters on this page",
+  "TreeCounting": "Calculating counts",
+  "TreeCountFailed": "Couldn’t load counts",
+  "LabelFilterAllValues": "All values",
+  "OfflineUser": "Log out user",
+  "PersonalCredentialListHelpMessage": "Only you can use your personal credentials. When you reconnect to the same asset over the same protocol, you can select a saved password, SSH private key, or token.<br>Create a credential here or select “Save personal credential” under “Connection setup” in the web terminal. If a matching credential exists, the option changes to “Update personal credential”."
 }

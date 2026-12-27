@@ -1,3 +1,4 @@
+import { checkedFirst } from '../../utils/vue/dropdownSearch.js'
 import { labelHex } from '../Widgets/ILabel/colorPresets.js'
 
 export const LABEL_FOCUSABLE =
@@ -98,9 +99,7 @@ export function labelIdentity({ name, value }) {
   return JSON.stringify([name, value])
 }
 
-const checkedFirst = (a, b) => Number(b.checked) - Number(a.checked)
-
-export function labelOptions({ labels, selected, query, binding, palettes, t }) {
+export function labelOptions({ labels, selected, query, binding, multipleByName, t }) {
   const term = query.trim().toLocaleLowerCase()
   const matches = (text) => String(text).toLocaleLowerCase().includes(term)
   const checked = new Set(selected.map(labelIdentity))
@@ -128,33 +127,32 @@ export function labelOptions({ labels, selected, query, binding, palettes, t }) 
     )
     return options.length ? [{ id: 'binding', options }] : []
   }
-  // Group before filtering. Searching for one value must not collapse a
-  // multi-value name or change the colors of its swatch.
+  // Group before filtering so matching a single value keeps its parent option.
   const result = []
   for (const [name, all] of groups) {
     const matchesKey = matches(name)
     const values = matchesKey ? all : all.filter(({ label }) => matches(label.value))
     if (!values.length && !matchesKey) continue
     const label = { name, value: '*' }
+    const multiple = all.length > 1 || multipleByName?.get(name)
+    const allValuesText = multiple ? t('LabelFilterAllValues') : undefined
     const key = {
       id: 'key:' + name,
       label,
-      title: labelTitle(t, name),
+      allValuesText,
+      title: multiple ? name + ': ' + allValuesText : labelTitle(t, name),
       group: true,
       checked: checked.has(labelIdentity(label))
     }
     if (key.checked) {
       for (const option of values) option.checked = true
     }
-    // Keep the palette in catalog order even when a value moves to the front.
-    const colors = palettes?.get(name) || all.map(({ label }) => label.color)
-    const inline = all.length === 1 && colors.length === 1
+    const inline = all.length === 1 && !multiple
     values.sort(checkedFirst)
     result.push({
       id: name,
       inline,
       key,
-      colors,
       checked: key.checked || values[0]?.checked === true,
       options: inline ? values : [key, ...values],
       first: matchesKey ? key : values[0]
@@ -163,31 +161,35 @@ export function labelOptions({ labels, selected, query, binding, palettes, t }) 
   return result.sort(checkedFirst)
 }
 
-// A sorted page can end partway through a name. A server-side value
-// search can also hide siblings. Only look up those incomplete palettes,
-// in bounded batches, without adding extra rows to the displayed page.
-export async function completeLabelPalettes(
+// A page boundary or a value search can hide siblings. Check only those
+// names without adding their other values to the displayed results.
+export async function resolveLabelGroups(
   axios,
   cacheKey,
   page,
-  { search, selected, palettes, signal }
+  { search, selected, multipleByName, signal }
 ) {
   const term = search.toLocaleLowerCase()
-  const names = new Set(page.labels.map((item) => item.name))
+  const firstValues = new Map()
+  for (const { name, value } of page.labels) {
+    if (!firstValues.has(name)) firstValues.set(name, value)
+    else if (firstValues.get(name) !== value) multipleByName.set(name, true)
+  }
   const missing = new Set()
   if (page.next != null) missing.add(page.labels.at(-1)?.name)
   if (term) {
-    for (const name of names) {
+    for (const name of firstValues.keys()) {
       if (name && !name.toLocaleLowerCase().includes(term)) missing.add(name)
     }
   } else if (page.next != null) {
-    for (const item of selected) if (!names.has(item.name)) missing.add(item.name)
+    for (const item of selected) if (!firstValues.has(item.name)) missing.add(item.name)
   }
-  const pending = [...missing].filter((name) => name && !palettes.has(name))
+  const pending = [...missing].filter((name) => name && !multipleByName.has(name))
   // Label names are at most 64 characters. Keep encoded URLs small.
   for (let i = 0; i < pending.length; i += 10) {
     const batch = pending.slice(i, i + 10)
-    const colors = new Map(batch.map((name) => [name, []]))
+    // The same name/value pair can appear in more than one organization.
+    const valuesByName = new Map(batch.map((name) => [name, new Set()]))
     let offset = 0
     while (offset != null) {
       const result = await getLabelPage(axios, cacheKey, {
@@ -196,10 +198,16 @@ export async function completeLabelPalettes(
         signal
       })
       if (signal.aborted) return
-      for (const label of result.labels) colors.get(label.name)?.push(label.color)
+      for (const { name, value } of result.labels) {
+        const values = valuesByName.get(name)
+        if (values && values.size < 2) values.add(value)
+      }
+      if (batch.every((name) => valuesByName.get(name).size > 1)) break
       offset = result.next
     }
-    for (const [name, palette] of colors) if (palette.length) palettes.set(name, palette)
+    for (const [name, values] of valuesByName) {
+      if (values.size) multipleByName.set(name, values.size > 1)
+    }
   }
 }
 
@@ -232,12 +240,6 @@ function uniqueColors(colors) {
       )
     )
   ]
-}
-
-// A group with different colors has no single label color of its own.
-export function labelGroupColor(colors) {
-  const palette = uniqueColors(colors)
-  return palette.length === 1 ? palette[0] : null
 }
 
 export function labelPalette(colors) {

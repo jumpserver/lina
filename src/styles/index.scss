@@ -320,11 +320,21 @@ textarea {
       font-size: 11px;
     }
 
+    // Keep both captions flush against the same separator column.
+    &:has(> .has-prefix) {
+      column-gap: 4px;
+    }
+
+    > span:has(+ .has-prefix) {
+      white-space: nowrap;
+      text-align: end;
+    }
+
     // Keep a leading separator out of the text's wrapping column.
     .has-prefix {
       display: grid;
       grid-template-columns: auto minmax(0, 1fr);
-      column-gap: 4px;
+      column-gap: inherit;
       align-items: start;
     }
 
@@ -475,6 +485,7 @@ input[type='file'] {
 .switch-org .org-choices,
 .el-table-filter,
 .search-history-menu,
+.condition-bar__items,
 .column-settings__list,
 .label-filter__list,
 .label-resources .resource-group__options,
@@ -812,6 +823,7 @@ input[type='file'] {
 
     .caret-wrapper,
     .el-table__column-filter-trigger {
+      cursor: pointer;
       height: 22px;
       border-radius: var(--list-corner-radius, 4px);
 
@@ -834,25 +846,24 @@ input[type='file'] {
         color: inherit;
         font-size: 12px;
       }
-
-      &.is-filtered,
-      &:focus-visible,
-      &[aria-expanded='true'] {
-        color: var(--el-color-primary);
-      }
     }
 
     button.el-table__column-filter-trigger {
       padding: 0;
       margin: 0;
       margin-inline-start: 4px;
-      cursor: pointer;
       background: transparent;
       border: none;
     }
 
+    // Both Element Plus and the list picker mark a filter with a solid funnel.
+    &.el-table__cell > .cell.highlight {
+      color: inherit;
+    }
+
+    .el-table__column-filter-trigger.is-filtered,
     .cell.highlight > .el-table__column-filter-trigger {
-      color: var(--el-color-primary);
+      --column-filter-fill: currentColor;
     }
   }
 
@@ -909,7 +920,6 @@ input[type='file'] {
       @media (prefers-reduced-motion: no-preference) {
         transition:
           opacity 120ms ease,
-          background-color 120ms ease,
           transform 160ms ease-out;
       }
     }
@@ -926,14 +936,40 @@ input[type='file'] {
     }
 
     &[data-divider='active']::after {
-      width: 2px;
-      background-color: var(--el-color-primary);
       transform: scaleY(1);
     }
 
     &[data-divider='active'],
     &[data-divider='active'] + th {
       cursor: col-resize;
+    }
+  }
+
+  &[data-reordering-columns] {
+    th.is-column-resizable-header:not([data-column-drop])::after {
+      visibility: hidden;
+    }
+
+    th.el-table__cell[data-column-drop] {
+      overflow: visible;
+
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0 auto auto 0;
+        width: 1px;
+        height: var(--column-drop-height);
+        background-color: var(--el-color-primary);
+        pointer-events: none;
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+
+      &[data-column-drop='after']::after {
+        right: 0;
+        left: auto;
+      }
     }
   }
 

@@ -162,9 +162,7 @@
       :conditions="activeSearchConditions"
       :preset="matchedPreset"
       :pinned="pinned"
-      :save-disabled="
-        !initializationDone || applyingSearchPreset || !!pendingSearch || searchRejected
-      "
+      :save-disabled="!canSaveSearch"
       @toggle-pin="toggleSearchPin"
       @edit="editSearchCondition"
       @remove="removeSearchCondition"
@@ -201,6 +199,7 @@ import { getRecentDateRange } from '@/utils/common/time'
 import LabelSearch from '@/components/Table/ListTable/TableAction/LabelSearch.vue'
 import { labelCondition, labelTitle } from '../../labelSelector'
 import { searchScope } from '../../searchScope'
+import { filterPopperOptions } from '../../actionMenu'
 import { usePageSearch } from '../../usePageSearch'
 import NodeSearch from '@/components/Table/ListTable/TableAction/NodeSearch.vue'
 import { conditionScope, orderConditions, tagItems } from './conditions'
@@ -343,7 +342,7 @@ export default {
       activePreset: null,
       recentSearches: [],
       pendingSearch: null,
-      searchRejected: false,
+      searchConfirmed: true,
       searchFields: null,
       dateSelection: null,
       editingGroup: null,
@@ -395,6 +394,18 @@ export default {
     },
     pinned() {
       return !!this.pinnedSnapshot
+    },
+    validSearch() {
+      return (
+        this.initializationDone &&
+        !this.applyingSearchPreset &&
+        !this.pendingSearch &&
+        this.searchConfirmed &&
+        (!this.tagConditions.length || validSearchConditions(this.tagConditions, this.searchFields))
+      )
+    },
+    canSaveSearch() {
+      return this.activeSearchConditions.length > 0 && this.validSearch
     },
     hasFilterMenu() {
       return !!(
@@ -464,7 +475,7 @@ export default {
             ? option.category
             : ''
         return {
-          id: 'quick:' + Object.keys(option.filter).sort().join(','),
+          id: 'quick:' + _.sortBy(Object.keys(option.filter)).join(','),
           source: 'quick',
           option,
           editable: true,
@@ -517,31 +528,7 @@ export default {
     menuFilters() {
       return this.filterActions.filter((action) => this.overflowTools.includes(action.name))
     },
-    filterPopperOptions() {
-      const gap = 4
-      const inset = 8
-      return {
-        modifiers: [
-          {
-            name: 'fitFilterMenu',
-            enabled: true,
-            phase: 'beforeRead',
-            fn({ state }) {
-              // Fit the scrollable list above or below the trigger before
-              // Popper positions it. Applied conditions never move the menu.
-              const { reference, popper } = state.elements
-              const { top, bottom } = reference.getBoundingClientRect()
-              const space = Math.max(top, window.innerHeight - bottom) - gap - inset
-              popper.style.maxHeight = Math.floor(space) + 'px'
-              state.rects.popper.height = popper.offsetHeight
-            }
-          },
-          { name: 'offset', options: { offset: [0, gap] } },
-          { name: 'flip', options: { padding: inset } },
-          { name: 'preventOverflow', options: { padding: inset } }
-        ]
-      }
-    }
+    filterPopperOptions: () => filterPopperOptions()
   },
   watch: {
     treeCondition(current, previous) {
@@ -570,7 +557,7 @@ export default {
       immediate: true,
       handler(items) {
         this.activeSearchConditions = orderConditions(items, this.activeSearchConditions)
-        this.syncPinnedSearch()
+        if (this.localData || !this.tableUrl) this.syncPinnedSearch()
       }
     },
     selectedRows: {
@@ -600,7 +587,7 @@ export default {
       this.observeToolbarLayout()
     }
     if (!this.hasSearch) {
-      this.completeInitialization()
+      return this.completeInitialization()
     }
   },
   activated() {
@@ -610,7 +597,7 @@ export default {
     if (this.initializationDone) {
       const snapshot =
         this.linkedSearch && !this.pinned ? null : loadPinnedSearch(this.searchPage.key)
-      this.restorePageSearch(snapshot)
+      return this.restorePageSearch(snapshot)
     }
   },
   deactivated() {
@@ -827,7 +814,7 @@ export default {
       }
     },
     handleSearchReady() {
-      this.completeInitialization()
+      return this.completeInitialization()
     },
     focusSearch() {
       return this.$refs.autoDataSearch?.focusSearch()
@@ -875,17 +862,20 @@ export default {
         'tag'
       )
     },
-    // Remote lists only emit completion for their latest request. Never
-    // persist a rejected query or evict a valid entry while a request is pending.
+    // Quick, column and tree filters do not create a recent-search entry.
+    // They still need the same confirmation as a submitted expression.
+    startSearch() {
+      this.searchConfirmed = false
+    },
     finishSearch(error) {
       const item = this.pendingSearch
-      // Clearing a rejected query also needs a successful response before
-      // it may replace the last valid pin, but creates no recent search.
-      const waitingForPin = this.pinned && (item || this.searchRejected)
       this.pendingSearch = null
-      this.searchRejected = [400, 422].includes(error?.response?.status)
-      if (waitingForPin && !error) this.$nextTick(this.syncPinnedSearch)
-      if (!item || error) return
+      this.searchConfirmed = !error
+      if (error) return
+      // Remote tables only finish the latest request. Wait for the toolbar
+      // to reflect its final condition order, including a deliberate clear.
+      if (this.pinned) this.$nextTick(this.syncPinnedSearch)
+      if (!item) return
       this.updateRecentSearches([
         item,
         ...this.recentSearches.filter((entry) => entry.text !== item.text)
@@ -1038,7 +1028,7 @@ export default {
           this.$emit('remove-quick-filter', condition.option)
           break
         case 'column':
-          this.$emit('remove-column-filter', condition.key)
+          this.$emit('remove-column-filter', condition.key, condition.value)
           break
         case 'tree':
           this.$emit('remove-tree-filter')
@@ -1112,7 +1102,7 @@ export default {
       // One key press clears the draft OR the applied conditions, never both.
       event.preventDefault()
       if (input?.value) this.$refs.autoDataSearch.clearDraft()
-      else this.clearAllSearchConditions()
+      else return this.clearAllSearchConditions()
     },
     clearAllSearchConditions() {
       return this.applySearchPreset(null)
@@ -1149,18 +1139,10 @@ export default {
     },
     toggleSearchPin() {
       if (this.pinned) this.writeSearchPin(null)
-      else if (this.canSaveSearch()) this.writeSearchPin(this.getSearchPresetPayload())
+      else if (this.canSaveSearch) this.writeSearchPin(this.getSearchPresetPayload())
     },
     syncPinnedSearch() {
-      if (
-        !this.pinned ||
-        this.inactive ||
-        !this.initializationDone ||
-        this.applyingSearchPreset ||
-        !this.validSearch()
-      ) {
-        return
-      }
+      if (!this.pinned || this.inactive || !this.validSearch) return
       const snapshot = this.getSearchPresetPayload()
       if (_.isEqual(snapshot, this.pinnedSnapshot)) return
       // Don't resurrect a pin removed from another browser tab.
@@ -1170,18 +1152,8 @@ export default {
       }
       this.writeSearchPin(snapshot)
     },
-    validSearch() {
-      return (
-        !this.pendingSearch &&
-        !this.searchRejected &&
-        (!this.tagConditions.length || validSearchConditions(this.tagConditions, this.searchFields))
-      )
-    },
-    canSaveSearch() {
-      return this.activeSearchConditions.length && this.validSearch()
-    },
     saveSearchPreset(name) {
-      if (!this.canSaveSearch()) return
+      if (!this.canSaveSearch) return
       const existing = this.savedSearchPresets.find((preset) => preset.name === name)
       const preset = {
         id: existing?.id || String(Date.now()),
@@ -1242,7 +1214,7 @@ export default {
         this.applyingSearchPreset = false
         if (applied) {
           this.searchWithFilters()
-          this.syncPinnedSearch()
+          if (this.localData || !this.tableUrl) this.syncPinnedSearch()
         }
       }
       return applied
@@ -1255,7 +1227,6 @@ export default {
     },
     loadSavedSearchPresets() {
       this.pendingSearch = null
-      this.searchRejected = false
       this.savedSearchPresets = loadPresets(this.scopedStorageKey, this.searchPresetStorageKey)
       this.updateRecentSearches(loadRecent(this.scopedStorageKey))
       this.activePreset = null

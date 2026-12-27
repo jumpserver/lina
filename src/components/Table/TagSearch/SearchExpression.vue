@@ -1,5 +1,5 @@
 <template>
-  <div ref="root" class="filter-field" @click.self="focus">
+  <div ref="root" class="filter-field" @click.self="focus" @keydown="onKey">
     <button
       v-button-tooltip="$t('Search')"
       class="search-submit"
@@ -48,7 +48,6 @@
         @keyup="updateCaret(false)"
         @select="updateCaret(false)"
         @scroll="updateScroll"
-        @keydown="onKey"
       />
     </div>
     <button
@@ -96,10 +95,12 @@
             :class="{ 'join-options': section.kind === 'join' }"
             role="presentation"
           >
-            <div
+            <button
               v-for="(item, i) in section.rows"
               :key="item.kind === 'field' ? item.label : item.value"
               :id="menuId + '-' + (section.offset + i)"
+              type="button"
+              tabindex="-1"
               class="suggestion"
               role="option"
               :class="{
@@ -145,7 +146,7 @@
                 class="key"
                 >{{ item.value }}</span
               >
-            </div>
+            </button>
           </div>
         </template>
       </div>
@@ -155,12 +156,13 @@
 
 <script setup>
 import { computed, onBeforeUnmount, ref, useId, watch } from 'vue'
+import { useStore } from 'vuex'
 import { useZIndex } from 'element-plus'
 import { autoUpdate, computePosition, flip, hide, offset, shift, size } from '@floating-ui/dom'
 import i18n from '@/i18n/i18n'
+import settings from '@/settings'
 import { clearSearchShortcut } from '@/components/Settings/searchShortcut'
 import { choiceIcon, choiceLogo, fieldIcon } from './fieldIcon'
-import { useSearchFieldKeys } from './useSearchFieldKeys'
 import { groupDraft, joinAtCaret } from './logic'
 import {
   canOr,
@@ -205,7 +207,10 @@ const editing = ref(null)
 const acceptedPrefix = ref(-1)
 const typedPrefix = ref(false)
 const position = ref({})
-const { showSearchFieldKeys } = useSearchFieldKeys()
+const store = useStore()
+const showSearchFieldKeys = computed(
+  () => settings.showSearchFieldKeys && store.state.common.debugDev
+)
 const searchHint = computed(() => {
   if (focused.value || draft.value) return ''
   if (props.searchConfig.operators?.length === 0) {
@@ -757,6 +762,8 @@ function choose(item) {
 }
 
 function onKey(event) {
+  // Keep native keyboard activation on the submit and clear buttons.
+  if (event.target !== input.value && event.target !== menu.value) return
   if (composing.value || event.isComposing || event.keyCode === 229) return
   const { key } = event
   if (
@@ -774,7 +781,7 @@ function onKey(event) {
     event.stopPropagation()
     active.value = pointed.value = -1
     dismissed.value = true
-    event.currentTarget.blur()
+    event.target.blur()
     return
   }
   if (key === 'ArrowDown' || key === 'ArrowUp') {
@@ -795,7 +802,7 @@ function onKey(event) {
     // Confirm the highlighted operator, or submit a complete expression.
     const item = open.value && items.value[focusedIndex.value]
     if (!item) return submit()
-    choose(item)
+    return choose(item)
   }
 }
 
@@ -992,7 +999,12 @@ watch(
       if (frame != null) return
       frame = requestAnimationFrame(() => {
         frame = null
-        if (menu.value === panel) reposition()
+        if (menu.value !== panel) return
+        reposition().catch((error) => {
+          if (menu.value !== panel) return
+          dismissed.value = true
+          console.warn('Could not position search suggestions', error)
+        })
       })
     }
     onCleanup(watch([prefix, scroll], schedulePosition, { flush: 'post' }))
@@ -1170,6 +1182,12 @@ kbd {
     background: var(--dropdown-item-bg);
   }
   .suggestion {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    text-align: start;
+    font: inherit;
+    color: inherit;
     @include mixin.dropdown-item;
     -webkit-tap-highlight-color: transparent;
     grid-column: 1 / -1;

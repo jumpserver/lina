@@ -2,6 +2,7 @@
   <GenericListPage
     :create-drawer="createDrawer"
     :header-actions="headerActions"
+    :help-tip="$t('PersonalCredentialListHelpMessage')"
     :resource="$t('PersonalCredential')"
     :table-config="tableConfig"
   />

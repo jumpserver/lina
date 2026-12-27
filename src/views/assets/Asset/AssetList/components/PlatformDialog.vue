@@ -28,7 +28,14 @@
       </div>
     </template>
     <div v-loading="loading" class="platform-content">
-      <el-row :gutter="20">
+      <el-empty v-if="loadFailed" :description="$t('LoadFailed')">
+        <el-button @click="$emit('retry')">{{ $t('Retry') }}</el-button>
+      </el-empty>
+      <el-empty
+        v-else-if="!loading && !Object.keys(iPlatforms).length"
+        :description="$t('Empty')"
+      />
+      <el-row v-else :gutter="20">
         <el-collapse v-model="activeType" accordion>
           <el-collapse-item
             v-for="(ps, cName) in iPlatforms"
@@ -65,6 +72,10 @@ export default {
   name: 'PlatformDrawer',
   components: {},
   props: {
+    platforms: { type: Array, required: true },
+    allRecentPlatforms: { type: Array, required: true },
+    loading: Boolean,
+    loadFailed: Boolean,
     visible: {
       type: Boolean,
       default: false
@@ -74,13 +85,10 @@ export default {
       default: 'all'
     }
   },
-  emits: ['update:visible', 'select-platform'],
+  emits: ['update:visible', 'select-platform', 'retry'],
   data() {
     return {
-      platforms: [],
-      recentPlatformIds: [],
-      loading: true,
-      activeType: [],
+      activeType: '',
       recentUsedLabel: this.$t('RecentlyUsed'),
       typeIconMapper: {
         linux: 'fa-linux',
@@ -88,8 +96,7 @@ export default {
         unix: '',
         macos: 'fa-apple'
       },
-      bottomColors: ['#1c84c6', '#23c6c8', '#1ab394', '#f8ac59', '#783887', '#fc6554'],
-      allRecentPlatforms: []
+      bottomColors: ['#1c84c6', '#23c6c8', '#1ab394', '#f8ac59', '#783887', '#fc6554']
     }
   },
   computed: {
@@ -120,11 +127,13 @@ export default {
       return this.allRecentPlatforms.filter((item) => item.category.value === this.category)
     }
   },
-  async created() {
-    this.platforms = await this.$store.dispatch('assets/getPlatforms')
-    this.allRecentPlatforms = await this.$store.dispatch('assets/getRecentPlatforms')
-    this.activeType = Object.keys(this.iPlatforms)[0]
-    this.loading = false
+  watch: {
+    iPlatforms: {
+      immediate: true,
+      handler(groups) {
+        if (!Object.hasOwn(groups, this.activeType)) this.activeType = Object.keys(groups)[0]
+      }
+    }
   },
   methods: {
     updatePlatformTitle({ currentTarget: el }) {
@@ -180,6 +189,7 @@ export default {
 <style lang="scss" scoped>
 .platform-content {
   width: 100%;
+  min-height: 120px;
   box-sizing: border-box;
   padding: 10px 30px 22px;
 }

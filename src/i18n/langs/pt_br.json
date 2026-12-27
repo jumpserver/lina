@@ -4865,7 +4865,8 @@
     "PageSize": "Ativos por página",
     "PageSizeHelp": "Selecione “Automático” para ajustar a quantidade de ativos por página à altura da janela do terminal",
     "OfflineReminderInterval": "Intervalo de avisos de desconexão",
-    "OfflineReminderHelp": "O primeiro aviso é enviado assim que um componente é detectado offline. A verificação ocorre a cada 5 minutos. Após o intervalo, um novo aviso é enviado se o componente continuar offline."
+    "OfflineReminderHelp": "O primeiro aviso é enviado assim que um componente é detectado offline. A verificação ocorre a cada 5 minutos. Após o intervalo, um novo aviso é enviado se o componente continuar offline.",
+    "Title": "Configuração do componente"
   },
   "WebTerminalSettings": {
     "General": "Geral",
@@ -5717,7 +5718,6 @@
   "SearchDirectAssets": "Ativos diretos",
   "SearchAllAssets": "Todos os ativos",
   "SearchDirectAccounts": "Contas diretas",
-  "ShowSearchFieldKeys": "Mostrar nomes dos parâmetros de busca em todas as listas",
   "SavedSearchConditionsEmpty": "Nenhum filtro salvo",
   "RecentSearchesEmpty": "Nenhuma pesquisa recente",
   "SearchConditionsClearAll": "Limpar todos os filtros",
@@ -5789,5 +5789,10 @@
   "LabelPreviewValue": "Valor de exemplo",
   "LabelResourceBulkLimit": "Até {limit} recursos por vez. Refine a busca",
   "SearchRememberFilters": "Lembrar os filtros desta página",
-  "SearchForgetFilters": "Não lembrar mais os filtros desta página"
+  "SearchForgetFilters": "Não lembrar mais os filtros desta página",
+  "TreeCounting": "Calculando totais",
+  "TreeCountFailed": "Falha ao calcular os totais",
+  "LabelFilterAllValues": "Todos os valores",
+  "OfflineUser": "Desconectar usuário",
+  "PersonalCredentialListHelpMessage": "Somente você pode usar suas credenciais pessoais. Ao se reconectar ao mesmo ativo pelo mesmo protocolo, você pode escolher uma senha, uma chave privada SSH ou um token que já salvou.<br>Crie uma credencial aqui ou marque “Salvar credencial pessoal” em “Configuração da conexão” no terminal Web. Se já houver uma credencial correspondente, a opção muda para “Atualizar credencial pessoal”."
 }

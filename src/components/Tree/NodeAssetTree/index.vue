@@ -10,6 +10,7 @@
   >
     <TreeToolbar
       v-if="hasHeaderActions || $slots['tree-header']"
+      :count-status="innerTree?.countStatus"
       :show-search="treeSetting.showSearch"
       :search-visible="searchVisible"
       :show-menu="hasToolsMenu"
@@ -243,6 +244,7 @@
 </template>
 
 <script>
+import { useTemplateRef } from 'vue'
 import Icon from '@/components/Widgets/Icon'
 import TreeFolderIcon from '@/components/Tree/TreeFolderIcon.vue'
 import TreePlatformIcon from '@/components/Tree/TreePlatformIcon.vue'
@@ -399,6 +401,7 @@ export default {
   ],
   setup({ setting }) {
     return {
+      innerTree: useTemplateRef('tree'),
       treeDropdownProps,
       treeMenuProps,
       assetAddressVisible: useTreeVisibilityPreference(setting.assetAddressPreferenceKey),

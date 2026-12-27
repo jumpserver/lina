@@ -4863,7 +4863,8 @@
     "PageSize": "1 ページあたりの資産数",
     "PageSizeHelp": "「自動」を選択すると、端末ウィンドウの高さに合わせて 1 ページに表示する資産数が調整されます",
     "OfflineReminderInterval": "オフライン通知の間隔",
-    "OfflineReminderHelp": "コンポーネントのオフラインを検出するとすぐに通知します。5 分ごとに確認し、指定した間隔が経過した後もオフラインの場合は再度通知します。"
+    "OfflineReminderHelp": "コンポーネントのオフラインを検出するとすぐに通知します。5 分ごとに確認し、指定した間隔が経過した後もオフラインの場合は再度通知します。",
+    "Title": "コンポーネント設定"
   },
   "WebTerminalSettings": {
     "General": "一般設定",
@@ -5723,7 +5724,6 @@
   "SearchDirectAssets": "直下の資産",
   "SearchAllAssets": "すべての資産",
   "SearchDirectAccounts": "直下のアカウント",
-  "ShowSearchFieldKeys": "全リストで検索パラメーター名を表示",
   "SavedSearchConditionsEmpty": "保存したフィルターはありません",
   "RecentSearchesEmpty": "最近の検索履歴はありません",
   "SearchConditionsClearAll": "すべての条件をクリア",
@@ -5795,5 +5795,10 @@
   "LabelPreviewValue": "プレビュー値",
   "LabelResourceBulkLimit": "一度に操作できるのは {limit} 件までです。検索条件を絞り込んでください",
   "SearchRememberFilters": "このページの絞り込み条件を記憶",
-  "SearchForgetFilters": "このページの絞り込み条件の記憶を解除"
+  "SearchForgetFilters": "このページの絞り込み条件の記憶を解除",
+  "TreeCounting": "件数を集計中",
+  "TreeCountFailed": "件数の集計に失敗しました",
+  "LabelFilterAllValues": "すべての値",
+  "OfflineUser": "ユーザーをログアウトさせる",
+  "PersonalCredentialListHelpMessage": "個人認証情報を使用できるのはご本人だけです。同じプロトコルで同じ資産に再接続するときに、保存済みのパスワード、SSH 秘密鍵、トークンを選択できます。<br>このページで認証情報を作成するか、Web 端末の「接続設定」で「個人認証情報を保存」にチェックを入れます。一致する認証情報がすでにある場合は「個人認証情報を更新」と表示されます。"
 }

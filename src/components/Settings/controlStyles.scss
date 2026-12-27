@@ -1,6 +1,17 @@
+// Share the same accent between the active outline item and its destination.
+html {
+  --settings-navigation-accent: var(--el-color-primary);
+}
+
 // Shared by settings cards, forms, dialogs and hand-written drawer fields.
 // Leave line height to each layout so switches and inline controls stay aligned.
 html.dark {
+  // Deployment accents can be as dark as the form panel.
+  --settings-navigation-accent: color-mix(
+    in srgb,
+    var(--el-color-primary),
+    var(--el-text-color-primary)
+  );
   --settings-field-label-color: var(--el-text-color-primary);
   --settings-strong-text-color: var(--el-text-color-primary);
 }
@@ -78,14 +89,20 @@ html.dark {
 
 :where(.settings-card:not(.settings-form-card)) .el-form-item {
   &:has(
-      .el-input__inner:focus,
-      .el-textarea__inner:focus,
-      .el-select [role='combobox'][aria-expanded='true'],
-      :is(.el-radio-group, .el-checkbox-group):hover input:enabled,
-      :is(.el-radio__original, .el-checkbox__original):focus-visible
-    )
-    > .el-form-item__label {
-    --settings-field-label-color: var(--el-color-primary);
+    .el-input__inner:not([readonly]):focus,
+    .el-textarea__inner:not([readonly]):focus,
+    .el-select [role='combobox']:focus,
+    .el-select [role='combobox'][aria-expanded='true'],
+    .el-radio__original:focus-visible,
+    .el-checkbox__original:focus-visible,
+    .el-switch__input:focus-visible,
+    .settings-manage-trigger:focus-visible
+  ),
+  &:has(.el-radio-group:hover, .el-checkbox-group:hover):has(input:enabled) {
+    > .el-form-item__label > span:first-child {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
   }
 
   // Extend the native button or switch label over the gap without forwarding clicks.
@@ -101,8 +118,9 @@ html.dark {
     }
 
     &:has(.settings-manage-trigger:hover, > label[for]:hover, .el-switch:hover) {
-      > .el-form-item__label {
-        --settings-field-label-color: var(--el-color-primary);
+      > .el-form-item__label > span:first-child {
+        text-decoration: underline;
+        text-underline-offset: 3px;
       }
 
       .el-switch:not(.is-disabled) .el-switch__core {

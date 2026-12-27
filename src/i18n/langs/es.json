@@ -4857,7 +4857,8 @@
     "PageSize": "Activos por página",
     "PageSizeHelp": "Seleccione «Automático» para ajustar el número de activos por página a la altura de la ventana del terminal",
     "OfflineReminderInterval": "Intervalo de avisos de desconexión",
-    "OfflineReminderHelp": "Se avisa al detectar que un componente está desconectado. Se comprueba cada 5 minutos y, si sigue desconectado una vez transcurrido el intervalo, se vuelve a avisar."
+    "OfflineReminderHelp": "Se avisa al detectar que un componente está desconectado. Se comprueba cada 5 minutos y, si sigue desconectado una vez transcurrido el intervalo, se vuelve a avisar.",
+    "Title": "Configuración de componentes"
   },
   "WebTerminalSettings": {
     "General": "General",
@@ -5717,7 +5718,6 @@
   "SearchDirectAssets": "Activos directos",
   "SearchAllAssets": "Todos los activos",
   "SearchDirectAccounts": "Cuentas directas",
-  "ShowSearchFieldKeys": "Mostrar nombres de parámetros de búsqueda en todas las listas",
   "SavedSearchConditionsEmpty": "Aún no hay filtros guardados",
   "RecentSearchesEmpty": "No hay búsquedas recientes",
   "SearchConditionsClearAll": "Borrar todos los filtros",
@@ -5789,5 +5789,10 @@
   "LabelPreviewValue": "Valor de ejemplo",
   "LabelResourceBulkLimit": "Hasta {limit} recursos por operación. Acota la búsqueda",
   "SearchRememberFilters": "Recordar los filtros de esta página",
-  "SearchForgetFilters": "Dejar de recordar los filtros de esta página"
+  "SearchForgetFilters": "Dejar de recordar los filtros de esta página",
+  "TreeCounting": "Calculando cantidades",
+  "TreeCountFailed": "Error al calcular las cantidades",
+  "LabelFilterAllValues": "Todos los valores",
+  "OfflineUser": "Cerrar la sesión del usuario",
+  "PersonalCredentialListHelpMessage": "Solo usted puede usar sus credenciales personales. Al volver a conectarse al mismo activo con el mismo protocolo, puede elegir una contraseña, una clave privada SSH o un token guardados.<br>Cree una credencial aquí o marque «Guardar credencial personal» en «Configuración de conexión» del terminal web. Si ya existe una credencial que coincide, la opción cambia a «Actualizar credencial personal»."
 }

@@ -4859,7 +4859,8 @@
     "PageSize": "페이지당 자산 수",
     "PageSizeHelp": "‘자동’을 선택하면 터미널 창 높이에 맞춰 페이지당 표시할 자산 수가 조정됩니다",
     "OfflineReminderInterval": "오프라인 알림 간격",
-    "OfflineReminderHelp": "구성 요소가 오프라인으로 감지되면 즉시 알립니다. 5분마다 확인하며 설정한 간격이 지난 뒤에도 오프라인이면 다시 알립니다."
+    "OfflineReminderHelp": "구성 요소가 오프라인으로 감지되면 즉시 알립니다. 5분마다 확인하며 설정한 간격이 지난 뒤에도 오프라인이면 다시 알립니다.",
+    "Title": "컴포넌트 설정"
   },
   "WebTerminalSettings": {
     "General": "일반 설정",
@@ -5719,7 +5720,6 @@
   "SearchDirectAssets": "직접 연결된 자산",
   "SearchAllAssets": "모든 자산",
   "SearchDirectAccounts": "직접 연결된 계정",
-  "ShowSearchFieldKeys": "모든 목록에 검색 매개변수 이름 표시",
   "SavedSearchConditionsEmpty": "저장한 필터가 없습니다",
   "RecentSearchesEmpty": "최근 검색 기록이 없습니다",
   "SearchConditionsClearAll": "모든 조건 지우기",
@@ -5791,5 +5791,10 @@
   "LabelPreviewValue": "미리보기 값",
   "LabelResourceBulkLimit": "한 번에 최대 {limit}개까지 처리할 수 있습니다. 검색 범위를 좁혀 주세요",
   "SearchRememberFilters": "이 페이지의 필터 기억",
-  "SearchForgetFilters": "이 페이지의 필터 기억 해제"
+  "SearchForgetFilters": "이 페이지의 필터 기억 해제",
+  "TreeCounting": "개수 집계 중",
+  "TreeCountFailed": "개수 집계 실패",
+  "LabelFilterAllValues": "모든 값",
+  "OfflineUser": "사용자 로그아웃",
+  "PersonalCredentialListHelpMessage": "개인 자격 증명은 본인만 사용할 수 있습니다. 같은 프로토콜로 같은 자산에 다시 연결할 때 저장한 비밀번호, SSH 개인 키 또는 토큰을 선택할 수 있습니다.<br>여기에서 자격 증명을 만들거나 웹 터미널의 ‘연결 설정’에서 ‘개인 자격 증명 저장’을 선택하세요. 일치하는 자격 증명이 있으면 ‘개인 자격 증명 업데이트’로 표시됩니다."
 }

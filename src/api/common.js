@@ -15,13 +15,14 @@ export function createSourceIdCache(ids) {
   })
 }
 
-export function optionUrlMeta(url) {
+export function optionUrlMeta(url, config = {}) {
   const suffixIndex = url.search(/[?#]/)
   const path = suffixIndex === -1 ? url : url.slice(0, suffixIndex)
   const suffix = suffixIndex === -1 ? '' : url.slice(suffixIndex)
   const normalizedUrl = path.endsWith('/') ? url : `${path}/${suffix}`
 
   return request({
+    ...config,
     url: normalizedUrl,
     method: 'options'
   })

@@ -25,6 +25,11 @@ export function changeElementColor(themeColors, mode = 'light') {
       )
       // Plain and transparent variants manage their own foreground/background states.
       const filledButton = `.el-button--${key}:not(.is-plain):not(.is-text):not(.is-link):not(.is-dashed)`
+      const darkPrimary = isDark && key === 'primary'
+      if (darkPrimary) {
+        // A large solid fill needs less brightness than a link or an icon.
+        colorsCssText += `${filledButton} { --el-button-bg-color: var(--color-primary-light-1); }`
+      }
       colorsCssText =
         colorsCssText +
         `
@@ -34,7 +39,7 @@ export function changeElementColor(themeColors, mode = 'light') {
         ${filledButton}:not(.is-disabled):focus,
         ${filledButton}:not(.is-disabled):active,
         ${filledButton}:not(.is-disabled):hover {
-          background-color: ${hoverColor}!important;
+          background-color: ${darkPrimary ? 'var(--el-color-primary-light-3)' : hoverColor}!important;
           border-color: var(--color-border)!important;
         }
         .el-button--${key}.is-disabled:not(.is-plain):not(.is-text):not(.is-link):not(.is-dashed),

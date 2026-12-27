@@ -35,6 +35,7 @@
         class="history-list"
         role="listbox"
         :aria-label="$t('RecentSearches')"
+        @mousemove="selected = -1"
       >
         <button
           v-for="(text, index) in items"
@@ -182,6 +183,12 @@ onBeforeUnmount(() => observer?.disconnect())
   flex-wrap: wrap;
   gap: 8px;
 
+  // A stationary pointer should not leave a second highlight during keyboard navigation.
+  &:not(:has([aria-selected='true'])) .history-item:hover,
+  .history-item:is(:focus-visible, [aria-selected='true']) {
+    background: var(--dropdown-hover-bg);
+  }
+
   .history-item {
     display: inline-flex;
     align-items: center;
@@ -190,7 +197,6 @@ onBeforeUnmount(() => observer?.disconnect())
     box-sizing: border-box;
     padding: 4px 10px;
     border-radius: var(--list-corner-radius, 4px);
-    background: var(--el-fill-color-light);
     color: var(--el-text-color-regular);
     font: inherit;
     font-size: 13px;
@@ -209,17 +215,6 @@ onBeforeUnmount(() => observer?.disconnect())
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-    }
-
-    &:hover,
-    &:focus-visible,
-    &[aria-selected='true'] {
-      background: var(--search-hover-bg);
-      color: var(--color-primary);
-
-      .svg-icon {
-        color: inherit;
-      }
     }
   }
 }

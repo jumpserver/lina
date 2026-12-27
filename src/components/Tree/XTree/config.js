@@ -64,6 +64,7 @@ async function executeOperation(request, name, definition, payload) {
   const data = await resolveValue(operation.data, payload)
   const options = (await resolveValue(operation.options, payload)) || {}
   const requestConfig = {
+    ...(name === 'metrics' && { disableFlashErrorMsg: true }),
     ...options,
     method,
     url,

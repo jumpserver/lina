@@ -1,6 +1,6 @@
 <template>
   <div v-bind="rootAttrs" :class="rootClass" :style="rootStyle">
-    <template v-if="showNoData">
+    <template v-if="showNoData && !showSkeleton">
       <!--@slot 获取数据为空时的内容-->
       <slot name="no-data" />
     </template>
@@ -9,7 +9,11 @@
         ref="tableSurface"
         :class="[
           'el-data-table__surface',
-          { 'is-paginated': showPagination, 'is-empty': !tableLoading && data.length === 0 }
+          {
+            'is-paginated': showPagination,
+            'is-empty': !showSkeleton && data.length === 0,
+            'is-loading-rows': showSkeleton
+          }
         ]"
         :style="tableSurfaceStyle"
       >
@@ -20,20 +24,20 @@
         -->
         <div
           ref="tableBody"
-          v-loading="tableLoading"
-          :aria-busy="tableLoading"
-          class="el-data-table__body compact-loading"
+          :aria-busy="showSkeleton"
+          class="el-data-table__body"
           @pointermove.passive="trackColumnDivider"
           @pointerleave="clearColumnDivider"
           @scroll.capture.passive="clearColumnDivider"
           @pointerdown.capture="handleColumnEdgeDown"
-          @click.capture="handleColumnEdgeClick"
-          @dblclick.capture="handleColumnEdgeClick"
+          @click.capture="handleTableClick"
+          @dblclick.capture="handleTableClick"
         >
           <el-table
             v-bind="tableAttrs"
             :key="tableModeKey"
             ref="table"
+            :style="preparingColumns ? { visibility: 'hidden' } : undefined"
             :data="data"
             :height="fillHeight ? '100%' : tableAttrs.height"
             :native-scrollbar="false"
@@ -44,6 +48,8 @@
             @selection-change="selectStrategy.onSelectionChange"
             @select-all="handleSelectAll($event, canSelect)"
             @sort-change="onSortChange"
+            @cell-mouse-enter="(_, column) => (hoveredColumn = column?.id)"
+            @cell-mouse-leave="hoveredColumn = null"
           >
             <template v-if="isTree">
               <el-data-table-column
@@ -101,7 +107,10 @@
                   <svg-icon icon-class="column-filter" />
                 </template>
                 <template #header="{ column }">
-                  <span class="column-header-label">
+                  <span
+                    class="column-header-label"
+                    :class="{ 'is-column-hovered': hoveredColumn === column.id }"
+                  >
                     <span
                       class="column-header-content"
                       :class="{ 'is-column-draggable': isColumnDraggable(col) }"
@@ -142,6 +151,9 @@
                   </span>
                   <ColumnFilterMenu
                     v-if="hasColumnMenu(col)"
+                    :label-filter="
+                      col.prop === 'labels' && columnLabelFilter?.enabled ? columnLabelFilter : null
+                    "
                     :list-url="url"
                     :column="col"
                     :selected="activeColumnFilters[col.prop]"
@@ -205,6 +217,12 @@
             </template>
             <slot />
           </el-table>
+          <TableSkeleton
+            v-if="showSkeleton"
+            :preview="preparingColumns && tableAttrs.showHeader !== false"
+            :rows="loadingRowCount"
+            :selection-width="selectionColumnWidth"
+          />
         </div>
 
         <div v-if="showPagination" class="el-data-table__pagination-viewport">
@@ -263,7 +281,7 @@
 
 <script>
 import { omitVueListeners, pickVueListeners } from '@/utils/vue'
-import { markRaw, toRaw } from 'vue'
+import { inject, markRaw, toRaw } from 'vue'
 import { useLocale } from 'element-plus'
 import merge from 'deepmerge'
 import { debounce as _debounce } from 'lodash-es'
@@ -271,6 +289,7 @@ import { get as _get } from 'lodash-es'
 import { isEmpty as _isEmpty } from 'lodash-es'
 import { values as _values } from 'lodash-es'
 import ColumnFilterMenu from './components/ColumnFilterMenu.vue'
+import TableSkeleton from '@/components/Table/TableSkeleton.vue'
 import ElDataTableColumn from './components/el-data-table-column'
 import SelfLoadingButton from './components/self-loading-button.vue'
 import TheDialog, { dialogModes } from './components/the-dialog.vue'
@@ -288,6 +307,7 @@ import {
   getColumnFitWidth,
   getColumnWidthLimit,
   getColumnWidthPreview,
+  getSelectionColumnWidth,
   isColumnResizeEdge
 } from '@/components/Table/AutoDataTable/column-width'
 import { useTableContentHeight } from './useTableContentHeight'
@@ -303,6 +323,7 @@ export default {
   },
   components: {
     ColumnFilterMenu,
+    TableSkeleton,
     SelfLoadingButton,
     TheDialog,
     ElDataTableColumn
@@ -310,7 +331,11 @@ export default {
   inheritAttrs: false,
   setup(props) {
     const { t: translateElement } = useLocale()
-    return { ...useTableContentHeight(() => props.fillHeight), translateElement }
+    return {
+      ...useTableContentHeight(() => props.fillHeight),
+      columnLabelFilter: inject('columnLabelFilter', null),
+      translateElement
+    }
   },
 
   props: {
@@ -687,6 +712,7 @@ export default {
       type: Boolean,
       default: false
     },
+    preparingColumns: Boolean,
     maxVisibleRows: {
       type: Number,
       default: Infinity
@@ -898,6 +924,7 @@ export default {
   data() {
     return {
       data: [],
+      hoveredColumn: null,
       size: this.paginationSize || this.paginationSizes[0],
       page: defaultFirstPage,
       // https://github.com/ElemeFE/element/issues/1153
@@ -925,10 +952,18 @@ export default {
       const values = {}
       if (!this.columnFilterQuery) return values
       for (const column of this.columns) {
-        if (!column.filters?.length) continue
-        const value =
-          this.columnFilterQuery[column.prop] ?? this.columnFilterQuery[column.prop + '__in']
-        const selected = column.filters.find(
+        if (!column.filters?.length && !column.platformFilter) continue
+        const direct = this.columnFilterQuery[column.prop]
+        const value = direct ?? this.columnFilterQuery[column.prop + '__in']
+        if (column.multiLookup && value != null) {
+          values[column.prop] = Array.isArray(value)
+            ? value
+            : direct == null || column.multiLookup === 'csv'
+              ? String(value).split(',')
+              : [value]
+          continue
+        }
+        const selected = column.filters?.find(
           (item) => String(item.value).toLowerCase() === String(value).toLowerCase()
         )
         // An OR group has no single selected option. Keep the dropdown active
@@ -941,22 +976,32 @@ export default {
       return new Set(this.selected.map((row) => row[this.id]))
     },
     showPagination() {
-      // An empty result has nothing to page through. Keep the bar while the first
-      // page loads so the table height does not jump before the total arrives.
-      if (!this.hasPagination) return false
-      return this.total > 0 || (this.total == null && this.tableLoading)
+      return this.hasPagination && !this.showSkeleton && this.total > 0
+    },
+    showSkeleton() {
+      return this.preparingColumns || this.tableLoading
+    },
+    selectionColumnWidth() {
+      return getSelectionColumnWidth(this)
+    },
+    loadingRowCount() {
+      return Math.min(5, this.maxVisibleRows)
     },
     tableSurfaceStyle() {
-      if (!this.fillHeight) {
-        return undefined
-      }
+      if (!this.fillHeight && !this.showSkeleton) return undefined
       // Measure the header and rows separately even when they share one table.
       const { header, body, pagination } = this.contentHeights
-      const headerHeight = this.tableAttrs.showHeader === false ? 0 : header || 41
+      const headerHeight = this.tableAttrs.showHeader === false ? 0 : header || 39
       const rowHeight = 40
       const emptyBodyHeight = 96
-      const loadingRows = this.tableLoading && !this.data.length && this.showPagination
-      const visibleRows = loadingRows ? this.size : this.data.length
+      if (this.showSkeleton) {
+        return {
+          '--skeleton-header-height': this.preparingColumns ? '0px' : headerHeight + 'px',
+          '--el-data-table-content-height':
+            headerHeight + this.loadingRowCount * rowHeight + 2 + 'px'
+        }
+      }
+      const visibleRows = this.data.length
       // Cap only the scrollable body. The page size and footer stay independent.
       const rowsHeight = visibleRows
         ? Math.min(body || visibleRows * rowHeight, this.maxVisibleRows * rowHeight)
@@ -1366,10 +1411,29 @@ export default {
       window.addEventListener('pointercancel', finish, true)
       window.addEventListener('blur', finish)
     },
-    handleColumnEdgeClick(event) {
+    handleTableClick(event) {
+      // Keep select-all visible, but don't let it select the rows behind the skeleton.
+      if (this.showSkeleton && event.target.closest('th.el-table-column--selection')) {
+        event.preventDefault()
+        event.stopPropagation()
+        return
+      }
       if (this._resizeClick && event.detail) {
         event.stopPropagation()
         if (event.type === 'click' || !this._resizeClick.allowAutoFit) return
+      }
+      if (event.type === 'click') {
+        // Element Plus also sorts or opens filters on a click anywhere in the th.
+        // Leave the actual buttons, help icon and selection checkbox interactive.
+        const header = event.target.closest('th.el-table__cell')
+        if (
+          header?.querySelector('.column-header-label') &&
+          header.closest('.el-table') === this.$refs.table.$el &&
+          !event.target.closest('button, .column-help-tip-icon, .el-table__column-filter-trigger')
+        ) {
+          event.stopPropagation()
+        }
+        return
       }
       const header = this.getResizeHeader(event)
       if (!header) return
@@ -1384,9 +1448,7 @@ export default {
         return
       }
 
-      // Neither click of a double-click on the resize edge should sort the table.
       event.stopPropagation()
-      if (event.type !== 'dblclick') return
 
       const previousWidth = header.getBoundingClientRect().width
       const width = getColumnFitWidth(header, column.id)
@@ -1411,7 +1473,9 @@ export default {
       // the selected value and the query for server-side filters.
       return !!(
         this.columnFilterQuery &&
-        col.filters?.length &&
+        (col.filters?.length ||
+          col.platformFilter ||
+          (col.prop === 'labels' && this.columnLabelFilter?.enabled)) &&
         typeof col.filterMethod !== 'function'
       )
     },
@@ -1424,6 +1488,8 @@ export default {
         helpTip,
         hideHeaderLabel,
         actionsMenuOnly,
+        platformFilter,
+        multiLookup,
         pinOriginalFixed,
         pinState,
         ...columnProps
@@ -1500,6 +1566,11 @@ export default {
         return this.getListFromStaticData({ loading: true })
       }
       if (url) {
+        // Invalidate the previous result as soon as the query is scheduled,
+        // including the debounce window before the request is sent.
+        this.$emit('list-request')
+        // Show the same placeholder through the debounce and network phases.
+        if (debounce) this.tableLoading = loading
         const options = { loading, requestId }
         return debounce ? this.debouncedGetListFromRemote(options) : this.getListFromRemote(options)
       }
@@ -1634,6 +1705,7 @@ export default {
           }
           if (this.loadErrorMessage) {
             this.loadFailed = true
+            this.showNoData = false
             this.data = []
           }
           this.total = 0
@@ -2001,16 +2073,12 @@ export default {
   }
 
   .column-pin-button {
+    appearance: none;
     display: inline-flex;
-    flex: none;
     order: 3;
     align-items: center;
     justify-content: center;
-    margin-inline-start: 4px;
     vertical-align: middle;
-    visibility: hidden;
-    opacity: 0;
-    width: 26px;
     height: 22px;
     padding: 0;
     font-size: 15px;
@@ -2022,7 +2090,6 @@ export default {
     cursor: pointer;
     transition:
       opacity 0.15s ease,
-      visibility 0.15s ease,
       background-color 0.15s ease;
 
     svg {
@@ -2035,16 +2102,6 @@ export default {
         background-color: var(--page-heading-hover-bg);
       }
     }
-
-    &.is-pinned {
-      visibility: visible;
-      opacity: 1;
-    }
-  }
-
-  :deep(th:hover) .column-pin-button {
-    visibility: visible;
-    opacity: 1;
   }
 
   :deep(th .cell) {
@@ -2066,29 +2123,66 @@ export default {
     justify-content: flex-end;
   }
 
-  :deep(.column-header-label ~ .caret-wrapper) {
-    flex: none;
-    order: 1;
-    margin-inline-start: 8px;
+  // Element Plus adds sorting after our slot. CSS order puts the arrow first.
+  // Include the extra 4px in the label measurement, regardless of the first icon.
+  :deep(
+    .column-header-label:has(
+        ~ :is(.caret-wrapper, .el-table__column-filter-trigger, .column-pin-button)
+      )
+      .column-header-content
+  ) {
+    padding-inline-end: 4px;
   }
 
-  :deep(.column-header-label ~ .column-filter-menu) {
+  :deep(
+    .column-header-label ~ :is(.caret-wrapper, .el-table__column-filter-trigger, .column-pin-button)
+  ) {
     flex: none;
-    order: 2;
-  }
-
-  :deep(.column-header-label ~ .el-table__column-filter-trigger) {
-    flex: none;
-    order: 2;
+    width: 24px;
     margin-inline-start: 4px;
   }
 
+  :deep(.column-header-label ~ .caret-wrapper) {
+    order: 1;
+  }
+
+  :deep(.column-header-label ~ .el-table__column-filter-trigger) {
+    order: 2;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    // Keep active sorting, filtering and pinning visible outside the hovered column.
+    :deep(
+      th:not(:hover, .ascending, .descending)
+        .column-header-label:not(.is-column-hovered)
+        ~ .caret-wrapper:not(:focus-visible)
+    ),
+    :deep(
+      th:not(:hover)
+        .column-header-label:not(.is-column-hovered)
+        ~ :is(.el-table__column-filter-trigger, .column-pin-button):not(
+          .is-pinned,
+          .is-filtered,
+          .highlight > .el-table__column-filter-trigger,
+          :focus-visible,
+          [aria-expanded='true']
+        )
+    ) {
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+
   @media (hover: none) and (pointer: coarse) {
+    // Keep the touch controls and select-all checkbox on the preview baseline.
+    :deep(th.el-table__cell:has(.column-pin-button)) {
+      padding-block: 5px;
+    }
+
     .column-pin-button {
-      width: 28px;
+      min-width: 28px;
       height: 28px;
       padding: 0;
-      visibility: visible;
       opacity: 0.55;
 
       &:not(.is-pinned),

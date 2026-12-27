@@ -98,10 +98,7 @@ export default {
       type: Boolean,
       default: true
     },
-    treeWidth: {
-      type: String,
-      default: '20%'
-    },
+    treeWidth: String,
     treeInitialMaxWidth: {
       type: Number,
       default: 320

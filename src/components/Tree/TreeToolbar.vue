@@ -21,6 +21,7 @@
     <slot name="search" />
     <div class="x-tree__header-actions">
       <slot name="prepend" />
+      <TreeCountIndicator v-if="countStatus" v-bind="countStatus" />
       <el-button
         v-if="showSearch"
         v-button-tooltip="{ content: $t('TreeActionSearch'), shortcut: 'T' }"
@@ -104,6 +105,7 @@
 
 <script setup>
 import { computed, inject, onBeforeUnmount, onMounted, ref, useSlots } from 'vue'
+import TreeCountIndicator from './TreeCountIndicator.vue'
 import TreeSettingsGroup from './TreeSettingsGroup.vue'
 import TreeSidebarToggle from './TreeSidebarToggle.vue'
 import inputModality from '@/components/Settings/inputModality'
@@ -114,6 +116,7 @@ defineOptions({ mixins: [inputModality] })
 
 const props = defineProps({
   locked: Boolean,
+  countStatus: Object,
   showSearch: Boolean,
   searchVisible: Boolean,
   showMenu: Boolean,
@@ -372,17 +375,23 @@ kbd.x-tree-tools__shortcut {
   }
 }
 
-:is(.x-tree__body, .z-tree__body).compact-loading {
-  // Keep the fading mask below the toolbar even when a rerender replaces
-  // the temporary positioning class added by v-loading.
+:is(.x-tree__body, .z-tree__body) {
   position: relative;
 
-  > .el-loading-mask .el-loading-spinner::before {
-    @include treeToolbar.loading-ring(var(--el-loading-spinner-size), 2.5px);
-    color: #6b7580;
+  > .tree-loading {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    color: var(--tree-muted-color);
+    background: var(--el-mask-color);
 
-    html.dark & {
-      color: var(--el-text-color-regular);
+    &::after {
+      @include treeToolbar.loading-ring;
+      content: '';
+      position: relative;
+      top: -10%;
     }
   }
 }

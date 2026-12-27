@@ -1,76 +1,389 @@
 <template>
-  <el-dropdown
-    v-bind="bulkActionMenuProps"
-    class="column-filter-menu"
+  <el-popover
+    ref="popover"
+    v-model:visible="visible"
+    :reference-el="menuAnchor"
+    :popper-options="popperOptions"
+    :show-arrow="false"
+    :hide-after="0"
+    :persistent="false"
+    :trigger-keys="[]"
+    :fallback-placements="['bottom-end', 'top-start', 'top-end']"
+    :width="labelFilter ? 320 : searchable ? 250 : 'max-content'"
+    placement="bottom-start"
+    role="dialog"
     trigger="click"
-    popper-class="el-table-filter"
-    max-height="min(60vh, 360px)"
-    @command="select"
-    @click.stop
-    @mousedown.stop
+    popper-class="el-table-filter column-filter-popper"
+    @before-enter="open"
   >
-    <button
-      type="button"
-      class="el-table__column-filter-trigger"
-      :class="{ 'is-filtered': selected.length }"
-      :aria-label="translateElement('el.table.filterLabel', { column: column.label || '' })"
-    >
-      <el-icon><svg-icon icon-class="column-filter" /></el-icon>
-    </button>
-    <template #dropdown>
-      <el-dropdown-menu class="el-table-filter__list">
-        <el-dropdown-item
-          v-for="option in options"
-          :key="option.value == null ? 'all' : 'value:' + option.value"
-          class="el-table-filter__list-item"
-          :class="{ 'is-active': option.active }"
-          :command="option"
-          :aria-current="option.active ? 'true' : undefined"
-        >
-          <img v-if="option.logo" class="option-icon" :src="option.logo" alt="" />
-          <svg-icon v-else class="option-icon" :icon-class="option.icon" />
-          <span>{{ option.text }}</span>
-        </el-dropdown-item>
-      </el-dropdown-menu>
+    <template #reference>
+      <button
+        ref="trigger"
+        type="button"
+        class="column-filter-menu el-table__column-filter-trigger"
+        :class="{ 'is-filtered': active }"
+        :aria-label="translateElement('el.table.filterLabel', { column: column.label || '' })"
+        :aria-expanded="visible"
+        @click.stop
+        @mousedown.stop
+        @keydown.down.prevent.stop="visible = true"
+      >
+        <el-icon><svg-icon icon-class="column-filter" /></el-icon>
+      </button>
     </template>
-  </el-dropdown>
+    <div class="column-filter-content" @keydown.esc.stop.prevent="close" @click.stop>
+      <LabelSearch
+        v-if="labelFilter"
+        :visible="visible"
+        :model-value="labelFilter.selected"
+        @update:model-value="applySelection"
+      />
+      <div
+        v-else
+        class="label-filter"
+        @keydown.up.stop="moveFocus($event, -1)"
+        @keydown.down.stop="moveFocus($event, 1)"
+      >
+        <el-input
+          v-if="searchable"
+          ref="search"
+          v-model="query"
+          clearable
+          class="label-filter__search"
+          :placeholder="$t('Search')"
+          :aria-label="$t('Search')"
+          @keydown.enter.stop="selectMatch"
+        >
+          <template #prefix>
+            <el-icon><Search /></el-icon>
+          </template>
+        </el-input>
+        <ul
+          ref="list"
+          v-loading="loading"
+          class="label-filter__list"
+          :aria-busy="loading"
+          :class="{ 'using-keyboard': usingKeyboard }"
+          @pointermove="usingKeyboard = false"
+          @keydown="usingKeyboard = true"
+        >
+          <li
+            v-for="option in options"
+            :key="option.value == null ? 'all' : 'value:' + option.value"
+          >
+            <button
+              type="button"
+              class="label-filter__option el-table-filter__list-item"
+              :class="{ 'is-active': option.checked }"
+              :aria-pressed="option.checked"
+              @click="select(option)"
+            >
+              <PlatformIcon v-if="option.platform" class="option-icon" :src="option.logo" />
+              <img v-else-if="option.logo" class="option-icon" :src="option.logo" alt="" />
+              <svg-icon v-else class="option-icon" :icon-class="option.icon" aria-hidden="true" />
+              <span>{{ option.text }}</span>
+            </button>
+          </li>
+          <li v-if="!options.length || !matches.length" class="label-filter__empty" role="status">
+            <span v-if="!loading">{{ $t(failed ? 'LoadFailed' : 'NoData') }}</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </el-popover>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, inject, nextTick, ref, useTemplateRef, watch } from 'vue'
+import { autoUpdate } from '@floating-ui/dom'
 import { useLocale } from 'element-plus'
-import { bulkActionMenuProps } from '@/components/Table/actionMenu'
+import { useStore } from 'vuex'
+import { focusFromShortcut } from '@/components/Settings/inputModality'
+import { filterPopperOptions } from '@/components/Table/actionMenu'
+import { columnChoices, loadColumnChoices } from '@/components/Table/columnFilters.js'
+import LabelSearch from '@/components/Table/ListTable/TableAction/LabelSearch.vue'
 import { choiceIcon, choiceLogo } from '@/components/Table/TagSearch/fieldIcon'
+import { loadPlatformIcon } from '@/utils/jms/index'
+import {
+  checkedFirst,
+  focusDropdownSearch,
+  keepDropdownFocus,
+  moveDropdownFocus
+} from '@/utils/vue/dropdownSearch'
 
 const props = defineProps({
   column: { type: Object, required: true },
+  labelFilter: Object,
   listUrl: String,
   selected: { type: Array, default: () => [] }
 })
 const emit = defineEmits(['change'])
+const isConditionBarEmpty = inject('isConditionBarEmpty', () => false)
 const { t: translateElement } = useLocale()
-
-const options = computed(() => {
+const store = useStore()
+const popover = useTemplateRef('popover')
+const trigger = useTemplateRef('trigger')
+// Use the name for horizontal alignment and the taller hit area for the gap.
+const menuAnchor = computed(() => {
+  const button = trigger.value
+  const label = button?.closest('th')?.querySelector('.column-header-content > span')
+  if (!label) return button
+  return {
+    contextElement: button,
+    getBoundingClientRect() {
+      const { left, width } = label.getBoundingClientRect()
+      const { top, height } = button.getBoundingClientRect()
+      return new DOMRect(left, top, width, height)
+    }
+  }
+})
+const search = useTemplateRef('search')
+const list = useTemplateRef('list')
+const popperOptions = filterPopperOptions({ alignEdges: true })
+const visible = ref(false)
+const loading = ref(false)
+const failed = ref(false)
+const query = ref('')
+const usingKeyboard = ref(false)
+const active = computed(() => !!(props.labelFilter?.selected.length || props.selected.length))
+const searchable = computed(
+  () =>
+    props.column.platformFilter ||
+    props.column.filters?.some(({ value }) => typeof value !== 'boolean')
+)
+const items = computed(() => {
+  const items = columnChoices(props.column, store)
+  return new Map(items.map((item) => [String(item.value), item]))
+})
+// An existing search may contain a platform name. Keep its selection when
+// adding another platform, and submit the catalogue IDs in selection order.
+const selection = computed(() => {
+  const values = new Set()
+  for (const entry of props.selected) {
+    const key = String(entry)
+    const match =
+      items.value.get(key) ||
+      (props.column.platformFilter &&
+        Array.from(items.value.values()).find(
+          (item) => item.text.toLowerCase() === key.toLowerCase()
+        ))
+    if (match) values.add(match.value)
+  }
+  return values
+})
+const choices = computed(() => {
   const field = { value: props.column.prop, type: 'choice', listUrl: props.listUrl?.split('?')[0] }
-  const choices = new Map(props.column.filters.map((item) => [item.value, item]))
+  return Array.from(items.value.values(), ({ text, value, platform }) => ({
+    text,
+    value,
+    platform,
+    icon: choiceIcon(field, value),
+    logo: platform
+      ? loadPlatformIcon(text, platform.type?.value || platform.type, platform.icon_url)
+      : choiceLogo(field, value),
+    checked: selection.value.has(value)
+  })).sort(checkedFirst)
+})
+const matches = computed(() => {
+  const term = query.value.trim().toLowerCase()
+  if (!term) return choices.value
+  return choices.value.filter(({ text, value }) =>
+    [text, value].some((part) => String(part).toLowerCase().includes(term))
+  )
+})
+const options = computed(() => {
+  if (loading.value || failed.value) return []
+  // "All" clears the filter. Keep it first, outside the sortable search results.
   return [
     {
       text: translateElement('el.table.clearFilter'),
       icon: 'nav-grid',
-      active: !props.selected.length
+      checked: !active.value
     },
-    ...Array.from(choices.values(), ({ text, value }) => ({
-      text,
-      value,
-      icon: choiceIcon(field, value),
-      logo: choiceLogo(field, value),
-      active: props.selected.includes(value)
-    }))
+    ...matches.value
   ]
 })
 
+watch(selection, () => {
+  if (visible.value && usingKeyboard.value) keepDropdownFocus(list.value)
+})
+
+watch(query, () => {
+  if (list.value) list.value.scrollTop = 0
+})
+
+// Keep the menu aligned on layout changes, but dismiss it on table scroll.
+watch(
+  () => visible.value && popover.value?.popperRef?.popperInstanceRef,
+  (instance, previous, onCleanup) => {
+    if (!instance) return
+    // The header moves only when the whole condition bar appears or disappears.
+    onCleanup(watch(isConditionBarEmpty, close))
+    const { reference, popper } = instance.state.elements
+    const button = trigger.value
+    const table = button.closest('.el-data-table__body')
+    const viewport = table?.querySelector('.el-table__body-wrapper .el-scrollbar__wrap')
+    const left = viewport?.scrollLeft
+    let top = viewport?.scrollTop
+    function dismissOnScroll({ target }) {
+      // The body may scroll independently of the header. Ignore the menu's own
+      // scrollport and other panels, including the tree alongside the table.
+      if (target !== viewport && !target.contains(button)) return
+      if (target === viewport && target.scrollLeft === left) {
+        // Opening from a chip reveals the column before the scroll event fires.
+        if (target.scrollTop === top) return
+        // Applying a filter resets the list to its first row.
+        if (target.scrollTop === 0 && table.getAttribute('aria-busy') === 'true') {
+          top = 0
+          return
+        }
+      }
+      visible.value = false
+    }
+    document.addEventListener('scroll', dismissOnScroll, true)
+    onCleanup(() => document.removeEventListener('scroll', dismissOnScroll, true))
+    onCleanup(
+      autoUpdate(reference, popper, instance.update, {
+        ancestorScroll: false,
+        ancestorResize: false,
+        elementResize: false
+      })
+    )
+  },
+  { flush: 'post' }
+)
+
+async function open() {
+  if (props.labelFilter) return
+  query.value = ''
+  usingKeyboard.value = false
+  failed.value = false
+  loading.value = !!props.column.platformFilter && !items.value.size
+  await nextTick()
+  if (!visible.value) return
+  if (searchable.value) {
+    focusDropdownSearch(search.value)
+  } else {
+    const initial = list.value?.querySelector('.is-active') || list.value?.querySelector('button')
+    initial?.focus({ preventScroll: true })
+  }
+  if (loading.value) {
+    failed.value = !(await loadColumnChoices(props.column, store))
+    loading.value = false
+  }
+  if (list.value) list.value.scrollTop = 0
+}
+
+function close() {
+  visible.value = false
+  focusFromShortcut(trigger.value)
+}
+
+function moveFocus(event, direction) {
+  if (event.isComposing || event.keyCode === 229) return
+  event.preventDefault()
+  usingKeyboard.value = true
+  // Start at the first match when moving down from the search input.
+  const current =
+    event.target === search.value?.input ? list.value.querySelector('button') : event.target
+  moveDropdownFocus(list.value, 'button:enabled', current, direction)
+}
+
+function selectMatch(event) {
+  if (event.isComposing || event.keyCode === 229) return
+  event.preventDefault()
+  if (!options.value.length || !matches.value.length) return
+  if (!query.value.trim()) return moveFocus(event, 1)
+  select(matches.value[0])
+}
+
 function select({ value }) {
   // Both false and zero are valid choices.
-  emit('change', value == null ? [] : [value])
+  if (value == null) return applySelection([])
+  if (!props.column.multiLookup) return applySelection([value])
+  const next = new Set(selection.value)
+  if (!next.delete(value)) next.add(value)
+  applySelection([...next])
+}
+
+function applySelection(values) {
+  // Close before the first condition inserts the bar and moves the header.
+  if (isConditionBarEmpty()) close()
+  if (props.labelFilter) props.labelFilter.apply(values)
+  else emit('change', values)
 }
 </script>
+
+<style lang="scss">
+@use '@/styles/dropdown-menu' as menu;
+
+.el-popover.el-popper.column-filter-popper {
+  @include menu.panel(8px);
+  display: flex;
+  min-width: min(144px, calc(100vw - 16px));
+  max-width: calc(100vw - 16px);
+  padding: menu.$padding-y menu.$padding-x;
+  overflow: hidden;
+  font-size: menu.$font-size;
+  line-height: 18px;
+
+  // Hide the menu before the header moves with the condition bar.
+  &.el-fade-in-linear-leave-active {
+    visibility: hidden;
+    pointer-events: none;
+    transition: none;
+  }
+
+  ul.label-filter__list {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    max-height: min(8 * menu.$row-height, calc(100dvh - 108px));
+  }
+
+  .label-filter__list > .el-loading-mask {
+    --el-loading-spinner-size: 14px;
+    background-color: var(--el-bg-color-overlay);
+    transition: none;
+
+    .circular {
+      display: block;
+      margin-inline: auto;
+    }
+
+    .path {
+      stroke: var(--dropdown-muted-color);
+      stroke-width: 4px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .circular,
+      .path {
+        animation: none;
+      }
+    }
+  }
+
+  .label-filter__option {
+    gap: 10px;
+  }
+
+  .label-filter__search {
+    .el-input__wrapper {
+      padding-inline-start: 10px;
+    }
+    .el-input__prefix .el-icon {
+      font-size: 14px;
+      margin-inline-end: 10px;
+    }
+  }
+
+  .column-filter-content {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    flex-direction: column;
+  }
+}
+</style>

@@ -1,4 +1,4 @@
-import { pick } from 'lodash-es'
+import { pick, sortBy } from 'lodash-es'
 import { ObjectLocalStorage } from '../../../../utils/common/objectLocalStorage.js'
 import { validSearchConditions } from '../../TagSearch/expression.js'
 import { groupSubmissions } from '../../TagSearch/logic.js'
@@ -8,7 +8,8 @@ const pinned = new ObjectLocalStorage('tablePinnedSearches')
 const recentKey = (key) => 'tableRecentSearches:' + key
 const recentLimit = 5
 const isRecord = (item) => !!item && typeof item === 'object' && !Array.isArray(item)
-const withItems = (items, valid) => items == null || (Array.isArray(items) && items.every(valid))
+const withItems = (items, valid) =>
+  items == null || (Array.isArray(items) && items.every((item) => valid(item)))
 
 // Preferences are local data, not an API response. Inspect their structure
 // before rendering. An obsolete field should still be visible and removable.
@@ -142,15 +143,19 @@ export function presetCriteria(preset, fields) {
     if (scopeValue != null && scope) scopes.set(scope.key, scopeValue)
   }
   scopes.forEach((value, key) => add(key, value))
-  for (const { key, value } of preset.columnFilters || []) add(key, value)
+  for (const { key, value } of preset.columnFilters || []) {
+    // Selecting the same alternatives in a different order still matches the preset.
+    if (Array.isArray(value)) filters.push([key, 'in', sortBy(value.map(String))])
+    else add(key, value)
+  }
   for (const option of preset.quickFilters || []) {
     for (const [key, value] of Object.entries(option)) add(key, value)
   }
   return {
-    filters: filters.map((group) => JSON.stringify(group)).sort(),
-    labels: (preset.labelSelection || [])
-      .map(([key, value]) => JSON.stringify([key, value]))
-      .sort(),
+    filters: sortBy(filters.map((group) => JSON.stringify(group))),
+    labels: sortBy(
+      (preset.labelSelection || []).map(([key, value]) => JSON.stringify([key, value]))
+    ),
     node: preset.nodeSelection?.query,
     tree: pick(preset.treeSelection, ['view', 'id', 'assetScope', 'permissionScope', 'label']),
     dates: preset.dateSelection || null

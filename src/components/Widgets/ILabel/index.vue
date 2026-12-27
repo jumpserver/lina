@@ -2,6 +2,7 @@
   <el-tag
     v-bind="el"
     class="tag-formatter resource-label"
+    :class="{ 'is-name-only': !hasValue }"
     :closable="closable"
     :style="colors"
     disable-transitions
@@ -16,9 +17,9 @@
       :aria-label="title"
     >
       <span class="label-key">{{ name }}</span>
-      <template v-if="hasValue">
+      <template v-if="displayValue != null">
         <svg-icon icon-class="condition-contains" class="label-colon" aria-hidden="true" />
-        <span class="label-value">{{ value }}</span>
+        <span class="label-value">{{ displayValue }}</span>
       </template>
     </span>
   </el-tag>
@@ -31,6 +32,7 @@ import { labelHint } from './labelHint'
 
 const props = defineProps({
   label: { type: [Object, String], required: true },
+  valuePlaceholder: String,
   el: { type: Object, default: () => ({}) },
   showTooltip: { type: Boolean, default: true },
   tooltipPlacement: String,
@@ -47,11 +49,14 @@ const data = computed(() => {
   if (at < 0) return { name: label }
   return { name: label.slice(0, at), value: label.slice(at + 1) }
 })
-const colors = computed(() => labelColors(data.value.color))
 const name = computed(() => data.value.name ?? data.value.key)
 const value = computed(() => data.value.value)
 const hasValue = computed(() => value.value != null && value.value !== '')
-const title = computed(() => (hasValue.value ? name.value + ': ' + value.value : name.value))
+const colors = computed(() => (hasValue.value ? labelColors(data.value.color) : null))
+const displayValue = computed(() => (hasValue.value ? value.value : props.valuePlaceholder))
+const title = computed(() =>
+  displayValue.value == null ? name.value : name.value + ': ' + displayValue.value
+)
 </script>
 
 <style lang="scss" scoped>
@@ -74,6 +79,15 @@ const title = computed(() => (hasValue.value ? name.value + ': ' + value.value :
   border-radius: 999px;
   white-space: nowrap;
   vertical-align: middle;
+
+  // Name-only pills stay monochrome in both themes, including "All values".
+  &.is-name-only {
+    --label-color: #fff;
+    --label-text: #000;
+    --label-muted: #000;
+    --label-shadow: none;
+    border-color: #000;
+  }
 
   :deep(.el-tag__content) {
     display: inline-flex;

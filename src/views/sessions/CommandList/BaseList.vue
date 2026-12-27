@@ -10,8 +10,6 @@
       :tree-setting="treeSetting"
       :tree-tab-config="treeTabConfig"
       :list-search="listSearch"
-      :tree-initial-max-width="320"
-      tree-width="20%"
       class="command-list-table"
       @query-change="handleQueryChange"
       @list-refresh="handleStorageSelected($event?.node)"
@@ -328,6 +326,7 @@ export default {
         { node_ids: nodeIds },
         {
           params: this.treeMetricsQuery,
+          disableFlashErrorMsg: true,
           signal
         }
       )
@@ -416,7 +415,7 @@ export default {
 
       const controller = new AbortController()
       this.storageMetricsAbortController = controller
-      const request = (async () => {
+      const request = this.storageTree.trackCountRequest(['root'], controller.signal, async () => {
         const batchSize = 200
         for (let index = 0; index < storageIds.length; index += batchSize) {
           const batch = storageIds
@@ -441,13 +440,17 @@ export default {
         }
         this.storageRootMetricReady = true
         this.treeTable?.setNodeMetric('root', rootCount)
-      })()
+      })
       this.storageMetricsRequest = request
       request
         .catch((error) => {
           if (error?.name !== 'AbortError' && error?.code !== 'ERR_CANCELED') {
             this.$log?.warn?.('Load command storage root metric failed', error)
-            if (this.filteringStorages && generation === this.storageMetricsGeneration) {
+            if (
+              this.filteringStorages &&
+              !this.storageTree.countsVisible &&
+              generation === this.storageMetricsGeneration
+            ) {
               this.$message.error(this.$t('TreeFollowListSearchError'))
             }
           }

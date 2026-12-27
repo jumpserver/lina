@@ -77,7 +77,7 @@ export default {
     },
     submenu() {
       return [
-        { title: this.$t('BasicSettings'), name: 'Basic' },
+        { title: this.$t('Auth'), name: 'Basic' },
         {
           title: this.$t('AuthIntegrations.Tab'),
           name: 'Integration'

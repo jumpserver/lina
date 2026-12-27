@@ -227,6 +227,35 @@
   min-height: 0;
   background-color: var(--el-bg-color, #fff);
 
+  &.is-loading-rows {
+    height: var(--el-data-table-content-height);
+    overflow: hidden;
+
+    > .el-data-table__body {
+      position: relative;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .table-skeleton {
+      position: absolute;
+      inset: var(--skeleton-header-height) 0 0;
+      z-index: 4;
+      border: 0;
+    }
+
+    // A row refresh leaves the complete header and its open filter menu in place.
+    :deep(.el-table__body > tbody),
+    :deep(.el-table__empty-block),
+    :deep(.el-scrollbar__bar),
+    :deep(.el-table__footer-wrapper) {
+      visibility: hidden;
+    }
+    :deep(.el-table__body-wrapper .el-scrollbar__wrap) {
+      overflow-y: hidden;
+    }
+  }
+
   &.is-empty {
     :deep(.el-table__body-wrapper .el-scrollbar__view),
     :deep(.el-table__empty-block) {
@@ -309,6 +338,10 @@ html.dark .el-data-table__surface {
     border: 1px solid var(--panel-border-color, var(--el-border-color));
     border-radius: var(--list-corner-radius, 4px);
     overflow: hidden;
+
+    &.is-loading-rows {
+      --el-data-table-horizontal-scrollbar-height: 0px;
+    }
   }
 
   > .el-data-table__surface > .el-data-table__body {

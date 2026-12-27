@@ -19,9 +19,9 @@ export function tooltipText(text) {
   )
 }
 
-// Virtualized trees only need translated descriptions for the hovered row.
-function resolveContent({ content, verbatim }) {
-  const text = typeof content === 'function' ? content() : content
+// Lazy hints can measure the active trigger without inspecting every row.
+function resolveContent({ content, verbatim }, trigger) {
+  const text = typeof content === 'function' ? content(trigger) : content
   return verbatim ? text : tooltipText(text)
 }
 
@@ -365,7 +365,7 @@ export function createButtonTooltip(hidden) {
         return
       }
       const current = options.get(trigger)
-      const content = resolveContent(current)
+      const content = resolveContent(current, trigger)
       if (!content) return close()
       const tooltip = document.createElement('div')
       tooltip.id = tooltipId
@@ -415,7 +415,7 @@ export function createButtonTooltip(hidden) {
     }
     options.set(el, option)
     if (active?.trigger !== el) return
-    const next = resolveContent(option)
+    const next = resolveContent(option, el)
     if (!next || hidden()) {
       close()
     } else if (active.tooltip) {

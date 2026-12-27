@@ -33,7 +33,7 @@ export default {
       activeMenu: 'Basic',
       submenu: [
         {
-          title: this.$t('Basic'),
+          title: this.$t('TerminalSettings.Title'),
           name: 'Basic'
         },
         {

@@ -85,6 +85,7 @@
             role="option"
             :aria-selected="selected === index"
             @mousemove="selected = index"
+            @mouseleave="selected === index && (selected = -1)"
             @click="emit('choose', entry, false)"
           >
             <div class="result-content">
@@ -105,7 +106,7 @@
                 <Highlight :text="entry.condition" />
               </div>
             </div>
-            <el-icon class="go" aria-hidden="true"><ArrowRight /></el-icon>
+            <svg-icon class="go" icon-class="nav-back" aria-hidden="true" />
           </li>
         </ul>
       </div>
@@ -362,7 +363,7 @@ function onKeydown(event) {
       place-items: center;
       height: 1lh;
       font-size: 14px;
-      color: var(--color-primary);
+      color: var(--search-result-icon-color, var(--el-text-color-secondary));
     }
 
     .result-title {

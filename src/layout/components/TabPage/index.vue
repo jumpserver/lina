@@ -72,7 +72,14 @@
                           'has-tab-help': item.hasHelp
                         }"
                       >
-                        <Icon v-if="item.icon" :icon="item.icon" class="pre-icon" />
+                        <img
+                          v-if="item.logo"
+                          :src="item.logo"
+                          class="pre-icon"
+                          alt=""
+                          draggable="false"
+                        />
+                        <Icon v-else-if="item.icon" :icon="item.icon" class="pre-icon" />
                         <span class="tab-page-label" :data-label="item.label">{{
                           item.label
                         }}</span>
@@ -124,7 +131,14 @@
                       @keydown.right.capture="focusMenuHelp"
                     >
                       <span class="tab-page-more__item" :class="{ 'is-active': item.active }">
-                        <Icon v-if="item.icon" :icon="item.icon" class="pre-icon" />
+                        <img
+                          v-if="item.logo"
+                          :src="item.logo"
+                          class="pre-icon"
+                          alt=""
+                          draggable="false"
+                        />
+                        <Icon v-else-if="item.icon" :icon="item.icon" class="pre-icon" />
                         <span class="tab-page-label">{{ item.label }}</span>
                         <slot :tab="item.name" name="badge" />
                         <button
@@ -278,8 +292,7 @@ export default {
       ownerPath: this.$route.path,
       // Cached pages keep reacting while a sub-page is open; layout must follow the owning route.
       ownerRouteName: this.$route.name,
-      ownerView: this.$route.meta?.view,
-      ownerRouteTitle: this.$route.meta?.title || '',
+      ownerRouteMeta: this.$route.meta || {},
       visibleTabCount: null,
       tabNavVersion: 0,
       recoveringTabNav: false,
@@ -341,11 +354,11 @@ export default {
         !this.$attrs.hideHeading &&
         !this.$attrs['hide-heading'] &&
         this.effectiveNavigationScope === TAB_NAVIGATION_SCOPE.ROUTE &&
-        isSubPageRoute(this.ownerRouteName, this.ownerView) === false
+        isSubPageRoute(this.ownerRouteName, this.ownerRouteMeta.view) === false
       )
     },
     inlineTitle() {
-      return toSentenceCase(this.title || this.ownerRouteTitle)
+      return toSentenceCase(this.title || this.ownerRouteMeta.title || '')
     },
     inlineTabsTargetId() {
       return `tab-page-inline-tabs-${this.$.uid}`
@@ -380,14 +393,24 @@ export default {
       return map
     },
     displayTabs() {
-      return this.tabIndices.map((item, index) => ({
-        ...item,
-        icon: item.icon || tabIcon(item.name),
-        label: toSentenceCase(item.title),
-        active: item.name === this.iActiveMenu,
-        hasHelp: this.hasTabHelp && !item.disabled && !!item.helpTip,
-        overflow: this.hasOverflow && index >= this.visibleTabCount
-      }))
+      const meta = this.ownerRouteMeta
+      const menuLabel =
+        this.shouldSyncTabState && meta.view === 'settings' && meta.icon
+          ? toSentenceCase(meta.menuTitle || meta.title)
+          : ''
+      return this.tabIndices.map((item, index) => {
+        const label = toSentenceCase(item.title)
+        const useMenuIcon = index === 0 && menuLabel && label === menuLabel
+        return {
+          ...item,
+          label,
+          icon: useMenuIcon ? meta.icon : item.icon || tabIcon(item.name),
+          logo: useMenuIcon ? undefined : item.logo,
+          active: item.name === this.iActiveMenu,
+          hasHelp: this.hasTabHelp && !item.disabled && !!item.helpTip,
+          overflow: this.hasOverflow && index >= this.visibleTabCount
+        }
+      })
     },
     hiddenTabs() {
       return this.displayTabs.filter((item) => item.overflow)
@@ -727,7 +750,7 @@ export default {
         this.sidebarTabs &&
         this.shouldSyncTabState &&
         !this.tabPageHeadingOwned &&
-        isSubPageRoute(this.ownerRouteName, this.ownerView) === false
+        isSubPageRoute(this.ownerRouteName, this.ownerRouteMeta.view) === false
       ) {
         this.sidebarTabs.set(
           this.ownerPath,
@@ -787,6 +810,7 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
 
 .page-submenu {
   --el-tabs-header-height: var(--tab-page-header-height, 34px);
+  --tab-more-item-height: 34px;
   --tab-page-navigation-background-color: var(--page-background-color, #fff);
   --tab-bar-overhang: 8px;
   --tab-help-width: 22px;
@@ -1057,7 +1081,10 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
     font-size: var(--tab-leading-icon-size);
     line-height: 1;
     vertical-align: middle;
-    opacity: 0.75;
+
+    &:not(img) {
+      opacity: 0.75;
+    }
 
     > .fa,
     > .el-icon,
@@ -1086,6 +1113,15 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
   margin-left: 0;
 }
 
+// Brand artwork uses the same box as the other tab icons.
+img.pre-icon {
+  object-fit: contain;
+
+  html.dark & {
+    filter: brightness(1.16);
+  }
+}
+
 // Add to the 6px flex gap only before the label, leaving badges and help unchanged.
 .pre-icon + .tab-page-label {
   margin-inline-start: 2px;
@@ -1100,6 +1136,32 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
 .tab-help-toggle {
   margin-inline: -4px;
   outline-offset: -2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tab-page-submenu-item-wrapper {
+    // Expand the active name without affecting tab measurements or the leading icon.
+    &:has(> .tab-help-toggle) > .tab-page-label {
+      position: relative;
+
+      &::before {
+        content: '';
+        position: absolute;
+        inset: -8px -6px;
+      }
+    }
+
+    // Keep the icon reachable from the gap, even before the name has been hovered.
+    > .tab-help-toggle::before {
+      content: '';
+      position: absolute;
+      inset: -4px -4px -4px 0;
+    }
+
+    .tab-page-label:not(:hover) ~ .tab-help-toggle:not(:hover, :focus-visible) {
+      opacity: 0;
+    }
+  }
 }
 
 .page-submenu :deep(.tab-page-submenu-item-wrapper) {
@@ -1381,21 +1443,8 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
 </style>
 
 <style lang="scss">
-// The selected dropdown entry always shows its help button while the menu is open.
-@media (hover: hover) and (pointer: fine) {
-  :is(.page-heading, .tab-page-submenu):not(:hover) .tab-help-toggle:not(:focus-visible) {
-    opacity: 0;
-    pointer-events: none;
-  }
-}
-
-// The dropdown teleports to <body>, so set the same height on both surfaces.
-.page-submenu,
 .tab-page-more-menu {
   --tab-more-item-height: 30px;
-}
-
-.tab-page-more-menu {
   --dropdown-pressed-bg: var(--dropdown-hover-bg);
 
   .el-dropdown-menu {
@@ -1454,7 +1503,10 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
     width: 1em;
     height: 1em;
     font-size: var(--tab-leading-icon-size);
-    opacity: 0.75;
+
+    &:not(img) {
+      opacity: 0.75;
+    }
 
     i {
       margin-right: 0;

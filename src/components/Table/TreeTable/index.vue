@@ -129,7 +129,7 @@ import TabTree from '../TabTree/index.vue'
 
 // Portrait tablets keep the tree beside the list with the navigation icons visible.
 const TREE_NARROW_VIEW = '(max-width: 719px)'
-const DEFAULT_TREE_WIDTH_RATIO = 0.236
+const DEFAULT_TREE_WIDTH = 270
 const DEFAULT_TREE_MIN_WIDTH = 240
 const TREE_MAX_WIDTH = 620
 const TABLE_MIN_WIDTH = 480
@@ -201,7 +201,7 @@ export default {
     },
     treeWidth: {
       type: String,
-      default: () => '23.6%'
+      default: `${DEFAULT_TREE_WIDTH}px`
     },
     treeMinWidth: {
       type: Number,
@@ -419,7 +419,7 @@ export default {
       const width = configuredWidth.endsWith('%')
         ? (containerWidth * parsedWidth) / 100
         : parsedWidth
-      return Number.isFinite(width) ? width : containerWidth * DEFAULT_TREE_WIDTH_RATIO
+      return Number.isFinite(width) ? width : DEFAULT_TREE_WIDTH
     },
     initializeTreeWidth() {
       if (this.useTreeOverlay) return
@@ -718,7 +718,12 @@ export default {
       this.lastSelection = node
       if (this.listSearch?.enabled) {
         tree.selectNode(node, assetScope)
-        this.revealFilterNode(tree, node)
+        this.revealFilterNode(tree, node).catch(() => {
+          // Revealing ancestors is optional. The selected filter still applies.
+          if (tree === this.filterTree && tree.getSelectedNodes?.()[0]?.id === node.id) {
+            this.$message.warning(this.$t('LoadFailed'))
+          }
+        })
       }
       this.$emit('list-refresh', { node, assetScope })
     },

@@ -4896,7 +4896,8 @@
     "PageSize": "每頁資產數",
     "PageSizeHelp": "選擇「自動」時，系統會依終端視窗高度調整每頁顯示的資產數量",
     "OfflineReminderInterval": "離線提醒間隔",
-    "OfflineReminderHelp": "首次偵測到元件離線時立即通知。每 5 分鐘檢查一次，間隔期滿後若元件仍離線，再次提醒。"
+    "OfflineReminderHelp": "首次偵測到元件離線時立即通知。每 5 分鐘檢查一次，間隔期滿後若元件仍離線，再次提醒。",
+    "Title": "組件設定"
   },
   "WebTerminalSettings": {
     "General": "一般設定",
@@ -5721,7 +5722,6 @@
   "SearchDirectAssets": "直接資產",
   "SearchAllAssets": "所有資產",
   "SearchDirectAccounts": "直接帳號",
-  "ShowSearchFieldKeys": "顯示搜尋參數名稱（所有清單）",
   "SavedSearchConditionsEmpty": "尚無已儲存的篩選條件",
   "RecentSearchesEmpty": "尚無最近的搜尋紀錄",
   "SearchConditionsClearAll": "清除所有條件",
@@ -5793,5 +5793,10 @@
   "LabelPreviewValue": "標籤預覽值",
   "LabelResourceBulkLimit": "一次最多可處理 {limit} 筆，請縮小搜尋範圍",
   "SearchRememberFilters": "記住本頁篩選條件",
-  "SearchForgetFilters": "不再記住本頁篩選條件"
+  "SearchForgetFilters": "不再記住本頁篩選條件",
+  "TreeCounting": "數量統計中",
+  "TreeCountFailed": "數量統計失敗",
+  "LabelFilterAllValues": "所有值",
+  "OfflineUser": "登出使用者",
+  "PersonalCredentialListHelpMessage": "個人憑據僅供您本人使用。下次透過相同通訊協定連接同一資產時，可直接選用已儲存的密碼、SSH 私鑰或權杖。<br>您可以在此建立憑據，也可以在 Web 終端的「連線設定」中勾選「儲存個人憑據」。已有相符的憑據時，該選項會顯示為「更新個人憑據」。"
 }

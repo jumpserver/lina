@@ -11,6 +11,7 @@
     <TreeToolbar
       v-if="hasHeaderActions || $slots['tree-header']"
       ref="toolsDropdown"
+      :count-status="innerTree?.countStatus"
       :show-search="treeSetting.showSearch"
       :search-visible="searchVisible"
       :show-menu="hasToolsMenu"
@@ -103,6 +104,7 @@
 </template>
 
 <script>
+import { useTemplateRef } from 'vue'
 import PermissionCountMenu from '@/components/Tree/PermissionCountMenu.vue'
 import { permissionCountMixin, initialPermissionCounts } from '@/components/Tree/permissionCounts'
 import TreeFolderIcon from '@/components/Tree/TreeFolderIcon.vue'
@@ -262,7 +264,7 @@ export default {
     'url-change'
   ],
   setup({ setting }) {
-    return useTreeSearchVisibility(setting)
+    return { innerTree: useTemplateRef('tree'), ...useTreeSearchVisibility(setting) }
   },
   data() {
     const cached = readCachedSettings(this.setting)

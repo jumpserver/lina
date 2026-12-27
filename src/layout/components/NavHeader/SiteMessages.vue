@@ -20,7 +20,13 @@
         type="primary"
       >
         <svg-icon icon-class="nav-bell" />
-        <span v-if="reconnecting" class="message-disconnected" aria-hidden="true">!</span>
+        <span
+          v-if="reconnecting"
+          class="message-disconnected"
+          :class="{ 'has-unread': unreadMsgCount > 0 }"
+          aria-hidden="true"
+          >!</span
+        >
       </el-badge>
     </button>
     <el-drawer
@@ -520,8 +526,8 @@ export default {
 
 .message-disconnected {
   position: absolute;
-  bottom: 6px;
-  left: -4px;
+  top: 5px;
+  right: -5px;
   border-radius: 50%;
   width: 11px;
   height: 11px;
@@ -532,6 +538,10 @@ export default {
   line-height: 11px;
   text-align: center;
   font-weight: 700;
+
+  &.has-unread {
+    inset: auto auto 6px -4px;
+  }
 }
 
 .message-connection-status {
