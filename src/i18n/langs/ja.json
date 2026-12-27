@@ -5784,13 +5784,14 @@
   "SearchPresetStorageFailed": "保存済みの検索条件を更新できませんでした。ブラウザーのストレージのアクセス許可と空き容量を確認してください",
   "SearchPresetSaveHint": "絞り込み条件を保存",
   "SearchPresetUnavailable": "一部の保存済みの条件が利用できないため、現在の検索条件を維持しました",
-  "LabelResourceSaveFailed": "{types}を保存できませんでした。変更を確認して再試行してください。",
+  "LabelResourceSaveFailed": "{types} に未保存の変更があります。内容を確認して再度確定してください。",
   "SearchQuickTab": "迅速フィルタリング",
   "SearchLabelTab": "ラベル検索",
   "SearchRecentTab": "最近の検索",
   "RandomLabelColor": "色をランダムに変更",
   "InvalidLabelColor": "カラーコードを入力してください（例 #0969da）",
-  "LabelResourceAllPages": "未読み込みのページや検索結果に含まれないリソースも含め、現在の種類のすべてのリソースが対象です",
+  "LabelResourceAllPages": "この列の検索結果の全ページに適用されます",
   "LabelPreviewName": "プレビュー名",
-  "LabelPreviewValue": "プレビュー値"
+  "LabelPreviewValue": "プレビュー値",
+  "LabelResourceBulkLimit": "一度に操作できるのは {limit} 件までです。検索条件を絞り込んでください"
 }

@@ -6983,25 +6983,35 @@ sources:
     zh: 139ffc065a057e
     zh_hant: 139ffc065a057e
   LabelResourceAllPages:
-    es: 168841105da76
-    fr: 168841105da76
-    ja: 168841105da76
-    ko: 168841105da76
-    pt_br: 168841105da76
-    ru: 168841105da76
-    vi: 168841105da76
-    zh: 168841105da76
-    zh_hant: 168841105da76
+    es: 85c11b622cae1
+    fr: 85c11b622cae1
+    ja: 85c11b622cae1
+    ko: 85c11b622cae1
+    pt_br: 85c11b622cae1
+    ru: 85c11b622cae1
+    vi: 85c11b622cae1
+    zh: 85c11b622cae1
+    zh_hant: 85c11b622cae1
+  LabelResourceBulkLimit:
+    es: 108fa7631d8092
+    fr: 108fa7631d8092
+    ja: 108fa7631d8092
+    ko: 108fa7631d8092
+    pt_br: 108fa7631d8092
+    ru: 108fa7631d8092
+    vi: 108fa7631d8092
+    zh: 108fa7631d8092
+    zh_hant: 108fa7631d8092
   LabelResourceSaveFailed:
-    es: 1d89a6ca89f387
-    fr: 1d89a6ca89f387
-    ja: 1d89a6ca89f387
-    ko: 1d89a6ca89f387
-    pt_br: 1d89a6ca89f387
-    ru: 1d89a6ca89f387
-    vi: 1d89a6ca89f387
-    zh: 1d89a6ca89f387
-    zh_hant: 1d89a6ca89f387
+    es: b1934407a9ae
+    fr: b1934407a9ae
+    ja: b1934407a9ae
+    ko: b1934407a9ae
+    pt_br: b1934407a9ae
+    ru: b1934407a9ae
+    vi: b1934407a9ae
+    zh: b1934407a9ae
+    zh_hant: b1934407a9ae
   LabelTree:
     es: 1216b6e871848a
     fr: 1216b6e871848a

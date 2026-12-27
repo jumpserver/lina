@@ -73,6 +73,28 @@
       </div>
     </div>
     <template #footer>
+      <div
+        v-if="saving || editSummary || current?.beforeBulk"
+        class="label-resources__summary"
+        role="status"
+      >
+        <span v-if="saving">{{ $t('Processing') }} · {{ savingType }}</span>
+        <template v-else>
+          <span v-button-tooltip.overflow.verbatim="editSummary" class="label-resources__detail">
+            {{ editSummary }}
+          </span>
+          <span
+            v-button-tooltip.verbatim="editSummary"
+            class="label-resources__compact"
+            :aria-label="editSummary"
+          >
+            {{ compactSummary }}
+          </span>
+          <el-button v-if="current.beforeBulk" link :disabled="busy" @click="resetBulk(current)">
+            {{ $t('Reset') }}
+          </el-button>
+        </template>
+      </div>
       <el-button class="dialog-cancel-action" :disabled="saving" @click="close">
         {{ $t('Cancel') }}
       </el-button>
@@ -94,7 +116,15 @@ import GroupedResourceSelect from '@/components/Form/FormFields/GroupedResourceS
 import ILabel from '@/components/Widgets/ILabel'
 import { searchScope } from '@/components/Table/searchScope'
 import { fieldIcon } from '@/components/Table/TagSearch/fieldIcon'
-import { changed, readGroups, saveGroup, selectedCount, stageAll } from './resourceBindings'
+import {
+  changed,
+  readGroups,
+  resetBulk,
+  saveGroup,
+  selectedCount,
+  stageAll,
+  toggleResource
+} from './resourceBindings'
 import LabelResourceGroup from './LabelResourceGroup.vue'
 
 // Use the same category as the console even when a type's own list
@@ -132,6 +162,7 @@ export default {
       opened: false,
       loading: false,
       saving: false,
+      savingType: '',
       batch: null,
       failed: false,
       failures: [],
@@ -141,6 +172,20 @@ export default {
   computed: {
     busy() {
       return this.saving || !!this.batch
+    },
+    editSummary() {
+      if (!this.current) return ''
+      const { include, exclude } = this.current
+      const changes = []
+      if (include.size) changes.push(this.$t('Add') + ' ' + include.size)
+      if (exclude.size) changes.push(this.$t('Remove') + ' ' + exclude.size)
+      return changes.join(' · ')
+    },
+    compactSummary() {
+      const { include, exclude } = this.current
+      return [include.size && '+' + include.size, exclude.size && '−' + exclude.size]
+        .filter(Boolean)
+        .join(' ')
     },
     resourceTypes() {
       return this.groups.map((group) => ({
@@ -169,6 +214,7 @@ export default {
     this.controller.abort()
   },
   methods: {
+    resetBulk,
     decorateType(group) {
       const name = listRoutes[group.model]
       const route = name && this.$router.hasRoute(name) ? this.$router.resolve({ name }) : null
@@ -214,19 +260,20 @@ export default {
     selectResource(id) {
       this.current = this.groups.find((group) => group.id === id)
     },
-    toggle(group, item) {
-      if (this.busy || !group.canRemove) return
-      if (group.selected.has(item.id)) group.selected.delete(item.id)
-      else group.selected.set(item.id, item)
+    toggle(group, { item, wasSelected }) {
+      if (!this.busy) toggleResource(group, item, wasSelected)
     },
-    async applyAll(select) {
+    async applyAll(action) {
       if (this.busy) return
       const { signal } = this.controller
-      this.batch = select ? 'select' : 'clear'
+      this.batch = action.select ? 'select' : 'clear'
       try {
-        await stageAll(this.$axios, this.label.id, this.current, select, signal)
+        await stageAll(this.$axios, this.label.id, this.current, action, signal)
       } catch {
-        if (!signal.aborted) this.$message.error(this.$t('LoadFailed'))
+        if (!signal.aborted) {
+          this.current.revision++
+          this.$message.error(this.$t('LoadFailed'))
+        }
       } finally {
         this.batch = null
       }
@@ -242,6 +289,7 @@ export default {
       // a sibling fails, and leave the dialog open for a targeted retry.
       for (const group of dirty) {
         if (signal.aborted) return
+        this.savingType = group.name
         try {
           await saveGroup(this.$axios, this.label.id, group, signal)
         } catch {
@@ -252,6 +300,8 @@ export default {
       if (signal.aborted) return
       this.saving = false
       if (this.failures.length) {
+        // Already committed batches may have moved rows on either side.
+        for (const group of dirty) group.revision++
         this.current = dirty.find((group) => this.failures.includes(group.name))
         return
       }
@@ -267,6 +317,26 @@ export default {
   padding: 16px 22px 18px;
   @media (max-width: 460px) {
     padding-inline: 12px;
+  }
+}
+.el-dialog.label-resources-dialog .dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+  min-width: 0;
+}
+@media (max-width: 460px) {
+  .el-dialog.label-resources-dialog {
+    .el-dialog__footer {
+      padding-inline: 12px !important;
+    }
+    .dialog-footer > .el-button {
+      padding-inline: 7px;
+      & + .el-button {
+        margin-inline-start: 6px;
+      }
+    }
   }
 }
 </style>
@@ -362,6 +432,40 @@ export default {
   &__error {
     color: var(--el-color-danger);
     font-size: 12px;
+  }
+  &__summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    margin-inline-end: auto;
+    padding-inline-end: 8px;
+    font-size: 12px;
+    color: var(--el-text-color-regular);
+    font-variant-numeric: tabular-nums;
+
+    span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .el-button {
+      padding: 0;
+      font-size: inherit;
+      color: var(--el-color-primary);
+    }
+  }
+  &__compact {
+    display: none;
+  }
+  @media (max-width: 460px) {
+    &__compact {
+      display: inline;
+    }
+    &__detail {
+      display: none;
+    }
   }
 }
 </style>

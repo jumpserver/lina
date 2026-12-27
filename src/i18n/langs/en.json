@@ -5777,13 +5777,14 @@
   "SearchPresetStorageFailed": "Could not update saved searches. Check your browser’s storage permissions and available space",
   "SearchPresetSaveHint": "Save filters",
   "SearchPresetUnavailable": "Some saved filters are no longer available. Your current search is unchanged",
-  "LabelResourceSaveFailed": "Could not save {types}. Review your changes and confirm again to retry.",
+  "LabelResourceSaveFailed": "Some changes to {types} are still unsaved. Review them and confirm again to retry.",
   "SearchQuickTab": "Quick",
   "SearchLabelTab": "Label",
   "SearchRecentTab": "Recent",
   "RandomLabelColor": "Try another color",
   "InvalidLabelColor": "Enter a hex color like #0969da",
-  "LabelResourceAllPages": "Applies to all pages of this resource type, including resources outside the search results",
+  "LabelResourceAllPages": "Applies to all pages of the current results in this column",
   "LabelPreviewName": "Preview name",
-  "LabelPreviewValue": "Preview value"
+  "LabelPreviewValue": "Preview value",
+  "LabelResourceBulkLimit": "Up to {limit} resources at a time. Narrow your search"
 }

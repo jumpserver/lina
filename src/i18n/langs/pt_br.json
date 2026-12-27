@@ -5778,13 +5778,14 @@
   "SearchPresetStorageFailed": "Não foi possível atualizar as pesquisas salvas. Verifique as permissões de armazenamento e o espaço disponível no navegador",
   "SearchPresetSaveHint": "Salvar filtros",
   "SearchPresetUnavailable": "Alguns filtros salvos não estão mais disponíveis. A pesquisa atual foi mantida",
-  "LabelResourceSaveFailed": "Não foi possível salvar {types}. Revise as alterações e confirme novamente.",
+  "LabelResourceSaveFailed": "Há alterações não salvas em {types}. Revise e confirme novamente.",
   "SearchQuickTab": "Filtragem rápida",
   "SearchLabelTab": "Buscar tags",
   "SearchRecentTab": "Pesquisas recentes",
   "RandomLabelColor": "Outra cor aleatória",
   "InvalidLabelColor": "Insira uma cor hexadecimal, como #0969da",
-  "LabelResourceAllPages": "Aplica-se a todas as páginas deste tipo de recurso, inclusive aos recursos fora dos resultados da pesquisa",
+  "LabelResourceAllPages": "Aplica-se a todas as páginas de resultados desta coluna",
   "LabelPreviewName": "Nome de exemplo",
-  "LabelPreviewValue": "Valor de exemplo"
+  "LabelPreviewValue": "Valor de exemplo",
+  "LabelResourceBulkLimit": "Até {limit} recursos por vez. Refine a busca"
 }

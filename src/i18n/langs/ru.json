@@ -5777,13 +5777,14 @@
   "SearchPresetStorageFailed": "Не удалось обновить сохранённые поисковые запросы. Проверьте разрешение на хранение данных и доступное место в браузере",
   "SearchPresetSaveHint": "Сохранить фильтры",
   "SearchPresetUnavailable": "Часть сохранённых фильтров недоступна. Текущий поиск не изменён",
-  "LabelResourceSaveFailed": "Не удалось сохранить изменения для {types}. Проверьте их и подтвердите ещё раз.",
+  "LabelResourceSaveFailed": "Не все изменения для {types} сохранены. Проверьте их и подтвердите ещё раз.",
   "SearchQuickTab": "Быстрая фильтрация",
   "SearchLabelTab": "Поиск тегов",
   "SearchRecentTab": "Недавние запросы",
   "RandomLabelColor": "Случайный цвет",
   "InvalidLabelColor": "Введите цвет в формате HEX, например #0969da",
-  "LabelResourceAllPages": "Действует на все ресурсы этого типа, включая ещё не загруженные и не попавшие в результаты поиска",
+  "LabelResourceAllPages": "Применяется ко всем страницам результатов поиска в этом столбце",
   "LabelPreviewName": "Пример имени",
-  "LabelPreviewValue": "Пример значения"
+  "LabelPreviewValue": "Пример значения",
+  "LabelResourceBulkLimit": "За раз можно обработать до {limit} ресурсов. Уточните поиск"
 }

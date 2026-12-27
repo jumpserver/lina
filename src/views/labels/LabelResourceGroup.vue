@@ -31,8 +31,7 @@ export default {
   computed: {
     sides() {
       // A delete-only role can restore removals before confirming.
-      const { canAssign, original, selected } = this.group
-      const available = canAssign || original.size > selected.size
+      const available = this.group.canAssign || this.group.exclude.size > 0
       return available ? ['available', 'selected'] : ['selected']
     }
   }

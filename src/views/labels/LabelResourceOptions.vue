@@ -10,19 +10,25 @@
         </el-icon>
         <template v-else>{{ results.total ?? '–' }}</template>
       </span>
-      <button
+      <span
         v-if="selected ? group.canRemove : group.canAssign"
-        v-button-tooltip="!disabled && $t('LabelResourceAllPages')"
-        type="button"
-        class="resource-group__bulk"
-        :disabled="disabled || empty"
-        :aria-label="action + ' · ' + group.name + ' · ' + $t('LabelResourceAllPages')"
-        :aria-busy="pending"
-        @click="$emit('bulk', !selected)"
+        v-button-tooltip="!disabled && bulkHint"
+        class="resource-group__action"
+        :tabindex="overLimit && !disabled ? 0 : undefined"
+        @pointerup="explainLimit"
       >
-        <el-icon v-if="pending" class="is-loading"><Loading /></el-icon>
-        <template v-else>{{ action }}</template>
-      </button>
+        <button
+          type="button"
+          class="resource-group__bulk"
+          :disabled="disabled || loading || failed || !results.total || overLimit"
+          :aria-label="action + ' · ' + group.name + ' · ' + bulkHint"
+          :aria-busy="pending"
+          @click="$emit('bulk', { select: !selected, total: results.total, count, rows })"
+        >
+          <el-icon v-if="pending" class="is-loading"><Loading /></el-icon>
+          <template v-else>{{ action }}</template>
+        </button>
+      </span>
     </div>
     <div
       ref="list"
@@ -54,14 +60,7 @@
 </template>
 
 <script>
-import {
-  pageSize,
-  readCandidates,
-  readSelection,
-  rememberSelection,
-  resourceOptions,
-  selectedCount
-} from './resourceBindings'
+import { bulkLimit, pageSize, readResources, resourceOptions } from './resourceBindings'
 
 export default {
   name: 'LabelResourceOptions',
@@ -86,12 +85,13 @@ export default {
     action() {
       return this.selected ? this.$t('Clear') : this.$t('SelectAll')
     },
-    empty() {
-      // A search with no matches says nothing about other pages.
-      if (this.selected) return selectedCount(this.group) === 0
-      const { candidates, original, selected } = this.group
-      if (candidates) return selected.size === original.size + candidates.length
-      return !this.search && this.results.total === 0
+    overLimit() {
+      return this.results.total > bulkLimit
+    },
+    bulkHint() {
+      return this.overLimit
+        ? this.$t('LabelResourceBulkLimit', { limit: bulkLimit })
+        : this.$t('LabelResourceAllPages')
     },
     title() {
       const key = this.selected
@@ -107,7 +107,7 @@ export default {
     search() {
       this.reset(true)
     },
-    'group.original'() {
+    'group.revision'() {
       this.reset()
     },
     'items.length'() {
@@ -127,11 +127,17 @@ export default {
     this.stop()
   },
   methods: {
+    explainLimit({ pointerType }) {
+      // Touch has no hover tooltip. The disabled button passes taps to this wrapper.
+      if (pointerType !== 'mouse' && this.overLimit && !this.disabled) {
+        this.$message.info(this.bulkHint)
+      }
+    },
     toggle(item) {
       const list = this.$refs.list
       const index = [...list.querySelectorAll('input')].indexOf(document.activeElement)
       const focused = index >= 0 && document.activeElement.matches(':focus-visible')
-      this.$emit('toggle', item)
+      this.$emit('toggle', { item, wasSelected: this.selected })
       if (!focused) return
       this.$nextTick(() => {
         const next = list.querySelectorAll('input')
@@ -154,14 +160,6 @@ export default {
       this.next = null
       this.failed = false
       this.loading = false
-      const { original, total, candidates } = this.group
-      const cached = this.selected ? original.size >= total && [...original.values()] : candidates
-      if (cached) {
-        const term = this.search.toLowerCase()
-        this.rows = cached.filter((item) => item.name.toLowerCase().includes(term))
-        this.count = this.rows.length
-        return
-      }
       if (!this.selected && !this.group.canAssign) {
         this.count = 0
         return
@@ -178,15 +176,18 @@ export default {
       this.failed = false
       try {
         const { $axios, labelId, group, search, next } = this
-        const page = this.selected
-          ? await readSelection($axios, labelId, group, search, next, request.signal)
-          : await readCandidates($axios, labelId, group.id, search, next, request.signal)
+        const page = await readResources(
+          $axios,
+          labelId,
+          group,
+          this.selected,
+          search,
+          next,
+          request.signal
+        )
         if (request.signal.aborted) return
         this.count = page.count
-        if (this.selected) {
-          if (!this.search) this.group.total = page.count
-          rememberSelection(this.group, page.rows)
-        }
+        if (!search && this.selected) group.total = page.count
         if (next > 0) this.visible += pageSize
         this.rows.push(...page.rows)
         this.next = page.next
@@ -219,10 +220,9 @@ export default {
     },
     fill() {
       const el = this.$refs.list
-      if (!el?.clientHeight || this.loading || this.failed) return
+      if (!el?.clientHeight || this.loading || this.failed || this.results.total === 0) return
       if (el.scrollHeight - el.clientHeight - el.scrollTop > 60) return
-      // A bulk edit may have moved thousands of rows. Render those in
-      // the same increments as remotely paged rows.
+      // Page manually moved rows in the same increments as remote results.
       if (this.items.length < this.results.items.length) this.visible += pageSize
       else if (this.next != null) this.load()
     }
@@ -283,12 +283,15 @@ export default {
       color: inherit;
     }
   }
+  &__action {
+    margin-inline-start: auto;
+    flex: none;
+  }
   &__bulk {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex: none;
-    margin-inline-start: auto;
     padding: 0;
     background: transparent;
     border: 0;
@@ -306,6 +309,7 @@ export default {
     &:disabled {
       color: var(--el-text-color-placeholder);
       cursor: default;
+      pointer-events: none;
     }
     .is-loading {
       color: var(--el-text-color-secondary);
@@ -364,15 +368,17 @@ export default {
       align-content: center;
       row-gap: 0;
       height: 50px;
-      .resource-group__bulk {
+      .resource-group__action {
         grid-column: 1 / -1;
+        margin-inline-start: 0;
+      }
+      .resource-group__bulk {
         display: block;
         min-width: 0;
         overflow: hidden;
         text-overflow: ellipsis;
         text-align: start;
         white-space: nowrap;
-        margin-inline-start: 0;
         line-height: 20px;
       }
     }

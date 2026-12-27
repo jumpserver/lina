@@ -5871,13 +5871,14 @@
   "SearchPresetStorageFailed": "Impossible de mettre à jour les recherches enregistrées. Vérifiez les autorisations de stockage et l’espace disponible dans votre navigateur",
   "SearchPresetSaveHint": "Enregistrer les filtres",
   "SearchPresetUnavailable": "Certains filtres enregistrés ne sont plus disponibles. La recherche actuelle est conservée",
-  "LabelResourceSaveFailed": "Échec de l’enregistrement pour {types}. Vérifiez les modifications et confirmez à nouveau.",
+  "LabelResourceSaveFailed": "Des modifications de {types} restent à enregistrer. Vérifiez-les et confirmez à nouveau.",
   "SearchQuickTab": "Filtre rapide",
   "SearchLabelTab": "Recherche par étiquette",
   "SearchRecentTab": "Recherches récentes",
   "RandomLabelColor": "Changer de couleur au hasard",
   "InvalidLabelColor": "Saisissez une couleur hexadécimale, par exemple #0969da",
-  "LabelResourceAllPages": "S’applique à toutes les pages de ce type de ressource, y compris aux ressources hors des résultats de recherche",
+  "LabelResourceAllPages": "S’applique à toutes les pages de résultats de cette colonne",
   "LabelPreviewName": "Nom d’exemple",
-  "LabelPreviewValue": "Valeur d’exemple"
+  "LabelPreviewValue": "Valeur d’exemple",
+  "LabelResourceBulkLimit": "Limite de {limit} ressources par opération. Affinez votre recherche"
 }

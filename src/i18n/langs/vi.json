@@ -5780,13 +5780,14 @@
   "SearchPresetStorageFailed": "Không thể cập nhật các tìm kiếm đã lưu. Hãy kiểm tra quyền lưu trữ và dung lượng trống của trình duyệt",
   "SearchPresetSaveHint": "Lưu bộ lọc",
   "SearchPresetUnavailable": "Một số bộ lọc đã lưu không còn khả dụng. Điều kiện tìm kiếm hiện tại được giữ nguyên",
-  "LabelResourceSaveFailed": "Không thể lưu {types}. Kiểm tra thay đổi và xác nhận lại.",
+  "LabelResourceSaveFailed": "Vẫn còn thay đổi chưa được lưu cho {types}. Hãy kiểm tra và xác nhận lại.",
   "SearchQuickTab": "Lọc nhanh",
   "SearchLabelTab": "Tìm thẻ",
   "SearchRecentTab": "Tìm kiếm gần đây",
   "RandomLabelColor": "Đổi màu ngẫu nhiên",
   "InvalidLabelColor": "Nhập mã màu thập lục phân, ví dụ #0969da",
-  "LabelResourceAllPages": "Áp dụng cho mọi tài nguyên thuộc loại này, kể cả các trang chưa tải và tài nguyên ngoài kết quả tìm kiếm",
+  "LabelResourceAllPages": "Áp dụng cho tất cả các trang kết quả tìm kiếm trong cột này",
   "LabelPreviewName": "Tên mẫu",
-  "LabelPreviewValue": "Giá trị mẫu"
+  "LabelPreviewValue": "Giá trị mẫu",
+  "LabelResourceBulkLimit": "Mỗi lần được xử lý tối đa {limit} tài nguyên. Hãy thu hẹp phạm vi tìm kiếm"
 }

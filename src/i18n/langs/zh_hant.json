@@ -5782,13 +5782,14 @@
   "SearchPresetStorageFailed": "無法更新已儲存的搜尋條件，請檢查瀏覽器的儲存權限和可用空間",
   "SearchPresetSaveHint": "儲存篩選條件",
   "SearchPresetUnavailable": "部分篩選條件已無法使用，已保留目前的搜尋",
-  "LabelResourceSaveFailed": "{types}尚未儲存，請檢查後再次確認",
+  "LabelResourceSaveFailed": "{types}仍有變更尚未儲存，請檢查後再次確認",
   "SearchQuickTab": "快速過濾",
   "SearchLabelTab": "標籤搜尋",
   "SearchRecentTab": "最近搜尋",
   "RandomLabelColor": "隨機換色",
   "InvalidLabelColor": "請輸入十六進位色碼，如 #0969da",
-  "LabelResourceAllPages": "套用至目前類型的所有資源，包括尚未載入及搜尋結果以外的資源",
+  "LabelResourceAllPages": "套用至本欄目前搜尋結果的所有分頁",
   "LabelPreviewName": "標籤預覽名稱",
-  "LabelPreviewValue": "標籤預覽值"
+  "LabelPreviewValue": "標籤預覽值",
+  "LabelResourceBulkLimit": "一次最多可處理 {limit} 筆，請縮小搜尋範圍"
 }

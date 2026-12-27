@@ -5777,13 +5777,14 @@
   "SearchPresetStorageFailed": "无法更新已保存的搜索条件，请检查浏览器的存储权限和可用空间",
   "SearchPresetSaveHint": "保存筛选条件",
   "SearchPresetUnavailable": "部分筛选条件已不可用，已保留当前搜索",
-  "LabelResourceSaveFailed": "{types}未保存，请检查后再次确认",
+  "LabelResourceSaveFailed": "{types}仍有改动未保存，请检查后再次确认",
   "SearchQuickTab": "快速过滤",
   "SearchLabelTab": "标签搜索",
   "SearchRecentTab": "最近搜索",
   "RandomLabelColor": "随机换色",
   "InvalidLabelColor": "请输入十六进制色号，如 #0969da",
-  "LabelResourceAllPages": "对当前类型的所有资源生效，包括未加载和搜索结果以外的资源",
+  "LabelResourceAllPages": "对本栏当前搜索结果的所有分页生效",
   "LabelPreviewName": "标签预览名称",
-  "LabelPreviewValue": "标签预览值"
+  "LabelPreviewValue": "标签预览值",
+  "LabelResourceBulkLimit": "单次最多操作 {limit} 条，请缩小搜索范围"
 }
