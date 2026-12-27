@@ -2,6 +2,19 @@ const MAX_CONTENT_WIDTH = 360
 const MAX_SAMPLE_ROWS = 15
 const RESIZE_DISTANCE = 8
 
+// Element Plus defaults to 48px. The header may be narrower during mount,
+// so use the same configured width for the preview and the first column fit.
+export function getSelectionColumnWidth(config, attrs = {}) {
+  if (config.isTree) {
+    const first = config.columns?.[0]
+    return first?.type === 'selection' ? Number.parseFloat(first.width) || 48 : 0
+  }
+  const enabled = attrs['has-selection'] ?? attrs.hasSelection ?? config.hasSelection ?? true
+  if (!enabled) return 0
+  const width = attrs['selection-width'] ?? attrs.selectionWidth ?? config.selectionWidth
+  return Number.parseFloat(width) || 48
+}
+
 // Match the resize handle used by Element Plus and keep it out of column reordering.
 export function isColumnResizeEdge(event, header) {
   if (!header || typeof event.clientX !== 'number') return false
@@ -194,15 +207,16 @@ export function captureColumnScroll(root) {
 }
 
 export function getRenderedColumnWidths(root, columns) {
+  const contentWidths = {}
+  const headerWidths = {}
   const table = root?.querySelector('.el-table')
   if (!table?.offsetWidth) {
-    return {}
+    return { contentWidths, headerWidths }
   }
   const columnsByProp = new Map(columns.map((col) => [col.prop, col]))
   // Always measure the same leading rows, regardless of page size or scroll position.
   const body = table.querySelector('.el-table__body > tbody')
   const rows = Array.prototype.slice.call(body?.rows || [], 0, MAX_SAMPLE_ROWS)
-  const widths = {}
   const range = document.createRange()
   for (const header of table.querySelectorAll(
     '.el-table__header-wrapper th, .el-table__body-header th'
@@ -218,11 +232,18 @@ export function getRenderedColumnWidths(root, columns) {
     // Even a fixed-width column needs space for its inline header controls.
     // Keep skipping its data rows, and let a manual resize override this measurement.
     if (col.fitWidth === false) {
-      if (col.pinState?.visible || col.sortable) widths[prop] = getHeaderContentWidth(header)
+      if (
+        col.pinState?.visible ||
+        col.sortable ||
+        header.querySelector('.el-table__column-filter-trigger')
+      ) {
+        headerWidths[prop] = getHeaderContentWidth(header)
+      }
       continue
     }
     const isActions = prop === 'actions'
-    let width = getHeaderContentWidth(header)
+    headerWidths[prop] = getHeaderContentWidth(header)
+    let width = 0
     for (const row of rows) {
       const cell = row.querySelector(`td.${columnClass} > .cell`)
       if (cell) {
@@ -234,11 +255,11 @@ export function getRenderedColumnWidths(root, columns) {
       }
     }
     // Bound unusually long values so one row cannot dominate the entire table.
-    widths[prop] = isActions
+    contentWidths[prop] = isActions
       ? width
       : Math.min(width, Number.parseFloat(col.contentMaxWidth) || MAX_CONTENT_WIDTH)
   }
-  return widths
+  return { contentWidths, headerWidths }
 }
 
 // A long value may use spare space, but should not push other columns under the

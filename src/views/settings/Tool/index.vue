@@ -60,7 +60,7 @@ export default {
       }
       return field
     })
-    fields.push([
+    fields.unshift([
       'ToolSettings.NetworkTools',
       rows,
       { subgroup: true, compact: true, headerExtra: markRaw(ServerTime) }

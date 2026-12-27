@@ -108,19 +108,7 @@
             v-button-tooltip="$t('ColumnPreferences.MoveToTop', { name: item.label })"
             @click="moveToTop(item.prop, $event)"
           >
-            <svg
-              viewBox="0 0 16 16"
-              width="16"
-              height="16"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M3 2.5h10M8 14V5.5m-4 4 4-4 4 4" />
-            </svg>
+            <svg-icon icon-class="column-move-to-top" />
           </button>
           <button
             v-if="item.pinAction"
@@ -130,7 +118,7 @@
             :aria-label="item.pinAction + ' · ' + item.label"
             :aria-description="item.pinned ? $t('ColumnPreferences.Pinned') : undefined"
             v-button-tooltip="item.pinAction"
-            @click.stop="togglePin(item.prop, $event)"
+            @click.stop="togglePin(item, $event)"
           >
             <svg-icon :icon-class="item.pinned ? 'list-pin-filled' : 'list-pin'" />
           </button>
@@ -158,14 +146,6 @@
           {{ $t('RestoreButton') }}
         </button>
       </footer>
-      <label v-if="debugDev" class="column-settings__search-keys">
-        <span>{{ $t('ShowSearchFieldKeys') }}</span>
-        <el-switch
-          v-model="showSearchFieldKeys"
-          size="small"
-          :aria-label="$t('ShowSearchFieldKeys')"
-        />
-      </label>
     </section>
   </el-popover>
 </template>
@@ -185,7 +165,6 @@ import { useI18n } from 'vue-i18n'
 import Sortable from 'sortablejs'
 import { eventBus } from '@/utils/vue/eventbus'
 import { focusDropdownSearch } from '@/utils/vue/dropdownSearch'
-import { useSearchFieldKeys } from '../../TagSearch/useSearchFieldKeys'
 import { getPreferenceColumns, isColumnDraggable, reorderColumnsByHeader } from '../column-order'
 
 const props = defineProps({
@@ -194,9 +173,8 @@ const props = defineProps({
   orderLocked: Boolean,
   url: { type: String, default: '' }
 })
-const emit = defineEmits(['columnsUpdate', 'columnPinToggle', 'close'])
+const emit = defineEmits(['columnsUpdate', 'columnPinToggle', 'columnMoveToTop', 'close'])
 const { t } = useI18n()
-const { debugDev, showSearchFieldKeys } = useSearchFieldKeys()
 const trigger = shallowRef(null)
 const visible = ref(false)
 const panel = ref(null)
@@ -234,6 +212,13 @@ const orderedColumns = computed(() => {
     ? totalColumnsList
     : getPreferenceColumns(totalColumnsList, currentCols, order)
 })
+// Pinning and a search in the panel don't change which visible field leads the saved order.
+const topColumnProp = computed(
+  () =>
+    orderedColumns.value.find(
+      (col) => checked.value.has(col.prop) && col.label && isColumnDraggable(col)
+    )?.prop
+)
 const canRestore = computed(() => {
   const { totalColumnsList, defaultCols } = props.preferences
   const defaults = new Set(defaultCols)
@@ -248,7 +233,8 @@ const canRestore = computed(() => {
   return fields(orderedColumns.value).some((col, index) => col.prop !== expected[index].prop)
 })
 const columns = computed(() =>
-  orderedColumns.value.map(({ prop, label, type, fixed, draggable }) => {
+  orderedColumns.value.map((column) => {
+    const { prop, label, type, fixed, draggable } = column
     const pinned = props.pinStates[prop]?.pinned
     const matched =
       !keyword.value ||
@@ -257,6 +243,7 @@ const columns = computed(() =>
       prop,
       label,
       type,
+      canMoveToTop: !props.orderLocked && prop !== topColumnProp.value && isColumnDraggable(column),
       pinned,
       matched,
       checked: checked.value.has(prop),
@@ -271,7 +258,6 @@ const dragColumns = computed(() =>
     ? columns.value.map((col) => (col.matched ? col : { ...col, draggable: false }))
     : columns.value
 )
-const firstMovable = computed(() => columns.value.find(isColumnDraggable)?.prop)
 const movable = computed(() => dragColumns.value.filter(isColumnDraggable).map((col) => col.prop))
 
 // Match Element Plus's fixed groups without changing the saved unpinned order.
@@ -311,12 +297,10 @@ const matches = computed(() => {
       return {
         ...col,
         lock,
-        pinAction:
-          col.checked && props.pinStates[col.prop]?.visible
-            ? t(col.pinned ? 'UnpinColumn' : 'PinColumn')
-            : '',
-        movable: movable.value.length > 1 && isColumnDraggable(col),
-        canMoveToTop: isColumnDraggable(col) && col.prop !== firstMovable.value
+        pinAction: props.pinStates[col.prop]?.visible
+          ? t(col.pinned ? 'UnpinColumn' : 'PinColumn')
+          : '',
+        movable: movable.value.length > 1 && isColumnDraggable(col)
       }
     })
 })
@@ -354,9 +338,10 @@ function restoreDefault() {
   emit('columnsUpdate', { columns: null })
 }
 
-function togglePin(prop, event) {
+function togglePin(item, event) {
   const button = event.currentTarget
-  emit('columnPinToggle', prop)
+  if (!item.checked) toggle([item], true)
+  emit('columnPinToggle', item.prop)
   // The row can move between fixed and movable groups. Keep keyboard focus on its action.
   nextTick(() => {
     if (!panel.value) return
@@ -365,7 +350,8 @@ function togglePin(prop, event) {
   })
 }
 
-function move(prop, to, source = dragColumns.value) {
+function move(prop, to) {
+  const source = dragColumns.value
   const order = source.filter(isColumnDraggable).map((col) => col.prop)
   const from = order.indexOf(prop)
   if (from === -1 || !Number.isInteger(to) || to < 0 || to >= order.length || from === to) return
@@ -377,13 +363,15 @@ function move(prop, to, source = dragColumns.value) {
 
 function moveToTop(prop, event) {
   const row = event.currentTarget.closest('.column-option')
-  move(prop, 0, columns.value)
+  emit('columnMoveToTop', prop)
   nextTick(() => {
     if (!list.value) return
     list.value.scrollTop = 0
-    // The top button disappears after the move. Keep focus inside the popover.
-    const handle = event.detail === 0 && row.querySelector('.column-option__grip')
-    const target = handle || panel.value
+    // The move button disappears at the top. Keep keyboard focus on the same field.
+    const control =
+      event.detail === 0 &&
+      row.querySelector('.column-option__grip, input:enabled, .column-option__pin')
+    const target = control || panel.value
     target.focus({ preventScroll: true })
   })
 }
@@ -629,25 +617,6 @@ $secondary-size: 11px;
     border-top: 1px solid var(--el-border-color-lighter);
   }
 
-  &__search-keys {
-    display: flex;
-    flex: none;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-inline: var(--dropdown-inset);
-    padding: 6px calc(14px - var(--dropdown-inset));
-    border-top: 1px solid var(--el-border-color-lighter);
-    font-size: $content-size;
-    font-weight: 400;
-    color: var(--el-text-color-regular);
-    line-height: 18px;
-    cursor: pointer;
-    .el-switch {
-      flex: none;
-    }
-  }
-
   &__reset {
     justify-content: flex-end;
     min-width: 65px;
@@ -714,6 +683,7 @@ $secondary-size: 11px;
   &__grip,
   &__pin,
   &__top {
+    appearance: none;
     display: inline-grid;
     place-items: center;
     width: $grip-width;
@@ -743,8 +713,14 @@ $secondary-size: 11px;
   &__top {
     width: 24px;
     height: 24px;
+    font-size: 15px;
     color: var(--el-text-color-secondary);
     cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background-color: var(--el-fill-color);
+    }
 
     &:last-child {
       grid-column: 4;
@@ -761,23 +737,6 @@ $secondary-size: 11px;
           pointer-events: auto;
         }
       }
-    }
-  }
-
-  &__pin {
-    font-size: 15px;
-
-    &:hover,
-    &:focus-visible {
-      background-color: var(--el-fill-color);
-    }
-  }
-
-  &__top {
-    &:hover,
-    &:focus-visible {
-      color: var(--el-color-primary);
-      background: var(--el-color-primary-light-9);
     }
   }
 

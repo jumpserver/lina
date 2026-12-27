@@ -4866,7 +4866,8 @@
     "PageSize": "Số tài sản mỗi trang",
     "PageSizeHelp": "Chọn “Tự động” để điều chỉnh số tài sản hiển thị trên mỗi trang theo chiều cao cửa sổ terminal",
     "OfflineReminderInterval": "Khoảng cách giữa các lần nhắc ngoại tuyến",
-    "OfflineReminderHelp": "Thông báo ngay khi phát hiện thành phần ngoại tuyến. Hệ thống kiểm tra 5 phút một lần và nhắc lại nếu thành phần vẫn ngoại tuyến sau khoảng thời gian đã đặt."
+    "OfflineReminderHelp": "Thông báo ngay khi phát hiện thành phần ngoại tuyến. Hệ thống kiểm tra 5 phút một lần và nhắc lại nếu thành phần vẫn ngoại tuyến sau khoảng thời gian đã đặt.",
+    "Title": "Cài đặt thành phần"
   },
   "WebTerminalSettings": {
     "General": "Cài đặt chung",
@@ -5719,7 +5720,6 @@
   "SearchDirectAssets": "Tài sản trực tiếp",
   "SearchAllAssets": "Tất cả tài sản",
   "SearchDirectAccounts": "Tài khoản trực tiếp",
-  "ShowSearchFieldKeys": "Hiện tên tham số tìm kiếm trong mọi danh sách",
   "SavedSearchConditionsEmpty": "Chưa có bộ lọc đã lưu",
   "RecentSearchesEmpty": "Chưa có tìm kiếm gần đây",
   "SearchConditionsClearAll": "Xóa tất cả bộ lọc",
@@ -5791,5 +5791,10 @@
   "LabelPreviewValue": "Giá trị mẫu",
   "LabelResourceBulkLimit": "Mỗi lần được xử lý tối đa {limit} tài nguyên. Hãy thu hẹp phạm vi tìm kiếm",
   "SearchRememberFilters": "Ghi nhớ bộ lọc trên trang này",
-  "SearchForgetFilters": "Ngừng ghi nhớ bộ lọc trên trang này"
+  "SearchForgetFilters": "Ngừng ghi nhớ bộ lọc trên trang này",
+  "TreeCounting": "Đang thống kê số lượng",
+  "TreeCountFailed": "Không thể thống kê số lượng",
+  "LabelFilterAllValues": "Tất cả giá trị",
+  "OfflineUser": "Đăng xuất người dùng",
+  "PersonalCredentialListHelpMessage": "Chỉ bạn mới có thể sử dụng thông tin xác thực cá nhân của mình. Khi kết nối lại với cùng tài sản qua cùng giao thức, bạn có thể chọn mật khẩu, khóa riêng SSH hoặc mã thông báo đã lưu.<br>Tạo thông tin xác thực tại đây hoặc chọn “Lưu thông tin xác thực cá nhân” trong phần “Thiết lập kết nối” của thiết bị đầu cuối web. Nếu đã có thông tin xác thực phù hợp, tùy chọn này sẽ đổi thành “Cập nhật thông tin xác thực cá nhân”."
 }

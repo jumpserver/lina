@@ -1,105 +1,103 @@
 <template>
   <div class="condition-bar" role="group" :aria-label="$t('Filter')" aria-live="polite">
-    <div v-for="(group, index) in conditions" :key="group.id" class="condition-bar__item">
-      <span v-if="index" class="condition-bar__join">{{ $t('SearchJoinAnd') }}</span>
-      <el-tag
-        :class="['condition-chip--' + group.source, { 'is-editing': group.editing }]"
-        class="condition-chip"
-        effect="plain"
-        disable-transitions
-      >
-        <span
-          v-for="(condition, i) in group.alternatives || [group]"
-          :key="condition.id"
-          class="condition-chip__part"
+    <div
+      ref="items"
+      class="condition-bar__items"
+      :class="{ 'has-more': hasMore }"
+      @scroll.passive="updateEndFade"
+      @wheel="scrollConditions"
+    >
+      <div v-for="(group, index) in conditions" :key="group.id" class="condition-bar__item">
+        <span v-if="index" class="condition-bar__join">{{ $t('SearchJoinAnd') }}</span>
+        <el-tag
+          :class="['condition-chip--' + group.source, { 'is-editing': group.editing }]"
+          class="condition-chip"
+          effect="plain"
+          disable-transitions
         >
-          <span v-if="i" class="condition-bar__join">{{ $t('SearchJoinOr') }}</span>
-          <component
-            v-if="!condition.scopes || condition.scopeKey"
-            :is="condition.editable ? 'button' : 'span'"
-            v-button-tooltip.verbatim="condition.title || condition.text"
-            :type="condition.editable ? 'button' : undefined"
-            class="condition-chip__content"
-            @click="condition.editable && $emit('edit', condition)"
+          <span
+            v-for="(condition, i) in group.alternatives || [group]"
+            :key="condition.id"
+            class="condition-chip__part"
           >
-            <LabelDot
-              v-if="condition.labelColor || condition.labelKey"
-              :color="condition.labelColor"
-              :label-key="condition.labelKey"
-              class="condition-chip__color"
-              aria-hidden="true"
-            />
-            <ConditionText class="condition-chip__text" :parts="appliedParts(condition)" />
-          </component>
-          <el-dropdown
-            v-if="condition.scopes"
-            v-bind="bulkActionMenuProps"
-            trigger="click"
-            popper-class="action-dropdown"
-            class="condition-chip__scope"
-            @command="(scope) => $emit('edit', { ...condition, scope })"
-          >
-            <button
-              v-button-tooltip.verbatim="condition.scopeTitle || condition.title || condition.text"
-              type="button"
+            <span v-if="i" class="condition-bar__join">{{ $t('SearchJoinOr') }}</span>
+            <component
+              v-if="!condition.scopes || condition.scopeKey"
+              :is="condition.editable ? 'button' : 'span'"
+              v-button-tooltip.verbatim="condition.title || condition.text"
+              :type="condition.editable ? 'button' : undefined"
               class="condition-chip__content"
-              :class="{ 'condition-chip__modifier': condition.scopeKey }"
+              @click="condition.editable && $emit('edit', condition)"
             >
-              <span v-if="condition.scopeKey">{{ condition.scopeLabel }}</span>
-              <template v-else>
-                <ConditionText class="condition-chip__text" :parts="appliedParts(condition)" />
-                <span v-if="condition.scopeLabel">· {{ condition.scopeLabel }}</span>
+              <LabelDot
+                v-if="condition.labelColor || condition.labelKey"
+                :color="condition.labelColor"
+                :label-key="condition.labelKey"
+                class="condition-chip__color"
+                aria-hidden="true"
+              />
+              <ConditionText class="condition-chip__text" :parts="appliedParts(condition)" />
+            </component>
+            <el-dropdown
+              v-if="condition.scopes"
+              v-bind="bulkActionMenuProps"
+              trigger="click"
+              popper-class="action-dropdown"
+              class="condition-chip__scope"
+              @command="(scope) => $emit('edit', { ...condition, scope })"
+            >
+              <button
+                v-button-tooltip.verbatim="
+                  condition.scopeTitle || condition.title || condition.text
+                "
+                type="button"
+                class="condition-chip__content"
+                :class="{ 'condition-chip__modifier': condition.scopeKey }"
+              >
+                <span v-if="condition.scopeKey">{{ condition.scopeLabel }}</span>
+                <template v-else>
+                  <ConditionText class="condition-chip__text" :parts="appliedParts(condition)" />
+                  <span v-if="condition.scopeLabel">· {{ condition.scopeLabel }}</span>
+                </template>
+                <el-icon><ArrowDown /></el-icon>
+              </button>
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item
+                    v-for="option in condition.scopes"
+                    :key="option.value"
+                    :command="option.value"
+                    v-button-tooltip.verbatim="option.help"
+                    :aria-current="option.value === condition.scopeValue"
+                  >
+                    <span class="scope-option">
+                      <svg-icon :icon-class="option.icon" aria-hidden="true" />
+                      <span>{{ option.label }}</span>
+                      <svg-icon
+                        v-if="option.value === condition.scopeValue"
+                        icon-class="tree-check"
+                        class="scope-check"
+                        aria-hidden="true"
+                      />
+                    </span>
+                  </el-dropdown-item>
+                </el-dropdown-menu>
               </template>
-              <el-icon><ArrowDown /></el-icon>
+            </el-dropdown>
+            <button
+              v-button-tooltip="$t('Clear')"
+              class="condition-chip__close"
+              type="button"
+              :aria-label="[$t('Clear'), condition.text].join(' ')"
+              @click="$emit('remove', condition)"
+            >
+              <el-icon><Close /></el-icon>
             </button>
-            <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item
-                  v-for="option in condition.scopes"
-                  :key="option.value"
-                  :command="option.value"
-                  v-button-tooltip.verbatim="option.help"
-                  :aria-current="option.value === condition.scopeValue"
-                >
-                  <span class="scope-option">
-                    <svg-icon :icon-class="option.icon" aria-hidden="true" />
-                    <span>{{ option.label }}</span>
-                    <svg-icon
-                      v-if="option.value === condition.scopeValue"
-                      icon-class="tree-check"
-                      class="scope-check"
-                      aria-hidden="true"
-                    />
-                  </span>
-                </el-dropdown-item>
-              </el-dropdown-menu>
-            </template>
-          </el-dropdown>
-          <button
-            v-button-tooltip="$t('Clear')"
-            class="condition-chip__close"
-            type="button"
-            :aria-label="[$t('Clear'), condition.text].join(' ')"
-            @click="$emit('remove', condition)"
-          >
-            <el-icon><Close /></el-icon>
-          </button>
-        </span>
-      </el-tag>
+          </span>
+        </el-tag>
+      </div>
     </div>
     <div class="condition-bar__actions">
-      <el-button
-        v-button-tooltip="pinned ? $t('SearchForgetFilters') : $t('SearchRememberFilters')"
-        link
-        size="small"
-        class="search-pin"
-        :aria-label="$t('SearchRememberFilters')"
-        :aria-pressed="pinned"
-        :disabled="!pinned && saveDisabled"
-        @click="$emit('toggle-pin')"
-      >
-        <SearchPinIcon :pinned="pinned" />
-      </el-button>
       <el-button
         v-button-tooltip="{
           content: $t('SearchConditionsClearAll'),
@@ -116,7 +114,7 @@
       </el-button>
       <el-popover
         v-model:visible="visible"
-        v-bind="bulkActionMenuProps"
+        v-bind="rowActionMenuProps"
         width="min(240px, calc(100vw - 16px))"
         :popper-style="{ padding: 0, border: 0, boxShadow: 'none', background: 'transparent' }"
         popper-class="search-preset-popper"
@@ -180,17 +178,30 @@
           </el-input>
         </form>
       </el-popover>
+      <el-button
+        v-button-tooltip="pinned ? $t('SearchForgetFilters') : $t('SearchRememberFilters')"
+        link
+        size="small"
+        class="search-pin"
+        :aria-label="$t('SearchRememberFilters')"
+        :aria-pressed="pinned"
+        :disabled="!pinned && saveDisabled"
+        @click="$emit('toggle-pin')"
+      >
+        <SearchPinIcon :pinned="pinned" />
+      </el-button>
     </div>
   </div>
 </template>
 
 <script setup>
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import i18n from '@/i18n/i18n'
+import { useContainerWidth } from '@/composables/useContainerWidth'
 import { focusDropdownSearch } from '@/utils/vue/dropdownSearch'
 import { focusFromShortcut } from '@/components/Settings/inputModality'
 import { clearSearchShortcut } from '@/components/Settings/searchShortcut'
-import { bulkActionMenuProps } from '../../actionMenu'
+import { bulkActionMenuProps, rowActionMenuProps } from '../../actionMenu'
 import { appliedParts } from '../../TagSearch/expression'
 import ConditionText from '../../TagSearch/ConditionText.vue'
 import LabelDot from '../../LabelPicker/LabelDot.vue'
@@ -203,12 +214,59 @@ const props = defineProps({
   preset: { type: Object, default: null }
 })
 const emit = defineEmits(['edit', 'remove', 'clear', 'toggle-pin', 'save', 'delete-preset'])
+const items = ref()
+const hasMore = ref(false)
 const saveButton = ref()
 const nameInput = ref()
 const name = ref('')
 const visible = ref(false)
 const showDelete = computed(() => props.preset && name.value.trim() === props.preset.name)
 const savedHint = computed(() => (props.preset ? i18n.t('SavedSearchConditions') : undefined))
+
+// Reveal additions, including another value of an existing filter. Scroll
+// only the condition strip so the page and open filter menus stay in place.
+watch(
+  () => props.conditions.flatMap((group) => (group.alternatives || [group]).map((item) => item.id)),
+  (ids, previous) => {
+    const list = items.value
+    if (!list || list.scrollWidth <= list.clientWidth) return
+    const existing = new Set(previous)
+    const added = ids.findLastIndex((id) => !existing.has(id))
+    if (added < 0) return
+    const part = list.querySelectorAll('.condition-chip__part')[added]
+    const chip = part.closest('.condition-chip')
+    const target = chip.offsetWidth <= list.clientWidth ? chip : part
+    const { left, right, width } = target.getBoundingClientRect()
+    const bounds = list.getBoundingClientRect()
+    if (left < bounds.left || width > bounds.width) {
+      list.scrollLeft += left - bounds.left - 8
+    } else if (right > bounds.right) {
+      list.scrollLeft += right - bounds.right + 8
+    }
+  },
+  { flush: 'post' }
+)
+
+function updateEndFade() {
+  const list = items.value
+  // Safari can report a negative offset while bouncing at the start.
+  hasMore.value = list.scrollWidth - list.clientWidth - Math.max(0, list.scrollLeft) > 1
+}
+
+watch([useContainerWidth(items), () => props.conditions], updateEndFade, { flush: 'post' })
+
+function scrollConditions(event) {
+  // Leave horizontal trackpad gestures, Shift + wheel and browser zoom native.
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.deltaX || !event.deltaY) return
+  const list = event.currentTarget
+  if (list.scrollWidth <= list.clientWidth) return
+  const start = list.scrollLeft
+  let distance = event.deltaY
+  if (event.deltaMode === WheelEvent.DOM_DELTA_LINE) distance *= 18
+  if (event.deltaMode === WheelEvent.DOM_DELTA_PAGE) distance *= list.clientWidth
+  list.scrollLeft += distance
+  if (list.scrollLeft !== start) event.preventDefault()
+}
 
 function startSave() {
   name.value = props.preset?.name || ''
@@ -249,29 +307,40 @@ function save() {
 
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 6px 8px;
+  gap: 16px;
   box-sizing: border-box;
   min-width: 0;
-  max-height: clamp(96px, 25dvh, 200px);
-  overflow: auto;
-  padding: 7px 8px;
+  padding: 0 8px;
   border: 1px solid color-mix(in srgb, var(--search-value) 12%, var(--condition-panel));
   border-radius: 6px;
   background: var(--condition-panel);
   font-size: 12px;
 
-  // Keep the join with the condition that follows it across line breaks.
+  &__items {
+    display: flex;
+    flex: 1;
+    align-items: flex-start;
+    min-width: 0;
+    height: 40px;
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: 8px;
+    &.has-more {
+      mask-image: linear-gradient(to right, #000 calc(100% - 14px), rgb(0 0 0 / 50%));
+    }
+    &::-webkit-scrollbar {
+      height: 3px;
+    }
+  }
   &__item {
     display: inline-flex;
+    flex: none;
     align-items: center;
-    gap: 8px;
-    min-width: 0;
-    max-width: 100%;
+    margin-top: 7px;
+    white-space: nowrap;
 
-    &:has(+ .condition-bar__actions) {
-      margin-inline-end: 12px;
-      max-width: calc(100% - 12px);
+    > .condition-bar__join {
+      margin-inline: 8px;
     }
   }
   &__join {
@@ -286,8 +355,6 @@ function save() {
     flex-shrink: 0;
     align-items: center;
     gap: 4px;
-    // Keep the 16px button gap. On wrap, the panel clips the divider.
-    margin-inline-start: -4px;
     &::before {
       content: '';
       position: absolute;
@@ -332,11 +399,9 @@ function save() {
 
 .condition-chip {
   --search-operator: color-mix(in srgb, var(--search-key) 88%, var(--condition-panel));
-  min-width: 0;
-  max-width: 100%;
+  flex: none;
   padding: 3px 5px 3px 10px;
-  min-height: 26px;
-  height: auto;
+  height: 26px;
   color: var(--search-key);
   border: 1px solid var(--condition-line);
   border-radius: 13px;
@@ -349,9 +414,6 @@ function save() {
   &.is-editing {
     border-color: color-mix(in srgb, var(--search-value) 60%, var(--condition-panel));
     background: var(--search-value-bg);
-  }
-  :deep(.el-tag__content) {
-    flex-wrap: wrap;
   }
   :deep(.el-tag__content),
   &__part,
@@ -396,9 +458,7 @@ function save() {
   }
   &__text {
     text-align: left;
-    white-space: normal;
-    word-break: keep-all;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
   }
   .condition-chip__close {
     @include mixin.dropdown-item;

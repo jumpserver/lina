@@ -105,8 +105,8 @@ export default {
               extraActions: [
                 {
                   name: 'OfflineSession',
-                  title: this.$t('Offline'),
-                  icon: 'action-power',
+                  title: this.$t('OfflineUser'),
+                  icon: 'nav-logout',
                   can: ({ row }) => {
                     return vm.$hasPerm('audits.offline_usersession') && !row.is_current_user_session
                   },
@@ -137,7 +137,7 @@ export default {
             name: 'OfflineSelected',
             title: this.$t('OfflineSelected'),
             type: 'danger',
-            icon: 'clean',
+            icon: 'nav-logout',
             can: ({ selectedRows }) => {
               return selectedRows.length > 0 && vm.$hasPerm('audits.offline_usersession')
             },

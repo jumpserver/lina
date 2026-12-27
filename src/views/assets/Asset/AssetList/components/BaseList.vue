@@ -15,6 +15,11 @@
     <PlatformDialog
       v-model:visible="showPlatform"
       :category="category"
+      :loading="loadingPlatforms"
+      :platforms="platforms"
+      :all-recent-platforms="recentPlatforms"
+      :load-failed="platformLoadFailed && !platforms.length"
+      @retry="loadPlatforms"
       @select-platform="createAsset"
     />
     <AssetBulkUpdateDialog
@@ -112,23 +117,6 @@ export default {
     const vm = this
     const defaultConfig = getDefaultConfig(vm)
 
-    const recentPlatforms = []
-    const createAction = {
-      name: 'create',
-      title: this.$t('Create'),
-      type: 'primary',
-      compactIcon: 'plus',
-      split: true,
-      has: this.headerActions.hasCreate,
-      can: !this.$store.getters.currentOrgIsRoot,
-      callback: () => {
-        this.showPlatform = false
-        setTimeout(() => {
-          this.showPlatform = true
-        }, 100)
-      },
-      dropdown: recentPlatforms
-    }
     return {
       createDrawer: '',
       detailDrawer: () => import('@/views/assets/Asset/AssetDetail/index.vue'),
@@ -144,8 +132,8 @@ export default {
       createProps: {},
       showPlatform: false,
       showAddDialog: false,
-      recentPlatforms: recentPlatforms,
-      createAction: createAction,
+      loadingPlatforms: false,
+      platformLoadFailed: false,
       gatewayPort: 0,
       asset: {},
       gatewayCell: '',
@@ -164,9 +152,22 @@ export default {
     }
   },
   computed: {
-    ...mapState({
-      recentPlatformIds: (state) => state.assets.recentPlatformIds
-    }),
+    ...mapState('assets', ['platforms']),
+    recentPlatforms() {
+      return this.$store.getters['assets/recentPlatforms']
+    },
+    platformShortcuts() {
+      return [...new Set([...this.recentPlatforms, ...this.platforms])]
+        .filter((item) => this.category === 'all' || item.category.value === this.category)
+        .slice(0, 6)
+        .map((item) => ({
+          name: item.name,
+          title: item.name,
+          can: !this.$store.getters.currentOrgIsRoot,
+          iconSrc: loadPlatformIcon(item.name, item.type.value, item.icon_url),
+          callback: () => this.createAsset(item)
+        }))
+    },
     iTableConfig() {
       // merge 到新对象,避免就地修改响应式 this.defaultConfig 造成计算属性自触发循环
       return _.merge({}, this.defaultConfig, this.tableConfig, {
@@ -179,15 +180,23 @@ export default {
       if (this.addExtraMoreActions) {
         actions.extraMoreActions = [...actions.extraMoreActions, ...this.addExtraMoreActions]
       }
-      const create = this.createAction
-      create.dropdown = this.recentPlatforms
-      create.dropdown.map((item) => {
-        item.can = !this.$store.getters.currentOrgIsRoot
-        return item
-      })
-      const extraActions = actions.extraActions || []
-      actions.extraActions = [create, ...extraActions]
-      // actions.extraActions[0].dropdown = platforms
+      const create = {
+        name: 'create',
+        title: this.$t('Create'),
+        type: 'primary',
+        compactIcon: 'plus',
+        split: true,
+        has: this.headerActions.hasCreate,
+        can: !this.$store.getters.currentOrgIsRoot,
+        callback: actions.onCreate,
+        dropdown: this.platformShortcuts,
+        dropdownEmptyText: this.loadingPlatforms
+          ? this.$t('Loading')
+          : this.platformLoadFailed
+            ? this.$t('LoadFailed')
+            : this.$t('Empty')
+      }
+      actions.extraActions = [create, ...(actions.extraActions || [])]
       return actions
     }
   },
@@ -209,17 +218,13 @@ export default {
     },
     $route() {
       clearAssetPageContext(this)
-    },
-    recentPlatformIds(newValue, oldValue) {
-      this.setRecentPlatforms()
-      // 在这里执行需要的操作
     }
   },
-  mounted() {
-    this.setRecentPlatforms()
+  created() {
+    this.loadPlatforms()
   },
   activated() {
-    this.setRecentPlatforms()
+    this.loadPlatforms()
   },
   deactivated() {
     clearAssetPageContext(this)
@@ -276,29 +281,17 @@ export default {
       this.updateSelectedDialogSetting.visible = false
       this.reloadTable()
     },
-    async setRecentPlatforms() {
-      const recentPlatforms = await this.$store.dispatch('assets/getRecentPlatforms')
-      const allPlatforms = await this.$store.dispatch('assets/getPlatforms')
-      const otherPlatforms = allPlatforms.filter(
-        (item) => !this.recentPlatformIds.includes(item.id)
-      )
-      let platforms = [...recentPlatforms, ...otherPlatforms]
-      if (this.category !== 'all') {
-        platforms = platforms.filter((item) => item.category.value === this.category)
+    async loadPlatforms() {
+      if (this.loadingPlatforms || this.platforms.length) return
+      this.loadingPlatforms = true
+      this.platformLoadFailed = false
+      try {
+        await this.$store.dispatch('assets/getPlatforms')
+      } catch {
+        this.platformLoadFailed = true
+      } finally {
+        this.loadingPlatforms = false
       }
-      platforms = platforms.slice(0, 6)
-      const vm = this
-      platforms = platforms.map((item) => {
-        return {
-          name: item.name,
-          title: item.name,
-          iconSrc: loadPlatformIcon(item.name, item.type.value, item.icon_url),
-          callback: () => {
-            vm.createAsset(item)
-          }
-        }
-      })
-      this.recentPlatforms = platforms
     },
     addAccountSuccess() {
       this.reloadTable()

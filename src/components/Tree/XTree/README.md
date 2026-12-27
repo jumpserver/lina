@@ -6,6 +6,25 @@ the same node slot.
 
 ## Loading
 
+While loading the structure, use the same 12px ring as the expand arrow.
+Center it horizontally, 40% down the tree body, excluding the toolbar.
+Render node names immediately. Show counts, including zeros, as batches
+finish. Leave missing or disabled counts blank. Node moves keep their inline ring.
+
+Bind the toolbar indicator to `countStatus`, including when a wrapper owns
+the toolbar. When counts are enabled, show it immediately on initial load
+and manual refresh. For tree searches, linked list searches, expansions and
+subsequent child pages, apply one 300ms delay across the node and count requests.
+As soon as the indicator appears, stagger the bottom-up fills on muted tracks.
+Keep them moving across the handoff from nodes to counts. Remove the icon
+immediately after the last batch. Requests completed during the delay skip the animation.
+Show errors immediately.
+Use `trackCountRequest(keys, signal, load)` for separate metrics
+and child pages that carry counts. The indicator shares the search and settings
+icon color while pending. A failed request turns it red and exposes the error
+on hover until the affected keys are retried or the tree is refreshed.
+Ignore cancelled or superseded requests.
+
 Use `createXTreeSetting` and choose one loading mode:
 
 - `static`: render `initialData` without requesting an API.

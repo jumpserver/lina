@@ -49,6 +49,7 @@ function standaloneKeyword(tag, compound) {
 export default {
   name: 'TagSearch',
   components: { SearchExpression },
+  inject: { columnOrTermCount: { default: null } },
   emits: ['blur', 'conditions-change', 'interaction-change', 'tag-search', 'commit', 'edit'],
   props: {
     nodeField: { type: Object, default: null },
@@ -625,7 +626,7 @@ export default {
       }
       if (!inserted) updated.push(...incoming)
       if (updated.some((tag) => tag.logic || tag.orGroup)) {
-        const { error } = compileAlternatives(updated)
+        const { error } = compileAlternatives(updated, this.columnOrTermCount?.(keys))
         if (error) return error
       }
       this.removeRouteKeys(removed)

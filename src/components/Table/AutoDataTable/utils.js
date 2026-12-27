@@ -14,6 +14,7 @@ import {
 } from '@/components/Table/TableFormatters'
 import LabelsFormatter from '@/components/Table/TableFormatters/LabelsFormatter.vue'
 import { getDisplayValue } from '@/components/Table/TableFormatters/displayValue'
+import { columnMultiLookup } from '../columnFilters.js'
 
 const textDisplayWidthCache = new Map()
 const primaryColumnNames = ['id', 'name']
@@ -108,7 +109,7 @@ export function getColumnHeaderFloorWidth(col) {
   }
   const cellHorizontalPadding = 24
   const sortWidth = col.sortable ? 24 : 0
-  const filterWidth = col.filters?.length ? 18 : 0
+  const filterWidth = col.filters?.length || col.platformFilter || col.prop === 'labels' ? 18 : 0
   const helpTipWidth = col.helpTip ? 18 : 0
   const pinWidth = 32
   return Math.ceil(
@@ -160,10 +161,10 @@ export function getAmountColumnWidth(col) {
 }
 
 export class TableColumnsGenerator {
-  constructor(config, meta, vm) {
+  constructor(config, meta, filters = {}) {
     this.config = config
     this.meta = meta
-    this.vm = vm
+    this.filters = filters
   }
 
   // dynamicActionWidth() {
@@ -212,6 +213,7 @@ export class TableColumnsGenerator {
     for (let col of configColumns) {
       if (typeof col === 'object') {
         col = this.setPlainTextFormatterIfNeed({ ...col })
+        this.addFilterIfNeed(col)
         columns.push(this.prepareAdaptiveColumn(col))
       } else if (typeof col === 'string') {
         col = this.generateColumn(col)
@@ -535,33 +537,37 @@ export class TableColumnsGenerator {
   }
 
   addFilterIfNeed(col) {
-    if (col.prop) {
-      const meta = this.meta[col.prop] || {}
-      if (!meta.filter || meta.filter.operators?.length === 0 || col.prop === 'actions') return col
-      const column = { ...meta, ...meta.filter }
-      if (column.type === 'boolean') {
-        col.filters = [
-          { text: i18n.t('Yes'), value: true },
-          { text: i18n.t('No'), value: false }
-        ]
-        col.sortable = false
-        col['column-key'] = col.prop
-      }
-      if (['choice', 'labeled_choice'].includes(column.type) && column.choices?.length) {
-        col.filters = column.choices.map((item) => {
-          if (typeof item.value === 'boolean') {
-            if (item.value) {
-              return { text: item['label'], value: 'True' }
-            } else {
-              return { text: item['label'], value: 'False' }
-            }
-          }
-          return { text: item['label'], value: item.value }
-        })
-        col.sortable = false
-        col['column-key'] = col.prop
-      }
+    const filter = this.filters[col.prop]
+    if (
+      !filter ||
+      filter.operators?.length === 0 ||
+      col.prop === 'actions' ||
+      col.filterMethod ||
+      col.filters?.length
+    ) {
+      return col
     }
+
+    const field = { ...this.meta[col.prop], ...filter }
+    if (field.type === 'boolean') {
+      col.filters = [
+        { text: i18n.t('Yes'), value: true },
+        { text: i18n.t('No'), value: false }
+      ]
+      col.sortable = false
+    } else if (field.choices?.length) {
+      col.filters = field.choices.map(({ label, value }) => ({
+        text: label,
+        value: typeof value === 'boolean' ? (value ? 'True' : 'False') : value
+      }))
+      col.sortable = false
+    } else if (col.prop === 'platform' && filter.operators?.includes('exact')) {
+      col.platformFilter = true
+    } else {
+      return col
+    }
+    col.multiLookup = columnMultiLookup(filter)
+    col['column-key'] = col.prop
     return col
   }
 }

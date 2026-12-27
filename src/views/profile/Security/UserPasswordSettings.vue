@@ -169,7 +169,12 @@ onMounted(load)
   width: 100%;
   justify-content: space-between;
 }
-.password-settings:has(.settings-manage-trigger:enabled:hover) .password-status {
-  --settings-field-label-color: var(--el-color-primary);
+.password-settings:has(
+    .settings-manage-trigger:enabled:hover,
+    .settings-manage-trigger:focus-visible
+  )
+  .password-status {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 </style>

@@ -105,19 +105,19 @@ export default {
   },
   watch: {
     search() {
-      this.reset(true)
+      return this.reset(true)
     },
     'group.revision'() {
-      this.reset()
+      return this.reset()
     },
     'items.length'() {
       this.$nextTick(this.fill)
     }
   },
   mounted() {
-    this.reset()
     this.observer = new ResizeObserver(this.fill)
     this.observer.observe(this.$refs.list)
+    return this.reset()
   },
   activated() {
     this.$nextTick(this.fill)
@@ -167,7 +167,7 @@ export default {
       this.next = 0
       this.loading = true
       if (debounce) this.timer = setTimeout(() => this.load(), 250)
-      else this.load()
+      else return this.load()
     },
     async load() {
       const request = new AbortController()
@@ -224,7 +224,7 @@ export default {
       if (el.scrollHeight - el.clientHeight - el.scrollTop > 60) return
       // Page manually moved rows in the same increments as remote results.
       if (this.items.length < this.results.items.length) this.visible += pageSize
-      else if (this.next != null) this.load()
+      else if (this.next != null) return this.load()
     }
   }
 }

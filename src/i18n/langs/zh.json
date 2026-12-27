@@ -4923,7 +4923,8 @@
     "PageSize": "每页资产数",
     "PageSizeHelp": "选择「自动」时，根据终端窗口高度调整每页显示的资产数量",
     "OfflineReminderInterval": "离线提醒间隔",
-    "OfflineReminderHelp": "首次检测到组件离线时立即通知。每 5 分钟检查一次，间隔期满后若组件仍离线，再次提醒。"
+    "OfflineReminderHelp": "首次检测到组件离线时立即通知。每 5 分钟检查一次，间隔期满后若组件仍离线，再次提醒。",
+    "Title": "组件设置"
   },
   "WebTerminalSettings": {
     "General": "通用设置",
@@ -5716,7 +5717,6 @@
   "SearchDirectAssets": "直接资产",
   "SearchAllAssets": "所有资产",
   "SearchDirectAccounts": "直接账号",
-  "ShowSearchFieldKeys": "显示搜索参数名（所有列表）",
   "SavedSearchConditionsEmpty": "暂无已保存的筛选条件",
   "RecentSearchesEmpty": "暂无最近搜索记录",
   "SearchConditionsClearAll": "清除所有条件",
@@ -5788,5 +5788,10 @@
   "LabelPreviewValue": "标签预览值",
   "LabelResourceBulkLimit": "单次最多操作 {limit} 条，请缩小搜索范围",
   "SearchRememberFilters": "记住本页筛选",
-  "SearchForgetFilters": "不再记住本页筛选"
+  "SearchForgetFilters": "不再记住本页筛选",
+  "TreeCounting": "数量统计中",
+  "TreeCountFailed": "数量统计失败",
+  "LabelFilterAllValues": "全部值",
+  "OfflineUser": "下线用户",
+  "PersonalCredentialListHelpMessage": "个人凭据仅供您本人使用。下次通过相同协议连接同一资产时，可直接选用已保存的密码、SSH 私钥或令牌。<br>您可以在此创建凭据，也可以在 Web 终端的「连接设置」中勾选「保存个人凭据」。已有匹配凭据时，该选项显示为「更新个人凭据」。"
 }

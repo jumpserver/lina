@@ -103,6 +103,11 @@
   }
 
   &__check {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    font-size: 14px;
+    color: var(--dropdown-muted-color);
     margin-inline-start: auto;
   }
 

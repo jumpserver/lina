@@ -66,7 +66,8 @@
               v-if="option.group"
               class="label-filter__pill label-filter__key"
               :show-tooltip="false"
-              :label="{ name: option.label.name, color: labelGroupColor(group.colors) }"
+              :label="{ name: option.label.name }"
+              :value-placeholder="option.allValuesText"
             />
             <ILabel v-else :show-tooltip="false" class="label-filter__pill" :label="option.label" />
             <svg-icon
@@ -89,15 +90,18 @@
 </template>
 
 <script>
-import { focusDropdownSearch } from '@/utils/vue/dropdownSearch'
+import {
+  focusDropdownSearch,
+  keepDropdownFocus,
+  moveDropdownFocus
+} from '@/utils/vue/dropdownSearch'
 import ILabel from '@/components/Widgets/ILabel'
 import { labelHint } from '@/components/Widgets/ILabel/labelHint'
 import {
   clearLabelPage,
-  completeLabelPalettes,
   getLabelPage,
   labelOptions,
-  labelGroupColor,
+  resolveLabelGroups,
   LABEL_FOCUSABLE
 } from '../labelSelector'
 import { searchScope } from '../searchScope'
@@ -118,7 +122,7 @@ export default {
       query: '',
       usingKeyboard: false,
       labels: [],
-      palettes: new Map(),
+      multipleByName: new Map(),
       pinned: this.binding ? [...this.selected] : [],
       loading: false,
       complete: false,
@@ -133,7 +137,7 @@ export default {
       return labelOptions({
         labels: this.binding ? [...this.pinned, ...this.labels] : this.labels,
         selected: this.selected,
-        palettes: this.palettes,
+        multipleByName: this.multipleByName,
         query: this.query,
         binding: this.binding,
         t: this.$t
@@ -142,23 +146,12 @@ export default {
   },
   watch: {
     visible(value) {
-      if (value) this.showLabels()
-      else {
-        this.cancelSearch()
-        this.query = ''
-      }
+      if (value) return this.showLabels()
+      this.cancelSearch()
+      this.query = ''
     },
     selected() {
-      if (!this.visible || this.binding) return
-      const list = this.$refs.list
-      const focused = document.activeElement
-      // Moving a selected item to the front can detach a focused button.
-      if (!list?.contains(focused) || !this.usingKeyboard) return
-      this.$nextTick(() => {
-        if (!focused.isConnected) return
-        focused.focus({ preventScroll: true })
-        focused.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-      })
+      if (this.visible && !this.binding && this.usingKeyboard) keepDropdownFocus(this.$refs.list)
     },
     query() {
       if (!this.visible) return
@@ -172,21 +165,20 @@ export default {
     cacheKey() {
       this.cancelSearch()
       this.labels = []
-      this.palettes.clear()
+      this.multipleByName.clear()
       this.pinned = []
       this.complete = false
-      if (this.visible) this.fetchLabels()
+      if (this.visible) return this.fetchLabels()
     }
   },
   mounted() {
-    if (this.visible) this.showLabels()
+    if (this.visible) return this.showLabels()
   },
   beforeUnmount() {
     this.cancelSearch()
     window.removeEventListener('focus', this.refresh)
   },
   methods: {
-    labelGroupColor,
     optionHint(option) {
       return labelHint(this.$t, option.label.name, option.group ? null : option.label.value)
     },
@@ -218,8 +210,8 @@ export default {
     refresh() {
       clearLabelPage(this.cacheKey)
       this.complete = false
-      this.palettes.clear()
-      if (this.visible) this.fetchLabels()
+      this.multipleByName.clear()
+      if (this.visible) return this.fetchLabels()
     },
     focusSearch() {
       this.$nextTick(() => focusDropdownSearch(this.$refs.searchInput))
@@ -229,7 +221,7 @@ export default {
       this.query = ''
       if (this.$refs.list) this.$refs.list.scrollTop = 0
       this.focusSearch()
-      this.refresh()
+      return this.refresh()
     },
     async showLabels() {
       this.usingKeyboard = false
@@ -263,17 +255,17 @@ export default {
         this.labels = offset ? this.labels.concat(page.labels) : page.labels
         this.nextOffset = page.next
         this.complete = !search && page.next == null
-        if (this.complete) this.palettes.clear()
+        if (this.complete) this.multipleByName.clear()
         await this.$nextTick()
         if (!offset && this.$refs.list) this.$refs.list.scrollTop = 0
         if (!this.binding && !this.complete) {
-          await completeLabelPalettes(this.$axios, this.cacheKey, page, {
+          await resolveLabelGroups(this.$axios, this.cacheKey, page, {
             search,
             selected: offset ? [] : this.selected,
-            palettes: this.palettes,
+            multipleByName: this.multipleByName,
             signal: controller.signal
           }).catch(() => {
-            // Keep loaded options usable if an optional color request fails.
+            // A failed group lookup should not block the loaded values.
           })
         }
       } catch (error) {
@@ -295,24 +287,14 @@ export default {
       const list = this.$refs.list
       if (this.loading || this.nextOffset == null || !list) return
       if (list.scrollHeight - list.scrollTop - list.clientHeight < 80) {
-        this.fetchLabels(this.nextOffset)
+        return this.fetchLabels(this.nextOffset)
       }
     },
     moveFocus(event, direction) {
       if (event.isComposing || event.keyCode === 229) return
       event.preventDefault()
       this.usingKeyboard = true
-      const rows = Array.from(this.$refs.list.querySelectorAll(LABEL_FOCUSABLE))
-      if (!rows.length) return
-      const index = rows.indexOf(event.target)
-      const next =
-        index < 0
-          ? direction === 1
-            ? 0
-            : rows.length - 1
-          : (index + direction + rows.length) % rows.length
-      rows[next].focus({ preventScroll: true })
-      rows[next].scrollIntoView({ block: 'nearest', inline: 'nearest' })
+      moveDropdownFocus(this.$refs.list, LABEL_FOCUSABLE, event.target, direction)
     },
     selectMatch(event) {
       if (event.isComposing || event.keyCode === 229 || this.loading || !this.groups.length) return

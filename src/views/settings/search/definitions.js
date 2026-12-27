@@ -446,6 +446,9 @@ function appearance() {
 async function systemTools() {
   const { tools } = await import('../Tool/config')
   return {
+    'ToolSettings.NetworkTools': Object.fromEntries(
+      tools.map(({ name, type }) => ['tool_' + type, local(fieldText('ToolSettings')(name))])
+    ),
     Basic: {
       TOOL_USER_ENABLED: {
         label: t('ToolSettings.Enable'),
@@ -458,10 +461,7 @@ async function systemTools() {
           ' ' +
           t('ToolSettings.EnableDetails')
       }
-    },
-    'ToolSettings.NetworkTools': Object.fromEntries(
-      tools.map(({ name, type }) => ['tool_' + type, local(fieldText('ToolSettings')(name))])
-    )
+    }
   }
 }
 

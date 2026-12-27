@@ -137,12 +137,16 @@ export function listTreeLoader(vm, params) {
         query.tree_include_untagged = 1
       }
     }
-    try {
+    const inlineCounts = Boolean(
+      parent && vm.inlineTreeAmounts && vm.countsVisible && vm.treeSetting.amountsEnabled
+    )
+    const load = async () => {
       // Preserve repeated lookup keys just like the table request. Bracketed
       // array names aren't understood by the list filter backend.
       const response = await vm.$axios.get(vm.treeListSearch.url, {
         params: query,
         paramsSerializer: { indexes: null },
+        disableFlashErrorMsg: inlineCounts,
         signal
       })
       // An older server may ignore tree_view and return ordinary list rows.
@@ -151,6 +155,12 @@ export function listTreeLoader(vm, params) {
       }
       const normalize = vm.setting.normalizeListTree
       return normalize ? normalize(response) : response
+    }
+    if (inlineCounts) {
+      return vm.trackCountRequest([`children:${parent.id}`], signal, load)
+    }
+    try {
+      return await load()
     } catch (error) {
       if (signal?.aborted || error?.code === 'ERR_CANCELED') throw error
       vm.$message.error(vm.$t('TreeFollowListSearchError'))

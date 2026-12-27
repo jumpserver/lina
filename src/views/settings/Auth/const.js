@@ -1,7 +1,7 @@
 import store from '@/store'
 import i18n from '@/i18n/i18n'
 import { ObjectLocalStorage } from '@/utils/common/objectLocalStorage'
-import { getAssetUrl } from '@/utils/assets'
+import { getAuthLogo } from '@/utils/assets'
 
 const t = i18n.global.t.bind(i18n.global)
 
@@ -18,7 +18,7 @@ export function getAuthItems() {
   const licensed = store.getters.hasValidLicense
   const ldapHA = {
     name: 'LdapHA',
-    logo: getAssetUrl('img/auth/ldap_ha_logo.svg'),
+    logo: getAuthLogo('ldap_ha'),
     title: t('AuthIntegrations.LdapHA'),
     authKey: 'AUTH_LDAP_HA',
     description: t('AuthIntegrations.LdapHAHelp'),
@@ -28,14 +28,14 @@ export function getAuthItems() {
     {
       name: 'OIDC',
       title: t('OIDC'),
-      logo: getAssetUrl('img/auth/oidc_logo.svg'),
+      logo: getAuthLogo('oidc'),
       authKey: 'AUTH_OPENID',
       type: 'SSO',
       description: t('AuthIntegrations.OidcHelp')
     },
     {
       name: 'SAML2',
-      logo: getAssetUrl('img/auth/saml2_logo.svg'),
+      logo: getAuthLogo('saml2'),
       title: t('AuthIntegrations.Saml'),
       authKey: 'AUTH_SAML2',
       type: 'SSO',
@@ -43,7 +43,7 @@ export function getAuthItems() {
     },
     {
       name: 'OAuth2',
-      logo: getAssetUrl('img/auth/oauth2_logo.svg'),
+      logo: getAuthLogo('oauth2'),
       title: t('OAuth2'),
       authKey: 'AUTH_OAUTH2',
       type: 'SSO',
@@ -51,42 +51,42 @@ export function getAuthItems() {
     },
     {
       name: 'WeCom',
-      logo: getAssetUrl('img/auth/wecom_logo.svg'),
+      logo: getAuthLogo('wecom'),
       title: t('WeCom'),
       authKey: 'AUTH_WECOM',
       type: 'collaboration'
     },
     {
       name: 'DingTalk',
-      logo: getAssetUrl('img/auth/dingtalk_logo.svg'),
+      logo: getAuthLogo('dingtalk'),
       title: t('DingTalk'),
       authKey: 'AUTH_DINGTALK',
       type: 'collaboration'
     },
     {
       name: 'FeiShu',
-      logo: getAssetUrl('img/auth/feishu_logo.svg'),
+      logo: getAuthLogo('feishu'),
       title: t('FeiShu'),
       authKey: 'AUTH_FEISHU',
       type: 'collaboration'
     },
     {
       name: 'Lark',
-      logo: getAssetUrl('img/auth/lark_logo.svg'),
+      logo: getAuthLogo('lark'),
       title: t('AuthIntegrations.Lark'),
       authKey: 'AUTH_LARK',
       type: 'collaboration'
     },
     {
       name: 'Slack',
-      logo: getAssetUrl('img/auth/slack_logo.svg'),
+      logo: getAuthLogo('slack'),
       title: t('Slack'),
       authKey: 'AUTH_SLACK',
       type: 'collaboration'
     },
     {
       name: 'Radius',
-      logo: getAssetUrl('img/auth/radius_logo.svg'),
+      logo: getAuthLogo('radius'),
       title: t('AuthIntegrations.Radius'),
       authKey: 'AUTH_RADIUS',
       type: 'directory',
@@ -94,7 +94,7 @@ export function getAuthItems() {
     },
     {
       name: 'UKey',
-      logo: getAssetUrl('img/auth/ukey_logo.svg'),
+      logo: getAuthLogo('ukey'),
       title: t('AuthIntegrations.UKey'),
       authKey: 'AUTH_UKEY',
       description: t('AuthIntegrations.UKeyHelp'),
@@ -105,7 +105,7 @@ export function getAuthItems() {
   const authItems = [
     {
       name: 'LDAP',
-      logo: getAssetUrl('img/auth/ldap_logo.svg'),
+      logo: getAuthLogo('ldap'),
       title: t('AuthIntegrations.Ldap'),
       authKey: 'AUTH_LDAP',
       type: 'directory',
@@ -114,7 +114,7 @@ export function getAuthItems() {
     ...(licensed ? [ldapHA] : []),
     {
       name: 'CAS',
-      logo: getAssetUrl('img/auth/cas_logo.svg'),
+      logo: getAuthLogo('cas'),
       title: t('CAS'),
       authKey: 'AUTH_CAS',
       description: t('AuthIntegrations.CasHelp'),
@@ -122,7 +122,7 @@ export function getAuthItems() {
     },
     {
       name: 'Passkey',
-      logo: getAssetUrl('img/auth/passkey_logo.svg'),
+      logo: getAuthLogo('passkey'),
       title: t('Passkey'),
       authKey: 'AUTH_PASSKEY',
       description: t('PasskeySummary'),

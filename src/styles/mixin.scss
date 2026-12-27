@@ -100,6 +100,15 @@ $sidebar-row-inset: 2px;
   overflow: hidden;
 }
 
+@mixin skeleton-block {
+  height: 16px;
+  border-radius: 4px;
+  background: var(--el-fill-color, #e7e9ec);
+  @supports (color: color-mix(in srgb, black, white)) {
+    background: color-mix(in srgb, var(--menu-text, #49576a) 13%, var(--el-bg-color, #fff));
+  }
+}
+
 // Resolve the fill on the row so inset backgrounds and Element Plus use the
 // same pressed state without changing persistent selection or keyboard focus.
 @mixin dropdown-item {

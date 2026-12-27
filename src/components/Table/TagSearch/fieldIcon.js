@@ -1,6 +1,6 @@
 import { assetCategoryIcons, assetTypeIcon } from '@/icons/assetCategoryIcons'
 import { tabIcon } from '@/layout/components/TabPage/tabIcons'
-import { getAssetUrl } from '@/utils/assets'
+import { getAuthLogo } from '@/utils/assets'
 import { fieldKey, isChoice, positiveKey } from './fields'
 
 // Use API names, never translated labels. Keep role, login and credential
@@ -277,7 +277,7 @@ export function choiceLogo(field, value) {
     'custom sso': 'custom'
   }
   const name = Object.hasOwn(aliases, provider) ? aliases[provider] : provider
-  return getAssetUrl(`img/auth/${name}_logo.svg`)
+  return getAuthLogo(name)
 }
 
 const jobIcons = { adhoc: 'nav-terminal', playbook: 'nav-tasks', upload_file: 'action-upload' }

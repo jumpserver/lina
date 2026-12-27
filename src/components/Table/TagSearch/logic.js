@@ -124,9 +124,10 @@ export function groupSubmissions(tags = []) {
   return batches
 }
 
-export function compileAlternatives(tags) {
+export function compileAlternatives(tags, reservedTerms = 0) {
   const groups = []
-  let remaining = maxOrTerms
+  let remaining = maxOrTerms - reservedTerms
+  if (remaining < 0) return { error: 'SearchTooManyAlternatives' }
   for (const batch of groupSubmissions(tags).values()) {
     const alternatives = alternativeGroups(batch)
     if (!alternatives) return { error: 'SearchTooManyAlternatives' }

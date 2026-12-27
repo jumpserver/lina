@@ -216,20 +216,19 @@ export function tokenize(text, schema) {
           }
         }
       }
-      if (join) {
+      if (join && current) {
+        const previous = current
         finish(pos)
         const end = joinPattern.lastIndex
         const value = join[1].toUpperCase() === 'AND' ? 'AND' : 'OR'
         addJoin(pos, end, value)
-        if (value === 'AND') begin(end)
-        else if (current.closeAt != null) {
-          const previous = current
-          if (canOr(previous.field, previous.mode)) {
-            begin(end, previous.field, previous.symbol)
-            current.inherited = true
-            current.terms[0].or = true
-          } else begin(end)
-        } else current.terms.push({ start: end, or: true })
+        if (value === 'OR' && previous.closeAt == null) {
+          previous.terms.push({ start: end, or: true })
+        } else if (value === 'OR' && canOr(previous.field, previous.mode)) {
+          begin(end, previous.field, previous.symbol)
+          current.inherited = true
+          current.terms[0].or = true
+        } else begin(end)
         pos = end
         continue
       }

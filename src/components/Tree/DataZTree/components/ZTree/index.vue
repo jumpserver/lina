@@ -47,18 +47,16 @@
         />
       </template>
     </TreeToolbar>
-    <div
-      v-loading="loading"
-      :class="{ 'is-scrolled': treeScrolled }"
-      class="z-tree__body compact-loading"
-    >
+    <div :aria-busy="loading" :class="{ 'is-scrolled': treeScrolled }" class="z-tree__body">
       <ul
         v-bind="labelScroll"
         :id="iZTreeID"
         ref="tree"
+        :inert="loading || undefined"
         class="ztree"
         @scroll.passive="treeScrolled = $event.target.scrollTop > 0"
       />
+      <span v-if="loading" class="tree-loading" role="status" :aria-label="$t('Loading')" />
     </div>
     <Teleport v-if="treeSetting.showMenu" to="body">
       <div :id="iRMenuID" ref="menu" class="rMenu">

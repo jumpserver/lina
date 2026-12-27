@@ -27,7 +27,7 @@ import { useI18n } from 'vue-i18n'
 const props = defineProps({ parts: { type: Array, required: true } })
 const { t } = useI18n()
 
-// Wrap between comparisons first. A single long value can still wrap within a chip.
+// Group each comparison so prefix operators stay with their field.
 const terms = computed(() => {
   const groups = []
   for (let i = 0; i < props.parts.length; ) {

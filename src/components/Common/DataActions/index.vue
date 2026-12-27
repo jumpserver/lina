@@ -4,7 +4,9 @@
       <el-dropdown
         v-if="action.dropdown"
         v-button-tooltip="action.tip || (!action.title && action.ariaLabel)"
-        v-show="action.dropdown.length > 0"
+        v-show="
+          action.dropdown.length > 0 || (action.split && typeof action.callback === 'function')
+        "
         :class="[action.name, action.class, { grouped: action.grouped }]"
         :popper-class="action.popperClass"
         :popper-options="action.popperOptions"
@@ -45,6 +47,9 @@
 
         <template #dropdown>
           <el-dropdown-menu>
+            <el-dropdown-item v-if="action.split && !action.dropdown.length" disabled>
+              {{ action.dropdownEmptyText || $t('Empty') }}
+            </el-dropdown-item>
             <li
               v-if="action.dropdownTitle"
               role="presentation"
@@ -408,14 +413,6 @@ export default {
 
   :deep(.action-item.el-button.actionCreate) {
     padding-right: var(--data-actions-padding-x, 16px);
-  }
-
-  html.dark & {
-    :deep(.el-button--primary:not(.is-plain, .is-link, .is-text, .is-dashed)) {
-      &:not(.is-disabled, .is-loading):is(:hover, :focus-visible, :active) {
-        background-color: var(--el-color-primary-light-3) !important;
-      }
-    }
   }
 
   // Element Plus omits the type class for ordinary buttons.

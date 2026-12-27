@@ -199,7 +199,7 @@
                   >
                     {{ item.path }}
                   </span>
-                  <el-icon class="go" aria-hidden="true"><ArrowRight /></el-icon>
+                  <svg-icon class="go" icon-class="nav-back" aria-hidden="true" />
                 </button>
               </li>
             </ul>
@@ -784,11 +784,9 @@ export default {
   --search-bg: var(--el-color-white, #fff);
   --search-field-inset: clamp(12px, 3vw, 16px);
   --search-inset: calc(var(--search-field-inset) + 8px);
-  --search-hover-bg: var(--el-color-primary-light-9);
 
   html.dark & {
     --search-bg: var(--el-bg-color);
-    --search-hover-bg: var(--el-color-primary-light-7);
   }
 
   .search-modal-body {
@@ -951,7 +949,8 @@ export default {
     // Settings tracks pointer selection itself. Keep keyboard selection on a single row.
     &.global-results:not(:has([aria-selected='true'])) .item:hover,
     .item[aria-selected='true'] {
-      background: var(--search-hover-bg);
+      --search-result-icon-color: var(--color-primary);
+      background: var(--dropdown-hover-bg);
 
       .go {
         visibility: visible;
@@ -1022,7 +1021,7 @@ export default {
         align-items: center;
         justify-content: center;
         flex: 0 0 17px;
-        color: var(--color-primary);
+        color: var(--search-result-icon-color, var(--el-text-color-secondary));
         font-size: 14px;
       }
 
@@ -1068,8 +1067,9 @@ export default {
       .go {
         flex: 0 0 auto;
         visibility: hidden;
-        color: var(--el-text-color-placeholder);
-        font-size: 13px;
+        color: var(--el-text-color-regular);
+        font-size: 12px;
+        transform: rotate(180deg);
       }
     }
   }

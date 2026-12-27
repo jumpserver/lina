@@ -2,7 +2,7 @@
   <div ref="listRoot" class="list-table" :class="{ 'list-table--fill-height': resolvedFillHeight }">
     <TableAction
       v-bind="iHeaderActions"
-      v-if="hasActions"
+      v-if="hasActions && !metadataFailed"
       :key="pageSearch.key"
       ref="tableAction"
       :local-data="!!tableConfig.totalData"
@@ -48,11 +48,19 @@
         />
       </template>
     </TableAction>
-    <div v-loading="!actionInit" class="table-content compact-loading">
+    <div class="table-content">
       <IBox>
+        <TableSkeleton
+          v-if="!actionInit && !metadataFailed"
+          :preview="iTableConfig.tableAttrs?.showHeader !== false"
+          :selection-width="selectionColumnWidth"
+        />
+        <el-empty v-if="metadataFailed" :description="$t('LoadFailed')" role="alert">
+          <el-button @click="retryMetadata">{{ $t('Retry') }}</el-button>
+        </el-empty>
         <AutoDataTable
           v-bind="$attrs"
-          v-if="actionInit || !waitForRouteFilters || pageSearch.initial"
+          v-else-if="actionInit || !waitForRouteFilters || pageSearch.initial"
           :defer-rows="!!pageSearch.initial && !actionInit"
           v-show="actionInit"
           ref="dataTable"
@@ -62,8 +70,10 @@
           :filter-table="filterColumn"
           :column-filter-query="controlQuery"
           :excluded-filters="headerActions.searchConfig?.excludeFields"
+          :single-choice-fields="headerActions.searchConfig?.singleChoiceFields"
           :search-fields="staticSearchFields"
           :get-table-metadata="getTableMetadata"
+          @list-request="$refs.tableAction?.startSearch()"
           @loaded="handleTableLoaded"
           @error="$refs.tableAction?.finishSearch($event)"
           @selection-change="handleSelectionChange"
@@ -77,14 +87,26 @@
 import { getResourceFromApiUrl } from '@/utils/jms/index'
 import deepmerge from 'deepmerge'
 import { mapGetters } from 'vuex'
-import { computed, inject, provide } from 'vue'
+import { computed, inject, provide, useTemplateRef } from 'vue'
 import IBox from '@/components/Common/IBox/index.vue'
 import TableAction from './TableAction/index.vue'
 import AutoDataTable from '../AutoDataTable/index.vue'
+import { getSelectionColumnWidth } from '../AutoDataTable/column-width'
+import TableSkeleton from '../TableSkeleton.vue'
 import { conflictKeys, fieldKey, fieldKeys, matchingModes } from '../TagSearch/expression'
 import QuickFilter from './TableAction/QuickFilter.vue'
 import { useListTableViewport } from './useListTableViewport'
 import { usePageSearch } from '../usePageSearch'
+import { useTableMetadata } from '../useTableMetadata'
+import {
+  columnChoices,
+  columnFilterCondition,
+  columnFilterParams,
+  countColumnAlternatives,
+  loadColumnChoices
+} from '../columnFilters.js'
+import { orGroups } from '../TagSearch/fields.js'
+import { compileAlternatives } from '../TagSearch/logic.js'
 import { getRecentDateRange } from '@/utils/common/time'
 import { normalizeQuery } from '../DataTable/compenents/el-data-table/utils/query'
 import isFalsey from '@/components/Table/DataTable/compenents/el-data-table/utils/is-falsey'
@@ -109,6 +131,7 @@ export default {
     QuickFilter,
     AutoDataTable,
     TableAction,
+    TableSkeleton,
     IBox
   },
   emits: [
@@ -119,6 +142,12 @@ export default {
     'tag-filter',
     'tag-search'
   ],
+  provide() {
+    return {
+      // A new editor submission replaces standalone filters on the same keys.
+      columnOrTermCount: (replaced) => countColumnAlternatives(this.columnParams.groups, replaced)
+    }
+  },
   setup(props) {
     // Provide list table instance to child components
     // This replaces $parent chain access
@@ -127,6 +156,21 @@ export default {
       tableConfig: null
     }
     provide(LIST_TABLE_KEY, listTableContext)
+    // Share the toolbar's selection across the two pickers, including
+    // wildcard labels, saved searches and changes from the tree.
+    const toolbar = useTemplateRef('tableAction')
+    provide('isConditionBarEmpty', () => toolbar.value?.filterCount === 0)
+    provide('columnLabelFilter', {
+      get enabled() {
+        return toolbar.value?.hasLabelSearch
+      },
+      get selected() {
+        return toolbar.value?.labelSelection || []
+      },
+      apply(selection) {
+        toolbar.value?.handleLabelSearch(selection)
+      }
+    })
     const treeFilters = inject('treeFilters', null)
     provide('treeFilters', null)
     const reportTreeQuery = inject('treeListSearch', null)?.report
@@ -137,6 +181,7 @@ export default {
     const { listRoot, fillHeight: viewportFillHeight } = useListTableViewport()
     const resolvedFillHeight = computed(() => props.fillHeight || viewportFillHeight.value)
     return {
+      ...useTableMetadata(props),
       pageSearch: usePageSearch(() => props.tableConfig.url, props.tableConfig.name, treeFilters),
       treeFilters,
       reportTreeQuery,
@@ -227,12 +272,13 @@ export default {
       searchFields: [],
       columnQuery: {},
       filterQuery,
-      lastEmittedQuery: null,
-      metadataRequestUrl: '',
-      metadataRequest: null
+      lastEmittedQuery: null
     }
   },
   computed: {
+    selectionColumnWidth() {
+      return getSelectionColumnWidth(this.iTableConfig, this.$attrs)
+    },
     ...mapGetters(['currentOrgIsRoot']),
     controlQuery() {
       // A header/shortcut can edit only a standalone filter. Never mirror
@@ -255,23 +301,20 @@ export default {
       }
       return fields
     },
+    columnParams() {
+      return columnFilterParams(this.columnQuery, this.$refs.dataTable?.totalColumns || [])
+    },
     columnConditions() {
       return Object.entries(this.columnQuery).map(([key, value]) => {
         const column = this.$refs.dataTable?.totalColumns.find((col) => col.prop === key)
         const field = this.searchFields.find((item) => item.value === key)
         // A relation header shows the selected resource label. Its legacy
         // combined name/ID label is only for clients without display options.
-        const name = (!field?.displayOptions?.length && field?.label) || column?.label || key
-        const label = column?.filters?.find((option) => option.value === value)?.text ?? value
-        return {
-          id: 'column:' + key,
-          source: 'column',
-          key,
-          value,
-          editable: true,
-          text: name + ': ' + label,
-          title: this.$t('SearchHintEquals', { field: name, value: label })
-        }
+        const name =
+          (!column?.platformFilter && !field?.displayOptions?.length && field?.label) ||
+          column?.label ||
+          key
+        return columnFilterCondition(column, key, name, value, this.$store, this.$t)
       })
     },
     nodeField() {
@@ -300,7 +343,13 @@ export default {
         hasImport: { action: 'add|change', checkRoot: checkRoot },
         hasExport: { action: 'view', checkRoot: false }
       }
-      const defaults = {}
+      const defaults = {
+        hasLabelSearch:
+          this.hasLabelColumn &&
+          !this.tableConfig.totalData &&
+          this.headerActions.hasSearch !== false &&
+          !this.headerActions.searchConfig?.excludeFields?.includes('labels')
+      }
       for (const [k, v] of Object.entries(actions)) {
         const hasPerm = v.action.split('|').some((i) => this.hasActionPerm(i.trim()))
         if (!hasPerm) {
@@ -324,6 +373,7 @@ export default {
       // Keep formatter component identities stable when only the URL changes.
       // Clone only the metadata we write below, not the Vue component definitions.
       const config = {
+        loadErrorMessage: this.$t('LoadFailed'),
         ...this.tableConfig,
         extraQuery: deepmerge(this.tableConfig.extraQuery || {}, this.extraQuery),
         columnsMeta: { ...this.tableConfig.columnsMeta }
@@ -491,32 +541,9 @@ export default {
         hash: this.$route.hash
       }).fullPath
     },
-    getTableMetadata() {
-      if (!this.tableUrl) {
-        return Promise.resolve({})
-      }
-      // OPTIONS describes the resource schema. List filters such as node_id,
-      // category and pagination only affect GET data and must not create a new
-      // metadata cache entry whenever the user changes the current tree node.
-      const resourceUrl = this.tableUrl.split(/[?#]/, 1)[0]
-      const url = `${resourceUrl}?display=1`
-      if (this.metadataRequest && this.metadataRequestUrl === url) {
-        return this.metadataRequest
-      }
-
-      this.metadataRequestUrl = url
-      const request = this.tableMetadataProvider
-        ? this.tableMetadataProvider(url)
-        : this.$store.dispatch('common/getUrlMeta', { url })
-      const sharedRequest = request.catch((error) => {
-        if (this.metadataRequest === sharedRequest) {
-          this.metadataRequest = null
-          this.metadataRequestUrl = ''
-        }
-        throw error
-      })
-      this.metadataRequest = sharedRequest
-      return this.metadataRequest
+    retryMetadata() {
+      this.actionInit = !this.hasActions
+      this.metadataFailed = false
     },
     focusSearch() {
       return this.$refs.tableAction?.focusSearch()
@@ -589,12 +616,18 @@ export default {
     },
     getMergedQuery() {
       const query = { ...this.searchQuery }
-      for (const [key, value] of Object.entries({ ...this.filterQuery, ...this.columnQuery })) {
+      const { params, groups } = this.columnParams
+      if (groups.length) {
+        query.filter_or = JSON.stringify([...orGroups(query), ...groups.map(({ terms }) => terms)])
+      }
+      for (const [key, value] of Object.entries({ ...this.filterQuery, ...params })) {
         if (isFalsey(value)) continue
         // A quick or column filter can coexist with the same field in an AND group.
         const current = query[key]
         query[key] =
-          current != null && this.staticSearchFields.has(key) && String(current) !== String(value)
+          current != null &&
+          this.staticSearchFields.has(fieldKey(key)) &&
+          String(current) !== String(value)
             ? [current, value].flat()
             : value
       }
@@ -652,7 +685,12 @@ export default {
       this.removeQuickFilterConflicts(Object.fromEntries(fields.map((key) => [key, ''])))
       this.applyFilter({}, fields)
     },
-    removeColumnFilter(key) {
+    removeColumnFilter(key, value) {
+      const current = this.columnQuery[key]
+      if (Array.isArray(current)) {
+        const remaining = current.filter((item) => item !== value)
+        return this.filterColumn({ [key]: remaining.length > 1 ? remaining : remaining[0] })
+      }
       this.removeColumnConflicts([fieldKey(key)])
       this.applyFilter({ [key]: undefined })
     },
@@ -661,9 +699,19 @@ export default {
       const columns = {}
       for (const { key, value } of preset?.columnFilters || []) {
         const column = available.find((col) => col.prop === key)
-        if (!column?.filters?.some((option) => option.value === value)) return false
+        if (column?.platformFilter && !(await loadColumnChoices(column, this.$store))) return false
+        const values = Array.isArray(value) ? value : [value]
+        if (
+          Array.isArray(value) &&
+          (!column?.multiLookup || new Set(value).size !== value.length || value.length < 2)
+        ) {
+          return false
+        }
+        const choices = new Set(columnChoices(column, this.$store).map((option) => option.value))
+        if (!values.every((item) => choices.has(item))) return false
         columns[key] = value
       }
+      if (!this.validColumnSelection(columns, preset?.tagConditions || [])) return false
       const filters = preset?.quickFilters || []
       const quick = this.$refs.quickFilter
       if (filters.length && !quick?.supportsFilters(filters)) return false
@@ -709,7 +757,20 @@ export default {
       const merged = this.getMergedQuery()
       this.$refs.dataTable?.$refs.dataTable?.search(merged, true)
     },
+    validColumnSelection(selection, tags) {
+      const { groups } = columnFilterParams(selection, this.$refs.dataTable?.totalColumns || [])
+      return !groups.length || !compileAlternatives(tags, countColumnAlternatives(groups)).error
+    },
     filterColumn(attrs) {
+      if (
+        !this.validColumnSelection(
+          { ...this.columnQuery, ...attrs },
+          this.$refs.tableAction?.tagConditions || []
+        )
+      ) {
+        this.$message.warning(this.$t('SearchTooManyAlternatives'))
+        return
+      }
       this.removeTreeConflicts(fieldKeys(attrs))
       this.removeQuickFilterConflicts(attrs)
       for (const [key, value] of Object.entries(attrs)) {

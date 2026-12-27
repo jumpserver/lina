@@ -13,6 +13,7 @@
       v-if="showToolbar && (hasTreeTools || $slots['tree-header'])"
       ref="toolsDropdown"
       :locked="moveLocked"
+      :count-status="countStatus"
       :show-search="hasSearchToggle"
       :search-visible="searchVisible"
       :show-menu="hasTreeMenu"
@@ -106,8 +107,8 @@
     </TreeToolbar>
 
     <div
-      v-loading="loading"
       ref="treeBody"
+      :aria-busy="loading"
       :class="{
         'is-asset-tree': treeSetting.isAssetTree,
         'is-empty': !loading && treeData.length === 0,
@@ -116,7 +117,7 @@
         'is-scrolled': treeScrolled,
         'is-virtual': useVirtualTree
       }"
-      class="x-tree__body compact-loading"
+      class="x-tree__body"
       data-tooltip-boundary
       @click.capture="guardMoveInteraction"
       @contextmenu.capture="guardMoveInteraction"
@@ -127,6 +128,7 @@
       <div
         v-bind="treeRowProps"
         ref="treeViewport"
+        :inert="loading || undefined"
         class="x-tree__viewport"
         @dragstart="handleVirtualDragStart"
         @dragenter.capture="handleDragOver"
@@ -323,6 +325,7 @@
           :image-size="56"
         />
       </div>
+      <span v-if="loading" class="tree-loading" role="status" :aria-label="$t('Loading')" />
     </div>
 
     <!-- WebKit needs a rendered drag image to suppress its snapshot of the scrolling label. -->
@@ -639,19 +642,21 @@ export default {
       searchRequestId: 0,
       searchAbortController: null,
       structureRequestId: 0,
+      listSearchRequestId: null,
       structureAbortController: null,
       childrenAbortControllers: new Map(),
       nodeChildrenViewSources: new Map(),
       amountRequestId: 0,
       moveAmountRequestId: null,
-      amountAbortController: null,
+      amountWorker: null,
       amountQueue: [],
       amountQueuedIds: new Set(),
       freshAmountNodeIds: new Set(),
       nodeAmounts: new Map(),
       normalNodeAmounts: null,
       normalTreeDeferredBySearch: false,
-      amountWorkerRunning: false,
+      pendingCountRequests: 0,
+      countErrors: new Map(),
       amountScrollFrame: null,
       amountLoadedRowEnd: 0,
       amountAllRowsScheduled: false,
@@ -733,6 +738,33 @@ export default {
         this.searchLoading ||
         (!this.searchMode && this.structureLoading)
       )
+    },
+    loadingSearchCounts() {
+      // A linked list search replaces the root just like a refresh. Only
+      // delay that request and its count batches, not later updates to this view.
+      return (
+        this.searchAbortController !== null ||
+        (this.structureLoading && this.listSearchRequestId === this.structureRequestId)
+      )
+    },
+    countStatus() {
+      if (!this.countsVisible || !this.treeSetting.amountsEnabled) return null
+      const error = this.countErrors.values().next().value
+      // Nodes must arrive before we can queue their counts. Keep the same
+      // indicator mounted through that handoff, including lazy children and pages.
+      const countsOnLoad =
+        this.hasAmountSource || this.inlineTreeAmounts || this.treeSetting.amountInLabel
+      const loadingChildren = this.childrenAbortControllers.size > 0
+      const pending =
+        this.amountWorker ||
+        this.pendingCountRequests > 0 ||
+        (countsOnLoad && (this.loading || loadingChildren))
+      if (!pending && !error) return null
+      const delayed =
+        !this.manualRefreshLoading &&
+        (this.loadingSearchCounts ||
+          (!this.loading && (loadingChildren || this.amountWorker?.delayed === true)))
+      return { error, delayed }
     },
     expandedTreeRowEntries() {
       // Metrics live in a separate map, so count updates do not invalidate
@@ -1171,6 +1203,7 @@ export default {
           : []
       this.searchRequestId += 1
       this.searchAbortController?.abort()
+      this.searchAbortController = null
       this.searchLoading = false
       this.searchMode = false
       this.normalTreeDeferredBySearch = false
@@ -1184,6 +1217,7 @@ export default {
       // filter-specific cache keys. Bypass that cache only on explicit refresh.
       const root = this.loadRoot(true, !this.setting.amountColumns || fresh)
       const requestId = this.structureRequestId
+      this.listSearchRequestId = fresh ? null : requestId
       await Promise.all([root, keyword && this.searchTree(keyword, this.lastSearchContext, fresh)])
       if (requestId !== this.structureRequestId) return false
       if (path.length > 1) {
@@ -1844,15 +1878,16 @@ export default {
     cancelAmountLoading({ preserveFresh = false } = {}) {
       this.cancelAmountScrollFrame()
       this.amountRequestId += 1
-      this.amountAbortController?.abort()
-      this.amountAbortController = null
+      this.pendingCountRequests = 0
+      this.countErrors.clear()
+      this.amountWorker?.controller.abort()
+      this.amountWorker = null
       this.amountQueue = []
       this.amountQueuedIds.clear()
       if (!preserveFresh) {
         this.freshAmountNodeIds.clear()
         this.nextAmountBatchFresh = false
       }
-      this.amountWorkerRunning = false
     },
     clearNodeAmounts() {
       this.nodeAmounts.clear()
@@ -2088,7 +2123,7 @@ export default {
         const children = [...loadedChildren, ...appended]
         this.rememberNodeChildrenViewSource(parent, children, { replace: true })
         await this.setNodeChildrenView(parent)
-        this.enqueueNodeAmounts(appended)
+        this.enqueueNodeAmounts(appended, { fromChildren: true })
         this.scheduleProgressiveAmountLoading()
       } catch (error) {
         if (error?.code !== 'ERR_CANCELED' && error?.name !== 'AbortError') {
@@ -2194,7 +2229,7 @@ export default {
       if (!firstBatch.length) {
         return
       }
-      this.enqueueNodeAmounts(firstBatch)
+      this.enqueueNodeAmounts(firstBatch, { fromChildren: true })
 
       // Inserted children shift the flattened row indexes. Move the scheduled
       // boundary to the last direct child in this first batch so the ordinary
@@ -2206,6 +2241,33 @@ export default {
       if (lastChildIndex >= 0) {
         this.amountLoadedRowEnd = Math.max(this.amountLoadedRowEnd, lastChildIndex + 1)
         this.amountAllRowsScheduled = rows.length <= this.amountLoadedRowEnd
+      }
+    },
+    // A page can carry counts alongside its children or fetch them in separate batches.
+    // Retrying one branch must not erase a failure on another branch.
+    async trackCountRequest(keys, signal, load) {
+      const generation = this.amountRequestId
+      if (this.countErrors.size) keys.forEach((key) => this.countErrors.delete(key))
+      this.pendingCountRequests++
+      try {
+        return await load()
+      } catch (error) {
+        if (
+          generation === this.amountRequestId &&
+          !signal?.aborted &&
+          error?.code !== 'ERR_CANCELED' &&
+          error?.name !== 'AbortError'
+        ) {
+          const detail = getErrorResponseMsg(
+            error?.response ? error : error?.message || error || ''
+          )
+          const title = this.$t('TreeCountFailed')
+          const message = detail ? `${title} · ${detail}` : title
+          keys.forEach((key) => this.countErrors.set(key, message))
+        }
+        throw error
+      } finally {
+        if (generation === this.amountRequestId) this.pendingCountRequests--
       }
     },
     async requestNodeAmounts(nodes, signal) {
@@ -2240,10 +2302,10 @@ export default {
           includeDescendants,
           includeDirect: this.dualResourceCounts
         }),
-        { signal }
+        { signal, disableFlashErrorMsg: true }
       )
     },
-    enqueueNodeAmounts(nodes) {
+    enqueueNodeAmounts(nodes, { fromChildren = false } = {}) {
       if (!this.runtimeEffectsActive || !this.hasNodeAmountLoader()) {
         return
       }
@@ -2260,8 +2322,8 @@ export default {
         this.amountQueuedIds.add(queueKey)
         this.amountQueue.push(node)
       })
-      if (this.amountQueue.length && !this.amountWorkerRunning) {
-        this.processAmountQueue()
+      if (this.amountQueue.length && !this.amountWorker) {
+        this.processAmountQueue(fromChildren || this.loadingSearchCounts)
       }
     },
     enqueueNextProgressiveAmountBatch() {
@@ -2325,7 +2387,7 @@ export default {
       if (
         this.amountAllRowsScheduled ||
         this.amountLoadedRowEnd === 0 ||
-        this.amountWorkerRunning ||
+        this.amountWorker ||
         this.amountQueue.length
       ) {
         return
@@ -2439,14 +2501,13 @@ export default {
 
       this.forceRefreshNodeAmounts(matchedWithAncestors)
     },
-    async processAmountQueue() {
-      if (!this.runtimeEffectsActive || this.amountWorkerRunning) {
+    async processAmountQueue(delayed) {
+      if (!this.runtimeEffectsActive || this.amountWorker) {
         return
       }
-      this.amountWorkerRunning = true
       const requestId = this.amountRequestId
       const controller = new AbortController()
-      this.amountAbortController = controller
+      this.amountWorker = { controller, delayed }
 
       try {
         while (this.amountQueue.length) {
@@ -2464,21 +2525,23 @@ export default {
           if (!batch.length) {
             continue
           }
-          const response = await this.requestNodeAmounts(batch, controller.signal).catch(
-            (error) => {
-              if (
-                controller.signal.aborted ||
-                error?.code === 'ERR_CANCELED' ||
-                error?.name === 'AbortError'
-              ) {
-                throw error
-              }
-              // A failed batch should leave these counts blank without discarding
-              // other queued pages. Release its keys so a later refresh can retry.
-              this.$log?.warn?.('Load tree node amounts failed', error)
-              return []
+          const response = await this.trackCountRequest(
+            batch.map((node) => this.getNodeAmountKey(node)),
+            controller.signal,
+            () => this.requestNodeAmounts(batch, controller.signal)
+          ).catch((error) => {
+            if (
+              controller.signal.aborted ||
+              error?.code === 'ERR_CANCELED' ||
+              error?.name === 'AbortError'
+            ) {
+              throw error
             }
-          )
+            // A failed batch should leave these counts blank without discarding
+            // other queued pages. Release its keys so a later refresh can retry.
+            this.$log?.warn?.('Load tree node amounts failed', error)
+            return []
+          })
           if (requestId !== this.amountRequestId) {
             return
           }
@@ -2516,10 +2579,9 @@ export default {
         this.freshAmountNodeIds.clear()
       } finally {
         if (requestId === this.amountRequestId) {
-          this.amountAbortController = null
-          this.amountWorkerRunning = false
+          this.amountWorker = null
           if (this.amountQueue.length) {
-            this.processAmountQueue()
+            this.processAmountQueue(delayed)
           } else {
             this.scheduleProgressiveAmountLoading()
           }
@@ -3344,11 +3406,17 @@ export default {
       this.searchAbortController = controller
       this.cancelAmountLoading()
       this.searchLoading = Boolean(keyword)
+      try {
+        await this.runTreeSearch({ keyword, context, freshAmounts, controller, requestId })
+      } finally {
+        if (requestId === this.searchRequestId) {
+          this.searchAbortController = null
+          this.searchLoading = false
+        }
+      }
+    },
+    async runTreeSearch({ keyword, context, freshAmounts, controller, requestId }) {
       if (!keyword) {
-        // The aborted request owns an older requestId, so its finally block is
-        // intentionally unable to mutate current state. Clear its overlay in
-        // the restore branch instead.
-        this.searchLoading = false
         const restoredCurrentNode = this.currentNode
           ? this.findTreeNodeIn(this.normalTreeData, this.currentNode.id)
           : null
@@ -3368,7 +3436,6 @@ export default {
         this.normalTreeDeferredBySearch = false
         this.notifySearchState({ active: false, keyword: '', ...context })
         this.startProgressiveAmountLoading()
-        this.searchAbortController = null
         return
       }
 
@@ -3452,11 +3519,6 @@ export default {
         await this.restoreDeferredNormalTree(requestId)
         if (requestId === this.searchRequestId) this.startProgressiveAmountLoading(freshAmounts)
         return
-      } finally {
-        if (requestId === this.searchRequestId) {
-          this.searchAbortController = null
-          this.searchLoading = false
-        }
       }
       if (!filtered || requestId !== this.searchRequestId) {
         return
@@ -5159,20 +5221,8 @@ export default {
   }
 }
 
-@mixin tree-node-loading {
-  width: 12px;
-  height: 12px;
-  background-color: currentColor;
-  mask: url('@/assets/img/tree-node-loading.svg') center / contain no-repeat;
-  animation: tree-ring-rotate 0.8s steps(8) infinite;
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
-}
-
 .x-tree__amount-loading {
-  @include tree-node-loading;
+  @include treeToolbar.loading-ring;
 }
 
 // Use the same arrow hit area for both renderers while children load.
@@ -5183,7 +5233,7 @@ export default {
   }
 
   &::after {
-    @include tree-node-loading;
+    @include treeToolbar.loading-ring;
     content: '';
     position: absolute;
   }
