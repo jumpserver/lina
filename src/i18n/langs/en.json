@@ -5800,5 +5800,10 @@
   "LabelResourceUndo": "Undo",
   "LabelResourceUndoSelectAll": "Undo only the last Select all action",
   "LabelResourceUndoClear": "Undo only the last Clear action",
-  "FilterACLs": "Filter ACLs"
+  "FilterACLs": "Filter ACLs",
+  "NavigationLayout": {
+    "Title": "Navigation layout",
+    "Sidebar": "Sidebar navigation",
+    "Tabs": "Top tabs"
+  }
 }

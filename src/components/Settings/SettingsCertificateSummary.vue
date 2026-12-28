@@ -65,12 +65,11 @@
           <code :title="certificate.fingerprint_sha256">{{
             shortFingerprint(certificate.fingerprint_sha256)
           }}</code>
-          <el-button
-            text
+          <CopyButton
+            cell
+            :value="certificate.fingerprint_sha256"
             :aria-label="$t('SettingsCertificate.CopyFingerprint')"
-            @click="copy(certificate.fingerprint_sha256)"
-            ><el-icon><CopyDocument /></el-icon
-          ></el-button>
+          />
         </dd>
       </dl>
       <details>
@@ -92,7 +91,6 @@
   </section>
 </template>
 <script>
-import { copy } from '@/utils/common/index'
 import SettingsStatusIcon from './SettingsStatusIcon.vue'
 export default {
   name: 'SettingsCertificateSummary',
@@ -145,7 +143,6 @@ export default {
     }
   },
   methods: {
-    copy,
     date(value) {
       const locale = String(this.$i18n.locale || 'en').replace('_', '-')
       return new Date(value).toLocaleDateString(locale)
@@ -263,12 +260,6 @@ export default {
   color: inherit;
   background: none;
   padding: 0;
-}
-.settings-certificate-summary__fingerprint .el-button {
-  height: 24px;
-  padding: 4px;
-  border-radius: var(--list-corner-radius, 4px);
-  color: var(--el-color-primary);
 }
 .settings-certificate-summary details {
   margin-top: 10px;

@@ -15,7 +15,7 @@
       v-bind="tagSearchAttrs()"
       v-show="!shouldFold"
       ref="tagSearch"
-      :options="internalOptions"
+      :options="searchOptions"
       :node-field="nodeField"
       :search-config="searchMeta"
       class="auto-data-search__field"
@@ -35,9 +35,11 @@ import TagSearch from '@/components/Table/TagSearch/index.vue'
 import { operators } from '@/components/Table/TagSearch/expression'
 import i18n from '@/i18n/i18n'
 import * as _ from 'lodash-es'
+import { withNameOptions } from './nameOptions'
 
 export default {
   name: 'AutoDataSearch',
+  inject: { getProtocolOptions: { default: null } },
   components: {
     TagSearch
   },
@@ -84,6 +86,9 @@ export default {
     }
   },
   computed: {
+    searchOptions() {
+      return withNameOptions(this.internalOptions, this.url, this.$store, this.getProtocolOptions)
+    },
     hasTags() {
       if (Array.isArray(this.tags)) {
         return this.tags.length > 0

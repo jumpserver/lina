@@ -155,12 +155,12 @@ export function searchFields(options, config = {}) {
     if (field.value === 'search') continue
     const [mode] = matchingModes(field)
     if (!mode) continue
-    if (field.children?.length) {
+    const items = field.children || field.catalogue?.items
+    if (items?.length) {
       // Different platform families may advertise the same choice twice.
-      const children = [
-        ...new Map(field.children.map((item) => [String(item.value), item])).values()
-      ]
-      fields.push({ ...field, children, choiceNames: searchNames(children) })
+      const values = [...new Map(items.map((item) => [String(item.value), item])).values()]
+      const options = field.children ? { children: values } : { suggestions: values }
+      fields.push({ ...field, ...options, choiceNames: searchNames(values) })
     } else fields.push(field)
     defaultSymbols.set(field.value, fieldSymbol(field.value, mode.operator, isChoice(field)))
   }
@@ -204,6 +204,11 @@ export function searchFields(options, config = {}) {
         type: option.type || field.type,
         operators: option.operators || field.operators,
         allowExclude: option.allow_exclude === true
+      }
+      if (field.catalogue && option.name !== 'name') {
+        delete variant.catalogue
+        delete variant.suggestions
+        delete variant.choiceNames
       }
       const [mode] = matchingModes(variant)
       if (!mode) continue

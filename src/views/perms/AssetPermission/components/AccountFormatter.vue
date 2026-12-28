@@ -5,7 +5,7 @@
         <el-radio v-for="i in iRealChoices" :key="i.label" :disabled="i.disabled" :value="i.value">
           {{ i.label }}
           <el-tooltip v-if="i.tip" :content="$tooltipText(i.tip)">
-            <i class="fa fa-question-circle-o" />
+            <svg-icon icon-class="nav-help" />
           </el-tooltip>
         </el-radio>
       </el-radio-group>
@@ -52,7 +52,7 @@
           >
             {{ i.label }}
             <el-tooltip :content="$tooltipText(i.tip)">
-              <i class="fa fa-question-circle-o" />
+              <svg-icon icon-class="nav-help" />
             </el-tooltip>
           </el-option>
         </el-select>

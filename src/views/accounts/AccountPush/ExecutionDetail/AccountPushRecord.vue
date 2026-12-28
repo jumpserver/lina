@@ -3,6 +3,7 @@
 </template>
 
 <script lang="jsx">
+import StatusIcon from '@/components/Table/TableFormatters/StatusIcon.vue'
 import { GenericListTable } from '@/layout/components'
 import { ActionsFormatter, DetailFormatter } from '@/components/Table/TableFormatters'
 import { openTaskPage } from '@/utils/jms/index'
@@ -73,12 +74,12 @@ export default {
             label: this.$t('Success'),
             formatter: (row) => {
               if (row.status === 'pending') {
-                return <i class="fa  fa fa-spinner fa-spin" />
+                return <StatusIcon icon="status-loading" />
               }
               if (row.is_success) {
-                return <i class="fa fa-check text-primary" />
+                return <StatusIcon icon="tree-check" class="text-primary" />
               }
-              return <i class="fa fa-times text-danger" />
+              return <StatusIcon icon="action-close" class="text-danger" />
             }
           },
           actions: {

@@ -80,7 +80,12 @@
             >
               <PlatformIcon v-if="option.platform" class="option-icon" :src="option.logo" />
               <img v-else-if="option.logo" class="option-icon" :src="option.logo" alt="" />
-              <svg-icon v-else class="option-icon" :icon-class="option.icon" aria-hidden="true" />
+              <svg-icon
+                v-else-if="option.icon"
+                class="option-icon"
+                :icon-class="option.icon"
+                aria-hidden="true"
+              />
               <span>{{ option.text }}</span>
             </button>
           </li>
@@ -101,6 +106,7 @@ import { useStore } from 'vuex'
 import { focusFromShortcut } from '@/components/Settings/inputModality'
 import { filterPopperOptions, menuReference } from '@/components/Table/actionMenu'
 import { columnChoices, loadColumnChoices } from '@/components/Table/columnFilters.js'
+import { protocolMatcher } from '@/components/Table/TagSearch/expression.js'
 import LabelSearch from '@/components/Table/ListTable/TableAction/LabelSearch.vue'
 import { choiceIcon, choiceLogo } from '@/components/Table/TagSearch/fieldIcon'
 import { loadPlatformIcon } from '@/utils/jms/index'
@@ -140,6 +146,7 @@ const active = computed(() => !!(props.labelFilter?.selected.length || props.sel
 const searchable = computed(
   () =>
     props.column.platformFilter ||
+    props.column.protocolFilter ||
     props.column.filters?.some(({ value }) => typeof value !== 'boolean')
 )
 const items = computed(() => {
@@ -168,16 +175,22 @@ const choices = computed(() => {
     text,
     value,
     platform,
-    icon: choiceIcon(field, value),
+    icon: props.column.protocolFilter ? undefined : choiceIcon(field, value),
     logo: platform
       ? loadPlatformIcon(text, platform.type?.value || platform.type, platform.icon_url)
-      : choiceLogo(field, value),
+      : props.column.protocolFilter
+        ? undefined
+        : choiceLogo(field, value),
     checked: selection.value.has(value)
   })).sort(checkedFirst)
 })
 const matches = computed(() => {
   const term = query.value.trim().toLowerCase()
   if (!term) return choices.value
+  if (props.column.protocolFilter) {
+    const matchesPair = protocolMatcher(term)
+    return choices.value.filter(({ text, value }) => matchesPair(value, text))
+  }
   return choices.value.filter(({ text, value }) =>
     [text, value].some((part) => String(part).toLowerCase().includes(term))
   )
@@ -188,7 +201,7 @@ const options = computed(() => {
   return [
     {
       text: translateElement('el.table.clearFilter'),
-      icon: 'nav-grid',
+      icon: props.column.protocolFilter ? undefined : 'nav-grid',
       checked: !active.value
     },
     ...matches.value
@@ -249,7 +262,8 @@ async function open() {
   query.value = ''
   usingKeyboard.value = false
   failed.value = false
-  loading.value = !!props.column.platformFilter && !items.value.size
+  loading.value =
+    !!(props.column.platformFilter || props.column.protocolFilter) && !items.value.size
   await nextTick()
   if (!visible.value) return
   if (searchable.value) {

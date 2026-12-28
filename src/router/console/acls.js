@@ -184,7 +184,7 @@ export default [
         },
         name: 'ConnectMethodACL',
         meta: {
-          icon: 'nav-link',
+          icon: 'nav-monitor',
           title: i18n.t('ConnectMethodACLs'),
           licenseRequired: true,
           app: 'acls',

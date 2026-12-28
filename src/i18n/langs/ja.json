@@ -5807,5 +5807,10 @@
   "LabelResourceUndo": "元に戻す",
   "LabelResourceUndoSelectAll": "直前の全選択のみを元に戻す",
   "LabelResourceUndoClear": "直前の選択解除のみを元に戻す",
-  "FilterACLs": "フィルタールール"
+  "FilterACLs": "フィルタールール",
+  "NavigationLayout": {
+    "Title": "ナビゲーション配置",
+    "Sidebar": "サイドバー",
+    "Tabs": "上部タブ"
+  }
 }

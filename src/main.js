@@ -26,6 +26,7 @@ import createContextService from '@/libs/context'
 import { setupErrorHandler } from '@/libs/errors'
 import CookiePlugin from '@/libs/cookie'
 import ResourceActivity from '@/components/Apps/ResourceActivity'
+import CopyButton from '@/components/Common/CopyButton/index.vue'
 import request from '@/utils/request'
 import { message } from '@/utils/vue/message'
 import { toPlainTextMessage } from '@/utils/common/message'
@@ -151,6 +152,7 @@ async function initApp() {
   installButtonTooltips(app)
   installSvgIcon(app)
   installElementPlusIcons(app)
+  app.component('CopyButton', CopyButton)
 
   // 全局注册动态组件(被 GenericDetailPage submenu 按字符串 name 引用)
   app.component('ResourceActivity', ResourceActivity)

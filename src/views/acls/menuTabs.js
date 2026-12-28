@@ -3,7 +3,7 @@ export function commandFilterTabs({ $t, $tc, $hasPerm }) {
     {
       title: $t('FilterACLs'),
       name: 'CommandFilterACL',
-      icon: 'list-filter',
+      icon: 'nav-command-rules',
       hidden: !$hasPerm('acls.view_commandfilteracl'),
       component: () =>
         import('@/views/acls/CommandFilterACL/CommandFilterAcl/CommandFilterAclList.vue'),

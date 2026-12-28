@@ -5803,5 +5803,10 @@
   "LabelResourceUndo": "실행 취소",
   "LabelResourceUndoSelectAll": "마지막 전체 선택만 실행 취소",
   "LabelResourceUndoClear": "마지막 전체 해제만 실행 취소",
-  "FilterACLs": "필터 규칙"
+  "FilterACLs": "필터 규칙",
+  "NavigationLayout": {
+    "Title": "탐색 레이아웃",
+    "Sidebar": "사이드바",
+    "Tabs": "상단 탭"
+  }
 }

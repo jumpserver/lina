@@ -1,7 +1,9 @@
 <template>
   <a v-if="external" :href="item.path" target="_blank" rel="noopener"><slot /></a>
   <router-link v-else :to="location" custom v-slot="{ href, navigate }">
-    <a :href="href" :aria-current="active ? 'page' : undefined" @click="navigate"><slot /></a>
+    <a :href="href" :aria-current="active ? 'page' : undefined" @click="follow($event, navigate)">
+      <slot />
+    </a>
   </router-link>
 </template>
 
@@ -13,6 +15,14 @@ export default {
   props: {
     item: { type: Object, required: true },
     active: Boolean
+  },
+  methods: {
+    follow(event, navigate) {
+      if (event.defaultPrevented) return
+      const navigation = navigate(event)
+      // RouterLink leaves modified clicks and new tabs to the browser.
+      if (event.defaultPrevented) this.sidebarTabs.onNavigate(this.item, navigation)
+    }
   },
   computed: {
     external() {

@@ -15,7 +15,7 @@
         :aria-label="$t('OnlineSessionPolicy.Title')"
       >
         {{ expiryText }}
-        <el-icon><InfoFilled /></el-icon>
+        <svg-icon icon-class="page-info" aria-hidden="true" />
       </el-button>
     </template>
     <dl class="session-policy-info">

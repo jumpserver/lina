@@ -5800,5 +5800,10 @@
   "LabelResourceUndo": "Отменить",
   "LabelResourceUndoSelectAll": "Отменить только последнее действие «Выбрать все»",
   "LabelResourceUndoClear": "Отменить только последнее действие «Очистить»",
-  "FilterACLs": "Правила фильтрации"
+  "FilterACLs": "Правила фильтрации",
+  "NavigationLayout": {
+    "Title": "Вид навигации",
+    "Sidebar": "Боковое меню",
+    "Tabs": "Вкладки сверху"
+  }
 }

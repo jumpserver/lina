@@ -5801,5 +5801,10 @@
   "LabelResourceUndo": "Desfazer",
   "LabelResourceUndoSelectAll": "Desfazer apenas a última ação de selecionar tudo",
   "LabelResourceUndoClear": "Desfazer apenas a última ação de limpar a seleção",
-  "FilterACLs": "Regras de filtragem"
+  "FilterACLs": "Regras de filtragem",
+  "NavigationLayout": {
+    "Title": "Layout de navegação",
+    "Sidebar": "Barra lateral",
+    "Tabs": "Abas superiores"
+  }
 }

@@ -123,7 +123,7 @@ export default {
                     const app = await vm.$axios.get(
                       `/api/v1/accounts/integration-applications/${row.id}/secret/`
                     )
-                    await copy(
+                    return copy(
                       JSON.stringify(
                         {
                           endpoint: app.endpoint,

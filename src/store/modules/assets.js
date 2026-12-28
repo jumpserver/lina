@@ -75,12 +75,12 @@ const actions = {
     }
     return categoryRequest
   },
-  getPlatforms({ state }) {
+  getPlatforms({ state }, { silent = false } = {}) {
     if (state.platforms.length) return state.platforms
     if (!platformRequest) {
       // The create menu, picker and column filter share one catalogue request.
       const pending = request
-        .get('/api/v1/assets/platforms/')
+        .get('/api/v1/assets/platforms/', { disableFlashErrorMsg: silent })
         .then((data) => {
           const platforms = orderPlatformOptions(data)
           if (platformRequest === pending) state.platforms = platforms

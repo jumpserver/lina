@@ -5894,5 +5894,10 @@
   "LabelResourceUndo": "Annuler l’action",
   "LabelResourceUndoSelectAll": "Annuler uniquement la dernière sélection de tous les éléments",
   "LabelResourceUndoClear": "Annuler uniquement le dernier effacement de la sélection",
-  "FilterACLs": "Règles de filtrage"
+  "FilterACLs": "Règles de filtrage",
+  "NavigationLayout": {
+    "Title": "Mode de navigation",
+    "Sidebar": "Barre latérale",
+    "Tabs": "Onglets en haut"
+  }
 }

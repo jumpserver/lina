@@ -7,6 +7,7 @@ import {
   setPreOrgLocal
 } from '@/utils/jms/auth'
 import orgUtil from '@/utils/jms/org'
+import { scopedLocalStorage } from '@/utils/storage'
 import store from '@/store'
 import { resetRegisteredRouter } from '@/router/registry'
 import * as _ from 'lodash-es'
@@ -17,6 +18,7 @@ const getDefaultState = () => {
     currentOrg: '',
     preOrg: '',
     profile: {},
+    navigationLayout: 'sidebar',
     username: '',
     auditOrgs: [],
     consoleOrgs: [],
@@ -33,6 +35,8 @@ const getDefaultState = () => {
 }
 
 const state = getDefaultState()
+
+const navigationLayoutKey = (userId) => `navigationLayout:${userId}`
 
 function persistOrgSelection({ username, currentOrg, preOrg }, org) {
   if (currentOrg && !currentOrg.autoEnter && !currentOrg.is_system) {
@@ -51,6 +55,11 @@ const mutations = {
     state.token = token
   },
   SET_PROFILE: (state, profile) => {
+    // Profile refreshes must preserve the current choice even when storage is blocked.
+    if (state.profile.id !== profile.id) {
+      const layout = profile.id && scopedLocalStorage.getItem(navigationLayoutKey(profile.id))
+      state.navigationLayout = layout === 'tabs' ? 'tabs' : 'sidebar'
+    }
     state.profile = profile
     state.username = profile.username
     state.perms = profile.perms
@@ -64,6 +73,13 @@ const mutations = {
     state.auditOrgs = profile['audit_orgs']
     state.currentOrg = getCurrentOrgLocal(profile.username)
     state.preOrg = getPreOrgLocal(profile.username)
+  },
+  SET_NAVIGATION_LAYOUT(state, layout) {
+    if (layout !== 'sidebar' && layout !== 'tabs') return
+    state.navigationLayout = layout
+    if (state.profile.id) {
+      scopedLocalStorage.setItem(navigationLayoutKey(state.profile.id), layout)
+    }
   },
   SET_USING_ORGS: (state, orgs) => {
     state.usingOrgs = orgs

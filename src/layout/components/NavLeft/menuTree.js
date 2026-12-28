@@ -40,8 +40,8 @@ function pageHeading(items, selected, parent) {
 }
 
 // Both the sidebar and title switcher keep filters only on the same page.
-export function menuLocation({ path, tab, queryKey }, route, getTabs) {
-  if (!tab) return path
+export function menuLocation({ path, tab, queryKey, rememberedTab }, route, getTabs) {
+  if (!tab) return rememberedTab ? { path, query: { tab: rememberedTab } } : path
   const samePage = route.path.replace(/\/+$/, '') === path
   const query = samePage ? withoutDrawerQuery(route.query) : {}
   if (samePage) {
@@ -55,23 +55,34 @@ export function menuLocation({ path, tab, queryKey }, route, getTabs) {
 
 // Keep indexes independent of the current filters, organization and drawer parameters.
 function tabLinks(page, tabs, view, queryKey) {
-  return tabs.map(({ name, title, icon, logo, disabled }, index) => {
+  return tabs.map(({ name, title, icon, logo, disabled, hasHelp }, index) => {
     const usePageIcon = view === 'settings' && index === 0 && toSentenceCase(title) === page.title
     return {
       index: page.path + '?' + queryKey + '=' + name,
       path: page.path,
+      parentTitle: page.title,
       queryKey,
       tab: name,
       title: toSentenceCase(title),
       icon: usePageIcon ? page.icon : icon || tabIcon(name),
       logo: usePageIcon ? undefined : logo,
+      hasHelp,
       disabled
     }
   })
 }
 
+function activeTab(links, requested) {
+  const name = String(requested).toLowerCase()
+  return (
+    links.find((link) => !link.disabled && link.tab.toLowerCase() === name) ||
+    links.find((link) => !link.disabled)
+  )
+}
+
 export function sidebarMenu(vm, getTabs) {
-  const { currentViewRoute } = vm.$store.getters
+  const { currentViewRoute, navigationLayout } = vm.$store.getters
+  const topTabs = navigationLayout === 'tabs'
   const route = vm.$route
   const currentPath = route.path.replace(/\/+$/, '')
   const basePath =
@@ -92,8 +103,14 @@ export function sidebarMenu(vm, getTabs) {
     }
     const current = path === currentPath
     const state = getTabs(path)
-    const tabs = current && state ? state.tabs : pageTabs(record.name, vm)
+    if (topTabs) {
+      // Keep the sidebar at the page level and remember only accepted selections.
+      if (current) selected = page
+      if (state?.rememberTab) page.rememberedTab = state.active
+      return page
+    }
     const queryKey = record.name === 'AuditReportCenter' ? 'theme' : 'tab'
+    const tabs = current && state ? state.tabs : pageTabs(record.name, vm)
     // Cloud sync and task monitor are opened from a list. Keep their navigation
     // under that list only while the contextual page is actually open.
     const contextual = path === parentPath && route.meta.sidebarTabIcon && getTabs(currentPath)
@@ -106,11 +123,7 @@ export function sidebarMenu(vm, getTabs) {
     if (path === parentPath) {
       // The mounted page resolves redirects, invalid tabs and legacy report sections.
       const requested = current ? route.query[queryKey] : undefined
-      const desired = state?.active || requested
-      selected =
-        children.find(
-          (child) => !child.disabled && child.tab.toLowerCase() === String(desired).toLowerCase()
-        ) || children.find((child) => !child.disabled)
+      selected = activeTab(children, state?.active || requested)
     }
     if (contextual) {
       const entry = {
@@ -121,8 +134,7 @@ export function sidebarMenu(vm, getTabs) {
       }
       if (contextual.tabs.length > 1) {
         entry.children = tabLinks(entry, contextual.tabs, view, 'tab')
-        selected =
-          entry.children.find((child) => child.tab === contextual.active) || entry.children[0]
+        selected = activeTab(entry.children, contextual.active)
       } else {
         selected = entry
       }
@@ -158,6 +170,24 @@ export function sidebarMenu(vm, getTabs) {
   }
 
   const items = (currentViewRoute.children || []).map(build).filter(Boolean)
+  if (topTabs) {
+    // Cloud sync and task monitor only have an entry while their page is open.
+    const page = route.meta.sidebarTabIcon
+      ? { path: currentPath, title: label(route), icon: route.meta.sidebarTabIcon }
+      : selected
+    let heading = null
+    if (page) {
+      const state = getTabs(currentPath)
+      const tabs = state?.tabs || pageTabs(route.name, vm)
+      if (tabs.length > 1) {
+        const queryKey = route.name === 'AuditReportCenter' ? 'theme' : 'tab'
+        const links = tabLinks(page, tabs, view, queryKey)
+        const active = activeTab(links, state?.active || route.query[queryKey])
+        if (active) heading = { title: page.title, tabs: links, active: active.tab }
+      }
+    }
+    return { items, active: parentPath, heading }
+  }
   // Hidden forms may highlight a list while retaining their own page heading.
   const heading = selected?.path === currentPath ? pageHeading(items, selected) : null
   return { items, active: selected?.index || parentPath, heading }

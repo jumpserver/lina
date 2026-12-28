@@ -1,6 +1,11 @@
 <template>
   <span class="protocol-cell">
-    <el-tag v-for="(p, index) of tags" :key="p.name" :type="getTagType(index)" size="small">
+    <el-tag
+      v-for="(p, index) of tags"
+      :key="p.name + '/' + p.port"
+      :type="getTagType(index)"
+      size="small"
+    >
       {{ p.name }}/{{ p.port }}
     </el-tag>
   </span>

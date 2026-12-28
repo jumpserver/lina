@@ -18,7 +18,17 @@
         :inert="device === 'mobile' && !sidebar.opened"
         class="sidebar-container disabled-when-print"
       />
-      <app-main :inert="device === 'mobile' && sidebar.opened" />
+      <app-main :inert="device === 'mobile' && (sidebar.opened || !!loadingMenu)" />
+      <div
+        v-if="device === 'mobile' && loadingMenu"
+        class="menu-route-loading"
+        role="status"
+        :inert="sidebar.opened"
+      >
+        <el-icon class="is-loading" aria-hidden="true"><Loading /></el-icon>
+        <span>{{ loadingMenu }}</span>
+        <span>{{ $t('Loading') }}…</span>
+      </div>
     </div>
   </div>
 </template>
@@ -54,6 +64,7 @@ export default {
         get,
         getMenu: () => menu.value,
         location: (item) => menuLocation(item, this.$route, get),
+        onNavigate: this.onMenuNavigate,
         set(path, state) {
           if (state) tabs.set(key(path), state)
           else tabs.delete(key(path))
@@ -65,7 +76,7 @@ export default {
     useResizeHandler()
   },
   data() {
-    return { organizationPlacement: null }
+    return { organizationPlacement: null, loadingMenu: '' }
   },
   computed: {
     showOrganization() {
@@ -102,12 +113,37 @@ export default {
     }
   },
   watch: {
+    $route: 'clearMenuLoading',
     'sidebar.opened'(opened) {
       if (this.device !== 'mobile' || !opened) return
       this.$nextTick(() => this.$el.querySelector('.switch-view')?.focus({ preventScroll: true }))
     }
   },
+  beforeUnmount() {
+    this.clearMenuLoading()
+  },
   methods: {
+    async onMenuNavigate(item, navigation) {
+      this.clearMenuLoading()
+      if (this.device !== 'mobile') return
+      this.handleClickOutside()
+      // Keep the current component mounted while lazy imports and leave guards run.
+      const timer = setTimeout(() => {
+        this.loadingMenu = [item.parentTitle, item.title].filter(Boolean).join(' / ')
+      }, 150)
+      this.menuLoadingTimer = timer
+      try {
+        await navigation
+      } finally {
+        // A previous download can settle after a different menu item was chosen.
+        if (this.menuLoadingTimer === timer) this.clearMenuLoading()
+      }
+    },
+    clearMenuLoading() {
+      clearTimeout(this.menuLoadingTimer)
+      this.menuLoadingTimer = null
+      this.loadingMenu = ''
+    },
     closeMobileMenu(event) {
       if (event.defaultPrevented || this.device !== 'mobile' || !this.sidebar.opened) return
       this.handleClickOutside()
@@ -157,6 +193,36 @@ export default {
     inset: 0;
   }
 }
+.menu-route-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: var(--page-inline-padding);
+  background: var(--page-background-color);
+  color: var(--el-text-color-regular);
+  font-size: 13px;
+
+  .el-icon {
+    color: var(--el-color-primary);
+    font-size: 16px;
+  }
+
+  span:first-of-type {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  span:last-of-type {
+    flex-shrink: 0;
+    color: var(--el-text-color-secondary);
+  }
+}
+
 .drawer-bg {
   background: #000;
   opacity: 0.3;

@@ -4,8 +4,8 @@
       <template #content>
         <div v-sanitize="tips" />
       </template>
-      <span :class="classes" class="choices-formatter">
-        <i v-if="formatterArgs.showIcon && icon" :class="'fa ' + icon" />
+      <span :class="status.classes" class="choices-formatter">
+        <StatusIcon v-if="formatterArgs.showIcon && icon" :icon="icon" />
         <span v-if="formatterArgs.showText">{{ text }}</span>
       </span>
     </el-tooltip>
@@ -16,11 +16,12 @@
 <script>
 import i18n from '@/i18n/i18n'
 import BaseFormatter from './base.vue'
+import StatusIcon, { splitStatusClasses } from './StatusIcon.vue'
 
 const formatterArgsDefault = {
   faChoices: {
-    true: 'fa-check-circle',
-    false: 'fa-times-circle'
+    true: 'action-activate',
+    false: 'status-failure'
   },
   classChoices: {
     true: 'text-primary',
@@ -54,6 +55,7 @@ const formatterArgsDefault = {
 export default {
   name: 'ChoicesFormatter',
   extends: BaseFormatter,
+  components: { StatusIcon },
   props: {
     formatterArgsDefault: {
       type: Object,
@@ -75,10 +77,10 @@ export default {
     },
     icon() {
       const icon = this.formatterArgs.getIcon({ row: this.row, cellValue: this.cellValue })
-      return icon
+      return icon || this.status.icon
     },
-    classes() {
-      return this.formatterArgs.classChoices[this.key]
+    status() {
+      return splitStatusClasses(this.formatterArgs.classChoices[this.key])
     },
     text() {
       return this.formatterArgs.getText({ row: this.row, cellValue: this.cellValue })

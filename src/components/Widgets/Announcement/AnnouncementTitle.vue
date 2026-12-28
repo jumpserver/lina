@@ -48,7 +48,6 @@ function truncatedTitle() {
   justify-content: center;
   gap: 8px;
   padding: 12px 20px;
-  border-bottom: 1px solid var(--el-border-color-light);
   color: black;
   font-size: var(--el-font-size-large);
   line-height: 28px;

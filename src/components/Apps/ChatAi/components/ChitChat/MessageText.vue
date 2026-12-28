@@ -1,19 +1,24 @@
 <template>
-  <div ref="root" class="message-text" @click="handleClick">
+  <div ref="root" class="message-text">
     <div v-sanitize="rendered" class="markdown-body" />
+    <Teleport v-for="(header, index) in headers" :key="index" :to="header">
+      <CopyButton
+        class="ai-code-block__copy"
+        :value="header.nextElementSibling?.textContent || ''"
+        >{{ t('Copy') }}</CopyButton
+      >
+    </Teleport>
   </div>
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount } from 'vue'
+import { computed, nextTick, ref, shallowRef, watch } from 'vue'
 import MarkdownIt from 'markdown-it'
 import mdKatex from '@traptitech/markdown-it-katex'
 import linkAttributes from 'markdown-it-link-attributes'
 import hljs from 'highlight.js'
 import 'highlight.js/styles/github-dark.css'
 import { useI18n } from 'vue-i18n'
-
-import { copy } from '@/utils/common/index'
 
 const props = defineProps({
   content: {
@@ -23,9 +28,8 @@ const props = defineProps({
 })
 
 const { t } = useI18n()
-let copyTimer = null
-let copiedButton = null
-let copiedButtonLabel = ''
+const root = ref(null)
+const headers = shallowRef([])
 
 function codeBlock(source, info) {
   const language = String(info || '')
@@ -40,7 +44,6 @@ function codeBlock(source, info) {
   return `<div class="ai-code-block">
     <div class="ai-code-block__header">
       <span>${label}</span>
-      <button class="ai-code-block__copy" type="button">${t('Copy')}</button>
     </div>
     <pre><code class="hljs ${lang}">${highlighted}</code></pre>
   </div>\n`
@@ -70,32 +73,15 @@ markdown.use(mdKatex, {
 
 const rendered = computed(() => markdown.render(props.content || ''))
 
-function handleClick(event) {
-  const button = event.target.closest('.ai-code-block__copy')
-  if (!button) return
-  const code = button.closest('.ai-code-block')?.querySelector('code')?.textContent || ''
-  if (!code) return
-  copy(code)
-  const original = copiedButton === button ? copiedButtonLabel : button.textContent
-  if (copyTimer) window.clearTimeout(copyTimer)
-  if (copiedButton !== button && copiedButton?.isConnected) {
-    copiedButton.textContent = copiedButtonLabel
-  }
-  copiedButton = button
-  copiedButtonLabel = original
-  button.textContent = t('ChatAICopied')
-  copyTimer = window.setTimeout(() => {
-    if (button.isConnected) button.textContent = original
-    copiedButton = null
-    copiedButtonLabel = ''
-  }, 1200)
-}
-
-onBeforeUnmount(() => {
-  if (copyTimer) window.clearTimeout(copyTimer)
-  copiedButton = null
-  copiedButtonLabel = ''
-})
+// v-sanitize replaces the code headers in its mounted and updated hooks.
+watch(
+  rendered,
+  async () => {
+    await nextTick()
+    headers.value = Array.from(root.value?.querySelectorAll('.ai-code-block__header') || [])
+  },
+  { immediate: true, flush: 'post' }
+)
 </script>
 
 <style lang="scss" scoped>
@@ -235,6 +221,7 @@ onBeforeUnmount(() => {
     }
 
     .ai-code-block__copy {
+      height: auto;
       padding: 3px 7px;
       border: 0;
       border-radius: 6px;

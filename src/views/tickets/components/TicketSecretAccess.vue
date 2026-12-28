@@ -56,17 +56,12 @@
                 text
                 @click="secretVisible = !secretVisible"
               >
-                <el-icon><Hide v-if="secretVisible" /><View v-else /></el-icon>
+                <svg-icon
+                  :icon-class="secretVisible ? 'action-hide' : 'action-view'"
+                  aria-hidden="true"
+                />
               </el-button>
-              <el-button
-                :aria-label="$t('Copy')"
-                v-button-tooltip="$t('Copy')"
-                :disabled="!secret"
-                text
-                @click="copy(secret)"
-              >
-                <el-icon><CopyDocument /></el-icon>
-              </el-button>
+              <CopyButton :value="secret" :disabled="!secret" />
             </div>
           </dd>
         </div>
@@ -78,7 +73,6 @@
 <script>
 import IBox from '@/components/Common/IBox'
 import Dialog from '@/components/Dialog/index.vue'
-import { copy } from '@/utils/common/index'
 import { useDateTime } from '@/composables/useDateTime'
 
 export default {
@@ -167,7 +161,6 @@ export default {
     this.clear()
   },
   methods: {
-    copy,
     scheduleExpiry() {
       clearTimeout(this.expiryTimer)
       this.now = Date.now()

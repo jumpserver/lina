@@ -14,6 +14,7 @@
 </template>
 
 <script lang="jsx">
+import StatusIcon from '@/components/Table/TableFormatters/StatusIcon.vue'
 import { GenericListPage } from '@/layout/components'
 import { openTaskPage } from '@/utils/jms/index'
 import ExecutionDetailDialog from '@/views/ops/Execution/ExecutionDetail'
@@ -72,21 +73,21 @@ export default {
             width: '100px',
             formatter: (row) => {
               if (row.is_finished) {
-                return <i class="fa fa-check text-primary" />
+                return <StatusIcon icon="tree-check" class="text-primary" />
               }
-              return <i class="fa fa-times text-danger" />
+              return <StatusIcon icon="action-close" class="text-danger" />
             }
           },
           is_success: {
             width: '100px',
             formatter: (row) => {
               if (!row.is_finished) {
-                return <i class="fa  fa fa-spinner fa-spin" />
+                return <StatusIcon icon="status-loading" />
               }
               if (row.is_success) {
-                return <i class="fa fa-check text-primary" />
+                return <StatusIcon icon="tree-check" class="text-primary" />
               }
-              return <i class="fa fa-times text-danger" />
+              return <StatusIcon icon="action-close" class="text-danger" />
             }
           },
           actions: {

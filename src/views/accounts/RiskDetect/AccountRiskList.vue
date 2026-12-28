@@ -28,7 +28,7 @@
 </template>
 
 <script lang="jsx">
-import { ArrowRight } from '@element-plus/icons-vue'
+import SvgIcon from '@/components/Widgets/SvgIcon/index.vue'
 import AssetTreeTable from '@/components/Apps/AssetTreeTable/index.vue'
 import RiskHandleFormatter from './RiskHandlerFormatter/index.vue'
 import BatchResolveDialog from '@/views/accounts/RiskDetect/RiskHandlerFormatter/BatchResolveDialog.vue'
@@ -139,11 +139,7 @@ export default {
               const tag = (
                 <el-tag size="small" type="danger" effect="plain">
                   {row.risk.label}
-                  {repeated && (
-                    <el-icon aria-hidden="true">
-                      <ArrowRight />
-                    </el-icon>
-                  )}
+                  {repeated && <SvgIcon iconClass="tree-chevron" class="risk-chevron" />}
                 </el-tag>
               )
               if (!repeated) return tag
@@ -253,6 +249,9 @@ export default {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+}
+:deep(.repeated-risk-link .risk-chevron) {
+  font-size: 8px;
 }
 :deep(.repeated-risk-link:hover .el-tag) {
   background-color: var(--el-color-danger-light-9);

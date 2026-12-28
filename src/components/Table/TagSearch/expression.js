@@ -76,8 +76,35 @@ export function quoteValue(text, keywordSchema) {
     : text
 }
 
+// A pasted name and port can also be separated by a space, dash or colon.
+function protocolValue(value) {
+  return value.replace(/^(.+?)\s*(?:[-–—:：/]\s*|\s+)(\d+)$/u, '$1/$2')
+}
+
+// Match each part on the same endpoint, including partial name and port
+// combinations like "rd/38" for RDP/3389.
+export function protocolMatcher(text) {
+  const query = protocolValue(unquoteValue(text)).toLowerCase()
+  const [name, port] = query.split('/')
+  return (value, label) => {
+    if (port === undefined) {
+      return value.toLowerCase().includes(query) || label.toLowerCase().includes(query)
+    }
+    const [key, number] = value.split('/')
+    return (
+      number?.includes(port) &&
+      (key.toLowerCase().includes(name) || label.split('/')[0].toLowerCase().includes(name))
+    )
+  }
+}
+
+function searchValue(field, text) {
+  const value = unquoteValue(text)
+  return field.protocolPairs ? protocolValue(value) : value
+}
+
 export function choiceFor(field, text) {
-  return field.choiceNames?.names.get(unquoteValue(text).toLowerCase())
+  return field.choiceNames?.names.get(searchValue(field, text).toLowerCase())
 }
 
 // Whitespace only starts a new clause before a known field or an explicit AND.
@@ -340,7 +367,7 @@ export function parseExpression(text, schema) {
     if (key === 'search' && symbol !== ':') return { error: 'SearchInvalidExpression', field }
     const values = []
     for (const term of terms) {
-      const raw = unquoteValue(term.text)
+      const raw = searchValue(field, term.text)
       if (!raw.trim() || (key === 'search' && ['-', '^'].includes(term.text))) {
         return { error: 'SearchInvalidExpression', field }
       }
@@ -348,7 +375,8 @@ export function parseExpression(text, schema) {
       if (isChoice(field) && !choice) {
         return { error: 'SearchInvalidChoice', field, value: term.text }
       }
-      const value = String(choice?.value ?? raw)
+      // Suggestions whose names are already wire values preserve typed casing.
+      const value = field.catalogue?.namesOnly ? raw : String(choice?.value ?? raw)
       if (!validSearchValue(field, value)) {
         return {
           error: field.type === 'uuid' ? 'SearchInvalidUUID' : 'SearchInvalidExpression',

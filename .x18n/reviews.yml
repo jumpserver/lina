@@ -8160,6 +8160,36 @@ sources:
   MyTickets:
     pt_br: 1018dd22e6921d
     vi: 1018dd22e6921d
+  NavigationLayout.Sidebar:
+    es: 177db333aad5e1
+    fr: 177db333aad5e1
+    ja: 177db333aad5e1
+    ko: 177db333aad5e1
+    pt_br: 177db333aad5e1
+    ru: 177db333aad5e1
+    vi: 177db333aad5e1
+    zh: 177db333aad5e1
+    zh_hant: 177db333aad5e1
+  NavigationLayout.Tabs:
+    es: 1ffe12549fd89a
+    fr: 1ffe12549fd89a
+    ja: 1ffe12549fd89a
+    ko: 1ffe12549fd89a
+    pt_br: 1ffe12549fd89a
+    ru: 1ffe12549fd89a
+    vi: 1ffe12549fd89a
+    zh: 1ffe12549fd89a
+    zh_hant: 1ffe12549fd89a
+  NavigationLayout.Title:
+    es: 5c0498472238c
+    fr: 5c0498472238c
+    ja: 5c0498472238c
+    ko: 5c0498472238c
+    pt_br: 5c0498472238c
+    ru: 5c0498472238c
+    vi: 5c0498472238c
+    zh: 5c0498472238c
+    zh_hant: 5c0498472238c
   NeverExpires:
     es: 143b1032ffbbd3
     fr: 143b1032ffbbd3

@@ -85,7 +85,7 @@
         <div v-if="error" :id="menuId + '-error'" class="search-error" role="alert">
           {{ $tooltipText(error) }}
         </div>
-        <div v-if="loadingChoices && !items.length && !error" class="heading" role="status">
+        <div v-if="loading && !items.length && !error" class="heading" role="status">
           {{ $t('Loading') }}
         </div>
         <template v-for="section in sections" :key="section.kind">
@@ -117,8 +117,16 @@
               @click.stop="choose(item)"
             >
               <span class="suggestion-title">
+                <PlatformIcon
+                  v-if="item.platformLogo"
+                  :src="item.platformLogo"
+                  class="suggestion-icon choice-icon"
+                  width="14"
+                  height="14"
+                  draggable="false"
+                />
                 <img
-                  v-if="item.logo"
+                  v-else-if="item.logo"
                   :src="item.logo"
                   class="suggestion-icon choice-icon"
                   width="14"
@@ -155,7 +163,7 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, ref, useId, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue'
 import { useStore } from 'vuex'
 import { useZIndex } from 'element-plus'
 import { autoUpdate, computePosition, flip, hide, offset, shift, size } from '@floating-ui/dom'
@@ -175,6 +183,7 @@ import {
   matchingModes,
   parseExpression,
   quoteValue,
+  protocolMatcher,
   tokenize
 } from './expression'
 
@@ -247,6 +256,15 @@ const context = computed(() => {
   const raw = draft.value.slice(term.start, Math.min(term.end, pos)).trim()
   return { ...clause, term, raw, pos }
 })
+
+const catalogue = computed(() => {
+  const { field, pos, valueStart } = context.value
+  if (focused.value && !dismissed.value && !composing.value && pos >= valueStart) {
+    return field.catalogue
+  }
+})
+watch(catalogue, (source) => source?.load())
+const loading = computed(() => loadingChoices.value || !!catalogue.value?.pending)
 
 // Most choices come from OPTIONS. A lazy tree may need a server lookup for
 // nodes that have not yet been expanded. Typing must not change the sidebar.
@@ -452,11 +470,22 @@ const suggestions = computed(() => {
       { afterOr: true }
     )
     if (!raw || (candidates.length && !choiceFor(field, raw))) {
-      if (!isChoice(field) || !canOr(field, mode)) return candidates
+      if ((!isChoice(field) && !field.catalogue) || !canOr(field, mode)) return candidates
       alternatives = candidates.filter((item) => item.kind === 'field')
     }
   }
-  if (!keyword && !term.or && !raw && terms.length === 1 && acceptedPrefix.value !== valueStart) {
+  const typedMode =
+    field.catalogue &&
+    typedPrefix.value &&
+    (field.exclude || context.value.symbol !== ':' || mode !== 'exact')
+  if (
+    !keyword &&
+    !term.or &&
+    !raw &&
+    terms.length === 1 &&
+    acceptedPrefix.value !== valueStart &&
+    !typedMode
+  ) {
     const counterpart = field.allowExclude !== false && props.schema.pairs.get(field.value)
     const excludeMode = counterpart && {
       kind: 'mode',
@@ -501,9 +530,19 @@ const suggestions = computed(() => {
   if (field.tree && !raw) return []
   const results = []
   const multiple = canOr(field, mode)
-  if (field.children?.length) {
+  const choices = field.children || field.suggestions
+  if (choices?.length) {
     const complete = choiceFor(field, raw)
-    if (complete && raw && pos === term.textStart + term.text.length && !field.tree) return []
+    const matchPair = field.protocolPairs && protocolMatcher(raw)
+    if (
+      complete &&
+      raw &&
+      pos === term.textStart + term.text.length &&
+      !field.tree &&
+      (!field.protocolPairs || raw === complete.label)
+    ) {
+      return []
+    }
     // An OR continuation can span the automatic split after the second join.
     // Hide values already picked on either side when editing the same field.
     const { clauses } = parsed.value
@@ -512,7 +551,7 @@ const suggestions = computed(() => {
     const used = new Set(
       existing.filter((entry) => entry !== term).map((entry) => choiceFor(field, entry.text)?.value)
     )
-    for (const child of field.children) {
+    for (const child of choices) {
       if (used.has(child.value)) continue
       const label = field.choiceNames.labels.get(String(child.value))
       if (field.tree) {
@@ -521,11 +560,18 @@ const suggestions = computed(() => {
         ) {
           continue
         }
-      } else if (!complete && !matches({ value: child.value, label }, raw)) continue
+      } else if (
+        matchPair
+          ? !matchPair(child.value, label)
+          : !complete && !matches({ value: child.value, label }, raw)
+      ) {
+        continue
+      }
       results.push({
         kind: 'choice',
-        icon: choiceIcon(field, child.value),
-        logo: choiceLogo(field, child.value),
+        icon: field.protocolPairs ? undefined : choiceIcon(field, child.value),
+        platformLogo: child.platformLogo,
+        logo: field.protocolPairs ? undefined : choiceLogo(field, child.value),
         label,
         value: String(child.value),
         multiple,
@@ -595,7 +641,7 @@ const open = computed(
     focused.value &&
     !dismissed.value &&
     !composing.value &&
-    (!!error.value || loadingChoices.value || items.value.length > 0)
+    (!!error.value || loading.value || items.value.length > 0)
 )
 watch(
   () => focused.value || !!draft.value,
@@ -836,6 +882,19 @@ async function submit(text = draft.value) {
   if (composing.value) return
   focus()
   if (!text.trim()) return
+  // A pasted expression can be submitted before its display names have
+  // resolved. Reuse any in-flight requests and ignore a superseded draft.
+  if (text === draft.value) {
+    const requests = parsed.value.clauses
+      .map(({ field }) => field.catalogue)
+      .filter((source) => source && !source.namesOnly && !source.items)
+      .map((source) => source.load())
+    if (requests.length) {
+      await Promise.all(requests)
+      await nextTick()
+      if (draft.value !== text || dismissed.value) return
+    }
+  }
   let result = parseExpression(text, props.schema)
   if (result.error === 'SearchInvalidChoice' && result.field.search) {
     const loaded = await lookup(result.field, result.value)

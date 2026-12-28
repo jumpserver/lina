@@ -83,6 +83,7 @@ export default {
   },
   emits: ['loaded'],
   inject: {
+    getProtocolOptions: { default: null },
     getTreeColumnLayout: { default: null }
   },
   props: {
@@ -711,7 +712,12 @@ export default {
       this.iConfig = { ...this.iConfig, columns }
     },
     generateTotalColumns(filters) {
-      const generator = new TableColumnsGenerator(this.config, this.meta, filters)
+      const generator = new TableColumnsGenerator(
+        this.config,
+        this.meta,
+        filters,
+        this.getProtocolOptions
+      )
       this.totalColumns = generator.generateColumns()
       for (const column of this.totalColumns) {
         if (this.singleChoiceFields.includes(column.prop)) delete column.multiLookup

@@ -91,6 +91,7 @@ import { computed, inject, provide, useTemplateRef } from 'vue'
 import IBox from '@/components/Common/IBox/index.vue'
 import TableAction from './TableAction/index.vue'
 import AutoDataTable from '../AutoDataTable/index.vue'
+import { protocolOptions } from '../AutoDataSearch/nameOptions'
 import { getSelectionColumnWidth } from '../AutoDataTable/column-width'
 import TableSkeleton from '../TableSkeleton.vue'
 import { conflictKeys, fieldKey, fieldKeys, matchingModes } from '../TagSearch/expression'
@@ -106,7 +107,7 @@ import {
   loadColumnChoices
 } from '../columnFilters.js'
 import { orGroups } from '../TagSearch/fields.js'
-import { compileAlternatives } from '../TagSearch/logic.js'
+import { compileAlternatives, maxOrTerms } from '../TagSearch/logic.js'
 import { getRecentDateRange } from '@/utils/common/time'
 import { normalizeQuery } from '../DataTable/compenents/el-data-table/utils/query'
 import isFalsey from '@/components/Table/DataTable/compenents/el-data-table/utils/is-falsey'
@@ -144,6 +145,8 @@ export default {
   ],
   provide() {
     return {
+      // The header and search editor share one lazy catalogue per list URL.
+      getProtocolOptions: () => this.protocolCatalogue,
       // A new editor submission replaces standalone filters on the same keys.
       columnOrTermCount: (replaced) => countColumnAlternatives(this.columnParams.groups, replaced)
     }
@@ -289,6 +292,9 @@ export default {
         ...this.filterQuery,
         ...this.columnQuery
       }
+    },
+    protocolCatalogue() {
+      return protocolOptions(this.tableUrl)
     },
     staticSearchFields() {
       const fields = new Set()
@@ -699,7 +705,7 @@ export default {
       const columns = {}
       for (const { key, value } of preset?.columnFilters || []) {
         const column = available.find((col) => col.prop === key)
-        if (column?.platformFilter && !(await loadColumnChoices(column, this.$store))) return false
+        if (!(await loadColumnChoices(column, this.$store))) return false
         const values = Array.isArray(value) ? value : [value]
         if (
           Array.isArray(value) &&
@@ -758,6 +764,9 @@ export default {
       this.$refs.dataTable?.$refs.dataTable?.search(merged, true)
     },
     validColumnSelection(selection, tags) {
+      if (Array.isArray(selection.protocols) && selection.protocols.length > maxOrTerms) {
+        return false
+      }
       const { groups } = columnFilterParams(selection, this.$refs.dataTable?.totalColumns || [])
       return !groups.length || !compileAlternatives(tags, countColumnAlternatives(groups)).error
     },

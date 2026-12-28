@@ -127,18 +127,11 @@
         >
           <el-icon><EditPen /></el-icon>
         </button>
-        <button
+        <CopyButton
           v-if="message.content"
-          :class="['message-action', 'message-action--copy', { 'is-success': copied }]"
-          type="button"
-          :aria-label="copied ? t('ChatAICopied') : t('Copy')"
-          v-button-tooltip="copied ? t('ChatAICopied') : t('Copy')"
-          @click="copyMessage"
-        >
-          <el-icon
-            ><svg-icon v-if="copied" icon-class="tree-check" /><CopyDocument v-else
-          /></el-icon>
-        </button>
+          class="message-action message-action--copy"
+          :value="message.content"
+        />
         <button
           v-if="
             message.role === 'assistant' &&
@@ -189,7 +182,6 @@ import { computed, onBeforeUnmount, ref } from 'vue'
 import {
   ArrowLeft,
   ArrowRight,
-  CopyDocument,
   Document,
   EditPen,
   Loading,
@@ -199,7 +191,6 @@ import {
 import { useI18n } from 'vue-i18n'
 
 import { fetchChatAIArtifact } from '@/api/chatAi'
-import { copyText } from '@/utils/common/index'
 import { message as flashMessage } from '@/utils/vue/message'
 import ApprovalCard from './ApprovalCard.vue'
 import AuthenticatedImage from './AuthenticatedImage.vue'
@@ -250,10 +241,8 @@ const emit = defineEmits([
   'cancel-approval'
 ])
 const { t } = useI18n()
-const copied = ref(false)
 const downloadingAttachment = ref('')
 const downloadObjectUrls = new Set()
-let copyTimer = null
 const editing = ref(false)
 const editor = ref(null)
 const draftContent = ref('')
@@ -295,14 +284,7 @@ function formatTime(value) {
   ).format(date)
 }
 
-async function copyMessage() {
-  if (copyTimer) window.clearTimeout(copyTimer)
-  copied.value = await copyText(props.message.content)
-  if (copied.value) copyTimer = window.setTimeout(() => (copied.value = false), 2000)
-}
-
 onBeforeUnmount(() => {
-  if (copyTimer) window.clearTimeout(copyTimer)
   for (const url of downloadObjectUrls) URL.revokeObjectURL(url)
   downloadObjectUrls.clear()
 })
@@ -756,7 +738,7 @@ function formatFileSize(size) {
       opacity: 0.45;
     }
 
-    &.is-success {
+    &.is-copied {
       color: var(--ai-primary-dark, #148f76);
       background: var(--ai-primary-light, #e8f7f3);
     }

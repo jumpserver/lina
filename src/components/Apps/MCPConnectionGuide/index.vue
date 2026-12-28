@@ -21,9 +21,9 @@
     <div v-if="publicURL" class="connection-url">
       <span>{{ $t('MCPPublicURL') }}</span>
       <code>{{ publicURL }}</code>
-      <el-button :disabled="!canConnect" @click="copy(publicURL)">
+      <CopyButton as="el-button" :disabled="!canConnect" :value="publicURL">
         {{ $t('Copy') }}
-      </el-button>
+      </CopyButton>
     </div>
     <p v-if="canConnect && /^https:/i.test(publicURL)" class="guide-description">
       {{ $t('MCPSelfSignedCertificateHelp') }}
@@ -34,9 +34,9 @@
       <div class="connection-config agent-setup">
         <div class="config-toolbar">
           <span>{{ $t('MCPAgentSetupInstructions') }}</span>
-          <el-button :disabled="!canConnect" @click="copy(agentSetupPrompt)">
+          <CopyButton as="el-button" :disabled="!canConnect" :value="agentSetupPrompt">
             {{ $t('MCPCopyForAgent') }}
-          </el-button>
+          </CopyButton>
         </div>
         <pre>{{ agentSetupPrompt }}</pre>
       </div>
@@ -46,9 +46,9 @@
     <div v-if="publicURL" class="connection-config">
       <div class="config-toolbar">
         <span>{{ $t('MCPConnectionConfig') }}</span>
-        <el-button :disabled="!canConnect" @click="copy(codexCommands)">
+        <CopyButton as="el-button" :disabled="!canConnect" :value="codexCommands">
           {{ $t('Copy') }}
-        </el-button>
+        </CopyButton>
       </div>
       <pre><code>{{ codexCommands }}</code></pre>
     </div>
@@ -67,7 +67,6 @@
 
 <script>
 import { IBox } from '@/components'
-import { copy } from '@/utils/common/index'
 
 export default {
   name: 'MCPConnectionGuide',
@@ -99,8 +98,7 @@ export default {
         'codex mcp list'
       ].join('\n')
     }
-  },
-  methods: { copy }
+  }
 }
 </script>
 

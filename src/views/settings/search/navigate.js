@@ -89,8 +89,12 @@ function findTarget(root, entry) {
 
 function showTarget(root, entry, keyboard) {
   const atTop = entry.type === 'tab' || entry.type === 'page'
+  const heading = root.closest('.page')?.querySelector('.page-heading-left')
   const target = atTop
-    ? root.closest('.page')?.querySelector('.page-title-trigger, .page-title-wrap')
+    ? heading?.querySelector('.tab-page-more__trigger.is-active') ||
+      heading?.querySelector(
+        '[role="tab"][aria-selected="true"], .page-title-trigger, .page-title-wrap'
+      )
     : findTarget(root, entry)
   if (atTop || !target) {
     root.scrollTop = 0
@@ -122,7 +126,8 @@ function showTarget(root, entry, keyboard) {
       inlineOutset = 0
     }
   }
-  highlightSetting(target, { hold: 1200, inlineOutset })
+  const label = atTop && target.querySelector('.tab-page-label')
+  highlightSetting(label || target, { hold: 1200, inlineOutset })
 }
 
 function contentReady(root, entry) {

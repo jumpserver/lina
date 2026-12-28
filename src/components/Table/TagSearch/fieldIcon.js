@@ -138,7 +138,7 @@ const icons = {
   protocol: 'nav-plug',
   protocols: 'nav-plug',
   port: 'tree-ports',
-  methods: 'action-connect',
+  methods: 'nav-monitor',
   client: 'nav-monitor',
   instance: 'nav-server',
   external: 'tree-cloud',
@@ -489,7 +489,7 @@ const choiceIcons = {
 
 export function choiceIcon(field, value) {
   if (field.tree) return 'nav-folder'
-  const key = positiveKey(fieldKey(field.value))
+  const key = field.value === 'protocols' ? 'protocol' : positiveKey(fieldKey(field.value))
   const token = String(value).toLowerCase()
   if (token === 'true' || token === 'false') {
     if (key === 'is_locked' || key === 'is_login_blocked') {

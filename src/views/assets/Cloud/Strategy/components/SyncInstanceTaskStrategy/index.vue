@@ -71,7 +71,7 @@ export default {
                   onClick: this.handleAttrEdit({ row, col, cellValue, index })
                 }),
                 h(ElButton, {
-                  icon: 'Minus',
+                  icon: () => h(SvgIcon, { iconClass: 'action-minus' }),
                   size: 'small',
                   style: { flexShrink: 0 },
                   type: 'danger',

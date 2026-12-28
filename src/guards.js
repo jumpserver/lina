@@ -1,5 +1,7 @@
 /* eslint-disable no-unused-vars */
 import router from './router'
+import { ElMessageBox } from 'element-plus'
+import { isNavigationFailure, NavigationFailureType } from 'vue-router'
 import 'nprogress/nprogress.css' // progress bar style
 import { loadOpenSettings, startup } from '@/utils/startup'
 import { waitForWebSessionUnlock } from '@/composables/useWebSessionLock'
@@ -12,11 +14,31 @@ import { isPageLoadError } from '@/libs/errors/page-load'
 import { message } from '@/utils/vue/message'
 import { withoutTransientTree } from '@/utils/vue/treeQuery'
 
-router.onError((error) => {
+let pendingRoute
+
+router.onError(async (error, to, from) => {
   console.error('Route navigation error:', error)
-  if (isPageLoadError(error)) {
+  if (!isPageLoadError(error)) return
+  if (!store.getters.isMobile || !from.matched.length) {
     message.error(i18n.t('PageLoadErrorMsg'))
+    return
   }
+  // Ignore a failed import after the user selected another page.
+  if (pendingRoute !== to) return
+  try {
+    await ElMessageBox.confirm(i18n.t('PageLoadErrorMsg'), i18n.t('LoadFailed'), {
+      confirmButtonText: i18n.t('Refresh'),
+      cancelButtonText: i18n.t('Cancel'),
+      type: 'warning'
+    })
+  } catch {
+    return
+  }
+  if (pendingRoute !== to || router.currentRoute.value !== from) return
+  // WebKit remembers a failed dynamic import for the lifetime of the document.
+  // Only reload on explicit confirmation, at the requested URL including its tab.
+  router.options.history.push(to.fullPath)
+  window.location.reload()
 })
 
 function beforeRouteChange(to, from) {
@@ -28,8 +50,7 @@ router.beforeEach(async (to, from) => {
   // the tree. Pasted links have no such marker and retain their filters.
   const page = withoutTransientTree(to)
   if (page) return page
-  // start progress bar
-  // NProgress.start()
+  pendingRoute = to
   try {
     // Public branding may load while locked, but must not delay an unlocked session.
     void loadOpenSettings()
@@ -81,6 +102,13 @@ function setPageTitle() {
 }
 
 router.afterEach(async (to, from, failure) => {
+  if (
+    !failure ||
+    pendingRoute === to ||
+    isNavigationFailure(failure, NavigationFailureType.duplicated)
+  ) {
+    pendingRoute = null
+  }
   if (failure) return
   // finish progress bar
   await setPageTitle()

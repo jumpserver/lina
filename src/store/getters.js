@@ -19,6 +19,7 @@ const getters = {
   },
   currentRole: (state) => state.users.currentRole,
   currentUser: (state) => state.users.profile,
+  navigationLayout: (state) => state.users.navigationLayout,
   currentViewRoute: (state) => state.permission.currentViewRoute,
   viewRoutes: (state) => state.permission.addRoutes,
   publicSettings: (state) => state.settings.publicSettings,

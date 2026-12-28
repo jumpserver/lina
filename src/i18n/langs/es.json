@@ -5801,5 +5801,10 @@
   "LabelResourceUndo": "Deshacer",
   "LabelResourceUndoSelectAll": "Deshacer solo la última selección de todos los recursos",
   "LabelResourceUndoClear": "Deshacer solo la última eliminación de la selección",
-  "FilterACLs": "Reglas de filtrado"
+  "FilterACLs": "Reglas de filtrado",
+  "NavigationLayout": {
+    "Title": "Diseño de navegación",
+    "Sidebar": "Barra lateral",
+    "Tabs": "Pestañas superiores"
+  }
 }

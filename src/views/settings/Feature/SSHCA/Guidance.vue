@@ -17,9 +17,14 @@
         }}</span>
         <code>{{ result.key }}</code>
         <div class="key-actions">
-          <el-button class="settings-manage-button" size="small" @click="copy(result.key)">
-            <el-icon><CopyDocument /></el-icon><span>{{ t('Copy') }}</span>
-          </el-button>
+          <CopyButton
+            as="el-button"
+            class="settings-manage-button"
+            size="small"
+            :value="result.key"
+          >
+            {{ t('Copy') }}
+          </CopyButton>
           <el-button class="settings-manage-button" size="small" @click="download">
             <el-icon><Download /></el-icon><span>{{ t('DownloadCAPublicKey') }}</span>
           </el-button>
@@ -61,15 +66,7 @@
           <div v-for="command in step.commands" :key="command.value" class="command-line">
             <small v-if="command.note">{{ t(command.note) }}</small>
             <code v-else>{{ command.value }}</code>
-            <button
-              type="button"
-              class="command-copy"
-              v-button-tooltip="t('Copy')"
-              :aria-label="t('Copy') + ' ' + command.value"
-              @click="copy(command.value)"
-            >
-              <el-icon><CopyDocument /></el-icon>
-            </button>
+            <CopyButton cell :value="command.value" :label="command.value" />
           </div>
         </li>
       </ol>
@@ -83,7 +80,7 @@
 <script setup>
 import { useI18n } from 'vue-i18n'
 import { SettingsCard } from '@/components/Settings'
-import { copy, downloadText } from '@/utils/common/index'
+import { downloadText } from '@/utils/common/index'
 
 const props = defineProps({
   result: { type: Object, default: null },
@@ -188,26 +185,6 @@ code {
   justify-content: space-between;
   gap: 8px;
   padding: 6px 6px 6px 10px;
-}
-.command-copy {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: 22px;
-  height: 22px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--list-corner-radius, 4px);
-  background: transparent;
-  color: var(--el-text-color-regular);
-  font-size: 14px;
-  cursor: pointer;
-  &:hover {
-    background: var(--el-fill-color);
-  }
-  &:active {
-    background: var(--el-fill-color-darker);
-  }
 }
 .key-source,
 small,

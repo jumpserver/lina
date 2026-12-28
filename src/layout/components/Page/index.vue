@@ -1,7 +1,20 @@
 <template>
   <div :class="{ 'no-title': noTitle, 'page--content-centered': pageContentCentered }" class="page">
     <PageHeading v-if="showHeading" class="disabled-when-print page-head">
-      <slot name="title">
+      <component
+        :is="TabBar"
+        v-if="headingTabs"
+        :aria-label="menuHeading.title"
+        :items="headingTabs"
+        :active="menuHeading.active"
+        :select-tab="switchTab"
+        :help-action="helpAction"
+        :help-button-attrs="helpButtonAttrs"
+        :toggle-help="toggleHelp"
+        inline
+        page-arrows
+      />
+      <slot v-else name="title">
         <span v-if="iTitle && menuIcon" class="page-title-icon" aria-hidden="true">
           <svg-icon :icon-class="menuIcon" />
         </span>
@@ -18,7 +31,7 @@
             <span class="page-title-separator">/</span>
           </template>
           <el-dropdown
-            v-if="menuHeading?.alternatives.length"
+            v-if="menuHeading?.alternatives?.length"
             :key="menuHeading.index"
             class="page-title-switch"
             :trigger="titleTrigger"
@@ -105,6 +118,7 @@
 </template>
 
 <script>
+import TabBar from '../TabPage/TabBar.vue'
 import { inject, unref } from 'vue'
 import PageHeading from './PageHeading'
 import PageContent from './PageContent'
@@ -173,6 +187,7 @@ export default {
   },
   setup() {
     return {
+      TabBar,
       titleMenuProps: bulkActionMenuProps,
       drawerHeader: inject(DRAWER_HEADER_CONTEXT, null),
       sidebarTabs: inject('sidebarTabs', null)
@@ -187,6 +202,7 @@ export default {
       this.$route.meta?.fullPath ||
       this.$route.path
     return {
+      ownerPath: this.$route.path,
       titleTrigger: 'hover',
       helpScope: `pageHelp:${owner}`
     }
@@ -212,8 +228,18 @@ export default {
       return title
     },
     menuHeading() {
-      if (unref(this.drawerContentRuntime)?.isDrawer || this.keepTitleCase) return null
+      if (
+        unref(this.drawerContentRuntime)?.isDrawer ||
+        this.keepTitleCase ||
+        this.$route.path !== this.ownerPath
+      ) {
+        return null
+      }
       return this.sidebarTabs?.getMenu().heading
+    },
+    headingTabs() {
+      if (this.disabled || this.$slots.title) return null
+      return this.menuHeading?.tabs?.map((item) => ({ ...item, name: item.tab, label: item.title }))
     },
     titleParents() {
       const parents = this.menuHeading?.parents || []
@@ -255,7 +281,13 @@ export default {
       }
     },
     headingHelp() {
-      if (!this.helpButtonAttrs || this.hideHeadingHelp || this.disabled || this.noTitle) {
+      if (
+        (this.headingTabs && this.helpTab) ||
+        !this.helpButtonAttrs ||
+        this.hideHeadingHelp ||
+        this.disabled ||
+        this.noTitle
+      ) {
         return null
       }
       return {
@@ -277,6 +309,11 @@ export default {
     }
   },
   methods: {
+    switchTab(name) {
+      if (name === this.menuHeading.active) return
+      const page = this.menuHeading.tabs.find((item) => item.tab === name && !item.disabled)
+      if (page) return this.switchPage(page)
+    },
     switchPage(item) {
       return this.$router.push(this.sidebarTabs.location(item))
     },
