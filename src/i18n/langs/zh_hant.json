@@ -349,7 +349,7 @@
   "BelongAll": "同時包含",
   "BelongTo": "任意包含",
   "Bind": "綁定",
-  "BindLabel": "關聯標籤",
+  "BindLabel": "設定標籤",
   "BindResource": "關聯資源",
   "BindSuccess": "綁定成功",
   "BiometricFeatures": "生物特徵",
@@ -3961,7 +3961,6 @@
   "AssetType": "資產類型",
   "AuthorizedAccess": "授權接入",
   "AuthorizedAccountsCount": "已授權帳號：{count}",
-  "BackToClientAccessList": "返回",
   "BackToList": "返回列表",
   "BaseAssetAclList": "登入資產 ACL",
   "BaseCommandFilterAclList": "命令過濾",
@@ -5736,7 +5735,7 @@
   "LabelFilterSearch": "搜尋標籤名稱或值",
   "MoreSearch": "更多搜尋",
   "SearchHintAnd": "且",
-  "SearchAsText": "按原文搜尋「{text}」",
+  "SearchAsText": "原文搜尋",
   "SearchInvalidFieldChoice": "請為「{field}」選擇有效值",
   "QuickFilterHelp": {
     "UserInvalid": "使用者已停用（未啟用）或已超過使用者有效期。僅密碼過期或登入遭鎖定不算無效",
@@ -5799,5 +5798,11 @@
   "PersonalCredentialListHelpMessage": "個人憑據僅供您本人使用。下次透過相同通訊協定連接同一資產時，可直接選用已儲存的密碼、SSH 私鑰或權杖。<br>您可以在此建立憑據，也可以在 Web 終端的「連線設定」中勾選「儲存個人憑據」。已有相符的憑據時，該選項會顯示為「更新個人憑據」。",
   "RiskFirstDetected": "首次偵測到{risk}",
   "RiskDetectedAgain": "再次偵測到{risk}",
-  "RiskReview": "風險審查"
+  "RiskReview": "風險審查",
+  "LabelResourceSearchScope": "搜尋範圍",
+  "LabelResourceSearchSelected": "僅已選",
+  "LabelResourceSearchUnselected": "僅未選",
+  "LabelResourceUndo": "復原",
+  "LabelResourceUndoSelectAll": "只復原上一次的全選",
+  "LabelResourceUndoClear": "只復原上一次的清除"
 }

@@ -3420,10 +3420,6 @@ sources:
     vi: 1a94e8716f6c
     zh: 1a94e8716f6c
     zh_hant: 1a94e8716f6c
-  BackToClientAccessList:
-    fr: 1cc015fb4b38b1
-    pt_br: 1cc015fb4b38b1
-    vi: 1cc015fb4b38b1
   BackToList:
     fr: 1b7aa1317c767e
     pt_br: 1b7aa1317c767e
@@ -3444,15 +3440,15 @@ sources:
     pt_br: 54f2e3910d34c
     vi: 54f2e3910d34c
   BindLabel:
-    es: 1f35106f5564ce
-    fr: 1f35106f5564ce
-    ja: 1f35106f5564ce
-    ko: 1f35106f5564ce
-    pt_br: 1f35106f5564ce
-    ru: 1f35106f5564ce
-    vi: 1f35106f5564ce
-    zh: 1f35106f5564ce
-    zh_hant: 1f35106f5564ce
+    es: 95a118a0cffd5
+    fr: 95a118a0cffd5
+    ja: 95a118a0cffd5
+    ko: 95a118a0cffd5
+    pt_br: 95a118a0cffd5
+    ru: 95a118a0cffd5
+    vi: 95a118a0cffd5
+    zh: 95a118a0cffd5
+    zh_hant: 95a118a0cffd5
   BlockedIPS:
     es: 67653e20ecf
     pt_br: 67653e20ecf
@@ -7022,6 +7018,66 @@ sources:
     vi: b1934407a9ae
     zh: b1934407a9ae
     zh_hant: b1934407a9ae
+  LabelResourceSearchScope:
+    es: 110ee1af62375c
+    fr: 110ee1af62375c
+    ja: 110ee1af62375c
+    ko: 110ee1af62375c
+    pt_br: 110ee1af62375c
+    ru: 110ee1af62375c
+    vi: 110ee1af62375c
+    zh: 110ee1af62375c
+    zh_hant: 110ee1af62375c
+  LabelResourceSearchSelected:
+    es: 1bc5f177f90fab
+    fr: 1bc5f177f90fab
+    ja: 1bc5f177f90fab
+    ko: 1bc5f177f90fab
+    pt_br: 1bc5f177f90fab
+    ru: 1bc5f177f90fab
+    vi: 1bc5f177f90fab
+    zh: 1bc5f177f90fab
+    zh_hant: 1bc5f177f90fab
+  LabelResourceSearchUnselected:
+    es: 4fd89441424ce
+    fr: 4fd89441424ce
+    ja: 4fd89441424ce
+    ko: 4fd89441424ce
+    pt_br: 4fd89441424ce
+    ru: 4fd89441424ce
+    vi: 4fd89441424ce
+    zh: 4fd89441424ce
+    zh_hant: 4fd89441424ce
+  LabelResourceUndo:
+    es: ab822a1baab7f
+    fr: ab822a1baab7f
+    ja: ab822a1baab7f
+    ko: ab822a1baab7f
+    pt_br: ab822a1baab7f
+    ru: ab822a1baab7f
+    vi: ab822a1baab7f
+    zh: ab822a1baab7f
+    zh_hant: ab822a1baab7f
+  LabelResourceUndoClear:
+    es: 17ae2d8643cef4
+    fr: 17ae2d8643cef4
+    ja: 17ae2d8643cef4
+    ko: 17ae2d8643cef4
+    pt_br: 17ae2d8643cef4
+    ru: 17ae2d8643cef4
+    vi: 17ae2d8643cef4
+    zh: 17ae2d8643cef4
+    zh_hant: 17ae2d8643cef4
+  LabelResourceUndoSelectAll:
+    es: e0cefb8580b38
+    fr: e0cefb8580b38
+    ja: e0cefb8580b38
+    ko: e0cefb8580b38
+    pt_br: e0cefb8580b38
+    ru: e0cefb8580b38
+    vi: e0cefb8580b38
+    zh: e0cefb8580b38
+    zh_hant: e0cefb8580b38
   LabelTree:
     es: 1216b6e871848a
     fr: 1216b6e871848a
@@ -11948,15 +12004,15 @@ sources:
     zh: 18479cbeeffbec
     zh_hant: 18479cbeeffbec
   SearchAsText:
-    es: 8f1f5fdec5291
-    fr: 8f1f5fdec5291
-    ja: 8f1f5fdec5291
-    ko: 8f1f5fdec5291
-    pt_br: 8f1f5fdec5291
-    ru: 8f1f5fdec5291
-    vi: 8f1f5fdec5291
-    zh: 8f1f5fdec5291
-    zh_hant: 8f1f5fdec5291
+    es: 21a5a226fd9cd
+    fr: 21a5a226fd9cd
+    ja: 21a5a226fd9cd
+    ko: 21a5a226fd9cd
+    pt_br: 21a5a226fd9cd
+    ru: 21a5a226fd9cd
+    vi: 21a5a226fd9cd
+    zh: 21a5a226fd9cd
+    zh_hant: 21a5a226fd9cd
   SearchByNameOrKey:
     fr: 15af63ac936f80
     pt_br: 15af63ac936f80

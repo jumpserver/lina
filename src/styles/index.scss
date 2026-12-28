@@ -11,6 +11,7 @@
 
 :root {
   --dropdown-inset: #{dropdown.$padding-x};
+  --dropdown-panel-radius: 8px;
 }
 
 body {
@@ -40,6 +41,17 @@ html {
   // Match the Element Plus submenu collapse (e.g. Access Control).
   --panel-slide: var(--el-transition-duration, 300ms) ease-in-out;
   --page-heading-height: 50px;
+  --page-heading-font-size: 14px;
+  --page-heading-font-weight: 500;
+  --page-heading-title-color: #000;
+  --page-heading-icon-size: 16px;
+  --page-heading-icon-inset: 10px;
+  --page-heading-icon-gap: 8px;
+  --page-heading-icon-color: color-mix(
+    in srgb,
+    var(--el-text-color-regular) 55%,
+    var(--el-text-color-primary, #303133)
+  );
   --page-heading-hover-bg: #f4f4f4;
   --dropdown-hover-bg: var(--sidebar-hover-bg);
   --dropdown-pressed-bg: rgb(128 128 128 / 22%);
@@ -49,7 +61,12 @@ html {
   background-color: var(--page-background-color, #fff);
   color-scheme: light dark;
 
+  @supports not (color: color-mix(in srgb, black, white)) {
+    --page-heading-icon-color: var(--el-text-color-regular);
+  }
+
   &.dark {
+    --page-heading-title-color: #fff;
     --page-heading-hover-bg: var(--el-fill-color-light);
   }
 }
@@ -424,7 +441,7 @@ input[type='file'] {
 }
 
 .el-pagination {
-  --el-pagination-border-radius: var(--list-compact-radius, 3px);
+  --el-pagination-border-radius: var(--list-corner-radius, 4px);
   overflow: auto;
 
   .el-pagination__sizes .el-select__wrapper {
@@ -432,9 +449,36 @@ input[type='file'] {
   }
 }
 
+// Target the panel and its painted surface, keeping controls and menu items at 4px.
+.el-popper:is(
+  .el-dropdown__popper,
+  .el-select__popper,
+  .el-autocomplete__popper,
+  .el-cascader__dropdown,
+  .el-picker__popper,
+  .el-color-picker__panel,
+  .el-mention__popper,
+  .el-table-filter,
+  .dropdown-panel
+) {
+  --el-popper-border-radius: var(--dropdown-panel-radius);
+  border-radius: var(--dropdown-panel-radius);
+}
+
+.el-dropdown__popper .el-dropdown-menu,
+.el-select__popper .el-select-dropdown,
+.el-autocomplete__popper .el-autocomplete-suggestion,
+.el-picker__popper .el-time-panel {
+  border-radius: var(--dropdown-panel-radius);
+}
+
+.el-popper.el-cascader__dropdown,
+.el-cascader__dropdown .el-cascader-panel {
+  --el-cascader-menu-radius: var(--dropdown-panel-radius);
+}
+
 .el-popper.list-page-size-options {
   --page-size-option-height: 26px;
-  border-radius: 6px;
 
   @media (any-pointer: coarse) {
     --page-size-option-height: 32px;
@@ -528,7 +572,6 @@ input[type='file'] {
   overflow: auto;
   overscroll-behavior: contain;
   border: 1px solid var(--el-border-color-light);
-  border-radius: var(--list-corner-radius, 4px);
   background: var(--el-bg-color-overlay);
   box-shadow: 0 2px 8px rgb(31 35 40 / 9%);
 
@@ -871,6 +914,24 @@ input[type='file'] {
     padding: 6px 0;
   }
 
+  td.amount-link-column .el-link:not(.is-disabled) {
+    @include mixin.cell-link-hit-area;
+
+    // Keep the value's own popover target above the extended click area.
+    .el-link__inner {
+      position: relative;
+    }
+
+    &::after {
+      display: none;
+    }
+
+    &:is(:hover, :focus-visible) .el-link__inner {
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+  }
+
   th:not(:first-child):not(:last-child) > .cell,
   td:not(:first-child):not(:last-child) > .cell {
     padding-left: 8px;
@@ -946,6 +1007,14 @@ input[type='file'] {
   }
 
   &[data-reordering-columns] {
+    // Match the sticky header used for long tables. WebKit ignores relative
+    // positioning on thead, which would leave the line behind hovered cells.
+    &:not(.el-table--scrollable-y) .el-table__body-header {
+      position: sticky;
+      top: 0;
+      z-index: calc(var(--el-table-index) + 2);
+    }
+
     th.is-column-resizable-header:not([data-column-drop])::after {
       visibility: hidden;
     }
@@ -1160,7 +1229,6 @@ a.el-link.el-link--info.is-hover-underline:hover:after {
 
   .el-dropdown-menu {
     padding: 8px var(--dropdown-inset);
-    border-radius: 4px;
   }
 
   .el-dropdown-menu__item {
@@ -1698,6 +1766,25 @@ body .el-message-box {
   --el-messagebox-border-radius: var(--dialog-corner-radius);
 }
 
+// Only dim modal dialogs. Drawers and non-modal panels keep their own surfaces.
+html.dark .el-overlay:has(> .el-overlay-dialog, > .el-overlay-message-box) {
+  background-color: var(--el-overlay-color-light);
+
+  > .el-overlay-dialog > .el-dialog,
+  > .el-overlay-message-box > .el-message-box {
+    background-color: var(--el-bg-color-overlay);
+    box-shadow:
+      0 0 0 var(--dialog-outline-width, 1px) var(--el-border-color-light),
+      0 12px 36px rgb(0 0 0 / 45%),
+      0 2px 8px rgb(0 0 0 / 24%);
+
+    // These panels already have a border.
+    &:is(.search-modal, .announcement-dialog) {
+      --dialog-outline-width: 0px;
+    }
+  }
+}
+
 // Only the hover surface changes. Override Element Plus' themed close icon
 // in both the shared Dialog and dialogs mounted directly by feature pages.
 .el-dialog .el-dialog__headerbtn,
@@ -1885,11 +1972,17 @@ body .el-message-box {
     background: transparent;
   }
 
-  &:enabled:not(.is-disabled, .is-loading) {
+  &:enabled:not(.is-disabled, .is-loading, [aria-disabled='true']) {
     color: var(--el-text-color-regular);
 
     &:is(:hover, :focus-visible, :active) {
       color: var(--el-text-color-primary);
+    }
+
+    &:hover > span {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
     }
   }
 }

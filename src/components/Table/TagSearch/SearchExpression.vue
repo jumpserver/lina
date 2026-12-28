@@ -557,13 +557,12 @@ const items = computed(() => {
     caret.value === draft.value.length &&
     acceptedPrefix.value < 0
   if (!error.value && !prefix) return rows
-  const text = draft.value.trim()
   return [
     ...rows,
     {
       kind: 'literal',
-      value: text,
-      label: i18n.t('SearchAsText', { text }),
+      value: draft.value.trim(),
+      label: i18n.t('SearchAsText'),
       icon: 'search'
     }
   ]
@@ -1123,19 +1122,12 @@ defineExpose({ focus, reset, edit })
   }
 }
 kbd {
-  @include mixin.search-shortcut;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 4px;
+  @include mixin.search-shortcut-key;
 }
 .tag-search-field-popper {
   @include menu.colors;
   @include syntax.join-palette;
-  @include menu.panel(8px);
+  @include menu.panel;
   $row-inset: 8px;
   --field-menu-max-width: min(350px, 100vw - 16px);
   position: fixed;

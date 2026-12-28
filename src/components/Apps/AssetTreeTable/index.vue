@@ -532,8 +532,14 @@ export default {
       const base = view?.getListUrl?.() || this.treeSetting.url || this.url
       this.updateTableUrl(this.appendTreeUrlQuery(base))
     },
-    updateTableUrl(url) {
+    updateTableUrl(url, refresh = false) {
       const treeList = this.$refs.TreeList
+      // A move can change the selected node's assets without changing the URL.
+      if (refresh && url === treeList?.iTableConfig?.url) {
+        if (this.treeSetting.reloadList) this.treeSetting.reloadList()
+        else this.reloadTable()
+        return
+      }
       if (treeList?.handleUrlChange) {
         treeList.handleUrlChange(url)
       } else {
@@ -609,13 +615,7 @@ export default {
         url = updateUrlParams(url, { label_key: key, label_value: value })
       }
       url = this.appendTreeUrlQuery(url)
-      // A move can change the selected node's assets without changing the URL.
-      if (refresh && url === this.$refs.TreeList?.iTableConfig?.url) {
-        if (this.treeSetting.reloadList) this.treeSetting.reloadList()
-        else this.reloadTable()
-      } else {
-        this.updateTableUrl(url)
-      }
+      this.updateTableUrl(url, refresh)
 
       if (this.treeSetting.selectSyncToRoute !== false) {
         setRouterQuery(this, url, {

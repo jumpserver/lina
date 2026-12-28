@@ -290,10 +290,6 @@ export default {
   box-shadow: none;
 }
 
-.el-popper.settings-select-options {
-  border-radius: 8px;
-}
-
 .settings-select--single .el-select__placeholder {
   font-weight: var(--settings-select-value-weight, 600);
 }

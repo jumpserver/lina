@@ -182,7 +182,6 @@ export default {
 .el-dropdown-menu {
   min-width: 120px;
   padding: 6px var(--dropdown-inset);
-  border-radius: 4px;
 
   :deep(.el-dropdown-menu__item) {
     justify-content: center;

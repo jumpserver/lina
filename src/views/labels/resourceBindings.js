@@ -21,9 +21,11 @@ function groupFor(type, permissions) {
     canAssign,
     canRemove: canAssign || permissions.canDelete,
     query: '',
+    searchSide: 'all',
     total: 0,
     include: new Map(),
     exclude: new Map(),
+    order: { available: [], selected: [] },
     beforeBulk: null,
     revision: 0
   }
@@ -101,19 +103,38 @@ export async function readGroups(http, label, permissions, signal) {
   return [...groups.values()].filter((group) => group.total || group.canRead)
 }
 
+// A delete-only role can restore removals before confirming.
+export function hasAvailableResources(group) {
+  return group.canAssign || group.exclude.size > 0
+}
+
+// Use the same term for server pages, pending edits, counts and bulk actions.
+export function resourceQuery(group, selected) {
+  const side = selected ? 'selected' : 'available'
+  const { searchSide = 'all' } = group
+  if (searchSide !== 'all' && searchSide !== side && hasAvailableResources(group)) return ''
+  return group.query.trim()
+}
+
 // Keep only explicit edits. Counts and the two lists are projections of
 // the same draft, including edits made under another search term.
 export function resourceOptions(group, selected, rows, count) {
   const incoming = selected ? group.include : group.exclude
   const outgoing = selected ? group.exclude : group.include
-  const term = group.query.trim().toLowerCase()
+  const term = resourceQuery(group, selected).toLowerCase()
   const matches = (item) => !term || item.name.toLowerCase().includes(term)
+  // Rows moved back to their original side also come first, even if their
+  // original server page has not loaded. Only net edits affect the count.
   const result = new Map()
-  for (const [id, item] of incoming) {
-    if (matches(item)) result.set(id, item)
+  const first = selected ? group.order.selected : group.order.available
+  for (const item of first) {
+    if (matches(item)) result.set(item.id, item)
   }
-  let delta = result.size
+  let delta = 0
   if (count > rows.length) {
+    for (const item of incoming.values()) {
+      if (matches(item)) delta++
+    }
     for (const item of outgoing.values()) {
       if (matches(item)) delta--
     }
@@ -126,13 +147,28 @@ export function resourceOptions(group, selected, rows, count) {
   return { items: [...result.values()], total }
 }
 
-export function toggleResource(group, item, wasSelected) {
-  if (!group.canRemove) return
-  if (wasSelected) {
-    if (!group.include.delete(item.id)) group.exclude.set(item.id, item)
-  } else if (!group.exclude.delete(item.id) && group.canAssign) {
-    group.include.set(item.id, item)
+function moveResources(group, items, select) {
+  const incoming = select ? group.include : group.exclude
+  const outgoing = select ? group.exclude : group.include
+  const moved = new Set()
+  for (const item of items) {
+    if (!outgoing.delete(item.id)) incoming.set(item.id, item)
+    moved.add(item.id)
   }
+  // Keep the source order within a batch. Replace the arrays so undo can
+  // restore both lists without copying or re-sorting the server pages.
+  const { selected, available } = group.order
+  const stay = (item) => !moved.has(item.id)
+  group.order = {
+    selected: select ? [...items, ...selected] : selected.filter(stay),
+    available: select ? available.filter(stay) : [...items, ...available]
+  }
+}
+
+export function toggleResource(group, item, wasSelected) {
+  if (!group.canRemove || (!wasSelected && !group.canAssign && !group.exclude.has(item.id))) return
+  group.beforeBulk = null
+  moveResources(group, [item], !wasSelected)
 }
 
 // Resolve just the clicked column and its current search. Preserve the
@@ -150,7 +186,7 @@ export async function stageAll(http, label, group, { select, total, count, rows 
   ) {
     throw new Error('Invalid resource selection size')
   }
-  const search = group.query.trim()
+  const search = resourceQuery(group, !select)
   // Reuse a complete visible set. For a partial set, fetch a fresh snapshot
   // from the first page so a stale page boundary cannot silently drop rows.
   const complete = rows.length === count
@@ -159,7 +195,7 @@ export async function stageAll(http, label, group, { select, total, count, rows 
   while (offset != null) {
     const page = await readResources(http, label, group, !select, search, offset, signal, bulkLimit)
     signal.throwIfAborted()
-    if (page.count !== count || group.query.trim() !== search) {
+    if (page.count !== count || resourceQuery(group, !select) !== search) {
       throw new Error('Resource results changed')
     }
     for (const row of page.rows) matches.set(row.id, row)
@@ -170,23 +206,26 @@ export async function stageAll(http, label, group, { select, total, count, rows 
   if (matches.size !== count || items.length !== total) {
     throw new Error('Incomplete resource selection')
   }
-  // Undo only the IDs moved by this action, preserving unrelated manual edits.
-  group.beforeBulk = items.map(({ id }) => ({
+  // Snapshot only the affected IDs before changing the draft.
+  const previous = items.map(({ id }) => ({
     id,
     add: group.include.get(id),
     remove: group.exclude.get(id)
   }))
-  for (const item of items) toggleResource(group, item, !select)
+  const { order } = group
+  moveResources(group, items, select)
+  group.beforeBulk = { select, previous, order }
 }
 
 export function resetBulk(group) {
   if (!group.beforeBulk) return
-  for (const { id, add, remove } of group.beforeBulk) {
+  for (const { id, add, remove } of group.beforeBulk.previous) {
     if (add) group.include.set(id, add)
     else group.include.delete(id)
     if (remove) group.exclude.set(id, remove)
     else group.exclude.delete(id)
   }
+  group.order = group.beforeBulk.order
   group.beforeBulk = null
 }
 

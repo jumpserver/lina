@@ -341,7 +341,7 @@
   "BelongAll": "Cũng bao gồm",
   "BelongTo": "Bất kỳ chứa",
   "Bind": "Liên kết",
-  "BindLabel": "Gán nhãn",
+  "BindLabel": "Đặt nhãn",
   "BindResource": "Tài nguyên liên quan",
   "BindSuccess": "Ràng buộc thành công",
   "BiometricFeatures": "Dấu hiệu sinh học",
@@ -3383,7 +3383,6 @@
   "AuthorizedAccess": "Quyền truy cập được ủy quyền",
   "AuthorizedAccountsCount": "Tài khoản đã ủy quyền: {count}",
   "AutoReleasePolicyDescription": "Tự động giải phóng đang được bật. Các tài nguyên được xác nhận là không còn tồn tại sau một lần quét đầy đủ có thể bị giải phóng và tài sản cục bộ tương ứng sẽ bị xóa.",
-  "BackToClientAccessList": "Quay lại",
   "BackToList": "Quay lại danh sách",
   "BaseAssetAclList": "ACL đăng nhập tài sản",
   "BaseCommandFilterAclList": "Bộ lọc lệnh",
@@ -5734,7 +5733,7 @@
   "LabelFilterSearch": "Tìm theo tên hoặc giá trị nhãn",
   "MoreSearch": "Thêm tùy chọn tìm kiếm",
   "SearchHintAnd": "và",
-  "SearchAsText": "Tìm nguyên văn “{text}”",
+  "SearchAsText": "Tìm nguyên văn",
   "SearchInvalidFieldChoice": "Chọn một giá trị hợp lệ cho “{field}”",
   "QuickFilterHelp": {
     "UserInvalid": "Người dùng đã bị vô hiệu hóa hoặc đã hết hạn tài khoản. Chỉ hết hạn mật khẩu hoặc bị khóa đăng nhập thì không thuộc nhóm này",
@@ -5797,5 +5796,11 @@
   "PersonalCredentialListHelpMessage": "Chỉ bạn mới có thể sử dụng thông tin xác thực cá nhân của mình. Khi kết nối lại với cùng tài sản qua cùng giao thức, bạn có thể chọn mật khẩu, khóa riêng SSH hoặc mã thông báo đã lưu.<br>Tạo thông tin xác thực tại đây hoặc chọn “Lưu thông tin xác thực cá nhân” trong phần “Thiết lập kết nối” của thiết bị đầu cuối web. Nếu đã có thông tin xác thực phù hợp, tùy chọn này sẽ đổi thành “Cập nhật thông tin xác thực cá nhân”.",
   "RiskFirstDetected": "Phát hiện lần đầu: {risk}",
   "RiskDetectedAgain": "Phát hiện lại: {risk}",
-  "RiskReview": "Xem xét rủi ro"
+  "RiskReview": "Xem xét rủi ro",
+  "LabelResourceSearchScope": "Phạm vi tìm kiếm",
+  "LabelResourceSearchSelected": "Chỉ mục đã chọn",
+  "LabelResourceSearchUnselected": "Chỉ mục chưa chọn",
+  "LabelResourceUndo": "Hoàn tác",
+  "LabelResourceUndoSelectAll": "Chỉ hoàn tác lần chọn tất cả gần nhất",
+  "LabelResourceUndoClear": "Chỉ hoàn tác lần bỏ chọn tất cả gần nhất"
 }

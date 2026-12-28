@@ -341,7 +341,7 @@
   "BelongAll": "Contém todos",
   "BelongTo": "Contém qualquer um",
   "Bind": "Vincular",
-  "BindLabel": "Associar etiquetas",
+  "BindLabel": "Definir etiquetas",
   "BindResource": "Recursos Associados",
   "BindSuccess": " Vinculação bem-sucedida ",
   "BiometricFeatures": "Características biométricas ",
@@ -3332,7 +3332,6 @@
   "AuthorizedAccess": "Acesso autorizado",
   "AuthorizedAccountsCount": "Contas autorizadas: {count}",
   "AutoReleasePolicyDescription": "A liberação automática está ativada. Recursos confirmados como ausentes por uma verificação completa podem ser liberados e seus ativos locais excluídos.",
-  "BackToClientAccessList": "Voltar",
   "BackToList": "Voltar à lista",
   "BaseAssetAclList": "ACLs de login de ativos",
   "BaseCommandFilterAclList": "Filtro de comandos",
@@ -5732,7 +5731,7 @@
   "LabelFilterSearch": "Pesquisar nomes ou valores de etiquetas",
   "MoreSearch": "Mais opções de pesquisa",
   "SearchHintAnd": "e",
-  "SearchAsText": "Pesquisar “{text}” como texto",
+  "SearchAsText": "Pesquisar como texto",
   "SearchInvalidFieldChoice": "Selecione um valor válido para “{field}”",
   "QuickFilterHelp": {
     "UserInvalid": "Usuários desativados ou com a conta expirada. A expiração da senha ou o bloqueio de login por si só não invalida a conta",
@@ -5795,5 +5794,11 @@
   "PersonalCredentialListHelpMessage": "Somente você pode usar suas credenciais pessoais. Ao se reconectar ao mesmo ativo pelo mesmo protocolo, você pode escolher uma senha, uma chave privada SSH ou um token que já salvou.<br>Crie uma credencial aqui ou marque “Salvar credencial pessoal” em “Configuração da conexão” no terminal Web. Se já houver uma credencial correspondente, a opção muda para “Atualizar credencial pessoal”.",
   "RiskFirstDetected": "Primeira detecção: {risk}",
   "RiskDetectedAgain": "Detectado novamente: {risk}",
-  "RiskReview": "Análise de riscos"
+  "RiskReview": "Análise de riscos",
+  "LabelResourceSearchScope": "Escopo da pesquisa",
+  "LabelResourceSearchSelected": "Apenas selecionados",
+  "LabelResourceSearchUnselected": "Apenas não selecionados",
+  "LabelResourceUndo": "Desfazer",
+  "LabelResourceUndoSelectAll": "Desfazer apenas a última ação de selecionar tudo",
+  "LabelResourceUndoClear": "Desfazer apenas a última ação de limpar a seleção"
 }

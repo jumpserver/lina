@@ -2,6 +2,7 @@
   <DetailFormatter :col="col" :row="row" :prevent-click="formatterArgs.preventClick">
     <el-popover
       ref="popover"
+      :persistent="false"
       :disabled="popoverClosed || !showItems"
       :show-after="$tooltipShowDelay"
       :title="title"

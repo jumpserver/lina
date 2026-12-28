@@ -4,10 +4,11 @@
     :model-value="modelValue"
     :disabled="disabled"
     :aria-label="$t('ResourceType')"
-    :suffix-icon="TreeChevron"
+    :suffix-icon="DCaret"
     :show-arrow="false"
     :offset="4"
     class="resource-type-select"
+    :class="{ 'is-open': opened }"
     popper-class="resource-type-menu"
     placement="bottom-start"
     @visible-change="opened = $event"
@@ -20,6 +21,9 @@
     <template #label="{ label }">
       <span v-button-tooltip.overflow.verbatim="label" class="resource-type-select__name">{{
         label
+      }}</span>
+      <span v-if="current?.count != null" class="resource-type-select__count">{{
+        current.count
       }}</span>
     </template>
     <el-option-group
@@ -55,7 +59,7 @@
 
 <script setup>
 import { computed, ref } from 'vue'
-import TreeChevron from '@/components/Tree/TreeChevron.vue'
+import { DCaret } from '@element-plus/icons-vue'
 
 const props = defineProps({
   items: { type: Array, required: true },
@@ -101,20 +105,44 @@ function navigate(event) {
   emit('update:modelValue', choices[next].id)
 }
 
-defineExpose({ focus: () => select.value?.focus() })
+function focus({ open = false } = {}) {
+  select.value?.focus()
+  if (open && !opened.value) select.value?.toggleMenu()
+}
+
+defineExpose({ focus })
 </script>
 
 <style lang="scss" scoped>
-@use '@/styles/mixin';
-
 .resource-type-select {
-  @include mixin.select-menu-chevron;
   width: 100%;
   flex: none;
 
   :deep(.el-select__wrapper) {
     min-height: 30px;
     font-size: 13px;
+  }
+
+  :deep(.el-select__wrapper.is-hovering) {
+    box-shadow: none;
+  }
+
+  &.is-open :deep(.el-select__prefix),
+  &.is-open .resource-type-select__count,
+  :deep(.el-select__caret) {
+    color: var(--el-text-color-placeholder);
+  }
+
+  :deep(.el-select__caret) {
+    font-size: 12px;
+    transform: none;
+    transition: none;
+  }
+
+  :deep(.el-select__placeholder) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
 
   &__name {

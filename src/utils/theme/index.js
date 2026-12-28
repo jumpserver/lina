@@ -28,7 +28,8 @@ export function changeElementColor(themeColors, mode = 'light') {
       const darkPrimary = isDark && key === 'primary'
       if (darkPrimary) {
         // A large solid fill needs less brightness than a link or an icon.
-        colorsCssText += `${filledButton} { --el-button-bg-color: var(--color-primary-light-1); }`
+        // MessageBox may add a semantic class (e.g. danger) alongside primary.
+        colorsCssText += `${filledButton}:not(.el-button--danger, .el-button--warning, .el-button--success, .el-button--info) { --el-button-bg-color: var(--color-primary-light-1); }`
       }
       colorsCssText =
         colorsCssText +
@@ -39,7 +40,7 @@ export function changeElementColor(themeColors, mode = 'light') {
         ${filledButton}:not(.is-disabled):focus,
         ${filledButton}:not(.is-disabled):active,
         ${filledButton}:not(.is-disabled):hover {
-          background-color: ${darkPrimary ? 'var(--el-color-primary-light-3)' : hoverColor}!important;
+          background-color: var(--button-interaction-bg, ${darkPrimary ? 'var(--el-color-primary-light-3)' : hoverColor})!important;
           border-color: var(--color-border)!important;
         }
         .el-button--${key}.is-disabled:not(.is-plain):not(.is-text):not(.is-link):not(.is-dashed),

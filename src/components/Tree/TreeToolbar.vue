@@ -77,7 +77,32 @@
               toggle-icon="nav-shield-alert"
               :toggle-hint="$t('TreeRiskOnlyHelp')"
             />
-            <slot name="menu-footer" />
+            <template v-if="nodeActions">
+              <TreeSettingsGroup
+                v-if="nodeActions.showDragHandle"
+                v-model:enabled="nodeActions.preferences.dragHandle"
+                divided
+                :title="$t('TreeNodeDragButton')"
+                toggle-icon="tree-node-move"
+                :toggle-hint="$t('TreeNodeDragButtonHelp')"
+              />
+              <TreeSettingsGroup
+                v-if="nodeActions.showMenuButton"
+                v-model:enabled="nodeActions.preferences.menuButton"
+                :divided="!nodeActions.showDragHandle"
+                :title="$t('MoreActions')"
+                toggle-icon="action-more"
+                :toggle-hint="$t('TreeNodeMenuButtonHelp')"
+              />
+              <TreeSettingsGroup
+                v-if="nodeActions.showDragHandle && nodeActions.canMove"
+                v-model:enabled="nodeActions.preferences.confirmMove"
+                divided
+                :title="$t('TreeNodeMoveConfirmation')"
+                toggle-icon="tree-nodes"
+                :toggle-hint="$t('TreeNodeMoveConfirmationHelp')"
+              />
+            </template>
             <TreeSettingsGroup
               v-if="listSearch"
               v-model:enabled="listSearch.enabled"
@@ -104,7 +129,7 @@
 </template>
 
 <script setup>
-import { computed, inject, onBeforeUnmount, onMounted, ref, useSlots } from 'vue'
+import { computed, inject, onBeforeUnmount, onMounted, ref, useSlots, watch } from 'vue'
 import TreeCountIndicator from './TreeCountIndicator.vue'
 import TreeSettingsGroup from './TreeSettingsGroup.vue'
 import TreeSidebarToggle from './TreeSidebarToggle.vue'
@@ -116,6 +141,7 @@ defineOptions({ mixins: [inputModality] })
 
 const props = defineProps({
   locked: Boolean,
+  nodeActions: Object,
   countStatus: Object,
   showSearch: Boolean,
   searchVisible: Boolean,
@@ -222,6 +248,13 @@ function handleTreeShortcut(event) {
     toggleSearch()
   }
 }
+
+watch(
+  () => props.locked,
+  (locked) => {
+    if (locked) dropdown.value?.handleClose()
+  }
+)
 
 onMounted(() => document.addEventListener('keydown', handleTreeShortcut))
 onBeforeUnmount(() => {
@@ -364,9 +397,7 @@ kbd.x-tree-tools__shortcut {
   color: var(--tree-muted-color);
   font: 500 10px/1 var(--tree-font-family);
 
-  @media screen and (max-width: 767px), (hover: none) and (pointer: coarse) {
-    display: none;
-  }
+  @include mixin.search-shortcut-visibility;
 }
 
 @keyframes tree-ring-rotate {

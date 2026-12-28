@@ -95,7 +95,7 @@ export default {
 
 <style lang="scss">
 .monitor-instances-popper.el-dropdown__popper.el-popper {
-  --monitor-menu-radius: 8px;
+  --monitor-menu-radius: var(--dropdown-panel-radius);
   border-radius: var(--monitor-menu-radius);
 
   // Clip the scrolling content to the menu without clipping the popper arrow.

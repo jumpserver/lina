@@ -1,5 +1,5 @@
 <template>
-  <div class="condition-bar" role="group" :aria-label="$t('Filter')" aria-live="polite">
+  <div ref="bar" class="condition-bar" role="group" :aria-label="$t('Filter')" aria-live="polite">
     <div
       ref="items"
       class="condition-bar__items"
@@ -114,8 +114,9 @@
       </el-button>
       <el-popover
         v-model:visible="visible"
-        v-bind="rowActionMenuProps"
-        width="min(240px, calc(100vw - 16px))"
+        v-bind="saveMenuProps"
+        :reference-el="saveAnchor"
+        :width="Math.min(240, barWidth || 240)"
         :popper-style="{ padding: 0, border: 0, boxShadow: 'none', background: 'transparent' }"
         popper-class="search-preset-popper"
         :hide-after="0"
@@ -135,6 +136,7 @@
             size="small"
           >
             <svg-icon
+              ref="saveIcon"
               :icon-class="preset ? 'action-star-filled' : 'action-star'"
               aria-hidden="true"
             />
@@ -172,7 +174,7 @@
                 :disabled="saveDisabled || !name.trim()"
                 @mousedown.prevent
               >
-                <svg-icon icon-class="action-save" aria-hidden="true" />
+                <svg-icon icon-class="tree-check" aria-hidden="true" />
               </button>
             </template>
           </el-input>
@@ -201,7 +203,7 @@ import { useContainerWidth } from '@/composables/useContainerWidth'
 import { focusDropdownSearch } from '@/utils/vue/dropdownSearch'
 import { focusFromShortcut } from '@/components/Settings/inputModality'
 import { clearSearchShortcut } from '@/components/Settings/searchShortcut'
-import { bulkActionMenuProps, rowActionMenuProps } from '../../actionMenu'
+import { actionMenuProps, bulkActionMenuProps, menuReference } from '../../actionMenu'
 import { appliedParts } from '../../TagSearch/expression'
 import ConditionText from '../../TagSearch/ConditionText.vue'
 import LabelDot from '../../LabelPicker/LabelDot.vue'
@@ -214,9 +216,14 @@ const props = defineProps({
   preset: { type: Object, default: null }
 })
 const emit = defineEmits(['edit', 'remove', 'clear', 'toggle-pin', 'save', 'delete-preset'])
+const bar = ref()
+const barWidth = useContainerWidth(bar)
+const saveMenuProps = computed(() => actionMenuProps('start', bar.value))
 const items = ref()
 const hasMore = ref(false)
 const saveButton = ref()
+const saveIcon = ref()
+const saveAnchor = computed(() => menuReference(saveButton.value?.$el, saveIcon.value?.$el))
 const nameInput = ref()
 const name = ref('')
 const visible = ref(false)
@@ -316,9 +323,19 @@ function save() {
   background: var(--condition-panel);
   font-size: 12px;
 
+  // Keep the scroll track and the chip positions stable when the pointer enters.
+  &:not(:hover) &__items {
+    &::-webkit-scrollbar-thumb {
+      background-color: transparent;
+    }
+    @supports not selector(::-webkit-scrollbar) {
+      scrollbar-color: transparent transparent;
+    }
+  }
+
   &__items {
     display: flex;
-    flex: 1;
+    flex: 0 1 auto;
     align-items: flex-start;
     min-width: 0;
     height: 40px;
@@ -387,13 +404,14 @@ function save() {
       &.condition-bar__save:enabled:is(:hover, :focus-visible:not([data-shortcut-focus])) {
         color: var(--search-value);
       }
-      &:disabled {
-        color: var(--el-disabled-text-color);
-      }
       &[data-shortcut-focus]:focus {
         outline: none;
       }
     }
+  }
+  // Pending requests temporarily disable both actions without dimming them.
+  &:not([aria-busy='true']) &__actions :deep(.el-button:disabled) {
+    color: var(--el-disabled-text-color);
   }
 }
 

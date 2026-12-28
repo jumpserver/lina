@@ -344,7 +344,7 @@
   "BelongAll": "同時に含む",
   "BelongTo": "任意に含む",
   "Bind": "バインド",
-  "BindLabel": "ラベルを関連付ける",
+  "BindLabel": "ラベルを設定",
   "BindResource": "関連リソース",
   "BindSuccess": "バインディング成功",
   "BiometricFeatures": "生物特性",
@@ -3577,7 +3577,6 @@
   "Attachments": "添付ファイル",
   "AuthorizedAccess": "認可済みアクセス",
   "AuthorizedAccountsCount": "認可済みアカウント：{count}",
-  "BackToClientAccessList": "戻る",
   "BackToList": "一覧に戻る",
   "BaseAssetAclList": "ログインアセット ACL",
   "BaseCommandFilterAclList": "コマンドフィルター",
@@ -5738,7 +5737,7 @@
   "LabelFilterSearch": "ラベルの名前または値を検索",
   "MoreSearch": "その他の検索条件",
   "SearchHintAnd": "かつ",
-  "SearchAsText": "「{text}」をそのまま検索",
+  "SearchAsText": "そのまま検索",
   "SearchInvalidFieldChoice": "「{field}」の有効な値を選択してください",
   "QuickFilterHelp": {
     "UserInvalid": "無効化されたユーザー、または有効期限が切れたユーザーが対象です。パスワードの期限切れやログインのロックだけでは対象になりません",
@@ -5801,5 +5800,11 @@
   "PersonalCredentialListHelpMessage": "個人認証情報を使用できるのはご本人だけです。同じプロトコルで同じ資産に再接続するときに、保存済みのパスワード、SSH 秘密鍵、トークンを選択できます。<br>このページで認証情報を作成するか、Web 端末の「接続設定」で「個人認証情報を保存」にチェックを入れます。一致する認証情報がすでにある場合は「個人認証情報を更新」と表示されます。",
   "RiskFirstDetected": "初回検出：{risk}",
   "RiskDetectedAgain": "再検出：{risk}",
-  "RiskReview": "リスクの確認"
+  "RiskReview": "リスクの確認",
+  "LabelResourceSearchScope": "検索範囲",
+  "LabelResourceSearchSelected": "選択済みのみ",
+  "LabelResourceSearchUnselected": "未選択のみ",
+  "LabelResourceUndo": "元に戻す",
+  "LabelResourceUndoSelectAll": "直前の全選択のみを元に戻す",
+  "LabelResourceUndoClear": "直前の選択解除のみを元に戻す"
 }

@@ -171,6 +171,7 @@ const props = defineProps({
   preferences: { type: Object, required: true },
   pinStates: { type: Object, required: true },
   orderLocked: Boolean,
+  hasCustomSettings: Boolean,
   url: { type: String, default: '' }
 })
 const emit = defineEmits(['columnsUpdate', 'columnPinToggle', 'columnMoveToTop', 'close'])
@@ -220,6 +221,7 @@ const topColumnProp = computed(
     )?.prop
 )
 const canRestore = computed(() => {
+  if (props.hasCustomSettings) return true
   const { totalColumnsList, defaultCols } = props.preferences
   const defaults = new Set(defaultCols)
   if (orderedColumns.value.some(({ prop }) => checked.value.has(prop) !== defaults.has(prop))) {
@@ -484,7 +486,7 @@ defineExpose({ open })
   max-width: calc(100vw - 16px);
   padding: 0;
   border: 1px solid var(--el-border-color-lighter);
-  border-radius: var(--dialog-corner-radius, 4px);
+  border-radius: var(--dropdown-panel-radius);
   box-shadow: var(--el-box-shadow-light);
   overflow: hidden;
   text-align: start;
@@ -546,7 +548,7 @@ $secondary-size: 11px;
     align-items: center;
     justify-content: center;
     border: 0;
-    border-radius: 5px;
+    border-radius: var(--list-corner-radius, 4px);
     padding: 0;
     color: var(--el-text-color-regular);
     background-color: transparent;
@@ -573,7 +575,7 @@ $secondary-size: 11px;
     :deep(.el-input__wrapper) {
       height: calc(var(--column-row-height) - 2px);
       padding: 0 9px;
-      border-radius: 6px;
+      border-radius: var(--list-corner-radius, 4px);
       font-size: $content-size;
     }
 
@@ -691,7 +693,7 @@ $secondary-size: 11px;
     padding: 0;
     background: transparent;
     border: 0;
-    border-radius: 5px;
+    border-radius: var(--list-corner-radius, 4px);
   }
 
   &__grip {

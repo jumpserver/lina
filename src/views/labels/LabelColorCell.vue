@@ -9,7 +9,7 @@
     <template #reference>
       <button
         ref="trigger"
-        v-button-tooltip="!visible && label.color"
+        v-button-tooltip:bottom-start.cell="!visible && label.color"
         type="button"
         class="label-color-cell"
         :style="labelColors(label.color)"
@@ -128,7 +128,7 @@ export default {
   align-items: center;
   justify-content: center;
   vertical-align: middle;
-  // A 20px swatch inside a 24px click target.
+  // Keep the popover anchored to the swatch while the whole cell is clickable.
   box-sizing: border-box;
   width: 24px;
   height: 24px;
@@ -141,21 +141,24 @@ export default {
   &__chevron {
     @include mixin.menu-chevron;
     display: inline-flex;
-    > svg {
-      transition: none;
-    }
+    opacity: 0;
+  }
+
+  &:is(:hover, :focus-visible, [aria-expanded='true']) &__chevron {
+    opacity: 1;
   }
 
   &[aria-expanded='true'] .label-color-cell__chevron > svg {
-    transform: rotate(-90deg);
+    transform: rotate(270deg);
   }
 
   &:enabled {
+    @include mixin.cell-link-hit-area;
     cursor: pointer;
   }
 
   &:enabled:hover {
-    filter: brightness(0.94);
+    background-color: color-mix(in srgb, var(--label-color) 94%, black);
     outline: none;
   }
 

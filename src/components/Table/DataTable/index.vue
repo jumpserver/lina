@@ -13,6 +13,7 @@
 <script>
 import { newURL } from '@/utils/common/index'
 import { ObjectLocalStorage } from '@/utils/common/objectLocalStorage'
+import { DEFAULT_PAGE_SIZES } from '../AutoDataTable/preferences'
 import { omitVueListeners, pickVueListeners } from '@/utils/vue'
 import { mapGetters } from 'vuex'
 import { default as ElDatableTable } from './compenents/el-data-table'
@@ -23,7 +24,9 @@ export default {
     ElDatableTable
   },
   inheritAttrs: false,
+  emits: ['loaded', 'size-change'],
   props: {
+    preferences: Object,
     config: {
       type: Object,
       default: () => {}
@@ -31,14 +34,16 @@ export default {
   },
   data() {
     const userTableActions = this.config.tableActions || {}
-    const objTableSize = new ObjectLocalStorage('tableSize')
     const pathName = newURL(this.config.url).pathname
-    const paginationSizes = [15, 30, 50, 100]
-    const savedPaginationSize = Number(objTableSize.get(pathName))
+    const objTableSize =
+      !this.preferences && pathName && this.config.savePageSize !== false
+        ? new ObjectLocalStorage('tableSize', pathName)
+        : null
+    const paginationSizes = DEFAULT_PAGE_SIZES
+    const savedPaginationSize = Number(objTableSize?.get())
     const hasSavedPageSize = paginationSizes.includes(savedPaginationSize)
     return {
       objTableSize: objTableSize,
-      pathName: pathName,
       defaultConfig: {
         axiosConfig: {
           raw: 1,
@@ -135,6 +140,11 @@ export default {
       const tableAttrs = Object.assign({}, tableDefaultConfig.tableAttrs, this.config.tableAttrs)
       const config = Object.assign({}, tableDefaultConfig, this.config)
       config.tableAttrs = tableAttrs
+      if (this.preferences) {
+        if (this.preferences.saveSize) config.paginationSize = this.preferences.pageSize
+        config.sortPreference = this.preferences.sort
+        config.preserveSortOnSearch = true
+      }
       this.$log.debug('elTableConfig', config)
       return config
     },
@@ -202,9 +212,8 @@ export default {
       }
     },
     handleSizeChange(val) {
-      if (this.config.savePageSize !== false) {
-        this.objTableSize.set(this.pathName, val)
-      }
+      this.objTableSize?.set(val)
+      this.$emit('size-change', val)
     }
   }
 }

@@ -966,7 +966,7 @@ defineExpose({ init, focus, newConversation: handleNew })
   padding: 0;
   place-items: center;
   border: 1px solid transparent;
-  border-radius: var(--ai-radius-sm);
+  border-radius: var(--list-corner-radius, 4px);
   color: var(--ai-text-secondary);
   background: transparent;
   cursor: pointer;

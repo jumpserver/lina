@@ -7,10 +7,10 @@
       @loaded="onLabelsLoaded"
     />
     <LabelResourcesDialog
-      v-if="label"
-      :label="label"
+      v-if="resourceDialog"
+      v-bind="resourceDialog"
       :editable="canBind"
-      @close="label = null"
+      @close="resourceDialog = null"
       @updated="$refs.GenericListPage.reloadTable()"
     />
   </div>
@@ -31,7 +31,7 @@ export default {
   data() {
     const vm = this
     return {
-      label: null,
+      resourceDialog: null,
       tableConfig: {
         url: LABEL_API,
         primaryColumnNames: ['id', 'color', 'name', 'value'],
@@ -51,7 +51,9 @@ export default {
                   type="success"
                   class="label-resources-count"
                   underline="hover"
-                  onClick={() => vm.openResources(row)}
+                  onClick={() => {
+                    vm.resourceDialog = { label: row, openTypeMenu: true }
+                  }}
                 >
                   {row['res_count']}
                 </el-link>
@@ -75,7 +77,7 @@ export default {
                   title: this.$t('BindResource'),
                   name: 'bind',
                   callback: ({ row }) => {
-                    this.openResources(row)
+                    this.resourceDialog = { label: row }
                   },
                   can: () => {
                     return this.canBind
@@ -110,9 +112,6 @@ export default {
     onLabelsLoaded() {
       // Single deletes, bulk actions and imports all reload this list.
       clearLabelPage(searchScope(this.$route, this.$store.getters))
-    },
-    openResources(row) {
-      this.label = row
     }
   }
 }

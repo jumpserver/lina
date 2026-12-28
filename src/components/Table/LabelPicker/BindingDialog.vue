@@ -15,44 +15,51 @@
   >
     <template #header="{ titleId, titleClass }">
       <div class="label-bind__heading">
-        <span :id="titleId" :class="titleClass" role="heading" aria-level="2">{{
-          $t('BindLabel')
-        }}</span>
-        <span
-          class="label-bind__count"
-          role="status"
-          :aria-label="$t('Selected')"
-          aria-atomic="true"
-        >
-          {{ draft.length }}
-        </span>
-        <template v-if="resourceName">
-          <span class="label-bind__separator" aria-hidden="true">{{ ' - ' }}</span>
-          <span v-button-tooltip.overflow.verbatim="resourceName" class="label-bind__resource">{{
-            resourceName
+        <div class="label-bind__title">
+          <span :id="titleId" :class="titleClass" role="heading" aria-level="2">{{
+            $t('BindLabel')
           }}</span>
-        </template>
+          <span
+            class="label-bind__count"
+            role="status"
+            :aria-label="$t('Selected')"
+            aria-atomic="true"
+          >
+            {{ draft.length }}
+          </span>
+        </div>
+        <div
+          v-if="resourceName"
+          v-button-tooltip.overflow.verbatim="resourceName"
+          class="label-bind__resource"
+        >
+          {{ resourceName }}
+        </div>
       </div>
     </template>
     <div class="label-bind" @keydown.esc="cancelCreation">
       <LabelPicker
         ref="picker"
+        :class="{ 'is-creating': creating }"
         binding
         visible
         :selected="draft"
+        @click.self="foldCreation"
         @toggle="toggle"
-        @list-focus="onListFocus"
+        @list-focus="foldCreation"
       >
         <template v-if="$hasPerm('labels.add_label')" #search-action>
-          <button
-            type="button"
+          <el-button
+            v-button-tooltip="creationAction"
             class="label-filter__create"
+            :aria-label="creationAction"
             :aria-expanded="creating"
             :disabled="busy"
             @click="toggleCreation"
           >
-            {{ $t('QuickCreate') }}
-          </button>
+            <svg-icon icon-class="tree-add" class="label-filter__plus" aria-hidden="true" />
+            <svg-icon icon-class="tree-chevron" class="label-filter__caret" aria-hidden="true" />
+          </el-button>
           <Transition name="label-create">
             <div
               v-if="initialKey !== null"
@@ -62,6 +69,7 @@
             >
               <QuickCreate
                 ref="creator"
+                :aria-label="$t('QuickCreateLabel')"
                 :initial-key="initialKey"
                 @created="created"
                 @cancel="cancelCreation"
@@ -111,6 +119,9 @@ export default {
     }
   },
   computed: {
+    creationAction() {
+      return this.creating ? this.$t('CollapseReason') : this.$t('QuickCreate')
+    },
     busy() {
       return this.saving || this.posting
     },
@@ -134,9 +145,8 @@ export default {
       if (index < 0) this.draft.push(label)
       else this.draft.splice(index, 1)
     },
-    onListFocus(event) {
-      // Tab and arrow keys can reach a checkbox underneath the floating editor.
-      if (!this.busy && event.target.matches(':focus-visible')) this.creating = false
+    foldCreation() {
+      if (!this.busy) this.creating = false
     },
     toggleCreation() {
       if (this.busy) return
@@ -191,6 +201,15 @@ export default {
 
 <style lang="scss">
 .el-dialog.label-bind-dialog {
+  &.dialog .el-dialog__header {
+    $header-padding-top: 10px;
+    padding-block: $header-padding-top 8px !important;
+
+    .el-dialog__headerbtn {
+      // Center on the 24px title line even when a resource name is present.
+      top: $header-padding-top + 12px;
+    }
+  }
   .el-dialog__body {
     padding: 14px 18px 8px;
   }
@@ -201,6 +220,19 @@ export default {
   }
   .label-filter {
     flex: 1;
+  }
+  .label-filter.is-creating .label-filter__list {
+    // A click on the blurred list folds the editor without changing a checkbox.
+    pointer-events: none;
+    filter: blur(0.8px);
+    opacity: 0.65;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .label-filter__list {
+      transition:
+        filter var(--panel-slide),
+        opacity var(--panel-slide);
+    }
   }
   // Keep the list's viewport and scroll position fixed while the editor slides over it.
   .label-bind__creation {
@@ -213,9 +245,20 @@ export default {
     grid-template-rows: minmax(0, 1fr);
     align-items: end;
     overflow: clip;
-    border-radius: 6px;
-    background: var(--el-bg-color-overlay);
-    box-shadow: var(--el-box-shadow-light);
+    border-radius: var(--dropdown-panel-radius);
+    background: #30343a;
+    box-shadow: 0 4px 12px rgb(0 0 0 / 18%);
+
+    html.dark & {
+      background: color-mix(
+        in srgb,
+        var(--el-bg-color-overlay) 86%,
+        var(--el-text-color-secondary)
+      );
+      box-shadow:
+        0 0 0 1px var(--el-border-color-lighter),
+        var(--el-box-shadow-light);
+    }
 
     @media (prefers-reduced-motion: no-preference) {
       transition: grid-template-rows var(--panel-slide);
@@ -240,14 +283,14 @@ export default {
     }
   }
   .label-bind__heading {
+    padding-inline-end: 34px;
+  }
+  .label-bind__title {
     display: flex;
     align-items: center;
-    justify-content: flex-start;
-    padding-inline-end: 34px;
-    white-space: nowrap;
+
     .el-dialog__title {
-      flex: none;
-      max-width: 55%;
+      min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -268,16 +311,14 @@ export default {
     font-size: 12px;
     font-weight: 500;
   }
-  .label-bind__separator {
-    flex: none;
-    white-space: pre;
-    color: var(--el-text-color-secondary);
-    font-size: 14px;
-  }
   .label-bind__resource {
-    min-width: 0;
-    color: var(--el-text-color-regular);
-    font-size: 13px;
+    margin-top: 5px;
+    width: fit-content;
+    max-width: 100%;
+    color: var(--el-text-color-secondary);
+    font-size: 12px;
+    line-height: 16px;
+    white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
@@ -292,6 +333,17 @@ export default {
     }
     .label-filter__link {
       margin-inline-end: auto;
+      padding-inline: 0;
+      color: var(--color-link);
+      background: transparent;
+
+      html.dark & {
+        color: #74baff;
+      }
+      &:is(:hover, :focus-visible) span {
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
       & + .el-button {
         margin-inline-start: 6px;
       }
@@ -307,11 +359,6 @@ export default {
     }
     .label-bind__heading .el-dialog__title {
       font-size: 15px;
-      max-width: 58%;
-    }
-    .label-filter__create {
-      font-size: 12px;
-      padding-inline: 6px;
     }
     .dialog-footer .el-button {
       padding-inline: 7px;

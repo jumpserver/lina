@@ -34,6 +34,7 @@
         <el-button
           v-bind="{ ...cleanButtonAction(action), icon: '' }"
           v-else
+          :ref="(button) => (action.triggerElement = button?.$el)"
           :aria-label="action.ariaLabel"
           :class="action.name"
           :size="size"
@@ -208,7 +209,7 @@ export default {
       if (!callback) {
         callback = defaultCallback
       }
-      return callback(option)
+      return callback(option, dropdown.triggerElement)
     },
     toSentenceCase(s) {
       return toSentenceCase(s)

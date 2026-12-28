@@ -18,7 +18,7 @@
             'table-first-action': index === 0 && action.icon
           }"
           class="table-action-btn"
-          @click="handleActionClick(action)"
+          @click="handleActionClick(action, $event.currentTarget)"
         >
           <Icon
             v-if="action.icon"
@@ -42,6 +42,7 @@
         @command="handleDropdownCommand"
       >
         <el-button
+          ref="moreButton"
           v-bind="moreButtonProps"
           v-button-tooltip="$t('More')"
           class="table-action-btn is-icon-action more-action"
@@ -420,17 +421,15 @@ export default {
       }
       return ''
     },
-    handleActionClick(action) {
+    handleActionClick(action, trigger) {
       if (!action || action.disabled || !action.callback) {
         return
       }
-      action.callback(action)
+      action.callback(action, trigger)
     },
     handleDropdownCommand(action) {
-      if (!action || action.disabled || !action.callback) {
-        return
-      }
-      action.callback(action)
+      // The menu item unmounts immediately. Anchor any follow-up panel to the row.
+      this.handleActionClick(action, this.$refs.moreButton?.$el)
     },
     cleanCallback(item, attr) {
       const callback = item[attr]
@@ -441,7 +440,7 @@ export default {
         cellValue: this.cellValue,
         tableData: this.tableData
       }
-      return () => callback.bind(this)(attrs)
+      return (_, trigger) => callback.call(this, { ...attrs, trigger })
     },
     cleanValue(item, attr) {
       const value = item[attr]

@@ -219,7 +219,6 @@
   "AlternatingAccountsMustDiffer": "初始账号和交替账号不能相同",
   "SelectApplications": "请选择应用",
   "BackToList": "返回列表",
-  "BackToClientAccessList": "返回",
   "AuthorizedAccess": "授权接入",
   "ClientAccessConfiguration": "接入配置",
   "ClientAccessConfigurations": "接入配置",
@@ -676,7 +675,7 @@
   "BelongAll": "同时包含",
   "BelongTo": "任意包含",
   "Bind": "绑定",
-  "BindLabel": "关联标签",
+  "BindLabel": "设置标签",
   "BindResource": "关联资源",
   "BindSuccess": "绑定成功",
   "BiometricFeatures": "生物特征",
@@ -5731,7 +5730,7 @@
   "LabelFilterSearch": "搜索标签名称或值",
   "MoreSearch": "更多搜索",
   "SearchHintAnd": "且",
-  "SearchAsText": "按原文搜索“{text}”",
+  "SearchAsText": "原文搜索",
   "SearchInvalidFieldChoice": "请为「{field}」选择有效值",
   "QuickFilterHelp": {
     "UserInvalid": "用户已禁用（未激活）或已超过用户有效期。仅密码过期或登录被锁定不算无效",
@@ -5794,5 +5793,11 @@
   "PersonalCredentialListHelpMessage": "个人凭据仅供您本人使用。下次通过相同协议连接同一资产时，可直接选用已保存的密码、SSH 私钥或令牌。<br>您可以在此创建凭据，也可以在 Web 终端的「连接设置」中勾选「保存个人凭据」。已有匹配凭据时，该选项显示为「更新个人凭据」。",
   "RiskFirstDetected": "首次检测到{risk}",
   "RiskDetectedAgain": "再次检测到{risk}",
-  "RiskReview": "风险审查"
+  "RiskReview": "风险审查",
+  "LabelResourceSearchScope": "搜索范围",
+  "LabelResourceSearchSelected": "仅已选",
+  "LabelResourceSearchUnselected": "仅未选",
+  "LabelResourceUndo": "撤销",
+  "LabelResourceUndoSelectAll": "仅撤销上一次的全选",
+  "LabelResourceUndoClear": "仅撤销上一次的清除"
 }

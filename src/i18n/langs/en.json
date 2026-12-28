@@ -226,7 +226,6 @@
   "AlternatingAccountsMustDiffer": "The initial and alternate accounts must be different",
   "SelectApplications": "Select applications",
   "BackToList": "Back to list",
-  "BackToClientAccessList": "Back",
   "AuthorizedAccess": "Authorized access",
   "ClientAccessConfiguration": "Client access configuration",
   "ClientAccessConfigurations": "Client access configurations",
@@ -695,7 +694,7 @@
   "BelongAll": "Include all",
   "BelongTo": "Include any",
   "Bind": "Binding",
-  "BindLabel": "Associate labels",
+  "BindLabel": "Set labels",
   "BindResource": "Associate resources",
   "BindSuccess": "Binding successful",
   "BiometricFeatures": "Biometric Features",
@@ -5731,7 +5730,7 @@
   "LabelFilterSearch": "Search label names or values",
   "MoreSearch": "More search options",
   "SearchHintAnd": "and",
-  "SearchAsText": "Search for “{text}” as text",
+  "SearchAsText": "Search as text",
   "SearchInvalidFieldChoice": "Choose a valid value for “{field}”",
   "QuickFilterHelp": {
     "UserInvalid": "Users who are disabled or past their account expiry date. An expired password or a login lock alone does not count",
@@ -5794,5 +5793,11 @@
   "PersonalCredentialListHelpMessage": "Only you can use your personal credentials. When you reconnect to the same asset over the same protocol, you can select a saved password, SSH private key, or token.<br>Create a credential here or select “Save personal credential” under “Connection setup” in the web terminal. If a matching credential exists, the option changes to “Update personal credential”.",
   "RiskFirstDetected": "First detected: {risk}",
   "RiskDetectedAgain": "Detected again: {risk}",
-  "RiskReview": "Risk review"
+  "RiskReview": "Risk review",
+  "LabelResourceSearchScope": "Search scope",
+  "LabelResourceSearchSelected": "Selected only",
+  "LabelResourceSearchUnselected": "Unselected only",
+  "LabelResourceUndo": "Undo",
+  "LabelResourceUndoSelectAll": "Undo only the last Select all action",
+  "LabelResourceUndoClear": "Undo only the last Clear action"
 }

@@ -195,7 +195,7 @@ defineExpose({
 
 .el-popover.el-popper.list-filter-popper {
   @include menu.colors;
-  @include menu.panel(8px);
+  @include menu.panel;
   display: flex;
   flex-direction: column;
   --available-width: calc(100vw - 16px);

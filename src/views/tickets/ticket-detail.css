@@ -10,7 +10,3 @@
   overflow-wrap: anywhere;
   line-height: 1.5;
 }
-
-.ticket-detail-page :deep(.go-back) {
-  flex-shrink: 0;
-}

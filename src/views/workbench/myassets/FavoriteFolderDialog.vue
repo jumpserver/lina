@@ -1,463 +1,281 @@
 <template>
-  <Dialog
-    v-if="visible"
-    :disabled-status="loading"
-    :show-cancel="false"
-    :show-confirm="false"
-    :title="dialogTitle"
-    :visible="visible"
-    class="favorite-folder-select-dialog"
-    max-width="440px"
-    top="4vh"
-    width="440px"
-    @update:visible="$emit('update:visible', $event)"
+  <el-popover
+    :visible="true"
+    :virtual-ref="trigger"
+    virtual-triggering
+    :trigger="[]"
+    :trigger-keys="[]"
+    :hide-after="0"
+    :offset="4"
+    :show-arrow="false"
+    :persistent="false"
+    :placement="batch ? 'right-start' : 'left-start'"
+    :fallback-placements="
+      batch
+        ? ['right-end', 'bottom-start', 'left-start', 'top-start']
+        : ['left-end', 'bottom-end', 'right-start', 'top-end']
+    "
+    width="min(280px, calc(100vw - 24px))"
+    popper-class="favorite-folder-picker"
+    role="dialog"
+    @update:visible="!$event && $emit('close')"
+    @after-enter="focusSearch"
   >
-    <template #header="{ titleId, titleClass }">
-      <div class="favorite-folder-select-dialog__header-content">
-        <span
-          :id="titleId"
-          :class="[titleClass, 'favorite-folder-select-dialog__title']"
-          style="
-            display: inline-flex !important;
-            align-items: baseline;
-            flex-wrap: nowrap;
-            white-space: nowrap;
-          "
-        >
-          <span>{{ dialogTitle }}</span>
-          <span
-            class="favorite-folder-select-dialog__selected-count"
-            style="display: inline !important"
-          >
-            ({{ selectedAssetsText }})
-          </span>
-        </span>
-      </div>
-    </template>
-
-    <div class="favorite-folder-select-dialog__content">
+    <div
+      :aria-label="$t(batch ? 'BatchFavorite' : 'FavoriteAssetDialogTitle')"
+      :aria-busy="loading || creating"
+      class="favorite-folder-picker__content"
+      @click.capture="ignoreLeafIndent"
+      @keydown.esc.stop.prevent="closePicker"
+      @keydown.up.down="navigatePicker"
+    >
       <TreePanel
         ref="favoriteTree"
         fill-height
         :setting="treeSetting"
         :show-header="false"
-        class="favorite-folder-select-dialog__tree-panel"
         @selected="selectFolder"
-        @tree-init-finish="handleTreeReady"
-      />
+      >
+        <template #toolbar-prepend>
+          <button
+            type="button"
+            :aria-label="$t('Close')"
+            class="favorite-folder-picker__close"
+            @click="closePicker"
+          >
+            <el-icon><Close /></el-icon>
+          </button>
+        </template>
+        <template #node-actions="{ data, editing }">
+          <TreeRootActions
+            v-if="!editing"
+            :add-child-label="`${$t('AddChildNode')} · ${treeSetting.getNodeLabel(data)}`"
+            :loading="loading || creating"
+            @add-child="createChild(data)"
+          />
+        </template>
+        <template #count-footer="{ status }">
+          <div class="favorite-folder-picker__footer">
+            <TreeCountIndicator v-if="status" :error="status.error" delayed />
+          </div>
+        </template>
+        <template #node-icon="{ data, expanded, leaf }">
+          <svg-icon
+            v-if="data.meta?.data?.id === savedFolderId"
+            icon-class="action-star-filled"
+            class="favorite-folder-picker__star"
+          />
+          <template v-else>
+            <TreeFolderIcon :leaf="leaf" :expanded="expanded" />
+            <svg-icon icon-class="action-star" class="favorite-folder-picker__star is-preview" />
+          </template>
+        </template>
+      </TreePanel>
     </div>
-
-    <template #footer>
-      <div class="favorite-folder-select-dialog__footer-actions">
-        <el-button
-          v-if="!batch && favorite"
-          :disabled="loading"
-          plain
-          type="danger"
-          @click="$emit('remove')"
-        >
-          {{ $t('RemoveFavorite') }}
-        </el-button>
-        <el-button
-          class="dialog-cancel-action"
-          :disabled="loading"
-          @click="$emit('update:visible', false)"
-        >
-          {{ $t('Cancel') }}
-        </el-button>
-        <el-button
-          :disabled="!selectedFolderId"
-          :loading="loading"
-          type="primary"
-          @click="$emit('confirm', selectedFolderId)"
-        >
-          {{ $t('Confirm') }}
-        </el-button>
-      </div>
-    </template>
-  </Dialog>
+  </el-popover>
 </template>
 
 <script>
-import Dialog from '@/components/Dialog/index.vue'
+import { Close } from '@element-plus/icons-vue'
 import {
-  FAVORITE_ROOT_ID,
-  createUserFavoriteTreeDataSource
+  createFavoriteFolderPickerDataSource,
+  FAVORITE_ROOT_ID
 } from '@/components/Apps/GrantedAssets/treeDataSource'
-import { getTreeCountPreferenceKey } from '@/components/Tree/countPreference'
+import TreeCountIndicator from '@/components/Tree/TreeCountIndicator.vue'
+import TreeFolderIcon from '@/components/Tree/TreeFolderIcon.vue'
 import TreePanel from '@/components/Tree/TreePanel/index.vue'
+import TreeRootActions from '@/components/Tree/TreeRootActions.vue'
 import {
   createXTreeSetting,
   X_TREE_LOAD_MODES,
   X_TREE_SEARCH_PLACEMENTS
 } from '@/components/Tree/XTree/config'
-
-const folderTreeKey = (folderId) => `favorite-folder:${folderId}`
-
-function folderId(folder) {
-  return String(folder?.id || '')
-}
-
-function parentFolderId(folder) {
-  return String(folder?.parent?.id || folder?.parent || '')
-}
-
-function buildFavoriteTree(folders, rootName) {
-  const parentIds = new Set(folders.map(parentFolderId).filter(Boolean))
-  return [
-    {
-      id: FAVORITE_ROOT_ID,
-      resourceId: FAVORITE_ROOT_ID,
-      name: rootName,
-      pId: '',
-      isParent: true,
-      open: true,
-      meta: {
-        type: 'node',
-        data: { id: FAVORITE_ROOT_ID, is_root: true, value: rootName }
-      }
-    },
-    ...folders.map((folder) => {
-      const id = folderId(folder)
-      const parentId = parentFolderId(folder)
-      return {
-        id: folderTreeKey(id),
-        resourceId: id,
-        name: folder.name,
-        pId: parentId ? folderTreeKey(parentId) : FAVORITE_ROOT_ID,
-        isParent: parentIds.has(id),
-        open: false,
-        meta: {
-          type: 'node',
-          data: { id, is_root: false, value: folder.name }
-        }
-      }
-    })
-  ]
-}
+import { focusDropdownSearch } from '@/utils/vue/dropdownSearch'
 
 export default {
   name: 'FavoriteFolderDialog',
-  components: { Dialog, TreePanel },
+  components: { Close, TreeCountIndicator, TreeFolderIcon, TreePanel, TreeRootActions },
   props: {
-    visible: {
-      type: Boolean,
-      default: false
-    },
-    assetCount: {
-      type: Number,
-      default: 0
-    },
-    batch: {
-      type: Boolean,
-      default: false
-    },
-    favorite: {
-      type: Object,
-      default: null
-    },
-    folders: {
-      type: Array,
-      default: () => []
-    },
-    folderId: {
-      type: String,
-      default: ''
-    },
-    loading: {
-      type: Boolean,
-      default: false
-    }
+    trigger: { type: HTMLElement, required: true },
+    batch: Boolean,
+    loading: Boolean,
+    onFolderChanged: { type: Function, required: true },
+    savedFolderId: { type: String, default: '' }
   },
-  emits: [
-    'confirm',
-    'folder-created',
-    'folder-deleted',
-    'folders-refreshed',
-    'folder-updated',
-    'remove',
-    'update:folderId',
-    'update:visible'
-  ],
-  computed: {
-    dialogTitle() {
-      return this.batch ? this.$t('BatchFavorite') : this.$t('FavoriteAssetDialogTitle')
-    },
-    favoriteTreeNodes() {
-      return buildFavoriteTree(this.folders, this.$t('FavoriteTreeRoot'))
-    },
-    favoriteTreeDataSource() {
-      const dataSource = createUserFavoriteTreeDataSource(this.$axios, 'self', {
-        editable: true,
-        newFolderName: this.$t('FavoriteFolderDefaultName'),
-        onMutated: (operation, folder) => this.handleFolderMutation(operation, folder)
-      })
-      return {
-        ...dataSource,
-        root: async ({ signal }) => {
-          const response = await this.$axios.get('/api/v1/assets/favorite-folders/', { signal })
-          const folders = Array.isArray(response) ? response : response?.results || []
-          this.$emit('folders-refreshed', folders)
-          return buildFavoriteTree(folders, this.$t('FavoriteTreeRoot'))
-        }
-      }
-    },
-    treeSetting() {
-      return createXTreeSetting({
-        amountTypes: ['node'],
-        beforeRemove: (node) => this.confirmFavoriteFolderRemove(node),
-        countPreferenceKey: getTreeCountPreferenceKey(this, 'favorite-folder'),
-        countPreview: { icon: 'action-star', label: this.$t('FavoriteTreeRoot') },
+  emits: ['close', 'select'],
+  data() {
+    return {
+      creating: false,
+      lastSelection: null,
+      treeSetting: createXTreeSetting({
+        dataSource: createFavoriteFolderPickerDataSource(this.$axios, {
+          newFolderName: this.$t('FavoriteFolderDefaultName'),
+          onMutated: this.onFolderChanged
+        }),
+        getNodeLabel: (node) =>
+          node.id === FAVORITE_ROOT_ID ? this.$t('FavoriteTreeRoot') : node.name,
+        getNodeAmountTitle: () => this.$t('TreeAmountTipFavorites'),
+        isLeaf: (node) => !node.children?.length,
+        beforeNodeSelect: () => !this.loading && !this.creating,
+        readOnly: true,
+        hasRightMenu: false,
+        nodeRowHeight: 32,
         countResource: 'asset',
-        dataSource: this.favoriteTreeDataSource,
-        edit: { drag: { isMove: false } },
-        hasRightMenu: true,
+        showCountToggle: false,
         initialExpandedKeys: [FAVORITE_ROOT_ID],
         loadMode: X_TREE_LOAD_MODES.EAGER,
-        readOnly: false,
-        selectPredicate: () => true,
         selectSyncToRoute: false,
-        showAssets: false,
-        getNodeAmountTitle: () => this.$t('TreeAmountTipFavorites'),
-        showCollapse: true,
-        showCreate: true,
-        showDefaultMenu: true,
-        showDelete: (node) => !this.isVirtualRoot(node),
-        showMenu: (node) => this.prepareContextMenu(node),
-        showRefresh: true,
         showSearch: true,
-        searchPlacement: X_TREE_SEARCH_PLACEMENTS.HEADER,
-        showUpdate: (node) => !this.isVirtualRoot(node),
-        toolsPlacement: 'bottom-end',
-        virtualize: true
-      })
-    },
-    selectedFolderId: {
-      get() {
-        return this.folderId
-      },
-      set(value) {
-        this.$emit('update:folderId', value || '')
-      }
-    },
-    selectedAssetsText() {
-      return this.$t('ResourceSelectSelectedCount', {
-        count: this.assetCount,
-        resource: this.$t('Assets')
+        searchPlacement: X_TREE_SEARCH_PLACEMENTS.HEADER
       })
     }
   },
-  methods: {
-    isVirtualRoot(node) {
-      return node?.id === FAVORITE_ROOT_ID || node?.meta?.data?.is_root === true
+  watch: {
+    savedFolderId() {
+      this.$refs.favoriteTree?.reloadVisibleMetrics({ resetNormal: true })
     },
-    getFolderId(node) {
-      if (this.isVirtualRoot(node)) {
-        return FAVORITE_ROOT_ID
+    loading(busy) {
+      if (busy) return
+      const tree = this.$refs.favoriteTree
+      const current = tree?.getSelectedNodes()[0]
+      // Restore the previous tree highlight when Core rejects a selection.
+      if (current?.meta?.data?.id === this.savedFolderId) this.lastSelection = current
+      else if (this.lastSelection) tree?.selectNode(this.lastSelection)
+      else tree?.clearSelection()
+    }
+  },
+  mounted() {
+    this.table = this.trigger.closest('.el-table')
+    this.table?.addEventListener('scroll', this.dismissPicker, true)
+  },
+  beforeUnmount() {
+    this.table?.removeEventListener('scroll', this.dismissPicker, true)
+  },
+  methods: {
+    dismissPicker() {
+      this.$emit('close')
+    },
+    closePicker() {
+      this.dismissPicker()
+      this.trigger.focus({ preventScroll: true })
+    },
+    focusSearch() {
+      if (this.$refs.favoriteTree?.getTree()?.editingKey) return
+      focusDropdownSearch(this.$refs.favoriteTree?.getTree()?.$refs.searchInput)
+    },
+    async createChild(parent) {
+      if (this.loading || this.creating) return
+      const tree = this.$refs.favoriteTree.getTree()
+      this.creating = true
+      try {
+        await tree.createTreeNode(parent)
+        // Creating and naming a folder must not change the saved destination.
+        if (this.lastSelection) tree.selectNode(this.lastSelection)
+        else tree.clearSelection()
+      } finally {
+        this.creating = false
       }
-      return String(node?.meta?.data?.id || '').trim()
+    },
+    navigatePicker(event) {
+      if (event.target.closest('.x-tree__header-search')) {
+        this.$refs.favoriteTree?.getTree()?.handleTreeKeydown(event)
+      }
+    },
+    ignoreLeafIndent(event) {
+      // XTree normally selects a leaf when its empty indentation is clicked.
+      if (event.target.closest('button, .x-tree__node-select, .x-tree__rename')) return
+      const row = event.target.closest('.el-tree-node__content')
+      if (row?.querySelector('.el-tree-node__expand-icon.is-leaf')) event.stopPropagation()
     },
     selectFolder(node) {
-      const id = this.getFolderId(node)
-      if (!id) {
-        return
+      const id = node?.meta?.data?.id
+      if (id && !this.loading && !this.creating && this.savedFolderId !== id) {
+        this.$emit('select', id)
       }
-      this.selectedFolderId = id
-    },
-    prepareContextMenu(node) {
-      this.selectFolder(node)
-      return true
-    },
-    async confirmFavoriteFolderRemove(node) {
-      const assetCount = this.$refs.favoriteTree?.getTree()?.getNodeAmount?.(node)
-      if (Number.isFinite(assetCount) && assetCount > 0) {
-        this.$message.warning(this.$t('FavoriteFolderDeleteBlocked'))
-        return false
-      }
-      try {
-        await this.$confirm(
-          this.$t('FavoriteFolderDeleteConfirm', { name: node?.name || '' }),
-          this.$t('Delete'),
-          { type: 'warning' }
-        )
-        return true
-      } catch {
-        return false
-      }
-    },
-    handleFolderMutation(operation, folder) {
-      if (operation === 'create') {
-        this.selectedFolderId = String(folder.id)
-        this.$emit('folder-created', folder)
-      } else if (operation === 'update') {
-        this.$emit('folder-updated', folder)
-      } else if (operation === 'remove') {
-        if (String(folder?.id) === this.selectedFolderId) {
-          this.selectedFolderId = ''
-        }
-        this.$emit('folder-deleted', folder)
-      }
-    },
-    handleTreeReady() {
-      if (!this.selectedFolderId) {
-        return
-      }
-      const selectedNode = this.favoriteTreeNodes.find(
-        (node) => this.getFolderId(node) === String(this.selectedFolderId)
-      )
-      this.$nextTick(() => {
-        this.$refs.favoriteTree?.selectNode(selectedNode)
-      })
     }
   }
 }
 </script>
 
 <style lang="scss">
-.favorite-folder-select-dialog.el-dialog {
-  --favorite-folder-dialog-max-height: min(560px, 82vh);
-  --favorite-folder-dialog-inline-padding: 16px;
+.el-popover.el-popper.favorite-folder-picker {
+  --x-tree-toolbar-padding-inline: 8px;
+  --x-tree-body-inline-padding: 6px;
 
-  display: flex;
-  flex-direction: column;
-  height: var(--favorite-folder-dialog-max-height);
-  max-height: var(--favorite-folder-dialog-max-height);
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--dropdown-panel-radius);
 
-  .el-dialog__header,
-  .el-dialog__footer {
+  .favorite-folder-picker__content {
+    height: min(380px, calc(100dvh - 84px));
+  }
+
+  .favorite-folder-picker__close {
+    display: inline-flex;
     flex: none;
-  }
-
-  .el-dialog__footer {
-    overflow: hidden;
-    padding-right: var(--favorite-folder-dialog-inline-padding) !important;
-    padding-left: var(--favorite-folder-dialog-inline-padding) !important;
-  }
-
-  .el-dialog__body {
-    display: flex;
-    flex: 1 1 auto;
-    min-height: 0;
-    padding: 0 !important;
-    overflow: hidden;
-    background: var(--el-bg-color, #fff);
-  }
-
-  .el-dialog__body > div {
-    box-sizing: border-box;
-    display: flex;
-    flex: 1 1 auto;
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    min-height: 0;
-    overflow: hidden;
-  }
-
-  .favorite-folder-select-dialog__header-content {
-    box-sizing: border-box;
-    display: grid !important;
-    grid-template-columns: minmax(0, max-content);
-    align-items: baseline;
-    column-gap: 6px;
-    width: 100%;
-    min-width: 0;
-    padding-right: 30px;
-    overflow: hidden;
-    white-space: nowrap;
-  }
-
-  .favorite-folder-select-dialog__title {
-    display: block !important;
-    column-gap: 10px;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .favorite-folder-select-dialog__content {
-    position: relative;
-    box-sizing: border-box;
-    display: flex;
-    flex: 1 1 auto;
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    min-height: 0;
-    overflow: hidden;
-    background: var(--el-bg-color, #fff);
-  }
-
-  .favorite-folder-select-dialog__tree-panel {
-    --x-tree-toolbar-height: 50px;
-    --x-tree-toolbar-padding-block: 10px;
-    --x-tree-toolbar-padding-inline: var(--favorite-folder-dialog-inline-padding);
-    --x-tree-body-inline-padding: var(--favorite-folder-dialog-inline-padding);
-    --x-tree-body-border-top: 0;
-    --x-tree-body-separator-space-before: 0;
-    --x-tree-body-separator-space-after: 0;
-
-    box-sizing: border-box;
-    flex: 1 1 auto;
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    min-height: 0;
-    overflow: hidden;
-    background: var(--el-bg-color, #fff);
-  }
-
-  .favorite-folder-select-dialog__tree-panel > .tree-panel__tree {
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-  }
-
-  .dialog-footer {
-    box-sizing: border-box;
-    display: flex;
-    justify-content: flex-end;
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    overflow: hidden;
-  }
-
-  .favorite-folder-select-dialog__selected-count {
-    display: inline !important;
-    color: var(--el-text-color-secondary);
-    font-size: 12px;
-    font-weight: 400;
-    line-height: 1.4;
-    white-space: nowrap;
-  }
-
-  .favorite-folder-select-dialog__footer-actions {
-    display: flex;
     align-items: center;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    gap: 12px;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: none;
+    border-radius: 4px;
+    color: var(--el-text-color-regular);
+    font-size: 15px;
+    background: transparent;
+    cursor: pointer;
 
-    .el-button {
-      flex: 0 1 auto;
-      box-sizing: border-box;
-      max-width: 100%;
-      min-width: 0;
-      height: auto;
-      margin-left: 0;
-      white-space: normal;
+    &:hover,
+    &:focus-visible {
+      background: var(--el-fill-color);
     }
+  }
 
-    .el-button > span {
-      white-space: normal;
-      overflow-wrap: anywhere;
-      text-align: center;
+  .favorite-folder-picker__star {
+    width: var(--x-tree-icon-size, 14px);
+    height: var(--x-tree-icon-size, 14px);
+    color: var(--el-color-primary);
+
+    &.is-preview {
+      display: none;
     }
+  }
+
+  // Keep the right inset and the full icon height inside the tree's selection targets.
+  .el-tree-node__content {
+    --x-tree-row-padding-right: 0px;
+
+    &:has(> .el-tree-node__expand-icon.is-leaf) {
+      cursor: default;
+    }
+  }
+
+  .x-tree__node-toggle {
+    height: 100%;
+  }
+
+  .x-tree__viewport:not(.is-keyboard)
+    .x-tree__node:has(> .x-tree__node-toggle:hover, > .x-tree__node-select:hover),
+  .el-tree-node__content.is-keyboard-hover {
+    .tree-folder-icon {
+      display: none;
+    }
+    .favorite-folder-picker__star.is-preview {
+      display: inline-block;
+    }
+  }
+
+  .x-tree__body {
+    padding-block: 6px;
+  }
+
+  .favorite-folder-picker__footer {
+    flex: 0 0 var(--tree-tool-size);
+    padding-left: var(--x-tree-body-inline-padding);
+  }
+
+  .x-tree__body .el-empty {
+    padding: 32px 0;
   }
 }
 </style>

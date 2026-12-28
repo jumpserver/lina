@@ -69,10 +69,9 @@ export default {
     h2 {
       display: flex;
       align-items: center;
-      font-size: 15px;
-      font-weight: 500;
-      color: var(--el-text-color-primary);
-      color: color-mix(in srgb, var(--color-text-primary) 80%, var(--el-text-color-regular));
+      font-size: var(--page-heading-font-size);
+      font-weight: var(--page-heading-font-weight);
+      color: var(--page-heading-title-color);
       overflow: hidden;
       white-space: nowrap;
       text-overflow: ellipsis;

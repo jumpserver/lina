@@ -35,6 +35,7 @@ import {
 import { connectivityMeta } from '@/components/Apps/AccountListTable/const'
 import {
   AUTHORIZATION_TREE_NAME,
+  FAVORITE_ROOT_ID,
   FAVORITE_TREE_NAME,
   TYPE_TREE_NAME,
   addUserAssetUrlParams,
@@ -105,8 +106,10 @@ export default {
       this.$axios,
       this.user
     )
+    const canEditFavorites = this.allowFavoriteEdit && this.user === 'self'
     const favoriteTreeDataSource = createUserFavoriteTreeDataSource(this.$axios, this.user, {
-      editable: this.allowFavoriteEdit,
+      editable: canEditFavorites,
+      movable: canEditFavorites,
       newFolderName: this.$t('FavoriteFolderDefaultName'),
       onMutated: (operation, folder) => this.handleFavoriteTreeMutated(operation, folder)
     })
@@ -205,41 +208,38 @@ export default {
           treeComponent: 'NodeAssetTree',
           treeSetting: {
             ...commonTreeSetting,
-            beforeRemove: (node) => this.confirmFavoriteFolderRemove(node),
+            beforeRemove: this.confirmFavoriteFolderRemove,
             listTreeView: 'favorites',
             dataSource: favoriteTreeDataSource,
             getNodeAmountTitle: () => this.$t('TreeAmountTipFavorites'),
-            edit: {
-              drag: {
-                isMove: false
-              }
-            },
+            edit: { drag: { isMove: canEditFavorites } },
+            disableMove: (node) => !this.isEditableFavoriteFolderNode(node),
+            showDragHandle: canEditFavorites,
+            showMenuButton: canEditFavorites,
+            alignContextMenuToRow: true,
             expandRootInGlobalOrg: true,
             getNodeLabel: (node) =>
               node?.meta?.data?.is_root
                 ? this.$t('FavoriteTreeRoot')
                 : node?.name || node?.meta?.data?.value || '',
-            hasRightMenu: this.allowFavoriteEdit,
-            readOnly: !this.allowFavoriteEdit,
+            hasRightMenu: canEditFavorites,
+            readOnly: !canEditFavorites,
             settingsCacheKey: `user-favorite-tree:${this.user}`,
             showCreate: (node) => this.isFavoriteFolderNode(node),
             showDelete: (node) => this.isEditableFavoriteFolderNode(node),
             showMenu: (node) => this.isFavoriteFolderNode(node),
             showUpdate: (node) => this.isEditableFavoriteFolderNode(node),
             callback: {
-              beforeManualRefresh:
-                this.allowFavoriteEdit && this.user === 'self'
-                  ? this.reconcileFavorites
-                  : undefined,
+              beforeManualRefresh: canEditFavorites ? this.reconcileFavorites : undefined,
               onSearchStateChange,
-              onSelected: (event, node) => this.handleFavoriteSelected(node)
+              onSelected: (event, node, context) => this.handleFavoriteSelected(node, context)
             }
           }
         }
       ],
       tableConfig: {
         url: this.tableUrl,
-        ...(this.allowFavoriteEdit && this.user === 'self'
+        ...(canEditFavorites
           ? {
               axiosConfig: { raw: 1, params: workbenchParams },
               // Search tags are submitted explicitly, never on each keystroke.
@@ -290,22 +290,22 @@ export default {
         hasCreate: false,
         hasExport: false,
         hasImport: false,
-        hasLeftActions: this.allowFavoriteEdit,
-        hasMoreActions: this.allowFavoriteEdit,
-        extraMoreActions: this.allowFavoriteEdit
+        hasLeftActions: canEditFavorites,
+        hasMoreActions: canEditFavorites,
+        extraMoreActions: canEditFavorites
           ? [
               {
                 name: 'batchFavorite',
                 title: this.$t('BatchFavorite'),
-                icon: 'fa-star-o',
+                icon: 'action-star',
                 can: ({ selectedRows }) => selectedRows.length > 0,
-                callback: ({ selectedRows }) =>
-                  this.$emit('batch-favorite-request', [...selectedRows])
+                callback: ({ selectedRows, trigger }) =>
+                  this.$emit('batch-favorite-request', [...selectedRows], trigger)
               },
               {
                 name: 'batchUnfavorite',
                 title: this.$t('BatchUnfavorite'),
-                icon: 'fa-star',
+                icon: 'action-star-minus',
                 can: ({ selectedRows }) => selectedRows.length > 0,
                 callback: ({ selectedRows }) =>
                   this.$emit('batch-unfavorite-request', [...selectedRows])
@@ -329,11 +329,18 @@ export default {
       return node?.meta?.type === 'node'
     },
     isEditableFavoriteFolderNode(node) {
-      return this.isFavoriteFolderNode(node) && !node?.meta?.data?.is_root
+      const folder = node?.meta?.data
+      return (
+        this.isFavoriteFolderNode(node) &&
+        !!folder?.id &&
+        !folder.is_root &&
+        folder.id !== FAVORITE_ROOT_ID
+      )
     },
     canAddFavoriteAssets(node) {
       return (
         this.allowFavoriteEdit &&
+        this.user === 'self' &&
         this.activeTreeName === FAVORITE_TREE_NAME &&
         this.isEditableFavoriteFolderNode(node)
       )
@@ -370,13 +377,20 @@ export default {
         : getAuthorizationAssetsUrl(this.tableUrl, node)
       this.$refs.AssetTreeTable?.updateTableUrl(url)
     },
-    handleFavoriteSelected(node) {
-      this.$refs.AssetTreeTable?.updateTableUrl(getFavoriteAssetsUrl(this.favoriteTableUrl, node))
+    handleFavoriteSelected(node, { refresh } = {}) {
+      this.$refs.AssetTreeTable?.updateTableUrl(
+        getFavoriteAssetsUrl(this.favoriteTableUrl, node),
+        refresh
+      )
     },
     handleTypeSelected(node) {
       this.$refs.AssetTreeTable?.updateTableUrl(getTypeAssetsUrl(this.tableUrl, node))
     },
-    async confirmFavoriteFolderRemove(node) {
+    async confirmFavoriteFolderRemove(node, { amount } = {}) {
+      if (Number.isFinite(amount) && amount > 0) {
+        this.$message.warning(this.$t('FavoriteFolderDeleteBlocked'))
+        return false
+      }
       try {
         await this.$confirm(
           this.$t('FavoriteFolderDeleteConfirm', { name: node?.name || '' }),

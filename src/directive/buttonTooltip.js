@@ -380,7 +380,9 @@ export function createButtonTooltip(hidden) {
       const ids = target.getAttribute('aria-describedby')
       target.setAttribute('aria-describedby', ids ? ids + ' ' + tooltipId : tooltipId)
       active.tooltip = tooltip
-      active.stop = positionTooltip(trigger, tooltip, option.placement)
+      // A full-cell action can extend beyond its trigger via a pseudo-element.
+      const anchor = option.cell ? trigger.closest('td') || trigger : trigger
+      active.stop = positionTooltip(anchor, tooltip, option.placement)
     }, delay)
     active = { controller, trigger, target, timer }
   }
@@ -410,6 +412,7 @@ export function createButtonTooltip(hidden) {
       delay: value?.delay ?? TOOLTIP_SHOW_DELAY,
       hideOnScroll: value?.hideOnScroll,
       placement: arg,
+      cell: modifiers.cell,
       verbatim: modifiers.overflow || modifiers.verbatim,
       overflow: modifiers.overflow
     }

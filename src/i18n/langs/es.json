@@ -637,7 +637,7 @@
   "BelongAll": "también contiene",
   "BelongTo": "Contiene cualquier",
   "Bind": "Vinculación",
-  "BindLabel": "Asociar etiquetas",
+  "BindLabel": "Establecer etiquetas",
   "BindResource": "Recurso asociado",
   "BindSuccess": "Vinculación exitosa",
   "BiometricFeatures": "Identificación biométrica",
@@ -2996,7 +2996,6 @@
   "AlternatingAccountsMustDiffer": "La cuenta inicial y la alternativa deben ser distintas",
   "SelectApplications": "Seleccionar aplicaciones",
   "BackToList": "Volver a la lista",
-  "BackToClientAccessList": "Volver",
   "AuthorizedAccess": "Acceso autorizado",
   "ClientAccessConfiguration": "Configuración de acceso del cliente",
   "ClientAccessConfigurations": "Configuraciones de acceso del cliente",
@@ -5732,7 +5731,7 @@
   "LabelFilterSearch": "Buscar nombres o valores de etiquetas",
   "MoreSearch": "Más opciones de búsqueda",
   "SearchHintAnd": "y",
-  "SearchAsText": "Buscar «{text}» como texto",
+  "SearchAsText": "Buscar como texto",
   "SearchInvalidFieldChoice": "Elige un valor válido para «{field}»",
   "QuickFilterHelp": {
     "UserInvalid": "Usuarios desactivados o cuya cuenta ha caducado. Una contraseña caducada o un bloqueo de inicio de sesión por sí solos no invalidan la cuenta",
@@ -5795,5 +5794,11 @@
   "PersonalCredentialListHelpMessage": "Solo usted puede usar sus credenciales personales. Al volver a conectarse al mismo activo con el mismo protocolo, puede elegir una contraseña, una clave privada SSH o un token guardados.<br>Cree una credencial aquí o marque «Guardar credencial personal» en «Configuración de conexión» del terminal web. Si ya existe una credencial que coincide, la opción cambia a «Actualizar credencial personal».",
   "RiskFirstDetected": "Primera detección: {risk}",
   "RiskDetectedAgain": "Detectado de nuevo: {risk}",
-  "RiskReview": "Revisión de riesgos"
+  "RiskReview": "Revisión de riesgos",
+  "LabelResourceSearchScope": "Ámbito de búsqueda",
+  "LabelResourceSearchSelected": "Solo seleccionados",
+  "LabelResourceSearchUnselected": "Solo no seleccionados",
+  "LabelResourceUndo": "Deshacer",
+  "LabelResourceUndoSelectAll": "Deshacer solo la última selección de todos los recursos",
+  "LabelResourceUndoClear": "Deshacer solo la última eliminación de la selección"
 }

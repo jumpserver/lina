@@ -904,7 +904,7 @@ defineExpose({ focus, setValue, clear, discardDraft })
   padding: 0;
   place-items: center;
   border: 1px solid transparent;
-  border-radius: var(--ai-radius-sm, 8px);
+  border-radius: var(--list-corner-radius, 4px);
   color: #5f6878;
   background: transparent;
   cursor: pointer;

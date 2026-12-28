@@ -9,7 +9,7 @@
       :name="name"
       :table-url="tableUrl"
       user="self"
-      @batch-favorite-request="openBatchFavoriteDialog"
+      @batch-favorite-request="openBatchFavoritePicker"
       @batch-unfavorite-request="removeSelectedFavorites"
       @favorite-assets-request="openFavoriteAssetsDialog"
       @favorite-tree-change="handleFavoriteTreeChange"
@@ -19,19 +19,15 @@
       @url-change="clearAssistantSelection"
     />
     <FavoriteFolderDialog
-      v-model:folder-id="favoriteDialog.folderId"
-      v-model:visible="favoriteDialog.visible"
-      :asset-count="favoriteDialog.assets.length"
-      :batch="favoriteDialog.batch"
-      :favorite="favoriteDialog.favorite"
-      :folders="favoriteFolders"
-      :loading="favoriteDialog.loading"
-      @confirm="saveFavorite"
-      @folder-created="handleFavoriteFolderCreated"
-      @folder-deleted="handleFavoriteFolderDeleted"
-      @folders-refreshed="handleFavoriteFoldersRefreshed"
-      @folder-updated="handleFavoriteFolderUpdated"
-      @remove="removeFavorite"
+      v-if="favoritePicker"
+      :key="favoritePicker.batch ? 'batch' : favoritePicker.assets[0].id"
+      :trigger="favoritePicker.trigger"
+      :batch="favoritePicker.batch"
+      :loading="favoritePicker.loading"
+      :saved-folder-id="favoritePicker.savedFolderId"
+      :on-folder-changed="refreshFavoriteFolders"
+      @select="saveFavorite"
+      @close="closeFavoritePicker"
     />
     <FavoriteAssetsToFolderDialog
       v-model:visible="favoriteAssetsDialog.visible"
@@ -97,26 +93,21 @@ export default {
             {
               name: 'favor',
               type: 'info',
+              title: ({ row }) =>
+                this.$t(this.getFavorite(row) ? 'RemoveFavorite' : 'FavoriteAssetDialogTitle'),
+              can: ({ row }) => !this.pendingFavorites.has(row.id),
               icon: ({ row }) => {
                 return this.getFavorite(row) ? 'action-star-filled' : 'action-star'
               },
-              callback: ({ row }) => this.openFavoriteDialog(row)
+              callback: ({ row, trigger }) => this.toggleFavorite(row, trigger)
             }
           ]
         }
       },
       pageAssets: new Map(),
+      pendingFavorites: new Set(),
       legacyFavorites: null,
-      favoriteFolders: [],
-      favoriteDialog: {
-        asset: null,
-        assets: [],
-        batch: false,
-        favorite: null,
-        folderId: '',
-        loading: false,
-        visible: false
-      },
+      favoritePicker: null,
       favoriteAssetsDialog: {
         existingIds: [],
         folder: null,
@@ -156,12 +147,13 @@ export default {
     '$store.getters.currentOrg.id'() {
       this.legacyFavorites = null
       this.pageAssets.clear()
-      this.favoriteDialog.visible = false
+      this.favoritePicker = null
       this.favoriteAssetsDialog = { folder: null, visible: false, existingIds: [] }
       clearAssetPageContext(this)
     }
   },
   deactivated() {
+    this.closeFavoritePicker()
     clearAssetPageContext(this)
   },
   beforeUnmount() {
@@ -181,6 +173,7 @@ export default {
       return row.favorite === undefined ? this.legacyFavorites?.items.get(row.id) : row.favorite
     },
     handlePageLoaded({ data = [] }) {
+      this.closeFavoritePicker()
       this.pageAssets = new Map(data.map((row) => [row.id, row]))
       if (data.length && data[0].favorite === undefined) this.loadLegacyFavorites()
     },
@@ -207,46 +200,53 @@ export default {
         })
       return favorites
     },
-    async openFavoriteDialog(asset) {
-      this.favoriteDialog = {
-        asset,
-        assets: [asset],
-        batch: false,
-        favorite: null,
-        folderId: '',
-        loading: false,
-        visible: false
-      }
-      const dialog = this.favoriteDialog
-      if (asset.favorite === undefined) {
-        const favorites = this.loadLegacyFavorites()
-        const page = this.pageAssets
-        await favorites.ready
-        if (
-          this.legacyFavorites !== favorites ||
-          this.favoriteDialog !== dialog ||
-          this.pageAssets !== page
-        ) {
-          return
+    closeFavoritePicker() {
+      const picker = this.favoritePicker
+      this.favoritePicker = null
+      if (picker?.savedFolderId && !picker.loading) this.finishFavoritePicker(picker)
+    },
+    finishFavoritePicker(picker) {
+      // Deselecting rows remounts the toolbar. Keep its anchor until the picker closes.
+      if (picker.batch) {
+        for (const asset of picker.assets) {
+          this.$refs.grantedAssets?.toggleRowSelection(asset, false)
         }
       }
-      dialog.favorite = this.getFavorite(asset) || null
-      dialog.folderId = this.getFavoriteFolderId(dialog.favorite)
-      dialog.visible = true
+      if (this.$refs.grantedAssets?.activeTreeName === FAVORITE_TREE_NAME) {
+        this.$refs.grantedAssets.reloadTable()
+      }
     },
-    openBatchFavoriteDialog(assets) {
-      if (!assets?.length) {
-        return
+    async toggleFavorite(asset, trigger) {
+      if (!asset?.id || this.pendingFavorites.has(asset.id)) return
+      const sameTrigger = this.favoritePicker?.trigger === trigger
+      this.closeFavoritePicker()
+      this.pendingFavorites.add(asset.id)
+      try {
+        if (asset.favorite === undefined) {
+          const favorites = this.loadLegacyFavorites()
+          const page = this.pageAssets
+          await favorites.ready
+          if (this.legacyFavorites !== favorites || this.pageAssets !== page) return
+        }
+        if (this.getFavorite(asset)) {
+          await this.removeFavorite(asset)
+          return
+        }
+        if (!sameTrigger) this.openFavoritePicker([asset], trigger, false)
+      } finally {
+        this.pendingFavorites.delete(asset.id)
       }
-      this.favoriteDialog = {
-        asset: null,
-        assets: [...assets],
-        batch: true,
-        favorite: null,
-        folderId: '',
-        loading: false,
-        visible: true
-      }
+    },
+    openBatchFavoritePicker(assets, trigger) {
+      this.openFavoritePicker(assets, trigger, true)
+    },
+    openFavoritePicker(assets, trigger, batch) {
+      if (!trigger?.isConnected || !assets?.length) return
+      this.favoritePicker = { assets, trigger, batch, loading: false, savedFolderId: '' }
+    },
+    refreshFavoriteFolders() {
+      // Keep the table and the batch action anchor mounted while choosing a folder.
+      return this.$refs.grantedAssets?.refreshFavoriteTree()
     },
     async openFavoriteAssetsDialog(folder) {
       const id = folder?.meta?.data?.id
@@ -277,72 +277,54 @@ export default {
       }
     },
     async saveFavorite(folderId) {
-      const dialog = this.favoriteDialog
-      if (dialog.batch) {
-        await this.saveBatchFavorite(folderId)
-        return
-      }
-      const assetId = dialog.asset?.id
-      if (!assetId || !folderId) {
-        return
-      }
-      const targetFolderId = folderId === FAVORITE_ROOT_ID ? null : folderId
-      dialog.loading = true
+      const picker = this.favoritePicker
+      if (!picker || picker.loading || !folderId || picker.savedFolderId === folderId) return
+      const { assets, batch } = picker
+      const ids = assets.map((asset) => asset.id)
+      const folder = folderId === FAVORITE_ROOT_ID ? null : folderId
+      picker.loading = true
+      ids.forEach((id) => this.pendingFavorites.add(id))
       try {
-        const favorite = await this.$axios.post('/api/v1/assets/favorite-assets/', {
-          asset: assetId,
-          folder: targetFolderId
-        })
-        this.setFavorite(dialog.asset, favorite)
-        dialog.visible = false
+        let favorite
+        if (batch) {
+          await this.$axios.post('/api/v1/assets/favorite-assets/batch/', { assets: ids, folder })
+          favorite = { folder }
+        } else {
+          favorite = await this.$axios.post('/api/v1/assets/favorite-assets/', {
+            asset: ids[0],
+            folder
+          })
+        }
+        const toolbar = batch && picker.trigger.closest('.table-action__toolbar')
+        picker.savedFolderId = folderId
+        assets.forEach((asset) => this.setFavorite(asset, favorite))
+        // Updating a selected row remounts the More Actions button.
+        if (toolbar) {
+          await this.$nextTick()
+          picker.trigger = toolbar.querySelector('button.moreActions') || picker.trigger
+        }
         this.$message.success(this.$t('CollectionSucceed'))
-        await this.refreshFavoriteTreeAndTable()
+        await this.refreshFavoriteFolders()
+      } catch (error) {
+        if (!error.response) this.$message.error(this.$t('UpdateErrorMsg'))
       } finally {
-        dialog.loading = false
+        picker.loading = false
+        ids.forEach((id) => this.pendingFavorites.delete(id))
+        if (this.favoritePicker !== picker && picker.savedFolderId) {
+          this.finishFavoritePicker(picker)
+        }
       }
     },
-    async saveBatchFavorite(folderId) {
-      const dialog = this.favoriteDialog
-      const assets = dialog.assets
-      const assetIds = assets.map((asset) => asset?.id).filter(Boolean)
-      if (!folderId || assetIds.length === 0) {
+    async removeFavorite(asset) {
+      try {
+        await this.$axios.delete('/api/v1/assets/favorite-assets/', { params: { asset: asset.id } })
+      } catch (error) {
+        if (!error.response) this.$message.error(this.$t('DeleteErrorMsg'))
         return
       }
-      const targetFolderId = folderId === FAVORITE_ROOT_ID ? null : folderId
-      dialog.loading = true
-      try {
-        await this.$axios.post('/api/v1/assets/favorite-assets/batch/', {
-          assets: assetIds,
-          folder: targetFolderId
-        })
-        dialog.visible = false
-        this.$message.success(this.$t('CollectionSucceed'))
-        assets.forEach((asset) => {
-          this.setFavorite(asset, { folder: targetFolderId })
-          this.$refs.grantedAssets?.toggleRowSelection(asset, false)
-        })
-        await this.refreshFavoriteTreeAndTable()
-      } finally {
-        dialog.loading = false
-      }
-    },
-    async removeFavorite() {
-      const dialog = this.favoriteDialog
-      const assetId = dialog.asset?.id
-      if (!assetId) {
-        return
-      }
-      dialog.loading = true
-      const url = `/api/v1/assets/favorite-assets/?asset=${assetId}`
-      try {
-        await this.$axios.delete(url)
-        this.setFavorite(dialog.asset, null)
-        dialog.visible = false
-        this.$message.success(this.$t('UnFavoriteSucceed'))
-        await this.refreshFavoriteTreeAndTable()
-      } finally {
-        dialog.loading = false
-      }
+      this.setFavorite(asset, null)
+      this.$message.success(this.$t('UnFavoriteSucceed'))
+      await this.refreshFavoriteTreeAndTable()
     },
     async removeSelectedFavorites(assets) {
       const assetIds = assets?.map((asset) => asset?.id).filter(Boolean) || []
@@ -372,53 +354,6 @@ export default {
     getFavoriteAssetId(favorite) {
       return String(favorite?.asset_info?.id || favorite?.asset?.id || favorite?.asset || '')
     },
-    getFavoriteFolderId(favorite) {
-      if (!favorite) {
-        return ''
-      }
-      return String(favorite?.folder?.id || favorite?.folder || FAVORITE_ROOT_ID)
-    },
-    async handleFavoriteFolderCreated(folder) {
-      this.favoriteFolders = [
-        ...this.favoriteFolders.filter((item) => String(item.id) !== String(folder.id)),
-        folder
-      ]
-      await this.$refs.grantedAssets?.refreshFavoriteTree()
-    },
-    async handleFavoriteFolderDeleted(folder) {
-      const deletedFolderIds = new Set([String(folder?.id || '')])
-      let changed = true
-      while (changed) {
-        changed = false
-        this.favoriteFolders.forEach((item) => {
-          const id = String(item.id)
-          const parentId = String(item.parent?.id || item.parent || '')
-          if (!deletedFolderIds.has(id) && deletedFolderIds.has(parentId)) {
-            deletedFolderIds.add(id)
-            changed = true
-          }
-        })
-      }
-      this.favoriteFolders = this.favoriteFolders.filter(
-        (item) => !deletedFolderIds.has(String(item.id))
-      )
-      if (deletedFolderIds.has(String(this.favoriteDialog.folderId))) {
-        this.favoriteDialog.folderId = ''
-      }
-      await this.$refs.grantedAssets?.refreshFavoriteTree()
-      if (this.$refs.grantedAssets?.activeTreeName === FAVORITE_TREE_NAME) {
-        this.$refs.grantedAssets.reloadTable()
-      }
-    },
-    handleFavoriteFoldersRefreshed(folders) {
-      this.favoriteFolders = [...folders]
-    },
-    async handleFavoriteFolderUpdated(folder) {
-      this.favoriteFolders = this.favoriteFolders.map((item) =>
-        String(item.id) === String(folder.id) ? folder : item
-      )
-      await this.$refs.grantedAssets?.refreshFavoriteTree()
-    },
     async handleFavoriteTreeChange({ operation }) {
       this.legacyFavorites = null
       if (
@@ -429,7 +364,7 @@ export default {
       }
     },
     async refreshFavoriteTreeAndTable() {
-      await this.$refs.grantedAssets?.refreshFavoriteTree()
+      await this.refreshFavoriteFolders()
       if (this.$refs.grantedAssets?.activeTreeName === FAVORITE_TREE_NAME) {
         this.$refs.grantedAssets.reloadTable()
       }

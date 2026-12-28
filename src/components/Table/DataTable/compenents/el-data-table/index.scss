@@ -339,7 +339,7 @@ html.dark .el-data-table__surface {
     border-radius: var(--list-corner-radius, 4px);
     overflow: hidden;
 
-    &.is-loading-rows {
+    &.is-loading-rows.is-initial-load {
       --el-data-table-horizontal-scrollbar-height: 0px;
     }
   }

@@ -1,4 +1,5 @@
 import { getCategoryTypes as apiGetCategoryTypes } from '@/api/asset'
+import { orderPlatformOptions } from '@/utils/jms/platformOrder'
 import request from '@/utils/request'
 import { scopedLocalStorage as localStorage } from '@/utils/storage'
 
@@ -81,8 +82,9 @@ const actions = {
       const pending = request
         .get('/api/v1/assets/platforms/')
         .then((data) => {
-          if (platformRequest === pending) state.platforms = data
-          return data
+          const platforms = orderPlatformOptions(data)
+          if (platformRequest === pending) state.platforms = platforms
+          return platforms
         })
         .finally(() => {
           if (platformRequest === pending) platformRequest = null

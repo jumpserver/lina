@@ -365,7 +365,7 @@ export default {
   beforeUnmount() {
     this.nodeRestore?.abort()
     this.pendingTreeFilter?.finish(null)
-    this.treeMedia.removeEventListener('change', this.handleTreeBreakpoint)
+    this.treeMedia?.removeEventListener('change', this.handleTreeBreakpoint)
     this.stopResize()
     if (this.treeFitFrame !== null) {
       window.cancelAnimationFrame(this.treeFitFrame)

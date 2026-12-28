@@ -12,7 +12,8 @@
           {
             'is-paginated': showPagination,
             'is-empty': !showSkeleton && data.length === 0,
-            'is-loading-rows': showSkeleton
+            'is-loading-rows': showSkeleton,
+            'is-initial-load': isInitialLoad
           }
         ]"
         :style="tableSurfaceStyle"
@@ -225,7 +226,7 @@
           />
         </div>
 
-        <div v-if="showPagination" class="el-data-table__pagination-viewport">
+        <div v-if="showPagination" :inert="showSkeleton" class="el-data-table__pagination-viewport">
           <el-pagination
             v-bind="{
               popperClass: 'list-page-size-options',
@@ -425,6 +426,7 @@ export default {
     },
     searchDelay: { type: Number, default: 300 },
     preserveSortOnSearch: Boolean,
+    sortPreference: Object,
     /**
      * 是否开启搜索栏折叠功能
      */
@@ -976,7 +978,7 @@ export default {
       return new Set(this.selected.map((row) => row[this.id]))
     },
     showPagination() {
-      return this.hasPagination && !this.showSkeleton && this.total > 0
+      return this.hasPagination && !this.isInitialLoad && this.total > 0
     },
     showSkeleton() {
       return this.preparingColumns || this.tableLoading
@@ -984,8 +986,12 @@ export default {
     selectionColumnWidth() {
       return getSelectionColumnWidth(this)
     },
+    isInitialLoad() {
+      // Zero is a completed empty result. Keep its layout on the next request.
+      return this.preparingColumns || this.total === null
+    },
     loadingRowCount() {
-      return Math.min(5, this.maxVisibleRows)
+      return Math.min(this.isInitialLoad ? 5 : this.data.length, this.maxVisibleRows)
     },
     tableSurfaceStyle() {
       if (!this.fillHeight && !this.showSkeleton) return undefined
@@ -994,13 +1000,16 @@ export default {
       const headerHeight = this.tableAttrs.showHeader === false ? 0 : header || 39
       const rowHeight = 40
       const emptyBodyHeight = 96
+      const style = {}
       if (this.showSkeleton) {
-        return {
-          '--skeleton-header-height': this.preparingColumns ? '0px' : headerHeight + 'px',
-          '--el-data-table-content-height':
+        style['--skeleton-header-height'] = this.preparingColumns ? '0px' : headerHeight + 'px'
+        if (this.isInitialLoad) {
+          style['--el-data-table-content-height'] =
             headerHeight + this.loadingRowCount * rowHeight + 2 + 'px'
+          return style
         }
       }
+      if (!this.fillHeight) return style
       const visibleRows = this.data.length
       // Cap only the scrollable body. The page size and footer stay independent.
       const rowsHeight = visibleRows
@@ -1010,7 +1019,8 @@ export default {
       const surfaceBorderHeight = 2 // 1px top and bottom borders.
       const surfaceContentHeight =
         headerHeight + rowsHeight + paginationHeight + surfaceBorderHeight
-      return { '--el-data-table-content-height': `${surfaceContentHeight}px` }
+      style['--el-data-table-content-height'] = `${surfaceContentHeight}px`
+      return style
     },
     displayColumns() {
       if (this.actionsColumnPosition !== 'start') {
@@ -1170,6 +1180,8 @@ export default {
       delete listeners['selection-change']
       delete listeners['select']
       delete listeners['select-all']
+      // Handle both the query and its preference in one sort-change handler.
+      delete listeners['sort-change']
       // 外层如需监听 selection 变化，请监听本组件透出的 selection-change，
       // 该事件来自选择策略，已汇总跨页后的全量 selected
       return listeners
@@ -1212,7 +1224,21 @@ export default {
         this.selectStrategy.updateElTableSelection()
       }
     },
+    paginationSize(size) {
+      if (size === this.size) return
+      this.size = size
+      this.page = defaultFirstPage
+    },
+    sortPreference: {
+      immediate: true,
+      handler(sort) {
+        if (sort === undefined) return
+        this.setQuerySort(sort)
+        this.$nextTick(this.syncSortIndicator)
+      }
+    },
     columns() {
+      if (this.sortPreference) this.$nextTick(this.syncSortIndicator)
       // Element Plus defers its layout. Sync the table width before it can
       // measure pinned columns against the previous set of columns.
       if (this.tableAttrs.tableLayout === 'auto') {
@@ -1965,14 +1991,33 @@ export default {
       //      return index ===0 && record.children && record.children.length > 0;
       return record[this.treeChildKey] && record[this.treeChildKey].length > 0
     },
-    onSortChange({ column, prop, order }) {
-      if (!order) {
-        delete this.innerQuery['sort']
-        delete this.innerQuery['direction']
+    setQuerySort(sort) {
+      if (sort?.order) {
+        this.innerQuery.sort = sort.prop
+        this.innerQuery.direction = sort.order
       } else {
-        this.innerQuery['sort'] = prop
-        this.innerQuery['direction'] = order
+        delete this.innerQuery.sort
+        delete this.innerQuery.direction
       }
+    },
+    syncSortIndicator() {
+      const table = this.$refs.table
+      if (!table) return
+      const sort = this.sortPreference
+      if (!sort) {
+        table.clearSort()
+        return
+      }
+      const column = table.columns.find((col) => col.property === sort.prop)
+      if (column && column.order !== sort.order) {
+        // Element Plus's initialization mode updates the arrow without emitting
+        // another sort-change and requesting the same page twice.
+        table.store.commit('sort', { ...sort, init: true })
+      }
+    },
+    onSortChange(sort) {
+      this.setQuerySort(sort)
+      this.$emit('sort-change', sort)
       this.getList()
     }
   }
@@ -2052,6 +2097,20 @@ export default {
 
   :deep(.el-table__body-header th:last-child) .last-column-resize {
     display: block;
+  }
+
+  // The next header scrolls underneath the pinned edge, so it cannot own
+  // the right half of this handle. Anchor both halves to the sticky header.
+  :deep(th.is-pinned-column.is-last-column.is-column-resizable-header > .cell) {
+    position: static;
+  }
+
+  :deep(th.is-pinned-column.is-last-column.is-column-resizable-header:not(:last-child))
+    .column-resize-handle.is-end {
+    display: block;
+    right: -8px;
+    width: 16px;
+    z-index: 1;
   }
 
   @media (max-width: 991px), (any-pointer: coarse) {

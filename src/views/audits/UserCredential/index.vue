@@ -119,6 +119,7 @@ export default {
           label: this.$t(label),
           minWidth: type === 'passkeys' ? '110px' : '130px',
           formatter: markRaw(CredentialCount),
+          className: type === 'private_token' ? undefined : 'amount-link-column',
           formatterArgs: {
             existsOnly: type === 'private_token',
             onClick: ({ row }) => this.openDetails(row, type)

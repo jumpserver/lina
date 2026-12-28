@@ -1,5 +1,5 @@
 <template>
-  <LoadingSkeleton class="table-skeleton" :class="{ 'has-header': preview }">
+  <LoadingSkeleton class="table-skeleton" :class="{ 'has-header': preview, 'is-empty': !rows }">
     <div
       ref="grid"
       class="table-skeleton__grid"
@@ -16,7 +16,7 @@
           <span class="skeleton-block" />
         </div>
       </div>
-      <div v-for="row in rows" :key="row" class="table-skeleton__row">
+      <div v-for="row in visibleRows" :key="row" class="table-skeleton__row">
         <div
           v-for="(col, index) in columns || fallback"
           :key="index"
@@ -63,6 +63,10 @@ const fallback = computed(() =>
 )
 const grid = useTemplateRef('grid')
 const columns = shallowRef()
+const rowCapacity = shallowRef(props.rows ? 5 : 1)
+const visibleRows = computed(() =>
+  props.rows ? Math.min(props.rows, rowCapacity.value) : rowCapacity.value
+)
 let body
 let observer
 
@@ -70,6 +74,15 @@ let observer
 // No fake records enter the selection, tree or cell formatter pipelines.
 function alignColumns() {
   if (!grid.value) return
+  // The overlay has a fixed viewport. Its grid grows with the number of rows.
+  const rowHeight = grid.value.firstElementChild?.offsetHeight
+  if (rowHeight) {
+    const capacity = grid.value.parentElement.clientHeight / rowHeight
+    // Fit whole rows in the existing empty state without changing its height.
+    rowCapacity.value = props.rows
+      ? Math.max(5, Math.ceil(capacity))
+      : Math.max(1, Math.floor(capacity))
+  }
   const bounds = grid.value.getBoundingClientRect()
   const cells = body.querySelectorAll('.el-table__header th, .el-table__body-header th')
   const visible = []
@@ -120,6 +133,11 @@ onBeforeUnmount(() => {
     max-height: 100%;
     border: 1px solid var(--panel-border-color, var(--el-border-color-lighter));
     border-radius: var(--list-corner-radius, 4px);
+  }
+
+  &.is-empty {
+    display: grid;
+    align-items: center;
   }
 
   &__row {

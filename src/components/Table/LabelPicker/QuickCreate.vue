@@ -26,6 +26,9 @@
       maxlength="64"
       @input="error = ''"
     />
+    <div class="quick-label__preview">
+      <LabelPreview :label="label" tooltip-placement="top" />
+    </div>
     <div class="quick-label__color">
       <LabelColorInput
         v-model="label.color"
@@ -37,12 +40,11 @@
       />
     </div>
     <div class="quick-label__actions">
-      <ILabel v-if="label.name.trim()" :label="label" tooltip-placement="top" />
       <LabelEditorActions
+        :show-cancel="false"
         :busy="busy"
         :disabled="!ready"
         :submit-label="$t('CreateLabel')"
-        @cancel="cancel"
       />
     </div>
     <div v-if="error" class="quick-label__error" role="alert">{{ error }}</div>
@@ -50,7 +52,7 @@
 </template>
 
 <script>
-import ILabel from '@/components/Widgets/ILabel'
+import LabelPreview from '@/components/Widgets/ILabel/LabelPreview.vue'
 import LabelEditorActions from '@/components/Widgets/ILabel/LabelEditorActions.vue'
 import LabelColorInput from '@/components/Widgets/ILabel/LabelColorInput.vue'
 import { labelHex, randomLabelColor } from '@/components/Widgets/ILabel/colorPresets'
@@ -59,7 +61,7 @@ import { normalizeLabelFormErrors } from '@/views/labels/utils'
 
 export default {
   name: 'QuickLabelCreate',
-  components: { ILabel, LabelColorInput, LabelEditorActions },
+  components: { LabelPreview, LabelColorInput, LabelEditorActions },
   props: {
     initialKey: { type: String, default: '' }
   },
@@ -127,16 +129,15 @@ export default {
 
 <style lang="scss" scoped>
 .quick-label {
+  $column-gap: 8px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(120px, 42%, 174px);
+  grid-template-columns: repeat(2, minmax(0, 1fr)) var(--label-action-size);
   grid-template-areas:
-    'name actions'
-    'value color';
+    'name value actions'
+    'preview color color';
   align-items: center;
-  gap: 8px;
-  padding: 10px;
-  border-radius: 6px;
-  background: var(--el-fill-color);
+  gap: 12px $column-gap;
+  padding: 18px var(--label-create-inset);
   min-width: 0;
 
   &__name,
@@ -151,18 +152,46 @@ export default {
   &__value {
     grid-area: value;
   }
+  &__preview {
+    --label-max-width: 100%;
+    grid-area: preview;
+    min-width: 0;
+    display: flex;
+  }
   &__color {
     grid-area: color;
     min-width: 0;
+
+    // The color field and refresh button share the value and submit tracks.
+    :deep(.label-color-input) {
+      gap: $column-gap;
+      --label-color-size: var(--label-action-size);
+    }
   }
   &__actions {
-    --label-action-size: 24px;
-    --label-action-bg: var(--el-bg-color-overlay);
     grid-area: actions;
-    min-width: 0;
     display: flex;
-    align-items: center;
-    gap: 4px;
+    --submit-hover-bg: var(--el-color-primary);
+
+    html.dark & {
+      --submit-hover-bg: var(--color-primary-light-1);
+    }
+    :deep(.label-editor__submit[type='submit']) {
+      color: #000;
+      background: #fff;
+
+      &:disabled {
+        color: #a8abb2;
+        background: #e4e7ed;
+      }
+      &:enabled:is(:hover, :focus-visible, :active) {
+        color: #fff;
+        background: var(--submit-hover-bg);
+      }
+      &:enabled:active {
+        background: color-mix(in srgb, var(--submit-hover-bg) 88%, black);
+      }
+    }
   }
   &__error {
     grid-column: 1 / -1;

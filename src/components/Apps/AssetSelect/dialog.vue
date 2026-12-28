@@ -661,7 +661,7 @@ export default {
   padding: 0;
   overflow: hidden;
   border-color: var(--el-border-color-light);
-  border-radius: 6px;
+  border-radius: var(--dropdown-panel-radius);
   box-shadow: var(--el-box-shadow-light);
 }
 
