@@ -165,7 +165,6 @@
 import BaseReport from '@/views/reports/base/BaseReport.vue'
 import SummaryCountCard from '@/components/Dashboard/SummaryCountCard.vue'
 import UserAssetActivity from '@/views/reports/console/UserAssetActivity.vue'
-import * as echarts from 'echarts'
 import Echart from '@/components/Dashboard/Echart.vue'
 import { colorToRgba } from '@/utils/theme/color'
 import { getDistributionOptions, getReportChartTheme, mixColors } from '@/views/reports/const'
@@ -366,12 +365,13 @@ export default {
             smooth: true,
             areaStyle: {
               normal: {
-                color: new echarts.graphic.LinearGradient(
-                  0,
-                  0,
-                  0,
-                  1,
-                  [
+                color: {
+                  type: 'linear',
+                  x: 0,
+                  y: 0,
+                  x2: 0,
+                  y2: 1,
+                  colorStops: [
                     {
                       offset: 0,
                       color: colorToRgba(primary, 0.3)
@@ -385,8 +385,8 @@ export default {
                       color: colorToRgba(primary, 0.05)
                     }
                   ],
-                  false
-                ),
+                  global: false
+                },
                 shadowColor: colorToRgba(primary, 0.08),
                 shadowBlur: 6
               }

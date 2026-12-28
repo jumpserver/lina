@@ -133,7 +133,6 @@
 <script>
 import BaseReport from '../base/BaseReport.vue'
 import SummaryCountCard from '@/components/Dashboard/SummaryCountCard.vue'
-import * as echarts from 'echarts'
 import Echart from '@/components/Dashboard/Echart.vue'
 import { getDistributionOptions, getReportChartTheme, mixColors } from '@/views/reports/const'
 import RankTable from '@/views/reports/users/components/RankTable.vue'
@@ -372,12 +371,13 @@ export default {
             areaStyle: {
               // 区域填充样式
               normal: {
-                color: new echarts.graphic.LinearGradient(
-                  0,
-                  0,
-                  0,
-                  1,
-                  [
+                color: {
+                  type: 'linear',
+                  x: 0,
+                  y: 0,
+                  x2: 0,
+                  y2: 1,
+                  colorStops: [
                     {
                       offset: 0,
                       color: primary
@@ -391,8 +391,8 @@ export default {
                       color: ThreeLevelColor
                     }
                   ],
-                  false
-                ),
+                  global: false
+                },
                 shadowColor: shadowColor,
                 shadowBlur: 5
               }
