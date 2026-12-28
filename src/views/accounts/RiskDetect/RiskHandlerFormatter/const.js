@@ -17,7 +17,7 @@ async function checkAccountExist(username, asset) {
 
 async function checkAccountsExist() {
   // 批量选择,所有都存在返回 true
-  if (this.rows.length > 0) {
+  if (this.rows?.length) {
     for (const row of this.rows) {
       if (!(await checkAccountExist.call(this, row.username, row.asset.id))) {
         return false

@@ -27,10 +27,8 @@
         </div>
         <HandleDropdown
           :cell-value="fakeCell"
-          :changed="changed"
           :row="fakeRow"
-          :rows="tableConfig.totalData"
-          :selected-rows="selectedRows"
+          :rows="selectedRisks"
           :show-labels="true"
           :value="1"
           class="risk-handler"
@@ -62,7 +60,6 @@ export default {
   },
   data() {
     return {
-      changed: false,
       riskSelected: '',
       fakeRow: {
         id: '',
@@ -76,6 +73,7 @@ export default {
       tableConfig: {
         url: '',
         totalData: [],
+        canSelect: (row) => row.status.value === '0',
         columns: [
           {
             prop: 'asset',
@@ -113,41 +111,30 @@ export default {
     unconfirmedRisks() {
       return this.risks.filter((item) => item.status.value === '0')
     },
+    selectedRisks() {
+      const ids = new Set(this.selectedRows.map((row) => row.id))
+      return this.tableConfig.totalData.filter((row) => ids.has(row.id) && row.status.value === '0')
+    },
     dataTable() {
       return this.$refs.table.$refs.table
-    },
-    pageSize() {
-      return this.dataTable.size
-    },
-    dataTableCurrentPage() {
-      return this.dataTable.page
     }
   },
   watch: {
     riskSelected(val) {
-      if (val) {
-        this.tableConfig.totalData = this.unconfirmedRisks.filter(
-          (item) => item.risk.value === this.riskSelected
-        )
-      } else {
-        this.tableConfig.totalData = this.unconfirmedRisks.filter(
-          (item) => item.status.value === '0'
-        )
-      }
-      this.fakeRow.risk = {
-        value: this.riskSelected
-      }
-      this.changed = true
-      setTimeout(() => {
-        this.changed = false
-      }, 200)
+      this.dataTable.clearSelection()
+      this.tableConfig.totalData = this.unconfirmedRisks.filter(
+        (row) => !val || row.risk.value === val
+      )
+      this.fakeRow.risk = { value: val }
     }
   },
   mounted() {
     this.tableConfig.totalData = this.unconfirmedRisks
   },
   methods: {
-    handleProcessDone({ index, row }) {
+    handleProcessDone({ row }) {
+      if (row.status.value !== '0') this.dataTable.toggleRowSelection(row, false)
+      const index = this.tableConfig.totalData.indexOf(row)
       const page = this.dataTable.page
       const size = this.dataTable.size
       const offset = Math.floor(index / size)

@@ -7817,9 +7817,6 @@ sources:
     vi: 184ab172013166
     zh: 184ab172013166
     zh_hant: 184ab172013166
-  LeakPassword:
-    pt_br: 1ffca85267feae
-    vi: 1ffca85267feae
   LegacyAllAuthorizedAccounts:
     fr: 11c82342f5e3d
     pt_br: 11c82342f5e3d
@@ -8179,9 +8176,6 @@ sources:
     fr: 1ff88b4d989d4b
     pt_br: 1ff88b4d989d4b
     vi: 1ff88b4d989d4b
-  NewFound:
-    pt_br: 16ab72c99a8f0b
-    vi: 16ab72c99a8f0b
   NextAccount:
     fr: d38cda28b9e8f
     pt_br: d38cda28b9e8f
@@ -9512,6 +9506,16 @@ sources:
     vi: cd4a379911e7
     zh: cd4a379911e7
     zh_hant: cd4a379911e7
+  PasswordPeers.ViewAccounts:
+    es: 17b735a6cb0f1a
+    fr: 17b735a6cb0f1a
+    ja: 17b735a6cb0f1a
+    ko: 17b735a6cb0f1a
+    pt_br: 17b735a6cb0f1a
+    ru: 17b735a6cb0f1a
+    vi: 17b735a6cb0f1a
+    zh: 17b735a6cb0f1a
+    zh_hant: 17b735a6cb0f1a
   PasswordSecurity:
     es: 1c3d2cbb583e80
     ja: 1c3d2cbb583e80
@@ -10899,9 +10903,6 @@ sources:
     fr: 1f3d6a992c2924
     pt_br: 1f3d6a992c2924
     vi: 1f3d6a992c2924
-  RepeatPassword:
-    pt_br: 22ee23fd4dbdb
-    vi: 22ee23fd4dbdb
   ReportExportExcelTip:
     es: 114ebba6b9eaab
     fr: 114ebba6b9eaab
@@ -11124,6 +11125,36 @@ sources:
     fr: 16e72f80660914
     pt_br: 16e72f80660914
     vi: 16e72f80660914
+  RiskDetectedAgain:
+    es: cdd894efc1df
+    fr: cdd894efc1df
+    ja: cdd894efc1df
+    ko: cdd894efc1df
+    pt_br: cdd894efc1df
+    ru: cdd894efc1df
+    vi: cdd894efc1df
+    zh: cdd894efc1df
+    zh_hant: cdd894efc1df
+  RiskFirstDetected:
+    es: 1ebb82e62fc841
+    fr: 1ebb82e62fc841
+    ja: 1ebb82e62fc841
+    ko: 1ebb82e62fc841
+    pt_br: 1ebb82e62fc841
+    ru: 1ebb82e62fc841
+    vi: 1ebb82e62fc841
+    zh: 1ebb82e62fc841
+    zh_hant: 1ebb82e62fc841
+  RiskReview:
+    es: 15d8b48927550f
+    fr: 15d8b48927550f
+    ja: 15d8b48927550f
+    ko: 15d8b48927550f
+    pt_br: 15d8b48927550f
+    ru: 15d8b48927550f
+    vi: 15d8b48927550f
+    zh: 15d8b48927550f
+    zh_hant: 15d8b48927550f
   RotationAccountsAlignedEvent:
     pt_br: 92624261bfb5e
     vi: 92624261bfb5e

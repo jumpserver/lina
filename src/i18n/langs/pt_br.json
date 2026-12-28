@@ -3492,7 +3492,6 @@
   "RemainingConfirmations": "Confirmações restantes",
   "RemoveAccountParams": "Parâmetros de remoção de conta",
   "RemoveRotatingCredentialWarning": "Remover credenciais em rotação ({names}) revoga imediatamente o acesso e exclui suas instâncias da rotação atual. Informe um motivo para continuar.",
-  "RepeatPassword": "Repetir senha",
   "Required": "Este campo é obrigatório",
   "RequiredRevision": "Revisão obrigatória",
   "ResetApplicationSecret": "Redefinir segredo da aplicação",
@@ -3895,7 +3894,6 @@
   "LatestExecution": "Execução mais recente",
   "LatestRotationReceipts": "Confirmações do evento de rotação mais recente",
   "LatestSuccess": "Sucesso mais recente",
-  "LeakPassword": "Senha vazada",
   "LegacyAllAuthorizedAccounts": "Todas as contas autorizadas (política legada)",
   "Limit": "Limite",
   "LoadCAPublicKey": "Carregar chave pública da CA",
@@ -3936,7 +3934,6 @@
   "NewApplicationCredential": "Criar política de credenciais",
   "NewClientAccessConfiguration": "Criar configuração de acesso do cliente",
   "NewEventNotificationRule": "Criar regra de notificação de eventos",
-  "NewFound": "Nova descoberta",
   "NextAccount": "Próxima conta",
   "NextExecution": "Próxima execução",
   "NextStep": "Próxima etapa",
@@ -5389,7 +5386,8 @@
   "PasswordPeers": {
     "ScanMatches": "Outras contas com a mesma senha nesta verificação",
     "Rescan": "Execute a verificação novamente para ver as contas.",
-    "NoneVisible": "Nenhuma outra conta visível."
+    "NoneVisible": "Nenhuma outra conta visível.",
+    "ViewAccounts": "Ver contas que usam a mesma senha"
   },
   "ReportMail": {
     "Subscriptions": "Assinaturas de relatórios",
@@ -5794,6 +5792,9 @@
   "LabelFilterAllValues": "Todos os valores",
   "OfflineUser": "Desconectar usuário",
   "PersonalCredentialListHelpMessage": "Somente você pode usar suas credenciais pessoais. Ao se reconectar ao mesmo ativo pelo mesmo protocolo, você pode escolher uma senha, uma chave privada SSH ou um token que já salvou.<br>Crie uma credencial aqui ou marque “Salvar credencial pessoal” em “Configuração da conexão” no terminal Web. Se já houver uma credencial correspondente, a opção muda para “Atualizar credencial pessoal”.",
+  "RiskFirstDetected": "Primeira detecção: {risk}",
+  "RiskDetectedAgain": "Detectado novamente: {risk}",
+  "RiskReview": "Análise de riscos",
   "LabelResourceSearchScope": "Escopo da pesquisa",
   "LabelResourceSearchSelected": "Apenas selecionados",
   "LabelResourceSearchUnselected": "Apenas não selecionados",

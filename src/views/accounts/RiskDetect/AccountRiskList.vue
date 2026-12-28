@@ -135,29 +135,30 @@ export default {
           },
           risk: {
             formatter: (row) => {
-              if (row.risk.value === 'repeated_password') {
-                return (
-                  <el-button
-                    class="repeated-risk-link"
-                    type="danger"
-                    size="small"
-                    plain
-                    aria-haspopup="dialog"
-                    onClick={() => {
-                      vm.repeatedRisk = row
-                    }}
-                  >
-                    {row.risk.label}
+              const repeated = row.risk.value === 'repeated_password'
+              const tag = (
+                <el-tag size="small" type="danger" effect="plain">
+                  {row.risk.label}
+                  {repeated && (
                     <el-icon aria-hidden="true">
                       <ArrowRight />
                     </el-icon>
-                  </el-button>
-                )
-              }
-              return (
-                <el-tag size="small" type="danger" effect="plain">
-                  {row.risk.label}
+                  )}
                 </el-tag>
+              )
+              if (!repeated) return tag
+              return (
+                <button
+                  v-button-tooltip={this.$t('PasswordPeers.ViewAccounts')}
+                  class="repeated-risk-link"
+                  type="button"
+                  aria-haspopup="dialog"
+                  onClick={() => {
+                    vm.repeatedRisk = row
+                  }}
+                >
+                  {tag}
+                </button>
               )
             }
           },
@@ -241,10 +242,26 @@ export default {
 
 <style scoped>
 :deep(.repeated-risk-link) {
-  height: 24px;
-  padding-inline: 8px;
+  padding: 2px 0;
+  border: 0;
+  border-radius: var(--list-corner-radius, 4px);
+  vertical-align: middle;
+  background: transparent;
+  cursor: pointer;
 }
-:deep(.repeated-risk-link .el-icon) {
-  margin-inline-start: 4px;
+:deep(.repeated-risk-link .el-tag__content) {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+:deep(.repeated-risk-link:hover .el-tag) {
+  background-color: var(--el-color-danger-light-9);
+}
+:deep(.repeated-risk-link:active .el-tag) {
+  background-color: var(--el-color-danger-light-8);
+}
+:deep(.repeated-risk-link:focus-visible) {
+  outline: 2px solid var(--el-color-primary);
+  outline-offset: 2px;
 }
 </style>
