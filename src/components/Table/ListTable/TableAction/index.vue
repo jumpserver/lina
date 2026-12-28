@@ -162,6 +162,7 @@
       :conditions="activeSearchConditions"
       :preset="matchedPreset"
       :pinned="pinned"
+      :aria-busy="searchBusy"
       :save-disabled="!canSaveSearch"
       @toggle-pin="toggleSearchPin"
       @edit="editSearchCondition"
@@ -342,7 +343,7 @@ export default {
       activePreset: null,
       recentSearches: [],
       pendingSearch: null,
-      searchConfirmed: true,
+      searchStatus: 'confirmed',
       searchFields: null,
       dateSelection: null,
       editingGroup: null,
@@ -395,12 +396,18 @@ export default {
     pinned() {
       return !!this.pinnedSnapshot
     },
+    searchBusy() {
+      return (
+        !this.initializationDone ||
+        this.applyingSearchPreset ||
+        !!this.pendingSearch ||
+        this.searchStatus === 'pending'
+      )
+    },
     validSearch() {
       return (
-        this.initializationDone &&
-        !this.applyingSearchPreset &&
-        !this.pendingSearch &&
-        this.searchConfirmed &&
+        !this.searchBusy &&
+        this.searchStatus === 'confirmed' &&
         (!this.tagConditions.length || validSearchConditions(this.tagConditions, this.searchFields))
       )
     },
@@ -865,12 +872,12 @@ export default {
     // Quick, column and tree filters do not create a recent-search entry.
     // They still need the same confirmation as a submitted expression.
     startSearch() {
-      this.searchConfirmed = false
+      this.searchStatus = 'pending'
     },
     finishSearch(error) {
       const item = this.pendingSearch
       this.pendingSearch = null
-      this.searchConfirmed = !error
+      this.searchStatus = error ? 'failed' : 'confirmed'
       if (error) return
       // Remote tables only finish the latest request. Wait for the toolbar
       // to reflect its final condition order, including a deliberate clear.

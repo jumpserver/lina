@@ -12,7 +12,7 @@
   height: 100%;
 }
 
-@mixin menu-chevron {
+@mixin menu-chevron($animated: true) {
   opacity: 0.62;
 
   > svg {
@@ -20,26 +20,27 @@
     height: 7px;
     fill: none;
     transform: rotate(90deg);
-    transition: transform var(--el-transition-duration);
+    @if $animated {
+      @media (prefers-reduced-motion: no-preference) {
+        transition: transform var(--el-transition-duration);
+      }
+    }
   }
 }
 
 // For Element Plus selects using TreeChevron as their suffix icon.
-@mixin select-menu-chevron($color: var(--el-text-color-regular)) {
+@mixin select-menu-chevron($color: var(--el-text-color-regular), $animated: false) {
   :deep(.el-select__caret) {
-    @include menu-chevron;
+    @include menu-chevron($animated);
     color: $color;
     font-size: 12px;
     transform: none;
     transition: none;
   }
 
-  :deep(.el-select__caret > svg) {
-    transition: none;
-  }
-
   :deep(.el-select__caret.is-reverse > svg) {
-    transform: rotate(-90deg);
+    // Turn clockwise from the downward position (90deg).
+    transform: rotate(270deg);
   }
 }
 
@@ -103,9 +104,13 @@ $sidebar-row-inset: 2px;
 @mixin skeleton-block {
   height: 16px;
   border-radius: 4px;
-  background: var(--el-fill-color, #e7e9ec);
-  @supports (color: color-mix(in srgb, black, white)) {
-    background: color-mix(in srgb, var(--menu-text, #49576a) 13%, var(--el-bg-color, #fff));
+  background: #f2f3f5;
+
+  html.dark & {
+    background: var(--el-fill-color, #e7e9ec);
+    @supports (color: color-mix(in srgb, black, white)) {
+      background: color-mix(in srgb, var(--menu-text, #49576a) 13%, var(--el-bg-color, #fff));
+    }
   }
 }
 

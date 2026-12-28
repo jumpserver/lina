@@ -346,7 +346,7 @@ $height: var(--nav-control-height, 28px);
     text-overflow: ellipsis;
   }
 
-  @include mixin.select-menu-chevron(#fff);
+  @include mixin.select-menu-chevron(#fff, $animated: true);
 }
 
 .org-choices {

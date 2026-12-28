@@ -233,10 +233,6 @@ export default {
   }
 }
 
-:deep(.go-back) {
-  display: none;
-}
-
 .detail-drawer {
   :deep(.el-drawer__header) {
     border-bottom: none;

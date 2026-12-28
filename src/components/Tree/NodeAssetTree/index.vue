@@ -10,6 +10,8 @@
   >
     <TreeToolbar
       v-if="hasHeaderActions || $slots['tree-header']"
+      :locked="innerTree?.moveLocked"
+      :node-actions="innerTree?.nodeActionSettings"
       :count-status="innerTree?.countStatus"
       :show-search="treeSetting.showSearch"
       :search-visible="searchVisible"
@@ -681,6 +683,7 @@ export default {
     },
     hasToolsMenu() {
       return (
+        !!this.innerTree?.nodeActionSettings ||
         this.showRootOptions ||
         this.treeSetting.showMetrics ||
         this.treeSetting.showPermissionScope ||
@@ -1068,7 +1071,7 @@ export default {
     handleTreeInitFinish(tree) {
       this.$emit('tree-init-finish', tree)
     },
-    handleSelected(event, data, { amountKey, assetScope } = {}) {
+    handleSelected(event, data, { amountKey, assetScope, refresh } = {}) {
       const resource = toNodeAssetResource(data)
       this.selectPermissionCount(event, data, amountKey)
       const scope = this.dualResourceCounts ? (assetScope ?? '0') : this.accountScope
@@ -1080,6 +1083,7 @@ export default {
               ? 'account_direct'
               : 'account_all',
         ...(scope != null && { assetScope: scope }),
+        ...(refresh && { refresh }),
         permissionAll: this.currentPermissionScope === 'direct' ? '0' : '1',
         permissionScope: this.currentPermissionScope,
         search: this.searchState.active ? { ...this.searchState } : null

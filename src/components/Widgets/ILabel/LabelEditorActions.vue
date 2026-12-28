@@ -1,5 +1,6 @@
 <template>
   <button
+    v-if="showCancel"
     type="button"
     class="label-editor__action"
     :aria-label="$t('Cancel')"
@@ -21,7 +22,12 @@
   </button>
 </template>
 <script setup>
-defineProps({ busy: Boolean, disabled: Boolean, submitLabel: { type: String, required: true } })
+defineProps({
+  showCancel: { type: Boolean, default: true },
+  busy: Boolean,
+  disabled: Boolean,
+  submitLabel: { type: String, required: true }
+})
 defineEmits(['cancel'])
 </script>
 <style lang="scss" scoped>
@@ -36,7 +42,7 @@ defineEmits(['cancel'])
     padding: 0;
     border: 0;
     border-radius: var(--list-corner-radius, 4px);
-    font-size: 16px;
+    font-size: var(--label-action-icon-size, 16px);
     background: var(--label-action-bg, var(--el-fill-color));
     color: var(--el-text-color-regular);
     cursor: pointer;

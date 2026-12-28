@@ -35,7 +35,12 @@
         >
           <svg-icon icon-class="label-refresh" aria-hidden="true" />
         </button>
-        <ILabel v-if="preview" :label="preview" :show-tooltip="false" />
+        <LabelPreview
+          v-if="!inline && !compact"
+          :label="form?.model"
+          :color="color"
+          :show-tooltip="false"
+        />
         <slot />
         <LabelPalette v-if="inline" v-bind="palette" @select="choose" @hover="active = -1" />
       </div>
@@ -47,10 +52,9 @@
 <script setup>
 import { computed, ref, useId } from 'vue'
 import { useFormItem } from 'element-plus'
-import { useI18n } from 'vue-i18n'
 import { bulkActionMenuProps, rowActionMenuProps } from '@/components/Table/actionMenu'
 import LabelPalette from './LabelPalette.vue'
-import ILabel from './index.vue'
+import LabelPreview from './LabelPreview.vue'
 import { labelColors } from './labelColors'
 import { labelHex, LABEL_COLORS, labelPalettePopover, randomLabelColor } from './colorPresets'
 
@@ -63,16 +67,7 @@ const props = defineProps({
 })
 const emit = defineEmits(['update:modelValue', 'blur', 'invalid'])
 const { form, formItem } = useFormItem()
-const { t } = useI18n()
 const color = computed(() => labelHex(props.modelValue) || props.modelValue)
-const preview = computed(() => {
-  if (props.inline || props.compact) return null
-  return {
-    name: form?.model?.name?.trim() || t('LabelPreviewName'),
-    value: form?.model?.value?.trim() || t('LabelPreviewValue'),
-    color: color.value
-  }
-})
 const popover = computed(() => ({
   ...(props.compact ? rowActionMenuProps : bulkActionMenuProps),
   ...labelPalettePopover

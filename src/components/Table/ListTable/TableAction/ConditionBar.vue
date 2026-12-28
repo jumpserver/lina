@@ -316,9 +316,19 @@ function save() {
   background: var(--condition-panel);
   font-size: 12px;
 
+  // Keep the scroll track and the chip positions stable when the pointer enters.
+  &:not(:hover) &__items {
+    &::-webkit-scrollbar-thumb {
+      background-color: transparent;
+    }
+    @supports not selector(::-webkit-scrollbar) {
+      scrollbar-color: transparent transparent;
+    }
+  }
+
   &__items {
     display: flex;
-    flex: 1;
+    flex: 0 1 auto;
     align-items: flex-start;
     min-width: 0;
     height: 40px;
@@ -387,13 +397,14 @@ function save() {
       &.condition-bar__save:enabled:is(:hover, :focus-visible:not([data-shortcut-focus])) {
         color: var(--search-value);
       }
-      &:disabled {
-        color: var(--el-disabled-text-color);
-      }
       &[data-shortcut-focus]:focus {
         outline: none;
       }
     }
+  }
+  // Pending requests temporarily disable both actions without dimming them.
+  &:not([aria-busy='true']) &__actions :deep(.el-button:disabled) {
+    color: var(--el-disabled-text-color);
   }
 }
 

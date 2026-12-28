@@ -15,6 +15,7 @@
         :placeholder="$t('LabelFilterSearch')"
         :aria-label="$t('LabelFilterSearch')"
         clearable
+        @focus="$emit('list-focus')"
         @keydown.enter.stop="selectMatch"
       >
         <template #prefix>
@@ -29,7 +30,7 @@
       class="label-filter__list"
       :aria-busy="loading"
       :class="{ 'using-keyboard': usingKeyboard }"
-      @focusin="$emit('list-focus', $event)"
+      @focusin="$emit('list-focus')"
       @pointermove="usingKeyboard = false"
       @keydown="usingKeyboard = true"
       @scroll.passive="loadMore"
@@ -46,6 +47,7 @@
             class="label-filter__option"
             :aria-label="option.title"
             :model-value="option.checked"
+            @click.capture="preserveTextSelection"
             @change="toggle(option)"
             @keydown.enter.stop.prevent="toggle(option)"
           >
@@ -185,6 +187,15 @@ export default {
     keepCaret(event) {
       if (event.target.matches('input[type="text"]') && (this.query || event.isComposing)) {
         event.stopPropagation()
+      }
+    },
+    preserveTextSelection(event) {
+      // A drag ending on a <label> can also activate its checkbox.
+      if (!event.detail || event.target.closest('.el-checkbox__input')) return
+      const row = event.currentTarget
+      const selection = row.ownerDocument.getSelection()
+      if (selection && !selection.isCollapsed && row.contains(selection.anchorNode)) {
+        event.preventDefault()
       }
     },
     toggleSearch(event, group, option) {

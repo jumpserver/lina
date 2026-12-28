@@ -3,7 +3,6 @@
     v-bind="$attrs"
     :class="{ 'has-tab-navigation': showTabNavigation, 'has-inline-heading': inlineHeading }"
     :title="title"
-    :show-disabled-back="inlineHeading"
     :help-message="iHelpMessage"
     :help-tab="hasTabHelp ? iActiveMenu : ''"
     custom-help
@@ -774,37 +773,23 @@ export default {
 .page-submenu,
 .tab-page-more__item {
   --tab-indicator-size: 2px;
-  --tab-leading-icon-size: 15px;
-  --tab-active-label-color: #000;
-  --tab-active-label-weight: 500;
-
-  html.dark & {
-    --tab-active-label-color: #fff;
-  }
+  --tab-page-item-color: var(--page-heading-icon-color);
 }
 
 // Keep inactive labels a little darker than their leading icons.
 html:not(.dark) .page-submenu :deep(.el-tabs__item:not(.is-active, .is-disabled)),
 html:not(.dark) .tab-page-more__trigger:not(.is-active),
 html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item:not(.is-active) {
-  --tab-regular-weight: 40%;
+  @supports (color: color-mix(in srgb, black, white)) {
+    --tab-page-item-color: color-mix(
+      in srgb,
+      var(--el-text-color-primary) 60%,
+      var(--el-text-color-regular)
+    );
+  }
 
   .tab-page-label {
     color: color-mix(in srgb, var(--el-text-color-primary) 75%, var(--el-text-color-regular));
-  }
-}
-
-.page-submenu :deep(.el-tabs__item),
-.tab-page-more__trigger,
-.tab-page-more__item {
-  --tab-page-item-color: color-mix(
-    in srgb,
-    var(--el-text-color-regular) var(--tab-regular-weight, 55%),
-    var(--el-text-color-primary, #303133)
-  );
-
-  @supports not (color: color-mix(in srgb, black, white)) {
-    --tab-page-item-color: var(--el-text-color-regular);
   }
 }
 
@@ -925,7 +910,7 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
   content: attr(data-label);
   display: block;
   height: 0;
-  font-weight: var(--tab-active-label-weight);
+  font-weight: var(--page-heading-font-weight);
   visibility: hidden;
 }
 
@@ -1017,14 +1002,14 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
 }
 
 .tab-page-more__trigger.is-active .tab-page-label {
-  color: var(--tab-active-label-color);
+  color: var(--page-heading-title-color);
 }
 
 .tab-page-more__item.is-active,
 .page-submenu :deep(.el-tabs__item.is-active) {
   .tab-page-label {
-    color: var(--tab-active-label-color);
-    font-weight: var(--tab-active-label-weight);
+    color: var(--page-heading-title-color);
+    font-weight: var(--page-heading-font-weight);
   }
 }
 
@@ -1036,7 +1021,7 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
   height: var(--tab-page-header-height, 34px);
   margin-top: 0;
   padding: 0 var(--tab-label-inset);
-  font-size: 14px;
+  font-size: var(--page-heading-font-size);
   font-weight: 400;
   color: var(--tab-page-item-color);
   background-color: var(--tab-page-navigation-background-color);
@@ -1078,7 +1063,7 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
     align-items: center;
     justify-content: center;
     flex: 0 0 1em;
-    font-size: var(--tab-leading-icon-size);
+    font-size: var(--page-heading-icon-size);
     line-height: 1;
     vertical-align: middle;
 
@@ -1124,7 +1109,7 @@ img.pre-icon {
 
 // Add to the 6px flex gap only before the label, leaving badges and help unchanged.
 .pre-icon + .tab-page-label {
-  margin-inline-start: 2px;
+  margin-inline-start: calc(var(--page-heading-icon-gap) - 6px);
 }
 
 // Float the active icon in the existing gap. Dropdown items still use normal flow.
@@ -1208,7 +1193,7 @@ img.pre-icon {
 .tab-page {
   --tab-page-header-height: 40px;
   --tab-page-divider-gap: 18px;
-  --tab-label-inset: 10px;
+  --tab-label-inset: var(--page-heading-icon-inset);
 
   &.has-tab-navigation.has-inline-heading > :deep(.page-head .page-heading) {
     height: var(--page-heading-height);
@@ -1218,10 +1203,6 @@ img.pre-icon {
     .el-row,
     .page-heading-left {
       height: 100%;
-    }
-
-    .dashboard-icon {
-      margin-inline-end: 0;
     }
 
     .page-heading-left {
@@ -1502,7 +1483,7 @@ img.pre-icon {
     flex: none;
     width: 1em;
     height: 1em;
-    font-size: var(--tab-leading-icon-size);
+    font-size: var(--page-heading-icon-size);
 
     &:not(img) {
       opacity: 0.75;

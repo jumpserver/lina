@@ -3420,10 +3420,6 @@ sources:
     vi: 1a94e8716f6c
     zh: 1a94e8716f6c
     zh_hant: 1a94e8716f6c
-  BackToClientAccessList:
-    fr: 1cc015fb4b38b1
-    pt_br: 1cc015fb4b38b1
-    vi: 1cc015fb4b38b1
   BackToList:
     fr: 1b7aa1317c767e
     pt_br: 1b7aa1317c767e
@@ -3444,15 +3440,15 @@ sources:
     pt_br: 54f2e3910d34c
     vi: 54f2e3910d34c
   BindLabel:
-    es: 1f35106f5564ce
-    fr: 1f35106f5564ce
-    ja: 1f35106f5564ce
-    ko: 1f35106f5564ce
-    pt_br: 1f35106f5564ce
-    ru: 1f35106f5564ce
-    vi: 1f35106f5564ce
-    zh: 1f35106f5564ce
-    zh_hant: 1f35106f5564ce
+    es: 95a118a0cffd5
+    fr: 95a118a0cffd5
+    ja: 95a118a0cffd5
+    ko: 95a118a0cffd5
+    pt_br: 95a118a0cffd5
+    ru: 95a118a0cffd5
+    vi: 95a118a0cffd5
+    zh: 95a118a0cffd5
+    zh_hant: 95a118a0cffd5
   BlockedIPS:
     es: 67653e20ecf
     pt_br: 67653e20ecf
@@ -11917,15 +11913,15 @@ sources:
     zh: 18479cbeeffbec
     zh_hant: 18479cbeeffbec
   SearchAsText:
-    es: 8f1f5fdec5291
-    fr: 8f1f5fdec5291
-    ja: 8f1f5fdec5291
-    ko: 8f1f5fdec5291
-    pt_br: 8f1f5fdec5291
-    ru: 8f1f5fdec5291
-    vi: 8f1f5fdec5291
-    zh: 8f1f5fdec5291
-    zh_hant: 8f1f5fdec5291
+    es: 21a5a226fd9cd
+    fr: 21a5a226fd9cd
+    ja: 21a5a226fd9cd
+    ko: 21a5a226fd9cd
+    pt_br: 21a5a226fd9cd
+    ru: 21a5a226fd9cd
+    vi: 21a5a226fd9cd
+    zh: 21a5a226fd9cd
+    zh_hant: 21a5a226fd9cd
   SearchByNameOrKey:
     fr: 15af63ac936f80
     pt_br: 15af63ac936f80

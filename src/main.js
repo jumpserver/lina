@@ -160,7 +160,11 @@ async function initApp() {
   app.config.globalProperties.$message = message
   app.config.globalProperties.$alert = (msg, title, options = {}) => {
     const plainText = typeof msg === 'string' ? toPlainTextMessage(msg) : msg
-    return ElMessageBox.alert(plainText, title, options)
+    // Cancellable alerts use the same Escape behavior as confirmation boxes.
+    return ElMessageBox.alert(plainText, title, {
+      closeOnPressEscape: !!options.showCancelButton,
+      ...options
+    })
   }
   app.config.globalProperties.$xss = xss
   app.config.globalProperties.$eventBus = eventBus

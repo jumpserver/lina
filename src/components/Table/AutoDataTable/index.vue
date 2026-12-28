@@ -11,6 +11,10 @@
         :preparing-columns="loading"
         ref="dataTable"
         :config="iConfig"
+        :preferences="preferences"
+        :url="waitingForSort ? '' : iConfig.url"
+        @sort-change="saveTableSort"
+        @size-change="savePageSize"
         @column-auto-fit="handleColumnResize"
         @column-pin-toggle="toggleColumnPin"
         @filter-change="filterChange"
@@ -22,6 +26,7 @@
     <ColumnSettingPopover
       ref="columnSettingPopover"
       :preferences="popoverColumns"
+      :has-custom-settings="preferences.changed || pinnedColumnProps.length > 0"
       :order-locked="config.columnOrder === 'configured'"
       :pin-states="columnPinStates"
       :url="config.url"
@@ -39,6 +44,7 @@ import DataTable from '@/components/Table/DataTable/index.vue'
 import { newURL, replaceAllUUID } from '@/utils/common/index'
 import { ObjectLocalStorage } from '@/utils/common/objectLocalStorage'
 import Sortable from 'sortablejs'
+import { TablePreferences } from './preferences'
 import ColumnSettingPopover from './components/ColumnSettingPopover.vue'
 import { getColumnHeaderFloorWidth, orderActionColumn, TableColumnsGenerator } from './utils'
 import { CELL_SELECTOR, markClippedCells, updateCellOverflow } from './cell-overflow'
@@ -58,6 +64,10 @@ import { markRaw, toRaw } from 'vue'
 const NARROW_ACTION_COLUMN_WIDTH = '52px'
 const DEFAULT_HIDDEN_COLUMN_NAMES = new Set(['id'])
 const MAX_PINNED_COLUMNS = 3
+
+function canPinColumn({ prop, fixed, type }) {
+  return !!prop && !fixed && prop !== 'actions' && !['selection', 'index', 'expand'].includes(type)
+}
 
 function isDefaultHiddenColumn(column) {
   const name = typeof column === 'object' ? column?.prop : column
@@ -123,7 +133,8 @@ export default {
       pinningMediaQuery: null,
       pinningDisabled: typeof window !== 'undefined' ? window.innerWidth < 992 : false,
       naturalColumnWidths: {},
-      resizedColumnWidths: {},
+      preferences: null,
+      columnPinStorage: null,
       pinnedColumnProps: [],
       columnConfigVersion: 0,
       columnConfigPending: false,
@@ -131,18 +142,22 @@ export default {
     }
   },
   computed: {
+    // A saved sort needs to be checked against the generated columns before
+    // the first request. Other lists still load rows and metadata in parallel.
+    waitingForSort() {
+      return !!this.preferences.sort && !this.iConfig.columns.length && this.columnConfigPending
+    },
+    resizedColumnWidths() {
+      return this.preferences.widths
+    },
     columnPinStates() {
       // Settings also offers pinning for fields not yet rendered in the header.
       const enabled = !this.pinningDisabled && this.config.hasColumnPinning !== false
       const pins = new Set(this.pinnedColumnProps)
       return Object.fromEntries(
-        this.totalColumns.map(({ prop, fixed, type }) => {
-          const allowed =
-            enabled &&
-            !!prop &&
-            !fixed &&
-            prop !== 'actions' &&
-            !['selection', 'index', 'expand'].includes(type)
+        this.totalColumns.map((column) => {
+          const { prop } = column
+          const allowed = enabled && canPinColumn(column)
           const pinned = allowed && pins.has(prop)
           const visible = allowed && (pinned || pins.size < MAX_PINNED_COLUMNS)
           return [prop, { pinned, visible }]
@@ -343,6 +358,7 @@ export default {
         return
       }
       this.resizedColumnWidths[column.property] = width
+      this.preferences.save()
       // A manual drag should settle exactly where the preview stopped. Re-fitting
       // all columns here would move other dividers, including pinned ones.
       if (event && this.iConfig.tableAttrs?.fit === false) {
@@ -354,6 +370,15 @@ export default {
         return
       }
       this.scheduleColumnFit()
+    },
+    saveTableSort({ prop, order }) {
+      this.preferences.sort = order ? { prop, order } : null
+      this.preferences.save()
+    },
+    savePageSize(size) {
+      if (!this.preferences.saveSize || size === this.preferences.pageSize) return
+      this.preferences.pageSize = size
+      this.preferences.save()
     },
     initPinningMediaQuery() {
       if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
@@ -698,6 +723,10 @@ export default {
     },
     async optionUrlMetaAndGenCols({ reload = false } = {}) {
       this.renderPendingColumns.cancel()
+      const key = this.tableColumnsStorage?.attr
+      if (!this.preferences || this.preferences.key !== key) {
+        this.preferences = new TablePreferences(key, this.config)
+      }
       if (!this.config.url) {
         return this.finishInitialLayout()
       }
@@ -728,6 +757,7 @@ export default {
         // Some displayed columns (e.g. account.asset.platform) are added by
         // the view. Keep their query capabilities separate from GET fields.
         this.generateTotalColumns(_.omit(filters, this.excludedFilters || []))
+        this.preferences.validateWidths(this.totalColumns)
         this.filterShowColumns({ reload })
         this.generatePopoverColumns()
       } catch (error) {
@@ -751,7 +781,7 @@ export default {
       return meta
     },
     // 生成给子组件使用的TotalColList
-    cleanColumnsShow() {
+    cleanColumnsShow(configShowColumnsNames = this.tableColumnsStorage?.get()) {
       const totalColumnsNames = this.totalColumns.map((obj) => obj.prop)
       // 默认列
       let defaultColumnsNames = _.get(this.iConfig, 'columnsShow.default', [])
@@ -772,7 +802,6 @@ export default {
         return this.normalizeColumnNames(_.union(visible, minColumnsNames))
       }
 
-      const configShowColumnsNames = this.tableColumnsStorage?.get()
       this.cleanedColumnsShow = {
         default: resolveColumns(defaultColumnsNames),
         show: resolveColumns(configShowColumnsNames),
@@ -781,8 +810,8 @@ export default {
       }
       this.$log.debug('Cleaned columns show: ', this.cleanedColumnsShow)
     },
-    filterShowColumns({ reload = false, visibilityOnly = false } = {}) {
-      this.cleanColumnsShow()
+    filterShowColumns({ reload = false, visibilityOnly = false, columns } = {}) {
+      this.cleanColumnsShow(columns)
       // Paint the checkboxes immediately and batch rapid toggles into one table layout.
       if (visibilityOnly) {
         this.renderPendingColumns()
@@ -797,6 +826,14 @@ export default {
       const showFields = this.totalColumns.filter((obj) => {
         return showFieldNames.indexOf(obj.prop) > -1
       })
+      const sort = this.preferences.sort
+      if (sort && !showFields.some((col) => col.prop === sort.prop && col.sortable)) {
+        // Don't apply an invisible or obsolete ordering after a field is hidden.
+        this.preferences.sort = null
+        this.preferences.save()
+        if (!this.columnConfigPending) reload = true
+      }
+      this.restoreColumnPins(showFields)
       const columns = this.orderingColumns(showFields).map((col) => ({
         ...col,
         pinOriginalFixed: col.fixed,
@@ -838,12 +875,22 @@ export default {
         ...sorted.filter((item) => !['expand', 'index'].includes(item.type))
       ]
     },
+    restoreColumnPins(fields) {
+      // Bind the preference to the rendered list, after its metadata has arrived.
+      const key = this.tableColumnsStorage?.attr
+      if (this.columnPinStorage?.attr !== key) {
+        this.columnPinStorage = key ? new ObjectLocalStorage('tableColumnPins', key) : null
+        const saved = this.columnPinStorage?.get()
+        this.pinnedColumnProps = Array.isArray(saved) ? saved : []
+      }
+      if (!this.pinnedColumnProps.length) return
+      const allowed = new Set(fields.filter(canPinColumn).map(({ prop }) => prop))
+      this.pinnedColumnProps = [...new Set(this.pinnedColumnProps)]
+        .filter((prop) => allowed.has(prop))
+        .slice(0, MAX_PINNED_COLUMNS)
+    },
     refreshPinningAvailability(columns = this.iConfig.columns) {
-      const shown = new Set(columns.map(({ prop }) => prop))
-      this.pinnedColumnProps = this.pinnedColumnProps.filter(
-        (prop) => shown.has(prop) && this.columnPinStates[prop]?.pinned
-      )
-
+      // Narrow screens suspend sticky positioning without removing the saved pins.
       // Keep the reactive state read by the header slot when only visibility changes.
       for (const col of columns) {
         const state = this.columnPinStates[col.prop]
@@ -869,6 +916,7 @@ export default {
         this.pinnedColumnProps.push(prop)
       }
 
+      this.columnPinStorage?.set(this.pinnedColumnProps)
       this.refreshPinningAvailability()
     },
     generatePopoverColumns() {
@@ -882,7 +930,14 @@ export default {
       }
     },
     handlePopoverColumnsChange({ columns, order, visibilityOnly }) {
-      if (columns === null) {
+      const reset = columns === null
+      let reload = false
+      if (reset) {
+        const preferences = this.preferences
+        if (preferences) {
+          reload = !!preferences.sort || preferences.pageSize !== preferences.defaultSize
+          preferences.reset()
+        }
         columns = this.cleanedColumnsShow.default
         order = []
       }
@@ -892,7 +947,15 @@ export default {
       }
       columns = this.normalizeColumnNames(columns, this.cleanedColumnsShow.default)
       this.tableColumnsStorage?.set(columns)
-      this.filterShowColumns({ visibilityOnly })
+      if (this.columnPinStorage) {
+        // Persist explicit hiding/reset before the debounced column render.
+        const pins = reset ? [] : this.pinnedColumnProps.filter((prop) => columns.includes(prop))
+        if (reset || pins.length !== this.pinnedColumnProps.length) {
+          this.pinnedColumnProps = pins
+          this.columnPinStorage.set(pins)
+        }
+      }
+      this.filterShowColumns({ columns, visibilityOnly, reload })
       this.popoverColumns.currentCols = this.normalizeColumnNames(this.cleanedColumnsShow.show)
     },
     filterChange(filters) {

@@ -557,13 +557,12 @@ const items = computed(() => {
     caret.value === draft.value.length &&
     acceptedPrefix.value < 0
   if (!error.value && !prefix) return rows
-  const text = draft.value.trim()
   return [
     ...rows,
     {
       kind: 'literal',
-      value: text,
-      label: i18n.t('SearchAsText', { text }),
+      value: draft.value.trim(),
+      label: i18n.t('SearchAsText'),
       icon: 'search'
     }
   ]

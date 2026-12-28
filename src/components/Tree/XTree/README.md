@@ -64,6 +64,10 @@ provides the title or view switcher for `TreeToolbar`. Domain wrappers such
 as `UserTree` and `NodeAssetTree` use this toolbar for custom controls and
 delegate loading and row rendering to `XTree`.
 
+The optional `count-footer` slot receives `{ status }` below the scrollable
+tree and replaces the toolbar count indicator. The favorite folder picker
+keeps this row mounted even when idle and delays the indicator by 300ms.
+
 The primary asset tree in `AssetTreeTable` sets `nodeIndent` to 80% of the
 14px folder width (11.2px per level before preview scaling). With
 `isAssetTree` enabled, hovering the leading space or chevron highlights
@@ -99,6 +103,9 @@ to list. Drag handle, Actions and Confirm moves default to checked.
 Only configured controls appear on editable trees.
 `TabTree` stores each preference separately per user, page and tree view.
 Right-click and dragging by name still work when the buttons are hidden.
+For virtual trees with a `dataSource.move` handler, the grip accepts touch
+drags. Swiping elsewhere scrolls the tree. Both pointer and mouse drops
+use the same destination checks and confirmation controls.
 On drop, wait for the destination's direct children before showing the
 moved branch first at its normal row height. Expand the destination
 without changing the selection or fetching the list during preview
@@ -125,10 +132,12 @@ Refresh counts for the loaded branch and both parent paths once per UUID.
 While a move count is pending, keep its parentheses and use the same
 12px loading ring as the expand arrow. Restore each count as its batch
 finishes. Leave unrelated rows and hidden counts alone.
-Fetch the moved node's new key by UUID and replace the old prefix in
+For asset nodes, fetch the new key by UUID and replace the old prefix in
 loaded descendants, expansion state, child views and pagination links.
 If that lookup fails, use UUIDs for subsequent child loads. A successful
 write must never be rolled back by a failed detail request.
+Favorite folders use stable IDs. The workbench sends the source folder
+and destination parent to `dataSource.move` and keeps descendant IDs intact.
 
 Dragging an expanded node folds it in place and shows its visible
 branch in the preview. Scale the preview uniformly to reduce each row by
@@ -188,8 +197,9 @@ to open its submenu. Left or Escape returns to its trigger.
 
 Bind `v-model:enabled` on `TreeSettingsGroup` to place a 14px checkbox at the end of its row.
 Omit `options` for a standalone checkbox. Use `toggleHint` for help
-that applies to the entire row. The toolbar renders the `menu-footer` slot
-before the list-linking control, which is always the last item when available.
+that applies to the entire row. Both XTree and NodeAssetTree pass the
+available node actions and their saved preferences to TreeToolbar.
+The list-linking control remains the last item when available.
 
 `TreeCountMenu` uses the name of the resource counted in the list and shows a live
 preview. Asset and account nodes support direct counts, subtree totals, or both.

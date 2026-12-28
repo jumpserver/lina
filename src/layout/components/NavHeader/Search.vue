@@ -786,7 +786,7 @@ export default {
   --search-inset: calc(var(--search-field-inset) + 8px);
 
   html.dark & {
-    --search-bg: var(--el-bg-color);
+    --search-bg: var(--el-bg-color-overlay);
   }
 
   .search-modal-body {

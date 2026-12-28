@@ -1,6 +1,6 @@
 <template>
   <span
-    v-if="showToggle || showRefresh || showMenu"
+    v-if="showToggle || showRefresh || showMenu || addChildLabel"
     class="x-tree__root-actions"
     title=""
     @click.stop
@@ -11,6 +11,17 @@
     @keydown.space.stop
     @dragstart.stop.prevent
   >
+    <button
+      v-if="addChildLabel"
+      v-button-tooltip="$t('AddChildNode')"
+      class="x-tree__node-add"
+      type="button"
+      :aria-label="addChildLabel"
+      :disabled="loading"
+      @click="$emit('add-child')"
+    >
+      <svg-icon icon-class="tree-add" />
+    </button>
     <button
       v-if="showMenu"
       v-button-tooltip="!menuVisible && $t('MoreActions')"
@@ -52,6 +63,7 @@
 <script>
 export default {
   props: {
+    addChildLabel: String,
     hasBranches: Boolean,
     expanded: Boolean,
     showRefresh: Boolean,
@@ -59,7 +71,7 @@ export default {
     menuVisible: Boolean,
     loading: Boolean
   },
-  emits: ['command', 'menu-click'],
+  emits: ['command', 'menu-click', 'add-child'],
   computed: {
     showToggle() {
       return this.hasBranches && (this.expanded || !this.$store.getters.currentOrgIsRoot)
@@ -104,7 +116,8 @@ export default {
 
   .is-keyboard-hover &,
   .z-tree__body:focus-within:not(:has(:focus:not(:focus-visible))) &,
-  &:has(:focus-visible, [aria-expanded='true']),
+  // The tooltip lives outside the row. Keep its anchor rendered while the pointer is on the hint.
+  &:has(:focus-visible, [aria-expanded='true'], [aria-describedby~='jms-button-tooltip']),
   .x-tree__header-actions & {
     --row-action-display: inline-flex;
   }
@@ -118,7 +131,7 @@ export default {
   }
 
   @media (hover: none) {
-    &:has(.x-tree__root-refresh, .x-tree__root-toggle),
+    &:has(.x-tree__root-refresh, .x-tree__root-toggle, .x-tree__node-add),
     .x-tree__root-toggle {
       display: inline-flex;
     }
@@ -169,26 +182,30 @@ export default {
     height: 12px;
   }
 
-  .x-tree__node-menu-trigger .svg-icon {
+  :is(.x-tree__node-menu-trigger, .x-tree__node-add) .svg-icon {
     width: 12px;
     height: 12px;
+  }
+
+  .x-tree__node-menu-trigger .svg-icon {
     transform: rotate(90deg);
   }
 
   @media (any-pointer: coarse), (hover: none), (max-width: 767px) {
     .el-tree-node.is-current > .el-tree-node__content &:has(.x-tree__node-menu-trigger) {
       --row-action-display: inline-flex;
+    }
 
-      .x-tree__node-menu-trigger {
-        position: relative;
+    .el-tree-node.is-current > .el-tree-node__content & .x-tree__node-menu-trigger,
+    .x-tree__node-add {
+      position: relative;
 
-        // Match the refresh icon visually while accepting taps across the row height.
-        &::after {
-          content: '';
-          position: absolute;
-          width: var(--action-size);
-          height: var(--x-tree-row-height);
-        }
+      // Match the refresh icon visually while accepting taps across the row height.
+      &::after {
+        content: '';
+        position: absolute;
+        width: var(--action-size);
+        height: var(--x-tree-row-height);
       }
     }
   }

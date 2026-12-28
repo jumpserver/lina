@@ -5,6 +5,7 @@
     :type="canEdit ? 'button' : undefined"
     :aria-label="canEdit ? $t('BindLabel') : undefined"
     :aria-haspopup="canEdit ? 'dialog' : undefined"
+    @focus="onCellFocus"
     @click="openEditDialog"
   >
     <span class="label-formatter-col">
@@ -38,6 +39,7 @@
 </template>
 
 <script>
+import { markShortcutFocus } from '@/components/Settings/inputModality'
 import ILabel from '@/components/Widgets/ILabel'
 import LabelBindingDialog from '../LabelPicker/BindingDialog.vue'
 import { labelIdentity } from '../labelSelector'
@@ -92,6 +94,10 @@ export default {
   },
   methods: {
     labelIdentity,
+    onCellFocus(event) {
+      // Element Plus restores focus before the dialog finishes closing.
+      if (this.showDialog) markShortcutFocus(event.currentTarget)
+    },
     openEditDialog(event) {
       if (!this.canEdit) return
       event.stopPropagation()
@@ -168,7 +174,10 @@ button.label-container {
       --label-fade-position: left;
     }
   }
-  &:focus-visible {
+  &[data-shortcut-focus]:focus {
+    outline: none;
+  }
+  &:focus-visible:not([data-shortcut-focus]) {
     outline-offset: -2px;
     --label-edit-opacity: 1;
     --label-fade-position: left;

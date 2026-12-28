@@ -29,6 +29,9 @@
         <template v-if="$slots['toolbar-prepend']" #toolbar-prepend="slotProps">
           <slot name="toolbar-prepend" v-bind="slotProps" />
         </template>
+        <template v-if="$slots['count-footer']" #count-footer="slotProps">
+          <slot name="count-footer" v-bind="slotProps" />
+        </template>
         <template v-if="$slots['tools-menu']" #tools-menu="slotProps">
           <slot name="tools-menu" v-bind="slotProps" />
         </template>

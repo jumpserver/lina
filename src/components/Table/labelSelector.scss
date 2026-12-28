@@ -3,6 +3,7 @@
 
 .label-filter {
   $row-inset: 10px;
+  $search-height: menu.$row-height - 2px;
   display: flex;
   min-width: 0;
   min-height: 0;
@@ -20,13 +21,58 @@
     }
 
     .label-filter__create {
+      @include mixin.table-action-button;
+      align-self: center;
       flex: none;
-      white-space: nowrap;
+      width: var(--label-action-size);
+      height: var(--label-action-size);
+      margin-inline-end: var(--label-create-inset);
+      border: 0;
+      --el-button-bg-color: transparent;
+      padding: 0;
+      border-radius: var(--list-corner-radius, 4px);
+      font-size: var(--label-action-icon-size);
+
+      html:not(.dark) & {
+        --el-button-hover-bg-color: var(--el-fill-color);
+      }
+
+      > span {
+        display: grid;
+        place-items: center;
+      }
+
+      .svg-icon {
+        grid-area: 1 / 1;
+      }
+      .label-filter__caret {
+        font-size: 8px;
+        fill: none;
+        opacity: 0;
+        transform: rotate(90deg);
+      }
+      &[aria-expanded='true'] {
+        .label-filter__plus {
+          opacity: 0;
+        }
+        .label-filter__caret {
+          opacity: 1;
+          transform: rotate(270deg);
+        }
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .svg-icon {
+          transition:
+            opacity 120ms ease,
+            transform var(--el-transition-duration);
+        }
+      }
     }
   }
 
   &__search .el-input__wrapper {
-    height: menu.$row-height - 2px;
+    height: $search-height;
     border-radius: var(--list-corner-radius, 4px);
   }
 
@@ -127,8 +173,7 @@
     font-size: menu.$font-size;
   }
 
-  &__link,
-  &__create {
+  &__link {
     @include mixin.dropdown-item;
     display: inline-flex;
     align-items: center;
@@ -138,23 +183,19 @@
     border: 0;
     font: inherit;
     cursor: pointer;
-
-    &:not(:disabled):is(:hover, :focus-visible, :active, [aria-expanded='true']) {
-      background-color: var(--label-action-hover);
-    }
-
-    &:not(:disabled):active {
-      background-image: var(--button-pressed-overlay);
-    }
-  }
-
-  &__link {
-    --label-action-hover: var(--el-fill-color-darker);
     min-width: 0;
     max-width: 100%;
     font-size: menu.$font-size;
     color: var(--el-text-color-regular);
     background-color: var(--el-fill-color);
+
+    &:is(:hover, :focus-visible, :active) {
+      background-color: var(--el-fill-color-darker);
+    }
+
+    &:active {
+      background-image: var(--button-pressed-overlay);
+    }
 
     span {
       overflow: hidden;
@@ -163,14 +204,11 @@
     }
   }
 
-  &__create {
-    --label-action-hover: var(--el-color-primary-light-8);
-    color: color-mix(in srgb, var(--el-color-primary) 50%, var(--el-text-color-primary));
-    background-color: var(--el-color-primary-light-9);
-  }
-
   &--binding {
     --label-picker-gap: 8px;
+    --label-create-inset: 10px;
+    --label-action-size: 24px;
+    --label-action-icon-size: 14px;
     gap: var(--label-picker-gap);
 
     .label-filter__toolbar {
@@ -195,6 +233,12 @@
     }
     .label-filter__option.el-checkbox {
       min-height: 34px;
+    }
+
+    .label-filter__pill :is(.label-key, .label-value) {
+      cursor: text;
+      -webkit-user-select: text;
+      user-select: text;
     }
   }
 }

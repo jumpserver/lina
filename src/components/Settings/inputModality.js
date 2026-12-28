@@ -10,7 +10,7 @@ export function markPointerInteraction() {
   state.pointerInteraction = true
 }
 
-function markShortcutFocus(target) {
+export function markShortcutFocus(target) {
   if (target.hasAttribute('data-shortcut-focus')) return
   target.dataset.shortcutFocus = ''
   target.addEventListener('blur', () => delete target.dataset.shortcutFocus, { once: true })

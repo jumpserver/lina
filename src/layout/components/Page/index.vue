@@ -1,22 +1,11 @@
 <template>
   <div :class="{ 'no-title': noTitle, 'page--content-centered': pageContentCentered }" class="page">
     <PageHeading v-if="showHeading" class="disabled-when-print page-head">
-      <span v-if="isDashboard" class="dashboard-icon" aria-hidden="true">
-        <svg-icon :icon-class="$route.meta.icon" />
-      </span>
-      <el-button
-        v-else-if="canGoBack || showDisabledBack"
-        :disabled="!canGoBack"
-        :aria-label="$t('BackToClientAccessList')"
-        class="go-back"
-        @click="handleGoBack"
-        @mouseleave="endLongPress"
-        @mouseup="endLongPress"
-        @mousedown="startLongPress"
-      >
-        <template #icon><svg-icon icon-class="nav-back" /></template>
-      </el-button>
+      <!-- Inline tabs and object headings supply their own icons through this slot. -->
       <slot name="title">
+        <span v-if="iTitle && menuIcon" class="page-title-icon" aria-hidden="true">
+          <svg-icon :icon-class="menuIcon" />
+        </span>
         <span class="page-title-wrap">{{ iTitle }}</span>
       </slot>
       <button v-if="headingHelp" v-button-tooltip="helpAction" v-bind="headingHelp">
@@ -68,6 +57,7 @@ import UserConfirmDialog from '@/components/Apps/UserConfirmDialog/index.vue'
 import { DRAWER_HEADER_CONTEXT } from '@/components/Drawer/context'
 import { toSentenceCase } from '@/utils/common/index'
 import { isHelpVisible, saveHelpVisibility } from './helpVisibility'
+import { pageMenuIcon } from './menuIcon'
 import i18n from '@/i18n/i18n'
 import pageContentLayout from '../pageContentLayout'
 
@@ -117,7 +107,6 @@ export default {
       type: Boolean,
       default: false
     },
-    showDisabledBack: Boolean,
     goBack: {
       type: Function,
       default: null
@@ -135,7 +124,6 @@ export default {
       this.$route.meta?.fullPath ||
       this.$route.path
     return {
-      showHistory: false,
       helpScope: `pageHelp:${owner}`
     }
   },
@@ -158,6 +146,9 @@ export default {
         title = toSentenceCase(title)
       }
       return title
+    },
+    menuIcon() {
+      return pageMenuIcon(this.$router, this.$route)
     },
     isDashboard() {
       return this.$route.name === 'MyHome' || /\/dashboard\/?$/.test(this.$route.path)
@@ -223,17 +214,6 @@ export default {
     handleGoBack() {
       if (this.goBack) return this.goBack()
       if (window.history.length > 1) window.history.back()
-    },
-    startLongPress() {
-      if (!this.canGoBack) return
-      this.longPressTimer = setTimeout(() => {
-        this.showHistory = !this.showHistory
-        localStorage.setItem('showHistory', this.showHistory ? '1' : '0')
-        // 在这里执行长按事件的操作
-      }, 1000) // 设置长按持续时间，单位为毫秒
-    },
-    endLongPress() {
-      clearTimeout(this.longPressTimer)
     }
   }
 }
@@ -241,7 +221,6 @@ export default {
 
 <style lang="scss" scoped>
 .page {
-  --page-heading-icon-inset: 6px;
   --page-content-max-width: 1360px;
 
   height: 100%;
@@ -307,53 +286,13 @@ export default {
   }
 }
 
-.dashboard-icon,
-.el-button.go-back {
-  margin-inline-end: 10px;
-}
-
-.dashboard-icon {
+.page-title-icon {
   display: inline-flex;
-  box-sizing: border-box;
   flex: none;
-  width: 30px;
-  height: 30px;
-  padding: var(--page-heading-icon-inset);
-  font-size: 18px;
-  color: var(--el-text-color-secondary);
-}
-
-.el-button.go-back {
-  --el-button-hover-bg-color: var(--page-heading-hover-bg);
-  --el-button-hover-text-color: var(--el-button-text-color);
-  --el-button-active-bg-color: var(--page-heading-hover-bg);
-  --el-button-active-text-color: var(--el-button-text-color);
-
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  align-self: center;
-  width: 28px;
-  height: 28px;
-  min-height: 28px;
-  padding: 0;
-  border: none;
-  border-radius: var(--list-corner-radius, 4px);
-}
-
-.go-back :deep(.el-icon) {
-  width: 1em;
-  height: 1em;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 17px;
-}
-
-.go-back :deep(.el-icon svg) {
-  width: 1em;
-  height: 1em;
-  display: block;
+  margin-inline: var(--page-heading-icon-inset) var(--page-heading-icon-gap);
+  font-size: var(--page-heading-icon-size);
+  color: var(--page-heading-icon-color);
+  opacity: 0.75;
 }
 
 @media print {

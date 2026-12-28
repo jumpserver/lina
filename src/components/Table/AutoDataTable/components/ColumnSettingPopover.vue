@@ -171,6 +171,7 @@ const props = defineProps({
   preferences: { type: Object, required: true },
   pinStates: { type: Object, required: true },
   orderLocked: Boolean,
+  hasCustomSettings: Boolean,
   url: { type: String, default: '' }
 })
 const emit = defineEmits(['columnsUpdate', 'columnPinToggle', 'columnMoveToTop', 'close'])
@@ -220,6 +221,7 @@ const topColumnProp = computed(
     )?.prop
 )
 const canRestore = computed(() => {
+  if (props.hasCustomSettings) return true
   const { totalColumnsList, defaultCols } = props.preferences
   const defaults = new Set(defaultCols)
   if (orderedColumns.value.some(({ prop }) => checked.value.has(prop) !== defaults.has(prop))) {
