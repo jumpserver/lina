@@ -186,8 +186,9 @@ export default {
     handleSubmit(...args) {
       this.$emit('submit', ...args)
     },
-    handleInvalid(...args) {
-      this.$emit('invalid', ...args)
+    handleInvalid(valid, fields = []) {
+      this.expandGroupsOf(fields)
+      this.$emit('invalid', valid)
     },
     async optionUrlMetaAndGenerateColumns() {
       let data = { actions: {} }
@@ -363,7 +364,7 @@ export default {
       this.expandGroupsOf(shownNames)
       return this.describeErrors(_.omit(errors || {}, shownNames))
     },
-    // A server error inside a collapsed group would otherwise be invisible.
+    // Reveal invalid fields before the form scrolls to the first error.
     expandGroupsOf(names) {
       const wanted = new Set(names)
       this.groups.forEach((group) => {

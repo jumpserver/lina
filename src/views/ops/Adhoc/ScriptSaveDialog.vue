@@ -12,7 +12,9 @@
     <el-form ref="form" :model="form" :rules="rules" label-position="top" @submit.prevent>
       <el-form-item v-if="canUpdate" :label="$t('OpsQuickScript.SaveMode')">
         <el-radio-group v-model="form.mode">
-          <el-radio :value="SAVE_AS_NEW">{{ $t('OpsQuickScript.SaveAsNew') }}</el-radio>
+          <el-radio v-if="targets.length" :value="SAVE_AS_NEW">{{
+            $t('OpsQuickScript.SaveAsNew')
+          }}</el-radio>
           <el-radio :value="UPDATE_SOURCE">
             {{ $t('OpsQuickScript.UpdateSource', { name: source.name }) }}
           </el-radio>
@@ -32,6 +34,9 @@
         <el-form-item :label="$t('Name')" prop="name" :error="errors.name">
           <el-input v-model="form.name" maxlength="128" />
         </el-form-item>
+        <el-form-item v-if="project" :label="$t('OpsJobConsole.DefaultEntry')">
+          <code>{{ scriptEntry(module) }}</code>
+        </el-form-item>
         <el-form-item :label="$t('Comment')" prop="comment">
           <el-input v-model="form.comment" type="textarea" :rows="2" maxlength="1024" />
         </el-form-item>
@@ -47,7 +52,11 @@
         v-else
         type="info"
         :closable="false"
-        :title="$t('OpsQuickScript.UpdateHelp')"
+        :title="
+          source?.projectEntry
+            ? $t('OpsQuickScript.UpdateFile', { file: source.projectEntry })
+            : $t('OpsQuickScript.UpdateHelp')
+        "
         class="ops-quick-script__note"
       />
     </el-form>
@@ -61,7 +70,8 @@ import Dialog from '@/components/Dialog/index.vue'
 import { isTeamWorkspace, WORKSPACE_QUERY, workspaceRef } from '@/utils/jms/opsWorkspace'
 import {
   buildSaveScriptRequest,
-  canUpdateSource,
+  scriptEntry,
+  scriptSaveOptions,
   hasSecretParameters,
   SAVE_AS_NEW,
   UPDATE_SOURCE
@@ -86,8 +96,13 @@ export default {
   emits: ['close', 'saved'],
   data() {
     const workspaces = this.$store.getters['opsWorkspace/workspaces']
-    const targets = this.$hasPerm('ops.add_script') ? copyTargets(workspaces) : []
-    const canUpdate = this.$hasPerm('ops.change_script') && canUpdateSource(this.source, workspaces)
+    const { project, canCreate, canUpdate } = scriptSaveOptions(
+      this,
+      this.source,
+      this.module,
+      workspaces
+    )
+    const targets = canCreate ? copyTargets(workspaces) : []
     const currentRef = this.$store.getters['opsWorkspace/currentRef']
     const required = { required: true, message: this.$t('FieldRequiredError'), trigger: 'blur' }
     return {
@@ -95,6 +110,7 @@ export default {
       UPDATE_SOURCE,
       submitting: false,
       targets,
+      project,
       canUpdate,
       errors: {},
       form: {
@@ -118,6 +134,7 @@ export default {
     }
   },
   methods: {
+    scriptEntry,
     workspaceName(workspace) {
       return isTeamWorkspace(workspace) ? workspace.name : this.$t('OpsWorkspace.Personal')
     },
@@ -133,6 +150,7 @@ export default {
       }
       const target = this.form.mode === SAVE_AS_NEW ? this.target() : null
       const { method, url, data, config } = buildSaveScriptRequest({
+        project: this.project,
         mode: this.form.mode,
         source: this.source,
         target,
@@ -143,7 +161,13 @@ export default {
       })
       this.submitting = true
       try {
-        const script = await this.$axios[method](url, data, config)
+        const result = await this.$axios[method](url, data, config)
+        let script = result
+        if (data.default_entry) {
+          script = { ...result, projectEntry: data.default_entry, module: this.module }
+        } else if (this.form.mode === UPDATE_SOURCE && this.source.projectEntry) {
+          script = { ...this.source, workspace_id: this.source.workspaceId }
+        }
         this.notify(script, target)
         this.$emit('saved', script)
       } catch (error) {
@@ -168,7 +192,7 @@ export default {
               name: workspace ? this.workspaceName(workspace) : ''
             })
       const route = script?.id && {
-        name: 'AdhocDetail',
+        name: script.projectEntry ? 'PlaybookDetail' : 'AdhocDetail',
         params: { id: script.id },
         query: workspace ? { [WORKSPACE_QUERY]: workspaceRef(workspace) } : {}
       }

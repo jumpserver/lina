@@ -42,10 +42,13 @@
         @stop="stop"
       >
         <span v-if="isRunning">{{ $t('Running') }} · {{ executionInfo.timeCost }}s</span>
-        <span v-else-if="!targetCount">{{ $t('RequiredAssetOrNode') }}</span>
-        <span v-else-if="!runas">{{ $t('RequiredRunas') }}</span>
+        <span v-else-if="!targetCount">{{ targetHint }}</span>
+        <span v-else-if="!targets.inventoryId && !runas">{{ $t('RequiredRunas') }}</span>
         <span v-else-if="!command">{{ $t('RequiredContent') }}</span>
-        <span v-else>{{ targetCount }}{{ $t('AssetsSelected') }} · {{ runas }}</span>
+        <span v-else
+          >{{ targetCount }}{{ $t('AssetsSelected') }} ·
+          {{ targets.inventoryId ? $t('OpsInventory.Inherit') : runas }}</span
+        >
       </RunActions>
     </section>
     <div class="xterm-container">
@@ -73,10 +76,10 @@ import SetVariableDialog from '@/views/ops/Template/components/SetVariableDialog
 import { createJobTemplate, getJobTemplate, getTaskDetail, stopJob } from '@/api/ops'
 import { cleanRunOptions } from '@/utils/jms/runOptions'
 import { createWsUrl } from '@/utils/common/index'
-import { checkTargets, quickRequest } from '../QuickRun/targets'
+import { checkTargets, confirmedTargets, quickRequest } from '../QuickRun/targets'
 import RunActions from '../QuickRun/RunActions.vue'
 import { copyTemplateVariable } from '@/utils/jms/jobParameters'
-import { scriptSource } from '@/utils/jms/quickScript'
+import { scriptSource, scriptSaveOptions } from '@/utils/jms/quickScript'
 import { copyTargets } from '@/views/ops/Library/library'
 
 export default {
@@ -279,7 +282,7 @@ export default {
             icon: 'save',
             tip: this.$t('SaveCommand'),
             // Saving needs the edit role in some workspace (chosen in the dialog).
-            disabled: !this.canSaveScript(),
+            disabled: true,
             callback: (val, setting) => {
               if (!this.command) {
                 return this.$message.error(this.$t('RequiredContent'))
@@ -306,8 +309,19 @@ export default {
     }
   },
   computed: {
+    saveEnabled() {
+      return this.canSaveScript()
+    },
     disabled() {
       return this.$store.getters.currentOrgIsRoot || !this.workspacePerms.quickRun
+    },
+    targetHint() {
+      if (this.targets.accounts) {
+        return this.$t(
+          this.targets.inventoryId ? 'OpsInventory.NoHosts' : 'OpsInventory.UseInventory'
+        )
+      }
+      return this.workspacePerms.isTeam ? this.$t('SelectAsset') : this.$t('RequiredAssetOrNode')
     },
     targetCount() {
       return new Set([...this.targets.assets, ...this.targets.inheritedIds]).size
@@ -323,6 +337,12 @@ export default {
     }
   },
   watch: {
+    saveEnabled: {
+      immediate: true,
+      handler(enabled) {
+        this.toolbar.right.saveCommand.disabled = !enabled
+      }
+    },
     module(value) {
       this.$emit('module', value)
     },
@@ -384,13 +404,20 @@ export default {
       this.$refs.editor.formModel[language.name] = module
     },
     onSelectAdhoc(adhoc) {
+      const inputs = adhoc?.variable || []
+      if (inputs.some((item) => item.rules?.usage === 'credential' && item.required)) {
+        this.$message.warning(this.$t('OpsJobParameters.QuickCredential'))
+        return
+      }
       // The quick job copies the template's definitions so its values are checked and
       // secrets masked like in saved jobs. Secret defaults stay with the template.
       this.variableDefinitions = (adhoc?.variable || []).map(copyTemplateVariable)
-      this.variableFormData = (adhoc?.variable || []).map((data) =>
-        data.form_data?.write_only ? { ...data.form_data, has_default: false } : data.form_data
-      )
-      this.variableQueryParam = 'script=' + adhoc.id
+      this.variableFormData = inputs
+        .filter((item) => item.rules?.usage !== 'credential')
+        .map((data) =>
+          data.form_data?.write_only ? { ...data.form_data, has_default: false } : data.form_data
+        )
+      this.variableQueryParam = (adhoc.projectEntry ? 'project=' : 'script=') + adhoc.id
       this.command = adhoc.args
       // Run it with the script's module too.
       this.setModule(adhoc.module?.value ?? adhoc.module)
@@ -398,10 +425,13 @@ export default {
     },
     canSaveScript() {
       const workspaces = this.$store.getters['opsWorkspace/workspaces']
-      return (
-        (this.$hasPerm('ops.add_script') && copyTargets(workspaces).length > 0) ||
-        this.$hasPerm('ops.change_script')
+      const { canCreate, canUpdate } = scriptSaveOptions(
+        this,
+        this.loadedScript,
+        this.module,
+        workspaces
       )
+      return (canCreate && copyTargets(workspaces).length > 0) || canUpdate
     },
     onScriptSaved(script) {
       this.showOpenAdhocSaveDialog = false
@@ -480,9 +510,9 @@ export default {
       }, 1000)
     },
 
-    prepareRun({ assets, nodes }) {
+    prepareRun(targets) {
       return {
-        request: quickRequest({ assets, nodes }, this.runas, this.runasPolicy, this.module, false),
+        request: quickRequest(targets, this.runas, this.runasPolicy, this.module, false),
         job: {
           args: this.command,
           timeout: this.timeout,
@@ -503,10 +533,22 @@ export default {
         !previous.classified.error.length
       ) {
         // A retry must recheck the confirmed subset, not expand it to the sidebar selection.
-        request = { ...request, assets: previous.assets }
+        request = {
+          ...request,
+          assets: previous.assets,
+          ...(request.inventoryId && { retry: true })
+        }
       }
 
       const result = await checkTargets(this.$axios, request, this.targets.inheritedIds)
+      if (result.classified.required_error) {
+        this.$message.error(result.classified.required_error)
+        return
+      }
+      if (result.requiresReselection) {
+        this.$message.error(this.$t('OpsInventory.ConfirmRequired'))
+        return
+      }
       run.classified = result.classified
       if (result.classified.error.length || result.changes) {
         this.confirmation = { request, job: run.job, ...result }
@@ -527,25 +569,30 @@ export default {
       if (Boolean(this.confirmation) !== Boolean(confirmedIds)) return
       const run = this.confirmation || this.prepareRun(this.targets)
       if (confirmedIds?.length === 0 || (!run.request.assets.length && !run.request.nodes.length)) {
-        return this.$message.error(this.$tc('RequiredAssetOrNode'))
+        return this.$message.error(this.targetHint)
       }
       if (!run.job.args) return this.$message.error(this.$tc('RequiredContent'))
-      if (!run.request.runas) return this.$message.error(this.$tc('RequiredRunas'))
+      if (!run.request.inventoryId && !run.request.runas) {
+        return this.$message.error(this.$tc('RequiredRunas'))
+      }
 
       this.checking = true
       try {
         if (run.recheck) {
-          run.request = { ...run.request, assets: confirmedIds, nodes: [] }
+          run.request = {
+            ...run.request,
+            assets: confirmedIds,
+            nodes: [],
+            ...(run.request.inventoryId && { retry: true })
+          }
           confirmedIds = null
         }
         const ids = confirmedIds || (await this.classify(run))
-        if (!ids) return
+        if (!ids?.length) return
         // Freeze this execution's targets. Core would otherwise expand the nodes again.
         const res = await createJobTemplate({
-          ...run.request,
+          ...confirmedTargets(run.request, ids, run.classified),
           ...run.job,
-          assets: ids,
-          nodes: [],
           instant: true,
           is_periodic: false
         })
@@ -565,7 +612,14 @@ export default {
     },
     viewConfirmRunAssets() {
       if (!this.lastRun || this.disabled || this.checking) return
-      const run = this.prepareRun(this.lastRun.request)
+      const previous = this.lastRun.request
+      const run = this.prepareRun(previous)
+      if (!previous.inventoryId && this.targets.inventoryId) run.request.runas = previous.runas
+      if (previous.inventoryId) {
+        run.request.accounts = new Map(
+          this.lastRun.classified.runnable.map(({ id, account }) => [id, account])
+        )
+      }
       this.confirmation = {
         ...this.lastRun,
         ...run,

@@ -27,14 +27,17 @@ export default {
           component: CodeEditor
         },
         variable: {
+          label: this.$t('OpsJobParameters.Parameters'),
           component: Variable
         }
       },
       createSuccessNextRoute: {
-        name: 'ScriptList'
+        name: 'ScriptList',
+        query: { tab: 'projects' }
       },
       updateSuccessNextRoute: {
-        name: 'ScriptList'
+        name: 'ScriptList',
+        query: { tab: 'projects' }
       },
       cleanFormValue(value) {
         const isClone = this?.action === 'clone'

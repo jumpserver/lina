@@ -241,3 +241,40 @@ test('removing a favorite refreshes the collection and double clicks send one re
   assert.equal(reloads,1)
   assert.equal(row.is_favorite,false)
 })
+
+test('only eligible executions show failed-host retry and legacy failures include unreachable hosts', async () => {
+  const url = new URL(
+    '../src/views/ops/Execution/ExecutionDetail/JobExecutionDetail.vue',
+    import.meta.url
+  )
+  const script = parse(await readFile(url, 'utf8')).descriptor.script.content
+  const computed = new Function('return {' + script.slice(script.indexOf('  computed: {')))()
+    .computed
+  const vm = {
+    $t: (key) => key,
+    hasRevisions: false,
+    retry: (scope) => scope,
+    rerun: { failed: 0, retryFailed: false }
+  }
+  const actions = () => computed.quickActions.call(vm).filter((action) => action.has !== false)
+  assert.deepEqual(
+    actions().map((action) => action.callbacks.click()),
+    ['all']
+  )
+  vm.rerun.failed = 2
+  assert.deepEqual(
+    actions().map((action) => action.callbacks.click()),
+    ['all']
+  )
+  vm.rerun.retryFailed = true
+  assert.deepEqual(
+    actions().map((action) => action.callbacks.click()),
+    ['failed', 'all']
+  )
+  const summary = { failures: Object.freeze({ db: 'failed' }), dark: { web: 'unreachable' } }
+  assert.deepEqual(computed.legacyFailures.call({ object: { summary } }), {
+    db: 'failed',
+    web: 'unreachable'
+  })
+  assert.deepEqual(computed.legacyFailures.call({ object: { summary }, hostResults: true }), {})
+})

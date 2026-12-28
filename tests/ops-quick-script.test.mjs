@@ -44,12 +44,13 @@ test('new scripts go to the chosen workspace with the parameters', () => {
   })
   assert.deepEqual(request, {
     method: 'post',
-    url: '/api/v1/ops/scripts/',
+    url: '/api/v1/ops/projects/',
     data: {
       name: 'disk',
       comment: 'c',
-      module: 'shell',
-      args: 'df -h {{ jms_path }}',
+      kind: 'script',
+      default_entry: 'main.sh',
+      initial_content: 'df -h {{ jms_path }}',
       variable: [
         { name: 'Path', var_name: 'path', type: 'text' },
         { name: 'Token', var_name: 'token', type: { value: 'secret' } }
@@ -87,4 +88,63 @@ test('updating changes the draft module and command only', () => {
     }
   )
   assert.throws(() => buildSaveScriptRequest({ mode: UPDATE_SOURCE, source: null }))
+})
+
+test('quick script projects save the original file, but never edit Git or reinterpret it', () => {
+  const source = scriptSource({ id: 'p1', workspace_id: 'e', projectEntry: 'bin/check.py', module: 'python' })
+  assert.equal(canUpdateSource(source, [editorTeam], 'python'), true)
+  assert.equal(canUpdateSource(source, [editorTeam], 'shell'), false)
+  assert.equal(canUpdateSource({ ...source, git: true }, [editorTeam], 'python'), false)
+  const saved = buildSaveScriptRequest({ mode: UPDATE_SOURCE, source, module: 'python', args: 'print(1)' })
+  assert.equal(saved.url, '/api/v1/ops/project/p1/file/')
+  assert.deepEqual(saved.data, { key: 'bin/check.py', content: 'print(1)' })
+  for (const [module, entry] of [['python', 'main.py'], ['win_shell', 'main.ps1']]) {
+    const created = buildSaveScriptRequest({ mode: SAVE_AS_NEW, module, args: 'x' })
+    assert.equal(created.data.default_entry, entry)
+  }
+  for (const options of [{ module: 'raw' }, { module: 'shell', project: false }]) {
+    const legacy = buildSaveScriptRequest({ mode: SAVE_AS_NEW, ...options, args: 'x' })
+    assert.equal(legacy.url, '/api/v1/ops/scripts/')
+    assert.equal(legacy.data.args, 'x')
+  }
+})
+
+test('opening script projects loads a single file directly and prompts for a choice when needed', async () => {
+  const { readFile } = await import('node:fs/promises')
+  const { projectFileUrl, SCRIPTS_URL } = await import('../src/utils/jms/quickScript.js')
+  const { playbookLayoutUrl } = await import('../src/utils/jms/playbookEntry.js')
+  const source = await readFile(new URL('../src/views/ops/Adhoc/AdhocOpenDialog.vue', import.meta.url), 'utf8')
+  const code = source.split('<script>')[1].split('</script>')[0].replace(/^import .*$/gm, '').replace('export default', 'return')
+  const component = new Function('Dialog', 'GenericListTableDialog', 'ActionsFormatter', 'projectFileUrl', 'SCRIPTS_URL', 'playbookLayoutUrl', code)(
+    {}, {}, {}, projectFileUrl, SCRIPTS_URL, playbookLayoutUrl
+  )
+  const entries = [{ name: 'main.sh', module: 'shell' }]
+  const selected = []
+  const vm = {
+    ...component.methods,
+    $emit(event, value) { if (event === 'select') selected.push(value) },
+    $axios: {
+      get(url, options) {
+        if (url === '/api/v1/ops/projects/p1/') return { id: 'p1', variable: [{ name: 'test' }] }
+        if (url === '/api/v1/ops/projects/p1/layout/') return { default: 'main.sh', entries }
+        if (url === '/api/v1/ops/project/p1/file/') return { content: 'contents of ' + options.params.key }
+        if (url === '/api/v1/ops/scripts/s1/') return { id: 's1', args: 'id' }
+        assert.fail(url)
+      }
+    }
+  }
+  await vm.select({ id: 'p1', model: 'project' })
+  assert.deepEqual(selected.pop(), {
+    id: 'p1', variable: [{ name: 'test' }], projectEntry: 'main.sh', module: 'shell', args: 'contents of main.sh'
+  })
+  entries.push({ name: 'bin/test.py', module: 'python' })
+  await vm.select({ id: 'p1', model: 'project' })
+  assert.equal(vm.choosing, true)
+  assert.equal(vm.entry, 'main.sh')
+  assert.equal(selected.length, 0)
+  vm.entry = 'bin/test.py'
+  await vm.loadFile()
+  assert.equal(selected.pop().args, 'contents of bin/test.py')
+  await vm.select({ id: 's1', model: 'script' })
+  assert.deepEqual(selected.pop(), { id: 's1', args: 'id' })
 })

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
   executionHostsUrl,
+  executionStatus,
   failedHostCount,
   formatSeconds,
   hasHostResults,
@@ -58,4 +59,37 @@ test('statuses and durations', () => {
   assert.equal(formatSeconds(125), '2m 5s')
   assert.equal(formatSeconds(null), '-')
   assert.equal(formatSeconds(''), '-')
+})
+
+test('execution status distinguishes waiting and running from failed results', () => {
+  const status = (row) => executionStatus((key) => key, row)
+  const waiting = { is_finished: false, is_success: false }
+  assert.equal(status({}), null)
+  assert.equal(status(waiting).text, 'Pending')
+  assert.equal(status({ ...waiting, date_start: '2026-09-01' }).text, 'Running')
+  assert.equal(status({ is_finished: true, is_success: true }).text, 'Success')
+  assert.equal(status({ is_finished: true, is_success: false }).text, 'Failed')
+  assert.equal(status({ is_finished: true }), null)
+})
+
+test('timed out hosts have an unknown outcome and are not failed-only retry targets', () => {
+  const row = { is_finished: true, is_success: false, status: 'timeout' }
+  assert.equal(executionStatus((key) => key, row).text, 'Timeout')
+  assert.equal(failedHostCount({ timeout: 2, failed: 1 }), 1)
+  assert.equal(
+    executionHostsUrl('e1', 'timeout'),
+    '/api/v1/ops/job-execution-hosts/?execution=e1&status=timeout'
+  )
+})
+
+test('excluded assets show partial success while intentional host limits do not', () => {
+  const row = { is_finished: true, is_success: true }
+  const status = (summary) => executionStatus((key) => key, { ...row, summary })
+  assert.equal(status({ excludes: { beta: 'Not authorized' } }).text, 'Partial')
+  assert.equal(status({ excludes: {}, limit_skipped: ['alpha'] }).text, 'Success')
+})
+
+test('a user cancellation is distinct from a failed command', () => {
+  const row = { is_finished: true, is_success: false, summary: { cancelled: true } }
+  assert.equal(executionStatus((key) => key, row).text, 'Cancelled')
 })

@@ -4,7 +4,7 @@
     <IBox :title="$t('OpsInventory.Targets')">
       <TargetsView :definition="object.definition" :refs="object.refs || {}" />
     </IBox>
-    <IBox :title="$t('OpsCredential.Bindings')">
+    <IBox :title="$t('OpsVariableSet.Reference')">
       <BindingsSummary
         :variable-sets="object.variable_sets || []"
         :credentials="object.credentials || []"

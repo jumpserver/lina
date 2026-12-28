@@ -10,20 +10,26 @@
       @change="add"
     >
       <el-option
+        v-for="group in groups"
+        :key="'group:' + group.name"
+        :label="$t('OpsJobParameters.Group') + ' · ' + group.name + ' (' + group.keys.length + ')'"
+        :value="'group:' + group.name"
+      />
+      <el-option
         v-for="option in available"
-        :key="option.id"
+        :key="option.key"
         :label="optionLabel(option)"
-        :value="option.id"
+        :value="option.key"
       />
     </el-select>
     <div v-if="items.length" class="binding-select__list">
-      <div v-for="(item, index) in items" :key="item.id" class="binding-select__item">
+      <div v-for="(item, index) in items" :key="item.key" class="binding-select__item">
         <span v-if="ordered" class="binding-select__order">{{ index + 1 }}</span>
         <span class="binding-select__name">{{ item.name || item.id }}</span>
-        <el-tag v-if="item.kind" size="small" type="info" disable-transitions>
-          {{ kindLabel(item.kind) }}
+        <el-tag v-if="item.type" size="small" type="info" disable-transitions>
+          {{ variableTypeLabel($t, item.type) }}
         </el-tag>
-        <span v-if="ordered && item.variables" class="binding-select__meta">
+        <span v-if="item.type === 'bundle'" class="binding-select__meta">
           {{ variableNames(item) }}
         </span>
         <span class="binding-select__actions">
@@ -57,19 +63,20 @@
 </template>
 
 <script>
-import { bindingIds, moveItem } from '@/utils/jms/credentials'
+import {
+  bindingIds,
+  moveItem,
+  loadWorkspaceVariables,
+  variableGroups,
+  variableTypeLabel
+} from '@/utils/jms/credentials'
 
-/**
- * Variable sets or credentials a job template binds, from its workspace. Variable sets
- * are ordered: later ones win when they set the same variable.
- */
 export default {
   name: 'BindingSelect',
   props: {
     // Ids, or `[{ id, name }]` as the API returns them.
     modelValue: { type: Array, default: () => [] },
-    url: { type: String, required: true },
-    ordered: { type: Boolean, default: false },
+    ordered: { type: Boolean, default: true },
     disabled: { type: Boolean, default: false }
   },
   // `input` is declared so the form's input listener is not bound to the inner inputs.
@@ -88,11 +95,18 @@ export default {
           .filter((item) => item && typeof item === 'object')
           .map((item) => [String(item.id), item])
       )
-      const known = new Map(this.options.map((item) => [String(item.id), item]))
-      return this.ids.map((id) => ({ id, ...(given.get(id) || {}), ...(known.get(id) || {}) }))
+      const known = new Map(this.options.map((item) => [item.key, item]))
+      return this.ids.map(
+        (key) =>
+          known.get(key) || { key, id: key.slice(2), name: given.get(key)?.name || key.slice(2) }
+      )
+    },
+    groups() {
+      return variableGroups(this.available)
     },
     available() {
-      return this.options.filter((option) => !this.ids.includes(String(option.id)))
+      const selected = new Set(this.ids)
+      return this.options.filter((option) => !selected.has(option.key))
     }
   },
   watch: {
@@ -106,11 +120,7 @@ export default {
   async mounted() {
     this.loading = true
     try {
-      const data = await this.$axios.get(this.url, {
-        params: { limit: 500 },
-        disableFlashErrorMsg: true
-      })
-      this.options = Array.isArray(data) ? data : data?.results || []
+      this.options = await loadWorkspaceVariables(this)
     } catch {
       this.loadError = this.$t('OpsCredential.CannotList')
     } finally {
@@ -118,19 +128,19 @@ export default {
     }
   },
   methods: {
-    kindLabel(kind) {
-      const value = kind && typeof kind === 'object' ? kind.value : kind
-      return kind?.label || this.$t(`OpsCredential.Kinds.${value}`)
-    },
+    variableTypeLabel,
     optionLabel(option) {
-      return option.kind ? `${option.name} (${this.kindLabel(option.kind)})` : option.name
+      return [option.group, option.name, variableTypeLabel(this.$t, option.type)]
+        .filter(Boolean)
+        .join(' · ')
     },
     variableNames(item) {
       return (item.variables || []).map((variable) => variable.name).join(', ')
     },
     add(id) {
       if (!id) return
-      this.update([...this.ids, String(id)])
+      const group = this.groups.find((item) => 'group:' + item.name === id)
+      this.update([...this.ids, ...(group ? group.keys : [id])])
     },
     remove(index) {
       const ids = this.ids.slice()

@@ -1,6 +1,6 @@
 <template>
   <section class="app-main">
-    <div v-if="$route.meta.sectionNav" class="section-layout">
+    <div v-if="$route.meta.sectionNav" :key="$route.meta.workspaceRef" class="section-layout">
       <component :is="$route.meta.sectionNav" />
       <div class="section-body"><CachedRouterView /></div>
     </div>

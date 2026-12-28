@@ -1,102 +1,130 @@
 <template>
-  <nav class="jobs-nav" :class="{ compact: isCollapse }" :aria-label="$t('JobConsole')">
-    <template v-for="(group, index) in groups" :key="index">
-      <section v-if="group.length">
+  <sidebar-menu
+    class="jobs-nav"
+    :collapse="isCollapse"
+    :active="activeMenu"
+    :aria-label="$t('JobConsole')"
+  >
+    <section>
+      <sidebar-menu-link
+        v-for="link in links"
+        :key="link.name"
+        :to="{ name: link.name }"
+        :menu-index="link.name"
+        :label="link.meta.title"
+        :icon="link.meta.icon"
+        :collapse="isCollapse"
+        :aria-current="$route.name === link.name ? 'page' : undefined"
+      />
+    </section>
+    <div class="group-title">
+      <button
+        v-if="!isCollapse"
+        class="group-toggle"
+        type="button"
+        :aria-expanded="expanded"
+        aria-controls="jobs-workspaces"
+        @click="expanded = !expanded"
+      >
+        <TreeChevron class="chevron" />
+        <span>{{ $t('Workspace') }}</span>
+      </button>
+      <router-link
+        class="workspace-directory"
+        :to="{ name: 'OpsWorkspaceList' }"
+        :title="$hideButtonTooltips ? undefined : $t('OpsWorkspace.AllWorkspaces')"
+        :aria-label="$t('OpsWorkspace.AllWorkspaces')"
+      >
+        <svg-icon icon-class="nav-grid" />
+      </router-link>
+      <button
+        v-if="canCreate && !isCollapse"
+        type="button"
+        :title="$hideButtonTooltips ? undefined : $t('OpsWorkspace.CreateTeam')"
+        :aria-label="$t('OpsWorkspace.CreateTeam')"
+        @click="creating = true"
+      >
+        <el-icon><Plus /></el-icon>
+      </button>
+    </div>
+    <el-scrollbar
+      v-show="expanded || isCollapse"
+      id="jobs-workspaces"
+      ref="spaceList"
+      class="workspace-list"
+      :view-class="isCollapse ? '' : 'sidebar-submenu'"
+    >
+      <div v-for="item in spaces" :key="item.ref" class="space nest-menu">
+        <sidebar-menu-link
+          :to="location(item.space, home)"
+          :menu-index="item.ref"
+          :icon="item.icon"
+          :label="item.label"
+          :title="isCollapse || $hideButtonTooltips ? undefined : item.label"
+          :collapse="isCollapse"
+          :aria-current="activeMenu === item.ref ? 'page' : undefined"
+          is-nest
+        />
         <router-link
-          v-for="link in group"
-          :key="link.name"
-          class="nav-row"
-          :to="{ name: link.name }"
-          :aria-label="link.meta.title"
-          :title="isCollapse ? link.meta.title : undefined"
-          :aria-current="$route.name === link.name ? 'page' : undefined"
+          v-if="!isCollapse"
+          class="settings"
+          aria-current="false"
+          :to="location(item.space, 'OpsWorkspaceSettings')"
+          :title="$hideButtonTooltips ? undefined : $t('OpsWorkspace.Settings')"
+          :aria-label="item.label + ' · ' + $t('OpsWorkspace.Settings')"
         >
-          <svg-icon :icon-class="link.meta.icon" />
-          <span v-if="!isCollapse">{{ link.meta.title }}</span>
+          <svg-icon icon-class="nav-setting" />
         </router-link>
-      </section>
-      <section v-if="index === 0">
-        <div class="group-title">
-          <router-link :to="{ name: 'OpsWorkspaceList' }" :title="$t('OpsWorkspace.AllWorkspaces')">
-            <svg-icon v-if="isCollapse" icon-class="nav-grid" />
-            <span v-else>{{ $t('Workspace') }}</span>
-          </router-link>
-          <button
-            v-if="canCreate && !isCollapse"
-            type="button"
-            :title="$t('OpsWorkspace.CreateTeam')"
-            @click="creating = true"
-          >
-            <el-icon><Plus /></el-icon>
-          </button>
-        </div>
-        <div
-          v-for="item in spaces"
-          :key="item.ref"
-          class="space"
-          :class="{ selected: inWorkspace && currentRef === item.ref }"
-        >
-          <router-link
-            class="nav-row"
-            :to="location(item.ref, home)"
-            :title="item.label"
-            :aria-label="item.label"
-            :aria-current="inWorkspace && currentRef === item.ref ? 'page' : undefined"
-          >
-            <svg-icon :icon-class="item.icon" />
-            <span v-if="!isCollapse">{{ item.label }}</span>
-          </router-link>
-          <router-link
-            v-if="!isCollapse"
-            class="settings"
-            :to="location(item.ref, 'OpsWorkspaceSettings')"
-            :title="$t('OpsWorkspace.Settings')"
-            :aria-label="item.label + ' · ' + $t('OpsWorkspace.Settings')"
-          >
-            <svg-icon icon-class="nav-setting" />
-          </router-link>
-        </div>
-      </section>
-    </template>
+      </div>
+    </el-scrollbar>
     <WorkspaceFormDialog v-if="creating" v-model:visible="creating" @saved="onCreated" />
-  </nav>
+  </sidebar-menu>
 </template>
 
 <script>
 import { mapGetters } from 'vuex'
-import { isTeamWorkspace, workspaceRef } from '@/utils/jms/opsWorkspace'
+import TreeChevron from '@/components/Tree/TreeChevron.vue'
+import {
+  isTeamWorkspace,
+  workspacePath,
+  workspaceRef,
+  workspaceSlug
+} from '@/utils/jms/opsWorkspace'
+import SidebarMenu from '@/layout/components/NavLeft/SidebarMenu.vue'
+import SidebarMenuLink from '@/layout/components/NavLeft/SidebarMenuLink.vue'
 import WorkspaceFormDialog from './components/WorkspaceFormDialog.vue'
 
 export default {
   name: 'WorkspaceSidebar',
-  components: { WorkspaceFormDialog },
+  components: { SidebarMenu, SidebarMenuLink, TreeChevron, WorkspaceFormDialog },
   props: { isCollapse: Boolean },
   data() {
-    return { creating: false }
+    return { creating: false, expanded: true }
   },
   computed: {
     ...mapGetters('opsWorkspace', ['workspaces', 'current', 'currentRef']),
-    groups() {
-      return [
-        ['AllJobs', 'FavoriteJobs', 'RecentJobs'],
-        ['AllExecutions', 'ScheduledJobs', 'OpsLibrary']
-      ].map((names) =>
-        names
-          .filter((name) => this.$router.hasRoute(name))
-          .map((name) => this.$router.resolve({ name }))
-      )
+    links() {
+      return ['JobConsoleOverview', 'FavoriteJobs', 'RecentJobs', 'OpsLibrary']
+        .filter((name) => this.$router.hasRoute(name))
+        .map((name) => this.$router.resolve({ name }))
     },
     home() {
       return [
         'JobManagement',
-        'Execution',
         'ScriptList',
         'InventoryList',
+        'Execution',
         'OpsWorkspaceSettings'
       ].find((name) => this.$router.hasRoute(name))
     },
     inWorkspace() {
       return Boolean(this.$route.meta.sectionNav)
+    },
+    activeMenu() {
+      if (this.inWorkspace) return this.currentRef
+      // The cross-workspace lists open from the overview's "View all" links.
+      if (['AllExecutions', 'ScheduledJobs'].includes(this.$route.name)) return 'JobConsoleOverview'
+      return this.$route.name
     },
     spaces() {
       const spaces = [...this.workspaces]
@@ -109,6 +137,7 @@ export default {
           this.$store.getters.currentOrgIsRoot && space.org_name ? ' (' + space.org_name + ')' : ''
         return {
           ref: workspaceRef(space),
+          space,
           label: team ? space.name + org : this.$t('OpsWorkspace.Personal'),
           icon: team ? 'nav-user-group' : 'nav-user'
         }
@@ -118,18 +147,38 @@ export default {
       return this.$hasPerm('workspaces.add_workspace') && !this.$store.getters.currentOrgIsRoot
     }
   },
+  watch: {
+    expanded: 'revealWorkspace',
+    isCollapse: 'revealWorkspace',
+    currentRef: 'revealWorkspace',
+    inWorkspace: 'revealWorkspace',
+    spaces: 'revealWorkspace'
+  },
+  mounted() {
+    this.revealWorkspace()
+  },
   created() {
     this.$store.dispatch('opsWorkspace/load')
     this.$store.dispatch('opsWorkspace/loadApprovalCount')
   },
   methods: {
-    location(workspace, name) {
-      return { name, query: { workspace, oid: this.$route.query.oid } }
+    async revealWorkspace() {
+      if (!this.inWorkspace || (!this.expanded && !this.isCollapse)) return
+      await this.$nextTick()
+      const wrap = this.$refs.spaceList?.wrapRef
+      wrap?.querySelector('.el-menu-item.is-active')?.scrollIntoView({ block: 'nearest' })
+    },
+    location(space, name) {
+      const { path } = this.$router.resolve({ name })
+      const query = { oid: this.$route.query.oid }
+      if (this.$store.getters.currentOrgIsRoot && space.org_id) query.workspace_org = space.org_id
+      return { path: workspacePath(path, workspaceSlug(space)), query }
     },
     async onCreated(space) {
       this.creating = false
+      this.expanded = true
       await this.$store.dispatch('opsWorkspace/load', { force: true })
-      this.$router.push(this.location(space.id, this.home))
+      this.$router.push(this.location(space, this.home))
     }
   }
 }
@@ -137,93 +186,125 @@ export default {
 
 <style lang="scss" scoped>
 .jobs-nav {
-  color: var(--menu-text);
-  font-size: 14px;
-  padding: 6px 8px;
-  section + section {
+  display: flex;
+  flex-direction: column;
+  // Keep at least two workspaces reachable even on short landscape screens.
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+
+  section,
+  .group-title {
+    flex: none;
+  }
+
+  section + .group-title {
     border-top: 1px solid var(--menu-border, var(--panel-border-color));
-    margin-top: 10px;
-    padding-top: 10px;
+    margin-top: 8px;
+    padding-top: 8px;
   }
-  a,
-  button {
-    color: inherit;
+
+  .workspace-list {
+    flex: 1 1 auto;
+    min-height: 76px;
+    height: auto;
   }
-  .nav-row,
-  .group-title,
-  .space {
+
+  .group-title {
     display: flex;
     align-items: center;
-    min-width: 0;
+    justify-content: center;
+    padding-right: 8px;
+    padding-bottom: 4px;
+    --menu-icon-gap: 0;
   }
-  .nav-row {
-    gap: 10px;
-    height: 36px;
-    padding: 0 12px;
-    flex: 1;
+
+  &.el-menu--collapse .group-title {
+    padding-right: 0;
   }
-  .svg-icon {
-    font-size: 17px;
-    flex: none;
-  }
-  span {
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    overflow: hidden;
-  }
-  .space,
-  section > .nav-row {
-    border-radius: var(--list-corner-radius, 4px);
-    margin-bottom: 2px;
-    &:hover {
-      background: var(--sidebar-hover-bg);
-    }
-    &.selected,
-    &[aria-current='page'] {
-      color: var(--menu-active-text, var(--menu-text-active));
-      background: var(--menu-active-bg, var(--menu-hover));
-      font-weight: 500;
-    }
-  }
-  .group-title {
-    justify-content: space-between;
-    padding: 0 6px 0 12px;
-    font-size: 12px;
-    height: 30px;
-    opacity: 0.8;
-  }
-  .settings,
-  button {
-    display: grid;
-    place-items: center;
-    width: 26px;
-    height: 26px;
-    flex: none;
+
+  button,
+  .workspace-directory,
+  .settings {
+    color: inherit;
     border: none;
     background: transparent;
     cursor: pointer;
-    border-radius: 4px;
+  }
+
+  .group-title > .group-toggle {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    gap: 10px;
+    padding-block: 4px;
+    text-align: left;
+
+    span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .chevron {
+      flex: none;
+      width: 7px;
+      height: 7px;
+      margin-inline: calc((var(--menu-icon-size) - 7px) / 2);
+      opacity: 0.75;
+      transition: transform var(--el-transition-duration);
+    }
+    &[aria-expanded='true'] .chevron {
+      transform: rotate(90deg);
+    }
+    &:hover {
+      opacity: 1;
+    }
+  }
+
+  .settings,
+  .workspace-directory,
+  button:not(.group-toggle) {
+    display: grid;
+    place-items: center;
+    flex: none;
+    max-width: 26px;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border-radius: var(--list-corner-radius, 4px);
     &:hover {
       background: var(--sidebar-hover-bg);
     }
+    .el-icon {
+      font-size: var(--menu-icon-size);
+      margin-right: 0;
+    }
   }
+
+  .space {
+    position: relative;
+  }
+
+  &:not(.el-menu--collapse) .space :deep(.el-menu-item) {
+    --el-menu-level: 1;
+    padding-right: 38px;
+  }
+
   .settings {
-    margin-right: 5px;
+    position: absolute;
+    z-index: 3;
+    top: 50%;
+    right: 9px;
+    transform: translateY(-50%);
+    color: var(--menu-text);
+    --menu-icon-gap: 0;
     opacity: 0.65;
-    .svg-icon {
-      font-size: 14px;
-    }
   }
+
   @media (hover: hover) {
-    .space:not(:hover, :focus-within, .selected) .settings {
+    .space:not(:hover, :focus-within, :has(.is-active)) .settings {
       opacity: 0;
-    }
-  }
-  &.compact {
-    .nav-row,
-    .group-title {
-      justify-content: center;
-      padding: 0;
     }
   }
 }

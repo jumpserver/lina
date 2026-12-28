@@ -40,8 +40,19 @@ export default {
         needGetObjectDetail: Boolean(this.workspace),
         hasSaveContinue: false,
         hasReset: false,
-        fields: [['', ['name', 'comment']]],
-        cleanFormValue: (value) => ({ name: value.name, comment: value.comment })
+        fields: [['', this.workspace ? ['name', 'comment'] : ['name', 'slug', 'comment']]],
+        fieldsMeta: {
+          slug: {
+            label: this.$t('OpsWorkspace.Slug'),
+            helpText: this.$t('OpsWorkspace.SlugHelp'),
+            el: { placeholder: 'prod-ops', maxlength: 64 }
+          }
+        },
+        cleanFormValue: (value) => ({
+          name: value.name,
+          ...(!this.workspace && value.slug?.trim() ? { slug: value.slug.trim() } : {}),
+          comment: value.comment
+        })
       }
     }
   },

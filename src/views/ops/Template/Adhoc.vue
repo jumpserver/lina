@@ -2,6 +2,7 @@
   <div>
     <GenericListTable
       :create-drawer="createDrawer"
+      :create-drawer-title="$t('ScriptCreate')"
       :detail-drawer="detailDrawer"
       :header-actions="headerActions"
       :table-config="tableConfig"
@@ -19,6 +20,7 @@
 
 <script>
 import GenericListTable from '@/components/Table/DrawerListTable'
+import { createJobAction } from './libraryActions'
 import { ActionsFormatter } from '@/components/Table/TableFormatters'
 import { revisionColumnMeta } from '@/views/ops/Revision/columns'
 import LibraryItemDialog from '@/views/ops/Library/LibraryItemDialog.vue'
@@ -72,6 +74,7 @@ export default {
               canClone: this.$hasPerm('ops.add_script') && canEdit,
               cloneRoute: 'AdhocCreate',
               extraActions: [
+                createJobAction(this, 'script'),
                 {
                   name: 'publish',
                   title: this.$t('OpsLibrary.Publish'),

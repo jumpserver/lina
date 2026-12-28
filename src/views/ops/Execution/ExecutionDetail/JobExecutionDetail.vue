@@ -1,6 +1,22 @@
 <template>
   <TwoCol>
     <el-alert
+      v-if="object.status === 'timeout'"
+      style="margin-bottom: 16px"
+      :closable="false"
+      :title="$t('OpsExecutionHosts.TimeoutWarning')"
+      show-icon
+      type="warning"
+    />
+    <el-alert
+      v-else-if="object.summary?.cancelled && object.date_start"
+      style="margin-bottom: 16px"
+      :closable="false"
+      :title="$t('OpsExecutionHosts.StopWarning')"
+      show-icon
+      type="warning"
+    />
+    <el-alert
       v-if="dryRun"
       class="dry-run-alert"
       style="margin-bottom: 16px"
@@ -20,9 +36,47 @@
     />
     <AutoDetailCard :excludes="excludes" :fields="detailFields" :object="object" :url="url" />
     <template
-      v-if="hasSummary || rerun.rerun || parameters.length || hasBindings || groupRows.length"
+      v-if="
+        hostResults ||
+        hasSummary ||
+        rerun.rerun ||
+        parameters.length ||
+        hasBindings ||
+        groupRows.length
+      "
       #right
     >
+      <IBox
+        v-if="object.summary?.error && !object.summary?.cancelled"
+        :title="$tc('SystemError')"
+        type="danger"
+      >
+        {{ object.summary.error }}
+      </IBox>
+      <IBox
+        v-if="hostResults"
+        :title="$t('OpsExecutionHosts.HostResults')"
+        class="execution-host-summary"
+      >
+        <button
+          v-for="item in hostSummary"
+          :key="item.status"
+          type="button"
+          class="execution-host-summary__row"
+          @click="openHosts(item.filter)"
+        >
+          <el-tag :type="item.type" size="small" disable-transitions>{{ item.label }}</el-tag>
+          <span class="execution-host-summary__count">{{ item.count }}</span>
+        </button>
+        <el-button
+          class="execution-host-summary__all"
+          link
+          type="primary"
+          @click="openHosts('all')"
+        >
+          {{ $t('OpsExecutionHosts.ViewHosts') }}
+        </el-button>
+      </IBox>
       <QuickActions
         v-if="rerun.rerun"
         :actions="quickActions"
@@ -45,7 +99,7 @@
           </span>
         </div>
       </IBox>
-      <IBox v-if="hasBindings" :title="$t('OpsCredential.Bindings')" class="execution-bindings">
+      <IBox v-if="hasBindings" :title="$t('OpsVariableSet.Reference')" class="execution-bindings">
         <BindingsSummary
           :credentials="object.bindings.credentials || []"
           :variable-sets="object.bindings.variable_sets || []"
@@ -76,31 +130,7 @@
         <div class="execution-groups__hint">{{ $t('OpsInventory.HostsByGroupHelp') }}</div>
       </IBox>
       <IBox
-        v-if="hostResults"
-        :title="$t('OpsExecutionHosts.HostResults')"
-        class="execution-host-summary"
-      >
-        <button
-          v-for="item in hostSummary"
-          :key="item.status"
-          type="button"
-          class="execution-host-summary__row"
-          @click="openHosts(item.filter)"
-        >
-          <el-tag :type="item.type" size="small" disable-transitions>{{ item.label }}</el-tag>
-          <span class="execution-host-summary__count">{{ item.count }}</span>
-        </button>
-        <el-button
-          class="execution-host-summary__all"
-          link
-          type="primary"
-          @click="openHosts('all')"
-        >
-          {{ $t('OpsExecutionHosts.ViewHosts') }}
-        </el-button>
-      </IBox>
-      <IBox
-        v-if="!hostResults && object.summary.ok"
+        v-if="!hostResults && object.summary?.ok?.length"
         class="detail-right-quick-actions"
         :title="`${$tc('SuccessAsset')} (${object.summary.ok.length})`"
         type="success"
@@ -121,7 +151,7 @@
         </el-collapse>
       </IBox>
       <IBox
-        v-if="object.summary.excludes"
+        v-if="Object.keys(object.summary?.excludes || {}).length"
         :title="`${$tc('ExcludeAsset')} (${Object.keys(object.summary.excludes).length})`"
         type="warning"
       >
@@ -142,16 +172,12 @@
         </el-collapse>
       </IBox>
       <IBox
-        v-if="!hostResults && object.summary.failures"
-        :title="`${$tc('FailedAsset')} (${Object.keys(Object.assign(object.summary.failures, object.summary.dark)).length})`"
+        v-if="Object.keys(legacyFailures).length"
+        :title="`${$tc('FailedAsset')} (${Object.keys(legacyFailures).length})`"
         type="danger"
       >
         <el-collapse>
-          <el-collapse-item
-            v-for="(val, key, index) in Object.assign(object.summary.failures, object.summary.dark)"
-            :key="index"
-            :name="index"
-          >
+          <el-collapse-item v-for="(val, key, index) in legacyFailures" :key="index" :name="index">
             <template #title>
               <el-tooltip :content="key" placement="top" class="text-overflow">
                 <span>{{ key }}</span>
@@ -163,7 +189,7 @@
         </el-collapse>
       </IBox>
       <IBox
-        v-if="object.summary.target_group_skipped?.length"
+        v-if="object.summary?.target_group_skipped?.length"
         :title="`${$t('OpsInventory.OutsideTargetGroup')} (${object.summary.target_group_skipped.length})`"
         type="info"
       >
@@ -172,7 +198,7 @@
         </div>
       </IBox>
       <IBox
-        v-if="object.summary.limit_skipped?.length"
+        v-if="object.summary?.limit_skipped?.length"
         :title="`${$t('OpsRunOptions.LimitSkipped')} (${object.summary.limit_skipped.length})`"
         type="info"
       >
@@ -190,9 +216,6 @@
             </template>
           </el-collapse-item>
         </el-collapse>
-      </IBox>
-      <IBox v-if="object.summary.error" :title="$tc('SystemError')" type="danger">
-        {{ object.summary.error }}
       </IBox>
     </template>
     <Dialog
@@ -287,14 +310,6 @@ export default {
       detailFields: [
         'task_id',
         'time_cost',
-        {
-          key: this.$t('IsFinished'),
-          value: this.object.is_finished ? this.$t('Yes') : this.$t('No')
-        },
-        {
-          key: this.$t('IsSuccess'),
-          value: this.object.is_success ? this.$t('Yes') : this.$t('No')
-        },
         'job_type',
         // Revisions the run used, or the draft-run tag.
         ...(this.object.is_draft_run || executionRevisions(this.object).length
@@ -306,7 +321,7 @@ export default {
               }
             ]
           : []),
-        // Playbook runs record the entry they ran; other runs leave it empty.
+        // Project runs record the concrete file resolved for this execution.
         ...(this.object.playbook_entry
           ? [{ key: this.$t('OpsPlaybookEntry.Label'), value: this.object.playbook_entry }]
           : []),
@@ -339,10 +354,14 @@ export default {
       return isDryRun(this.object)
     },
     hasSummary() {
-      return this.object.is_finished && Object.keys(this.object.summary).length
+      return this.object.is_finished && Object.keys(this.object.summary || {}).length
     },
     hostResults() {
       return hasHostResults(this.object)
+    },
+    legacyFailures() {
+      if (this.hostResults) return {}
+      return { ...this.object.summary?.failures, ...this.object.summary?.dark }
     },
     // Hosts per target group as the run built them (before the host limit).
     groupRows() {
@@ -372,6 +391,7 @@ export default {
       const labels = {
         unreachable: this.$t('OpsExecutionHosts.Unreachable'),
         failed: this.$t('OpsExecutionHosts.Failed'),
+        timeout: this.$t('Timeout'),
         changed: this.$t('OpsExecutionHosts.Changed'),
         ok: this.$t('OpsExecutionHosts.Ok'),
         skipped: this.$t('OpsExecutionHosts.Skipped')
@@ -390,6 +410,7 @@ export default {
       return executionRevisions(this.object).length > 0 || this.object.is_draft_run
     },
     quickActions() {
+      const canRetryFailed = this.rerun.retryFailed && this.rerun.failed > 0
       return [
         {
           title: this.$t('OpsRevision.RetryLatest'),
@@ -399,10 +420,12 @@ export default {
         },
         {
           title: this.$t('OpsExecutionHosts.RetryFailed'),
+          has: canRetryFailed,
           attrs: {
             type: 'primary',
+            emphasis: true,
             label: this.$t('OpsExecutionHosts.RetryFailedButton', { count: this.rerun.failed }),
-            disabled: this.retryBusy || !this.rerun.retryFailed
+            disabled: this.retryBusy
           },
           callbacks: { click: () => this.retry('failed') }
         },

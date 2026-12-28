@@ -437,9 +437,14 @@ export default {
       this.resetParams()
       const scope = this.params
       const url = this.iAjax.url
-      const data = await createSourceIdCache(values)
-      if (scope !== this.params || url !== this.iAjax.url) return
-      this.params.spm = data['spm']
+      // A single selection can be resolved with a read on endpoints that support ?id=.
+      if (this.iAjax.useIdFilter && !this.multiple && values.length === 1) {
+        scope.id = values[0]
+      } else {
+        const data = await createSourceIdCache(values)
+        if (scope !== this.params || url !== this.iAjax.url) return
+        scope.spm = data.spm
+      }
       await this.getInitialOptions()
       if (scope === this.params && url === this.iAjax.url) this.transformed = false
     },

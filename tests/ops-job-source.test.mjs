@@ -5,16 +5,16 @@ import { toSentenceCase } from '../src/utils/common/string.js'
 
 const t = key => key
 
-test('job rows, filter choices and create form agree on the three execution sources', () => {
+test('job rows, filter choices and create form agree on commands and project references', () => {
   const rows = [
     { type: 'adhoc', script: null },
     { type: { value: 'adhoc' }, script: { id: 's' } },
     { type: { value: 'playbook' }, project: { id: 'p' } }
   ]
   const options = jobSourceOptions(t)
-  assert.deepEqual(options.map(o => o.value), ['inline', 'script', 'playbook'])
-  assert.deepEqual(rows.map(jobSourceOf), options.map(o => o.value))
-  assert.deepEqual(rows.map(row => jobSourceLabel(t, row)), options.map(o => o.label))
+  assert.deepEqual(options.map(o => o.value), ['inline', 'project'])
+  assert.deepEqual(rows.map(jobSourceOf), ['inline', 'project', 'project'])
+  assert.deepEqual(rows.map(row => jobSourceLabel(t, row)), [options[0].label, options[1].label, options[1].label])
   assert.equal(toSentenceCase('脚本与 Playbook'), '脚本与 Playbook')
 })
 
@@ -40,7 +40,7 @@ test('a command clears both resource references and their pins', () => {
 })
 
 test('a script reference retains the selected script revision and clears the previous command', () => {
-  const job = jobSourcePayload({ ...edited, execution_source: 'script' })
+  const job = jobSourcePayload({ ...edited, project: null, resource: 'script:s1', execution_source: 'project' })
   assert.deepEqual(job, {
     name: 'Deploy', type: 'adhoc', args: '', chdir: '/tmp',
     script: 's1', script_revision: 2, project: null, project_revision: null, playbook_entry: ''

@@ -44,10 +44,26 @@ export default {
     return { iVisible: useVModel(props, emit, 'visible') }
   },
   data() {
+    const form = unpackRunOptions(this.item.run_options)
+    const advanced = ['run_tags', 'run_skip_tags', 'run_forks', 'run_verbosity']
     return {
-      fields: [['', RUN_OPTION_FIELD_NAMES]],
+      fields: [
+        ['', RUN_OPTION_FIELD_NAMES.filter((name) => !advanced.includes(name))],
+        [
+          this.$t('Advanced'),
+          advanced,
+          {
+            collapsed: !(
+              form.run_tags.length ||
+              form.run_skip_tags.length ||
+              form.run_forks ||
+              form.run_verbosity
+            )
+          }
+        ]
+      ],
       fieldsMeta: runOptionFieldsMeta(this.$t, () => this.item.type),
-      form: unpackRunOptions(this.item.run_options)
+      form
     }
   },
   mounted() {

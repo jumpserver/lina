@@ -14,15 +14,16 @@ export default {
   },
   props: {
     to: {
-      type: String,
+      type: [String, Object],
       required: true
     }
   },
   computed: {
     tag() {
-      return this.settingsLeaveGuard && !isExternal(this.to) ? 'router-link' : 'a'
+      return this.attrs.to ? 'router-link' : 'a'
     },
     attrs() {
+      if (typeof this.to === 'object') return { to: this.to }
       if (isExternal(this.to)) {
         return { href: this.to, target: '_blank', rel: 'noopener' }
       }

@@ -6,22 +6,9 @@
       </div>
       <ViewSwitcher />
     </div>
-    <el-scrollbar ref="menuScroll" class="menu-wrap">
-      <component :is="sidebarMenu" v-if="sidebarMenu" :is-collapse="isCollapse" />
-      <el-menu
-        v-else
-        ref="menu"
-        active-text-color="var(--menu-text-active)"
-        background-color="var(--menu-bg)"
-        :collapse="isCollapse"
-        :collapse-transition="false"
-        :default-active="activeMenu"
-        :default-openeds="defaultOpensMenu"
-        text-color="var(--menu-text)"
-        :unique-opened="false"
-        class="left-menu"
-        mode="vertical"
-      >
+    <component :is="sidebarMenu" v-if="sidebarMenu" class="menu-wrap" :is-collapse="isCollapse" />
+    <el-scrollbar v-else ref="menuScroll" class="menu-wrap">
+      <sidebar-menu :collapse="isCollapse" :active="activeMenu">
         <sidebar-item
           v-for="route in navigationRoutes"
           :key="route.path"
@@ -30,7 +17,7 @@
           :collapse="isCollapse"
           :item="route"
         />
-      </el-menu>
+      </sidebar-menu>
     </el-scrollbar>
     <div class="sidebar-footer">
       <button
@@ -53,21 +40,20 @@
 
 <script>
 import { mapGetters } from 'vuex'
+import SidebarMenu from './SidebarMenu.vue'
 import SidebarItem from './SidebarItem'
 import ViewSwitcher from '../NavHeader/ViewSwitcher'
 import Organization from '../NavHeader/Organization'
 
 export default {
   components: {
+    SidebarMenu,
     SidebarItem,
     ViewSwitcher,
     Organization
   },
   props: {
     showOrganization: Boolean
-  },
-  provide() {
-    return { getSidebarMenu: () => this.$refs.menu }
   },
   computed: {
     ...mapGetters(['currentViewRoute', 'sidebar', 'isMobile']),
@@ -80,9 +66,6 @@ export default {
     },
     sidebarMenu() {
       return this.currentViewRoute?.meta?.sidebarMenu || null
-    },
-    defaultOpensMenu() {
-      return []
     },
     activeMenu() {
       const route = this.$route
@@ -118,19 +101,12 @@ export default {
   },
   mounted() {
     this.revealActiveMenu()
-    // The menu selects the clicked item before a route guard can cancel it.
-    this.removeMenuGuard = this.$router.afterEach((_to, _from, failure) => {
-      if (failure) this.$refs.menu?.updateActiveIndex(this.activeMenu)
-    })
-  },
-  beforeUnmount() {
-    this.removeMenuGuard?.()
   },
   methods: {
     async revealActiveMenu() {
       await this.$nextTick()
       const wrap = this.$refs.menuScroll?.wrapRef
-      const selected = wrap?.querySelector('.el-menu-item.is-active, [aria-current=page]')
+      const selected = wrap?.querySelector('.el-menu-item.is-active')
       if (!selected?.offsetHeight) return
       // Only move the menu, and only if the active link lies outside its viewport.
       const item = selected.getBoundingClientRect()

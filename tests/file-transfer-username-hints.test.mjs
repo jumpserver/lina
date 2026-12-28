@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { accountHints, checkTargets, quickRequest } from '../src/views/ops/QuickRun/targets.js'
+import { accountHints, checkTargets, confirmedTargets, inventoryTargets, quickRequest } from '../src/views/ops/QuickRun/targets.js'
 
 const targets = { assets: ['a'], nodes: ['n'], inheritedIds: new Set(['a', 'b']) }
 
@@ -45,4 +45,83 @@ test('new members of selected nodes require confirmation even with the same asse
   const result = await checkTargets(axios, targets, targets.inheritedIds)
   assert.deepEqual(result.assets, ['a'])
   assert.deepEqual(result.changes, { added: 1, removed: 1 })
+})
+
+test('published inventory checks use the operation and freeze only reviewed usernames', async () => {
+  const runnable = [
+    { id: 'web', account: 'deploy' },
+    { id: 'db', account: 'ops' },
+    { id: 'cache', account: 'deploy' }
+  ]
+  const selection = inventoryTargets('prod', { runnable })
+  for (const upload of [false, true]) {
+    const request = quickRequest(selection, 'ignored', 'privileged_first', 'python', upload)
+    const axios = {
+      async get(url, { params }) {
+        assert.equal(url, '/api/v1/ops/inventories/prod/quick-targets/')
+        assert.deepEqual(params, upload
+          ? { action: 'upload', module: 'shell' }
+          : { action: 'execute', module: 'python' })
+        return { runnable, error: [] }
+      }
+    }
+    const result = await checkTargets(axios, request)
+    assert.equal(result.changes, null)
+    assert.deepEqual(result.assets, ['web', 'db', 'cache'])
+    const body = confirmedTargets(request, ['web', 'cache'], result.classified)
+    assert.deepEqual(body, {
+      assets: ['web', 'cache'], nodes: [], module: upload ? 'shell' : 'python',
+      ...(upload ? { type: 'upload_file' } : {}),
+      account_mode: 'custom', runas_policy: 'skip',
+      account_overrides: [{ kind: 'assets', ids: ['web', 'cache'], account: 'deploy' }]
+    })
+    assert.equal(confirmedTargets(request, result.assets, result.classified).account_overrides.length, 2)
+  }
+})
+
+test('inventory changes require opt-in and a retry cannot expand the selected subset', async () => {
+  const selection = inventoryTargets('prod', {
+    runnable: [{ id: 'a', account: 'ops' }, { id: 'b', account: 'ops' }, { id: 'c', account: 'ops' }]
+  })
+  const request = quickRequest(selection, '', 'skip', 'shell', false)
+  const axios = { get: async () => ({
+    runnable: [{ id: 'a', account: 'ops' }, { id: 'b', account: 'root' }, { id: 'd', account: 'ops' }],
+    error: [{ id: 'e', error: 'denied' }]
+  }) }
+  const result = await checkTargets(axios, request)
+  assert.deepEqual(result.assets, ['a'])
+  assert.deepEqual(result.changes, { added: 1, removed: 1, changed: 1 })
+  const retry = await checkTargets(axios, { ...request, retry: true, assets: ['a'] })
+  assert.deepEqual(retry.classified, { runnable: [{ id: 'a', account: 'ops' }], error: [] })
+  assert.equal(retry.changes, null)
+})
+
+test('direct execution keeps the account policy and freezes expanded nodes', () => {
+  const request = quickRequest(targets, 'ops', 'privileged_only', 'shell', false)
+  assert.deepEqual(confirmedTargets(request, ['a', 'b']), {
+    assets: ['a', 'b'], nodes: [], module: 'shell', runas: 'ops', runas_policy: 'privileged_only'
+  })
+})
+
+
+test('quick inventory selection blocks unavailable dependencies and keeps required flags per asset', () => {
+  const runnable = [{id:'db', account:'ops',required:true},{id:'web',account:'ops'}]
+  assert.deepEqual(inventoryTargets('prod',{runnable,required_error:'blocked'}).assets, [])
+  const selected = inventoryTargets('prod',{runnable})
+  const request = quickRequest(selected,'','skip','shell',false)
+  assert.deepEqual(confirmedTargets(request,selected.assets,{runnable}).account_overrides,[
+    {kind:'assets',ids:['db'],account:'ops',required:true},
+    {kind:'assets',ids:['web'],account:'ops'}
+  ])
+})
+
+test('retry cannot skip a newly required asset or run on it without review', async () => {
+  const request = quickRequest(inventoryTargets('prod', { runnable: [{ id: 'web', account: 'ops' }] }), '', 'skip', 'shell', false)
+  const axios = { get: async () => ({
+    runnable: [{ id: 'web', account: 'ops' }, { id: 'db', account: 'ops', required: true }],
+    error: []
+  }) }
+  const result = await checkTargets(axios, { ...request, retry: true })
+  assert.equal(result.requiresReselection, true)
+  assert.deepEqual(result.assets, [])
 })

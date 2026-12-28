@@ -61,17 +61,7 @@ export default {
         ],
         columnsShow: {
           min: ['host', 'status', 'actions'],
-          default: [
-            'host',
-            'address',
-            'status',
-            'ok',
-            'changed',
-            'failures',
-            'duration',
-            'error',
-            'actions'
-          ]
+          default: ['host', 'address', 'status', 'error', 'duration', 'actions']
         },
         columnsMeta: {
           host: {
@@ -143,6 +133,9 @@ export default {
           label: this.$t('OpsExecutionHosts.FailedHosts'),
           count: count(['failed', 'unreachable'])
         },
+        ...(counts?.timeout
+          ? [{ value: 'timeout', label: this.$t('Timeout'), count: counts.timeout }]
+          : []),
         {
           value: 'changed',
           label: this.$t('OpsExecutionHosts.Changed'),

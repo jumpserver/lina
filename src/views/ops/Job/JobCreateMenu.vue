@@ -1,29 +1,12 @@
 <template>
-  <el-dropdown
-    v-if="targets.length && $router.hasRoute('JobCreate') && !$store.getters.currentOrgIsRoot"
-    trigger="click"
-    @command="choose"
-  >
-    <el-button type="primary">
-      <el-icon><Plus /></el-icon>{{ $t('JobTemplateCreate')
-      }}<el-icon class="el-icon--right"><ArrowDown /></el-icon>
-    </el-button>
-    <template #dropdown>
-      <el-dropdown-menu>
-        <el-dropdown-item command="adhoc"
-          ><svg-icon icon-class="nav-terminal" />{{ $t('ScriptJob') }}</el-dropdown-item
-        >
-        <el-dropdown-item v-if="$hasPerm('ops.view_project')" command="playbook"
-          ><svg-icon icon-class="nav-template" />{{ $t('PlaybookJob') }}</el-dropdown-item
-        >
-        <el-dropdown-item v-if="$router.hasRoute('OpsLibrary')" divided command="library"
-          ><svg-icon icon-class="nav-shapes" />{{
-            $t('OpsJobConsole.FromTemplate')
-          }}</el-dropdown-item
-        >
-      </el-dropdown-menu>
-    </template>
-  </el-dropdown>
+  <slot :more-creates="createAction" :extra-actions="extraActions">
+    <DataActions
+      v-if="createAction"
+      class="header-action"
+      size="default"
+      :actions="[{ ...createAction, placement: 'bottom-end' }]"
+    />
+  </slot>
   <Dialog
     v-if="choosing"
     v-model:visible="choosing"
@@ -46,18 +29,74 @@
   </Dialog>
 </template>
 <script>
+import DataActions from '@/components/Common/DataActions/index.vue'
 import Dialog from '@/components/Dialog'
 import { mapGetters } from 'vuex'
 import { copyTargets } from '@/views/ops/Library/library'
-import { workspaceRef, isTeamWorkspace } from '@/utils/jms/opsWorkspace'
+import { workspaceRef, isTeamWorkspace, workspacePageLocation } from '@/utils/jms/opsWorkspace'
 export default {
-  components: { Dialog },
+  components: { Dialog, DataActions },
   props: { joined: Boolean, scheduled: Boolean },
+  emits: ['create'],
   data() {
     return { choosing: false, type: '', target: '' }
   },
   computed: {
-    ...mapGetters('opsWorkspace', ['current', 'workspaces']),
+    ...mapGetters('opsWorkspace', ['current', 'workspaces', 'perms']),
+    extraActions() {
+      if (
+        this.joined ||
+        this.$store.getters.currentOrgIsRoot ||
+        !this.perms.quickRun ||
+        !this.$router.hasRoute('QuickAdhoc') ||
+        !this.$hasPerm('ops.add_jobtemplate')
+      ) {
+        return []
+      }
+      return [
+        {
+          name: 'quickRun',
+          title: this.$t('OpsJobConsole.QuickRun'),
+          icon: 'nav-bolt',
+          callback: () => this.$router.push(workspacePageLocation(this, 'QuickAdhoc'))
+        }
+      ]
+    },
+    createAction() {
+      if (
+        !this.targets.length ||
+        !this.$router.hasRoute('JobCreate') ||
+        this.$store.getters.currentOrgIsRoot
+      ) {
+        return null
+      }
+      const dropdown = [
+        {
+          name: 'project',
+          icon: 'nav-template',
+          title: this.$t('OpsJobConsole.UseProject'),
+          has: this.$hasPerm('ops.view_project') || this.$hasPerm('ops.view_script')
+        },
+        {
+          name: 'library',
+          icon: 'nav-shapes',
+          title: this.$t('OpsJobConsole.FromTemplate'),
+          has: this.$router.hasRoute('OpsLibrary'),
+          divided: true
+        }
+      ].filter((item) => item.has)
+      return {
+        name: 'actionMoreCreate',
+        title: this.$t('JobTemplateCreate'),
+        type: 'primary',
+        size: 'default',
+        icon: 'plus',
+        popperClass: 'job-create-menu',
+        split: !!dropdown.length,
+        dropdown: dropdown.length ? dropdown : null,
+        callback: ({ name }) => this.choose(!name || name === 'actionMoreCreate' ? 'adhoc' : name)
+      }
+    },
     targets() {
       return copyTargets(this.joined ? this.workspaces : [this.current].filter(Boolean))
     }
@@ -77,15 +116,21 @@ export default {
       const space = this.targets.find((space) => space.id === this.target)
       if (!space) return
       this.choosing = false
-      this.$router.push({
-        name: 'JobCreate',
-        query: {
-          type: this.type,
-          workspace: workspaceRef(space),
-          ...(this.scheduled && { scheduled: '1' })
-        }
+      if (!this.joined) return this.$emit('create', this.type)
+      // Joined lists have no workspace header. Open the drawer on the destination
+      // list so lookups and the eventual POST use the same workspace.
+      return this.$router.push({
+        name: this.scheduled ? 'WorkspaceSchedules' : 'JobManagement',
+        query: { workspace: workspaceRef(space), oid: this.$route.query.oid },
+        state: { createJobType: this.type }
       })
     }
   }
 }
 </script>
+
+<style scoped>
+:global(.job-create-menu.el-dropdown__popper .el-dropdown-menu) {
+  min-width: 168px;
+}
+</style>

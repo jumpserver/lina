@@ -30,6 +30,7 @@ export default {
         activeMenu: 'VariableSetInfo',
         submenu: [{ title: this.$t('Basic'), name: 'VariableSetInfo' }],
         actions: {
+          updateRoute: 'VariableSetUpdate',
           canUpdate: () => canEdit && this.$hasPerm('ops.change_variableset'),
           canDelete: canEdit && this.$hasPerm('ops.delete_variableset'),
           deleteCallback: deleteFrom(this, 'variable-sets')

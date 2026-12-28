@@ -1,20 +1,36 @@
 <template>
   <nav class="workspace-tabs" :aria-label="$t('Workspace')">
-    <strong :title="name">{{ name }}</strong>
-    <router-link
-      v-for="tab in tabs"
-      :key="tab.name"
-      :to="{ name: tab.name }"
-      :aria-current="tab.active ? 'page' : undefined"
-      >{{ tab.title }}</router-link
+    <span class="tab-page-inline-title" :title="name">{{ name }}</span>
+    <div class="tab-page-inline-tabs">
+      <TabView
+        :tabs="tabs"
+        :model-value="activeTab"
+        :before-leave="isCurrentTab"
+        @tab-click="openTab($event.paneName)"
+        @overflow-select="openTab"
+      />
+    </div>
+    <el-button
+      v-if="$route.name === 'QuickAdhoc' && activeTab === 'JobManagement'"
+      :aria-label="$t('BackToList')"
+      class="back-to-list"
+      link
+      @click="openTab('JobManagement')"
     >
+      <template #icon><svg-icon icon-class="nav-back" /></template>
+      <span class="back-label">{{ $t('BackToList') }}</span>
+    </el-button>
   </nav>
 </template>
 
 <script>
 import { mapGetters } from 'vuex'
+import { workspaceBasePath, workspacePageLocation } from '@/utils/jms/opsWorkspace'
+import TabView from '@/layout/components/TabPage/TabView.vue'
+
 export default {
   name: 'WorkspaceTabs',
+  components: { TabView },
   computed: {
     ...mapGetters('opsWorkspace', ['current', 'perms']),
     name() {
@@ -22,66 +38,78 @@ export default {
       return this.perms.isTeam ? this.current.name : this.$t('OpsWorkspace.Personal')
     },
     tabs() {
-      const resources = this.$router.hasRoute('ScriptList') ? 'ScriptList' : 'InventoryList'
+      const jobs = ['JobManagement', 'ScriptList', 'InventoryList'].find((name) =>
+        this.$router.hasRoute(name)
+      )
+      const quickOnly = !this.$router.hasRoute('JobManagement') && this.perms.quickRun
       return [
-        ['JobManagement', this.$t('OpsJobConsole.Jobs'), 'job-templates'],
-        ['Execution', this.$t('ExecutionRecords'), 'executions'],
-        ['WorkspaceSchedules', this.$t('OpsJobConsole.Schedules'), 'schedules'],
         [
-          resources,
-          this.$t('OpsJobConsole.Resources'),
-          'scripts|projects|inventories|credentials|variable-sets'
+          jobs,
+          this.$t('OpsJobConsole.Jobs'),
+          'job-templates|schedules|scripts|projects|inventories|credentials|variable-sets' +
+            (quickOnly ? '' : '|quick-job'),
+          'nav-tasks'
         ],
-        ...(this.perms.quickRun
-          ? [['QuickAdhoc', this.$t('OpsJobConsole.QuickRun'), 'quick-job']]
+        ['Execution', this.$t('ExecutionRecords'), 'executions', 'nav-history'],
+        // Quick execution can be the only job action a user can access.
+        ...(quickOnly
+          ? [['QuickAdhoc', this.$t('OpsJobConsole.QuickRun'), 'quick-job', 'nav-bolt']]
           : []),
-        ['OpsWorkspaceSettings', this.$t('OpsWorkspace.Settings'), 'settings']
+        ['OpsWorkspaceSettings', this.$t('Setting'), 'settings', 'nav-setting']
       ]
-        .filter(([name]) => this.$router.hasRoute(name))
-        .map(([name, title, paths]) => ({
-          name,
-          title,
-          active: paths.split('|').includes(this.$route.path.split('/')[2])
-        }))
+        .filter(([name]) => name && this.$router.hasRoute(name))
+        .map(([name, title, paths, icon]) => ({ name, title, icon, paths: paths.split('|') }))
+    },
+    activeTab() {
+      const section = workspaceBasePath(this.$route.path).split('/')[2]
+      return this.tabs.find((tab) => tab.paths.includes(section))?.name || ''
+    }
+  },
+  methods: {
+    // Only the confirmed route changes the selection. Nested pages own ?tab=.
+    isCurrentTab(name) {
+      return name === this.activeTab
+    },
+    openTab(name) {
+      return this.$router.push(workspacePageLocation(this, name))
     }
   }
 }
 </script>
 
 <style scoped lang="scss">
+@use '@/layout/components/TabPage/inlineHeading';
+
 .workspace-tabs {
+  @include inlineHeading.layout;
+
   display: flex;
-  align-items: center;
-  gap: 22px;
   flex: none;
-  padding: 0 22px;
-  height: 48px;
-  overflow-x: auto;
-  white-space: nowrap;
-  background: var(--el-bg-color);
-  border-bottom: 1px solid var(--panel-border-color);
-  strong {
-    max-width: 220px;
-    flex: none;
+  min-width: 0;
+  height: 50px;
+  padding-inline: var(--page-inline-padding, 20px);
+  background-color: var(--page-background-color, #fff);
+  border-bottom: 1px solid var(--panel-border-color, var(--el-border-color));
+  color: var(--color-text-primary);
+  font-size: 16px;
+
+  .back-to-list {
+    align-self: center;
+    margin-inline-start: 12px;
+  }
+
+  @media (max-width: 560px) {
+    .back-label {
+      display: none;
+    }
+  }
+
+  .tab-page-inline-title {
+    display: block;
+    align-self: center;
+    max-width: min(220px, 33%);
     overflow: hidden;
     text-overflow: ellipsis;
-    color: var(--el-text-color-primary);
-  }
-  a {
-    display: flex;
-    align-items: center;
-    height: 100%;
-    border-bottom: 2px solid transparent;
-    color: var(--el-text-color-regular);
-    font-size: 14px;
-  }
-  a:hover,
-  a[aria-current='page'] {
-    color: var(--el-color-primary);
-  }
-  a[aria-current='page'] {
-    border-bottom-color: currentColor;
-    font-weight: 500;
   }
 }
 </style>

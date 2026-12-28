@@ -29,7 +29,7 @@
         @changed="reloadObject"
       />
     </template>
-    <keep-alive>
+    <keep-alive :key="PlaybookDetail.git_commit || 'local'">
       <component :is="config.activeMenu" :object="PlaybookDetail" @changed="reloadObject" />
     </keep-alive>
   </GenericDetailPage>

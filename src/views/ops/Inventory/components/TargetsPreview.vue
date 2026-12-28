@@ -1,9 +1,40 @@
 <template>
-  <div v-loading="loading" class="targets-preview">
+  <div v-loading="loading" class="targets-preview" :class="{ 'is-compact': compact }">
     <div class="targets-preview__head">
-      <span class="targets-preview__title">{{ title || $t('OpsInventory.Preview') }}</span>
+      <button
+        v-if="compact && preview && !error"
+        type="button"
+        class="targets-preview__toggle"
+        :aria-expanded="expanded"
+        @click="expanded = !expanded"
+      >
+        <span class="targets-preview__summary">
+          <span class="targets-preview__title">
+            {{ title || $t('OpsInventory.Preview') }}
+          </span>
+          <span
+            v-for="stat in stats"
+            :key="stat.label"
+            class="targets-preview__inline-stat"
+            :class="{ 'is-warn': stat.warn }"
+          >
+            {{ stat.label }} <strong>{{ stat.value }}</strong>
+          </span>
+          <span v-if="preview.conflicts?.length" class="targets-preview__inline-stat is-warn">
+            {{ $t('OpsInventory.VarConflicts') }} <strong>{{ preview.conflicts.length }}</strong>
+          </span>
+        </span>
+        <SettingsExpandIcon :expanded="expanded" />
+      </button>
+      <span v-else class="targets-preview__title">{{ title || $t('OpsInventory.Preview') }}</span>
       <span v-if="loading" class="targets-preview__muted">{{ $t('OpsInventory.Refreshing') }}</span>
-      <el-button v-if="refreshable" link type="primary" @click="$emit('refresh')">
+      <el-button
+        v-if="refreshable"
+        link
+        type="primary"
+        :aria-label="$t('Refresh')"
+        @click="$emit('refresh')"
+      >
         <i class="fa fa-refresh" />
       </el-button>
     </div>
@@ -11,20 +42,23 @@
     <el-alert v-if="error" :closable="false" :title="error" show-icon type="error" />
     <div v-else-if="!preview" class="targets-preview__muted">{{ emptyText }}</div>
     <template v-else>
-      <div class="targets-preview__stats">
-        <div class="targets-preview__stat">
-          <span class="targets-preview__number">{{ preview.runnable }}</span>
-          <span>{{
-            preview.preflight ? $t('OpsInventory.Runnable') : $t('OpsInventory.Available')
-          }}</span>
-        </div>
-        <div :class="{ 'is-warn': preview.excluded_count }" class="targets-preview__stat">
-          <span class="targets-preview__number">{{ preview.excluded_count }}</span>
-          <span>{{ $t('OpsInventory.Excluded') }}</span>
-        </div>
-        <div class="targets-preview__stat">
-          <span class="targets-preview__number">{{ preview.total }}</span>
-          <span>{{ $t('OpsInventory.Total') }}</span>
+      <el-alert
+        v-if="preview.required_error"
+        class="targets-preview__notice"
+        :closable="false"
+        :title="preview.required_error"
+        type="error"
+        show-icon
+      />
+      <div v-if="!compact" class="targets-preview__stats">
+        <div
+          v-for="stat in stats"
+          :key="stat.label"
+          :class="{ 'is-warn': stat.warn }"
+          class="targets-preview__stat"
+        >
+          <span class="targets-preview__number">{{ stat.value }}</span>
+          <span>{{ stat.label }}</span>
         </div>
       </div>
       <el-alert
@@ -38,92 +72,117 @@
         <i class="fa fa-exclamation-circle" /> {{ missingText }}
       </div>
 
-      <div v-if="preview.groups?.length" class="targets-preview__section">
-        {{ $t('OpsInventory.HostsByGroup') }}
-      </div>
-      <div v-if="!groupRows.length" class="targets-preview__muted">
-        {{ $t('OpsInventory.NoHosts') }}
-      </div>
-      <div v-for="row in groupRows" :key="row.name || '-'" class="targets-preview__group">
-        <div class="targets-preview__group-head" @click="toggle(row.name)">
-          <i :class="isOpen(row.name) ? 'fa-caret-down' : 'fa-caret-right'" class="fa" />
-          <span class="targets-preview__group-name">
-            {{
-              row.ungrouped
-                ? preview.groups?.length
-                  ? $t('OpsInventory.Ungrouped')
-                  : $t('Assets')
-                : `@${row.name}`
-            }}
-          </span>
-          <span class="targets-preview__badge">{{ row.hosts }}</span>
-          <span v-if="row.excluded" class="targets-preview__badge is-warn">
-            -{{ row.excluded }}
-          </span>
-          <span v-if="row.vars.length" :title="row.vars.join(', ')" class="targets-preview__vars">
-            {{ row.vars.join(', ') }}
-          </span>
+      <div v-if="!compact || expanded" class="targets-preview__details">
+        <div v-if="preview.groups?.length" class="targets-preview__section">
+          {{ $t('OpsInventory.HostsByGroup') }}
         </div>
-        <ul v-if="isOpen(row.name)" class="targets-preview__hosts">
-          <li v-for="host in hostsOf(row.name).hosts" :key="host.asset_id">
-            {{ host.name }} <code v-if="host.account">· {{ host.account }}</code>
-            <span v-if="host.address && host.address !== host.name" class="targets-preview__muted">
-              {{ host.address }}
+        <div v-if="!groupRows.length && !preview.excluded_count" class="targets-preview__muted">
+          {{ $t('OpsInventory.NoHosts') }}
+        </div>
+        <div v-for="row in groupRows" :key="row.name || '-'" class="targets-preview__group">
+          <button
+            type="button"
+            class="targets-preview__group-head"
+            :aria-expanded="isOpen(row.name)"
+            @click="toggle(row.name)"
+          >
+            <span class="targets-preview__group-name">
+              {{
+                row.ungrouped
+                  ? preview.groups?.length
+                    ? $t('OpsInventory.Ungrouped')
+                    : $t('Assets')
+                  : `@${row.name}`
+              }}
             </span>
-          </li>
-          <li v-if="!row.hosts && !row.excluded" class="targets-preview__muted">
-            {{ $t('OpsInventory.NoHosts') }}
-          </li>
-        </ul>
-      </div>
-
-      <template v-if="preview.excluded?.length">
-        <div class="targets-preview__section">
-          {{ $t('OpsInventory.ExcludedHosts') }}
-          <span class="targets-preview__badge is-warn">{{ preview.excluded_count }}</span>
-        </div>
-        <ul class="targets-preview__excluded">
-          <li v-for="host in preview.excluded" :key="host.asset_id">
-            <div class="targets-preview__excluded-name">
+            <span class="targets-preview__badge">{{ row.hosts }}</span>
+            <span v-if="row.excluded" class="targets-preview__badge is-warn">
+              -{{ row.excluded }}
+            </span>
+            <span v-if="row.vars.length" :title="row.vars.join(', ')" class="targets-preview__vars">
+              {{ row.vars.join(', ') }}
+            </span>
+            <SettingsExpandIcon :expanded="isOpen(row.name)" />
+          </button>
+          <ul v-if="isOpen(row.name)" class="targets-preview__hosts">
+            <li v-for="host in hostsOf(row.name).hosts" :key="host.asset_id">
               {{ host.name }} <code v-if="host.account">· {{ host.account }}</code>
-              <span v-for="group in host.groups" :key="group" class="targets-preview__muted">
-                @{{ group }}
+              <span
+                v-if="host.address && host.address !== host.name"
+                class="targets-preview__muted"
+              >
+                · {{ host.address }}
               </span>
-            </div>
-            <div class="targets-preview__reason">{{ host.error }}</div>
-          </li>
-        </ul>
-      </template>
+              <span v-if="host.sources?.length" class="targets-preview__muted">
+                · {{ sourceText(host) }}</span
+              >
+              <strong v-if="host.required" class="targets-preview__required">{{
+                $t('OpsInventory.RequiredAsset')
+              }}</strong>
+            </li>
+            <li v-if="!row.hosts && !row.excluded" class="targets-preview__muted">
+              {{ $t('OpsInventory.NoHosts') }}
+            </li>
+          </ul>
+        </div>
 
-      <template v-if="preview.conflicts?.length">
-        <div class="targets-preview__section">{{ $t('OpsInventory.VarConflicts') }}</div>
-        <ul class="targets-preview__conflicts">
-          <li v-for="item in preview.conflicts" :key="`${item.var}-${item.groups.join()}`">
-            {{
-              $t('OpsInventory.ConflictText', {
-                var: item.var,
-                groups: item.groups.map((name) => `@${name}`).join(', '),
-                winner: `@${item.winner}`,
-                count: item.hosts
-              })
-            }}
-          </li>
-        </ul>
-      </template>
-      <div v-if="preview.vars?.length" class="targets-preview__global">
-        {{ $t('OpsInventory.GlobalVars') }}: {{ preview.vars.join(', ') }}
+        <template v-if="preview.excluded?.length">
+          <div class="targets-preview__section">
+            {{ $t('OpsInventory.ExcludedHosts') }}
+            <span class="targets-preview__badge is-warn">{{ preview.excluded_count }}</span>
+          </div>
+          <ul class="targets-preview__excluded">
+            <li v-for="host in preview.excluded" :key="host.asset_id">
+              <div class="targets-preview__excluded-name">
+                {{ host.name }} <code v-if="host.account">· {{ host.account }}</code>
+                <span v-if="host.sources?.length" class="targets-preview__muted">
+                  · {{ sourceText(host) }}</span
+                >
+                <strong v-if="host.required" class="targets-preview__required">{{
+                  $t('OpsInventory.RequiredAsset')
+                }}</strong>
+                <span v-for="group in host.groups" :key="group" class="targets-preview__muted">
+                  @{{ group }}
+                </span>
+              </div>
+              <div class="targets-preview__reason">{{ host.error }}</div>
+            </li>
+          </ul>
+        </template>
+
+        <template v-if="preview.conflicts?.length">
+          <div class="targets-preview__section">{{ $t('OpsInventory.VarConflicts') }}</div>
+          <ul class="targets-preview__conflicts">
+            <li v-for="item in preview.conflicts" :key="`${item.var}-${item.groups.join()}`">
+              {{
+                $t('OpsInventory.ConflictText', {
+                  var: item.var,
+                  groups: item.groups.map((name) => `@${name}`).join(', '),
+                  winner: `@${item.winner}`,
+                  count: item.hosts
+                })
+              }}
+            </li>
+          </ul>
+        </template>
+        <div v-if="preview.vars?.length" class="targets-preview__global">
+          {{ $t('OpsInventory.GlobalVars') }}: {{ preview.vars.join(', ') }}
+        </div>
       </div>
     </template>
   </div>
 </template>
 
 <script>
+import SettingsExpandIcon from '@/components/Settings/SettingsExpandIcon.vue'
 import { previewGroupRows, previewHostsOf } from '@/utils/jms/targets'
 
 // The hosts a target definition selects now (the preview API's response).
 export default {
   name: 'TargetsPreview',
+  components: { SettingsExpandIcon },
   props: {
+    compact: Boolean,
     preview: { type: Object, default: null },
     loading: { type: Boolean, default: false },
     error: { type: String, default: '' },
@@ -133,9 +192,20 @@ export default {
   },
   emits: ['refresh'],
   data() {
-    return { open: {} }
+    return { open: {}, expanded: false }
   },
   computed: {
+    stats() {
+      const { preflight, runnable, excluded_count, total } = this.preview
+      return [
+        {
+          label: preflight ? this.$t('OpsInventory.Runnable') : this.$t('OpsInventory.Available'),
+          value: runnable
+        },
+        { label: this.$t('OpsInventory.Excluded'), value: excluded_count, warn: !!excluded_count },
+        { label: this.$t('OpsInventory.Total'), value: total }
+      ]
+    },
     groupRows() {
       return previewGroupRows(this.preview)
     },
@@ -146,6 +216,15 @@ export default {
     }
   },
   methods: {
+    sourceText(host) {
+      const labels = {
+        assets: this.$t('OpsInventory.FixedAsset'),
+        nodes: this.$t('Nodes'),
+        labels: this.$t('Tags'),
+        selector: this.$t('OpsInventory.AdvancedFilter')
+      }
+      return host.sources.map((kind) => labels[kind]).join(' / ')
+    },
     isOpen(name) {
       return (
         this.open[name || '-'] ??
@@ -172,11 +251,83 @@ export default {
   font-size: 13px;
 }
 
+.targets-preview__required {
+  margin-left: 6px;
+  color: var(--el-color-primary);
+}
 .targets-preview__head {
   display: flex;
   align-items: center;
   gap: 8px;
   margin-bottom: 10px;
+}
+
+.targets-preview.is-compact {
+  min-height: 0;
+  padding: 6px 12px;
+  border-radius: var(--list-corner-radius, 4px);
+
+  .targets-preview__head {
+    margin-bottom: 0;
+  }
+  .targets-preview__details {
+    margin-top: 6px;
+    border-top: 1px solid var(--el-border-color-lighter);
+    max-height: min(240px, 35vh);
+    overflow: auto;
+    overflow-wrap: anywhere;
+  }
+}
+
+.targets-preview__toggle,
+.targets-preview__group-head {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 8px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  .settings-expand-icon {
+    margin-inline-start: auto;
+    font-size: 12px;
+    color: var(--el-text-color-secondary);
+  }
+  &:hover .targets-preview__title,
+  &:hover .targets-preview__group-name,
+  &:hover .settings-expand-icon {
+    color: var(--el-color-primary);
+  }
+}
+.targets-preview__toggle {
+  flex: 1;
+}
+.targets-preview__summary {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  .targets-preview__title {
+    white-space: nowrap;
+  }
+}
+
+.targets-preview__inline-stat {
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--el-text-color-regular);
+  strong {
+    color: var(--el-text-color-primary);
+  }
+  &.is-warn strong {
+    color: var(--el-color-warning);
+  }
 }
 
 .targets-preview__title {
@@ -237,11 +388,9 @@ export default {
 }
 
 .targets-preview__group-head {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+  width: 100%;
   padding: 4px 0;
-  cursor: pointer;
+  overflow-wrap: anywhere;
 }
 
 .targets-preview__group-name {

@@ -29,12 +29,11 @@ export function choiceValues(values) {
   return values.map((item) => (item && typeof item === 'object' ? item.value : item))
 }
 
-// Administrators add assets and nodes to a workspace pool in one request.
+// Nodes only filter the asset picker. Grants stay with the selected assets.
 export function buildGrantPayload(workspaceId, value) {
   return {
     workspace: workspaceId,
     assets: relatedIds(value.assets),
-    nodes: relatedIds(value.nodes),
     accounts: cleanWorkspaceAccounts(value.accounts),
     actions: choiceValues(value.actions),
     date_expired: value.date_expired || null,
@@ -62,7 +61,10 @@ export function buildWorkspacePayload(value, { create = false } = {}) {
     // Settings are namespaced by feature; the backend merges each section.
     settings: { ops: { allow_operator_quick_run: Boolean(value.allow_operator_quick_run) } }
   }
-  if (create) payload.owners = relatedIds(value.owners)
+  if (create) {
+    payload.owners = relatedIds(value.owners)
+    if (value.slug?.trim()) payload.slug = value.slug.trim()
+  }
   return payload
 }
 

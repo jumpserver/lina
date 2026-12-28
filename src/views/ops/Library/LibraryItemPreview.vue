@@ -11,7 +11,7 @@
     <div v-loading="loading">
       <el-descriptions :column="2" border size="small">
         <el-descriptions-item :label="$t('Type')">
-          {{ current.resource_type?.label }}
+          {{ type === 'project' ? $t('OpsRevision.Fields.project') : current.resource_type?.label }}
         </el-descriptions-item>
         <el-descriptions-item :label="$t('OpsLibrary.SourceRevision')">
           {{ sourceRevision }}
@@ -35,7 +35,7 @@
           <el-descriptions-item :label="$t('OpsRunOptions.Title')">
             {{ runOptionsText }}
           </el-descriptions-item>
-          <el-descriptions-item v-if="isPlaybookTemplate" :label="$t('OpsPlaybookEntry.Label')">
+          <el-descriptions-item v-if="isProjectTemplate" :label="$t('OpsPlaybookEntry.Label')">
             {{ entryText }}
           </el-descriptions-item>
           <el-descriptions-item v-else :label="$t('Module')">
@@ -89,7 +89,11 @@
         <h4 class="ops-library-preview__title">{{ section.title }}</h4>
         <el-table :data="section.items" size="small" :empty-text="$t('NoData')">
           <el-table-column :label="$t('Name')" prop="name" min-width="120" />
-          <el-table-column :label="$t('VariableName')" prop="var_name" min-width="120" />
+          <el-table-column
+            :label="$t('OpsJobParameters.ParameterName')"
+            prop="var_name"
+            min-width="120"
+          />
           <el-table-column :label="$t('DefaultValue')" prop="default_value" min-width="120" />
           <el-table-column :label="$t('OpsLibrary.VariableRequired')" width="90">
             <template #default="{ row }">{{ row.required ? $t('Yes') : $t('No') }}</template>
@@ -138,8 +142,8 @@ export default {
     isTemplate() {
       return this.type === 'job_template'
     },
-    isPlaybookTemplate() {
-      return this.isTemplate && this.content.type === 'playbook'
+    isProjectTemplate() {
+      return this.isTemplate && !!this.content.project
     },
     script() {
       return this.isTemplate ? this.content.script || null : null
@@ -163,7 +167,7 @@ export default {
     },
     code() {
       if (this.type === 'script') return this.content.args || ''
-      if (this.isTemplate && !this.isPlaybookTemplate) {
+      if (this.isTemplate && !this.isProjectTemplate) {
         return (this.script || this.content).args || ''
       }
       return null
@@ -210,7 +214,11 @@ export default {
     },
     parameterSections() {
       const sections = [
-        { key: 'own', title: this.$t('Variable'), items: itemParameters(this.current) }
+        {
+          key: 'own',
+          title: this.$t('OpsJobParameters.Parameters'),
+          items: itemParameters(this.current)
+        }
       ]
       const inherited = this.bundled?.parameters
       if (Array.isArray(inherited) && inherited.length) {

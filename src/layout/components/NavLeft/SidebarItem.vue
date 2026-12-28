@@ -7,29 +7,14 @@
         !item.alwaysShow
       "
     >
-      <el-tooltip
+      <sidebar-menu-link
         v-if="onlyOneChild.meta"
-        :disabled="!collapse || $hideButtonTooltips"
-        :persistent="false"
-        :content="getItemTitle(onlyOneChild)"
-        :trigger="['hover', 'focus']"
-        :trigger-keys="[]"
-        :show-after="200"
-        placement="right"
-      >
-        <app-link :to="resolvePath(onlyOneChild.path)" :aria-label="getItemTitle(onlyOneChild)">
-          <el-menu-item
-            :class="{ 'submenu-title-noDropdown': !isNest, 'level1-menu': !isNest }"
-            :index="resolvePath(onlyOneChild.path)"
-            class="submenu-item level2-menu"
-          >
-            <item
-              :icon="onlyOneChild.meta.icon || (item.meta && item.meta.icon)"
-              :title="getItemTitle(onlyOneChild)"
-            />
-          </el-menu-item>
-        </app-link>
-      </el-tooltip>
+        :to="resolvePath(onlyOneChild.path)"
+        :label="getItemTitle(onlyOneChild)"
+        :icon="onlyOneChild.meta.icon || item.meta?.icon"
+        :collapse="collapse"
+        :is-nest="isNest"
+      />
     </template>
 
     <div v-else>
@@ -90,14 +75,14 @@ import path from 'path-browserify'
 import TreeChevron from '@/components/Tree/TreeChevron.vue'
 import { isExternal } from '@/utils/secure'
 import Item from './Item'
-import AppLink from './Link'
+import SidebarMenuLink from './SidebarMenuLink.vue'
 import { useFixIOSBug } from '@/utils/vue/useFixIOSBug'
 import { toSentenceCase } from '@/utils/common/index'
 import { ref } from 'vue'
 
 export default {
   name: 'SidebarItem',
-  components: { Item, AppLink },
+  components: { Item, SidebarMenuLink },
   inject: ['getSidebarMenu'],
   props: {
     // route object

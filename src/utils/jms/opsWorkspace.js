@@ -4,9 +4,7 @@
 export const WORKSPACE_HEADER = 'X-JMS-WORKSPACE'
 export const WORKSPACE_ACTIONS = ['view', 'run', 'edit', 'stop', 'manage']
 
-// The job console (作业台) is a view of its own. Like the organization, the workspace
-// is chosen in the sidebar and kept per user and organization; it is not part of the
-// path. Links name a workspace with `?workspace=<id|personal>`.
+// Workspace pages have stable slug URLs. API headers and legacy links still use UUIDs.
 export const JOB_CONSOLE_PATH = '/jobs'
 export const JOB_CONSOLE_HOME = `${JOB_CONSOLE_PATH}/job-templates`
 export const WORKSPACE_QUERY = 'workspace'
@@ -53,6 +51,37 @@ export function normalizeWorkspaceRef(value) {
   return typeof ref === 'string' && UUID_PATTERN.test(ref) ? ref : null
 }
 
+// Keep the original named routes for callers and old links, with scoped aliases for sharing.
+const workspaceSections = { 'job-templates': 'jobs', scripts: 'resources' }
+
+export function workspacePath(path, slug) {
+  return path.replace(
+    /^\/jobs\/([^/]+)/,
+    (_, section) => `/jobs/w/${slug}/${workspaceSections[section] || section}`
+  )
+}
+
+// Keep the current workspace and organization, leaving page filters and drawer state behind.
+export function workspacePageLocation(vm, name) {
+  const { params, query } = vm.$route
+  const { path } = vm.$router.resolve({ name })
+  return {
+    path: params.workspaceSlug ? workspacePath(path, params.workspaceSlug) : path,
+    query: { oid: query.oid, workspace_org: query.workspace_org }
+  }
+}
+
+export function workspaceBasePath(path) {
+  return path.replace(/^\/jobs\/w\/[^/]+\/([^/]+)/, (_, section) => {
+    const base = Object.keys(workspaceSections).find((key) => workspaceSections[key] === section)
+    return '/jobs/' + (base || section)
+  })
+}
+
+export function workspaceSlug(space) {
+  return isTeamWorkspace(space) ? space.slug : PERSONAL_WORKSPACE_REF
+}
+
 // Where the selection of a user in an organization is stored.
 export function workspaceStorageKey(userId, orgId) {
   return `opsWorkspace:${userId || ''}:${orgId || ''}`
@@ -66,7 +95,7 @@ export function workspaceStorageKey(userId, orgId) {
 export function workspaceHeaderForRoute(route, currentRef) {
   if (!isJobConsolePath(route?.path)) return null
   if (route.meta?.joined) return ''
-  const ref = normalizeWorkspaceRef(currentRef)
+  const ref = normalizeWorkspaceRef(route.meta?.workspaceRef || currentRef)
   return !ref || ref === PERSONAL_WORKSPACE_REF ? '' : ref
 }
 
@@ -96,6 +125,7 @@ export function workspaceSwitchPath(path, ref) {
     .split('?')[0]
     .split('#')[0]
   if (!isJobConsolePath(target)) return JOB_CONSOLE_HOME
+  target = workspaceBasePath(target)
   const segments = target.split('/')
   const index = segments.findIndex((segment) => UUID_PATTERN.test(segment) || /^\d+$/.test(segment))
   if (index !== -1) target = segments.slice(0, index).join('/')
@@ -325,7 +355,7 @@ export function legacyJobCenterLocation(to) {
     if (LEGACY_SHARED_PAGES.includes(tab)) {
       return { path: `${JOB_CONSOLE_PATH}/${tab}`, query, hash }
     }
-    return { path: '/jobs/all', query, hash }
+    return { path: '/jobs/overview', query, hash }
   }
   if (LEGACY_SHARED_PAGES.includes(head)) {
     return { path: `${JOB_CONSOLE_PATH}/${head}`, query, hash }

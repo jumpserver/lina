@@ -30,6 +30,7 @@ export default {
         activeMenu: 'CredentialInfo',
         submenu: [{ title: this.$t('Basic'), name: 'CredentialInfo' }],
         actions: {
+          updateRoute: 'CredentialUpdate',
           canUpdate: () => canEdit && this.$hasPerm('ops.change_credential'),
           canDelete: canEdit && this.$hasPerm('ops.delete_credential'),
           deleteCallback: deleteFrom(this, 'credentials')

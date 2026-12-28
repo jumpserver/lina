@@ -71,6 +71,22 @@ export function parseOptions(text) {
   return options
 }
 
+// The definition editor accepts literal values, including commas. The run
+// form still renders choices and the API still receives an array for multi-select.
+export function choiceDefaults(type, input) {
+  if (type === 'select') return String(input ?? '').trim()
+  const lines = Array.isArray(input) ? input : String(input ?? '').split('\n')
+  return [...new Set(lines.map((value) => String(value).trim()).filter(Boolean))]
+}
+
+export function validChoiceDefault(type, input, options) {
+  const allowed = new Set(parseOptions(options).map((item) => item.value))
+  const values = choiceDefaults(type, input)
+  return Array.isArray(values)
+    ? values.every((value) => allowed.has(value))
+    : !values || allowed.has(values)
+}
+
 function isEmpty(value) {
   return value === undefined || value === null || value === ''
 }
@@ -105,6 +121,8 @@ export function toEditorForm(variable) {
   const legacy = source.text_default_value ?? source.select_default_value
   const value = source.default_value !== undefined ? source.default_value : legacy
   const form = {
+    usage: rules.usage || 'parameter',
+    credential_kind: rules.credential_kind || 'generic',
     name: source.name || '',
     var_name: unprefixed(source.var_name),
     type,
@@ -126,14 +144,20 @@ export function toEditorForm(variable) {
   for (const [kind, field] of Object.entries(DEFAULT_FIELDS)) {
     form[field] = defaultFor(kind, kind === type ? value : undefined)
   }
+  form.default_multi_select = form.default_multi_select.join('\n')
   return form
 }
 
 /** What the job or template saves for a variable built in the editor. */
 export function fromEditorForm(form, previous = {}) {
-  const type = typeOf(form)
+  const type = ['environment', 'credential'].includes(form.usage) ? 'text' : typeOf(form)
   const rules = {}
-  for (const key of RULES_BY_TYPE[type] || []) {
+  if (form.usage === 'environment') rules.usage = 'environment'
+  if (form.usage === 'credential') {
+    rules.usage = 'credential'
+    rules.credential_kind = form.credential_kind
+  }
+  for (const key of form.usage === 'credential' ? [] : RULES_BY_TYPE[type] || []) {
     const field = Object.keys(RULE_FIELDS).find((name) => RULE_FIELDS[name] === key)
     let value = form[field]
     if (key === 'integer') {
@@ -168,7 +192,13 @@ export function fromEditorForm(form, previous = {}) {
       variable.has_secret_default = false
     }
   } else {
-    variable.default_value = defaultFor(type, form[DEFAULT_FIELDS[type]])
+    const input = form[DEFAULT_FIELDS[type]]
+    variable.default_value =
+      form.usage === 'credential'
+        ? null
+        : OPTION_TYPES.includes(type)
+          ? choiceDefaults(type, input)
+          : defaultFor(type, input)
     if (type === 'number' && variable.default_value === undefined) variable.default_value = null
     variable.has_secret_default = false
   }
@@ -289,5 +319,49 @@ export function parameterRows(parameters, variables = []) {
   return Object.entries(parameters || {}).map(([key, value]) => {
     const name = unprefixed(key)
     return { key, name, label: labels[name] || name, value, secret: value === SECRET_MASK }
+  })
+}
+
+// Input names are shared by published definitions and draft job parameters.
+export function jobInputRows(inherited, own, mapping, providers, periodic) {
+  const empty = (value) => isEmpty(value) || (Array.isArray(value) && !value.length)
+  const definitions = new Map()
+  const inheritedNames = new Set((inherited || []).map((item) => unprefixed(item.var_name)))
+  for (const item of [...(inherited || []), ...(own || [])]) {
+    const name = unprefixed(item.var_name)
+    if (name) definitions.set(name, item)
+  }
+  return Array.from(definitions, ([name, item]) => {
+    const rules = item.rules || item.extra_args || {}
+    const rule = Object.hasOwn(mapping || {}, name) ? mapping[name] : {}
+    const credential = rules.usage === 'credential'
+    const type = typeOf(item)
+    const source = credential ? 'credential' : rule.source || 'auto'
+    const hasDefault =
+      type === 'secret' ? Boolean(item.has_secret_default) : !empty(item.default_value)
+    const key = source === 'variable' ? rule.name : name
+    const provider = Object.hasOwn(providers, key) ? providers[key] : ''
+    const auto = hasDefault ? 'default' : provider ? 'variable' : 'runtime'
+    const effective = source === 'auto' ? auto : source
+    const missing =
+      (effective === 'runtime' && periodic && (source === 'runtime' || item.required)) ||
+      (effective === 'variable' && !provider) ||
+      (effective === 'default' && !hasDefault) ||
+      (effective === 'value' && (type === 'secret' || empty(rule.value))) ||
+      (credential && item.required && !rule.id)
+    const overridden = inheritedNames.has(name) && own?.includes(item)
+    return {
+      item,
+      name,
+      type,
+      rules,
+      rule,
+      source,
+      effective,
+      hasDefault,
+      provider,
+      missing,
+      overridden
+    }
   })
 }

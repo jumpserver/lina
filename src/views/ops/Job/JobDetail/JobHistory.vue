@@ -5,6 +5,7 @@
 </template>
 
 <script lang="jsx">
+import { executionStatusColumn } from '@/views/ops/Execution/columns'
 import GenericListTable from '@/layout/components/GenericListTable'
 import { ActionsFormatter } from '@/components/Table/TableFormatters'
 import { openTaskPage } from '@/utils/jms/index'
@@ -35,7 +36,6 @@ export default {
           'trigger',
           'creator_display',
           'date_start',
-          'is_finished',
           'is_success',
           'time_cost',
           'actions'
@@ -55,33 +55,7 @@ export default {
             width: '160px',
             formatter: (row) => <span>{row.creator_display || '-'}</span>
           },
-          is_finished: {
-            label: this.$t('IsFinished'),
-            formatter: (row) => {
-              if (row.is_finished) {
-                return <i class="fa fa-check text-primary" />
-              }
-              return <i class="fa fa-times text-danger" />
-            },
-            formatterArgs: {
-              width: '14px'
-            }
-          },
-          is_success: {
-            label: this.$t('IsSuccess'),
-            formatter: (row) => {
-              if (!row.is_finished) {
-                return <i class="fa  fa fa-spinner fa-spin" />
-              }
-              if (row.is_success) {
-                return <i class="fa fa-check text-primary" />
-              }
-              return <i class="fa fa-times text-danger" />
-            },
-            formatterArgs: {
-              width: '14px'
-            }
-          },
+          is_success: executionStatusColumn(this.$t),
           time_cost: {
             label: this.$t('Time'),
             width: '100px',

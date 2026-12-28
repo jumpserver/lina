@@ -80,7 +80,7 @@ const pageContentLayout = await load('layout/components/pageContentLayout.js', {
 const TabPage = await load('layout/components/TabPage/index.vue', {
   pageContentLayout,
   PAGE_HEADING_HIDDEN: Symbol('pageHeadingHidden'),
-  Icon: {},
+  TabView: {},
   Page: {},
   TAB_NAVIGATION_CONTEXT,
   TAB_NAVIGATION_SCOPE,
@@ -358,6 +358,86 @@ for (const action of ['create', 'update', 'clone']) {
     }
   })
 }
+
+test('workspace create and clone drawers use the selected component title', async () => {
+  const cases = [
+    ['Template/Adhoc', 'ScriptCreate'],
+    ['Template/Playbook', 'PlaybookProjectCreate'],
+    ['Inventory/InventoryList', 'OpsInventory.Create'],
+    ['Credential/CredentialList', 'OpsCredential.Create']
+  ]
+  for (const [path, title] of cases) {
+    const { descriptor } = parse(await source(`views/ops/${path}.vue`))
+    const { code } = compile(descriptor.template.content, { mode: 'function', prefixIdentifiers: true })
+    const app = Vue.createSSRApp({
+      components: {
+        GenericListTable: {
+          mixins: [mixin],
+          render() {
+            return h('h2', ['create', 'clone'].map(action => this.getActionDrawerTitle({ action })).join('|'))
+          }
+        },
+        UploadDialog: {}, LibraryItemDialog: {}
+      },
+      render: new Function('Vue', code)(Vue),
+      setup: () => ({
+        createDrawer: {}, detailDrawer: {}, headerActions: {}, tableConfig: {},
+        publishing: null, uploadDialogVisible: false
+      })
+    })
+    app.config.globalProperties.$t = key => key
+    app.config.globalProperties.$route = { meta: { title: 'OpsJobConsole.Resources' } }
+    assert.ok((await renderToString(app)).includes(`>${title}|${title}</h2>`), path)
+  }
+})
+
+test('job creation uses local drawer defaults once and preserves background filters', async () => {
+  const form = await load('views/ops/Job/JobUpdateCreate.vue', {
+    GenericCreateUpdatePage: {}, VariableHelpDialog: {}
+  })
+  const script = parse(await source('views/ops/Job/index.vue')).descriptor.script.content
+  const methods = new Function('return {' + script.slice(script.lastIndexOf('  methods: {')))().methods
+  const f = await fixture('/other', Local)
+  try {
+    const vm = {
+      ...methods, $refs: { list: f.vm }, scheduled: true,
+      $store: { getters: { 'opsWorkspace/perms': { edit: true } } },
+      $router: { options: f.router.options, hasRoute: name => name === 'JobCreate' }
+    }
+    const url = '/assets?type=filter&tab=all'
+    await f.router.push({
+      path: '/assets', query: { type: 'filter', tab: 'all' },
+      state: { createJobType: 'playbook', existing: 'kept' }
+    })
+    vm.openRequestedCreate()
+    vm.openRequestedCreate()
+    await flush()
+    assert.equal(f.vm.drawerGeneration, 1)
+    assert.equal(f.router.options.history.state.existing, 'kept')
+    assert.equal(f.router.options.history.state.createJobType, null)
+    for (const type of ['playbook', 'adhoc']) {
+      if (type === 'adhoc') {
+        vm.scheduled = false
+        vm.openCreate(type)
+        await flush()
+      }
+      const { action, vm: editor } = f.captures.at(-1)
+      assert.equal(action, 'create')
+      const initial = { type: 'adhoc', is_periodic: false, execution_source: 'inline' }
+      await form.mounted.call({ $context: editor.$context, $route: editor.$route, initial })
+      assert.equal(initial.type, type)
+      assert.equal(initial.execution_source, type === 'playbook' ? 'project' : 'inline')
+      assert.equal(initial.is_periodic, vm.scheduled)
+      assert.deepEqual(f.router.currentRoute.value.query, { type: 'filter', tab: 'all' })
+      f.vm.handleDrawerRequestClose()
+      await flush()
+      assert.equal(f.router.currentRoute.value.fullPath, url)
+      assert.equal(f.store.getters.inDrawer, false)
+    }
+  } finally {
+    f.app.unmount()
+  }
+})
 
 test('first close cleans stack and route; reopening the same editor reads the new object', async () => {
   const f = await fixture('/assets?tab=all', Local)
@@ -883,7 +963,7 @@ test('detail actions appear once, beside visible tabs or in the page or drawer h
           ])
         }
       },
-      Icon: {}
+      TabView: () => h('div')
     }
   }
   const render = await template('GenericDetailPage')
@@ -1098,7 +1178,11 @@ test('asset selection passes relation limits through to the picker dialog', asyn
 test('narrow detail pages fold panels into a rail that opens one at a time', async () => {
   const width = Vue.ref(1000)
   const TwoCol = await load('layout/components/Page/TwoColPage.vue', {
-    ...Vue,
+    computed,
+    nextTick,
+    provide: Vue.provide,
+    ref: Vue.ref,
+    shallowReactive: Vue.shallowReactive,
     useContainerWidth: () => width,
     DetailPanelRail: {}
   })
@@ -1151,7 +1235,11 @@ test('narrow detail pages fold panels into a rail that opens one at a time', asy
 test('relation tabs keep their editors beside the table down to 680px', async () => {
   const width = Vue.ref(800)
   const TwoCol = await load('layout/components/Page/TwoColPage.vue', {
-    ...Vue,
+    computed,
+    nextTick,
+    provide: Vue.provide,
+    ref: Vue.ref,
+    shallowReactive: Vue.shallowReactive,
     useContainerWidth: () => width,
     DetailPanelRail: {}
   })

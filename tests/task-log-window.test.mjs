@@ -164,7 +164,7 @@ test('saving a job opens only the execution log returned by that save', async ()
   const { descriptor } = parse(source)
   const { open, routes } = taskOpener(null)
   const script = descriptor.script.content
-    .replace(/^import .*$/gm, '')
+    .replace(/^import[\s\S]*?from ['"][^'"]+['"]\s*$/gm, '')
     .replace('export default', '')
   const job = runInNewContext(`(${script.trim()})`, {
     openTaskPage: open,

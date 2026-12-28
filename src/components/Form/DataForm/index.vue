@@ -318,7 +318,7 @@ export default {
           addContinue
         )
       } catch (error) {
-        this.$emit('invalid', false)
+        this.$emit('invalid', false, Object.keys(error || {}))
         scrollToError(form)
         return false
       } finally {

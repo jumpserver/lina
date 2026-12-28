@@ -224,6 +224,11 @@ export default {
   width: 100%;
 }
 
+.variables-editor__empty,
+.variables-editor__head {
+  line-height: 30px;
+}
+
 .variables-editor__empty {
   color: var(--el-text-color-secondary);
 }
@@ -238,7 +243,6 @@ export default {
 .variables-editor__head {
   color: var(--el-text-color-secondary);
   font-size: 12px;
-  line-height: 20px;
 }
 
 .variables-editor__row {

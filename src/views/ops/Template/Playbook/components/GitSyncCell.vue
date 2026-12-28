@@ -52,7 +52,7 @@ export default {
           disableFlashErrorMsg: true
         })
         if (id !== this.row.id) return
-        for (const field of ['sync_status', 'sync_error', 'git_commit', 'last_synced_at']) {
+        for (const field of ['kind', 'sync_status', 'sync_error', 'git_commit', 'last_synced_at']) {
           this.row[field] = fresh[field]
         }
         this.row.latest_revision = fresh.latest_revision

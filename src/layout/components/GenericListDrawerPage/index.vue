@@ -22,6 +22,7 @@ export default {
     DrawerListTable
   },
   props: {
+    hideHeading: Boolean,
     tableConfig: {
       type: Object,
       required: true
@@ -40,7 +41,7 @@ export default {
     pageAttrs() {
       return {
         ...this.$attrs,
-        hideHeading: this.drawer
+        hideHeading: this.drawer || this.hideHeading
       }
     }
   },

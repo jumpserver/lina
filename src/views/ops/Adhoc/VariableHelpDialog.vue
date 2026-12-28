@@ -8,6 +8,7 @@
     width="640px"
     @update:visible="$emit('update:visible', $event)"
   >
+    <p class="help-intro">{{ referenceHelp }}</p>
     <p class="help-intro">{{ $t('VariableHelpText') }}</p>
     <table class="help-table">
       <thead>
@@ -55,6 +56,10 @@ export default {
   data() {
     return {
       title: this.$t('BuiltinVariable'),
+      referenceHelp: this.$t('OpsJobParameters.ReferenceHelp', {
+        short: '{{ region }}',
+        full: '{{ jms_region }}'
+      }),
       variables: {}
     }
   },

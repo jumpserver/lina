@@ -74,7 +74,13 @@ export default {
           },
           resource_type: {
             width: '120px',
-            formatter: (row) => <span>{row.resource_type?.label || '-'}</span>
+            formatter: (row) => (
+              <span>
+                {row.resource_type?.value === 'project'
+                  ? vm.$t('OpsRevision.Fields.project')
+                  : row.resource_type?.label || '-'}
+              </span>
+            )
           },
           comment: { minWidth: '200px', showOverflowTooltip: true },
           publisher: {

@@ -1,4 +1,8 @@
-// Entry files of playbook projects (see the backend's ops.playbook_entry).
+// Entry files of versioned projects (see the backend's ops.playbook_entry).
+export function entryMode(name) {
+  const ext = name?.split('.').pop()?.toLowerCase()
+  return { py: 'python', ps1: 'win_shell', sh: 'shell', bash: 'shell' }[ext] || 'yaml'
+}
 // Kept free of app imports so it can be unit tested with the Node test runner.
 
 export function playbookLayoutUrl(playbookId, revision = 'draft') {
@@ -6,18 +10,12 @@ export function playbookLayoutUrl(playbookId, revision = 'draft') {
   return revision === 'draft' ? url : `${url}?revision=${revision || 'latest'}`
 }
 
-/**
- * The entry a job form should hold once the playbook's entries are known. The project's
- * default (`main.yml`) is held as '' so the backend keeps running it as jobs did before
- * entries existed; another entry is kept while the project still has it, else the
- * default is used, or the first entry when the project has no default.
- */
+// Empty follows the project default. Never replace a saved override when changing
+// versions, even when it happens to match the new default or is missing.
 export function pickEntry(layout, current = '') {
   const entries = Array.isArray(layout?.entries) ? layout.entries : []
-  const names = entries.map((item) => item.name)
-  const fallback = layout?.default ? '' : names[0] || ''
-  if (!current || current === layout?.default) return fallback
-  return names.includes(current) ? current : fallback
+  if (current || layout?.default || layout?.kind === 'script') return current
+  return entries[0]?.name || ''
 }
 
 // Select options for the entries; `defaultLabel` marks the project's default entry.
@@ -32,7 +30,7 @@ export function entryOptions(layout, defaultLabel) {
   }))
 }
 
-// How an entry is shown on details: empty means the project's default `main.yml`.
+// An empty entry follows the project's versioned default.
 export function entryDisplay(entry, defaultLabel) {
-  return entry || `main.yml${defaultLabel ? ` (${defaultLabel})` : ''}`
+  return entry || defaultLabel || '-'
 }

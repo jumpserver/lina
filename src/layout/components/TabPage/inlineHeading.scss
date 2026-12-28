@@ -1,0 +1,64 @@
+@mixin layout {
+  // Keep the title fixed while the tabs scroll beside it.
+  :deep(.tab-page-inline-title) {
+    display: flex;
+    align-items: center;
+    flex: none;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  :deep(.tab-page-inline-tabs) {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: flex-end;
+
+    // The Teleport target can be empty before the tab labels mount.
+    &:has(.el-tabs__item + .el-tabs__item)::before {
+      content: '';
+      flex: none;
+      align-self: center;
+      width: 1px;
+      height: 15px;
+      margin: 0 var(--tab-page-divider-gap, 18px);
+      border-radius: 1px;
+      background-color: var(--el-border-color);
+    }
+  }
+
+  :deep(.tab-page-inline-tabs .page-submenu) {
+    // Fill the heading so tab labels share the title's baseline and the active bar meets the border.
+    --tab-page-header-height: 49px;
+    --tab-page-inline-padding: 0px;
+    flex: 1 1 auto;
+    min-width: 0;
+
+    // Account for the arrow's own padding without changing the overflow threshold.
+    > .tab-page-arrow:first-child {
+      margin-inline-start: -6px;
+    }
+  }
+
+  @media (max-width: 1200px) {
+    --tab-page-item-padding: 10px;
+    --tab-page-divider-gap: 12px;
+  }
+
+  @media (max-width: 560px) {
+    --tab-page-divider-gap: 8px;
+
+    // Long translations must leave room for the tab strip and both arrows.
+    :deep(.tab-page-inline-title) {
+      display: block;
+      align-self: center;
+      max-width: 33%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    :deep(.tab-page-inline-tabs) {
+      --tab-page-item-padding: 8px;
+    }
+  }
+}

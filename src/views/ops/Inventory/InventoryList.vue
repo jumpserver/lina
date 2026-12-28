@@ -2,6 +2,7 @@
   <div>
     <GenericListTable
       :create-drawer="createDrawer"
+      :create-drawer-title="$t('OpsInventory.Create')"
       :detail-drawer="detailDrawer"
       :header-actions="headerActions"
       :table-config="tableConfig"

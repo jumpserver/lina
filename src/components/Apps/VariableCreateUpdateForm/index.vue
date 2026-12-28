@@ -9,6 +9,7 @@
 </template>
 
 <script>
+import { structuredKinds } from '@/utils/jms/credentials'
 import AutoDataForm from '@/components/Form/AutoDataForm/index.vue'
 import {
   DEFAULT_FIELDS,
@@ -16,7 +17,7 @@ import {
   OPTION_TYPES,
   PATTERN_TYPES,
   fromEditorForm,
-  parseOptions,
+  validChoiceDefault,
   toEditorForm,
   typeOf
 } from '@/utils/jms/jobParameters'
@@ -36,7 +37,8 @@ export default {
   },
   emits: ['add', 'edit'],
   data() {
-    const t = (key) => this.$t(key)
+    const t = (key, params) => this.$t(key, params)
+    const currentForm = () => this.$refs.AutoDataForm?.dataForm?.getFormValue() || this.form
     const isType =
       (...types) =>
       (form) =>
@@ -44,22 +46,27 @@ export default {
     const hiddenUnless =
       (...types) =>
       (form) =>
-        !types.includes(typeOf(form))
-    const requiredDefault = (type) => (rule, value, callback) => {
-      const empty =
-        value === undefined ||
-        value === null ||
-        value === '' ||
-        (Array.isArray(value) && !value.length)
-      const form = this.$refs.AutoDataForm?.iForm || {}
-      if (form.required && typeOf(form) === type && type !== 'bool' && empty) {
-        callback(new Error(t('FieldRequiredError')))
-      } else {
-        callback()
-      }
-    }
+        form.usage === 'credential' || !types.includes(typeOf(form))
     const initial = toEditorForm(this.variable)
-    const initialOptions = parseOptions(initial.extra_args)
+    const choiceDefault = (type, hint) => ({
+      label: t('DefaultValue'),
+      type: 'input',
+      hidden: hiddenUnless(type),
+      helpText: hint,
+      el: type === 'multi_select' ? { type: 'textarea', rows: 3 } : { clearable: true },
+      rules: [
+        {
+          validator: (rule, value, done) => {
+            const form = currentForm()
+            if (typeOf(form) !== type || validChoiceDefault(type, value, form.extra_args)) {
+              return done()
+            }
+            done(new Error(t('OpsJobParameters.InvalidDefault')))
+          },
+          trigger: 'blur'
+        }
+      ]
+    })
     const number = (label, extra = {}) => ({
       label,
       type: 'input-number',
@@ -70,7 +77,10 @@ export default {
       url: '/api/v1/ops/variables/',
       form: { on_invalid: 'error', ...initial },
       fields: [
-        [this.$t('Basic'), ['name', 'var_name', 'type', 'group', 'tips', 'required']],
+        [
+          this.$t('Basic'),
+          ['name', 'var_name', 'usage', 'credential_kind', 'type', 'group', 'tips', 'required']
+        ],
         [
           this.$t('OpsJobParameters.ValueGroup'),
           ['extra_args', ...Object.values(DEFAULT_FIELDS), 'secret_default', 'clear_secret_default']
@@ -90,9 +100,40 @@ export default {
       ],
       fieldsMeta: {
         var_name: {
+          label: t('OpsJobParameters.ParameterName'),
+          helpText: t('OpsJobParameters.ReferenceHelp', {
+            short: '{{ region }}',
+            full: '{{ jms_region }}'
+          }),
           helpTextAsTip: false
         },
+        usage: {
+          label: t('OpsJobParameters.Usage'),
+          type: 'select',
+          el: { clearable: false },
+          options: [
+            { value: 'parameter', label: t('OpsJobParameters.General') },
+            { value: 'environment', label: t('OpsJobParameters.TargetEnv') },
+            { value: 'credential', label: t('OpsCredential.Title') }
+          ],
+          on: {
+            change: ([value], updateForm) => {
+              if (value !== 'parameter') updateForm({ type: 'text' })
+            }
+          }
+        },
+        credential_kind: {
+          label: t('OpsJobParameters.Kind'),
+          type: 'select',
+          hidden: (form) => form.usage !== 'credential',
+          el: { clearable: false },
+          options: structuredKinds.map((value) => ({
+            value,
+            label: t(`OpsCredential.Kinds.${value}`)
+          }))
+        },
         type: {
+          hidden: (form) => form.usage !== 'parameter',
           type: 'select',
           el: { filterable: false }
         },
@@ -112,7 +153,7 @@ export default {
           rules: [
             {
               validator: (rule, value, callback) => {
-                const form = this.$refs.AutoDataForm?.iForm || {}
+                const form = currentForm()
                 if (!OPTION_TYPES.includes(typeOf(form))) return callback()
                 const lines = String(value || '')
                   .split('\n')
@@ -124,30 +165,24 @@ export default {
                 callback()
               }
             }
-          ],
-          on: {
-            change: () => this.syncDefaultOptions()
-          }
+          ]
         },
         default_text: {
           label: this.$t('DefaultValue'),
           helpTip: this.$t('DefaultValueTip'),
           hidden: hiddenUnless('text'),
-          rules: [{ validator: requiredDefault('text') }],
           el: { type: 'input' }
         },
         default_textarea: {
           label: this.$t('DefaultValue'),
           helpTip: this.$t('DefaultValueTip'),
           hidden: hiddenUnless('textarea'),
-          rules: [{ validator: requiredDefault('textarea') }],
           el: { type: 'textarea', rows: 4 }
         },
         default_number: {
           ...number(this.$t('DefaultValue')),
           helpTip: this.$t('DefaultValueTip'),
-          hidden: hiddenUnless('number'),
-          rules: [{ validator: requiredDefault('number') }]
+          hidden: hiddenUnless('number')
         },
         default_bool: {
           label: this.$t('DefaultValue'),
@@ -155,24 +190,8 @@ export default {
           hidden: hiddenUnless('bool'),
           el: {}
         },
-        default_select: {
-          label: this.$t('DefaultValue'),
-          helpTip: this.$t('DefaultValueTip'),
-          type: 'select',
-          options: initialOptions,
-          hidden: hiddenUnless('select'),
-          rules: [{ validator: requiredDefault('select') }],
-          el: { clearable: true, placeholder: this.$t('PleaseSelect') }
-        },
-        default_multi_select: {
-          label: this.$t('DefaultValue'),
-          helpTip: this.$t('DefaultValueTip'),
-          type: 'select',
-          options: initialOptions,
-          hidden: hiddenUnless('multi_select'),
-          rules: [{ validator: requiredDefault('multi_select') }],
-          el: { multiple: true, clearable: true, placeholder: this.$t('PleaseSelect') }
-        },
+        default_select: choiceDefault('select', t('OpsJobParameters.ChoiceDefault')),
+        default_multi_select: choiceDefault('multi_select', t('OpsJobParameters.MultiDefault')),
         secret_default: {
           label: this.$t('OpsJobParameters.SecretDefault'),
           helpTip: this.$t('OpsJobParameters.SecretDefaultHelp'),
@@ -234,21 +253,6 @@ export default {
     }
   },
   methods: {
-    // Default select options follow the options typed above them.
-    syncDefaultOptions() {
-      const form = this.$refs.AutoDataForm?.iForm
-      if (!form) return
-      const options = parseOptions(form.extra_args)
-      const values = options.map((item) => item.value)
-      const renderer = this.$refs.AutoDataForm?.$refs?.dataForm?.$refs?.form
-      for (const field of ['default_select', 'default_multi_select']) {
-        renderer?.setOptions?.(field, options)
-      }
-      if (form.default_select && !values.includes(form.default_select)) form.default_select = ''
-      if (Array.isArray(form.default_multi_select)) {
-        form.default_multi_select = form.default_multi_select.filter((v) => values.includes(v))
-      }
-    },
     confirm(form) {
       const variable = fromEditorForm(form, this.variable || {})
       if (this.variable?.name) {

@@ -1,3 +1,4 @@
+import { executionStatus } from '@/utils/jms/executionHosts'
 import { jobSourceLabel } from '@/utils/jms/jobSource'
 import {
   dateMeta,
@@ -63,20 +64,7 @@ export function buildJobHeading(vm, job) {
 
 export function buildJobExecutionHeading(vm, execution) {
   const t = translator(vm)
-  let status
-  if (execution.is_finished === false) {
-    status = {
-      key: 'running',
-      text: execution.date_start ? t('Running') : t('Pending'),
-      level: 'warn'
-    }
-  } else if (execution.is_finished && execution.is_success != null) {
-    status = {
-      key: 'result',
-      text: execution.is_success ? t('Success') : t('Failed'),
-      level: execution.is_success ? 'ok' : 'err'
-    }
-  }
+  const status = executionStatus(t, execution)
   return recordHeading(
     [
       { key: 'type', text: execution.job_type },

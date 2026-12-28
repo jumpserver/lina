@@ -16,6 +16,9 @@ import {
   workspaceFromLocation,
   workspaceLookupResult,
   workspaceLookupStatus,
+  workspacePath,
+  workspaceRef,
+  workspaceSlug,
   workspaceStorageKey,
   workspaceSwitchPath
 } from '@/utils/jms/opsWorkspace'
@@ -100,6 +103,8 @@ const mutations = {
 function syncOrg({ state, commit, rootState, rootGetters }, route) {
   const orgId = requestOrgId(rootGetters, route)
   if (state.orgId === orgId) return
+  loading = null
+  countingApprovals = null
   const saved = normalizeWorkspaceRef(preferenceStorage.getItem(storageKey(rootState, orgId)))
   commit('SET_ORG', { orgId, ref: saved || PERSONAL_WORKSPACE_REF })
 }
@@ -109,16 +114,36 @@ function select({ state, commit, rootState }, ref) {
   preferenceStorage.setItem(storageKey(rootState, state.orgId), ref)
 }
 
-function reloadAt(path) {
-  // Like switching organizations: pages and their polling never cross workspaces.
-  location.hash = `#${path}`
-  setTimeout(() => location.reload(), 300)
+// A root-organization view may contain several teams with the same slug.
+// Never resolve an ambiguous link by taking the first result from the joined list.
+async function resolveSlug({ state, rootGetters }, slug, orgId) {
+  if (slug === PERSONAL_WORKSPACE_REF) return resolveWorkspaceRef(state.workspaces, slug)
+  if (typeof slug !== 'string' || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return null
+  if (orgId && typeof orgId !== 'string') return null
+  if (!rootGetters.currentOrgIsRoot || orgId) {
+    const cached = [...state.workspaces, state.lookup?.workspace].find(
+      (space) => space?.slug === slug && (!orgId || space.org_id === orgId)
+    )
+    if (cached) return cached
+  }
+  try {
+    return await request.get(`${MY_WORKSPACES_URL}by-slug/${slug}/`, {
+      params: orgId ? { org_id: orgId } : {},
+      headers: { 'X-JMS-ORG': state.orgId },
+      workspace: false,
+      disableFlashErrorMsg: true,
+      skipWorkspaceCheck: true
+    })
+  } catch (error) {
+    if (workspaceLookupStatus(error) === 'missing') return null
+    throw error
+  }
 }
 
 const actions = {
-  load(context, { force = false } = {}) {
+  load(context, { force = false, route } = {}) {
     const { state, commit } = context
-    syncOrg(context)
+    syncOrg(context, route)
     if (state.loaded && !force) return Promise.resolve(state.workspaces)
     if (loading && !force) return loading
     const orgId = state.orgId
@@ -165,9 +190,9 @@ const actions = {
   },
   // Open a workspace the user did not join: the retrieve API also returns team workspaces
   // of the organization that administrators may view, with their override in `my_actions`.
-  lookup(context, { ref, force = false } = {}) {
+  lookup(context, { ref, force = false, route } = {}) {
     const { state, commit } = context
-    syncOrg(context)
+    syncOrg(context, route)
     if (!ref || ref === PERSONAL_WORKSPACE_REF || resolveWorkspaceRef(state.workspaces, ref)) {
       return Promise.resolve(null)
     }
@@ -180,6 +205,7 @@ const actions = {
     if (!same || !force) commit('SET_LOOKUP', { ref, status: 'loading', workspace: null })
     return request
       .get(`${MY_WORKSPACES_URL}${ref}/`, {
+        headers: { 'X-JMS-ORG': orgId },
         workspace: false,
         disableFlashErrorMsg: true,
         skipWorkspaceCheck: true
@@ -202,10 +228,10 @@ const actions = {
   async ensure(context, { route } = {}) {
     const { state, dispatch } = context
     syncOrg(context, route)
-    await dispatch('load')
+    await dispatch('load', { route })
     const ref = state.currentRef
     if (ref === PERSONAL_WORKSPACE_REF || resolveWorkspaceRef(state.workspaces, ref)) return true
-    await dispatch('lookup', { ref })
+    await dispatch('lookup', { ref, route })
     if (
       state.currentRef === ref &&
       state.lookup?.ref === ref &&
@@ -216,36 +242,69 @@ const actions = {
     }
     return true
   },
-  /**
-   * The router guard of job console pages. `?workspace=` selects that workspace and is
-   * removed from the URL; switching while the app already shows pages reloads them.
-   */
+  // Resolve the destination before switching. A later guard can still cancel this navigation.
   async enter(context, { to, from }) {
-    const { state, dispatch } = context
+    const { state, rootGetters, dispatch } = context
+    // Preserve the organization of a deep link on named child routes too.
+    if (to.meta.sectionNav && from?.meta?.sectionNav && from.query?.oid && !to.query.oid) {
+      return { path: to.path, query: { ...to.query, oid: from.query.oid }, hash: to.hash }
+    }
     syncOrg(context, to)
     const linked = workspaceFromLocation(to)
-    const changed = Boolean(linked?.ref) && linked.ref !== state.currentRef
-    if (changed) select(context, linked.ref)
-    await dispatch('ensure', { route: to })
-    if (!linked) return true
-    // Collection pages have no workspace-bound cache. The section layout mounts
-    // a fresh router view, so entering a job keeps the collection in browser history.
-    if (from?.meta?.joined && to.meta?.sectionNav) {
-      if (linked.ref && state.currentRef !== linked.ref) return false
-      return { ...linked.location, replace: false }
+    if (!to.meta.sectionNav) {
+      await dispatch('ensure', { route: to })
+      return linked?.location || true
     }
-    if (changed && from?.matched?.length) {
-      reloadAt(getRouter().resolve(linked.location).fullPath)
-      return false
+    const orgId = state.orgId
+    await dispatch('load', { route: to })
+    if (state.orgId !== orgId) return false
+    const slug = to.params?.workspaceSlug
+    const query = { ...(linked?.location.query || to.query) }
+    let space
+    if (slug) {
+      space = await resolveSlug(context, slug, query.workspace_org)
+    } else {
+      // Old notifications, drawers and named routes still use the UUID query or current context.
+      const ref = linked ? linked.ref : state.currentRef
+      if (ref) {
+        space = resolveCurrentWorkspace(state.workspaces, ref, state.lookup?.workspace)
+        if (!space) space = await dispatch('lookup', { ref, route: to })
+        if (space && workspaceRef(space) !== ref) space = null
+      }
     }
-    return linked.location
+    if (state.orgId !== orgId) return false
+    if (!space || !workspaceSlug(space)) {
+      message.warning(i18n.global.t('OpsWorkspace.Unavailable'))
+      return { name: 'JobConsoleOverview', query: { oid: query.oid } }
+    }
+    const org = rootGetters.currentOrgIsRoot && space.org_id ? space.org_id : undefined
+    if (org) query.workspace_org = org
+    else delete query.workspace_org
+    if (!slug || linked || to.query.workspace_org !== org) {
+      return {
+        path: slug ? to.path : workspacePath(to.path, workspaceSlug(space)),
+        query,
+        hash: to.hash
+      }
+    }
+    to.meta.workspaceRef = workspaceRef(space)
+    to.meta.resolvedWorkspace = space
+    return true
   },
-  // The workspace switcher: select and reload the current page (or `path`) without its records.
-  switchTo(context, { ref, path } = {}) {
+  activate(context, { workspaceRef: ref, resolvedWorkspace: space }) {
+    if (!resolveWorkspaceRef(context.state.workspaces, ref)) {
+      context.commit('SET_LOOKUP', workspaceLookupResult(ref, space))
+    }
+    if (ref !== context.state.currentRef) select(context, ref)
+  },
+  switchTo(_context, { ref, path } = {}) {
     const target = normalizeWorkspaceRef(ref)
     if (!target) return
-    select(context, target)
-    reloadAt(workspaceSwitchPath(path || currentRoute()?.path, target))
+    const route = currentRoute()
+    return getRouter().push({
+      path: workspaceSwitchPath(path || route?.path, target),
+      query: { workspace: target, oid: route?.query?.oid }
+    })
   },
   // After a 404 for a request in a team workspace: reload the list; a workspace the user
   // left or that was deleted is replaced by the personal one.
@@ -272,7 +331,7 @@ const actions = {
       state.lookup.status === 'missing'
     ) {
       message.warning(i18n.global.t('OpsWorkspace.UnavailableSwitched'))
-      dispatch('switchTo', { ref: PERSONAL_WORKSPACE_REF })
+      return dispatch('switchTo', { ref: PERSONAL_WORKSPACE_REF })
     }
   }
 }

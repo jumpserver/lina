@@ -1,5 +1,5 @@
 <template>
-  <Page>
+  <Page :hide-heading="!fileOnly">
     <el-alert
       v-if="!perms.quickRun"
       type="warning"
@@ -9,21 +9,40 @@
     />
     <div v-if="mode" class="quick-run">
       <aside class="targets" :inert="busy">
-        <WorkspacePoolAssetPicker
-          v-if="perms.isTeam"
-          :action="upload ? 'upload' : 'execute'"
+        <SegmentedControl
+          v-if="canUseInventory"
+          v-model="source"
           :disabled="busy"
-          @change="(assets) => setTargets(assets)"
+          :aria-label="$t('OpsInventory.TargetSource')"
+          :options="[
+            { value: 'assets', label: $t('Assets') },
+            { value: 'inventory', label: $t('OpsInventory.Title') }
+          ]"
         />
-        <SelectJobAssetDialog
-          v-else
-          :allow-nodes="!fileOnly"
-          :sidebar="fileOnly"
+        <QuickInventoryPicker
+          v-if="usingInventory"
+          :module="module"
+          :upload="upload"
           :disabled="busy"
-          :base-url="assetsUrl"
-          :default-page-size="50"
-          @change="setTargets"
+          @change="inventorySelection = $event"
         />
+        <div v-show="!usingInventory" class="direct-assets">
+          <WorkspacePoolAssetPicker
+            v-if="perms.isTeam"
+            :action="upload ? 'upload' : 'execute'"
+            :disabled="busy"
+            @change="(assets) => setTargets(assets)"
+          />
+          <SelectJobAssetDialog
+            v-else
+            :allow-nodes="!fileOnly"
+            :sidebar="fileOnly"
+            :disabled="busy"
+            :base-url="assetsUrl"
+            :default-page-size="50"
+            @change="setTargets"
+          />
+        </div>
       </aside>
       <main class="quick-main">
         <div class="quick-settings">
@@ -38,11 +57,12 @@
             <el-radio-button value="command">{{ $t('Command') }}</el-radio-button>
             <el-radio-button value="file">{{ $t('FileTransfer') }}</el-radio-button>
           </el-radio-group>
-          <div class="field">
+          <span v-if="usingInventory">{{ $t('OpsInventory.JobInventoryHelp') }}</span>
+          <div v-else class="field">
             <label for="quick-account">{{ $t('OpsInventory.ExecutionAccount') }}</label>
             <el-autocomplete
               id="quick-account"
-              :key="mode"
+              :key="mode + selectionId"
               v-model="runas"
               :disabled="busy"
               :fetch-suggestions="suggestAccounts"
@@ -50,22 +70,41 @@
               :placeholder="$t('EnterRunUser')"
               size="default"
               clearable
-            />
+            >
+              <template #default="{ item }">
+                <div class="account-option">
+                  <span>{{ item.value }}</span>
+                  <small>{{ $t('OpsInventory.AssetsCount', { count: item.total }) }}</small>
+                </div>
+              </template>
+            </el-autocomplete>
           </div>
-          <div class="field">
-            <label for="quick-policy">
-              {{ $t('RunasPolicy') }}
-              <el-tooltip :content="$t('RunasPolicyHelpText')" placement="top">
-                <el-icon tabindex="0" :aria-label="$t('RunasPolicyHelpText')"
-                  ><InfoFilled
-                /></el-icon>
-              </el-tooltip>
-            </label>
-            <el-select id="quick-policy" v-model="runasPolicy" size="default" :disabled="busy">
-              <el-option :label="$t('Skip')" value="skip" />
-              <el-option :label="$t('PrivilegedFirst')" value="privileged_first" />
-              <el-option :label="$t('PrivilegedOnly')" value="privileged_only" />
-            </el-select>
+          <div v-if="!usingInventory" class="policy">
+            <el-dropdown :disabled="busy" trigger="click" @command="runasPolicy = $event">
+              <el-button
+                :disabled="busy"
+                :type="runasPolicy === 'skip' ? 'default' : 'warning'"
+                link
+              >
+                {{ $t('RunasPolicy') }} · {{ policies[runasPolicy] }}
+                <el-icon class="el-icon--right"><ArrowDown /></el-icon>
+              </el-button>
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item
+                    v-for="(label, value) in policies"
+                    :key="value"
+                    :command="value"
+                    :disabled="runasPolicy === value"
+                  >
+                    {{ label }}
+                  </el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
+            <el-tooltip :content="$t('RunasPolicyHelpText')" placement="top">
+              <el-icon tabindex="0" :aria-label="$t('RunasPolicyHelpText')"><InfoFilled /></el-icon>
+            </el-tooltip>
           </div>
         </div>
         <el-alert v-if="warning" type="warning" :title="warning" show-icon @close="warning = ''" />
@@ -74,7 +113,7 @@
             :is="mode"
             :targets="targets"
             :workspace-perms="perms"
-            :runas="runas"
+            :runas="usingInventory ? '' : runas"
             :runas-policy="runasPolicy"
             @busy="busy = $event"
             @restore-account="restoreAccount"
@@ -91,12 +130,15 @@ import { defineAsyncComponent } from 'vue'
 import { Page } from '@/layout/components'
 import SelectJobAssetDialog from '../Adhoc/components/SelectJobAssetDialog.vue'
 import WorkspacePoolAssetPicker from '../Workspace/components/WorkspacePoolAssetPicker.vue'
-import { accountHints, checkTargets, quickRequest } from './targets'
+import SegmentedControl from '@/components/Common/SegmentedControl'
+import { accountHints, checkTargets, inventoryTargets, quickRequest } from './targets'
 
 export default {
   name: 'OpsQuickRun',
   components: {
     Page,
+    SegmentedControl,
+    QuickInventoryPicker: defineAsyncComponent(() => import('./QuickInventoryPicker.vue')),
     SelectJobAssetDialog,
     WorkspacePoolAssetPicker,
     command: defineAsyncComponent(() => import('../Adhoc/QuickJob.vue')),
@@ -110,17 +152,36 @@ export default {
       runas: '',
       runasPolicy: 'skip',
       module: 'shell',
-      targets: { assets: [], nodes: [], inheritedIds: new Set() },
+      source: 'assets',
+      selectionId: 0,
+      directTargets: { assets: [], nodes: [], inheritedIds: new Set() },
+      inventorySelection: inventoryTargets(''),
       warning: '',
       hintId: 0,
       checkId: 0
     }
   },
   computed: {
+    policies() {
+      return {
+        skip: this.$t('Skip'),
+        privileged_first: this.$t('PrivilegedFirst'),
+        privileged_only: this.$t('PrivilegedOnly')
+      }
+    },
     perms() {
       return this.$store.getters[
         this.fileOnly ? 'opsWorkspace/personalPerms' : 'opsWorkspace/perms'
       ]
+    },
+    canUseInventory() {
+      return !this.fileOnly && this.perms.quickRun && this.$hasPerm('ops.view_inventory')
+    },
+    usingInventory() {
+      return this.canUseInventory && this.source === 'inventory'
+    },
+    targets() {
+      return this.usingInventory ? this.inventorySelection : this.directTargets
     },
     canCommand() {
       return (
@@ -142,6 +203,7 @@ export default {
       return '/api/v1/perms/users/self/assets/' + (this.upload ? '?category__in!=database,web' : '')
     },
     request() {
+      if (this.usingInventory) return null
       return quickRequest(this.targets, this.runas, this.runasPolicy, this.module, this.upload)
     }
   },
@@ -149,6 +211,10 @@ export default {
     request() {
       this.checkId++
       this.warning = ''
+    },
+    usingInventory() {
+      this.hintId++
+      this.inventorySelection = inventoryTargets('')
     },
     mode() {
       this.hintId++
@@ -168,12 +234,13 @@ export default {
       this.$router.replace({ query: { ...this.$route.query, tab: mode }, hash: this.$route.hash })
     },
     setTargets(assets, nodes = [], inheritedIds = new Set()) {
-      this.targets = { assets: [...assets], nodes, inheritedIds }
+      this.directTargets = { assets: [...assets], nodes, inheritedIds }
+      this.selectionId++
       this.hintId++
     },
     restoreAccount(account, policy) {
       this.runas = account
-      this.runasPolicy = policy
+      this.runasPolicy = policy || 'skip'
     },
     async suggestAccounts(query, callback) {
       const seq = ++this.hintId
@@ -181,7 +248,9 @@ export default {
       if (!assets.length && !nodes.length) return callback([])
       try {
         const rows = await accountHints(this.$axios, this.targets, query, this.upload)
-        if (seq === this.hintId) callback(rows.map(({ username }) => ({ value: username })))
+        if (seq === this.hintId) {
+          callback(rows.map(({ username, total }) => ({ value: username, total })))
+        }
       } catch {
         callback([])
       }
@@ -190,6 +259,7 @@ export default {
       const seq = ++this.checkId
       const request = this.request
       if (
+        !request ||
         !this.perms.quickRun ||
         !this.runas ||
         (!request.assets.length && !request.nodes.length)
@@ -233,7 +303,34 @@ export default {
   min-height: 0;
 }
 .targets {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   min-height: 0;
+  min-width: 0;
+  > .segmented-control {
+    flex: none;
+    align-self: stretch;
+  }
+}
+.direct-assets,
+.quick-inventory {
+  flex: 1;
+  min-height: 0;
+}
+.account-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  small {
+    color: var(--el-text-color-secondary);
+    flex: none;
+  }
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   min-width: 0;
 }
 .quick-main {
@@ -253,6 +350,11 @@ export default {
   background: var(--panel-background-color);
   padding: 14px 16px;
 }
+.policy {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
 .field {
   display: flex;
   flex: 1 1 220px;
@@ -266,8 +368,7 @@ export default {
     flex: none;
     font-size: 13px;
   }
-  :deep(.el-autocomplete),
-  :deep(.el-select) {
+  :deep(.el-autocomplete) {
     min-width: 0;
     flex: 1;
   }
@@ -275,7 +376,7 @@ export default {
 @media (max-width: 767px) {
   .quick-run {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 180px auto;
+    grid-template-rows: 230px auto;
     flex: none;
     gap: 12px;
   }

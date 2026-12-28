@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { parse } from '@vue/compiler-sfc'
+import { confirmedTargets, quickRequest } from '../src/views/ops/QuickRun/targets.js'
 
 const source = await readFile(new URL('../src/views/ops/File/index.vue', import.meta.url), 'utf8')
 const script = parse(source)
@@ -24,6 +25,7 @@ function setup(overrides = {}) {
   const imports = {
     Term: {},
     RunActions: {},
+    confirmedTargets,
     IBox: {},
     ConfirmRunAssetsDialog: {},
     store,
@@ -58,6 +60,9 @@ function setup(overrides = {}) {
   }
   Object.assign(vm, component.data.call(vm))
   for (const [name, fn] of Object.entries(component.methods)) vm[name] = fn.bind(vm)
+  vm.confirmation = {
+    request: quickRequest({ assets: ['asset'], nodes: [] }, 'ops', 'skip', 'shell', true)
+  }
   vm.uploadFileList = [
     { name: 'one.txt', raw: new Blob(['one']) },
     { name: 'two.txt', raw: new Blob(['two']) }

@@ -23,6 +23,10 @@ export default {
   components: {
     GenericCreateUpdatePage
   },
+  props: {
+    initialType: { type: String, default: '' },
+    groups: { type: Array, default: () => [] }
+  },
   data() {
     return {
       ready: false,
@@ -32,7 +36,7 @@ export default {
       creating: true,
       url: '/api/v1/ops/credentials/',
       fields: [
-        [this.$t('Basic'), ['name', 'kind']],
+        [this.$t('Basic'), ['name', 'kind', 'group']],
         [this.$t('OpsCredential.Inputs'), ['inputs']],
         [this.$t('OpsCredential.Injectors'), ['injectors']],
         [this.$t('Other'), ['comment']]
@@ -43,6 +47,12 @@ export default {
         injectors: {}
       },
       fieldsMeta: {
+        group: {
+          label: this.$t('OpsJobParameters.Group'),
+          type: 'select',
+          options: this.groups.map((value) => ({ value, label: value })),
+          el: { filterable: true, allowCreate: true, defaultFirstOption: true, clearable: true }
+        },
         name: {
           rules: [Required]
         },
@@ -129,7 +139,7 @@ export default {
           set: this.inputsSet,
           creating: this.creating
         })
-        const result = { ...data, ...payload }
+        const result = { ...data, group: data.group || '', ...payload }
         delete result.inputs_set
         delete result.used_by
         if (!kind?.user_injectors) delete result.injectors
@@ -148,7 +158,8 @@ export default {
       label: kind.label,
       value: kind.value
     }))
-    const first = this.kinds[0]
+    const first = findKind(this.kinds, this.initialType) || this.kinds[0]
+    if (this.initialType) this.fieldsMeta.kind.el.disabled = true
     if (first) {
       this.initial.kind = first.value
       this.initial.injectors = this.defaultInjectors(first)

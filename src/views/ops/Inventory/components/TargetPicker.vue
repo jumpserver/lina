@@ -9,7 +9,7 @@
   <AssetSelect
     v-else-if="kind === 'assets'"
     :disabled="disabled"
-    :model-value="assetValue"
+    :value="assetValue"
     base-url="/api/v1/perms/users/self/assets/"
     user-assets
     @update:model-value="emitIds"
@@ -21,6 +21,8 @@
     :model-value="ids"
     :placeholder="placeholder"
     multiple
+    @change-options="$emit('options', $event)"
+    @load-initial-options-done="$emit('options', $event)"
     @update:model-value="emitIds"
   />
 </template>
@@ -47,7 +49,7 @@ export default {
     disabled: { type: Boolean, default: false },
     placeholder: { type: String, default: '' }
   },
-  emits: ['update:modelValue', 'change'],
+  emits: ['update:modelValue', 'change', 'options'],
   data() {
     return {
       isTeam: this.$store.getters['opsWorkspace/perms'].isTeam,

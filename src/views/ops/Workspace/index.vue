@@ -1,17 +1,11 @@
 <template>
-  <TabPage
-    v-model:active-menu="activeMenu"
-    :submenu="submenu"
-    :clear-query-keys-on-tab-change="['approvalScope', 'approvalStatus']"
-  >
-    <template #badge="{ tab }">
-      <el-badge
-        v-if="tab === 'approvals' && approvalCount > 0"
-        :value="approvalCount"
-        size="small"
-        type="primary"
-      />
-    </template>
+  <Page hide-heading>
+    <WorkspaceSectionSelect
+      :label="$t('OpsWorkspace.Settings')"
+      :active="activeMenu"
+      :options="sections"
+      :clear-query-keys="['approvalScope', 'approvalStatus']"
+    />
     <template v-if="activeMenu === 'settings'">
       <WorkspaceInfo
         v-if="perms.isTeam"
@@ -48,7 +42,10 @@
         </el-select>
         <el-button
           @click="
-            $router.push({ name: 'OpsWorkspaceList', query: canViewTeams ? { tab: 'team' } : {} })
+            $router.push({
+              name: 'OpsWorkspaceList',
+              query: canViewTeams ? { tab: 'team' } : {}
+            })
           "
         >
           {{ canViewTeams ? $t('OpsWorkspace.TeamWorkspaces') : $t('OpsWorkspace.AllWorkspaces') }}
@@ -84,21 +81,25 @@
       v-else-if="activeMenu === 'approvals'"
       :workspace="perms.isTeam ? current : null"
     />
-    <AutoApprovalRuleList v-else-if="activeMenu === 'rules'" />
+    <template v-else-if="activeMenu === 'rules'">
+      <el-alert :title="$t('OpsWorkspace.AutoApprovalRulesHelp')" type="info" :closable="false" />
+      <AutoApprovalRuleList />
+    </template>
     <WorkspaceFormDialog
       v-if="showCreateDialog"
       v-model:visible="showCreateDialog"
       @saved="onCreated"
     />
-  </TabPage>
+  </Page>
 </template>
 
 <script>
 import { defineAsyncComponent } from 'vue'
+import WorkspaceSectionSelect from './WorkspaceSectionSelect.vue'
 import { mapGetters } from 'vuex'
 import { QuickActions } from '@/components'
 import DetailCard from '@/components/Cards/DetailCard/index.vue'
-import { TabPage } from '@/layout/components'
+import { Page } from '@/layout/components'
 import TwoCol from '@/layout/components/Page/TwoColPage.vue'
 import {
   APPROVAL_PAGE_PERMS,
@@ -126,44 +127,52 @@ export default {
     ),
     DetailCard,
     QuickActions,
-    TabPage,
+    Page,
     TwoCol,
     WorkspaceAssetPool,
     WorkspaceAssetRequests,
     WorkspaceFormDialog,
     WorkspaceInfo,
+    WorkspaceSectionSelect,
     WorkspaceMembers
   },
   data() {
-    const notTeam = () => !this.perms.isTeam
-    return {
-      activeMenu: 'settings',
-      showCreateDialog: false,
-      submenu: [
-        { title: this.$t('Basic'), name: 'settings' },
-        { title: this.$t('Members'), name: 'members' },
-        { title: this.$t('OpsWorkspace.AssetPool'), name: 'pool', hidden: notTeam },
-        {
-          title: this.$t('OpsWorkspace.MyRequests'),
-          name: 'requests',
-          hidden: () => notTeam() || !this.perms.edit
-        },
-        {
-          title: this.$t('OpsWorkspace.AssetApprovals'),
-          name: 'approvals',
-          hidden: () => !this.showApprovals
-        },
-        {
-          title: this.$t('OpsWorkspace.AutoApprovalRules'),
-          name: 'rules',
-          helpTip: this.$t('OpsWorkspace.AutoApprovalRulesHelp'),
-          hidden: () => !this.$hasPerm('workspaces.view_workspaceassetautoapprovalrule')
-        }
-      ]
-    }
+    return { showCreateDialog: false }
   },
   computed: {
     ...mapGetters('opsWorkspace', ['current', 'perms', 'workspaces', 'approvalCount']),
+    sections() {
+      const items = [
+        { value: 'settings', label: this.$t('Basic') },
+        { value: 'members', label: this.$t('Members') }
+      ]
+      if (this.perms.isTeam) {
+        items.push({ value: 'pool', label: this.$t('OpsWorkspace.AssetPool') })
+        if (this.perms.edit) {
+          items.push({
+            value: 'requests',
+            label: this.$t('OpsWorkspace.MyRequests')
+          })
+        }
+      }
+      if (this.showApprovals) {
+        items.push({
+          value: 'approvals',
+          label: this.$t('OpsWorkspace.AssetApprovals')
+        })
+      }
+      if (this.$hasPerm('workspaces.view_workspaceassetautoapprovalrule')) {
+        items.push({
+          value: 'rules',
+          label: this.$t('OpsWorkspace.AutoApprovalRules')
+        })
+      }
+      return items
+    },
+    activeMenu() {
+      const name = this.$route.query.tab
+      return this.sections.some((item) => item.value === name) ? name : 'settings'
+    },
     teams() {
       return this.workspaces.filter(isTeamWorkspace)
     },

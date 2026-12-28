@@ -2,7 +2,7 @@
   <TwoCol>
     <AutoDetailCard :excludes="excludes" :object="object" :url="url" />
     <template #right>
-      <ActionPanel icon="nav-sliders" :title="$tc('Variable')">
+      <ActionPanel icon="nav-sliders" :title="$tc('OpsJobParameters.Parameters')">
         <Variable v-model="object.variable" :disable-edit="disableEdit" @input="updateVariable" />
       </ActionPanel>
       <QuickActions :actions="libraryActions" :title="$t('OpsLibrary.Title')" icon="nav-shapes" />

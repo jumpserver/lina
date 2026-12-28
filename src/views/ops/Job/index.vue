@@ -1,19 +1,30 @@
 <template>
-  <Page>
-    <template #headingRightSide>
-      <JobCreateMenu :joined="joined" :scheduled="scheduled" />
-    </template>
-    <GenericListTable
-      ref="list"
-      activation-refresh="always"
-      reload-order-query=""
-      :quick-filters="quickFilters"
-      :header-actions="headerActions"
-      :create-drawer="createDrawer"
-      :detail-drawer="detailDrawer"
-      :resource="$t('Job')"
-      :table-config="tableConfig"
+  <Page :hide-heading="!joined">
+    <WorkspaceSectionSelect
+      v-if="sections.length > 1"
+      :label="$t('OpsJobConsole.Jobs')"
+      active="jobs"
+      :options="sections"
     />
+    <JobCreateMenu
+      v-slot="{ moreCreates, extraActions }"
+      :joined="joined"
+      :scheduled="scheduled"
+      @create="openCreate"
+    >
+      <GenericListTable
+        ref="list"
+        activation-refresh="always"
+        reload-order-query=""
+        :quick-filters="quickFilters"
+        :header-actions="{ ...headerActions, moreCreates, extraActions }"
+        :create-drawer="createDrawer"
+        :detail-drawer="detailDrawer"
+        :resource="$t('Job')"
+        :table-config="tableConfig"
+        @tag-filter="onJobFilter"
+      />
+    </JobCreateMenu>
     <JobRunOptionsDialog
       v-if="showRunOptionsDialog"
       v-model:visible="showRunOptionsDialog"
@@ -54,8 +65,11 @@ import {
   rowWorkspace,
   workspaceColumn
 } from '@/utils/jms/opsWorkspace'
+import WorkspaceSectionSelect from '../Workspace/WorkspaceSectionSelect.vue'
+import { jobSections, jobQuickFilters } from './sections'
 import JobCreateMenu from './JobCreateMenu.vue'
 import { Page } from '@/layout/components'
+import { templateTargetLabel } from '@/utils/jms/targets'
 import { jobSourceLabel, jobSourceOptions } from '@/utils/jms/jobSource'
 import JobRunOptionsDialog from '@/views/ops/Job/JobRunOptionsDialog.vue'
 import LibraryItemDialog from '@/views/ops/Library/LibraryItemDialog.vue'
@@ -75,6 +89,7 @@ import {
 export default {
   components: {
     Page,
+    WorkspaceSectionSelect,
     JobCreateMenu,
     GenericListTable,
     LibraryItemDialog,
@@ -93,7 +108,7 @@ export default {
     if (joined) query.set('workspace_scope', 'joined')
     if (recent) query.set('recent', '1')
     if (favorites) query.set('favorites', '1')
-    if (scheduled) query.set('is_periodic', 'true')
+    if (joined && scheduled) query.set('is_periodic', 'true')
     const permissions = (row) => (joined ? getWorkspacePerms(rowWorkspace(this, row)) : perms)
     const canRun = ({ row }) =>
       this.$hasPerm('ops.add_jobexecution') && !isRootOrg && permissions(row).run && !this.runBusy
@@ -109,15 +124,7 @@ export default {
       createDrawer: () => import('@/views/ops/Job/JobUpdateCreate.vue'),
       detailDrawer: () => import('@/views/ops/Job/JobDetail/index.vue'),
       item: {},
-      quickFilters: [
-        {
-          label: this.$t('Type'),
-          options: jobSourceOptions(this.$t).map(({ value, label }) => ({
-            label,
-            filter: { execution_source: value }
-          }))
-        }
-      ],
+      quickFilters: jobQuickFilters(this.$t, jobSourceOptions(this.$t), joined, scheduled),
       tableConfig: {
         url: '/api/v1/ops/job-templates/' + (query.size ? '?' + query : ''),
         columnsShow: {
@@ -127,9 +134,10 @@ export default {
             'name',
             ...scope,
             'type',
-            ...(scheduled
+            ...(joined && scheduled
               ? ['periodic_display', 'owner', 'run_as']
-              : ['latest_revision', 'asset_amount']),
+              : ['latest_revision', 'targets']),
+            ...(!joined ? ['periodic_display'] : []),
             'last_status',
             lastRun,
             'actions'
@@ -144,10 +152,10 @@ export default {
           'last_status',
           'summary',
           'average_time_cost',
-          'asset_amount',
+          'targets',
           'is_periodic',
           'periodic_display',
-          ...(joined || perms.isTeam || scheduled ? ['owner', 'run_as'] : []),
+          ...(joined || perms.isTeam ? ['owner', 'run_as'] : []),
           lastRun,
           'comment',
           'date_updated',
@@ -236,11 +244,10 @@ export default {
               return row.average_time_cost.toFixed(2) + 's'
             }
           },
-          asset_amount: {
-            label: this.$t('AssetsOfNumber'),
-            formatter: (row) => {
-              return row.assets.length
-            }
+          targets: {
+            label: this.$t('OpsInventory.Targets'),
+            sortable: false,
+            formatter: (row) => templateTargetLabel(row, this.$t)
           },
           last_status: {
             label: this.$t('Status'),
@@ -328,7 +335,11 @@ export default {
         hasBulkDelete: !joined && perms.edit,
         createRoute: 'JobCreate',
         searchConfig: {
-          excludeFields: ['type', 'execution_source', ...(scheduled ? ['is_periodic'] : [])]
+          excludeFields: [
+            'type',
+            'execution_source',
+            ...(!joined || scheduled ? ['is_periodic'] : [])
+          ]
         },
         hasRefresh: true,
         hasExport: false,
@@ -345,6 +356,17 @@ export default {
       pendingRun: null
     }
   },
+  computed: {
+    sections() {
+      return this.joined ? [] : jobSections(this)
+    }
+  },
+  mounted() {
+    this.openRequestedCreate()
+  },
+  activated() {
+    this.openRequestedCreate()
+  },
   deactivated() {
     this.runRequest?.abort()
     this.showVariableDialog = false
@@ -356,6 +378,34 @@ export default {
     this.runRequest?.abort()
   },
   methods: {
+    onJobFilter(filters) {
+      if (!this.joined) this.scheduled = filters.is_periodic === 'true'
+    },
+    openRequestedCreate() {
+      if (this.joined) return
+      const history = this.$router.options.history
+      const type = history.state?.createJobType
+      if (!type) return
+      const resource = history.state?.createJobResource
+      // Consume once, including when KeepAlive activates immediately after mounting.
+      history.replace(history.location, {
+        ...history.state,
+        createJobType: null,
+        createJobResource: null
+      })
+      if (this.$store.getters['opsWorkspace/perms'].edit && this.$router.hasRoute('JobCreate')) {
+        this.openCreate(type, resource)
+      }
+    },
+    openCreate(type, resource) {
+      this.$refs.list.onCreate({
+        jobCreate: {
+          type,
+          ...(resource && { id: resource }),
+          ...(this.scheduled && { scheduled: '1' })
+        }
+      })
+    },
     async toggleFavorite(row) {
       if (this.favoriting.has(row.id)) return
       this.favoriting.add(row.id)

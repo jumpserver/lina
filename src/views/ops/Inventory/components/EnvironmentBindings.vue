@@ -3,7 +3,7 @@
     <el-alert v-if="error" :title="error" type="error" :closable="false" show-icon />
     <template v-else-if="!loading">
       <div v-if="groups.length">
-        {{ $t('OpsVariableSet.Title') }}
+        {{ $t('OpsVariableSet.Variables') }}
         <el-tag v-for="group in groups" :key="group.id" type="info">{{ group.name }}</el-tag>
       </div>
       <div v-if="credentials.length || missing.length">

@@ -1,7 +1,9 @@
 <template>
   <div class="template-targets">
     <div class="template-targets__line">
-      <span class="template-targets__key">{{ $t('OpsInventory.TargetSource') }}</span>
+      <span class="template-targets__key">{{
+        inventory ? $t('OpsInventory.Title') : $t('OpsInventory.TargetSource')
+      }}</span>
       <span v-if="inventory">
         <router-link
           v-if="inventory.id"
@@ -24,7 +26,7 @@
       :definition="template.targets || {}"
       :refs="template.target_refs || {}"
     />
-    <div class="template-targets__line">
+    <div v-if="accountMode !== 'inventory'" class="template-targets__line">
       <span class="template-targets__key">{{ $t('OpsInventory.ExecutionAccount') }}</span>
       <span>{{ modeLabel }} · {{ $t('OpsInventory.DefaultAccount') }} {{ template.runas }}</span>
     </div>
@@ -48,8 +50,11 @@ export default {
     template: { type: Object, default: () => ({}) }
   },
   computed: {
+    accountMode() {
+      return this.template.account_mode?.value || this.template.account_mode
+    },
     modeLabel() {
-      const mode = this.template.account_mode?.value || this.template.account_mode
+      const mode = this.accountMode
       if (mode === 'uniform') return this.$t('OpsInventory.Uniform')
       if (mode === 'custom') return this.$t('OpsInventory.Custom')
       return this.$t('OpsInventory.Inherit')

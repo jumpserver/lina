@@ -1,5 +1,9 @@
 <template>
   <div class="targets-view">
+    <div v-if="value.default_account" class="targets-view__line">
+      <span class="targets-view__key">{{ $t('OpsInventory.DefaultAccount') }}</span>
+      <code>{{ value.default_account }}</code>
+    </div>
     <div v-if="empty" class="targets-view__muted">{{ $t('OpsInventory.NoTargets') }}</div>
     <template v-else>
       <div v-if="value.assets.length || value.nodes.length" class="targets-view__block">
@@ -15,10 +19,17 @@
       </div>
       <div v-for="(row, index) in value.ranges" :key="index" class="targets-view__line">
         <span class="targets-view__key">{{ selectorLabels[row.kind] }}</span>
-        <span>{{ names(row.kind, row.ids) }}</span>
+        <span v-if="row.kind === 'selector'">
+          <span v-for="key in selectorKeys(row)" :key="key" class="targets-view__criterion">
+            {{ selectorLabels[key] }}: {{ names(key, row.selector[key]) }}
+          </span>
+        </span>
+        <span v-else>{{ names(row.kind, row.ids) }}</span>
+        <el-tag v-if="row.required" size="small">{{ $t('OpsInventory.RequiredAsset') }}</el-tag>
+        <code v-if="row.group">@{{ row.group }}</code>
         <code v-if="row.account">→ {{ row.account }}</code>
       </div>
-      <div v-for="group in value.groups" :key="group.name" class="targets-view__block">
+      <div v-for="group in detailGroups" :key="group.name" class="targets-view__block">
         <div class="targets-view__title">
           <span class="targets-view__group">@{{ group.name }}</span>
           <span v-if="hostCounts && group.name in hostCounts" class="targets-view__count">
@@ -78,6 +89,7 @@ export default {
   data() {
     return {
       selectorLabels: {
+        selector: this.$t('OpsInventory.AdvancedFilter'),
         assets: this.$t('Assets'),
         nodes: this.$t('Nodes'),
         labels: this.$t('Tags'),
@@ -88,6 +100,17 @@ export default {
   computed: {
     value() {
       return normalizeDefinition(this.definition)
+    },
+    detailGroups() {
+      return this.value.groups.filter(
+        (group) =>
+          this.hostCounts ||
+          group.assets.length ||
+          group.nodes.length ||
+          this.selectorKeys(group).length ||
+          Object.keys(group.vars).length ||
+          !this.value.ranges?.some((row) => row.group === group.name)
+      )
     },
     empty() {
       return isEmptyDefinition(this.value)
@@ -104,6 +127,7 @@ export default {
       return varsLines(vars)
     },
     isEmptyGroup(group) {
+      if (this.value.ranges?.some((row) => row.group === group.name)) return false
       return (
         !group.assets.length &&
         !group.nodes.length &&
@@ -151,6 +175,10 @@ export default {
   display: flex;
   gap: 8px;
   padding-left: 12px;
+}
+
+.targets-view__criterion {
+  display: block;
 }
 
 .targets-view__key {

@@ -11,6 +11,7 @@ export default {
   props: {
     detailDrawer: { type: drawerType, default: '' },
     createDrawer: { type: drawerType, default: '' },
+    createDrawerTitle: { type: String, default: '' },
     updateDrawer: { type: drawerType, default: '' },
     drawerProps: { type: Object, default: () => ({}) },
     resource: { type: String, default: '' },
@@ -143,6 +144,9 @@ export default {
     getActionDrawerTitle({ action, row, col, cellValue, payload }) {
       if (this.getDrawerTitle) return this.getDrawerTitle({ ...this.drawerContext, action })
       if (action === 'detail') return this.getDetailDrawerTitle({ col, row, cellValue, payload })
+      if ((action === 'create' || action === 'clone') && this.createDrawerTitle) {
+        return this.createDrawerTitle
+      }
       const routeTitle = this.drawerContext?.route?.meta?.title
       if (routeTitle) return this.$t(routeTitle)
       const title =

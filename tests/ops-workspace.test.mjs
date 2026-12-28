@@ -243,7 +243,7 @@ test('related fields are sent as ids', () => {
   assert.deepEqual(relatedIds(undefined), [])
 })
 
-test('administrators add assets to a named workspace', () => {
+test('asset grants keep selected assets and ignore picker nodes', () => {
   const payload = buildGrantPayload('ws-1', {
     assets: [{ id: 'a1' }],
     nodes: ['n1'],
@@ -255,7 +255,6 @@ test('administrators add assets to a named workspace', () => {
   assert.deepEqual(payload, {
     workspace: 'ws-1',
     assets: ['a1'],
-    nodes: ['n1'],
     accounts: ['root'],
     actions: ['execute', 'upload'],
     date_expired: null,
@@ -277,20 +276,23 @@ test('only approvals change the expiration', () => {
   )
 })
 
-test('owners are only sent when a workspace is created', () => {
+test('owners and slugs are only sent when a workspace is created', () => {
   const value = {
+    slug: 'prod-ops',
     name: 'ops',
     owners: [{ id: 'u1' }],
     asset_approvers: ['u2'],
     allow_operator_quick_run: true
   }
   const created = buildWorkspacePayload(value, { create: true })
+  assert.equal(created.slug, 'prod-ops')
   assert.deepEqual(created.owners, ['u1'])
   assert.deepEqual(created.asset_approvers, ['u2'])
   // Settings are namespaced by feature.
   assert.deepEqual(created.settings, { ops: { allow_operator_quick_run: true } })
   assert.equal(created.is_active, true)
   const updated = buildWorkspacePayload({ ...value, is_active: false })
+  assert.equal('slug' in updated, false)
   assert.equal('owners' in updated, false)
   assert.equal(updated.is_active, false)
 })
@@ -574,9 +576,9 @@ test('former job center pages map to the job console', () => {
       ? `${target}?${new URLSearchParams(targetQuery)}`
       : target
   }
-  assert.equal(go('/workbench/ops'), '/jobs/all')
+  assert.equal(go('/workbench/ops'), '/jobs/overview')
   assert.equal(go('/workbench/ops', { tab: 'library' }), '/jobs/library')
-  assert.equal(go('/workbench/ops', { tab: 'workspaces' }), '/jobs/all')
+  assert.equal(go('/workbench/ops', { tab: 'workspaces' }), '/jobs/overview')
   assert.equal(go('/workbench/ops/job/create', { type: 'playbook' }), '/jobs/job-templates/create?type=playbook&workspace=personal')
   assert.equal(go('/workbench/ops/command/c1'), '/jobs/scripts/c1?workspace=personal')
   assert.equal(go('/workbench/ops/playbook/p1'), '/jobs/projects/p1?workspace=personal')

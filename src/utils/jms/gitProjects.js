@@ -32,6 +32,7 @@ export const GIT_STATE_FIELDS = [
   'last_synced_at',
   'sync_status',
   'sync_error',
+  'manifest',
   'git_host_key_fingerprints'
 ]
 
@@ -118,7 +119,20 @@ function idOf(value) {
   return value || null
 }
 
-// The body of "test connection" (`projects/git-refs/`).
+export function repositoryName(url) {
+  const path = String(url || '')
+    .trim()
+    .split(/[?#]/)[0]
+    .replace(/\/+$/, '')
+  if (!path.includes('/') && !path.includes(':')) return ''
+  if (path.includes('://') && !path.split('://')[1].includes('/')) return ''
+  return path
+    .split(/[/:]/)
+    .pop()
+    .replace(/\.git$/i, '')
+    .slice(0, 128)
+}
+
 export function gitRefsPayload(url, credential) {
   const payload = { git_url: String(url || '').trim() }
   const id = idOf(credential)
@@ -130,8 +144,15 @@ export function gitRefsPayload(url, credential) {
  * A project form's value as the API takes it: builtin projects send no Git fields, the
  * source type is only sent on create, the credential is an id or null.
  */
-export function projectPayload(value, { update = false } = {}) {
+export function projectPayload(value, { update = false, managed = false, auto = false } = {}) {
   const data = { ...value }
+  delete data.manifest
+  delete data.manual_config
+  if (managed || auto) {
+    delete data.kind
+    delete data.default_entry
+    delete data.variable
+  }
   const source = choiceValue(data.source_type) || SOURCE_TYPES.builtin
   if (update) delete data.source_type
   else data.source_type = source

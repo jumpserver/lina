@@ -1,5 +1,17 @@
 <template>
+  <el-alert
+    v-if="layout && !options.length"
+    type="warning"
+    :closable="false"
+    :title="$t('OpsPlaybookEntry.NoEntries')"
+    :description="
+      $t(layout.kind === 'script' ? 'OpsJobConsole.ScriptEntries' : 'OpsPlaybookEntry.EntriesHelp')
+    "
+    show-icon
+  />
+  <span v-else-if="options.length === 1 && options[0].name === iValue">{{ options[0].label }}</span>
   <el-select
+    v-else
     :model-value="iValue"
     :loading="loading"
     :disabled="disabled || !playbook"
@@ -19,7 +31,7 @@
 <script>
 import { entryOptions, pickEntry, playbookLayoutUrl } from '@/utils/jms/playbookEntry'
 
-// The entry file of a playbook job, chosen from the top-level playbooks of its project.
+// Both script and Playbook jobs load entries from the selected project revision.
 export default {
   name: 'PlaybookEntrySelect',
   props: {
@@ -32,9 +44,9 @@ export default {
     // Declared so the form's generic placeholder doesn't replace ours.
     placeholder: { type: String, default: '' }
   },
-  emits: ['input', 'update:modelValue', 'update:model-value'],
+  emits: ['resolved', 'input', 'update:modelValue', 'update:model-value'],
   data() {
-    return { layout: null, loading: false }
+    return { layout: null, loading: false, request: 0 }
   },
   computed: {
     layoutUrl() {
@@ -60,25 +72,37 @@ export default {
   watch: {
     layoutUrl: { immediate: true, handler: 'load' }
   },
+  beforeUnmount() {
+    this.request++
+  },
   methods: {
     async load(url) {
+      const request = ++this.request
       this.layout = null
       this.loading = Boolean(url)
       if (!url) return
       try {
         const layout = await this.$axios.get(url)
-        if (url !== this.layoutUrl) return
+        if (request !== this.request || url !== this.layoutUrl) return
         this.layout = layout
         const picked = pickEntry(layout, this.rawValue)
         if (picked !== this.rawValue) this.emitValue(picked)
+        else this.resolve(picked)
       } finally {
-        if (url === this.layoutUrl) this.loading = false
+        if (request === this.request) this.loading = false
       }
     },
     onInput(value) {
       this.emitValue(value && value === this.layout?.default ? '' : value)
     },
+    resolve(value) {
+      const entry = this.layout?.entries.find(
+        (item) => item.name === (value || this.layout.default)
+      )
+      this.$emit('resolved', { kind: this.layout?.kind, module: entry?.module })
+    },
     emitValue(value) {
+      this.resolve(value)
       this.$emit('update:modelValue', value)
       this.$emit('update:model-value', value)
       this.$emit('input', value)

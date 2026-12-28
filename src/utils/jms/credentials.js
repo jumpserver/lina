@@ -434,3 +434,130 @@ export function providedByVariableSets(sets) {
   }
   return result
 }
+
+// The two APIs have independent permissions and ID namespaces. Keep the namespace
+// on the picker key only, never on a saved reference or a route.
+export const structuredKinds = [
+  'username_password',
+  'ssh_key',
+  'vault',
+  'git',
+  'http_token',
+  'generic'
+]
+
+export function variableType(item) {
+  if (item.kind) return item.kind.value || item.kind
+  const entries = item.variables || []
+  if (
+    entries.length !== 1 ||
+    entries[0].name !== item.name ||
+    typeof entries[0].value !== 'string'
+  ) {
+    return 'bundle'
+  }
+  return entries[0].secret ? 'secret' : 'text'
+}
+
+export function variableTypeLabel(t, type) {
+  if (type === 'bundle') return t('OpsVariableSet.Bundle')
+  if (type === 'text' || type === 'secret') return t('OpsJobParameters.Types.' + type)
+  return t('OpsCredential.Kinds.' + type)
+}
+
+export function variableReferences({ variable_sets, credentials }) {
+  const refs = (items, prefix) =>
+    (items || []).map((item) => ({
+      id: prefix + (item?.id || item),
+      name: item?.name || String(item?.id || item)
+    }))
+  return [...refs(variable_sets, 'v:'), ...refs(credentials, 'c:')]
+}
+
+export function writeVariableReferences(data) {
+  const keys = bindingIds(data.references ?? variableReferences(data))
+  data.variable_sets = keys.filter((key) => key.startsWith('v:')).map((key) => key.slice(2))
+  data.credentials = keys.filter((key) => key.startsWith('c:')).map((key) => key.slice(2))
+  delete data.references
+}
+
+export async function loadWorkspaceVariables(vm, signal) {
+  async function load(model, path, prefix) {
+    if (!vm.$hasPerm('ops.view_' + model)) return []
+    const rows = []
+    while (true) {
+      const data = await vm.$axios.get('/api/v1/ops/' + path + '/', {
+        signal,
+        params: { limit: 200, offset: rows.length, order: 'name' }
+      })
+      const page = Array.isArray(data) ? data : data.results
+      for (const item of page) {
+        rows.push({ ...item, model, path, key: prefix + item.id, type: variableType(item) })
+      }
+      if (!page.length || (!data.next && !(rows.length < data.count))) break
+    }
+    return rows
+  }
+  const rows = await Promise.all([
+    load('variableset', 'variable-sets', 'v:'),
+    load('credential', 'credentials', 'c:')
+  ])
+  return rows.flat().sort((a, b) => a.name.localeCompare(b.name))
+}
+
+export function variableGroups(rows) {
+  const groups = new Map()
+  for (const row of rows) {
+    if (!row.group) continue
+    if (!groups.has(row.group)) groups.set(row.group, [])
+    groups.get(row.group).push(row.key)
+  }
+  return Array.from(groups, ([name, keys]) => ({ name, keys }))
+}
+
+// Apply the common list controls once, after combining both namespaces.
+export function workspaceVariablePage(rows, url) {
+  const params = new URL(url, 'http://localhost').searchParams
+  const fields = ['name', 'group', 'comment']
+  let filtered = rows
+  for (const [filter, query] of params) {
+    const [name, op] = filter.split('__')
+    if (!query) continue
+    if (name === 'type') filtered = filtered.filter((row) => row.type === query)
+    else if (fields.includes(name) || name === 'search') {
+      // TagSearch joins successive search chips with commas and alternatives with pipes.
+      const groups = query
+        .toLowerCase()
+        .split(',')
+        .map((batch) =>
+          batch
+            .split('|')
+            .map((term) => term.trim())
+            .filter(Boolean)
+        )
+      const keys = name === 'search' ? fields : [name]
+      filtered = filtered.filter((row) => {
+        const match = (term) =>
+          keys.some((key) =>
+            String(row[key] || '')
+              .toLowerCase()
+              .includes(term)
+          )
+        return groups.every((terms) =>
+          op === 'icontains_all' ? terms.every(match) : terms.some(match)
+        )
+      })
+    }
+  }
+  const order = params.get('order') || 'name'
+  const key = order.replace(/^-/, '')
+  if (['name', 'group', 'type', 'date_updated'].includes(key)) {
+    const direction = order.startsWith('-') ? -1 : 1
+    filtered = [...filtered].sort(
+      (a, b) => direction * String(a[key] || '').localeCompare(String(b[key] || ''))
+    )
+  }
+  const start = Number(params.get('offset')) || 0
+  const limit = Number(params.get('limit')) || 15
+  return { count: filtered.length, results: filtered.slice(start, start + limit) }
+}

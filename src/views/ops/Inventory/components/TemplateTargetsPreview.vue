@@ -1,6 +1,6 @@
 <template>
   <TargetsPreview
-    :empty-text="$t('OpsInventory.PreviewEmpty')"
+    :empty-text="inline ? $t('OpsInventory.PreviewEmpty') : ''"
     :error="error"
     :loading="loading"
     :preview="preview"
@@ -34,6 +34,8 @@ const WATCHED = [
   'runas',
   'runas_policy',
   'module',
+  'project_module',
+  'detected_module',
   'execution_source',
   'script',
   'script_revision',
@@ -54,7 +56,7 @@ export default {
     return { form: inject(FORM_RENDERER_KEY, null) }
   },
   data() {
-    return { preview: null, loading: false, error: '', seq: 0, targetGroup: '' }
+    return { preview: null, loading: false, error: '', seq: 0, targetGroup: '', inline: false }
   },
   computed: {
     title() {
@@ -70,7 +72,19 @@ export default {
     // The form provides getFormValue once it is mounted, after its fields.
     this.$nextTick(() => {
       if (!this.form?.getFormValue) return
-      this.$watch(() => JSON.stringify(this.values()), this.scheduleLoad, { immediate: true })
+      this.$watch(
+        () => JSON.stringify(this.values()),
+        () => {
+          // Invalidate the previous request immediately, even during the debounce window.
+          this.seq++
+          this.preview = null
+          this.error = ''
+          this.targetGroup = ''
+          this.loading = true
+          this.scheduleLoad()
+        },
+        { immediate: true }
+      )
     })
   },
   beforeUnmount() {
@@ -83,10 +97,12 @@ export default {
     },
     body(value) {
       const body = {
-        runas: value.runas || '',
-        runas_policy: value.runas_policy?.value || value.runas_policy || 'skip',
         type: value.type?.value || value.type || 'adhoc',
         account_mode: value.account_mode?.value || value.account_mode || 'inherit'
+      }
+      if (body.account_mode !== 'inventory') {
+        body.runas = value.runas || ''
+        body.runas_policy = value.runas_policy?.value || value.runas_policy || 'skip'
       }
       if (body.account_mode === 'custom') {
         if (!value.account_overrides?.length || invalidRanges(value.account_overrides, true)) {
@@ -95,11 +111,18 @@ export default {
         body.account_overrides = normalizeRanges(value.account_overrides)
       }
       if (body.type === 'adhoc') {
-        body.target_group = value.target_group || ''
-        if (value.execution_source === 'script') {
+        if (body.account_mode !== 'inventory') body.target_group = value.target_group || ''
+        if (
+          value.execution_source === 'script' ||
+          (value.execution_source === 'project' && value.script)
+        ) {
           body.script = idOf(value.script)
           if (!body.script) return null
           body.script_revision = value.script_revision || 'latest'
+        } else if (value.execution_source === 'project') {
+          body.module =
+            value.project_module === 'auto' ? value.detected_module : value.project_module
+          if (!body.module) return null
         } else body.module = value.module?.value || value.module || ''
       }
       if (value.target_mode === TARGET_MODES.inventory) {
@@ -115,8 +138,8 @@ export default {
       const value = this.values()
       const current = ++this.seq
       const body = this.body(value)
-      this.targetGroup =
-        (value.type?.value ?? value.type) === 'adhoc' ? value.target_group || '' : ''
+      this.inline = value.target_mode === TARGET_MODES.inline
+      this.targetGroup = body?.target_group || ''
       if (!body) {
         this.loading = false
         this.preview = null

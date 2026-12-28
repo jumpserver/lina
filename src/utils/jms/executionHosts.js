@@ -3,11 +3,44 @@
 
 export const EXECUTION_HOSTS_URL = '/api/v1/ops/job-execution-hosts/'
 
+// A pending or running execution also has is_success=false. Only finished runs have a result.
+export function executionStatus(t, execution) {
+  if (execution.is_finished === false) {
+    return {
+      key: 'running',
+      text: execution.date_start ? t('Running') : t('Pending'),
+      level: 'warn'
+    }
+  }
+  if (execution.summary?.cancelled) {
+    return { key: 'result', text: t('Cancelled'), level: 'warn' }
+  }
+  if (execution.status === 'timeout') {
+    return { key: 'result', text: t('Timeout'), level: 'err' }
+  }
+  if (
+    execution.is_finished &&
+    execution.is_success &&
+    Object.keys(execution.summary?.excludes || {}).length
+  ) {
+    return { key: 'result', text: t('Partial'), level: 'warn' }
+  }
+  if (execution.is_finished && execution.is_success != null) {
+    return {
+      key: 'result',
+      text: execution.is_success ? t('Success') : t('Failed'),
+      level: execution.is_success ? 'ok' : 'err'
+    }
+  }
+  return null
+}
+
 // Host statuses, most severe first, with the tag type each shows as.
-export const HOST_STATUSES = ['unreachable', 'failed', 'changed', 'ok', 'skipped']
+export const HOST_STATUSES = ['unreachable', 'failed', 'timeout', 'changed', 'ok', 'skipped']
 export const HOST_STATUS_TYPES = {
   unreachable: 'danger',
   failed: 'danger',
+  timeout: 'warning',
   changed: 'warning',
   ok: 'success',
   skipped: 'info',
@@ -19,6 +52,7 @@ export const FAILED_HOST_STATUSES = ['failed', 'unreachable']
 export const HOST_FILTERS = {
   all: '',
   failed: FAILED_HOST_STATUSES.join(','),
+  timeout: 'timeout',
   changed: 'changed',
   ok: 'ok',
   skipped: 'skipped'

@@ -11,19 +11,41 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column :label="$t('OpsPlaybookEntry.PlayCount')" prop="plays" width="120" />
+        <el-table-column
+          v-if="layout.kind === 'script'"
+          :label="$t('OpsJobConsole.ExecutionMethod')"
+          width="140"
+        >
+          <template #default="{ row }">{{
+            { shell: 'Shell', python: 'Python', win_shell: 'PowerShell' }[row.module]
+          }}</template>
+        </el-table-column>
+        <el-table-column
+          v-else
+          :label="$t('OpsPlaybookEntry.PlayCount')"
+          prop="plays"
+          width="120"
+        />
       </el-table>
       <div v-else class="playbook-layout__empty">{{ $t('OpsPlaybookEntry.NoEntries') }}</div>
-      <div class="playbook-layout__help">{{ $t('OpsPlaybookEntry.EntriesHelp') }}</div>
+      <div class="playbook-layout__help">
+        {{
+          $t(
+            layout.kind === 'script'
+              ? 'OpsJobConsole.ScriptEntries'
+              : 'OpsPlaybookEntry.EntriesHelp'
+          )
+        }}
+      </div>
     </div>
-    <div class="playbook-layout__section">
+    <div v-if="layout.kind !== 'script'" class="playbook-layout__section">
       <div class="playbook-layout__label">{{ $t('OpsPlaybookEntry.Directories') }}</div>
       <div v-if="layout.directories.length" class="playbook-layout__tags">
         <el-tag v-for="name in layout.directories" :key="name" size="small">{{ name }}/</el-tag>
       </div>
       <div v-else class="playbook-layout__empty">-</div>
     </div>
-    <div v-if="layout.excluded.length" class="playbook-layout__section">
+    <div v-if="layout.kind !== 'script' && layout.excluded.length" class="playbook-layout__section">
       <div class="playbook-layout__label">{{ $t('OpsPlaybookEntry.Excluded') }}</div>
       <div class="playbook-layout__tags">
         <el-tag v-for="name in layout.excluded" :key="name" size="small" type="warning">

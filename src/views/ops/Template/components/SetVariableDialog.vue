@@ -4,7 +4,7 @@
     :destroy-on-close="true"
     :show-cancel="false"
     :show-confirm="false"
-    :title="$tc('setVariable')"
+    :title="$t('OpsJobParameters.Parameters')"
     :visible="visible"
     width="800px"
     @update:visible="$emit('update:visible', $event)"

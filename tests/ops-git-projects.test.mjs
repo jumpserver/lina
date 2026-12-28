@@ -9,6 +9,7 @@ import {
   isGitProject,
   keepPolling,
   projectPayload,
+  repositoryName,
   refOptions,
   resetHostKeyUrl,
   revisionCommitLabel,
@@ -170,4 +171,29 @@ test('host keys and execution revisions carry their details', () => {
       ['project', SHA]
     ]
   )
+})
+
+test('a Git project suggests a local name without credentials or the repository suffix', () => {
+  assert.equal(repositoryName('https://example.test/group/demo.git/'), 'demo')
+  assert.equal(repositoryName('git@example.test:team/tool.git'), 'tool')
+  assert.equal(repositoryName('ssh://git@example.test:2222/team/ops.git'), 'ops')
+})
+
+test('Git auto detection and manifest-managed forms omit all manual declarations', () => {
+  const form = {
+    ...git(), name: 'demo', kind: 'script', default_entry: 'check.py',
+    variable: [{ var_name: 'API' }], manual_config: false, manifest: { version: 1 }
+  }
+  for (const opts of [{ auto: true }, { managed: true, update: true }]) {
+    const data = projectPayload(form, opts)
+    for (const key of ['manual_config', 'manifest', 'kind', 'default_entry', 'variable']) {
+      assert.equal(key in data, false)
+    }
+    assert.equal(data.name, 'demo')
+  }
+  const manual = projectPayload({ ...form, manual_config: true, manifest: null })
+  assert.equal(manual.kind, 'script')
+  assert.equal(manual.default_entry, 'check.py')
+  assert.deepEqual(manual.variable, form.variable)
+  assert.equal('manual_config' in manual, false)
 })

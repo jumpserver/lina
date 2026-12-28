@@ -171,7 +171,7 @@ import IBox from '@/components/Common/IBox/index.vue'
 import { createJobTemplate, getTaskDetail, JobUploadFile, cancelFileUpload } from '@/api/ops'
 import { formatFileSize } from '@/utils/common/index'
 import store from '@/store'
-import { checkTargets, quickRequest } from '../QuickRun/targets'
+import { checkTargets, confirmedTargets, quickRequest } from '../QuickRun/targets'
 import ConfirmRunAssetsDialog from '@/views/ops/Adhoc/components/ConfirmRunAssetsDialog.vue'
 import * as _ from 'lodash-es'
 
@@ -262,9 +262,14 @@ export default {
       return '/tmp/' + (this.dstPath || '').replace(/^\/+/, '')
     },
     blockingReason() {
-      if (!this.targetCount) return this.$t('RequiredAssetOrNode')
+      if (!this.targetCount) {
+        if (!this.targets.accounts) return this.$t('RequiredAssetOrNode')
+        return this.$t(
+          this.targets.inventoryId ? 'OpsInventory.NoHosts' : 'OpsInventory.UseInventory'
+        )
+      }
       if (!this.uploadFileList.length) return this.$t('RequiredUploadFile').replace(/[!！]$/, '')
-      if (!this.runas) return this.$t('RequiredRunas')
+      if (!this.targets.inventoryId && !this.runas) return this.$t('RequiredRunas')
       if (this.uploadFileList.some((file) => file.isSame)) return this.$t('DuplicateFileExists')
       if (this.uploadFileList.some((file) => this.isOversize(file))) {
         return this.$t('FileSizeExceedsLimit')
@@ -276,7 +281,7 @@ export default {
         files: this.uploadFileList.length,
         size: this.totalFileSizeText,
         assets: this.targetCount,
-        account: this.runas,
+        account: this.targets.inventoryId ? this.$t('OpsInventory.Inherit') : this.runas,
         path: this.targetPath
       })
     }
@@ -462,7 +467,7 @@ export default {
         this.$message.error(this.$tc('RequiredAssetOrNode'))
         return
       }
-      if (!this.runas) {
+      if (!this.targets.inventoryId && !this.runas) {
         this.$message.error(this.$tc('RequiredRunas'))
         return
       }
@@ -471,16 +476,20 @@ export default {
       try {
         const request = quickRequest(this.targets, this.runas, this.runasPolicy, 'shell', true)
         const result = await checkTargets(this.$axios, request, this.targets.inheritedIds)
+        if (result.classified.required_error) {
+          this.$message.error(result.classified.required_error)
+          return
+        }
         if (result.classified.error.length || result.changes) {
-          this.confirmation = result
+          this.confirmation = { ...result, request }
         } else {
-          await this.onConfirmRunAsset(result.assets)
+          await this.onConfirmRunAsset(result.assets, { ...result, request })
         }
       } finally {
         this.checking = false
       }
     },
-    async onConfirmRunAsset(assets) {
+    async onConfirmRunAsset(assets, run = this.confirmation) {
       if (this.running) return
       if (assets.length === 0) {
         this.$message.error(this.$tc('RequiredAssetOrNode'))
@@ -501,13 +510,8 @@ export default {
       this.progressLength = 0
 
       const data = {
-        assets: assets,
-        nodes: [],
-        module: 'shell',
+        ...confirmedTargets(run.request, assets, run.classified),
         args: JSON.stringify({ dst_path: this.dstPath }),
-        type: 'upload_file',
-        runas: this.runas,
-        runas_policy: this.runasPolicy,
         instant: false,
         is_periodic: false,
         timeout: -1

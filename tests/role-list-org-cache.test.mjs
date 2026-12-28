@@ -48,7 +48,7 @@ const TabPage = await load('layout/components/TabPage/index.vue', {
   pageContentLayout,
   PAGE_HEADING_HIDDEN: Symbol('pageHeadingHidden'),
   isSubPageRoute: () => false,
-  Icon: {},
+  TabView: {},
   Page: {},
   TAB_NAVIGATION_CONTEXT: Symbol('tab'),
   TAB_NAVIGATION_SCOPE: { LOCAL: 'local', ROUTE: 'route', DRAWER: 'drawer' },

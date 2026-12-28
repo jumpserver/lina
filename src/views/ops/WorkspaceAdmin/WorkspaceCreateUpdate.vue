@@ -26,12 +26,17 @@ export default {
           allow_operator_quick_run: false
         },
         fields: [
-          [this.$t('Basic'), ['name', ...(isCreate ? ['owners'] : [])]],
+          [this.$t('Basic'), ['name', ...(isCreate ? ['slug', 'owners'] : [])]],
           [this.$t('OpsWorkspace.AssetPool'), ['asset_approvers']],
           [this.$t('OpsWorkspace.Settings'), ['allow_operator_quick_run']],
           [this.$t('Other'), ['is_active', 'comment']]
         ],
         fieldsMeta: {
+          slug: {
+            label: this.$t('OpsWorkspace.Slug'),
+            helpText: this.$t('OpsWorkspace.SlugHelp'),
+            el: { placeholder: 'prod-ops', maxlength: 64 }
+          },
           owners: {
             type: 'resourceSelect',
             component: ResourceSelect,

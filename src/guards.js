@@ -49,8 +49,7 @@ router.beforeEach(async (to, from) => {
       window.location.replace(destination)
       return false
     }
-    // Job console pages run in the workspace chosen in its sidebar; `?workspace=` links
-    // select one, like `?oid=` names the organization.
+    // Resolve the URL before any page in the workspace mounts.
     if (isJobConsolePath(to.path)) {
       const workspaceResult = await store.dispatch('opsWorkspace/enter', { to, from })
       if (workspaceResult !== true) return workspaceResult
@@ -92,6 +91,7 @@ function setPageTitle() {
 
 router.afterEach(async (to, from, failure) => {
   if (failure) return
+  if (to.meta.workspaceRef) store.dispatch('opsWorkspace/activate', to.meta)
   // finish progress bar
   await setPageTitle()
   await generateViewRoutesIfChange({ to, from })

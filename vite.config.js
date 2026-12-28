@@ -1,8 +1,8 @@
 import path from 'node:path'
-import { readFileSync, readdirSync } from 'node:fs'
+import { readFileSync, readdirSync, realpathSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import autoprefixer from 'autoprefixer'
-import { defineConfig, loadEnv } from 'vite'
+import { defineConfig, loadEnv, searchForWorkspaceRoot } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import vueJsx from '@vitejs/plugin-vue-jsx'
 import { createObjectProperty, createSimpleExpression } from '@vue/compiler-core'
@@ -164,6 +164,14 @@ export default defineConfig(({ mode }) => {
       port,
       open: false,
       cors: createCorsOptions(),
+      // A worktree can share node_modules with another checkout. Allow only the font assets.
+      fs: {
+        allow: [
+          searchForWorkspaceRoot(__dirname),
+          realpathSync(resolvePath('node_modules/@fontsource/open-sans/files')),
+          realpathSync(resolvePath('node_modules/@fortawesome/fontawesome-free/webfonts'))
+        ]
+      },
       proxy: {
         // Keep the browser-facing Host so Kael can verify Origin as same-origin.
         '/kael/': createProxy(kaelHost, false, false),

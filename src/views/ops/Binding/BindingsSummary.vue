@@ -4,46 +4,15 @@
       {{ $t('OpsCredential.NoBindings') }}
     </div>
     <template v-else>
-      <div class="bindings-summary__row">
-        <span class="bindings-summary__label">{{ $t('OpsVariableSet.Title') }}</span>
-        <span class="bindings-summary__values">
-          <template v-if="variableSets.length">
-            <span
-              v-for="(item, index) in variableSets"
-              :key="item.id"
-              class="bindings-summary__item"
-            >
-              <span class="bindings-summary__order">{{ index + 1 }}</span>
-              <router-link
-                v-if="canViewVariableSets"
-                :to="{ name: 'VariableSetDetail', params: { id: item.id } }"
-              >
-                {{ item.name || item.id }}
-              </router-link>
-              <span v-else>{{ item.name || item.id }}</span>
-            </span>
-          </template>
-          <span v-else>-</span>
-        </span>
-      </div>
-      <div class="bindings-summary__row">
-        <span class="bindings-summary__label">{{ $t('OpsCredential.Title') }}</span>
-        <span class="bindings-summary__values">
-          <template v-if="credentials.length">
-            <span v-for="item in credentials" :key="item.id" class="bindings-summary__item">
-              <router-link
-                v-if="canViewCredentials"
-                :to="{ name: 'CredentialDetail', params: { id: item.id } }"
-              >
-                {{ item.name || item.id }}
-              </router-link>
-              <span v-else>{{ item.name || item.id }}</span>
-              <el-tag v-if="item.kind" size="small" type="info" disable-transitions>
-                {{ kindLabel(item.kind) }}
-              </el-tag>
-            </span>
-          </template>
-          <span v-else>-</span>
+      <div class="bindings-summary__values">
+        <span v-for="item in references" :key="item.route + item.id" class="bindings-summary__item">
+          <router-link v-if="item.visible" :to="{ name: item.route, params: { id: item.id } }">
+            {{ item.name || item.id }}
+          </router-link>
+          <span v-else>{{ item.name || item.id }}</span>
+          <el-tag v-if="item.kind" size="small" type="info" disable-transitions>{{
+            kindLabel(item.kind)
+          }}</el-tag>
         </span>
       </div>
     </template>
@@ -70,7 +39,7 @@
             <span v-else>{{ row.value === '' ? '-' : row.value }}</span>
           </template>
         </el-table-column>
-        <el-table-column :label="$t('OpsVariableSet.Title')" show-overflow-tooltip>
+        <el-table-column :label="$t('OpsVariableSet.Reference')" show-overflow-tooltip>
           <template #default="{ row }">{{ row.variable_set?.name || '-' }}</template>
         </el-table-column>
       </el-table>
@@ -92,6 +61,20 @@ export default {
     bindingVariables: { type: Array, default: () => [] }
   },
   computed: {
+    references() {
+      return [
+        ...this.variableSets.map((item) => ({
+          ...item,
+          route: 'VariableSetDetail',
+          visible: this.canViewVariableSets
+        })),
+        ...this.credentials.map((item) => ({
+          ...item,
+          route: 'CredentialDetail',
+          visible: this.canViewCredentials
+        }))
+      ]
+    },
     canViewVariableSets() {
       return this.$hasPerm('ops.view_variableset')
     },
@@ -113,17 +96,6 @@ export default {
   color: var(--el-text-color-secondary);
 }
 
-.bindings-summary__row {
-  display: flex;
-  gap: 16px;
-  line-height: 28px;
-}
-
-.bindings-summary__label {
-  flex: 0 0 72px;
-  color: var(--el-text-color-secondary);
-}
-
 .bindings-summary__values {
   display: flex;
   flex-wrap: wrap;
@@ -135,11 +107,6 @@ export default {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-}
-
-.bindings-summary__order {
-  color: var(--el-text-color-secondary);
-  font-size: 12px;
 }
 
 .bindings-summary__subtitle {

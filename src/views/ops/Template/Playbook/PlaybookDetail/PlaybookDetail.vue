@@ -61,6 +61,7 @@ export default {
       url: `/api/v1/ops/projects/${this.object.id}/`,
       excludes: [
         'variable',
+        'initial_content',
         'path',
         'latest_revision',
         'has_unpublished_changes',
@@ -83,7 +84,7 @@ export default {
     },
     // A sync publishing a commit changes the files: reload their layout.
     layoutKey() {
-      return `${this.object.id}:${this.object.git_commit || ''}`
+      return `${this.object.id}:${this.object.git_commit || ''}:${this.object.default_entry || ''}`
     },
     libraryActions() {
       return libraryActions(this, () => {

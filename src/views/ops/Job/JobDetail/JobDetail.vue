@@ -22,7 +22,7 @@
         :variable-sets="object.environment.variable_sets"
       />
     </IBox>
-    <IBox :title="$tc('Variable')">
+    <IBox :title="$tc('OpsJobParameters.Parameters')">
       <Variable
         v-model="object.variable"
         :disable-edit="!canEdit"
@@ -30,7 +30,7 @@
         @input="updateVariable"
       />
     </IBox>
-    <IBox :title="$t('OpsCredential.Bindings')">
+    <IBox :title="$t('OpsVariableSet.Reference')">
       <BindingsSummary
         :binding-variables="object.binding_variables || []"
         :credentials="object.credentials || []"
@@ -80,17 +80,17 @@ export default {
         // Referenced scripts and projects, with the revision the job is pinned to.
         ...(this.object.script
           ? [
-              { key: this.$t('OpsRevision.Fields.script'), value: this.object.script.name || '-' },
+              { key: this.$t('OpsRevision.Fields.project'), value: this.object.script.name || '-' },
               {
-                key: this.$t('OpsRevision.Fields.script_revision'),
+                key: this.$t('OpsRevision.Fields.project_revision'),
                 value: this.pinText(this.object.script_revision)
               }
             ]
           : []),
-        ...((this.object.type?.value ?? this.object.type) === 'playbook'
+        ...(this.object.project || this.object.playbook
           ? [
               {
-                key: this.$t('PlaybookProject'),
+                key: this.$t('OpsRevision.Fields.project'),
                 value: (this.object.project || this.object.playbook)?.name || '-'
               },
               {
@@ -108,10 +108,10 @@ export default {
             ]
           : []),
         ...(perms.isTeam
-          ? [
-              { key: this.$t('OpsWorkspace.JobOwner'), value: this.object.owner?.name || '-' },
-              { key: this.$t('OpsWorkspace.RunIdentity'), value: this.object.run_as?.label || '-' }
-            ]
+          ? [{ key: this.$t('OpsWorkspace.JobOwner'), value: this.object.owner?.name || '-' }]
+          : []),
+        ...(perms.isTeam && this.object.is_periodic
+          ? [{ key: this.$t('OpsWorkspace.RunIdentity'), value: this.object.run_as?.label || '-' }]
           : []),
         'comment',
         {

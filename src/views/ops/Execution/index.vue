@@ -7,6 +7,7 @@
     />
     <GenericListPage
       ref="GenericListPage"
+      :hide-heading="!joined"
       :header-actions="headerActions"
       :table-config="tableConfig"
     />
@@ -14,6 +15,7 @@
 </template>
 
 <script lang="jsx">
+import { executionStatusColumn } from '@/views/ops/Execution/columns'
 import { rowLocation, workspaceColumn } from '@/utils/jms/opsWorkspace'
 import { GenericListPage } from '@/layout/components'
 import { openTaskPage } from '@/utils/jms/index'
@@ -27,7 +29,7 @@ export default {
     ExecutionDetailDialog
   },
   data() {
-    const joined = this.$route.meta.joined
+    const joined = Boolean(this.$route.meta.joined)
     const openExecution = (row) =>
       this.$router.push(
         joined
@@ -35,6 +37,7 @@ export default {
           : { name: 'ExecutionDetail', params: { id: row.id } }
       )
     return {
+      joined,
       item: {},
       uploadDialogVisible: false,
       showExecutionDetailDialog: false,
@@ -45,6 +48,7 @@ export default {
           'summary',
           'parameters',
           'timedelta',
+          'is_finished',
           'script_revision',
           'project_revision',
           'is_draft_run'
@@ -52,15 +56,12 @@ export default {
         columnsShow: {
           min: ['material', ...(joined ? ['workspace_id'] : []), 'actions'],
           default: [
-            'id',
             'material',
             ...(joined ? ['workspace_id'] : []),
+            'is_success',
             'job_type',
-            'template_revision',
             'trigger',
             'creator_display',
-            'is_finished',
-            'is_success',
             'time_cost',
             'date_created',
             'actions'
@@ -129,27 +130,7 @@ export default {
           job: {
             formatter: (row) => <span>{row.job?.name || '-'}</span>
           },
-          is_finished: {
-            width: '100px',
-            formatter: (row) => {
-              if (row.is_finished) {
-                return <i class="fa fa-check text-primary" />
-              }
-              return <i class="fa fa-times text-danger" />
-            }
-          },
-          is_success: {
-            width: '100px',
-            formatter: (row) => {
-              if (!row.is_finished) {
-                return <i class="fa  fa fa-spinner fa-spin" />
-              }
-              if (row.is_success) {
-                return <i class="fa fa-check text-primary" />
-              }
-              return <i class="fa fa-times text-danger" />
-            }
-          },
+          is_success: executionStatusColumn(this.$t),
           actions: {
             width: '96px',
             formatterArgs: {

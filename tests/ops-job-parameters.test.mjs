@@ -7,9 +7,11 @@ import {
   formatParameterValue,
   fromEditorForm,
   groupFields,
+  jobInputRows,
   parameterErrors,
   parameterRows,
   parseOptions,
+  validChoiceDefault,
   runFieldMeta,
   toEditorForm
 } from '../src/utils/jms/jobParameters.js'
@@ -39,7 +41,7 @@ test('old text and select variables open in the editor with their defaults', () 
   })
   assert.equal(select.type, 'select')
   assert.equal(select.default_select, 'b')
-  assert.deepEqual(select.default_multi_select, [])
+  assert.equal(select.default_multi_select, '')
 })
 
 test('the editor sends typed defaults and the rules of the type only', () => {
@@ -175,4 +177,125 @@ test('rerun state lists the secrets a retry asks for', () => {
   const secrets = [{ var_name: 'token', name: 'Token', required: true }]
   assert.deepEqual(rerunState({ rerun: { all: true, secrets } }).secrets, secrets)
   assert.deepEqual(rerunState({}).secrets, [])
+})
+
+test('required inputs can omit defaults and credentials carry only a kind', () => {
+  const env = toEditorForm({
+    var_name: 'HTTP_PROXY',
+    required: true,
+    rules: { usage: 'environment' }
+  })
+  assert.deepEqual(fromEditorForm(env).rules, { usage: 'environment' })
+  assert.equal(fromEditorForm(env).default_value, '')
+  const credential = fromEditorForm({
+    ...env,
+    usage: 'credential',
+    credential_kind: 'http_token',
+    default_text: 'ignore'
+  })
+  assert.equal(credential.default_value, null)
+  assert.deepEqual(credential.rules, { usage: 'credential', credential_kind: 'http_token' })
+})
+
+test('job inputs show effective providers, explicit bindings, and missing schedule inputs', () => {
+  const definitions = [
+    { var_name: 'jms_zone', required: true },
+    { var_name: 'count', type: 'number', default_value: 0 },
+    { var_name: 'debug', type: 'bool' },
+    { var_name: 'region', required: true },
+    { var_name: 'git', extra_args: { usage: 'credential', credential_kind: 'git' }, required: true }
+  ]
+  const mapping = {
+    debug: { source: 'value', value: false },
+    region: { source: 'variable', name: 'other' }
+  }
+  const rows = jobInputRows(definitions, [], mapping, { zone: 'Inventory', other: 'Set' }, true)
+  assert.deepEqual(
+    rows.map((r) => r.effective),
+    ['variable', 'default', 'value', 'variable', 'credential']
+  )
+  assert.deepEqual(
+    rows.filter((r) => r.missing).map((r) => r.name),
+    ['git']
+  )
+  assert.equal(rows[3].provider, 'Set')
+  const changed = jobInputRows(
+    definitions,
+    [{ var_name: 'zone', required: true }],
+    mapping,
+    {},
+    true
+  )
+  assert.deepEqual(
+    changed.filter((r) => r.missing).map((r) => r.name),
+    ['zone', 'region', 'git']
+  )
+  assert.equal(jobInputRows(definitions, [], {}, {}, false)[0].missing, false)
+})
+
+test('choice defaults accept typed option values and preserve multi-select values containing commas', () => {
+  const options = 'Production:prod\nEast:east,us\nTest:test'
+  assert.ok(validChoiceDefault('select',' prod ',options))
+  assert.ok(validChoiceDefault('select','',options))
+  assert.ok(!validChoiceDefault('select','Production',options))
+  assert.ok(!validChoiceDefault('multi_select','prod\nmissing',options))
+  const previous = {type:'multi_select',extra_args:options,default_value:['prod','east,us']}
+  const form = toEditorForm(previous)
+  assert.equal(form.default_multi_select,'prod\neast,us')
+  assert.deepEqual(fromEditorForm(form).default_value,previous.default_value)
+  form.default_multi_select = ' test \n\nprod\ntest'
+  assert.deepEqual(fromEditorForm(form).default_value,['test','prod'])
+})
+
+async function parameterEditor(live) {
+  const { readFile } = await import('node:fs/promises')
+  const { parse } = await import('@vue/compiler-sfc')
+  const params = await import('../src/utils/jms/jobParameters.js')
+  const source = await readFile(new URL('../src/components/Apps/VariableCreateUpdateForm/index.vue', import.meta.url), 'utf8')
+  const script = parse(source).descriptor.script.content
+    .replace(/^import[\s\S]*?from ['"][^'"]+['"]\s*$/gm, '')
+    .replace('export default', 'return')
+  const { structuredKinds } = await import('../src/utils/jms/credentials.js')
+  const deps = { ...params, AutoDataForm: {}, structuredKinds }
+  const component = new Function(...Object.keys(deps), script)(...Object.values(deps))
+  const vm = {
+    $t: key => key,
+    variable: {},
+    $refs: { AutoDataForm: { dataForm: { getFormValue: () => live } } }
+  }
+  return component.data.call(vm).fieldsMeta
+}
+
+test('parameter purposes keep their API values and only credentials require a credential type', async () => {
+  const fields = await parameterEditor({})
+  assert.deepEqual(fields.usage.options, [
+    { value: 'parameter', label: 'OpsJobParameters.General' },
+    { value: 'environment', label: 'OpsJobParameters.TargetEnv' },
+    { value: 'credential', label: 'OpsCredential.Title' }
+  ])
+  for (const { value: usage } of fields.usage.options) {
+    assert.equal(fields.type.hidden({ usage }), usage !== 'parameter')
+    assert.equal(fields.credential_kind.hidden({ usage }), usage !== 'credential')
+  }
+  assert.ok(fields.credential_kind.options.some(option => option.value === 'ssh_key'))
+})
+
+test('the definition form validates the current option text and keeps the run picker separate', async () => {
+  const live = { type: 'select', extra_args: 'Production:prod' }
+  const fieldsMeta = await parameterEditor(live)
+  assert.equal(fieldsMeta.default_select.type, 'input')
+  assert.equal(fieldsMeta.default_multi_select.el.type, 'textarea')
+  const check = value => {
+    let error
+    fieldsMeta.default_select.rules[0].validator({}, value, problem => { error = problem })
+    return error?.message
+  }
+  assert.equal(check('prod'), undefined)
+  live.extra_args = 'Staging:stage'
+  assert.equal(check('prod'), 'OpsJobParameters.InvalidDefault')
+  assert.equal(check('stage'), undefined)
+  // Single-choice run fields are generated from the server's labeled_choice metadata.
+  // The editor's input override must not replace the generated radio buttons or select.
+  const run = runFieldMeta({ type: 'select', extra_args: { options: live.extra_args } })
+  assert.equal(Object.hasOwn(run, 'type'), false)
 })

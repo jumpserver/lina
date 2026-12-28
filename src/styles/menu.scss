@@ -211,7 +211,8 @@ $submenu-indicator-width: 3px;
   .group-title {
     color: var(--menu-text);
     // 分组的 title 样式
-    & > span {
+    & > span,
+    & > .group-toggle {
       display: block;
       padding: 12px 16px 3px 20px;
       font-size: 11px;
@@ -251,50 +252,51 @@ $submenu-indicator-width: 3px;
               transform: rotate(-90deg);
             }
           }
+        }
+      }
+    }
+  }
 
-          // Element Plus removes .is-opened before the collapse animation finishes.
-          > .el-menu--inline {
-            $guide-width: 1px;
-            $indicator-offset: ($guide-width - $submenu-indicator-width) * 0.5;
+  // Element Plus removes .is-opened before the collapse animation finishes.
+  .group-title .nest-menu .level1-menu.el-sub-menu > .el-menu--inline,
+  .sidebar-submenu {
+    $guide-width: 1px;
+    $indicator-offset: ($guide-width - $submenu-indicator-width) * 0.5;
 
-            --sidebar-indicator-left: calc(
-              var(--el-menu-base-level-padding) + (var(--menu-icon-size) - #{$guide-width}) / 2
-            );
-            position: relative;
+    --sidebar-indicator-left: calc(
+      var(--el-menu-base-level-padding) + (var(--menu-icon-size) - #{$guide-width}) / 2
+    );
+    position: relative;
 
-            &::before {
-              content: '';
-              position: absolute;
-              top: 0;
-              bottom: 0;
-              left: var(--sidebar-indicator-left);
-              z-index: 1;
-              width: $guide-width;
-              background-color: color-mix(in srgb, var(--menu-text) 25%, transparent);
-              @supports not (color: color-mix(in srgb, black, white)) {
-                background-color: var(--menu-border, var(--el-border-color));
-              }
-              pointer-events: none;
-            }
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--sidebar-indicator-left);
+      z-index: 1;
+      width: $guide-width;
+      background-color: color-mix(in srgb, var(--menu-text) 25%, transparent);
+      @supports not (color: color-mix(in srgb, black, white)) {
+        background-color: var(--menu-border, var(--el-border-color));
+      }
+      pointer-events: none;
+    }
 
-            .nest-menu .el-menu-item {
-              --menu-active-indicator-width: #{$submenu-indicator-width};
+    .nest-menu .el-menu-item {
+      --menu-active-indicator-width: #{$submenu-indicator-width};
 
-              // Shift both backgrounds with the indicator while keeping the right edge fixed.
-              &::after {
-                right: calc(var(--sidebar-row-end) + #{$indicator-offset});
-                transform: translateX($indicator-offset);
-              }
+      // Shift both backgrounds with the indicator while keeping the right edge fixed.
+      &::after {
+        right: calc(var(--sidebar-row-end) + #{$indicator-offset});
+        transform: translateX($indicator-offset);
+      }
 
-              &.is-active {
-                z-index: 2;
+      &.is-active {
+        z-index: 2;
 
-                &::before {
-                  transform: translateX($indicator-offset);
-                }
-              }
-            }
-          }
+        &::before {
+          transform: translateX($indicator-offset);
         }
       }
     }

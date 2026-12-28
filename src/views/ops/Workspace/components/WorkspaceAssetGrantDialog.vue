@@ -16,7 +16,7 @@
 
 <script>
 import Dialog from '@/components/Dialog/index.vue'
-import NodeSelect from '@/components/Form/FormFields/NodeSelect'
+import { RequiredChange } from '@/components/Form/DataForm/rules'
 import ResourceSelect from '@/components/Form/FormFields/ResourceSelect'
 import { GenericCreateUpdateForm } from '@/layout/components'
 import AccountFormatter from '@/views/perms/AssetPermission/components/AccountFormatter.vue'
@@ -25,7 +25,7 @@ import { ALL_ACCOUNTS, buildGrantPayload, relatedIds } from '../payloads'
 const URL = '/api/v1/workspaces/asset-grants/'
 
 /**
- * Administrators add assets and nodes to the pool of a team workspace directly,
+ * Administrators add assets to the pool of a team workspace directly,
  * with the accounts (or all accounts) jobs may use on them.
  */
 export default {
@@ -44,13 +44,13 @@ export default {
         getUrl: () => URL,
         hasSaveContinue: false,
         hasReset: false,
-        fields: [['', ['assets', 'nodes', 'accounts', 'actions', 'date_expired', 'comment']]],
-        initial: { assets: [], nodes: [], accounts: [ALL_ACCOUNTS], actions: ['execute'] },
+        fields: [['', ['assets', 'accounts', 'actions', 'date_expired', 'comment']]],
+        initial: { assets: [], accounts: [ALL_ACCOUNTS], actions: ['execute'] },
         fieldsMeta: {
           assets: {
             type: 'resourceSelect',
             component: ResourceSelect,
-            rules: [{ required: false }],
+            rules: [RequiredChange],
             el: {
               value: [],
               url: '/api/v1/assets/assets/?fields_size=mini',
@@ -62,17 +62,6 @@ export default {
               }
             }
           },
-          nodes: {
-            type: 'nodeSelect',
-            component: NodeSelect,
-            rules: [{ required: false }],
-            el: {
-              value: [],
-              url: '/api/v1/assets/nodes/?fields_size=mini',
-              treeUrl: '/api/v1/assets/nodes/children/tree/?asset_amount=0&all=all',
-              resourceName: this.$t('Nodes')
-            }
-          },
           accounts: {
             type: 'input',
             component: AccountFormatter,
@@ -80,17 +69,15 @@ export default {
             el: {
               showAddTemplate: false,
               enableVirtualAccount: false,
-              assets: [],
-              nodes: []
+              assets: []
             },
             hidden: (value) => {
-              // Account suggestions follow the selected assets and nodes.
               this.form.fieldsMeta.accounts.el.assets = relatedIds(value.assets)
-              this.form.fieldsMeta.accounts.el.nodes = relatedIds(value.nodes)
               return false
             }
           },
           date_expired: {
+            placeholder: this.$t('OpsWorkspace.NeverExpires'),
             helpText: this.$t('OpsWorkspace.PoolExpirationHelp')
           }
         },

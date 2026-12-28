@@ -4,6 +4,7 @@ import i18n from '@/i18n/i18n'
 import empty from '@/layout/empty'
 import store from '@/store'
 import { getFirstAccessibleChildPath } from '@/utils/vue'
+import { workspacePath } from '@/utils/jms/opsWorkspace'
 
 const sectionNav = markRaw(
   defineAsyncComponent(() => import('@/views/ops/Workspace/WorkspaceTabs.vue'))
@@ -20,7 +21,11 @@ function collection(path, name, title, icon, component = jobs) {
   }
 }
 // Pages that became tabs of another page: keep the query (`?workspace=`), add the tab.
-const toTab = (path, tab) => (to) => ({ path, query: { ...to.query, tab }, hash: to.hash })
+const toTab = (path, tab) => (to) => ({
+  path: to.params?.workspaceSlug ? workspacePath(path, to.params.workspaceSlug) : path,
+  query: { ...to.query, tab },
+  hash: to.hash
+})
 // Site notifications target the organization-wide inbox, even inside a team workspace.
 function toApprovals(to) {
   const { tab, ...query } = to.query
@@ -58,13 +63,14 @@ function legacyRedirect(path, target) {
 
 /**
  * Collections cover joined workspaces. Resource pages and writes use one
- * workspace, selected via the sidebar or a `?workspace=<id|personal>` link.
+ * workspace. Scoped aliases share the same component, name and permission checks.
+ * The parameter is optional for compatibility with the original unscoped records.
  */
 export default {
   path: '/jobs/',
   component: Layout,
   name: 'jobs',
-  redirect: () => getFirstAccessibleChildPath('/jobs') || '/jobs/workspaces',
+  redirect: '/jobs/overview',
   meta: {
     title: i18n.t('JobConsole'),
     icon: 'nav-tasks',
@@ -81,20 +87,26 @@ export default {
     hidden: () => !store.getters.publicSettings['SECURITY_COMMAND_EXECUTION']
   },
   children: [
-    collection('all', 'AllJobs', i18n.t('OpsJobConsole.AllJobs'), 'nav-tasks'),
+    {
+      path: '/jobs/overview',
+      name: 'JobConsoleOverview',
+      component: () => import('@/views/ops/Overview/index.vue'),
+      meta: {
+        title: i18n.t('Overview'),
+        icon: 'nav-dashboard',
+        joined: true,
+        disableGoBack: true,
+        permissions: []
+      }
+    },
+    redirectPage('/jobs/all', 'LegacyJobList', '/jobs/overview'),
     collection('favorites', 'FavoriteJobs', i18n.t('OpsJobConsole.Favorites'), 'action-star'),
     collection('recent', 'RecentJobs', i18n.t('RecentlyUsed'), 'nav-clock'),
     collection('history', 'AllExecutions', i18n.t('ExecutionRecords'), 'nav-history', executions),
     collection('scheduled', 'ScheduledJobs', i18n.t('OpsJobConsole.Schedules'), 'nav-calendar'),
-    redirectPage('/jobs/overview', 'JobConsoleOverview', (to) => ({
-      path: to.query.workspace
-        ? '/jobs/job-templates'
-        : getFirstAccessibleChildPath('/jobs') || '/jobs/all',
-      query: to.query,
-      hash: to.hash
-    })),
     {
       path: '/jobs/schedules',
+      alias: workspacePath('/jobs/schedules', ':workspaceSlug?'),
       name: 'WorkspaceSchedules',
       component: jobs,
       meta: {
@@ -116,6 +128,7 @@ export default {
     {
       // Shared quick execution form, with old file transfer links (`?tab=file`).
       path: '/jobs/quick-job',
+      alias: workspacePath('/jobs/quick-job', ':workspaceSlug?'),
       name: 'QuickAdhoc',
       component: () => import('@/views/ops/QuickRun/index.vue'),
       hidden: () => !store.getters['opsWorkspace/perms'].quickRun,
@@ -129,6 +142,7 @@ export default {
     redirectPage('/jobs/file-transfer', 'OpsFileTransfer', toTab('/jobs/quick-job', 'file')),
     {
       path: '/jobs/job-templates',
+      alias: workspacePath('/jobs/job-templates', ':workspaceSlug?'),
       component: empty,
       redirect: { name: 'JobManagement' },
       meta: {
@@ -142,9 +156,9 @@ export default {
         {
           path: '',
           name: 'JobManagement',
-          component: () => import('@/views/ops/Job'),
+          component: jobs,
           meta: {
-            title: i18n.t('JobTemplate'),
+            title: i18n.t('OpsJobConsole.AllJobs'),
             menuTitle: i18n.t('OpsJobConsole.JobsMenu'),
             permissions: ['ops.view_jobtemplate']
           }
@@ -168,6 +182,7 @@ export default {
     },
     {
       path: '/jobs/executions',
+      alias: workspacePath('/jobs/executions', ':workspaceSlug?'),
       component: empty,
       redirect: { name: 'Execution' },
       meta: {
@@ -198,10 +213,10 @@ export default {
     {
       path: '/jobs/resources',
       component: empty,
-      redirect: () => getFirstAccessibleChildPath('/jobs/resources') || '/jobs/all',
+      redirect: () => getFirstAccessibleChildPath('/jobs/resources') || '/jobs/overview',
       meta: {
         title: i18n.t('Resource'),
-        menuTitle: i18n.t('OpsJobConsole.ResourcesMenu'),
+        menuTitle: i18n.t('OpsJobConsole.Resources'),
         icon: 'nav-template',
         permissions: [
           'ops.view_script|ops.view_project|ops.view_inventory|ops.view_variableset|ops.view_credential'
@@ -210,11 +225,12 @@ export default {
       children: [
         {
           path: '/jobs/scripts',
+          alias: workspacePath('/jobs/scripts', ':workspaceSlug?'),
           component: empty,
           redirect: { name: 'ScriptList' },
           meta: {
             sectionNav,
-            title: i18n.t('OpsJobConsole.ScriptsAndPlaybooks'),
+            title: i18n.t('OpsRevision.Fields.project'),
             menuTitle: i18n.t('OpsJobConsole.ScriptsMenu'),
             icon: 'nav-terminal',
             permissions: ['ops.view_script|ops.view_project']
@@ -225,7 +241,7 @@ export default {
               name: 'ScriptList',
               component: () => import('@/views/ops/Template/index.vue'),
               meta: {
-                title: i18n.t('OpsJobConsole.Resources'),
+                title: i18n.t('OpsJobConsole.Jobs'),
                 menuTitle: i18n.t('OpsJobConsole.ScriptsMenu'),
                 permissions: ['ops.view_script|ops.view_project']
               }
@@ -264,12 +280,13 @@ export default {
         },
         {
           path: '/jobs/projects',
+          alias: workspacePath('/jobs/projects', ':workspaceSlug?'),
           hidden: true,
           component: empty,
           redirect: { name: 'ProjectList' },
           meta: {
             sectionNav,
-            title: i18n.t('PlaybookProject'),
+            title: i18n.t('OpsRevision.Fields.project'),
             icon: 'nav-folder',
             permissions: ['ops.view_project']
           },
@@ -309,6 +326,7 @@ export default {
         },
         {
           path: '/jobs/inventories',
+          alias: workspacePath('/jobs/inventories', ':workspaceSlug?'),
           component: empty,
           redirect: { name: 'InventoryList' },
           meta: {
@@ -323,7 +341,7 @@ export default {
               name: 'InventoryList',
               component: () => import('@/views/ops/Template/index.vue'),
               meta: {
-                title: i18n.t('OpsJobConsole.Resources'),
+                title: i18n.t('OpsJobConsole.Jobs'),
                 permissions: ['ops.view_inventory|ops.view_variableset|ops.view_credential']
               }
             },
@@ -367,12 +385,13 @@ export default {
         ),
         {
           path: '/jobs/variable-sets',
+          alias: workspacePath('/jobs/variable-sets', ':workspaceSlug?'),
           component: empty,
           hidden: true,
           redirect: { name: 'VariableSetList' },
           meta: {
             sectionNav,
-            title: i18n.t('OpsVariableSet.Title'),
+            title: i18n.t('OpsVariableSet.Variables'),
             icon: 'nav-sliders',
             permissions: ['ops.view_variableset']
           },
@@ -412,6 +431,7 @@ export default {
         },
         {
           path: '/jobs/credentials',
+          alias: workspacePath('/jobs/credentials', ':workspaceSlug?'),
           component: empty,
           hidden: true,
           redirect: { name: 'CredentialList' },
@@ -506,6 +526,7 @@ export default {
     redirectPage('/jobs/collaboration', 'OpsCollaboration', '/jobs/library'),
     {
       path: '/jobs/settings',
+      alias: workspacePath('/jobs/settings', ':workspaceSlug?'),
       name: 'OpsWorkspaceSettings',
       hidden: true,
       component: () => import('@/views/ops/Workspace/index.vue'),

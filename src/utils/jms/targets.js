@@ -8,6 +8,7 @@ export const INVENTORIES_URL = '/api/v1/ops/inventories/'
 export const GROUP_NAME_RE = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/
 export const RESERVED_GROUP_NAMES = Object.freeze(['all', 'ungrouped'])
 export const MAX_GROUPS = 50
+export const MAX_TARGET_REFERENCES = 10000
 export const SELECTOR_KEYS = Object.freeze(['nodes', 'labels', 'platforms'])
 // Where a template's targets come from.
 export const TARGET_MODES = Object.freeze({ inventory: 'inventory', inline: 'inline' })
@@ -28,12 +29,12 @@ export function idOf(item) {
 }
 
 export function idList(values) {
-  const ids = []
+  const ids = new Set()
   for (const item of Array.isArray(values) ? values : []) {
     const id = idOf(item)
-    if (id && !ids.includes(id)) ids.push(id)
+    if (id) ids.add(id)
   }
-  return ids
+  return [...ids]
 }
 
 function platformIds(values) {
@@ -71,19 +72,29 @@ function cleanSelector(selector) {
 export function normalizeRanges(ranges) {
   return (Array.isArray(ranges) ? ranges : []).map((row) => ({
     kind: row.kind,
-    ids: idList(row.ids),
+    ...(row.kind === 'assets' && row.required === true ? { required: true } : {}),
+    ...(row.kind === 'selector'
+      ? { selector: cleanSelector(row.selector) }
+      : { ids: idList(row.ids) }),
+    ...(row.group?.trim() ? { group: row.group.trim() } : {}),
     account: String(row.account ?? '').trim()
   }))
 }
 
 export function invalidRanges(ranges, requireAccount = false) {
   const rows = normalizeRanges(ranges)
+  const singleAssets = requireAccount
+    ? 0
+    : rows.filter((row) => row.kind === 'assets' && row.ids.length === 1).length
   return (
-    rows.length > MAX_GROUPS ||
+    rows.length - singleAssets > MAX_GROUPS ||
+    singleAssets > MAX_TARGET_REFERENCES ||
     rows.some(
       (row) =>
-        !['assets', 'nodes', 'labels'].includes(row.kind) ||
-        !row.ids.length ||
+        (row.kind === 'selector'
+          ? requireAccount || !hasSelector(row)
+          : !['assets', 'nodes', 'labels'].includes(row.kind) || !row.ids.length) ||
+        (row.group && (requireAccount || groupNameError(row.group))) ||
         (requireAccount && !row.account) ||
         /[,\n\r\0]/.test(row.account) ||
         row.account.length > 128
@@ -98,6 +109,9 @@ export function invalidRanges(ranges, requireAccount = false) {
 export function normalizeDefinition(definition) {
   const source = definition && typeof definition === 'object' ? definition : {}
   return {
+    ...('default_account' in source
+      ? { default_account: String(source.default_account || '').trim() }
+      : {}),
     ...(source.ranges?.length ? { ranges: normalizeRanges(source.ranges) } : {}),
     assets: idList(source.assets),
     nodes: idList(source.nodes),
@@ -135,7 +149,7 @@ export function definitionSummary(definition) {
   let vars = Object.keys(value.vars).length
   let selectors = 0
   for (const row of value.ranges || []) {
-    if (row.kind === 'labels') selectors++
+    if (row.kind === 'labels' || row.kind === 'selector') selectors++
     else row.ids.forEach((id) => (row.kind === 'assets' ? assets : nodes).add(id))
   }
   for (const group of value.groups) {
@@ -181,6 +195,12 @@ export function definitionErrors(definition) {
   const errors = {}
   const source = definition && typeof definition === 'object' ? definition : {}
   const groups = Array.isArray(source.groups) ? source.groups : []
+  if (
+    source.default_account &&
+    (/[,\n\r\0]/.test(source.default_account) || source.default_account.length > 128)
+  ) {
+    errors.default_account = 'invalid'
+  }
   if (invalidRanges(source.ranges)) errors.ranges = 'invalid'
   if (groups.length > MAX_GROUPS) errors.groups = 'too_many'
   const seen = []
@@ -189,10 +209,14 @@ export function definitionErrors(definition) {
     const error = groupNameError(name, seen)
     if (error) errors[`groups.${index}.name`] = error
     seen.push(name)
-    const varErrors = variableRowErrors(varsRows(group?.vars))
+    const varErrors = variableRowErrors(
+      Array.isArray(group?.vars) ? group.vars : varsRows(group?.vars)
+    )
     if (Object.keys(varErrors).length) errors[`groups.${index}.vars`] = varErrors
   })
-  const varErrors = variableRowErrors(varsRows(source.vars))
+  const varErrors = variableRowErrors(
+    Array.isArray(source.vars) ? source.vars : varsRows(source.vars)
+  )
   if (Object.keys(varErrors).length) errors.vars = varErrors
   return errors
 }
@@ -268,7 +292,14 @@ function normalizeRevision(value) {
   return Number.isInteger(number) && number > 0 ? number : null
 }
 
-// Which mode a loaded template is in.
+// Only static inline jobs have an exact asset count without evaluating the targets.
+export function templateTargetLabel(job, t) {
+  if (job.inventory) return job.inventory.name || idOf(job.inventory)
+  const { groups, ranges, nodes, assets } = job.targets || job
+  if (groups?.length || ranges?.length || nodes?.length) return t('OpsInventory.InlineTargets')
+  return assets?.length ? t('OpsInventory.AssetsCount', { count: assets.length }) : '-'
+}
+
 export function templateTargetMode(template) {
   return idOf(template?.inventory) ? TARGET_MODES.inventory : TARGET_MODES.inline
 }
@@ -362,9 +393,17 @@ export function varsLines(vars) {
 export function definitionLines(definition, refs, labels = {}) {
   const value = normalizeDefinition(definition)
   const lines = []
-  for (const { kind, ids, account } of value.ranges || []) {
-    const names = refNames(refs, kind, ids).join(', ')
-    lines.push(`${labels[kind] || kind}: ${names}${account ? ' → ' + account : ''}`)
+  for (const { kind, ids, selector, group, account, required } of value.ranges || []) {
+    const names =
+      (kind === 'selector'
+        ? SELECTOR_KEYS.filter((key) => selector[key])
+            .map(
+              (key) => (labels[key] || key) + ': ' + refNames(refs, key, selector[key]).join(', ')
+            )
+            .join(' · ')
+        : refNames(refs, kind, ids).join(', ')) + (group ? ' @' + group : '')
+    const flag = required ? ' [' + (labels.required || 'required') + ']' : ''
+    lines.push(`${labels[kind] || kind}: ${names}${account ? ' → ' + account : ''}${flag}`)
   }
   if (value.assets.length || value.nodes.length) {
     lines.push(`${labels.ungrouped || 'ungrouped'}:`)

@@ -32,6 +32,7 @@ export default {
     detailFields() {
       return [
         'name',
+        { key: this.$t('OpsWorkspace.Slug'), value: this.workspace.slug },
         // The serializer label of org_name is not translated.
         { key: this.$t('Organization'), value: this.workspace.org_name || '-' },
         { key: this.$t('OpsWorkspace.Owners'), value: formatOwners(this.workspace) },

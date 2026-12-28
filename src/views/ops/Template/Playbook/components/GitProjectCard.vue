@@ -26,6 +26,17 @@ export default {
         : '-'
       return [
         { key: this.$t('OpsGitProject.Url'), value: project.git_url || '-' },
+        ...(project.manifest
+          ? [
+              { key: this.$t('ConfigurationFile'), value: '.jumpserver/manifest.json' },
+              ...(project.manifest.name
+                ? [{ key: this.$t('Name'), value: project.manifest.name }]
+                : []),
+              ...(project.manifest.description
+                ? [{ key: this.$t('Description'), value: project.manifest.description }]
+                : [])
+            ]
+          : []),
         { key: this.$t('OpsGitProject.Ref'), value: ref },
         { key: this.$t('OpsGitProject.Credential'), value: project.git_credential?.name || '-' },
         {

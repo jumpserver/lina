@@ -1,20 +1,20 @@
 <template>
   <div class="definition-with-preview">
-    <div class="definition-with-preview__editor">
-      <TargetsEditor
-        :disabled="disabled"
-        :errors="errors"
-        :model-value="modelValue"
-        :refs="refs"
-        @update:model-value="onInput"
-      />
-    </div>
-    <div class="definition-with-preview__preview">
+    <TargetsEditor
+      inventory
+      :disabled="disabled"
+      :errors="errors"
+      :model-value="modelValue"
+      :refs="refs"
+      :resolved-accounts="resolvedAccounts"
+      @update:model-value="onInput"
+    />
+    <div v-if="loading || error || preview" class="definition-with-preview__preview">
       <TargetsPreview
-        :empty-text="$t('OpsInventory.PreviewEmpty')"
         :error="error"
         :loading="loading"
         :preview="preview"
+        compact
         refreshable
         @refresh="load"
       />
@@ -24,14 +24,15 @@
 
 <script>
 import { toRaw } from 'vue'
+import { useFormItem } from 'element-plus'
 import { debounce } from 'lodash-es'
-import { invalidRanges, isEmptyDefinition, normalizeDefinition } from '@/utils/jms/targets'
+import { definitionErrors, isEmptyDefinition, normalizeDefinition } from '@/utils/jms/targets'
 import { responseErrorText } from '@/views/ops/Binding/messages'
 import TargetsEditor from './TargetsEditor.vue'
 import TargetsPreview from './TargetsPreview.vue'
 
 /**
- * A target definition editor with the hosts it selects beside it, refreshed a moment
+ * A target definition editor with the hosts it selects below it, refreshed a moment
  * after each change. `previewUrl` takes `{ [bodyKey]: definition }` by POST (the
  * inventory or template preview API); it needs the edit role, like editing.
  */
@@ -47,6 +48,9 @@ export default {
     bodyKey: { type: String, default: 'definition' }
   },
   emits: ['update:modelValue', 'change', 'input'],
+  setup() {
+    return useFormItem()
+  },
   data() {
     return { preview: null, loading: false, error: '', seq: 0 }
   },
@@ -59,26 +63,53 @@ export default {
   beforeUnmount() {
     this.scheduleLoad.cancel()
   },
+  computed: {
+    resolvedAccounts() {
+      const hosts = [...(this.preview?.hosts || []), ...(this.preview?.excluded || [])]
+      return Object.fromEntries(
+        hosts.filter((host) => host.asset_id).map((host) => [host.asset_id, host.account])
+      )
+    },
+    defaultAccount() {
+      return this.form?.model?.default_account ?? this.modelValue.default_account ?? ''
+    }
+  },
   watch: {
+    defaultAccount(value) {
+      if (value !== this.modelValue.default_account) this.onInput(this.modelValue)
+    },
     // Loading an object (edit pages) fills the value after mounting.
     modelValue(value, previous) {
       if (toRaw(value) !== toRaw(this.lastEmitted) && previous !== value) {
         this.lastEmitted = null
-        this.scheduleLoad()
+        this.refreshPreview()
       }
     }
   },
   methods: {
-    onInput(value) {
+    refreshPreview() {
+      this.seq++
+      this.preview = null
+      this.error = ''
+      this.loading = !isEmptyDefinition(this.lastEmitted || this.modelValue)
+      if (this.loading) this.scheduleLoad()
+      else this.scheduleLoad.cancel()
+    },
+    onInput(targets) {
+      const value = { ...targets, default_account: this.defaultAccount }
       this.lastEmitted = value
       this.$emit('update:modelValue', value)
       this.$emit('change', value)
-      this.scheduleLoad()
+      if (this.formItem?.validateState === 'error') {
+        this.$nextTick(() => this.formItem.validate('submit', () => {}))
+      }
+      this.refreshPreview()
     },
     async load() {
       const current = ++this.seq
-      const definition = normalizeDefinition(this.lastEmitted || this.modelValue)
-      if (isEmptyDefinition(definition) || invalidRanges(definition.ranges)) {
+      const value = this.lastEmitted || this.modelValue
+      const definition = normalizeDefinition(value)
+      if (isEmptyDefinition(definition) || Object.keys(definitionErrors(value)).length) {
         this.loading = false
         this.preview = null
         this.error = ''
@@ -108,22 +139,11 @@ export default {
 
 <style lang="scss" scoped>
 .definition-with-preview {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 16px;
   width: 100%;
-}
-
-.definition-with-preview__editor {
-  flex: 1 1 520px;
   min-width: 0;
 }
 
 .definition-with-preview__preview {
-  position: sticky;
-  top: 12px;
-  flex: 0 1 340px;
-  min-width: 280px;
+  margin-top: 8px;
 }
 </style>

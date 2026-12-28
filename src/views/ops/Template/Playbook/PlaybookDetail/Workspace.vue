@@ -70,21 +70,25 @@
             >
               <CodeEditor
                 v-model="editor.value"
-                :options="cmOptions"
+                :options="{ ...cmOptions, mode: entryMode(editor.key) }"
                 :toolbar="toolbar"
                 style="margin-bottom: 20px"
               />
             </el-tab-pane>
           </el-tabs>
           <el-form ref="form" label-position="left" label-width="0">
-            <div v-if="isGit && !disableEdit" class="workspace-variables-hint">
+            <h4>{{ $t('OpsJobParameters.Parameters') }}</h4>
+            <div v-if="object.manifest" class="workspace-variables-hint">
+              {{ $t('OpsGitProject.Managed') }}
+            </div>
+            <div v-else-if="isGit && !disableEdit" class="workspace-variables-hint">
               {{ $t('OpsGitProject.ParametersAfterSync') }}
             </div>
             <div class="form-content">
               <el-form-item label="" prop="variable">
                 <Variable
                   v-model="variables"
-                  v-model:disable-edit="disableEdit"
+                  :disable-edit="disableEdit || !!object.manifest"
                   @input="setVariable"
                 />
               </el-form-item>
@@ -103,6 +107,7 @@ import item from '@/layout/components/NavLeft/Item'
 import NewNodeDialog from '@/views/ops/Template/Playbook/PlaybookDetail/Editor/NewNodeDialog.vue'
 import { renameFile } from '@/api/ops'
 import Variable from '@/views/ops/Template/components/Variable'
+import { entryMode, playbookLayoutUrl } from '@/utils/jms/playbookEntry'
 import { isGitProject } from '@/utils/jms/gitProjects'
 
 export default {
@@ -122,8 +127,7 @@ export default {
   emits: ['changed'],
   data() {
     const disableEdit = !this.$store.getters['opsWorkspace/perms'].edit
-    // Files of Git projects come from the repository: read only. Their parameters can
-    // still change; the next sync publishes them.
+    // Git files are read-only. Repositories without a manifest use local parameters.
     const isGit = isGitProject(this.object)
     const filesReadOnly = disableEdit || isGit
     return {
@@ -137,7 +141,6 @@ export default {
       closing: false,
       DataZTree: 0,
       cmOptions: {
-        mode: 'yaml',
         readOnly: filesReadOnly
       },
       toolbar: {
@@ -171,7 +174,7 @@ export default {
         }
       },
       treeSetting: {
-        customTreeHeaderName: this.$t('Playbook'),
+        customTreeHeaderName: this.$t('OpsRevision.Fields.project'),
         treeIcon: 'FolderOpened',
         showCollapse: true,
         async: false,
@@ -235,11 +238,16 @@ export default {
       return this.$refs.TreeTable.$refs.AutoDataZTree.$refs.dataztree.refresh
     }
   },
-  mounted() {
+  async mounted() {
     this.variables = this.object?.variable
-    this.onOpenEditor({ id: 'main.yml', name: 'main.yml' })
+    const layout = await this.$axios.get(playbookLayoutUrl(this.object.id))
+    const file = layout.entries.find((entry) => entry.is_default) || layout.entries[0]
+    if (file && !this.activeEditorId) {
+      this.onOpenEditor({ id: file.name, name: file.name.split('/').pop() })
+    }
   },
   methods: {
+    entryMode,
     renameEditors(oldPath, newName, isDirectory) {
       const newPath = oldPath.slice(0, oldPath.lastIndexOf('/') + 1) + newName
       this.openedEditor = Object.fromEntries(
@@ -397,7 +405,7 @@ export default {
       return editor.value !== editor.originValue
     },
     setVariable(variables) {
-      if (this.disableEdit) {
+      if (this.disableEdit || this.object.manifest) {
         return
       }
       this.$axios
