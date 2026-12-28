@@ -545,11 +545,8 @@
   "notAlphanumericUnderscore": "Solo se permiten caracteres alfanuméricos y guiones bajos.",
   "notParenthesis": "No se permiten paréntesis.",
   "requiredHasUserNameMapped": "El atributo de nombre de usuario es obligatorio.",
-  "NewFound": "Recién detectado",
   "Diff": "Diferencia",
   "LastChangeTime": "Último cambio",
-  "RepeatPassword": "Repetir contraseña",
-  "LeakPassword": "Contraseña filtrada",
   "Details": "Detalles",
   "TreeSettings": "Configuración del árbol",
   "AssetTypeDistribution": "Distribución de tipos de activos",
@@ -5390,7 +5387,8 @@
   "PasswordPeers": {
     "ScanMatches": "Otras cuentas con la misma contraseña en este análisis",
     "Rescan": "Ejecute el análisis de nuevo para ver las cuentas.",
-    "NoneVisible": "No hay otras cuentas visibles."
+    "NoneVisible": "No hay otras cuentas visibles.",
+    "ViewAccounts": "Ver cuentas que usan la misma contraseña"
   },
   "ReportMail": {
     "Subscriptions": "Suscripciones a informes",
@@ -5794,5 +5792,8 @@
   "TreeCountFailed": "Error al calcular las cantidades",
   "LabelFilterAllValues": "Todos los valores",
   "OfflineUser": "Cerrar la sesión del usuario",
-  "PersonalCredentialListHelpMessage": "Solo usted puede usar sus credenciales personales. Al volver a conectarse al mismo activo con el mismo protocolo, puede elegir una contraseña, una clave privada SSH o un token guardados.<br>Cree una credencial aquí o marque «Guardar credencial personal» en «Configuración de conexión» del terminal web. Si ya existe una credencial que coincide, la opción cambia a «Actualizar credencial personal»."
+  "PersonalCredentialListHelpMessage": "Solo usted puede usar sus credenciales personales. Al volver a conectarse al mismo activo con el mismo protocolo, puede elegir una contraseña, una clave privada SSH o un token guardados.<br>Cree una credencial aquí o marque «Guardar credencial personal» en «Configuración de conexión» del terminal web. Si ya existe una credencial que coincide, la opción cambia a «Actualizar credencial personal».",
+  "RiskFirstDetected": "Primera detección: {risk}",
+  "RiskDetectedAgain": "Detectado de nuevo: {risk}",
+  "RiskReview": "Revisión de riesgos"
 }

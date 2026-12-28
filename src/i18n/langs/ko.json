@@ -3597,7 +3597,6 @@
   "LatestExecution": "최근 실행",
   "LatestRotationReceipts": "최근 순환 이벤트 수신 기록",
   "LatestSuccess": "최근 성공",
-  "LeakPassword": "비밀번호 유출",
   "LegacyAllAuthorizedAccounts": "모든 승인된 계정 (레거시 정책)",
   "Limit": "제한",
   "LoadCAPublicKey": "CA 공개 키 불러오기",
@@ -3638,7 +3637,6 @@
   "NewApplicationCredential": "자격 증명 정책 생성",
   "NewClientAccessConfiguration": "클라이언트 액세스 구성 생성",
   "NewEventNotificationRule": "이벤트 알림 규칙 생성",
-  "NewFound": "새로 발견됨",
   "NextAccount": "다음 계정",
   "NextExecution": "다음 실행",
   "NextStep": "다음 단계",
@@ -3713,7 +3711,6 @@
   "RemainingConfirmations": "남은 확인 수",
   "RemoveAccountParams": "계정 제거 매개변수",
   "RemoveRotatingCredentialWarning": "순환 중인 자격 증명({names})을 제거하면 즉시 액세스가 취소되고 해당 인스턴스가 현재 순환에서 제외됩니다. 계속하려면 사유를 입력하세요.",
-  "RepeatPassword": "비밀번호 반복",
   "Required": "이 필드는 필수입니다",
   "RequiredRevision": "필요한 리비전",
   "ResetApplicationSecret": "애플리케이션 시크릿 재설정",
@@ -5392,7 +5389,8 @@
   "PasswordPeers": {
     "ScanMatches": "검사 당시 같은 비밀번호를 사용한 다른 계정",
     "Rescan": "다시 검사하면 확인할 수 있습니다.",
-    "NoneVisible": "조회할 수 있는 다른 계정이 없습니다."
+    "NoneVisible": "조회할 수 있는 다른 계정이 없습니다.",
+    "ViewAccounts": "같은 비밀번호를 사용하는 계정 보기"
   },
   "ReportMail": {
     "Subscriptions": "보고서 구독",
@@ -5796,5 +5794,8 @@
   "TreeCountFailed": "개수 집계 실패",
   "LabelFilterAllValues": "모든 값",
   "OfflineUser": "사용자 로그아웃",
-  "PersonalCredentialListHelpMessage": "개인 자격 증명은 본인만 사용할 수 있습니다. 같은 프로토콜로 같은 자산에 다시 연결할 때 저장한 비밀번호, SSH 개인 키 또는 토큰을 선택할 수 있습니다.<br>여기에서 자격 증명을 만들거나 웹 터미널의 ‘연결 설정’에서 ‘개인 자격 증명 저장’을 선택하세요. 일치하는 자격 증명이 있으면 ‘개인 자격 증명 업데이트’로 표시됩니다."
+  "PersonalCredentialListHelpMessage": "개인 자격 증명은 본인만 사용할 수 있습니다. 같은 프로토콜로 같은 자산에 다시 연결할 때 저장한 비밀번호, SSH 개인 키 또는 토큰을 선택할 수 있습니다.<br>여기에서 자격 증명을 만들거나 웹 터미널의 ‘연결 설정’에서 ‘개인 자격 증명 저장’을 선택하세요. 일치하는 자격 증명이 있으면 ‘개인 자격 증명 업데이트’로 표시됩니다.",
+  "RiskFirstDetected": "최초 감지: {risk}",
+  "RiskDetectedAgain": "다시 감지됨: {risk}",
+  "RiskReview": "위험 검토"
 }

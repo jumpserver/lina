@@ -1563,7 +1563,14 @@ export default {
       }
       const { url } = this
       if (this.totalData) {
-        return this.getListFromStaticData({ loading: true })
+        const data = this.getListFromStaticData({ loading: true })
+        // Element Plus clears the visible checkboxes when a local page replaces its rows.
+        if (this.persistSelection && this.selected.length) {
+          this.$nextTick(() => {
+            if (requestId === this.listRequestId) this.selectStrategy.updateElTableSelection()
+          })
+        }
+        return data
       }
       if (url) {
         // Invalidate the previous result as soon as the query is scheduled,

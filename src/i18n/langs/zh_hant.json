@@ -2985,12 +2985,9 @@
   "TinkerVersionUnknownHelp": "無法識別 Tinker 回報的版本，請更新。",
   "TinkerVersionTooLowHelp": "Tinker 版本過低，請更新。",
   "AppletHostDeployConfirm": "將安裝平台提供的 Tinker 並套用發佈機設定，可能中斷現有連線，必要時重新啟動發佈機。",
-  "NewFound": "新發現",
   "Diff": "差異",
   "LastChangeTime": "最後修改時間",
-  "RepeatPassword": "確認密碼",
   "PlatformPackage": "平台套件",
-  "LeakPassword": "密碼外洩",
   "NoCloudImportCandidates": "雲端資產發現完成，沒有需要匯入的候選資產。",
   "DiscoveryFinishedWithIssues": "雲端資產發現已結束，部分區域或資源存在異常。",
   "AuditReportCenter": "審計報告",
@@ -5420,7 +5417,8 @@
   "PasswordPeers": {
     "ScanMatches": "本次檢測中密碼相同的其他帳號",
     "Rescan": "重新檢測後即可查看",
-    "NoneVisible": "暫無可查看的其他帳號"
+    "NoneVisible": "暫無可查看的其他帳號",
+    "ViewAccounts": "查看使用相同密碼的帳號"
   },
   "ReportMail": {
     "Subscriptions": "報表訂閱",
@@ -5798,5 +5796,8 @@
   "TreeCountFailed": "數量統計失敗",
   "LabelFilterAllValues": "所有值",
   "OfflineUser": "登出使用者",
-  "PersonalCredentialListHelpMessage": "個人憑據僅供您本人使用。下次透過相同通訊協定連接同一資產時，可直接選用已儲存的密碼、SSH 私鑰或權杖。<br>您可以在此建立憑據，也可以在 Web 終端的「連線設定」中勾選「儲存個人憑據」。已有相符的憑據時，該選項會顯示為「更新個人憑據」。"
+  "PersonalCredentialListHelpMessage": "個人憑據僅供您本人使用。下次透過相同通訊協定連接同一資產時，可直接選用已儲存的密碼、SSH 私鑰或權杖。<br>您可以在此建立憑據，也可以在 Web 終端的「連線設定」中勾選「儲存個人憑據」。已有相符的憑據時，該選項會顯示為「更新個人憑據」。",
+  "RiskFirstDetected": "首次偵測到{risk}",
+  "RiskDetectedAgain": "再次偵測到{risk}",
+  "RiskReview": "風險審查"
 }

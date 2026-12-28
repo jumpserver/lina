@@ -6,6 +6,7 @@
       :class="{ 'risk-handler--labeled': showLabels }"
     >
       <el-dropdown
+        :disabled="rows?.length === 0"
         trigger="click"
         popper-class="action-dropdown"
         @command="handleDropdown"
@@ -14,6 +15,7 @@
         <el-button
           v-button-tooltip="!showLabels && $t('Actions')"
           :aria-label="$t('Actions')"
+          :disabled="rows?.length === 0"
           class="confirm action"
           size="small"
           :type="showLabels ? 'primary' : ''"
@@ -43,7 +45,7 @@
         class="ignore action"
         :aria-label="$tc('IgnoreAlert')"
         size="small"
-        :disabled="!$hasPerm('accounts.change_accountrisk')"
+        :disabled="rows?.length === 0 || !$hasPerm('accounts.change_accountrisk')"
         @click="handleDropdown('ignore')"
       >
         <svg-icon icon-class="ignore" />
@@ -68,7 +70,6 @@
       v-model:visible="reviewDrawer"
       :row="row"
       :rows="rows"
-      :selected-rows="selectedRows"
       :show-buttons="reviewButtons"
       @handle="handleDrawerEvent"
     />
@@ -92,17 +93,9 @@ export default {
       type: Object,
       default: () => ({})
     },
-    changed: {
-      type: Boolean,
-      default: false
-    },
     rows: {
       type: Array,
-      default: () => []
-    },
-    selectedRows: {
-      type: Array,
-      default: () => []
+      default: null
     },
     showLabels: {
       type: Boolean,
@@ -141,8 +134,8 @@ export default {
     }
   },
   watch: {
-    changed() {
-      this.handleVisibleChange(true)
+    rows() {
+      this.actions = []
     }
   },
   methods: {
@@ -156,27 +149,23 @@ export default {
       this.reviewDrawer = true
     },
     showReview() {
-      if (this.selectedRows.length === 0 && !this.row.id) {
+      if (this.rows ? !this.rows.length : !this.row.id) {
         return this.$message.warning(this.$t('PleaseSelectTheDataYouWantToCheck'))
       }
       this.reviewDrawer = true
     },
     async handleCommon(cmd, payload) {
+      const rows = this.rows ?? [this.row]
+      if (!rows.length) {
+        return this.$message.warning(this.$t('PleaseSelectTheDataYouWantToCheck'))
+      }
       const action = riskActions.find((item) => item.name === cmd)
       if (!action || (await this.checkDisabled(action))) {
         this.$message.error(this.$t('BadRoleErrorMsg'))
         return
       }
-      let rows = this.rows
       this.processing = true
-      if (this.rows.length === 0) {
-        rows = [this.row]
-      }
-      if (!payload) {
-        payload = {}
-      }
-
-      for (const [i, row] of Object.entries(rows)) {
+      for (const row of rows) {
         const data = {
           username: row.username,
           asset: row.asset.id,
@@ -191,7 +180,7 @@ export default {
           risk = await this.$axios.post(`/api/v1/accounts/account-risks/handle/`, data)
         } catch (e) {
           row.status = previousStatus
-          this.$emit('processDone', { index: i, row })
+          this.$emit('processDone', { row })
           // Cancelling secondary authentication must stop the whole batch.
           if (e.response?.status === 412) break
           continue
@@ -206,7 +195,7 @@ export default {
             row.status = { value: '2', label: this.$t('Ignored') }
           }
         }
-        this.$emit('processDone', { index: i, row })
+        this.$emit('processDone', { row })
       }
       setTimeout(() => {
         this.processing = false
@@ -230,8 +219,11 @@ export default {
       if (!visible) {
         return false
       }
-      if (this.actions.length === 0 || this.changed === true) {
-        this.actions = await this.getActions()
+      if (this.actions.length === 0) {
+        const rows = this.rows
+        const actions = await this.getActions()
+        if (this.rows !== rows) return false
+        this.actions = actions
       }
       return this.actions.length > 0
     },
