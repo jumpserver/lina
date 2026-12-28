@@ -1,31 +1,25 @@
 <template>
-  <!-- Router links preserve the previous page and run leave guards before the URL changes. -->
-  <component v-bind="attrs" :is="tag">
-    <slot />
-  </component>
+  <a v-if="external" :href="item.path" target="_blank" rel="noopener"><slot /></a>
+  <router-link v-else :to="location" custom v-slot="{ href, navigate }">
+    <a :href="href" :aria-current="active ? 'page' : undefined" @click="navigate"><slot /></a>
+  </router-link>
 </template>
 
 <script>
 import { isExternal } from '@/utils/secure'
 
 export default {
-  inject: { sidebarTabs: { default: null } },
+  inject: ['sidebarTabs'],
   props: {
-    to: {
-      type: String,
-      required: true
-    }
+    item: { type: Object, required: true },
+    active: Boolean
   },
   computed: {
-    tag() {
-      return isExternal(this.to) ? 'a' : 'router-link'
+    external() {
+      return isExternal(this.item.path)
     },
-    attrs() {
-      if (isExternal(this.to)) {
-        return { href: this.to, target: '_blank', rel: 'noopener' }
-      }
-      const tab = this.sidebarTabs?.get(this.to)
-      return { to: tab ? { path: this.to, query: { tab } } : this.to }
+    location() {
+      return this.sidebarTabs.location(this.item)
     }
   }
 }

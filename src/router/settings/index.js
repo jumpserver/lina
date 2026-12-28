@@ -629,6 +629,7 @@ export default {
           hidden: true,
           meta: {
             title: i18n.t('TaskMonitor'),
+            sidebarTabIcon: 'nav-activity',
             permissions: ['ops.view_taskmonitor'],
             activeMenu: '/settings/tasks'
           }

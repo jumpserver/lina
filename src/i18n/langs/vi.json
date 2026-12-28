@@ -5802,5 +5802,6 @@
   "LabelResourceSearchUnselected": "Chỉ mục chưa chọn",
   "LabelResourceUndo": "Hoàn tác",
   "LabelResourceUndoSelectAll": "Chỉ hoàn tác lần chọn tất cả gần nhất",
-  "LabelResourceUndoClear": "Chỉ hoàn tác lần bỏ chọn tất cả gần nhất"
+  "LabelResourceUndoClear": "Chỉ hoàn tác lần bỏ chọn tất cả gần nhất",
+  "FilterACLs": "Quy tắc lọc"
 }

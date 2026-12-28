@@ -21,6 +21,9 @@
     @change="$emit('change', $event)"
     @visible-change="handleVisibleChange"
   >
+    <template v-if="selectedOption?.logo" #prefix>
+      <img class="settings-select-logo" :src="selectedOption.logo" alt="" />
+    </template>
     <template v-if="options">
       <el-option
         v-for="option in options"
@@ -37,6 +40,7 @@
           ><Check
         /></el-icon>
         <slot name="option" :option="option">
+          <img v-if="option.logo" class="settings-select-logo" :src="option.logo" alt="" />
           <span>{{ option.label }}</span>
         </slot>
         <span
@@ -98,6 +102,9 @@ export default {
   computed: {
     singleChoice() {
       return ![true, ''].includes(this.$attrs.multiple)
+    },
+    selectedOption() {
+      return this.singleChoice && this.options?.find((option) => option.value === this.value)
     },
     defaultSingleSuffix() {
       return (
@@ -250,8 +257,9 @@ export default {
       const context = this.widthCanvas.getContext('2d')
       context.font = textStyle.font
       const spacing = parseFloat(textStyle.letterSpacing) || 0
-      const selected = this.options.find((option) => option.value === this.value)
-      const label = String(selected?.label ?? text.textContent?.trim() ?? this.value ?? '')
+      const label = String(
+        this.selectedOption?.label ?? text.textContent?.trim() ?? this.value ?? ''
+      )
       const labelWidth = context.measureText(label).width + Array.from(label).length * spacing
       const accessories = ['.el-select__prefix', '.el-select__suffix']
         .map((selector) => this.$el.querySelector(selector)?.getBoundingClientRect().width || 0)
@@ -280,6 +288,17 @@ export default {
 <style>
 .settings-select {
   max-width: 100%;
+}
+
+.settings-select-logo {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  vertical-align: middle;
+}
+
+.settings-select-options .settings-select-logo {
+  margin-inline-end: 8px;
 }
 
 .settings-select .el-select__wrapper {

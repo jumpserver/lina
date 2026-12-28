@@ -87,21 +87,11 @@ function findTarget(root, entry) {
   return sectionHeading(root, entry)
 }
 
-function pageHeading(root, entry) {
-  const page = root.closest('.page')
-  const title = page?.querySelector('.page-title-wrap')
-  // Inline tabs replace the page title, including same-name page results.
-  if (entry.type === 'page' && visible(title)) return title
-  return (
-    page?.querySelector('.tab-page-more__trigger.is-active') ||
-    page?.querySelector('[role="tab"][aria-selected="true"]') ||
-    title
-  )
-}
-
 function showTarget(root, entry, keyboard) {
   const atTop = entry.type === 'tab' || entry.type === 'page'
-  const target = atTop ? pageHeading(root, entry) : findTarget(root, entry)
+  const target = atTop
+    ? root.closest('.page')?.querySelector('.page-title-trigger, .page-title-wrap')
+    : findTarget(root, entry)
   if (atTop || !target) {
     root.scrollTop = 0
   } else {
@@ -132,9 +122,7 @@ function showTarget(root, entry, keyboard) {
       inlineOutset = 0
     }
   }
-  // The tab label sets its own color. Keep keyboard focus on the tab itself.
-  const label = atTop && target.querySelector('.tab-page-label')
-  highlightSetting(label || target, { hold: 1200, inlineOutset })
+  highlightSetting(target, { hold: 1200, inlineOutset })
 }
 
 function contentReady(root, entry) {
@@ -193,7 +181,6 @@ function locateWhenReady(router, entry, keyboard, onReady) {
       frame = requestAnimationFrame(() => {
         cancel()
         if (!root.isConnected) return
-        pane?.dispatchEvent(new Event('reveal-tab'))
         showTarget(root, entry, keyboard)
         onReady?.()
       })

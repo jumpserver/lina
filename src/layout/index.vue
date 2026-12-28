@@ -8,7 +8,7 @@
     <div :class="{ 'fixed-header': fixedHeader }" class="disabled-when-print">
       <NavHeader
         :organization-enabled="showOrganization"
-        :show-organization="showOrganization && organizationPlacement === 'header'"
+        :show-organization="headerOrganization"
         @organization-placement="organizationPlacement = $event"
       />
     </div>
@@ -24,7 +24,8 @@
 </template>
 
 <script>
-import { reactive } from 'vue'
+import { computed, reactive } from 'vue'
+import { menuLocation, sidebarMenu } from './components/NavLeft/menuTree'
 import AppMain from './components/AppMain.vue'
 import NavHeader from './components/NavHeader/index.vue'
 import NavLeft from './components/NavLeft/index.vue'
@@ -39,18 +40,22 @@ export default {
     AppMain
   },
   provide() {
-    // Only sidebar links restore tabs. Direct links and history keep their own query.
+    // Active pages publish their resolved tabs per user and organization.
     const tabs = reactive(new Map())
     const key = (path) => {
       const { currentUser, currentOrg, preOrg } = this.$store.getters
       const org = currentOrg?.autoEnter ? preOrg || currentOrg : currentOrg
       return `${currentUser?.id}:${org?.id}:${path.replace(/\/+$/, '')}`
     }
+    const get = (path) => tabs.get(key(path))
+    const menu = computed(() => sidebarMenu(this, get))
     return {
       sidebarTabs: {
-        get: (path) => tabs.get(key(path)),
-        set(path, tab) {
-          if (tab) tabs.set(key(path), tab)
+        get,
+        getMenu: () => menu.value,
+        location: (item) => menuLocation(item, this.$route, get),
+        set(path, state) {
+          if (state) tabs.set(key(path), state)
           else tabs.delete(key(path))
         }
       }
@@ -65,6 +70,9 @@ export default {
   computed: {
     showOrganization() {
       return this.$route.meta?.showOrganization !== false && this.$hasLicense()
+    },
+    headerOrganization() {
+      return this.showOrganization && ['header', 'compact'].includes(this.organizationPlacement)
     },
     sidebar() {
       return this.$store.state.app.sidebar
@@ -81,11 +89,15 @@ export default {
       // return this.$store.state.settings.tagsView
     },
     classObj() {
+      const mobile = this.device === 'mobile'
+      // Only the mobile overlay needs to change the entire app shell on toggle.
       return {
-        hideSidebar: !this.sidebar.opened,
-        openSidebar: this.sidebar.opened,
-        withoutAnimation: this.sidebar.withoutAnimation,
-        mobile: this.device === 'mobile'
+        'has-header-organization': this.headerOrganization && !mobile,
+        'compact-organization': this.organizationPlacement === 'compact' && !mobile,
+        hideSidebar: mobile && !this.sidebar.opened,
+        openSidebar: mobile && this.sidebar.opened,
+        withoutAnimation: mobile && this.sidebar.withoutAnimation,
+        mobile
       }
     }
   },
@@ -125,11 +137,20 @@ export default {
   box-sizing: border-box;
 
   // 页面内各分区共用同一套间距，窄屏只在布局根上收紧一次。
+  --nav-control-height: 28px;
   --page-inline-padding: 20px;
   --page-content-top-padding: 12px;
   --page-content-bottom-padding: 22px;
   --page-section-gap: 8px;
   --sidebar-footer-height: 44px;
+
+  &.has-header-organization {
+    --page-title-inset: var(--page-heading-icon-inset);
+
+    &.compact-organization {
+      --page-title-inset: calc((var(--nav-control-height) - var(--page-title-icon-size)) / 2);
+    }
+  }
 
   &.mobile.openSidebar {
     position: fixed;

@@ -1,12 +1,68 @@
 <template>
   <div :class="{ 'no-title': noTitle, 'page--content-centered': pageContentCentered }" class="page">
     <PageHeading v-if="showHeading" class="disabled-when-print page-head">
-      <!-- Inline tabs and object headings supply their own icons through this slot. -->
       <slot name="title">
         <span v-if="iTitle && menuIcon" class="page-title-icon" aria-hidden="true">
           <svg-icon :icon-class="menuIcon" />
         </span>
-        <span class="page-title-wrap">{{ iTitle }}</span>
+        <h2 v-if="iTitle" class="page-title-path">
+          <template v-if="titleParents.length">
+            <span
+              v-button-tooltip.overflow="{ content: titleParents.join(' / ') }"
+              class="page-title-parent"
+            >
+              <template v-for="(parent, index) in titleParents" :key="index">
+                <span v-if="index" class="page-title-separator">/</span>{{ parent }}
+              </template>
+            </span>
+            <span class="page-title-separator">/</span>
+          </template>
+          <el-dropdown
+            v-if="menuHeading?.alternatives.length"
+            :key="menuHeading.index"
+            class="page-title-switch"
+            :trigger="titleTrigger"
+            :show-timeout="0"
+            :hide-timeout="150"
+            size="default"
+            :persistent="false"
+            v-bind="titleMenuProps"
+            popper-class="page-title-popper header-menu-popper"
+            @command="switchPage"
+          >
+            <button
+              type="button"
+              class="page-title-trigger"
+              @pointerenter="titleTrigger = $event.pointerType === 'mouse' ? 'hover' : 'click'"
+            >
+              <span v-button-tooltip.overflow="{ content: iTitle }" class="page-title-wrap">{{
+                iTitle
+              }}</span>
+            </button>
+            <template #dropdown>
+              <el-dropdown-menu class="page-title-options">
+                <el-dropdown-item
+                  v-for="item in menuHeading.alternatives"
+                  :key="item.index"
+                  :command="item"
+                  class="page-title-option"
+                >
+                  <img v-if="item.logo" :src="item.logo" class="option-icon" alt="" />
+                  <svg-icon
+                    v-else-if="item.icon"
+                    :icon-class="item.icon"
+                    class="option-icon"
+                    aria-hidden="true"
+                  />
+                  <span>{{ item.title }}</span>
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
+          <span v-else v-button-tooltip.overflow="{ content: iTitle }" class="page-title-wrap">{{
+            iTitle
+          }}</span>
+        </h2>
       </slot>
       <button v-if="headingHelp" v-button-tooltip="helpAction" v-bind="headingHelp">
         <svg-icon icon-class="page-info" />
@@ -54,6 +110,7 @@ import PageHeading from './PageHeading'
 import PageContent from './PageContent'
 import EnterpriseUpgradeMask from './EnterpriseUpgradeMask.vue'
 import UserConfirmDialog from '@/components/Apps/UserConfirmDialog/index.vue'
+import { bulkActionMenuProps } from '@/components/Table/actionMenu'
 import { DRAWER_HEADER_CONTEXT } from '@/components/Drawer/context'
 import { toSentenceCase } from '@/utils/common/index'
 import { isHelpVisible, saveHelpVisibility } from './helpVisibility'
@@ -99,6 +156,8 @@ export default {
     },
     // TabPage renders the same alert inside its own scrolling content.
     customHelp: Boolean,
+    // A local tab bar can render its own help button while sharing the same storage key.
+    hideHeadingHelp: Boolean,
     helpTab: {
       type: String,
       default: ''
@@ -113,7 +172,11 @@ export default {
     }
   },
   setup() {
-    return { drawerHeader: inject(DRAWER_HEADER_CONTEXT, null) }
+    return {
+      titleMenuProps: bulkActionMenuProps,
+      drawerHeader: inject(DRAWER_HEADER_CONTEXT, null),
+      sidebarTabs: inject('sidebarTabs', null)
+    }
   },
   data() {
     const drawer = unref(this.drawerContentRuntime)
@@ -124,6 +187,7 @@ export default {
       this.$route.meta?.fullPath ||
       this.$route.path
     return {
+      titleTrigger: 'hover',
       helpScope: `pageHelp:${owner}`
     }
   },
@@ -147,8 +211,17 @@ export default {
       }
       return title
     },
+    menuHeading() {
+      if (unref(this.drawerContentRuntime)?.isDrawer || this.keepTitleCase) return null
+      return this.sidebarTabs?.getMenu().heading
+    },
+    titleParents() {
+      const parents = this.menuHeading?.parents || []
+      // A default tab can have the same name as its parent menu.
+      return parents.filter((title, index) => title !== (parents[index + 1] || this.iTitle))
+    },
     menuIcon() {
-      return pageMenuIcon(this.$router, this.$route)
+      return this.menuHeading?.icon || pageMenuIcon(this.$router, this.$route)
     },
     isDashboard() {
       return this.$route.name === 'MyHome' || /\/dashboard\/?$/.test(this.$route.path)
@@ -182,7 +255,9 @@ export default {
       }
     },
     headingHelp() {
-      if (!this.helpButtonAttrs || this.helpTab || this.disabled || this.noTitle) return null
+      if (!this.helpButtonAttrs || this.hideHeadingHelp || this.disabled || this.noTitle) {
+        return null
+      }
       return {
         ...this.helpButtonAttrs,
         'aria-label': this.$t('Tip'),
@@ -202,6 +277,9 @@ export default {
     }
   },
   methods: {
+    switchPage(item) {
+      return this.$router.push(this.sidebarTabs.location(item))
+    },
     async toggleHelp() {
       const visible = !this.helpAlert
       saveHelpVisibility(this.helpStorageKey, visible)
@@ -272,9 +350,117 @@ export default {
   }
 }
 
+.page-title-icon {
+  display: inline-flex;
+  flex: none;
+  margin-inline-start: var(--page-title-inset, 0px);
+  margin-inline-end: var(--page-heading-icon-gap);
+  font-size: var(--page-title-icon-size);
+  color: var(--el-text-color-secondary);
+}
+
+.page-title-path {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+  font: inherit;
+}
+
+.page-title-parent,
 .page-title-wrap {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.page-title-path:has(> .page-title-parent) {
+  font-size: 15px;
+}
+
+.page-title-parent {
+  font-weight: 400;
+  color: var(--el-text-color-regular);
+}
+
+.page-title-separator {
+  flex: none;
+  margin-inline: 8px;
+  color: var(--el-text-color-placeholder);
+  font-weight: 400;
+}
+
+// Keep the current page legible while longer menu paths truncate first.
+.page-title-separator + :is(.page-title-wrap, .page-title-switch) {
+  flex: none;
+  max-width: calc(100% - 3em);
+  font-weight: 600;
+}
+
+.page-title-switch {
+  min-width: 0;
+  color: inherit;
+  font: inherit;
+  vertical-align: middle;
+}
+
+.page-title-trigger {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  height: 30px;
+  padding: 0 5px;
+  margin-inline-start: -5px;
+  gap: 8px;
+  border: 0;
+  border-radius: var(--list-corner-radius, 4px);
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+
+  &::after {
+    content: '';
+    flex: none;
+    border-inline: 3px solid transparent;
+    border-top: 4px solid var(--el-text-color-secondary);
+  }
+
+  &:hover,
+  &:focus-visible,
+  &[aria-expanded='true'] {
+    background-color: var(--page-heading-hover-bg);
+  }
+}
+
+.page-title-options {
+  width: max-content;
+  min-width: min(160px, 90vw);
+  padding: 8px;
+  max-width: calc(100vw - 20px);
+  max-height: min(60dvh, 420px);
+  overflow-y: auto;
+}
+
+.page-title-options :deep(.page-title-option) {
+  --el-dropdown-menuItem-hover-color: var(--el-text-color-primary);
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: var(--list-corner-radius, 4px);
+  font-size: 13px;
+  line-height: 18px;
+
+  .option-icon {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+  }
+
+  .svg-icon {
+    color: var(--el-text-color-regular);
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -284,15 +470,6 @@ export default {
     opacity: 0;
     pointer-events: none;
   }
-}
-
-.page-title-icon {
-  display: inline-flex;
-  flex: none;
-  margin-inline: var(--page-heading-icon-inset) var(--page-heading-icon-gap);
-  font-size: var(--page-heading-icon-size);
-  color: var(--page-heading-icon-color);
-  opacity: 0.75;
 }
 
 @media print {

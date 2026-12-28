@@ -5799,5 +5799,6 @@
   "LabelResourceSearchUnselected": "Unselected only",
   "LabelResourceUndo": "Undo",
   "LabelResourceUndoSelectAll": "Undo only the last Select all action",
-  "LabelResourceUndoClear": "Undo only the last Clear action"
+  "LabelResourceUndoClear": "Undo only the last Clear action",
+  "FilterACLs": "Filter ACLs"
 }

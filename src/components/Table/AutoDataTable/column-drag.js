@@ -64,6 +64,7 @@ export function startColumnDrag(header, event) {
     document.removeEventListener('touchmove', move, true)
     viewport.removeEventListener('scroll', schedule)
     delete marker.dataset.columnDrop
+    document.body.classList.remove('is-reordering-columns')
     delete table.dataset.reorderingColumns
     table.style.removeProperty('--column-drop-height')
   }
@@ -81,6 +82,8 @@ export function startColumnDrag(header, event) {
     return { order, movedProp }
   }
 
+  // Avoid a body-wide :has() selector invalidating unrelated rows on menu changes.
+  document.body.classList.add('is-reordering-columns')
   table.dataset.reorderingColumns = ''
   document.addEventListener('pointermove', move, true)
   document.addEventListener('touchmove', move, { capture: true, passive: true })

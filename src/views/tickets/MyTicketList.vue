@@ -1,23 +1,11 @@
 <template>
   <div>
     <BaseTicketList
+      :title="tabTitle"
       :url="url"
       :extra-ticket-action="tab === 'manual' ? extraTicketAction : { hasCreate: false }"
       @types-loaded="ticketTypes = $event"
-    >
-      <template #tableBefore>
-        <div class="ticket-list-filters">
-          <el-tabs v-model="tab" class="ticket-list-tabs">
-            <el-tab-pane v-for="item in filterTabs" :key="item.name" :name="item.name">
-              <template #label>
-                <svg-icon :icon-class="item.icon" />
-                {{ item.title }}
-              </template>
-            </el-tab-pane>
-          </el-tabs>
-        </div>
-      </template>
-    </BaseTicketList>
+    />
     <TicketTypeDrawer
       v-if="drawer"
       :drafts="drawer === 'drafts'"
@@ -34,6 +22,7 @@ import { getTicketCreateRoute } from './plugins/registry'
 import { mapGetters } from 'vuex'
 import { toSafeLocalDateStr } from '@/composables/useDateTime'
 import BaseTicketList from './BaseTicketList'
+import { useTicketTab } from './menuTabs'
 import TicketTypeDrawer from './components/TicketTypeDrawer'
 
 const TAB_FILTERS = {
@@ -48,9 +37,11 @@ export default {
     BaseTicketList,
     TicketTypeDrawer
   },
+  setup() {
+    return useTicketTab('MyTicketList')
+  },
   data() {
     return {
-      tab: 'manual',
       drawer: '',
       ticketTypes: [],
       recentDrafts: [],
@@ -59,14 +50,6 @@ export default {
     }
   },
   computed: {
-    filterTabs() {
-      return [
-        { name: 'manual', icon: 'nav-user', title: this.$t('TicketManualRequests') },
-        { name: 'system', icon: 'nav-bolt', title: this.$t('TicketSystemTriggered') },
-        { name: 'beneficiary', icon: 'nav-user-check', title: this.$t('TicketRequestedForMe') },
-        { name: 'all', icon: 'nav-grid', title: this.$t('TicketAllRequests') }
-      ]
-    },
     extraTicketAction() {
       const today = toSafeLocalDateStr(new Date()).split(' ')[0]
       const dropdown = this.recentDrafts.map((draft, index) => {
@@ -158,8 +141,6 @@ export default {
   }
 }
 </script>
-
-<style src="./ticket-list-tabs.css" scoped></style>
 
 <style lang="scss">
 .ticket-draft-menu.el-dropdown__popper {

@@ -84,6 +84,7 @@ const icons = {
   Vault: 'nav-lock',
   SSHCA: 'nav-award',
   Email: 'nav-mail',
+  Webhook: 'nav-link',
   MsgTemplate: 'nav-template',
   SMS: 'nav-message',
   Subscribe: 'nav-bell',

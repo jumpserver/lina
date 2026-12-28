@@ -16,6 +16,7 @@
 </template>
 
 <script>
+import { mcpTabs } from '@/views/profile/menuTabs'
 import TabPage from '@/layout/components/TabPage'
 import MCPConnectionGuide from '@/components/Apps/MCPConnectionGuide'
 import MCPUserClients from '@/components/Apps/MCPUserClients'
@@ -30,14 +31,7 @@ export default {
       return this.$store.getters.publicSettings
     },
     submenu() {
-      return [
-        {
-          name: 'MyMCPClients',
-          title: this.$t('MyMCPClients'),
-          helpTip: this.$t('MCPUserClientHelp')
-        },
-        { name: 'MCPDocumentation', title: this.$t('MCPAccessDocumentation') }
-      ]
+      return mcpTabs(this)
     }
   }
 }

@@ -1,16 +1,12 @@
 <template>
   <div :class="{ collapse: collapse }" class="sidebar-logo-container">
-    <transition name="sidebarLogoFade">
-      <a v-if="collapse" key="collapse" class="sidebar-logo-link" @click="handleClick">
-        <span v-if="isDefaultSymbol" role="img" aria-label="JumpServer">
-          <LogoSymbol class="sidebar-logo" />
-        </span>
-        <img v-else :src="logoSrc" alt="logo" class="sidebar-logo" />
-      </a>
-      <a v-else key="expand" class="sidebar-logo-link" @click="handleClick">
-        <img :src="logoTextSrc" alt="logo" class="sidebar-logo-text" />
-      </a>
-    </transition>
+    <a class="sidebar-logo-link" @click="handleClick">
+      <img v-if="!collapse" :src="logoTextSrc" alt="logo" class="sidebar-logo-text" />
+      <span v-else-if="isDefaultSymbol" role="img" aria-label="JumpServer">
+        <LogoSymbol class="sidebar-logo" />
+      </span>
+      <img v-else :src="logoSrc" alt="logo" class="sidebar-logo" />
+    </a>
   </div>
 </template>
 
@@ -68,15 +64,6 @@ export default {
 <style lang="scss" scoped>
 @use '@/styles/variables' as *;
 
-.sidebarLogoFade-enter-active {
-  transition: opacity 200ms ease-out;
-}
-
-.sidebarLogoFade-enter-from,
-.sidebarLogoFade-leave-to {
-  opacity: 0;
-}
-
 .sidebar-logo-container {
   position: relative;
   width: 100%;
@@ -109,17 +96,8 @@ export default {
     }
   }
 
-  &.collapse {
-    height: $headerHeight;
-    .sidebar-logo {
-      margin-right: 0;
-    }
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sidebarLogoFade-enter-active {
-    transition: none;
+  :deep(.logo-symbol-layer) {
+    animation: none;
   }
 }
 </style>

@@ -5893,5 +5893,6 @@
   "LabelResourceSearchUnselected": "Non sélectionnés uniquement",
   "LabelResourceUndo": "Annuler l’action",
   "LabelResourceUndoSelectAll": "Annuler uniquement la dernière sélection de tous les éléments",
-  "LabelResourceUndoClear": "Annuler uniquement le dernier effacement de la sélection"
+  "LabelResourceUndoClear": "Annuler uniquement le dernier effacement de la sélection",
+  "FilterACLs": "Règles de filtrage"
 }

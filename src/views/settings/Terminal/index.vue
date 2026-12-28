@@ -7,6 +7,7 @@
 </template>
 
 <script>
+import { terminalTabs } from '@/views/settings/menuTabs'
 import TabPage from '@/layout/components/TabPage'
 import Basic from './Base'
 import LunaSetting from './Luna'
@@ -31,57 +32,7 @@ export default {
     return {
       loading: true,
       activeMenu: 'Basic',
-      submenu: [
-        {
-          title: this.$t('TerminalSettings.Title'),
-          name: 'Basic'
-        },
-        {
-          title: this.$t('WebTerminal'),
-          name: 'LunaSetting'
-        },
-        {
-          title: this.$t('Components'),
-          name: 'TerminalList',
-          contentCentered: false,
-          hidden: () => !this.$hasPerm('terminal.view_terminal')
-        },
-        {
-          title: this.$t('ComponentMonitor'),
-          name: 'Monitor',
-          hidden: () => {
-            return !(this.$hasPerm('terminal.view_status') && this.$store.getters.hasValidLicense)
-          }
-        },
-        {
-          title: this.$t('Endpoints'),
-          name: 'EndpointList',
-          helpTip: this.$t('EndpointListHelpMessage'),
-          contentCentered: false,
-          hidden: () => {
-            return !this.$hasPerm('terminal.view_endpoint')
-          }
-        },
-        {
-          title: this.$t('EndpointRules'),
-          name: 'EndpointRuleList',
-          helpTip: this.$t('EndpointRuleListHelpMessage'),
-          contentCentered: false,
-          hidden: () => {
-            return !this.$hasPerm('terminal.view_endpointrule')
-          }
-        },
-        {
-          title: this.$t('ComponentLogs.Title'),
-          name: 'ComponentLog',
-          helpTip: this.$t('ComponentLogs.Help'),
-          contentCentered: false,
-          hidden: () => {
-            const { publicSettings, currentUserIsSuperAdmin } = this.$store.getters
-            return !publicSettings.LOKI_LOG_ENABLED || !currentUserIsSuperAdmin
-          }
-        }
-      ]
+      submenu: terminalTabs(this)
     }
   },
   computed: {

@@ -16,6 +16,7 @@
 </template>
 
 <script setup>
+import { fileTransferTabs } from './menuTabs'
 import { computed, onActivated, onDeactivated, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useStore } from 'vuex'
@@ -29,10 +30,7 @@ const store = useStore()
 const { t } = useI18n()
 const activeMenu = ref('AllTransfers')
 const active = ref(true)
-const submenu = computed(() => [
-  { name: 'AllTransfers', title: t('All') },
-  { name: 'AgentTransfers', title: t('AgentFileTransfers') }
-])
+const submenu = computed(() => fileTransferTabs(t))
 const orgId = computed(() => route.query.oid || store.getters.currentOrg?.id)
 const queryKeys = computed(() =>
   Object.keys(route.query).filter((key) => !['oid', 'tab'].includes(key))

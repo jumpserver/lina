@@ -5806,5 +5806,6 @@
   "LabelResourceSearchUnselected": "未選択のみ",
   "LabelResourceUndo": "元に戻す",
   "LabelResourceUndoSelectAll": "直前の全選択のみを元に戻す",
-  "LabelResourceUndoClear": "直前の選択解除のみを元に戻す"
+  "LabelResourceUndoClear": "直前の選択解除のみを元に戻す",
+  "FilterACLs": "フィルタールール"
 }

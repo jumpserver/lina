@@ -7,6 +7,7 @@
 </template>
 
 <script>
+import { taskTabs } from '@/views/settings/menuTabs'
 import TabPage from '@/layout/components/TabPage/index.vue'
 import TaskList from './TaskList.vue'
 import Clean from './Clean.vue'
@@ -17,19 +18,7 @@ export default {
   data() {
     return {
       activeMenu: 'TaskList',
-      submenu: [
-        {
-          title: this.$t('TaskList'),
-          name: 'TaskList',
-          contentCentered: false
-        },
-        {
-          title: this.$t('Cleaning'),
-          name: 'Clean',
-          helpTip: this.$t('CleanHelpText'),
-          hidden: !this.$hasPerm('settings.change_clean')
-        }
-      ]
+      submenu: taskTabs(this)
     }
   }
 }

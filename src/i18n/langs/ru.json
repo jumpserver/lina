@@ -5799,5 +5799,6 @@
   "LabelResourceSearchUnselected": "Только невыбранные",
   "LabelResourceUndo": "Отменить",
   "LabelResourceUndoSelectAll": "Отменить только последнее действие «Выбрать все»",
-  "LabelResourceUndoClear": "Отменить только последнее действие «Очистить»"
+  "LabelResourceUndoClear": "Отменить только последнее действие «Очистить»",
+  "FilterACLs": "Правила фильтрации"
 }

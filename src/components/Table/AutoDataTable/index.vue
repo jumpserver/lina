@@ -986,7 +986,7 @@ export default {
   display: none !important;
 }
 
-:global(body:has(th.is-column-draggable-header.sortable-ghost) *) {
+:global(body.is-reordering-columns *) {
   cursor: grabbing !important;
 }
 

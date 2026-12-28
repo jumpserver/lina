@@ -5800,5 +5800,6 @@
   "LabelResourceSearchUnselected": "Solo no seleccionados",
   "LabelResourceUndo": "Deshacer",
   "LabelResourceUndoSelectAll": "Deshacer solo la última selección de todos los recursos",
-  "LabelResourceUndoClear": "Deshacer solo la última eliminación de la selección"
+  "LabelResourceUndoClear": "Deshacer solo la última eliminación de la selección",
+  "FilterACLs": "Reglas de filtrado"
 }

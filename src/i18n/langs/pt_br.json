@@ -5800,5 +5800,6 @@
   "LabelResourceSearchUnselected": "Apenas não selecionados",
   "LabelResourceUndo": "Desfazer",
   "LabelResourceUndoSelectAll": "Desfazer apenas a última ação de selecionar tudo",
-  "LabelResourceUndoClear": "Desfazer apenas a última ação de limpar a seleção"
+  "LabelResourceUndoClear": "Desfazer apenas a última ação de limpar a seleção",
+  "FilterACLs": "Regras de filtragem"
 }
