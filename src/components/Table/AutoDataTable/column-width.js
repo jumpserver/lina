@@ -111,15 +111,48 @@ function getHeaderContentWidth(header) {
   return Math.ceil(width)
 }
 
-// Leave room for the other pinned columns and keep the divider reachable.
+// After selection and actions, reserve a third of the data viewport for
+// horizontal scrolling. With no scrolling columns the pins can use it all.
+function pinnedWidthBudget(width, hasScrollable) {
+  return hasScrollable ? Math.floor((width * 2) / 3) : width
+}
+
+// Clamp only the rendered copies. Saved widths still apply on a wider screen
+// or after unpinning. Keep small columns intact before sharing the remainder.
+export function fitPinnedColumns(columns, availableWidth) {
+  const pinned = columns.filter((col) => col.pinState?.pinned)
+  if (!pinned.length) return
+  for (const col of columns) {
+    if (col.fixed && !col.pinState?.pinned) availableWidth -= Number.parseFloat(col.width) || 0
+  }
+  let budget = pinnedWidthBudget(
+    availableWidth,
+    columns.some((col) => !col.fixed)
+  )
+  pinned.sort((a, b) => Number.parseFloat(a.width) - Number.parseFloat(b.width))
+  pinned.forEach((col, index) => {
+    const limit = Math.max(30, Math.floor(budget / (pinned.length - index)))
+    const width = Math.min(Number.parseFloat(col.width) || limit, limit)
+    col.width = `${width}px`
+    budget -= width
+  })
+}
+
+// A drag or double click should only move the chosen divider.
 export function getColumnWidthLimit(header) {
   const fixed = '.el-table-fixed-column--left, .el-table-fixed-column--right'
   if (!header.matches(fixed)) return Infinity
-  let limit = header.closest('.el-table').clientWidth
-  for (const sibling of header.parentElement.querySelectorAll(fixed)) {
-    if (sibling !== header) limit -= sibling.offsetWidth
+  const viewport = header.closest('.el-scrollbar__wrap') || header.closest('.el-table')
+  let available = viewport.clientWidth
+  let otherPins = 0
+  let hasScrollable = false
+  for (const cell of header.parentElement.cells) {
+    if (cell === header) continue
+    if (!cell.matches(fixed)) hasScrollable = true
+    else if (cell.classList.contains('is-pinned-column')) otherPins += cell.offsetWidth
+    else available -= cell.offsetWidth
   }
-  return limit
+  return Math.max(30, pinnedWidthBudget(available, hasScrollable) - otherPins)
 }
 
 // At the right scroll limit, shrinking the table would also shrink scrollLeft
@@ -167,8 +200,8 @@ export function getColumnWidthPreview(header, startWidth) {
 
 export function getColumnFitWidth(header, columnId) {
   const table = header.closest('.el-table')
-  let width = getHeaderContentWidth(header)
-  const limit = Math.max(width, getColumnWidthLimit(header))
+  const limit = getColumnWidthLimit(header)
+  let width = Math.min(getHeaderContentWidth(header), limit)
 
   // An explicit fit measures every rendered row, including fixed-width columns
   // and values beyond the sample and width limits used for initial layout.

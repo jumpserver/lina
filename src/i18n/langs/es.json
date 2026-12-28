@@ -5793,5 +5793,11 @@
   "TreeCountFailed": "Error al calcular las cantidades",
   "LabelFilterAllValues": "Todos los valores",
   "OfflineUser": "Cerrar la sesión del usuario",
-  "PersonalCredentialListHelpMessage": "Solo usted puede usar sus credenciales personales. Al volver a conectarse al mismo activo con el mismo protocolo, puede elegir una contraseña, una clave privada SSH o un token guardados.<br>Cree una credencial aquí o marque «Guardar credencial personal» en «Configuración de conexión» del terminal web. Si ya existe una credencial que coincide, la opción cambia a «Actualizar credencial personal»."
+  "PersonalCredentialListHelpMessage": "Solo usted puede usar sus credenciales personales. Al volver a conectarse al mismo activo con el mismo protocolo, puede elegir una contraseña, una clave privada SSH o un token guardados.<br>Cree una credencial aquí o marque «Guardar credencial personal» en «Configuración de conexión» del terminal web. Si ya existe una credencial que coincide, la opción cambia a «Actualizar credencial personal».",
+  "LabelResourceSearchScope": "Ámbito de búsqueda",
+  "LabelResourceSearchSelected": "Solo seleccionados",
+  "LabelResourceSearchUnselected": "Solo no seleccionados",
+  "LabelResourceUndo": "Deshacer",
+  "LabelResourceUndoSelectAll": "Deshacer solo la última selección de todos los recursos",
+  "LabelResourceUndoClear": "Deshacer solo la última eliminación de la selección"
 }

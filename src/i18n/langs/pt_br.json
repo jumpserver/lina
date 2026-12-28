@@ -5793,5 +5793,11 @@
   "TreeCountFailed": "Falha ao calcular os totais",
   "LabelFilterAllValues": "Todos os valores",
   "OfflineUser": "Desconectar usuário",
-  "PersonalCredentialListHelpMessage": "Somente você pode usar suas credenciais pessoais. Ao se reconectar ao mesmo ativo pelo mesmo protocolo, você pode escolher uma senha, uma chave privada SSH ou um token que já salvou.<br>Crie uma credencial aqui ou marque “Salvar credencial pessoal” em “Configuração da conexão” no terminal Web. Se já houver uma credencial correspondente, a opção muda para “Atualizar credencial pessoal”."
+  "PersonalCredentialListHelpMessage": "Somente você pode usar suas credenciais pessoais. Ao se reconectar ao mesmo ativo pelo mesmo protocolo, você pode escolher uma senha, uma chave privada SSH ou um token que já salvou.<br>Crie uma credencial aqui ou marque “Salvar credencial pessoal” em “Configuração da conexão” no terminal Web. Se já houver uma credencial correspondente, a opção muda para “Atualizar credencial pessoal”.",
+  "LabelResourceSearchScope": "Escopo da pesquisa",
+  "LabelResourceSearchSelected": "Apenas selecionados",
+  "LabelResourceSearchUnselected": "Apenas não selecionados",
+  "LabelResourceUndo": "Desfazer",
+  "LabelResourceUndoSelectAll": "Desfazer apenas a última ação de selecionar tudo",
+  "LabelResourceUndoClear": "Desfazer apenas a última ação de limpar a seleção"
 }

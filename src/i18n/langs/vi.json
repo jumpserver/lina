@@ -5795,5 +5795,11 @@
   "TreeCountFailed": "Không thể thống kê số lượng",
   "LabelFilterAllValues": "Tất cả giá trị",
   "OfflineUser": "Đăng xuất người dùng",
-  "PersonalCredentialListHelpMessage": "Chỉ bạn mới có thể sử dụng thông tin xác thực cá nhân của mình. Khi kết nối lại với cùng tài sản qua cùng giao thức, bạn có thể chọn mật khẩu, khóa riêng SSH hoặc mã thông báo đã lưu.<br>Tạo thông tin xác thực tại đây hoặc chọn “Lưu thông tin xác thực cá nhân” trong phần “Thiết lập kết nối” của thiết bị đầu cuối web. Nếu đã có thông tin xác thực phù hợp, tùy chọn này sẽ đổi thành “Cập nhật thông tin xác thực cá nhân”."
+  "PersonalCredentialListHelpMessage": "Chỉ bạn mới có thể sử dụng thông tin xác thực cá nhân của mình. Khi kết nối lại với cùng tài sản qua cùng giao thức, bạn có thể chọn mật khẩu, khóa riêng SSH hoặc mã thông báo đã lưu.<br>Tạo thông tin xác thực tại đây hoặc chọn “Lưu thông tin xác thực cá nhân” trong phần “Thiết lập kết nối” của thiết bị đầu cuối web. Nếu đã có thông tin xác thực phù hợp, tùy chọn này sẽ đổi thành “Cập nhật thông tin xác thực cá nhân”.",
+  "LabelResourceSearchScope": "Phạm vi tìm kiếm",
+  "LabelResourceSearchSelected": "Chỉ mục đã chọn",
+  "LabelResourceSearchUnselected": "Chỉ mục chưa chọn",
+  "LabelResourceUndo": "Hoàn tác",
+  "LabelResourceUndoSelectAll": "Chỉ hoàn tác lần chọn tất cả gần nhất",
+  "LabelResourceUndoClear": "Chỉ hoàn tác lần bỏ chọn tất cả gần nhất"
 }

@@ -486,7 +486,7 @@ defineExpose({ open })
   max-width: calc(100vw - 16px);
   padding: 0;
   border: 1px solid var(--el-border-color-lighter);
-  border-radius: var(--dialog-corner-radius, 4px);
+  border-radius: var(--dropdown-panel-radius);
   box-shadow: var(--el-box-shadow-light);
   overflow: hidden;
   text-align: start;
@@ -548,7 +548,7 @@ $secondary-size: 11px;
     align-items: center;
     justify-content: center;
     border: 0;
-    border-radius: 5px;
+    border-radius: var(--list-corner-radius, 4px);
     padding: 0;
     color: var(--el-text-color-regular);
     background-color: transparent;
@@ -575,7 +575,7 @@ $secondary-size: 11px;
     :deep(.el-input__wrapper) {
       height: calc(var(--column-row-height) - 2px);
       padding: 0 9px;
-      border-radius: 6px;
+      border-radius: var(--list-corner-radius, 4px);
       font-size: $content-size;
     }
 
@@ -693,7 +693,7 @@ $secondary-size: 11px;
     padding: 0;
     background: transparent;
     border: 0;
-    border-radius: 5px;
+    border-radius: var(--list-corner-radius, 4px);
   }
 
   &__grip {

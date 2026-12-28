@@ -52,6 +52,7 @@ import { getPreferenceColumns, isColumnDraggable, reorderColumnsByHeader } from 
 import { startColumnDrag } from './column-drag'
 import {
   captureColumnScroll,
+  fitPinnedColumns,
   fitTextColumnWidths,
   getRenderedColumnWidths,
   getSelectionColumnWidth,
@@ -197,6 +198,7 @@ export default {
     },
     pinningDisabled() {
       this.refreshPinningAvailability()
+      this.scheduleColumnFit()
     },
     sourceConfig(next, previous) {
       if (this.isDeactivated || !next.url) {
@@ -264,7 +266,10 @@ export default {
       if (this.loading) this.finishInitialLayout()
       // Keep the columns stable when only the tree visibility changes.
       const layout = this.getTreeColumnLayout?.(this.$el)
-      if (layout && layout === this.treeColumnLayout?.key) return
+      if (layout && layout === this.treeColumnLayout?.key) {
+        if (this.pinnedColumnProps.length) this.scheduleColumnFit(width)
+        return
+      }
       if (!layout && !this.treeColumnLayout && width === this.columnContainerWidth) return
       this.treeColumnLayout = layout ? { key: layout, width: 0 } : null
       this.columnContainerWidth = width
@@ -498,6 +503,11 @@ export default {
         }
         return col
       })
+      // The sidebar can change the live viewport without changing the layout key.
+      fitPinnedColumns(
+        naturalColumns,
+        (scrollViewport?.clientWidth || containerWidth) - selectionWidth
+      )
       // Before scrolling, a column may shrink to its header and rendered values.
       const floors = Object.fromEntries(
         naturalColumns.map((col) => [
@@ -918,6 +928,7 @@ export default {
 
       this.columnPinStorage?.set(this.pinnedColumnProps)
       this.refreshPinningAvailability()
+      this.scheduleColumnFit()
     },
     generatePopoverColumns() {
       const order = this.columnOrderStorage?.get()

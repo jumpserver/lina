@@ -204,7 +204,7 @@ export default {
 
   padding: 0;
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: var(--dropdown-panel-radius);
 
   .favorite-folder-picker__content {
     height: min(380px, calc(100dvh - 84px));

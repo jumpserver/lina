@@ -7,18 +7,12 @@
     :show-close="!saving"
     :disabled-status="saving"
     class="label-resources-dialog"
-    width="580px"
-    max-width="580px"
-    top="min(8vh, 82px)"
+    width="680px"
+    max-width="680px"
+    min-width="320px"
     @update:visible="close"
-    @opened="onOpened"
+    @opened="opened = true"
   >
-    <template #header="{ titleId, titleClass }">
-      <div class="label-resources__heading">
-        <h2 :id="titleId" :class="titleClass">{{ $t('BindResource') }}</h2>
-        <ILabel :label="label" />
-      </div>
-    </template>
     <div class="label-resources">
       <div
         v-if="loading || failed || !groups.length"
@@ -32,7 +26,7 @@
         <template v-else>{{ loading ? $t('Loading') : $t('NoData') }}</template>
       </div>
       <template v-else-if="current">
-        <div class="label-resources__toolbar">
+        <div ref="toolbar" class="label-resources__toolbar jms-form-controls">
           <GroupedResourceSelect
             ref="resourceSelect"
             :items="resourceTypes"
@@ -42,15 +36,26 @@
           />
           <el-input
             ref="search"
+            class="label-resources__search"
             v-model="current.query"
             :aria-label="$t('Search') + ' · ' + current.name"
+            aria-keyshortcuts="T"
             :placeholder="$t('Search')"
             :disabled="busy"
             clearable
           >
-            <template #prefix
-              ><el-icon><Search /></el-icon
-            ></template>
+            <template #prefix>
+              <el-icon v-button-tooltip="{ content: $t('Search'), shortcut: 'T' }">
+                <Search />
+              </el-icon>
+            </template>
+            <template #suffix>
+              <kbd v-if="!current.query" aria-hidden="true">T</kbd>
+              <template v-if="hasAvailableResources(current)">
+                <span class="label-resources__divider" aria-hidden="true" />
+                <LabelResourceSearchScope v-model="current.searchSide" :disabled="busy" />
+              </template>
+            </template>
           </el-input>
         </div>
         <div class="label-resources__panel">
@@ -61,6 +66,7 @@
               :label-id="label.id"
               :disabled="busy"
               :batch="batch"
+              @search-side="current.searchSide = $event"
               @bulk="applyAll"
               @toggle="toggle(current, $event)"
               @focus-search="$refs.search?.focus()"
@@ -73,27 +79,8 @@
       </div>
     </div>
     <template #footer>
-      <div
-        v-if="saving || editSummary || current?.beforeBulk"
-        class="label-resources__summary"
-        role="status"
-      >
-        <span v-if="saving">{{ $t('Processing') }} · {{ savingType }}</span>
-        <template v-else>
-          <span v-button-tooltip.overflow.verbatim="editSummary" class="label-resources__detail">
-            {{ editSummary }}
-          </span>
-          <span
-            v-button-tooltip.verbatim="editSummary"
-            class="label-resources__compact"
-            :aria-label="editSummary"
-          >
-            {{ compactSummary }}
-          </span>
-          <el-button v-if="current.beforeBulk" link :disabled="busy" @click="resetBulk(current)">
-            {{ $t('Reset') }}
-          </el-button>
-        </template>
+      <div class="label-resources__tag">
+        <ILabel :label="label" />
       </div>
       <el-button class="dialog-cancel-action" :disabled="saving" @click="close">
         {{ $t('Cancel') }}
@@ -101,6 +88,7 @@
       <el-button
         type="primary"
         :loading="saving"
+        :aria-label="saving ? $t('Processing') + ' · ' + savingType : undefined"
         :disabled="loading || failed || !!batch"
         @click="confirm"
       >
@@ -112,12 +100,14 @@
 
 <script>
 import Dialog from '@/components/Dialog'
+import { canUseSearchShortcut, isVisible } from '@/components/Settings/searchShortcut'
 import GroupedResourceSelect from '@/components/Form/FormFields/GroupedResourceSelect.vue'
 import ILabel from '@/components/Widgets/ILabel'
 import { searchScope } from '@/components/Table/searchScope'
 import { fieldIcon } from '@/components/Table/TagSearch/fieldIcon'
 import {
   changed,
+  hasAvailableResources,
   readGroups,
   resetBulk,
   saveGroup,
@@ -126,6 +116,7 @@ import {
   toggleResource
 } from './resourceBindings'
 import LabelResourceGroup from './LabelResourceGroup.vue'
+import LabelResourceSearchScope from './LabelResourceSearchScope.vue'
 
 // Use the same category as the console even when a type's own list
 // lives in Settings (platforms) or is hidden by the current role.
@@ -149,10 +140,17 @@ const listRoutes = {
 
 export default {
   name: 'LabelResourcesDialog',
-  components: { Dialog, ILabel, LabelResourceGroup, GroupedResourceSelect },
+  components: {
+    Dialog,
+    ILabel,
+    LabelResourceGroup,
+    GroupedResourceSelect,
+    LabelResourceSearchScope
+  },
   props: {
     label: { type: Object, required: true },
-    editable: Boolean
+    editable: Boolean,
+    openTypeMenu: Boolean
   },
   emits: ['close', 'updated'],
   data() {
@@ -173,19 +171,8 @@ export default {
     busy() {
       return this.saving || !!this.batch
     },
-    editSummary() {
-      if (!this.current) return ''
-      const { include, exclude } = this.current
-      const changes = []
-      if (include.size) changes.push(this.$t('Add') + ' ' + include.size)
-      if (exclude.size) changes.push(this.$t('Remove') + ' ' + exclude.size)
-      return changes.join(' · ')
-    },
-    compactSummary() {
-      const { include, exclude } = this.current
-      return [include.size && '+' + include.size, exclude.size && '−' + exclude.size]
-        .filter(Boolean)
-        .join(' ')
+    typeSelectorReady() {
+      return this.opened && !this.loading && !!this.current
     },
     resourceTypes() {
       return this.groups.map((group) => ({
@@ -202,19 +189,28 @@ export default {
     }
   },
   watch: {
+    // The resource types and the opening transition can finish in either order.
+    typeSelectorReady: {
+      flush: 'post',
+      handler(ready) {
+        if (ready) this.$refs.resourceSelect.focus({ open: this.openTypeMenu })
+      }
+    },
     scope() {
       this.$emit('close')
     }
   },
   mounted() {
     this.controller = new AbortController()
+    document.addEventListener('keydown', this.focusSearchShortcut)
     this.load()
   },
   beforeUnmount() {
+    document.removeEventListener('keydown', this.focusSearchShortcut)
     this.controller.abort()
   },
   methods: {
-    resetBulk,
+    hasAvailableResources,
     decorateType(group) {
       const name = listRoutes[group.model]
       const route = name && this.$router.hasRoute(name) ? this.$router.resolve({ name }) : null
@@ -245,7 +241,6 @@ export default {
         this.failed = true
       } finally {
         this.loading = false
-        if (this.opened && this.current) this.$nextTick(() => this.$refs.resourceSelect?.focus())
       }
     },
     close() {
@@ -253,9 +248,31 @@ export default {
       if (this.refresh) this.$emit('updated')
       this.$emit('close')
     },
-    onOpened() {
-      this.opened = true
-      this.$refs.resourceSelect?.focus()
+    focusSearchShortcut(event) {
+      if (
+        event.key?.toLowerCase() !== 't' ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey ||
+        event.shiftKey ||
+        this.busy
+      ) {
+        return
+      }
+      const toolbar = this.$refs.toolbar
+      if (!isVisible(toolbar)) return
+      // The non-editable resource selector receives focus when the dialog opens.
+      if (
+        !canUseSearchShortcut(event, {
+          owner: toolbar,
+          allowInput: toolbar.querySelector('.resource-type-select:not(.is-open) input'),
+          popover: '.resource-type-menu, .resource-search-scope-menu'
+        })
+      ) {
+        return
+      }
+      event.preventDefault()
+      this.$refs.search.focus()
     },
     selectResource(id) {
       this.current = this.groups.find((group) => group.id === id)
@@ -265,6 +282,7 @@ export default {
     },
     async applyAll(action) {
       if (this.busy) return
+      if (this.current.beforeBulk?.select === action.select) return resetBulk(this.current)
       const { signal } = this.controller
       this.batch = action.select ? 'select' : 'clear'
       try {
@@ -313,10 +331,49 @@ export default {
 </script>
 
 <style lang="scss">
-.el-dialog.label-resources-dialog .el-dialog__body {
-  padding: 16px 22px 18px;
-  @media (max-width: 460px) {
-    padding-inline: 12px;
+.el-dialog.dialog.label-resources-dialog {
+  container: resource-dialog / size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  --available-height: var(--dialog-visible-height, 100dvh);
+  height: clamp(300px, var(--available-height) - 32px, 630px);
+  max-height: max(260px, var(--available-height));
+
+  // Keep a small outside margin when even the minimum width would not fit.
+  @media (max-width: 352px) {
+    max-width: min(320px, 100vw - 16px);
+  }
+
+  .el-dialog__body {
+    padding: 16px 22px 18px;
+    @media (max-width: 460px) {
+      padding-inline: 16px;
+    }
+    > div {
+      height: 100%;
+    }
+  }
+  .el-dialog__footer {
+    padding-inline: 22px !important;
+  }
+  @container resource-dialog (height < 440px) {
+    .el-dialog__header,
+    .el-dialog__footer {
+      padding-block: 9px !important;
+    }
+    .el-dialog__body {
+      padding-block: 10px;
+    }
+  }
+  @container resource-dialog (height < 300px) {
+    .el-dialog__header,
+    .el-dialog__footer {
+      padding-block: 5px !important;
+    }
+    .el-dialog__body {
+      padding-block: 5px;
+    }
   }
 }
 .el-dialog.label-resources-dialog .dialog-footer {
@@ -327,9 +384,9 @@ export default {
   min-width: 0;
 }
 @media (max-width: 460px) {
-  .el-dialog.label-resources-dialog {
+  .el-dialog.dialog.label-resources-dialog {
     .el-dialog__footer {
-      padding-inline: 12px !important;
+      padding-inline: 16px !important;
     }
     .dialog-footer > .el-button {
       padding-inline: 7px;
@@ -342,51 +399,28 @@ export default {
 </style>
 
 <style scoped lang="scss">
+@use '@/styles/mixin';
+
 .label-resources {
+  --resource-column-gap: 16px;
+  // Let the collapsed handle sit outside the list without moving the toolbar.
+  margin-inline: calc(-1 * var(--resource-column-gap));
+  padding-inline: var(--resource-column-gap);
   display: flex;
   flex-direction: column;
-  height: clamp(180px, var(--dialog-visible-height, 100dvh) * 0.88 - 150px, 405px);
+  height: 100%;
   overflow: auto;
   gap: 12px;
+
+  @media (max-width: 460px) {
+    --resource-column-gap: 14px;
+  }
 
   &__toolbar {
     display: grid;
     flex: none;
-    grid-template-columns: clamp(108px, 32%, 166px) minmax(0, 1fr);
-    border: 1px solid var(--el-border-color);
-    border-radius: var(--list-corner-radius, 4px);
-    overflow: hidden;
-
-    &:hover {
-      border-color: var(--el-border-color-hover);
-    }
-
-    &:has(.el-input__wrapper.is-focus) {
-      border-color: var(--el-color-primary);
-    }
-
-    :deep(.el-select__wrapper),
-    :deep(.el-input__wrapper) {
-      min-height: 30px;
-      padding: 0 10px;
-      border-radius: 0;
-      box-shadow: none;
-      font-size: 13px;
-    }
-
-    :deep(.el-select__wrapper) {
-      gap: 8px;
-      border-inline-end: 1px solid var(--el-border-color);
-      background: var(--el-fill-color-light);
-      &:hover,
-      &.is-focused {
-        background: var(--el-fill-color);
-      }
-    }
-
-    :deep(.el-select__placeholder) {
-      color: var(--el-text-color-primary);
-    }
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--resource-column-gap);
 
     :deep(.el-select__prefix),
     :deep(.el-input__prefix) {
@@ -395,26 +429,51 @@ export default {
     }
   }
 
-  &__heading {
-    display: flex;
-    flex-wrap: nowrap;
-    align-items: center;
-    gap: 10px;
-    padding-inline-end: 34px;
-
-    h2 {
-      flex: none;
-      max-width: calc(100% - 86px);
-      margin: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+  &__search {
+    kbd {
+      @include mixin.search-shortcut-key;
     }
 
-    .resource-label {
-      --label-max-width: 100%;
+    &:focus-within kbd {
+      display: none;
+    }
+
+    :deep(.el-input__clear) {
+      order: -1;
     }
   }
+
+  &__divider {
+    @include mixin.search-action-divider;
+    margin-inline: 8px 5px;
+  }
+
+  @container resource-dialog (width < 400px) {
+    &__search {
+      --jms-input-padding-inline: 7px;
+
+      :deep(.el-input__prefix-inner > :last-child) {
+        margin-inline-end: 4px;
+      }
+
+      :deep(.el-input__suffix-inner > :first-child) {
+        margin-inline-start: 4px;
+      }
+    }
+
+    &__divider {
+      margin-inline: 4px 3px;
+    }
+  }
+
+  &__tag {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    margin-inline-end: 12px;
+    --label-max-width: 100%;
+  }
+
   &__message {
     flex: 1;
     display: flex;
@@ -425,47 +484,11 @@ export default {
   }
   &__panel {
     flex: 1;
-    min-height: 208px;
-    overflow: auto;
-    overscroll-behavior: contain;
+    min-height: 120px;
   }
   &__error {
     color: var(--el-color-danger);
     font-size: 12px;
-  }
-  &__summary {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-    margin-inline-end: auto;
-    padding-inline-end: 8px;
-    font-size: 12px;
-    color: var(--el-text-color-regular);
-    font-variant-numeric: tabular-nums;
-
-    span {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .el-button {
-      padding: 0;
-      font-size: inherit;
-      color: var(--el-color-primary);
-    }
-  }
-  &__compact {
-    display: none;
-  }
-  @media (max-width: 460px) {
-    &__compact {
-      display: inline;
-    }
-    &__detail {
-      display: none;
-    }
   }
 }
 </style>

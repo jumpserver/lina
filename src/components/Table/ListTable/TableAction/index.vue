@@ -1250,6 +1250,8 @@ export default {
 }
 </script>
 <style lang="scss" scoped>
+@use '@/styles/mixin';
+
 .table-action {
   display: flex;
   flex-direction: column;
@@ -1361,9 +1363,7 @@ export default {
           content: '';
           position: absolute;
           inset-inline-start: 0;
-          width: 1px;
-          height: 14px;
-          background: var(--table-control-border-color);
+          @include mixin.search-action-divider;
         }
         &:hover,
         &:focus-visible,

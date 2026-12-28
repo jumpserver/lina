@@ -99,7 +99,7 @@ import { autoUpdate } from '@floating-ui/dom'
 import { useLocale } from 'element-plus'
 import { useStore } from 'vuex'
 import { focusFromShortcut } from '@/components/Settings/inputModality'
-import { filterPopperOptions } from '@/components/Table/actionMenu'
+import { filterPopperOptions, menuReference } from '@/components/Table/actionMenu'
 import { columnChoices, loadColumnChoices } from '@/components/Table/columnFilters.js'
 import LabelSearch from '@/components/Table/ListTable/TableAction/LabelSearch.vue'
 import { choiceIcon, choiceLogo } from '@/components/Table/TagSearch/fieldIcon'
@@ -123,19 +123,10 @@ const { t: translateElement } = useLocale()
 const store = useStore()
 const popover = useTemplateRef('popover')
 const trigger = useTemplateRef('trigger')
-// Use the name for horizontal alignment and the taller hit area for the gap.
 const menuAnchor = computed(() => {
   const button = trigger.value
   const label = button?.closest('th')?.querySelector('.column-header-content > span')
-  if (!label) return button
-  return {
-    contextElement: button,
-    getBoundingClientRect() {
-      const { left, width } = label.getBoundingClientRect()
-      const { top, height } = button.getBoundingClientRect()
-      return new DOMRect(left, top, width, height)
-    }
-  }
+  return menuReference(button, label)
 })
 const search = useTemplateRef('search')
 const list = useTemplateRef('list')
@@ -318,7 +309,7 @@ function applySelection(values) {
 @use '@/styles/dropdown-menu' as menu;
 
 .el-popover.el-popper.column-filter-popper {
-  @include menu.panel(8px);
+  @include menu.panel;
   display: flex;
   min-width: min(144px, calc(100vw - 16px));
   max-width: calc(100vw - 16px);

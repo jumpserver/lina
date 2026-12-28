@@ -126,6 +126,8 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+@use '@/styles/mixin';
+
 .settings-catalog__search-inline {
   display: contents;
 }
@@ -176,12 +178,13 @@ export default {
 .settings-catalog__shortcut {
   padding: 0 5px;
   border: 1px solid var(--el-border-color-light);
-  border-radius: 5px;
+  border-radius: var(--list-corner-radius, 4px);
   background: var(--el-fill-color-light);
   color: var(--el-text-color-secondary);
   font-family: inherit;
   font-size: 12px;
   line-height: 16px;
+  @include mixin.search-shortcut-visibility;
 }
 
 .settings-catalog__search:focus-within .settings-catalog__shortcut {

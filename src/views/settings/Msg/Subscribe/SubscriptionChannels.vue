@@ -132,7 +132,7 @@ export default {
 @use '@/styles/mixin';
 
 .el-popper.subscription-channels-menu {
-  border-radius: 8px;
+  border-radius: var(--dropdown-panel-radius);
 }
 
 .subscription-channels-menu .el-select-dropdown {

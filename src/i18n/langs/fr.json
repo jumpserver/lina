@@ -5886,5 +5886,11 @@
   "TreeCountFailed": "Échec du comptage",
   "LabelFilterAllValues": "Toutes les valeurs",
   "OfflineUser": "Déconnecter l’utilisateur",
-  "PersonalCredentialListHelpMessage": "Vous seul pouvez utiliser vos identifiants personnels. Pour vous reconnecter au même actif avec le même protocole, vous pouvez choisir un mot de passe, une clé privée SSH ou un jeton déjà enregistré.<br>Créez vos identifiants ici ou cochez « Enregistrer les identifiants personnels » dans « Configuration de la connexion » du terminal web. Si des identifiants correspondent déjà, l’option devient « Mettre à jour les identifiants personnels »."
+  "PersonalCredentialListHelpMessage": "Vous seul pouvez utiliser vos identifiants personnels. Pour vous reconnecter au même actif avec le même protocole, vous pouvez choisir un mot de passe, une clé privée SSH ou un jeton déjà enregistré.<br>Créez vos identifiants ici ou cochez « Enregistrer les identifiants personnels » dans « Configuration de la connexion » du terminal web. Si des identifiants correspondent déjà, l’option devient « Mettre à jour les identifiants personnels ».",
+  "LabelResourceSearchScope": "Périmètre de recherche",
+  "LabelResourceSearchSelected": "Sélectionnés uniquement",
+  "LabelResourceSearchUnselected": "Non sélectionnés uniquement",
+  "LabelResourceUndo": "Annuler l’action",
+  "LabelResourceUndoSelectAll": "Annuler uniquement la dernière sélection de tous les éléments",
+  "LabelResourceUndoClear": "Annuler uniquement le dernier effacement de la sélection"
 }

@@ -20,34 +20,49 @@
         <button
           type="button"
           class="resource-group__bulk"
-          :disabled="disabled || loading || failed || !results.total || overLimit"
+          :disabled="disabled || (!canReset && (loading || failed || !results.total || overLimit))"
           :aria-label="action + ' · ' + group.name + ' · ' + bulkHint"
           :aria-busy="pending"
           @click="$emit('bulk', { select: !selected, total: results.total, count, rows })"
         >
           <el-icon v-if="pending" class="is-loading"><Loading /></el-icon>
-          <template v-else>{{ action }}</template>
+          {{ action }}
         </button>
       </span>
     </div>
     <div
       ref="list"
       class="resource-group__options"
+      :class="{ 'is-hover-paused': hoverOrigin }"
       role="group"
       :aria-label="title + ' · ' + group.name"
       :aria-busy="loading"
+      @pointermove.passive="resumeHover"
+      @pointerleave="hoverOrigin = null"
       @scroll.passive="fill"
       @wheel.passive="onWheel"
     >
-      <el-checkbox
+      <button
         v-for="item in items"
         :key="item.id"
-        :model-value="selected"
+        type="button"
+        class="resource-group__option"
         :disabled="disabled || !group.canRemove"
-        @change="toggle(item)"
+        :aria-label="
+          group.canRemove ? $t(selected ? 'Unbind' : 'Bind') + ' ' + item.name : item.name
+        "
+        @click="toggle(item, $event)"
       >
-        <span v-button-tooltip.overflow.verbatim="item.name">{{ item.name }}</span>
-      </el-checkbox>
+        <span v-button-tooltip.overflow.verbatim="item.name" class="resource-group__name">{{
+          item.name
+        }}</span>
+        <svg-icon
+          v-if="group.canRemove"
+          class="resource-group__binding-icon"
+          :icon-class="selected ? 'nav-tag-off' : 'nav-tag'"
+          aria-hidden="true"
+        />
+      </button>
       <span v-if="failed" class="resource-group__status">
         {{ $t('LoadFailed') }}
         <el-button link @click="load">{{ $t('Retry') }}</el-button>
@@ -60,7 +75,13 @@
 </template>
 
 <script>
-import { bulkLimit, pageSize, readResources, resourceOptions } from './resourceBindings'
+import {
+  bulkLimit,
+  pageSize,
+  readResources,
+  resourceOptions,
+  resourceQuery
+} from './resourceBindings'
 
 export default {
   name: 'LabelResourceOptions',
@@ -73,22 +94,39 @@ export default {
   },
   emits: ['toggle', 'focus-search', 'bulk'],
   data() {
-    return { rows: [], visible: pageSize, count: null, next: null, loading: false, failed: false }
+    return {
+      hoverOrigin: null,
+      rows: [],
+      visible: pageSize,
+      count: null,
+      next: null,
+      loading: false,
+      failed: false
+    }
   },
   computed: {
     search() {
-      return this.group.query.trim()
+      return resourceQuery(this.group, this.selected)
     },
     results() {
       return resourceOptions(this.group, this.selected, this.rows, this.count)
     },
+    canReset() {
+      return this.group.beforeBulk?.select === !this.selected
+    },
     action() {
+      if (this.pending || this.canReset) return this.$t('LabelResourceUndo')
       return this.selected ? this.$t('Clear') : this.$t('SelectAll')
     },
     overLimit() {
       return this.results.total > bulkLimit
     },
     bulkHint() {
+      if (this.canReset || this.pending) {
+        return this.selected
+          ? this.$t('LabelResourceUndoClear')
+          : this.$t('LabelResourceUndoSelectAll')
+      }
       return this.overLimit
         ? this.$t('LabelResourceBulkLimit', { limit: bulkLimit })
         : this.$t('LabelResourceAllPages')
@@ -105,13 +143,22 @@ export default {
   },
   watch: {
     search() {
+      if (this.canReset) this.group.beforeBulk = null
       return this.reset(true)
     },
     'group.revision'() {
       return this.reset()
     },
-    'items.length'() {
-      this.$nextTick(this.fill)
+    items: {
+      flush: 'post',
+      handler(items, previous) {
+        const first = items[0]
+        if (first && !previous.some((item) => item.id === first.id)) {
+          this.pendingScroll = 0
+          this.$refs.list.scrollTop = 0
+        }
+        if (items.length !== previous.length) this.fill()
+      }
     }
   },
   mounted() {
@@ -121,6 +168,9 @@ export default {
   },
   activated() {
     this.$nextTick(this.fill)
+  },
+  deactivated() {
+    this.hoverOrigin = null
   },
   beforeUnmount() {
     this.observer?.disconnect()
@@ -133,17 +183,34 @@ export default {
         this.$message.info(this.bulkHint)
       }
     },
-    toggle(item) {
-      const list = this.$refs.list
-      const index = [...list.querySelectorAll('input')].indexOf(document.activeElement)
-      const focused = index >= 0 && document.activeElement.matches(':focus-visible')
+    resumeHover({ clientX, clientY }) {
+      const origin = this.hoverOrigin
+      if (origin && Math.hypot(clientX - origin.x, clientY - origin.y) >= 4) {
+        this.hoverOrigin = null
+      }
+    },
+    showArrival(id) {
+      // A search on the receiving side can hide the moved item.
+      if (this.items[0]?.id !== id) return
+      const row = this.$refs.list.querySelector('.resource-group__option')
+      const highlight = { backgroundColor: 'var(--dropdown-hover-bg)' }
+      row?.animate([highlight, { ...highlight, offset: 0.2 }, {}], {
+        duration: 900,
+        easing: 'ease-out'
+      })
+    },
+    toggle(item, { currentTarget, detail, clientX, clientY }) {
+      const index = currentTarget.matches(':focus-visible') ? this.items.indexOf(item) : -1
+      // The next row will slide under the pointer without a new hover intent.
+      this.hoverOrigin = detail ? { x: clientX, y: clientY } : null
       this.$emit('toggle', { item, wasSelected: this.selected })
-      if (!focused) return
+      if (index < 0) return
+      // Restoring the last removal can unmount the entire available column.
+      if (!this.items.length) return this.$emit('focus-search')
       this.$nextTick(() => {
-        const next = list.querySelectorAll('input')
-        const target = next[index] || next[index - 1]
-        if (target) target.focus()
-        else this.$emit('focus-search')
+        const options = this.$refs.list?.querySelectorAll('.resource-group__option')
+        const target = options?.[index] || options?.[index - 1]
+        target?.focus()
       })
     },
     stop() {
@@ -233,6 +300,18 @@ export default {
 <style lang="scss" scoped>
 .resource-group {
   &__row {
+    --add-color: #10835c;
+    --remove-color: #c63e4e;
+    --action-color: var(--add-color);
+    --row-inset: 10px;
+    --icon-gap: 8px;
+    &.is-selected {
+      --action-color: var(--remove-color);
+    }
+    html.dark & {
+      --add-color: #47d6a2;
+      --remove-color: #ff818d;
+    }
     display: grid;
     min-width: 0;
     min-height: 0;
@@ -252,7 +331,7 @@ export default {
     padding-inline: 14px;
     height: 36px;
     line-height: 18px;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 500;
     color: var(--el-text-color-regular);
     border-bottom: 1px solid var(--el-border-color-lighter);
@@ -269,8 +348,6 @@ export default {
     flex: none;
     align-items: center;
     color: var(--el-text-color-secondary);
-    font-size: 12px;
-    line-height: 18px;
     font-weight: 400;
     font-variant-numeric: tabular-nums;
     &::before {
@@ -300,11 +377,9 @@ export default {
     font-size: 12px;
     font-weight: 400;
     line-height: 24px;
-    &:not(:disabled):is(:hover, :focus-visible) {
-      color: var(--el-color-primary);
-      .is-selected & {
-        color: var(--el-color-danger);
-      }
+    &:enabled:is(:hover, :focus-visible) {
+      text-decoration: underline;
+      text-underline-offset: 2px;
     }
     &:disabled {
       color: var(--el-text-color-placeholder);
@@ -326,29 +401,54 @@ export default {
     overflow-x: hidden;
     min-width: 0;
     min-height: 32px;
-    .el-checkbox {
+  }
+  &__option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--icon-gap);
+    min-width: 0;
+    height: 35px;
+    margin: 0;
+    padding: 0 var(--row-inset);
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--el-text-color-regular);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 20px;
+    text-align: start;
+    cursor: pointer;
+    .resource-group__name {
       min-width: 0;
-      height: 35px;
-      margin: 0;
-      padding: 0 10px;
-      border-radius: 4px;
-      &:hover,
-      &:has(:focus-visible) {
-        background: var(--dropdown-hover-bg);
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      overflow: hidden;
+    }
+    &:enabled:focus-visible,
+    .resource-group__options:not(.is-hover-paused) &:enabled:hover {
+      background: var(--dropdown-hover-bg);
+      .resource-group__binding-icon {
+        opacity: 1;
       }
-      :deep(.el-checkbox__label) {
-        min-width: 0;
-        color: var(--el-text-color-regular);
-        font-weight: 400;
-        font-size: 13px;
-        line-height: 20px;
-        > span {
-          display: block;
-          white-space: nowrap;
-          text-overflow: ellipsis;
-          overflow: hidden;
-        }
-      }
+    }
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+    &:disabled {
+      cursor: default;
+    }
+  }
+  &__binding-icon {
+    flex: none;
+    font-size: 12.6px;
+    color: var(--action-color);
+    pointer-events: none;
+    opacity: 0;
+    @media (prefers-reduced-motion: no-preference) {
+      transition: opacity 100ms ease-out;
     }
   }
   &__status {
@@ -387,11 +487,11 @@ export default {
   @media (max-width: 460px) {
     &__caption {
       padding-inline: 8px;
-      font-size: 12px;
       column-gap: 5px;
     }
-    &__options .el-checkbox {
-      padding-inline: 6px;
+    &__row {
+      --row-inset: 6px;
+      --icon-gap: 4px;
     }
   }
 }

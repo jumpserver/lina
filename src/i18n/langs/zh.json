@@ -5792,5 +5792,11 @@
   "TreeCountFailed": "数量统计失败",
   "LabelFilterAllValues": "全部值",
   "OfflineUser": "下线用户",
-  "PersonalCredentialListHelpMessage": "个人凭据仅供您本人使用。下次通过相同协议连接同一资产时，可直接选用已保存的密码、SSH 私钥或令牌。<br>您可以在此创建凭据，也可以在 Web 终端的「连接设置」中勾选「保存个人凭据」。已有匹配凭据时，该选项显示为「更新个人凭据」。"
+  "PersonalCredentialListHelpMessage": "个人凭据仅供您本人使用。下次通过相同协议连接同一资产时，可直接选用已保存的密码、SSH 私钥或令牌。<br>您可以在此创建凭据，也可以在 Web 终端的「连接设置」中勾选「保存个人凭据」。已有匹配凭据时，该选项显示为「更新个人凭据」。",
+  "LabelResourceSearchScope": "搜索范围",
+  "LabelResourceSearchSelected": "仅已选",
+  "LabelResourceSearchUnselected": "仅未选",
+  "LabelResourceUndo": "撤销",
+  "LabelResourceUndoSelectAll": "仅撤销上一次的全选",
+  "LabelResourceUndoClear": "仅撤销上一次的清除"
 }

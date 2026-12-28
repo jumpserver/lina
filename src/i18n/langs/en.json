@@ -5792,5 +5792,11 @@
   "TreeCountFailed": "Couldn’t load counts",
   "LabelFilterAllValues": "All values",
   "OfflineUser": "Log out user",
-  "PersonalCredentialListHelpMessage": "Only you can use your personal credentials. When you reconnect to the same asset over the same protocol, you can select a saved password, SSH private key, or token.<br>Create a credential here or select “Save personal credential” under “Connection setup” in the web terminal. If a matching credential exists, the option changes to “Update personal credential”."
+  "PersonalCredentialListHelpMessage": "Only you can use your personal credentials. When you reconnect to the same asset over the same protocol, you can select a saved password, SSH private key, or token.<br>Create a credential here or select “Save personal credential” under “Connection setup” in the web terminal. If a matching credential exists, the option changes to “Update personal credential”.",
+  "LabelResourceSearchScope": "Search scope",
+  "LabelResourceSearchSelected": "Selected only",
+  "LabelResourceSearchUnselected": "Unselected only",
+  "LabelResourceUndo": "Undo",
+  "LabelResourceUndoSelectAll": "Undo only the last Select all action",
+  "LabelResourceUndoClear": "Undo only the last Clear action"
 }

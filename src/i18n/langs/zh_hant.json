@@ -5797,5 +5797,11 @@
   "TreeCountFailed": "數量統計失敗",
   "LabelFilterAllValues": "所有值",
   "OfflineUser": "登出使用者",
-  "PersonalCredentialListHelpMessage": "個人憑據僅供您本人使用。下次透過相同通訊協定連接同一資產時，可直接選用已儲存的密碼、SSH 私鑰或權杖。<br>您可以在此建立憑據，也可以在 Web 終端的「連線設定」中勾選「儲存個人憑據」。已有相符的憑據時，該選項會顯示為「更新個人憑據」。"
+  "PersonalCredentialListHelpMessage": "個人憑據僅供您本人使用。下次透過相同通訊協定連接同一資產時，可直接選用已儲存的密碼、SSH 私鑰或權杖。<br>您可以在此建立憑據，也可以在 Web 終端的「連線設定」中勾選「儲存個人憑據」。已有相符的憑據時，該選項會顯示為「更新個人憑據」。",
+  "LabelResourceSearchScope": "搜尋範圍",
+  "LabelResourceSearchSelected": "僅已選",
+  "LabelResourceSearchUnselected": "僅未選",
+  "LabelResourceUndo": "復原",
+  "LabelResourceUndoSelectAll": "只復原上一次的全選",
+  "LabelResourceUndoClear": "只復原上一次的清除"
 }

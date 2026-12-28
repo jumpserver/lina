@@ -397,9 +397,7 @@ kbd.x-tree-tools__shortcut {
   color: var(--tree-muted-color);
   font: 500 10px/1 var(--tree-font-family);
 
-  @media screen and (max-width: 767px), (hover: none) and (pointer: coarse) {
-    display: none;
-  }
+  @include mixin.search-shortcut-visibility;
 }
 
 @keyframes tree-ring-rotate {

@@ -5799,5 +5799,11 @@
   "TreeCountFailed": "件数の集計に失敗しました",
   "LabelFilterAllValues": "すべての値",
   "OfflineUser": "ユーザーをログアウトさせる",
-  "PersonalCredentialListHelpMessage": "個人認証情報を使用できるのはご本人だけです。同じプロトコルで同じ資産に再接続するときに、保存済みのパスワード、SSH 秘密鍵、トークンを選択できます。<br>このページで認証情報を作成するか、Web 端末の「接続設定」で「個人認証情報を保存」にチェックを入れます。一致する認証情報がすでにある場合は「個人認証情報を更新」と表示されます。"
+  "PersonalCredentialListHelpMessage": "個人認証情報を使用できるのはご本人だけです。同じプロトコルで同じ資産に再接続するときに、保存済みのパスワード、SSH 秘密鍵、トークンを選択できます。<br>このページで認証情報を作成するか、Web 端末の「接続設定」で「個人認証情報を保存」にチェックを入れます。一致する認証情報がすでにある場合は「個人認証情報を更新」と表示されます。",
+  "LabelResourceSearchScope": "検索範囲",
+  "LabelResourceSearchSelected": "選択済みのみ",
+  "LabelResourceSearchUnselected": "未選択のみ",
+  "LabelResourceUndo": "元に戻す",
+  "LabelResourceUndoSelectAll": "直前の全選択のみを元に戻す",
+  "LabelResourceUndoClear": "直前の選択解除のみを元に戻す"
 }

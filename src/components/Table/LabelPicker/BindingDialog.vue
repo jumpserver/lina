@@ -245,7 +245,7 @@ export default {
     grid-template-rows: minmax(0, 1fr);
     align-items: end;
     overflow: clip;
-    border-radius: 6px;
+    border-radius: var(--dropdown-panel-radius);
     background: #30343a;
     box-shadow: 0 4px 12px rgb(0 0 0 / 18%);
 

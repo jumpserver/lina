@@ -73,7 +73,7 @@ html[data-theme='dark'] .screen-lock-surface {
   height: 28px;
   padding: 0 8px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--list-corner-radius, 4px);
   background: transparent;
   color: var(--el-text-color-regular);
   font-family: inherit;
@@ -117,7 +117,7 @@ html[data-theme='dark'] .screen-lock-surface {
   outline-offset: 2px;
 }
 .screen-lock-menu.el-popper {
-  border-radius: 8px;
+  border-radius: var(--dropdown-panel-radius, 8px);
   overflow: hidden;
 }
 .screen-lock-menu .el-dropdown-menu {

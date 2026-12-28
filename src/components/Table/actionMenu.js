@@ -1,4 +1,6 @@
-function actionMenuProps(align) {
+export function actionMenuProps(align, boundary) {
+  // Popper measures the inner edge. Include the border when aligning to a control.
+  const overflow = boundary ? { boundary, padding: -boundary.clientLeft } : { padding: 8 }
   return {
     placement: `bottom-${align}`,
     showArrow: false,
@@ -6,7 +8,7 @@ function actionMenuProps(align) {
       modifiers: [
         { name: 'offset', options: { offset: [0, 4] } },
         { name: 'flip', options: { fallbackPlacements: [`top-${align}`] } },
-        { name: 'preventOverflow', options: { padding: 8 } }
+        { name: 'preventOverflow', options: overflow }
       ]
     }
   }
@@ -14,6 +16,19 @@ function actionMenuProps(align) {
 
 export const bulkActionMenuProps = actionMenuProps('start')
 export const rowActionMenuProps = actionMenuProps('end')
+
+// Align the menu to the visible icon or label, keeping the gap below the full hit area.
+export function menuReference(trigger, target) {
+  if (!trigger || !target) return trigger
+  return {
+    contextElement: trigger,
+    getBoundingClientRect() {
+      const { left, width } = target.getBoundingClientRect()
+      const { top, height } = trigger.getBoundingClientRect()
+      return new DOMRect(left, top, width, height)
+    }
+  }
+}
 
 // Keep the configured order within each group.
 export function prepareActionMenu(actions) {

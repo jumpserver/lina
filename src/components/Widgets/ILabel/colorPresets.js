@@ -21,7 +21,11 @@ export const LABEL_COLORS = [
 // Two rows of eight 24px swatches, with 6px gaps and 11px per side.
 export const labelPalettePopover = {
   width: 'min(256px, calc(100vw - 16px))',
-  popperStyle: { padding: '10px', borderRadius: '8px', transition: 'none' },
+  popperStyle: {
+    padding: '10px',
+    borderRadius: 'var(--dropdown-panel-radius)',
+    transition: 'none'
+  },
   hideAfter: 0
 }
 

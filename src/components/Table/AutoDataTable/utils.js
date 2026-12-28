@@ -479,6 +479,9 @@ export class TableColumnsGenerator {
       delete col.minWidth
       col.fitWidth = false
     } else if (isAmountField) {
+      if (!col.formatterArgs?.preventClick || col.formatterArgs.onClick) {
+        col.className = this.appendClassName(col.className, 'amount-link-column')
+      }
       const configuredWidth = col.width ?? col.minWidth
       col.width = configuredWidth || `${getAmountColumnWidth(col)}px`
       delete col.minWidth

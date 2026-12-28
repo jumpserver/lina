@@ -148,6 +148,17 @@ $sidebar-row-inset: 2px;
   }
 }
 
+// The positioned table cell is the hit area. Keep the original link as the click target.
+@mixin cell-link-hit-area {
+  position: static;
+
+  &::before {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+}
+
 @mixin search-input-action(
   $color: var(--el-text-color-secondary),
   $hover-bg: var(--el-fill-color)
@@ -190,4 +201,28 @@ $sidebar-row-inset: 2px;
   border-radius: var(--list-corner-radius, 4px);
   background-color: var(--el-fill-color-light);
   box-shadow: inset 0 -1px 0 var(--el-border-color-lighter);
+}
+
+@mixin search-shortcut-visibility {
+  @media (max-width: 767px), (hover: none), (any-pointer: coarse) {
+    display: none;
+  }
+}
+
+@mixin search-shortcut-key {
+  @include search-shortcut;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  @include search-shortcut-visibility;
+}
+
+@mixin search-action-divider {
+  width: 1px;
+  height: 14px;
+  background: var(--table-control-border-color);
 }

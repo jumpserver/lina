@@ -2092,6 +2092,20 @@ export default {
     display: block;
   }
 
+  // The next header scrolls underneath the pinned edge, so it cannot own
+  // the right half of this handle. Anchor both halves to the sticky header.
+  :deep(th.is-pinned-column.is-last-column.is-column-resizable-header > .cell) {
+    position: static;
+  }
+
+  :deep(th.is-pinned-column.is-last-column.is-column-resizable-header:not(:last-child))
+    .column-resize-handle.is-end {
+    display: block;
+    right: -8px;
+    width: 16px;
+    z-index: 1;
+  }
+
   @media (max-width: 991px), (any-pointer: coarse) {
     // Anchor both halves to the full header, leaving the label free to scroll.
     :deep(th.is-column-resizable-header > .cell),

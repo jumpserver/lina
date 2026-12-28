@@ -11,6 +11,7 @@
 
 :root {
   --dropdown-inset: #{dropdown.$padding-x};
+  --dropdown-panel-radius: 8px;
 }
 
 body {
@@ -440,7 +441,7 @@ input[type='file'] {
 }
 
 .el-pagination {
-  --el-pagination-border-radius: var(--list-compact-radius, 3px);
+  --el-pagination-border-radius: var(--list-corner-radius, 4px);
   overflow: auto;
 
   .el-pagination__sizes .el-select__wrapper {
@@ -448,9 +449,36 @@ input[type='file'] {
   }
 }
 
+// Target the panel and its painted surface, keeping controls and menu items at 4px.
+.el-popper:is(
+  .el-dropdown__popper,
+  .el-select__popper,
+  .el-autocomplete__popper,
+  .el-cascader__dropdown,
+  .el-picker__popper,
+  .el-color-picker__panel,
+  .el-mention__popper,
+  .el-table-filter,
+  .dropdown-panel
+) {
+  --el-popper-border-radius: var(--dropdown-panel-radius);
+  border-radius: var(--dropdown-panel-radius);
+}
+
+.el-dropdown__popper .el-dropdown-menu,
+.el-select__popper .el-select-dropdown,
+.el-autocomplete__popper .el-autocomplete-suggestion,
+.el-picker__popper .el-time-panel {
+  border-radius: var(--dropdown-panel-radius);
+}
+
+.el-popper.el-cascader__dropdown,
+.el-cascader__dropdown .el-cascader-panel {
+  --el-cascader-menu-radius: var(--dropdown-panel-radius);
+}
+
 .el-popper.list-page-size-options {
   --page-size-option-height: 26px;
-  border-radius: 6px;
 
   @media (any-pointer: coarse) {
     --page-size-option-height: 32px;
@@ -544,7 +572,6 @@ input[type='file'] {
   overflow: auto;
   overscroll-behavior: contain;
   border: 1px solid var(--el-border-color-light);
-  border-radius: var(--list-corner-radius, 4px);
   background: var(--el-bg-color-overlay);
   box-shadow: 0 2px 8px rgb(31 35 40 / 9%);
 
@@ -887,6 +914,24 @@ input[type='file'] {
     padding: 6px 0;
   }
 
+  td.amount-link-column .el-link:not(.is-disabled) {
+    @include mixin.cell-link-hit-area;
+
+    // Keep the value's own popover target above the extended click area.
+    .el-link__inner {
+      position: relative;
+    }
+
+    &::after {
+      display: none;
+    }
+
+    &:is(:hover, :focus-visible) .el-link__inner {
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+  }
+
   th:not(:first-child):not(:last-child) > .cell,
   td:not(:first-child):not(:last-child) > .cell {
     padding-left: 8px;
@@ -1184,7 +1229,6 @@ a.el-link.el-link--info.is-hover-underline:hover:after {
 
   .el-dropdown-menu {
     padding: 8px var(--dropdown-inset);
-    border-radius: 4px;
   }
 
   .el-dropdown-menu__item {

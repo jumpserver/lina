@@ -620,6 +620,8 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+@use '@/styles/mixin';
+
 .global-search {
   position: relative;
   display: flex;
@@ -688,6 +690,7 @@ export default {
       user-select: none;
       pointer-events: none;
       line-height: 1;
+      @include mixin.search-shortcut-visibility;
 
       kbd {
         display: grid;
@@ -835,6 +838,7 @@ export default {
     color: var(--el-text-color-secondary);
     font-size: 12px;
     line-height: 20px;
+    @include mixin.search-shortcut-visibility;
 
     kbd {
       display: inline-block;

@@ -261,6 +261,8 @@ export default {
 </script>
 
 <style scoped lang="scss">
+@use '@/styles/mixin';
+
 .subscription-page {
   min-width: 0;
   overflow: clip;
@@ -310,6 +312,7 @@ export default {
   }
 
   .subscription-rule__count {
+    position: relative;
     padding-inline: 0;
   }
 
@@ -397,14 +400,15 @@ export default {
   font: inherit;
   font-variant-numeric: tabular-nums;
   text-align: start;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 2px;
   cursor: pointer;
 
-  &:enabled:hover {
-    background: var(--el-bg-color);
-    box-shadow: inset 0 0 0 1px var(--el-border-color);
+  &:enabled {
+    @include mixin.cell-link-hit-area;
+
+    &:is(:hover, :focus-visible) {
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
   }
 
   &:disabled {

@@ -3,6 +3,7 @@
     <el-popover
       v-model:visible="open"
       trigger="click"
+      popper-class="dropdown-panel"
       placement="bottom-start"
       :width="360"
       :teleported="false"
@@ -182,7 +183,7 @@ export default {
   height: 56px;
   padding: 5px;
   border-style: dashed;
-  border-radius: 6px;
+  border-radius: var(--list-corner-radius, 4px);
 }
 .platform-icon-preview :deep(> span) {
   width: 100%;

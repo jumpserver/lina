@@ -826,7 +826,7 @@ export default {
 
 .node-search-popper.el-popper {
   --x-tree-body-inline-padding: var(--dropdown-inset);
-  --node-search-border-radius: 8px;
+  --node-search-border-radius: var(--dropdown-panel-radius);
 
   max-width: calc(100vw - 24px);
   padding: 0;
