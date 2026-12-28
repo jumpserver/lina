@@ -30,9 +30,16 @@ export default {
       headerActions: {
         hasCreate: false,
         hasMoreActions: true,
-        hasBulkDelete: true,
-        canBulkDelete: true,
-        performBulkDelete: this.removeSelected,
+        hasBulkDelete: false,
+        extraMoreActions: [
+          {
+            name: 'actionDeleteSelected',
+            title: this.$t('DeleteSelected'),
+            icon: 'action-delete',
+            can: ({ selectedRows }) => selectedRows.length > 0,
+            callback: this.removeSelected
+          }
+        ],
         hasImport: false,
         hasExport: false,
         hasColumnSetting: false,
@@ -145,16 +152,24 @@ export default {
     displayName(row) {
       return this.isTemplate ? row.name : row.title || this.$t('TicketUntitled')
     },
-    async removeSelected(selectedRows) {
-      const ids = selectedRows.map(({ id }) => id)
-      await this.$axios.delete(url, { data: { kind: this.kind, ids } })
-      this.$emit('deleted')
-      this.$refs.table?.dataTable?.dataTable?.correctPage(ids.length)
+    removeSelected({ selectedRows, reloadTable }) {
+      const forms = selectedRows.map(({ id, date_updated }) => ({ id, date_updated }))
+      const message = `${this.$t('DeleteWarningMsg')} ${forms.length} ${this.$t('Rows')} ?`
+      return this.confirmDelete(message, url, { kind: this.kind, forms }, reloadTable)
     },
-    async remove({ row, reload }) {
-      const message = this.isTemplate ? 'TicketDeleteTemplateConfirm' : 'TicketDeleteDraftConfirm'
+    remove({ row, reload }) {
+      const key = this.isTemplate ? 'TicketDeleteTemplateConfirm' : 'TicketDeleteDraftConfirm'
+      const message = this.$t(key, { name: this.displayName(row) })
+      return this.confirmDelete(
+        message,
+        `${url}${row.id}/`,
+        { date_updated: row.date_updated },
+        reload
+      )
+    },
+    async confirmDelete(message, path, data, reload) {
       try {
-        await this.$confirm(this.$t(message, { name: this.displayName(row) }), this.$t('Confirm'), {
+        await this.$confirm(message, this.$t('Confirm'), {
           type: 'warning',
           confirmButtonText: this.$t('Delete'),
           confirmButtonClass: 'el-button--danger'
@@ -164,13 +179,14 @@ export default {
       }
       this.deleting = true
       try {
-        await this.$axios.delete(`${url}${row.id}/`)
-        this.$message.success(this.$t('DeleteSuccess'))
+        await this.$axios.delete(path, { data })
+        this.$message.success(this.$t(data.forms ? 'BulkDeleteSuccessMsg' : 'DeleteSuccess'))
         this.$emit('deleted')
-        this.$refs.table?.dataTable?.dataTable?.correctPage()
+        this.$refs.table?.dataTable?.dataTable?.correctPage(data.forms?.length)
         reload()
-      } catch {
-        // The request interceptor displays the error. Keep the row available to retry.
+      } catch (error) {
+        // The request interceptor shows the conflict. Require a new confirmation on fresh rows.
+        if (error.response?.status === 409) reload()
       } finally {
         this.deleting = false
       }
