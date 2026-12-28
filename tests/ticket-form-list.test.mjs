@@ -141,6 +141,10 @@ function savedList(kind, plugins = []) {
   return vm
 }
 
+function deleteSelected(vm) {
+  return vm.headerActions.extraMoreActions.find((item) => item.name === 'actionDeleteSelected')
+}
+
 test('shared lists keep draft and template columns, search and selection independent', () => {
   const row = { type: 'view_secret', title: 'Request', name: 'Saved' }
   const plugins = [{ type: row.type, label: 'View secret' }]
@@ -155,8 +159,10 @@ test('shared lists keep draft and template columns, search and selection indepen
     assert.deepEqual(vm.config.extraQuery, { kind: vm.kind })
     assert.equal(vm.config.hasSelection, true)
     assert.equal(vm.headerActions.hasMoreActions, true)
-    assert.equal(vm.headerActions.hasBulkDelete, true)
-    assert.equal(vm.headerActions.canBulkDelete, true)
+    assert.equal(vm.headerActions.hasBulkDelete, false)
+    const remove = deleteSelected(vm)
+    assert.equal(remove.can({ selectedRows: [] }), false)
+    assert.equal(remove.can({ selectedRows: [row] }), true)
     assert.equal(vm.config.persistSelection, false)
     assert.equal(vm.headerActions.searchConfig.getUrlQuery, false)
     assert.equal(vm.headerActions.searchConfig.alignFieldMenuRight, true)
@@ -197,60 +203,79 @@ test('unavailable forms cannot be opened but can still be deleted', () => {
   assert.equal(actions.extraActions[0].can({ row }), false)
 })
 
-test('confirmed deletion corrects the shared table page before refreshing the filtered list', async () => {
+function deletion(kind, bulk) {
+  const vm = savedList(kind)
   const calls = []
-  const vm = savedList('draft')
-  const row = { id: 'draft-1', title: 'Maintenance' }
-  const payload = { row, reload: () => calls.push('reload') }
-  vm.$refs = { table: { dataTable: { dataTable: { correctPage: () => calls.push('correct') } } } }
-  vm.$axios = { delete: async (url) => calls.push(url) }
-  vm.$emit = (event) => calls.push(event)
-  vm.$message = { success: () => {} }
-  vm.$confirm = async () => {
-    throw new Error('cancel')
-  }
-  const remove = vm.config.columnsMeta.actions.formatterArgs.onDelete
-  await remove(payload)
-  assert.deepEqual(calls, [])
-  vm.$confirm = async () => {}
-  await remove(payload)
-  assert.deepEqual(calls, ['/api/v1/tickets/ticket-forms/draft-1/', 'deleted', 'correct', 'reload'])
-  assert.equal(vm.deleting, false)
-})
-
-test('More actions deletes only checked forms of the current kind and corrects the page', async () => {
-  for (const kind of ['draft', 'template']) {
-    const vm = savedList(kind)
-    const calls = []
-    vm.$refs = {
-      table: { dataTable: { dataTable: { correctPage: (count) => calls.push(count) } } }
-    }
-    vm.$axios = { delete: async (url, config) => calls.push([url, config.data]) }
-    vm.$emit = (event) => calls.push(event)
-    await vm.headerActions.performBulkDelete([{ id: 'a' }, { id: 'b' }])
-    assert.deepEqual(calls, [
-      ['/api/v1/tickets/ticket-forms/', { kind, ids: ['a', 'b'] }],
-      'deleted',
-      2
-    ])
-  }
-})
-
-test('failed bulk deletion leaves the page and draft count unchanged', async () => {
-  const vm = savedList('draft')
-  vm.$axios = {
-    delete: async () => {
-      throw new Error('Not found')
-    }
-  }
-  vm.$emit = () => assert.fail('unexpected deletion event')
+  const rows = [
+    { id: 'a', title: 'Maintenance', name: 'Daily', date_updated: '2026-12-18T10:00:00.123456Z' },
+    { id: 'b', title: 'Audit', name: 'Weekly', date_updated: '2026-12-18T10:00:00.123457Z' }
+  ]
+  const reload = () => calls.push('reload')
   vm.$refs = {
-    table: {
-      dataTable: { dataTable: { correctPage: () => assert.fail('unexpected page change') } }
-    }
+    table: { dataTable: { dataTable: { correctPage: (count = 1) => calls.push(count) } } }
   }
-  await assert.rejects(vm.headerActions.performBulkDelete([{ id: 'missing' }]), /Not found/)
-})
+  vm.$emit = (event) => calls.push(event)
+  vm.$message = { success: () => calls.push('success') }
+  const run = () =>
+    bulk
+      ? deleteSelected(vm).callback({ selectedRows: rows, reloadTable: reload })
+      : vm.config.columnsMeta.actions.formatterArgs.onDelete({ row: rows[0], reload })
+  return { vm, rows, calls, run }
+}
+
+for (const bulk of [false, true]) {
+  const action = bulk ? 'bulk deletion' : 'single deletion'
+
+  test(`${action} sends only the confirmed form versions and corrects the page before reload`, async () => {
+    for (const kind of ['draft', 'template']) {
+      const { vm, rows, calls, run } = deletion(kind, bulk)
+      const forms = rows.map(({ id, date_updated }) => ({ id, date_updated }))
+      vm.$axios = { delete: async (url, config) => calls.push([url, config?.data]) }
+      vm.$confirm = async () => {
+        throw new Error('cancel')
+      }
+      await run()
+      assert.deepEqual(calls, [])
+      const confirmation = Promise.withResolvers()
+      vm.$confirm = () => confirmation.promise
+      const pending = run()
+      assert.deepEqual(calls, [])
+      rows[0].id = 'replacement'
+      rows[0].date_updated = '2026-12-19T10:00:00.000000Z'
+      rows.pop()
+      confirmation.resolve()
+      await pending
+      const url = '/api/v1/tickets/ticket-forms/'
+      assert.deepEqual(calls, [
+        bulk ? [url, { kind, forms }] : [url + 'a/', { date_updated: forms[0].date_updated }],
+        'success',
+        'deleted',
+        bulk ? 2 : 1,
+        'reload'
+      ])
+      assert.equal(vm.deleting, false)
+    }
+  })
+
+  test(`${action} reloads once on conflict and leaves other errors alone`, async () => {
+    const { vm, calls, run } = deletion('draft', bulk)
+    vm.$confirm = async () => {}
+    for (const status of [409, 500, undefined]) {
+      vm.$axios = {
+        delete: async () => {
+          calls.push('delete')
+          const error = new Error('Failed')
+          if (status) error.response = { status }
+          throw error
+        }
+      }
+      await run()
+      assert.deepEqual(calls, status === 409 ? ['delete', 'reload'] : ['delete'])
+      assert.equal(vm.deleting, false)
+      calls.length = 0
+    }
+  })
+}
 
 test('draft and template searches offer the displayed text field and available ticket types only', async () => {
   const metadata = {
