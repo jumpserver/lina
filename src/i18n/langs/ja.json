@@ -2945,11 +2945,8 @@
   "ExecutionStatusRecoveryFailed": "接続が中断され、状態の復元がタイムアウトしました。実行履歴で最終状態を確認してください。",
   "WebScriptExampleTitle": "スクリプト例を表示",
   "WebScriptExampleHelp": "同一サイトへのログイン例です。対象セレクターをページに合わせて調整してください。optional を false に設定すると、interactive は検証領域が表示されるまで待機します。検証を完了してから「インタラクションを完了」をクリックして続行します。手動検証が不要な場合は、このステップを削除してください。",
-  "NewFound": "新規検出",
   "LastChangeTime": "最終変更日時",
-  "RepeatPassword": "パスワードの確認",
   "PlatformPackage": "プラットフォームパッケージ",
-  "LeakPassword": "漏えいパスワード",
   "NoCloudImportCandidates": "クラウド資産の検出が完了しました。インポートする候補資産はありません。",
   "DiscoveryFinishedWithIssues": "クラウド資産の検出が終了しました。一部のリージョンまたはリソースに問題があります。",
   "AuditReportCenter": "監査レポート",
@@ -5396,7 +5393,8 @@
   "PasswordPeers": {
     "ScanMatches": "検査時に同じパスワードを使用していた他のアカウント",
     "Rescan": "再検査すると確認できます。",
-    "NoneVisible": "表示できる他のアカウントはありません。"
+    "NoneVisible": "表示できる他のアカウントはありません。",
+    "ViewAccounts": "同じパスワードを使用するアカウントを表示"
   },
   "ReportMail": {
     "Subscriptions": "レポート購読",
@@ -5800,5 +5798,8 @@
   "TreeCountFailed": "件数の集計に失敗しました",
   "LabelFilterAllValues": "すべての値",
   "OfflineUser": "ユーザーをログアウトさせる",
-  "PersonalCredentialListHelpMessage": "個人認証情報を使用できるのはご本人だけです。同じプロトコルで同じ資産に再接続するときに、保存済みのパスワード、SSH 秘密鍵、トークンを選択できます。<br>このページで認証情報を作成するか、Web 端末の「接続設定」で「個人認証情報を保存」にチェックを入れます。一致する認証情報がすでにある場合は「個人認証情報を更新」と表示されます。"
+  "PersonalCredentialListHelpMessage": "個人認証情報を使用できるのはご本人だけです。同じプロトコルで同じ資産に再接続するときに、保存済みのパスワード、SSH 秘密鍵、トークンを選択できます。<br>このページで認証情報を作成するか、Web 端末の「接続設定」で「個人認証情報を保存」にチェックを入れます。一致する認証情報がすでにある場合は「個人認証情報を更新」と表示されます。",
+  "RiskFirstDetected": "初回検出：{risk}",
+  "RiskDetectedAgain": "再検出：{risk}",
+  "RiskReview": "リスクの確認"
 }

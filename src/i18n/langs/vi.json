@@ -3597,7 +3597,6 @@
   "LatestExecution": "Lần thực thi gần nhất",
   "LatestRotationReceipts": "Biên nhận sự kiện luân chuyển gần nhất",
   "LatestSuccess": "Lần thành công gần nhất",
-  "LeakPassword": "Mật khẩu bị rò rỉ",
   "LegacyAllAuthorizedAccounts": "Tất cả tài khoản đã ủy quyền (chính sách cũ)",
   "Limit": "Giới hạn",
   "LoadCAPublicKey": "Nạp khóa công khai CA",
@@ -3638,7 +3637,6 @@
   "NewApplicationCredential": "Tạo chính sách thông tin xác thực",
   "NewClientAccessConfiguration": "Tạo cấu hình truy cập máy khách",
   "NewEventNotificationRule": "Tạo quy tắc thông báo sự kiện",
-  "NewFound": "Mới phát hiện",
   "NextAccount": "Tài khoản chuyển đổi tiếp theo",
   "NextExecution": "Lần thực thi tiếp theo",
   "NextStep": "Bước tiếp theo",
@@ -3742,7 +3740,6 @@
   "RemainingConfirmations": "Số lần xác nhận còn lại",
   "RemoveAccountParams": "Tham số gỡ tài khoản",
   "RemoveRotatingCredentialWarning": "Gỡ thông tin xác thực đang luân chuyển ({names}) sẽ thu hồi quyền truy cập ngay lập tức và loại các instance liên quan khỏi vòng luân chuyển hiện tại. Nhập lý do để tiếp tục.",
-  "RepeatPassword": "Nhập lại mật khẩu",
   "Required": "Trường này là bắt buộc",
   "RequiredRevision": "Phiên bản bắt buộc",
   "ResetApplicationSecret": "Đặt lại mã bí mật ứng dụng",
@@ -5392,7 +5389,8 @@
   "PasswordPeers": {
     "ScanMatches": "Các tài khoản khác có cùng mật khẩu tại thời điểm kiểm tra",
     "Rescan": "Chạy lại kiểm tra để xem các tài khoản.",
-    "NoneVisible": "Không có tài khoản nào khác mà bạn có thể xem."
+    "NoneVisible": "Không có tài khoản nào khác mà bạn có thể xem.",
+    "ViewAccounts": "Xem các tài khoản dùng cùng mật khẩu"
   },
   "ReportMail": {
     "Subscriptions": "Đăng ký báo cáo",
@@ -5796,5 +5794,8 @@
   "TreeCountFailed": "Không thể thống kê số lượng",
   "LabelFilterAllValues": "Tất cả giá trị",
   "OfflineUser": "Đăng xuất người dùng",
-  "PersonalCredentialListHelpMessage": "Chỉ bạn mới có thể sử dụng thông tin xác thực cá nhân của mình. Khi kết nối lại với cùng tài sản qua cùng giao thức, bạn có thể chọn mật khẩu, khóa riêng SSH hoặc mã thông báo đã lưu.<br>Tạo thông tin xác thực tại đây hoặc chọn “Lưu thông tin xác thực cá nhân” trong phần “Thiết lập kết nối” của thiết bị đầu cuối web. Nếu đã có thông tin xác thực phù hợp, tùy chọn này sẽ đổi thành “Cập nhật thông tin xác thực cá nhân”."
+  "PersonalCredentialListHelpMessage": "Chỉ bạn mới có thể sử dụng thông tin xác thực cá nhân của mình. Khi kết nối lại với cùng tài sản qua cùng giao thức, bạn có thể chọn mật khẩu, khóa riêng SSH hoặc mã thông báo đã lưu.<br>Tạo thông tin xác thực tại đây hoặc chọn “Lưu thông tin xác thực cá nhân” trong phần “Thiết lập kết nối” của thiết bị đầu cuối web. Nếu đã có thông tin xác thực phù hợp, tùy chọn này sẽ đổi thành “Cập nhật thông tin xác thực cá nhân”.",
+  "RiskFirstDetected": "Phát hiện lần đầu: {risk}",
+  "RiskDetectedAgain": "Phát hiện lại: {risk}",
+  "RiskReview": "Xem xét rủi ro"
 }

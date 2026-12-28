@@ -2432,11 +2432,8 @@
   "notAlphanumericUnderscore": "Only alphanumeric characters and underscores are allowed.",
   "notParenthesis": "Parentheses are not allowed.",
   "requiredHasUserNameMapped": "Username attr is required.",
-  "NewFound": "New Found",
   "Diff": "Difference",
   "LastChangeTime": "Last change time",
-  "RepeatPassword": "Repeat password",
-  "LeakPassword": "Password leaked",
   "Details": "Details",
   "NodeMoveConfirmTitle": "Move node",
   "NodeMoveConfirmMessage": "Move node ({src}) under node ({dst})?",
@@ -5416,7 +5413,8 @@
   "PasswordPeers": {
     "ScanMatches": "Other accounts with the same password at scan time",
     "Rescan": "Run the check again to view matching accounts.",
-    "NoneVisible": "No other accounts are visible."
+    "NoneVisible": "No other accounts are visible.",
+    "ViewAccounts": "View accounts with the same password"
   },
   "ReportMail": {
     "Subscriptions": "Report subscriptions",
@@ -5793,5 +5791,8 @@
   "TreeCountFailed": "Couldn’t load counts",
   "LabelFilterAllValues": "All values",
   "OfflineUser": "Log out user",
-  "PersonalCredentialListHelpMessage": "Only you can use your personal credentials. When you reconnect to the same asset over the same protocol, you can select a saved password, SSH private key, or token.<br>Create a credential here or select “Save personal credential” under “Connection setup” in the web terminal. If a matching credential exists, the option changes to “Update personal credential”."
+  "PersonalCredentialListHelpMessage": "Only you can use your personal credentials. When you reconnect to the same asset over the same protocol, you can select a saved password, SSH private key, or token.<br>Create a credential here or select “Save personal credential” under “Connection setup” in the web terminal. If a matching credential exists, the option changes to “Update personal credential”.",
+  "RiskFirstDetected": "First detected: {risk}",
+  "RiskDetectedAgain": "Detected again: {risk}",
+  "RiskReview": "Risk review"
 }
