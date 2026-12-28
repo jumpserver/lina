@@ -21,15 +21,9 @@
       <el-table :data="variables" class="help-table" max-height="420" table-layout="fixed">
         <el-table-column :label="$t('Variable')" min-width="220">
           <template #default="{ row }">
-            <button
-              :aria-label="$t('ClickCopy') + ': ' + row.name"
-              class="variable-button"
-              type="button"
-              @click="onCopy(row.name)"
-            >
+            <CopyButton :value="row.name" :label="row.name" class="variable-button">
               <code>{{ row.name }}</code>
-              <i aria-hidden="true" class="fa-regular fa-copy" />
-            </button>
+            </CopyButton>
           </template>
         </el-table-column>
         <el-table-column :label="$t('Description')" min-width="180">
@@ -49,7 +43,6 @@
 
 <script>
 import Dialog from '@/components/Dialog/index.vue'
-import { copy } from '@/utils/common/index'
 
 export default {
   components: {
@@ -85,11 +78,6 @@ export default {
     variablesHelpMessage() {
       const message = this.$tm(this.variablesHelpText)
       return typeof message === 'string' ? message : this.variablesHelpText
-    }
-  },
-  methods: {
-    onCopy(key) {
-      copy(key)
     }
   }
 }
@@ -144,6 +132,7 @@ export default {
 .variable-button {
   display: inline-flex;
   align-items: center;
+  flex-direction: row-reverse;
   gap: 8px;
   max-width: 100%;
   padding: 0;
@@ -163,18 +152,6 @@ export default {
     background: var(--el-color-primary-light-9);
     border: 1px solid var(--el-color-primary-light-8);
     border-radius: 4px;
-  }
-
-  .fa {
-    flex-shrink: 0;
-    font-size: 12px;
-    opacity: 0.55;
-    transition: opacity 0.15s ease;
-  }
-
-  &:hover .fa,
-  &:focus-visible .fa {
-    opacity: 1;
   }
 
   &:focus-visible {

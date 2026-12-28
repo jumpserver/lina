@@ -26,7 +26,8 @@ export default {
         columnsMeta: {
           secret: {
             label: this.$t('TempToken'),
-            formatter: SecretViewerFormatter
+            formatter: SecretViewerFormatter,
+            formatterArgs: { showActionsOnHover: false }
           },
           expire: {
             label: this.$t('Expired') + '( s )'

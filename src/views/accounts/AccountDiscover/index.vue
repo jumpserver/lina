@@ -3,6 +3,7 @@
 </template>
 
 <script>
+import { discoverTabs } from '@/views/accounts/menuTabs'
 import { TabPage } from '@/layout/components'
 import { mapGetters } from 'vuex'
 
@@ -15,27 +16,7 @@ export default {
     return {
       config: {
         activeMenu: 'AccountDiscoverList',
-        submenu: [
-          {
-            title: this.$t('DiscoveredAccountList'),
-            name: 'AccountDiscoverList',
-            hidden: !this.$hasPerm('accounts.view_gatheredaccount'),
-            component: () => import('@/views/accounts/AccountDiscover/AccountDiscoverList.vue')
-          },
-          {
-            title: this.$tc('DiscoverAccountTask', 2),
-            name: 'AccountDiscoverTaskList',
-            hidden: !this.$hasPerm('accounts.view_gatheraccountsautomation'),
-            component: () => import('@/views/accounts/AccountDiscover/AccountDiscoverTaskList.vue')
-          },
-          {
-            title: this.$t('ExecutionHistory'),
-            name: 'AccountDiscoverTaskExecutionList',
-            hidden: !this.$hasPerm('accounts.view_gatheraccountsexecution'),
-            component: () =>
-              import('@/views/accounts/AccountDiscover/AccountDiscoverExecutionList.vue')
-          }
-        ]
+        submenu: discoverTabs(this)
       }
     }
   },

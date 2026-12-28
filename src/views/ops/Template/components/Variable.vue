@@ -28,7 +28,7 @@
               type="primary"
               @click="onEditClick(scope.row)"
             >
-              <template #icon><svg-icon icon-class="action-edit-filled" /></template>
+              <template #icon><svg-icon icon-class="action-edit" /></template>
             </el-button>
           </template>
         </el-table-column>

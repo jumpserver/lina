@@ -23,6 +23,7 @@ export default [
           name: 'UserLoginACLList'
         },
         meta: {
+          icon: 'nav-user-login',
           title: i18n.t('UserLoginACLs'),
           app: 'acls',
           resource: 'loginacl',
@@ -48,6 +49,7 @@ export default [
         },
         name: 'CmdACL',
         meta: {
+          icon: 'nav-command-filter',
           title: i18n.t('CommandFilterACLs'),
           menuTitle: i18n.t('CommandFilter'),
           app: 'acls',
@@ -78,6 +80,7 @@ export default [
         },
         name: 'LoginAssetACLs',
         meta: {
+          icon: 'nav-monitors',
           title: i18n.t('BaseAssetACLs'),
           licenseRequired: true,
           app: 'acls',
@@ -102,6 +105,7 @@ export default [
         },
         name: 'DataMaskingRules',
         meta: {
+          icon: 'nav-shield',
           title: i18n.t('DataMasking'),
           licenseRequired: true,
           app: 'acls',
@@ -129,6 +133,7 @@ export default [
         },
         name: 'ClipboardACLs',
         meta: {
+          icon: 'nav-clipboard',
           title: i18n.t('ClipboardACLs'),
           licenseRequired: true,
           app: 'acls',
@@ -179,6 +184,7 @@ export default [
         },
         name: 'ConnectMethodACL',
         meta: {
+          icon: 'nav-monitor',
           title: i18n.t('ConnectMethodACLs'),
           licenseRequired: true,
           app: 'acls',

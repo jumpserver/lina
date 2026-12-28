@@ -5799,5 +5799,11 @@
   "LabelResourceSearchUnselected": "仅未选",
   "LabelResourceUndo": "撤销",
   "LabelResourceUndoSelectAll": "仅撤销上一次的全选",
-  "LabelResourceUndoClear": "仅撤销上一次的清除"
+  "LabelResourceUndoClear": "仅撤销上一次的清除",
+  "FilterACLs": "过滤规则",
+  "NavigationLayout": {
+    "Title": "导航布局",
+    "Sidebar": "侧栏导航",
+    "Tabs": "顶部页签"
+  }
 }

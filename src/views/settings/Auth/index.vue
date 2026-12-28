@@ -25,6 +25,7 @@
 </template>
 
 <script>
+import { authTabs } from '../menuTabs'
 import TabPage from '@/layout/components/TabPage'
 import { useTabPageLoading } from '@/layout/components/TabPage/useTabPageLoading'
 import SettingsLoadState from '@/components/Settings/SettingsLoadState.vue'
@@ -76,15 +77,7 @@ export default {
       return this.authMethods.find((service) => service.name === this.activeMenu)
     },
     submenu() {
-      return [
-        { title: this.$t('Auth'), name: 'Basic' },
-        {
-          title: this.$t('AuthIntegrations.Tab'),
-          name: 'Integration'
-        },
-        // Keep an inactive method visible only while its configuration is open.
-        ...this.authMethods.filter((item) => item.enabled || item.name === this.activeMenu)
-      ]
+      return authTabs(this.$t, this.authMethods, this.activeMenu)
     }
   },
   created() {

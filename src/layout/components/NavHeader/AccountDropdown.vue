@@ -14,7 +14,8 @@
       }}</span>
       <svg-icon class="account-chevron" icon-class="tree-chevron" aria-hidden="true" />
       <template #dropdown>
-        <el-dropdown-menu>
+        <!-- A pointer leaving the closing menu must not steal keyboard focus from the avatar. -->
+        <el-dropdown-menu :inert="restoreFocus">
           <li v-if="!showHeaderName" role="presentation" class="account-summary">
             <el-avatar :size="32" :src="avatarUrl" class="account-summary__avatar" />
             <div class="account-summary__identity">
@@ -48,7 +49,7 @@
             :label="$t('LanguageMenu')"
             :value="currentLanguage"
             :options="languageOptions"
-            @open="$refs.themeMenu.close()"
+            @open="closeSubmenus('languageMenu')"
             @command="changeLanguage"
           />
 
@@ -58,8 +59,18 @@
             :label="$t('ColorMode')"
             :value="currentTheme.value"
             :options="themeOptions"
-            @open="$refs.languageMenu.close()"
+            @open="closeSubmenus('themeMenu')"
             @command="changeTheme"
+          />
+
+          <AccountSubmenu
+            ref="layoutMenu"
+            :icon="`nav-layout-${navigationLayout}`"
+            :label="$t('NavigationLayout.Title')"
+            :value="navigationLayout"
+            :options="layoutOptions"
+            @open="closeSubmenus('layoutMenu')"
+            @command="changeLayout"
           />
 
           <el-dropdown-item command="lock" divided>
@@ -98,7 +109,7 @@ export default {
     }
   },
   computed: {
-    ...mapGetters(['currentUser', 'isMobile', 'publicSettings', 'themeMode']),
+    ...mapGetters(['currentUser', 'isMobile', 'publicSettings', 'themeMode', 'navigationLayout']),
     showHeaderName() {
       return !this.isMobile && !!this.currentUser.name
     },
@@ -117,15 +128,31 @@ export default {
     },
     currentTheme() {
       return getCurrentThemeOption(this.themeOptions, this.themeMode)
+    },
+    layoutOptions() {
+      return [
+        {
+          value: 'sidebar',
+          label: this.$t('NavigationLayout.Sidebar'),
+          icon: 'nav-layout-sidebar'
+        },
+        { value: 'tabs', label: this.$t('NavigationLayout.Tabs'), icon: 'nav-layout-tabs' }
+      ]
     }
   },
   methods: {
+    closeSubmenus(except) {
+      for (const name of ['languageMenu', 'themeMenu', 'layoutMenu']) {
+        if (name !== except) this.$refs[name]?.close()
+      }
+    },
     handleVisibleChange(visible) {
-      if (visible) return
-      this.$refs.languageMenu?.close()
-      this.$refs.themeMenu?.close()
-      if (this.restoreFocus) {
+      if (visible) {
         this.restoreFocus = false
+        return
+      }
+      this.closeSubmenus()
+      if (this.restoreFocus) {
         this.$nextTick(() => this.$refs.accountDropdown?.focusTrigger())
       }
     },
@@ -141,6 +168,10 @@ export default {
     },
     changeTheme(mode, keyboard) {
       this.$store.dispatch('settings/setThemeMode', mode)
+      this.closeMenu(keyboard)
+    },
+    changeLayout(layout, keyboard) {
+      this.$store.commit('users/SET_NAVIGATION_LAYOUT', layout)
       this.closeMenu(keyboard)
     },
     handleClick(val) {

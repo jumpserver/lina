@@ -13,9 +13,29 @@
 </template>
 
 <script>
-import { TabPage } from '@/layout/components'
+import TabPage from '@/layout/components/TabPage'
+
+function roleTabs({ $t, $hasPerm, $store }) {
+  return [
+    {
+      title: $t('SystemRole'),
+      name: 'SysRoleList',
+      helpTip: $t('SystemRoleHelpMsg'),
+      hidden: () => !$hasPerm('rbac.view_systemrole'),
+      component: () => import('@/views/users/Role/RoleList/SysRoleList.vue')
+    },
+    {
+      title: $t('OrgRole'),
+      name: 'OrgRoleList',
+      helpTip: $t('OrgRoleHelpMsg'),
+      hidden: () => !$store.getters.hasValidLicense || !$hasPerm('rbac.view_orgrole'),
+      component: () => import('@/views/users/Role/RoleList/OrgRoleList.vue')
+    }
+  ]
+}
 
 export default {
+  menuTabs: roleTabs,
   name: 'Index',
   components: {
     TabPage
@@ -24,23 +44,7 @@ export default {
     return {
       config: {
         activeMenu: 'SysRoleList',
-        submenu: [
-          {
-            title: this.$t('SystemRole'),
-            name: 'SysRoleList',
-            helpTip: this.$t('SystemRoleHelpMsg'),
-            hidden: () => !this.$hasPerm('rbac.view_systemrole'),
-            component: () => import('@/views/users/Role/RoleList/SysRoleList.vue')
-          },
-          {
-            title: this.$t('OrgRole'),
-            name: 'OrgRoleList',
-            helpTip: this.$t('OrgRoleHelpMsg'),
-            hidden: () =>
-              !this.$store.getters.hasValidLicense || !this.$hasPerm('rbac.view_orgrole'),
-            component: () => import('@/views/users/Role/RoleList/OrgRoleList.vue')
-          }
-        ]
+        submenu: roleTabs(this)
       }
     }
   },

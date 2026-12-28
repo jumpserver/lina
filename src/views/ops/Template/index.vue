@@ -5,6 +5,7 @@
 </template>
 
 <script>
+import { templateTabs } from '@/views/ops/menuTabs'
 import { TabPage } from '@/layout/components'
 import Adhoc from '@/views/ops/Template/Adhoc'
 import Playbook from '@/views/ops/Template/Playbook'
@@ -19,18 +20,7 @@ export default {
   data() {
     return {
       activeMenu: 'Adhoc',
-      submenu: [
-        {
-          title: this.$t('ScriptTemplate'),
-          name: 'Adhoc',
-          hidden: () => !this.$hasPerm('ops.view_adhoc')
-        },
-        {
-          title: this.$t('PlaybookTemplate'),
-          name: 'Playbook',
-          hidden: () => !this.$hasPerm('ops.view_playbook')
-        }
-      ]
+      submenu: templateTabs(this)
     }
   }
 }

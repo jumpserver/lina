@@ -54,7 +54,11 @@ export function prepareActionMenu(actions) {
   return [...edits, ...regular, ...removals, ...deletions]
 }
 
-export function filterPopperOptions({ alignEdges = false } = {}) {
+export function filterPopperOptions({
+  alignEdges = false,
+  belowOnly = false,
+  maxWidth = Infinity
+} = {}) {
   const gap = 4
   const inset = 8
   return {
@@ -71,10 +75,11 @@ export function filterPopperOptions({ alignEdges = false } = {}) {
           if (alignEdges) {
             // On narrow screens shrink only if neither edge can fit the menu.
             const room = Math.max(window.innerWidth - left, right) - inset
-            popper.style.maxWidth = Math.floor(room) + 'px'
+            popper.style.maxWidth = Math.min(maxWidth, Math.floor(room)) + 'px'
             state.rects.popper.width = popper.offsetWidth
           }
-          const space = Math.max(top, window.innerHeight - bottom) - gap - inset
+          const below = window.innerHeight - bottom
+          const space = (belowOnly ? below : Math.max(top, below)) - gap - inset
           popper.style.maxHeight = Math.floor(space) + 'px'
           state.rects.popper.height = popper.offsetHeight
         }

@@ -17,13 +17,13 @@ export default {
       default() {
         return {
           faChoices: {
-            ready: 'fa-clock-o',
-            pending: 'fa-clock-o',
-            running: 'fa-spinner',
-            success: 'fa-check-circle',
-            failed: 'fa-times-circle',
-            error: 'fa-exclamation-circle',
-            canceled: 'fa-ban'
+            ready: 'nav-clock',
+            pending: 'nav-clock',
+            running: 'status-loading',
+            success: 'action-activate',
+            failed: 'status-failure',
+            error: 'status-error',
+            canceled: 'action-disable'
           },
           classChoices: {
             success: 'text-primary',

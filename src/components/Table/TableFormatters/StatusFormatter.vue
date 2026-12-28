@@ -14,18 +14,20 @@
           </span>
         </div>
       </template>
-      <i :class="'fa ' + iconClass" />
+      <StatusIcon :icon="icon" :class="statusKey + 'Status'" />
     </component>
-    <i v-else :class="'fa ' + iconClass" />
+    <StatusIcon v-else :icon="icon" :class="statusKey + 'Status'" />
   </div>
 </template>
 
 <script>
 import BaseFormatter from './base.vue'
+import StatusIcon from './StatusIcon.vue'
 
 export default {
   name: 'StatusFormatter',
   extends: BaseFormatter,
+  components: { StatusIcon },
   inject: { tableTooltip: { default: null } },
   props: {
     formatterArgsDefault: {
@@ -51,9 +53,11 @@ export default {
     }
   },
   computed: {
-    iconClass() {
-      const key = this.formatterArgs.getChoicesKey(this.cellValue)
-      return this.formatterArgs.faChoices[key] + ' ' + key + 'Status'
+    statusKey() {
+      return this.formatterArgs.getChoicesKey(this.cellValue)
+    },
+    icon() {
+      return this.formatterArgs.faChoices[this.statusKey] || ''
     },
     tips() {
       const vm = this

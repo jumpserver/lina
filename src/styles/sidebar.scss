@@ -88,12 +88,10 @@
     }
   }
 
-  .hideSidebar .sidebar-container {
+  .sidebar-container.collapsed {
     width: $sideBarCollapsedWidth !important;
     flex-basis: $sideBarCollapsedWidth;
-  }
 
-  .sidebar-container.collapsed {
     .submenu-title-noDropdown {
       padding: 0 !important;
       position: relative;
@@ -136,7 +134,7 @@
       bottom: 0;
       left: 0;
       z-index: 1001;
-      width: $sideBarWidth !important;
+      width: min(#{$sideBarWidth}, calc(100vw - 24px)) !important;
       height: 100%;
       flex-basis: $sideBarWidth;
 

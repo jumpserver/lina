@@ -23,7 +23,7 @@ import { useTabPageLoading } from '@/layout/components/TabPage/useTabPageLoading
 import { ChoicesFormatter, ProtocolsFormatter } from '@/components/Table/TableFormatters'
 import GenericListTable from '@/components/Table/DrawerListTable/index.vue'
 import AmountFormatter from '@/components/Table/TableFormatters/AmountFormatter.vue'
-import { assetCategoryIcons } from '@/icons/assetCategoryIcons'
+import { platformTabs } from '@/views/assets/menuTabs'
 import { getVisiblePlatformProtocols, withClickHouseEndpoints } from '../assetProtocols'
 
 export default {
@@ -225,21 +225,8 @@ export default {
       this.headerActions.moreCreates.dropdown = types
     },
     async setCategoriesTab() {
-      const state = await this.$store.dispatch('assets/getAssetCategories')
-      const categories = [...state.assetCategories]
-      // The API omits custom until the first custom platform is installed.
-      if (!categories.some((item) => item.value === 'custom')) {
-        categories.push({ value: 'custom', label: this.$t('CustomType') })
-      }
-      this.tab.submenu = categories.map(({ value, label, types }) => ({
-        name: value,
-        title: label,
-        icon: assetCategoryIcons[value] || 'nav-shapes',
-        helpTip:
-          value === 'custom' && !types?.length
-            ? this.$t('CustomPlatformSetupHint', { platforms: this.$t('PlatformList') })
-            : ''
-      }))
+      await this.$store.dispatch('assets/getAssetCategories')
+      this.tab.submenu = platformTabs(this)
     }
   }
 }

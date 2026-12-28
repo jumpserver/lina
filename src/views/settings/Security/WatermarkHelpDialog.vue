@@ -17,8 +17,10 @@
         <th>{{ $tc('Example') }}</th>
       </tr>
       <tr v-for="(item, index) in variables" :key="index">
-        <td :title="$tc('ClickCopy')" class="item-td text-link" @click="onCopy(item.key)">
-          <label class="item-label">{{ item.key }}</label>
+        <td class="item-td">
+          <CopyButton class="text-link" :label="item.key" :value="item.key">{{
+            item.key
+          }}</CopyButton>
         </td>
         <td>
           <span>{{ item.label }}</span>
@@ -33,7 +35,6 @@
 
 <script>
 import { Dialog } from '@/components'
-import { copy } from '@/utils/common/index'
 
 export default {
   components: {
@@ -60,11 +61,6 @@ export default {
     return {
       title: 'BuiltinVariable'
     }
-  },
-  methods: {
-    onCopy(key) {
-      copy(key)
-    }
   }
 }
 </script>
@@ -88,9 +84,16 @@ export default {
   text-align: left;
 }
 
-:deep(.help-table .item-td),
-:deep(.help-table .item-label) {
-  cursor: pointer;
+.item-td {
+  position: relative;
+}
+.item-td .text-link {
+  flex-direction: row-reverse;
   color: var(--color-primary);
+}
+.item-td .text-link::after {
+  position: absolute;
+  inset: 0;
+  content: '';
 }
 </style>

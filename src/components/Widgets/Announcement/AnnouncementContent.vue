@@ -44,7 +44,7 @@ const moreLink = computed(() => {
 
 <style lang="scss" scoped>
 .announcement-content {
-  padding: 25px 30px 20px;
+  padding: 6px 30px 20px;
   overflow-wrap: anywhere;
 }
 
@@ -133,7 +133,7 @@ html.dark .markdown :deep(.source) {
 
 @media (max-width: 768px) {
   .announcement-content {
-    padding: 16px 12px;
+    padding: 6px 12px 16px;
   }
 }
 </style>

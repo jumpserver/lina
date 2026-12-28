@@ -1104,13 +1104,15 @@ onBeforeUnmount(() => {
   z-index: 990;
 }
 
-// Keep the default launcher clear of pagination and documentation.
-:global(
-  body:has(.app-main :is([data-list-layout='viewport'], .sdk-docs-shell))
-    .chat-ai-portal.is-default-position
-) {
-  --list-launcher-size: 34px;
-  --list-launcher-top: calc(100dvh - 39px - env(safe-area-inset-bottom, 0px));
+// Keep :has() on the subject so menu changes don't invalidate every descendant of body.
+:global(body:has(.app-main :is([data-list-layout='viewport'], .sdk-docs-shell))) {
+  --list-launcher-default-size: 34px;
+  --list-launcher-default-top: calc(100dvh - 39px - env(safe-area-inset-bottom, 0px));
+}
+
+.chat-ai-portal.is-default-position {
+  --list-launcher-size: var(--list-launcher-default-size);
+  --list-launcher-top: var(--list-launcher-default-top);
 }
 
 .assistant-launcher-wrap {

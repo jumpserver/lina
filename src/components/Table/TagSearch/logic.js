@@ -93,7 +93,7 @@ export function logicalBlocks(conditions) {
 // Core already accepts an AND of OR groups. For an outer OR, distribute
 // only the AND blocks, e.g. (A AND B) OR C -> (A OR C) AND (B OR C).
 // Bound the product before allocating it, using Core's 32-value limit.
-const maxOrTerms = 32
+export const maxOrTerms = 32
 const cost = (group) => group.reduce((sum, tag) => sum + String(tag.value).split(',').length, 0)
 function alternativeGroups(conditions) {
   const blocks = logicalBlocks(conditions)

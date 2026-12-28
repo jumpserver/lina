@@ -10,6 +10,7 @@
 </template>
 
 <script lang="jsx">
+import StatusIcon from '@/components/Table/TableFormatters/StatusIcon.vue'
 import { GenericListTable } from '@/layout/components'
 import { ActionsFormatter, DetailFormatter } from '@/components/Table/TableFormatters'
 import { openTaskPage } from '@/utils/jms/index'
@@ -78,28 +79,34 @@ export default {
             label: this.$t('Success'),
             formatter: (row) => {
               if (row.status === 'pending') {
-                return <i class="fa fa-spinner fa-spin" />
+                return <StatusIcon icon="status-loading" />
               }
               if (row.is_success) {
-                return <i class="fa fa-check-circle text-primary" />
+                return <StatusIcon icon="action-activate" class="text-primary" />
               }
-              return <i class="fa fa-times-circle text-danger" />
+              return <StatusIcon icon="status-failure" class="text-danger" />
             }
           },
           verification_status: {
             label: this.$t('Test'),
             formatter: (row) => {
               if (row.verification_status === 'pending') {
-                return <i class="fa fa-spinner fa-spin" />
+                return <StatusIcon icon="status-loading" />
               }
               if (row.verification_status === 'success') {
-                return <i class="fa fa-check-circle text-primary" />
+                return <StatusIcon icon="action-activate" class="text-primary" />
               }
               if (row.verification_status === 'failed') {
-                return <i class="fa fa-times-circle text-danger" title={row.verification_error} />
+                return (
+                  <StatusIcon
+                    icon="status-failure"
+                    class="text-danger"
+                    title={row.verification_error}
+                  />
+                )
               }
               if (row.verification_status === 'unverified') {
-                return <i class="fa fa-exclamation-triangle text-warning" />
+                return <StatusIcon icon="status-warning" class="text-warning" />
               }
               return '-'
             }

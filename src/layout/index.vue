@@ -8,7 +8,7 @@
     <div :class="{ 'fixed-header': fixedHeader }" class="disabled-when-print">
       <NavHeader
         :organization-enabled="showOrganization"
-        :show-organization="showOrganization && organizationPlacement === 'header'"
+        :show-organization="headerOrganization"
         @organization-placement="organizationPlacement = $event"
       />
     </div>
@@ -18,13 +18,24 @@
         :inert="device === 'mobile' && !sidebar.opened"
         class="sidebar-container disabled-when-print"
       />
-      <app-main :inert="device === 'mobile' && sidebar.opened" />
+      <app-main :inert="device === 'mobile' && (sidebar.opened || !!loadingMenu)" />
+      <div
+        v-if="device === 'mobile' && loadingMenu"
+        class="menu-route-loading"
+        role="status"
+        :inert="sidebar.opened"
+      >
+        <el-icon class="is-loading" aria-hidden="true"><Loading /></el-icon>
+        <span>{{ loadingMenu }}</span>
+        <span>{{ $t('Loading') }}…</span>
+      </div>
     </div>
   </div>
 </template>
 
 <script>
-import { reactive } from 'vue'
+import { computed, reactive } from 'vue'
+import { menuLocation, sidebarMenu } from './components/NavLeft/menuTree'
 import AppMain from './components/AppMain.vue'
 import NavHeader from './components/NavHeader/index.vue'
 import NavLeft from './components/NavLeft/index.vue'
@@ -39,18 +50,23 @@ export default {
     AppMain
   },
   provide() {
-    // Only sidebar links restore tabs. Direct links and history keep their own query.
+    // Active pages publish their resolved tabs per user and organization.
     const tabs = reactive(new Map())
     const key = (path) => {
       const { currentUser, currentOrg, preOrg } = this.$store.getters
       const org = currentOrg?.autoEnter ? preOrg || currentOrg : currentOrg
       return `${currentUser?.id}:${org?.id}:${path.replace(/\/+$/, '')}`
     }
+    const get = (path) => tabs.get(key(path))
+    const menu = computed(() => sidebarMenu(this, get))
     return {
       sidebarTabs: {
-        get: (path) => tabs.get(key(path)),
-        set(path, tab) {
-          if (tab) tabs.set(key(path), tab)
+        get,
+        getMenu: () => menu.value,
+        location: (item) => menuLocation(item, this.$route, get),
+        onNavigate: this.onMenuNavigate,
+        set(path, state) {
+          if (state) tabs.set(key(path), state)
           else tabs.delete(key(path))
         }
       }
@@ -60,11 +76,14 @@ export default {
     useResizeHandler()
   },
   data() {
-    return { organizationPlacement: null }
+    return { organizationPlacement: null, loadingMenu: '' }
   },
   computed: {
     showOrganization() {
       return this.$route.meta?.showOrganization !== false && this.$hasLicense()
+    },
+    headerOrganization() {
+      return this.showOrganization && ['header', 'compact'].includes(this.organizationPlacement)
     },
     sidebar() {
       return this.$store.state.app.sidebar
@@ -81,21 +100,50 @@ export default {
       // return this.$store.state.settings.tagsView
     },
     classObj() {
+      const mobile = this.device === 'mobile'
+      // Only the mobile overlay needs to change the entire app shell on toggle.
       return {
-        hideSidebar: !this.sidebar.opened,
-        openSidebar: this.sidebar.opened,
-        withoutAnimation: this.sidebar.withoutAnimation,
-        mobile: this.device === 'mobile'
+        'has-header-organization': this.headerOrganization && !mobile,
+        'compact-organization': this.organizationPlacement === 'compact' && !mobile,
+        hideSidebar: mobile && !this.sidebar.opened,
+        openSidebar: mobile && this.sidebar.opened,
+        withoutAnimation: mobile && this.sidebar.withoutAnimation,
+        mobile
       }
     }
   },
   watch: {
+    $route: 'clearMenuLoading',
     'sidebar.opened'(opened) {
       if (this.device !== 'mobile' || !opened) return
       this.$nextTick(() => this.$el.querySelector('.switch-view')?.focus({ preventScroll: true }))
     }
   },
+  beforeUnmount() {
+    this.clearMenuLoading()
+  },
   methods: {
+    async onMenuNavigate(item, navigation) {
+      this.clearMenuLoading()
+      if (this.device !== 'mobile') return
+      this.handleClickOutside()
+      // Keep the current component mounted while lazy imports and leave guards run.
+      const timer = setTimeout(() => {
+        this.loadingMenu = [item.parentTitle, item.title].filter(Boolean).join(' / ')
+      }, 150)
+      this.menuLoadingTimer = timer
+      try {
+        await navigation
+      } finally {
+        // A previous download can settle after a different menu item was chosen.
+        if (this.menuLoadingTimer === timer) this.clearMenuLoading()
+      }
+    },
+    clearMenuLoading() {
+      clearTimeout(this.menuLoadingTimer)
+      this.menuLoadingTimer = null
+      this.loadingMenu = ''
+    },
     closeMobileMenu(event) {
       if (event.defaultPrevented || this.device !== 'mobile' || !this.sidebar.opened) return
       this.handleClickOutside()
@@ -125,17 +173,56 @@ export default {
   box-sizing: border-box;
 
   // 页面内各分区共用同一套间距，窄屏只在布局根上收紧一次。
+  --nav-control-height: 28px;
   --page-inline-padding: 20px;
   --page-content-top-padding: 12px;
   --page-content-bottom-padding: 22px;
   --page-section-gap: 8px;
   --sidebar-footer-height: 44px;
 
+  &.has-header-organization {
+    --page-title-inset: var(--page-heading-icon-inset);
+
+    &.compact-organization {
+      --page-title-inset: calc((var(--nav-control-height) - var(--page-title-icon-size)) / 2);
+    }
+  }
+
   &.mobile.openSidebar {
     position: fixed;
     inset: 0;
   }
 }
+.menu-route-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: var(--page-inline-padding);
+  background: var(--page-background-color);
+  color: var(--el-text-color-regular);
+  font-size: 13px;
+
+  .el-icon {
+    color: var(--el-color-primary);
+    font-size: 16px;
+  }
+
+  span:first-of-type {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  span:last-of-type {
+    flex-shrink: 0;
+    color: var(--el-text-color-secondary);
+  }
+}
+
 .drawer-bg {
   background: #000;
   opacity: 0.3;

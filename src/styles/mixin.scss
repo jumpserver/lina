@@ -12,14 +12,14 @@
   height: 100%;
 }
 
-@mixin menu-chevron($animated: true) {
+@mixin menu-chevron($animated: true, $angle: 90deg) {
   opacity: 0.62;
 
   > svg {
     width: 7px;
     height: 7px;
     fill: none;
-    transform: rotate(90deg);
+    transform: rotate($angle);
     @if $animated {
       @media (prefers-reduced-motion: no-preference) {
         transition: transform var(--el-transition-duration);

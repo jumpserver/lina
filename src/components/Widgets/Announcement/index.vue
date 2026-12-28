@@ -302,7 +302,7 @@ $collapse-duration: 360ms;
 }
 
 :global(.announcement-dialog .el-dialog__headerbtn) {
-  bottom: 1px;
+  bottom: 0;
   margin-block: auto;
 }
 
@@ -312,7 +312,10 @@ $collapse-duration: 360ms;
 
 :global(.announcement-dialog.el-dialog .el-dialog__footer) {
   flex: none;
-  padding: 12px 16px;
-  border-top: 1px solid var(--el-border-color-light);
+  padding: 18px 16px;
+
+  @media (max-height: 520px) {
+    padding-block: 12px;
+  }
 }
 </style>

@@ -14,7 +14,7 @@ import {
 } from '@/components/Table/TableFormatters'
 import LabelsFormatter from '@/components/Table/TableFormatters/LabelsFormatter.vue'
 import { getDisplayValue } from '@/components/Table/TableFormatters/displayValue'
-import { columnMultiLookup } from '../columnFilters.js'
+import { columnMultiLookup, isProtocolFilter } from '../columnFilters.js'
 
 const textDisplayWidthCache = new Map()
 const primaryColumnNames = ['id', 'name']
@@ -109,7 +109,10 @@ export function getColumnHeaderFloorWidth(col) {
   }
   const cellHorizontalPadding = 24
   const sortWidth = col.sortable ? 24 : 0
-  const filterWidth = col.filters?.length || col.platformFilter || col.prop === 'labels' ? 18 : 0
+  const filterWidth =
+    col.filters?.length || col.platformFilter || col.protocolFilter || col.prop === 'labels'
+      ? 18
+      : 0
   const helpTipWidth = col.helpTip ? 18 : 0
   const pinWidth = 32
   return Math.ceil(
@@ -161,10 +164,11 @@ export function getAmountColumnWidth(col) {
 }
 
 export class TableColumnsGenerator {
-  constructor(config, meta, filters = {}) {
+  constructor(config, meta, filters = {}, getProtocolOptions) {
     this.config = config
     this.meta = meta
     this.filters = filters
+    this.getProtocolOptions = getProtocolOptions
   }
 
   // dynamicActionWidth() {
@@ -566,10 +570,15 @@ export class TableColumnsGenerator {
       col.sortable = false
     } else if (col.prop === 'platform' && filter.operators?.includes('exact')) {
       col.platformFilter = true
+    } else if (this.getProtocolOptions && isProtocolFilter(col.prop, filter)) {
+      col.protocolFilter = this.getProtocolOptions
     } else {
       return col
     }
-    col.multiLookup = columnMultiLookup(filter)
+    col.multiLookup =
+      col.protocolFilter && filter.operators.includes('icontains_any')
+        ? 'csv'
+        : columnMultiLookup(filter)
     col['column-key'] = col.prop
     return col
   }

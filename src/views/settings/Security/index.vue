@@ -7,6 +7,7 @@
 </template>
 
 <script>
+import { securityTabs } from '@/views/settings/menuTabs'
 import TabPage from '@/layout/components/TabPage/index.vue'
 import Auth from './Auth.vue'
 import Password from './Password.vue'
@@ -40,29 +41,7 @@ export default {
   data() {
     return {
       activeMenu: 'LoginSession',
-      submenu: [
-        {
-          title: this.$t('SecurityLoginSessionLayout.Title'),
-          name: 'LoginSession',
-          helpTip: this.$t('SecurityLoginSessionLayout.PolicyHelp')
-        },
-        {
-          title: this.$t('AuthSecurity'),
-          name: 'Auth'
-        },
-        {
-          title: this.$t('AuthLimit'),
-          name: 'AuthLimit'
-        },
-        {
-          title: this.$t('PasswordSecurity'),
-          name: 'Password'
-        },
-        {
-          title: this.$t('SessionSecurity'),
-          name: 'Session'
-        }
-      ]
+      submenu: securityTabs(this)
     }
   }
 }

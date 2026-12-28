@@ -5,10 +5,10 @@
         <el-button
           v-button-tooltip="$t('Actions')"
           :aria-label="$t('Actions')"
-          class="confirm action"
+          class="table-action-btn confirm action"
           size="small"
         >
-          <i class="fa fa-check" />
+          <svg-icon icon-class="tree-check" />
         </el-button>
         <template #dropdown>
           <el-dropdown-menu>
@@ -27,22 +27,19 @@
         v-button-tooltip="$tc('Ignore')"
         :disabled="!$hasPerm('accounts.change_accountrisk')"
         :aria-label="$tc('Ignore')"
-        class="ignore action"
+        class="table-action-btn ignore action"
         size="small"
+        @click="handleRisk('ignore')"
       >
-        <svg-icon
-          icon-class="ignore"
-          :style="!$hasPerm('accounts.change_accountrisk') ? 'pointer-events: none;' : ''"
-          @click="handleRisk('ignore')"
-        />
+        <svg-icon icon-class="action-skip" />
       </el-button>
     </span>
     <el-tooltip v-else :content="iLabel" class="platform-status">
       <span v-if="iValue === statusMap.confirmed">
-        <i class="fa fa-check color-primary" />
+        <svg-icon icon-class="tree-check" class="color-primary" />
       </span>
       <span v-else>
-        <svg-icon icon-class="ignore" />
+        <svg-icon icon-class="action-skip" />
       </span>
     </el-tooltip>
     <ProcessingDialog :visible="processing" />
@@ -69,8 +66,7 @@ export default {
         return {
           confirm: ({ row, cellValue }) => {},
           ignore: ({ row, cellValue }) => {},
-          remove: ({ row, cellValue }) => {},
-          confirmIcon: 'fa fa-check'
+          remove: ({ row, cellValue }) => {}
         }
       }
     }
@@ -183,20 +179,7 @@ export default {
   padding: 1px 4px;
 
   &.confirm {
-    :deep(i) {
-      color: var(--color-primary);
-    }
-  }
-
-  &.remove {
-    :deep(i) {
-      color: var(--color-danger);
-    }
-  }
-
-  &.ignore {
-    :deep(svg.svg-icon) {
-    }
+    --el-button-text-color: var(--el-color-primary);
   }
 }
 

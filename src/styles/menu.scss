@@ -25,16 +25,26 @@ $submenu-indicator-width: 3px;
   }
 }
 
+.el-menu.left-menu {
+  // Each child's icon lines up with the start of its parent's label.
+  --el-menu-level-padding: calc(var(--menu-icon-size) + var(--menu-icon-gap));
+}
+
 .el-menu.left-menu,
+.el-menu.el-menu--popup,
 .view-menu.el-dropdown-menu {
   --menu-icon-gap: 10px;
   -webkit-user-select: none;
   user-select: none;
-  padding: 6px 0 10px;
 
   .submenu-item .item-title {
     line-height: 1.35;
   }
+}
+
+.el-menu.left-menu,
+.view-menu.el-dropdown-menu {
+  padding: 6px 0 10px;
 }
 
 .view-menu.el-dropdown-menu {
@@ -74,7 +84,7 @@ $submenu-indicator-width: 3px;
 .view-menu .el-dropdown-menu__item {
   padding: 0 var(--el-menu-base-level-padding, 20px);
 
-  &:not(.is-active, [aria-current]):hover {
+  &:not(.is-active, .is-disabled, [aria-current]):hover {
     @include mixin.sidebar-row-background;
   }
 
@@ -99,22 +109,31 @@ $submenu-indicator-width: 3px;
     box-shadow: none;
   }
 
-  .el-menu-item:not(.is-active) {
+  .el-menu--popup {
+    width: max-content;
+    min-width: 0;
+    max-width: min(#{$sideBarWidth}, calc(100vw - #{$sideBarCollapsedWidth} - 24px));
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  .el-menu-item:not(.is-active),
+  .el-sub-menu__title {
     --sidebar-row-start: var(--sidebar-row-end);
   }
 }
 
-.el-menu a:focus-visible > .submenu-item,
-.el-menu .el-submenu-sidebar:focus-visible > .el-sub-menu__title,
-.view-menu .el-dropdown-menu__item:focus-visible:not(:hover) {
-  outline: var(--sidebar-focus-outline, 2px solid var(--menu-text-active));
-  outline-offset: -3px;
+// Keyboard focus follows the row without drawing a second selection marker.
+.el-menu:not(.is-pointer, .is-pointer *) a:focus-visible > .el-menu-item:not(.is-active),
+.el-menu:not(.is-pointer, .is-pointer *) .el-submenu-sidebar:focus-visible > .el-sub-menu__title {
+  @include mixin.sidebar-row-background;
 }
 
-// Hover can move focus to both the trigger and the first teleported link.
-.left-menu.is-pointer,
-.sidebar-submenu-popper.is-pointer {
-  --sidebar-focus-outline: none;
+.view-menu .el-dropdown-menu__item:focus-visible:not(:hover) {
+  outline: 2px solid var(--menu-text-active);
+  outline-offset: -3px;
 }
 
 .el-menu {
@@ -148,9 +167,10 @@ $submenu-indicator-width: 3px;
   }
 }
 
-.el-menu:is(.left-menu, .menu-main),
+.el-menu:is(.left-menu, .menu-main, .el-menu--popup),
 .view-menu.el-dropdown-menu {
-  .svg-icon {
+  .svg-icon,
+  .fa {
     flex: none;
     width: var(--menu-icon-size, 14px) !important;
     height: var(--menu-icon-size, 14px) !important;
@@ -159,9 +179,9 @@ $submenu-indicator-width: 3px;
 }
 
 :is(.el-menu, .view-menu) {
-  html:not(.dark) & .submenu-item:not(.is-active, [aria-current]) {
-    .svg-icon,
-    .item-title::after {
+  html:not(.dark) & :is(.el-sub-menu__title, .submenu-item:not(.is-active, [aria-current])) {
+    > .svg-icon,
+    > .item-title::after {
       opacity: 0.8;
     }
   }
@@ -169,7 +189,7 @@ $submenu-indicator-width: 3px;
   .submenu-item {
     .item-title {
       font-size: var(--sidebar-font-size);
-      width: 150px;
+      min-width: 0;
 
       html.dark & {
         transform: translateY(1px);
@@ -222,19 +242,17 @@ $submenu-indicator-width: 3px;
     line-height: $single-menu-height;
   }
 
-  &.el-menu--popup .el-menu-item {
+  &.el-menu--popup {
     --menu-active-indicator-width: #{$submenu-indicator-width};
   }
 
   .el-sub-menu__title {
+    // Element Plus marks every ancestor of the current page as active, even in icon mode.
+    --el-menu-active-color: var(--menu-text);
+
     &:focus {
       color: var(--menu-text);
       background: var(--menu-bg);
-    }
-
-    &:focus-visible {
-      color: var(--menu-text-active);
-      background: var(--menu-hover-bg, var(--menu-hover));
     }
   }
 
@@ -243,8 +261,6 @@ $submenu-indicator-width: 3px;
   }
 
   .el-menu-item {
-    min-width: $sideBarWidth;
-
     &:focus:not(.is-active) {
       color: var(--menu-text);
       background: var(--menu-bg);
@@ -267,79 +283,55 @@ $submenu-indicator-width: 3px;
       letter-spacing: 0.03em;
       opacity: 0.75;
     }
+  }
 
-    .nest-menu {
-      //display: flex;
-      cursor: pointer;
+  .el-submenu-sidebar > .el-sub-menu__title > .el-sub-menu__icon-arrow {
+    @include mixin.menu-chevron($angle: 0deg);
+    inset-block: 0;
+    margin: auto 0;
+    color: inherit;
+  }
 
-      // 存在三级子菜单
-      .level1-menu {
-        > .el-sub-menu__title > .el-sub-menu__icon-arrow {
-          @include mixin.menu-chevron;
+  .el-submenu-sidebar.is-opened > .el-sub-menu__title > .el-sub-menu__icon-arrow > svg {
+    transform: rotate(90deg);
+  }
 
-          right: 12px;
-          inset-block: 0;
-          margin-block: auto;
-          color: inherit;
+  &.left-menu .el-submenu-sidebar {
+    &.is-opened {
+      background-color: var(--menu-is-open-bg, var(--menu-bg));
+    }
+
+    // Element Plus sets --el-menu-level on each nested list, including during collapse.
+    > .el-menu--inline {
+      $guide-width: 1px;
+      --menu-active-indicator-width: #{$submenu-indicator-width};
+      --sidebar-indicator-left: calc(
+        var(--el-menu-base-level-padding) + (var(--el-menu-level) - 1) *
+          var(--el-menu-level-padding) + (var(--menu-icon-size) - #{$submenu-indicator-width}) / 2
+      );
+      position: relative;
+
+      &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: calc(
+          var(--sidebar-indicator-left) + #{($submenu-indicator-width - $guide-width) * 0.5}
+        );
+        z-index: 1;
+        width: $guide-width;
+        background-color: var(--menu-text);
+        opacity: 0.16;
+        pointer-events: none;
+
+        @media (min-resolution: 2dppx) {
+          transform: scaleX(0.5);
         }
+      }
 
-        &.el-sub-menu {
-          &.is-opened {
-            background-color: var(--menu-is-open-bg, var(--menu-bg));
-
-            > .el-sub-menu__title > .el-sub-menu__icon-arrow > svg {
-              transform: rotate(-90deg);
-            }
-          }
-
-          // Element Plus removes .is-opened before the collapse animation finishes.
-          > .el-menu--inline {
-            $guide-width: 1px;
-            $indicator-offset: ($guide-width - $submenu-indicator-width) * 0.5;
-
-            --sidebar-indicator-left: calc(
-              var(--el-menu-base-level-padding) + (var(--menu-icon-size) - #{$guide-width}) / 2
-            );
-            position: relative;
-
-            &::before {
-              content: '';
-              position: absolute;
-              top: 0;
-              bottom: 0;
-              left: var(--sidebar-indicator-left);
-              z-index: 1;
-              width: $guide-width;
-              background-color: var(--menu-text);
-              opacity: 0.16;
-              pointer-events: none;
-
-              // Thin the guide on high-density screens without moving the active indicator.
-              @media (min-resolution: 2dppx) {
-                transform-origin: left;
-                transform: scaleX(0.5);
-              }
-            }
-
-            .nest-menu .el-menu-item {
-              --menu-active-indicator-width: #{$submenu-indicator-width};
-
-              // Shift both backgrounds with the indicator while keeping the right edge fixed.
-              &::after {
-                right: calc(var(--sidebar-row-end) + #{$indicator-offset});
-                transform: translateX($indicator-offset);
-              }
-
-              &.is-active {
-                z-index: 2;
-
-                &::before {
-                  transform: translateX($indicator-offset);
-                }
-              }
-            }
-          }
-        }
+      .el-menu-item.is-active {
+        z-index: 2;
       }
     }
   }
@@ -424,10 +416,6 @@ $submenu-indicator-width: 3px;
     }
 
     .group-title {
-      .nest-menu .level1-menu.el-sub-menu.is-active > .el-sub-menu__title {
-        @include mixin.sidebar-row-active;
-      }
-
       & > span {
         display: none;
       }
@@ -443,10 +431,6 @@ $submenu-indicator-width: 3px;
 
       .level1-menu {
         min-width: $sideBarCollapsedWidth;
-      }
-
-      .nest-menu .level2-menu {
-        line-height: $single-menu-height;
       }
 
       .el-tooltip {

@@ -10,6 +10,7 @@
 </template>
 
 <script lang="jsx">
+import StatusIcon from '@/components/Table/TableFormatters/StatusIcon.vue'
 import Page from '@/layout/components/Page'
 import { DrawerListTable } from '@/components'
 import { ActionsFormatter, DetailFormatter } from '@/components/Table/TableFormatters'
@@ -112,20 +113,20 @@ export default {
           is_finished: {
             formatter: (row) => {
               if (row.is_finished) {
-                return <i class="fa fa-check text-primary" />
+                return <StatusIcon icon="tree-check" class="text-primary" />
               }
-              return <i class="fa fa-times text-danger" />
+              return <StatusIcon icon="action-close" class="text-danger" />
             }
           },
           is_success: {
             formatter: (row) => {
               if (!row.is_finished) {
-                return <i class="fa  fa fa-spinner fa-spin" />
+                return <StatusIcon icon="status-loading" />
               }
               if (row.is_success) {
-                return <i class="fa fa-check text-primary" />
+                return <StatusIcon icon="tree-check" class="text-primary" />
               }
-              return <i class="fa fa-times text-danger" />
+              return <StatusIcon icon="action-close" class="text-danger" />
             }
           }
         }

@@ -14,13 +14,13 @@
         <el-table-column :label="$tc('Username')" prop="username" />
         <el-table-column :label="$tc('Privileged')" prop="privileged">
           <template #default="scope">
-            <i v-if="scope.row['privileged']" class="fa fa-check text-primary" />
+            <svg-icon v-if="scope.row['privileged']" icon-class="tree-check" class="text-primary" />
             <span v-else>-</span>
           </template>
         </el-table-column>
         <el-table-column :label="$tc('TemplateAdd')" prop="template">
           <template #default="scope">
-            <i v-if="scope.row['template']" class="fa fa-check text-primary" />
+            <svg-icon v-if="scope.row['template']" icon-class="tree-check" class="text-primary" />
             <span v-else>-</span>
           </template>
         </el-table-column>
@@ -46,7 +46,7 @@
               type="primary"
               @click="onEditClick(scope.row)"
             >
-              <template #icon><svg-icon icon-class="action-edit-filled" /></template>
+              <template #icon><svg-icon icon-class="action-edit" /></template>
             </el-button>
           </template>
         </el-table-column>

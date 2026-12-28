@@ -31,7 +31,8 @@ export default {
         columnsMeta: {
           id: {
             label: 'Token ID',
-            formatter: SecretViewerFormatter
+            formatter: SecretViewerFormatter,
+            formatterArgs: { showActionsOnHover: false }
           },
           comment: {
             showOverflowTooltip: {

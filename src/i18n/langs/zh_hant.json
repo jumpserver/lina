@@ -5804,5 +5804,11 @@
   "LabelResourceSearchUnselected": "僅未選",
   "LabelResourceUndo": "復原",
   "LabelResourceUndoSelectAll": "只復原上一次的全選",
-  "LabelResourceUndoClear": "只復原上一次的清除"
+  "LabelResourceUndoClear": "只復原上一次的清除",
+  "FilterACLs": "過濾規則",
+  "NavigationLayout": {
+    "Title": "導覽配置",
+    "Sidebar": "側邊欄導覽",
+    "Tabs": "頂部分頁"
+  }
 }

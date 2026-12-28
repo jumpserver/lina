@@ -41,9 +41,10 @@ html {
   // Match the Element Plus submenu collapse (e.g. Access Control).
   --panel-slide: var(--el-transition-duration, 300ms) ease-in-out;
   --page-heading-height: 50px;
-  --page-heading-font-size: 14px;
+  --page-heading-font-size: 16px;
   --page-heading-font-weight: 500;
   --page-heading-title-color: #000;
+  --page-title-icon-size: 16px;
   --page-heading-icon-size: 16px;
   --page-heading-icon-inset: 10px;
   --page-heading-icon-gap: 8px;
@@ -1918,10 +1919,12 @@ html.dark .el-overlay:has(> .el-overlay-dialog, > .el-overlay-message-box) {
   }
 }
 
-// Keep the leading row action tinted while other icon buttons retain their own styles.
-.el-button.table-first-action:enabled:not(.is-disabled, .is-loading) {
+// Row actions keep the same glyph and border in every pointer state.
+.el-button:is(.table-first-action, .table-action-btn):enabled:not(.is-disabled, .is-loading) {
   @include mixin.table-action-button;
 
+  --el-button-hover-text-color: var(--el-button-text-color);
+  --el-button-hover-border-color: var(--el-button-border-color);
   --button-pressed-overlay: linear-gradient(
     color-mix(in srgb, currentColor 12%, transparent),
     color-mix(in srgb, currentColor 12%, transparent)
@@ -1931,10 +1934,15 @@ html.dark .el-overlay:has(> .el-overlay-dialog, > .el-overlay-message-box) {
     &.el-button--#{$type} {
       --el-button-text-color: var(--el-color-#{$type});
       --el-button-bg-color: var(--el-color-#{$type}-light-9);
-      --el-button-border-color: var(--el-color-#{$type}-light-5);
-      --el-button-hover-text-color: var(--el-color-#{$type}-dark-2);
+      --el-button-border-color: var(--color-border, var(--table-control-border-color));
       --el-button-hover-bg-color: var(--el-color-#{$type}-light-8);
-      --el-button-hover-border-color: var(--el-color-#{$type}-light-3);
+      border-color: var(--el-button-border-color);
+    }
+  }
+
+  @media (hover: none) {
+    &:hover:not(:active, :focus-visible) {
+      background-color: var(--el-button-bg-color);
     }
   }
 

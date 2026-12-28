@@ -1,53 +1,52 @@
 <template>
-  <button
-    type="button"
-    class="copy-button"
-    :class="{ 'is-copied': copied }"
+  <component
+    :is="as"
+    :type="as === 'button' ? 'button' : undefined"
+    :class="[
+      cell ? 'cell-action' : as === 'button' ? 'copy-button' : 'copy-action',
+      { 'is-copied': copied, 'has-label': $slots.default }
+    ]"
     :aria-label="[action, label].filter(Boolean).join(' ')"
-    v-button-tooltip="action"
+    v-button-tooltip="$slots.default ? '' : action"
     @click.stop="copy"
   >
     <svg-icon :icon-class="copied ? 'tree-check' : 'action-copy'" aria-hidden="true" />
-  </button>
+    <slot />
+  </component>
 </template>
 
 <script>
 import { copyText } from '@/utils/common/index'
+import { useCopyFeedback } from './useCopyFeedback'
 
 export default {
   name: 'CopyButton',
+  emits: ['copied'],
   props: {
-    value: { type: [String, Number], required: true },
+    value: { type: [String, Number, Function], required: true },
+    as: { type: String, default: 'button' },
+    cell: Boolean,
     label: { type: String, default: '' }
   },
-  data() {
-    return { copied: false, resetTimer: null, requestId: 0 }
-  },
+  setup: useCopyFeedback,
   computed: {
     action() {
       return this.copied ? this.$t('CopySuccess') : this.$t('Copy')
     }
   },
   watch: {
-    value: 'reset'
-  },
-  beforeUnmount() {
-    this.reset()
+    value() {
+      this.resetCopy()
+    }
   },
   methods: {
-    reset() {
-      this.requestId++
-      clearTimeout(this.resetTimer)
-      this.copied = false
-    },
     async copy() {
-      clearTimeout(this.resetTimer)
-      const requestId = ++this.requestId
-      const success = await copyText(this.value)
-      if (requestId !== this.requestId) return
-
-      this.copied = success
-      if (success) this.resetTimer = setTimeout(this.reset, 2000)
+      const success = await this.runCopy(async (isCurrent) => {
+        const text = typeof this.value === 'function' ? await this.value() : this.value
+        if (!isCurrent() || text == null) return false
+        return copyText(text)
+      })
+      if (success) this.$emit('copied')
     }
   }
 }
@@ -76,8 +75,15 @@ export default {
   color: var(--el-color-primary);
 }
 
-.copy-button.is-copied {
+.copy-button.has-label {
+  width: auto;
+}
+.has-label .svg-icon {
+  flex: none;
+  margin-inline-end: 5px;
+}
+.copy-button.is-copied,
+.copy-action.is-copied .svg-icon {
   color: var(--el-color-primary);
-  font-size: 16px;
 }
 </style>

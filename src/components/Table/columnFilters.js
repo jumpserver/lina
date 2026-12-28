@@ -1,3 +1,7 @@
+export function isProtocolFilter(key, field) {
+  return key === 'protocols' && field.type === 'string' && field.operators?.includes('icontains')
+}
+
 // Single-valued enums can match any selected value. Booleans already have
 // an "All" entry. Keep explicit single-select and conjoined filters intact.
 export function columnMultiLookup(field) {
@@ -17,6 +21,10 @@ export function columnMultiLookup(field) {
 // The platform filter accepts an ID, while the platform catalogue supplies
 // its display name and artwork. Never derive choices from the current page.
 export function columnChoices(column, store) {
+  if (column?.protocolFilter) {
+    const { items } = column.protocolFilter()
+    return (items || []).map(({ value, label }) => ({ value, text: label }))
+  }
   if (!column?.platformFilter) return column?.filters || []
   const platforms = store.state.assets.platforms
   return platforms.map((platform) => ({
@@ -27,6 +35,11 @@ export function columnChoices(column, store) {
 }
 
 export async function loadColumnChoices(column, store) {
+  if (column?.protocolFilter) {
+    const options = column.protocolFilter()
+    await options.load()
+    return !options.failed
+  }
   if (!column?.platformFilter) return true
   try {
     await store.dispatch('assets/getPlatforms')

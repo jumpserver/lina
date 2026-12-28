@@ -1,11 +1,11 @@
 <template>
-  <Page class="audit-report-center">
+  <Page class="audit-report-center" :title="reportTitle">
     <template #headingRightSide>
       <el-button
         v-if="currentTheme"
         type="primary"
         icon="Plus"
-        :aria-label="[$t('AuditReportCreate'), currentTheme.label].join(' · ')"
+        :aria-label="[$t('AuditReportCreate'), reportTitle].join(' · ')"
         :disabled="loading"
         @click="openEditor"
       >
@@ -21,21 +21,7 @@
         :description="$t('AuditReportNoPermission')"
       />
       <template v-if="currentTheme">
-        <IBox :body-style="{ paddingTop: '0' }">
-          <el-tabs
-            class="section-tabs"
-            :model-value="selectedTheme"
-            @update:model-value="openTheme"
-          >
-            <el-tab-pane v-for="tab in themes" :key="tab.key" :name="tab.key">
-              <template #label>
-                <span class="section-label">
-                  <el-icon><component :is="sectionIcons[tab.key] || 'Document'" /></el-icon>
-                  {{ tab.title }}
-                </span>
-              </template>
-            </el-tab-pane>
-          </el-tabs>
+        <IBox>
           <div class="report-toolbar">
             <PeriodPicker
               v-show="selectedTheme !== 'inventory'"
@@ -261,6 +247,7 @@
 import { Page } from '@/layout/components'
 import IBox from '@/components/Common/IBox/index.vue'
 import PeriodPicker from './PeriodPicker.vue'
+import { reportTabs } from './menuTabs'
 import Echart from '@/components/Dashboard/Echart.vue'
 import { resolveThemeColors } from '@/utils/theme/palette'
 import { randomColorBySeed } from '@/utils/common/color'
@@ -275,6 +262,7 @@ import {
 export default {
   name: 'AuditReportCenter',
   components: { Page, IBox, PeriodPicker, Echart },
+  inject: { sidebarTabs: { default: null } },
   props: {
     requestedTheme: { type: String, default: '' },
     requestedSection: { type: String, default: '' }
@@ -282,13 +270,6 @@ export default {
   data() {
     return {
       active: true,
-      sectionIcons: {
-        audit: 'DocumentChecked',
-        activity: 'Monitor',
-        security: 'Lock',
-        inventory: 'Collection',
-        account: 'User'
-      },
       catalog: null,
       loading: false,
       dataLoading: false,
@@ -308,16 +289,19 @@ export default {
       return this.$store.getters.currentOrg?.id
     },
     themes() {
-      const labels = {
-        audit: this.$t('ComprehensiveAuditReportMenu'),
-        activity: this.$t('OperationsActivityReportMenu'),
-        security: this.$t('SecurityEventReportMenu'),
-        inventory: this.$t('AssetAccountOverviewMenu'),
-        account: this.$t('AccountOperationsReportMenu')
-      }
-      return (this.catalog?.themes || [])
-        .filter((theme) => theme.can_generate)
-        .map((theme) => ({ ...theme, label: labels[theme.key] || theme.title }))
+      return (this.catalog?.themes || []).filter((theme) => theme.can_generate)
+    },
+    sidebarNavigation() {
+      if (!this.active || this.$route.name !== 'AuditReportCenter') return null
+      const tabs = reportTabs(this.$t, this.catalog ? this.themes : null)
+      const active = this.catalog ? this.selectedTheme : this.requestedTheme
+      return { tabs, active }
+    },
+    reportTitle() {
+      const navigation = this.sidebarNavigation
+      if (!navigation) return
+      const { tabs, active } = navigation
+      return (tabs.find((item) => item.name === active) || tabs[0])?.title
     },
     currentTheme() {
       const key = this.requestedSection || 'overview'
@@ -560,6 +544,9 @@ export default {
     }
   },
   watch: {
+    sidebarNavigation(navigation) {
+      if (navigation && this.catalog) this.sidebarTabs?.set('/audit/reports/center', navigation)
+    },
     selectedTheme(theme, previous) {
       if (!this.active || !theme || !previous) return
       this.distributionKey = ''
@@ -766,21 +753,6 @@ h3 {
   min-height: 160px;
   padding-top: 16px;
 }
-.section-tabs :deep(.el-tabs__header) {
-  margin-bottom: 8px;
-}
-.section-tabs :deep(.el-tabs__content) {
-  display: none;
-}
-.section-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-}
-.section-label .el-icon {
-  font-size: 14px;
-}
 .report-toolbar {
   display: flex;
   align-items: center;
@@ -800,9 +772,6 @@ h3 {
   color: var(--color-text-secondary);
   font-size: 12px;
   line-height: 1.6;
-}
-.section-tabs :deep(.el-tabs__item) {
-  font-size: 13px;
 }
 .topic-heading {
   display: flex;

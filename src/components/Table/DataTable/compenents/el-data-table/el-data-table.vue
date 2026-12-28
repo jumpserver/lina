@@ -954,7 +954,7 @@ export default {
       const values = {}
       if (!this.columnFilterQuery) return values
       for (const column of this.columns) {
-        if (!column.filters?.length && !column.platformFilter) continue
+        if (!column.filters?.length && !column.platformFilter && !column.protocolFilter) continue
         const direct = this.columnFilterQuery[column.prop]
         const value = direct ?? this.columnFilterQuery[column.prop + '__in']
         if (column.multiLookup && value != null) {
@@ -1501,6 +1501,7 @@ export default {
         this.columnFilterQuery &&
         (col.filters?.length ||
           col.platformFilter ||
+          col.protocolFilter ||
           (col.prop === 'labels' && this.columnLabelFilter?.enabled)) &&
         typeof col.filterMethod !== 'function'
       )
@@ -1515,6 +1516,7 @@ export default {
         hideHeaderLabel,
         actionsMenuOnly,
         platformFilter,
+        protocolFilter,
         multiLookup,
         pinOriginalFixed,
         pinState,

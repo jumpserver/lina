@@ -20,12 +20,13 @@
           size="small"
           :type="showLabels ? 'primary' : ''"
         >
-          <i
-            class="fa fa-check action-leading-icon"
+          <svg-icon
+            icon-class="tree-check"
+            class="action-leading-icon"
             :class="{ 'action-leading-icon--compact': !showLabels }"
           />
           <span v-if="showLabels">{{ $t('Actions') }}</span>
-          <i v-if="showLabels" class="fa fa-caret-down dropdown-indicator" />
+          <svg-icon v-if="showLabels" icon-class="tree-chevron" class="dropdown-indicator" />
         </el-button>
         <template #dropdown>
           <el-dropdown-menu>
@@ -48,7 +49,7 @@
         :disabled="rows?.length === 0 || !$hasPerm('accounts.change_accountrisk')"
         @click="handleDropdown('ignore')"
       >
-        <svg-icon icon-class="ignore" />
+        <svg-icon icon-class="action-disable" />
         <span v-if="showLabels">{{ $t('Ignore') }}</span>
       </el-button>
     </span>
@@ -62,8 +63,8 @@
       @click="showDetail"
     >
       <span class="detail-icon">
-        <i v-if="iValue === '1'" class="fa fa-check-circle color-primary" />
-        <svg-icon v-else icon-class="ignore" />
+        <svg-icon v-if="iValue === '1'" icon-class="action-activate" class="color-primary" />
+        <svg-icon v-else icon-class="action-disable" />
       </span>
     </el-button>
     <ReviewDraw
@@ -263,7 +264,7 @@ export default {
 }
 
 .action-leading-icon--compact {
-  transform: translate(1px, 1px);
+  font-size: 14px;
 }
 
 .action.el-button--small {
@@ -271,13 +272,13 @@ export default {
   padding: 1px 4px;
 
   &.confirm {
-    :deep(i) {
+    .svg-icon {
       color: var(--color-primary);
     }
   }
 
   &.remove {
-    :deep(i) {
+    .svg-icon {
       color: var(--color-danger);
     }
   }
@@ -297,7 +298,7 @@ export default {
     line-height: 1;
 
     &.confirm {
-      :deep(i) {
+      .svg-icon {
         color: var(--el-color-white);
       }
 
@@ -307,6 +308,8 @@ export default {
 
       .dropdown-indicator {
         margin-left: 6px;
+        font-size: 8px;
+        transform: rotate(90deg);
       }
     }
   }
@@ -315,7 +318,7 @@ export default {
 .detail-icon {
   margin-right: 3px;
 
-  i {
+  .svg-icon {
     font-size: 14px;
   }
 }

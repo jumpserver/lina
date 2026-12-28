@@ -7,8 +7,12 @@
       @toggle-click="toggleSideBar"
     />
     <ul class="navbar-left">
-      <li v-if="!isMobile && (showLogo || organizationEnabled)" class="left-item nav-logo">
-        <Logo v-if="showLogo" />
+      <li
+        v-if="!isMobile && (showLogo || organizationEnabled)"
+        class="left-item nav-logo"
+        :class="{ collapsed: !sidebar.opened }"
+      >
+        <Logo v-if="showLogo" :collapse="!sidebar.opened" />
       </li>
       <li ref="controls" class="left-item organization-item">
         <!-- The 28px select sits 6px inside the header. Keep the same 4px gap as the icon menus. -->
@@ -122,6 +126,7 @@ export default {
     }
   },
   watch: {
+    'sidebar.opened': 'scheduleHeaderLayout',
     organizationEnabled: 'scheduleHeaderLayout',
     canSearch: 'scheduleHeaderLayout'
   },
@@ -172,7 +177,10 @@ export default {
         '--account-name-limit',
         Math.max(0, available - searchIcon - (fits ? organizationWidth : 0)) + 'px'
       )
-      this.$emit('organization-placement', fits ? 'header' : 'sidebar')
+      this.$emit(
+        'organization-placement',
+        !fits ? 'sidebar' : this.compactOrganization ? 'compact' : 'header'
+      )
     },
     toggleSideBar() {
       this.$store.dispatch('app/toggleSideBar')
@@ -184,7 +192,6 @@ export default {
 @use '@/styles/variables' as *;
 
 .navbar {
-  --nav-control-height: 28px;
   --nav-control-radius: 4px;
   --nav-hover-bg: rgba(0, 0, 0, 12%);
 
@@ -261,6 +268,10 @@ export default {
       &.nav-logo {
         width: $sideBarWidth;
 
+        &.collapsed {
+          width: $sideBarCollapsedWidth;
+        }
+
         &:not(:empty):hover {
           background: var(--nav-hover-bg);
         }
@@ -272,15 +283,32 @@ export default {
         min-width: 0;
       }
 
+      // On phones the compact trigger follows the hamburger, not a logo rail.
+      &:first-child .organization.is-compact {
+        justify-content: center;
+      }
+
       .organization {
         display: flex;
         align-items: center;
         width: var(--expanded-control-width);
         height: 100%;
 
+        &:not(.is-compact) {
+          :deep(.el-select__wrapper) {
+            padding-inline-start: var(--page-heading-icon-inset);
+            gap: var(--page-heading-icon-gap);
+          }
+
+          :deep(.el-select__prefix) {
+            width: var(--page-title-icon-size);
+            justify-content: center;
+          }
+        }
+
         &.is-compact {
           width: var(--compact-control-width);
-          justify-content: center;
+          justify-content: flex-start;
 
           :deep(.el-select__wrapper) {
             justify-content: center;

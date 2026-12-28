@@ -265,9 +265,9 @@
           <template v-if="materials.instance_id">
             <div class="material-header">
               <strong>{{ $t('InstanceID') }}</strong>
-              <el-button link type="primary" @click="copyText(materials.instance_id)">{{
+              <CopyButton as="el-button" link type="primary" :value="materials.instance_id">{{
                 $t('Copy')
-              }}</el-button>
+              }}</CopyButton>
             </div>
             <pre>{{ materials.instance_id }}</pre>
             <p class="context-help">{{ $t('AccessSDKHelp') }}</p>
@@ -281,27 +281,32 @@
           >
           <div class="material-header">
             <strong>{{ $t(form.type === 'agent' ? 'AccessAgentLinuxService' : 'Install') }}</strong>
-            <el-button link type="primary" @click="copyText(materials.install_command)">{{
+            <CopyButton as="el-button" link type="primary" :value="materials.install_command">{{
               $t('Copy')
-            }}</el-button>
+            }}</CopyButton>
           </div>
           <pre>{{ materials.install_command }}</pre>
           <template v-if="materials.foreground_unix_command">
             <p class="context-help">{{ $t('AccessAgentForegroundHelp') }}</p>
             <div class="material-header">
               <strong>{{ $t('AccessAgentForegroundUnix') }}</strong>
-              <el-button link type="primary" @click="copyText(materials.foreground_unix_command)">{{
-                $t('Copy')
-              }}</el-button>
+              <CopyButton
+                as="el-button"
+                link
+                type="primary"
+                :value="materials.foreground_unix_command"
+                >{{ $t('Copy') }}</CopyButton
+              >
             </div>
             <pre>{{ materials.foreground_unix_command }}</pre>
             <div class="material-header">
               <strong>{{ $t('AccessAgentForegroundWindows') }}</strong>
-              <el-button
+              <CopyButton
+                as="el-button"
                 link
                 type="primary"
-                @click="copyText(materials.foreground_windows_command)"
-                >{{ $t('Copy') }}</el-button
+                :value="materials.foreground_windows_command"
+                >{{ $t('Copy') }}</CopyButton
               >
             </div>
             <pre>{{ materials.foreground_windows_command }}</pre>
@@ -318,9 +323,9 @@
           <template v-if="materials.code">
             <div class="material-header">
               <strong>{{ $t('ExampleCode') }}</strong>
-              <el-button link type="primary" @click="copyText(materials.code)">{{
+              <CopyButton as="el-button" link type="primary" :value="materials.code">{{
                 $t('Copy')
-              }}</el-button>
+              }}</CopyButton>
             </div>
             <pre>{{ materials.code }}</pre>
           </template>
@@ -372,7 +377,6 @@ import Select2 from '@/components/Form/FormFields/Select2.vue'
 import DataTable from '@/components/Table/DataTable'
 import { generateApplicationAccessMaterials } from '@/api/applicationCredential'
 import { toSafeLocalDateStr } from '@/composables/useDateTime'
-import { copy } from '@/utils/common/index'
 import { subscribedAccountLabel } from '../components/subscriptionAccount.js'
 import { mapGetters } from 'vuex'
 
@@ -529,7 +533,6 @@ export default {
         value: account.id
       }
     },
-    copyText: copy,
     async loadSDKLanguages() {
       try {
         const data = await this.$axios.get('/api/v1/accounts/integration-applications/sdks/', {

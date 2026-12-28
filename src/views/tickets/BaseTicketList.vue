@@ -2,17 +2,14 @@
   <div class="ticket-list-page">
     <GenericListPage
       ref="ListPage"
+      :title="title"
       activation-refresh="always"
       :get-drawer-title="getDrawerTitle"
       :detail-drawer="detailDrawer"
       :header-actions="iTicketAction"
       :quick-filters="quickFilters"
       :table-config="ticketTableConfig"
-    >
-      <template #tableBefore>
-        <slot name="tableBefore" />
-      </template>
-    </GenericListPage>
+    />
   </div>
 </template>
 
@@ -38,6 +35,7 @@ export default {
   },
   emits: ['types-loaded'],
   props: {
+    title: String,
     pendingOnly: { type: Boolean, default: false },
     url: {
       type: String,

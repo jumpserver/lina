@@ -20,13 +20,7 @@
           class="table-action-btn"
           @click="handleActionClick(action, $event.currentTarget)"
         >
-          <Icon
-            v-if="action.icon"
-            :icon="action.icon === 'action-edit' ? 'action-edit-filled' : action.icon"
-            :class="{ 'is-play': action.icon === 'action-play' }"
-            :style="action.iconStyle"
-            class="pre-icon"
-          />
+          <Icon v-if="action.icon" :icon="action.icon" :style="action.iconStyle" class="pre-icon" />
           <span v-else>{{ action.title }}</span>
         </el-button>
       </span>
@@ -81,6 +75,7 @@
 import BaseFormatter from './base.vue'
 import { prepareActionMenu, rowActionMenuProps } from '../actionMenu'
 import Icon from '@/components/Widgets/Icon/index.vue'
+import { useCopyFeedback } from '@/components/Common/CopyButton/useCopyFeedback'
 import * as _ from 'lodash-es'
 
 const ACTION_ICON_MAP = {
@@ -130,15 +125,15 @@ const ACTION_ICON_MAP = {
   ignore: 'action-skip',
   expire: 'nav-clock',
   expired: 'nav-clock',
-  invite: 'fa-solid fa-user-plus',
+  invite: 'nav-user-plus',
   user: 'nav-user',
   account: 'nav-key',
   password: 'nav-key',
   secret: 'nav-key',
   permission: 'nav-lock',
   asset: 'action-connect',
-  info: 'fa-solid fa-circle-info',
-  detail_info: 'fa-solid fa-circle-info',
+  info: 'page-info',
+  detail_info: 'page-info',
   more: 'action-more'
 }
 
@@ -259,7 +254,12 @@ export default {
     }
   },
   setup() {
-    return { rowActionMenuProps }
+    return { rowActionMenuProps, ...useCopyFeedback() }
+  },
+  watch: {
+    'row.id'() {
+      this.resetCopy()
+    }
   },
   data() {
     const colActions = Object.assign(this.formatterArgsDefault, this.col.formatterArgs)
@@ -313,6 +313,11 @@ export default {
         action.order = action.order || 100
         action.tip = this.cleanValue(action, 'tip')
         action.title = this.cleanValue(action, 'title')
+        action.isCopy = action.icon === 'action-copy'
+        if (action.isCopy && this.copied) {
+          action.icon = 'tree-check'
+          action.title = this.$t('CopySuccess')
+        }
         action.type = action.type || ''
         action.plain = true
         // A string `can` is a localized reason (ListTable's defaults and
@@ -345,6 +350,7 @@ export default {
       return this.menuActions.slice(1)
     },
     moreActionIcon() {
+      if (this.copied && this.moreActions.some((item) => item.isCopy)) return 'tree-check'
       return ACTION_ICON_MAP.more
     },
     moreButtonProps() {
@@ -402,8 +408,6 @@ export default {
         loading,
         style: hoverType
           ? {
-              '--el-button-hover-text-color': `var(--el-color-${hoverType})`,
-              '--el-button-hover-border-color': `var(--el-color-${hoverType})`,
               '--el-button-hover-bg-color': `var(--el-color-${hoverType}-light-9)`
             }
           : undefined
@@ -425,7 +429,10 @@ export default {
       if (!action || action.disabled || !action.callback) {
         return
       }
-      action.callback(action, trigger)
+      if (action.isCopy) {
+        return this.runCopy(() => action.callback(action, trigger))
+      }
+      return action.callback(action, trigger)
     },
     handleDropdownCommand(action) {
       // The menu item unmounts immediately. Anchor any follow-up panel to the row.
@@ -461,8 +468,6 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-@use '@/styles/mixin';
-
 .table-actions-formatter {
   display: flex;
   align-items: center;
@@ -517,7 +522,6 @@ export default {
     &.more-action {
       min-width: 26px;
       padding: 4px 5px;
-      @include mixin.table-action-button;
     }
 
     > span {
@@ -544,10 +548,6 @@ export default {
     &.el-button--danger.is-plain.is-disabled {
       color: var(--el-button-disabled-text-color);
     }
-  }
-
-  :deep(.table-action-btn.is-disabled:hover .is-play) {
-    color: var(--el-color-primary-light-3) !important;
   }
 
   :deep(.table-action-dropdown) {

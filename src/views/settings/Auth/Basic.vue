@@ -158,7 +158,7 @@ export default {
           return [{ value, label: this.$t('AuthBasicSettings.RedirectLocal') }]
         }
         const item = this.providerFor(value)
-        return item ? [{ value, label: item.title }] : []
+        return item ? [{ value, label: item.title, logo: item.logo }] : []
       })
     },
     setFieldMeta(meta) {

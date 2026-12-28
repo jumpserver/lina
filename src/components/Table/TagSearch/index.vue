@@ -34,7 +34,13 @@ function compoundGroups(tags) {
   const compound = new Set()
   for (const tag of tags) {
     if (!tag.groupId) continue
-    if (seen.has(tag.groupId) || (!tag.literal && String(tag.value).includes(','))) {
+    // The protocol header can edit the complete CSV lookup. A second clause
+    // still makes the whole group independent of the header.
+    const protocolList = tag.key === 'protocols' && tag.operator === 'icontains_any'
+    if (
+      seen.has(tag.groupId) ||
+      (!protocolList && !tag.literal && String(tag.value).includes(','))
+    ) {
       compound.add(tag.groupId)
     }
     seen.add(tag.groupId)
@@ -488,7 +494,7 @@ export default {
         ...(node && { node: { id: node.id, key: node.key, name: node.label } }),
         ...(display && { displayName: display.name }),
         label: display?.label || this.editorSchema?.labels.get(key) || field?.label || '',
-        valueLabel: choice ? labels : []
+        valueLabel: choice || (editorField?.catalogue && labels.every(Boolean)) ? labels : []
       }
     },
     canApplyConditions(conditions) {

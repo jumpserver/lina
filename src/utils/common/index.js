@@ -426,7 +426,8 @@ export async function copyText(value) {
   return copied
 }
 
-export const copy = _.throttle(copyText, 1400)
+// Each click must receive the result of its own clipboard write.
+export const copy = copyText
 
 export function getQueryFromPath(path) {
   const url = new URL(path, location.origin)

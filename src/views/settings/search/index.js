@@ -63,7 +63,7 @@ function pageTabs(name, categories, methods) {
       add('Webhook', 'Webhooks.Webhook', null, hasPermission('notifications.view_webhook'))
       break
     case 'Auth':
-      add('Basic', 'Auth', 'auth')
+      add('Basic', 'BasicSettings', 'auth')
       add('Integration', 'AuthIntegrations.Tab', 'auth')
       for (const service of methods) {
         if (service.enabled) {
@@ -99,7 +99,7 @@ function pageTabs(name, categories, methods) {
       break
     case 'TerminalSetting':
       if (!categories.terminal) break
-      add('Basic', 'TerminalSettings.Title', 'terminal')
+      add('Basic', 'Basic', 'terminal')
       add('LunaSetting', 'WebTerminal', 'luna')
       add('TerminalList', 'Components', null, hasPermission('terminal.view_terminal'))
       add('Monitor', 'ComponentMonitor', null, licensed && hasPermission('terminal.view_status'))

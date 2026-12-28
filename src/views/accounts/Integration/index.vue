@@ -5,7 +5,51 @@
 <script>
 import TabPage from '@/layout/components/TabPage'
 
+function integrationTabs({ $t, $hasPerm }) {
+  return [
+    {
+      name: 'application',
+      title: $t('PamTabs.Applications'),
+      helpTip: $t('IntegrationApplicationsHelp'),
+      hidden: !$hasPerm('accounts.view_integrationapplication'),
+      component: () => import('@/views/accounts/Integration/ApplicationList.vue')
+    },
+    {
+      name: 'rotations',
+      title: $t('AlternatingAccountRotation'),
+      helpTip: $t('AlternatingAccountRotationHelp'),
+      hidden: !$hasPerm('accounts.view_applicationcredential'),
+      component: () => import('@/views/accounts/Integration/RotationList.vue')
+    },
+    {
+      name: 'records',
+      title: $t('ApplicationCallLogs'),
+      hidden: !$hasPerm('audits.view_integrationapplicationlog'),
+      component: () => import('@/views/accounts/Integration/components/ApplicationCallLog.vue')
+    },
+    {
+      name: 'events',
+      title: $t('ApplicationEventLogs'),
+      hidden: !$hasPerm('audits.view_integrationapplicationlog'),
+      component: () => import('@/views/accounts/Integration/components/ApplicationEventLog.vue')
+    },
+    {
+      name: 'activities',
+      title: $t('ApplicationActivityLogs'),
+      hidden: !$hasPerm('audits.view_integrationapplicationlog'),
+      component: () => import('@/views/accounts/Integration/components/ApplicationAudit.vue')
+    },
+    {
+      name: 'docs',
+      title: $t('PamTabs.Documentation'),
+      hidden: !$hasPerm('accounts.view_integrationapplication'),
+      component: () => import('@/views/accounts/Integration/SDKList.vue')
+    }
+  ]
+}
+
 export default {
+  menuTabs: integrationTabs,
   name: 'Integration',
   components: {
     TabPage
@@ -14,48 +58,7 @@ export default {
     return {
       activeMenu: 'application',
       tab: {
-        submenu: [
-          {
-            name: 'application',
-            title: this.$t('PamTabs.Applications'),
-            helpTip: this.$t('IntegrationApplicationsHelp'),
-            hidden: !this.$hasPerm('accounts.view_integrationapplication'),
-            component: () => import('@/views/accounts/Integration/ApplicationList.vue')
-          },
-          {
-            name: 'rotations',
-            title: this.$t('AlternatingAccountRotation'),
-            helpTip: this.$t('AlternatingAccountRotationHelp'),
-            hidden: !this.$hasPerm('accounts.view_applicationcredential'),
-            component: () => import('@/views/accounts/Integration/RotationList.vue')
-          },
-          {
-            name: 'records',
-            title: this.$t('ApplicationCallLogs'),
-            hidden: !this.$hasPerm('audits.view_integrationapplicationlog'),
-            component: () =>
-              import('@/views/accounts/Integration/components/ApplicationCallLog.vue')
-          },
-          {
-            name: 'events',
-            title: this.$t('ApplicationEventLogs'),
-            hidden: !this.$hasPerm('audits.view_integrationapplicationlog'),
-            component: () =>
-              import('@/views/accounts/Integration/components/ApplicationEventLog.vue')
-          },
-          {
-            name: 'activities',
-            title: this.$t('ApplicationActivityLogs'),
-            hidden: !this.$hasPerm('audits.view_integrationapplicationlog'),
-            component: () => import('@/views/accounts/Integration/components/ApplicationAudit.vue')
-          },
-          {
-            name: 'docs',
-            title: this.$t('PamTabs.Documentation'),
-            hidden: !this.$hasPerm('accounts.view_integrationapplication'),
-            component: () => import('@/views/accounts/Integration/SDKList.vue')
-          }
-        ]
+        submenu: integrationTabs(this)
       }
     }
   }
