@@ -700,6 +700,91 @@ test('saving a file transfer excludes uploaded files and attachments after confi
   assert.deepEqual(values.param_attachments, ['attachment-id'])
 })
 
+async function savedFormWithFailedOptions(kind) {
+  const vm = await createAccountForm(async () => [])
+  vm.$route = { query: { form_id: 'saved', edit_template: kind === 'template' ? '1' : '0' } }
+  vm.$axios.get = async (url) => {
+    if (!url.includes('/ticket-forms/')) throw new Error('offline')
+    return {
+      id: 'saved',
+      kind,
+      name: 'Production',
+      type: 'change_secret',
+      org_id: 'org-1',
+      workflow_id: 'flow',
+      request_data: { asset: 'server', accounts: ['admin', 'ops'] },
+      warnings: []
+    }
+  }
+  await vm.configure()
+  return vm
+}
+
+test('saving only a comment preserves draft and template selections while options are offline', async () => {
+  for (const kind of ['draft', 'template']) {
+    const vm = await savedFormWithFailedOptions(kind)
+    const values = { ...vm.initial, comment: 'Revised' }
+    assert.equal(vm.invalidWorkflow, false)
+    assert.equal(vm.prefillWarnings, false)
+    assert.equal(vm.pendingAccounts, true)
+    let saved
+    vm.$axios.put = async (url, payload) => {
+      saved = payload
+    }
+    vm.$router = { push() {} }
+    vm.$message = { success() {} }
+    await vm.ticketFormButtons[0].callback(values, { validateField: async () => true })
+    assert.equal(saved.comment, 'Revised')
+    assert.equal(saved.workflow_id, 'flow')
+    assert.deepEqual(saved.request_data.accounts, ['admin', 'ops'])
+  }
+})
+
+test('only successful retries remove unavailable selections from a saved form', async () => {
+  for (const accounts of [['admin', 'ops'], ['ops'], []]) {
+    const vm = await savedFormWithFailedOptions('draft')
+    const values = { ...vm.initial }
+    const update = (patch) => Object.assign(values, patch)
+    const retry = vm.fieldsMeta.param_accounts.on['visible-change']
+    await retry([true], update)
+    assert.deepEqual(values.param_accounts, ['admin', 'ops'])
+    assert.equal(vm.prefillWarnings, false)
+    vm.$axios.get = async (url) => (url.includes('/workflows/') ? [] : accounts)
+    await retry([true], update)
+    assert.deepEqual(values.param_accounts, accounts)
+    assert.equal(vm.prefillWarnings, accounts.length < 2)
+    assert.equal(vm.accountStates.accounts.failed, false)
+    assert.equal(vm.pendingAccounts, false)
+    await vm.fieldsMeta.workflow_id.on.retry([], update)
+    assert.equal(values.workflow_id, '')
+    assert.equal(vm.invalidWorkflow, true)
+    vm.$axios.get = async () => {
+      throw new Error('offline')
+    }
+    await vm.fieldsMeta.workflow_id.on.retry([], update)
+    assert.equal(values.workflow_id, '')
+  }
+})
+
+test('retry respects manual account removals and asset changes', async () => {
+  const vm = await savedFormWithFailedOptions('draft')
+  const values = { ...vm.initial, param_accounts: ['ops'] }
+  const update = (patch) => Object.assign(values, patch)
+  const handlers = vm.fieldsMeta.param_accounts.on
+  handlers.change([values.param_accounts], update)
+  vm.$axios.get = async () => ['admin']
+  await handlers['visible-change']([true], update)
+  assert.deepEqual(values.param_accounts, [])
+
+  vm.$axios.get = async () => {
+    throw new Error('offline')
+  }
+  await vm.fieldsMeta.param_asset.on.change(['new-server'], update)
+  vm.$axios.get = async () => ['admin', 'ops']
+  await handlers['visible-change']([true], update)
+  assert.deepEqual(values.param_accounts, [])
+})
+
 test('templates open as editable new requests and only explicit template editing updates the original', async () => {
   const vm = await createAccountForm(async () => [])
   const template = {

@@ -96,6 +96,7 @@ export default {
     selectWorkflow(flow, prefill = this.savedForm) {
       const field = this.fieldsMeta.workflow_id.el
       if (prefill?.org_id === this.selectedOrgId) {
+        if (this.savedForm && field.failed) return prefill.workflow_id || ''
         if (field.options.some((option) => option.value === prefill.workflow_id)) {
           return prefill.workflow_id
         }

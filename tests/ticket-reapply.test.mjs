@@ -66,6 +66,7 @@ function vmFor(prefill, flows = [{ id: 'flow-new', name: 'Current workflow' }]) 
           if (prefill instanceof Error) throw prefill
           return structuredClone(prefill)
         }
+        if (flows instanceof Error) throw flows
         return flows
       },
       async post(url, payload) {
@@ -529,6 +530,42 @@ function savedAssetForm(kind, fields = {}) {
     date_updated: '2026-12-17T18:00:00.123456Z',
     ...fields
   }
+}
+
+test('asset drafts retain the workflow until a successful retry confirms it is unavailable', async () => {
+  const form = savedAssetForm('draft', { source_ticket: null })
+  const { vm } = vmFor(form, new Error('offline'))
+  vm.$route.query = { form_id: form.id }
+  await vm.initialize()
+  const values = { ...vm.initial }
+  assert.equal(vm.buildTicketPayload(values).workflow_id, form.workflow_id)
+  assert.deepEqual(vm.prefillWarnings, { assets: 1 })
+  vm.$axios.get = async () => [{ id: 'other', name: 'Replacement' }]
+  await vm.fieldsMeta.workflow_id.on.retry([], (patch) => Object.assign(values, patch))
+  assert.equal(values.workflow_id, '')
+  assert.deepEqual(vm.prefillWarnings, { assets: 1, workflow: true })
+})
+
+for (const field of ['apply_users', 'org_id']) {
+  test(`workflow retries ignore the saved selection after changing ${field}`, async () => {
+    const form = savedAssetForm('template', { source_ticket: null, warnings: {} })
+    form.request_data.apply_users = ['user']
+    const { vm } = vmFor(form, [{ id: form.workflow_id, name: 'Original' }])
+    vm.$route.query = { form_id: form.id }
+    await vm.initialize()
+    const values = { ...vm.initial }
+    const update = (patch) => Object.assign(values, patch)
+    vm.$axios.get = async () => {
+      throw new Error('offline')
+    }
+    await vm.fieldsMeta[field].on.change([field === 'org_id' ? 'org-b' : 'other'], update)
+    await vm.fieldsMeta.workflow_id.on.retry([], update)
+    assert.equal(values.workflow_id, '')
+    vm.$axios.get = async () => [{ id: 'other-flow', name: 'New' }]
+    await vm.fieldsMeta.workflow_id.on.retry([], update)
+    assert.equal(values.workflow_id, 'other-flow')
+    assert.deepEqual(vm.prefillWarnings, {})
+  })
 }
 
 test('asset forms preserve a saved protocol, but still check availability before submission', async () => {
