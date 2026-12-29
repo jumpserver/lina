@@ -2,7 +2,7 @@
   <div class="targets-view">
     <div v-if="value.default_account" class="targets-view__line">
       <span class="targets-view__key">{{ $t('OpsInventory.DefaultAccount') }}</span>
-      <code>{{ value.default_account }}</code>
+      <code>{{ defaultAccountNames(value.default_account).join(' → ') }}</code>
     </div>
     <div v-if="empty" class="targets-view__muted">{{ $t('OpsInventory.NoTargets') }}</div>
     <template v-else>
@@ -70,6 +70,7 @@
 
 <script>
 import {
+  defaultAccountNames,
   isEmptyDefinition,
   normalizeDefinition,
   refNames,
@@ -117,6 +118,7 @@ export default {
     }
   },
   methods: {
+    defaultAccountNames,
     names(kind, ids) {
       return refNames(this.refs, kind, ids).join(', ')
     },

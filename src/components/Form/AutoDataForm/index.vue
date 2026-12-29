@@ -88,6 +88,7 @@ export default {
   },
   provide() {
     return {
+      expandFormFields: (names) => this.expandGroupsOf(names),
       clearServerFieldError: (name) => {
         if (this.serverErrors[name]) this.setFieldError(name, '')
       }

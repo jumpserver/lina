@@ -1,5 +1,9 @@
 <template>
-  <div>
+  <Teleport v-if="target" defer :to="target">
+    <slot />
+  </Teleport>
+  <slot v-else-if="inline" />
+  <div v-else v-bind="$attrs">
     <FormGroupHeader
       :group="{ title, subgroup: true }"
       :line="false"
@@ -18,13 +22,17 @@ import FormGroupHeader from '@/components/Form/FormGroupHeader/index.vue'
 export default {
   name: 'TargetVariableSection',
   components: { FormGroupHeader },
+  inheritAttrs: false,
   props: {
+    target: { type: String, default: '' },
     title: { type: String, required: true },
+    inline: Boolean,
+    defaultExpanded: Boolean,
     hasValues: Boolean,
     invalid: Boolean
   },
   data() {
-    return { expanded: this.hasValues || this.invalid }
+    return { expanded: this.defaultExpanded || this.hasValues || this.invalid }
   },
   watch: {
     hasValues(value) {

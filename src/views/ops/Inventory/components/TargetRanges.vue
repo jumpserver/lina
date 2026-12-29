@@ -1,24 +1,41 @@
 <template>
-  <div class="target-ranges" :class="{ 'has-groups': grouped, 'has-assets': hasAssets }">
-    <div v-if="!overrides && modelValue.length" class="target-range target-range--header">
-      <span>{{ $t('Type') }}</span>
-      <span>{{ $t('Target') }}</span>
-      <span>{{ $t('OpsInventory.ExecutionAccount') }}</span>
-      <span v-if="grouped">{{ $t('OpsInventory.Groups') }}</span>
-      <span
-        v-if="hasAssets"
-        class="target-range__required"
-        :title="$t('OpsInventory.RequiredHelp')"
+  <div class="target-ranges" :class="{ 'has-groups': showGroups, 'is-inventory': inventory }">
+    <ExecutionTargetPicker
+      v-if="inventory && !disabled"
+      labelled
+      :exclude-ids="selectedAssets"
+      @confirm="addTargets"
+    />
+    <div v-if="inventory && modelValue.length" class="target-ranges__toolbar">
+      <TargetStatusTabs
+        v-model="onlyPending"
+        :total="selectedAssets.length"
+        :pending="pendingRows.size"
+        @update:model-value="page = 1"
+      />
+      <el-input
+        v-if="modelValue.length > pageSize || query"
+        v-model="query"
+        class="target-ranges__search"
+        clearable
+        :placeholder="$t('OpsInventory.SearchTargets')"
+        @input="page = 1"
       >
-        {{ $t('OpsInventory.RequiredAsset') }}
-      </span>
+        <template #prefix><i class="fa fa-search" /></template>
+      </el-input>
+      <span v-if="checkFailed" class="target-ranges__warning">{{
+        $t('OpsInventory.AccountCheckFailed')
+      }}</span>
+    </div>
+    <div v-if="!overrides && modelValue.length" class="target-range target-range--header">
+      <span v-if="!inventory">{{ $t('Type') }}</span>
+      <span>{{ inventory ? $t('Asset') : $t('Target') }}</span>
+      <span>{{ $t('OpsInventory.ExecutionAccount') }}</span>
+      <span v-if="showGroups">{{ $t('OpsInventory.Groups') }}</span>
     </div>
     <div v-for="{ row, index } in visibleRows" :key="row.key ?? keys[index]" class="target-range">
-      <span v-if="inventory" class="target-range__type">
-        {{ labels[row.kind] }}
-      </span>
       <el-select
-        v-else
+        v-if="!inventory"
         :model-value="row.kind"
         :disabled="disabled"
         :aria-label="$t('OpsInventory.TargetSource')"
@@ -27,11 +44,7 @@
         <el-option v-for="kind in kinds" :key="kind" :label="labels[kind]" :value="kind" />
       </el-select>
       <div class="target-range__picker">
-        <div
-          v-if="inventory && row.kind === 'assets'"
-          class="target-range__asset"
-          :title="assetLabel(row)"
-        >
+        <div v-if="inventory" class="target-range__asset" :title="assetLabel(row)">
           {{ assetLabel(row) }}
         </div>
         <template v-else-if="row.kind === 'selector'">
@@ -63,15 +76,26 @@
           @update:model-value="update(index, { ids: $event })"
         />
       </div>
-      <el-input
-        :disabled="disabled"
-        :model-value="row.account"
-        :aria-label="$t('OpsInventory.ExecutionAccount')"
-        :placeholder="accountHint(row)"
-        maxlength="128"
-        @update:model-value="update(index, { account: $event })"
-      />
-      <div v-if="grouped" class="target-range__groups">
+      <div class="target-range__account">
+        <ExecutionAccountSelect
+          v-if="inventory && row.ids.length"
+          :asset-id="row.ids[0]"
+          :model-value="row.account"
+          :disabled="disabled"
+          :unavailable="unavailable.has(row.ids[0])"
+          @update:model-value="update(index, { account: $event })"
+        />
+        <el-input
+          v-else-if="!inventory"
+          :model-value="row.account"
+          :aria-label="$t('OpsInventory.ExecutionAccount')"
+          :placeholder="overrides ? $t('Username') : $t('OpsInventory.OptionalAccount')"
+          :disabled="disabled"
+          maxlength="128"
+          @update:model-value="update(index, { account: $event })"
+        />
+      </div>
+      <div v-if="showGroups" class="target-range__groups">
         <el-autocomplete
           :model-value="row.group"
           :disabled="disabled"
@@ -96,33 +120,21 @@
           {{ extra.group }}
         </el-tag>
       </div>
-      <div v-if="hasAssets" class="target-range__required">
-        <el-checkbox
-          v-if="row.kind === 'assets' && row.ids.length"
-          :disabled="disabled"
-          :model-value="!!row.required"
-          :title="$t('OpsInventory.RequiredHelp')"
-          :aria-label="$t('OpsInventory.RequiredAsset') + ' ' + assetLabel(row)"
-          @change="update(index, { required: $event })"
-        >
-          <span>{{ $t('OpsInventory.RequiredAsset') }}</span>
-        </el-checkbox>
-      </div>
       <div v-if="!disabled" class="target-range__actions">
         <el-button
-          v-if="movable.length > 1 && (!inventory || row.kind !== 'assets')"
+          v-if="!inventory && modelValue.length > 1"
           link
           :aria-label="$t('OpsVariableSet.MoveUp')"
-          :disabled="index === movable[0]"
+          :disabled="index === 0"
           @click="move(index, -1)"
         >
           <i class="fa fa-arrow-up" />
         </el-button>
         <el-button
-          v-if="movable.length > 1 && (!inventory || row.kind !== 'assets')"
+          v-if="!inventory && modelValue.length > 1"
           link
           :aria-label="$t('OpsVariableSet.MoveDown')"
-          :disabled="index === movable.at(-1)"
+          :disabled="index === modelValue.length - 1"
           @click="move(index, 1)"
         >
           <i class="fa fa-arrow-down" />
@@ -133,37 +145,21 @@
       </div>
       <div v-if="rowError(row, index)" class="target-range__error">{{ rowError(row, index) }}</div>
     </div>
+    <div v-if="inventory && modelValue.length && !filteredRows.length" class="target-ranges__help">
+      {{ $t('NoData') }}
+    </div>
     <el-pagination
-      v-if="inventory && modelValue.length > pageSize"
+      v-if="inventory && filteredRows.length > pageSize"
       v-model:current-page="page"
       class="target-ranges__pages"
       size="small"
-      layout="total, prev, pager, next"
+      layout="prev, pager, next"
       :pager-count="5"
       :page-size="pageSize"
-      :total="modelValue.length"
+      :total="filteredRows.length"
     />
-    <div class="target-ranges__toolbar">
-      <div v-if="inventory && !disabled" class="target-ranges__add">
-        <el-button @click="selecting = true"
-          ><i class="fa fa-plus" /> {{ $t('AddAsset') }}</el-button
-        >
-        <el-button :disabled="movable.length >= maxRows" @click="add('nodes')">
-          <i class="fa fa-plus" /> {{ $t('AddNode') }}
-        </el-button>
-        <el-button :disabled="movable.length >= maxRows" @click="add('labels')">
-          <i class="fa fa-plus" /> {{ $t('OpsInventory.AddTags') }}
-        </el-button>
-        <el-button
-          link
-          type="primary"
-          :disabled="movable.length >= maxRows"
-          @click="add('selector')"
-        >
-          {{ $t('OpsInventory.AdvancedFilter') }}
-        </el-button>
-      </div>
-      <el-button v-else-if="!disabled" :disabled="modelValue.length >= maxRows" @click="add()">
+    <div v-if="!inventory" class="target-ranges__toolbar">
+      <el-button v-if="!disabled" :disabled="modelValue.length >= maxRows" @click="add()">
         <i class="fa fa-plus" />
         {{ overrides ? $t('OpsInventory.AddRange') : $t('OpsInventory.AddTarget') }}
       </el-button>
@@ -175,46 +171,25 @@
         @change="$emit('toggle-groups', $event)"
       />
     </div>
-    <component
-      v-if="selecting"
-      :is="isTeam ? 'ResourceSelectDialog' : 'UserAssetSelectDialog'"
-      v-model:visible="selecting"
-      v-bind="isTeam ? poolProps : {}"
-      :title="$t('AddAsset')"
-      :can-select="canSelect"
-      @cancel="selecting = false"
-      @confirm="addAssets"
-    />
-    <div v-if="inventory && movable.length" class="target-ranges__help">
-      {{ $t('OpsInventory.DynamicHelp') }}
+    <div v-if="!inventory" class="target-ranges__help">
+      {{ overrides ? $t('OpsInventory.OverrideHelp') : $t('OpsInventory.RangeHelp') }}
     </div>
-    <div v-if="hasAssets && modelValue.some((row) => row.required)" class="target-ranges__help">
-      {{ $t('OpsInventory.RequiredHelp') }}
-    </div>
-    <div v-if="showHelp" class="target-ranges__help">
-      {{
-        overrides
-          ? $t('OpsInventory.OverrideHelp')
-          : inventory
-            ? $t('OpsInventory.InventoryRangeHelp')
-            : $t('OpsInventory.RangeHelp')
-      }}
-    </div>
-    <div v-if="grouped" class="target-ranges__help">{{ $t('OpsInventory.GroupHint') }}</div>
+    <div v-if="showGroups" class="target-ranges__help">{{ $t('OpsInventory.GroupHint') }}</div>
     <div v-if="errors.ranges" class="target-range__error">{{ errors.ranges }}</div>
   </div>
 </template>
 <script>
-import { groupNameError, MAX_GROUPS, SELECTOR_KEYS, idOf, refName } from '@/utils/jms/targets'
-import UserAssetSelectDialog from '@/components/Apps/GrantedAssets/UserAssetSelectDialog.vue'
-import ResourceSelectDialog from '@/components/Form/FormFields/ResourceSelect/dialog.vue'
-import { poolAssetSelectProps } from '@/views/ops/Workspace/poolAssets'
+import { groupNameError, MAX_GROUPS, SELECTOR_KEYS, refName } from '@/utils/jms/targets'
+import { watchAccounts } from '@/views/ops/ExecutionTargets/accountCheck'
+import ExecutionAccountSelect from '@/views/ops/ExecutionTargets/ExecutionAccountSelect.vue'
+import TargetStatusTabs from '@/views/ops/ExecutionTargets/TargetStatusTabs.vue'
+import ExecutionTargetPicker from '@/views/ops/ExecutionTargets/index.vue'
 import TargetPicker from './TargetPicker.vue'
 import { appendAssets, groupSuggestion, newTarget } from './targetRows'
 
 export default {
   name: 'TargetRanges',
-  components: { TargetPicker, UserAssetSelectDialog, ResourceSelectDialog },
+  components: { TargetPicker, ExecutionTargetPicker, ExecutionAccountSelect, TargetStatusTabs },
   props: {
     modelValue: { type: Array, default: () => [] },
     refs: { type: Object, default: () => ({}) },
@@ -224,14 +199,15 @@ export default {
     grouped: Boolean,
     disabled: Boolean,
     inventory: Boolean,
-    resolvedAccounts: { type: Object, default: () => ({}) },
-    defaultAccount: { type: String, default: '' },
     overrides: Boolean
   },
   emits: ['update:modelValue', 'change', 'input', 'toggle-groups'],
   data() {
     return {
-      selecting: false,
+      query: '',
+      onlyPending: false,
+      unavailable: new Set(),
+      checkFailed: false,
       page: 1,
       pageSize: 10,
       keys: [],
@@ -252,78 +228,100 @@ export default {
     }
   },
   computed: {
-    isTeam() {
-      return this.$store.getters['opsWorkspace/perms'].isTeam
-    },
-    poolProps() {
-      return poolAssetSelectProps(this.$t)
-    },
-    hasAssets() {
-      return this.inventory && this.selectedAssets.size > 0
+    showGroups() {
+      return !this.inventory && this.grouped
     },
     selectedAssets() {
-      return new Set(
-        this.modelValue.filter((row) => row.kind === 'assets').flatMap((row) => row.ids)
-      )
+      return this.modelValue.filter((row) => row.kind === 'assets').flatMap((row) => row.ids)
+    },
+    pendingRows() {
+      const pending = new Set()
+      if (!this.inventory) return pending
+      const checkRowErrors = this.grouped || Object.keys(this.errors).length > 0
+      this.modelValue.forEach((row, index) => {
+        if (
+          row.ids.length &&
+          (!row.account.trim() ||
+            this.unavailable.has(row.ids[0]) ||
+            (checkRowErrors && this.rowError(row, index)))
+        ) {
+          pending.add(index)
+        }
+      })
+      return pending
+    },
+    filteredRows() {
+      const rows = this.modelValue.map((row, index) => ({ row, index }))
+      if (!this.inventory) return rows
+      const query = this.query.trim().toLowerCase()
+      if (!query && !this.onlyPending) return rows
+      return rows.filter(({ row, index }) => {
+        if (this.onlyPending && !this.pendingRows.has(index)) return false
+        return (
+          !query ||
+          [this.assetLabel(row), row.account].some((text) => text.toLowerCase().includes(query))
+        )
+      })
     },
     visibleRows() {
-      const start = this.inventory ? (this.page - 1) * this.pageSize : 0
-      const rows = this.inventory
-        ? this.modelValue.slice(start, start + this.pageSize)
-        : this.modelValue
-      return rows.map((row, i) => ({ row, index: start + i }))
-    },
-    movable() {
-      return this.modelValue.flatMap((row, index) =>
-        this.inventory && row.kind === 'assets' ? [] : [index]
-      )
-    },
-    hasRangeAccounts() {
-      return this.movable.some((index) => this.modelValue[index].account?.trim())
-    },
-    accountPlaceholder() {
-      if (this.overrides) return this.$t('Username')
-      const account = this.defaultAccount.trim()
-      return this.inventory && account
-        ? this.$t('OpsInventory.DefaultAccountPlaceholder', { account })
-        : this.$t('OpsInventory.OptionalAccount')
-    },
-    showHelp() {
-      return !this.inventory || this.movable.length > 0
+      if (!this.inventory) return this.filteredRows
+      const start = (this.page - 1) * this.pageSize
+      return this.filteredRows.slice(start, start + this.pageSize)
     }
   },
   watch: {
+    'filteredRows.length'(length) {
+      if (!this.inventory) return
+      this.page = Math.max(1, Math.min(this.page, Math.ceil(length / this.pageSize)))
+    },
+    'pendingRows.size': {
+      immediate: true,
+      handler(count, previous) {
+        // Respect a manual switch to All while the user works through the same batch.
+        if (count && previous) return
+        this.onlyPending = count > 0
+        if (count) {
+          this.query = ''
+          this.page = 1
+        }
+      }
+    },
     'modelValue.length': {
       immediate: true,
       handler(length) {
-        if (this.inventory) {
-          this.page = Math.max(1, Math.min(this.page, Math.ceil(length / this.pageSize)))
-          return
-        }
+        if (this.inventory) return
         while (this.keys.length < length) this.keys.push(++this.nextKey)
         this.keys.length = length
       }
     }
   },
-  methods: {
-    accountHint(row) {
-      if (!this.inventory || row.kind !== 'assets' || !this.hasRangeAccounts || row.account) {
-        return this.accountPlaceholder
+  mounted() {
+    if (!this.inventory) return
+    watchAccounts(
+      this.$axios,
+      () =>
+        this.modelValue
+          .filter((row) => row.kind === 'assets' && row.ids.length && row.account.trim())
+          .map((row) => ({ id: row.ids[0], account: row.account.trim() })),
+      (unavailable, failed) => {
+        this.unavailable = unavailable
+        this.checkFailed = failed
       }
-      // A truncated or pending preview cannot tell us which rules matched this asset.
-      const account = this.resolvedAccounts[row.ids[0]]
-      if (!account) return this.$t('OpsInventory.OptionalAccount')
-      if (account === this.defaultAccount.trim()) return this.accountPlaceholder
-      return this.$t('OpsInventory.RangeAccountPlaceholder', { account })
-    },
-    canSelect(asset) {
-      return !this.selectedAssets.has(idOf(asset))
-    },
-    addAssets(ids, resources) {
-      this.selecting = false
-      const rows = appendAssets(this.modelValue, ids, resources)
+    )
+  },
+  methods: {
+    addTargets(targets) {
+      const rows = appendAssets(
+        this.modelValue,
+        targets.map((asset) => asset.id),
+        targets
+      )
       if (rows === this.modelValue) return
-      this.page = Math.floor(this.modelValue.length / this.pageSize) + 1
+      this.query = ''
+      this.onlyPending =
+        this.pendingRows.size > 0 ||
+        rows.slice(this.modelValue.length).some((row) => !row.account.trim())
+      this.page = this.onlyPending ? 1 : Math.floor(this.modelValue.length / this.pageSize) + 1
       this.emitRows(rows)
     },
     assetLabel(row) {
@@ -393,8 +391,8 @@ export default {
       rows[index] = { ...rows[index], ...patch }
       this.emitRows(rows)
     },
-    add(kind = 'assets') {
-      if (this.inventory) this.page = Math.floor(this.modelValue.length / this.pageSize) + 1
+    add() {
+      const kind = 'assets'
       this.emitRows([
         ...this.modelValue,
         this.overrides ? { kind, ids: [], account: '' } : newTarget({ kind })
@@ -406,11 +404,10 @@ export default {
     },
     move(index, offset) {
       const rows = [...this.modelValue]
-      const to = this.movable[this.movable.indexOf(index) + offset]
-      if (to === undefined) return
+      const to = index + offset
+      if (to < 0 || to >= rows.length) return
       ;[rows[index], rows[to]] = [rows[to], rows[index]]
-      if (this.inventory) this.page = Math.floor(to / this.pageSize) + 1
-      else this.keys.splice(to, 0, this.keys.splice(index, 1)[0])
+      this.keys.splice(to, 0, this.keys.splice(index, 1)[0])
       this.emitRows(rows)
     }
   }
@@ -426,47 +423,39 @@ export default {
   &.has-groups {
     --target-columns: minmax(104px, 15%) minmax(0, 1fr) minmax(120px, 17%) minmax(120px, 18%) 76px;
   }
-  &.has-assets {
-    --target-columns: minmax(78px, 12%) minmax(0, 1fr) minmax(126px, 21%) max(70px, 11%) 76px;
-    &.has-groups {
-      --target-columns: minmax(78px, 12%) minmax(0, 1fr) minmax(120px, 17%) minmax(120px, 18%)
-        max(70px, 11%) 76px;
+  &.is-inventory {
+    .target-ranges__toolbar {
+      margin-bottom: 12px;
     }
+    .target-ranges__search {
+      width: min(220px, 100%);
+    }
+    .target-range--header {
+      background: var(--el-fill-color-light);
+      padding-block: 6px;
+    }
+    .target-range {
+      padding-inline: 8px;
+    }
+    --target-columns: minmax(0, 1fr) minmax(150px, 30%) 32px;
   }
 }
-.target-range__required {
-  text-align: center;
-  overflow-wrap: anywhere;
-  :deep(.el-checkbox) {
-    height: 30px;
-  }
-  :deep(.el-checkbox__label) {
-    display: none;
-  }
+.target-ranges__warning {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--el-color-warning);
 }
 .target-ranges__pages {
   justify-content: flex-end;
   margin: 12px 0;
   flex-wrap: wrap;
 }
-.target-ranges__add {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  .el-button + .el-button {
-    margin-left: 0;
-  }
-}
-.target-range__type,
 .target-range__asset {
   line-height: 30px;
   font-size: 13px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.target-range__type {
-  color: var(--el-text-color-regular);
 }
 .target-range__groups {
   display: flex;
@@ -538,14 +527,12 @@ export default {
   .target-range--header {
     display: none;
   }
-  .target-range__required {
-    text-align: left;
-    &:empty {
-      display: none;
-    }
-    :deep(.el-checkbox__label) {
-      display: inline;
-    }
+  .is-inventory .target-range__picker {
+    grid-column: 1 / -2;
+  }
+  .is-inventory .target-range__actions {
+    grid-row: 1;
+    grid-column: -2 / -1;
   }
   .target-range__picker {
     grid-column: 2 / -1;

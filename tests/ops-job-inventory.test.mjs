@@ -2,7 +2,10 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { parse } from '@vue/compiler-sfc'
+import { nextTick, ref } from 'vue'
+import { watchAccounts } from '../src/views/ops/ExecutionTargets/accountCheck.js'
 import * as Targets from '../src/utils/jms/targets.js'
+import { poolAssetsUrl } from '../src/views/ops/Workspace/poolAssets.js'
 import * as rows from '../src/views/ops/Inventory/components/targetRows.js'
 import * as jobSource from '../src/utils/jms/jobSource.js'
 import * as runOptions from '../src/utils/jms/runOptions.js'
@@ -21,9 +24,26 @@ const rangeEditor = await component('Inventory/components/TargetRanges', {
   ...Targets,
   ...rows,
   TargetPicker: {},
-  UserAssetSelectDialog: {},
-  ResourceSelectDialog: {}
+  ExecutionAccountSelect: {},
+  TargetStatusTabs: {},
+  ExecutionTargetPicker: {}
 })
+
+const selection = await component('ExecutionTargets/index', {
+  ...Targets,
+  poolAssetsUrl,
+  AssetSelectDialog: {},
+  UserAssetSelectDialog: {}
+})
+
+function targetSelection(excludeIds = []) {
+  const vm = { ...selection.data(), excludeIds, $t: (key) => key }
+  for (const [name, method] of Object.entries(selection.methods)) vm[name] = method.bind(vm)
+  for (const [name, getter] of Object.entries(selection.computed)) {
+    Object.defineProperty(vm, name, { get: getter.bind(vm) })
+  }
+  return vm
+}
 
 const job = await component('Job/JobUpdateCreate', {
   Targets,
@@ -234,7 +254,7 @@ test('a late preview cannot overwrite a new inventory while its preview is pendi
   assert.equal(vm.loading, true)
 })
 
-test('new inventories require targets and a default or range username', async () => {
+test('each inventory asset needs a saved execution username, including group members', async () => {
   const inventory = await component('Inventory/InventoryCreateUpdate', {
     ...Targets,
     ...credentials,
@@ -242,18 +262,28 @@ test('new inventories require targets and a default or range username', async ()
     GenericCreateUpdatePage: {},
     Required: {},
     BindingSelect: {},
-    DefinitionWithPreview: {}
+    InventoryTargetLink: {},
+    TargetsEditor: {}
   })
   const vm = { $t: (key) => key }
   Object.assign(vm, inventory.data.call(vm))
   const check = (value) =>
     vm.fieldsMeta.definition.rules[0].validator({}, value, (error) => error?.message)
   assert.equal(check({ vars: { a: 'b' } }), 'OpsInventory.NoTargets')
-  assert.equal(check({ assets: ['host'] }), 'UsernamePlaceholder')
-  assert.equal(check({ assets: ['host'], default_account: 'ops' }), undefined)
+  assert.equal(check({ assets: ['host'] }), 'OpsInventory.MissingExecutionAccount')
+  assert.equal(
+    check({ assets: ['host'], default_account: 'ops' }),
+    'OpsInventory.MissingExecutionAccount'
+  )
+  const ranges = [{ kind: 'assets', ids: ['host'], account: 'ops' }]
+  assert.equal(check({ ranges, groups: [{ name: 'db', assets: ['host'] }] }), undefined)
+  assert.equal(
+    check({ ranges, groups: [{ name: 'db', assets: ['other'] }] }),
+    'OpsInventory.MissingExecutionAccount'
+  )
   assert.equal(check({ ranges: [{ kind: 'assets', ids: ['host'], account: 'ops' }] }), undefined)
   vm.afterGetFormValue({ id: 'legacy' })
-  assert.equal(check({ assets: ['host'] }), undefined)
+  assert.equal(check({ assets: ['host'] }), 'OpsInventory.MissingExecutionAccount')
 })
 
 test('the job list shows the referenced inventory instead of counting inline assets', () => {
@@ -398,7 +428,7 @@ test('node and label names suggest optional, editable, valid group names', () =>
   }
 })
 
-test('the basic username follows the inventory into previews and the save payload', async () => {
+test('matching order stays in the picker, including when cloning legacy inventories', async () => {
   const form = await component('Inventory/InventoryCreateUpdate', {
     ...Targets,
     ...credentials,
@@ -406,70 +436,486 @@ test('the basic username follows the inventory into previews and the save payloa
     GenericCreateUpdatePage: {},
     Required: {},
     BindingSelect: {},
-    DefinitionWithPreview: {}
+    InventoryTargetLink: {},
+    TargetsEditor: {}
   })
-  const vm = { $t: (key) => key }
+  const vm = { $t: (key) => key, variablesId: 'inventory-vars-test' }
   Object.assign(vm, form.data.call(vm))
   const loaded = vm.afterGetFormValue({
     id: 'test',
-    definition: { default_account: 'deploy', assets: ['web'] }
+    definition: {
+      default_account: 'deploy',
+      ranges: [{ kind: 'assets', ids: ['web'], account: 'deploy' }]
+    }
   })
-  assert.equal(loaded.default_account, 'deploy')
-  const clean = vm.cleanFormValue({ ...loaded, default_account: ' ops ' })
+  const clean = vm.cleanFormValue(loaded)
   assert.equal('default_account' in clean, false)
-  assert.equal(clean.definition.default_account, 'ops')
-  const preview = await component('Inventory/components/DefinitionWithPreview', {
-    TargetsEditor: {},
-    TargetsPreview: {}
+  assert.equal('default_account' in clean.definition, false)
+  assert.deepEqual(vm.fields[0][1], ['name'])
+  assert.deepEqual(vm.fields[1][1], ['definition'])
+  assert.equal(vm.fieldsMeta.definition.el.inventory, true)
+  assert.equal(vm.fieldsMeta.definition.label, 'OpsInventory.AccountMatchOrder')
+  assert.equal(vm.fieldsMeta.definition.el.variablesTarget, '#inventory-vars-test')
+  assert.deepEqual(vm.fields, [
+    ['Basic', ['name']],
+    ['OpsInventory.ExecutionTargets', ['definition']],
+    ['OpsInventory.VariableSettings', ['references', 'target_variables']],
+    ['Other', ['comment']]
+  ])
+  assert.equal(vm.fieldsMeta.references.label, 'OpsVariableSet.Reference')
+  assert.equal(vm.fieldsMeta.target_variables.label, 'OpsInventory.EnvironmentCredentials')
+  assert.deepEqual(clean.definition.ranges, [{ kind: 'assets', ids: ['web'], account: 'deploy' }])
+  const cloned = vm.afterGetFormValue({
+    definition: { ...loaded.definition, groups: [{ name: 'web', vars: { port: 80 } }] }
   })
-  const emitted = []
-  const ctx = {
-    ...preview.methods,
-    modelValue: loaded.definition,
-    form: { model: { default_account: 'ops' } },
-    $emit: (name, value) => emitted.push(value),
-    refreshPreview() {}
-  }
-  ctx.defaultAccount = preview.computed.defaultAccount.call(ctx)
-  preview.watch.defaultAccount.call(ctx, ctx.defaultAccount)
-  assert.deepEqual(emitted[0], clean.definition)
+  assert.ok(vm.fields.every(([, , options]) => !options?.collapsed))
+  const saved = vm.cleanFormValue({ ...cloned, target_variables: '' })
+  assert.equal('target_variables' in saved, false)
+  assert.deepEqual(saved.definition.groups[0].vars, { port: 80 })
 })
 
-test('inventory rows show the current default as a hint without assigning an account', async () => {
-  const ranges = rangeEditor
-  const vm = {
-    inventory: true,
-    modelValue: [rows.newTarget(), rows.newTarget({ account: 'mysql' })],
-    defaultAccount: ' root ',
-    $t: (key, params) => (params ? [key, params.account] : key)
+test('inventory edits expose only settings and never resubmit targets or accounts', async () => {
+  const InventoryTargetLink = await component('Inventory/components/InventoryTargetLink', { Drawer: {} })
+  const form = await component('Inventory/InventoryCreateUpdate', {
+    ...Targets,
+    ...credentials,
+    GenericCreateUpdateForm: {},
+    GenericCreateUpdatePage: {},
+    Required: {},
+    BindingSelect: {},
+    InventoryTargetLink,
+    TargetsEditor: {}
+  })
+  function settings(action, route, embedded = false) {
+    const vm = {
+      embedded,
+      $route: { name: route },
+      $context: { getScope: () => ({ action }) },
+      $t: (key) => key
+    }
+    return Object.assign(vm, form.data.call(vm))
   }
-  const hint = () => ranges.computed.accountPlaceholder.call(vm)
-  const asset = rows.newTarget({ ids: ['web'] })
-  vm.accountPlaceholder = hint()
-  vm.hasRangeAccounts = true
-  vm.resolvedAccounts = { web: 'ops' }
-  assert.deepEqual(ranges.methods.accountHint.call(vm, asset), [
-    'OpsInventory.RangeAccountPlaceholder',
-    'ops'
+  const original = {
+    id: 'inv',
+    name: 'old',
+    comment: 'draft',
+    variable_sets: ['one'],
+    credentials: ['cred'],
+    definition: {
+      ranges: [{ kind: 'assets', ids: ['a'], account: 'root', group: 'web' }],
+      nodes: ['node'],
+      default_account: 'ops',
+      groups: [{ name: 'web', assets: ['b'], vars: { port: 80 } }],
+      vars: { env: 'test' }
+    }
+  }
+  for (const vm of [settings('update', 'InventoryList'), settings(null, 'InventoryUpdate')]) {
+    assert.equal(vm.url, Targets.INVENTORIES_URL)
+    assert.deepEqual(vm.fields, [
+      ['Basic', ['name']],
+      ['OpsInventory.ExecutionTargets', ['target_link']],
+      ['OpsInventory.VariableSettings', ['references', 'definition']],
+      ['Other', ['comment']]
+    ])
+    const field = vm.fieldsMeta.definition
+    assert.equal(field.el.variablesOnly, true)
+    const loaded = vm.afterGetFormValue(original)
+    const link = vm.fieldsMeta.target_link.component
+    const { drawerContext } = link.computed.detailProps.call({ modelValue: loaded.target_link })
+    assert.equal(drawerContext.action, 'detail')
+    assert.equal(drawerContext.routeName, 'InventoryDetail')
+    assert.equal(drawerContext.query.tab, 'InventoryTargetsTab')
+    assert.equal(drawerContext.id, original.id)
+    assert.equal(drawerContext.params.id, original.id)
+    assert.deepEqual(loaded.definition, {
+      vars: { env: 'test' }, groups: [{ name: 'web', vars: { port: 80 } }]
+    })
+    const validate = (value) => field.rules[0].validator({}, value, (error) => error?.message)
+    assert.equal(validate(loaded.definition), undefined)
+    assert.equal(validate({ vars: [{ name: 'bad-name' }] }), 'OpsVariableSet.FixVariables')
+    const saved = vm.cleanFormValue({
+      ...loaded,
+      name: 'new',
+      definition: { ...original.definition, vars: { env: 'prod' } }
+    })
+    assert.deepEqual(saved, {
+      name: 'new', comment: 'draft', variable_sets: ['one'], credentials: ['cred'],
+      definition: { vars: { env: 'prod' }, groups: [{ name: 'web', vars: { port: 80 } }] }
+    })
+  }
+  for (const vm of [settings('clone', 'InventoryList'), settings('update', 'JobUpdate', true)]) {
+    assert.equal(vm.fields[1][0], 'OpsInventory.ExecutionTargets')
+    assert.deepEqual(vm.afterGetFormValue(original).definition.ranges, original.definition.ranges)
+  }
+})
+
+test('account priority applies once per new batch and leaves earlier overrides alone', async () => {
+  const vm = targetSelection(['old'])
+  const calls = []
+  const added = []
+  vm.$emit = (event, batch) => {
+    assert.equal(event, 'confirm')
+    added.push(...batch)
+    vm.excludeIds.push(...batch.map((a) => a.id))
+  }
+  vm.$axios = {
+    post: async (url, data) => {
+      calls.push([url, data])
+      return { accounts: { web: data.accounts[0], db: 'ops', other: '', extra: data.accounts[0] } }
+    }
+  }
+  vm.setOrder(['root', ' ops ', 'root', ''])
+  await vm.confirm(['old', 'web', 'db', 'db', 'other', 'off'], [{ id: 'off', is_active: false }])
+  assert.deepEqual(calls, [
+    [
+      Targets.INVENTORIES_URL + 'match-accounts/',
+      {
+        assets: ['web', 'db', 'other'],
+        accounts: ['root', 'ops']
+      }
+    ]
   ])
-  vm.resolvedAccounts = {}
-  assert.equal(ranges.methods.accountHint.call(vm, asset), 'OpsInventory.OptionalAccount')
-  vm.hasRangeAccounts = false
-  assert.deepEqual(ranges.methods.accountHint.call(vm, asset), hint())
-  assert.deepEqual(hint(), ['OpsInventory.DefaultAccountPlaceholder', 'root'])
-  vm.defaultAccount = 'deploy'
-  assert.deepEqual(hint(), ['OpsInventory.DefaultAccountPlaceholder', 'deploy'])
-  vm.defaultAccount = '  '
-  assert.equal(hint(), 'OpsInventory.OptionalAccount')
+  assert.equal(vm.selecting, false)
   assert.deepEqual(
-    vm.modelValue.map((row) => row.account),
-    ['', 'mysql']
+    added.map((a) => a.account),
+    ['root', 'ops', '']
   )
-  vm.inventory = false
-  vm.defaultAccount = 'deploy'
-  assert.equal(hint(), 'OpsInventory.OptionalAccount')
-  vm.overrides = true
-  assert.equal(hint(), 'Username')
+  added[2].account = 'manual'
+  vm.setOrder(['ops', 'root'])
+  assert.equal(calls.length, 1)
+  await vm.confirm(['web', 'other', 'extra'], [])
+  assert.deepEqual(calls[1][1], { assets: ['extra'], accounts: ['ops', 'root'] })
+  assert.deepEqual(
+    added.map((a) => a.account),
+    ['root', 'ops', 'manual', 'ops']
+  )
+  assert.deepEqual(added[3], { id: 'extra', name: 'extra', address: '', account: 'ops' })
+})
+
+test('an empty account order inserts blank editable rows without requesting a match', async () => {
+  const vm = targetSelection()
+  const events = []
+  vm.$emit = (...args) => events.push(args)
+  await vm.confirm(['a'], [{ id: 'a', name: 'web' }])
+  assert.deepEqual(events, [['confirm', [{ id: 'a', name: 'web', address: '', account: '' }]]])
+  assert.equal(vm.selecting, false)
+})
+
+test('failed matching keeps the selection for retry and never inserts a partial batch', async () => {
+  const vm = targetSelection()
+  const events = []
+  vm.$emit = (...args) => events.push(args)
+  vm.setOrder(['ops'])
+  const rows = [{ id: 'a', name: 'web' }]
+  vm.$axios = {
+    post: async () => {
+      throw new Error('offline')
+    }
+  }
+  await assert.rejects(vm.confirm(['a'], rows), /offline/)
+  assert.deepEqual(vm.retry, { ids: ['a'], rows })
+  assert.equal(vm.selecting, true)
+  assert.equal(vm.resolving, false)
+  assert.deepEqual(events, [])
+  vm.$axios.post = async () => ({ accounts: { a: 'ops' } })
+  await vm.confirm(vm.retry.ids, vm.retry.rows)
+  assert.equal(events.length, 1)
+  assert.equal(events[0][1][0].account, 'ops')
+})
+
+test('invalid priority entries cannot trigger a selection and clearing the field resets validation', () => {
+  const vm = targetSelection()
+  vm.setOrder(['x'.repeat(129)])
+  assert.equal(vm.invalidOrder, true)
+  vm.setOrder([])
+  assert.equal(vm.invalidOrder, false)
+})
+
+test('pending targets include missing, unavailable and invalid rows and keep their original indices', () => {
+  const vm = {
+    ...rangeEditor.methods,
+    inventory: true,
+    query: '',
+    onlyPending: false,
+    paths: [],
+    errors: {},
+    unavailable: new Set(['b']),
+    page: 1,
+    pageSize: 10,
+    modelValue: rows.appendAssets(
+      [],
+      ['a', 'b', 'c'],
+      [
+        { id: 'a', name: 'Alpha', address: '10.0.0.1', account: 'deploy' },
+        { id: 'b', name: 'Beta', account: 'ops' },
+        { id: 'c', name: 'Cache' }
+      ]
+    )
+  }
+  for (const key of ['filteredRows', 'visibleRows', 'pendingRows']) {
+    Object.defineProperty(vm, key, { get: rangeEditor.computed[key].bind(vm) })
+  }
+  for (const query of ['ALP', ' 10.0.0.1 ', 'DEPLOY']) {
+    vm.query = query
+    assert.deepEqual(
+      vm.visibleRows.map((item) => item.index),
+      [0]
+    )
+  }
+  const pending = rangeEditor.watch['pendingRows.size']
+  assert.equal(pending.immediate, true)
+  vm.page = 3
+  pending.handler.call(vm, vm.pendingRows.size)
+  assert.equal(vm.onlyPending, true)
+  assert.equal(vm.page, 1)
+  assert.equal(vm.query, '')
+  assert.deepEqual(vm.visibleRows.map(({ index }) => index), [1, 2])
+  vm.query = 'ops'
+  assert.deepEqual(vm.visibleRows.map(({ index }) => index), [1])
+  vm.query = ''
+  vm.modelValue[2].account = 'root'
+  assert.deepEqual(vm.visibleRows.map(({ index }) => index), [1])
+  vm.errors = { 'ranges.0': 'invalid' }
+  assert.deepEqual(vm.visibleRows.map(({ index }) => index), [0, 1])
+  vm.unavailable.clear()
+  vm.errors = {}
+  pending.handler.call(vm, vm.pendingRows.size, 1)
+  assert.equal(vm.onlyPending, false)
+  assert.deepEqual(vm.visibleRows.map(({ index }) => index), [0, 1, 2])
+  vm.unavailable.add('a')
+  pending.handler.call(vm, vm.pendingRows.size, 0)
+  assert.equal(vm.onlyPending, true)
+  vm.onlyPending = false
+  vm.unavailable.add('b')
+  pending.handler.call(vm, vm.pendingRows.size, 1)
+  assert.equal(vm.onlyPending, false)
+})
+
+test('account options load on demand and ignore late responses after the asset changes', async () => {
+  const select = await component('ExecutionTargets/ExecutionAccountSelect', { ...Targets })
+  const calls = []
+  const vm = {
+    ...select.data(),
+    ...select.methods,
+    assetId: 'web',
+    $axios: {
+      post: (url, data, { signal }) =>
+        new Promise((resolve, reject) => calls.push({ url, data, signal, resolve, reject }))
+    }
+  }
+  assert.equal(calls.length, 0)
+  const first = vm.onVisibilityChange(true)
+  assert.equal(calls[0].url, Targets.INVENTORIES_URL + 'account-options/')
+  assert.deepEqual(calls[0].data, { asset: 'web' })
+  vm.assetId = 'db'
+  select.watch.assetId.call(vm)
+  assert.equal(calls[0].signal.aborted, true)
+  const second = vm.onVisibilityChange(true)
+  calls[1].resolve({ accounts: ['ops', 'root'] })
+  await second
+  calls[0].resolve({ accounts: ['stale'] })
+  await first
+  assert.deepEqual(vm.accounts, ['ops', 'root'])
+  await vm.onVisibilityChange(false)
+  const third = vm.onVisibilityChange(true)
+  calls[2].reject(new Error('offline'))
+  await third
+  assert.equal(vm.failed, true)
+  const retry = vm.onVisibilityChange(true)
+  calls[3].resolve({ accounts: [] })
+  await retry
+  assert.equal(vm.failed, false)
+  assert.deepEqual(vm.accounts, [])
+  const last = vm.onVisibilityChange(true)
+  select.beforeUnmount.call(vm)
+  assert.equal(calls[4].signal.aborted, true)
+  calls[4].resolve({ accounts: ['ignored'] })
+  await last
+  assert.deepEqual(vm.accounts, [])
+})
+
+test('unmounting while matching prevents a late response from adding assets', async () => {
+  const vm = targetSelection()
+  let finish
+  vm.$axios = {
+    post: (_, data, config) =>
+      new Promise((resolve) => {
+        finish = () => {
+          assert.equal(config.signal.aborted, true)
+          resolve({ accounts: { web: 'ops' } })
+        }
+      })
+  }
+  vm.setOrder(['ops'])
+  const events = []
+  vm.$emit = (...args) => events.push(args)
+  const pending = vm.confirm(['web'], [])
+  selection.beforeUnmount.call(vm)
+  finish()
+  await pending
+  assert.equal(vm.resolving, false)
+  assert.deepEqual(events, [])
+})
+
+test('account warnings follow the latest assignments and ignore group changes', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const model = ref([{ id: 'a', account: 'ops', group: 'dev' }])
+  const calls = []
+  const axios = {
+    post: (url, data, { signal }) =>
+      new Promise((resolve) => calls.push({ url, data, signal, resolve }))
+  }
+  let warnings
+  const stop = watchAccounts(
+    axios,
+    () => model.value.map(({ id, account }) => ({ id, account })),
+    (ids) => {
+      warnings = [...ids]
+    }
+  )
+  t.mock.timers.tick(350)
+  assert.equal(calls[0].url, Targets.INVENTORIES_URL + 'check-accounts/')
+  assert.deepEqual(calls[0].data, { targets: [{ id: 'a', account: 'ops' }] })
+  model.value = [{ ...model.value[0], group: 'prod' }]
+  await nextTick()
+  t.mock.timers.tick(350)
+  assert.equal(calls.length, 1)
+  assert.equal(calls[0].signal.aborted, false)
+  model.value[0].account = 'root'
+  await nextTick()
+  assert.equal(calls[0].signal.aborted, true)
+  t.mock.timers.tick(350)
+  calls[1].resolve({ unavailable: ['a'] })
+  await nextTick()
+  calls[0].resolve({ unavailable: [] })
+  await nextTick()
+  assert.deepEqual(warnings, ['a'])
+  model.value.push({ id: 'b', account: 'ops' })
+  await nextTick()
+  assert.deepEqual(warnings, ['a'])
+  model.value[0].account = 'ops'
+  await nextTick()
+  assert.deepEqual(warnings, [])
+  model.value = []
+  await nextTick()
+  t.mock.timers.tick(350)
+  assert.deepEqual(warnings, [])
+  assert.equal(calls.length, 2)
+  stop()
+})
+
+test('inventory details separate execution targets from basic settings and versions', async () => {
+  const info = await component('Inventory/InventoryDetail/InventoryInfo', {
+    ActionPanel: {}, AutoDetailCard: {}, IBox: {}, TwoCol: {},
+    BindingsSummary: {}, UsedBy: {}, TargetsView: {}
+  })
+  const page = await component('Inventory/InventoryDetail/index', {
+    GenericDetailPage: {}, InventoryInfo: info, InventoryTargetsTab: {},
+    RevisionHeadingActions: {}, Revisions: {}, deleteFrom: () => {}
+  })
+  const { config } = page.data.call({
+    $store: { getters: { 'opsWorkspace/perms': { edit: false } } },
+    $t: (key) => key
+  })
+  assert.equal(config.activeMenu, 'InventoryInfo')
+  assert.deepEqual(config.submenu.map(({ name }) => name), ['InventoryInfo', 'InventoryTargetsTab', 'Revisions'])
+  assert.equal(config.submenu[1].title, 'OpsInventory.ExecutionTargets')
+  assert.ok(page.components[config.submenu[1].name])
+  const definition = {
+    ranges: [{ kind: 'assets', ids: ['a'], account: 'ops' }],
+    groups: [{ name: 'web', assets: ['a'], vars: { port: 80 } }, { name: 'empty' }],
+    vars: { env: 'prod' }
+  }
+  assert.deepEqual(info.computed.variables.call({ object: { definition } }), {
+    vars: { env: 'prod' }, groups: [{ name: 'web', vars: { port: 80 } }]
+  })
+  assert.equal(info.computed.variables.call({ object: {} }), null)
+})
+
+test('inventory targets tab waits for expansion and discards a stale host preview', async () => {
+  const detail = await component('Inventory/InventoryDetail/InventoryTargetsTab', {
+    IBox: {},
+    TargetsPreview: {},
+    InventoryTargets: {}
+  })
+  const calls = []
+  const vm = {
+    ...detail.methods,
+    ...detail.data(),
+    object: { id: 'a' },
+    $axios: { get: (url, config) => new Promise((resolve) => calls.push({ url, config, resolve })) }
+  }
+  await vm.loadPreview()
+  assert.equal(calls.length, 0)
+  vm.showPreview = true
+  const draft = vm.loadPreview()
+  vm.previewOf = 'latest'
+  const latest = vm.loadPreview()
+  assert.equal(calls[0].url, '/api/v1/ops/inventories/a/preview/')
+  assert.equal(calls[0].config.signal.aborted, true)
+  assert.equal(calls[1].config.params.revision, 'latest')
+  calls[1].resolve({ count: 2 })
+  await latest
+  calls[0].resolve({ count: 1 })
+  await draft
+  assert.equal(vm.preview.count, 2)
+  vm.showPreview = false
+  await vm.loadPreview()
+  assert.equal(vm.preview, null)
+  assert.equal(calls.length, 2)
+})
+
+test('detail changes submit only membership deltas and refresh the draft', async () => {
+  const panel = await component('Inventory/InventoryDetail/InventoryTargets', {
+    ...Targets,
+    ...rows,
+    ExecutionAccountSelect: {},
+    TargetStatusTabs: {},
+    ExecutionTargetPicker: {}
+  })
+  const calls = []
+  const vm = {
+    ...panel.methods,
+    ...panel.data(),
+    get missing() {
+      return panel.computed.missing.call(this)
+    },
+    canEdit: true,
+    url: '/inv/',
+    rows: [],
+    size: 10,
+    $t: (key) => key,
+    $confirm: async () => {},
+    source: {},
+    opsReloadObject: async () => calls.push('reload'),
+    $axios: { post: async (url, data) => calls.push([url, data]) }
+  }
+  for (const key of ['pendingRows', 'filteredRows', 'allRows']) {
+    Object.defineProperty(vm, key, { get: panel.computed[key].bind(vm) })
+  }
+  vm.stage([{ id: 'a', name: 'web', account: '' }])
+  assert.equal(vm.onlyPending, true)
+  await vm.save()
+  assert.deepEqual(calls, [])
+  vm.additions[0].account = ' ops '
+  vm.stage([{ id: 'b', name: 'db', account: 'root' }])
+  assert.equal(vm.onlyPending, false)
+  vm.unavailable.add('b')
+  panel.watch['pendingRows.length'].call(vm, vm.pendingRows.length, 0)
+  assert.equal(vm.onlyPending, true)
+  assert.deepEqual(panel.computed.pageRows.call(vm).map((row) => row.id), ['b'])
+  vm.discard(vm.additions[0])
+  panel.watch['pendingRows.length'].call(vm, vm.pendingRows.length)
+  assert.equal(vm.onlyPending, false)
+  await vm.save()
+  assert.deepEqual(vm.additions, [])
+  await vm.remove({ ids: ['b'] })
+  assert.deepEqual(calls, [
+    ['/inv/targets/', { add: [{ id: 'a', account: 'ops' }] }],
+    'reload',
+    ['/inv/targets/', { remove: ['b'] }],
+    'reload'
+  ])
 })
 
 test('run options keep scope visible and expose preconfigured advanced settings', async () => {
@@ -791,11 +1237,19 @@ test('batch additions create one editable row per asset and ignore duplicates ac
     pageSize: 10,
     keys: [],
     refs: {},
+    unavailable: new Set(),
+    errors: {},
+    get pendingRows() {
+      return rangeEditor.computed.pendingRows.call(this)
+    },
     get modelValue() {
       return state.rows
     },
     get selectedAssets() {
       return rangeEditor.computed.selectedAssets.call(this)
+    },
+    get filteredRows() {
+      return rangeEditor.computed.filteredRows.call(this)
     },
     get visibleRows() {
       return rangeEditor.computed.visibleRows.call(this)
@@ -804,17 +1258,22 @@ test('batch additions create one editable row per asset and ignore duplicates ac
       rows.updateTargetRows(state, list)
     }
   }
-  vm.addAssets([...ids.slice(0, 10), ids[0]], [{ id: ids[0], name: 'web', address: '10.0.0.1' }])
+  vm.addTargets(
+    [...ids.slice(0, 10), ids[0]].map((id) => ({ id, name: 'web', address: '10.0.0.1' }))
+  )
   assert.equal(vm.assetLabel(state.rows[0]), 'web (10.0.0.1)')
+  assert.equal(vm.onlyPending, true)
   vm.update(0, { group: 'web', account: 'deploy' })
   state.grouped = true
-  vm.addAssets(ids, [{ value: ids[10], name: 'team-host' }])
-  assert.equal(vm.page, 2)
-  assert.equal(vm.visibleRows[0].index, 10)
-  assert.equal(vm.assetLabel(vm.visibleRows[0].row), 'team-host')
+  vm.onlyPending = false
+  vm.addTargets(ids.map((id) => ({ id, name: 'team-host' })))
+  assert.equal(vm.onlyPending, true)
+  assert.equal(vm.page, 1)
+  assert.equal(vm.visibleRows[0].index, 1)
+  assert.equal(vm.assetLabel(vm.visibleRows[9].row), 'team-host')
   assert.equal(state.rows.length, 65)
-  assert.equal(vm.canSelect({ id: ids[0] }), false)
-  assert.equal(vm.canSelect({ id: 'different' }), true)
+  assert.equal(vm.selectedAssets.includes(ids[0]), true)
+  assert.equal(vm.selectedAssets.includes('different'), false)
   assert.equal(state.rows[0].account, 'deploy')
   assert.equal(state.rows[0].group, 'web')
   assert.deepEqual(
@@ -827,8 +1286,11 @@ test('batch additions create one editable row per asset and ignore duplicates ac
   assert.deepEqual(Targets.definitionErrors(value), {})
   assert.equal(Targets.invalidRanges(value.ranges, true), true)
   assert.deepEqual(rows.targetDefinition(rows.targetState(value, true)).value, value)
+  rangeEditor.watch['pendingRows.size'].handler.call(vm, vm.pendingRows.size, 64)
+  assert.equal(vm.onlyPending, false)
+  vm.page = 2
   vm.remove(10)
-  assert.equal(vm.canSelect({ id: ids[10] }), true)
+  assert.equal(vm.selectedAssets.includes(ids[10]), false)
   assert.equal(vm.visibleRows[0].row.ids[0], ids[11])
 })
 
@@ -876,30 +1338,120 @@ test('legacy batches split only for inventories and preserve group variables and
   )
 })
 
-test('dynamic ranges can be reordered across individual asset rows without moving them', () => {
-  const vm = {
-    ...rangeEditor.methods,
-    inventory: true,
-    pageSize: 10,
-    modelValue: [
-      rows.newTarget({ kind: 'nodes', ids: ['node'] }),
-      rows.newTarget({ ids: ['asset'] }),
-      rows.newTarget({ kind: 'labels', ids: ['prod'] })
-    ],
-    get movable() {
-      return rangeEditor.computed.movable.call(this)
-    },
-    emitRows(value) {
-      this.modelValue = value
-    }
+test('target selection opens the shared asset dialog directly with its standard tree and label search', async () => {
+  const { compile, createSSRApp, h } = await import('vue')
+  const { renderToString } = await import('vue/server-renderer')
+  async function renderOf(path) {
+    const file = new URL('../src/' + path + '.vue', import.meta.url)
+    return compile(parse(await readFile(file, 'utf8')).descriptor.template.content)
   }
-  vm.move(2, -1)
-  assert.deepEqual(
-    vm.modelValue.map((r) => r.kind),
-    ['labels', 'assets', 'nodes']
+  const dialog = (_, { slots }) => h('dialog', slots.default())
+  const tree = (props) =>
+    h('div', {
+      class: 'tree',
+      'data-nodes': !!props['tree-setting'].nodeCheckbox,
+      'data-label-search': props['header-actions'].hasLabelSearch
+    })
+  const assetPicker = {
+    ...(await component('../../components/Apps/AssetSelect/dialog', {
+      Dialog: dialog,
+      AssetTreeTable: tree,
+      location: { origin: 'http://localhost' },
+      _: { cloneDeep: (v) => [...v] }
+    })),
+    render: await renderOf('components/Apps/AssetSelect/dialog')
+  }
+  const targetPicker = {
+    ...selection,
+    components: {
+      ...selection.components,
+      AssetSelectDialog: assetPicker
+    },
+    render: await renderOf('views/ops/ExecutionTargets/index')
+  }
+  const render = async (component, props = {}) => {
+    const app = createSSRApp(component, { title: 'Assets', visible: true, ...props })
+    app.config.globalProperties.$t = (key) => key
+    app.config.globalProperties.$store = { getters: { 'opsWorkspace/perms': { isTeam: true } } }
+    app.directive('loading', {})
+    for (const name of [
+      'ElTag',
+      'ElInput',
+      'ElCheckbox',
+      'ElPagination',
+      'ElPopover',
+      'ElIcon',
+      'ElScrollbar',
+      'ElEmpty',
+      'Folder',
+      'ArrowDown'
+    ])
+      app.component(name, () => null)
+    app.component('ElButton', (_, { slots }) => h('button', slots.default?.()))
+    app.component('ElInputTag', () => h('input', { class: 'priority' }))
+    return renderToString(app)
+  }
+  const standalone = await render(assetPicker)
+  assert.equal(standalone.match(/<dialog/g).length, 1)
+  assert.doesNotMatch(standalone, /asset-dialog--embedded/)
+  const initial = await render(targetPicker)
+  assert.doesNotMatch(initial, /<dialog|NextStep|Previous/)
+  assert.match(initial, /OpsInventory.AccountMatchOrder.*priority.*ResourceSelectDialogTitle/)
+  const labelled = await render(targetPicker, { labelled: true })
+  assert.doesNotMatch(labelled, /<span>OpsInventory.AccountMatchOrder/)
+  assert.match(
+    labelled,
+    /target-picker__controls.*priority.*<\/div>.*target-picker__help.*<\/div>.*target-picker__assets.*ResourceSelectDialogTitle/
   )
-  vm.add('selector')
-  assert.equal(vm.modelValue.at(-1).kind, 'selector')
+  const opened = await render({
+    ...targetPicker,
+    data: () => ({ ...selection.data(), selecting: true })
+  })
+  assert.equal(opened.match(/<dialog/g).length, 1)
+  assert.match(opened, /data-nodes="false"/)
+  assert.match(opened, /data-label-search="true"/)
+  assert.doesNotMatch(opened, /asset-dialog--embedded|target-sources|NextStep|Previous/)
+})
+
+test('the standard asset picker uses the active personal assets or team execution pool', () => {
+  const url = selection.computed.assetUrl
+  assert.match(url.call({ isTeam: false }), /is_active=true/)
+  assert.equal(url.call({ isTeam: true }), '/api/v1/workspaces/pool-assets/?action=execute')
+  const inactive = { id: 'asset', is_active: false }
+  assert.equal(targetSelection().canSelect(inactive), false)
+})
+
+test('only explicitly confirmed assets are added, with their names and addresses', async () => {
+  const vm = targetSelection(['old'])
+  const state = rows.targetState({ ranges: [{ kind: 'assets', ids: ['old'], account: 'ops' }] }, true)
+  vm.$emit = (event, targets) => {
+    assert.equal(event, 'confirm')
+    rangeEditor.methods.addTargets.call(
+      {
+        modelValue: state.rows,
+        pendingRows: new Set(),
+        pageSize: 10,
+        emitRows: (list) => rows.updateTargetRows(state, list)
+      },
+      targets
+    )
+  }
+  await vm.confirm(['old', 'web'], [
+    { id: 'db', name: 'DB' },
+    { id: 'web', name: 'Web', address: '10.0.0.1' }
+  ])
+  assert.equal(state.rows.length, 2)
+  assert.equal(state.rows[0].account, 'ops')
+  assert.equal(state.rows[1].assetName, 'Web')
+  assert.equal(state.rows[1].address, '10.0.0.1')
+})
+
+test('empty selections and already added assets skip account matching', async () => {
+  const vm = targetSelection(['existing'])
+  vm.setOrder(['ops'])
+  await vm.confirm([], [])
+  await vm.confirm(['existing'], [{ id: 'existing' }])
+  assert.equal(vm.resolving, false)
 })
 
 test('a saved asset batch leaves room for all dynamic rules after an edit', () => {
@@ -919,7 +1471,7 @@ test('a saved asset batch leaves room for all dynamic rules after an edit', () =
   assert.equal(Targets.invalidRanges(rows.targetDefinition(state).value.ranges), true)
 })
 
-test('the inventory renders a page of individual asset names, account hints and separate add buttons', async () => {
+test('the inventory renders individual assets and a single reusable target action', async () => {
   const { compile, createSSRApp, h } = await import('vue')
   const { renderToString } = await import('vue/server-renderer')
   const file = new URL('../src/views/ops/Inventory/components/TargetRanges.vue', import.meta.url)
@@ -930,26 +1482,39 @@ test('the inventory renders a page of individual asset names, account hints and 
     ids,
     ids.map((id) => ({ id, name: 'web-' + id }))
   )
-  const app = createSSRApp(
-    { ...rangeEditor, render },
-    { inventory: true, modelValue, defaultAccount: 'deploy' }
-  )
+  modelValue[0].account = 'ops'
+  modelValue[0].group = 'saved'
+  const app = createSSRApp({
+    ...rangeEditor, render,
+    components: {
+      ...rangeEditor.components,
+      ExecutionTargetPicker: () => h('div', 'ExecutionTargetPicker'),
+      ExecutionAccountSelect: (props) => h('select', { 'data-asset': props['asset-id'] }),
+      TargetStatusTabs: (props) =>
+        h('div', (props.modelValue ? 'Pending ' : 'All ') + props.pending + '/' + props.total)
+    }
+  }, { inventory: true, grouped: true, modelValue })
   app.config.globalProperties.$t = (key, params) => params?.account || key
   app.component('ElButton', (_, { slots }) => h('button', slots.default?.()))
   app.component('ElInput', (props) => h('input', { placeholder: props.placeholder }))
-  for (const name of ['ElSwitch', 'ElOption', 'ElSelect', 'ElAutocomplete', 'ElTag']) {
+  app.component('ElSwitch', () => h('button', 'EnableGroups'))
+  for (const name of ['ElOption', 'ElSelect', 'ElAutocomplete', 'ElTag']) {
     app.component(name, () => null)
   }
   app.component('ElCheckbox', () => h('input', { type: 'checkbox' }))
   app.component('ElPagination', () => h('nav'))
   const html = await renderToString(app)
-  assert.equal(html.match(/type="checkbox"/g).length, 10)
-  assert.match(html, /OpsInventory.RequiredAsset/)
-  assert.match(html, /web-asset-9/)
-  assert.doesNotMatch(html, /web-asset-10/)
-  assert.equal(html.match(/placeholder="deploy"/g).length, 10)
-  assert.match(html, /AddAsset.*AddNode.*OpsInventory.AddTags/)
-  assert.match(html, /<nav/)
+  assert.doesNotMatch(html, /type="checkbox"|OpsInventory.RequiredAsset/)
+  assert.doesNotMatch(html, /EnableGroups|has-groups|target-range__groups|OpsInventory.GroupHint/)
+  assert.match(html, /web-asset-10/)
+  assert.doesNotMatch(html, /web-asset-0/)
+  assert.equal(modelValue[0].group, 'saved')
+  assert.equal(html.match(/<select data-asset=/g).length, 10)
+  assert.match(html, /Pending 10\/11/)
+  assert.match(html, /ExecutionTargetPicker/)
+  assert.doesNotMatch(html, /AddAsset|AddNode/)
+  assert.doesNotMatch(html, /OpsInventory.AddTags|OpsInventory.AdvancedFilter/)
+  assert.doesNotMatch(html, /<nav/)
 })
 
 test('required assets survive legacy storage, batch splitting and duplicates without marking their neighbours', () => {
@@ -1017,9 +1582,16 @@ test('inventory variable sections use the form toggle and reopen for saved value
     app.component('ArrowDown', () => h('span', 'down'))
     return renderToString(app)
   }
+  const context = {}
+  const advanced = createSSRApp({
+    render: () => h(section, { title: 'Advanced', target: '#vars' }, () => h('input'))
+  })
+  assert.doesNotMatch(await renderToString(advanced, context), /aria-expanded|<input/)
+  assert.match(context.teleports['#vars'], /<input/)
   const closed = await render({})
   assert.match(closed, /aria-expanded="false"/)
   assert.match(closed, />right</)
+  assert.match(await render({ defaultExpanded: true }), /aria-expanded="true"/)
   assert.match(await render({ hasValues: true }), />down</)
   assert.match(await render({ invalid: true }), /aria-expanded="true"/)
   const vm = { expanded: false }
@@ -1066,7 +1638,7 @@ test('creating a job from a workspace resource preselects its inputs', async () 
 test('one reference picker round trips mixed references without opting into inventory credentials', async () => {
   const inventory = await component('Inventory/InventoryCreateUpdate', {
     ...Targets, ...credentials, GenericCreateUpdateForm: {}, GenericCreateUpdatePage: {},
-    Required: {}, BindingSelect: {}, DefinitionWithPreview: {}
+    Required: {}, BindingSelect: {}, InventoryTargetLink: {}, TargetsEditor: {}
   })
   const inventoryVm = { $t: key => key }
   Object.assign(inventoryVm, inventory.data.call(inventoryVm))

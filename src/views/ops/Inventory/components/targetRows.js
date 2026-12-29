@@ -92,7 +92,12 @@ export function appendAssets(rows, ids, resources = []) {
     .filter((id) => !existing.has(id))
     .map((id) => {
       const item = names.get(id)
-      return newTarget({ ids: [id], assetName: item?.name, address: item?.address })
+      return newTarget({
+        ids: [id],
+        assetName: item?.name,
+        address: item?.address,
+        account: item?.account || ''
+      })
     })
   return additions.length ? [...rows, ...additions] : rows
 }

@@ -2,11 +2,10 @@
   <div class="targets-editor">
     <div v-if="errorsByPath['']" class="targets-editor__error">{{ errorsByPath[''] }}</div>
     <TargetRanges
+      v-if="!variablesOnly"
       :inventory="inventory"
-      :default-account="modelValue.default_account"
       :model-value="state.rows"
       :refs="refs"
-      :resolved-accounts="resolvedAccounts"
       :disabled="disabled"
       :errors="errorsByPath"
       :paths="result.paths"
@@ -18,12 +17,16 @@
     <div v-if="errorsByPath.groups" class="targets-editor__error">{{ errorsByPath.groups }}</div>
     <TargetVariableSection
       class="targets-editor__advanced"
+      :target="variablesTarget"
+      :inline="variablesOnly"
       :title="$t('Advanced')"
       :has-values="hasVariables"
       :invalid="hasVariableErrors"
     >
-      <div class="targets-editor__title">{{ $t('OpsInventory.GlobalVars') }}</div>
-      <div class="targets-editor__help">{{ $t('OpsInventory.GlobalVarsHelp') }}</div>
+      <template v-if="!variablesTarget && !variablesOnly">
+        <div class="targets-editor__title">{{ $t('OpsInventory.GlobalVars') }}</div>
+        <div class="targets-editor__help">{{ $t('OpsInventory.GlobalVarsHelp') }}</div>
+      </template>
       <VariablesEditor
         v-model="state.varRows"
         :allow-secret="false"
@@ -40,8 +43,9 @@
           v-for="(name, index) in groups"
           :key="name"
           :title="'@' + name"
+          :default-expanded="inventory"
           :has-values="!!result.variables.get(name)?.length"
-          :invalid="!!groupError(index)"
+          :invalid="!!groupError(index) || invalidVariables(result.value.groups[index])"
         >
           <VariablesEditor
             :model-value="result.variables.get(name)"
@@ -61,6 +65,7 @@
 
 <script>
 import { toRaw } from 'vue'
+import { useFormItem } from 'element-plus'
 import { serverErrorsByPath } from '@/utils/jms/targets'
 import VariablesEditor from '@/views/ops/VariableSet/VariablesEditor.vue'
 import TargetRanges from './TargetRanges.vue'
@@ -70,15 +75,20 @@ import { targetState, targetDefinition, setGroupVariables, updateTargetRows } fr
 export default {
   name: 'TargetsEditor',
   components: { TargetRanges, TargetVariableSection, VariablesEditor },
+  inject: { expandFormFields: { default: null } },
   props: {
     inventory: Boolean,
-    resolvedAccounts: { type: Object, default: () => ({}) },
+    variablesOnly: Boolean,
+    variablesTarget: { type: String, default: '' },
     modelValue: { type: Object, default: () => ({}) },
     refs: { type: Object, default: () => ({}) },
     disabled: Boolean,
     errors: { type: [Object, String, Array], default: null }
   },
   emits: ['update:modelValue', 'change', 'input'],
+  setup() {
+    return useFormItem()
+  },
   data() {
     return { state: targetState(this.modelValue, this.inventory), emitted: null }
   },
@@ -99,23 +109,28 @@ export default {
       )
     },
     hasVariableErrors() {
-      return !!this.errorsByPath.vars || this.groups.some((_, index) => this.groupError(index))
+      const { value } = this.result
+      return (
+        !!this.errorsByPath.vars ||
+        this.invalidVariables(value) ||
+        value.groups.some((group, index) => this.groupError(index) || this.invalidVariables(group))
+      )
     }
   },
   watch: {
+    hasVariableErrors(invalid) {
+      if (invalid && this.variablesTarget) this.expandFormFields?.(['target_variables'])
+    },
     modelValue(value, previous) {
-      // The form wraps the same targets with the default account from Basic settings.
-      const sameTargets = (target) =>
-        target &&
-        value &&
-        ['assets', 'nodes', 'ranges', 'groups', 'vars'].every(
-          (key) => toRaw(value[key]) === toRaw(target[key])
-        )
-      if (sameTargets(this.emitted) || sameTargets(previous)) return
+      if (toRaw(value) === toRaw(this.emitted) || value === previous) return
       this.state = targetState(value, this.inventory)
     }
   },
   methods: {
+    invalidVariables(scope) {
+      // targetDefinition keeps invalid variable rows as an array until they can form a map.
+      return this.formItem?.validateState === 'error' && Array.isArray(scope.vars)
+    },
     groupError(index) {
       return this.errorsByPath['groups.' + index + '.vars']
     },
@@ -145,6 +160,9 @@ export default {
       this.emitted = value
       this.$emit('update:modelValue', value)
       this.$emit('change', value)
+      if (this.inventory && this.formItem?.validateState === 'error') {
+        this.$nextTick(() => this.formItem.validate('submit', () => {}))
+      }
     }
   }
 }

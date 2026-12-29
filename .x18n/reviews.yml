@@ -9455,16 +9455,36 @@ sources:
     pt_br: ab4bffa74cda6
     ru: ab4bffa74cda6
     vi: ab4bffa74cda6
+  OpsInventory.AccountCheckFailed:
+    es: 9af47d51a0e42
+    fr: 9af47d51a0e42
+    ja: 9af47d51a0e42
+    ko: 9af47d51a0e42
+    pt_br: 9af47d51a0e42
+    ru: 9af47d51a0e42
+    vi: 9af47d51a0e42
+    zh: 9af47d51a0e42
+    zh_hant: 9af47d51a0e42
   OpsInventory.AccountHint:
-    es: 1604df5274ba35
-    fr: 1604df5274ba35
-    ja: 1604df5274ba35
-    ko: 1604df5274ba35
-    pt_br: 1604df5274ba35
-    ru: 1604df5274ba35
-    vi: 1604df5274ba35
-    zh: 1604df5274ba35
-    zh_hant: 1604df5274ba35
+    es: 1f44f70df95061
+    fr: 1f44f70df95061
+    ja: 1f44f70df95061
+    ko: 1f44f70df95061
+    pt_br: 1f44f70df95061
+    ru: 1f44f70df95061
+    vi: 1f44f70df95061
+    zh: 1f44f70df95061
+    zh_hant: 1f44f70df95061
+  OpsInventory.AccountMatchOrder:
+    es: 1ee5ec632a6ab4
+    fr: 1ee5ec632a6ab4
+    ja: 1ee5ec632a6ab4
+    ko: 1ee5ec632a6ab4
+    pt_br: 1ee5ec632a6ab4
+    ru: 1ee5ec632a6ab4
+    vi: 1ee5ec632a6ab4
+    zh: 1ee5ec632a6ab4
+    zh_hant: 1ee5ec632a6ab4
   OpsInventory.AccountMode:
     es: 52e428611a782
     fr: 52e428611a782
@@ -9473,6 +9493,16 @@ sources:
     pt_br: 52e428611a782
     ru: 52e428611a782
     vi: 52e428611a782
+  OpsInventory.AccountUnavailable:
+    es: ab08503f6ad86
+    fr: ab08503f6ad86
+    ja: ab08503f6ad86
+    ko: ab08503f6ad86
+    pt_br: ab08503f6ad86
+    ru: ab08503f6ad86
+    vi: ab08503f6ad86
+    zh: ab08503f6ad86
+    zh_hant: ab08503f6ad86
   OpsInventory.AddRange:
     es: 1108e32ee6194
     fr: 1108e32ee6194
@@ -9481,16 +9511,6 @@ sources:
     pt_br: 1108e32ee6194
     ru: 1108e32ee6194
     vi: 1108e32ee6194
-  OpsInventory.AddTags:
-    es: 18ff715ab1120a
-    fr: 18ff715ab1120a
-    ja: 18ff715ab1120a
-    ko: 18ff715ab1120a
-    pt_br: 18ff715ab1120a
-    ru: 18ff715ab1120a
-    vi: 18ff715ab1120a
-    zh: 18ff715ab1120a
-    zh_hant: 18ff715ab1120a
   OpsInventory.AddTarget:
     es: 5692d63c77919
     fr: 5692d63c77919
@@ -9555,16 +9575,6 @@ sources:
     pt_br: "13006146114315"
     ru: "13006146114315"
     vi: "13006146114315"
-  OpsInventory.DefaultAccountPlaceholder:
-    es: 95fbd565203aa
-    fr: 95fbd565203aa
-    ja: 95fbd565203aa
-    ko: 95fbd565203aa
-    pt_br: 95fbd565203aa
-    ru: 95fbd565203aa
-    vi: 95fbd565203aa
-    zh: 95fbd565203aa
-    zh_hant: 95fbd565203aa
   OpsInventory.DisableGroups:
     es: ae32b75937c97
     fr: ae32b75937c97
@@ -9575,16 +9585,16 @@ sources:
     vi: ae32b75937c97
     zh: ae32b75937c97
     zh_hant: ae32b75937c97
-  OpsInventory.DynamicHelp:
-    es: 15269765d15cc8
-    fr: 15269765d15cc8
-    ja: 15269765d15cc8
-    ko: 15269765d15cc8
-    pt_br: 15269765d15cc8
-    ru: 15269765d15cc8
-    vi: 15269765d15cc8
-    zh: 15269765d15cc8
-    zh_hant: 15269765d15cc8
+  OpsInventory.DraftTargetsHelp:
+    es: 41e1160c0328e
+    fr: 41e1160c0328e
+    ja: 41e1160c0328e
+    ko: 41e1160c0328e
+    pt_br: 41e1160c0328e
+    ru: 41e1160c0328e
+    vi: 41e1160c0328e
+    zh: 41e1160c0328e
+    zh_hant: 41e1160c0328e
   OpsInventory.EnableGroups:
     es: 1b3f03af9c7816
     fr: 1b3f03af9c7816
@@ -9711,16 +9721,6 @@ sources:
     vi: 13e445d2529cf1
     zh: 96396726f2ff5
     zh_hant: 96396726f2ff5
-  OpsInventory.InventoryRangeHelp:
-    es: 17514f391e67cc
-    fr: 17514f391e67cc
-    ja: 17514f391e67cc
-    ko: 17514f391e67cc
-    pt_br: 17514f391e67cc
-    ru: 17514f391e67cc
-    vi: 17514f391e67cc
-    zh: 17514f391e67cc
-    zh_hant: 17514f391e67cc
   OpsInventory.JobInventoryHelp:
     es: 96848774d002a
     fr: 96848774d002a
@@ -9729,6 +9729,26 @@ sources:
     pt_br: 96848774d002a
     ru: 96848774d002a
     vi: 96848774d002a
+  OpsInventory.ManageTargetsInDetail:
+    es: 1853877bd9a1e9
+    fr: 1853877bd9a1e9
+    ja: 1853877bd9a1e9
+    ko: 1853877bd9a1e9
+    pt_br: 1853877bd9a1e9
+    ru: 1853877bd9a1e9
+    vi: 1853877bd9a1e9
+    zh: 1853877bd9a1e9
+    zh_hant: 1853877bd9a1e9
+  OpsInventory.MissingExecutionAccount:
+    es: 5d5f2a71c00e5
+    fr: 5d5f2a71c00e5
+    ja: 5d5f2a71c00e5
+    ko: 5d5f2a71c00e5
+    pt_br: 5d5f2a71c00e5
+    ru: 5d5f2a71c00e5
+    vi: 5d5f2a71c00e5
+    zh: 5d5f2a71c00e5
+    zh_hant: 5d5f2a71c00e5
   OpsInventory.OptionalAccount:
     es: 1a30e569351924
     fr: 1a30e569351924
@@ -9755,16 +9775,6 @@ sources:
     vi: 1bb36718f17243
     zh: 7d32e16b489b5
     zh_hant: 7d32e16b489b5
-  OpsInventory.RangeAccountPlaceholder:
-    es: 1ee3a472c77b33
-    fr: 1ee3a472c77b33
-    ja: 1ee3a472c77b33
-    ko: 1ee3a472c77b33
-    pt_br: 1ee3a472c77b33
-    ru: 1ee3a472c77b33
-    vi: 1ee3a472c77b33
-    zh: 1ee3a472c77b33
-    zh_hant: 1ee3a472c77b33
   OpsInventory.RangeHelp:
     es: 11f84b1d9afc3f
     fr: 11f84b1d9afc3f
@@ -9773,6 +9783,16 @@ sources:
     pt_br: 11f84b1d9afc3f
     ru: 11f84b1d9afc3f
     vi: 11f84b1d9afc3f
+  OpsInventory.RemoveTarget:
+    es: 1290bb7699577d
+    fr: 1290bb7699577d
+    ja: 1290bb7699577d
+    ko: 1290bb7699577d
+    pt_br: 1290bb7699577d
+    ru: 1290bb7699577d
+    vi: 1290bb7699577d
+    zh: 1290bb7699577d
+    zh_hant: 1290bb7699577d
   OpsInventory.RequiredAsset:
     es: 52c4ed6290e1e
     fr: 52c4ed6290e1e
@@ -9783,16 +9803,6 @@ sources:
     vi: 52c4ed6290e1e
     zh: 52c4ed6290e1e
     zh_hant: 52c4ed6290e1e
-  OpsInventory.RequiredHelp:
-    es: 11dd6ffb0dd72d
-    fr: 11dd6ffb0dd72d
-    ja: 11dd6ffb0dd72d
-    ko: 11dd6ffb0dd72d
-    pt_br: 11dd6ffb0dd72d
-    ru: 11dd6ffb0dd72d
-    vi: 11dd6ffb0dd72d
-    zh: 11dd6ffb0dd72d
-    zh_hant: 11dd6ffb0dd72d
   OpsInventory.RuleRequired:
     es: 14a29c00be4312
     fr: 14a29c00be4312
@@ -9801,6 +9811,16 @@ sources:
     pt_br: 14a29c00be4312
     ru: 14a29c00be4312
     vi: 14a29c00be4312
+  OpsInventory.SearchTargets:
+    es: 1081729740ab49
+    fr: 1081729740ab49
+    ja: 1081729740ab49
+    ko: 1081729740ab49
+    pt_br: 1081729740ab49
+    ru: 1081729740ab49
+    vi: 1081729740ab49
+    zh: 1081729740ab49
+    zh_hant: 1081729740ab49
   OpsInventory.SetsHelp:
     es: ca1088c84d7da
     fr: ca1088c84d7da
@@ -9811,6 +9831,16 @@ sources:
     vi: ca1088c84d7da
     zh: ca1088c84d7da
     zh_hant: ca1088c84d7da
+  OpsInventory.TargetProgress:
+    es: 1b9043757f996a
+    fr: 1b9043757f996a
+    ja: 1b9043757f996a
+    ko: 1b9043757f996a
+    pt_br: 1b9043757f996a
+    ru: 1b9043757f996a
+    vi: 1b9043757f996a
+    zh: 1b9043757f996a
+    zh_hant: 1b9043757f996a
   OpsInventory.TargetSourceHelp:
     es: 485869f07f877
     fr: 485869f07f877
@@ -9839,6 +9869,26 @@ sources:
     pt_br: 1f29546de5ae3
     ru: 1f29546de5ae3
     vi: 1f29546de5ae3
+  OpsInventory.Update:
+    es: 1b97f0d1f1dbab
+    fr: 1b97f0d1f1dbab
+    ja: 1b97f0d1f1dbab
+    ko: 1b97f0d1f1dbab
+    pt_br: 1b97f0d1f1dbab
+    ru: 1b97f0d1f1dbab
+    vi: 1b97f0d1f1dbab
+    zh: 1b97f0d1f1dbab
+    zh_hant: 1b97f0d1f1dbab
+  OpsInventory.VariableSettings:
+    es: 9bad2ced0be24
+    fr: 9bad2ced0be24
+    ja: 9bad2ced0be24
+    ko: 9bad2ced0be24
+    pt_br: 9bad2ced0be24
+    ru: 9bad2ced0be24
+    vi: 9bad2ced0be24
+    zh: 9bad2ced0be24
+    zh_hant: 9bad2ced0be24
   OpsJobConsole.AccountsChanged:
     es: 16d617171f23f3
     fr: 16d617171f23f3

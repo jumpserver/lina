@@ -28,11 +28,13 @@ import RevisionHeadingActions from '@/views/ops/Revision/RevisionHeadingActions.
 import Revisions from '@/views/ops/Revision/Revisions.vue'
 import { refreshRevisionedObject } from '@/views/ops/Revision/refresh'
 import InventoryInfo from './InventoryInfo.vue'
+import InventoryTargetsTab from './InventoryTargetsTab.vue'
 
 export default {
   components: {
     GenericDetailPage,
     InventoryInfo,
+    InventoryTargetsTab,
     RevisionHeadingActions,
     Revisions
   },
@@ -53,10 +55,12 @@ export default {
         activeMenu: 'InventoryInfo',
         submenu: [
           { title: this.$t('Basic'), name: 'InventoryInfo' },
+          { title: this.$t('OpsInventory.ExecutionTargets'), name: 'InventoryTargetsTab' },
           { title: this.$t('OpsRevision.Versions'), name: 'Revisions' }
         ],
         actions: {
-          canUpdate: () => canEdit && this.$hasPerm('ops.change_inventory'),
+          canUpdate: () => this.canEditRevisions,
+          updateRoute: 'InventoryUpdate',
           canDelete: canEdit && this.$hasPerm('ops.delete_inventory'),
           // Inventories templates use cannot be deleted: list the templates.
           deleteCallback: deleteFrom(this, 'inventories')

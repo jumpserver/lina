@@ -102,6 +102,17 @@ export function invalidRanges(ranges, requireAccount = false) {
   )
 }
 
+export function defaultAccountNames(value) {
+  const names = Array.isArray(value) ? value : [value]
+  return [...new Set(names.map((name) => String(name ?? '').trim()).filter(Boolean))]
+}
+
+// Retain the single-username wire format for existing inventories.
+export function normalizeDefaultAccount(value) {
+  const names = defaultAccountNames(value)
+  return names.length > 1 ? names : names[0] || ''
+}
+
 /**
  * A definition in the shape the API takes: ids only, empty parts present, vars as
  * objects. Group order is kept; the server stores groups by name.
@@ -110,7 +121,7 @@ export function normalizeDefinition(definition) {
   const source = definition && typeof definition === 'object' ? definition : {}
   return {
     ...('default_account' in source
-      ? { default_account: String(source.default_account || '').trim() }
+      ? { default_account: normalizeDefaultAccount(source.default_account) }
       : {}),
     ...(source.ranges?.length ? { ranges: normalizeRanges(source.ranges) } : {}),
     assets: idList(source.assets),
@@ -196,8 +207,9 @@ export function definitionErrors(definition) {
   const source = definition && typeof definition === 'object' ? definition : {}
   const groups = Array.isArray(source.groups) ? source.groups : []
   if (
-    source.default_account &&
-    (/[,\n\r\0]/.test(source.default_account) || source.default_account.length > 128)
+    defaultAccountNames(source.default_account).some(
+      (name) => /[,\n\r\0]/.test(name) || name.length > 128
+    )
   ) {
     errors.default_account = 'invalid'
   }
