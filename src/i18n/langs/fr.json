@@ -5781,7 +5781,7 @@
   "TicketEditTemplate": "Modifier le modèle",
   "TicketTemplateName": "Nom du modèle",
   "TicketTemplateNameRequired": "Saisissez un nom de modèle de 1 à 256 caractères.",
-  "TicketDraftSaved": "Brouillon enregistré",
+  "TicketDraftSaved": "Brouillon enregistré. Retrouvez-le dans « {menu} ».",
   "TicketTemplateSaved": "Modèle enregistré",
   "TicketFormSelectOrg": "Sélectionnez d’abord une organisation.",
   "TicketTemplateFilesExcluded": "Les modèles n’incluent pas les fichiers téléversés ni les pièces jointes. Téléversez-les à nouveau lors de l’utilisation du modèle.",

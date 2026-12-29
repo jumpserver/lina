@@ -5687,7 +5687,7 @@
   "TicketEditTemplate": "Редактировать шаблон",
   "TicketTemplateName": "Название шаблона",
   "TicketTemplateNameRequired": "Введите название шаблона длиной от 1 до 256 символов.",
-  "TicketDraftSaved": "Черновик сохранён",
+  "TicketDraftSaved": "Черновик сохранён. Его можно найти в разделе «{menu}».",
   "TicketTemplateSaved": "Шаблон сохранён",
   "TicketFormSelectOrg": "Сначала выберите организацию.",
   "TicketTemplateFilesExcluded": "Шаблоны не включают загруженные файлы и вложения. Загрузите их снова при использовании шаблона.",

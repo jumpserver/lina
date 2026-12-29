@@ -7,9 +7,10 @@
       @types-loaded="ticketTypes = $event"
     />
     <TicketTypeDrawer
-      v-if="drawer"
-      :drafts="drawer === 'drafts'"
-      @close="drawer = ''"
+      v-if="drawerTab"
+      :initial-tab="drawerTab"
+      :draft-count="draftCount"
+      @close="drawerTab = ''"
       @select-type="selectTicketType"
       @select-form="selectForm"
       @draft-deleted="loadRecentDrafts"
@@ -42,7 +43,7 @@ export default {
   },
   data() {
     return {
-      drawer: '',
+      drawerTab: '',
       ticketTypes: [],
       recentDrafts: [],
       draftCount: null,
@@ -74,12 +75,12 @@ export default {
         class: 'ticket-all-drafts',
         suffix: '→',
         callback: () => {
-          this.drawer = 'drafts'
+          this.drawerTab = 'draft'
         }
       })
       return {
         onCreate: () => {
-          this.drawer = 'apply'
+          this.drawerTab = 'types'
         },
         moreCreates: {
           split: true,
@@ -103,7 +104,7 @@ export default {
     this.loadRecentDrafts()
   },
   deactivated() {
-    this.drawer = ''
+    this.drawerTab = ''
   },
   methods: {
     async loadRecentDrafts() {
@@ -122,11 +123,11 @@ export default {
       }
     },
     selectTicketType(plugin) {
-      this.drawer = ''
+      this.drawerTab = ''
       this.$router.push(getTicketCreateRoute(plugin.type))
     },
     selectForm(form, editTemplate) {
-      this.drawer = ''
+      this.drawerTab = ''
       const route = getTicketCreateRoute(form.type)
       this.$router.push({
         ...route,
