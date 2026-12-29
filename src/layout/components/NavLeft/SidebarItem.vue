@@ -17,10 +17,10 @@
       ref="subMenu"
       :index="item.index"
       :data-menu-index="item.index"
-      :expand-close-icon="TreeChevron"
-      :expand-open-icon="TreeChevron"
-      :collapse-close-icon="TreeChevron"
-      :collapse-open-icon="TreeChevron"
+      :expand-close-icon="SidebarChevron"
+      :expand-open-icon="SidebarChevron"
+      :collapse-close-icon="SidebarChevron"
+      :collapse-open-icon="SidebarChevron"
       :teleported="true"
       class="el-submenu-sidebar submenu-item"
       :class="levelClass"
@@ -77,10 +77,10 @@
 <script>
 import { ref } from 'vue'
 import { markPointerInteraction } from '@/components/Settings/inputModality'
-import TreeChevron from '@/components/Tree/TreeChevron.vue'
 import { useFixIOSBug } from '@/utils/vue/useFixIOSBug'
 import Item from './Item'
 import AppLink from './Link'
+import SidebarChevron from './SidebarChevron.vue'
 
 export default {
   name: 'SidebarItem',
@@ -95,7 +95,7 @@ export default {
   setup() {
     const subMenu = ref(null)
     useFixIOSBug(subMenu)
-    return { TreeChevron, AppLink, subMenu }
+    return { SidebarChevron, AppLink, subMenu }
   },
   computed: {
     levelClass() {

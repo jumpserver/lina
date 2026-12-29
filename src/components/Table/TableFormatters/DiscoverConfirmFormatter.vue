@@ -16,6 +16,7 @@
               v-for="item of iActions"
               :key="item.name"
               :class="item.class"
+              :divided="item.divided"
               :command="item.name"
               :disabled="item.disabled"
             >

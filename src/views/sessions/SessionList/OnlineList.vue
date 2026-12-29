@@ -46,6 +46,7 @@ export default {
           name: 'terminate',
           title: this.$t('Terminate'),
           icon: 'action-stop',
+          buttonStyle: { '--el-button-disabled-text-color': 'var(--el-color-danger)' },
           type: 'danger',
           can: ({ row }) => vm.canTerminateSessions([row]),
           callback: ({ reload, row }) => vm.terminateSessions([row], reload)

@@ -57,7 +57,7 @@
           </button>
           <button
             type="button"
-            class="msg-header-close"
+            class="msg-header-close panel-close-button"
             :aria-label="$t('Close')"
             v-button-tooltip="$t('Close')"
             @click="close"
@@ -855,10 +855,6 @@ export default {
     svg {
       width: 16px;
       height: 16px;
-    }
-
-    &:hover {
-      color: var(--color-primary) !important;
     }
   }
 }

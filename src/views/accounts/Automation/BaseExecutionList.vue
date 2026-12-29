@@ -10,12 +10,14 @@
 </template>
 
 <script>
+import { formatDurationColumn } from '@/utils/common/duration'
 import DrawerListTable from '@/components/Table/DrawerListTable/index.vue'
 
 import { openTaskPage } from '@/utils/jms/index'
 import { DetailFormatter } from '@/components/Table/TableFormatters'
 import { taskStatusFormatterMeta } from '@/components/const'
-import TaskStatusChoicesFormatter from '@/components/Table/TableFormatters/TaskStatusFormatter.vue'
+
+import TriggerFormatter from '@/components/Table/TableFormatters/TriggerFormatter.vue'
 import ReportDialog from '@/components/Dialog/ReportDialog.vue'
 
 export default {
@@ -84,13 +86,14 @@ export default {
               drawer: true
             }
           },
+          duration: { minWidth: '135px', formatter: formatDurationColumn },
           status: {
             label: this.$t('Status'),
-            formatter: TaskStatusChoicesFormatter,
             ...taskStatusFormatterMeta
           },
           trigger: {
-            width: '135px'
+            width: '135px',
+            formatter: TriggerFormatter
           },
           automation: {
             label: this.$t('Task'),

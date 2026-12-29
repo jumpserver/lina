@@ -265,13 +265,6 @@ function onKeydown(event) {
 </script>
 
 <style lang="scss" scoped>
-// Widen the focus ring without moving the text or surrounding controls.
-:global(.app-main .settings-search-focus:focus) {
-  padding-inline: 8px;
-  margin-inline: -8px;
-  border-radius: var(--list-corner-radius, 4px);
-}
-
 .search-modal .search-modal-content {
   @media (min-width: 601px) {
     max-height: 600px;

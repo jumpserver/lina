@@ -465,6 +465,10 @@ export default {
     border-top: 4px solid var(--el-text-color-secondary);
   }
 
+  &:hover::after {
+    border-top-color: var(--page-heading-title-color);
+  }
+
   &:hover,
   &:focus-visible,
   &[aria-expanded='true'] {

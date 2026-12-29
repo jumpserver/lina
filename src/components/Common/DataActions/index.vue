@@ -288,7 +288,8 @@ export default {
 
         if (action.dropdown) {
           action.popperClass = [action.popperClass, 'action-dropdown'].filter(Boolean).join(' ')
-          action.dropdown = this.cleanActions(action.dropdown)
+          const options = this.cleanActions(action.dropdown)
+          action.dropdown = action.prepareDropdown ? action.prepareDropdown(options) : options
         }
         if (this.copied && (action.isCopy || action.dropdown?.some((item) => item.isCopy))) {
           action.icon = 'tree-check'

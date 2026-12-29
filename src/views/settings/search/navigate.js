@@ -1,6 +1,7 @@
 import { nextTick } from 'vue'
 import { isNavigationFailure, NavigationFailureType } from 'vue-router'
 import { clearSettingHighlight, highlightSetting } from '@/components/Settings/highlight'
+import { focusFromShortcut } from '@/components/Settings/inputModality'
 import i18n from '@/i18n/i18n'
 import { message } from '@/utils/vue/message'
 
@@ -109,25 +110,15 @@ function showTarget(root, entry, keyboard) {
       ?.dispatchEvent(new CustomEvent('select-setting-section', { detail: target }))
   }
   if (!target) return
-  let inlineOutset = 4
   if (keyboard) {
     // Preserve the existing tab order of management buttons and tab headers.
     if (target.tabIndex < 0 && !target.hasAttribute('tabindex')) {
       target.tabIndex = -1
       target.addEventListener('blur', () => target.removeAttribute('tabindex'), { once: true })
     }
-    target.focus({ preventScroll: true })
-    // The native focus ring follows the label box, not the highlight shadow.
-    if (!atTop && target.matches('span, h3, h4, .settings-catalog-card__title')) {
-      target.classList.add('settings-search-focus')
-      target.addEventListener('blur', () => target.classList.remove('settings-search-focus'), {
-        once: true
-      })
-      inlineOutset = 0
-    }
+    focusFromShortcut(target)
   }
-  const label = atTop && target.querySelector('.tab-page-label')
-  highlightSetting(label || target, { hold: 1200, inlineOutset })
+  return target
 }
 
 function contentReady(root, entry) {
@@ -184,9 +175,10 @@ function locateWhenReady(router, entry, keyboard, onReady) {
     // Let the section expand and the responsive grid finish measuring.
     frame = requestAnimationFrame(() => {
       frame = requestAnimationFrame(() => {
+        if (!root.isConnected) return cancel()
+        const target = showTarget(root, entry, keyboard)
         cancel()
-        if (!root.isConnected) return
-        showTarget(root, entry, keyboard)
+        if (target) highlightSetting(target, router)
         onReady?.()
       })
     })

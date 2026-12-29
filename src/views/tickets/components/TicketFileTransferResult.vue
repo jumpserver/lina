@@ -43,7 +43,8 @@
           <p v-if="row.error" class="file-error">{{ $t('TicketTransferError_' + row.error) }}</p>
         </template>
       </el-table-column>
-      <el-table-column :label="$t('Actions')" align="center" width="110">
+      <el-table-column :label="$t('Actions')" align="center" class-name="action-column" width="110">
+        <template #header><ActionColumnHeader /></template>
         <template #default="{ row }">
           <a
             v-if="fileUrl(row)"
@@ -67,6 +68,10 @@
     </p>
   </Details>
 </template>
+<script setup>
+import ActionColumnHeader from '@/components/Table/ActionColumnHeader.vue'
+</script>
+
 <script>
 import Details from './Details'
 import TicketFileTransferAccess from './TicketFileTransferAccess.vue'

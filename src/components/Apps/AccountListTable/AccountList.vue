@@ -222,6 +222,8 @@ export default {
           connect: {
             label: this.$t('Connect'),
             width: '80px',
+            align: 'left',
+            headerAlign: 'left',
             formatter: AccountConnectFormatter,
             formatterArgs: {
               asset: this.asset,
@@ -276,19 +278,12 @@ export default {
             }
           },
           has_secret: {
-            width: '120px',
-            formatterArgs: {
-              showFalse: false
-            }
+            width: '120px'
           },
           privileged: {
-            width: '120px',
-            formatterArgs: {
-              showText: false,
-              showFalse: true
-            }
+            width: '120px'
           },
-          connectivity: connectivityMeta,
+          connectivity: { ...connectivityMeta, quickFilter: this.showQuickFilters },
           labels: {
             formatterArgs: { getEditUrl: getAccountUrl }
           },

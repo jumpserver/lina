@@ -122,7 +122,7 @@ export default {
   cursor: pointer;
 }
 .ticket-type-item:hover,
-.ticket-type-item:focus-visible {
+.ticket-type-item:focus-visible:not([data-shortcut-focus]) {
   border-color: var(--el-color-primary);
   border-left-color: var(--el-color-primary) !important;
 }

@@ -25,6 +25,7 @@
 </template>
 
 <script>
+import { formatDuration } from '@/utils/common/duration'
 import JobRunDialog from '@/views/ops/Job/JobRunDialog'
 import GenericListTable from '@/components/Table/DrawerListTable'
 import SetVariableDialog from '@/views/ops/Template/components/SetVariableDialog.vue'
@@ -109,9 +110,8 @@ export default {
             }
           },
           average_time_cost: {
-            formatter: (row) => {
-              return row.average_time_cost.toFixed(2) + 's'
-            }
+            minWidth: '135px',
+            formatter: (row) => formatDuration(row.average_time_cost) || '-'
           },
           asset_amount: {
             label: this.$t('AssetsOfNumber'),

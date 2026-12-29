@@ -12,16 +12,18 @@
       </el-table-column>
       <el-table-column :label="$t('Name')" min-width="190">
         <template #default="{ row }">
-          <router-link
-            v-if="kinds[row.kind].route"
-            class="reference-link"
-            :to="detailRoute(row)"
-            target="_blank"
-            rel="noopener"
-          >
-            {{ row.record_number ? `#${row.record_number} · ` : '' }}{{ row.record_name }}
-          </router-link>
-          <span v-else>{{ row.record_name }}</span>
+          <CellActions :value="row.record_name" :copy="!!row.record_name">
+            <router-link
+              v-if="kinds[row.kind].route"
+              class="reference-link"
+              :to="detailRoute(row)"
+              target="_blank"
+              rel="noopener"
+            >
+              {{ row.record_number ? `#${row.record_number} · ` : '' }}{{ row.record_name }}
+            </router-link>
+            <span v-else>{{ row.record_name }}</span>
+          </CellActions>
         </template>
       </el-table-column>
       <el-table-column prop="org_name" :label="$t('Organization')" width="110" />
@@ -44,6 +46,7 @@
 </template>
 
 <script>
+import CellActions from '@/components/Table/CellActions.vue'
 import { getTicketDetailRoute } from '../plugins/registry'
 import Dialog from '@/components/Dialog'
 import { getErrorResponseMsg } from '@/utils/common'
@@ -61,7 +64,7 @@ const kinds = {
 }
 
 export default {
-  components: { Dialog },
+  components: { CellActions, Dialog },
   props: { workflow: { type: Object, required: true }, reason: { type: String, default: '' } },
   emits: ['close'],
   data() {

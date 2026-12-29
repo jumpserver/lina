@@ -55,6 +55,7 @@ export default {
 
 .log-message__text {
   min-width: 0;
+  margin-inline-end: auto;
   font:
     13px/20px ui-monospace,
     SFMono-Regular,

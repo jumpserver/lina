@@ -5665,7 +5665,6 @@
     "Attempts": "Attempts",
     "AttemptNumber": "No.",
     "StatusCode": "HTTP status",
-    "DurationMs": "Duration (ms)",
     "Payload": "Payload",
     "AllEvents": "All events",
     "SelectedEvents": "Selected events",
@@ -5805,5 +5804,6 @@
     "Title": "Navigation layout",
     "Sidebar": "Sidebar navigation",
     "Tabs": "Top tabs"
-  }
+  },
+  "ConnectViaProtocolInNewTab": "Connect to the asset via {protocol} in a new tab"
 }

@@ -289,7 +289,6 @@ export function getDefaultConfig(vm) {
               name: 'AddAccount',
               title: vm.$t('AddAccount'),
               icon: 'nav-key-plus',
-              divided: true,
               has: ({ row }) =>
                 !vm.$store.getters.currentOrgIsRoot && vm.$hasPerm('accounts.add_account'),
               callback: ({ row }) => {

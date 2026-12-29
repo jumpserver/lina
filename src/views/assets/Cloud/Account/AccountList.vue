@@ -13,6 +13,7 @@
 </template>
 
 <script>
+import { formatDuration } from '@/utils/common/duration'
 import SmallCard from '@/components/Table/InfoCardTable/index.vue'
 import { toSafeLocalDateStr } from '@/composables/useDateTime'
 import { ACCOUNT_PROVIDER_ATTRS_MAP } from '@/views/assets/Cloud/const'
@@ -79,7 +80,7 @@ export default {
               },
               {
                 title: this.$tc('Duration'),
-                content: this.formatDuration(status.duration)
+                content: formatDuration(status.duration) || '-'
               },
               {
                 title: this.$tc('LatestChanges'),
@@ -265,11 +266,6 @@ export default {
         return this.$t('CloudScheduleIncomplete')
       }
       return toSafeLocalDateStr(status.next_execution_at)
-    },
-    formatDuration(seconds) {
-      if (!seconds) return '-'
-      if (seconds < 60) return `${seconds.toFixed(1)}s`
-      return `${Math.floor(seconds / 60)}m ${Math.round(seconds % 60)}s`
     },
     valid(status) {
       if (status !== 200) {

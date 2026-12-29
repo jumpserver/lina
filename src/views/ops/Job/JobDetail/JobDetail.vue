@@ -8,6 +8,7 @@
 </template>
 
 <script>
+import { formatDuration } from '@/utils/common/duration'
 import { IBox } from '@/components'
 import AutoDetailCard from '@/components/Cards/DetailCard/auto'
 import TwoCol from '@/layout/components/Page/TwoColPage.vue'
@@ -35,7 +36,7 @@ export default {
         'comment',
         {
           key: this.$t('AverageTimeCost'),
-          value: this.object.average_time_cost.toFixed(2) + 's'
+          value: formatDuration(this.object.average_time_cost) || '-'
         },
         'date_last_run',
         'date_updated',

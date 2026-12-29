@@ -199,11 +199,3 @@ export default {
   }
 }
 </script>
-
-<style lang="scss" scoped>
-:deep(.el-table__body .copyable) {
-  display: inline-flex;
-  width: auto;
-  max-width: 100%;
-}
-</style>

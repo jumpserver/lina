@@ -1,5 +1,5 @@
 <template>
-  <span class="protocol-cell">
+  <span class="protocol-cell cell-tag-strip">
     <el-tag
       v-for="(p, index) of tags"
       :key="p.name + '/' + p.port"
@@ -46,13 +46,6 @@ export default {
 
 <style lang="scss" scoped>
 .protocol-cell {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-start;
-
-  .el-tag {
-    margin-right: 2px;
-  }
+  gap: 2px;
 }
 </style>

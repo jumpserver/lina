@@ -297,13 +297,13 @@ export default {
     // Show up to two controls. For three or more actions, keep the first and group the rest.
     primaryActions() {
       const actions = this.visiblePageActions
-      return (actions.length <= 2 ? actions : actions.slice(0, 1)).map((action) =>
+      return (actions.length <= 2 ? actions : actions.slice(0, 1)).map((action, index) =>
         action.icon
           ? {
               ...action,
               type: action.type === 'danger' ? 'danger' : '',
               iconOnly: true,
-              buttonClass: 'table-action-btn'
+              buttonClass: index === 0 ? 'table-action-btn is-lead-action' : 'table-action-btn'
             }
           : action
       )

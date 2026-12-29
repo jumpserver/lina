@@ -124,7 +124,7 @@
           </template>
           <template v-else>
             <el-button
-              class="table-action-btn"
+              class="table-action-btn is-lead-action"
               v-button-tooltip="$t('Edit')"
               :aria-label="$t('Edit')"
               :disabled="!canManage || pending"
@@ -554,6 +554,7 @@ export default {
 <style lang="scss" scoped>
 .weak-passwords__row-actions {
   display: flex;
+  justify-content: center;
   gap: 6px;
 }
 .weak-passwords__value {

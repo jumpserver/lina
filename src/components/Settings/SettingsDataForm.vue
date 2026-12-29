@@ -743,8 +743,8 @@ export default {
       }
 
       .el-checkbox {
-        --el-checkbox-disabled-checked-input-fill: var(--color-primary);
-        --el-checkbox-disabled-checked-input-border-color: var(--color-primary);
+        --el-checkbox-disabled-checked-input-fill: var(--solid-primary-bg);
+        --el-checkbox-disabled-checked-input-border-color: var(--solid-primary-bg);
         --el-checkbox-disabled-checked-icon-color: var(--el-color-white);
       }
     }

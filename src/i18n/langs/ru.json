@@ -5639,7 +5639,6 @@
     "Attempts": "Попытки",
     "AttemptNumber": "№",
     "StatusCode": "Статус HTTP",
-    "DurationMs": "Длительность (мс)",
     "Payload": "Содержимое",
     "AllEvents": "Все события",
     "SelectedEvents": "Выбранные события",
@@ -5805,5 +5804,6 @@
     "Title": "Вид навигации",
     "Sidebar": "Боковое меню",
     "Tabs": "Вкладки сверху"
-  }
+  },
+  "ConnectViaProtocolInNewTab": "Подключиться к активу по протоколу {protocol} в новой вкладке"
 }

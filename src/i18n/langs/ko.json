@@ -5642,7 +5642,6 @@
     "Attempts": "시도 기록",
     "AttemptNumber": "번호",
     "StatusCode": "HTTP 상태",
-    "DurationMs": "소요 시간(ms)",
     "Payload": "페이로드",
     "AllEvents": "모든 이벤트",
     "SelectedEvents": "선택한 이벤트",
@@ -5808,5 +5807,6 @@
     "Title": "탐색 레이아웃",
     "Sidebar": "사이드바",
     "Tabs": "상단 탭"
-  }
+  },
+  "ConnectViaProtocolInNewTab": "새 탭에서 {protocol}을(를) 사용하여 자산에 연결"
 }

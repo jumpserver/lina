@@ -11,6 +11,7 @@ import '@/styles/element-plus-vars.scss'
 import '@/styles/default-theme.scss'
 import '@/styles/index.scss' // global css
 import App from './App.vue'
+import { installInputModality } from '@/components/Settings/inputModality'
 import store from './store'
 import router from './router'
 import { eventBus, TOOLTIP_SHOW_DELAY } from './utils/const'
@@ -106,6 +107,7 @@ async function initApp() {
   ElTooltip.props.hideAfter = { ...hideAfter, default: tooltipDelay(hideAfter.default) }
 
   const app = createApp(App)
+  installInputModality(app)
 
   // i18n helpers (set immediately to avoid undefined)
   const identityT = (key, ...rest) => {

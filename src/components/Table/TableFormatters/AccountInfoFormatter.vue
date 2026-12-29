@@ -214,20 +214,36 @@ export default {
 }
 
 .account-link {
+  --dropdown-hover-bg: transparent;
+  --dropdown-pressed-bg: transparent;
   width: auto;
   max-width: 100%;
   height: 24px;
-  padding-inline: 6px;
+  padding-inline: 0 12px;
   gap: 6px;
   color: var(--color-link);
   font: inherit;
   white-space: nowrap;
+
+  html.dark & {
+    color: #60a5fa;
+  }
 
   .account-chevron {
     flex: none;
     border-inline: 3px solid transparent;
     border-top: 4px solid currentColor;
     color: var(--el-text-color-secondary);
+  }
+
+  @media (hover: hover) {
+    &:hover .account-chevron {
+      color: #000;
+
+      html.dark & {
+        color: var(--el-text-color-primary);
+      }
+    }
   }
 
   &[aria-expanded='true'] .account-chevron {
@@ -240,21 +256,6 @@ export default {
 @use '@/styles/dropdown-menu' as menu;
 
 .el-popover.el-popper.account-info-popover {
-  @include menu.panel;
-  @include menu.colors;
-  display: flex;
-  flex-direction: column;
-  min-width: min(180px, calc(100vw - 16px));
-  padding: menu.$padding-y menu.$padding-x;
-  text-align: start;
-  color: var(--dropdown-text-color);
-  font-size: menu.$font-size;
-
-  .el-popover__title {
-    @include menu.heading(10px);
-    margin: 0;
-    color: var(--dropdown-muted-color);
-    font-weight: 400;
-  }
+  @include menu.info-panel;
 }
 </style>

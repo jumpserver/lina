@@ -288,8 +288,23 @@ $submenu-indicator-width: 3px;
   .el-submenu-sidebar > .el-sub-menu__title > .el-sub-menu__icon-arrow {
     @include mixin.menu-chevron($angle: 0deg);
     inset-block: 0;
+    right: calc(var(--el-menu-base-level-padding) + 4px);
     margin: auto 0;
-    color: inherit;
+    color: var(--el-text-color-regular);
+
+    > svg {
+      width: 9px;
+      height: 9px;
+    }
+  }
+
+  .el-submenu-sidebar > .el-sub-menu__title:hover > .el-sub-menu__icon-arrow {
+    color: #000;
+    opacity: 1;
+
+    html.dark & {
+      color: #fff;
+    }
   }
 
   .el-submenu-sidebar.is-opened > .el-sub-menu__title > .el-sub-menu__icon-arrow > svg {

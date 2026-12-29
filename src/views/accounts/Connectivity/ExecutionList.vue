@@ -12,9 +12,11 @@
 </template>
 
 <script>
+import { formatDurationColumn } from '@/utils/common/duration'
 import DrawerListTable from '@/components/Table/DrawerListTable/index.vue'
 import { DetailFormatter } from '@/components/Table/TableFormatters'
-import TaskStatusChoicesFormatter from '@/components/Table/TableFormatters/TaskStatusFormatter.vue'
+import { taskStatusFormatterMeta } from '@/components/const'
+import TriggerFormatter from '@/components/Table/TableFormatters/TriggerFormatter.vue'
 import ReportDialog from '@/components/Dialog/ReportDialog.vue'
 import { openTaskPage } from '@/utils/jms'
 import { getConnectivityConfigForRow } from './config'
@@ -101,11 +103,12 @@ export default {
             label: this.$t('Type'),
             formatter: (row) => this.$t(configForRow(row).type === 'account' ? 'Account' : 'Asset')
           },
+          duration: { minWidth: '135px', formatter: formatDurationColumn },
           status: {
             label: this.$t('Status'),
-            formatter: TaskStatusChoicesFormatter
+            ...taskStatusFormatterMeta
           },
-          trigger: { width: '135px' },
+          trigger: { width: '135px', formatter: TriggerFormatter },
           date_start: { width: null },
           actions: {
             formatterArgs: {

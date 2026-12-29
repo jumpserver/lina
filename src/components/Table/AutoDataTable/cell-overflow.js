@@ -1,8 +1,6 @@
-// Body cells stay on one line and scroll horizontally. These marks show that a
-// value continues past the visible edge, without changing the cell layout.
+// A formatter may truncate the text next to an icon before the outer cell overflows.
 const BODY_CELL = '.el-table__body td.el-table__cell > .cell'
-// Labels and copyable text scroll independently inside an otherwise fitting cell.
-export const CELL_SELECTOR = `${BODY_CELL}, ${BODY_CELL} :is(.label-wrapper, .copyable__text)`
+const CELL_SELECTOR = `${BODY_CELL}, ${BODY_CELL} :is(.cell-tag-strip, .copyable__text, .platform-name, .cellValue, .cell-actions__value)`
 const CLIPPED = 'is-clipped'
 const LEFT_CLIPPED = 'has-left-overflow'
 const SCROLLED_END = 'is-scrolled-end'
@@ -20,9 +18,7 @@ function readCellState(cell) {
     leftClipped: clipped && offset >= 1,
     atEnd: clipped && offset >= overflow - 1,
     text:
-      clipped &&
-      !cell.matches?.('.label-wrapper, .copyable__text') &&
-      !cell.querySelector(RICH_CONTENT)
+      clipped && !cell.matches?.('.cell-tag-strip') && !cell.querySelector(RICH_CONTENT)
         ? cell.textContent.trim()
         : ''
   }

@@ -93,6 +93,7 @@ function positionTooltip(trigger, tooltip, placement) {
     preferRight && boundary.parentElement?.matches('.el-popper') ? boundary.parentElement : boundary
   const popup = preferRight || panel?.matches(popupSelector)
   const abovePanelItem = popup && !preferRight && placement === 'top'
+  const explicitSide = placement === 'left' || placement === 'right'
   const host = panel || document.body
   host.append(tooltip)
   async function update() {
@@ -113,7 +114,8 @@ function positionTooltip(trigger, tooltip, placement) {
       const right = clientWidth - rect.right - inset - gap
       const left = rect.left - inset - gap
       // Let long descriptions wrap on the requested side before switching sides.
-      const sideWidth = preferRight && right >= 120 ? Math.floor(right) : Math.max(left, right)
+      const autoWidth = preferRight && right >= 120 ? Math.floor(right) : Math.max(left, right)
+      const sideWidth = explicitSide ? { left, right }[placement] : autoWidth
       if (abovePanelItem) {
         // Long labels in the first row may extend past the dialog header.
         // Keep them above their pill and within the panel's horizontal edges.
@@ -133,7 +135,7 @@ function positionTooltip(trigger, tooltip, placement) {
         maxWidth = clientWidth - inset * 2
         maxHeight = Math.max(rect.top, clientHeight - rect.bottom) - inset - gap
       } else if (sideWidth >= 120) {
-        preferredPlacement = 'right'
+        preferredPlacement = explicitSide ? placement : 'right'
         // Line up with the field vertically, but clear the entire menu horizontally.
         reference = {
           contextElement: trigger,
@@ -152,7 +154,7 @@ function positionTooltip(trigger, tooltip, placement) {
           maxHeight = clientHeight - padding.top - padding.bottom
         }
       } else {
-        // Neither side can fit a readable line. Keep the field visible even on narrow screens.
+        // Keep the hint close to its own trigger when the panel meets the viewport edge.
         maxWidth = clientWidth - inset * 2
         maxHeight = Math.max(item.top, clientHeight - item.bottom) - inset - gap
       }
@@ -162,7 +164,14 @@ function positionTooltip(trigger, tooltip, placement) {
     const bounds = { boundary: outside ? [] : panel || [], padding }
     const middleware = [
       offset(gap),
-      flip({ ...bounds, crossAxis: false, fallbackAxisSideDirection: outside ? 'none' : 'end' }),
+      flip({
+        ...bounds,
+        crossAxis: false,
+        fallbackAxisSideDirection: outside ? 'none' : 'end',
+        // Keep an edge control's hint nearby when the viewport blocks that side.
+        fallbackPlacements:
+          outside && explicitSide && reference === trigger ? ['bottom', 'top'] : undefined
+      }),
       shift({ ...bounds, crossAxis: !outside }),
       hide({ boundary: panel || [] })
     ]

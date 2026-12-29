@@ -5670,7 +5670,6 @@
     "Attempts": "請求記錄",
     "AttemptNumber": "序號",
     "StatusCode": "HTTP 狀態碼",
-    "DurationMs": "耗時（毫秒）",
     "Payload": "事件內容",
     "AllEvents": "全部事件",
     "SelectedEvents": "指定事件",
@@ -5810,5 +5809,6 @@
     "Title": "導覽配置",
     "Sidebar": "側邊欄導覽",
     "Tabs": "頂部分頁"
-  }
+  },
+  "ConnectViaProtocolInNewTab": "在新分頁中使用 {protocol} 連線至資產"
 }

@@ -2,17 +2,22 @@
   <div class="variable-field">
     <div class="variables el-data-table">
       <el-table :data="variables" class="el-table--fit el-table--border">
-        <el-table-column show-overflow-tooltip :label="$tc('Name')" prop="name" />
+        <el-table-column :label="$tc('Name')" prop="name">
+          <template #default="{ row }">
+            <CellActions :value="row.name" :copy="!!row.name" />
+          </template>
+        </el-table-column>
         <el-table-column show-overflow-tooltip :label="$tc('VariableName')" prop="var_name" />
         <el-table-column show-overflow-tooltip :label="$tc('DefaultValue')" prop="default_value" />
         <el-table-column
           v-if="!disableEdit"
           :label="$tc('Actions')"
           align="center"
-          class-name="buttons"
+          class-name="buttons action-column"
           fixed="right"
           width="135"
         >
+          <template #header><ActionColumnHeader /></template>
           <template #default="scope">
             <el-button
               v-if="!scope.row.template"
@@ -50,6 +55,11 @@
     </div>
   </div>
 </template>
+
+<script setup>
+import CellActions from '@/components/Table/CellActions.vue'
+import ActionColumnHeader from '@/components/Table/ActionColumnHeader.vue'
+</script>
 
 <script>
 import AddVariableDialog from './AddVariableDialog'

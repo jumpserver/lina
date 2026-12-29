@@ -47,7 +47,7 @@ import Sortable from 'sortablejs'
 import { TablePreferences } from './preferences'
 import ColumnSettingPopover from './components/ColumnSettingPopover.vue'
 import { getColumnHeaderFloorWidth, orderActionColumn, TableColumnsGenerator } from './utils'
-import { CELL_SELECTOR, markClippedCells, updateCellOverflow } from './cell-overflow'
+import { markClippedCells, updateCellOverflow } from './cell-overflow'
 import { getPreferenceColumns, isColumnDraggable, reorderColumnsByHeader } from './column-order'
 import { startColumnDrag } from './column-drag'
 import {
@@ -355,7 +355,7 @@ export default {
     },
     handleCellScroll(event) {
       const target = event.target
-      if (target?.matches?.(CELL_SELECTOR)) updateCellOverflow(target)
+      if (target?.classList?.contains('cell-tag-strip')) updateCellOverflow(target)
       else if (target?.classList?.contains('el-scrollbar__wrap')) releaseColumnScroll(target)
     },
     handleColumnResize(width, previousWidth, column, event) {
@@ -1028,6 +1028,10 @@ export default {
     user-select: none;
   }
 
+  :deep(th.action-column) {
+    cursor: default;
+  }
+
   :deep(th.is-column-draggable-header.sortable-chosen) {
     cursor: grabbing;
   }
@@ -1053,48 +1057,38 @@ export default {
     white-space: nowrap;
   }
 
-  // Keep fitting values out of the scroll chain. Only cells measured as
-  // clipped need their own horizontal scrollport inside the scrolling table.
+  // Plain values truncate in place. Label and protocol strips scroll independently.
   :deep(.el-table__body td.el-table__cell > .cell) {
     max-width: 100%;
     overflow: clip !important;
     line-height: 1.5;
-    text-overflow: clip !important;
+    text-overflow: ellipsis !important;
     white-space: nowrap !important;
   }
 
-  :deep(.el-table__body td.el-table__cell .is-clipped) {
-    overflow: auto hidden !important;
-    text-overflow: clip;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-
-    // Fade only the edges that hide content. Keep the ends of a fully
-    // scrolled value and controls outside the scrollport readable.
-    --cell-fade-size: min(28px, 25%);
+  :deep(.cell-tag-strip.is-clipped) {
+    // Retain some of the pill color at the clipped edge, even on white rows.
+    --cell-fade-size: min(18px, 20%);
+    --cell-fade-edge: rgb(0 0 0 / 40%);
     --cell-fade-left: 0px;
     --cell-fade-right: var(--cell-fade-size);
     --cell-fade: linear-gradient(
       to right,
-      transparent,
+      var(--cell-fade-edge),
       #000 var(--cell-fade-left),
       #000 calc(100% - var(--cell-fade-right)),
-      transparent
+      var(--cell-fade-edge)
     );
     -webkit-mask-image: var(--cell-fade);
     mask-image: var(--cell-fade);
   }
 
-  :deep(.el-table__body td.el-table__cell .is-clipped.has-left-overflow) {
+  :deep(.cell-tag-strip.is-clipped.has-left-overflow) {
     --cell-fade-left: var(--cell-fade-size);
   }
 
-  :deep(.el-table__body td.el-table__cell .is-clipped.is-scrolled-end) {
+  :deep(.cell-tag-strip.is-clipped.is-scrolled-end) {
     --cell-fade-right: 0px;
-  }
-
-  :deep(.el-table__body td.el-table__cell .is-clipped::-webkit-scrollbar) {
-    display: none;
   }
 
   :deep(.el-table__body td.el-table__cell .cell *) {
@@ -1103,19 +1097,8 @@ export default {
     word-break: normal !important;
   }
 
-  :deep(
-    .el-table__body
-      td.el-table__cell
-      .cell
-      > :not(.label-container):not(.copyable):not(.truncate-content):not(.table-actions-formatter)
-  ) {
-    min-width: max-content;
-    max-width: none !important;
-  }
-
   :deep(.el-table__body td.custom-render-table-column .platform-td),
-  :deep(.el-table__body td.custom-render-table-column .tag),
-  :deep(.el-table__body td.custom-render-table-column .protocol-cell) {
+  :deep(.el-table__body td.custom-render-table-column .tag) {
     display: flex;
     flex-wrap: nowrap;
   }
@@ -1146,19 +1129,6 @@ export default {
     flex-wrap: nowrap;
     justify-content: flex-start;
     overflow: hidden;
-  }
-
-  :deep(.el-table__body td.custom-render-table-column .label-wrapper) {
-    display: flex;
-    width: 100%;
-    height: 23px;
-    min-width: 0;
-    max-width: 100%;
-    flex-wrap: nowrap;
-    align-items: center;
-    overflow-x: auto;
-    overflow-y: hidden;
-    white-space: nowrap;
   }
 
   :deep(.el-table__body td.custom-render-table-column .label-container .tag-formatter) {

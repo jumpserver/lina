@@ -54,7 +54,8 @@ export default {
       const btn = {
         ...defaultBtn,
         ...this.moreActionBtn,
-        dropdown: prepareActionMenu(this.moreActions || [])
+        prepareDropdown: prepareActionMenu,
+        dropdown: this.moreActions || []
       }
       if (this.moreActionsTitle) {
         btn.title = this.moreActionsTitle

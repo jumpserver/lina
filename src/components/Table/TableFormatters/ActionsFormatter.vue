@@ -2,7 +2,7 @@
   <div v-loading="loadingStatus" :class="{ 'is-compact': compact }" class="table-actions-formatter">
     <div v-if="actions.length > 0 || moreActions.length > 0" class="table-actions-group">
       <span
-        v-for="action in actions"
+        v-for="(action, index) in actions"
         :key="action.name"
         v-button-tooltip="getActionTip(action)"
         class="table-action-trigger"
@@ -10,7 +10,7 @@
         <el-button
           v-bind="getButtonProps(action)"
           :type="isDangerAction(action) ? 'danger' : ''"
-          :class="{ 'is-text-action': !action.icon }"
+          :class="{ 'is-text-action': !action.icon, 'is-lead-action': index === 0 && action.icon }"
           class="table-action-btn"
           @click="handleActionClick(action, $event.currentTarget)"
         >
@@ -43,7 +43,12 @@
         <template #dropdown>
           <el-dropdown-menu>
             <template v-for="action in moreActions" :key="action.name">
-              <el-dropdown-item :class="action.class" :command="action" :disabled="action.disabled">
+              <el-dropdown-item
+                :class="action.class"
+                :command="action"
+                :disabled="action.disabled"
+                :divided="action.divided"
+              >
                 <div class="dropdown-item__content">
                   <span v-if="action.icon" class="pre-icon">
                     <Icon :icon="action.icon" />
@@ -418,6 +423,7 @@ export default {
       return {
         'aria-label': action.title,
         size: 'small',
+        style: action.buttonStyle,
         disabled: action.disabled,
         loading: action.loading
       }

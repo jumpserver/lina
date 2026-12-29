@@ -454,6 +454,10 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
   @media (hover: hover) and (pointer: fine) {
     &:hover {
       background-color: var(--page-heading-hover-bg);
+
+      &::after {
+        border-top-color: var(--page-heading-title-color);
+      }
     }
   }
 

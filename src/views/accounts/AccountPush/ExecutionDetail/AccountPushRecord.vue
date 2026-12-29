@@ -3,7 +3,7 @@
 </template>
 
 <script lang="jsx">
-import StatusIcon from '@/components/Table/TableFormatters/StatusIcon.vue'
+import { taskStatusFormatterMeta } from '@/components/const'
 import { GenericListTable } from '@/layout/components'
 import { ActionsFormatter, DetailFormatter } from '@/components/Table/TableFormatters'
 import { openTaskPage } from '@/utils/jms/index'
@@ -24,7 +24,7 @@ export default {
     return {
       tableConfig: {
         url: '/api/v1/accounts/push-account-records/',
-        columns: ['asset', 'account', 'date_finished', 'is_success', 'error', 'actions'],
+        columns: ['asset', 'account', 'date_finished', 'status', 'error', 'actions'],
         columnsMeta: {
           asset: {
             label: this.$t('Asset'),
@@ -70,18 +70,7 @@ export default {
               }
             }
           },
-          is_success: {
-            label: this.$t('Success'),
-            formatter: (row) => {
-              if (row.status === 'pending') {
-                return <StatusIcon icon="status-loading" />
-              }
-              if (row.is_success) {
-                return <StatusIcon icon="tree-check" class="text-primary" />
-              }
-              return <StatusIcon icon="action-close" class="text-danger" />
-            }
-          },
+          status: { ...taskStatusFormatterMeta, label: this.$t('Status') },
           actions: {
             formatter: ActionsFormatter,
             formatterArgs: {

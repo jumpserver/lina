@@ -5646,7 +5646,6 @@
     "Attempts": "試行履歴",
     "AttemptNumber": "番号",
     "StatusCode": "HTTP ステータス",
-    "DurationMs": "所要時間（ミリ秒）",
     "Payload": "ペイロード",
     "AllEvents": "すべてのイベント",
     "SelectedEvents": "指定したイベント",
@@ -5812,5 +5811,6 @@
     "Title": "ナビゲーション配置",
     "Sidebar": "サイドバー",
     "Tabs": "上部タブ"
-  }
+  },
+  "ConnectViaProtocolInNewTab": "新しいタブで {protocol} を使って資産に接続"
 }

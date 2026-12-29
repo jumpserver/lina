@@ -38,7 +38,7 @@
       <template v-if="iHasQuickFilter" #quick-filter>
         <QuickFilter
           ref="quickFilter"
-          :filters="quickFilters"
+          :filters="iQuickFilters"
           :current-query="controlQuery"
           :summary="quickSummary"
           :table-url="tableUrl"
@@ -94,6 +94,7 @@ import AutoDataTable from '../AutoDataTable/index.vue'
 import { getSelectionColumnWidth } from '../AutoDataTable/column-width'
 import TableSkeleton from '../TableSkeleton.vue'
 import { conflictKeys, fieldKey, fieldKeys, matchingModes } from '../TagSearch/expression'
+import { choiceIcon } from '../TagSearch/fieldIcon'
 import QuickFilter from './TableAction/QuickFilter.vue'
 import { useListTableViewport } from './useListTableViewport'
 import { usePageSearch } from '../usePageSearch'
@@ -322,12 +323,29 @@ export default {
     treeCondition() {
       return this.treeFilters?.current(this.tableUrl) || null
     },
+    iQuickFilters() {
+      // Only offer choices advertised for this list, without fetching counts or suggestions.
+      const columns = this.tableConfig.columnsMeta
+      const groups = this.searchFields
+        .filter(
+          (field) =>
+            columns?.[field.value]?.quickFilter &&
+            field.children?.length &&
+            field.operators?.includes('exact')
+        )
+        .map((field) => ({
+          key: field.value,
+          label: field.label,
+          options: field.children.map(({ label, value }) => ({
+            label,
+            icon: choiceIcon(field, value),
+            filter: { [field.value]: value }
+          }))
+        }))
+      return groups.length ? [...(this.quickFilters || []), ...groups] : this.quickFilters
+    },
     iHasQuickFilter() {
-      const has =
-        (this.quickFilters && this.quickFilters.length > 0) ||
-        (this.quickSummary && this.quickSummary.length > 0)
-
-      return !!has
+      return !!(this.iQuickFilters?.length || this.quickSummary?.length)
     },
     dataTable() {
       return this.$refs.dataTable?.$refs.dataTable

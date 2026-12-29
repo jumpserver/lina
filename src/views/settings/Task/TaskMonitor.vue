@@ -62,27 +62,25 @@
             :summary-method="workerSummary"
             :empty-text="t('TaskMonitorNoWorkerData')"
           >
-            <el-table-column
-              prop="name"
-              :label="t('TaskMonitorWorker')"
-              min-width="220"
-              show-overflow-tooltip
-            >
+            <el-table-column prop="name" :label="t('TaskMonitorWorker')" min-width="220">
               <template #default="{ row }">
-                <el-link
-                  class="monitor-worker-name"
-                  type="info"
-                  underline="never"
-                  @click="selectedWorkerName = row.name"
-                  >{{ row.name }}</el-link
-                >
+                <CellActions :value="row.name" copy>
+                  <el-link
+                    :title="row.name"
+                    class="monitor-worker-name"
+                    type="info"
+                    underline="never"
+                    @click="selectedWorkerName = row.name"
+                    >{{ row.name }}</el-link
+                  >
+                </CellActions>
               </template>
             </el-table-column>
             <el-table-column :label="t('Status')" width="125">
               <template #default="{ row }">
-                <el-tag :type="row.status === 'online' ? 'success' : 'warning'" effect="plain">
+                <StatusLabel :status="row.status">
                   {{ t(row.status === 'online' ? 'TaskMonitorOnline' : 'TaskMonitorUnavailable') }}
-                </el-tag>
+                </StatusLabel>
               </template>
             </el-table-column>
             <el-table-column
@@ -123,7 +121,11 @@
         </IBox>
         <IBox :title="t('TaskMonitorQueueDepth')">
           <el-table :data="queues" border :empty-text="t('NoData')">
-            <el-table-column prop="name" :label="t('Queue')" min-width="220" />
+            <el-table-column prop="name" :label="t('Queue')" min-width="220">
+              <template #default="{ row }">
+                <CellActions :value="row.name" :copy="!!row.name" />
+              </template>
+            </el-table-column>
             <el-table-column :label="t('TaskMonitorQueued')" min-width="150" align="right">
               <template #default="{ row }">{{ formatCount(row.pending) }}</template>
             </el-table-column>
@@ -168,13 +170,23 @@
             border
             :empty-text="taskEmptyText"
           >
-            <el-table-column prop="id" :label="t('TaskID')" min-width="260" show-overflow-tooltip />
-            <el-table-column prop="name" :label="t('Name')" min-width="260" show-overflow-tooltip />
+            <el-table-column prop="id" :label="t('TaskID')" min-width="260">
+              <template #default="{ row }">
+                <CellActions :value="row.id" :copy="!!row.id" />
+              </template>
+            </el-table-column>
+            <el-table-column prop="name" :label="t('Name')" min-width="260">
+              <template #default="{ row }">
+                <CellActions :value="row.name" :copy="!!row.name" />
+              </template>
+            </el-table-column>
             <el-table-column :label="t('TaskMonitorStartTime')" width="190">
               <template #default="{ row }">{{ formatTime(row.time_start) }}</template>
             </el-table-column>
             <el-table-column :label="t('TaskMonitorAcknowledged')" width="125">
-              <template #default="{ row }">{{ booleanLabel(row.acknowledged) }}</template>
+              <template #default="{ row }">
+                <ChoicesFormatter :cell-value="row.acknowledged" />
+              </template>
             </el-table-column>
             <el-table-column
               v-if="canViewLogs || canViewHistory || visibleTasks.some(showStopTask)"
@@ -186,6 +198,7 @@
               <template #default="{ row }">
                 <ActionsFormatter :key="row.id" :row="row" :col="taskActionColumn" />
               </template>
+              <template #header><ActionColumnHeader /></template>
             </el-table-column>
           </el-table>
           <div
@@ -213,6 +226,7 @@
 </template>
 
 <script setup>
+import CellActions from '@/components/Table/CellActions.vue'
 import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
@@ -221,7 +235,10 @@ import TabPage from '@/layout/components/TabPage/index.vue'
 import TaskMonitorTasks from './TaskMonitorTasks.vue'
 import IBox from '@/components/Common/IBox/index.vue'
 import TableAction from '@/components/Table/ListTable/TableAction/index.vue'
+import StatusLabel from '@/components/Table/TableFormatters/StatusLabel.vue'
 import ActionsFormatter from '@/components/Table/TableFormatters/ActionsFormatter.vue'
+import ChoicesFormatter from '@/components/Table/TableFormatters/ChoicesFormatter.vue'
+import ActionColumnHeader from '@/components/Table/ActionColumnHeader.vue'
 import { filterStaticRows } from '@/components/Table/TagSearch/expression'
 import { useListPager } from '@/components/Table/Pagination/useListPager'
 import request from '@/utils/request'
@@ -392,10 +409,6 @@ function formatTime(value) {
   if (!Number.isFinite(date.getTime())) return '—'
   const language = locale.value.replace('_', '-')
   return date.toLocaleString(language, { hour12: false })
-}
-
-function booleanLabel(value) {
-  return typeof value === 'boolean' ? t(value ? 'Yes' : 'No') : '—'
 }
 
 function queueNames(values) {

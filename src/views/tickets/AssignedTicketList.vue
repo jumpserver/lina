@@ -53,7 +53,13 @@
           <el-table-column :label="$t('Reason')" min-width="280">
             <template #default="{ row }">{{ row.reason || '—' }}</template>
           </el-table-column>
-          <el-table-column :label="$t('Actions')" align="center" width="100">
+          <el-table-column
+            :label="$t('Actions')"
+            align="center"
+            class-name="action-column"
+            width="100"
+          >
+            <template #header><ActionColumnHeader /></template>
             <template #default="{ row }">
               <a
                 class="table-action-btn"
@@ -123,6 +129,10 @@
     </Dialog>
   </div>
 </template>
+
+<script setup>
+import ActionColumnHeader from '@/components/Table/ActionColumnHeader.vue'
+</script>
 
 <script>
 import AutoDetailCard from '@/components/Cards/DetailCard/auto'

@@ -5024,6 +5024,16 @@ sources:
     vi: 1ba03e5c76aead
     zh: 1ba03e5c76aead
     zh_hant: 1ba03e5c76aead
+  ConnectViaProtocolInNewTab:
+    es: 40ebac960ae8f
+    fr: 40ebac960ae8f
+    ja: 40ebac960ae8f
+    ko: 40ebac960ae8f
+    pt_br: 40ebac960ae8f
+    ru: 40ebac960ae8f
+    vi: 40ebac960ae8f
+    zh: 40ebac960ae8f
+    zh_hant: 40ebac960ae8f
   ConnectedInstancesSummary:
     pt_br: 189de2e1b3fd03
     vi: 189de2e1b3fd03
@@ -19210,16 +19220,6 @@ sources:
     vi: 4a8a2c0fc14d5
     zh: 4a8a2c0fc14d5
     zh_hant: 4a8a2c0fc14d5
-  Webhooks.DurationMs:
-    es: 1b554a1d26817c
-    fr: 1b554a1d26817c
-    ja: 1b554a1d26817c
-    ko: 1b554a1d26817c
-    pt_br: 1b554a1d26817c
-    ru: 1b554a1d26817c
-    vi: 1b554a1d26817c
-    zh: 1b554a1d26817c
-    zh_hant: 1b554a1d26817c
   Webhooks.Event:
     es: 1b0ddd012d1254
     fr: 1b0ddd012d1254

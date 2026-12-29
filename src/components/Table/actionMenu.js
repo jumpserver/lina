@@ -39,7 +39,9 @@ export function menuReference(trigger, target) {
 }
 
 function isDeleteAction(action) {
-  return /^(delete(_\w+)?|(action|sync)?deleteSelected)$/i.test(action.name)
+  return (
+    action.id === 'delete' || /^(delete(_\w+)?|(action|sync)?deleteSelected)$/i.test(action.name)
+  )
 }
 
 export function isDangerAction(action) {
@@ -64,7 +66,7 @@ export function orderRowActions(actions) {
   return [first, ...actions.filter((item) => item !== first)]
 }
 
-// Keep the configured order within each group.
+// Group visible options only, so hidden actions never leave an orphan divider.
 export function prepareActionMenu(actions) {
   const edits = []
   const regular = []
@@ -74,7 +76,7 @@ export function prepareActionMenu(actions) {
   for (const action of actions) {
     if (isDangerAction(action)) {
       const group = isDeleteAction(action) ? deletions : danger
-      group.push({ ...action, class: [action.class, 'is-danger'] })
+      group.push(action)
     } else if (action.icon === 'action-remove' || action.name === 'remove') {
       removals.push(action)
     } else if (action.name === 'actionUpdateSelected' || action.name === 'UpdateSelected') {
@@ -83,7 +85,13 @@ export function prepareActionMenu(actions) {
       regular.push(action)
     }
   }
-  return [...edits, ...regular, ...removals, ...danger, ...deletions]
+  const normal = [...edits, ...regular, ...removals]
+  const destructive = [...danger, ...deletions].map((action, index) => ({
+    ...action,
+    class: [action.class, 'is-danger'],
+    divided: normal.length > 0 && index === 0
+  }))
+  return [...normal, ...destructive]
 }
 
 export function filterPopperOptions({

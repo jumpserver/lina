@@ -218,6 +218,7 @@ export default {
           },
           {
             prop: 'action',
+            actionColumn: true,
             label: this.$t('Action'),
             align: 'center',
             width: '120px',

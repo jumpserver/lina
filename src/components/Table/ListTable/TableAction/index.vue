@@ -1335,7 +1335,7 @@ export default {
         border: 1px solid var(--table-control-border-color);
         transition: border-color 0.15s ease;
 
-        &:focus-within {
+        &:focus-within:not(:has([data-shortcut-focus]:focus)) {
           border-color: var(--el-color-primary);
         }
 
@@ -1371,7 +1371,7 @@ export default {
           @include mixin.search-action-divider;
         }
         &:hover,
-        &:focus-visible,
+        &:focus-visible:not([data-shortcut-focus]),
         &.is-active {
           color: var(--el-text-color-primary);
         }

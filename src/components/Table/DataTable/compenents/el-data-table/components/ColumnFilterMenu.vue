@@ -148,9 +148,8 @@ const protocols = computed(() => props.column.remoteFilter?.source.kind === 'pro
 const platform = computed(() => props.column.remoteFilter?.source.kind === 'platform')
 const usingKeyboard = ref(false)
 const active = computed(() => !!(props.labelFilter?.selected.length || props.selected.length))
-const searchable = computed(
-  () => !!source.value || props.column.filters?.some(({ value }) => typeof value !== 'boolean')
-)
+// Remote suggestions are only a sample. Count local choices before adding "All" or filtering.
+const searchable = computed(() => !!source.value || props.column.filters?.length >= 5)
 const items = computed(() => {
   if (!source.value) return props.column.filters || []
   const rows = source.value.items.map(({ value, label, platformLogo }) => ({

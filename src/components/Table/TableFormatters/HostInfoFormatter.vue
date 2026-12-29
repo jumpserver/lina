@@ -1,51 +1,29 @@
 <template>
   <DetailFormatter :col="col" :row="row">
-    <el-popover
-      :show-after="$tooltipShowDelay"
-      :title="title"
-      placement="bottom-start"
-      trigger="hover"
-      width="400"
-    >
-      <el-row v-for="(item, key) of items" :key="key" class="detail-item">
-        <el-col :span="12">{{ formatterArgs.info[key] }}</el-col>
-        <el-col :span="12">{{ item }}</el-col>
-      </el-row>
-      <template #reference>
-        <span>{{ viewText }}</span>
+    <TableInfoPopover :title="$t('HardwareInfo')" popper-class="host-info-popover">
+      <dl>
+        <template v-for="(item, key) of items" :key="key">
+          <dt>{{ col.formatterArgs?.info?.[key] || key }}</dt>
+          <dd>{{ item ?? '-' }}</dd>
+        </template>
+      </dl>
+      <template #reference="{ hide }">
+        <span @click="hide">{{ viewText }}</span>
       </template>
-    </el-popover>
+    </TableInfoPopover>
   </DetailFormatter>
 </template>
 
 <script>
+import TableInfoPopover from '../TableInfoPopover.vue'
 import DetailFormatter from './DetailFormatter.vue'
 import BaseFormatter from './base.vue'
 
 export default {
   name: 'HostInfoFormatter',
-  components: {
-    DetailFormatter
-  },
+  components: { DetailFormatter, TableInfoPopover },
   extends: BaseFormatter,
-  data() {
-    return {
-      info: {},
-      formatterArgsNew: {
-        showItems: true,
-        getItem(item) {
-          return item.name
-        }
-      }
-    }
-  },
   computed: {
-    title() {
-      return `${this.$t('HardwareInfo')}`
-    },
-    formatterArgs() {
-      return Object.assign({}, this.formatterArgsNew, this.col.formatterArgs)
-    },
     items() {
       const cellValue = { ...this.cellValue }
       const memory = this.cellValue?.memory
@@ -125,19 +103,3 @@ export default {
   }
 }
 </script>
-<style lang="scss" scoped>
-.detail-content {
-  padding: 10px;
-  max-height: 60vh;
-  overflow-y: auto;
-}
-.detail-item {
-  border-bottom: 1px solid var(--el-border-color-lighter, #ebeef5);
-  padding: 5px 0;
-  margin-bottom: 0;
-
-  &:hover {
-    background-color: var(--el-fill-color-light, #f5f7fa);
-  }
-}
-</style>

@@ -29,7 +29,11 @@ export function changeElementColor(themeColors, mode = 'light') {
       if (darkPrimary) {
         // A large solid fill needs less brightness than a link or an icon.
         // MessageBox may add a semantic class (e.g. danger) alongside primary.
-        colorsCssText += `${filledButton}:not(.el-button--danger, .el-button--warning, .el-button--success, .el-button--info) { --el-button-bg-color: var(--color-primary-light-1); }`
+        // Keep the 1px border for layout and let the fill show through in every state.
+        colorsCssText += `${filledButton}:not(.el-button--danger, .el-button--warning, .el-button--success, .el-button--info) {
+          --el-button-bg-color: var(--solid-primary-bg);
+          --color-border: transparent;
+        }`
       }
       colorsCssText =
         colorsCssText +

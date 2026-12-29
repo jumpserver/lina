@@ -26,6 +26,7 @@ import {
   shallowRef,
   watch
 } from 'vue'
+import { replaySettingHighlight } from './highlight'
 
 const props = defineProps({ sections: { type: Set, required: true } })
 const outline = ref(null)
@@ -67,6 +68,9 @@ function scheduleUpdate() {
 }
 
 async function jumpTo(section) {
+  if (current.value === section.headingId && replaySettingHighlight(section.$refs.titleLabel)) {
+    return
+  }
   section.expand()
   await nextTick()
   const element = section.$el
@@ -201,7 +205,7 @@ onBeforeUnmount(stop)
 }
 
 @media (hover: hover) {
-  .settings-form-outline button:hover > span {
+  .settings-form-outline button:not([aria-current]):hover > span {
     background-color: var(--page-heading-hover-bg);
   }
 }

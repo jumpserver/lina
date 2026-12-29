@@ -79,10 +79,6 @@
     background-color: var(--list-table-selected-hover-bg-color);
   }
 
-  :deep(td.el-table__cell:hover:has(button.label-container)) {
-    cursor: pointer;
-  }
-
   // Keep a full-size connect button within a standard 40px row.
   :deep(td.el-table__cell:has(.action-connect)) {
     padding-block: 3px;
@@ -158,7 +154,8 @@
     }
   }
 
-  :deep(.el-table--scrollable-y tr > .el-table__cell:last-child > .cell) {
+  // Keep the action header and button group centered when the scrollbar appears.
+  :deep(.el-table--scrollable-y tr > .el-table__cell:last-child:not(.action-column) > .cell) {
     padding-right: 20px;
   }
 

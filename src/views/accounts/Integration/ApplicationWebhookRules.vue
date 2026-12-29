@@ -10,7 +10,7 @@
 <script lang="jsx">
 import { ListTable } from '@/components'
 import Drawer from '@/components/Drawer'
-import { ActionsFormatter, StatusFormatter } from '@/components/Table/TableFormatters'
+import { ActionsFormatter, ChoicesFormatter } from '@/components/Table/TableFormatters'
 import request from '@/utils/request'
 import WebhookNotification from './ApplicationDetail/WebhookNotification.vue'
 
@@ -45,7 +45,7 @@ export default {
             prop: 'is_active',
             label: this.$t('EnableStatus'),
             width: 100,
-            formatter: StatusFormatter
+            formatter: ChoicesFormatter
           },
           {
             prop: 'actions',

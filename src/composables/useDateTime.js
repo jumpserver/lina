@@ -1,4 +1,4 @@
-import { getLangCode } from '@/i18n/utils'
+import { formatDuration } from '@/utils/common/duration'
 import store from '@/store'
 import moment from 'moment'
 import { getDayFuture, safeDate } from '@/utils/common/time'
@@ -22,45 +22,9 @@ function getDateFormatByTimezone() {
   }
 }
 
-function getTimeUnits(unit) {
-  const units = {
-    d: '天',
-    h: '时',
-    m: '分',
-    s: '秒'
-  }
-  if (getLangCode(true) === 'zh-hans') {
-    return units[unit]
-  }
-  return unit
-}
-
-function readableSecond(offset) {
-  const days = offset / 3600 / 24
-  const hours = offset / 3600
-  const minutes = offset / 60
-  const seconds = offset
-
-  if (days > 1) {
-    return `${days.toFixed(1)} ${getTimeUnits('d')}`
-  }
-  if (hours > 1) {
-    return `${hours.toFixed(1)} ${getTimeUnits('h')}`
-  }
-  if (minutes > 1) {
-    return `${minutes.toFixed(1)} ${getTimeUnits('m')}`
-  }
-  if (seconds >= 0) {
-    return `${seconds.toFixed(1)} ${getTimeUnits('s')}`
-  }
-  return ''
-}
-
 export function timeOffset(a, b) {
-  const start = safeDate(a)
-  const end = safeDate(b)
-  const offset = (end - start) / 1000
-  return readableSecond(offset)
+  if (!a || !b) return ''
+  return formatDuration((safeDate(b) - safeDate(a)) / 1000)
 }
 
 export function toSafeLocalDateStr(value) {

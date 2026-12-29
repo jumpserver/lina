@@ -3,8 +3,9 @@
 </template>
 
 <script lang="jsx">
+import { taskStatusFormatterMeta } from '@/components/const'
+import { formatDurationColumn } from '@/utils/common/duration'
 import { DrawerListTable as ListTable } from '@/components'
-import { ChoicesFormatter } from '@/components/Table/TableFormatters'
 import { openTaskPage } from '@/utils/jms/index'
 export default {
   name: 'TaskHistory',
@@ -25,6 +26,7 @@ export default {
         url: `/api/v1/ops/task-executions/?task_id=${this.object.id}`,
         columns: [
           'id',
+          'state',
           'is_finished',
           'is_success',
           'time_cost',
@@ -34,67 +36,19 @@ export default {
           'actions'
         ],
         columnsShow: {
-          default: [
-            'id',
-            'is_finished',
-            'is_success',
-            'time_cost',
-            'date_start',
-            'date_finished',
-            'actions'
-          ]
+          default: ['id', 'state', 'time_cost', 'date_start', 'date_finished', 'actions']
         },
         columnsMeta: {
-          is_finished: {
-            label: this.$t('IsFinished'),
-            formatter: ChoicesFormatter,
-            formatterArgs: {
-              showText: false,
-              hasTips: true,
-              faChoices: {
-                true: 'fa-circle-check',
-                false: 'fa-clock'
-              },
-              classChoices: {
-                true: 'text-primary',
-                false: 'text-info'
-              },
-              getTips: ({ row }) =>
-                `${this.$t('IsFinished')}: ${this.$t(row.is_finished ? 'Yes' : 'No')}`
-            }
-          },
+          state: { ...taskStatusFormatterMeta, label: this.$t('Status') },
+          is_finished: { label: this.$t('IsFinished') },
           is_success: {
             label: this.$t('IsSuccess'),
-            formatter: ChoicesFormatter,
-            formatterArgs: {
-              showText: false,
-              hasTips: true,
-              getKey: ({ row }) => (row.is_finished ? row.is_success : 'pending'),
-              faChoices: {
-                true: 'fa-circle-check',
-                false: 'fa-circle-xmark',
-                pending: 'fa-spinner fa-spin'
-              },
-              classChoices: {
-                true: 'text-primary',
-                false: 'text-danger',
-                pending: 'text-info'
-              },
-              getTips: ({ row }) => {
-                if (!row.is_finished) return this.$t(row.date_start ? 'Running' : 'Pending')
-                return this.$t(row.is_success ? 'Success' : 'Failed')
-              }
-            }
+            formatterArgs: { booleanMode: 'execution' }
           },
           time_cost: {
             label: this.$t('Time'),
-            width: '100px',
-            formatter: function (row) {
-              if (row.time_cost) {
-                return row.time_cost.toFixed(2) + 's'
-              }
-              return '-'
-            }
+            minWidth: '135px',
+            formatter: formatDurationColumn
           },
           actions: {
             width: '150px',

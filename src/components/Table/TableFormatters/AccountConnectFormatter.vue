@@ -21,7 +21,7 @@
       <el-button
         v-if="!menuAnchor"
         :aria-label="$t('Connect')"
-        class="table-action-btn"
+        class="table-action-btn is-lead-action"
         size="small"
         :disabled="!hasPerm"
         @pointerenter="markPointerInteraction"
@@ -42,8 +42,10 @@
             v-for="protocol in protocols"
             :key="protocol.id || protocol.name"
             :command="protocol.name"
+            :aria-label="$t('ConnectViaProtocolInNewTab', { protocol: protocol.name })"
           >
-            {{ protocol.name }}
+            <span>{{ protocol.name }}</span>
+            <svg-icon class="protocol-connect-icon" icon-class="action-connect-new-tab" />
           </el-dropdown-item>
         </el-dropdown-menu>
       </template>
@@ -229,6 +231,24 @@ export default {
 
   .protocol-status {
     color: var(--dropdown-muted-color);
+  }
+
+  .protocol-connect-icon {
+    flex: none;
+    margin-inline-start: auto;
+    margin-inline-end: 0;
+    font-size: 16px;
+    color: var(--dropdown-muted-color);
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .el-dropdown-menu__item {
+    gap: 12px;
+
+    &:is(:hover, :focus-visible) .protocol-connect-icon {
+      visibility: visible;
+    }
   }
 
   .protocol-spinner {

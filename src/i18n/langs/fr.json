@@ -5733,7 +5733,6 @@
     "Attempts": "Tentatives",
     "AttemptNumber": "N°",
     "StatusCode": "Statut HTTP",
-    "DurationMs": "Durée (ms)",
     "Payload": "Contenu",
     "AllEvents": "Tous les événements",
     "SelectedEvents": "Événements sélectionnés",
@@ -5899,5 +5898,6 @@
     "Title": "Mode de navigation",
     "Sidebar": "Barre latérale",
     "Tabs": "Onglets en haut"
-  }
+  },
+  "ConnectViaProtocolInNewTab": "Se connecter à la ressource via {protocol} dans un nouvel onglet"
 }

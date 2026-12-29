@@ -82,6 +82,8 @@ export const gatherAccountTableConfig = (vm, url) => {
       },
       status: {
         formatter: DiscoverConfirmFormatter,
+        align: 'right',
+        headerAlign: 'left',
         width: '100px',
         formatterArgs: {
           confirm: ({ row }) => {

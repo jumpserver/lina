@@ -4,7 +4,7 @@
     underline="never"
     :href="settingsHref"
     :aria-label="$t('SystemSetting')"
-    @click.prevent="goToSettings"
+    @click.exact.prevent="goToSettings"
   >
     <svg-icon icon-class="nav-setting" />
   </el-link>

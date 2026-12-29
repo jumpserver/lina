@@ -5665,7 +5665,6 @@
     "Attempts": "请求记录",
     "AttemptNumber": "序号",
     "StatusCode": "HTTP 状态码",
-    "DurationMs": "耗时（毫秒）",
     "Payload": "事件内容",
     "AllEvents": "全部事件",
     "SelectedEvents": "指定事件",
@@ -5805,5 +5804,6 @@
     "Title": "导航布局",
     "Sidebar": "侧栏导航",
     "Tabs": "顶部页签"
-  }
+  },
+  "ConnectViaProtocolInNewTab": "在新标签页中使用 {protocol} 连接资产"
 }

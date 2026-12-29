@@ -24,16 +24,19 @@ export function createDrawerLayer() {
       modelValue: Boolean,
       direction: { type: String, default: 'rtl' },
       size: [Number, String],
+      expanded: Boolean,
+      resizable: { type: Boolean, default: undefined },
       modalClass: String,
       appendToBody: Boolean,
       closeOnPressEscape: { type: Boolean, default: true }
     },
-    emits: ['update:modelValue'],
+    emits: ['update:modelValue', 'resize-end'],
     setup(props, { attrs, slots, expose, emit }) {
       const drawer = ref(null)
       const id = useId()
-      const inheritedWidth = ref(null)
+      const layerWidth = ref(null)
       const nested = ref(false)
+      const drag = ref(null)
       const panel = () => document.querySelector(`[data-drawer-layer="${id}"]`)
       const layer = { panel }
       let observer
@@ -51,7 +54,7 @@ export function createDrawerLayer() {
           // drag, a full-screen detail or a tablet rotating while a form is open).
           const measure = () => {
             const width = parent.getBoundingClientRect().width
-            if (width) inheritedWidth.value = width
+            if (width) layerWidth.value = width
           }
           measure()
           observer = new ResizeObserver(measure)
@@ -60,10 +63,67 @@ export function createDrawerLayer() {
         stack.value = [...stack.value, layer]
       }
 
-      function releaseWidth() {
+      function stopFollowingParent() {
         observer?.disconnect()
         observer = null
-        inheritedWidth.value = null
+      }
+
+      function finishResize(event, width) {
+        if (!nested.value) {
+          emit('resize-end', event, width)
+          return
+        }
+        // A nested resize belongs to this opening only. It must not reach the
+        // form/detail persistence handlers or change the width of a covered panel.
+        stopFollowingParent()
+        layerWidth.value = width
+      }
+
+      function startDrag(event) {
+        const handle = event.target
+        if (
+          props.direction !== 'rtl' ||
+          (!nested.value && event.pointerType === 'mouse') ||
+          !event.isPrimary ||
+          event.button !== 0 ||
+          drag.value ||
+          !handle.classList.contains('el-drawer__dragger') ||
+          handle.parentElement !== event.currentTarget
+        ) {
+          return
+        }
+
+        // Keep Element Plus mouse resizing for standalone drawers. A nested
+        // drawer must not retain Element Plus's last drag across open cycles.
+        event.preventDefault()
+        handle.setPointerCapture(event.pointerId)
+        drag.value = {
+          pointerId: event.pointerId,
+          startX: event.clientX,
+          startWidth: event.currentTarget.getBoundingClientRect().width,
+          width: null
+        }
+      }
+
+      function moveDrag(event) {
+        const current = drag.value
+        if (!current || current.pointerId !== event.pointerId) return
+        const delta = current.startX - event.clientX
+        if (current.width === null && Math.abs(delta) < 3) return
+        const minimum = Math.min(current.startWidth, Math.max(100, window.innerWidth * 0.2))
+        current.width = Math.round(
+          Math.min(window.innerWidth, Math.max(minimum, current.startWidth + delta))
+        )
+      }
+
+      function endDrag(event) {
+        const current = drag.value
+        if (!current || current.pointerId !== event.pointerId) return
+        if (event.type === 'pointerup') {
+          moveDrag(event)
+          if (current.width !== null) finishResize(event, current.width)
+        }
+        drag.value = null
       }
 
       function leave() {
@@ -71,7 +131,9 @@ export function createDrawerLayer() {
         if (!items.includes(layer)) return
         const wasTop = items.at(-1) === layer
         stack.value = items.filter((item) => item !== layer)
-        releaseWidth()
+        stopFollowingParent()
+        drag.value = null
+        layerWidth.value = null
         nested.value = false
         const parent = stack.value.at(-1)
         const trigger = previousFocus
@@ -97,7 +159,6 @@ export function createDrawerLayer() {
         },
         { immediate: true }
       )
-      watch(() => props.size, releaseWidth)
       onDeactivated(() => {
         if (!stack.value.includes(layer)) return
         leave()
@@ -120,7 +181,15 @@ export function createDrawerLayer() {
             ref: drawer,
             modelValue: props.modelValue,
             direction: props.direction,
-            size: inheritedWidth.value ?? props.size,
+            size: props.expanded ? '100%' : (drag.value?.width ?? layerWidth.value ?? props.size),
+            resizable: !props.expanded && (props.resizable ?? nested.value),
+            class: { 'is-dragging': !!drag.value },
+            onPointerdown: startDrag,
+            onPointermove: moveDrag,
+            onPointerup: endDrag,
+            onPointercancel: endDrag,
+            onLostpointercapture: endDrag,
+            onResizeEnd: finishResize,
             appendToBody: props.appendToBody || nested.value,
             modalClass,
             'data-drawer-layer': id,

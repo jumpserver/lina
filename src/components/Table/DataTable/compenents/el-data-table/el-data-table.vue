@@ -100,7 +100,7 @@
                 :filter-multiple="false"
                 :filters="!hasColumnMenu(col) && col.filters?.length ? col.filters : null"
                 :filtered-value="activeColumnFilters[col.prop]"
-                :formatter="typeof col.formatter === 'function' ? col.formatter : null"
+                :formatter="getColumnFormatter(col)"
                 :title="col.label"
                 :prop="col.prop"
               >
@@ -117,15 +117,10 @@
                       :class="{ 'is-column-draggable': isColumnDraggable(col) }"
                       :data-column-prop="col.prop"
                     >
-                      <span
-                        v-if="col.actionsMenuOnly"
-                        class="column-actions-icon"
-                        role="img"
-                        :aria-label="col.label"
-                        :title="col.label"
-                      >
-                        <svg-icon icon-class="list-actions" />
-                      </span>
+                      <ActionColumnHeader
+                        v-if="isActionColumn(col) && !col.hideHeaderLabel"
+                        :label="col.label"
+                      />
                       <span v-else-if="!col.hideHeaderLabel" :title="col.label">{{
                         col.label
                       }}</span>
@@ -193,19 +188,13 @@
                 </template>
 
                 <template
-                  v-if="col.formatter && typeof col.formatter !== 'function'"
+                  v-if="hasComponentFormatter(col) && !hasCellActions(col)"
                   #default="{ row: tableRow, $index }"
                 >
                   <component
                     :is="getFormatterComponent(col)"
                     :key="tableRow.id"
-                    v-model:cell-value="tableRow[col.prop]"
-                    :col="col"
-                    :index="(page - 1) * size + $index"
-                    :reload="getList"
-                    :row="tableRow"
-                    :table-data="data"
-                    :url="url"
+                    v-bind="getCellProps(col, tableRow, $index)"
                   />
                 </template>
               </el-table-column>
@@ -282,7 +271,7 @@
 
 <script>
 import { omitVueListeners, pickVueListeners } from '@/utils/vue'
-import { inject, markRaw, toRaw } from 'vue'
+import { h, inject, markRaw, toRaw } from 'vue'
 import { useLocale } from 'element-plus'
 import merge from 'deepmerge'
 import { debounce as _debounce } from 'lodash-es'
@@ -290,6 +279,9 @@ import { get as _get } from 'lodash-es'
 import { isEmpty as _isEmpty } from 'lodash-es'
 import { values as _values } from 'lodash-es'
 import ColumnFilterMenu from './components/ColumnFilterMenu.vue'
+import ActionColumnHeader from '@/components/Table/ActionColumnHeader.vue'
+import CellActions from '@/components/Table/CellActions.vue'
+import DeleteActionFormatter from '@/components/Table/TableFormatters/DeleteActionFormatter.vue'
 import TableSkeleton from '@/components/Table/TableSkeleton.vue'
 import ElDataTableColumn from './components/el-data-table-column'
 import SelfLoadingButton from './components/self-loading-button.vue'
@@ -316,6 +308,20 @@ import { useTableContentHeight } from './useTableContentHeight'
 
 const defaultFirstPage = 1
 const noPaginationDataPath = 'payload'
+const copyableFields = new Set([
+  'username',
+  'email',
+  'address',
+  'asset_address',
+  'asset_ip',
+  'provider.address',
+  'asset',
+  'account',
+  'user',
+  'asset_display',
+  'account_display',
+  'user_display'
+])
 
 export default {
   name: 'ElDataTable',
@@ -324,6 +330,7 @@ export default {
     isTreeTableUrl: { default: null }
   },
   components: {
+    ActionColumnHeader,
     ColumnFilterMenu,
     TableSkeleton,
     SelfLoadingButton,
@@ -1492,11 +1499,72 @@ export default {
       this.listAbortController = null
       return ++this.listRequestId
     },
+    hasComponentFormatter(col) {
+      return col.formatter && typeof col.formatter !== 'function'
+    },
     getFormatterComponent(col) {
-      if (!col?.formatter || typeof col.formatter === 'function') {
-        return null
-      }
       return markRaw(toRaw(col.formatter))
+    },
+    getCellProps(col, row, index) {
+      return {
+        col,
+        row,
+        cellValue: row[col.prop],
+        'onUpdate:cellValue': (value) => {
+          row[col.prop] = value
+        },
+        index: (this.page - 1) * this.size + index,
+        reload: this.getList,
+        tableData: this.data,
+        url: this.url
+      }
+    },
+    hasCellActions(col) {
+      if (col.cellActions !== undefined) return !!col.cellActions
+      // These formatters own their buttons and the editor's input state.
+      if (
+        this.isActionColumn(col) ||
+        col.formatter?.handlesCellActions ||
+        col.formatterArgs?.shadow
+      ) {
+        return false
+      }
+      if (/(?:^|_)id$/.test(col.prop)) {
+        return !col.type && (!col.formatter || col.formatter.name === 'DetailFormatter')
+      }
+      return (
+        copyableFields.has(col.prop) ||
+        /(?:^|[._])name$/.test(col.prop) ||
+        (col.prop === 'automation' && col.formatter?.name === 'DetailFormatter') ||
+        col.label === this.$t('Name')
+      )
+    },
+    getColumnFormatter(col) {
+      const format = typeof col.formatter === 'function' ? col.formatter : null
+      if (!this.hasCellActions(col)) return format
+      return (row, column, value, index) => {
+        const options =
+          typeof col.cellActions === 'function'
+            ? col.cellActions({ row, col, cellValue: value })
+            : col.cellActions
+        const content = () => {
+          if (format) return format(row, column, value, index)
+          if (!this.hasComponentFormatter(col)) return value
+          return h(this.getFormatterComponent(col), this.getCellProps(col, row, index))
+        }
+        if (!col.formatter && value == null) return '-'
+        if (options === false || (!options && (value === '' || value === '-'))) return content()
+        // Some detail links derive the displayed name from another field on the row.
+        if (
+          !options &&
+          value == null &&
+          !col.formatterArgs?.getTitle &&
+          col.label !== this.$t('Name')
+        ) {
+          return content()
+        }
+        return h(CellActions, { key: row.id, ...(options ?? { copy: true }) }, { default: content })
+      }
     },
     hasColumnMenu(col) {
       // Local filter methods still belong to Element Plus. ListTable owns
@@ -1509,6 +1577,11 @@ export default {
         typeof col.filterMethod !== 'function'
       )
     },
+    isActionColumn(col) {
+      return (
+        col.prop === 'actions' || col.actionColumn || toRaw(col.formatter) === DeleteActionFormatter
+      )
+    },
     getColumnBindProps(col) {
       // 排除 formatter，因为组件类型的 formatter 不应该传递给 el-table-column 的 formatter prop
       // 函数类型的 formatter 已经通过 :formatter 显式传递了
@@ -1517,6 +1590,8 @@ export default {
       const {
         helpTip,
         hideHeaderLabel,
+        actionColumn,
+        cellActions,
         actionsMenuOnly,
         remoteFilter,
         multiLookup,
@@ -1525,6 +1600,10 @@ export default {
         ...columnProps
       } = col
       const props = { align: this.columnsAlign, ...columnProps }
+      if (this.isActionColumn(col) && !hideHeaderLabel) {
+        props.className = [props.className, 'action-column'].filter(Boolean).join(' ')
+        props.headerAlign = 'center'
+      }
       if (pinState?.pinned) {
         props.className = [props.className, 'is-pinned-column'].filter(Boolean).join(' ')
       }
@@ -2068,13 +2147,6 @@ export default {
     display: inline-flex;
     vertical-align: middle;
     align-items: center;
-  }
-
-  .column-actions-icon {
-    display: inline-flex;
-    font-size: 14px;
-    color: var(--el-text-color-regular);
-    cursor: default;
   }
 
   .column-help-tip-icon {

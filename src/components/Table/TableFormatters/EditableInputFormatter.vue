@@ -1,5 +1,5 @@
 <template>
-  <div class="edit-container" style="min-height: 20px" @click.stop="editCell">
+  <div class="edit-container" style="min-height: 20px" @click.stop="!showEditButton && editCell()">
     <el-input
       v-if="inEditMode"
       ref="inputRef"
@@ -7,28 +7,27 @@
       class="editInput jms-input-spacing"
       size="small"
       @blur="onInputEnter"
-      @keyup.enter="onInputEnter"
+      @keydown.enter="!$event.isComposing && onInputEnter()"
+      @keydown.esc.stop.prevent="cancelEdit"
     />
-    <template v-else>
-      <span class="cellValue">{{ iCellValue }}</span>
-      <a
-        v-if="formatterArgs.showEditBtn"
-        :class="[{ 'disabled-link': $store.getters.currentOrgIsRoot }, 'edit-btn']"
-        style="padding-left: 5px"
-        @click="editCell"
-      >
-        <svg-icon icon-class="action-edit" />
-      </a>
-    </template>
+    <CellActions
+      v-else-if="showEditButton"
+      :value="iCellValue"
+      :actions="editActions"
+      :copy="col.prop === 'name' && !!iCellValue"
+    />
+    <span v-else class="cellValue">{{ iCellValue }}</span>
   </div>
 </template>
 
 <script>
+import CellActions from '../CellActions.vue'
 import BaseFormatter from './base.vue'
 
 export default {
   name: 'EditableInputFormatter',
-  components: {},
+  handlesCellActions: true,
+  components: { CellActions },
   extends: BaseFormatter,
   props: {
     formatterArgsDefault: {
@@ -50,11 +49,25 @@ export default {
     return {
       inEditMode: false,
       value: '',
-      valueIsString: '',
+      originalValue: '',
       formatterArgs: Object.assign(this.formatterArgsDefault, this.col.formatterArgs)
     }
   },
   computed: {
+    showEditButton() {
+      return this.formatterArgs.canEdit && this.formatterArgs.showEditBtn
+    },
+    editActions() {
+      return [
+        {
+          name: 'edit',
+          icon: 'action-edit',
+          class: 'is-edit',
+          title: this.$t('Edit'),
+          callback: this.editCell
+        }
+      ]
+    },
     iCellValue() {
       if (Array.isArray(this.cellValue)) {
         if (this.cellValue.length === 0) {
@@ -71,13 +84,13 @@ export default {
       handler(newVal) {
         const valueIsString = typeof newVal === 'string'
         this.value = valueIsString ? newVal || '' : newVal ? JSON.stringify(newVal) : ''
-        this.valueIsString = valueIsString
       }
     }
   },
   methods: {
     editCell() {
-      if (this.formatterArgs.canEdit) {
+      if (this.formatterArgs.canEdit && !this.inEditMode) {
+        this.originalValue = this.value
         this.inEditMode = true
         this.$nextTick(() => {
           this.$refs.inputRef.focus()
@@ -99,7 +112,14 @@ export default {
       }
       return v || val
     },
+    cancelEdit() {
+      this.inEditMode = false
+      this.value = this.originalValue
+    },
     onInputEnter() {
+      // Closing the input can also fire blur after Escape or Enter.
+      if (!this.inEditMode) return
+      this.inEditMode = false
       let validValue = this.value
       try {
         validValue = JSON.parse(validValue)
@@ -112,7 +132,6 @@ export default {
         oldValue: this.cellValue,
         newValue: validValue
       })
-      this.inEditMode = false
     }
   }
 }
@@ -132,27 +151,9 @@ export default {
   padding: -6px;
 }
 
-.edit-btn {
-  visibility: hidden;
-  position: relative;
-  transition: all 1s;
-
-  & > .svg-icon {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-  }
-}
-
 .edit-container {
   display: flex;
   flex-wrap: nowrap;
-
-  &:hover {
-    .edit-btn {
-      visibility: visible;
-    }
-  }
 
   .cellValue {
     white-space: nowrap;

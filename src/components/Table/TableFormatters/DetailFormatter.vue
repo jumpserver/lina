@@ -11,7 +11,7 @@
     <el-link
       :class="{ clicked: linkClicked }"
       :disabled="disabled"
-      :title="iTitle"
+      :title="$slots.default ? undefined : iTitle"
       :type="col.type || 'info'"
       underline="never"
       class="detail"

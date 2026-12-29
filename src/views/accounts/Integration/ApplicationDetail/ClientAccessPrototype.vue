@@ -31,6 +31,7 @@
 import { ElButton, ElLink } from 'element-plus'
 import { markRaw } from 'vue'
 import DataTable from '@/components/Table/DataTable'
+import ChoicesFormatter from '@/components/Table/TableFormatters/ChoicesFormatter.vue'
 import TableRightSide from '@/components/Table/ListTable/TableAction/RightSide.vue'
 import SvgIcon from '@/components/Widgets/SvgIcon/index.vue'
 import { toSafeLocalDateStr } from '@/composables/useDateTime'
@@ -63,7 +64,7 @@ export default {
           prop: 'is_active',
           label: this.$t('Active'),
           width: 100,
-          formatter: (row) => this.$t(row.is_active ? 'Yes' : 'No')
+          formatter: markRaw(ChoicesFormatter)
         },
         {
           prop: 'instances_amount',

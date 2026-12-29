@@ -113,7 +113,7 @@
               </span>
             </th>
             <th v-if="hasRowActions()" class="settings-list__action" scope="col">
-              {{ $t('Actions') }}
+              <ActionColumnHeader />
             </th>
           </tr>
         </thead>
@@ -186,7 +186,13 @@
                 :id="row.id"
                 :highlighted="highlightedIds.includes(row.id)"
               >
+                <CellActions
+                  v-if="column.key === 'name' && column.label === $t('Name')"
+                  :value="cellText(row.item, column)"
+                  copy
+                />
                 <span
+                  v-else
                   :class="[
                     column.muted ? 'settings-list__description' : 'settings-list__label',
                     {
@@ -281,6 +287,8 @@
 
 <script>
 import { useLocale } from 'element-plus'
+import CellActions from '@/components/Table/CellActions.vue'
+import ActionColumnHeader from '@/components/Table/ActionColumnHeader.vue'
 import SettingsSelect from './SettingsSelect.vue'
 import Icon from '@/components/Widgets/Icon/index.vue'
 
@@ -292,7 +300,7 @@ const isInteractive = (target) =>
 export default {
   name: 'SettingsList',
   inheritAttrs: false,
-  components: { Icon, SettingsSelect },
+  components: { ActionColumnHeader, CellActions, Icon, SettingsSelect },
   setup() {
     const { t: translateElement } = useLocale()
     return { translateElement }
@@ -916,12 +924,8 @@ export default {
 
   .settings-list__action {
     width: 1%;
-    text-align: right;
-    white-space: nowrap;
-  }
-
-  th.settings-list__action {
     text-align: center;
+    white-space: nowrap;
   }
 }
 
