@@ -375,6 +375,8 @@ function numericStatusIcon(field, code) {
   }
 }
 
+export const mfaLevelIcons = { 0: 'action-remove', 1: 'action-activate', 2: 'nav-shield' }
+
 const choiceIcons = {
   source: {
     collected: tabIcon('AccountDiscoverList'),
@@ -388,7 +390,7 @@ const choiceIcons = {
     sso: 'nav-user-login'
   },
   mfa: { 0: 'action-disable', 1: 'action-activate', 2: 'action-minus' },
-  mfa_level: { 0: 'action-disable', 1: 'action-activate', 2: 'nav-shield' },
+  mfa_level: mfaLevelIcons,
   category: { ...assetCategoryIcons, agent: 'nav-agent', user: 'nav-user' },
   scope: {
     system: 'nav-system-org',

@@ -269,6 +269,9 @@ export class TableColumnsGenerator {
     col = this.generateColumnByName(name, col)
     col = this.setDefaultFormatterIfNeed(col)
     col = Object.assign(col, customMeta)
+    // AutoDataTable measures the rendered text, including values beside buttons.
+    // Only custom tooltip renderers need Element Plus's separate overflow popper.
+    if (!col.tooltipFormatter) delete col.showOverflowTooltip
     col = this.addFilterIfNeed(col)
     col = this.addOrderingIfNeed(col)
     col = this.updateLabelIfNeed(col)
@@ -590,7 +593,7 @@ export class TableColumnsGenerator {
         filter.operators?.includes('exact') &&
         (source.kind === 'platform' || Array.isArray(col.filters))
       if (!exact && source.kind !== 'protocol_pairs') return col
-      col.remoteFilter = { source, labels: new Map() }
+      col.remoteFilter = { source, labels: new Map(), exactParam: filter.exact_param }
     }
     col.multiLookup =
       col.remoteFilter?.source.kind === 'protocol_pairs' &&

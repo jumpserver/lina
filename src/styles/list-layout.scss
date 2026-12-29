@@ -12,6 +12,13 @@
   }
 }
 
+// Keep the standalone connection button the same size as the row actions.
+.el-table td.el-table__cell.action-column > .cell,
+.el-table .action-connect {
+  --table-row-action-size: 24px;
+  --table-row-action-icon-size: 14px;
+}
+
 // Standalone actions share the header center. Inline controls use CellActions.
 .el-table td.el-table__cell.action-column > .cell {
   text-align: center;

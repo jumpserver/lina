@@ -20,14 +20,15 @@
       >
     </template>
     <span v-else-if="!shown">-</span>
-    <el-tooltip v-else :disabled="!formatterArgs.hasTips" effect="dark" placement="bottom">
-      <template #content>
-        <div v-sanitize="tips" />
-      </template>
-      <StatusLabel v-if="formatterArgs.statusLabel && key && text && text !== '-'" :status="key">
+    <template v-else>
+      <StatusLabel
+        v-if="formatterArgs.statusLabel && key && text && text !== '-'"
+        v-button-tooltip="tips"
+        :status="key"
+      >
         {{ text }}
       </StatusLabel>
-      <span v-else :class="status.classes" class="choices-formatter">
+      <span v-else v-button-tooltip="tips" :class="status.classes" class="choices-formatter">
         <StatusIcon
           v-if="formatterArgs.showIcon && icon"
           :icon="icon"
@@ -35,7 +36,7 @@
         />
         <span v-if="formatterArgs.showText">{{ text }}</span>
       </span>
-    </el-tooltip>
+    </template>
   </span>
 </template>
 
@@ -138,6 +139,7 @@ export default {
       return this.formatterArgs.getText({ row: this.row, cellValue: this.cellValue })
     },
     tips() {
+      if (!this.formatterArgs.hasTips) return ''
       return this.formatterArgs.getTips({ cellValue: this.cellValue, row: this.row })
     },
     shown() {

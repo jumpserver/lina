@@ -35,15 +35,19 @@ export function columnFilterParams(selection, columns) {
   const params = {}
   const groups = []
   for (const [key, value] of Object.entries(selection)) {
+    const column = columns.find((column) => column.prop === key)
+    // Picking a suggestion is an exact match. The bare protocol parameter
+    // also matches partial ports (e.g. SSH/22 would include SSH/2222).
+    const param = column?.remoteFilter?.exactParam || key
     if (!Array.isArray(value)) {
-      params[key] = value
+      params[param] = value
       continue
     }
-    const lookup = columns.find((column) => column.prop === key)?.multiLookup
+    const lookup = column?.multiLookup
     if (lookup === 'or') {
-      groups.push({ key, terms: value.map((item) => ({ [key]: String(item) })) })
+      groups.push({ key, terms: value.map((item) => ({ [param]: String(item) })) })
     } else {
-      params[lookup === 'in' ? key + '__in' : key] = value.join(',')
+      params[lookup === 'in' && param === key ? key + '__in' : param] = value.join(',')
     }
   }
   return { params, groups }

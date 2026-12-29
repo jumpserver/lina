@@ -199,7 +199,7 @@
                       'settings-list__label--highlighted': !index && highlightedIds.includes(row.id)
                     }
                   ]"
-                  :title="cellText(row.item, column)"
+                  v-button-tooltip.verbatim="cellText(row.item, column)"
                   >{{ cellText(row.item, column) }}</span
                 >
               </slot>

@@ -73,6 +73,7 @@ export default {
             quickFilter: true,
             label: this.$t('Status'),
             minWidth: '170px',
+            formatterArgs: { statusLabel: true },
             formatter: (row) => <TaskStatusFormatter row={row} cellValue={row.status} />
           },
           date_created: { minWidth: '150px' },

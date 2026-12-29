@@ -137,14 +137,20 @@
                   alt=""
                   draggable="false"
                 />
+                <FilterValueIcon
+                  v-else-if="item.kind === 'choice' && item.icon"
+                  :icon="item.icon"
+                  :field="
+                    context.field.catalogue || context.field.tree ? undefined : context.field.value
+                  "
+                  :value="item.value"
+                  class="suggestion-icon choice-icon"
+                />
                 <svg-icon
                   v-else-if="item.icon"
                   :icon-class="item.icon"
                   class="suggestion-icon"
-                  :class="{
-                    'field-icon': item.kind === 'field',
-                    'choice-icon': item.kind === 'choice'
-                  }"
+                  :class="{ 'field-icon': item.kind === 'field' }"
                   aria-hidden="true"
                 />
                 <span v-button-tooltip.overflow.verbatim="item.label" class="label">{{
@@ -174,6 +180,7 @@ import i18n from '@/i18n/i18n'
 import settings from '@/settings'
 import { clearSearchShortcut } from '@/components/Settings/searchShortcut'
 import { SUGGESTION_LIMIT } from '../AutoDataSearch/nameOptions'
+import FilterValueIcon from '../FilterValueIcon.vue'
 import { choiceIcon, choiceLogo, fieldIcon } from './fieldIcon'
 import { groupDraft, joinAtCaret } from './logic'
 import {

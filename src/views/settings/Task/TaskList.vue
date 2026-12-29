@@ -108,8 +108,10 @@ export default {
             align: 'center',
             formatter: ChoicesFormatter,
             formatterArgs: {
-              getIcon() {
-                return 'fa-circle-o'
+              faChoices: {
+                green: 'status-circle',
+                yellow: 'status-circle',
+                red: 'status-circle'
               },
               classChoices: {
                 green: 'text-primary',

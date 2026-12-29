@@ -10,11 +10,25 @@
         <el-button
           v-bind="getButtonProps(action)"
           :type="isDangerAction(action) ? 'danger' : ''"
-          :class="{ 'is-text-action': !action.icon, 'is-lead-action': index === 0 && action.icon }"
+          :class="{
+            'is-text-action': !action.icon,
+            'is-lead-action': index === 0 && action.icon && !action.neutral,
+            'is-neutral-action': action.neutral
+          }"
           class="table-action-btn"
           @click="handleActionClick(action, $event.currentTarget)"
         >
-          <Icon v-if="action.icon" :icon="action.icon" :style="action.iconStyle" class="pre-icon" />
+          <span
+            v-if="pendingAction && pendingAction === action.name"
+            class="action-spinner"
+            aria-hidden="true"
+          />
+          <Icon
+            v-else-if="action.icon"
+            :icon="action.icon"
+            :style="action.iconStyle"
+            class="pre-icon"
+          />
           <span v-else>{{ action.title }}</span>
         </el-button>
       </span>
@@ -23,6 +37,7 @@
         ref="moreDropdown"
         v-bind="rowActionMenuProps"
         v-if="moreActions.length > 0"
+        :disabled="!!pendingAction"
         :persistent="false"
         class="table-action-dropdown"
         max-height="60vh"
@@ -37,7 +52,8 @@
           class="table-action-btn more-action"
           @keydown.esc="closeMenuOnEscape($event, $refs.moreDropdown)"
         >
-          <Icon :icon="moreActionIcon" class="pre-icon" />
+          <span v-if="morePending" class="action-spinner" aria-hidden="true" />
+          <Icon v-else :icon="moreActionIcon" class="pre-icon" />
         </el-button>
 
         <template #dropdown>
@@ -49,13 +65,17 @@
                 :disabled="action.disabled"
                 :divided="action.divided"
               >
-                <div class="dropdown-item__content">
+                <div
+                  v-button-tooltip="action.disabled && action.tip"
+                  class="dropdown-item__content"
+                  :aria-description="action.disabled ? action.tip : undefined"
+                >
                   <span v-if="action.icon" class="pre-icon">
                     <Icon :icon="action.icon" />
                   </span>
                   <span class="dropdown-item__label">{{ action.title }}</span>
                   <span
-                    v-if="action.tip"
+                    v-if="action.tip && !action.disabled"
                     v-button-tooltip="action.tip"
                     class="dropdown-item__help"
                     @click.stop
@@ -174,7 +194,7 @@ function defaultRowActions(owner, colActions) {
     },
     {
       name: 'delete',
-      title: owner.$t('Delete'),
+      title: colActions.deleteTitle || owner.$t('Delete'),
       icon: ACTION_ICON_MAP.delete,
       has: colActions.hasDelete,
       can: colActions.canDelete,
@@ -399,13 +419,23 @@ export default {
       if (this.cleanedActions.length <= 2) return []
       return actionMenu.prepareActionMenu(this.orderedActions.slice(1))
     },
+    pendingAction() {
+      return this.colActions.getPendingAction?.(this.row) || ''
+    },
+    morePending() {
+      return (
+        !!this.pendingAction && this.moreActions.some((item) => item.name === this.pendingAction)
+      )
+    },
     moreActionIcon() {
       if (this.copied && this.moreActions.some((item) => item.isCopy)) return 'tree-check'
       return ACTION_ICON_MAP.more
     },
     moreButtonProps() {
       return {
-        'aria-label': this.$t('More'),
+        'aria-label': this.morePending ? this.$t('Processing') : this.$t('More'),
+        'aria-busy': this.morePending || undefined,
+        disabled: !!this.pendingAction,
         size: 'small',
         type: '',
         plain: false
@@ -422,9 +452,11 @@ export default {
     getButtonProps(action) {
       return {
         'aria-label': action.title,
+        'aria-description': action.disabled ? action.tip : undefined,
+        'aria-busy': (this.pendingAction && this.pendingAction === action.name) || undefined,
         size: 'small',
         style: action.buttonStyle,
-        disabled: action.disabled,
+        disabled: action.disabled || !!this.pendingAction,
         loading: action.loading
       }
     },
@@ -441,7 +473,7 @@ export default {
       return ''
     },
     handleActionClick(action, trigger) {
-      if (!action || action.disabled || !action.callback) {
+      if (this.pendingAction || !action || action.disabled || !action.callback) {
         return
       }
       if (action.isCopy) {
@@ -458,6 +490,16 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+@use '@/components/Tree/XTree/toolbar' as treeToolbar;
+
+.action-spinner {
+  @include treeToolbar.loading-ring;
+  display: inline-flex;
+  width: var(--table-row-action-icon-size, 14px);
+  height: var(--table-row-action-icon-size, 14px);
+  color: var(--el-button-text-color);
+}
+
 .table-actions-formatter {
   display: flex;
   align-items: center;
@@ -483,6 +525,11 @@ export default {
   }
 
   :deep(.table-action-btn) {
+    &[aria-busy='true'] {
+      --el-button-disabled-text-color: var(--el-button-text-color);
+      cursor: progress;
+    }
+
     &.is-text-action {
       width: auto;
       padding: 0 8px;

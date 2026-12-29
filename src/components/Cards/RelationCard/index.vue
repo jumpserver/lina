@@ -39,7 +39,9 @@
     </table>
     <ul v-if="showHasObjects && iHasObjects.length" class="relation-items">
       <li v-for="obj of iHasObjects" :key="obj.value" class="relation-item">
-        <span class="relation-name" :title="String(obj.label)">{{ obj.label }}</span>
+        <span class="relation-name" v-button-tooltip.verbatim="String(obj.label)">{{
+          obj.label
+        }}</span>
         <el-button
           :disabled="iDisabled"
           v-button-tooltip="$t('Remove')"

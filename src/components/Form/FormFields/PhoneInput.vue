@@ -1,5 +1,5 @@
 <template>
-  <div class="compound-field phone-input">
+  <div class="compound-field phone-input" :class="{ 'phone-input--searchable': searchableCode }">
     <SettingsSelect
       v-if="searchableCode"
       class="phone-input__code"
@@ -178,6 +178,11 @@ export default {
   // Each segment draws its own frame and shares the one-pixel seam with its neighbour.
   border-width: 0 !important;
   overflow: hidden;
+
+  &.phone-input--searchable {
+    min-width: 0;
+    border-radius: var(--list-corner-radius, 4px);
+  }
 
   > .phone-input__code.el-select,
   > .phone-input__number.el-input {

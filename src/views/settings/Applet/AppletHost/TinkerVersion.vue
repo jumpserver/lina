@@ -23,9 +23,9 @@ const updateHint = computed(() => {
 <template>
   <span class="tinker-version">
     <span>{{ version || '' }}</span>
-    <el-tooltip v-if="updateHint" :content="updateHint">
-      <el-tag type="warning" size="small">{{ t('TinkerVersionUnsupported') }}</el-tag>
-    </el-tooltip>
+    <el-tag v-if="updateHint" v-button-tooltip="updateHint" type="warning" size="small">
+      {{ t('TinkerVersionUnsupported') }}
+    </el-tag>
   </span>
 </template>
 
