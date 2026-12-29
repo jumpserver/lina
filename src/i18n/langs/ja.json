@@ -5693,7 +5693,7 @@
   "TicketEditTemplate": "テンプレートを編集",
   "TicketTemplateName": "テンプレート名",
   "TicketTemplateNameRequired": "テンプレート名は 1〜256 文字で入力してください。",
-  "TicketDraftSaved": "下書きを保存しました",
+  "TicketDraftSaved": "下書きを保存しました。「{menu}」から確認できます。",
   "TicketTemplateSaved": "テンプレートを保存しました",
   "TicketFormSelectOrg": "先に組織を選択してください。",
   "TicketTemplateFilesExcluded": "テンプレートにはアップロードしたファイルと添付ファイルは含まれません。テンプレートを使用する際に再度アップロードしてください。",

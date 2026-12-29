@@ -166,11 +166,13 @@
   </div>
 </template>
 
-<script>
+<script setup>
 import CellActions from '@/components/Table/CellActions.vue'
+</script>
+
+<script>
 import BaseReport from '../base/BaseReport.vue'
 import SummaryCountCard from '@/components/Dashboard/SummaryCountCard.vue'
-import * as echarts from 'echarts'
 import Echart from '@/components/Dashboard/Echart.vue'
 import AccountSummary from '@/views/reports/pam/ChangeSecret/AccountSummary.vue'
 import RiskSummary from '@/views/reports/pam/Dashboard/RiskSummary.vue'
@@ -180,7 +182,6 @@ import { getReportChartTheme } from '@/views/reports/const'
 
 export default {
   components: {
-    CellActions,
     RiskSummary,
     AccountSummary,
     SummaryCountCard,
@@ -404,10 +405,18 @@ export default {
         smooth: true,
         data: value,
         areaStyle: {
-          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: 'rgba(0, 136, 212, 0.4)' },
-            { offset: 1, color: 'rgba(0, 136, 212, 0.05)' }
-          ])
+          color: {
+            type: 'linear',
+            x: 0,
+            y: 0,
+            x2: 0,
+            y2: 1,
+            colorStops: [
+              { offset: 0, color: 'rgba(0, 136, 212, 0.4)' },
+              { offset: 1, color: 'rgba(0, 136, 212, 0.05)' }
+            ],
+            global: false
+          }
         },
         lineStyle: {
           width: 2

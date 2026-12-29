@@ -291,6 +291,13 @@ export default defineConfig(({ command, mode }) => {
       target: ['chrome97', 'edge97', 'firefox96', 'safari15'],
       outDir: outputDir,
       assetsDir,
+      // Keep unicode-range font subsets as external files so browsers only fetch needed subsets
+      // instead of downloading small subsets (e.g. greek-ext) base64-inlined into entry CSS.
+      assetsInlineLimit(filePath) {
+        if (/\.(woff2?|eot|ttf|otf)$/i.test(filePath)) {
+          return false
+        }
+      },
       minify: 'oxc',
       cssMinify: 'esbuild',
       rollupOptions: {

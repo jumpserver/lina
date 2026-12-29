@@ -5689,7 +5689,7 @@
   "TicketEditTemplate": "Chỉnh sửa mẫu",
   "TicketTemplateName": "Tên mẫu",
   "TicketTemplateNameRequired": "Nhập tên mẫu từ 1 đến 256 ký tự.",
-  "TicketDraftSaved": "Đã lưu bản nháp",
+  "TicketDraftSaved": "Đã lưu bản nháp. Bạn có thể xem tại {menu}.",
   "TicketTemplateSaved": "Đã lưu mẫu",
   "TicketFormSelectOrg": "Trước tiên hãy chọn một tổ chức.",
   "TicketTemplateFilesExcluded": "Mẫu không bao gồm tệp đã tải lên và tệp đính kèm. Hãy tải chúng lên lại khi sử dụng mẫu.",

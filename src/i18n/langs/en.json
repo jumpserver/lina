@@ -3959,7 +3959,7 @@
   "TicketEditTemplate": "Edit template",
   "TicketTemplateName": "Template name",
   "TicketTemplateNameRequired": "Enter a template name between 1 and 256 characters.",
-  "TicketDraftSaved": "Draft saved",
+  "TicketDraftSaved": "Draft saved. Find it under {menu}.",
   "TicketTemplateSaved": "Template saved",
   "TicketFormSelectOrg": "Select an organization first.",
   "TicketTemplateFilesExcluded": "Templates exclude uploaded files and attachments. Upload them again when using the template.",

@@ -13,9 +13,10 @@
 </template>
 
 <script>
-import * as echarts from 'echarts'
+import { init } from 'echarts/core'
 import { mapGetters } from 'vuex'
 import Title from '@/components/Dashboard/Title.vue'
+import { initECharts } from '@/libs/charts'
 import { colorRgbToHex, getCssVar, mix } from '@/utils/theme/color'
 import { getReportChartTheme } from '@/views/reports/const'
 import { ECHARTS_DARK_THEME, ECHARTS_LIGHT_THEME } from '@/utils/theme/echarts'
@@ -286,7 +287,11 @@ export default {
       })
     },
     initChart() {
-      this.chart = echarts.init(
+      if (!this.$refs.chartRef) {
+        return
+      }
+      initECharts()
+      this.chart = init(
         this.$refs.chartRef,
         this.resolvedTheme === 'dark' ? ECHARTS_DARK_THEME : ECHARTS_LIGHT_THEME
       )

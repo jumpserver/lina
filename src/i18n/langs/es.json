@@ -5687,7 +5687,7 @@
   "TicketEditTemplate": "Editar plantilla",
   "TicketTemplateName": "Nombre de plantilla",
   "TicketTemplateNameRequired": "Introduzca un nombre de plantilla de entre 1 y 256 caracteres.",
-  "TicketDraftSaved": "Borrador guardado",
+  "TicketDraftSaved": "Borrador guardado. Puede consultarlo en {menu}.",
   "TicketTemplateSaved": "Plantilla guardada",
   "TicketFormSelectOrg": "Seleccione primero una organización.",
   "TicketTemplateFilesExcluded": "Las plantillas no incluyen los archivos subidos ni los archivos adjuntos. Vuelva a subirlos al usar la plantilla.",

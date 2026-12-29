@@ -5687,7 +5687,7 @@
   "TicketEditTemplate": "Editar modelo",
   "TicketTemplateName": "Nome do modelo",
   "TicketTemplateNameRequired": "Informe um nome de modelo entre 1 e 256 caracteres.",
-  "TicketDraftSaved": "Rascunho salvo",
+  "TicketDraftSaved": "Rascunho salvo. Acesse {menu} para consultá-lo.",
   "TicketTemplateSaved": "Modelo salvo",
   "TicketFormSelectOrg": "Selecione uma organização primeiro.",
   "TicketTemplateFilesExcluded": "Os modelos não incluem os arquivos enviados nem os anexos. Envie-os novamente ao usar o modelo.",

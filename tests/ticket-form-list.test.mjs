@@ -25,6 +25,7 @@ const my = await component('MyTicketList', {
       ? { name: 'RequestAssetPermTicketCreateUpdate' }
       : { name: 'PluginTicketCreate', query: { type } }
 })
+const drawer = await component('components/TicketTypeDrawer', { TicketFormList: {} })
 const list = await component('components/TicketFormList', {
   ListTable: {},
   DetailFormatter: {},
@@ -69,7 +70,7 @@ test('reactivation refreshes the draft count and a stale request cannot restore 
   assert.deepEqual(vm.recentDrafts, [])
 })
 
-test('the split action creates tickets, resumes recent drafts and opens the full drawer', () => {
+test('the split action opens ticket types, resumes recent drafts and links to the drafts tab', () => {
   const draft = {
     id: 'first',
     type: 'apply_asset',
@@ -92,7 +93,8 @@ test('the split action creates tickets, resumes recent drafts and opens the full
   assert.equal(moreCreates.split, true)
   assert.equal(moreCreates.has, true)
   onCreate()
-  assert.equal(vm.drawer, 'apply')
+  const initialTab = () => drawer.data.call({ initialTab: vm.drawerTab }).tab
+  assert.equal(initialTab(), 'types')
   const [first, second, all] = moreCreates.dropdown
   assert.equal(first.group, 'TicketRecentDrafts')
   assert.equal(first.title, draft.title)
@@ -105,7 +107,25 @@ test('the split action creates tickets, resumes recent drafts and opens the full
   assert.equal(second.can, false)
   assert.equal(all.title, 'TicketViewAllDrafts (7)')
   all.callback()
-  assert.equal(vm.drawer, 'drafts')
+  assert.equal(initialTab(), 'draft')
+  onCreate()
+  assert.equal(initialTab(), 'types')
+})
+
+test('the drafts tab shows the total including zero and omits an unavailable count', () => {
+  const label = (draftCount) => drawer.computed.draftLabel.call({ draftCount, $t: (key) => key })
+  assert.equal(label(7), 'TicketDrafts (7)')
+  assert.equal(label(0), 'TicketDrafts (0)')
+  assert.equal(label(null), 'TicketDrafts')
+})
+
+test('switching tabs waits for the active list to finish deleting and refresh the drafts', () => {
+  const vm = { $refs: {} }
+  assert.equal(drawer.methods.canLeaveTab.call(vm), true)
+  vm.$refs.formList = { deleting: true }
+  assert.equal(drawer.methods.canLeaveTab.call(vm), false)
+  vm.$refs.formList.deleting = false
+  assert.equal(drawer.methods.canLeaveTab.call(vm), true)
 })
 
 test('an empty or failed draft query keeps the full drawer accessible without stale entries', async () => {
@@ -128,7 +148,7 @@ test('an empty or failed draft query keeps the full drawer accessible without st
   assert.equal(options().length, 1)
   assert.equal(options()[0].title, 'TicketViewAllDrafts')
   options()[0].callback()
-  assert.equal(vm.drawer, 'drafts')
+  assert.equal(vm.drawerTab, 'draft')
 })
 
 function savedList(kind, plugins = []) {

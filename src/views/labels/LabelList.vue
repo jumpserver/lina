@@ -7,10 +7,10 @@
       @loaded="onLabelsLoaded"
     />
     <LabelResourcesDialog
-      v-if="resourceDialog"
-      v-bind="resourceDialog"
+      v-if="selectedLabel"
+      :label="selectedLabel"
       :editable="canBind"
-      @close="resourceDialog = null"
+      @close="selectedLabel = null"
       @updated="$refs.GenericListPage.reloadTable()"
     />
   </div>
@@ -31,7 +31,7 @@ export default {
   data() {
     const vm = this
     return {
-      resourceDialog: null,
+      selectedLabel: null,
       tableConfig: {
         url: LABEL_API,
         primaryColumnNames: ['id', 'color', 'name', 'value'],
@@ -52,7 +52,7 @@ export default {
                   class="label-resources-count"
                   underline="hover"
                   onClick={() => {
-                    vm.resourceDialog = { label: row, openTypeMenu: true }
+                    vm.selectedLabel = row
                   }}
                 >
                   {row['res_count']}
@@ -78,7 +78,7 @@ export default {
                   name: 'bind',
                   primary: true,
                   callback: ({ row }) => {
-                    this.resourceDialog = { label: row }
+                    this.selectedLabel = row
                   },
                   can: () => {
                     return this.canBind

@@ -15722,13 +15722,15 @@ sources:
     pt_br: 1d3c2b1fe544df
     vi: 1d3c2b1fe544df
   TicketDraftSaved:
-    es: 275941f53d864
-    fr: 275941f53d864
-    ja: 275941f53d864
-    ko: 275941f53d864
-    pt_br: 275941f53d864
-    ru: 275941f53d864
-    vi: 275941f53d864
+    es: 5b4cdb16f7378
+    fr: 5b4cdb16f7378
+    ja: 5b4cdb16f7378
+    ko: 5b4cdb16f7378
+    pt_br: 5b4cdb16f7378
+    ru: 5b4cdb16f7378
+    vi: 5b4cdb16f7378
+    zh: 5b4cdb16f7378
+    zh_hant: 5b4cdb16f7378
   TicketDrafts:
     es: 10d5b758e67c2c
     fr: 10d5b758e67c2c
