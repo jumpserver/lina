@@ -72,6 +72,19 @@ test('a dark configured colour is inverted instead of disappearing', () => {
   assert.ok(visibility(sameAsPanel, panel) > 1.05)
 })
 
+test('white and near-white colours are darkened instead of disappearing', () => {
+  for (const configured of ['#ffffff', '#fafafa', 'rgba(252, 252, 252, 0.6)']) {
+    const light = adaptWatermarkColor(configured, 'light')
+    const dark = adaptWatermarkColor(configured, 'dark')
+    assert.ok(visibility(light, '#ffffff') >= 1.49, `${configured} light -> ${light}`)
+    assert.ok(visibility(dark, panel) >= 1.49, `${configured} dark -> ${dark}`)
+    assert.ok(
+      Number((dark.match(/,\s*([\d.]+)\)$/) || [])[1]) > 0,
+      `${configured} dark should stay visible -> ${dark}`
+    )
+  }
+})
+
 test('unknown colour formats pass through untouched', () => {
   assert.equal(adaptWatermarkColor('red', 'dark'), 'red')
   assert.equal(adaptWatermarkColor('', 'dark'), '')

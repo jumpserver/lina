@@ -74,12 +74,35 @@ function alphaForContrast(rgb, background, target) {
   return high
 }
 
+// Nearest darker version of `rgb` that reaches `target` contrast against
+// `background`. Needed when even a fully opaque glyph is too close to the
+// surface, e.g. white on a white page, where alpha alone can never help.
+function darkenForContrast(rgb, background, target) {
+  if (contrastRatio(toHex(rgb), background) >= target) {
+    return rgb
+  }
+  let low = 0
+  let high = 1
+  for (let i = 0; i < 20; i++) {
+    const mid = (low + high) / 2
+    const candidate = rgb.map((c) => c * mid)
+    if (contrastRatio(toHex(candidate), background) >= target) {
+      low = mid
+    } else {
+      high = mid
+    }
+  }
+  return rgb.map((c) => c * low)
+}
+
 /**
  * The watermark colour is configured once and tuned against white pages. Light
  * mode keeps the configured alpha unless it would paint below the visibility
  * floor, so faint colours still show on any display; the configured alpha is
- * the only transparency because globalAlpha is 1. On a dark canvas the same
- * light glyphs stand out roughly twice as much, so dark mode rescales the
+ * the only transparency because globalAlpha is 1. Colours too close to white to
+ * ever reach the floor (white or near-white) are darkened instead, otherwise
+ * they would stay invisible no matter how opaque they are. On a dark canvas the
+ * same light glyphs stand out roughly twice as much, so dark mode rescales the
  * alpha until the watermark has the contrast against the dark panel that the
  * floored light watermark has against white. A dark configured colour would
  * vanish on the dark panel, so it is inverted rather than lost: the watermark
@@ -93,26 +116,28 @@ export function adaptWatermarkColor(color, mode = 'light', globalAlpha = WATERMA
 
   const { rgb, alpha } = parsed
   const configured = alpha * globalAlpha
+  const floorAlpha = alphaForContrast(rgb, LIGHT_SURFACE, LIGHT_MIN_CONTRAST)
+  const visibleRgb = floorAlpha === null ? darkenForContrast(rgb, LIGHT_SURFACE, LIGHT_MIN_CONTRAST) : rgb
   const lightPainted = Math.max(
     configured,
-    alphaForContrast(rgb, LIGHT_SURFACE, LIGHT_MIN_CONTRAST) ?? 1
+    floorAlpha ?? alphaForContrast(visibleRgb, LIGHT_SURFACE, LIGHT_MIN_CONTRAST) ?? 1
   )
   if (mode !== 'dark') {
-    if (lightPainted <= configured) {
+    if (visibleRgb === rgb && lightPainted <= configured) {
       return color
     }
     const nextAlpha = Math.min(1, lightPainted / globalAlpha)
-    return `rgba(${rgb.map(Math.round).join(', ')}, ${Number(nextAlpha.toFixed(3))})`
+    return `rgba(${visibleRgb.map(Math.round).join(', ')}, ${Number(nextAlpha.toFixed(3))})`
   }
 
-  const target = contrastRatio(composite(rgb, lightPainted, LIGHT_SURFACE), LIGHT_SURFACE)
+  const target = contrastRatio(composite(visibleRgb, lightPainted, LIGHT_SURFACE), LIGHT_SURFACE)
   const darkSurface = darkThemeConfig['--panel-background-color']
 
   // Glyphs darker than the panel only read as a faint shadow, so flip them to
   // the light side before matching contrast.
   const darkerThanSurface =
-    contrastRatio(toHex(rgb), '#000000') <= contrastRatio(darkSurface, '#000000')
-  const channels = darkerThanSurface ? rgb.map((c) => 255 - c) : rgb
+    contrastRatio(toHex(visibleRgb), '#000000') <= contrastRatio(darkSurface, '#000000')
+  const channels = darkerThanSurface ? visibleRgb.map((c) => 255 - c) : visibleRgb
   const painted = alphaForContrast(channels, darkSurface, target) ?? 1
 
   const nextAlpha = Math.min(1, painted / globalAlpha)
