@@ -7,9 +7,19 @@
           <template #content>
             <div class="info-value-tooltip">{{ item.tooltip }}</div>
           </template>
-          <h4 class="item-value" tabindex="0">{{ item.content }}</h4>
+          <h4 class="item-value" tabindex="0">
+            <svg-icon v-if="item.icon" :icon-class="item.icon" :style="{ color: item.iconColor }" />
+            {{ item.content }}
+          </h4>
         </el-tooltip>
-        <h4 v-else class="item-value">{{ item.content }}</h4>
+        <h4 v-else class="item-value">
+          <span
+            v-if="item.dotColor"
+            class="status-dot"
+            :style="{ backgroundColor: item.dotColor }"
+          />
+          {{ item.content }}
+        </h4>
       </el-col>
     </el-row>
   </div>
@@ -53,6 +63,21 @@ export default {
     display: block;
     margin-bottom: 6px;
     line-height: 18px;
+  }
+
+  .status-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-inline-end: 6px;
+    vertical-align: 2px;
+    border-radius: 50%;
+  }
+
+  .svg-icon {
+    margin-inline-end: 4px;
+    font-size: 14px;
+    vertical-align: -0.18em;
   }
 
   .item-value {

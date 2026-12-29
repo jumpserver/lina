@@ -32,8 +32,25 @@ const PROVIDER_ERRORS = [
   [/Throttling|RequestLimitExceeded|TooManyRequests|RateLimitExceeded/i, 'CloudSyncRateLimited']
 ]
 
-export function formatCloudSyncException(exception, translate) {
-  if (!exception) return { message: '-', detail: '' }
+export function formatCloudTagWarning(summary, t) {
+  if (!summary?.skipped_tags) return { message: '-', detail: '' }
+  const reasons = summary.tag_skip_reasons || {}
+  const message = t('CloudTagsSkipped', { count: summary.skipped_tags })
+  const detail = [
+    message,
+    reasons.invalid_characters &&
+      t('CloudTagInvalidCharacters', { count: reasons.invalid_characters }),
+    reasons.empty && t('CloudTagEmpty', { count: reasons.empty }),
+    reasons.too_long && t('CloudTagTooLong', { count: reasons.too_long }),
+    reasons.invalid_format && t('CloudTagInvalidFormat', { count: reasons.invalid_format })
+  ]
+    .filter(Boolean)
+    .join(' · ')
+  return { message, detail }
+}
+
+export function formatCloudSyncException(exception, translate, summary) {
+  if (!exception) return formatCloudTagWarning(summary, translate)
   const raw = String(exception.message || '').trim()
   const providerError = PROVIDER_ERRORS.find(([pattern]) => pattern.test(raw))
   const key = providerError?.[1] || EXCEPTION_LABELS[exception.code]
