@@ -140,7 +140,6 @@
 
 <script>
 import BaseReport from '@/views/reports/base/BaseReport.vue'
-import * as echarts from 'echarts'
 import { colorToRgba } from '@/utils/theme/color'
 import { getDistributionOptions, getReportChartTheme, mixColors } from '@/views/reports/const'
 import SummaryCountCard from '@/components/Dashboard/SummaryCountCard.vue'
@@ -379,12 +378,13 @@ export default {
             smooth: true,
             areaStyle: {
               normal: {
-                color: new echarts.graphic.LinearGradient(
-                  0,
-                  0,
-                  0,
-                  1,
-                  [
+                color: {
+                  type: 'linear',
+                  x: 0,
+                  y: 0,
+                  x2: 0,
+                  y2: 1,
+                  colorStops: [
                     {
                       offset: 0,
                       color: primary
@@ -398,8 +398,8 @@ export default {
                       color: ThreeLevelColor
                     }
                   ],
-                  false
-                ),
+                  global: false
+                },
                 shadowColor: shadowColor,
                 shadowBlur: 5
               }
@@ -412,12 +412,13 @@ export default {
             smooth: true,
             areaStyle: {
               normal: {
-                color: new echarts.graphic.LinearGradient(
-                  0,
-                  0,
-                  0,
-                  1,
-                  [
+                color: {
+                  type: 'linear',
+                  x: 0,
+                  y: 0,
+                  x2: 0,
+                  y2: 1,
+                  colorStops: [
                     {
                       offset: 0,
                       color: colorToRgba(warning, 0.3)
@@ -431,8 +432,8 @@ export default {
                       color: colorToRgba(warning, 0.05)
                     }
                   ],
-                  false
-                ),
+                  global: false
+                },
                 shadowColor: colorToRgba(warning, 0.08),
                 shadowBlur: 6
               }
