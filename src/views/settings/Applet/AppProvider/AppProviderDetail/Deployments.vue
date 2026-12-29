@@ -101,8 +101,8 @@ export default {
               hasUpdate: false,
               extraActions: [
                 {
-                  name: 'View',
-                  title: this.$t('View'),
+                  name: 'output',
+                  title: this.$t('Output'),
                   type: 'primary',
                   can: ({ row }) => Boolean(row.task),
                   callback: ({ row }) => openTaskPage(row.task)

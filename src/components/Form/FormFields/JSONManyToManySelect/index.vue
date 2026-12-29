@@ -58,8 +58,8 @@ import { attrMatchOptions } from '@/components/const'
 import DataTable from '@/components/Table/DataTable/index.vue'
 import { setUrlParam } from '@/utils/common/index'
 import { toM2MJsonParams } from '@/utils/jms/index'
-import { h, resolveComponent } from 'vue'
-import SvgIcon from '@/components/Widgets/SvgIcon/index.vue'
+import { h } from 'vue'
+import TableActionButton from '@/components/Table/TableActionButton.vue'
 import { cloneDeep } from 'lodash-es'
 import { isEqual } from 'lodash-es'
 import ResourceSelect from '../ResourceSelect/index.vue'
@@ -105,21 +105,15 @@ const AttrActionFormatter = {
     }
   },
   render() {
-    const ElButton = resolveComponent('el-button')
     return h('div', { class: 'input-button' }, [
-      h(ElButton, {
-        icon: () => h(SvgIcon, { iconClass: 'action-edit-filled' }),
-        size: 'small',
-        plain: true,
-        style: { flexShrink: 0 },
-        type: 'primary',
+      h(TableActionButton, {
+        label: this.$t('Edit'),
+        icon: 'action-edit',
         onClick: () => this.trigger('onEdit')
       }),
-      h(ElButton, {
-        icon: () => h(SvgIcon, { iconClass: 'action-delete' }),
-        size: 'small',
-        plain: true,
-        style: { flexShrink: 0 },
+      h(TableActionButton, {
+        label: this.$t('Delete'),
+        icon: 'action-delete',
         type: 'danger',
         onClick: () => this.trigger('onDelete')
       })

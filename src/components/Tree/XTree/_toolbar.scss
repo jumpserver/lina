@@ -3,7 +3,7 @@
   height: 12px;
   background-color: currentColor;
   mask: url('@/assets/img/tree-node-loading.svg') center / contain no-repeat;
-  animation: tree-ring-rotate 0.8s steps(8) infinite;
+  animation: compact-loading-rotate 0.8s steps(8) infinite;
 
   @media (prefers-reduced-motion: reduce) {
     animation: none;

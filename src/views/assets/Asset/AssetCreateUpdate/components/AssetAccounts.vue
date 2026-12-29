@@ -33,20 +33,23 @@
         >
           <template #default="scope">
             <el-button
-              class="table-first-action"
+              v-if="!scope.row.template"
+              v-button-tooltip="$t('Edit')"
+              :aria-label="$t('Edit')"
+              class="table-action-btn"
               size="small"
-              type="danger"
-              @click="removeAccount(scope.row)"
-            >
-              <template #icon><svg-icon icon-class="action-remove" /></template>
-            </el-button>
-            <el-button
-              :disabled="!!scope.row.template"
-              size="small"
-              type="primary"
               @click="onEditClick(scope.row)"
             >
               <template #icon><svg-icon icon-class="action-edit" /></template>
+            </el-button>
+            <el-button
+              v-button-tooltip="$t('Remove')"
+              :aria-label="$t('Remove')"
+              class="table-action-btn"
+              size="small"
+              @click="removeAccount(scope.row)"
+            >
+              <template #icon><svg-icon icon-class="action-remove" /></template>
             </el-button>
           </template>
         </el-table-column>

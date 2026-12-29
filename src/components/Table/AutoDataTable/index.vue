@@ -62,7 +62,8 @@ import {
 import * as _ from 'lodash-es'
 import { markRaw, toRaw } from 'vue'
 
-const NARROW_ACTION_COLUMN_WIDTH = '52px'
+// The single menu button must clear both cell insets, including the scrollbar.
+const NARROW_ACTION_COLUMN_WIDTH = '60px'
 const DEFAULT_HIDDEN_COLUMN_NAMES = new Set(['id'])
 const MAX_PINNED_COLUMNS = 3
 
@@ -470,7 +471,11 @@ export default {
         : getSelectionColumnWidth(this.iConfig, this.$attrs)
       const availableWidth = Math.max(0, Math.floor(containerWidth - selectionWidth))
 
-      const { contentWidths, headerWidths } = getRenderedColumnWidths(this.$el, sourceColumns)
+      const { contentWidths, headerWidths } = getRenderedColumnWidths(
+        this.$el,
+        sourceColumns,
+        this.resizedColumnWidths
+      )
       const minimums = {}
       const narrowView = window.innerWidth < 720
       const naturalColumns = sourceColumns.map((currentColumn) => {
@@ -491,13 +496,13 @@ export default {
         const headerWidth = headerWidths[col.prop] || 0
         // Text can shrink, but the title and all its inline controls must still fit.
         minimums[col.prop] = Math.max(Number.parseFloat(naturalWidth) || 0, headerWidth)
-        if (naturalWidth || this.resizedColumnWidths[col.prop]) {
+        const savedWidth = this.resizedColumnWidths[col.prop]
+        if (naturalWidth || savedWidth) {
           const pinnedWidth = col.pinState?.pinned && Number.parseFloat(col.width)
           const width =
-            this.resizedColumnWidths[col.prop] ||
-            (pinnedWidth
-              ? Math.max(pinnedWidth, headerWidth)
-              : Math.max(minimums[col.prop], contentWidths[col.prop] || 0))
+            savedWidth || pinnedWidth
+              ? Math.max(savedWidth || pinnedWidth, headerWidth)
+              : Math.max(minimums[col.prop], contentWidths[col.prop] || 0)
           col.width = `${width}px`
           delete col.minWidth
         }
@@ -1102,7 +1107,7 @@ export default {
     .el-table__body
       td.el-table__cell
       .cell
-      > :not(.label-container):not(.copyable):not(.truncate-content)
+      > :not(.label-container):not(.copyable):not(.truncate-content):not(.table-actions-formatter)
   ) {
     min-width: max-content;
     max-width: none !important;

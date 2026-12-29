@@ -199,6 +199,9 @@ export default {
               hasClone: false,
               hasDelete: false,
               hasUpdate: false,
+              // Never offer live controls for a session that has ended since the list loaded.
+              getDetailRow: (row, session) =>
+                row.is_finished === session.is_finished ? session : null,
               extraActions: this.extraActions
             }
           },

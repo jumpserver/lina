@@ -24,6 +24,7 @@ export default {
       resource: 'changesecretexecution',
       customActions: {
         name: 'record',
+        primary: true,
         title: this.$t('Record'),
         can: this.$hasPerm('accounts.view_changesecretrecord'),
         callback: function ({ row }) {

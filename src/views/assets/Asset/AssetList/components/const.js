@@ -164,7 +164,7 @@ export function getDefaultConfig(vm) {
       ...extraQuery,
       ...vm.extraQuery
     },
-    columnsExclude: ['spec_info', 'auto_config'],
+    columnsExclude: ['spec_info', 'auto_config', 'icon_url'],
     columnsShow: {
       min: ['name', 'address', 'actions'],
       // Connectivity sits next to the name so it stays visible on narrow screens.

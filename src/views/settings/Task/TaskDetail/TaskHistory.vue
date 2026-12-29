@@ -105,14 +105,14 @@ export default {
               hasClone: false,
               extraActions: [
                 {
-                  name: 'detail',
+                  name: 'output',
                   title: this.$t('Output'),
                   callback: function ({ row, tableData }) {
                     openTaskPage(row.id)
                   }
                 },
                 {
-                  name: 'run',
+                  name: 'retry',
                   title: this.$t('RunAgain'),
                   type: 'primary',
                   callback: function ({ row, tableData }) {

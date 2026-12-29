@@ -172,6 +172,8 @@ export default {
       // merge 到新对象,避免就地修改响应式 this.defaultConfig 造成计算属性自触发循环
       return _.merge({}, this.defaultConfig, this.tableConfig, {
         url: this.url,
+        // Category exclusions extend the shared list instead of replacing entries by index.
+        columnsExclude: _.union(this.defaultConfig.columnsExclude, this.tableConfig.columnsExclude),
         ...(this.category && { category: this.category })
       })
     },

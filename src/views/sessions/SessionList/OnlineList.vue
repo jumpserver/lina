@@ -10,7 +10,8 @@
 
 <script>
 import BaseList from './BaseList'
-import { terminateSession, toggleLockSession } from '@/api/sessions'
+import { toggleLockSession } from '@/api/sessions'
+import { confirmAndTerminateSessions } from '../terminate'
 import { IsSupportPauseSessionType } from '@/utils/jms/index'
 import { getSessionMonitorUrl } from '@/utils/sessionMonitor'
 
@@ -23,7 +24,7 @@ export default {
     const vm = this
     const canToggleLock = ({ row }) =>
       !row.is_finished &&
-      IsSupportPauseSessionType(row.terminal.type, row.type.value) &&
+      IsSupportPauseSessionType(row.terminal?.type, row.type.value) &&
       vm.$hasPerm('terminal.terminate_session')
     return {
       url: '/api/v1/terminal/sessions/?is_finished=0&category=user',
@@ -33,7 +34,7 @@ export default {
         {
           name: 'terminateSelected',
           title: this.$t('TerminateSelected'),
-          icon: 'fa-solid fa-stop',
+          icon: 'action-stop',
           type: 'danger',
           can: ({ selectedRows }) => vm.canTerminateSessions(selectedRows),
           callback: ({ selectedRows, reloadTable }) =>
@@ -56,7 +57,7 @@ export default {
           type: 'warning',
           can: canToggleLock,
           has: ({ row }) => !row['is_locked'],
-          callback: function ({ reload, row }) {
+          callback: function ({ reload, row, inDetail }) {
             const data = {
               session_id: row.id,
               task_name: 'lock_session'
@@ -65,6 +66,7 @@ export default {
               const msg = vm.$t('PauseTaskSendSuccessMsg')
               this.$message.success(msg)
               row['is_locked'] = !row['is_locked']
+              if (inDetail) reload()
             })
           }
         },
@@ -75,7 +77,7 @@ export default {
           type: 'warning',
           can: canToggleLock,
           has: ({ row }) => row['is_locked'],
-          callback: function ({ reload, row }) {
+          callback: function ({ reload, row, inDetail }) {
             const data = {
               session_id: row.id,
               task_name: 'unlock_session'
@@ -84,16 +86,23 @@ export default {
               const msg = vm.$t('ResumeTaskSendSuccessMsg')
               this.$message.success(msg)
               row['is_locked'] = !row['is_locked']
+              if (inDetail) reload()
             })
           }
         },
         {
           name: 'join',
+          primary: true,
           title: this.$t('Monitor'),
           icon: 'action-view',
           type: 'primary',
           can: ({ row, cellValue }) => {
-            return row['can_join'] && this.$hasPerm('terminal.monitor_session')
+            return (
+              !row.is_finished &&
+              row.type?.value !== 'sftp' &&
+              row.can_join &&
+              this.$hasPerm('terminal.monitor_session')
+            )
           },
           callback: function ({ row }) {
             window.open(
@@ -121,7 +130,7 @@ export default {
         !this.isTerminating &&
         this.$hasPerm('terminal.terminate_session') &&
         rows.length > 0 &&
-        rows.every((row) => row.can_terminate)
+        rows.every((row) => !row.is_finished && row.can_terminate && row.terminal)
       )
     },
     async terminateSessions(rows, reloadTable) {
@@ -129,26 +138,8 @@ export default {
       const ids = rows.map((row) => row.id)
       this.isTerminating = true
       try {
-        await this.$confirm(
-          this.$t('TerminateSessionConfirmMsg', { count: ids.length }),
-          this.$t('SessionTerminate'),
-          {
-            type: 'warning',
-            confirmButtonText: this.$t('Terminate'),
-            cancelButtonText: this.$t('Cancel'),
-            confirmButtonClass: 'el-button--danger'
-          }
-        )
-        const result = await terminateSession(ids)
-        const accepted = new Set(result.ok)
-        const count = ids.filter((id) => accepted.has(id)).length
-        if (count === ids.length) {
-          this.$message.success(this.$t('TerminateTaskSendSuccessMsg'))
-        } else {
-          this.$message.warning(
-            this.$t('TerminateTaskSendPartialMsg', { count, total: ids.length })
-          )
-        }
+        const count = await confirmAndTerminateSessions(this, ids)
+        if (count === null) return
         reloadTable()
         if (count > 0) {
           // Task dispatch is asynchronous; refresh again after a component heartbeat.

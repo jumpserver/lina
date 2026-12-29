@@ -40,9 +40,11 @@
 </template>
 
 <script lang="jsx">
+import { ElButton } from 'element-plus'
 import { ListTable } from '@/components'
 import Drawer from '@/components/Drawer'
 import CopyableFormatter from '@/components/Table/TableFormatters/CopyableFormatter.vue'
+import SvgIcon from '@/components/Widgets/SvgIcon/index.vue'
 import { toSafeLocalDateStr } from '@/composables/useDateTime'
 import {
   choiceValue,
@@ -133,19 +135,20 @@ export default {
             prop: 'actions',
             label: this.$t('Actions'),
             width: 100,
-            formatter: (row) =>
-              this.$hasPerm('accounts.change_credentialclientinstance') ? (
-                <el-button
-                  plain
-                  size="small"
-                  type={row.is_active ? 'danger' : 'primary'}
+            formatter: (row) => {
+              if (!this.$hasPerm('accounts.change_credentialclientinstance')) return '-'
+              const label = this.$t(row.is_active ? 'Disable' : 'Enable')
+              return (
+                <ElButton
+                  class="table-action-btn"
+                  v-button-tooltip={label}
+                  aria-label={label}
                   onClick={() => this.toggleInstance(row)}
                 >
-                  {this.$t(row.is_active ? 'Disable' : 'Enable')}
-                </el-button>
-              ) : (
-                '-'
+                  <SvgIcon iconClass={row.is_active ? 'action-disable' : 'action-activate'} />
+                </ElButton>
               )
+            }
           }
         ]
       }

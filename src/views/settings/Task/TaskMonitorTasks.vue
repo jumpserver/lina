@@ -81,7 +81,7 @@ export default {
               hasClone: false,
               extraActions: [
                 {
-                  name: 'detail',
+                  name: 'log',
                   title: this.$t('Log'),
                   callback: ({ row }) => openTaskPage(row.id)
                 }

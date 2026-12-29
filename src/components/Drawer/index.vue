@@ -359,20 +359,29 @@ export default {
     margin-inline: 8px 2px;
     width: 32px;
     height: 32px;
+    padding: 0;
     border: 0;
-    border-radius: 4px;
     background: transparent;
-    color: var(--el-text-color-regular);
+    color: var(--el-text-color-secondary);
     font-size: 16px;
     cursor: pointer;
 
-    &:hover {
-      background: var(--el-fill-color-light);
-      color: var(--el-color-primary);
+    > .el-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: var(--list-corner-radius, 4px);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--el-color-primary);
+      outline: none;
+    }
+
+    &:is(:hover, :focus-visible, :active) > .el-icon {
+      background-color: var(--el-fill-color);
+    }
+
+    &:active > .el-icon {
+      background-image: var(--button-pressed-overlay);
     }
   }
 

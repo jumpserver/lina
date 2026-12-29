@@ -74,6 +74,7 @@ export default {
               extraActions: [
                 {
                   name: 'archive',
+                  type: 'danger',
                   icon: 'nav-archive',
                   title: this.$t('WFArchive'),
                   has: ({ row }) =>

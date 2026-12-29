@@ -1,5 +1,5 @@
 import { autoUpdate, computePosition, flip, hide, offset, shift } from '@floating-ui/dom'
-import { TOOLTIP_SHOW_DELAY } from '../utils/const.js'
+import { TABLE_ACTION_TOOLTIP_SHOW_DELAY, TOOLTIP_SHOW_DELAY } from '../utils/const.js'
 
 const popupSelector =
   '.el-popper, .el-dialog, .el-drawer, .el-message-box, [role="dialog"], .x-tree-context-menu'
@@ -323,15 +323,21 @@ export function createButtonTooltip(hidden) {
     // A real mouse move supersedes the shortcut's pending focus event.
     if (trigger === active?.trigger && event.type !== 'pointermove') return keepOpen()
     if (option.overflow && trigger.scrollWidth <= trigger.clientWidth) return
+    // Row actions may attach their hint to a wrapper so disabled buttons work too.
+    const delay =
+      option.delay ??
+      (trigger.matches('.table-action-trigger, .table-action-btn')
+        ? TABLE_ACTION_TOOLTIP_SHOW_DELAY
+        : TOOLTIP_SHOW_DELAY)
     // Passing over another action on the same row should not replace the hint.
     if (!focus && active && inGap(event)) {
       clearTimeout(active.timer)
       active.timer = setTimeout(() => {
         if (trigger.matches(':hover') && options.has(trigger)) open(trigger, trigger, option, 0)
-      }, option.delay)
+      }, delay)
       return
     }
-    open(trigger, focus ? event.target : trigger, option, option.delay, focus)
+    open(trigger, focus ? event.target : trigger, option, delay, focus)
   }
 
   function open(trigger, target, option, delay, focus = false) {
@@ -409,7 +415,7 @@ export function createButtonTooltip(hidden) {
     const option = {
       content,
       shortcut: value?.shortcut,
-      delay: value?.delay ?? TOOLTIP_SHOW_DELAY,
+      delay: value?.delay,
       hideOnScroll: value?.hideOnScroll,
       placement: arg,
       cell: modifiers.cell,

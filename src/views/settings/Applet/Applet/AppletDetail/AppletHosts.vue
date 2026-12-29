@@ -101,6 +101,8 @@ export default {
               hasClone: false,
               extraActions: [
                 {
+                  name: 'deploy',
+                  icon: 'action-upload',
                   title: this.$t('Deploy'),
                   type: 'primary',
                   callback: function ({ row }) {

@@ -115,6 +115,7 @@ export default {
               extraActions: [
                 {
                   name: 'record',
+                  primary: true,
                   type: 'primary',
                   title: this.$t('Record'),
                   can: ({ row }) => this.$hasPerm(configForRow(row).viewExecutionPermission),

@@ -68,8 +68,10 @@
               :popper-options="filterPopperOptions"
               :show-arrow="false"
               :hide-after="0"
-              :fallback-placements="['top-end']"
-              placement="bottom-end"
+              :fallback-placements="
+                filterOpensRight ? ['bottom-end', 'top-start', 'top-end'] : ['top-end']
+              "
+              :placement="filterOpensRight ? 'bottom-start' : 'bottom-end'"
               :popper-class="[
                 'list-filter-popper',
                 { 'has-label-tab': hasLabelSearch && hasQuickFilter }
@@ -382,6 +384,9 @@ export default {
     },
     searchClass() {
       return this.iHasLeftActions || this.$slots['search-before'] ? 'right' : 'left'
+    },
+    filterOpensRight() {
+      return this.hasSearch && this.searchClass === 'left'
     },
     searchPresetStorageKey() {
       try {

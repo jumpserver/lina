@@ -76,6 +76,7 @@ export default {
           extraActions: [
             {
               name: 'connect',
+              title: this.$t('Connect'),
               type: 'primary',
               can: ({ row }) => row.is_active,
               callback: ({ row }) => {

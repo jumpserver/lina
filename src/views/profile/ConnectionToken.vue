@@ -74,11 +74,7 @@ export default {
           action: {
             label: this.$t('PermAction'),
             formatter: function (row) {
-              return row.actions
-                .map((item) => {
-                  return item.label
-                })
-                .join(', ')
+              return row.actions?.map((item) => item.label).join(', ') || '-'
             }
           },
           actions: {
@@ -90,7 +86,7 @@ export default {
                 {
                   name: 'Expired',
                   title: this.$t('Expire'),
-                  type: 'info',
+                  type: 'danger',
                   can: ({ row }) =>
                     !row['is_expired'] && this.$hasPerm('authentication.expire_connectiontoken'),
                   callback: function ({ row }) {

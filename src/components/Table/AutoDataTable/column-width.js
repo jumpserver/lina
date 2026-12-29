@@ -49,7 +49,7 @@ export function getColumnDivider(event, table) {
   return { header: hasLeft ? previous : cell, active }
 }
 
-function getGroupContentWidth(cell, selector) {
+function getGroupContentWidth(cell, selector, extra = 8) {
   const group = cell?.querySelector(selector)
   if (!group) {
     return 0
@@ -59,7 +59,7 @@ function getGroupContentWidth(cell, selector) {
     group.getBoundingClientRect().width +
       (Number.parseFloat(style.paddingLeft) || 0) +
       (Number.parseFloat(style.paddingRight) || 0) +
-      8
+      extra
   )
 }
 
@@ -97,9 +97,16 @@ function getCellContentWidth(cell, range) {
   return Math.ceil(width + 8)
 }
 
-function getHeaderContentWidth(header) {
+// The outer label can already be clipped. Measure the uncut title and the
+// controls that share its line, including those only painted on hover.
+export function getColumnMinWidth(header) {
   const cell = header.querySelector('.cell')
-  let width = getGroupContentWidth(cell, '.column-header-content')
+  if (!cell) return 30
+  let width = getGroupContentWidth(cell, '.column-header-content', 0)
+  // The last pinned column has a divider inside its measured width.
+  const headerStyle = getComputedStyle(header)
+  width +=
+    Number.parseFloat(headerStyle.borderLeftWidth) + Number.parseFloat(headerStyle.borderRightWidth)
   const controls = '.caret-wrapper, .column-pin-button, .el-table__column-filter-trigger'
   for (const control of cell.querySelectorAll(controls)) {
     const style = getComputedStyle(control)
@@ -108,7 +115,7 @@ function getHeaderContentWidth(header) {
       Number.parseFloat(style.marginLeft) +
       Number.parseFloat(style.marginRight)
   }
-  return Math.ceil(width)
+  return Math.max(30, Math.ceil(width))
 }
 
 // After selection and actions, reserve a third of the data viewport for
@@ -201,7 +208,7 @@ export function getColumnWidthPreview(header, startWidth) {
 export function getColumnFitWidth(header, columnId) {
   const table = header.closest('.el-table')
   const limit = getColumnWidthLimit(header)
-  let width = Math.min(getHeaderContentWidth(header), limit)
+  let width = Math.min(getColumnMinWidth(header) + 8, limit)
 
   // An explicit fit measures every rendered row, including fixed-width columns
   // and values beyond the sample and width limits used for initial layout.
@@ -239,7 +246,7 @@ export function captureColumnScroll(root) {
   }
 }
 
-export function getRenderedColumnWidths(root, columns) {
+export function getRenderedColumnWidths(root, columns, resized = {}) {
   const contentWidths = {}
   const headerWidths = {}
   const table = root?.querySelector('.el-table')
@@ -262,20 +269,19 @@ export function getRenderedColumnWidths(root, columns) {
     if (!col || !columnClass) {
       continue
     }
-    // Even a fixed-width column needs space for its inline header controls.
-    // Keep skipping its data rows, and let a manual resize override this measurement.
-    if (col.fitWidth === false) {
-      if (
-        col.pinState?.visible ||
-        col.sortable ||
-        header.querySelector('.el-table__column-filter-trigger')
-      ) {
-        headerWidths[prop] = getHeaderContentWidth(header)
-      }
-      continue
+    // Auto-fit leaves a little breathing room. Explicit widths can go down
+    // to the title itself, even when restoring a preference in another locale.
+    if (
+      col.fitWidth !== false ||
+      resized[prop] ||
+      col.pinState?.visible ||
+      col.sortable ||
+      header.querySelector('.el-table__column-filter-trigger')
+    ) {
+      headerWidths[prop] = getColumnMinWidth(header) + (resized[prop] ? 0 : 8)
     }
+    if (col.fitWidth === false) continue
     const isActions = prop === 'actions'
-    headerWidths[prop] = getHeaderContentWidth(header)
     let width = 0
     for (const row of rows) {
       const cell = row.querySelector(`td.${columnClass} > .cell`)

@@ -69,8 +69,8 @@ export default {
               hasUpdate: false,
               extraActions: [
                 {
-                  name: 'View',
-                  title: this.$t('View'),
+                  name: 'output',
+                  title: this.$t('Output'),
                   type: 'primary',
                   callback: function (val) {
                     openTaskPage(val.row.task)

@@ -14,9 +14,9 @@
           </span>
         </div>
       </template>
-      <StatusIcon :icon="icon" :class="statusKey + 'Status'" />
+      <StatusIcon standalone :icon="icon" :class="statusKey + 'Status'" />
     </component>
-    <StatusIcon v-else :icon="icon" :class="statusKey + 'Status'" />
+    <StatusIcon v-else standalone :icon="icon" :class="statusKey + 'Status'" />
   </div>
 </template>
 

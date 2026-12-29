@@ -455,6 +455,8 @@ export default {
   background: transparent;
   font: inherit;
   cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
 
   &::after {
     content: '';

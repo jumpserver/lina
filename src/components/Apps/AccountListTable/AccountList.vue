@@ -216,8 +216,7 @@ export default {
             width: '130px',
             formatterArgs: {
               secretFrom: 'api',
-              hasDownload: false,
-              actionLeft: true
+              hasDownload: false
             }
           },
           connect: {
@@ -398,7 +397,7 @@ export default {
           {
             name: 'BatchClearSecret',
             title: this.$t('ClearSecret'),
-            type: 'primary',
+            type: 'danger',
             icon: 'action-erase',
             can: ({ selectedRows }) => {
               return (
@@ -456,6 +455,8 @@ export default {
   computed: {
     ...mapGetters(['currentUserIsSuperAdmin']),
     accountCreateUpdateTitle() {
+      if (this.accountOperationFlag === 'copy') return this.$t('CopyToAsset')
+      if (this.accountOperationFlag === 'move') return this.$t('MoveToAsset')
       if (this.addTemplate) {
         return this.$t('AddAccountByTemplate')
       } else if (this.isUpdateAccount) {
@@ -466,6 +467,13 @@ export default {
     }
   },
   watch: {
+    showAddDialog(visible) {
+      if (!visible) {
+        this.accountOperationFlag = null
+        this.isUpdateAccount = false
+        this.addTemplate = false
+      }
+    },
     url(iNew) {
       this.tableConfig['url'] = iNew
       this.headerActions.exportOptions['url'] = iNew.replace(/(.*)accounts/, '$1account-secrets')
@@ -490,8 +498,6 @@ export default {
       Object.assign(this.account, account)
     },
     addAccountSuccess() {
-      this.accountOperationFlag = null
-      this.isUpdateAccount = false
       this.$refs.ListTable.reloadTable()
     },
     async getAssetDetail() {
@@ -522,7 +528,6 @@ export default {
 
       setTimeout(() => {
         this.showAddDialog = false
-        this.accountOperationFlag = null
       }, 800)
 
       setTimeout(() => {

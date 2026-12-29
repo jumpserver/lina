@@ -10,7 +10,7 @@
 <script lang="jsx">
 import { QuickActions } from '@/components'
 import AutoDetailCard from '@/components/Cards/DetailCard/auto.vue'
-import { openTaskPage } from '@/utils/jms/index'
+import { executeAccountAutomation } from '@/views/accounts/Automation/execute'
 import TwoCol from '@/layout/components/Page/TwoColPage.vue'
 import { accountMatchLabel } from '@/views/accounts/AccountChangeSecret/accountMatch'
 
@@ -39,15 +39,7 @@ export default {
             disabled: !this.$hasPerm('accounts.add_pushaccountexecution') || !this.object.is_active
           },
           callbacks: {
-            click: function () {
-              this.$axios
-                .post(`/api/v1/accounts/push-account-executions/`, {
-                  automation: this.object.id
-                })
-                .then((res) => {
-                  openTaskPage(res['task'])
-                })
-            }.bind(this)
+            click: () => executeAccountAutomation(this, this.object, 'push-account')
           }
         }
       ],

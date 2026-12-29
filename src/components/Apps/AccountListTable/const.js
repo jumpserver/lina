@@ -104,7 +104,6 @@ export const accountOtherActions = (vm) => {
         vm.account = row
         vm.iAsset = data
         vm.showUpdateSecretDialog = false
-        vm.accountCreateUpdateTitle = vm.$t('UpdateAccount')
         setTimeout(() => {
           vm.showUpdateSecretDialog = true
         })
@@ -165,7 +164,7 @@ export const accountOtherActions = (vm) => {
           !isDirectoryServiceAccount(row, vm)
         )
       },
-      type: 'primary',
+      type: 'danger',
       callback: ({ row }) => {
         vm.$axios
           .patch(`/api/v1/accounts/accounts/clear-secret/`, { account_ids: [row.id] })
@@ -208,7 +207,6 @@ export const accountOtherActions = (vm) => {
         return !vm.asset
       },
       callback: ({ row }) => {
-        vm.accountCreateUpdateTitle = vm.$t('CopyToOther')
         vm.accountOperationFlag = 'copy'
         vm.iAsset = vm.asset
         vm.account = row
@@ -231,7 +229,6 @@ export const accountOtherActions = (vm) => {
         return !vm.asset
       },
       callback: ({ row }) => {
-        vm.accountCreateUpdateTitle = vm.$t('MoveToOther')
         vm.accountOperationFlag = 'move'
         vm.iAsset = vm.asset
         vm.account = row

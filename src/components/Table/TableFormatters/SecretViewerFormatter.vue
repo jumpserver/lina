@@ -65,8 +65,7 @@ export default {
           hasEdit: true,
           defaultShow: false,
           showActionsOnHover: true,
-          secretFrom: 'cellValue', // fromCellValue or api,
-          actionLeft: false
+          secretFrom: 'cellValue' // fromCellValue or api
         }
       }
     }
@@ -134,9 +133,6 @@ export default {
           showOnHover: this.formatterArgs.showActionsOnHover
         }
       ]
-      if (this.formatterArgs.actionLeft) {
-        actions.reverse()
-      }
       return actions.filter((action) => action.has)
     },
     currentValue() {

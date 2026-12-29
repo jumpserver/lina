@@ -210,8 +210,8 @@
                 <el-button
                   v-if="actionLabel"
                   size="small"
-                  :class="{ 'settings-list__row-icon': actionIcon }"
-                  :text="!!actionIcon"
+                  :class="{ 'table-action-btn': actionIcon }"
+                  :type="actionIcon === 'action-delete' ? 'danger' : ''"
                   v-button-tooltip="actionIcon ? actionLabel : undefined"
                   :disabled="busy || pendingIds.includes(row.id) || disabled || row.disabled"
                   :loading="!actionLoading && pendingIds.includes(row.id)"
@@ -760,7 +760,7 @@ export default {
   min-height: 0;
   overflow: hidden;
 
-  :deep(.el-button) {
+  :deep(.el-button:not(.table-action-btn)) {
     flex: 0 0 auto;
     height: var(--settings-list-toolbar-height);
     min-height: var(--settings-list-toolbar-height);
@@ -1044,9 +1044,13 @@ export default {
 
 .settings-list__action :deep(.el-button) {
   position: relative;
-  height: 26px;
-  min-height: 26px;
-  padding: 0 8px;
+  margin: 0;
+
+  &:not(.table-action-btn) {
+    height: 26px;
+    min-height: 26px;
+    padding: 0 8px;
+  }
 
   // Replace the label visually while pending instead of widening the column.
   &.is-loading {
@@ -1063,31 +1067,12 @@ export default {
   }
 }
 
-.settings-list__action :deep(.el-button.settings-list__row-icon) {
-  aspect-ratio: 1;
-  padding: 0;
-  font-size: 13px;
-}
-
-.settings-list__action :deep(.settings-list__row-icon:enabled:hover) {
-  color: var(--el-color-primary);
-  background-color: var(--el-color-primary-light-9);
-}
-
-.settings-list__action :deep(.settings-list__row-icon--danger:enabled:hover),
-.settings-list--danger .settings-list__action :deep(.el-button:not(.is-disabled):hover) {
+.settings-list--danger
+  .settings-list__action
+  :deep(.el-button:not(.is-disabled, .table-action-btn):hover) {
   color: var(--el-color-danger);
   border-color: var(--el-color-danger-light-5);
   background-color: var(--el-color-danger-light-9);
-}
-
-.settings-list__action :deep(.settings-list__row-icon:first-child:enabled:not(.is-loading):active) {
-  background-color: var(--el-color-primary-light-8);
-  transition-duration: 0s;
-
-  .settings-list--danger & {
-    background-color: var(--el-color-danger-light-8);
-  }
 }
 
 .settings-list--danger-selection :deep(.el-checkbox__input:not(.is-disabled)) {
@@ -1377,6 +1362,7 @@ export default {
 
 @media (pointer: coarse) {
   .settings-list :deep(.el-button) {
+    --table-row-action-size: 44px;
     min-height: 44px;
   }
 

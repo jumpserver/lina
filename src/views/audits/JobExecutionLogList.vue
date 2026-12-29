@@ -74,9 +74,8 @@ export default {
               hasClone: false,
               extraActions: [
                 {
-                  title: this.$t('View'),
+                  title: this.$t('Output'),
                   name: 'logging',
-                  icon: 'action-view',
                   can: true,
                   type: 'primary',
                   callback: ({ row }) => {

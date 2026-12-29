@@ -5,7 +5,11 @@
         <div v-sanitize="tips" />
       </template>
       <span :class="status.classes" class="choices-formatter">
-        <StatusIcon v-if="formatterArgs.showIcon && icon" :icon="icon" />
+        <StatusIcon
+          v-if="formatterArgs.showIcon && icon"
+          :icon="icon"
+          :standalone="!formatterArgs.showText"
+        />
         <span v-if="formatterArgs.showText">{{ text }}</span>
       </span>
     </el-tooltip>

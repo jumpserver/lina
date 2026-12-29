@@ -292,6 +292,7 @@ export default {
               extraActions: [
                 {
                   name: 'Details',
+                  icon: 'action-record',
                   title: this.$t('Details'),
                   type: 'primary',
                   callback: ({ row }) => {
@@ -299,8 +300,8 @@ export default {
                   }
                 },
                 {
-                  name: 'View',
-                  title: this.$t('View'),
+                  name: 'log',
+                  title: this.$t('Log'),
                   type: 'primary',
                   callback: function (val) {
                     openTaskPage(val.row.id)

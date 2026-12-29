@@ -436,7 +436,6 @@ export default {
             width: '60px',
             formatterArgs: {
               compact: true,
-              squareButtons: true,
               hasUpdate: false,
               hasDelete: false,
               hasClone: false,
@@ -469,7 +468,6 @@ export default {
             width: '60px',
             formatterArgs: {
               compact: true,
-              squareButtons: true,
               hasUpdate: false,
               hasDelete: false,
               hasClone: false,
@@ -478,7 +476,6 @@ export default {
                   name: 'remove',
                   title: this.$t('Remove'),
                   showTip: false,
-                  hoverType: 'danger',
                   callback: ({ row }) => this.removeResources([row])
                 }
               ]

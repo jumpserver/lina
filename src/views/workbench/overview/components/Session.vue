@@ -75,6 +75,7 @@ export default {
               extraActions: [
                 {
                   name: 'connect',
+                  title: this.$t('Connect'),
                   type: 'primary',
                   callback: ({ row }) => {
                     const params = new URLSearchParams({

@@ -1,7 +1,7 @@
 <template>
   <span class="conform-td">
     <span v-if="iValue === statusMap.pending">
-      <el-dropdown trigger="click" @command="handleRisk">
+      <el-dropdown trigger="click" popper-class="action-dropdown" @command="handleRisk">
         <el-button
           v-button-tooltip="$t('Actions')"
           :aria-label="$t('Actions')"
@@ -15,6 +15,7 @@
             <el-dropdown-item
               v-for="item of iActions"
               :key="item.name"
+              :class="item.class"
               :command="item.name"
               :disabled="item.disabled"
             >
@@ -34,13 +35,14 @@
         <svg-icon icon-class="action-skip" />
       </el-button>
     </span>
-    <el-tooltip v-else :content="iLabel" class="platform-status">
-      <span v-if="iValue === statusMap.confirmed">
-        <svg-icon icon-class="tree-check" class="color-primary" />
-      </span>
-      <span v-else>
-        <svg-icon icon-class="action-skip" />
-      </span>
+    <el-tooltip v-else :content="iLabel">
+      <StatusIcon
+        v-if="iValue === statusMap.confirmed"
+        standalone
+        icon="tree-check"
+        class="color-primary"
+      />
+      <StatusIcon v-else standalone icon="action-skip" />
     </el-tooltip>
     <ProcessingDialog :visible="processing" />
   </span>
@@ -48,6 +50,8 @@
 
 <script>
 import BaseFormatter from './base.vue'
+import { prepareActionMenu } from '../actionMenu'
+import StatusIcon from './StatusIcon.vue'
 import ProcessingDialog from '@/components/Dialog/ProcessingDialog.vue'
 
 const statusMap = {
@@ -57,7 +61,7 @@ const statusMap = {
 }
 export default {
   name: 'ConfirmOrIgnoreFormatter',
-  components: { ProcessingDialog },
+  components: { ProcessingDialog, StatusIcon },
   extends: BaseFormatter,
   props: {
     formatterArgsDefault: {
@@ -94,7 +98,7 @@ export default {
       }
     },
     iActions() {
-      return this.getActions()
+      return prepareActionMenu(this.getActions())
     }
   },
   methods: {
@@ -174,15 +178,6 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.action.el-button--small {
-  cursor: pointer;
-  padding: 1px 4px;
-
-  &.confirm {
-    --el-button-text-color: var(--el-color-primary);
-  }
-}
-
 .action.ignore {
   margin-left: 2px;
 }

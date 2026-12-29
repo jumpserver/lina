@@ -113,7 +113,7 @@ export default {
                 {
                   name: 'useTemplate',
                   title: this.$t('TicketUseTemplate'),
-                  order: 1,
+                  primary: true,
                   type: 'primary',
                   has: this.isTemplate,
                   can: canOpen,

@@ -4,6 +4,7 @@
 
 <script>
 import DataActions from '@/components/Common/DataActions/index.vue'
+import { prepareActionMenu } from '@/components/Table/actionMenu'
 
 export default {
   name: 'ActionsGroup',
@@ -53,7 +54,7 @@ export default {
       const btn = {
         ...defaultBtn,
         ...this.moreActionBtn,
-        dropdown: this.moreActions || []
+        dropdown: prepareActionMenu(this.moreActions || [])
       }
       if (this.moreActionsTitle) {
         btn.title = this.moreActionsTitle

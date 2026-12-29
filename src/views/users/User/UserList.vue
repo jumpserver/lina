@@ -290,7 +290,7 @@ export default {
             }
           },
           actions: {
-            width: '90px',
+            width: '96px',
             formatterArgs: {
               hasDelete: hasDelete,
               canUpdate: ({ row }) => this.$hasPerm('users.change_user') && canEditUser(row),

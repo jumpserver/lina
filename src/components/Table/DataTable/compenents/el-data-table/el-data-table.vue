@@ -306,6 +306,7 @@ import { isColumnDraggable } from '@/components/Table/AutoDataTable/column-order
 import {
   getColumnDivider,
   getColumnFitWidth,
+  getColumnMinWidth,
   getColumnWidthLimit,
   getColumnWidthPreview,
   getSelectionColumnWidth,
@@ -1368,10 +1369,13 @@ export default {
       event.preventDefault()
       const { width: startWidth } = header.getBoundingClientRect()
       const originalWidth = column.width
+      // Measure once per gesture. An already constrained pinned column must
+      // not jump wider on a stationary click or double click.
+      const minimum = Math.min(startWidth, getColumnMinWidth(header))
       const limit = Math.max(startWidth, getColumnWidthLimit(header))
       const preview = !this.tableAttrs.fit && getColumnWidthPreview(header, startWidth)
       const widthAt = (e) =>
-        Math.min(limit, Math.max(30, Math.round(startWidth + e.clientX - event.clientX)))
+        Math.min(limit, Math.max(minimum, Math.round(startWidth + e.clientX - event.clientX)))
       let frame
       let width = startWidth
       let moved = false

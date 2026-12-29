@@ -28,6 +28,7 @@ export default {
       detailDrawer: () => import('@/views/accounts/AccountPush/ExecutionDetail/index.vue'),
       customActions: {
         name: 'record',
+        primary: true,
         title: this.$t('Record'),
         can: this.$hasPerm('accounts.view_pushsecretrecord'),
         callback: function ({ row }) {

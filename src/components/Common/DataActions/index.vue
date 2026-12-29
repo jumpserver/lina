@@ -3,6 +3,7 @@
     <template v-for="action in iActions" :key="action.name">
       <el-dropdown
         v-if="action.dropdown"
+        :ref="(dropdown) => (action.menuInstance = dropdown)"
         v-button-tooltip="action.tip || (!action.title && action.ariaLabel)"
         v-show="
           action.dropdown.length > 0 || (action.split && typeof action.callback === 'function')
@@ -37,9 +38,10 @@
           v-else
           :ref="(button) => (action.triggerElement = button?.$el)"
           :aria-label="action.ariaLabel"
-          :class="action.name"
+          :class="[action.name, action.buttonClass]"
           :size="size"
           class="more-action"
+          @keydown.esc="closeMenuOnEscape($event, action.menuInstance)"
         >
           <Icon v-if="action.icon" :icon="action.icon" class="pre-icon" />
           <span v-if="action.title" class="action-label">
@@ -122,7 +124,7 @@
         v-button-tooltip="action.tip || action.title"
         v-bind="cleanButtonAction(action)"
         :aria-label="action.ariaLabel || action.title || action.tip"
-        :class="action.name"
+        :class="[action.name, action.buttonClass]"
         :size="size"
         class="action-item is-icon-only"
         @click="handleClick(action, $event)"
@@ -154,12 +156,15 @@
 <script>
 import { toSentenceCase } from '@/utils/common/index'
 import Icon from '@/components/Widgets/Icon/index.vue'
+import { useCopyFeedback } from '@/components/Common/CopyButton/useCopyFeedback'
+import { closeMenuOnEscape } from '@/components/Table/actionMenu'
 
 export default {
   name: 'DataActions',
   components: {
     Icon
   },
+  setup: useCopyFeedback,
   props: {
     grouped: {
       type: Boolean,
@@ -184,6 +189,7 @@ export default {
     }
   },
   methods: {
+    closeMenuOnEscape,
     actionsHasIcon(actions) {
       return actions.some((action) => action.icon || action.iconSrc)
     },
@@ -210,7 +216,8 @@ export default {
       if (!callback) {
         callback = defaultCallback
       }
-      return callback(option, dropdown.triggerElement)
+      const invoke = () => callback(option, dropdown.triggerElement)
+      return option.isCopy ? this.runCopy(invoke) : invoke()
     },
     toSentenceCase(s) {
       return toSentenceCase(s)
@@ -223,7 +230,9 @@ export default {
         event.currentTarget?.blur?.()
       }
       if (action && action.callback) {
-        action.callback(action)
+        const invoke = () => action.callback(action, event?.currentTarget)
+        if (action.isCopy) this.runCopy(invoke)
+        else invoke()
       } else {
         this.$log.debug('No callback found')
       }
@@ -280,6 +289,10 @@ export default {
         if (action.dropdown) {
           action.popperClass = [action.popperClass, 'action-dropdown'].filter(Boolean).join(' ')
           action.dropdown = this.cleanActions(action.dropdown)
+        }
+        if (this.copied && (action.isCopy || action.dropdown?.some((item) => item.isCopy))) {
+          action.icon = 'tree-check'
+          if (action.isCopy) action.title = this.$t('CopySuccess')
         }
         cleanedActions.push(action)
       }
