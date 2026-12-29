@@ -140,8 +140,9 @@ export default {
     }
     const assetTreeAmountUrl = isAssetNodeTree ? this.treeAmountUrl : ''
     const searchAssetTree = isAssetNodeTree
-      ? ({ keyword, limit, signal, target }) =>
+      ? ({ keyword, limit, signal, target, requestOptions }) =>
           this.$axios.get(NODE_ASSET_SEARCH_URL, {
+            ...requestOptions,
             params: {
               limit,
               search: keyword,

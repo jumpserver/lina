@@ -39,7 +39,6 @@ import { withNameOptions } from './nameOptions'
 
 export default {
   name: 'AutoDataSearch',
-  inject: { getProtocolOptions: { default: null } },
   components: {
     TagSearch
   },
@@ -87,7 +86,7 @@ export default {
   },
   computed: {
     searchOptions() {
-      return withNameOptions(this.internalOptions, this.url, this.$store, this.getProtocolOptions)
+      return withNameOptions(this.internalOptions, this.url)
     },
     hasTags() {
       if (Array.isArray(this.tags)) {
@@ -206,10 +205,12 @@ export default {
           context,
           listUrl: this.url?.split('?')[0],
           custom: field.custom === true,
+          exactParam: field.exact_param,
           conjoined: field.conjoined === true,
           exclude: field.exclude,
           allowOr: this.localData || field.allow_or === true,
           displayOptions: field.display_options,
+          suggestions: field.suggestions,
           scope: field.scope,
           helpText: field.help_text,
           label: this.fieldLabels[name] || field.label,

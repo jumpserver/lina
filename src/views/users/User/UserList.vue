@@ -427,35 +427,7 @@ export default {
       'currentUserIsSuperAdmin'
     ])
   },
-  mounted() {
-    this.setRolesFilter()
-  },
   methods: {
-    setRolesFilter() {
-      const roleTypes = [
-        {
-          name: 'system-roles',
-          perm: 'systemrole'
-        },
-        {
-          name: 'org-roles',
-          perm: 'orgrole'
-        }
-      ]
-      for (const roleType of roleTypes) {
-        if (this.$hasPerm(`rbac.${roleType.perm}`)) {
-          this.$axios.get(`/api/v1/rbac/${roleType}/`).then((roles) => {
-            const fieldName = roleType.name.replace('-', '_')
-            this.tableConfig.columnsMeta[fieldName].filters = roles.map((r) => {
-              return {
-                text: r['display_name'],
-                value: r.id
-              }
-            })
-          })
-        }
-      }
-    },
     removeUserFromOrg({ row, reload }) {
       this.$confirm(this.$t('RemoveWarningMsg') + ' ' + row.name + ' ?', this.$tc('Info'), {
         type: 'warning'

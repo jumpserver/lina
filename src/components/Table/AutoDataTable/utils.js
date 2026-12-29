@@ -14,7 +14,7 @@ import {
 } from '@/components/Table/TableFormatters'
 import LabelsFormatter from '@/components/Table/TableFormatters/LabelsFormatter.vue'
 import { getDisplayValue } from '@/components/Table/TableFormatters/displayValue'
-import { columnMultiLookup, isProtocolFilter } from '../columnFilters.js'
+import { columnMultiLookup } from '../columnFilters.js'
 
 const textDisplayWidthCache = new Map()
 const primaryColumnNames = ['id', 'name']
@@ -109,10 +109,7 @@ export function getColumnHeaderFloorWidth(col) {
   }
   const cellHorizontalPadding = 24
   const sortWidth = col.sortable ? 24 : 0
-  const filterWidth =
-    col.filters?.length || col.platformFilter || col.protocolFilter || col.prop === 'labels'
-      ? 18
-      : 0
+  const filterWidth = col.filters?.length || col.remoteFilter || col.prop === 'labels' ? 18 : 0
   const helpTipWidth = col.helpTip ? 18 : 0
   const pinWidth = 32
   return Math.ceil(
@@ -164,11 +161,10 @@ export function getAmountColumnWidth(col) {
 }
 
 export class TableColumnsGenerator {
-  constructor(config, meta, filters = {}, getProtocolOptions) {
+  constructor(config, meta, filters = {}) {
     this.config = config
     this.meta = meta
     this.filters = filters
-    this.getProtocolOptions = getProtocolOptions
   }
 
   // dynamicActionWidth() {
@@ -568,15 +564,22 @@ export class TableColumnsGenerator {
         value: typeof value === 'boolean' ? (value ? 'True' : 'False') : value
       }))
       col.sortable = false
-    } else if (col.prop === 'platform' && filter.operators?.includes('exact')) {
-      col.platformFilter = true
-    } else if (this.getProtocolOptions && isProtocolFilter(col.prop, filter)) {
-      col.protocolFilter = this.getProtocolOptions
     } else {
-      return col
+      // An empty filters array opts a relation column (e.g. roles) into the
+      // existing header menu. Suggestions for other fields stay in search.
+      const source =
+        filter.display_options?.find((option) => option.name === 'name')?.suggestions ||
+        filter.suggestions
+      if (!source) return col
+      const exact =
+        filter.operators?.includes('exact') &&
+        (source.kind === 'platform' || Array.isArray(col.filters))
+      if (!exact && source.kind !== 'protocol_pairs') return col
+      col.remoteFilter = { source, labels: new Map() }
     }
     col.multiLookup =
-      col.protocolFilter && filter.operators.includes('icontains_any')
+      col.remoteFilter?.source.kind === 'protocol_pairs' &&
+      filter.operators?.includes('icontains_any')
         ? 'csv'
         : columnMultiLookup(filter)
     col['column-key'] = col.prop

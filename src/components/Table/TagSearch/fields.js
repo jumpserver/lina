@@ -51,12 +51,9 @@ export function operators(field) {
     if (!Array.isArray(field.operators)) return ['exact']
     return ['exact', 'in'].filter((op) => field.operators.includes(op))
   }
-  if (field.exclude && field.operators?.includes('exact')) {
-    return field.operators.filter((op) => op === 'exact' || op === 'in')
-  }
   if (Array.isArray(field.operators)) return field.operators
-  // Older metadata didn't declare lookup capabilities.
-  return isChoice(field)
+  // Only use contains for an exclusion if its own filter advertises it.
+  return field.exclude || isChoice(field)
     ? ['exact', 'in']
     : [...Object.keys(symbols), 'icontains_any', 'icontains_all', 'in']
 }
@@ -148,6 +145,22 @@ function orderResourceId(fields, searchFields = []) {
   fields.splice(end > 0 ? end : fields.length, 0, id)
 }
 
+function withChoices(field) {
+  // A remote result page is only a set of suggestions. Do not turn text
+  // filters into closed enums or lose the values of already selected terms.
+  const { catalogue, children } = field
+  const items = catalogue?.items || children
+  if (!items?.length && !catalogue?.selected.size) return field
+  const visible = new Map(items.map((item) => [String(item.value), item]))
+  const values = [...visible.values()]
+  if (!catalogue) return { ...field, children: values, choiceNames: searchNames(values) }
+  const known = new Map(catalogue.selected)
+  for (const [key, item] of visible) {
+    if (!known.has(key)) known.set(key, item)
+  }
+  return { ...field, candidates: values, choiceNames: searchNames([...known.values()]) }
+}
+
 export function searchFields(options, config = {}) {
   const fields = []
   const defaultSymbols = new Map()
@@ -155,14 +168,11 @@ export function searchFields(options, config = {}) {
     if (field.value === 'search') continue
     const [mode] = matchingModes(field)
     if (!mode) continue
-    const items = field.children || field.catalogue?.items
-    if (items?.length) {
-      // Different platform families may advertise the same choice twice.
-      const values = [...new Map(items.map((item) => [String(item.value), item])).values()]
-      const options = field.children ? { children: values } : { suggestions: values }
-      fields.push({ ...field, ...options, choiceNames: searchNames(values) })
-    } else fields.push(field)
-    defaultSymbols.set(field.value, fieldSymbol(field.value, mode.operator, isChoice(field)))
+    fields.push(withChoices(field))
+    defaultSymbols.set(
+      field.value,
+      fieldSymbol(field.value, mode.operator, isChoice(field) && !field.exclude)
+    )
   }
   const keyword = {
     value: 'search',
@@ -179,7 +189,6 @@ export function searchFields(options, config = {}) {
     if (!byKey.has(positive) || byKey.get(positive).exclude) continue
     pairs.set(positive, field.value)
     pairs.set(field.value, positive)
-    defaultSymbols.set(field.value, '-')
   }
   const { names, labels } = searchNames(fields, [keyword])
   for (const field of fields) {
@@ -197,7 +206,7 @@ export function searchFields(options, config = {}) {
       continue
     }
     for (const option of field.displayOptions) {
-      const variant = {
+      let variant = {
         ...field,
         displayName: option.name,
         label: option.label,
@@ -205,10 +214,11 @@ export function searchFields(options, config = {}) {
         operators: option.operators || field.operators,
         allowExclude: option.allow_exclude === true
       }
-      if (field.catalogue && option.name !== 'name') {
-        delete variant.catalogue
-        delete variant.suggestions
+      if (field.catalogue !== option.catalogue) {
         delete variant.choiceNames
+        delete variant.candidates
+        variant.catalogue = option.catalogue
+        variant = withChoices(variant)
       }
       const [mode] = matchingModes(variant)
       if (!mode) continue

@@ -91,7 +91,6 @@ import { computed, inject, provide, useTemplateRef } from 'vue'
 import IBox from '@/components/Common/IBox/index.vue'
 import TableAction from './TableAction/index.vue'
 import AutoDataTable from '../AutoDataTable/index.vue'
-import { protocolOptions } from '../AutoDataSearch/nameOptions'
 import { getSelectionColumnWidth } from '../AutoDataTable/column-width'
 import TableSkeleton from '../TableSkeleton.vue'
 import { conflictKeys, fieldKey, fieldKeys, matchingModes } from '../TagSearch/expression'
@@ -100,11 +99,10 @@ import { useListTableViewport } from './useListTableViewport'
 import { usePageSearch } from '../usePageSearch'
 import { useTableMetadata } from '../useTableMetadata'
 import {
-  columnChoices,
   columnFilterCondition,
   columnFilterParams,
   countColumnAlternatives,
-  loadColumnChoices
+  validColumnValues
 } from '../columnFilters.js'
 import { orGroups } from '../TagSearch/fields.js'
 import { compileAlternatives, maxOrTerms } from '../TagSearch/logic.js'
@@ -145,8 +143,6 @@ export default {
   ],
   provide() {
     return {
-      // The header and search editor share one lazy catalogue per list URL.
-      getProtocolOptions: () => this.protocolCatalogue,
       // A new editor submission replaces standalone filters on the same keys.
       columnOrTermCount: (replaced) => countColumnAlternatives(this.columnParams.groups, replaced)
     }
@@ -293,9 +289,6 @@ export default {
         ...this.columnQuery
       }
     },
-    protocolCatalogue() {
-      return protocolOptions(this.tableUrl)
-    },
     staticSearchFields() {
       const fields = new Set()
       for (const field of this.searchFields) {
@@ -317,7 +310,7 @@ export default {
         // A relation header shows the selected resource label. Its legacy
         // combined name/ID label is only for clients without display options.
         const name =
-          (!column?.platformFilter && !field?.displayOptions?.length && field?.label) ||
+          (!column?.remoteFilter && !field?.displayOptions?.length && field?.label) ||
           column?.label ||
           key
         return columnFilterCondition(column, key, name, value, this.$store, this.$t)
@@ -705,7 +698,6 @@ export default {
       const columns = {}
       for (const { key, value } of preset?.columnFilters || []) {
         const column = available.find((col) => col.prop === key)
-        if (!(await loadColumnChoices(column, this.$store))) return false
         const values = Array.isArray(value) ? value : [value]
         if (
           Array.isArray(value) &&
@@ -713,8 +705,7 @@ export default {
         ) {
           return false
         }
-        const choices = new Set(columnChoices(column, this.$store).map((option) => option.value))
-        if (!values.every((item) => choices.has(item))) return false
+        if (!validColumnValues(column, values)) return false
         columns[key] = value
       }
       if (!this.validColumnSelection(columns, preset?.tagConditions || [])) return false

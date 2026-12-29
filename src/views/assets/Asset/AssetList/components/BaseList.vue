@@ -190,6 +190,7 @@ export default {
         can: !this.$store.getters.currentOrgIsRoot,
         callback: actions.onCreate,
         dropdown: this.platformShortcuts,
+        onDropdownOpen: this.loadPlatforms,
         dropdownEmptyText: this.loadingPlatforms
           ? this.$t('Loading')
           : this.platformLoadFailed
@@ -201,6 +202,9 @@ export default {
     }
   },
   watch: {
+    showPlatform(visible) {
+      if (visible) this.loadPlatforms()
+    },
     reloadRevision() {
       this.reloadTable()
     },
@@ -219,12 +223,6 @@ export default {
     $route() {
       clearAssetPageContext(this)
     }
-  },
-  created() {
-    this.loadPlatforms()
-  },
-  activated() {
-    this.loadPlatforms()
   },
   deactivated() {
     clearAssetPageContext(this)

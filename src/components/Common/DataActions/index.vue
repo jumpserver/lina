@@ -21,6 +21,7 @@
         :placement="action.placement || 'bottom-start'"
         @click="handleClick(action)"
         @command="handleDropdownCallback"
+        @visible-change="(visible) => visible && action.onDropdownOpen?.()"
       >
         <span
           v-if="action.split"
