@@ -6249,7 +6249,8 @@
     "VariablesAndCredentials": "변수 및 자격 증명",
     "ExecutionQueue": "실행 대기열",
     "SwitchAccount": "계정 전환",
-    "ClearPending": "대기 항목 삭제 ({count})"
+    "ClearPending": "대기 항목 삭제 ({count})",
+    "RecentSelections": "최근 선택"
   },
   "FileTransferResults": "전송 결과"
 }

@@ -6247,7 +6247,8 @@
     "VariablesAndCredentials": "Variables y credenciales",
     "ExecutionQueue": "Cola de ejecución",
     "SwitchAccount": "Cambiar de cuenta",
-    "ClearPending": "Quitar pendientes ({count})"
+    "ClearPending": "Quitar pendientes ({count})",
+    "RecentSelections": "Selecciones recientes"
   },
   "FileTransferResults": "Resultados de la transferencia"
 }

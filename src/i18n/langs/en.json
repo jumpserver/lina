@@ -6272,7 +6272,8 @@
     "VariablesAndCredentials": "Variables and credentials",
     "ExecutionQueue": "Execution queue",
     "SwitchAccount": "Switch account",
-    "ClearPending": "Clear pending ({count})"
+    "ClearPending": "Clear pending ({count})",
+    "RecentSelections": "Recent selections"
   },
   "FileTransferResults": "Transfer results"
 }

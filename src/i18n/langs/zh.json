@@ -6272,7 +6272,8 @@
     "VariablesAndCredentials": "变量与凭据",
     "ExecutionQueue": "执行队列",
     "SwitchAccount": "切换账号",
-    "ClearPending": "清除待处理（{count}）"
+    "ClearPending": "清除待处理（{count}）",
+    "RecentSelections": "最近选择"
   },
   "FileTransferResults": "传输结果"
 }

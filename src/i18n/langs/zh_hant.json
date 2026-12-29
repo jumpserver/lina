@@ -6251,7 +6251,8 @@
     "VariablesAndCredentials": "變數與憑據",
     "ExecutionQueue": "執行佇列",
     "SwitchAccount": "切換帳號",
-    "ClearPending": "清除待處理（{count}）"
+    "ClearPending": "清除待處理（{count}）",
+    "RecentSelections": "最近選擇"
   },
   "FileTransferResults": "傳輸結果"
 }

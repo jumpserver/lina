@@ -128,6 +128,36 @@
       />
     </template>
     <slot />
+    <el-dropdown
+      v-if="!inventory && !modelValue.length && recent.length"
+      class="recent-picker"
+      trigger="click"
+      :disabled="disabled || refreshing"
+      @command="restore"
+    >
+      <el-button link icon="Clock" :loading="refreshing" :disabled="disabled">
+        {{ $t('OpsJobConsole.RecentSelections') }}
+        <el-icon><ArrowDown /></el-icon>
+      </el-button>
+      <template #dropdown>
+        <el-dropdown-menu>
+          <el-dropdown-item v-for="(group, index) in recent" :key="index" :command="group">
+            <span class="recent-group">
+              <span class="text-overflow">{{
+                group
+                  .slice(0, 3)
+                  .map((row) => row.name)
+                  .join(', ')
+              }}</span>
+              <small>{{ $t('OpsInventory.AssetsCount', { count: group.length }) }}</small>
+              <small class="text-overflow">{{
+                [...new Set(group.map((row) => row.account || $t('SelectAccount')))].join(', ')
+              }}</small>
+            </span>
+          </el-dropdown-item>
+        </el-dropdown-menu>
+      </template>
+    </el-dropdown>
     <footer v-if="inventory" class="direct-switch">
       <el-button text icon="Switch" :disabled="disabled" @click="$emit('direct')">
         {{ $t('OpsInventory.InlineTargets') }}
@@ -167,6 +197,7 @@
 </template>
 
 <script>
+import { recentSelections, rememberSelection, selectionKey } from './recent'
 import Dialog from '@/components/Dialog'
 import QuickTargetPanel from './QuickTargetPanel.vue'
 import ExecutionTargetPicker from '../ExecutionTargets/index.vue'
@@ -183,6 +214,7 @@ export default {
   emits: ['update:modelValue', 'resolving', 'direct'],
   data() {
     return {
+      recent: [],
       options: {},
       request: null,
       failed: false,
@@ -195,6 +227,10 @@ export default {
     }
   },
   computed: {
+    historyKey() {
+      const scope = this.$store?.state?.opsWorkspace
+      return selectionKey(this.$store?.getters.currentUser?.id, scope?.orgId, scope?.currentRef)
+    },
     refreshing() {
       return !!this.request
     },
@@ -237,6 +273,12 @@ export default {
     }
   },
   watch: {
+    historyKey: {
+      immediate: true,
+      handler(key) {
+        this.recent = recentSelections(key)
+      }
+    },
     action: 'refresh',
     query: 'firstPage',
     onlyPending: 'firstPage',
@@ -257,6 +299,70 @@ export default {
     this.request?.abort()
   },
   methods: {
+    saveSelection(rows) {
+      this.recent = rememberSelection(this.historyKey, rows)
+      this.$emit('update:modelValue', rows)
+    },
+    async restore(group) {
+      if (
+        this.disabled ||
+        this.refreshing ||
+        this.inventory ||
+        this.modelValue.length ||
+        !this.recent.includes(group)
+      ) {
+        return
+      }
+      const key = this.historyKey
+      const controller = new AbortController()
+      this.request = controller
+      this.$emit('resolving', true)
+      try {
+        const { refs, options } = await this.loadAccounts(
+          group.map((row) => row.id),
+          controller.signal
+        )
+        if (
+          controller.signal.aborted ||
+          key !== this.historyKey ||
+          this.disabled ||
+          this.inventory ||
+          this.modelValue.length
+        ) {
+          return
+        }
+        const rows = group
+          .filter((row) => refs[row.id])
+          .map(({ id, account, checked }) => ({
+            id,
+            ...refs[id],
+            checked,
+            account: options[id]?.includes(account) ? account : ''
+          }))
+        if (rows.length < group.length) {
+          this.$message.warning(this.$t('ExcludeAsset') + ' · ' + (group.length - rows.length))
+        }
+        if (rows.length) this.add(rows, options)
+      } catch {
+        if (!controller.signal.aborted && key === this.historyKey) {
+          this.$message.error(this.$t('OpsInventory.AccountCheckFailed'))
+        }
+      } finally {
+        if (this.request === controller) this.request = null
+        this.$emit('resolving', false)
+      }
+    },
+    loadAccounts(assets, signal) {
+      return this.$axios.post(
+        '/api/v1/ops/quick-accounts/',
+        {
+          assets,
+          accounts: [],
+          action: this.action
+        },
+        { signal, disableFlashErrorMsg: true }
+      )
+    },
     accountTitle(row) {
       if (!row.account) return this.$t('SelectAccount')
       return this.pending.has(row.id)
@@ -272,24 +378,19 @@ export default {
       this.query = ''
       this.onlyPending = false
       const nextPage = Math.floor(this.modelValue.length / this.pageSize) + 1
-      this.$emit('update:modelValue', [
-        ...this.modelValue,
-        ...targets.map((row) => ({ ...row, checked: true }))
-      ])
+      this.saveSelection([...this.modelValue, ...targets.map((row) => ({ checked: true, ...row }))])
       this.$nextTick(() => {
         this.page = nextPage
       })
     },
     update(row, patch) {
-      this.$emit(
-        'update:modelValue',
+      this.saveSelection(
         this.modelValue.map((item) => (item.id === row.id ? { ...item, ...patch } : item))
       )
     },
     toggleFiltered(checked) {
       const ids = new Set(this.filtered.map((row) => row.id))
-      this.$emit(
-        'update:modelValue',
+      this.saveSelection(
         this.modelValue.map((row) => (ids.has(row.id) ? { ...row, checked } : row))
       )
     },
@@ -319,15 +420,7 @@ export default {
       this.request = controller
       try {
         // Keep the rows and their checked state intact while validating the new action.
-        const { options } = await this.$axios.post(
-          '/api/v1/ops/quick-accounts/',
-          {
-            assets: this.ids,
-            accounts: [],
-            action: this.action
-          },
-          { signal: controller.signal, disableFlashErrorMsg: true }
-        )
+        const { options } = await this.loadAccounts(this.ids, controller.signal)
         if (!controller.signal.aborted) this.options = options
       } catch {
         if (!controller.signal.aborted) this.failed = true
@@ -340,6 +433,33 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.recent-picker {
+  align-self: center;
+  padding-bottom: 14px;
+  .el-button {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--el-text-color-regular);
+    &:hover {
+      color: var(--el-color-primary);
+    }
+  }
+}
+.recent-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+  width: min(240px, 70vw);
+  padding: 4px 0;
+  line-height: 20px;
+  small {
+    color: var(--el-text-color-secondary);
+  }
+  small:last-child {
+    grid-column: 1 / -1;
+  }
+}
 .target-picker {
   width: auto;
   margin: 0;

@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { parse } from '@vue/compiler-sfc'
 import { nextTick, ref } from 'vue'
+import * as recent from '../src/views/ops/QuickRun/recent.js'
 import { watchAccounts } from '../src/views/ops/ExecutionTargets/accountCheck.js'
 import * as Targets from '../src/utils/jms/targets.js'
 import { poolAssetsUrl } from '../src/views/ops/Workspace/poolAssets.js'
@@ -34,6 +35,7 @@ const rangeEditor = await component('Inventory/components/TargetRanges', {
 
 const quickPanel = await component('QuickRun/QuickTargetPanel')
 const quickList = await component('QuickRun/QuickAssetList', {
+  ...recent,
   ExecutionTargetPicker: {}, Dialog: {}, QuickTargetPanel: quickPanel
 })
 
@@ -2337,4 +2339,52 @@ test('a stale account refresh cannot replace upload choices or silently reassign
   assert.equal(vm.modelValue, rows)
   assert.equal(vm.modelValue[0].account, 'deploy')
   assert.deepEqual([...vm.pending], ['web'])
+})
+
+test('quick selections keep three distinct manual groups by user, organization and workspace', (t) => {
+  const storage = new Map()
+  const previous = globalThis.window
+  globalThis.window = { localStorage: { getItem: key => storage.get(key), setItem: (key,value) => storage.set(key,value) } }
+  t.after(() => { if (previous) globalThis.window = previous; else delete globalThis.window })
+  const key = recent.selectionKey('me', 'org', 'personal')
+  const row = id => ({ id, name: id, account: 'ops', checked: true, address: 'not stored', secret: 'never' })
+  for (const id of ['web','db','cache','edge']) recent.rememberSelection(key,[row(id)])
+  recent.rememberSelection(key,[{...row('db'), account: 'deploy'}])
+  const groups = recent.recentSelections(key)
+  assert.deepEqual(groups.map(g => g[0].id), ['db','edge','cache'])
+  assert.deepEqual(groups[0], [{ id: 'db', name: 'db', account: 'deploy', checked: true }])
+  for (const scope of [['me','org','team'], ['me','other','personal'], ['other','org','personal'], ['', 'org','personal']]) {
+    assert.deepEqual(recent.recentSelections(recent.selectionKey(...scope)), [])
+  }
+  storage.set(key,'not JSON')
+  assert.deepEqual(recent.recentSelections(key), [])
+})
+
+test('recent restore rechecks action grants, uses fresh references and never replaces a revoked username', async () => {
+  const vm = quickAssets()
+  vm.$store = { state: { opsWorkspace: { orgId:'org', currentRef:'team' } }, getters: { currentUser: {id:'me'} } }
+  vm.action = 'upload'
+  const group = ['web','db','gone'].map(id => ({ id, name: id, account: 'ops', checked: id !== 'db' }))
+  vm.recent = [group]
+  const calls = []
+  vm.$emit = (event, value) => { calls.push(event); if (event === 'update:modelValue') vm.modelValue = value }
+  vm.$message = {warning: () => calls.push('warning')}
+  vm.$t = key => key
+  vm.$axios = { post: async (url,data) => {
+    assert.equal(url, '/api/v1/ops/quick-accounts/')
+    assert.deepEqual(data, {assets: ['web','db','gone'], action: 'upload', accounts: []})
+    return { options: {web:['root'],db:['ops']}, refs: {web:{name:'Web'},db:{name:'DB'}} }
+  } }
+  const stale = vm.restore(group)
+  vm.$store.state.opsWorkspace.currentRef = 'personal'
+  await stale
+  assert.deepEqual(vm.modelValue, [])
+  vm.$store.state.opsWorkspace.currentRef = 'team'
+  await vm.restore(group)
+  assert.deepEqual(vm.modelValue, [
+    {id:'web',name:'Web',account:'',checked:true},
+    {id:'db',name:'DB',account:'ops',checked:false}
+  ])
+  assert.deepEqual([...vm.pending], ['web'])
+  assert.deepEqual(calls, ['resolving','resolving','resolving','warning','update:modelValue','resolving'])
 })

@@ -6253,7 +6253,8 @@
     "VariablesAndCredentials": "変数と認証情報",
     "ExecutionQueue": "実行キュー",
     "SwitchAccount": "アカウントを切り替え",
-    "ClearPending": "保留中の項目を削除（{count}）"
+    "ClearPending": "保留中の項目を削除（{count}）",
+    "RecentSelections": "最近の選択"
   },
   "FileTransferResults": "転送結果"
 }

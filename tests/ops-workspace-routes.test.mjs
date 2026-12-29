@@ -7,6 +7,7 @@ import { compile } from '@vue/compiler-dom'
 import { parse } from '@vue/compiler-sfc'
 import { ElMenu, ElMenuItem, ElScrollbar, ElSegmented, ID_INJECTION_KEY } from 'element-plus'
 import { renderToString } from '@vue/server-renderer'
+import * as recent from '../src/views/ops/QuickRun/recent.js'
 import * as opsWorkspace from '../src/utils/jms/opsWorkspace.js'
 import * as jobSections from '../src/views/ops/Job/sections.js'
 import { previewGroupRows, previewHostsOf } from '../src/utils/jms/targets.js'
@@ -511,6 +512,7 @@ test('execution lists keep the page heading only outside workspace tabs', async 
 
 test('quick inventory keeps the small selector available for empty, loaded and blocked inventories', async () => {
   const list = await menuComponent('views/ops/QuickRun/QuickAssetList', {
+    ...recent,
     QuickTargetPanel: await menuComponent('views/ops/QuickRun/QuickTargetPanel'),
     Dialog: stub, ExecutionTargetPicker: props => Vue.h('button', props['button-label'])
   })

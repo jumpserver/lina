@@ -6249,7 +6249,8 @@
     "VariablesAndCredentials": "Biến và thông tin xác thực",
     "ExecutionQueue": "Hàng đợi thực thi",
     "SwitchAccount": "Chuyển tài khoản",
-    "ClearPending": "Xóa mục đang chờ ({count})"
+    "ClearPending": "Xóa mục đang chờ ({count})",
+    "RecentSelections": "Lựa chọn gần đây"
   },
   "FileTransferResults": "Kết quả chuyển file"
 }
