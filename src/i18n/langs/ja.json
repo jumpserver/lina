@@ -6242,5 +6242,6 @@
     "UseProject": "プロジェクトを使用",
     "DefaultEntry": "既定のエントリーファイル",
     "ScriptEntries": "対象ホストでスクリプト（.sh、.bash、.py、.ps1）を1つ実行します。"
-  }
+  },
+  "FileTransferResults": "転送結果"
 }

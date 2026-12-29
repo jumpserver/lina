@@ -32,7 +32,11 @@
       @submit="execute"
     />
     <section class="command-card">
-      <CodeEditor ref="editor" v-model="command" :options="cmOptions" :toolbar="toolbar" />
+      <CodeEditor ref="editor" v-model="command" :options="cmOptions" :toolbar="toolbar">
+        <template #toolbar-prefix>
+          <slot name="account" />
+        </template>
+      </CodeEditor>
       <RunActions
         :running="isRunning"
         :checking="checking"
@@ -127,7 +131,7 @@ export default {
       timeout: -1,
       runOptions: { forks: 0, verbosity: 0 },
       cmOptions: {
-        height: 'clamp(150px, 100dvh - 630px, 300px)',
+        height: 'clamp(150px, 50dvh - 205px, 520px)',
         mode: 'shell'
       },
       toolbar: {
@@ -661,16 +665,42 @@ export default {
   overflow: auto;
   .command-card {
     min-width: 0;
-    padding: 14px 16px;
+    padding: 16px 20px;
     background: var(--panel-background-color);
     border: 1px solid var(--color-border);
     border-radius: 4px;
   }
 
+  .command-card :deep(.form-content) {
+    flex-basis: 0;
+    .account-field {
+      flex: 1 1 130px;
+      max-width: 220px;
+    }
+    .el-form-item.toolbar-field .el-form-item__label {
+      min-height: 18px;
+      height: 18px;
+      margin: 0 0 6px;
+      padding: 0 !important;
+      line-height: 18px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--el-text-color-regular);
+    }
+  }
+  @container quick (max-width: 650px) {
+    .command-card :deep(.form-content) {
+      .account-field,
+      .el-form-item.toolbar-field {
+        flex-basis: 110px;
+      }
+    }
+  }
   .xterm-container {
     flex: 1;
-    min-height: 240px;
+    min-height: 180px;
     overflow: hidden;
+    background: var(--panel-background-color);
     border: 1px solid var(--color-border);
     border-radius: 4px;
 
@@ -688,6 +718,9 @@ export default {
   .ops-quick-run-pane {
     flex: none;
     overflow: visible;
+    .command-card {
+      padding: 14px;
+    }
     .xterm-container {
       flex: none;
       height: 280px;

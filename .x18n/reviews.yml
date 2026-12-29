@@ -6311,6 +6311,16 @@ sources:
     fr: 1cb860afb1e8f7
     pt_br: 1cb860afb1e8f7
     vi: 1cb860afb1e8f7
+  FileTransferResults:
+    es: 13d12611b20a27
+    fr: 13d12611b20a27
+    ja: 13d12611b20a27
+    ko: 13d12611b20a27
+    pt_br: 13d12611b20a27
+    ru: 13d12611b20a27
+    vi: 13d12611b20a27
+    zh: 13d12611b20a27
+    zh_hant: 13d12611b20a27
   Filter:
     es: 171eb1130c5a9b
     fr: 171eb1130c5a9b

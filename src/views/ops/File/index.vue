@@ -10,18 +10,23 @@
       @update:visible="confirmation = null"
       @submit="onConfirmRunAsset"
     />
-    <section class="transfer-card file-uploader" :class="{ 'has-files': uploadFileList.length }">
-      <div class="directory">
-        <label for="transfer-path">{{ $t('TicketTransferTargetDirectory') }}</label>
-        <el-input
-          id="transfer-path"
-          v-model="dstPath"
-          :disabled="busy"
-          :placeholder="$t('EnterUploadPath')"
-        >
-          <template #prepend>/tmp/</template>
-        </el-input>
+    <section class="transfer-card">
+      <div class="fields">
+        <slot name="account" />
+        <div class="directory jms-form-controls">
+          <label for="transfer-path">{{ $t('TicketTransferTargetDirectory') }}</label>
+          <el-input
+            id="transfer-path"
+            v-model="dstPath"
+            :disabled="busy"
+            :placeholder="$t('EnterUploadPath')"
+          >
+            <template #prepend>/tmp/</template>
+          </el-input>
+        </div>
       </div>
+    </section>
+    <section class="transfer-card file-uploader" :class="{ 'has-files': uploadFileList.length }">
       <div class="file-heading">
         <h2>
           {{ $t('SelectFile') }}<span class="count">{{ uploadFileList.length }}</span>
@@ -110,14 +115,10 @@
       </RunActions>
     </section>
 
-    <IBox
-      v-show="running || executionInfo.status || transferCancelled"
-      title="Result"
-      class="output-box"
-    >
+    <IBox title="FileTransferResults" class="output-box">
       <template #header>
         <div class="output-header">
-          <strong>{{ $t('Result') }}</strong>
+          <strong>{{ $t('FileTransferResults') }}</strong>
           <span v-if="transferCancelled" class="status-pill">{{ $t('OperationCanceled') }}</span>
           <span v-else-if="running" class="status-pill is-running">{{ $t('Running') }}</span>
           <template v-else-if="executionInfo.status">
@@ -679,19 +680,46 @@ h2 {
   color: var(--el-color-warning);
 }
 
+.fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.4fr;
+  align-items: end;
+  gap: 16px;
+}
+@container quick (min-width: 641px) {
+  .directory:nth-child(2) {
+    grid-column: 2 / -1;
+  }
+}
 .directory {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
+  flex-direction: column;
+  min-width: 0;
   label {
-    flex: none;
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 18px;
+  }
+}
+@container quick (max-width: 640px) {
+  .fields {
+    grid-template-columns: 1fr 1fr;
+  }
+  .directory {
+    grid-column: 1 / -1;
+  }
+}
+@container quick (max-width: 440px) {
+  .fields {
+    grid-template-columns: 1fr;
   }
 }
 /* Files */
 .file-uploader {
   flex: 1 1 0;
-  min-height: 310px;
+  min-height: 240px;
   display: flex;
   flex-direction: column;
 }
@@ -713,6 +741,7 @@ h2 {
 }
 .uploader-body :deep(.el-upload-dragger) {
   height: 100%;
+  padding-block: 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -884,10 +913,6 @@ h2 {
   }
   .transfer-card {
     padding: 14px;
-  }
-  .directory {
-    display: grid;
-    gap: 6px;
   }
   .dropzone-compact .uploader-limit {
     display: none;

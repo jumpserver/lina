@@ -2,6 +2,7 @@
   <div class="code-editor" style="font-size: 12px">
     <el-form ref="form" :model="formModel" :rules="rules" label-position="top" label-width="80px">
       <div class="form-content">
+        <slot name="toolbar-prefix" />
         <template v-for="(item, index) in iActions" :key="index">
           <el-form-item
             v-if="!(item.type === 'button' && item.isVisible)"
@@ -513,8 +514,6 @@ export default {
 }
 
 :deep(.el-select) {
-  top: -1px;
-
   .el-input .el-select__caret {
     color: var(--color-text-secondary);
   }

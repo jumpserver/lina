@@ -6238,5 +6238,6 @@
     "UseProject": "Sử dụng dự án",
     "DefaultEntry": "Tệp đầu vào mặc định",
     "ScriptEntries": "Mỗi công việc chạy một tập lệnh (.sh, .bash, .py hoặc .ps1) trên máy đích."
-  }
+  },
+  "FileTransferResults": "Kết quả chuyển file"
 }

@@ -6238,5 +6238,6 @@
     "UseProject": "프로젝트 사용",
     "DefaultEntry": "기본 진입 파일",
     "ScriptEntries": "대상 호스트에서 스크립트 하나(.sh, .bash, .py, .ps1)를 실행합니다."
-  }
+  },
+  "FileTransferResults": "전송 결과"
 }

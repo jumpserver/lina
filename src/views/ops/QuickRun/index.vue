@@ -45,68 +45,18 @@
         </div>
       </aside>
       <main class="quick-main">
-        <div class="quick-settings">
-          <el-radio-group
-            v-if="canCommand && canUpload"
-            :model-value="mode"
-            :aria-label="$t('Type')"
-            :disabled="busy"
-            size="default"
-            @change="switchMode"
-          >
-            <el-radio-button value="command">{{ $t('Command') }}</el-radio-button>
-            <el-radio-button value="file">{{ $t('FileTransfer') }}</el-radio-button>
-          </el-radio-group>
-          <span v-if="usingInventory">{{ $t('OpsInventory.JobInventoryHelp') }}</span>
-          <div v-else class="field">
-            <label for="quick-account">{{ $t('OpsInventory.ExecutionAccount') }}</label>
-            <el-autocomplete
-              id="quick-account"
-              :key="mode + selectionId"
-              v-model="runas"
-              :disabled="busy"
-              :fetch-suggestions="suggestAccounts"
-              :aria-description="upload ? undefined : $t('RunasHelpText')"
-              :placeholder="$t('EnterRunUser')"
-              size="default"
-              clearable
-            >
-              <template #default="{ item }">
-                <div class="account-option">
-                  <span>{{ item.value }}</span>
-                  <small>{{ $t('OpsInventory.AssetsCount', { count: item.total }) }}</small>
-                </div>
-              </template>
-            </el-autocomplete>
-          </div>
-          <div v-if="!usingInventory" class="policy">
-            <el-dropdown :disabled="busy" trigger="click" @command="runasPolicy = $event">
-              <el-button
-                :disabled="busy"
-                :type="runasPolicy === 'skip' ? 'default' : 'warning'"
-                link
-              >
-                {{ $t('RunasPolicy') }} · {{ policies[runasPolicy] }}
-                <el-icon class="el-icon--right"><ArrowDown /></el-icon>
-              </el-button>
-              <template #dropdown>
-                <el-dropdown-menu>
-                  <el-dropdown-item
-                    v-for="(label, value) in policies"
-                    :key="value"
-                    :command="value"
-                    :disabled="runasPolicy === value"
-                  >
-                    {{ label }}
-                  </el-dropdown-item>
-                </el-dropdown-menu>
-              </template>
-            </el-dropdown>
-            <el-tooltip :content="$t('RunasPolicyHelpText')" placement="top">
-              <el-icon tabindex="0" :aria-label="$t('RunasPolicyHelpText')"><InfoFilled /></el-icon>
-            </el-tooltip>
-          </div>
-        </div>
+        <SegmentedControl
+          v-if="canCommand && canUpload"
+          class="mode-switch"
+          :model-value="mode"
+          :disabled="busy"
+          :aria-label="$t('Type')"
+          :options="[
+            { value: 'command', label: $t('Command') },
+            { value: 'file', label: $t('FileTransfer') }
+          ]"
+          @update:model-value="switchMode"
+        />
         <el-alert v-if="warning" type="warning" :title="warning" show-icon @close="warning = ''" />
         <keep-alive>
           <component
@@ -118,7 +68,55 @@
             @busy="busy = $event"
             @restore-account="restoreAccount"
             @module="module = $event"
-          />
+          >
+            <template #account>
+              <span v-if="usingInventory">{{ $t('OpsInventory.JobInventoryHelp') }}</span>
+              <div v-else class="account-field jms-form-controls">
+                <label for="quick-account">
+                  <span class="required" aria-hidden="true">*</span>
+                  {{ upload ? $t('Account') : $t('RunAs') }}
+                </label>
+                <el-autocomplete
+                  id="quick-account"
+                  aria-required="true"
+                  :key="mode + selectionId"
+                  v-model="runas"
+                  :disabled="busy"
+                  :fetch-suggestions="suggestAccounts"
+                  :aria-description="upload ? undefined : $t('RunasHelpText')"
+                  :placeholder="$t('EnterRunUser')"
+                  size="default"
+                  clearable
+                >
+                  <template #default="{ item }">
+                    <div class="account-option">
+                      <span>{{ item.value }}</span>
+                      <small>{{ $t('OpsInventory.AssetsCount', { count: item.total }) }}</small>
+                    </div>
+                  </template>
+                </el-autocomplete>
+              </div>
+              <div v-if="!usingInventory" class="account-field jms-form-controls">
+                <el-tooltip :content="$t('RunasPolicyHelpText')" placement="top">
+                  <label for="quick-policy" tabindex="0">{{ $t('RunasPolicy') }}</label>
+                </el-tooltip>
+                <el-select
+                  id="quick-policy"
+                  v-model="runasPolicy"
+                  :class="{ 'policy-warning': runasPolicy !== 'skip' }"
+                  :disabled="busy"
+                  :aria-label="$t('RunasPolicy')"
+                >
+                  <el-option
+                    v-for="(label, value) in policies"
+                    :key="value"
+                    :label="label"
+                    :value="value"
+                  />
+                </el-select>
+              </div>
+            </template>
+          </component>
         </keep-alive>
       </main>
     </div>
@@ -336,41 +334,37 @@ export default {
 .quick-main {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
   min-width: 0;
   min-height: 0;
+  container: quick / inline-size;
 }
-.quick-settings {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px 20px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--list-corner-radius, 4px);
-  background: var(--panel-background-color);
-  padding: 14px 16px;
+.mode-switch {
+  flex: none;
+  width: clamp(240px, 32%, 320px);
 }
-.policy {
+.account-field {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 6px;
-}
-.field {
-  display: flex;
-  flex: 1 1 220px;
   min-width: 0;
-  align-items: center;
-  gap: 10px;
   label {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     gap: 4px;
-    flex: none;
+    line-height: 18px;
     font-size: 13px;
+    font-weight: 500;
+  }
+  .required {
+    color: var(--el-color-danger);
   }
   :deep(.el-autocomplete) {
-    min-width: 0;
-    flex: 1;
+    display: flex;
+    width: 100%;
+  }
+  .policy-warning :deep(.el-select__selected-item) {
+    color: var(--el-color-warning);
   }
 }
 @media (max-width: 767px) {
@@ -379,12 +373,6 @@ export default {
     grid-template-rows: 230px auto;
     flex: none;
     gap: 12px;
-  }
-  .quick-settings {
-    padding: 12px;
-  }
-  .field {
-    flex-basis: 100%;
   }
 }
 </style>

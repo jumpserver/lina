@@ -6261,5 +6261,6 @@
     "UseProject": "引用项目",
     "DefaultEntry": "默认入口",
     "ScriptEntries": "每次在目标主机上执行一个脚本文件，支持 .sh、.bash、.py 和 .ps1。"
-  }
+  },
+  "FileTransferResults": "传输结果"
 }

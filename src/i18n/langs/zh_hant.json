@@ -6240,5 +6240,6 @@
     "UseProject": "引用專案",
     "DefaultEntry": "預設入口",
     "ScriptEntries": "每次在目標主機上執行一個指令碼檔案，支援 .sh、.bash、.py 和 .ps1。"
-  }
+  },
+  "FileTransferResults": "傳輸結果"
 }

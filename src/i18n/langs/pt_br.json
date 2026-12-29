@@ -6236,5 +6236,6 @@
     "UseProject": "Usar um projeto",
     "DefaultEntry": "Arquivo de entrada padrão",
     "ScriptEntries": "Cada tarefa executa um script (.sh, .bash, .py ou .ps1) nos hosts de destino."
-  }
+  },
+  "FileTransferResults": "Resultados da transferência"
 }

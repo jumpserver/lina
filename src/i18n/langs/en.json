@@ -6261,5 +6261,6 @@
     "UseProject": "Use a project",
     "DefaultEntry": "Default entry file",
     "ScriptEntries": "Each job runs one script (.sh, .bash, .py or .ps1) on the target hosts."
-  }
+  },
+  "FileTransferResults": "Transfer results"
 }

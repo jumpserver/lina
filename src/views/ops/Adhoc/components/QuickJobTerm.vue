@@ -167,10 +167,15 @@ export default {
     this.xterm.loadAddon(fitAddon)
     this.xterm.open(terminalContainer)
     fitAddon.fit()
+    this.resizeObserver = new ResizeObserver(() => {
+      if (terminalContainer.clientWidth && terminalContainer.clientHeight) fitAddon.fit()
+    })
+    this.resizeObserver.observe(terminalContainer)
     this.xterm.scrollToBottom()
     this.xterm.onScroll(this.checkScroll)
   },
   beforeUnmount() {
+    this.resizeObserver?.disconnect()
     this.xterm.dispose()
   },
   methods: {
@@ -288,7 +293,7 @@ export default {
     flex: 1 1 auto;
     min-height: 0;
     overflow: auto;
-    padding: 10px 0 0 20px;
+    margin: 10px 0 0 20px;
     background-color: #fff;
   }
 }

@@ -6329,5 +6329,6 @@
     "UseProject": "Utiliser un projet",
     "DefaultEntry": "Fichier d’entrée par défaut",
     "ScriptEntries": "Chaque tâche exécute un script (.sh, .bash, .py ou .ps1) sur les hôtes cibles."
-  }
+  },
+  "FileTransferResults": "Résultats du transfert"
 }
