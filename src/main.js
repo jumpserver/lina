@@ -1,6 +1,7 @@
 import './utils/browser-polyfills'
 import { createApp, normalizeClass, ref } from 'vue'
 import ElementPlus, { ElTooltip } from 'element-plus'
+import 'normalize.css/normalize.css'
 import 'element-plus/dist/index.css'
 import 'element-plus/theme-chalk/dark/css-vars.css'
 import '@fortawesome/fontawesome-free/css/all.min.css'
@@ -10,11 +11,11 @@ import '@/styles/element-plus-vars.scss'
 // 导入默认主题配置（包含 :root CSS 变量定义）
 import '@/styles/default-theme.scss'
 import '@/styles/index.scss' // global css
+import '@/styles/fonts/loadSans'
 import App from './App.vue'
 import store from './store'
 import router from './router'
 import { eventBus, TOOLTIP_SHOW_DELAY } from './utils/const'
-import '@/styles/fonts/loadSans'
 
 import { installSvgIcon } from '@/icons' // icon
 import { installElementPlusIcons } from '@/icons/element-plus-icons'
