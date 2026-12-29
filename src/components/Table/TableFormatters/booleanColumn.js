@@ -1,7 +1,13 @@
 // Only a resource's own availability or a completed result warrants a red cross.
 // Feature flags (including *_enabled), roles and capabilities are optional.
 const availability = new Set(['is_active', 'is_valid', 'validity', 'is_alive', 'enabled'])
-const risks = new Set(['is_expired', 'is_locked', 'login_blocked', 'need_update_password'])
+const risks = new Set([
+  'is_expired',
+  'is_locked',
+  'login_blocked',
+  'is_login_blocked',
+  'need_update_password'
+])
 
 export function booleanMode(prop) {
   if (availability.has(prop)) return 'availability'

@@ -1,7 +1,16 @@
 <script setup>
-import { computed, h, onActivated, onBeforeUnmount, shallowRef, watch } from 'vue'
+import {
+  computed,
+  h,
+  onActivated,
+  onBeforeUnmount,
+  resolveDirective,
+  shallowRef,
+  watch,
+  withDirectives
+} from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ElMessageBox, ElTooltip } from 'element-plus'
+import { ElMessageBox } from 'element-plus'
 import { Dialog, ListTable } from '@/components'
 import request from '@/utils/request'
 import { formatFileSize, getErrorResponseMsg } from '@/utils/common'
@@ -10,6 +19,7 @@ import { message } from '@/utils/vue/message'
 
 const props = defineProps({ object: { type: Object, required: true } })
 const { t } = useI18n()
+const buttonTooltip = resolveDirective('button-tooltip')
 const images = shallowRef([])
 const maxSize = shallowRef(0)
 const loading = shallowRef(false)
@@ -71,17 +81,9 @@ const tableConfig = computed(() => {
       label: t('Version'),
       formatter: (row) =>
         row.outdated
-          ? h(
-              ElTooltip,
-              { content: t('OfflineImageOutdatedHelp') },
-              {
-                default: () =>
-                  h(
-                    'span',
-                    { class: 'image-version-mismatch' },
-                    `${row.version} (${t('NotMatch')})`
-                  )
-              }
+          ? withDirectives(
+              h('span', { class: 'image-version-mismatch' }, `${row.version} (${t('NotMatch')})`),
+              [[buttonTooltip, t('OfflineImageOutdatedHelp')]]
             )
           : row.version
     },

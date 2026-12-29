@@ -10,7 +10,7 @@
         <div v-else class="text-icon">{{ placeholderText }}</div>
       </div>
       <div class="text-zone">
-        <div :title="d.display_name" class="name">
+        <div v-button-tooltip.verbatim="d.display_name" class="name">
           <b>{{ d.display_name }}</b>
         </div>
         <div v-if="d.version || d.tags?.length" class="tag-zone">
@@ -21,7 +21,7 @@
             {{ capitalize(tag) }}
           </el-tag>
         </div>
-        <div v-if="d.comment" :title="d.comment" class="comment">
+        <div v-if="d.comment" v-button-tooltip.verbatim="d.comment" class="comment">
           {{ d.comment }}
         </div>
       </div>

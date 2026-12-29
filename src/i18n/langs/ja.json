@@ -1059,7 +1059,6 @@
   "ForceRestoreChangeSecretRecordsConfirm": "一部のテストが成功していないため、リモートのシークレットが異なる可能性があります。これらのレコードの新しいシークレットでローカルアカウントを復元しますか？",
   "ForgotPasswordURL": "パスワード忘れのリンク",
   "FormatError": "形式エラー",
-  "FoundAccountInAssetDeleteMsg": "システム資産から発見された項目を削除",
   "Friday": "金曜日",
   "From": "から",
   "FromTicket": "ワークオーダーから",
@@ -1634,7 +1633,7 @@
   "RelevantCommand": "コマンド",
   "RelevantSystemUser": "システムユーザー",
   "RemoteAddr": "リモートアドレス",
-  "RemoteAssetFoundAccountDeleteMsg": "リモート資産から発見された項目を削除",
+  "RemoteAssetFoundAccountDeleteMsg": "資産上のリモートアカウントも削除する",
   "RemoteLoginProtocolUsageDistribution": "リモートログインプロトコルの使用分布",
   "Remove": "削除",
   "RemoveAssetFromNode": "ノードから資産を削除",
@@ -5812,5 +5811,15 @@
     "Sidebar": "サイドバー",
     "Tabs": "上部タブ"
   },
-  "ConnectViaProtocolInNewTab": "新しいタブで {protocol} を使って資産に接続"
+  "ConnectViaProtocolInNewTab": "新しいタブで {protocol} を使って資産に接続",
+  "MFALevelEnforced": "強制有効化",
+  "DiscoveryActions": {
+    "ChangePassword": "資産上のパスワードを変更してからアカウントを追加します。以前のパスワードは使えなくなります。",
+    "DeleteRemote": "資産からアカウントを完全に削除します。利用中のサービスが停止するおそれがあります。",
+    "DeleteRecord": "検出記録を削除します。管理対象のアカウントは保持されます。",
+    "RemoteMissing": "前回の検出で資産上にこのアカウントが見つかりませんでした。検出記録を無視または削除できます。",
+    "PendingOnly": "この操作は未処理の記録にのみ実行できます。",
+    "AlreadyManaged": "このアカウントはすでに管理されています。",
+    "LicenseRequired": "有効なライセンスが必要です。"
+  }
 }

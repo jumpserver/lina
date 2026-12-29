@@ -67,6 +67,7 @@ function installButtonTooltips(app) {
   app.config.globalProperties.$tooltipShowDelay = TOOLTIP_SHOW_DELAY
   const tooltip = createButtonTooltip(hidden)
   app.directive('button-tooltip', tooltip)
+  app.provide('cellOverflowTooltip', tooltip)
 
   // Element Plus creates these buttons outside the header slot. Bind on first use,
   // before pointerenter or focusin reaches the button, and read its live sort state.
@@ -134,8 +135,15 @@ async function initApp() {
   app.use(ElementPlus, {
     locale: elementLocale,
     size: 'small',
-    // 表格的溢出提示有独立的定位默认值。
-    table: { tooltipOptions: { placement: 'bottom' } }
+    // Standalone Element tables and rich cell slots render their own popper.
+    table: {
+      tooltipOptions: {
+        placement: 'bottom',
+        showArrow: false,
+        offset: 4,
+        popperClass: 'table-overflow-tooltip'
+      }
+    }
   })
   // Templates use the kebab-case tag. The layer renders the original ElDrawer.
   app.component('el-drawer', createDrawerLayer())

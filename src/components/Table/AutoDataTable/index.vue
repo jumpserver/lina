@@ -84,6 +84,7 @@ export default {
   },
   emits: ['loaded'],
   inject: {
+    cellOverflowTooltip: { default: null },
     getTreeColumnLayout: { default: null }
   },
   props: {
@@ -349,7 +350,9 @@ export default {
       this.cellOverflowFrame = requestAnimationFrame(() => {
         this.cellOverflowFrame = requestAnimationFrame(() => {
           this.cellOverflowFrame = null
-          if (!this.isDeactivated && this.$el?.isConnected) markClippedCells(this.$el)
+          if (!this.isDeactivated && this.$el?.isConnected) {
+            markClippedCells(this.$el, this.cellOverflowTooltip)
+          }
         })
       })
     },

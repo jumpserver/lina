@@ -67,7 +67,6 @@
 </template>
 
 <script>
-import SettingsDialogTooltip from '@/components/Settings/SettingsDialogTooltip.vue'
 import { markRaw } from 'vue'
 import { SettingsDialog, SettingsSelect } from '@/components/Settings'
 import ListTable from '@/components/Table/ListTable'
@@ -79,9 +78,6 @@ import { requestLdap, syncLdapUsers } from './request'
 export default {
   name: 'ImportDialog',
   components: { ListTable, SettingsDialog, ImportOrgPicker },
-  provide() {
-    return { tableTooltip: SettingsDialogTooltip }
-  },
   props: {
     visible: Boolean,
     category: { type: String, required: true }

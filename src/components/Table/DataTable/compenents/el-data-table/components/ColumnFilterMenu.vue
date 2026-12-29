@@ -13,7 +13,7 @@
     :width="labelFilter ? 320 : searchable ? 250 : 'max-content'"
     placement="bottom-start"
     role="dialog"
-    trigger="click"
+    :trigger="[]"
     popper-class="el-table-filter column-filter-popper"
     @before-enter="open"
   >
@@ -25,8 +25,8 @@
         :class="{ 'is-filtered': active }"
         :aria-label="translateElement('el.table.filterLabel', { column: column.label || '' })"
         :aria-expanded="visible"
-        @click.stop
-        @mousedown.stop
+        @click.stop="visible = !visible"
+        @mousedown.prevent.stop
         @keydown.down.prevent.stop="visible = true"
       >
         <el-icon><svg-icon icon-class="column-filter" /></el-icon>
@@ -81,11 +81,13 @@
             >
               <PlatformIcon v-if="option.platform" class="option-icon" :src="option.logo" />
               <img v-else-if="option.logo" class="option-icon" :src="option.logo" alt="" />
-              <svg-icon
+              <FilterValueIcon
                 v-else-if="option.icon"
                 class="option-icon"
-                :icon-class="option.icon"
-                aria-hidden="true"
+                :icon="option.icon"
+                :column="column"
+                :field="column.prop"
+                :value="option.value"
               />
               <span>{{ option.text }}</span>
             </button>
@@ -103,10 +105,12 @@
 import { computed, inject, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { autoUpdate } from '@floating-ui/dom'
 import { useLocale } from 'element-plus'
+import { FOCUS_AFTER_RELEASED } from 'element-plus/es/components/focus-trap/index.mjs'
 import { focusFromShortcut } from '@/components/Settings/inputModality'
 import { filterPopperOptions, menuReference } from '@/components/Table/actionMenu'
 import { catalogue } from '@/components/Table/AutoDataSearch/nameOptions.js'
 import LabelSearch from '@/components/Table/ListTable/TableAction/LabelSearch.vue'
+import FilterValueIcon from '@/components/Table/FilterValueIcon.vue'
 import { choiceIcon, choiceLogo } from '@/components/Table/TagSearch/fieldIcon'
 import { loadPlatformIcon } from '@/utils/jms/index'
 import { orderPlatformOptions } from '@/utils/jms/platformOrder'
@@ -240,6 +244,12 @@ watch([visible, source, keyword], ([shown, remote, term], _, onCleanup) => {
   })
 })
 
+// A closing popover must not restore focus over the next column's filter.
+function preserveNextFilterFocus(event) {
+  const next = document.activeElement?.closest('.column-filter-popper')
+  if (next && next !== event.currentTarget) event.preventDefault()
+}
+
 // Keep the menu aligned on layout changes, but dismiss it on table scroll.
 watch(
   () => visible.value && popover.value?.popperRef?.popperInstanceRef,
@@ -248,6 +258,7 @@ watch(
     // The header moves only when the whole condition bar appears or disappears.
     onCleanup(watch(isConditionBarEmpty, close))
     const { reference, popper } = instance.state.elements
+    popper.addEventListener(FOCUS_AFTER_RELEASED, preserveNextFilterFocus, { once: true })
     const button = trigger.value
     const table = button.closest('.el-data-table__body')
     const viewport = table?.querySelector('.el-table__body-wrapper .el-scrollbar__wrap')

@@ -1,6 +1,6 @@
 <template>
   <div class="cell-actions">
-    <div ref="content" class="cell-actions__value" @mouseenter="updateTitle">
+    <div ref="content" class="cell-actions__value" @pointerover="updateHint">
       <slot>{{ value }}</slot>
     </div>
     <button
@@ -23,7 +23,7 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, inject, ref } from 'vue'
 import CopyButton from '@/components/Common/CopyButton/index.vue'
 import { updateCellOverflow } from './AutoDataTable/cell-overflow'
 
@@ -33,11 +33,12 @@ const props = defineProps({
   copy: Boolean
 })
 const content = ref(null)
+const tooltip = inject('cellOverflowTooltip', null)
 // Custom formatters may display a different name from the raw field.
 const copyValue = computed(() => props.value ?? (() => content.value?.textContent.trim()))
 
-function updateTitle() {
-  updateCellOverflow(content.value)
+function updateHint() {
+  updateCellOverflow(content.value, tooltip)
 }
 </script>
 

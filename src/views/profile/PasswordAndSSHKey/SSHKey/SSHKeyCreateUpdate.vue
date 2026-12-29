@@ -63,7 +63,7 @@ export default {
           const name = validValues['name']
           const queryParams = new URLSearchParams(validValues).toString()
           this.$axios.get(`/core/auth/profile/pubkey/generate/?${queryParams}`).then((res) => {
-            vm.createSuccessHandle()
+            vm.createSuccessHandle(this)
             downloadText(res, `${name}.jumpserver.pem`)
           })
         } else {
@@ -71,7 +71,7 @@ export default {
           delete validValues['generate_key_type']
           this.$axios[method](this.iUrl, validValues)
             .then(() => {
-              vm.createSuccessHandle()
+              vm.createSuccessHandle(this)
             })
             .catch((error) => this.onPerformError(error, this.method, this))
         }
@@ -97,10 +97,10 @@ export default {
       value['current_public_key'] = publicKey
       return value
     },
-    createSuccessHandle() {
+    createSuccessHandle(form) {
       if (this.meta?.action) {
         this.$emit('submitSuccess')
-        this.$store.dispatch('common/finishDrawerActionMeta', { action: this.meta.action })
+        form.finishDrawerAction()
       } else {
         this.$router.push({
           name: 'SSHKeyList',

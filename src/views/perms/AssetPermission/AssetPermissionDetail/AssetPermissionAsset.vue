@@ -59,9 +59,6 @@ export default {
             width: 100,
             objects: assets,
             formatter: DeleteActionFormatter,
-            formatterArgs: {
-              compact: true
-            },
             onDelete: function (col, row, cellValue, reload) {
               const url = `/api/v1/perms/asset-permissions-assets-relations/?assetpermission=${this.object.id}&asset=${cellValue}`
               this.$axios

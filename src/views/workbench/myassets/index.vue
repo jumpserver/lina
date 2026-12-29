@@ -95,7 +95,7 @@ export default {
               name: 'favor',
               type: 'info',
               buttonStyle: { '--el-button-text-color': 'var(--el-color-info)' },
-              iconStyle: { fontSize: '14px' },
+              iconStyle: { fontSize: '12px' },
               title: ({ row }) =>
                 this.$t(this.getFavorite(row) ? 'RemoveFavorite' : 'FavoriteAssetDialogTitle'),
               can: ({ row }) => !this.pendingFavorites.has(row.id),
@@ -121,6 +121,7 @@ export default {
         formatterArgs: {
           canEdit: true,
           showEditBtn: true,
+          parseJSON: false,
           onEnter: ({ row, col, oldValue, newValue }) => {
             this.updateAssetCustomAttr(row, col, oldValue, newValue)
           }
@@ -131,6 +132,7 @@ export default {
         formatterArgs: {
           canEdit: true,
           showEditBtn: true,
+          parseJSON: false,
           onEnter: ({ row, col, oldValue, newValue }) => {
             this.updateAssetCustomAttr(row, col, oldValue, newValue)
           }
@@ -372,25 +374,22 @@ export default {
         this.$refs.grantedAssets.reloadTable()
       }
     },
-    updateAssetCustomAttr(row, col, oldValue, newValue) {
+    async updateAssetCustomAttr(row, col, oldValue, newValue) {
       if (String(oldValue ?? '') === String(newValue ?? '')) {
         return
       }
       const colProp = col.prop
 
-      this.$axios
-        .post('/api/v1/assets/my-asset/', {
+      try {
+        const saved = await this.$axios.post('/api/v1/assets/my-asset/', {
           asset: row.id,
           [colProp]: newValue
         })
-        .catch((e) => {
-          this.$message.error(e?.response?.request?.responseText || this.$t('BadRequestErrorMsg'))
-          return Promise.reject(e)
-        })
-        .then(() => {
-          row[colProp] = newValue
-          this.$message.success(this.$t('UpdateSuccessMsg'))
-        })
+        row[colProp] = saved?.[colProp] ?? newValue
+        this.$message.success(this.$t('UpdateSuccessMsg'))
+      } catch (error) {
+        if (!error?.response) this.$message.error(this.$t('UpdateErrorMsg'))
+      }
     }
   }
 }

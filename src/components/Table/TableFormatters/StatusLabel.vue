@@ -1,6 +1,11 @@
 <template>
-  <span v-if="key && key !== '-'" class="status-label" :data-tone="tone">
-    <slot>{{ status?.label || key }}</slot>
+  <span
+    v-if="key && key !== '-'"
+    class="status-label"
+    :class="{ 'marker-only': markerOnly }"
+    :data-tone="tone"
+  >
+    <slot v-if="!markerOnly">{{ status?.label || key }}</slot>
   </span>
   <span v-else>-</span>
 </template>
@@ -41,7 +46,8 @@ const tones = {
 export default {
   name: 'StatusLabel',
   props: {
-    status: [String, Object]
+    status: [String, Object],
+    markerOnly: Boolean
   },
   computed: {
     key() {
@@ -105,6 +111,13 @@ export default {
 
   &[data-tone='running']::before {
     @include treeToolbar.loading-ring;
+  }
+
+  &.marker-only[data-tone='running'] {
+    color: var(--el-text-color-primary);
+  }
+
+  &:not(.marker-only)[data-tone='running']::before {
     // Preserve the 8px marker slot without clipping the spinner at the cell edge.
     margin-inline-end: -4px;
   }

@@ -1,22 +1,11 @@
 <template>
   <div>
-    <component :is="tableTooltip || 'el-tooltip'" v-if="formatterArgs.hasTips" placement="bottom">
-      <template #content>
-        <div>
-          <template v-if="tipsIsArray">
-            <div v-for="tip of tips" :key="tip">
-              <span>{{ $tooltipText(tip) }}</span>
-              <br />
-            </div>
-          </template>
-          <span v-else>
-            {{ $tooltipText(tips) }}
-          </span>
-        </div>
-      </template>
-      <StatusIcon standalone :icon="icon" :class="statusKey + 'Status'" />
-    </component>
-    <StatusIcon v-else standalone :icon="icon" :class="statusKey + 'Status'" />
+    <StatusIcon
+      v-button-tooltip.verbatim="tipText"
+      standalone
+      :icon="icon"
+      :class="statusKey + 'Status'"
+    />
   </div>
 </template>
 
@@ -28,7 +17,6 @@ export default {
   name: 'StatusFormatter',
   extends: BaseFormatter,
   components: { StatusIcon },
-  inject: { tableTooltip: { default: null } },
   props: {
     formatterArgsDefault: {
       type: Object,
@@ -59,12 +47,11 @@ export default {
     icon() {
       return this.formatterArgs.faChoices[this.statusKey] || ''
     },
-    tips() {
-      const vm = this
-      return this.formatterArgs.getTip(this.cellValue, vm)
-    },
-    tipsIsArray() {
-      return Array.isArray(this.tips)
+    tipText() {
+      if (!this.formatterArgs.hasTips) return ''
+      const value = this.formatterArgs.getTip(this.cellValue, this)
+      const tips = Array.isArray(value) ? value : [value]
+      return tips.map((tip) => this.$tooltipText(tip)).join('\n')
     }
   }
 }

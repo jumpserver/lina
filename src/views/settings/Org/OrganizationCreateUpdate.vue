@@ -37,7 +37,7 @@ export default {
               this.$router.push({ name: 'OrganizationList', ...orderParams })
             }, 100)
           } else {
-            this.$store.dispatch('common/finishDrawerActionMeta', { action: vm.action, row: res })
+            vm.finishDrawerAction(res)
           }
         }
       }

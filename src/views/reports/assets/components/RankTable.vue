@@ -3,9 +3,7 @@
     <el-table :data="config.data" class="table" style="width: 100%">
       <el-table-column :label="$tc('Ranking')" width="100">
         <template #header>
-          <el-tooltip :content="$t('Ranking')">
-            <span style="cursor: pointer">{{ $t('Ranking') }}</span>
-          </el-tooltip>
+          <span v-button-tooltip="$t('Ranking')" style="cursor: pointer">{{ $t('Ranking') }}</span>
         </template>
         <template #default="scope">
           {{ scope.$index + 1 }}
@@ -19,9 +17,7 @@
         :width="getColumnWidth(i)"
       >
         <template #header>
-          <el-tooltip :content="i.label">
-            <span style="cursor: pointer">{{ i.label }}</span>
-          </el-tooltip>
+          <span v-button-tooltip.verbatim="i.label" style="cursor: pointer">{{ i.label }}</span>
         </template>
       </el-table-column>
     </el-table>
