@@ -16,9 +16,10 @@
     />
     <VariableHelpDialog v-model:visible="showHelpDialog" />
     <SetVariableDialog
-      v-model:visible="showSetVariableDialog"
+      :visible="!!pendingRun"
       :form-data="variableFormData"
       :query-param="variableQueryParam"
+      @update:visible="pendingRun = null"
       @submit="onSubmitVariable"
     />
     <ConfirmRunAssetsDialog
@@ -29,7 +30,7 @@
       :initial-selection="confirmation.assets"
       :changes="confirmation.changes"
       @update:visible="confirmation = null"
-      @submit="execute"
+      @submit="start"
     />
     <section class="command-card">
       <CodeEditor ref="editor" v-model="command" :options="cmOptions" :toolbar="toolbar">
@@ -69,7 +70,7 @@
 </template>
 
 <script>
-import { cloneDeep, isEqual } from 'lodash-es'
+import { isEqual, pick } from 'lodash-es'
 import QuickJobTerm from '@/views/ops/Adhoc/components/QuickJobTerm.vue'
 import CodeEditor from '@/components/Form/FormFields/CodeEditor'
 import AdhocOpenDialog from './AdhocOpenDialog.vue'
@@ -121,7 +122,7 @@ export default {
       showOpenAdhocSaveDialog: false,
       // The script the command was loaded from or last saved as; "Save" can update its draft.
       loadedScript: null,
-      showSetVariableDialog: false,
+      pendingRun: null,
       confirmation: null,
       checking: false,
       stopping: false,
@@ -334,7 +335,7 @@ export default {
       return this.$refs.xterm.xterm
     },
     busy() {
-      return this.isRunning || this.checking || !!this.confirmation || this.showSetVariableDialog
+      return this.isRunning || this.checking || !!this.confirmation || !!this.pendingRun
     },
     isRunning() {
       return this.executionInfo.status.value === 'running'
@@ -353,10 +354,14 @@ export default {
     busy(value) {
       this.$emit('busy', value)
     },
-    command(iNew, iOld) {
-      if (iNew === '') {
+    command(value) {
+      if (value === '') {
         this.variableFormData = []
         this.variableDefinitions = []
+        this.variableQueryParam = ''
+        this.loadedScript = null
+        this.pendingRun = null
+        this.confirmation = null
       }
     }
   },
@@ -413,9 +418,11 @@ export default {
         this.$message.warning(this.$t('OpsJobParameters.QuickCredential'))
         return
       }
+      this.pendingRun = null
+      this.confirmation = null
       // The quick job copies the template's definitions so its values are checked and
       // secrets masked like in saved jobs. Secret defaults stay with the template.
-      this.variableDefinitions = (adhoc?.variable || []).map(copyTemplateVariable)
+      this.variableDefinitions = inputs.map(copyTemplateVariable)
       this.variableFormData = inputs
         .filter((item) => item.rules?.usage !== 'credential')
         .map((data) =>
@@ -522,7 +529,6 @@ export default {
           timeout: this.timeout,
           chdir: this.chdir || undefined,
           run_options: cleanRunOptions(this.runOptions, 'adhoc'),
-          parameters: cloneDeep(this.parameters),
           ...(this.variableDefinitions.length ? { variable: this.variableDefinitions } : {})
         }
       }
@@ -544,7 +550,10 @@ export default {
         }
       }
 
+      // Clearing or replacing the script invalidates an in-flight target check.
+      const definitions = this.variableDefinitions
       const result = await checkTargets(this.$axios, request, this.targets.inheritedIds)
+      if (definitions !== this.variableDefinitions) return
       if (result.classified.required_error) {
         this.$message.error(result.classified.required_error)
         return
@@ -560,19 +569,41 @@ export default {
       }
       return result.assets
     },
-    start() {
-      if (this.busy || this.disabled) return
-      if (this.variableFormData.length) {
-        this.showSetVariableDialog = true
-        return
-      }
-      this.execute()
-    },
-    async execute(confirmedIds) {
-      if (this.disabled || this.checking || this.isRunning) return
+    start(confirmedIds) {
+      if (this.disabled || this.checking || this.isRunning || this.pendingRun) return
       if (Boolean(this.confirmation) !== Boolean(confirmedIds)) return
       const run = this.confirmation || this.prepareRun(this.targets)
-      if (confirmedIds?.length === 0 || (!run.request.assets.length && !run.request.nodes.length)) {
+      if (confirmedIds?.length === 0) return this.$message.error(this.targetHint)
+      // Retrying from the output starts a new run, scoped to the selected hosts.
+      if (run.recheck) {
+        run.request = {
+          ...run.request,
+          assets: confirmedIds,
+          nodes: [],
+          ...(run.request.inventoryId && { retry: true })
+        }
+        confirmedIds = null
+      }
+      // A confirmation after classification already has this run's inputs.
+      if (!confirmedIds && this.variableFormData.length) {
+        this.pendingRun = run
+        return
+      }
+      return this.execute(run, confirmedIds)
+    },
+    onSubmitVariable(parameters) {
+      const run = this.pendingRun
+      if (!run) return
+      this.pendingRun = null
+      run.job.parameters = pick(
+        parameters,
+        this.variableFormData.map((field) => field.var_name)
+      )
+      return this.execute(run)
+    },
+    async execute(run, confirmedIds) {
+      if (this.disabled || this.checking || this.isRunning) return
+      if (!run.request.assets.length && !run.request.nodes.length) {
         return this.$message.error(this.targetHint)
       }
       if (!run.job.args) return this.$message.error(this.$tc('RequiredContent'))
@@ -582,15 +613,6 @@ export default {
 
       this.checking = true
       try {
-        if (run.recheck) {
-          run.request = {
-            ...run.request,
-            assets: confirmedIds,
-            nodes: [],
-            ...(run.request.inventoryId && { retry: true })
-          }
-          confirmedIds = null
-        }
         const ids = confirmedIds || (await this.classify(run))
         if (!ids?.length) return
         // Freeze this execution's targets. Core would otherwise expand the nodes again.
@@ -644,11 +666,6 @@ export default {
       } finally {
         this.stopping = false
       }
-    },
-    onSubmitVariable(parameters) {
-      this.parameters = parameters
-      this.showSetVariableDialog = false
-      this.execute()
     }
   }
 }
