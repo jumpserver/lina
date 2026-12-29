@@ -196,8 +196,7 @@ test('merged pages open as tabs', async () => {
   assert.equal(router.currentRoute.value.fullPath, '/jobs/inventories?tab=credentials')
   await router.push({ name: 'TeamWorkspaceDetail', params: { id: 'w1' } })
   assert.equal(router.currentRoute.value.path, '/jobs/team-workspaces/w1')
-  await router.push({ name: 'WorkspaceAutoApprovalRuleUpdate', params: { id: 'r1' } })
-  assert.equal(router.currentRoute.value.meta.activeMenu, '/jobs/settings')
+  assert.equal(router.hasRoute('WorkspaceAutoApprovalRuleUpdate'), false)
   await router.push({ name: 'InventoryUpdate', params: { id: 'inv' } })
   assert.equal(router.currentRoute.value.path, '/jobs/inventories/inv/update')
   assert.deepEqual(router.currentRoute.value.meta.permissions, ['ops.change_inventory'])
@@ -245,9 +244,13 @@ async function workspaceSidebar(spaces = [], currentRef = 'personal') {
     AppLink: await menuComponent(nav + 'Link', { isExternal: () => false }),
     Item: await menuComponent(nav + 'Item')
   })
+  const TreeChevron = await menuComponent('components/Tree/TreeChevron')
+  const ExecutionQueue = await menuComponent('views/ops/Workspace/components/ExecutionQueue', {
+    SidebarMenuLink, TreeChevron, executionQueue: Vue.shallowRef(null), queueRefresh: Vue.ref(0),
+    openTaskPage() {}, ...opsWorkspace
+  })
   return menuComponent('views/ops/Workspace/WorkspaceSidebar', {
-    SidebarMenu, SidebarMenuLink, WorkspaceFormDialog: stub,
-    TreeChevron: await menuComponent('components/Tree/TreeChevron'),
+    SidebarMenu, SidebarMenuLink, WorkspaceFormDialog: stub, ExecutionQueue, TreeChevron,
     mapGetters: () => ({ workspaces: () => spaces, current: () => null, currentRef: () => currentRef }),
     ...opsWorkspace
   })
@@ -262,7 +265,7 @@ test('the workspace sidebar opens settings directly and preserves organization',
   assert.deepEqual(location.query, { oid: 'org-2' })
   assert.equal(router.resolve(location).path, '/jobs/w/devops/settings')
   assert.deepEqual(sidebar.computed.links.call(vm).map(link => link.name), [
-    'JobConsoleOverview', 'FavoriteJobs', 'RecentJobs', 'OpsLibrary'
+    'JobConsoleOverview', 'FavoriteJobs', 'RecentJobs'
   ])
   vm.workspaces = [{ capabilities: { ops: { quick_run: true } } }]
   vm.$hasPerm = () => true
@@ -281,8 +284,11 @@ async function renderSidebar(router, spaces, currentRef, isCollapse = false) {
   app.component('SvgIcon', stub)
   app.component('ElIcon', stub)
   app.component('Plus', stub)
+  app.component('Close', stub)
+  app.component('CircleClose', stub)
   Object.assign(app.config.globalProperties, {
-    $hideButtonTooltips: false, $t: key => key, $hasPerm: () => false, $store: { getters: {}, dispatch() {} }
+    $hideButtonTooltips: false, $t: key => key, $hasPerm: () => false,
+    $store: { getters: {}, state: { opsWorkspace: { orgId: 'org' } }, dispatch() {} }
   })
   return renderToString(app)
 }
@@ -302,9 +308,10 @@ test('workspace rows show names and link separately to jobs and settings below t
   for (const path of ['/jobs/all', '/jobs/history', '/jobs/scheduled']) {
     assert.ok(!html.includes('href="' + path + '"'), path)
   }
-  for (const path of ['/jobs/overview', '/jobs/favorites', '/jobs/recent', '/jobs/library']) {
+  for (const path of ['/jobs/overview', '/jobs/favorites', '/jobs/recent']) {
     assert.ok(html.slice(0, list).includes('href="' + path + '"'), path)
   }
+  assert.ok(html.indexOf('href="/jobs/library"') > html.lastIndexOf('class="space nest-menu"'))
   const rows = html.slice(list).split('class="space nest-menu"').slice(1)
   assert.equal(rows.length, spaces.length)
   for (const [i, row] of rows.entries()) {
@@ -315,16 +322,39 @@ test('workspace rows show names and link separately to jobs and settings below t
   }
 })
 
-test('viewing all executions or schedules keeps the overview highlighted without sidebar shortcuts', async () => {
-  const router = await setup()
-  for (const name of ['AllExecutions', 'ScheduledJobs']) {
+test('the market highlights its own shortcut and the cross-space schedule stays under overview', async () => {
+  const router = await setup('/jobs/library')
+  for (const [name, linkPath] of [['OpsLibrary', '/jobs/library'], ['ScheduledJobs', '/jobs/overview']]) {
     await router.push({ name })
-    assert.equal(router.currentRoute.value.name, name)
     const html = await renderSidebar(router, [])
-    const [overview] = html.split('</a>')
-    assert.ok(overview.includes('href="/jobs/overview"'))
-    assert.ok(overview.includes('el-menu-item is-active'))
-    assert.ok(!html.includes('href="' + router.currentRoute.value.path + '"'))
+    const link = html.split('</a>').find(item => item.includes('href="' + linkPath + '"'))
+    assert.ok(link.includes('el-menu-item is-active'))
+  }
+})
+
+test('cross-workspace history stays reachable under overview and the market respects permissions', async () => {
+  const router = await setup('/jobs/history?tab=failed')
+  assert.equal(router.currentRoute.value.name, 'AllExecutions')
+  assert.equal(router.currentRoute.value.meta.title, 'OpsJobConsole.AllExecutions')
+  router.removeRoute('OpsLibrary')
+  for (const collapsed of [false, true]) {
+    const html = await renderSidebar(router, [], undefined, collapsed)
+    assert.doesNotMatch(html, /href="\/jobs\/(history|library)"/)
+    const overview = html.split('</a>').find(item => item.includes('href="/jobs/overview"'))
+    assert.match(overview, /el-menu-item is-active/)
+  }
+})
+
+test('the queue link stays below the library, follows scope and works in icon mode', async () => {
+  for (const path of ['/jobs/history?tab=queue', '/jobs/w/devops/executions?tab=queue']) {
+    const router = await setup(path)
+    for (const collapsed of [false, true]) {
+      const html = await renderSidebar(router, [], TEAM, collapsed)
+      const index = html.indexOf('href="' + path + '"')
+      assert.ok(index > html.indexOf('href="/jobs/library"'))
+      assert.match(html.slice(index).split('</a>')[0], /el-menu-item is-active/)
+      assert.doesNotMatch(html, /queue-toggle/)
+    }
   }
 })
 
@@ -391,8 +421,8 @@ test('workspace TabView follows accepted routes and leaves nested tabs to the pa
   assert.match(html, /SRE-Prod/)
   assert.match(html, /page-submenu/)
   assert.ok(!html.includes('QuickAdhoc'))
-  assert.equal(controls.modelValue, 'JobManagement')
-  assert.doesNotMatch(html, /nav-folder/)
+  assert.equal(controls.modelValue, 'ScriptList')
+  assert.match(html, /nav-folder/)
   assert.equal(router.currentRoute.value.query.tab, 'projects')
   assert.equal(controls.beforeLeave('Execution'), false)
   const removeGuard = router.beforeEach(() => false)
@@ -411,7 +441,7 @@ test('workspace TabView follows accepted routes and leaves nested tabs to the pa
   const detail = await renderTabs()
   assert.doesNotMatch(detail.html, /QuickAdhoc|BackToList/)
   assert.deepEqual([...detail.html.matchAll(/data-icon="([^"]+)"/g)].map(match => match[1]),
-    ['nav-tasks', 'nav-history', 'nav-setting'])
+    ['nav-tasks', 'nav-folder', 'nav-history', 'nav-setting'])
   assert.equal(detail.controls.modelValue, 'JobManagement')
   await router.push('/jobs/w/devops/schedules?oid=o1')
   assert.equal((await renderTabs()).controls.modelValue, 'JobManagement')
@@ -426,6 +456,10 @@ test('workspace TabView follows accepted routes and leaves nested tabs to the pa
   assert.equal((await renderTabs()).controls.modelValue, 'OpsWorkspaceSettings')
   assert.equal(router.currentRoute.value.query.tab, 'members')
 
+  for (const resource of ['inventories/i1', 'projects/p1', 'credentials/c1', 'variable-sets/v1']) {
+    await router.push('/jobs/w/devops/' + resource)
+    assert.equal((await renderTabs()).controls.modelValue, 'ScriptList', resource)
+  }
   router.removeRoute('JobManagement')
   await router.push('/jobs/w/devops/resources?tab=projects')
   assert.equal((await renderTabs()).controls.modelValue, 'ScriptList')
@@ -436,6 +470,8 @@ test('workspace TabView follows accepted routes and leaves nested tabs to the pa
   const fileOnly = await renderTabs()
   assert.equal(fileOnly.controls.modelValue, 'QuickAdhoc')
   assert.doesNotMatch(fileOnly.html, /BackToList/)
+  router.removeRoute('InventoryList')
+  assert.doesNotMatch((await renderTabs()).html, /nav-folder/)
 })
 
 const Page = {
@@ -459,10 +495,14 @@ test('execution lists keep the page heading only outside workspace tabs', async 
     const router = await setup(path)
     const { joined, sectionNav } = router.currentRoute.value.meta
     const app = Vue.createSSRApp({
-      components: { GenericListPage, ExecutionDetailDialog: stub },
+      components: { GenericListPage, ExecutionDetailDialog: stub, WorkspaceSectionSelect: stub },
       render: new Function('Vue', code)(Vue),
-      setup: () => ({ joined: Boolean(joined), headerActions: {}, tableConfig: {}, showExecutionDetailDialog: false })
+      setup: () => ({
+        joined: Boolean(joined), headerActions: {}, filteredTable: {}, showExecutionDetailDialog: false,
+        phase: 'all', phases: [], onRunsLoaded() {}
+      })
     })
+    app.config.globalProperties.$t = key => key
     const html = await renderToString(app)
     assert.match(html, /<table/)
     assert.equal(html.includes('<h1'), !sectionNav)
@@ -723,9 +763,8 @@ test('workspace resources keep permitted sections, old inventory links and deep 
   vm.$hasPerm = () => true
   vm.sections = Resources.computed.sections.call(vm)
   assert.deepEqual(vm.sections.map(item => item.label), [
-    'JobList', 'OpsRevision.Fields.project', 'OpsInventory.Title', 'OpsVariableSet.Variables'
+    'OpsRevision.Fields.project', 'OpsInventory.Title', 'OpsJobConsole.VariablesAndCredentials'
   ])
-  assert.deepEqual(vm.sections.filter(item => item.divided).map(item => item.value), ['projects', 'inventories'])
   vm.$route.query.tab = 'projects'
   assert.equal(Resources.computed.activeMenu.call(vm), 'projects')
   vm.$router.removeRoute('JobManagement')
@@ -736,7 +775,7 @@ test('workspace resources keep permitted sections, old inventory links and deep 
   assert.equal(vm.sections[0].to.path, '/jobs/inventories')
 })
 
-test('workspace sections switch to a compact selector and honor scoped approval links', async () => {
+test('workspace sections switch to a compact selector and fall back to settings for retired approval links', async () => {
   const router = await setup('/jobs/w/devops/settings?tab=approvals&approvalScope=current&approvalStatus=approved&oid=o1')
   const current = { id: TEAM, type: 'team' }
   const perms = { isTeam: true, edit: true }
@@ -776,20 +815,16 @@ test('workspace sections switch to a compact selector and honor scoped approval 
   }
   const html = await renderSettings()
   assert.doesNotMatch(html, /<h1|tab-page|<select/)
-  assert.match(html, /approval-inbox/)
-  assert.match(html, /OpsWorkspace.AssetApprovals/)
-  assert.deepEqual(controls.options.find(item => item.value === 'approvals'), {
-    value: 'approvals', label: 'OpsWorkspace.AssetApprovals'
-  })
-  assert.equal(controls['model-value'], 'approvals')
-  assert.ok(!html.includes('OpsWorkspace.AutoApprovalRules'))
+  assert.match(html, /workspace-info/)
+  assert.doesNotMatch(html, /approval-inbox|AssetApprovals|AutoApprovalRules|MyRequests/)
+  assert.equal(controls['model-value'], 'settings')
   await controls.onChange('members')
   assert.equal(router.currentRoute.value.fullPath, '/jobs/w/devops/settings?tab=members&oid=o1')
   assert.match(await renderSettings(), /member-list/)
   width = 360
   const compact = await renderSettings()
   assert.match(compact, /<select/)
-  assert.match(compact, /<option>OpsWorkspace.AssetApprovals<\/option>/)
+  assert.match(compact, /<option>OpsWorkspace.AssetPool<\/option>/)
   assert.doesNotMatch(compact, /<nav/)
   perms.edit = false
   await router.replace('/jobs/w/devops/settings?tab=requests')
@@ -859,15 +894,12 @@ test('quick run moves into creation when available and stays accessible to opera
     if (!canAdd) router.removeRoute('JobCreate')
     current.capabilities = { ops: { quick_run: quick } }
     current.my_actions = editable ? ['edit'] : ['view']
-    let toolbar, filter
+    let toolbar
     const app = Vue.createSSRApp({
       render: new Function('Vue', code)(Vue),
       components: {
         JobCreateMenu,
-        WorkspaceSectionSelect: (props) => {
-          filter = props
-          return Vue.h('div')
-        },
+        WorkspaceSectionSelect: props => Vue.h('nav', props.active),
         Page,
         GenericListTable: {
           props: ['headerActions'],
@@ -878,16 +910,13 @@ test('quick run moves into creation when available and stays accessible to opera
         }
       },
       setup: () => ({
-        joined, scheduled, onJobFilter() {}, openCreate() {}, headerActions: { hasCreate: false }, quickFilters: [],
-        sections: joined ? [] : jobSections.jobSections({
-          $router: router, $route: router.currentRoute.value, $t: k => k, $hasPerm: () => true
-        }),
+        joined, scheduled, sections: [], onRunsLoaded() {}, openCreate() {}, headerActions: { hasCreate: false }, quickFilters: [],
         createDrawer: null, detailDrawer: null, tableConfig: {},
         showRunOptionsDialog: false, showRunVersionDialog: false,
-        showVariableDialog: false, publishing: false
+        showVariableDialog: false, publishing: false, confirmation: null
       })
     })
-    for (const name of ['JobRunOptionsDialog', 'RunVersionDialog', 'SetVariableDialog',
+    for (const name of ['RunConfirmation', 'JobRunOptionsDialog', 'RunVersionDialog', 'SetVariableDialog',
       'LibraryItemDialog', 'ElForm', 'ElFormItem', 'ElSelect', 'ElOption']) app.component(name, stub)
     Object.assign(app.config.globalProperties, {
       $store: { getters: { currentOrgIsRoot: root } },
@@ -898,9 +927,8 @@ test('quick run moves into creation when available and stays accessible to opera
     assert.ok(html.includes('list'))
     assert.equal(html.includes('<h1'), joined)
     assert.ok(!html.includes('standalone'))
-    assert.equal(filter?.active, joined ? undefined : 'jobs')
-    if (!joined) assert.deepEqual(filter.options.map(item => item.value),
-      ['jobs', 'projects', 'inventories', 'variables'])
+    if (joined) assert.doesNotMatch(html, /<nav/)
+    else assert.ok(html.includes(scheduled ? 'WorkspaceSchedules' : 'JobManagement'))
     assert.equal(toolbar.hasCreate, false)
     const canCreate = editable && !root && canAdd
     assert.equal(toolbar.moreCreates?.name, canCreate ? 'actionMoreCreate' : undefined)
@@ -971,7 +999,7 @@ test('creation opens the selected type in an editable workspace and carries the 
   assert.deepEqual(calls.pop(), ['create', 'adhoc'])
 })
 
-test('all six job sections share the workspace without carrying unrelated list state', async () => {
+test('resource sections share the workspace without carrying unrelated list state', async () => {
   const router = await setup('/jobs/w/devops/jobs?oid=o1&workspace_org=o2&search=old')
   const selector = await menuComponent('views/ops/Workspace/WorkspaceSectionSelect', {
     SegmentedControl: stub
@@ -980,42 +1008,46 @@ test('all six job sections share the workspace without carrying unrelated list s
     $router: router, get $route() { return router.currentRoute.value },
     $t: key => key, $hasPerm: () => true, active: 'jobs'
   }
-  for (const tab of ['projects', 'inventories', 'variables', 'jobs']) {
-    vm.options = jobSections.jobSections(vm)
+  for (const tab of ['projects', 'inventories', 'variables']) {
+    vm.options = jobSections.resourceSections(vm)
     await selector.methods.select.call(vm, tab)
     assert.equal(vm.$route.params.workspaceSlug, 'devops')
     assert.equal(vm.$route.query.oid, 'o1')
     assert.equal(vm.$route.query.workspace_org, 'o2')
     assert.equal(vm.$route.query.search, undefined)
-    assert.equal(vm.$route.name, tab === 'jobs' ? 'JobManagement' : 'ScriptList')
-    assert.equal(vm.$route.query.tab, tab === 'jobs' ? undefined : tab)
+    assert.equal(vm.$route.name, 'ScriptList')
+    assert.equal(vm.$route.query.tab, tab)
     vm.active = tab
   }
 })
 
-test('the workspace schedule shortcut combines with type and controls the creation preset', async () => {
-  const types = [{ value: 'script', label: 'Script' }]
-  const filters = jobSections.jobQuickFilters(key => key, types, false, true)
-  const [type, schedule] = filters.map(item => item.options[0])
-  assert.equal(schedule.active, true)
-  assert.equal(schedule.label, 'OpsWorkspace.ScheduledJobs')
-  assert.equal(jobSections.jobQuickFilters(key => key, types, true, true).length, 1)
+test('schedule tab preserves workspace and organization and presets new jobs', async () => {
+  const router = await setup('/jobs/w/devops/jobs?oid=o1&workspace_org=o2&search=old')
+  const sections = jobSections.jobSections({ $router: router, $route: router.currentRoute.value, $t: key => key })
+  assert.deepEqual(sections.map(s => s.label), ['OpsJobConsole.AllJobs', 'OpsJobConsole.Schedules'])
+  await router.push(sections[1].to)
+  assert.equal(router.currentRoute.value.fullPath, '/jobs/w/devops/schedules?oid=o1&workspace_org=o2')
+  await router.push(sections[0].to)
+  assert.equal(router.currentRoute.value.fullPath, '/jobs/w/devops/jobs?oid=o1&workspace_org=o2')
+  const filters = jobSections.jobQuickFilters(key => key, [{ value: 'script', label: 'Script' }])
+  assert.equal(filters.length, 1)
+  assert.deepEqual(filters[0].options[0].filter, { execution_source: 'script' })
   const page = await readFile(new URL('../src/views/ops/Job/index.vue', import.meta.url), 'utf8')
   const script = parse(page).descriptor.script.content
   const methods = new Function('return {' + script.slice(script.lastIndexOf('  methods: {')))().methods
   let create
   const vm = { ...methods, $refs: { list: { onCreate: value => { create = value.jobCreate } } } }
-  vm.onJobFilter({ ...type.filter, ...schedule.filter })
+  vm.scheduled = true
   vm.openCreate('script')
   assert.deepEqual(create, { type: 'script', scheduled: '1' })
-  vm.onJobFilter(type.filter)
+  vm.scheduled = false
   vm.openCreate('script')
   assert.deepEqual(create, { type: 'script' })
 })
 
-test('job sections group the controls and keep every choice in the compact layout', async () => {
+test('resource sections keep every choice in the compact layout', async () => {
   const router = await setup('/jobs/w/devops/jobs')
-  const options = jobSections.jobSections({
+  const options = jobSections.resourceSections({
     $router: router, $route: router.currentRoute.value, $t: key => key, $hasPerm: () => true
   })
   const SegmentedControl = await menuComponent('components/Common/SegmentedControl/index')
@@ -1025,7 +1057,7 @@ test('job sections group the controls and keep every choice in the compact layou
   })
   async function render(width) {
     widths = [width, 500]
-    const app = Vue.createSSRApp(selector, { options, label: 'Jobs', active: 'jobs' })
+    const app = Vue.createSSRApp(selector, { options, label: 'Resource', active: 'projects' })
     app.provide(ID_INJECTION_KEY, { prefix: 1, current: 0 })
     app.component('ElSegmented', ElSegmented)
     app.component('ElSelect', (_, { slots }) => Vue.h('select', slots.default()))
@@ -1034,10 +1066,8 @@ test('job sections group the controls and keep every choice in the compact layou
   }
   const wide = await render(960)
   assert.doesNotMatch(wide, /<select/)
-  assert.equal(wide.match(/type="radio"/g)?.length, 4)
-  assert.deepEqual([...wide.matchAll(/class="section-start">([^<]+)/g)].map(m => m[1]), [
-    'OpsRevision.Fields.project', 'OpsInventory.Title'
-  ])
+  assert.equal(wide.match(/type="radio"/g)?.length, 3)
+  for (const option of options) assert.ok(wide.includes(option.label))
   const narrow = await render(320)
   assert.deepEqual([...narrow.matchAll(/<option>([^<]+)/g)].map(m => m[1]), options.map(item => item.label))
 })

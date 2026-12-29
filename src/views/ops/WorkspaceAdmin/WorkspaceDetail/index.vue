@@ -19,7 +19,6 @@
 import { GenericDetailPage } from '@/layout/components'
 import { recordHeading } from '@/layout/components/GenericDetailPage/heading'
 import WorkspaceAssetPool from '@/views/ops/Workspace/components/WorkspaceAssetPool.vue'
-import WorkspaceAssetRequests from '@/views/ops/Workspace/components/WorkspaceAssetRequests.vue'
 import WorkspaceMembers from '@/views/ops/Workspace/components/WorkspaceMembers.vue'
 import { ADMIN_REQUEST, WORKSPACES_URL, workspaceUrl } from '../utils'
 import WorkspaceAdminInfo from './WorkspaceAdminInfo.vue'
@@ -31,10 +30,7 @@ export default {
     GenericDetailPage,
     WorkspaceAdminInfo,
     WorkspaceAssetPool,
-    WorkspaceAssetRequests,
-    WorkspaceMembers,
-    PendingRequests: WorkspaceAssetRequests,
-    RequestHistory: WorkspaceAssetRequests
+    WorkspaceMembers
   },
   data() {
     return {
@@ -46,9 +42,7 @@ export default {
         submenu: [
           { title: this.$t('Basic'), name: 'WorkspaceAdminInfo' },
           { title: this.$t('Members'), name: 'WorkspaceMembers' },
-          { title: this.$t('OpsWorkspace.AssetPool'), name: 'WorkspaceAssetPool' },
-          { title: this.$t('OpsWorkspace.PendingRequests'), name: 'PendingRequests' },
-          { title: this.$t('OpsWorkspace.RequestHistory'), name: 'RequestHistory' }
+          { title: this.$t('OpsWorkspace.AssetPool'), name: 'WorkspaceAssetPool' }
         ]
       }
     }
@@ -66,13 +60,8 @@ export default {
           return {
             ...common,
             canManage: this.canManage,
-            canAdd: this.$hasPerm('workspaces.add_workspaceassetgrant'),
-            canRequest: false
+            canAdd: this.$hasPerm('workspaces.add_workspaceassetgrant')
           }
-        case 'PendingRequests':
-          return { ...common, mineOnly: false, status: 'pending' }
-        case 'RequestHistory':
-          return { ...common, mineOnly: false }
         default:
           return { ...common, canManage: this.canManage }
       }

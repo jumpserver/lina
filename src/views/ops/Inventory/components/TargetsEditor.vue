@@ -1,9 +1,34 @@
 <template>
   <div class="targets-editor">
     <div v-if="errorsByPath['']" class="targets-editor__error">{{ errorsByPath[''] }}</div>
+    <template v-if="inventoryDialog">
+      <TargetSummary
+        v-if="assetRows.length"
+        :count="assetRows.length"
+        :names="assetNames"
+        :disabled="disabled"
+        @edit="openTargets()"
+      />
+      <ExecutionTargetPicker v-else compact next-step :saving="disabled" @confirm="openTargets" />
+      <div v-if="hasTargetErrors" class="targets-editor__error">
+        {{ $t('OpsInventory.FixTargets') }}
+      </div>
+      <InventoryTargetDialog
+        v-if="draftRows"
+        v-model="draftRows"
+        :title="$t('OpsInventory.ExecutionTargets')"
+        :state="state"
+        :refs="refs"
+        :disabled="disabled"
+        :errors="errorsByPath"
+        @cancel="draftRows = null"
+        @confirm="confirmTargets"
+      />
+    </template>
     <TargetRanges
-      v-if="!variablesOnly"
+      v-else-if="!variablesOnly"
       :inventory="inventory"
+      :compact-picker="compactPicker"
       :model-value="state.rows"
       :refs="refs"
       :disabled="disabled"
@@ -66,18 +91,37 @@
 <script>
 import { toRaw } from 'vue'
 import { useFormItem } from 'element-plus'
-import { serverErrorsByPath } from '@/utils/jms/targets'
+import { cloneDeep } from 'lodash-es'
+import { refName, serverErrorsByPath } from '@/utils/jms/targets'
 import VariablesEditor from '@/views/ops/VariableSet/VariablesEditor.vue'
 import TargetRanges from './TargetRanges.vue'
+import TargetSummary from '../../ExecutionTargets/TargetSummary.vue'
+import ExecutionTargetPicker from '../../ExecutionTargets/index.vue'
+import InventoryTargetDialog from './InventoryTargetDialog.vue'
 import TargetVariableSection from './TargetVariableSection.vue'
-import { targetState, targetDefinition, setGroupVariables, updateTargetRows } from './targetRows'
+import {
+  appendAssets,
+  targetState,
+  targetDefinition,
+  setGroupVariables,
+  updateTargetRows
+} from './targetRows'
 
 export default {
   name: 'TargetsEditor',
-  components: { TargetRanges, TargetVariableSection, VariablesEditor },
+  components: {
+    TargetRanges,
+    ExecutionTargetPicker,
+    TargetSummary,
+    InventoryTargetDialog,
+    TargetVariableSection,
+    VariablesEditor
+  },
   inject: { expandFormFields: { default: null } },
   props: {
     inventory: Boolean,
+    compactPicker: Boolean,
+    inventoryDialog: Boolean,
     variablesOnly: Boolean,
     variablesTarget: { type: String, default: '' },
     modelValue: { type: Object, default: () => ({}) },
@@ -90,9 +134,24 @@ export default {
     return useFormItem()
   },
   data() {
-    return { state: targetState(this.modelValue, this.inventory), emitted: null }
+    return { state: targetState(this.modelValue, this.inventory), emitted: null, draftRows: null }
   },
   computed: {
+    assetRows() {
+      return this.state.rows.filter((row) => row.kind === 'assets' && row.ids.length)
+    },
+    assetNames() {
+      return this.assetRows
+        .slice(0, 3)
+        .map((row) => {
+          const id = row.ids[0]
+          return row.assetName || this.refs.assets?.[id]?.name || refName(this.refs, 'assets', id)
+        })
+        .join(' · ')
+    },
+    hasTargetErrors() {
+      return Object.keys(this.errorsByPath).some((path) => /^(ranges|assets)(\.|$)/.test(path))
+    },
     result() {
       return targetDefinition(this.state)
     },
@@ -123,10 +182,32 @@ export default {
     },
     modelValue(value, previous) {
       if (toRaw(value) === toRaw(this.emitted) || value === previous) return
+      this.draftRows = null
       this.state = targetState(value, this.inventory)
     }
   },
   methods: {
+    openTargets(assets = []) {
+      if (this.disabled || this.draftRows) return
+      const rows = cloneDeep(this.state.rows)
+      this.draftRows = appendAssets(
+        rows,
+        assets.map((asset) => asset.id),
+        assets
+      )
+    },
+    confirmTargets() {
+      if (this.disabled || !this.draftRows?.length) return
+      this.updateRows(this.draftRows)
+      this.draftRows = null
+    },
+    selectedAssetRefs() {
+      const assets = {}
+      for (const row of this.state.rows) {
+        if (row.assetName) assets[row.ids[0]] = { name: row.assetName, address: row.address }
+      }
+      return { assets }
+    },
     invalidVariables(scope) {
       // targetDefinition keeps invalid variable rows as an array until they can form a map.
       return this.formItem?.validateState === 'error' && Array.isArray(scope.vars)
@@ -172,6 +253,9 @@ export default {
 .targets-editor {
   width: 100%;
   min-width: 0;
+}
+.targets-editor > .target-picker {
+  margin-bottom: 0;
 }
 .targets-editor__advanced {
   margin-top: 16px;

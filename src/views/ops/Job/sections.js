@@ -1,38 +1,29 @@
-import { workspacePageLocation } from '../../../utils/jms/opsWorkspace.js'
+import { workspacePageLocation, workspaceResourceRoute } from '../../../utils/jms/opsWorkspace.js'
 
 // Use the existing list routes so resource-only roles and shared links still work.
-export function jobSections(vm) {
-  const resourceRoute = vm.$router.hasRoute('ScriptList') ? 'ScriptList' : 'InventoryList'
+export function resourceSections(vm) {
+  const route = workspaceResourceRoute(vm.$router)
+  if (!route) return []
   const { $t } = vm
   const sections = [
-    ['jobs', $t('JobList'), 'ops.view_jobtemplate', 'jobs'],
-    [
-      'projects',
-      $t('OpsRevision.Fields.project'),
-      ['ops.view_project', 'ops.view_script'],
-      'content'
-    ],
-    ['inventories', $t('OpsInventory.Title'), 'ops.view_inventory', 'environment'],
+    ['projects', $t('OpsRevision.Fields.project'), ['ops.view_project', 'ops.view_script']],
+    ['inventories', $t('OpsInventory.Title'), ['ops.view_inventory']],
     [
       'variables',
-      $t('OpsVariableSet.Variables'),
-      ['ops.view_variableset', 'ops.view_credential'],
-      'environment'
+      $t('OpsJobConsole.VariablesAndCredentials'),
+      ['ops.view_variableset', 'ops.view_credential']
     ]
-  ].filter(
-    ([value, , permission]) =>
-      [permission].flat().some((perm) => vm.$hasPerm(perm)) &&
-      vm.$router.hasRoute(value === 'jobs' ? 'JobManagement' : resourceRoute)
-  )
-  return sections.map(([value, label, , group], index) => {
-    const to = workspacePageLocation(vm, value === 'jobs' ? 'JobManagement' : resourceRoute)
-    if (value !== 'jobs') to.query.tab = value
-    return { value, label, to, divided: index > 0 && sections[index - 1][3] !== group }
-  })
+  ]
+  return sections
+    .filter(([, , permissions]) => permissions.some((permission) => vm.$hasPerm(permission)))
+    .map(([value, label]) => {
+      const to = workspacePageLocation(vm, route)
+      to.query.tab = value
+      return { value, label, to }
+    })
 }
 
-export function resourceSection(route, sections) {
-  const resources = sections.filter((item) => item.value !== 'jobs')
+export function resourceSection(route, resources) {
   const tab = ['variable-sets', 'credentials'].includes(route.query.tab)
     ? 'variables'
     : route.query.tab === 'scripts'
@@ -47,24 +38,18 @@ export function resourceSection(route, sections) {
   return resources[0]?.value || ''
 }
 
-export function jobQuickFilters(t, types, joined, scheduled) {
-  const filters = [
+export function jobSections(vm) {
+  return [
+    ['JobManagement', vm.$t('OpsJobConsole.AllJobs')],
+    ['WorkspaceSchedules', vm.$t('OpsJobConsole.Schedules')]
+  ].map(([value, label]) => ({ value, label, to: workspacePageLocation(vm, value) }))
+}
+
+export function jobQuickFilters(t, types) {
+  return [
     {
       label: t('Type'),
       options: types.map(({ value, label }) => ({ label, filter: { execution_source: value } }))
     }
   ]
-  if (!joined) {
-    filters.push({
-      label: t('Plan'),
-      options: [
-        {
-          label: t('OpsWorkspace.ScheduledJobs'),
-          filter: { is_periodic: 'true' },
-          active: scheduled
-        }
-      ]
-    })
-  }
-  return filters
 }

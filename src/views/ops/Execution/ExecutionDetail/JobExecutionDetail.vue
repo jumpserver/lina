@@ -218,6 +218,12 @@
         </el-collapse>
       </IBox>
     </template>
+    <RunConfirmation
+      v-if="retryConfirmation"
+      :preview="retryConfirmation.preview"
+      @cancel="retryConfirmation = null"
+      @confirm="confirmRetry"
+    />
     <Dialog
       v-if="secretPrompt.visible"
       v-model:visible="secretPrompt.visible"
@@ -261,6 +267,7 @@ import IBox from '@/components/Common/IBox'
 import TwoCol from '@/layout/components/Page/TwoColPage.vue'
 import { openTaskPage } from '@/utils/jms'
 import {
+  formatSeconds,
   hasHostResults,
   HOST_STATUS_TYPES,
   HOST_STATUSES,
@@ -269,6 +276,7 @@ import {
 import { describeRunOptions, isDryRun } from '@/utils/jms/runOptions'
 import { formatParameterValue, parameterErrors, parameterRows } from '@/utils/jms/jobParameters'
 import { executionRevisions } from '@/utils/jms/resourceRevisions'
+import RunConfirmation from '@/views/ops/Job/RunConfirmation.vue'
 import ExecutionRevisions from '@/views/ops/Revision/ExecutionRevisions.vue'
 import BindingsSummary from '@/views/ops/Binding/BindingsSummary.vue'
 import { executionGroupRows } from '@/utils/jms/targets'
@@ -281,7 +289,8 @@ export default {
     QuickActions,
     Dialog,
     BindingsSummary,
-    ExecutionRevisions
+    ExecutionRevisions,
+    RunConfirmation
   },
   inject: { openExecutionHosts: { default: null } },
   props: {
@@ -298,6 +307,8 @@ export default {
         'summary',
         'task_id',
         'timedelta',
+        'can_stop',
+        'queue_time',
         'run_options',
         'playbook_entry',
         'template_revision',
@@ -309,7 +320,11 @@ export default {
       ],
       detailFields: [
         'task_id',
-        'time_cost',
+        { key: this.$t('OpsJobConsole.QueueTime'), value: formatSeconds(this.object.queue_time) },
+        {
+          key: this.$t('OpsJobConsole.RunTime'),
+          value: this.object.date_start ? formatSeconds(this.object.time_cost) : '-'
+        },
         'job_type',
         // Revisions the run used, or the draft-run tag.
         ...(this.object.is_draft_run || executionRevisions(this.object).length
@@ -340,6 +355,7 @@ export default {
       url: `/api/v1/ops/job-executions/${this.object.id}/`,
       secretPrompt: { visible: false },
       retryBusy: false,
+      retryConfirmation: null,
       retryRequest: null,
       // Off reruns the revisions of this execution (`source`); on, the latest published.
       retryLatest: {
@@ -443,6 +459,8 @@ export default {
   },
   watch: {
     'retryLatest.model'() {
+      this.retryConfirmation = null
+      this.retryRequest?.abort()
       this.secretPrompt = { visible: false }
     },
     'secretPrompt.visible'(visible) {
@@ -492,6 +510,39 @@ export default {
           if (!rerun.rerun || (scope === 'failed' && !rerun.retryFailed)) return
           fields = rerun.secrets
         }
+        this.retryRequest = new AbortController()
+        const preview = await this.$axios.post(
+          `/api/v1/ops/job-executions/${id}/preview-retry/`,
+          data,
+          { signal: this.retryRequest.signal }
+        )
+        if (this.retryRequest.signal.aborted || this.object.id !== id || !preview?.preview_hash) {
+          return
+        }
+        this.retryConfirmation = {
+          id,
+          preview,
+          fields,
+          data: { ...data, preview_hash: preview.preview_hash }
+        }
+      } finally {
+        this.retryBusy = false
+      }
+    },
+    async confirmRetry() {
+      const pending = this.retryConfirmation
+      if (
+        !pending?.preview.runnable ||
+        pending.preview.required_error ||
+        pending.id !== this.object.id ||
+        this.retryBusy
+      ) {
+        return
+      }
+      this.retryConfirmation = null
+      const { id, data, fields } = pending
+      this.retryBusy = true
+      try {
         if (fields.length) {
           this.secretPrompt = { visible: true, id, data, fields, values: {}, errors: {} }
           return

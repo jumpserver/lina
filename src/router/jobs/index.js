@@ -116,7 +116,13 @@ export default {
     },
     collection('favorites', 'FavoriteJobs', i18n.t('OpsJobConsole.Favorites'), 'action-star'),
     collection('recent', 'RecentJobs', i18n.t('RecentlyUsed'), 'nav-clock'),
-    collection('history', 'AllExecutions', i18n.t('ExecutionRecords'), 'nav-history', executions),
+    collection(
+      'history',
+      'AllExecutions',
+      i18n.t('OpsJobConsole.AllExecutions'),
+      'nav-history',
+      executions
+    ),
     collection('scheduled', 'ScheduledJobs', i18n.t('OpsJobConsole.Schedules'), 'nav-calendar'),
     {
       path: '/jobs/schedules',
@@ -255,7 +261,7 @@ export default {
               name: 'ScriptList',
               component: () => import('@/views/ops/Template/index.vue'),
               meta: {
-                title: i18n.t('OpsJobConsole.Jobs'),
+                title: i18n.t('Resource'),
                 menuTitle: i18n.t('OpsJobConsole.ScriptsMenu'),
                 permissions: ['ops.view_script|ops.view_project']
               }
@@ -355,7 +361,7 @@ export default {
               name: 'InventoryList',
               component: () => import('@/views/ops/Template/index.vue'),
               meta: {
-                title: i18n.t('OpsJobConsole.Jobs'),
+                title: i18n.t('Resource'),
                 permissions: ['ops.view_inventory|ops.view_variableset|ops.view_credential']
               }
             },
@@ -568,26 +574,7 @@ export default {
       'WorkspaceAutoApprovalRuleList',
       toTab('/jobs/settings', 'rules')
     ),
-    hiddenPage(
-      '/jobs/auto-approval-rules/create',
-      'WorkspaceAutoApprovalRuleCreate',
-      () => import('@/views/ops/WorkspaceAdmin/AutoApprovalRuleCreateUpdate.vue'),
-      {
-        title: i18n.t('OpsWorkspace.CreateAutoApprovalRule'),
-        permissions: ['workspaces.add_workspaceassetautoapprovalrule'],
-        activeMenu: '/jobs/settings'
-      }
-    ),
-    hiddenPage(
-      '/jobs/auto-approval-rules/:id/update',
-      'WorkspaceAutoApprovalRuleUpdate',
-      () => import('@/views/ops/WorkspaceAdmin/AutoApprovalRuleCreateUpdate.vue'),
-      {
-        title: i18n.t('OpsWorkspace.UpdateAutoApprovalRule'),
-        permissions: ['workspaces.change_workspaceassetautoapprovalrule'],
-        activeMenu: '/jobs/settings'
-      }
-    ),
+    legacyRedirect('/jobs/auto-approval-rules/:rest(.*)*', () => '/jobs/settings'),
     // Paths before the resource rename (design 11.2, R1).
     legacyRedirect('/jobs/job/:rest(.*)*', (to) => withRest('/jobs/job-templates', to)),
     legacyRedirect('/jobs/templates', (to) =>

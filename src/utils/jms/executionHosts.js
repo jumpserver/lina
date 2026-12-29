@@ -8,7 +8,7 @@ export function executionStatus(t, execution) {
   if (execution.is_finished === false) {
     return {
       key: 'running',
-      text: execution.date_start ? t('Running') : t('Pending'),
+      text: execution.date_start ? t('Running') : t('Queued'),
       level: 'warn'
     }
   }

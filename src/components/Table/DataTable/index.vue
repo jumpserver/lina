@@ -180,6 +180,13 @@ export default {
       }
       this.$emit('loaded', {
         data,
+        // Background updates keep the page, selection and scroll position.
+        refresh: () => {
+          const table = this.dataTable
+          if (table && !table.tableLoading && !table.listAbortController) {
+            return table.getList({ loading: false })
+          }
+        },
         query: this.dataTable?.getQuery?.() || {},
         response,
         total: Number(this.dataTable?.total) || 0

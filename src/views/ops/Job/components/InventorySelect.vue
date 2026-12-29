@@ -31,7 +31,7 @@
 import Dialog from '@/components/Dialog/index.vue'
 import Select2 from '@/components/Form/FormFields/Select2.vue'
 import { INVENTORIES_URL } from '@/utils/jms/targets'
-import InventoryCreateUpdate from '../../Inventory/InventoryCreateUpdate.vue'
+import { InventoryCreateUpdate } from '../asyncComponents'
 
 export default {
   components: { Dialog, Select2, InventoryCreateUpdate },

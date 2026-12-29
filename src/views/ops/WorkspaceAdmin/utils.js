@@ -7,11 +7,6 @@ export function workspaceUrl(id) {
   return `${WORKSPACES_URL}${id}/`
 }
 
-// Without approvers, organization administrators approve asset requests.
-export function formatApprovers(vm, workspace) {
-  return formatUserNames(workspace?.asset_approvers) || vm.$t('OpsWorkspace.OrgAdminsApprove')
-}
-
 // Direct user owners; owners through user groups are listed under members.
 export function formatOwners(workspace) {
   return formatUserNames(workspace?.owners) || '-'

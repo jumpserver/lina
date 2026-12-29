@@ -6,11 +6,7 @@
         :model-value="active"
         :options="options"
         @change="select"
-      >
-        <template #default="{ item }">
-          <span :class="{ 'section-start': item.divided }">{{ item.label }}</span>
-        </template>
-      </SegmentedControl>
+      />
     </div>
     <el-select v-if="compact" :aria-label="label" :model-value="active" @change="select">
       <el-option
@@ -75,20 +71,6 @@ export default {
   .section-options {
     width: max-content;
     white-space: nowrap;
-
-    :deep(.el-segmented__item:has(.section-start)) {
-      position: relative;
-      margin-inline-start: 12px;
-      &::before {
-        content: '';
-        position: absolute;
-        inset-inline-start: -6px;
-        top: 50%;
-        transform: translateY(-50%);
-        height: 14px;
-        border-inline-start: 1px solid var(--el-border-color);
-      }
-    }
 
     // Keep measuring the translated labels when the compact selector is visible.
     &.is-hidden {

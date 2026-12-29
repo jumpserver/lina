@@ -65,7 +65,7 @@ test('execution status distinguishes waiting and running from failed results', (
   const status = (row) => executionStatus((key) => key, row)
   const waiting = { is_finished: false, is_success: false }
   assert.equal(status({}), null)
-  assert.equal(status(waiting).text, 'Pending')
+  assert.equal(status(waiting).text, 'Queued')
   assert.equal(status({ ...waiting, date_start: '2026-09-01' }).text, 'Running')
   assert.equal(status({ is_finished: true, is_success: true }).text, 'Success')
   assert.equal(status({ is_finished: true, is_success: false }).text, 'Failed')

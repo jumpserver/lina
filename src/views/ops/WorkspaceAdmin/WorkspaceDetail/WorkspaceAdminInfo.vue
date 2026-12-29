@@ -12,7 +12,7 @@ import { QuickActions } from '@/components'
 import AutoDetailCard from '@/components/Cards/DetailCard/auto'
 import TwoCol from '@/layout/components/Page/TwoColPage.vue'
 import { opsSettings, opsSettingsPatch } from '@/utils/jms/opsWorkspace'
-import { ADMIN_REQUEST, formatApprovers, formatOwners, workspaceUrl } from '../utils'
+import { ADMIN_REQUEST, formatOwners, workspaceUrl } from '../utils'
 
 export default {
   name: 'WorkspaceAdminInfo',
@@ -37,10 +37,6 @@ export default {
         { key: this.$t('Organization'), value: this.workspace.org_name || '-' },
         { key: this.$t('OpsWorkspace.Owners'), value: formatOwners(this.workspace) },
         'members_amount',
-        {
-          key: this.$t('OpsWorkspace.AssetApprovers'),
-          value: formatApprovers(this, this.workspace)
-        },
         'is_active',
         'comment',
         'created_by',

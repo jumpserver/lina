@@ -95,12 +95,17 @@ export default {
         },
         definition: {
           component: TargetsEditor,
-          ...(editing ? variables : { label: this.$t('OpsInventory.AccountMatchOrder') }),
+          ...(editing ? variables : { label: this.$t('Assets') }),
           // Errors of groups and vars are shown beside them.
           passServerErrors: true,
           el: editing
             ? { inventory: true, variablesOnly: true }
-            : { refs: {}, inventory: true, variablesTarget: '#' + this.variablesId },
+            : {
+                refs: {},
+                inventory: true,
+                inventoryDialog: true,
+                variablesTarget: '#' + this.variablesId
+              },
           rules: [
             {
               validator: (rule, value, callback) => {

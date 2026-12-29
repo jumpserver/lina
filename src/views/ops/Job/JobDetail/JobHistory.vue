@@ -5,7 +5,7 @@
 </template>
 
 <script lang="jsx">
-import { executionStatusColumn } from '@/views/ops/Execution/columns'
+import { executionStatusColumn, executionTimeColumns } from '@/views/ops/Execution/columns'
 import GenericListTable from '@/layout/components/GenericListTable'
 import { ActionsFormatter } from '@/components/Table/TableFormatters'
 import { openTaskPage } from '@/utils/jms/index'
@@ -37,6 +37,7 @@ export default {
           'creator_display',
           'date_start',
           'is_success',
+          'queue_time',
           'time_cost',
           'actions'
         ],
@@ -56,16 +57,7 @@ export default {
             formatter: (row) => <span>{row.creator_display || '-'}</span>
           },
           is_success: executionStatusColumn(this.$t),
-          time_cost: {
-            label: this.$t('Time'),
-            width: '100px',
-            formatter: function (row) {
-              if (row.time_cost) {
-                return row.time_cost.toFixed(2) + 's'
-              }
-              return '-'
-            }
-          },
+          ...executionTimeColumns(this.$t),
           actions: {
             formatter: ActionsFormatter,
             formatterArgs: {

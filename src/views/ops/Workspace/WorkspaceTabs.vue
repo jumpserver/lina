@@ -25,7 +25,11 @@
 
 <script>
 import { mapGetters } from 'vuex'
-import { workspaceBasePath, workspacePageLocation } from '@/utils/jms/opsWorkspace'
+import {
+  workspaceBasePath,
+  workspacePageLocation,
+  workspaceResourceRoute
+} from '@/utils/jms/opsWorkspace'
 import TabView from '@/layout/components/TabPage/TabView.vue'
 
 export default {
@@ -38,17 +42,20 @@ export default {
       return this.perms.isTeam ? this.current.name : this.$t('OpsWorkspace.Personal')
     },
     tabs() {
-      const jobs = ['JobManagement', 'ScriptList', 'InventoryList'].find((name) =>
-        this.$router.hasRoute(name)
-      )
+      const resources = workspaceResourceRoute(this.$router)
       const quickOnly = !this.$router.hasRoute('JobManagement') && this.perms.quickRun
       return [
         [
-          jobs,
+          'JobManagement',
           this.$t('OpsJobConsole.Jobs'),
-          'job-templates|schedules|scripts|projects|inventories|credentials|variable-sets' +
-            (quickOnly ? '' : '|quick-job'),
+          'job-templates|schedules|quick-job',
           'nav-tasks'
+        ],
+        [
+          resources,
+          this.$t('Resource'),
+          'scripts|projects|inventories|credentials|variable-sets',
+          'nav-folder'
         ],
         ['Execution', this.$t('ExecutionRecords'), 'executions', 'nav-history'],
         // Quick execution can be the only job action a user can access.

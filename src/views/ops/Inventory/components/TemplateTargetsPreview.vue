@@ -1,5 +1,6 @@
 <template>
   <TargetsPreview
+    :compact="compact"
     :empty-text="inline ? $t('OpsInventory.PreviewEmpty') : ''"
     :error="error"
     :loading="loading"
@@ -16,6 +17,8 @@ import { inject } from 'vue'
 import { debounce } from 'lodash-es'
 import { FORM_RENDERER_KEY } from '@/components/Form/DataForm/components/el-form-renderer/context'
 import {
+  INVENTORIES_URL,
+  definitionErrors,
   idOf,
   invalidRanges,
   isEmptyDefinition,
@@ -46,12 +49,16 @@ const WATCHED = [
 ]
 
 /**
- * The hosts a job template form would run on, refreshed a moment after its targets or
- * run identity change (`job-templates/preview-targets/`, needs the edit role).
+ * Preview the unsaved inventory on its own, or resolve a job's targets with its run identity.
  */
 export default {
   name: 'TemplateTargetsPreview',
   components: { TargetsPreview },
+  props: {
+    compact: Boolean,
+    draftTargets: { type: Object, default: null },
+    inventoryDefinition: { type: Object, default: null }
+  },
   setup() {
     return { form: inject(FORM_RENDERER_KEY, null) }
   },
@@ -71,7 +78,7 @@ export default {
   mounted() {
     // The form provides getFormValue once it is mounted, after its fields.
     this.$nextTick(() => {
-      if (!this.form?.getFormValue) return
+      if (!this.inventoryDefinition && !this.form?.getFormValue) return
       this.$watch(
         () => JSON.stringify(this.values()),
         () => {
@@ -88,14 +95,31 @@ export default {
     })
   },
   beforeUnmount() {
+    this.seq++
     this.scheduleLoad.cancel()
   },
   methods: {
     values() {
+      // A new inventory can also be embedded in a job form. Ignore the outer job's fields.
+      if (this.inventoryDefinition) return { definition: this.inventoryDefinition }
       const value = this.form?.getFormValue?.() || {}
-      return Object.fromEntries(WATCHED.map((key) => [key, value[key]]))
+      const inputs = Object.fromEntries(WATCHED.map((key) => [key, value[key]]))
+      if (!this.draftTargets) return inputs
+      return {
+        ...inputs,
+        target_mode: TARGET_MODES.inline,
+        targets: this.draftTargets,
+        target_group: '',
+        account_mode: 'inherit',
+        runas_policy: 'skip',
+        runas: this.draftTargets.ranges?.[0]?.account
+      }
     },
     body(value) {
+      if (value.definition) {
+        if (Object.keys(definitionErrors(value.definition)).length) return null
+        return { definition: normalizeDefinition(value.definition) }
+      }
       const body = {
         type: value.type?.value || value.type || 'adhoc',
         account_mode: value.account_mode?.value || value.account_mode || 'inherit'
@@ -148,7 +172,10 @@ export default {
       }
       this.loading = true
       try {
-        const data = await this.$axios.post('/api/v1/ops/job-templates/preview-targets/', body, {
+        const url = value.definition
+          ? INVENTORIES_URL + 'preview/'
+          : '/api/v1/ops/job-templates/preview-targets/'
+        const data = await this.$axios.post(url, body, {
           disableFlashErrorMsg: true
         })
         if (current !== this.seq) return
@@ -168,6 +195,8 @@ export default {
 <style lang="scss" scoped>
 .template-targets-preview {
   width: 100%;
-  max-width: 640px;
+  &:not(.is-compact) {
+    max-width: 640px;
+  }
 }
 </style>

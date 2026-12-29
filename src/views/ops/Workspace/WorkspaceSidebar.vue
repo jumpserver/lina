@@ -14,7 +14,7 @@
         :label="link.meta.title"
         :icon="link.meta.icon"
         :collapse="isCollapse"
-        :aria-current="$route.name === link.name ? 'page' : undefined"
+        :aria-current="activeMenu === link.name ? 'page' : undefined"
       />
     </section>
     <div class="group-title">
@@ -77,6 +77,22 @@
         </router-link>
       </div>
     </el-scrollbar>
+    <section v-if="$router.hasRoute('OpsLibrary')" class="library">
+      <sidebar-menu-link
+        :to="{ name: 'OpsLibrary' }"
+        menu-index="OpsLibrary"
+        icon="nav-shapes"
+        :label="$t('OpsLibrary.Title')"
+        :collapse="isCollapse"
+        :aria-current="activeMenu === 'OpsLibrary' ? 'page' : undefined"
+      />
+    </section>
+    <ExecutionQueue
+      v-if="$router.hasRoute(inWorkspace ? 'Execution' : 'AllExecutions')"
+      :active="activeMenu === 'ExecutionQueue'"
+      :joined="!inWorkspace"
+      :collapsed="isCollapse"
+    />
     <WorkspaceFormDialog v-if="creating" v-model:visible="creating" @saved="onCreated" />
   </sidebar-menu>
 </template>
@@ -93,11 +109,12 @@ import {
 } from '@/utils/jms/opsWorkspace'
 import SidebarMenu from '@/layout/components/NavLeft/SidebarMenu.vue'
 import SidebarMenuLink from '@/layout/components/NavLeft/SidebarMenuLink.vue'
+import ExecutionQueue from './components/ExecutionQueue.vue'
 import WorkspaceFormDialog from './components/WorkspaceFormDialog.vue'
 
 export default {
   name: 'WorkspaceSidebar',
-  components: { SidebarMenu, SidebarMenuLink, TreeChevron, WorkspaceFormDialog },
+  components: { SidebarMenu, SidebarMenuLink, TreeChevron, WorkspaceFormDialog, ExecutionQueue },
   props: { isCollapse: Boolean },
   data() {
     return { creating: false, expanded: true }
@@ -105,7 +122,7 @@ export default {
   computed: {
     ...mapGetters('opsWorkspace', ['workspaces', 'current', 'currentRef']),
     links() {
-      return ['JobConsoleOverview', 'QuickRunWorkspace', 'FavoriteJobs', 'RecentJobs', 'OpsLibrary']
+      return ['JobConsoleOverview', 'QuickRunWorkspace', 'FavoriteJobs', 'RecentJobs']
         .filter((name) => this.$router.hasRoute(name))
         .filter(
           (name) =>
@@ -125,13 +142,18 @@ export default {
       ].find((name) => this.$router.hasRoute(name))
     },
     inWorkspace() {
-      return Boolean(this.$route.meta.sectionNav)
+      return Boolean(this.$route.meta.sectionNav) && this.$route.name !== 'QuickRunWorkspace'
     },
     activeMenu() {
+      const { name, query } = this.$route
+      if (
+        ['AllExecutions', 'Execution'].includes(name) &&
+        ['queue', 'queued', 'running'].includes(query.tab)
+      ) {
+        return 'ExecutionQueue'
+      }
       if (this.inWorkspace) return this.currentRef
-      // The cross-workspace lists open from the overview's "View all" links.
-      if (['AllExecutions', 'ScheduledJobs'].includes(this.$route.name)) return 'JobConsoleOverview'
-      return this.$route.name
+      return ['AllExecutions', 'ScheduledJobs'].includes(name) ? 'JobConsoleOverview' : name
     },
     spaces() {
       const spaces = [...this.workspaces]
@@ -166,7 +188,6 @@ export default {
   },
   created() {
     this.$store.dispatch('opsWorkspace/load')
-    this.$store.dispatch('opsWorkspace/loadApprovalCount')
   },
   methods: {
     async revealWorkspace() {
@@ -205,10 +226,16 @@ export default {
     flex: none;
   }
 
-  section + .group-title {
+  section + .group-title,
+  .library {
     border-top: 1px solid var(--menu-border, var(--panel-border-color));
     margin-top: 8px;
     padding-top: 8px;
+  }
+
+  .library,
+  .workspace-list + .execution-queue {
+    margin-top: auto;
   }
 
   .workspace-list {

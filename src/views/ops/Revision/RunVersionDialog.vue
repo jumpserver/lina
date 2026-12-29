@@ -1,7 +1,7 @@
 <template>
   <Dialog
     v-model:visible="iVisible"
-    :confirm-title="$t('Execute')"
+    confirm-title="NextStep"
     :title="$t('OpsRevision.RunVersionTitle')"
     width="560px"
     @confirm="submit"
@@ -52,7 +52,7 @@ import {
 /**
  * Which version of a job template a run uses: the latest published one, an earlier
  * one, or (for editors, when there are unpublished changes) the draft. Emits
- * `submit` with the fields to add to the run: `{}`, `{ revision }` or `{ draft: true }`.
+ * `submit` with the fields to add to the run: `{ revision }` or `{ draft: true }`.
  */
 export default {
   name: 'RunVersionDialog',
@@ -71,8 +71,7 @@ export default {
     return {
       revisions: [],
       version: this.item.latest_revision?.version || null,
-      // Editors with unpublished changes most likely want to try them.
-      mode: draftAllowed && revisionState(this.item) === 'changed' ? 'draft' : 'latest',
+      mode: !this.item.latest_revision && draftAllowed ? 'draft' : 'latest',
       draftAllowed
     }
   },
@@ -97,7 +96,7 @@ export default {
   },
   methods: {
     submit() {
-      let choice = {}
+      let choice = { revision: this.item.latest_revision?.version }
       if (this.mode === 'draft') choice = { draft: true }
       else if (this.mode === 'revision' && this.version) choice = { revision: this.version }
       this.iVisible = false

@@ -2,7 +2,7 @@
   <Page hide-heading>
     <WorkspaceSectionSelect
       v-if="sections.length > 1"
-      :label="$t('OpsJobConsole.Jobs')"
+      :label="$t('Resource')"
       :active="activeMenu"
       :options="sections"
     />
@@ -13,7 +13,7 @@
 <script>
 import { defineAsyncComponent } from 'vue'
 import { Page } from '@/layout/components'
-import { jobSections, resourceSection } from '../Job/sections'
+import { resourceSections, resourceSection } from '../Job/sections'
 import WorkspaceSectionSelect from '../Workspace/WorkspaceSectionSelect.vue'
 
 export default {
@@ -27,7 +27,7 @@ export default {
   },
   computed: {
     sections() {
-      return jobSections(this)
+      return resourceSections(this)
     },
     activeMenu() {
       return resourceSection(this.$route, this.sections)

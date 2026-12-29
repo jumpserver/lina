@@ -12,7 +12,7 @@
 <script lang="jsx">
 import GenericListTable from '@/components/Table/DrawerListTable'
 import { JOB_CONSOLE_HOME } from '@/utils/jms/opsWorkspace'
-import { formatApprovers, formatOwners } from './utils'
+import { formatOwners } from './utils'
 
 // Team workspaces of the current organization, for organization administrators: a tab of
 // the job console's workspace list.
@@ -32,7 +32,6 @@ export default {
           'org_name',
           'owners',
           'members_amount',
-          'asset_approvers',
           'is_active',
           'comment',
           'created_by',
@@ -46,7 +45,6 @@ export default {
             ...(isRoot ? ['org_name'] : []),
             'owners',
             'members_amount',
-            'asset_approvers',
             'is_active',
             'created_by',
             'date_created',
@@ -63,10 +61,6 @@ export default {
             formatter: (row) => <span title={formatOwners(row)}>{formatOwners(row)}</span>
           },
           members_amount: { width: '100px' },
-          asset_approvers: {
-            minWidth: '160px',
-            formatter: (row) => <span>{formatApprovers(this, row)}</span>
-          },
           is_active: { width: '100px' },
           actions: {
             formatterArgs: {

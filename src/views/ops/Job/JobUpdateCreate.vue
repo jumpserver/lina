@@ -1,33 +1,53 @@
 <template>
   <div v-if="ready">
-    <VariableHelpDialog v-model:visible="showHelpDialog" />
     <GenericCreateUpdatePage
       v-bind="{ ...$data, ...$attrs }"
       ref="form"
+      :submit-btn-text="
+        instantTask ? $t('Run') : editing ? $t('TicketSaveDraft') : $t('OpsJobConsole.SavePublish')
+      "
       @submit-success="openExecutionLog"
-    />
+    >
+      <template #form-header>
+        <el-skeleton v-if="!metaReady" animated />
+        <el-alert
+          v-else-if="editing"
+          type="info"
+          :closable="false"
+          :title="$t('OpsJobConsole.DraftPlanHelp')"
+        />
+      </template>
+    </GenericCreateUpdatePage>
   </div>
 </template>
 
 <script>
-import AssetSelect from '@/components/Apps/AssetSelect'
+import {
+  AssetSelect,
+  BindingSelect,
+  DirectTargets,
+  InlineScriptEditor,
+  EnvironmentBindings,
+  InheritedParameters,
+  PlaybookEntrySelect,
+  SchedulePreview,
+  TargetRanges,
+  TargetsEditor,
+  TemplateTargetsPreview,
+  Variable
+} from './asyncComponents'
 import ResourceSelect from '@/components/Form/FormFields/ResourceSelect/index.vue'
 import { Required } from '@/components/Form/DataForm/rules'
-import CodeEditor from '@/components/Form/FormFields/CodeEditor'
 import { crontab, interval } from '@/components/const'
+import { scheduleFields, schedulePayload } from './schedule'
 import i18n from '@/i18n/i18n'
-import { GenericCreateUpdatePage } from '@/layout/components'
+import GenericCreateUpdatePage from '@/layout/components/GenericCreateUpdatePage'
 import { openTaskPage } from '@/utils/jms'
-import VariableHelpDialog from '@/views/ops/Adhoc/VariableHelpDialog.vue'
-import LoadTemplateLink from '@/views/ops/Job/components/LoadTemplateLink.vue'
 import InventorySelect from './components/InventorySelect.vue'
-import PlaybookEntrySelect from '@/views/ops/Job/components/PlaybookEntrySelect.vue'
-import Variable from '@/views/ops/Template/components/Variable'
 import { poolAssetSelectProps } from '@/views/ops/Workspace/poolAssets'
 import { RUN_OPTION_FIELD_NAMES, runOptionFieldsMeta } from '@/views/ops/Job/runOptionFields'
 import { packRunOptions, supportsRunOptions, unpackRunOptions } from '@/utils/jms/runOptions'
 import { copyTemplateVariable } from '@/utils/jms/jobParameters'
-import InheritedParameters from '@/views/ops/Revision/InheritedParameters.vue'
 import RevisionPinSelect from '@/views/ops/Revision/RevisionPinSelect.vue'
 import { jobSourceOf, jobSourceOptions, jobSourcePayload } from '@/utils/jms/jobSource'
 import Select2 from '@/components/Form/FormFields/Select2.vue'
@@ -37,34 +57,32 @@ import {
   bindingIds,
   providedByVariableSets
 } from '@/utils/jms/credentials'
-import BindingSelect from '@/views/ops/Binding/BindingSelect.vue'
 import * as Targets from '@/utils/jms/targets'
-import TargetRanges from '@/views/ops/Inventory/components/TargetRanges.vue'
-import EnvironmentBindings from '@/views/ops/Inventory/components/EnvironmentBindings.vue'
 import { responseErrorText } from '@/views/ops/Binding/messages'
-import TargetsEditor from '@/views/ops/Inventory/components/TargetsEditor.vue'
-import TemplateTargetsPreview from '@/views/ops/Inventory/components/TemplateTargetsPreview.vue'
 
 export default {
+  inject: { startSavedJob: { default: null } },
   components: {
-    GenericCreateUpdatePage,
-    VariableHelpDialog
+    GenericCreateUpdatePage
   },
   data() {
     const perms = this.$store.getters['opsWorkspace/perms']
     // Legacy create URLs pass the script or project as ?id=. The generic form
     // otherwise treats it as an existing job's ID and tries to update that job.
     const createFromResource = this.$route.name === 'JobCreate' && this.$route.query.id
+    const editing =
+      this.$context?.getScope?.('overlay')?.action === 'update' || this.$route.name === 'JobUpdate'
     const inputs = { collapsed: true }
-    const bindings = { collapsed: true }
     const versions = { collapsed: true }
     const advanced = { collapsed: true }
-    const other = { collapsed: true }
     return {
+      editing,
+      runSaved: false,
+      direct: true,
       hasSaveContinue: false,
       ...(createFromResource && { submitMethod: 'post', getUrl: () => this.url }),
       ready: false,
-      showHelpDialog: false,
+      metaReady: false,
       inputs,
       moduleChoices: [],
       resourceKind: 'project',
@@ -115,16 +133,17 @@ export default {
           [
             'run_after_save',
             'is_periodic',
+            'schedule_mode',
             'interval',
             'crontab',
+            'schedule_preview',
             ...(perms.isTeam ? ['run_as', 'owner'] : [])
           ]
         ],
-        [this.$t('OpsJobParameters.Configuration'), ['input_bindings', 'variable'], inputs],
         [
-          this.$t('OpsJobParameters.Environment'),
-          ['references', 'inventory_credentials'],
-          bindings
+          this.$t('OpsJobParameters.ParametersAndEnvironment'),
+          ['input_bindings', 'variable', 'references', 'inventory_credentials'],
+          inputs
         ],
         [
           this.$t('OpsRevision.Versions'),
@@ -133,22 +152,21 @@ export default {
         ],
         [
           this.$t('Advanced'),
-          ['argsLoadFromTemplate', 'chdir', 'timeout', 'parameters', ...RUN_OPTION_FIELD_NAMES],
+          ['chdir', 'timeout', 'parameters', ...RUN_OPTION_FIELD_NAMES, 'comment'],
           advanced
-        ],
-        [this.$t('Other'), ['comment'], other]
+        ]
       ],
       initial: {
         type: 'adhoc',
         module: 'shell',
         args: '',
         runas_policy: 'skip',
-        account_mode: 'inventory',
+        account_mode: 'inherit',
         account_overrides: [],
         run_after_save: false,
         instant: false,
         is_periodic: false,
-        crontab: '0 0 * * *',
+        ...scheduleFields({}),
         playbook_entry: '',
         project_module: 'auto',
         detected_module: '',
@@ -158,7 +176,7 @@ export default {
         project_revision: null,
         input_bindings: {},
         references: [],
-        target_mode: Targets.TARGET_MODES.inventory,
+        target_mode: Targets.TARGET_MODES.inline,
         inventory: null,
         inventory_revision: null,
         inventory_credentials: [],
@@ -176,7 +194,7 @@ export default {
               if (this.legacyInline) this.legacyInline.account_mode = mode
             }
           },
-          hidden: (form) => this.instantTask || form.account_mode === 'inventory',
+          hidden: (form) => this.instantTask || form.account_mode === 'inventory' || this.direct,
           options: [
             { label: this.$t('OpsInventory.Inherit'), value: 'inherit' },
             { label: this.$t('OpsInventory.Uniform'), value: 'uniform' },
@@ -203,11 +221,11 @@ export default {
         },
         runas: {
           label: this.$t('OpsInventory.DefaultAccount'),
-          hidden: (form) => !this.instantTask && form.account_mode === 'inventory'
+          hidden: (form) => !this.instantTask && (form.account_mode === 'inventory' || this.direct)
         },
         runas_policy: {
           label: this.$t('OpsInventory.Fallback'),
-          hidden: (form) => !this.instantTask && form.account_mode === 'inventory',
+          hidden: (form) => !this.instantTask && (form.account_mode === 'inventory' || this.direct),
           helpText: this.$t('OpsInventory.FallbackHelp')
         },
         target_mode: {
@@ -218,11 +236,14 @@ export default {
             { label: this.$t('OpsInventory.InlineTargets'), value: Targets.TARGET_MODES.inline },
             { label: this.$t('OpsInventory.UseInventory'), value: Targets.TARGET_MODES.inventory }
           ],
-          hidden: () => this.instantTask || !this.legacyInline,
+          hidden: () =>
+            this.instantTask ||
+            !this.$hasPerm('ops.view_inventory') ||
+            (!this.direct && !this.legacyInline),
           on: {
             change: ([value], updateForm) => {
               if (value === Targets.TARGET_MODES.inline) {
-                updateForm({ ...this.legacyInline })
+                updateForm({ account_mode: 'inherit', target_group: '', ...this.legacyInline })
                 this.inventoryLoad++
                 this.fieldsMeta.inventory_credentials.el.groups = []
                 this.setProvidedBy(this.jobVariableSets)
@@ -258,6 +279,7 @@ export default {
         },
         inventory_revision: {
           component: RevisionPinSelect,
+          deferUntilExpanded: true,
           label: this.$t('OpsInventory.InventoryRevision'),
           helpText: this.$t('OpsInventory.InventoryPinHelp'),
           hidden: (form) =>
@@ -276,6 +298,7 @@ export default {
         inventory_credentials: {
           label: this.$t('OpsInventory.EnvironmentCredentials'),
           component: EnvironmentBindings,
+          deferUntilExpanded: true,
           hidden: (form) =>
             this.instantTask ||
             form.target_mode !== Targets.TARGET_MODES.inventory ||
@@ -283,7 +306,7 @@ export default {
           el: { groups: [], credentials: [], loading: false, error: '' }
         },
         targets: {
-          component: TargetsEditor,
+          component: DirectTargets,
           label: this.$t('OpsInventory.Targets'),
           // Errors of groups and vars are shown beside them.
           passServerErrors: true,
@@ -292,6 +315,14 @@ export default {
           rules: [
             {
               validator: (rule, value, callback) => {
+                if (this.direct) {
+                  if (!value?.ranges?.length) {
+                    return callback(new Error(this.$t('OpsInventory.NoTargets')))
+                  }
+                  if (value.ranges.some((row) => !row.account?.trim())) {
+                    return callback(new Error(this.$t('OpsInventory.MissingExecutionAccount')))
+                  }
+                }
                 const errors = Targets.definitionErrors(value)
                 callback(
                   Object.keys(errors).length
@@ -307,6 +338,20 @@ export default {
             }
           ],
           on: {
+            selectedRefs: ([refs]) => {
+              this.fieldsMeta.targets.el.refs = refs
+            },
+            savedInventory: ([id], updateForm) => {
+              updateForm({
+                inventory: id,
+                target_mode: Targets.TARGET_MODES.inventory,
+                account_mode: 'inventory',
+                inventory_credentials: [],
+                inventory_revision: null,
+                target_group: ''
+              })
+              this.setInventory(id)
+            },
             change: ([value]) => {
               this.inlineTargets = value
               this.setGroupOptions(Targets.groupNames(value))
@@ -326,6 +371,7 @@ export default {
           el: { clearable: true, placeholder: this.$t('OpsInventory.AllHosts') },
           hidden: (form) =>
             this.instantTask ||
+            this.direct ||
             form.account_mode === 'inventory' ||
             form.type !== 'adhoc' ||
             (!form.target_group && !this.fieldsMeta.target_group.options.length)
@@ -335,6 +381,7 @@ export default {
           label: '',
           hidden: (form) =>
             this.instantTask ||
+            (this.direct && form.target_mode === Targets.TARGET_MODES.inline) ||
             (form.target_mode === Targets.TARGET_MODES.inventory && !form.inventory)
         },
         name: {
@@ -398,6 +445,7 @@ export default {
         project: { hidden: () => true },
         script_revision: {
           component: RevisionPinSelect,
+          deferUntilExpanded: true,
           label: this.$t('OpsRevision.Fields.project_revision'),
           helpText: this.$t('OpsRevision.PinHelp'),
           hidden: (form) => form.execution_source !== 'project' || !Targets.idOf(form.script),
@@ -411,6 +459,7 @@ export default {
         },
         project_revision: {
           component: RevisionPinSelect,
+          deferUntilExpanded: true,
           label: this.$t('OpsRevision.Fields.project_revision'),
           helpText: this.$t('OpsRevision.PinHelp'),
           hidden: (form) => form.execution_source !== 'project' || !Targets.idOf(form.project),
@@ -425,6 +474,7 @@ export default {
         },
         input_bindings: {
           component: InheritedParameters,
+          deferUntilExpanded: true,
           label: this.$t('OpsJobParameters.Parameters'),
           helpTip: this.$t('OpsRevision.InheritedParametersHelp'),
           hidden: (formValue) =>
@@ -436,6 +486,7 @@ export default {
         },
         references: {
           component: BindingSelect,
+          deferUntilExpanded: true,
           label: this.$t('OpsVariableSet.Reference'),
           hidden: () => this.instantTask,
           helpText: this.$t('OpsCredential.VariableSetsHelp'),
@@ -565,53 +616,33 @@ export default {
             }
           }
         },
-        argsLoadFromTemplate: {
-          label: this.$t('Script'),
-          hidden: (formValue) => {
-            return formValue.execution_source !== 'inline'
-          },
-          component: LoadTemplateLink,
-          on: {
-            change: ([event], updateForm) => {
-              const module = event.module.value || event.module
-              this.fieldsMeta.args.el.options.mode = module
-              this.setOverrides((event.variable || []).map(copyTemplateVariable))
-              updateForm({
-                args: event.args,
-                module,
-                variable: (event.variable || []).map(copyTemplateVariable)
-              })
-            }
-          }
-        },
         args: {
           rules: [Required],
           hidden: (formValue) => {
             return formValue.execution_source !== 'inline'
           },
-          component: CodeEditor,
+          component: InlineScriptEditor,
           el: {
             options: {
               mode: 'shell',
               autofocus: false,
               height: 'clamp(150px, 22vh, 260px)'
-            },
-            toolbar: [
-              {
-                type: 'button',
-                icon: 'fa-question-circle',
-                tip: this.$t('SaveCommand'),
-                align: 'right',
-                callback: () => {
-                  this.showHelpDialog = true
-                }
-              }
-            ]
+            }
+          },
+          on: {
+            select: ([script], updateForm) => {
+              const module = script.module?.value || script.module
+              const variable = (script.variable || []).map(copyTemplateVariable)
+              this.fieldsMeta.args.el.options.mode = module
+              this.setOverrides(variable)
+              updateForm({ args: script.args, module, variable })
+            }
           }
         },
         variable: {
           label: this.$t('OpsJobParameters.Parameters'),
           component: Variable,
+          deferUntilExpanded: true,
           el: { providedBy: {} },
           on: {
             change: ([variables]) => this.setOverrides(variables)
@@ -648,8 +679,35 @@ export default {
             return true
           }
         },
-        interval,
-        crontab,
+        schedule_mode: {
+          type: 'radio-group',
+          label: this.$t('OpsWorkspace.Schedule'),
+          options: [
+            { value: 'interval', label: this.$t('OpsJobConsole.FixedInterval') },
+            { value: 'cron', label: this.$t('OpsJobConsole.CronSchedule') }
+          ],
+          hidden: (form) => this.instantTask || !form.is_periodic
+        },
+        interval: {
+          ...interval,
+          on: {},
+          rules: [Required, ...interval.rules],
+          hidden: (form) =>
+            this.instantTask || !form.is_periodic || form.schedule_mode !== 'interval'
+        },
+        crontab: {
+          component: crontab.component,
+          type: crontab.type,
+          label: this.$t('CronExpression'),
+          rules: [Required],
+          hidden: (form) => this.instantTask || !form.is_periodic || form.schedule_mode !== 'cron'
+        },
+        schedule_preview: {
+          component: SchedulePreview,
+          label: this.$t('NextExecution'),
+          el: {},
+          hidden: (form) => this.instantTask || !form.is_periodic
+        },
         run_as: {
           hidden: (form) => this.instantTask || !form.is_periodic,
           helpText: this.$t('OpsWorkspace.RunAsHelp'),
@@ -681,12 +739,14 @@ export default {
       createSuccessNextRoute: { name: 'JobManagement' },
       updateSuccessNextRoute: { name: 'JobManagement' },
       afterGetRemoteMeta: (meta) => {
+        this.metaReady = true
         this.moduleChoices = (meta.module?.choices || []).filter((item) =>
           ['shell', 'python', 'win_shell'].includes(item.value)
         )
         this.setProjectModules('')
       },
       afterGetFormValue: (value) => {
+        this.fieldsMeta.schedule_preview.el.job = value.id
         const source =
           !value.id && ['script', 'project'].includes(value.execution_source)
             ? 'project'
@@ -694,19 +754,21 @@ export default {
         const selectedModule = typeof value.module === 'object' ? value.module?.value : value.module
         const module = selectedModule || 'shell'
         this.fieldsMeta.args.el.options.mode = module
-        inputs.collapsed = source === 'inline' && !value.variable?.length
-        bindings.collapsed = ![
-          value.variable_sets,
-          value.credentials,
-          value.inventory_credentials
-        ].some((items) => items?.length)
+        inputs.collapsed =
+          source === 'inline' &&
+          ![
+            value.variable,
+            value.variable_sets,
+            value.credentials,
+            value.inventory_credentials
+          ].some((items) => items?.length)
         versions.collapsed = !(
           value.script_revision ||
           value.project_revision ||
           value.inventory_revision
         )
-        other.collapsed = !value.comment
         advanced.collapsed = !(
+          value.comment ||
           value.chdir ||
           value.timeout > 0 ||
           Object.keys(value.run_options || {}).length
@@ -719,16 +781,24 @@ export default {
         // Targets: the inventory (and pinned revision) or the inline targets.
         const targets = Targets.templateTargets(value)
         const mode = value.account_mode?.value || value.account_mode
+        const targetMode = Targets.templateTargetMode(value)
+        // Older jobs may have dynamic selectors, group filters or independent account policies.
         const legacy = Boolean(
           value.id &&
           mode !== 'inventory' &&
-          (Targets.idOf(value.inventory) || !Targets.isEmptyDefinition(targets))
+          (Targets.idOf(value.inventory) ||
+            mode === 'custom' ||
+            mode === 'uniform' ||
+            value.target_group ||
+            targets.nodes.length ||
+            targets.assets.length ||
+            targets.groups.length ||
+            targets.ranges?.some((row) => row.kind !== 'assets' || !row.account))
         )
-        const targetMode = legacy
-          ? Targets.templateTargetMode(value)
-          : Targets.TARGET_MODES.inventory
+        this.direct = !legacy
+        this.fieldsMeta.targets.component = this.direct ? DirectTargets : TargetsEditor
         this.legacyInline =
-          targetMode === Targets.TARGET_MODES.inline
+          legacy && targetMode === Targets.TARGET_MODES.inline
             ? { account_mode: mode || 'inherit', target_group: value.target_group || '' }
             : null
         this.fieldsMeta.inventory.helpText =
@@ -743,6 +813,7 @@ export default {
         }
         return {
           ...value,
+          ...scheduleFields(value),
           references: variableReferences(value),
           execution_source: source,
           type: (value.type?.value ?? value.type) === 'playbook' ? 'playbook' : 'adhoc',
@@ -755,7 +826,11 @@ export default {
           project: project || null,
           script: script || null,
           inventory_credentials: value.inventory_credentials || [],
-          account_mode: legacy ? mode || 'inherit' : 'inventory',
+          account_mode: legacy
+            ? mode || 'inherit'
+            : targetMode === Targets.TARGET_MODES.inline
+              ? 'inherit'
+              : 'inventory',
           account_overrides: value.account_overrides || [],
           target_mode: targetMode,
           targets,
@@ -766,6 +841,11 @@ export default {
       },
       cleanFormValue: (form) => {
         const data = jobSourcePayload(form)
+        this.runSaved = !!data.confirm_after_save
+        delete data.confirm_after_save
+        Object.assign(data, schedulePayload(form))
+        delete data.schedule_mode
+        delete data.schedule_preview
         data.periodic_variable = this.periodicVariableValue
         writeVariableReferences(data)
         if (this.instantTask) {
@@ -778,6 +858,11 @@ export default {
           delete data.account_mode
           delete data.account_overrides
         } else {
+          if (this.direct && data.target_mode === Targets.TARGET_MODES.inline) {
+            data.account_mode = 'inherit'
+            data.runas_policy = 'skip'
+            data.runas = data.targets?.ranges?.[0]?.account
+          }
           data.account_overrides =
             data.account_mode === 'custom' ? Targets.normalizeRanges(data.account_overrides) : []
           Object.assign(
@@ -822,15 +907,15 @@ export default {
       },
       moreButtons: [
         {
-          // Saving changes the draft; running it right away is a draft run (needs edit).
-          title: this.$t('OpsRevision.SaveAndRunDraft'),
-          callback: () => {
-            const dataForm = this.$refs.form.$refs.createUpdateForm.$refs.form.$refs.dataForm
-            return dataForm.submitForm('form', false, {
-              run_after_save: true,
-              parameters: undefined
-            })
-          }
+          title: this.$t('OpsJobConsole.SavePublish'),
+          hidden: () => !this.editing || this.instantTask,
+          callback: () => this.submitWith({ publish_after_save: true })
+        },
+        {
+          title: this.$t(editing ? 'OpsRevision.SaveAndRunDraft' : 'ExecuteAfterSaving'),
+          hidden: () =>
+            this.instantTask || !this.startSavedJob || !this.$hasPerm('ops.add_jobexecution'),
+          callback: () => this.submitWith({ confirm_after_save: true })
         }
       ]
     }
@@ -860,7 +945,7 @@ export default {
           this.initial.instant = true
           this.instantTask = true
           // Quick commands have no revisions: they just run after saving.
-          this.moreButtons[0].title = this.$t('ExecuteAfterSaving')
+          this.initial.run_after_save = true
           this.createSuccessNextRoute = { name: 'QuickAdhoc' }
         }
         break
@@ -964,7 +1049,19 @@ export default {
     setOverrides(variables) {
       this.fieldsMeta.input_bindings.el.overrides = variables || []
     },
-    openExecutionLog({ task_id }) {
+    submitWith(overrides) {
+      const dataForm = this.$refs.form.$refs.createUpdateForm.$refs.form.$refs.dataForm
+      return dataForm.submitForm('form', false, overrides)
+    },
+    openExecutionLog({ task_id, id, workspace_id, latest_revision }) {
+      if (this.runSaved && id && this.startSavedJob) {
+        this.startSavedJob(
+          id,
+          this.editing ? { draft: true } : { revision: latest_revision?.version },
+          undefined,
+          workspace_id
+        )
+      }
       if (task_id) openTaskPage(task_id)
     }
   }

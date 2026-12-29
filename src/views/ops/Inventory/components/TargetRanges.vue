@@ -1,31 +1,41 @@
 <template>
-  <div class="target-ranges" :class="{ 'has-groups': showGroups, 'is-inventory': inventory }">
-    <ExecutionTargetPicker
-      v-if="inventory && !disabled"
-      labelled
-      :exclude-ids="selectedAssets"
-      @confirm="addTargets"
-    />
-    <div v-if="inventory && modelValue.length" class="target-ranges__toolbar">
-      <TargetStatusTabs
-        v-model="onlyPending"
-        :total="selectedAssets.length"
-        :pending="pendingRows.size"
-        @update:model-value="page = 1"
+  <div
+    class="target-ranges"
+    :class="{
+      'has-groups': showGroups,
+      'is-inventory': inventory,
+      'is-compact-picker': compactPicker
+    }"
+  >
+    <div v-if="inventory" class="target-ranges__controls">
+      <ExecutionTargetPicker
+        v-if="!disabled"
+        labelled
+        :compact="compactPicker"
+        :exclude-ids="[...excludeIds, ...selectedAssets]"
+        @confirm="addTargets"
       />
-      <el-input
-        v-if="modelValue.length > pageSize || query"
-        v-model="query"
-        class="target-ranges__search"
-        clearable
-        :placeholder="$t('OpsInventory.SearchTargets')"
-        @input="page = 1"
-      >
-        <template #prefix><i class="fa fa-search" /></template>
-      </el-input>
-      <span v-if="checkFailed" class="target-ranges__warning">{{
-        $t('OpsInventory.AccountCheckFailed')
-      }}</span>
+      <div v-if="modelValue.length" class="target-ranges__toolbar">
+        <TargetStatusTabs
+          v-model="onlyPending"
+          :total="selectedAssets.length"
+          :pending="pendingRows.size"
+          @update:model-value="page = 1"
+        />
+        <el-input
+          v-if="modelValue.length > pageSize || query"
+          v-model="query"
+          class="target-ranges__search"
+          clearable
+          :placeholder="$t('OpsInventory.SearchTargets')"
+          @input="page = 1"
+        >
+          <template #prefix><i class="fa fa-search" /></template>
+        </el-input>
+        <span v-if="checkFailed" class="target-ranges__warning">{{
+          $t('OpsInventory.AccountCheckFailed')
+        }}</span>
+      </div>
     </div>
     <div v-if="!overrides && modelValue.length" class="target-range target-range--header">
       <span v-if="!inventory">{{ $t('Type') }}</span>
@@ -199,9 +209,12 @@ export default {
     grouped: Boolean,
     disabled: Boolean,
     inventory: Boolean,
+    compactPicker: Boolean,
+    showAllOnAdd: Boolean,
+    excludeIds: { type: Array, default: () => [] },
     overrides: Boolean
   },
-  emits: ['update:modelValue', 'change', 'input', 'toggle-groups'],
+  emits: ['update:modelValue', 'change', 'input', 'toggle-groups', 'unavailable-change'],
   data() {
     return {
       query: '',
@@ -253,9 +266,11 @@ export default {
     filteredRows() {
       const rows = this.modelValue.map((row, index) => ({ row, index }))
       if (!this.inventory) return rows
+      // Empty groups can carry variables in a copied inventory, but have no account to select.
+      const targets = rows.filter(({ row }) => !row.emptyGroup)
       const query = this.query.trim().toLowerCase()
-      if (!query && !this.onlyPending) return rows
-      return rows.filter(({ row, index }) => {
+      if (!query && !this.onlyPending) return targets
+      return targets.filter(({ row, index }) => {
         if (this.onlyPending && !this.pendingRows.has(index)) return false
         return (
           !query ||
@@ -278,7 +293,7 @@ export default {
       immediate: true,
       handler(count, previous) {
         // Respect a manual switch to All while the user works through the same batch.
-        if (count && previous) return
+        if (count && (previous || this.showAllOnAdd)) return
         this.onlyPending = count > 0
         if (count) {
           this.query = ''
@@ -306,6 +321,7 @@ export default {
       (unavailable, failed) => {
         this.unavailable = unavailable
         this.checkFailed = failed
+        this.$emit('unavailable-change', unavailable)
       }
     )
   },
@@ -319,8 +335,9 @@ export default {
       if (rows === this.modelValue) return
       this.query = ''
       this.onlyPending =
-        this.pendingRows.size > 0 ||
-        rows.slice(this.modelValue.length).some((row) => !row.account.trim())
+        !this.showAllOnAdd &&
+        (this.pendingRows.size > 0 ||
+          rows.slice(this.modelValue.length).some((row) => !row.account.trim()))
       this.page = this.onlyPending ? 1 : Math.floor(this.modelValue.length / this.pageSize) + 1
       this.emitRows(rows)
     },
@@ -419,6 +436,9 @@ export default {
   width: 100%;
   min-width: 0;
   container-type: inline-size;
+  &:not(.is-compact-picker) {
+    container-name: target-rules;
+  }
   --target-columns: minmax(105px, 16%) minmax(0, 1fr) minmax(126px, 21%) 76px;
   &.has-groups {
     --target-columns: minmax(104px, 15%) minmax(0, 1fr) minmax(120px, 17%) minmax(120px, 18%) 76px;
@@ -438,6 +458,32 @@ export default {
       padding-inline: 8px;
     }
     --target-columns: minmax(0, 1fr) minmax(150px, 30%) 32px;
+  }
+}
+.is-compact-picker {
+  .target-ranges__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    margin-bottom: 12px;
+    > .target-picker {
+      width: auto;
+      margin-bottom: 0;
+    }
+    > .target-ranges__toolbar {
+      flex: 1 1 auto;
+      margin-bottom: 0;
+    }
+  }
+  .target-range:not(.target-range--header) {
+    align-items: center;
+    padding-block: 5px;
+    border-bottom: 1px solid var(--el-border-color-lighter);
+    margin-bottom: 0;
+  }
+  .target-range--header {
+    margin-bottom: 0;
   }
 }
 .target-ranges__warning {
@@ -517,7 +563,7 @@ export default {
   grid-column: 1 / -1;
   color: var(--el-color-danger);
 }
-@container (max-width: 700px) {
+@container target-rules (max-width: 700px) {
   .target-range {
     grid-template-columns: minmax(106px, 34%) minmax(0, 1fr) auto;
     border-bottom: 1px solid var(--el-border-color-lighter);
@@ -542,6 +588,9 @@ export default {
   }
 }
 @container (max-width: 420px) {
+  .target-range--header {
+    display: none;
+  }
   .target-range {
     grid-template-columns: minmax(0, 1fr) auto;
     > * {

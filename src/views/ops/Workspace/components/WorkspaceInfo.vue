@@ -43,7 +43,6 @@ export default {
       return `${this.workspace.id}:${this.workspace.date_updated}`
     },
     detailFields() {
-      const approvers = this.workspace.asset_approvers || []
       return [
         'name',
         { key: this.$t('OpsWorkspace.Slug'), value: this.workspace.slug },
@@ -51,12 +50,6 @@ export default {
         { key: this.$t('Organization'), value: this.workspace.org_name || '-' },
         { key: this.$t('OpsWorkspace.MyRole'), value: this.workspace.my_role?.label || '-' },
         'members_amount',
-        {
-          key: this.$t('OpsWorkspace.AssetApprovers'),
-          value: approvers.length
-            ? approvers.map((user) => user.name || user.username).join(', ')
-            : this.$t('OpsWorkspace.OrgAdminsApprove')
-        },
         'comment',
         'created_by',
         'date_created'

@@ -7,6 +7,9 @@ import { watchAccounts } from '../src/views/ops/ExecutionTargets/accountCheck.js
 import * as Targets from '../src/utils/jms/targets.js'
 import { poolAssetsUrl } from '../src/views/ops/Workspace/poolAssets.js'
 import * as rows from '../src/views/ops/Inventory/components/targetRows.js'
+import * as asyncComponents from '../src/views/ops/Job/asyncComponents.js'
+import * as schedule from '../src/views/ops/Job/schedule.js'
+import { copyTemplateVariable } from '../src/utils/jms/jobParameters.js'
 import * as jobSource from '../src/utils/jms/jobSource.js'
 import * as runOptions from '../src/utils/jms/runOptions.js'
 import * as credentials from '../src/utils/jms/credentials.js'
@@ -52,31 +55,22 @@ function targetSelection(excludeIds = []) {
 }
 
 const job = await component('Job/JobUpdateCreate', {
+  ...asyncComponents,
   Targets,
   ...jobSource,
+  ...schedule,
   Select2: {},
   ...runOptions,
   ...credentials,
   GenericCreateUpdatePage: {},
-  VariableHelpDialog: {},
-  Variable: {},
-  CodeEditor: {},
   i18n: { t: (key) => key },
   RUN_OPTION_FIELD_NAMES: [],
   runOptionFieldsMeta: () => ({}),
   InventorySelect: {},
   Required: { required: true },
-  TargetRanges: {},
-  TargetsEditor: {},
-  EnvironmentBindings: {},
-  TemplateTargetsPreview: {},
   RevisionPinSelect: {},
-  InheritedParameters: {},
-  BindingSelect: {},
-  PlaybookEntrySelect: {},
-  AssetSelect: {},
-  LoadTemplateLink: {},
-  interval: {},
+  copyTemplateVariable,
+  interval: { rules: [] },
   crontab: {}
 })
 const preview = await component('Inventory/components/TemplateTargetsPreview', {
@@ -87,7 +81,7 @@ const picker = await component('Job/components/InventorySelect', {
   ...Targets,
   Dialog: {},
   Select2: {},
-  InventoryCreateUpdate: {}
+  InventoryCreateUpdate: asyncComponents.InventoryCreateUpdate
 })
 
 function editor(hasPerm = () => true) {
@@ -102,12 +96,40 @@ function editor(hasPerm = () => true) {
   return Object.assign(vm, job.data.call(vm))
 }
 
+test('new jobs defer optional controls and script editor dialogs', async () => {
+  const vm = editor()
+  vm.afterGetFormValue(vm.initial)
+  assert.equal(vm.inputs.collapsed, true)
+  for (const name of ['variable', 'references', 'input_bindings', 'inventory_credentials']) {
+    assert.equal(vm.fieldsMeta[name].deferUntilExpanded, true)
+    assert.equal(typeof vm.fieldsMeta[name].component.__asyncLoader, 'function')
+  }
+  assert.equal(typeof picker.components.InventoryCreateUpdate.__asyncLoader, 'function')
+  assert.equal(vm.fieldsMeta.args.component, asyncComponents.InlineScriptEditor)
+  const scriptEditor = await component('Job/components/InlineScriptEditor', {
+    ...asyncComponents,
+    CodeEditor: {},
+    LoadTemplateLink: {}
+  })
+  assert.equal(typeof scriptEditor.components.VariableHelpDialog.__asyncLoader, 'function')
+  assert.equal(scriptEditor.data().showHelpDialog, false)
+})
+
 test('new jobs select an inventory once and preview the same targets they save', async () => {
   const vm = editor()
   const form = vm.afterGetFormValue(vm.initial)
   const fields = vm.fields.find(([title]) => title === 'OpsInventory.Targets')[1]
   const visible = () => fields.filter((name) => !vm.fieldsMeta[name].hidden(form))
-  assert.deepEqual(visible(), ['inventory'])
+  assert.deepEqual(visible(), ['target_mode', 'targets'])
+  form.targets = {ranges: [{kind:'assets', ids:['a'], account:'ops'}]}
+  const direct = vm.cleanFormValue(form)
+  assert.equal(direct.inventory, null)
+  assert.equal(direct.runas_policy, 'skip')
+  assert.equal(direct.targets.ranges[0].account, 'ops')
+  assert.equal(vm.fieldsMeta.targets.component, asyncComponents.DirectTargets)
+  form.target_mode = 'inventory'
+  vm.fieldsMeta.target_mode.on.change(['inventory'], patch => Object.assign(form, patch))
+  assert.deepEqual(visible(), ['target_mode', 'inventory'])
   assert.ok(vm.fieldsMeta.inventory.rules[0].required)
   const update = (patch) => Object.assign(form, patch)
   const select = {
@@ -121,7 +143,7 @@ test('new jobs select an inventory once and preview the same targets they save',
   select.onCreated({ id: 'prod' })
   await Promise.resolve()
   assert.equal(select.creating, false)
-  assert.deepEqual(visible(), ['inventory', 'target_preview'])
+  assert.deepEqual(visible(), ['target_mode', 'inventory', 'target_preview'])
   assert.equal(vm.inventoryId, 'prod')
   Object.assign(form, { inventory_revision: 2, runas: 'root', target_group: 'stale' })
   const saved = vm.cleanFormValue(form)
@@ -157,6 +179,8 @@ test('legacy jobs preserve their scope and accounts until a different inventory 
   }
   for (const source of [{ inventory: { id: 'old' } }, { targets: { assets: ['host'] } }]) {
     const form = vm.afterGetFormValue({ ...existing, ...source })
+    assert.equal(vm.fieldsMeta.targets.component, asyncComponents.TargetsEditor)
+    assert.equal(vm.fieldsMeta.target_preview.hidden(form), false)
     const saved = vm.cleanFormValue(form)
     assert.equal(saved.runas, 'ops')
     assert.equal(saved.account_mode, 'custom')
@@ -260,6 +284,54 @@ test('a late preview cannot overwrite a new inventory while its preview is pendi
   assert.equal(vm.loading, true)
 })
 
+test('creating an inventory keeps all additions visible and lets users filter pending accounts', () => {
+  const vm = {
+    ...rangeEditor.methods,
+    modelValue: [], inventory: true, showAllOnAdd: true, pageSize: 10,
+    unavailable: new Set(), errors: {}, query: '', refs: {},
+    emitRows(rows) { this.modelValue = rows }
+  }
+  for (const key of ['pendingRows', 'filteredRows', 'visibleRows']) {
+    Object.defineProperty(vm, key, { get: rangeEditor.computed[key].bind(vm) })
+  }
+  vm.addTargets([{ id: 'web', account: 'ops' }, { id: 'db', account: '' }])
+  rangeEditor.watch['pendingRows.size'].handler.call(vm, vm.pendingRows.size, 0)
+  assert.equal(vm.onlyPending, false)
+  assert.equal(vm.visibleRows.length, 2)
+  vm.onlyPending = true
+  assert.deepEqual(vm.visibleRows.map(item => item.row.ids[0]), ['db'])
+  vm.update(1, { account: 'deploy' })
+  rangeEditor.watch['pendingRows.size'].handler.call(vm, vm.pendingRows.size, 1)
+  assert.equal(vm.visibleRows.length, 2)
+  assert.deepEqual(vm.modelValue.map(row => row.account), ['ops', 'deploy'])
+})
+
+test('an embedded inventory previews its own unsaved definition and ignores the outer job', async () => {
+  const requests = []
+  const vm = {
+    ...preview.data(), ...preview.methods,
+    inventoryDefinition: { ranges: [{ kind: 'assets', ids: ['web'], account: 'ops' }], vars: { env: 'stage' } },
+    form: { getFormValue() { assert.fail('the job must not supply inventory targets') } },
+    $axios: { async post(url, body) {
+      requests.push({ url, body })
+      return { total: 1, runnable: 1 }
+    } }
+  }
+  await vm.load()
+  assert.deepEqual(requests[0], {
+    url: Targets.INVENTORIES_URL + 'preview/',
+    body: { definition: Targets.normalizeDefinition(vm.inventoryDefinition) }
+  })
+  vm.inventoryDefinition.ranges[0].account = 'deploy'
+  await vm.load()
+  assert.equal(requests[1].body.definition.ranges[0].account, 'deploy')
+  assert.equal(requests[0].body.definition.ranges[0].account, 'ops')
+  vm.inventoryDefinition.vars = [{ name: 'bad-name' }]
+  await vm.load()
+  assert.equal(requests.length, 2)
+  assert.equal(vm.preview, null)
+})
+
 test('each inventory asset needs a saved execution username, including group members', async () => {
   const inventory = await component('Inventory/InventoryCreateUpdate', {
     ...Targets,
@@ -303,6 +375,29 @@ test('the job list shows the referenced inventory instead of counting inline ass
   assert.equal(label({ assets: [] }), '-')
 })
 
+test('periodic jobs submit only the selected schedule, including legacy mixed values', () => {
+  const vm = editor()
+  const form = vm.afterGetFormValue({
+    ...vm.initial, id: 'job', is_periodic: true, crontab: '30 8 * * *', interval: 6
+  })
+  assert.equal(vm.fieldsMeta.schedule_preview.el.job, 'job')
+  assert.equal(form.schedule_mode, 'cron')
+  assert.equal(vm.fieldsMeta.crontab.hidden(form), false)
+  assert.equal(vm.fieldsMeta.interval.hidden(form), true)
+  assert.equal(vm.cleanFormValue(form).interval, null)
+  form.schedule_mode = 'interval'
+  assert.equal(vm.fieldsMeta.crontab.hidden(form), true)
+  assert.equal(vm.fieldsMeta.interval.hidden(form), false)
+  const saved = vm.cleanFormValue(form)
+  assert.equal(saved.interval, 6)
+  assert.equal(saved.crontab, '')
+  assert.equal('schedule_mode' in saved, false)
+  assert.equal(vm.afterGetFormValue(saved).schedule_mode, 'interval')
+  form.is_periodic = false
+  assert.equal(vm.fieldsMeta.schedule_preview.hidden(form), true)
+  assert.deepEqual(schedule.schedulePayload(form), { interval: null, crontab: '' })
+})
+
 test('scheduled identities are only shown when the job is periodic', () => {
   const vm = editor()
   for (const field of ['owner', 'run_as']) {
@@ -342,10 +437,19 @@ test('the job form reveals saved configuration and folds unused options', () => 
   for (const name of ['inventory_revision', 'references', 'timeout']) {
     assert.equal(folded(name), false, name)
   }
-  assert.equal(folded('comment'), true)
-  vm.afterGetFormValue({ id: 'job', type: 'adhoc', timeout: -1, comment: 'note' })
-  assert.equal(folded('timeout'), true)
   assert.equal(folded('comment'), false)
+  assert.equal(folded('variable'), false)
+  const form = vm.afterGetFormValue({ id: 'job', type: 'adhoc', timeout: -1, comment: 'note' })
+  assert.equal(folded('timeout'), false)
+  assert.equal(folded('comment'), false)
+  assert.equal(vm.cleanFormValue(form).comment, 'note')
+  assert.equal(vm.fields.some(([title]) => title === 'Other'), false)
+  assert.ok(vm.fields.find(([title]) => title === 'Advanced')[1].includes('comment'))
+  for (const name of ['variable', 'variable_sets', 'credentials', 'inventory_credentials']) {
+    vm.afterGetFormValue({ ...vm.initial, [name]: [{ id: 'configured' }] })
+    assert.equal(folded('input_bindings'), false, name)
+    assert.equal(folded('comment'), true)
+  }
 })
 
 test('unified rows preserve legacy groups, filters, and account priority', () => {
@@ -460,7 +564,9 @@ test('matching order stays in the picker, including when cloning legacy inventor
   assert.deepEqual(vm.fields[0][1], ['name'])
   assert.deepEqual(vm.fields[1][1], ['definition'])
   assert.equal(vm.fieldsMeta.definition.el.inventory, true)
-  assert.equal(vm.fieldsMeta.definition.label, 'OpsInventory.AccountMatchOrder')
+  assert.equal(vm.fieldsMeta.definition.label, 'Assets')
+  assert.equal(vm.fieldsMeta.definition.attrs?.labelWidth, undefined)
+  assert.equal(vm.fieldsMeta.definition.el.inventoryDialog, true)
   assert.equal(vm.fieldsMeta.definition.el.variablesTarget, '#inventory-vars-test')
   assert.deepEqual(vm.fields, [
     ['Basic', ['name']],
@@ -525,6 +631,7 @@ test('inventory edits expose only settings and never resubmit targets or account
     ])
     const field = vm.fieldsMeta.definition
     assert.equal(field.el.variablesOnly, true)
+    assert.equal(field.el.inventoryDialog, undefined)
     const loaded = vm.afterGetFormValue(original)
     const link = vm.fieldsMeta.target_link.component
     const { drawerContext } = link.computed.detailProps.call({ modelValue: loaded.target_link })
@@ -551,6 +658,8 @@ test('inventory edits expose only settings and never resubmit targets or account
   }
   for (const vm of [settings('clone', 'InventoryList'), settings('update', 'JobUpdate', true)]) {
     assert.equal(vm.fields[1][0], 'OpsInventory.ExecutionTargets')
+    assert.equal(vm.fieldsMeta.definition.label, 'Assets')
+    assert.equal(vm.fieldsMeta.definition.el.inventoryDialog, true)
     assert.deepEqual(vm.afterGetFormValue(original).definition.ranges, original.definition.ranges)
   }
 })
@@ -892,24 +1001,32 @@ test('inventory targets tab waits for expansion and discards a stale host previe
   assert.equal(calls.length, 2)
 })
 
+const accountDialog = await component('Inventory/components/InventoryTargetDialog', {
+  ...rows, Dialog: {}, TargetRanges: rangeEditor, TemplateTargetsPreview: {}
+})
+
+function review(modelValue, state = null) {
+  const vm = { ...accountDialog.data(), modelValue, state }
+  for (const [key, getter] of Object.entries(accountDialog.computed)) {
+    Object.defineProperty(vm, key, { get: getter.bind(vm) })
+  }
+  return vm
+}
+
 test('detail changes submit only membership deltas and refresh the draft', async () => {
   const panel = await component('Inventory/InventoryDetail/InventoryTargets', {
     ...Targets,
     ...rows,
-    ExecutionAccountSelect: {},
-    TargetStatusTabs: {},
+    InventoryTargetDialog: accountDialog,
     ExecutionTargetPicker: {}
   })
   const calls = []
   const vm = {
     ...panel.methods,
     ...panel.data(),
-    get missing() {
-      return panel.computed.missing.call(this)
-    },
     canEdit: true,
     url: '/inv/',
-    rows: [],
+    rows: [{ ids: ['b'], account: 'keep' }],
     size: 10,
     $t: (key) => key,
     $confirm: async () => {},
@@ -917,25 +1034,37 @@ test('detail changes submit only membership deltas and refresh the draft', async
     opsReloadObject: async () => calls.push('reload'),
     $axios: { post: async (url, data) => calls.push([url, data]) }
   }
-  for (const key of ['pendingRows', 'filteredRows', 'allRows']) {
+  for (const key of ['existingIds', 'pageRows']) {
     Object.defineProperty(vm, key, { get: panel.computed[key].bind(vm) })
   }
-  vm.stage([{ id: 'a', name: 'web', account: '' }])
-  assert.equal(vm.onlyPending, true)
-  await vm.save()
+  vm.canEdit = false
+  vm.stage([{ id: 'a', name: 'web', account: 'ops' }])
+  assert.equal(vm.additions, null)
+  vm.canEdit = true
+  vm.stage([{ id: 'a', name: 'web', account: '' }, { id: 'b', account: 'overwrite' }])
+  assert.deepEqual(vm.additions.map(row => row.ids[0]), ['a'])
+  assert.deepEqual(vm.pageRows, [{ ids: ['b'], account: 'keep' }])
+  assert.equal(review(vm.additions).canConfirm, false)
+  vm.discard()
+  assert.equal(vm.additions, null)
   assert.deepEqual(calls, [])
+
+  vm.stage([{ id: 'a', name: 'web', account: 'root' }])
+  const dialog = review(vm.additions)
+  dialog.unavailable.add('a')
+  assert.equal(dialog.missing, 1)
+  assert.equal(dialog.canConfirm, false)
+  dialog.unavailable.clear()
+  assert.equal(dialog.canConfirm, true)
   vm.additions[0].account = ' ops '
-  vm.stage([{ id: 'b', name: 'db', account: 'root' }])
-  assert.equal(vm.onlyPending, false)
-  vm.unavailable.add('b')
-  panel.watch['pendingRows.length'].call(vm, vm.pendingRows.length, 0)
-  assert.equal(vm.onlyPending, true)
-  assert.deepEqual(panel.computed.pageRows.call(vm).map((row) => row.id), ['b'])
-  vm.discard(vm.additions[0])
-  panel.watch['pendingRows.length'].call(vm, vm.pendingRows.length)
-  assert.equal(vm.onlyPending, false)
+  const post = vm.$axios.post
+  vm.$axios.post = async () => { throw new Error('failed') }
+  await assert.rejects(vm.save(), /failed/)
+  assert.equal(vm.saving, false)
+  assert.equal(vm.additions[0].account, ' ops ')
+  vm.$axios.post = post
   await vm.save()
-  assert.deepEqual(vm.additions, [])
+  assert.equal(vm.additions, null)
   await vm.remove({ ids: ['b'] })
   assert.deepEqual(calls, [
     ['/inv/targets/', { add: [{ id: 'a', account: 'ops' }] }],
@@ -989,6 +1118,78 @@ test('validation expands the group and section containing an invalid field', asy
   assert.deepEqual(vm.collapsedGroups, { advanced: false, bindings: true })
   assert.equal(vm.collapsedSections.run, false)
   assert.deepEqual(emitted, [['invalid', false]])
+})
+
+test('inline content forwards edits and script selections and disables both together', async () => {
+  const { compile, createSSRApp, h } = await import('vue')
+  const { renderToString } = await import('vue/server-renderer')
+  const path = 'Job/components/InlineScriptEditor'
+  const file = new URL('../src/views/ops/' + path + '.vue', import.meta.url)
+  let code, copy, selected, edited
+  const field = await component(path, {
+    ...asyncComponents,
+    CodeEditor: (props) => {
+      code = props
+      return h('pre', props.modelValue)
+    },
+    LoadTemplateLink: (props) => {
+      copy = props
+      return h('button', 'LoadTemplate')
+    }
+  })
+  field.render = compile(parse(await readFile(file, 'utf8')).descriptor.template.content)
+  for (const disabled of [false, true]) {
+    const app = createSSRApp(field, {
+      modelValue: 'pwd',
+      disabled,
+      'onUpdate:modelValue': (value) => { edited = value },
+      onSelect: (script) => { selected = script }
+    })
+    app.config.globalProperties.$t = (key) => key
+    app.component('QuestionFilled', () => null)
+    app.component('ElButton', (_, { slots }) => h('button', slots.default()))
+    const html = await renderToString(app)
+    assert.match(html, /pwd.*BuiltinVariable.*LoadTemplate/)
+    assert.equal(!!code.options.readOnly, disabled)
+    assert.equal(!!copy.disabled, disabled)
+    if (!disabled) {
+      code['onUpdate:modelValue']('uptime')
+      assert.equal(edited, 'uptime')
+      const script = { args: 'whoami' }
+      copy.onSelect(script)
+      assert.equal(selected, script)
+    }
+  }
+})
+
+test('copying a script fills the editor and reveals copied parameters without mutating the script', async () => {
+  const link = await component('Job/components/LoadTemplateLink', { AdhocOpenDialog: {} })
+  const vm = editor()
+  const form = vm.afterGetFormValue(vm.initial)
+  const expanded = []
+  const context = {
+    $emit(event, script) {
+      vm.fieldsMeta.args.on[event]([script], (patch) => Object.assign(form, patch))
+    },
+    expandFormFields: (fields) => expanded.push(...fields)
+  }
+  const source = {
+    args: 'print(1)',
+    module: { value: 'python' },
+    variable: [{ id: 'original', var_name: 'region', type: 'text' }]
+  }
+  link.methods.onSelectAdhoc.call(context, source)
+  assert.deepEqual(expanded, ['variable'])
+  assert.equal(form.args, 'print(1)')
+  assert.equal(form.module, 'python')
+  assert.equal(vm.fieldsMeta.args.el.options.mode, 'python')
+  assert.deepEqual(form.variable, [{ var_name: 'region', type: 'text' }])
+  assert.equal(source.variable[0].id, 'original')
+  assert.deepEqual(vm.fieldsMeta.input_bindings.el.overrides, form.variable)
+  link.methods.onSelectAdhoc.call(context, { args: 'pwd', module: 'shell' })
+  assert.deepEqual(expanded, ['variable'])
+  assert.deepEqual(form.variable, [])
+  assert.equal(form.module, 'shell')
 })
 
 test('job type separates resource references from command execution methods', () => {
@@ -1132,15 +1333,51 @@ test('renaming, merging and splitting groups preserves variables and reports col
   assert.deepEqual(rows.targetDefinition(state).value.groups[0].vars, { port: 90 })
 })
 
+const inventoryEditor = await component('Inventory/components/TargetsEditor', {
+  ...rows, ...Targets, TargetRanges: rangeEditor, TargetVariableSection: {},
+  InventoryTargetDialog: accountDialog, TargetSummary: {}, ExecutionTargetPicker: selection,
+  VariablesEditor: {}, toRaw: (v) => v, cloneDeep: structuredClone
+})
+
+test('inventory creation previews pending accounts and only confirms targets into the form', () => {
+  const changes = []
+  const vm = {
+    ...inventoryEditor.methods,
+    state: rows.targetState({ vars: { env: 'prod' }, groups: [{ name: 'db', vars: { port: 80 } }] }, true),
+    refs: {},
+    $emit: (event, value) => changes.push([event, value])
+  }
+  for (const key of ['result', 'assetRows', 'assetNames']) {
+    Object.defineProperty(vm, key, { get: inventoryEditor.computed[key].bind(vm) })
+  }
+  const assets = ['a', 'b', 'c', 'd'].map(id => ({ id, name: 'web-' + id, account: 'ops' }))
+  vm.openTargets(assets)
+  const dialog = review(vm.draftRows, vm.state)
+  assert.equal(dialog.assets.length, 4)
+  dialog.assets[0].account = ''
+  assert.equal(dialog.canConfirm, false)
+  dialog.assets[0].account = 'deploy'
+  assert.equal(dialog.canConfirm, true)
+  assert.equal(dialog.result.value.ranges[0].account, 'deploy')
+  assert.equal(vm.result.value.ranges, undefined)
+  assert.deepEqual(changes, [])
+  vm.confirmTargets()
+  assert.equal(vm.draftRows, null)
+  assert.deepEqual(changes.map(([event]) => event), ['update:modelValue', 'change'])
+  assert.deepEqual(vm.result.value.vars, { env: 'prod' })
+  assert.deepEqual(vm.result.value.groups[0].vars, { port: 80 })
+  assert.equal(vm.assetNames, 'web-a · web-b · web-c')
+  vm.openTargets()
+  vm.draftRows.at(-1).account = 'root'
+  vm.draftRows.splice(1, 1)
+  vm.draftRows = null
+  vm.openTargets()
+  assert.deepEqual(review(vm.draftRows, vm.state).assets.map(row => row.account), ['deploy', 'ops', 'ops', 'ops'])
+  assert.equal(changes.length, 2)
+  assert.equal(review([], vm.state).canConfirm, false)
+})
+
 test('grouping switches keep targets and account order and require confirmation to remove groups', async () => {
-  const editor = await component('Inventory/components/TargetsEditor', {
-    ...rows,
-    ...Targets,
-    TargetRanges: {},
-    TargetVariableSection: {},
-    VariablesEditor: {},
-    toRaw: (v) => v
-  })
   const model = Targets.normalizeDefinition({
     ranges: [
       { kind: 'labels', ids: ['x'], account: 'ops', group: 'web' },
@@ -1149,7 +1386,7 @@ test('grouping switches keep targets and account order and require confirmation 
     groups: [{ name: 'web', vars: { port: 80 } }]
   })
   const vm = {
-    ...editor.methods,
+    ...inventoryEditor.methods,
     state: rows.targetState(model, true),
     $emit() {},
     $t: (k) => k,
@@ -1157,10 +1394,10 @@ test('grouping switches keep targets and account order and require confirmation 
       throw new Error('cancel')
     },
     get result() {
-      return editor.computed.result.call(this)
+      return inventoryEditor.computed.result.call(this)
     },
     get groups() {
-      return editor.computed.groups.call(this)
+      return inventoryEditor.computed.groups.call(this)
     }
   }
   await vm.toggleGroups(false)
@@ -1678,7 +1915,7 @@ test('inventory variable sections use the form toggle and reopen for saved value
   assert.equal(vm.expanded, true)
 })
 
-test('a script job exposes parameter sources separately from execution environment', () => {
+test('a script job groups parameter sources and the execution environment together', () => {
   const vm = editor()
   const input_bindings = { region: { source: 'variable', name: 'zone' } }
   const form = vm.afterGetFormValue({
@@ -1690,7 +1927,10 @@ test('a script job exposes parameter sources separately from execution environme
   })
   const group = (name) => vm.fields.find(([, fields]) => fields.includes(name))
   assert.equal(group('input_bindings')[2].collapsed, false)
-  assert.notEqual(group('input_bindings'), group('references'))
+  assert.equal(group('input_bindings')[0], 'OpsJobParameters.ParametersAndEnvironment')
+  for (const field of ['variable', 'references', 'inventory_credentials']) {
+    assert.equal(group('input_bindings'), group(field))
+  }
   assert.deepEqual(vm.cleanFormValue(form).input_bindings, input_bindings)
 })
 
@@ -1881,6 +2121,98 @@ test('late layout responses cannot change the runner after selecting a new proje
   finish({ kind: 'playbook', default: 'deploy.yml', entries: [{ name: 'deploy.yml' }] })
   await pending
   assert.deepEqual(events, [['resolved', { kind: 'script', module: 'python' }]])
+})
+
+const directTargets = await component('Job/components/DirectTargets', {
+  ...Targets,
+  Dialog: {}, TargetSummary: {}, ExecutionTargetPicker: {}, TargetsEditor: {}, TemplateTargetsPreview: {}
+})
+
+function directPicker(modelValue = Targets.emptyDefinition()) {
+  const vm = {
+    ...directTargets.data(), ...directTargets.methods, modelValue,
+    refs: {}, events: [], $hasPerm: () => true, $t: key => key,
+    $refs: { editor: { selectedAssetRefs: () => ({ assets: {} }) } },
+    $emit(event, value) { this.events.push([event, value]) }
+  }
+  for (const [name, getter] of Object.entries(directTargets.computed)) {
+    Object.defineProperty(vm, name, { get: getter.bind(vm) })
+  }
+  return vm
+}
+
+test('direct targets keep edits private until confirmation and limit the summary to three names', async () => {
+  const vm = directPicker()
+  vm.open(['a', 'b', 'c', 'd'].map(id => ({ id, name: 'web-' + id, account: '' })))
+  assert.equal(vm.canConfirm, false)
+  await vm.confirm()
+  assert.deepEqual(vm.events, [])
+  for (const range of vm.draft.ranges) range.account = 'ops'
+  assert.equal(vm.canConfirm, true)
+  await vm.confirm()
+  assert.deepEqual(vm.events.map(([event]) => event), ['selectedRefs', 'update:modelValue', 'change'])
+  vm.refs = vm.events[0][1]
+  vm.modelValue = vm.events[1][1]
+  assert.equal(vm.ids.length, 4)
+  assert.equal(vm.names, 'web-a · web-b · web-c')
+  vm.open()
+  vm.draft.ranges[0].account = 'other'
+  vm.draft.ranges[1].ids.pop()
+  vm.cancel()
+  assert.equal(vm.events.length, 3)
+  vm.open()
+  assert.equal(vm.draft.ranges[0].account, 'ops')
+  assert.deepEqual(vm.draft.ranges[1].ids, ['b'])
+})
+
+test('the direct preview follows the pending targets, retaining the current job source', () => {
+  const form = { type: 'adhoc', execution_source: 'script', script: 's1', script_revision: 3,
+    targets: { ranges: [{ kind: 'assets', ids: ['old'], account: 'ops' }] } }
+  const vm = { ...preview.methods, form: { getFormValue: () => form },
+    draftTargets: { ranges: [{ kind: 'assets', ids: ['a'], account: 'deploy' }] } }
+  const body = vm.body(vm.values())
+  assert.equal(body.script, 's1')
+  assert.equal(body.script_revision, 3)
+  assert.equal(body.runas, 'deploy')
+  assert.deepEqual(body.targets.ranges, vm.draftTargets.ranges)
+  assert.equal(form.targets.ranges[0].ids[0], 'old')
+})
+
+test('saving a selection as an inventory is deferred, retryable, and switches the job on success', async () => {
+  const vm = directPicker()
+  const assets = [{ id: 'a', name: 'web', account: 'deploy' }]
+  const calls = []
+  vm.$axios = { async post(url, data) {
+    calls.push([url, data])
+    if (calls.length === 1) throw new Error('duplicate')
+    return { id: 'inventory' }
+  } }
+  vm.open(assets)
+  vm.saveInventory = true
+  vm.name = 'team'
+  vm.cancel()
+  assert.equal(calls.length, 0)
+  vm.open(assets)
+  assert.equal(vm.saveInventory, false)
+  vm.saveInventory = true
+  assert.equal(vm.canConfirm, false)
+  vm.name = 'team'
+  await assert.rejects(vm.confirm(), /duplicate/)
+  assert.deepEqual(vm.events, [])
+  assert.ok(vm.draft)
+  vm.name = 'production'
+  await vm.confirm()
+  assert.equal(vm.draft, null)
+  assert.equal(calls[1][0], Targets.INVENTORIES_URL + '?static=true')
+  assert.equal(calls[1][1].name, 'production')
+  assert.equal(calls[1][1].definition.ranges[0].account, 'deploy')
+  assert.deepEqual(vm.events.at(-1), ['savedInventory', 'inventory'])
+  const job = editor()
+  const form = job.afterGetFormValue(job.initial)
+  job.fieldsMeta.targets.on.savedInventory(['inventory'], patch => Object.assign(form, patch))
+  assert.equal(form.target_mode, 'inventory')
+  assert.equal(form.inventory, 'inventory')
+  assert.equal(form.account_mode, 'inventory')
 })
 
 test('quick picker expands node members once and applies the inventory preferences only to new targets', async () => {

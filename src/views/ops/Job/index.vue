@@ -1,9 +1,9 @@
 <template>
   <Page :hide-heading="!joined">
     <WorkspaceSectionSelect
-      v-if="sections.length > 1"
+      v-if="!joined"
       :label="$t('OpsJobConsole.Jobs')"
-      active="jobs"
+      :active="scheduled ? 'WorkspaceSchedules' : 'JobManagement'"
       :options="sections"
     />
     <JobCreateMenu
@@ -22,7 +22,7 @@
         :detail-drawer="detailDrawer"
         :resource="$t('Job')"
         :table-config="tableConfig"
-        @tag-filter="onJobFilter"
+        @loaded="onRunsLoaded"
       />
     </JobCreateMenu>
     <JobRunOptionsDialog
@@ -37,6 +37,12 @@
       :can-edit="canEditJobs"
       :item="item"
       @submit="onRunVersion"
+    />
+    <RunConfirmation
+      v-if="confirmation"
+      :preview="confirmation.preview"
+      @cancel="confirmation = null"
+      @confirm="confirmRun"
     />
     <SetVariableDialog
       v-if="showVariableDialog"
@@ -58,6 +64,9 @@
 </template>
 
 <script lang="jsx">
+import { defineAsyncComponent, markRaw } from 'vue'
+import { ElSkeleton } from 'element-plus'
+import { useRunRefresh } from '@/views/ops/Job/useRunRefresh'
 import {
   getWorkspacePerms,
   rowLocation,
@@ -65,12 +74,13 @@ import {
   rowWorkspace,
   workspaceColumn
 } from '@/utils/jms/opsWorkspace'
+import { jobQuickFilters, jobSections } from './sections'
 import WorkspaceSectionSelect from '../Workspace/WorkspaceSectionSelect.vue'
-import { jobSections, jobQuickFilters } from './sections'
 import JobCreateMenu from './JobCreateMenu.vue'
 import { Page } from '@/layout/components'
 import { templateTargetLabel } from '@/utils/jms/targets'
 import { jobSourceLabel, jobSourceOptions } from '@/utils/jms/jobSource'
+import RunConfirmation from './RunConfirmation.vue'
 import JobRunOptionsDialog from '@/views/ops/Job/JobRunOptionsDialog.vue'
 import LibraryItemDialog from '@/views/ops/Library/LibraryItemDialog.vue'
 import GenericListTable from '@/components/Table/DrawerListTable'
@@ -87,13 +97,18 @@ import {
 } from '@/components/Table/TableFormatters'
 
 export default {
+  setup: useRunRefresh,
+  provide() {
+    return { startSavedJob: this.startRun }
+  },
   components: {
     Page,
-    WorkspaceSectionSelect,
     JobCreateMenu,
+    WorkspaceSectionSelect,
     GenericListTable,
     LibraryItemDialog,
     JobRunOptionsDialog,
+    RunConfirmation,
     RunVersionDialog,
     SetVariableDialog
   },
@@ -108,12 +123,13 @@ export default {
     if (joined) query.set('workspace_scope', 'joined')
     if (recent) query.set('recent', '1')
     if (favorites) query.set('favorites', '1')
-    if (joined && scheduled) query.set('is_periodic', 'true')
+    if (scheduled) query.set('scheduled', 'true')
     const permissions = (row) => (joined ? getWorkspacePerms(rowWorkspace(this, row)) : perms)
     const canRun = ({ row }) =>
       this.$hasPerm('ops.add_jobexecution') && !isRootOrg && permissions(row).run && !this.runBusy
     const canEdit = (row) =>
       this.$hasPerm('ops.change_jobtemplate') && !isRootOrg && permissions(row).edit
+    const identity = joined || perms.isTeam ? ['owner', 'run_as'] : ['run_as']
     const scope = joined ? ['workspace_id'] : []
     const lastRun = recent ? 'last_used' : 'date_last_run'
     return {
@@ -121,10 +137,17 @@ export default {
       scheduled,
       favorites,
       favoriting: new Set(),
-      createDrawer: () => import('@/views/ops/Job/JobUpdateCreate.vue'),
+      createDrawer: markRaw(
+        defineAsyncComponent({
+          loader: () => import('./JobUpdateCreate.vue'),
+          loadingComponent: ElSkeleton,
+          delay: 0
+        })
+      ),
       detailDrawer: () => import('@/views/ops/Job/JobDetail/index.vue'),
       item: {},
-      quickFilters: jobQuickFilters(this.$t, jobSourceOptions(this.$t), joined, scheduled),
+      sections: joined ? [] : jobSections(this),
+      quickFilters: jobQuickFilters(this.$t, jobSourceOptions(this.$t)),
       tableConfig: {
         url: '/api/v1/ops/job-templates/' + (query.size ? '?' + query : ''),
         columnsShow: {
@@ -134,10 +157,9 @@ export default {
             'name',
             ...scope,
             'type',
-            ...(joined && scheduled
-              ? ['periodic_display', 'owner', 'run_as']
-              : ['latest_revision', 'targets']),
-            ...(!joined ? ['periodic_display'] : []),
+            ...(scheduled
+              ? ['periodic_display', 'next_run', ...identity]
+              : ['latest_revision', 'targets', ...(!joined ? ['periodic_display'] : [])]),
             'last_status',
             lastRun,
             'actions'
@@ -155,7 +177,8 @@ export default {
           'targets',
           'is_periodic',
           'periodic_display',
-          ...(joined || perms.isTeam ? ['owner', 'run_as'] : []),
+          ...(scheduled ? ['next_run'] : []),
+          ...identity,
           lastRun,
           'comment',
           'date_updated',
@@ -207,11 +230,23 @@ export default {
           comment: {
             width: '240px'
           },
+          next_run: {
+            label: this.$t('NextExecution'),
+            formatter: DateFormatter,
+            sortable: false,
+            minWidth: '164px'
+          },
           periodic_display: {
             minWidth: '140px',
             formatter: (row) => (
               <span style="display: inline-flex; align-items: center; gap: 6px">
-                <span>{row.is_periodic ? row.periodic_display : '-'}</span>
+                <span>
+                  {row.is_periodic
+                    ? row.periodic_display
+                    : row.schedule_paused_reason
+                      ? row.crontab || (row.interval ? row.interval + ' ' + this.$t('Hour') : '-')
+                      : '-'}
+                </span>
                 {row.schedule_paused_reason ? (
                   <el-tag
                     type="warning"
@@ -247,7 +282,9 @@ export default {
           targets: {
             label: this.$t('OpsInventory.Targets'),
             sortable: false,
-            formatter: (row) => templateTargetLabel(row, this.$t)
+            formatter: (row) =>
+              (row.has_unpublished_changes ? this.$t('OpsRevision.Draft') + ' · ' : '') +
+              templateTargetLabel(row, this.$t)
           },
           last_status: {
             label: this.$t('Status'),
@@ -256,7 +293,9 @@ export default {
               if (!status) return '-'
               const type = {
                 success: 'success',
+                queued: 'warning',
                 running: 'primary',
+                cancelled: 'info',
                 timeout: 'warning',
                 failed: 'danger'
               }
@@ -314,6 +353,18 @@ export default {
                   can: canRun,
                   callback: ({ row }) => this.openRunOptions(row.id, row.workspace_id)
                 },
+                ...['pause', 'resume'].map((action) => ({
+                  name: action + 'Schedule',
+                  title: this.$t(
+                    action === 'pause'
+                      ? 'OpsJobConsole.PauseSchedule'
+                      : 'OpsJobConsole.ResumeSchedule'
+                  ),
+                  has: ({ row }) =>
+                    canEdit(row) &&
+                    (action === 'pause' ? row.is_periodic : !!row.schedule_paused_reason),
+                  callback: ({ row }) => this.changeSchedule(row, action)
+                })),
                 {
                   // System administrators publish a revision for every organization.
                   title: this.$t('OpsLibrary.Publish'),
@@ -351,14 +402,10 @@ export default {
       showRunVersionDialog: false,
       showVariableDialog: false,
       canEditJobs: perms.edit && this.$hasPerm('ops.change_jobtemplate'),
+      confirmation: null,
       runBusy: false,
       runRequest: null,
       pendingRun: null
-    }
-  },
-  computed: {
-    sections() {
-      return this.joined ? [] : jobSections(this)
     }
   },
   mounted() {
@@ -372,15 +419,13 @@ export default {
     this.showVariableDialog = false
     this.showRunOptionsDialog = false
     this.showRunVersionDialog = false
+    this.confirmation = null
     this.pendingRun = null
   },
   beforeUnmount() {
     this.runRequest?.abort()
   },
   methods: {
-    onJobFilter(filters) {
-      if (!this.joined) this.scheduled = filters.is_periodic === 'true'
-    },
     openRequestedCreate() {
       if (this.joined) return
       const history = this.$router.options.history
@@ -405,6 +450,20 @@ export default {
           ...(this.scheduled && { scheduled: '1' })
         }
       })
+    },
+    async changeSchedule(row, action) {
+      const title = this.$t(
+        action === 'pause' ? 'OpsJobConsole.PauseSchedule' : 'OpsJobConsole.ResumeSchedule'
+      )
+      const plan = row.crontab || (row.interval ? row.interval + ' ' + this.$t('Hour') : '')
+      const label = [row.name, plan, row.run_as?.label, row.owner?.name].filter(Boolean).join(' · ')
+      if (!(await this.$confirm(label, title).catch(() => false))) return
+      await this.$axios.post(
+        '/api/v1/ops/job-templates/' + row.id + '/' + action + '-schedule/',
+        {},
+        rowRequest(row.workspace_id)
+      )
+      this.$refs.list.reloadTable()
     },
     async toggleFavorite(row) {
       if (this.favoriting.has(row.id)) return
@@ -442,6 +501,43 @@ export default {
       }
     },
     async startRun(id, choice = {}, options, workspaceId) {
+      if (this.runBusy || this.showVariableDialog || this.confirmation) return
+      this.runBusy = true
+      const controller = new AbortController()
+      this.runRequest = controller
+      try {
+        const preview = await this.$axios.post(
+          '/api/v1/ops/job-templates/' + id + '/preview-run/',
+          { ...choice, run_options: options },
+          { ...rowRequest(workspaceId), signal: controller.signal }
+        )
+        if (controller.signal.aborted || !preview?.preview_hash) return
+        this.confirmation = { id, workspaceId, options, preview }
+      } finally {
+        this.runBusy = false
+      }
+    },
+    confirmRun() {
+      if (
+        !this.confirmation?.preview.runnable ||
+        this.confirmation.preview.required_error ||
+        this.runBusy
+      ) {
+        return
+      }
+      const { id, workspaceId, options, preview } = this.confirmation
+      this.confirmation = null
+      const choice = preview.versions.template
+        ? { revision: preview.versions.template }
+        : { draft: true }
+      return this.prepareParameters(
+        id,
+        { ...choice, preview_hash: preview.preview_hash },
+        options,
+        workspaceId
+      )
+    },
+    async prepareParameters(id, choice = {}, options, workspaceId) {
       if (this.runBusy || this.showVariableDialog) return
       this.runBusy = true
       this.runRequest = new AbortController()
@@ -491,6 +587,7 @@ export default {
           rowRequest(workspaceId)
         )
         this.showVariableDialog = false
+        this.onRunSubmitted()
         openTaskPage(resp.task_id)
       } catch (error) {
         const errors = parameterErrors(error)

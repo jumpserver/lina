@@ -1,17 +1,28 @@
 <template>
   <Page :content-centered="false">
-    <template #headingRightSide>
+    <template v-if="!showGuide" #headingRightSide>
       <JobCreateMenu joined />
     </template>
-    <div v-if="active && cards.length" class="overview">
+    <section v-if="showGuide" class="first-job">
+      <el-icon class="first-job-icon"><DocumentAdd /></el-icon>
+      <h2>{{ $t('OpsJobConsole.FirstJob') }}</h2>
+      <p>{{ $t('OpsJobConsole.FirstJobHelp') }}</p>
+      <JobCreateMenu joined />
+    </section>
+    <div v-else-if="active && cards.length" class="overview">
       <HomeCard
-        v-for="card in cards"
+        v-for="card in visibleCards"
         :key="card.route"
         :title="card.title"
         :table-config="card.table"
+        @loaded="onCardLoaded(card.route, $event)"
       >
         <template #header-action>
-          <el-button link @click="$router.push({ name: card.route })">
+          <el-button
+            v-if="card.route !== 'JobManagement'"
+            link
+            @click="$router.push({ name: card.route })"
+          >
             {{ $t('OpsWorkspace.ViewAll') }}
           </el-button>
         </template>
@@ -26,6 +37,9 @@
 </template>
 
 <script lang="jsx">
+import { DocumentAdd } from '@element-plus/icons-vue'
+import { copyTargets } from '@/views/ops/Library/library'
+import { useRunRefresh } from '@/views/ops/Job/useRunRefresh'
 import { executionStatusColumn } from '@/views/ops/Execution/columns'
 import { QuickActions } from '@/components'
 import DetailFormatter from '@/components/Table/TableFormatters/DetailFormatter.vue'
@@ -37,9 +51,10 @@ import JobCreateMenu from '@/views/ops/Job/JobCreateMenu.vue'
 
 export default {
   name: 'JobConsoleOverview',
-  components: { HomeCard, JobCreateMenu, Page, QuickActions },
+  setup: useRunRefresh,
+  components: { DocumentAdd, HomeCard, JobCreateMenu, Page, QuickActions },
   data() {
-    return { active: true }
+    return { active: true, counts: {} }
   },
   // Re-read favorites and recent activity when returning from another collection.
   activated() {
@@ -47,8 +62,33 @@ export default {
   },
   deactivated() {
     this.active = false
+    this.counts = {}
+  },
+  methods: {
+    onCardLoaded(route, event) {
+      if (!this.active) return
+      this.counts[route] = event.data.length
+      if (route === 'AllExecutions') this.onRunsLoaded(event)
+    }
   },
   computed: {
+    visibleCards() {
+      // A saved job may never have run, been starred or scheduled. Show those
+      // jobs instead of inviting the user to recreate them.
+      const activity = this.cards.filter((card) => card.route !== 'JobManagement')
+      return this.$router.hasRoute('JobManagement') &&
+        activity.every((card) => this.counts[card.route] === 0)
+        ? this.cards.filter((card) => card.route === 'JobManagement')
+        : activity
+    },
+    showGuide() {
+      return (
+        this.counts.JobManagement === 0 &&
+        !this.$store.getters.currentOrgIsRoot &&
+        this.$router.hasRoute('JobCreate') &&
+        copyTargets(this.$store.getters['opsWorkspace/workspaces']).length > 0
+      )
+    },
     cards() {
       const cards = []
       const add = (route, title, filter, lastColumn, meta) => {
@@ -83,7 +123,11 @@ export default {
               ...meta,
               [lastColumn]: {
                 label:
-                  lastColumn === 'last_used' ? this.$t('RecentlyUsed') : this.$t('LatestExecution'),
+                  route === 'JobManagement'
+                    ? this.$t('DateCreated')
+                    : lastColumn === 'last_used'
+                      ? this.$t('RecentlyUsed')
+                      : this.$t('LatestExecution'),
                 width: '112px',
                 formatter: DateFormatter,
                 formatterArgs: { relative: true }
@@ -107,7 +151,7 @@ export default {
       add(
         'ScheduledJobs',
         this.$t('OpsWorkspace.ScheduledJobs'),
-        'is_periodic=true',
+        'scheduled=true',
         'date_last_run',
         {
           periodic_display: {
@@ -125,6 +169,7 @@ export default {
           }
         }
       )
+      add('JobManagement', this.$t('JobList'), 'order=-date_created', 'date_created', {})
       return cards
     },
     quickActions() {
@@ -143,6 +188,35 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+.first-job {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(48px, 12vh, 128px) 24px;
+  text-align: center;
+  background: var(--el-bg-color);
+  border-radius: var(--list-corner-radius, 4px);
+
+  .first-job-icon {
+    padding: 14px;
+    border-radius: 50%;
+    background: var(--el-color-primary-light-9);
+    color: var(--el-color-primary);
+    font-size: 28px;
+    box-sizing: content-box;
+  }
+  h2 {
+    margin: 18px 0 8px;
+    font-size: 18px;
+    font-weight: 600;
+  }
+  p {
+    margin: 0 0 20px;
+    max-width: 440px;
+    line-height: 1.8;
+    color: var(--el-text-color-regular);
+  }
+}
 .overview {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr));

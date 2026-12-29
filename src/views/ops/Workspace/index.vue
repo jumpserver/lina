@@ -67,24 +67,9 @@
       key="pool"
       :workspace="current"
       :can-manage="perms.manage"
-      :can-request="perms.edit"
       :can-add="$hasPerm('workspaces.add_workspaceassetgrant')"
       @updated="reloadWorkspaces"
     />
-    <WorkspaceAssetRequests
-      v-else-if="activeMenu === 'requests'"
-      key="requests"
-      :workspace="current"
-      :can-request="perms.edit"
-    />
-    <AssetApprovals
-      v-else-if="activeMenu === 'approvals'"
-      :workspace="perms.isTeam ? current : null"
-    />
-    <template v-else-if="activeMenu === 'rules'">
-      <el-alert :title="$t('OpsWorkspace.AutoApprovalRulesHelp')" type="info" :closable="false" />
-      <AutoApprovalRuleList />
-    </template>
     <WorkspaceFormDialog
       v-if="showCreateDialog"
       v-model:visible="showCreateDialog"
@@ -94,43 +79,26 @@
 </template>
 
 <script>
-import { defineAsyncComponent } from 'vue'
 import WorkspaceSectionSelect from './WorkspaceSectionSelect.vue'
 import { mapGetters } from 'vuex'
 import { QuickActions } from '@/components'
 import DetailCard from '@/components/Cards/DetailCard/index.vue'
 import { Page } from '@/layout/components'
 import TwoCol from '@/layout/components/Page/TwoColPage.vue'
-import {
-  APPROVAL_PAGE_PERMS,
-  isTeamWorkspace,
-  isUserInList,
-  JOB_CONSOLE_HOME,
-  PERSONAL_WORKSPACE_REF,
-  shouldShowApprovals
-} from '@/utils/jms/opsWorkspace'
-import AssetApprovals from '../Approvals/index.vue'
+import { isTeamWorkspace, JOB_CONSOLE_HOME, PERSONAL_WORKSPACE_REF } from '@/utils/jms/opsWorkspace'
 import WorkspaceAssetPool from './components/WorkspaceAssetPool.vue'
-import WorkspaceAssetRequests from './components/WorkspaceAssetRequests.vue'
 import WorkspaceFormDialog from './components/WorkspaceFormDialog.vue'
 import WorkspaceInfo from './components/WorkspaceInfo.vue'
 import WorkspaceMembers from './components/WorkspaceMembers.vue'
 
-// Team resources follow the current workspace. The approvals inbox also covers teams
-// the approver has not joined, so it is available from the personal workspace too.
 export default {
   name: 'OpsWorkspaceSettings',
   components: {
-    AssetApprovals,
-    AutoApprovalRuleList: defineAsyncComponent(
-      () => import('../WorkspaceAdmin/AutoApprovalRuleList.vue')
-    ),
     DetailCard,
     QuickActions,
     Page,
     TwoCol,
     WorkspaceAssetPool,
-    WorkspaceAssetRequests,
     WorkspaceFormDialog,
     WorkspaceInfo,
     WorkspaceSectionSelect,
@@ -140,7 +108,7 @@ export default {
     return { showCreateDialog: false }
   },
   computed: {
-    ...mapGetters('opsWorkspace', ['current', 'perms', 'workspaces', 'approvalCount']),
+    ...mapGetters('opsWorkspace', ['current', 'perms', 'workspaces']),
     sections() {
       const items = [
         { value: 'settings', label: this.$t('Basic') },
@@ -148,24 +116,6 @@ export default {
       ]
       if (this.perms.isTeam) {
         items.push({ value: 'pool', label: this.$t('OpsWorkspace.AssetPool') })
-        if (this.perms.edit) {
-          items.push({
-            value: 'requests',
-            label: this.$t('OpsWorkspace.MyRequests')
-          })
-        }
-      }
-      if (this.showApprovals) {
-        items.push({
-          value: 'approvals',
-          label: this.$t('OpsWorkspace.AssetApprovals')
-        })
-      }
-      if (this.$hasPerm('workspaces.view_workspaceassetautoapprovalrule')) {
-        items.push({
-          value: 'rules',
-          label: this.$t('OpsWorkspace.AutoApprovalRules')
-        })
       }
       return items
     },
@@ -187,19 +137,6 @@ export default {
     },
     canViewTeams() {
       return this.$hasPerm('workspaces.view_workspace')
-    },
-    showApprovals() {
-      // A notification can arrive before the pending count loads. Keep the inbox open
-      // after the final request is processed too. The API filters requests by user.
-      if (this.$route.query.tab === 'approvals') return true
-      const userId = this.$store.state.users.profile.id
-      return shouldShowApprovals({
-        hasPerm: APPROVAL_PAGE_PERMS.some((perm) => this.$hasPerm(perm)),
-        count: this.approvalCount,
-        isApprover:
-          isUserInList(this.current?.asset_approvers, userId) ||
-          this.teams.some((team) => isUserInList(team.asset_approvers, userId))
-      })
     },
     canCreate() {
       return this.$hasPerm('workspaces.add_workspace') && !this.$store.getters.currentOrgIsRoot

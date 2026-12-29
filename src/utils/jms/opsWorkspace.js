@@ -61,6 +61,11 @@ export function workspacePath(path, slug) {
   )
 }
 
+// The two resource lists share a page but have different route permissions.
+export function workspaceResourceRoute(router) {
+  return ['ScriptList', 'InventoryList'].find((name) => router.hasRoute(name))
+}
+
 // Workspace capabilities are checked separately for the current space or the global chooser.
 export function canOpenQuickRun(vm) {
   return (

@@ -16,7 +16,10 @@ async function methodsOf(file, imports) {
   return new Function(...Object.keys(imports), 'return {' + body)(...Object.values(imports)).methods
 }
 
-const jobs = await methodsOf('Job/index.vue', { revisionUrl, rowRequest, openTaskPage() {} })
+const jobs = {
+  ...await methodsOf('Job/index.vue', { revisionUrl, rowRequest, openTaskPage() {} }),
+  onRunSubmitted() { this.refreshes = (this.refreshes || 0) + 1 }
+}
 const options = await methodsOf('Job/JobRunOptionsDialog.vue', {
   rowRequest,
   runOptionOverrides,
@@ -47,8 +50,8 @@ test('pending parameter lookup and submit lock other runs and keep their job, ve
       }
     }
   }
-  const first = vm.startRun('A', { revision: 3 }, { check: true })
-  await vm.startRun('B')
+  const first = vm.prepareParameters('A', { revision: 3 }, { check: true })
+  await vm.prepareParameters('B')
   await vm.openRunOptions('B')
   query.resolve({ parameters: [{ var_name: 'path' }] })
   await first
@@ -56,9 +59,11 @@ test('pending parameter lookup and submit lock other runs and keep their job, ve
   vm.item = { id: 'B' }
   const sent = vm.runJobWithParams({ path: '/tmp' })
   await vm.runJobWithParams({ path: '/etc' })
-  await vm.startRun('B')
+  await vm.prepareParameters('B')
+  assert.equal(vm.refreshes, undefined)
   post.resolve({ task_id: 'one' })
   await sent
+  assert.equal(vm.refreshes, 1)
   assert.deepEqual(requests, [
     '/api/v1/ops/variables/form-data/?job=A&revision=3',
     { job: 'A', revision: 3, run_options: { check: true }, parameters: { path: '/tmp' } }
@@ -76,7 +81,7 @@ test('a late response after leaving the page cannot start an execution', async (
       post: () => assert.fail('unexpected execution')
     }
   }
-  const running = vm.startRun('A')
+  const running = vm.prepareParameters('A')
   vm.runRequest.abort()
   query.resolve({ parameters: [] })
   await running
@@ -97,9 +102,9 @@ test('failed parameter request releases the lock and does not reuse a previous c
       }
     }
   }
-  await assert.rejects(vm.startRun('A', { draft: true }), /offline/)
+  await assert.rejects(vm.prepareParameters('A', { draft: true }), /offline/)
   vm.$axios.get = async () => ({ parameters: [] })
-  await vm.startRun('B')
+  await vm.prepareParameters('B')
   assert.deepEqual(posted, [{ job: 'B' }])
 })
 
@@ -122,6 +127,7 @@ test('run options use the published defaults, type, groups and version on submit
         return { parameters: [] }
       },
       post: async (url, data) => {
+        if (url.endsWith('/preview-run/')) return {preview_hash:'verified',versions:{template:4},runnable:1}
         posted.push(data)
         return {}
       }
@@ -144,12 +150,14 @@ test('run options use the published defaults, type, groups and version on submit
   assert.equal(dialog.fieldsMeta.run_limit.el.placeholder, '@web')
   dialog.onSubmit({ ...unpackRunOptions(vm.item.run_options), run_forks: 2 })
   await dialog.submitted
+  assert.equal(posted.length, 0)
+  await vm.confirmRun()
   assert.deepEqual(requests, [
     ['/api/v1/ops/job-templates/A/revisions/latest/', undefined],
     ['/api/v1/ops/inventories/env/bindings/', { revision: 2 }],
     ['/api/v1/ops/variables/form-data/?job=A&revision=4', undefined]
   ])
-  assert.deepEqual(posted, [{ job: 'A', revision: 4, run_options: { forks: 2 } }])
+  assert.deepEqual(posted, [{ job: 'A', revision: 4, preview_hash:'verified', run_options: { forks: 2 } }])
   assert.deepEqual(
     runOptionOverrides({ run_check: false, run_limit: [] }, content.run_options, 'playbook'),
     { check: false, limit: [] }
@@ -175,12 +183,14 @@ test('retry latest requests its own secrets and submits only the prompted values
         return { rerun: { all: true, failed: true, secrets: [field] } }
       },
       post: async (url, data) => {
+        if (url.endsWith('/preview-retry/')) return {preview_hash:'verified',runnable:1}
         posted.push(data)
         return { id: 'retry' }
       }
     }
   }
   await vm.retry('failed')
+  await vm.confirmRetry()
   assert.deepEqual(vm.secretPrompt.fields, [field])
   await vm.confirmRetrySecrets()
   assert.ok(vm.secretPrompt.errors.token)
@@ -189,9 +199,10 @@ test('retry latest requests its own secrets and submits only the prompted values
   await vm.confirmRetrySecrets()
   vm.retryLatest.model = false
   await vm.retry('all')
+  await vm.confirmRetry()
   assert.deepEqual(posted, [
-    { scope: 'failed', revision: 'latest', secrets: { token: 'sample' } },
-    { scope: 'all', revision: 'source' }
+    { scope: 'failed', revision: 'latest', preview_hash:'verified', secrets: { token: 'sample' } },
+    { scope: 'all', revision: 'source', preview_hash:'verified' }
   ])
 })
 
@@ -206,18 +217,23 @@ test('a run from all jobs keeps the row workspace across the parameter dialog', 
       },
       async post(url, data, config) {
         requests.push([url, data, config.headers])
+        if (url.endsWith('/preview-run/')) return {preview_hash:'verified',versions:{template:2},runnable:1}
         return { task_id: 'one' }
       }
     }
   }
-  await vm.startRun('A', { revision: 2 }, undefined, 'team-id')
+  await vm.startRun('A', {}, undefined, 'team-id')
+  assert.equal(vm.confirmation.workspaceId, 'team-id')
+  assert.equal(requests.length, 1)
+  await vm.confirmRun()
   assert.equal(vm.pendingRun.query, 'job=A&workspace=team-id&revision=2')
   vm.item = { id: 'B', workspace_id: 'another' }
   await vm.runJobWithParams({ path: '/tmp' })
   const headers = { 'X-JMS-WORKSPACE': 'team-id' }
   assert.deepEqual(requests, [
+    ['/api/v1/ops/job-templates/A/preview-run/', {run_options:undefined}, headers],
     ['/api/v1/ops/variables/form-data/?job=A&workspace=team-id&revision=2', headers],
-    ['/api/v1/ops/job-executions/', {job: 'A',revision:2,parameters:{path:'/tmp'}},headers]
+    ['/api/v1/ops/job-executions/', {job: 'A',revision:2,preview_hash:'verified',parameters:{path:'/tmp'}},headers]
   ])
 })
 
@@ -277,4 +293,32 @@ test('only eligible executions show failed-host retry and legacy failures includ
     web: 'unreachable'
   })
   assert.deepEqual(computed.legacyFailures.call({ object: { summary }, hostResults: true }), {})
+})
+
+test('blocked previews cannot start jobs or retries', async () => {
+  for (const preview of [{ runnable: 0 }, { runnable: 1, required_error: 'missing' }]) {
+    const pending = { id: 'A', preview }
+    const vm = { ...jobs, ...detail, object: { id: 'A' }, confirmation: pending, retryConfirmation: pending }
+    await vm.confirmRun()
+    await vm.confirmRetry()
+    assert.equal(vm.confirmation, pending)
+    assert.equal(vm.retryConfirmation, pending)
+  }
+})
+
+test('schedule changes require confirmation and use the workspace of the selected row', async () => {
+  const requests = []
+  const row = { id: 'A', workspace_id: 'team', name: 'Backup', interval: 6 }
+  const vm = {
+    ...jobs,
+    $t: key => key,
+    $refs: { list: { reloadTable() {} } },
+    $axios: { post: async (...args) => requests.push(args) },
+    $confirm: async () => false
+  }
+  await vm.changeSchedule(row, 'pause')
+  assert.equal(requests.length, 0)
+  vm.$confirm = async label => label.includes('Backup') && label.includes('6')
+  await vm.changeSchedule(row, 'resume')
+  assert.deepEqual(requests, [['/api/v1/ops/job-templates/A/resume-schedule/', {}, rowRequest('team')]])
 })

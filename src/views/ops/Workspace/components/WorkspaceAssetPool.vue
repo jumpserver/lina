@@ -4,12 +4,6 @@
       {{ $t('OpsWorkspace.AssetPoolHelp') }}
     </el-alert>
     <GenericListTable ref="list" :header-actions="headerActions" :table-config="tableConfig" />
-    <WorkspaceAssetRequestDialog
-      v-if="showRequestDialog"
-      v-model:visible="showRequestDialog"
-      :workspace="workspace"
-      @submitted="onRequested"
-    />
     <WorkspaceAssetGrantDialog
       v-if="showGrantDialog"
       v-model:visible="showGrantDialog"
@@ -24,22 +18,19 @@ import { toSafeLocalDateStr } from '@/composables/useDateTime'
 import GenericListTable from '@/layout/components/GenericListTable'
 import { formatGrantTarget, formatLabels } from './assetPool'
 import WorkspaceAssetGrantDialog from './WorkspaceAssetGrantDialog.vue'
-import WorkspaceAssetRequestDialog from './WorkspaceAssetRequestDialog.vue'
 
 /**
  * Assets granted to a team workspace. Members view it; owners may remove grants.
- * Administrators add assets directly (`canAdd`); owners and maintainers request them.
  */
 export default {
   name: 'WorkspaceAssetPool',
-  components: { GenericListTable, WorkspaceAssetGrantDialog, WorkspaceAssetRequestDialog },
+  components: { GenericListTable, WorkspaceAssetGrantDialog },
   props: {
     workspace: { type: Object, required: true },
     canManage: { type: Boolean, default: false },
-    canRequest: { type: Boolean, default: false },
     canAdd: { type: Boolean, default: false }
   },
-  emits: ['updated', 'requested'],
+  emits: ['updated'],
   data() {
     const vm = this
     const neverExpires = this.$t('OpsWorkspace.NeverExpires')
@@ -47,7 +38,6 @@ export default {
     // Grants carry the workspace organization: pick assets inside one organization.
     const canAdd = this.canAdd && !this.$store.getters.currentOrgIsRoot
     return {
-      showRequestDialog: false,
       showGrantDialog: false,
       tableConfig: {
         url: `/api/v1/workspaces/asset-grants/?workspace=${this.workspace.id}`,
@@ -57,7 +47,6 @@ export default {
           'accounts',
           'actions_display',
           'origin',
-          'approved',
           'date_expired',
           'is_effective',
           'comment',
@@ -71,7 +60,6 @@ export default {
             'accounts',
             'actions_display',
             'origin',
-            'approved',
             'date_expired',
             'is_effective',
             'actions'
@@ -96,14 +84,6 @@ export default {
             width: '140px',
             formatter: (row) => <span>{row.origin?.label || '-'}</span>
           },
-          approved: {
-            label: this.$t('OpsWorkspace.ApprovedBy'),
-            width: '160px',
-            formatter: (row) => {
-              const by = row.approved_rule?.name || row.approved_by?.name || '-'
-              return <span title={row.approve_type?.label}>{by}</span>
-            }
-          },
           date_expired: {
             width: '160px',
             formatter: (row) => (
@@ -123,23 +103,12 @@ export default {
         }
       },
       headerActions: {
-        hasCreate: canAdd || this.canRequest,
-        canCreate: canAdd || this.canRequest,
-        createTitle: this.$t(canAdd ? 'OpsWorkspace.AddAssets' : 'OpsWorkspace.RequestAssets'),
+        hasCreate: canAdd,
+        canCreate: canAdd,
+        createTitle: this.$t('OpsWorkspace.AddAssets'),
         onCreate: () => {
-          if (canAdd) vm.showGrantDialog = true
-          else vm.showRequestDialog = true
+          vm.showGrantDialog = true
         },
-        extraActions: [
-          {
-            name: 'request',
-            title: this.$t('OpsWorkspace.RequestAssets'),
-            has: canAdd && this.canRequest,
-            callback: () => {
-              vm.showRequestDialog = true
-            }
-          }
-        ],
         hasBulkDelete: false,
         hasMoreActions: false,
         hasImport: false,
@@ -151,11 +120,6 @@ export default {
     onAdded() {
       this.$refs.list?.reloadTable?.()
       this.$emit('updated')
-    },
-    onRequested(request) {
-      // Requests matching an automatic approval rule join the pool right away.
-      this.$refs.list?.reloadTable?.()
-      this.$emit('requested', request)
     }
   }
 }

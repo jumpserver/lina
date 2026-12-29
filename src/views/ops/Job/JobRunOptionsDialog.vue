@@ -16,7 +16,7 @@
       :form="form"
       :has-reset="false"
       :has-save-continue="false"
-      :submit-btn-text="$t('Execute')"
+      :submit-btn-text="$t('NextStep')"
       @submit="onSubmit"
     />
   </Dialog>

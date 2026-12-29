@@ -15,6 +15,7 @@
           :header-actions="headerActions"
           :table-config="tableConfig"
           class="ListTable"
+          @loaded="$emit('loaded', $event)"
         />
       </slot>
     </el-card>
@@ -26,6 +27,7 @@ import ListTable from '@/components/Table/ListTable/index'
 
 export default {
   name: 'HomeCard',
+  emits: ['loaded'],
   components: {
     ListTable
   },

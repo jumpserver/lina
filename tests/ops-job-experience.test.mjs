@@ -1,0 +1,167 @@
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import test from 'node:test'
+import { parse, compileScript } from '@vue/compiler-sfc'
+import { transformSync } from 'esbuild'
+import * as Vue from 'vue'
+import * as library from '../src/views/ops/Library/library.js'
+import * as workspace from '../src/utils/jms/opsWorkspace.js'
+import * as jobSource from '../src/utils/jms/jobSource.js'
+import * as sections from '../src/views/ops/Job/sections.js'
+import * as schedule from '../src/views/ops/Job/schedule.js'
+
+async function load(path, imports = {}) {
+  let code = await readFile(new URL('../src/views/ops/' + path, import.meta.url), 'utf8')
+  if (path.endsWith('.vue')) {
+    const { descriptor } = parse(code)
+    code = (descriptor.script || compileScript(descriptor, { id: path })).content
+  }
+  const mod = { exports: {} }
+  const js = transformSync(code, { format: 'cjs', loader: 'jsx' }).code
+  new Function('module', 'exports', 'require', js)(mod, mod.exports, (id) => imports[id] || {})
+  return mod.exports
+}
+
+test('only schedule lists request next runs, both in a workspace and from overview', async () => {
+  const { default: view } = await load('Job/index.vue', {
+    vue: Vue, './sections': sections, '@/utils/jms/opsWorkspace': workspace,
+    '@/utils/jms/jobSource': jobSource, '@/views/ops/Revision/columns': { revisionColumnMeta: () => ({}) }
+  })
+  for (const [name, joined, scheduled, query] of [
+    ['JobManagement', false, false, ''],
+    ['WorkspaceSchedules', false, true, '?scheduled=true'],
+    ['ScheduledJobs', true, true, '?workspace_scope=joined&scheduled=true']
+  ]) {
+    const config = view.data.call({
+      $route: { name, meta: { joined }, params: { workspaceSlug: 'devops' }, query: {} },
+      $router: { resolve: () => ({ path: '/jobs/job-templates' }) },
+      $store: { getters: { 'opsWorkspace/perms': { isTeam: true } } },
+      $hasPerm: () => true, $t: key => key
+    })
+    assert.equal(config.tableConfig.url, '/api/v1/ops/job-templates/' + query)
+    assert.equal(config.tableConfig.columnsShow.default.includes('next_run'), scheduled)
+    assert.equal(config.tableConfig.columnsShow.default.includes('run_as'), scheduled)
+    assert.equal(config.sections.length, joined ? 0 : 2)
+  }
+})
+
+test('overview waits for all collections and checks for unrun jobs before showing the guide', async () => {
+  const { default: view } = await load('Overview/index.vue', {
+    '@/views/ops/Library/library': library
+  })
+  const vm = {
+    ...view.data(),
+    cards: ['FavoriteJobs', 'RecentJobs', 'AllExecutions', 'ScheduledJobs', 'JobManagement'].map(
+      (route) => ({ route })
+    ),
+    $router: { hasRoute: () => true },
+    $store: { getters: { 'opsWorkspace/workspaces': [{ type: 'team', my_actions: ['edit'] }] } },
+    onRunsLoaded() {}
+  }
+  const visible = () => view.computed.visibleCards.call(vm).map((card) => card.route)
+  const guide = () => view.computed.showGuide.call(vm)
+  for (const key of ['RecentJobs', 'AllExecutions', 'ScheduledJobs']) {
+    view.methods.onCardLoaded.call(vm, key, { data: [] })
+  }
+  assert.equal(visible().length, 4)
+  assert.equal(guide(), false)
+  vm.counts.FavoriteJobs = 0
+  assert.deepEqual(visible(), ['JobManagement'])
+  vm.counts.JobManagement = 1
+  assert.equal(guide(), false)
+  vm.counts.JobManagement = 0
+  assert.equal(guide(), true)
+  vm.$store.getters['opsWorkspace/workspaces'][0].my_actions = ['view']
+  assert.equal(guide(), false)
+  view.deactivated.call(vm)
+  assert.deepEqual(vm.counts, {})
+})
+
+test('refresh waits for each load and pauses when hidden, deactivated or finished', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const tab = new EventTarget()
+  const saved = globalThis.document
+  globalThis.document = tab
+  t.after(() => {
+    globalThis.document = saved
+  })
+  const hooks = {}
+  const vue = Object.fromEntries(
+    ['onMounted', 'onActivated', 'onDeactivated', 'onBeforeUnmount'].map((name) => [
+      name,
+      (fn) => {
+        hooks[name] = fn
+      }
+    ])
+  )
+  const { useRunRefresh } = await load('Job/useRunRefresh.js', { vue })
+  const { onRunsLoaded, onRunSubmitted } = useRunRefresh()
+  hooks.onMounted()
+  let calls = 0
+  const refresh = () => calls++
+  const tick = () => t.mock.timers.tick(10000)
+  onRunsLoaded({ data: [{ last_status: null }], refresh })
+  tick()
+  assert.equal(calls, 0)
+  onRunSubmitted()
+  t.mock.timers.tick(0)
+  tick()
+  assert.equal(calls, 1)
+  onRunsLoaded({ data: [{ last_status: { value: 'running' } }], refresh })
+  tab.hidden = true
+  tab.dispatchEvent(new Event('visibilitychange'))
+  tick()
+  assert.equal(calls, 1)
+  tab.hidden = false
+  tab.dispatchEvent(new Event('visibilitychange'))
+  tick()
+  assert.equal(calls, 2)
+  onRunsLoaded({ data: [{ is_finished: false }], refresh })
+  hooks.onDeactivated()
+  tick()
+  assert.equal(calls, 2)
+  hooks.onActivated()
+  tick()
+  assert.equal(calls, 3)
+  onRunsLoaded({ data: [{ is_finished: true }], refresh })
+  tick()
+  assert.equal(calls, 3)
+  hooks.onBeforeUnmount()
+})
+
+test('preview follows the active schedule and ignores a superseded response', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const data = Vue.reactive({ is_periodic: true, ...schedule.scheduleFields({ interval: 12 }) })
+  const requests = []
+  const { default: component } = await load('Job/SchedulePreview.vue', {
+    vue: { ...Vue, onMounted: (fn) => fn(), inject: () => ({ getFormValue: () => data }) },
+    'vue-i18n': { useI18n: () => ({ t: (key) => key, locale: Vue.ref('zh') }) },
+    './schedule': schedule,
+    '@/utils/request': {
+      post(url, body, config) {
+        const req = Promise.withResolvers()
+        requests.push({ body, config, ...req })
+        return req.promise
+      }
+    }
+  })
+  const scope = Vue.effectScope()
+  t.after(() => scope.stop())
+  const vm = scope.run(() => component.setup({ job: 'a' }, { expose() {} }))
+  await Vue.nextTick()
+  await Vue.nextTick()
+  t.mock.timers.tick(350)
+  assert.deepEqual(requests[0].body, { job: 'a', interval: 12, crontab: '' })
+  data.schedule_mode = 'cron'
+  await Vue.nextTick()
+  assert.equal(requests[0].config.signal.aborted, true)
+  t.mock.timers.tick(350)
+  assert.deepEqual(requests[1].body, { job: 'a', interval: null, crontab: '0 0 * * *' })
+  const result = { next_run: '2026-12-29T16:00:00Z', timezone: 'Asia/Shanghai' }
+  requests[1].resolve(result)
+  await Vue.nextTick()
+  requests[0].resolve({ next_run: 'old' })
+  await Vue.nextTick()
+  assert.deepEqual(vm.preview.value, result)
+  assert.match(vm.display.value, /00:00/)
+})
