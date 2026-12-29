@@ -4,9 +4,12 @@
   </TwoCol>
 </template>
 
-<script lang="jsx">
+<script>
+import { markRaw } from 'vue'
 import AutoDetailCard from '@/components/Cards/DetailCard/auto'
 import TwoCol from '@/layout/components/Page/TwoColPage.vue'
+import StrategyEntries from './StrategyEntries.vue'
+
 export default {
   name: 'StrategyDetail',
   components: {
@@ -20,47 +23,32 @@ export default {
     }
   },
   data() {
+    const {
+      strategy_rules: rules,
+      strategy_actions: actions,
+      rule_relation: relation
+    } = this.object
+    const isOr = (relation?.value ?? relation) === 'or'
+    const ruleLabel = this.$t('Rule')
     return {
       url: `/api/v1/xpack/cloud/strategies/${this.object.id}/`,
       detailFields: [
         'name',
         'priority',
         {
-          key: this.$t('Rule'),
-          formatter: () => {
-            const newArr = this.object.strategy_rules || []
-            return (
-              <ul>
-                {newArr.map((r, index) => (
-                  <li key={index}>
-                    <el-tag size="small">
-                      {r.attr.label}
-                      <strong> {r.match.label} </strong>
-                      {r.value}
-                    </el-tag>
-                  </li>
-                ))}
-              </ul>
-            )
-          }
+          key:
+            rules?.length > 1
+              ? `${ruleLabel} (${this.$t(isOr ? 'WFCondition_or' : 'WFCondition_and')})`
+              : ruleLabel,
+          class: 'strategy-field',
+          component: markRaw(StrategyEntries),
+          value: rules
         },
         {
           key: this.$t('Action'),
-          formatter: () => {
-            const newArr = this.object.strategy_actions || []
-            return (
-              <ul>
-                {newArr.map((a, index) => (
-                  <li key={index}>
-                    <el-tag size="small">
-                      <strong>{a.attr.label}: </strong>
-                      {a.value.label}
-                    </el-tag>
-                  </li>
-                ))}
-              </ul>
-            )
-          }
+          class: 'strategy-field',
+          component: markRaw(StrategyEntries),
+          value: actions
         },
         'comment',
         'org_name'
@@ -71,15 +59,7 @@ export default {
 </script>
 
 <style scoped>
-ul {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-}
-
-li {
-  list-style: none;
-  margin: 3px 0;
+:deep(.strategy-field > .el-form-item__label) {
+  align-self: flex-start;
 }
 </style>
