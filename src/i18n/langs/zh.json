@@ -3953,7 +3953,7 @@
   "TicketEditTemplate": "编辑模板",
   "TicketTemplateName": "模板名称",
   "TicketTemplateNameRequired": "请输入 1 至 256 个字符的模板名称",
-  "TicketDraftSaved": "草稿已保存",
+  "TicketDraftSaved": "草稿已保存，可在「{menu}」中查看。",
   "TicketTemplateSaved": "模板已保存",
   "TicketFormSelectOrg": "请先选择组织",
   "TicketTemplateFilesExcluded": "模板不保存上传文件和附件，使用模板时需重新上传。",

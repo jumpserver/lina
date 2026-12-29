@@ -885,7 +885,9 @@ test('a saved draft can be updated without a workflow and saved separately as an
   vm.$axios.post = async (url, payload) => calls.push({ url, payload })
   vm.$axios.put = async (url, payload) => calls.push({ url, payload })
   vm.$router = { push: (route) => calls.push({ route }) }
-  vm.$message = { success() {} }
+  const messages = []
+  vm.$message = { success: (message) => messages.push(message) }
+  vm.$t = (key, params) => (key === 'TicketDraftSaved' ? params.menu : key)
   vm.plugins[0].resource_adjustment = true
   await vm.configure()
   assert.equal(vm.fieldsMeta.org_id.el.disabled, true)
@@ -906,6 +908,7 @@ test('a saved draft can be updated without a workflow and saved separately as an
   assert.equal(calls[1].payload.date_updated, draft.date_updated)
   assert.equal(calls[1].payload.source_ticket_id, 'old-ticket')
   assert.deepEqual(calls[2].route, { name: 'MyTicketList' })
+  assert.deepEqual(messages, ['TicketTemplateSaved', 'RequestTickets → TicketDrafts'])
   vm.$route.query.edit_template = '1'
   await vm.configure()
   assert.equal(vm.formReady, false)

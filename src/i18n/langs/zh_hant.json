@@ -3499,7 +3499,7 @@
   "TicketEditTemplate": "編輯範本",
   "TicketTemplateName": "範本名稱",
   "TicketTemplateNameRequired": "請輸入 1 至 256 個字元的範本名稱。",
-  "TicketDraftSaved": "草稿已儲存",
+  "TicketDraftSaved": "草稿已儲存，可在「{menu}」中查看。",
   "TicketTemplateSaved": "範本已儲存",
   "TicketFormSelectOrg": "請先選擇組織。",
   "TicketTemplateFilesExcluded": "範本不會儲存上傳的檔案和附件，使用範本時需要重新上傳。",

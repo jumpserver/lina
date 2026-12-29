@@ -185,7 +185,12 @@ export default {
           await this.$axios.post(formsUrl, payload, config)
         }
         this.newTemplateName = null
-        this.$message.success(this.$t(isDraft ? 'TicketDraftSaved' : 'TicketTemplateSaved'))
+        const message = isDraft
+          ? this.$t('TicketDraftSaved', {
+              menu: `${this.$t('RequestTickets')} → ${this.$t('TicketDrafts')}`
+            })
+          : this.$t('TicketTemplateSaved')
+        this.$message.success(message)
         if (isDraft || updating) await this.leaveTicketForm()
       } catch (error) {
         // API responses are already shown by the request interceptor.
