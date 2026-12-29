@@ -5808,5 +5808,6 @@
     "Sidebar": "사이드바",
     "Tabs": "상단 탭"
   },
-  "ConnectViaProtocolInNewTab": "새 탭에서 {protocol}을(를) 사용하여 자산에 연결"
+  "ConnectViaProtocolInNewTab": "새 탭에서 {protocol}을(를) 사용하여 자산에 연결",
+  "CloudTagsUpdated": "클라우드 태그가 업데이트되었습니다"
 }

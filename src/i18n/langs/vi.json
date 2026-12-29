@@ -5808,5 +5808,6 @@
     "Sidebar": "Thanh bên",
     "Tabs": "Thẻ phía trên"
   },
-  "ConnectViaProtocolInNewTab": "Kết nối với tài sản qua {protocol} trong thẻ mới"
+  "ConnectViaProtocolInNewTab": "Kết nối với tài sản qua {protocol} trong thẻ mới",
+  "CloudTagsUpdated": "Đã cập nhật nhãn đám mây"
 }

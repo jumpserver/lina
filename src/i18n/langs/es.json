@@ -5806,5 +5806,6 @@
     "Sidebar": "Barra lateral",
     "Tabs": "Pestañas superiores"
   },
-  "ConnectViaProtocolInNewTab": "Conectar al activo mediante {protocol} en una nueva pestaña"
+  "ConnectViaProtocolInNewTab": "Conectar al activo mediante {protocol} en una nueva pestaña",
+  "CloudTagsUpdated": "Etiquetas de la nube actualizadas"
 }

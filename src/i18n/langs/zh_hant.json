@@ -5810,5 +5810,6 @@
     "Sidebar": "側邊欄導覽",
     "Tabs": "頂部分頁"
   },
-  "ConnectViaProtocolInNewTab": "在新分頁中使用 {protocol} 連線至資產"
+  "ConnectViaProtocolInNewTab": "在新分頁中使用 {protocol} 連線至資產",
+  "CloudTagsUpdated": "雲端標籤已更新"
 }

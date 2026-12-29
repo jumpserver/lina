@@ -5805,5 +5805,6 @@
     "Sidebar": "Sidebar navigation",
     "Tabs": "Top tabs"
   },
-  "ConnectViaProtocolInNewTab": "Connect to the asset via {protocol} in a new tab"
+  "ConnectViaProtocolInNewTab": "Connect to the asset via {protocol} in a new tab",
+  "CloudTagsUpdated": "Cloud tags updated"
 }

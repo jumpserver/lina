@@ -5899,5 +5899,6 @@
     "Sidebar": "Barre latérale",
     "Tabs": "Onglets en haut"
   },
-  "ConnectViaProtocolInNewTab": "Se connecter à la ressource via {protocol} dans un nouvel onglet"
+  "ConnectViaProtocolInNewTab": "Se connecter à la ressource via {protocol} dans un nouvel onglet",
+  "CloudTagsUpdated": "Étiquettes cloud mises à jour"
 }

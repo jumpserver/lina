@@ -78,7 +78,6 @@ const DIFF_FIELD_I18N_KEYS = Object.freeze({
   node_ids: 'Nodes',
   protocols: 'Protocols',
   label_ids: 'Labels',
-  cloud_tags: 'Tags',
   account_template_ids: 'AccountTemplate',
   db_name: 'DefaultDatabase',
   status: 'Status',
@@ -412,15 +411,21 @@ export default {
       if (!row.changed_fields?.length) return '-'
       return (
         <div class="field-diff">
-          {row.changed_fields.map((field) => (
-            <div key={field}>
-              <strong>{this.translateDiffFieldName(field)}</strong>
-              {': '}
-              {this.stringifyDiffValue(row.before?.[field])}
-              {' → '}
-              {this.stringifyDiffValue(row.after?.[field])}
-            </div>
-          ))}
+          {row.changed_fields.map((field) => {
+            // Cloud tag snapshots contain only internal fingerprints.
+            if (field === 'cloud_tags') {
+              return <div key={field}>{this.$t('CloudTagsUpdated')}</div>
+            }
+            return (
+              <div key={field}>
+                <strong>{this.translateDiffFieldName(field)}</strong>
+                {': '}
+                {this.stringifyDiffValue(row.before?.[field])}
+                {' → '}
+                {this.stringifyDiffValue(row.after?.[field])}
+              </div>
+            )
+          })}
         </div>
       )
     },
@@ -442,6 +447,11 @@ export default {
 
 .execution-item-table {
   margin-bottom: 0;
+
+  :deep(.el-table__body td.el-table__cell .cell .field-diff *) {
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+  }
 }
 </style>
 

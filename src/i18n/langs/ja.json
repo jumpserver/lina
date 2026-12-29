@@ -5812,5 +5812,6 @@
     "Sidebar": "サイドバー",
     "Tabs": "上部タブ"
   },
-  "ConnectViaProtocolInNewTab": "新しいタブで {protocol} を使って資産に接続"
+  "ConnectViaProtocolInNewTab": "新しいタブで {protocol} を使って資産に接続",
+  "CloudTagsUpdated": "クラウドタグを更新しました"
 }

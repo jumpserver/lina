@@ -5805,5 +5805,6 @@
     "Sidebar": "Боковое меню",
     "Tabs": "Вкладки сверху"
   },
-  "ConnectViaProtocolInNewTab": "Подключиться к активу по протоколу {protocol} в новой вкладке"
+  "ConnectViaProtocolInNewTab": "Подключиться к активу по протоколу {protocol} в новой вкладке",
+  "CloudTagsUpdated": "Облачные теги обновлены"
 }

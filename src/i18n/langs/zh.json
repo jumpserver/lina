@@ -5805,5 +5805,6 @@
     "Sidebar": "侧栏导航",
     "Tabs": "顶部页签"
   },
-  "ConnectViaProtocolInNewTab": "在新标签页中使用 {protocol} 连接资产"
+  "ConnectViaProtocolInNewTab": "在新标签页中使用 {protocol} 连接资产",
+  "CloudTagsUpdated": "云标签已更新"
 }
