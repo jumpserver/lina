@@ -34,6 +34,13 @@ test('light mode keeps the configured watermark colour', () => {
   assert.equal(adaptWatermarkColor('rgba(184, 184, 184, 0.8)', 'light'), 'rgba(184, 184, 184, 0.8)')
 })
 
+test('light mode raises faint colours to the visibility floor', () => {
+  const adapted = adaptWatermarkColor('rgba(184, 184, 184, 0.3)', 'light')
+  assert.match(adapted, /^rgba\(184, 184, 184, 0\.\d+\)$/)
+  assert.ok(visibility(adapted, '#ffffff') >= 1.49)
+  assert.ok(visibility('rgba(184, 184, 184, 0.3)', '#ffffff') < 1.5)
+})
+
 test('dark mode watermark is as subtle on the dark panel as on white', () => {
   for (const configured of [
     'rgba(184, 184, 184, 0.8)',
@@ -42,7 +49,7 @@ test('dark mode watermark is as subtle on the dark panel as on white', () => {
     'rgba(255, 0, 0, 0.4)'
   ]) {
     const adapted = adaptWatermarkColor(configured, 'dark')
-    const light = visibility(configured, '#ffffff')
+    const light = visibility(adaptWatermarkColor(configured, 'light'), '#ffffff')
     const dark = visibility(adapted, panel)
     assert.ok(Math.abs(dark - light) < 0.05, `${configured} -> ${adapted}: ${light} vs ${dark}`)
   }
@@ -63,6 +70,19 @@ test('a dark configured colour is inverted instead of disappearing', () => {
 
   const sameAsPanel = adaptWatermarkColor(panel, 'dark')
   assert.ok(visibility(sameAsPanel, panel) > 1.05)
+})
+
+test('white and near-white colours are darkened instead of disappearing', () => {
+  for (const configured of ['#ffffff', '#fafafa', 'rgba(252, 252, 252, 0.6)']) {
+    const light = adaptWatermarkColor(configured, 'light')
+    const dark = adaptWatermarkColor(configured, 'dark')
+    assert.ok(visibility(light, '#ffffff') >= 1.49, `${configured} light -> ${light}`)
+    assert.ok(visibility(dark, panel) >= 1.49, `${configured} dark -> ${dark}`)
+    assert.ok(
+      Number((dark.match(/,\s*([\d.]+)\)$/) || [])[1]) > 0,
+      `${configured} dark should stay visible -> ${dark}`
+    )
+  }
 })
 
 test('unknown colour formats pass through untouched', () => {
