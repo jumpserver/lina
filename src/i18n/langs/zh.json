@@ -6148,7 +6148,7 @@
     "CredentialsHelp": "勾选此作业可使用的清单凭据。",
     "UnavailableCredential": "此版本不含该凭据，请取消勾选。",
     "JobInventoryHelp": "资产和执行账号由清单指定。",
-    "AccountHint": "新增资产按顺序匹配第一个可用账号，可拖动排序。已添加的资产不受影响。",
+    "AccountHint": "新增资产按顺序匹配用户名，可拖动排序。留空或未匹配时，按所选方式处理。“首个”按账号列表中的用户名顺序确定。",
     "ExecutionTargets": "执行目标",
     "AddTarget": "添加目标",
     "EnableGroups": "启用分组",
@@ -6158,7 +6158,7 @@
     "RequiredAsset": "必需",
     "FixedAsset": "固定资产",
     "ConfirmRequired": "尚未选中全部必需资产。请核对清单，选中所有必需资产后再执行。",
-    "AccountMatchOrder": "账号匹配顺序",
+    "AccountMatchOrder": "首选账号",
     "MissingExecutionAccount": "请为每台资产指定执行账号。",
     "TargetProgress": "已指定账号 {count} / {total}",
     "RemoveTarget": "从草稿中移除 {asset} 吗？",
@@ -6168,7 +6168,12 @@
     "AccountCheckFailed": "暂时无法检查账号是否可用",
     "VariableSettings": "变量设置",
     "Update": "更新目标清单",
-    "ManageTargetsInDetail": "在清单详情中管理执行目标和账号"
+    "ManageTargetsInDetail": "在清单详情中管理执行目标和账号",
+    "WhenUnmatched": "未匹配时",
+    "ChooseManually": "手动选择",
+    "FirstPrivileged": "首个特权账号",
+    "FirstAvailable": "首个可用账号",
+    "AddFromInventory": "通过目标清单添加"
   },
   "OpsGitProject": {
     "Branch": "分支",
@@ -6260,7 +6265,9 @@
     "AccountsChanged": "{count} 个资产的执行账号已变更，请核对后重新勾选。",
     "UseProject": "引用项目",
     "DefaultEntry": "默认入口",
-    "ScriptEntries": "每次在目标主机上执行一个脚本文件，支持 .sh、.bash、.py 和 .ps1。"
+    "ScriptEntries": "每次在目标主机上执行一个脚本文件，支持 .sh、.bash、.py 和 .ps1。",
+    "SwitchAccount": "切换账号",
+    "ClearPending": "清除待处理（{count}）"
   },
   "FileTransferResults": "传输结果"
 }

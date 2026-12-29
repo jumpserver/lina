@@ -6216,7 +6216,7 @@
     "CredentialsHelp": "Choisissez les identifiants de l’inventaire que cette tâche peut utiliser.",
     "UnavailableCredential": "Cet identifiant est absent de cette version. Désélectionnez-le.",
     "JobInventoryHelp": "L’inventaire définit les actifs et les comptes.",
-    "AccountHint": "Les nouveaux actifs utilisent le premier compte disponible. Faites glisser pour réordonner sans modifier les affectations existantes.",
+    "AccountHint": "Les nouveaux actifs essaient les identifiants dans l’ordre indiqué. Si le champ est vide ou sans correspondance, l’option choisie s’applique. Le premier compte suit l’ordre des identifiants de la liste.",
     "ExecutionTargets": "Cibles d’exécution",
     "AddTarget": "Ajouter une cible",
     "EnableGroups": "Activer les groupes",
@@ -6226,7 +6226,7 @@
     "RequiredAsset": "Requis",
     "FixedAsset": "Ressource fixe",
     "ConfirmRequired": "Des ressources requises ne sont pas sélectionnées. Vérifiez l’inventaire et sélectionnez toutes les ressources requises avant de lancer la tâche.",
-    "AccountMatchOrder": "Ordre de sélection des comptes",
+    "AccountMatchOrder": "Comptes préférés",
     "MissingExecutionAccount": "Indiquez un compte d’exécution pour chaque actif.",
     "TargetProgress": "{count} sur {total} attribués",
     "RemoveTarget": "Retirer {asset} du brouillon ?",
@@ -6236,7 +6236,12 @@
     "AccountCheckFailed": "Impossible de vérifier la disponibilité des comptes",
     "VariableSettings": "Paramètres des variables",
     "Update": "Mettre à jour l'inventaire",
-    "ManageTargetsInDetail": "Gérer les cibles et les comptes dans les détails de l’inventaire"
+    "ManageTargetsInDetail": "Gérer les cibles et les comptes dans les détails de l’inventaire",
+    "WhenUnmatched": "Sans correspondance",
+    "ChooseManually": "Sélection manuelle",
+    "FirstPrivileged": "Premier compte privilégié",
+    "FirstAvailable": "Premier compte disponible",
+    "AddFromInventory": "Ajouter depuis un inventaire"
   },
   "OpsGitProject": {
     "Branch": "Branche",
@@ -6328,7 +6333,9 @@
     "AccountsChanged": "Le compte d’exécution a changé pour {count} actifs. Vérifiez-les et sélectionnez-les à nouveau.",
     "UseProject": "Utiliser un projet",
     "DefaultEntry": "Fichier d’entrée par défaut",
-    "ScriptEntries": "Chaque tâche exécute un script (.sh, .bash, .py ou .ps1) sur les hôtes cibles."
+    "ScriptEntries": "Chaque tâche exécute un script (.sh, .bash, .py ou .ps1) sur les hôtes cibles.",
+    "SwitchAccount": "Changer de compte",
+    "ClearPending": "Retirer les éléments en attente ({count})"
   },
   "FileTransferResults": "Résultats du transfert"
 }

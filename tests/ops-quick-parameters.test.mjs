@@ -42,9 +42,9 @@ function setup() {
     $tc: String,
     $message: { error: () => {} },
     $axios: {
-      post: (_, request) => ({ runnable: request.assets.map((id) => ({ id })), error: [] })
+      post: (_, request) => ({ runnable: request.targets, error: [] })
     },
-    targets: { assets: ['one', 'two'], nodes: [], inheritedIds: new Set() },
+    targets: { assets: ['one', 'two'], accounts: new Map([['one', 'ops'], ['two', 'ops']]), nodes: [], inheritedIds: new Set() },
     runas: 'ops',
     runOptions: {},
     executionInfo: {},
@@ -85,7 +85,7 @@ test('switching scripts discards a late target confirmation with old inputs', as
   vm.start()
   const first = vm.onSubmitVariable({ token: 'previous' })
   vm.onSelectAdhoc({ id: 'b', args: 'pwd' })
-  check.resolve({ runnable: [{ id: 'one' }], error: [{ id: 'two' }] })
+  check.resolve({ runnable: [{ id: 'one', account: 'ops' }], error: [{ id: 'two' }] })
   await first
   assert.equal(vm.confirmation, null)
   assert.equal(sent.length, 0)
@@ -93,7 +93,7 @@ test('switching scripts discards a late target confirmation with old inputs', as
 
 test('target confirmation keeps only current inputs and a retry asks again for its subset', async () => {
   const { vm, sent } = setup()
-  vm.$axios.post = () => ({ runnable: [{ id: 'one' }], error: [{ id: 'two' }] })
+  vm.$axios.post = () => ({ runnable: [{ id: 'one', account: 'ops' }], error: [{ id: 'two' }] })
   vm.start()
   await vm.onSubmitVariable({ token: 'first', extra: 'unrelated' })
   assert.ok(vm.confirmation)
@@ -102,7 +102,7 @@ test('target confirmation keeps only current inputs and a retry asks again for i
   vm.confirmation = null
   assert.deepEqual(sent[0].parameters, { token: 'first' })
   vm.viewConfirmRunAssets()
-  vm.$axios.post = (_, request) => ({ runnable: request.assets.map((id) => ({ id })), error: [] })
+  vm.$axios.post = (_, request) => ({ runnable: request.targets, error: [] })
   await vm.start(['one'])
   vm.confirmation = null
   assert.equal(sent.length, 1)

@@ -10,23 +10,18 @@
       @update:visible="confirmation = null"
       @submit="onConfirmRunAsset"
     />
-    <section class="transfer-card">
-      <div class="fields">
-        <slot name="account" />
-        <div class="directory jms-form-controls">
-          <label for="transfer-path">{{ $t('TicketTransferTargetDirectory') }}</label>
-          <el-input
-            id="transfer-path"
-            v-model="dstPath"
-            :disabled="busy"
-            :placeholder="$t('EnterUploadPath')"
-          >
-            <template #prepend>/tmp/</template>
-          </el-input>
-        </div>
-      </div>
-    </section>
     <section class="transfer-card file-uploader" :class="{ 'has-files': uploadFileList.length }">
+      <div class="directory">
+        <label for="transfer-path">{{ $t('TicketTransferTargetDirectory') }}</label>
+        <el-input
+          id="transfer-path"
+          v-model="dstPath"
+          :disabled="busy"
+          :placeholder="$t('EnterUploadPath')"
+        >
+          <template #prepend>/tmp/</template>
+        </el-input>
+      </div>
       <div class="file-heading">
         <h2>
           {{ $t('SelectFile') }}<span class="count">{{ uploadFileList.length }}</span>
@@ -89,6 +84,7 @@
         :checking="checking"
         :stopping="stopping"
         :disabled="
+          matching ||
           !!blockingReason ||
           $store.getters.currentOrgIsRoot ||
           !$hasPerm('ops.add_jobtemplate') ||
@@ -109,7 +105,7 @@
         </div>
         <div v-else class="action-summary">
           <span v-if="transferCancelled">{{ $t('OperationCanceled') }}</span>
-          <span v-else-if="blockingReason" class="hint">{{ blockingReason }}</span>
+          <span v-else-if="blockingReason">{{ blockingReason }}</span>
           <span v-else :title="transferSummary">{{ transferSummary }}</span>
         </div>
       </RunActions>
@@ -180,6 +176,7 @@ export default {
   name: 'FileTransfer',
   props: {
     targets: { type: Object, required: true },
+    matching: Boolean,
     runas: String,
     runasPolicy: String,
     workspacePerms: { type: Object, required: true }
@@ -264,13 +261,15 @@ export default {
     },
     blockingReason() {
       if (!this.targetCount) {
-        if (!this.targets.accounts) return this.$t('RequiredAssetOrNode')
-        return this.$t(
-          this.targets.inventoryId ? 'OpsInventory.NoHosts' : 'OpsInventory.UseInventory'
-        )
+        if (this.targets.inventorySubset) return this.$t('SelectAsset')
+        if (!('inventoryId' in this.targets)) return this.$t('RequiredAssetOrNode')
+        return this.targets.inventoryId
+          ? this.$t('OpsInventory.NoHosts')
+          : this.$t('ResourceSelectEmpty', { resource: this.$t('OpsInventory.Title') })
       }
       if (!this.uploadFileList.length) return this.$t('RequiredUploadFile').replace(/[!！]$/, '')
-      if (!this.targets.inventoryId && !this.runas) return this.$t('RequiredRunas')
+      if (this.targets.missingAccounts) return this.$t('OpsInventory.MissingExecutionAccount')
+      if (!this.targets.accounts && !this.runas) return this.$t('RequiredRunas')
       if (this.uploadFileList.some((file) => file.isSame)) return this.$t('DuplicateFileExists')
       if (this.uploadFileList.some((file) => this.isOversize(file))) {
         return this.$t('FileSizeExceedsLimit')
@@ -282,7 +281,7 @@ export default {
         files: this.uploadFileList.length,
         size: this.totalFileSizeText,
         assets: this.targetCount,
-        account: this.targets.inventoryId ? this.$t('OpsInventory.Inherit') : this.runas,
+        account: this.targets.accounts ? this.$t('OpsInventory.Inherit') : this.runas,
         path: this.targetPath
       })
     }
@@ -468,7 +467,12 @@ export default {
         this.$message.error(this.$tc('RequiredAssetOrNode'))
         return
       }
-      if (!this.targets.inventoryId && !this.runas) {
+      if (this.matching) return
+      if (this.targets.missingAccounts) {
+        this.$message.error(this.$t('OpsInventory.MissingExecutionAccount'))
+        return
+      }
+      if (!this.targets.accounts && !this.runas) {
         this.$message.error(this.$tc('RequiredRunas'))
         return
       }
@@ -479,6 +483,10 @@ export default {
         const result = await checkTargets(this.$axios, request, this.targets.inheritedIds)
         if (result.classified.required_error) {
           this.$message.error(result.classified.required_error)
+          return
+        }
+        if (result.requiresReselection) {
+          this.$message.error(this.$t('OpsInventory.ConfirmRequired'))
           return
         }
         if (result.classified.error.length || result.changes) {
@@ -624,9 +632,9 @@ export default {
 .transfer-card {
   flex: none;
   min-width: 0;
-  padding: 16px 20px;
+  padding: 12px 16px;
   border: 1px solid var(--panel-border-color, var(--el-border-color));
-  border-radius: var(--el-border-radius-base);
+  border-radius: var(--list-corner-radius, 4px);
   background: var(--el-bg-color);
 }
 h2,
@@ -651,12 +659,13 @@ h2 {
 .count {
   min-width: 22px;
   text-align: center;
-  padding: 1px 6px;
+  padding: 2px 7px;
+  line-height: 14px;
   border-radius: 10px;
   font-size: 12px;
   font-weight: normal;
   color: var(--el-text-color-secondary);
-  background: var(--el-fill-color);
+  background: var(--el-fill-color-light);
 }
 .total-size,
 .file-size,
@@ -680,46 +689,28 @@ h2 {
   color: var(--el-color-warning);
 }
 
-.fields {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1.4fr;
-  align-items: end;
-  gap: 16px;
-}
-@container quick (min-width: 641px) {
-  .directory:nth-child(2) {
-    grid-column: 2 / -1;
-  }
-}
 .directory {
   display: flex;
-  flex-direction: column;
-  min-width: 0;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
   label {
-    display: block;
-    margin-bottom: 6px;
+    flex: none;
     font-size: 13px;
-    font-weight: 500;
-    line-height: 18px;
+    font-weight: 600;
   }
-}
-@container quick (max-width: 640px) {
-  .fields {
-    grid-template-columns: 1fr 1fr;
+  :deep(.el-input__wrapper) {
+    min-height: 30px;
   }
-  .directory {
-    grid-column: 1 / -1;
-  }
-}
-@container quick (max-width: 440px) {
-  .fields {
-    grid-template-columns: 1fr;
+  :deep(.el-input-group__prepend) {
+    color: var(--el-text-color-regular);
+    padding: 0 12px;
   }
 }
 /* Files */
 .file-uploader {
   flex: 1 1 0;
-  min-height: 240px;
+  min-height: 310px;
   display: flex;
   flex-direction: column;
 }
@@ -780,7 +771,7 @@ h2 {
   margin: 0;
   overflow: auto;
   border: 1px solid var(--el-border-color-lighter);
-  border-radius: var(--el-border-radius-base);
+  border-radius: var(--list-corner-radius, 4px);
 }
 .uploader-body :deep(.el-upload-list:empty) {
   display: none;
@@ -826,12 +817,8 @@ h2 {
 
 .action-summary > span {
   display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.action-summary .hint {
-  color: var(--el-color-warning);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 .status-info {
   margin-bottom: 6px;
@@ -912,7 +899,14 @@ h2 {
     overflow: visible;
   }
   .transfer-card {
-    padding: 14px;
+    flex-basis: auto;
+    .uploader-body {
+      min-height: 144px;
+    }
+  }
+  .directory {
+    display: grid;
+    gap: 6px;
   }
   .dropzone-compact .uploader-limit {
     display: none;

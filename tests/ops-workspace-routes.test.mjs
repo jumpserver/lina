@@ -9,6 +9,7 @@ import { ElMenu, ElMenuItem, ElScrollbar, ElSegmented, ID_INJECTION_KEY } from '
 import { renderToString } from '@vue/server-renderer'
 import * as opsWorkspace from '../src/utils/jms/opsWorkspace.js'
 import * as jobSections from '../src/views/ops/Job/sections.js'
+import { previewGroupRows, previewHostsOf } from '../src/utils/jms/targets.js'
 import * as quickTargets from '../src/views/ops/QuickRun/targets.js'
 
 const stub = { render: () => null }
@@ -89,7 +90,7 @@ test('scoped aliases retain route permissions, ids and nested resource tabs', as
   for (const [suffix, name] of [
     ['jobs', 'JobManagement'], ['jobs/create', 'JobCreate'], ['jobs/j1', 'JobDetail'],
     ['executions', 'Execution'], ['executions/e1', 'ExecutionDetail'],
-    ['resources', 'ScriptList'], ['schedules', 'WorkspaceSchedules'],
+    ['resources', 'ScriptList'], ['schedules', 'WorkspaceSchedules'], ['quick', 'QuickRunWorkspace'],
     ['quick-job', 'QuickAdhoc'], ['settings', 'OpsWorkspaceSettings']
   ]) {
     const route = router.resolve('/jobs/w/prod-ops/' + suffix)
@@ -213,7 +214,7 @@ test('job collections aggregate without inheriting the selected team', async () 
     assert.equal(opsWorkspace.workspaceHeaderForRoute(route, TEAM), '')
     assert.ok(!route.meta.sectionNav)
   }
-  for (const name of ['JobManagement','Execution','WorkspaceSchedules','ScriptList','InventoryList','OpsWorkspaceSettings','QuickAdhoc']) {
+  for (const name of ['JobManagement','Execution','WorkspaceSchedules','ScriptList','InventoryList','OpsWorkspaceSettings','QuickAdhoc','QuickRunWorkspace']) {
     const route = router.resolve({name})
     assert.ok(route.meta.sectionNav,name)
     assert.equal(opsWorkspace.workspaceHeaderForRoute(route,TEAM),TEAM)
@@ -263,6 +264,11 @@ test('the workspace sidebar opens settings directly and preserves organization',
   assert.deepEqual(sidebar.computed.links.call(vm).map(link => link.name), [
     'JobConsoleOverview', 'FavoriteJobs', 'RecentJobs', 'OpsLibrary'
   ])
+  vm.workspaces = [{ capabilities: { ops: { quick_run: true } } }]
+  vm.$hasPerm = () => true
+  assert.equal(sidebar.computed.links.call(vm)[1].name, 'QuickRunWorkspace')
+  vm.$hasPerm = () => false
+  assert.ok(!sidebar.computed.links.call(vm).some(link => link.name === 'QuickRunWorkspace'))
 })
 
 async function renderSidebar(router, spaces, currentRef, isCollapse = false) {
@@ -463,6 +469,68 @@ test('execution lists keep the page heading only outside workspace tabs', async 
   }
 })
 
+test('quick inventory keeps the small selector available for empty, loaded and blocked inventories', async () => {
+  const list = await menuComponent('views/ops/QuickRun/QuickAssetList', {
+    QuickTargetPanel: await menuComponent('views/ops/QuickRun/QuickTargetPanel'),
+    Dialog: stub, ExecutionTargetPicker: props => Vue.h('button', props['button-label'])
+  })
+  const picker = await menuComponent('views/ops/QuickRun/QuickInventoryPicker', {
+    INVENTORIES_URL: '/inventories/', ...quickTargets,
+    Select2: props => Vue.h('select', { 'data-size': props.size, 'data-source': props.ajax.url }),
+    TargetsPreview: await menuComponent('views/ops/Inventory/components/TargetsPreview', {
+      SettingsExpandIcon: stub, previewGroupRows, previewHostsOf
+    })
+  })
+  const render = async (inventoryId, result) => {
+    let inventory = null
+    const vm = {
+      ...picker.data(), ...picker.methods, inventoryId, module: 'shell', upload: false,
+      $axios: { get: async () => result },
+      $emit: (_, targets) => { inventory = targets }
+    }
+    await vm.load()
+    const { preview } = vm
+    const app = Vue.createSSRApp({
+      render: () => Vue.h(list, { modelValue: [], action: 'execute', inventory },
+        () => Vue.h({ ...picker, data: () => ({ ...picker.data(), preview }) }, { inventoryId, empty: !inventoryId }))
+    })
+    for (const name of ['Monitor', 'ElIcon', 'Search', 'ElInput', 'Warning', 'Close',
+      'ElTooltip', 'Switch', 'ElPagination', 'Check', 'Tickets']) app.component(name, stub)
+    app.config.globalProperties.$t = key => key
+    app.config.globalProperties.$hideButtonTooltips = true
+    app.component('ElAlert', props => Vue.h('aside', props.title))
+    app.component('ElButton', (_, { slots }) => Vue.h('button', slots.default?.()))
+    app.component('ElCheckbox', (props, { slots }) => Vue.h('label', [
+      Vue.h('input', { type: 'checkbox', checked: props['model-value'], disabled: props.disabled }),
+      slots.default?.()
+    ]))
+    app.directive('loading', {})
+    return renderToString(app)
+  }
+  const empty = await render('', null)
+  assert.match(empty, /empty-device.*AddAsset.*picker-divider">Or<.*OpsInventory.AddFromInventory.*<select data-size="small" data-source="\/inventories\/"/)
+  assert.doesNotMatch(empty, /inventory-preview|direct-switch/)
+  const result = {
+    runnable: [{ id: 'web', name: 'Web', ip: '192.0.2.1', account: 'deploy', required: true, sources: ['assets'] }],
+    error: [{ id: 'db', name: 'Database', account: 'ops', error: 'Access denied', sources: ['assets', 'nodes'] }]
+  }
+  const loaded = await render('prod', result)
+  assert.match(loaded, /class="count">1<.*<select.*inventory-preview.*<footer.*OpsInventory.InlineTargets/)
+  assert.doesNotMatch(loaded.split('</header>')[0], /OpsInventory.InlineTargets/)
+  assert.match(loaded, /OpsRevision.LatestPublished · OpsInventory.Total 2/)
+  assert.match(loaded, /Web.*OpsInventory.RequiredAsset.*deploy.*192[.]0[.]2[.]1<[/]small>/)
+  assert.doesNotMatch(loaded, /OpsInventory.FixedAsset/)
+  assert.match(loaded, /Database.*ops.*Nodes.*Access denied/)
+  assert.equal(loaded.match(/type="checkbox" checked disabled/g)?.length, 2)
+  assert.equal(loaded.match(/type="checkbox"/g)?.length, 2)
+  assert.doesNotMatch(loaded, /empty-device|picker-divider|OpsInventory.AddFromInventory|targets-preview__stats/)
+  const blocked = await render('prod', { ...result, required_error: 'Blocked' })
+  assert.match(blocked, /class="count">0<.*<select.*inventory-preview.*Blocked.*direct-switch/)
+  const noHosts = await render('prod', { runnable: [], error: [] })
+  assert.match(noHosts, /class="count">0<.*<select.*OpsInventory.NoHosts.*direct-switch/)
+  assert.doesNotMatch(noHosts, /empty-device/)
+})
+
 test('quick inventory preview discards stale results when switching from commands to files', async () => {
   const picker = await menuComponent('views/ops/QuickRun/QuickInventoryPicker', {
     Select2: stub, TargetsPreview: stub, INVENTORIES_URL: '/inventories/', ...quickTargets
@@ -470,45 +538,166 @@ test('quick inventory preview discards stale results when switching from command
   const command = Promise.withResolvers()
   const selections = []
   const vm = {
-    ...picker.data(), inventoryId: 'prod', module: 'shell', upload: false,
-    $emit: (_, targets) => selections.push(targets),
+    ...picker.data(), ...picker.methods, inventoryId: '', module: 'shell', upload: false,
+    $emit: (_, targets) => {
+      vm.inventoryId = targets.inventoryId
+      selections.push(targets)
+    },
     $axios: { get: (_, { params }) => params.action === 'execute' ? command.promise :
       Promise.resolve({ runnable: [{ id: 'file', account: 'upload' }], error: [] }) }
   }
-  const pending = picker.methods.load.call(vm)
+  vm.select('prod')
+  const pending = vm.load()
   vm.upload = true
-  await picker.methods.load.call(vm)
+  await vm.load()
   command.resolve({ runnable: [{ id: 'shell', account: 'admin' }], error: [] })
   await pending
-  assert.deepEqual(selections.map(item => item.assets), [[], [], ['file']])
+  assert.deepEqual(selections.map(item => item.assets), [[], ['file']])
   assert.equal(vm.preview.hosts[0].account, 'upload')
-  vm.inventoryId = ''
-  await picker.methods.load.call(vm)
+  const previous = vm.preview
+  vm.upload = false
+  const refresh = vm.load()
+  assert.equal(vm.preview, previous)
+  assert.deepEqual(selections.at(-1).assets, [])
+  await refresh
+  assert.equal(vm.preview.hosts[0].account, 'admin')
+  const late = vm.load()
+  vm.select('')
+  await vm.load()
+  await late
+  assert.equal(selections.at(-1).inventoryId, '')
   assert.deepEqual(selections.at(-1).assets, [])
   assert.equal(vm.preview, null)
 })
 
-test('quick run separates manual and inventory selections and keeps coverage in account hints', async () => {
-  const quick = await menuComponent('views/ops/QuickRun/index', {
-    ...quickTargets, Page, SegmentedControl: stub, WorkspacePoolAssetPicker: stub,
-    SelectJobAssetDialog: stub, defineAsyncComponent: () => stub
+test('inventory checkboxes preserve the chosen subset on refresh and reset for another inventory', async () => {
+  const picker = await menuComponent('views/ops/QuickRun/QuickInventoryPicker', {
+    Select2: stub, TargetsPreview: stub, INVENTORIES_URL: '/inventories/', ...quickTargets
   })
+  const web = { id: 'web', account: 'deploy' }
+  const db = { id: 'db', account: 'ops', required: true }
+  const extra = { id: 'extra', account: 'user' }
+  let runnable = [web, db]
+  let selection
+  const vm = {
+    ...picker.data(), ...picker.methods, inventoryId: 'prod', module: 'shell', upload: false,
+    $emit: (_, targets) => { selection = targets },
+    $axios: { get: async () => ({ runnable, error: [] }) },
+    get selectionDisabled() { return picker.computed.selectionDisabled.call(this) }
+  }
+  await vm.load()
+  assert.deepEqual(selection.assets, ['web', 'db'])
+  vm.toggleHost(web, false)
+  vm.toggleHost(db, false)
+  assert.deepEqual(selection.assets, ['db'])
+  runnable = [web, db, extra]
+  vm.upload = true
+  await vm.load()
+  assert.deepEqual(selection.assets, ['db'])
+  vm.toggleAll(true)
+  assert.deepEqual(selection.assets, ['web', 'db', 'extra'])
+  vm.toggleAll(false)
+  assert.deepEqual(selection.assets, ['db'])
+  vm.inventoryId = 'test'
+  runnable = [web, extra]
+  await vm.load()
+  assert.deepEqual(selection.assets, ['web', 'extra'])
+  vm.toggleAll(false)
+  assert.deepEqual(selection.assets, [])
+  vm.toggleHost(extra, true)
+  assert.deepEqual(selection.assets, ['extra'])
+})
+
+async function quickRunComponent() {
+  return menuComponent('views/ops/QuickRun/index', {
+    ...quickTargets, Page, SelectJobAssetDialog: stub,
+    SegmentedControl: props => Vue.h('nav', props.options.map(item => item.value).join(' ')),
+    QuickAssetList: (props, { slots }) => Vue.h('section', [props.action, slots.default()]),
+    defineAsyncComponent: () => stub
+  })
+}
+
+test('quick runs use the inventory picker for both actions and keep standalone file transfers separate', async () => {
+  const quick = await quickRunComponent()
+  async function render(allowed, fileOnly = false, tab = 'command') {
+    const app = Vue.createSSRApp({
+      ...quick,
+      components: { ...quick.components, QuickInventoryPicker: () => Vue.h('select', 'inventory') }
+    }, { fileOnly })
+    const perms = { quickRun: true }
+    Object.assign(app.config.globalProperties, {
+      $t: key => key, $route: { query: { tab } }, $hasPerm: perm => perm !== 'ops.view_inventory' || allowed,
+      $store: { getters: { 'opsWorkspace/perms': perms, 'opsWorkspace/personalPerms': perms } }
+    })
+    for (const name of ['ElAlert', 'ElEmpty', 'ElAutocomplete', 'ElTooltip', 'ElIcon', 'InfoFilled']) app.component(name, stub)
+    app.component('ElSelect', (_, { slots }) => Vue.h('select', slots.default()))
+    app.component('ElOption', props => Vue.h('option', props.value))
+    return renderToString(app)
+  }
+  const direct = await render(true)
+  assert.match(direct, /<aside.*<section>execute.*<select>inventory<\/select>.*<\/section>.*<\/aside>/)
+  assert.doesNotMatch(direct.split('</aside>')[0], /<nav/)
+  assert.match(await render(true, false, 'file'), /<section>upload.*<select>inventory/)
+  assert.doesNotMatch(await render(false), /inventory/)
+  assert.match(direct, /<main class="quick-main".*command file/)
+  assert.doesNotMatch(direct, /ExecutionAccount|WhenUnmatched|privileged_first/)
+  const files = await render(true, true)
+  assert.match(files, /ExecutionAccount.*WhenUnmatched/)
+  assert.doesNotMatch(files, /<nav/)
+})
+
+test('quick run separates manual and inventory selections and keeps coverage in account hints', async () => {
+  const quick = await quickRunComponent()
   const vm = {
     ...quick.data.call({ $route: { query: {} } }),
     perms: { quickRun: true }, $hasPerm: perm => perm === 'ops.view_inventory',
     $axios: { post: async () => [{ username: 'ops', total: 2 }] }
   }
+  const from = { params: { workspaceSlug: 'personal' }, query: {} }
+  const to = { params: { workspaceSlug: 'devops' }, query: {} }
+  vm.busy = true
+  assert.equal(quick.beforeRouteUpdate.call(vm, to, from), false)
+  assert.equal(quick.beforeRouteUpdate.call(vm, { ...from, query: { tab: 'file' } }, from), false)
+  vm.busy = false
+  assert.notEqual(quick.beforeRouteUpdate.call(vm, to, from), false)
   assert.equal(quick.computed.canUseInventory.call(vm), true)
+  vm.rows = [
+    { id: 'web', name: 'Web', account: 'deploy', checked: true },
+    { id: 'db', name: 'DB', account: '', checked: false }
+  ]
+  const selected = quick.computed.targets.call(vm)
+  assert.equal(selected.missingAccounts, false)
+  assert.deepEqual(selected.assets, ['web'])
+  assert.deepEqual([...selected.accounts], [['web', 'deploy']])
+  assert.deepEqual([...selected.assetNames], [['web', 'Web']])
+  vm.rows[0].checked = false
+  assert.deepEqual(quick.computed.targets.call(vm).assets, [])
+  vm.rows[0].checked = true
+  vm.rows[1].checked = true
+  assert.equal(quick.computed.targets.call(vm).missingAccounts, true)
+  vm.rows[1].account = 'ops'
+  vm.targets = quick.computed.targets.call(vm)
+  assert.equal(vm.targets.missingAccounts, false)
+  assert.equal(vm.targets.accounts.get('db'), 'ops')
+  vm.fileOnly = true
   quick.methods.setTargets.call(vm, ['web', 'db'])
   vm.targets = quick.computed.targets.call(vm)
   await quick.methods.suggestAccounts.call(vm, '', rows => {
     assert.deepEqual(rows, [{ value: 'ops', total: 2 }])
   })
-  vm.usingInventory = true
+  vm.fileOnly = false
+  vm.canUseInventory = true
+  vm.rows[1].checked = false
+  vm.inventorySelection = quickTargets.inventoryTargets('prod')
+  vm.usingInventory = quick.computed.usingInventory.call(vm)
   assert.deepEqual(quick.computed.targets.call(vm).assets, [])
   assert.equal(quick.computed.request.call(vm), null)
-  vm.usingInventory = false
-  assert.deepEqual(quick.computed.targets.call(vm).assets, ['web', 'db'])
+  vm.inventorySelection = quickTargets.inventoryTargets('prod', { runnable: [{ id: 'app', account: 'ops' }] })
+  assert.deepEqual(quick.computed.targets.call(vm).assets, ['app'])
+  quick.methods.clearInventory.call(vm)
+  vm.usingInventory = quick.computed.usingInventory.call(vm)
+  assert.deepEqual(quick.computed.targets.call(vm).assets, ['web'])
+  assert.equal(vm.rows[1].account, 'ops')
   vm.fileOnly = true
   assert.equal(quick.computed.canUseInventory.call(vm), false)
   vm.fileOnly = false
@@ -644,7 +833,7 @@ test('job console URLs from before the resource rename open the new pages', asyn
   }
 })
 
-test('workspace job toolbar offers quick run independently of creation and scheduling', async () => {
+test('quick run moves into creation when available and stays accessible to operators', async () => {
   const { copyTargets } = await import('../src/views/ops/Library/library.js')
   const page = await readFile(new URL('../src/views/ops/Job/index.vue', import.meta.url), 'utf8')
   const { code } = compile(parse(page).descriptor.template.content, {
@@ -661,12 +850,13 @@ test('workspace job toolbar offers quick run independently of creation and sched
   })
   for (const options of [
     {}, { editable: false }, { quick: false }, { joined: true }, { scheduled: true },
-    { root: true }, { hasRoute: false }, { canAdd: false }
+    { root: true }, { hasRoute: false }, { canAdd: false }, { canAdd: false, files: true }
   ]) {
     const { joined = false, scheduled = false, root = false, editable = true,
-      quick = true, hasRoute = true, canAdd = true } = options
+      quick = true, hasRoute = true, canAdd = true, files = false } = options
     const router = await setup('/jobs/w/devops/jobs?oid=o1&workspace_org=o2&search=test')
     if (!hasRoute) router.removeRoute('QuickAdhoc')
+    if (!canAdd) router.removeRoute('JobCreate')
     current.capabilities = { ops: { quick_run: quick } }
     current.my_actions = editable ? ['edit'] : ['view']
     let toolbar, filter
@@ -702,7 +892,7 @@ test('workspace job toolbar offers quick run independently of creation and sched
     Object.assign(app.config.globalProperties, {
       $store: { getters: { currentOrgIsRoot: root } },
       $router: router, $route: router.currentRoute.value, $t: key => key,
-      $hasPerm: perm => perm !== 'ops.add_jobtemplate' || canAdd
+      $hasPerm: perm => perm === 'rbac.view_filemanager' ? files : [perm].flat().every(p => p !== 'ops.add_jobtemplate' || canAdd)
     })
     const html = await renderToString(app)
     assert.ok(html.includes('list'))
@@ -712,11 +902,14 @@ test('workspace job toolbar offers quick run independently of creation and sched
     if (!joined) assert.deepEqual(filter.options.map(item => item.value),
       ['jobs', 'projects', 'inventories', 'variables'])
     assert.equal(toolbar.hasCreate, false)
-    assert.equal(toolbar.moreCreates?.name, editable && !root ? 'actionMoreCreate' : undefined)
-    const showQuickRun = !joined && !root && quick && hasRoute && canAdd
-    assert.equal(toolbar.extraActions.length, showQuickRun ? 1 : 0)
+    const canCreate = editable && !root && canAdd
+    assert.equal(toolbar.moreCreates?.name, canCreate ? 'actionMoreCreate' : undefined)
+    const showQuickRun = !joined && !root && quick && hasRoute && (canAdd || files)
+    const dropdownQuick = toolbar.moreCreates?.dropdown?.filter(item => item.name === 'quickRun') || []
+    assert.equal(toolbar.extraActions.length, showQuickRun && !canCreate ? 1 : 0)
+    assert.equal(dropdownQuick.length, showQuickRun && canCreate ? 1 : 0)
     if (showQuickRun) {
-      const [action] = toolbar.extraActions
+      const [action] = [...toolbar.extraActions, ...dropdownQuick]
       assert.equal(action.title, 'OpsJobConsole.QuickRun')
       assert.equal(action.icon, 'nav-bolt')
       await action.callback()
@@ -727,11 +920,9 @@ test('workspace job toolbar offers quick run independently of creation and sched
 
 test('creation opens the selected type in an editable workspace and carries the schedule choice', async () => {
   const { copyTargets } = await import('../src/views/ops/Library/library.js')
-  const source = await readFile(new URL('../src/views/ops/Job/JobCreateMenu.vue',import.meta.url),'utf8')
-  const script = source.split('<script>')[1].split('</script>')[0].replace(/^import .*$/gm,'').replace('export default','return')
-  const component = new Function('Dialog','DataActions','mapGetters','copyTargets','workspaceRef','isTeamWorkspace',script)(
-    {},{},()=>({}),copyTargets,opsWorkspace.workspaceRef,opsWorkspace.isTeamWorkspace
-  )
+  const component = await menuComponent('views/ops/Job/JobCreateMenu', {
+    Dialog: stub, DataActions: stub, mapGetters: () => ({}), copyTargets, ...opsWorkspace
+  })
   const calls = []
   const team = {id:TEAM,type:'team',my_actions:['view','edit']}
   const personal = {id:'mine',type:'personal',my_actions:['edit']}

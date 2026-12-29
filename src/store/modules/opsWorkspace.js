@@ -261,7 +261,22 @@ const actions = {
     const slug = to.params?.workspaceSlug
     const query = { ...(linked?.location.query || to.query) }
     let space
-    if (slug) {
+    if (to.name === 'QuickRunWorkspace') {
+      // Only the unscoped shortcut picks a default. Never redirect an explicit team to another one.
+      const eligible = rootGetters.currentOrgIsRoot
+        ? []
+        : state.workspaces.filter((item) => getWorkspacePerms(item).quickRun)
+      if (slug) space = eligible.find((item) => workspaceSlug(item) === slug)
+      else if (linked) space = eligible.find((item) => workspaceRef(item) === linked.ref)
+      else {
+        space =
+          eligible.find((item) => workspaceRef(item) === PERSONAL_WORKSPACE_REF) || eligible[0]
+      }
+      if (!space) {
+        message.warning(i18n.global.t('OpsWorkspace.QuickRunNotAllowed'))
+        return { name: 'JobConsoleOverview', query: { oid: query.oid } }
+      }
+    } else if (slug) {
       space = await resolveSlug(context, slug, query.workspace_org)
     } else {
       // Old notifications, drawers and named routes still use the UUID query or current context.

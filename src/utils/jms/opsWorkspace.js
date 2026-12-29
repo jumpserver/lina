@@ -61,6 +61,16 @@ export function workspacePath(path, slug) {
   )
 }
 
+// Workspace capabilities are checked separately for the current space or the global chooser.
+export function canOpenQuickRun(vm) {
+  return (
+    !vm.$store.getters.currentOrgIsRoot &&
+    vm.$router.hasRoute('QuickAdhoc') &&
+    (vm.$hasPerm('rbac.view_filemanager') ||
+      vm.$hasPerm(['ops.view_jobtemplate', 'ops.add_jobtemplate', 'ops.add_jobexecution']))
+  )
+}
+
 // Keep the current workspace and organization, leaving page filters and drawer state behind.
 export function workspacePageLocation(vm, name) {
   const { params, query } = vm.$route

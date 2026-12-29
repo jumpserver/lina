@@ -33,26 +33,23 @@
       @submit="start"
     />
     <section class="command-card">
-      <CodeEditor ref="editor" v-model="command" :options="cmOptions" :toolbar="toolbar">
-        <template #toolbar-prefix>
-          <slot name="account" />
-        </template>
-      </CodeEditor>
+      <CodeEditor ref="editor" v-model="command" :options="cmOptions" :toolbar="toolbar" />
       <RunActions
         :running="isRunning"
         :checking="checking"
         :stopping="stopping"
-        :disabled="disabled"
+        :disabled="disabled || matching || !targetCount || targets.missingAccounts"
         @run="start"
         @stop="stop"
       >
         <span v-if="isRunning">{{ $t('Running') }} · {{ executionInfo.timeCost }}s</span>
         <span v-else-if="!targetCount">{{ targetHint }}</span>
-        <span v-else-if="!targets.inventoryId && !runas">{{ $t('RequiredRunas') }}</span>
+        <span v-else-if="targets.missingAccounts">{{
+          $t('OpsInventory.MissingExecutionAccount')
+        }}</span>
         <span v-else-if="!command">{{ $t('RequiredContent') }}</span>
         <span v-else
-          >{{ targetCount }}{{ $t('AssetsSelected') }} ·
-          {{ targets.inventoryId ? $t('OpsInventory.Inherit') : runas }}</span
+          >{{ targetCount }}{{ $t('AssetsSelected') }} · {{ $t('OpsInventory.Inherit') }}</span
         >
       </RunActions>
     </section>
@@ -91,11 +88,10 @@ export default {
   name: 'CommandExecution',
   props: {
     targets: { type: Object, required: true },
-    runas: String,
-    runasPolicy: String,
+    matching: Boolean,
     workspacePerms: { type: Object, required: true }
   },
-  emits: ['busy', 'restore-account', 'module'],
+  emits: ['busy', 'module'],
   components: {
     RunActions,
     VariableHelpDialog,
@@ -321,10 +317,11 @@ export default {
       return this.$store.getters.currentOrgIsRoot || !this.workspacePerms.quickRun
     },
     targetHint() {
-      if (this.targets.accounts) {
-        return this.$t(
-          this.targets.inventoryId ? 'OpsInventory.NoHosts' : 'OpsInventory.UseInventory'
-        )
+      if (this.targets.inventorySubset) return this.$t('SelectAsset')
+      if ('inventoryId' in this.targets) {
+        return this.targets.inventoryId
+          ? this.$t('OpsInventory.NoHosts')
+          : this.$t('ResourceSelectEmpty', { resource: this.$t('OpsInventory.Title') })
       }
       return this.workspacePerms.isTeam ? this.$t('SelectAsset') : this.$t('RequiredAssetOrNode')
     },
@@ -391,7 +388,6 @@ export default {
         const data = await getTaskDetail(taskId)
         const res = await getJobTemplate(data.job_id)
         if (taskId !== this.currentTaskId) return
-        this.$emit('restore-account', res.runas, res.runas_policy?.value ?? res.runas_policy)
         this.setModule(res.module?.value ?? res.module)
         this.toolbar.fold.timeout.value = res.timeout
         this.toolbar.fold.timeout.callback(res.timeout)
@@ -523,7 +519,7 @@ export default {
 
     prepareRun(targets) {
       return {
-        request: quickRequest(targets, this.runas, this.runasPolicy, this.module, false),
+        request: quickRequest(targets, '', 'skip', this.module, false),
         job: {
           args: this.command,
           timeout: this.timeout,
@@ -537,7 +533,7 @@ export default {
       let { request } = run
       const previous = this.lastRun
       if (
-        !request.nodes.length &&
+        request.inventoryId &&
         request.assets === previous?.request.assets &&
         isEqual(request, previous.request) &&
         !previous.classified.error.length
@@ -546,7 +542,7 @@ export default {
         request = {
           ...request,
           assets: previous.assets,
-          ...(request.inventoryId && { retry: true })
+          retry: true
         }
       }
 
@@ -607,8 +603,9 @@ export default {
         return this.$message.error(this.targetHint)
       }
       if (!run.job.args) return this.$message.error(this.$tc('RequiredContent'))
-      if (!run.request.inventoryId && !run.request.runas) {
-        return this.$message.error(this.$tc('RequiredRunas'))
+      if (this.matching) return
+      if (run.request.assets.some((id) => !run.request.accounts.get(id))) {
+        return this.$message.error(this.$t('OpsInventory.MissingExecutionAccount'))
       }
 
       this.checking = true
@@ -640,7 +637,6 @@ export default {
       if (!this.lastRun || this.disabled || this.checking) return
       const previous = this.lastRun.request
       const run = this.prepareRun(previous)
-      if (!previous.inventoryId && this.targets.inventoryId) run.request.runas = previous.runas
       if (previous.inventoryId) {
         run.request.accounts = new Map(
           this.lastRun.classified.runnable.map(({ id, account }) => [id, account])
@@ -682,44 +678,75 @@ export default {
   overflow: auto;
   .command-card {
     min-width: 0;
-    padding: 16px 20px;
-    background: var(--panel-background-color);
-    border: 1px solid var(--color-border);
-    border-radius: 4px;
-  }
+    padding: 12px 16px;
+    background: var(--el-bg-color);
+    border: 1px solid var(--panel-border-color, var(--el-border-color));
+    border-radius: var(--list-corner-radius, 4px);
+    container-type: inline-size;
 
-  .command-card :deep(.form-content) {
-    flex-basis: 0;
-    .account-field {
-      flex: 1 1 130px;
-      max-width: 220px;
+    :deep(.code-editor .el-form) {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+
+      .form-content {
+        display: contents;
+      }
+      .right-side {
+        grid-column: 3 / -1;
+        grid-row: 1;
+      }
+      .form-content .el-form-item.toolbar-field {
+        max-width: none;
+        .el-form-item__label {
+          margin: 0 0 4px;
+          height: auto;
+          min-height: 20px;
+          line-height: 1.4;
+          overflow-wrap: anywhere;
+          font-size: 12px;
+          font-weight: 500;
+          padding: 0 !important;
+        }
+        .toolbar-select {
+          top: 0;
+        }
+        &:first-child {
+          grid-column: span 2;
+          max-width: 200px;
+          flex-direction: row;
+          gap: 10px;
+          align-items: center;
+          .el-form-item__label {
+            margin: 0;
+            color: var(--el-text-color-primary);
+            font-size: 13px;
+            font-weight: 600;
+          }
+        }
+      }
     }
-    .el-form-item.toolbar-field .el-form-item__label {
-      min-height: 18px;
-      height: 18px;
-      margin: 0 0 6px;
-      padding: 0 !important;
-      line-height: 18px;
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--el-text-color-regular);
-    }
-  }
-  @container quick (max-width: 650px) {
-    .command-card :deep(.form-content) {
-      .account-field,
-      .el-form-item.toolbar-field {
-        flex-basis: 110px;
+    @container (max-width: 540px) {
+      :deep(.code-editor .el-form) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        .form-content .el-form-item.toolbar-field:first-child {
+          grid-column: 1;
+        }
+        .right-side {
+          grid-column: 2;
+        }
       }
     }
   }
+
   .xterm-container {
     flex: 1;
-    min-height: 180px;
+    min-height: 240px;
     overflow: hidden;
-    background: var(--panel-background-color);
-    border: 1px solid var(--color-border);
-    border-radius: 4px;
+    border: 1px solid var(--panel-border-color, var(--el-border-color));
+    border-radius: var(--list-corner-radius, 4px);
 
     & > div {
       height: 100%;
@@ -735,9 +762,6 @@ export default {
   .ops-quick-run-pane {
     flex: none;
     overflow: visible;
-    .command-card {
-      padding: 14px;
-    }
     .xterm-container {
       flex: none;
       height: 280px;

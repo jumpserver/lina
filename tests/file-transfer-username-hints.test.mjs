@@ -96,6 +96,43 @@ test('inventory changes require opt-in and a retry cannot expand the selected su
   assert.equal(retry.changes, null)
 })
 
+test('explicit inventory selections constrain command and upload rechecks, including account changes', async () => {
+  const web = { id: 'web', account: 'deploy' }
+  const db = { id: 'db', account: 'ops', required: true }
+  const cache = { id: 'cache', account: 'ops' }
+  const selection = inventoryTargets('prod', { runnable: [web, db, cache] }, new Set(['web']))
+  assert.deepEqual(selection.assets, ['web', 'db'])
+  assert.deepEqual([...selection.accounts], [['web', 'deploy'], ['db', 'ops']])
+  for (const upload of [false, true]) {
+    const request = quickRequest(selection, '', 'skip', 'python', upload)
+    const get = async () => ({
+      runnable: [web, db, cache, { id: 'new', account: 'ops' }],
+      error: [{ id: 'excluded', error: 'denied' }]
+    })
+    const checked = await checkTargets({ get }, request)
+    assert.equal(checked.changes, null)
+    assert.deepEqual(checked.classified, { runnable: [web, db], error: [] })
+    const body = confirmedTargets(request, checked.assets, checked.classified)
+    assert.deepEqual(body.assets, ['web', 'db'])
+    assert.equal('inventorySubset' in body, false)
+    assert.deepEqual(body.account_overrides, [
+      { kind: 'assets', ids: ['web'], account: 'deploy' },
+      { kind: 'assets', ids: ['db'], account: 'ops', required: true }
+    ])
+    const changed = await checkTargets({ get: async () => ({
+      runnable: [{ ...web, account: 'root' }, db, cache], error: []
+    }) }, request)
+    assert.deepEqual(changed.assets, ['db'])
+    assert.deepEqual(changed.changes, { added: 0, removed: 0, changed: 1 })
+    assert.deepEqual(changed.classified.runnable.map(host => host.id), ['web', 'db'])
+    const blocked = await checkTargets({ get: async () => ({
+      runnable: [web, db, { ...cache, required: true }], error: []
+    }) }, request)
+    assert.equal(blocked.requiresReselection, true)
+    assert.deepEqual(blocked.assets, [])
+  }
+})
+
 test('direct execution keeps the account policy and freezes expanded nodes', () => {
   const request = quickRequest(targets, 'ops', 'privileged_only', 'shell', false)
   assert.deepEqual(confirmedTargets(request, ['a', 'b']), {
@@ -124,4 +161,25 @@ test('retry cannot skip a newly required asset or run on it without review', asy
   const result = await checkTargets(axios, { ...request, retry: true })
   assert.equal(result.requiresReselection, true)
   assert.deepEqual(result.assets, [])
+})
+
+test('quick runs preflight each assigned account and submit only the reviewed subset', async () => {
+  const accounts = new Map([['web', 'deploy'], ['db', 'ops']])
+  const selected = { assets: [...accounts.keys()], accounts, nodes: [] }
+  for (const upload of [false, true]) {
+    const request = quickRequest(selected, '', 'skip', 'python', upload)
+    const axios = { post: async (url, body) => {
+      assert.equal(url, '/api/v1/ops/quick-targets/')
+      assert.equal(body.action, upload ? 'upload' : 'execute')
+      assert.equal(body.module, upload ? 'shell' : 'python')
+      assert.deepEqual(body.targets, [{ id: 'web', account: 'deploy' }, { id: 'db', account: 'ops' }])
+      return { runnable: [body.targets[0]], error: [{ id: 'db' }] }
+    } }
+    const result = await checkTargets(axios, request)
+    assert.deepEqual(result.assets, ['web'])
+    const payload = confirmedTargets(request, result.assets, result.classified)
+    assert.equal(payload.account_mode, 'custom')
+    assert.equal(payload.runas_policy, 'skip')
+    assert.deepEqual(payload.account_overrides, [{ kind: 'assets', ids: ['web'], account: 'deploy' }])
+  }
 })

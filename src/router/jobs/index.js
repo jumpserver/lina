@@ -100,6 +100,20 @@ export default {
       }
     },
     redirectPage('/jobs/all', 'LegacyJobList', '/jobs/overview'),
+    {
+      path: '/jobs/quick',
+      alias: workspacePath('/jobs/quick', ':workspaceSlug?'),
+      name: 'QuickRunWorkspace',
+      component: () => import('@/views/ops/QuickRun/index.vue'),
+      meta: {
+        sectionNav: markRaw(
+          defineAsyncComponent(() => import('@/views/ops/QuickRun/ChooseWorkspace.vue'))
+        ),
+        title: i18n.t('OpsJobConsole.QuickRun'),
+        icon: 'nav-bolt',
+        permissions: ['ops.add_jobexecution|rbac.view_filemanager']
+      }
+    },
     collection('favorites', 'FavoriteJobs', i18n.t('OpsJobConsole.Favorites'), 'action-star'),
     collection('recent', 'RecentJobs', i18n.t('RecentlyUsed'), 'nav-clock'),
     collection('history', 'AllExecutions', i18n.t('ExecutionRecords'), 'nav-history', executions),

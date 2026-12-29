@@ -32,11 +32,10 @@
         v-if="refreshable"
         link
         type="primary"
+        icon="Refresh"
         :aria-label="$t('Refresh')"
         @click="$emit('refresh')"
-      >
-        <i class="fa fa-refresh" />
-      </el-button>
+      />
     </div>
     <slot name="extra" />
     <el-alert v-if="error" :closable="false" :title="error" show-icon type="error" />
@@ -50,7 +49,7 @@
         type="error"
         show-icon
       />
-      <div v-if="!compact" class="targets-preview__stats">
+      <div v-if="!compact && showStats" class="targets-preview__stats">
         <div
           v-for="stat in stats"
           :key="stat.label"
@@ -80,6 +79,7 @@
           {{ $t('OpsInventory.NoHosts') }}
         </div>
         <div v-for="row in groupRows" :key="row.name || '-'" class="targets-preview__group">
+          <slot name="group-prefix" :row="row" />
           <button
             type="button"
             class="targets-preview__group-head"
@@ -91,12 +91,12 @@
                 row.ungrouped
                   ? preview.groups?.length
                     ? $t('OpsInventory.Ungrouped')
-                    : $t('Assets')
+                    : $t(preview.preflight ? 'OpsInventory.Runnable' : 'Assets')
                   : `@${row.name}`
               }}
             </span>
             <span class="targets-preview__badge">{{ row.hosts }}</span>
-            <span v-if="row.excluded" class="targets-preview__badge is-warn">
+            <span v-if="row.excluded && !preview.preflight" class="targets-preview__badge is-warn">
               -{{ row.excluded }}
             </span>
             <span v-if="row.vars.length" :title="row.vars.join(', ')" class="targets-preview__vars">
@@ -106,19 +106,21 @@
           </button>
           <ul v-if="isOpen(row.name)" class="targets-preview__hosts">
             <li v-for="host in hostsOf(row.name).hosts" :key="host.asset_id">
-              {{ host.name }} <code v-if="host.account">· {{ host.account }}</code>
-              <span
-                v-if="host.address && host.address !== host.name"
-                class="targets-preview__muted"
-              >
-                · {{ host.address }}
-              </span>
-              <span v-if="host.sources?.length" class="targets-preview__muted">
-                · {{ sourceText(host) }}</span
-              >
-              <strong v-if="host.required" class="targets-preview__required">{{
-                $t('OpsInventory.RequiredAsset')
-              }}</strong>
+              <slot name="host" :host="host" :source="host.sources?.length ? sourceText(host) : ''">
+                {{ host.name }} <code v-if="host.account">· {{ host.account }}</code>
+                <span
+                  v-if="host.address && host.address !== host.name"
+                  class="targets-preview__muted"
+                >
+                  · {{ host.address }}
+                </span>
+                <span v-if="host.sources?.length" class="targets-preview__muted">
+                  · {{ sourceText(host) }}</span
+                >
+                <strong v-if="host.required" class="targets-preview__required">{{
+                  $t('OpsInventory.RequiredAsset')
+                }}</strong>
+              </slot>
             </li>
             <li v-if="!row.hosts && !row.excluded" class="targets-preview__muted">
               {{ $t('OpsInventory.NoHosts') }}
@@ -134,13 +136,20 @@
           <ul class="targets-preview__excluded">
             <li v-for="host in preview.excluded" :key="host.asset_id">
               <div class="targets-preview__excluded-name">
-                {{ host.name }} <code v-if="host.account">· {{ host.account }}</code>
-                <span v-if="host.sources?.length" class="targets-preview__muted">
-                  · {{ sourceText(host) }}</span
+                <slot
+                  name="host"
+                  :excluded="true"
+                  :host="host"
+                  :source="host.sources?.length ? sourceText(host) : ''"
                 >
-                <strong v-if="host.required" class="targets-preview__required">{{
-                  $t('OpsInventory.RequiredAsset')
-                }}</strong>
+                  {{ host.name }} <code v-if="host.account">· {{ host.account }}</code>
+                  <span v-if="host.sources?.length" class="targets-preview__muted">
+                    · {{ sourceText(host) }}</span
+                  >
+                  <strong v-if="host.required" class="targets-preview__required">{{
+                    $t('OpsInventory.RequiredAsset')
+                  }}</strong>
+                </slot>
                 <span v-for="group in host.groups" :key="group" class="targets-preview__muted">
                   @{{ group }}
                 </span>
@@ -183,6 +192,7 @@ export default {
   components: { SettingsExpandIcon },
   props: {
     compact: Boolean,
+    showStats: { type: Boolean, default: true },
     preview: { type: Object, default: null },
     loading: { type: Boolean, default: false },
     error: { type: String, default: '' },

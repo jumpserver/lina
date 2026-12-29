@@ -29,9 +29,15 @@ const rangeEditor = await component('Inventory/components/TargetRanges', {
   ExecutionTargetPicker: {}
 })
 
+const quickPanel = await component('QuickRun/QuickTargetPanel')
+const quickList = await component('QuickRun/QuickAssetList', {
+  ExecutionTargetPicker: {}, Dialog: {}, QuickTargetPanel: quickPanel
+})
+
 const selection = await component('ExecutionTargets/index', {
   ...Targets,
   poolAssetsUrl,
+  AccountMatchOrder: {},
   AssetSelectDialog: {},
   UserAssetSelectDialog: {}
 })
@@ -599,6 +605,27 @@ test('an empty account order inserts blank editable rows without requesting a ma
   await vm.confirm(['a'], [{ id: 'a', name: 'web' }])
   assert.deepEqual(events, [['confirm', [{ id: 'a', name: 'web', address: '', account: '' }]]])
   assert.equal(vm.selecting, false)
+})
+
+test('automatic choices can run alone or after preferred usernames and fill only new rows', async () => {
+  const vm = targetSelection(['old'])
+  const calls = []
+  const batches = []
+  vm.$emit = (_, batch) => batches.push(batch)
+  vm.$axios = { post: async (_, data) => {
+    calls.push(data)
+    return { accounts: { a: 'ops', b: '' } }
+  } }
+  assert.equal(vm.fallback, 'manual')
+  vm.fallback = 'first_privileged'
+  await vm.confirm(['old', 'a', 'b'], [])
+  assert.deepEqual(calls[0], { assets: ['a', 'b'], accounts: [], fallback: 'first_privileged' })
+  assert.deepEqual(batches[0].map(row => row.account), ['ops', ''])
+  vm.setOrder(['deploy'])
+  vm.fallback = 'first_available'
+  await vm.confirm(['b'], [])
+  assert.deepEqual(calls[1], { assets: ['b'], accounts: ['deploy'], fallback: 'first_available' })
+  assert.equal(batches[0][0].account, 'ops')
 })
 
 test('failed matching keeps the selection for retry and never inserts a partial batch', async () => {
@@ -1345,7 +1372,7 @@ test('target selection opens the shared asset dialog directly with its standard 
     const file = new URL('../src/' + path + '.vue', import.meta.url)
     return compile(parse(await readFile(file, 'utf8')).descriptor.template.content)
   }
-  const dialog = (_, { slots }) => h('dialog', slots.default())
+  const dialog = (props, { slots }) => h('dialog', { 'data-title': props['confirm-title'] }, slots.default())
   const tree = (props) =>
     h('div', {
       class: 'tree',
@@ -1365,6 +1392,10 @@ test('target selection opens the shared asset dialog directly with its standard 
     ...selection,
     components: {
       ...selection.components,
+      AccountMatchOrder: {
+        props: ['order', 'disabled', 'labelled', 'invalidOrder', 'fallback'],
+        render: await renderOf('views/ops/ExecutionTargets/AccountMatchOrder')
+      },
       AssetSelectDialog: assetPicker
     },
     render: await renderOf('views/ops/ExecutionTargets/index')
@@ -1372,6 +1403,7 @@ test('target selection opens the shared asset dialog directly with its standard 
   const render = async (component, props = {}) => {
     const app = createSSRApp(component, { title: 'Assets', visible: true, ...props })
     app.config.globalProperties.$t = (key) => key
+    app.config.globalProperties.$hideButtonTooltips = true
     app.config.globalProperties.$store = { getters: { 'opsWorkspace/perms': { isTeam: true } } }
     app.directive('loading', {})
     for (const name of [
@@ -1380,6 +1412,13 @@ test('target selection opens the shared asset dialog directly with its standard 
       'ElCheckbox',
       'ElPagination',
       'ElPopover',
+      'Plus',
+      'Monitor',
+      'Warning',
+      'Search',
+      'Switch',
+      'Close',
+      'Check',
       'ElIcon',
       'ElScrollbar',
       'ElEmpty',
@@ -1387,8 +1426,13 @@ test('target selection opens the shared asset dialog directly with its standard 
       'ArrowDown'
     ])
       app.component(name, () => null)
+    app.component('ElTooltip', (_, { slots }) => slots.default())
     app.component('ElButton', (_, { slots }) => h('button', slots.default?.()))
-    app.component('ElInputTag', () => h('input', { class: 'priority' }))
+    app.component('ElInputTag', (_, { slots }) =>
+      h('div', { class: 'priority' }, [h('input'), h('div', { class: 'suffix' }, slots.suffix?.())])
+    )
+    app.component('ElSelect', (_, { slots }) => h('select', [slots.prefix?.(), slots.default()]))
+    app.component('ElOption', props => h('option', props.label))
     return renderToString(app)
   }
   const standalone = await render(assetPicker)
@@ -1397,6 +1441,39 @@ test('target selection opens the shared asset dialog directly with its standard 
   const initial = await render(targetPicker)
   assert.doesNotMatch(initial, /<dialog|NextStep|Previous/)
   assert.match(initial, /OpsInventory.AccountMatchOrder.*priority.*ResourceSelectDialogTitle/)
+  const compact = await render(targetPicker, { compact: true })
+  assert.match(compact, /ResourceSelectDialogTitle/)
+  assert.doesNotMatch(compact, /target-picker__controls|priority|AccountMatchOrder|<dialog/)
+  const sidebar = {
+    ...quickList,
+    components: {
+      ...quickList.components, ExecutionTargetPicker: targetPicker,
+      QuickTargetPanel: { ...quickPanel, render: await renderOf('views/ops/QuickRun/QuickTargetPanel') }
+    },
+    render: await renderOf('views/ops/QuickRun/QuickAssetList')
+  }
+  const empty = await render(sidebar, { modelValue: [], action: 'execute' })
+  assert.match(empty, /selectedAssets.*class="count">0<.*empty-device.*AddAsset/)
+  assert.doesNotMatch(empty, /selection-bar|pending-actions/)
+  const populated = await render(sidebar, {
+    modelValue: [{ id: 'db', name: 'Database', checked: true, account: '' }], action: 'upload'
+  })
+  assert.match(populated, /selectedAssets.*class="count">1<.*AddAsset.*pending-actions.*clear-pending/)
+  assert.match(populated, /selection-bar.*RemoveSelected.*pending-actions/)
+  assert.match(populated, /<button[^>]*class="switch-account"[^>]*>.*class="account">SelectAccount.*<[/]button>/)
+  assert.doesNotMatch(populated, /empty-device|remove-asset/)
+  const inDialog = await render({
+    ...targetPicker,
+    data: () => ({ ...selection.data(), selecting: true })
+  }, { compact: true })
+  assert.match(inDialog, /<dialog.*AccountMatchOrder.*priority.*class="tree tree-table"/)
+  assert.match(inDialog, /class="suffix".*WhenUnmatched.*ChooseManually.*FirstPrivileged.*FirstAvailable/)
+  assert.match(inDialog, /data-title="Confirm"/)
+  const jobDialog = await render({
+    ...targetPicker,
+    data: () => ({ ...selection.data(), selecting: true })
+  }, { compact: true, nextStep: true })
+  assert.match(jobDialog, /data-title="NextStep"/)
   const labelled = await render(targetPicker, { labelled: true })
   assert.doesNotMatch(labelled, /<span>OpsInventory.AccountMatchOrder/)
   assert.match(
@@ -1804,4 +1881,128 @@ test('late layout responses cannot change the runner after selecting a new proje
   finish({ kind: 'playbook', default: 'deploy.yml', entries: [{ name: 'deploy.yml' }] })
   await pending
   assert.deepEqual(events, [['resolved', { kind: 'script', module: 'python' }]])
+})
+
+test('quick picker expands node members once and applies the inventory preferences only to new targets', async () => {
+  const vm = targetSelection(['old'])
+  const events = []
+  vm.quickAction = 'upload'
+  vm.$emit = (...args) => events.push(args)
+  vm.setOrder(['deploy', 'ops'])
+  vm.fallback = 'first_available'
+  vm.$axios = {
+    post: async (url, data) => {
+      assert.equal(url, '/api/v1/ops/quick-accounts/')
+      assert.deepEqual(data, {
+        assets: ['web', 'db'], action: 'upload', accounts: ['deploy', 'ops'], fallback: 'first_available'
+      })
+      return {
+        accounts: { web: 'deploy', db: '' }, options: { web: ['deploy'] },
+        refs: { db: { name: 'Database', address: '192.0.2.1' } }
+      }
+    }
+  }
+  await vm.confirm(['web'], [{ id: 'web', name: 'Web' }], [{ assetIds: ['old', 'web', 'db'] }])
+  assert.deepEqual(events, [
+    ['resolving', true], ['resolving', false],
+    ['confirm', [
+      { id: 'web', name: 'Web', address: '', account: 'deploy' },
+      { id: 'db', name: 'Database', address: '192.0.2.1', account: '' }
+    ], { web: ['deploy'] }]
+  ])
+})
+
+function quickAssets() {
+  const vm = {
+    ...quickList.data(), ...quickList.methods,
+    modelValue: [], action: 'execute',
+    $emit(event, value) {
+      assert.equal(event, 'update:modelValue')
+      this.modelValue = value
+    },
+    $nextTick: fn => fn()
+  }
+  for (const [key, get] of Object.entries(quickList.computed)) {
+    Object.defineProperty(vm, key, { get })
+  }
+  return vm
+}
+
+test('quick assets retain unchecked rows and switch accounts without reselecting them', () => {
+  const vm = quickAssets()
+  vm.add([{ id: 'web', name: 'Web', account: 'deploy' }], { web: ['deploy', 'ops'] })
+  assert.deepEqual([...vm.checkedInFilter], ['web'])
+  vm.update(vm.modelValue[0], { checked: false })
+  vm.add([{ id: 'db', name: 'Database', account: '' }], { db: ['postgres'] })
+  assert.deepEqual(vm.modelValue.map(row => row.checked), [false, true])
+  vm.editing = vm.modelValue[0]
+  vm.choose('ops')
+  assert.equal(vm.modelValue[0].account, 'ops')
+  assert.equal(vm.modelValue[0].checked, false)
+  vm.onlyPending = true
+  vm.toggleFiltered(false)
+  assert.deepEqual(vm.modelValue.map(row => row.checked), [false, false])
+  vm.editing = vm.modelValue[1]
+  vm.choose('postgres')
+  assert.equal(vm.pending.size, 0)
+})
+
+test('bulk removal uses checked assets across the filtered pages and keeps unrelated accounts', () => {
+  const vm = quickAssets()
+  vm.pageSize = 1
+  vm.add([
+    { id: 'a', name: 'Web 1', account: 'ops' },
+    { id: 'b', name: 'Web 2', account: 'ops' },
+    { id: 'c', name: 'Web 3', account: '' },
+    { id: 'd', name: 'Database', account: 'admin' }
+  ], { a: ['ops'], b: ['ops'], c: ['deploy'], d: ['admin'] })
+  vm.update(vm.modelValue[1], { checked: false })
+  vm.query = 'web'
+  vm.page = 1
+  assert.equal(vm.visible.length, 1)
+  assert.deepEqual([...vm.checkedInFilter], ['a', 'c'])
+  vm.remove(vm.checkedInFilter)
+  assert.deepEqual(vm.ids, ['b', 'd'])
+  assert.deepEqual(vm.options, { b: ['ops'], d: ['admin'] })
+  assert.equal(vm.checkedInFilter.size, 0)
+  vm.query = ''
+  vm.toggleFiltered(true)
+  vm.remove(vm.checkedInFilter)
+  assert.deepEqual(vm.ids, [])
+  assert.deepEqual(vm.options, {})
+})
+
+test('clearing pending quick assets respects the filter and leaves valid accounts intact', () => {
+  const vm = quickAssets()
+  vm.add([
+    { id: 'a', name: 'Web 1', account: 'ops' },
+    { id: 'b', name: 'Web 2', account: 'old' },
+    { id: 'c', name: 'Database', account: '' }
+  ], { a: ['ops'], b: ['ops'], c: ['admin'] })
+  assert.deepEqual([...vm.pending], ['b', 'c'])
+  vm.query = 'web'
+  vm.remove(vm.pendingInFilter)
+  assert.deepEqual(vm.ids, ['a', 'c'])
+  vm.query = ''
+  vm.remove(vm.pendingInFilter)
+  assert.deepEqual(vm.ids, ['a'])
+  assert.deepEqual(vm.options, { a: ['ops'] })
+})
+
+test('a stale account refresh cannot replace upload choices or silently reassign a host', async () => {
+  const command = Promise.withResolvers()
+  const vm = quickAssets()
+  vm.add([{ id: 'web', account: 'deploy' }], { web: ['deploy'] })
+  vm.$axios = { post: (_, data) => data.action === 'execute'
+    ? command.promise : Promise.resolve({ options: { web: ['ops'] } }) }
+  const rows = vm.modelValue
+  const first = vm.refresh()
+  vm.action = 'upload'
+  await vm.refresh()
+  command.resolve({ options: { web: ['deploy'] } })
+  await first
+  assert.deepEqual(vm.options, { web: ['ops'] })
+  assert.equal(vm.modelValue, rows)
+  assert.equal(vm.modelValue[0].account, 'deploy')
+  assert.deepEqual([...vm.pending], ['web'])
 })

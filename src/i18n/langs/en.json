@@ -6148,7 +6148,7 @@
     "CredentialsHelp": "Select the inventory credentials this job can use.",
     "UnavailableCredential": "This credential is missing from this version. Deselect it.",
     "JobInventoryHelp": "The inventory defines the assets and accounts.",
-    "AccountHint": "New assets use the first available account in order. Drag to reorder. Existing assignments stay unchanged.",
+    "AccountHint": "New assets try usernames in the order entered. If blank or unmatched, the selected option applies. “First” follows the username order in the list.",
     "ExecutionTargets": "Execution targets",
     "AddTarget": "Add target",
     "EnableGroups": "Enable groups",
@@ -6158,7 +6158,7 @@
     "RequiredAsset": "Required",
     "FixedAsset": "Fixed asset",
     "ConfirmRequired": "Some required assets are not selected. Review the inventory and select all required assets before running.",
-    "AccountMatchOrder": "Account matching order",
+    "AccountMatchOrder": "Preferred accounts",
     "MissingExecutionAccount": "Specify an execution account for each asset.",
     "TargetProgress": "{count} of {total} assigned",
     "RemoveTarget": "Remove {asset} from this draft?",
@@ -6168,7 +6168,12 @@
     "AccountCheckFailed": "Could not check account availability",
     "VariableSettings": "Variable settings",
     "Update": "Update inventory",
-    "ManageTargetsInDetail": "Manage targets and accounts in inventory details"
+    "ManageTargetsInDetail": "Manage targets and accounts in inventory details",
+    "WhenUnmatched": "If no match",
+    "ChooseManually": "Select manually",
+    "FirstPrivileged": "First privileged account",
+    "FirstAvailable": "First available account",
+    "AddFromInventory": "Add from inventory"
   },
   "OpsGitProject": {
     "Branch": "Branch",
@@ -6260,7 +6265,9 @@
     "AccountsChanged": "Execution accounts changed on {count} assets. Review and select them again.",
     "UseProject": "Use a project",
     "DefaultEntry": "Default entry file",
-    "ScriptEntries": "Each job runs one script (.sh, .bash, .py or .ps1) on the target hosts."
+    "ScriptEntries": "Each job runs one script (.sh, .bash, .py or .ps1) on the target hosts.",
+    "SwitchAccount": "Switch account",
+    "ClearPending": "Clear pending ({count})"
   },
   "FileTransferResults": "Transfer results"
 }

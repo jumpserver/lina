@@ -6123,7 +6123,7 @@
     "CredentialsHelp": "Selecione as credenciais do inventário que esta tarefa pode usar.",
     "UnavailableCredential": "Esta versão não inclui a credencial. Desmarque-a.",
     "JobInventoryHelp": "O inventário define os ativos e as contas.",
-    "AccountHint": "Novos ativos usam a primeira conta disponível. Arraste para reordenar sem alterar as atribuições existentes.",
+    "AccountHint": "Para novos ativos, os nomes de usuário são verificados na ordem indicada. Se o campo estiver vazio ou não houver correspondência, aplica-se a opção escolhida. A primeira conta segue a ordem dos nomes na lista.",
     "ExecutionTargets": "Alvos de execução",
     "AddTarget": "Adicionar alvo",
     "EnableGroups": "Ativar grupos",
@@ -6133,7 +6133,7 @@
     "RequiredAsset": "Obrigatório",
     "FixedAsset": "Ativo fixo",
     "ConfirmRequired": "Há ativos obrigatórios não selecionados. Revise o inventário e selecione todos os ativos obrigatórios antes de executar.",
-    "AccountMatchOrder": "Ordem de seleção de contas",
+    "AccountMatchOrder": "Contas preferidas",
     "MissingExecutionAccount": "Especifique uma conta de execução para cada ativo.",
     "TargetProgress": "{count} de {total} atribuídos",
     "RemoveTarget": "Remover {asset} do rascunho?",
@@ -6143,7 +6143,12 @@
     "AccountCheckFailed": "Não foi possível verificar a disponibilidade das contas",
     "VariableSettings": "Configurações de variáveis",
     "Update": "Atualizar inventário",
-    "ManageTargetsInDetail": "Gerenciar destinos e contas nos detalhes do inventário"
+    "ManageTargetsInDetail": "Gerenciar destinos e contas nos detalhes do inventário",
+    "WhenUnmatched": "Se não houver correspondência",
+    "ChooseManually": "Seleção manual",
+    "FirstPrivileged": "Primeira conta privilegiada",
+    "FirstAvailable": "Primeira conta disponível",
+    "AddFromInventory": "Adicionar de um inventário"
   },
   "OpsGitProject": {
     "Branch": "Branch",
@@ -6235,7 +6240,9 @@
     "AccountsChanged": "A conta de execução mudou em {count} ativos. Confira e selecione-os novamente.",
     "UseProject": "Usar um projeto",
     "DefaultEntry": "Arquivo de entrada padrão",
-    "ScriptEntries": "Cada tarefa executa um script (.sh, .bash, .py ou .ps1) nos hosts de destino."
+    "ScriptEntries": "Cada tarefa executa um script (.sh, .bash, .py ou .ps1) nos hosts de destino.",
+    "SwitchAccount": "Trocar de conta",
+    "ClearPending": "Remover pendentes ({count})"
   },
   "FileTransferResults": "Resultados da transferência"
 }

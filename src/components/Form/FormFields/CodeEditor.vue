@@ -119,25 +119,24 @@
             </template>
           </el-form-item>
         </template>
-        <div v-if="Object.prototype.hasOwnProperty.call(toolbar, 'fold')" class="fold">
-          <el-tooltip
-            :disabled="$hideButtonTooltips"
-            :content="$tc('MoreActions')"
-            :show-after="500"
-            placement="top"
-          >
-            <el-button
-              text
-              :aria-expanded="!isFold"
-              :aria-label="$tc('MoreActions')"
-              @click="onChangeFold"
-            >
-              <el-icon><ArrowDown v-if="isFold" /><ArrowUp v-else /></el-icon>
-            </el-button>
-          </el-tooltip>
-        </div>
       </div>
       <div class="right-side">
+        <el-tooltip
+          v-if="toolbar.fold"
+          :disabled="$hideButtonTooltips"
+          :content="$t('Advanced')"
+          :show-after="500"
+        >
+          <el-button
+            text
+            class="fold"
+            :aria-expanded="!isFold"
+            :aria-label="$t('Advanced')"
+            @click="onChangeFold"
+          >
+            <el-icon><Operation /></el-icon>
+          </el-button>
+        </el-tooltip>
         <div v-for="(item, index) in toolbar.right" :key="index">
           <el-tooltip :disabled="$hideButtonTooltips" :content="item.tip" :show-after="500">
             <el-button
@@ -406,26 +405,17 @@ export default {
           margin-bottom: 0;
         }
       }
-
-      .fold {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        // 撑到与控件等高(30px),底部对齐后图标即与右侧 select/输入框竖直居中对齐
-        height: 30px;
-
-        .el-button {
-          width: 30px;
-          height: 30px;
-          padding: 0;
-        }
-      }
     }
 
     .right-side {
       display: flex;
       flex: none;
       margin-left: auto;
+
+      .fold[aria-expanded='true'] {
+        color: var(--el-color-primary);
+        background: var(--el-color-primary-light-9);
+      }
 
       .el-button {
         border: none;

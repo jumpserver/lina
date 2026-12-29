@@ -6125,7 +6125,7 @@
     "CredentialsHelp": "이 작업에서 사용할 인벤토리의 자격 증명을 선택하세요.",
     "UnavailableCredential": "이 버전에는 해당 자격 증명이 없습니다. 선택을 해제하세요.",
     "JobInventoryHelp": "자산과 실행 계정은 인벤토리에서 지정합니다.",
-    "AccountHint": "새 자산에 순서대로 첫 번째 사용 가능한 계정을 지정합니다. 드래그로 순서를 바꿔도 기존 자산에는 영향을 주지 않습니다.",
+    "AccountHint": "새 자산의 사용자 이름을 입력한 순서대로 확인합니다. 비어 있거나 일치하지 않으면 선택한 방식을 적용합니다. 첫 번째는 목록의 사용자 이름 순서를 따릅니다.",
     "ExecutionTargets": "실행 대상",
     "AddTarget": "대상 추가",
     "EnableGroups": "그룹 사용",
@@ -6135,7 +6135,7 @@
     "RequiredAsset": "필수",
     "FixedAsset": "고정 자산",
     "ConfirmRequired": "선택하지 않은 필수 자산이 있습니다. 목록을 확인하고 필수 자산을 모두 선택한 후 실행하세요.",
-    "AccountMatchOrder": "계정 매칭 순서",
+    "AccountMatchOrder": "선호 계정",
     "MissingExecutionAccount": "각 자산의 실행 계정을 지정하세요.",
     "TargetProgress": "{total}개 중 {count}개 지정됨",
     "RemoveTarget": "초안에서 {asset}을(를) 제거하시겠습니까?",
@@ -6145,7 +6145,12 @@
     "AccountCheckFailed": "계정 사용 가능 여부를 확인할 수 없습니다",
     "VariableSettings": "변수 설정",
     "Update": "인벤토리 수정",
-    "ManageTargetsInDetail": "인벤토리 상세 정보에서 실행 대상 및 계정 관리"
+    "ManageTargetsInDetail": "인벤토리 상세 정보에서 실행 대상 및 계정 관리",
+    "WhenUnmatched": "일치하지 않을 때",
+    "ChooseManually": "직접 선택",
+    "FirstPrivileged": "첫 번째 특권 계정",
+    "FirstAvailable": "첫 번째 사용 가능 계정",
+    "AddFromInventory": "인벤토리에서 추가"
   },
   "OpsGitProject": {
     "Branch": "브랜치",
@@ -6237,7 +6242,9 @@
     "AccountsChanged": "자산 {count}개의 실행 계정이 변경되었습니다. 확인 후 다시 선택하세요.",
     "UseProject": "프로젝트 사용",
     "DefaultEntry": "기본 진입 파일",
-    "ScriptEntries": "대상 호스트에서 스크립트 하나(.sh, .bash, .py, .ps1)를 실행합니다."
+    "ScriptEntries": "대상 호스트에서 스크립트 하나(.sh, .bash, .py, .ps1)를 실행합니다.",
+    "SwitchAccount": "계정 전환",
+    "ClearPending": "대기 항목 삭제 ({count})"
   },
   "FileTransferResults": "전송 결과"
 }

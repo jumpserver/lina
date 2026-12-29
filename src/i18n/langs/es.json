@@ -6123,7 +6123,7 @@
     "CredentialsHelp": "Selecciona las credenciales del inventario que puede usar este trabajo.",
     "UnavailableCredential": "Esta versión no incluye la credencial. Desmárcala.",
     "JobInventoryHelp": "El inventario define los activos y las cuentas.",
-    "AccountHint": "Los nuevos activos usan la primera cuenta disponible. Arrastra para reordenar sin cambiar las asignaciones existentes.",
+    "AccountHint": "Los activos nuevos prueban los nombres de usuario en orden. Si se deja vacío o no hay coincidencias, se aplica la opción elegida. La primera cuenta sigue el orden de la lista de usuarios.",
     "ExecutionTargets": "Destinos de ejecución",
     "AddTarget": "Añadir destino",
     "EnableGroups": "Activar grupos",
@@ -6133,7 +6133,7 @@
     "RequiredAsset": "Obligatorio",
     "FixedAsset": "Activo fijo",
     "ConfirmRequired": "Faltan activos obligatorios. Revise el inventario y seleccione todos los activos obligatorios antes de ejecutar.",
-    "AccountMatchOrder": "Orden de selección de cuentas",
+    "AccountMatchOrder": "Cuentas preferidas",
     "MissingExecutionAccount": "Especifique una cuenta de ejecución para cada activo.",
     "TargetProgress": "{count} de {total} asignados",
     "RemoveTarget": "¿Quitar {asset} del borrador?",
@@ -6143,7 +6143,12 @@
     "AccountCheckFailed": "No se pudo comprobar la disponibilidad de las cuentas",
     "VariableSettings": "Configuración de variables",
     "Update": "Actualizar inventario",
-    "ManageTargetsInDetail": "Gestionar destinos y cuentas en los detalles del inventario"
+    "ManageTargetsInDetail": "Gestionar destinos y cuentas en los detalles del inventario",
+    "WhenUnmatched": "Si no hay coincidencias",
+    "ChooseManually": "Selección manual",
+    "FirstPrivileged": "Primera cuenta privilegiada",
+    "FirstAvailable": "Primera cuenta disponible",
+    "AddFromInventory": "Agregar desde un inventario"
   },
   "OpsGitProject": {
     "Branch": "Rama",
@@ -6235,7 +6240,9 @@
     "AccountsChanged": "La cuenta de ejecución cambió en {count} activos. Revísalos y vuelve a seleccionarlos.",
     "UseProject": "Usar un proyecto",
     "DefaultEntry": "Archivo de entrada predeterminado",
-    "ScriptEntries": "Cada tarea ejecuta un script (.sh, .bash, .py o .ps1) en los hosts de destino."
+    "ScriptEntries": "Cada tarea ejecuta un script (.sh, .bash, .py o .ps1) en los hosts de destino.",
+    "SwitchAccount": "Cambiar de cuenta",
+    "ClearPending": "Quitar pendientes ({count})"
   },
   "FileTransferResults": "Resultados de la transferencia"
 }

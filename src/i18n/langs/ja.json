@@ -6129,7 +6129,7 @@
     "CredentialsHelp": "このジョブで使用するインベントリの認証情報を選択してください。",
     "UnavailableCredential": "このバージョンには該当する認証情報がありません。選択を解除してください。",
     "JobInventoryHelp": "対象資産と実行アカウントはインベントリで指定します。",
-    "AccountHint": "新しい資産には先頭から最初に利用できるアカウントを割り当てます。ドラッグで並べ替えても既存の割り当ては変わりません。",
+    "AccountHint": "追加する資産ではユーザー名を順に照合します。空欄または一致しない場合は選択した方法を使用します。「最初」は一覧のユーザー名順です。",
     "ExecutionTargets": "実行対象",
     "AddTarget": "対象を追加",
     "EnableGroups": "グループを有効化",
@@ -6139,7 +6139,7 @@
     "RequiredAsset": "必須",
     "FixedAsset": "固定資産",
     "ConfirmRequired": "未選択の必須資産があります。インベントリを確認し、すべての必須資産を選択してから実行してください。",
-    "AccountMatchOrder": "アカウントの照合順序",
+    "AccountMatchOrder": "優先アカウント",
     "MissingExecutionAccount": "各資産に実行アカウントを指定してください。",
     "TargetProgress": "{total} 件中 {count} 件を割り当て済み",
     "RemoveTarget": "下書きから {asset} を削除しますか？",
@@ -6149,7 +6149,12 @@
     "AccountCheckFailed": "アカウントの利用可否を確認できませんでした",
     "VariableSettings": "変数設定",
     "Update": "インベントリを更新",
-    "ManageTargetsInDetail": "インベントリの詳細で実行対象とアカウントを管理"
+    "ManageTargetsInDetail": "インベントリの詳細で実行対象とアカウントを管理",
+    "WhenUnmatched": "一致しない場合",
+    "ChooseManually": "手動で選択",
+    "FirstPrivileged": "最初の特権アカウント",
+    "FirstAvailable": "最初の利用可能なアカウント",
+    "AddFromInventory": "インベントリから追加"
   },
   "OpsGitProject": {
     "Branch": "ブランチ",
@@ -6241,7 +6246,9 @@
     "AccountsChanged": "{count} 件の資産で実行アカウントが変更されました。確認して再選択してください。",
     "UseProject": "プロジェクトを使用",
     "DefaultEntry": "既定のエントリーファイル",
-    "ScriptEntries": "対象ホストでスクリプト（.sh、.bash、.py、.ps1）を1つ実行します。"
+    "ScriptEntries": "対象ホストでスクリプト（.sh、.bash、.py、.ps1）を1つ実行します。",
+    "SwitchAccount": "アカウントを切り替え",
+    "ClearPending": "保留中の項目を削除（{count}）"
   },
   "FileTransferResults": "転送結果"
 }

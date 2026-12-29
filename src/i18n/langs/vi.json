@@ -6125,7 +6125,7 @@
     "CredentialsHelp": "Chọn thông tin xác thực từ danh mục mà tác vụ này có thể dùng.",
     "UnavailableCredential": "Phiên bản này không có thông tin xác thực này. Hãy bỏ chọn.",
     "JobInventoryHelp": "Danh mục xác định tài sản và tài khoản thực thi.",
-    "AccountHint": "Tài sản mới dùng tài khoản khả dụng đầu tiên theo thứ tự. Kéo để sắp xếp mà không ảnh hưởng đến tài sản đã thêm.",
+    "AccountHint": "Tài sản mới khớp tên đăng nhập theo thứ tự đã nhập. Nếu để trống hoặc không khớp, hệ thống áp dụng tùy chọn đã chọn. Tài khoản đầu tiên theo thứ tự tên đăng nhập trong danh sách.",
     "ExecutionTargets": "Đích thực thi",
     "AddTarget": "Thêm đích",
     "EnableGroups": "Bật nhóm",
@@ -6135,7 +6135,7 @@
     "RequiredAsset": "Bắt buộc",
     "FixedAsset": "Tài sản cố định",
     "ConfirmRequired": "Chưa chọn đủ tài sản bắt buộc. Hãy kiểm tra danh sách và chọn tất cả tài sản bắt buộc trước khi thực thi.",
-    "AccountMatchOrder": "Thứ tự chọn tài khoản",
+    "AccountMatchOrder": "Tài khoản ưu tiên",
     "MissingExecutionAccount": "Chỉ định tài khoản thực thi cho từng tài sản.",
     "TargetProgress": "Đã gán {count} / {total}",
     "RemoveTarget": "Xóa {asset} khỏi bản nháp?",
@@ -6145,7 +6145,12 @@
     "AccountCheckFailed": "Không thể kiểm tra khả năng sử dụng tài khoản",
     "VariableSettings": "Cài đặt biến",
     "Update": "Cập nhật danh mục mục tiêu",
-    "ManageTargetsInDetail": "Quản lý mục tiêu thực thi và tài khoản trong phần chi tiết danh mục"
+    "ManageTargetsInDetail": "Quản lý mục tiêu thực thi và tài khoản trong phần chi tiết danh mục",
+    "WhenUnmatched": "Khi không khớp",
+    "ChooseManually": "Chọn thủ công",
+    "FirstPrivileged": "Tài khoản đặc quyền đầu tiên",
+    "FirstAvailable": "Tài khoản khả dụng đầu tiên",
+    "AddFromInventory": "Thêm từ danh mục mục tiêu"
   },
   "OpsGitProject": {
     "Branch": "Nhánh",
@@ -6237,7 +6242,9 @@
     "AccountsChanged": "Tài khoản thực thi đã thay đổi trên {count} tài sản. Hãy kiểm tra và chọn lại.",
     "UseProject": "Sử dụng dự án",
     "DefaultEntry": "Tệp đầu vào mặc định",
-    "ScriptEntries": "Mỗi công việc chạy một tập lệnh (.sh, .bash, .py hoặc .ps1) trên máy đích."
+    "ScriptEntries": "Mỗi công việc chạy một tập lệnh (.sh, .bash, .py hoặc .ps1) trên máy đích.",
+    "SwitchAccount": "Chuyển tài khoản",
+    "ClearPending": "Xóa mục đang chờ ({count})"
   },
   "FileTransferResults": "Kết quả chuyển file"
 }

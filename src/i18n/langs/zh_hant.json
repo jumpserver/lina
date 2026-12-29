@@ -6127,7 +6127,7 @@
     "CredentialsHelp": "勾選此作業可使用的清單憑據。",
     "UnavailableCredential": "此版本不含該憑據，請取消勾選。",
     "JobInventoryHelp": "資產和執行帳號由清單指定。",
-    "AccountHint": "新增資產會依序匹配第一個可用帳號，可拖曳排序。已加入的資產不受影響。",
+    "AccountHint": "新增資產依序比對使用者名稱，可拖曳排序。留空或未符合時，依所選方式處理。「第一個」依帳號清單中的使用者名稱順序決定。",
     "ExecutionTargets": "執行目標",
     "AddTarget": "新增目標",
     "EnableGroups": "啟用分組",
@@ -6137,7 +6137,7 @@
     "RequiredAsset": "必要",
     "FixedAsset": "固定資產",
     "ConfirmRequired": "尚未選取全部必要資產。請核對清單，選取所有必要資產後再執行。",
-    "AccountMatchOrder": "帳號比對順序",
+    "AccountMatchOrder": "首選帳號",
     "MissingExecutionAccount": "請為每台資產指定執行帳號。",
     "TargetProgress": "已指定帳號 {count} / {total}",
     "RemoveTarget": "從草稿移除 {asset} 嗎？",
@@ -6147,7 +6147,12 @@
     "AccountCheckFailed": "暫時無法檢查帳號是否可用",
     "VariableSettings": "變數設定",
     "Update": "更新目標清單",
-    "ManageTargetsInDetail": "在清單詳情中管理執行目標和帳號"
+    "ManageTargetsInDetail": "在清單詳情中管理執行目標和帳號",
+    "WhenUnmatched": "未符合時",
+    "ChooseManually": "手動選擇",
+    "FirstPrivileged": "第一個特權帳號",
+    "FirstAvailable": "第一個可用帳號",
+    "AddFromInventory": "透過目標清單新增"
   },
   "OpsGitProject": {
     "Branch": "分支",
@@ -6239,7 +6244,9 @@
     "AccountsChanged": "{count} 個資產的執行帳號已變更，請核對後重新勾選。",
     "UseProject": "引用專案",
     "DefaultEntry": "預設入口",
-    "ScriptEntries": "每次在目標主機上執行一個指令碼檔案，支援 .sh、.bash、.py 和 .ps1。"
+    "ScriptEntries": "每次在目標主機上執行一個指令碼檔案，支援 .sh、.bash、.py 和 .ps1。",
+    "SwitchAccount": "切換帳號",
+    "ClearPending": "清除待處理（{count}）"
   },
   "FileTransferResults": "傳輸結果"
 }

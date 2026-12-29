@@ -18,6 +18,8 @@ function setup(get) {
     history: createMemoryHistory(),
     routes: [
       { path: '/jobs/overview', name: 'JobConsoleOverview', component: {}, meta: { joined: true } },
+      { path: '/jobs/quick', alias: '/jobs/w/:workspaceSlug?/quick', name: 'QuickRunWorkspace',
+        component: {}, meta: { sectionNav: true } },
       ...['job-templates', 'executions', 'scripts', 'settings'].map(section => {
         const path = '/jobs/' + section + '/:rest(.*)*'
         return {
@@ -158,4 +160,32 @@ test('root links distinguish equal slugs across organizations and look up unjoin
   assert.equal(ctx.state.currentRef, other.id)
   await ctx.router.push('/jobs/w/devops/jobs?workspace_org=A')
   assert.equal(ctx.state.currentRef, team.id)
+})
+
+test('global quick run prefers personal regardless of last workspace, explicit switches are scoped', async () => {
+  const { router, state } = setup(() => assert.fail('unexpected lookup'))
+  const capabilities = { ops: { quick_run: true } }
+  state.workspaces = [{ ...team, capabilities }, { type: 'personal', capabilities }]
+  await router.push('/jobs/quick?oid=A')
+  assert.equal(router.currentRoute.value.fullPath, '/jobs/w/personal/quick?oid=A')
+  assert.equal(state.currentRef, 'personal')
+  assert.equal(workspace.workspaceHeaderForRoute(router.currentRoute.value, team.id), '')
+  await router.push('/jobs/w/devops/quick?tab=file')
+  assert.equal(router.currentRoute.value.fullPath, '/jobs/w/devops/quick?tab=file&oid=A')
+  assert.equal(state.currentRef, team.id)
+  assert.equal(workspace.workspaceHeaderForRoute(router.currentRoute.value, 'personal'), team.id)
+  await router.push({ name: 'QuickRunWorkspace' })
+  assert.equal(state.currentRef, 'personal')
+})
+
+test('quick run only falls back on the global shortcut, never on an unauthorized explicit target', async () => {
+  const { router, state } = setup(() => assert.fail('unexpected lookup'))
+  state.workspaces = [{ type: 'personal' }, { ...team, capabilities: { ops: { quick_run: true } } }]
+  await router.push('/jobs/quick')
+  assert.equal(router.currentRoute.value.path, '/jobs/w/devops/quick')
+  await router.push('/jobs/w/personal/quick')
+  assert.equal(router.currentRoute.value.name, 'JobConsoleOverview')
+  state.workspaces = [team]
+  await router.push('/jobs/quick')
+  assert.equal(router.currentRoute.value.name, 'JobConsoleOverview')
 })

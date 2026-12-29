@@ -6,10 +6,14 @@ export function loadQuickTargets(axios, inventoryId, module, upload) {
   })
 }
 
-export function inventoryTargets(inventoryId, classified) {
-  const runnable = classified?.required_error ? [] : classified?.runnable || []
+export function inventoryTargets(inventoryId, classified, selectedIds = null) {
+  const available = classified?.required_error ? [] : classified?.runnable || []
+  const runnable = selectedIds
+    ? available.filter(({ id, required }) => required || selectedIds.has(id))
+    : available
   return {
     inventoryId,
+    ...(selectedIds && available.length && { inventorySubset: true }),
     accounts: new Map(runnable.map(({ id, account }) => [id, account])),
     assets: runnable.map(({ id }) => id),
     nodes: [],
@@ -25,7 +29,7 @@ export function confirmedTargets(request, ids, classified) {
     module: request.module,
     ...(request.type && { type: request.type })
   }
-  if (!request.inventoryId) {
+  if (!request.accounts) {
     return { ...payload, runas: request.runas, runas_policy: request.runas_policy }
   }
   const selected = new Set(ids)
@@ -51,7 +55,10 @@ export function quickRequest(targets, runas, policy, module, upload) {
   return {
     assets: targets.assets,
     nodes: targets.nodes,
-    ...(targets.inventoryId && { inventoryId: targets.inventoryId, accounts: targets.accounts }),
+    ...(targets.inventoryId && { inventoryId: targets.inventoryId }),
+    ...(targets.inventorySubset && { inventorySubset: true }),
+    ...(targets.accounts && { accounts: targets.accounts }),
+    ...(targets.assetNames && { assetNames: targets.assetNames }),
     runas,
     runas_policy: policy,
     module: upload ? 'shell' : module,
@@ -80,10 +87,16 @@ export async function checkTargets(axios, request, inheritedIds) {
         request.module,
         request.type === 'upload_file'
       )
-    : await axios.post('/api/v1/ops/classified-hosts/', request)
-  // An explicit retry must stay within the subset the user just selected.
-  if (request.inventoryId && request.retry) {
-    // A new dependency cannot be dropped or silently added to an approved retry.
+    : request.accounts
+      ? await axios.post('/api/v1/ops/quick-targets/', {
+          targets: request.assets.map((id) => ({ id, account: request.accounts.get(id) })),
+          action: request.type === 'upload_file' ? 'upload' : 'execute',
+          module: request.module
+        })
+      : await axios.post('/api/v1/ops/classified-hosts/', request)
+  // Keep both the confirmation dialog and execution within the explicitly chosen subset.
+  if (request.inventoryId && (request.inventorySubset || request.retry)) {
+    // A new dependency cannot be dropped or silently added to a reviewed selection.
     if (classified.runnable.some((host) => host.required && !expected.has(host.id))) {
       return { classified, assets: [], requiresReselection: true }
     }
@@ -96,10 +109,13 @@ export async function checkTargets(axios, request, inheritedIds) {
   let changed = 0
   for (const { id, account } of classified.runnable) {
     if (!expected.delete(id)) added++
-    else if (request.inventoryId && request.accounts.get(id) !== account) changed++
+    else if (request.accounts && request.accounts.get(id) !== account) changed++
     else assets.push(id)
   }
-  for (const { id } of classified.error) {
+  for (const host of classified.error) {
+    const { id } = host
+    // Core omits the name if a grant expired since selection.
+    if (host.name === id && request.assetNames?.has(id)) host.name = request.assetNames.get(id)
     if (!expected.delete(id) && !request.inventoryId) added++
   }
   const removed = expected.size

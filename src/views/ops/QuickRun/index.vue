@@ -8,54 +8,91 @@
       show-icon
     />
     <div v-if="mode" class="quick-run">
-      <aside class="targets" :inert="busy">
-        <SegmentedControl
-          v-if="canUseInventory"
-          v-model="source"
-          :disabled="busy"
-          :aria-label="$t('OpsInventory.TargetSource')"
-          :options="[
-            { value: 'assets', label: $t('Assets') },
-            { value: 'inventory', label: $t('OpsInventory.Title') }
-          ]"
-        />
-        <QuickInventoryPicker
-          v-if="usingInventory"
-          :module="module"
-          :upload="upload"
-          :disabled="busy"
-          @change="inventorySelection = $event"
-        />
-        <div v-show="!usingInventory" class="direct-assets">
-          <WorkspacePoolAssetPicker
-            v-if="perms.isTeam"
-            :action="upload ? 'upload' : 'execute'"
+      <aside
+        class="targets"
+        :aria-label="$t('OpsInventory.ExecutionTargets')"
+        :inert="busy || matching"
+      >
+        <QuickAssetList
+          v-if="!fileOnly"
+          v-model="rows"
+          :action="upload ? 'upload' : 'execute'"
+          :disabled="busy || !perms.quickRun"
+          :inventory="usingInventory ? inventorySelection : null"
+          @direct="clearInventory"
+          @resolving="matching = $event"
+        >
+          <QuickInventoryPicker
+            v-if="canUseInventory"
+            :empty="!usingInventory && !rows.length"
+            :inventory-id="inventorySelection.inventoryId"
+            :module="module"
+            :upload="upload"
             :disabled="busy"
-            @change="(assets) => setTargets(assets)"
+            @change="inventorySelection = $event"
           />
-          <SelectJobAssetDialog
-            v-else
-            :allow-nodes="!fileOnly"
-            :sidebar="fileOnly"
-            :disabled="busy"
-            :base-url="assetsUrl"
-            :default-page-size="50"
-            @change="setTargets"
-          />
+        </QuickAssetList>
+        <div v-else class="direct-assets">
+          <div class="asset-list">
+            <SelectJobAssetDialog
+              sidebar
+              :disabled="busy"
+              base-url="/api/v1/perms/users/self/assets/?category__in!=database,web"
+              :default-page-size="50"
+              @change="setTargets"
+            />
+          </div>
+          <div class="account-settings jms-form-controls">
+            <label for="quick-account">{{ $t('OpsInventory.ExecutionAccount') }}</label>
+            <el-autocomplete
+              id="quick-account"
+              :key="selectionId"
+              v-model="runas"
+              :disabled="busy"
+              :fetch-suggestions="suggestAccounts"
+              :aria-description="$t('RunasHelpText')"
+              :placeholder="$t('EnterRunUser')"
+              clearable
+            >
+              <template #default="{ item }">
+                <div class="account-option">
+                  <span>{{ item.value }}</span>
+                  <small>{{ $t('OpsInventory.AssetsCount', { count: item.total }) }}</small>
+                </div>
+              </template>
+            </el-autocomplete>
+            <div class="fallback-label">
+              <label for="quick-policy">{{ $t('OpsInventory.WhenUnmatched') }}</label>
+              <el-tooltip :content="$t('RunasPolicyHelpText')" placement="top">
+                <el-icon tabindex="0" :aria-label="$t('RunasPolicyHelpText')"
+                  ><InfoFilled
+                /></el-icon>
+              </el-tooltip>
+            </div>
+            <el-select
+              id="quick-policy"
+              v-model="runasPolicy"
+              :aria-label="$t('RunasPolicy')"
+              :disabled="busy"
+            >
+              <el-option value="skip" :label="$t('Skip')" />
+              <el-option value="privileged_first" :label="$t('PrivilegedFirst')" />
+              <el-option value="privileged_only" :label="$t('PrivilegedOnly')" />
+            </el-select>
+          </div>
         </div>
       </aside>
       <main class="quick-main">
         <SegmentedControl
           v-if="canCommand && canUpload"
-          class="mode-switch"
           :model-value="mode"
-          :disabled="busy"
           :aria-label="$t('Type')"
+          :disabled="busy || matching"
           :options="[
             { value: 'command', label: $t('Command') },
             { value: 'file', label: $t('FileTransfer') }
           ]"
-          @update:model-value="switchMode"
+          @change="switchMode"
         />
         <el-alert v-if="warning" type="warning" :title="warning" show-icon @close="warning = ''" />
         <keep-alive>
@@ -63,60 +100,11 @@
             :is="mode"
             :targets="targets"
             :workspace-perms="perms"
-            :runas="usingInventory ? '' : runas"
-            :runas-policy="runasPolicy"
+            v-bind="fileOnly ? { runas, runasPolicy } : {}"
+            :matching="matching"
             @busy="busy = $event"
-            @restore-account="restoreAccount"
             @module="module = $event"
-          >
-            <template #account>
-              <span v-if="usingInventory">{{ $t('OpsInventory.JobInventoryHelp') }}</span>
-              <div v-else class="account-field jms-form-controls">
-                <label for="quick-account">
-                  <span class="required" aria-hidden="true">*</span>
-                  {{ upload ? $t('Account') : $t('RunAs') }}
-                </label>
-                <el-autocomplete
-                  id="quick-account"
-                  aria-required="true"
-                  :key="mode + selectionId"
-                  v-model="runas"
-                  :disabled="busy"
-                  :fetch-suggestions="suggestAccounts"
-                  :aria-description="upload ? undefined : $t('RunasHelpText')"
-                  :placeholder="$t('EnterRunUser')"
-                  size="default"
-                  clearable
-                >
-                  <template #default="{ item }">
-                    <div class="account-option">
-                      <span>{{ item.value }}</span>
-                      <small>{{ $t('OpsInventory.AssetsCount', { count: item.total }) }}</small>
-                    </div>
-                  </template>
-                </el-autocomplete>
-              </div>
-              <div v-if="!usingInventory" class="account-field jms-form-controls">
-                <el-tooltip :content="$t('RunasPolicyHelpText')" placement="top">
-                  <label for="quick-policy" tabindex="0">{{ $t('RunasPolicy') }}</label>
-                </el-tooltip>
-                <el-select
-                  id="quick-policy"
-                  v-model="runasPolicy"
-                  :class="{ 'policy-warning': runasPolicy !== 'skip' }"
-                  :disabled="busy"
-                  :aria-label="$t('RunasPolicy')"
-                >
-                  <el-option
-                    v-for="(label, value) in policies"
-                    :key="value"
-                    :label="label"
-                    :value="value"
-                  />
-                </el-select>
-              </div>
-            </template>
-          </component>
+          />
         </keep-alive>
       </main>
     </div>
@@ -127,7 +115,7 @@
 import { defineAsyncComponent } from 'vue'
 import { Page } from '@/layout/components'
 import SelectJobAssetDialog from '../Adhoc/components/SelectJobAssetDialog.vue'
-import WorkspacePoolAssetPicker from '../Workspace/components/WorkspacePoolAssetPicker.vue'
+import QuickAssetList from './QuickAssetList.vue'
 import SegmentedControl from '@/components/Common/SegmentedControl'
 import { accountHints, checkTargets, inventoryTargets, quickRequest } from './targets'
 
@@ -136,9 +124,9 @@ export default {
   components: {
     Page,
     SegmentedControl,
+    QuickAssetList,
     QuickInventoryPicker: defineAsyncComponent(() => import('./QuickInventoryPicker.vue')),
     SelectJobAssetDialog,
-    WorkspacePoolAssetPicker,
     command: defineAsyncComponent(() => import('../Adhoc/QuickJob.vue')),
     file: defineAsyncComponent(() => import('../File/index.vue'))
   },
@@ -147,12 +135,13 @@ export default {
     return {
       requested: this.$route.query.tab,
       busy: false,
+      matching: false,
+      rows: [],
       runas: '',
       runasPolicy: 'skip',
       module: 'shell',
-      source: 'assets',
       selectionId: 0,
-      directTargets: { assets: [], nodes: [], inheritedIds: new Set() },
+      fileTargets: { assets: [], nodes: [], inheritedIds: new Set() },
       inventorySelection: inventoryTargets(''),
       warning: '',
       hintId: 0,
@@ -160,13 +149,6 @@ export default {
     }
   },
   computed: {
-    policies() {
-      return {
-        skip: this.$t('Skip'),
-        privileged_first: this.$t('PrivilegedFirst'),
-        privileged_only: this.$t('PrivilegedOnly')
-      }
-    },
     perms() {
       return this.$store.getters[
         this.fileOnly ? 'opsWorkspace/personalPerms' : 'opsWorkspace/perms'
@@ -176,10 +158,21 @@ export default {
       return !this.fileOnly && this.perms.quickRun && this.$hasPerm('ops.view_inventory')
     },
     usingInventory() {
-      return this.canUseInventory && this.source === 'inventory'
+      return this.canUseInventory && !!this.inventorySelection.inventoryId
     },
     targets() {
-      return this.usingInventory ? this.inventorySelection : this.directTargets
+      if (this.usingInventory) return this.inventorySelection
+      if (this.fileOnly) return this.fileTargets
+      const selected = this.rows.filter((row) => row.checked)
+      const accounts = new Map(selected.map((row) => [row.id, row.account]))
+      return {
+        assets: [...accounts.keys()],
+        nodes: [],
+        inheritedIds: new Set(),
+        accounts,
+        missingAccounts: selected.some((row) => !row.account),
+        assetNames: new Map(selected.map((row) => [row.id, row.name]))
+      }
     },
     canCommand() {
       return (
@@ -197,12 +190,9 @@ export default {
     upload() {
       return this.mode === 'file'
     },
-    assetsUrl() {
-      return '/api/v1/perms/users/self/assets/' + (this.upload ? '?category__in!=database,web' : '')
-    },
     request() {
-      if (this.usingInventory) return null
-      return quickRequest(this.targets, this.runas, this.runasPolicy, this.module, this.upload)
+      if (this.usingInventory || this.fileOnly) return null
+      return quickRequest(this.targets, '', 'skip', this.module, this.upload)
     }
   },
   watch: {
@@ -210,35 +200,37 @@ export default {
       this.checkId++
       this.warning = ''
     },
-    usingInventory() {
-      this.hintId++
-      this.inventorySelection = inventoryTargets('')
+    canUseInventory(allowed) {
+      if (!allowed) this.clearInventory()
     },
     mode() {
-      this.hintId++
       this.$nextTick(this.recheck)
     }
   },
   beforeRouteUpdate(to, from) {
-    if (this.busy && to.query.tab !== from.query.tab) return false
+    if (
+      (this.busy || this.matching) &&
+      (to.query.tab !== from.query.tab || to.params.workspaceSlug !== from.params.workspaceSlug)
+    ) {
+      return false
+    }
     this.requested = to.query.tab
   },
   activated() {
-    if (!this.busy) this.requested = this.$route.query.tab
+    if (!this.busy && !this.matching) this.requested = this.$route.query.tab
   },
   methods: {
+    clearInventory() {
+      this.inventorySelection = inventoryTargets('')
+    },
     switchMode(mode) {
-      if (this.busy || mode === this.mode) return
+      if (this.busy || this.matching || mode === this.mode) return
       this.$router.replace({ query: { ...this.$route.query, tab: mode }, hash: this.$route.hash })
     },
-    setTargets(assets, nodes = [], inheritedIds = new Set()) {
-      this.directTargets = { assets: [...assets], nodes, inheritedIds }
+    setTargets(assets) {
+      this.fileTargets = { assets: [...assets], nodes: [], inheritedIds: new Set() }
       this.selectionId++
       this.hintId++
-    },
-    restoreAccount(account, policy) {
-      this.runas = account
-      this.runasPolicy = policy || 'skip'
     },
     async suggestAccounts(query, callback) {
       const seq = ++this.hintId
@@ -259,7 +251,7 @@ export default {
       if (
         !request ||
         !this.perms.quickRun ||
-        !this.runas ||
+        this.targets.missingAccounts ||
         (!request.assets.length && !request.nodes.length)
       ) {
         return
@@ -295,7 +287,7 @@ export default {
 <style scoped lang="scss">
 .quick-run {
   display: grid;
-  grid-template-columns: clamp(240px, 24%, 320px) minmax(0, 1fr);
+  grid-template-columns: clamp(296px, 25%, 340px) minmax(0, 1fr);
   gap: 16px;
   flex: 1;
   min-height: 0;
@@ -306,15 +298,48 @@ export default {
   gap: 8px;
   min-height: 0;
   min-width: 0;
-  > .segmented-control {
-    flex: none;
-    align-self: stretch;
-  }
 }
-.direct-assets,
-.quick-inventory {
+.direct-assets {
   flex: 1;
   min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  border: 1px solid var(--panel-border-color, var(--el-border-color));
+  border-radius: var(--list-corner-radius, 4px);
+  background: var(--el-bg-color);
+}
+.asset-list {
+  flex: 1;
+  min-height: 200px;
+}
+.account-settings {
+  display: grid;
+  grid-template-columns: fit-content(40%) minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border-top: 1px solid var(--el-border-color-lighter);
+  font-size: 13px;
+  color: var(--el-text-color-regular);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  label {
+    font-weight: 500;
+  }
+  .fallback-label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    .el-icon {
+      color: var(--el-text-color-secondary);
+      cursor: help;
+    }
+  }
+  .el-autocomplete {
+    width: 100%;
+    min-width: 0;
+  }
 }
 .account-option {
   display: flex;
@@ -337,42 +362,22 @@ export default {
   gap: 8px;
   min-width: 0;
   min-height: 0;
-  container: quick / inline-size;
 }
-.mode-switch {
+.segmented-control {
   flex: none;
-  width: clamp(240px, 32%, 320px);
-}
-.account-field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-  label {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    line-height: 18px;
-    font-size: 13px;
-    font-weight: 500;
-  }
-  .required {
-    color: var(--el-color-danger);
-  }
-  :deep(.el-autocomplete) {
-    display: flex;
-    width: 100%;
-  }
-  .policy-warning :deep(.el-select__selected-item) {
-    color: var(--el-color-warning);
-  }
 }
 @media (max-width: 767px) {
   .quick-run {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 230px auto;
     flex: none;
     gap: 12px;
+  }
+  .direct-assets {
+    flex: none;
+  }
+  .asset-list {
+    flex: none;
+    height: 200px;
   }
 }
 </style>

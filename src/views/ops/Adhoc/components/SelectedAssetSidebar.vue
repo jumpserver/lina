@@ -101,9 +101,6 @@ watch(
   min-height: 0;
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--panel-border-color, var(--el-border-color));
-  border-radius: var(--el-border-radius-base);
-  background: var(--el-bg-color);
   overflow: hidden;
 }
 header {
@@ -136,7 +133,7 @@ h2 {
 .list-area {
   position: relative;
   flex: 1;
-  min-height: 150px;
+  min-height: 0;
 }
 ul {
   position: absolute;
@@ -202,7 +199,7 @@ small {
   place-content: center;
   justify-items: center;
   gap: 16px;
-  min-height: 150px;
+  min-height: 0;
   padding: 20px;
 }
 .empty-device {
@@ -215,10 +212,6 @@ small {
   margin-inline-end: 3px;
 }
 @media (max-width: 760px) {
-  .list-area {
-    height: 190px;
-    flex: none;
-  }
   .empty {
     min-height: 96px;
     display: flex;

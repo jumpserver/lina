@@ -1,32 +1,25 @@
 <template>
-  <div class="target-picker">
-    <div class="target-picker__controls">
-      <span v-if="!labelled">{{ $t('OpsInventory.AccountMatchOrder') }}</span>
-      <el-input-tag
-        class="target-picker__accounts"
-        :aria-label="$t('OpsInventory.AccountMatchOrder')"
-        :model-value="order"
-        :placeholder="`${$t('Username')} (${$t('EnterToContinue')})`"
-        :disabled="saving || selecting || resolving"
-        :delimiter="delimiter"
-        :validate-event="false"
-        save-on-blur
-        draggable
-        @update:model-value="setOrder"
-      />
-    </div>
-    <div class="target-picker__help" :class="{ 'is-error': invalidOrder }">
-      {{ invalidOrder ? $t('OpsInventory.InvalidRange') : $t('OpsInventory.AccountHint') }}
-    </div>
+  <div class="target-picker" :class="{ 'is-compact': compact }">
+    <AccountMatchOrder
+      v-if="!compact"
+      v-model:fallback="fallback"
+      :order="order"
+      :labelled="labelled"
+      :disabled="saving || selecting || resolving"
+      :invalid-order="invalidOrder"
+      @change="setOrder"
+    />
     <div class="target-picker__assets">
       <el-button
-        type="primary"
-        plain
+        :type="quickAction ? 'default' : 'primary'"
+        :plain="!quickAction"
         :loading="resolving"
-        :disabled="saving || invalidOrder"
+        :disabled="saving || (!compact && invalidOrder)"
         @click="selecting = true"
       >
-        <i class="fa fa-plus" /> {{ $t('ResourceSelectDialogTitle', { resource: $t('Asset') }) }}
+        <el-icon v-if="quickAction"><Plus /></el-icon>
+        <i v-else class="fa fa-plus" />
+        {{ buttonLabel || $t('ResourceSelectDialogTitle', { resource: $t('Asset') }) }}
       </el-button>
     </div>
     <component
@@ -36,16 +29,30 @@
       :title="$t('ResourceSelectDialogTitle', { resource: $t('Asset') })"
       :base-url="assetUrl"
       :can-select="canSelect"
+      v-bind="quickAction && !isTeam ? { nodeValue: retry?.nodes || [], pageSize: 50 } : {}"
       :value="retry?.ids"
       :initial-rows="retry?.rows"
       plain-text-cells
       show-selected-items
+      :confirm-title="nextStep ? 'NextStep' : 'Confirm'"
+      :show-confirm="!invalidOrder"
       @confirm="confirm"
-    />
+    >
+      <template v-if="compact" #before-table>
+        <AccountMatchOrder
+          v-model:fallback="fallback"
+          class="picker-priority"
+          :order="order"
+          :invalid-order="invalidOrder"
+          @change="setOrder"
+        />
+      </template>
+    </component>
   </div>
 </template>
 
 <script>
+import AccountMatchOrder from './AccountMatchOrder.vue'
 import AssetSelectDialog from '@/components/Apps/AssetSelect/dialog.vue'
 import UserAssetSelectDialog from '@/components/Apps/GrantedAssets/UserAssetSelectDialog.vue'
 import { INVENTORIES_URL, defaultAccountNames, idList, idOf } from '@/utils/jms/targets'
@@ -53,17 +60,21 @@ import { poolAssetsUrl } from '@/views/ops/Workspace/poolAssets'
 
 export default {
   name: 'ExecutionTargetPicker',
-  components: { AssetSelectDialog, UserAssetSelectDialog },
+  components: { AccountMatchOrder, AssetSelectDialog, UserAssetSelectDialog },
   props: {
     labelled: Boolean,
+    compact: Boolean,
+    quickAction: { type: String, default: '' },
+    nextStep: Boolean,
+    buttonLabel: { type: String, default: '' },
     saving: Boolean,
     excludeIds: { type: Array, default: () => [] }
   },
-  emits: ['confirm'],
+  emits: ['confirm', 'resolving'],
   data() {
     return {
       order: [],
-      delimiter: /[,，\r\n]/,
+      fallback: 'manual',
       selecting: false,
       request: null,
       retry: null
@@ -74,7 +85,9 @@ export default {
       return this.$store.getters['opsWorkspace/perms'].isTeam
     },
     assetUrl() {
-      return this.isTeam ? poolAssetsUrl() : '/api/v1/perms/users/self/assets/?is_active=true'
+      if (this.isTeam) return poolAssetsUrl(this.quickAction || 'execute')
+      const base = '/api/v1/perms/users/self/assets/?is_active=true'
+      return this.quickAction === 'upload' ? base + '&category__in!=database,web' : base
     },
     resolving() {
       return !!this.request
@@ -101,41 +114,56 @@ export default {
     setOrder(names) {
       this.order = defaultAccountNames(names)
     },
-    async confirm(ids, rows) {
+    async confirm(ids, rows, nodes = []) {
       if (this.request || this.invalidOrder || this.saving) return
       const byId = new Map(rows.map((asset) => [idOf(asset), asset]))
-      const selected = idList(ids).filter((id) => this.canSelect(byId.get(id) || { id }))
+      // A quick run assigns an exact username to each reviewed asset, including node members.
+      const expanded = this.quickAction ? [...ids, ...nodes.flatMap((node) => node.assetIds)] : ids
+      const selected = idList(expanded).filter((id) => this.canSelect(byId.get(id) || { id }))
       if (!selected.length) return
 
       let accounts = {}
-      if (this.order.length) {
+      let refs = {}
+      let options
+      const autoSelect = this.fallback !== 'manual'
+      if (this.quickAction || this.order.length || autoSelect) {
         const controller = new AbortController()
         this.request = controller
+        if (this.quickAction) this.$emit('resolving', true)
         try {
           const result = await this.$axios.post(
-            INVENTORIES_URL + 'match-accounts/',
-            { assets: selected, accounts: [...this.order] },
+            this.quickAction ? '/api/v1/ops/quick-accounts/' : INVENTORIES_URL + 'match-accounts/',
+            {
+              assets: selected,
+              ...(this.quickAction && { action: this.quickAction }),
+              accounts: [...this.order],
+              ...(autoSelect && { fallback: this.fallback })
+            },
             { signal: controller.signal }
           )
           if (controller.signal.aborted) return
           accounts = result.accounts
+          refs = result.refs || {}
+          options = result.options
         } catch (error) {
           if (controller.signal.aborted) return
           // The shared dialog closes on confirm. Restore the selection for a retry.
-          this.retry = { ids: selected, rows }
+          this.retry = this.quickAction ? { ids, rows, nodes } : { ids: selected, rows }
           this.selecting = true
           throw error
         } finally {
           this.request = null
+          if (this.quickAction) this.$emit('resolving', false)
         }
       }
       const targets = selected.map((id) => ({
         id,
-        name: byId.get(id)?.name || id,
-        address: byId.get(id)?.address || '',
+        name: byId.get(id)?.name || refs[id]?.name || id,
+        address: byId.get(id)?.address || refs[id]?.address || '',
         account: accounts[id] || ''
       }))
-      this.$emit('confirm', targets)
+      if (this.quickAction) this.$emit('confirm', targets, options)
+      else this.$emit('confirm', targets)
     }
   }
 }
@@ -145,14 +173,8 @@ export default {
 .target-picker {
   width: 100%;
   margin-bottom: 12px;
-  &__controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    line-height: 24px;
-    font-size: 13px;
-    color: var(--el-text-color-regular);
+  &.is-compact &__assets {
+    margin-top: 0;
   }
   &__assets {
     margin-top: var(--form-section-gap, 14px);
@@ -161,19 +183,11 @@ export default {
       margin-right: 5px;
     }
   }
-  &__accounts {
-    flex: 1 1 190px;
-    min-height: 30px;
-    min-width: 0;
-  }
-  &__help {
-    margin-top: 5px;
-    font-size: 12px;
-    line-height: 18px;
-    color: var(--el-text-color-secondary);
-    &.is-error {
-      color: var(--el-color-danger);
-    }
-  }
+}
+.picker-priority {
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  background: var(--el-bg-color);
+  border-radius: var(--list-corner-radius, 4px);
 }
 </style>

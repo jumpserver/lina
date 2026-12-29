@@ -33,7 +33,12 @@ import DataActions from '@/components/Common/DataActions/index.vue'
 import Dialog from '@/components/Dialog'
 import { mapGetters } from 'vuex'
 import { copyTargets } from '@/views/ops/Library/library'
-import { workspaceRef, isTeamWorkspace, workspacePageLocation } from '@/utils/jms/opsWorkspace'
+import {
+  canOpenQuickRun,
+  workspaceRef,
+  isTeamWorkspace,
+  workspacePageLocation
+} from '@/utils/jms/opsWorkspace'
 export default {
   components: { Dialog, DataActions },
   props: { joined: Boolean, scheduled: Boolean },
@@ -43,24 +48,18 @@ export default {
   },
   computed: {
     ...mapGetters('opsWorkspace', ['current', 'workspaces', 'perms']),
-    extraActions() {
-      if (
-        this.joined ||
-        this.$store.getters.currentOrgIsRoot ||
-        !this.perms.quickRun ||
-        !this.$router.hasRoute('QuickAdhoc') ||
-        !this.$hasPerm('ops.add_jobtemplate')
-      ) {
-        return []
+    quickAction() {
+      if (this.joined || !this.perms.quickRun || !canOpenQuickRun(this)) return null
+      return {
+        name: 'quickRun',
+        title: this.$t('OpsJobConsole.QuickRun'),
+        icon: 'nav-bolt',
+        callback: () => this.$router.push(workspacePageLocation(this, 'QuickAdhoc'))
       }
-      return [
-        {
-          name: 'quickRun',
-          title: this.$t('OpsJobConsole.QuickRun'),
-          icon: 'nav-bolt',
-          callback: () => this.$router.push(workspacePageLocation(this, 'QuickAdhoc'))
-        }
-      ]
+    },
+    extraActions() {
+      // Operators may run commands without being able to create saved jobs.
+      return !this.createAction && this.quickAction ? [this.quickAction] : []
     },
     createAction() {
       if (
@@ -81,10 +80,10 @@ export default {
           name: 'library',
           icon: 'nav-shapes',
           title: this.$t('OpsJobConsole.FromTemplate'),
-          has: this.$router.hasRoute('OpsLibrary'),
-          divided: true
+          has: this.$router.hasRoute('OpsLibrary')
         }
       ].filter((item) => item.has)
+      if (this.quickAction) dropdown.push({ ...this.quickAction, divided: dropdown.length > 0 })
       return {
         name: 'actionMoreCreate',
         title: this.$t('JobTemplateCreate'),

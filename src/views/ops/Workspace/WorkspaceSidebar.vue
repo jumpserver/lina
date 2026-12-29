@@ -85,6 +85,7 @@
 import { mapGetters } from 'vuex'
 import TreeChevron from '@/components/Tree/TreeChevron.vue'
 import {
+  canOpenQuickRun,
   isTeamWorkspace,
   workspacePath,
   workspaceRef,
@@ -104,8 +105,14 @@ export default {
   computed: {
     ...mapGetters('opsWorkspace', ['workspaces', 'current', 'currentRef']),
     links() {
-      return ['JobConsoleOverview', 'FavoriteJobs', 'RecentJobs', 'OpsLibrary']
+      return ['JobConsoleOverview', 'QuickRunWorkspace', 'FavoriteJobs', 'RecentJobs', 'OpsLibrary']
         .filter((name) => this.$router.hasRoute(name))
+        .filter(
+          (name) =>
+            name !== 'QuickRunWorkspace' ||
+            (this.workspaces?.some((space) => space.capabilities?.ops?.quick_run) &&
+              canOpenQuickRun(this))
+        )
         .map((name) => this.$router.resolve({ name }))
     },
     home() {
