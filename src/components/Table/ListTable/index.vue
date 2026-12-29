@@ -38,7 +38,7 @@
       <template v-if="iHasQuickFilter" #quick-filter>
         <QuickFilter
           ref="quickFilter"
-          :filters="quickFilters"
+          :filters="iQuickFilters"
           :current-query="controlQuery"
           :summary="quickSummary"
           :table-url="tableUrl"
@@ -91,20 +91,19 @@ import { computed, inject, provide, useTemplateRef } from 'vue'
 import IBox from '@/components/Common/IBox/index.vue'
 import TableAction from './TableAction/index.vue'
 import AutoDataTable from '../AutoDataTable/index.vue'
-import { protocolOptions } from '../AutoDataSearch/nameOptions'
 import { getSelectionColumnWidth } from '../AutoDataTable/column-width'
 import TableSkeleton from '../TableSkeleton.vue'
 import { conflictKeys, fieldKey, fieldKeys, matchingModes } from '../TagSearch/expression'
+import { choiceIcon } from '../TagSearch/fieldIcon'
 import QuickFilter from './TableAction/QuickFilter.vue'
 import { useListTableViewport } from './useListTableViewport'
 import { usePageSearch } from '../usePageSearch'
 import { useTableMetadata } from '../useTableMetadata'
 import {
-  columnChoices,
   columnFilterCondition,
   columnFilterParams,
   countColumnAlternatives,
-  loadColumnChoices
+  validColumnValues
 } from '../columnFilters.js'
 import { orGroups } from '../TagSearch/fields.js'
 import { compileAlternatives, maxOrTerms } from '../TagSearch/logic.js'
@@ -145,8 +144,6 @@ export default {
   ],
   provide() {
     return {
-      // The header and search editor share one lazy catalogue per list URL.
-      getProtocolOptions: () => this.protocolCatalogue,
       // A new editor submission replaces standalone filters on the same keys.
       columnOrTermCount: (replaced) => countColumnAlternatives(this.columnParams.groups, replaced)
     }
@@ -293,9 +290,6 @@ export default {
         ...this.columnQuery
       }
     },
-    protocolCatalogue() {
-      return protocolOptions(this.tableUrl)
-    },
     staticSearchFields() {
       const fields = new Set()
       for (const field of this.searchFields) {
@@ -317,7 +311,7 @@ export default {
         // A relation header shows the selected resource label. Its legacy
         // combined name/ID label is only for clients without display options.
         const name =
-          (!column?.platformFilter && !field?.displayOptions?.length && field?.label) ||
+          (!column?.remoteFilter && !field?.displayOptions?.length && field?.label) ||
           column?.label ||
           key
         return columnFilterCondition(column, key, name, value, this.$store, this.$t)
@@ -329,12 +323,29 @@ export default {
     treeCondition() {
       return this.treeFilters?.current(this.tableUrl) || null
     },
+    iQuickFilters() {
+      // Only offer choices advertised for this list, without fetching counts or suggestions.
+      const columns = this.tableConfig.columnsMeta
+      const groups = this.searchFields
+        .filter(
+          (field) =>
+            columns?.[field.value]?.quickFilter &&
+            field.children?.length &&
+            field.operators?.includes('exact')
+        )
+        .map((field) => ({
+          key: field.value,
+          label: field.label,
+          options: field.children.map(({ label, value }) => ({
+            label,
+            icon: choiceIcon(field, value),
+            filter: { [field.value]: value }
+          }))
+        }))
+      return groups.length ? [...(this.quickFilters || []), ...groups] : this.quickFilters
+    },
     iHasQuickFilter() {
-      const has =
-        (this.quickFilters && this.quickFilters.length > 0) ||
-        (this.quickSummary && this.quickSummary.length > 0)
-
-      return !!has
+      return !!(this.iQuickFilters?.length || this.quickSummary?.length)
     },
     dataTable() {
       return this.$refs.dataTable?.$refs.dataTable
@@ -705,7 +716,6 @@ export default {
       const columns = {}
       for (const { key, value } of preset?.columnFilters || []) {
         const column = available.find((col) => col.prop === key)
-        if (!(await loadColumnChoices(column, this.$store))) return false
         const values = Array.isArray(value) ? value : [value]
         if (
           Array.isArray(value) &&
@@ -713,8 +723,7 @@ export default {
         ) {
           return false
         }
-        const choices = new Set(columnChoices(column, this.$store).map((option) => option.value))
-        if (!values.every((item) => choices.has(item))) return false
+        if (!validColumnValues(column, values)) return false
         columns[key] = value
       }
       if (!this.validColumnSelection(columns, preset?.tagConditions || [])) return false

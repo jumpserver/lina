@@ -68,8 +68,10 @@
               :popper-options="filterPopperOptions"
               :show-arrow="false"
               :hide-after="0"
-              :fallback-placements="['top-end']"
-              placement="bottom-end"
+              :fallback-placements="
+                filterOpensRight ? ['bottom-end', 'top-start', 'top-end'] : ['top-end']
+              "
+              :placement="filterOpensRight ? 'bottom-start' : 'bottom-end'"
               :popper-class="[
                 'list-filter-popper',
                 { 'has-label-tab': hasLabelSearch && hasQuickFilter }
@@ -382,6 +384,9 @@ export default {
     },
     searchClass() {
       return this.iHasLeftActions || this.$slots['search-before'] ? 'right' : 'left'
+    },
+    filterOpensRight() {
+      return this.hasSearch && this.searchClass === 'left'
     },
     searchPresetStorageKey() {
       try {
@@ -1330,7 +1335,7 @@ export default {
         border: 1px solid var(--table-control-border-color);
         transition: border-color 0.15s ease;
 
-        &:focus-within {
+        &:focus-within:not(:has([data-shortcut-focus]:focus)) {
           border-color: var(--el-color-primary);
         }
 
@@ -1366,7 +1371,7 @@ export default {
           @include mixin.search-action-divider;
         }
         &:hover,
-        &:focus-visible,
+        &:focus-visible:not([data-shortcut-focus]),
         &.is-active {
           color: var(--el-text-color-primary);
         }

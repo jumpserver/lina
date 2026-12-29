@@ -13,7 +13,7 @@ import {
   ChoicesFormatter,
   DetailFormatter
 } from '@/components/Table/TableFormatters'
-import { timeOffset } from '@/composables/useDateTime'
+import SessionDurationFormatter from '@/components/Table/TableFormatters/SessionDurationFormatter.vue'
 import prettyBytes from 'pretty-bytes'
 
 export default {
@@ -48,6 +48,7 @@ export default {
             'type',
             'login_from',
             'date_start',
+            'duration',
             'actions'
           ]
         }
@@ -171,16 +172,12 @@ export default {
           },
           duration: {
             label: this.$t('Duration'),
-            formatter: function (row) {
-              return timeOffset(row.date_start, row.date_end)
-            }
+            minWidth: '120px',
+            formatter: SessionDurationFormatter
           },
           is_locked: {
             label: this.$t('IsLocked'),
-            formatter: ChoicesFormatter,
-            formatterArgs: {
-              showFalse: true
-            }
+            formatter: ChoicesFormatter
           },
           replay_size: {
             width: '120px',
@@ -199,6 +196,9 @@ export default {
               hasClone: false,
               hasDelete: false,
               hasUpdate: false,
+              // Never offer live controls for a session that has ended since the list loaded.
+              getDetailRow: (row, session) =>
+                row.is_finished === session.is_finished ? session : null,
               extraActions: this.extraActions
             }
           },

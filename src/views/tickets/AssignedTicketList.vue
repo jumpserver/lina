@@ -53,16 +53,24 @@
           <el-table-column :label="$t('Reason')" min-width="280">
             <template #default="{ row }">{{ row.reason || '—' }}</template>
           </el-table-column>
-          <el-table-column :label="$t('Actions')" width="100">
+          <el-table-column
+            :label="$t('Actions')"
+            align="center"
+            class-name="action-column"
+            width="100"
+          >
+            <template #header><ActionColumnHeader /></template>
             <template #default="{ row }">
-              <el-link
+              <a
+                class="table-action-btn"
+                v-button-tooltip="$t('TicketBatchViewDetail')"
+                :aria-label="$t('TicketBatchViewDetail')"
                 :href="ticketDetailUrl(row.ticket)"
                 target="_blank"
                 rel="noopener"
-                type="primary"
               >
-                {{ $t('TicketBatchViewDetail') }}
-              </el-link>
+                <svg-icon icon-class="action-view" />
+              </a>
             </template>
           </el-table-column>
         </el-table>
@@ -121,6 +129,10 @@
     </Dialog>
   </div>
 </template>
+
+<script setup>
+import ActionColumnHeader from '@/components/Table/ActionColumnHeader.vue'
+</script>
 
 <script>
 import AutoDetailCard from '@/components/Cards/DetailCard/auto'

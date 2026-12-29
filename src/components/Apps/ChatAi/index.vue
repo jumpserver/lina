@@ -153,6 +153,7 @@
                       </el-icon>
                     </button>
                     <button
+                      class="panel-close-button"
                       :aria-label="t('Close')"
                       v-button-tooltip="t('Close')"
                       type="button"
@@ -1229,7 +1230,7 @@ onBeforeUnmount(() => {
     &:hover,
     &:focus-visible {
       opacity: 1;
-      color: var(--ai-primary-dark);
+      background: var(--el-fill-color);
       outline: none;
       transform: scale(1);
     }
@@ -1240,12 +1241,7 @@ onBeforeUnmount(() => {
       font-size: 10px;
     }
 
-    &:hover .el-icon,
-    &:focus-visible .el-icon {
-      color: var(--ai-primary-dark);
-    }
-
-    &:focus-visible .el-icon {
+    &:focus-visible:not([data-shortcut-focus]) .el-icon {
       outline: 2px solid var(--el-color-primary-light-7, #a3dfd1);
       outline-offset: 2px;
     }
@@ -1297,7 +1293,7 @@ onBeforeUnmount(() => {
   }
 
   &:hover &__surface,
-  &:focus-visible &__surface {
+  &:focus-visible:not([data-shortcut-focus]) &__surface {
     width: 43px;
     opacity: 1;
     border-radius: 16px 0 0 16px;
@@ -1309,7 +1305,7 @@ onBeforeUnmount(() => {
     outline: none;
   }
 
-  &:focus-visible &__surface {
+  &:focus-visible:not([data-shortcut-focus]) &__surface {
     outline: 2px solid var(--el-color-primary-light-7, #a3dfd1);
     outline-offset: -2px;
   }
@@ -1436,7 +1432,7 @@ onBeforeUnmount(() => {
       place-items: center;
       transition: all 0.18s ease;
 
-      &:hover:not(:disabled) {
+      &:hover:not(:disabled, .panel-close-button) {
         border-color: var(--el-color-primary-light-8, #d1efe8);
         color: var(--ai-primary-dark);
         background: var(--el-color-primary-light-9, #e8f7f3);

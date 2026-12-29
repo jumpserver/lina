@@ -172,6 +172,8 @@ export default {
       // merge 到新对象,避免就地修改响应式 this.defaultConfig 造成计算属性自触发循环
       return _.merge({}, this.defaultConfig, this.tableConfig, {
         url: this.url,
+        // Category exclusions extend the shared list instead of replacing entries by index.
+        columnsExclude: _.union(this.defaultConfig.columnsExclude, this.tableConfig.columnsExclude),
         ...(this.category && { category: this.category })
       })
     },
@@ -190,6 +192,7 @@ export default {
         can: !this.$store.getters.currentOrgIsRoot,
         callback: actions.onCreate,
         dropdown: this.platformShortcuts,
+        onDropdownOpen: this.loadPlatforms,
         dropdownEmptyText: this.loadingPlatforms
           ? this.$t('Loading')
           : this.platformLoadFailed
@@ -201,6 +204,9 @@ export default {
     }
   },
   watch: {
+    showPlatform(visible) {
+      if (visible) this.loadPlatforms()
+    },
     reloadRevision() {
       this.reloadTable()
     },
@@ -219,12 +225,6 @@ export default {
     $route() {
       clearAssetPageContext(this)
     }
-  },
-  created() {
-    this.loadPlatforms()
-  },
-  activated() {
-    this.loadPlatforms()
   },
   deactivated() {
     clearAssetPageContext(this)

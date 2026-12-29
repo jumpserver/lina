@@ -477,7 +477,7 @@ export default {
     }
 
     &:has(> :is(a, span):hover)::before,
-    &:focus-visible::before,
+    &:focus-visible:not([data-shortcut-focus])::before,
     &:has(> a:is(.curSelectedNode, .curSelectedNode_Edit, .tmpTargetNode_inner))::before {
       content: '';
       position: absolute;
@@ -490,7 +490,7 @@ export default {
       pointer-events: none;
     }
 
-    &:focus-visible::before {
+    &:focus-visible:not([data-shortcut-focus])::before {
       box-shadow: inset 0 0 0 2px var(--el-color-primary);
     }
 
@@ -572,12 +572,12 @@ export default {
         }
 
         &:hover::before {
-          border-color: var(--el-color-primary);
+          border-color: var(--solid-primary-bg);
         }
 
         &:is([class*='checkbox_true'], [class*='_part'])::before {
-          border-color: var(--el-color-primary);
-          background: var(--el-color-primary);
+          border-color: var(--solid-primary-bg);
+          background: var(--solid-primary-bg);
         }
 
         &[class*='checkbox_true']:not([class*='_part'])::after {

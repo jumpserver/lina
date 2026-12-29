@@ -22,7 +22,7 @@
           {{ formatScope(selectedExecution.scope) }}
         </el-descriptions-item>
         <el-descriptions-item :label="$t('Duration')">
-          {{ formatDuration(selectedExecution.duration) }}
+          {{ formatDurationColumn(selectedExecution) }}
         </el-descriptions-item>
         <el-descriptions-item :label="$t('StartTime')">
           {{ formatDate(selectedExecution.date_start) }}
@@ -60,10 +60,12 @@
 </template>
 
 <script lang="jsx">
+import { formatDurationColumn } from '@/utils/common/duration'
 import GenericListTable from '@/layout/components/GenericListTable/index'
 import Dialog from '@/components/Dialog/index.vue'
 import { ActionsFormatter, DateFormatter } from '@/components/Table/TableFormatters'
 import OverflowTooltipFormatter from '@/components/Table/TableFormatters/OverflowTooltipFormatter.vue'
+import TriggerFormatter from '@/components/Table/TableFormatters/TriggerFormatter.vue'
 import { openTaskPage } from '@/utils/jms/index'
 import { toSafeLocalDateStr } from '@/composables/useDateTime'
 import { CLOUD_SYNC_ACTIONS } from '@/views/assets/Cloud/syncStatus'
@@ -202,7 +204,10 @@ export default {
           {
             prop: 'trigger',
             label: this.$t('TriggerMode'),
-            formatter: (row) => this.formatTrigger(row.trigger)
+            formatter: TriggerFormatter,
+            formatterArgs: {
+              getText: ({ cellValue }) => this.formatTrigger(cellValue)
+            }
           },
           {
             prop: 'scope',
@@ -275,7 +280,8 @@ export default {
           {
             prop: 'duration',
             label: this.$t('Duration'),
-            formatter: (row) => this.formatDuration(row.duration)
+            minWidth: '135px',
+            formatter: formatDurationColumn
           },
           {
             prop: 'actions',
@@ -292,6 +298,7 @@ export default {
               extraActions: [
                 {
                   name: 'Details',
+                  icon: 'action-record',
                   title: this.$t('Details'),
                   type: 'primary',
                   callback: ({ row }) => {
@@ -299,8 +306,8 @@ export default {
                   }
                 },
                 {
-                  name: 'View',
-                  title: this.$t('View'),
+                  name: 'log',
+                  title: this.$t('Log'),
                   type: 'primary',
                   callback: function (val) {
                     openTaskPage(val.row.id)
@@ -375,11 +382,7 @@ export default {
     formatDate(value) {
       return toSafeLocalDateStr(value)
     },
-    formatDuration(seconds) {
-      if (!seconds) return '-'
-      if (seconds < 60) return `${seconds.toFixed(1)}s`
-      return `${Math.floor(seconds / 60)}m ${Math.round(seconds % 60)}s`
-    },
+    formatDurationColumn,
     formatScope(scope) {
       if (!scope) return '-'
       const regions = scope.regions?.join(', ') || '-'

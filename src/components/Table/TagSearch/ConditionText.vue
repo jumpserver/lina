@@ -37,9 +37,10 @@ const terms = computed(() => {
       props.parts[i + 2]?.type === 'value'
     const length = matches ? 3 : 1
     const term = props.parts.slice(i, i + length)
-    // Saved summaries keep a single match between the key and value.
-    // Render unary operators before the key, with a neutral colon after it.
-    if (matches && ['startswith', 'exclude'].includes(term[1].match)) {
+    if (matches && term[1].excluded) {
+      // Keep the comparison between the key and value even when negated.
+      groups.push([{ match: 'exclude' }, ...term])
+    } else if (matches && term[1].match === 'startswith') {
       const [key, modifier, value] = term
       groups.push([modifier, key, { type: 'colon' }, value])
     } else {

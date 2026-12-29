@@ -156,7 +156,7 @@ export default {
         : {}
       const orGroups = groups.map((group) =>
         group.map((item) => ({
-          [this.getQueryKeyForOperator(item.key, item.operator)]: item.value
+          [this.getQueryKeyForOperator(item.key, item.operator, item.displayName)]: item.value
         }))
       )
       const keyword = 'search'
@@ -227,7 +227,7 @@ export default {
           }
         } else {
           const operator = condition.operator || this.getDefaultOperator(key, value)
-          const queryKey = this.getQueryKeyForOperator(key, operator)
+          const queryKey = this.getQueryKeyForOperator(key, operator, condition.displayName)
           if (field?.conjoined) {
             appendMergedValues(queryKey, value)
           } else if (!field?.custom && ['icontains', 'icontains_all'].includes(operator)) {
@@ -400,8 +400,11 @@ export default {
     hasExplicitLookup(key) {
       return key.includes('__') && !!lookupOperator(key)
     },
-    getQueryKeyForOperator(key, operator) {
+    getQueryKeyForOperator(key, operator, displayName) {
       const field = this.getOptionByKey(key)
+      if (field?.exactParam && displayName !== 'id' && ['exact', 'in'].includes(operator)) {
+        return field.exactParam
+      }
       if (field?.custom || (field && this.hasExplicitLookup(key))) return key
       const baseKey = this.getTagKeyFromQueryKey(key)
       return operator === 'exact' ? baseKey : baseKey + '__' + operator
@@ -474,7 +477,12 @@ export default {
       const choice = this.isFixedChoiceOption(field)
       const node = field?.tree && field.children.find((child) => child.value === value)
       if (condition.node && condition.node.id !== node?.id) return
-      const choices = editorField?.choiceNames?.labels
+      const choiceField = display
+        ? this.editorSchema.fields.find(
+            (item) => item.value === key && item.displayName === display.name
+          )
+        : editorField
+      const choices = choiceField?.choiceNames?.labels
       const labels = values.map((item) =>
         choices?.get(this.isBooleanOption(field) ? item.toLowerCase() : item)
       )
@@ -494,7 +502,7 @@ export default {
         ...(node && { node: { id: node.id, key: node.key, name: node.label } }),
         ...(display && { displayName: display.name }),
         label: display?.label || this.editorSchema?.labels.get(key) || field?.label || '',
-        valueLabel: choice || (editorField?.catalogue && labels.every(Boolean)) ? labels : []
+        valueLabel: choice || (choiceField?.catalogue && labels.every(Boolean)) ? labels : []
       }
     },
     canApplyConditions(conditions) {

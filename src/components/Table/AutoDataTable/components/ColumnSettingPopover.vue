@@ -37,7 +37,7 @@
         >
         <button
           type="button"
-          class="column-settings__close"
+          class="column-settings__close panel-close-button"
           :aria-label="$t('Close')"
           @click="close"
         >
@@ -54,6 +54,28 @@
           prefix-icon="Search"
         />
       </div>
+      <div class="column-settings__select">
+        <span class="column-settings__reset-wrap" v-button-tooltip:left="$t('RestoreDefault')">
+          <button
+            class="column-settings__reset"
+            type="button"
+            :aria-label="$t('RestoreButton')"
+            :disabled="!canRestore"
+            @click="restoreDefault"
+          >
+            <svg-icon icon-class="column-reset" aria-hidden="true" />
+          </button>
+        </span>
+        <el-checkbox
+          class="column-settings__all"
+          :model-value="allChecked"
+          :indeterminate="!allChecked && selectable.some((item) => item.checked)"
+          :disabled="!selectable.length"
+          @change="toggle(selectable, $event)"
+        >
+          {{ keyword ? $t('ColumnPreferences.SelectMatches') : $t('SelectAll') }}
+        </el-checkbox>
+      </div>
       <div
         ref="list"
         class="column-settings__list"
@@ -68,12 +90,18 @@
           :class="{ 'is-movable': item.movable, 'is-visible': item.checked }"
           :data-prop="item.prop"
         >
+          <ActionColumnHeader
+            v-if="item.prop === 'actions'"
+            class="column-option__actions"
+            :label="item.label"
+            aria-hidden="true"
+          />
           <button
-            v-if="item.movable"
+            v-else-if="item.movable"
             type="button"
             class="column-option__grip"
             :aria-label="$t('ColumnPreferences.Reorder', { name: item.label })"
-            v-button-tooltip="$t('ColumnPreferences.Reorder', { name: item.label })"
+            v-button-tooltip:left="$t('ColumnPreferences.Reorder', { name: item.label })"
             aria-keyshortcuts="ArrowUp ArrowDown"
             @keydown.up.stop.prevent="moveByKey(item.prop, -1, $event)"
             @keydown.down.stop.prevent="moveByKey(item.prop, 1, $event)"
@@ -105,7 +133,7 @@
             type="button"
             class="column-option__top"
             :aria-label="$t('ColumnPreferences.MoveToTop', { name: item.label })"
-            v-button-tooltip="$t('ColumnPreferences.MoveToTop', { name: item.label })"
+            v-button-tooltip:right="$t('ColumnPreferences.MoveToTop', { name: item.label })"
             @click="moveToTop(item.prop, $event)"
           >
             <svg-icon icon-class="column-move-to-top" />
@@ -117,7 +145,7 @@
             :class="{ 'is-pinned': item.pinned }"
             :aria-label="item.pinAction + ' · ' + item.label"
             :aria-description="item.pinned ? $t('ColumnPreferences.Pinned') : undefined"
-            v-button-tooltip="item.pinAction"
+            v-button-tooltip:right="item.pinAction"
             @click.stop="togglePin(item, $event)"
           >
             <svg-icon :icon-class="item.pinned ? 'list-pin-filled' : 'list-pin'" />
@@ -127,25 +155,6 @@
           {{ $t('ColumnPreferences.NoMatches') }}
         </div>
       </div>
-      <footer class="column-settings__footer">
-        <el-checkbox
-          class="column-settings__all"
-          :model-value="allChecked"
-          :indeterminate="!allChecked && selectable.some((item) => item.checked)"
-          :disabled="!selectable.length"
-          @change="toggle(selectable, $event)"
-        >
-          {{ keyword ? $t('ColumnPreferences.SelectMatches') : $t('SelectAll') }}
-        </el-checkbox>
-        <button
-          v-if="canRestore"
-          class="column-settings__reset"
-          type="button"
-          @click="restoreDefault"
-        >
-          {{ $t('RestoreButton') }}
-        </button>
-      </footer>
     </section>
   </el-popover>
 </template>
@@ -165,6 +174,7 @@ import { useI18n } from 'vue-i18n'
 import Sortable from 'sortablejs'
 import { eventBus } from '@/utils/vue/eventbus'
 import { focusDropdownSearch } from '@/utils/vue/dropdownSearch'
+import ActionColumnHeader from '../../ActionColumnHeader.vue'
 import { getPreferenceColumns, isColumnDraggable, reorderColumnsByHeader } from '../column-order'
 
 const props = defineProps({
@@ -516,14 +526,14 @@ $secondary-size: 11px;
     outline: 2px solid var(--el-color-primary);
   }
 
-  &__heading,
-  &__footer {
+  &__heading {
     display: flex;
     align-items: center;
     flex: none;
     gap: 8px;
-    min-height: 44px;
-    padding: 0 14px;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--el-border-color-lighter);
   }
 
   &__heading strong {
@@ -561,19 +571,14 @@ $secondary-size: 11px;
     width: 24px;
     height: 24px;
     font-size: 15px;
-
-    &:hover {
-      background: var(--el-fill-color-light);
-      color: var(--el-text-color-primary);
-    }
   }
 
   &__search {
     flex: none;
-    padding: 0 var(--dropdown-inset) 8px;
+    padding: 0 var(--dropdown-inset) 4px;
 
     :deep(.el-input__wrapper) {
-      height: calc(var(--column-row-height) - 2px);
+      height: 28px;
       padding: 0 9px;
       border-radius: var(--list-corner-radius, 4px);
       font-size: $content-size;
@@ -612,32 +617,46 @@ $secondary-size: 11px;
     color: var(--el-text-color-secondary);
   }
 
-  &__footer {
-    justify-content: space-between;
+  &__select {
+    display: grid;
+    flex: none;
+    grid-template-columns: $grip-width minmax(0, 1fr);
+    align-items: center;
+    column-gap: $row-gap;
     margin-inline: var(--dropdown-inset);
-    padding-inline: ($row-inset + $grip-width + $row-gap) calc(14px - var(--dropdown-inset));
-    border-top: 1px solid var(--el-border-color-lighter);
+    padding-inline-start: $row-inset;
+  }
+
+  &__reset-wrap {
+    display: flex;
   }
 
   &__reset {
-    justify-content: flex-end;
-    min-width: 65px;
-    min-height: 28px;
-    font-size: $secondary-size;
-    text-align: end;
-    line-height: 1.35;
+    width: $grip-width;
+    height: $grip-width;
+    font-size: 16px;
+    color: var(--el-text-color-placeholder);
+
+    &:enabled:is(:hover, :focus-visible) {
+      color: var(--el-color-primary);
+      background: var(--dropdown-item-bg);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+    }
   }
 
   &__all.el-checkbox {
     height: auto;
-    min-height: 28px;
+    min-height: var(--column-row-height);
     margin: 0;
     white-space: normal;
 
     :deep(.el-checkbox__label) {
       padding: 0 0 0 8px;
       color: var(--el-text-color-regular);
-      font-size: $secondary-size;
+      font-size: $content-size;
       font-weight: 400;
       line-height: 1.35;
     }
@@ -696,8 +715,16 @@ $secondary-size: 11px;
     border-radius: var(--list-corner-radius, 4px);
   }
 
+  &__actions {
+    justify-self: center;
+  }
+
+  & > &__actions,
   &__grip {
     color: var(--el-text-color-placeholder);
+  }
+
+  &__grip {
     cursor: grab;
     touch-action: none;
 

@@ -1,5 +1,6 @@
 <template>
   <el-popover
+    v-if="!source?.denied"
     ref="popover"
     v-model:visible="visible"
     :reference-el="menuAnchor"
@@ -90,7 +91,7 @@
             </button>
           </li>
           <li v-if="!options.length || !matches.length" class="label-filter__empty" role="status">
-            <span v-if="!loading">{{ $t(failed ? 'LoadFailed' : 'NoData') }}</span>
+            <span v-if="!loading">{{ $t('NoData') }}</span>
           </li>
         </ul>
       </div>
@@ -102,14 +103,13 @@
 import { computed, inject, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { autoUpdate } from '@floating-ui/dom'
 import { useLocale } from 'element-plus'
-import { useStore } from 'vuex'
 import { focusFromShortcut } from '@/components/Settings/inputModality'
 import { filterPopperOptions, menuReference } from '@/components/Table/actionMenu'
-import { columnChoices, loadColumnChoices } from '@/components/Table/columnFilters.js'
-import { protocolMatcher } from '@/components/Table/TagSearch/expression.js'
+import { catalogue } from '@/components/Table/AutoDataSearch/nameOptions.js'
 import LabelSearch from '@/components/Table/ListTable/TableAction/LabelSearch.vue'
 import { choiceIcon, choiceLogo } from '@/components/Table/TagSearch/fieldIcon'
 import { loadPlatformIcon } from '@/utils/jms/index'
+import { orderPlatformOptions } from '@/utils/jms/platformOrder'
 import {
   checkedFirst,
   focusDropdownSearch,
@@ -126,7 +126,6 @@ const props = defineProps({
 const emit = defineEmits(['change'])
 const isConditionBarEmpty = inject('isConditionBarEmpty', () => false)
 const { t: translateElement } = useLocale()
-const store = useStore()
 const popover = useTemplateRef('popover')
 const trigger = useTemplateRef('trigger')
 const menuAnchor = computed(() => {
@@ -139,69 +138,73 @@ const list = useTemplateRef('list')
 const popperOptions = filterPopperOptions({ alignEdges: true })
 const visible = ref(false)
 const loading = ref(false)
-const failed = ref(false)
 const query = ref('')
+const keyword = computed(() => query.value.trim())
+const source = computed(() => {
+  const remote = props.column.remoteFilter
+  return remote && catalogue(remote.source, props.listUrl)
+})
+const protocols = computed(() => props.column.remoteFilter?.source.kind === 'protocol_pairs')
+const platform = computed(() => props.column.remoteFilter?.source.kind === 'platform')
 const usingKeyboard = ref(false)
 const active = computed(() => !!(props.labelFilter?.selected.length || props.selected.length))
-const searchable = computed(
-  () =>
-    props.column.platformFilter ||
-    props.column.protocolFilter ||
-    props.column.filters?.some(({ value }) => typeof value !== 'boolean')
-)
+// Remote suggestions are only a sample. Count local choices before adding "All" or filtering.
+const searchable = computed(() => !!source.value || props.column.filters?.length >= 5)
 const items = computed(() => {
-  const items = columnChoices(props.column, store)
-  return new Map(items.map((item) => [String(item.value), item]))
+  if (!source.value) return props.column.filters || []
+  const rows = source.value.items.map(({ value, label, platformLogo }) => ({
+    value,
+    name: label,
+    text: label,
+    logo: platformLogo
+  }))
+  return platform.value ? orderPlatformOptions(rows) : rows
 })
-// An existing search may contain a platform name. Keep its selection when
-// adding another platform, and submit the catalogue IDs in selection order.
+// A new keyword replaces the ten suggestions, not the user's other selections.
 const selection = computed(() => {
-  const values = new Set()
-  for (const entry of props.selected) {
-    const key = String(entry)
-    const match =
-      items.value.get(key) ||
-      (props.column.platformFilter &&
-        Array.from(items.value.values()).find(
-          (item) => item.text.toLowerCase() === key.toLowerCase()
-        ))
-    if (match) values.add(match.value)
-  }
-  return values
+  const key = (value) => (platform.value ? String(value).toLowerCase() : String(value))
+  const byValue = new Map(items.value.map(({ value }) => [key(value), value]))
+  return new Set(props.selected.map((entry) => byValue.get(key(entry)) ?? entry))
 })
 const choices = computed(() => {
   const field = { value: props.column.prop, type: 'choice', listUrl: props.listUrl?.split('?')[0] }
-  return Array.from(items.value.values(), ({ text, value, platform }) => ({
-    text,
-    value,
-    platform,
-    icon: props.column.protocolFilter ? undefined : choiceIcon(field, value),
-    logo: platform
-      ? loadPlatformIcon(text, platform.type?.value || platform.type, platform.icon_url)
-      : props.column.protocolFilter
-        ? undefined
-        : choiceLogo(field, value),
-    checked: selection.value.has(value)
-  })).sort(checkedFirst)
+  const rows = [...items.value]
+  if (source.value && !keyword.value) {
+    for (const value of selection.value) {
+      if (!rows.some((row) => row.value === value)) {
+        rows.push({ value, text: props.column.remoteFilter.labels.get(value) ?? String(value) })
+      }
+    }
+  }
+  return rows
+    .map(({ text, value, logo }) => ({
+      text,
+      value,
+      platform: platform.value,
+      icon: protocols.value ? undefined : choiceIcon(field, value),
+      logo: platform.value
+        ? logo || loadPlatformIcon(text, text.toLowerCase())
+        : protocols.value
+          ? undefined
+          : choiceLogo(field, value),
+      checked: selection.value.has(value)
+    }))
+    .sort(checkedFirst)
 })
 const matches = computed(() => {
-  const term = query.value.trim().toLowerCase()
-  if (!term) return choices.value
-  if (props.column.protocolFilter) {
-    const matchesPair = protocolMatcher(term)
-    return choices.value.filter(({ text, value }) => matchesPair(value, text))
-  }
+  const term = keyword.value.toLowerCase()
+  if (!term || source.value) return choices.value
   return choices.value.filter(({ text, value }) =>
     [text, value].some((part) => String(part).toLowerCase().includes(term))
   )
 })
 const options = computed(() => {
-  if (loading.value || failed.value) return []
+  if (loading.value) return []
   // "All" clears the filter. Keep it first, outside the sortable search results.
   return [
     {
       text: translateElement('el.table.clearFilter'),
-      icon: props.column.protocolFilter ? undefined : 'nav-grid',
+      icon: protocols.value ? undefined : 'nav-grid',
       checked: !active.value
     },
     ...matches.value
@@ -214,6 +217,27 @@ watch(selection, () => {
 
 watch(query, () => {
   if (list.value) list.value.scrollTop = 0
+})
+
+watch([visible, source, keyword], ([shown, remote, term], _, onCleanup) => {
+  if (!shown || !remote) return
+  loading.value = true
+  let cancelled = false
+  async function load() {
+    await remote.load(term)
+    if (cancelled) return
+    loading.value = false
+    if (remote.keyword == null) visible.value = false
+  }
+  let timer
+  if (term) timer = setTimeout(load, 250)
+  else load()
+  onCleanup(() => {
+    cancelled = true
+    clearTimeout(timer)
+    remote.cancel()
+    loading.value = false
+  })
 })
 
 // Keep the menu aligned on layout changes, but dismiss it on table scroll.
@@ -261,9 +285,6 @@ async function open() {
   if (props.labelFilter) return
   query.value = ''
   usingKeyboard.value = false
-  failed.value = false
-  loading.value =
-    !!(props.column.platformFilter || props.column.protocolFilter) && !items.value.size
   await nextTick()
   if (!visible.value) return
   if (searchable.value) {
@@ -271,10 +292,6 @@ async function open() {
   } else {
     const initial = list.value?.querySelector('.is-active') || list.value?.querySelector('button')
     initial?.focus({ preventScroll: true })
-  }
-  if (loading.value) {
-    failed.value = !(await loadColumnChoices(props.column, store))
-    loading.value = false
   }
   if (list.value) list.value.scrollTop = 0
 }
@@ -302,9 +319,10 @@ function selectMatch(event) {
   select(matches.value[0])
 }
 
-function select({ value }) {
+function select({ value, text }) {
   // Both false and zero are valid choices.
   if (value == null) return applySelection([])
+  props.column.remoteFilter?.labels.set(value, text)
   if (!props.column.multiLookup) return applySelection([value])
   const next = new Set(selection.value)
   if (!next.delete(value)) next.add(value)

@@ -31,6 +31,14 @@ export default {
         object: null,
         activeMenu: 'Detail',
         url: '/api/v1/accounts/virtual-accounts/',
+        actions: {
+          hasDelete: false,
+          canUpdate: () =>
+            this.account.alias === '@USER' &&
+            !this.$store.getters.currentOrgIsRoot &&
+            this.$hasPerm('accounts.change_virtualaccount'),
+          updateRoute: 'VirtualAccountUpdate'
+        },
         submenu: [
           {
             title: this.$t('Basic'),

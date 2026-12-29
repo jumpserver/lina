@@ -1,11 +1,9 @@
 <template>
-  <el-popover
+  <TableInfoPopover
     v-if="row.session_policy"
     :title="$t('OnlineSessionPolicy.Title')"
-    placement="left"
     trigger="click"
     popper-class="session-policy-popover"
-    :width="380"
   >
     <template #reference>
       <el-button
@@ -24,17 +22,19 @@
         <dd>{{ item.value }}</dd>
       </template>
     </dl>
-  </el-popover>
+  </TableInfoPopover>
   <span v-else>{{ expiryText }}</span>
 </template>
 
 <script>
+import TableInfoPopover from '../TableInfoPopover.vue'
 import BaseFormatter from './base.vue'
 import { toSafeLocalDateStr } from '@/composables/useDateTime'
 import { getLangCode } from '@/i18n/utils'
 
 export default {
   name: 'SessionExpiryFormatter',
+  components: { TableInfoPopover },
   extends: BaseFormatter,
   computed: {
     isClient() {
@@ -116,39 +116,5 @@ export default {
 }
 .session-expiry-link :deep(> span) {
   gap: 5px;
-}
-.session-policy-info {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 10px 18px;
-  margin: 0;
-  font-size: 13px;
-  line-height: 20px;
-}
-.session-policy-info dt,
-.session-policy-info dd {
-  min-width: 0;
-  font-weight: 400;
-  overflow-wrap: anywhere;
-}
-.session-policy-info dt {
-  color: var(--el-text-color-regular);
-}
-.session-policy-info dd {
-  margin: 0;
-  color: var(--el-text-color-primary);
-  text-align: right;
-}
-</style>
-
-<style>
-.el-popover.session-policy-popover {
-  padding: 16px;
-}
-.session-policy-popover .el-popover__title {
-  margin-bottom: 12px;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 20px;
 }
 </style>

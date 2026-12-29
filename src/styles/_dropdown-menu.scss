@@ -35,6 +35,26 @@ $font-family:
   list-style: none;
 }
 
+@mixin info-panel {
+  @include panel;
+  @include colors;
+  display: flex;
+  flex-direction: column;
+  min-width: min(180px, calc(100vw - 16px));
+  padding: $padding-y $padding-x;
+  text-align: start;
+  color: var(--dropdown-text-color);
+  font-size: $font-size;
+
+  .el-popover__title {
+    @include heading(10px);
+    margin: 0;
+    color: var(--dropdown-muted-color);
+    font-weight: 400;
+    overflow-wrap: anywhere;
+  }
+}
+
 @mixin divider {
   height: 1px;
   margin: 5px 0;

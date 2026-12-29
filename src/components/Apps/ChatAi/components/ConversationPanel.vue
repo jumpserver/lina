@@ -7,7 +7,7 @@
       <div class="conversation-panel__label">
         <span>{{ t('ChatAIConversations') }}</span>
         <button
-          class="icon-button mobile-close"
+          class="icon-button mobile-close panel-close-button"
           :aria-label="t('Close')"
           v-button-tooltip="t('Close')"
           type="button"

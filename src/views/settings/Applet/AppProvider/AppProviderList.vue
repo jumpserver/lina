@@ -41,15 +41,7 @@ export default {
             }
           },
           load: {
-            formatterArgs: {
-              classChoices: {
-                '': 'success',
-                offline: 'fa fa-chain-broken text-danger',
-                critical: 'fa fa-bolt text-warning',
-                high: 'fa fa-exclamation-triangle text-info',
-                normal: 'fa fa-check text-primary'
-              }
-            }
+            formatterArgs: { statusLabel: true }
           },
           actions: {
             formatter: ActionsFormatter,

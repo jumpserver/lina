@@ -1,6 +1,28 @@
-// Escape restores the dropdown trigger. Tab focus still gets its normal outline.
-.el-dropdown [aria-haspopup='menu'][data-shortcut-focus]:focus {
-  outline: none;
+// Only the restored focus is quiet. Keep hover, selection, validation and real borders.
+[data-shortcut-focus]:focus {
+  &,
+  & + :is(.el-checkbox__inner, .el-radio__inner),
+  & ~ .el-switch__core,
+  &.el-color-picker .el-color-picker__trigger,
+  &.el-rate .el-rate__icon,
+  & .el-date-table-cell__text,
+  &.el-tree-node > .el-tree-node__content {
+    outline: none !important;
+  }
+
+  // Radio buttons draw their resting border with outline as well.
+  & + .el-radio-button__inner {
+    outline: var(--el-border) !important;
+    outline-offset: 0;
+  }
+
+  &.el-tabs__item {
+    box-shadow: none !important;
+  }
+}
+
+.el-segmented:has([data-shortcut-focus]:focus) .el-segmented__item-selected::before {
+  outline: none !important;
 }
 
 // Suppress lingering pointer outlines within the opted-in settings components.

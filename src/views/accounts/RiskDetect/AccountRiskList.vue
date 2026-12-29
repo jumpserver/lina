@@ -162,6 +162,8 @@ export default {
             label: vm.$t('Pending'),
             width: '120px',
             formatter: RiskHandleFormatter,
+            align: 'right',
+            headerAlign: 'left',
             el: {
               'show-overflow-tooltip': false
             }

@@ -6,7 +6,12 @@
     :heading="heading"
   >
     <keep-alive>
-      <component :is="config.activeMenu" :object="sessionData" @recalculated="onRecalculated" />
+      <component
+        :is="config.activeMenu"
+        :object="sessionData"
+        @recalculated="onRecalculated"
+        @terminated="$emit('reload-table')"
+      />
     </keep-alive>
   </GenericDetailPage>
 </template>
@@ -63,7 +68,7 @@ export default {
         ],
         getTitle: (row) => row.asset || row.id,
         hasActivity: true,
-        hasRightSide: false
+        actions: { hasUpdate: false, hasDelete: false }
       }
     }
   },

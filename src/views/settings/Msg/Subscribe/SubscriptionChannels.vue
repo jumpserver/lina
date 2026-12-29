@@ -170,8 +170,8 @@ export default {
   }
 
   &.is-selected .subscription-channel__check {
-    border-color: var(--el-color-primary);
-    background: var(--el-color-primary);
+    border-color: var(--solid-primary-bg);
+    background: var(--solid-primary-bg);
 
     &::after {
       @include mixin.checkbox-mark;

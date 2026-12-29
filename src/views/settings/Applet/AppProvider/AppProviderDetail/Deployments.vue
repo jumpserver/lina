@@ -17,6 +17,7 @@
 </template>
 
 <script lang="jsx">
+import TaskStatusFormatter from '@/components/Table/TableFormatters/TaskStatusFormatter.vue'
 import { ListTable, QuickActions } from '@/components'
 import TwoCol from '@/layout/components/Page/TwoColPage.vue'
 import { openTaskPage } from '@/utils/jms/index'
@@ -69,26 +70,10 @@ export default {
               row.app_name || this.$t(row.publication ? 'VirtualApp' : 'AppProviderDeployment')
           },
           status: {
+            quickFilter: true,
             label: this.$t('Status'),
-            width: '90px',
-            formatter: (row) => {
-              const typeMapper = {
-                pending: 'warning',
-                running: 'warning',
-                success: 'success',
-                successful: 'success',
-                failed: 'danger',
-                error: 'danger',
-                unknown: 'warning'
-              }
-              const status = row.status?.value || row.status
-              const label = row.status?.label || row.status
-              return (
-                <el-tag size="small" type={typeMapper[status] || 'info'}>
-                  {label}
-                </el-tag>
-              )
-            }
+            minWidth: '170px',
+            formatter: (row) => <TaskStatusFormatter row={row} cellValue={row.status} />
           },
           date_created: { minWidth: '150px' },
           date_start: { minWidth: '150px' },
@@ -101,8 +86,8 @@ export default {
               hasUpdate: false,
               extraActions: [
                 {
-                  name: 'View',
-                  title: this.$t('View'),
+                  name: 'output',
+                  title: this.$t('Output'),
                   type: 'primary',
                   can: ({ row }) => Boolean(row.task),
                   callback: ({ row }) => openTaskPage(row.task)

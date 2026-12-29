@@ -5642,7 +5642,6 @@
     "Attempts": "Các lần thử",
     "AttemptNumber": "STT",
     "StatusCode": "Trạng thái HTTP",
-    "DurationMs": "Thời gian (ms)",
     "Payload": "Nội dung",
     "AllEvents": "Tất cả sự kiện",
     "SelectedEvents": "Sự kiện đã chọn",
@@ -5808,5 +5807,6 @@
     "Title": "Bố cục điều hướng",
     "Sidebar": "Thanh bên",
     "Tabs": "Thẻ phía trên"
-  }
+  },
+  "ConnectViaProtocolInNewTab": "Kết nối với tài sản qua {protocol} trong thẻ mới"
 }

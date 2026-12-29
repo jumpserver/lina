@@ -13,6 +13,7 @@ import '@/styles/default-theme.scss'
 import '@/styles/index.scss' // global css
 import '@/styles/fonts/loadSans'
 import App from './App.vue'
+import { installInputModality } from '@/components/Settings/inputModality'
 import store from './store'
 import router from './router'
 import { eventBus, TOOLTIP_SHOW_DELAY } from './utils/const'
@@ -27,6 +28,7 @@ import createContextService from '@/libs/context'
 import { setupErrorHandler } from '@/libs/errors'
 import CookiePlugin from '@/libs/cookie'
 import ResourceActivity from '@/components/Apps/ResourceActivity'
+import { createDrawerLayer } from '@/components/Drawer/drawerLayer'
 import CopyButton from '@/components/Common/CopyButton/index.vue'
 import request from '@/utils/request'
 import { message } from '@/utils/vue/message'
@@ -106,6 +108,7 @@ async function initApp() {
   ElTooltip.props.hideAfter = { ...hideAfter, default: tooltipDelay(hideAfter.default) }
 
   const app = createApp(App)
+  installInputModality(app)
 
   // i18n helpers (set immediately to avoid undefined)
   const identityT = (key, ...rest) => {
@@ -134,6 +137,8 @@ async function initApp() {
     // 表格的溢出提示有独立的定位默认值。
     table: { tooltipOptions: { placement: 'bottom' } }
   })
+  // Templates use the kebab-case tag. The layer renders the original ElDrawer.
+  app.component('el-drawer', createDrawerLayer())
   app.use(CookiePlugin)
   app.use(createContextService({ router }))
 

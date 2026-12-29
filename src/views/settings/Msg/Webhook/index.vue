@@ -56,25 +56,13 @@ export default {
           },
           is_active: {
             width: '120px',
-            formatter: (row) => {
-              if (row.is_active) {
-                return (
-                  <el-tag size="small" type="success" disable-transitions>
-                    {vm.$t('Enabled')}
-                  </el-tag>
-                )
+            formatterArgs: {
+              getText: ({ row, cellValue }) => {
+                if (cellValue) return vm.$t('Enabled')
+                return row.disabled_reason
+                  ? `${vm.$t('Webhooks.AutoDisabled')} · ${row.disabled_reason}`
+                  : vm.$t('Disabled')
               }
-              const tag = (
-                <el-tag
-                  size="small"
-                  type={row.disabled_reason ? 'danger' : 'info'}
-                  disable-transitions
-                >
-                  {row.disabled_reason ? vm.$t('Webhooks.AutoDisabled') : vm.$t('Disabled')}
-                </el-tag>
-              )
-              if (!row.disabled_reason) return tag
-              return <el-tooltip content={row.disabled_reason}>{tag}</el-tooltip>
             }
           },
           actions: {

@@ -1,5 +1,5 @@
 import { autoUpdate, computePosition, flip, hide, offset, shift } from '@floating-ui/dom'
-import { TOOLTIP_SHOW_DELAY } from '../utils/const.js'
+import { TABLE_ACTION_TOOLTIP_SHOW_DELAY, TOOLTIP_SHOW_DELAY } from '../utils/const.js'
 
 const popupSelector =
   '.el-popper, .el-dialog, .el-drawer, .el-message-box, [role="dialog"], .x-tree-context-menu'
@@ -93,6 +93,7 @@ function positionTooltip(trigger, tooltip, placement) {
     preferRight && boundary.parentElement?.matches('.el-popper') ? boundary.parentElement : boundary
   const popup = preferRight || panel?.matches(popupSelector)
   const abovePanelItem = popup && !preferRight && placement === 'top'
+  const explicitSide = placement === 'left' || placement === 'right'
   const host = panel || document.body
   host.append(tooltip)
   async function update() {
@@ -113,7 +114,8 @@ function positionTooltip(trigger, tooltip, placement) {
       const right = clientWidth - rect.right - inset - gap
       const left = rect.left - inset - gap
       // Let long descriptions wrap on the requested side before switching sides.
-      const sideWidth = preferRight && right >= 120 ? Math.floor(right) : Math.max(left, right)
+      const autoWidth = preferRight && right >= 120 ? Math.floor(right) : Math.max(left, right)
+      const sideWidth = explicitSide ? { left, right }[placement] : autoWidth
       if (abovePanelItem) {
         // Long labels in the first row may extend past the dialog header.
         // Keep them above their pill and within the panel's horizontal edges.
@@ -133,7 +135,7 @@ function positionTooltip(trigger, tooltip, placement) {
         maxWidth = clientWidth - inset * 2
         maxHeight = Math.max(rect.top, clientHeight - rect.bottom) - inset - gap
       } else if (sideWidth >= 120) {
-        preferredPlacement = 'right'
+        preferredPlacement = explicitSide ? placement : 'right'
         // Line up with the field vertically, but clear the entire menu horizontally.
         reference = {
           contextElement: trigger,
@@ -152,7 +154,7 @@ function positionTooltip(trigger, tooltip, placement) {
           maxHeight = clientHeight - padding.top - padding.bottom
         }
       } else {
-        // Neither side can fit a readable line. Keep the field visible even on narrow screens.
+        // Keep the hint close to its own trigger when the panel meets the viewport edge.
         maxWidth = clientWidth - inset * 2
         maxHeight = Math.max(item.top, clientHeight - item.bottom) - inset - gap
       }
@@ -162,7 +164,14 @@ function positionTooltip(trigger, tooltip, placement) {
     const bounds = { boundary: outside ? [] : panel || [], padding }
     const middleware = [
       offset(gap),
-      flip({ ...bounds, crossAxis: false, fallbackAxisSideDirection: outside ? 'none' : 'end' }),
+      flip({
+        ...bounds,
+        crossAxis: false,
+        fallbackAxisSideDirection: outside ? 'none' : 'end',
+        // Keep an edge control's hint nearby when the viewport blocks that side.
+        fallbackPlacements:
+          outside && explicitSide && reference === trigger ? ['bottom', 'top'] : undefined
+      }),
       shift({ ...bounds, crossAxis: !outside }),
       hide({ boundary: panel || [] })
     ]
@@ -323,15 +332,21 @@ export function createButtonTooltip(hidden) {
     // A real mouse move supersedes the shortcut's pending focus event.
     if (trigger === active?.trigger && event.type !== 'pointermove') return keepOpen()
     if (option.overflow && trigger.scrollWidth <= trigger.clientWidth) return
+    // Row actions may attach their hint to a wrapper so disabled buttons work too.
+    const delay =
+      option.delay ??
+      (trigger.matches('.table-action-trigger, .table-action-btn')
+        ? TABLE_ACTION_TOOLTIP_SHOW_DELAY
+        : TOOLTIP_SHOW_DELAY)
     // Passing over another action on the same row should not replace the hint.
     if (!focus && active && inGap(event)) {
       clearTimeout(active.timer)
       active.timer = setTimeout(() => {
         if (trigger.matches(':hover') && options.has(trigger)) open(trigger, trigger, option, 0)
-      }, option.delay)
+      }, delay)
       return
     }
-    open(trigger, focus ? event.target : trigger, option, option.delay, focus)
+    open(trigger, focus ? event.target : trigger, option, delay, focus)
   }
 
   function open(trigger, target, option, delay, focus = false) {
@@ -409,7 +424,7 @@ export function createButtonTooltip(hidden) {
     const option = {
       content,
       shortcut: value?.shortcut,
-      delay: value?.delay ?? TOOLTIP_SHOW_DELAY,
+      delay: value?.delay,
       hideOnScroll: value?.hideOnScroll,
       placement: arg,
       cell: modifiers.cell,

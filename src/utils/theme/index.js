@@ -24,12 +24,16 @@ export function changeElementColor(themeColors, mode = 'light') {
         isDark ? 80 : 90
       )
       // Plain and transparent variants manage their own foreground/background states.
-      const filledButton = `.el-button--${key}:not(.is-plain):not(.is-text):not(.is-link):not(.is-dashed)`
+      const filledButton = `.el-button--${key}:not(.is-plain):not(.is-text):not(.is-link):not(.is-dashed):not(.table-action-btn)`
       const darkPrimary = isDark && key === 'primary'
       if (darkPrimary) {
         // A large solid fill needs less brightness than a link or an icon.
         // MessageBox may add a semantic class (e.g. danger) alongside primary.
-        colorsCssText += `${filledButton}:not(.el-button--danger, .el-button--warning, .el-button--success, .el-button--info) { --el-button-bg-color: var(--color-primary-light-1); }`
+        // Keep the 1px border for layout and let the fill show through in every state.
+        colorsCssText += `${filledButton}:not(.el-button--danger, .el-button--warning, .el-button--success, .el-button--info) {
+          --el-button-bg-color: var(--solid-primary-bg);
+          --color-border: transparent;
+        }`
       }
       colorsCssText =
         colorsCssText +
@@ -43,10 +47,8 @@ export function changeElementColor(themeColors, mode = 'light') {
           background-color: var(--button-interaction-bg, ${darkPrimary ? 'var(--el-color-primary-light-3)' : hoverColor})!important;
           border-color: var(--color-border)!important;
         }
-        .el-button--${key}.is-disabled:not(.is-plain):not(.is-text):not(.is-link):not(.is-dashed),
-        .el-button--${key}.is-disabled:not(.is-plain):not(.is-text):not(.is-link):not(.is-dashed):active,
-        .el-button--${key}.is-disabled:not(.is-plain):not(.is-text):not(.is-link):not(.is-dashed):focus,
-        .el-button--${key}.is-disabled:not(.is-plain):not(.is-text):not(.is-link):not(.is-dashed):hover {
+        ${filledButton}.is-disabled,
+        ${filledButton}.is-disabled:is(:active, :focus, :hover) {
           background-color: ${disabledColor}!important;
           border-color: var(--color-border);
         }

@@ -76,6 +76,7 @@ export default {
                 {
                   title: this.$t('BindResource'),
                   name: 'bind',
+                  primary: true,
                   callback: ({ row }) => {
                     this.selectedLabel = row
                   },

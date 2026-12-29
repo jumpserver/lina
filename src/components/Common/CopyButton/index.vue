@@ -53,6 +53,10 @@ export default {
 </script>
 
 <style scoped>
+.cell-action {
+  font-size: 14px;
+}
+
 .copy-button {
   display: inline-flex;
   flex: none;

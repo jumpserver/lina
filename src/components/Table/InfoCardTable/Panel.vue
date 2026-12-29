@@ -10,7 +10,7 @@
       </div>
       <div v-if="iActions.length !== 0" class="panel-actions" @click="handleClick($event)">
         <el-dropdown
-          popper-class="info-card-action-dropdown"
+          popper-class="info-card-action-dropdown action-dropdown"
           trigger="click"
           @command="handleAction"
         >
@@ -22,6 +22,8 @@
               <el-dropdown-item
                 v-for="action in iActions"
                 :key="action.name"
+                :class="action.class"
+                :divided="action.divided"
                 :command="action"
                 :disabled="action.disabled"
               >
@@ -40,6 +42,7 @@
 </template>
 
 <script>
+import { prepareActionMenu } from '../actionMenu'
 import InfoPanel from './Info.vue'
 
 export default {
@@ -113,7 +116,7 @@ export default {
       this.actions.forEach((a) => {
         mergedActions.set(a.id, { ...a })
       })
-      return Array.from(mergedActions.values())
+      return prepareActionMenu(Array.from(mergedActions.values()))
     }
   },
   mounted() {

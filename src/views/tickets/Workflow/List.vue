@@ -53,18 +53,7 @@ export default {
           active_version_number: { label: this.$t('WFVersion') },
           status: {
             sortable: false,
-            formatterArgs: {
-              classChoices: {
-                enabled: 'text-primary',
-                disabled: 'text-danger',
-                archived: 'text-muted'
-              },
-              faChoices: {
-                enabled: 'fa-check-circle',
-                disabled: 'fa-times-circle',
-                archived: 'fa-box-archive'
-              }
-            }
+            formatterArgs: { statusLabel: true }
           },
           actions: {
             formatterArgs: {
@@ -74,6 +63,7 @@ export default {
               extraActions: [
                 {
                   name: 'archive',
+                  type: 'danger',
                   icon: 'nav-archive',
                   title: this.$t('WFArchive'),
                   has: ({ row }) =>

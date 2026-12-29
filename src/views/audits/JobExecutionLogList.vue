@@ -10,7 +10,8 @@
 </template>
 
 <script lang="jsx">
-import StatusIcon from '@/components/Table/TableFormatters/StatusIcon.vue'
+import { taskStatusFormatterMeta } from '@/components/const'
+import { formatDurationColumn } from '@/utils/common/duration'
 import Page from '@/layout/components/Page'
 import { DrawerListTable } from '@/components'
 import { ActionsFormatter, DetailFormatter } from '@/components/Table/TableFormatters'
@@ -26,13 +27,12 @@ export default {
       tableConfig: {
         url: '/api/v1/audits/job-logs/',
         columnsShow: {
-          min: ['material', 'is_success'],
+          min: ['material', 'status'],
           default: [
             'creator_name',
             'material',
             'job_type',
-            'is_finished',
-            'is_success',
+            'status',
             'time_cost',
             'date_start',
             'actions'
@@ -42,6 +42,7 @@ export default {
           'creator_name',
           'material',
           'job_type',
+          'status',
           'is_finished',
           'is_success',
           'time_cost',
@@ -50,6 +51,7 @@ export default {
           'actions'
         ],
         columnsMeta: {
+          status: { ...taskStatusFormatterMeta, label: this.$t('Status') },
           creator_name: {
             formatter: DetailFormatter,
             formatterArgs: {
@@ -74,9 +76,8 @@ export default {
               hasClone: false,
               extraActions: [
                 {
-                  title: this.$t('View'),
+                  title: this.$t('Output'),
                   name: 'logging',
-                  icon: 'action-view',
                   can: true,
                   type: 'primary',
                   callback: ({ row }) => {
@@ -103,32 +104,10 @@ export default {
             }
           },
           time_cost: {
-            formatter: function (row) {
-              if (row.time_cost) {
-                return row.time_cost.toFixed(2) + 's'
-              }
-              return '-'
-            }
+            minWidth: '135px',
+            formatter: formatDurationColumn
           },
-          is_finished: {
-            formatter: (row) => {
-              if (row.is_finished) {
-                return <StatusIcon icon="tree-check" class="text-primary" />
-              }
-              return <StatusIcon icon="action-close" class="text-danger" />
-            }
-          },
-          is_success: {
-            formatter: (row) => {
-              if (!row.is_finished) {
-                return <StatusIcon icon="status-loading" />
-              }
-              if (row.is_success) {
-                return <StatusIcon icon="tree-check" class="text-primary" />
-              }
-              return <StatusIcon icon="action-close" class="text-danger" />
-            }
-          }
+          is_success: { formatterArgs: { booleanMode: 'execution' } }
         }
       },
       headerActions: {

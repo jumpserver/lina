@@ -40,6 +40,7 @@
   }
 
   :deep(.el-table__header thead > tr > th.el-table__cell),
+  :deep(.el-table--layout-auto .el-table__body > .el-table__body-header > tr::after),
   :deep(.el-table__body-header > tr > th.el-table__cell) {
     background-color: var(--list-table-header-bg-color);
   }
@@ -53,29 +54,34 @@
     }
   }
 
-  :deep(.el-table__body tr.el-table__row--striped > td.el-table__cell) {
+  // Paint the row once. Sticky cells and the trailing spacer inherit that same
+  // opaque color without waiting for Element Plus's delayed hover-row class.
+  :deep(.el-table__body tr.el-table__row > td.el-table__cell:not(.hover-cell)) {
+    background-color: inherit;
+    transition: none;
+  }
+
+  :deep(.el-table__body tr.el-table__row--striped) {
     background-color: var(--list-table-stripe-bg-color);
   }
 
-  :deep(.el-table__body tr.el-table__row:hover > td.el-table__cell),
-  :deep(.el-table__body tr.el-table__row.hover-row > td.el-table__cell) {
+  :deep(.el-table__body tr.el-table__row:is(:hover, .hover-fixed-row)) {
     background-color: var(--list-table-row-hover-bg-color);
   }
 
-  :deep(.el-table__body tr.el-table__row.selected-row > td.el-table__cell),
-  :deep(.el-table__body tr.el-table__row.current-row > td.el-table__cell) {
+  :deep(.el-table__body tr.el-table__row:is(.selected-row, .current-row)) {
     background-color: var(--list-table-selected-bg-color);
   }
 
-  :deep(.el-table__body tr.el-table__row.selected-row:hover > td.el-table__cell),
-  :deep(.el-table__body tr.el-table__row.selected-row.hover-row > td.el-table__cell),
-  :deep(.el-table__body tr.el-table__row.current-row:hover > td.el-table__cell),
-  :deep(.el-table__body tr.el-table__row.current-row.hover-row > td.el-table__cell) {
+  :deep(
+    .el-table__body tr.el-table__row:is(.selected-row, .current-row):is(:hover, .hover-fixed-row)
+  ) {
     background-color: var(--list-table-selected-hover-bg-color);
   }
 
-  :deep(td.el-table__cell:hover:has(button.label-container)) {
-    cursor: pointer;
+  // Keep a full-size connect button within a standard 40px row.
+  :deep(td.el-table__cell:has(.action-connect)) {
+    padding-block: 3px;
   }
 
   :deep(.el-table__body-wrapper > .el-scrollbar) {
@@ -148,7 +154,8 @@
     }
   }
 
-  :deep(.el-table--scrollable-y tr > .el-table__cell:last-child > .cell) {
+  // Keep the action header and button group centered when the scrollbar appears.
+  :deep(.el-table--scrollable-y tr > .el-table__cell:last-child:not(.action-column) > .cell) {
     padding-right: 20px;
   }
 

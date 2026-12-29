@@ -17,22 +17,21 @@
           :aria-label="$t('Actions')"
           :disabled="rows?.length === 0"
           class="confirm action"
+          :class="{ 'table-action-btn': !showLabels }"
           size="small"
           :type="showLabels ? 'primary' : ''"
         >
-          <svg-icon
-            icon-class="tree-check"
-            class="action-leading-icon"
-            :class="{ 'action-leading-icon--compact': !showLabels }"
-          />
+          <svg-icon icon-class="tree-check" class="action-leading-icon" />
           <span v-if="showLabels">{{ $t('Actions') }}</span>
           <svg-icon v-if="showLabels" icon-class="tree-chevron" class="dropdown-indicator" />
         </el-button>
         <template #dropdown>
           <el-dropdown-menu>
             <el-dropdown-item
-              v-for="item of actions"
+              v-for="item of iActions"
               :key="item.name"
+              :class="item.class"
+              :divided="item.divided"
               :command="item.name"
               :disabled="item.disabled"
             >
@@ -44,6 +43,7 @@
       <el-button
         v-button-tooltip="$tc('IgnoreAlert')"
         class="ignore action"
+        :class="{ 'table-action-btn': !showLabels }"
         :aria-label="$tc('IgnoreAlert')"
         size="small"
         :disabled="rows?.length === 0 || !$hasPerm('accounts.change_accountrisk')"
@@ -55,17 +55,14 @@
     </span>
     <el-button
       v-else
-      class="platform-status"
+      class="platform-status table-action-btn"
       v-button-tooltip="iLabel"
       size="small"
-      link
       :aria-label="iLabel"
       @click="showDetail"
     >
-      <span class="detail-icon">
-        <svg-icon v-if="iValue === '1'" icon-class="action-activate" class="color-primary" />
-        <svg-icon v-else icon-class="action-disable" />
-      </span>
+      <svg-icon v-if="iValue === '1'" icon-class="action-activate" class="color-primary" />
+      <svg-icon v-else icon-class="action-disable" />
     </el-button>
     <ReviewDraw
       v-model:visible="reviewDrawer"
@@ -80,6 +77,7 @@
 <script>
 import ProcessingDialog from '@/components/Dialog/ProcessingDialog.vue'
 import BaseFormatter from '@/components/Table/TableFormatters/base.vue'
+import { prepareActionMenu } from '@/components/Table/actionMenu'
 import { sleep } from '@/utils/common/time'
 import ReviewDraw from '@/views/accounts/RiskDetect/RiskHandlerFormatter/ReviewDrawer.vue'
 import { riskActions } from './const'
@@ -117,7 +115,7 @@ export default {
   },
   computed: {
     iActions() {
-      return this.getActions()
+      return prepareActionMenu(this.actions)
     },
     iValue() {
       if (this.cellValueIsLabelChoice()) {
@@ -263,27 +261,6 @@ export default {
   gap: 4px;
 }
 
-.action-leading-icon--compact {
-  font-size: 14px;
-}
-
-.action.el-button--small {
-  cursor: pointer;
-  padding: 1px 4px;
-
-  &.confirm {
-    .svg-icon {
-      color: var(--color-primary);
-    }
-  }
-
-  &.remove {
-    .svg-icon {
-      color: var(--color-danger);
-    }
-  }
-}
-
 .risk-handler--labeled {
   gap: 8px;
 
@@ -312,14 +289,6 @@ export default {
         transform: rotate(90deg);
       }
     }
-  }
-}
-
-.detail-icon {
-  margin-right: 3px;
-
-  .svg-icon {
-    font-size: 14px;
   }
 }
 

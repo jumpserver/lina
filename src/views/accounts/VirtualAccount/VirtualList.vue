@@ -41,7 +41,11 @@ export default {
                 hasDelete: false,
                 updateRoute: 'VirtualAccountUpdate',
                 canUpdate: ({ row }) => {
-                  return row.alias === '@USER'
+                  return (
+                    row.alias === '@USER' &&
+                    !this.$store.getters.currentOrgIsRoot &&
+                    this.$hasPerm('accounts.change_virtualaccount')
+                  )
                 }
               }
             }

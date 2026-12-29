@@ -102,6 +102,7 @@ export default {
             )
           },
           state: {
+            quickFilter: true,
             label: this.$t('State'),
             width: '60px',
             align: 'center',

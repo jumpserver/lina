@@ -147,6 +147,7 @@ export default {
                 },
                 {
                   name: 'connect',
+                  primary: true,
                   title: this.$t('Connect'),
                   type: 'primary',
                   order: 6,

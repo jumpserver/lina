@@ -26,6 +26,9 @@ export default {
           username: {
             label: this.$t('User')
           },
+          status: {
+            formatterArgs: { booleanMode: 'result' }
+          },
           actions: {
             has: false
           },

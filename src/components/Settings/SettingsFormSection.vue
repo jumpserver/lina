@@ -51,7 +51,7 @@ export default {
       if (!this.expanded) this.$emit('update:expanded', true)
     },
     highlightTitle() {
-      return highlightSetting(this.$refs.titleLabel)
+      return highlightSetting(this.$refs.titleLabel, this.$router)
     }
   },
   props: {

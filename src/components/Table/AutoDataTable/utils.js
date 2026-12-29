@@ -14,10 +14,12 @@ import {
 } from '@/components/Table/TableFormatters'
 import LabelsFormatter from '@/components/Table/TableFormatters/LabelsFormatter.vue'
 import { getDisplayValue } from '@/components/Table/TableFormatters/displayValue'
-import { columnMultiLookup, isProtocolFilter } from '../columnFilters.js'
+import { isBooleanField } from '@/components/Table/TableFormatters/booleanColumn'
+import { columnMultiLookup } from '../columnFilters.js'
 
 const textDisplayWidthCache = new Map()
 const primaryColumnNames = ['id', 'name']
+const idColumnPattern = /(?:^|_)id$/
 const compactColumnWidth = {
   min: 120,
   max: 180
@@ -28,6 +30,13 @@ const indexColumnWidth = '80px'
 
 function getColumnName(column) {
   return typeof column === 'object' ? column?.prop : column
+}
+
+function applyIdFormatter(col) {
+  // Keep links, secret viewers and action columns that also use an ID property.
+  if (!col.formatter && !col.type && idColumnPattern.test(col.prop)) {
+    col.formatter = CopyableFormatter
+  }
 }
 
 function getPlainTextValue(row, prop, cellValue) {
@@ -109,10 +118,7 @@ export function getColumnHeaderFloorWidth(col) {
   }
   const cellHorizontalPadding = 24
   const sortWidth = col.sortable ? 24 : 0
-  const filterWidth =
-    col.filters?.length || col.platformFilter || col.protocolFilter || col.prop === 'labels'
-      ? 18
-      : 0
+  const filterWidth = col.filters?.length || col.remoteFilter || col.prop === 'labels' ? 18 : 0
   const helpTipWidth = col.helpTip ? 18 : 0
   const pinWidth = 32
   return Math.ceil(
@@ -164,11 +170,10 @@ export function getAmountColumnWidth(col) {
 }
 
 export class TableColumnsGenerator {
-  constructor(config, meta, filters = {}, getProtocolOptions) {
+  constructor(config, meta, filters = {}) {
     this.config = config
     this.meta = meta
     this.filters = filters
-    this.getProtocolOptions = getProtocolOptions
   }
 
   // dynamicActionWidth() {
@@ -216,7 +221,9 @@ export class TableColumnsGenerator {
 
     for (let col of configColumns) {
       if (typeof col === 'object') {
-        col = this.setPlainTextFormatterIfNeed({ ...col })
+        col = { ...col }
+        applyIdFormatter(col)
+        col = this.setPlainTextFormatterIfNeed(col)
         this.addFilterIfNeed(col)
         columns.push(this.prepareAdaptiveColumn(col))
       } else if (typeof col === 'string') {
@@ -271,7 +278,11 @@ export class TableColumnsGenerator {
   }
 
   setPlainTextFormatterIfNeed(col) {
-    if (!this.config.plainTextCells || col?.prop === 'actions') {
+    if (
+      !this.config.plainTextCells ||
+      col?.prop === 'actions' ||
+      (col.formatter === CopyableFormatter && idColumnPattern.test(col.prop))
+    ) {
       return col
     }
     return {
@@ -282,12 +293,8 @@ export class TableColumnsGenerator {
   }
 
   generateColumnByName(name, col) {
+    applyIdFormatter(col)
     switch (name) {
-      case 'id':
-        if (!col.formatter) {
-          col.formatter = CopyableFormatter
-        }
-        break
       case 'name':
         col.formatter = DetailFormatter
         col.sortable = 'custom'
@@ -307,21 +314,25 @@ export class TableColumnsGenerator {
       case 'is_valid':
         col.label = i18n.t('Valid')
         col.formatter = ChoicesFormatter
-        col.formatterArgs = {
-          textChoices: {
-            true: i18n.t('Yes'),
-            false: i18n.t('No')
-          }
-        }
         break
+      // ReadOnlyField and SerializerMethodField have type "field" in OPTIONS.
       case 'is_active':
+      case 'is_expired':
+      case 'is_locked':
+      case 'is_success':
+      case 'is_finished':
+      case 'has_secret':
+      case 'is_superuser':
+      case 'is_org_admin':
+      case 'is_service_account':
+      case 'is_otp_secret_key_bound':
+      case 'mfa_enabled':
+      case 'mfa_force_enabled':
+      case 'can_public_key_auth':
+      case 'can_ukey_auth':
+      case 'is_face_code_set':
+      case 'has_public_keys':
         col.formatter = ChoicesFormatter
-        col.formatterArgs = {
-          textChoices: {
-            true: i18n.t('Active'),
-            false: i18n.t('Inactive')
-          }
-        }
         break
       case 'datetime':
       case 'date_start':
@@ -340,7 +351,7 @@ export class TableColumnsGenerator {
     switch (type) {
       case 'choice':
         col.sortable = 'custom'
-        col.formatter = DisplayFormatter
+        col.formatter = isBooleanField(meta) ? ChoicesFormatter : DisplayFormatter
         break
       case 'labeled_choice':
         col.sortable = 'custom'
@@ -378,6 +389,9 @@ export class TableColumnsGenerator {
   setDefaultFormatterIfNeed(col) {
     if (!col.formatter) {
       col.formatter = (row, column, cellValue) => {
+        if (typeof cellValue === 'boolean') {
+          return h(ChoicesFormatter, { col, row, cellValue })
+        }
         let value = getDisplayValue(cellValue)
         // Keep the empty placeholder on the column's text edge, like the
         // dedicated formatters, so it lines up with the header and values.
@@ -458,11 +472,8 @@ export class TableColumnsGenerator {
     }
 
     const fieldMeta = this.meta[col.prop] || {}
-    const isBooleanChoice =
-      Array.isArray(fieldMeta.choices) &&
-      fieldMeta.choices.length > 0 &&
-      fieldMeta.choices.every((item) => typeof item.value === 'boolean')
-    const isBooleanField = fieldMeta.type === 'boolean' || isBooleanChoice
+    const isBoolean = isBooleanField(fieldMeta)
+    if (isBoolean && !col.formatter) col.formatter = ChoicesFormatter
     const isIdField = col.prop === 'id' || String(col.prop || '').includes('_id')
     const isAmountField = isAmountColumn(col)
     const isExpandColumn = col.type === 'expand'
@@ -477,7 +488,7 @@ export class TableColumnsGenerator {
       col.width = configuredWidth || indexColumnWidth
       delete col.minWidth
       col.fitWidth = false
-    } else if (isBooleanField) {
+    } else if (isBoolean) {
       const configuredWidth = col.width ?? col.minWidth
       col.width = configuredWidth || `${getBooleanColumnWidth(col)}px`
       delete col.minWidth
@@ -512,7 +523,7 @@ export class TableColumnsGenerator {
       col.prop === 'actions' || col.type === 'selection' || isExpandColumn || isIndexColumn
     col.isCustomRender =
       col.isCustomRender ?? Boolean(col.formatter && typeof col.formatter !== 'function')
-    if (!isCompactColumn && !isBooleanField && !isAmountField && !isIdField) {
+    if (!isCompactColumn && !isBoolean && !isAmountField && !isIdField) {
       this.setDefaultWidthIfNeed(col)
     }
 
@@ -568,15 +579,22 @@ export class TableColumnsGenerator {
         value: typeof value === 'boolean' ? (value ? 'True' : 'False') : value
       }))
       col.sortable = false
-    } else if (col.prop === 'platform' && filter.operators?.includes('exact')) {
-      col.platformFilter = true
-    } else if (this.getProtocolOptions && isProtocolFilter(col.prop, filter)) {
-      col.protocolFilter = this.getProtocolOptions
     } else {
-      return col
+      // An empty filters array opts a relation column (e.g. roles) into the
+      // existing header menu. Suggestions for other fields stay in search.
+      const source =
+        filter.display_options?.find((option) => option.name === 'name')?.suggestions ||
+        filter.suggestions
+      if (!source) return col
+      const exact =
+        filter.operators?.includes('exact') &&
+        (source.kind === 'platform' || Array.isArray(col.filters))
+      if (!exact && source.kind !== 'protocol_pairs') return col
+      col.remoteFilter = { source, labels: new Map() }
     }
     col.multiLookup =
-      col.protocolFilter && filter.operators.includes('icontains_any')
+      col.remoteFilter?.source.kind === 'protocol_pairs' &&
+      filter.operators?.includes('icontains_any')
         ? 'csv'
         : columnMultiLookup(filter)
     col['column-key'] = col.prop

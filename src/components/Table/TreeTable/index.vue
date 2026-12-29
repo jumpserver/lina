@@ -126,6 +126,11 @@ import AutoDataZTree from '@/components/Tree/AutoDataZTree/index.vue'
 import { setUrlParam } from '@/utils/common/index'
 import { omitVueListeners, pickVueListeners } from '@/utils/vue'
 import TabTree from '../TabTree/index.vue'
+import {
+  SUGGESTION_LIMIT,
+  isSuggestionDenied,
+  suggestionRequestOptions
+} from '../AutoDataSearch/nameOptions'
 
 // Portrait tablets keep the tree beside the list with the navigation icons visible.
 const TREE_NARROW_VIEW = '(max-width: 719px)'
@@ -289,6 +294,7 @@ export default {
       filterTree: null,
       lastSelection: null,
       nodeMatches: [],
+      nodeLookupDenied: false,
       pendingTreeFilter: null,
       narrowView,
       compactTree: false,
@@ -338,6 +344,7 @@ export default {
     filterTree() {
       this.nodeRestore?.abort()
       this.nodeMatches = []
+      this.nodeLookupDenied = false
       this.lastSelection = null
     },
     'listSearch.enabled'(enabled) {
@@ -657,9 +664,30 @@ export default {
       const tree = this.filterTree
       const search = tree?.search || tree?.treeSetting?.search
       if (!search || !keyword) return
-      if (this.nodeRestore?.signal !== signal) this.nodeRestore?.abort()
-      const response = await search({ keyword, target: 'node', limit: 50, signal })
-      if (signal.aborted || this.filterTree !== tree) return
+      // Only the optional field lookup is silent. Restoring a saved tree
+      // selection still needs its original range to resolve duplicate names.
+      const restoring = this.nodeRestore?.signal === signal
+      if (!restoring) {
+        this.nodeRestore?.abort()
+        if (this.nodeLookupDenied) return false
+      }
+      let response
+      try {
+        response = await search({
+          keyword,
+          target: 'node',
+          limit: restoring ? 50 : SUGGESTION_LIMIT,
+          requestOptions: restoring ? undefined : suggestionRequestOptions,
+          signal
+        })
+      } catch (error) {
+        if (signal.aborted || this.filterTree !== tree) return false
+        if (restoring || !isSuggestionDenied(error)) throw error
+        this.nodeLookupDenied = true
+        this.nodeMatches = []
+        return false
+      }
+      if (signal.aborted || this.filterTree !== tree) return false
       this.nodeMatches = nodeSearchResults(
         Array.isArray(response) ? response : response?.results || response?.tree || [],
         keyword

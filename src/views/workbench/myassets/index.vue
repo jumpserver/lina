@@ -76,6 +76,7 @@ export default {
           extraActions: [
             {
               name: 'connect',
+              title: this.$t('Connect'),
               type: 'primary',
               can: ({ row }) => row.is_active,
               callback: ({ row }) => {
@@ -93,6 +94,8 @@ export default {
             {
               name: 'favor',
               type: 'info',
+              buttonStyle: { '--el-button-text-color': 'var(--el-color-info)' },
+              iconStyle: { fontSize: '14px' },
               title: ({ row }) =>
                 this.$t(this.getFavorite(row) ? 'RemoveFavorite' : 'FavoriteAssetDialogTitle'),
               can: ({ row }) => !this.pendingFavorites.has(row.id),
@@ -370,7 +373,7 @@ export default {
       }
     },
     updateAssetCustomAttr(row, col, oldValue, newValue) {
-      if (oldValue.toString() === newValue.toString()) {
+      if (String(oldValue ?? '') === String(newValue ?? '')) {
         return
       }
       const colProp = col.prop

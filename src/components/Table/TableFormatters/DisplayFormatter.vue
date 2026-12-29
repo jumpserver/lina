@@ -1,5 +1,8 @@
 <template>
-  <span v-if="status.icon" :class="status.classes">
+  <StatusLabel v-if="formatterArgs.statusLabel && cellValue" :status="cellValue">
+    {{ value }}
+  </StatusLabel>
+  <span v-else-if="status.icon" :class="status.classes">
     <StatusIcon :icon="status.icon" />
     {{ value }}
   </span>
@@ -7,6 +10,7 @@
 </template>
 
 <script setup>
+import StatusLabel from './StatusLabel.vue'
 import StatusIcon from './StatusIcon.vue'
 </script>
 

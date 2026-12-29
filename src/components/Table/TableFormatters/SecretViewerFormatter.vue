@@ -5,7 +5,7 @@
       :content="vaultUnavailable ? $tooltipText($t('VaultSecretUnavailableTip')) : currentValue"
       :disabled="!isShow && !vaultUnavailable"
     >
-      <pre class="text" style="cursor: pointer">{{ currentValue }}</pre>
+      <pre class="text">{{ currentValue }}</pre>
     </el-tooltip>
 
     <el-input
@@ -14,6 +14,7 @@
       v-model="realValue"
       class="text edit-input"
       size="small"
+      @keydown.esc.stop.prevent="cancelEdit"
       @blur="onEditBlur"
     />
 
@@ -65,8 +66,7 @@ export default {
           hasEdit: true,
           defaultShow: false,
           showActionsOnHover: true,
-          secretFrom: 'cellValue', // fromCellValue or api,
-          actionLeft: false
+          secretFrom: 'cellValue' // fromCellValue or api
         }
       }
     }
@@ -74,6 +74,7 @@ export default {
   data() {
     return {
       isEdit: false,
+      originalValue: '',
       realValue: this.cellValue,
       formatterArgs: Object.assign(this.formatterArgsDefault, this.col.formatterArgs || {}),
       isShow: false,
@@ -134,9 +135,6 @@ export default {
           showOnHover: this.formatterArgs.showActionsOnHover
         }
       ]
-      if (this.formatterArgs.actionLeft) {
-        actions.reverse()
-      }
       return actions.filter((action) => action.has)
     },
     currentValue() {
@@ -168,6 +166,7 @@ export default {
       clearTimeout(this.hideTimer)
       this.isShow = this.formatterArgs.defaultShow
       this.isEdit = false
+      this.originalValue = ''
       this.getIt = false
       this.vaultUnavailable = false
       this.realValue = this.formatterArgs.secretFrom === 'cellValue' ? this.cellValue : '--'
@@ -227,13 +226,20 @@ export default {
         return
       }
       if (!(await this.getAccountSecret())) return
+      this.originalValue = this.realValue
       this.isEdit = true
       this.$nextTick(() => {
         this.$refs.editInput?.focus()
       })
     },
+    cancelEdit() {
+      this.isEdit = false
+      this.realValue = this.originalValue
+      this.originalValue = ''
+    },
     confirmEdit() {
       this.isEdit = false
+      this.originalValue = ''
       this.$emit('input', this.realValue)
     },
     onEditBlur() {
@@ -269,6 +275,7 @@ export default {
 
 .secret-actions {
   display: inline-flex;
+  margin-inline-start: auto;
   flex-wrap: nowrap;
   scroll-margin-inline-end: calc(var(--trailing-actions-width, 0px) + 4px);
   align-items: center;

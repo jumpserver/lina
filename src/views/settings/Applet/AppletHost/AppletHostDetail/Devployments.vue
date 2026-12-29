@@ -12,6 +12,7 @@
 </template>
 
 <script lang="jsx">
+import TaskStatusFormatter from '@/components/Table/TableFormatters/TaskStatusFormatter.vue'
 import { ListTable, QuickActions } from '@/components'
 import { openTaskPage } from '@/utils/jms/index'
 import TwoCol from '@/layout/components/Page/TwoColPage.vue'
@@ -46,21 +47,10 @@ export default {
             sortable: 'custom'
           },
           status: {
+            quickFilter: true,
             label: this.$t('Status'),
-            formatter: (row) => {
-              const typeMapper = {
-                pending: 'success',
-                success: 'primary',
-                failed: 'danger',
-                unknown: 'warning'
-              }
-              const tp = typeMapper[row.status.value] || 'info'
-              return (
-                <el-tag size="small" type={tp}>
-                  {row.status.label}
-                </el-tag>
-              )
-            }
+            minWidth: '170px',
+            formatter: (row) => <TaskStatusFormatter row={row} cellValue={row.status} />
           },
           actions: {
             formatterArgs: {
@@ -69,8 +59,8 @@ export default {
               hasUpdate: false,
               extraActions: [
                 {
-                  name: 'View',
-                  title: this.$t('View'),
+                  name: 'output',
+                  title: this.$t('Output'),
                   type: 'primary',
                   callback: function (val) {
                     openTaskPage(val.row.task)

@@ -400,12 +400,6 @@ kbd.x-tree-tools__shortcut {
   @include mixin.search-shortcut-visibility;
 }
 
-@keyframes tree-ring-rotate {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 :is(.x-tree__body, .z-tree__body) {
   position: relative;
 

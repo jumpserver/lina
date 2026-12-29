@@ -401,7 +401,7 @@ const choiceIcons = {
   operations: operationIcons,
   job_type: jobIcons,
   origin: { manual: 'nav-user', system: 'list-settings' },
-  trigger: { manual: 'action-play', timing: 'nav-calendar' },
+  trigger: { manual: 'action-play', timing: 'nav-clock' },
   mode: { alternating_rotation: 'nav-key-reset', subscription: 'nav-bell' },
   backup_type: { email: 'nav-mail', object_storage: 'nav-server' },
   create_method: { blank: 'nav-log', vcs: 'nav-link' },
@@ -483,7 +483,7 @@ const choiceIcons = {
     long_time_password: 'nav-lock-clock',
     weak_password: 'nav-shield-alert',
     leaked_password: 'nav-shield-alert',
-    repeated_password: 'action-copy'
+    repeated_password: 'action-copy-object'
   }
 }
 

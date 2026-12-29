@@ -17,6 +17,14 @@ export function actionMenuProps(align, boundary) {
 export const bulkActionMenuProps = actionMenuProps('start')
 export const rowActionMenuProps = actionMenuProps('end')
 
+// A pointer-opened dropdown keeps focus on its trigger. Consume Escape
+// there so the same key does not also dismiss the surrounding drawer.
+export function closeMenuOnEscape(event, dropdown) {
+  if (event.currentTarget.getAttribute('aria-expanded') !== 'true') return
+  event.stopPropagation()
+  dropdown.handleClose()
+}
+
 // Align the menu to the visible icon or label, keeping the gap below the full hit area.
 export function menuReference(trigger, target) {
   if (!trigger || !target) return trigger
@@ -30,19 +38,45 @@ export function menuReference(trigger, target) {
   }
 }
 
-// Keep the configured order within each group.
+function isDeleteAction(action) {
+  return (
+    action.id === 'delete' || /^(delete(_\w+)?|(action|sync)?deleteSelected)$/i.test(action.name)
+  )
+}
+
+export function isDangerAction(action) {
+  return action.type === 'danger' || isDeleteAction(action)
+}
+
+// Use the same lead action on the row and its detail drawer. A preferred
+// action is a workflow choice, independent of Element Plus' button color.
+export function orderRowActions(actions) {
+  if (actions.length < 2) return actions
+  const available = actions.filter(
+    (item) => !item.disabled && !item.loading && !isDangerAction(item)
+  )
+  const first =
+    available.find((item) => item.primary) ||
+    available.find((item) => /^(edit|update)$/i.test(item.name)) ||
+    available.find((item) => !/^(clone|remove)$/i.test(item.name)) ||
+    available[0] ||
+    actions.find((item) => !isDangerAction(item)) ||
+    actions.find((item) => !isDeleteAction(item))
+  if (!first || first === actions[0]) return actions
+  return [first, ...actions.filter((item) => item !== first)]
+}
+
+// Group visible options only, so hidden actions never leave an orphan divider.
 export function prepareActionMenu(actions) {
   const edits = []
   const regular = []
   const removals = []
+  const danger = []
   const deletions = []
   for (const action of actions) {
-    if (
-      action.icon === 'action-delete' ||
-      action.name === 'delete' ||
-      action.name === 'SyncDeleteSelected'
-    ) {
-      deletions.push({ ...action, class: [action.class, 'is-danger'] })
+    if (isDangerAction(action)) {
+      const group = isDeleteAction(action) ? deletions : danger
+      group.push(action)
     } else if (action.icon === 'action-remove' || action.name === 'remove') {
       removals.push(action)
     } else if (action.name === 'actionUpdateSelected' || action.name === 'UpdateSelected') {
@@ -51,7 +85,13 @@ export function prepareActionMenu(actions) {
       regular.push(action)
     }
   }
-  return [...edits, ...regular, ...removals, ...deletions]
+  const normal = [...edits, ...regular, ...removals]
+  const destructive = [...danger, ...deletions].map((action, index) => ({
+    ...action,
+    class: [action.class, 'is-danger'],
+    divided: normal.length > 0 && index === 0
+  }))
+  return [...normal, ...destructive]
 }
 
 export function filterPopperOptions({

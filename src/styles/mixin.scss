@@ -136,7 +136,12 @@ $sidebar-row-inset: 2px;
   --el-button-active-bg-color: var(--el-button-hover-bg-color);
   --el-button-active-border-color: var(--el-button-hover-border-color);
 
-  &:not(.is-disabled, .is-loading):is(:hover, :focus-visible, :active, [aria-expanded='true']) {
+  &:not(.is-disabled, .is-loading):is(
+      :hover,
+      :focus-visible:not([data-shortcut-focus]),
+      :active,
+      [aria-expanded='true']
+    ) {
     color: var(--el-button-hover-text-color);
     background-color: var(--el-button-hover-bg-color);
     border-color: var(--el-button-hover-border-color);

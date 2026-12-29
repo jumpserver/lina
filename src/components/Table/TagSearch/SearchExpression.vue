@@ -85,8 +85,11 @@
         <div v-if="error" :id="menuId + '-error'" class="search-error" role="alert">
           {{ $tooltipText(error) }}
         </div>
-        <div v-if="loading && !items.length && !error" class="heading" role="status">
+        <div v-if="loadingChoices && !items.length && !error" class="heading" role="status">
           {{ $t('Loading') }}
+        </div>
+        <div v-else-if="emptySuggestions && !items.length && !error" class="heading" role="status">
+          {{ $t('NoData') }}
         </div>
         <template v-for="section in sections" :key="section.kind">
           <div v-if="section.offset || error" class="divider" role="presentation" />
@@ -170,6 +173,7 @@ import { autoUpdate, computePosition, flip, hide, offset, shift, size } from '@f
 import i18n from '@/i18n/i18n'
 import settings from '@/settings'
 import { clearSearchShortcut } from '@/components/Settings/searchShortcut'
+import { SUGGESTION_LIMIT } from '../AutoDataSearch/nameOptions'
 import { choiceIcon, choiceLogo, fieldIcon } from './fieldIcon'
 import { groupDraft, joinAtCaret } from './logic'
 import {
@@ -183,7 +187,7 @@ import {
   matchingModes,
   parseExpression,
   quoteValue,
-  protocolMatcher,
+  searchValue,
   tokenize
 } from './expression'
 
@@ -257,14 +261,63 @@ const context = computed(() => {
   return { ...clause, term, raw, pos }
 })
 
-const catalogue = computed(() => {
-  const { field, pos, valueStart } = context.value
-  if (focused.value && !dismissed.value && !composing.value && pos >= valueStart) {
+// The tokenizer resolves the comparison for exclusions before lookup.
+// A plain colon on a positive exact-only field still needs confirmation.
+function exactSource({ field, mode, symbol }) {
+  if (
+    field.catalogue &&
+    mode === 'exact' &&
+    symbol === '=' &&
+    matchingModes(field).some((item) => item.operator === 'exact')
+  ) {
     return field.catalogue
   }
+}
+const catalogue = computed(() => {
+  const { pos, valueStart, raw, term, field } = context.value
+  if (!focused.value || dismissed.value || composing.value || pos < valueStart) return
+  const source = exactSource(context.value)
+  if (!source || field.exclude) return source
+  // Selecting a field with an exclusion alternative can prefill "=" while
+  // the operator menu is still open. Wait for the user's choice.
+  if (
+    !raw &&
+    !term.or &&
+    !typedPrefix.value &&
+    acceptedPrefix.value !== valueStart &&
+    field.allowExclude !== false &&
+    props.schema.pairs.has(field.value)
+  ) {
+    return
+  }
+  return source
 })
-watch(catalogue, (source) => source?.load())
-const loading = computed(() => loadingChoices.value || !!catalogue.value?.pending)
+const emptySuggestions = computed(() => {
+  const source = catalogue.value
+  return (
+    source && !source.pending && !source.denied && source.keyword != null && !source.items.length
+  )
+})
+let suggestionTimer
+watch([catalogue, () => context.value.raw], ([source, raw], [previous]) => {
+  clearTimeout(suggestionTimer)
+  if (previous !== source) previous?.cancel()
+  if (!source || source.denied) return
+  const { field } = context.value
+  const keyword = searchValue(field, raw)
+  const exact = choiceFor(field, raw)
+  if (exact && (!field.protocolPairs || exact.label === keyword)) {
+    source.remember(exact)
+    return
+  }
+  if (!keyword) return source.load()
+  source.cancel()
+  suggestionTimer = setTimeout(() => source.load(keyword), 250)
+})
+onBeforeUnmount(() => {
+  clearTimeout(suggestionTimer)
+  catalogue.value?.cancel()
+})
 
 // Most choices come from OPTIONS. A lazy tree may need a server lookup for
 // nodes that have not yet been expanded. Typing must not change the sidebar.
@@ -280,10 +333,10 @@ async function lookup(field, keyword) {
   cancelLookup()
   const controller = new AbortController()
   pending = controller
-  loadingChoices.value = true
+  loadingChoices.value = !field.tree
   try {
-    await field.search(keyword, controller.signal)
-    return !controller.signal.aborted
+    const available = await field.search(keyword, controller.signal)
+    return available !== false && !controller.signal.aborted
   } catch {
     if (!controller.signal.aborted) error.value = i18n.t('LoadFailed')
     return false
@@ -313,7 +366,11 @@ function fieldLabel(key) {
 }
 
 function fieldPrefix(key, symbol = props.schema.defaultSymbols.get(key), label = fieldLabel(key)) {
-  const { prefix, separator } = fieldSyntax(symbol)
+  const excluded = symbol === '-'
+  const { prefix, separator } = fieldSyntax(
+    excluded ? props.schema.defaultSymbols.get(key) : symbol,
+    excluded
+  )
   return prefix + label + separator
 }
 
@@ -474,17 +531,16 @@ const suggestions = computed(() => {
       alternatives = candidates.filter((item) => item.kind === 'field')
     }
   }
-  const typedMode =
+  const modeSelected =
     field.catalogue &&
-    typedPrefix.value &&
-    (field.exclude || context.value.symbol !== ':' || mode !== 'exact')
+    (field.exclude || (typedPrefix.value && (context.value.symbol !== ':' || mode !== 'exact')))
   if (
     !keyword &&
     !term.or &&
     !raw &&
     terms.length === 1 &&
     acceptedPrefix.value !== valueStart &&
-    !typedMode
+    !modeSelected
   ) {
     const counterpart = field.allowExclude !== false && props.schema.pairs.get(field.value)
     const excludeMode = counterpart && {
@@ -530,10 +586,9 @@ const suggestions = computed(() => {
   if (field.tree && !raw) return []
   const results = []
   const multiple = canOr(field, mode)
-  const choices = field.children || field.suggestions
+  const choices = field.children || (catalogue.value && field.candidates)
   if (choices?.length) {
     const complete = choiceFor(field, raw)
-    const matchPair = field.protocolPairs && protocolMatcher(raw)
     if (
       complete &&
       raw &&
@@ -560,11 +615,7 @@ const suggestions = computed(() => {
         ) {
           continue
         }
-      } else if (
-        matchPair
-          ? !matchPair(child.value, label)
-          : !complete && !matches({ value: child.value, label }, raw)
-      ) {
+      } else if (!field.catalogue && !complete && !matches({ value: child.value, label }, raw)) {
         continue
       }
       results.push({
@@ -577,7 +628,7 @@ const suggestions = computed(() => {
         multiple,
         description: field.tree ? child.path : undefined
       })
-      if (field.tree && results.length >= 50) break
+      if (field.tree && results.length >= SUGGESTION_LIMIT) break
     }
   }
   return results.concat(alternatives)
@@ -602,7 +653,8 @@ const items = computed(() => {
     clauses[0].valueStart === draft.value.length &&
     caret.value === draft.value.length &&
     acceptedPrefix.value < 0
-  if (!error.value && !prefix) return rows
+  // Do not flash an empty suggestion popup during an optional permission check.
+  if (!error.value && (!prefix || catalogue.value?.denied || catalogue.value?.pending)) return rows
   return [
     ...rows,
     {
@@ -641,7 +693,7 @@ const open = computed(
     focused.value &&
     !dismissed.value &&
     !composing.value &&
-    (!!error.value || loading.value || items.value.length > 0)
+    (!!error.value || loadingChoices.value || emptySuggestions.value || items.value.length > 0)
 )
 watch(
   () => focused.value || !!draft.value,
@@ -713,6 +765,13 @@ function onInput() {
     const { selectionStart, selectionEnd } = editor
     let from = selectionStart
     let to = selectionEnd
+    // Replace only a parsed field separator. Names, quoted values and bare
+    // keywords may contain colons of their own. The caret stays in place.
+    for (const { field, symbol, valueStart } of parsed.value.clauses) {
+      if (field.exclude && symbol === '=' && /[:：]/u.test(draft.value[valueStart - 1])) {
+        draft.value = draft.value.slice(0, valueStart - 1) + '=' + draft.value.slice(valueStart)
+      }
+    }
     for (const { type, start, end } of parsed.value.highlights.slice().reverse()) {
       if (type !== 'join' || draft.value.slice(start, end).toLowerCase() !== 'all') continue
       draft.value = draft.value.slice(0, start) + 'OR' + draft.value.slice(end)
@@ -789,6 +848,7 @@ function choose(item) {
     acceptedPrefix.value = start + prefix.length
     replace(start, valueStart, prefix)
   } else if (item.kind === 'choice') {
+    context.value.field.catalogue?.remember(item)
     // Replace just the value at the caret. Only an explicit OR or comma
     // starts another value, and a new selection never toggles an old one.
     const space =
@@ -885,14 +945,45 @@ async function submit(text = draft.value) {
   // A pasted expression can be submitted before its display names have
   // resolved. Reuse any in-flight requests and ignore a superseded draft.
   if (text === draft.value) {
-    const requests = parsed.value.clauses
-      .map(({ field }) => field.catalogue)
-      .filter((source) => source && !source.namesOnly && !source.items)
-      .map((source) => source.load())
-    if (requests.length) {
-      await Promise.all(requests)
+    const missing = new Map()
+    for (const clause of parsed.value.clauses) {
+      const { field, terms } = clause
+      const source = exactSource(clause)
+      if (!source || source.namesOnly || source.denied) continue
+      for (const { text: raw } of terms) {
+        if (!raw) continue
+        const choice = choiceFor(field, raw)
+        if (choice) {
+          source.remember(choice)
+          continue
+        }
+        if (!missing.has(source)) missing.set(source, new Set())
+        missing.get(source).add(searchValue(field, raw))
+      }
+    }
+    if (missing.size) {
+      clearTimeout(suggestionTimer)
+      const current = (source) =>
+        draft.value === text &&
+        !dismissed.value &&
+        focused.value &&
+        parsed.value.clauses.some((clause) => exactSource(clause) === source)
+      await Promise.all(
+        [...missing].map(async ([source, keywords]) => {
+          for (const keyword of keywords) {
+            if (!current(source) || source.denied) return
+            await source.load(keyword)
+            const match = source.items.find((item) =>
+              [item.label, item.value].some(
+                (value) => String(value).toLowerCase() === keyword.toLowerCase()
+              )
+            )
+            if (match) source.remember(match)
+          }
+        })
+      )
       await nextTick()
-      if (draft.value !== text || dismissed.value) return
+      if (![...missing.keys()].every(current)) return
     }
   }
   let result = parseExpression(text, props.schema)

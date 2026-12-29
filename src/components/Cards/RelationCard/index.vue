@@ -44,9 +44,8 @@
           :disabled="iDisabled"
           v-button-tooltip="$t('Remove')"
           :aria-label="[$t('Remove'), obj.label].join(' · ')"
-          class="relation-remove-button"
+          class="relation-remove-button table-action-btn"
           size="small"
-          type="danger"
           plain
           @click="removeObject(obj)"
         >
@@ -448,6 +447,7 @@ export default {
 }
 
 .relation-item .relation-remove-button {
+  font-size: 14px;
   flex: none;
   width: 24px;
   height: 24px;

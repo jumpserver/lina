@@ -55,7 +55,7 @@
       </div>
       <button
         v-button-tooltip="isOpen && `${$t('Close')} (Esc)`"
-        class="search-dismiss"
+        class="search-dismiss panel-close-button"
         type="button"
         :aria-label="$t('Close')"
         aria-keyshortcuts="Escape"
@@ -932,10 +932,6 @@ export default {
     inset-block-start: var(--search-control-gap);
     inset-inline-end: var(--search-field-inset);
     font-size: 18px;
-
-    &:hover {
-      color: var(--el-text-color-regular);
-    }
   }
 
   .search-start,

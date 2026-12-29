@@ -454,18 +454,22 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
   @media (hover: hover) and (pointer: fine) {
     &:hover {
       background-color: var(--page-heading-hover-bg);
+
+      &::after {
+        border-top-color: var(--page-heading-title-color);
+      }
     }
   }
 
   &.is-active,
   &:active,
+  &:focus-visible,
   &[aria-expanded='true'] {
     background-color: var(--page-heading-hover-bg);
   }
 
-  &:focus-visible {
-    outline: 2px solid var(--el-color-primary);
-    outline-offset: -2px;
+  &:focus {
+    outline: none;
   }
 }
 
@@ -610,8 +614,8 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
   }
 
   &:focus-visible {
-    outline: 2px solid var(--el-color-primary);
-    outline-offset: -3px;
+    outline: none;
+    background-color: var(--page-heading-hover-bg);
     box-shadow: none;
   }
 

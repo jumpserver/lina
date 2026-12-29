@@ -455,12 +455,18 @@ export default {
   background: transparent;
   font: inherit;
   cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
 
   &::after {
     content: '';
     flex: none;
     border-inline: 3px solid transparent;
     border-top: 4px solid var(--el-text-color-secondary);
+  }
+
+  &:hover::after {
+    border-top-color: var(--page-heading-title-color);
   }
 
   &:hover,

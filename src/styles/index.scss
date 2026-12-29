@@ -54,9 +54,17 @@ html {
     var(--el-text-color-primary, #303133)
   );
   --page-heading-hover-bg: #f4f4f4;
+  --table-row-action-size: 28px;
+  --table-action-hover-bg: #edf0f4;
+  --table-action-fill: 10%;
+  --table-action-edge: 20%;
+  --table-action-hover-tint: 6%;
+  --table-action-pressed-tint: 15%;
   --dropdown-hover-bg: var(--sidebar-hover-bg);
   --dropdown-pressed-bg: rgb(128 128 128 / 22%);
   --button-pressed-overlay: linear-gradient(rgb(0 0 0 / 6%), rgb(0 0 0 / 6%));
+  --solid-primary-bg: var(--el-color-primary);
+  --solid-primary-text: #fff;
   height: 100%;
   box-sizing: border-box;
   background-color: var(--page-background-color, #fff);
@@ -69,6 +77,10 @@ html {
   &.dark {
     --page-heading-title-color: #fff;
     --page-heading-hover-bg: var(--el-fill-color-light);
+    --table-action-hover-bg: #35383f;
+    --table-action-fill: 14%;
+    --table-action-edge: 26%;
+    --solid-primary-bg: var(--color-primary-light-1);
   }
 }
 
@@ -494,16 +506,14 @@ input[type='file'] {
     line-height: var(--page-size-option-height);
     padding-inline: 8px;
     font-size: var(--table-pagination-font-size);
-
-    &.is-selected {
-      font-weight: 400;
-      color: color-mix(in srgb, var(--el-color-primary) 55%, var(--el-text-color-primary));
-    }
-
-    &.is-selected:not(.is-hovering, :active) {
-      background-color: color-mix(in srgb, var(--el-color-primary) 10%, var(--el-bg-color-overlay));
-    }
   }
+}
+
+.el-popper:is(.list-page-size-options, .settings-page-size-options)
+  .el-select-dropdown__item.is-selected:not(.is-disabled) {
+  color: var(--el-text-color-regular);
+  font-weight: 400;
+  background-color: var(--dropdown-item-bg);
 }
 
 // Only dropdown panels share the slim scrollbar. Table and tree viewports keep their own sizes.
@@ -532,6 +542,8 @@ input[type='file'] {
 .search-history-menu,
 .condition-bar__items,
 .column-settings__list,
+.table-info-popover__body,
+.account-info-popover .detail-content,
 .label-filter__list,
 .label-resources .resource-group__options,
 .x-tree-context-menu,
@@ -1072,7 +1084,7 @@ input[type='file'] {
         }
       }
 
-      & > div > span {
+      & > div > span:not(.cell-tag-strip) {
         text-overflow: ellipsis;
         overflow: hidden;
         white-space: nowrap;
@@ -1133,6 +1145,11 @@ input[type='file'] {
   font-size: 13px;
 }
 
+// Dark list links share the lead action's stroke and active page fill.
+html.dark .el-table__body .el-link {
+  --color-link: var(--el-color-primary);
+}
+
 a.el-link.el-link--info,
 a.el-link.el-link--default {
   color: var(--color-link) !important;
@@ -1155,6 +1172,68 @@ a.el-link.el-link--info.is-hover-underline:hover:after {
   font-size: 18px;
   font-weight: 400;
   line-height: 24px;
+}
+
+// Keep the previous drawer laid out so its scroll, form and tab state survive.
+.drawer-layer-covered {
+  visibility: hidden;
+  pointer-events: none;
+  // Descendants with their own transitions can outlive inherited visibility.
+  opacity: 0;
+  transition: none !important;
+}
+
+// Element Plus transitions "all", including visibility inherited from the
+// overlay. Restore a covered panel in the same frame as the outgoing panel.
+.el-drawer.rtl[data-drawer-layer] {
+  transition-property: transform, width;
+}
+
+.drawer-layer-nested {
+  // Vue still applies the fade classes for two frames without a transition.
+  // Match the normal mask, and leave non-modal drawers unmasked.
+  &.el-overlay:is(.el-drawer-fade-enter-from, .el-drawer-fade-leave-to) {
+    background-color: var(--el-overlay-color-lighter) !important;
+  }
+
+  // Swap panels in place instead of sliding a second sheet over the first.
+  &,
+  > .el-drawer.rtl {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  > .el-drawer.rtl {
+    min-width: 0 !important;
+    max-width: 100vw !important;
+    transform: none !important;
+
+    @media (max-width: 600px) {
+      min-width: 100vw !important;
+      > .el-drawer__dragger {
+        display: none;
+      }
+    }
+
+    @media (max-width: 719px) {
+      &.drawer--detail {
+        min-width: 100vw !important;
+      }
+    }
+  }
+}
+
+// Keep the touch target's center on screen even after inheriting full width.
+@media (min-width: 720px) and (any-pointer: coarse) {
+  .el-drawer.drawer.rtl > .el-drawer__dragger,
+  .drawer-layer-nested > .el-drawer.rtl > .el-drawer__dragger {
+    left: -10px;
+    width: 24px;
+
+    &::before {
+      left: 10px;
+    }
+  }
 }
 
 .el-drawer.rtl,
@@ -1199,8 +1278,8 @@ a.el-link.el-link--info.is-hover-underline:hover:after {
 
   html.dark & {
     box-shadow:
-      -1px 0 0 rgb(255 255 255 / 10%),
-      -6px 0 18px -5px rgb(0 0 0 / 50%);
+      -1px 0 0 var(--el-border-color),
+      -8px 0 20px -6px rgb(0 0 0 / 60%);
   }
 
   // Round the outer surfaces without clipping the dragger outside the drawer.
@@ -1274,6 +1353,22 @@ a.el-link.el-link--info.is-hover-underline:hover:after {
     &.is-danger {
       --el-dropdown-menuItem-hover-color: var(--el-color-danger);
     }
+  }
+}
+
+:is(.action-dropdown, .table-bulk-action-dropdown)
+  .el-dropdown-menu__item.is-danger:not(.is-disabled) {
+  --el-dropdown-menuItem-hover-color: var(--el-color-danger);
+  color: var(--el-color-danger);
+}
+
+:is(.table-row-action-dropdown, .table-bulk-action-dropdown)
+  .el-dropdown-menu__item.is-danger:not(.is-disabled):is(:hover, :focus-visible) {
+  background-color: var(--el-color-danger);
+  color: var(--el-color-white);
+
+  .dropdown-item__help {
+    color: inherit;
   }
 }
 
@@ -1444,6 +1539,32 @@ li.rmenu i.fa {
   align-items: center;
 }
 
+// Keep danger selections free to override the standard fill and border.
+html:where(.dark) .el-checkbox {
+  --el-checkbox-checked-bg-color: var(--solid-primary-bg);
+  --el-checkbox-checked-input-border-color: var(--solid-primary-bg);
+  --el-checkbox-input-border-color-hover: var(--solid-primary-bg);
+}
+
+html.dark .el-checkbox-button {
+  --el-checkbox-button-checked-bg-color: var(--solid-primary-bg);
+  --el-checkbox-button-checked-border-color: var(--solid-primary-bg);
+}
+
+// Element Plus draws the radio circle directly with the primary color.
+html.dark .el-radio {
+  --el-color-primary: var(--solid-primary-bg);
+}
+
+html.dark .el-radio-button {
+  --el-radio-button-checked-bg-color: var(--solid-primary-bg);
+  --el-radio-button-checked-border-color: var(--solid-primary-bg);
+}
+
+html.dark .el-switch {
+  --el-switch-on-color: var(--solid-primary-bg);
+}
+
 .el-checkbox__input {
   display: inline-flex;
   align-items: center;
@@ -1536,8 +1657,8 @@ li.rmenu i.fa {
     vertical-align: middle;
 
     &:checked {
-      border-color: var(--el-color-primary);
-      background-color: var(--el-color-primary);
+      border-color: var(--solid-primary-bg);
+      background-color: var(--solid-primary-bg);
 
       &::after {
         @include mixin.checkbox-mark;
@@ -1547,12 +1668,15 @@ li.rmenu i.fa {
 }
 
 // Esc restores focus to the opener. Keep the focus ring for keyboard navigation.
-.el-data-table--pointer :is(.table-action-trigger, .table-action-btn):focus,
+.el-data-table--pointer
+  :is(.table-action-trigger, .table-action-btn, .el-table__column-filter-trigger):focus,
 .table-action--pointer .table-action__toolbar .el-button:focus {
   outline: none;
 }
 
-.el-table td.el-table__cell .el-button:not(.is-link, .is-text, .is-circle, .is-round) {
+.el-table
+  td.el-table__cell
+  .el-button:not(.is-link, .is-text, .is-circle, .is-round, .table-action-btn) {
   border-radius: var(--list-corner-radius, 4px);
 }
 
@@ -1674,6 +1798,12 @@ li.rmenu i.fa {
       }
     }
 
+    &:not(.page-alert, .tab-page-alert) {
+      :is(.el-alert__close-btn, .sql-query-tip__close):is(:hover, :focus-visible) {
+        color: var(--el-text-color-secondary);
+      }
+    }
+
     // Center the control on the intersection of the two 1px border strokes.
     &:is(.page-alert, .tab-page-alert) > .el-alert__content > .el-alert__close-btn {
       top: 0;
@@ -1786,13 +1916,21 @@ html.dark .el-overlay:has(> .el-overlay-dialog, > .el-overlay-message-box) {
   }
 }
 
-// Only the hover surface changes. Override Element Plus' themed close icon
-// in both the shared Dialog and dialogs mounted directly by feature pages.
+// Drawer and custom panel buttons sit in the header flow, unlike dialog buttons.
+.el-drawer__close-btn,
+.panel-close-button {
+  position: relative;
+  min-width: 24px;
+  min-height: 24px;
+}
+
+// Only the hover surface changes. Override Element Plus' themed close icon.
 .el-dialog .el-dialog__headerbtn,
-.el-message-box .el-message-box__headerbtn {
+.el-message-box .el-message-box__headerbtn,
+.el-drawer .el-drawer__close-btn {
   &,
   &:is(:hover, :focus, :active) {
-    > :is(.el-dialog__close, .el-message-box__close) {
+    > :is(.el-dialog__close, .el-message-box__close, .el-drawer__close) {
       color: var(--el-text-color-secondary);
     }
   }
@@ -1801,7 +1939,8 @@ html.dark .el-overlay:has(> .el-overlay-dialog, > .el-overlay-message-box) {
 // Center the icon and the smaller hover surface without shrinking the hit area.
 .el-dialog__headerbtn,
 .el-message-box__headerbtn,
-.search-modal .search-dismiss {
+.el-drawer__close-btn,
+.panel-close-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1812,21 +1951,36 @@ html.dark .el-overlay:has(> .el-overlay-dialog, > .el-overlay-message-box) {
     stroke-linejoin: round;
     vector-effect: non-scaling-stroke;
   }
+}
 
-  &:is(:hover, :active)::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    margin: auto;
-    width: 24px;
-    height: 24px;
-    border-radius: var(--list-corner-radius, 4px);
-    background-color: var(--el-fill-color);
-    pointer-events: none;
-  }
+// Notices use a bare icon rather than a button wrapping the icon.
+.el-dialog__headerbtn,
+.el-message-box__headerbtn,
+.el-drawer__close-btn,
+.panel-close-button,
+.el-message__closeBtn,
+.el-notification__closeBtn,
+.el-alert:not(.page-alert, .tab-page-alert) .el-alert__close-btn:not(.is-customed),
+.sql-query-tip__close {
+  isolation: isolate;
 
-  &:active::before {
-    background-image: var(--button-pressed-overlay);
+  &:not(:disabled, .is-disabled, [aria-disabled='true']) {
+    &:is(:hover, :active, :focus-visible)::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      margin: auto;
+      width: 24px;
+      height: 24px;
+      border-radius: var(--list-corner-radius, 4px);
+      background-color: var(--el-fill-color);
+      pointer-events: none;
+    }
+
+    &:active::before {
+      background-image: var(--button-pressed-overlay);
+    }
   }
 }
 
@@ -1879,34 +2033,28 @@ html.dark .el-overlay:has(> .el-overlay-dialog, > .el-overlay-message-box) {
 }
 
 // Transparent button variants retain the component text colors.
-.el-button--primary:not(:where(.is-link, .is-text)),
-.el-button--primary:not(:where(.is-link, .is-text)) > span,
-.el-button--primary:not(:where(.is-link, .is-text)):hover,
-.el-button--primary:not(:where(.is-link, .is-text)):hover > span,
-.el-button--primary:not(:where(.is-link, .is-text)):focus,
-.el-button--primary:not(:where(.is-link, .is-text)):focus > span,
-.el-button--primary:not(:where(.is-link, .is-text)):active,
-.el-button--primary:not(:where(.is-link, .is-text)):active > span {
-  color: #fff;
+.el-button--primary:not(:where(.is-link, .is-text, .table-action-btn)) {
+  &,
+  &:is(:hover, :focus, :active) {
+    &,
+    > span {
+      color: var(--solid-primary-text);
+    }
+  }
 }
 
-.el-button--primary.is-plain {
+.el-button--primary.is-plain:where(:not(.table-action-btn)) {
   color: var(--color-primary);
   background-color: var(--el-color-primary-light-9);
   border-color: var(--el-color-primary-light-5);
 
-  > span {
-    color: inherit;
-  }
-
+  > span,
   i,
   .el-icon {
     color: inherit;
   }
 
-  &:hover:not(.is-disabled),
-  &:focus:not(.is-disabled, .table-first-action, :where(.el-data-table--pointer .table-action-btn)),
-  &:active:not(.is-disabled) {
+  &:is(:hover, :focus, :active):not(.is-disabled) {
     color: #fff;
     background-color: var(--color-primary);
     border-color: var(--color-primary);
@@ -1919,37 +2067,113 @@ html.dark .el-overlay:has(> .el-overlay-dialog, > .el-overlay-message-box) {
   }
 }
 
-// Row actions keep the same glyph and border in every pointer state.
-.el-button:is(.table-first-action, .table-action-btn):enabled:not(.is-disabled, .is-loading) {
-  @include mixin.table-action-button;
-
+// Share icon colors and hit areas without tinting inline text actions.
+:is(.el-button, a).table-action-btn {
+  --el-button-text-color: var(--el-text-color-regular);
   --el-button-hover-text-color: var(--el-button-text-color);
-  --el-button-hover-border-color: var(--el-button-border-color);
-  --button-pressed-overlay: linear-gradient(
-    color-mix(in srgb, currentColor 12%, transparent),
-    color-mix(in srgb, currentColor 12%, transparent)
-  );
+  --el-button-active-text-color: var(--el-button-text-color);
+  --el-button-bg-color: transparent;
+  --el-button-hover-bg-color: transparent;
+  --el-button-disabled-text-color: var(--el-text-color-disabled);
+  --el-button-disabled-bg-color: transparent;
+  --el-button-disabled-border-color: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--table-row-action-size);
+  height: var(--table-row-action-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--list-corner-radius, 4px);
+  color: var(--el-button-text-color);
+  background-color: transparent;
+  box-shadow: none;
+  font-size: 16px;
 
-  @each $type in primary, success, warning, danger, info {
-    &.el-button--#{$type} {
-      --el-button-text-color: var(--el-color-#{$type});
-      --el-button-bg-color: var(--el-color-#{$type}-light-9);
-      --el-button-border-color: var(--color-border, var(--table-control-border-color));
-      --el-button-hover-bg-color: var(--el-color-#{$type}-light-8);
-      border-color: var(--el-button-border-color);
+  &.is-compact {
+    --table-row-action-size: 25px;
+  }
+
+  .el-table__row &:where(:not(.is-text-action)) {
+    --action-surface: var(--el-table-bg-color, var(--el-bg-color));
+    --action-fill: color-mix(in srgb, currentColor var(--table-action-fill), var(--action-surface));
+    --action-edge: color-mix(in srgb, currentColor var(--table-action-edge), var(--action-surface));
+    --action-tint: 0%;
+    --action-bg: color-mix(in srgb, var(--action-fill), currentColor var(--action-tint));
+    --table-action-hover-bg: var(--action-bg);
+    --el-button-disabled-bg-color: var(--action-bg);
+    --button-pressed-overlay: none;
+    background-color: var(--action-bg);
+
+    // A stable edge keeps the button from appearing to grow on hover.
+    box-shadow: inset 0 0 0 1px var(--action-edge);
+    transition: background-color 100ms ease-out;
+
+    &:active {
+      transition-duration: 0s;
+    }
+
+    &:where(.more-action) {
+      --action-edge: var(--el-border-color);
+      --action-fill: var(--action-surface);
+    }
+
+    // Only compact rows use a 23px surface inside an odd-sized 25px hit area.
+    &:where(.is-compact, .table-actions-formatter.is-compact *) {
+      border: 1px solid transparent;
+      background-clip: padding-box;
+      border-radius: calc(var(--list-corner-radius, 4px) + 1px);
+
+      > :only-child {
+        margin: 0 1px 1px 0;
+        translate: 0.5px 0.5px;
+      }
     }
   }
 
-  @media (hover: none) {
-    &:hover:not(:active, :focus-visible) {
-      background-color: var(--el-button-bg-color);
-    }
+  // Custom table cells may render their icon buttons directly without ActionsFormatter.
+  &.is-lead-action,
+  :where(.cell, .input-button, .settings-list__action) > &:first-child {
+    --el-button-text-color: var(--el-color-primary);
+  }
+
+  &.el-button--danger {
+    --el-button-text-color: var(--el-color-danger);
   }
 
   > span,
+  .pre-icon,
   i,
   .el-icon {
     color: inherit;
+  }
+
+  &:is(:disabled, .is-disabled, .is-loading, [aria-disabled='true']) {
+    &,
+    &:is(:hover, :focus, :active) {
+      color: var(--el-button-disabled-text-color);
+      background-color: var(--el-button-disabled-bg-color);
+    }
+  }
+
+  &:not(:disabled, .is-disabled, .is-loading, [aria-disabled='true']) {
+    @media (hover: hover) {
+      &:hover {
+        --action-tint: var(--table-action-hover-tint);
+        background-color: var(--table-action-hover-bg);
+      }
+    }
+
+    // Keep the focus exception less specific than the pressed state.
+    &:where(:focus-visible:not([data-shortcut-focus]), [aria-expanded='true']) {
+      --action-tint: var(--table-action-hover-tint);
+      background-color: var(--table-action-hover-bg);
+    }
+
+    &:active {
+      --action-tint: var(--table-action-pressed-tint);
+      background-color: var(--table-action-hover-bg);
+    }
   }
 }
 
@@ -2069,6 +2293,10 @@ div.el-loading-parent--relative {
 
 .el-message {
   z-index: 999999 !important;
+
+  .el-message__closeBtn {
+    --el-message-close-hover-color: var(--el-message-close-icon-color);
+  }
 }
 
 .el-notification {
@@ -2093,6 +2321,7 @@ div.el-loading-parent--relative {
   }
 
   .el-notification__closeBtn {
+    --el-notification-close-hover-color: var(--el-notification-close-color);
     top: 14px;
   }
 }

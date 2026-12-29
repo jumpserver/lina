@@ -1,36 +1,20 @@
 import { ChoicesFormatter } from '@/components/Table/TableFormatters'
+import i18n from '@/i18n/i18n'
 import { openTaskPage } from '@/utils/jms/index'
 
 export const connectivityMeta = {
   formatter: ChoicesFormatter,
+  quickFilter: true,
   formatterArgs: {
-    faChoices: {
-      '-': '',
-      ok: 'fa-check-circle',
-      err: 'fa-times-circle',
-      auth_err: 'fa-times-circle',
-      rdp_err: 'fa-times-circle',
-      password_err: 'fa-times-circle',
-      openssh_key_err: 'fa-times-circle',
-      ntlm_err: 'fa-times-circle',
-      create_temp_err: 'fa-times-circle'
-    },
-    classChoices: {
-      ok: 'text-primary',
-      err: 'text-danger',
-      auth_err: 'text-danger',
-      rdp_err: 'text-danger',
-      password_err: 'text-danger',
-      openssh_key_err: 'text-danger',
-      ntlm_err: 'text-danger',
-      create_temp_err: 'text-danger'
+    statusLabel: true,
+    getKey({ cellValue }) {
+      // Connectivity.UNKNOWN uses '-' as its API value.
+      const value = typeof cellValue === 'object' ? cellValue?.value : cellValue
+      return value === '-' ? 'unknown' : value
     },
     getText({ cellValue }) {
-      if (cellValue?.value === '-' || cellValue?.value === 'unknown') {
-        return '-'
-      } else {
-        return cellValue?.label
-      }
+      const key = this.getKey({ cellValue })
+      return key === 'unknown' ? i18n.t('Unknown') : (cellValue?.label ?? key)
     }
   },
   width: '130px'
@@ -104,7 +88,6 @@ export const accountOtherActions = (vm) => {
         vm.account = row
         vm.iAsset = data
         vm.showUpdateSecretDialog = false
-        vm.accountCreateUpdateTitle = vm.$t('UpdateAccount')
         setTimeout(() => {
           vm.showUpdateSecretDialog = true
         })
@@ -140,7 +123,6 @@ export const accountOtherActions = (vm) => {
     {
       name: 'Test',
       title: vm.$t('VerifySecret'),
-      divided: true,
       can: ({ row }) =>
         !vm.$store.getters.currentOrgIsRoot &&
         vm.$hasPerm('accounts.verify_account') &&
@@ -165,7 +147,7 @@ export const accountOtherActions = (vm) => {
           !isDirectoryServiceAccount(row, vm)
         )
       },
-      type: 'primary',
+      type: 'danger',
       callback: ({ row }) => {
         vm.$axios
           .patch(`/api/v1/accounts/accounts/clear-secret/`, { account_ids: [row.id] })
@@ -195,8 +177,8 @@ export const accountOtherActions = (vm) => {
     {
       name: 'CopyToOther',
       title: vm.$t('CopyToAsset'),
+      icon: 'action-copy-object',
       type: 'primary',
-      divided: true,
       can: ({ row }) => {
         return (
           vm.$hasPerm('accounts.add_account') &&
@@ -208,7 +190,6 @@ export const accountOtherActions = (vm) => {
         return !vm.asset
       },
       callback: ({ row }) => {
-        vm.accountCreateUpdateTitle = vm.$t('CopyToOther')
         vm.accountOperationFlag = 'copy'
         vm.iAsset = vm.asset
         vm.account = row
@@ -231,7 +212,6 @@ export const accountOtherActions = (vm) => {
         return !vm.asset
       },
       callback: ({ row }) => {
-        vm.accountCreateUpdateTitle = vm.$t('MoveToOther')
         vm.accountOperationFlag = 'move'
         vm.iAsset = vm.asset
         vm.account = row

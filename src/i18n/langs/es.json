@@ -5640,7 +5640,6 @@
     "Attempts": "Intentos",
     "AttemptNumber": "N.º",
     "StatusCode": "Estado HTTP",
-    "DurationMs": "Duración (ms)",
     "Payload": "Contenido",
     "AllEvents": "Todos los eventos",
     "SelectedEvents": "Eventos seleccionados",
@@ -5806,5 +5805,6 @@
     "Title": "Diseño de navegación",
     "Sidebar": "Barra lateral",
     "Tabs": "Pestañas superiores"
-  }
+  },
+  "ConnectViaProtocolInNewTab": "Conectar al activo mediante {protocol} en una nueva pestaña"
 }

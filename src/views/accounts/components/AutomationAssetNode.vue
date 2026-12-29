@@ -24,8 +24,10 @@
             <el-button
               :disabled="$store.getters.currentOrgIsRoot"
               size="small"
+              class="table-action-btn"
+              :aria-label="$t('Remove')"
+              v-button-tooltip="$t('Remove')"
               style="float: right"
-              type="danger"
               @click="removeNode(node)"
             >
               <svg-icon icon-class="action-remove" />

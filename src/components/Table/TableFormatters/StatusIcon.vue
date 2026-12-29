@@ -1,10 +1,7 @@
 <template>
-  <span class="cell-status-icon" :class="status.classes">
-    <svg-icon
-      v-if="status.icon"
-      :icon-class="status.icon"
-      :class="{ spinning: status.icon === 'status-loading' }"
-    />
+  <span class="cell-status-icon" :class="[status.classes, { 'is-standalone': standalone }]">
+    <span v-if="status.icon === 'status-loading'" class="status-loading" aria-hidden="true" />
+    <svg-icon v-else-if="status.icon" :icon-class="status.icon" />
     <i v-else :class="['fa', icon]" />
   </span>
 </template>
@@ -44,7 +41,10 @@ export function splitStatusClasses(value) {
 
 export default {
   name: 'StatusIcon',
-  props: { icon: { type: String, required: true } },
+  props: {
+    icon: { type: String, required: true },
+    standalone: Boolean
+  },
   computed: {
     status() {
       if (!this.icon.includes('fa-')) return { icon: this.icon }
@@ -55,23 +55,26 @@ export default {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
+@use '@/components/Tree/XTree/toolbar' as treeToolbar;
+
 .cell-status-icon {
   display: inline-flex;
   flex: none;
   vertical-align: -0.15em;
   font-size: 14px;
-}
 
-@media (prefers-reduced-motion: no-preference) {
-  .spinning {
-    animation: status-spin 1s linear infinite;
+  &.is-standalone {
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
   }
 }
 
-@keyframes status-spin {
-  to {
-    transform: rotate(1turn);
-  }
+.status-loading {
+  @include treeToolbar.loading-ring;
+  margin: 1px;
 }
 </style>

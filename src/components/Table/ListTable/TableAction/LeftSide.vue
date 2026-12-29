@@ -212,7 +212,8 @@ export default {
         dropdownTitle: this.hasSelectedRows
           ? this.$t('BatchProcessing', { number: this.selectedRows.length })
           : '',
-        dropdown: cleanActions(prepareActionMenu(actions), true, {
+        prepareDropdown: prepareActionMenu,
+        dropdown: cleanActions(actions, true, {
           selectedRows: this.selectedRows,
           reloadTable: this.reloadTable
         }),

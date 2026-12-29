@@ -2,23 +2,27 @@
   <div>
     <el-dropdown
       ref="protocolMenu"
+      :virtual-triggering="!!menuAnchor"
+      :virtual-ref="menuAnchor || undefined"
       :disabled="!hasPerm"
       :popper-options="protocolMenuOptions"
+      :persistent="false"
+      :show-arrow="false"
       :show-timeout="0"
       class="action-connect"
-      placement="left-start"
+      :placement="menuAnchor ? 'bottom-end' : 'bottom-start'"
+      popper-class="account-protocol-menu"
+      max-height="min(298px, 45vh)"
       size="small"
-      trigger="hover"
-      type="primary"
+      :trigger="menuAnchor ? [] : 'hover'"
       @command="handleProtocolConnect"
       @visible-change="visibleChange"
     >
       <el-button
+        v-if="!menuAnchor"
         :aria-label="$t('Connect')"
-        class="table-action-btn"
-        plain
+        class="table-action-btn is-lead-action"
         size="small"
-        type="primary"
         :disabled="!hasPerm"
         @pointerenter="markPointerInteraction"
         @click="handleBtnConnect"
@@ -28,24 +32,20 @@
       </el-button>
 
       <template #dropdown>
-        <el-dropdown-menu>
-          <el-dropdown-item disabled>{{ $t('SelectProtocol') }}</el-dropdown-item>
-          <el-dropdown-item v-if="!protocols.length" disabled divided>
-            <span
-              v-if="protocolRequest"
-              class="protocol-spinner"
-              role="status"
-              :aria-label="$t('Loading')"
-            />
+        <el-dropdown-menu :aria-label="$t('SelectProtocol')">
+          <li class="protocol-heading" role="presentation">{{ $t('SelectProtocol') }}</li>
+          <li v-if="!protocols.length" class="protocol-status" role="status">
+            <span v-if="protocolRequest" class="protocol-spinner" :aria-label="$t('Loading')" />
             <span v-else>{{ protocolLoadFailed ? $t('LoadFailed') : $t('NoData') }}</span>
-          </el-dropdown-item>
+          </li>
           <el-dropdown-item
-            v-for="(protocol, index) in protocols"
-            :key="protocol.id"
+            v-for="protocol in protocols"
+            :key="protocol.id || protocol.name"
             :command="protocol.name"
-            :divided="index === 0"
+            :aria-label="$t('ConnectViaProtocolInNewTab', { protocol: protocol.name })"
           >
-            {{ protocol.name }}
+            <span>{{ protocol.name }}</span>
+            <svg-icon class="protocol-connect-icon" icon-class="action-connect-new-tab" />
           </el-dropdown-item>
         </el-dropdown-menu>
       </template>
@@ -59,32 +59,23 @@ import { markPointerInteraction } from '@/components/Settings/inputModality'
 
 import BaseFormatter from './base.vue'
 
-function alignProtocolDivider({ state }) {
-  const { reference, popper } = state.elements
-  const cell = reference.closest?.('td')
-  const divider = popper.querySelector('[role="separator"]')
-  if (!cell || !divider) return
-
-  // Layout offsets stay stable while the dropdown scales into view.
-  let dividerOffset = popper.clientTop
-  for (let el = divider; el && el !== popper; el = el.offsetParent) {
-    dividerOffset += el.offsetTop
-  }
-  const buttonOffset = reference.getBoundingClientRect().top - cell.getBoundingClientRect().top
-  state.modifiersData.popperOffsets.y -= buttonOffset + dividerOffset
-}
-
 const protocolMenuOptions = {
   modifiers: [
-    { name: 'alignProtocolDivider', enabled: true, phase: 'beforeMain', fn: alignProtocolDivider },
-    { name: 'flip', options: { fallbackPlacements: ['right-start'] } }
+    { name: 'offset', options: { offset: [0, 4] } },
+    {
+      name: 'flip',
+      options: { fallbackPlacements: ['bottom-end', 'top-start', 'top-end'], padding: 8 }
+    },
+    { name: 'preventOverflow', options: { padding: 8 } }
   ]
 }
 
 export default {
   name: 'AccountConnectFormatter',
   extends: BaseFormatter,
+  emits: ['close'],
   props: {
+    menuAnchor: { type: Object, default: null },
     formatterArgsDefault: {
       type: Object,
       default() {
@@ -120,11 +111,20 @@ export default {
   },
   computed: {
     hasPerm() {
-      return this.formatterArgs.can({ row: this.row, cellValue: this.cellValue })
+      const { can } = this.formatterArgs
+      return typeof can === 'function'
+        ? can({ row: this.row, cellValue: this.cellValue }) === true
+        : can === true
+    },
+    assetId() {
+      return this.formatterArgs.asset?.id || this.row.asset?.id
     }
   },
+  mounted() {
+    if (this.menuAnchor) this.$refs.protocolMenu.handleOpen()
+  },
   watch: {
-    'row.asset.id'() {
+    assetId() {
       this.protocols = []
       this.protocolRequest = null
       this.protocolLoadFailed = false
@@ -136,8 +136,9 @@ export default {
       window.open(url, '_blank')
     },
     visibleChange(visible) {
+      if (!visible && this.menuAnchor) this.$emit('close')
       if (visible && this.hasPerm) {
-        this.getProtocols(this.row.asset.id)
+        this.getProtocols(this.assetId)
       }
     },
     async handleBtnConnect() {
@@ -145,7 +146,7 @@ export default {
       if (!this.protocols.length) {
         const row = this.row
         this.connectPending = true
-        await this.getProtocols(this.row.asset.id)
+        await this.getProtocols(this.assetId)
         this.connectPending = false
         if (row !== this.row || !this.$refs.protocolMenu || !this.hasPerm) return
       }
@@ -179,58 +180,79 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.el-dropdown-menu {
-  min-width: 120px;
-  padding: 6px var(--dropdown-inset);
-
-  :deep(.el-dropdown-menu__item) {
-    justify-content: center;
-    min-height: 30px;
-    padding: 0 16px;
-    font-size: 13px;
-    line-height: 30px;
-  }
-
-  :deep(.el-dropdown-menu__item.is-disabled) {
-    cursor: default;
-    font-size: 12px;
-    font-weight: 400;
-    color: var(--el-text-color-primary);
-  }
-}
-
-.protocol-spinner {
-  width: 16px;
-  height: 16px;
-  box-sizing: border-box;
-  border: 2px solid var(--el-text-color-regular);
-  border-right-color: transparent;
-  border-radius: 50%;
-  animation: compact-loading-rotate 0.9s linear infinite;
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
-}
-
 :deep(.action-connect) {
-  cursor: pointer;
+  .svg-icon {
+    display: block;
+  }
+}
+</style>
 
-  .el-button {
-    display: inline-flex;
+<style lang="scss">
+@use '@/styles/dropdown-menu' as menu;
+@use '@/components/Tree/XTree/toolbar' as treeToolbar;
+
+.el-popper.el-dropdown__popper.account-protocol-menu {
+  @include menu.panel;
+  @include menu.colors;
+  --el-dropdown-menuItem-hover-color: var(--dropdown-text-color);
+  width: max-content;
+  min-width: min(180px, calc(100vw - 16px));
+  max-width: min(320px, calc(100vw - 16px));
+  text-align: start;
+  font-size: menu.$font-size;
+
+  .el-dropdown-menu {
+    padding: menu.$padding-y menu.$padding-x;
+  }
+
+  .protocol-heading {
+    @include menu.heading(10px);
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    color: var(--dropdown-muted-color);
+    background: var(--el-bg-color-overlay);
+    font-weight: 400;
+  }
+
+  .el-dropdown-menu__item,
+  .protocol-status {
+    display: flex;
     align-items: center;
-    justify-content: center;
-    width: 24px;
-    min-width: 24px;
-    height: 24px;
-    padding: 0;
-    line-height: 1;
-    font-size: 14px;
-    box-shadow: none;
+    justify-content: flex-start;
+    min-height: menu.$row-height;
+    padding: 0 10px;
+    font-size: menu.$font-size;
+    line-height: 20px;
+    color: var(--dropdown-text-color);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 
-    .svg-icon {
-      display: block;
+  .protocol-status {
+    color: var(--dropdown-muted-color);
+  }
+
+  .protocol-connect-icon {
+    flex: none;
+    margin-inline-start: auto;
+    margin-inline-end: 0;
+    font-size: 16px;
+    color: var(--dropdown-muted-color);
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .el-dropdown-menu__item {
+    gap: 12px;
+
+    &:is(:hover, :focus-visible) .protocol-connect-icon {
+      visibility: visible;
     }
+  }
+
+  .protocol-spinner {
+    @include treeToolbar.loading-ring;
   }
 }
 </style>

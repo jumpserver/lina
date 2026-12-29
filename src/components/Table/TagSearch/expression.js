@@ -46,7 +46,9 @@ function fieldAt(text, start, schema) {
       !field.exclude &&
       field.allowExclude !== false &&
       schema.pairs.get(field.value)
-    const invalid = (modifier && separator !== ':') || (modifier === '-' && !negative)
+    const invalid =
+      (modifier === '^' && separator !== ':') ||
+      (modifier === '-' && (!negative || separator === '^'))
     return {
       field: negative ? schema.names.get(negative.toLowerCase()) : field,
       symbol: modifier === '^' ? '^' : separator,
@@ -57,11 +59,10 @@ function fieldAt(text, start, schema) {
   }
 }
 
-// Prefix and exclusion signs precede the field. Only exact matches replace
-// the colon in the editable query. Applied conditions use a single icon.
-export function fieldSyntax(symbol) {
+// Negation is independent of the comparison selected for the reverse filter.
+export function fieldSyntax(symbol, excluded = false) {
   return {
-    prefix: symbol === '^' || symbol === '-' ? symbol : '',
+    prefix: excluded ? '-' : symbol === '^' ? '^' : '',
     separator: symbol === '=' ? '=' : ':'
   }
 }
@@ -81,24 +82,7 @@ function protocolValue(value) {
   return value.replace(/^(.+?)\s*(?:[-–—:：/]\s*|\s+)(\d+)$/u, '$1/$2')
 }
 
-// Match each part on the same endpoint, including partial name and port
-// combinations like "rd/38" for RDP/3389.
-export function protocolMatcher(text) {
-  const query = protocolValue(unquoteValue(text)).toLowerCase()
-  const [name, port] = query.split('/')
-  return (value, label) => {
-    if (port === undefined) {
-      return value.toLowerCase().includes(query) || label.toLowerCase().includes(query)
-    }
-    const [key, number] = value.split('/')
-    return (
-      number?.includes(port) &&
-      (key.toLowerCase().includes(name) || label.split('/')[0].toLowerCase().includes(name))
-    )
-  }
-}
-
-function searchValue(field, text) {
+export function searchValue(field, text) {
   const value = unquoteValue(text)
   return field.protocolPairs ? protocolValue(value) : value
 }
@@ -120,12 +104,15 @@ export function tokenize(text, schema) {
   let literalDepth = 0
   let error
   function begin(start, field = schema.keyword, symbol = ':', valueStart = start) {
+    const mode = modeFor(field, symbol)
     current = {
       start,
       block,
       field,
-      symbol,
-      mode: modeFor(field, symbol),
+      // A colon follows the reverse field's own capabilities, not the
+      // positive field's. Exact-only exclusions use "=" even for pasted text.
+      symbol: field.exclude && symbol === ':' && mode === 'exact' ? '=' : symbol,
+      mode,
       valueStart,
       terms: [{ start: valueStart }]
     }
@@ -376,7 +363,9 @@ export function parseExpression(text, schema) {
         return { error: 'SearchInvalidChoice', field, value: term.text }
       }
       // Suggestions whose names are already wire values preserve typed casing.
-      const value = field.catalogue?.namesOnly ? raw : String(choice?.value ?? raw)
+      const sameName =
+        field.catalogue?.namesOnly && raw.toLowerCase() === String(choice?.value).toLowerCase()
+      const value = sameName ? raw : String(choice?.value ?? raw)
       if (!validSearchValue(field, value)) {
         return {
           error: field.type === 'uuid' ? 'SearchInvalidUUID' : 'SearchInvalidExpression',
@@ -414,6 +403,7 @@ export function parseExpression(text, schema) {
       key,
       value: values.join(','),
       operator,
+      ...(field.exclude && schema.pairs.has(key) && { excluded: true }),
       ...((tokens.blocks || (logic[index].inner === 'OR' && tokens.clauses.length > 1)) && {
         logic: logic[index]
       }),
@@ -484,31 +474,35 @@ function conditionParts(condition, display, schema, single) {
     schema?.fields.find((item) => item.value === key && item.displayName === displayName)
   const name = (display ? label : variant?.label || schema?.labels.get(key)) || key
   const labels = valueLabels(valueLabel)
-  if (display && choice && labels.length === 1 && labels[0] === name) {
+  const negative =
+    (display && excluded) || (schema?.pairs.has(key) && schema.byKey.get(key)?.exclude)
+  if (display && !negative && choice && labels.length === 1 && labels[0] === name) {
     return [{ type: 'value', text: name }]
   }
-  const negative = (display && excluded) || schema?.defaultSymbols.get(key) === '-'
   const { prefix, separator: tail } = fieldSyntax(
-    negative ? '-' : fieldSymbol(key, operator, choice)
+    fieldSymbol(key, operator, choice && !negative),
+    negative
   )
   const separator = display ? (tail === ':' ? ': ' : ' = ') : tail
-  const match = negative
-    ? 'exclude'
-    : operator === 'startswith'
+  const match =
+    operator === 'startswith'
       ? 'startswith'
       : ['in', 'exact'].includes(operator)
         ? 'exact'
         : 'icontains'
   const repeat = operator === 'icontains_all'
   const values = display ? displayValues(condition) : String(value).split(',')
-  const choiceLabels = schema?.names.get(key.toLowerCase())?.choiceNames?.labels
+  const choiceLabels = (variant || schema?.names.get(key.toLowerCase()))?.choiceNames?.labels
   const comma = !single && condition.logic?.inner !== 'OR'
   const join = repeat ? ' AND ' : comma ? ',' : ' OR '
   for (const [index, item] of values.entries()) {
     if (index) parts.push({ type: 'join', text: join })
     if (key !== 'search' && (!index || repeat || condition.repeatField)) {
       if (prefix) parts.push({ type: 'operator', text: prefix, modifier: true })
-      parts.push({ type: 'key', text: name }, { type: 'operator', text: separator, match })
+      parts.push(
+        { type: 'key', text: name },
+        { type: 'operator', text: separator, match, ...(negative && { excluded: true }) }
+      )
     }
     const text = choiceLabels?.get(item) ?? item
     parts.push({

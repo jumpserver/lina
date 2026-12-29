@@ -10,6 +10,7 @@
 </template>
 
 <script lang="jsx">
+import { taskStatusFormatterMeta } from '@/components/const'
 import StatusIcon from '@/components/Table/TableFormatters/StatusIcon.vue'
 import { GenericListTable } from '@/layout/components'
 import { ActionsFormatter, DetailFormatter } from '@/components/Table/TableFormatters'
@@ -33,7 +34,7 @@ export default {
           'asset',
           'account',
           'date_finished',
-          'is_success',
+          'status',
           'verification_status',
           'error',
           'actions'
@@ -75,19 +76,9 @@ export default {
               }
             }
           },
-          is_success: {
-            label: this.$t('Success'),
-            formatter: (row) => {
-              if (row.status === 'pending') {
-                return <StatusIcon icon="status-loading" />
-              }
-              if (row.is_success) {
-                return <StatusIcon icon="action-activate" class="text-primary" />
-              }
-              return <StatusIcon icon="status-failure" class="text-danger" />
-            }
-          },
+          status: { ...taskStatusFormatterMeta, label: this.$t('Status') },
           verification_status: {
+            quickFilter: true,
             label: this.$t('Test'),
             formatter: (row) => {
               if (row.verification_status === 'pending') {

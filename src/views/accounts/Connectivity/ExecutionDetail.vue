@@ -93,6 +93,7 @@ export default {
       return [
         {
           name: 'report',
+          icon: 'nav-report',
           title: this.$t('Report'),
           type: 'primary',
           callback: () => {
@@ -101,10 +102,11 @@ export default {
         },
         {
           name: 'refresh',
+          icon: 'action-retry',
           title: this.$t('Refresh'),
           callback: () => this.$refs.detailPage.loadObject()
         },
-        { name: 'log', title: this.$t('Log'), callback: this.openLog }
+        { name: 'log', icon: 'nav-log', title: this.$t('Log'), callback: this.openLog }
       ]
     },
     submenu() {

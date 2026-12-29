@@ -111,7 +111,7 @@ export default {
                   name: 'execute',
                   title: this.$t('Execute'),
                   type: 'primary',
-                  order: 1,
+                  primary: true,
                   can: ({ row }) =>
                     row.is_active && this.$hasPerm(configForRow(row).executePermission),
                   callback: async ({ row }) => {

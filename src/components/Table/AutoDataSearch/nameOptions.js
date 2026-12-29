@@ -1,117 +1,114 @@
 import { shallowReactive } from 'vue'
 import { loadPlatformIcon } from '@/utils/jms/index'
 import request from '@/utils/request'
-import { isProtocolFilter } from '../columnFilters.js'
 
-// Keep suggestions local to the current list. Do not turn a text filter into
-// a fixed choice or fetch a catalogue for every keystroke.
-function catalogue(fetchOptions, namesOnly = false) {
+export const SUGGESTION_LIMIT = 10
+export const suggestionRequestOptions = {
+  disableFlashErrorMsg: true,
+  skipAuthFailure: true,
+  skipUserConfirmation: true
+}
+
+export function isSuggestionDenied(error) {
+  return [401, 403, 412].includes(error?.response?.status)
+}
+
+// The list URL carries scope (e.g. the current folder or node). A different
+// resource supplies its own endpoint and must not inherit those filters.
+export async function loadSuggestions(meta, url, keyword = '', signal) {
+  const target = meta?.url || url
+  if (!meta?.value || typeof target !== 'string' || !target.startsWith('/api/v1/')) return []
+  const endpoint = new URL(target, window.location.origin)
+  if (!endpoint.pathname.startsWith('/api/v1/')) return []
+  const params = { ...meta.params, limit: SUGGESTION_LIMIT, option_search: keyword }
+  for (const key of [...Object.keys(params), 'offset']) endpoint.searchParams.delete(key)
+  const data = await request.get(endpoint.pathname + endpoint.search, {
+    params,
+    signal,
+    ...suggestionRequestOptions
+  })
+  const rows = data?.results ?? data
+  if (!Array.isArray(rows)) return []
+  return rows.slice(0, SUGGESTION_LIMIT).flatMap((row) => {
+    const value = row?.[meta.value]
+    if (value == null || value === '') return []
+    const item = { value, label: String((meta.label && row[meta.label]) || value) }
+    if (meta.kind === 'platform') {
+      item.platformLogo = loadPlatformIcon(item.label, item.label.toLowerCase())
+    }
+    return [item]
+  })
+}
+
+// Scope results to one field on one list. Keep selected translations available
+// to the expression parser when the next OR term replaces the ten visible rows.
+export function catalogue(meta, url) {
+  let controller
   const source = shallowReactive({
-    namesOnly,
-    items: null,
+    namesOnly: !meta.label || meta.label === meta.value,
+    items: [],
+    selected: new Map(),
+    remember({ value, label }) {
+      const key = String(value)
+      if (!source.selected.has(key)) source.selected.set(key, { value, label })
+    },
+    denied: false,
+    keyword: null,
     pending: null,
-    failed: false,
-    load() {
-      if ((!source.items || source.failed) && !source.pending) {
-        source.failed = false
-        source.pending = fetchOptions()
-          .then((items) => {
-            source.items = items
-          })
-          .catch(() => {
-            // An unavailable catalogue must still allow free text.
-            source.failed = true
-            source.items = []
-          })
-          .finally(() => {
-            source.pending = null
-          })
-      }
+    cancel() {
+      controller?.abort()
+      source.pending = null
+      source.keyword = null
+      if (source.items.length) source.items = []
+    },
+    load(keyword = '') {
+      if (source.denied) return
+      if (source.keyword === keyword) return source.pending
+      source.cancel()
+      controller = new AbortController()
+      const { signal } = controller
+      source.keyword = keyword
+      source.pending = loadSuggestions(meta, url, keyword, signal)
+        .then((items) => {
+          if (!signal.aborted) source.items = items
+        })
+        .catch((error) => {
+          if (signal.aborted) return
+          source.keyword = null
+          source.denied = isSuggestionDenied(error)
+        })
+        .finally(() => {
+          if (!signal.aborted) source.pending = null
+        })
       return source.pending
     }
   })
   return source
 }
 
-async function getList(url, params) {
-  const data = await request.get(url, { params, disableFlashErrorMsg: true })
-  return data.results || data
-}
-
-// Keep the current node, category and grant scope. Bound the response from
-// older servers which would ignore name_options and return assets instead.
-async function listOptions(url, key) {
-  const items = await getList(url, { name_options: key, limit: 1, fields: 'id' })
-  return items.filter((item) => item.value != null)
-}
-
-async function platformOptions(url, store) {
-  if (url.includes('/perms/users/')) return listOptions(url, 'platform')
-  const platforms = await store.dispatch('assets/getPlatforms', { silent: true })
-  return platforms.map(({ name, type, icon_url }) => ({
-    label: name,
-    value: name,
-    platformLogo: loadPlatformIcon(name, type?.value || type, icon_url)
-  }))
-}
-
-async function roleOptions(scope) {
-  const roles = await getList(`/api/v1/rbac/${scope}-roles/`, { fields_size: 'mini' })
-  return roles.map(({ name, display_name }) => ({ label: display_name || name, value: name }))
-}
-
-async function assetOptions(store, key, url) {
-  const { assetCategories } = await store.dispatch('assets/getAssetCategories')
-  if (key === 'category') return assetCategories
-  const category = new URLSearchParams(url.split('?')[1]).get('category')
-  return assetCategories
-    .filter((item) => !category || item.value === category)
-    .flatMap((item) => item.types)
-}
-
-export function protocolOptions(url) {
-  return catalogue(() => listOptions(url, 'protocols'))
-}
-
-export function withNameOptions(fields, url, store, getProtocolOptions) {
-  const platforms = catalogue(() => platformOptions(url, store), true)
+export function withNameOptions(fields, url) {
+  // An ID search is always manual, even if the same source also supplies
+  // names for a column menu (e.g. the account list's integer platform ID).
+  const forSearch = (key, type, meta) => {
+    if (!meta || meta.value === 'id' || type === 'uuid' || /(^|_)id$/.test(key)) return
+    return catalogue(meta, url)
+  }
   return fields.map((field) => {
-    if (field.type !== 'string' || field.children) return field
-    switch (field.value) {
-      case 'platform':
-        return field.displayOptions?.some((option) => option.name === 'name')
-          ? { ...field, catalogue: platforms }
-          : field
-      case 'exclude_platform':
-      case 'platform__name':
-        return { ...field, catalogue: platforms }
-      case 'methods':
-        return {
-          ...field,
-          catalogue: catalogue(() =>
-            getList('/api/v1/terminal/components/connect-methods/', { flat: 1, os: 'all' })
-          )
-        }
-      case 'protocol':
-      case 'protocols':
-        if (isProtocolFilter(field.value, field)) {
-          return {
-            ...field,
-            protocolPairs: true,
-            catalogue: getProtocolOptions?.() || protocolOptions(url)
-          }
-        }
-        return { ...field, catalogue: catalogue(() => getList('/api/v1/assets/protocols/')) }
-      case 'category':
-      case 'type':
-        if (!field.listUrl?.endsWith('/assets/platforms/')) return field
-        return { ...field, catalogue: catalogue(() => assetOptions(store, field.value, url)) }
-      case 'org_roles':
-      case 'system_roles':
-        if (!field.displayOptions?.some((option) => option.name === 'name')) return field
-        return { ...field, catalogue: catalogue(() => roleOptions(field.value.split('_')[0])) }
-      default:
-        return field
+    if (field.children) return field
+    const { suggestions, displayOptions } = field
+    if (!suggestions && !displayOptions?.some((option) => option.suggestions)) return field
+    const source = forSearch(field.value, field.type, suggestions)
+    const variants = displayOptions?.map((option) => {
+      if (option.suggestions) {
+        return { ...option, catalogue: forSearch(option.name, option.type, option.suggestions) }
+      }
+      return option.name === 'name' ? { ...option, catalogue: source } : option
+    })
+    return {
+      ...field,
+      catalogue: source,
+      protocolPairs: suggestions?.kind === 'protocol_pairs',
+      displayOptions: variants
     }
   })
 }
