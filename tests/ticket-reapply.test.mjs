@@ -156,11 +156,25 @@ test('changing organizations clears inherited resources and resets the beneficia
 })
 
 test('an inaccessible source blocks the form instead of silently creating an empty request', async () => {
-  const { vm } = vmFor(new Error('Forbidden'))
+  const { vm, calls } = vmFor(new Error('Forbidden'))
   await vm.initialize()
+  assert.notEqual(calls[0].options.disableFlashErrorMsg, true)
   assert.equal(vm.loadError, true)
   assert.equal(vm.loading, false)
   assert.equal(vm.sourceTicket, null)
+})
+
+test('missing drafts and templates show only the inline error on open and retry', async () => {
+  for (const query of [{ form_id: 'draft' }, { form_id: 'template', edit_template: '1' }]) {
+    const { vm, calls } = vmFor(new Error('Not found'))
+    vm.$route.query = query
+    for (let attempt = 0; attempt < 2; attempt++) {
+      await vm.initialize()
+      assert.equal(calls[attempt].options.disableFlashErrorMsg, true)
+      assert.equal(vm.loadError, true)
+      assert.equal(vm.savedForm, null)
+    }
+  }
 })
 
 test('no workflow is explained, and a new submission is required after returning from success', async () => {

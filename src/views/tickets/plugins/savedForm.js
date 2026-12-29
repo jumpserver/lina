@@ -72,7 +72,8 @@ export default {
       const params = { oid: query.oid || orgId }
       if (query.form_id) {
         const record = await this.$axios.get(`${formsUrl}${encodeURIComponent(query.form_id)}/`, {
-          params
+          params,
+          disableFlashErrorMsg: true
         })
         const editing = query.edit_template === '1'
         if (
