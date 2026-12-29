@@ -1,13 +1,27 @@
 <template>
   <div v-loading="saving" class="inventory-targets">
     <template v-if="canEdit">
-      <ExecutionTargetPicker
-        compact
-        next-step
-        :button-label="$t('AddAsset')"
+      <div class="target-tools">
+        <ExecutionTargetPicker
+          compact
+          next-step
+          :button-label="$t('AddAsset')"
+          :saving="saving"
+          :exclude-ids="existingIds"
+          @confirm="stage"
+        />
+        <el-button icon="FolderOpened" :disabled="saving || !rows.length" @click="grouping = true">
+          {{ $t('OpsInventory.ManageGroups') }}
+        </el-button>
+      </div>
+      <InventoryGroups
+        v-if="grouping"
+        :title="object.name"
+        :definition="source.definition"
+        :assets="groupAssets"
         :saving="saving"
-        :exclude-ids="existingIds"
-        @confirm="stage"
+        @cancel="grouping = false"
+        @save="change"
       />
       <InventoryTargetDialog
         v-if="additions"
@@ -65,13 +79,14 @@
 
 <script>
 import { INVENTORIES_URL, refName } from '@/utils/jms/targets'
+import InventoryGroups from '../components/InventoryGroups.vue'
 import InventoryTargetDialog from '../components/InventoryTargetDialog.vue'
 import ExecutionTargetPicker from '@/views/ops/ExecutionTargets/index.vue'
 import { appendAssets, targetState } from '../components/targetRows'
 
 export default {
   name: 'InventoryTargets',
-  components: { ExecutionTargetPicker, InventoryTargetDialog },
+  components: { ExecutionTargetPicker, InventoryTargetDialog, InventoryGroups },
   inject: ['opsReloadObject', 'opsRevisionCanEdit'],
   props: { object: { type: Object, required: true } },
   data() {
@@ -79,6 +94,7 @@ export default {
       page: 1,
       size: 10,
       saving: false,
+      grouping: false,
       additions: null,
       snapshot: null
     }
@@ -98,6 +114,9 @@ export default {
     },
     rows() {
       return this.state.rows.filter((row) => row.kind === 'assets' && row.ids.length)
+    },
+    groupAssets() {
+      return this.rows.map((row) => ({ value: row.ids[0], label: this.label(row) }))
     },
     existingIds() {
       return this.rows.map((row) => row.ids[0])
@@ -159,6 +178,7 @@ export default {
       try {
         await this.$axios.post(this.url + 'targets/', data)
         if (data.add) this.additions = null
+        if (data.groups) this.grouping = false
         await this.opsReloadObject()
         if (data.add) this.page = Math.max(1, Math.ceil(this.rows.length / this.size))
       } finally {
@@ -170,6 +190,15 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+.target-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  .target-picker {
+    width: auto;
+    margin-bottom: 0;
+  }
+}
 .inventory-targets p {
   color: var(--el-text-color-secondary);
   font-size: 12px;

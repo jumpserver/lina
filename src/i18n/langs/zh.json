@@ -6164,7 +6164,9 @@
     "ChooseManually": "手动选择",
     "FirstPrivileged": "首个特权账号",
     "FirstAvailable": "首个可用账号",
-    "AddFromInventory": "通过目标清单添加"
+    "AddFromInventory": "通过目标清单添加",
+    "ManageGroups": "管理分组",
+    "GroupSourceHelp": "可手动选择资产，或从标签、节点导入分组。只包含当前清单中的资产，后续不会自动同步。"
   },
   "OpsGitProject": {
     "Branch": "分支",

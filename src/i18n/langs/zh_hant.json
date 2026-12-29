@@ -6143,7 +6143,9 @@
     "ChooseManually": "手動選擇",
     "FirstPrivileged": "第一個特權帳號",
     "FirstAvailable": "第一個可用帳號",
-    "AddFromInventory": "透過目標清單新增"
+    "AddFromInventory": "透過目標清單新增",
+    "ManageGroups": "管理群組",
+    "GroupSourceHelp": "可手動選擇資產，或從標籤、節點匯入群組。僅包含目前清單中的資產，後續不會自動同步。"
   },
   "OpsGitProject": {
     "Branch": "分支",

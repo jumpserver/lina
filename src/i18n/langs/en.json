@@ -6164,7 +6164,9 @@
     "ChooseManually": "Select manually",
     "FirstPrivileged": "First privileged account",
     "FirstAvailable": "First available account",
-    "AddFromInventory": "Add from inventory"
+    "AddFromInventory": "Add from inventory",
+    "ManageGroups": "Manage groups",
+    "GroupSourceHelp": "Select assets manually or import groups from tags or nodes. Only current inventory members are included. Later changes will not sync."
   },
   "OpsGitProject": {
     "Branch": "Branch",

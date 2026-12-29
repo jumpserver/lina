@@ -6145,7 +6145,9 @@
     "ChooseManually": "手動で選択",
     "FirstPrivileged": "最初の特権アカウント",
     "FirstAvailable": "最初の利用可能なアカウント",
-    "AddFromInventory": "インベントリから追加"
+    "AddFromInventory": "インベントリから追加",
+    "ManageGroups": "グループ管理",
+    "GroupSourceHelp": "資産を手動で選択するか、タグやノードからグループを取り込みます。現在のインベントリ内の資産のみが対象で、以後は同期されません。"
   },
   "OpsGitProject": {
     "Branch": "ブランチ",

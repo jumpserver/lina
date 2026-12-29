@@ -6141,7 +6141,9 @@
     "ChooseManually": "직접 선택",
     "FirstPrivileged": "첫 번째 특권 계정",
     "FirstAvailable": "첫 번째 사용 가능 계정",
-    "AddFromInventory": "인벤토리에서 추가"
+    "AddFromInventory": "인벤토리에서 추가",
+    "ManageGroups": "그룹 관리",
+    "GroupSourceHelp": "자산을 직접 선택하거나 태그 또는 노드에서 그룹을 가져옵니다. 현재 인벤토리의 자산만 포함되며 이후 변경 사항은 동기화되지 않습니다."
   },
   "OpsGitProject": {
     "Branch": "브랜치",

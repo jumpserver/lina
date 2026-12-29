@@ -1020,6 +1020,7 @@ test('detail changes submit only membership deltas and refresh the draft', async
     ...Targets,
     ...rows,
     InventoryTargetDialog: accountDialog,
+    InventoryGroups: {},
     ExecutionTargetPicker: {}
   })
   const calls = []
@@ -2387,4 +2388,48 @@ test('recent restore rechecks action grants, uses fresh references and never rep
   ])
   assert.deepEqual([...vm.pending], ['web'])
   assert.deepEqual(calls, ['resolving','resolving','resolving','warning','update:modelValue','resolving'])
+})
+
+const groupDialog = await component('Inventory/components/InventoryGroups', {
+  ...Targets, ...rows, Dialog: {}, TargetPicker: {}
+})
+
+test('manual and imported groups use only existing assets, preserving overlaps and previous membership', async () => {
+  const definition = { groups: [{name:'prod',assets:['db']}], ranges: [{group:'prod', ids:['web','db']}] }
+  const vm = {
+    ...groupDialog.data.call({definition}), ...groupDialog.methods,
+    assets: [{value:'db'}, {value:'web'}], $t: k => k
+  }
+  for (const [key, get] of Object.entries(groupDialog.computed)) Object.defineProperty(vm,key,{get})
+  vm.add('app',['db'])
+  vm.mode = 'labels'
+  vm.selected = ['east','missing']
+  vm.remember([{value:'east',label:'env:prod'}, {value:'missing',label:'empty'}])
+  const warnings = []
+  vm.$message = { warning: text => warnings.push(text) }
+  vm.$axios = { post: async (url, body) => {
+    assert.equal(url, Targets.INVENTORIES_URL + 'resolve-' + vm.mode + '/')
+    const [id] = body[vm.mode]
+    return {assets: id === 'missing' ? [] : [{id:'web'}, {id:'outside'}]}
+  } }
+  await vm.load()
+  assert.equal(warnings.length, 1)
+  vm.mode = 'nodes'
+  vm.selected = ['node']
+  vm.remember([{value:'node',label:'/nodes/Blue West'}])
+  await vm.load()
+  let saved
+  vm.$emit = (event, data) => { assert.equal(event,'save'); saved = data }
+  vm.groups[0].name = 'all'
+  vm.save()
+  assert.equal(saved, undefined)
+  vm.groups[0].name = 'app'
+  assert.equal(vm.errors[1],'duplicate')
+  vm.groups[0].name = 'old'
+  vm.save()
+  assert.deepEqual(saved, {
+    previous_groups:[{name:'prod',assets:['db','web']}],
+    groups:[{original:'prod', name:'old',assets:['db','web']},{name:'app',assets:['db']},
+      {name:'prod_2',assets:['web']},{name:'Blue_West',assets:['web']}]
+  })
 })

@@ -6232,7 +6232,9 @@
     "ChooseManually": "Sélection manuelle",
     "FirstPrivileged": "Premier compte privilégié",
     "FirstAvailable": "Premier compte disponible",
-    "AddFromInventory": "Ajouter depuis un inventaire"
+    "AddFromInventory": "Ajouter depuis un inventaire",
+    "ManageGroups": "Gérer les groupes",
+    "GroupSourceHelp": "Sélectionnez des actifs ou importez des groupes depuis des étiquettes ou des nœuds. Seuls les actifs de cet inventaire sont inclus, sans synchronisation ultérieure."
   },
   "OpsGitProject": {
     "Branch": "Branche",

@@ -6139,7 +6139,9 @@
     "ChooseManually": "Seleção manual",
     "FirstPrivileged": "Primeira conta privilegiada",
     "FirstAvailable": "Primeira conta disponível",
-    "AddFromInventory": "Adicionar de um inventário"
+    "AddFromInventory": "Adicionar de um inventário",
+    "ManageGroups": "Gerenciar grupos",
+    "GroupSourceHelp": "Selecione ativos ou importe grupos de etiquetas ou nós. Apenas os ativos do inventário atual são incluídos, sem sincronização posterior."
   },
   "OpsGitProject": {
     "Branch": "Branch",

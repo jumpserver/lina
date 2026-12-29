@@ -9735,6 +9735,16 @@ sources:
     vi: 17c42bc8d893b7
     zh: 17c42bc8d893b7
     zh_hant: 17c42bc8d893b7
+  OpsInventory.GroupSourceHelp:
+    es: 1fdc69fe59c73b
+    fr: 1fdc69fe59c73b
+    ja: 1fdc69fe59c73b
+    ko: 1fdc69fe59c73b
+    pt_br: 1fdc69fe59c73b
+    ru: 1fdc69fe59c73b
+    vi: 1fdc69fe59c73b
+    zh: 1fdc69fe59c73b
+    zh_hant: 1fdc69fe59c73b
   OpsInventory.Inherit:
     es: 63d114e75b718
     fr: 63d114e75b718
@@ -9779,6 +9789,16 @@ sources:
     pt_br: 96848774d002a
     ru: 96848774d002a
     vi: 96848774d002a
+  OpsInventory.ManageGroups:
+    es: 9192e91a307a6
+    fr: 9192e91a307a6
+    ja: 9192e91a307a6
+    ko: 9192e91a307a6
+    pt_br: 9192e91a307a6
+    ru: 9192e91a307a6
+    vi: 9192e91a307a6
+    zh: 9192e91a307a6
+    zh_hant: 9192e91a307a6
   OpsInventory.ManageTargetsInDetail:
     es: 1853877bd9a1e9
     fr: 1853877bd9a1e9

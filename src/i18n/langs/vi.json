@@ -6141,7 +6141,9 @@
     "ChooseManually": "Chọn thủ công",
     "FirstPrivileged": "Tài khoản đặc quyền đầu tiên",
     "FirstAvailable": "Tài khoản khả dụng đầu tiên",
-    "AddFromInventory": "Thêm từ danh mục mục tiêu"
+    "AddFromInventory": "Thêm từ danh mục mục tiêu",
+    "ManageGroups": "Quản lý nhóm",
+    "GroupSourceHelp": "Chọn tài sản thủ công hoặc nhập nhóm từ thẻ hay nút. Chỉ bao gồm tài sản trong danh sách hiện tại và không tự động đồng bộ sau này."
   },
   "OpsGitProject": {
     "Branch": "Nhánh",

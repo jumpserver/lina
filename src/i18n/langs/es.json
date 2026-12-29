@@ -6139,7 +6139,9 @@
     "ChooseManually": "Selección manual",
     "FirstPrivileged": "Primera cuenta privilegiada",
     "FirstAvailable": "Primera cuenta disponible",
-    "AddFromInventory": "Agregar desde un inventario"
+    "AddFromInventory": "Agregar desde un inventario",
+    "ManageGroups": "Gestionar grupos",
+    "GroupSourceHelp": "Seleccione activos o importe grupos desde etiquetas o nodos. Solo se incluyen los activos del inventario actual, sin sincronización posterior."
   },
   "OpsGitProject": {
     "Branch": "Rama",
