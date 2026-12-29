@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { parse } from '@vue/compiler-sfc'
 import { compile } from '@vue/compiler-dom'
 import { renderToString } from '@vue/server-renderer'
-import { ElForm, ElFormItem } from 'element-plus'
+import { ElForm, ElFormItem, ID_INJECTION_KEY } from 'element-plus'
 import * as Vue from 'vue'
 
 const source = await readFile(
@@ -14,12 +14,33 @@ const source = await readFile(
   ),
   'utf8'
 )
-const render = new Function(
+const { descriptor } = parse(source)
+const script = descriptor.script.content
+  .replace(/^import .*$/gm, '')
+  .replace('export default', 'return')
+const deps = {
+  markRaw: Vue.markRaw,
+  toRaw: Vue.toRaw,
+  inject: Vue.inject,
+  FORM_RENDERER_KEY: Symbol('form'),
+  _includes: (items, key) => items.includes(key),
+  _frompairs: Object.fromEntries,
+  _topairs: Object.entries,
+  getEnableWhenStatus: () => true,
+  noop() {}
+}
+const Field = new Function(...Object.keys(deps), script)(...Object.values(deps))
+Field.directives = { sanitize: {} }
+Field.render = new Function(
   'Vue',
-  compile(parse(source).descriptor.template.content, { mode: 'function' }).code
+  compile(descriptor.template.content, {
+    mode: 'function',
+    prefixIdentifiers: true,
+    isCustomElement: (tag) => (tag.startsWith('el-') && tag !== 'el-form-item') || tag === 'Warning'
+  }).code
 )(Vue)
 
-async function renderField(data, value = {}) {
+async function renderField(data, value = {}, collapsed = false) {
   const fields = []
   const formItem = Vue.defineComponent({
     inheritAttrs: false,
@@ -28,39 +49,12 @@ async function renderField(data, value = {}) {
       return () => Vue.h(ElFormItem, attrs, slots)
     }
   })
-  const field = {
-    render() {
-      return render(
-        {
-          $slots: {},
-          data: { label: 'Account', ...data },
-          value,
-          _show: true,
-          collapsed: false,
-          classes: '',
-          itemProp: 'account',
-          errorText: '',
-          readonly: false,
-          hasReadonlyContent: false,
-          rawComponent: 'input',
-          componentProps: {},
-          disabled: false,
-          itemValue: '',
-          valueProp: '',
-          listeners: {},
-          options: [],
-          helpText: '',
-          choiceHelpText: '',
-          hasHelpText: false,
-          helpTextContent: ''
-        },
-        []
-      )
-    }
-  }
+  const field = { id: 'account', label: 'Account', component: 'input', ...data }
   const app = Vue.createSSRApp({
-    render: () => Vue.h(ElForm, { model: value }, () => Vue.h(field))
+    render: () =>
+      Vue.h(ElForm, { model: value }, () => Vue.h(Field, { data: field, value, collapsed }))
   })
+  app.provide(ID_INJECTION_KEY, { prefix: 1, current: 0 })
   app.component('el-form-item', formItem)
   const html = await renderToString(app)
   assert.equal(fields[0].rules, data.rules, 'marker must preserve the existing validation rules')
@@ -88,4 +82,58 @@ test('conditional markers follow form values and standard required rules still d
   const html = await renderField({ rules: [{ required: true }] })
   assert.match(html, /class="[^"]*\bis-required\b/)
   assert.doesNotMatch(await renderField({ required: false, rules: [] }), /\bis-required\b/)
+})
+
+test('deferred controls keep their validation rules registered while collapsed', async () => {
+  const data = { deferUntilExpanded: true, rules: [{ required: true }] }
+  assert.doesNotMatch(await renderField(data, {}, true), /<input/)
+  assert.match(await renderField(data), /<input/)
+  assert.match(await renderField({ rules: data.rules }, {}, true), /<input/)
+})
+
+test('a deferred control mounts once and keeps its draft across subsequent folds', async (t) => {
+  const collapsed = Vue.ref(true)
+  const controls = []
+  const data = {
+    id: 'parameters',
+    deferUntilExpanded: true,
+    component: {
+      data: () => ({ draft: '' }),
+      mounted() {
+        controls.push(this)
+      },
+      render: () => null
+    }
+  }
+  const renderer = Vue.createRenderer({
+    createElement: () => ({ style: {} }),
+    createComment: () => ({}),
+    createText: () => ({}),
+    insert() {},
+    remove() {},
+    patchProp() {},
+    nextSibling: () => null,
+    parentNode: () => null
+  })
+  const app = renderer.createApp({
+    render: () => Vue.h(Field, { data, collapsed: collapsed.value })
+  })
+  app.component('el-form-item', {
+    render() {
+      return Vue.h('div', this.$slots.default())
+    }
+  })
+  app.mount({})
+  t.after(() => app.unmount())
+  assert.equal(controls.length, 0)
+  collapsed.value = false
+  await Vue.nextTick()
+  assert.equal(controls.length, 1)
+  controls[0].draft = 'value'
+  collapsed.value = true
+  await Vue.nextTick()
+  collapsed.value = false
+  await Vue.nextTick()
+  assert.equal(controls.length, 1)
+  assert.equal(controls[0].draft, 'value')
 })
