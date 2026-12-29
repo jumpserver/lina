@@ -149,8 +149,7 @@ export default {
   },
   props: {
     label: { type: Object, required: true },
-    editable: Boolean,
-    openTypeMenu: Boolean
+    editable: Boolean
   },
   emits: ['close', 'updated'],
   data() {
@@ -193,7 +192,7 @@ export default {
     typeSelectorReady: {
       flush: 'post',
       handler(ready) {
-        if (ready) this.$refs.resourceSelect.focus({ open: this.openTypeMenu })
+        if (ready) this.$refs.resourceSelect.focus()
       }
     },
     scope() {

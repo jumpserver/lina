@@ -105,9 +105,8 @@ function navigate(event) {
   emit('update:modelValue', choices[next].id)
 }
 
-function focus({ open = false } = {}) {
+function focus() {
   select.value?.focus()
-  if (open && !opened.value) select.value?.toggleMenu()
 }
 
 defineExpose({ focus })
