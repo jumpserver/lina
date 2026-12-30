@@ -207,6 +207,12 @@ async function createAccountForm(get) {
       fields: [
         { name: 'asset', resource: 'asset', type: 'string', required: true },
         {
+          name: 'secret_type',
+          type: 'choice',
+          default: 'password',
+          choices: [{ value: 'password' }, { value: 'ssh_key' }]
+        },
+        {
           name: 'accounts',
           resource: 'account',
           depends_on: 'asset',
@@ -253,7 +259,8 @@ test('account picker resets with asset/organization and ignores obsolete request
   assert.deepEqual(requests[1].config.params, {
     org_id: 'org-1',
     field: 'accounts',
-    asset: 'asset-2'
+    asset: 'asset-2',
+    secret_type: 'password'
   })
   form.param_accounts = ['name,with,commas']
   assert.deepEqual(vm.cleanFormValue(form).request_data.accounts, ['name,with,commas'])
@@ -601,6 +608,15 @@ test('reapply hydrates resource labels, original workflow and file paths without
     { value: 'asset-1', label: 'Server (127.0.0.1)' }
   ])
   assert.equal(vm.cleanFormValue(vm.initial).source_ticket_id, 'old')
+  assert.equal(vm.initial.param_secret_type, 'password')
+  source.request_data.secret_type = 'ssh_key'
+  await vm.configure()
+  assert.equal(vm.cleanFormValue(vm.initial).request_data.secret_type, 'ssh_key')
+  assert.deepEqual(vm.initial.param_accounts, ['root'])
+  source.request_data.secret_type = 'unknown'
+  await vm.configure()
+  assert.equal(vm.formReady, false)
+  assert.equal(vm.loadError, true)
   source.type = 'file_transfer'
   vm.plugins.push({
     type: 'file_transfer',
@@ -712,13 +728,39 @@ async function savedFormWithFailedOptions(kind) {
       type: 'change_secret',
       org_id: 'org-1',
       workflow_id: 'flow',
-      request_data: { asset: 'server', accounts: ['admin', 'ops'] },
+      request_data: { asset: 'server', secret_type: 'ssh_key', accounts: ['admin', 'ops'] },
       warnings: []
     }
   }
   await vm.configure()
   return vm
 }
+
+test('changing credential type clears same-name accounts and discards a pending retry', async () => {
+  const vm = await savedFormWithFailedOptions('draft')
+  const form = { ...vm.initial }
+  const update = (patch) => Object.assign(form, patch)
+  const requests = []
+  vm.$axios.get = (url, { params }) => new Promise((resolve) => requests.push({ params, resolve }))
+  const accounts = vm.fieldsMeta.param_accounts
+  assert.equal(accounts.el.validateEvent, false)
+  assert.equal(accounts.required, true)
+  const pending = accounts.on['visible-change']([true], update)
+  assert.equal(requests[0].params.secret_type, 'ssh_key')
+  const type = vm.fieldsMeta.param_secret_type
+  assert.equal(type.type, 'radio-group')
+  form.param_secret_type = 'password'
+  const change = type.on.change([form.param_secret_type], update)
+  assert.deepEqual(form.param_accounts, [])
+  assert.equal(requests[1].params.asset, 'server')
+  assert.equal(requests[1].params.secret_type, 'password')
+  requests[1].resolve(['admin'])
+  await change
+  requests[0].resolve(['ops'])
+  await pending
+  assert.deepEqual(accounts.el.options, [{ value: 'admin', label: 'admin' }])
+  assert.deepEqual(form.param_accounts, [])
+})
 
 test('saving only a comment preserves draft and template selections while options are offline', async () => {
   for (const kind of ['draft', 'template']) {
@@ -736,6 +778,7 @@ test('saving only a comment preserves draft and template selections while option
     await vm.ticketFormButtons[0].callback(values, { validateField: async () => true })
     assert.equal(saved.comment, 'Revised')
     assert.equal(saved.workflow_id, 'flow')
+    assert.equal(saved.request_data.secret_type, 'ssh_key')
     assert.deepEqual(saved.request_data.accounts, ['admin', 'ops'])
   }
 })

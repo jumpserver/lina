@@ -100,6 +100,7 @@ export default {
       flowRequest: 0,
       selectedOrgId: '',
       accountStates: {},
+      secretType: '',
       transferDirection: 'upload',
       fields: [],
       fieldsMeta: {},
@@ -175,6 +176,7 @@ export default {
       this.invalidWorkflow = false
       ++this.flowRequest
       this.accountStates = {}
+      this.secretType = ''
       this.transferDirection = 'upload'
       this.transferUploading = false
       if (!this.selectedPlugin || this.selectedPlugin.custom_form || this.plugin.form) return
@@ -222,6 +224,7 @@ export default {
               for (const field of this.selectedPlugin.fields) {
                 cleared[`param_${field.name}`] = this.defaultValue(field)
               }
+              this.secretType = cleared.param_secret_type
               updateForm(cleared)
               const flow = await this.loadFlows(value)
               if (flow !== undefined) updateForm({ workflow_id: flow?.id || '' })
@@ -319,6 +322,7 @@ export default {
           meta.el = {
             multiple: field.type === 'list',
             multipleLimit: field.max_length || 100,
+            validateEvent: this.selectedType !== 'change_secret',
             placeholder: this.$t('TicketSelectAssetFirst'),
             options: [],
             disabled: true,
@@ -334,6 +338,18 @@ export default {
               if (visible && state?.failed) {
                 return this.loadAccountOptions(field, state.assetId, updateForm, state.selected)
               }
+            }
+          }
+        } else if (this.selectedType === 'change_secret' && field.name === 'secret_type') {
+          this.secretType = this.initial[name]
+          meta.type = 'radio-group'
+          meta.options = field.choices
+          meta.on = {
+            change: ([value], updateForm) => {
+              this.secretType = value
+              const account = this.accountFields[0]
+              const { assetId } = this.accountStates[account.name]
+              return this.loadAccountOptions(account, assetId, updateForm)
             }
           }
         } else if (['choice', 'multiple_choice'].includes(field.type)) {
@@ -452,6 +468,14 @@ export default {
       if (flow === undefined) return
       this.initial.workflow_id = this.selectWorkflow(flow, prefill)
       if (prefill) {
+        if (this.selectedType === 'change_secret' && 'secret_type' in prefill.request_data) {
+          this.secretType = prefill.request_data.secret_type
+          const options = this.fieldsMeta.param_secret_type?.options
+          if (!options?.some((item) => item.value === this.secretType)) {
+            this.loadError = true
+            return
+          }
+        }
         Object.assign(this.initial, { title: prefill.title, comment: prefill.comment })
         for (const field of this.selectedPlugin.fields) {
           const value = prefill.request_data[field.name]
@@ -518,9 +542,15 @@ export default {
       }
       state.hint = this.$t('Loading')
       try {
+        const params = {
+          org_id: this.selectedOrgId,
+          field: field.name,
+          [field.depends_on]: assetId
+        }
+        if (this.selectedType === 'change_secret') params.secret_type = this.secretType
         const accounts = await this.$axios.get(
           `/api/v1/tickets/ticket-types/${this.selectedType}/options/`,
-          { params: { org_id: this.selectedOrgId, field: field.name, [field.depends_on]: assetId } }
+          { params }
         )
         if (this.accountStates[field.name] !== state) return
         meta.el.options = accounts.map((username) => ({ value: username, label: username }))
