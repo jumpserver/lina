@@ -1119,7 +1119,6 @@
   "IPLoginLimit": "IP 登入限制",
   "IPMatch": "IP 匹配",
   "IPNetworkSegment": "IP 網段",
-  "IPType": "IP 類型",
   "Id": "ID",
   "IdP": "身份提供者",
   "IdeaContent": "我想讓你充當一個 Linux 終端。我將輸入命令，你將回答終端應該顯示的內容。我希望你只在一個獨特的代碼塊內回復終端輸出，而不是其他。不要寫解釋。當我需要告訴你一些事情時，我會把文字放在大括號裡{備註文本}。",
@@ -2891,6 +2890,11 @@
   "PlaybookJob": "Playbook 作業",
   "PlaybookTemplate": "Playbook 範本",
   "AssetPermissionViewHelp": "可在授權樹和資產列表中查看資產。僅有查看權限時，無法連線至資產或執行其他操作。",
+  "CloudTagsSkipped": "已略過 {count} 個雲端標籤",
+  "CloudTagInvalidCharacters": "含冒號或逗號 {count} 個",
+  "CloudTagEmpty": "名稱或值為空白 {count} 個",
+  "CloudTagTooLong": "名稱或值超過 64 個字元 {count} 個",
+  "CloudTagInvalidFormat": "格式無效 {count} 個",
   "SyncHealth": "同步健康狀態",
   "LatestExecution": "最近執行",
   "LatestSuccess": "最近成功",
@@ -3399,7 +3403,7 @@
   "TicketTransferReconnectHelp": "請使用申請人帳號，在現有檔案管理入口重新建立連線後使用此授權。",
   "WFActionSubmitted": "業務任務已提交",
   "TicketChangeSecretExecution": "改密執行結果",
-  "TicketChangeSecretApplyHelp": "審批通過後，PAM 為所選帳號分別產生隨機密碼並驗證改密結果。僅支援已啟用改密的有效密碼帳號，工單中不顯示密碼。",
+  "TicketChangeSecretApplyHelp": "審批通過後，PAM 會為每個帳號自動產生並驗證新密碼或 SSH 金鑰。更換 SSH 金鑰時，只會取代 JumpServer 部署的公鑰。工單不會顯示密碼或私鑰。",
   "TicketChangeSecretFailureHelp": "請聯絡 PAM 管理員核對執行記錄。",
   "TicketChangeSecretPending": "審批通過後自動改密",
   "TicketChangeSecretQueued": "等待執行",
@@ -3410,10 +3414,10 @@
   "TicketChangeSecretUnapproved": "未執行",
   "TicketChangeSecretUnavailable": "執行記錄無法使用",
   "TicketChangeSecretLogHelp": "查看執行日誌，確認失敗原因後再處理。",
-  "TicketChangeSecretVerificationHelp": "帳號密碼可能已經變更，請聯絡 PAM 管理員驗證結果後再重試。",
+  "TicketChangeSecretVerificationHelp": "密碼或 SSH 金鑰可能已變更，請聯絡 PAM 管理員確認結果後再試。",
   "TicketChangeSecretPendingHelp": "審批通過後，將自動執行改密。",
   "TicketChangeSecretQueuedHelp": "任務已提交，等待執行。",
-  "TicketChangeSecretRunningHelp": "正在更新帳號密碼並驗證結果。",
+  "TicketChangeSecretRunningHelp": "正在更新密碼或 SSH 金鑰並驗證結果。",
   "TicketChangeSecretUnavailableHelp": "請重新整理以取得執行記錄，或聯絡 PAM 管理員核對。",
   "TicketChangeSecretTotal": "帳號總數",
   "TicketChangeSecretNeedsVerification": "待驗證",
@@ -5827,6 +5831,7 @@
     "Tabs": "頂部分頁"
   },
   "ConnectViaProtocolInNewTab": "在新分頁中使用 {protocol} 連線至資產",
+  "CloudTagsUpdated": "雲端標籤已更新",
   "MFALevelEnforced": "強制啟用",
   "DiscoveryActions": {
     "ChangePassword": "將先變更資產上的帳號密碼，再新增帳號。原密碼將失效。",
@@ -5889,5 +5894,11 @@
     "Help": "同時，{more}，{literal}"
   },
   "SearchOperatorExcludeEquals": "排除等於",
-  "SearchOperatorExcludeContains": "排除包含"
+  "SearchOperatorExcludeContains": "排除包含",
+  "ActorType": "操作者類型",
+  "AssetSecondaryAddressError": "請輸入有效的 IP 位址或網域名稱，且不可與現有位址重複。",
+  "AssetPrimaryAddress": "主要位址",
+  "AssetSecondaryAddresses": "輔助位址",
+  "AssetNormalAddress": "一般位址",
+  "AssetDomainName": "網域名稱"
 }

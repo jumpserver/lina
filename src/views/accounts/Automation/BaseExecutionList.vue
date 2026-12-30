@@ -73,6 +73,17 @@ export default {
         url: this.url,
         permissions: { app: this.permissionApp, resource: this.resource },
         ...(this.columns ? { columns: this.columns } : {}),
+        columnsShow: {
+          default: [
+            'automation',
+            'trigger',
+            'date_start',
+            'date_finished',
+            'status',
+            'duration',
+            'actions'
+          ]
+        },
         columnsMeta: {
           id: {
             label: this.$t('ID'),

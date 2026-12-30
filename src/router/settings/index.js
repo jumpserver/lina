@@ -712,7 +712,7 @@ export default {
       redirect: '/settings/jumpgate',
       meta: {
         title: i18n.t('GatewaySettings'),
-        icon: 'nav-monitor',
+        icon: 'nav-gateway',
         permissions: ['rbac.view_jdmc'],
         hidden: ({ settings }) => !hasJumpGate(settings)
       }

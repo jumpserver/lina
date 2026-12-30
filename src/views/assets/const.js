@@ -1,5 +1,7 @@
 import i18n from '@/i18n/i18n'
 import ProtocolSelector from '@/components/Form/FormFields/ProtocolSelector'
+import { getAssetAddressKey } from '@/utils/ip'
+import ExtraAddresses from '@/views/assets/Asset/AssetCreateUpdate/components/ExtraAddresses.vue'
 import AssetAccounts from '@/views/assets/Asset/AssetCreateUpdate/components/AssetAccounts'
 import rules from '@/components/Form/DataForm/rules'
 import { ColorSwatchFormatter } from '@/components/Table/TableFormatters'
@@ -138,6 +140,7 @@ export const assetFieldsMeta = (vm, category, type) => {
   }, 200)
   return {
     address: {
+      resolveMeta: ({ label }) => ({ label: i18n.t('AssetPrimaryAddress'), placeholder: label }),
       rules: [rules.specialEmojiCheck, rules.RequiredChange],
       on: {
         change: ([event], updateForm) => {
@@ -147,6 +150,22 @@ export const assetFieldsMeta = (vm, category, type) => {
           asset.address = event
         }
       }
+    },
+    extra_addresses: {
+      component: ExtraAddresses,
+      default: [],
+      rules: [
+        {
+          validator: (rule, rows, callback) => {
+            const keys = (rows || []).map(([address]) => getAssetAddressKey(address))
+            if (keys.includes(null) || new Set(keys).size !== keys.length) {
+              return callback(new Error(i18n.t('AssetSecondaryAddressError')))
+            }
+            callback()
+          },
+          trigger: 'blur'
+        }
+      ]
     },
     protocols: {
       component: ProtocolSelector,

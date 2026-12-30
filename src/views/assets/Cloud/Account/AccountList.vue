@@ -8,7 +8,12 @@
       :object="object"
       @submit-success="onSubmitSuccess"
     />
-    <SyncDialog v-if="onlineSyncVisible" v-model:visible="onlineSyncVisible" :object="object" />
+    <SyncDialog
+      v-if="onlineSyncVisible"
+      v-model:visible="onlineSyncVisible"
+      :object="object"
+      @update:visible="!$event && refreshHealth()"
+    />
   </div>
 </template>
 
@@ -22,6 +27,12 @@ import CreateDialog from './components/CreateDialog.vue'
 import SyncDialog from './components/SyncDialog.vue'
 import UpdateDialog from './components/UpdateDialog.vue'
 import { formatCloudSyncException } from '@/views/assets/Cloud/syncStatus'
+
+const healthColors = {
+  healthy: 'var(--el-color-primary)',
+  degraded: 'var(--el-color-warning)',
+  unhealthy: 'var(--el-color-danger)'
+}
 
 export default {
   name: 'CloudAccountList',
@@ -56,10 +67,12 @@ export default {
           getInfos: (obj) => {
             const status = obj?.sync_status || {}
             const summary = status.summary || {}
-            const exception = formatCloudSyncException(status.primary_exception, this.$t)
+            const exception = formatCloudSyncException(status.primary_exception, this.$t, summary)
+            const failed = status.health === 'unhealthy'
             return [
               {
                 title: this.$tc('SyncHealth'),
+                dotColor: healthColors[status.health],
                 content: this.getHealthDisplay(status)
               },
               {
@@ -89,6 +102,8 @@ export default {
               {
                 title: this.$tc('SyncException'),
                 content: exception.message,
+                icon: failed ? 'status-failure' : 'status-warning',
+                iconColor: failed ? healthColors.unhealthy : healthColors.degraded,
                 tooltip: exception.detail
               }
             ]
@@ -183,13 +198,6 @@ export default {
         }
       }
     },
-    onlineSyncVisible: {
-      handler(newValue) {
-        if (newValue === false) {
-          this.$refs.table.reloadTable()
-        }
-      }
-    },
     updateVisible: {
       handler(newValue) {
         if (newValue === false) {
@@ -207,6 +215,7 @@ export default {
   },
   deactivated() {
     this.stopHealthRefresh()
+    this.onlineSyncVisible = false
   },
   beforeUnmount() {
     this.stopHealthRefresh()

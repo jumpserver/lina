@@ -8,6 +8,16 @@
           class="item-value"
           :tabindex="item.tooltip ? 0 : undefined"
         >
+          <span
+            v-if="item.dotColor"
+            class="status-dot"
+            :style="{ backgroundColor: item.dotColor }"
+          />
+          <svg-icon
+            v-if="item.tooltip && item.icon"
+            :icon-class="item.icon"
+            :style="{ color: item.iconColor }"
+          />
           {{ item.content }}
         </h4>
       </el-col>
@@ -45,6 +55,21 @@ export default {
     display: block;
     margin-bottom: 6px;
     line-height: 18px;
+  }
+
+  .status-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-inline-end: 6px;
+    vertical-align: 2px;
+    border-radius: 50%;
+  }
+
+  .svg-icon {
+    margin-inline-end: 4px;
+    font-size: 14px;
+    vertical-align: -0.18em;
   }
 
   .item-value {

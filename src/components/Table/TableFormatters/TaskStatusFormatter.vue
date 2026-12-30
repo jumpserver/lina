@@ -14,6 +14,9 @@ export default {
   name: 'TaskStatusFormatter',
   extends: BaseFormatter,
   components: { StatusLabel },
+  inject: {
+    visibleColumnProps: { default: null }
+  },
   computed: {
     label() {
       return (
@@ -25,6 +28,9 @@ export default {
       )
     },
     duration() {
+      if (this.visibleColumnProps?.has('duration') || this.visibleColumnProps?.has('time_cost')) {
+        return ''
+      }
       return formatExecutionDuration(this.row)
     }
   }

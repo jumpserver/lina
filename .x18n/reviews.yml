@@ -548,6 +548,15 @@ sources:
     fr: 10d81998ca98
     pt_br: 10d81998ca98
     vi: 10d81998ca98
+  ActorType:
+    es: 1818dea848454a
+    fr: 1818dea848454a
+    ja: 1818dea848454a
+    ko: 1818dea848454a
+    pt_br: 1818dea848454a
+    ru: 1818dea848454a
+    vi: 1818dea848454a
+    zh_hant: 1818dea848454a
   AdLdap:
     es: 1bfc963f8dee8
     fr: 1bfc963f8dee8
@@ -1750,8 +1759,38 @@ sources:
     fr: c7cb1aeddeb08
     pt_br: c7cb1aeddeb08
     vi: c7cb1aeddeb08
+  AssetDomainName:
+    es: 1f84018a07259f
+    fr: 1f84018a07259f
+    ja: 1f84018a07259f
+    ko: 1f84018a07259f
+    pt_br: 1f84018a07259f
+    ru: 1f84018a07259f
+    vi: 1f84018a07259f
+    zh: 1f84018a07259f
+    zh_hant: 1f84018a07259f
+  AssetNormalAddress:
+    es: 1f1e12ad94bc5c
+    fr: 1f1e12ad94bc5c
+    ja: 1f1e12ad94bc5c
+    ko: 1f1e12ad94bc5c
+    pt_br: 1f1e12ad94bc5c
+    ru: 1f1e12ad94bc5c
+    vi: 1f1e12ad94bc5c
+    zh: 1f1e12ad94bc5c
+    zh_hant: 1f1e12ad94bc5c
   AssetPermission:
     vi: c801d6fc1dd5f
+  AssetPrimaryAddress:
+    es: 17d194661169ef
+    fr: 17d194661169ef
+    ja: 17d194661169ef
+    ko: 17d194661169ef
+    pt_br: 17d194661169ef
+    ru: 17d194661169ef
+    vi: 17d194661169ef
+    zh: 17d194661169ef
+    zh_hant: 17d194661169ef
   AssetScopeDirectHelp:
     es: aae44cf8b5bf4
     fr: aae44cf8b5bf4
@@ -1792,6 +1831,26 @@ sources:
     vi: 84d0cba17418b
     zh: 84d0cba17418b
     zh_hant: 84d0cba17418b
+  AssetSecondaryAddressError:
+    es: d4af84c495ef7
+    fr: d4af84c495ef7
+    ja: d4af84c495ef7
+    ko: d4af84c495ef7
+    pt_br: d4af84c495ef7
+    ru: d4af84c495ef7
+    vi: d4af84c495ef7
+    zh: d4af84c495ef7
+    zh_hant: d4af84c495ef7
+  AssetSecondaryAddresses:
+    es: 8b74614e6026b
+    fr: 8b74614e6026b
+    ja: 8b74614e6026b
+    ko: 8b74614e6026b
+    pt_br: 8b74614e6026b
+    ru: 8b74614e6026b
+    vi: 8b74614e6026b
+    zh: 8b74614e6026b
+    zh_hant: 8b74614e6026b
   AssetSelectSelectedCount:
     pt_br: e885d99d81be3
     vi: e885d99d81be3
@@ -4564,6 +4623,66 @@ sources:
     fr: 3e3069841ec4c
     pt_br: 3e3069841ec4c
     vi: 3e3069841ec4c
+  CloudTagEmpty:
+    es: 14fa063e27f98a
+    fr: 14fa063e27f98a
+    ja: 14fa063e27f98a
+    ko: 14fa063e27f98a
+    pt_br: 14fa063e27f98a
+    ru: 14fa063e27f98a
+    vi: 14fa063e27f98a
+    zh: 14fa063e27f98a
+    zh_hant: 14fa063e27f98a
+  CloudTagInvalidCharacters:
+    es: 1442aada01df2f
+    fr: 1442aada01df2f
+    ja: 1442aada01df2f
+    ko: 1442aada01df2f
+    pt_br: 1442aada01df2f
+    ru: 1442aada01df2f
+    vi: 1442aada01df2f
+    zh: 1442aada01df2f
+    zh_hant: 1442aada01df2f
+  CloudTagInvalidFormat:
+    es: 11ce278f1ed7a4
+    fr: 11ce278f1ed7a4
+    ja: 11ce278f1ed7a4
+    ko: 11ce278f1ed7a4
+    pt_br: 11ce278f1ed7a4
+    ru: 11ce278f1ed7a4
+    vi: 11ce278f1ed7a4
+    zh: 11ce278f1ed7a4
+    zh_hant: 11ce278f1ed7a4
+  CloudTagTooLong:
+    es: 1e0bd5a4b1be20
+    fr: 1e0bd5a4b1be20
+    ja: 1e0bd5a4b1be20
+    ko: 1e0bd5a4b1be20
+    pt_br: 1e0bd5a4b1be20
+    ru: 1e0bd5a4b1be20
+    vi: 1e0bd5a4b1be20
+    zh: 1e0bd5a4b1be20
+    zh_hant: 1e0bd5a4b1be20
+  CloudTagsSkipped:
+    es: 513ebe0907338
+    fr: 513ebe0907338
+    ja: 513ebe0907338
+    ko: 513ebe0907338
+    pt_br: 513ebe0907338
+    ru: 513ebe0907338
+    vi: 513ebe0907338
+    zh: 513ebe0907338
+    zh_hant: 513ebe0907338
+  CloudTagsUpdated:
+    es: 19ac07fc108f25
+    fr: 19ac07fc108f25
+    ja: 19ac07fc108f25
+    ko: 19ac07fc108f25
+    pt_br: 19ac07fc108f25
+    ru: 19ac07fc108f25
+    vi: 19ac07fc108f25
+    zh: 19ac07fc108f25
+    zh_hant: 19ac07fc108f25
   ColorMode:
     es: 15dd4619eda99c
     fr: 15dd4619eda99c
@@ -16304,21 +16423,45 @@ sources:
     pt_br: 14be0da791c050
     vi: 14be0da791c050
   TicketChangeSecret:
-    fr: c1f09b72fa87b
-    pt_br: c1f09b72fa87b
-    vi: c1f09b72fa87b
+    es: 1a0d054f1fcf9e
+    fr: 1a0d054f1fcf9e
+    ja: 1a0d054f1fcf9e
+    ko: 1a0d054f1fcf9e
+    pt_br: 1a0d054f1fcf9e
+    ru: 1a0d054f1fcf9e
+    vi: 1a0d054f1fcf9e
+    zh: 1a0d054f1fcf9e
+    zh_hant: 1a0d054f1fcf9e
   TicketChangeSecretApplyHelp:
-    fr: e7016a750b000
-    pt_br: e7016a750b000
-    vi: e7016a750b000
+    es: 105f1905700001
+    fr: 105f1905700001
+    ja: 105f1905700001
+    ko: 105f1905700001
+    pt_br: 105f1905700001
+    ru: 105f1905700001
+    vi: 105f1905700001
+    zh: 105f1905700001
+    zh_hant: 105f1905700001
   TicketChangeSecretExecution:
-    fr: 162d3e5c7fe747
-    pt_br: 162d3e5c7fe747
-    vi: 162d3e5c7fe747
+    es: ac64997e1981e
+    fr: ac64997e1981e
+    ja: ac64997e1981e
+    ko: ac64997e1981e
+    pt_br: ac64997e1981e
+    ru: ac64997e1981e
+    vi: ac64997e1981e
+    zh: ac64997e1981e
+    zh_hant: ac64997e1981e
   TicketChangeSecretFailed:
-    fr: 1355918b14b531
-    pt_br: 1355918b14b531
-    vi: 1355918b14b531
+    es: 277da68264035
+    fr: 277da68264035
+    ja: 277da68264035
+    ko: 277da68264035
+    pt_br: 277da68264035
+    ru: 277da68264035
+    vi: 277da68264035
+    zh: 277da68264035
+    zh_hant: 277da68264035
   TicketChangeSecretFailureHelp:
     fr: 738ac8c8f7f2c
     pt_br: 738ac8c8f7f2c
@@ -16332,13 +16475,25 @@ sources:
     pt_br: 19e0303c322905
     vi: 19e0303c322905
   TicketChangeSecretPending:
-    fr: ebe0dfad4b6c3
-    pt_br: ebe0dfad4b6c3
-    vi: ebe0dfad4b6c3
+    es: 1805ddf6b3649e
+    fr: 1805ddf6b3649e
+    ja: 1805ddf6b3649e
+    ko: 1805ddf6b3649e
+    pt_br: 1805ddf6b3649e
+    ru: 1805ddf6b3649e
+    vi: 1805ddf6b3649e
+    zh: 1805ddf6b3649e
+    zh_hant: 1805ddf6b3649e
   TicketChangeSecretPendingHelp:
-    fr: 1f28c5a7e6d16a
-    pt_br: 1f28c5a7e6d16a
-    vi: 1f28c5a7e6d16a
+    es: 5012489d0a99a
+    fr: 5012489d0a99a
+    ja: 5012489d0a99a
+    ko: 5012489d0a99a
+    pt_br: 5012489d0a99a
+    ru: 5012489d0a99a
+    vi: 5012489d0a99a
+    zh: 5012489d0a99a
+    zh_hant: 5012489d0a99a
   TicketChangeSecretQueued:
     fr: 1d7840926b72f7
     pt_br: 1d7840926b72f7
@@ -16348,17 +16503,35 @@ sources:
     pt_br: 6d032376ceca2
     vi: 6d032376ceca2
   TicketChangeSecretRunning:
-    fr: 4dc54ddc40410
-    pt_br: 4dc54ddc40410
-    vi: 4dc54ddc40410
+    es: 94ebd83f7adc0
+    fr: 94ebd83f7adc0
+    ja: 94ebd83f7adc0
+    ko: 94ebd83f7adc0
+    pt_br: 94ebd83f7adc0
+    ru: 94ebd83f7adc0
+    vi: 94ebd83f7adc0
+    zh: 94ebd83f7adc0
+    zh_hant: 94ebd83f7adc0
   TicketChangeSecretRunningHelp:
-    fr: c75af8311788
-    pt_br: c75af8311788
-    vi: c75af8311788
+    es: 11913a3f6ee152
+    fr: 11913a3f6ee152
+    ja: 11913a3f6ee152
+    ko: 11913a3f6ee152
+    pt_br: 11913a3f6ee152
+    ru: 11913a3f6ee152
+    vi: 11913a3f6ee152
+    zh: 11913a3f6ee152
+    zh_hant: 11913a3f6ee152
   TicketChangeSecretSuccess:
-    fr: e2e3807b99b48
-    pt_br: e2e3807b99b48
-    vi: e2e3807b99b48
+    es: 13fa677268b8cb
+    fr: 13fa677268b8cb
+    ja: 13fa677268b8cb
+    ko: 13fa677268b8cb
+    pt_br: 13fa677268b8cb
+    ru: 13fa677268b8cb
+    vi: 13fa677268b8cb
+    zh: 13fa677268b8cb
+    zh_hant: 13fa677268b8cb
   TicketChangeSecretTotal:
     fr: 13a43947fca66d
     pt_br: 13a43947fca66d
@@ -16384,9 +16557,15 @@ sources:
     pt_br: 19ca2f3cfcdae9
     vi: 19ca2f3cfcdae9
   TicketChangeSecretVerificationHelp:
-    fr: 6d258db26e7d5
-    pt_br: 6d258db26e7d5
-    vi: 6d258db26e7d5
+    es: 9adfcaf8b82
+    fr: 9adfcaf8b82
+    ja: 9adfcaf8b82
+    ko: 9adfcaf8b82
+    pt_br: 9adfcaf8b82
+    ru: 9adfcaf8b82
+    vi: 9adfcaf8b82
+    zh: 9adfcaf8b82
+    zh_hant: 9adfcaf8b82
   TicketConnection.AuthError:
     es: 12a5561e069e72
     fr: 12a5561e069e72
