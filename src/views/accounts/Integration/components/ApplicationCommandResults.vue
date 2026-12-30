@@ -35,7 +35,7 @@ export default {
               <div>
                 <div>{this.$t(this.eventLabels[row.event])}</div>
                 {context && (
-                  <div class="command-secondary" title={context}>
+                  <div class="command-secondary" v-button-tooltip_verbatim={context}>
                     {context}
                   </div>
                 )}

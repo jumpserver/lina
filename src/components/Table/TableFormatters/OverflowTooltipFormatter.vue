@@ -1,8 +1,5 @@
 <template>
-  <el-tooltip v-if="overflowed" :content="display" effect="dark">
-    <span>{{ shown }}</span>
-  </el-tooltip>
-  <span v-else>{{ shown }}</span>
+  <span v-button-tooltip.verbatim="overflowed ? display : undefined">{{ shown }}</span>
 </template>
 
 <script>

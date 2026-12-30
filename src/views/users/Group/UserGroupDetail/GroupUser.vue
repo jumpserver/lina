@@ -88,7 +88,6 @@ export default {
             objects: this.object.users,
             formatter: DeleteActionFormatter,
             formatterArgs: {
-              compact: true,
               disabled: !this.$hasPerm('users.change_usergroup')
             },
             onDelete: function (col, row, cellValue, reload) {

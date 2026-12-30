@@ -1093,7 +1093,6 @@
   "ForceRestoreChangeSecretRecordsConfirm": "일부 테스트가 성공하지 않아 원격 비밀이 다를 수 있습니다. 이 기록들의 새 비밀로 로컬 계정을 복원하시겠습니까?",
   "ForgotPasswordURL": "비밀번호 찾기 링크",
   "FormatError": "형식 오류",
-  "FoundAccountInAssetDeleteMsg": "시스템 자산에서 발견된 계정 삭제",
   "Friday": "금요일",
   "From": "에서",
   "FromTicket": "업무에서 온",
@@ -1699,7 +1698,7 @@
   "RelevantCommand": "명령",
   "RelevantSystemUser": "시스템 사용자",
   "RemoteAddr": "원격 주소",
-  "RemoteAssetFoundAccountDeleteMsg": "원격 자산에서 발견된 계정 삭제",
+  "RemoteAssetFoundAccountDeleteMsg": "자산의 원격 계정도 삭제",
   "RemoteLoginProtocolUsageDistribution": "원격 로그인 프로토콜 사용 분포",
   "Remove": "제거",
   "RemoveAssetFromNode": "노드에서 자산 제거",
@@ -5809,5 +5808,15 @@
     "Tabs": "상단 탭"
   },
   "ConnectViaProtocolInNewTab": "새 탭에서 {protocol}을(를) 사용하여 자산에 연결",
-  "CloudTagsUpdated": "클라우드 태그가 업데이트되었습니다"
+  "CloudTagsUpdated": "클라우드 태그가 업데이트되었습니다",
+  "MFALevelEnforced": "강제 활성화",
+  "DiscoveryActions": {
+    "ChangePassword": "자산에서 비밀번호를 변경한 후 계정을 추가합니다. 기존 비밀번호는 더 이상 사용할 수 없습니다.",
+    "DeleteRemote": "자산에서 계정을 영구 삭제합니다. 이 계정을 사용하는 서비스가 중단될 수 있습니다.",
+    "DeleteRecord": "검색 기록을 삭제합니다. 관리 중인 계정은 유지됩니다.",
+    "RemoteMissing": "최근 검색에서 자산에 이 계정이 발견되지 않았습니다. 검색 기록을 무시하거나 삭제할 수 있습니다.",
+    "PendingOnly": "대기 중인 기록에만 이 작업을 수행할 수 있습니다.",
+    "AlreadyManaged": "이미 관리 중인 계정입니다.",
+    "LicenseRequired": "유효한 라이선스가 필요합니다."
+  }
 }

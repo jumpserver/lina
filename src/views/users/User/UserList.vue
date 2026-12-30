@@ -25,9 +25,10 @@ import MFAMethodSelect from '@/components/Form/FormFields/MFAMethodSelect.vue'
 import { createSourceIdCache } from '@/api/common'
 import AmountFormatter from '@/components/Table/TableFormatters/AmountFormatter.vue'
 import DetailFormatter from '@/components/Table/TableFormatters/DetailFormatter.vue'
+import StatusIcon from '@/components/Table/TableFormatters/StatusIcon.vue'
+import { choiceIcon, choiceLogo, mfaLevelIcons } from '@/components/Table/TagSearch/fieldIcon'
 import { ResourceSelect } from '@/components/Form/FormFields'
 import { GenericListPage, GenericUpdateFormDialog } from '@/layout/components'
-import store from '@/store'
 import { getDayFuture } from '@/utils/common/time'
 import { mapGetters } from 'vuex'
 import { MFASystemSetting } from '../const'
@@ -40,6 +41,16 @@ export default {
   },
   data() {
     const vm = this
+    const mfaLevel = {
+      showText: true,
+      faChoices: mfaLevelIcons,
+      classChoices: { 0: 'is-muted', 1: 'text-primary', 2: 'text-primary' },
+      choiceLabels: {
+        0: this.$t('OverviewMFADisabled'),
+        1: this.$t('Enable'),
+        2: this.$t('MFALevelEnforced')
+      }
+    }
     const canEditUser = (row) => vm.currentUserIsSuperAdmin || row.is_superuser === false
     const canBulkUpdate = ({ selectedRows }) =>
       selectedRows.length > 0 && vm.$hasPerm('users.change_user')
@@ -172,24 +183,67 @@ export default {
             }
           },
           mfa_level: {
-            width: '130px',
+            minWidth: '130px',
+            formatterArgs: mfaLevel,
             formatter: (row) => {
-              const securityMFAAuth = store.getters.publicSettings['SECURITY_MFA_AUTH']
-              if (securityMFAAuth === MFASystemSetting.allUsers) {
-                return this.$t('MFAAllUsers')
-              } else if (
-                securityMFAAuth === MFASystemSetting.onlyAdminUsers &&
-                (row?.is_superuser || row?.is_org_admin)
-              ) {
-                return this.$t('MFAOnlyAdminUsers')
-              } else {
-                return row['mfa_level'].label
-              }
+              const policy = this.publicSettings.SECURITY_MFA_AUTH
+              const allUsers = policy === MFASystemSetting.allUsers
+              const admins =
+                policy === MFASystemSetting.onlyAdminUsers && (row.is_superuser || row.is_org_admin)
+              const level = allUsers || admins ? 2 : (row.mfa_level?.value ?? row.mfa_level)
+              const icon = mfaLevel.faChoices[level]
+              if (!icon) return row.mfa_level?.label || '-'
+              const reason = allUsers
+                ? this.$t('MFAAllUsers')
+                : admins
+                  ? this.$t('MFAOnlyAdminUsers')
+                  : ''
+              return (
+                <span class="user-list-choice" v-button-tooltip={reason}>
+                  <StatusIcon icon={icon} class={mfaLevel.classChoices[level]} aria-hidden="true" />
+                  {mfaLevel.choiceLabels[level]}
+                </span>
+              )
+            }
+          },
+          allowed_mfa_types: {
+            showOverflowTooltip: true,
+            formatter: ({ allowed_mfa_types: methods }) => {
+              if (!Array.isArray(methods)) return '-'
+              if (!methods.length) return this.$t('MFAFollowSystem')
+              return methods
+                .map(
+                  (method) =>
+                    method?.label ||
+                    this.mfaMethodLabels.get(method?.value ?? method) ||
+                    this.$t('Unknown')
+                )
+                .join(', ')
             }
           },
           source: {
-            width: '120px',
-            collapsible: false
+            minWidth: '120px',
+            collapsible: false,
+            formatter: (row) => {
+              const value = typeof row.source === 'object' ? row.source?.value : row.source
+              if (!value || value === '-') return row.source?.label || '-'
+              const field = { value: 'source' }
+              const logo = choiceLogo(field, value)
+              return (
+                <span class="user-list-choice">
+                  {logo ? (
+                    <img src={logo} alt="" width="14" height="14" />
+                  ) : (
+                    <StatusIcon
+                      icon={choiceIcon(field, value)}
+                      class="is-muted"
+                      aria-hidden="true"
+                    />
+                  )}
+                  {row.source?.label || value}
+                </span>
+              )
+            }
           },
           email: {
             minWidth: '220px',
@@ -425,7 +479,11 @@ export default {
       'device',
       'currentOrgIsDefault',
       'currentUserIsSuperAdmin'
-    ])
+    ]),
+    mfaMethodLabels() {
+      const methods = this.publicSettings.MFA_METHODS_STATUS || []
+      return new Map(methods.map(({ value, label }) => [value, label]))
+    }
   },
   methods: {
     removeUserFromOrg({ row, reload }) {
@@ -497,3 +555,17 @@ export default {
   }
 }
 </script>
+
+<style>
+.user-list-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  vertical-align: middle;
+}
+
+.user-list-choice img {
+  flex: none;
+  object-fit: contain;
+}
+</style>

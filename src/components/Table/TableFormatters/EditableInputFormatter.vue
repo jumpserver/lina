@@ -35,6 +35,7 @@ export default {
       default() {
         return {
           trigger: 'click',
+          parseJSON: true,
           onEnter: ({ row, col, oldValue, newValue }) => {
             // const prop = col.prop
             // this.$log.debug(`Set value ${oldValue} => ${newValue}`)
@@ -49,7 +50,6 @@ export default {
     return {
       inEditMode: false,
       value: '',
-      originalValue: '',
       formatterArgs: Object.assign(this.formatterArgsDefault, this.col.formatterArgs)
     }
   },
@@ -79,21 +79,16 @@ export default {
     }
   },
   watch: {
-    cellValue: {
-      immediate: true,
-      handler(newVal) {
-        const valueIsString = typeof newVal === 'string'
-        this.value = valueIsString ? newVal || '' : newVal ? JSON.stringify(newVal) : ''
-      }
-    }
+    'row.id': 'cancelEdit'
   },
   methods: {
     editCell() {
       if (this.formatterArgs.canEdit && !this.inEditMode) {
-        this.originalValue = this.value
+        const value = this.cellValue ?? ''
+        this.value = typeof value === 'string' ? value : JSON.stringify(value)
         this.inEditMode = true
         this.$nextTick(() => {
-          this.$refs.inputRef.focus()
+          this.$refs.inputRef?.focus()
         })
       }
     },
@@ -114,17 +109,19 @@ export default {
     },
     cancelEdit() {
       this.inEditMode = false
-      this.value = this.originalValue
+      this.value = ''
     },
     onInputEnter() {
       // Closing the input can also fire blur after Escape or Enter.
       if (!this.inEditMode) return
-      this.inEditMode = false
       let validValue = this.value
-      try {
-        validValue = JSON.parse(validValue)
-      } catch (e) {
-        // pass
+      this.cancelEdit()
+      if (this.formatterArgs.parseJSON) {
+        try {
+          validValue = JSON.parse(validValue)
+        } catch {
+          // Imported cells can also contain plain text.
+        }
       }
       this.formatterArgs.onEnter({
         row: this.row,

@@ -1181,7 +1181,6 @@
   "FooterContentTooLong200": "页脚内容不能超过 200 个字符",
   "ForgotPasswordURL": "忘记密码链接",
   "FormatError": "格式错误",
-  "FoundAccountInAssetDeleteMsg": "删除从系统资产中发现的账号",
   "Friday": "周五",
   "From": "从",
   "FromTicket": "来自工单",
@@ -1757,7 +1756,7 @@
   "RelevantCommand": "命令",
   "RelevantSystemUser": "系统用户",
   "RemoteAddr": "远端地址",
-  "RemoteAssetFoundAccountDeleteMsg": "删除从远端资产中发现的账号",
+  "RemoteAssetFoundAccountDeleteMsg": "同时删除资产上的远端账号",
   "RemoteLoginProtocolUsageDistribution": "远程登录协议使用分布",
   "Remove": "移除",
   "RemoveAssetFromNode": "从节点移除资产",
@@ -5806,5 +5805,15 @@
     "Tabs": "顶部页签"
   },
   "ConnectViaProtocolInNewTab": "在新标签页中使用 {protocol} 连接资产",
-  "CloudTagsUpdated": "云标签已更新"
+  "CloudTagsUpdated": "云标签已更新",
+  "MFALevelEnforced": "强制启用",
+  "DiscoveryActions": {
+    "ChangePassword": "将先修改资产上的账号密码，再添加账号。原密码将失效。",
+    "DeleteRemote": "将从资产上永久删除该账号，依赖它的服务可能中断。",
+    "DeleteRecord": "将移除这条发现记录，已纳管的账号会保留。",
+    "RemoteMissing": "上次发现时，资产上已找不到该账号。可以忽略或删除这条发现记录。",
+    "PendingOnly": "只有待处理的记录才能执行此操作。",
+    "AlreadyManaged": "该账号已纳管，无需重复添加。",
+    "LicenseRequired": "此操作需要有效的许可证。"
+  }
 }

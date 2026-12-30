@@ -1093,7 +1093,6 @@
   "ForceRestoreChangeSecretRecordsConfirm": "Một số lần kiểm tra không thành công nên mật khẩu từ xa có thể khác. Vẫn khôi phục tài khoản cục bộ bằng mật khẩu mới trong các bản ghi này?",
   "ForgotPasswordURL": "Quên liên kết mật khẩu",
   "FormatError": "Định dạng không hợp lệ",
-  "FoundAccountInAssetDeleteMsg": "Xóa tài khoản phát hiện từ tài sản hệ thống",
   "Friday": "Thứ Sáu",
   "From": "Từ",
   "FromTicket": "Từ phiếu yêu cầu",
@@ -1699,7 +1698,7 @@
   "RelevantCommand": "Lệnh",
   "RelevantSystemUser": "Người dùng hệ thống",
   "RemoteAddr": "Địa chỉ từ xa",
-  "RemoteAssetFoundAccountDeleteMsg": "Xóa tài khoản được phát hiện từ tài sản từ xa",
+  "RemoteAssetFoundAccountDeleteMsg": "Đồng thời xóa tài khoản từ xa trên tài sản",
   "RemoteLoginProtocolUsageDistribution": "Giao thức đăng nhập từ xa sử dụng phân bổ",
   "Remove": "Gỡ bỏ",
   "RemoveAssetFromNode": "Gỡ bỏ tài sản từ nút",
@@ -5809,5 +5808,15 @@
     "Tabs": "Thẻ phía trên"
   },
   "ConnectViaProtocolInNewTab": "Kết nối với tài sản qua {protocol} trong thẻ mới",
-  "CloudTagsUpdated": "Đã cập nhật nhãn đám mây"
+  "CloudTagsUpdated": "Đã cập nhật nhãn đám mây",
+  "MFALevelEnforced": "Bắt buộc bật",
+  "DiscoveryActions": {
+    "ChangePassword": "Mật khẩu trên tài sản sẽ được thay đổi trước khi thêm tài khoản. Mật khẩu cũ sẽ hết hiệu lực.",
+    "DeleteRemote": "Tài khoản sẽ bị xóa vĩnh viễn khỏi tài sản. Các dịch vụ sử dụng tài khoản này có thể ngừng hoạt động.",
+    "DeleteRecord": "Bản ghi phát hiện sẽ bị xóa. Tài khoản đang được quản lý vẫn được giữ lại.",
+    "RemoteMissing": "Lần dò tìm gần nhất không tìm thấy tài khoản này trên tài sản. Bạn có thể bỏ qua hoặc xóa bản ghi phát hiện.",
+    "PendingOnly": "Chỉ có thể thực hiện thao tác này với bản ghi đang chờ xử lý.",
+    "AlreadyManaged": "Tài khoản này đã được quản lý.",
+    "LicenseRequired": "Cần có giấy phép hợp lệ."
+  }
 }

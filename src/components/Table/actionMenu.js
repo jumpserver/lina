@@ -56,6 +56,7 @@ export function orderRowActions(actions) {
     (item) => !item.disabled && !item.loading && !isDangerAction(item)
   )
   const first =
+    actions.find((item) => item.fixedPrimary) ||
     available.find((item) => item.primary) ||
     available.find((item) => /^(edit|update)$/i.test(item.name)) ||
     available.find((item) => !/^(clone|remove)$/i.test(item.name)) ||

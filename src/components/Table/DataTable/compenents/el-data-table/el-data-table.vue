@@ -101,7 +101,6 @@
                 :filters="!hasColumnMenu(col) && col.filters?.length ? col.filters : null"
                 :filtered-value="activeColumnFilters[col.prop]"
                 :formatter="getColumnFormatter(col)"
-                :title="col.label"
                 :prop="col.prop"
               >
                 <template #filter-icon>
@@ -121,28 +120,21 @@
                         v-if="isActionColumn(col) && !col.hideHeaderLabel"
                         :label="col.label"
                       />
-                      <span v-else-if="!col.hideHeaderLabel" :title="col.label">{{
-                        col.label
-                      }}</span>
-                      <el-tooltip
-                        v-if="col.helpTip"
-                        :trigger="['hover', 'focus']"
-                        effect="dark"
-                        placement="bottom"
-                        popper-class="help-tips"
+                      <span
+                        v-else-if="!col.hideHeaderLabel"
+                        v-button-tooltip.verbatim="col.label"
+                        >{{ col.label }}</span
                       >
-                        <template #content>
-                          <div v-sanitize="col.helpTip" />
-                        </template>
-                        <i
-                          :aria-label="col.label"
-                          class="fa fa-question-circle-o column-help-tip-icon"
-                          role="img"
-                          tabindex="0"
-                          @click.stop
-                          @mousedown.stop
-                        />
-                      </el-tooltip>
+                      <i
+                        v-if="col.helpTip"
+                        v-button-tooltip="col.helpTip.replace(/<br\s*\/?>/gi, '\n')"
+                        :aria-label="col.label"
+                        class="fa fa-question-circle-o column-help-tip-icon"
+                        role="img"
+                        tabindex="0"
+                        @click.stop
+                        @mousedown.stop
+                      />
                     </span>
                   </span>
                   <ColumnFilterMenu
@@ -963,7 +955,9 @@ export default {
       if (!this.columnFilterQuery) return values
       for (const column of this.columns) {
         if (!column.filters?.length && !column.remoteFilter) continue
-        const direct = this.columnFilterQuery[column.prop]
+        const exactParam = column.remoteFilter?.exactParam
+        const direct =
+          this.columnFilterQuery[column.prop] ?? (exactParam && this.columnFilterQuery[exactParam])
         const value = direct ?? this.columnFilterQuery[column.prop + '__in']
         if (column.multiLookup && value != null) {
           values[column.prop] = Array.isArray(value)

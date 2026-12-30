@@ -144,6 +144,10 @@ export default {
   ],
   provide() {
     return {
+      // The search menu also offers fields whose columns are currently hidden.
+      getFilterColumn: (key) =>
+        this.tableConfig.columnsMeta?.[key] ||
+        this.$refs.dataTable?.totalColumns?.find((column) => column.prop === key),
       // A new editor submission replaces standalone filters on the same keys.
       columnOrTermCount: (replaced) => countColumnAlternatives(this.columnParams.groups, replaced)
     }

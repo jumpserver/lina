@@ -93,27 +93,25 @@ export default {
             label: this.$t('Status'),
             width: '200px',
             formatter: (row) => (
-              <el-tooltip
-                content={this.$tooltipText(this.$t('CredentialRotationLockedHelp'))}
-                disabled={row.status === 'idle'}
+              <el-tag
+                v-button-tooltip={
+                  row.status === 'idle' ? '' : this.$t('CredentialRotationLockedHelp')
+                }
+                type={!row.is_active ? 'info' : row.status === 'idle' ? 'success' : 'warning'}
+                style={{
+                  height: 'auto',
+                  minHeight: '24px',
+                  lineHeight: '20px',
+                  whiteSpace: 'normal'
+                }}
               >
-                <el-tag
-                  type={!row.is_active ? 'info' : row.status === 'idle' ? 'success' : 'warning'}
-                  style={{
-                    height: 'auto',
-                    minHeight: '24px',
-                    lineHeight: '20px',
-                    whiteSpace: 'normal'
-                  }}
-                >
-                  {this.mode === 'subscription'
-                    ? this.$t(row.is_active ? 'Enabled' : 'Disabled')
-                    : credentialStatusLabel(
-                        this.selectedCredential?.id === row.id ? this.selectedCredential : row,
-                        this.$t
-                      )}
-                </el-tag>
-              </el-tooltip>
+                {this.mode === 'subscription'
+                  ? this.$t(row.is_active ? 'Enabled' : 'Disabled')
+                  : credentialStatusLabel(
+                      this.selectedCredential?.id === row.id ? this.selectedCredential : row,
+                      this.$t
+                    )}
+              </el-tag>
             )
           },
           ...(this.mode === 'subscription'
@@ -271,15 +269,14 @@ export default {
     },
     renderRotationValue(row, label, tooltip) {
       return (
-        <el-tooltip trigger={['hover', 'focus']} content={tooltip}>
-          <button
-            type="button"
-            class="credential-account-summary truncate-content"
-            onClick={() => this.openDetail(row)}
-          >
-            <span class="credential-account-names">{label}</span>
-          </button>
-        </el-tooltip>
+        <button
+          v-button-tooltip_verbatim={tooltip}
+          type="button"
+          class="credential-account-summary truncate-content"
+          onClick={() => this.openDetail(row)}
+        >
+          <span class="credential-account-names">{label}</span>
+        </button>
       )
     },
     async loadRows() {

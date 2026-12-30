@@ -17,6 +17,17 @@ import { ActionsFormatter, DetailFormatter } from '@/components/Table/TableForma
 import { openTaskPage } from '@/utils/jms/index'
 import RecordViewSecret from '@/components/Apps/ChangeSecret/RecordViewSecret.vue'
 import { ElMessageBox } from 'element-plus'
+
+const verificationIcons = {
+  faChoices: {
+    pending: 'status-loading',
+    success: 'action-activate',
+    failed: 'status-failure',
+    unverified: 'status-warning'
+  },
+  classChoices: { success: 'text-primary', failed: 'text-danger', unverified: 'text-warning' }
+}
+
 export default {
   name: 'AccountChangeSecretRecord',
   components: {
@@ -80,26 +91,20 @@ export default {
           verification_status: {
             quickFilter: true,
             label: this.$t('Test'),
+            formatterArgs: verificationIcons,
             formatter: (row) => {
-              if (row.verification_status === 'pending') {
-                return <StatusIcon icon="status-loading" />
-              }
-              if (row.verification_status === 'success') {
-                return <StatusIcon icon="action-activate" class="text-primary" />
-              }
-              if (row.verification_status === 'failed') {
-                return (
-                  <StatusIcon
-                    icon="status-failure"
-                    class="text-danger"
-                    title={row.verification_error}
-                  />
-                )
-              }
-              if (row.verification_status === 'unverified') {
-                return <StatusIcon icon="status-warning" class="text-warning" />
-              }
-              return '-'
+              const value = row.verification_status
+              const icon = verificationIcons.faChoices[value]
+              if (!icon) return '-'
+              return (
+                <StatusIcon
+                  icon={icon}
+                  class={verificationIcons.classChoices[value]}
+                  v-button-tooltip_verbatim={
+                    value === 'failed' ? row.verification_error : undefined
+                  }
+                />
+              )
             }
           },
           actions: {

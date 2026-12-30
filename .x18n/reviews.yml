@@ -5527,6 +5527,76 @@ sources:
     fr: 2bcadf574c400
     pt_br: 2bcadf574c400
     vi: 2bcadf574c400
+  DiscoveryActions.AlreadyManaged:
+    es: edeb839251b31
+    fr: edeb839251b31
+    ja: edeb839251b31
+    ko: edeb839251b31
+    pt_br: edeb839251b31
+    ru: edeb839251b31
+    vi: edeb839251b31
+    zh: edeb839251b31
+    zh_hant: edeb839251b31
+  DiscoveryActions.ChangePassword:
+    es: 1ef77bf93fb769
+    fr: 1ef77bf93fb769
+    ja: 1ef77bf93fb769
+    ko: 1ef77bf93fb769
+    pt_br: 1ef77bf93fb769
+    ru: 1ef77bf93fb769
+    vi: 1ef77bf93fb769
+    zh: 1ef77bf93fb769
+    zh_hant: 1ef77bf93fb769
+  DiscoveryActions.DeleteRecord:
+    es: 4bc160cf10403
+    fr: 4bc160cf10403
+    ja: 4bc160cf10403
+    ko: 4bc160cf10403
+    pt_br: 4bc160cf10403
+    ru: 4bc160cf10403
+    vi: 4bc160cf10403
+    zh: 4bc160cf10403
+    zh_hant: 4bc160cf10403
+  DiscoveryActions.DeleteRemote:
+    es: dc79fa4948d8c
+    fr: dc79fa4948d8c
+    ja: dc79fa4948d8c
+    ko: dc79fa4948d8c
+    pt_br: dc79fa4948d8c
+    ru: dc79fa4948d8c
+    vi: dc79fa4948d8c
+    zh: dc79fa4948d8c
+    zh_hant: dc79fa4948d8c
+  DiscoveryActions.LicenseRequired:
+    es: 4c16eb91776cd
+    fr: 4c16eb91776cd
+    ja: 4c16eb91776cd
+    ko: 4c16eb91776cd
+    pt_br: 4c16eb91776cd
+    ru: 4c16eb91776cd
+    vi: 4c16eb91776cd
+    zh: 4c16eb91776cd
+    zh_hant: 4c16eb91776cd
+  DiscoveryActions.PendingOnly:
+    es: 1a59b6a9a132af
+    fr: 1a59b6a9a132af
+    ja: 1a59b6a9a132af
+    ko: 1a59b6a9a132af
+    pt_br: 1a59b6a9a132af
+    ru: 1a59b6a9a132af
+    vi: 1a59b6a9a132af
+    zh: 1a59b6a9a132af
+    zh_hant: 1a59b6a9a132af
+  DiscoveryActions.RemoteMissing:
+    es: 1d59a4f5d08585
+    fr: 1d59a4f5d08585
+    ja: 1d59a4f5d08585
+    ko: 1d59a4f5d08585
+    pt_br: 1d59a4f5d08585
+    ru: 1d59a4f5d08585
+    vi: 1d59a4f5d08585
+    zh: 1d59a4f5d08585
+    zh_hant: 1d59a4f5d08585
   DiscoveryAndImportCompleted:
     fr: 19f87531729dbf
     pt_br: 19f87531729dbf
@@ -8115,6 +8185,16 @@ sources:
   MFAErrorMsg:
     zh: 16d26368e8c669
     zh_hant: 16d26368e8c669
+  MFALevelEnforced:
+    es: 15f1640e741254
+    fr: 15f1640e741254
+    ja: 15f1640e741254
+    ko: 15f1640e741254
+    pt_br: 15f1640e741254
+    ru: 15f1640e741254
+    vi: 15f1640e741254
+    zh: 15f1640e741254
+    zh_hant: 15f1640e741254
   ManageAuthorizedAccounts:
     fr: 103cc3cebbe24
     pt_br: 103cc3cebbe24
@@ -10956,6 +11036,16 @@ sources:
     fr: 4d77e37edc404
     pt_br: 4d77e37edc404
     vi: 4d77e37edc404
+  RemoteAssetFoundAccountDeleteMsg:
+    es: b20fcba7a4d19
+    fr: b20fcba7a4d19
+    ja: b20fcba7a4d19
+    ko: b20fcba7a4d19
+    pt_br: b20fcba7a4d19
+    ru: b20fcba7a4d19
+    vi: b20fcba7a4d19
+    zh: b20fcba7a4d19
+    zh_hant: b20fcba7a4d19
   RemoveAccountParams:
     pt_br: 1bd9f5b82d5ffb
     vi: 1bd9f5b82d5ffb

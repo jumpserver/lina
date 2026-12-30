@@ -1064,7 +1064,6 @@
   "ForceRestoreChangeSecretRecordsConfirm": "部分記錄測試未成功，遠端密碼可能不一致。仍使用記錄中的新密文恢復本地帳號？",
   "ForgotPasswordURL": "忘記密碼連結",
   "FormatError": "格式錯誤",
-  "FoundAccountInAssetDeleteMsg": "刪除從系統資產中發現的找好",
   "Friday": "週五",
   "From": "從",
   "FromTicket": "來自工單",
@@ -1639,7 +1638,7 @@
   "RelevantCommand": "命令",
   "RelevantSystemUser": "系統使用者",
   "RemoteAddr": "遠端地址",
-  "RemoteAssetFoundAccountDeleteMsg": "刪除從遠端資產中發現的找好",
+  "RemoteAssetFoundAccountDeleteMsg": "同時刪除資產上的遠端帳號",
   "RemoteLoginProtocolUsageDistribution": "遠端登入協議使用分布",
   "Remove": "移除",
   "RemoveAssetFromNode": "從節點移除資產",
@@ -5811,5 +5810,15 @@
     "Tabs": "頂部分頁"
   },
   "ConnectViaProtocolInNewTab": "在新分頁中使用 {protocol} 連線至資產",
-  "CloudTagsUpdated": "雲端標籤已更新"
+  "CloudTagsUpdated": "雲端標籤已更新",
+  "MFALevelEnforced": "強制啟用",
+  "DiscoveryActions": {
+    "ChangePassword": "將先變更資產上的帳號密碼，再新增帳號。原密碼將失效。",
+    "DeleteRemote": "將從資產上永久刪除此帳號，依賴它的服務可能中斷。",
+    "DeleteRecord": "將移除此筆發現記錄，已納管的帳號會保留。",
+    "RemoteMissing": "上次發現時，資產上已找不到此帳號。您可以忽略或刪除此筆發現記錄。",
+    "PendingOnly": "只有待處理的記錄才能執行此操作。",
+    "AlreadyManaged": "此帳號已納管，無需重複新增。",
+    "LicenseRequired": "此操作需要有效的授權。"
+  }
 }
