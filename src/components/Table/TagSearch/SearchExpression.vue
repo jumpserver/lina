@@ -10,27 +10,13 @@
       <svg-icon icon-class="search" />
     </button>
     <div class="search-input">
-      <div
-        ref="paint"
-        aria-hidden="true"
-        class="search-paint"
-        :style="{ transform: 'translateX(-' + scroll + 'px)' }"
-      >
-        <span v-for="(part, i) in painted" :key="i" :class="part.type">{{ part.text }}</span>
-      </div>
-      <span
-        v-if="keywordHint"
-        aria-hidden="true"
-        class="keyword-placeholder"
-        v-text="keywordHint"
-      />
       <input
         ref="input"
         type="search"
         :value="draft"
-        :placeholder="keywordHint || $t('Search')"
+        :placeholder="keywordHint ? '' : $t('Search')"
         :aria-label="$t('Search')"
-        :aria-description="$t('SearchShortcutPlaceholder')"
+        :aria-description="keywordHint || $t('SearchShortcutPlaceholder')"
         :aria-describedby="open && menuTip ? menuId + '-tip' : undefined"
         :aria-expanded="open && suggestions.length > 0"
         :aria-controls="open && suggestions.length ? menuId : undefined"
@@ -55,6 +41,21 @@
         @keyup="updateCaret(false)"
         @select="updateCaret(false)"
         @scroll="updateScroll"
+      />
+      <!-- Password managers can treat “Username” in a placeholder or preceding text as a login label. -->
+      <div
+        ref="paint"
+        aria-hidden="true"
+        class="search-paint"
+        :style="{ transform: 'translateX(-' + scroll + 'px)' }"
+      >
+        <span v-for="(part, i) in painted" :key="i" :class="part.type">{{ part.text }}</span>
+      </div>
+      <span
+        v-if="keywordHint"
+        aria-hidden="true"
+        class="keyword-placeholder"
+        v-text="keywordHint"
       />
     </div>
     <button
@@ -1205,24 +1206,21 @@ function menuMaxHeight(panel, availableHeight) {
   const rowHeight = list?.querySelector('.suggestion')?.offsetHeight
   if (!rowHeight) return limit
 
-  // EXCLUDE stays below the fields. Only the divider between values and
-  // fields scrolls in and out of view.
-  const exclude = list.querySelector('.suggestion-group + .join-options')
-  const divider = list.querySelector('.suggestion-group + .suggestion-group:not(.join-options)')
-  const gap = divider ? parseFloat(getComputedStyle(divider).paddingTop) : 0
-  const fixedHeight =
-    panel.offsetHeight -
-    list.offsetHeight -
-    (parseFloat(list.style.getPropertyValue('--divider-space')) || 0) +
-    (exclude?.offsetHeight || 0)
-  const rows = Math.floor((limit - fixedHeight - gap) / rowHeight)
-  const height = rows * rowHeight
-  const before = divider?.previousElementSibling.offsetHeight - list.scrollTop
-  list.style.setProperty(
-    '--divider-space',
-    gap && rows > 0 && (before >= height || before < -gap) ? gap + 'px' : ''
-  )
-  return rows > 0 ? fixedHeight + height + gap : limit
+  // Keep the same number of whole rows as dividers scroll into view.
+  const fixedHeight = panel.offsetHeight - list.offsetHeight
+  const dividers = list.querySelectorAll('.suggestion-group + .suggestion-group')
+  const gap = dividers.length ? parseFloat(getComputedStyle(dividers[0]).paddingTop) : 0
+  const rows = Math.floor((limit - fixedHeight - dividers.length * gap) / rowHeight)
+  if (rows < 1) return limit
+
+  let height = rows * rowHeight
+  const top = list.getBoundingClientRect().top
+  for (const group of dividers) {
+    const offset = group.getBoundingClientRect().top - top
+    if (offset >= height) break
+    if (offset + gap > 0) height += gap
+  }
+  return fixedHeight + height
 }
 
 // Native scrolling can run before the clear button appears, or reset on blur.
@@ -1369,9 +1367,6 @@ defineExpose({ focus, reset, edit })
     white-space: nowrap;
     line-height: 24px;
     color: var(--el-text-color-placeholder);
-    & + input::placeholder {
-      opacity: 0;
-    }
   }
   input,
   .search-paint {
@@ -1389,6 +1384,7 @@ defineExpose({ focus, reset, edit })
   input {
     @include syntax.search-input;
     position: relative;
+    z-index: 1;
     width: 100%;
     outline: none;
     color: transparent;
@@ -1500,13 +1496,9 @@ $compact-width: 190px;
   }
   .suggestion-scroll {
     min-height: 0;
-    margin-bottom: var(--divider-space, 0);
     overflow: auto;
     overscroll-behavior: contain;
     scrollbar-width: none;
-    &:has(.suggestion-group + .join-options) {
-      scroll-padding-bottom: menu.$row-height + $divider-height;
-    }
     &::-webkit-scrollbar {
       display: none;
     }
@@ -1523,11 +1515,6 @@ $compact-width: 190px;
   .suggestion-group + .suggestion-group {
     position: relative;
     padding-top: $divider-height;
-    &.join-options {
-      position: sticky;
-      bottom: 0;
-      background: var(--el-bg-color-overlay);
-    }
     &::after {
       content: '';
       position: absolute;

@@ -64,7 +64,9 @@
               v-if="hasFilterMenu"
               v-model:visible="filterMenuVisible"
               @show="$refs.filterMenu?.focusOnOpen()"
-              :reference-el="filterInOverflow ? $refs.toolbar : null"
+              :reference-el="
+                filterInOverflow ? $refs.toolbar : filterOpensRight ? null : $refs.searchGroup
+              "
               :popper-options="filterPopperOptions"
               :show-arrow="false"
               :hide-after="0"
@@ -544,7 +546,15 @@ export default {
     menuFilters() {
       return this.filterActions.filter((action) => this.overflowTools.includes(action.name))
     },
-    filterPopperOptions: () => filterPopperOptions()
+    filterPopperOptions() {
+      return filterPopperOptions({
+        getMinWidth: (placement) => {
+          // A left-hand trigger can flip to end alignment on a narrow screen.
+          if (!this.hasSearch || this.filterInOverflow || !placement.endsWith('-end')) return
+          return this.$refs.searchGroup?.getBoundingClientRect().width
+        }
+      })
+    }
   },
   watch: {
     treeCondition(current, previous) {
