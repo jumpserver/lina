@@ -71,6 +71,7 @@ import {
   workspaceColumn
 } from '@/utils/jms/opsWorkspace'
 import { jobQuickFilters, jobSections } from './sections'
+import { scheduleText } from './schedule'
 import WorkspaceSectionSelect from '../Workspace/WorkspaceSectionSelect.vue'
 import JobCreateMenu from './JobCreateMenu.vue'
 import { Page } from '@/layout/components'
@@ -83,8 +84,8 @@ import GenericListTable from '@/components/Table/DrawerListTable'
 import RunVersionDialog from '@/views/ops/Revision/RunVersionDialog.vue'
 import { openTaskPage } from '@/utils/jms/index'
 import { parameterErrors } from '@/utils/jms/jobParameters'
-import { revisionUrl } from '@/utils/jms/resourceRevisions'
-import { revisionColumnMeta } from '@/views/ops/Revision/columns'
+import { revisionLabel, revisionUrl } from '@/utils/jms/resourceRevisions'
+import { revisionBadge } from '../heading'
 import {
   ActionsFormatter,
   DateFormatter,
@@ -151,9 +152,11 @@ export default {
             'name',
             ...scope,
             'type',
+            'latest_revision',
+            'has_unpublished_changes',
             ...(scheduled
               ? ['periodic_display', 'next_run', ...identity]
-              : ['latest_revision', 'targets', ...(!joined ? ['periodic_display'] : [])]),
+              : ['targets', ...(!joined ? ['periodic_display'] : [])]),
             'last_status',
             lastRun,
             'actions'
@@ -165,6 +168,7 @@ export default {
           ...scope,
           'type',
           'latest_revision',
+          'has_unpublished_changes',
           'last_status',
           'summary',
           'average_time_cost',
@@ -202,7 +206,29 @@ export default {
               </button>
             )
           },
-          latest_revision: revisionColumnMeta(this),
+          latest_revision: {
+            label: this.$t('OpsRevision.PublishedColumn'),
+            width: '92px',
+            formatter: (row) => revisionLabel(row.latest_revision) || '-'
+          },
+          has_unpublished_changes: {
+            label: this.$t('PublishStatus'),
+            minWidth: '112px',
+            sortable: false,
+            formatter: (row) => {
+              const badge = revisionBadge(this, row)
+              return (
+                <el-tag
+                  type={badge ? 'warning' : 'success'}
+                  size="small"
+                  disable-transitions
+                  title={badge?.tip}
+                >
+                  {badge?.text || this.$t('OpsRevision.Published')}
+                </el-tag>
+              )
+            }
+          },
           name: {
             minWidth: '140px',
             formatter: DetailFormatter,
@@ -218,7 +244,7 @@ export default {
             }
           },
           type: {
-            minWidth: '124px',
+            ...(scheduled ? { width: '88px' } : { minWidth: '124px' }),
             formatter: (row) => jobSourceLabel(this.$t, row)
           },
           comment: {
@@ -231,15 +257,11 @@ export default {
             minWidth: '164px'
           },
           periodic_display: {
-            minWidth: '140px',
+            minWidth: scheduled ? '120px' : '140px',
             formatter: (row) => (
               <span style="display: inline-flex; align-items: center; gap: 6px">
                 <span>
-                  {row.is_periodic
-                    ? row.periodic_display
-                    : row.schedule_paused_reason
-                      ? row.crontab || (row.interval ? row.interval + ' ' + this.$t('Hour') : '-')
-                      : '-'}
+                  {row.is_periodic || row.schedule_paused_reason ? scheduleText(row, this.$t) : '-'}
                 </span>
                 {row.schedule_paused_reason ? (
                   <el-tag
@@ -281,7 +303,7 @@ export default {
               templateTargetLabel(row, this.$t)
           },
           last_status: {
-            label: this.$t('Status'),
+            label: this.$t('OpsJobConsole.ExecutionStatus'),
             width: '100px',
             formatter: ({ last_status: status }) => {
               if (!status) return '-'
@@ -303,7 +325,7 @@ export default {
           },
           [lastRun]: {
             label: this.$t(recent ? 'RecentlyUsed' : 'LatestExecution'),
-            width: '140px',
+            width: scheduled ? '92px' : '140px',
             formatter: DateFormatter,
             formatterArgs: { relative: true }
           },
@@ -446,7 +468,7 @@ export default {
       const title = this.$t(
         action === 'pause' ? 'OpsJobConsole.PauseSchedule' : 'OpsJobConsole.ResumeSchedule'
       )
-      const plan = row.crontab || (row.interval ? row.interval + ' ' + this.$t('Hour') : '')
+      const plan = scheduleText(row, this.$t)
       const label = [row.name, plan, row.run_as?.label, row.owner?.name].filter(Boolean).join(' · ')
       if (!(await this.$confirm(label, title).catch(() => false))) return
       await this.$axios.post(

@@ -6044,7 +6044,8 @@
     "UnpublishedTip": "Le brouillon diffère de la dernière version publiée. Les exécutions normales et planifiées utilisent toujours la version publiée.",
     "UsedVersions": "Versions",
     "Versions": "Versions",
-    "ViewChanges": "Voir les modifications"
+    "ViewChanges": "Voir les modifications",
+    "Published": "Publiée"
   },
   "OpsVariableSet": {
     "Create": "Créer des variables",
@@ -6344,7 +6345,7 @@
     "RunTime": "Durée d’exécution",
     "SavePublish": "Enregistrer et publier",
     "SaveInventory": "Enregistrer comme inventaire",
-    "DraftPlanHelp": "Le calendrier est appliqué dès l’enregistrement. Les exécutions planifiées utilisent la version publiée jusqu’à la publication du brouillon.",
+    "DraftPlanHelp": "Planification actuelle · {schedule}. Les modifications prennent effet à la publication de la tâche.",
     "PauseSchedule": "Suspendre la planification",
     "ResumeSchedule": "Reprendre la planification",
     "AllExecutions": "Tous les enregistrements d’exécution",
@@ -6353,7 +6354,10 @@
     "SwitchAccount": "Changer de compte",
     "ClearPending": "Retirer les éléments en attente ({count})",
     "RecentSelections": "Sélections récentes",
-    "CopyLink": "Copier le lien"
+    "CopyLink": "Copier le lien",
+    "PausedPlanHelp": "Planification suspendue ({schedule}). La publication ne la réactivera pas.",
+    "SchedulePreview": "Aperçu de la prochaine exécution",
+    "ExecutionStatus": "État d’exécution"
   },
   "FileTransferResults": "Résultats du transfert"
 }

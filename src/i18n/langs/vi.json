@@ -5953,7 +5953,8 @@
     "UnpublishedTip": "Bản nháp khác phiên bản xuất bản mới nhất. Các lần chạy thường và theo lịch vẫn dùng phiên bản đã xuất bản.",
     "UsedVersions": "Phiên bản",
     "Versions": "Phiên bản",
-    "ViewChanges": "Xem thay đổi"
+    "ViewChanges": "Xem thay đổi",
+    "Published": "Đã xuất bản"
   },
   "OpsVariableSet": {
     "Create": "Tạo biến",
@@ -6253,7 +6254,7 @@
     "RunTime": "Thời gian chạy",
     "SavePublish": "Lưu và xuất bản",
     "SaveInventory": "Lưu thành danh sách đích",
-    "DraftPlanHelp": "Lịch có hiệu lực ngay khi lưu. Tác vụ theo lịch sử dụng phiên bản đã xuất bản cho đến khi bạn xuất bản bản nháp.",
+    "DraftPlanHelp": "Lịch hiện tại là {schedule}. Các thay đổi có hiệu lực khi bạn xuất bản tác vụ.",
     "PauseSchedule": "Tạm dừng lịch chạy",
     "ResumeSchedule": "Tiếp tục lịch chạy",
     "AllExecutions": "Tất cả bản ghi thực thi",
@@ -6262,7 +6263,10 @@
     "SwitchAccount": "Chuyển tài khoản",
     "ClearPending": "Xóa mục đang chờ ({count})",
     "RecentSelections": "Lựa chọn gần đây",
-    "CopyLink": "Sao chép liên kết"
+    "CopyLink": "Sao chép liên kết",
+    "PausedPlanHelp": "Lịch đã tạm dừng ({schedule}). Việc xuất bản sẽ không tự động tiếp tục lịch.",
+    "SchedulePreview": "Xem trước lần chạy tiếp theo",
+    "ExecutionStatus": "Trạng thái thực thi"
   },
   "FileTransferResults": "Kết quả chuyển file"
 }

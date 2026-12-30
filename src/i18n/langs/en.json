@@ -5976,7 +5976,8 @@
     "UnpublishedTip": "The draft differs from the latest published version. Normal and scheduled runs still use the published version.",
     "UsedVersions": "Versions",
     "Versions": "Versions",
-    "ViewChanges": "View changes"
+    "ViewChanges": "View changes",
+    "Published": "Published"
   },
   "OpsVariableSet": {
     "Create": "Create variables",
@@ -6276,7 +6277,7 @@
     "RunTime": "Run time",
     "SavePublish": "Save and publish",
     "SaveInventory": "Save as inventory",
-    "DraftPlanHelp": "Schedule changes take effect on save. Scheduled runs use the published version until you publish the draft.",
+    "DraftPlanHelp": "Current schedule · {schedule}. Changes take effect when you publish the job.",
     "PauseSchedule": "Pause schedule",
     "ResumeSchedule": "Resume schedule",
     "AllExecutions": "All execution records",
@@ -6285,7 +6286,10 @@
     "SwitchAccount": "Switch account",
     "ClearPending": "Clear pending ({count})",
     "RecentSelections": "Recent selections",
-    "CopyLink": "Copy link"
+    "CopyLink": "Copy link",
+    "PausedPlanHelp": "Schedule paused ({schedule}). Publishing will not resume it.",
+    "SchedulePreview": "Next run preview",
+    "ExecutionStatus": "Run status"
   },
   "FileTransferResults": "Transfer results"
 }

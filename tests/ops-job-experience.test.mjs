@@ -9,6 +9,7 @@ import * as workspace from '../src/utils/jms/opsWorkspace.js'
 import * as jobSource from '../src/utils/jms/jobSource.js'
 import * as sections from '../src/views/ops/Job/sections.js'
 import * as schedule from '../src/views/ops/Job/schedule.js'
+import * as revisions from '../src/utils/jms/resourceRevisions.js'
 
 async function load(path, imports = {}) {
   let code = await readFile(new URL('../src/views/ops/' + path, import.meta.url), 'utf8')
@@ -17,15 +18,19 @@ async function load(path, imports = {}) {
     code = (descriptor.script || compileScript(descriptor, { id: path })).content
   }
   const mod = { exports: {} }
-  const js = transformSync(code, { format: 'cjs', loader: 'jsx' }).code
-  new Function('module', 'exports', 'require', js)(mod, mod.exports, (id) => imports[id] || {})
+  const js = transformSync(code, { format: 'cjs', loader: 'jsx', jsxFactory: 'h' }).code
+  new Function('module', 'exports', 'require', 'h', js)(mod, mod.exports, (id) => imports[id] || {}, Vue.h)
   return mod.exports
 }
 
-test('only schedule lists request next runs, both in a workspace and from overview', async () => {
+test('job lists separate published versions, publication state and execution status', async () => {
+  const heading = await load('heading.js', {
+    '@/layout/components/GenericDetailPage/heading': { translator: vm => vm.$t },
+    '@/utils/jms/resourceRevisions': revisions
+  })
   const { default: view } = await load('Job/index.vue', {
     vue: Vue, './sections': sections, '@/utils/jms/opsWorkspace': workspace,
-    '@/utils/jms/jobSource': jobSource, '@/views/ops/Revision/columns': { revisionColumnMeta: () => ({}) }
+    '@/utils/jms/jobSource': jobSource, '@/utils/jms/resourceRevisions': revisions, '../heading': heading
   })
   for (const [name, joined, scheduled, query] of [
     ['JobManagement', false, false, ''],
@@ -41,6 +46,21 @@ test('only schedule lists request next runs, both in a workspace and from overvi
     assert.equal(config.tableConfig.url, '/api/v1/ops/job-templates/' + query)
     assert.equal(config.tableConfig.columnsShow.default.includes('next_run'), scheduled)
     assert.equal(config.tableConfig.columnsShow.default.includes('run_as'), scheduled)
+    const { columns, columnsShow, columnsMeta } = config.tableConfig
+    for (const fields of [columns, columnsShow.default]) {
+      assert.equal(fields[fields.indexOf('latest_revision') + 1], 'has_unpublished_changes')
+    }
+    const version = columnsMeta.latest_revision.formatter
+    const status = columnsMeta.has_unpublished_changes
+    assert.equal(status.label, 'PublishStatus')
+    assert.equal(columnsMeta.last_status.label, 'OpsJobConsole.ExecutionStatus')
+    const job = { id: 'test', latest_revision: { version: 1 }, has_unpublished_changes: true }
+    assert.equal(version(job), 'v1')
+    assert.equal(status.formatter(job).children, 'OpsRevision.Unpublished')
+    assert.equal(status.formatter(job).props.title, 'OpsRevision.UnpublishedTip')
+    assert.equal(status.formatter({ ...job, has_unpublished_changes: false }).children, 'OpsRevision.Published')
+    assert.equal(version({ id: 'test' }), '-')
+    assert.equal(status.formatter({ id: 'test' }).children, 'OpsRevision.NeverPublished')
     assert.equal(config.sections.length, joined ? 0 : 2)
   }
 })
@@ -127,6 +147,39 @@ test('refresh waits for each load and pauses when hidden, deactivated or finishe
   tick()
   assert.equal(calls, 3)
   hooks.onBeforeUnmount()
+})
+
+test('job revision changes refresh the live schedule in the list behind the drawer', async () => {
+  const calls = []
+  const { default: detail } = await load('Job/JobDetail/index.vue', {
+    '@/views/ops/Revision/refresh': { refreshRevisionedObject: () => calls.push('refresh') }
+  })
+  detail.methods.reloadObject.call({ JobDetail: { id: 'job' }, $emit: event => calls.push(event) })
+  assert.deepEqual(calls, ['reload-table', 'refresh'])
+})
+
+test('daily schedules show local clock time and preserve other cron expressions', () => {
+  const t = (key, args) => [key, args.time].join(' ')
+  const display = crontab => schedule.scheduleText({ is_periodic: true, crontab }, t)
+  assert.equal(display('5 3 * * *'), 'ReportMail.DailyAt 03:05')
+  assert.equal(display('0 3 * * 1-5'), '0 3 * * 1-5')
+})
+
+test('the revision comparison shows job schedules instead of a raw JSON diff', async () => {
+  const labels = await load('Revision/labels.js', {
+    '@/layout/components/GenericDetailPage/heading': { translator: vm => vm.$t },
+    '@/utils/jms/targets': { mergeRefs: () => ({}) },
+    '../Job/schedule': schedule
+  })
+  const vm = { $t: key => key, $hasPerm: () => false }
+  const resource = { owner: { id: 'alice', name: 'Alice' } }
+  const names = await labels.bindingNamesOf(vm, 'jobTemplate', resource)
+  const from = { is_periodic: true, interval: 2, run_as: 'owner', owner: 'alice' }
+  const to = { is_periodic: false }
+  const diff = { fields: [{ field: 'schedule', from, to, diff: 'raw JSON' }] }
+  const [row] = revisions.diffFieldRows(diff, labels.revisionFieldLabels(vm), names)
+  assert.equal(row.label, 'Plan')
+  assert.equal(row.diff, '-2 Hour · OpsWorkspace.JobOwner · Alice\n+ManualExecution\n')
 })
 
 test('preview follows the active schedule and ignores a superseded response', async (t) => {

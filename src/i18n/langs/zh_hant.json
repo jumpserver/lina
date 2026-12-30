@@ -5955,7 +5955,8 @@
     "UnpublishedTip": "草稿與最新發布的版本不同。一般執行和排程執行仍使用已發布的版本。",
     "UsedVersions": "版本",
     "Versions": "版本",
-    "ViewChanges": "查看修改"
+    "ViewChanges": "查看修改",
+    "Published": "已發布"
   },
   "OpsVariableSet": {
     "Create": "建立變數",
@@ -6255,7 +6256,7 @@
     "RunTime": "執行時間",
     "SavePublish": "儲存並發佈",
     "SaveInventory": "另存為目標清單",
-    "DraftPlanHelp": "儲存後排程立即生效。定時執行使用已發佈版本，發佈後才會使用草稿中的修改。",
+    "DraftPlanHelp": "目前計畫為 {schedule}，變更會在版本發布後生效。",
     "PauseSchedule": "暫停排程",
     "ResumeSchedule": "恢復排程",
     "AllExecutions": "全部執行記錄",
@@ -6264,7 +6265,10 @@
     "SwitchAccount": "切換帳號",
     "ClearPending": "清除待處理（{count}）",
     "RecentSelections": "最近選擇",
-    "CopyLink": "複製連結"
+    "CopyLink": "複製連結",
+    "PausedPlanHelp": "計畫已暫停（{schedule}），發布不會自動恢復執行。",
+    "SchedulePreview": "執行時間預覽",
+    "ExecutionStatus": "執行狀態"
   },
   "FileTransferResults": "傳輸結果"
 }

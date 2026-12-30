@@ -5951,7 +5951,8 @@
     "UnpublishedTip": "El borrador difiere de la última versión publicada. Las ejecuciones normales y programadas siguen usando la versión publicada.",
     "UsedVersions": "Versiones",
     "Versions": "Versiones",
-    "ViewChanges": "Ver cambios"
+    "ViewChanges": "Ver cambios",
+    "Published": "Publicado"
   },
   "OpsVariableSet": {
     "Create": "Crear variables",
@@ -6251,7 +6252,7 @@
     "RunTime": "Tiempo de ejecución",
     "SavePublish": "Guardar y publicar",
     "SaveInventory": "Guardar como inventario",
-    "DraftPlanHelp": "El horario se aplica al guardar. Las ejecuciones programadas usan la versión publicada hasta que publiques el borrador.",
+    "DraftPlanHelp": "Programación actual · {schedule}. Los cambios se aplican al publicar la tarea.",
     "PauseSchedule": "Pausar programación",
     "ResumeSchedule": "Reanudar programación",
     "AllExecutions": "Todos los registros de ejecución",
@@ -6260,7 +6261,10 @@
     "SwitchAccount": "Cambiar de cuenta",
     "ClearPending": "Quitar pendientes ({count})",
     "RecentSelections": "Selecciones recientes",
-    "CopyLink": "Copiar enlace"
+    "CopyLink": "Copiar enlace",
+    "PausedPlanHelp": "Programación en pausa ({schedule}). La publicación no la reanudará.",
+    "SchedulePreview": "Vista previa de la próxima ejecución",
+    "ExecutionStatus": "Estado de ejecución"
   },
   "FileTransferResults": "Resultados de la transferencia"
 }

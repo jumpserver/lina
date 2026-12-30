@@ -5957,7 +5957,8 @@
     "UnpublishedTip": "下書きは最新の公開版と異なります。通常の実行とスケジュール実行では引き続き公開版を使用します。",
     "UsedVersions": "バージョン",
     "Versions": "バージョン",
-    "ViewChanges": "変更を表示"
+    "ViewChanges": "変更を表示",
+    "Published": "公開済み"
   },
   "OpsVariableSet": {
     "Create": "変数を作成",
@@ -6257,7 +6258,7 @@
     "RunTime": "実行時間",
     "SavePublish": "保存して公開",
     "SaveInventory": "インベントリとして保存",
-    "DraftPlanHelp": "スケジュールは保存時に反映されます。定期実行では下書きを公開するまで公開済みのバージョンが使われます。",
+    "DraftPlanHelp": "現在のスケジュールは {schedule} です。変更はジョブの公開時に反映されます。",
     "PauseSchedule": "スケジュールを一時停止",
     "ResumeSchedule": "スケジュールを再開",
     "AllExecutions": "すべての実行記録",
@@ -6266,7 +6267,10 @@
     "SwitchAccount": "アカウントを切り替え",
     "ClearPending": "保留中の項目を削除（{count}）",
     "RecentSelections": "最近の選択",
-    "CopyLink": "リンクをコピー"
+    "CopyLink": "リンクをコピー",
+    "PausedPlanHelp": "スケジュールは一時停止中です（{schedule}）。公開しても自動的に再開されません。",
+    "SchedulePreview": "次回実行のプレビュー",
+    "ExecutionStatus": "実行状態"
   },
   "FileTransferResults": "転送結果"
 }

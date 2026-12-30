@@ -21,6 +21,9 @@
           {{ $t('OpsRevision.ViewChanges') }}
         </el-button>
       </el-form-item>
+      <el-form-item v-if="resource.draft_schedule" :label="$t('Plan')">
+        <span>{{ draftPlan }}</span>
+      </el-form-item>
       <el-form-item :label="$t('OpsRevision.Changelog')" :error="error">
         <el-input
           v-model="changelog"
@@ -39,6 +42,8 @@
 import Dialog from '@/components/Dialog'
 import { useVModel } from '@/utils/vue/useVModel'
 import { publishUrl, revisionLabel } from '@/utils/jms/resourceRevisions'
+import { responseErrorText } from '../Binding/messages'
+import { revisionScheduleText } from '../Job/schedule'
 
 // Publishes the draft of a script, project or job template as a new revision.
 export default {
@@ -57,6 +62,13 @@ export default {
     return { changelog: '', error: '', submitting: false }
   },
   computed: {
+    draftPlan() {
+      const { draft_schedule, schedule_paused_reason, owner } = this.resource
+      const schedule = revisionScheduleText(draft_schedule, this.$t, owner)
+      return schedule_paused_reason && draft_schedule.is_periodic
+        ? this.$t('OpsJobConsole.PausedPlanHelp', { schedule })
+        : schedule
+    },
     nextVersion() {
       return revisionLabel((this.resource.latest_revision?.version || 0) + 1)
     }
@@ -82,9 +94,7 @@ export default {
         this.$emit('published', revision)
         this.iVisible = false
       } catch (error) {
-        const data = error?.response?.data || {}
-        const detail = data.changelog || data.files || data.revision || data.detail
-        this.error = Array.isArray(detail) ? detail.join(' ') : String(detail || error)
+        this.error = responseErrorText(error?.response?.data) || String(error)
       } finally {
         this.submitting = false
       }

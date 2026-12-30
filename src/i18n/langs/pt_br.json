@@ -5951,7 +5951,8 @@
     "UnpublishedTip": "O rascunho difere da última versão publicada. Execuções normais e agendadas continuam usando a versão publicada.",
     "UsedVersions": "Versões",
     "Versions": "Versões",
-    "ViewChanges": "Ver alterações"
+    "ViewChanges": "Ver alterações",
+    "Published": "Publicado"
   },
   "OpsVariableSet": {
     "Create": "Criar variáveis",
@@ -6251,7 +6252,7 @@
     "RunTime": "Tempo de execução",
     "SavePublish": "Salvar e publicar",
     "SaveInventory": "Salvar como inventário",
-    "DraftPlanHelp": "O agendamento entra em vigor ao salvar. As execuções agendadas usam a versão publicada até que o rascunho seja publicado.",
+    "DraftPlanHelp": "Agendamento atual · {schedule}. As alterações entram em vigor ao publicar a tarefa.",
     "PauseSchedule": "Pausar agendamento",
     "ResumeSchedule": "Retomar agendamento",
     "AllExecutions": "Todos os registros de execução",
@@ -6260,7 +6261,10 @@
     "SwitchAccount": "Trocar de conta",
     "ClearPending": "Remover pendentes ({count})",
     "RecentSelections": "Seleções recentes",
-    "CopyLink": "Copiar link"
+    "CopyLink": "Copiar link",
+    "PausedPlanHelp": "Agendamento pausado ({schedule}). A publicação não o retomará.",
+    "SchedulePreview": "Prévia da próxima execução",
+    "ExecutionStatus": "Status de execução"
   },
   "FileTransferResults": "Resultados da transferência"
 }

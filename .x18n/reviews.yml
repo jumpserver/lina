@@ -10110,15 +10110,15 @@ sources:
     zh: 1a5d1c3fb10d67
     zh_hant: 1a5d1c3fb10d67
   OpsJobConsole.DraftPlanHelp:
-    es: 9142832a13e56
-    fr: 9142832a13e56
-    ja: 9142832a13e56
-    ko: 9142832a13e56
-    pt_br: 9142832a13e56
-    ru: 9142832a13e56
-    vi: 9142832a13e56
-    zh: 9142832a13e56
-    zh_hant: 9142832a13e56
+    es: 308fc81308f76
+    fr: 308fc81308f76
+    ja: 308fc81308f76
+    ko: 308fc81308f76
+    pt_br: 308fc81308f76
+    ru: 308fc81308f76
+    vi: 308fc81308f76
+    zh: 308fc81308f76
+    zh_hant: 308fc81308f76
   OpsJobConsole.ExecutionMethod:
     es: 1f7f6f2c3fc046
     fr: 1f7f6f2c3fc046
@@ -10139,6 +10139,16 @@ sources:
     vi: a7cdcff8325bd
     zh: a7cdcff8325bd
     zh_hant: a7cdcff8325bd
+  OpsJobConsole.ExecutionStatus:
+    es: 1bcc182763581d
+    fr: 1bcc182763581d
+    ja: 1bcc182763581d
+    ko: 1bcc182763581d
+    pt_br: 1bcc182763581d
+    ru: 1bcc182763581d
+    vi: 1bcc182763581d
+    zh: 1bcc182763581d
+    zh_hant: 1bcc182763581d
   OpsJobConsole.Favorite:
     es: fde48579fb567
     fr: fde48579fb567
@@ -10229,6 +10239,16 @@ sources:
     vi: "5689648411864"
     zh: "5689648411864"
     zh_hant: "5689648411864"
+  OpsJobConsole.PausedPlanHelp:
+    es: 1875c75ef383f
+    fr: 1875c75ef383f
+    ja: 1875c75ef383f
+    ko: 1875c75ef383f
+    pt_br: 1875c75ef383f
+    ru: 1875c75ef383f
+    vi: 1875c75ef383f
+    zh: 1875c75ef383f
+    zh_hant: 1875c75ef383f
   OpsJobConsole.QueueTime:
     es: 15563458d2dfb3
     fr: 15563458d2dfb3
@@ -10309,6 +10329,16 @@ sources:
     vi: fb4ef745241be
     zh: fb4ef745241be
     zh_hant: fb4ef745241be
+  OpsJobConsole.SchedulePreview:
+    es: 1c1393f7031800
+    fr: 1c1393f7031800
+    ja: 1c1393f7031800
+    ko: 1c1393f7031800
+    pt_br: 1c1393f7031800
+    ru: 1c1393f7031800
+    vi: 1c1393f7031800
+    zh: 1c1393f7031800
+    zh_hant: 1c1393f7031800
   OpsJobConsole.Schedules:
     es: 1827dc8465a7b3
     fr: 1827dc8465a7b3
@@ -11629,6 +11659,16 @@ sources:
     vi: 1485886be15d74
     zh: 1485886be15d74
     zh_hant: 1485886be15d74
+  OpsRevision.Published:
+    es: 18e9a72ca239f3
+    fr: 18e9a72ca239f3
+    ja: 18e9a72ca239f3
+    ko: 18e9a72ca239f3
+    pt_br: 18e9a72ca239f3
+    ru: 18e9a72ca239f3
+    vi: 18e9a72ca239f3
+    zh: 18e9a72ca239f3
+    zh_hant: 18e9a72ca239f3
   OpsRevision.PublishedColumn:
     es: 18e9a72ca239f3
     fr: 18e9a72ca239f3

@@ -10,12 +10,6 @@
     >
       <template #form-header>
         <el-skeleton v-if="!metaReady" animated />
-        <el-alert
-          v-else-if="editing"
-          type="info"
-          :closable="false"
-          :title="$t('OpsJobConsole.DraftPlanHelp')"
-        />
       </template>
     </GenericCreateUpdatePage>
   </div>
@@ -39,7 +33,7 @@ import {
 import ResourceSelect from '@/components/Form/FormFields/ResourceSelect/index.vue'
 import { Required } from '@/components/Form/DataForm/rules'
 import { crontab, interval } from '@/components/const'
-import { scheduleFields, schedulePayload } from './schedule'
+import { scheduleFields, schedulePayload, scheduleText } from './schedule'
 import i18n from '@/i18n/i18n'
 import GenericCreateUpdatePage from '@/layout/components/GenericCreateUpdatePage'
 import { openTaskPage } from '@/utils/jms'
@@ -713,7 +707,7 @@ export default {
         },
         schedule_preview: {
           component: SchedulePreview,
-          label: this.$t('NextExecution'),
+          label: editing ? this.$t('OpsJobConsole.SchedulePreview') : this.$t('NextExecution'),
           el: {},
           hidden: (form) => this.instantTask || !form.is_periodic
         },
@@ -756,6 +750,12 @@ export default {
       },
       afterGetFormValue: (value) => {
         this.fieldsMeta.schedule_preview.el.job = value.id
+        if (value.id) {
+          const schedule = scheduleText(value, this.$t)
+          this.fieldsMeta.is_periodic.helpText = value.schedule_paused_reason
+            ? this.$t('OpsJobConsole.PausedPlanHelp', { schedule })
+            : this.$t('OpsJobConsole.DraftPlanHelp', { schedule })
+        }
         const source =
           !value.id && ['script', 'project'].includes(value.execution_source)
             ? 'project'
@@ -857,6 +857,7 @@ export default {
         this.runSaved = !!data.confirm_after_save
         delete data.confirm_after_save
         Object.assign(data, schedulePayload(form))
+        delete data.draft_schedule
         delete data.schedule_mode
         delete data.schedule_preview
         data.periodic_variable = this.periodicVariableValue

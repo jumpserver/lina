@@ -4,9 +4,9 @@ import {
   dateMeta,
   recordHeading,
   recordIdMeta,
-  scheduleMeta,
   translator
 } from '@/layout/components/GenericDetailPage/heading'
+import { scheduleText } from './Job/schedule'
 import { isDryRun } from '@/utils/jms/runOptions'
 import { revisionLabel, revisionState } from '@/utils/jms/resourceRevisions'
 import {
@@ -47,7 +47,7 @@ export function buildJobHeading(vm, job) {
     [
       { key: 'type', text: job.type && jobSourceLabel(t, job) },
       revisionMeta(vm, job),
-      scheduleMeta(vm, job),
+      job.is_periodic != null && { key: 'schedule', text: scheduleText(job, t) },
       { key: 'creator', text: job.owner?.name || job.created_by },
       dateMeta('last', job.date_last_run, t('LatestExecution'))
     ],

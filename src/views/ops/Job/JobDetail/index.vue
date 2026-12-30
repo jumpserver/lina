@@ -80,6 +80,7 @@ export default {
     // the resource an update returned.
     reloadObject(data) {
       if (!this.JobDetail.id) return
+      this.$emit('reload-table')
       const url = `/api/v1/ops/job-templates/${this.JobDetail.id}/`
       return refreshRevisionedObject(this, this.JobDetail, url, data)
     }

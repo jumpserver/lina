@@ -153,6 +153,7 @@ export const BINDING_FIELDS = ['variable_sets', 'credentials', 'inventory_creden
  */
 export function formatFieldValue(field, value, names = {}) {
   if (field === 'parameters') return formatParameters(value)
+  if (field === 'schedule' && value) return names?.schedule?.(value) || ''
   if ((BINDING_FIELDS.includes(field) || field === 'inventory') && value) {
     const ids = Array.isArray(value) ? value : [value]
     const list =
@@ -206,7 +207,8 @@ export function diffFieldRows(diff, labels = {}, names = {}) {
   return fields.map((item) => {
     const from = formatFieldValue(item.field, item.from, names)
     const to = formatFieldValue(item.field, item.to, names)
-    const readable = targetFieldGroup(item.field) || ['vars', 'targets.vars'].includes(item.field)
+    const readable =
+      targetFieldGroup(item.field) || ['vars', 'targets.vars', 'schedule'].includes(item.field)
     return {
       field: item.field,
       label: diffFieldLabel(item.field, labels),

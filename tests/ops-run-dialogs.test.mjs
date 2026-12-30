@@ -4,6 +4,7 @@ import test from 'node:test'
 import { parse } from '@vue/compiler-sfc'
 import { rowRequest, rowLocation } from '../src/utils/jms/opsWorkspace.js'
 import { revisionUrl } from '../src/utils/jms/resourceRevisions.js'
+import { scheduleText } from '../src/views/ops/Job/schedule.js'
 import { parameterErrors } from '../src/utils/jms/jobParameters.js'
 import { unpackRunOptions, runOptionOverrides } from '../src/utils/jms/runOptions.js'
 import { groupLimitExamples, groupNames, idOf, INVENTORIES_URL } from '../src/utils/jms/targets.js'
@@ -22,6 +23,7 @@ async function methodsOf(file, imports) {
 const jobs = {
   ...(await methodsOf('Job/index.vue', {
     revisionUrl,
+    scheduleText,
     rowRequest,
     parameterErrors,
     openTaskPage() {}
@@ -433,7 +435,10 @@ test('blocked previews cannot start jobs or retries', async () => {
 
 test('schedule changes require confirmation and use the workspace of the selected row', async () => {
   const requests = []
-  const row = { id: 'A', workspace_id: 'team', name: 'Backup', interval: 6 }
+  const row = {
+    id: 'A', workspace_id: 'team', name: 'Backup', interval: 6, is_periodic: true,
+    draft_schedule: { is_periodic: true, interval: 12 }
+  }
   const vm = {
     ...jobs,
     $t: (key) => key,
@@ -443,7 +448,9 @@ test('schedule changes require confirmation and use the workspace of the selecte
   }
   await vm.changeSchedule(row, 'pause')
   assert.equal(requests.length, 0)
-  vm.$confirm = async (label) => label.includes('Backup') && label.includes('6')
+  row.is_periodic = false
+  row.schedule_paused_reason = 'Paused'
+  vm.$confirm = async (label) => label.includes('Backup') && label.includes('6') && !label.includes('12')
   await vm.changeSchedule(row, 'resume')
   assert.deepEqual(requests, [
     ['/api/v1/ops/job-templates/A/resume-schedule/', {}, rowRequest('team')]

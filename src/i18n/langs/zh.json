@@ -5976,7 +5976,8 @@
     "UnpublishedTip": "草稿与最新发布的版本不同。正常运行和定时运行仍使用已发布的版本。",
     "UsedVersions": "版本",
     "Versions": "版本",
-    "ViewChanges": "查看修改"
+    "ViewChanges": "查看修改",
+    "Published": "已发布"
   },
   "OpsVariableSet": {
     "Create": "创建变量",
@@ -6276,7 +6277,7 @@
     "RunTime": "执行耗时",
     "SavePublish": "保存并发布",
     "SaveInventory": "另存为目标清单",
-    "DraftPlanHelp": "保存后计划立即生效。定时执行使用已发布版本，发布后才会使用草稿中的修改。",
+    "DraftPlanHelp": "当前计划为 {schedule}，修改随版本发布生效。",
     "PauseSchedule": "暂停定时任务",
     "ResumeSchedule": "恢复定时任务",
     "AllExecutions": "全部执行记录",
@@ -6285,7 +6286,10 @@
     "SwitchAccount": "切换账号",
     "ClearPending": "清除待处理（{count}）",
     "RecentSelections": "最近选择",
-    "CopyLink": "复制链接"
+    "CopyLink": "复制链接",
+    "PausedPlanHelp": "计划已暂停（{schedule}），发布不会自动恢复执行。",
+    "SchedulePreview": "执行时间预览",
+    "ExecutionStatus": "执行状态"
   },
   "FileTransferResults": "传输结果"
 }

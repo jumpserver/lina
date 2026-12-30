@@ -473,6 +473,38 @@ test('periodic jobs submit only the selected schedule, including legacy mixed va
   assert.deepEqual(schedule.schedulePayload(form), { interval: null, crontab: '' })
 })
 
+test('editing loads the draft schedule and submits only its writable fields', () => {
+  const vm = editor()
+  const current = {
+    ...vm.initial, id: 'job', is_periodic: true, crontab: '0 1 * * *', interval: null,
+    run_as: { value: 'owner', label: 'Owner' }, owner: { id: 'alice' }
+  }
+  const draft = { is_periodic: true, crontab: '', interval: 3, run_as: 'system', owner: 'bob' }
+  const form = vm.afterGetFormValue({ ...current, draft_schedule: draft })
+  assert.equal(form.schedule_mode, 'interval')
+  assert.equal(form.interval, 3)
+  assert.equal(form.run_as, 'system')
+  assert.equal(form.owner, 'bob')
+  const payload = vm.cleanFormValue(form)
+  assert.equal('draft_schedule' in payload, false)
+  assert.equal(payload.crontab, '')
+  assert.equal(payload.interval, 3)
+  assert.equal(current.crontab, '0 1 * * *')
+  assert.equal(vm.afterGetFormValue({ ...current, draft_schedule: { is_periodic: false } }).is_periodic, false)
+})
+
+test('paused schedules remain configured unless disabled in the draft', () => {
+  const vm = editor()
+  const paused = {
+    ...vm.initial, id: 'job', is_periodic: false, crontab: '', interval: 2, schedule_paused_reason: 'Paused'
+  }
+  const form = vm.afterGetFormValue(paused)
+  assert.equal(form.is_periodic, true)
+  assert.equal(form.schedule_mode, 'interval')
+  assert.equal(vm.fieldsMeta.is_periodic.helpText, 'OpsJobConsole.PausedPlanHelp')
+  assert.equal(vm.afterGetFormValue({ ...paused, draft_schedule: { is_periodic: false } }).is_periodic, false)
+})
+
 test('scheduled identities are only shown when the job is periodic', () => {
   const vm = editor()
   for (const field of ['owner', 'run_as']) {

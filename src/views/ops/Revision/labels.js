@@ -1,5 +1,6 @@
 import { translator } from '@/layout/components/GenericDetailPage/heading'
 import { INVENTORIES_URL, mergeRefs } from '@/utils/jms/targets'
+import { revisionScheduleText } from '../Job/schedule'
 
 // Display names of the fields stored in revisions (see the backend's ops.revisions).
 export function revisionFieldLabels(vm) {
@@ -20,6 +21,7 @@ export function revisionFieldLabels(vm) {
     runas: t('OpsRevision.Fields.runas'),
     runas_policy: t('OpsRevision.Fields.runas_policy'),
     run_options: t('OpsRevision.Fields.run_options'),
+    schedule: t('Plan'),
     script: t('OpsRevision.Fields.script'),
     script_revision: t('OpsRevision.Fields.script_revision'),
     project: t('OpsRevision.Fields.project'),
@@ -90,6 +92,7 @@ export async function bindingNamesOf(vm, kind, resource) {
     credentials: [...(resource?.credentials || []), ...(resource?.environment?.credentials || [])],
     inventories: inventory && typeof inventory === 'object' ? [inventory] : [],
     refs: mergeRefs(resource?.refs, resource?.target_refs),
+    schedule: (value) => revisionScheduleText(value, translator(vm), resource?.owner),
     targetLabels: targetLabels(vm),
     latestLabel: translator(vm)('OpsRevision.LatestPublished')
   }
