@@ -50,6 +50,29 @@ function parseAddress(value) {
   }
 }
 
+export function getAssetAddressKey(value) {
+  const address = value.trim()
+  if (!address || address.includes('%')) return null
+  const parsed = parseAddress(address)
+  if (parsed) return JSON.stringify(addressKey(address, parsed))
+
+  // Use the same hostname rules as Core, including internal names and IDNs.
+  if (/^[0-9.]+$/.test(address) || /[\s/:@?#\\]/.test(address)) return null
+  let hostname = address.toLowerCase()
+  if (/[^\x00-\x7f]/.test(hostname)) {
+    try {
+      hostname = new URL(`http://${hostname}.invalid`).hostname.slice(0, -8)
+    } catch {
+      return null
+    }
+  }
+  const validLabel = /^(?!-)[a-z0-9_-]{1,63}(?<!-)$/
+  if (hostname.length > 253 || !hostname.split('.').every((label) => validLabel.test(label))) {
+    return null
+  }
+  return hostname
+}
+
 function parsePrefix(value, bits) {
   if (value && !/[^0-9]/.test(value)) {
     const prefix = Number(value)

@@ -1753,8 +1753,38 @@ sources:
     fr: c7cb1aeddeb08
     pt_br: c7cb1aeddeb08
     vi: c7cb1aeddeb08
+  AssetDomainName:
+    es: 1f84018a07259f
+    fr: 1f84018a07259f
+    ja: 1f84018a07259f
+    ko: 1f84018a07259f
+    pt_br: 1f84018a07259f
+    ru: 1f84018a07259f
+    vi: 1f84018a07259f
+    zh: 1f84018a07259f
+    zh_hant: 1f84018a07259f
+  AssetNormalAddress:
+    es: 1f1e12ad94bc5c
+    fr: 1f1e12ad94bc5c
+    ja: 1f1e12ad94bc5c
+    ko: 1f1e12ad94bc5c
+    pt_br: 1f1e12ad94bc5c
+    ru: 1f1e12ad94bc5c
+    vi: 1f1e12ad94bc5c
+    zh: 1f1e12ad94bc5c
+    zh_hant: 1f1e12ad94bc5c
   AssetPermission:
     vi: c801d6fc1dd5f
+  AssetPrimaryAddress:
+    es: 17d194661169ef
+    fr: 17d194661169ef
+    ja: 17d194661169ef
+    ko: 17d194661169ef
+    pt_br: 17d194661169ef
+    ru: 17d194661169ef
+    vi: 17d194661169ef
+    zh: 17d194661169ef
+    zh_hant: 17d194661169ef
   AssetScopeDirectHelp:
     es: aae44cf8b5bf4
     fr: aae44cf8b5bf4
@@ -1795,6 +1825,26 @@ sources:
     vi: 84d0cba17418b
     zh: 84d0cba17418b
     zh_hant: 84d0cba17418b
+  AssetSecondaryAddressError:
+    es: d4af84c495ef7
+    fr: d4af84c495ef7
+    ja: d4af84c495ef7
+    ko: d4af84c495ef7
+    pt_br: d4af84c495ef7
+    ru: d4af84c495ef7
+    vi: d4af84c495ef7
+    zh: d4af84c495ef7
+    zh_hant: d4af84c495ef7
+  AssetSecondaryAddresses:
+    es: 8b74614e6026b
+    fr: 8b74614e6026b
+    ja: 8b74614e6026b
+    ko: 8b74614e6026b
+    pt_br: 8b74614e6026b
+    ru: 8b74614e6026b
+    vi: 8b74614e6026b
+    zh: 8b74614e6026b
+    zh_hant: 8b74614e6026b
   AssetSelectSelectedCount:
     pt_br: e885d99d81be3
     vi: e885d99d81be3
@@ -4537,6 +4587,34 @@ sources:
     fr: 14c400b32be5c0
     pt_br: 14c400b32be5c0
     vi: 14c400b32be5c0
+  CloudSyncFailed:
+    fr: 1f982f2ca6d2f1
+    pt_br: 1f982f2ca6d2f1
+    vi: 1f982f2ca6d2f1
+  CloudSyncInvalidCredentials:
+    fr: 10f5a19e387df6
+    pt_br: 10f5a19e387df6
+    vi: 10f5a19e387df6
+  CloudSyncPartialFailure:
+    fr: 1fd1fdcb9db7cd
+    pt_br: 1fd1fdcb9db7cd
+    vi: 1fd1fdcb9db7cd
+  CloudSyncPermissionDenied:
+    fr: 1bceb857b2ab01
+    pt_br: 1bceb857b2ab01
+    vi: 1bceb857b2ab01
+  CloudSyncRateLimited:
+    fr: 4c15ba01b3692
+    pt_br: 4c15ba01b3692
+    vi: 4c15ba01b3692
+  CloudSyncTaskUnavailable:
+    fr: 1e07d4caf49e5c
+    pt_br: 1e07d4caf49e5c
+    vi: 1e07d4caf49e5c
+  CloudSyncTimeout:
+    fr: 3e3069841ec4c
+    pt_br: 3e3069841ec4c
+    vi: 3e3069841ec4c
   CloudTagEmpty:
     es: 14fa063e27f98a
     fr: 14fa063e27f98a
@@ -4587,34 +4665,6 @@ sources:
     vi: 513ebe0907338
     zh: 513ebe0907338
     zh_hant: 513ebe0907338
-  CloudSyncFailed:
-    fr: 1f982f2ca6d2f1
-    pt_br: 1f982f2ca6d2f1
-    vi: 1f982f2ca6d2f1
-  CloudSyncInvalidCredentials:
-    fr: 10f5a19e387df6
-    pt_br: 10f5a19e387df6
-    vi: 10f5a19e387df6
-  CloudSyncPartialFailure:
-    fr: 1fd1fdcb9db7cd
-    pt_br: 1fd1fdcb9db7cd
-    vi: 1fd1fdcb9db7cd
-  CloudSyncPermissionDenied:
-    fr: 1bceb857b2ab01
-    pt_br: 1bceb857b2ab01
-    vi: 1bceb857b2ab01
-  CloudSyncRateLimited:
-    fr: 4c15ba01b3692
-    pt_br: 4c15ba01b3692
-    vi: 4c15ba01b3692
-  CloudSyncTaskUnavailable:
-    fr: 1e07d4caf49e5c
-    pt_br: 1e07d4caf49e5c
-    vi: 1e07d4caf49e5c
-  CloudSyncTimeout:
-    fr: 3e3069841ec4c
-    pt_br: 3e3069841ec4c
-    vi: 3e3069841ec4c
   CloudTagsUpdated:
     es: 19ac07fc108f25
     fr: 19ac07fc108f25

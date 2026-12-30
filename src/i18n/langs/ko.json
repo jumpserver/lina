@@ -1148,7 +1148,6 @@
   "IPLoginLimit": "IP 로그인 제한",
   "IPMatch": "IP 일치",
   "IPNetworkSegment": "IP 대역",
-  "IPType": "IP 유형",
   "Id": "ID",
   "IdP": "신원 제공자",
   "IdeaContent": "저는 당신이 Linux 터미널 역할을 해주길 원합니다. 제가 명령어를 입력하면, 터미널이 표시해야 할 내용을 답변해 주세요. 단, 다른 설명 없이 독특한 코드 블록 안에서만 터미널 출력을 해주시기 바랍니다. 제가 당신에게 무언가를 전달해야 할 때는 중괄호 {비고 텍스트}를 사용하겠습니다.",
@@ -5824,5 +5823,10 @@
     "AlreadyManaged": "이미 관리 중인 계정입니다.",
     "LicenseRequired": "유효한 라이선스가 필요합니다."
   },
-  "ActorType": "작업자 유형"
+  "ActorType": "작업자 유형",
+  "AssetSecondaryAddressError": "중복되지 않는 유효한 IP 주소 또는 도메인 이름을 입력하세요.",
+  "AssetPrimaryAddress": "기본 주소",
+  "AssetSecondaryAddresses": "보조 주소",
+  "AssetNormalAddress": "일반 주소",
+  "AssetDomainName": "도메인 이름"
 }

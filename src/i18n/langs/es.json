@@ -1453,7 +1453,6 @@
   "IPLoginLimit": "Restricción de inicio de sesión por IP",
   "IPMatch": "Coincidencia de IP",
   "IPNetworkSegment": "Rango de IP",
-  "IPType": "Tipo de IP",
   "Id": "ID",
   "IdP": "Proveedor de identidad",
   "IdeaContent": "Quiero que actúes como un terminal Linux. Introduciré comandos y tú responderás con el contenido que debería mostrar el terminal. Espero que solo respondas en un único bloque de código, sin agregar nada más. No escribas explicaciones. Cuando necesite decirte algo, colocaré el texto entre llaves {texto de nota}.",
@@ -5822,5 +5821,10 @@
     "AlreadyManaged": "Esta cuenta ya está gestionada.",
     "LicenseRequired": "Se requiere una licencia válida."
   },
-  "ActorType": "Tipo de actor"
+  "ActorType": "Tipo de actor",
+  "AssetSecondaryAddressError": "Introduzca una dirección IP o un nombre de dominio válido que no esté ya en la lista.",
+  "AssetPrimaryAddress": "Dirección principal",
+  "AssetSecondaryAddresses": "Direcciones secundarias",
+  "AssetNormalAddress": "Dirección estándar",
+  "AssetDomainName": "Nombre de dominio"
 }

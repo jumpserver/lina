@@ -30,6 +30,7 @@
 </template>
 
 <script>
+import { formatSecondaryAddresses } from '@/views/assets/secondaryAddresses'
 import ImportTable from '@/components/Table/ListTable/TableAction/ImportTable'
 import { createWsUrl } from '@/utils/common/index'
 
@@ -92,10 +93,14 @@ export default {
             height: '300px'
           }
         },
+        valueFormatters: {
+          secondary_addresses: ({ cellValue }) => formatSecondaryAddresses(cellValue, this.$t)
+        },
         jsonData: {
           title: [
             [this.$tc('Name'), 'name'],
-            [this.$tc('Address'), 'address'],
+            [this.$t('AssetPrimaryAddress'), 'address'],
+            [this.$t('AssetSecondaryAddresses'), 'secondary_addresses'],
             [this.$tc('Platform'), 'platform'],
             [this.$tc('Node'), 'node'],
             [this.$tc('Protocol'), 'protocols'],

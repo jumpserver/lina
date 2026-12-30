@@ -1237,7 +1237,6 @@
   "IPLoginLimit": "IP 登录限制",
   "IPMatch": "IP 匹配",
   "IPNetworkSegment": "IP 网段",
-  "IPType": "IP 类型",
   "Id": "ID",
   "IdP": "身份提供者",
   "IdeaContent": "我想让你充当一个 Linux 终端。我将输入命令，你将回答终端应该显示的内容。我希望你只在一个独特的代码块内回复终端输出，而不是其他。不要写解释。当我需要告诉你一些事情时，我会把文字放在大括号里{备注文本}。",
@@ -5821,5 +5820,10 @@
     "PendingOnly": "只有待处理的记录才能执行此操作。",
     "AlreadyManaged": "该账号已纳管，无需重复添加。",
     "LicenseRequired": "此操作需要有效的许可证。"
-  }
+  },
+  "AssetSecondaryAddressError": "请输入有效的 IP 地址或域名，且不能与已有地址重复。",
+  "AssetPrimaryAddress": "主地址",
+  "AssetSecondaryAddresses": "辅助地址",
+  "AssetNormalAddress": "普通地址",
+  "AssetDomainName": "域名"
 }
