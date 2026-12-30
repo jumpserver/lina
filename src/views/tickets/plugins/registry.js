@@ -19,7 +19,8 @@ const plugins = {
     resultComponent: defineAsyncComponent(
       () => import('../components/TicketChangeSecretResult.vue')
     ),
-    summary: 'TicketChangeSecretApplyHelp'
+    summary: 'TicketChangeSecretApplyHelp',
+    requestChoices: { secret_type: { password: 'Password', ssh_key: 'SSHKey' } }
   },
   download_replay: {
     resultComponent: defineAsyncComponent(() => import('../components/TicketReplayAccess.vue')),
