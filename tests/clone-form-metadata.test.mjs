@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { parse } from '@vue/compiler-sfc'
 import lodash from 'lodash'
 import { getAssetAddressKey } from '../src/utils/ip.js'
-import { normalizeSecondaryAddressType } from '../src/views/assets/secondaryAddresses.js'
+import { normalizeExtraAddressType } from '../src/views/assets/extraAddresses.js'
 
 async function loadComponent(path, dependencies) {
   const source = await readFile(new URL(`../src/${path}.vue`, import.meta.url), 'utf8')
@@ -106,7 +106,7 @@ test('creation inside an asset detail context does not inherit its update ID', (
 const assetPath = 'views/assets/Asset/AssetCreateUpdate'
 const assetComponent = await loadComponent(`${assetPath}/BaseAssetCreateUpdate`, {
   GenericCreateUpdatePage: {},
-  normalizeSecondaryAddressType,
+  normalizeExtraAddressType,
   encryptPassword: (secret) => (secret ? 'encrypted' : ''),
   _: lodash
 })
@@ -202,13 +202,13 @@ test('asset forms round-trip multiple secondary addresses without changing the c
     '2001:db8::1': 'normal',
     'db.example.org': 'domain'
   }
-  const values = afterGetFormValue({ address: 'internal.example.org', secondary_addresses: ips })
-  assert.deepEqual(values.secondary_addresses, Object.entries(ips))
+  const values = afterGetFormValue({ address: 'internal.example.org', extra_addresses: ips })
+  assert.deepEqual(values.extra_addresses, Object.entries(ips))
   const submitted = await performSubmit.call(vm, values)
   assert.equal(submitted.address, 'internal.example.org')
-  assert.deepEqual(submitted.secondary_addresses, ips)
-  values.secondary_addresses = []
-  assert.deepEqual((await performSubmit.call(vm, values)).secondary_addresses, {})
+  assert.deepEqual(submitted.extra_addresses, ips)
+  values.extra_addresses = []
+  assert.deepEqual((await performSubmit.call(vm, values)).extra_addresses, {})
 })
 
 test('asset forms use normal for missing and unknown secondary address types', async () => {
@@ -216,15 +216,15 @@ test('asset forms use normal for missing and unknown secondary address types', a
   vm.$axios = { post: async (url, values) => values }
   const { afterGetFormValue, performSubmit } = assetConfig(vm)
   const values = afterGetFormValue({
-    secondary_addresses: { '192.0.2.1': null, '192.0.2.2': 'custom', '192.0.2.3': 'vip' }
+    extra_addresses: { '192.0.2.1': null, '192.0.2.2': 'custom', '192.0.2.3': 'vip' }
   })
-  assert.deepEqual(values.secondary_addresses, [
+  assert.deepEqual(values.extra_addresses, [
     ['192.0.2.1', 'normal'],
     ['192.0.2.2', 'normal'],
     ['192.0.2.3', 'vip']
   ])
-  values.secondary_addresses.push(['192.0.2.4'], ['192.0.2.5', ''])
-  assert.deepEqual((await performSubmit.call(vm, values)).secondary_addresses, {
+  values.extra_addresses.push(['192.0.2.4'], ['192.0.2.5', ''])
+  assert.deepEqual((await performSubmit.call(vm, values)).extra_addresses, {
     '192.0.2.1': 'normal',
     '192.0.2.2': 'normal',
     '192.0.2.3': 'vip',

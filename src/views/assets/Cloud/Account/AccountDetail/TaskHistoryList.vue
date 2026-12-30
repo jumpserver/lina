@@ -69,7 +69,7 @@
 
 <script lang="jsx">
 import { formatDurationColumn } from '@/utils/common/duration'
-import { formatSecondaryAddresses } from '@/views/assets/secondaryAddresses'
+import { formatExtraAddresses } from '@/views/assets/extraAddresses'
 import GenericListTable from '@/layout/components/GenericListTable/index'
 import Dialog from '@/components/Dialog/index.vue'
 import { ActionsFormatter, DateFormatter } from '@/components/Table/TableFormatters'
@@ -82,7 +82,7 @@ import { CLOUD_SYNC_ACTIONS, formatCloudTagWarning } from '@/views/assets/Cloud/
 const DIFF_FIELD_I18N_KEYS = Object.freeze({
   name: 'Name',
   address: 'AssetPrimaryAddress',
-  secondary_addresses: 'AssetSecondaryAddresses',
+  extra_addresses: 'AssetSecondaryAddresses',
   platform_id: 'Platform',
   zone_id: 'Zone',
   node_ids: 'Nodes',
@@ -415,7 +415,7 @@ export default {
       return this.$t(labels[status] || 'Unknown')
     },
     stringifyDiffValue(value, field) {
-      if (field === 'secondary_addresses') return formatSecondaryAddresses(value, this.$t)
+      if (field === 'extra_addresses') return formatExtraAddresses(value, this.$t)
       if (value === null || value === undefined || value === '') return '-'
       return typeof value === 'object' ? JSON.stringify(value) : String(value)
     },

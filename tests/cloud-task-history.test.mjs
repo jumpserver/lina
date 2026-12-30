@@ -6,10 +6,10 @@ import { renderToString } from '@vue/server-renderer'
 import { transformSync } from 'esbuild'
 import { h } from 'vue'
 import {
-  formatSecondaryAddresses,
-  secondaryAddressTypes,
-  secondaryAddressTypeLabel
-} from '../src/views/assets/secondaryAddresses.js'
+  formatExtraAddresses,
+  extraAddressTypes,
+  extraAddressTypeLabel
+} from '../src/views/assets/extraAddresses.js'
 
 const path = '../src/views/assets/Cloud/Account/AccountDetail/TaskHistoryList.vue'
 const { script } = parse(await readFile(new URL(path, import.meta.url), 'utf8')).descriptor
@@ -18,7 +18,7 @@ const module = { exports: {} }
 new Function('module', 'exports', 'require', 'h', code)(
   module,
   module.exports,
-  () => ({ formatSecondaryAddresses }),
+  () => ({ formatExtraAddresses }),
   h
 )
 const vm = { ...module.exports.default.methods, $t: (key) => key }
@@ -46,11 +46,11 @@ test('a cloud tag change needs no snapshots and an empty diff stays empty', asyn
 
 test('cloud address changes show readable secondary addresses and distinguish the primary address', async () => {
   const row = {
-    changed_fields: ['address', 'secondary_addresses'],
-    before: { address: '10.0.0.1', secondary_addresses: { '203.0.113.8': 'eip' } },
+    changed_fields: ['address', 'extra_addresses'],
+    before: { address: '10.0.0.1', extra_addresses: { '203.0.113.8': 'eip' } },
     after: {
       address: '203.0.113.8',
-      secondary_addresses: { '10.0.0.1': 'private_ip', 'db.example.org': 'domain' }
+      extra_addresses: { '10.0.0.1': 'private_ip', 'db.example.org': 'domain' }
     }
   }
   const html = await renderToString(vm.formatDiff(row))
@@ -59,15 +59,15 @@ test('cloud address changes show readable secondary addresses and distinguish th
   assert.ok(
     html.includes('203.0.113.8 (EIP) → 10.0.0.1 (PrivateIP), db.example.org (AssetDomainName)')
   )
-  assert.equal(vm.stringifyDiffValue({}, 'secondary_addresses'), '-')
+  assert.equal(vm.stringifyDiffValue({}, 'extra_addresses'), '-')
 })
 
 test('secondary address choices use the same six labels in forms, assets and sync history', () => {
   assert.equal(
-    formatSecondaryAddresses({ '192.0.2.1': 'other' }, vm.$t),
+    formatExtraAddresses({ '192.0.2.1': 'other' }, vm.$t),
     '192.0.2.1 (AssetNormalAddress)'
   )
-  assert.deepEqual(secondaryAddressTypes, [
+  assert.deepEqual(extraAddressTypes, [
     'normal',
     'eip',
     'vip',
@@ -76,7 +76,7 @@ test('secondary address choices use the same six labels in forms, assets and syn
     'domain'
   ])
   assert.deepEqual(
-    secondaryAddressTypes.map((type) => secondaryAddressTypeLabel(type, vm.$t)),
+    extraAddressTypes.map((type) => extraAddressTypeLabel(type, vm.$t)),
     ['AssetNormalAddress', 'EIP', 'VIP', 'PublicIP', 'PrivateIP', 'AssetDomainName']
   )
 })

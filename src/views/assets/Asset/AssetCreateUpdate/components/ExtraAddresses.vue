@@ -1,5 +1,5 @@
 <template>
-  <div class="secondary-addresses">
+  <div class="extra-addresses">
     <div v-for="([address, type], index) in modelValue" :key="index" class="address-row">
       <el-input
         :model-value="address"
@@ -15,9 +15,9 @@
         @update:model-value="replace(index, [address, $event])"
       >
         <el-option
-          v-for="value in secondaryAddressTypes"
+          v-for="value in extraAddressTypes"
           :key="value"
-          :label="secondaryAddressTypeLabel(value, $t)"
+          :label="extraAddressTypeLabel(value, $t)"
           :value="value"
         />
       </el-select>
@@ -44,7 +44,7 @@
 </template>
 
 <script setup>
-import { secondaryAddressTypes, secondaryAddressTypeLabel } from '@/views/assets/secondaryAddresses'
+import { extraAddressTypes, extraAddressTypeLabel } from '@/views/assets/extraAddresses'
 
 defineOptions({ inheritAttrs: false })
 const props = defineProps({
@@ -62,7 +62,7 @@ function replace(index, entry) {
 </script>
 
 <style scoped>
-.secondary-addresses {
+.extra-addresses {
   display: grid;
   gap: 8px;
   width: 100%;

@@ -1,7 +1,7 @@
 import i18n from '@/i18n/i18n'
 import ProtocolSelector from '@/components/Form/FormFields/ProtocolSelector'
 import { getAssetAddressKey } from '@/utils/ip'
-import SecondaryAddresses from '@/views/assets/Asset/AssetCreateUpdate/components/SecondaryAddresses.vue'
+import ExtraAddresses from '@/views/assets/Asset/AssetCreateUpdate/components/ExtraAddresses.vue'
 import AssetAccounts from '@/views/assets/Asset/AssetCreateUpdate/components/AssetAccounts'
 import rules from '@/components/Form/DataForm/rules'
 import { ColorSwatchFormatter } from '@/components/Table/TableFormatters'
@@ -151,8 +151,8 @@ export const assetFieldsMeta = (vm, category, type) => {
         }
       }
     },
-    secondary_addresses: {
-      component: SecondaryAddresses,
+    extra_addresses: {
+      component: ExtraAddresses,
       default: [],
       rules: [
         {

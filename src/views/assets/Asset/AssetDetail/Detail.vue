@@ -24,7 +24,7 @@
 
 <script>
 import { h } from 'vue'
-import { secondaryAddressTypeLabel } from '@/views/assets/secondaryAddresses'
+import { extraAddressTypeLabel } from '@/views/assets/extraAddresses'
 import AssetAddress from './components/AssetAddress.vue'
 import AutoDetailCard from '@/components/Cards/DetailCard/auto'
 import { QuickActions, RelationCard } from '@/components/'
@@ -192,9 +192,7 @@ export default {
             value: this.object.address,
             formatter: (item, address) => h(AssetAddress, { address })
           },
-          ...(Object.keys(vm.object.secondary_addresses || {}).length
-            ? ['secondary_addresses']
-            : []),
+          ...(Object.keys(vm.object.extra_addresses || {}).length ? ['extra_addresses'] : []),
           'platform',
           'owner',
           'protocols',
@@ -207,12 +205,12 @@ export default {
           'comment'
         ],
         formatters: {
-          secondary_addresses: (item, addresses) =>
+          extra_addresses: (item, addresses) =>
             Object.entries(addresses).map(([address, type]) =>
               h(AssetAddress, {
                 key: address,
                 address,
-                typeLabel: secondaryAddressTypeLabel(type, vm.$t)
+                typeLabel: extraAddressTypeLabel(type, vm.$t)
               })
             ),
           protocols: () => {

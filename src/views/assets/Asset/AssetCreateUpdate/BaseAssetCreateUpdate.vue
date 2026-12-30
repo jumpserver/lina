@@ -8,7 +8,7 @@ import { encryptPassword } from '@/utils/session-encrypt'
 import { getUpdateObjURL, setUrlParam, getSelectedAssetNodeId } from '@/utils/common/index'
 import { assetFieldsMeta, getWebAssetSettingDefaults } from '@/views/assets/const'
 import { getAssetProtocolChoices, getAssetProtocolHelpKey } from '@/views/assets/assetProtocols'
-import { normalizeSecondaryAddressType } from '@/views/assets/secondaryAddresses'
+import { normalizeExtraAddressType } from '@/views/assets/extraAddresses'
 import * as _ from 'lodash-es'
 
 const getRelatedId = (value) => value?.pk ?? value?.id ?? value?.value ?? value
@@ -114,10 +114,7 @@ export default {
         updateSuccessNextRoute: this.updateSuccessNextRoute,
         hasDetailInMsg: false,
         fields: [
-          [
-            this.$t('Basic'),
-            ['name', 'address', 'secondary_addresses', 'platform', 'nodes', 'owner']
-          ],
+          [this.$t('Basic'), ['name', 'address', 'extra_addresses', 'platform', 'nodes', 'owner']],
           [this.$t('Protocol'), ['protocols']],
           [this.$t('Account'), ['accounts']],
           [this.$t('Other'), ['directory_services', 'zone', 'labels', 'is_active', 'comment']]
@@ -128,8 +125,8 @@ export default {
           return values
         },
         afterGetFormValue: (value) => {
-          value.secondary_addresses = Object.entries(value.secondary_addresses || {}).map(
-            ([address, type]) => [address, normalizeSecondaryAddressType(type)]
+          value.extra_addresses = Object.entries(value.extra_addresses || {}).map(
+            ([address, type]) => [address, normalizeExtraAddressType(type)]
           )
           if (this.$context.get('action') === 'clone' && Array.isArray(value.accounts)) {
             value.accounts = value.accounts.map(cloneAssetAccount)
@@ -144,11 +141,11 @@ export default {
           let url = this.url
           const id = getUpdateId(this)
           const values = _.cloneDeep(validValues)
-          if (Array.isArray(values.secondary_addresses)) {
-            values.secondary_addresses = Object.fromEntries(
-              values.secondary_addresses.map(([address, type]) => [
+          if (Array.isArray(values.extra_addresses)) {
+            values.extra_addresses = Object.fromEntries(
+              values.extra_addresses.map(([address, type]) => [
                 address.trim(),
-                normalizeSecondaryAddressType(type)
+                normalizeExtraAddressType(type)
               ])
             )
           }
