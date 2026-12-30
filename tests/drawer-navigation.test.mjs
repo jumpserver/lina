@@ -391,6 +391,27 @@ test('workspace create and clone drawers use the selected component title', asyn
   }
 })
 
+test('a 409 reaches the job drawer without replacing the default form error handler', async () => {
+  const Form = await load('layout/components/GenericCreateUpdateForm/index.vue', { AutoDataForm: {} })
+  const { descriptor } = parse(await source('views/ops/Job/JobUpdateCreate.vue'))
+  const render = new Function('Vue', compile(descriptor.template.content).code)({
+    ...Vue, resolveComponent: () => ({})
+  })
+  const received = []
+  const page = render({
+    $data: {}, $attrs: {}, ready: true, editing: true, instantTask: false, $t: key => key,
+    onSaveConflict: data => received.push(data), openExecutionLog() {}
+  }, []).children[0]
+  assert.equal(page.props.onPerformError, undefined)
+  const data = { code: 'job_draft_conflict' }
+  Form.props.onPerformError.default.call({
+    $emit(event, payload) {
+      if (event === 'submitConflict') page.props.onSubmitConflict(payload)
+    }
+  }, { response: { status: 409, data } })
+  assert.deepEqual(received, [data])
+})
+
 test('a job drawer only loses unsaved edits when the user explicitly discards them', async () => {
   const Form = await load('layout/components/GenericCreateUpdateForm/index.vue', {
     AutoDataForm: {},
@@ -410,7 +431,9 @@ test('a job drawer only loses unsaved edits when the user explicitly discards th
   form.handleFormReady(values)
   values.detected_module = 'shell'
   assert.equal(form.hasUnsavedChanges(), true)
-  const job = await load('views/ops/Job/JobUpdateCreate.vue', { GenericCreateUpdatePage: {} })
+  const job = await load('views/ops/Job/JobUpdateCreate.vue', {
+    GenericCreateUpdatePage: {}, EditPresence: {}
+  })
   const editor = {
     ...job.methods,
     $t: (key) => key,
@@ -439,7 +462,7 @@ test('a job drawer only loses unsaved edits when the user explicitly discards th
 
 test('job creation uses local drawer defaults once and preserves background filters', async () => {
   const form = await load('views/ops/Job/JobUpdateCreate.vue', {
-    GenericCreateUpdatePage: {}, VariableHelpDialog: {}
+    GenericCreateUpdatePage: {}, EditPresence: {}, VariableHelpDialog: {}
   })
   const script = parse(await source('views/ops/Job/index.vue')).descriptor.script.content
   const methods = new Function('return {' + script.slice(script.lastIndexOf('  methods: {')))().methods

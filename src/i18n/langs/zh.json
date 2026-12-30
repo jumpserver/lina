@@ -6289,7 +6289,13 @@
     "CopyLink": "复制链接",
     "PausedPlanHelp": "计划已暂停（{schedule}），发布不会自动恢复执行。",
     "SchedulePreview": "执行时间预览",
-    "ExecutionStatus": "执行状态"
+    "ExecutionStatus": "执行状态",
+    "EditingOthers": "{names} 正在编辑此作业。",
+    "EditingAnotherTab": "你还在其他窗口编辑此作业。",
+    "DraftConflict": "草稿已更新，本次修改未保存。请先复制需要保留的内容，再重新打开作业。",
+    "PublishConflict": "草稿已更新，本次未发布。请查看最新修改后再确认发布。",
+    "RevertConflict": "草稿已更新，本次未恢复。请刷新后重试。",
+    "ReviewLatest": "查看最新修改"
   },
   "FileTransferResults": "传输结果"
 }

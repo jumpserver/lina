@@ -6266,7 +6266,13 @@
     "CopyLink": "Sao chép liên kết",
     "PausedPlanHelp": "Lịch đã tạm dừng ({schedule}). Việc xuất bản sẽ không tự động tiếp tục lịch.",
     "SchedulePreview": "Xem trước lần chạy tiếp theo",
-    "ExecutionStatus": "Trạng thái thực thi"
+    "ExecutionStatus": "Trạng thái thực thi",
+    "EditingOthers": "Bạn đang chỉnh sửa tác vụ này cùng với {names}.",
+    "EditingAnotherTab": "Bạn cũng đang chỉnh sửa tác vụ này trong một cửa sổ khác.",
+    "DraftConflict": "Bản nháp đã thay đổi. Các chỉnh sửa của bạn chưa được lưu. Hãy sao chép nội dung cần giữ lại trước khi mở lại tác vụ.",
+    "PublishConflict": "Bản nháp đã thay đổi nên chưa được xuất bản. Hãy xem các thay đổi mới nhất trước khi xác nhận xuất bản.",
+    "RevertConflict": "Bản nháp đã thay đổi nên chưa được khôi phục. Hãy tải lại trang và thử lại.",
+    "ReviewLatest": "Xem thay đổi mới nhất"
   },
   "FileTransferResults": "Kết quả chuyển file"
 }

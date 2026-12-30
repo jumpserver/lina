@@ -10109,6 +10109,16 @@ sources:
     vi: 1a5d1c3fb10d67
     zh: 1a5d1c3fb10d67
     zh_hant: 1a5d1c3fb10d67
+  OpsJobConsole.DraftConflict:
+    es: 60aaead84427d
+    fr: 60aaead84427d
+    ja: 60aaead84427d
+    ko: 60aaead84427d
+    pt_br: 60aaead84427d
+    ru: 60aaead84427d
+    vi: 60aaead84427d
+    zh: 60aaead84427d
+    zh_hant: 60aaead84427d
   OpsJobConsole.DraftPlanHelp:
     es: 308fc81308f76
     fr: 308fc81308f76
@@ -10119,6 +10129,26 @@ sources:
     vi: 308fc81308f76
     zh: 308fc81308f76
     zh_hant: 308fc81308f76
+  OpsJobConsole.EditingAnotherTab:
+    es: 14d095b0ca6c8a
+    fr: 14d095b0ca6c8a
+    ja: 14d095b0ca6c8a
+    ko: 14d095b0ca6c8a
+    pt_br: 14d095b0ca6c8a
+    ru: 14d095b0ca6c8a
+    vi: 14d095b0ca6c8a
+    zh: 14d095b0ca6c8a
+    zh_hant: 14d095b0ca6c8a
+  OpsJobConsole.EditingOthers:
+    es: 155984d9a8289b
+    fr: 155984d9a8289b
+    ja: 155984d9a8289b
+    ko: 155984d9a8289b
+    pt_br: 155984d9a8289b
+    ru: 155984d9a8289b
+    vi: 155984d9a8289b
+    zh: 155984d9a8289b
+    zh_hant: 155984d9a8289b
   OpsJobConsole.ExecutionMethod:
     es: 1f7f6f2c3fc046
     fr: 1f7f6f2c3fc046
@@ -10249,6 +10279,16 @@ sources:
     vi: 1875c75ef383f
     zh: 1875c75ef383f
     zh_hant: 1875c75ef383f
+  OpsJobConsole.PublishConflict:
+    es: 1306365b932038
+    fr: 1306365b932038
+    ja: 1306365b932038
+    ko: 1306365b932038
+    pt_br: 1306365b932038
+    ru: 1306365b932038
+    vi: 1306365b932038
+    zh: 1306365b932038
+    zh_hant: 1306365b932038
   OpsJobConsole.QueueTime:
     es: 15563458d2dfb3
     fr: 15563458d2dfb3
@@ -10299,6 +10339,26 @@ sources:
     vi: 1434490ad5b8d4
     zh: 1434490ad5b8d4
     zh_hant: 1434490ad5b8d4
+  OpsJobConsole.RevertConflict:
+    es: 1e118107ff35d0
+    fr: 1e118107ff35d0
+    ja: 1e118107ff35d0
+    ko: 1e118107ff35d0
+    pt_br: 1e118107ff35d0
+    ru: 1e118107ff35d0
+    vi: 1e118107ff35d0
+    zh: 1e118107ff35d0
+    zh_hant: 1e118107ff35d0
+  OpsJobConsole.ReviewLatest:
+    es: 1f3019f9e2fb64
+    fr: 1f3019f9e2fb64
+    ja: 1f3019f9e2fb64
+    ko: 1f3019f9e2fb64
+    pt_br: 1f3019f9e2fb64
+    ru: 1f3019f9e2fb64
+    vi: 1f3019f9e2fb64
+    zh: 1f3019f9e2fb64
+    zh_hant: 1f3019f9e2fb64
   OpsJobConsole.RunTime:
     es: 17c0275e8e1829
     fr: 17c0275e8e1829

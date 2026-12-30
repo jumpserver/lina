@@ -24,10 +24,11 @@
     </IBox>
     <IBox :title="$tc('OpsJobParameters.Parameters')">
       <Variable
-        v-model="object.variable"
+        v-loading="savingVariables"
+        :model-value="object.variable"
         :disable-edit="!canEdit"
         :provided-by="providedBy"
-        @input="updateVariable"
+        @change="updateVariable"
       />
     </IBox>
     <IBox :title="$t('OpsVariableSet.Reference')">
@@ -73,6 +74,7 @@ export default {
     const perms = this.$store.getters['opsWorkspace/perms']
     return {
       url: `/api/v1/ops/job-templates/${this.object.id}/`,
+      savingVariables: false,
       canEdit: perms.edit && this.$hasPerm('ops.change_jobtemplate'),
       detailFields: [
         'name',
@@ -136,13 +138,24 @@ export default {
     pinText(version) {
       return version ? `v${version}` : this.$t('OpsRevision.LatestPublished')
     },
-    updateVariable() {
-      const url = `/api/v1/ops/job-templates/${this.object.id}/`
-      this.$axios.patch(url, { variable: this.object.variable }).then((data) => {
+    async updateVariable(variable) {
+      if (this.savingVariables) return
+      this.savingVariables = true
+      try {
+        const data = await this.$axios.patch(this.url, {
+          variable,
+          edit_hash: this.object.edit_hash ?? ''
+        })
         this.$message.success(this.$tc('UpdateSuccessMsg'))
-        // The draft changed: the page shows it has unpublished changes.
         this.$emit('changed', data)
-      })
+      } catch (error) {
+        if (error.response?.data?.code === 'job_draft_conflict') {
+          this.object.variable = variable
+          this.$message.warning(this.$t('OpsJobConsole.DraftConflict'))
+        }
+      } finally {
+        this.savingVariables = false
+      }
     }
   }
 }

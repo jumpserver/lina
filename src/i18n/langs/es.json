@@ -6264,7 +6264,13 @@
     "CopyLink": "Copiar enlace",
     "PausedPlanHelp": "Programación en pausa ({schedule}). La publicación no la reanudará.",
     "SchedulePreview": "Vista previa de la próxima ejecución",
-    "ExecutionStatus": "Estado de ejecución"
+    "ExecutionStatus": "Estado de ejecución",
+    "EditingOthers": "Está editando esta tarea junto con {names}.",
+    "EditingAnotherTab": "También está editando esta tarea en otra ventana.",
+    "DraftConflict": "El borrador ha cambiado. No se guardaron los cambios. Copie lo que quiera conservar antes de volver a abrir la tarea.",
+    "PublishConflict": "El borrador ha cambiado. No se ha publicado nada. Revise los últimos cambios antes de confirmar la publicación.",
+    "RevertConflict": "El borrador ha cambiado. No se ha restaurado nada. Actualice la página e inténtelo de nuevo.",
+    "ReviewLatest": "Revisar los últimos cambios"
   },
   "FileTransferResults": "Resultados de la transferencia"
 }

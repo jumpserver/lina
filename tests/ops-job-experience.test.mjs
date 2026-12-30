@@ -23,6 +23,78 @@ async function load(path, imports = {}) {
   return mod.exports
 }
 
+test('publish keeps the changelog and requires review and a second confirmation on conflict', async () => {
+  const { default: view } = await load('Revision/PublishDialog.vue', {
+    '@/utils/jms/resourceRevisions': revisions, '../Job/schedule': schedule
+  })
+  const sent = []
+  const vm = {
+    ...view.methods, kind: 'jobTemplate', resource: { id: 'job', edit_hash: 'old' },
+    $axios: {
+      async post(url, body) {
+        sent.push(body)
+        if (sent.length === 1) throw { response: { status: 409, data: { code: 'job_draft_conflict' } } }
+        return { status: 201, data: { version: 2 } }
+      },
+      async get() { return { id: 'job', edit_hash: 'new' } }
+    },
+    $message: { success() {} }, $t: key => key, $emit() {}
+  }
+  Object.assign(vm, view.data.call(vm), { changelog: 'Change schedule' })
+  vm.resource.edit_hash = 'background-refresh'
+  await vm.submit()
+  assert.equal(vm.conflict, true)
+  assert.equal(vm.changelog, 'Change schedule')
+  vm.onReviewed()
+  assert.equal(vm.conflict, true)
+  await vm.reviewLatest()
+  assert.equal(vm.comparing, true)
+  await vm.submit()
+  assert.deepEqual(sent, [{ changelog: 'Change schedule', edit_hash: 'old' }])
+  vm.onReviewed()
+  assert.equal(sent.length, 1)
+  assert.equal(vm.conflict, false)
+  await vm.submit()
+  assert.deepEqual(sent[1], { changelog: 'Change schedule', edit_hash: 'new' })
+})
+
+test('parameter editing blocks overlapping saves and keeps the conflicted values', async () => {
+  const { default: view } = await load('Job/JobDetail/JobDetail.vue')
+  const object = { edit_hash: 'old', variable: [] }
+  const sent = []
+  const vm = {
+    ...view.methods, object, $message: { warning() {} }, $t: key => key,
+    $axios: { async patch(url, body) {
+      sent.push(body)
+      throw { response: { data: { code: 'job_draft_conflict' } } }
+    } }
+  }
+  const variable = [{ name: 'local' }]
+  await Promise.all([vm.updateVariable(variable), vm.updateVariable([])])
+  assert.deepEqual(sent, [{ edit_hash: 'old', variable }])
+  assert.deepEqual(vm.object, { edit_hash: 'old', variable })
+  assert.equal(vm.savingVariables, false)
+})
+
+test('restore checks the draft seen when the confirmation opened', async () => {
+  const { default: view } = await load('Revision/RevisionActions.vue', {
+    '@/utils/jms/resourceRevisions': revisions
+  })
+  const resource = { id: 'job', edit_hash: 'old' }
+  let sent, warning
+  await view.methods.revert.call({
+    resource, kind: 'jobTemplate', $t: key => key,
+    $confirm: async () => { resource.edit_hash = 'new' },
+    $message: { warning(text) { warning = text } },
+    $axios: { async post(url, body) {
+      sent = body
+      throw { response: { data: { code: 'job_draft_conflict' } } }
+    } }
+  }, 1)
+  assert.deepEqual(sent, { version: 1, edit_hash: 'old' })
+  assert.equal(warning, 'OpsJobConsole.RevertConflict')
+})
+
 test('job lists separate published versions, publication state and execution status', async () => {
   const heading = await load('heading.js', {
     '@/layout/components/GenericDetailPage/heading': { translator: vm => vm.$t },

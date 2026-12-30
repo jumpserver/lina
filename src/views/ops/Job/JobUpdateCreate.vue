@@ -7,9 +7,25 @@
         instantTask ? $t('Run') : editing ? $t('TicketSaveDraft') : $t('OpsJobConsole.SavePublish')
       "
       @submit-success="openExecutionLog"
+      @submit-conflict="onSaveConflict"
     >
       <template #form-header>
         <el-skeleton v-if="!metaReady" animated />
+        <el-alert
+          v-else-if="editConflict"
+          ref="conflict"
+          class="edit-conflict"
+          type="warning"
+          :closable="false"
+          :title="$t('OpsJobConsole.DraftConflict')"
+          show-icon
+        />
+        <EditPresence
+          v-else-if="editing && editJob"
+          :key="editJob.id"
+          :job-id="editJob.id"
+          :workspace-id="editJob.workspaceId"
+        />
       </template>
     </GenericCreateUpdatePage>
   </div>
@@ -37,6 +53,7 @@ import { scheduleFields, schedulePayload, scheduleText } from './schedule'
 import i18n from '@/i18n/i18n'
 import GenericCreateUpdatePage from '@/layout/components/GenericCreateUpdatePage'
 import { openTaskPage } from '@/utils/jms'
+import EditPresence from './EditPresence.vue'
 import InventorySelect from './components/InventorySelect.vue'
 import { poolAssetSelectProps } from '@/views/ops/Workspace/poolAssets'
 import { RUN_OPTION_FIELD_NAMES, runOptionFieldsMeta } from '@/views/ops/Job/runOptionFields'
@@ -57,6 +74,7 @@ import { responseErrorText } from '@/views/ops/Binding/messages'
 export default {
   inject: { startSavedJob: { default: null } },
   components: {
+    EditPresence,
     GenericCreateUpdatePage
   },
   data() {
@@ -71,6 +89,8 @@ export default {
     const advanced = { collapsed: true }
     return {
       editing,
+      editJob: null,
+      editConflict: false,
       runSaved: false,
       direct: true,
       hasSaveContinue: false,
@@ -749,6 +769,11 @@ export default {
         this.setProjectModules('')
       },
       afterGetFormValue: (value) => {
+        this.editJob =
+          this.editing && value.id && !value.instant
+            ? { id: value.id, workspaceId: value.workspace_id, hash: value.edit_hash }
+            : null
+        this.editConflict = false
         this.fieldsMeta.schedule_preview.el.job = value.id
         if (value.id) {
           const schedule = scheduleText(value, this.$t)
@@ -854,6 +879,8 @@ export default {
       },
       cleanFormValue: (form) => {
         const data = jobSourcePayload(form)
+        if (this.editJob) data.edit_hash = this.editJob.hash ?? ''
+        else delete data.edit_hash
         this.runSaved = !!data.confirm_after_save
         delete data.confirm_after_save
         Object.assign(data, schedulePayload(form))
@@ -1087,6 +1114,12 @@ export default {
     setOverrides(variables) {
       this.fieldsMeta.input_bindings.el.overrides = variables || []
     },
+    async onSaveConflict(data) {
+      if (data?.code !== 'job_draft_conflict') return
+      this.editConflict = true
+      await this.$nextTick()
+      this.$refs.conflict?.$el.scrollIntoView({ block: 'nearest' })
+    },
     submitWith(overrides) {
       const dataForm = this.$refs.form.$refs.createUpdateForm.$refs.form.$refs.dataForm
       return dataForm.submitForm('form', false, overrides)
@@ -1106,4 +1139,9 @@ export default {
 }
 </script>
 
-<style scoped></style>
+<style scoped>
+.edit-conflict {
+  margin-block: 12px;
+  scroll-margin-top: 16px;
+}
+</style>

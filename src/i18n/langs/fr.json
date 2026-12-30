@@ -6357,7 +6357,13 @@
     "CopyLink": "Copier le lien",
     "PausedPlanHelp": "Planification suspendue ({schedule}). La publication ne la réactivera pas.",
     "SchedulePreview": "Aperçu de la prochaine exécution",
-    "ExecutionStatus": "État d’exécution"
+    "ExecutionStatus": "État d’exécution",
+    "EditingOthers": "Vous modifiez cette tâche en même temps que {names}.",
+    "EditingAnotherTab": "Vous modifiez aussi cette tâche dans une autre fenêtre.",
+    "DraftConflict": "Le brouillon a changé. Vos modifications n’ont pas été enregistrées. Copiez ce que vous souhaitez conserver avant de rouvrir la tâche.",
+    "PublishConflict": "Le brouillon a changé. Rien n’a été publié. Consultez les dernières modifications avant de confirmer la publication.",
+    "RevertConflict": "Le brouillon a changé. Rien n’a été restauré. Actualisez la page et réessayez.",
+    "ReviewLatest": "Voir les dernières modifications"
   },
   "FileTransferResults": "Résultats du transfert"
 }

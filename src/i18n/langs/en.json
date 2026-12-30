@@ -6289,7 +6289,13 @@
     "CopyLink": "Copy link",
     "PausedPlanHelp": "Schedule paused ({schedule}). Publishing will not resume it.",
     "SchedulePreview": "Next run preview",
-    "ExecutionStatus": "Run status"
+    "ExecutionStatus": "Run status",
+    "EditingOthers": "You are editing this job alongside {names}.",
+    "EditingAnotherTab": "You are also editing this job in another window.",
+    "DraftConflict": "The draft has changed. Your changes weren’t saved. Copy anything you want to keep before reopening the job.",
+    "PublishConflict": "The draft has changed. Nothing was published. Review the latest changes before confirming publication.",
+    "RevertConflict": "The draft has changed. Nothing was restored. Refresh the page and try again.",
+    "ReviewLatest": "Review latest changes"
   },
   "FileTransferResults": "Transfer results"
 }

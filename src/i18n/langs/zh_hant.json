@@ -6268,7 +6268,13 @@
     "CopyLink": "複製連結",
     "PausedPlanHelp": "計畫已暫停（{schedule}），發布不會自動恢復執行。",
     "SchedulePreview": "執行時間預覽",
-    "ExecutionStatus": "執行狀態"
+    "ExecutionStatus": "執行狀態",
+    "EditingOthers": "{names} 正在編輯此作業。",
+    "EditingAnotherTab": "你也正在其他視窗編輯此作業。",
+    "DraftConflict": "草稿已更新，這次的修改未儲存。請先複製要保留的內容，再重新開啟作業。",
+    "PublishConflict": "草稿已更新，這次未發佈。請先查看最新修改，再確認發佈。",
+    "RevertConflict": "草稿已更新，這次未還原。請重新整理頁面後再試一次。",
+    "ReviewLatest": "查看最新修改"
   },
   "FileTransferResults": "傳輸結果"
 }

@@ -6270,7 +6270,13 @@
     "CopyLink": "リンクをコピー",
     "PausedPlanHelp": "スケジュールは一時停止中です（{schedule}）。公開しても自動的に再開されません。",
     "SchedulePreview": "次回実行のプレビュー",
-    "ExecutionStatus": "実行状態"
+    "ExecutionStatus": "実行状態",
+    "EditingOthers": "{names} もこのジョブを編集中です。",
+    "EditingAnotherTab": "別のウィンドウでもこのジョブを編集中です。",
+    "DraftConflict": "下書きが更新されたため、変更は保存されませんでした。残しておきたい内容をコピーしてから、ジョブを開き直してください。",
+    "PublishConflict": "下書きが更新されたため、公開されませんでした。最新の変更内容を確認してから公開してください。",
+    "RevertConflict": "下書きが更新されたため、復元されませんでした。ページを更新してから再試行してください。",
+    "ReviewLatest": "最新の変更を確認"
   },
   "FileTransferResults": "転送結果"
 }

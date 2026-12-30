@@ -11,6 +11,10 @@ export async function refreshRevisionedObject(vm, object, url, data = null) {
   if (data && 'has_unpublished_changes' in data) {
     object.has_unpublished_changes = data.has_unpublished_changes
     object.latest_revision = data.latest_revision
+    if ('edit_hash' in data) {
+      object.edit_hash = data.edit_hash
+      object.variable = data.variable
+    }
     return
   }
   const fresh = await vm.$axios.get(url)

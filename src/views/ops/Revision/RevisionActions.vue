@@ -4,7 +4,6 @@
     v-model:visible="dialogVisible"
     :kind="kind"
     :resource="resource"
-    @diff="diff()"
     @published="onChanged"
   />
   <RevisionDiffDialog
@@ -74,6 +73,8 @@ export default {
     },
     async revert(version) {
       const label = revisionLabel(version)
+      const body = { version }
+      if (this.kind === 'jobTemplate') body.edit_hash = this.resource.edit_hash ?? ''
       try {
         await this.$confirm(
           this.$t('OpsRevision.RevertDraftConfirm', { version: label }),
@@ -83,7 +84,14 @@ export default {
       } catch {
         return
       }
-      await this.$axios.post(revertDraftUrl(this.kind, this.resource.id), { version })
+      try {
+        await this.$axios.post(revertDraftUrl(this.kind, this.resource.id), body)
+      } catch (error) {
+        if (error.response?.data?.code === 'job_draft_conflict') {
+          this.$message.warning(this.$t('OpsJobConsole.RevertConflict'))
+        }
+        return
+      }
       this.$message.success(this.$t('OpsRevision.RevertDraftDone', { version: label }))
       this.dialogVisible = false
       this.onChanged()

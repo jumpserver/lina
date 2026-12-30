@@ -169,6 +169,7 @@ test('saving a job opens only the execution log returned by that save', async ()
   const job = runInNewContext(`(${script.trim()})`, {
     openTaskPage: open,
     GenericCreateUpdatePage: {},
+    EditPresence: {},
     VariableHelpDialog: {}
   })
   assert.match(descriptor.template.content, /@submit-success="openExecutionLog"/)

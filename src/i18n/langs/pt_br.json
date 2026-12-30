@@ -6264,7 +6264,13 @@
     "CopyLink": "Copiar link",
     "PausedPlanHelp": "Agendamento pausado ({schedule}). A publicação não o retomará.",
     "SchedulePreview": "Prévia da próxima execução",
-    "ExecutionStatus": "Status de execução"
+    "ExecutionStatus": "Status de execução",
+    "EditingOthers": "Você está editando esta tarefa ao mesmo tempo que {names}.",
+    "EditingAnotherTab": "Você também está editando esta tarefa em outra janela.",
+    "DraftConflict": "O rascunho mudou. Suas alterações não foram salvas. Copie o que deseja manter antes de reabrir a tarefa.",
+    "PublishConflict": "O rascunho mudou. Nada foi publicado. Revise as alterações mais recentes antes de confirmar a publicação.",
+    "RevertConflict": "O rascunho mudou. Nada foi restaurado. Atualize a página e tente novamente.",
+    "ReviewLatest": "Revisar alterações mais recentes"
   },
   "FileTransferResults": "Resultados da transferência"
 }

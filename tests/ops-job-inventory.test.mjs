@@ -65,6 +65,7 @@ const job = await component('Job/JobUpdateCreate', {
   ...runOptions,
   ...credentials,
   GenericCreateUpdatePage: {},
+  EditPresence: {},
   i18n: { t: (key) => key },
   RUN_OPTION_FIELD_NAMES: [],
   runOptionFieldsMeta: () => ({}),
@@ -97,6 +98,27 @@ function editor(hasPerm = () => true) {
   }
   return Object.assign(vm, job.data.call(vm))
 }
+
+test('only edits send the original hash, including save-and-run and save-and-publish', async () => {
+  const vm = editor()
+  const original = { ...vm.initial, id: 'job', workspace_id: 'team', edit_hash: 'initial' }
+  const clone = vm.afterGetFormValue(original)
+  assert.equal(vm.editJob, null)
+  assert.equal('edit_hash' in vm.cleanFormValue(clone), false)
+  vm.editing = true
+  const form = vm.afterGetFormValue(original)
+  assert.equal(vm.editJob.workspaceId, 'team')
+  form.args = 'echo local'
+  for (const action of [{}, { confirm_after_save: true }, { publish_after_save: true }]) {
+    assert.equal(vm.cleanFormValue({ ...form, edit_hash: 'other', ...action }).edit_hash, 'initial')
+  }
+  vm.$nextTick = async () => {}
+  vm.$refs = {}
+  await vm.onSaveConflict({ code: 'job_draft_conflict' })
+  assert.equal(vm.editConflict, true)
+  assert.equal(vm.cleanFormValue(form).args, 'echo local')
+  assert.equal(vm.cleanFormValue(form).edit_hash, 'initial')
+})
 
 test('new jobs defer optional controls and script editor dialogs', async () => {
   const vm = editor()

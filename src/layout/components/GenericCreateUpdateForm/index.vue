@@ -50,6 +50,7 @@ function defaultOnPerformError(error) {
   if (status === 400) {
     this.showBadRequestErrors(data, !!config?.handleBadRequestInline)
   }
+  if (status === 409) this.$emit('submitConflict', data)
   this.$emit('performError', data)
 }
 
@@ -81,6 +82,7 @@ export default {
     'afterRemoteMeta',
     'getObjectDone',
     'performError',
+    'submitConflict',
     'performFinished',
     'submitSuccess',
     'update:object'

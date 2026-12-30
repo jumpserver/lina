@@ -7,11 +7,11 @@
     width="960px"
   >
     <div class="revision-diff__sides">
-      <el-select v-model="iFrom" class="revision-diff__side" @change="load">
+      <el-select v-model="iFrom" :disabled="review" class="revision-diff__side" @change="load">
         <el-option v-for="item in sideOptions" :key="item.value" v-bind="item" />
       </el-select>
       <i class="fa fa-long-arrow-right" />
-      <el-select v-model="iTo" class="revision-diff__side" @change="load">
+      <el-select v-model="iTo" :disabled="review" class="revision-diff__side" @change="load">
         <el-option v-for="item in sideOptions" :key="item.value" v-bind="item" />
       </el-select>
     </div>
@@ -91,13 +91,14 @@ export default {
   components: { Dialog, UnifiedDiff },
   props: {
     visible: { type: Boolean, default: false },
+    review: { type: Boolean, default: false },
     kind: { type: String, required: true },
     resource: { type: Object, required: true },
     // Version numbers or `draft`; empty uses the latest revision against the draft.
     from: { type: [String, Number], default: '' },
     to: { type: [String, Number], default: '' }
   },
-  emits: ['update:visible'],
+  emits: ['update:visible', 'loaded'],
   setup(props, { emit }) {
     return { iVisible: useVModel(props, emit, 'visible') }
   },
@@ -152,6 +153,7 @@ export default {
       try {
         const url = diffUrl(this.kind, this.resource.id, this.iFrom, this.iTo)
         this.diff = await this.$axios.get(url, { disableFlashErrorMsg: true })
+        if (this.review) this.$emit('loaded')
         // Open small change sets right away; large ones stay folded.
         const files = this.diff.files || []
         this.openFiles = files.length <= 3 ? files.map((file) => file.path) : []
