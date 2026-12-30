@@ -117,13 +117,14 @@
       <template #panel-search>
         <el-input
           ref="searchInput"
-          v-button-tooltip="showSearchPlaceholderTooltip && searchPlaceholder"
           aria-keyshortcuts="T"
           v-model="searchKeyword"
           :aria-label="searchPlaceholder"
           :placeholder="visibleSearchPlaceholder"
           class="node-asset-tree__search-control node-asset-tree__search-input"
           clearable
+          @focus="searchFocused = true"
+          @blur="searchFocused = false"
           @input="handleSearchInput"
           @keydown.enter.prevent="handleSearchEnter"
           @keydown.esc.stop.prevent="toggleSearch"
@@ -263,6 +264,7 @@ import { resourceCountMenu } from '../resourceCounts'
 import PermissionCountMenu from '@/components/Tree/PermissionCountMenu.vue'
 import { initialPermissionCounts, permissionCountMixin } from '@/components/Tree/permissionCounts'
 import TreeToolbar from '@/components/Tree/TreeToolbar.vue'
+import { searchFieldHint } from '@/utils/vue/searchFieldHint.js'
 import { useTreeSearchVisibility } from '@/components/Tree/searchPreference'
 import XTree from '@/components/Tree/XTree/index.vue'
 import { createXTreeSetting, X_TREE_LOAD_MODES } from '@/components/Tree/XTree/config'
@@ -469,8 +471,6 @@ export default {
       searchFocusFrame: null,
       searchIncludeParents: defaultSearchIncludeParents,
       searchKeyword: '',
-      searchPlaceholderOverflow: false,
-      searchPlaceholderResizeObserver: null,
       searchState: { active: false, truncated: false },
       customSearchTarget: defaultTarget
     }
@@ -719,11 +719,11 @@ export default {
       ]
     },
     visibleSearchPlaceholder() {
-      if (!this.searchPlaceholderOverflow) return this.searchPlaceholder
-      return this.searchTargetOptions.find((option) => option.value === this.searchTarget).label
-    },
-    showSearchPlaceholderTooltip() {
-      return !this.searchKeyword && this.searchPlaceholderOverflow
+      if (!this.searchFocused) return this.$t('Search')
+      const fields = []
+      if (this.searchTarget !== 'asset') fields.push(this.$t('WFNodeName'))
+      if (this.searchTarget !== 'node') fields.push(this.$t('AssetName'), this.$t('Address'))
+      return searchFieldHint(fields)
     },
     currentSearchContext() {
       return {
@@ -801,22 +801,15 @@ export default {
   created() {
     this.debouncedSearch = _.debounce(this.searchNow, 250)
   },
-  mounted() {
-    if (this.searchVisible) this.observeSearchPlaceholder()
-  },
   watch: {
     assetOrder() {
       if (this.treeSetting.showDisplayContent) return this.restartTreeView('sort')
       return this.applyLoadedNodeSettings()
     },
-    showRuleCounts: 'persistSettings',
-    searchPlaceholder() {
-      this.$nextTick(this.updateSearchPlaceholderOverflow)
-    }
+    showRuleCounts: 'persistSettings'
   },
   beforeUnmount() {
     this.debouncedSearch?.cancel()
-    this.searchPlaceholderResizeObserver?.disconnect()
     window.cancelAnimationFrame(this.searchFocusFrame)
   },
   methods: {
@@ -1004,9 +997,6 @@ export default {
     toggleSearch() {
       this.toggleSearchVisibility()
       if (!this.searchVisible) {
-        this.searchPlaceholderResizeObserver?.disconnect()
-        this.searchPlaceholderResizeObserver = null
-        this.searchPlaceholderOverflow = false
         this.$refs.searchSettingsDropdown?.handleClose()
         this.searchKeyword = ''
         this.debouncedSearch.cancel()
@@ -1019,43 +1009,8 @@ export default {
         this.searchFocusFrame = window.requestAnimationFrame(() => {
           this.searchFocusFrame = null
           this.$refs.searchInput?.focus?.()
-          this.observeSearchPlaceholder()
         })
       })
-    },
-    observeSearchPlaceholder() {
-      this.searchPlaceholderResizeObserver?.disconnect()
-      const input = this.$refs.searchInput?.input
-      if (!input) {
-        return
-      }
-      if (typeof ResizeObserver !== 'undefined') {
-        this.searchPlaceholderResizeObserver = new ResizeObserver(
-          this.updateSearchPlaceholderOverflow
-        )
-        this.searchPlaceholderResizeObserver.observe(input)
-      }
-      this.updateSearchPlaceholderOverflow()
-    },
-    updateSearchPlaceholderOverflow() {
-      const input = this.$refs.searchInput?.input
-      if (!input || typeof window === 'undefined') {
-        this.searchPlaceholderOverflow = false
-        return
-      }
-      const style = window.getComputedStyle(input)
-      const canvas = document.createElement('canvas')
-      const context = canvas.getContext('2d')
-      if (!context) {
-        this.searchPlaceholderOverflow = false
-        return
-      }
-      context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
-      const horizontalPadding =
-        (Number.parseFloat(style.paddingLeft) || 0) + (Number.parseFloat(style.paddingRight) || 0)
-      const availableWidth = Math.max(0, input.clientWidth - horizontalPadding)
-      this.searchPlaceholderOverflow =
-        context.measureText(this.searchPlaceholder).width > availableWidth + 1
     },
     handleSearchStateChange(state) {
       if (state.error) {

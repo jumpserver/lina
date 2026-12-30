@@ -2,20 +2,33 @@ const EDITABLE_SELECTOR =
   'input:not([type="radio"], [role="menu"] [role="switch"]), textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"], [role="searchbox"], [role="combobox"], [role="spinbutton"]'
 const DIALOG_SELECTOR = '[role="dialog"], [role="alertdialog"], dialog[open]'
 
-const mac = /Mac/i.test(navigator.platform)
+// iPadOS can request desktop sites and report itself as a touch-capable Mac.
+export const isIPad =
+  /iPad/i.test(navigator.userAgent) ||
+  /iPad/i.test(navigator.platform) ||
+  (/Mac/i.test(navigator.platform) && navigator.maxTouchPoints > 1)
+export const isApplePlatform = isIPad || /Mac|iPhone/i.test(navigator.platform)
 function matchesModifier(event) {
-  return mac ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey
+  return isApplePlatform ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey
 }
 
 export const moreSearchShortcut = {
-  label: mac ? '⌘ + /' : 'Ctrl + /',
-  aria: mac ? 'Meta+/' : 'Control+/',
+  label: isApplePlatform ? '⌘ + /' : 'Ctrl + /',
+  aria: isApplePlatform ? 'Meta+/' : 'Control+/',
   hasModifier: matchesModifier
 }
 
+export const literalSearchShortcut = {
+  modifier: isApplePlatform ? '⌘' : 'Ctrl',
+  aria: isApplePlatform ? 'Meta+Enter' : 'Control+Enter',
+  matches(event) {
+    return event.key === 'Enter' && !event.altKey && !event.shiftKey && matchesModifier(event)
+  }
+}
+
 export const clearSearchShortcut = {
-  label: mac ? '⌘ + ⌫' : 'Ctrl + Backspace',
-  aria: mac ? 'Meta+Backspace' : 'Control+Backspace',
+  label: isApplePlatform ? '⌘ + ⌫' : 'Ctrl + Backspace',
+  aria: isApplePlatform ? 'Meta+Backspace' : 'Control+Backspace',
   matches(event) {
     if (event.key !== 'Backspace' || event.altKey || event.shiftKey) return false
     return matchesModifier(event)

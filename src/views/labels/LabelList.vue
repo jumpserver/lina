@@ -7,10 +7,11 @@
       @loaded="onLabelsLoaded"
     />
     <LabelResourcesDialog
-      v-if="selectedLabel"
-      :label="selectedLabel"
+      v-if="resourceEntry"
+      :key="resourceEntry.label.id + resourceEntry.align"
+      v-bind="resourceEntry"
       :editable="canBind"
-      @close="selectedLabel = null"
+      @close="resourceEntry = null"
       @updated="$refs.GenericListPage.reloadTable()"
     />
   </div>
@@ -31,7 +32,7 @@ export default {
   data() {
     const vm = this
     return {
-      selectedLabel: null,
+      resourceEntry: null,
       tableConfig: {
         url: LABEL_API,
         primaryColumnNames: ['id', 'color', 'name', 'value'],
@@ -51,9 +52,15 @@ export default {
                   type="success"
                   class="label-resources-count"
                   underline="hover"
-                  onClick={() => {
-                    vm.selectedLabel = row
+                  role="button"
+                  tabindex={0}
+                  aria-haspopup="menu"
+                  onKeydown={(event) => {
+                    if (event.key !== 'Enter' && event.key !== ' ') return
+                    event.preventDefault()
+                    event.currentTarget.click()
                   }}
+                  onClick={(event) => vm.openResources(row, event.currentTarget, 'start')}
                 >
                   {row['res_count']}
                 </el-link>
@@ -77,9 +84,7 @@ export default {
                   title: this.$t('BindResource'),
                   name: 'bind',
                   primary: true,
-                  callback: ({ row }) => {
-                    this.selectedLabel = row
-                  },
+                  callback: ({ row, trigger }) => vm.openResources(row, trigger, 'end'),
                   can: () => {
                     return this.canBind
                   }
@@ -110,6 +115,10 @@ export default {
     }
   },
   methods: {
+    openResources(label, trigger, align) {
+      this.resourceEntry =
+        this.resourceEntry?.trigger === trigger ? null : { label, trigger, align }
+    },
     onLabelsLoaded() {
       // Single deletes, bulk actions and imports all reload this list.
       clearLabelPage(searchScope(this.$route, this.$store.getters))

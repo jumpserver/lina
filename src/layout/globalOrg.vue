@@ -5,13 +5,15 @@ import store from '@/store'
 export default {
   name: 'GlobalSubmenu',
   extends: empty,
-  async beforeRouteEnter() {
-    await store.dispatch('users/enterGlobalOrg')
-    return true
+  created() {
+    store.dispatch('users/enterGlobalOrg')
   },
-  async beforeRouteLeave() {
-    await store.dispatch('users/leaveGlobalOrg')
-    return true
+  beforeUnmount() {
+    if (this.$route.meta.view === 'settings') {
+      store.dispatch('users/enterSettingOrg')
+    } else if (store.getters.currentOrg?.autoEnter) {
+      store.dispatch('users/leaveGlobalOrg')
+    }
   }
 }
 </script>

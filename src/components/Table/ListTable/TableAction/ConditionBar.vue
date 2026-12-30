@@ -24,7 +24,10 @@
             <component
               v-if="!condition.scopes || condition.scopeKey"
               :is="condition.editable ? 'button' : 'span'"
-              v-button-tooltip.verbatim="condition.title || condition.text"
+              v-button-tooltip:bottom-start.verbatim="{
+                content: condition.title || condition.text,
+                anchorSelector: i === 0 ? '.condition-chip' : undefined
+              }"
               :type="condition.editable ? 'button' : undefined"
               class="condition-chip__content"
               @click="condition.editable && $emit('edit', condition)"

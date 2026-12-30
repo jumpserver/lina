@@ -24,6 +24,7 @@ export default [
         name: 'AccountDiscoverList',
         meta: {
           title: i18n.t('DiscoverAccounts'),
+          sidebarTabs: 'top',
           // activeMenu: '/console/accounts/automations',
           permissions: ['accounts.view_gatheredaccount']
         }
@@ -120,6 +121,7 @@ export default [
         meta: {
           title: i18n.t('AccountPushList'),
           menuTitle: i18n.t('AccountPushList'),
+          sidebarTabs: 'top',
           permissions: ['accounts.view_pushaccountautomation']
         }
       },
@@ -196,6 +198,7 @@ export default [
         meta: {
           menuTitle: i18n.t('AccountBackup'),
           title: i18n.t('AccountBackupList'),
+          sidebarTabs: 'top',
           // activeMenu: '/console/accounts/automations',
           permissions: ['accounts.view_backupaccountautomation']
         }

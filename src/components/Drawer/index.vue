@@ -9,7 +9,7 @@
       'drawer',
       {
         'drawer__no-footer': !hasFooter,
-        'drawer--custom-header': headerOwner,
+        'drawer--custom-header': headerOwner || !!$slots.heading,
         'drawer--detail': isDetail,
         'drawer--expanded': expanded
       }
@@ -26,7 +26,23 @@
     @update:model-value="handleUpdateModelValue"
   >
     <template #header="{ titleId, titleClass }">
-      <span v-show="!headerOwner" :id="titleId" :class="titleClass" role="heading" aria-level="2">
+      <div
+        v-if="$slots.heading"
+        :id="titleId"
+        class="drawer__header-target"
+        role="heading"
+        aria-level="2"
+      >
+        <slot name="heading" />
+      </div>
+      <span
+        v-else
+        v-show="!headerOwner"
+        :id="titleId"
+        :class="titleClass"
+        role="heading"
+        aria-level="2"
+      >
         {{ title }}
         <span :id="helpTargetId" class="drawer__title-help" />
       </span>

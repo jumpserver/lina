@@ -13,8 +13,12 @@
         <el-input
           v-model="query"
           clearable
-          :placeholder="$t('AssetName') + ' / ' + $t('Address')"
+          :placeholder="
+            searchFocused ? searchFieldHint([$t('AssetName'), $t('Address')]) : $t('Search')
+          "
           :aria-label="$t('Search')"
+          @focus="searchFocused = true"
+          @blur="searchFocused = false"
           @input="page = 1"
         >
           <template #prefix
@@ -67,11 +71,13 @@
 </template>
 <script setup>
 import { computed, ref, watch } from 'vue'
+import { searchFieldHint } from '@/utils/vue/searchFieldHint.js'
 
 const props = defineProps({ assets: { type: Array, required: true }, disabled: Boolean })
 defineEmits(['add', 'remove'])
 const page = ref(1)
 const query = ref('')
+const searchFocused = ref(false)
 const pageSize = 25
 const filtered = computed(() => {
   const search = query.value.trim().toLowerCase()

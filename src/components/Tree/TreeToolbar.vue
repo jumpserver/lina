@@ -24,7 +24,6 @@
       <TreeCountIndicator v-if="countStatus" v-bind="countStatus" />
       <el-button
         v-if="showSearch"
-        v-button-tooltip="{ content: $t('TreeActionSearch'), shortcut: 'T' }"
         ref="searchButton"
         aria-keyshortcuts="T"
         :aria-expanded="searchVisible"

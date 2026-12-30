@@ -45,8 +45,10 @@
           v-model="query"
           :disabled="searchDisabled"
           clearable
-          :placeholder="messages.searchPlaceholder || $t('Search')"
+          :placeholder="searchPlaceholder"
           :aria-label="messages.search || $t('Search')"
+          @focus="searchFocused = true"
+          @blur="searchFocused = false"
         />
         <slot
           name="search-actions"
@@ -288,6 +290,7 @@
 <script>
 import { useLocale } from 'element-plus'
 import CellActions from '@/components/Table/CellActions.vue'
+import { searchFieldHint } from '@/utils/vue/searchFieldHint.js'
 import ActionColumnHeader from '@/components/Table/ActionColumnHeader.vue'
 import SettingsSelect from './SettingsSelect.vue'
 import Icon from '@/components/Widgets/Icon/index.vue'
@@ -375,6 +378,7 @@ export default {
   data() {
     return {
       query: this.initialQuery,
+      searchFocused: false,
       selectedIds: [],
       selectedItemCache: new Map(),
       highlightedIds: [],
@@ -428,15 +432,22 @@ export default {
         this.paginationDisabled || this.busy || this.actionsPending || this.pendingIds.length > 0
       )
     },
+    localSearchFields() {
+      return this.searchFields.length ? this.searchFields : this.columns.map(({ key }) => key)
+    },
+    searchPlaceholder() {
+      if (!this.searchFocused || this.remoteSearch || this.filterMethod) {
+        return this.messages.searchPlaceholder || this.$t('Search')
+      }
+      const labels = new Map(this.columns.map(({ key, label }) => [key, label]))
+      return searchFieldHint(this.localSearchFields.map((key) => labels.get(key)))
+    },
     filteredItems() {
       const query = this.showSearch ? this.query.trim().toLowerCase() : ''
       if (!query || this.remoteSearch) return this.rows
       return this.rows.filter(({ item }) => {
         if (this.filterMethod) return this.filterMethod(item, query)
-        const fields = this.searchFields.length
-          ? this.searchFields
-          : this.columns.map(({ key }) => key)
-        return fields
+        return this.localSearchFields
           .map((key) => String(item[key] ?? ''))
           .join(' ')
           .toLowerCase()

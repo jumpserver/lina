@@ -21,6 +21,7 @@ export default [
         meta: {
           menuTitle: i18n.t('MenuChangeSecret'),
           title: i18n.t('AccountChangeSecret'),
+          sidebarTabs: 'top',
           permissions: ['accounts.view_changesecretautomation']
         }
       },
@@ -99,6 +100,7 @@ export default [
         name: 'AccountCheckList',
         meta: {
           title: i18n.t('RiskDetection'),
+          sidebarTabs: 'top',
           permissions: ['accounts.view_accountrisk | accounts.view_checkaccountautomation']
         }
       },

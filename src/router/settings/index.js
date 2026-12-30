@@ -5,9 +5,20 @@ import { hasJumpGate } from '@/utils/jumpgate'
 import { openJDMC } from '@/utils/jdmc'
 import { getFirstAccessibleChildPath } from '@/utils/vue'
 import { redirectLegacyFeatureSettings } from './legacy-feature'
+import { redirectLegacyAppletSettings } from './legacy-applets'
+import { hasPermission } from '@/utils/jms/permission'
 
 const Setting = () => import('@/views/settings/index')
 const globalSubmenu = () => import('@/layout/globalOrg.vue')
+const virtualAppPermissions = [
+  'settings.change_virtualapp | terminal.view_virtualapp | terminal.view_appprovider'
+]
+
+function requireVirtualApps() {
+  if (!store.getters.publicSettings.VIRTUAL_APP_ENABLED) {
+    return { name: 'VirtualApps', query: { tab: 'Basic' }, replace: true }
+  }
+}
 
 function redirectAfterExternalAction(from, next) {
   if (from?.name) {
@@ -126,6 +137,7 @@ export default {
           name: 'RoleList',
           meta: {
             title: i18n.t('RoleList'),
+            sidebarTabs: 'top',
             app: 'rbac',
             cacheByPreviousOrgOnAutoEnter: true,
             permissions: ['rbac.view_orgrole | rbac.view_systemrole']
@@ -215,6 +227,7 @@ export default {
       component: () => import('@/views/settings/ChatAI'),
       meta: {
         title: i18n.t('ChatAI'),
+        sidebarTabs: 'top',
         icon: 'nav-agent',
         disableGoBack: true,
         permissions: ['settings.change_chatai | settings.change_auth']
@@ -240,9 +253,7 @@ export default {
       meta: {
         title: i18n.t('Features'),
         icon: 'nav-shapes',
-        permissions: [
-          'settings.change_ticket | settings.change_ops | settings.change_vault | settings.change_virtualapp'
-        ]
+        permissions: ['settings.change_ticket | settings.change_ops | settings.change_vault']
       }
     },
     {
@@ -251,6 +262,7 @@ export default {
       component: () => import('@/views/settings/Auth'),
       meta: {
         title: i18n.t('Auth'),
+        sidebarTabs: 'top',
         icon: 'nav-user-check',
         permissions: ['settings.change_auth']
       }
@@ -429,8 +441,10 @@ export default {
           path: '',
           name: 'Applets',
           component: () => import('@/views/settings/Applet'),
+          beforeEnter: (to) => redirectLegacyAppletSettings(to),
           meta: {
             title: i18n.t('Applets'),
+            sidebarTabs: 'top',
             icon: 'nav-grid',
             permissions: ['terminal.view_applet | terminal.view_applethost']
           }
@@ -478,64 +492,102 @@ export default {
             permissions: ['terminal.change_applethost'],
             activeMenu: '/settings/applets'
           }
+        }
+      ]
+    },
+    {
+      path: '/settings/virtual-apps',
+      component: empty,
+      redirect: { name: 'VirtualApps' },
+      meta: {
+        title: i18n.t('VirtualApps'),
+        app: 'terminal',
+        licenseRequired: true,
+        permissions: virtualAppPermissions,
+        hidden: ({ settings }) =>
+          !settings.VIRTUAL_APP_ENABLED && !hasPermission('settings.change_virtualapp')
+      },
+      children: [
+        {
+          path: '',
+          name: 'VirtualApps',
+          component: () => import('@/views/settings/VirtualApp'),
+          meta: {
+            title: i18n.t('VirtualApps'),
+            sidebarTabs: 'top',
+            icon: 'nav-box',
+            permissions: virtualAppPermissions
+          }
         },
         {
-          path: 'virtual-apps/create',
+          path: 'create',
+          alias: '/settings/applets/virtual-apps/create',
+          beforeEnter: requireVirtualApps,
           name: 'VirtualAppCreate',
           component: () => import('@/views/settings/Applet/VirtualApp/VirtualAppCreateUpdate'),
           hidden: true,
           meta: {
             title: i18n.t('VirtualAppCreate'),
             permissions: ['terminal.add_virtualapp'],
-            activeMenu: '/settings/applets'
+            activeMenu: '/settings/virtual-apps'
           }
         },
         {
-          path: 'virtual-apps/:id',
+          path: ':id',
+          alias: '/settings/applets/virtual-apps/:id',
+          beforeEnter: requireVirtualApps,
           name: 'VirtualAppDetail',
           component: () => import('@/views/settings/Applet/VirtualApp/VirtualAppDetail/index.vue'),
           hidden: true,
           meta: {
             title: i18n.t('VirtualAppDetail'),
             permissions: ['terminal.view_virtualapp'],
-            activeMenu: '/settings/applets'
+            activeMenu: '/settings/virtual-apps'
           }
         },
         {
-          path: 'virtual-apps/:id/update',
+          path: ':id/update',
+          alias: '/settings/applets/virtual-apps/:id/update',
+          beforeEnter: requireVirtualApps,
           name: 'VirtualAppUpdate',
           component: () => import('@/views/settings/Applet/VirtualApp/VirtualAppCreateUpdate'),
           hidden: true,
           meta: {
             title: i18n.t('VirtualAppUpdate'),
             permissions: ['terminal.change_virtualapp'],
-            activeMenu: '/settings/applets'
+            activeMenu: '/settings/virtual-apps'
           }
         },
         {
-          path: 'virtual-apps/:id/publications/create',
+          path: ':id/publications/create',
+          alias: '/settings/applets/virtual-apps/:id/publications/create',
+          beforeEnter: requireVirtualApps,
           name: 'VirtualAppPublicationCreate',
           component: () => import('@/views/settings/Applet/VirtualApp/PublicationCreate'),
           hidden: true,
           meta: {
             title: i18n.t('Publish'),
             permissions: ['terminal.add_virtualapppublication'],
-            activeMenu: '/settings/applets'
+            activeMenu: '/settings/virtual-apps'
           }
         },
         {
-          path: 'app-providers/create',
+          path: 'providers/create',
+          alias: '/settings/applets/app-providers/create',
+          beforeEnter: requireVirtualApps,
           name: 'AppProviderCreate',
           component: () => import('@/views/settings/Applet/AppProvider/AppProviderCreateUpdate'),
           hidden: true,
           meta: {
             title: i18n.t('AppProviderCreate'),
             permissions: ['terminal.add_appprovider'],
-            activeMenu: '/settings/applets'
+            activeMenu: '/settings/virtual-apps'
           }
         },
         {
-          path: 'app-providers/:id',
+          path: 'providers/:id',
+          alias: '/settings/applets/app-providers/:id',
+          beforeEnter: requireVirtualApps,
           name: 'AppProviderDetail',
           component: () =>
             import('@/views/settings/Applet/AppProvider/AppProviderDetail/index.vue'),
@@ -543,29 +595,33 @@ export default {
           meta: {
             title: i18n.t('AppProviderDetail'),
             permissions: ['terminal.view_appprovider'],
-            activeMenu: '/settings/applets'
+            activeMenu: '/settings/virtual-apps'
           }
         },
         {
-          path: 'app-providers/:id/update',
+          path: 'providers/:id/update',
+          alias: '/settings/applets/app-providers/:id/update',
+          beforeEnter: requireVirtualApps,
           name: 'AppProviderUpdate',
           component: () => import('@/views/settings/Applet/AppProvider/AppProviderCreateUpdate'),
           hidden: true,
           meta: {
             title: i18n.t('AppProviderUpdate'),
             permissions: ['terminal.change_appprovider'],
-            activeMenu: '/settings/applets'
+            activeMenu: '/settings/virtual-apps'
           }
         },
         {
-          path: 'app-providers/:providerId/publications/create',
+          path: 'providers/:providerId/publications/create',
+          alias: '/settings/applets/app-providers/:providerId/publications/create',
+          beforeEnter: requireVirtualApps,
           name: 'AppProviderPublicationCreate',
           component: () => import('@/views/settings/Applet/VirtualApp/PublicationCreate'),
           hidden: true,
           meta: {
             title: i18n.t('Publish'),
             permissions: ['terminal.add_virtualapppublication'],
-            activeMenu: '/settings/applets'
+            activeMenu: '/settings/virtual-apps'
           }
         }
       ]
@@ -619,6 +675,7 @@ export default {
           component: () => import('@/views/settings/Task/index.vue'),
           meta: {
             title: i18n.t('SystemTasks'),
+            sidebarTabs: 'top',
             permissions: ['ops.view_celerytask']
           }
         },
@@ -629,6 +686,7 @@ export default {
           hidden: true,
           meta: {
             title: i18n.t('TaskMonitor'),
+            sidebarTabs: 'top',
             sidebarTabIcon: 'nav-activity',
             permissions: ['ops.view_taskmonitor'],
             activeMenu: '/settings/tasks'

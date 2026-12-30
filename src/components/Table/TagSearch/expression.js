@@ -22,6 +22,7 @@ export {
   fieldKey,
   fieldKeys,
   isChoice,
+  keywordField,
   matchingModes,
   operators,
   positiveKey,
@@ -236,7 +237,13 @@ export function tokenize(text, schema) {
         const end = joinPattern.lastIndex
         const value = join[1].toUpperCase() === 'AND' ? 'AND' : 'OR'
         addJoin(pos, end, value)
-        if (value === 'OR' && previous.closeAt == null) {
+        // A quoted keyword needs its own filter_or entry. Joining it with
+        // a pipe would split the literal phrase into separate search words.
+        const phrase =
+          previous.field === schema.keyword &&
+          previous.field.allowOr &&
+          (quotedKeyword(previous.terms.at(-1).text) != null || /^\s*"/u.test(text.slice(end)))
+        if (value === 'OR' && previous.closeAt == null && !phrase) {
           previous.terms.push({ start: end, or: true })
         } else if (value === 'OR' && canOr(previous.field, previous.mode)) {
           begin(end, previous.field, previous.symbol)
@@ -352,6 +359,7 @@ export function parseExpression(text, schema) {
     const key = field.value
     if (key === 'search' && !operators(field).length) return { error: 'SearchUnknownField' }
     if (key === 'search' && symbol !== ':') return { error: 'SearchInvalidExpression', field }
+    const phrase = key === 'search' && terms.length === 1 && quotedKeyword(terms[0].text) != null
     const values = []
     for (const term of terms) {
       const raw = searchValue(field, term.text)
@@ -372,7 +380,7 @@ export function parseExpression(text, schema) {
           field
         }
       }
-      if (/[,，]/.test(value)) return { error: 'SearchInvalidExpression', field }
+      if (!phrase && /[,，]/.test(value)) return { error: 'SearchInvalidExpression', field }
       if (!values.includes(value)) values.push(value)
     }
     if (values.length > 1 && !canOr(field, mode)) return { error: 'SearchUnsupportedOr', field }
@@ -403,6 +411,7 @@ export function parseExpression(text, schema) {
       key,
       value: values.join(','),
       operator,
+      ...(phrase && { literal: true }),
       ...(field.exclude && schema.pairs.has(key) && { excluded: true }),
       ...((tokens.blocks || (logic[index].inner === 'OR' && tokens.clauses.length > 1)) && {
         logic: logic[index]
@@ -416,6 +425,7 @@ export function parseExpression(text, schema) {
   if (
     tokens.clauses.length > 1 &&
     tokens.joins.every((join) => join.value === 'OR') &&
+    !conditions.some((condition) => condition.literal) &&
     canOr(first.field, first.mode) &&
     tokens.clauses.every(({ field, mode }) => field === first.field && mode === first.mode)
   ) {
@@ -526,7 +536,7 @@ function groupParts(conditions, render, translate = (join) => join) {
     if (wrap) parts.push({ type: 'operator', text: '(' })
     for (const [at, condition] of tags.entries()) {
       if (at) join(inner)
-      parts.push(...render(condition))
+      parts.push(...render(condition, at ? inner : index ? outer : undefined))
     }
     if (wrap) parts.push({ type: 'operator', text: ')' })
   }
@@ -534,9 +544,14 @@ function groupParts(conditions, render, translate = (join) => join) {
 }
 
 export function expressionParts(conditions, display = false, schema) {
-  return groupParts(conditions, (condition) =>
-    conditionParts(condition, display, schema, conditions.length === 1)
-  )
+  return groupParts(conditions, (condition, join) => {
+    const parts = conditionParts(condition, display, schema, conditions.length === 1)
+    // After OR a bare value would inherit the previous field when edited.
+    if (!display && join === 'OR' && condition.key === 'search') {
+      parts.unshift({ type: 'key', text: 'search' }, { type: 'operator', text: ':' })
+    }
+    return parts
+  })
 }
 
 // Editing and copying use the raw prefix. Summaries store the match once,
@@ -561,28 +576,30 @@ export function appliedParts(condition) {
 
 // Explain the actual lookup rather than replacing punctuation in the displayed
 // text. Names, paths and values can themselves contain '-', ':' or '='.
-function describeCondition(condition, t) {
+function describeCondition(condition, t, keywordFields) {
   if (condition.treeTitle) return condition.treeTitle
   const { key, label, operator, excluded } = condition
   const separator = operator === 'icontains_all' ? t('SearchHintAnd') : t('Or')
   const values = displayValues(condition)
   function describe(value) {
-    if (key === 'search') return value
+    if (key === 'search') {
+      return keywordFields ? t('SearchHintContains', { field: keywordFields, value }) : value
+    }
     const params = { field: label || key, value }
     if (excluded) return t('SearchHintExclude', params)
     if (operator === 'startswith') return t('SearchHintStartsWith', params)
     if (operator === 'exact' || operator === 'in') return t('SearchHintEquals', params)
     return t('SearchHintContains', params)
   }
-  return condition.repeatField
+  return condition.repeatField || key === 'search'
     ? values.map(describe).join(' ' + separator + ' ')
     : describe(values.join(' ' + separator + ' '))
 }
 
-export function describeExpression(conditions, t) {
+export function describeExpression(conditions, t, keywordFields) {
   return groupParts(
     conditions,
-    (condition) => [{ type: 'text', text: describeCondition(condition, t) }],
+    (condition) => [{ type: 'text', text: describeCondition(condition, t, keywordFields) }],
     (op) => (op === 'OR' ? t('Or') : t('SearchHintAnd'))
   )
     .map(({ text }) => text)

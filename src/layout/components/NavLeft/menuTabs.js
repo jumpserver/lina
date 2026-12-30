@@ -27,7 +27,8 @@ import {
   securityTabs,
   storageTabs,
   taskTabs,
-  terminalTabs
+  terminalTabs,
+  virtualAppTabs
 } from '@/views/settings/menuTabs'
 
 // Read the same definitions as the pages, without mounting their components or fetching list data.
@@ -62,6 +63,7 @@ const pages = {
   Storage: storageTabs,
   TerminalSetting: terminalTabs,
   Applets: appletTabs,
+  VirtualApps: virtualAppTabs,
   Security: securityTabs,
   TaskList: taskTabs,
   AuditReportCenter: (vm) => reportTabs(vm.$t),

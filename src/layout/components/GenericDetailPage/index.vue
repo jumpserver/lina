@@ -435,7 +435,8 @@ export default {
         this.emitDrawerAction('reload', 'reload-table')
       } else {
         this.$message.success(this.$tc('DeleteSuccessMsg'))
-        this.$router.push({ name: this.validActions.deleteSuccessRoute })
+        const route = this.validActions.deleteSuccessRoute
+        this.$router.push(typeof route === 'string' ? { name: route } : route)
       }
     },
     defaultDelete() {

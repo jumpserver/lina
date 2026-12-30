@@ -64,6 +64,7 @@ export default [
         component: () => import('@/views/audits/SessionRecords.vue'),
         meta: {
           title: i18n.t('SessionRecords'),
+          sidebarTabs: 'top',
           permissions: ['terminal.view_session | terminal.view_agentsession']
         }
       },
@@ -82,6 +83,7 @@ export default [
     component: () => import('@/views/audits/CommandRecords.vue'),
     meta: {
       title: i18n.t('CommandRecords'),
+      sidebarTabs: 'top',
       icon: 'nav-terminal',
       permissions: ['terminal.view_command | terminal.view_agentaction']
     }
@@ -92,6 +94,7 @@ export default [
     component: () => import('@/views/audits/FileTransferRecords.vue'),
     meta: {
       title: i18n.t('FileTransfer'),
+      sidebarTabs: 'top',
       icon: 'nav-transfer',
       permissions: ['audits.view_ftplog']
     }

@@ -59,7 +59,8 @@ export function useTreeListSearch(scope, url = '') {
       if (target !== path && !(nodePath && target.startsWith(nodePath))) return
       const filters = Object.entries(query).filter(([key]) => !presentationKeys.has(key))
       const signature = JSON.stringify(filters.sort(([a], [b]) => a.localeCompare(b)))
-      baseline ??= signature
+      // A search opened from the header is already a user filter on the first request.
+      baseline ??= granted && query.global_search ? '[]' : signature
       state.filters = Object.fromEntries(filters)
       state.query = filters.length && signature !== baseline ? state.filters : null
     }

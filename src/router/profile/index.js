@@ -146,6 +146,7 @@ export default {
       component: () => import('@/views/profile/MCP/index.vue'),
       meta: {
         title: i18n.t('AgentMCP'),
+        sidebarTabs: 'top',
         icon: 'nav-agent',
         permissions: []
       }

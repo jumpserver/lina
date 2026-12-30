@@ -81,6 +81,7 @@ import TabBar from './TabBar.vue'
 
 <script>
 import { adjacentTab } from './tabShortcut'
+import { tabPlacement } from './tabPlacement'
 import { TAB_NAVIGATION_CONTEXT, TAB_NAVIGATION_SCOPE } from '@/components/Drawer/context'
 import { toSentenceCase } from '@/utils/common/index'
 import { isSubPageRoute, resolveAsyncComponentCompat } from '@/utils/vue'
@@ -232,7 +233,9 @@ export default {
     },
     listenForPageArrows() {
       return (
-        this.navigationActive && this.hasPageTabs && this.$store.getters.navigationLayout !== 'tabs'
+        this.navigationActive &&
+        this.hasPageTabs &&
+        tabPlacement(this.$store.getters.navigationLayout, this.ownerRouteMeta) !== 'top'
       )
     },
     pageTabState() {

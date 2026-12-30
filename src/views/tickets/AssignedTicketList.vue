@@ -55,11 +55,11 @@
           </el-table-column>
           <el-table-column
             :label="$t('Actions')"
+            :render-header="renderActionHeader"
             align="center"
             class-name="action-column"
             width="100"
           >
-            <template #header><ActionColumnHeader /></template>
             <template #default="{ row }">
               <a
                 class="table-action-btn"
@@ -130,13 +130,10 @@
   </div>
 </template>
 
-<script setup>
-import ActionColumnHeader from '@/components/Table/ActionColumnHeader.vue'
-</script>
-
 <script>
 import AutoDetailCard from '@/components/Cards/DetailCard/auto'
 import Dialog from '@/components/Dialog'
+import ActionColumnHeader from '@/components/Table/ActionColumnHeader.vue'
 import { mapGetters } from 'vuex'
 import { h } from 'vue'
 import TicketValueList from './components/TicketValueList'
@@ -221,6 +218,9 @@ export default {
     ...mapGetters(['currentUser'])
   },
   methods: {
+    renderActionHeader() {
+      return h(ActionColumnHeader)
+    },
     ticketTypeLabel(type) {
       return getTicketTypeLabel(type, this.$t)
     },

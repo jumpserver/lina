@@ -415,8 +415,10 @@
                   </div>
                   <el-input
                     v-model="search"
-                    :placeholder="$t('PolicyEventClientSearch')"
+                    :placeholder="searchPlaceholder"
                     :aria-label="$t('PolicyEventClientSearch')"
+                    @focus="searchFocused = true"
+                    @blur="searchFocused = false"
                     clearable
                   />
                   <el-empty
@@ -564,6 +566,7 @@ import {
   reviewApplicationFailure
 } from '@/api/applicationCredential'
 import { toSafeLocalDateStr } from '@/composables/useDateTime'
+import { searchFieldHint } from '@/utils/vue/searchFieldHint.js'
 import { subscribedAccountLabel } from '../components/subscriptionAccount'
 import { applicationFailureLabel } from '../components/applicationFailure'
 import {
@@ -635,6 +638,7 @@ export default {
       detailRequest: 0,
       latestRequest: 0,
       search: this.initialClient?.instance_id || '',
+      searchFocused: false,
       receiptFilter: '',
       recipientPage: 1,
       observationTimer: null,
@@ -881,6 +885,10 @@ export default {
         )
       }
       return filters
+    },
+    searchPlaceholder() {
+      if (!this.searchFocused) return this.$t('Search')
+      return searchFieldHint([this.$t('InstanceID'), this.$t('Application')])
     },
     filteredRecipients() {
       const search = this.search.trim().toLowerCase()

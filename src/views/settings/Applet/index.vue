@@ -11,18 +11,16 @@ import { appletTabs } from '@/views/settings/menuTabs'
 import { TabPage } from '@/layout/components'
 import Applets from './Applet/AppletList'
 import AppletHosts from './AppletHost/AppletHostList'
-import VirtualApp from './VirtualApp/VirtualAppList'
-import AppProvider from './AppProvider/AppProviderList'
+import { redirectLegacyAppletSettings } from '@/router/settings/legacy-applets'
 
 export default {
   name: 'Applet',
   components: {
     TabPage,
     Applets,
-    AppletHosts,
-    VirtualApp,
-    AppProvider
+    AppletHosts
   },
+  beforeRouteUpdate: redirectLegacyAppletSettings,
   data() {
     return {
       activeMenu: 'Applets',

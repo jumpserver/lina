@@ -67,7 +67,9 @@ export default [
             shared: { activeMenu: '' },
             list: {
               title: i18n.tc('CommandFilterACL', 2),
-              menuTitle: i18n.t('CommandFilter')
+              menuTitle: i18n.t('CommandFilter'),
+              showInSearch: true,
+              sidebarTabs: 'top'
             }
           }
         })

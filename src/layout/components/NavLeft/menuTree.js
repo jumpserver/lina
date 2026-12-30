@@ -2,6 +2,7 @@ import { withoutDrawerQuery } from '@/components/Drawer/route'
 import { toSentenceCase } from '@/utils/common/string'
 import { isExternal } from '@/utils/secure'
 import { tabIcon } from '../TabPage/tabIcons'
+import { tabPlacement } from '../TabPage/tabPlacement'
 import { pageTabs } from './menuTabs'
 
 function visible(route) {
@@ -54,13 +55,13 @@ export function menuLocation({ path, tab, queryKey, rememberedTab }, route, getT
 }
 
 // Keep indexes independent of the current filters, organization and drawer parameters.
-function tabLinks(page, tabs, view, queryKey) {
+function tabLinks(page, tabs, view, queryKey, flat = false) {
   return tabs.map(({ name, title, icon, logo, disabled, hasHelp }, index) => {
     const usePageIcon = view === 'settings' && index === 0 && toSentenceCase(title) === page.title
     return {
       index: page.path + '?' + queryKey + '=' + name,
       path: page.path,
-      parentTitle: page.title,
+      parentTitle: flat ? undefined : page.title,
       queryKey,
       tab: name,
       title: toSentenceCase(title),
@@ -82,7 +83,6 @@ function activeTab(links, requested) {
 
 export function sidebarMenu(vm, getTabs) {
   const { currentViewRoute, navigationLayout } = vm.$store.getters
-  const topTabs = navigationLayout === 'tabs'
   const route = vm.$route
   const currentPath = route.path.replace(/\/+$/, '')
   const basePath =
@@ -103,7 +103,8 @@ export function sidebarMenu(vm, getTabs) {
     }
     const current = path === currentPath
     const state = getTabs(path)
-    if (topTabs) {
+    const placement = tabPlacement(navigationLayout, record.meta)
+    if (placement === 'top') {
       // Keep the sidebar at the page level and remember only accepted selections.
       if (current) selected = page
       if (state?.rememberTab) page.rememberedTab = state.active
@@ -119,11 +120,14 @@ export function sidebarMenu(vm, getTabs) {
       return page
     }
 
-    const children = tabLinks(page, tabs, view, queryKey)
+    const flat = placement === 'flat'
+    const children = tabLinks(page, tabs, view, queryKey, flat)
     if (path === parentPath) {
       // The mounted page resolves redirects, invalid tabs and legacy report sections.
-      const requested = current ? route.query[queryKey] : undefined
-      selected = activeTab(children, state?.active || requested)
+      const requested = current
+        ? state?.active || route.query[queryKey]
+        : route.meta.activeMenuTab || state?.active
+      selected = activeTab(children, requested)
     }
     if (contextual) {
       const entry = {
@@ -140,7 +144,7 @@ export function sidebarMenu(vm, getTabs) {
       }
       children.push(entry)
     }
-    return { ...page, children }
+    return flat ? children : { ...page, children }
   }
 
   function build(item) {
@@ -157,7 +161,7 @@ export function sidebarMenu(vm, getTabs) {
     if (!item.alwaysShow && children.length === 1 && !children[0].children) {
       return pageItem(children[0], item)
     }
-    const entries = children.map(build).filter(Boolean)
+    const entries = children.flatMap(build).filter(Boolean)
     if (!entries.length) return null
     const group = item.meta.level === 2
     return {
@@ -169,8 +173,8 @@ export function sidebarMenu(vm, getTabs) {
     }
   }
 
-  const items = (currentViewRoute.children || []).map(build).filter(Boolean)
-  if (topTabs) {
+  const items = (currentViewRoute.children || []).flatMap(build).filter(Boolean)
+  if (tabPlacement(navigationLayout, route.meta) === 'top') {
     // Cloud sync and task monitor only have an entry while their page is open.
     const page = route.meta.sidebarTabIcon
       ? { path: currentPath, title: label(route), icon: route.meta.sidebarTabIcon }

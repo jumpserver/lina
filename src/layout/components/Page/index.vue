@@ -387,13 +387,19 @@ export default {
   }
 }
 
+.page-title-icon,
+.page-title-path {
+  font-weight: var(--page-heading-font-weight);
+  color: var(--page-nav-text-color);
+}
+
 .page-title-icon {
   display: inline-flex;
   flex: none;
   margin-inline-start: var(--page-title-inset, 0px);
   margin-inline-end: var(--page-heading-icon-gap);
   font-size: var(--page-title-icon-size);
-  color: var(--el-text-color-secondary);
+  filter: drop-shadow(0 0 0 currentColor);
 }
 
 .page-title-path {
@@ -401,7 +407,8 @@ export default {
   align-items: center;
   min-width: 0;
   margin: 0;
-  font: inherit;
+  font-size: var(--page-nav-font-size);
+  line-height: 1;
 }
 
 .page-title-parent,
@@ -411,27 +418,17 @@ export default {
   text-overflow: ellipsis;
 }
 
-.page-title-path:has(> .page-title-parent) {
-  font-size: 15px;
-}
-
-.page-title-parent {
-  font-weight: 400;
-  color: var(--el-text-color-regular);
-}
-
 .page-title-separator {
   flex: none;
   margin-inline: 8px;
+  font-weight: var(--page-nav-font-weight);
   color: var(--el-text-color-placeholder);
-  font-weight: 400;
 }
 
 // Keep the current page legible while longer menu paths truncate first.
 .page-title-separator + :is(.page-title-wrap, .page-title-switch) {
   flex: none;
   max-width: calc(100% - 3em);
-  font-weight: 600;
 }
 
 .page-title-switch {

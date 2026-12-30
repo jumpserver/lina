@@ -98,10 +98,13 @@ export function prepareActionMenu(actions) {
 export function filterPopperOptions({
   alignEdges = false,
   belowOnly = false,
+  fallbackPlacements,
   maxWidth = Infinity
 } = {}) {
   const gap = 4
   const inset = 8
+  const flip = { padding: inset }
+  if (fallbackPlacements) flip.fallbackPlacements = fallbackPlacements
   return {
     modifiers: [
       {
@@ -126,7 +129,7 @@ export function filterPopperOptions({
         }
       },
       { name: 'offset', options: { offset: [0, gap] } },
-      { name: 'flip', options: { padding: inset } },
+      { name: 'flip', options: flip },
       { name: 'preventOverflow', options: { padding: inset, tether: !alignEdges } }
     ]
   }

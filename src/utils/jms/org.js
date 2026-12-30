@@ -8,8 +8,7 @@ export const SYSTEM_ORG_ID = '00000000-0000-0000-0000-000000000004'
 
 export const GLOBAL_ORG_ID = '00000000-0000-0000-0000-000000000000'
 
-function getPropOrg() {
-  const orgs = store.getters.usingOrgs
+function getPropOrg(orgs = store.getters.usingOrgs) {
   const preOrg = store.getters.preOrg || {}
   const preFound = orgs.find((item) => item.id === preOrg.id)
   if (preFound) {

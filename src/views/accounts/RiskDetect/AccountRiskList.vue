@@ -7,6 +7,7 @@
       :table-config="tableConfig"
       :tree-setting="treeSetting"
       @active-tree-ready="$refs.AssetTreeTable.restoreTreeSelection($event)"
+      @loaded="normalizePendingStatus"
     />
     <RepeatedAccountsDrawer
       v-if="repeatedRisk"
@@ -15,9 +16,11 @@
       @close="repeatedRisk = null"
     />
     <BatchResolveDialog
-      v-bind="batchResolveDialog"
-      v-if="batchResolveDialog.visible"
+      v-if="batchResolveDialog.risks.length"
       v-model:visible="batchResolveDialog.visible"
+      :risks="batchResolveDialog.risks"
+      @closed="batchResolveDialog.risks = []"
+      @refresh="$refs.AssetTreeTable.reloadTable()"
     />
     <RiskScanDialog
       v-if="detectDialog.visible"
@@ -31,11 +34,14 @@
 import SvgIcon from '@/components/Widgets/SvgIcon/index.vue'
 import AssetTreeTable from '@/components/Apps/AssetTreeTable/index.vue'
 import RiskHandleFormatter from './RiskHandlerFormatter/index.vue'
+import { riskStatus } from './RiskHandlerFormatter/const'
 import BatchResolveDialog from '@/views/accounts/RiskDetect/RiskHandlerFormatter/BatchResolveDialog.vue'
 import RiskScanDialog from './RiskScanDialog.vue'
 import RepeatedAccountsDrawer from './RepeatedAccountsDrawer.vue'
 import { DetailFormatter } from '@/components/Table/TableFormatters'
+import StatusIcon from '@/components/Table/TableFormatters/StatusIcon.vue'
 import { createAccountTreeSetting } from '@/views/accounts/Account/assetTreeDataSource'
+
 export default {
   components: {
     RepeatedAccountsDrawer,
@@ -159,17 +165,31 @@ export default {
             }
           },
           status: {
-            label: vm.$t('Pending'),
-            width: '120px',
-            formatter: RiskHandleFormatter,
-            align: 'right',
-            headerAlign: 'left',
-            el: {
-              'show-overflow-tooltip': false
+            label: vm.$t('Status'),
+            minWidth: '120px',
+            align: 'left',
+            formatterArgs: riskStatus,
+            formatter: (row) => {
+              const value = row.status?.value ?? row.status
+              const icon = riskStatus.faChoices[value]
+              if (!icon) return row.status?.label || '-'
+              return (
+                <span
+                  class="risk-status"
+                  v-button-tooltip={value === '0' && vm.$t('QuickFilterHelp.RiskPending')}
+                >
+                  <StatusIcon
+                    icon={icon}
+                    class={riskStatus.classChoices[value]}
+                    aria-hidden="true"
+                  />
+                  {riskStatus.choiceLabels[value]}
+                </span>
+              )
             }
           },
           actions: {
-            has: false
+            formatter: RiskHandleFormatter
           }
         }
       },
@@ -179,14 +199,14 @@ export default {
         extraMoreActions: [
           {
             name: 'resolveSelected',
-            title: this.$t('ResolveSelected'),
-            icon: 'el-icon-check',
+            title: this.$t('RiskBatch.Process'),
+            icon: 'nav-shield-alert',
+            has: () =>
+              vm.$hasPerm('accounts.change_accountrisk') && !vm.$store.getters.currentOrgIsRoot,
+            can: ({ selectedRows }) => selectedRows.length > 0 || vm.$t('SelectRisk'),
             callback: function ({ selectedRows }) {
-              vm.batchResolveDialog.risks = selectedRows
+              vm.batchResolveDialog.risks = selectedRows.slice()
               vm.batchResolveDialog.visible = true
-            },
-            can: function ({ selectedRows }) {
-              return selectedRows.length > 0 && vm.$hasPerm('accounts.change_accountrisk')
             }
           }
         ]
@@ -234,11 +254,28 @@ export default {
         }
       }
     }
+  },
+  methods: {
+    normalizePendingStatus({ data }) {
+      // The pending filter also returns older risks with an empty status.
+      for (const row of data) {
+        if ((row.status?.value ?? row.status) === '') {
+          row.status = { value: '0', label: this.$t('Pending') }
+        }
+      }
+    }
   }
 }
 </script>
 
 <style scoped>
+:deep(.risk-status) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  vertical-align: middle;
+  white-space: nowrap;
+}
 :deep(.repeated-risk-link) {
   padding: 2px 0;
   border: 0;

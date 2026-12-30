@@ -88,7 +88,8 @@ export default {
   watch: {
     orgId() {
       this.summary = null
-      if (this.pageActive) this.loadSummary()
+      // Cross-view organization changes reach this watcher before deactivated().
+      if (this.pageActive && this.$route?.name === 'MyHome') this.loadSummary()
     }
   },
   mounted() {

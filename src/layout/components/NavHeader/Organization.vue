@@ -98,21 +98,7 @@
 import { mapGetters } from 'vuex'
 import orgUtil from '@/utils/jms/org'
 import TreeChevron from '@/components/Tree/TreeChevron.vue'
-
-const orgIcons = {
-  global: 'language-globe',
-  system: 'nav-system-org',
-  default: 'nav-default-org',
-  regular: 'nav-buildings'
-}
-const orgNameCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })
-
-function orgType(org) {
-  if (org.is_root || org.id === orgUtil.GLOBAL_ORG_ID) return 'global'
-  if (org.is_system || org.id === orgUtil.SYSTEM_ORG_ID) return 'system'
-  if (org.is_default || org.id === orgUtil.DEFAULT_ORG_ID) return 'default'
-  return 'regular'
-}
+import { orderedOrgs, orgIcon } from './organizationOptions'
 
 export default {
   props: {
@@ -156,21 +142,7 @@ export default {
       return actions.every((item) => item.disabled) ? [] : actions
     },
     orderedOrgs() {
-      const groups = { global: [], system: [], default: [], selected: [], regular: [] }
-      const currentId = this.currentOrgId
-      for (const org of this.usingOrgs) {
-        const type = orgType(org)
-        const group = type === 'regular' && org.id === currentId ? 'selected' : type
-        groups[group].push(org)
-      }
-      groups.regular.sort((a, b) => orgNameCollator.compare(a.name, b.name))
-      return [
-        ...groups.global,
-        ...groups.system,
-        ...groups.default,
-        ...groups.selected,
-        ...groups.regular
-      ]
+      return orderedOrgs(this.usingOrgs, this.currentOrgId)
     },
     searchTerm() {
       return this.query.trim().toLowerCase()
@@ -266,9 +238,7 @@ export default {
         this.followNavigation(event)
       }
     },
-    orgIcon(org) {
-      return org ? orgIcons[orgType(org)] : orgIcons.regular
-    },
+    orgIcon,
     handleSelection(value) {
       const action = this.orgActions.find((item) => item.route === value)
       if (action) {

@@ -92,7 +92,7 @@ function showTarget(root, entry, keyboard) {
   const atTop = entry.type === 'tab' || entry.type === 'page'
   const heading = root.closest('.page')?.querySelector('.page-heading-left')
   const target = atTop
-    ? heading?.querySelector('.tab-page-more__trigger.is-active') ||
+    ? heading?.querySelector('.detail-heading__title, .tab-page-more__trigger.is-active') ||
       heading?.querySelector(
         '[role="tab"][aria-selected="true"], .page-title-trigger, .page-title-wrap'
       )
@@ -122,7 +122,9 @@ function showTarget(root, entry, keyboard) {
 }
 
 function contentReady(root, entry) {
-  if (entry.type === 'tab' || entry.type === 'page') return true
+  // A resource page first renders a generic title. Measure its name after loading.
+  if (entry.type === 'page') return !root.querySelector('.generic-detail-page__loading')
+  if (entry.type === 'tab') return true
   if (entry.card) {
     const catalog = root.querySelector('.settings-catalog[aria-busy="false"]')
     return catalog && !catalog.querySelector('.settings-catalog__message--error')
@@ -142,8 +144,20 @@ function locateWhenReady(router, entry, keyboard, onReady) {
   const main = document.querySelector('.app-main')
   if (!main) return
   const observer = new MutationObserver(check)
-  const unwatch = router.afterEach((_to, _from, failure) => {
-    if (!failure) cancel()
+  const unwatch = router.afterEach((to, from, failure) => {
+    if (failure) return
+    // The destination table consumes its filters and replaces the URL. This
+    // completes the same visit, even if the page heading was already visible.
+    if (
+      from.query._globalSearch &&
+      !to.query._globalSearch &&
+      from.path === to.path &&
+      from.query.oid === to.query.oid
+    ) {
+      check()
+      return
+    }
+    cancel()
   })
   let frame
   let tabTimer
@@ -155,6 +169,7 @@ function locateWhenReady(router, entry, keyboard, onReady) {
     cancelLocation = null
   }
   function check() {
+    if (entry.type === 'page' && router.currentRoute.value.query._globalSearch) return
     const pane = activePane()
     // The route can change before the tab binding catches up. Give the
     // observer a chance to see the requested tab before reporting a mismatch.
@@ -169,6 +184,13 @@ function locateWhenReady(router, entry, keyboard, onReady) {
     tabTimer = undefined
     const root = pane || (!entry.tab && main.querySelector('.wrapper-content'))
     if (!root) return
+    if (
+      entry.type === 'page' &&
+      root.closest('.generic-detail-page') &&
+      root.querySelector('.el-result')
+    ) {
+      return cancel()
+    }
     if (!contentReady(root, entry)) return
     observer.disconnect()
     reveal(root, entry)
@@ -196,6 +218,22 @@ export function cancelSettingsNavigation() {
   currentRequest++
   cancelLocation?.()
   clearSettingHighlight()
+}
+
+// Menu and resource results share the same focus, cancellation and highlight lifecycle.
+export async function navigateToSearchPage(router, target, keyboard, onReady) {
+  cancelSettingsNavigation()
+  const request = currentRequest
+  const failure = await router.push(target)
+  if (failure && !isNavigationFailure(failure, NavigationFailureType.duplicated)) return
+  await nextTick()
+  const current = router.currentRoute.value
+  if (request !== currentRequest || (target.name && target.name !== current.name)) return
+  if (typeof target === 'string') {
+    const { path } = router.resolve(target)
+    if (current.path !== path && !current.path.startsWith(path + '/')) return
+  }
+  locateWhenReady(router, { type: 'page' }, keyboard, onReady)
 }
 
 export async function navigateToSetting(router, entry, keyboard, onReady) {

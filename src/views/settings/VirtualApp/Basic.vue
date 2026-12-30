@@ -22,7 +22,10 @@ export default {
         [
           'VirtualApps',
           ['VIRTUAL_APP_ENABLED'],
-          { subgroup: true, description: 'VirtualAppSettings.Description' }
+          {
+            subgroup: true,
+            description: 'VirtualAppSettings.Description'
+          }
         ]
       ],
       fieldsMeta: {
@@ -31,8 +34,8 @@ export default {
           attrs: { class: 'settings-row--switch' },
           label: this.$t('VirtualAppSettings.Enable'),
           helpText: this.$t('VirtualAppSettings.EnableHelp', {
-            settings: this.$t('Settings'),
-            applets: this.$t('Applets')
+            apps: this.$t('VirtualApp'),
+            providers: this.$t('AppProvider')
           }),
           helpTextAsTip: false,
           helpTextAsPlaceholder: false

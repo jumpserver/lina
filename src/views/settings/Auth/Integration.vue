@@ -10,6 +10,7 @@
       :hide-group-headings="singleCardGroups"
       :card-max-width="singleCardGroups ? 560 : 430"
       :search-placeholder="$t('AuthIntegrations.Search')"
+      :search-fields="[$t('Category'), $t('Title'), $t('Name'), $t('Description')]"
       :search-width="280"
       actions-position="start"
       toolbar-divider
