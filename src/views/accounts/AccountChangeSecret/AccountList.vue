@@ -81,6 +81,7 @@ export default {
           },
           status: {
             quickFilter: true,
+            formatterArgs: { statusLabel: true },
             width: '100px',
             label: vm.$t('Status'),
             formatter: (row) => {

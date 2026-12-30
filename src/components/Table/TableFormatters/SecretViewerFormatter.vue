@@ -1,12 +1,6 @@
 <template>
   <div class="secret-viewer truncate-content">
-    <el-tooltip
-      v-if="!isEdit"
-      :content="vaultUnavailable ? $tooltipText($t('VaultSecretUnavailableTip')) : currentValue"
-      :disabled="!isShow && !vaultUnavailable"
-    >
-      <pre class="text">{{ currentValue }}</pre>
-    </el-tooltip>
+    <pre v-if="!isEdit" v-button-tooltip.verbatim="valueHint" class="text">{{ currentValue }}</pre>
 
     <el-input
       v-else
@@ -136,6 +130,10 @@ export default {
         }
       ]
       return actions.filter((action) => action.has)
+    },
+    valueHint() {
+      if (this.vaultUnavailable) return this.$tooltipText(this.$t('VaultSecretUnavailableTip'))
+      return this.isShow ? this.currentValue : ''
     },
     currentValue() {
       if (this.isSSHCertificate) {

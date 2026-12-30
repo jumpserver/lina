@@ -1,5 +1,5 @@
 <template>
-  <span :title="displayColor" class="color-swatch-formatter">
+  <span v-button-tooltip.verbatim="displayColor" class="color-swatch-formatter">
     <span :style="{ backgroundColor: displayColor }" class="color-swatch-formatter__color" />
   </span>
 </template>

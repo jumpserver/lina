@@ -1200,7 +1200,6 @@
   "ForceRestoreChangeSecretRecordsConfirm": "Some tests did not succeed, so the remote secrets may differ. Restore the local accounts with the new secrets from these records anyway?",
   "ForgotPasswordURL": "Forgot password URL",
   "FormatError": "Format error",
-  "FoundAccountInAssetDeleteMsg": "Delete the found items from the system assets",
   "Friday": "Fri",
   "From": "From",
   "FromTicket": "From the ticket",
@@ -1777,7 +1776,7 @@
   "RelevantCommand": "Command",
   "RelevantSystemUser": "System user",
   "RemoteAddr": "Remote address",
-  "RemoteAssetFoundAccountDeleteMsg": "Delete the found remote assets",
+  "RemoteAssetFoundAccountDeleteMsg": "Also delete the account from the asset",
   "RemoteLoginProtocolUsageDistribution": "Remote login protocol usage distribution",
   "Remove": "Remove",
   "RemoveAssetFromNode": "Remove assets from node",
@@ -5810,5 +5809,15 @@
     "Sidebar": "Sidebar navigation",
     "Tabs": "Top tabs"
   },
-  "ConnectViaProtocolInNewTab": "Connect to the asset via {protocol} in a new tab"
+  "ConnectViaProtocolInNewTab": "Connect to the asset via {protocol} in a new tab",
+  "MFALevelEnforced": "Enforced",
+  "DiscoveryActions": {
+    "ChangePassword": "The password on the asset will change before the account is added. The old password will stop working.",
+    "DeleteRemote": "This permanently deletes the account from the asset. Services that use it may stop working.",
+    "DeleteRecord": "This removes the discovery record. The managed account is kept.",
+    "RemoteMissing": "The last discovery did not find this account on the asset. You can ignore or delete the discovery record.",
+    "PendingOnly": "Only pending records support this action.",
+    "AlreadyManaged": "This account is already managed.",
+    "LicenseRequired": "A valid license is required."
+  }
 }

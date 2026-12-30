@@ -9,8 +9,8 @@
 <script>
 // Existing column definitions may put the icon in faChoices, getIcon or classChoices.
 const icons = {
-  'fa-check': 'tree-check',
-  'fa-times': 'action-close',
+  'fa-check': 'action-activate',
+  'fa-times': 'status-failure',
   'fa-check-circle': 'action-activate',
   'fa-circle-check': 'action-activate',
   'fa-times-circle': 'status-failure',
@@ -59,10 +59,19 @@ export default {
 @use '@/components/Tree/XTree/toolbar' as treeToolbar;
 
 .cell-status-icon {
+  // Shared symbols stay outlined in menus and action buttons.
+  --cell-status-fill: currentColor;
+  --cell-status-mark: #fff;
+  --cell-status-stroke: 2.4;
+
   display: inline-flex;
   flex: none;
   vertical-align: -0.15em;
   font-size: 14px;
+
+  &.is-muted {
+    color: var(--el-text-color-secondary);
+  }
 
   &.is-standalone {
     align-items: center;

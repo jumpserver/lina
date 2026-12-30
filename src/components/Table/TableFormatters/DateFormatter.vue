@@ -1,5 +1,7 @@
 <template>
-  <span class="date" :title="relative && cellValue ? fullValue : undefined">{{ dateValue }}</span>
+  <span class="date" v-button-tooltip.verbatim="relative && cellValue ? fullValue : undefined">{{
+    dateValue
+  }}</span>
 </template>
 
 <script>

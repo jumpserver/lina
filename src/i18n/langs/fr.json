@@ -1099,7 +1099,6 @@
   "ForgotPasswordURL": "URL de mot de passe oublié",
   "Format": "Format",
   "FormatError": "Erreur de format",
-  "FoundAccountInAssetDeleteMsg": "Supprimer les éléments découverts des actifs système",
   "Friday": "Ven",
   "From": "De",
   "FromTicket": "Depuis le ticket",
@@ -1715,7 +1714,7 @@
   "RelevantCommand": "Commande",
   "RelevantSystemUser": "Utilisateur système",
   "RemoteAddr": "Adresse distante",
-  "RemoteAssetFoundAccountDeleteMsg": "Supprimer les actifs distants découverts",
+  "RemoteAssetFoundAccountDeleteMsg": "Supprimer également le compte de la ressource",
   "RemoteLoginProtocolUsageDistribution": "Répartition d'utilisation des protocoles de connexion distante",
   "Remove": "Retirer",
   "RemoveAccountParams": "Paramètres de suppression de compte",
@@ -5904,5 +5903,15 @@
     "Sidebar": "Barre latérale",
     "Tabs": "Onglets en haut"
   },
-  "ConnectViaProtocolInNewTab": "Se connecter à la ressource via {protocol} dans un nouvel onglet"
+  "ConnectViaProtocolInNewTab": "Se connecter à la ressource via {protocol} dans un nouvel onglet",
+  "MFALevelEnforced": "Obligatoire",
+  "DiscoveryActions": {
+    "ChangePassword": "Le mot de passe sera modifié sur la ressource avant l’ajout du compte. L’ancien mot de passe ne sera plus valide.",
+    "DeleteRemote": "Le compte sera définitivement supprimé de la ressource. Les services qui l’utilisent risquent de ne plus fonctionner.",
+    "DeleteRecord": "L’enregistrement de découverte sera supprimé. Le compte géré sera conservé.",
+    "RemoteMissing": "Ce compte n’a pas été trouvé sur la ressource lors de la dernière détection. Vous pouvez ignorer ou supprimer cet enregistrement.",
+    "PendingOnly": "Cette action est réservée aux enregistrements en attente.",
+    "AlreadyManaged": "Ce compte est déjà géré.",
+    "LicenseRequired": "Une licence valide est requise."
+  }
 }

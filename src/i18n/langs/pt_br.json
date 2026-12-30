@@ -1093,7 +1093,6 @@
   "ForceRestoreChangeSecretRecordsConfirm": "Alguns testes não foram concluídos com sucesso e os segredos remotos podem ser diferentes. Restaurar as contas locais com os novos segredos desses registros?",
   "ForgotPasswordURL": "Link de esqueci a senha",
   "FormatError": "Erro de formato",
-  "FoundAccountInAssetDeleteMsg": " Remover ativos identificados no sistema ",
   "Friday": "Sexta-feira",
   "From": "De",
   "FromTicket": "Originada da ordem de serviço",
@@ -1699,7 +1698,7 @@
   "RelevantCommand": "Comando",
   "RelevantSystemUser": "Usuário do Sistema",
   "RemoteAddr": "Endereço remoto",
-  "RemoteAssetFoundAccountDeleteMsg": " Remover ativos identificados remotamente ",
+  "RemoteAssetFoundAccountDeleteMsg": "Excluir a conta do ativo também",
   "RemoteLoginProtocolUsageDistribution": "Distribuição de Uso de Protocólos de Login Remoto",
   "Remove": "Remover",
   "RemoveAssetFromNode": "Remover recurso do nó",
@@ -5811,5 +5810,15 @@
     "Sidebar": "Barra lateral",
     "Tabs": "Abas superiores"
   },
-  "ConnectViaProtocolInNewTab": "Conectar ao ativo via {protocol} em uma nova aba"
+  "ConnectViaProtocolInNewTab": "Conectar ao ativo via {protocol} em uma nova aba",
+  "MFALevelEnforced": "Obrigatória",
+  "DiscoveryActions": {
+    "ChangePassword": "A senha no ativo será alterada antes de adicionar a conta. A senha antiga deixará de funcionar.",
+    "DeleteRemote": "A conta será excluída permanentemente do ativo. Os serviços que a utilizam poderão parar de funcionar.",
+    "DeleteRecord": "O registro de descoberta será removido. A conta gerenciada será mantida.",
+    "RemoteMissing": "A última descoberta não encontrou esta conta no ativo. Você pode ignorar ou excluir o registro de descoberta.",
+    "PendingOnly": "Somente registros pendentes permitem esta ação.",
+    "AlreadyManaged": "Esta conta já é gerenciada.",
+    "LicenseRequired": "É necessária uma licença válida."
+  }
 }

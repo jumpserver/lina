@@ -61,10 +61,7 @@ export default {
           vm.emitPerformSuccessMsg(method, res, addContinue)
           if (addContinue) return
           if (vm.drawer) {
-            await this.$store.dispatch('common/finishDrawerActionMeta', {
-              action: vm.action,
-              row: res
-            })
+            if (!vm.finishDrawerAction(res)) return
             await this.$nextTick()
             if (method !== 'post') return
           }

@@ -4,7 +4,7 @@
       <div class="panel-title">
         <el-avatar :src="imageUrl" shape="square" />
         <div class="title-display">
-          <span class="name" :title="object.name">{{ object.name }}</span>
+          <span class="name" v-button-tooltip.verbatim="object.name">{{ object.name }}</span>
           <span class="comment">{{ object.provider.label }}</span>
         </div>
       </div>

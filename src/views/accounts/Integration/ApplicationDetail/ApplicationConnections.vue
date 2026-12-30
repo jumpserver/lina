@@ -215,20 +215,23 @@ export default {
         .join(', ')
       return (
         <div class="account-usage-cell">
-          <div class="usage-accounts" title={used.join(', ')}>
+          <div class="usage-accounts" v-button-tooltip_verbatim={used.join(', ')}>
             {report
               ? used.join(', ') || this.$t('ApplicationNoAccountsInUse')
               : this.$t('ApplicationUsageNotReported')}
           </div>
           {row.date_status_reported && (
-            <div class="usage-detail" title={toSafeLocalDateStr(row.date_status_reported)}>
+            <div
+              class="usage-detail"
+              v-button-tooltip_verbatim={toSafeLocalDateStr(row.date_status_reported)}
+            >
               {this.$t(row.online ? 'ApplicationUsageReportedAt' : 'ApplicationUsageLastKnownAt', {
                 date: toSafeLocalDateStr(row.date_status_reported)
               })}
             </div>
           )}
           {progress && (
-            <div class="usage-detail" title={progress}>
+            <div class="usage-detail" v-button-tooltip_verbatim={progress}>
               {this.$t('ApplicationConnectionProgress')}: {progress}
             </div>
           )}

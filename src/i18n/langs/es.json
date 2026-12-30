@@ -1398,7 +1398,6 @@
   "ForceRestoreChangeSecretRecordsConfirm": "Algunas pruebas no se completaron correctamente y los secretos remotos pueden ser distintos. ¿Restaurar las cuentas locales con los nuevos secretos de estos registros?",
   "ForgotPasswordURL": "Enlace para recuperar contraseña",
   "FormatError": "Formato incorrecto",
-  "FoundAccountInAssetDeleteMsg": "Eliminar cuentas descubiertas del sistema de activos",
   "Friday": "Viernes",
   "From": "Desde",
   "FromTicket": "Desde la orden de trabajo",
@@ -2022,7 +2021,7 @@
   "RelevantCommand": "Comando",
   "RelevantSystemUser": "Usuarios del sistema",
   "RemoteAddr": "Dirección remota",
-  "RemoteAssetFoundAccountDeleteMsg": "Eliminar cuentas encontradas en activos remotos",
+  "RemoteAssetFoundAccountDeleteMsg": "Eliminar también la cuenta del activo",
   "RemoteLoginProtocolUsageDistribution": "Distribución de uso de protocolos de inicio de sesión remoto",
   "Remove": "Eliminar",
   "RemoveAssetFromNode": "Remover activo del nodo",
@@ -5811,5 +5810,15 @@
     "Sidebar": "Barra lateral",
     "Tabs": "Pestañas superiores"
   },
-  "ConnectViaProtocolInNewTab": "Conectar al activo mediante {protocol} en una nueva pestaña"
+  "ConnectViaProtocolInNewTab": "Conectar al activo mediante {protocol} en una nueva pestaña",
+  "MFALevelEnforced": "Obligatoria",
+  "DiscoveryActions": {
+    "ChangePassword": "La contraseña en el activo se cambiará antes de añadir la cuenta. La contraseña anterior dejará de funcionar.",
+    "DeleteRemote": "La cuenta se eliminará permanentemente del activo. Los servicios que la utilizan podrían dejar de funcionar.",
+    "DeleteRecord": "Se eliminará el registro de detección. La cuenta gestionada se conservará.",
+    "RemoteMissing": "No se encontró esta cuenta en el activo durante la última detección. Puedes ignorar o eliminar el registro de detección.",
+    "PendingOnly": "Esta acción solo está disponible para registros pendientes.",
+    "AlreadyManaged": "Esta cuenta ya está gestionada.",
+    "LicenseRequired": "Se requiere una licencia válida."
+  }
 }

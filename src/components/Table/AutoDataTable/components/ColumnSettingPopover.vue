@@ -32,7 +32,7 @@
           class="column-settings__count"
           role="status"
           :aria-label="countLabel"
-          :title="countLabel"
+          v-button-tooltip="countLabel"
           >{{ visibleRows.length }} / {{ rows.length }}</span
         >
         <button
@@ -90,10 +90,10 @@
           :class="{ 'is-movable': item.movable, 'is-visible': item.checked }"
           :data-prop="item.prop"
         >
-          <ActionColumnHeader
+          <svg-icon
             v-if="item.prop === 'actions'"
             class="column-option__actions"
-            :label="item.label"
+            icon-class="list-actions"
             aria-hidden="true"
           />
           <button
@@ -120,7 +120,7 @@
             class="column-option__check"
             :model-value="item.checked"
             :disabled="!!item.lock"
-            :title="item.lock || item.label"
+            v-button-tooltip.verbatim="item.lock || item.label"
             @change="toggle([item], $event)"
           >
             <span class="column-option__label">{{ item.label }}</span>
@@ -174,7 +174,6 @@ import { useI18n } from 'vue-i18n'
 import Sortable from 'sortablejs'
 import { eventBus } from '@/utils/vue/eventbus'
 import { focusDropdownSearch } from '@/utils/vue/dropdownSearch'
-import ActionColumnHeader from '../../ActionColumnHeader.vue'
 import { getPreferenceColumns, isColumnDraggable, reorderColumnsByHeader } from '../column-order'
 
 const props = defineProps({
@@ -717,6 +716,7 @@ $secondary-size: 11px;
 
   &__actions {
     justify-self: center;
+    font-size: 14px;
   }
 
   & > &__actions,

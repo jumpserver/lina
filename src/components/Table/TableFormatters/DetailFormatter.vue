@@ -11,7 +11,7 @@
     <el-link
       :class="{ clicked: linkClicked }"
       :disabled="disabled"
-      :title="$slots.default ? undefined : iTitle"
+      v-button-tooltip.verbatim="$slots.default || iTitle == null ? undefined : String(iTitle)"
       :type="col.type || 'info'"
       underline="never"
       class="detail"

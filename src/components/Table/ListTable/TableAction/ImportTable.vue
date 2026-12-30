@@ -134,7 +134,9 @@ export default {
           tooltipOptions: {
             placement: 'bottom',
             effect: 'dark',
-            popperClass: 'import-cell-tooltip',
+            showArrow: false,
+            offset: 4,
+            popperClass: 'table-overflow-tooltip import-cell-tooltip',
             popperStyle: {
               maxWidth: 'min(600px, calc(100vw - 32px))',
               overflowWrap: 'anywhere',

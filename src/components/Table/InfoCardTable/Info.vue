@@ -3,20 +3,20 @@
     <el-row>
       <el-col v-for="(item, i) of infos" :key="i" :span="12" class="panel-item">
         <small class="item-label">{{ item.title }}</small>
-        <el-tooltip v-if="item.tooltip" :trigger="['hover', 'focus']" effect="dark">
-          <template #content>
-            <div class="info-value-tooltip">{{ item.tooltip }}</div>
-          </template>
-          <h4 class="item-value" tabindex="0">
-            <svg-icon v-if="item.icon" :icon-class="item.icon" :style="{ color: item.iconColor }" />
-            {{ item.content }}
-          </h4>
-        </el-tooltip>
-        <h4 v-else class="item-value">
+        <h4
+          v-button-tooltip.verbatim="item.tooltip"
+          class="item-value"
+          :tabindex="item.tooltip ? 0 : undefined"
+        >
           <span
             v-if="item.dotColor"
             class="status-dot"
             :style="{ backgroundColor: item.dotColor }"
+          />
+          <svg-icon
+            v-if="item.tooltip && item.icon"
+            :icon-class="item.icon"
+            :style="{ color: item.iconColor }"
           />
           {{ item.content }}
         </h4>
@@ -42,14 +42,6 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.info-value-tooltip {
-  max-width: min(480px, calc(100vw - 48px));
-  max-height: 50vh;
-  overflow-y: auto;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
 @mixin textOverflow {
   white-space: nowrap;
   text-overflow: ellipsis;

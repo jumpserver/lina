@@ -56,21 +56,14 @@
                 :data-message-type="rule.message_type"
               >
                 <th scope="row">
-                  <el-tooltip
+                  <span
                     v-if="events[rule.message_type]"
-                    :content="$tooltipText(events[rule.message_type].description)"
-                    :trigger="['hover', 'focus']"
-                    :popper-style="{
-                      maxWidth: 'min(320px, calc(100vw - 32px))',
-                      overflowWrap: 'anywhere'
-                    }"
-                    placement="bottom-start"
-                    effect="light"
+                    v-button-tooltip:bottom-start="events[rule.message_type].description"
+                    class="subscription-rule__event-name"
+                    tabindex="0"
                   >
-                    <span class="subscription-rule__event-name" tabindex="0">{{
-                      eventName(rule)
-                    }}</span>
-                  </el-tooltip>
+                    {{ eventName(rule) }}
+                  </span>
                   <template v-else>{{ eventName(rule) }}</template>
                 </th>
                 <td class="subscription-rule__count">
