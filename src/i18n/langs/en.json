@@ -5810,6 +5810,7 @@
     "Tabs": "Top tabs"
   },
   "ConnectViaProtocolInNewTab": "Connect to the asset via {protocol} in a new tab",
+  "CloudTagsUpdated": "Cloud tags updated",
   "MFALevelEnforced": "Enforced",
   "DiscoveryActions": {
     "ChangePassword": "The password on the asset will change before the account is added. The old password will stop working.",

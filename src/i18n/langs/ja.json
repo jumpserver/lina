@@ -5817,6 +5817,7 @@
     "Tabs": "上部タブ"
   },
   "ConnectViaProtocolInNewTab": "新しいタブで {protocol} を使って資産に接続",
+  "CloudTagsUpdated": "クラウドタグを更新しました",
   "MFALevelEnforced": "強制有効化",
   "DiscoveryActions": {
     "ChangePassword": "資産上のパスワードを変更してからアカウントを追加します。以前のパスワードは使えなくなります。",

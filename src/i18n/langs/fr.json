@@ -5904,6 +5904,7 @@
     "Tabs": "Onglets en haut"
   },
   "ConnectViaProtocolInNewTab": "Se connecter à la ressource via {protocol} dans un nouvel onglet",
+  "CloudTagsUpdated": "Étiquettes cloud mises à jour",
   "MFALevelEnforced": "Obligatoire",
   "DiscoveryActions": {
     "ChangePassword": "Le mot de passe sera modifié sur la ressource avant l’ajout du compte. L’ancien mot de passe ne sera plus valide.",

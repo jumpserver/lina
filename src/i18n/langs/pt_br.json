@@ -5811,6 +5811,7 @@
     "Tabs": "Abas superiores"
   },
   "ConnectViaProtocolInNewTab": "Conectar ao ativo via {protocol} em uma nova aba",
+  "CloudTagsUpdated": "Etiquetas da nuvem atualizadas",
   "MFALevelEnforced": "Obrigatória",
   "DiscoveryActions": {
     "ChangePassword": "A senha no ativo será alterada antes de adicionar a conta. A senha antiga deixará de funcionar.",

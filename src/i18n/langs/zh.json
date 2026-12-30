@@ -5810,6 +5810,7 @@
     "Tabs": "顶部页签"
   },
   "ConnectViaProtocolInNewTab": "在新标签页中使用 {protocol} 连接资产",
+  "CloudTagsUpdated": "云标签已更新",
   "MFALevelEnforced": "强制启用",
   "DiscoveryActions": {
     "ChangePassword": "将先修改资产上的账号密码，再添加账号。原密码将失效。",

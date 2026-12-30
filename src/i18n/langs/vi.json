@@ -5813,6 +5813,7 @@
     "Tabs": "Thẻ phía trên"
   },
   "ConnectViaProtocolInNewTab": "Kết nối với tài sản qua {protocol} trong thẻ mới",
+  "CloudTagsUpdated": "Đã cập nhật nhãn đám mây",
   "MFALevelEnforced": "Bắt buộc bật",
   "DiscoveryActions": {
     "ChangePassword": "Mật khẩu trên tài sản sẽ được thay đổi trước khi thêm tài khoản. Mật khẩu cũ sẽ hết hiệu lực.",

@@ -5813,6 +5813,7 @@
     "Tabs": "상단 탭"
   },
   "ConnectViaProtocolInNewTab": "새 탭에서 {protocol}을(를) 사용하여 자산에 연결",
+  "CloudTagsUpdated": "클라우드 태그가 업데이트되었습니다",
   "MFALevelEnforced": "강제 활성화",
   "DiscoveryActions": {
     "ChangePassword": "자산에서 비밀번호를 변경한 후 계정을 추가합니다. 기존 비밀번호는 더 이상 사용할 수 없습니다.",

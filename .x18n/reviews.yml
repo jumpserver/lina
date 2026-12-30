@@ -4606,6 +4606,16 @@ sources:
     fr: 3e3069841ec4c
     pt_br: 3e3069841ec4c
     vi: 3e3069841ec4c
+  CloudTagsUpdated:
+    es: 19ac07fc108f25
+    fr: 19ac07fc108f25
+    ja: 19ac07fc108f25
+    ko: 19ac07fc108f25
+    pt_br: 19ac07fc108f25
+    ru: 19ac07fc108f25
+    vi: 19ac07fc108f25
+    zh: 19ac07fc108f25
+    zh_hant: 19ac07fc108f25
   ColorMode:
     es: 15dd4619eda99c
     fr: 15dd4619eda99c

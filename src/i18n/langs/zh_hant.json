@@ -5815,6 +5815,7 @@
     "Tabs": "頂部分頁"
   },
   "ConnectViaProtocolInNewTab": "在新分頁中使用 {protocol} 連線至資產",
+  "CloudTagsUpdated": "雲端標籤已更新",
   "MFALevelEnforced": "強制啟用",
   "DiscoveryActions": {
     "ChangePassword": "將先變更資產上的帳號密碼，再新增帳號。原密碼將失效。",
