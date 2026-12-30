@@ -5823,5 +5823,6 @@
     "PendingOnly": "대기 중인 기록에만 이 작업을 수행할 수 있습니다.",
     "AlreadyManaged": "이미 관리 중인 계정입니다.",
     "LicenseRequired": "유효한 라이선스가 필요합니다."
-  }
+  },
+  "ActorType": "작업자 유형"
 }

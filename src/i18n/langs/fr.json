@@ -5914,5 +5914,6 @@
     "PendingOnly": "Cette action est réservée aux enregistrements en attente.",
     "AlreadyManaged": "Ce compte est déjà géré.",
     "LicenseRequired": "Une licence valide est requise."
-  }
+  },
+  "ActorType": "Type d’acteur"
 }

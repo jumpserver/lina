@@ -5825,5 +5825,6 @@
     "PendingOnly": "只有待處理的記錄才能執行此操作。",
     "AlreadyManaged": "此帳號已納管，無需重複新增。",
     "LicenseRequired": "此操作需要有效的授權。"
-  }
+  },
+  "ActorType": "操作者類型"
 }
