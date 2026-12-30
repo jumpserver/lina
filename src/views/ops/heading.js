@@ -1,4 +1,4 @@
-import { executionStatus } from '@/utils/jms/executionHosts'
+import { executionStatus, formatSeconds } from '@/utils/jms/executionHosts'
 import { jobSourceLabel } from '@/utils/jms/jobSource'
 import {
   dateMeta,
@@ -70,6 +70,23 @@ export function buildJobExecutionHeading(vm, execution) {
       { key: 'type', text: execution.job_type },
       { key: 'trigger', text: execution.trigger?.label },
       { key: 'creator', text: execution.creator_display },
+      {
+        key: 'queue',
+        text:
+          execution.id && t('OpsJobConsole.QueueTime') + ' ' + formatSeconds(execution.queue_time)
+      },
+      {
+        key: 'runtime',
+        text:
+          execution.date_start &&
+          t('OpsJobConsole.RunTime') + ' ' + formatSeconds(execution.time_cost)
+      },
+      {
+        key: 'targets',
+        text:
+          execution.summary?.target_count != null &&
+          t('OpsInventory.HostsCount', { count: execution.summary.target_count })
+      },
       dateMeta('start', execution.date_start || execution.date_created),
       (execution.job?.name || execution.name) && recordIdMeta(execution.id)
     ],

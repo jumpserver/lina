@@ -138,3 +138,20 @@ export function describeRunOptions(options) {
 export function isDryRun(execution) {
   return Boolean(execution?.run_options?.check)
 }
+
+export function runOptionsText(options, t) {
+  const labels = {
+    check: t('OpsRunOptions.DryRun'),
+    diff: t('OpsRunOptions.Diff'),
+    forks: t('OpsRunOptions.Forks'),
+    tags: t('OpsRunOptions.Tags'),
+    skip_tags: t('OpsRunOptions.SkipTags'),
+    limit: t('OpsRunOptions.Limit'),
+    verbosity: t('OpsRunOptions.Verbosity')
+  }
+  const items = describeRunOptions(options)
+  if (!items.length) return t('OpsRunOptions.DefaultOptions')
+  return items
+    .map(({ key, value }) => (value === true ? labels[key] : `${labels[key]}: ${value}`))
+    .join(' · ')
+}

@@ -5,6 +5,8 @@
 import { variableRowErrors } from './credentials.js'
 
 export const INVENTORIES_URL = '/api/v1/ops/inventories/'
+// UI-only value, outside the allowed group name syntax.
+export const RUNTIME_GROUP = '@runtime'
 export const GROUP_NAME_RE = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/
 export const RESERVED_GROUP_NAMES = Object.freeze(['all', 'ungrouped'])
 export const MAX_GROUPS = 50

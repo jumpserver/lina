@@ -5815,7 +5815,11 @@
     "Unreachable": "Unreachable",
     "ViewHosts": "View all hosts",
     "TimeoutWarning": "The job timed out. Commands may still be running on the target hosts. Check their status before retrying.",
-    "StopWarning": "Commands may still be running on the target hosts. Check their status before retrying."
+    "StopWarning": "Commands may still be running on the target hosts. Check their status before retrying.",
+    "PlayStages": "Playbook stages",
+    "StageCounts": "{hosts} hosts · {tasks} tasks",
+    "StageHint": "Each stage is one play. Results count task runs across hosts.",
+    "StageLimit": "Only the first {count} stages are shown."
   },
   "OpsPlaybookEntry": {
     "Label": "Entry file",
@@ -6101,7 +6105,7 @@
     "OutsideTargetGroup": "Outside the target group",
     "Preview": "Host preview",
     "PreviewEmpty": "Select assets, nodes or tags to preview targets",
-    "PreviewOnGroup": "Host preview (the command runs on {group} only)",
+    "PreviewOnGroup": "Host preview · {group}",
     "PreviewTruncated": "Too many hosts; only the first 2000 are listed",
     "Refreshing": "Updating…",
     "Runnable": "Runnable",
@@ -6109,7 +6113,7 @@
     "SelectorHelp": "Selects the assets that match: all of the tags, and any of the nodes and platforms. Team workspaces select from their asset pool only.",
     "SelectorsCount": "{count} selectors",
     "TargetGroup": "Target group",
-    "TargetGroupHelp": "The command runs on the hosts of this group only; leave empty to run on all hosts",
+    "TargetGroupHelp": "Select a group to restrict the job to its hosts. The default, all, includes every host.",
     "TargetSource": "Targets from",
     "TargetSourceHelp": "Direct selections apply to this job. Inventories can be shared across jobs.",
     "TargetVars": "Target vars",
@@ -6170,7 +6174,8 @@
     "FirstAvailable": "First available account",
     "AddFromInventory": "Add from inventory",
     "ManageGroups": "Manage groups",
-    "GroupSourceHelp": "Select assets manually or import groups from tags or nodes. Only current inventory members are included. Later changes will not sync."
+    "GroupSourceHelp": "Select assets manually or import groups from tags or nodes. Only current inventory members are included. Later changes will not sync.",
+    "GroupAtRun": "Choose at run time (default: all hosts)"
   },
   "OpsGitProject": {
     "Branch": "Branch",
@@ -6279,7 +6284,8 @@
     "ExecutionQueue": "Execution queue",
     "SwitchAccount": "Switch account",
     "ClearPending": "Clear pending ({count})",
-    "RecentSelections": "Recent selections"
+    "RecentSelections": "Recent selections",
+    "CopyLink": "Copy link"
   },
   "FileTransferResults": "Transfer results"
 }

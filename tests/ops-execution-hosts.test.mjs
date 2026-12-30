@@ -6,22 +6,64 @@ import {
   failedHostCount,
   formatSeconds,
   hasHostResults,
+  hostStatusRows,
   hostStatusValue,
   hostTotal,
+  playStageRows,
   rerunState
 } from '../src/utils/jms/executionHosts.js'
 
-test('host list URLs filter by status, failed covering unreachable hosts', () => {
+test('host summary links open the exact status, while retry covers both failure types', () => {
   assert.equal(executionHostsUrl('e1'), '/api/v1/ops/job-execution-hosts/?execution=e1')
   assert.equal(
     executionHostsUrl('e1', 'failed'),
-    '/api/v1/ops/job-execution-hosts/?execution=e1&status=failed%2Cunreachable'
+    '/api/v1/ops/job-execution-hosts/?execution=e1&status=failed'
+  )
+  const counts = { failed: 1, unreachable: 3, skipped: 0 }
+  const rows = hostStatusRows(counts, (key) => key)
+  assert.deepEqual(
+    rows.map((row) => [row.value, row.count]),
+    [
+      ['unreachable', 3],
+      ['failed', 1]
+    ]
+  )
+  assert.equal(failedHostCount(counts), 4)
+  assert.equal(
+    executionHostsUrl('e1', rows[0].value),
+    '/api/v1/ops/job-execution-hosts/?execution=e1&status=unreachable'
   )
   assert.equal(
     executionHostsUrl('e1', 'ok'),
     '/api/v1/ops/job-execution-hosts/?execution=e1&status=ok'
   )
   assert.equal(executionHostsUrl('e1', 'bogus'), '/api/v1/ops/job-execution-hosts/?execution=e1')
+})
+
+test('play stages distinguish task counts, result counts and interrupted durations', () => {
+  const t = (key, args) => (args ? [args.hosts, args.tasks] : key)
+  const execution = {
+    is_finished: false,
+    summary: {
+      stages: [
+        { name: 'Deploy', hosts: 2, tasks: 1, start: 8, duration: 2, counts: { changed: 2 } },
+        { name: 'Deploy', hosts: 1, tasks: 1, start: 10, duration: null, counts: {} }
+      ]
+    }
+  }
+  const [first, current] = playStageRows(execution, t, 14)
+  assert.equal(first.elapsed, '2.00s')
+  assert.deepEqual(first.summary, [2, 1])
+  assert.equal(first.results[0].count, 2)
+  assert.equal(current.elapsed, '4.00s')
+  assert.equal(current.status, 'Running')
+  execution.is_finished = true
+  execution.date_finished = '1970-01-01T00:00:15Z'
+  execution.summary.cancelled = true
+  const stopped = playStageRows(execution, t, 99)[1]
+  assert.equal(stopped.status, 'Cancelled')
+  assert.equal(stopped.elapsed, '5.00s')
+  assert.deepEqual(playStageRows({}, t), [])
 })
 
 test('host counts', () => {

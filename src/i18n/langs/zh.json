@@ -5815,7 +5815,11 @@
     "Unreachable": "不可达",
     "ViewHosts": "查看全部主机",
     "TimeoutWarning": "作业已超时，命令可能仍在目标主机上运行。请先确认执行结果，再决定是否重试。",
-    "StopWarning": "命令可能仍在目标主机上运行。请先确认执行结果，再决定是否重试。"
+    "StopWarning": "命令可能仍在目标主机上运行。请先确认执行结果，再决定是否重试。",
+    "PlayStages": "Playbook 执行阶段",
+    "StageCounts": "{hosts} 台主机 · {tasks} 个任务",
+    "StageHint": "每个阶段对应一个 play，结果按任务在各主机上的执行次数统计。",
+    "StageLimit": "仅展示前 {count} 个阶段。"
   },
   "OpsPlaybookEntry": {
     "Label": "入口文件",
@@ -6101,7 +6105,7 @@
     "OutsideTargetGroup": "目标分组外",
     "Preview": "主机预览",
     "PreviewEmpty": "选择资产、节点或标签后可预览目标",
-    "PreviewOnGroup": "主机预览（命令只在 {group} 上运行）",
+    "PreviewOnGroup": "主机预览 · {group}",
     "PreviewTruncated": "主机太多，只列出前 2000 台",
     "Refreshing": "更新中…",
     "Runnable": "可运行",
@@ -6109,7 +6113,7 @@
     "SelectorHelp": "按条件选择资产：标签要全部带上，节点、平台满足任一即可。团队空间只在资产池里选。",
     "SelectorsCount": "{count} 个选择器",
     "TargetGroup": "目标分组",
-    "TargetGroupHelp": "命令只在这个分组的主机上运行；留空在全部主机上运行",
+    "TargetGroupHelp": "选择分组后，作业只在组内主机上执行。默认选择 all，包含全部主机。",
     "TargetSource": "目标来源",
     "TargetSourceHelp": "直接选择只对当前作业生效。目标清单可供多个作业复用。",
     "TargetVars": "目标变量",
@@ -6170,7 +6174,8 @@
     "FirstAvailable": "首个可用账号",
     "AddFromInventory": "通过目标清单添加",
     "ManageGroups": "管理分组",
-    "GroupSourceHelp": "可手动选择资产，或从标签、节点导入分组。只包含当前清单中的资产，后续不会自动同步。"
+    "GroupSourceHelp": "可手动选择资产，或从标签、节点导入分组。只包含当前清单中的资产，后续不会自动同步。",
+    "GroupAtRun": "运行时选择（默认全部主机）"
   },
   "OpsGitProject": {
     "Branch": "分支",
@@ -6279,7 +6284,8 @@
     "ExecutionQueue": "执行队列",
     "SwitchAccount": "切换账号",
     "ClearPending": "清除待处理（{count}）",
-    "RecentSelections": "最近选择"
+    "RecentSelections": "最近选择",
+    "CopyLink": "复制链接"
   },
   "FileTransferResults": "传输结果"
 }

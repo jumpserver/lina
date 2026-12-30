@@ -3,10 +3,15 @@
     :visible="true"
     class="job-run-dialog"
     :title="$t('RunJob') + ' · ' + preview.name"
-    width="620px"
-    :show-confirm="canRun"
+    width="680px"
+    :show-buttons="!editing || !runnable"
+    :disabled-status="busy"
+    :show-confirm="runnable"
+    :close-on-click-modal="false"
+    :close-on-press-escape="!busy"
+    :show-close="!busy"
     :confirm-title="preview.check ? 'OpsRunOptions.DryRun' : 'OpsRunOptions.LiveRun'"
-    @confirm="$emit('confirm')"
+    @confirm="$emit('confirm', values)"
     @cancel="$emit('cancel')"
     @update:visible="!$event && $emit('cancel')"
   >
@@ -20,115 +25,199 @@
         </el-tag>
       </h2>
     </template>
+    <label v-if="preview.target_group_choices?.length" class="group-picker">
+      <span>{{ $t('OpsInventory.TargetGroup') }}</span>
+      <el-select
+        :model-value="preview.target_group || ''"
+        :empty-values="[null, undefined]"
+        :disabled="busy"
+        filterable
+        @change="$emit('group-change', $event)"
+      >
+        <el-option value="" :label="$t('OpsInventory.AllHosts')" />
+        <el-option
+          v-for="name in preview.target_group_choices"
+          :key="name"
+          :label="'@' + name"
+          :value="name"
+        />
+      </el-select>
+    </label>
     <el-alert
-      v-if="preview.check"
-      :closable="false"
+      v-if="editing && runnable && retry && preview.parameters.some((field) => field.write_only)"
+      :title="$t('OpsJobParameters.RetrySecretsTitle')"
+      :description="$t('OpsJobParameters.RetrySecretsHelp')"
       type="info"
-      :title="$t('OpsRunOptions.DryRunHelp')"
-    />
-    <el-alert
-      v-if="preview.draft && !preview.check"
       :closable="false"
-      type="warning"
-      :title="$t('OpsRevision.RunDraftHelp')"
     />
-    <el-alert
-      v-if="preview.changed && preview.versions.template"
-      :closable="false"
-      type="warning"
-      :title="$t('OpsRevision.UnpublishedTip')"
+    <VariableSetForm
+      v-if="preview.parameters?.length"
+      v-show="editing && runnable"
+      ref="form"
+      :form-data="preview.parameters"
+      :metadata="preview.fields"
+      @confirm="review"
     />
-    <div class="run-summary">
-      <div>
-        {{ $t('Workspace') }}
-        <b>{{ preview.workspace_name || $t('OpsWorkspace.Personal') }}</b>
+    <div v-show="!editing || !runnable">
+      <el-alert
+        v-if="preview.check"
+        :closable="false"
+        type="info"
+        :title="$t('OpsRunOptions.DryRunHelp')"
+      />
+      <el-alert
+        v-if="preview.draft && !preview.check"
+        :closable="false"
+        type="warning"
+        :title="$t('OpsRevision.RunDraftHelp')"
+      />
+      <el-alert
+        v-if="preview.changed && preview.versions.template"
+        :closable="false"
+        type="warning"
+        :title="$t('OpsRevision.UnpublishedTip')"
+      />
+      <div class="run-summary">
+        <div>
+          {{ $t('Workspace') }}
+          <b>{{ preview.workspace_name || $t('OpsWorkspace.Personal') }}</b>
+        </div>
+        <div>
+          {{ $t('OpsInventory.ExecutionTargets') }}
+          <b>
+            {{ preview.inventory || $t('OpsInventory.InlineTargets') }}
+            <template v-if="preview.versions.inventory">
+              · v{{ preview.versions.inventory }}</template
+            >
+          </b>
+        </div>
+        <div v-if="preview.versions.script">
+          {{ $t('OpsRevision.Fields.script') }}
+          <b>v{{ preview.versions.script }}</b>
+        </div>
+        <div v-if="preview.versions.project">
+          {{ $t('OpsRevision.Fields.project') }}
+          <b>v{{ preview.versions.project }}</b>
+        </div>
+        <div v-if="preview.truncated || Object.keys(preview.accounts || {}).length > 1">
+          {{ $t('OpsInventory.ExecutionAccount') }}
+          <b v-for="(count, account) in preview.accounts" :key="account"
+            >{{ account }} × {{ count }}</b
+          >
+        </div>
       </div>
-      <div>
-        {{ $t('OpsInventory.ExecutionTargets') }}
-        <b>
+      <el-descriptions :column="1" border class="run-details">
+        <el-descriptions-item v-if="retry" :label="$t('OpsExecutionHosts.RunAgain')">
+          {{
+            $t(retry.scope === 'failed' ? 'OpsExecutionHosts.RetryFailed' : 'OpsInventory.AllHosts')
+          }}
+          <el-tag v-if="retry.revision === 'latest'">{{
+            $t('OpsRevision.LatestPublished')
+          }}</el-tag>
+        </el-descriptions-item>
+        <el-descriptions-item
+          v-if="preview.versions.project || preview.versions.script"
+          :label="
+            $t(preview.versions.script ? 'OpsRevision.Fields.script' : 'OpsRevision.Fields.project')
+          "
+        >
+          v{{ preview.versions.project || preview.versions.script }}
+        </el-descriptions-item>
+        <el-descriptions-item :label="$t('OpsInventory.Targets')">
           {{ preview.inventory || $t('OpsInventory.InlineTargets') }}
-          <template v-if="preview.versions.inventory">
-            · v{{ preview.versions.inventory }}</template
-          >
-        </b>
-      </div>
-      <div v-if="preview.versions.script">
-        {{ $t('OpsRevision.Fields.script') }}
-        <b>v{{ preview.versions.script }}</b>
-      </div>
-      <div v-if="preview.versions.project">
-        {{ $t('OpsRevision.Fields.project') }}
-        <b>v{{ preview.versions.project }}</b>
-      </div>
-      <div v-if="preview.truncated || Object.keys(preview.accounts || {}).length > 1">
-        {{ $t('OpsInventory.ExecutionAccount') }}
-        <b v-for="(count, account) in preview.accounts" :key="account"
-          >{{ account }} × {{ count }}</b
+          <span v-if="preview.versions.inventory"> · v{{ preview.versions.inventory }}</span>
+        </el-descriptions-item>
+        <el-descriptions-item
+          v-if="
+            !preview.target_group_choices?.length && (preview.inventory || preview.target_group)
+          "
+          :label="$t('OpsInventory.TargetGroup')"
         >
-      </div>
-    </div>
-    <el-alert
-      v-if="!preview.runnable && !preview.required_error"
-      :closable="false"
-      type="warning"
-      :title="$t('OpsRunOptions.NoRunnable')"
-    />
-    <div class="run-lists">
-      <span class="run-total">{{
-        $t('OpsRunOptions.MatchedHosts', { count: preview.total })
-      }}</span>
-      <el-tabs v-model="activeTab" class="run-tabs">
-        <el-tab-pane
-          v-for="tab in [
-            { name: 'hosts', label: $t('OpsInventory.Runnable'), count: preview.runnable },
-            { name: 'excluded', label: $t('OpsRunOptions.Excluded'), count: preview.excluded_count }
-          ]"
-          :key="tab.name"
-          :name="tab.name"
-        >
-          <template #label>
-            {{ tab.label }}<span class="run-count">{{ tab.count }}</span>
-          </template>
-          <TargetsPreview
-            v-if="activeTab === tab.name"
-            :preview="preview"
-            :host-tab="tab.name"
-            class="run-preview"
+          {{ preview.target_group ? '@' + preview.target_group : 'all' }}
+        </el-descriptions-item>
+        <el-descriptions-item :label="$t('OpsRunOptions.Title')">
+          {{ runOptionsText(preview.run_options, $t) }}
+          <slot name="options" />
+        </el-descriptions-item>
+        <el-descriptions-item v-if="values" :label="$t('OpsJobParameters.Parameters')">
+          <div v-for="field in preview.parameters" :key="field.var_name">
+            {{ field.label }} ·
+            {{
+              field.write_only || field.type === 'secret'
+                ? '******'
+                : formatParameterValue(values[field.var_name], { yes: $t('Yes'), no: $t('No') })
+            }}
+          </div>
+          <el-button link type="primary" @click="editing = true">{{ $t('Edit') }}</el-button>
+        </el-descriptions-item>
+      </el-descriptions>
+      <el-alert
+        v-if="!preview.runnable && !preview.required_error"
+        :closable="false"
+        type="warning"
+        :title="$t('OpsRunOptions.NoRunnable')"
+      />
+      <div class="run-lists">
+        <span class="run-total">{{
+          $t('OpsRunOptions.MatchedHosts', { count: preview.total })
+        }}</span>
+        <el-tabs v-model="activeTab" class="run-tabs">
+          <el-tab-pane
+            v-for="tab in [
+              { name: 'hosts', label: $t('OpsInventory.Runnable'), count: preview.runnable },
+              {
+                name: 'excluded',
+                label: $t('OpsRunOptions.Excluded'),
+                count: preview.excluded_count
+              }
+            ]"
+            :key="tab.name"
+            :name="tab.name"
           >
-            <template #host="{ host, source, excluded }">
-              <div class="run-host" :class="{ excluded }">
-                <el-icon class="host-icon" aria-hidden="true"><Monitor /></el-icon>
-                <div class="host-name">
-                  <strong>{{ host.name }}</strong>
-                  <span v-if="host.required" class="required">{{
-                    $t('OpsInventory.RequiredAsset')
-                  }}</span>
-                  <small v-if="host.address && host.address !== host.name">{{
-                    host.address
-                  }}</small>
-                  <small v-else-if="excluded && source">{{ source }}</small>
-                  <small v-if="excluded && host.groups?.length">{{
-                    host.groups.map((name) => '@' + name).join(', ')
-                  }}</small>
-                </div>
-                <span v-if="host.account" class="account">
-                  <el-icon aria-hidden="true"><User /></el-icon>{{ host.account }}
-                </span>
-                <span class="source">{{ excluded ? host.error : source }}</span>
-              </div>
+            <template #label>
+              {{ tab.label }}<span class="run-count">{{ tab.count }}</span>
             </template>
-          </TargetsPreview>
-        </el-tab-pane>
-      </el-tabs>
+            <TargetsPreview
+              v-if="activeTab === tab.name"
+              :preview="preview"
+              :host-tab="tab.name"
+              class="run-preview"
+            >
+              <template #host="{ host, source, excluded }">
+                <div class="run-host" :class="{ excluded }">
+                  <el-icon class="host-icon" aria-hidden="true"><Monitor /></el-icon>
+                  <div class="host-name">
+                    <strong>{{ host.name }}</strong>
+                    <span v-if="host.required" class="required">{{
+                      $t('OpsInventory.RequiredAsset')
+                    }}</span>
+                    <small v-if="host.address && host.address !== host.name">{{
+                      host.address
+                    }}</small>
+                    <small v-else-if="excluded && source">{{ source }}</small>
+                    <small v-if="excluded && host.groups?.length">{{
+                      host.groups.map((name) => '@' + name).join(', ')
+                    }}</small>
+                  </div>
+                  <span v-if="host.account" class="account">
+                    <el-icon aria-hidden="true"><User /></el-icon>{{ host.account }}
+                  </span>
+                  <span class="source">{{ excluded ? host.error : source }}</span>
+                </div>
+              </template>
+            </TargetsPreview>
+          </el-tab-pane>
+        </el-tabs>
+      </div>
     </div>
-    <template v-if="canRun && preview.excluded_count && !preview.check" #footer>
+    <template v-if="!editing && runnable && preview.excluded_count && !preview.check" #footer>
       <div class="run-actions">
         <span
           ><el-icon aria-hidden="true"><WarningFilled /></el-icon
           >{{ $t('OpsRunOptions.RunnableOnly', { count: preview.runnable }) }}</span
         >
-        <el-button @click="$emit('cancel')">{{ $t('Cancel') }}</el-button>
-        <el-button type="primary" @click="$emit('confirm')">{{
+        <el-button :disabled="busy" @click="$emit('cancel')">{{ $t('Cancel') }}</el-button>
+        <el-button :disabled="busy" type="primary" @click="$emit('confirm', values)">{{
           $t('OpsRunOptions.LiveRun')
         }}</el-button>
       </div>
@@ -136,19 +225,59 @@
   </Dialog>
 </template>
 <script setup>
-import { computed, ref } from 'vue'
 import Dialog from '@/components/Dialog'
 import TargetsPreview from '../Inventory/components/TargetsPreview.vue'
+import { computed, ref, watch } from 'vue'
+import VariableSetForm from '@/components/Apps/VariableSetForm'
+import { formatParameterValue } from '@/utils/jms/jobParameters'
+import { runOptionsText } from '@/utils/jms/runOptions'
 
-const props = defineProps({ preview: { type: Object, required: true } })
-defineEmits(['confirm', 'cancel'])
-const canRun = computed(() => !!props.preview.runnable && !props.preview.required_error)
-const activeTab = ref(
-  !props.preview.runnable && props.preview.excluded_count ? 'excluded' : 'hosts'
+const props = defineProps({
+  preview: { type: Object, required: true },
+  busy: Boolean,
+  retry: Object
+})
+defineEmits(['confirm', 'cancel', 'group-change'])
+const activeTab = ref('hosts')
+watch(
+  () => props.preview,
+  (preview) => {
+    activeTab.value = !preview.runnable && preview.excluded_count ? 'excluded' : 'hosts'
+  },
+  { immediate: true }
 )
+const form = ref()
+const values = ref()
+const runnable = computed(() => !!props.preview.runnable && !props.preview.required_error)
+const editing = ref(!!props.preview.parameters?.length)
+function review(parameters) {
+  values.value = parameters
+  editing.value = false
+}
+defineExpose({
+  setErrors(errors) {
+    editing.value = true
+    form.value?.setErrors(errors)
+  }
+})
 </script>
-
 <style lang="scss" scoped>
+.group-picker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  white-space: nowrap;
+
+  .el-select {
+    max-width: 320px;
+  }
+}
+.run-details {
+  margin-block: 12px;
+  overflow-wrap: anywhere;
+}
+
 :global(.el-dialog.dialog.job-run-dialog .el-dialog__body) {
   padding: 17px 24px 0;
 }

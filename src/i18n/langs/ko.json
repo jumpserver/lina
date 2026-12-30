@@ -5792,7 +5792,11 @@
     "Unreachable": "연결 불가",
     "ViewHosts": "모든 호스트 보기",
     "TimeoutWarning": "작업 시간이 초과되었습니다. 대상 호스트에서 명령이 아직 실행 중일 수 있습니다. 다시 시도하기 전에 실행 상태를 확인하세요.",
-    "StopWarning": "대상 호스트에서 명령이 아직 실행 중일 수 있습니다. 다시 시도하기 전에 실행 상태를 확인하세요."
+    "StopWarning": "대상 호스트에서 명령이 아직 실행 중일 수 있습니다. 다시 시도하기 전에 실행 상태를 확인하세요.",
+    "PlayStages": "Playbook 실행 단계",
+    "StageCounts": "호스트 {hosts}대 · 작업 {tasks}개",
+    "StageHint": "각 단계는 하나의 play입니다. 결과는 호스트별 작업 실행 횟수입니다.",
+    "StageLimit": "처음 {count}개 단계만 표시됩니다."
   },
   "OpsPlaybookEntry": {
     "Label": "진입 파일",
@@ -6078,7 +6082,7 @@
     "OutsideTargetGroup": "대상 그룹 밖",
     "Preview": "호스트 미리보기",
     "PreviewEmpty": "자산, 노드 또는 태그를 선택해 대상을 확인하세요",
-    "PreviewOnGroup": "호스트 미리보기(명령은 {group}에서만 실행)",
+    "PreviewOnGroup": "호스트 미리보기 · {group}",
     "PreviewTruncated": "호스트가 너무 많아 처음 2000대만 표시합니다",
     "Refreshing": "업데이트 중…",
     "Runnable": "실행 가능",
@@ -6086,7 +6090,7 @@
     "SelectorHelp": "조건에 맞는 자산을 선택합니다. 태그는 모두, 노드와 플랫폼은 하나 이상 일치해야 합니다. 팀 워크스페이스는 자산 풀에서만 선택합니다.",
     "SelectorsCount": "선택기 {count}개",
     "TargetGroup": "대상 그룹",
-    "TargetGroupHelp": "명령은 이 그룹의 호스트에서만 실행됩니다. 비우면 모든 호스트에서 실행합니다",
+    "TargetGroupHelp": "그룹을 선택하면 해당 그룹의 호스트에서만 작업이 실행됩니다. 기본값 all은 모든 호스트를 포함합니다.",
     "TargetSource": "대상 출처",
     "TargetSourceHelp": "직접 선택은 이 작업에만 적용됩니다. 인벤토리는 여러 작업에서 공유할 수 있습니다.",
     "TargetVars": "대상 변수",
@@ -6147,7 +6151,8 @@
     "FirstAvailable": "첫 번째 사용 가능 계정",
     "AddFromInventory": "인벤토리에서 추가",
     "ManageGroups": "그룹 관리",
-    "GroupSourceHelp": "자산을 직접 선택하거나 태그 또는 노드에서 그룹을 가져옵니다. 현재 인벤토리의 자산만 포함되며 이후 변경 사항은 동기화되지 않습니다."
+    "GroupSourceHelp": "자산을 직접 선택하거나 태그 또는 노드에서 그룹을 가져옵니다. 현재 인벤토리의 자산만 포함되며 이후 변경 사항은 동기화되지 않습니다.",
+    "GroupAtRun": "실행 시 선택(기본값은 모든 호스트)"
   },
   "OpsGitProject": {
     "Branch": "브랜치",
@@ -6256,7 +6261,8 @@
     "ExecutionQueue": "실행 대기열",
     "SwitchAccount": "계정 전환",
     "ClearPending": "대기 항목 삭제 ({count})",
-    "RecentSelections": "최근 선택"
+    "RecentSelections": "최근 선택",
+    "CopyLink": "링크 복사"
   },
   "FileTransferResults": "전송 결과"
 }

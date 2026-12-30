@@ -5796,7 +5796,11 @@
     "Unreachable": "到達不能",
     "ViewHosts": "すべてのホストを表示",
     "TimeoutWarning": "ジョブがタイムアウトしました。対象ホストでコマンドがまだ実行中の可能性があります。再試行する前に実行状況を確認してください。",
-    "StopWarning": "対象ホストでコマンドがまだ実行中の可能性があります。再試行する前に実行状況を確認してください。"
+    "StopWarning": "対象ホストでコマンドがまだ実行中の可能性があります。再試行する前に実行状況を確認してください。",
+    "PlayStages": "Playbook の実行ステージ",
+    "StageCounts": "ホスト {hosts} 台 · タスク {tasks} 件",
+    "StageHint": "各ステージは 1 つの play です。結果はホストごとのタスク実行回数です。",
+    "StageLimit": "最初の {count} ステージのみ表示します。"
   },
   "OpsPlaybookEntry": {
     "Label": "エントリファイル",
@@ -6082,7 +6086,7 @@
     "OutsideTargetGroup": "ターゲットグループ外",
     "Preview": "ホストのプレビュー",
     "PreviewEmpty": "資産、ノード、タグを選択して対象を確認します",
-    "PreviewOnGroup": "ホストのプレビュー（コマンドは {group} でのみ実行）",
+    "PreviewOnGroup": "ホストのプレビュー · {group}",
     "PreviewTruncated": "ホストが多すぎるため、最初の 2000 台のみ表示します",
     "Refreshing": "更新中…",
     "Runnable": "実行可能",
@@ -6090,7 +6094,7 @@
     "SelectorHelp": "条件に一致する資産を選びます。タグはすべて、ノードとプラットフォームはいずれかに一致する必要があります。チームワークスペースでは資産プール内からのみ選びます。",
     "SelectorsCount": "セレクター {count} 件",
     "TargetGroup": "ターゲットグループ",
-    "TargetGroupHelp": "コマンドはこのグループのホストでのみ実行します。空の場合はすべてのホストで実行します",
+    "TargetGroupHelp": "グループを選択すると、そのグループのホストだけがジョブの対象になります。既定の all ではすべてのホストが対象です。",
     "TargetSource": "ターゲットの指定",
     "TargetSourceHelp": "直接選択はこのジョブでのみ有効です。インベントリは複数のジョブで共有できます。",
     "TargetVars": "ターゲット変数",
@@ -6151,7 +6155,8 @@
     "FirstAvailable": "最初の利用可能なアカウント",
     "AddFromInventory": "インベントリから追加",
     "ManageGroups": "グループ管理",
-    "GroupSourceHelp": "資産を手動で選択するか、タグやノードからグループを取り込みます。現在のインベントリ内の資産のみが対象で、以後は同期されません。"
+    "GroupSourceHelp": "資産を手動で選択するか、タグやノードからグループを取り込みます。現在のインベントリ内の資産のみが対象で、以後は同期されません。",
+    "GroupAtRun": "実行時に選択（既定は全ホスト）"
   },
   "OpsGitProject": {
     "Branch": "ブランチ",
@@ -6260,7 +6265,8 @@
     "ExecutionQueue": "実行キュー",
     "SwitchAccount": "アカウントを切り替え",
     "ClearPending": "保留中の項目を削除（{count}）",
-    "RecentSelections": "最近の選択"
+    "RecentSelections": "最近の選択",
+    "CopyLink": "リンクをコピー"
   },
   "FileTransferResults": "転送結果"
 }

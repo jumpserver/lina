@@ -34,7 +34,13 @@
       show-icon
       type="warning"
     />
-    <AutoDetailCard :excludes="excludes" :fields="detailFields" :object="object" :url="url" />
+    <AutoDetailCard
+      :key="[object.id, object.date_start, object.date_finished, object.playbook_entry].join('/')"
+      :excludes="excludes"
+      :fields="detailFields"
+      :object="object"
+      :url="`/api/v1/ops/job-executions/${object.id}/`"
+    />
     <template
       v-if="
         hostResults ||
@@ -55,15 +61,15 @@
       </IBox>
       <IBox
         v-if="hostResults"
-        :title="$t('OpsExecutionHosts.HostResults')"
+        :title="`${$t('OpsExecutionHosts.HostResults')} (${totalHosts})`"
         class="execution-host-summary"
       >
         <button
           v-for="item in hostSummary"
-          :key="item.status"
+          :key="item.value"
           type="button"
           class="execution-host-summary__row"
-          @click="openHosts(item.filter)"
+          @click="openHosts(item.value)"
         >
           <el-tag :type="item.type" size="small" disable-transitions>{{ item.label }}</el-tag>
           <span class="execution-host-summary__count">{{ item.count }}</span>
@@ -220,60 +226,41 @@
     </template>
     <RunConfirmation
       v-if="retryConfirmation"
+      ref="retryDialog"
+      :key="JSON.stringify(retryConfirmation.preview.versions)"
+      :retry="retryConfirmation.data"
+      :busy="retryBusy"
       :preview="retryConfirmation.preview"
       @cancel="retryConfirmation = null"
       @confirm="confirmRetry"
-    />
-    <Dialog
-      v-if="secretPrompt.visible"
-      v-model:visible="secretPrompt.visible"
-      :title="$t('OpsJobParameters.RetrySecretsTitle')"
-      width="560px"
-      @confirm="confirmRetrySecrets"
+      @group-change="updateRetryOptions({ target_group: $event })"
     >
-      <el-alert
-        :closable="false"
-        :title="$t('OpsJobParameters.RetrySecretsHelp')"
-        show-icon
-        type="info"
-        style="margin-bottom: 16px"
-      />
-      <el-form ref="secretForm" :model="secretPrompt.values" label-position="top">
-        <el-form-item
-          v-for="item in secretPrompt.fields"
-          :key="item.var_name"
-          :label="item.name || item.var_name"
-          :prop="item.var_name"
-          :required="item.required"
-          :error="secretPrompt.errors[item.var_name]"
-        >
-          <el-input
-            v-model="secretPrompt.values[item.var_name]"
-            type="password"
-            show-password
-            autocomplete="new-password"
-          />
-        </el-form-item>
-      </el-form>
-    </Dialog>
+      <template #options>
+        <el-button link type="primary" @click="editOptions = true">{{ $t('Edit') }}</el-button>
+      </template>
+    </RunConfirmation>
+    <JobRunOptionsDialog
+      v-if="editOptions && retryConfirmation"
+      v-model:visible="editOptions"
+      :item="{
+        type: retryConfirmation.preview.job_type,
+        run_options: retryConfirmation.preview.run_options
+      }"
+      @submit="updateRetryOptions"
+    />
   </TwoCol>
 </template>
 
 <script>
 import { QuickActions } from '@/components'
-import Dialog from '@/components/Dialog'
+import JobRunOptionsDialog from '@/views/ops/Job/JobRunOptionsDialog.vue'
 import AutoDetailCard from '@/components/Cards/DetailCard/auto'
 import IBox from '@/components/Common/IBox'
 import TwoCol from '@/layout/components/Page/TwoColPage.vue'
 import { openTaskPage } from '@/utils/jms'
-import {
-  formatSeconds,
-  hasHostResults,
-  HOST_STATUS_TYPES,
-  HOST_STATUSES,
-  rerunState
-} from '@/utils/jms/executionHosts'
-import { describeRunOptions, isDryRun } from '@/utils/jms/runOptions'
+import { rowRequest, rowLocation } from '@/utils/jms/opsWorkspace'
+import { hostTotal, hasHostResults, hostStatusRows, rerunState } from '@/utils/jms/executionHosts'
+import { runOptionsText, isDryRun } from '@/utils/jms/runOptions'
 import { formatParameterValue, parameterErrors, parameterRows } from '@/utils/jms/jobParameters'
 import { executionRevisions } from '@/utils/jms/resourceRevisions'
 import RunConfirmation from '@/views/ops/Job/RunConfirmation.vue'
@@ -287,7 +274,7 @@ export default {
     IBox,
     AutoDetailCard,
     QuickActions,
-    Dialog,
+    JobRunOptionsDialog,
     BindingsSummary,
     ExecutionRevisions,
     RunConfirmation
@@ -318,13 +305,22 @@ export default {
         'bindings',
         'inventory_revision'
       ],
-      detailFields: [
+      editOptions: false,
+      retryBusy: false,
+      retryConfirmation: null,
+      retryRequest: null,
+      // Off reruns the revisions of this execution (`source`); on, the latest published.
+      retryLatest: {
+        model: false,
+        showTip: true,
+        tip: this.$t('OpsRevision.RetryLatestHelp')
+      }
+    }
+  },
+  computed: {
+    detailFields() {
+      return [
         'task_id',
-        { key: this.$t('OpsJobConsole.QueueTime'), value: formatSeconds(this.object.queue_time) },
-        {
-          key: this.$t('OpsJobConsole.RunTime'),
-          value: this.object.date_start ? formatSeconds(this.object.time_cost) : '-'
-        },
         'job_type',
         // Revisions the run used, or the draft-run tag.
         ...(this.object.is_draft_run || executionRevisions(this.object).length
@@ -342,7 +338,10 @@ export default {
           : []),
         { key: this.$t('OpsWorkspace.Trigger'), value: this.object.trigger?.label || '-' },
         { key: this.$t('OpsWorkspace.RunBy'), value: this.object.creator_display || '-' },
-        { key: this.$t('OpsRunOptions.Title'), value: this.runOptionsText() },
+        {
+          key: this.$t('OpsRunOptions.Title'),
+          value: runOptionsText(this.object.run_options, this.$t)
+        },
         ...(this.object.retry_of
           ? [{ key: this.$t('OpsExecutionHosts.RetryOf'), value: this.retryOfText() }]
           : []),
@@ -351,26 +350,17 @@ export default {
         'date_start',
         'date_finished',
         'date_created'
-      ],
-      url: `/api/v1/ops/job-executions/${this.object.id}/`,
-      secretPrompt: { visible: false },
-      retryBusy: false,
-      retryConfirmation: null,
-      retryRequest: null,
-      // Off reruns the revisions of this execution (`source`); on, the latest published.
-      retryLatest: {
-        model: false,
-        showTip: true,
-        tip: this.$t('OpsRevision.RetryLatestHelp')
-      }
-    }
-  },
-  computed: {
+      ]
+    },
+
     dryRun() {
       return isDryRun(this.object)
     },
     hasSummary() {
       return this.object.is_finished && Object.keys(this.object.summary || {}).length
+    },
+    totalHosts() {
+      return hostTotal(this.object.host_counts)
     },
     hostResults() {
       return hasHostResults(this.object)
@@ -403,23 +393,7 @@ export default {
       return parameterRows(this.object.parameters)
     },
     hostSummary() {
-      const counts = this.object.host_counts || {}
-      const labels = {
-        unreachable: this.$t('OpsExecutionHosts.Unreachable'),
-        failed: this.$t('OpsExecutionHosts.Failed'),
-        timeout: this.$t('Timeout'),
-        changed: this.$t('OpsExecutionHosts.Changed'),
-        ok: this.$t('OpsExecutionHosts.Ok'),
-        skipped: this.$t('OpsExecutionHosts.Skipped')
-      }
-      const filters = { unreachable: 'failed', failed: 'failed' }
-      return HOST_STATUSES.filter((status) => counts[status]).map((status) => ({
-        status,
-        label: labels[status],
-        count: counts[status],
-        type: HOST_STATUS_TYPES[status],
-        filter: filters[status] || status
-      }))
+      return hostStatusRows(this.object.host_counts, this.$t)
     },
     // Reruns of executions that used revisions may run the latest published ones.
     hasRevisions() {
@@ -446,7 +420,7 @@ export default {
           callbacks: { click: () => this.retry('failed') }
         },
         {
-          title: this.$t('OpsExecutionHosts.Rerun'),
+          title: this.$t('OpsInventory.AllHosts'),
           attrs: {
             type: 'primary',
             label: this.$t('OpsExecutionHosts.RerunButton'),
@@ -461,10 +435,13 @@ export default {
     'retryLatest.model'() {
       this.retryConfirmation = null
       this.retryRequest?.abort()
-      this.secretPrompt = { visible: false }
+      this.editOptions = false
     },
-    'secretPrompt.visible'(visible) {
-      if (!visible) this.secretPrompt = { visible: false }
+    'object.id'() {
+      this.retryRequest?.abort()
+      this.retryConfirmation = null
+      this.editOptions = false
+      this.retryLatest.model = false
     }
   },
   beforeUnmount() {
@@ -484,52 +461,36 @@ export default {
     displayValue(value) {
       return formatParameterValue(value, { yes: this.$t('Yes'), no: this.$t('No') })
     },
-    async retry(scope) {
+    updateRetryOptions(options) {
+      const { scope, run_options } = this.retryConfirmation.data
+      return this.retry(scope, { ...run_options, ...options })
+    },
+    async retry(scope, options) {
       if (this.retryBusy) return
-      this.retryBusy = true
       const id = this.object.id
-      const latest = this.hasRevisions && this.retryLatest.model
       const data = { scope }
-      if (this.hasRevisions) data.revision = latest ? 'latest' : 'source'
+      if (this.hasRevisions) data.revision = this.retryLatest.model ? 'latest' : 'source'
+      if (options) data.run_options = options
+      this.retryBusy = true
+      const controller = new AbortController()
+      this.retryRequest = controller
       try {
-        let fields = this.rerun.secrets
-        if (latest) {
-          this.retryRequest = new AbortController()
-          const detail = await this.$axios.get(`/api/v1/ops/job-executions/${id}/`, {
-            params: { rerun_revision: 'latest' },
-            signal: this.retryRequest.signal
-          })
-          if (
-            this.retryRequest.signal.aborted ||
-            !this.retryLatest.model ||
-            this.object.id !== id
-          ) {
-            return
-          }
-          const rerun = rerunState(detail)
-          if (!rerun.rerun || (scope === 'failed' && !rerun.retryFailed)) return
-          fields = rerun.secrets
-        }
-        this.retryRequest = new AbortController()
         const preview = await this.$axios.post(
           `/api/v1/ops/job-executions/${id}/preview-retry/`,
           data,
-          { signal: this.retryRequest.signal }
+          { ...rowRequest(this.object.workspace_id), signal: controller.signal }
         )
-        if (this.retryRequest.signal.aborted || this.object.id !== id || !preview?.preview_hash) {
-          return
-        }
+        if (controller.signal.aborted || this.object.id !== id || !preview?.preview_hash) return
         this.retryConfirmation = {
           id,
           preview,
-          fields,
           data: { ...data, preview_hash: preview.preview_hash }
         }
       } finally {
         this.retryBusy = false
       }
     },
-    async confirmRetry() {
+    async confirmRetry(parameters) {
       const pending = this.retryConfirmation
       if (
         !pending?.preview.runnable ||
@@ -539,63 +500,25 @@ export default {
       ) {
         return
       }
-      this.retryConfirmation = null
-      const { id, data, fields } = pending
       this.retryBusy = true
       try {
-        if (fields.length) {
-          this.secretPrompt = { visible: true, id, data, fields, values: {}, errors: {} }
-          return
-        }
-        await this.postRetry(id, data)
-      } finally {
-        this.retryBusy = false
-      }
-    },
-    async confirmRetrySecrets() {
-      const prompt = this.secretPrompt
-      if (this.retryBusy || !prompt.visible || prompt.id !== this.object.id) return
-      const { fields, values } = prompt
-      const missing = fields.filter((item) => item.required && !values[item.var_name])
-      if (missing.length) {
-        prompt.errors = Object.fromEntries(
-          missing.map((item) => [item.var_name, this.$t('FieldRequiredError')])
+        const result = await this.$axios.post(
+          `/api/v1/ops/job-executions/${pending.id}/retry/`,
+          { ...pending.data, ...(parameters && { parameters }) },
+          rowRequest(this.object.workspace_id)
         )
-        return
-      }
-      const secrets = Object.fromEntries(Object.entries(values).filter(([, value]) => value))
-      this.retryBusy = true
-      try {
-        await this.postRetry(prompt.id, { ...prompt.data, secrets })
-        prompt.visible = false
+        if (this.object.id !== pending.id) return
+        this.retryConfirmation = null
+        this.$message.success(this.$t('OpsExecutionHosts.RetryStarted'))
+        if (result.task_id) openTaskPage(result.task_id)
+        this.$router.push(rowLocation(this, result, 'ExecutionDetail'))
       } catch (error) {
-        prompt.errors = parameterErrors(error)
+        const errors = parameterErrors(error)
+        if (Object.keys(errors).length) this.$refs.retryDialog?.setErrors(errors)
+        else this.retryConfirmation = null
       } finally {
         this.retryBusy = false
       }
-    },
-    postRetry(id, data) {
-      return this.$axios.post(`/api/v1/ops/job-executions/${id}/retry/`, data).then((data) => {
-        this.$message.success(this.$t('OpsExecutionHosts.RetryStarted'))
-        if (data?.task_id) openTaskPage(data.task_id)
-        this.$router.push({ name: 'ExecutionDetail', params: { id: data.id } })
-      })
-    },
-    runOptionsText() {
-      const labels = {
-        check: this.$t('OpsRunOptions.DryRun'),
-        diff: this.$t('OpsRunOptions.Diff'),
-        forks: this.$t('OpsRunOptions.Forks'),
-        tags: this.$t('OpsRunOptions.Tags'),
-        skip_tags: this.$t('OpsRunOptions.SkipTags'),
-        limit: this.$t('OpsRunOptions.Limit'),
-        verbosity: this.$t('OpsRunOptions.Verbosity')
-      }
-      const items = describeRunOptions(this.object.run_options)
-      if (!items.length) return this.$t('OpsRunOptions.DefaultOptions')
-      return items
-        .map(({ key, value }) => (value === true ? labels[key] : `${labels[key]}: ${value}`))
-        .join(' · ')
     }
   }
 }

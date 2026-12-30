@@ -5792,7 +5792,11 @@
     "Unreachable": "Không truy cập được",
     "ViewHosts": "Xem tất cả máy chủ",
     "TimeoutWarning": "Tác vụ đã hết thời gian chờ. Các lệnh có thể vẫn đang chạy trên máy đích. Hãy kiểm tra trạng thái trước khi thử lại.",
-    "StopWarning": "Các lệnh có thể vẫn đang chạy trên máy đích. Hãy kiểm tra trạng thái trước khi thử lại."
+    "StopWarning": "Các lệnh có thể vẫn đang chạy trên máy đích. Hãy kiểm tra trạng thái trước khi thử lại.",
+    "PlayStages": "Các giai đoạn của playbook",
+    "StageCounts": "{hosts} máy chủ · {tasks} tác vụ",
+    "StageHint": "Mỗi giai đoạn là một play. Kết quả đếm số lần chạy tác vụ trên từng máy chủ.",
+    "StageLimit": "Chỉ hiển thị {count} giai đoạn đầu."
   },
   "OpsPlaybookEntry": {
     "Label": "Tệp đầu vào",
@@ -6078,7 +6082,7 @@
     "OutsideTargetGroup": "Ngoài nhóm mục tiêu",
     "Preview": "Xem trước máy chủ",
     "PreviewEmpty": "Chọn tài sản, nút hoặc thẻ để xem trước mục tiêu",
-    "PreviewOnGroup": "Xem trước máy chủ (lệnh chỉ chạy trên {group})",
+    "PreviewOnGroup": "Xem trước máy · {group}",
     "PreviewTruncated": "Quá nhiều máy chủ; chỉ liệt kê 2000 máy đầu tiên",
     "Refreshing": "Đang cập nhật…",
     "Runnable": "Chạy được",
@@ -6086,7 +6090,7 @@
     "SelectorHelp": "Chọn các tài sản khớp: có đủ mọi thẻ và thuộc bất kỳ nút, nền tảng nào. Không gian nhóm chỉ chọn trong nhóm tài sản của mình.",
     "SelectorsCount": "{count} bộ chọn",
     "TargetGroup": "Nhóm mục tiêu",
-    "TargetGroupHelp": "Lệnh chỉ chạy trên các máy chủ của nhóm này; để trống để chạy trên tất cả",
+    "TargetGroupHelp": "Chọn một nhóm để chỉ chạy tác vụ trên các máy trong nhóm. Mặc định all bao gồm tất cả máy.",
     "TargetSource": "Nguồn mục tiêu",
     "TargetSourceHelp": "Lựa chọn trực tiếp chỉ áp dụng cho tác vụ này. Nhiều tác vụ có thể dùng chung danh mục.",
     "TargetVars": "Biến mục tiêu",
@@ -6147,7 +6151,8 @@
     "FirstAvailable": "Tài khoản khả dụng đầu tiên",
     "AddFromInventory": "Thêm từ danh mục mục tiêu",
     "ManageGroups": "Quản lý nhóm",
-    "GroupSourceHelp": "Chọn tài sản thủ công hoặc nhập nhóm từ thẻ hay nút. Chỉ bao gồm tài sản trong danh sách hiện tại và không tự động đồng bộ sau này."
+    "GroupSourceHelp": "Chọn tài sản thủ công hoặc nhập nhóm từ thẻ hay nút. Chỉ bao gồm tài sản trong danh sách hiện tại và không tự động đồng bộ sau này.",
+    "GroupAtRun": "Chọn khi chạy (mặc định tất cả máy chủ)"
   },
   "OpsGitProject": {
     "Branch": "Nhánh",
@@ -6256,7 +6261,8 @@
     "ExecutionQueue": "Hàng đợi thực thi",
     "SwitchAccount": "Chuyển tài khoản",
     "ClearPending": "Xóa mục đang chờ ({count})",
-    "RecentSelections": "Lựa chọn gần đây"
+    "RecentSelections": "Lựa chọn gần đây",
+    "CopyLink": "Sao chép liên kết"
   },
   "FileTransferResults": "Kết quả chuyển file"
 }

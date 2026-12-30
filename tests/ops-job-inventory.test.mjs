@@ -142,25 +142,39 @@ test('new jobs select an inventory once and preview the same targets they save',
       if (event === 'change') vm.fieldsMeta.inventory.on.change([id], update)
     }
   }
+  const options = vm.fieldsMeta.target_group.options
   select.onCreated({ id: 'prod' })
   await Promise.resolve()
   assert.equal(select.creating, false)
-  assert.deepEqual(visible(), ['target_mode', 'inventory', 'target_preview'])
+  assert.deepEqual(visible(), ['target_mode', 'inventory', 'target_group', 'target_preview'])
   assert.equal(vm.inventoryId, 'prod')
-  Object.assign(form, { inventory_revision: 2, runas: 'root', target_group: 'stale' })
+  assert.deepEqual(options, [
+    { label: 'all · OpsInventory.AllHosts', value: '' },
+    { label: 'OpsInventory.GroupAtRun', value: Targets.RUNTIME_GROUP },
+    { label: '@web', value: 'web' }
+  ])
+  assert.equal(vm.cleanFormValue(form).target_group, '')
+  assert.equal(preview.methods.body(form).target_group, '')
+  form.target_group = Targets.RUNTIME_GROUP
+  const runtime = vm.cleanFormValue(form)
+  assert.equal(runtime.target_group, '')
+  assert.equal(runtime.run_options.prompt_target_group, true)
+  assert.equal(preview.methods.body(form).target_group, '')
+  assert.equal(vm.afterGetFormValue(runtime).target_group, Targets.RUNTIME_GROUP)
+  Object.assign(form, { inventory_revision: 2, runas: 'root', target_group: 'web' })
   const saved = vm.cleanFormValue(form)
   const body = preview.methods.body(form)
   for (const data of [saved, body]) {
     assert.equal(data.inventory, 'prod')
     assert.equal(data.inventory_revision, 2)
     assert.equal(data.account_mode, 'inventory')
+    assert.equal(data.target_group, 'web')
     for (const key of [
       'assets',
       'nodes',
       'runas',
       'runas_policy',
-      'account_overrides',
-      'target_group'
+      'account_overrides'
     ]) {
       assert.equal(key in data, false, key)
     }
@@ -203,7 +217,37 @@ test('legacy jobs preserve their scope and accounts until a different inventory 
   assert.equal(saved.account_mode, 'inventory')
   assert.equal(saved.inventory_revision, null)
   assert.deepEqual(saved.inventory_credentials, [])
-  assert.equal('target_group' in saved, false)
+  assert.equal(saved.target_group, '')
+})
+
+test('inventory groups survive editing playbooks and reset on revision changes without stale options', async () => {
+  const vm = editor()
+  const loads = []
+  vm.$axios.get = (url, config) => new Promise(resolve => loads.push({ url, config, resolve }))
+  const form = vm.afterGetFormValue({
+    id: 'job', type: 'playbook', project: 'project', inventory: 'prod',
+    inventory_revision: 1, target_group: 'web', account_mode: 'inventory'
+  })
+  assert.equal(vm.fieldsMeta.target_group.hidden(form), false)
+  assert.equal(vm.cleanFormValue(form).target_group, 'web')
+  assert.equal(preview.methods.body(form).target_group, 'web')
+  const bindings = loads.filter(load => load.url.includes('inventories/'))
+  const update = patch => Object.assign(form, patch)
+  form.inventory_revision = 2
+  vm.fieldsMeta.inventory_revision.on.input([2], update)
+  assert.equal(form.target_group, '')
+  assert.equal(vm.cleanFormValue(form).target_group, '')
+  assert.equal(preview.methods.body(form).target_group, '')
+  assert.equal(loads.at(-1).config.params.revision, 2)
+  loads.at(-1).resolve({ groups: ['db'] })
+  await Promise.resolve()
+  bindings[0].resolve({ groups: ['web'] })
+  await Promise.resolve()
+  assert.deepEqual(vm.fieldsMeta.target_group.options.map(opt => opt.value), ['', Targets.RUNTIME_GROUP, 'db'])
+  form.target_group = 'db'
+  vm.fieldsMeta.inventory.on.change(['staging'], update)
+  assert.equal(form.target_group, '')
+  assert.deepEqual(vm.fieldsMeta.target_group.options.map(opt => opt.value), [''])
 })
 
 test('quick commands keep direct asset and account selection', () => {
@@ -253,11 +297,40 @@ test('switching back to inline targets restores the legacy group and account', (
   switchTo('inventory')
   assert.equal(form.account_mode, 'inventory')
   assert.equal(form.target_group, '')
+  vm.fieldsMeta.target_group.on.change(['db'])
   switchTo('inline')
   const saved = vm.cleanFormValue(form)
   assert.equal(saved.target_group, 'web')
   assert.equal(saved.account_mode, 'uniform')
   assert.equal(saved.runas, 'ops')
+})
+
+test('job details load the saved preview on demand and discard stale responses', async () => {
+  const summary = await component('Inventory/components/TemplateTargetsSummary', {
+    TargetsView: {},
+    TargetsPreview: {}
+  })
+  const requests = []
+  const vm = {
+    ...summary.data(),
+    ...summary.methods,
+    template: { id: 'job', inventory: 'prod', target_group: 'web' },
+    $axios: {
+      get: (url) => new Promise((resolve) => requests.push({ url, resolve }))
+    }
+  }
+  assert.equal(vm.showPreview, false)
+  vm.togglePreview()
+  assert.equal(requests[0].url, '/api/v1/ops/job-templates/job/preview-targets/')
+  const refresh = vm.loadPreview()
+  requests[1].resolve({ target_group: 'web' })
+  await refresh
+  requests[0].resolve({ target_group: 'old' })
+  await Promise.resolve()
+  assert.equal(vm.preview.target_group, 'web')
+  assert.equal(vm.loading, false)
+  vm.togglePreview()
+  assert.equal(requests.length, 2)
 })
 
 test('a late preview cannot overwrite a new inventory while its preview is pending', async () => {
@@ -1015,6 +1088,54 @@ function review(modelValue, state = null) {
   return vm
 }
 
+test('execution targets filter all assets by overlapping, empty and legacy groups for readers', async () => {
+  const panel = await component('Inventory/InventoryDetail/InventoryTargets', {
+    ...Targets,
+    ...rows,
+    InventoryTargetDialog: accountDialog,
+    InventoryGroups: {},
+    ExecutionTargetPicker: {}
+  })
+  const vm = {
+    ...panel.data(),
+    ...panel.methods,
+    opsRevisionCanEdit: () => false,
+    object: {
+      definition: {
+        ranges: [
+          { kind: 'assets', ids: ['a', 'b'], account: 'ops' },
+          { kind: 'assets', ids: ['c'], group: 'old', account: 'deploy' }
+        ],
+        groups: [
+          { name: 'web', assets: ['a', 'b'] },
+          { name: 'db', assets: ['a'] },
+          { name: 'empty', assets: [] }
+        ]
+      }
+    }
+  }
+  for (const [key, get] of Object.entries(panel.computed)) {
+    Object.defineProperty(vm, key, { get: get.bind(vm) })
+  }
+  assert.equal(vm.canEdit, false)
+  assert.deepEqual([...vm.groups].map(([name, members]) => [name, members.length]), [
+    ['web', 2], ['db', 1], ['empty', 0], ['old', 1]
+  ])
+  assert.deepEqual(vm.pageRows.map(row => row.ids[0]), ['a', 'b', 'c'])
+  vm.selectedGroup = 'db'
+  assert.deepEqual(vm.pageRows.map(row => [row.ids[0], row.account]), [['a', 'ops']])
+  vm.selectedGroup = 'empty'
+  assert.deepEqual(vm.pageRows, [])
+  vm.selectedGroup = 'old'
+  assert.equal(vm.pageRows[0].account, 'deploy')
+  vm.page = 3
+  panel.watch.groups.call(vm, new Map())
+  panel.watch.selectedGroup.call(vm)
+  assert.equal(vm.selectedGroup, null)
+  assert.equal(vm.page, 1)
+  assert.equal(vm.pageRows.length, 3)
+})
+
 test('detail changes submit only membership deltas and refresh the draft', async () => {
   const panel = await component('Inventory/InventoryDetail/InventoryTargets', {
     ...Targets,
@@ -1030,6 +1151,7 @@ test('detail changes submit only membership deltas and refresh the draft', async
     canEdit: true,
     url: '/inv/',
     rows: [{ ids: ['b'], account: 'keep' }],
+    groups: new Map(),
     size: 10,
     $t: (key) => key,
     $confirm: async () => {},
@@ -1037,7 +1159,7 @@ test('detail changes submit only membership deltas and refresh the draft', async
     opsReloadObject: async () => calls.push('reload'),
     $axios: { post: async (url, data) => calls.push([url, data]) }
   }
-  for (const key of ['existingIds', 'pageRows']) {
+  for (const key of ['existingIds', 'filteredRows', 'pageRows']) {
     Object.defineProperty(vm, key, { get: panel.computed[key].bind(vm) })
   }
   vm.canEdit = false
@@ -1492,6 +1614,22 @@ test('the inventory preview keeps counts visible and long host lists closed unti
   assert.match(grouped, /data-expanded="true"/)
   assert.match(grouped, /data-expanded="false"/)
   assert.doesNotMatch(grouped, /fa-caret|web-server/)
+  const vm = { ...panel.data(), ...panel.methods, preview }
+  vm.toggle('web')
+  assert.equal(vm.isOpen('web'), true)
+  assert.equal(panel.computed.groupRows.call(vm)[0].members.hosts[0].name, 'web-server')
+  assert.equal(preview.target_group, undefined)
+  preview.target_group = 'web'
+  preview.groups[0].excluded = 1
+  preview.excluded[0].groups = ['web']
+  const selected = await render(false)
+  const members = selected.match(/<ul class="targets-preview__hosts">([\s\S]*?)<\/ul>/)[1]
+  assert.match(members, /web-server/)
+  assert.match(members, /host-0/)
+  assert.doesNotMatch(members, /host-1/)
+  assert.equal(vm.isOpen('constructor'), false)
+
+  delete preview.target_group
 
   Object.assign(preview, {
     groups: [],

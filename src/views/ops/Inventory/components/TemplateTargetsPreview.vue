@@ -24,6 +24,7 @@ import {
   isEmptyDefinition,
   normalizeDefinition,
   normalizeRanges,
+  RUNTIME_GROUP,
   TARGET_MODES
 } from '@/utils/jms/targets'
 import { responseErrorText } from '@/views/ops/Binding/messages'
@@ -134,8 +135,10 @@ export default {
         }
         body.account_overrides = normalizeRanges(value.account_overrides)
       }
+      if (body.type === 'adhoc' || value.target_mode === TARGET_MODES.inventory) {
+        body.target_group = value.target_group === RUNTIME_GROUP ? '' : value.target_group || ''
+      }
       if (body.type === 'adhoc') {
-        if (body.account_mode !== 'inventory') body.target_group = value.target_group || ''
         if (
           value.execution_source === 'script' ||
           (value.execution_source === 'project' && value.script)

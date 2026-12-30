@@ -5790,7 +5790,11 @@
     "Unreachable": "Inacessível",
     "ViewHosts": "Ver todos os hosts",
     "TimeoutWarning": "O tempo limite da tarefa foi atingido. Os comandos ainda podem estar em execução nos hosts de destino. Verifique o estado deles antes de tentar novamente.",
-    "StopWarning": "Os comandos ainda podem estar em execução nos hosts de destino. Verifique o estado deles antes de tentar novamente."
+    "StopWarning": "Os comandos ainda podem estar em execução nos hosts de destino. Verifique o estado deles antes de tentar novamente.",
+    "PlayStages": "Etapas do playbook",
+    "StageCounts": "{hosts} hosts · {tasks} tarefas",
+    "StageHint": "Cada etapa representa um play. Os resultados contam execuções de tarefas por host.",
+    "StageLimit": "Somente as primeiras {count} etapas são exibidas."
   },
   "OpsPlaybookEntry": {
     "Label": "Arquivo de entrada",
@@ -6076,7 +6080,7 @@
     "OutsideTargetGroup": "Fora do grupo de destino",
     "Preview": "Prévia dos hosts",
     "PreviewEmpty": "Selecione ativos, nós ou tags para ver os destinos",
-    "PreviewOnGroup": "Prévia dos hosts (o comando só é executado em {group})",
+    "PreviewOnGroup": "Prévia dos hosts · {group}",
     "PreviewTruncated": "Hosts demais; apenas os primeiros 2000 são listados",
     "Refreshing": "Atualizando…",
     "Runnable": "Executáveis",
@@ -6084,7 +6088,7 @@
     "SelectorHelp": "Seleciona os ativos que correspondem: todas as tags e qualquer um dos nós e plataformas. Espaços de equipe selecionam apenas do seu pool de ativos.",
     "SelectorsCount": "{count} seletores",
     "TargetGroup": "Grupo de destino",
-    "TargetGroupHelp": "O comando só é executado nos hosts deste grupo; deixe vazio para todos",
+    "TargetGroupHelp": "Selecione um grupo para executar a tarefa apenas nos hosts dele. A opção padrão all inclui todos os hosts.",
     "TargetSource": "Origem dos destinos",
     "TargetSourceHelp": "A seleção direta vale para esta tarefa. Várias tarefas podem compartilhar um inventário.",
     "TargetVars": "Variáveis de destino",
@@ -6145,7 +6149,8 @@
     "FirstAvailable": "Primeira conta disponível",
     "AddFromInventory": "Adicionar de um inventário",
     "ManageGroups": "Gerenciar grupos",
-    "GroupSourceHelp": "Selecione ativos ou importe grupos de etiquetas ou nós. Apenas os ativos do inventário atual são incluídos, sem sincronização posterior."
+    "GroupSourceHelp": "Selecione ativos ou importe grupos de etiquetas ou nós. Apenas os ativos do inventário atual são incluídos, sem sincronização posterior.",
+    "GroupAtRun": "Escolher ao executar (todos os hosts por padrão)"
   },
   "OpsGitProject": {
     "Branch": "Branch",
@@ -6254,7 +6259,8 @@
     "ExecutionQueue": "Fila de execução",
     "SwitchAccount": "Trocar de conta",
     "ClearPending": "Remover pendentes ({count})",
-    "RecentSelections": "Seleções recentes"
+    "RecentSelections": "Seleções recentes",
+    "CopyLink": "Copiar link"
   },
   "FileTransferResults": "Resultados da transferência"
 }

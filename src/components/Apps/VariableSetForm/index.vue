@@ -4,6 +4,7 @@
     ref="AutoDataForm"
     class="variable-set"
     :submit-btn-text="submitBtnText"
+    :remote-fields-meta="metadata"
     :fields="fields"
     :fields-meta="fieldsMeta"
     @submit="confirm"
@@ -20,6 +21,7 @@ export default {
     AutoDataForm
   },
   props: {
+    metadata: Object,
     formData: {
       type: Array,
       default: () => []
@@ -31,7 +33,7 @@ export default {
   },
   data() {
     return {
-      submitBtnText: this.$t('Confirm'),
+      submitBtnText: this.$t(this.metadata ? 'NextStep' : 'Confirm'),
       // 防止缓存form remoteMeta
       url: `/api/v1/ops/variables/form-data/?t=${new Date().getTime()}&` + this.queryParam,
       form: {},

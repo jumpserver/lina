@@ -5794,7 +5794,11 @@
     "Unreachable": "不可達",
     "ViewHosts": "查看全部主機",
     "TimeoutWarning": "作業已逾時，命令可能仍在目標主機上執行。請先確認執行結果，再決定是否重試。",
-    "StopWarning": "命令可能仍在目標主機上執行。請先確認執行結果，再決定是否重試。"
+    "StopWarning": "命令可能仍在目標主機上執行。請先確認執行結果，再決定是否重試。",
+    "PlayStages": "Playbook 執行階段",
+    "StageCounts": "{hosts} 台主機 · {tasks} 個任務",
+    "StageHint": "每個階段對應一個 play，結果按任務在各主機上的執行次數統計。",
+    "StageLimit": "僅顯示前 {count} 個階段。"
   },
   "OpsPlaybookEntry": {
     "Label": "入口檔案",
@@ -6080,7 +6084,7 @@
     "OutsideTargetGroup": "目標分組外",
     "Preview": "主機預覽",
     "PreviewEmpty": "選擇資產、節點或標籤後可預覽目標",
-    "PreviewOnGroup": "主機預覽（命令只在 {group} 上執行）",
+    "PreviewOnGroup": "主機預覽 · {group}",
     "PreviewTruncated": "主機太多，只列出前 2000 台",
     "Refreshing": "更新中…",
     "Runnable": "可執行",
@@ -6088,7 +6092,7 @@
     "SelectorHelp": "依條件選擇資產：標籤要全部帶上，節點、平台滿足任一即可。團隊空間只在資產池裡選。",
     "SelectorsCount": "{count} 個選擇器",
     "TargetGroup": "目標分組",
-    "TargetGroupHelp": "命令只在這個分組的主機上執行；留空在全部主機上執行",
+    "TargetGroupHelp": "選擇群組後，作業只在群組內的主機上執行。預設選擇 all，包含所有主機。",
     "TargetSource": "目標來源",
     "TargetSourceHelp": "直接選擇只對目前作業生效。目標清單可供多個作業共用。",
     "TargetVars": "目標變數",
@@ -6149,7 +6153,8 @@
     "FirstAvailable": "第一個可用帳號",
     "AddFromInventory": "透過目標清單新增",
     "ManageGroups": "管理群組",
-    "GroupSourceHelp": "可手動選擇資產，或從標籤、節點匯入群組。僅包含目前清單中的資產，後續不會自動同步。"
+    "GroupSourceHelp": "可手動選擇資產，或從標籤、節點匯入群組。僅包含目前清單中的資產，後續不會自動同步。",
+    "GroupAtRun": "執行時選擇（預設全部主機）"
   },
   "OpsGitProject": {
     "Branch": "分支",
@@ -6258,7 +6263,8 @@
     "ExecutionQueue": "執行佇列",
     "SwitchAccount": "切換帳號",
     "ClearPending": "清除待處理（{count}）",
-    "RecentSelections": "最近選擇"
+    "RecentSelections": "最近選擇",
+    "CopyLink": "複製連結"
   },
   "FileTransferResults": "傳輸結果"
 }

@@ -5883,7 +5883,11 @@
     "Unreachable": "Injoignable",
     "ViewHosts": "Voir tous les hôtes",
     "TimeoutWarning": "Le délai d’attente de la tâche a expiré. Des commandes sont peut-être encore en cours sur les hôtes cibles. Vérifiez leur état avant de réessayer.",
-    "StopWarning": "Des commandes sont peut-être encore en cours sur les hôtes cibles. Vérifiez leur état avant de réessayer."
+    "StopWarning": "Des commandes sont peut-être encore en cours sur les hôtes cibles. Vérifiez leur état avant de réessayer.",
+    "PlayStages": "Étapes du playbook",
+    "StageCounts": "{hosts} hôtes · {tasks} tâches",
+    "StageHint": "Une étape correspond à un play. Les résultats comptent les exécutions de tâches par hôte.",
+    "StageLimit": "Seules les {count} premières étapes sont affichées."
   },
   "OpsPlaybookEntry": {
     "Label": "Fichier d'entrée",
@@ -6169,7 +6173,7 @@
     "OutsideTargetGroup": "Hors du groupe cible",
     "Preview": "Aperçu des hôtes",
     "PreviewEmpty": "Sélectionnez des ressources, des nœuds ou des étiquettes pour voir les cibles",
-    "PreviewOnGroup": "Aperçu des hôtes (la commande ne s'exécute que sur {group})",
+    "PreviewOnGroup": "Aperçu des hôtes · {group}",
     "PreviewTruncated": "Trop d'hôtes ; seuls les 2000 premiers sont listés",
     "Refreshing": "Mise à jour…",
     "Runnable": "Exécutables",
@@ -6177,7 +6181,7 @@
     "SelectorHelp": "Sélectionne les actifs correspondants : toutes les étiquettes, et l'un des nœuds et plateformes. Les espaces d'équipe ne sélectionnent que dans leur pool d'actifs.",
     "SelectorsCount": "{count} sélecteurs",
     "TargetGroup": "Groupe cible",
-    "TargetGroupHelp": "La commande ne s'exécute que sur les hôtes de ce groupe ; laissez vide pour tous",
+    "TargetGroupHelp": "Sélectionnez un groupe pour limiter la tâche à ses hôtes. La valeur par défaut all inclut tous les hôtes.",
     "TargetSource": "Source des cibles",
     "TargetSourceHelp": "La sélection directe concerne cette tâche. Un inventaire peut servir à plusieurs tâches.",
     "TargetVars": "Variables cibles",
@@ -6238,7 +6242,8 @@
     "FirstAvailable": "Premier compte disponible",
     "AddFromInventory": "Ajouter depuis un inventaire",
     "ManageGroups": "Gérer les groupes",
-    "GroupSourceHelp": "Sélectionnez des actifs ou importez des groupes depuis des étiquettes ou des nœuds. Seuls les actifs de cet inventaire sont inclus, sans synchronisation ultérieure."
+    "GroupSourceHelp": "Sélectionnez des actifs ou importez des groupes depuis des étiquettes ou des nœuds. Seuls les actifs de cet inventaire sont inclus, sans synchronisation ultérieure.",
+    "GroupAtRun": "Choisir à l’exécution (tous les hôtes par défaut)"
   },
   "OpsGitProject": {
     "Branch": "Branche",
@@ -6347,7 +6352,8 @@
     "ExecutionQueue": "File d’exécution",
     "SwitchAccount": "Changer de compte",
     "ClearPending": "Retirer les éléments en attente ({count})",
-    "RecentSelections": "Sélections récentes"
+    "RecentSelections": "Sélections récentes",
+    "CopyLink": "Copier le lien"
   },
   "FileTransferResults": "Résultats du transfert"
 }

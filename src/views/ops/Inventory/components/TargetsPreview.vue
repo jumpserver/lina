@@ -100,7 +100,10 @@
               }}
             </span>
             <span class="targets-preview__badge">{{ row.hosts }}</span>
-            <span v-if="row.excluded && !preview.preflight" class="targets-preview__badge is-warn">
+            <span
+              v-if="row.excluded && (!preview.preflight || (row.name && !$slots.host))"
+              class="targets-preview__badge is-warn"
+            >
               -{{ row.excluded }}
             </span>
             <span v-if="row.vars.length" :title="row.vars.join(', ')" class="targets-preview__vars">
@@ -109,7 +112,7 @@
             <SettingsExpandIcon :expanded="isOpen(row.name)" />
           </button>
           <ul v-if="isOpen(row.name)" class="targets-preview__hosts">
-            <li v-for="host in hostsOf(row.name).hosts" :key="host.asset_id">
+            <li v-for="host in row.members.hosts" :key="host.asset_id">
               <slot name="host" :host="host" :source="host.sources?.length ? sourceText(host) : ''">
                 {{ host.name }} <code v-if="host.account">· {{ host.account }}</code>
                 <span
@@ -125,6 +128,14 @@
                   $t('OpsInventory.RequiredAsset')
                 }}</strong>
               </slot>
+            </li>
+            <li
+              v-for="host in row.name && !$slots.host ? row.members.excluded : []"
+              :key="'excluded-' + host.asset_id"
+              class="targets-preview__reason"
+            >
+              {{ host.name }} <code v-if="host.account">· {{ host.account }}</code> ·
+              {{ host.error }}
             </li>
             <li v-if="!row.hosts && !row.excluded" class="targets-preview__muted">
               {{ $t('OpsInventory.NoHosts') }}
@@ -224,12 +235,21 @@ export default {
       ]
     },
     groupRows() {
-      return this.hostTab === 'excluded' ? [] : previewGroupRows(this.preview)
+      if (this.hostTab === 'excluded') return []
+      return previewGroupRows(this.preview).map((row) => ({
+        ...row,
+        members: this.isOpen(row.name) ? previewHostsOf(this.preview, row.name) : null
+      }))
     },
     missingText() {
       const missing = this.preview?.missing || {}
       const count = Object.values(missing).reduce((sum, ids) => sum + (ids?.length || 0), 0)
       return count ? this.$t('OpsInventory.MissingReferences', { count }) : ''
+    }
+  },
+  watch: {
+    'preview.target_group'() {
+      this.open = {}
     }
   },
   methods: {
@@ -245,15 +265,14 @@ export default {
     isOpen(name) {
       if (this.hostTab && !this.preview.groups?.length) return true
       return (
-        this.open[name || '-'] ??
-        (!name && !this.preview?.groups?.length && this.preview?.runnable <= 20)
+        this.open[`@${name}`] ??
+        (name
+          ? name === this.preview?.target_group
+          : !this.preview?.groups?.length && this.preview?.runnable <= 20)
       )
     },
     toggle(name) {
-      this.open = { ...this.open, [name || '-']: !this.isOpen(name) }
-    },
-    hostsOf(name) {
-      return previewHostsOf(this.preview, name)
+      this.open[`@${name}`] = !this.isOpen(name)
     }
   }
 }

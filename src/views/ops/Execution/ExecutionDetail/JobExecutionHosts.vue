@@ -18,7 +18,8 @@ import GenericListTable from '@/layout/components/GenericListTable'
 import {
   executionHostsUrl,
   formatSeconds,
-  HOST_FILTERS,
+  hostStatusRows,
+  hostTotal,
   HOST_STATUS_TYPES,
   hostStatusValue
 } from '@/utils/jms/executionHosts'
@@ -123,27 +124,11 @@ export default {
   },
   computed: {
     filters() {
-      const counts = this.object.host_counts || null
-      const count = (keys) =>
-        counts ? keys.reduce((sum, key) => sum + (counts[key] || 0), 0) : null
+      const counts = this.object.host_counts
       return [
-        { value: 'all', label: this.$t('All'), count: count(Object.keys(counts || {})) },
-        {
-          value: 'failed',
-          label: this.$t('OpsExecutionHosts.FailedHosts'),
-          count: count(['failed', 'unreachable'])
-        },
-        ...(counts?.timeout
-          ? [{ value: 'timeout', label: this.$t('Timeout'), count: counts.timeout }]
-          : []),
-        {
-          value: 'changed',
-          label: this.$t('OpsExecutionHosts.Changed'),
-          count: count(['changed'])
-        },
-        { value: 'ok', label: this.$t('OpsExecutionHosts.Ok'), count: count(['ok']) },
-        { value: 'skipped', label: this.$t('OpsExecutionHosts.Skipped'), count: count(['skipped']) }
-      ].filter((item) => item.value in HOST_FILTERS)
+        { value: 'all', label: this.$t('All'), count: hostTotal(counts) },
+        ...hostStatusRows(counts, this.$t)
+      ]
     }
   },
   watch: {
@@ -157,6 +142,7 @@ export default {
   },
   methods: {
     applyFilter(value) {
+      if (this.hostFilter) this.hostFilter.value = value
       this.tableConfig.url = executionHostsUrl(this.object.id, value)
     },
     openHost(row) {

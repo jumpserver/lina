@@ -56,6 +56,7 @@ export default {
         { value: 'queued', label: this.$t('Queued') + count('queued') },
         { value: 'running', label: this.$t('Running') + count('running') },
         { value: 'success', label: this.$t('Success') },
+        { value: 'partial', label: this.$t('Partial') },
         { value: 'failed', label: this.$t('Failed') },
         { value: 'cancelled', label: this.$t('Cancelled') }
       ]

@@ -40,19 +40,13 @@
     />
     <RunConfirmation
       v-if="confirmation"
+      ref="runDialog"
+      :key="JSON.stringify(confirmation.preview.versions)"
+      @group-change="changeRunGroup"
+      :busy="runBusy"
       :preview="confirmation.preview"
       @cancel="confirmation = null"
       @confirm="confirmRun"
-    />
-    <SetVariableDialog
-      v-if="showVariableDialog"
-      ref="variableDialog"
-      v-model:visible="showVariableDialog"
-      :preview="pendingRun.preview"
-      :busy="runBusy"
-      :form-data="pendingRun.parameters"
-      :query-param="pendingRun.query"
-      @submit="runJobWithParams"
     />
     <LibraryItemDialog
       v-if="publishing"
@@ -86,7 +80,6 @@ import RunConfirmation from './RunConfirmation.vue'
 import JobRunOptionsDialog from '@/views/ops/Job/JobRunOptionsDialog.vue'
 import LibraryItemDialog from '@/views/ops/Library/LibraryItemDialog.vue'
 import GenericListTable from '@/components/Table/DrawerListTable'
-import SetVariableDialog from '@/views/ops/Template/components/SetVariableDialog.vue'
 import RunVersionDialog from '@/views/ops/Revision/RunVersionDialog.vue'
 import { openTaskPage } from '@/utils/jms/index'
 import { parameterErrors } from '@/utils/jms/jobParameters'
@@ -111,8 +104,7 @@ export default {
     LibraryItemDialog,
     JobRunOptionsDialog,
     RunConfirmation,
-    RunVersionDialog,
-    SetVariableDialog
+    RunVersionDialog
   },
   data() {
     const perms = this.$store.getters['opsWorkspace/perms']
@@ -295,6 +287,7 @@ export default {
               if (!status) return '-'
               const type = {
                 success: 'success',
+                partial: 'warning',
                 queued: 'warning',
                 running: 'primary',
                 cancelled: 'info',
@@ -303,7 +296,7 @@ export default {
               }
               return (
                 <el-tag type={type[status.value]} size="small" disable-transitions>
-                  {status.label}
+                  {status.value === 'partial' ? this.$t('Partial') : status.label}
                 </el-tag>
               )
             }
@@ -402,12 +395,10 @@ export default {
       publishing: null,
       showRunOptionsDialog: false,
       showRunVersionDialog: false,
-      showVariableDialog: false,
       canEditJobs: perms.edit && this.$hasPerm('ops.change_jobtemplate'),
       confirmation: null,
       runBusy: false,
-      runRequest: null,
-      pendingRun: null
+      runRequest: null
     }
   },
   mounted() {
@@ -418,11 +409,9 @@ export default {
   },
   deactivated() {
     this.runRequest?.abort()
-    this.showVariableDialog = false
     this.showRunOptionsDialog = false
     this.showRunVersionDialog = false
     this.confirmation = null
-    this.pendingRun = null
   },
   beforeUnmount() {
     this.runRequest?.abort()
@@ -502,8 +491,17 @@ export default {
         this.runBusy = false
       }
     },
-    async startRun(id, choice = {}, options, workspaceId) {
-      if (this.runBusy || this.showVariableDialog || this.confirmation) return
+    startRun(id, choice = {}, options, workspaceId) {
+      if (this.confirmation) return
+      return this.previewRun(id, choice, options, workspaceId)
+    },
+    changeRunGroup(group) {
+      const { id, preview, options, workspaceId } = this.confirmation
+      const choice = preview.draft ? { draft: true } : { revision: preview.versions.template }
+      return this.previewRun(id, choice, { ...options, target_group: group }, workspaceId)
+    },
+    async previewRun(id, choice, options, workspaceId) {
+      if (this.runBusy) return
       this.runBusy = true
       try {
         await this.loadRunPreview(id, choice, options, workspaceId)
@@ -522,48 +520,37 @@ export default {
       if (controller.signal.aborted || !preview?.preview_hash) return
       this.confirmation = { id, workspaceId, options, preview }
     },
-    async confirmRun() {
-      if (
-        !this.confirmation?.preview.runnable ||
-        this.confirmation.preview.required_error ||
-        this.showVariableDialog ||
-        this.runBusy
-      ) {
-        return
-      }
-      const { id, workspaceId, options, preview } = this.confirmation
-      this.confirmation = null
-      this.runBusy = true
-      this.runRequest = new AbortController()
+    async confirmRun(parameters) {
+      const pending = this.confirmation
+      if (!pending?.preview.runnable || pending.preview.required_error || this.runBusy) return
+      const { id, workspaceId, options, preview } = pending
       const payload = { job: id, preview_hash: preview.preview_hash }
+      if (preview.versions.template) payload.revision = preview.versions.template
+      else payload.draft = true
       if (options) payload.run_options = options
-      const query = new URLSearchParams({ job: id })
-      if (workspaceId) query.set('workspace', workspaceId)
-      if (preview.versions.template) {
-        payload.revision = preview.versions.template
-        query.set('revision', String(payload.revision))
-      } else if (preview.draft) {
-        payload.draft = true
-        query.set('draft', '1')
-      }
+      if (parameters) payload.parameters = parameters
+      this.runBusy = true
       try {
-        const data = await this.$axios.get(`/api/v1/ops/variables/form-data/?${query}`, {
-          ...rowRequest(workspaceId),
-          signal: this.runRequest.signal
-        })
-        if (this.runRequest.signal.aborted || !Array.isArray(data?.parameters)) return
-        if (data.parameters.length) {
-          this.pendingRun = {
-            payload,
-            preview,
-            workspaceId,
-            parameters: data.parameters,
-            query: query.toString()
-          }
-          this.showVariableDialog = true
-        } else {
-          await this.runJob(payload, workspaceId)
+        const resp = await this.$axios.post(
+          '/api/v1/ops/job-executions/',
+          payload,
+          rowRequest(workspaceId)
+        )
+        this.confirmation = null
+        this.onRunSubmitted()
+        openTaskPage(resp.task_id)
+      } catch (error) {
+        if (error?.response?.data?.code === 'run_preview_changed') {
+          // Drop the old form even when the new preview has the same template version.
+          this.confirmation = null
+          if (this.runRequest?.signal.aborted) return
+          const choice = payload.draft ? { draft: true } : { revision: payload.revision }
+          await this.loadRunPreview(id, choice, options, workspaceId)
+          return
         }
+        const errors = parameterErrors(error)
+        if (Object.keys(errors).length) this.$refs.runDialog?.setErrors(errors)
+        else this.confirmation = null
       } finally {
         this.runBusy = false
       }
@@ -578,41 +565,6 @@ export default {
         options,
         this.item.workspace_id
       )
-    },
-    async runJob(payload, workspaceId) {
-      try {
-        const resp = await this.$axios.post(
-          '/api/v1/ops/job-executions/',
-          payload,
-          rowRequest(workspaceId)
-        )
-        this.showVariableDialog = false
-        this.onRunSubmitted()
-        openTaskPage(resp.task_id)
-      } catch (error) {
-        if (error?.response?.data?.code === 'run_preview_changed') {
-          // Discard stale inputs. Only a fresh confirmation may start another run.
-          if (this.runRequest?.signal.aborted || (payload.parameters && !this.showVariableDialog)) {
-            return
-          }
-          this.showVariableDialog = false
-          this.pendingRun = null
-          const choice = payload.draft ? { draft: true } : { revision: payload.revision }
-          await this.loadRunPreview(payload.job, choice, payload.run_options, workspaceId)
-          return
-        }
-        const errors = parameterErrors(error)
-        if (Object.keys(errors).length) this.$refs.variableDialog?.setErrors(errors)
-      }
-    },
-    async runJobWithParams(parameters) {
-      if (this.runBusy || !this.showVariableDialog) return
-      this.runBusy = true
-      try {
-        await this.runJob({ ...this.pendingRun.payload, parameters }, this.pendingRun.workspaceId)
-      } finally {
-        this.runBusy = false
-      }
     }
   }
 }

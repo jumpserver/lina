@@ -90,6 +90,7 @@ export default {
       instantTask: false,
       // Only jobs saved with the previous target model need its controls.
       legacyInline: null,
+      editingInline: true,
       inventoryId: '',
       inventoryVersion: null,
       inventoryLoad: 0,
@@ -242,7 +243,8 @@ export default {
             (!this.direct && !this.legacyInline),
           on: {
             change: ([value], updateForm) => {
-              if (value === Targets.TARGET_MODES.inline) {
+              this.editingInline = value === Targets.TARGET_MODES.inline
+              if (this.editingInline) {
                 updateForm({ account_mode: 'inherit', target_group: '', ...this.legacyInline })
                 this.inventoryLoad++
                 this.fieldsMeta.inventory_credentials.el.groups = []
@@ -364,17 +366,24 @@ export default {
           helpText: this.$t('OpsInventory.TargetGroupHelp'),
           on: {
             change: ([group]) => {
-              if (this.legacyInline) this.legacyInline.target_group = group || ''
+              if (this.legacyInline && this.editingInline) {
+                this.legacyInline.target_group = group || ''
+              }
             }
           },
           options: [],
-          el: { clearable: true, placeholder: this.$t('OpsInventory.AllHosts') },
-          hidden: (form) =>
-            this.instantTask ||
-            this.direct ||
-            form.account_mode === 'inventory' ||
-            form.type !== 'adhoc' ||
-            (!form.target_group && !this.fieldsMeta.target_group.options.length)
+          el: { clearable: false, filterable: true, emptyValues: [null, undefined] },
+          hidden: (form) => {
+            if (this.instantTask) return true
+            if (form.target_mode === Targets.TARGET_MODES.inventory) {
+              return !Targets.idOf(form.inventory)
+            }
+            return (
+              this.direct ||
+              form.type !== 'adhoc' ||
+              (!form.target_group && this.fieldsMeta.target_group.options.length <= 1)
+            )
+          }
         },
         target_preview: {
           component: TemplateTargetsPreview,
@@ -780,8 +789,12 @@ export default {
         this.setOverrides(value.variable)
         // Targets: the inventory (and pinned revision) or the inline targets.
         const targets = Targets.templateTargets(value)
+        const targetGroup = value.run_options?.prompt_target_group
+          ? Targets.RUNTIME_GROUP
+          : value.target_group || ''
         const mode = value.account_mode?.value || value.account_mode
         const targetMode = Targets.templateTargetMode(value)
+        this.editingInline = targetMode === Targets.TARGET_MODES.inline
         // Older jobs may have dynamic selectors, group filters or independent account policies.
         const legacy = Boolean(
           value.id &&
@@ -799,7 +812,7 @@ export default {
         this.fieldsMeta.targets.component = this.direct ? DirectTargets : TargetsEditor
         this.legacyInline =
           legacy && targetMode === Targets.TARGET_MODES.inline
-            ? { account_mode: mode || 'inherit', target_group: value.target_group || '' }
+            ? { account_mode: mode || 'inherit', target_group: targetGroup }
             : null
         this.fieldsMeta.inventory.helpText =
           legacy && !this.legacyInline ? '' : this.$t('OpsInventory.JobInventoryHelp')
@@ -835,7 +848,7 @@ export default {
           target_mode: targetMode,
           targets,
           inventory: Targets.idOf(value.inventory) || null,
-          target_group: value.target_group || '',
+          target_group: targetGroup,
           ...unpackRunOptions(value.run_options)
         }
       },
@@ -882,10 +895,9 @@ export default {
             delete data.runas
             delete data.runas_policy
             delete data.account_overrides
-            delete data.target_group
-          } else {
-            data.target_group = data.type === 'adhoc' ? data.target_group || '' : ''
           }
+          // An explicit empty string also clears a previously saved group on PATCH.
+          data.target_group = data.inventory || data.type === 'adhoc' ? data.target_group || '' : ''
         }
         delete data.target_mode
         delete data.target_preview
@@ -897,6 +909,10 @@ export default {
             ? {}
             : data.input_bindings || {}
         const runOptions = packRunOptions(data, data.type)
+        if (data.target_group === Targets.RUNTIME_GROUP) {
+          data.target_group = ''
+          runOptions.prompt_target_group = true
+        }
         if (supportsRunOptions(data.type)) data.run_options = runOptions
         if (!perms.isTeam) {
           // Personal jobs always run as their owner, the workspace user.
@@ -1010,10 +1026,16 @@ export default {
       }
     },
     setGroupOptions(names) {
-      this.fieldsMeta.target_group.options = (names || []).map((name) => ({
-        label: `@${name}`,
-        value: name
-      }))
+      // The mounted form renderer keeps its reference to this options array.
+      this.fieldsMeta.target_group.options.splice(
+        0,
+        Infinity,
+        { label: 'all · ' + this.$t('OpsInventory.AllHosts'), value: '' },
+        ...(names?.length
+          ? [{ label: this.$t('OpsInventory.GroupAtRun'), value: Targets.RUNTIME_GROUP }]
+          : []),
+        ...(names || []).map((name) => ({ label: `@${name}`, value: name }))
+      )
     },
     // Show the revisions and parameters of the referenced script or project.
     setSource(kind, id, pinned = null) {

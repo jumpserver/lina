@@ -48,14 +48,70 @@ export const HOST_STATUS_TYPES = {
 }
 export const FAILED_HOST_STATUSES = ['failed', 'unreachable']
 
-// Filters of the hosts table; `failed` covers unreachable hosts too.
-export const HOST_FILTERS = {
-  all: '',
-  failed: FAILED_HOST_STATUSES.join(','),
-  timeout: 'timeout',
-  changed: 'changed',
-  ok: 'ok',
-  skipped: 'skipped'
+// Summary links and table filters show exactly the same hosts. Retry combines failed and unreachable.
+export function hostStatusRows(counts, t) {
+  const labels = {
+    unreachable: t('OpsExecutionHosts.Unreachable'),
+    failed: t('OpsExecutionHosts.FailedHosts'),
+    timeout: t('Timeout'),
+    changed: t('OpsExecutionHosts.Changed'),
+    ok: t('OpsExecutionHosts.Ok'),
+    skipped: t('OpsExecutionHosts.Skipped')
+  }
+  return HOST_STATUSES.filter((status) => counts?.[status]).map((status) => ({
+    value: status,
+    label: labels[status],
+    count: counts[status],
+    type: HOST_STATUS_TYPES[status]
+  }))
+}
+
+// Play results count task executions, so a changed task on two hosts contributes two changes.
+export function playStageRows(execution, t, now = Date.now() / 1000) {
+  return (execution.summary?.stages || []).map((stage, index) => {
+    const counts = stage.counts || {}
+    const results = hostStatusRows(counts, t)
+    if (counts.ignored) {
+      results.push({
+        value: 'ignored',
+        label: t('OpsExecutionHosts.Ignored'),
+        count: counts.ignored,
+        type: 'info'
+      })
+    }
+    const open = stage.duration == null
+    let type = 'success'
+    let status = t('Success')
+    if (open && !execution.is_finished) {
+      type = 'primary'
+      status = t('Running')
+    } else if (open && execution.summary.cancelled) {
+      type = 'warning'
+      status = t('Cancelled')
+    } else if (open && execution.status === 'timeout') {
+      type = 'warning'
+      status = t('Timeout')
+    } else if (counts.failed || counts.unreachable || (open && !execution.is_success)) {
+      type = 'danger'
+      status = t('Failed')
+    } else if (!results.length || results.every((row) => row.value === 'skipped')) {
+      type = 'info'
+      status = t('OpsExecutionHosts.Skipped')
+    } else if (counts.ignored) {
+      type = 'warning'
+      status = t('OpsExecutionHosts.Ignored')
+    }
+    const end = execution.is_finished ? Date.parse(execution.date_finished) / 1000 : now
+    return {
+      index: index + 1,
+      name: stage.name,
+      status,
+      type,
+      results,
+      elapsed: formatSeconds(stage.duration ?? Math.max(0, end - stage.start)),
+      summary: t('OpsExecutionHosts.StageCounts', { hosts: stage.hosts, tasks: stage.tasks })
+    }
+  })
 }
 
 export function hostStatusValue(host) {
@@ -65,8 +121,7 @@ export function hostStatusValue(host) {
 
 export function executionHostsUrl(executionId, filter = 'all') {
   const query = new URLSearchParams({ execution: executionId })
-  const status = HOST_FILTERS[filter] ?? ''
-  if (status) query.set('status', status)
+  if (HOST_STATUSES.includes(filter)) query.set('status', filter)
   return `${EXECUTION_HOSTS_URL}?${query}`
 }
 

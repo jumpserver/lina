@@ -5790,7 +5790,11 @@
     "Unreachable": "Inaccesible",
     "ViewHosts": "Ver todos los hosts",
     "TimeoutWarning": "Se agotó el tiempo de espera del trabajo. Es posible que los comandos sigan ejecutándose en los equipos de destino. Comprueba su estado antes de reintentar.",
-    "StopWarning": "Es posible que los comandos sigan ejecutándose en los equipos de destino. Comprueba su estado antes de reintentar."
+    "StopWarning": "Es posible que los comandos sigan ejecutándose en los equipos de destino. Comprueba su estado antes de reintentar.",
+    "PlayStages": "Etapas del playbook",
+    "StageCounts": "{hosts} hosts · {tasks} tareas",
+    "StageHint": "Cada etapa corresponde a un play. Se cuentan las ejecuciones de tareas por host.",
+    "StageLimit": "Solo se muestran las primeras {count} etapas."
   },
   "OpsPlaybookEntry": {
     "Label": "Archivo de entrada",
@@ -6076,7 +6080,7 @@
     "OutsideTargetGroup": "Fuera del grupo de destino",
     "Preview": "Vista previa de hosts",
     "PreviewEmpty": "Seleccione activos, nodos o etiquetas para ver los destinos",
-    "PreviewOnGroup": "Vista previa de hosts (el comando solo se ejecuta en {group})",
+    "PreviewOnGroup": "Vista previa de hosts · {group}",
     "PreviewTruncated": "Demasiados hosts; solo se muestran los primeros 2000",
     "Refreshing": "Actualizando…",
     "Runnable": "Ejecutables",
@@ -6084,7 +6088,7 @@
     "SelectorHelp": "Selecciona los activos que coinciden: todas las etiquetas y cualquiera de los nodos y plataformas. Los espacios de equipo solo seleccionan de su grupo de activos.",
     "SelectorsCount": "{count} selectores",
     "TargetGroup": "Grupo de destino",
-    "TargetGroupHelp": "El comando solo se ejecuta en los hosts de este grupo; déjelo vacío para todos",
+    "TargetGroupHelp": "Seleccione un grupo para ejecutar la tarea solo en sus hosts. La opción predeterminada all incluye todos los hosts.",
     "TargetSource": "Origen de los destinos",
     "TargetSourceHelp": "La selección directa se aplica a este trabajo. Varios trabajos pueden compartir un inventario.",
     "TargetVars": "Variables de destino",
@@ -6145,7 +6149,8 @@
     "FirstAvailable": "Primera cuenta disponible",
     "AddFromInventory": "Agregar desde un inventario",
     "ManageGroups": "Gestionar grupos",
-    "GroupSourceHelp": "Seleccione activos o importe grupos desde etiquetas o nodos. Solo se incluyen los activos del inventario actual, sin sincronización posterior."
+    "GroupSourceHelp": "Seleccione activos o importe grupos desde etiquetas o nodos. Solo se incluyen los activos del inventario actual, sin sincronización posterior.",
+    "GroupAtRun": "Elegir al ejecutar (todos los hosts por defecto)"
   },
   "OpsGitProject": {
     "Branch": "Rama",
@@ -6254,7 +6259,8 @@
     "ExecutionQueue": "Cola de ejecución",
     "SwitchAccount": "Cambiar de cuenta",
     "ClearPending": "Quitar pendientes ({count})",
-    "RecentSelections": "Selecciones recientes"
+    "RecentSelections": "Selecciones recientes",
+    "CopyLink": "Copiar enlace"
   },
   "FileTransferResults": "Resultados de la transferencia"
 }

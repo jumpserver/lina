@@ -17,10 +17,34 @@
       </span>
       <span v-else>{{ $t('OpsInventory.InlineTargets') }}</span>
     </div>
-    <div v-if="targetGroup" class="template-targets__line">
+    <div
+      v-if="inventory || targetGroup || template.run_options?.prompt_target_group"
+      class="template-targets__line"
+    >
       <span class="template-targets__key">{{ $t('OpsInventory.TargetGroup') }}</span>
-      <code>@{{ targetGroup }}</code>
+      <span v-if="template.run_options?.prompt_target_group">{{
+        $t('OpsInventory.GroupAtRun')
+      }}</span>
+      <code v-else>{{ targetGroup ? '@' + targetGroup : 'all' }}</code>
+      <el-button
+        v-if="inventory && template.id"
+        link
+        type="primary"
+        :aria-expanded="showPreview"
+        @click="togglePreview"
+      >
+        {{ $t('OpsInventory.Preview') }}
+        <el-icon><ArrowUp v-if="showPreview" /><ArrowDown v-else /></el-icon>
+      </el-button>
     </div>
+    <TargetsPreview
+      v-if="showPreview"
+      :preview="preview"
+      :loading="loading"
+      :error="error"
+      refreshable
+      @refresh="loadPreview"
+    />
     <TargetsView
       v-if="!inventory"
       :definition="template.targets || {}"
@@ -39,15 +63,20 @@
 </template>
 
 <script>
+import { responseErrorText } from '@/views/ops/Binding/messages'
+import TargetsPreview from './TargetsPreview.vue'
 import TargetsView from './TargetsView.vue'
 
 // Where a job template's targets come from: an inventory (pinned or the latest published
 // revision), or its inline targets, shown by name.
 export default {
   name: 'TemplateTargetsSummary',
-  components: { TargetsView },
+  components: { TargetsView, TargetsPreview },
   props: {
     template: { type: Object, default: () => ({}) }
+  },
+  data() {
+    return { showPreview: false, preview: null, loading: false, error: '', request: 0 }
   },
   computed: {
     accountMode() {
@@ -69,8 +98,40 @@ export default {
       return version ? `v${version}` : this.$t('OpsRevision.LatestPublished')
     },
     targetGroup() {
-      const type = this.template.type?.value ?? this.template.type
-      return type === 'adhoc' ? this.template.target_group || '' : ''
+      return this.template.target_group || ''
+    }
+  },
+  watch: {
+    template() {
+      this.request++
+      this.showPreview = false
+    }
+  },
+  methods: {
+    togglePreview() {
+      this.showPreview = !this.showPreview
+      if (this.showPreview) this.loadPreview()
+    },
+    async loadPreview() {
+      const seq = ++this.request
+      this.preview = null
+      this.error = ''
+      this.loading = true
+      try {
+        const result = await this.$axios.get(
+          `/api/v1/ops/job-templates/${this.template.id}/preview-targets/`,
+          {
+            disableFlashErrorMsg: true
+          }
+        )
+        if (seq === this.request) this.preview = result
+      } catch (error) {
+        if (seq === this.request) {
+          this.error = responseErrorText(error.response?.data) || String(error)
+        }
+      } finally {
+        if (seq === this.request) this.loading = false
+      }
     }
   }
 }
