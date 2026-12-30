@@ -1155,7 +1155,6 @@
   "IPLoginLimit": "Restriction IP",
   "IPMatch": "Correspondance IP",
   "IPNetworkSegment": "Segment IP",
-  "IPType": "Type d'IP",
   "Id": "Id",
   "IdP": "Fournisseur d'identité",
   "IdeaContent": "Je souhaite que vous agissiez comme un terminal Linux. Je saisirai les commandes et vous répondrez avec ce que le terminal devrait afficher. Répondez uniquement dans un seul bloc de code, sans autre texte ni explication. Lorsque je devrai vous communiquer une information, je la placerai entre accolades {'{'}texte de note{'}'}",
@@ -5915,5 +5914,10 @@
     "AlreadyManaged": "Ce compte est déjà géré.",
     "LicenseRequired": "Une licence valide est requise."
   },
-  "ActorType": "Type d’acteur"
+  "ActorType": "Type d’acteur",
+  "AssetSecondaryAddressError": "Saisissez une adresse IP ou un nom de domaine valide qui ne figure pas déjà dans la liste.",
+  "AssetPrimaryAddress": "Adresse principale",
+  "AssetSecondaryAddresses": "Adresses secondaires",
+  "AssetNormalAddress": "Adresse standard",
+  "AssetDomainName": "Nom de domaine"
 }

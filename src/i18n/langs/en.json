@@ -1256,7 +1256,6 @@
   "IPLoginLimit": "IP restriction",
   "IPMatch": "IP matching",
   "IPNetworkSegment": "IP segment",
-  "IPType": "IP type",
   "Id": "Id",
   "IdP": "Identity Provider",
   "IdeaContent": "I want you to act as a linux terminal. i will input the commands, you will respond with what the terminal should display. i hope you to reply only in a unique code block, not others. no interpretations. when i need to tell you something, i'm gonna put the words in braces {note text}",
@@ -5821,5 +5820,10 @@
     "PendingOnly": "Only pending records support this action.",
     "AlreadyManaged": "This account is already managed.",
     "LicenseRequired": "A valid license is required."
-  }
+  },
+  "AssetSecondaryAddressError": "Enter a valid IP address or domain name that is not already listed.",
+  "AssetPrimaryAddress": "Primary address",
+  "AssetSecondaryAddresses": "Secondary addresses",
+  "AssetNormalAddress": "Standard address",
+  "AssetDomainName": "Domain name"
 }

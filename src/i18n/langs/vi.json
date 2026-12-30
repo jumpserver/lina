@@ -1148,7 +1148,6 @@
   "IPLoginLimit": "Giới hạn đăng nhập IP",
   "IPMatch": "Khớp IP",
   "IPNetworkSegment": "Phân đoạn IP",
-  "IPType": "Loại IP",
   "Id": "ID",
   "IdP": "Nhà cung cấp danh tính",
   "IdeaContent": "Tôi muốn bạn đóng vai trò như một terminal Linux. Tôi sẽ nhập lệnh, và bạn sẽ trả lời những gì terminal nên hiển thị. Tôi hy vọng bạn chỉ trả lời trong một khối mã duy nhất mà không thêm bất kỳ điều gì khác. Đừng viết giải thích. Khi tôi cần nói với bạn điều gì đó, tôi sẽ đặt văn bản trong dấu ngoặc nhọn {Văn bản ghi chú}.",
@@ -5824,5 +5823,10 @@
     "AlreadyManaged": "Tài khoản này đã được quản lý.",
     "LicenseRequired": "Cần có giấy phép hợp lệ."
   },
-  "ActorType": "Loại chủ thể thao tác"
+  "ActorType": "Loại chủ thể thao tác",
+  "AssetSecondaryAddressError": "Nhập địa chỉ IP hoặc tên miền hợp lệ chưa có trong danh sách.",
+  "AssetPrimaryAddress": "Địa chỉ chính",
+  "AssetSecondaryAddresses": "Địa chỉ phụ",
+  "AssetNormalAddress": "Địa chỉ thông thường",
+  "AssetDomainName": "Tên miền"
 }

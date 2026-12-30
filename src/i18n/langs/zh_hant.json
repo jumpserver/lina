@@ -1119,7 +1119,6 @@
   "IPLoginLimit": "IP 登入限制",
   "IPMatch": "IP 匹配",
   "IPNetworkSegment": "IP 網段",
-  "IPType": "IP 類型",
   "Id": "ID",
   "IdP": "身份提供者",
   "IdeaContent": "我想讓你充當一個 Linux 終端。我將輸入命令，你將回答終端應該顯示的內容。我希望你只在一個獨特的代碼塊內回復終端輸出，而不是其他。不要寫解釋。當我需要告訴你一些事情時，我會把文字放在大括號裡{備註文本}。",
@@ -5826,5 +5825,10 @@
     "AlreadyManaged": "此帳號已納管，無需重複新增。",
     "LicenseRequired": "此操作需要有效的授權。"
   },
-  "ActorType": "操作者類型"
+  "ActorType": "操作者類型",
+  "AssetSecondaryAddressError": "請輸入有效的 IP 位址或網域名稱，且不可與現有位址重複。",
+  "AssetPrimaryAddress": "主要位址",
+  "AssetSecondaryAddresses": "輔助位址",
+  "AssetNormalAddress": "一般位址",
+  "AssetDomainName": "網域名稱"
 }

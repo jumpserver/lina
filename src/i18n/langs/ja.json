@@ -1114,7 +1114,6 @@
   "IPLoginLimit": "IPログイン制限",
   "IPMatch": "IPマッチング",
   "IPNetworkSegment": "IP範囲",
-  "IPType": "IPタイプ",
   "Id": "ID",
   "IdP": "アイデンティティプロバイダー",
   "IdeaContent": "あなたがLinuxターミナルとして機能することを望んでいます。私はコマンドを入力し、あなたはターミナルが表示すべき内容を回答します。ターミナルの出力はユニークなコードブロック内でだけ応答してほしい、その他ではない。説明を書かないでください。何かをあなたに伝える必要があるとき、私はテキストを大括弧{備考テキスト}の中に置きます。",
@@ -5828,5 +5827,10 @@
     "AlreadyManaged": "このアカウントはすでに管理されています。",
     "LicenseRequired": "有効なライセンスが必要です。"
   },
-  "ActorType": "操作主体の種類"
+  "ActorType": "操作主体の種類",
+  "AssetSecondaryAddressError": "未登録の有効な IP アドレスまたはドメイン名を入力してください。",
+  "AssetPrimaryAddress": "プライマリアドレス",
+  "AssetSecondaryAddresses": "セカンダリアドレス",
+  "AssetNormalAddress": "通常のアドレス",
+  "AssetDomainName": "ドメイン名"
 }

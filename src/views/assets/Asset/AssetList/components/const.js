@@ -10,6 +10,7 @@ import {
 import HostInfoFormatter from '@/components/Table/TableFormatters/HostInfoFormatter.vue'
 import AmountFormatter from '@/components/Table/TableFormatters/AmountFormatter.vue'
 import { connectivityMeta } from '@/components/Apps/AccountListTable/const'
+import { formatExtraAddresses } from '@/views/assets/extraAddresses'
 import { runAssetTask } from '@/views/assets/Asset/runAssetTask'
 
 export const assetQuickFilters = ({ $t: t }) => [
@@ -210,9 +211,15 @@ export function getDefaultConfig(vm) {
         formatter: ArrayFormatter
       },
       address: {
+        label: vm.$t('AssetPrimaryAddress'),
         minWidth: '200px',
         shrinkToFit: true,
         showOverflowTooltip: true
+      },
+      extra_addresses: {
+        minWidth: '200px',
+        showOverflowTooltip: true,
+        formatter: (row) => formatExtraAddresses(row.extra_addresses, vm.$t)
       },
       gathered_info: {
         label: vm.$t('HardwareInfo'),

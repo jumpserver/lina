@@ -69,6 +69,7 @@
 
 <script lang="jsx">
 import { formatDurationColumn } from '@/utils/common/duration'
+import { formatExtraAddresses } from '@/views/assets/extraAddresses'
 import GenericListTable from '@/layout/components/GenericListTable/index'
 import Dialog from '@/components/Dialog/index.vue'
 import { ActionsFormatter, DateFormatter } from '@/components/Table/TableFormatters'
@@ -80,7 +81,8 @@ import { CLOUD_SYNC_ACTIONS, formatCloudTagWarning } from '@/views/assets/Cloud/
 
 const DIFF_FIELD_I18N_KEYS = Object.freeze({
   name: 'Name',
-  address: 'Address',
+  address: 'AssetPrimaryAddress',
+  extra_addresses: 'AssetSecondaryAddresses',
   platform_id: 'Platform',
   zone_id: 'Zone',
   node_ids: 'Nodes',
@@ -412,7 +414,8 @@ export default {
       }
       return this.$t(labels[status] || 'Unknown')
     },
-    stringifyDiffValue(value) {
+    stringifyDiffValue(value, field) {
+      if (field === 'extra_addresses') return formatExtraAddresses(value, this.$t)
       if (value === null || value === undefined || value === '') return '-'
       return typeof value === 'object' ? JSON.stringify(value) : String(value)
     },
@@ -433,9 +436,9 @@ export default {
               <div key={field}>
                 <strong>{this.translateDiffFieldName(field)}</strong>
                 {': '}
-                {this.stringifyDiffValue(row.before?.[field])}
+                {this.stringifyDiffValue(row.before?.[field], field)}
                 {' → '}
-                {this.stringifyDiffValue(row.after?.[field])}
+                {this.stringifyDiffValue(row.after?.[field], field)}
               </div>
             )
           })}
