@@ -374,12 +374,13 @@ export default {
     }
   },
   methods: {
-    hasUnsavedChanges() {
+    hasUnsavedChanges(ignoredFields) {
       if (this.loading || this.initialRenderedFormValue === null) {
         return false
       }
       const currentFormValue = this.$refs.form?.dataForm?.getFormValue()
-      return !_.isEqual(currentFormValue, this.initialRenderedFormValue)
+      const comparable = (value) => (ignoredFields?.length ? _.omit(value, ignoredFields) : value)
+      return !_.isEqual(comparable(currentFormValue), comparable(this.initialRenderedFormValue))
     },
     getDefaultResourceRoute(action) {
       const currentRouteName = String(this.$route.name || '')

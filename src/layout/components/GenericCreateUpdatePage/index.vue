@@ -37,8 +37,8 @@ export default {
     }
   },
   methods: {
-    hasUnsavedChanges() {
-      return this.$refs.createUpdateForm?.hasUnsavedChanges() || false
+    hasUnsavedChanges(ignoredFields) {
+      return this.$refs.createUpdateForm?.hasUnsavedChanges(ignoredFields) || false
     }
   }
 }

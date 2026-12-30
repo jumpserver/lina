@@ -391,6 +391,52 @@ test('workspace create and clone drawers use the selected component title', asyn
   }
 })
 
+test('a job drawer only loses unsaved edits when the user explicitly discards them', async () => {
+  const Form = await load('layout/components/GenericCreateUpdateForm/index.vue', {
+    AutoDataForm: {},
+    _: lodash
+  })
+  const Page = await load('layout/components/GenericCreateUpdatePage/index.vue', {
+    IBox: {},
+    Page: {},
+    pagePresentation: {},
+    GenericCreateUpdateForm: Form
+  })
+  const values = { name: 'echo', project_module: 'auto', detected_module: '' }
+  const form = {
+    ...Form.methods,
+    $refs: { form: { dataForm: { getFormValue: () => values } } }
+  }
+  form.handleFormReady(values)
+  values.detected_module = 'shell'
+  assert.equal(form.hasUnsavedChanges(), true)
+  const job = await load('views/ops/Job/JobUpdateCreate.vue', { GenericCreateUpdatePage: {} })
+  const editor = {
+    ...job.methods,
+    $t: (key) => key,
+    $refs: { form: { ...Page.methods, $refs: { createUpdateForm: form } } }
+  }
+  let closed = 0
+  const drawer = { $refs: { dynamicComponent: editor }, $emit() {} }
+  const close = () => Drawer.methods.handleClose.call(drawer, () => closed++)
+  await close()
+  assert.equal(closed, 1)
+
+  values.project_module = 'python'
+  for (const action of ['confirm', 'close', 'cancel']) {
+    let options
+    editor.$confirm = async (message, title, buttons) => {
+      options = buttons
+      if (action !== 'confirm') throw action
+    }
+    await close()
+    assert.equal(options.distinguishCancelAndClose, true)
+    assert.equal(options.confirmButtonText, 'SettingsForm.ContinueEditing')
+    assert.equal(options.cancelButtonText, 'SettingsForm.DiscardChanges')
+    assert.equal(closed, action === 'cancel' ? 2 : 1)
+  }
+})
+
 test('job creation uses local drawer defaults once and preserves background filters', async () => {
   const form = await load('views/ops/Job/JobUpdateCreate.vue', {
     GenericCreateUpdatePage: {}, VariableHelpDialog: {}

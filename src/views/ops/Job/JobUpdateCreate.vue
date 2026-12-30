@@ -979,6 +979,21 @@ export default {
     this.ready = true
   },
   methods: {
+    async beforeDrawerClose() {
+      // Project entry detection updates the preview after the form is ready.
+      if (!this.$refs.form?.hasUnsavedChanges(['detected_module'])) return true
+      try {
+        await this.$confirm(this.$t('SettingsForm.LeaveMessage'), this.$t('CloseConfirm'), {
+          type: 'warning',
+          distinguishCancelAndClose: true,
+          confirmButtonText: this.$t('SettingsForm.ContinueEditing'),
+          cancelButtonText: this.$t('SettingsForm.DiscardChanges')
+        })
+        return false
+      } catch (action) {
+        return action === 'cancel'
+      }
+    },
     setProjectModules(detected) {
       const label = this.moduleChoices.find((item) => item.value === detected)?.label
       const auto = this.$t('AutoDetect')
