@@ -5,6 +5,16 @@
   }
 }
 
+// Both editors supply their own search icon and clear button.
+@mixin search-input {
+  appearance: none;
+
+  &::-webkit-search-decoration,
+  &::-webkit-search-cancel-button {
+    display: none;
+  }
+}
+
 // Keep the editor's field names and punctuation as ordinary text.
 @mixin input-palette {
   --search-key: var(--el-text-color-primary);

@@ -2395,16 +2395,10 @@
   "SearchContainsPlaceholder": "キーワードを含む結果に一致",
   "SearchExactPlaceholder": "キーワードと完全一致",
   "SearchStartsWithPlaceholder": "キーワードで始まる結果に一致",
-  "SearchContainsAnyPlaceholder": "キーワードをカンマで区切り、いずれかを含む結果に一致",
-  "SearchContainsAllPlaceholder": "AND で条件をつなぎ、すべてを含む結果に一致",
-  "SearchEqualsAnyPlaceholder": "キーワードをカンマで区切り、いずれかと完全一致",
   "SearchOperatorTitle": "演算子",
   "SearchOperatorContains": "含む",
   "SearchOperatorEquals": "等しい",
   "SearchOperatorStartsWith": "前方一致",
-  "SearchOperatorContainsAny": "少なくとも1つを含む",
-  "SearchOperatorContainsAll": "すべてを同時に含む",
-  "SearchOperatorEqualsAny": "いずれか1つに等しい",
   "PingParams": "接続テストパラメータ",
   "GatherFactsParams": "アセット情報収集パラメータ",
   "VerifyAccountParams": "アカウント検証パラメータ",
@@ -5759,7 +5753,6 @@
   "LabelFilterSearch": "ラベルの名前または値を検索",
   "MoreSearch": "その他の検索条件",
   "SearchHintAnd": "かつ",
-  "SearchAsText": "原文検索",
   "SearchInvalidFieldChoice": "「{field}」の有効な値を選択してください",
   "QuickFilterHelp": {
     "UserInvalid": "無効化されたユーザー、または有効期限が切れたユーザーが対象です。パスワードの期限切れやログインのロックだけでは対象になりません",
@@ -5889,7 +5882,14 @@
     "AddAccount": "アカウントを追加",
     "ActionFailed": "処理失敗"
   },
-  "FuzzySearch": "あいまい検索",
-  "SearchByCondition": "条件で検索",
-  "SearchAsTextHint": "入力した内容をそのままあいまい検索します。半角の二重引用符で囲むこともできます。"
+  "ListSearchTips": {
+    "Keyword": "項目を選択して条件を設定するか、キーワードを入力して Enter キーを押すとあいまい検索ができます",
+    "Field": "検索する項目を選択",
+    "Fuzzy": "キーワードを入力して Enter キーを押すとあいまい検索ができます",
+    "More": "スペースで条件を追加できます",
+    "Literal": "入力した文字列をそのまま検索するには、シングルクォートかダブルクォートで囲みます",
+    "Help": "{more}。{literal}"
+  },
+  "SearchOperatorExcludeEquals": "等しくない",
+  "SearchOperatorExcludeContains": "含まない"
 }

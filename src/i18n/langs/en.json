@@ -2507,16 +2507,10 @@
   "SearchContainsPlaceholder": "Match results containing the keyword",
   "SearchExactPlaceholder": "Match the keyword exactly",
   "SearchStartsWithPlaceholder": "Match results starting with the keyword",
-  "SearchContainsAnyPlaceholder": "Comma-separated keywords; match results containing any",
-  "SearchContainsAllPlaceholder": "Use AND between terms to match all of them",
-  "SearchEqualsAnyPlaceholder": "Comma-separated keywords; exactly match any",
   "SearchOperatorTitle": "Operator",
   "SearchOperatorContains": "Contains",
   "SearchOperatorEquals": "Equals",
   "SearchOperatorStartsWith": "Prefix",
-  "SearchOperatorContainsAny": "Contains at least one",
-  "SearchOperatorContainsAll": "Contains all",
-  "SearchOperatorEqualsAny": "Equals one of",
   "ChatAISettingsTitle": "Configure your AI assistant",
   "ChatAISettingsDescription": "Connect any OpenAI-compatible model provider so JumpServer AI can understand requests, use platform capabilities, and complete tasks safely.",
   "ChatAIEnabled": "Assistant enabled",
@@ -5752,7 +5746,6 @@
   "LabelFilterSearch": "Search label names or values",
   "MoreSearch": "More search options",
   "SearchHintAnd": "and",
-  "SearchAsText": "Literal search",
   "SearchInvalidFieldChoice": "Choose a valid value for “{field}”",
   "QuickFilterHelp": {
     "UserInvalid": "Users who are disabled or past their account expiry date. An expired password or a login lock alone does not count",
@@ -5882,7 +5875,14 @@
     "AddAccount": "Add account",
     "ActionFailed": "Action failed"
   },
-  "FuzzySearch": "Fuzzy search",
-  "SearchByCondition": "Search with filters",
-  "SearchAsTextHint": "Run a fuzzy search with the text as written. You can also enclose it in double quotes."
+  "ListSearchTips": {
+    "Keyword": "Choose a field to set a condition, or type a keyword and press Enter for a fuzzy search",
+    "Field": "Choose a field",
+    "Fuzzy": "Type a keyword and press Enter for a fuzzy search",
+    "More": "You can also type a space to add another condition",
+    "Literal": "Enclose text in single or double quotes to search for it literally",
+    "Help": "{more}. {literal}"
+  },
+  "SearchOperatorExcludeEquals": "Does not equal",
+  "SearchOperatorExcludeContains": "Does not contain"
 }

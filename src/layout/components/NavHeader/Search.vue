@@ -59,6 +59,7 @@
           </div>
           <input
             ref="panelSearchInput"
+            type="search"
             v-model="search"
             class="search-panel-input"
             :class="{ painted: inputParts.length && !composing }"
@@ -1543,6 +1544,7 @@ html.dark .el-overlay.search-modal-overlay {
   }
 
   .search-panel-input {
+    @include syntax.search-input;
     display: block;
     width: 100%;
     padding: 0;

@@ -3821,16 +3821,10 @@
   "ScannedRegions": "Khu vực đã quét",
   "Scope": "Phạm vi",
   "SearchByNameOrKey": "Tìm theo tên hoặc khóa thông tin xác thực",
-  "SearchContainsAllPlaceholder": "Dùng AND để khớp tất cả các điều kiện",
-  "SearchContainsAnyPlaceholder": "Từ khóa phân tách bằng dấu phẩy; khớp kết quả chứa bất kỳ",
   "SearchContainsPlaceholder": "Khớp kết quả chứa từ khóa",
-  "SearchEqualsAnyPlaceholder": "Từ khóa phân tách bằng dấu phẩy; khớp chính xác bất kỳ",
   "SearchExactPlaceholder": "Khớp chính xác từ khóa",
   "SearchOperatorContains": "Chứa",
-  "SearchOperatorContainsAll": "Chứa tất cả",
-  "SearchOperatorContainsAny": "Chứa ít nhất một",
   "SearchOperatorEquals": "Bằng",
-  "SearchOperatorEqualsAny": "Bằng một trong",
   "SearchOperatorStartsWith": "Tiền tố",
   "SearchOperatorTitle": "Toán tử",
   "SearchStartsWithPlaceholder": "Khớp kết quả bắt đầu bằng từ khóa",
@@ -5755,7 +5749,6 @@
   "LabelFilterSearch": "Tìm theo tên hoặc giá trị nhãn",
   "MoreSearch": "Thêm tùy chọn tìm kiếm",
   "SearchHintAnd": "và",
-  "SearchAsText": "Tìm theo nguyên văn",
   "SearchInvalidFieldChoice": "Chọn một giá trị hợp lệ cho “{field}”",
   "QuickFilterHelp": {
     "UserInvalid": "Người dùng đã bị vô hiệu hóa hoặc đã hết hạn tài khoản. Chỉ hết hạn mật khẩu hoặc bị khóa đăng nhập thì không thuộc nhóm này",
@@ -5885,7 +5878,14 @@
     "AddAccount": "Thêm tài khoản",
     "ActionFailed": "Xử lý thất bại"
   },
-  "FuzzySearch": "Tìm kiếm gần đúng",
-  "SearchByCondition": "Tìm theo điều kiện",
-  "SearchAsTextHint": "Tìm gần đúng theo nguyên văn nội dung đã nhập. Bạn cũng có thể đặt nội dung trong dấu ngoặc kép."
+  "ListSearchTips": {
+    "Keyword": "Chọn trường để đặt điều kiện hoặc nhập từ khóa rồi nhấn Enter để tìm gần đúng",
+    "Field": "Chọn trường cần tìm",
+    "Fuzzy": "Nhập từ khóa rồi nhấn Enter để tìm gần đúng",
+    "More": "Nhập dấu cách để thêm điều kiện",
+    "Literal": "Đặt văn bản trong dấu nháy đơn hoặc nháy kép để tìm nguyên văn",
+    "Help": "{more}. {literal}"
+  },
+  "SearchOperatorExcludeEquals": "Không bằng",
+  "SearchOperatorExcludeContains": "Không chứa"
 }

@@ -1751,16 +1751,10 @@
   "SearchContainsPlaceholder": "Resultados que contienen la palabra clave",
   "SearchExactPlaceholder": "Coincidencia exacta con la palabra clave",
   "SearchStartsWithPlaceholder": "Resultados que empiezan por la palabra clave",
-  "SearchContainsAnyPlaceholder": "Palabras clave separadas por comas; resultados que contienen alguna",
-  "SearchContainsAllPlaceholder": "Use AND para exigir todas las condiciones",
-  "SearchEqualsAnyPlaceholder": "Palabras clave separadas por comas; coincidencia exacta con alguna",
   "SearchOperatorTitle": "Operador",
   "SearchOperatorContains": "Contiene",
   "SearchOperatorEquals": "Igual a",
   "SearchOperatorStartsWith": "Prefijo",
-  "SearchOperatorContainsAny": "Contiene al menos uno",
-  "SearchOperatorContainsAll": "Contiene todos",
-  "SearchOperatorEqualsAny": "Es igual a uno de",
   "NodeFilterAll": "Todos los nodos",
   "NodeFilterClear": "Borrar filtro",
   "NodeFilterCollapse": "Contraer por niveles",
@@ -5753,7 +5747,6 @@
   "LabelFilterSearch": "Buscar nombres o valores de etiquetas",
   "MoreSearch": "Más opciones de búsqueda",
   "SearchHintAnd": "y",
-  "SearchAsText": "Búsqueda literal",
   "SearchInvalidFieldChoice": "Elige un valor válido para «{field}»",
   "QuickFilterHelp": {
     "UserInvalid": "Usuarios desactivados o cuya cuenta ha caducado. Una contraseña caducada o un bloqueo de inicio de sesión por sí solos no invalidan la cuenta",
@@ -5883,7 +5876,14 @@
     "AddAccount": "Añadir cuenta",
     "ActionFailed": "Acción fallida"
   },
-  "FuzzySearch": "Búsqueda aproximada",
-  "SearchByCondition": "Buscar con filtros",
-  "SearchAsTextHint": "Busca coincidencias aproximadas con el texto tal como se escribió. También puedes ponerlo entre comillas dobles."
+  "ListSearchTips": {
+    "Keyword": "Elige un campo para definir una condición o escribe una palabra clave y pulsa Intro para buscar por aproximación",
+    "Field": "Elige un campo",
+    "Fuzzy": "Escribe una palabra clave y pulsa Intro para buscar por aproximación",
+    "More": "Escribe un espacio para añadir otra condición",
+    "Literal": "Usa comillas simples o dobles para buscar el texto literalmente",
+    "Help": "{more}. {literal}"
+  },
+  "SearchOperatorExcludeEquals": "No es igual a",
+  "SearchOperatorExcludeContains": "No contiene"
 }

@@ -10,7 +10,7 @@ import {
   operators,
   validSearchValue
 } from './fields.js'
-import { quotedKeyword, unquoteValue } from './keywords.js'
+import { unquoteValue } from './keywords.js'
 
 // Public entry point for list search. Keep existing consumers of the parser
 // independent of how metadata, keyword batches and local filtering are split.
@@ -68,12 +68,44 @@ export function fieldSyntax(symbol, excluded = false) {
   }
 }
 
+// Only the editor accepts alternative delimiters. Stored searches and request
+// parameters continue to use the existing double-quoted format.
+const quotePairs = { '"': '"', "'": "'", '“': '”', '‘': '’', '＂': '＂', '＇': '＇' }
+
+function apostrophe(text, index) {
+  return (
+    /['’]/u.test(text[index]) &&
+    /\p{L}/u.test(text[index - 1] || '') &&
+    /\p{L}/u.test(text[index + 1] || '')
+  )
+}
+
+function quoteEnd(text, start) {
+  const close = quotePairs[text[start]]
+  for (let i = start + 1; i < text.length; i++) {
+    if (text[i] === '\\') i++
+    else if (text[i] === close && !apostrophe(text, i)) return i
+  }
+  return -1
+}
+
+export function quotedInput(text) {
+  if (!quotePairs[text[0]] || quoteEnd(text, 0) !== text.length - 1) return
+  const close = text.at(-1)
+  return text
+    .slice(1, -1)
+    .replace(/\\(.)/gu, (raw, char) => (char === close || char === '\\' ? char : raw))
+}
+
 export function quoteValue(text, keywordSchema) {
   // A bare unknown prefix such as "ASDF:" stays editable as originally entered.
   const looksLikeField = /(?:^|\s)\S+[:：=^]/u.test(text)
   const needsQuotes =
     looksLikeField && (!keywordSchema || /\s/u.test(text) || fieldAt(text, 0, keywordSchema))
-  return needsQuotes || /[,，()（）]|(?:^|\s)(?:AND|OR)(?:\s|$)|^"/i.test(text)
+  return needsQuotes ||
+    quotePairs[text[0]] ||
+    hasOpenKeywordQuote(text) ||
+    /[,，()（）]|(?:^|\s)(?:AND|OR)(?:\s|$)/i.test(text)
     ? JSON.stringify(text)
     : text
 }
@@ -84,7 +116,7 @@ function protocolValue(value) {
 }
 
 export function searchValue(field, text) {
-  const value = unquoteValue(text)
+  const value = quotedInput(text) ?? unquoteValue(text)
   return field.protocolPairs ? protocolValue(value) : value
 }
 
@@ -92,14 +124,22 @@ export function choiceFor(field, text) {
   return field.choiceNames?.names.get(searchValue(field, text).toLowerCase())
 }
 
+// A lone quote belongs to the search text, including any surrounding syntax.
+// An apostrophe inside a name such as O'Connor is part of the field value.
+export function hasOpenKeywordQuote(text) {
+  const first = text.search(/["'“”‘’＂＇]/u)
+  if (first < 0) return false
+  if (quotePairs[text[first]] && !text.slice(0, first).trim()) return quoteEnd(text, first) < 0
+  return !apostrophe(text, first) && !/["'“”‘’＂＇]/u.test(text.slice(first + 1))
+}
+
 // Whitespace only starts a new clause before a known field or an explicit AND.
 // In particular, commands, URLs, IPv6 addresses and spaces inside text are values.
-export function tokenize(text, schema) {
+export function tokenize(text, schema, { keywordOnly = false } = {}) {
   const clauses = []
   const highlights = []
   const joins = []
   let current
-  let quoted = false
   let blocks = 0
   let block = 0
   let literalDepth = 0
@@ -151,15 +191,9 @@ export function tokenize(text, schema) {
     addJoin(pos, pos, 'AND')
   }
   const joinPattern = /(AND|OR|ALL)(?=\s|$|[)）])/iy
-  let pos = 0
+  let pos = keywordOnly ? text.length : 0
   while (pos < text.length) {
     const char = text[pos]
-    if (quoted) {
-      if (char === '\\') pos++
-      else if (char === '"') quoted = false
-      pos++
-      continue
-    }
     const opening = char === '(' || char === '（'
     const closing = char === ')' || char === '）'
     if (block && closing && !literalDepth) {
@@ -242,7 +276,8 @@ export function tokenize(text, schema) {
         const phrase =
           previous.field === schema.keyword &&
           previous.field.allowOr &&
-          (quotedKeyword(previous.terms.at(-1).text) != null || /^\s*"/u.test(text.slice(end)))
+          (quotedInput(previous.terms.at(-1).text) != null ||
+            quotePairs[text.slice(end).trimStart()[0]])
         if (value === 'OR' && previous.closeAt == null && !phrase) {
           previous.terms.push({ start: end, or: true })
         } else if (value === 'OR' && canOr(previous.field, previous.mode)) {
@@ -265,7 +300,14 @@ export function tokenize(text, schema) {
       finish(pos)
       highlights.push({ start: pos, end: pos + 1, type: 'join' })
       current.terms.push({ start: pos + 1 })
-    } else if (char === '"' && !text.slice(current.terms.at(-1).start, pos).trim()) quoted = true
+    } else if (quotePairs[char] && !text.slice(current.terms.at(-1).start, pos).trim()) {
+      const end = quoteEnd(text, pos)
+      if (end < 0) {
+        error ||= 'SearchInvalidExpression'
+        break
+      }
+      pos = end
+    }
     pos++
   }
   if (!current) begin(0)
@@ -275,7 +317,7 @@ export function tokenize(text, schema) {
     highlights,
     joins,
     blocks,
-    error: error || (quoted || block ? 'SearchInvalidExpression' : null)
+    error: error || (block ? 'SearchInvalidExpression' : null)
   }
 }
 
@@ -340,7 +382,7 @@ function validateAlternatives(conditions, fields) {
 }
 
 export function parseExpression(text, schema) {
-  const literal = quotedKeyword(text.trim())
+  const literal = hasOpenKeywordQuote(text) ? text : quotedInput(text.trim())
   if (literal != null) {
     if (!literal.trim()) return { error: 'SearchInvalidExpression' }
     if (!operators(schema.keyword).length) return { error: 'SearchUnknownField' }
@@ -359,7 +401,7 @@ export function parseExpression(text, schema) {
     const key = field.value
     if (key === 'search' && !operators(field).length) return { error: 'SearchUnknownField' }
     if (key === 'search' && symbol !== ':') return { error: 'SearchInvalidExpression', field }
-    const phrase = key === 'search' && terms.length === 1 && quotedKeyword(terms[0].text) != null
+    const phrase = key === 'search' && terms.length === 1 && quotedInput(terms[0].text) != null
     const values = []
     for (const term of terms) {
       const raw = searchValue(field, term.text)
@@ -445,7 +487,8 @@ export const matchIcons = {
   icontains: 'search-contains',
   startswith: 'search-prefix',
   exact: 'search-exact',
-  exclude: 'action-remove'
+  excludeExact: 'search-exclude-exact',
+  excludeContains: 'search-exclude-contains'
 }
 
 export function labelParts(text, match = 'exact') {

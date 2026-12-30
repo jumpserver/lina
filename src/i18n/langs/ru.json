@@ -2496,16 +2496,10 @@
   "SearchContainsPlaceholder": "Результаты, содержащие ключевое слово",
   "SearchExactPlaceholder": "Точное совпадение с ключевым словом",
   "SearchStartsWithPlaceholder": "Совпадение с начала ключевого слова",
-  "SearchContainsAnyPlaceholder": "Ключевые слова через запятую; совпадение по любому",
-  "SearchContainsAllPlaceholder": "Соедините условия через AND для совпадения по всем условиям",
-  "SearchEqualsAnyPlaceholder": "Ключевые слова через запятую; точное совпадение с любым",
   "SearchOperatorTitle": "Оператор",
   "SearchOperatorContains": "Содержит",
   "SearchOperatorEquals": "Равно",
   "SearchOperatorStartsWith": "Префикс",
-  "SearchOperatorContainsAny": "Содержит хотя бы одно",
-  "SearchOperatorContainsAll": "Содержит все",
-  "SearchOperatorEqualsAny": "Равно одному из",
   "ChatAISettingsTitle": "Настройка ИИ-помощника",
   "ChatAISettingsDescription": "Подключите любого провайдера моделей, совместимого с OpenAI, чтобы JumpServer AI мог понимать запросы, использовать возможности платформы и безопасно выполнять задачи.",
   "ChatAIEnabled": "Помощник включён",
@@ -5752,7 +5746,6 @@
   "LabelFilterSearch": "Поиск по имени или значению метки",
   "MoreSearch": "Другие параметры поиска",
   "SearchHintAnd": "и",
-  "SearchAsText": "Поиск по тексту",
   "SearchInvalidFieldChoice": "Выберите допустимое значение для поля «{field}»",
   "QuickFilterHelp": {
     "UserInvalid": "Пользователи с отключённой или просроченной учётной записью. Одной блокировки входа или истечения срока пароля недостаточно",
@@ -5882,7 +5875,14 @@
     "AddAccount": "Добавить учётную запись",
     "ActionFailed": "Ошибка обработки"
   },
-  "FuzzySearch": "Нечёткий поиск",
-  "SearchByCondition": "Поиск с фильтрами",
-  "SearchAsTextHint": "Выполните нечёткий поиск по тексту в исходном виде. Можно также заключить текст в двойные кавычки."
+  "ListSearchTips": {
+    "Keyword": "Выберите поле, чтобы задать условие, или введите ключевое слово и нажмите Enter для нечёткого поиска",
+    "Field": "Выберите поле",
+    "Fuzzy": "Введите ключевое слово и нажмите Enter для нечёткого поиска",
+    "More": "Чтобы добавить условие, введите пробел",
+    "Literal": "Для поиска текста в исходном виде заключите его в одинарные или двойные кавычки",
+    "Help": "{more}. {literal}"
+  },
+  "SearchOperatorExcludeEquals": "Не равно",
+  "SearchOperatorExcludeContains": "Не содержит"
 }

@@ -84,6 +84,7 @@
                 <el-button
                   v-show="!filterInOverflow"
                   ref="filterButton"
+                  @mousedown="device === 'mobile' && $event.preventDefault()"
                   @keydown.down.prevent.stop="openFilterMenu('item')"
                   @keydown.enter.space.prevent.stop="openFilterMenu('section')"
                   v-button-tooltip="
@@ -1498,6 +1499,24 @@ export default {
 
     .search :deep(.search-input) {
       min-width: 0;
+    }
+  }
+
+  // On phones a single row of tools can leave less than 150px for the editor.
+  // Cover the tools while typing without moving the table or its scroll position.
+  &.mobile.single-search-row {
+    position: relative;
+    min-height: var(--table-tool-size);
+
+    @container list-toolbar (width < 520px) {
+      .search:not(.has-extra-filters) .action-search:has(input:focus) {
+        position: absolute;
+        z-index: 1;
+        inset-inline: 0;
+        width: 100%;
+        max-width: none;
+        margin: 0;
+      }
     }
   }
 

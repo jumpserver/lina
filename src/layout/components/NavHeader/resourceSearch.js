@@ -1,5 +1,5 @@
 import {
-  quotedKeyword,
+  quotedInput,
   searchFields,
   searchValue,
   tokenize,
@@ -142,7 +142,7 @@ export function resourceExpression({ prefix, expression, editing }, schema, t) {
     const raw = expression.slice(term.textStart, term.end).trimEnd()
     const value = searchValue(field, raw)
     values.push(value)
-    const quoted = quotedKeyword(raw) !== undefined
+    const quoted = quotedInput(raw) !== undefined
     if (!quoted && /(?:^|\s)(?:&&|\|\|)(?:\s|$)/.test(term.text)) return invalid
     if (field === schema.keyword) {
       if (clause === clauses.at(-1) && !value) {
@@ -166,7 +166,7 @@ export function resourceExpression({ prefix, expression, editing }, schema, t) {
       }
       // Core splits ordinary keywords across fields. Keep phrase quotes for
       // both the preview and the linked list. Field filters already use one value.
-      keyword = quoted ? raw : value
+      keyword = quoted ? JSON.stringify(value) : value
       continue
     }
     if (symbol !== schema.defaultSymbols.get(field.value)) return invalid

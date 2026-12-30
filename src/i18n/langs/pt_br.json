@@ -4020,16 +4020,10 @@
   "ScannedRegions": "Regiões verificadas",
   "Scope": "Escopo",
   "SearchByNameOrKey": "Pesquisar por nome ou chave da credencial",
-  "SearchContainsAllPlaceholder": "Use AND para exigir todas as condições",
-  "SearchContainsAnyPlaceholder": "Palavras-chave separadas por vírgula; corresponder a resultados que contenham qualquer uma",
   "SearchContainsPlaceholder": "Corresponder a resultados que contenham a palavra-chave",
-  "SearchEqualsAnyPlaceholder": "Palavras-chave separadas por vírgula; corresponder exatamente a qualquer uma",
   "SearchExactPlaceholder": "Corresponder exatamente à palavra-chave",
   "SearchOperatorContains": "Contém",
-  "SearchOperatorContainsAll": "Contém todas",
-  "SearchOperatorContainsAny": "Contém pelo menos uma",
   "SearchOperatorEquals": "Igual a",
-  "SearchOperatorEqualsAny": "Igual a uma de",
   "SearchOperatorStartsWith": "Prefixo",
   "SearchOperatorTitle": "Operador",
   "SearchStartsWithPlaceholder": "Corresponder a resultados que comecem com a palavra-chave",
@@ -5753,7 +5747,6 @@
   "LabelFilterSearch": "Pesquisar nomes ou valores de etiquetas",
   "MoreSearch": "Mais opções de pesquisa",
   "SearchHintAnd": "e",
-  "SearchAsText": "Busca literal",
   "SearchInvalidFieldChoice": "Selecione um valor válido para “{field}”",
   "QuickFilterHelp": {
     "UserInvalid": "Usuários desativados ou com a conta expirada. A expiração da senha ou o bloqueio de login por si só não invalida a conta",
@@ -5883,7 +5876,14 @@
     "AddAccount": "Adicionar conta",
     "ActionFailed": "Falha na ação"
   },
-  "FuzzySearch": "Busca aproximada",
-  "SearchByCondition": "Buscar com filtros",
-  "SearchAsTextHint": "Faça uma busca aproximada com o texto como foi digitado. Você também pode colocá-lo entre aspas duplas."
+  "ListSearchTips": {
+    "Keyword": "Escolha um campo para definir uma condição ou digite uma palavra-chave e pressione Enter para fazer uma busca aproximada",
+    "Field": "Escolha um campo",
+    "Fuzzy": "Digite uma palavra-chave e pressione Enter para fazer uma busca aproximada",
+    "More": "Digite um espaço para adicionar outra condição",
+    "Literal": "Coloque o texto entre aspas simples ou duplas para pesquisá-lo literalmente",
+    "Help": "{more}. {literal}"
+  },
+  "SearchOperatorExcludeEquals": "É diferente de",
+  "SearchOperatorExcludeContains": "Não contém"
 }

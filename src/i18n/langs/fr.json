@@ -1905,17 +1905,11 @@
   "SearchAncestorNodePerm": "Rechercher simultanément les autorisations sur le nœud actuel et les nœuds ancêtres",
   "SearchConditionsClear": "Effacer",
   "SearchConditionsSave": "Enregistrer",
-  "SearchContainsAllPlaceholder": "Utilisez AND pour exiger toutes les conditions",
-  "SearchContainsAnyPlaceholder": "Mots-clés séparés par des virgules ; résultats contenant au moins un",
   "SearchContainsPlaceholder": "Résultats contenant le mot-clé",
-  "SearchEqualsAnyPlaceholder": "Mots-clés séparés par des virgules ; correspondance exacte avec l'un",
   "SearchExactPlaceholder": "Correspondance exacte du mot-clé",
   "SearchMultipleValuesPlaceholder": "Séparez plusieurs valeurs par des virgules",
   "SearchOperatorContains": "Contient",
-  "SearchOperatorContainsAll": "Contient tous",
-  "SearchOperatorContainsAny": "Contient au moins un",
   "SearchOperatorEquals": "Égal à",
-  "SearchOperatorEqualsAny": "Égal à l'un de",
   "SearchOperatorStartsWith": "Préfixe",
   "SearchOperatorTitle": "Opérateur",
   "SearchPresetNamePlaceholder": "Nommer cette recherche rapide",
@@ -5846,7 +5840,6 @@
   "LabelFilterSearch": "Rechercher un nom ou une valeur d’étiquette",
   "MoreSearch": "Plus d’options de recherche",
   "SearchHintAnd": "et",
-  "SearchAsText": "Recherche littérale",
   "SearchInvalidFieldChoice": "Choisissez une valeur valide pour « {field} »",
   "QuickFilterHelp": {
     "UserInvalid": "Utilisateurs désactivés ou dont le compte a expiré. Un mot de passe expiré ou une connexion bloquée ne suffit pas à invalider le compte",
@@ -5976,7 +5969,14 @@
     "AddAccount": "Ajouter un compte",
     "ActionFailed": "Échec de l’action"
   },
-  "FuzzySearch": "Recherche approximative",
-  "SearchByCondition": "Recherche avec filtres",
-  "SearchAsTextHint": "Effectuez une recherche approximative avec le texte saisi tel quel. Vous pouvez aussi le placer entre guillemets droits."
+  "ListSearchTips": {
+    "Keyword": "Choisissez un champ pour définir un critère ou saisissez un mot-clé et appuyez sur Entrée pour une recherche approximative",
+    "Field": "Choisissez un champ",
+    "Fuzzy": "Saisissez un mot-clé et appuyez sur Entrée pour une recherche approximative",
+    "More": "Saisissez une espace pour ajouter un critère",
+    "Literal": "Pour rechercher le texte tel quel, placez-le entre guillemets simples ou doubles",
+    "Help": "{more}. {literal}"
+  },
+  "SearchOperatorExcludeEquals": "N’est pas égal à",
+  "SearchOperatorExcludeContains": "Ne contient pas"
 }

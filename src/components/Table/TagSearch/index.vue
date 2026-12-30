@@ -4,7 +4,6 @@
     :schema="editorSchema"
     :conditions="conditionItems"
     :apply-draft="handleConfirm"
-    :describe-draft="describeDraft"
     :search-config="searchConfig"
     :field-menu-class="fieldMenuClass"
     :align-field-menu-right="alignFieldMenuRight"
@@ -16,12 +15,10 @@
 
 <script>
 import { isEqual } from 'lodash-es'
-import { searchFieldNames } from '@/utils/vue/searchFieldHint.js'
 import SearchExpression from './SearchExpression.vue'
 import { compileAlternatives } from './logic'
 import { fieldKey, lookupOperator, operators } from './fields'
 import {
-  describeExpression,
   displayOption,
   keywordBatches,
   quotedKeyword,
@@ -505,20 +502,6 @@ export default {
         label: display?.label || this.editorSchema?.labels.get(key) || field?.label || '',
         valueLabel: choice || (choiceField?.catalogue && labels.every(Boolean)) ? labels : []
       }
-    },
-    describeDraft(conditions) {
-      // Use the same field labels, choices and operators as the applied chips.
-      const tags = []
-      for (const condition of conditions) {
-        const tag = this.normalizeTag(condition)
-        if (!tag) return
-        if (tag.node) {
-          const node = this.nodeField?.children.find((item) => item.id === tag.node.id)
-          tag.treeTitle = node?.path || tag.node.name
-        }
-        tags.push(tag)
-      }
-      return describeExpression(tags, this.$t, searchFieldNames(this.searchConfig.fields))
     },
     canApplyConditions(conditions) {
       const fields = new Map(this.options.map((field) => [field.value, field]))

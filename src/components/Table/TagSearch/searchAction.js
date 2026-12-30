@@ -1,4 +1,4 @@
-import { quotedKeyword, tokenize } from './expression.js'
+import { quotedInput, tokenize } from './expression.js'
 
 // A menu selection (including Enter or Tab) confirms the syntax already in
 // the draft. Keep fields and joins separate so editing a value or deleting
@@ -76,7 +76,7 @@ function containsSyntax(raw, tokens, start, end) {
     tokens.highlights.some(
       (part) => part.type !== 'value' && part.start >= start && part.end <= end
     ) ||
-    (raw.includes('|') && quotedKeyword(raw) == null) ||
+    (raw.includes('|') && quotedInput(raw) == null) ||
     raw === '-' ||
     raw === '^'
   )

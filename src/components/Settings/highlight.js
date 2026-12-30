@@ -22,8 +22,9 @@ function leadingIcon(label) {
   }
 }
 
-function prepareSweep(label) {
+function prepareSweep(parts) {
   // Labels can fill a whole card or include a help icon. Trace only the visible text.
+  const label = parts.at(-1)
   const text = [...label.childNodes].find(
     (node) => node.nodeType === Node.TEXT_NODE && node.data.trim()
   )
@@ -34,13 +35,20 @@ function prepareSweep(label) {
   } else {
     range.selectNodeContents(label)
   }
-  const bounds = label.getBoundingClientRect()
+  // WebKit cannot clip a common heading background to text inside a button.
+  // Paint the same band on each piece, measured from the start of the path.
+  const boxes = parts.map((part) => part.getBoundingClientRect())
+  const bounds = boxes.at(-1)
   const content = range.getBoundingClientRect()
-  const start = Math.max(0, content.left - bounds.left)
-  const end = Math.min(bounds.width, content.right - bounds.left)
-  label.style.setProperty('--settings-sweep-start', `${start}px`)
-  label.style.setProperty('--settings-sweep-end', `${end}px`)
-  return `${Math.max(0, end - start) / SWEEP_PIXELS_PER_SECOND}s`
+  const start = parts.length > 1 ? boxes[0].left : Math.max(bounds.left, content.left)
+  const end = Math.min(bounds.right, content.right)
+  const duration = `${Math.max(0, end - start) / SWEEP_PIXELS_PER_SECOND}s`
+  parts.forEach((part, index) => {
+    part.style.setProperty('--settings-sweep-start', `${start - boxes[index].left}px`)
+    part.style.setProperty('--settings-sweep-end', `${end - boxes[index].left}px`)
+    part.style.setProperty('--settings-sweep-duration', duration)
+  })
+  return duration
 }
 
 export function clearSettingHighlight() {
@@ -63,15 +71,21 @@ export function highlightSetting(element, router) {
   // Element Plus rewrites a tab's class list when it receives focus.
   const label = element.querySelector('.tab-page-label, .page-title-wrap') || element
   const icon = leadingIcon(label)
-  const duration = prepareSweep(label)
-  label.style.setProperty('--settings-sweep-duration', duration)
+  const path = label.closest('.page-title-path')
+  const prefix =
+    path?.querySelectorAll(':scope > :is(.page-title-parent, .page-title-separator)') || []
+  const parts = [...prefix, label]
+  const duration = prepareSweep(parts)
   label.setAttribute('data-settings-highlight', '')
+  for (const part of prefix) part.setAttribute('data-settings-highlight-prefix', '')
   if (icon) {
     icon.style.setProperty('--settings-sweep-duration', duration)
     icon.setAttribute('data-settings-highlight-icon', '')
   }
   const animations = [
-    label.getAnimations().find((a) => a.animationName === 'settings-label-sweep'),
+    ...parts.map((part) =>
+      part.getAnimations().find((a) => a.animationName === 'settings-label-sweep')
+    ),
     icon?.firstElementChild.getAnimations().find((a) => a.animationName === 'settings-icon-flash')
   ].filter(Boolean)
   const controller = new AbortController()
@@ -89,13 +103,16 @@ export function highlightSetting(element, router) {
     icon?.removeAttribute('data-settings-highlight-icon')
     icon?.style.removeProperty('--settings-sweep-duration')
     label.removeAttribute('data-settings-highlight')
-    label.style.removeProperty('--settings-sweep-start')
-    label.style.removeProperty('--settings-sweep-end')
-    label.style.removeProperty('--settings-sweep-duration')
+    for (const part of prefix) part.removeAttribute('data-settings-highlight-prefix')
+    for (const part of parts) {
+      part.style.removeProperty('--settings-sweep-start')
+      part.style.removeProperty('--settings-sweep-end')
+      part.style.removeProperty('--settings-sweep-duration')
+    }
   }
 
   function dismissOutside(event) {
-    if (element.contains(event.target) || icon?.contains(event.target)) return
+    if ((path || element).contains(event.target) || icon?.contains(event.target)) return
     // Keep the marker through pointerdown so the matching outline click can replay it.
     const button = event.target.closest('.settings-form-outline button')
     const headingId = button?.getAttribute('aria-controls')

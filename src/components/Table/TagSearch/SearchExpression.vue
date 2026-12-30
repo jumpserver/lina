@@ -26,12 +26,14 @@
       />
       <input
         ref="input"
+        type="search"
         :value="draft"
         :placeholder="keywordHint || $t('Search')"
         :aria-label="$t('Search')"
         :aria-description="$t('SearchShortcutPlaceholder')"
-        :aria-expanded="open"
-        :aria-controls="open ? menuId : undefined"
+        :aria-describedby="open && menuTip ? menuId + '-tip' : undefined"
+        :aria-expanded="open && suggestions.length > 0"
+        :aria-controls="open && suggestions.length ? menuId : undefined"
         :aria-activedescendant="open && focusedIndex >= 0 ? menuId + '-' + focusedIndex : undefined"
         :aria-invalid="!!error"
         :aria-errormessage="open && error ? menuId + '-error' : undefined"
@@ -42,6 +44,7 @@
         autocomplete="off"
         spellcheck="false"
         enterkeyhint="search"
+        @mousedown.left="onEditorMouseDown"
         @focus="onFocus"
         @blur="onBlur"
         @beforeinput="onBeforeInput"
@@ -70,38 +73,56 @@
     <Teleport to="body">
       <div
         v-if="open"
-        :id="menuId"
         ref="menu"
         data-tooltip-boundary="right"
         tabindex="-1"
         :class="[
           'tag-search-field-popper',
           fieldMenuClass,
-          { 'is-keyboard': active >= 0, 'is-operator': ['mode', 'join'].includes(items[0]?.kind) }
+          { 'is-keyboard': active >= 0, 'is-operator': suggestions[0]?.kind === 'mode' }
         ]"
         :style="position"
-        :role="items.length ? 'listbox' : undefined"
-        :aria-label="items[0]?.kind === 'mode' ? $t('SearchOperatorTitle') : $t('Search')"
         @mousedown="onMenuMouseDown"
         @blur="onBlur"
         @keydown.esc="onKey"
       >
+        <div v-if="menuTip" class="search-tip">
+          <span :id="menuId + '-tip'">{{ menuTip.label }}</span>
+          <el-tooltip
+            v-if="menuTip.help"
+            :disabled="!$hideButtonTooltips"
+            :content="menuTip.help"
+            trigger="click"
+            placement="bottom"
+            :show-after="0"
+            :show-arrow="false"
+            :persistent="false"
+            popper-class="table-overflow-tooltip"
+          >
+            <button
+              v-button-tooltip="menuTip.help"
+              type="button"
+              class="page-help-toggle"
+              tabindex="-1"
+              :aria-label="$t('GlobalSearch.SearchTips')"
+              :aria-description="menuTip.help"
+            >
+              <svg-icon icon-class="page-info" />
+            </button>
+          </el-tooltip>
+        </div>
+        <div v-if="error" :id="menuId + '-error'" class="search-error" role="alert">
+          {{ $tooltipText(error) }}
+        </div>
         <div
-          v-for="region in menuRegions"
-          :key="region.kind"
-          :class="region.kind"
-          role="presentation"
+          v-if="suggestions.length"
+          :id="menuId"
+          class="suggestion-scroll"
+          role="listbox"
+          :aria-label="suggestions[0].kind === 'mode' ? $t('SearchOperatorTitle') : $t('Search')"
         >
-          <template v-if="region.kind === 'suggestion-scroll'">
-            <div v-if="error" :id="menuId + '-error'" class="search-error" role="alert">
-              {{ $tooltipText(error) }}
-            </div>
-            <div v-else-if="choiceStatus" class="heading" role="status">
-              {{ choiceStatus }}
-            </div>
-          </template>
           <div
-            v-for="section in region.sections"
+            v-for="section in menuSections"
             :key="section.kind"
             class="suggestion-group"
             :class="{ 'join-options': section.kind === 'join' }"
@@ -121,14 +142,11 @@
                 'is-field': item.kind === 'field'
               }"
               :aria-selected="!!item.selected"
-              :aria-keyshortcuts="item.shortcut"
-              :aria-description="item.meaning || item.description"
-              v-button-tooltip.verbatim="
-                item.verbatim ? item.description : $tooltipText(item.description)
-              "
+              :aria-description="item.description"
+              v-button-tooltip="item.description"
               @pointermove="pointOption(section.offset + i, $event)"
               @pointerleave="pointed = -1"
-              @click.stop="choose(item)"
+              @click.stop="onOptionClick(item)"
             >
               <span class="suggestion-title">
                 <PlatformIcon
@@ -154,16 +172,13 @@
                   class="suggestion-icon"
                   :class="{
                     'field-icon': item.kind === 'field',
-                    'choice-icon': item.kind === 'choice',
-                    'keyword-icon': item.kind === 'keyword'
+                    'choice-icon': item.kind === 'choice'
                   }"
                   aria-hidden="true"
                 />
-                <span
-                  v-button-tooltip.overflow.verbatim="item.kind === 'keyword' ? null : item.label"
-                  class="label"
-                  >{{ item.label }}</span
-                >
+                <span v-button-tooltip.overflow.verbatim="item.label" class="label">{{
+                  item.label
+                }}</span>
               </span>
               <span
                 v-if="showSearchFieldKeys && item.kind === 'field' && item.label !== item.value"
@@ -171,10 +186,6 @@
                 class="key"
                 >{{ item.value }}</span
               >
-              <span v-if="item.shortcut" class="search-keys" aria-hidden="true">
-                <kbd v-if="item.modifier">{{ item.modifier }}</kbd>
-                <kbd class="enter-key"><svg-icon icon-class="key-enter" /></kbd>
-              </span>
             </button>
           </div>
         </div>
@@ -194,7 +205,7 @@ import settings from '@/settings'
 import { clearSearchShortcut, literalSearchShortcut } from '@/components/Settings/searchShortcut'
 import { SUGGESTION_LIMIT } from '../AutoDataSearch/nameOptions'
 import { choiceIcon, choiceLogo, fieldIcon } from './fieldIcon'
-import { groupDraft, joinAtCaret } from './logic'
+import { expressionLogic, groupDraft, joinAtCaret } from './logic'
 import { confirmedSyntax, replaceSyntax, searchAction, trackInput } from './searchAction'
 import {
   canOr,
@@ -202,6 +213,7 @@ import {
   choiceFor,
   fieldSyntax,
   formatExpression,
+  hasOpenKeywordQuote,
   isChoice,
   matchIcons,
   matchingModes,
@@ -215,7 +227,6 @@ const props = defineProps({
   schema: { type: Object, required: true },
   conditions: { type: Array, required: true },
   applyDraft: { type: Function, required: true },
-  describeDraft: { type: Function, required: true },
   searchConfig: { type: Object, required: true },
   fieldMenuClass: { type: String, default: '' },
   alignFieldMenuRight: Boolean
@@ -238,7 +249,6 @@ const dismissed = ref(false)
 const active = ref(-1)
 const pointed = ref(-1)
 const error = ref('')
-const loadingChoices = ref(false)
 const editing = ref(null)
 const acceptedPrefix = ref(-1)
 const typedPrefix = ref(false)
@@ -254,13 +264,12 @@ const keywordHint = computed(() => {
   if (!focused.value || draft.value || composing.value || !keywordFields.value.length) return ''
   return searchFieldHint(keywordFields.value)
 })
-const keywordDescription = computed(() =>
-  keywordFields.value.length ? searchFieldHint(keywordFields.value, Infinity) : undefined
-)
-const parsed = computed(() => tokenize(draft.value, props.schema))
+function tokenizeDraft(text) {
+  return tokenize(text, props.schema, { keywordOnly: hasOpenKeywordQuote(text) })
+}
+const parsed = computed(() => tokenizeDraft(draft.value))
 
 const painted = computed(() => {
-  if (literalPreview.value) return [{ start: 0, type: 'value', text: draft.value }]
   const parts = []
   let start = 0
   for (const range of parsed.value.highlights) {
@@ -285,6 +294,25 @@ const context = computed(() => {
   return { ...clause, term, raw, pos }
 })
 
+// A new outer OR distributes over an entire AND group. Every member
+// of that group must be eligible for a cross-field OR.
+const supportsOuterOr = computed(() => parsed.value.clauses.every((clause) => clause.field.allowOr))
+
+// A typed join may bypass the list of supported operators. Don't offer
+// another value or fetch remote suggestions for a relation that cannot run.
+const invalidJoin = computed(() => {
+  const { term, field, mode } = context.value
+  const { blocks, joins } = parsed.value
+  const { error: issue } = parseExpression(draft.value, props.schema)
+  if (issue === 'SearchUnsupportedAnd') return true
+  const outerOr = blocks && joins.some((join) => !join.block && join.value === 'OR')
+  return (
+    (term.or && !field.allowOr && !canOr(field, mode)) ||
+    (outerOr && !supportsOuterOr.value) ||
+    (issue === 'SearchUnsupportedOr' && !term.or)
+  )
+})
+
 // The tokenizer resolves the comparison for exclusions before lookup.
 // A plain colon on a positive exact-only field still needs confirmation.
 function exactSource({ field, mode, symbol }) {
@@ -297,29 +325,38 @@ function exactSource({ field, mode, symbol }) {
     return field.catalogue
   }
 }
-const catalogue = computed(() => {
-  const { pos, valueStart, raw, term, field } = context.value
-  if (!focused.value || dismissed.value || composing.value || pos < valueStart) return
-  const source = exactSource(context.value)
-  if (!source || field.exclude) return source
-  // Selecting a field with an exclusion alternative can prefill "=" while
-  // the operator menu is still open. Wait for the user's choice.
+// A leading minus already picks the only comparison on exact-only
+// exclusions with a value list. Go straight to the choices in that case.
+const choosingMode = computed(() => {
+  const { field, mode, symbol, term, raw, terms, valueStart } = context.value
   if (
-    !raw &&
-    !term.or &&
-    !typedPrefix.value &&
-    acceptedPrefix.value !== valueStart &&
-    canExclude(field)
+    field.value === 'search' ||
+    term.or ||
+    raw ||
+    terms.length !== 1 ||
+    acceptedPrefix.value === valueStart
+  ) {
+    return false
+  }
+  if (field.exclude && mode === 'exact' && (isChoice(field) || field.catalogue)) {
+    return matchingModes(field).length > 1
+  }
+  // Only a typed "=" skips the menu for a positive catalogue lookup.
+  return !(field.catalogue && typedPrefix.value && symbol === '=')
+})
+const catalogue = computed(() => {
+  const { pos, valueStart, field } = context.value
+  if (
+    !focused.value ||
+    dismissed.value ||
+    composing.value ||
+    pos < valueStart ||
+    invalidJoin.value
   ) {
     return
   }
-  return source
-})
-const emptySuggestions = computed(() => {
-  const source = catalogue.value
-  return (
-    source && !source.pending && !source.denied && source.keyword != null && !source.items.length
-  )
+  if (choosingMode.value && canExclude(field)) return
+  return exactSource(context.value)
 })
 let suggestionTimer
 watch([catalogue, () => context.value.raw], ([source, raw], [previous]) => {
@@ -350,13 +387,11 @@ function cancelLookup() {
   clearTimeout(lookupTimer)
   pending?.abort()
   pending = null
-  loadingChoices.value = false
 }
 async function lookup(field, keyword) {
   cancelLookup()
   const controller = new AbortController()
   pending = controller
-  loadingChoices.value = !field.tree
   try {
     const available = await field.search(keyword, controller.signal)
     return available !== false && !controller.signal.aborted
@@ -373,6 +408,7 @@ watch([draft, caret, focused, dismissed, composing], () => {
   const { field, raw } = context.value
   if (
     !field.search ||
+    invalidJoin.value ||
     !raw ||
     !focused.value ||
     dismissed.value ||
@@ -388,74 +424,108 @@ function fieldLabel(key) {
   return props.schema.labels.get(key) || key
 }
 
-function fieldPrefix(key, symbol = props.schema.defaultSymbols.get(key), label = fieldLabel(key)) {
-  const excluded = symbol === '-'
-  const { prefix, separator } = fieldSyntax(
-    excluded ? props.schema.defaultSymbols.get(key) : symbol,
-    excluded
-  )
+function displayLabel(field) {
+  return field.displayName ? field.label : fieldLabel(field.value)
+}
+
+function fieldPrefix(
+  key,
+  symbol = props.schema.defaultSymbols.get(key),
+  label = fieldLabel(key),
+  excluded = false
+) {
+  const { prefix, separator } = fieldSyntax(symbol, excluded)
   return prefix + label + separator
 }
 
 function canExclude(field) {
   return field.allowExclude !== false && props.schema.pairs.has(field.value)
 }
-const hasExcludableFields = computed(() => props.schema.fields.some(canExclude))
+// Mirror the parser's repeat rule. An exact-only field already used in
+// this AND group cannot be added twice. OR siblings are independent.
+const singleUseKeys = computed(() => {
+  const used = new Set()
+  const { clauses } = parsed.value
+  const { logic } = expressionLogic(parsed.value)
+  if (!logic) return used
+  for (const [i, clause] of clauses.entries()) {
+    const { field, mode, start } = clause
+    const { block, inner, outer } = logic[i]
+    if (start >= caret.value || inner === 'OR') continue
+    if (outer === 'OR' && block !== context.value.block) continue
+    if (!canRepeat(field, mode)) used.add(field.value)
+  }
+  return used
+})
 
-function fieldItems(word, previous, { append = false, afterOr = false } = {}) {
+function availableForAnd(field) {
+  return (
+    !singleUseKeys.value.has(field.value) ||
+    matchingModes(field).some(({ operator }) => canRepeat(field, operator))
+  )
+}
+
+function excludable(field) {
+  if (!canExclude(field)) return false
+  const reverse = props.schema.pairs.get(field.value)
+  return (
+    !singleUseKeys.value.has(reverse) ||
+    availableForAnd(props.schema.names.get(reverse.toLowerCase()))
+  )
+}
+
+function excludeOption() {
+  return {
+    kind: 'join',
+    label: i18n.t('SearchJoinExclude'),
+    icon: 'action-remove',
+    value: 'EXCLUDE'
+  }
+}
+
+function fieldItems(word, previous, afterOr = false) {
   const negative = word.startsWith('-')
   const prefix = word.startsWith('^')
-  const required = joinAtCaret(parsed.value, caret.value)
-  const nextJoin = required || 'AND'
   let available = props.schema.fields
-  if (afterOr || (append && nextJoin === 'OR')) {
+  if (afterOr) {
     available = previous.field.allowOr
       ? available.filter((field) => field.allowOr)
       : [previous.field]
+  } else if (previous && !negative) {
+    available = available.filter(availableForAnd)
   }
-  if (negative) {
-    available = available.filter(canExclude)
-    word = word.slice(1)
-  }
+  if (negative) word = word.slice(1)
   if (prefix) {
     available = available.filter((field) =>
       matchingModes(field).some((item) => item.symbol === '^')
     )
     word = word.slice(1)
   }
-  if (append && !word && !negative && !prefix) available = []
-  const fields = available
-    .map((field) => ({
+  const items = []
+  let showExclude = false
+  for (const field of available) {
+    const reverse = props.schema.pairs.get(field.value)
+    const allowExclude =
+      !prefix &&
+      excludable(field) &&
+      (!afterOr || (previous.field.allowOr && props.schema.byKey.get(reverse)?.allowOr))
+    if (negative && !allowExclude) continue
+    const item = {
       kind: 'field',
-      label: field.displayName ? field.label : fieldLabel(field.value),
-      value: negative ? props.schema.pairs.get(field.value) : field.value,
+      label: displayLabel(field),
+      value: negative ? reverse : field.value,
       icon: fieldIcon(field),
       description: field.helpText,
-      symbol: negative ? '-' : prefix ? '^' : field.defaultSymbol,
-      appendTo: append ? previous : undefined,
-      nextJoin,
+      symbol: negative ? undefined : prefix ? '^' : field.defaultSymbol,
+      excluded: negative,
       afterOr
-    }))
-    .filter((item) => matches(item, word))
-  if (negative || prefix) return fields
-  // AND and OR need a completed left operand. EXCLUDE can start a field.
-  const joins = append ? joinItems(previous.field, previous.mode) : []
-  if (hasExcludableFields.value && !afterOr && (!append || nextJoin !== 'OR')) {
-    joins.push({
-      kind: 'join',
-      label: i18n.t('SearchJoinExclude'),
-      description: i18n.t('SearchOperatorExclude'),
-      icon: 'action-remove',
-      value: 'EXCLUDE'
-    })
+    }
+    if (!matches(item, word)) continue
+    items.push(item)
+    if (allowExclude) showExclude = true
   }
-  return [
-    ...fields,
-    ...joins
-      .filter((item) => !required || item.value === required || item.value === 'EXCLUDE')
-      .filter((item) => matches(item, word))
-      .map((item) => ({ ...item, previous: append ? previous : null }))
-  ]
+  if (!negative && showExclude) items.push(excludeOption())
+  return items
 }
 
 function matches(item, word) {
@@ -464,41 +534,91 @@ function matches(item, word) {
   )
 }
 
-function joinItems(field, mode) {
+const availableJoins = computed(() => {
+  const { field, mode, pos, closeAt } = context.value
+  const required = joinAtCaret(parsed.value, pos)
   const results = []
-  if (props.schema.fields.length || canRepeat(field, mode)) {
-    const all = mode === 'icontains' && canRepeat(field, mode)
+  if (
+    required !== 'OR' &&
+    (props.schema.fields.some(availableForAnd) || canRepeat(props.schema.keyword, 'icontains'))
+  ) {
     results.push({
       kind: 'join',
       label: i18n.t('SearchJoinAnd'),
-      meaning: i18n.t('SearchOperatorContainsAll'),
-      description: all ? i18n.t('SearchContainsAllPlaceholder') : undefined,
       icon: 'search-and',
       value: 'AND'
     })
   }
-  if (canOr(field, mode) || field.allowOr) {
+  const { blocks, joins } = parsed.value
+  const outerOr = blocks
+    ? closeAt != null && closeAt < pos && !joins.some((join) => !join.block)
+    : joins.some((join) => join.value === 'AND')
+  if (
+    required !== 'AND' &&
+    (outerOr ? supportsOuterOr.value : canOr(field, mode) || field.allowOr)
+  ) {
     results.push({
       kind: 'join',
       label: i18n.t('SearchJoinOr'),
-      meaning:
-        mode === 'exact' ? i18n.t('SearchOperatorEqualsAny') : i18n.t('SearchOperatorContainsAny'),
-      description:
-        mode === 'exact'
-          ? i18n.t('SearchEqualsAnyPlaceholder')
-          : i18n.t('SearchContainsAnyPlaceholder'),
       icon: 'search-or',
       value: 'OR'
     })
   }
+  if (required !== 'OR' && props.schema.fields.some(excludable)) {
+    results.push(excludeOption())
+  }
   return results
+})
+
+const modeLabels = computed(() => ({
+  icontains: i18n.t('SearchOperatorContains'),
+  exact: i18n.t('SearchOperatorEquals'),
+  startswith: i18n.t('SearchOperatorStartsWith')
+}))
+
+const modeDescriptions = computed(() => ({
+  icontains: i18n.t('SearchContainsPlaceholder'),
+  exact: i18n.t('SearchExactPlaceholder'),
+  startswith: i18n.t('SearchStartsWithPlaceholder')
+}))
+
+const exclusionOptions = computed(() => ({
+  exact: {
+    label: i18n.t('SearchOperatorExcludeEquals'),
+    icon: matchIcons.excludeExact
+  },
+  icontains: {
+    label: i18n.t('SearchOperatorExcludeContains'),
+    icon: matchIcons.excludeContains
+  }
+}))
+
+function exclusionModes(field, mode) {
+  if (!canExclude(field)) return []
+  const reverse = field.exclude
+    ? field
+    : props.schema.byKey.get(props.schema.pairs.get(field.value))
+  // The reverse filter can have different lookups from the positive field.
+  return matchingModes(reverse)
+    .filter(({ operator }) => exclusionOptions.value[operator])
+    .map(({ symbol, operator }) => ({
+      ...exclusionOptions.value[operator],
+      kind: 'mode',
+      field: reverse,
+      value: '!' + symbol,
+      symbol,
+      excluded: true,
+      selected: !!field.exclude && mode === operator
+    }))
 }
 
 const suggestions = computed(() => {
   if (!focused.value || composing.value || dismissed.value || error.value) return []
+  if (hasOpenKeywordQuote(draft.value)) return []
   const { start, field, valueStart, raw, pos, end, mode, terms, term, closeAt } = context.value
   const keyword = field.value === 'search'
   if (pos < valueStart) return fieldItems(draft.value.slice(start, pos))
+  if (invalidJoin.value) return []
   const startingField = keyword && terms.length === 1
   const previous = startingField && parsed.value.clauses.findLast((clause) => clause.end < start)
   if (startingField && (!raw || !/\s/u.test(draft.value[pos - 1]))) {
@@ -507,26 +627,19 @@ const suggestions = computed(() => {
     if (matches.length || !raw) return matches
   }
 
-  // A completed value stays quiet until a space. A partial next word narrows
-  // both the fields and the available joins without becoming part of the value.
+  // A space after a complete condition opens only its possible continuations.
+  // Field and value suggestions resume once the join is in the expression.
   if (raw && (pos === draft.value.length || pos === closeAt)) {
     const tail = draft.value.slice(term.textStart, pos)
-    const ending = /\s$/u.test(tail)
-    if (ending || !choiceFor(field, raw)) {
-      const from = Math.max(term.textStart, pos - props.schema.keyLengths[0] - 1)
-      for (const space of draft.value.slice(from, pos).matchAll(/\s+/gu)) {
-        const at = from + space.index
-        const word = draft.value.slice(at + space[0].length, pos)
-        if (ending && word) continue
-        const results = fieldItems(
-          word,
-          { field, mode, end: at, valueStart, closeAt },
-          { append: true }
-        )
-        const completed = draft.value.slice(0, at) + (closeAt === pos ? ')' : '')
-        if (results.length && !parseExpression(completed, props.schema).error) {
-          return results
-        }
+    const next = /\s(\S*)$/u.exec(tail)
+    if (next && (!next[1] || !choiceFor(field, raw))) {
+      const at = term.textStart + next.index
+      const joins = availableJoins.value.filter((item) =>
+        item.value.startsWith(next[1].toUpperCase())
+      )
+      const completed = draft.value.slice(0, at) + (closeAt === pos ? ')' : '')
+      if (joins.length && !parseExpression(completed, props.schema).error) {
+        return joins.map((item) => ({ ...item, at }))
       }
     }
   }
@@ -541,64 +654,33 @@ const suggestions = computed(() => {
     acceptedPrefix.value !== term.start &&
     (field.allowOr || (!keyword && canOr(field, mode)))
   ) {
-    const candidates = fieldItems(
-      raw,
-      { field, mode, end: term.start - 2, valueStart },
-      { afterOr: true }
-    )
+    const candidates = fieldItems(raw, context.value, true)
     if (!raw || (candidates.length && !choiceFor(field, raw))) {
       if ((!isChoice(field) && !field.catalogue) || !canOr(field, mode)) return candidates
-      alternatives = candidates.filter((item) => item.kind === 'field')
+      alternatives = candidates
     }
   }
-  const modeSelected =
-    field.catalogue &&
-    (field.exclude || (typedPrefix.value && (context.value.symbol !== ':' || mode !== 'exact')))
-  if (
-    !keyword &&
-    !term.or &&
-    !raw &&
-    terms.length === 1 &&
-    acceptedPrefix.value !== valueStart &&
-    !modeSelected
-  ) {
-    const counterpart = field.allowExclude !== false && props.schema.pairs.get(field.value)
-    const excludeMode = counterpart && {
-      kind: 'mode',
-      label: i18n.t('SearchOperatorExclude'),
-      icon: matchIcons.exclude,
-      value: '-',
-      field: field.exclude ? field : props.schema.names.get(counterpart.toLowerCase()),
-      selected: !!field.exclude
-    }
-    // A leading minus fixes the mode until the user removes it.
-    if (excludeMode?.selected) return [excludeMode]
+  if (choosingMode.value) {
+    const exclusions = exclusionModes(field, mode)
+    if (field.exclude && exclusions.length) return exclusions
     const modes = matchingModes(field)
     // Keep a manually typed colon editable, even for exact-only fields.
     // Selecting the suggested operator is the only action that rewrites it.
-    const typedColon = context.value.symbol === ':' && mode === 'exact'
-    if (counterpart || (!isChoice(field) && (modes.length > 1 || typedColon))) {
-      const labels = {
-        icontains: i18n.t('SearchOperatorContains'),
-        exact: i18n.t('SearchOperatorEquals'),
-        startswith: i18n.t('SearchOperatorStartsWith')
-      }
-      const descriptions = {
-        icontains: i18n.t('SearchContainsPlaceholder'),
-        exact: i18n.t('SearchExactPlaceholder'),
-        startswith: i18n.t('SearchStartsWithPlaceholder')
-      }
+    if (
+      exclusions.length ||
+      (!isChoice(field) && (modes.length > 1 || context.value.symbol === ':'))
+    ) {
       const options = modes.map((item) => ({
         kind: 'mode',
-        label: labels[item.operator],
+        label: modeLabels.value[item.operator],
         value: item.symbol,
-        description: descriptions[item.operator],
+        description: modeDescriptions.value[item.operator],
         selected: item.operator === mode,
         field,
         icon: matchIcons[item.operator]
       }))
-      if (excludeMode) options.push(excludeMode)
-      const order = [':', '-', '^', '=']
+      options.push(...exclusions)
+      const order = [':', '!:', '!=', '^', '=']
       return options.sort((a, b) => order.indexOf(a.value) - order.indexOf(b.value))
     }
   }
@@ -654,58 +736,9 @@ const suggestions = computed(() => {
   return results.concat(alternatives)
 })
 
-const choiceStatus = computed(() => {
-  if (suggestions.value.length) return ''
-  if (loadingChoices.value) return i18n.t('Loading')
-  return emptySuggestions.value ? i18n.t('NoData') : ''
-})
-
-const keywordAction = computed(() => {
-  const action = searchAction(draft.value, parsed.value, props.schema, syntax.value, caret.value)
-  if (!action) return
-  const { literal } = action
-  const description = literal
-    ? [
-        props.describeDraft([{ key: 'search', literal: true, value: draft.value }]),
-        i18n.t('SearchAsTextHint')
-      ]
-        .filter(Boolean)
-        .join('\n')
-    : keywordDescription.value
-  return {
-    kind: 'keyword',
-    ...action,
-    icon: literal ? 'search-literal' : 'search-fuzzy',
-    label: literal ? i18n.t('SearchAsText') : i18n.t('FuzzySearch'),
-    modifier: literal ? literalSearchShortcut.modifier : undefined,
-    shortcut: literal ? literalSearchShortcut.aria : 'Enter',
-    description
-  }
-})
-
-// Keep both submission choices in the same list. Their positions must not
-// change as the user moves the pointer or navigates with the arrow keys.
-const conditionAction = computed(() => {
-  if (!keywordAction.value?.literal || error.value || choiceStatus.value) return
-  const { conditions, error: issue } = parseExpression(draft.value, props.schema)
-  if (issue) return
-  return {
-    kind: 'keyword',
-    value: draft.value,
-    icon: 'search-condition',
-    label: i18n.t('SearchByCondition'),
-    description: props.describeDraft(conditions),
-    verbatim: true,
-    shortcut: 'Enter'
-  }
-})
-
-const items = computed(() => {
-  const rows = suggestions.value
-  if (!focused.value || composing.value || dismissed.value || !keywordAction.value) return rows
-  if (conditionAction.value) return [...rows, conditionAction.value, keywordAction.value]
-  return [...rows, keywordAction.value]
-})
+const keywordAction = computed(() =>
+  searchAction(draft.value, parsed.value, props.schema, syntax.value, caret.value)
+)
 
 // Opening a menu under a stationary pointer must not intercept Enter.
 function pointOption(index, event) {
@@ -716,39 +749,61 @@ function pointOption(index, event) {
 
 const focusedIndex = computed(() => {
   if (active.value >= 0) return active.value
-  if (['mode', 'join'].includes(items.value[pointed.value]?.kind)) return pointed.value
-  return items.value.findIndex((item) => item.kind === 'mode' && item.selected)
+  if (['mode', 'join'].includes(suggestions.value[pointed.value]?.kind)) return pointed.value
+  return suggestions.value.findIndex((item) => item.kind === 'mode' && item.selected)
 })
 
-// Previewing with the pointer must not change the default Enter action.
-const literalPreview = computed(() => {
-  const index = active.value >= 0 ? active.value : pointed.value
-  return index >= 0 && open.value && items.value[index]?.literal === true
-})
-
-// Keyboard navigation uses one option list, but only the suggestions scroll.
-const menuRegions = computed(() => {
-  const options = []
-  const footer = []
-  for (const [offset, item] of items.value.entries()) {
-    const groups = item.kind === 'keyword' ? footer : options
-    const kind = item.literal ? 'literal' : item.kind
-    if (groups.at(-1)?.kind !== kind) groups.push({ kind, offset, rows: [] })
+const enterItem = computed(() => suggestions.value[focusedIndex.value])
+const menuSections = computed(() => {
+  const groups = []
+  for (const [offset, item] of suggestions.value.entries()) {
+    if (groups.at(-1)?.kind !== item.kind) groups.push({ kind: item.kind, offset, rows: [] })
     groups.at(-1).rows.push(item)
   }
-  const regions = []
-  if (options.length || error.value || choiceStatus.value) {
-    regions.push({ kind: 'suggestion-scroll', sections: options })
-  }
-  if (footer.length) regions.push({ kind: 'suggestion-footer', sections: footer })
-  return regions
+  return groups
 })
+
+const menuTip = computed(() => {
+  if (!focused.value || error.value) return
+  if (draft.value) {
+    const { field, mode, raw } = context.value
+    if (field.exclude && suggestions.value[0]?.kind === 'choice') {
+      return exclusionOptions.value[mode]
+    }
+    if (raw === '-' && suggestions.value.some((item) => item.kind === 'field' && item.excluded)) {
+      return { label: i18n.t('SearchOperatorExclude') }
+    }
+    return
+  }
+  const { fields, keyword } = props.schema
+  if (keyword.operators.length) {
+    const label = fields.length ? i18n.t('ListSearchTips.Keyword') : i18n.t('ListSearchTips.Fuzzy')
+    const literal = i18n.t('ListSearchTips.Literal')
+    const help = availableJoins.value.length
+      ? i18n.t('ListSearchTips.Help', { more: i18n.t('ListSearchTips.More'), literal })
+      : literal
+    return { label, help }
+  }
+
+  // A field-only search can add a second attribute or reuse a supported mode.
+  const [field] = fields
+  if (!field) return
+  const multiple =
+    fields.length > 1 ||
+    canExclude(field) ||
+    matchingModes(field).some(
+      ({ operator }) => canRepeat(field, operator) || canOr(field, operator)
+    )
+  const label = i18n.t('ListSearchTips.Field')
+  return { label, help: multiple ? i18n.t('ListSearchTips.More') : '' }
+})
+
 const open = computed(
   () =>
     focused.value &&
     !dismissed.value &&
     !composing.value &&
-    (!!error.value || !!choiceStatus.value || items.value.length > 0)
+    (!!error.value || !!menuTip.value || suggestions.value.length > 0)
 )
 watch(
   () => focused.value || !!draft.value,
@@ -757,7 +812,7 @@ watch(
 
 // A fresh result list starts at the top. Wait for the active row and the
 // final popover height before scrolling, including when ↑ reopens the menu.
-watch(items, () => {
+watch(suggestions, () => {
   const list = menu.value?.querySelector('.suggestion-scroll')
   if (list) list.scrollTop = 0
 })
@@ -782,11 +837,27 @@ function updateCaret(show) {
   }
   updateScroll()
 }
+// Mouse focus fires before the browser places the caret. Don't open suggestions
+// for the previous selection while the mouse button is still down.
+let focusFrame
+function onEditorMouseDown() {
+  if (!draft.value || focused.value || focusFrame != null) return
+  focusFrame = requestAnimationFrame(onEditorClick)
+}
+function cancelPendingFocus() {
+  if (focusFrame == null) return
+  cancelAnimationFrame(focusFrame)
+  focusFrame = null
+}
+onBeforeUnmount(cancelPendingFocus)
 function onEditorClick() {
+  cancelPendingFocus()
+  if (document.activeElement !== input.value) return
   acceptedPrefix.value = -1
-  updateCaret(true)
+  onFocus()
 }
 function onFocus() {
+  if (focusFrame != null) return
   focused.value = true
   updateCaret(true)
 }
@@ -795,6 +866,7 @@ function onMenuMouseDown(event) {
   if (!event.target.closest('.button-tooltip')) event.preventDefault()
 }
 function onBlur({ relatedTarget }) {
+  cancelPendingFocus()
   if (relatedTarget && (relatedTarget === menu.value || relatedTarget === input.value)) return
   focused.value = false
   emit('blur')
@@ -808,7 +880,7 @@ function onBeforeInput(event) {
   inputSelection = { start: selectionStart, end: selectionEnd }
   if (event.isComposing || composing.value || !['(', '（'].includes(event.data)) return
   const proposed = value.slice(0, selectionStart) + event.data + value.slice(selectionEnd)
-  if (tokenize(proposed, props.schema).error !== 'SearchNestedGroup') return
+  if (tokenizeDraft(proposed).error !== 'SearchNestedGroup') return
   event.preventDefault()
   dismissed.value = false
   error.value = i18n.t('SearchNestedGroup')
@@ -871,7 +943,7 @@ function setEditing(group) {
 }
 function write(text, pos = text.length) {
   typedPrefix.value = false
-  const grouped = groupDraft(text, tokenize(text, props.schema), pos)
+  const grouped = groupDraft(text, tokenizeDraft(text), pos)
   draft.value = grouped.text
   pos = grouped.start
   syntax.value = confirmedSyntax(draft.value, parsed.value, pos)
@@ -887,23 +959,20 @@ function replace(start, end, value) {
   write(draft.value.slice(0, start) + value + draft.value.slice(end), start + value.length)
 }
 
-function appendClause(previous, pos, join, prefix = '') {
+function appendClause(at, pos, join) {
   // Keep the closing bracket on the same side of the caret. Only a user
   // who moves past it (ArrowRight or ')') starts a sibling group.
-  const before = draft.value.slice(0, previous.end).trimEnd()
-  const next = before + ' ' + join + ' ' + prefix
+  const before = draft.value.slice(0, at).trimEnd()
+  const next = before + ' ' + (join === 'EXCLUDE' ? 'AND -' : join + ' ')
   write(next + draft.value.slice(pos), next.length)
 }
 
 function choose(item) {
-  if (item.kind === 'keyword') return submit(item.value)
   const { start, valueStart, term, end, pos } = context.value
   acceptedPrefix.value = -1
   if (item.kind === 'field') {
-    const prefix = fieldPrefix(item.value, item.symbol, item.label)
-    if (item.appendTo) {
-      appendClause(item.appendTo, pos, item.nextJoin, prefix)
-    } else if (item.afterOr) {
+    const prefix = fieldPrefix(item.value, item.symbol, item.label, item.excluded)
+    if (item.afterOr) {
       const gap = context.value.openAt === term.start - 1 ? '' : ' '
       replace(term.start, pos, gap + prefix)
     } else {
@@ -914,8 +983,9 @@ function choose(item) {
   } else if (item.kind === 'mode') {
     const prefix = fieldPrefix(
       item.field.value,
-      item.value,
-      item.field.displayName ? item.field.label : undefined
+      item.symbol ?? item.value,
+      item.field.displayName ? item.field.label : undefined,
+      item.excluded
     )
     acceptedPrefix.value = start + prefix.length
     replace(start, valueStart, prefix)
@@ -928,14 +998,38 @@ function choose(item) {
         ? ' '
         : draft.value.slice(term.start, term.textStart)
     replace(term.start, term.textStart + term.text.length, space + quoteValue(item.label))
-    if (!item.multiple) return submit()
-  } else if (item.value === 'EXCLUDE') {
-    // Negation belongs to the following field, not to the previous value.
-    if (item.previous) appendClause(item.previous, pos, 'AND', '-')
-    else replace(start, pos, start && context.value.openAt == null ? ' -' : '-')
+  } else if (item.value === 'EXCLUDE' && item.at == null) {
+    // Negate the field being filtered, preserving its prefix and any preceding join.
+    const from = term.or ? term.start : start
+    replace(from, pos, draft.value.slice(from, pos).replace(/^\s*/u, '$&-'))
   } else {
-    appendClause(item.previous, pos, item.value)
+    appendClause(item.at, pos, item.value)
   }
+}
+
+function onOptionClick(item) {
+  choose(item)
+  if (item.kind === 'choice' && !item.multiple) return submit()
+}
+
+function moveSelection(step) {
+  const n = suggestions.value.length
+  if (!n) return
+  const current = focusedIndex.value
+  pointed.value = -1
+  active.value = step === 1 ? (current + 1) % n : current <= 0 ? n - 1 : current - 1
+}
+
+function confirmSelection() {
+  const item = open.value && enterItem.value
+  return item ? choose(item) : submit()
+}
+
+function dismissMenu() {
+  active.value = pointed.value = -1
+  dismissed.value = true
+  input.value.blur()
+  menu.value?.blur()
 }
 
 function onKey(event) {
@@ -956,31 +1050,23 @@ function onKey(event) {
   if (key === 'Escape') {
     event.preventDefault()
     event.stopPropagation()
-    active.value = pointed.value = -1
-    dismissed.value = true
-    event.target.blur()
-    return
+    return dismissMenu()
   }
   if (key === 'ArrowDown' || key === 'ArrowUp') {
     dismissed.value = false
-    const n = items.value.length
-    if (!n) return
+    if (!suggestions.value.length) return
     event.preventDefault()
     event.stopPropagation()
-    const current = focusedIndex.value
-    pointed.value = -1
-    active.value = key === 'ArrowDown' ? (current + 1) % n : current <= 0 ? n - 1 : current - 1
+    moveSelection(key === 'ArrowDown' ? 1 : -1)
   }
   if (key === 'Enter' || (key === 'Tab' && !event.shiftKey && open.value && active.value >= 0)) {
     event.preventDefault()
     event.stopPropagation()
+    if (event.repeat) return
     if (literalSearchShortcut.matches(event) && keywordAction.value) {
-      return choose(keywordAction.value)
+      return submit(keywordAction.value.value)
     }
-    // Confirm the highlighted operator, or submit a complete expression.
-    const item = open.value && items.value[focusedIndex.value]
-    if (!item) return submit()
-    return choose(item)
+    return confirmSelection()
   }
 }
 
@@ -988,7 +1074,7 @@ function focus() {
   input.value.focus({ preventScroll: true })
   updateCaret(true)
 }
-function reset(show = false) {
+function reset(show = focused.value) {
   setEditing(null)
   draft.value = error.value = ''
   syntax.value = []
@@ -1008,7 +1094,7 @@ watch(
 )
 
 function edit(conditions, group) {
-  reset()
+  reset(false)
   setEditing(group)
   const text = formatExpression(conditions, false, props.schema)
   write(text, text.endsWith(')') ? text.length - 1 : text.length)
@@ -1069,10 +1155,7 @@ async function submit(text = draft.value) {
   }
   if (result.error) {
     const field = result.field
-    const label =
-      field &&
-      field.value !== 'search' &&
-      (field.displayName ? field.label : fieldLabel(field.value))
+    const label = field && field.value !== 'search' && displayLabel(field)
     if (result.error === 'SearchInvalidChoice') {
       error.value = i18n.t('SearchInvalidFieldChoice', { field: label })
       return
@@ -1097,29 +1180,13 @@ async function submit(text = draft.value) {
     error.value = i18n.t(issue)
     return
   }
-  reset()
+  // A submitted search should leave the results unobstructed. Clearing a
+  // draft manually keeps focus and restores the empty field menu instead.
+  dismissMenu()
+  reset(false)
 }
 
-// The initial field list starts at the edge of the control. A standalone
-// search action, subsequent fields and joins follow the caret.
-const menuStart = computed(() => {
-  if (error.value) return null
-  const item = items.value[0]
-  const { start, valueStart, term, pos } = context.value
-  if (item?.kind === 'keyword') return choiceStatus.value ? null : pos
-  if (item?.kind === 'field' || item?.kind === 'join') {
-    const first = !start && !item.afterOr && !item.appendTo && !item.previous
-    return first ? null : pos
-  }
-  if (item?.kind !== 'mode') return term.textStart
-  // The minus has already fixed the mode. Confirm it at the caret after
-  // the field, rather than under the minus at the start of the clause.
-  if (draft.value[start] === '-') return pos
-  return draft.value[start] === '^' ? start : valueStart - 1
-})
-
-// Measure the actual painted text so mixed CJK/Latin input and suggestions
-// use the same cursor position, even in the middle of a token.
+// Measure the painted text using the same metrics as the native caret.
 function textLeft(pos) {
   const index = painted.value.findLastIndex((part) => part.start <= pos)
   const token = paint.value.children[index]
@@ -1132,31 +1199,29 @@ function textLeft(pos) {
   return range.getBoundingClientRect().left
 }
 
-function menuLeft(reference) {
-  if (menuStart.value === null) return reference.getBoundingClientRect().left
-  const box = input.value.getBoundingClientRect()
-  return Math.max(box.left, Math.min(textLeft(menuStart.value), box.right))
-}
-
 function menuMaxHeight(panel, availableHeight) {
   const limit = Math.max(0, Math.min(320, availableHeight))
   const list = panel.querySelector('.suggestion-scroll')
   const rowHeight = list?.querySelector('.suggestion')?.offsetHeight
-  if (!rowHeight) {
-    if (list) list.style.marginTop = ''
-    return limit
-  }
+  if (!rowHeight) return limit
 
-  // Keep the footer stationary as the group divider scrolls in and out.
-  // Reserve its space above the list, never beside the footer divider.
-  const divider = list.querySelector('.suggestion-group + .suggestion-group')
+  // EXCLUDE stays below the fields. Only the divider between values and
+  // fields scrolls in and out of view.
+  const exclude = list.querySelector('.suggestion-group + .join-options')
+  const divider = list.querySelector('.suggestion-group + .suggestion-group:not(.join-options)')
   const gap = divider ? parseFloat(getComputedStyle(divider).paddingTop) : 0
   const fixedHeight =
-    panel.offsetHeight - list.offsetHeight - (parseFloat(list.style.marginTop) || 0)
+    panel.offsetHeight -
+    list.offsetHeight -
+    (parseFloat(list.style.getPropertyValue('--divider-space')) || 0) +
+    (exclude?.offsetHeight || 0)
   const rows = Math.floor((limit - fixedHeight - gap) / rowHeight)
   const height = rows * rowHeight
   const before = divider?.previousElementSibling.offsetHeight - list.scrollTop
-  list.style.marginTop = gap && rows > 0 && (before >= height || before < -gap) ? gap + 'px' : ''
+  list.style.setProperty(
+    '--divider-space',
+    gap && rows > 0 && (before >= height || before < -gap) ? gap + 'px' : ''
+  )
   return rows > 0 ? fixedHeight + height + gap : limit
 }
 
@@ -1192,38 +1257,41 @@ watch(
   menu,
   (panel, _, onCleanup) => {
     if (!panel) return
-    const reference = root.value.closest('.auto-data-search') || root.value
+    // Anchor to the visible control, including its attached filter button.
+    const reference =
+      root.value.closest('.action-search') || root.value.closest('.auto-data-search') || root.value
     const zIndex = nextZIndex()
     position.value = { visibility: 'hidden', zIndex }
     const reposition = async () => {
-      const left = menuLeft(reference)
+      // Keep initial field filtering still. Recompute from the caret on edits
+      // so removing a field separator or a space restores the original anchor.
+      const { start, valueStart, pos } = context.value
+      const inValue = valueStart > start && pos >= valueStart
+      let left
+      if (inValue || /\s/u.test(draft.value.slice(0, pos))) {
+        const box = input.value.getBoundingClientRect()
+        left = Math.max(box.left, Math.min(textLeft(pos), box.right))
+      }
       const { x, y, placement, middlewareData } = await computePosition(reference, panel, {
         strategy: 'fixed',
         placement: 'bottom-start',
         middleware: [
           offset(({ rects }) => ({
-            crossAxis: left - rects.reference.x,
-            mainAxis: 4
+            mainAxis: 4,
+            crossAxis: left == null ? 0 : left - rects.reference.x
           })),
           flip({ padding: 8, crossAxis: false, flipAlignment: false }),
           size({
             padding: 8,
-            apply({ rects, availableHeight, availableWidth }) {
-              // Let the menu shrink first, then shift just enough to keep the
-              // operator icon and label readable at the viewport edge.
-              const matchControl = props.alignFieldMenuRight && menuStart.value === null
-              const limit = matchControl ? rects.reference.width : 350
-              const min =
-                menuStart.value === null
-                  ? 0
-                  : Math.min(132, document.documentElement.clientWidth - 16)
-              const width = Math.max(min, Math.min(limit, availableWidth)) + 'px'
-              panel.style.setProperty('--field-menu-max-width', width)
-              if (props.alignFieldMenuRight) panel.style.width = matchControl ? width : ''
+            apply({ availableWidth, availableHeight }) {
+              panel.style.setProperty('--field-menu-space', availableWidth + 'px')
               panel.style.maxHeight = menuMaxHeight(panel, availableHeight) + 'px'
             }
           }),
-          shift({ padding: 8 }),
+          shift({
+            padding: 8,
+            boundary: props.alignFieldMenuRight && left != null ? reference : undefined
+          }),
           hide()
         ]
       })
@@ -1236,11 +1304,7 @@ watch(
         visibility: middlewareData.hide?.referenceHidden ? 'hidden' : 'visible'
       }
     }
-    // A new prefix can move the anchor without resizing either element.
-    // Typing more of the same value doesn't require a new layout measurement.
-    const prefix = () => (menuStart.value === null ? null : draft.value.slice(0, menuStart.value))
-    // Wait for the paint layer to follow the caret. Changing the popup's
-    // width inside its own ResizeObserver callback causes a loop in WebKit.
+    // Defer size changes outside ResizeObserver to avoid a loop in WebKit.
     let frame
     function schedulePosition() {
       if (frame != null) return
@@ -1254,11 +1318,11 @@ watch(
         })
       })
     }
-    // Toggling the footer can change the row budget without resizing the panel.
-    const footerRows = () => items.value.length - suggestions.value.length
-    const rowGroups = () =>
-      menuRegions.value[0]?.sections.map((group) => group.rows.length).join(',')
-    onCleanup(watch([prefix, scroll, footerRows, rowGroups], schedulePosition, { flush: 'post' }))
+    // Both the caret and the painted text can move without resizing the input.
+    const rowGroups = () => menuSections.value.map((group) => group.rows.length).join(',')
+    onCleanup(
+      watch([draft, caret, scroll, menuTip, rowGroups], schedulePosition, { flush: 'post' })
+    )
     panel.addEventListener('scroll', schedulePosition, true)
     onCleanup(() => panel.removeEventListener('scroll', schedulePosition, true))
     onCleanup(autoUpdate(reference, panel, schedulePosition))
@@ -1291,14 +1355,6 @@ defineExpose({ focus, reset, edit })
 
 .search-input {
   @include syntax.input-palette;
-  // The colored text and the native caret must use identical metrics on touch devices.
-  @media (any-pointer: coarse) {
-    font-size: 16px;
-
-    input::placeholder {
-      font-size: 13px;
-    }
-  }
   position: relative;
   overflow: hidden;
   min-width: 0;
@@ -1311,7 +1367,6 @@ defineExpose({ focus, reset, edit })
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 13px;
     line-height: 24px;
     color: var(--el-text-color-placeholder);
     & + input::placeholder {
@@ -1332,6 +1387,7 @@ defineExpose({ focus, reset, edit })
     margin: 0;
   }
   input {
+    @include syntax.search-input;
     position: relative;
     width: 100%;
     outline: none;
@@ -1390,9 +1446,13 @@ defineExpose({ focus, reset, edit })
   font-family: inherit;
 }
 
-@container list-search (width < 190px) {
+$compact-width: 190px;
+@container list-search (width < #{$compact-width}) {
   .filter-field {
     padding-right: 6px;
+  }
+  .search-input input:focus {
+    padding-inline-end: min(1ch, 12%);
   }
   .search-submit {
     width: 22px;
@@ -1403,47 +1463,52 @@ defineExpose({ focus, reset, edit })
   @include menu.colors;
   @include syntax.join-palette;
   @include menu.panel;
-  $row-inset: 8px;
-  --field-menu-max-width: min(350px, 100vw - 16px);
+  $row-inset: 4px;
+  $icon-width: 14px;
+  $label-gap: 10px;
+  $divider-gap: 4px;
+  $divider-height: 2 * $divider-gap + 1px;
   position: fixed;
   display: flex;
   flex-direction: column;
   padding: menu.$padding-y menu.$padding-x;
   width: max-content;
-  min-width: min(var(--field-menu-width, 220px), var(--field-menu-max-width));
-  max-width: var(--field-menu-max-width);
-  &.is-operator {
-    min-width: min(156px, var(--field-menu-max-width));
-  }
+  min-width: min(var(--field-menu-width, 132px), 100vw - 16px);
+  max-width: min(350px, var(--field-menu-space, calc(100vw - 16px)));
   color: var(--dropdown-text-color);
   font-size: menu.$font-size;
+  .search-tip {
+    $help-size: 24px;
+    flex: none;
+    padding: 4px $row-inset;
+    color: color-mix(in srgb, var(--dropdown-muted-color) 88%, var(--el-bg-color-overlay));
+    font-size: 11px;
+    line-height: 18px;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: anywhere;
+    // Reserve the help button's space on the last line so it wraps with the text.
+    > span:not(:only-child) {
+      padding-inline-end: $help-size;
+    }
+    .page-help-toggle {
+      margin-inline-start: -$help-size;
+      margin-block: -3px;
+      vertical-align: top;
+      --page-help-color: var(--color-info);
+    }
+  }
   .suggestion-scroll {
     min-height: 0;
+    margin-bottom: var(--divider-space, 0);
     overflow: auto;
     overscroll-behavior: contain;
     scrollbar-width: none;
+    &:has(.suggestion-group + .join-options) {
+      scroll-padding-bottom: menu.$row-height + $divider-height;
+    }
     &::-webkit-scrollbar {
       display: none;
-    }
-  }
-  .suggestion-footer {
-    flex: none;
-  }
-  .search-keys {
-    @include mixin.search-keycaps(
-      $size: mixin.$search-key-size,
-      $font-size: mixin.$search-key-font-size
-    );
-    justify-self: end;
-    color: var(--dropdown-muted-color);
-
-    .enter-key {
-      padding-inline: 0;
-
-      .svg-icon {
-        width: 10px;
-        height: 10px;
-      }
     }
   }
   .suggestion-group {
@@ -1455,11 +1520,14 @@ defineExpose({ focus, reset, edit })
   .join-options {
     color: var(--search-join);
   }
-  .suggestion-group + .suggestion-group,
-  .suggestion-scroll:has(.suggestion-group) + .suggestion-footer {
-    $divider-gap: 4px;
+  .suggestion-group + .suggestion-group {
     position: relative;
-    padding-top: 2 * $divider-gap + 1px;
+    padding-top: $divider-height;
+    &.join-options {
+      position: sticky;
+      bottom: 0;
+      background: var(--el-bg-color-overlay);
+    }
     &::after {
       content: '';
       position: absolute;
@@ -1469,17 +1537,12 @@ defineExpose({ focus, reset, edit })
       pointer-events: none;
     }
   }
-  .heading {
-    @include menu.heading($row-inset);
-    color: var(--dropdown-muted-color);
-  }
   .search-error {
     padding: $row-inset;
     line-height: 18px;
     color: var(--el-color-danger);
   }
-  &:not(.is-keyboard):not(.is-operator) .suggestion-group:not(.join-options) .suggestion:hover,
-  &:not(.is-keyboard) .suggestion-footer .suggestion:hover {
+  &:not(.is-keyboard):not(.is-operator) .suggestion-group:not(.join-options) .suggestion:hover {
     background: var(--dropdown-item-bg);
   }
   .suggestion {
@@ -1494,13 +1557,17 @@ defineExpose({ focus, reset, edit })
     grid-column: 1 / -1;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-columns: subgrid;
     column-gap: 8px;
     align-items: center;
     padding: 0 $row-inset;
     height: menu.$row-height;
     font-weight: 400;
     cursor: pointer;
+    // Only the optional key column needs shared tracks. WebKit can otherwise
+    // retain a short row's width when its label is updated in place.
+    &:has(.key) {
+      grid-template-columns: subgrid;
+    }
     &.is-active,
     &:active {
       background: var(--dropdown-item-bg);
@@ -1508,16 +1575,15 @@ defineExpose({ focus, reset, edit })
     .suggestion-title {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: $label-gap;
       min-width: 0;
     }
     .suggestion-icon {
       flex: none;
-      font-size: 14px;
+      font-size: $icon-width;
       color: inherit;
       &.field-icon,
-      &.choice-icon,
-      &.keyword-icon {
+      &.choice-icon {
         color: var(--dropdown-muted-color);
       }
     }
