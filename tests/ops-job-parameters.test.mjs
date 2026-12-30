@@ -233,6 +233,31 @@ test('job inputs show effective providers, explicit bindings, and missing schedu
   assert.equal(jobInputRows(definitions, [], {}, {}, false)[0].missing, false)
 })
 
+test('job values and labels never replace the type, required flag or rules from code', () => {
+  const source = [
+    { var_name: 'jms_port', type: 'number', required: true, extra_args: { min: 1 }, default_value: 80 },
+    { var_name: 'token', type: 'secret', required: true, rules: { min_length: 8 } }
+  ]
+  const own = [
+    { var_name: 'port', name: 'Local port', type: 'text', required: false, rules: {}, default_value: 8080 },
+    { var_name: 'token', type: 'text', required: false, default_value: 'unusable' },
+    { var_name: 'verbose', type: 'bool', default_value: false }
+  ]
+  const [port, token, verbose] = jobInputRows(source, own, {}, {}, true)
+  assert.equal(port.overridden, true)
+  assert.equal(port.item.name, 'Local port')
+  assert.equal(port.item.default_value, 8080)
+  assert.equal(port.type, 'number')
+  assert.equal(port.item.required, true)
+  assert.deepEqual(port.rules, { min: 1 })
+  assert.equal(token.type, 'secret')
+  assert.equal(token.missing, true)
+  assert.deepEqual(token.rules, { min_length: 8 })
+  assert.equal(verbose.overridden, false)
+  assert.equal(verbose.effective, 'default')
+  assert.equal(source[0].default_value, 80)
+})
+
 test('choice defaults accept typed option values and preserve multi-select values containing commas', () => {
   const options = 'Production:prod\nEast:east,us\nTest:test'
   assert.ok(validChoiceDefault('select',' prod ',options))

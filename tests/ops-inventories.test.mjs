@@ -223,7 +223,7 @@ test('revision diffs of target groups are readable, by name', () => {
 test('inventories are revisioned resources', () => {
   assert.equal(resourceUrl('inventory', 'x'), '/api/v1/ops/inventories/x/')
   const items = executionRevisions({
-    template_revision: { version: 3, resource_id: 't' },
+    template_revision: { version: 6, code_version: 3, resource_id: 't' },
     inventory_revision: { version: 2, resource_id: 'i' }
   })
   assert.deepEqual(

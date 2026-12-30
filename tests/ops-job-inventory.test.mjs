@@ -6,9 +6,10 @@ import { nextTick, ref } from 'vue'
 import * as recent from '../src/views/ops/QuickRun/recent.js'
 import { watchAccounts } from '../src/views/ops/ExecutionTargets/accountCheck.js'
 import * as Targets from '../src/utils/jms/targets.js'
-import { poolAssetsUrl } from '../src/views/ops/Workspace/poolAssets.js'
+import { poolAssetsUrl, poolAssetSelectProps } from '../src/views/ops/Workspace/poolAssets.js'
 import * as rows from '../src/views/ops/Inventory/components/targetRows.js'
 import * as asyncComponents from '../src/views/ops/Job/asyncComponents.js'
+import { rowRequest } from '../src/utils/jms/opsWorkspace.js'
 import * as schedule from '../src/views/ops/Job/schedule.js'
 import { copyTemplateVariable } from '../src/utils/jms/jobParameters.js'
 import * as jobSource from '../src/utils/jms/jobSource.js'
@@ -61,7 +62,10 @@ const job = await component('Job/JobUpdateCreate', {
   Targets,
   ...jobSource,
   ...schedule,
+  rowRequest,
   Select2: {},
+  ResourceSelect: {},
+  poolAssetSelectProps,
   ...runOptions,
   ...credentials,
   GenericCreateUpdatePage: {},
@@ -87,19 +91,20 @@ const picker = await component('Job/components/InventorySelect', {
   InventoryCreateUpdate: asyncComponents.InventoryCreateUpdate
 })
 
-function editor(hasPerm = () => true) {
+function editor(hasPerm = () => true, { route = {}, overlay, perms = {} } = {}) {
   const vm = {
     ...job.methods,
     $hasPerm: hasPerm,
-    $route: {},
+    $route: route,
+    $context: { getScope: () => overlay },
     $t: (key) => key,
-    $store: { getters: { 'opsWorkspace/perms': {} } },
+    $store: { getters: { 'opsWorkspace/perms': perms } },
     $axios: { get: async () => ({ groups: ['web'] }) }
   }
   return Object.assign(vm, job.data.call(vm))
 }
 
-test('only edits send the original hash, including save-and-run and save-and-publish', async () => {
+test('only edits send the original hash, including save-and-run', async () => {
   const vm = editor()
   const original = { ...vm.initial, id: 'job', workspace_id: 'team', edit_hash: 'initial' }
   const clone = vm.afterGetFormValue(original)
@@ -109,7 +114,7 @@ test('only edits send the original hash, including save-and-run and save-and-pub
   const form = vm.afterGetFormValue(original)
   assert.equal(vm.editJob.workspaceId, 'team')
   form.args = 'echo local'
-  for (const action of [{}, { confirm_after_save: true }, { publish_after_save: true }]) {
+  for (const action of [{}, { confirm_after_save: true }]) {
     assert.equal(vm.cleanFormValue({ ...form, edit_hash: 'other', ...action }).edit_hash, 'initial')
   }
   vm.$nextTick = async () => {}
@@ -168,7 +173,7 @@ test('new jobs select an inventory once and preview the same targets they save',
   select.onCreated({ id: 'prod' })
   await Promise.resolve()
   assert.equal(select.creating, false)
-  assert.deepEqual(visible(), ['target_mode', 'inventory', 'target_group', 'target_preview'])
+  assert.deepEqual(visible(), ['target_mode', 'inventory', 'inventory_revision', 'target_group', 'target_preview'])
   assert.equal(vm.inventoryId, 'prod')
   assert.deepEqual(options, [
     { label: 'all · OpsInventory.AllHosts', value: '' },
@@ -495,36 +500,159 @@ test('periodic jobs submit only the selected schedule, including legacy mixed va
   assert.deepEqual(schedule.schedulePayload(form), { interval: null, crontab: '' })
 })
 
-test('editing loads the draft schedule and submits only its writable fields', () => {
-  const vm = editor()
-  const current = {
-    ...vm.initial, id: 'job', is_periodic: true, crontab: '0 1 * * *', interval: null,
-    run_as: { value: 'owner', label: 'Owner' }, owner: { id: 'alice' }
-  }
-  const draft = { is_periodic: true, crontab: '', interval: 3, run_as: 'system', owner: 'bob' }
-  const form = vm.afterGetFormValue({ ...current, draft_schedule: draft })
-  assert.equal(form.schedule_mode, 'interval')
-  assert.equal(form.interval, 3)
-  assert.equal(form.run_as, 'system')
-  assert.equal(form.owner, 'bob')
-  const payload = vm.cleanFormValue(form)
-  assert.equal('draft_schedule' in payload, false)
-  assert.equal(payload.crontab, '')
-  assert.equal(payload.interval, 3)
-  assert.equal(current.crontab, '0 1 * * *')
-  assert.equal(vm.afterGetFormValue({ ...current, draft_schedule: { is_periodic: false } }).is_periodic, false)
+test('the schedule drawer edits the live plan and sends only schedule fields and the edit hash', () => {
+  const vm = editor(undefined, {
+    overlay: { action: 'update', schedule: '1' }, perms: { isTeam: true }
+  })
+  const form = vm.afterGetFormValue({
+    ...vm.initial, id: 'job', name: 'nightly', edit_hash: 'lock',
+    is_periodic: true, crontab: '0 1 * * *', interval: null,
+    run_as: { value: 'owner', label: 'Owner' }, owner: { id: 'alice' },
+    draft_schedule: { is_periodic: true, crontab: '', interval: 3, run_as: 'system', owner: 'bob' }
+  })
+  assert.equal(vm.submitMethod, 'patch')
+  assert.equal(vm.fields.includes('args'), false)
+  assert.ok(vm.fields.includes('code_label'))
+  assert.ok(vm.fields.includes('schedule_preview'))
+  assert.equal(vm.legacyNotice, 'OpsJobConsole.LegacyPlan')
+  assert.equal(form.schedule_mode, 'cron')
+  assert.equal(form.crontab, '0 1 * * *')
+  form.crontab = '0 5 * * *'
+  assert.deepEqual(vm.cleanFormValue(form), {
+    edit_hash: 'lock', is_periodic: true, crontab: '0 5 * * *', interval: null,
+    run_as: 'owner', owner: 'alice'
+  })
+  form.is_periodic = false
+  assert.deepEqual(vm.cleanFormValue(form), {
+    edit_hash: 'lock', is_periodic: false, crontab: '', interval: null
+  })
 })
 
-test('paused schedules remain configured unless disabled in the draft', () => {
-  const vm = editor()
-  const paused = {
-    ...vm.initial, id: 'job', is_periodic: false, crontab: '', interval: 2, schedule_paused_reason: 'Paused'
+test('a schedule change confirms the actual time difference before saving', async () => {
+  const vm = editor(undefined, { route: { name: 'JobUpdate', query: { schedule: '1' } } })
+  vm.$t = (key, params) => params?.time ?? params ?? key
+  const form = vm.afterGetFormValue({
+    id: 'job', is_periodic: true, crontab: '0 1 * * *', interval: null,
+    code_source: { name: 'deploy', version: 3 }, edit_hash: 'lock'
+  })
+  assert.equal(form.code_label, 'deploy v3')
+  const saves = []
+  vm.$axios.patch = (...args) => saves.push(args)
+  vm.$confirm = async (message) => {
+    assert.deepEqual(message, { before: '01:00', after: '05:00' })
+    throw new Error('cancel')
   }
-  const form = vm.afterGetFormValue(paused)
+  await vm.saveJob(vm.cleanFormValue(form))
+  assert.equal(saves.length, 1)
+  form.crontab = '0 5 * * *'
+  await assert.rejects(vm.saveJob(vm.cleanFormValue(form)), /cancel/)
+  assert.equal(saves.length, 1)
+})
+
+test('pause and resume target only the confirmed, saved plan in its workspace', async () => {
+  for (const action of ['pause', 'resume']) {
+    const vm = editor(undefined, {
+      overlay: { action: 'update', schedule: '1' }, perms: { edit: true, isTeam: true }
+    })
+    const form = vm.afterGetFormValue({
+      id: 'job', name: 'Backup', workspace_id: 'team', interval: 6, is_periodic: action === 'pause',
+      schedule_paused_reason: action === 'resume' ? 'paused' : '', schedule_hash: 'reviewed',
+      run_as: { value: 'owner' }, owner: { id: 'bob', name: 'Bob' },
+      draft_schedule: { is_periodic: true, interval: 12 }
+    })
+    const requests = []
+    const button = vm.moreButtons[0]
+    assert.equal(button.title, action === 'pause' ? 'OpsJobConsole.PauseSchedule' : 'OpsJobConsole.ResumeSchedule')
+    vm.$refs = { form: { hasUnsavedChanges: () => true } }
+    vm.$axios.post = async (...args) => requests.push(args)
+    vm.submitWith = extra => vm.saveJob(vm.cleanFormValue({ ...form, ...extra }))
+    vm.$message = { warning: message => message }
+    assert.equal(button.disabledReason(), 'SettingsForm.Unsaved')
+    assert.equal(button.callback(), 'SettingsForm.Unsaved')
+    vm.$refs.form.hasUnsavedChanges = () => false
+    assert.equal(button.disabledReason(), '')
+    vm.$confirm = async () => { throw new Error('cancel') }
+    await assert.rejects(button.callback(), /cancel/)
+    assert.equal(requests.length, 0)
+    vm.$confirm = async (label, title) => {
+      assert.equal(title, button.title)
+      assert.equal(label, 'Backup · 6 Hour · OpsWorkspace.JobOwner · Bob')
+      form.schedule_hash = 'changed'
+    }
+    assert.deepEqual(await button.callback(), { id: 'job', name: 'Backup' })
+    assert.deepEqual(requests, [
+      ['/api/v1/ops/job-templates/job/' + action + '-schedule/', { schedule_hash: 'reviewed' }, rowRequest('team')]
+    ])
+    vm.$nextTick = async () => {}
+    await vm.onSaveConflict({ code: 'schedule_conflict' })
+    assert.equal(button.hidden(), true)
+  }
+})
+
+test('a manual plan or a viewer cannot pause or resume a schedule', () => {
+  for (const edit of [true, false]) {
+    const vm = editor(undefined, { overlay: { action: 'update', schedule: '1' }, perms: { edit } })
+    vm.afterGetFormValue({ id: 'job', interval: 6, is_periodic: !edit })
+    assert.equal(vm.moreButtons.some(button => !button.hidden()), false)
+  }
+})
+
+test('a paused plan is still configured on the schedule route', () => {
+  const vm = editor(undefined, { route: { name: 'JobUpdate', query: { schedule: '1' } } })
+  const form = vm.afterGetFormValue({
+    ...vm.initial, id: 'job', is_periodic: false, crontab: '', interval: 2,
+    schedule_paused_reason: 'Paused', edit_hash: 'lock', draft_schedule: { is_periodic: false }
+  })
   assert.equal(form.is_periodic, true)
   assert.equal(form.schedule_mode, 'interval')
   assert.equal(vm.fieldsMeta.is_periodic.helpText, 'OpsJobConsole.PausedPlanHelp')
-  assert.equal(vm.afterGetFormValue({ ...paused, draft_schedule: { is_periodic: false } }).is_periodic, false)
+  assert.deepEqual(vm.cleanFormValue(form), {
+    edit_hash: 'lock', is_periodic: true, crontab: '', interval: 2
+  })
+})
+
+test('job changes apply a previous draft explicitly without changing the schedule', async () => {
+  const vm = editor(undefined, { overlay: { action: 'update' }, perms: { isTeam: true } })
+  const form = vm.afterGetFormValue({
+    ...vm.initial, id: 'job', name: 'nightly', edit_hash: 'lock', owner: 'alice', run_as: 'owner',
+    is_periodic: true, crontab: '0 1 * * *', interval: null,
+    has_unpublished_changes: true, draft_schedule: { is_periodic: false },
+    latest_revision: { version: 2 }, schedule_hash: 'hash', code_source: { name: 'deploy' }
+  })
+  assert.ok(vm.fields.some(([, fields]) => fields.includes('is_periodic')))
+  assert.equal(vm.fieldsMeta.is_periodic.hidden(form), true)
+  assert.equal(form.is_periodic, true)
+  assert.equal(vm.legacyNotice, 'OpsJobConsole.LegacyDraft')
+  const values = vm.cleanFormValue({ ...form, confirm_after_save: true })
+  assert.equal(values.publish_after_save, true)
+  for (const name of ['draft_schedule', 'is_periodic', 'crontab', 'interval', 'owner', 'run_as', 'periodic_variable', 'code_source', 'schedule_hash', 'latest_revision', 'has_unpublished_changes']) {
+    assert.equal(name in values, false, name)
+  }
+  assert.equal(values.edit_hash, 'lock')
+  const saves = []
+  vm.$axios.patch = (...args) => saves.push(args)
+  vm.$confirm = async () => { throw new Error('cancel') }
+  await assert.rejects(vm.performSubmit.call(vm, values), /cancel/)
+  assert.equal(saves.length, 0)
+  vm.$confirm = async () => {}
+  await vm.performSubmit.call(vm, values, { inline: true })
+  assert.deepEqual(saves, [['/api/v1/ops/job-templates/job/', values, { inline: true }]])
+  let run
+  vm.startSavedJob = (...args) => { run = args }
+  vm.openExecutionLog({ id: 'job', latest_revision: { version: 3 }, workspace_id: 'team' })
+  assert.deepEqual(run, ['job', { revision: 3 }, undefined, 'team'])
+})
+
+test('a paused job allows runtime parameters until the schedule is resumed', () => {
+  const vm = editor(undefined, { overlay: { action: 'update' } })
+  const form = vm.afterGetFormValue({
+    ...vm.initial, id: 'job', edit_hash: 'lock', is_periodic: false, schedule_paused_reason: 'Paused'
+  })
+  assert.equal(form.is_periodic, false)
+  const payload = vm.cleanFormValue(form)
+  assert.equal('is_periodic' in payload, false)
+  assert.equal('schedule_paused_reason' in payload, false)
+  assert.equal('publish_after_save' in payload, false)
 })
 
 test('scheduled identities are only shown when the job is periodic', () => {
@@ -551,7 +679,7 @@ test('the job form reveals saved configuration and folds unused options', () => 
   const vm = editor()
   const folded = (field) => vm.fields.find(([, names]) => names.includes(field))[2].collapsed
   vm.afterGetFormValue(vm.initial)
-  for (const name of ['script_revision', 'inventory_revision', 'variable', 'timeout', 'comment']) {
+  for (const name of ['variable', 'timeout', 'comment']) {
     assert.equal(folded(name), true, name)
   }
   vm.afterGetFormValue({
@@ -563,7 +691,7 @@ test('the job form reveals saved configuration and folds unused options', () => 
     credentials: ['credential'],
     run_options: { limit: ['web'] }
   })
-  for (const name of ['inventory_revision', 'references', 'timeout']) {
+  for (const name of ['references', 'timeout']) {
     assert.equal(folded(name), false, name)
   }
   assert.equal(folded('comment'), false)
@@ -1254,15 +1382,14 @@ test('detail changes submit only membership deltas and refresh the draft', async
 })
 
 test('run options keep scope visible and expose preconfigured advanced settings', async () => {
-  const dialog = await component('Job/JobRunOptionsDialog', {
-    Dialog: {},
+  const dialog = await component('Job/JobRunOptionsForm', {
     AutoDataForm: {},
     ...runOptions,
     RUN_OPTION_FIELD_NAMES: Object.keys(runOptions.RUN_OPTION_FIELDS),
     runOptionFieldsMeta: () => ({})
   })
   const settings = (run_options) =>
-    dialog.data.call({ item: { type: 'playbook', run_options }, $t: (key) => key })
+    dialog.data.call({ preview: { job_type: 'playbook', run_options }, $t: (key) => key })
   const defaults = settings({})
   assert.deepEqual(defaults.fields[0][1], ['run_check', 'run_diff', 'run_limit'])
   assert.equal(defaults.fields[1][2].collapsed, true)
@@ -1397,7 +1524,7 @@ test('job type separates resource references from command execution methods', ()
   }
   choose('project')
   const playbook = select('deploy')
-  assert.deepEqual(visible(), ['execution_source', 'resource', 'playbook_entry'])
+  assert.deepEqual(visible(), ['execution_source', 'resource', 'project_revision', 'playbook_entry'])
   assert.equal(playbook.type, 'playbook')
   assert.equal(playbook.project, 'deploy')
   assert.equal(playbook.args, '')
@@ -1406,7 +1533,7 @@ test('job type separates resource references from command execution methods', ()
   const script = select('script:health')
   assert.equal(script.project_revision, null)
   assert.equal('resource' in script, false)
-  assert.deepEqual(visible(), ['execution_source', 'resource'])
+  assert.deepEqual(visible(), ['execution_source', 'resource', 'script_revision'])
   assert.equal(script.script, 'health')
   assert.equal(script.project, null)
   assert.equal(script.args, '')

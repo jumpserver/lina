@@ -13,7 +13,7 @@
         <el-descriptions-item :label="$t('Type')">
           {{ type === 'project' ? $t('OpsRevision.Fields.project') : current.resource_type?.label }}
         </el-descriptions-item>
-        <el-descriptions-item :label="$t('OpsLibrary.SourceRevision')">
+        <el-descriptions-item v-if="!isTemplate" :label="$t('OpsLibrary.SourceRevision')">
           {{ sourceRevision }}
         </el-descriptions-item>
         <el-descriptions-item :label="$t('OpsLibrary.Publisher')">

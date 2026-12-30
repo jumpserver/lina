@@ -6,6 +6,7 @@ import { revisionScheduleText } from '../Job/schedule'
 export function revisionFieldLabels(vm) {
   const t = translator(vm)
   return {
+    name: t('Name'),
     type: t('OpsRevision.Fields.type'),
     module: t('OpsRevision.Fields.module'),
     args: t('OpsRevision.Fields.args'),
@@ -88,6 +89,8 @@ export const FILE_STATUS_TYPES = { added: 'success', removed: 'danger', modified
 export async function bindingNamesOf(vm, kind, resource) {
   const inventory = resource?.inventory
   const names = {
+    script: resource?.script,
+    project: resource?.project || resource?.playbook,
     variable_sets: [...(resource?.variable_sets || [])],
     credentials: [...(resource?.credentials || []), ...(resource?.environment?.credentials || [])],
     inventories: inventory && typeof inventory === 'object' ? [inventory] : [],

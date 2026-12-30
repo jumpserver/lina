@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
-  canRunDraft,
   diffFieldRows,
   diffSideLabel,
   diffUrl,
@@ -48,16 +47,12 @@ test('revision labels and states', () => {
   assert.equal(revisionState({ latest_revision: { version: 1 }, has_unpublished_changes: false }), 'published')
 })
 
-test('only editors with unpublished changes may try the draft', () => {
-  const changed = { latest_revision: { version: 1 }, has_unpublished_changes: true }
-  const published = { latest_revision: { version: 1 }, has_unpublished_changes: false }
-  assert.equal(canRunDraft(changed, { canEdit: true }), true)
-  assert.equal(canRunDraft(changed, { canEdit: false }), false)
-  assert.equal(canRunDraft(published, { canEdit: true }), false)
-  assert.equal(canRunDraft({}, { canEdit: true }), true)
-  // The drafts of a referenced script or project can be tried too.
-  assert.equal(canRunDraft({ ...published, script: { id: 's1' } }, { canEdit: true }), true)
-  assert.equal(canRunDraft({ ...published, script: { id: 's1' } }, { canEdit: false }), false)
+test('execution versions show inline code, not a saved job configuration number', () => {
+  const snapshot = { id: 's', version: 7, resource_id: 'j' }
+  assert.deepEqual(executionRevisions({ template_revision: snapshot }), [])
+  assert.deepEqual(executionRevisions({ template_revision: { ...snapshot, code_version: 2 } }), [
+    { key: 'template_revision', kind: 'jobTemplate', version: 2, resourceId: 'j' }
+  ])
 })
 
 test('pin options follow the latest first, then newest versions', () => {
@@ -124,7 +119,6 @@ test('diff sides and execution revisions', () => {
       project_revision: { version: 1 }
     }),
     [
-      { key: 'template_revision', kind: 'jobTemplate', version: 2, resourceId: 't1' },
       { key: 'project_revision', kind: 'project', version: 1, resourceId: '' }
     ]
   )

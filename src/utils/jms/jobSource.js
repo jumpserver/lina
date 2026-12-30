@@ -19,6 +19,13 @@ export function jobSourceLabel(t, job) {
   return jobSourceOptions(t).find((option) => option.value === source).label
 }
 
+export function jobCodeLabel(t, job) {
+  const source = job.code_source
+  const name = source?.name || job.module?.label || job.module?.value || job.module || '-'
+  if (source?.version) return name + ' v' + source.version
+  return source?.name ? name + ' · ' + t('OpsRevision.LatestPublished') : name
+}
+
 // Explicitly clear inactive references on PATCH. A hidden field can still hold a
 // selection when the user switches the execution source in the form.
 export function jobSourcePayload(form) {

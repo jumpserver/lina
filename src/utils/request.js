@@ -165,8 +165,13 @@ export function logout(next = window.location.pathname) {
 }
 
 export function flashErrorMsg({ response, error }) {
-  // The job editor and revision dialogs keep the local draft and explain the conflict in place.
-  if (response.status === 409 && response.data?.code === 'job_draft_conflict') return
+  // The job editor and schedule controls explain the conflict in place.
+  if (
+    response.status === 409 &&
+    ['job_draft_conflict', 'schedule_conflict'].includes(response.data?.code)
+  ) {
+    return
+  }
   const hideLicenseError =
     response.config.disableLicenseErrorMsg &&
     response.status === 403 &&

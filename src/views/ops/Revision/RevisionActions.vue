@@ -21,7 +21,8 @@
     :kind="kind"
     :resource="resource"
     :version="viewVersion"
-    @diff="(version) => diff(version, 'draft')"
+    :code-version="codeVersion"
+    @diff="compare"
     @revert="revert"
   />
 </template>
@@ -44,7 +45,7 @@ export default {
   },
   emits: ['changed'],
   data() {
-    return { dialog: '', dialogVisible: false, diffSides: {}, viewVersion: 0 }
+    return { dialog: '', dialogVisible: false, diffSides: {}, viewVersion: 0, codeVersion: null }
   },
   watch: {
     dialogVisible(visible) {
@@ -67,18 +68,27 @@ export default {
       this.diffSides = { from, to }
       this.open('diff')
     },
-    view(version) {
+    view(version, codeVersion) {
+      this.codeVersion = codeVersion
       this.viewVersion = version
       this.open('view')
+    },
+    compare(version) {
+      if (this.kind !== 'jobTemplate') return this.diff(version, 'draft')
+      const current = this.resource.latest_revision.version
+      return this.diff(version === current ? version - 1 : version, current)
     },
     async revert(version) {
       const label = revisionLabel(version)
       const body = { version }
-      if (this.kind === 'jobTemplate') body.edit_hash = this.resource.edit_hash ?? ''
+      const isJob = this.kind === 'jobTemplate'
+      if (isJob) body.edit_hash = this.resource.edit_hash ?? ''
       try {
         await this.$confirm(
-          this.$t('OpsRevision.RevertDraftConfirm', { version: label }),
-          this.$t('OpsRevision.RevertDraft'),
+          isJob
+            ? this.$t('OpsJobConsole.RestoreCodeConfirm')
+            : this.$t('OpsRevision.RevertDraftConfirm', { version: label }),
+          this.$t(isJob ? 'OpsJobConsole.RestoreCode' : 'OpsRevision.RevertDraft'),
           { type: 'warning', confirmButtonClass: 'el-button--warning' }
         )
       } catch {
@@ -92,7 +102,11 @@ export default {
         }
         return
       }
-      this.$message.success(this.$t('OpsRevision.RevertDraftDone', { version: label }))
+      this.$message.success(
+        isJob
+          ? this.$t('UpdateSuccessMsg')
+          : this.$t('OpsRevision.RevertDraftDone', { version: label })
+      )
       this.dialogVisible = false
       this.onChanged()
     },

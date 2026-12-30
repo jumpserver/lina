@@ -3,15 +3,15 @@
     v-model:visible="iVisible"
     :show-cancel="false"
     :show-confirm="false"
-    :title="$t('OpsRevision.DiffTitle')"
+    :title="$t(kind === 'jobTemplate' ? 'OpsRevision.Diff' : 'OpsRevision.DiffTitle')"
     width="960px"
   >
     <div class="revision-diff__sides">
-      <el-select v-model="iFrom" :disabled="review" class="revision-diff__side" @change="load">
+      <el-select v-model="iFrom" class="revision-diff__side" @change="load">
         <el-option v-for="item in sideOptions" :key="item.value" v-bind="item" />
       </el-select>
       <i class="fa fa-long-arrow-right" />
-      <el-select v-model="iTo" :disabled="review" class="revision-diff__side" @change="load">
+      <el-select v-model="iTo" class="revision-diff__side" @change="load">
         <el-option v-for="item in sideOptions" :key="item.value" v-bind="item" />
       </el-select>
     </div>
@@ -73,6 +73,7 @@
 
 <script>
 import Dialog from '@/components/Dialog'
+import { toSafeLocalDateStr } from '@/composables/useDateTime'
 import { useVModel } from '@/utils/vue/useVModel'
 import {
   diffFieldRows,
@@ -91,14 +92,13 @@ export default {
   components: { Dialog, UnifiedDiff },
   props: {
     visible: { type: Boolean, default: false },
-    review: { type: Boolean, default: false },
     kind: { type: String, required: true },
     resource: { type: Object, required: true },
     // Version numbers or `draft`; empty uses the latest revision against the draft.
     from: { type: [String, Number], default: '' },
     to: { type: [String, Number], default: '' }
   },
-  emits: ['update:visible', 'loaded'],
+  emits: ['update:visible'],
   setup(props, { emit }) {
     return { iVisible: useVModel(props, emit, 'visible') }
   },
@@ -119,6 +119,12 @@ export default {
   },
   computed: {
     sideOptions() {
+      if (this.kind === 'jobTemplate') {
+        return this.revisions.map(({ version, date_created, creator }) => ({
+          value: String(version),
+          label: [toSafeLocalDateStr(date_created), creator?.name].filter(Boolean).join(' · ')
+        }))
+      }
       const draft = { value: DRAFT, label: this.$t('OpsRevision.Draft') }
       const versions = this.revisions.map((item) => ({
         value: String(item.version),
@@ -133,10 +139,10 @@ export default {
       return this.diff?.files || []
     },
     fromLabel() {
-      return diffSideLabel(this.diff?.from, this.$t('OpsRevision.Draft'))
+      return this.sideLabel(this.diff?.from)
     },
     toLabel() {
-      return diffSideLabel(this.diff?.to, this.$t('OpsRevision.Draft'))
+      return this.sideLabel(this.diff?.to)
     }
   },
   async mounted() {
@@ -147,13 +153,16 @@ export default {
     await this.load()
   },
   methods: {
+    sideLabel(side) {
+      if (this.kind !== 'jobTemplate') return diffSideLabel(side, this.$t('OpsRevision.Draft'))
+      return this.sideOptions.find((item) => item.value === String(side))?.label || '-'
+    },
     async load() {
       this.loading = true
       this.error = ''
       try {
         const url = diffUrl(this.kind, this.resource.id, this.iFrom, this.iTo)
         this.diff = await this.$axios.get(url, { disableFlashErrorMsg: true })
-        if (this.review) this.$emit('loaded')
         // Open small change sets right away; large ones stay folded.
         const files = this.diff.files || []
         this.openFiles = files.length <= 3 ? files.map((file) => file.path) : []

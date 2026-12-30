@@ -169,7 +169,6 @@ export default {
             }
           },
           job_type: { width: '96px' },
-          // Revisions the run used; draft runs are tagged.
           template_revision: {
             label: this.$t('OpsRevision.UsedVersions'),
             minWidth: '150px',

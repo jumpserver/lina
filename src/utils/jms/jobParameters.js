@@ -322,14 +322,32 @@ export function parameterRows(parameters, variables = []) {
   })
 }
 
-// Input names are shared by published definitions and draft job parameters.
+// Same-name job parameters supply values and display text. The code defines the input rules.
 export function jobInputRows(inherited, own, mapping, providers, periodic) {
   const empty = (value) => isEmpty(value) || (Array.isArray(value) && !value.length)
   const definitions = new Map()
-  const inheritedNames = new Set((inherited || []).map((item) => unprefixed(item.var_name)))
-  for (const item of [...(inherited || []), ...(own || [])]) {
+  for (const item of inherited || []) {
     const name = unprefixed(item.var_name)
     if (name) definitions.set(name, item)
+  }
+  const overrides = new Set()
+  for (const item of own || []) {
+    const name = unprefixed(item.var_name)
+    if (!name) continue
+    const source = definitions.get(name)
+    if (source) {
+      overrides.add(name)
+      definitions.set(name, {
+        ...source,
+        name: item.name ?? source.name,
+        tips: item.tips ?? source.tips,
+        group: item.group ?? source.group,
+        default_value: item.default_value,
+        has_secret_default: item.has_secret_default
+      })
+    } else {
+      definitions.set(name, item)
+    }
   }
   return Array.from(definitions, ([name, item]) => {
     const rules = item.rules || item.extra_args || {}
@@ -349,7 +367,6 @@ export function jobInputRows(inherited, own, mapping, providers, periodic) {
       (effective === 'default' && !hasDefault) ||
       (effective === 'value' && (type === 'secret' || empty(rule.value))) ||
       (credential && item.required && !rule.id)
-    const overridden = inheritedNames.has(name) && own?.includes(item)
     return {
       item,
       name,
@@ -361,7 +378,7 @@ export function jobInputRows(inherited, own, mapping, providers, periodic) {
       hasDefault,
       provider,
       missing,
-      overridden
+      overridden: overrides.has(name)
     }
   })
 }

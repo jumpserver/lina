@@ -13,6 +13,7 @@ export async function refreshRevisionedObject(vm, object, url, data = null) {
     object.latest_revision = data.latest_revision
     if ('edit_hash' in data) {
       object.edit_hash = data.edit_hash
+      object.code_source = data.code_source
       object.variable = data.variable
     }
     return

@@ -3,11 +3,9 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { parse } from '@vue/compiler-sfc'
 import { rowRequest, rowLocation } from '../src/utils/jms/opsWorkspace.js'
-import { revisionUrl } from '../src/utils/jms/resourceRevisions.js'
-import { scheduleText } from '../src/views/ops/Job/schedule.js'
 import { parameterErrors } from '../src/utils/jms/jobParameters.js'
 import { unpackRunOptions, runOptionOverrides } from '../src/utils/jms/runOptions.js'
-import { groupLimitExamples, groupNames, idOf, INVENTORIES_URL } from '../src/utils/jms/targets.js'
+import { groupLimitExamples, groupNames } from '../src/utils/jms/targets.js'
 
 // Use the actual handlers with controlled request timing, without loading the table's JSX.
 async function methodsOf(file, imports) {
@@ -22,8 +20,7 @@ async function methodsOf(file, imports) {
 
 const jobs = {
   ...(await methodsOf('Job/index.vue', {
-    revisionUrl,
-    scheduleText,
+    rowLocation,
     rowRequest,
     parameterErrors,
     openTaskPage() {}
@@ -32,13 +29,10 @@ const jobs = {
     this.refreshes = (this.refreshes || 0) + 1
   }
 }
-const options = await methodsOf('Job/JobRunOptionsDialog.vue', {
-  rowRequest,
+const options = await methodsOf('Job/JobRunOptionsForm.vue', {
   runOptionOverrides,
   groupLimitExamples,
-  groupNames,
-  idOf,
-  INVENTORIES_URL
+  groupNames
 })
 const detail = await methodsOf('Execution/ExecutionDetail/JobExecutionDetail.vue', {
   rowRequest,
@@ -62,7 +56,6 @@ test('preview locks other runs and the reviewed job, workspace and options survi
   }
   const first = vm.startRun('A', { revision: 3 }, { check: true }, 'team')
   await vm.startRun('B')
-  await vm.openRunOptions('B')
   query.resolve({
     preview_hash: 'verified',
     runnable: 1,
@@ -70,7 +63,6 @@ test('preview locks other runs and the reviewed job, workspace and options survi
     parameters: [{ var_name: 'path' }]
   })
   await first
-  vm.item = { id: 'B' }
   const sent = vm.confirmRun({ path: '/tmp' })
   await vm.confirmRun({ path: '/etc' })
   await vm.startRun('B')
@@ -121,7 +113,7 @@ test('switching groups renews confirmation while preserving the selected version
     }
   }
   await vm.startRun('A', {}, { check: true }, 'ws')
-  await vm.changeRunGroup('web')
+  await vm.updateRunOptions({ target_group: 'web' })
   await vm.confirmRun({ region: 'east' })
   assert.deepEqual(requests[1], { revision: 7, run_options: { check: true, target_group: 'web' } })
   assert.deepEqual(requests[2], {
@@ -160,7 +152,7 @@ test('failed preview releases the lock and parameter errors reopen the same form
       }
     }
   }
-  await assert.rejects(vm.startRun('A', { draft: true }), /offline/)
+  await assert.rejects(vm.startRun('A'), /offline/)
   assert.equal(vm.runBusy, false)
   vm.$axios.post = async () => ({
     preview_hash: 'verified',
@@ -183,7 +175,6 @@ function confirmation(id, version, options) {
     preview: {
       name: id,
       versions: { template: version },
-      draft: !version,
       runnable: 1,
       preview_hash: 'verified'
     }
@@ -216,62 +207,73 @@ test('a stale run reopens the preview without submitting old parameters again', 
   ])
 })
 
-test('run options use the published defaults, type, groups and version on submit', async () => {
+test('editing options refreshes the reviewed version, keeps previous changes and never runs on submit', async () => {
   const posted = []
-  const requests = []
-  const content = {
-    type: 'playbook',
-    inventory: 'env',
-    inventory_revision: 2,
-    run_options: { check: true, limit: ['web*'], tags: ['test'] }
-  }
+  const defaults = { check: true, limit: ['web*'], tags: ['test'] }
   const vm = {
     ...jobs,
     $axios: {
-      get: async (url, config) => {
-        requests.push([url, config.params])
-        if (url.endsWith('/latest/')) return { version: 4, content }
-        if (url.endsWith('/bindings/')) return { groups: ['web'] }
-        return { parameters: [] }
-      },
-      post: async (url, data) => {
-        if (url.endsWith('/preview-run/'))
-          return { preview_hash: 'verified', versions: { template: 4 }, runnable: 1 }
-        posted.push(data)
+      async post(url, data, config) {
+        assert.equal(config.headers['X-JMS-WORKSPACE'], 'team')
+        posted.push([url, data])
+        if (url.endsWith('/preview-run/')) {
+          return {
+            ...confirmation('A', 4).preview,
+            preview_hash: 'review-' + posted.length,
+            job_type: 'playbook',
+            groups: [{ name: 'web' }],
+            run_options: { ...defaults, ...data.run_options },
+            runnable: data.run_options?.limit?.[0] === 'missing' ? 0 : 1
+          }
+        }
         return {}
       }
     }
   }
-  await vm.openRunOptions('A')
-  assert.equal(vm.item.type, 'playbook')
-  const dialog = {
-    ...options,
-    item: vm.item,
-    $axios: vm.$axios,
-    fieldsMeta: { run_limit: {} },
-    $t: (key) => key,
-    $emit: (event, data) => {
-      assert.equal(event, 'submit')
-      dialog.submitted = vm.onRunOptions(data)
+  await vm.startRun('A', {}, { target_group: 'web' }, 'team')
+  function change(fields) {
+    const form = {
+      ...options,
+      preview: vm.confirmation.preview,
+      fieldsMeta: { run_limit: {} },
+      $t: key => key,
+      $emit(event, data) {
+        assert.equal(event, 'submit')
+        form.submitted = vm.updateRunOptions(data)
+      }
     }
+    form.hintGroups()
+    assert.equal(form.fieldsMeta.run_limit.el.placeholder, '@web')
+    form.onSubmit({ ...unpackRunOptions(form.preview.run_options), ...fields })
+    return form.submitted
   }
-  await dialog.hintGroups()
-  assert.equal(dialog.fieldsMeta.run_limit.el.placeholder, '@web')
-  dialog.onSubmit({ ...unpackRunOptions(vm.item.run_options), run_forks: 2 })
-  await dialog.submitted
-  assert.equal(posted.length, 0)
+  await change({ run_forks: 2, run_limit: ['missing'] })
+  assert.equal(vm.confirmation.preview.runnable, 0)
   await vm.confirmRun()
-  assert.deepEqual(requests, [
-    ['/api/v1/ops/job-templates/A/revisions/latest/', undefined],
-    ['/api/v1/ops/inventories/env/bindings/', { revision: 2 }]
+  assert.equal(posted.length, 2)
+  await change({ run_check: false, run_limit: [] })
+  assert.equal(vm.confirmation.preview.runnable, 1)
+  const run_options = { target_group: 'web', forks: 2, check: false, limit: [] }
+  assert.deepEqual(posted[2], ['/api/v1/ops/job-templates/A/preview-run/', { revision: 4, run_options }])
+  assert.equal(posted.length, 3)
+  await vm.confirmRun({ region: 'east' })
+  assert.deepEqual(posted[3], [
+    '/api/v1/ops/job-executions/',
+    { job: 'A', revision: 4, preview_hash: 'review-3', run_options, parameters: { region: 'east' } }
   ])
-  assert.deepEqual(posted, [
-    { job: 'A', revision: 4, preview_hash: 'verified', run_options: { forks: 2 } }
-  ])
-  assert.deepEqual(
-    runOptionOverrides({ run_check: false, run_limit: [] }, content.run_options, 'playbook'),
-    { check: false, limit: [] }
-  )
+  assert.deepEqual(defaults, { check: true, limit: ['web*'], tags: ['test'] })
+})
+
+test('failed option preview leaves the last reviewed options and hash together', async () => {
+  const current = confirmation('A', 4, { check: true })
+  const vm = {
+    ...jobs, confirmation: current,
+    $axios: { post: async () => { throw new Error('offline') } }
+  }
+  await assert.rejects(vm.updateRunOptions({ check: false }), /offline/)
+  assert.equal(vm.confirmation, current)
+  assert.equal(vm.confirmation.options.check, true)
+  assert.equal(vm.runBusy, false)
 })
 
 test('retry uses the previewed fields and options, and waits for explicit confirmation', async () => {
@@ -433,26 +435,20 @@ test('blocked previews cannot start jobs or retries', async () => {
   }
 })
 
-test('schedule changes require confirmation and use the workspace of the selected row', async () => {
-  const requests = []
-  const row = {
-    id: 'A', workspace_id: 'team', name: 'Backup', interval: 6, is_periodic: true,
-    draft_schedule: { is_periodic: true, interval: 12 }
-  }
+test('schedule opens in the local drawer or in the selected workspace', () => {
+  const row = { id: 'job', workspace_id: 'team' }
+  const calls = []
   const vm = {
-    ...jobs,
-    $t: (key) => key,
-    $refs: { list: { reloadTable() {} } },
-    $axios: { post: async (...args) => requests.push(args) },
-    $confirm: async () => false
+    ...jobs, joined: false,
+    $refs: { list: { onUpdate: payload => calls.push(payload) } },
+    $store: { getters: { 'opsWorkspace/workspaces': [{ id: 'team', type: 'team' }] } },
+    $router: { push: route => calls.push(route) }
   }
-  await vm.changeSchedule(row, 'pause')
-  assert.equal(requests.length, 0)
-  row.is_periodic = false
-  row.schedule_paused_reason = 'Paused'
-  vm.$confirm = async (label) => label.includes('Backup') && label.includes('6') && !label.includes('12')
-  await vm.changeSchedule(row, 'resume')
-  assert.deepEqual(requests, [
-    ['/api/v1/ops/job-templates/A/resume-schedule/', {}, rowRequest('team')]
+  vm.openSchedule(row)
+  vm.joined = true
+  vm.openSchedule(row)
+  assert.deepEqual(calls, [
+    { row, query: { schedule: '1' } },
+    { name: 'JobUpdate', params: { id: 'job' }, query: { workspace: 'team', schedule: '1' } }
   ])
 })

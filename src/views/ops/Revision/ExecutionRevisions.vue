@@ -1,16 +1,5 @@
 <template>
   <span class="execution-revisions">
-    <el-tag
-      v-if="execution.is_draft_run"
-      :class="{ 'is-linked': linked && templateId }"
-      :title="$t('OpsRevision.DraftRunExecution')"
-      size="small"
-      type="warning"
-      disable-transitions
-      @click.stop="openDraft"
-    >
-      {{ $t('OpsRevision.DraftRun') }}
-    </el-tag>
     <template v-for="item in items" :key="item.key">
       <el-link
         v-if="linked && item.resourceId"
@@ -27,7 +16,7 @@
       </el-link>
       <span v-else :title="item.commit || undefined">{{ item.text }}</span>
     </template>
-    <span v-if="!items.length && !execution.is_draft_run">-</span>
+    <span v-if="!items.length">-</span>
   </span>
 </template>
 
@@ -42,8 +31,6 @@ const ROUTES = {
   inventory: 'InventoryDetail'
 }
 
-// The revisions an execution used, linking to the versions tab of each resource, and
-// a tag for runs of an unpublished draft.
 export default {
   name: 'ExecutionRevisions',
   props: {
@@ -53,14 +40,9 @@ export default {
     linked: { type: Boolean, default: true }
   },
   computed: {
-    // Draft runs record no revision; their tag opens the versions of the template.
-    templateId() {
-      const job = this.execution.job_template ?? this.execution.job
-      return (typeof job === 'object' ? job?.id : job) || ''
-    },
     items() {
       const labels = {
-        jobTemplate: (version) => this.$t('OpsRevision.TemplateVersion', { version }),
+        jobTemplate: (version) => this.$t('Command') + ' ' + version,
         script: (version) => this.$t('OpsRevision.ScriptVersion', { version }),
         project: (version) => this.$t('OpsRevision.ProjectVersion', { version }),
         inventory: (version) => this.$t('OpsInventory.InventoryVersion', { version })
@@ -73,10 +55,6 @@ export default {
     }
   },
   methods: {
-    openDraft() {
-      if (!this.linked || !this.templateId) return
-      this.open({ kind: 'jobTemplate', resourceId: this.templateId })
-    },
     open(item) {
       this.$router.push({
         name: ROUTES[item.kind],
@@ -94,9 +72,5 @@ export default {
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 10px;
-
-  .is-linked {
-    cursor: pointer;
-  }
 }
 </style>

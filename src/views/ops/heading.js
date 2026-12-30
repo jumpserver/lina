@@ -16,8 +16,7 @@ import {
   syncStatus
 } from '@/utils/jms/gitProjects'
 
-// The published version of a script, project or job template, and whether its draft
-// has unpublished changes.
+// The published version of a resource and whether its draft has unpublished changes.
 export function revisionMeta(vm, resource) {
   const t = translator(vm)
   const version = revisionLabel(resource.latest_revision)
@@ -46,13 +45,16 @@ export function buildJobHeading(vm, job) {
   return recordHeading(
     [
       { key: 'type', text: job.type && jobSourceLabel(t, job) },
-      revisionMeta(vm, job),
+      job.code_source?.version &&
+        !job.code_source.name && {
+          key: 'code',
+          text: (job.module?.label || t('Command')) + ' v' + job.code_source.version
+        },
       job.is_periodic != null && { key: 'schedule', text: scheduleText(job, t) },
       { key: 'creator', text: job.owner?.name || job.created_by },
       dateMeta('last', job.date_last_run, t('LatestExecution'))
     ],
     [
-      revisionBadge(vm, job),
       job.schedule_paused_reason && {
         key: 'paused',
         text: t('OpsWorkspace.SchedulePaused'),
@@ -92,12 +94,6 @@ export function buildJobExecutionHeading(vm, execution) {
     ],
     [
       status,
-      execution.is_draft_run && {
-        key: 'draft-run',
-        text: t('OpsRevision.DraftRun'),
-        level: 'warn',
-        tip: t('OpsRevision.DraftRunExecution')
-      },
       isDryRun(execution) && {
         key: 'dry-run',
         text: t('OpsRunOptions.DryRun'),

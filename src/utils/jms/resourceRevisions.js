@@ -1,6 +1,4 @@
-// Revisions of job center resources: scripts, playbook projects, inventories and job templates
-// (see the backend's ops.revisions). Edits change a draft; publishing freezes it as an
-// immutable revision that scheduled and normal runs use.
+// Versioned resources and the immutable history of job configurations.
 // Kept free of app imports so it can be unit tested with the Node test runner.
 import {
   definitionLines,
@@ -66,17 +64,6 @@ export function revisionLabel(revision) {
 export function revisionState(resource) {
   if (!resource?.latest_revision) return 'never'
   return resource.has_unpublished_changes ? 'changed' : 'published'
-}
-
-/**
- * Whether a run may try the draft: the user may edit and there is something to try,
- * either unpublished changes of the template or the drafts of the script or project it
- * references (draft runs use those drafts too).
- */
-export function canRunDraft(resource, { canEdit = false } = {}) {
-  if (!canEdit) return false
-  const references = Boolean(resource?.script || resource?.project || resource?.playbook)
-  return revisionState(resource) !== 'published' || references
 }
 
 /**
@@ -153,6 +140,11 @@ export const BINDING_FIELDS = ['variable_sets', 'credentials', 'inventory_creden
  */
 export function formatFieldValue(field, value, names = {}) {
   if (field === 'parameters') return formatParameters(value)
+  if (field === 'script' || field === 'project') {
+    const source = names?.[field]
+    return source?.id === value && source.name ? source.name : formatRevisionValue(value)
+  }
+  if ((field === 'script_revision' || field === 'project_revision') && value) return 'v' + value
   if (field === 'schedule' && value) return names?.schedule?.(value) || ''
   if ((BINDING_FIELDS.includes(field) || field === 'inventory') && value) {
     const ids = Array.isArray(value) ? value : [value]
@@ -235,14 +227,15 @@ const EXECUTION_REVISION_KINDS = {
 
 /**
  * The revisions an execution used, for display: `[{ key, kind, version, resourceId,
- * commit? }]` in the order template, script, project, inventory, skipping missing ones.
+ * commit? }]` in the order command, script, project, inventory, skipping missing ones.
  */
 export function executionRevisions(execution) {
   return Object.entries(EXECUTION_REVISION_KINDS)
     .map(([key, kind]) => ({
       key,
       kind,
-      version: execution?.[key]?.version,
+      // Job configuration history IDs are internal, only command code has a version.
+      version: kind === 'jobTemplate' ? execution?.[key]?.code_version : execution?.[key]?.version,
       resourceId: execution?.[key]?.resource_id || '',
       // Revisions of Git projects are commits.
       ...(execution?.[key]?.commit ? { commit: execution[key].commit } : {})

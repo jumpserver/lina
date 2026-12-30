@@ -20,41 +20,21 @@
         :header-actions="{ ...headerActions, moreCreates, extraActions }"
         :create-drawer="createDrawer"
         :detail-drawer="detailDrawer"
+        :get-drawer-title="getDrawerTitle"
         :resource="$t('Job')"
         :table-config="tableConfig"
         @loaded="onRunsLoaded"
       />
     </JobCreateMenu>
-    <JobRunOptionsDialog
-      v-if="showRunOptionsDialog"
-      v-model:visible="showRunOptionsDialog"
-      :item="item"
-      @submit="onRunOptions"
-    />
-    <RunVersionDialog
-      v-if="showRunVersionDialog"
-      v-model:visible="showRunVersionDialog"
-      :can-edit="canEditJobs"
-      :item="item"
-      @submit="onRunVersion"
-    />
     <RunConfirmation
       v-if="confirmation"
       ref="runDialog"
       :key="JSON.stringify(confirmation.preview.versions)"
-      @group-change="changeRunGroup"
+      @options-change="updateRunOptions"
       :busy="runBusy"
       :preview="confirmation.preview"
       @cancel="confirmation = null"
       @confirm="confirmRun"
-    />
-    <LibraryItemDialog
-      v-if="publishing"
-      mode="publish"
-      resource-type="job_template"
-      :resource="publishing"
-      @close="publishing = null"
-      @done="publishing = null"
     />
   </Page>
 </template>
@@ -76,16 +56,11 @@ import WorkspaceSectionSelect from '../Workspace/WorkspaceSectionSelect.vue'
 import JobCreateMenu from './JobCreateMenu.vue'
 import { Page } from '@/layout/components'
 import { templateTargetLabel } from '@/utils/jms/targets'
-import { jobSourceLabel, jobSourceOptions } from '@/utils/jms/jobSource'
+import { jobCodeLabel, jobSourceLabel, jobSourceOptions } from '@/utils/jms/jobSource'
 import RunConfirmation from './RunConfirmation.vue'
-import JobRunOptionsDialog from '@/views/ops/Job/JobRunOptionsDialog.vue'
-import LibraryItemDialog from '@/views/ops/Library/LibraryItemDialog.vue'
 import GenericListTable from '@/components/Table/DrawerListTable'
-import RunVersionDialog from '@/views/ops/Revision/RunVersionDialog.vue'
 import { openTaskPage } from '@/utils/jms/index'
 import { parameterErrors } from '@/utils/jms/jobParameters'
-import { revisionLabel, revisionUrl } from '@/utils/jms/resourceRevisions'
-import { revisionBadge } from '../heading'
 import {
   ActionsFormatter,
   DateFormatter,
@@ -102,10 +77,7 @@ export default {
     JobCreateMenu,
     WorkspaceSectionSelect,
     GenericListTable,
-    LibraryItemDialog,
-    JobRunOptionsDialog,
-    RunConfirmation,
-    RunVersionDialog
+    RunConfirmation
   },
   data() {
     const perms = this.$store.getters['opsWorkspace/perms']
@@ -140,7 +112,6 @@ export default {
         })
       ),
       detailDrawer: () => import('@/views/ops/Job/JobDetail/index.vue'),
-      item: {},
       sections: joined ? [] : jobSections(this),
       quickFilters: jobQuickFilters(this.$t, jobSourceOptions(this.$t)),
       tableConfig: {
@@ -152,8 +123,7 @@ export default {
             'name',
             ...scope,
             'type',
-            'latest_revision',
-            'has_unpublished_changes',
+            'code_source',
             ...(scheduled
               ? ['periodic_display', 'next_run', ...identity]
               : ['targets', ...(!joined ? ['periodic_display'] : [])]),
@@ -167,8 +137,7 @@ export default {
           'name',
           ...scope,
           'type',
-          'latest_revision',
-          'has_unpublished_changes',
+          'code_source',
           'last_status',
           'summary',
           'average_time_cost',
@@ -206,28 +175,12 @@ export default {
               </button>
             )
           },
-          latest_revision: {
-            label: this.$t('OpsRevision.PublishedColumn'),
-            width: '92px',
-            formatter: (row) => revisionLabel(row.latest_revision) || '-'
-          },
-          has_unpublished_changes: {
-            label: this.$t('PublishStatus'),
-            minWidth: '112px',
+          code_source: {
+            label: this.$t('OpsInventory.ExecutionContent'),
+            minWidth: '154px',
             sortable: false,
-            formatter: (row) => {
-              const badge = revisionBadge(this, row)
-              return (
-                <el-tag
-                  type={badge ? 'warning' : 'success'}
-                  size="small"
-                  disable-transitions
-                  title={badge?.tip}
-                >
-                  {badge?.text || this.$t('OpsRevision.Published')}
-                </el-tag>
-              )
-            }
+            showOverflowTooltip: true,
+            formatter: (row) => jobCodeLabel(this.$t, row)
           },
           name: {
             minWidth: '140px',
@@ -298,9 +251,7 @@ export default {
           targets: {
             label: this.$t('OpsInventory.Targets'),
             sortable: false,
-            formatter: (row) =>
-              (row.has_unpublished_changes ? this.$t('OpsRevision.Draft') + ' · ' : '') +
-              templateTargetLabel(row, this.$t)
+            formatter: (row) => templateTargetLabel(row, this.$t)
           },
           last_status: {
             label: this.$t('OpsJobConsole.ExecutionStatus'),
@@ -351,47 +302,12 @@ export default {
                   callback: ({ row }) => this.startRun(row.id, {}, undefined, row.workspace_id)
                 },
                 {
-                  // A published revision other than the latest, or the draft (editors).
-                  title: this.$t('OpsRevision.RunVersion'),
-                  name: 'runVersion',
-                  order: 6,
-                  can: canRun,
-                  callback: ({ row }) => {
-                    if (this.runBusy) return
-                    this.canEditJobs = canEdit(row)
-                    this.item = row
-                    this.showRunVersionDialog = true
-                  }
-                },
-                {
-                  title: this.$t('OpsRunOptions.RunWithOptions'),
-                  name: 'runWithOptions',
-                  order: 7,
-                  can: canRun,
-                  callback: ({ row }) => this.openRunOptions(row.id, row.workspace_id)
-                },
-                ...['pause', 'resume'].map((action) => ({
-                  name: action + 'Schedule',
-                  title: this.$t(
-                    action === 'pause'
-                      ? 'OpsJobConsole.PauseSchedule'
-                      : 'OpsJobConsole.ResumeSchedule'
-                  ),
-                  has: ({ row }) =>
-                    canEdit(row) &&
-                    (action === 'pause' ? row.is_periodic : !!row.schedule_paused_reason),
-                  callback: ({ row }) => this.changeSchedule(row, action)
-                })),
-                {
-                  // System administrators publish a revision for every organization.
-                  title: this.$t('OpsLibrary.Publish'),
-                  name: 'publish',
-                  order: 8,
-                  has: !joined && this.$hasPerm('ops.add_libraryitem'),
-                  can: ({ row }) => Boolean(row.latest_revision),
-                  callback: ({ row }) => {
-                    this.publishing = row
-                  }
+                  title: this.$t('OpsJobConsole.EditSchedule'),
+                  name: 'editSchedule',
+                  icon: 'nav-clock',
+                  order: 15,
+                  has: ({ row }) => canEdit(row),
+                  callback: ({ row }) => this.openSchedule(row)
                 }
               ]
             }
@@ -413,11 +329,6 @@ export default {
         hasExport: false,
         hasImport: false
       },
-      // The template being published to the template market.
-      publishing: null,
-      showRunOptionsDialog: false,
-      showRunVersionDialog: false,
-      canEditJobs: perms.edit && this.$hasPerm('ops.change_jobtemplate'),
       confirmation: null,
       runBusy: false,
       runRequest: null
@@ -431,8 +342,6 @@ export default {
   },
   deactivated() {
     this.runRequest?.abort()
-    this.showRunOptionsDialog = false
-    this.showRunVersionDialog = false
     this.confirmation = null
   },
   beforeUnmount() {
@@ -464,19 +373,16 @@ export default {
         }
       })
     },
-    async changeSchedule(row, action) {
-      const title = this.$t(
-        action === 'pause' ? 'OpsJobConsole.PauseSchedule' : 'OpsJobConsole.ResumeSchedule'
-      )
-      const plan = scheduleText(row, this.$t)
-      const label = [row.name, plan, row.run_as?.label, row.owner?.name].filter(Boolean).join(' · ')
-      if (!(await this.$confirm(label, title).catch(() => false))) return
-      await this.$axios.post(
-        '/api/v1/ops/job-templates/' + row.id + '/' + action + '-schedule/',
-        {},
-        rowRequest(row.workspace_id)
-      )
-      this.$refs.list.reloadTable()
+    getDrawerTitle({ action, row, query }) {
+      if (action === 'detail') return row.name
+      if (query?.schedule === '1') return this.$t('OpsJobConsole.EditSchedule') + ' · ' + row.name
+      return this.$t(action === 'update' ? 'JobTemplateUpdate' : 'JobTemplateCreate')
+    },
+    openSchedule(row) {
+      if (!this.joined) return this.$refs.list.onUpdate({ row, query: { schedule: '1' } })
+      const location = rowLocation(this, row, 'JobUpdate')
+      location.query.schedule = '1'
+      return this.$router.push(location)
     },
     async toggleFavorite(row) {
       if (this.favoriting.has(row.id)) return
@@ -493,34 +399,14 @@ export default {
         this.favoriting.delete(row.id)
       }
     },
-    async openRunOptions(id, workspaceId) {
-      if (this.runBusy) return
-      this.runBusy = true
-      this.runRequest = new AbortController()
-      try {
-        // Keep the form, parameter lookup and execution on the same published version.
-        const { content, version } = await this.$axios.get(
-          revisionUrl('jobTemplate', id, 'latest'),
-          {
-            ...rowRequest(workspaceId),
-            signal: this.runRequest.signal
-          }
-        )
-        if (this.runRequest.signal.aborted || !content || !version) return
-        this.item = { ...content, id, version, workspace_id: workspaceId }
-        this.showRunOptionsDialog = true
-      } finally {
-        this.runBusy = false
-      }
-    },
     startRun(id, choice = {}, options, workspaceId) {
       if (this.confirmation) return
       return this.previewRun(id, choice, options, workspaceId)
     },
-    changeRunGroup(group) {
+    updateRunOptions(changes) {
       const { id, preview, options, workspaceId } = this.confirmation
-      const choice = preview.draft ? { draft: true } : { revision: preview.versions.template }
-      return this.previewRun(id, choice, { ...options, target_group: group }, workspaceId)
+      const choice = { revision: preview.versions.template }
+      return this.previewRun(id, choice, { ...options, ...changes }, workspaceId)
     },
     async previewRun(id, choice, options, workspaceId) {
       if (this.runBusy) return
@@ -548,7 +434,6 @@ export default {
       const { id, workspaceId, options, preview } = pending
       const payload = { job: id, preview_hash: preview.preview_hash }
       if (preview.versions.template) payload.revision = preview.versions.template
-      else payload.draft = true
       if (options) payload.run_options = options
       if (parameters) payload.parameters = parameters
       this.runBusy = true
@@ -566,7 +451,7 @@ export default {
           // Drop the old form even when the new preview has the same template version.
           this.confirmation = null
           if (this.runRequest?.signal.aborted) return
-          const choice = payload.draft ? { draft: true } : { revision: payload.revision }
+          const choice = { revision: payload.revision }
           await this.loadRunPreview(id, choice, options, workspaceId)
           return
         }
@@ -576,17 +461,6 @@ export default {
       } finally {
         this.runBusy = false
       }
-    },
-    onRunVersion(choice) {
-      return this.startRun(this.item.id, choice, undefined, this.item.workspace_id)
-    },
-    onRunOptions(options) {
-      return this.startRun(
-        this.item.id,
-        { revision: this.item.version },
-        options,
-        this.item.workspace_id
-      )
     }
   }
 }

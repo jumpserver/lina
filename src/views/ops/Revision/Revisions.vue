@@ -1,6 +1,7 @@
 <template>
   <div class="revisions-tab">
     <el-alert
+      v-if="!isJob"
       :closable="false"
       :title="stateTitle"
       :type="state === 'published' ? 'success' : isGit ? 'info' : 'warning'"
@@ -43,12 +44,18 @@
 <script lang="jsx">
 import GenericListTable from '@/layout/components/GenericListTable'
 import { ActionsFormatter, DateFormatter } from '@/components/Table/TableFormatters'
-import { revisionLabel, revisionState, revisionsUrl } from '@/utils/jms/resourceRevisions'
+import {
+  diffFieldLabel,
+  revisionLabel,
+  revisionState,
+  revisionsUrl
+} from '@/utils/jms/resourceRevisions'
 import { changelogTitle, isGitProject } from '@/utils/jms/gitProjects'
 import CommitSha from '@/views/ops/Template/Playbook/components/CommitSha.vue'
 import RevisionActions from './RevisionActions.vue'
+import { revisionFieldLabels } from './labels'
 
-// The "Versions" tab of a script, project or job template: its published revisions.
+// Jobs record each saved configuration. Other resources list their published versions.
 export default {
   name: 'Revisions',
   components: { GenericListTable, RevisionActions },
@@ -62,12 +69,39 @@ export default {
   },
   data() {
     const vm = this
+    const isJob = this.kind === 'jobTemplate'
+    const fields = isJob && revisionFieldLabels(this)
+    const columns = isJob
+      ? [
+          'date_created',
+          'creator',
+          'changed_fields',
+          ...(!this.object.code_source?.name ? ['code_version'] : []),
+          'actions'
+        ]
+      : ['version', 'changelog', 'creator', 'date_created', 'actions']
     return {
+      isJob,
       tableConfig: {
         url: revisionsUrl(this.kind, this.object.id),
-        columns: ['version', 'changelog', 'creator', 'date_created', 'actions'],
-        columnsShow: { min: ['version', 'actions'] },
+        columns,
+        columnsShow: { min: [columns[0], 'actions'] },
         columnsMeta: {
+          changed_fields: {
+            minWidth: '160px',
+            showOverflowTooltip: true,
+            formatter: (row) => {
+              if (row.version === 1) return this.$t('Create')
+              const changes = (row.changed_fields || []).map((field) =>
+                diffFieldLabel(field, fields)
+              )
+              return [...new Set(changes)].join(' · ') || row.changelog || '-'
+            }
+          },
+          code_version: {
+            width: '120px',
+            formatter: (row) => revisionLabel(row.code_version) || '-'
+          },
           version: {
             width: '170px',
             formatter: (row) => (
@@ -97,7 +131,7 @@ export default {
             formatter: DateFormatter
           },
           actions: {
-            width: '200px',
+            width: isJob ? '132px' : '200px',
             formatter: ActionsFormatter,
             formatterArgs: {
               hasUpdate: false,
@@ -109,16 +143,17 @@ export default {
                   title: this.$t('View'),
                   type: 'primary',
                   can: true,
-                  callback: ({ row }) => vm.actions().view(row.version)
+                  callback: ({ row }) => vm.actions().view(row.version, row.code_version)
                 },
                 {
                   name: 'diff',
                   title: this.$t('OpsRevision.Diff'),
-                  can: true,
+                  can: () => !isJob || vm.object.latest_revision?.version > 1,
                   callback: ({ row }) => vm.diffRevision(row)
                 },
                 {
                   name: 'revert',
+                  has: !isJob,
                   title: this.$t('OpsRevision.RevertDraft'),
                   can: () => vm.canEdit,
                   callback: ({ row }) => vm.actions().revert(row.version)
@@ -161,10 +196,15 @@ export default {
     },
     metadata() {
       const fields = {
+        changed_fields: { label: this.$t('ChangeField'), type: 'string' },
+        code_version: { label: this.$t('OpsJobConsole.CodeVersion'), type: 'integer' },
         version: { label: this.$t('Version'), type: 'integer' },
         changelog: { label: this.$t('OpsRevision.Changelog'), type: 'string' },
-        creator: { label: this.$t('OpsRevision.Creator'), type: 'field' },
-        date_created: { label: this.$t('OpsRevision.DatePublished'), type: 'datetime' },
+        creator: { label: this.$t(this.isJob ? 'User' : 'OpsRevision.Creator'), type: 'field' },
+        date_created: {
+          label: this.$t(this.isJob ? 'Time' : 'OpsRevision.DatePublished'),
+          type: 'datetime'
+        },
         actions: { label: this.$t('Actions'), type: 'string' }
       }
       return () => Promise.resolve({ actions: { GET: fields } })
@@ -179,10 +219,11 @@ export default {
     actions() {
       return this.$refs.actions
     },
-    // Each revision compares with the one before it; the first one with the draft.
     diffRevision(row) {
       if (row.version > 1) this.actions().diff(row.version - 1, row.version)
-      else this.actions().diff(row.version, 'draft')
+      else {
+        this.actions().diff(row.version, this.isJob ? this.object.latest_revision.version : 'draft')
+      }
     },
     onChanged() {
       this.reloadObject()

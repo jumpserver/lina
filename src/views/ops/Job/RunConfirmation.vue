@@ -2,37 +2,39 @@
   <Dialog
     :visible="true"
     class="job-run-dialog"
-    :title="$t('RunJob') + ' · ' + preview.name"
+    :class="{ 'job-run-options': choosingOptions }"
+    :title="$t(choosingOptions ? 'OpsRunOptions.RunWithOptions' : 'RunJob') + ' · ' + preview.name"
     width="680px"
     :show-buttons="!editing || !runnable"
     :disabled-status="busy"
-    :show-confirm="runnable"
     :close-on-click-modal="false"
     :close-on-press-escape="!busy"
     :show-close="!busy"
-    :confirm-title="preview.check ? 'OpsRunOptions.DryRun' : 'OpsRunOptions.LiveRun'"
-    @confirm="$emit('confirm', values)"
-    @cancel="$emit('cancel')"
     @update:visible="!$event && $emit('cancel')"
   >
     <template #header="{ titleId, titleClass }">
       <h2 :id="titleId" :class="[titleClass, 'run-title']">
-        {{ $t('RunJob') }} · {{ preview.name }}
-        <el-tag v-if="preview.versions.template || preview.draft" type="info" size="small">
-          {{
-            preview.versions.template ? 'v' + preview.versions.template : $t('OpsRevision.Draft')
-          }}
-        </el-tag>
+        {{ $t(choosingOptions ? 'OpsRunOptions.RunWithOptions' : 'RunJob') }} · {{ preview.name }}
       </h2>
     </template>
-    <label v-if="preview.target_group_choices?.length" class="group-picker">
+    <JobRunOptionsForm
+      v-if="choosingOptions"
+      ref="optionsForm"
+      :preview="preview"
+      @submit="$emit('options-change', $event)"
+    />
+    <label
+      v-if="preview.target_group_choices?.length"
+      v-show="!choosingOptions"
+      class="group-picker"
+    >
       <span>{{ $t('OpsInventory.TargetGroup') }}</span>
       <el-select
         :model-value="preview.target_group || ''"
         :empty-values="[null, undefined]"
         :disabled="busy"
         filterable
-        @change="$emit('group-change', $event)"
+        @change="$emit('options-change', { target_group: $event })"
       >
         <el-option value="" :label="$t('OpsInventory.AllHosts')" />
         <el-option
@@ -58,24 +60,12 @@
       :metadata="preview.fields"
       @confirm="review"
     />
-    <div v-show="!editing || !runnable">
+    <div v-show="!choosingOptions && (!editing || !runnable)">
       <el-alert
         v-if="preview.check"
         :closable="false"
         type="info"
         :title="$t('OpsRunOptions.DryRunHelp')"
-      />
-      <el-alert
-        v-if="preview.draft && !preview.check"
-        :closable="false"
-        type="warning"
-        :title="$t('OpsRevision.RunDraftHelp')"
-      />
-      <el-alert
-        v-if="preview.changed && preview.versions.template"
-        :closable="false"
-        type="warning"
-        :title="$t('OpsRevision.UnpublishedTip')"
       />
       <div class="run-summary">
         <div>
@@ -91,6 +81,20 @@
             >
           </b>
         </div>
+        <div
+          v-if="
+            !preview.target_group_choices?.length && (preview.inventory || preview.target_group)
+          "
+        >
+          {{ $t('OpsInventory.TargetGroup') }}
+          <b>{{
+            preview.target_group ? '@' + preview.target_group : $t('OpsInventory.AllHosts')
+          }}</b>
+        </div>
+        <div v-if="preview.versions.code">
+          {{ $t('Command') }}
+          <b>v{{ preview.versions.code }}</b>
+        </div>
         <div v-if="preview.versions.script">
           {{ $t('OpsRevision.Fields.script') }}
           <b>v{{ preview.versions.script }}</b>
@@ -105,39 +109,17 @@
             >{{ account }} × {{ count }}</b
           >
         </div>
+        <div>
+          {{ $t('OpsRunOptions.RunWithOptions') }}
+          <b>{{ runOptionsText(preview.run_options, $t) }}</b>
+        </div>
       </div>
-      <el-descriptions :column="1" border class="run-details">
+      <el-descriptions v-if="retry || values" :column="1" border class="run-details">
         <el-descriptions-item v-if="retry" :label="$t('OpsExecutionHosts.RunAgain')">
           {{
             $t(retry.scope === 'failed' ? 'OpsExecutionHosts.RetryFailed' : 'OpsInventory.AllHosts')
           }}
-          <el-tag v-if="retry.revision === 'latest'">{{
-            $t('OpsRevision.LatestPublished')
-          }}</el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item
-          v-if="preview.versions.project || preview.versions.script"
-          :label="
-            $t(preview.versions.script ? 'OpsRevision.Fields.script' : 'OpsRevision.Fields.project')
-          "
-        >
-          v{{ preview.versions.project || preview.versions.script }}
-        </el-descriptions-item>
-        <el-descriptions-item :label="$t('OpsInventory.Targets')">
-          {{ preview.inventory || $t('OpsInventory.InlineTargets') }}
-          <span v-if="preview.versions.inventory"> · v{{ preview.versions.inventory }}</span>
-        </el-descriptions-item>
-        <el-descriptions-item
-          v-if="
-            !preview.target_group_choices?.length && (preview.inventory || preview.target_group)
-          "
-          :label="$t('OpsInventory.TargetGroup')"
-        >
-          {{ preview.target_group ? '@' + preview.target_group : 'all' }}
-        </el-descriptions-item>
-        <el-descriptions-item :label="$t('OpsRunOptions.Title')">
-          {{ runOptionsText(preview.run_options, $t) }}
-          <slot name="options" />
+          <el-tag v-if="retry.revision === 'latest'">{{ $t('OpsRevision.RetryLatest') }}</el-tag>
         </el-descriptions-item>
         <el-descriptions-item v-if="values" :label="$t('OpsJobParameters.Parameters')">
           <div v-for="field in preview.parameters" :key="field.var_name">
@@ -210,22 +192,45 @@
         </el-tabs>
       </div>
     </div>
-    <template v-if="!editing && runnable && preview.excluded_count && !preview.check" #footer>
-      <div class="run-actions">
-        <span
-          ><el-icon aria-hidden="true"><WarningFilled /></el-icon
-          >{{ $t('OpsRunOptions.RunnableOnly', { count: preview.runnable }) }}</span
+    <template #footer>
+      <div v-if="choosingOptions" class="run-actions">
+        <el-button :disabled="busy" @click="choosingOptions = false">{{ $t('Cancel') }}</el-button>
+        <el-button :disabled="busy" type="primary" @click="optionsForm.submit()">
+          {{ $t('OpsRunOptions.BackToReview') }}
+        </el-button>
+      </div>
+      <div v-else class="run-actions">
+        <el-button
+          link
+          type="primary"
+          class="options-link"
+          :disabled="busy"
+          @click="choosingOptions = true"
         >
+          <Icon icon="nav-sliders" class="options-icon" aria-hidden="true" />
+          {{ $t('OpsRunOptions.RunWithOptions') }}
+        </el-button>
+        <span v-if="runnable && preview.excluded_count && !preview.check" class="run-warning">
+          <el-icon aria-hidden="true"><WarningFilled /></el-icon>
+          {{ $t('OpsRunOptions.RunnableOnly', { count: preview.runnable }) }}
+        </span>
         <el-button :disabled="busy" @click="$emit('cancel')">{{ $t('Cancel') }}</el-button>
-        <el-button :disabled="busy" type="primary" @click="$emit('confirm', values)">{{
-          $t('OpsRunOptions.LiveRun')
-        }}</el-button>
+        <el-button
+          v-if="runnable"
+          :disabled="busy"
+          type="primary"
+          @click="$emit('confirm', values)"
+        >
+          {{ $t(preview.check ? 'OpsRunOptions.DryRun' : 'OpsRunOptions.LiveRun') }}
+        </el-button>
       </div>
     </template>
   </Dialog>
 </template>
 <script setup>
 import Dialog from '@/components/Dialog'
+import Icon from '@/components/Widgets/Icon/index.vue'
+import JobRunOptionsForm from './JobRunOptionsForm.vue'
 import TargetsPreview from '../Inventory/components/TargetsPreview.vue'
 import { computed, ref, watch } from 'vue'
 import VariableSetForm from '@/components/Apps/VariableSetForm'
@@ -237,11 +242,14 @@ const props = defineProps({
   busy: Boolean,
   retry: Object
 })
-defineEmits(['confirm', 'cancel', 'group-change'])
+defineEmits(['confirm', 'cancel', 'options-change'])
+const optionsForm = ref()
+const choosingOptions = ref(false)
 const activeTab = ref('hosts')
 watch(
   () => props.preview,
   (preview) => {
+    choosingOptions.value = false
     activeTab.value = !preview.runnable && preview.excluded_count ? 'excluded' : 'hosts'
   },
   { immediate: true }
@@ -281,6 +289,15 @@ defineExpose({
 :global(.el-dialog.dialog.job-run-dialog .el-dialog__body) {
   padding: 17px 24px 0;
 }
+:global(.el-dialog.job-run-options) {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  max-height: 90dvh;
+}
+:global(.el-dialog.dialog.job-run-options .el-dialog__body) {
+  overflow-y: auto;
+  padding-bottom: 16px;
+}
 :global(.job-run-dialog .dialog-footer) {
   width: 100%;
 }
@@ -294,9 +311,6 @@ defineExpose({
   font-size: 17px;
   font-weight: 500;
   overflow-wrap: anywhere;
-  .el-tag {
-    color: var(--el-text-color-regular);
-  }
 }
 .el-alert {
   margin-bottom: 12px;
@@ -462,32 +476,41 @@ defineExpose({
   }
 }
 .run-actions {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
   gap: 12px;
-  > span {
+
+  .el-button {
+    margin: 0;
+  }
+  .el-button.options-link {
+    margin-inline-end: auto;
+    padding-inline: 0;
+    .options-icon {
+      display: inline-flex;
+      margin-inline-end: 5px;
+      font-size: 14px;
+    }
+  }
+  .run-warning {
     display: flex;
     align-items: center;
     gap: 6px;
     text-align: start;
     color: var(--el-text-color-regular);
     font-size: 13px;
-  }
-  .el-icon {
-    color: var(--el-color-warning);
-    font-size: 15px;
-  }
-  .el-button {
-    margin: 0;
+    .el-icon {
+      color: var(--el-color-warning);
+      font-size: 15px;
+    }
   }
 }
 @media (max-width: 540px) {
-  .run-actions > span {
-    grid-column: 1 / -1;
-  }
-  .run-actions .el-button:first-of-type {
-    grid-column: 2;
+  .run-warning {
+    order: -1;
+    flex-basis: 100%;
   }
   .run-total {
     grid-area: 1 / 1 / 2 / -1;

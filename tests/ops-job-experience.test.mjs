@@ -23,39 +23,72 @@ async function load(path, imports = {}) {
   return mod.exports
 }
 
-test('publish keeps the changelog and requires review and a second confirmation on conflict', async () => {
+test('script publication keeps its changelog and never sends job form state', async () => {
   const { default: view } = await load('Revision/PublishDialog.vue', {
-    '@/utils/jms/resourceRevisions': revisions, '../Job/schedule': schedule
+    '@/utils/jms/resourceRevisions': revisions
   })
   const sent = []
   const vm = {
-    ...view.methods, kind: 'jobTemplate', resource: { id: 'job', edit_hash: 'old' },
+    ...view.methods, kind: 'script', resource: { id: 'script', latest_revision: { version: 1 } },
     $axios: {
       async post(url, body) {
-        sent.push(body)
-        if (sent.length === 1) throw { response: { status: 409, data: { code: 'job_draft_conflict' } } }
+        sent.push({ url, body })
         return { status: 201, data: { version: 2 } }
-      },
-      async get() { return { id: 'job', edit_hash: 'new' } }
+      }
     },
     $message: { success() {} }, $t: key => key, $emit() {}
   }
-  Object.assign(vm, view.data.call(vm), { changelog: 'Change schedule' })
-  vm.resource.edit_hash = 'background-refresh'
+  Object.assign(vm, view.data.call(vm), { changelog: ' Fix parser ' })
+  assert.equal(view.computed.nextVersion.call(vm), 'v2')
   await vm.submit()
-  assert.equal(vm.conflict, true)
-  assert.equal(vm.changelog, 'Change schedule')
-  vm.onReviewed()
-  assert.equal(vm.conflict, true)
-  await vm.reviewLatest()
-  assert.equal(vm.comparing, true)
-  await vm.submit()
-  assert.deepEqual(sent, [{ changelog: 'Change schedule', edit_hash: 'old' }])
-  vm.onReviewed()
-  assert.equal(sent.length, 1)
-  assert.equal(vm.conflict, false)
-  await vm.submit()
-  assert.deepEqual(sent[1], { changelog: 'Change schedule', edit_hash: 'new' })
+  assert.deepEqual(sent, [
+    { url: '/api/v1/ops/scripts/script/publish/', body: { changelog: 'Fix parser' } }
+  ])
+})
+
+test('job history compares saved changes while script versions still support draft restoration', async () => {
+  const { default: view } = await load('Revision/Revisions.vue', {
+    '@/utils/jms/resourceRevisions': revisions, './labels': { revisionFieldLabels: () => ({ runas: 'Account' }) }
+  })
+  const calls = []
+  const vm = {
+    kind: 'jobTemplate', object: { id: 'job', latest_revision: { version: 3 }, code_source: { name: '', version: 2 } },
+    $t: key => key, actions: () => ({ diff: (...args) => calls.push(args) })
+  }
+  Object.assign(vm, view.data.call(vm))
+  const { columns, columnsMeta } = vm.tableConfig
+  assert.deepEqual(columns, ['date_created', 'creator', 'changed_fields', 'code_version', 'actions'])
+  assert.equal(columnsMeta.changed_fields.formatter({ version: 2, changed_fields: ['runas'] }), 'Account')
+  assert.equal(columnsMeta.code_version.formatter({ version: 3, code_version: 2 }), 'v2')
+  const revert = meta => meta.actions.formatterArgs.extraActions.find(action => action.name === 'revert')
+  assert.equal(revert(columnsMeta).has, false)
+  view.methods.diffRevision.call(vm, { version: 1 })
+  view.methods.diffRevision.call(vm, { version: 3 })
+  vm.kind = 'script'
+  Object.assign(vm, view.data.call(vm))
+  assert.equal(revert(vm.tableConfig.columnsMeta).has, true)
+  view.methods.diffRevision.call(vm, { version: 1 })
+  assert.deepEqual(calls, [[1, 3], [2, 3], [1, 'draft']])
+})
+
+test('only older inline code can be restored, never a target or account edit', async () => {
+  const { default: view } = await load('Revision/RevisionViewDialog.vue')
+  const vm = {
+    version: 1, codeVersion: 2, revision: { content: { type: 'adhoc', code_version: 2 } },
+    resource: { code_source: { name: '', version: 3 }, latest_revision: { version: 5 } }
+  }
+  const restore = () => view.computed.canRestoreCode.call(vm)
+  assert.equal(restore(), true)
+  vm.resource.code_source.version = 2
+  assert.equal(restore(), false)
+  vm.revision.content = { type: 'adhoc' }
+  vm.codeVersion = null
+  assert.equal(restore(), true)
+  vm.revision.content.script = 'shared'
+  assert.equal(restore(), false)
+  vm.revision.content.script = null
+  vm.resource.code_source = { name: 'script', version: 3 }
+  assert.equal(restore(), false)
 })
 
 test('parameter editing blocks overlapping saves and keeps the conflicted values', async () => {
@@ -76,7 +109,7 @@ test('parameter editing blocks overlapping saves and keeps the conflicted values
   assert.equal(vm.savingVariables, false)
 })
 
-test('restore checks the draft seen when the confirmation opened', async () => {
+test('restore code checks the saved job seen when the confirmation opened', async () => {
   const { default: view } = await load('Revision/RevisionActions.vue', {
     '@/utils/jms/resourceRevisions': revisions
   })
@@ -95,21 +128,19 @@ test('restore checks the draft seen when the confirmation opened', async () => {
   assert.equal(warning, 'OpsJobConsole.RevertConflict')
 })
 
-test('job lists separate published versions, publication state and execution status', async () => {
-  const heading = await load('heading.js', {
-    '@/layout/components/GenericDetailPage/heading': { translator: vm => vm.$t },
-    '@/utils/jms/resourceRevisions': revisions
-  })
+test('job lists keep one run button and only edit, schedule and delete in More', async () => {
   const { default: view } = await load('Job/index.vue', {
     vue: Vue, './sections': sections, '@/utils/jms/opsWorkspace': workspace,
-    '@/utils/jms/jobSource': jobSource, '@/utils/jms/resourceRevisions': revisions, '../heading': heading
+    '@/utils/jms/jobSource': jobSource, '@/utils/jms/resourceRevisions': revisions
   })
   for (const [name, joined, scheduled, query] of [
     ['JobManagement', false, false, ''],
     ['WorkspaceSchedules', false, true, '?scheduled=true'],
     ['ScheduledJobs', true, true, '?workspace_scope=joined&scheduled=true']
   ]) {
+    const calls = []
     const config = view.data.call({
+      startRun: (...args) => calls.push(args),
       $route: { name, meta: { joined }, params: { workspaceSlug: 'devops' }, query: {} },
       $router: { resolve: () => ({ path: '/jobs/job-templates' }) },
       $store: { getters: { 'opsWorkspace/perms': { isTeam: true } } },
@@ -120,19 +151,26 @@ test('job lists separate published versions, publication state and execution sta
     assert.equal(config.tableConfig.columnsShow.default.includes('run_as'), scheduled)
     const { columns, columnsShow, columnsMeta } = config.tableConfig
     for (const fields of [columns, columnsShow.default]) {
-      assert.equal(fields[fields.indexOf('latest_revision') + 1], 'has_unpublished_changes')
+      assert.ok(fields.includes('code_source'))
+      assert.ok(!fields.includes('latest_revision'))
+      assert.ok(!fields.includes('has_unpublished_changes'))
     }
-    const version = columnsMeta.latest_revision.formatter
-    const status = columnsMeta.has_unpublished_changes
-    assert.equal(status.label, 'PublishStatus')
     assert.equal(columnsMeta.last_status.label, 'OpsJobConsole.ExecutionStatus')
-    const job = { id: 'test', latest_revision: { version: 1 }, has_unpublished_changes: true }
-    assert.equal(version(job), 'v1')
-    assert.equal(status.formatter(job).children, 'OpsRevision.Unpublished')
-    assert.equal(status.formatter(job).props.title, 'OpsRevision.UnpublishedTip')
-    assert.equal(status.formatter({ ...job, has_unpublished_changes: false }).children, 'OpsRevision.Published')
-    assert.equal(version({ id: 'test' }), '-')
-    assert.equal(status.formatter({ id: 'test' }).children, 'OpsRevision.NeverPublished')
+    const describe = columnsMeta.code_source.formatter
+    assert.equal(describe({ module: { label: 'Shell' }, code_source: { name: '', version: 2 } }), 'Shell v2')
+    assert.equal(describe({ code_source: { name: 'Backup', version: 3 } }), 'Backup v3')
+    assert.equal(describe({ code_source: { name: 'Backup', version: null } }), 'Backup · OpsRevision.LatestPublished')
+    const { hasUpdate, hasDelete, hasClone, extraActions } = columnsMeta.actions.formatterArgs
+    assert.equal(hasUpdate, true)
+    assert.equal(hasDelete, !joined)
+    assert.equal(hasClone, false)
+    assert.deepEqual(extraActions.map(action => action.name), ['run', 'editSchedule'])
+    const [run, schedule] = extraActions
+    assert.ok(run.order < 10 && schedule.order > 10 && schedule.order < 20)
+    assert.equal(run.splitAction, undefined)
+    const row = { id: 'a', workspace_id: 'team' }
+    run.callback({ row })
+    assert.deepEqual(calls, [['a', {}, undefined, 'team']])
     assert.equal(config.sections.length, joined ? 0 : 2)
   }
 })
@@ -221,7 +259,7 @@ test('refresh waits for each load and pauses when hidden, deactivated or finishe
   hooks.onBeforeUnmount()
 })
 
-test('job revision changes refresh the live schedule in the list behind the drawer', async () => {
+test('saving a job refreshes the list in the list behind the drawer', async () => {
   const calls = []
   const { default: detail } = await load('Job/JobDetail/index.vue', {
     '@/views/ops/Revision/refresh': { refreshRevisionedObject: () => calls.push('refresh') }
@@ -237,7 +275,7 @@ test('daily schedules show local clock time and preserve other cron expressions'
   assert.equal(display('0 3 * * 1-5'), '0 3 * * 1-5')
 })
 
-test('the revision comparison shows job schedules instead of a raw JSON diff', async () => {
+test('legacy job history displays schedules instead of a raw JSON diff', async () => {
   const labels = await load('Revision/labels.js', {
     '@/layout/components/GenericDetailPage/heading': { translator: vm => vm.$t },
     '@/utils/jms/targets': { mergeRefs: () => ({}) },

@@ -3,9 +3,7 @@
     <GenericCreateUpdatePage
       v-bind="{ ...$data, ...$attrs }"
       ref="form"
-      :submit-btn-text="
-        instantTask ? $t('Run') : editing ? $t('TicketSaveDraft') : $t('OpsJobConsole.SavePublish')
-      "
+      :submit-btn-text="instantTask ? $t('Run') : $t('Save')"
       @submit-success="openExecutionLog"
       @submit-conflict="onSaveConflict"
     >
@@ -17,7 +15,9 @@
           class="edit-conflict"
           type="warning"
           :closable="false"
-          :title="$t('OpsJobConsole.DraftConflict')"
+          :title="
+            $t(scheduleOnly ? 'OpsJobConsole.ScheduleConflict' : 'OpsJobConsole.DraftConflict')
+          "
           show-icon
         />
         <EditPresence
@@ -25,6 +25,14 @@
           :key="editJob.id"
           :job-id="editJob.id"
           :workspace-id="editJob.workspaceId"
+        />
+        <el-alert
+          v-if="legacyNotice && !editConflict"
+          class="edit-conflict"
+          type="warning"
+          :closable="false"
+          :title="legacyNotice"
+          show-icon
         />
       </template>
     </GenericCreateUpdatePage>
@@ -49,10 +57,11 @@ import {
 import ResourceSelect from '@/components/Form/FormFields/ResourceSelect/index.vue'
 import { Required } from '@/components/Form/DataForm/rules'
 import { crontab, interval } from '@/components/const'
-import { scheduleFields, schedulePayload, scheduleText } from './schedule'
+import { revisionScheduleText, scheduleFields, schedulePayload, scheduleText } from './schedule'
 import i18n from '@/i18n/i18n'
 import GenericCreateUpdatePage from '@/layout/components/GenericCreateUpdatePage'
 import { openTaskPage } from '@/utils/jms'
+import { rowRequest } from '@/utils/jms/opsWorkspace'
 import EditPresence from './EditPresence.vue'
 import InventorySelect from './components/InventorySelect.vue'
 import { poolAssetSelectProps } from '@/views/ops/Workspace/poolAssets'
@@ -60,7 +69,12 @@ import { RUN_OPTION_FIELD_NAMES, runOptionFieldsMeta } from '@/views/ops/Job/run
 import { packRunOptions, supportsRunOptions, unpackRunOptions } from '@/utils/jms/runOptions'
 import { copyTemplateVariable } from '@/utils/jms/jobParameters'
 import RevisionPinSelect from '@/views/ops/Revision/RevisionPinSelect.vue'
-import { jobSourceOf, jobSourceOptions, jobSourcePayload } from '@/utils/jms/jobSource'
+import {
+  jobCodeLabel,
+  jobSourceOf,
+  jobSourceOptions,
+  jobSourcePayload
+} from '@/utils/jms/jobSource'
 import Select2 from '@/components/Form/FormFields/Select2.vue'
 import {
   variableReferences,
@@ -82,13 +96,26 @@ export default {
     // Legacy create URLs pass the script or project as ?id=. The generic form
     // otherwise treats it as an existing job's ID and tries to update that job.
     const createFromResource = this.$route.name === 'JobCreate' && this.$route.query.id
-    const editing =
-      this.$context?.getScope?.('overlay')?.action === 'update' || this.$route.name === 'JobUpdate'
+    const overlay = this.$context?.getScope?.('overlay')
+    const editing = overlay?.action === 'update' || this.$route.name === 'JobUpdate'
+    const scheduleOnly =
+      editing && (overlay?.action ? overlay : this.$route.query)?.schedule === '1'
+    const scheduleFieldsList = [
+      'is_periodic',
+      'schedule_mode',
+      'interval',
+      'crontab',
+      'schedule_preview',
+      ...(perms.isTeam ? ['run_as', 'owner'] : [])
+    ]
     const inputs = { collapsed: true }
-    const versions = { collapsed: true }
     const advanced = { collapsed: true }
     return {
       editing,
+      scheduleOnly,
+      legacyNotice: '',
+      ...(scheduleOnly && { title: this.$t('OpsJobConsole.EditSchedule'), keepTitleCase: true }),
+      ...(editing && { submitMethod: 'patch', performSubmit: this.saveJob }),
       editJob: null,
       editConflict: false,
       runSaved: false,
@@ -111,66 +138,58 @@ export default {
       jobVariableSets: [],
       inlineTargets: Targets.emptyDefinition(),
       url: '/api/v1/ops/job-templates/',
-      fields: [
-        [this.$t('Basic'), ['name', 'type', 'instant']],
-        [
-          this.$t('OpsInventory.ExecutionContent'),
-          [
-            'execution_source',
-            'module',
-            'resource',
-            'script',
-            'args',
-            'project',
-            'playbook_entry',
-            'project_module',
-            'detected_module'
-          ]
-        ],
-        [
-          this.$t('OpsInventory.Targets'),
-          [
-            'target_mode',
-            'inventory',
-            'targets',
-            'assets',
-            'nodes',
-            'target_group',
-            'account_mode',
-            'account_overrides',
-            'runas',
-            'runas_policy',
-            'target_preview'
-          ]
-        ],
-        [
-          this.$t('Plan'),
-          [
-            'run_after_save',
-            'is_periodic',
-            'schedule_mode',
-            'interval',
-            'crontab',
-            'schedule_preview',
-            ...(perms.isTeam ? ['run_as', 'owner'] : [])
-          ]
-        ],
-        [
-          this.$t('OpsJobParameters.ParametersAndEnvironment'),
-          ['input_bindings', 'variable', 'references', 'inventory_credentials'],
-          inputs
-        ],
-        [
-          this.$t('OpsRevision.Versions'),
-          ['script_revision', 'project_revision', 'inventory_revision'],
-          versions
-        ],
-        [
-          this.$t('Advanced'),
-          ['chdir', 'timeout', 'parameters', ...RUN_OPTION_FIELD_NAMES, 'comment'],
-          advanced
-        ]
-      ],
+      fields: scheduleOnly
+        ? ['code_label', ...scheduleFieldsList]
+        : [
+            [
+              this.$t('Basic'),
+              ['name', 'type', 'instant', 'run_after_save', ...(editing ? ['is_periodic'] : [])]
+            ],
+            [
+              this.$t('OpsInventory.ExecutionContent'),
+              [
+                'execution_source',
+                'module',
+                'resource',
+                'script',
+                'args',
+                'project',
+                'script_revision',
+                'project_revision',
+                'playbook_entry',
+                'project_module',
+                'detected_module'
+              ]
+            ],
+            [
+              this.$t('OpsInventory.Targets'),
+              [
+                'target_mode',
+                'inventory',
+                'inventory_revision',
+                'targets',
+                'assets',
+                'nodes',
+                'target_group',
+                'account_mode',
+                'account_overrides',
+                'runas',
+                'runas_policy',
+                'target_preview'
+              ]
+            ],
+            ...(!editing ? [[this.$t('Plan'), scheduleFieldsList]] : []),
+            [
+              this.$t('OpsJobParameters.ParametersAndEnvironment'),
+              ['input_bindings', 'variable', 'references', 'inventory_credentials'],
+              inputs
+            ],
+            [
+              this.$t('Advanced'),
+              ['chdir', 'timeout', 'parameters', ...RUN_OPTION_FIELD_NAMES, 'comment'],
+              advanced
+            ]
+          ],
       initial: {
         type: 'adhoc',
         module: 'shell',
@@ -295,7 +314,6 @@ export default {
         },
         inventory_revision: {
           component: RevisionPinSelect,
-          deferUntilExpanded: true,
           label: this.$t('OpsInventory.InventoryRevision'),
           helpText: this.$t('OpsInventory.InventoryPinHelp'),
           hidden: (form) =>
@@ -468,8 +486,7 @@ export default {
         project: { hidden: () => true },
         script_revision: {
           component: RevisionPinSelect,
-          deferUntilExpanded: true,
-          label: this.$t('OpsRevision.Fields.project_revision'),
+          label: this.$t('OpsRevision.Fields.script_revision'),
           helpText: this.$t('OpsRevision.PinHelp'),
           hidden: (form) => form.execution_source !== 'project' || !Targets.idOf(form.script),
           el: { kind: 'script', resource: '' },
@@ -482,7 +499,6 @@ export default {
         },
         project_revision: {
           component: RevisionPinSelect,
-          deferUntilExpanded: true,
           label: this.$t('OpsRevision.Fields.project_revision'),
           helpText: this.$t('OpsRevision.PinHelp'),
           hidden: (form) => form.execution_source !== 'project' || !Targets.idOf(form.project),
@@ -691,11 +707,14 @@ export default {
             return true
           }
         },
+        code_label: {
+          label: this.$t('OpsInventory.ExecutionContent'),
+          el: { readonly: true }
+        },
         is_periodic: {
           type: 'checkbox',
-          hidden: () => {
-            return this.instantTask
-          }
+          // The parameter editor still needs to know if runtime prompts are allowed.
+          hidden: () => this.instantTask || (editing && !scheduleOnly)
         },
         parameters: {
           hidden: () => {
@@ -760,7 +779,7 @@ export default {
         }
       },
       createSuccessNextRoute: { name: 'JobManagement' },
-      updateSuccessNextRoute: { name: 'JobManagement' },
+      updateSuccessNextRoute: { name: scheduleOnly ? 'WorkspaceSchedules' : 'JobManagement' },
       afterGetRemoteMeta: (meta) => {
         this.metaReady = true
         this.moduleChoices = (meta.module?.choices || []).filter((item) =>
@@ -771,15 +790,74 @@ export default {
       afterGetFormValue: (value) => {
         this.editJob =
           this.editing && value.id && !value.instant
-            ? { id: value.id, workspaceId: value.workspace_id, hash: value.edit_hash }
+            ? {
+                id: value.id,
+                workspaceId: value.workspace_id,
+                hash: value.edit_hash,
+                name: value.name,
+                schedule: value.is_periodic ? scheduleText(value, this.$t) : ''
+              }
             : null
         this.editConflict = false
         this.fieldsMeta.schedule_preview.el.job = value.id
-        if (value.id) {
-          const schedule = scheduleText(value, this.$t)
-          this.fieldsMeta.is_periodic.helpText = value.schedule_paused_reason
-            ? this.$t('OpsJobConsole.PausedPlanHelp', { schedule })
-            : this.$t('OpsJobConsole.DraftPlanHelp', { schedule })
+        if (scheduleOnly) {
+          this.title = this.$t('OpsJobConsole.EditSchedule') + ' · ' + value.name
+          if (value.schedule_paused_reason) {
+            this.fieldsMeta.is_periodic.helpText = this.$t('OpsJobConsole.PausedPlanHelp', {
+              schedule: scheduleText(value, this.$t)
+            })
+          }
+          if (value.draft_schedule) {
+            this.legacyNotice = this.$t('OpsJobConsole.LegacyPlan', {
+              schedule: revisionScheduleText(value.draft_schedule, this.$t, value.owner)
+            })
+          }
+          if (value.code_source?.name && !value.code_source.version) {
+            this.fieldsMeta.schedule_preview.helpText = this.$t('OpsJobConsole.SchedulePinHelp')
+          }
+          const plan = { ...value, ...scheduleFields(value) }
+          // The form also seeds an inactive Cron field for interval schedules.
+          const saved = { ...value, is_periodic: plan.is_periodic }
+          this.editJob.owner = value.owner
+          this.editJob.before = perms.isTeam
+            ? revisionScheduleText(saved, this.$t, value.owner)
+            : scheduleText(saved, this.$t)
+          if (
+            plan.is_periodic &&
+            perms.edit &&
+            !this.$store.getters.currentOrgIsRoot &&
+            this.$hasPerm('ops.change_jobtemplate')
+          ) {
+            const action = value.schedule_paused_reason ? 'resume' : 'pause'
+            const title = this.$t(
+              action === 'pause' ? 'OpsJobConsole.PauseSchedule' : 'OpsJobConsole.ResumeSchedule'
+            )
+            this.editJob.toggle = { action, title, hash: value.schedule_hash }
+            this.moreButtons = [
+              {
+                title,
+                hidden: () => this.editConflict,
+                disabledReason: () =>
+                  !this.$hideButtonTooltips && this.$refs.form?.hasUnsavedChanges()
+                    ? this.$t('SettingsForm.Unsaved')
+                    : '',
+                callback: () => {
+                  if (this.$refs.form.hasUnsavedChanges()) {
+                    return this.$message.warning(this.$t('SettingsForm.Unsaved'))
+                  }
+                  return this.submitWith({ toggle_schedule: true })
+                }
+              }
+            ]
+          }
+          return { ...plan, code_label: jobCodeLabel(this.$t, value) }
+        }
+        if (this.editJob && value.has_unpublished_changes) {
+          this.legacyNotice = this.$t('OpsJobConsole.LegacyDraft')
+        }
+        if (this.editJob && (value.is_periodic || value.schedule_paused_reason)) {
+          this.fieldsMeta.script_revision.helpText = this.$t('OpsJobConsole.SchedulePinHelp')
+          this.fieldsMeta.project_revision.helpText = this.$t('OpsJobConsole.SchedulePinHelp')
         }
         const source =
           !value.id && ['script', 'project'].includes(value.execution_source)
@@ -796,11 +874,6 @@ export default {
             value.credentials,
             value.inventory_credentials
           ].some((items) => items?.length)
-        versions.collapsed = !(
-          value.script_revision ||
-          value.project_revision ||
-          value.inventory_revision
-        )
         advanced.collapsed = !(
           value.comment ||
           value.chdir ||
@@ -851,7 +924,7 @@ export default {
         }
         return {
           ...value,
-          ...scheduleFields(value),
+          ...(!editing && scheduleFields(value)),
           references: variableReferences(value),
           execution_source: source,
           type: (value.type?.value ?? value.type) === 'playbook' ? 'playbook' : 'adhoc',
@@ -878,16 +951,43 @@ export default {
         }
       },
       cleanFormValue: (form) => {
+        if (scheduleOnly) {
+          if (form.toggle_schedule) return { toggle_schedule: true }
+          const plan = {
+            is_periodic: form.is_periodic,
+            ...schedulePayload(form),
+            edit_hash: this.editJob.hash ?? ''
+          }
+          if (perms.isTeam && form.is_periodic) {
+            plan.run_as = form.run_as?.value ?? form.run_as
+            plan.owner = Targets.idOf(form.owner) || null
+          }
+          return plan
+        }
         const data = jobSourcePayload(form)
         if (this.editJob) data.edit_hash = this.editJob.hash ?? ''
         else delete data.edit_hash
         this.runSaved = !!data.confirm_after_save
         delete data.confirm_after_save
-        Object.assign(data, schedulePayload(form))
         delete data.draft_schedule
+        delete data.latest_revision
+        delete data.has_unpublished_changes
+        delete data.schedule_hash
+        delete data.code_source
+        delete data.schedule_paused_reason
         delete data.schedule_mode
         delete data.schedule_preview
-        data.periodic_variable = this.periodicVariableValue
+        if (this.editing) {
+          if (this.legacyNotice) data.publish_after_save = true
+          delete data.is_periodic
+          delete data.crontab
+          delete data.interval
+          delete data.periodic_variable
+          delete data.run_as
+          delete data.owner
+        } else {
+          Object.assign(data, schedulePayload(form))
+        }
         writeVariableReferences(data)
         if (this.instantTask) {
           // Quick commands run on assets and nodes only.
@@ -951,14 +1051,12 @@ export default {
       },
       moreButtons: [
         {
-          title: this.$t('OpsJobConsole.SavePublish'),
-          hidden: () => !this.editing || this.instantTask,
-          callback: () => this.submitWith({ publish_after_save: true })
-        },
-        {
-          title: this.$t(editing ? 'OpsRevision.SaveAndRunDraft' : 'ExecuteAfterSaving'),
+          title: this.$t('ExecuteAfterSaving'),
           hidden: () =>
-            this.instantTask || !this.startSavedJob || !this.$hasPerm('ops.add_jobexecution'),
+            scheduleOnly ||
+            this.instantTask ||
+            !this.startSavedJob ||
+            !this.$hasPerm('ops.add_jobexecution'),
           callback: () => this.submitWith({ confirm_after_save: true })
         }
       ]
@@ -1007,6 +1105,42 @@ export default {
     this.ready = true
   },
   methods: {
+    async saveJob(values, config) {
+      const { id, name, schedule, before, owner } = this.editJob
+      if (this.scheduleOnly && values.toggle_schedule) {
+        const { action, title, hash } = this.editJob.toggle
+        const { workspaceId } = this.editJob
+        await this.$confirm([name, before].join(' · '), title)
+        await this.$axios.post(
+          this.url + id + '/' + action + '-schedule/',
+          { schedule_hash: hash ?? '' },
+          { ...config, ...rowRequest(workspaceId) }
+        )
+        return { id, name }
+      }
+      let warning
+      if (this.scheduleOnly) {
+        const after = revisionScheduleText(values, this.$t, owner)
+        if (before !== after) {
+          warning = this.$t('OpsJobConsole.ConfirmScheduleChange', { before, after })
+        } else if (this.legacyNotice) {
+          warning = this.legacyNotice
+        }
+      } else if (
+        schedule &&
+        (this.legacyNotice ||
+          this.$refs.form.hasUnsavedChanges(['name', 'comment', 'detected_module']))
+      ) {
+        warning = this.$t('OpsJobConsole.ConfirmScheduledSave', { name, schedule })
+      }
+      if (warning) {
+        await this.$confirm(warning, this.$t('Save'), {
+          type: 'warning',
+          confirmButtonText: this.$t('Save')
+        })
+      }
+      return this.$axios.patch(this.url + id + '/', values, config)
+    },
     async beforeDrawerClose() {
       // Project entry detection updates the preview after the form is ready.
       if (!this.$refs.form?.hasUnsavedChanges(['detected_module'])) return true
@@ -1115,7 +1249,7 @@ export default {
       this.fieldsMeta.input_bindings.el.overrides = variables || []
     },
     async onSaveConflict(data) {
-      if (data?.code !== 'job_draft_conflict') return
+      if (!['job_draft_conflict', 'schedule_conflict'].includes(data?.code)) return
       this.editConflict = true
       await this.$nextTick()
       this.$refs.conflict?.$el.scrollIntoView({ block: 'nearest' })
@@ -1126,12 +1260,7 @@ export default {
     },
     openExecutionLog({ task_id, id, workspace_id, latest_revision }) {
       if (this.runSaved && id && this.startSavedJob) {
-        this.startSavedJob(
-          id,
-          this.editing ? { draft: true } : { revision: latest_revision?.version },
-          undefined,
-          workspace_id
-        )
+        this.startSavedJob(id, { revision: latest_revision?.version }, undefined, workspace_id)
       }
       if (task_id) openTaskPage(task_id)
     }

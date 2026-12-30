@@ -7,6 +7,7 @@
     </template>
     <el-icon v-else-if="loading" class="is-loading"><Loading /></el-icon>
     <span v-else>—</span>
+    <span v-if="pinsLatest" class="zone">{{ t('OpsJobConsole.SchedulePinHelp') }}</span>
   </div>
 </template>
 
@@ -35,6 +36,14 @@ const display = computed(() =>
 
 // The renderer initializes its context after child components mount.
 const ready = ref(false)
+const pinsLatest = computed(() => {
+  if (!ready.value || props.job) return false
+  const value = form.getFormValue()
+  return (
+    value.execution_source === 'project' &&
+    ((value.project && !value.project_revision) || (value.script && !value.script_revision))
+  )
+})
 onMounted(() => nextTick(() => (ready.value = true)))
 watch(
   () => ready.value && JSON.stringify(schedulePayload(form.getFormValue())),

@@ -25,15 +25,6 @@
       show-icon
       type="warning"
     />
-    <el-alert
-      v-if="object.is_draft_run"
-      class="draft-run-alert"
-      style="margin-bottom: 16px"
-      :closable="false"
-      :title="$t('OpsRevision.DraftRunExecution')"
-      show-icon
-      type="warning"
-    />
     <AutoDetailCard
       :key="[object.id, object.date_start, object.date_finished, object.playbook_entry].join('/')"
       :excludes="excludes"
@@ -233,27 +224,13 @@
       :preview="retryConfirmation.preview"
       @cancel="retryConfirmation = null"
       @confirm="confirmRetry"
-      @group-change="updateRetryOptions({ target_group: $event })"
-    >
-      <template #options>
-        <el-button link type="primary" @click="editOptions = true">{{ $t('Edit') }}</el-button>
-      </template>
-    </RunConfirmation>
-    <JobRunOptionsDialog
-      v-if="editOptions && retryConfirmation"
-      v-model:visible="editOptions"
-      :item="{
-        type: retryConfirmation.preview.job_type,
-        run_options: retryConfirmation.preview.run_options
-      }"
-      @submit="updateRetryOptions"
+      @options-change="updateRetryOptions"
     />
   </TwoCol>
 </template>
 
 <script>
 import { QuickActions } from '@/components'
-import JobRunOptionsDialog from '@/views/ops/Job/JobRunOptionsDialog.vue'
 import AutoDetailCard from '@/components/Cards/DetailCard/auto'
 import IBox from '@/components/Common/IBox'
 import TwoCol from '@/layout/components/Page/TwoColPage.vue'
@@ -274,7 +251,6 @@ export default {
     IBox,
     AutoDetailCard,
     QuickActions,
-    JobRunOptionsDialog,
     BindingsSummary,
     ExecutionRevisions,
     RunConfirmation
@@ -305,11 +281,9 @@ export default {
         'bindings',
         'inventory_revision'
       ],
-      editOptions: false,
       retryBusy: false,
       retryConfirmation: null,
       retryRequest: null,
-      // Off reruns the revisions of this execution (`source`); on, the latest published.
       retryLatest: {
         model: false,
         showTip: true,
@@ -322,8 +296,7 @@ export default {
       return [
         'task_id',
         'job_type',
-        // Revisions the run used, or the draft-run tag.
-        ...(this.object.is_draft_run || executionRevisions(this.object).length
+        ...(executionRevisions(this.object).length
           ? [
               {
                 key: this.$t('OpsRevision.UsedVersions'),
@@ -395,9 +368,13 @@ export default {
     hostSummary() {
       return hostStatusRows(this.object.host_counts, this.$t)
     },
-    // Reruns of executions that used revisions may run the latest published ones.
+    // Historical runs may predate inline code versions but still have a saved job snapshot.
     hasRevisions() {
-      return executionRevisions(this.object).length > 0 || this.object.is_draft_run
+      return Boolean(
+        this.object.template_revision ||
+        this.object.is_draft_run ||
+        executionRevisions(this.object).length
+      )
     },
     quickActions() {
       const canRetryFailed = this.rerun.retryFailed && this.rerun.failed > 0
@@ -435,12 +412,10 @@ export default {
     'retryLatest.model'() {
       this.retryConfirmation = null
       this.retryRequest?.abort()
-      this.editOptions = false
     },
     'object.id'() {
       this.retryRequest?.abort()
       this.retryConfirmation = null
-      this.editOptions = false
       this.retryLatest.model = false
     }
   },

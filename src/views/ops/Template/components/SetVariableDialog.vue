@@ -13,16 +13,6 @@
     @confirm="$refs.form.submit()"
     @update:visible="$emit('update:visible', $event)"
   >
-    <div v-if="preview" class="run-version">
-      <span>{{ $t('Version') }}</span>
-      <el-tag v-if="preview.versions.template" type="success" disable-transitions>
-        {{ $t('OpsRevision.PublishedVersion', { version: 'v' + preview.versions.template }) }}
-      </el-tag>
-      <el-tag v-else-if="preview.draft" type="warning" disable-transitions>
-        {{ $t('OpsRevision.Draft') }}
-      </el-tag>
-      <span v-else>—</span>
-    </div>
     <VariableSetForm
       ref="form"
       :has-buttons="!preview"
@@ -75,29 +65,3 @@ export default {
   }
 }
 </script>
-
-<style scoped>
-.run-version {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  margin: 0 30px 15px 0;
-  min-height: 30px;
-}
-
-.run-version > :first-child {
-  flex: 0 0 18.2%;
-  text-align: right;
-}
-
-@media (max-width: 768px) {
-  .run-version {
-    gap: 8px;
-    margin-right: 0;
-  }
-
-  .run-version > :first-child {
-    flex-basis: auto;
-  }
-}
-</style>

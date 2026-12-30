@@ -26,7 +26,7 @@
       <Variable
         v-loading="savingVariables"
         :model-value="object.variable"
-        :disable-edit="!canEdit"
+        :disable-edit="!canEdit || object.has_unpublished_changes"
         :provided-by="providedBy"
         @change="updateVariable"
       />
@@ -48,6 +48,7 @@ import AutoDetailCard from '@/components/Cards/DetailCard/auto'
 import TwoCol from '@/layout/components/Page/TwoColPage.vue'
 import Variable from '@/views/ops/Template/components/Variable.vue'
 import { jobSourceLabel } from '@/utils/jms/jobSource'
+import { scheduleText } from '../schedule'
 import { entryDisplay } from '@/utils/jms/playbookEntry'
 import { providedBy } from '@/utils/jms/credentials'
 import BindingsSummary from '@/views/ops/Binding/BindingsSummary.vue'
@@ -82,9 +83,9 @@ export default {
         // Referenced scripts and projects, with the revision the job is pinned to.
         ...(this.object.script
           ? [
-              { key: this.$t('OpsRevision.Fields.project'), value: this.object.script.name || '-' },
+              { key: this.$t('OpsRevision.Fields.script'), value: this.object.script.name || '-' },
               {
-                key: this.$t('OpsRevision.Fields.project_revision'),
+                key: this.$t('OpsRevision.Fields.script_revision'),
                 value: this.pinText(this.object.script_revision)
               }
             ]
@@ -112,7 +113,7 @@ export default {
         ...(perms.isTeam
           ? [{ key: this.$t('OpsWorkspace.JobOwner'), value: this.object.owner?.name || '-' }]
           : []),
-        ...(perms.isTeam && this.object.is_periodic
+        ...(perms.isTeam && (this.object.is_periodic || this.object.schedule_paused_reason)
           ? [{ key: this.$t('OpsWorkspace.RunIdentity'), value: this.object.run_as?.label || '-' }]
           : []),
         'comment',
@@ -142,10 +143,18 @@ export default {
       if (this.savingVariables) return
       this.savingVariables = true
       try {
-        const data = await this.$axios.patch(this.url, {
-          variable,
-          edit_hash: this.object.edit_hash ?? ''
-        })
+        const editHash = this.object.edit_hash ?? ''
+        if (this.object.is_periodic) {
+          const message = this.$t('OpsJobConsole.ConfirmScheduledSave', {
+            name: this.object.name,
+            schedule: scheduleText(this.object, this.$t)
+          })
+          await this.$confirm(message, this.$t('Save'), {
+            type: 'warning',
+            confirmButtonText: this.$t('Save')
+          })
+        }
+        const data = await this.$axios.patch(this.url, { variable, edit_hash: editHash })
         this.$message.success(this.$tc('UpdateSuccessMsg'))
         this.$emit('changed', data)
       } catch (error) {

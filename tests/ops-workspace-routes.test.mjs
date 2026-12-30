@@ -914,11 +914,11 @@ test('quick run moves into creation when available and stays accessible to opera
       setup: () => ({
         joined, scheduled, sections: [], onRunsLoaded() {}, openCreate() {}, headerActions: { hasCreate: false }, quickFilters: [],
         createDrawer: null, detailDrawer: null, tableConfig: {},
-        showRunOptionsDialog: false, showRunVersionDialog: false,
+        getDrawerTitle() {},
         showVariableDialog: false, publishing: false, confirmation: null
       })
     })
-    for (const name of ['RunConfirmation', 'JobRunOptionsDialog', 'RunVersionDialog', 'SetVariableDialog',
+    for (const name of ['RunConfirmation', 'SetVariableDialog',
       'LibraryItemDialog', 'ElForm', 'ElFormItem', 'ElSelect', 'ElOption']) app.component(name, stub)
     Object.assign(app.config.globalProperties, {
       $store: { getters: { currentOrgIsRoot: root } },

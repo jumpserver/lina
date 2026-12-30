@@ -27,7 +27,11 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item v-if="mode === 'publish'" :label="$t('OpsLibrary.Revision')" prop="revision">
+      <el-form-item
+        v-if="mode === 'publish' && resourceType !== 'job_template'"
+        :label="$t('OpsLibrary.Revision')"
+        prop="revision"
+      >
         <RevisionPinSelect
           v-model="form.revision"
           :kind="revisionKind"
@@ -89,8 +93,8 @@ export default {
       form: {
         name: source.name || '',
         comment: source.comment || '',
-        // null publishes the latest published revision.
-        revision: null,
+        // Share the saved job selected by the user, even if another editor saves later.
+        revision: this.resourceType === 'job_template' ? source.latest_revision?.version : null,
         workspaceId: defaultCopyTarget(targets, currentRef)?.id || ''
       },
       rules: {

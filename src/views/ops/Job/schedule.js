@@ -1,9 +1,8 @@
 export function scheduleFields(job) {
-  // Pausing a published schedule does not disable the plan in the editor.
-  const { crontab, interval } = job.draft_schedule || job
+  // A paused plan is still configured. Editing it must not resume execution.
+  const { crontab, interval } = job
   return {
     ...(job.schedule_paused_reason && { is_periodic: true }),
-    ...job.draft_schedule,
     // Older jobs may have both values. Beat uses cron in that case.
     schedule_mode: crontab || !interval ? 'cron' : 'interval',
     crontab: crontab || '0 0 * * *',
@@ -24,9 +23,10 @@ export function scheduleText(schedule, t) {
 export function revisionScheduleText(schedule, t, owner) {
   const period = scheduleText(schedule, t)
   if (!schedule.is_periodic || !schedule.run_as) return period
-  const identity =
-    schedule.run_as === 'system' ? t('OpsWorkspace.RunAsSystem') : t('OpsWorkspace.JobOwner')
-  const name = owner?.id === schedule.owner ? owner?.name : schedule.owner
+  const runAs = schedule.run_as?.value ?? schedule.run_as
+  const identity = runAs === 'system' ? t('OpsWorkspace.RunAsSystem') : t('OpsWorkspace.JobOwner')
+  const ownerId = schedule.owner?.id ?? schedule.owner
+  const name = owner?.id === ownerId ? owner?.name : ownerId
   return [period, identity, name].filter(Boolean).join(' · ')
 }
 
