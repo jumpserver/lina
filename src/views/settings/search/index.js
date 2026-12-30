@@ -96,6 +96,7 @@ function pageTabs(name, categories, methods) {
       if (!categories.terminal) break
       add('Basic', 'Basic', 'terminal')
       add('LunaSetting', 'WebTerminal', 'luna')
+      add('ReplaySignature', 'ReplaySigning.Title', null, hasPermission('settings.change_terminal'))
       add('TerminalList', 'Components', null, hasPermission('terminal.view_terminal'))
       add('Monitor', 'ComponentMonitor', null, licensed && hasPermission('terminal.view_status'))
       add('EndpointList', 'Endpoints', null, hasPermission('terminal.view_endpoint'))

@@ -150,6 +150,11 @@ export function terminalTabs({ $t, $hasPerm, $store }) {
       name: 'LunaSetting'
     },
     {
+      title: $t('ReplaySigning.Title'),
+      name: 'ReplaySignature',
+      hidden: () => !$hasPerm('settings.change_terminal')
+    },
+    {
       title: $t('Components'),
       name: 'TerminalList',
       contentCentered: false,

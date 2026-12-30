@@ -5900,5 +5900,29 @@
   "ServiceAccount": "服务账号",
   "SshKeyRules": {
     "ChangeWarning": "更改算法或密钥长度会生成新的密钥对，跟随此模板的账号将立即使用新密钥。请及时将新公钥推送到资产，以免连接失败。"
+  },
+  "ReplaySigning": {
+    "Title": "录像签名",
+    "Organization": "签署单位",
+    "Builtin": "内置 CA",
+    "Enterprise": "企业 CA",
+    "DownloadCertificate": "下载签名证书",
+    "DownloadRoot": "下载根证书",
+    "Manage": "证书管理",
+    "History": "历史证书",
+    "Reissue": "重新签发",
+    "Restore": "切换到内置 CA",
+    "DownloadCSR": "下载 CSR",
+    "Import": "导入企业证书",
+    "SignerHint": "录像签名复用 Terminal 私钥。请将根证书单独分发给离线播放器用户。",
+    "Expired": "证书已过期，请导入有效证书链以恢复签名。",
+    "Expiring": "证书链中有证书将在 30 天内到期，请及时向企业 CA 申请续期。",
+    "KeyChanged": "Terminal 密钥已更换，请重新申请证书以恢复签名。",
+    "ReissueHint": "内置 CA 将为该单位签发新证书，历史录像保留原签署单位。",
+    "CSRHint": "将证书签名请求提交给企业 CA，申请文档签名证书。下载 CSR 不会更换当前证书。",
+    "ImportHint": "请按签名证书、中间证书（如有）、根证书的顺序合并为一个 PEM 文件，导入前请核对根证书指纹。",
+    "Failed": "操作失败，请检查证书和签署单位，刷新后重试。",
+    "SignerFingerprint": "签名证书指纹 (SHA-256)",
+    "RootFingerprint": "根证书指纹 (SHA-256)"
   }
 }

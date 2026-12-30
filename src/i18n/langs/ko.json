@@ -5903,5 +5903,29 @@
   "ServiceAccount": "서비스 계정",
   "SshKeyRules": {
     "ChangeWarning": "알고리즘이나 키 길이를 변경하면 새 키 쌍이 생성되고 이 템플릿을 따르는 계정에 즉시 적용됩니다. 연결이 끊기지 않도록 새 공개 키를 자산에 배포하세요."
+  },
+  "ReplaySigning": {
+    "Title": "녹화 서명",
+    "Organization": "서명 조직",
+    "Builtin": "내장 CA",
+    "Enterprise": "기업 CA",
+    "DownloadCertificate": "서명 인증서 다운로드",
+    "DownloadRoot": "루트 인증서 다운로드",
+    "Manage": "인증서 관리",
+    "History": "이전 인증서",
+    "Reissue": "인증서 재발급",
+    "Restore": "내장 CA로 전환",
+    "DownloadCSR": "CSR 다운로드",
+    "Import": "기업 인증서 가져오기",
+    "SignerHint": "녹화 서명에 Terminal 개인 키를 사용합니다. 오프라인 플레이어에 루트 인증서를 별도로 배포하세요.",
+    "Expired": "인증서가 만료되었습니다. 유효한 체인을 가져와 서명을 재개하세요.",
+    "Expiring": "체인의 인증서가 30일 이내에 만료됩니다. CA에서 갱신하세요.",
+    "KeyChanged": "Terminal 키가 변경되었습니다. 서명 전에 새 인증서를 요청하세요.",
+    "ReissueHint": "내장 CA가 이 조직의 인증서를 발급합니다. 기존 녹화는 원래 서명자를 유지합니다.",
+    "CSRHint": "기업 CA에 이 요청을 제출해 문서 서명 인증서를 발급받으세요. 현재 인증서는 바뀌지 않습니다.",
+    "ImportHint": "서명 인증서, 중간 인증서, 루트 인증서 순서로 하나의 PEM 파일을 올리세요. 가져오기 전에 루트 지문을 확인하세요.",
+    "Failed": "작업에 실패했습니다. 인증서와 조직을 확인하고 새로 고친 후 다시 시도하세요.",
+    "SignerFingerprint": "서명 인증서 지문 (SHA-256)",
+    "RootFingerprint": "루트 인증서 지문 (SHA-256)"
   }
 }

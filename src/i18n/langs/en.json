@@ -5900,5 +5900,29 @@
   "ServiceAccount": "Service account",
   "SshKeyRules": {
     "ChangeWarning": "Changing the algorithm or key size generates a new key pair. Accounts following this template will use it immediately. Push the new public key to the assets to keep access working."
+  },
+  "ReplaySigning": {
+    "Title": "Recording signatures",
+    "Organization": "Signing organization",
+    "Builtin": "Built-in CA",
+    "Enterprise": "Enterprise CA",
+    "DownloadCertificate": "Download signing certificate",
+    "DownloadRoot": "Download root certificate",
+    "Manage": "Certificate management",
+    "History": "Previous certificates",
+    "Reissue": "Reissue certificate",
+    "Restore": "Switch to built-in CA",
+    "DownloadCSR": "Download CSR",
+    "Import": "Import enterprise certificate",
+    "SignerHint": "Recordings use the Terminal private key. Distribute the root certificate separately to offline players.",
+    "Expired": "The certificate has expired. Import a valid chain to resume signing.",
+    "Expiring": "A certificate in the chain expires within 30 days. Renew it with your CA.",
+    "KeyChanged": "The Terminal key has changed. Request a new certificate before signing.",
+    "ReissueHint": "The built-in CA will issue a certificate for this organization. Existing recordings keep their original signing identity.",
+    "CSRHint": "Submit this request to your enterprise CA for a document signing certificate. The current certificate stays active.",
+    "ImportHint": "Upload one PEM file containing the signing certificate, any intermediates and the root, in that order. Verify the root fingerprint before importing.",
+    "Failed": "Operation failed. Check the certificate and organization, then refresh and try again.",
+    "SignerFingerprint": "Signing certificate fingerprint (SHA-256)",
+    "RootFingerprint": "Root certificate fingerprint (SHA-256)"
   }
 }

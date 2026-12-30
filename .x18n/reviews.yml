@@ -11616,6 +11616,226 @@ sources:
     fr: 1f3d6a992c2924
     pt_br: 1f3d6a992c2924
     vi: 1f3d6a992c2924
+  ReplaySigning.Builtin:
+    es: 10a5eb9f290168
+    fr: 10a5eb9f290168
+    ja: 10a5eb9f290168
+    ko: 10a5eb9f290168
+    pt_br: 10a5eb9f290168
+    ru: 10a5eb9f290168
+    vi: 10a5eb9f290168
+    zh: 10a5eb9f290168
+    zh_hant: 10a5eb9f290168
+  ReplaySigning.CSRHint:
+    es: 17bd9945875d1c
+    fr: 17bd9945875d1c
+    ja: 17bd9945875d1c
+    ko: 17bd9945875d1c
+    pt_br: 17bd9945875d1c
+    ru: 17bd9945875d1c
+    vi: 17bd9945875d1c
+    zh: 17bd9945875d1c
+    zh_hant: 17bd9945875d1c
+  ReplaySigning.DownloadCSR:
+    es: 152d2d72e53ed8
+    fr: 152d2d72e53ed8
+    ja: 152d2d72e53ed8
+    ko: 152d2d72e53ed8
+    pt_br: 152d2d72e53ed8
+    ru: 152d2d72e53ed8
+    vi: 152d2d72e53ed8
+    zh: 152d2d72e53ed8
+    zh_hant: 152d2d72e53ed8
+  ReplaySigning.DownloadCertificate:
+    es: 829dd9ee0d860
+    fr: 829dd9ee0d860
+    ja: 829dd9ee0d860
+    ko: 829dd9ee0d860
+    pt_br: 829dd9ee0d860
+    ru: 829dd9ee0d860
+    vi: 829dd9ee0d860
+    zh: 829dd9ee0d860
+    zh_hant: 829dd9ee0d860
+  ReplaySigning.DownloadRoot:
+    es: 196ddb1cc993d8
+    fr: 196ddb1cc993d8
+    ja: 196ddb1cc993d8
+    ko: 196ddb1cc993d8
+    pt_br: 196ddb1cc993d8
+    ru: 196ddb1cc993d8
+    vi: 196ddb1cc993d8
+    zh: 196ddb1cc993d8
+    zh_hant: 196ddb1cc993d8
+  ReplaySigning.Enterprise:
+    es: 6cd35fefd98bb
+    fr: 6cd35fefd98bb
+    ja: 6cd35fefd98bb
+    ko: 6cd35fefd98bb
+    pt_br: 6cd35fefd98bb
+    ru: 6cd35fefd98bb
+    vi: 6cd35fefd98bb
+    zh: 6cd35fefd98bb
+    zh_hant: 6cd35fefd98bb
+  ReplaySigning.Expired:
+    es: 55c0ccaabe9f3
+    fr: 55c0ccaabe9f3
+    ja: 55c0ccaabe9f3
+    ko: 55c0ccaabe9f3
+    pt_br: 55c0ccaabe9f3
+    ru: 55c0ccaabe9f3
+    vi: 55c0ccaabe9f3
+    zh: 55c0ccaabe9f3
+    zh_hant: 55c0ccaabe9f3
+  ReplaySigning.Expiring:
+    es: 15f84cc62640b9
+    fr: 15f84cc62640b9
+    ja: 15f84cc62640b9
+    ko: 15f84cc62640b9
+    pt_br: 15f84cc62640b9
+    ru: 15f84cc62640b9
+    vi: 15f84cc62640b9
+    zh: 15f84cc62640b9
+    zh_hant: 15f84cc62640b9
+  ReplaySigning.Failed:
+    es: 159521ba66ebf1
+    fr: 159521ba66ebf1
+    ja: 159521ba66ebf1
+    ko: 159521ba66ebf1
+    pt_br: 159521ba66ebf1
+    ru: 159521ba66ebf1
+    vi: 159521ba66ebf1
+    zh: 159521ba66ebf1
+    zh_hant: 159521ba66ebf1
+  ReplaySigning.History:
+    es: f402e2204c20d
+    fr: f402e2204c20d
+    ja: f402e2204c20d
+    ko: f402e2204c20d
+    pt_br: f402e2204c20d
+    ru: f402e2204c20d
+    vi: f402e2204c20d
+    zh: f402e2204c20d
+    zh_hant: f402e2204c20d
+  ReplaySigning.Import:
+    es: 12a6397fb011b7
+    fr: 12a6397fb011b7
+    ja: 12a6397fb011b7
+    ko: 12a6397fb011b7
+    pt_br: 12a6397fb011b7
+    ru: 12a6397fb011b7
+    vi: 12a6397fb011b7
+    zh: 12a6397fb011b7
+    zh_hant: 12a6397fb011b7
+  ReplaySigning.ImportHint:
+    es: 1d32f5f568a7b9
+    fr: 1d32f5f568a7b9
+    ja: 1d32f5f568a7b9
+    ko: 1d32f5f568a7b9
+    pt_br: 1d32f5f568a7b9
+    ru: 1d32f5f568a7b9
+    vi: 1d32f5f568a7b9
+    zh: 1d32f5f568a7b9
+    zh_hant: 1d32f5f568a7b9
+  ReplaySigning.KeyChanged:
+    es: 1274fe674a48be
+    fr: 1274fe674a48be
+    ja: 1274fe674a48be
+    ko: 1274fe674a48be
+    pt_br: 1274fe674a48be
+    ru: 1274fe674a48be
+    vi: 1274fe674a48be
+    zh: 1274fe674a48be
+    zh_hant: 1274fe674a48be
+  ReplaySigning.Manage:
+    es: 177809df3b120f
+    fr: 177809df3b120f
+    ja: 177809df3b120f
+    ko: 177809df3b120f
+    pt_br: 177809df3b120f
+    ru: 177809df3b120f
+    vi: 177809df3b120f
+    zh: 177809df3b120f
+    zh_hant: 177809df3b120f
+  ReplaySigning.Organization:
+    es: c5ed6ade44b1
+    fr: c5ed6ade44b1
+    ja: c5ed6ade44b1
+    ko: c5ed6ade44b1
+    pt_br: c5ed6ade44b1
+    ru: c5ed6ade44b1
+    vi: c5ed6ade44b1
+    zh: c5ed6ade44b1
+    zh_hant: c5ed6ade44b1
+  ReplaySigning.Reissue:
+    es: c303867f1da3f
+    fr: c303867f1da3f
+    ja: c303867f1da3f
+    ko: c303867f1da3f
+    pt_br: c303867f1da3f
+    ru: c303867f1da3f
+    vi: c303867f1da3f
+    zh: c303867f1da3f
+    zh_hant: c303867f1da3f
+  ReplaySigning.ReissueHint:
+    es: d75b6acc5b931
+    fr: d75b6acc5b931
+    ja: d75b6acc5b931
+    ko: d75b6acc5b931
+    pt_br: d75b6acc5b931
+    ru: d75b6acc5b931
+    vi: d75b6acc5b931
+    zh: d75b6acc5b931
+    zh_hant: d75b6acc5b931
+  ReplaySigning.Restore:
+    es: ede3df1fde511
+    fr: ede3df1fde511
+    ja: ede3df1fde511
+    ko: ede3df1fde511
+    pt_br: ede3df1fde511
+    ru: ede3df1fde511
+    vi: ede3df1fde511
+    zh: ede3df1fde511
+    zh_hant: ede3df1fde511
+  ReplaySigning.RootFingerprint:
+    es: 933705077c659
+    fr: 933705077c659
+    ja: 933705077c659
+    ko: 933705077c659
+    pt_br: 933705077c659
+    ru: 933705077c659
+    vi: 933705077c659
+    zh: 933705077c659
+    zh_hant: 933705077c659
+  ReplaySigning.SignerFingerprint:
+    es: 1ca7a8de996401
+    fr: 1ca7a8de996401
+    ja: 1ca7a8de996401
+    ko: 1ca7a8de996401
+    pt_br: 1ca7a8de996401
+    ru: 1ca7a8de996401
+    vi: 1ca7a8de996401
+    zh: 1ca7a8de996401
+    zh_hant: 1ca7a8de996401
+  ReplaySigning.SignerHint:
+    es: 7d8a301837a8a
+    fr: 7d8a301837a8a
+    ja: 7d8a301837a8a
+    ko: 7d8a301837a8a
+    pt_br: 7d8a301837a8a
+    ru: 7d8a301837a8a
+    vi: 7d8a301837a8a
+    zh: 7d8a301837a8a
+    zh_hant: 7d8a301837a8a
+  ReplaySigning.Title:
+    es: 12f30b31fe7ac1
+    fr: 12f30b31fe7ac1
+    ja: 12f30b31fe7ac1
+    ko: 12f30b31fe7ac1
+    pt_br: 12f30b31fe7ac1
+    ru: 12f30b31fe7ac1
+    vi: 12f30b31fe7ac1
+    zh: 12f30b31fe7ac1
+    zh_hant: 12f30b31fe7ac1
   ReportExportExcelTip:
     es: 114ebba6b9eaab
     fr: 114ebba6b9eaab

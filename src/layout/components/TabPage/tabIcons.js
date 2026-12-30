@@ -101,6 +101,7 @@ const icons = {
   TaskList: 'nav-tasks',
   Clean: 'nav-archive',
   LunaSetting: 'nav-web-terminal',
+  ReplaySignature: 'nav-award',
   TerminalList: 'nav-plugin',
   Monitor: 'nav-activity',
   EndpointList: 'nav-nodes',

@@ -11,6 +11,7 @@ import { terminalTabs } from '@/views/settings/menuTabs'
 import TabPage from '@/layout/components/TabPage'
 import Basic from './Base'
 import LunaSetting from './Luna'
+import ReplaySignature from './ReplaySignature.vue'
 import TerminalList from './Component/TerminalList'
 import Monitor from './Monitor'
 import EndpointList from './Endpoint/EndpointList'
@@ -22,6 +23,7 @@ export default {
     TabPage,
     Basic,
     LunaSetting,
+    ReplaySignature,
     Monitor,
     TerminalList,
     EndpointList,

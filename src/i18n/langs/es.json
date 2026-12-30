@@ -5901,5 +5901,29 @@
   "ServiceAccount": "Cuenta de servicio",
   "SshKeyRules": {
     "ChangeWarning": "Al cambiar el algoritmo o la longitud de la clave se genera un nuevo par de claves. Las cuentas que siguen esta plantilla lo usarán de inmediato. Distribuya la nueva clave pública a los activos para mantener el acceso."
+  },
+  "ReplaySigning": {
+    "Title": "Firmas de grabaciones",
+    "Organization": "Organización firmante",
+    "Builtin": "CA integrada",
+    "Enterprise": "CA empresarial",
+    "DownloadCertificate": "Descargar certificado de firma",
+    "DownloadRoot": "Descargar certificado raíz",
+    "Manage": "Gestión de certificados",
+    "History": "Certificados anteriores",
+    "Reissue": "Reemitir certificado",
+    "Restore": "Usar CA integrada",
+    "DownloadCSR": "Descargar CSR",
+    "Import": "Importar certificado empresarial",
+    "SignerHint": "Las grabaciones usan la clave privada de Terminal. Distribuya el certificado raíz por separado a los reproductores sin conexión.",
+    "Expired": "El certificado ha caducado. Importe una cadena válida para reanudar la firma.",
+    "Expiring": "Un certificado de la cadena caduca en los próximos 30 días. Renuévelo con su CA.",
+    "KeyChanged": "La clave de Terminal ha cambiado. Solicite un certificado nuevo antes de firmar.",
+    "ReissueHint": "La CA integrada emitirá un certificado para esta organización. Las grabaciones anteriores conservarán su identidad de firma.",
+    "CSRHint": "Envíe esta solicitud a su CA empresarial para obtener un certificado de firma de documentos. Se mantendrá el certificado actual.",
+    "ImportHint": "Suba un archivo PEM con el certificado de firma, los intermedios y la raíz, en ese orden. Verifique la huella raíz antes de importar.",
+    "Failed": "Error en la operación. Revise el certificado y la organización, actualice y vuelva a intentarlo.",
+    "SignerFingerprint": "Huella del certificado de firma (SHA-256)",
+    "RootFingerprint": "Huella del certificado raíz (SHA-256)"
   }
 }
