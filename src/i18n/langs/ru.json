@@ -5896,5 +5896,6 @@
   "AssetSecondaryAddresses": "Дополнительные адреса",
   "AssetNormalAddress": "Обычный адрес",
   "AssetDomainName": "Доменное имя",
-  "QuickJobRemoveNode": "Убрать этот узел"
+  "QuickJobRemoveNode": "Убрать этот узел",
+  "ServiceAccount": "Сервисная учётная запись"
 }

@@ -5897,5 +5897,6 @@
   "AssetSecondaryAddresses": "Direcciones secundarias",
   "AssetNormalAddress": "Dirección estándar",
   "AssetDomainName": "Nombre de dominio",
-  "QuickJobRemoveNode": "Quitar este nodo"
+  "QuickJobRemoveNode": "Quitar este nodo",
+  "ServiceAccount": "Cuenta de servicio"
 }

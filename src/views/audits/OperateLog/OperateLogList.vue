@@ -3,6 +3,7 @@
     <GenericListPage
       v-loading="loading"
       :header-actions="headerActions"
+      :quick-filters="quickFilters"
       :table-config="tableConfig"
     />
     <DiffDetail ref="DetailDialog" :title="$tc('OperateLog')" />
@@ -109,6 +110,15 @@ export default {
           }
         }
       },
+      quickFilters: [
+        {
+          label: this.$t('ActorType'),
+          options: [
+            { label: this.$t('User'), filter: { actor_type: 'user' }, active: true },
+            { label: this.$t('ServiceAccount'), filter: { actor_type: 'service_account' } }
+          ]
+        }
+      ],
       headerActions: {
         hasLeftActions: false,
         hasImport: false,

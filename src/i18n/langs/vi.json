@@ -5899,5 +5899,6 @@
   "AssetSecondaryAddresses": "Địa chỉ phụ",
   "AssetNormalAddress": "Địa chỉ thông thường",
   "AssetDomainName": "Tên miền",
-  "QuickJobRemoveNode": "Xóa nút này"
+  "QuickJobRemoveNode": "Xóa nút này",
+  "ServiceAccount": "Tài khoản dịch vụ"
 }
