@@ -263,7 +263,7 @@
 
 <script>
 import { omitVueListeners, pickVueListeners } from '@/utils/vue'
-import { h, inject, markRaw, toRaw } from 'vue'
+import { computed, h, inject, markRaw, provide, toRaw } from 'vue'
 import { useLocale } from 'element-plus'
 import merge from 'deepmerge'
 import { debounce as _debounce } from 'lodash-es'
@@ -332,6 +332,10 @@ export default {
   inheritAttrs: false,
   setup(props) {
     const { t: translateElement } = useLocale()
+    provide(
+      'visibleColumnProps',
+      computed(() => new Set(props.columns.map((col) => col.prop)))
+    )
     return {
       ...useTableContentHeight(() => props.fillHeight),
       columnLabelFilter: inject('columnLabelFilter', null),
