@@ -12,8 +12,6 @@ export default {
   props: {},
   data() {
     return {
-      xterm: null,
-      ws: null,
       taskId: this.$route.params.id,
       type: this.$route.params.type || this.$route.query.type || 'celery',
       url: '/ws/ops/tasks/log/',
@@ -21,6 +19,12 @@ export default {
     }
   },
   computed: {},
+  created() {
+    // xterm、fitAddon、ws 不放进 data，避免被 Vue 3 包装成响应式 Proxy
+    this.xterm = null
+    this.fitAddon = null
+    this.ws = null
+  },
   mounted() {
     this.initTermAndWs()
   },
@@ -34,6 +38,7 @@ export default {
       this.ws = null
     }
     this.xterm?.dispose()
+    this.xterm = null
     this.fitAddon = null
   },
   methods: {
@@ -41,10 +46,10 @@ export default {
       this.fitAddon?.fit()
     },
     reset() {
-      this.xterm.reset()
+      this.xterm?.reset()
     },
     write(val) {
-      this.xterm.write(val)
+      this.xterm?.write(val)
     },
     initTermAndWs() {
       const terminalContainer = this.$refs.terminal
@@ -57,7 +62,6 @@ export default {
           background: '#1f1b1b'
         }
       })
-      // fitAddon 不放进 data，避免被包装成响应式对象
       this.fitAddon = new FitAddon()
       this.xterm.loadAddon(this.fitAddon)
       this.xterm.open(terminalContainer)
@@ -76,18 +80,18 @@ export default {
       // const failOverWsURL = scheme + '://' + document.location.hostname + ':' + failOverPort + url
       this.ws = new WebSocket(wsURL)
       this.ws.onerror = (e) => {
-        this.xterm.write(this.wrapperError('Connect websocket server error'))
+        this.xterm?.write(this.wrapperError('Connect websocket server error'))
       }
       this.setWsCallback()
     },
     setWsCallback() {
       this.ws.onmessage = (e) => {
         const data = JSON.parse(e.data)
-        this.xterm.write(data.message)
+        this.xterm?.write(data.message)
       }
       this.ws.onopen = (e) => {
         const msg = { task: this.taskId, type: this.type }
-        this.ws.send(JSON.stringify(msg))
+        this.ws?.send(JSON.stringify(msg))
       }
     },
     wrapperError(msg) {
