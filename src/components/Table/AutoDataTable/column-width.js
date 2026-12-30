@@ -269,8 +269,7 @@ export function getRenderedColumnWidths(root, columns, resized = {}) {
     if (!col || !columnClass) {
       continue
     }
-    // Auto-fit leaves a little breathing room. Explicit widths can go down
-    // to the title itself, even when restoring a preference in another locale.
+    // Keep the actual minimum separate from any extra space used by auto-fit.
     if (
       col.fitWidth !== false ||
       resized[prop] ||
@@ -278,7 +277,7 @@ export function getRenderedColumnWidths(root, columns, resized = {}) {
       col.sortable ||
       header.querySelector('.el-table__column-filter-trigger')
     ) {
-      headerWidths[prop] = getColumnMinWidth(header) + (resized[prop] ? 0 : 8)
+      headerWidths[prop] = getColumnMinWidth(header)
     }
     if (col.fitWidth === false) continue
     const isActions = prop === 'actions'

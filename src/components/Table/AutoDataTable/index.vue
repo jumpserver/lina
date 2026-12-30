@@ -496,10 +496,11 @@ export default {
           }
         }
         const naturalWidth = this.naturalColumnWidths[col.prop]
-        const headerWidth = headerWidths[col.prop] || 0
-        // Text can shrink, but the title and all its inline controls must still fit.
-        minimums[col.prop] = Math.max(Number.parseFloat(naturalWidth) || 0, headerWidth)
         const savedWidth = this.resizedColumnWidths[col.prop]
+        const measured = headerWidths[col.prop] || 0
+        // Leave extra space by default, but give it back before enabling horizontal scroll.
+        const headerWidth = measured && !savedWidth ? measured + 8 : measured
+        minimums[col.prop] = Math.max(Number.parseFloat(naturalWidth) || 0, headerWidth)
         if (naturalWidth || savedWidth) {
           const pinnedWidth = col.pinState?.pinned && Number.parseFloat(col.width)
           const width =

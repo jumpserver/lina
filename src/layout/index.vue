@@ -247,6 +247,12 @@ export default {
   width: 100%;
 }
 
+@media screen and (min-width: 768px) and (max-width: 1200px) and (any-pointer: coarse) {
+  .app-wrapper {
+    --page-inline-padding: 12px;
+  }
+}
+
 @media screen and (max-width: 767px) {
   .app-wrapper {
     --page-inline-padding: 12px;
