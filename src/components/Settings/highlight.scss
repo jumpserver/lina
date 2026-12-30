@@ -46,28 +46,23 @@
   }
 }
 
+// A fixed-width band crosses even a narrow slash without repeating.
+@mixin sweep-edge($position) {
+  background-image:
+    linear-gradient(90deg, currentColor, color-mix(in srgb, currentColor 35%, white), currentColor),
+    linear-gradient(currentColor, currentColor);
+  background-size:
+    72px 100%,
+    100% 100%;
+  background-repeat: no-repeat;
+  background-position-x: calc($position - 36px), 0;
+  -webkit-text-fill-color: currentColor;
+}
+
 // Move the soft band across the glyphs and restore plain text when it finishes.
 @keyframes settings-label-sweep {
-  from,
-  to {
-    // A fixed-width band crosses even a narrow slash without repeating.
-    background-image:
-      linear-gradient(
-        90deg,
-        currentColor,
-        color-mix(in srgb, currentColor 35%, white),
-        currentColor
-      ),
-      linear-gradient(currentColor, currentColor);
-    background-size:
-      72px 100%,
-      100% 100%;
-    background-repeat: no-repeat;
-    -webkit-text-fill-color: currentColor;
-  }
-
   from {
-    background-position-x: calc(var(--settings-sweep-start) - 36px), 0;
+    @include sweep-edge(var(--settings-sweep-start));
   }
 
   15%,
@@ -76,7 +71,7 @@
   }
 
   to {
-    background-position-x: calc(var(--settings-sweep-end) - 36px), 0;
+    @include sweep-edge(var(--settings-sweep-end));
   }
 }
 

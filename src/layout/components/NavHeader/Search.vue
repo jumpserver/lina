@@ -44,8 +44,10 @@
       @close="closePanel"
       @closed="afterClose"
     >
-      <div class="search-control" @click.self="focusPanelInput">
-        <svg-icon class="search-leading-icon" icon-class="search" aria-hidden="true" />
+      <div class="search-control">
+        <label class="search-leading-icon" :for="resultListId + '-input'">
+          <svg-icon icon-class="search" aria-hidden="true" />
+        </label>
         <div class="search-entry">
           <div
             v-if="inputParts.length && !composing"
@@ -59,6 +61,7 @@
           </div>
           <input
             ref="panelSearchInput"
+            :id="resultListId + '-input'"
             type="search"
             v-model="search"
             class="search-panel-input"
@@ -1372,6 +1375,8 @@ html.dark .el-overlay.search-modal-overlay {
   }
 
   .search-control {
+    position: relative;
+    isolation: isolate;
     display: grid;
     grid-template-columns: 18px minmax(0, 1fr) auto;
     flex: none;
@@ -1386,9 +1391,18 @@ html.dark .el-overlay.search-modal-overlay {
   }
 
   .search-leading-icon {
+    display: flex;
     font-size: 18px;
     color: var(--dropdown-muted-color);
-    pointer-events: none;
+    cursor: inherit;
+
+    // The native label covers the space around the input and its buttons.
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+    }
   }
 
   .search-actions {

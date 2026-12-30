@@ -283,6 +283,11 @@ const SETTINGS_CACHE_PREFIX = 'jms.node-asset-tree.settings.'
 const assetNameCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })
 const ASSET_ORDER_VALUES = Object.freeze(['name', 'address'])
 const DISPLAY_SEARCH_TARGETS = Object.freeze({ both: 'all', nodes: 'node', assets: 'asset' })
+const SEARCH_FIELDS = {
+  all: ['WFNodeName', 'AssetName', 'Address'],
+  node: ['WFNodeName'],
+  asset: ['AssetName', 'Address']
+}
 const NODE_DISPLAY_VALUES = Object.keys(DISPLAY_SEARCH_TARGETS)
 const ASSET_ICON_MAP = Object.freeze({
   database: 'fa-database',
@@ -720,10 +725,8 @@ export default {
     },
     visibleSearchPlaceholder() {
       if (!this.searchFocused) return this.$t('Search')
-      const fields = []
-      if (this.searchTarget !== 'asset') fields.push(this.$t('WFNodeName'))
-      if (this.searchTarget !== 'node') fields.push(this.$t('AssetName'), this.$t('Address'))
-      return searchFieldHint(fields)
+      const fields = SEARCH_FIELDS[this.searchTarget] || SEARCH_FIELDS.all
+      return searchFieldHint(fields.map((key) => this.$t(key)))
     },
     currentSearchContext() {
       return {
