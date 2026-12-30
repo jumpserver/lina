@@ -5930,7 +5930,6 @@
     "PublishHelp": "Các lần chạy thường và chạy theo lịch dùng phiên bản đã xuất bản. Bạn có thể tiếp tục sửa bản nháp mà không ảnh hưởng đến nó.",
     "PublishTitle": "Xuất bản phiên bản mới",
     "RetryLatest": "Dùng cấu hình hiện tại của tác vụ",
-    "RetryLatestHelp": "Khi tắt, tác vụ sẽ chạy lại với cấu hình và mã của lần chạy này.",
     "RevertDraft": "Khôi phục vào bản nháp",
     "RevertDraftConfirm": "Thay bản nháp bằng {version}? Các thay đổi chưa xuất bản trong bản nháp sẽ mất. Giá trị mặc định của tham số bí mật được giữ lại.",
     "RevertDraftDone": "Đã khôi phục bản nháp về {version}",
@@ -5942,7 +5941,18 @@
     "UnpublishedTip": "Bản nháp khác phiên bản xuất bản mới nhất. Các lần chạy thường và theo lịch vẫn dùng phiên bản đã xuất bản.",
     "UsedVersions": "Phiên bản",
     "Versions": "Phiên bản",
-    "ViewChanges": "Xem thay đổi"
+    "ViewChanges": "Xem thay đổi",
+    "ConfigSource": "Nguồn cấu hình",
+    "RetrySource": "Dùng cấu hình của lần chạy gốc",
+    "LiveWarning": "Lần chạy gốc là mô phỏng. Lần này sẽ chạy thực tế.",
+    "ExpandedWarning": "Lần chạy này bao gồm cả máy chủ ngoài phạm vi ban đầu. Hãy kiểm tra danh sách máy chủ.",
+    "RunCount": "Chạy thực tế trên {count} máy chủ",
+    "CheckCount": "Mô phỏng trên {count} máy chủ",
+    "RetryOptionsReset": "Khi chuyển cấu hình, các tham số và tùy chọn bạn đã nhập cho lần chạy này sẽ được đặt lại.",
+    "RetryUnavailable": "Không thể xem trước cấu hình đã chọn. Hãy đổi cấu hình hoặc thử lại.",
+    "RunMode": "Chế độ chạy",
+    "NoLimit": "Không giới hạn",
+    "JobVersion": "Phiên bản tác vụ"
   },
   "OpsVariableSet": {
     "Create": "Tạo biến",

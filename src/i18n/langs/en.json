@@ -5953,7 +5953,6 @@
     "PublishHelp": "Normal and scheduled runs use the published version. You can keep editing the draft without affecting it.",
     "PublishTitle": "Publish a new version",
     "RetryLatest": "Use current job settings",
-    "RetryLatestHelp": "When off, the rerun uses the settings and code from this run.",
     "RevertDraft": "Restore to draft",
     "RevertDraftConfirm": "Replace the draft with {version}? Unpublished changes in the draft are lost. Secret parameter defaults are kept.",
     "RevertDraftDone": "The draft was restored to {version}",
@@ -5965,7 +5964,18 @@
     "UnpublishedTip": "The draft differs from the latest published version. Normal and scheduled runs still use the published version.",
     "UsedVersions": "Versions",
     "Versions": "Versions",
-    "ViewChanges": "View changes"
+    "ViewChanges": "View changes",
+    "ConfigSource": "Settings source",
+    "RetrySource": "Use original run settings",
+    "LiveWarning": "The original run was a dry run. This will be a live run.",
+    "ExpandedWarning": "This run includes hosts outside the original scope. Review the host list.",
+    "RunCount": "Run on {count} host | Run on {count} hosts",
+    "CheckCount": "Dry run on {count} host | Dry run on {count} hosts",
+    "RetryOptionsReset": "Switching settings will reset the parameters and run options you entered.",
+    "RetryUnavailable": "Unable to preview the selected settings. Switch settings or try again.",
+    "RunMode": "Run mode",
+    "NoLimit": "No limit",
+    "JobVersion": "Job version"
   },
   "OpsVariableSet": {
     "Create": "Create variables",

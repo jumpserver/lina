@@ -5928,7 +5928,6 @@
     "PublishHelp": "Las ejecuciones normales y programadas usan la versión publicada. Puedes seguir editando el borrador sin afectarla.",
     "PublishTitle": "Publicar una nueva versión",
     "RetryLatest": "Usar la configuración actual de la tarea",
-    "RetryLatestHelp": "Si se desactiva, se reutilizan la configuración y el código de esta ejecución.",
     "RevertDraft": "Restaurar al borrador",
     "RevertDraftConfirm": "¿Reemplazar el borrador con {version}? Se perderán los cambios sin publicar del borrador. Se conservan los valores predeterminados de los parámetros secretos.",
     "RevertDraftDone": "El borrador se restauró a {version}",
@@ -5940,7 +5939,18 @@
     "UnpublishedTip": "El borrador difiere de la última versión publicada. Las ejecuciones normales y programadas siguen usando la versión publicada.",
     "UsedVersions": "Versiones",
     "Versions": "Versiones",
-    "ViewChanges": "Ver cambios"
+    "ViewChanges": "Ver cambios",
+    "ConfigSource": "Origen de la configuración",
+    "RetrySource": "Usar la configuración de la ejecución original",
+    "LiveWarning": "La ejecución original fue una simulación. Esta ejecución será real.",
+    "ExpandedWarning": "Esta ejecución incluye hosts fuera del alcance original. Revise la lista de hosts.",
+    "RunCount": "Ejecutar en {count} host | Ejecutar en {count} hosts",
+    "CheckCount": "Simular en {count} host | Simular en {count} hosts",
+    "RetryOptionsReset": "Al cambiar de configuración se restablecerán los parámetros y las opciones que introdujo para esta ejecución.",
+    "RetryUnavailable": "No se puede previsualizar la configuración seleccionada. Cambie de configuración o vuelva a intentarlo.",
+    "RunMode": "Modo de ejecución",
+    "NoLimit": "Sin límite",
+    "JobVersion": "Versión de la tarea"
   },
   "OpsVariableSet": {
     "Create": "Crear variables",

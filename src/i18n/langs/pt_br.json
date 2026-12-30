@@ -5928,7 +5928,6 @@
     "PublishHelp": "Execuções normais e agendadas usam a versão publicada. Você pode continuar editando o rascunho sem afetá-la.",
     "PublishTitle": "Publicar uma nova versão",
     "RetryLatest": "Usar a configuração atual da tarefa",
-    "RetryLatestHelp": "Se desativado, a nova execução usará a configuração e o código desta execução.",
     "RevertDraft": "Restaurar para o rascunho",
     "RevertDraftConfirm": "Substituir o rascunho por {version}? As alterações não publicadas do rascunho serão perdidas. Os valores padrão dos parâmetros secretos são mantidos.",
     "RevertDraftDone": "O rascunho foi restaurado para {version}",
@@ -5940,7 +5939,18 @@
     "UnpublishedTip": "O rascunho difere da última versão publicada. Execuções normais e agendadas continuam usando a versão publicada.",
     "UsedVersions": "Versões",
     "Versions": "Versões",
-    "ViewChanges": "Ver alterações"
+    "ViewChanges": "Ver alterações",
+    "ConfigSource": "Origem da configuração",
+    "RetrySource": "Usar a configuração da execução original",
+    "LiveWarning": "A execução original foi uma simulação. Esta execução será real.",
+    "ExpandedWarning": "Esta execução inclui hosts fora do escopo original. Confira a lista de hosts.",
+    "RunCount": "Executar em {count} host | Executar em {count} hosts",
+    "CheckCount": "Simular em {count} host | Simular em {count} hosts",
+    "RetryOptionsReset": "Ao trocar de configuração, os parâmetros e as opções que você informou para esta execução serão redefinidos.",
+    "RetryUnavailable": "Não foi possível visualizar a configuração selecionada. Troque de configuração ou tente novamente.",
+    "RunMode": "Modo de execução",
+    "NoLimit": "Sem limite",
+    "JobVersion": "Versão da tarefa"
   },
   "OpsVariableSet": {
     "Create": "Criar variáveis",

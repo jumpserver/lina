@@ -5932,7 +5932,6 @@
     "PublishHelp": "一般執行和排程執行使用已發布的版本。發布後可以繼續修改草稿，不影響已發布的版本。",
     "PublishTitle": "發布新版本",
     "RetryLatest": "使用目前的作業設定",
-    "RetryLatestHelp": "關閉時沿用這次執行的設定和程式碼。",
     "RevertDraft": "還原到草稿",
     "RevertDraftConfirm": "用 {version} 覆蓋目前的草稿嗎？草稿中未發布的修改會遺失，密文參數的預設值會保留。",
     "RevertDraftDone": "草稿已還原為 {version}",
@@ -5944,7 +5943,18 @@
     "UnpublishedTip": "草稿與最新發布的版本不同。一般執行和排程執行仍使用已發布的版本。",
     "UsedVersions": "版本",
     "Versions": "版本",
-    "ViewChanges": "查看修改"
+    "ViewChanges": "查看修改",
+    "ConfigSource": "設定來源",
+    "RetrySource": "沿用原執行設定",
+    "LiveWarning": "上次為模擬執行，本次將實際執行。",
+    "ExpandedWarning": "本次包含原執行範圍以外的主機，請核對主機清單。",
+    "RunCount": "實際執行 {count} 台",
+    "CheckCount": "模擬執行 {count} 台",
+    "RetryOptionsReset": "切換設定將重設本次填寫的參數和執行選項。",
+    "RetryUnavailable": "無法預覽所選設定，請切換設定或重試。",
+    "RunMode": "執行模式",
+    "NoLimit": "不限",
+    "JobVersion": "作業版本"
   },
   "OpsVariableSet": {
     "Create": "建立變數",

@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { parse } from '@vue/compiler-sfc'
+import { compile } from '@vue/compiler-dom'
+import * as Vue from 'vue'
 import { rowRequest, rowLocation } from '../src/utils/jms/opsWorkspace.js'
 import { parameterErrors } from '../src/utils/jms/jobParameters.js'
 import { unpackRunOptions, runOptionOverrides } from '../src/utils/jms/runOptions.js'
@@ -283,7 +285,6 @@ test('retry uses the previewed fields and options, and waits for explicit confir
     object: { id: 'source', workspace_id: 'team' },
     $store: { getters: { 'opsWorkspace/workspaces': [] } },
     hasRevisions: true,
-    retryLatest: { model: true },
     $message: { success() {} },
     $router: { push() {} },
     $t: (key) => key,
@@ -301,11 +302,10 @@ test('retry uses the previewed fields and options, and waits for explicit confir
       }
     }
   }
-  await vm.retry('failed', { check: true })
+  await vm.retry('failed', 'latest', { check: true })
   assert.equal(posts.length, 0)
   assert.equal(vm.retryConfirmation.preview.parameters.length, 2)
   await vm.confirmRetry({ region: 'west', token: 'sample' })
-  vm.retryLatest.model = false
   await vm.retry('all')
   await vm.confirmRetry()
   assert.deepEqual(posts, [
@@ -318,6 +318,86 @@ test('retry uses the previewed fields and options, and waits for explicit confir
     },
     { scope: 'all', revision: 'source', preview_hash: 'verified' }
   ])
+})
+
+test('changing retry source drops manual options even at the same version, and locks submission until reviewed', async () => {
+  const requests = []
+  const next = Promise.withResolvers()
+  const vm = {
+    ...detail,
+    object: { id: 'source' },
+    hasRevisions: true,
+    $axios: {
+      async post(url, data) {
+        assert.ok(url.endsWith('/preview-retry/'))
+        requests.push(data)
+        if (requests.length === 3) return next.promise
+        return { preview_hash: 'original', versions: { template: 2 }, runnable: 2 }
+      }
+    }
+  }
+  await vm.retry('failed')
+  await vm.updateRetryOptions({ limit: ['web'] })
+  const switching = vm.retry('failed', 'latest')
+  await vm.confirmRetry()
+  assert.equal(vm.retryBusy, true)
+  next.resolve({ preview_hash: 'latest', versions: { template: 2 }, runnable: 1 })
+  await switching
+  assert.deepEqual(vm.retryConfirmation.data, {
+    scope: 'failed', revision: 'latest', preview_hash: 'latest'
+  })
+  await vm.updateRetryOptions({ check: false })
+  assert.deepEqual(requests, [
+    { scope: 'failed', revision: 'source' },
+    { scope: 'failed', revision: 'source', run_options: { limit: ['web'] } },
+    { scope: 'failed', revision: 'latest' },
+    { scope: 'failed', revision: 'latest', run_options: { check: false } }
+  ])
+})
+
+test('unavailable retry source cannot submit stale targets and allows another source', async () => {
+  let calls = 0
+  const vm = {
+    ...detail,
+    object: { id: 'source' },
+    hasRevisions: true,
+    $axios: {
+      async post(url, data) {
+        calls++
+        if (data.revision === 'source') throw new Error('unavailable')
+        return { preview_hash: 'verified', runnable: 1 }
+      }
+    }
+  }
+  await vm.retry('all')
+  assert.equal(vm.retryConfirmation.preview, null)
+  await vm.confirmRetry()
+  await vm.retry('all', 'latest')
+  assert.equal(vm.retryConfirmation.data.preview_hash, 'verified')
+  await vm.retry('all', 'source')
+  await vm.confirmRetry()
+  assert.equal(vm.retryConfirmation.preview, null)
+  assert.equal(calls, 3)
+})
+
+test('rerun results cache basic details and host results separately for each execution', async () => {
+  const url = new URL('../src/views/ops/Execution/ExecutionDetail/index.vue', import.meta.url)
+  const template = parse(await readFile(url, 'utf8')).descriptor.template.content
+  const { code } = compile(template, { mode: 'function', prefixIdentifiers: true })
+  const render = new Function('Vue', code)({
+    ...Vue,
+    resolveComponent: name => ({ name }),
+    resolveDynamicComponent: name => ({ name })
+  })
+  function cacheKey(activeMenu, id) {
+    const page = render({ config: { activeMenu }, JobExecutionDetail: { id } }, [])
+    const cache = page.children.default().find(node => node.type === Vue.KeepAlive)
+    const [tab] = cache.children
+    return [cache.key, tab.key ?? tab.type]
+  }
+  const hosts = cacheKey('JobExecutionHosts', 'retry')
+  assert.notDeepEqual(hosts, cacheKey('JobExecutionDetail', 'retry'))
+  assert.notDeepEqual(hosts, cacheKey('JobExecutionHosts', 'source'))
 })
 
 test('execution detail refreshes until finished and ignores responses for another execution', async () => {
@@ -391,7 +471,7 @@ test('only eligible executions show failed-host retry and legacy failures includ
     .computed
   const vm = {
     $t: (key) => key,
-    hasRevisions: false,
+    hasRevisions: true,
     retry: (scope) => scope,
     rerun: { failed: 0, retryFailed: false }
   }

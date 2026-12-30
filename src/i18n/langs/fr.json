@@ -6021,7 +6021,6 @@
     "PublishHelp": "Les exécutions normales et planifiées utilisent la version publiée. Vous pouvez continuer à modifier le brouillon sans l’affecter.",
     "PublishTitle": "Publier une nouvelle version",
     "RetryLatest": "Utiliser la configuration actuelle de la tâche",
-    "RetryLatestHelp": "Si cette option est désactivée, la relance reprend la configuration et le code de cette exécution.",
     "RevertDraft": "Restaurer dans le brouillon",
     "RevertDraftConfirm": "Remplacer le brouillon par {version} ? Les modifications non publiées du brouillon seront perdues. Les valeurs par défaut des paramètres secrets sont conservées.",
     "RevertDraftDone": "Le brouillon a été restauré à {version}",
@@ -6033,7 +6032,18 @@
     "UnpublishedTip": "Le brouillon diffère de la dernière version publiée. Les exécutions normales et planifiées utilisent toujours la version publiée.",
     "UsedVersions": "Versions",
     "Versions": "Versions",
-    "ViewChanges": "Voir les modifications"
+    "ViewChanges": "Voir les modifications",
+    "ConfigSource": "Source de la configuration",
+    "RetrySource": "Reprendre la configuration initiale",
+    "LiveWarning": "L’exécution initiale était une simulation. Cette exécution sera réelle.",
+    "ExpandedWarning": "Cette exécution inclut des hôtes hors du périmètre initial. Vérifiez la liste des hôtes.",
+    "RunCount": "Exécuter sur {count} hôte | Exécuter sur {count} hôtes",
+    "CheckCount": "Simuler sur {count} hôte | Simuler sur {count} hôtes",
+    "RetryOptionsReset": "Changer de configuration réinitialisera les paramètres et les options saisis pour cette exécution.",
+    "RetryUnavailable": "Impossible de prévisualiser la configuration sélectionnée. Changez de configuration ou réessayez.",
+    "RunMode": "Mode d’exécution",
+    "NoLimit": "Sans limite",
+    "JobVersion": "Version de la tâche"
   },
   "OpsVariableSet": {
     "Create": "Créer des variables",

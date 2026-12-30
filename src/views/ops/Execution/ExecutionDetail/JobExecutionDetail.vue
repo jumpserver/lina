@@ -218,12 +218,13 @@
     <RunConfirmation
       v-if="retryConfirmation"
       ref="retryDialog"
-      :key="JSON.stringify(retryConfirmation.preview.versions)"
       :retry="retryConfirmation.data"
+      :source-check="dryRun"
       :busy="retryBusy"
       :preview="retryConfirmation.preview"
       @cancel="retryConfirmation = null"
       @confirm="confirmRetry"
+      @revision-change="retry(retryConfirmation.data.scope, $event)"
       @options-change="updateRetryOptions"
     />
   </TwoCol>
@@ -283,12 +284,7 @@ export default {
       ],
       retryBusy: false,
       retryConfirmation: null,
-      retryRequest: null,
-      retryLatest: {
-        model: false,
-        showTip: true,
-        tip: this.$t('OpsRevision.RetryLatestHelp')
-      }
+      retryRequest: null
     }
   },
   computed: {
@@ -380,12 +376,6 @@ export default {
       const canRetryFailed = this.rerun.retryFailed && this.rerun.failed > 0
       return [
         {
-          title: this.$t('OpsRevision.RetryLatest'),
-          type: 'switch',
-          has: this.hasRevisions,
-          attrs: this.retryLatest
-        },
-        {
           title: this.$t('OpsExecutionHosts.RetryFailed'),
           has: canRetryFailed,
           attrs: {
@@ -409,14 +399,9 @@ export default {
     }
   },
   watch: {
-    'retryLatest.model'() {
-      this.retryConfirmation = null
-      this.retryRequest?.abort()
-    },
     'object.id'() {
       this.retryRequest?.abort()
       this.retryConfirmation = null
-      this.retryLatest.model = false
     }
   },
   beforeUnmount() {
@@ -437,14 +422,14 @@ export default {
       return formatParameterValue(value, { yes: this.$t('Yes'), no: this.$t('No') })
     },
     updateRetryOptions(options) {
-      const { scope, run_options } = this.retryConfirmation.data
-      return this.retry(scope, { ...run_options, ...options })
+      const { scope, revision, run_options } = this.retryConfirmation.data
+      return this.retry(scope, revision, { ...run_options, ...options })
     },
-    async retry(scope, options) {
+    async retry(scope, revision = 'source', options) {
       if (this.retryBusy) return
       const id = this.object.id
       const data = { scope }
-      if (this.hasRevisions) data.revision = this.retryLatest.model ? 'latest' : 'source'
+      if (this.hasRevisions) data.revision = revision
       if (options) data.run_options = options
       this.retryBusy = true
       const controller = new AbortController()
@@ -455,11 +440,20 @@ export default {
           data,
           { ...rowRequest(this.object.workspace_id), signal: controller.signal }
         )
-        if (controller.signal.aborted || this.object.id !== id || !preview?.preview_hash) return
+        if (controller.signal.aborted || this.object.id !== id) return
+        if (!preview?.preview_hash) {
+          this.retryConfirmation = { id, data, preview: null }
+          return
+        }
         this.retryConfirmation = {
           id,
           preview,
           data: { ...data, preview_hash: preview.preview_hash }
+        }
+      } catch {
+        // Keep the other choice accessible even when the original revision is unavailable.
+        if (!controller.signal.aborted && this.object.id === id && !options) {
+          this.retryConfirmation = { id, data, preview: null }
         }
       } finally {
         this.retryBusy = false
@@ -468,7 +462,7 @@ export default {
     async confirmRetry(parameters) {
       const pending = this.retryConfirmation
       if (
-        !pending?.preview.runnable ||
+        !pending?.preview?.runnable ||
         pending.preview.required_error ||
         pending.id !== this.object.id ||
         this.retryBusy

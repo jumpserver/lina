@@ -24,12 +24,8 @@
       "
       :execution="JobExecutionDetail"
     />
-    <keep-alive>
-      <component
-        v-if="JobExecutionDetail.id"
-        :is="config.activeMenu"
-        :object="JobExecutionDetail"
-      />
+    <keep-alive v-if="JobExecutionDetail.id" :key="JobExecutionDetail.id">
+      <component :is="config.activeMenu" :object="JobExecutionDetail" />
     </keep-alive>
   </GenericDetailPage>
 </template>

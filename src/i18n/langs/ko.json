@@ -5930,7 +5930,6 @@
     "PublishHelp": "일반 실행과 예약 실행은 게시된 버전을 사용합니다. 게시 후에도 초안을 계속 수정할 수 있으며 게시된 버전에는 영향이 없습니다.",
     "PublishTitle": "새 버전 게시",
     "RetryLatest": "현재 작업 설정 사용",
-    "RetryLatestHelp": "끄면 이번 실행에 사용한 설정과 코드로 다시 실행합니다.",
     "RevertDraft": "초안으로 복원",
     "RevertDraftConfirm": "{version}(으)로 초안을 덮어쓸까요? 초안의 게시되지 않은 변경 사항은 사라지며, 비밀 매개변수의 기본값은 유지됩니다.",
     "RevertDraftDone": "초안을 {version}(으)로 복원했습니다",
@@ -5942,7 +5941,18 @@
     "UnpublishedTip": "초안이 최신 게시 버전과 다릅니다. 일반 실행과 예약 실행은 계속 게시된 버전을 사용합니다.",
     "UsedVersions": "버전",
     "Versions": "버전",
-    "ViewChanges": "변경 보기"
+    "ViewChanges": "변경 보기",
+    "ConfigSource": "설정 출처",
+    "RetrySource": "기존 실행 설정 사용",
+    "LiveWarning": "기존 실행은 모의 실행이었지만 이번에는 실제로 실행합니다.",
+    "ExpandedWarning": "기존 실행 범위에 없던 호스트가 포함되어 있습니다. 호스트 목록을 확인하세요.",
+    "RunCount": "{count}대에서 실제 실행",
+    "CheckCount": "{count}대에서 모의 실행",
+    "RetryOptionsReset": "설정을 전환하면 이번에 입력한 매개변수와 실행 옵션이 초기화됩니다.",
+    "RetryUnavailable": "선택한 설정을 미리 볼 수 없습니다. 설정을 전환하거나 다시 시도하세요.",
+    "RunMode": "실행 모드",
+    "NoLimit": "제한 없음",
+    "JobVersion": "작업 버전"
   },
   "OpsVariableSet": {
     "Create": "변수 만들기",

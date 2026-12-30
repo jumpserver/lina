@@ -11299,6 +11299,16 @@ sources:
     vi: ae8ebd8b0cd64
     zh: ae8ebd8b0cd64
     zh_hant: ae8ebd8b0cd64
+  OpsRevision.CheckCount:
+    es: ce664714bcd84
+    fr: ce664714bcd84
+    ja: ce664714bcd84
+    ko: ce664714bcd84
+    pt_br: ce664714bcd84
+    ru: ce664714bcd84
+    vi: ce664714bcd84
+    zh: ce664714bcd84
+    zh_hant: ce664714bcd84
   OpsRevision.CompareWithDraft:
     es: 8c61e6d59afef
     fr: 8c61e6d59afef
@@ -11309,6 +11319,16 @@ sources:
     vi: 8c61e6d59afef
     zh: 8c61e6d59afef
     zh_hant: 8c61e6d59afef
+  OpsRevision.ConfigSource:
+    es: 13ab109d2bb54
+    fr: 13ab109d2bb54
+    ja: 13ab109d2bb54
+    ko: 13ab109d2bb54
+    pt_br: 13ab109d2bb54
+    ru: 13ab109d2bb54
+    vi: 13ab109d2bb54
+    zh: 13ab109d2bb54
+    zh_hant: 13ab109d2bb54
   OpsRevision.Creator:
     es: 16fa6b046a4764
     fr: 16fa6b046a4764
@@ -11369,6 +11389,16 @@ sources:
     vi: 6e58ca8d33036
     zh: 6e58ca8d33036
     zh_hant: 6e58ca8d33036
+  OpsRevision.ExpandedWarning:
+    es: f811bbc64a7ff
+    fr: f811bbc64a7ff
+    ja: f811bbc64a7ff
+    ko: f811bbc64a7ff
+    pt_br: f811bbc64a7ff
+    ru: f811bbc64a7ff
+    vi: f811bbc64a7ff
+    zh: f811bbc64a7ff
+    zh_hant: f811bbc64a7ff
   OpsRevision.Fields.args:
     es: a5476808d2713
     fr: a5476808d2713
@@ -11609,6 +11639,16 @@ sources:
     vi: 1fe5a1910fe8c0
     zh: 1fe5a1910fe8c0
     zh_hant: 1fe5a1910fe8c0
+  OpsRevision.JobVersion:
+    es: 1150d0558d12e4
+    fr: 1150d0558d12e4
+    ja: 1150d0558d12e4
+    ko: 1150d0558d12e4
+    pt_br: 1150d0558d12e4
+    ru: 1150d0558d12e4
+    vi: 1150d0558d12e4
+    zh: 1150d0558d12e4
+    zh_hant: 1150d0558d12e4
   OpsRevision.Latest:
     es: 112e27f8c9b53b
     fr: 112e27f8c9b53b
@@ -11639,6 +11679,16 @@ sources:
     vi: 1d85d1ccee78db
     zh: 1d85d1ccee78db
     zh_hant: 1d85d1ccee78db
+  OpsRevision.LiveWarning:
+    es: 8822ae184361b
+    fr: 8822ae184361b
+    ja: 8822ae184361b
+    ko: 8822ae184361b
+    pt_br: 8822ae184361b
+    ru: 8822ae184361b
+    vi: 8822ae184361b
+    zh: 8822ae184361b
+    zh_hant: 8822ae184361b
   OpsRevision.NeverPublished:
     es: f8b3384da791d
     fr: f8b3384da791d
@@ -11679,6 +11729,16 @@ sources:
     vi: 14d8c0f3b38a71
     zh: 14d8c0f3b38a71
     zh_hant: 14d8c0f3b38a71
+  OpsRevision.NoLimit:
+    es: 1e44270a086e96
+    fr: 1e44270a086e96
+    ja: 1e44270a086e96
+    ko: 1e44270a086e96
+    pt_br: 1e44270a086e96
+    ru: 1e44270a086e96
+    vi: 1e44270a086e96
+    zh: 1e44270a086e96
+    zh_hant: 1e44270a086e96
   OpsRevision.NothingToPublish:
     es: d2b1ae93e4d6
     fr: d2b1ae93e4d6
@@ -11819,16 +11879,36 @@ sources:
     vi: ee643235349c2
     zh: ee643235349c2
     zh_hant: ee643235349c2
-  OpsRevision.RetryLatestHelp:
-    es: 18fedb768489c0
-    fr: 18fedb768489c0
-    ja: 18fedb768489c0
-    ko: 18fedb768489c0
-    pt_br: 18fedb768489c0
-    ru: 18fedb768489c0
-    vi: 18fedb768489c0
-    zh: 18fedb768489c0
-    zh_hant: 18fedb768489c0
+  OpsRevision.RetryOptionsReset:
+    es: 12813c5bd340fe
+    fr: 12813c5bd340fe
+    ja: 12813c5bd340fe
+    ko: 12813c5bd340fe
+    pt_br: 12813c5bd340fe
+    ru: 12813c5bd340fe
+    vi: 12813c5bd340fe
+    zh: 12813c5bd340fe
+    zh_hant: 12813c5bd340fe
+  OpsRevision.RetrySource:
+    es: 7c09206b3d26a
+    fr: 7c09206b3d26a
+    ja: 7c09206b3d26a
+    ko: 7c09206b3d26a
+    pt_br: 7c09206b3d26a
+    ru: 7c09206b3d26a
+    vi: 7c09206b3d26a
+    zh: 7c09206b3d26a
+    zh_hant: 7c09206b3d26a
+  OpsRevision.RetryUnavailable:
+    es: d9788fc58a5fc
+    fr: d9788fc58a5fc
+    ja: d9788fc58a5fc
+    ko: d9788fc58a5fc
+    pt_br: d9788fc58a5fc
+    ru: d9788fc58a5fc
+    vi: d9788fc58a5fc
+    zh: d9788fc58a5fc
+    zh_hant: d9788fc58a5fc
   OpsRevision.RevertDraft:
     es: 8c8ddd9c670e9
     fr: 8c8ddd9c670e9
@@ -11869,6 +11949,26 @@ sources:
     vi: db8ab4d72f80b
     zh: db8ab4d72f80b
     zh_hant: db8ab4d72f80b
+  OpsRevision.RunCount:
+    es: 1b5294ff2b3f98
+    fr: 1b5294ff2b3f98
+    ja: 1b5294ff2b3f98
+    ko: 1b5294ff2b3f98
+    pt_br: 1b5294ff2b3f98
+    ru: 1b5294ff2b3f98
+    vi: 1b5294ff2b3f98
+    zh: 1b5294ff2b3f98
+    zh_hant: 1b5294ff2b3f98
+  OpsRevision.RunMode:
+    es: 1d52754d890f66
+    fr: 1d52754d890f66
+    ja: 1d52754d890f66
+    ko: 1d52754d890f66
+    pt_br: 1d52754d890f66
+    ru: 1d52754d890f66
+    vi: 1d52754d890f66
+    zh: 1d52754d890f66
+    zh_hant: 1d52754d890f66
   OpsRevision.ScriptVersion:
     es: 1b8222aaaeda49
     fr: 1b8222aaaeda49

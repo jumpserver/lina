@@ -2,8 +2,8 @@
   <Dialog
     :visible="true"
     class="job-run-dialog"
-    :class="{ 'job-run-options': choosingOptions }"
-    :title="$t(choosingOptions ? 'OpsRunOptions.RunWithOptions' : 'RunJob') + ' · ' + preview.name"
+    :class="{ 'job-run-options': choosingOptions || retry }"
+    :title="title"
     width="680px"
     :show-buttons="!editing || !runnable"
     :disabled-status="busy"
@@ -13,10 +13,29 @@
     @update:visible="!$event && $emit('cancel')"
   >
     <template #header="{ titleId, titleClass }">
-      <h2 :id="titleId" :class="[titleClass, 'run-title']">
-        {{ $t(choosingOptions ? 'OpsRunOptions.RunWithOptions' : 'RunJob') }} · {{ preview.name }}
-      </h2>
+      <h2 :id="titleId" :class="[titleClass, 'run-title']">{{ title }}</h2>
     </template>
+    <div v-if="retry?.revision && !choosingOptions" class="retry-source">
+      <span>{{ $t('OpsRevision.ConfigSource') }}</span>
+      <el-radio-group
+        :aria-label="$t('OpsRevision.ConfigSource')"
+        :model-value="retry.revision"
+        :disabled="busy"
+        @change="$emit('revision-change', $event)"
+      >
+        <el-radio value="source">{{ $t('OpsRevision.RetrySource') }}</el-radio>
+        <el-radio value="latest">{{ $t('OpsRevision.RetryLatest') }}</el-radio>
+      </el-radio-group>
+      <small v-if="preview?.parameters?.length || retry.run_options">
+        {{ $t('OpsRevision.RetryOptionsReset') }}
+      </small>
+    </div>
+    <el-alert
+      v-if="!preview"
+      :title="$t('OpsRevision.RetryUnavailable')"
+      :closable="false"
+      type="warning"
+    />
     <JobRunOptionsForm
       v-if="choosingOptions"
       ref="optionsForm"
@@ -24,7 +43,7 @@
       @submit="$emit('options-change', $event)"
     />
     <label
-      v-if="preview.target_group_choices?.length"
+      v-if="preview?.target_group_choices?.length"
       v-show="!choosingOptions"
       class="group-picker"
     >
@@ -53,24 +72,23 @@
       :closable="false"
     />
     <VariableSetForm
-      v-if="preview.parameters?.length"
+      v-if="preview?.parameters?.length"
+      :key="formKey"
       v-show="editing && runnable"
       ref="form"
       :form-data="preview.parameters"
       :metadata="preview.fields"
       @confirm="review"
     />
-    <div v-show="!choosingOptions && (!editing || !runnable)">
-      <el-alert
-        v-if="preview.check"
-        :closable="false"
-        type="info"
-        :title="$t('OpsRunOptions.DryRunHelp')"
-      />
+    <div v-if="preview" v-show="!choosingOptions && (!editing || !runnable)">
       <div class="run-summary">
         <div>
           {{ $t('Workspace') }}
           <b>{{ preview.workspace_name || $t('OpsWorkspace.Personal') }}</b>
+        </div>
+        <div v-if="retry && preview.versions.template">
+          {{ $t('OpsRevision.JobVersion') }}
+          <b>v{{ preview.versions.template }}</b>
         </div>
         <div>
           {{ $t('OpsInventory.ExecutionTargets') }}
@@ -109,19 +127,46 @@
             >{{ account }} × {{ count }}</b
           >
         </div>
-        <div>
+        <div v-if="optionsText">
           {{ $t('OpsRunOptions.RunWithOptions') }}
-          <b>{{ runOptionsText(preview.run_options, $t) }}</b>
+          <b>{{ optionsText }}</b>
         </div>
       </div>
-      <el-descriptions v-if="retry || values" :column="1" border class="run-details">
-        <el-descriptions-item v-if="retry" :label="$t('OpsExecutionHosts.RunAgain')">
-          {{
-            $t(retry.scope === 'failed' ? 'OpsExecutionHosts.RetryFailed' : 'OpsInventory.AllHosts')
-          }}
-          <el-tag v-if="retry.revision === 'latest'">{{ $t('OpsRevision.RetryLatest') }}</el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item v-if="values" :label="$t('OpsJobParameters.Parameters')">
+      <div v-if="retry" class="retry-summary" aria-live="polite">
+        <div>
+          {{ $t('OpsRevision.RunMode') }}
+          <b :class="{ 'retry-live': !preview.check }">{{
+            $t(preview.check ? 'OpsRunOptions.DryRun' : 'OpsRunOptions.LiveRun')
+          }}</b>
+        </div>
+        <div>
+          {{ $t('OpsRunOptions.Limit') }}
+          <b>{{ preview.run_options.limit?.join(', ') || $t('OpsRevision.NoLimit') }}</b>
+        </div>
+        <div>
+          {{ $t('OpsRunOptions.Verbosity') }}
+          <b>{{
+            preview.run_options.verbosity
+              ? '-' + 'v'.repeat(preview.run_options.verbosity)
+              : $t('OpsRunOptions.VerbosityDefault')
+          }}</b>
+        </div>
+      </div>
+      <el-alert
+        v-if="retryWarning"
+        :title="retryWarning"
+        type="warning"
+        show-icon
+        :closable="false"
+      />
+      <el-alert
+        v-if="preview.check"
+        :closable="false"
+        type="info"
+        :title="$t('OpsRunOptions.DryRunHelp')"
+      />
+      <el-descriptions v-if="values" :column="1" border class="run-details">
+        <el-descriptions-item :label="$t('OpsJobParameters.Parameters')">
           <div v-for="field in preview.parameters" :key="field.var_name">
             {{ field.label }} ·
             {{
@@ -193,7 +238,17 @@
       </div>
     </div>
     <template #footer>
-      <div v-if="choosingOptions" class="run-actions">
+      <div v-if="!preview" class="run-actions">
+        <el-button :disabled="busy" @click="$emit('cancel')">{{ $t('Cancel') }}</el-button>
+        <el-button
+          type="primary"
+          :disabled="busy"
+          @click="$emit('revision-change', retry.revision)"
+        >
+          {{ $t('Retry') }}
+        </el-button>
+      </div>
+      <div v-else-if="choosingOptions" class="run-actions">
         <el-button :disabled="busy" @click="choosingOptions = false">{{ $t('Cancel') }}</el-button>
         <el-button :disabled="busy" type="primary" @click="optionsForm.submit()">
           {{ $t('OpsRunOptions.BackToReview') }}
@@ -221,7 +276,13 @@
           type="primary"
           @click="$emit('confirm', values)"
         >
-          {{ $t(preview.check ? 'OpsRunOptions.DryRun' : 'OpsRunOptions.LiveRun') }}
+          {{
+            retry
+              ? $t(preview.check ? 'OpsRevision.CheckCount' : 'OpsRevision.RunCount', {
+                  count: preview.runnable
+                })
+              : $t(preview.check ? 'OpsRunOptions.DryRun' : 'OpsRunOptions.LiveRun')
+          }}
         </el-button>
       </div>
     </template>
@@ -233,31 +294,72 @@ import Icon from '@/components/Widgets/Icon/index.vue'
 import JobRunOptionsForm from './JobRunOptionsForm.vue'
 import TargetsPreview from '../Inventory/components/TargetsPreview.vue'
 import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import VariableSetForm from '@/components/Apps/VariableSetForm'
 import { formatParameterValue } from '@/utils/jms/jobParameters'
 import { runOptionsText } from '@/utils/jms/runOptions'
 
 const props = defineProps({
-  preview: { type: Object, required: true },
+  preview: { type: [Object, null], required: true },
   busy: Boolean,
+  sourceCheck: Boolean,
   retry: Object
 })
-defineEmits(['confirm', 'cancel', 'options-change'])
+defineEmits(['confirm', 'cancel', 'options-change', 'revision-change'])
+const { t } = useI18n()
 const optionsForm = ref()
 const choosingOptions = ref(false)
 const activeTab = ref('hosts')
+const title = computed(() => {
+  let action = t('RunJob')
+  if (choosingOptions.value) action = t('OpsRunOptions.RunWithOptions')
+  else if (props.retry) {
+    action = t(
+      props.retry.scope === 'failed'
+        ? 'OpsExecutionHosts.RetryFailed'
+        : 'OpsExecutionHosts.RerunButton'
+    )
+  }
+  return props.preview ? action + ' · ' + props.preview.name : action
+})
+const optionsText = computed(() => {
+  if (!props.retry) return runOptionsText(props.preview.run_options, t)
+  const { diff, forks, tags, skip_tags } = props.preview.run_options
+  return diff || forks || tags?.length || skip_tags?.length
+    ? runOptionsText({ diff, forks, tags, skip_tags }, t)
+    : ''
+})
+const retryWarning = computed(() => {
+  if (!props.retry || !runnable.value) return ''
+  return [
+    props.sourceCheck && !props.preview.check && t('OpsRevision.LiveWarning'),
+    props.preview.expanded_targets && t('OpsRevision.ExpandedWarning')
+  ]
+    .filter(Boolean)
+    .join(' ')
+})
 watch(
   () => props.preview,
   (preview) => {
     choosingOptions.value = false
-    activeTab.value = !preview.runnable && preview.excluded_count ? 'excluded' : 'hosts'
+    activeTab.value = !preview?.runnable && preview?.excluded_count ? 'excluded' : 'hosts'
   },
   { immediate: true }
 )
 const form = ref()
 const values = ref()
-const runnable = computed(() => !!props.preview.runnable && !props.preview.required_error)
-const editing = ref(!!props.preview.parameters?.length)
+const runnable = computed(() => !!props.preview?.runnable && !props.preview.required_error)
+const editing = ref(false)
+// Two executions of one published version can have different inputs and secrets.
+const formKey = computed(() => JSON.stringify([props.retry?.revision, props.preview?.versions]))
+watch(
+  formKey,
+  () => {
+    values.value = undefined
+    editing.value = !!props.preview?.parameters?.length
+  },
+  { immediate: true }
+)
 function review(parameters) {
   values.value = parameters
   editing.value = false
@@ -270,6 +372,40 @@ defineExpose({
 })
 </script>
 <style lang="scss" scoped>
+.retry-source {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  align-items: center;
+  margin-bottom: 16px;
+  small {
+    flex-basis: 100%;
+    font-size: 12px;
+    color: var(--el-text-color-regular);
+  }
+}
+.retry-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
+  gap: 10px;
+  padding: 12px 16px;
+  margin-bottom: 14px;
+  background: var(--el-fill-color-light);
+  border-radius: var(--list-corner-radius, 4px);
+  font-size: 12px;
+  color: var(--el-text-color-regular);
+  b {
+    display: block;
+    margin-top: 4px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--el-text-color-primary);
+    overflow-wrap: anywhere;
+  }
+  .retry-live {
+    color: color-mix(in srgb, var(--el-color-warning) 60%, var(--el-text-color-primary));
+  }
+}
 .group-picker {
   display: flex;
   align-items: center;

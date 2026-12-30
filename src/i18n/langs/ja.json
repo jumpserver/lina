@@ -5934,7 +5934,6 @@
     "PublishHelp": "通常の実行とスケジュール実行では公開版を使用します。公開後も下書きの編集を続けられ、公開版には影響しません。",
     "PublishTitle": "新しいバージョンを公開",
     "RetryLatest": "現在のジョブ設定を使用",
-    "RetryLatestHelp": "オフの場合、この実行と同じ設定とコードで再実行します。",
     "RevertDraft": "下書きに復元",
     "RevertDraftConfirm": "{version} で下書きを置き換えますか？下書きの未公開の変更は失われます。シークレットパラメータの既定値は保持されます。",
     "RevertDraftDone": "下書きを {version} に復元しました",
@@ -5946,7 +5945,18 @@
     "UnpublishedTip": "下書きは最新の公開版と異なります。通常の実行とスケジュール実行では引き続き公開版を使用します。",
     "UsedVersions": "バージョン",
     "Versions": "バージョン",
-    "ViewChanges": "変更を表示"
+    "ViewChanges": "変更を表示",
+    "ConfigSource": "設定の取得元",
+    "RetrySource": "元の実行設定を使用",
+    "LiveWarning": "元の実行はシミュレーションでしたが、今回は実際に実行します。",
+    "ExpandedWarning": "元の実行対象に含まれていないホストがあります。ホスト一覧を確認してください。",
+    "RunCount": "{count} 台で実行",
+    "CheckCount": "{count} 台でシミュレーション",
+    "RetryOptionsReset": "設定を切り替えると、今回入力したパラメーターと実行オプションがリセットされます。",
+    "RetryUnavailable": "選択した設定をプレビューできません。設定を切り替えるか、もう一度お試しください。",
+    "RunMode": "実行モード",
+    "NoLimit": "制限なし",
+    "JobVersion": "ジョブのバージョン"
   },
   "OpsVariableSet": {
     "Create": "変数を作成",
