@@ -5821,5 +5821,6 @@
     "PendingOnly": "Somente registros pendentes permitem esta ação.",
     "AlreadyManaged": "Esta conta já é gerenciada.",
     "LicenseRequired": "É necessária uma licença válida."
-  }
+  },
+  "ActorType": "Tipo de autor"
 }

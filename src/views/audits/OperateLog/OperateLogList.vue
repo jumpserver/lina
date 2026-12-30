@@ -36,6 +36,7 @@ export default {
           min: ['user', 'resource'],
           default: [
             'user',
+            'actor_type',
             'action_display',
             'resource_type_display',
             'resource',
@@ -50,6 +51,10 @@ export default {
           user: {
             label: this.$t('User'),
             minWidth: '120px'
+          },
+          actor_type: {
+            label: this.$t('ActorType'),
+            width: '130px'
           },
           action: {
             width: '100px'
@@ -112,7 +117,8 @@ export default {
         searchConfig: {
           getUrlQuery: true,
           fieldLabels: {
-            user: this.$t('User')
+            user: this.$t('User'),
+            actor_type: this.$t('ActorType')
           }
         }
       }

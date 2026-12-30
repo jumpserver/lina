@@ -5823,5 +5823,6 @@
     "PendingOnly": "Chỉ có thể thực hiện thao tác này với bản ghi đang chờ xử lý.",
     "AlreadyManaged": "Tài khoản này đã được quản lý.",
     "LicenseRequired": "Cần có giấy phép hợp lệ."
-  }
+  },
+  "ActorType": "Loại chủ thể thao tác"
 }

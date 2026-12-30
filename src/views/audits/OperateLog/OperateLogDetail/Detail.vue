@@ -39,7 +39,15 @@ export default {
   data() {
     return {
       url: `/api/v1/audits/operate-logs/${this.object.id}`,
-      detailFields: ['id', 'user', 'remote_addr', 'resource', 'resource_type_display', 'datetime'],
+      detailFields: [
+        'id',
+        'user',
+        'actor_type',
+        'remote_addr',
+        'resource',
+        'resource_type_display',
+        'datetime'
+      ],
       formatters: {
         resource: (item, val) => translateOperateLogText(val),
         resource_type_display: (item, val) => translateOperateLogText(val)

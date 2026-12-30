@@ -5827,5 +5827,6 @@
     "PendingOnly": "この操作は未処理の記録にのみ実行できます。",
     "AlreadyManaged": "このアカウントはすでに管理されています。",
     "LicenseRequired": "有効なライセンスが必要です。"
-  }
+  },
+  "ActorType": "操作主体の種類"
 }

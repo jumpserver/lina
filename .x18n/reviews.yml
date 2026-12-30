@@ -548,6 +548,15 @@ sources:
     fr: 10d81998ca98
     pt_br: 10d81998ca98
     vi: 10d81998ca98
+  ActorType:
+    es: 1818dea848454a
+    fr: 1818dea848454a
+    ja: 1818dea848454a
+    ko: 1818dea848454a
+    pt_br: 1818dea848454a
+    ru: 1818dea848454a
+    vi: 1818dea848454a
+    zh_hant: 1818dea848454a
   AdLdap:
     es: 1bfc963f8dee8
     fr: 1bfc963f8dee8

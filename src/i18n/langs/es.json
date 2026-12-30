@@ -5821,5 +5821,6 @@
     "PendingOnly": "Esta acción solo está disponible para registros pendientes.",
     "AlreadyManaged": "Esta cuenta ya está gestionada.",
     "LicenseRequired": "Se requiere una licencia válida."
-  }
+  },
+  "ActorType": "Tipo de actor"
 }
