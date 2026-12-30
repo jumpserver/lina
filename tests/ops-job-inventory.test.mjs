@@ -1454,16 +1454,15 @@ test('the inventory preview keeps counts visible and long host lists closed unti
     })),
     conflicts: [{ var: 'port', groups: ['a', 'b'], winner: 'b', hosts: 1 }]
   }
-  async function render(compact, expanded = false) {
-    const app = createSSRApp(
-      {
-        ...panel,
-        created() {
-          this.expanded = expanded
-        }
-      },
-      { preview, compact }
-    )
+  async function render(compact, expanded = false, hostTab = '') {
+    const view = {
+      ...panel,
+      created() {
+        this.expanded = expanded
+      }
+    }
+    const host = ({ host, excluded }) => (excluded ? host.name + ' ' + host.error : host.name)
+    const app = createSSRApp(() => h(view, { preview, compact, hostTab }, hostTab ? { host } : {}))
     app.config.globalProperties.$t = (key) => key
     app.directive('loading', {})
     app.component('ElAlert', (props) => h('aside', props.title))
@@ -1493,6 +1492,23 @@ test('the inventory preview keeps counts visible and long host lists closed unti
   assert.match(grouped, /data-expanded="true"/)
   assert.match(grouped, /data-expanded="false"/)
   assert.doesNotMatch(grouped, /fa-caret|web-server/)
+
+  Object.assign(preview, {
+    groups: [],
+    total: 31,
+    runnable: 21,
+    ungrouped: 21,
+    hosts: Array.from({ length: 21 }, (_, id) => ({ asset_id: id + 10, name: 'web-' + id }))
+  })
+  preview.excluded[9].error = 'account unavailable'
+  const hosts = await render(false, false, 'hosts')
+  assert.match(hosts, /web-20/)
+  assert.match(hosts, /blocked on host-0/)
+  assert.doesNotMatch(hosts, /host-9|targets-preview__group-head/)
+  const excluded = await render(false, false, 'excluded')
+  assert.match(excluded, /host-9 account unavailable/)
+  assert.match(excluded, /blocked on host-0/)
+  assert.doesNotMatch(excluded, /web-20/)
 })
 
 test('batch additions create one editable row per asset and ignore duplicates across pages', () => {

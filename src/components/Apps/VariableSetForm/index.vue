@@ -52,6 +52,9 @@ export default {
     }
   },
   methods: {
+    submit() {
+      return this.$refs.AutoDataForm.dataForm?.submitForm('form')
+    },
     confirm(form) {
       const values = { ...form }
       // An empty secret keeps the stored default; the server never sends it back.

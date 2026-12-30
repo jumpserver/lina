@@ -5758,7 +5758,11 @@
     "VerbosityDefault": "Predeterminado",
     "VerbosityHelp": "Más detalle ayuda a diagnosticar, pero alarga el registro.",
     "LiveRun": "Ejecución real",
-    "NoRunnable": "No hay hosts disponibles. Compruebe los destinos, las cuentas y el filtro de hosts."
+    "NoRunnable": "No hay hosts disponibles. Compruebe los destinos, las cuentas y el filtro de hosts.",
+    "ConfirmRun": "Confirmar ejecución",
+    "Excluded": "Excluidos",
+    "MatchedHosts": "{count} host coincidente | {count} hosts coincidentes",
+    "RunnableOnly": "Ejecutar solo en {count} host apto | Ejecutar solo en {count} hosts aptos"
   },
   "OpsExecutionHosts": {
     "Changed": "Con cambios",

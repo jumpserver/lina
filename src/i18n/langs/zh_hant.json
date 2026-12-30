@@ -5762,7 +5762,11 @@
     "VerbosityDefault": "預設",
     "VerbosityHelp": "越詳細越便於排查問題，但日誌也會更長。",
     "LiveRun": "實際執行",
-    "NoRunnable": "沒有可執行的主機，請檢查目標、帳號與主機篩選條件。"
+    "NoRunnable": "沒有可執行的主機，請檢查目標、帳號與主機篩選條件。",
+    "ConfirmRun": "確認執行",
+    "Excluded": "已排除",
+    "MatchedHosts": "共命中 {count} 台主機",
+    "RunnableOnly": "僅在 {count} 台可執行的主機上執行"
   },
   "OpsExecutionHosts": {
     "Changed": "有變更",

@@ -48,6 +48,8 @@
       v-if="showVariableDialog"
       ref="variableDialog"
       v-model:visible="showVariableDialog"
+      :preview="pendingRun.preview"
+      :busy="runBusy"
       :form-data="pendingRun.parameters"
       :query-param="pendingRun.query"
       @submit="runJobWithParams"
@@ -503,50 +505,47 @@ export default {
     async startRun(id, choice = {}, options, workspaceId) {
       if (this.runBusy || this.showVariableDialog || this.confirmation) return
       this.runBusy = true
-      const controller = new AbortController()
-      this.runRequest = controller
       try {
-        const preview = await this.$axios.post(
-          '/api/v1/ops/job-templates/' + id + '/preview-run/',
-          { ...choice, run_options: options },
-          { ...rowRequest(workspaceId), signal: controller.signal }
-        )
-        if (controller.signal.aborted || !preview?.preview_hash) return
-        this.confirmation = { id, workspaceId, options, preview }
+        await this.loadRunPreview(id, choice, options, workspaceId)
       } finally {
         this.runBusy = false
       }
     },
-    confirmRun() {
+    async loadRunPreview(id, choice, options, workspaceId) {
+      const controller = new AbortController()
+      this.runRequest = controller
+      const preview = await this.$axios.post(
+        '/api/v1/ops/job-templates/' + id + '/preview-run/',
+        { ...choice, run_options: options },
+        { ...rowRequest(workspaceId), signal: controller.signal }
+      )
+      if (controller.signal.aborted || !preview?.preview_hash) return
+      this.confirmation = { id, workspaceId, options, preview }
+    },
+    async confirmRun() {
       if (
         !this.confirmation?.preview.runnable ||
         this.confirmation.preview.required_error ||
+        this.showVariableDialog ||
         this.runBusy
       ) {
         return
       }
       const { id, workspaceId, options, preview } = this.confirmation
       this.confirmation = null
-      const choice = preview.versions.template
-        ? { revision: preview.versions.template }
-        : { draft: true }
-      return this.prepareParameters(
-        id,
-        { ...choice, preview_hash: preview.preview_hash },
-        options,
-        workspaceId
-      )
-    },
-    async prepareParameters(id, choice = {}, options, workspaceId) {
-      if (this.runBusy || this.showVariableDialog) return
       this.runBusy = true
       this.runRequest = new AbortController()
-      const payload = { job: id, ...choice }
+      const payload = { job: id, preview_hash: preview.preview_hash }
       if (options) payload.run_options = options
       const query = new URLSearchParams({ job: id })
       if (workspaceId) query.set('workspace', workspaceId)
-      if (choice.draft) query.set('draft', '1')
-      if (choice.revision) query.set('revision', String(choice.revision))
+      if (preview.versions.template) {
+        payload.revision = preview.versions.template
+        query.set('revision', String(payload.revision))
+      } else if (preview.draft) {
+        payload.draft = true
+        query.set('draft', '1')
+      }
       try {
         const data = await this.$axios.get(`/api/v1/ops/variables/form-data/?${query}`, {
           ...rowRequest(workspaceId),
@@ -556,6 +555,7 @@ export default {
         if (data.parameters.length) {
           this.pendingRun = {
             payload,
+            preview,
             workspaceId,
             parameters: data.parameters,
             query: query.toString()
@@ -590,6 +590,17 @@ export default {
         this.onRunSubmitted()
         openTaskPage(resp.task_id)
       } catch (error) {
+        if (error?.response?.data?.code === 'run_preview_changed') {
+          // Discard stale inputs. Only a fresh confirmation may start another run.
+          if (this.runRequest?.signal.aborted || (payload.parameters && !this.showVariableDialog)) {
+            return
+          }
+          this.showVariableDialog = false
+          this.pendingRun = null
+          const choice = payload.draft ? { draft: true } : { revision: payload.revision }
+          await this.loadRunPreview(payload.job, choice, payload.run_options, workspaceId)
+          return
+        }
         const errors = parameterErrors(error)
         if (Object.keys(errors).length) this.$refs.variableDialog?.setErrors(errors)
       }

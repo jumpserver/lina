@@ -5760,7 +5760,11 @@
     "VerbosityDefault": "기본값",
     "VerbosityHelp": "상세할수록 문제 해결에 도움이 되지만 로그가 길어집니다.",
     "LiveRun": "실제 실행",
-    "NoRunnable": "실행 가능한 호스트가 없습니다. 대상, 계정 및 호스트 필터를 확인하세요."
+    "NoRunnable": "실행 가능한 호스트가 없습니다. 대상, 계정 및 호스트 필터를 확인하세요.",
+    "ConfirmRun": "실행 확인",
+    "Excluded": "제외됨",
+    "MatchedHosts": "총 {count}대의 호스트 일치",
+    "RunnableOnly": "실행 가능한 호스트 {count}대에서만 실행"
   },
   "OpsExecutionHosts": {
     "Changed": "변경됨",

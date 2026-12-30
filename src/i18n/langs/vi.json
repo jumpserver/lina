@@ -5760,7 +5760,11 @@
     "VerbosityDefault": "Mặc định",
     "VerbosityHelp": "Càng chi tiết càng dễ khắc phục sự cố nhưng nhật ký sẽ dài hơn.",
     "LiveRun": "Chạy thực tế",
-    "NoRunnable": "Không có máy chủ khả dụng. Hãy kiểm tra đích, tài khoản và bộ lọc máy chủ."
+    "NoRunnable": "Không có máy chủ khả dụng. Hãy kiểm tra đích, tài khoản và bộ lọc máy chủ.",
+    "ConfirmRun": "Xác nhận chạy",
+    "Excluded": "Đã loại trừ",
+    "MatchedHosts": "Tổng cộng {count} máy chủ khớp",
+    "RunnableOnly": "Chỉ chạy trên {count} máy chủ đủ điều kiện"
   },
   "OpsExecutionHosts": {
     "Changed": "Có thay đổi",

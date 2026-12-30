@@ -5851,7 +5851,11 @@
     "VerbosityDefault": "Par défaut",
     "VerbosityHelp": "Plus de détail aide au dépannage mais allonge le journal.",
     "LiveRun": "Exécution réelle",
-    "NoRunnable": "Aucun hôte disponible. Vérifiez les cibles, les comptes et le filtre des hôtes."
+    "NoRunnable": "Aucun hôte disponible. Vérifiez les cibles, les comptes et le filtre des hôtes.",
+    "ConfirmRun": "Confirmer l’exécution",
+    "Excluded": "Exclus",
+    "MatchedHosts": "{count} hôte correspondant | {count} hôtes correspondants",
+    "RunnableOnly": "Exécuter uniquement sur {count} hôte éligible | Exécuter uniquement sur {count} hôtes éligibles"
   },
   "OpsExecutionHosts": {
     "Changed": "Modifié",

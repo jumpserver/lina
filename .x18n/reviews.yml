@@ -11829,6 +11829,16 @@ sources:
     vi: 5e56503f6e19d
     zh: 5e56503f6e19d
     zh_hant: 5e56503f6e19d
+  OpsRunOptions.ConfirmRun:
+    es: 137ea7f323dc69
+    fr: 137ea7f323dc69
+    ja: 137ea7f323dc69
+    ko: 137ea7f323dc69
+    pt_br: 137ea7f323dc69
+    ru: 137ea7f323dc69
+    vi: 137ea7f323dc69
+    zh: 137ea7f323dc69
+    zh_hant: 137ea7f323dc69
   OpsRunOptions.DryRun:
     es: f3e4264e76049
     fr: f3e4264e76049
@@ -11859,6 +11869,16 @@ sources:
     vi: 951bdf4297897
     zh: 951bdf4297897
     zh_hant: 951bdf4297897
+  OpsRunOptions.Excluded:
+    es: d96781820428
+    fr: d96781820428
+    ja: d96781820428
+    ko: d96781820428
+    pt_br: d96781820428
+    ru: d96781820428
+    vi: d96781820428
+    zh: d96781820428
+    zh_hant: d96781820428
   OpsRunOptions.LiveRun:
     es: cd7060356259b
     fr: cd7060356259b
@@ -11869,6 +11889,16 @@ sources:
     vi: cd7060356259b
     zh: cd7060356259b
     zh_hant: cd7060356259b
+  OpsRunOptions.MatchedHosts:
+    es: 75b67143c04e8
+    fr: 75b67143c04e8
+    ja: 75b67143c04e8
+    ko: 75b67143c04e8
+    pt_br: 75b67143c04e8
+    ru: 75b67143c04e8
+    vi: 75b67143c04e8
+    zh: 75b67143c04e8
+    zh_hant: 75b67143c04e8
   OpsRunOptions.NoRunnable:
     es: 1dc09b2b7b7a5c
     fr: 1dc09b2b7b7a5c
@@ -11879,6 +11909,16 @@ sources:
     vi: 1dc09b2b7b7a5c
     zh: 1dc09b2b7b7a5c
     zh_hant: 1dc09b2b7b7a5c
+  OpsRunOptions.RunnableOnly:
+    es: 1f1868b42cfdc2
+    fr: 1f1868b42cfdc2
+    ja: 1f1868b42cfdc2
+    ko: 1f1868b42cfdc2
+    pt_br: 1f1868b42cfdc2
+    ru: 1f1868b42cfdc2
+    vi: 1f1868b42cfdc2
+    zh: 1f1868b42cfdc2
+    zh_hant: 1f1868b42cfdc2
   OpsVariableSet.Bundle:
     es: a8e9ecefb6ad6
     fr: a8e9ecefb6ad6

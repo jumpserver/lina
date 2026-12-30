@@ -5783,7 +5783,11 @@
     "VerbosityDefault": "Default",
     "VerbosityHelp": "More detail helps troubleshooting but makes the log longer.",
     "LiveRun": "Live run",
-    "NoRunnable": "No hosts can run this job. Check the targets, accounts and host limit."
+    "NoRunnable": "No hosts can run this job. Check the targets, accounts and host limit.",
+    "ConfirmRun": "Confirm run",
+    "Excluded": "Excluded",
+    "MatchedHosts": "{count} host matched | {count} hosts matched",
+    "RunnableOnly": "Run only on {count} eligible host | Run only on {count} eligible hosts"
   },
   "OpsExecutionHosts": {
     "Changed": "Changed",

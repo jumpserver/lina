@@ -1,6 +1,6 @@
 <template>
   <div v-loading="loading" class="targets-preview" :class="{ 'is-compact': compact }">
-    <div class="targets-preview__head">
+    <div v-if="!hostTab" class="targets-preview__head">
       <button
         v-if="compact && preview && !error"
         type="button"
@@ -49,7 +49,7 @@
         type="error"
         show-icon
       />
-      <div v-if="!compact && showStats" class="targets-preview__stats">
+      <div v-if="!hostTab && !compact && showStats" class="targets-preview__stats">
         <div
           v-for="stat in stats"
           :key="stat.label"
@@ -72,15 +72,19 @@
       </div>
 
       <div v-if="!compact || expanded" class="targets-preview__details">
-        <div v-if="preview.groups?.length" class="targets-preview__section">
+        <div v-if="!hostTab && preview.groups?.length" class="targets-preview__section">
           {{ $t('OpsInventory.HostsByGroup') }}
         </div>
-        <div v-if="!groupRows.length && !preview.excluded_count" class="targets-preview__muted">
+        <div
+          v-if="hostTab ? !preview[hostTab]?.length : !groupRows.length && !preview.excluded_count"
+          class="targets-preview__muted"
+        >
           {{ $t('OpsInventory.NoHosts') }}
         </div>
         <div v-for="row in groupRows" :key="row.name || '-'" class="targets-preview__group">
           <slot name="group-prefix" :row="row" />
           <button
+            v-if="!hostTab || preview.groups?.length"
             type="button"
             class="targets-preview__group-head"
             :aria-expanded="isOpen(row.name)"
@@ -128,8 +132,8 @@
           </ul>
         </div>
 
-        <template v-if="preview.excluded?.length">
-          <div class="targets-preview__section">
+        <template v-if="hostTab !== 'hosts' && preview.excluded?.length">
+          <div v-if="!hostTab" class="targets-preview__section">
             {{ $t('OpsInventory.ExcludedHosts') }}
             <span class="targets-preview__badge is-warn">{{ preview.excluded_count }}</span>
           </div>
@@ -150,11 +154,13 @@
                     $t('OpsInventory.RequiredAsset')
                   }}</strong>
                 </slot>
-                <span v-for="group in host.groups" :key="group" class="targets-preview__muted">
-                  @{{ group }}
-                </span>
+                <template v-if="!hostTab">
+                  <span v-for="group in host.groups" :key="group" class="targets-preview__muted">
+                    @{{ group }}
+                  </span>
+                </template>
               </div>
-              <div class="targets-preview__reason">{{ host.error }}</div>
+              <div v-if="!hostTab" class="targets-preview__reason">{{ host.error }}</div>
             </li>
           </ul>
         </template>
@@ -192,6 +198,7 @@ export default {
   components: { SettingsExpandIcon },
   props: {
     compact: Boolean,
+    hostTab: { type: String, default: '' },
     showStats: { type: Boolean, default: true },
     preview: { type: Object, default: null },
     loading: { type: Boolean, default: false },
@@ -217,7 +224,7 @@ export default {
       ]
     },
     groupRows() {
-      return previewGroupRows(this.preview)
+      return this.hostTab === 'excluded' ? [] : previewGroupRows(this.preview)
     },
     missingText() {
       const missing = this.preview?.missing || {}
@@ -236,6 +243,7 @@ export default {
       return host.sources.map((kind) => labels[kind]).join(' / ')
     },
     isOpen(name) {
+      if (this.hostTab && !this.preview.groups?.length) return true
       return (
         this.open[name || '-'] ??
         (!name && !this.preview?.groups?.length && this.preview?.runnable <= 20)

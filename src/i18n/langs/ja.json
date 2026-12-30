@@ -5764,7 +5764,11 @@
     "VerbosityDefault": "既定",
     "VerbosityHelp": "詳細にするほどトラブルシューティングしやすくなりますが、ログが長くなります。",
     "LiveRun": "実行（変更を適用）",
-    "NoRunnable": "実行可能なホストがありません。対象、アカウント、ホストの絞り込み条件を確認してください。"
+    "NoRunnable": "実行可能なホストがありません。対象、アカウント、ホストの絞り込み条件を確認してください。",
+    "ConfirmRun": "実行を確定",
+    "Excluded": "除外済み",
+    "MatchedHosts": "一致したホストは {count} 台",
+    "RunnableOnly": "実行可能なホスト {count} 台でのみ実行"
   },
   "OpsExecutionHosts": {
     "Changed": "変更あり",

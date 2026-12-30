@@ -15,6 +15,8 @@ export default defineConfig({
       // Dynamic failure and action maps in ChatAi/utils/failurePresentation.js.
       'ChatAIFailureModelContextExceeded',
       'ChatAIFailureReduceInput',
+      // Dialog translates the confirm-title key passed by SetVariableDialog.
+      'OpsRunOptions.ConfirmRun',
       // Settings renderers translate these description and section keys at runtime.
       'PersonalSecurity.FileSummary',
       'PersonalSecurity.FileDetails',

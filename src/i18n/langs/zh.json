@@ -5783,7 +5783,11 @@
     "VerbosityDefault": "默认",
     "VerbosityHelp": "越详细越便于排查问题，但日志也会更长。",
     "LiveRun": "实际执行",
-    "NoRunnable": "没有可执行的主机，请检查目标、账号和主机筛选条件。"
+    "NoRunnable": "没有可执行的主机，请检查目标、账号和主机筛选条件。",
+    "ConfirmRun": "确认执行",
+    "Excluded": "已排除",
+    "MatchedHosts": "共命中 {count} 台主机",
+    "RunnableOnly": "仅在 {count} 台可运行的主机上执行"
   },
   "OpsExecutionHosts": {
     "Changed": "有变更",

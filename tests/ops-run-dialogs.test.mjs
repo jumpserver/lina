@@ -33,6 +33,20 @@ const detail = await methodsOf('Execution/ExecutionDetail/JobExecutionDetail.vue
   openTaskPage() {}
 })
 
+function confirmation(id, version, options) {
+  return {
+    id,
+    options,
+    preview: {
+      name: id,
+      versions: { template: version },
+      draft: !version,
+      runnable: 1,
+      preview_hash: 'verified'
+    }
+  }
+}
+
 test('pending parameter lookup and submit lock other runs and keep their job, version and options', async () => {
   const query = Promise.withResolvers()
   const post = Promise.withResolvers()
@@ -50,23 +64,32 @@ test('pending parameter lookup and submit lock other runs and keep their job, ve
       }
     }
   }
-  const first = vm.prepareParameters('A', { revision: 3 }, { check: true })
-  await vm.prepareParameters('B')
+  vm.confirmation = confirmation('A', 3, { check: true })
+  const first = vm.confirmRun()
+  await vm.startRun('B')
   await vm.openRunOptions('B')
   query.resolve({ parameters: [{ var_name: 'path' }] })
   await first
   assert.equal(vm.pendingRun.query, 'job=A&revision=3')
+  assert.equal(vm.pendingRun.preview.name, 'A')
+  assert.equal(vm.pendingRun.preview.versions.template, 3)
   vm.item = { id: 'B' }
   const sent = vm.runJobWithParams({ path: '/tmp' })
   await vm.runJobWithParams({ path: '/etc' })
-  await vm.prepareParameters('B')
+  await vm.startRun('B')
   assert.equal(vm.refreshes, undefined)
   post.resolve({ task_id: 'one' })
   await sent
   assert.equal(vm.refreshes, 1)
   assert.deepEqual(requests, [
     '/api/v1/ops/variables/form-data/?job=A&revision=3',
-    { job: 'A', revision: 3, run_options: { check: true }, parameters: { path: '/tmp' } }
+    {
+      job: 'A',
+      revision: 3,
+      preview_hash: 'verified',
+      run_options: { check: true },
+      parameters: { path: '/tmp' }
+    }
   ])
   assert.equal(vm.runBusy, false)
   assert.equal(vm.showVariableDialog, false)
@@ -81,7 +104,8 @@ test('a late response after leaving the page cannot start an execution', async (
       post: () => assert.fail('unexpected execution')
     }
   }
-  const running = vm.prepareParameters('A')
+  vm.confirmation = confirmation('A', 1)
+  const running = vm.confirmRun()
   vm.runRequest.abort()
   query.resolve({ parameters: [] })
   await running
@@ -102,10 +126,41 @@ test('failed parameter request releases the lock and does not reuse a previous c
       }
     }
   }
-  await assert.rejects(vm.prepareParameters('A', { draft: true }), /offline/)
+  vm.confirmation = confirmation('A')
+  await assert.rejects(vm.confirmRun(), /offline/)
   vm.$axios.get = async () => ({ parameters: [] })
-  await vm.prepareParameters('B')
-  assert.deepEqual(posted, [{ job: 'B' }])
+  vm.confirmation = confirmation('B', 2)
+  await vm.confirmRun()
+  assert.deepEqual(posted, [{ job: 'B', revision: 2, preview_hash: 'verified' }])
+})
+
+test('a stale run reopens the preview without submitting old parameters again', async () => {
+  const posts = []
+  const vm = {
+    ...jobs,
+    confirmation: { ...confirmation('A', 3, { check: true }), workspaceId: 'team' },
+    $axios: {
+      get: async () => ({ parameters: [{ var_name: 'path' }] }),
+      async post(url, body, config) {
+        posts.push([url, body, config.headers])
+        if (url.endsWith('/preview-run/')) {
+          return { ...confirmation('A', 3).preview, preview_hash: 'updated' }
+        }
+        throw { response: { data: { code: 'run_preview_changed' } } }
+      }
+    }
+  }
+  await vm.confirmRun()
+  await vm.runJobWithParams({ path: '/tmp' })
+  assert.equal(vm.showVariableDialog, false)
+  assert.equal(vm.pendingRun, null)
+  assert.equal(vm.confirmation.preview.preview_hash, 'updated')
+  assert.equal(posts.length, 2)
+  assert.deepEqual(posts[1], [
+    '/api/v1/ops/job-templates/A/preview-run/',
+    { revision: 3, run_options: { check: true } },
+    { 'X-JMS-WORKSPACE': 'team' }
+  ])
 })
 
 test('run options use the published defaults, type, groups and version on submit', async () => {
