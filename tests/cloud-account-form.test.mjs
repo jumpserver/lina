@@ -28,11 +28,65 @@ const panel = await load('views/assets/Cloud/Account/components/AuthPanel.vue', 
   ...providers, RequiredChange: {}, specialEmojiCheck: {}
 })
 
-test('cloud account indicators distinguish skipped tags from failed syncs', async () => {
-  const list = await load('views/assets/Cloud/Account/AccountList.vue', {
-    SmallCard: {}, SyncDialog: {}, CreateDialog: {}, UpdateDialog: {},
-    formatCloudSyncException, formatDuration: () => '', toSafeLocalDateStr: () => ''
+const list = await load('views/assets/Cloud/Account/AccountList.vue', {
+  SmallCard: {}, SyncDialog: {}, CreateDialog: {}, UpdateDialog: {},
+  formatCloudSyncException, formatDuration: () => '', toSafeLocalDateStr: () => ''
+})
+
+test('leaving the cached cloud account list closes discovery until explicitly reopened', () => {
+  const vm = { ...list.methods, startHealthRefresh() {}, refreshHealth() {} }
+  vm.handleOnlineExecute({ id: 'first' })
+  assert.equal(vm.onlineSyncVisible, true)
+
+  list.deactivated.call(vm)
+  assert.equal(vm.onlineSyncVisible, false)
+  list.activated.call(vm)
+  assert.equal(vm.onlineSyncVisible, false)
+
+  vm.handleOnlineExecute({ id: 'second' })
+  assert.equal(vm.onlineSyncVisible, true)
+  assert.equal(vm.object.id, 'second')
+})
+
+test('leaving discovery during a handshake or recovery ignores late failures', async () => {
+  class Socket {
+    static CLOSING = 2
+    readyState = 0
+    close() { this.readyState = Socket.CLOSING }
+  }
+  const asset = await load('views/assets/Cloud/Account/components/AssetPanel.vue', {
+    ImportTable: {}, createWsUrl: () => '', WebSocket: Socket
   })
+  const errors = []
+  const vm = {
+    ...asset.methods, visible: true, object: { task: { id: 'task' } }, $refs: {},
+    $t: key => key, $tc: key => key, $message: { error: message => errors.push(message) }
+  }
+  Object.assign(vm, asset.data.call(vm))
+  vm.enableWS()
+  const socket = vm.ws
+  socket.onerror()
+  assert.equal(errors.pop(), 'ConnectWebSocketError')
+  asset.beforeUnmount.call(vm)
+  assert.equal(socket.readyState, Socket.CLOSING)
+  assert.equal(vm.ws, null)
+  socket.onerror?.()
+  assert.deepEqual(errors, [])
+
+  Object.assign(vm, asset.data.call(vm), {
+    executionId: 'scan', $axios: { get: () => Promise.reject({ response: { status: 404 } }) }
+  })
+  const pending = vm.recoverExecutionStatus()
+  asset.beforeUnmount.call(vm)
+  await pending
+  assert.deepEqual(errors, [])
+
+  Object.assign(vm, asset.data.call(vm), { executionId: 'retry' })
+  await vm.recoverExecutionStatus()
+  assert.deepEqual(errors, ['ExecutionStatusRecoveryFailed'])
+})
+
+test('cloud account indicators distinguish skipped tags from failed syncs', () => {
   const vm = {
     ...list.methods, $route: { query: {} }, $hasPerm: () => true, $t: key => key, $tc: key => key
   }

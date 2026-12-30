@@ -201,6 +201,7 @@ export default {
         )
       }
       this.ws.onerror = () => {
+        if (this.intentionalClose) return
         this.$message.error(this.$tc('ConnectWebSocketError'))
       }
       this.ws.onclose = () => {
@@ -314,6 +315,7 @@ export default {
             return
           }
         } catch (error) {
+          if (!this.isRecoveryActive(runId)) return
           if ([400, 401, 403, 404].includes(error.response?.status)) {
             this.handleRecoveryFailure()
             return

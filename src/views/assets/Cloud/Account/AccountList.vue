@@ -8,7 +8,12 @@
       :object="object"
       @submit-success="onSubmitSuccess"
     />
-    <SyncDialog v-if="onlineSyncVisible" v-model:visible="onlineSyncVisible" :object="object" />
+    <SyncDialog
+      v-if="onlineSyncVisible"
+      v-model:visible="onlineSyncVisible"
+      :object="object"
+      @update:visible="!$event && refreshHealth()"
+    />
   </div>
 </template>
 
@@ -193,13 +198,6 @@ export default {
         }
       }
     },
-    onlineSyncVisible: {
-      handler(newValue) {
-        if (newValue === false) {
-          this.$refs.table.reloadTable()
-        }
-      }
-    },
     updateVisible: {
       handler(newValue) {
         if (newValue === false) {
@@ -217,6 +215,7 @@ export default {
   },
   deactivated() {
     this.stopHealthRefresh()
+    this.onlineSyncVisible = false
   },
   beforeUnmount() {
     this.stopHealthRefresh()
