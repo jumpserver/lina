@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { parse } from '@vue/compiler-sfc'
+import { formatCloudSyncException } from '../src/views/assets/Cloud/syncStatus.js'
 import { createRouter, createMemoryHistory } from 'vue-router'
 import deepmerge from 'deepmerge'
 import _ from 'lodash'
@@ -25,6 +26,27 @@ const providers = new Function(
 const panel = await load('views/assets/Cloud/Account/components/AuthPanel.vue', {
   GenericCreateUpdateForm: {}, UploadKey: {}, RegionPanel: {},
   ...providers, RequiredChange: {}, specialEmojiCheck: {}
+})
+
+test('cloud account indicators distinguish skipped tags from failed syncs', async () => {
+  const list = await load('views/assets/Cloud/Account/AccountList.vue', {
+    SmallCard: {}, SyncDialog: {}, CreateDialog: {}, UpdateDialog: {},
+    formatCloudSyncException, formatDuration: () => '', toSafeLocalDateStr: () => ''
+  })
+  const vm = {
+    ...list.methods, $route: { query: {} }, $hasPerm: () => true, $t: key => key, $tc: key => key
+  }
+  const { getInfos } = list.data.call(vm).table.subComponentProps
+  const fields = sync_status => getInfos({ task: {}, sync_status })
+  const warning = fields({ health: 'degraded', status: 1, summary: { skipped_tags: 5 } })
+  const failed = fields({ health: 'unhealthy', status: 0, primary_exception: { message: 'Failed' } })
+  assert.equal(warning[0].content, 'Degraded · Success')
+  assert.equal(warning[0].dotColor, 'var(--el-color-warning)')
+  assert.equal(warning.at(-1).icon, 'status-warning')
+  assert.equal(failed[0].dotColor, 'var(--el-color-danger)')
+  assert.equal(failed.at(-1).icon, 'status-failure')
+  assert.equal(fields({ health: 'healthy', status: 1 }).at(-1).tooltip, '')
+  assert.equal(fields({ health: 'unknown', status: null })[0].dotColor, undefined)
 })
 
 function accountForm(provider, category, object = {}) {

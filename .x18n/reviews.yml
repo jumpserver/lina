@@ -4528,6 +4528,56 @@ sources:
     fr: 14c400b32be5c0
     pt_br: 14c400b32be5c0
     vi: 14c400b32be5c0
+  CloudTagEmpty:
+    es: 14fa063e27f98a
+    fr: 14fa063e27f98a
+    ja: 14fa063e27f98a
+    ko: 14fa063e27f98a
+    pt_br: 14fa063e27f98a
+    ru: 14fa063e27f98a
+    vi: 14fa063e27f98a
+    zh: 14fa063e27f98a
+    zh_hant: 14fa063e27f98a
+  CloudTagInvalidCharacters:
+    es: 1442aada01df2f
+    fr: 1442aada01df2f
+    ja: 1442aada01df2f
+    ko: 1442aada01df2f
+    pt_br: 1442aada01df2f
+    ru: 1442aada01df2f
+    vi: 1442aada01df2f
+    zh: 1442aada01df2f
+    zh_hant: 1442aada01df2f
+  CloudTagInvalidFormat:
+    es: 11ce278f1ed7a4
+    fr: 11ce278f1ed7a4
+    ja: 11ce278f1ed7a4
+    ko: 11ce278f1ed7a4
+    pt_br: 11ce278f1ed7a4
+    ru: 11ce278f1ed7a4
+    vi: 11ce278f1ed7a4
+    zh: 11ce278f1ed7a4
+    zh_hant: 11ce278f1ed7a4
+  CloudTagTooLong:
+    es: 1e0bd5a4b1be20
+    fr: 1e0bd5a4b1be20
+    ja: 1e0bd5a4b1be20
+    ko: 1e0bd5a4b1be20
+    pt_br: 1e0bd5a4b1be20
+    ru: 1e0bd5a4b1be20
+    vi: 1e0bd5a4b1be20
+    zh: 1e0bd5a4b1be20
+    zh_hant: 1e0bd5a4b1be20
+  CloudTagsSkipped:
+    es: 513ebe0907338
+    fr: 513ebe0907338
+    ja: 513ebe0907338
+    ko: 513ebe0907338
+    pt_br: 513ebe0907338
+    ru: 513ebe0907338
+    vi: 513ebe0907338
+    zh: 513ebe0907338
+    zh_hant: 513ebe0907338
   CloudSyncFailed:
     fr: 1f982f2ca6d2f1
     pt_br: 1f982f2ca6d2f1

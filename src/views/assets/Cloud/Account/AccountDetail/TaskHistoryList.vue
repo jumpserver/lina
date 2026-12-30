@@ -49,6 +49,14 @@
           {{ item.region }}: {{ formatBusinessReason(item, item.message) }}
         </div>
       </el-alert>
+      <el-alert
+        v-if="tagWarning"
+        :title="tagWarning"
+        :closable="false"
+        type="warning"
+        show-icon
+        class="region-summary"
+      />
       <GenericListTable
         class="execution-item-table"
         :table-metadata-provider="getExecutionItemMetadata"
@@ -68,7 +76,7 @@ import OverflowTooltipFormatter from '@/components/Table/TableFormatters/Overflo
 import TriggerFormatter from '@/components/Table/TableFormatters/TriggerFormatter.vue'
 import { openTaskPage } from '@/utils/jms/index'
 import { toSafeLocalDateStr } from '@/composables/useDateTime'
-import { CLOUD_SYNC_ACTIONS } from '@/views/assets/Cloud/syncStatus'
+import { CLOUD_SYNC_ACTIONS, formatCloudTagWarning } from '@/views/assets/Cloud/syncStatus'
 
 const DIFF_FIELD_I18N_KEYS = Object.freeze({
   name: 'Name',
@@ -318,6 +326,11 @@ export default {
           }
         ]
       }
+    }
+  },
+  computed: {
+    tagWarning() {
+      return formatCloudTagWarning(this.selectedExecution?.summary, this.$t).detail
     }
   },
   methods: {
