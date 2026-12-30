@@ -33,11 +33,19 @@
 </template>
 
 <script>
-import { h } from 'vue'
+import { defineAsyncComponent, h, markRaw } from 'vue'
 import { AutoDataForm, Dialog } from '@/components'
-import JsonEditor from '@/components/Form/FormFields/JsonEditor.vue'
+import JsonEditorPlaceholder from '@/components/Form/FormFields/JsonEditorPlaceholder.vue'
 import WebScriptExample from '@/components/Form/FormFields/WebScriptExample.vue'
 import { getRuntimeActionMeta } from '@/libs/context/runtime'
+
+const JsonEditor = markRaw(
+  defineAsyncComponent({
+    loader: () => import('@/components/Form/FormFields/JsonEditor.vue'),
+    loadingComponent: JsonEditorPlaceholder,
+    delay: 0
+  })
+)
 
 export default {
   name: 'ProtocolSetting',
