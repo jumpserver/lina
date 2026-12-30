@@ -1,6 +1,6 @@
 <template>
   <div class="extra-addresses">
-    <div v-for="([address, type], index) in modelValue" :key="index" class="address-row">
+    <div v-for="([address, type], index) in modelValue" :key="rowKey(index)" class="address-row">
       <el-input
         :model-value="address"
         :aria-label="$t('ToolSettings.Address')"
@@ -44,6 +44,8 @@
 </template>
 
 <script setup>
+import { nextTick } from 'vue'
+import { useFormItem } from 'element-plus'
 import { extraAddressTypes, extraAddressTypeLabel } from '@/views/assets/extraAddresses'
 
 defineOptions({ inheritAttrs: false })
@@ -52,12 +54,25 @@ const props = defineProps({
   disabled: Boolean
 })
 const emit = defineEmits(['update:modelValue'])
+const { formItem } = useFormItem()
+const rowKeys = []
+
+// Edits replace the tuple, so keep its Vue key outside the submitted data.
+function rowKey(index) {
+  return (rowKeys[index] ??= Symbol())
+}
 
 function replace(index, entry) {
   const rows = [...props.modelValue]
-  if (entry) rows[index] = entry
-  else rows.splice(index, 1)
+  if (entry) {
+    rows[index] = entry
+  } else {
+    rows.splice(index, 1)
+    rowKeys.splice(index, 1)
+  }
   emit('update:modelValue', rows)
+  // ElInput validates on blur. Removing an invalid row also needs to clear its error.
+  if (!entry) nextTick(() => formItem?.validate('blur', () => {}))
 }
 </script>
 

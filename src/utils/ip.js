@@ -51,6 +51,7 @@ function parseAddress(value) {
 }
 
 export function getAssetAddressKey(value) {
+  if (typeof value !== 'string') return null
   const address = value.trim()
   if (!address || address.includes('%')) return null
   const parsed = parseAddress(address)

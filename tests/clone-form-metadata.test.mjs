@@ -246,6 +246,10 @@ test('secondary addresses compare IPs and hostnames without accepting URLs or po
   assert.equal(getAssetAddressKey('DB.Example.org'), getAssetAddressKey('db.example.org'))
   assert.equal(getAssetAddressKey('2001:0DB8::1'), getAssetAddressKey('2001:db8::1'))
   for (const value of [
+    null,
+    undefined,
+    123,
+    {},
     '',
     'bad..org',
     '-db.org',
@@ -259,4 +263,36 @@ test('secondary addresses compare IPs and hostnames without accepting URLs or po
   ]) {
     assert.equal(getAssetAddressKey(value), null, value)
   }
+})
+
+test('editing and removing an extra address preserves neighboring rows and revalidates', async () => {
+  const source = await readFile(
+    new URL('../src/views/assets/Asset/AssetCreateUpdate/components/ExtraAddresses.vue', import.meta.url),
+    'utf8'
+  )
+  const script = parse(source).descriptor.scriptSetup.content.replace(/^import .*$/gm, '')
+  const props = { modelValue: [['first', 'normal'], ['mid', 'vip'], ['last', 'eip']] }
+  const validations = []
+  const { rowKey, replace } = new Function(
+    'defineOptions', 'defineProps', 'defineEmits', 'useFormItem', 'nextTick',
+    script + '\nreturn { rowKey, replace }'
+  )(
+    () => {},
+    () => props,
+    () => (event, rows) => {
+      assert.equal(event, 'update:modelValue')
+      props.modelValue = rows
+    },
+    () => ({ formItem: { validate: (trigger) => validations.push(trigger) } }),
+    (fn) => Promise.resolve().then(fn)
+  )
+  const keys = [0, 1, 2].map(rowKey)
+  replace(1, ['', 'vip'])
+  assert.equal(rowKey(1), keys[1])
+  replace(1)
+  await Promise.resolve()
+  assert.deepEqual([rowKey(0), rowKey(1)], [keys[0], keys[2]])
+  assert.notEqual(rowKey(2), keys[2])
+  assert.deepEqual(props.modelValue, [['first', 'normal'], ['last', 'eip']])
+  assert.deepEqual(validations, ['blur'])
 })
