@@ -1,9 +1,9 @@
 import { getConnectivityConfig } from './Connectivity/config'
 
-export function accountTabs({ $t }) {
+export function accountTabs({ $t, $hasPerm }) {
   return [
     {
-      title: $t('GeneralAccounts'),
+      title: $t('AssetAccount'),
       name: 'AccountList',
       icon: 'nav-key',
       component: () => import('@/views/accounts/Account/AccountList.vue')
@@ -11,6 +11,7 @@ export function accountTabs({ $t }) {
     {
       title: $t('VirtualAccounts'),
       name: 'VirtualAccountList',
+      hidden: !$hasPerm('accounts.view_virtualaccount'),
       icon: 'nav-key-virtual',
       component: () => import('@/views/accounts/VirtualAccount/VirtualList.vue'),
       helpTip: $t('VirtualAccountHelpMsg')

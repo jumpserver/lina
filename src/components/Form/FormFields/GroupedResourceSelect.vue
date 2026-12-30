@@ -1,5 +1,36 @@
 <template>
+  <el-dropdown
+    v-if="menuAnchor"
+    ref="menu"
+    class="resource-type-menu-controller"
+    virtual-triggering
+    :virtual-ref="menuAnchor"
+    :trigger="[]"
+    :trigger-keys="[]"
+    :persistent="false"
+    :hide-on-click="false"
+    max-height="inherit"
+    @visible-change="!$event && emit('close')"
+  >
+    <template #dropdown>
+      <el-dropdown-menu :aria-label="$t('ResourceType')">
+        <slot v-if="!items.length" name="empty" />
+        <template v-for="[section, options] in sections" :key="section">
+          <li class="resource-type-menu__heading" role="presentation">{{ section }}</li>
+          <el-dropdown-item
+            v-for="item in options"
+            :key="item.id"
+            class="resource-type-select__option"
+            @click="emit('update:modelValue', item.id)"
+          >
+            <ResourceTypeLabel :item="item" />
+          </el-dropdown-item>
+        </template>
+      </el-dropdown-menu>
+    </template>
+  </el-dropdown>
   <el-select
+    v-else
     ref="select"
     :model-value="modelValue"
     :disabled="disabled"
@@ -18,13 +49,8 @@
     <template #prefix>
       <svg-icon v-if="current?.icon" :icon-class="current.icon" aria-hidden="true" />
     </template>
-    <template #label="{ label }">
-      <span v-button-tooltip.overflow.verbatim="label" class="resource-type-select__name">{{
-        label
-      }}</span>
-      <span v-if="current?.count != null" class="resource-type-select__count">{{
-        current.count
-      }}</span>
+    <template #label>
+      <ResourceTypeLabel v-if="current" :item="current" hide-icon />
     </template>
     <el-option-group
       v-for="[section, options] in sections"
@@ -41,11 +67,7 @@
         class="resource-type-select__option"
         :class="{ 'is-failed': item.failed }"
       >
-        <svg-icon v-if="item.icon" :icon-class="item.icon" aria-hidden="true" />
-        <span v-button-tooltip.overflow.verbatim="item.label" class="resource-type-select__name">
-          {{ item.label }}
-        </span>
-        <span v-if="item.count != null" class="resource-type-select__count">{{ item.count }}</span>
+        <ResourceTypeLabel :item="item" />
         <svg-icon
           v-if="item.id === modelValue"
           class="resource-type-select__check"
@@ -58,15 +80,36 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { DCaret } from '@element-plus/icons-vue'
+import ResourceTypeLabel from './ResourceTypeLabel.vue'
 
 const props = defineProps({
   items: { type: Array, required: true },
-  modelValue: { type: [String, Number], required: true },
+  modelValue: [String, Number],
+  menuAnchor: HTMLElement,
   disabled: Boolean
 })
-const emit = defineEmits(['update:modelValue'])
+const emit = defineEmits(['update:modelValue', 'close'])
+const menu = ref(null)
+const table = props.menuAnchor?.closest('.el-table')
+const initialPosition = props.menuAnchor?.getBoundingClientRect()
+function dismiss() {
+  // A scroll that brought the trigger into view can fire after the click.
+  const { top, left } = props.menuAnchor.getBoundingClientRect()
+  if (top !== initialPosition.top || left !== initialPosition.left) emit('close')
+}
+onMounted(() => {
+  table?.addEventListener('scroll', dismiss, true)
+  menu.value?.handleOpen()
+})
+onBeforeUnmount(() => table?.removeEventListener('scroll', dismiss, true))
+// Once counts arrive, the menu may only fit above the clicked row.
+watch(
+  () => props.items.length,
+  () => menu.value?.popperRef?.updatePopper(),
+  { flush: 'post' }
+)
 const select = ref(null)
 const opened = ref(false)
 const current = computed(() => props.items.find((item) => item.id === props.modelValue))
@@ -92,6 +135,14 @@ function navigate(event) {
   ) {
     return
   }
+  // ElSelect consumes Escape even while collapsed. Let the owner decide
+  // whether the surrounding dialog can close in that case.
+  if (event.key === 'Escape') {
+    event.preventDefault()
+    event.stopPropagation()
+    emit('close')
+    return
+  }
   const step = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[event.key] || 0
   if (!step && event.key !== 'Home' && event.key !== 'End') return
   const choices = [...sections.value.values()].flat()
@@ -113,6 +164,12 @@ defineExpose({ focus })
 </script>
 
 <style lang="scss" scoped>
+// The trigger is in the table and the menu is teleported. An empty
+// inline wrapper below the page would create a vertical scrollbar.
+.resource-type-menu-controller {
+  display: none;
+}
+
 .resource-type-select {
   width: 100%;
   flex: none;
@@ -127,7 +184,7 @@ defineExpose({ focus })
   }
 
   &.is-open :deep(.el-select__prefix),
-  &.is-open .resource-type-select__count,
+  &.is-open :deep(.resource-type-select__count),
   :deep(.el-select__caret) {
     color: var(--el-text-color-placeholder);
   }
@@ -143,26 +200,6 @@ defineExpose({ focus })
     align-items: center;
     gap: 8px;
   }
-
-  &__name {
-    display: block;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  &__count {
-    flex: none;
-    padding-inline: 6px;
-    border-radius: 10px;
-    line-height: 18px;
-    font-size: 11px;
-    font-weight: 400;
-    font-variant-numeric: tabular-nums;
-    background: var(--el-fill-color);
-    color: var(--el-text-color-regular);
-  }
 }
 </style>
 <style lang="scss">
@@ -170,15 +207,36 @@ defineExpose({ focus })
 .resource-type-menu {
   @include menu.colors;
 
+  &.el-dropdown__popper {
+    width: min(244px, 100vw - 16px);
+
+    .el-scrollbar {
+      max-height: inherit;
+    }
+
+    .el-dropdown-menu {
+      padding: menu.$padding-y menu.$padding-x;
+    }
+  }
+
   .el-select-dropdown__wrap {
     min-width: min(244px, 100vw - 64px);
     max-height: min(330px, 50dvh);
   }
 
-  .el-select-group__title {
+  .el-select-group__title,
+  &__heading {
     @include menu.heading(10px);
     height: auto;
     font-weight: 400;
+    color: var(--el-text-color-secondary);
+  }
+
+  .resource-type-select__option + .resource-type-menu__heading::before {
+    content: '';
+    display: block;
+    @include menu.divider;
+    margin: 0 -10px 10px;
   }
 
   .el-select-group__wrap:not(:last-of-type) {
@@ -190,13 +248,14 @@ defineExpose({ focus })
     }
   }
 
-  .el-select-dropdown .resource-type-select__option {
+  :is(.el-select-dropdown, .el-dropdown-menu) .resource-type-select__option {
     display: flex;
     gap: 8px;
     align-items: center;
     height: menu.$row-height;
     padding: 0 10px;
     line-height: 20px;
+    font-size: menu.$font-size;
     font-weight: 400;
     color: var(--dropdown-text-color);
 

@@ -144,10 +144,12 @@ function positionTooltip(trigger, tooltip, placement) {
         maxWidth = sideWidth
         maxHeight = clientHeight - inset * 2
         if (preferRight) {
-          // Keep multi-line hints beside the menu, clear of the input above or below it.
+          // A short search menu can have a longer hint. Let it extend away
+          // from the input, including when the menu flips above the input.
+          const extend = boundary.dataset.tooltipExtend
           padding = {
-            top: Math.max(inset, rect.top),
-            bottom: Math.max(inset, clientHeight - rect.bottom),
+            top: extend === 'top' ? inset : Math.max(inset, rect.top),
+            bottom: extend === 'bottom' ? inset : Math.max(inset, clientHeight - rect.bottom),
             left: inset,
             right: inset
           }
@@ -395,8 +397,11 @@ export function createButtonTooltip(hidden) {
       const ids = target.getAttribute('aria-describedby')
       target.setAttribute('aria-describedby', ids ? ids + ' ' + tooltipId : tooltipId)
       active.tooltip = tooltip
-      // A full-cell action can extend beyond its trigger via a pseudo-element.
-      const anchor = option.cell ? trigger.closest('td') || trigger : trigger
+      // Keep hover and keyboard focus on the control while aligning the
+      // tooltip to its enclosing cell or chip.
+      const anchor = option.anchorSelector
+        ? trigger.closest(option.anchorSelector) || trigger
+        : trigger
       active.stop = positionTooltip(anchor, tooltip, option.placement)
     }, delay)
     active = { controller, trigger, target, timer }
@@ -427,7 +432,7 @@ export function createButtonTooltip(hidden) {
       delay: value?.delay,
       hideOnScroll: value?.hideOnScroll,
       placement: arg,
-      cell: modifiers.cell,
+      anchorSelector: modifiers.cell ? 'td' : value?.anchorSelector,
       verbatim: modifiers.overflow || modifiers.verbatim,
       overflow: modifiers.overflow
     }

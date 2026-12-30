@@ -1,97 +1,108 @@
 <template>
-  <span>
-    <span
-      v-if="iValue === '0'"
-      class="risk-handler"
-      :class="{ 'risk-handler--labeled': showLabels }"
-    >
+  <span class="risk-handler" :class="{ 'risk-handler--labeled': showLabels }">
+    <template v-if="iValue === '0'">
+      <el-button
+        v-button-tooltip="!showLabels && $t('Ignore')"
+        class="ignore action"
+        :class="{ 'table-action-btn is-neutral-action': !showLabels }"
+        :aria-label="$t('Ignore')"
+        :aria-busy="ignoring || undefined"
+        size="small"
+        :disabled="disabled || loadingMenu || !$hasPerm('accounts.change_accountrisk')"
+        @click="handleCommon('ignore')"
+      >
+        <span v-if="ignoring" class="action-spinner" aria-hidden="true" />
+        <svg-icon v-else icon-class="action-skip" />
+        <span v-if="showLabels">{{ $t('Ignore') }}</span>
+      </el-button>
       <el-dropdown
-        :disabled="rows?.length === 0"
-        trigger="click"
-        popper-class="action-dropdown"
+        ref="moreDropdown"
+        v-bind="rowActionMenuProps"
+        :disabled="disabled"
+        :persistent="false"
+        :trigger="[]"
+        :trigger-keys="[]"
+        :show-timeout="0"
+        class="table-action-dropdown"
+        max-height="60vh"
+        popper-class="action-dropdown table-row-action-dropdown"
         @command="handleDropdown"
-        @visible-change="handleVisibleChange"
       >
         <el-button
-          v-button-tooltip="!showLabels && $t('Actions')"
-          :aria-label="$t('Actions')"
-          :disabled="rows?.length === 0"
+          v-button-tooltip="!showLabels && $t('More')"
+          :aria-label="showLabels ? $t('Actions') : $t('More')"
+          :aria-busy="morePending || undefined"
+          :aria-disabled="loadingMenu || undefined"
+          :disabled="disabled"
           class="confirm action"
-          :class="{ 'table-action-btn': !showLabels }"
+          :class="{ 'table-action-btn more-action': !showLabels }"
           size="small"
           :type="showLabels ? 'primary' : ''"
+          @click="toggleMenu"
+          @keydown.down.prevent="toggleMenu"
+          @keydown.esc="closeMenu"
+          @blur="menuRequest = null"
         >
-          <svg-icon icon-class="tree-check" class="action-leading-icon" />
+          <span v-if="morePending" class="action-spinner" aria-hidden="true" />
+          <svg-icon v-else :icon-class="showLabels ? 'tree-check' : 'action-more'" />
           <span v-if="showLabels">{{ $t('Actions') }}</span>
           <svg-icon v-if="showLabels" icon-class="tree-chevron" class="dropdown-indicator" />
         </el-button>
         <template #dropdown>
           <el-dropdown-menu>
             <el-dropdown-item
-              v-for="item of iActions"
+              v-for="item in actions"
               :key="item.name"
               :class="item.class"
               :divided="item.divided"
               :command="item.name"
               :disabled="item.disabled"
             >
-              {{ item.label }}
+              <div class="dropdown-item__content">
+                <span class="pre-icon"><svg-icon :icon-class="item.icon" /></span>
+                <span class="dropdown-item__label">{{ item.label }}</span>
+              </div>
             </el-dropdown-item>
           </el-dropdown-menu>
         </template>
       </el-dropdown>
-      <el-button
-        v-button-tooltip="$tc('IgnoreAlert')"
-        class="ignore action"
-        :class="{ 'table-action-btn': !showLabels }"
-        :aria-label="$tc('IgnoreAlert')"
-        size="small"
-        :disabled="rows?.length === 0 || !$hasPerm('accounts.change_accountrisk')"
-        @click="handleDropdown('ignore')"
-      >
-        <svg-icon icon-class="action-disable" />
-        <span v-if="showLabels">{{ $t('Ignore') }}</span>
-      </el-button>
-    </span>
+    </template>
     <el-button
-      v-else
-      class="platform-status table-action-btn"
-      v-button-tooltip="iLabel"
+      v-else-if="iValue !== '3'"
+      class="table-action-btn risk-detail"
+      v-button-tooltip="$t('Detail')"
       size="small"
-      :aria-label="iLabel"
-      @click="showDetail"
+      :aria-label="$t('Detail')"
+      :disabled="!!pendingAction"
+      @click="reviewDrawer = true"
     >
-      <svg-icon v-if="iValue === '1'" icon-class="action-activate" class="color-primary" />
-      <svg-icon v-else icon-class="action-disable" />
+      <svg-icon icon-class="action-view" />
     </el-button>
     <ReviewDraw
       v-model:visible="reviewDrawer"
       :row="row"
-      :rows="rows"
-      :show-buttons="reviewButtons"
+      :rows="reviewRows"
+      :show-buttons="$hasPerm('accounts.change_accountrisk')"
+      :pending-action="pendingAction"
       @handle="handleDrawerEvent"
     />
-    <ProcessingDialog :visible="processing" />
   </span>
 </template>
+
 <script>
-import ProcessingDialog from '@/components/Dialog/ProcessingDialog.vue'
 import BaseFormatter from '@/components/Table/TableFormatters/base.vue'
-import { prepareActionMenu } from '@/components/Table/actionMenu'
-import { sleep } from '@/utils/common/time'
-import ReviewDraw from '@/views/accounts/RiskDetect/RiskHandlerFormatter/ReviewDrawer.vue'
+import * as actionMenu from '@/components/Table/actionMenu'
+import ReviewDraw from './ReviewDrawerHost.vue'
 import { riskActions } from './const'
-import * as _ from 'lodash-es'
+
+// Drop cached results with the list rows when the table refreshes.
+const accountExists = new WeakMap()
 
 export default {
   name: 'RiskSummaryFormatter',
-  components: { ProcessingDialog, ReviewDraw },
+  components: { ReviewDraw },
   extends: BaseFormatter,
   props: {
-    formatterArgsDefault: {
-      type: Object,
-      default: () => ({})
-    },
     rows: {
       type: Array,
       default: null
@@ -103,165 +114,198 @@ export default {
   },
   data() {
     return {
-      processing: false,
-      reviewDrawer: false,
-      reviewButtons: true,
-      showViewSecretDialog: false,
-      account: {},
-      secretUrl: '',
+      rowActionMenuProps: actionMenu.rowActionMenuProps,
+      pendingAction: '',
       actions: [],
-      formatterArgs: Object.assign(this.formatterArgsDefault, this.col.formatterArgs)
+      menuRequest: null,
+      reviewDrawer: false,
+      reviewRows: null
     }
   },
   computed: {
-    iActions() {
-      return prepareActionMenu(this.actions)
-    },
     iValue() {
-      if (this.cellValueIsLabelChoice()) {
-        return this.cellValue.value
-      } else {
-        return this.cellValue
-      }
+      const status = this.row.status ?? this.cellValue
+      return status?.value ?? status
     },
-    iLabel() {
-      if (this.cellValueIsLabelChoice()) {
-        return this.cellValue.label
-      } else {
-        return this.cellValue
-      }
-    }
-  },
-  watch: {
-    rows() {
-      this.actions = []
+    disabled() {
+      return !!this.pendingAction || this.rows?.length === 0
+    },
+    loadingMenu() {
+      return !!this.menuRequest
+    },
+    ignoring() {
+      return !this.reviewDrawer && this.pendingAction === 'ignore'
+    },
+    morePending() {
+      return this.loadingMenu || (!this.reviewDrawer && !!this.pendingAction && !this.ignoring)
     }
   },
   methods: {
-    async handleDrawerEvent(payload) {
-      const action = payload.action
-      delete payload.action
-      await this.handleCommon(action, payload)
-      this.reviewDrawer = false
-    },
-    showDetail() {
-      this.reviewDrawer = true
-    },
-    showReview() {
-      if (this.rows ? !this.rows.length : !this.row.id) {
-        return this.$message.warning(this.$t('PleaseSelectTheDataYouWantToCheck'))
-      }
-      this.reviewDrawer = true
-    },
-    async handleCommon(cmd, payload) {
-      const rows = this.rows ?? [this.row]
-      if (!rows.length) {
-        return this.$message.warning(this.$t('PleaseSelectTheDataYouWantToCheck'))
-      }
-      const action = riskActions.find((item) => item.name === cmd)
-      if (!action || (await this.checkDisabled(action))) {
-        this.$message.error(this.$t('BadRoleErrorMsg'))
+    async toggleMenu(event) {
+      if (this.disabled || this.loadingMenu) return
+      const button = event.currentTarget
+      if (button.getAttribute('aria-expanded') === 'true') {
+        this.$refs.moreDropdown.handleClose()
         return
       }
-      this.processing = true
-      for (const row of rows) {
-        const data = {
-          username: row.username,
-          asset: row.asset.id,
-          risk: row.risk.value,
-          action: cmd,
-          ...payload
-        }
-        const previousStatus = row.status
-        row.status = { value: '3', label: this.$t('Processing') }
-        let risk = {}
-        try {
-          risk = await this.$axios.post(`/api/v1/accounts/account-risks/handle/`, data)
-        } catch (e) {
-          row.status = previousStatus
-          this.$emit('processDone', { row })
-          // Cancelling secondary authentication must stop the whole batch.
-          if (e.response?.status === 412) break
-          continue
-        }
-        await sleep(100)
-        if (risk.status) {
-          Object.assign(row, risk)
-        } else {
-          if (cmd !== 'ignore') {
-            row.status = { value: '1', label: this.$t('Confirmed') }
-          } else {
-            row.status = { value: '2', label: this.$t('Ignored') }
+      // Wait for any account checks before showing the menu, even when only review is available.
+      button.focus({ preventScroll: true })
+      const { row, rows } = this
+      const request = Symbol()
+      this.menuRequest = request
+      try {
+        const candidates = riskActions.filter(
+          ({ has }) => has === true || (Array.isArray(has) && has.includes(row.risk.value))
+        )
+        let managed
+        if (
+          this.$hasPerm('accounts.view_account') &&
+          candidates.some((item) => item.requiresAccount !== undefined)
+        ) {
+          managed = true
+          for (const risk of rows ?? [row]) {
+            if (!accountExists.has(risk)) {
+              const accounts = await this.$axios.get('/api/v1/accounts/accounts/', {
+                params: { username: risk.username, asset: risk.asset.id }
+              })
+              if (
+                this.menuRequest !== request ||
+                row !== this.row ||
+                rows !== this.rows ||
+                !button.isConnected
+              ) {
+                return
+              }
+              accountExists.set(risk, accounts.length > 0)
+            }
+            if (!accountExists.get(risk)) {
+              managed = false
+              break
+            }
           }
         }
-        this.$emit('processDone', { row })
+        const actions = candidates
+          .filter((item) => item.requiresAccount === undefined || item.requiresAccount === managed)
+          .map((item) => ({
+            ...item,
+            disabled:
+              this.checkDisabled(item) ||
+              (item.name !== 'review' && this.$store.getters.currentOrgIsRoot)
+          }))
+        this.actions = actionMenu.prepareActionMenu(actions)
+        this.$refs.moreDropdown.handleOpen()
+      } catch (error) {
+        // The HTTP client reports lookup failures. Keep the button available for retry.
+        if (!error?.response) console.warn('Failed to load risk actions', error)
+      } finally {
+        if (this.menuRequest === request) this.menuRequest = null
       }
-      setTimeout(() => {
-        this.processing = false
-      }, 500)
+    },
+    closeMenu(event) {
+      if (this.loadingMenu) {
+        event.stopPropagation()
+        this.menuRequest = null
+        return
+      }
+      actionMenu.closeMenuOnEscape(event, this.$refs.moreDropdown)
+    },
+    handleDrawerEvent({ action, ...payload }) {
+      return this.handleCommon(action, payload)
+    },
+    async handleCommon(cmd, payload) {
+      if (this.pendingAction || this.loadingMenu) return false
+      const rows = this.rows ?? [this.row]
+      if (!rows.length) {
+        this.$message.warning(this.$t('PleaseSelectTheDataYouWantToCheck'))
+        return false
+      }
+      this.pendingAction = cmd
+      try {
+        const action = riskActions.find((item) => item.name === cmd)
+        if (!action || this.checkDisabled(action)) {
+          this.$message.error(this.$t('BadRoleErrorMsg'))
+          return false
+        }
+        let success = true
+        for (const row of rows) {
+          const data = {
+            username: row.username,
+            asset: row.asset.id,
+            risk: row.risk.value,
+            action: cmd,
+            ...payload
+          }
+          try {
+            const risk = await this.$axios.post('/api/v1/accounts/account-risks/handle/', data)
+            if (risk.status) {
+              Object.assign(row, risk)
+            } else if (cmd === 'ignore') {
+              row.status = { value: '2', label: this.$t('Ignored') }
+            } else if (cmd === 'reopen') {
+              row.status = { value: '0', label: this.$t('Pending') }
+            } else {
+              row.status = { value: '1', label: this.$t('Confirmed') }
+            }
+          } catch (e) {
+            success = false
+            // Cancelling secondary authentication must stop the whole batch.
+            if (e.response?.status === 412) break
+          } finally {
+            this.$emit('processDone', { row })
+          }
+        }
+        return success
+      } finally {
+        this.pendingAction = ''
+      }
     },
     handleDropdown(cmd) {
       if (cmd === 'review') {
-        this.showReview()
+        // The batch table deselects processed rows. Keep their history on screen,
+        // while handleCommon still uses the current pending selection for retries.
+        this.reviewRows = this.rows?.slice() ?? null
+        this.reviewDrawer = true
       } else {
-        this.handleCommon(cmd)
+        return this.handleCommon(cmd)
       }
     },
-    async checkDisabled(action) {
-      let disabled = action.disabled === undefined ? false : action.disabled
-      if (typeof disabled === 'function') {
-        disabled = await action.disabled.call(this)
-      }
-      return disabled
-    },
-    async handleVisibleChange(visible) {
-      if (!visible) {
-        return false
-      }
-      if (this.actions.length === 0) {
-        const rows = this.rows
-        const actions = await this.getActions()
-        if (this.rows !== rows) return false
-        this.actions = actions
-      }
-      return this.actions.length > 0
-    },
-    async checkHas(action) {
-      const has = action.has === undefined ? false : action.has
-      if (typeof has === 'function') {
-        return await action.has.call(this)
-      }
-      if (Array.isArray(has)) {
-        return has.includes(this.row.risk.value) || action.name === 'review'
-      }
-      return false
-    },
-    async getActions() {
-      const actions = _.cloneDeep(riskActions)
-      const filteredActions = []
-      for (const action of actions) {
-        action.disabled =
-          (await this.checkDisabled(action)) ||
-          (action.name !== 'review' && this.$store.getters.currentOrgIsRoot)
-        const has = await this.checkHas(action)
-        if (has) {
-          filteredActions.push(action)
-        }
-      }
-      return filteredActions
+    checkDisabled(action) {
+      return typeof action.disabled === 'function' ? action.disabled.call(this) : !!action.disabled
     }
   }
 }
 </script>
 
 <style lang="scss" scoped>
+@use '@/components/Tree/XTree/toolbar' as treeToolbar;
+
 .risk-handler {
-  display: inline-flex;
+  display: inline-grid;
+  grid-template-columns: repeat(2, var(--table-row-action-size));
   align-items: center;
   gap: 4px;
+  vertical-align: middle;
+
+  .risk-detail {
+    grid-column: 2;
+  }
+
+  .action-spinner {
+    @include treeToolbar.loading-ring;
+    display: inline-flex;
+    width: var(--table-row-action-icon-size, 14px);
+    height: var(--table-row-action-icon-size, 14px);
+    color: var(--el-button-text-color);
+  }
+
+  .action[aria-busy='true'] {
+    --el-button-disabled-text-color: var(--el-button-text-color);
+    cursor: progress;
+  }
 }
 
 .risk-handler--labeled {
+  display: inline-flex;
   gap: 8px;
 
   .action.el-button--small {
@@ -273,27 +317,17 @@ export default {
     font-size: 12px;
     font-weight: 400;
     line-height: 1;
-
-    &.confirm {
-      .svg-icon {
-        color: var(--el-color-white);
-      }
-
-      .action-leading-icon {
-        margin-right: 6px;
-      }
-
-      .dropdown-indicator {
-        margin-left: 6px;
-        font-size: 8px;
-        transform: rotate(90deg);
-      }
-    }
   }
-}
 
-.draw-body {
-  padding: 20px;
-  font-size: 13px;
+  .action-spinner,
+  .svg-icon:not(.dropdown-indicator) {
+    margin-right: 6px;
+  }
+
+  .dropdown-indicator {
+    margin-left: 6px;
+    font-size: 8px;
+    transform: rotate(90deg);
+  }
 }
 </style>

@@ -2,9 +2,37 @@ import {
   describeExpression,
   fieldKey,
   formatExpression,
-  positiveKey
+  positiveKey,
+  quotedKeyword
 } from '../../TagSearch/expression.js'
 import { groupSubmissions } from '../../TagSearch/logic.js'
+import { resourceFieldLabels } from '../../globalSearch.js'
+
+// A global keyword can cover different fields from a normal list keyword.
+// Preserve it and all of its AND terms as a single removable submission.
+export function globalSearchItem({ q, filters }, t) {
+  const labels = resourceFieldLabels(t)
+  const conditions = q ? [{ key: 'search', value: quotedKeyword(q) ?? q, literal: true }] : []
+  for (const filter of filters) {
+    const at = filter.search(/[:=]/)
+    const key = filter.slice(0, at)
+    const value = filter.slice(at + 1)
+    conditions.push({
+      key,
+      label: labels[key] || key,
+      value,
+      valueLabel: [value],
+      operator: filter[at] === '=' ? 'exact' : 'icontains'
+    })
+  }
+  return {
+    id: 'global',
+    source: 'global',
+    conditions,
+    text: formatExpression(conditions, true),
+    title: describeExpression(conditions, t)
+  }
+}
 
 // A header, a quick filter and a submitted expression can replace one another.
 // Use the API key for these replacements, not a translated display label.
@@ -59,6 +87,7 @@ export function conditionScope(conditions, fields, tree) {
 // A node selected in the editor and its tree snapshot describe one filter.
 export function tagItems(tags, fields, tree, editingGroup, t) {
   const items = []
+  const keywordFields = fields?.get('search')?.label
   let consumedTree = false
   for (const [groupId, group] of groupSubmissions(tags)) {
     const conditions = []
@@ -77,7 +106,7 @@ export function tagItems(tags, fields, tree, editingGroup, t) {
       editing: groupId === editingGroup,
       ...conditionScope(conditions, fields, tree),
       text: formatExpression(conditions, true),
-      title: describeExpression(conditions, t),
+      title: describeExpression(conditions, t, keywordFields),
       conditions,
       groupId
     })

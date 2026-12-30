@@ -1,61 +1,100 @@
 <template>
-  <el-drawer
-    :model-value="visible"
-    :title="$t('RiskReview')"
-    append-to-body
-    class="drawer risk-review-drawer"
-    size="min(520px, 100%)"
-    destroy-on-close
-    @update:model-value="$emit('update:visible', $event)"
-  >
-    <div class="drawer__content risk-items" :class="{ 'is-batch': rows }">
+  <div class="risk-review">
+    <div ref="items" class="risk-items">
       <section v-for="r in iRows" :key="r.id" class="risk-item">
-        <header class="account-header">
-          <h3>{{ r.account?.username || r.username }}</h3>
-          <el-tag size="small" type="danger" effect="plain">
-            {{ r.risk.label || r.risk.value }}
-          </el-tag>
-          <div class="asset">
-            <svg-icon icon-class="nav-server" /> {{ r.account?.asset?.name || r.asset.name }}
-          </div>
-        </header>
-        <el-timeline :reverse="true">
-          <el-timeline-item
-            v-for="detail in r.details"
-            :key="detail.datetime || detail.date"
-            :icon="getDetailIcon(detail)"
-            :timestamp="formatTimestamp(detail.datetime || detail.date)"
-            :type="getDetailType(detail)"
-          >
-            <template v-if="detail.type === 'process'">
-              {{ actionMap[detail.action]?.label || detail.action }}
-              <span v-if="detail.processor" class="processor">
-                <svg-icon icon-class="user-o" /> {{ detail.processor }}
-              </span>
-              <div v-if="detail.comment" class="comment">{{ detail.comment }}</div>
+        <el-card shadow="never" :header="$t('BasicInfo')">
+          <dl class="risk-fields">
+            <dt>{{ $t('Account') }}</dt>
+            <dd>{{ r.account?.username || r.username || '-' }}</dd>
+            <dt>{{ $t('Asset') }}</dt>
+            <dd>{{ r.account?.asset?.name || r.asset?.name || '-' }}</dd>
+            <dt>{{ $t('Risk') }}</dt>
+            <dd>
+              <el-tag size="small" type="danger" effect="plain">
+                {{ r.risk.label || r.risk.value }}
+              </el-tag>
+            </dd>
+            <dt>{{ $t('DateCreated') }}</dt>
+            <dd>{{ r.date_created ? formatTimestamp(r.date_created) : '-' }}</dd>
+            <template v-if="rows">
+              <dt>{{ $t('Status') }}</dt>
+              <dd>{{ statusLabels[r.status?.value] || r.status?.label || '-' }}</dd>
             </template>
-            <template v-else-if="detail.diff">
-              {{ $t('Diff') }}
-              <pre>{{ detail.diff }}</pre>
-            </template>
-            <span v-else>{{ detail.message || getDetectionText(r.risk, detail) }}</span>
-          </el-timeline-item>
-        </el-timeline>
+          </dl>
+        </el-card>
+        <el-card shadow="never" :header="$t('HistoryRecord')">
+          <el-timeline v-if="r.details?.length" :reverse="true">
+            <el-timeline-item
+              v-for="(detail, index) in r.details"
+              :key="index"
+              :timestamp="formatTimestamp(detail.datetime || detail.date)"
+              :type="getDetailType(detail)"
+            >
+              <template v-if="detail.type === 'process'">
+                {{ actionMap[detail.action]?.label || detail.action }}
+                <span v-if="detail.processor" class="processor">
+                  <svg-icon icon-class="user-o" /> {{ detail.processor }}
+                </span>
+                <div v-if="detail.comment" class="comment">{{ detail.comment }}</div>
+              </template>
+              <template v-else-if="detail.diff">
+                {{ $t('Diff') }}
+                <pre>{{ detail.diff }}</pre>
+              </template>
+              <span v-else>{{ detail.message || getDetectionText(r.risk, detail) }}</span>
+            </el-timeline-item>
+          </el-timeline>
+          <div v-else class="empty-history">{{ $t('NoData') }}</div>
+        </el-card>
       </section>
     </div>
-    <template v-if="!isRootOrg" #footer>
-      <template v-if="isPending">
-        <el-input v-model="comment" :placeholder="$tc('PleaseEnterReason')" type="textarea" />
-        <el-button size="small" type="primary" @click="handleClose">
-          {{ $t('Close') }}
+    <form
+      v-if="showButtons && !isRootOrg && (!rows || isPending)"
+      class="risk-review-footer el-form jms-form-controls"
+      @submit.prevent
+    >
+      <el-input
+        v-if="isPending"
+        v-model="comment"
+        :aria-label="$t('PleaseEnterReason')"
+        :autosize="{ minRows: 4, maxRows: 6 }"
+        resize="none"
+        :disabled="!!pendingAction"
+        :placeholder="$t('PleaseEnterReason')"
+        type="textarea"
+      />
+      <div class="form-buttons">
+        <template v-if="isPending">
+          <el-button
+            class="form-submit-button"
+            size="default"
+            type="primary"
+            :loading="pendingAction === 'close'"
+            :disabled="!!pendingAction"
+            @click="handleClose"
+          >
+            {{ $t('ConfirmRisk') }}
+          </el-button>
+          <el-button
+            class="form-secondary-button ignore-alert"
+            :loading="pendingAction === 'ignore'"
+            :disabled="!!pendingAction"
+            @click="handleIgnore"
+          >
+            {{ $t('IgnoreAlert') }}
+          </el-button>
+        </template>
+        <el-button
+          v-else
+          class="form-secondary-button"
+          :loading="pendingAction === 'reopen'"
+          @click="handleReopen"
+        >
+          {{ $t('Reopen') }}
         </el-button>
-        <el-button size="small" @click="handleIgnore">
-          {{ $t('IgnoreAlert') }}
-        </el-button>
-      </template>
-      <el-button v-else size="small" @click="handleReopen">{{ $t('Reopen') }}</el-button>
-    </template>
-  </el-drawer>
+      </div>
+    </form>
+  </div>
 </template>
 
 <script>
@@ -63,15 +102,20 @@ import { toSafeLocalDateStr } from '@/composables/useDateTime'
 import { riskActions } from './const'
 
 export default {
-  name: 'ReviewDraw',
+  name: 'ReviewDrawer',
+  emits: ['handle'],
   props: {
-    row: {
+    statusLabels: {
       type: Object,
       default: () => ({})
     },
-    visible: {
-      type: Boolean,
-      default: false
+    pendingAction: {
+      type: String,
+      default: ''
+    },
+    row: {
+      type: Object,
+      default: () => ({})
     },
     showButtons: {
       type: Boolean,
@@ -98,10 +142,19 @@ export default {
       return this.rows ?? [this.row]
     },
     isPending() {
-      return this.iRows[0]?.status?.value === '0'
+      if (this.pendingAction) return this.pendingAction !== 'reopen'
+      return this.iRows.some((risk) => risk.status?.value === '0')
     },
     isRootOrg() {
       return this.$store.getters.currentOrgIsRoot
+    }
+  },
+  watch: {
+    isPending() {
+      this.comment = ''
+      this.$nextTick(() => {
+        this.$refs.items?.querySelector('.el-timeline-item')?.scrollIntoView({ block: 'center' })
+      })
     }
   },
   methods: {
@@ -116,19 +169,6 @@ export default {
     },
     handleIgnore() {
       this.$emit('handle', { action: 'ignore', comment: this.comment })
-    },
-    getDetailIcon(detail) {
-      if (detail.action === 'reopen') {
-        return 'el-icon-refresh'
-      }
-      switch (detail.status) {
-        case '1':
-          return 'el-icon-check'
-        case '2':
-          return 'el-icon-close-notification'
-        default:
-          return ''
-      }
     },
     getDetailType(detail) {
       if (detail.type !== 'process') {
@@ -164,55 +204,89 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.risk-items {
-  padding: 20px;
-  overflow-wrap: anywhere;
+@use '@/styles/mixin';
 
-  &.is-batch {
-    padding: 16px;
-    background: var(--page-content-background-color);
-
-    .risk-item {
-      padding: 16px;
-      background: var(--panel-background-color);
-      border: 1px solid var(--el-border-color-lighter);
-      border-radius: var(--list-corner-radius, 4px);
-
-      + .risk-item {
-        margin-top: 12px;
-      }
-    }
-  }
-}
-
-.account-header {
+.risk-review {
+  height: 100%;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 10px;
-  padding-bottom: 16px;
-  margin-bottom: 20px;
-  border-bottom: 1px solid var(--el-border-color-lighter);
+  flex-direction: column;
+  background: var(--page-background-color);
+  color: var(--el-text-color-regular);
+}
 
-  h3 {
-    margin: 0;
-    color: var(--el-text-color-primary);
-    font-size: 16px;
-    font-weight: 600;
+.risk-items {
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  padding: 10px var(--page-inline-padding, 30px) var(--page-content-bottom-padding, 22px);
+}
+
+.risk-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--page-section-gap, 8px);
+
+  + .risk-item {
+    margin-top: 16px;
+  }
+
+  .el-card {
+    --el-card-border-color: var(--panel-border-color, var(--el-border-color));
+  }
+
+  :deep(.el-card__header) {
+    padding: 10px 20px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.32;
   }
 }
 
-.asset {
-  flex-basis: 100%;
+.risk-fields {
+  display: grid;
+  grid-template-columns: min(33%, 164px) minmax(0, 1fr);
+  margin: 0;
+  line-height: 1.5;
+
+  dt,
+  dd {
+    display: flex;
+    align-items: center;
+    min-height: 34px;
+    margin: 0;
+    border-bottom: 1px dashed var(--el-border-color-lighter);
+    padding-block: 5px;
+  }
+
+  dt {
+    padding-inline-end: 8px;
+    color: var(--color-icon-primary);
+    font-size: 12px;
+  }
+
+  dd {
+    color: var(--color-text-primary);
+    font-size: 13px;
+  }
+
+  .el-tag {
+    height: auto;
+    white-space: normal;
+    line-height: 1.5;
+  }
 }
 
-.asset,
+.empty-history {
+  padding-block: 16px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--el-text-color-secondary);
+}
+
 .processor {
   color: var(--el-text-color-regular);
   font-size: 12px;
-}
-
-.processor {
   margin-inline-start: 8px;
 }
 
@@ -239,12 +313,34 @@ pre {
   border-radius: var(--list-corner-radius, 4px);
 }
 
-:global(.risk-review-drawer > .el-drawer__footer) {
+.risk-review-footer {
+  margin: 0;
   border-top: 1px solid var(--el-border-color-lighter);
-  padding: 16px 20px;
+  padding: 12px var(--page-inline-padding, 30px);
+  background: var(--panel-background-color);
 }
 
-.el-textarea {
-  margin-bottom: 12px;
+.form-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.el-textarea + .form-buttons {
+  margin-top: 16px;
+}
+
+.ignore-alert:enabled:not(.is-loading, .is-disabled, [aria-disabled='true']) {
+  @include mixin.table-action-colors;
+  --el-button-hover-text-color: var(--el-button-text-color);
+  --el-button-hover-border-color: var(--el-button-border-color);
+  --el-button-hover-bg-color: var(--el-button-bg-color);
+
+  @include mixin.table-action-feedback {
+    color: var(--el-color-danger);
+    border-color: var(--action-edge);
+    background-color: var(--action-bg);
+  }
 }
 </style>

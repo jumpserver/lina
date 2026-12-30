@@ -1,5 +1,6 @@
 import i18n from '@/i18n/i18n'
 import { redirectLegacyFeatureSettings } from './settings/legacy-feature'
+import { redirectLegacyAppletSettings } from './settings/legacy-applets'
 
 /**
  * admin and user routes
@@ -19,6 +20,14 @@ export default [
     name: 'LegacyFeatureSettings',
     component: () => import('@/views/403'),
     beforeEnter: (to) => redirectLegacyFeatureSettings(to) || { name: 'Forbidden', replace: true },
+    hidden: true
+  },
+  {
+    // A virtual application viewer need not have access to the remote application lists.
+    path: '/settings/:legacyApplets(applets)',
+    name: 'LegacyAppletSettings',
+    component: () => import('@/views/403'),
+    beforeEnter: (to) => redirectLegacyAppletSettings(to) || { name: 'Forbidden', replace: true },
     hidden: true
   },
   {

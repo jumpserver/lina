@@ -47,7 +47,9 @@ export function groupDraft(text, tokens, start = text.length, end = start) {
     if (start > at || (start === at && char === '(')) start += char.length
     if (end > at || (end === at && char === '(')) end += char.length
   }
-  return { text, start, end }
+  // The editor also uses the insertion offsets to distinguish automatic
+  // parentheses from characters the user actually entered.
+  return { text, start, end, edits }
 }
 
 export function joinAtCaret(tokens, pos) {

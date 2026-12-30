@@ -22,6 +22,7 @@ const getDefaultState = () => {
     username: '',
     auditOrgs: [],
     consoleOrgs: [],
+    pamOrgs: [],
     workbenchOrgs: [],
     noRootWorkbenchOrgs: [],
     usingOrgs: [],
@@ -65,7 +66,7 @@ const mutations = {
     state.perms = profile.perms
     state.isSuperAdmin = profile['is_superuser']
     state.consoleOrgs = profile['console_orgs']
-    state.pamOrgs = profile['pam_orgs']
+    state.pamOrgs = profile['pam_orgs'] || []
     state.workbenchOrgs = profile['workbench_orgs']
     state.noRootWorkbenchOrgs = profile['workbench_orgs'].filter((item) => {
       return item.id !== '00000000-0000-0000-0000-000000000000'
@@ -219,21 +220,19 @@ const actions = {
   setMFAVerify({ commit }) {
     commit('SET_MFA_VERIFY')
   },
-  changeToView({ commit }, viewName) {
-    const mapper = {
-      console: state.consoleOrgs,
-      audit: state.auditOrgs,
-      workbench: state.workbenchOrgs,
-      tickets: state.consoleOrgs,
-      settings: state.consoleOrgs
-    }
-    const usingOrgs = mapper[viewName] || state.consoleOrgs
-    console.debug('Set using orgs: ', viewName, usingOrgs)
-    commit('SET_USING_ORGS', usingOrgs)
+  changeToView({ commit, state }, viewName) {
+    commit('SET_USING_ORGS', viewOrganizations(state, viewName))
   },
   ifFirstLogin({ commit }, flag) {
     commit('SET_IS_FIRST_LOGIN', flag)
   }
+}
+
+export function viewOrganizations(users, viewName) {
+  if (viewName === 'audit') return users.auditOrgs
+  if (viewName === 'workbench') return users.workbenchOrgs
+  if (viewName === 'pam') return users.pamOrgs
+  return users.consoleOrgs
 }
 
 export default {

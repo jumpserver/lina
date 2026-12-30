@@ -21,13 +21,10 @@
           :aria-description="$tooltipText(option.help)"
           @click="handleFilterClick(option)"
         >
-          <component
-            :is="FilterValueIcon"
-            quick
-            :icon="quickFilterIcon(option)"
-            :field="option.choiceField"
-            :value="option.filter?.[option.choiceField]"
+          <svg-icon
+            :icon-class="quickFilterIcon(option)"
             class="item-icon filter-option-icon"
+            aria-hidden="true"
           />
           <span class="item-label">{{ option.label }}</span>
           <span v-if="option.hasCount" class="item-count">{{ option.count ?? '–' }}</span>
@@ -50,7 +47,6 @@
 import { isEqual } from 'lodash-es'
 import { setUrlParam } from '@/utils/common/index'
 import { quickFilterIcon } from '../../TagSearch/fieldIcon'
-import FilterValueIcon from '../../FilterValueIcon.vue'
 
 export default {
   name: 'QuickFilter',
@@ -70,7 +66,7 @@ export default {
     }
   },
   setup() {
-    return { quickFilterIcon, FilterValueIcon }
+    return { quickFilterIcon }
   },
   data() {
     return {
@@ -198,11 +194,9 @@ export default {
         return {
           ...category,
           options: category.options.map((option) => {
-            const keys = Object.keys(option.filter || {})
             return {
               category: category.label,
               ...option,
-              choiceField: keys.length === 1 ? keys[0] : undefined,
               active: Boolean(option.active),
               filter: option.filter || {}
             }

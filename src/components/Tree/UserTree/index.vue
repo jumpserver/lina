@@ -62,9 +62,12 @@
           ref="searchInput"
           aria-keyshortcuts="T"
           v-model="searchKeyword"
-          :placeholder="searchPlaceholder"
+          :aria-label="searchPlaceholder"
+          :placeholder="visibleSearchPlaceholder"
           class="user-tree__search-control"
           clearable
+          @focus="searchFocused = true"
+          @blur="searchFocused = false"
           @input="handleSearchInput"
           @keydown.enter.prevent="handleSearchEnter"
           @keydown.esc.stop.prevent="toggleSearch"
@@ -111,6 +114,7 @@ import TreeFolderIcon from '@/components/Tree/TreeFolderIcon.vue'
 import TreeSettingsGroup from '@/components/Tree/TreeSettingsGroup.vue'
 import TreeSettingsSubmenu from '@/components/Tree/TreeSettingsSubmenu.vue'
 import TreeToolbar from '@/components/Tree/TreeToolbar.vue'
+import { searchFieldHint } from '@/utils/vue/searchFieldHint.js'
 import { useTreeSearchVisibility } from '@/components/Tree/searchPreference'
 import XTree from '@/components/Tree/XTree/index.vue'
 import { createXTreeSetting, X_TREE_LOAD_MODES } from '@/components/Tree/XTree/config'
@@ -359,6 +363,15 @@ export default {
       if (this.displayMode === 'groups') return this.$t('TreeMenu.SearchGroups')
       if (this.displayMode === 'users') return this.$t('TreeMenu.SearchUsers')
       return this.$t('UserTreeSearchPlaceholder')
+    },
+    visibleSearchPlaceholder() {
+      if (!this.searchFocused) return this.$t('Search')
+      const fields = []
+      if (this.displayMode !== 'users') fields.push(this.$t('UserGroup'))
+      if (this.displayMode !== 'groups') {
+        fields.push(this.$t('TreeMenu.UserName'), this.$t('Username'))
+      }
+      return searchFieldHint(fields)
     },
     userOrderOptions() {
       return USER_TREE_ORDER_VALUES.map((value) => ({

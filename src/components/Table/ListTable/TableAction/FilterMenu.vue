@@ -246,6 +246,7 @@ defineExpose({
       line-height: 16px;
       > span {
         min-width: 0;
+        word-break: keep-all;
       }
     }
     .el-segmented__item-selected.is-focus-visible::before {

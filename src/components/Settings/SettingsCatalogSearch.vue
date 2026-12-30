@@ -26,7 +26,7 @@
         '--settings-catalog-search-width': typeof width === 'number' ? width + 'px' : width
       }"
       :model-value="query"
-      :placeholder="placeholder"
+      :placeholder="inputPlaceholder"
       :aria-label="placeholder"
       :aria-keyshortcuts="searchShortcut ? '/' : undefined"
       clearable
@@ -47,12 +47,14 @@
 
 <script>
 import { canUseSearchShortcut, isVisible } from './searchShortcut'
+import { searchFieldHint } from '@/utils/vue/searchFieldHint.js'
 
 export default {
   name: 'SettingsCatalogSearch',
   props: {
     query: { type: String, default: '' },
     placeholder: { type: String, required: true },
+    searchFields: { type: Array, default: () => [] },
     width: { type: [Number, String], default: 320 },
     searchShortcut: Boolean,
     collapsibleSearch: Boolean,
@@ -62,6 +64,12 @@ export default {
   emits: ['update:query', 'focus'],
   data() {
     return { searchOpen: false }
+  },
+  computed: {
+    inputPlaceholder() {
+      if (!this.searchOpen) return this.$t('Search')
+      return this.searchFields.length ? searchFieldHint(this.searchFields) : this.placeholder
+    }
   },
   mounted() {
     this.listen()

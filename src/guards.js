@@ -3,7 +3,7 @@ import router from './router'
 import { ElMessageBox } from 'element-plus'
 import { isNavigationFailure, NavigationFailureType } from 'vue-router'
 import 'nprogress/nprogress.css' // progress bar style
-import { loadOpenSettings, startup } from '@/utils/startup'
+import { activateView, loadOpenSettings, startup } from '@/utils/startup'
 import { waitForWebSessionUnlock } from '@/composables/useWebSessionLock'
 import store from '@/store'
 import { isSameView } from '@/utils/jms/index'
@@ -62,8 +62,8 @@ router.beforeEach(async (to, from) => {
     if (!isSameRouteQueryChange) {
       await store.dispatch('common/cleanDrawerActionMeta')
     }
-    const startupResult = await startup({ to, from })
-    if (startupResult && startupResult !== true) {
+    const startupResult = await startup({ to, from, isCurrent: () => pendingRoute === to })
+    if (startupResult !== undefined && startupResult !== true) {
       return startupResult
     }
     if (to.name && from.name && to.name !== from.name) {
@@ -78,14 +78,10 @@ router.beforeEach(async (to, from) => {
 })
 
 function generateViewRoutesIfChange({ to, from }) {
-  const sameView = isSameView(to, from)
-  console.log('sameView', sameView)
-  // On first load, after startup's replace navigation, from/to may be same view.
-  // Ensure we still set currentViewRoute if it hasn't been set.
-  const hasCurrent = !!store.state?.permission?.currentViewRoute?.meta?.view
-  if (!sameView || !hasCurrent) {
-    console.log('generateViewRoutesIfChange', to, from)
-    return store.dispatch('permission/generateViewRoutes', { to: to, from: from })
+  const { routes, currentViewRoute } = store.state.permission
+  // Regenerating permission routes replaces even the current view's menu.
+  if (!isSameView(to, from) || !routes.includes(currentViewRoute)) {
+    return store.dispatch('permission/generateViewRoutes', { to, from })
   }
 }
 
@@ -110,8 +106,9 @@ router.afterEach(async (to, from, failure) => {
     pendingRoute = null
   }
   if (failure) return
-  // finish progress bar
-  await setPageTitle()
+  // Update the menu in the same render as the new page.
+  activateView(to)
+  setPageTitle()
   await generateViewRoutesIfChange({ to, from })
   try {
     const view = store.state?.permission?.currentViewRoute?.meta?.view

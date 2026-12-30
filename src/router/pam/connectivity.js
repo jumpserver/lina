@@ -17,6 +17,7 @@ export default {
       component: () => import('@/views/accounts/Connectivity/index.vue'),
       meta: {
         title: i18n.t('ConnectivityTests'),
+        sidebarTabs: 'top',
         permissions: [
           configs.flatMap((c) => [c.viewPermission, c.viewExecutionPermission]).join(' | ')
         ]

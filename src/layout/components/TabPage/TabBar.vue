@@ -353,7 +353,7 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
   }
 
   .tab-page-label {
-    color: color-mix(in srgb, var(--el-text-color-primary) 75%, var(--el-text-color-regular));
+    color: var(--page-nav-text-color);
   }
 }
 
@@ -589,8 +589,8 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
   height: var(--tab-page-header-height, 34px);
   margin-top: 0;
   padding: 0 var(--tab-label-inset);
-  font-size: 14px;
-  font-weight: 400;
+  font-size: var(--page-nav-font-size);
+  font-weight: var(--page-nav-font-weight);
   color: var(--tab-page-item-color);
   background-color: var(--tab-page-navigation-background-color);
   border: 0;
@@ -766,6 +766,13 @@ html:not(.dark) .el-dropdown-menu__item:not(.is-disabled) > .tab-page-more__item
     --tab-more-offset: 1px;
     --tab-page-inline-padding: 0px;
     flex: 1 1 auto;
+
+    :deep(.el-tabs__item.is-active .pre-icon) {
+      color: var(--page-heading-title-color);
+      font-weight: var(--page-heading-font-weight);
+      opacity: 1;
+      filter: drop-shadow(0 0 0 currentColor);
+    }
   }
 }
 .fa {

@@ -569,8 +569,8 @@ export async function getSections({ category, tab, service }, remote) {
           VIRTUAL_APP_ENABLED: {
             label: t('VirtualAppSettings.Enable'),
             helpText: t('VirtualAppSettings.EnableHelp', {
-              settings: t('Settings'),
-              applets: t('Applets')
+              apps: t('VirtualApp'),
+              providers: t('AppProvider')
             })
           }
         }

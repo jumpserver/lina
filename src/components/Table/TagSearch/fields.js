@@ -161,6 +161,15 @@ function withChoices(field) {
   return { ...field, candidates: values, choiceNames: searchNames([...known.values()]) }
 }
 
+export function keywordField(config = {}) {
+  const operators = config.operators || ['icontains_any', 'icontains_all']
+  return {
+    value: 'search',
+    operators,
+    allowOr: config.allow_or === true && operators.includes('icontains_any')
+  }
+}
+
 export function searchFields(options, config = {}) {
   const fields = []
   const defaultSymbols = new Map()
@@ -174,10 +183,7 @@ export function searchFields(options, config = {}) {
       fieldSymbol(field.value, mode.operator, isChoice(field) && !field.exclude)
     )
   }
-  const keyword = {
-    value: 'search',
-    operators: config.operators || ['icontains_any', 'icontains_all']
-  }
+  const keyword = keywordField(config)
   // Pair only advertised counterparts. Keep both API keys available to the
   // parser and to existing saved searches, but offer one field in the menu.
   const byKey = new Map(fields.map((field) => [field.value, field]))

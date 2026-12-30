@@ -62,13 +62,12 @@ export default {
       this.resolveLeave = null
     }
   },
-  async beforeRouteEnter() {
-    await store.dispatch('users/enterSettingOrg')
-    return true
+  created() {
+    // Enter the system org after the old layout unmounts and before settings children mount.
+    store.dispatch('users/enterSettingOrg')
   },
   beforeRouteUpdate(to, from) {
-    // Ask before a destination's enter guard can switch organizations and
-    // deactivate the form that owns the unsaved changes.
+    // Check the current form before the destination can deactivate it.
     if (!this.settingsLeaveGuard.hasChanges()) return
     const orgId = this.$store.getters.currentOrg?.id
     if (
@@ -85,11 +84,11 @@ export default {
   beforeUnmount() {
     this.finishLeave(false)
     this.removeDiscardHook()
+    // A successful view switch has already selected the destination organization.
+    if (store.getters.currentOrg?.autoEnter) store.dispatch('users/leaveSettingOrg')
   },
-  async beforeRouteLeave(to) {
-    if (!(await this.settingsLeaveGuard.canLeave(to))) return false
-    await store.dispatch('users/leaveSettingOrg')
-    return true
+  beforeRouteLeave(to) {
+    return this.settingsLeaveGuard.canLeave(to)
   }
 }
 </script>

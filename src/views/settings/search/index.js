@@ -5,6 +5,7 @@ import request from '@/utils/request'
 import { SYSTEM_ORG_ID } from '@/utils/jms/org'
 import { hasPermission } from '@/utils/jms/permission'
 import { collectSearchRoutes } from '@/layout/components/NavHeader/searchRoutes'
+import { virtualAppTabs } from '../menuTabs'
 import { getAuthItems, groupAuthMethods } from '../Auth/const'
 import { subscriptionCategories, subscriptionEvents } from '../Msg/Subscribe/events'
 import {
@@ -90,12 +91,6 @@ function pageTabs(name, categories, methods) {
       add('Ops', 'JobCenter', 'ops', hasPermission('settings.change_ops'))
       add('Vault', 'AccountStorage', 'vault', licensed && hasPermission('settings.change_vault'))
       add('SSHCA', 'OpenBaoSSHCA', 'ssh_ca', hasPermission('settings.change_vault'))
-      add(
-        'VirtualApp',
-        'VirtualApps',
-        'virtualapp',
-        licensed && hasPermission('settings.change_virtualapp')
-      )
       break
     case 'TerminalSetting':
       if (!categories.terminal) break
@@ -116,19 +111,20 @@ function pageTabs(name, categories, methods) {
       add('ReplayStorage', 'ObjectStorage', null, hasPermission('terminal.view_replaystorage'))
       add('CommandStorage', 'CommandStorage', null, hasPermission('terminal.view_commandstorage'))
       break
-    case 'Applets': {
-      const virtual = licensed && publicSettings.VIRTUAL_APP_ENABLED
+    case 'Applets':
       add('Applets', 'Applets', null, hasPermission('terminal.view_applet'))
       add('AppletHosts', 'AppletHosts', null, hasPermission('terminal.view_applethost'))
-      add('VirtualApp', 'VirtualApp', null, !!virtual && hasPermission('terminal.view_virtualapp'))
-      add(
-        'AppProvider',
-        'AppProvider',
-        null,
-        !!virtual && hasPermission('terminal.view_appprovider')
-      )
       break
-    }
+    case 'VirtualApps':
+      for (const { name, title } of virtualAppTabs({
+        $t: t,
+        $hasPerm: hasPermission,
+        $store: store
+      })) {
+        const category = name === 'Basic' ? 'virtualapp' : null
+        if (!category || categories[category]) tabs.push({ tab: name, title, category })
+      }
+      break
     case 'TaskList':
       add('TaskList', 'TaskList')
       add('Clean', 'Cleaning', 'clean', hasPermission('settings.change_clean'))

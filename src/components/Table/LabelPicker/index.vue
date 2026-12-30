@@ -12,10 +12,11 @@
         ref="searchInput"
         v-model="query"
         class="label-filter__search"
-        :placeholder="$t('LabelFilterSearch')"
+        :placeholder="searchFocused ? $t('LabelFilterSearch') : $t('Search')"
         :aria-label="$t('LabelFilterSearch')"
         clearable
-        @focus="$emit('list-focus')"
+        @focus="onSearchFocus"
+        @blur="searchFocused = false"
         @keydown.enter.stop="selectMatch"
       >
         <template #prefix>
@@ -122,6 +123,7 @@ export default {
   data() {
     return {
       query: '',
+      searchFocused: false,
       usingKeyboard: false,
       labels: [],
       multipleByName: new Map(),
@@ -181,6 +183,10 @@ export default {
     window.removeEventListener('focus', this.refresh)
   },
   methods: {
+    onSearchFocus() {
+      this.searchFocused = true
+      this.$emit('list-focus')
+    },
     optionHint(option) {
       return labelHint(this.$t, option.label.name, option.group ? null : option.label.value)
     },

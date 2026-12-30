@@ -44,9 +44,7 @@
 <script>
 import { mapGetters } from 'vuex'
 import inputModality, { markPointerInteraction } from '@/components/Settings/inputModality'
-import store from '@/store'
-import { scopedLocalStorage as localStorage } from '@/utils/storage'
-import { getFirstAccessibleChildPath } from '@/utils/vue'
+import { availableViews, switchView } from './viewNavigation'
 import SidebarItemContent from '../NavLeft/Item.vue'
 
 export default {
@@ -78,13 +76,7 @@ export default {
       return this.currentViewRoute.meta?.title || ''
     },
     views() {
-      return this.viewRoutes.filter((item) => {
-        let show = item.meta?.showNavSwitcher
-        if (typeof show === 'function') {
-          show = show()
-        }
-        return show
-      })
+      return availableViews(this.viewRoutes)
     }
   },
   watch: {
@@ -100,32 +92,11 @@ export default {
     openOnDesktop() {
       if (!this.isMobile && !this.visible) this.$refs.dropdown.handleOpen()
     },
-    getViewTarget(viewRoute) {
-      if (!viewRoute || typeof viewRoute !== 'object') {
-        return '/'
-      }
-
-      const redirect = viewRoute.redirect
-      if (typeof redirect === 'string' && redirect) {
-        return redirect
-      }
-      if (redirect && typeof redirect === 'object') {
-        return redirect
-      }
-
-      const rootPath = viewRoute.meta?.fullPath || viewRoute.path
-      const firstChildPath = getFirstAccessibleChildPath(rootPath)
-      return firstChildPath || rootPath || '/'
-    },
     async handleSelectView(viewRoute) {
-      const routeTarget = this.getViewTarget(viewRoute)
-      localStorage.setItem('preView', viewRoute.name)
       const token = Symbol()
       this.pendingSwitch = token
       try {
-        // Next 之前要重置 init 状态，否则这些路由守卫就不走了
-        await store.dispatch('app/reset')
-        await this.$router.push(routeTarget)
+        await switchView(this.$router, viewRoute)
       } finally {
         if (this.pendingSwitch === token) this.pendingSwitch = null
       }

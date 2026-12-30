@@ -13,12 +13,11 @@ import { redirectLegacyFeatureSettings } from '@/router/settings/legacy-feature'
 import Vault from './Vault/index.vue'
 import Ticket from './Ticket.vue'
 import Ops from './Ops.vue'
-import VirtualApp from './VirtualApp.vue'
 import SSHCA from './SSHCA.vue'
 
 export default {
   name: 'Feature',
-  components: { TabPage, Vault, Ticket, Ops, VirtualApp, SSHCA },
+  components: { TabPage, Vault, Ticket, Ops, SSHCA },
   beforeRouteUpdate: redirectLegacyFeatureSettings,
   data() {
     return {

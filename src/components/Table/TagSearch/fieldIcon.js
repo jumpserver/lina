@@ -390,7 +390,7 @@ const choiceIcons = {
     sso: 'nav-user-login'
   },
   mfa: { 0: 'action-disable', 1: 'action-activate', 2: 'action-minus' },
-  mfa_level: mfaLevelIcons,
+  mfa_level: { ...mfaLevelIcons, 0: 'action-disable' },
   category: { ...assetCategoryIcons, agent: 'nav-agent', user: 'nav-user' },
   scope: {
     system: 'nav-system-org',

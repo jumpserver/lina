@@ -2,6 +2,7 @@ import { pick, sortBy } from 'lodash-es'
 import { ObjectLocalStorage } from '../../../../utils/common/objectLocalStorage.js'
 import { validSearchConditions } from '../../TagSearch/expression.js'
 import { groupSubmissions } from '../../TagSearch/logic.js'
+import { isGlobalSearch } from '../../globalSearch.js'
 
 const saved = new ObjectLocalStorage('tableSearchPresets')
 const pinned = new ObjectLocalStorage('tablePinnedSearches')
@@ -16,6 +17,7 @@ const withItems = (items, valid) =>
 function isSnapshot(item) {
   return (
     isRecord(item) &&
+    (item.globalSearch == null || isGlobalSearch(item.globalSearch)) &&
     withItems(item.tagConditions, (tag) => typeof tag?.key === 'string' && tag.key) &&
     withItems(
       item.labelSelection,
@@ -44,7 +46,8 @@ function isPreset(item) {
     typeof item.name === 'string' &&
     item.name.trim() &&
     (item.summary == null || typeof item.summary === 'string') &&
-    (item.tagConditions?.length ||
+    (item.globalSearch ||
+      item.tagConditions?.length ||
       item.labelSelection?.length ||
       item.quickFilters?.length ||
       item.columnFilters?.length ||
@@ -152,6 +155,7 @@ export function presetCriteria(preset, fields) {
     for (const [key, value] of Object.entries(option)) add(key, value)
   }
   return {
+    globalSearch: preset.globalSearch || null,
     filters: sortBy(filters.map((group) => JSON.stringify(group))),
     labels: sortBy(
       (preset.labelSelection || []).map(([key, value]) => JSON.stringify([key, value]))

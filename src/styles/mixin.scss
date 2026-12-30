@@ -126,6 +126,40 @@ $sidebar-row-inset: 2px;
   }
 }
 
+@mixin table-action-colors {
+  --action-surface: var(--el-table-bg-color, var(--panel-background-color, var(--el-bg-color)));
+  --action-fill: color-mix(in srgb, currentColor var(--table-action-fill), var(--action-surface));
+  --action-edge: color-mix(in srgb, currentColor var(--table-action-edge), var(--action-surface));
+  --action-tint: 0%;
+  --action-bg: color-mix(in srgb, var(--action-fill), currentColor var(--action-tint));
+  --button-pressed-overlay: none;
+  transition: background-color 100ms ease-out;
+
+  &:active {
+    transition-duration: 0s;
+  }
+}
+
+@mixin table-action-feedback {
+  @media (hover: hover) {
+    &:hover {
+      --action-tint: var(--table-action-hover-tint);
+      @content;
+    }
+  }
+
+  // Keep the focus exception less specific than the pressed state.
+  &:where(:focus-visible:not([data-shortcut-focus]), [aria-expanded='true']) {
+    --action-tint: var(--table-action-hover-tint);
+    @content;
+  }
+
+  &:active {
+    --action-tint: var(--table-action-pressed-tint);
+    @content;
+  }
+}
+
 @mixin table-action-button {
   --el-button-bg-color: var(--panel-background-color, var(--el-bg-color));
   --el-button-border-color: var(--table-control-border-color, var(--el-border-color));
@@ -198,19 +232,67 @@ $sidebar-row-inset: 2px;
   }
 }
 
-@mixin search-shortcut($font-size: 11px) {
+$search-key-size: 18px;
+$search-key-font-size: 11px;
+$search-key-line-height: 10px;
+
+@mixin search-shortcut($font-size: $search-key-font-size) {
   color: var(--color-text-primary);
   font-size: $font-size;
-  line-height: 10px;
+  line-height: $search-key-line-height;
   border: 1px solid var(--el-border-color-lighter);
   border-radius: var(--list-corner-radius, 4px);
   background-color: var(--el-fill-color-light);
   box-shadow: inset 0 -1px 0 var(--el-border-color-lighter);
 }
 
-@mixin search-shortcut-visibility {
+@mixin search-keycaps(
+  $border: color-mix(in srgb, currentColor 25%, transparent),
+  $background: color-mix(in srgb, currentColor 8%, transparent),
+  $size: 16px,
+  $font-size: 10px
+) {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: $font-size;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-weight: 500;
+  user-select: none;
+  line-height: $search-key-line-height;
+
+  kbd {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    min-width: $size;
+    height: $size;
+    padding: 0 3px;
+    border: 1px solid $border;
+    border-radius: 3px;
+    background: $background;
+    color: inherit;
+    font: inherit;
+  }
+}
+
+@mixin shortcut-hint {
+  @include search-shortcut;
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 18px;
+  padding-inline: 4px;
+  font-family: inherit;
+  color: inherit;
+  border-color: color-mix(in srgb, currentColor 28%, transparent);
+  background-color: color-mix(in srgb, currentColor 8%, transparent);
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, currentColor 15%, transparent);
+}
+
+@mixin search-shortcut-visibility($display: none) {
   @media (max-width: 767px), (hover: none), (any-pointer: coarse) {
-    display: none;
+    display: $display;
   }
 }
 
@@ -220,8 +302,8 @@ $sidebar-row-inset: 2px;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  min-width: 18px;
-  height: 18px;
+  min-width: $search-key-size;
+  height: $search-key-size;
   padding: 0 4px;
   @include search-shortcut-visibility;
 }

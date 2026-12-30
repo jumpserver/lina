@@ -1,4 +1,4 @@
-import { getResourceNameByPath, hasPermission } from '@/utils/jms/permission'
+import { checkPermission, getResourceNameByPath, hasPermission } from '@/utils/jms/permission'
 import i18n from '@/i18n/i18n'
 import * as _ from 'lodash-es'
 
@@ -152,7 +152,7 @@ function cleanRoute(tmp, parent) {
   return tmp
 }
 
-export function filterPermedRoutes(routes, parent) {
+export function filterPermedRoutes(routes, parent, allowed = hasPermission) {
   const res = []
 
   for (const route of routes) {
@@ -161,9 +161,9 @@ export function filterPermedRoutes(routes, parent) {
     }
     tmp = cleanRoute(tmp, parent)
 
-    if (hasPermission(tmp.meta.permissions)) {
+    if (allowed(tmp.meta.permissions)) {
       if (tmp.children) {
-        tmp.children = filterPermedRoutes(tmp.children, tmp)
+        tmp.children = filterPermedRoutes(tmp.children, tmp, allowed)
       }
       res.push(tmp)
     }
@@ -217,9 +217,12 @@ const actions = {
       resolve(viewRoute)
     })
   },
-  generateRoutes({ commit, rootState }, { viewRoutes, constantRoutes }) {
+  generateRoutes({ commit, rootState }, { viewRoutes, constantRoutes, permissions }) {
     return new Promise((resolve) => {
-      let routes = filterPermedRoutes(viewRoutes, null)
+      const allowed = permissions
+        ? (required) => checkPermission(required, permissions)
+        : hasPermission
+      let routes = filterPermedRoutes(viewRoutes, null, allowed)
       routes = filterHiddenRoutes(routes, rootState)
       if (routes.length === 0) {
         console.error('No route find')

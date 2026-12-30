@@ -1,9 +1,30 @@
 <template>
+  <GroupedResourceSelect
+    v-if="!current"
+    :items="resourceTypes"
+    :menu-anchor="trigger"
+    :placement="`bottom-${align}`"
+    :show-arrow="false"
+    :popper-options="menuOptions"
+    popper-class="resource-type-menu label-resource-picker"
+    @update:model-value="selectResource"
+    @close="close"
+  >
+    <template #empty>
+      <el-dropdown-item v-if="failed" @click="load">
+        {{ $t('LoadFailed') }} · {{ $t('Retry') }}
+      </el-dropdown-item>
+      <li v-else class="label-resources__message" role="status">
+        {{ loading ? $t('Loading') : $t('NoData') }}
+      </li>
+    </template>
+  </GroupedResourceSelect>
   <Dialog
+    v-else
     :visible="true"
     :title="$t('BindResource')"
     :close-on-click-modal="false"
-    :close-on-press-escape="!saving"
+    :close-on-press-escape="canEscape"
     :show-close="!saving"
     :disabled-status="saving"
     class="label-resources-dialog"
@@ -11,69 +32,57 @@
     max-width="680px"
     min-width="320px"
     @update:visible="close"
-    @opened="opened = true"
+    @opened="$refs.resourceSelect?.focus()"
   >
     <div class="label-resources">
-      <div
-        v-if="loading || failed || !groups.length"
-        class="label-resources__message"
-        role="status"
-      >
-        <template v-if="failed">
-          {{ $t('LoadFailed') }}
-          <el-button link @click="load">{{ $t('Retry') }}</el-button>
-        </template>
-        <template v-else>{{ loading ? $t('Loading') : $t('NoData') }}</template>
+      <div ref="toolbar" class="label-resources__toolbar jms-form-controls">
+        <GroupedResourceSelect
+          ref="resourceSelect"
+          :items="resourceTypes"
+          :model-value="current.id"
+          :disabled="busy"
+          @update:model-value="selectResource"
+          @close="canEscape && close()"
+        />
+        <el-input
+          ref="search"
+          class="label-resources__search"
+          v-model="current.query"
+          :aria-label="$t('Search') + ' · ' + current.name"
+          aria-keyshortcuts="T"
+          :placeholder="searchPlaceholder"
+          :disabled="busy"
+          clearable
+          @focus="searchFocused = true"
+          @blur="searchFocused = false"
+        >
+          <template #prefix>
+            <el-icon><Search /></el-icon>
+          </template>
+          <template #suffix>
+            <kbd v-if="!current.query" aria-hidden="true">T</kbd>
+            <template v-if="hasAvailableResources(current)">
+              <span class="label-resources__divider" aria-hidden="true" />
+              <LabelResourceSearchScope v-model="current.searchSide" :disabled="busy" />
+            </template>
+          </template>
+        </el-input>
       </div>
-      <template v-else-if="current">
-        <div ref="toolbar" class="label-resources__toolbar jms-form-controls">
-          <GroupedResourceSelect
-            ref="resourceSelect"
-            :items="resourceTypes"
-            :model-value="current.id"
+      <div class="label-resources__panel">
+        <KeepAlive>
+          <LabelResourceGroup
+            :key="current.id"
+            :group="current"
+            :label-id="label.id"
             :disabled="busy"
-            @update:model-value="selectResource"
+            :batch="batch"
+            @search-side="current.searchSide = $event"
+            @bulk="applyAll"
+            @toggle="toggle(current, $event)"
+            @focus-search="$refs.search?.focus()"
           />
-          <el-input
-            ref="search"
-            class="label-resources__search"
-            v-model="current.query"
-            :aria-label="$t('Search') + ' · ' + current.name"
-            aria-keyshortcuts="T"
-            :placeholder="$t('Search')"
-            :disabled="busy"
-            clearable
-          >
-            <template #prefix>
-              <el-icon v-button-tooltip="{ content: $t('Search'), shortcut: 'T' }">
-                <Search />
-              </el-icon>
-            </template>
-            <template #suffix>
-              <kbd v-if="!current.query" aria-hidden="true">T</kbd>
-              <template v-if="hasAvailableResources(current)">
-                <span class="label-resources__divider" aria-hidden="true" />
-                <LabelResourceSearchScope v-model="current.searchSide" :disabled="busy" />
-              </template>
-            </template>
-          </el-input>
-        </div>
-        <div class="label-resources__panel">
-          <KeepAlive>
-            <LabelResourceGroup
-              :key="current.id"
-              :group="current"
-              :label-id="label.id"
-              :disabled="busy"
-              :batch="batch"
-              @search-side="current.searchSide = $event"
-              @bulk="applyAll"
-              @toggle="toggle(current, $event)"
-              @focus-search="$refs.search?.focus()"
-            />
-          </KeepAlive>
-        </div>
-      </template>
+        </KeepAlive>
+      </div>
       <div v-if="failures.length" class="label-resources__error" role="alert">
         {{ $t('LabelResourceSaveFailed', { types: failures.join(', ') }) }}
       </div>
@@ -89,7 +98,7 @@
         type="primary"
         :loading="saving"
         :aria-label="saving ? $t('Processing') + ' · ' + savingType : undefined"
-        :disabled="loading || failed || !!batch"
+        :disabled="!!batch"
         @click="confirm"
       >
         {{ $t('Confirm') }}
@@ -103,8 +112,10 @@ import Dialog from '@/components/Dialog'
 import { canUseSearchShortcut, isVisible } from '@/components/Settings/searchShortcut'
 import GroupedResourceSelect from '@/components/Form/FormFields/GroupedResourceSelect.vue'
 import ILabel from '@/components/Widgets/ILabel'
+import { filterPopperOptions } from '@/components/Table/actionMenu'
 import { searchScope } from '@/components/Table/searchScope'
 import { fieldIcon } from '@/components/Table/TagSearch/fieldIcon'
+import { searchFieldHint } from '@/utils/vue/searchFieldHint.js'
 import {
   changed,
   hasAvailableResources,
@@ -149,6 +160,8 @@ export default {
   },
   props: {
     label: { type: Object, required: true },
+    trigger: { type: HTMLElement, required: true },
+    align: { type: String, required: true },
     editable: Boolean
   },
   emits: ['close', 'updated'],
@@ -156,7 +169,7 @@ export default {
     return {
       groups: [],
       current: null,
-      opened: false,
+      searchFocused: false,
       loading: false,
       saving: false,
       savingType: '',
@@ -167,11 +180,26 @@ export default {
     }
   },
   computed: {
+    menuOptions() {
+      return filterPopperOptions({ fallbackPlacements: [`top-${this.align}`] })
+    },
     busy() {
       return this.saving || !!this.batch
     },
-    typeSelectorReady() {
-      return this.opened && !this.loading && !!this.current
+    changedGroups() {
+      return this.groups.filter(changed)
+    },
+    canEscape() {
+      return !this.busy && !this.changedGroups.length
+    },
+    searchPlaceholder() {
+      if (!this.searchFocused || !this.current) return this.$t('Search')
+      const fields = [this.$t('Name')]
+      const { model } = this.current
+      if (model === 'asset') fields.push(this.$t('Address'))
+      if (model === 'user' || model === 'accounttemplate') fields.push(this.$t('Username'))
+      if (model === 'account') fields.push(this.$t('AssetName'))
+      return searchFieldHint(fields)
     },
     resourceTypes() {
       return this.groups.map((group) => ({
@@ -188,24 +216,17 @@ export default {
     }
   },
   watch: {
-    // The resource types and the opening transition can finish in either order.
-    typeSelectorReady: {
-      flush: 'post',
-      handler(ready) {
-        if (ready) this.$refs.resourceSelect.focus()
-      }
-    },
     scope() {
       this.$emit('close')
     }
   },
   mounted() {
     this.controller = new AbortController()
-    document.addEventListener('keydown', this.focusSearchShortcut)
+    document.addEventListener('keydown', this.onKeydown)
     this.load()
   },
   beforeUnmount() {
-    document.removeEventListener('keydown', this.focusSearchShortcut)
+    document.removeEventListener('keydown', this.onKeydown)
     this.controller.abort()
   },
   methods: {
@@ -235,7 +256,6 @@ export default {
           this.controller.signal
         )
         for (const group of this.groups) this.decorateType(group)
-        this.current = this.groups.find((group) => group.total) || this.groups[0]
       } catch {
         this.failed = true
       } finally {
@@ -247,7 +267,16 @@ export default {
       if (this.refresh) this.$emit('updated')
       this.$emit('close')
     },
-    focusSearchShortcut(event) {
+    onKeydown(event) {
+      // The picker can still be opening, before Element Plus moves focus into it.
+      if (!this.current) {
+        if (event.key === 'Escape' && !event.isComposing) {
+          event.preventDefault()
+          this.close()
+          this.trigger.focus({ preventScroll: true })
+        }
+        return
+      }
       if (
         event.key?.toLowerCase() !== 't' ||
         event.metaKey ||
@@ -274,6 +303,7 @@ export default {
       this.$refs.search.focus()
     },
     selectResource(id) {
+      if (!this.current) this.trigger.focus({ preventScroll: true })
       this.current = this.groups.find((group) => group.id === id)
     },
     toggle(group, { item, wasSelected }) {
@@ -297,7 +327,7 @@ export default {
     },
     async confirm() {
       if (this.busy || this.loading || this.failed) return
-      const dirty = this.groups.filter(changed)
+      const dirty = this.changedGroups
       if (!dirty.length) return this.close()
       this.saving = true
       this.failures = []
@@ -474,8 +504,9 @@ export default {
   }
 
   &__message {
-    flex: 1;
     display: flex;
+    min-height: 32px;
+    font-size: 12px;
     justify-content: center;
     align-items: center;
     gap: 6px;

@@ -100,7 +100,10 @@ export default {
         request: this.requestPage,
         metadata: async () => ({
           actions: { GET: this.previewColumns },
-          search: { operators: ['icontains_any'] }
+          search: {
+            operators: ['icontains_any'],
+            fields: ['username', 'asset', 'address'].map((key) => this.previewColumns[key])
+          }
         })
       }
     }

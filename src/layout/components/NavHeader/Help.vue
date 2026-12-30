@@ -4,7 +4,7 @@
       <svg-icon icon-class="nav-help" />
       <template #dropdown>
         <el-dropdown-menu class="help-menu">
-          <el-dropdown-item command="docs">
+          <el-dropdown-item v-if="docsUrl" command="docs">
             <svg-icon icon-class="help-book" />
             {{ $t('Docs') }}
             <span class="help-external" aria-hidden="true" />
@@ -36,7 +36,7 @@
 </template>
 
 <script>
-import { addBasePath } from '@/utils/common/index'
+import { helpDocumentUrl, openDownloads, openHeaderLink } from './headerLinks'
 import About from './About.vue'
 import HeaderDropdown from './HeaderDropdown.vue'
 
@@ -52,6 +52,9 @@ export default {
     }
   },
   computed: {
+    docsUrl() {
+      return helpDocumentUrl(this.$store.getters.publicSettings)
+    },
     showEnterpriseEdition() {
       return (
         !this.$store.getters.hasValidLicense ||
@@ -63,7 +66,7 @@ export default {
     handleCommand(command) {
       switch (command) {
         case 'download':
-          window.open(addBasePath('/core/download/'), '_blank', 'noopener,noreferrer')
+          openDownloads()
           break
         case 'support':
           window.open(this.$store.getters.publicSettings.HELP_SUPPORT_URL, '_blank')
@@ -74,8 +77,8 @@ export default {
         case 'about':
           this.visible = true
           break
-        default:
-          window.open(this.$store.getters.publicSettings.HELP_DOCUMENT_URL, '_blank')
+        case 'docs':
+          openHeaderLink(this.docsUrl)
           break
       }
     }

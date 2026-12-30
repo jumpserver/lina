@@ -1,9 +1,11 @@
 <template>
   <Page>
     <GrantedAssets
+      :key="linkedSearchKey"
       ref="grantedAssets"
       allow-favorite-edit
       class="my-assets-table"
+      :remember-tree-view="!$route.query._globalSearch"
       :actions="actions"
       :comment="comment"
       :name="name"
@@ -39,8 +41,8 @@
 </template>
 
 <script>
-import { getPreference } from '@/api/settings'
 import GrantedAssets from '@/components/Apps/GrantedAssets/index.vue'
+import { useAssetConnection } from '@/components/Apps/GrantedAssets/useAssetConnection'
 import {
   FAVORITE_ROOT_ID,
   FAVORITE_TREE_NAME
@@ -51,7 +53,6 @@ import {
   publishAssetPageContext,
   clearAssetPageContext
 } from '@/components/Apps/ChatAi/utils/pageContext'
-import { addBasePath, openNewWindow } from '@/utils/common/index'
 import FavoriteFolderDialog from './FavoriteFolderDialog.vue'
 import FavoriteAssetsToFolderDialog from './FavoriteAssetsToFolderDialog.vue'
 
@@ -62,10 +63,13 @@ export default {
     FavoriteFolderDialog,
     FavoriteAssetsToFolderDialog
   },
+  setup() {
+    return { connectAsset: useAssetConnection() }
+  },
   data() {
     return {
       tableUrl: `/api/v1/perms/users/self/assets/`,
-      preference: {},
+      linkedSearchKey: 0,
       actions: {
         width: '88px',
         align: 'center',
@@ -79,17 +83,7 @@ export default {
               title: this.$t('Connect'),
               type: 'primary',
               can: ({ row }) => row.is_active,
-              callback: ({ row }) => {
-                const oid = this.$store.getters.currentOrg ? this.$store.getters.currentOrg.id : ''
-                const url = addBasePath(
-                  `/luna/session/${encodeURIComponent(row.id)}${oid ? `?org=${encodeURIComponent(oid)}` : ''}`
-                )
-                if (this.preference?.basic?.connect_default_open_method === 'new') {
-                  openNewWindow(url)
-                } else {
-                  window.open(url, '_blank')
-                }
-              }
+              callback: ({ row }) => this.connectAsset(row.id)
             },
             {
               name: 'favor',
@@ -140,12 +134,12 @@ export default {
       }
     }
   },
-  mounted() {
-    this.preference = getPreference().then((resp) => {
-      this.preference = resp
-    })
-  },
   watch: {
+    '$route.query._globalSearch'(incoming) {
+      // A cached table only reads incoming filters on mount. Keep the applied
+      // conditions when the table removes the temporary URL parameter.
+      if (incoming && this.$route.name === 'ConnectAssets') this.linkedSearchKey++
+    },
     '$route.fullPath'() {
       clearAssetPageContext(this)
     },

@@ -4,7 +4,6 @@
       v-if="shouldFold"
       :aria-label="$t('Search')"
       :aria-expanded="false"
-      v-button-tooltip="$t('Search')"
       class="search-btn table-tool-button"
       size="small"
       @click="handleManualSearch"
@@ -32,8 +31,9 @@
 <script>
 import { getFilterMeta, getSearchMeta } from '@/api/common'
 import TagSearch from '@/components/Table/TagSearch/index.vue'
-import { operators } from '@/components/Table/TagSearch/expression'
+import { keywordField, operators } from '@/components/Table/TagSearch/expression'
 import i18n from '@/i18n/i18n'
+import { searchFieldNames } from '@/utils/vue/searchFieldHint.js'
 import * as _ from 'lodash-es'
 import { withNameOptions } from './nameOptions'
 
@@ -87,6 +87,11 @@ export default {
   computed: {
     searchOptions() {
       return withNameOptions(this.internalOptions, this.url)
+    },
+    keywordOption() {
+      const keyword = keywordField(this.searchMeta)
+      if (keyword.operators.length) keyword.label = searchFieldNames(this.searchMeta.fields)
+      return keyword
     },
     hasTags() {
       if (Array.isArray(this.tags)) {
@@ -249,9 +254,10 @@ export default {
       if (requestId !== this.optionsRequestId) {
         return
       }
-      this.searchMeta = getSearchMeta(data)
+      const search = getSearchMeta(data)
+      this.searchMeta = this.localData ? { ...search, allow_or: true } : search
       this.internalOptions = options
-      this.$emit?.('fields-change', options)
+      this.$emit?.('fields-change', options, this.keywordOption)
     },
     optionUrlMeta() {
       if (this.getTableMetadata) {

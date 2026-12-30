@@ -132,6 +132,7 @@ export default {
               component: () => import('@/views/ops/Job'),
               meta: {
                 title: i18n.t('JobManagement'),
+                sidebarTabs: 'top',
                 permissions: ['ops.view_job']
               }
             },
@@ -176,6 +177,7 @@ export default {
           component: () => import('@/views/ops/Template'),
           meta: {
             title: i18n.t('TemplateManagement'),
+            sidebarTabs: 'top',
             icon: 'nav-template',
             permissions: ['ops.view_adhoc|ops.view_playbook']
           }

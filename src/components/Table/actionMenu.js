@@ -98,10 +98,14 @@ export function prepareActionMenu(actions) {
 export function filterPopperOptions({
   alignEdges = false,
   belowOnly = false,
+  fallbackPlacements,
+  getMinWidth,
   maxWidth = Infinity
 } = {}) {
   const gap = 4
   const inset = 8
+  const flip = { padding: inset }
+  if (fallbackPlacements) flip.fallbackPlacements = fallbackPlacements
   return {
     modifiers: [
       {
@@ -113,12 +117,18 @@ export function filterPopperOptions({
           // Popper positions it. Applied conditions never move the menu.
           const { reference, popper } = state.elements
           const { top, bottom, left, right } = reference.getBoundingClientRect()
+          if (getMinWidth) {
+            const width = getMinWidth(state.placement)
+            popper.style.minWidth = width
+              ? Math.min(width, window.innerWidth - 2 * inset) + 'px'
+              : ''
+          }
           if (alignEdges) {
             // On narrow screens shrink only if neither edge can fit the menu.
             const room = Math.max(window.innerWidth - left, right) - inset
             popper.style.maxWidth = Math.min(maxWidth, Math.floor(room)) + 'px'
-            state.rects.popper.width = popper.offsetWidth
           }
+          if (getMinWidth || alignEdges) state.rects.popper.width = popper.offsetWidth
           const below = window.innerHeight - bottom
           const space = (belowOnly ? below : Math.max(top, below)) - gap - inset
           popper.style.maxHeight = Math.floor(space) + 'px'
@@ -126,7 +136,7 @@ export function filterPopperOptions({
         }
       },
       { name: 'offset', options: { offset: [0, gap] } },
-      { name: 'flip', options: { padding: inset } },
+      { name: 'flip', options: flip },
       { name: 'preventOverflow', options: { padding: inset, tether: !alignEdges } }
     ]
   }

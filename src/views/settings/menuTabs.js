@@ -1,4 +1,4 @@
-export function appletTabs({ $t, $hasPerm, $store }) {
+export function appletTabs({ $t, $hasPerm }) {
   return [
     {
       title: $t('Applets'),
@@ -11,31 +11,31 @@ export function appletTabs({ $t, $hasPerm, $store }) {
       name: 'AppletHosts',
       helpTip: $t('AppletHostSelectHelpMessage'),
       hidden: () => !$hasPerm('terminal.view_applethost')
+    }
+  ]
+}
+
+export function virtualAppTabs({ $t, $hasPerm, $store }) {
+  if (!$store.getters.hasValidLicense) return []
+  const enabled = $store.getters.publicSettings.VIRTUAL_APP_ENABLED
+  return [
+    {
+      title: $t('BasicSettings'),
+      name: 'Basic',
+      hidden: !$hasPerm('settings.change_virtualapp')
     },
     {
       title: $t('VirtualApp'),
       name: 'VirtualApp',
-      hidden: () => {
-        return (
-          !$store.getters.publicSettings['VIRTUAL_APP_ENABLED'] ||
-          !$store.getters.hasValidLicense ||
-          !$hasPerm('terminal.view_virtualapp')
-        )
-      }
+      hidden: !enabled || !$hasPerm('terminal.view_virtualapp')
     },
     {
       title: $t('AppProvider'),
       name: 'AppProvider',
       helpTip: $t('AppProviderHelpMessage'),
-      hidden: () => {
-        return (
-          !$store.getters.publicSettings['VIRTUAL_APP_ENABLED'] ||
-          !$store.getters.hasValidLicense ||
-          !$hasPerm('terminal.view_appprovider')
-        )
-      }
+      hidden: !enabled || !$hasPerm('terminal.view_appprovider')
     }
-  ]
+  ].filter((item) => !item.hidden)
 }
 
 export function chatTabs({ $t, $hasPerm }) {
@@ -78,11 +78,6 @@ export function featureTabs({ $t, $hasPerm, $store }) {
       name: 'SSHCA',
       helpTip: $t('SSHCAForm.Notice'),
       hidden: !$hasPerm('settings.change_vault')
-    },
-    {
-      title: $t('VirtualApps'),
-      name: 'VirtualApp',
-      hidden: !$hasPerm('settings.change_virtualapp') || !$store.getters.hasValidLicense
     }
   ]
 }

@@ -27,9 +27,12 @@
     <ul ref="tools" class="navbar-right" :class="{ 'is-pointer': pointerInteraction }">
       <li v-if="canSearch" ref="search" class="header-item header-search">
         <Search
-          :class="{ 'is-compact': compactSearch }"
+          :class="{ 'is-compact': compactSearch, 'has-tablet-shortcut': showIPadShortcut }"
           :can-search-settings="canSearchSettings"
-          :can-search-all="canSearchAll"
+          :organization-enabled="organizationEnabled"
+          :switchable-views="switchableViews"
+          :switchable-orgs="switchableOrgs"
+          :resource-types="resourceTypes"
         />
       </li>
       <li :ref="(el) => (notificationTargets.announcement = el)" class="header-item header-icon" />
@@ -68,6 +71,7 @@
 import { hasJumpGate } from '@/utils/jumpgate'
 import { mapGetters } from 'vuex'
 import inputModality, { markPointerInteraction } from '@/components/Settings/inputModality'
+import { isIPad } from '@/components/Settings/searchShortcut'
 import Hamburger from '@/components/Widgets/Hamburger'
 import AccountDropdown from './AccountDropdown'
 import Help from './Help'
@@ -78,6 +82,8 @@ import SystemSetting from './SystemSetting'
 import Logo from '../NavLeft/Logo'
 import Search from './Search'
 import { headerSizes } from './headerSizes'
+import { searchResourceTypes } from './resourceSearch'
+import { availableViews } from './viewNavigation'
 
 export default {
   components: {
@@ -99,20 +105,33 @@ export default {
   },
   emits: ['organization-placement'],
   data() {
-    return { compactSearch: true, compactOrganization: false, headerSizes }
+    return { compactSearch: true, compactOrganization: false, showIPadShortcut: false, headerSizes }
   },
   computed: {
     ...mapGetters(['sidebar', 'publicSettings', 'isMobile']),
+    switchableViews() {
+      const { viewRoutes, currentViewRoute } = this.$store.getters
+      return availableViews(viewRoutes).filter((view) => view.name !== currentViewRoute?.name)
+    },
+    switchableOrgs() {
+      // organizationEnabled already includes the license and the current page's visibility.
+      if (!this.organizationEnabled || this.$route.meta.disableOrgsChange) return []
+      const { usingOrgs, currentOrg } = this.$store.getters
+      return usingOrgs.filter((org) => org.id && !org.disabled && org.id !== currentOrg?.id)
+    },
     canSearch() {
-      return this.canSearchAll || this.canSearchSettings
+      return (
+        this.resourceTypes.length > 0 ||
+        this.canSearchSettings ||
+        this.switchableViews.length > 0 ||
+        this.switchableOrgs.length > 0
+      )
     },
     canSearchSettings() {
       return this.$hasPerm('settings.view_setting')
     },
-    canSearchAll() {
-      return this.$hasPerm(
-        'users.view_user | users.view_usergroup | assets.view_asset | accounts.view_account | perms.view_assetpermission'
-      )
+    resourceTypes() {
+      return searchResourceTypes(this.$store.getters.currentUser, this.$router, this.$t)
     },
     ticketsEnabled() {
       return (
@@ -163,19 +182,23 @@ export default {
       const expandedWidth = px('--expanded-control-width')
       const expandedOrgWidth = this.organizationEnabled ? expandedWidth : 0
       const compactWidth = px('--compact-control-width')
-      const searchIcon = this.canSearch ? compactWidth : 0
       this.compactSearch = width < expandedOrgWidth + expandedWidth + px('--search-margin')
 
-      // A long account name can ellipsize to make room for the organization and search icon.
+      // A long account name can ellipsize to make room for the organization and search.
       const name = profile.querySelector('.account-name')
       const available = width + (name?.getBoundingClientRect().width || 0)
+      const shortcutWidth = px('--compact-search-shortcut-width')
+      this.showIPadShortcut =
+        isIPad && available >= shortcutWidth + (this.organizationEnabled ? compactWidth : 0)
+      const compactSearchWidth = this.showIPadShortcut ? shortcutWidth : compactWidth
+      const searchWidth = this.canSearch ? compactSearchWidth : 0
       this.compactOrganization =
-        this.organizationEnabled && available < expandedOrgWidth + searchIcon
+        this.organizationEnabled && available < expandedOrgWidth + searchWidth
       const organizationWidth = this.compactOrganization ? compactWidth : expandedOrgWidth
-      const fits = available >= organizationWidth + searchIcon
+      const fits = available >= organizationWidth + searchWidth
       profile.style.setProperty(
         '--account-name-limit',
-        Math.max(0, available - searchIcon - (fits ? organizationWidth : 0)) + 'px'
+        Math.max(0, available - searchWidth - (fits ? organizationWidth : 0)) + 'px'
       )
       this.$emit(
         'organization-placement',

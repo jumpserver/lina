@@ -44,6 +44,14 @@ html {
   --page-heading-font-size: 16px;
   --page-heading-font-weight: 500;
   --page-heading-title-color: #000;
+  // Plain page titles and regular tabs share the same navigation text.
+  --page-nav-font-size: 14px;
+  --page-nav-font-weight: 400;
+  --page-nav-text-color: color-mix(
+    in srgb,
+    var(--el-text-color-primary) 75%,
+    var(--el-text-color-regular)
+  );
   --page-title-icon-size: 16px;
   --page-heading-icon-size: 16px;
   --page-heading-icon-inset: 10px;
@@ -72,10 +80,12 @@ html {
 
   @supports not (color: color-mix(in srgb, black, white)) {
     --page-heading-icon-color: var(--el-text-color-regular);
+    --page-nav-text-color: var(--el-text-color-regular);
   }
 
   &.dark {
     --page-heading-title-color: #fff;
+    --page-nav-text-color: var(--page-heading-icon-color);
     --page-heading-hover-bg: var(--el-fill-color-light);
     --table-action-hover-bg: #35383f;
     --table-action-fill: 14%;
@@ -335,19 +345,9 @@ textarea {
   }
 
   > span > kbd {
-    @include mixin.search-shortcut;
-    display: inline-flex;
-    align-items: center;
+    @include mixin.shortcut-hint;
     vertical-align: top;
-    box-sizing: border-box;
-    height: 18px;
     margin-inline-start: 8px;
-    padding-inline: 4px;
-    font-family: inherit;
-    color: inherit;
-    border-color: color-mix(in srgb, currentColor 28%, transparent);
-    background-color: color-mix(in srgb, currentColor 8%, transparent);
-    box-shadow: inset 0 -1px 0 color-mix(in srgb, currentColor 15%, transparent);
   }
 
   > .button-tooltip__details {
@@ -2106,23 +2106,13 @@ html.dark .el-overlay:has(> .el-overlay-dialog, > .el-overlay-message-box) {
   }
 
   .el-table__row &:where(:not(.is-text-action)) {
-    --action-surface: var(--el-table-bg-color, var(--el-bg-color));
-    --action-fill: color-mix(in srgb, currentColor var(--table-action-fill), var(--action-surface));
-    --action-edge: color-mix(in srgb, currentColor var(--table-action-edge), var(--action-surface));
-    --action-tint: 0%;
-    --action-bg: color-mix(in srgb, var(--action-fill), currentColor var(--action-tint));
+    @include mixin.table-action-colors;
     --table-action-hover-bg: var(--action-bg);
     --el-button-disabled-bg-color: var(--action-bg);
-    --button-pressed-overlay: none;
     background-color: var(--action-bg);
 
     // A stable edge keeps the button from appearing to grow on hover.
     box-shadow: inset 0 0 0 1px var(--action-edge);
-    transition: background-color 100ms ease-out;
-
-    &:active {
-      transition-duration: 0s;
-    }
 
     &:where(.more-action, .is-neutral-action) {
       --action-edge: var(--el-border-color);
@@ -2168,21 +2158,7 @@ html.dark .el-overlay:has(> .el-overlay-dialog, > .el-overlay-message-box) {
   }
 
   &:not(:disabled, .is-disabled, .is-loading, [aria-disabled='true']) {
-    @media (hover: hover) {
-      &:hover {
-        --action-tint: var(--table-action-hover-tint);
-        background-color: var(--table-action-hover-bg);
-      }
-    }
-
-    // Keep the focus exception less specific than the pressed state.
-    &:where(:focus-visible:not([data-shortcut-focus]), [aria-expanded='true']) {
-      --action-tint: var(--table-action-hover-tint);
-      background-color: var(--table-action-hover-bg);
-    }
-
-    &:active {
-      --action-tint: var(--table-action-pressed-tint);
+    @include mixin.table-action-feedback {
       background-color: var(--table-action-hover-bg);
     }
   }

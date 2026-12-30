@@ -64,7 +64,9 @@
               v-if="hasFilterMenu"
               v-model:visible="filterMenuVisible"
               @show="$refs.filterMenu?.focusOnOpen()"
-              :reference-el="filterInOverflow ? $refs.toolbar : null"
+              :reference-el="
+                filterInOverflow ? $refs.toolbar : filterOpensRight ? null : $refs.searchGroup
+              "
               :popper-options="filterPopperOptions"
               :show-arrow="false"
               :hide-after="0"
@@ -84,6 +86,7 @@
                 <el-button
                   v-show="!filterInOverflow"
                   ref="filterButton"
+                  @mousedown="device === 'mobile' && $event.preventDefault()"
                   @keydown.down.prevent.stop="openFilterMenu('item')"
                   @keydown.enter.space.prevent.stop="openFilterMenu('section')"
                   v-button-tooltip="
@@ -205,7 +208,7 @@ import { searchScope } from '../../searchScope'
 import { filterPopperOptions } from '../../actionMenu'
 import { usePageSearch } from '../../usePageSearch'
 import NodeSearch from '@/components/Table/ListTable/TableAction/NodeSearch.vue'
-import { conditionScope, orderConditions, tagItems } from './conditions'
+import { conditionScope, globalSearchItem, orderConditions, tagItems } from './conditions'
 import {
   loadPinnedSearch,
   loadPresets,
@@ -338,6 +341,8 @@ export default {
       savedSearchPresets: [],
       inactive: false,
       pageDefaults: null,
+      globalSearch: null,
+      temporaryGlobal: false,
       linkedSearch: false,
       applyingSearchPreset: false,
       moreSearchShortcut,
@@ -505,6 +510,7 @@ export default {
           this.dateSelection.map((value) => new Date(value).toLocaleDateString()).join(' – ')
       }
       return [
+        this.globalSearch && globalSearchItem(this.globalSearch, this.$t),
         !consumedTree && this.treeCondition,
         ...quick,
         ...this.columnConditions,
@@ -540,7 +546,15 @@ export default {
     menuFilters() {
       return this.filterActions.filter((action) => this.overflowTools.includes(action.name))
     },
-    filterPopperOptions: () => filterPopperOptions()
+    filterPopperOptions() {
+      return filterPopperOptions({
+        getMinWidth: (placement) => {
+          // A left-hand trigger can flip to end alignment on a narrow screen.
+          if (!this.hasSearch || this.filterInOverflow || !placement.endsWith('-end')) return
+          return this.$refs.searchGroup?.getBoundingClientRect().width
+        }
+      })
+    }
   },
   watch: {
     treeCondition(current, previous) {
@@ -569,6 +583,10 @@ export default {
       immediate: true,
       handler(items) {
         this.activeSearchConditions = orderConditions(items, this.activeSearchConditions)
+        // A user may remove the imported group before their own additions.
+        if (this.temporaryGlobal && !items.length && !this.applyingSearchPreset && !this.inactive) {
+          return this.clearAllSearchConditions()
+        }
         if (this.localData || !this.tableUrl) this.syncPinnedSearch()
       }
     },
@@ -816,7 +834,16 @@ export default {
         this.linkedSearch =
           this.searchPage.linkedTree ||
           !!(this.searchConfig.getUrlQuery && this.tagConditions.length)
-        if (snapshot && !this.linkedSearch) {
+        const incoming = this.searchPage.incoming
+        if (incoming) {
+          this.temporaryGlobal = await this.applySearchPreset(snapshot)
+          if (this.temporaryGlobal && this.$route.query._globalSearch === incoming.raw) {
+            // A refresh or a later visit should use the actual pin or defaults.
+            const query = { ...this.$route.query }
+            delete query._globalSearch
+            void this.$router.replace({ query, hash: this.$route.hash })
+          }
+        } else if (snapshot && !this.linkedSearch) {
           await this.restorePageSearch(snapshot)
           await this.$nextTick()
         }
@@ -853,8 +880,10 @@ export default {
       const current = this.tagConditions.filter((tag) => tag.groupId === groupId)
       if (formatExpression(current) !== pending.text) this.pendingSearch = null
     },
-    handleSearchFields(fields) {
+    handleSearchFields(fields, keyword) {
       this.searchFields = new Map(fields.map((field) => [field.value, field]))
+      // Validate mixed OR in history and presets without adding "search" to the field menu.
+      if (keyword) this.searchFields.set(keyword.value, keyword)
       this.updateRecentSearches(this.recentSearches)
       this.$emit('fields-change', fields)
     },
@@ -988,6 +1017,7 @@ export default {
       if (this.applyingSearchPreset) return
       const labels = this.labelSelection.map(([key, value]) => key + ':' + value).join(',')
       const extra = { ...(labels && { labels }), ...this.nodeSearchQuery }
+      if (this.globalSearch) extra.global_search = JSON.stringify(this.globalSearch)
       this.searchTable(
         { ...this.tagSearchQuery, ...extra },
         { ...this.controlTagQuery, ...extra },
@@ -1019,7 +1049,19 @@ export default {
       else if (condition.source === 'tree') this.$emit('edit-tree-filter', condition.scope)
     },
     removeSearchCondition(condition) {
+      const [last] = this.activeSearchConditions
+      if (
+        this.temporaryGlobal &&
+        this.activeSearchConditions.length === 1 &&
+        (last.alternatives?.length ?? 1) === 1
+      ) {
+        return this.clearAllSearchConditions()
+      }
       switch (condition.source) {
+        case 'global':
+          this.globalSearch = null
+          this.searchWithFilters()
+          break
         case 'tag':
           if (condition.conditions.some((tag) => tag.node)) this.$emit('remove-tree-filter')
           this.$refs.autoDataSearch?.removeConditions(
@@ -1117,11 +1159,15 @@ export default {
       else return this.clearAllSearchConditions()
     },
     clearAllSearchConditions() {
+      if (this.temporaryGlobal) {
+        return this.restorePageSearch(loadPinnedSearch(this.searchPage.key))
+      }
       return this.applySearchPreset(null)
     },
     getSearchPresetPayload() {
       return {
         conditionOrder: this.activeSearchConditions.map((item) => item.id),
+        ...(this.globalSearch && { globalSearch: this.globalSearch }),
         tagConditions: this.tagConditions,
         labelSelection: this.labelSelection,
         nodeSelection: this.nodeSelectionSnapshot,
@@ -1133,6 +1179,7 @@ export default {
     },
     async restorePageSearch(snapshot) {
       const target = snapshot || this.pageDefaults
+      this.temporaryGlobal = false
       this.pinnedSnapshot = null
       if (!target || (snapshot?.tagConditions.length && !this.searchFields)) return
       if (!_.isEqual(target, this.getSearchPresetPayload())) {
@@ -1147,6 +1194,7 @@ export default {
         this.$message({ type: 'error', message: this.$t('SearchPresetStorageFailed') })
         return
       }
+      this.temporaryGlobal = false
       this.pinnedSnapshot = _.cloneDeep(snapshot)
     },
     toggleSearchPin() {
@@ -1204,6 +1252,7 @@ export default {
           preset?.nodeSelection && (await nodes?.resolveSelectionSnapshot(preset.nodeSelection))
         if (preset?.nodeSelection && !node) return unavailable()
         if ((await this.restoreListFilters?.(preset)) === false) return unavailable()
+        this.globalSearch = preset?.globalSearch || null
         search?.clearConditions()
         this.labelSelection = _.cloneDeep(preset?.labelSelection || [])
         if (this.hasNodeSearch) await nodes?.applySelectionSnapshot(preset?.nodeSelection, node)
@@ -1460,6 +1509,24 @@ export default {
 
     .search :deep(.search-input) {
       min-width: 0;
+    }
+  }
+
+  // On phones a single row of tools can leave less than 150px for the editor.
+  // Cover the tools while typing without moving the table or its scroll position.
+  &.mobile.single-search-row {
+    position: relative;
+    min-height: var(--table-tool-size);
+
+    @container list-toolbar (width < 520px) {
+      .search:not(.has-extra-filters) .action-search:has(input:focus) {
+        position: absolute;
+        z-index: 1;
+        inset-inline: 0;
+        width: 100%;
+        max-width: none;
+        margin: 0;
+      }
     }
   }
 

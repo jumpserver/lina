@@ -54,9 +54,11 @@
         <div class="timeline-filters">
           <el-input
             v-model="search"
-            :placeholder="$t('EventClientSearch')"
-            :aria-label="$t('EventClientSearch')"
+            :placeholder="searchPlaceholder"
+            :aria-label="$t('PolicyEventClientSearch')"
             clearable
+            @focus="searchFocused = true"
+            @blur="searchFocused = false"
           />
           <el-select
             v-model="clientType"
@@ -181,6 +183,7 @@
 import IBox from '@/components/Common/IBox/index.vue'
 import { getCredentialRotationEvents } from '@/api/applicationCredential'
 import { toSafeLocalDateStr } from '@/composables/useDateTime'
+import { searchFieldHint } from '@/utils/vue/searchFieldHint.js'
 import { buildEventLanes, eventLabels, statusLabels } from './rotationEventTimeline'
 
 export default {
@@ -202,6 +205,7 @@ export default {
       selection: null,
       page: 1,
       search: '',
+      searchFocused: false,
       clientType: '',
       receiptFilter: ''
     }
@@ -238,6 +242,10 @@ export default {
         items.find((item) => item.value === client.receiptState).count++
       }
       return items.filter((item) => item.value !== 'not_targeted' || item.count)
+    },
+    searchPlaceholder() {
+      if (!this.searchFocused) return this.$t('Search')
+      return searchFieldHint([this.$t('InstanceID'), this.$t('Application')])
     },
     filteredLanes() {
       if (!this.overview) return this.timeline.lanes
