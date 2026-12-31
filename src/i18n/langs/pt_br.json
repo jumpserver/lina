@@ -5901,5 +5901,29 @@
   "ServiceAccount": "Conta de serviço",
   "SshKeyRules": {
     "ChangeWarning": "Alterar o algoritmo ou o tamanho da chave gera um novo par de chaves. As contas que seguem este modelo o usarão imediatamente. Envie a nova chave pública aos ativos para manter o acesso."
+  },
+  "ReplaySigning": {
+    "Title": "Assinaturas de gravações",
+    "Organization": "Organização signatária",
+    "Builtin": "AC integrada",
+    "Enterprise": "AC empresarial",
+    "DownloadCertificate": "Baixar certificado de assinatura",
+    "DownloadRoot": "Baixar certificado raiz",
+    "Manage": "Gerenciamento de certificados",
+    "History": "Certificados anteriores",
+    "Reissue": "Reemitir certificado",
+    "Restore": "Usar AC integrada",
+    "DownloadCSR": "Baixar CSR",
+    "Import": "Importar certificado empresarial",
+    "SignerHint": "As gravações usam a chave privada do Terminal. Distribua o certificado raiz separadamente aos reprodutores offline.",
+    "Expired": "O certificado expirou. Importe uma cadeia válida para voltar a assinar.",
+    "Expiring": "Um certificado da cadeia expira em até 30 dias. Renove-o com sua AC.",
+    "KeyChanged": "A chave do Terminal mudou. Solicite um novo certificado antes de assinar.",
+    "ReissueHint": "A AC integrada emitirá um certificado para esta organização. As gravações existentes manterão o signatário original.",
+    "CSRHint": "Envie esta solicitação à AC empresarial para obter um certificado de assinatura de documentos. O certificado atual será mantido.",
+    "ImportHint": "Envie um arquivo PEM com o certificado de assinatura, os intermediários e a raiz, nessa ordem. Verifique a impressão digital da raiz antes de importar.",
+    "Failed": "Falha na operação. Verifique o certificado e a organização, atualize e tente novamente.",
+    "SignerFingerprint": "Impressão digital do certificado de assinatura (SHA-256)",
+    "RootFingerprint": "Impressão digital do certificado raiz (SHA-256)"
   }
 }

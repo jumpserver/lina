@@ -5903,5 +5903,29 @@
   "ServiceAccount": "Tài khoản dịch vụ",
   "SshKeyRules": {
     "ChangeWarning": "Thay đổi thuật toán hoặc độ dài khóa sẽ tạo một cặp khóa mới. Các tài khoản theo mẫu này sẽ sử dụng cặp khóa mới ngay lập tức. Hãy đẩy khóa công khai mới đến tài sản để duy trì quyền truy cập."
+  },
+  "ReplaySigning": {
+    "Title": "Chữ ký bản ghi",
+    "Organization": "Tổ chức ký",
+    "Builtin": "CA tích hợp",
+    "Enterprise": "CA doanh nghiệp",
+    "DownloadCertificate": "Tải chứng chỉ ký",
+    "DownloadRoot": "Tải chứng chỉ gốc",
+    "Manage": "Quản lý chứng chỉ",
+    "History": "Chứng chỉ trước đây",
+    "Reissue": "Cấp lại chứng chỉ",
+    "Restore": "Dùng CA tích hợp",
+    "DownloadCSR": "Tải CSR",
+    "Import": "Nhập chứng chỉ doanh nghiệp",
+    "SignerHint": "Bản ghi được ký bằng khóa riêng của Terminal. Hãy cung cấp riêng chứng chỉ gốc cho trình phát ngoại tuyến.",
+    "Expired": "Chứng chỉ đã hết hạn. Hãy nhập chuỗi hợp lệ để tiếp tục ký.",
+    "Expiring": "Một chứng chỉ trong chuỗi sẽ hết hạn trong vòng 30 ngày. Hãy gia hạn với CA.",
+    "KeyChanged": "Khóa Terminal đã thay đổi. Hãy yêu cầu chứng chỉ mới trước khi ký.",
+    "ReissueHint": "CA tích hợp sẽ cấp chứng chỉ cho tổ chức này. Bản ghi trước đây giữ nguyên thông tin bên ký.",
+    "CSRHint": "Gửi yêu cầu này cho CA doanh nghiệp để xin chứng chỉ ký tài liệu. Chứng chỉ hiện tại không thay đổi.",
+    "ImportHint": "Tải lên một tệp PEM gồm chứng chỉ ký, các chứng chỉ trung gian và chứng chỉ gốc theo đúng thứ tự. Kiểm tra dấu vân tay gốc trước khi nhập.",
+    "Failed": "Thao tác thất bại. Hãy kiểm tra chứng chỉ và tổ chức, tải lại trang rồi thử lại.",
+    "SignerFingerprint": "Dấu vân tay chứng chỉ ký (SHA-256)",
+    "RootFingerprint": "Dấu vân tay chứng chỉ gốc (SHA-256)"
   }
 }

@@ -5905,5 +5905,29 @@
   "ServiceAccount": "服務帳號",
   "SshKeyRules": {
     "ChangeWarning": "變更演算法或金鑰長度會產生新的金鑰組，跟隨此範本的帳號將立即使用新金鑰。請及時將新公鑰推送至資產，以免連線失敗。"
+  },
+  "ReplaySigning": {
+    "Title": "錄影簽章",
+    "Organization": "簽署單位",
+    "Builtin": "內建 CA",
+    "Enterprise": "企業 CA",
+    "DownloadCertificate": "下載簽章憑證",
+    "DownloadRoot": "下載根憑證",
+    "Manage": "憑證管理",
+    "History": "歷史憑證",
+    "Reissue": "重新簽發",
+    "Restore": "切換至內建 CA",
+    "DownloadCSR": "下載 CSR",
+    "Import": "匯入企業憑證",
+    "SignerHint": "錄影簽章沿用 Terminal 私鑰。請將根憑證單獨提供給離線播放器使用者。",
+    "Expired": "憑證已過期，請匯入有效憑證鏈以恢復簽章。",
+    "Expiring": "憑證鏈中有憑證將在 30 天內到期，請及時向企業 CA 申請續期。",
+    "KeyChanged": "Terminal 金鑰已更換，請重新申請憑證以恢復簽章。",
+    "ReissueHint": "內建 CA 將為此單位簽發新憑證，歷史錄影保留原簽署單位。",
+    "CSRHint": "將憑證簽署要求提交給企業 CA，申請文件簽章憑證。下載 CSR 不會更換目前憑證。",
+    "ImportHint": "請依簽章憑證、中繼憑證（如有）、根憑證的順序合併為一個 PEM 檔案，匯入前請核對根憑證指紋。",
+    "Failed": "操作失敗，請檢查憑證與簽署單位，重新整理後再試。",
+    "SignerFingerprint": "簽章憑證指紋 (SHA-256)",
+    "RootFingerprint": "根憑證指紋 (SHA-256)"
   }
 }

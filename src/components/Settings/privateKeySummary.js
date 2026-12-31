@@ -1,5 +1,6 @@
 import CryptoJS from 'crypto-js'
 import JSEncrypt from 'jsencrypt'
+import { fields, sequence } from './certificateDer.js'
 
 const formats = {
   'PRIVATE KEY': 'PKCS#8',
@@ -17,31 +18,6 @@ const invalid = () => {
   throw new Error('Invalid private key')
 }
 const hex = (bytes) => CryptoJS.lib.WordArray.create(bytes).toString()
-
-// Read only the DER fields needed to identify the key and locate its public part.
-function fields(bytes) {
-  const result = []
-  for (let i = 0; i < bytes.length; ) {
-    const tag = bytes[i++]
-    let length = bytes[i++]
-    if (length >= 128) {
-      const count = length - 128
-      if (count < 1 || count > 3) invalid()
-      length = 0
-      for (let n = 0; n < count; n++) length = length * 256 + bytes[i++]
-    }
-    if (!Number.isInteger(length) || i + length > bytes.length || result.length > 16) invalid()
-    result.push({ tag, value: bytes.subarray(i, i + length) })
-    i += length
-  }
-  return result
-}
-
-function sequence(bytes) {
-  const entries = fields(bytes)
-  if (entries.length !== 1 || entries[0].tag !== 0x30) invalid()
-  return fields(entries[0].value)
-}
 
 function fingerprint(spki) {
   return CryptoJS.SHA256(spki).toString().toUpperCase().match(/../g).join(':')

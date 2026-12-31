@@ -5994,5 +5994,29 @@
   "ServiceAccount": "Compte de service",
   "SshKeyRules": {
     "ChangeWarning": "Modifier l’algorithme ou la taille de la clé génère une nouvelle paire de clés. Les comptes qui suivent ce modèle l’utiliseront immédiatement. Déployez la nouvelle clé publique sur les actifs pour conserver l’accès."
+  },
+  "ReplaySigning": {
+    "Title": "Signature des enregistrements",
+    "Organization": "Organisation signataire",
+    "Builtin": "AC intégrée",
+    "Enterprise": "AC d’entreprise",
+    "DownloadCertificate": "Télécharger le certificat de signature",
+    "DownloadRoot": "Télécharger le certificat racine",
+    "Manage": "Gestion des certificats",
+    "History": "Certificats précédents",
+    "Reissue": "Réémettre le certificat",
+    "Restore": "Utiliser l’AC intégrée",
+    "DownloadCSR": "Télécharger la CSR",
+    "Import": "Importer un certificat d’entreprise",
+    "SignerHint": "Les enregistrements utilisent la clé privée du Terminal. Transmettez le certificat racine séparément aux lecteurs hors ligne.",
+    "Expired": "Le certificat a expiré. Importez une chaîne valide pour reprendre la signature.",
+    "Expiring": "Un certificat de la chaîne expire dans les 30 jours. Renouvelez-le auprès de votre AC.",
+    "KeyChanged": "La clé du Terminal a changé. Demandez un nouveau certificat avant de signer.",
+    "ReissueHint": "L’AC intégrée délivrera un certificat à cette organisation. Les enregistrements existants conservent leur signataire d’origine.",
+    "CSRHint": "Envoyez cette demande à votre AC d’entreprise pour obtenir un certificat de signature de documents. Le certificat actuel restera en place.",
+    "ImportHint": "Fournissez un fichier PEM contenant dans l’ordre le certificat de signature, les éventuels intermédiaires et la racine. Vérifiez l’empreinte racine avant l’importation.",
+    "Failed": "Échec de l’opération. Vérifiez le certificat et l’organisation, actualisez puis réessayez.",
+    "SignerFingerprint": "Empreinte du certificat de signature (SHA-256)",
+    "RootFingerprint": "Empreinte du certificat racine (SHA-256)"
   }
 }
