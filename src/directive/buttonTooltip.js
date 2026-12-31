@@ -6,6 +6,7 @@ const popupSelector =
 const panelSelector = `[data-tooltip-boundary], ${popupSelector}`
 const inset = 6
 const gap = 4
+const closeDelay = 150
 const tooltipId = 'jms-button-tooltip'
 
 // Only trim the end of explanatory copy. Keep separators and punctuation between sentences.
@@ -113,8 +114,9 @@ function positionTooltip(trigger, tooltip, placement) {
       const item = trigger.getBoundingClientRect()
       const right = clientWidth - rect.right - inset - gap
       const left = rect.left - inset - gap
-      // Let long descriptions wrap on the requested side before switching sides.
-      const autoWidth = preferRight && right >= 120 ? Math.floor(right) : Math.max(left, right)
+      // Search menus can use the other side to fit a full path or example.
+      const wrapRight = preferRight && right >= 120 && !boundary.dataset.tooltipExtend
+      const autoWidth = wrapRight ? Math.floor(right) : Math.max(left, right)
       const sideWidth = explicitSide ? { left, right }[placement] : autoWidth
       if (abovePanelItem) {
         // Long labels in the first row may extend past the dialog header.
@@ -260,7 +262,7 @@ export function createButtonTooltip(hidden) {
   function crossGap(event) {
     if (inGap(event)) return
     keepOpen()
-    active.closeTimer = setTimeout(close, 150)
+    active.closeTimer = setTimeout(close, closeDelay)
   }
 
   function pointerDown(event) {
@@ -359,6 +361,7 @@ export function createButtonTooltip(hidden) {
     document.addEventListener('pointerup', pointerUp, capture)
     document.addEventListener('pointercancel', close, capture)
     document.addEventListener('keydown', keyDown, capture)
+    if (option.hideOnInput) document.addEventListener('input', close, capture)
     if (option.hideOnScroll) {
       document.addEventListener(
         'scroll',
@@ -421,7 +424,7 @@ export function createButtonTooltip(hidden) {
       })
       return
     }
-    active.closeTimer = setTimeout(close, 150)
+    active.closeTimer = setTimeout(close, closeDelay)
   }
 
   function setOption(el, { value, arg, modifiers }) {
@@ -430,6 +433,7 @@ export function createButtonTooltip(hidden) {
       content,
       shortcut: value?.shortcut,
       delay: value?.delay,
+      hideOnInput: value?.hideOnInput,
       hideOnScroll: value?.hideOnScroll,
       placement: arg,
       anchorSelector: modifiers.cell ? 'td' : value?.anchorSelector,

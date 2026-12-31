@@ -2,11 +2,8 @@
   <span class="condition-text">
     <span v-for="(term, i) in terms" :key="i" :class="{ comparison: term.length > 1 }">
       <template v-for="(part, index) in term" :key="index">
-        <span v-if="part.type === 'colon'" class="match-icon is-colon" aria-hidden="true">
-          <svg-icon icon-class="condition-contains" />
-        </span>
         <span
-          v-else-if="part.match"
+          v-if="icons && part.match"
           class="match-icon"
           :class="{ 'is-colon': part.match === 'icontains' }"
           role="img"
@@ -14,6 +11,7 @@
         >
           <svg-icon :icon-class="marks[part.match].icon" />
         </span>
+        <span v-else-if="part.match" class="operator">{{ marks[part.match].symbol }}</span>
         <span v-else :class="part.type">{{ part.text }}</span>
       </template>
     </span>
@@ -24,7 +22,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-const props = defineProps({ parts: { type: Array, required: true } })
+const props = defineProps({ parts: { type: Array, required: true }, icons: Boolean })
 const { t } = useI18n()
 
 // Group each comparison so prefix operators stay with their field.
@@ -42,7 +40,7 @@ const terms = computed(() => {
       groups.push([{ match: 'exclude' }, ...term])
     } else if (matches && term[1].match === 'startswith') {
       const [key, modifier, value] = term
-      groups.push([modifier, key, { type: 'colon' }, value])
+      groups.push([modifier, key, { match: 'icontains' }, value])
     } else {
       groups.push(term)
     }
@@ -51,12 +49,12 @@ const terms = computed(() => {
   return groups
 })
 
-// Applied summaries use punctuation. The larger circled icons stay in the mode picker.
+// Search history uses compact icons. Applied filters use the editor's punctuation.
 const marks = computed(() => ({
-  icontains: { icon: 'condition-contains', label: t('SearchOperatorContains') },
-  startswith: { icon: 'condition-prefix', label: t('SearchOperatorStartsWith') },
-  exact: { icon: 'condition-equals', label: t('SearchOperatorEquals') },
-  exclude: { icon: 'condition-exclude', label: t('SearchOperatorExclude') }
+  icontains: { symbol: ':', icon: 'condition-contains', label: t('SearchOperatorContains') },
+  startswith: { symbol: '^', icon: 'condition-prefix', label: t('SearchOperatorStartsWith') },
+  exact: { symbol: '=', icon: 'condition-equals', label: t('SearchOperatorEquals') },
+  exclude: { symbol: '-', icon: 'condition-exclude', label: t('SearchOperatorExclude') }
 }))
 </script>
 
@@ -65,14 +63,17 @@ const marks = computed(() => ({
 
 .condition-text {
   @include syntax.tokens;
-  &.condition-chip__text .comparison {
-    display: inline-block;
-    max-width: 100%;
-    vertical-align: top;
-  }
-  &.condition-chip__text .join {
-    // The expression carries one space on each side. Give it half an em of room.
-    word-spacing: 0.25em;
+  &.condition-chip__text {
+    @include syntax.input-palette;
+    .comparison {
+      display: inline-block;
+      max-width: 100%;
+      vertical-align: top;
+    }
+    .join {
+      // The expression carries one space on each side. Give it half an em of room.
+      word-spacing: 0.25em;
+    }
   }
   .match-icon {
     display: inline-block;

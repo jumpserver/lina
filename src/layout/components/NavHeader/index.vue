@@ -124,7 +124,8 @@ export default {
         this.resourceTypes.length > 0 ||
         this.canSearchSettings ||
         this.switchableViews.length > 0 ||
-        this.switchableOrgs.length > 0
+        this.switchableOrgs.length > 0 ||
+        this.publicSettings.LANGUAGES?.length > 1
       )
     },
     canSearchSettings() {

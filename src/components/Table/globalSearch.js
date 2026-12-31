@@ -42,6 +42,23 @@ function listRoutes(model) {
 
 export const workbenchAssets = { name: 'ConnectAssets', api: '/api/v1/perms/users/self/assets/' }
 
+// List help and global search should use the same translated resource names.
+// OPTIONS can identify a view by its class name or by DRF's humanized name.
+export function listResourceKey(url, viewName = '') {
+  const path = (url || '').split(/[?#]/, 1)[0].replace(/\/?$/, '/')
+  const model = Object.keys(resources).find((key) => path === '/api/v1/' + resources[key].api + '/')
+  if (model) return resources[model].label || model
+  if (
+    path === workbenchAssets.api ||
+    /^\/api\/v1\/perms\/users\/self\/nodes\/[^/]+\/assets\/$/.test(path)
+  ) {
+    return 'Asset'
+  }
+  if (path === '/api/v1/accounts/account-risks/') return 'RiskDetection'
+  const name = viewName.replace(/\s+/g, '').replace(/(?:ViewSet|List|Api|API)$/, '')
+  return name === 'VirtualAccount' ? 'VirtualAccounts' : name
+}
+
 export function resourceTypeNames({ model, title }) {
   return [title, model, ...(resources[model]?.aliases || [])]
 }

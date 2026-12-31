@@ -17,7 +17,7 @@
         :placeholder="keywordHint ? '' : $t('Search')"
         :aria-label="$t('Search')"
         :aria-description="keywordHint || $t('SearchShortcutPlaceholder')"
-        :aria-describedby="open && menuTip ? menuId + '-tip' : undefined"
+        :aria-describedby="open && (menuTip || canRetryLiteral) ? menuId + '-tip' : undefined"
         :aria-expanded="open && suggestions.length > 0"
         :aria-controls="open && suggestions.length ? menuId : undefined"
         :aria-activedescendant="open && focusedIndex >= 0 ? menuId + '-' + focusedIndex : undefined"
@@ -26,7 +26,8 @@
         :class="{ composing }"
         role="combobox"
         aria-autocomplete="list"
-        :aria-keyshortcuts="'/ Escape ' + clearSearchShortcut.aria"
+        :data-allow-global-search="pinnedHelp ? '' : undefined"
+        :aria-keyshortcuts="inputShortcuts"
         autocomplete="off"
         spellcheck="false"
         enterkeyhint="search"
@@ -84,36 +85,20 @@
         ]"
         :style="position"
         @mousedown="onMenuMouseDown"
-        @blur="onBlur"
+        @focusout="onBlur"
         @keydown.esc="onKey"
       >
-        <div v-if="menuTip" class="search-tip">
-          <span :id="menuId + '-tip'">{{ menuTip.label }}</span>
-          <el-tooltip
-            v-if="menuTip.help"
-            :disabled="!$hideButtonTooltips"
-            :content="menuTip.help"
-            trigger="click"
-            placement="bottom"
-            :show-after="0"
-            :show-arrow="false"
-            :persistent="false"
-            popper-class="table-overflow-tooltip"
-          >
-            <button
-              v-button-tooltip="menuTip.help"
-              type="button"
-              class="page-help-toggle"
-              tabindex="-1"
-              :aria-label="$t('GlobalSearch.SearchTips')"
-              :aria-description="menuTip.help"
-            >
-              <svg-icon icon-class="page-info" />
-            </button>
-          </el-tooltip>
-        </div>
+        <SearchMenuHeading
+          v-if="menuTip"
+          :key="menuTip.label"
+          :tip="menuTip"
+          :label-id="menuId + '-tip'"
+          v-bind="helpButtonState"
+          @toggle-help="toggleHelp"
+        />
         <div v-if="error" :id="menuId + '-error'" class="search-error" role="alert">
-          {{ $tooltipText(error) }}
+          <SearchMenuHeading v-if="searchGuide" error :tip="{ label: $tooltipText(error) }" />
+          <template v-else>{{ $tooltipText(error) }}</template>
         </div>
         <div
           v-if="suggestions.length"
@@ -126,9 +111,18 @@
             v-for="section in menuSections"
             :key="section.kind"
             class="suggestion-group"
-            :class="{ 'join-options': section.kind === 'join' }"
+            :class="{
+              'join-options': section.kind === 'join',
+              'mode-options': section.kind === 'mode' || section.kind === 'field-mode'
+            }"
             role="presentation"
           >
+            <SearchMenuHeading
+              v-if="inlineHeadings && section.tip"
+              :tip="section.tip"
+              v-bind="helpButtonState"
+              @toggle-help="toggleHelp"
+            />
             <button
               v-for="(item, i) in section.rows"
               :key="item.kind === 'field' ? item.label : item.value"
@@ -143,15 +137,23 @@
                 'is-field': item.kind === 'field'
               }"
               :aria-selected="!!item.selected"
-              :aria-description="item.description"
-              v-button-tooltip="item.description"
+              :aria-description="item.path || item.description"
+              v-button-tooltip.verbatim="
+                !activeHelp && (item.path || $tooltipText(item.description))
+              "
               @pointermove="pointOption(section.offset + i, $event)"
               @pointerleave="pointed = -1"
               @click.stop="onOptionClick(item)"
             >
               <span class="suggestion-title">
+                <span
+                  v-if="item.kind === 'command' && !item.icon"
+                  class="suggestion-icon command-symbol"
+                >
+                  {{ item.value.slice(commandPrefix.length) }}
+                </span>
                 <PlatformIcon
-                  v-if="item.platformLogo"
+                  v-else-if="item.platformLogo"
                   :src="item.platformLogo"
                   class="suggestion-icon choice-icon"
                   width="14"
@@ -173,53 +175,99 @@
                   class="suggestion-icon"
                   :class="{
                     'field-icon': item.kind === 'field',
-                    'choice-icon': item.kind === 'choice'
+                    'choice-icon': item.kind === 'choice',
+                    'command-icon': item.kind === 'command'
                   }"
                   aria-hidden="true"
                 />
-                <span v-button-tooltip.overflow.verbatim="item.label" class="label">{{
-                  item.label
-                }}</span>
+                <span
+                  v-button-tooltip.overflow.verbatim="!activeHelp && !item.path && item.label"
+                  class="label"
+                  >{{ item.label }}</span
+                >
               </span>
               <span
                 v-if="showSearchFieldKeys && item.kind === 'field' && item.label !== item.value"
-                v-button-tooltip.overflow.verbatim="item.value"
+                v-button-tooltip.overflow.verbatim="!activeHelp && item.value"
                 class="key"
                 >{{ item.value }}</span
               >
             </button>
           </div>
         </div>
+        <div v-if="canRetryLiteral" :id="menuId + '-tip'" class="literal-retry">
+          <svg-icon icon-class="search-literal" aria-hidden="true" />
+          <LiteralSearchShortcut />
+        </div>
+        <SearchHelpPanel
+          v-if="activeHelp"
+          ref="helpPanel"
+          :tip="activeHelp"
+          :fields="fieldReference"
+          @pin="pinHelp"
+          @section-change="onHelpSectionChange"
+        />
       </div>
+      <SearchHelpPanel
+        v-if="pinnedHelp"
+        ref="pinnedPanel"
+        :style="{ zIndex: position.zIndex }"
+        :tip="pinnedHelp.tip"
+        :fields="fieldReference"
+        :pinned="pinnedHelp"
+        @unpin="pinnedHelp = null"
+      />
     </Teleport>
   </div>
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue'
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onDeactivated,
+  ref,
+  shallowRef,
+  triggerRef,
+  useId,
+  watch
+} from 'vue'
 import { useStore } from 'vuex'
 import { useZIndex } from 'element-plus'
 import { autoUpdate, computePosition, flip, hide, offset, shift, size } from '@floating-ui/dom'
 import i18n from '@/i18n/i18n'
-import { searchFieldHint } from '@/utils/vue/searchFieldHint.js'
+import { tabIcon } from '@/layout/components/TabPage/tabIcons'
+import { searchFieldHint, searchFieldList, searchFieldNames } from '@/utils/vue/searchFieldHint.js'
 import settings from '@/settings'
-import { clearSearchShortcut, literalSearchShortcut } from '@/components/Settings/searchShortcut'
+import {
+  clearSearchShortcut,
+  literalSearchShortcut,
+  moreSearchShortcut
+} from '@/components/Settings/searchShortcut'
 import { SUGGESTION_LIMIT } from '../AutoDataSearch/nameOptions'
+import LiteralSearchShortcut from './LiteralSearchShortcut.vue'
+import SearchMenuHeading from './SearchMenuHeading.vue'
+import SearchHelpPanel from './SearchHelpPanel.vue'
 import { choiceIcon, choiceLogo, fieldIcon } from './fieldIcon'
+import { matchesOption } from './fields'
 import { expressionLogic, groupDraft, joinAtCaret } from './logic'
-import { confirmedSyntax, replaceSyntax, searchAction, trackInput } from './searchAction'
+import { confirmedSyntax, replaceSyntax, trackInput } from './searchAction'
 import {
   canOr,
   canRepeat,
   choiceFor,
+  commandPrefix,
   fieldSyntax,
   formatExpression,
   hasOpenKeywordQuote,
   isChoice,
   matchIcons,
+  matchSymbol,
   matchingModes,
   parseExpression,
   quoteValue,
+  searchHelpCommand,
   searchValue,
   tokenize
 } from './expression'
@@ -229,6 +277,7 @@ const props = defineProps({
   conditions: { type: Array, required: true },
   applyDraft: { type: Function, required: true },
   searchConfig: { type: Object, required: true },
+  resourceTitle: { type: String, default: '' },
   fieldMenuClass: { type: String, default: '' },
   alignFieldMenuRight: Boolean
 })
@@ -239,6 +288,44 @@ const root = ref()
 const input = ref()
 const paint = ref()
 const menu = ref()
+const helpPanel = ref()
+const pinnedPanel = ref()
+const pinnedStack = computed(() => pinnedPanel.value?.pinnedStack)
+const activeHelp = shallowRef(null)
+const pinnedHelp = shallowRef(null)
+const helpButtonState = computed(() => ({
+  expanded: !!activeHelp.value || !!pinnedHelp.value,
+  pinned: !!pinnedHelp.value
+}))
+
+function openHelp() {
+  if (pinnedHelp.value) return pinnedPanel.value.highlight()
+  if (!activeHelp.value) activeHelp.value = prepareHelp(searchGuide.value)
+}
+
+function toggleHelp() {
+  if (!activeHelp.value) return openHelp()
+  if (menu.value?.contains(document.activeElement)) focus()
+  activeHelp.value = null
+}
+
+function onHelpSectionChange() {
+  // Reposition after the section changes the guide's height.
+  triggerRef(activeHelp)
+}
+
+function pinHelp(snapshot) {
+  if (menu.value?.contains(document.activeElement)) focus()
+  activeHelp.value = null
+  // The pinned sibling shares the menu layer so reopening it cannot cover the close button.
+  pinnedHelp.value = snapshot
+}
+
+onDeactivated(() => {
+  activeHelp.value = null
+  pinnedHelp.value = null
+})
+
 const draft = ref('')
 const syntax = ref([])
 let inputSelection
@@ -251,16 +338,14 @@ const active = ref(-1)
 const pointed = ref(-1)
 const error = ref('')
 const editing = ref(null)
-const acceptedPrefix = ref(-1)
 const typedPrefix = ref(false)
 const position = ref({})
 const store = useStore()
 const showSearchFieldKeys = computed(
   () => settings.showSearchFieldKeys && store.state.common.debugDev
 )
-const keywordFields = computed(() =>
-  props.schema.keyword.operators.length ? props.searchConfig.fields || [] : []
-)
+const supportsLiteral = computed(() => props.schema.keyword.operators.length > 0)
+const keywordFields = computed(() => (supportsLiteral.value ? props.searchConfig.fields || [] : []))
 const keywordHint = computed(() => {
   if (!focused.value || draft.value || composing.value || !keywordFields.value.length) return ''
   return searchFieldHint(keywordFields.value)
@@ -269,22 +354,42 @@ function tokenizeDraft(text) {
   return tokenize(text, props.schema, { keywordOnly: hasOpenKeywordQuote(text) })
 }
 const parsed = computed(() => tokenizeDraft(draft.value))
+const draftIssue = computed(() => parseExpression(draft.value, props.schema).error)
 
 const painted = computed(() => {
-  const parts = []
-  let start = 0
-  for (const range of parsed.value.highlights) {
-    if (start < range.start) parts.push({ start, text: draft.value.slice(start, range.start) })
-    parts.push({
-      start: range.start,
-      type: range.type,
-      text: draft.value.slice(range.start, range.end)
-    })
-    start = range.end
+  if (commandText.value === commandPrefix || currentCommand.value) {
+    return [{ start: 0, type: 'operator', text: draft.value }]
   }
-  if (start < draft.value.length) parts.push({ start, text: draft.value.slice(start) })
+  const parts = highlightedParts(draft.value, parsed.value.highlights)
+  // Preview a field shortcut only while the whole term filters available fields.
+  // The parser still treats an unselected shortcut as literal search text.
+  const { raw, term } = context.value
+  if (!raw || raw !== term.text) return parts
+  const field = suggestions.value.find((item) => item.kind === 'field')
+  if (!field?.explicitMode && !field?.excluded) return parts
+
+  const start = term.textStart
+  const index = parts.findIndex((part) => part.start === start && part.type === 'value')
+  if (index < 0) return parts
+  const n = field.shortcutLength
+  parts[index] = { start, type: 'operator', text: raw.slice(0, n) }
+  if (raw.length > n) {
+    parts.splice(index + 1, 0, { start: start + n, type: 'key', text: raw.slice(n) })
+  }
   return parts
 })
+
+function highlightedParts(text, highlights) {
+  const parts = []
+  let start = 0
+  for (const range of highlights) {
+    if (start < range.start) parts.push({ start, text: text.slice(start, range.start) })
+    parts.push({ start: range.start, type: range.type, text: text.slice(range.start, range.end) })
+    start = range.end
+  }
+  if (start < text.length) parts.push({ start, text: text.slice(start) })
+  return parts
+}
 
 const context = computed(() => {
   const { clauses } = parsed.value
@@ -293,6 +398,13 @@ const context = computed(() => {
   const term = clause.terms.find((item) => item.end >= pos) || clause.terms.at(-1)
   const raw = draft.value.slice(term.start, Math.min(term.end, pos)).trim()
   return { ...clause, term, raw, pos }
+})
+
+// The same rendered ^field: or field= can start with a shortcut or a field.
+// Tie the selection to the parsed prefix so edits to its value keep that distinction.
+const acceptedPrefix = computed(() => {
+  const { start, valueStart } = context.value
+  return syntax.value.find((span) => span.match && span.start === start && span.end === valueStart)
 })
 
 // A new outer OR distributes over an entire AND group. Every member
@@ -304,7 +416,7 @@ const supportsOuterOr = computed(() => parsed.value.clauses.every((clause) => cl
 const invalidJoin = computed(() => {
   const { term, field, mode } = context.value
   const { blocks, joins } = parsed.value
-  const { error: issue } = parseExpression(draft.value, props.schema)
+  const issue = draftIssue.value
   if (issue === 'SearchUnsupportedAnd') return true
   const outerOr = blocks && joins.some((join) => !join.block && join.value === 'OR')
   return (
@@ -312,6 +424,14 @@ const invalidJoin = computed(() => {
     (outerOr && !supportsOuterOr.value) ||
     (issue === 'SearchUnsupportedOr' && !term.or)
   )
+})
+
+// A typed join is only complete after its trailing space. Rely on tokens so
+// literal text such as "a and" and words ending in "or" stay ordinary values.
+const awaitingJoinSpace = computed(() => {
+  const { pos, closeAt } = context.value
+  if (pos !== draft.value.length && pos !== closeAt) return false
+  return parsed.value.joins.some((join) => !join.implicit && join.end === pos)
 })
 
 // The tokenizer resolves the comparison for exclusions before lookup.
@@ -329,13 +449,14 @@ function exactSource({ field, mode, symbol }) {
 // A leading minus already picks the only comparison on exact-only
 // exclusions with a value list. Go straight to the choices in that case.
 const choosingMode = computed(() => {
-  const { field, mode, symbol, term, raw, terms, valueStart } = context.value
+  const { field, mode, symbol, term, raw, terms } = context.value
   if (
     field.value === 'search' ||
+    symbol === '^' ||
     term.or ||
     raw ||
     terms.length !== 1 ||
-    acceptedPrefix.value === valueStart
+    acceptedPrefix.value
   ) {
     return false
   }
@@ -352,16 +473,21 @@ const catalogue = computed(() => {
     dismissed.value ||
     composing.value ||
     pos < valueStart ||
-    invalidJoin.value
+    invalidJoin.value ||
+    awaitingJoinSpace.value
   ) {
     return
   }
   if (choosingMode.value && canExclude(field)) return
   return exactSource(context.value)
 })
-let suggestionTimer
+const suggestionTimer = ref()
+function clearSuggestionTimer() {
+  clearTimeout(suggestionTimer.value)
+  suggestionTimer.value = undefined
+}
 watch([catalogue, () => context.value.raw], ([source, raw], [previous]) => {
-  clearTimeout(suggestionTimer)
+  clearSuggestionTimer()
   if (previous !== source) previous?.cancel()
   if (!source || source.denied) return
   const { field } = context.value
@@ -373,10 +499,13 @@ watch([catalogue, () => context.value.raw], ([source, raw], [previous]) => {
   }
   if (!keyword) return source.load()
   source.cancel()
-  suggestionTimer = setTimeout(() => source.load(keyword), 250)
+  suggestionTimer.value = setTimeout(() => {
+    suggestionTimer.value = undefined
+    source.load(keyword)
+  }, 250)
 })
 onBeforeUnmount(() => {
-  clearTimeout(suggestionTimer)
+  clearSuggestionTimer()
   catalogue.value?.cancel()
 })
 
@@ -384,40 +513,52 @@ onBeforeUnmount(() => {
 // nodes that have not yet been expanded. Typing must not change the sidebar.
 let pending
 let lookupTimer
+const lookupDone = ref(false)
 function cancelLookup() {
   clearTimeout(lookupTimer)
-  pending?.abort()
+  pending?.controller.abort()
   pending = null
+  lookupDone.value = false
 }
-async function lookup(field, keyword) {
+// Enter may arrive during the debounce, during the request, or after it.
+// Keep one lookup for the current draft, including a completed empty result.
+function lookup(field, raw) {
+  const keyword = searchValue(field, raw)
+  if (pending?.search === field.search && pending.keyword === keyword) return pending.promise
   cancelLookup()
   const controller = new AbortController()
-  pending = controller
+  const promise = loadChoices(field, keyword, controller.signal)
+  pending = { controller, promise, keyword, search: field.search }
+  return promise
+}
+async function loadChoices(field, keyword, signal) {
   try {
-    const available = await field.search(keyword, controller.signal)
-    return available !== false && !controller.signal.aborted
+    const available = await field.search(keyword, signal)
+    if (signal.aborted) return false
+    lookupDone.value = true
+    return available !== false
   } catch {
-    if (!controller.signal.aborted) error.value = i18n.t('LoadFailed')
+    if (!signal.aborted) error.value = i18n.t('LoadFailed')
     return false
-  } finally {
-    if (pending === controller) cancelLookup()
   }
 }
 onBeforeUnmount(cancelLookup)
 watch([draft, caret, focused, dismissed, composing], () => {
   cancelLookup()
-  const { field, raw } = context.value
+  const { field, raw, pos, valueStart } = context.value
   if (
     !field.search ||
     invalidJoin.value ||
-    !raw ||
+    awaitingJoinSpace.value ||
+    pos < valueStart ||
     !focused.value ||
     dismissed.value ||
     composing.value ||
-    (!field.tree && choiceFor(field, raw))
+    (!field.tree && (!raw || choiceFor(field, raw)))
   ) {
     return
   }
+  if (!raw) return lookup(field, raw)
   lookupTimer = setTimeout(() => lookup(field, raw), 250)
 })
 
@@ -444,8 +585,8 @@ function canExclude(field) {
 }
 // Mirror the parser's repeat rule. An exact-only field already used in
 // this AND group cannot be added twice. OR siblings are independent.
-const singleUseKeys = computed(() => {
-  const used = new Set()
+const firstSingleUse = computed(() => {
+  const used = new Map()
   const { clauses } = parsed.value
   const { logic } = expressionLogic(parsed.value)
   if (!logic) return used
@@ -454,14 +595,23 @@ const singleUseKeys = computed(() => {
     const { block, inner, outer } = logic[i]
     if (start >= caret.value || inner === 'OR') continue
     if (outer === 'OR' && block !== context.value.block) continue
-    if (!canRepeat(field, mode)) used.add(field.value)
+    if (!canRepeat(field, mode) && !used.has(field.value)) used.set(field.value, start)
   }
   return used
 })
 
+// When editing a field, its own comparison is still available. Only an earlier
+// comparison in the same group can rule out a matching mode.
+function availableModes(field) {
+  const modes = matchingModes(field)
+  const first = firstSingleUse.value.get(field.value)
+  if (first == null || first >= context.value.start) return modes
+  return modes.filter(({ operator }) => canRepeat(field, operator))
+}
+
 function availableForAnd(field) {
   return (
-    !singleUseKeys.value.has(field.value) ||
+    !firstSingleUse.value.has(field.value) ||
     matchingModes(field).some(({ operator }) => canRepeat(field, operator))
   )
 }
@@ -470,70 +620,66 @@ function excludable(field) {
   if (!canExclude(field)) return false
   const reverse = props.schema.pairs.get(field.value)
   return (
-    !singleUseKeys.value.has(reverse) ||
+    !firstSingleUse.value.has(reverse) ||
     availableForAnd(props.schema.names.get(reverse.toLowerCase()))
   )
 }
 
-function excludeOption() {
-  return {
-    kind: 'join',
-    label: i18n.t('SearchJoinExclude'),
-    icon: 'action-remove',
-    value: 'EXCLUDE'
-  }
-}
-
-function fieldItems(word, previous, afterOr = false) {
-  const negative = word.startsWith('-')
-  const prefix = word.startsWith('^')
+function fieldItems(word, afterOr = false) {
+  // Chinese IMEs can emit a pair of dashes or ellipses in one keystroke.
+  const shortcutLength = /^(?:——|……)/u.test(word) ? 2 : 1
+  const first = matchSymbol(word.slice(0, shortcutLength))
+  const negative = first === '-'
+  const requestedSymbol = modeOrder.includes(first) ? first : undefined
   let available = props.schema.fields
   if (afterOr) {
-    available = previous.field.allowOr
-      ? available.filter((field) => field.allowOr)
-      : [previous.field]
-  } else if (previous && !negative) {
-    available = available.filter(availableForAnd)
+    const { field } = context.value
+    available = field.allowOr ? available.filter((item) => item.allowOr) : [field]
   }
-  if (negative) word = word.slice(1)
-  if (prefix) {
-    available = available.filter((field) =>
-      matchingModes(field).some((item) => item.symbol === '^')
-    )
-    word = word.slice(1)
-  }
+  if (negative || requestedSymbol) word = word.slice(shortcutLength)
+
   const items = []
-  let showExclude = false
+  const modes = new Map()
+  let exclude = false
   for (const field of available) {
+    const label = displayLabel(field)
     const reverse = props.schema.pairs.get(field.value)
-    const allowExclude =
-      !prefix &&
+    if (!matchesOption(word, label, field.value, negative ? reverse : undefined)) continue
+    const canNegate =
       excludable(field) &&
-      (!afterOr || (previous.field.allowOr && props.schema.byKey.get(reverse)?.allowOr))
-    if (negative && !allowExclude) continue
-    const item = {
+      (!afterOr || (context.value.field.allowOr && props.schema.byKey.get(reverse)?.allowOr))
+    if (negative && !canNegate) continue
+    if (!negative) {
+      const supported = availableModes(field)
+      if (!supported.length) continue
+      if (requestedSymbol && !supported.some((mode) => mode.symbol === requestedSymbol)) continue
+      // Collect shortcuts from the same eligible fields that typing a symbol would show.
+      if (!requestedSymbol) {
+        for (const mode of supported) modes.set(mode.symbol, mode)
+        if (canNegate) exclude = true
+      }
+    }
+    items.push({
       kind: 'field',
-      label: displayLabel(field),
+      label,
       value: negative ? reverse : field.value,
       icon: fieldIcon(field),
       description: field.helpText,
-      symbol: negative ? undefined : prefix ? '^' : field.defaultSymbol,
+      symbol: negative ? undefined : (requestedSymbol ?? field.defaultSymbol),
+      explicitMode: !!requestedSymbol,
+      shortcutLength,
       excluded: negative,
       afterOr
-    }
-    if (!matches(item, word)) continue
-    items.push(item)
-    if (allowExclude) showExclude = true
+    })
   }
-  if (!negative && showExclude) items.push(excludeOption())
-  return items
+  if (!modes.size && !exclude) return items
+  const filters = modeOptions([...modes.values()])
+  if (exclude) filters.push({ ...excludeMatch.value, value: '-' })
+  const at = context.value.pos - word.length
+  return items.concat(filters.map((item) => ({ ...item, kind: 'field-mode', at })))
 }
 
-function matches(item, word) {
-  return [item.value, item.label].some((value) =>
-    String(value).toLowerCase().includes(word.toLowerCase())
-  )
-}
+const joinIcons = { AND: 'search-and', OR: 'search-or' }
 
 const availableJoins = computed(() => {
   const { field, mode, pos, closeAt } = context.value
@@ -541,12 +687,13 @@ const availableJoins = computed(() => {
   const results = []
   if (
     required !== 'OR' &&
-    (props.schema.fields.some(availableForAnd) || canRepeat(props.schema.keyword, 'icontains'))
+    (props.schema.fields.some((item) => availableForAnd(item) || excludable(item)) ||
+      canRepeat(props.schema.keyword, 'icontains'))
   ) {
     results.push({
       kind: 'join',
       label: i18n.t('SearchJoinAnd'),
-      icon: 'search-and',
+      icon: joinIcons.AND,
       value: 'AND'
     })
   }
@@ -561,12 +708,9 @@ const availableJoins = computed(() => {
     results.push({
       kind: 'join',
       label: i18n.t('SearchJoinOr'),
-      icon: 'search-or',
+      icon: joinIcons.OR,
       value: 'OR'
     })
-  }
-  if (required !== 'OR' && props.schema.fields.some(excludable)) {
-    results.push(excludeOption())
   }
   return results
 })
@@ -583,6 +727,24 @@ const modeDescriptions = computed(() => ({
   startswith: i18n.t('SearchStartsWithPlaceholder')
 }))
 
+const modeOrder = [':', '^', '=']
+function modeOptions(modes) {
+  return modes
+    .map(({ operator, symbol }) => ({
+      operator,
+      label: modeLabels.value[operator],
+      value: symbol,
+      description: modeDescriptions.value[operator],
+      icon: matchIcons[operator]
+    }))
+    .sort((a, b) => modeOrder.indexOf(a.value) - modeOrder.indexOf(b.value))
+}
+
+const excludeMatch = computed(() => ({
+  label: i18n.t('SearchOperatorExcludeMatch'),
+  icon: matchIcons.exclude
+}))
+
 const exclusionOptions = computed(() => ({
   exact: {
     label: i18n.t('SearchOperatorExcludeEquals'),
@@ -594,37 +756,77 @@ const exclusionOptions = computed(() => ({
   }
 }))
 
+function supportedExclusions(field) {
+  return matchingModes(field).filter(({ operator }) => exclusionOptions.value[operator])
+}
+
 function exclusionModes(field, mode) {
-  if (!canExclude(field)) return []
+  if (field.exclude ? !canExclude(field) : !excludable(field)) return []
   const reverse = field.exclude
     ? field
     : props.schema.byKey.get(props.schema.pairs.get(field.value))
-  // The reverse filter can have different lookups from the positive field.
-  return matchingModes(reverse)
-    .filter(({ operator }) => exclusionOptions.value[operator])
-    .map(({ symbol, operator }) => ({
-      ...exclusionOptions.value[operator],
-      kind: 'mode',
-      field: reverse,
-      value: '!' + symbol,
-      symbol,
-      excluded: true,
-      selected: !!field.exclude && mode === operator
-    }))
+  // A positive field offers one exclusion action. Only ask for a second
+  // comparison if the reverse filter actually supports more than one.
+  const modes = supportedExclusions(reverse)
+  if (!modes.length) return []
+  if (!field.exclude || modes.length === 1) {
+    return [
+      {
+        ...excludeMatch.value,
+        kind: 'mode',
+        field: reverse,
+        value: '-',
+        symbol: modes[0].symbol,
+        excluded: true,
+        chooseComparison: modes.length > 1,
+        selected: !!field.exclude,
+        description: i18n.t('ListSearchTips.MatchNone')
+      }
+    ]
+  }
+  return modes.map(({ symbol, operator }) => ({
+    ...exclusionOptions.value[operator],
+    kind: 'mode',
+    field: reverse,
+    value: '!' + symbol,
+    symbol,
+    excluded: true,
+    selected: mode === operator
+  }))
 }
 
+const helpCommand = computed(() => ({
+  kind: 'command',
+  value: searchHelpCommand,
+  label: i18n.t('ListSearchTips.ViewHelp'),
+  run: openHelp
+}))
+const commands = computed(() => [helpCommand.value])
+// Only compare the whole, unquoted draft. Never normalize the user's actual search text.
+const commandText = computed(() => {
+  if (composing.value) return
+  const text = draft.value.trim()
+  if (/^[>＞]/u.test(text) && searchGuide.value) return text.normalize('NFKC')
+})
+const currentCommand = computed(
+  () => commandText.value && commands.value.find((item) => item.value === commandText.value)
+)
+
 const suggestions = computed(() => {
-  if (!focused.value || composing.value || dismissed.value || error.value) return []
-  if (hasOpenKeywordQuote(draft.value)) return []
+  if (!focused.value || composing.value || dismissed.value) return []
+  if (error.value) {
+    return searchGuide.value ? [{ ...helpCommand.value, icon: tabIcon('docs') }] : []
+  }
+  if (commandText.value === commandPrefix) return commands.value
+  if (currentCommand.value || hasOpenKeywordQuote(draft.value)) return []
   const { start, field, valueStart, raw, pos, end, mode, terms, term, closeAt } = context.value
   const keyword = field.value === 'search'
   if (pos < valueStart) return fieldItems(draft.value.slice(start, pos))
-  if (invalidJoin.value) return []
-  const startingField = keyword && terms.length === 1
-  const previous = startingField && parsed.value.clauses.findLast((clause) => clause.end < start)
+  if (invalidJoin.value || awaitingJoinSpace.value) return []
+  const startingField = keyword && (terms.length === 1 || (term === terms[0] && !raw))
   if (startingField && (!raw || !/\s/u.test(draft.value[pos - 1]))) {
     // Prefer a whole label such as “IP 地址” over treating IP as a keyword.
-    const matches = fieldItems(raw, previous)
+    const matches = fieldItems(raw)
     if (matches.length || !raw) return matches
   }
 
@@ -638,7 +840,9 @@ const suggestions = computed(() => {
       const joins = availableJoins.value.filter((item) =>
         item.value.startsWith(next[1].toUpperCase())
       )
-      const completed = draft.value.slice(0, at) + (closeAt === pos ? ')' : '')
+      // Validate the current group even while its closing parenthesis is still missing.
+      const insideGroup = context.value.block && (closeAt == null || closeAt === pos)
+      const completed = draft.value.slice(0, at) + (insideGroup ? ')' : '')
       if (joins.length && !parseExpression(completed, props.schema).error) {
         return joins.map((item) => ({ ...item, at }))
       }
@@ -651,11 +855,11 @@ const suggestions = computed(() => {
   let alternatives = []
   if (
     term.or &&
-    pos === end &&
-    acceptedPrefix.value !== term.start &&
+    (pos === end || pos === term.textStart) &&
+    acceptedPrefix.value?.end !== term.start &&
     (field.allowOr || (!keyword && canOr(field, mode)))
   ) {
-    const candidates = fieldItems(raw, context.value, true)
+    const candidates = fieldItems(raw, true)
     if (!raw || (candidates.length && !choiceFor(field, raw))) {
       if ((!isChoice(field) && !field.catalogue) || !canOr(field, mode)) return candidates
       alternatives = candidates
@@ -664,38 +868,33 @@ const suggestions = computed(() => {
   if (choosingMode.value) {
     const exclusions = exclusionModes(field, mode)
     if (field.exclude && exclusions.length) return exclusions
-    const modes = matchingModes(field)
+    const modes = availableModes(field)
     // Keep a manually typed colon editable, even for exact-only fields.
     // Selecting the suggested operator is the only action that rewrites it.
     if (
       exclusions.length ||
       (!isChoice(field) && (modes.length > 1 || context.value.symbol === ':'))
     ) {
-      const options = modes.map((item) => ({
+      const options = modeOptions(modes).map((item) => ({
+        ...item,
         kind: 'mode',
-        label: modeLabels.value[item.operator],
-        value: item.symbol,
-        description: modeDescriptions.value[item.operator],
-        selected: item.operator === mode,
         field,
-        icon: matchIcons[item.operator]
+        selected: item.operator === mode
       }))
-      options.push(...exclusions)
-      const order = [':', '!:', '!=', '^', '=']
-      return options.sort((a, b) => order.indexOf(a.value) - order.indexOf(b.value))
+      return options.concat(exclusions)
     }
   }
-  // Node choices are search results. Opening the field must not mirror the sidebar.
-  if (field.tree && !raw) return []
   const results = []
   const multiple = canOr(field, mode)
   const choices = field.children || (catalogue.value && field.candidates)
   if (choices?.length) {
+    const keyword = searchValue(field, raw)
     const complete = choiceFor(field, raw)
+    // Trailing spaces must not reopen a completed choice when no join is available.
     if (
       complete &&
       raw &&
-      pos === term.textStart + term.text.length &&
+      pos >= term.textStart + term.text.length &&
       !field.tree &&
       (!field.protocolPairs || raw === complete.label)
     ) {
@@ -714,11 +913,13 @@ const suggestions = computed(() => {
       const label = field.choiceNames.labels.get(String(child.value))
       if (field.tree) {
         if (
-          field.search ? child.keyword !== raw : !label.toLowerCase().includes(raw.toLowerCase())
+          field.search
+            ? child.keyword !== keyword
+            : !label.toLowerCase().includes(keyword.toLowerCase())
         ) {
           continue
         }
-      } else if (!field.catalogue && !complete && !matches({ value: child.value, label }, raw)) {
+      } else if (!field.catalogue && !complete && !matchesOption(raw, label, child.value)) {
         continue
       }
       results.push({
@@ -729,7 +930,7 @@ const suggestions = computed(() => {
         label,
         value: String(child.value),
         multiple,
-        description: field.tree ? child.path : undefined
+        path: field.tree ? child.path : undefined
       })
       if (field.tree && results.length >= SUGGESTION_LIMIT) break
     }
@@ -737,9 +938,14 @@ const suggestions = computed(() => {
   return results.concat(alternatives)
 })
 
-const keywordAction = computed(() =>
-  searchAction(draft.value, parsed.value, props.schema, syntax.value, caret.value)
+const canRetryLiteral = computed(
+  () => supportsLiteral.value && !!error.value && draftIssue.value === 'SearchInvalidExpression'
 )
+const inputShortcuts = computed(() => {
+  const shortcuts = ['/', 'Escape', clearSearchShortcut.aria]
+  if (supportsLiteral.value) shortcuts.push(literalSearchShortcut.aria)
+  return shortcuts.join(' ')
+})
 
 // Opening a menu under a stationary pointer must not intercept Enter.
 function pointOption(index, event) {
@@ -750,8 +956,12 @@ function pointOption(index, event) {
 
 const focusedIndex = computed(() => {
   if (active.value >= 0) return active.value
-  if (['mode', 'join'].includes(suggestions.value[pointed.value]?.kind)) return pointed.value
-  return suggestions.value.findIndex((item) => item.kind === 'mode' && item.selected)
+  if (['mode', 'join', 'command'].includes(suggestions.value[pointed.value]?.kind)) {
+    return pointed.value
+  }
+  return suggestions.value.findIndex(
+    (item) => (item.kind === 'command' && !error.value) || (item.kind === 'mode' && item.selected)
+  )
 })
 
 const enterItem = computed(() => suggestions.value[focusedIndex.value])
@@ -761,42 +971,382 @@ const menuSections = computed(() => {
     if (groups.at(-1)?.kind !== item.kind) groups.push({ kind: item.kind, offset, rows: [] })
     groups.at(-1).rows.push(item)
   }
-  return groups
+  return groups.map((group) => ({ ...group, tip: sectionTip(group) }))
+})
+// After OR, remaining values and other fields can share the menu. Keep each
+// title with its own rows rather than pinning the first title over both.
+const inlineHeadings = computed(() =>
+  menuSections.value.some((s) => s.offset && s.kind === 'field')
+)
+
+// The guide teaches the same syntax on every list. Build its sample tokens
+// directly so even a list without a Name field renders the same example.
+function guideExample(exampleParts) {
+  return { example: exampleParts.map((part) => part.text).join(''), exampleParts }
+}
+
+function matchTips(sample) {
+  const name = i18n.t('Name').trim()
+  const params = { value: sample }
+  return [
+    ['icontains', ':', i18n.t('ListSearchTips.ContainsExample', params)],
+    ['startswith', '^', i18n.t('ListSearchTips.PrefixExample', params)],
+    ['exact', '=', i18n.t('ListSearchTips.EqualsExample', params)],
+    ['exclude', '=', i18n.t('ListSearchTips.Exclude', params)]
+  ].map(([operator, symbol, value]) => {
+    const { prefix, separator } = fieldSyntax(symbol, operator === 'exclude')
+    const exampleParts = [
+      ...(prefix ? [{ type: 'operator', text: prefix }] : []),
+      { type: 'key', text: name },
+      { type: 'operator', text: separator },
+      { type: 'value', text: sample }
+    ]
+    return {
+      operator,
+      label: operator === 'exclude' ? excludeMatch.value.label : modeLabels.value[operator],
+      icon: matchIcons[operator],
+      ...guideExample(exampleParts),
+      value
+    }
+  })
+}
+
+// Describe the whole list, independently of the current draft's AND/OR restrictions.
+// Read only metadata here. A fetched page of names or nodes is not a list of fixed choices.
+function describeField(field) {
+  const modes = modeOptions(matchingModes(field))
+  const searchable = []
+  const choices = []
+  function addValues(source, label) {
+    if (source.tree || (source.catalogue && !source.catalogue.denied)) {
+      searchable.push(label)
+    } else if (source.children?.length) {
+      const names = source.children.map(({ value }) => source.choiceNames.labels.get(String(value)))
+      const text = searchFieldNames(names)
+      if (text && !choices.some((item) => item.text === text)) choices.push({ label, text })
+    }
+  }
+  const exact = modes.find(({ operator }) => operator === 'exact')
+  if (exact || field.children?.length) addValues(field, (exact ?? modes[0]).label)
+  const excludeKey = canExclude(field) ? props.schema.pairs.get(field.value) : undefined
+  if (excludeKey) {
+    const reverse = props.schema.byKey.get(excludeKey)
+    for (const { operator } of supportedExclusions(reverse)) {
+      const exclusion = exclusionOptions.value[operator]
+      modes.push(exclusion)
+      if (operator === 'exact' || reverse.children?.length) addValues(reverse, exclusion.label)
+    }
+  }
+  return {
+    label: displayLabel(field),
+    value: field.value,
+    excludeKey,
+    icon: fieldIcon(field),
+    modes,
+    choices,
+    lookup: searchable.length
+      ? i18n.t('ListSearchTips.FindCandidates', { modes: searchFieldNames(searchable) })
+      : ''
+  }
+}
+
+const fieldReference = computed(() => props.schema.fields.map(describeField))
+
+const searchGuide = computed(() => {
+  const fuzzy = supportsLiteral.value
+  const hasFields = props.schema.fields.length > 0
+  if (!hasFields && !fuzzy) return
+  const label =
+    hasFields && fuzzy
+      ? i18n.t('ListSearchTips.FilterOrSearch')
+      : hasFields
+        ? i18n.t('ListSearchTips.FilterByField')
+        : i18n.t('ListSearchTips.Fuzzy')
+  const single = []
+  if (fuzzy) {
+    const fields = searchFieldList(keywordFields.value)
+    single.push({
+      label: i18n.t('ListSearchTips.KeywordSearch'),
+      fieldList: fields.text ? fields : null,
+      value: fields.text
+        ? i18n.t('ListSearchTips.PressEnterWithFields', { fields: fields.text })
+        : i18n.t('ListSearchTips.PressEnter')
+    })
+  }
+  const sample = i18n.t('ListSearchTips.ExampleValue')
+  const matches = matchTips(sample)
+  matches[0].subsection = i18n.t('ListSearchTips.FieldMatching')
+  matches.at(-1).note = i18n.t('ListSearchTips.LookupCandidates')
+  const keyword = 'admin'
+  const combined = fuzzy &&
+    hasFields && {
+      ...guideExample([
+        { type: 'value', text: keyword },
+        { type: 'join', text: ' AND ' },
+        ...matches[0].exampleParts
+      ]),
+      value: i18n.t('ListSearchTips.CombinedRule', { keyword, value: sample })
+    }
+  single.push(
+    { label: i18n.t('ListSearchTips.FieldSearch'), value: i18n.t('ListSearchTips.ChooseField') },
+    ...matches
+  )
+  const multiple = [
+    {
+      label: i18n.t('ListSearchTips.AddCondition'),
+      intro: i18n.t('ListSearchTips.More'),
+      ...combined
+    },
+    {
+      subsection: i18n.t('ListSearchTips.LogicalOperators'),
+      join: true,
+      icon: joinIcons.AND,
+      label: i18n.t('SearchJoinAnd'),
+      value: i18n.t('ListSearchTips.MatchAll')
+    },
+    {
+      join: true,
+      icon: joinIcons.OR,
+      label: i18n.t('SearchJoinOr'),
+      value: i18n.t('ListSearchTips.MatchAny')
+    },
+    {
+      heading: true,
+      label: i18n.t('ListSearchTips.Grouping'),
+      example: '(A AND B) OR (C OR D) OR (E AND F)'
+    },
+    {
+      indented: true,
+      label: i18n.t('ListSearchTips.WithinGroup'),
+      value: i18n.t('ListSearchTips.WithinRule')
+    },
+    {
+      indented: true,
+      label: i18n.t('ListSearchTips.BetweenGroups'),
+      value: i18n.t('ListSearchTips.BetweenRule')
+    },
+    {
+      indented: true,
+      label: i18n.t('ListSearchTips.Nesting'),
+      value: i18n.t('ListSearchTips.NestingRule')
+    },
+    {
+      heading: true,
+      label: i18n.t('ListSearchTips.SeparateSearches'),
+      value: i18n.t('ListSearchTips.SeparateRule')
+    }
+  ]
+  const advanced = [
+    { label: i18n.t('ListSearchTips.FindField'), value: i18n.t('ListSearchTips.FilterFields') }
+  ]
+  if (fuzzy) {
+    advanced.push({
+      label: i18n.t('ListSearchTips.LiteralSearch'),
+      value: i18n.t('ListSearchTips.Literal'),
+      literalShortcut: i18n.t('ListSearchTips.LiteralShortcut', {
+        shortcut: literalSearchShortcut.aria
+      })
+    })
+  }
+  const sections = [
+    { id: 'single', title: i18n.t('ListSearchTips.SingleCondition'), rows: single },
+    { id: 'multiple', title: i18n.t('ListSearchTips.MultipleConditions'), rows: multiple },
+    { id: 'advanced', title: i18n.t('ListSearchTips.AdvancedActions'), rows: advanced }
+  ]
+  const shortcuts = {
+    commands: [
+      { command: commandPrefix, label: i18n.t('ListSearchTips.ListCommands') },
+      ...commands.value.map(({ value, label }) => ({ command: value, label }))
+    ],
+    focus: [
+      { keys: '/', label: i18n.t('ListSearchTips.FocusSearch') },
+      { keys: moreSearchShortcut.aria, label: i18n.t('MoreSearch') }
+    ],
+    selection: [
+      { keys: 'ArrowUp ArrowDown', label: i18n.t('ListSearchTips.MoveSelection') },
+      { keys: 'Enter', alternate: 'Tab', label: i18n.t('ListSearchTips.ChooseSuggestion') }
+    ],
+    search: [{ keys: 'Enter', label: i18n.t('ListSearchTips.RunSearch') }],
+    editing: [
+      { keys: clearSearchShortcut.aria, label: i18n.t('ListSearchTips.ClearInput') },
+      { keys: 'Escape', label: i18n.t('ListSearchTips.CloseMenu') }
+    ]
+  }
+  if (fuzzy) {
+    shortcuts.search.push({
+      keys: literalSearchShortcut.aria,
+      label: i18n.t('ListSearchTips.LiteralSearch')
+    })
+  }
+  const help = sections.map(({ title, rows }) => title + '\n' + describeRows(rows)).join('\n')
+  if (hasFields) sections.push({ id: 'fields', title: i18n.t('ListSearchTips.FieldReference') })
+  sections.push({ id: 'shortcuts', title: i18n.t('ListSearchTips.QuickCommands'), shortcuts })
+  return { label, help, sections, resourceTitle: props.resourceTitle }
 })
 
-const menuTip = computed(() => {
-  if (!focused.value || error.value) return
-  if (draft.value) {
-    const { field, mode, raw } = context.value
-    if (field.exclude && suggestions.value[0]?.kind === 'choice') {
-      return exclusionOptions.value[mode]
-    }
-    if (raw === '-' && suggestions.value.some((item) => item.kind === 'field' && item.excluded)) {
-      return { label: i18n.t('SearchOperatorExclude') }
-    }
-    return
+// Only syntax mentioned in the copy gets a color. A quoted phrase is one value.
+function descriptionParts(value, syntax = /("[^"]+"|'[^']+'|\b(?:AND|OR)\b|\B[:^=-]\B)/gu) {
+  return value.split(syntax).map((text, i) => {
+    if (i % 2 === 0) return { text }
+    if (text.length === 1) return { type: 'operator', text }
+    return { type: /^["']/u.test(text) ? 'value' : 'join', text }
+  })
+}
+
+// Tokenize only the examples when the guide opens, never on every keystroke.
+function prepareHelp(tip) {
+  const sections = tip.sections.map((section) => ({
+    ...section,
+    rows: section.rows?.map((row) => ({
+      ...row,
+      descriptionParts:
+        row.value && !row.fieldList && descriptionParts(row.example ? ' ' + row.value : row.value),
+      // The localized tip label can end with a colon. Only = and - are syntax here.
+      noteParts: row.note && descriptionParts(row.note, /(\B[=-]\B)/gu),
+      exampleParts:
+        row.exampleParts ??
+        (row.example &&
+          highlightedParts(row.example, tokenize(row.example, props.schema).highlights))
+    }))
+  }))
+  return { ...tip, sections }
+}
+
+function describeRows(rows) {
+  return rows
+    .map(({ subsection, label, intro, example, value, note, literalShortcut }) =>
+      [subsection, [label, intro, example, value, note, literalShortcut].filter(Boolean).join(' ')]
+        .filter(Boolean)
+        .join('\n')
+    )
+    .join('\n')
+}
+
+function detailedTip(label, details) {
+  return details.length ? { label, help: describeRows(details) } : { label }
+}
+
+function matchMenuTip(rows) {
+  const label = i18n.t('ListSearchTips.MatchType')
+  if (rows.length === 1) return { label }
+  const { field } = context.value
+  const sample = field.children?.[0]?.label || i18n.t('ListSearchTips.Value')
+  return detailedTip(
+    label,
+    rows.map((item) => ({
+      label: item.label,
+      icon: item.icon,
+      example:
+        fieldPrefix(field.value, item.symbol || item.value, displayLabel(field), item.excluded) +
+        quoteValue(String(sample))
+    }))
+  )
+}
+
+function joinMenuTip(rows) {
+  const descriptions = {
+    AND: i18n.t('ListSearchTips.MatchAll'),
+    OR: i18n.t('ListSearchTips.MatchAny')
   }
-  const { fields, keyword } = props.schema
-  if (keyword.operators.length) {
-    const label = fields.length ? i18n.t('ListSearchTips.Keyword') : i18n.t('ListSearchTips.Fuzzy')
-    const literal = i18n.t('ListSearchTips.Literal')
-    const help = availableJoins.value.length
-      ? i18n.t('ListSearchTips.Help', { more: i18n.t('ListSearchTips.More'), literal })
-      : literal
-    return { label, help }
+  const details = rows.map((item) => ({
+    join: true,
+    label: item.label,
+    value: descriptions[item.value]
+  }))
+  if (joinAtCaret(parsed.value, caret.value)) {
+    details.push({
+      label: i18n.t('ListSearchTips.Grouping'),
+      value: i18n.t('ListSearchTips.GroupRule')
+    })
+  }
+  return detailedTip(i18n.t('ListSearchTips.AddConditionTitle'), details)
+}
+
+const valueHints = computed(() => ({
+  icontains: i18n.t('ListSearchTips.EnterContains'),
+  startswith: i18n.t('ListSearchTips.EnterPrefix'),
+  exact: i18n.t('ListSearchTips.EnterEquals')
+}))
+
+function choiceMatchTip(field, mode) {
+  if (!field.exclude) return { label: valueHints.value[mode] }
+  if (mode === 'exact') return { label: i18n.t('ListSearchTips.ExcludeEqualsLookupTitle') }
+  return exclusionOptions.value[mode]
+}
+
+function choiceMenuTip() {
+  const { field, mode } = context.value
+  const tip = choiceMatchTip(field, mode)
+  if (field.tree) {
+    return {
+      ...tip,
+      help: i18n.t('ListSearchTips.NodeHelp'),
+      touchHelp: i18n.t('ListSearchTips.NodeTouchHelp')
+    }
+  }
+  if (canOr(field, mode)) return { ...tip, help: i18n.t('ListSearchTips.MultiValue') }
+  return tip
+}
+
+function sectionTip({ kind, rows }) {
+  if (kind === 'field-mode') return
+  if (kind === 'command') return { label: i18n.t('ListSearchTips.SelectCommand') }
+  if (kind === 'mode') return matchMenuTip(rows)
+  if (kind === 'choice') return choiceMenuTip()
+  if (kind === 'join') return joinMenuTip(rows)
+  if (rows[0].excluded) {
+    return {
+      label: i18n.t('ListSearchTips.ExcludeFields'),
+      help: i18n.t('ListSearchTips.ExcludeHelp')
+    }
+  }
+  const { field, raw } = context.value
+  if (raw && field.value === 'search' && !draftIssue.value) {
+    return { ...searchGuide.value, label: i18n.t('ListSearchTips.FilterOrPressEnter') }
+  }
+  return searchGuide.value
+}
+
+function emptyValueHint(field, mode) {
+  if (field.value === 'search') return
+  if (field.exclude) {
+    if (mode === 'exact') return i18n.t('ListSearchTips.EnterExcludeEquals')
+    return exclusionOptions.value[mode]?.label
+  }
+  if (matchingModes(field).some((item) => item.operator === mode)) return valueHints.value[mode]
+}
+
+const menuTip = computed(() => {
+  if (!focused.value || error.value || inlineHeadings.value) return
+  if (currentCommand.value) return currentCommand.value
+  if (menuSections.value.length) return menuSections.value[0].tip
+  if (!draft.value) return searchGuide.value
+  const { field, mode, term, raw, pos, valueStart, closeAt } = context.value
+  if (pos < valueStart || invalidJoin.value) return
+  if (awaitingJoinSpace.value) {
+    return { label: i18n.t('ListSearchTips.SpaceAfterJoin') }
+  }
+  // Keep the same title across the debounce and the request, before choices arrive.
+  if (catalogue.value && (suggestionTimer.value || catalogue.value.pending)) return choiceMenuTip()
+  if (field.tree && field.search && !lookupDone.value) return choiceMenuTip()
+  if (!term.text) {
+    const label = emptyValueHint(field, mode)
+    if (label) return { label }
+  }
+  if (field.tree && !raw) return { label: i18n.t('NodeFilterSearch') }
+  if (field.tree && !choiceFor(field, raw)) {
+    return { label: i18n.t('GlobalSearch.NoResults') }
   }
 
-  // A field-only search can add a second attribute or reuse a supported mode.
-  const [field] = fields
-  if (!field) return
-  const multiple =
-    fields.length > 1 ||
-    canExclude(field) ||
-    matchingModes(field).some(
-      ({ operator }) => canRepeat(field, operator) || canOr(field, operator)
-    )
-  const label = i18n.t('ListSearchTips.Field')
-  return { label, help: multiple ? i18n.t('ListSearchTips.More') : '' }
+  // A completed condition has no selectable row. Offer Space only when
+  // typing it here would actually open the list of logical operators.
+  if (!raw || (pos !== draft.value.length && pos !== closeAt) || draftIssue.value) return
+  const canAppend = availableJoins.value.length && !hasOpenKeywordQuote(draft.value)
+  return {
+    label: canAppend
+      ? i18n.t('ListSearchTips.SearchOrAppend')
+      : i18n.t('ListSearchTips.SubmitSearch')
+  }
 })
 
 const open = computed(
@@ -811,6 +1361,11 @@ watch(
   (value) => emit('interaction-change', value)
 )
 
+// Every heading in the same search controls one guide, including split menus.
+watch(open, (visible) => {
+  if (!visible) activeHelp.value = null
+})
+
 // A fresh result list starts at the top. Wait for the active row and the
 // final popover height before scrolling, including when ↑ reopens the menu.
 watch(suggestions, () => {
@@ -821,7 +1376,10 @@ watch(
   [active, () => position.value.visibility],
   () => {
     if (active.value < 0 || position.value.visibility !== 'visible') return
-    menu.value?.querySelector('.suggestion-scroll .is-active')?.scrollIntoView({ block: 'nearest' })
+    const list = menu.value?.querySelector('.suggestion-scroll')
+    if (!list) return
+    if (active.value === 0) list.scrollTop = 0
+    else list.querySelector('.is-active')?.scrollIntoView({ block: 'nearest' })
   },
   { flush: 'post' }
 )
@@ -842,6 +1400,7 @@ function updateCaret(show) {
 // for the previous selection while the mouse button is still down.
 let focusFrame
 function onEditorMouseDown() {
+  activeHelp.value = null
   if (!draft.value || focused.value || focusFrame != null) return
   focusFrame = requestAnimationFrame(onEditorClick)
 }
@@ -854,7 +1413,6 @@ onBeforeUnmount(cancelPendingFocus)
 function onEditorClick() {
   cancelPendingFocus()
   if (document.activeElement !== input.value) return
-  acceptedPrefix.value = -1
   onFocus()
 }
 function onFocus() {
@@ -864,11 +1422,13 @@ function onFocus() {
 }
 function onMenuMouseDown(event) {
   // Keep the caret for option clicks, but allow selecting text in a side hint.
-  if (!event.target.closest('.button-tooltip')) event.preventDefault()
+  if (!event.target.closest('.search-help-panel')) event.preventDefault()
 }
 function onBlur({ relatedTarget }) {
   cancelPendingFocus()
-  if (relatedTarget && (relatedTarget === menu.value || relatedTarget === input.value)) return
+  if (relatedTarget && (menu.value?.contains(relatedTarget) || relatedTarget === input.value)) {
+    return
+  }
   focused.value = false
   emit('blur')
 }
@@ -876,10 +1436,50 @@ function onCompositionEnd() {
   composing.value = false
   onInput()
 }
+function undoEmptyMatch(value, pos) {
+  const { start, valueStart, term } = context.value
+  if (pos !== valueStart || term.text) return false
+  const shortcut = acceptedPrefix.value?.match.shortcut
+  if (shortcut) {
+    replace(start, valueStart, shortcut)
+    return true
+  }
+  // Field first: keep its spelling and separator, then offer the modes again.
+  if (matchSymbol(value[start]) !== '^' || matchSymbol(value[pos - 1]) !== ':') return false
+  replace(start, valueStart, value.slice(start + 1, valueStart))
+  return true
+}
 function onBeforeInput(event) {
   const { value, selectionStart, selectionEnd } = event.target
   inputSelection = { start: selectionStart, end: selectionEnd }
-  if (event.isComposing || composing.value || !['(', '（'].includes(event.data)) return
+  if (event.isComposing || composing.value) return
+  if (
+    event.inputType === 'deleteContentBackward' &&
+    event.cancelable &&
+    selectionStart === selectionEnd &&
+    undoEmptyMatch(value, selectionStart)
+  ) {
+    event.preventDefault()
+    return
+  }
+  // A typed symbol selects a visible matching mode. Leave pasted text,
+  // replacement selections and symbols inside values to the native editor.
+  const symbol = matchSymbol(event.data)
+  if (
+    event.inputType === 'insertText' &&
+    event.cancelable &&
+    ['^', '=', ':', '-'].includes(symbol) &&
+    selectionStart === selectionEnd &&
+    selectionStart === context.value.valueStart &&
+    open.value
+  ) {
+    const mode = suggestions.value.find((item) => item.kind === 'mode' && item.value === symbol)
+    if (mode) {
+      event.preventDefault()
+      return choose(mode)
+    }
+  }
+  if (!['(', '（'].includes(event.data)) return
   const proposed = value.slice(0, selectionStart) + event.data + value.slice(selectionEnd)
   if (tokenizeDraft(proposed).error !== 'SearchNestedGroup') return
   event.preventDefault()
@@ -888,6 +1488,7 @@ function onBeforeInput(event) {
 }
 function onInput() {
   const editor = input.value
+  const previousCommand = currentCommand.value
   syntax.value = trackInput(
     syntax.value,
     draft.value,
@@ -898,7 +1499,8 @@ function onInput() {
   inputSelection = null
   draft.value = editor.value
   // A hand-typed separator may still need its matching mode confirmed.
-  typedPrefix.value = editor.selectionStart === editor.value.length && /[:：=]$/u.test(editor.value)
+  typedPrefix.value =
+    editor.selectionStart === editor.value.length && /[:：=＝]$/u.test(editor.value)
   if (!composing.value) {
     const { selectionStart, selectionEnd } = editor
     let from = selectionStart
@@ -919,9 +1521,7 @@ function onInput() {
     }
     const { text, start, end, edits } = groupDraft(draft.value, parsed.value, from, to)
     for (const [at, inserted] of edits || []) {
-      const spans = replaceSyntax(syntax.value, at, at, inserted.length)
-      spans.push({ start: at, end: at + inserted.length, automatic: true })
-      syntax.value = spans.sort((a, b) => a.start - b.start)
+      syntax.value = replaceSyntax(syntax.value, at, at, inserted.length)
     }
     draft.value = text
     if (editor.value !== draft.value) {
@@ -929,13 +1529,15 @@ function onInput() {
       editor.setSelectionRange(start, end)
     }
   }
-  acceptedPrefix.value = -1
   error.value =
     !composing.value && parsed.value.error === 'SearchNestedGroup'
       ? i18n.t('SearchNestedGroup')
       : ''
   if (!draft.value) setEditing(null)
   updateCaret(true)
+  // Preview only the guide. Other commands must wait for an explicit selection.
+  if (currentCommand.value === helpCommand.value) openHelp()
+  else if (previousCommand === helpCommand.value) activeHelp.value = null
 }
 
 function setEditing(group) {
@@ -944,10 +1546,29 @@ function setEditing(group) {
 }
 function write(text, pos = text.length) {
   typedPrefix.value = false
-  const grouped = groupDraft(text, tokenizeDraft(text), pos)
+  const tokens = tokenizeDraft(text)
+  // A selection confirms only parsed operators, never punctuation inside a value.
+  for (const { type, start } of tokens.highlights) {
+    if (type !== 'operator') continue
+    const symbol = matchSymbol(text[start])
+    if (symbol !== text[start]) text = text.slice(0, start) + symbol + text.slice(start + 1)
+  }
+  const grouped = groupDraft(text, tokens, pos)
+  const previous = draft.value
   draft.value = grouped.text
   pos = grouped.start
-  syntax.value = confirmedSyntax(draft.value, parsed.value, pos)
+  // Choosing a value or another field must not forget earlier shortcut choices.
+  const matches = trackInput(
+    syntax.value.filter((span) => span.match),
+    previous,
+    draft.value,
+    pos
+  )
+  syntax.value = confirmedSyntax(draft.value, parsed.value)
+  for (const { start, end, match } of matches) {
+    const span = syntax.value.find((item) => item.start === start && item.end === end)
+    if (span) span.match = match
+  }
   inputSelection = null
   input.value.value = draft.value
   input.value.focus({ preventScroll: true })
@@ -964,23 +1585,41 @@ function appendClause(at, pos, join) {
   // Keep the closing bracket on the same side of the caret. Only a user
   // who moves past it (ArrowRight or ')') starts a sibling group.
   const before = draft.value.slice(0, at).trimEnd()
-  const next = before + ' ' + (join === 'EXCLUDE' ? 'AND -' : join + ' ')
+  const next = before + ' ' + join + ' '
   write(next + draft.value.slice(pos), next.length)
 }
 
+function acceptMode(shortcut) {
+  const span = syntax.value.find((item) => item.end === caret.value)
+  if (span) span.match = { shortcut }
+}
+
 function choose(item) {
-  const { start, valueStart, term, end, pos } = context.value
-  acceptedPrefix.value = -1
+  if (item.kind === 'command') {
+    // The error's help row is an action on the existing draft, not a typed command.
+    if (error.value) return toggleHelp()
+    reset(true)
+    return item.run()
+  }
+  const { start, valueStart, term, pos } = context.value
+  if (item.kind === 'field-mode') {
+    // Prefix only the current field filter. Keep the rest of the expression intact.
+    return replace(item.at, Math.max(pos, valueStart), item.value + draft.value.slice(item.at, pos))
+  }
   if (item.kind === 'field') {
     const prefix = fieldPrefix(item.value, item.symbol, item.label, item.excluded)
     if (item.afterOr) {
       const gap = context.value.openAt === term.start - 1 ? '' : ' '
       replace(term.start, pos, gap + prefix)
     } else {
-      const rangeEnd = start === valueStart ? end : valueStart
+      // Complete only the typed prefix. At the start of a keyword the entire
+      // value, including any space before a following condition, stays intact.
+      const rangeEnd = start === valueStart ? Math.max(start, pos) : valueStart
       const gap = start === valueStart && start > 0 && context.value.openAt == null ? ' ' : ''
       replace(start, rangeEnd, gap + prefix)
     }
+    if (item.explicitMode) acceptMode(item.symbol)
+    if (item.excluded && matchingModes(context.value.field).length === 1) acceptMode('-')
   } else if (item.kind === 'mode') {
     const prefix = fieldPrefix(
       item.field.value,
@@ -988,10 +1627,11 @@ function choose(item) {
       item.field.displayName ? item.field.label : undefined,
       item.excluded
     )
-    acceptedPrefix.value = start + prefix.length
     replace(start, valueStart, prefix)
+    if (!item.chooseComparison) acceptMode()
   } else if (item.kind === 'choice') {
-    context.value.field.catalogue?.remember(item)
+    const { field } = context.value
+    field.catalogue?.remember(item)
     // Replace just the value at the caret. Only an explicit OR or comma
     // starts another value, and a new selection never toggles an old one.
     const space =
@@ -999,10 +1639,8 @@ function choose(item) {
         ? ' '
         : draft.value.slice(term.start, term.textStart)
     replace(term.start, term.textStart + term.text.length, space + quoteValue(item.label))
-  } else if (item.value === 'EXCLUDE' && item.at == null) {
-    // Negate the field being filtered, preserving its prefix and any preceding join.
-    const from = term.or ? term.start : start
-    replace(from, pos, draft.value.slice(from, pos).replace(/^\s*/u, '$&-'))
+    // Keep the chosen ID, even if the display name was disambiguated with "(2)".
+    if (field.tree) dismissed.value = true
   } else {
     appendClause(item.at, pos, item.value)
   }
@@ -1026,16 +1664,20 @@ function confirmSelection() {
   return item ? choose(item) : submit()
 }
 
-function dismissMenu() {
+function dismissMenu({ keepFocus = false } = {}) {
+  // Restore focus from the help panel before dismissing, since focus reopens suggestions.
+  if (keepFocus) input.value.focus({ preventScroll: true })
   active.value = pointed.value = -1
   dismissed.value = true
-  input.value.blur()
-  menu.value?.blur()
+  if (!keepFocus) {
+    input.value.blur()
+    menu.value?.blur()
+  }
 }
 
 function onKey(event) {
   // Keep native keyboard activation on the submit and clear buttons.
-  if (event.target !== input.value && event.target !== menu.value) return
+  if (event.target !== input.value && event.currentTarget !== menu.value) return
   if (composing.value || event.isComposing || event.keyCode === 229) return
   const { key } = event
   if (
@@ -1051,7 +1693,8 @@ function onKey(event) {
   if (key === 'Escape') {
     event.preventDefault()
     event.stopPropagation()
-    return dismissMenu()
+    if (!event.repeat) dismissMenu({ keepFocus: open.value })
+    return
   }
   if (key === 'ArrowDown' || key === 'ArrowUp') {
     dismissed.value = false
@@ -1064,8 +1707,10 @@ function onKey(event) {
     event.preventDefault()
     event.stopPropagation()
     if (event.repeat) return
-    if (literalSearchShortcut.matches(event) && keywordAction.value) {
-      return submit(keywordAction.value.value)
+    if (literalSearchShortcut.matches(event) && supportsLiteral.value) {
+      // Quote the entire visible draft, even when the menu has a highlighted suggestion.
+      if (draft.value.trim()) return submit(JSON.stringify(draft.value))
+      return
     }
     return confirmSelection()
   }
@@ -1082,7 +1727,7 @@ function reset(show = focused.value) {
   inputSelection = null
   typedPrefix.value = false
   caret.value = scroll.value = 0
-  acceptedPrefix.value = active.value = pointed.value = -1
+  active.value = pointed.value = -1
   dismissed.value = !show
   if (show) write('')
 }
@@ -1103,6 +1748,7 @@ function edit(conditions, group) {
 async function submit(text = draft.value) {
   if (composing.value) return
   focus()
+  if (text === draft.value && currentCommand.value) return choose(currentCommand.value)
   if (!text.trim()) return
   // A pasted expression can be submitted before its display names have
   // resolved. Reuse any in-flight requests and ignore a superseded draft.
@@ -1124,7 +1770,7 @@ async function submit(text = draft.value) {
       }
     }
     if (missing.size) {
-      clearTimeout(suggestionTimer)
+      clearSuggestionTimer()
       const current = (source) =>
         draft.value === text &&
         !dismissed.value &&
@@ -1156,6 +1802,16 @@ async function submit(text = draft.value) {
   }
   if (result.error) {
     const field = result.field
+    // A partial node name filters the choices. Only a resolved node can be submitted.
+    if (
+      field?.tree &&
+      context.value.field.tree &&
+      (result.error === 'SearchInvalidChoice' ||
+        (result.error === 'SearchInvalidExpression' && !context.value.raw))
+    ) {
+      if (suggestions.value[0]?.kind === 'choice') active.value = 0
+      return
+    }
     const label = field && field.value !== 'search' && displayLabel(field)
     if (result.error === 'SearchInvalidChoice') {
       error.value = i18n.t('SearchInvalidFieldChoice', { field: label })
@@ -1200,27 +1856,54 @@ function textLeft(pos) {
   return range.getBoundingClientRect().left
 }
 
-function menuMaxHeight(panel, availableHeight) {
-  const limit = Math.max(0, Math.min(320, availableHeight))
+function menuMaxHeight(panel, availableHeight, stackedHelpHeight) {
+  let limit = Math.max(0, Math.min(320, availableHeight))
   const list = panel.querySelector('.suggestion-scroll')
   const rowHeight = list?.querySelector('.suggestion')?.offsetHeight
   if (!rowHeight) return limit
 
-  // Keep the same number of whole rows as dividers scroll into view.
+  // Count only complete rows, including any dividers and titles in the scroll area.
   const fixedHeight = panel.offsetHeight - list.offsetHeight
-  const dividers = list.querySelectorAll('.suggestion-group + .suggestion-group')
-  const gap = dividers.length ? parseFloat(getComputedStyle(dividers[0]).paddingTop) : 0
-  const rows = Math.floor((limit - fixedHeight - dividers.length * gap) / rowHeight)
+  if (stackedHelpHeight) {
+    // Keep up to three options reachable when the full guide needs the space.
+    const reserve = Math.min(limit, availableHeight / 2, fixedHeight + 3 * rowHeight)
+    limit = Math.min(limit, Math.max(reserve, availableHeight - stackedHelpHeight))
+  }
+  const groups = list.querySelectorAll('.suggestion-group')
+  const extras = Array.from(groups, (group) => ({
+    group,
+    size:
+      Number.parseFloat(getComputedStyle(group).paddingTop) +
+      (group.querySelector('.search-tip')?.offsetHeight || 0)
+  }))
+  const extraHeight = extras.reduce((sum, item) => sum + item.size, 0)
+  const rows = Math.floor((limit - fixedHeight - extraHeight) / rowHeight)
   if (rows < 1) return limit
 
   let height = rows * rowHeight
   const top = list.getBoundingClientRect().top
-  for (const group of dividers) {
+  for (const { group, size } of extras) {
     const offset = group.getBoundingClientRect().top - top
     if (offset >= height) break
-    if (offset + gap > 0) height += gap
+    if (offset + size > 0) height += size
   }
   return fixedHeight + height
+}
+
+// Scrolling past a heading changes the available number of pixels. Keep the
+// last row in view when the viewport shrinks after keyboard navigation.
+function fitMenuHeight(panel, availableHeight, stackedHelpHeight) {
+  const height = menuMaxHeight(panel, availableHeight, stackedHelpHeight) + 'px'
+  if (panel.style.maxHeight === height) return
+  const list = panel.querySelector('.suggestion-scroll')
+  const row = active.value >= 0 && list?.querySelector('.is-active')
+  const atBottom =
+    list?.scrollTop > 0 && list.scrollTop + list.clientHeight >= list.scrollHeight - 1
+  const aligned =
+    row && Math.abs(row.getBoundingClientRect().bottom - list.getBoundingClientRect().bottom) < 1
+  panel.style.maxHeight = height
+  if (atBottom) list.scrollTop = list.scrollHeight
+  else if (aligned) row.scrollIntoView({ block: 'nearest' })
 }
 
 // Native scrolling can run before the clear button appears, or reset on blur.
@@ -1258,8 +1941,7 @@ watch(
     // Anchor to the visible control, including its attached filter button.
     const reference =
       root.value.closest('.action-search') || root.value.closest('.auto-data-search') || root.value
-    const zIndex = nextZIndex()
-    position.value = { visibility: 'hidden', zIndex }
+    position.value = { visibility: 'hidden', zIndex: nextZIndex() }
     const reposition = async () => {
       // Keep initial field filtering still. Recompute from the caret on edits
       // so removing a field separator or a space restores the original anchor.
@@ -1270,59 +1952,78 @@ watch(
         const box = input.value.getBoundingClientRect()
         left = Math.max(box.left, Math.min(textLeft(pos), box.right))
       }
+      const gap = 4
       const { x, y, placement, middlewareData } = await computePosition(reference, panel, {
         strategy: 'fixed',
         placement: 'bottom-start',
         middleware: [
           offset(({ rects }) => ({
-            mainAxis: 4,
+            mainAxis: gap,
             crossAxis: left == null ? 0 : left - rects.reference.x
           })),
           flip({ padding: 8, crossAxis: false, flipAlignment: false }),
-          size({
-            padding: 8,
-            apply({ availableWidth, availableHeight }) {
-              panel.style.setProperty('--field-menu-space', availableWidth + 'px')
-              panel.style.maxHeight = menuMaxHeight(panel, availableHeight) + 'px'
-            }
-          }),
           shift({
             padding: 8,
             boundary: props.alignFieldMenuRight && left != null ? reference : undefined
+          }),
+          size({
+            padding: 8,
+            apply(state) {
+              panel.style.setProperty('--field-menu-space', state.availableWidth + 'px')
+              const stackedHelpHeight = helpPanel.value?.place(state, gap)
+              const limit = Math.min(
+                state.availableHeight,
+                pinnedStack.value?.menuHeight ?? Infinity
+              )
+              fitMenuHeight(panel, limit, stackedHelpHeight)
+            }
           }),
           hide()
         ]
       })
       if (panel !== menu.value) return
       panel.dataset.tooltipExtend = placement.split('-')[0]
+      // When the list opens upward, keep its help below it and clear of the input.
+      const pinnedLift = pinnedStack.value?.above ? pinnedStack.value.guideHeight + gap : 0
+      const lift = placement.startsWith('top')
+        ? (helpPanel.value?.belowHeight(gap) ?? pinnedLift)
+        : 0
+      const top = y - lift
+      const menuLeft = pinnedPanel.value?.menuLeft(x, top, panel, gap) ?? x
       position.value = {
-        zIndex,
-        left: x + 'px',
-        top: y + 'px',
+        zIndex: position.value.zIndex,
+        left: menuLeft + 'px',
+        top: top + 'px',
         visibility: middlewareData.hide?.referenceHidden ? 'hidden' : 'visible'
       }
     }
-    // Defer size changes outside ResizeObserver to avoid a loop in WebKit.
     let frame
+    function updatePosition() {
+      if (menu.value !== panel) return
+      reposition().catch((error) => {
+        if (menu.value !== panel) return
+        dismissed.value = true
+        console.warn('Could not position search suggestions', error)
+      })
+    }
+    // Defer observer-driven size changes to avoid resize loops in WebKit.
     function schedulePosition() {
       if (frame != null) return
       frame = requestAnimationFrame(() => {
         frame = null
-        if (menu.value !== panel) return
-        reposition().catch((error) => {
-          if (menu.value !== panel) return
-          dismissed.value = true
-          console.warn('Could not position search suggestions', error)
-        })
+        updatePosition()
       })
     }
-    // Both the caret and the painted text can move without resizing the input.
+    // Move the menu in the same render as the new rows. Waiting a frame here
+    // would flash the match menu at the previous field menu's position.
     const rowGroups = () => menuSections.value.map((group) => group.rows.length).join(',')
-    onCleanup(
-      watch([draft, caret, scroll, menuTip, rowGroups], schedulePosition, { flush: 'post' })
-    )
-    panel.addEventListener('scroll', schedulePosition, true)
-    onCleanup(() => panel.removeEventListener('scroll', schedulePosition, true))
+    onCleanup(watch([draft, caret, menuTip, rowGroups], updatePosition, { flush: 'post' }))
+    onCleanup(watch([scroll, activeHelp, pinnedStack], schedulePosition, { flush: 'post' }))
+    function onScroll(event) {
+      if (event.target.matches('.suggestion-scroll')) schedulePosition()
+    }
+    panel.addEventListener('scroll', onScroll, true)
+    onCleanup(() => panel.removeEventListener('scroll', onScroll, true))
     onCleanup(autoUpdate(reference, panel, schedulePosition))
     onCleanup(() => cancelAnimationFrame(frame))
   },
@@ -1457,42 +2158,31 @@ $compact-width: 190px;
 }
 .tag-search-field-popper {
   @include menu.colors;
-  @include syntax.join-palette;
+  @include syntax.operator-palette;
   @include menu.panel;
   $row-inset: 4px;
   $icon-width: 14px;
   $label-gap: 10px;
   $divider-gap: 4px;
   $divider-height: 2 * $divider-gap + 1px;
+  $extra-width: 50px;
   position: fixed;
   display: flex;
   flex-direction: column;
+  // Include breathing room in max-content sizing, then let the rows fill it.
   padding: menu.$padding-y menu.$padding-x;
+  padding-inline-end: menu.$padding-x + $extra-width;
   width: max-content;
-  min-width: min(var(--field-menu-width, 132px), 100vw - 16px);
-  max-width: min(350px, var(--field-menu-space, calc(100vw - 16px)));
+  min-width: min(var(--field-menu-width, 132px) + $extra-width, 100vw - 16px);
+  max-width: min(350px + $extra-width, var(--field-menu-space, calc(100vw - 16px)));
   color: var(--dropdown-text-color);
   font-size: menu.$font-size;
-  .search-tip {
-    $help-size: 24px;
-    flex: none;
-    padding: 4px $row-inset;
-    color: color-mix(in srgb, var(--dropdown-muted-color) 88%, var(--el-bg-color-overlay));
-    font-size: 11px;
-    line-height: 18px;
-    white-space: normal;
-    word-break: normal;
-    overflow-wrap: anywhere;
-    // Reserve the help button's space on the last line so it wraps with the text.
-    > span:not(:only-child) {
-      padding-inline-end: $help-size;
-    }
-    .page-help-toggle {
-      margin-inline-start: -$help-size;
-      margin-block: -3px;
-      vertical-align: top;
-      --page-help-color: var(--color-info);
-    }
+  // Floating hints are mounted here too, but size themselves to their text.
+  > .search-tip,
+  > .search-error,
+  > .literal-retry,
+  > .suggestion-scroll {
+    width: calc(100% + $extra-width);
   }
   .suggestion-scroll {
     min-height: 0;
@@ -1508,26 +2198,65 @@ $compact-width: 190px;
     grid-template-columns: minmax(0, 1fr) fit-content(54%);
     grid-auto-rows: max-content;
     column-gap: 8px;
+    > .search-tip {
+      grid-column: 1 / -1;
+    }
   }
   .join-options {
     color: var(--search-join);
   }
+  .mode-options {
+    color: var(--search-operator);
+  }
+  // Keep the divider inside the measured heading so the menu ends on a full row.
+  .search-tip:has(+ :is(.suggestion-scroll, .suggestion)),
+  .search-error:has(+ .suggestion-scroll),
+  .suggestion-scroll + .literal-retry,
   .suggestion-group + .suggestion-group {
     position: relative;
-    padding-top: $divider-height;
     &::after {
       content: '';
       position: absolute;
-      inset: $divider-gap 0 auto;
+      inset: auto 0 $divider-gap;
       height: 1px;
       background: var(--el-border-color-light);
       pointer-events: none;
     }
   }
+  > .search-tip:has(+ .suggestion-scroll),
+  .suggestion-group > .search-tip {
+    padding-bottom: menu.$padding-y + $divider-height;
+  }
+  .suggestion-scroll + .literal-retry::after,
+  .suggestion-group + .suggestion-group::after {
+    inset-block: $divider-gap auto;
+  }
+  .suggestion-group + .suggestion-group {
+    padding-top: $divider-height;
+  }
   .search-error {
     padding: $row-inset;
     line-height: 18px;
     color: var(--el-color-danger);
+    &:has(+ .suggestion-scroll) {
+      padding-bottom: $row-inset + $divider-height;
+    }
+  }
+  > .literal-retry {
+    @include menu.heading($row-inset);
+    padding-block: $row-inset;
+    display: flex;
+    align-items: flex-start;
+    gap: $label-gap;
+    color: var(--dropdown-muted-color);
+    > .svg-icon {
+      flex: none;
+      font-size: $icon-width;
+      margin-top: 3px;
+    }
+  }
+  .suggestion-scroll + .literal-retry {
+    padding-top: $row-inset + $divider-height;
   }
   &:not(.is-keyboard):not(.is-operator) .suggestion-group:not(.join-options) .suggestion:hover {
     background: var(--dropdown-item-bg);
@@ -1569,8 +2298,15 @@ $compact-width: 190px;
       flex: none;
       font-size: $icon-width;
       color: inherit;
+      &.command-symbol {
+        width: $icon-width;
+        text-align: center;
+        font-weight: 600;
+        color: var(--dropdown-muted-color);
+      }
       &.field-icon,
-      &.choice-icon {
+      &.choice-icon,
+      &.command-icon {
         color: var(--dropdown-muted-color);
       }
     }

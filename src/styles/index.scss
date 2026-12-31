@@ -349,13 +349,16 @@ textarea {
     vertical-align: top;
     margin-inline-start: 8px;
   }
+}
 
+.button-tooltip,
+.el-popper.is-dark.table-overflow-tooltip {
   > .button-tooltip__details {
     display: grid;
     grid-template-columns: fit-content(40%) minmax(0, 1fr);
     gap: 2px 8px;
 
-    > span:nth-child(odd) {
+    > span:nth-of-type(odd) {
       grid-column: 1;
       opacity: 0.72;
       font-size: 11px;
@@ -384,7 +387,9 @@ textarea {
       white-space: nowrap;
     }
   }
+}
 
+.button-tooltip {
   &[popover] {
     margin: 0;
     border: 0;
@@ -410,11 +415,11 @@ textarea {
   &[data-side='left']::before {
     inset: 0 -4px 0 100%;
   }
+}
 
-  html.dark & {
-    background: var(--el-text-color-primary);
-    color: var(--el-bg-color);
-  }
+html.dark .button-tooltip {
+  background: var(--el-text-color-primary);
+  color: var(--el-bg-color);
 }
 
 // 文字提示相关

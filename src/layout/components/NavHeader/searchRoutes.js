@@ -129,10 +129,11 @@ export function filterSearchRoutes(routes, query, limit = MAX_ROUTE_SUGGESTIONS)
   const terms = keyword.split(/\s+/)
   const matches = []
   for (const route of routes || []) {
-    const labels = [route.menuTitle, route.title]
+    // Search localized titles and the stable identifiers behind pages and commands.
+    const labels = [route.menuTitle, route.title, route.name, route.value ?? route.id]
       .filter(Boolean)
-      .map((title) => title.toLowerCase())
-    const text = [...labels, route.breadcrumb, route.name, route.path].join(' ').toLowerCase()
+      .map((label) => String(label).toLowerCase())
+    const text = [...labels, route.breadcrumb, route.path].join(' ').toLowerCase()
     if (!terms.every((term) => text.includes(term))) continue
     // Keep the sidebar order for ties, with exact menu names ahead of path-only matches.
     let rank = 3

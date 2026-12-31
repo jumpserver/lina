@@ -121,6 +121,14 @@ function validKeyword(text) {
     )
 }
 
+function matchingFields(fields, value) {
+  const partial = value.toLowerCase()
+  return fields.filter(
+    (field) =>
+      field.label.toLowerCase().includes(partial) || field.value.toLowerCase().includes(partial)
+  )
+}
+
 // Share list-search token boundaries, labels and colors. Only the explicitly
 // supported AND subset can produce a request, including for pasted expressions.
 export function resourceExpression({ prefix, expression, editing }, schema, t) {
@@ -152,10 +160,7 @@ export function resourceExpression({ prefix, expression, editing }, schema, t) {
       if (!value || (!quoted && !validKeyword(term.text))) return invalid
       if (clause !== clauses[0]) {
         // A partial field label after AND is a suggestion, never a standalone query.
-        const partial = value.toLowerCase()
-        const fields = schema.fields.filter(
-          (f) => f.label.toLowerCase().includes(partial) || f.value.includes(partial)
-        )
+        const fields = matchingFields(schema.fields, value)
         if (clause !== clauses.at(-1) || !fields.length) return invalid
         return {
           parts,
@@ -185,5 +190,11 @@ export function resourceExpression({ prefix, expression, editing }, schema, t) {
   if (filters.length < maxFilters && /\s$/.test(expression)) {
     return { parts, fields: schema.fields, suggest: prefix + expression.trimEnd() + ' AND ' }
   }
-  return { parts, keyword, filters, values, ready: true }
+  const result = { parts, keyword, filters, values, ready: true }
+  // A first word can be both a field prefix and a resource keyword. Keep both results.
+  if (keyword && !filters.length && quotedInput(expression) === undefined) {
+    const fields = matchingFields(schema.fields, keyword)
+    if (fields.length) return { ...result, fields, suggest: prefix }
+  }
+  return result
 }

@@ -663,7 +663,12 @@ export default {
     async searchFilterNodes(keyword, signal) {
       const tree = this.filterTree
       const search = tree?.search || tree?.treeSetting?.search
-      if (!search || !keyword) return
+      if (!search) return
+      if (!keyword) {
+        // The search API requires a keyword. Never expand the sidebar to preview nodes.
+        this.nodeMatches = nodeSearchResults(tree.getNodes?.() || [], '', SUGGESTION_LIMIT)
+        return
+      }
       // Only the optional field lookup is silent. Restoring a saved tree
       // selection still needs its original range to resolve duplicate names.
       const restoring = this.nodeRestore?.signal === signal

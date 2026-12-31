@@ -96,7 +96,7 @@ import { getAssetUrl } from '@/utils/assets'
 import { getCurrentThemeOption, getThemeOptions } from '@/utils/theme/mode'
 import HeaderDropdown from './HeaderDropdown.vue'
 import AccountSubmenu from './AccountSubmenu.vue'
-import { getI18nLocale, getLangCode } from '@/i18n/utils'
+import { currentLanguage, switchLanguage } from './languageOptions'
 
 export default {
   name: 'AccountDropdown',
@@ -120,8 +120,7 @@ export default {
       }))
     },
     currentLanguage() {
-      const codes = this.languageOptions.map((item) => item.value)
-      return [getLangCode(true), getI18nLocale()].find((code) => codes.includes(code)) || 'en'
+      return currentLanguage(this.publicSettings.LANGUAGES || [])
     },
     themeOptions() {
       return getThemeOptions(this.$t)
@@ -162,9 +161,7 @@ export default {
     },
     changeLanguage(code, keyboard) {
       this.closeMenu(keyboard)
-      this.$axios.get(`/core/i18n/${code}/`).finally(() => {
-        window.location.reload()
-      })
+      return switchLanguage(code)
     },
     changeTheme(mode, keyboard) {
       this.$store.dispatch('settings/setThemeMode', mode)

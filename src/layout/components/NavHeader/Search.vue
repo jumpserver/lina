@@ -261,7 +261,7 @@
               type="button"
               class="item"
               :class="{
-                'help-item': item.query && item.kind !== 'org-picker',
+                'help-item': item.query && item.kind !== 'command-picker',
                 'resource-type': item.kind === 'resource-type' || item.kind === 'resource-field'
               }"
               role="option"
@@ -270,7 +270,7 @@
               @mousedown.prevent
               @click="selectResult(item.kind, item, $event.detail === 0)"
             >
-              <template v-if="item.query && item.kind !== 'org-picker'">
+              <template v-if="item.query && item.kind !== 'command-picker'">
                 <Icon v-if="item.icon" :icon="item.icon" class="icon" aria-hidden="true" />
                 <span><ResultText :text="item.title" :pattern="resultPattern" /></span>
                 <small v-if="item.symbol">{{
@@ -354,7 +354,8 @@ import { matchingResourceTypes, resourceExpression, resourceSchema } from './res
 import { resourceListTarget, workbenchAssets } from '@/components/Table/globalSearch'
 import { searchTerms } from '@/views/settings/search/match'
 import { useSettingsSearch } from '@/views/settings/search/useSettingsSearch'
-import { organizationCommands, organizationQuery, searchCommands } from './searchCommands'
+import { commandPicker, searchCommands } from './searchCommands'
+import { languageCommands, organizationCommands } from './searchCommands'
 import { switchView } from './viewNavigation'
 import orgUtil from '@/utils/jms/org'
 import { useSearchHistory } from './searchHistory'
@@ -481,7 +482,7 @@ export default {
     resultPattern() {
       const query = this.fieldSearch
         ? this.fieldSearch.values?.join(' ')
-        : (this.orgQuery ?? quotedKeyword(this.keyword) ?? this.keyword)
+        : (this.picker?.query ?? quotedKeyword(this.keyword) ?? this.keyword)
       if (!query) return
       const words = searchTerms(query).sort((a, b) => b.length - a.length)
       const patterns = words.map((word) => {
@@ -595,28 +596,30 @@ export default {
       const routes = filterSearchRoutes(this.routes, query, Infinity)
       return this.preferSettings ? preferSettingPages(routes, this.settings.matches) : routes
     },
-    orgQuery() {
-      if (this.searchMode === 'command' && this.switchableOrgs.length) {
-        return organizationQuery(this.keyword, this.$t)
-      }
+    languages() {
+      return languageCommands(this.$store.getters.publicSettings.LANGUAGES || [], this.$i18n.locale)
+    },
+    picker() {
+      if (this.searchMode === 'command') return commandPicker(this.keyword, this.$t, this)
     },
     orgCommands() {
       return organizationCommands(this.switchableOrgs)
     },
     commandGroups() {
       if (this.searchMode !== 'command' && (this.searchMode || !this.keyword)) return []
-      const commands = searchCommands(this.$store, this.$t, this)
-      const items = this.keyword ? filterSearchRoutes(commands, this.keyword, Infinity) : commands
+      const items = searchCommands(this.$store, this.$t, this)
       return items.length ? [{ key: 'commands', label: this.$t('Command'), items }] : []
     },
     enterExecutesCommand() {
       const target = this.selectedResult || this.resultOptions[0]
       return (
-        this.searchMode === 'command' || ['command', 'view', 'org-picker'].includes(target?.kind)
+        this.searchMode === 'command' ||
+        ['command', 'view', 'command-picker'].includes(target?.kind)
       )
     },
     resultGroups() {
       if (this.settingsScope && !this.canSearchSettings) return []
+      const fieldGroups = []
       if (this.fieldSearch?.fields) {
         const { fields, suggest } = this.fieldSearch
         const items = fields.map((field) => {
@@ -630,16 +633,14 @@ export default {
             query: suggest + field.label + symbol
           }
         })
-        return [{ key: 'resource-fields', label: this.$t('GlobalSearch.ResourceFields'), items }]
+        fieldGroups.push({
+          key: 'resource-fields',
+          label: this.$t('GlobalSearch.ResourceFields'),
+          items
+        })
+        if (!this.fieldSearch.ready) return fieldGroups
       }
-      if (this.orgQuery !== undefined) {
-        const items = this.orgCommands.filter((item) =>
-          item.title.toLowerCase().includes(this.orgQuery)
-        )
-        return items.length
-          ? [{ key: 'organizations', label: this.$t('ChangeOrganization'), items }]
-          : []
-      }
+      if (this.picker) return this.picker.items.length ? [this.picker] : []
       if (this.searchMode === 'command') return this.commandGroups
       if (!this.keyword && !this.settingsPagesOnly) {
         const groups = this.showingHelp ? helpGroups(this, this.$t) : []
@@ -681,7 +682,7 @@ export default {
         ? ['settings', 'route', 'resource']
         : ['route', 'resource', 'settings']
       groups.sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind))
-      return this.resourcePickerGroups.concat(groups, this.commandGroups)
+      return this.resourcePickerGroups.concat(fieldGroups, groups, this.commandGroups)
     },
     resultOptions() {
       return this.resultGroups.flatMap(({ items }) =>
@@ -695,7 +696,7 @@ export default {
     canCompleteType() {
       return (
         this.caretAtEnd &&
-        ['resource-type', 'resource-field', 'org-picker'].includes(this.completionTarget?.kind)
+        ['resource-type', 'resource-field', 'command-picker'].includes(this.completionTarget?.kind)
       )
     },
     completion() {
@@ -860,7 +861,7 @@ export default {
       if (event.isComposing || event.keyCode === 229) return
       const input = this.$refs.panelSearchInput
       if (
-        ((this.resourceType && !this.resourceInput.editing) || this.orgQuery === '') &&
+        ((this.resourceType && !this.resourceInput.editing) || this.picker?.query === '') &&
         !event.metaKey &&
         !event.ctrlKey &&
         !event.altKey &&
@@ -1059,7 +1060,7 @@ export default {
         const { kind, item } = this.selectedResult
         return this.selectResult(kind, item, true)
       }
-      if (this.searchMode === 'command' && (!this.keyword || this.orgQuery === '')) return
+      if (this.searchMode === 'command' && (!this.keyword || this.picker?.query === '')) return
       const first = this.resultGroups[0]
       if (first) this.selectResult(first.items[0].kind, first.items[0], true)
     },
@@ -1070,7 +1071,7 @@ export default {
       } else if (kind === 'view' || kind === 'organization') {
         this.destination = kind === 'view' ? { viewId: item.id } : { orgId: item.id }
         this.closePanel()
-      } else if (kind === 'org-picker' || kind === 'resource-type') {
+      } else if (kind === 'command-picker' || kind === 'resource-type') {
         this.applySuggestion(item.query.trimEnd() + ' ')
       } else if (item.query) this.applySuggestion(item.query)
       else if (kind === 'settings') this.settings.choose(item.source, keyboard)
@@ -1165,13 +1166,17 @@ export default {
         : event.ctrlKey && !event.metaKey
       const settingsKey = this.canSearchSettings && ['/', '／'].includes(event.key)
       const input = this.isOpen ? this.$refs.panelSearchInput : undefined
+      const allowInput =
+        !this.isOpen && !settingsKey && event.target?.hasAttribute?.('data-allow-global-search')
+          ? event.target
+          : input
       if (
         !modifier ||
         event.altKey ||
         event.shiftKey ||
         (!settingsKey && event.key.toLowerCase() !== 'k') ||
         (this.isOpen && settingsKey) ||
-        !canUseSearchShortcut(event, { owner: input, allowInput: input }) ||
+        !canUseSearchShortcut(event, { owner: input, allowInput }) ||
         (!this.isOpen && !isVisible(this.$refs.trigger))
       ) {
         return
