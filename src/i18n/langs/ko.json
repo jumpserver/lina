@@ -5765,7 +5765,9 @@
     "Excluded": "제외됨",
     "MatchedHosts": "총 {count}대의 호스트 일치",
     "RunnableOnly": "실행 가능한 호스트 {count}대에서만 실행",
-    "BackToReview": "확인 화면으로 돌아가기"
+    "BackToReview": "확인 화면으로 돌아가기",
+    "ModeCheck": "모의 실행",
+    "ModeNormal": "일반"
   },
   "OpsExecutionHosts": {
     "Changed": "변경됨",
@@ -5797,7 +5799,10 @@
     "PlayStages": "Playbook 실행 단계",
     "StageCounts": "호스트 {hosts}대 · 작업 {tasks}개",
     "StageHint": "각 단계는 하나의 play입니다. 결과는 호스트별 작업 실행 횟수입니다.",
-    "StageLimit": "처음 {count}개 단계만 표시됩니다."
+    "StageLimit": "처음 {count}개 단계만 표시됩니다.",
+    "RetryScope": "재실행 범위",
+    "RetryFailedScope": "실패한 호스트",
+    "RetryFailedScopeHelp": "이전 실행에서 실패했거나 연결할 수 없었던 호스트"
   },
   "OpsPlaybookEntry": {
     "Label": "진입 파일",

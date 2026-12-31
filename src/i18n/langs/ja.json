@@ -5769,7 +5769,9 @@
     "Excluded": "除外済み",
     "MatchedHosts": "一致したホストは {count} 台",
     "RunnableOnly": "実行可能なホスト {count} 台でのみ実行",
-    "BackToReview": "確認に戻る"
+    "BackToReview": "確認に戻る",
+    "ModeCheck": "模擬実行",
+    "ModeNormal": "通常"
   },
   "OpsExecutionHosts": {
     "Changed": "変更あり",
@@ -5801,7 +5803,10 @@
     "PlayStages": "Playbook の実行ステージ",
     "StageCounts": "ホスト {hosts} 台 · タスク {tasks} 件",
     "StageHint": "各ステージは 1 つの play です。結果はホストごとのタスク実行回数です。",
-    "StageLimit": "最初の {count} ステージのみ表示します。"
+    "StageLimit": "最初の {count} ステージのみ表示します。",
+    "RetryScope": "再実行範囲",
+    "RetryFailedScope": "失敗したホスト",
+    "RetryFailedScopeHelp": "前回の実行で失敗したホスト、または到達できなかったホスト"
   },
   "OpsPlaybookEntry": {
     "Label": "エントリファイル",

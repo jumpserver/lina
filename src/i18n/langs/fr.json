@@ -5856,7 +5856,9 @@
     "Excluded": "Exclus",
     "MatchedHosts": "{count} hôte correspondant | {count} hôtes correspondants",
     "RunnableOnly": "Exécuter uniquement sur {count} hôte éligible | Exécuter uniquement sur {count} hôtes éligibles",
-    "BackToReview": "Revenir à la vérification"
+    "BackToReview": "Revenir à la vérification",
+    "ModeCheck": "Simulation",
+    "ModeNormal": "Standard"
   },
   "OpsExecutionHosts": {
     "Changed": "Modifié",
@@ -5888,7 +5890,10 @@
     "PlayStages": "Étapes du playbook",
     "StageCounts": "{hosts} hôtes · {tasks} tâches",
     "StageHint": "Une étape correspond à un play. Les résultats comptent les exécutions de tâches par hôte.",
-    "StageLimit": "Seules les {count} premières étapes sont affichées."
+    "StageLimit": "Seules les {count} premières étapes sont affichées.",
+    "RetryScope": "Portée de la relance",
+    "RetryFailedScope": "Hôtes en échec",
+    "RetryFailedScopeHelp": "Hôtes en échec ou injoignables lors de l’exécution précédente"
   },
   "OpsPlaybookEntry": {
     "Label": "Fichier d'entrée",

@@ -5767,7 +5767,9 @@
     "Excluded": "已排除",
     "MatchedHosts": "共命中 {count} 台主機",
     "RunnableOnly": "僅在 {count} 台可執行的主機上執行",
-    "BackToReview": "返回確認"
+    "BackToReview": "返回確認",
+    "ModeCheck": "模擬",
+    "ModeNormal": "常規"
   },
   "OpsExecutionHosts": {
     "Changed": "有變更",
@@ -5799,7 +5801,10 @@
     "PlayStages": "Playbook 執行階段",
     "StageCounts": "{hosts} 台主機 · {tasks} 個任務",
     "StageHint": "每個階段對應一個 play，結果按任務在各主機上的執行次數統計。",
-    "StageLimit": "僅顯示前 {count} 個階段。"
+    "StageLimit": "僅顯示前 {count} 個階段。",
+    "RetryScope": "重跑範圍",
+    "RetryFailedScope": "失敗主機",
+    "RetryFailedScopeHelp": "上次失敗或不可達的主機"
   },
   "OpsPlaybookEntry": {
     "Label": "入口檔案",

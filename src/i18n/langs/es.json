@@ -5763,7 +5763,9 @@
     "Excluded": "Excluidos",
     "MatchedHosts": "{count} host coincidente | {count} hosts coincidentes",
     "RunnableOnly": "Ejecutar solo en {count} host apto | Ejecutar solo en {count} hosts aptos",
-    "BackToReview": "Volver a la revisión"
+    "BackToReview": "Volver a la revisión",
+    "ModeCheck": "Simulación",
+    "ModeNormal": "Estándar"
   },
   "OpsExecutionHosts": {
     "Changed": "Con cambios",
@@ -5795,7 +5797,10 @@
     "PlayStages": "Etapas del playbook",
     "StageCounts": "{hosts} hosts · {tasks} tareas",
     "StageHint": "Cada etapa corresponde a un play. Se cuentan las ejecuciones de tareas por host.",
-    "StageLimit": "Solo se muestran las primeras {count} etapas."
+    "StageLimit": "Solo se muestran las primeras {count} etapas.",
+    "RetryScope": "Alcance de la repetición",
+    "RetryFailedScope": "Hosts fallidos",
+    "RetryFailedScopeHelp": "Hosts que fallaron o no estaban accesibles en la ejecución anterior"
   },
   "OpsPlaybookEntry": {
     "Label": "Archivo de entrada",

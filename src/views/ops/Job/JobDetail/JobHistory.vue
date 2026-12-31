@@ -5,9 +5,9 @@
 </template>
 
 <script lang="jsx">
-import { executionStatusColumn, executionTimeColumns } from '@/views/ops/Execution/columns'
+import { executionHistoryColumns } from '@/views/ops/Execution/columns'
 import GenericListTable from '@/layout/components/GenericListTable'
-import { ActionsFormatter } from '@/components/Table/TableFormatters'
+import { ActionsFormatter, DetailFormatter } from '@/components/Table/TableFormatters'
 import { openTaskPage } from '@/utils/jms/index'
 import ExecutionRevisions from '@/views/ops/Revision/ExecutionRevisions.vue'
 export default {
@@ -30,35 +30,41 @@ export default {
       showLogId: '',
       tableConfig: {
         url: `/api/v1/ops/job-executions/`,
+        hasSelection: false,
         columns: [
           'material',
           'template_revision',
+          'run_options',
+          'is_success',
+          'retry_scope',
           'trigger',
           'creator_display',
-          'date_start',
-          'is_success',
-          'queue_time',
           'time_cost',
+          'date_start',
           'actions'
         ],
         columnsMeta: {
+          material: {
+            width: '144px',
+            fitWidth: true,
+            shrinkToFit: true,
+            formatter: DetailFormatter,
+            formatterArgs: {
+              can: this.$router.hasRoute('ExecutionDetail'),
+              route: 'ExecutionDetail',
+              getTitle: ({ row }) => row.material || row.id
+            },
+            showOverflowTooltip: true
+          },
           template_revision: {
             label: this.$t('OpsRevision.UsedVersions'),
-            minWidth: '150px',
+            minWidth: '126px',
             formatter: (row) => <ExecutionRevisions execution={row} />
           },
-          trigger: {
-            width: '96px',
-            formatter: (row) => <span>{row.trigger?.label || '-'}</span>
-          },
-          creator_display: {
-            label: this.$t('OpsWorkspace.RunBy'),
-            width: '160px',
-            formatter: (row) => <span>{row.creator_display || '-'}</span>
-          },
-          is_success: executionStatusColumn(this.$t),
-          ...executionTimeColumns(this.$t),
+          date_start: { width: '172px' },
+          ...executionHistoryColumns(this.$t),
           actions: {
+            width: '72px',
             formatter: ActionsFormatter,
             formatterArgs: {
               hasUpdate: false,

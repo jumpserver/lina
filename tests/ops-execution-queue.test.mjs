@@ -7,6 +7,8 @@ import { transformSync } from 'esbuild'
 import * as Vue from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import * as workspace from '../src/utils/jms/opsWorkspace.js'
+import * as hosts from '../src/utils/jms/executionHosts.js'
+import * as options from '../src/utils/jms/runOptions.js'
 
 async function load(path, imports) {
   let code = await readFile(new URL('../src/views/ops/' + path, import.meta.url), 'utf8')
@@ -103,6 +105,35 @@ test('switching scopes discards an in-flight response and cancels future polls',
   await response
   assert.equal(queue.value, null)
   assert.equal(vm.timer, undefined)
+})
+
+test('history separates mode, result and retry scope while the overview only shows mode and result', async () => {
+  const columns = await load('Execution/columns.js', {
+    vue: Vue, '@/utils/jms/executionHosts': hosts, '@/utils/jms/runOptions': options
+  })
+  const imports = { '@/views/ops/Execution/columns': columns, '@/utils/jms/opsWorkspace': workspace }
+  const vm = { $t: key => key, $router: { hasRoute: () => true }, $route: { meta: {} } }
+  const { default: overview } = await load('Overview/index.vue', imports)
+  const recent = overview.computed.cards.call(vm).find(card => card.route === 'AllExecutions').table
+  assert.deepEqual(recent.columns, ['material', 'workspace_id', 'run_options', 'is_success', 'date_created'])
+  const row = {
+    run_options: { check: true }, is_finished: true, is_success: true,
+    retry_of: null, retry_scope: { value: 'failed', label: 'Failed hosts' }
+  }
+  for (const path of ['Execution/index.vue', 'Job/JobDetail/JobHistory.vue']) {
+    const { default: view } = await load(path, imports)
+    const table = view.data.call(vm).tableConfig
+    const fields = table.columnsShow?.default || table.columns
+    const mode = fields.indexOf('run_options')
+    assert.deepEqual(fields.slice(mode, mode + 3), ['run_options', 'is_success', 'retry_scope'])
+    const { run_options, is_success, retry_scope } = table.columnsMeta
+    assert.match(await renderToString(run_options.formatter(row)), /OpsRunOptions.ModeCheck/)
+    assert.match(await renderToString(is_success.formatter(row)), /Success/)
+    assert.match(await renderToString(retry_scope.formatter(row)), /OpsExecutionHosts.RetryFailedScope</)
+    assert.match(await renderToString(run_options.formatter({})), /OpsRunOptions.ModeNormal/)
+    assert.equal(retry_scope.formatter({ retry_scope: { value: '', label: '' } }), '—')
+    assert.equal(retry_scope.formatter({ retry_scope: { value: 'all', label: 'All hosts' } }), 'All hosts')
+  }
 })
 
 test('history filters preserve joined scope, counts, and queue order', async () => {

@@ -8885,6 +8885,36 @@ sources:
     vi: 7ade791fd8308
     zh: 7ade791fd8308
     zh_hant: 7ade791fd8308
+  OpsExecutionHosts.RetryFailedScope:
+    es: 22950ac5f00c2
+    fr: 22950ac5f00c2
+    ja: 22950ac5f00c2
+    ko: 22950ac5f00c2
+    pt_br: 22950ac5f00c2
+    ru: 22950ac5f00c2
+    vi: 22950ac5f00c2
+    zh: 22950ac5f00c2
+    zh_hant: 22950ac5f00c2
+  OpsExecutionHosts.RetryFailedScopeHelp:
+    es: 1cd712ce313945
+    fr: 1cd712ce313945
+    ja: 1cd712ce313945
+    ko: 1cd712ce313945
+    pt_br: 1cd712ce313945
+    ru: 1cd712ce313945
+    vi: 1cd712ce313945
+    zh: 1cd712ce313945
+    zh_hant: 1cd712ce313945
+  OpsExecutionHosts.RetryScope:
+    es: ff92226f06b22
+    fr: ff92226f06b22
+    ja: ff92226f06b22
+    ko: ff92226f06b22
+    pt_br: ff92226f06b22
+    ru: ff92226f06b22
+    vi: ff92226f06b22
+    zh: ff92226f06b22
+    zh_hant: ff92226f06b22
   OpsExecutionHosts.StageCounts:
     es: 93ec9b4b51907
     fr: 93ec9b4b51907
@@ -12129,6 +12159,26 @@ sources:
     vi: 75b67143c04e8
     zh: 75b67143c04e8
     zh_hant: 75b67143c04e8
+  OpsRunOptions.ModeCheck:
+    es: fdd663d2cc124
+    fr: fdd663d2cc124
+    ja: fdd663d2cc124
+    ko: fdd663d2cc124
+    pt_br: fdd663d2cc124
+    ru: fdd663d2cc124
+    vi: fdd663d2cc124
+    zh: fdd663d2cc124
+    zh_hant: fdd663d2cc124
+  OpsRunOptions.ModeNormal:
+    es: 3591fa4fb7f6d
+    fr: 3591fa4fb7f6d
+    ja: 3591fa4fb7f6d
+    ko: 3591fa4fb7f6d
+    pt_br: 3591fa4fb7f6d
+    ru: 3591fa4fb7f6d
+    vi: 3591fa4fb7f6d
+    zh: 3591fa4fb7f6d
+    zh_hant: 3591fa4fb7f6d
   OpsRunOptions.NoRunnable:
     es: 1dc09b2b7b7a5c
     fr: 1dc09b2b7b7a5c

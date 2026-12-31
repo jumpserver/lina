@@ -5788,7 +5788,9 @@
     "Excluded": "Excluded",
     "MatchedHosts": "{count} host matched | {count} hosts matched",
     "RunnableOnly": "Run only on {count} eligible host | Run only on {count} eligible hosts",
-    "BackToReview": "Back to review"
+    "BackToReview": "Back to review",
+    "ModeCheck": "Dry run",
+    "ModeNormal": "Normal"
   },
   "OpsExecutionHosts": {
     "Changed": "Changed",
@@ -5820,7 +5822,10 @@
     "PlayStages": "Playbook stages",
     "StageCounts": "{hosts} hosts · {tasks} tasks",
     "StageHint": "Each stage is one play. Results count task runs across hosts.",
-    "StageLimit": "Only the first {count} stages are shown."
+    "StageLimit": "Only the first {count} stages are shown.",
+    "RetryScope": "Rerun scope",
+    "RetryFailedScope": "Failed hosts",
+    "RetryFailedScopeHelp": "Hosts that failed or were unreachable in the previous run"
   },
   "OpsPlaybookEntry": {
     "Label": "Entry file",

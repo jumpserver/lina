@@ -31,13 +31,12 @@
 import WorkspaceSectionSelect from '../Workspace/WorkspaceSectionSelect.vue'
 import { executionQueue, stopExecution } from './queue'
 import { useRunRefresh } from '@/views/ops/Job/useRunRefresh'
-import { executionStatusColumn, executionTimeColumns } from '@/views/ops/Execution/columns'
+import { executionHistoryColumns } from '@/views/ops/Execution/columns'
 import { rowLocation, workspaceColumn } from '@/utils/jms/opsWorkspace'
 import { GenericListPage } from '@/layout/components'
 import { openTaskPage } from '@/utils/jms/index'
 import ExecutionDetailDialog from '@/views/ops/Execution/ExecutionDetail'
 import detailFormatter from '@/components/Table/TableFormatters/DetailFormatter.vue'
-import { isDryRun } from '@/utils/jms/runOptions'
 import ExecutionRevisions from '@/views/ops/Revision/ExecutionRevisions.vue'
 export default {
   setup: useRunRefresh,
@@ -105,6 +104,7 @@ export default {
       showExecutionDetailDialog: false,
       tableConfig: {
         url: '/api/v1/ops/job-executions/' + (joined ? '?workspace_scope=joined' : ''),
+        hasSelection: false,
         columnsExclude: [
           ...(joined ? [] : ['workspace_id']),
           'summary',
@@ -117,15 +117,21 @@ export default {
           'is_draft_run'
         ],
         columnsShow: {
-          min: ['material', ...(joined ? ['workspace_id'] : []), 'actions'],
+          min: [
+            'material',
+            ...(joined ? ['workspace_id'] : []),
+            'run_options',
+            'retry_scope',
+            'actions'
+          ],
           default: [
             'material',
             ...(joined ? ['workspace_id'] : []),
+            'run_options',
             'is_success',
-            'job_type',
+            'retry_scope',
             'trigger',
             'creator_display',
-            'queue_time',
             'time_cost',
             'date_created',
             'actions'
@@ -138,23 +144,10 @@ export default {
             fitWidth: true,
             shrinkToFit: true,
             showOverflowTooltip: true,
-            // Dry runs and reruns are marked next to what ran.
             formatter: (row) => (
-              <span class="execution-material">
-                {isDryRun(row) ? (
-                  <el-tag type="warning" size="small" disable-transitions>
-                    {this.$t('OpsRunOptions.DryRun')}
-                  </el-tag>
-                ) : null}
-                {row.retry_of ? (
-                  <el-tag type="info" size="small" disable-transitions>
-                    {row.retry_scope?.label || this.$t('OpsExecutionHosts.Rerun')}
-                  </el-tag>
-                ) : null}
-                <el-link type="primary" underline="never" onClick={() => openExecution(row)}>
-                  {row.material || row.id}
-                </el-link>
-              </span>
+              <el-link type="primary" underline="never" onClick={() => openExecution(row)}>
+                {row.material || row.id}
+              </el-link>
             )
           },
           id: {
@@ -174,25 +167,13 @@ export default {
             minWidth: '150px',
             formatter: (row) => <ExecutionRevisions execution={row} />
           },
-          trigger: {
-            width: '96px',
-            formatter: (row) => <span>{row.trigger?.label || '-'}</span>
-          },
-          creator_display: {
-            label: this.$t('OpsWorkspace.RunBy'),
-            width: '160px',
-            showOverflowTooltip: true,
-            // System runs (scheduled jobs running as System) have no creator.
-            formatter: (row) => <span>{row.creator_display || '-'}</span>
-          },
-          date_created: { width: '184px' },
-          ...executionTimeColumns(this.$t),
+          date_created: { width: '172px' },
+          ...executionHistoryColumns(this.$t),
           job: {
             formatter: (row) => <span>{row.job?.name || '-'}</span>
           },
-          is_success: executionStatusColumn(this.$t),
           actions: {
-            width: '140px',
+            width: '96px',
             formatterArgs: {
               hasUpdate: false,
               hasDelete: false,
@@ -234,10 +215,5 @@ export default {
 <style lang="scss" scoped>
 .execution-filters {
   margin-bottom: 12px;
-}
-:deep(.execution-material) {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
 }
 </style>

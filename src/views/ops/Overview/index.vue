@@ -40,7 +40,7 @@
 import { DocumentAdd } from '@element-plus/icons-vue'
 import { copyTargets } from '@/views/ops/Library/library'
 import { useRunRefresh } from '@/views/ops/Job/useRunRefresh'
-import { executionStatusColumn } from '@/views/ops/Execution/columns'
+import { executionStatusColumns } from '@/views/ops/Execution/columns'
 import { QuickActions } from '@/components'
 import DetailFormatter from '@/components/Table/TableFormatters/DetailFormatter.vue'
 import DateFormatter from '@/components/Table/TableFormatters/DateFormatter.vue'
@@ -110,7 +110,7 @@ export default {
             columnsMeta: {
               [field]: {
                 label: execution ? this.$t('OpsWorkspace.Execution') : this.$t('Job'),
-                minWidth: '135px',
+                ...(execution ? { width: '112px', fitWidth: true } : { minWidth: '135px' }),
                 showOverflowTooltip: true,
                 formatter: DetailFormatter,
                 formatterArgs: {
@@ -119,7 +119,10 @@ export default {
                   getTitle: ({ row }) => row[field] || row.id
                 }
               },
-              workspace_id: workspaceColumn(this),
+              workspace_id: {
+                ...workspaceColumn(this),
+                ...(execution && { width: '88px' })
+              },
               ...meta,
               [lastColumn]: {
                 label:
@@ -128,7 +131,7 @@ export default {
                     : lastColumn === 'last_used'
                       ? this.$t('RecentlyUsed')
                       : this.$t('LatestExecution'),
-                width: '112px',
+                width: execution ? '104px' : '112px',
                 formatter: DateFormatter,
                 formatterArgs: { relative: true }
               },
@@ -144,9 +147,7 @@ export default {
         this.$t('OpsWorkspace.RecentExecutions'),
         'order=-date_created',
         'date_created',
-        {
-          is_success: executionStatusColumn(this.$t)
-        }
+        executionStatusColumns(this.$t)
       )
       add(
         'ScheduledJobs',

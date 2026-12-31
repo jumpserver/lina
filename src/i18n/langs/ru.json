@@ -5762,7 +5762,9 @@
     "Excluded": "Исключены",
     "MatchedHosts": "Всего подходящих хостов — {count}",
     "RunnableOnly": "Выполнение только на доступных хостах ({count})",
-    "BackToReview": "Вернуться к проверке"
+    "BackToReview": "Вернуться к проверке",
+    "ModeCheck": "Имитация",
+    "ModeNormal": "Обычный"
   },
   "OpsExecutionHosts": {
     "Changed": "Изменено",
@@ -5794,7 +5796,10 @@
     "PlayStages": "Этапы плейбука",
     "StageCounts": "Узлов {hosts} · Задач {tasks}",
     "StageHint": "Каждый этап соответствует одному play. Учитываются запуски задач на каждом узле.",
-    "StageLimit": "Показаны только первые {count} этапов."
+    "StageLimit": "Показаны только первые {count} этапов.",
+    "RetryScope": "Область перезапуска",
+    "RetryFailedScope": "Хосты с ошибками",
+    "RetryFailedScopeHelp": "Хосты, на которых произошла ошибка или которые были недоступны при предыдущем запуске"
   },
   "OpsPlaybookEntry": {
     "Label": "Входной файл",

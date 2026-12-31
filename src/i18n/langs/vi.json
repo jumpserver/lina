@@ -5765,7 +5765,9 @@
     "Excluded": "Đã loại trừ",
     "MatchedHosts": "Tổng cộng {count} máy chủ khớp",
     "RunnableOnly": "Chỉ chạy trên {count} máy chủ đủ điều kiện",
-    "BackToReview": "Quay lại bước xác nhận"
+    "BackToReview": "Quay lại bước xác nhận",
+    "ModeCheck": "Mô phỏng",
+    "ModeNormal": "Thông thường"
   },
   "OpsExecutionHosts": {
     "Changed": "Có thay đổi",
@@ -5797,7 +5799,10 @@
     "PlayStages": "Các giai đoạn của playbook",
     "StageCounts": "{hosts} máy chủ · {tasks} tác vụ",
     "StageHint": "Mỗi giai đoạn là một play. Kết quả đếm số lần chạy tác vụ trên từng máy chủ.",
-    "StageLimit": "Chỉ hiển thị {count} giai đoạn đầu."
+    "StageLimit": "Chỉ hiển thị {count} giai đoạn đầu.",
+    "RetryScope": "Phạm vi chạy lại",
+    "RetryFailedScope": "Máy chủ thất bại",
+    "RetryFailedScopeHelp": "Máy chủ gặp lỗi hoặc không thể truy cập trong lần chạy trước"
   },
   "OpsPlaybookEntry": {
     "Label": "Tệp đầu vào",

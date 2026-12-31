@@ -5788,7 +5788,9 @@
     "Excluded": "已排除",
     "MatchedHosts": "共命中 {count} 台主机",
     "RunnableOnly": "仅在 {count} 台可运行的主机上执行",
-    "BackToReview": "返回确认"
+    "BackToReview": "返回确认",
+    "ModeCheck": "模拟",
+    "ModeNormal": "常规"
   },
   "OpsExecutionHosts": {
     "Changed": "有变更",
@@ -5820,7 +5822,10 @@
     "PlayStages": "Playbook 执行阶段",
     "StageCounts": "{hosts} 台主机 · {tasks} 个任务",
     "StageHint": "每个阶段对应一个 play，结果按任务在各主机上的执行次数统计。",
-    "StageLimit": "仅展示前 {count} 个阶段。"
+    "StageLimit": "仅展示前 {count} 个阶段。",
+    "RetryScope": "重跑范围",
+    "RetryFailedScope": "失败主机",
+    "RetryFailedScopeHelp": "上次失败或不可达的主机"
   },
   "OpsPlaybookEntry": {
     "Label": "入口文件",
