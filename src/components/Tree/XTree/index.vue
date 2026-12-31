@@ -150,7 +150,7 @@
             >
               <el-checkbox
                 v-if="treeSetting.nodeCheckbox?.visible(data)"
-                v-bind="treeSetting.nodeCheckbox.props(data)"
+                v-bind="treeSetting.nodeCheckbox.props(data, getNodeAmount(data))"
                 :aria-label="getNodeLabel(data)"
                 class="x-tree__checkbox"
                 @click.stop
@@ -700,6 +700,10 @@ export default {
     inlineTreeAmounts() {
       return this.listTreeQuery && !this.setting.amountColumns
     },
+    needsNodeAmounts() {
+      // A hidden count still determines whether the asset picker checkbox is full.
+      return this.treeSetting.amountsEnabled || !!this.treeSetting.nodeCheckbox
+    },
     treeRequests() {
       const { amountColumns, initialAmountFilters } = this.setting
       const filters =
@@ -710,7 +714,7 @@ export default {
         query: this.listTreeQuery,
         dual: this.dualResourceCounts,
         scope: this.setting.showAssetScope ? this.assetScope : this.setting.accountScope,
-        enabled: this.hasAmountSource && this.treeSetting.amountsEnabled,
+        enabled: this.hasAmountSource && this.needsNodeAmounts,
         revision: this.treeListSearch?.metricsRevision,
         columns: amountColumns?.map(({ key }) => key),
         filters: amountColumns ? (filters ?? initialAmountFilters) : null
@@ -1600,7 +1604,7 @@ export default {
         : this.getNodeAmount(node)
     },
     shouldHandleNodeAmount(node) {
-      return this.treeSetting.amountsEnabled && this.matchesAmountType(node)
+      return this.needsNodeAmounts && this.matchesAmountType(node)
     },
     matchesAmountType(node) {
       const predicate = this.treeSetting.amountPredicate || this.treeSetting.showAmount
@@ -1625,7 +1629,8 @@ export default {
     hasNodeAmount(node) {
       return (
         this.countsVisible &&
-        this.shouldHandleNodeAmount(node) &&
+        this.treeSetting.amountsEnabled &&
+        this.matchesAmountType(node) &&
         Number.isFinite(this.getNodeAmount(node))
       )
     },
@@ -1902,7 +1907,7 @@ export default {
       this.clearNormalNodeAmounts()
     },
     hasNodeAmountLoader() {
-      return !this.inlineTreeAmounts && this.treeSetting.amountsEnabled && this.hasAmountSource
+      return !this.inlineTreeAmounts && this.needsNodeAmounts && this.hasAmountSource
     },
     reloadVisibleNodeAmounts(options = {}) {
       if (this.listTreeQuery) {

@@ -5895,5 +5895,6 @@
   "AssetPrimaryAddress": "主地址",
   "AssetSecondaryAddresses": "辅助地址",
   "AssetNormalAddress": "普通地址",
-  "AssetDomainName": "域名"
+  "AssetDomainName": "域名",
+  "QuickJobRemoveNode": "移除该节点"
 }

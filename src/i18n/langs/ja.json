@@ -5902,5 +5902,6 @@
   "AssetPrimaryAddress": "プライマリアドレス",
   "AssetSecondaryAddresses": "セカンダリアドレス",
   "AssetNormalAddress": "通常のアドレス",
-  "AssetDomainName": "ドメイン名"
+  "AssetDomainName": "ドメイン名",
+  "QuickJobRemoveNode": "このノードを削除"
 }

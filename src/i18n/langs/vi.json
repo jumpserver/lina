@@ -5898,5 +5898,6 @@
   "AssetPrimaryAddress": "Địa chỉ chính",
   "AssetSecondaryAddresses": "Địa chỉ phụ",
   "AssetNormalAddress": "Địa chỉ thông thường",
-  "AssetDomainName": "Tên miền"
+  "AssetDomainName": "Tên miền",
+  "QuickJobRemoveNode": "Xóa nút này"
 }

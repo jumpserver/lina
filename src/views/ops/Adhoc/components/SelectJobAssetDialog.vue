@@ -7,7 +7,7 @@
       @add="handleClick"
       @remove="removeAsset"
     />
-    <IBox v-else title="selectedAssets" class="asset-card">
+    <IBox v-else title="selectedAssets" class="asset-card" data-tooltip-boundary>
       <template #header>
         <div class="asset-card-header">
           <span class="asset-card-title"
@@ -39,33 +39,47 @@
           :total="assetList.length"
           v-slot="{ index, style, item = assetList[index] }"
         >
-          <div v-if="item.assets" :key="item.key" class="platform-group-header" :style="style">
+          <div
+            :key="item.key"
+            :class="{ 'asset-group': item.assets }"
+            class="asset-row"
+            :style="[style, { '--depth': item.depth }]"
+          >
+            <template v-if="item.assets">
+              <el-checkbox
+                :aria-label="item.name"
+                :indeterminate="item.checked > 0 && item.checked < item.assets.length"
+                :model-value="item.checked === item.assets.length"
+                @change="toggleAssets(item.assets, $event)"
+              />
+              <button
+                type="button"
+                class="group-title"
+                :aria-expanded="item.expanded"
+                @click="toggleGroup(item.key)"
+              >
+                <TreeChevron class="group-arrow" />
+                <TreeFolderIcon v-if="item.node" :expanded="item.expanded" />
+                <PlatformIcon v-else :src="getPlatformLogo(item.assets[0])" class="platform-icon" />
+                <span :title="item.name" class="asset-name">{{ item.name }}</span>
+                <span class="group-count">({{ item.checked }}/{{ item.assets.length }})</span>
+              </button>
+            </template>
             <el-checkbox
-              :indeterminate="item.checked > 0 && item.checked < item.assets.length"
-              :model-value="item.checked === item.assets.length"
-              @change="toggleAssets(item.assets, $event)"
+              v-else
+              :model-value="selectedIds.has(item.asset.id)"
+              @change="toggleAssets([item.asset], $event)"
             >
-              <span class="platform-title">
-                <PlatformIcon :src="getPlatformLogo(item.assets[0])" class="platform-icon" />
-                {{ item.platformName }} ({{ item.assets.length }})
-              </span>
-            </el-checkbox>
-          </div>
-          <div v-else :key="item.id" class="asset-row" :style="style">
-            <el-checkbox
-              :model-value="selectedIds.has(item.id)"
-              @change="toggleAssets([item], $event)"
-            >
-              <span :title="item.name" class="asset-name">{{ item.name }}</span>
+              <span :title="item.asset.name" class="asset-name">{{ item.asset.name }}</span>
             </el-checkbox>
             <el-button
-              v-button-tooltip="$t('Remove')"
+              v-button-tooltip="item.node ? $t('QuickJobRemoveNode') : $t('Remove')"
               class="asset-remove"
               text
               type="danger"
               icon="Remove"
-              :aria-label="$t('Remove') + ' ' + item.name"
-              @click="removeAsset(item)"
+              :aria-label="(item.node ? $t('QuickJobRemoveNode') : $t('Remove')) + ' ' + item.name"
+              @click="item.assets ? removeGroup(item) : removeAsset(item.asset)"
             />
           </div>
         </FixedSizeList>
@@ -77,8 +91,7 @@
       v-model:visible="dialogVisible"
       :base-url="baseUrl"
       :allow-nodes="allowNodes"
-      :initial-batch="lastBatch"
-      :initial-rows="allowNodes ? selectedRows : undefined"
+      :initial-rows="allowNodes ? selectAssetRows : undefined"
       :page-size="defaultPageSize"
       settings-cache-key="job-asset-select-dialog"
       :title="dialogTitle"
@@ -90,15 +103,26 @@
 </template>
 
 <script>
+import { shallowRef } from 'vue'
 import { FixedSizeList } from 'element-plus'
 import UserAssetSelectDialog from '@/components/Apps/GrantedAssets/UserAssetSelectDialog.vue'
+import { removeNodeRows } from '@/components/Apps/GrantedAssets/nodeSelection'
+import TreeChevron from '@/components/Tree/TreeChevron.vue'
+import TreeFolderIcon from '@/components/Tree/TreeFolderIcon.vue'
 import SelectedAssetSidebar from './SelectedAssetSidebar.vue'
 import IBox from '@/components/Common/IBox/index.vue'
 import { loadPlatformIcon } from '@/utils/jms/index'
 
 export default {
   componentName: 'SelectJobAssetDialog',
-  components: { FixedSizeList, UserAssetSelectDialog, SelectedAssetSidebar, IBox },
+  components: {
+    TreeChevron,
+    TreeFolderIcon,
+    FixedSizeList,
+    UserAssetSelectDialog,
+    SelectedAssetSidebar,
+    IBox
+  },
   emits: ['change'],
   props: {
     allowNodes: Boolean,
@@ -124,8 +148,8 @@ export default {
   data() {
     return {
       dialogVisible: false,
-      lastBatch: null,
-      selectAssetRows: [],
+      collapsed: new Set(),
+      selectAssetRows: shallowRef([]),
       selectAssets: [...this.value]
     }
   },
@@ -133,54 +157,109 @@ export default {
     selectedIds() {
       return new Set(this.selectAssets)
     },
-    selectedRows() {
-      return this.selectAssetRows.filter((row) => this.selectedIds.has(row.id))
-    },
     groupedAssets() {
-      const map = {}
-      this.selectAssetRows.forEach((a) => {
-        const key = a?.type?.value || 'unknown'
-        const name = a?.type?.label || a?.type?.value || 'Unknown'
-        if (!map[key]) {
-          map[key] = { key, platformName: name, assets: [] }
+      const groups = new Map()
+      for (const row of this.selectAssetRows) {
+        // Manual picks outside a batch keep their platform grouping.
+        const fromNode = !!row.selectedPaths?.length
+        const paths = fromNode ? row.selectedPaths : [[this.platformGroup(row)]]
+        const seen = new Set()
+        for (const path of paths) {
+          let level = groups
+          let group
+          for (const { key, name } of path) {
+            group = level.get(key)
+            if (!group) {
+              group = {
+                key,
+                name,
+                node: fromNode,
+                children: new Map(),
+                direct: [],
+                assets: []
+              }
+              level.set(key, group)
+            }
+            if (!seen.has(key)) group.assets.push(row)
+            seen.add(key)
+            level = group.children
+          }
+          group.direct.push(row)
         }
-        map[key].assets.push(a)
-      })
-      return Object.values(map)
-        .map((g) => {
-          g.assets = g.assets.slice().sort((x, y) => (x.name || '').localeCompare(y.name || ''))
-          return g
-        })
-        .sort((a, b) => a.platformName.localeCompare(b.platformName))
+      }
+      const byName = (a, b) => (a.name || '').localeCompare(b.name || '')
+      const sort = (level) =>
+        [...level.values()].sort(byName).map((group) => ({
+          ...group,
+          children: sort(group.children),
+          direct: group.direct.sort(byName)
+        }))
+      return sort(groups)
     },
     assetList() {
-      return this.groupedAssets.flatMap((group) => {
-        const checked = group.assets.filter((row) => this.selectedIds.has(row.id)).length
-        return [{ ...group, checked }, ...group.assets]
-      })
+      const list = []
+      const append = (group, depth) => {
+        const expanded = !this.collapsed.has(group.key)
+        const checked = group.assets.reduce((n, row) => n + Number(this.selectedIds.has(row.id)), 0)
+        list.push({ ...group, depth, expanded, checked })
+        if (!expanded) return
+        for (const child of group.children) append(child, depth + 1)
+        for (const asset of group.direct) {
+          list.push({ asset, name: asset.name, key: group.key + '/' + asset.id, depth: depth + 1 })
+        }
+      }
+      for (const group of this.groupedAssets) append(group, 0)
+      return list
     }
   },
   methods: {
     handleClick() {
       this.dialogVisible = true
     },
-    handleConfirm(valueSelected, rowsAdd, batch = null) {
+    handleConfirm(valueSelected, rowsAdd) {
       if (valueSelected === undefined) {
         return
       }
-      this.lastBatch = batch
-      this.$emit('change', valueSelected)
       const rowsById = new Map(this.selectAssetRows.map((row) => [row.id, row]))
       for (const row of rowsAdd) rowsById.set(row.id, row)
-      this.selectAssetRows = valueSelected.map((id) => rowsById.get(id) || { id, name: id })
+      const retained = new Set(valueSelected)
+      // Rows unchecked in the sidebar are still available for the next run.
+      if (this.allowNodes) {
+        for (const { id } of this.selectAssetRows) {
+          if (!this.selectedIds.has(id)) retained.add(id)
+        }
+      }
+      this.selectAssetRows = [...retained].map((id) => rowsById.get(id) || { id, name: id })
       this.selectAssets = valueSelected
+      this.$emit('change', valueSelected)
       this.dialogVisible = false
     },
     handleCancel() {
       this.dialogVisible = false
     },
+    platformGroup(row) {
+      return {
+        key: 'platform:' + (row.type?.value || 'unknown'),
+        name: row.type?.label || row.type?.value || this.$t('Assets')
+      }
+    },
     getPlatformLogo(platform) {
       return loadPlatformIcon(platform.name, platform.type?.value, platform.icon_url)
+    },
+    toggleGroup(key) {
+      if (this.collapsed.has(key)) this.collapsed.delete(key)
+      else this.collapsed.add(key)
+    },
+    removeGroup(group) {
+      const rows = new Map(this.selectAssetRows.map((row) => [row.id, row]))
+      if (group.node) {
+        removeNodeRows(rows, group.key)
+      } else {
+        for (const { id } of group.assets) rows.delete(id)
+      }
+      this.selectAssetRows = [...rows.values()]
+      this.selectAssets = this.selectAssets.filter((id) => rows.has(id))
+      this.$emit('change', this.selectAssets)
     },
     toggleAssets(assets, checked) {
       const ids = new Set(this.selectAssets)
@@ -245,29 +324,67 @@ export default {
     color: var(--color-text-primary);
   }
 
-  .platform-group-header,
   .asset-row {
     display: flex;
     align-items: center;
-    padding: 0 8px;
-  }
-
-  .asset-row {
-    gap: 6px;
-    padding-left: 28px;
-
-    &::before {
-      content: '';
-      position: absolute;
-      inset: 0 auto 0 11px;
-      border-left: 2px solid var(--color-border);
-    }
+    gap: 5px;
+    padding: 0 2px 0 min(calc(4px + var(--depth) * 14px), 30%);
+    border-radius: var(--list-corner-radius, 4px);
 
     &:hover,
     &:focus-within {
       background: var(--el-fill-color-light);
+    }
+  }
+
+  .asset-group {
+    :deep(.el-checkbox) {
+      flex: none;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:not(:hover, :focus-within) .asset-remove {
+        opacity: 0;
+      }
+    }
+  }
+
+  .group-title {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    background: none;
+    border: 0;
+    color: var(--el-text-color-primary);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 1px solid var(--el-color-primary);
       border-radius: var(--list-corner-radius, 4px);
     }
+
+    &[aria-expanded='true'] .group-arrow {
+      transform: rotate(90deg);
+    }
+  }
+
+  .group-arrow {
+    flex: none;
+    width: 9px;
+    height: 9px;
+    color: var(--el-text-color-regular);
+  }
+
+  .group-count {
+    flex: none;
+    color: var(--el-text-color-regular);
+    font-variant-numeric: tabular-nums;
   }
 
   .asset-name {
@@ -291,15 +408,6 @@ export default {
     &:focus-visible {
       background-color: var(--el-color-danger-light-9);
     }
-  }
-
-  .platform-title {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    color: var(--color-text-secondary);
-    font-weight: 800;
-    font-size: 12px;
   }
 
   .platform-icon {

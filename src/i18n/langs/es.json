@@ -5896,5 +5896,6 @@
   "AssetPrimaryAddress": "Dirección principal",
   "AssetSecondaryAddresses": "Direcciones secundarias",
   "AssetNormalAddress": "Dirección estándar",
-  "AssetDomainName": "Nombre de dominio"
+  "AssetDomainName": "Nombre de dominio",
+  "QuickJobRemoveNode": "Quitar este nodo"
 }

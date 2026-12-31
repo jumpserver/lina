@@ -5898,5 +5898,6 @@
   "AssetPrimaryAddress": "기본 주소",
   "AssetSecondaryAddresses": "보조 주소",
   "AssetNormalAddress": "일반 주소",
-  "AssetDomainName": "도메인 이름"
+  "AssetDomainName": "도메인 이름",
+  "QuickJobRemoveNode": "이 노드 제거"
 }
