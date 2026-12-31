@@ -945,7 +945,7 @@
   "DriverInstanceCreateFailed": "ドライバーインスタンスの作成に失敗しました",
   "DriverInstanceCreated": "ドライバーインスタンスを作成しました",
   "DropConfirmMsg": "ノード: {src} を {dst} に移動しますか?",
-  "Duplicate": "ダブリケート",
+  "Duplicate": "コピー",
   "DuplicateFileExists": "同名のファイルのアップロードは許可されていません、同名のファイルを削除してください",
   "Duration": "時間",
   "DurationSeconds": "所要時間 (秒)",
@@ -5976,5 +5976,8 @@
   "AssetNormalAddress": "通常のアドレス",
   "AssetDomainName": "ドメイン名",
   "QuickJobRemoveNode": "このノードを削除",
-  "ServiceAccount": "サービスアカウント"
+  "ServiceAccount": "サービスアカウント",
+  "SshKeyRules": {
+    "ChangeWarning": "アルゴリズムまたは鍵長を変更すると、新しい鍵ペアが生成され、このテンプレートに追従するアカウントにすぐに適用されます。接続を維持するため、新しい公開鍵を資産に配布してください。"
+  }
 }

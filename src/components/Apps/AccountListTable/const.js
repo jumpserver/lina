@@ -95,7 +95,7 @@ export const accountOtherActions = (vm) => {
     },
     {
       name: 'Clone',
-      title: vm.$t('Duplicate'),
+      title: vm.$t('Clone'),
       has: () => {
         return !vm.asset
       },

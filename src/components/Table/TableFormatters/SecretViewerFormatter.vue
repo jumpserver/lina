@@ -1,6 +1,12 @@
 <template>
   <div class="secret-viewer truncate-content">
-    <pre v-if="!isEdit" v-button-tooltip.verbatim="valueHint" class="text">{{ currentValue }}</pre>
+    <pre
+      v-if="!isEdit"
+      v-button-tooltip.verbatim="valueHint"
+      class="text"
+      :class="{ wrap: formatterArgs.wrap }"
+      >{{ currentValue }}</pre
+    >
 
     <el-input
       v-else
@@ -56,6 +62,7 @@ export default {
           name: 'key',
           hasShow: true,
           hasDownload: true,
+          downloadExtension: '.txt',
           hasCopy: true,
           hasEdit: true,
           defaultShow: false,
@@ -133,7 +140,7 @@ export default {
     },
     valueHint() {
       if (this.vaultUnavailable) return this.$tooltipText(this.$t('VaultSecretUnavailableTip'))
-      return this.isShow ? this.currentValue : ''
+      return this.isShow && !this.formatterArgs.wrap ? this.currentValue : ''
     },
     currentValue() {
       if (this.isSSHCertificate) {
@@ -213,7 +220,7 @@ export default {
     },
     async onDownload() {
       if (!(await this.getAccountSecret())) return
-      downloadText(this.realValue, this.name + '.txt')
+      downloadText(this.realValue, this.name + this.formatterArgs.downloadExtension)
     },
     async onEdit() {
       // 编辑态下点击(对号)即确认退出；非编辑态点击(铅笔)进入编辑。
@@ -268,6 +275,15 @@ export default {
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
+
+    &.wrap {
+      max-height: 9em;
+      overflow: auto;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      text-overflow: clip;
+      line-height: 1.5;
+    }
   }
 }
 

@@ -9,7 +9,7 @@
             {{ $t('Docs') }}
             <span class="help-external" aria-hidden="true" />
           </el-dropdown-item>
-          <el-dropdown-item command="support">
+          <el-dropdown-item v-if="supportUrl" command="support">
             <svg-icon icon-class="help-headset" />
             {{ $t('Support') }}
             <span class="help-external" aria-hidden="true" />
@@ -36,9 +36,13 @@
 </template>
 
 <script>
+import { getI18nLocale } from '@/i18n/utils'
 import { helpDocumentUrl, openDownloads, openHeaderLink } from './headerLinks'
 import About from './About.vue'
 import HeaderDropdown from './HeaderDropdown.vue'
+
+const DEFAULT_SUPPORT_URL = 'https://www.lxware.hk/pages/about'
+const ZH_SUPPORT_URL = 'https://jsj.top/f/sQ91MK'
 
 export default {
   name: 'Help',
@@ -60,6 +64,16 @@ export default {
         !this.$store.getters.hasValidLicense ||
         (import.meta.env.DEV && import.meta.env.VITE_PREVIEW_ENTERPRISE_MENU === 'true')
       )
+    },
+    supportUrl() {
+      const url = this.$store.getters.publicSettings?.HELP_SUPPORT_URL
+      const trimmed = typeof url === 'string' ? url.trim() : ''
+      if (!trimmed) return ''
+      // Keep an administrator-configured URL; only localize the built-in default.
+      if (trimmed === DEFAULT_SUPPORT_URL && getI18nLocale() === 'zh') {
+        return ZH_SUPPORT_URL
+      }
+      return trimmed
     }
   },
   methods: {
@@ -69,7 +83,7 @@ export default {
           openDownloads()
           break
         case 'support':
-          window.open(this.$store.getters.publicSettings.HELP_SUPPORT_URL, '_blank')
+          if (this.supportUrl) openHeaderLink(this.supportUrl)
           break
         case 'enterprise':
           window.open('https://www.jumpserver.com/pricing', '_blank')

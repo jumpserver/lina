@@ -36,10 +36,6 @@ $submenu-indicator-width: 3px;
   --menu-icon-gap: 10px;
   -webkit-user-select: none;
   user-select: none;
-
-  .submenu-item .item-title {
-    line-height: 1.35;
-  }
 }
 
 .el-menu.left-menu,
@@ -198,7 +194,10 @@ $submenu-indicator-width: 3px;
       word-wrap: break-word;
       word-break: break-word;
       white-space: normal;
-      line-height: 1.2;
+      // 1.45 ensures the line box covers font vertical metrics in Firefox (avoiding
+      // bottom clipping under overflow: hidden) while keeping two clamped lines within
+      // $single-menu-height (38px) for both 12px sidebar items and 13px view-menu items.
+      line-height: 1.45;
       display: -webkit-box; /* 创建弹性盒子模型 */
       -webkit-box-orient: vertical; /* 垂直排列子元素 */
       overflow: hidden; /* 隐藏超出内容 */

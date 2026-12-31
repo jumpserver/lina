@@ -5969,5 +5969,8 @@
   "AssetNormalAddress": "Standard address",
   "AssetDomainName": "Domain name",
   "QuickJobRemoveNode": "Remove this node",
-  "ServiceAccount": "Service account"
+  "ServiceAccount": "Service account",
+  "SshKeyRules": {
+    "ChangeWarning": "Changing the algorithm or key size generates a new key pair. Accounts following this template will use it immediately. Push the new public key to the assets to keep access working."
+  }
 }

@@ -16,7 +16,11 @@
 <script>
 import { Dialog } from '@/components'
 import GenericCreateUpdateForm from '@/layout/components/GenericCreateUpdateForm'
-import { templateFields, templateFieldsMeta } from '@/views/accounts/AccountTemplate/const.js'
+import {
+  cleanTemplateForm,
+  templateFields,
+  templateFieldsMeta
+} from '@/views/accounts/AccountTemplate/const.js'
 
 export default {
   name: 'EmailContent',
@@ -49,15 +53,7 @@ export default {
           ...templateFieldsMeta(this)
         },
         hasSaveContinue: false,
-        cleanFormValue(value) {
-          Object.keys(value).forEach((item, index, arr) => {
-            if (['ssh_key', 'token', 'access_key'].includes(item)) {
-              value['secret'] = value[item]
-              delete value[item]
-            }
-          })
-          return value
-        },
+        cleanFormValue: cleanTemplateForm,
         createSuccessNextRoute: { name: '' },
         onPerformSuccess: (res) => {
           this.isVisible = false

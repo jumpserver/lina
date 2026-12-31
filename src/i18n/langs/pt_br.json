@@ -5970,5 +5970,8 @@
   "AssetNormalAddress": "Endereço padrão",
   "AssetDomainName": "Nome de domínio",
   "QuickJobRemoveNode": "Remover este nó",
-  "ServiceAccount": "Conta de serviço"
+  "ServiceAccount": "Conta de serviço",
+  "SshKeyRules": {
+    "ChangeWarning": "Alterar o algoritmo ou o tamanho da chave gera um novo par de chaves. As contas que seguem este modelo o usarão imediatamente. Envie a nova chave pública aos ativos para manter o acesso."
+  }
 }

@@ -54,6 +54,7 @@ test('boolean can values keep their enabled state and tips', () => {
   assert.equal(actions.update.tip, undefined)
   assert.equal(actions.delete.disabled, false)
   assert.equal(actions.clone.disabled, true)
+  assert.equal(actions.clone.title, 'Clone')
 })
 
 test('extra actions follow the same rule and keep their explicit tip', () => {

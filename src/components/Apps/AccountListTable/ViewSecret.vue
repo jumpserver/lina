@@ -16,6 +16,24 @@
         <el-form-item :label="$tc('Username')">
           <span>{{ account['username'] }}</span>
         </el-form-item>
+        <el-form-item v-if="keyAlgorithm" :label="$t('SettingsPrivateKey.Algorithm')">
+          {{ keyAlgorithm }}
+        </el-form-item>
+        <el-form-item v-if="publicKey" :label="$t('PublicKey')">
+          <SecretViewerFormatter
+            :cell-value="publicKey"
+            :col="{
+              formatterArgs: {
+                name: account.name,
+                downloadExtension: '.pub',
+                wrap: true,
+                defaultShow: true,
+                hasEdit: false,
+                showActionsOnHover: false
+              }
+            }"
+          />
+        </el-form-item>
         <el-form-item :label="secretTypeLabel">
           <el-tooltip
             v-if="vaultUnavailable"
@@ -33,6 +51,7 @@
               formatterArgs: {
                 name: account['name'],
                 secretType: secretType || '',
+                wrap: showFingerprints,
                 hasEdit: type !== 'personal',
                 showActionsOnHover: false
               }
@@ -136,7 +155,21 @@ export default {
     showFingerprints() {
       return this.secretType === 'ssh_key' && this.type !== 'personal'
     },
+    publicKey() {
+      return (
+        this.showFingerprints && !this.vaultUnavailable && this.secretInfo.spec_info?.public_key
+      )
+    },
+    keyAlgorithm() {
+      if (!this.publicKey) return ''
+      const { ssh_key_algorithm: algorithm, ssh_key_bits: bits } = this.secretInfo.spec_info
+      if (algorithm === 'ssh-ed25519') return 'Ed25519'
+      if (algorithm === 'ssh-rsa') return bits ? 'RSA ' + bits : 'RSA'
+      if (algorithm?.startsWith('ecdsa-')) return bits ? 'ECDSA P-' + bits : 'ECDSA'
+      return algorithm
+    },
     secretTypeLabel() {
+      if (this.showFingerprints) return this.$t('PrivateKey')
       return this.account['secret_type'].label || 'Password'
     },
     secretType() {

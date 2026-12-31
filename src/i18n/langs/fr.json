@@ -982,7 +982,7 @@
   "DriverInstanceCreateFailed": "Échec de la création de l'instance du pilote",
   "DriverInstanceCreated": "Instance de pilote créée",
   "DropConfirmMsg": "Voulez-vous déplacer le nœud : {src} vers {dst} ?",
-  "Duplicate": "Dupliquer",
+  "Duplicate": "Copie",
   "DuplicateFileExists": "L'envoi d'un fichier portant le même nom n'est pas autorisé, veuillez supprimer le fichier existant",
   "Duration": "Durée",
   "DurationSeconds": "Durée (s)",
@@ -6063,5 +6063,8 @@
   "AssetNormalAddress": "Adresse standard",
   "AssetDomainName": "Nom de domaine",
   "QuickJobRemoveNode": "Retirer ce nœud",
-  "ServiceAccount": "Compte de service"
+  "ServiceAccount": "Compte de service",
+  "SshKeyRules": {
+    "ChangeWarning": "Modifier l’algorithme ou la taille de la clé génère une nouvelle paire de clés. Les comptes qui suivent ce modèle l’utiliseront immédiatement. Déployez la nouvelle clé publique sur les actifs pour conserver l’accès."
+  }
 }
