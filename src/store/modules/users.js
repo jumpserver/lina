@@ -230,7 +230,7 @@ const actions = {
 
 export function viewOrganizations(users, viewName) {
   if (viewName === 'audit') return users.auditOrgs
-  if (viewName === 'workbench') return users.workbenchOrgs
+  if (viewName === 'workbench' || viewName === 'jobs') return users.workbenchOrgs
   if (viewName === 'pam') return users.pamOrgs
   return users.consoleOrgs
 }

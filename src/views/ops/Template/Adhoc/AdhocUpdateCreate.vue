@@ -13,9 +13,9 @@ export default {
   },
   data() {
     return {
-      url: '/api/v1/ops/adhocs/',
+      url: '/api/v1/ops/scripts/',
       fields: [
-        [this.$t('Basic'), ['name', 'scope', 'module', 'args', 'variable']],
+        [this.$t('Basic'), ['name', 'module', 'args', 'variable']],
         [this.$t('Other'), ['comment']]
       ],
       initial: {
@@ -27,14 +27,17 @@ export default {
           component: CodeEditor
         },
         variable: {
+          label: this.$t('OpsJobParameters.Parameters'),
           component: Variable
         }
       },
       createSuccessNextRoute: {
-        name: 'Template'
+        name: 'ScriptList',
+        query: { tab: 'projects' }
       },
       updateSuccessNextRoute: {
-        name: 'Template'
+        name: 'ScriptList',
+        query: { tab: 'projects' }
       },
       cleanFormValue(value) {
         const isClone = this?.action === 'clone'

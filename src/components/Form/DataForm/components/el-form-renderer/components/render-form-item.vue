@@ -50,7 +50,7 @@
     <component
       v-bind="componentProps"
       :is="rawComponent"
-      v-else
+      v-else-if="!waitingForExpansion"
       :disabled="disabled || componentProps.disabled || readonly"
       :model-value="itemValue"
       :value="valueProp"
@@ -193,7 +193,20 @@ export default {
   },
   data() {
     return {
-      propsInner: {}
+      propsInner: {},
+      waitingForExpansion: this.data?.deferUntilExpanded && this.collapsed
+    }
+  },
+  created() {
+    // Only defer the control. Keep the form item registered for validation and errors.
+    if (this.waitingForExpansion) {
+      this.$watch(
+        'collapsed',
+        () => {
+          this.waitingForExpansion = false
+        },
+        { once: true }
+      )
     }
   },
   computed: {

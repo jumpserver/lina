@@ -30,6 +30,7 @@ export default {
       component: () => import('@/views/tickets/MyTicketList'),
       meta: {
         title: i18n.t('MyTickets'),
+        sidebarTabs: 'top',
         icon: 'nav-send',
         showOrganization: false,
         permissions: ['tickets.view_ticket']
@@ -41,6 +42,7 @@ export default {
       component: () => import('@/views/tickets/AssignedTicketList'),
       meta: {
         title: i18n.t('TicketRelatedToMe'),
+        sidebarTabs: 'top',
         icon: 'nav-tasks',
         showOrganization: false,
         permissions: ['tickets.view_ticket']

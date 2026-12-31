@@ -175,11 +175,17 @@ export default {
     this.xterm.loadAddon(fitAddon)
     this.xterm.open(terminalContainer)
     fitAddon.fit()
+    // Advanced options and wrapped status text change the space available for output.
+    this.resizeObserver = new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width && entry.contentRect.height) fitAddon.fit()
+    })
+    this.resizeObserver.observe(terminalContainer)
     this.xterm.scrollToBottom()
     this.xterm.onScroll(this.checkScroll)
     this.applyTheme()
   },
   beforeUnmount() {
+    this.resizeObserver.disconnect()
     this.xterm.dispose()
   },
   methods: {
@@ -231,28 +237,34 @@ export default {
   flex-direction: column;
   height: 100%;
 
-  // Match the IBox header of the selected-assets card beside it.
   .term-header {
     display: flex;
     flex: none;
     align-items: center;
-    min-height: 38px;
-    padding: 4px 10px 4px 20px;
+    min-height: 42px;
+    gap: 8px 12px;
+    flex-wrap: wrap;
+    padding: 6px 12px 6px 16px;
     border-bottom: 1px solid var(--panel-border-color, var(--el-border-color));
     background-color: var(--panel-background-color);
 
     .header-text {
-      font-weight: 500;
+      font-size: 14px;
+      font-weight: 600;
       color: var(--color-text-primary);
     }
 
     .header-status {
-      margin-left: 10px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+      color: var(--el-text-color-regular);
+      font-size: 12px;
       font-weight: 400;
 
       .status-item {
-        letter-spacing: 0.5px;
-        padding-left: 25px;
+        overflow-wrap: anywhere;
 
         .status_success {
           color: var(--color-primary);
@@ -307,7 +319,7 @@ export default {
     flex: 1 1 auto;
     min-height: 0;
     overflow: auto;
-    padding: 10px 0 0 20px;
+    margin: 10px 0 0 16px;
     background-color: var(--panel-background-color, #fff);
   }
 }

@@ -126,4 +126,22 @@ test('remote queries reject stale organization/search results and errors without
   assert.equal(vm.params.spm, undefined)
   assert.equal(vm.innerValue, 'new-selection')
   assert.equal(vm.transformed, false)
+
+  // Switching back to a job source should only read its label, then load an unfiltered page.
+  vm.ajax = { useIdFilter: true }
+  vm.url = '/api/v1/ops/projects/'
+  vm.modelValue = 'selected-project'
+  vm.iOptions = []
+  const cacheCount = cacheRequests.length
+  const restored = vm.initialSelect()
+  assert.equal(cacheRequests.length, cacheCount)
+  assert.equal(requests.at(-1).config.params.id, vm.modelValue)
+  assert.equal(requests.at(-1).config.params.spm, undefined)
+  requests.at(-1).resolve({ results: [{ id: vm.modelValue, name: 'Deploy' }], next: null })
+  await new Promise((resolve) => setImmediate(resolve))
+  assert.equal(requests.at(-1).config.params.id, undefined)
+  requests.at(-1).resolve({ results: [{ id: 'other', name: 'Cleanup' }], next: null })
+  await restored
+  assert.deepEqual(vm.optionsValues, ['selected-project', 'other'])
+  assert.equal(vm.transformed, false)
 })

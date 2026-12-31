@@ -69,6 +69,12 @@ interface Content {
   readonly = false
 
   /**
+   * 默认折叠时，首次展开才挂载控件。表单项仍参与校验，再次折叠保留控件和输入。
+   * 仅用于初始化时无需通过控件计算字段值的场景。
+   */
+  deferUntilExpanded?: boolean
+
+  /**
    * @deprecated
    */
   enableWhen?: object | string

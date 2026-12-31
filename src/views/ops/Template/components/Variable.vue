@@ -7,8 +7,28 @@
             <CellActions :value="row.name" :copy="!!row.name" />
           </template>
         </el-table-column>
-        <el-table-column show-overflow-tooltip :label="$tc('VariableName')" prop="var_name" />
-        <el-table-column show-overflow-tooltip :label="$tc('DefaultValue')" prop="default_value" />
+        <el-table-column
+          show-overflow-tooltip
+          :label="$tc('OpsJobParameters.ParameterName')"
+          prop="var_name"
+        />
+        <el-table-column show-overflow-tooltip :label="$tc('Type')" prop="type">
+          <template #default="scope">{{ typeLabel(scope.row) }}</template>
+        </el-table-column>
+        <el-table-column show-overflow-tooltip :label="$t('OpsJobParameters.Group')" prop="group">
+          <template #default="scope">{{ scope.row.group || '-' }}</template>
+        </el-table-column>
+        <!-- A bound variable set can provide the value of a parameter left empty. -->
+        <el-table-column :label="$tc('DefaultValue')" min-width="160" prop="default_value">
+          <template #default="scope">
+            <span>{{ defaultLabel(scope.row) }}</span>
+            <ProvidedByTag
+              v-if="scope.row.rules?.usage !== 'credential'"
+              :name="scope.row.var_name"
+              :provided-by="providedBy"
+            />
+          </template>
+        </el-table-column>
         <el-table-column
           v-if="!disableEdit"
           :label="$tc('Actions')"
@@ -63,11 +83,14 @@ import ActionColumnHeader from '@/components/Table/ActionColumnHeader.vue'
 
 <script>
 import AddVariableDialog from './AddVariableDialog'
+import ProvidedByTag from '@/views/ops/Binding/ProvidedByTag.vue'
+import { displayDefault, typeOf, unprefixed } from '@/utils/jms/jobParameters'
 
 export default {
   name: 'Variable',
   components: {
-    AddVariableDialog
+    AddVariableDialog,
+    ProvidedByTag
   },
   props: {
     modelValue: {
@@ -77,6 +100,11 @@ export default {
     disableEdit: {
       type: Boolean,
       default: false
+    },
+    // Variable names (without jms_) -> the bound variable set providing them.
+    providedBy: {
+      type: Object,
+      default: () => ({})
     }
   },
   data() {
@@ -100,9 +128,6 @@ export default {
     variables: {
       handler(newVal, oldVal) {
         if (oldVal === undefined) return
-        newVal.map((item) => {
-          item.default_value = item.text_default_value || item.select_default_value || undefined
-        })
         this.$emit('input', newVal)
       },
       immediate: true,
@@ -110,35 +135,47 @@ export default {
     }
   },
   methods: {
-    normalizeVariable(variable) {
-      return {
-        ...variable,
-        default_value: variable.text_default_value || variable.select_default_value || undefined
-      }
-    },
-    addVariable(variable) {
-      const nextVariable = this.normalizeVariable(variable)
-      const variables = this.variables.filter(
-        (item) => item.name !== nextVariable.name && item.var_name !== nextVariable.var_name
-      )
-      this.variables = [...variables, nextVariable]
-    },
-    editVariable(form) {
-      const nextVariable = this.normalizeVariable(form)
-      const currentVarName = this.variable?.var_name
-      const variables = this.variables.slice()
-      const index = variables.findIndex((item) => item.var_name === currentVarName)
-      const duplicated = variables.some((item, itemIndex) => {
-        if (itemIndex === index) return false
-        return item.var_name === nextVariable.var_name || item.name === nextVariable.name
-      })
-
-      if (duplicated || index === -1) {
+    saveVariable(variable, index) {
+      const name = variable.name.trim()
+      const varName = unprefixed(variable.var_name.trim())
+      const conflicts = (field, value) =>
+        this.variables.some((item, i) => {
+          if (i === index) return false
+          const current = String(item[field] || '').trim()
+          return (field === 'var_name' ? unprefixed(current) : current) === value
+        })
+      const sameName = conflicts('name', name)
+      if (sameName || conflicts('var_name', varName)) {
+        const label = this.$t(sameName ? 'Name' : 'OpsJobParameters.ParameterName')
+        this.$message.warning(`${label} · ${this.$t('Existing')}`)
         return
       }
-
-      variables.splice(index, 1, nextVariable)
+      const variables = this.variables.slice()
+      variables.splice(index, 1, { ...variable, name })
       this.variables = variables
+      this.addVariableDialogVisible = false
+    },
+    typeLabel(variable) {
+      if (variable.rules?.usage === 'environment') return this.$t('OpsJobParameters.TargetEnv')
+      if (variable.rules?.usage === 'credential') {
+        return (
+          this.$t('OpsCredential.Title') +
+          ' · ' +
+          this.$t(`OpsCredential.Kinds.${variable.rules.credential_kind}`)
+        )
+      }
+      const type = typeOf(variable)
+      return this.$t(`OpsJobParameters.Types.${type}`)
+    },
+    defaultLabel(variable) {
+      return displayDefault(variable, { yes: this.$t('Yes'), no: this.$t('No') })
+    },
+    addVariable(variable) {
+      this.saveVariable(variable, this.variables.length)
+    },
+    editVariable(form) {
+      const index = this.variables.findIndex((item) => item.var_name === this.variable?.var_name)
+      if (index !== -1) this.saveVariable(form, index)
     },
     removeVariable(variable) {
       this.variables = this.variables.filter((item) => {

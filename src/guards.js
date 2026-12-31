@@ -1,5 +1,7 @@
 /* eslint-disable no-unused-vars */
 import router from './router'
+import { lunaDestination } from '@/utils/lunaWorkbench'
+import { getBasePath } from '@/utils/storage'
 import { ElMessageBox } from 'element-plus'
 import { isNavigationFailure, NavigationFailureType } from 'vue-router'
 import 'nprogress/nprogress.css' // progress bar style
@@ -7,6 +9,7 @@ import { activateView, loadOpenSettings, startup } from '@/utils/startup'
 import { waitForWebSessionUnlock } from '@/composables/useWebSessionLock'
 import store from '@/store'
 import { isSameView } from '@/utils/jms/index'
+import { isJobConsolePath } from '@/utils/jms/opsWorkspace'
 import { toSentenceCase } from '@/utils/common/index'
 import { scopedLocalStorage as localStorage } from '@/utils/storage'
 import i18n from '@/i18n/i18n'
@@ -66,6 +69,17 @@ router.beforeEach(async (to, from) => {
     if (startupResult !== undefined && startupResult !== true) {
       return startupResult
     }
+    // Resolve legacy redirects and first-login checks before handing the page to Luna.
+    const destination = lunaDestination(to, getBasePath() || location.pathname.split('/ui/')[0])
+    if (destination) {
+      window.location.replace(destination)
+      return false
+    }
+    // Resolve the URL before any page in the workspace mounts.
+    if (isJobConsolePath(to.path)) {
+      const workspaceResult = await store.dispatch('opsWorkspace/enter', { to, from })
+      if (workspaceResult !== true) return workspaceResult
+    }
     if (to.name && from.name && to.name !== from.name) {
       await beforeRouteChange(to, from)
     }
@@ -108,6 +122,7 @@ router.afterEach(async (to, from, failure) => {
   if (failure) return
   // Update the menu in the same render as the new page.
   activateView(to)
+  if (to.meta.workspaceRef) store.dispatch('opsWorkspace/activate', to.meta)
   setPageTitle()
   await generateViewRoutesIfChange({ to, from })
   try {

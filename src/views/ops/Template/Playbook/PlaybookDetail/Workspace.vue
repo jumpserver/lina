@@ -1,12 +1,17 @@
 <template>
   <div>
+    <div v-if="isGit" class="workspace-readonly">
+      <el-alert :closable="false" :title="$t('OpsGitProject.ReadOnlyTitle')" show-icon type="info">
+        <template #default>{{ $t('OpsGitProject.ReadOnlyHelp') }}</template>
+      </el-alert>
+    </div>
     <NewNodeDialog
       v-if="createDialogVisible"
       v-model:visible="createDialogVisible"
       @confirm="doCreate"
     />
     <TreeTable ref="TreeTable" :tree-setting="treeSetting" :table-config="{}">
-      <template v-if="!disableEdit" #rMenu>
+      <template v-if="!filesReadOnly" #rMenu>
         <li
           id="m_create_file"
           class="rmenu el-dropdown-menu__item"
@@ -65,18 +70,25 @@
             >
               <CodeEditor
                 v-model="editor.value"
-                :options="cmOptions"
+                :options="{ ...cmOptions, mode: entryMode(editor.key) }"
                 :toolbar="toolbar"
                 style="margin-bottom: 20px"
               />
             </el-tab-pane>
           </el-tabs>
           <el-form ref="form" label-position="left" label-width="0">
+            <h4>{{ $t('OpsJobParameters.Parameters') }}</h4>
+            <div v-if="object.manifest" class="workspace-variables-hint">
+              {{ $t('OpsGitProject.Managed') }}
+            </div>
+            <div v-else-if="isGit && !disableEdit" class="workspace-variables-hint">
+              {{ $t('OpsGitProject.ParametersAfterSync') }}
+            </div>
             <div class="form-content">
               <el-form-item label="" prop="variable">
                 <Variable
                   v-model="variables"
-                  v-model:disable-edit="disableEdit"
+                  :disable-edit="disableEdit || !!object.manifest"
                   @input="setVariable"
                 />
               </el-form-item>
@@ -95,6 +107,8 @@ import item from '@/layout/components/NavLeft/Item'
 import NewNodeDialog from '@/views/ops/Template/Playbook/PlaybookDetail/Editor/NewNodeDialog.vue'
 import { renameFile } from '@/api/ops'
 import Variable from '@/views/ops/Template/components/Variable'
+import { entryMode, playbookLayoutUrl } from '@/utils/jms/playbookEntry'
+import { isGitProject } from '@/utils/jms/gitProjects'
 
 export default {
   name: 'CommandExecution',
@@ -110,10 +124,16 @@ export default {
       default: () => {}
     }
   },
+  emits: ['changed'],
   data() {
-    const disableEdit = this.object.creator !== this.$store.state.users.profile.id
+    const disableEdit = !this.$store.getters['opsWorkspace/perms'].edit
+    // Git files are read-only. Repositories without a manifest use local parameters.
+    const isGit = isGitProject(this.object)
+    const filesReadOnly = disableEdit || isGit
     return {
       disableEdit: disableEdit,
+      isGit,
+      filesReadOnly,
       newNode: {},
       createDialogVisible: false,
       createType: 'directory',
@@ -121,8 +141,7 @@ export default {
       closing: false,
       DataZTree: 0,
       cmOptions: {
-        mode: 'yaml',
-        readOnly: disableEdit
+        readOnly: filesReadOnly
       },
       toolbar: {
         left: {
@@ -134,7 +153,7 @@ export default {
             el: {
               type: 'primary'
             },
-            isVisible: disableEdit,
+            isVisible: filesReadOnly,
             callback: () => {
               this.onSave()
             }
@@ -147,7 +166,7 @@ export default {
             el: {
               type: 'primary'
             },
-            isVisible: disableEdit,
+            isVisible: filesReadOnly,
             callback: () => {
               this.onReset()
             }
@@ -155,13 +174,13 @@ export default {
         }
       },
       treeSetting: {
-        customTreeHeaderName: this.$t('Playbook'),
+        customTreeHeaderName: this.$t('OpsRevision.Fields.project'),
         treeIcon: 'FolderOpened',
         showCollapse: true,
         async: false,
-        treeUrl: `/api/v1/ops/playbook/${this.object.id}/file/`,
+        treeUrl: `/api/v1/ops/project/${this.object.id}/file/`,
         showRefresh: true,
-        showMenu: !disableEdit,
+        showMenu: !filesReadOnly,
         showDelete: false,
         showCreate: false,
         showUpdate: false,
@@ -185,6 +204,7 @@ export default {
             })
               .then(() => {
                 this.renameEditors(id, name, isParent)
+                this.$emit('changed')
               })
               .finally(() => {
                 this.refreshTree()
@@ -218,11 +238,16 @@ export default {
       return this.$refs.TreeTable.$refs.AutoDataZTree.$refs.dataztree.refresh
     }
   },
-  mounted() {
+  async mounted() {
     this.variables = this.object?.variable
-    this.onOpenEditor({ id: 'main.yml', name: 'main.yml' })
+    const layout = await this.$axios.get(playbookLayoutUrl(this.object.id))
+    const file = layout.entries.find((entry) => entry.is_default) || layout.entries[0]
+    if (file && !this.activeEditorId) {
+      this.onOpenEditor({ id: file.name, name: file.name.split('/').pop() })
+    }
   },
   methods: {
+    entryMode,
     renameEditors(oldPath, newName, isDirectory) {
       const newPath = oldPath.slice(0, oldPath.lastIndexOf('/') + 1) + newName
       this.openedEditor = Object.fromEntries(
@@ -247,7 +272,7 @@ export default {
     onSave() {
       const editor = this.activeEditor
       this.$axios
-        .patch(`/api/v1/ops/playbook/${this.object.id}/file/`, {
+        .patch(`/api/v1/ops/project/${this.object.id}/file/`, {
           key: this.activeEditorId,
           content: editor.value
         })
@@ -257,6 +282,7 @@ export default {
             this.remoteTab(editor.key)
           }
           this.$message.success(this.$tc('SaveSuccess'))
+          this.$emit('changed')
         })
     },
     onCreate(type) {
@@ -275,8 +301,9 @@ export default {
         is_directory: this.createType === 'directory',
         name: name
       }
-      this.$axios.post(`/api/v1/ops/playbook/${this.object.id}/file/`, req).then((data) => {
+      this.$axios.post(`/api/v1/ops/project/${this.object.id}/file/`, req).then((data) => {
         this.refreshTree()
+        this.$emit('changed')
       })
     },
     onDelete() {
@@ -291,12 +318,13 @@ export default {
         type: 'warning'
       }).then(() => {
         this.$axios
-          .delete(`/api/v1/ops/playbook/${this.object.id}/file/?key=${node.id}`)
+          .delete(`/api/v1/ops/project/${this.object.id}/file/?key=${node.id}`)
           .then(() => {
             if (!node.isParent) {
               this.remoteTab(node.id)
             }
             this.refreshTree()
+            this.$emit('changed')
             this.$message({
               type: 'success',
               message: this.$tc('DeleteSuccess')
@@ -357,7 +385,7 @@ export default {
     },
     getFileContent(key) {
       const editor = this.openedEditor[key]
-      this.$axios.get(`/api/v1/ops/playbook/${this.object.id}/file/?key=${key}`).then((res) => {
+      this.$axios.get(`/api/v1/ops/project/${this.object.id}/file/?key=${key}`).then((res) => {
         if (this.openedEditor[editor.key] !== editor) {
           return
         }
@@ -377,11 +405,12 @@ export default {
       return editor.value !== editor.originValue
     },
     setVariable(variables) {
-      if (this.disableEdit) {
+      if (this.disableEdit || this.object.manifest) {
         return
       }
       this.$axios
-        .patch(`/api/v1/ops/playbooks/${this.object.id}/`, { variable: variables })
+        .patch(`/api/v1/ops/projects/${this.object.id}/`, { variable: variables })
+        .then((data) => this.$emit('changed', data))
         .catch((err) => {
           this.$message.error(this.$tc('UpdateErrorMsg') + ' ' + err)
         })
@@ -391,6 +420,16 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+.workspace-readonly {
+  margin-bottom: 12px;
+}
+
+.workspace-variables-hint {
+  margin-bottom: 8px;
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+}
+
 .mini-button {
   width: 12px;
   float: right;

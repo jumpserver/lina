@@ -5,11 +5,11 @@
 </template>
 
 <script lang="jsx">
-import { taskStatusFormatterMeta } from '@/components/const'
-import { formatDurationColumn } from '@/utils/common/duration'
+import { executionHistoryColumns } from '@/views/ops/Execution/columns'
 import GenericListTable from '@/layout/components/GenericListTable'
-import { ActionsFormatter } from '@/components/Table/TableFormatters'
+import { ActionsFormatter, DetailFormatter } from '@/components/Table/TableFormatters'
 import { openTaskPage } from '@/utils/jms/index'
+import ExecutionRevisions from '@/views/ops/Revision/ExecutionRevisions.vue'
 export default {
   components: {
     GenericListTable
@@ -30,31 +30,41 @@ export default {
       showLogId: '',
       tableConfig: {
         url: `/api/v1/ops/job-executions/`,
+        hasSelection: false,
         columns: [
           'material',
-          'date_start',
-          'status',
-          'is_finished',
+          'template_revision',
+          'run_options',
           'is_success',
+          'retry_scope',
+          'trigger',
+          'creator_display',
           'time_cost',
+          'date_start',
           'actions'
         ],
-        columnsShow: {
-          default: ['material', 'date_start', 'status', 'time_cost', 'actions']
-        },
         columnsMeta: {
-          status: { ...taskStatusFormatterMeta, label: this.$t('Status') },
-          is_finished: { label: this.$t('IsFinished') },
-          is_success: {
-            label: this.$t('IsSuccess'),
-            formatterArgs: { booleanMode: 'execution' }
+          material: {
+            width: '144px',
+            fitWidth: true,
+            shrinkToFit: true,
+            formatter: DetailFormatter,
+            formatterArgs: {
+              can: this.$router.hasRoute('ExecutionDetail'),
+              route: 'ExecutionDetail',
+              getTitle: ({ row }) => row.material || row.id
+            },
+            showOverflowTooltip: true
           },
-          time_cost: {
-            label: this.$t('Time'),
-            minWidth: '135px',
-            formatter: formatDurationColumn
+          template_revision: {
+            label: this.$t('OpsRevision.UsedVersions'),
+            minWidth: '126px',
+            formatter: (row) => <ExecutionRevisions execution={row} />
           },
+          date_start: { width: '172px' },
+          ...executionHistoryColumns(this.$t),
           actions: {
+            width: '72px',
             formatter: ActionsFormatter,
             formatterArgs: {
               hasUpdate: false,

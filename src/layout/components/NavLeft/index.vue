@@ -6,7 +6,8 @@
       </div>
       <ViewSwitcher ref="viewSwitcher" :collapsed="isCollapse" />
     </div>
-    <el-scrollbar ref="menuScroll" class="menu-wrap">
+    <component :is="sidebarMenu" v-if="sidebarMenu" class="menu-wrap" :is-collapse="isCollapse" />
+    <el-scrollbar v-else ref="menuScroll" class="menu-wrap">
       <el-menu
         ref="menu"
         active-text-color="var(--menu-text-active)"
@@ -28,7 +29,7 @@
         @pointerover="isCollapse && markPointerInteraction()"
       >
         <sidebar-item
-          v-for="route in menuTree.items"
+          v-for="route in navigationRoutes"
           :key="route.index"
           :active="activeMenu"
           :collapse="isCollapse"
@@ -78,7 +79,17 @@ export default {
     return { getSidebarMenu: () => this.$refs.menu }
   },
   computed: {
-    ...mapGetters(['sidebar', 'isMobile']),
+    ...mapGetters(['currentViewRoute', 'sidebar', 'isMobile']),
+    sidebarMenu() {
+      return this.currentViewRoute?.meta?.sidebarMenu || null
+    },
+    navigationRoutes() {
+      const routes = this.menuTree.items
+      if (this.currentViewRoute.meta?.view === 'tickets') {
+        return routes.filter((route) => route.path === '/tickets/workflows')
+      }
+      return routes
+    },
     menuTree() {
       return this.sidebarTabs.getMenu()
     },

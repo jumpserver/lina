@@ -12,7 +12,6 @@ import {
 } from '@/views/accounts/menuTabs'
 import Integration from '@/views/accounts/Integration/index.vue'
 import { commandTabs, fileTransferTabs, sessionTabs } from '@/views/audits/menuTabs'
-import { jobTabs, templateTabs } from '@/views/ops/menuTabs'
 import { mcpTabs } from '@/views/profile/menuTabs'
 import { reportTabs } from '@/views/reports/center/menuTabs'
 import { ticketTabs } from '@/views/tickets/menuTabs'
@@ -44,8 +43,6 @@ const pages = {
   AccountCheckList: (vm) => (vm.$store.getters.hasValidLicense ? riskTabs(vm) : []),
   IntegrationApplicationList: Integration.menuTabs,
   ConnectivityList: connectivityTabs,
-  JobManagement: jobTabs,
-  Template: templateTabs,
   SessionList: sessionTabs,
   CommandList: commandTabs,
   FtpLog: (vm) => fileTransferTabs(vm.$t),

@@ -38,10 +38,13 @@ const resourceRoutes = [
     permission: 'terminal.view_session'
   },
   {
-    resources: ['ops_jobs'],
+    resources: ['ops_job_templates', 'ops_jobs'],
     actions: ['list', 'retrieve'],
     name: 'JobDetail',
-    permission: 'ops.view_job'
+    // ops_jobs is the operationId prefix before the job template rename.
+    // Tool calls send no workspace header, so they read the personal workspace.
+    query: { workspace: 'personal' },
+    permission: 'ops.view_jobtemplate'
   },
   {
     resources: ['audits_login_logs', 'audits_my_login_logs'],
@@ -92,12 +95,13 @@ export function resultDetailRoute(card, row, router, currentRoute) {
     return null
   }
 
-  const location = { name: target.name, params: { id } }
+  const location = { name: target.name, params: { ...target.params, id } }
+  if (target.query) location.query = { ...target.query }
   // Lina's request client uses oid before the active organization. Preserve
   // this one trusted page parameter, never query parameters from tool output.
   const oid = currentRoute?.query?.oid
   if (typeof oid === 'string' && /^[a-zA-Z0-9_-]{1,128}$/.test(oid)) {
-    location.query = { oid }
+    location.query = { ...location.query, oid }
   }
   const resolved = router.resolve(location)
   if (

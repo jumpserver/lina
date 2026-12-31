@@ -2,6 +2,7 @@
   <div class="code-editor" style="font-size: 12px">
     <el-form ref="form" :model="formModel" :rules="rules" label-position="top" label-width="80px">
       <div class="form-content">
+        <slot name="toolbar-prefix" />
         <template v-for="(item, index) in iActions" :key="index">
           <el-form-item
             v-if="!(item.type === 'button' && item.isVisible)"
@@ -114,19 +115,19 @@
             />
           </el-form-item>
         </template>
-        <div v-if="Object.prototype.hasOwnProperty.call(toolbar, 'fold')" class="fold">
-          <el-button
-            v-button-tooltip="$tc('MoreActions')"
-            text
-            :aria-expanded="!isFold"
-            :aria-label="$tc('MoreActions')"
-            @click="onChangeFold"
-          >
-            <el-icon><ArrowDown v-if="isFold" /><ArrowUp v-else /></el-icon>
-          </el-button>
-        </div>
       </div>
       <div class="right-side">
+        <el-button
+          v-if="toolbar.fold"
+          v-button-tooltip="$t('Advanced')"
+          text
+          class="fold"
+          :aria-expanded="!isFold"
+          :aria-label="$t('Advanced')"
+          @click="onChangeFold"
+        >
+          <el-icon><Operation /></el-icon>
+        </el-button>
         <div v-for="(item, index) in toolbar.right" :key="index">
           <el-button
             v-if="item.type === 'button'"
@@ -265,7 +266,7 @@ export default {
 
       actions.forEach((action) => {
         if (!Object.prototype.hasOwnProperty.call(this.formModel, action.name)) {
-          this.formModel[action.name] = action.value || ''
+          this.formModel[action.name] = action.value ?? ''
         }
       })
 
@@ -447,26 +448,17 @@ export default {
           margin-bottom: 0;
         }
       }
-
-      .fold {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        // 撑到与控件等高(30px),底部对齐后图标即与右侧 select/输入框竖直居中对齐
-        height: 30px;
-
-        .el-button {
-          width: 30px;
-          height: 30px;
-          padding: 0;
-        }
-      }
     }
 
     .right-side {
       display: flex;
       flex: none;
       margin-left: auto;
+
+      .fold[aria-expanded='true'] {
+        color: var(--el-color-primary);
+        background: var(--el-color-primary-light-9);
+      }
 
       .el-button {
         border: none;
@@ -619,8 +611,6 @@ export default {
 }
 
 :deep(.el-select) {
-  top: -1px;
-
   .el-input .el-select__caret {
     color: var(--color-text-secondary);
   }

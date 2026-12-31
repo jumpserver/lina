@@ -23,6 +23,7 @@ export default {
   },
   props: {
     title: String,
+    hideHeading: Boolean,
     tableConfig: {
       type: Object,
       required: true
@@ -42,7 +43,7 @@ export default {
       return {
         ...this.$attrs,
         title: this.title,
-        hideHeading: this.drawer
+        hideHeading: this.drawer || this.hideHeading
       }
     }
   },

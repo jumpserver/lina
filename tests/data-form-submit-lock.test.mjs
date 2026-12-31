@@ -186,3 +186,25 @@ test('父组件的 isSubmitting 仍会同时锁定两个提交按钮', async () 
     assert.match(button, /\bis-loading\b/)
   }
 })
+
+test('试运行参数只属于本次提交，失败后普通保存不会执行作业', async () => {
+  const { vm, validates, emitted, form } = createForm()
+  const values = { run_after_save: false, parameters: { path: '/tmp' } }
+  form.getFormValue = () => values
+  const run = () => vm.submitForm('form', false, { run_after_save: true, parameters: undefined })
+  const invalid = run()
+  validates[0].reject(new Error('invalid'))
+  await invalid
+  const save = vm.handlePrimarySubmitClick()
+  validates[1].resolve()
+  await save
+  const valid = run()
+  validates[2].resolve()
+  await valid
+  const submissions = emitted.filter(([name]) => name === 'submit').map(([, value]) => value)
+  assert.deepEqual(submissions, [
+    { run_after_save: false, parameters: { path: '/tmp' } },
+    { run_after_save: true, parameters: undefined }
+  ])
+  assert.equal(values.run_after_save, false)
+})

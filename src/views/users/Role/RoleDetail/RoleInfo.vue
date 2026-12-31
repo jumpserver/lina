@@ -187,23 +187,35 @@ export default {
         'terminal.view_terminal': ['settings.change_terminal'],
         'terminal.add_applethost': ['assets.view_platform'],
         'terminal.change_applethost': ['assets.view_platform'],
-        'ops.view_job': [
+        'ops.view_jobtemplate': [
           'assets.view_asset',
           'assets.view_node',
-          'ops.view_adhoc',
-          'ops.view_playbook'
+          'ops.view_script',
+          'ops.view_project'
         ],
-        'ops.change_job': [
+        'ops.add_inventory': ['ops.view_variableset', 'ops.view_credential'],
+        'ops.change_inventory': ['ops.view_variableset', 'ops.view_credential'],
+        'ops.change_jobtemplate': [
           'assets.view_asset',
           'assets.view_node',
-          'ops.view_adhoc',
-          'ops.view_playbook'
+          'ops.view_script',
+          'ops.view_project',
+          // Templates bind variable sets and credentials of their workspace, and run on
+          // its inventories.
+          'ops.view_variableset',
+          'ops.view_credential',
+          'ops.view_inventory'
         ],
-        'ops.add_job': [
+        'ops.add_jobtemplate': [
           'assets.view_asset',
           'assets.view_node',
-          'ops.view_adhoc',
-          'ops.view_playbook'
+          'ops.view_script',
+          'ops.view_project',
+          // Templates bind variable sets and credentials of their workspace, and run on
+          // its inventories.
+          'ops.view_variableset',
+          'ops.view_credential',
+          'ops.view_inventory'
         ],
         'ops.add_jobexecution': ['ops.view_celerytaskexecution'],
         'rbac.view_webterminal': ['authentication.add_connectiontoken'],

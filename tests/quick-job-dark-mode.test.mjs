@@ -134,6 +134,14 @@ function loadQuickJobTermComponent(cssVars) {
     component: null,
     markRaw: (v) => v,
     downloadText: () => {},
+    ResizeObserver: class {
+      observe(target) {
+        this.target = target
+      }
+      disconnect() {
+        this.target = null
+      }
+    },
     Terminal: FakeTerminal,
     FitAddon: FakeFitAddon,
     colorToRgba,
@@ -198,6 +206,7 @@ test('QuickJobTerm initializes and updates xterm theme from CSS variables on dar
   assert.equal(instance.xterm.options.theme.selectionBackground, colorToRgba('#e5eaf3', 0.18))
 
   component.mounted.call(instance)
+  assert.equal(instance.resizeObserver.target, instance.$refs.terminal)
   assert.equal(component.computed.resolvedTheme.call(instance), 'dark')
 
   cssVars.set('--panel-background-color', '#ffffff')
@@ -212,6 +221,8 @@ test('QuickJobTerm initializes and updates xterm theme from CSS variables on dar
     instance.xterm.options.theme.selectionInactiveBackground,
     colorToRgba('#292827', 0.18)
   )
+  component.beforeUnmount.call(instance)
+  assert.equal(instance.resizeObserver.target, null)
 })
 
 test('CodeEditor toggles darkTheme and active highlighter across light -> dark -> light with readable contrast', () => {

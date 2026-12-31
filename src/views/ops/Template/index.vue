@@ -1,26 +1,36 @@
 <template>
-  <TabPage v-model:active-menu="activeMenu" :submenu="submenu">
-    <component :is="activeMenu" />
-  </TabPage>
+  <Page hide-heading>
+    <WorkspaceSectionSelect
+      v-if="sections.length > 1"
+      :label="$t('Resource')"
+      :active="activeMenu"
+      :options="sections"
+    />
+    <keep-alive><component :is="activeMenu" v-if="activeMenu" :key="activeMenu" /></keep-alive>
+  </Page>
 </template>
 
 <script>
-import { templateTabs } from '@/views/ops/menuTabs'
-import { TabPage } from '@/layout/components'
-import Adhoc from '@/views/ops/Template/Adhoc'
-import Playbook from '@/views/ops/Template/Playbook'
+import { defineAsyncComponent } from 'vue'
+import { Page } from '@/layout/components'
+import { resourceSections, resourceSection } from '../Job/sections'
+import WorkspaceSectionSelect from '../Workspace/WorkspaceSectionSelect.vue'
 
 export default {
-  name: 'Index',
+  name: 'WorkspaceResources',
   components: {
-    TabPage,
-    Adhoc,
-    Playbook
+    Page,
+    WorkspaceSectionSelect,
+    projects: defineAsyncComponent(() => import('./Playbook.vue')),
+    inventories: defineAsyncComponent(() => import('../Inventory/InventoryList.vue')),
+    variables: defineAsyncComponent(() => import('../VariableSet/VariableSetList.vue'))
   },
-  data() {
-    return {
-      activeMenu: 'Adhoc',
-      submenu: templateTabs(this)
+  computed: {
+    sections() {
+      return resourceSections(this)
+    },
+    activeMenu() {
+      return resourceSection(this.$route, this.sections)
     }
   }
 }

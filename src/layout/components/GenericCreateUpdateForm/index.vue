@@ -50,6 +50,7 @@ function defaultOnPerformError(error) {
   if (status === 400) {
     this.showBadRequestErrors(data, !!config?.handleBadRequestInline)
   }
+  if (status === 409) this.$emit('submitConflict', data)
   this.$emit('performError', data)
 }
 
@@ -81,6 +82,7 @@ export default {
     'afterRemoteMeta',
     'getObjectDone',
     'performError',
+    'submitConflict',
     'performFinished',
     'submitSuccess',
     'update:object'
@@ -374,12 +376,13 @@ export default {
     }
   },
   methods: {
-    hasUnsavedChanges() {
+    hasUnsavedChanges(ignoredFields) {
       if (this.loading || this.initialRenderedFormValue === null) {
         return false
       }
       const currentFormValue = this.$refs.form?.dataForm?.getFormValue()
-      return !_.isEqual(currentFormValue, this.initialRenderedFormValue)
+      const comparable = (value) => (ignoredFields?.length ? _.omit(value, ignoredFields) : value)
+      return !_.isEqual(comparable(currentFormValue), comparable(this.initialRenderedFormValue))
     },
     getDefaultResourceRoute(action) {
       const currentRouteName = String(this.$route.name || '')

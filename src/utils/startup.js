@@ -234,7 +234,7 @@ export async function changeCurrentViewIfNeed({ to, from }) {
     return true
   }
   // 这几个是需要检测的, 切换视图组织时，避免 404, 这里不能加 settings, 因为 默认没有返回 setting 组织(System) 的管理权限
-  if (['console', 'audit', 'pam', 'workbench', 'tickets', ''].indexOf(viewName) === -1) {
+  if (['console', 'audit', 'pam', 'workbench', 'jobs', 'tickets', ''].indexOf(viewName) === -1) {
     console.debug('Current view no need check', viewName)
     return
   }
@@ -262,7 +262,7 @@ const pendingViews = new WeakMap()
 
 async function prepareView(to, from, isCurrent) {
   const view = to.path.split('/')[1]
-  if (!['console', 'workbench', 'audit', 'pam'].includes(view)) return
+  if (!['console', 'workbench', 'jobs', 'audit', 'pam'].includes(view)) return
   const navigation = to.redirectedFrom || to
   const pending = pendingViews.get(navigation)
   if (pending?.view === view) {
@@ -287,7 +287,8 @@ async function prepareView(to, from, isCurrent) {
   ])
   if (
     profile &&
-    (!Array.isArray(profile.perms) || !profile[`${view}_orgs`]?.some((item) => item.id === org.id))
+    (!Array.isArray(profile.perms) ||
+      !profile[`${view === 'jobs' ? 'workbench' : view}_orgs`]?.some((item) => item.id === org.id))
   ) {
     return false
   }
@@ -315,6 +316,10 @@ export async function startup({ to, from, isCurrent = () => true }) {
     if (from.matched.length && !isSameView(to, from)) {
       const result = await prepareView(to, from, isCurrent)
       if (result !== undefined) return result
+      // The workspace guard needs the destination organization before activateView runs.
+      if (to.meta.view === 'jobs') {
+        to.meta.workspaceOrg = pendingViews.get(to.redirectedFrom || to)?.org
+      }
     }
     if (['404', 'NotFound'].includes(to?.name) || !to.matched.length) {
       return regenerateMissingRoute({ to, from })

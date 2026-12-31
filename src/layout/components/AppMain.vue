@@ -1,6 +1,10 @@
 <template>
   <section class="app-main">
-    <CachedRouterView />
+    <div v-if="$route.meta.sectionNav" :key="$route.meta.workspaceRef" class="section-layout">
+      <component :is="$route.meta.sectionNav" />
+      <div class="section-body"><CachedRouterView /></div>
+    </div>
+    <CachedRouterView v-else />
     <RouteDrawerHost />
 
     <ChatAI v-if="chatAiEnabled" />
@@ -8,6 +12,7 @@
 </template>
 
 <script>
+import { isLunaSurface } from '@/utils/lunaWorkbench'
 import { defineAsyncComponent } from 'vue'
 import { mapGetters } from 'vuex'
 import RouteDrawerHost from '@/components/Drawer/RouteDrawerHost.vue'
@@ -57,6 +62,7 @@ export default {
     },
     chatAiEnabled() {
       return (
+        !isLunaSurface(this.$route.path) &&
         this.publicSettings?.CHAT_AI_ENABLED === true &&
         this.$hasPerm('chat_ai.use_chatai') &&
         this.$route.name !== 'ChatAi'
@@ -92,6 +98,20 @@ export default {
     height: 100%;
     min-height: 0;
     min-width: 0;
+  }
+}
+
+.section-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.section-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  > :deep(*) {
+    height: 100%;
   }
 }
 

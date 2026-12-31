@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { parse } from '@vue/compiler-sfc'
+import { checkTargets, confirmedTargets, quickRequest } from '../src/views/ops/QuickRun/targets.js'
 
 const source = await readFile(new URL('../src/views/ops/File/index.vue', import.meta.url), 'utf8')
 const script = parse(source)
@@ -23,12 +24,14 @@ function setup(overrides = {}) {
   const calls = { cancel: [], uploads: [], output: [] }
   const imports = {
     Term: {},
-    Page: {},
+    RunActions: {},
+    checkTargets,
+    confirmedTargets,
+    quickRequest,
     IBox: {},
-    SelectJobAssetDialog: {},
     ConfirmRunAssetsDialog: {},
     store,
-    createJob: async () => ({ id: 'job-1' }),
+    createJobTemplate: async () => ({ id: 'job-1' }),
     getTaskDetail: async () => ({}),
     formatFileSize: String,
     JobUploadFile: (form, config) => {
@@ -49,6 +52,7 @@ function setup(overrides = {}) {
     ...Object.values(imports)
   )
   const vm = {
+    requestConfig: { headers: { 'X-JMS-ORG': 'org-a', 'X-JMS-WORKSPACE': 'team-a' } },
     $store: store,
     $hasPerm: () => true,
     $t: String,
@@ -59,6 +63,9 @@ function setup(overrides = {}) {
   }
   Object.assign(vm, component.data.call(vm))
   for (const [name, fn] of Object.entries(component.methods)) vm[name] = fn.bind(vm)
+  vm.confirmation = {
+    request: quickRequest({ assets: ['asset'], nodes: [] }, 'ops', 'skip', 'shell', true)
+  }
   vm.uploadFileList = [
     { name: 'one.txt', raw: new Blob(['one']) },
     { name: 'two.txt', raw: new Blob(['two']) }
@@ -69,8 +76,88 @@ function setup(overrides = {}) {
   vm.writeExecutionOutput = () => {
     calls.started = true
   }
-  return { vm, calls }
+  return { vm, calls, component }
 }
+
+for (const leave of ['deactivated', 'beforeUnmount']) {
+  test(`a late file precheck cannot create a job after ${leave}`, async () => {
+    const check = deferred()
+    let preview
+    const creates = []
+    const { vm, calls, component } = setup({
+      createJobTemplate: (data) => creates.push(data),
+      JobUploadFile: async () => ({ task_id: 'unexpected' })
+    })
+    vm.confirmation = null
+    vm.targets = { assets: ['asset'], nodes: [], accounts: new Map([['asset', 'ops']]) }
+    vm.targetCount = 1
+    vm.$axios = {
+      post(url, data, config) {
+        preview = config
+        return check.promise
+      }
+    }
+    const run = vm.execute()
+    assert.deepEqual(preview.headers, vm.requestConfig.headers)
+    assert.equal(preview.signal.aborted, false)
+    component[leave].call(vm)
+    if (leave === 'deactivated') component.activated?.call(vm)
+    assert.equal(preview.signal.aborted, true)
+    check.resolve({ runnable: [{ id: 'asset', account: 'ops' }], error: [] })
+    await run
+    assert.equal(creates.length, 0)
+    assert.equal(calls.started, undefined)
+    assert.equal(vm.confirmation, null)
+    assert.equal(vm.checking, false)
+  })
+}
+
+test('a submitted upload keeps its workspace after unmount without restarting the terminal', async () => {
+  const create = deferred()
+  let creation
+  const { vm, calls, component } = setup({
+    createJobTemplate(data, config) {
+      creation = config
+      return create.promise
+    },
+    async JobUploadFile(form, config) {
+      calls.uploads.push({ form, config })
+      return { task_id: 'task-1' }
+    }
+  })
+  const run = vm.onConfirmRunAsset(['asset'])
+  assert.deepEqual(creation, vm.requestConfig)
+  component.beforeUnmount.call(vm)
+  create.resolve({ id: 'late-job' })
+  await run
+  assert.deepEqual(calls.cancel, [])
+  assert.equal(calls.uploads.length, 1)
+  const { form, config } = calls.uploads[0]
+  assert.equal(form.get('job_id'), 'late-job')
+  assert.deepEqual(config.headers, vm.requestConfig.headers)
+  assert.equal(config.signal.aborted, false)
+  assert.equal(calls.started, undefined)
+  assert.deepEqual(calls.output, [])
+})
+
+test('stopping before unmount cancels the pending job in its original workspace', async () => {
+  const create = deferred()
+  const { vm, calls, component } = setup({
+    createJobTemplate: () => create.promise,
+    async cancelFileUpload(id, config) {
+      calls.cancel.push({ id, config })
+      return { cancelled: true }
+    }
+  })
+  const run = vm.onConfirmRunAsset(['asset'])
+  await vm.stopTransfer()
+  component.beforeUnmount.call(vm)
+  create.resolve({ id: 'late-job' })
+  await run
+  assert.deepEqual(calls.cancel, [{ id: 'late-job', config: vm.requestConfig }])
+  assert.equal(calls.uploads.length, 0)
+  assert.deepEqual(calls.output, [])
+})
 
 test('stop aborts the multipart upload and waits for server confirmation', async () => {
   const cancel = deferred()
@@ -93,7 +180,7 @@ test('stop aborts the multipart upload and waits for server confirmation', async
 
 test('stop during job creation prevents upload and cancels the returned job', async () => {
   const create = deferred()
-  const { vm, calls } = setup({ createJob: () => create.promise })
+  const { vm, calls } = setup({ createJobTemplate: () => create.promise })
   const run = vm.onConfirmRunAsset(['asset'])
   await vm.stopTransfer()
   create.resolve({ id: 'late-job' })
@@ -105,7 +192,7 @@ test('stop during job creation prevents upload and cancels the returned job', as
 
 test('job creation failure while stopping restores controls', async () => {
   const create = deferred()
-  const { vm } = setup({ createJob: () => create.promise })
+  const { vm } = setup({ createJobTemplate: () => create.promise })
   const run = vm.onConfirmRunAsset(['asset'])
   await vm.stopTransfer()
   create.reject(new Error('creation failed'))

@@ -6,6 +6,7 @@ export function toSentenceCase(string) {
     .split(' ')
     .map((item, index) => {
       if (item.length === 0) return ''
+      if (item === 'Playbook' || item === 'Playbooks') return item
       if (item.length === 1) return item.toLowerCase()
 
       if (item[0] === item[0].toUpperCase() && item[1] === item[1].toUpperCase()) {

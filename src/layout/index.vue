@@ -1,5 +1,6 @@
 <template>
-  <div :class="classObj" class="app-wrapper" @keydown.esc="closeMobileMenu">
+  <div v-if="lunaSurface" class="app-wrapper"><AppMain /></div>
+  <div v-else :class="classObj" class="app-wrapper" @keydown.esc="closeMobileMenu">
     <div
       v-if="device === 'mobile' && sidebar.opened"
       class="drawer-bg"
@@ -34,6 +35,7 @@
 </template>
 
 <script>
+import { isLunaSurface } from '@/utils/lunaWorkbench'
 import { computed, reactive } from 'vue'
 import { menuLocation, sidebarMenu } from './components/NavLeft/menuTree'
 import AppMain from './components/AppMain.vue'
@@ -79,6 +81,9 @@ export default {
     return { organizationPlacement: null, loadingMenu: '' }
   },
   computed: {
+    lunaSurface() {
+      return isLunaSurface(this.$route.path)
+    },
     showOrganization() {
       return this.$route.meta?.showOrganization !== false && this.$hasLicense()
     },

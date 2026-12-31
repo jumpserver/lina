@@ -9,7 +9,12 @@
     @cancel="$emit('update:visible', false)"
   >
     <el-alert v-if="changes" :closable="false" type="warning" show-icon>
-      {{ $t('NewCount') }} {{ changes.added }} / {{ $t('Remove') }} {{ changes.removed }}
+      <div v-if="changes.added || changes.removed">
+        {{ $t('NewCount') }} {{ changes.added }} / {{ $t('Remove') }} {{ changes.removed }}
+      </div>
+      <div v-if="changes.changed">
+        {{ $t('OpsJobConsole.AccountsChanged', { count: changes.changed }) }}
+      </div>
     </el-alert>
     <div class="confirm-run-assets-dialog">
       <div v-for="type in ['runnable', 'error']" :key="type">
@@ -33,11 +38,13 @@
             <el-checkbox
               v-if="type === 'runnable'"
               class="asset-item"
-              :disabled="isRunning"
+              :disabled="isRunning || (asset.required && selected.has(asset.id))"
               :model-value="selected.has(asset.id)"
               @change="$event ? selected.add(asset.id) : selected.delete(asset.id)"
             >
-              {{ asset.name }}<span v-if="asset.ip">({{ asset.ip }})</span>
+              <strong v-if="asset.required">{{ $t('OpsInventory.RequiredAsset') }} · </strong>
+              {{ asset.name }}<code v-if="asset.account"> · {{ asset.account }} </code
+              ><span v-if="asset.ip">({{ asset.ip }})</span>
             </el-checkbox>
             <div v-else class="asset-item">
               <span><i class="fa fa-times-circle icon" />{{ asset.name }}</span>
@@ -104,9 +111,17 @@ export default {
       return this.assets[type].slice(start, start + this.pageSize)
     },
     selectAll(checked) {
-      this.selected = new Set(checked ? this.assets.runnable.map((asset) => asset.id) : [])
+      this.selected = new Set(
+        this.assets.runnable
+          .filter((asset) => checked || (asset.required && this.selected.has(asset.id)))
+          .map((asset) => asset.id)
+      )
     },
     onConfirm() {
+      if (this.assets.runnable.some((asset) => asset.required && !this.selected.has(asset.id))) {
+        this.$message.error(this.$t('OpsInventory.ConfirmRequired'))
+        return
+      }
       this.$emit('submit', [...this.selected])
       this.$emit('update:visible', false)
     }

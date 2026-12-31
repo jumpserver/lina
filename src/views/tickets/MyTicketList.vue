@@ -43,7 +43,7 @@ export default {
   },
   data() {
     return {
-      drawerTab: '',
+      drawerTab: this.$route?.query?.create === '1' ? 'types' : '',
       ticketTypes: [],
       recentDrafts: [],
       draftCount: null,

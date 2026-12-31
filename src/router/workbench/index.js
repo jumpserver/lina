@@ -3,7 +3,7 @@ import i18n from '@/i18n/i18n'
 import { BASE_URL } from '@/utils/common/index'
 import empty from '@/layout/empty'
 import store from '@/store'
-import { getFirstAccessibleChildPath } from '@/utils/vue'
+import { legacyJobCenterLocation } from '@/utils/jms/opsWorkspace'
 
 export default {
   path: '/workbench/',
@@ -15,9 +15,7 @@ export default {
     type: 'view',
     view: 'workbench',
     icon: 'nav-monitor',
-    showNavSwitcher: () => {
-      return store.getters.workbenchOrgs.length > 0
-    },
+    showNavSwitcher: false,
     showOrganization: true,
     permissions: ['rbac.view_workbench']
   },
@@ -59,7 +57,8 @@ export default {
         {
           path: 'file-transfer',
           name: 'FileTransfer',
-          component: () => import('@/views/ops/File/index'),
+          component: () => import('@/views/ops/QuickRun/index.vue'),
+          props: { fileOnly: true },
           meta: {
             title: i18n.t('FileTransfer'),
             icon: 'nav-transfer',
@@ -90,186 +89,11 @@ export default {
       ]
     },
     {
-      path: '/workbench/ops',
-      component: empty,
-      name: 'JobCenter',
-      redirect: () => getFirstAccessibleChildPath('/workbench/ops') || '/404',
-      meta: {
-        title: i18n.t('JobCenter'),
-        icon: 'nav-tasks',
-        permissions: [],
-        hidden: () => {
-          return !store.getters.publicSettings['SECURITY_COMMAND_EXECUTION']
-        }
-      },
-      children: [
-        {
-          path: 'adhoc',
-          name: 'QuickAdhoc',
-          component: () => import('@/views/ops/Adhoc/QuickJob'),
-          meta: {
-            title: i18n.t('QuickJob'),
-            icon: 'nav-bolt',
-            permissions: ['ops.view_job', 'ops.add_job', 'ops.add_jobexecution']
-          }
-        },
-        {
-          path: 'job',
-          name: 'Job',
-          component: empty,
-          redirect: {
-            name: 'JobManagement'
-          },
-          meta: {
-            title: i18n.t('BaseJobManagement'),
-            icon: 'nav-tasks',
-            permissions: ['ops.view_job']
-          },
-          children: [
-            {
-              path: '',
-              name: 'JobManagement',
-              component: () => import('@/views/ops/Job'),
-              meta: {
-                title: i18n.t('JobManagement'),
-                sidebarTabs: 'top',
-                permissions: ['ops.view_job']
-              }
-            },
-            {
-              path: 'create',
-              component: () => import('@/views/ops/Job/JobUpdateCreate'),
-              name: 'JobCreate',
-              hidden: true,
-              meta: {
-                title: i18n.t('JobCreate'),
-                permissions: ['ops.add_job'],
-                activeMenu: '/workbench/ops/job'
-              }
-            },
-            {
-              path: ':id/update',
-              component: () => import('@/views/ops/Job/JobUpdateCreate'),
-              name: 'JobUpdate',
-              hidden: true,
-              meta: {
-                title: i18n.t('JobUpdate'),
-                permissions: ['ops.change_job'],
-                activeMenu: '/workbench/ops/job'
-              }
-            },
-            {
-              path: ':id',
-              component: () => import('@/views/ops/Job/JobDetail'),
-              name: 'JobDetail',
-              hidden: true,
-              meta: {
-                title: i18n.t('JobDetail'),
-                permissions: ['ops.view_job'],
-                activeMenu: '/workbench/ops/job'
-              }
-            }
-          ]
-        },
-        {
-          path: 'templates',
-          name: 'Template',
-          component: () => import('@/views/ops/Template'),
-          meta: {
-            title: i18n.t('TemplateManagement'),
-            sidebarTabs: 'top',
-            icon: 'nav-template',
-            permissions: ['ops.view_adhoc|ops.view_playbook']
-          }
-        },
-        {
-          path: 'executions',
-          name: 'Execution',
-          component: () => import('@/views/ops/Execution'),
-          meta: {
-            title: i18n.t('ExecutionHistory'),
-            icon: 'nav-history',
-            permissions: ['ops.view_jobexecution']
-          }
-        },
-        {
-          path: 'executions/:id',
-          component: () => import('@/views/ops/Execution/ExecutionDetail'),
-          name: 'ExecutionDetail',
-          hidden: true,
-          meta: {
-            title: i18n.t('ExecutionDetail'),
-            permissions: ['ops.view_jobexecution'],
-            activeMenu: '/workbench/ops/executions'
-          }
-        },
-        {
-          path: 'command/:id/update',
-          name: 'AdhocUpdate',
-          component: () => import('@/views/ops/Template/Adhoc/AdhocUpdateCreate'),
-          hidden: true,
-          meta: {
-            title: i18n.t('AdhocUpdate'),
-            permissions: ['ops.change_adhoc'],
-            activeMenu: '/workbench/ops/templates'
-          }
-        },
-        {
-          path: 'command/create',
-          name: 'AdhocCreate',
-          hidden: true,
-          component: () => import('@/views/ops/Template/Adhoc/AdhocUpdateCreate'),
-          meta: {
-            title: i18n.t('AdhocUpdate'),
-            permissions: ['ops.add_adhoc'],
-            activeMenu: '/workbench/ops/templates'
-          }
-        },
-        {
-          path: 'command/:id',
-          component: () => import('@/views/ops/Template/Adhoc/AdhocDetail'),
-          name: 'AdhocDetail',
-          hidden: true,
-          meta: {
-            title: i18n.t('AdhocDetail'),
-            permissions: ['ops.view_adhoc'],
-            activeMenu: '/workbench/ops/templates'
-          }
-        },
-        {
-          path: 'playbook/create',
-          name: 'PlaybookCreate',
-          hidden: true,
-          component: () => import('@/views/ops/Template/Playbook/PlaybookCreateUpdate'),
-          meta: {
-            title: i18n.t('CreatePlaybook'),
-            permissions: ['ops.add_playbook'],
-            activeMenu: '/workbench/ops/templates'
-          }
-        },
-        {
-          path: 'playbook/:id/update',
-          name: 'PlaybookUpdate',
-          hidden: true,
-          component: () => import('@/views/ops/Template/Playbook/PlaybookCreateUpdate'),
-          meta: {
-            title: i18n.t('PlaybookUpdate'),
-            permissions: ['ops.change_playbook'],
-            activeMenu: '/workbench/ops/templates'
-          }
-        },
-        {
-          path: 'playbook/:id',
-          component: () => import('@/views/ops/Template/Playbook/PlaybookDetail'),
-          name: 'PlaybookDetail',
-          hidden: true,
-          meta: {
-            title: i18n.t('PlaybookDetail'),
-            permissions: ['ops.view_playbook'],
-            activeMenu: '/workbench/ops/templates'
-          }
-        }
-      ]
+      // The job center moved to the job console (/jobs/); former links still open there.
+      path: '/workbench/ops/:rest(.*)*',
+      hidden: true,
+      redirect: legacyJobCenterLocation,
+      meta: { permissions: [] }
     },
     {
       path: '/workbench/system-tools',

@@ -9,6 +9,7 @@ import AssetsMenu from './assets'
 import PermsMenu from './perms'
 import AccountMenus from './accounts'
 import LabelMenus from './labels'
+import OpsMenus from './ops'
 
 export default {
   path: '/console',
@@ -83,6 +84,8 @@ export default {
       },
       children: PermsMenu
     },
+    // Team workspace administration moved to the job console; old links redirect there.
+    ...OpsMenus,
     {
       path: '/console/more',
       component: empty,

@@ -12,6 +12,7 @@
     @confirm="handleConfirm"
     @update:visible="handleVisibleChange"
   >
+    <slot name="before-table" />
     <AssetTreeTable
       ref="ListPage"
       fill-height

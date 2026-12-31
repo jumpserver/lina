@@ -273,7 +273,8 @@ $submenu-indicator-width: 3px;
 
   .group-title {
     color: var(--menu-text);
-    & > span {
+    & > span,
+    & > .group-toggle {
       display: block;
       padding: 12px 16px 3px 20px;
       font-size: 11px;
@@ -310,17 +311,18 @@ $submenu-indicator-width: 3px;
     transform: rotate(90deg);
   }
 
-  &.left-menu .el-submenu-sidebar {
-    &.is-opened {
+  &.left-menu {
+    .el-submenu-sidebar.is-opened {
       background-color: var(--menu-is-open-bg, var(--menu-bg));
     }
 
     // Element Plus sets --el-menu-level on each nested list, including during collapse.
-    > .el-menu--inline {
+    .el-submenu-sidebar > .el-menu--inline,
+    .sidebar-submenu {
       $guide-width: 1px;
       --menu-active-indicator-width: #{$submenu-indicator-width};
       --sidebar-indicator-left: calc(
-        var(--el-menu-base-level-padding) + (var(--el-menu-level) - 1) *
+        var(--el-menu-base-level-padding) + (var(--el-menu-level, 1) - 1) *
           var(--el-menu-level-padding) + (var(--menu-icon-size) - #{$submenu-indicator-width}) / 2
       );
       position: relative;

@@ -358,6 +358,155 @@ for (const action of ['create', 'update', 'clone']) {
   })
 }
 
+test('workspace create and clone drawers use the selected component title', async () => {
+  const cases = [
+    ['Template/Adhoc', 'ScriptCreate'],
+    ['Template/Playbook', 'PlaybookProjectCreate'],
+    ['Inventory/InventoryList', 'OpsInventory.Create'],
+    ['Credential/CredentialList', 'OpsCredential.Create']
+  ]
+  for (const [path, title] of cases) {
+    const { descriptor } = parse(await source(`views/ops/${path}.vue`))
+    const { code } = compile(descriptor.template.content, { mode: 'function', prefixIdentifiers: true })
+    const app = Vue.createSSRApp({
+      components: {
+        GenericListTable: {
+          mixins: [mixin],
+          render() {
+            return h('h2', ['create', 'clone'].map(action => this.getActionDrawerTitle({ action })).join('|'))
+          }
+        },
+        UploadDialog: {}, LibraryItemDialog: {}
+      },
+      render: new Function('Vue', code)(Vue),
+      setup: () => ({
+        createDrawer: {}, detailDrawer: {}, headerActions: {}, tableConfig: {},
+        publishing: null, uploadDialogVisible: false
+      })
+    })
+    app.config.globalProperties.$t = key => key
+    app.config.globalProperties.$route = { meta: { title: 'OpsJobConsole.Resources' } }
+    assert.ok((await renderToString(app)).includes(`>${title}|${title}</h2>`), path)
+  }
+})
+
+test('a 409 reaches the job drawer without replacing the default form error handler', async () => {
+  const Form = await load('layout/components/GenericCreateUpdateForm/index.vue', { AutoDataForm: {} })
+  const { descriptor } = parse(await source('views/ops/Job/JobUpdateCreate.vue'))
+  const render = new Function('Vue', compile(descriptor.template.content).code)({
+    ...Vue, resolveComponent: () => ({})
+  })
+  const received = []
+  const page = render({
+    $data: {}, $attrs: {}, ready: true, editing: true, instantTask: false, $t: key => key,
+    onSaveConflict: data => received.push(data), openExecutionLog() {}
+  }, []).children[0]
+  assert.equal(page.props.onPerformError, undefined)
+  const data = { code: 'job_draft_conflict' }
+  Form.props.onPerformError.default.call({
+    $emit(event, payload) {
+      if (event === 'submitConflict') page.props.onSubmitConflict(payload)
+    }
+  }, { response: { status: 409, data } })
+  assert.deepEqual(received, [data])
+})
+
+test('a job drawer only loses unsaved edits when the user explicitly discards them', async () => {
+  const Form = await load('layout/components/GenericCreateUpdateForm/index.vue', {
+    AutoDataForm: {},
+    _: lodash
+  })
+  const Page = await load('layout/components/GenericCreateUpdatePage/index.vue', {
+    IBox: {},
+    Page: {},
+    pagePresentation: {},
+    GenericCreateUpdateForm: Form
+  })
+  const values = { name: 'echo', project_module: 'auto', detected_module: '' }
+  const form = {
+    ...Form.methods,
+    $refs: { form: { dataForm: { getFormValue: () => values } } }
+  }
+  form.handleFormReady(values)
+  values.detected_module = 'shell'
+  assert.equal(form.hasUnsavedChanges(), true)
+  const job = await load('views/ops/Job/JobUpdateCreate.vue', {
+    GenericCreateUpdatePage: {}, EditPresence: {}
+  })
+  const editor = {
+    ...job.methods,
+    $t: (key) => key,
+    $refs: { form: { ...Page.methods, $refs: { createUpdateForm: form } } }
+  }
+  let closed = 0
+  const drawer = { $refs: { dynamicComponent: editor }, $emit() {} }
+  const close = () => Drawer.methods.handleClose.call(drawer, () => closed++)
+  await close()
+  assert.equal(closed, 1)
+
+  values.project_module = 'python'
+  for (const action of ['confirm', 'close', 'cancel']) {
+    let options
+    editor.$confirm = async (message, title, buttons) => {
+      options = buttons
+      if (action !== 'confirm') throw action
+    }
+    await close()
+    assert.equal(options.distinguishCancelAndClose, true)
+    assert.equal(options.confirmButtonText, 'SettingsForm.ContinueEditing')
+    assert.equal(options.cancelButtonText, 'SettingsForm.DiscardChanges')
+    assert.equal(closed, action === 'cancel' ? 2 : 1)
+  }
+})
+
+test('job creation uses local drawer defaults once and preserves background filters', async () => {
+  const form = await load('views/ops/Job/JobUpdateCreate.vue', {
+    GenericCreateUpdatePage: {}, EditPresence: {}, VariableHelpDialog: {}
+  })
+  const script = parse(await source('views/ops/Job/index.vue')).descriptor.script.content
+  const methods = new Function('return {' + script.slice(script.lastIndexOf('  methods: {')))().methods
+  const f = await fixture('/other', Local)
+  try {
+    const vm = {
+      ...methods, $refs: { list: f.vm }, scheduled: true,
+      $store: { getters: { 'opsWorkspace/perms': { edit: true } } },
+      $router: { options: f.router.options, hasRoute: name => name === 'JobCreate' }
+    }
+    const url = '/assets?type=filter&tab=all'
+    await f.router.push({
+      path: '/assets', query: { type: 'filter', tab: 'all' },
+      state: { createJobType: 'playbook', existing: 'kept' }
+    })
+    vm.openRequestedCreate()
+    vm.openRequestedCreate()
+    await flush()
+    assert.equal(f.vm.drawerGeneration, 1)
+    assert.equal(f.router.options.history.state.existing, 'kept')
+    assert.equal(f.router.options.history.state.createJobType, null)
+    for (const type of ['playbook', 'adhoc']) {
+      if (type === 'adhoc') {
+        vm.scheduled = false
+        vm.openCreate(type)
+        await flush()
+      }
+      const { action, vm: editor } = f.captures.at(-1)
+      assert.equal(action, 'create')
+      const initial = { type: 'adhoc', is_periodic: false, execution_source: 'inline' }
+      await form.mounted.call({ $context: editor.$context, $route: editor.$route, initial })
+      assert.equal(initial.type, type)
+      assert.equal(initial.execution_source, type === 'playbook' ? 'project' : 'inline')
+      assert.equal(initial.is_periodic, vm.scheduled)
+      assert.deepEqual(f.router.currentRoute.value.query, { type: 'filter', tab: 'all' })
+      f.vm.handleDrawerRequestClose()
+      await flush()
+      assert.equal(f.router.currentRoute.value.fullPath, url)
+      assert.equal(f.store.getters.inDrawer, false)
+    }
+  } finally {
+    f.app.unmount()
+  }
+})
+
 test('first close cleans stack and route; reopening the same editor reads the new object', async () => {
   const f = await fixture('/assets?tab=all', Local)
   f.vm.onUpdate({ row: { id: 'A' } })

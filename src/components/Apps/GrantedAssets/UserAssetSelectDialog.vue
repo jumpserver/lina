@@ -19,7 +19,9 @@
     @confirm="handleConfirm"
     @tree-view-change="handleTreeViewChange"
     @update:visible="$emit('update:visible', $event)"
-  />
+  >
+    <template #before-table><slot name="before-table" /></template>
+  </AssetDialog>
 </template>
 
 <script>

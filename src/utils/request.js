@@ -14,6 +14,11 @@ import store from '@/store'
 import axiosRetry from 'axios-retry'
 import { getRouter } from '@/router/registry'
 import { getRequestOrgId } from './requestOrg'
+import {
+  applyWorkspaceHeader,
+  mayBeMissingWorkspace,
+  workspaceHeaderForRoute
+} from './jms/opsWorkspace'
 import { BASE_API, LOGIN_PATH, LOGOUT_PATH } from '@/utils/env'
 import { isWebSessionLoggingOut } from '@/utils/webSessionLock'
 import { preferenceStorage as localStorage } from '@/utils/storage'
@@ -56,6 +61,14 @@ function beforeRequestAddToken(config) {
   }
 }
 
+function beforeRequestAddWorkspace(config) {
+  // Requests on job console pages (/jobs/) run in the workspace chosen in its sidebar.
+  // Other pages send no header (the personal workspace) unless they name one explicitly.
+  const route = getRouter()?.currentRoute?.value
+  const currentRef = store.state.opsWorkspace?.currentRef
+  applyWorkspaceHeader(config, workspaceHeaderForRoute(route, currentRef))
+}
+
 function beforeRequestSetLicenseErrorPolicy(config) {
   const routeName = getRouter()?.currentRoute?.value?.name
   if (
@@ -81,6 +94,7 @@ service.interceptors.request.use(
     // do something before request is sent
     // NProgress.start()
     if (config.withCredentials !== false) beforeRequestAddToken(config)
+    beforeRequestAddWorkspace(config)
     beforeRequestAddTimezone(config)
     beforeRequestSetLicenseErrorPolicy(config)
     return config
@@ -151,6 +165,13 @@ export function logout(next = window.location.pathname) {
 }
 
 export function flashErrorMsg({ response, error }) {
+  // The job editor and schedule controls explain the conflict in place.
+  if (
+    response.status === 409 &&
+    ['job_draft_conflict', 'schedule_conflict'].includes(response.data?.code)
+  ) {
+    return
+  }
   const hideLicenseError =
     response.config.disableLicenseErrorMsg &&
     response.status === 403 &&
@@ -249,6 +270,11 @@ service.interceptors.response.use(
             reject(error)
           })
       })
+    }
+
+    if (mayBeMissingWorkspace(error) && !error.config.skipWorkspaceCheck) {
+      // The team workspace may have been deleted or left: the personal one replaces it.
+      store.dispatch('opsWorkspace/revalidate')
     }
 
     await ifUnauthorized({ response, error })

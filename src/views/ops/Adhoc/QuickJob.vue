@@ -1,21 +1,25 @@
 <template>
-  <Page>
+  <div class="ops-quick-run-pane">
     <AdhocOpenDialog
       v-if="showOpenAdhocDialog"
       v-model:visible="showOpenAdhocDialog"
       @select="onSelectAdhoc"
     />
-    <AdhocSaveDialog
+    <ScriptSaveDialog
       v-if="showOpenAdhocSaveDialog"
-      v-model:visible="showOpenAdhocSaveDialog"
       :args="command"
       :module="module"
+      :variables="variableDefinitions"
+      :source="loadedScript"
+      @close="showOpenAdhocSaveDialog = false"
+      @saved="onScriptSaved"
     />
     <VariableHelpDialog v-model:visible="showHelpDialog" />
     <SetVariableDialog
-      v-model:visible="showSetVariableDialog"
+      :visible="!!pendingRun"
       :form-data="variableFormData"
       :query-param="variableQueryParam"
+      @update:visible="pendingRun = null"
       @submit="onSubmitVariable"
     />
     <ConfirmRunAssetsDialog
@@ -26,60 +30,82 @@
       :initial-selection="confirmation.assets"
       :changes="confirmation.changes"
       @update:visible="confirmation = null"
-      @submit="execute"
+      @submit="start"
     />
-    <div class="job-container">
-      <div class="select-assets">
-        <SelectJobAssetDialog allow-nodes @change="handleSelectAssets" />
-      </div>
-      <div class="transition-box">
-        <CodeEditor v-if="ready" v-model="command" :options="cmOptions" :toolbar="toolbar" />
-        <div class="xterm-container">
-          <QuickJobTerm
-            ref="xterm"
-            :show-tool-bar="true"
-            :select-assets="lastRun?.assets"
-            :xterm-config="xtermConfig"
-            :execution-info="executionInfo"
-            @view-assets="viewConfirmRunAssets"
-          />
-        </div>
-      </div>
+    <section class="command-card">
+      <CodeEditor ref="editor" v-model="command" :options="cmOptions" :toolbar="toolbar" />
+      <RunActions
+        :running="isRunning"
+        :checking="checking"
+        :stopping="stopping"
+        :disabled="disabled || matching || !targetCount || targets.missingAccounts"
+        @run="start"
+        @stop="stop"
+      >
+        <span v-if="isRunning">{{ $t('Running') }} · {{ executionInfo.timeCost }}s</span>
+        <span v-else-if="!targetCount">{{ targetHint }}</span>
+        <span v-else-if="targets.missingAccounts">{{
+          $t('OpsInventory.MissingExecutionAccount')
+        }}</span>
+        <span v-else-if="!command">{{ $t('RequiredContent') }}</span>
+        <span v-else
+          >{{ targetCount }}{{ $t('AssetsSelected') }} · {{ $t('OpsInventory.Inherit') }}</span
+        >
+      </RunActions>
+    </section>
+    <div class="xterm-container">
+      <QuickJobTerm
+        ref="xterm"
+        :show-tool-bar="true"
+        :select-assets="lastRun?.assets"
+        :xterm-config="xtermConfig"
+        :execution-info="executionInfo"
+        @view-assets="viewConfirmRunAssets"
+      />
     </div>
-  </Page>
+  </div>
 </template>
 
 <script>
-import { cloneDeep, isEqual } from 'lodash-es'
+import { isEqual, pick } from 'lodash-es'
 import QuickJobTerm from '@/views/ops/Adhoc/components/QuickJobTerm.vue'
 import CodeEditor from '@/components/Form/FormFields/CodeEditor'
-import Page from '@/layout/components/Page'
 import AdhocOpenDialog from './AdhocOpenDialog.vue'
-import AdhocSaveDialog from './AdhocSaveDialog.vue'
+import ScriptSaveDialog from './ScriptSaveDialog.vue'
 import VariableHelpDialog from './VariableHelpDialog.vue'
 import ConfirmRunAssetsDialog from './components/ConfirmRunAssetsDialog.vue'
 import SetVariableDialog from '@/views/ops/Template/components/SetVariableDialog.vue'
-import { createJob, getJob, getTaskDetail, stopJob } from '@/api/ops'
+import { createJobTemplate, getJobTemplate, getTaskDetail, stopJob } from '@/api/ops'
+import { cleanRunOptions } from '@/utils/jms/runOptions'
 import { createWsUrl } from '@/utils/common/index'
-import SelectJobAssetDialog from './components/SelectJobAssetDialog.vue'
+import { checkTargets, confirmedTargets, quickRequest } from '../QuickRun/targets'
+import RunActions from '../QuickRun/RunActions.vue'
+import { copyTemplateVariable } from '@/utils/jms/jobParameters'
+import { scriptSource, scriptSaveOptions } from '@/utils/jms/quickScript'
+import { copyTargets } from '@/views/ops/Library/library'
 
 export default {
   name: 'CommandExecution',
+  props: {
+    targets: { type: Object, required: true },
+    requestConfig: { type: Object, required: true },
+    matching: Boolean,
+    workspacePerms: { type: Object, required: true }
+  },
+  emits: ['busy', 'module'],
   components: {
-    SelectJobAssetDialog,
+    RunActions,
     VariableHelpDialog,
-    AdhocSaveDialog,
+    ScriptSaveDialog,
     AdhocOpenDialog,
     SetVariableDialog,
-    Page,
     QuickJobTerm,
     CodeEditor,
     ConfirmRunAssetsDialog
   },
   data() {
     return {
-      ready: true,
-      currentStatus: '',
+      statusFailures: 0,
       currentTaskId: '',
       executionInfo: {
         status: '',
@@ -91,107 +117,25 @@ export default {
       showHelpDialog: false,
       showOpenAdhocDialog: false,
       showOpenAdhocSaveDialog: false,
-      showSetVariableDialog: false,
+      // The script the command was loaded from or last saved as; "Save" can update its draft.
+      loadedScript: null,
+      pendingRun: null,
       confirmation: null,
-      runas: '',
-      runasPolicy: 'skip',
+      preflight: null,
+      disposed: false,
+      checking: false,
+      stopping: false,
       chdir: '',
       command: '',
       module: 'shell',
       timeout: -1,
+      runOptions: { forks: 0, verbosity: 0 },
       cmOptions: {
+        height: 'clamp(150px, 50dvh - 205px, 520px)',
         mode: 'shell'
       },
       toolbar: {
         left: {
-          run: {
-            type: 'button',
-            name: this.$t('Execute'),
-            align: 'left',
-            icon: 'fa fa-solid fa-play',
-            tip: this.$t('RunCommand'),
-            disabled: this.$store.getters.currentOrgIsRoot,
-            el: {
-              type: 'primary'
-            },
-            callback: () => {
-              if (this.variableFormData.length !== 0) {
-                this.showSetVariableDialog = true
-                return
-              }
-              this.execute()
-            }
-          },
-          stop: {
-            type: 'button',
-            name: this.$t('Stop'),
-            align: 'left',
-            icon: 'fa fa-solid fa-stop',
-            tip: this.$t('StopJob'),
-            isVisible: true,
-            el: {
-              type: 'danger'
-            },
-            callback: () => {
-              this.stop()
-            }
-          },
-          runas: {
-            type: 'input',
-            name: this.$t('RunAs'),
-            align: 'left',
-            value: '',
-            placeholder: this.$tc('EnterRunUser'),
-            tip: this.$tc('RunasHelpText'),
-            el: {
-              autoComplete: true,
-              query: (query, cb) => {
-                const assets = this.selectedAssets
-
-                if (!assets.length) {
-                  this.$message.warning(`${this.$t('RequiredAssetOrNode')}`)
-                  return cb([])
-                }
-                cb([]) // 先返回空，避免输入时出现下拉闪烁
-                this.$axios
-                  .post('/api/v1/ops/username-hints/', { assets, nodes: [], query })
-                  .then((data) => {
-                    const ns = data.map((item) => {
-                      return { value: item.username }
-                    })
-                    cb(ns)
-                  })
-              }
-            },
-            options: [],
-            callback: (option) => {
-              this.runas = option
-            }
-          },
-          runasPolicy: {
-            type: 'select',
-            name: this.$t('RunasPolicy'),
-            align: 'left',
-            value: 'skip',
-            tip: this.$tc('RunasPolicyHelpText'),
-            options: [
-              {
-                label: this.$tc('Skip'),
-                value: 'skip'
-              },
-              {
-                label: this.$tc('PrivilegedFirst'),
-                value: 'privileged_first'
-              },
-              {
-                label: this.$tc('PrivilegedOnly'),
-                value: 'privileged_only'
-              }
-            ],
-            callback: (option) => {
-              this.runasPolicy = option
-            }
-          },
           language: {
             type: 'select',
             name: this.$t('Module'),
@@ -295,6 +239,35 @@ export default {
             callback: (val) => {
               this.chdir = val
             }
+          },
+          // Ansible run options that help ad hoc commands: parallelism and log detail.
+          forks: {
+            type: 'select',
+            name: this.$t('OpsRunOptions.Forks'),
+            align: 'left',
+            value: 0,
+            tip: this.$t('OpsRunOptions.ForksHelp'),
+            options: [0, 5, 10, 20, 50, 100].map((value) => ({
+              label: value ? String(value) : this.$t('OpsRunOptions.VerbosityDefault'),
+              value
+            })),
+            callback: (option) => {
+              this.runOptions.forks = option
+            }
+          },
+          verbosity: {
+            type: 'select',
+            name: this.$t('OpsRunOptions.Verbosity'),
+            align: 'left',
+            value: 0,
+            tip: this.$t('OpsRunOptions.VerbosityHelp'),
+            options: [0, 1, 2, 3, 4].map((value) => ({
+              label: value ? `-${'v'.repeat(value)}` : this.$t('OpsRunOptions.VerbosityDefault'),
+              value
+            })),
+            callback: (option) => {
+              this.runOptions.verbosity = option
+            }
           }
         },
         right: {
@@ -312,6 +285,8 @@ export default {
             align: 'right',
             icon: 'save',
             tip: this.$t('SaveCommand'),
+            // Saving needs the edit role in some workspace (chosen in the dialog).
+            disabled: true,
             callback: (val, setting) => {
               if (!this.command) {
                 return this.$message.error(this.$t('RequiredContent'))
@@ -331,38 +306,80 @@ export default {
           }
         }
       },
-      codeMirrorOptions: {
-        lineNumbers: true,
-        lineWrapping: true,
-        mode: 'shell'
-      },
       variableFormData: [],
+      variableDefinitions: [],
       variableQueryParam: '',
-      selectedAssets: [],
       lastRun: null
     }
   },
   computed: {
+    saveEnabled() {
+      return this.canSaveScript()
+    },
+    disabled() {
+      return this.$store.getters.currentOrgIsRoot || !this.workspacePerms.quickRun
+    },
+    targetHint() {
+      if (this.targets.inventorySubset) return this.$t('SelectAsset')
+      if ('inventoryId' in this.targets) {
+        return this.targets.inventoryId
+          ? this.$t('OpsInventory.NoHosts')
+          : this.$t('ResourceSelectEmpty', { resource: this.$t('OpsInventory.Title') })
+      }
+      return this.workspacePerms.isTeam ? this.$t('SelectAsset') : this.$t('RequiredAssetOrNode')
+    },
+    targetCount() {
+      return new Set([...this.targets.assets, ...this.targets.inheritedIds]).size
+    },
     xterm() {
       return this.$refs.xterm.xterm
+    },
+    busy() {
+      return this.isRunning || this.checking || !!this.confirmation || !!this.pendingRun
     },
     isRunning() {
       return this.executionInfo.status.value === 'running'
     }
   },
   watch: {
-    command(iNew, iOld) {
-      if (iNew === '') {
+    saveEnabled: {
+      immediate: true,
+      handler(enabled) {
+        this.toolbar.right.saveCommand.disabled = !enabled
+      }
+    },
+    module(value) {
+      this.$emit('module', value)
+    },
+    busy(value) {
+      this.$emit('busy', value)
+    },
+    command(value) {
+      if (value === '') {
         this.variableFormData = []
+        this.variableDefinitions = []
+        this.variableQueryParam = ''
+        this.loadedScript = null
+        this.pendingRun = null
+        this.confirmation = null
       }
     }
   },
   mounted() {
     this.enableWS()
-    this.initData()
+    this.recoverStatus()
+  },
+  deactivated() {
+    this.preflight?.abort()
+    this.pendingRun = null
+    this.confirmation = null
   },
   beforeUnmount() {
+    this.disposed = true
+    this.preflight?.abort()
     // 离开页面时关闭日志 WebSocket 并停止计时，避免回调访问已销毁的 xterm
+    this.currentTaskId = ''
+    clearTimeout(this.statusTimer)
     clearInterval(this.executionInfo.cancel)
     if (this.ws) {
       this.ws.onmessage = null
@@ -372,47 +389,80 @@ export default {
     }
   },
   methods: {
-    async initData() {
-      this.recoverStatus()
-    },
-    handleSelectAssets(assets) {
-      this.selectedAssets = [...assets]
-    },
-    recoverStatus() {
-      if (this.$route.query.taskId) {
-        this.currentTaskId = this.$route.query.taskId
-        getTaskDetail(this.currentTaskId).then((data) => {
-          getJob(data.job_id).then((res) => {
-            this.toolbar.left.runas.value = res.runas
-            this.toolbar.left.runas.callback(res.runas)
-            this.toolbar.left.runasPolicy.value = res.runas_policy.value
-            this.toolbar.left.runasPolicy.callback(res.runas_policy.value)
-            this.toolbar.left.language.value = res.module.value
-            this.toolbar.left.language.callback(res.module.value)
-            this.toolbar.fold.timeout.value = res.timeout
-            this.toolbar.fold.timeout.callback(res.timeout)
-            this.command = res.args
-            this.executionInfo.status = data['status']
-            this.executionInfo.summary = data['summary']
-            this.executionInfo.timeCost = data['time_cost']
-            this.setCostTimeInterval()
-            this.writeExecutionOutput()
-          })
-        })
+    async recoverStatus() {
+      const taskId = this.$route.query.taskId
+      if (!taskId) return
+      this.currentTaskId = taskId
+      this.checking = true
+      try {
+        const data = await getTaskDetail(taskId, this.requestConfig)
+        if (taskId !== this.currentTaskId) return
+        const res = await getJobTemplate(data.job_id, this.requestConfig)
+        if (taskId !== this.currentTaskId) return
+        this.setModule(res.module?.value ?? res.module)
+        this.toolbar.fold.timeout.value = res.timeout
+        this.toolbar.fold.timeout.callback(res.timeout)
+        this.executionInfo.timeCost = data.time_cost
+        this.executionInfo.status = data.status
+        this.executionInfo.summary = data.summary
+        this.command = res.args
+        if (this.isRunning) this.setCostTimeInterval()
+        this.writeExecutionOutput()
+      } finally {
+        this.checking = false
       }
     },
+    setModule(module) {
+      if (!module) return
+      const language = this.toolbar.left.language
+      language.value = module
+      language.callback(module)
+      this.$refs.editor.formModel[language.name] = module
+    },
     onSelectAdhoc(adhoc) {
-      this.variableFormData = adhoc?.variable.map((data) => {
-        return data.form_data
-      })
-      this.variableQueryParam = 'adhoc=' + adhoc.id
+      const inputs = adhoc?.variable || []
+      if (inputs.some((item) => item.rules?.usage === 'credential' && item.required)) {
+        this.$message.warning(this.$t('OpsJobParameters.QuickCredential'))
+        return
+      }
+      this.pendingRun = null
+      this.confirmation = null
+      // The quick job copies the template's definitions so its values are checked and
+      // secrets masked like in saved jobs. Secret defaults stay with the template.
+      this.variableDefinitions = inputs.map(copyTemplateVariable)
+      this.variableFormData = inputs
+        .filter((item) => item.rules?.usage !== 'credential')
+        .map((data) =>
+          data.form_data?.write_only ? { ...data.form_data, has_default: false } : data.form_data
+        )
+      this.variableQueryParam = (adhoc.projectEntry ? 'project=' : 'script=') + adhoc.id
       this.command = adhoc.args
+      // Run it with the script's module too.
+      this.setModule(adhoc.module?.value ?? adhoc.module)
+      this.loadedScript = scriptSource(adhoc)
+    },
+    canSaveScript() {
+      const workspaces = this.$store.getters['opsWorkspace/workspaces']
+      const { canCreate, canUpdate } = scriptSaveOptions(
+        this,
+        this.loadedScript,
+        this.module,
+        workspaces
+      )
+      return (canCreate && copyTargets(workspaces).length > 0) || canUpdate
+    },
+    onScriptSaved(script) {
+      this.showOpenAdhocSaveDialog = false
+      if (script?.id) this.loadedScript = scriptSource(script)
     },
     enableWS() {
       const wsURL = createWsUrl('/ws/ops/tasks/log/')
       this.ws = new WebSocket(wsURL)
       this.ws.onerror = (e) => {
         this.xterm.write(this.wrapperError('Connect websocket server error'))
+      }
+      this.ws.onclose = () => {
+        if (this.currentTaskId && this.isRunning) this.scheduleStatus()
       }
       this.setWsCallback()
     },
@@ -431,20 +481,34 @@ export default {
           const event = data.event
           switch (event) {
             case 'end':
-              setTimeout(() => {
-                this.getTaskStatus()
-              }, 500)
+              this.scheduleStatus(500)
               break
           }
         }
       }
     },
-    getTaskStatus() {
-      getTaskDetail(this.currentTaskId).then((data) => {
-        this.executionInfo.status = data['status']
-        this.executionInfo.summary = data['summary']
-        this.setBtn()
-      })
+    scheduleStatus(delay = 2000) {
+      clearTimeout(this.statusTimer)
+      this.statusTimer = setTimeout(() => this.getTaskStatus(), delay)
+    },
+    async getTaskStatus() {
+      const taskId = this.currentTaskId
+      if (!taskId) return
+      try {
+        const data = await getTaskDetail(taskId, this.requestConfig)
+        if (taskId !== this.currentTaskId) return
+        this.statusFailures = 0
+        this.executionInfo.status = data.status
+        this.executionInfo.summary = data.summary
+        if (this.isRunning) this.scheduleStatus(5000)
+        else clearInterval(this.executionInfo.cancel)
+      } catch (error) {
+        if (taskId !== this.currentTaskId || !this.isRunning) return
+        if (++this.statusFailures < 3) return this.scheduleStatus(5000)
+        clearInterval(this.executionInfo.cancel)
+        this.executionInfo.status = { value: 'unknown', label: this.$t('Unknown') }
+        this.xterm.write(this.wrapperError(error.message || this.$t('SystemError')))
+      }
     },
     wrapperError(msg) {
       return `\r\n${msg}\r\n`
@@ -453,95 +517,129 @@ export default {
       let msg = this.$t('CommandOutputWait')
       this.xterm.write(`${msg}\r\n`)
       msg = JSON.stringify({ task: this.currentTaskId })
-      this.ws.send(msg)
+      if (this.ws.readyState === WebSocket.OPEN) this.ws.send(msg)
+      if (this.isRunning) this.scheduleStatus(5000)
     },
     setCostTimeInterval() {
-      this.toolbar.left.run.icon = 'fa fa-spinner fa-spin'
-      this.toolbar.left.run.isVisible = true
+      this.statusFailures = 0
+      clearInterval(this.executionInfo.cancel)
       this.executionInfo.cancel = setInterval(() => {
         this.executionInfo.timeCost += 1
       }, 1000)
     },
 
-    prepareRun(assets) {
+    prepareRun(targets) {
       return {
-        request: {
-          assets,
-          nodes: [],
-          module: this.module,
-          runas: this.runas,
-          runas_policy: this.runasPolicy
-        },
+        request: quickRequest(targets, '', 'skip', this.module, false),
         job: {
           args: this.command,
           timeout: this.timeout,
           chdir: this.chdir || undefined,
-          parameters: cloneDeep(this.parameters)
+          run_options: cleanRunOptions(this.runOptions, 'adhoc'),
+          ...(this.variableDefinitions.length ? { variable: this.variableDefinitions } : {})
         }
       }
     },
-    async classify(run) {
+    async classify(run, signal) {
       let { request } = run
       const previous = this.lastRun
       if (
+        request.inventoryId &&
         request.assets === previous?.request.assets &&
         isEqual(request, previous.request) &&
         !previous.classified.error.length
       ) {
-        if (!previous.recheck) {
-          run.classified = previous.classified
-          return previous.assets
-        }
         // A retry must recheck the confirmed subset, not expand it to the sidebar selection.
-        request = { ...request, assets: previous.assets }
+        request = {
+          ...request,
+          assets: previous.assets,
+          retry: true
+        }
       }
 
-      const expected = new Set(request.assets)
-      const data = await this.$axios.post('/api/v1/ops/classified-hosts/', request)
-      run.classified = data
-      const selected = []
-      let added = 0
-      for (const { id } of data.runnable) {
-        if (expected.delete(id)) selected.push(id)
-        else added++
-      }
-      for (const { id } of data.error) {
-        if (!expected.delete(id)) added++
-      }
-      const removed = expected.size
-      if (data.error.length || added || removed) {
-        const changes = added || removed ? { added, removed } : null
-        this.confirmation = { request, job: run.job, classified: data, assets: selected, changes }
+      // Clearing or replacing the script invalidates an in-flight target check.
+      const definitions = this.variableDefinitions
+      const result = await checkTargets(this.$axios, request, this.targets.inheritedIds, {
+        ...this.requestConfig,
+        signal
+      })
+      if (signal.aborted || definitions !== this.variableDefinitions) return
+      if (result.classified.required_error) {
+        this.$message.error(result.classified.required_error)
         return
       }
-      return selected
+      if (result.requiresReselection) {
+        this.$message.error(this.$t('OpsInventory.ConfirmRequired'))
+        return
+      }
+      run.classified = result.classified
+      if (result.classified.error.length || result.changes) {
+        this.confirmation = { request, job: run.job, ...result }
+        return
+      }
+      return result.assets
     },
-    async execute(confirmedIds) {
-      const button = this.toolbar.left.run
-      if (button.disabled || this.isRunning) return
+    start(confirmedIds) {
+      if (this.disabled || this.checking || this.isRunning || this.pendingRun) return
       if (Boolean(this.confirmation) !== Boolean(confirmedIds)) return
-      const run = this.confirmation || this.prepareRun(this.selectedAssets)
-      if (confirmedIds?.length === 0 || !run.request.assets.length) {
-        return this.$message.error(this.$tc('RequiredAssetOrNode'))
+      const run = this.confirmation || this.prepareRun(this.targets)
+      if (confirmedIds?.length === 0) return this.$message.error(this.targetHint)
+      // Retrying from the output starts a new run, scoped to the selected hosts.
+      if (run.recheck) {
+        run.request = {
+          ...run.request,
+          assets: confirmedIds,
+          nodes: [],
+          ...(run.request.inventoryId && { retry: true })
+        }
+        confirmedIds = null
+      }
+      // A confirmation after classification already has this run's inputs.
+      if (!confirmedIds && this.variableFormData.length) {
+        this.pendingRun = run
+        return
+      }
+      return this.execute(run, confirmedIds)
+    },
+    onSubmitVariable(parameters) {
+      const run = this.pendingRun
+      if (!run) return
+      this.pendingRun = null
+      run.job.parameters = pick(
+        parameters,
+        this.variableFormData.map((field) => field.var_name)
+      )
+      return this.execute(run)
+    },
+    async execute(run, confirmedIds) {
+      if (this.disabled || this.checking || this.isRunning) return
+      if (!run.request.assets.length && !run.request.nodes.length) {
+        return this.$message.error(this.targetHint)
       }
       if (!run.job.args) return this.$message.error(this.$tc('RequiredContent'))
-      if (!run.request.runas) return this.$message.error(this.$tc('RequiredRunas'))
+      if (this.matching) return
+      if (run.request.assets.some((id) => !run.request.accounts.get(id))) {
+        return this.$message.error(this.$t('OpsInventory.MissingExecutionAccount'))
+      }
 
-      button.disabled = true
+      this.checking = true
+      const controller = new AbortController()
+      this.preflight = controller
       try {
-        if (run.recheck) {
-          run.request = { ...run.request, assets: confirmedIds }
-          confirmedIds = null
-        }
-        const ids = confirmedIds || (await this.classify(run))
-        if (!ids) return
-        const res = await createJob({
-          ...run.request,
-          ...run.job,
-          assets: ids,
-          instant: true,
-          is_periodic: false
-        })
+        const ids = confirmedIds || (await this.classify(run, controller.signal))
+        if (controller.signal.aborted || !ids?.length) return
+        this.preflight = null
+        // Freeze this execution's targets. Core would otherwise expand the nodes again.
+        const res = await createJobTemplate(
+          {
+            ...confirmedTargets(run.request, ids, run.classified),
+            ...run.job,
+            instant: true,
+            is_periodic: false
+          },
+          this.requestConfig
+        )
+        if (this.disposed) return
         this.lastRun = { request: run.request, classified: run.classified, assets: ids }
         this.executionInfo.timeCost = 0
         this.executionInfo.summary = null
@@ -550,121 +648,144 @@ export default {
         this.xtermConfig = { taskId: this.currentTaskId, type: 'shortcut_cmd' }
         this.setCostTimeInterval()
         this.writeExecutionOutput()
-        this.setBtn()
       } catch (error) {
-        if (this.lastRun && run.classified === this.lastRun.classified) this.lastRun.recheck = true
-        if (!error.response) this.$message.error(error.message || this.$t('Failed'))
+        if (!this.disposed && !controller.signal.aborted && !error.response) {
+          this.$message.error(error.message || this.$t('Failed'))
+        }
       } finally {
-        button.disabled = this.$store.getters.currentOrgIsRoot
+        this.preflight = null
+        this.checking = false
       }
     },
     viewConfirmRunAssets() {
-      if (!this.lastRun || this.toolbar.left.run.disabled) return
-      const run = this.prepareRun(this.lastRun.request.assets)
+      if (!this.lastRun || this.disabled || this.checking) return
+      const previous = this.lastRun.request
+      const run = this.prepareRun(previous)
+      if (previous.inventoryId) {
+        run.request.accounts = new Map(
+          this.lastRun.classified.runnable.map(({ id, account }) => [id, account])
+        )
+      }
       this.confirmation = {
         ...this.lastRun,
         ...run,
-        recheck: this.lastRun.recheck || !isEqual(run.request, this.lastRun.request)
+        recheck: true
       }
     },
-    stop() {
-      stopJob({ task_id: this.currentTaskId })
-        .then(() => {
-          this.xterm.write(
-            '\x1b[31m' +
-              this.$tc('StopLogOutput').replace('currentTaskId', this.currentTaskId) +
-              '\x1b[0m'
-          )
-          this.xterm.write(this.wrapperError(''))
-          this.getTaskStatus()
-        })
-        .catch((e) => {
-          this.$log.error(e)
-        })
-        .finally(() => {
-          this.setBtn()
-        })
-    },
-    setBtn() {
-      if (!this.isRunning) {
-        clearInterval(this.executionInfo.cancel)
-        this.toolbar.left.run.icon = 'fa fa-solid fa-play'
+    async stop() {
+      if (this.stopping || !this.isRunning) return
+      this.stopping = true
+      const taskId = this.currentTaskId
+      try {
+        await stopJob({ task_id: taskId }, this.requestConfig)
+        if (taskId !== this.currentTaskId) return
+        this.xterm.write(
+          '\x1b[31m' + this.$t('StopLogOutput').replace('currentTaskId', taskId) + '\x1b[0m\r\n'
+        )
+        await this.getTaskStatus()
+      } finally {
+        this.stopping = false
       }
-      this.toolbar.left.run.isVisible = this.isRunning
-      this.toolbar.left.stop.isVisible = !this.isRunning
-    },
-    onSubmitVariable(parameters) {
-      this.parameters = parameters
-      this.showSetVariableDialog = false
-      this.execute()
     }
   }
 }
 </script>
 
 <style lang="scss" scoped>
-.job-container {
+.ops-quick-run-pane {
   display: flex;
   flex: 1;
+  min-width: 0;
   min-height: 0;
-  gap: 16px;
-
-  .select-assets {
-    flex: 0 0 24%;
-    min-width: 240px;
-  }
-
-  .transition-box {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
+  flex-direction: column;
+  gap: 12px;
+  overflow: auto;
+  .command-card {
     min-width: 0;
-    gap: 16px;
+    padding: 12px 16px;
+    background: var(--el-bg-color);
+    border: 1px solid var(--panel-border-color, var(--el-border-color));
+    border-radius: var(--list-corner-radius, 4px);
+    container-type: inline-size;
 
-    // 编辑器区套一层白色面板，避免直接露出内容区灰底（AppMain #f3f3f4）
-    :deep(.code-editor) {
-      padding: 14px 16px;
-      background: var(--panel-background-color);
-      border: 1px solid var(--color-border);
-      border-radius: 4px;
+    :deep(.code-editor .el-form) {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+
+      .form-content {
+        display: contents;
+      }
+      .right-side {
+        grid-column: 3 / -1;
+        grid-row: 1;
+      }
+      .form-content .el-form-item.toolbar-field {
+        max-width: none;
+        .el-form-item__label {
+          margin: 0 0 4px;
+          height: auto;
+          min-height: 20px;
+          line-height: 1.4;
+          overflow-wrap: anywhere;
+          font-size: 12px;
+          font-weight: 500;
+          padding: 0 !important;
+        }
+        .toolbar-select {
+          top: 0;
+        }
+        &:first-child {
+          grid-column: span 2;
+          max-width: 200px;
+          flex-direction: row;
+          gap: 10px;
+          align-items: center;
+          .el-form-item__label {
+            margin: 0;
+            color: var(--el-text-color-primary);
+            font-size: 13px;
+            font-weight: 600;
+          }
+        }
+      }
     }
-
-    .xterm-container {
-      flex: 1;
-      min-height: 240px;
-      overflow: hidden;
-      border: 1px solid var(--color-border);
-      border-radius: 4px;
-
-      & > div {
-        height: 100%;
-
-        & :deep(.xterm) {
-          height: 100%;
-          overflow-y: hidden;
+    @container (max-width: 540px) {
+      :deep(.code-editor .el-form) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        .form-content .el-form-item.toolbar-field:first-child {
+          grid-column: 1;
+        }
+        .right-side {
+          grid-column: 2;
         }
       }
     }
   }
+
+  .xterm-container {
+    flex: 1;
+    min-height: 240px;
+    overflow: hidden;
+    border: 1px solid var(--panel-border-color, var(--el-border-color));
+    border-radius: var(--list-corner-radius, 4px);
+
+    & > div {
+      height: 100%;
+
+      & :deep(.xterm) {
+        height: 100%;
+        overflow-y: hidden;
+      }
+    }
+  }
 }
-
 @media (max-width: 767px) {
-  .job-container {
+  .ops-quick-run-pane {
     flex: none;
-    flex-direction: column;
-    gap: 12px;
-
-    .select-assets {
-      flex: none;
-      min-width: 0;
-      height: 170px;
-    }
-
-    .transition-box {
-      flex: none;
-      gap: 12px;
-    }
-
+    overflow: visible;
     .xterm-container {
       flex: none;
       height: 280px;
