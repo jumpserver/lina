@@ -5916,5 +5916,6 @@
   "AssetSecondaryAddresses": "보조 주소",
   "AssetNormalAddress": "일반 주소",
   "AssetDomainName": "도메인 이름",
-  "QuickJobRemoveNode": "이 노드 제거"
+  "QuickJobRemoveNode": "이 노드 제거",
+  "ServiceAccount": "서비스 계정"
 }

@@ -14074,6 +14074,16 @@ sources:
     fr: 1ac9ea5470c850
     pt_br: 1ac9ea5470c850
     vi: 1ac9ea5470c850
+  ServiceAccount:
+    es: 112ce25389c726
+    fr: 112ce25389c726
+    ja: 112ce25389c726
+    ko: 112ce25389c726
+    pt_br: 112ce25389c726
+    ru: 112ce25389c726
+    vi: 112ce25389c726
+    zh: 112ce25389c726
+    zh_hant: 112ce25389c726
   SessionCommandCount.Changed:
     es: 1562340174fe9
     fr: 1562340174fe9
