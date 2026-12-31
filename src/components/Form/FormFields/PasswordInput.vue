@@ -15,6 +15,7 @@
     <template v-if="showStrengthMeter">
       <div v-show="modelValue" class="password-input__meter-wrap">
         <PasswordStrengthMeter
+          v-if="strengthMeterActive"
           v-bind="meterAttrs"
           v-model="modelValue"
           :strength-meter-only="true"
@@ -28,8 +29,22 @@
 </template>
 
 <script>
-import PasswordStrengthMeter from 'vue-password-strength-meter'
-import 'vue-password-strength-meter/style.css'
+import { defineAsyncComponent, h, markRaw } from 'vue'
+
+const loadPasswordStrengthMeter = () => import('./passwordStrengthMeter')
+const PasswordStrengthMeterPlaceholder = markRaw({
+  name: 'PasswordStrengthMeterPlaceholder',
+  render() {
+    return h('div', { class: 'Password', 'aria-hidden': 'true' }, [
+      h('div', { class: 'Password__strength-meter password-input__meter-placeholder' })
+    ])
+  }
+})
+const PasswordStrengthMeter = defineAsyncComponent({
+  loader: loadPasswordStrengthMeter,
+  loadingComponent: PasswordStrengthMeterPlaceholder,
+  delay: 0
+})
 
 export default {
   name: 'PasswordInput',
@@ -51,7 +66,8 @@ export default {
   data() {
     return {
       lastEmittedValue: this.value,
-      nativeValueCheckTimer: null
+      nativeValueCheckTimer: null,
+      strengthMeterActive: !!this.value
     }
   },
   computed: {
@@ -131,6 +147,9 @@ export default {
   },
   watch: {
     value(value) {
+      if (value && !this.strengthMeterActive) {
+        this.strengthMeterActive = true
+      }
       // A form reset must not leave the next password visible.
       if (!value && this.lastEmittedValue && this.$refs.passwordInput?.passwordVisible) {
         this.$refs.passwordInput.passwordVisible = false
@@ -168,6 +187,9 @@ export default {
       this.$emit('score', value)
     },
     startNativeValueObserver() {
+      if (this.showStrengthMeter) {
+        void loadPasswordStrengthMeter().catch(() => {})
+      }
       this.clearNativeValueObserver()
       this.syncNativeValue()
       this.nativeValueCheckTimer = window.setInterval(() => {
@@ -205,6 +227,38 @@ export default {
 .password-input__meter-wrap {
   width: 100%;
   max-width: 100%;
+  min-height: 6px;
+}
+
+.password-input__meter-placeholder {
+  position: relative;
+  width: 100%;
+  height: 6px;
+  margin: 0;
+  background: #ebeef5;
+  border-radius: 2px;
+
+  &:before,
+  &:after {
+    content: '';
+    position: absolute;
+    z-index: 10;
+    width: 20%;
+    height: 100%;
+    background: transparent;
+    border-color: #fff;
+    border-style: solid;
+    border-width: 0 4px;
+    display: block;
+  }
+
+  &:before {
+    left: 20%;
+  }
+
+  &:after {
+    right: 20%;
+  }
 }
 
 .password-input__meter-wrap :deep(.Password) {

@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { parse } from '@vue/compiler-sfc'
 import lodash from 'lodash'
-import { computed, reactive } from 'vue'
+import { computed, defineAsyncComponent, markRaw, reactive } from 'vue'
 
 const readSource = (path) => readFile(new URL('../src/' + path, import.meta.url), 'utf8')
 
@@ -39,8 +39,20 @@ const Generator = new Function(
   'toSentenceCase',
   'i18n',
   'console',
+  'defineAsyncComponent',
+  'markRaw',
+  'JsonEditorPlaceholder',
   generatorSource
-)(lodash, lodash.defaults, (label) => label, { global: { t: (key) => key } }, { debug() {} })
+)(
+  lodash,
+  lodash.defaults,
+  (label) => label,
+  { global: { t: (key) => key } },
+  { debug() {} },
+  defineAsyncComponent,
+  markRaw,
+  {}
+)
 
 const choices = [
   { value: 'keep', label: 'Keep current setting' },
